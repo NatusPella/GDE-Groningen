@@ -13,7 +13,7 @@ import { facadeColor } from '../lib/facade_color.mjs';
 import { decodeImage } from '../lib/image_decode.mjs';
 import { contactSheet } from '../lib/png_write.mjs';
 import { wgsToRd } from '../../game/js/rdnew.js';
-import { packGevel } from '../../game/js/gevelkleurbron.js';
+import { packGevel } from '../../game/js/streetviewfacade.js';
 
 const arg = (k, d = null) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const CENTER = { lat: 53.2194, lon: 6.5665 };

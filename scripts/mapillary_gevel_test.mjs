@@ -1,5 +1,5 @@
 // Gevelkleur uit straatbeeld: de MVT-lezer (rondreis), het vullen van vlakken, de kleurextractie op synthetische beelden (baksteen met ramen,
-// lucht, begroeiing, schaduw, kleurzweem), de beeldkeuze per pand, het samenvoegen en de koppeling in het spel (gevelkleurbron.js).
+// lucht, begroeiing, schaduw, kleurzweem), de beeldkeuze per pand, het samenvoegen en de koppeling in het spel (streetviewfacade.js).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -7,7 +7,7 @@ import { decodeDetectionGeometry, encodePolygonTile } from './lib/mvt_polygon.mj
 import { facadeColor, rasterize, toHex } from './lib/facade_color.mjs';
 import { contactSheet } from './lib/png_write.mjs';
 import { facades, candidates, pickImages, projectX, projectFacade, segments, aggregate } from './data/mapillary_gevel.mjs';
-import { loadGevelkleuren, packGevel, buildGevelIndex, streetViewWall, applyStreetViewWall } from '../game/js/gevelkleurbron.js';
+import { loadGevelkleuren, packGevel, buildGevelIndex, streetViewWall, applyStreetViewWall } from '../game/js/streetviewfacade.js';
 import { wgsToRd, rdToWorld } from '../game/js/rdnew.js';
 
 let n = 0;

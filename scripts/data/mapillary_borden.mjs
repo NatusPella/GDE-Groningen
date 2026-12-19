@@ -9,7 +9,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createClient, readToken, tileBbox, mapFeaturesIn, mask } from '../lib/mapillary_api.mjs';
 import { parseFeature, dedupe, recent, MAPPING } from './mapillary_lib.mjs';
-import { packTable } from '../../game/js/mapillaryborden.js';
+import { packTable } from '../../game/js/mapillarysigns.js';
 
 const arg = (k, d = null) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const flag = (k) => process.argv.includes('--' + k);

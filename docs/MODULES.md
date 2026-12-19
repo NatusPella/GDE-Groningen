@@ -718,7 +718,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gepaktinzet.js | 44 | Gepakt worden kost meer dan geld (golf 3, pakket 29, audit "fun" bevinding 8): de boete blijft mild (economy.js bustFine, hoogstens een vijfde van je geld), ... |
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
-| gevelkleurbron.js | 66 | Gevelkleur per pand uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0; docs/GEVELKLEUR-BRONNEN.md, docs/ECHTE-DATA-STRAATBEELD.md). |
 | gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
 | gfxprofile.js | 657 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
@@ -1042,7 +1041,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapgoal.js | 46 | Waar een kaartklik echt heen gaat (taxi, snelreizen, routepunt): één plek voor de vertaling van "wat de speler aanklikte" naar een bestemming en een afzetpunt. |
 | mapiconhit.js | 101 | Hit-test en magneet voor kaarticonen (kaart en minikaart): welk icoon is "onder" de muis, de vinger of het kruis van de controller, en waar ligt het icoonmid... |
 | mapicons.js | 232 | How map icons are sized and thinned: shared by the full map and the minimap (node-safe, no DOM). |
-| mapillaryborden.js | 153 | Echte posities van verkeersborden en straatmeubilair uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0), docs/ECHTE-DATA-STRAATBEELD.md. |
+| mapillarysigns.js | 152 | Echte posities van verkeersborden en straatmeubilair uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0), docs/ECHTE-DATA-STRAATBEELD.md. |
 | mapmarkers.js | 58 | Welk Phosphor-icoon bij welke marker hoort (22-11, #1009; ADR 0041, DS3): één tabel voor de kaart, de minikaart en de legenda. |
 | mapopenview.js | 45 | Where the map opens (UI-scorekaart 0.70 punt 4, S7 #1479): with the player AND the goal in view, outside the bands the map UI covers (the header with the sea... |
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
@@ -1932,6 +1931,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streetlifedata.js | 333 | Open-wereldleven, batch 1: the pure rules behind the ambient street life. |
 | streetpopulation.js | 56 | Straatbevolking en de foutmelding van het beeld: de voetgangers op peil houden, het verkeer uitdunnen op een trage machine en één zichtbare foutmelding per s... |
 | streetsigns.js | 224 | Street names at both ends of every named road way (OSM splits streets at junctions, so way ends are almost always corners). |
+| streetviewfacade.js | 66 | Gevelkleur per pand uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0; docs/GEVELKLEUR-BRONNEN.md, docs/ECHTE-DATA-STRAATBEELD.md). |
 | studentenfiets.js | 49 | Studentenfietsen (#402): niet elke fiets is nieuw. |
 | stuntavond.js | 311 | H3 "Iets met de Grote Markt": a summer stunt evening for Jelmer's stream, nobody gets hurt. |
 | stunthud.js | 208 | H3's stunt evening on screen (stuntavond.js drives it): a short brief at the start (one sentence with the goal, one line on what counts; #392), then a score ... |

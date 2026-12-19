@@ -73,6 +73,8 @@ export const NETWERK_GOEDGEKEURD = {
 };
 // Lokaal lezen van wereldbestanden (zelfde herkomst, geen webadres, geen spelergegevens): een fetch zonder URL is geen externe verbinding.
 export const NETWERK_LOKAAL = {
+  'game/js/mapillarysigns.js': { reden: 'de afgeleide bordenposities (data/mapillary_borden.json.gz en mapillary_meubilair.json.gz, uit Mapillary, alleen bij de ontwikkeling opgehaald, #1726) laden uit de eigen spelmap met een relatief pad; geen webadres, geen spelergegevens' },
+  'game/js/streetviewfacade.js': { reden: 'de afgeleide gevelkleuren (data/gevelkleuren_straatbeeld.json.gz, uit Mapillary, alleen bij de ontwikkeling opgehaald, #1726) laden uit de eigen spelmap met een relatief pad; geen webadres, geen spelergegevens' },
   'game/js/wasm/loader.js': { reden: 'de eigen rekenkernen (wasm/gde-kernels.wasm, Rust, ADR 0076) ophalen van dezelfde herkomst als het spel met een relatief pad; geen webadres, geen spelergegevens; bij een fout de JS-terugval' },
   'game/js/audio/scenario.js': { reden: 'de scenariomuziek (./audio/scenario/*.mp3 en ./audio/gmusic/*.mp3) laden uit de eigen spelmap met een relatief pad; geen webadres' },
   'game/js/sportplekken.js': { reden: 'de sportplekken (data/sportplekken.json, uit OSM) laden uit de eigen spelmap via location.href; geen webadres' },

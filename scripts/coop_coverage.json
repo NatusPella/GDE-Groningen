@@ -2565,8 +2565,8 @@
    "naam": "Echte data uit straatbeeld (borden, meubilair, gevelkleur)",
    "groep": "Wereld en omgeving",
    "modules": [
-    "mapillaryborden*",
-    "gevelkleurbron*"
+    "mapillarysigns*",
+    "streetviewfacade*"
    ],
    "eigenaar": "wereld",
    "gast": "Precies hetzelfde: statische bestanden in game/data die elke speler zelf laadt en deterministisch samenvoegt met de kaart; er gaat geen bericht over het netwerk.",

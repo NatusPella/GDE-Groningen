@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { classify, parseFeature, dedupe, recent, monthsSince2000, MAPPING } from './data/mapillary_lib.mjs';
 import { buildOutputs } from './data/mapillary_borden.mjs';
-import { loadMapillary, packTable, unpackTable, buildIndex, mergeSigns, auditSigns, mergeFurniture, compassToWorld } from '../game/js/mapillaryborden.js';
+import { loadMapillary, packTable, unpackTable, buildIndex, mergeSigns, auditSigns, mergeFurniture, compassToWorld } from '../game/js/mapillarysigns.js';
 import { tileBbox, quarter, mapFeaturesIn, createClient } from './lib/mapillary_api.mjs';
 import { wgsToWorld } from '../game/js/rdnew.js';
 
