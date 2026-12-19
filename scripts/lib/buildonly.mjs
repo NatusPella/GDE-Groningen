@@ -15,4 +15,6 @@ export const BUILD_ONLY = [
   'haarkleur.js', // haarkleuren voor de figuurmakers en de galerij (kleding_haar_test); het spel kleurt haar uit look.hair
   'volumebody.js', // het eigen model als lichaam voor de kledingvolume-tests (kleding_volume_test, kleding_supporter_test); niet in het spel
   'entrancecheck.js', // #1554: ingangsregels voor scripts/interior_entrance_audit.mjs en de test; het spel zelf draait ze niet
+  'mapillarysigns.js', // afgeleide Mapillary-data (docs/ECHTE-DATA-STRAATBEELD.md): alleen de Mapillary-scripts en de laadtest importeren hem
+  'streetviewfacade.js', // afgeleide gevelkleuren uit straatbeeld: alleen scripts/data/mapillary_gevel.mjs en de laadtest importeren hem
 ];

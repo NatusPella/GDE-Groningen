@@ -238,6 +238,7 @@ BUITEN.add('legacysavecardui.js'); // de kaart voor een oud spel (eigen os-kaart
 BUITEN.add('actionradialui.js'); // het acties-wiel (eigen ds-wielstijl, geen HUD-chroom)
 BUITEN.add('radiowielhint.js'); // de toetshint voor het radiowiel (alleen ds-tokens, geen losse kleuren; zie rules_audit)
 BUITEN.add('reispanel.js'); // de reiskeuze (#1216): zet alleen de reiskaart van kaartactieui.js (geauditeerd) in de HUD, geen eigen kleuren
+BUITEN.add('karaktermakerui.js'); // het beginscherm van de karaktermaker: eigen volledig scherm, geen vaste kleuren (alleen ds-tokens en var(--...)), geen HUD-kaart
 for (const [naam, s] of Object.entries(SURFACES)) {
   for (const f of s.files || []) ok(HUD_AUDIT.has(f) || BUITEN.has(f), `surface ${naam}: ${f} is niet geauditeerd en niet als beeld gemarkeerd`);
 }
