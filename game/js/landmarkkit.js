@@ -1,6 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix } from './pixelart3d.js';
 import { hash2 as hash } from './rng.js';
+import { perfOff } from './devflags.js';
+import { provParams, provKitParams, provDetail, provKit, isProvKit, replacesMill, wipMill, NEW_KINDS } from './provincekits.js';
 
 // Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building
 // for a place from its OSM data. Data in (kind, name, outline, tags), plain
@@ -143,8 +145,12 @@ export function landmarkParams(item, fit = null) {
   else if (item.k === 'silo' || item.k === 'factory' || item.k === 'pakhuis') p = industryParams(item, t, box, h);
   else if (item.k === 'flat') p = flatParams(item, t, box, h);
   else if (['townhall', 'station', 'school', 'museum'].includes(item.k)) p = hallParams(item, t, box, h);
+  else if (NEW_KINDS.has(item.k) && !perfOff('provincekits')) p = provKitParams(item, box, h); // (?perfoff=provincekits: the old kits only)
   if (!p) return null;
-  return { ...base, ...p, ...(look ? look.p : {}) };
+  const q = { ...base, ...p, ...(look ? look.p : {}) };
+  if (!q.prov) { if (!perfOff('provincekits')) provParams(item, q, h); }
+  else if (item.a != null) q.angle = item.a;
+  return q;
 }
 
 function churchParams(item, t, box, h) {
@@ -211,7 +217,9 @@ function borgParams(item, t, box, h) {
 export function landmarkGeometry(p, lod = LOD_FULL) {
   const B = new GeoBuilder(3);
   const sails = p.kit === 'mill' ? new GeoBuilder(1) : null;
-  if (p.kit === 'church') church(B, p, lod);
+  if (isProvKit(p)) provKit(B, p, lod);
+  else if (replacesMill(p)) wipMill(B, sails, p, lod);
+  else if (p.kit === 'church') church(B, p, lod);
   else if (p.kit === 'mill') mill(B, sails, p, lod);
   else if (p.kit === 'tower') tower(B, p, lod);
   else if (p.kit === 'borg') borg(B, p, lod);
@@ -219,6 +227,7 @@ export function landmarkGeometry(p, lod = LOD_FULL) {
   else if (p.kit === 'industry') industry(B, p, lod);
   else if (p.kit === 'flat') flat(B, p, lod);
   else if (p.kit === 'hall') hall(B, p, lod);
+  if (p.prov && !isProvKit(p) && !replacesMill(p)) provDetail(B, sails, p, lod);
   const geo = B.build();
   if (p.lean && p.kit === 'church') leanTower(geo, p.leanBox, p.lean);
   return { geometry: geo, sails: sails ? sails.build() : null, sailsAt: p.sailsAt || null, height: p.top || 20 };
@@ -833,6 +842,8 @@ function hall(B, p, lod) {
 const KIT_TYPES = new Set(['farm', 'silo', 'industrial', 'apartments', 'school', 'college', 'university', 'train_station', 'civic', 'public', 'warehouse']);
 const FARM_NAMED = new Set(['farm', 'house', 'yes', 'industrial', 'detached', 'farm_auxiliary', 'barn', 'residential']);
 // a pakhuis mapped as something else (a warehouse of the harbour often is building=yes, a converted one apartments): the name decides (#348)
+// tile types a pub, community hall, sports hall, pumping house or seal centre can be mapped as (provincekits.js kits)
+const PUB_NAMED = new Set(['yes', 'retail', 'commercial', 'house', 'public', 'civic', 'sports_centre', 'industrial', 'service']);
 const PAKHUIS_NAMED = new Set(['yes', 'apartments', 'commercial', 'industrial', 'retail', 'service', 'warehouse']);
 const outlineArea = (o) => { let a = 0; for (let i = 0; i < o.length; i += 2) { const j = (i + 2) % o.length; a += o[i] * o[j + 1] - o[j] * o[i + 1]; } return Math.abs(a / 2); };
 
@@ -868,6 +879,9 @@ export function kitItemFromBuilding(b, ring = null) {
   if (churchK) return churchItemFromBuilding(b, ring || b.pts, churchK);
   // a name that says what it is: a museum, a town hall, a farm mapped as a house or a shed
   const named = name && (/museum/i.test(name) ? 'museum' : /stadhuis|gemeentehuis/i.test(name) ? 'townhall'
+    : /^(borg |huize )?nienoord$/i.test(name) && PUB_NAMED.has(type) ? 'castle'
+    : PUB_NAMED.has(type) && /dorpshuis|herberg|kroeg|dorpscaf|buurthuis/i.test(name) ? 'pub' : /zeehond/i.test(name) && PUB_NAMED.has(type) ? 'opvang'
+    : /kardinge|zwembad|zwemhal|sporthal|sportcomplex/i.test(name) && PUB_NAMED.has(type) ? 'sporthal' : /gemaal/i.test(name) && (PUB_NAMED.has(type) || type === 'industrial') ? 'gemaal'
     : /boerderij|stolp|hoeve/i.test(name) && FARM_NAMED.has(type) ? 'farm' : /pakhuis/i.test(name) && PAKHUIS_NAMED.has(type) ? 'pakhuis' : null);
   if (!named && !KIT_TYPES.has(type)) return null;
   const pts = ring || b.pts;
@@ -888,6 +902,11 @@ export function kitItemFromBuilding(b, ring = null) {
     else if ((type === 'civic' || type === 'public') && /stadhuis|gemeentehuis/i.test(name)) k = 'townhall';
   }
   if (k === 'pakhuis' && (area < 150 || area > 4000)) return null;
+  if (k === 'castle' && (area < 150 || area > 5000)) return null;
+  if (k === 'pub' && (area < 60 || area > 900)) return null;
+  if (k === 'gemaal' && (area < 20 || area > 400)) return null;
+  if (k === 'sporthal' && (area < 500 || area > 9000)) return null;
+  if (k === 'opvang' && (area < 80 || area > 2000)) return null;
   if (!k || area < 40 || area > 60000) return null;
   let x = 0, y = 0;
   for (const p of pts) { x += p[0]; y += p[1]; }
