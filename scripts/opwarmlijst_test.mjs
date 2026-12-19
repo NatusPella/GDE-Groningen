@@ -32,7 +32,9 @@ const allJs = [];
     for (const m of fs.readFileSync(f, 'utf8').matchAll(/export function (build\w*Warmup)\s*\(/g)) builders.push([m[1], path.relative(JS, f)]);
   }
   ok(builders.length >= 3, 'de bekende tweelingen gevonden', builders.length);
-  for (const [b, f] of builders) ok(new RegExp('\\b' + b + '\\b').test(list), `${b} (${f}) staat in de opwarmlijst van de start`);
+  // de kamers en de deur-cue (eis 3) staan niet in warmupQueue maar worden bij het laden van de interieurs gequeued (interiors.js queueWarmupObject)
+  const viaInteriors = src('interiors.js');
+  for (const [b, f] of builders) ok(new RegExp('\\b' + b + '\\b').test(list) || new RegExp('queueWarmupObject\\(' + b + '\\)').test(viaInteriors), `${b} (${f}) staat in de opwarmlijst van de start`);
 }
 
 // --- 2. de routestrook: dezelfde sleutel als de echte strook ---
