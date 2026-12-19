@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2344 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2357 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -966,11 +966,24 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/forum.js | 50 | Forum Groningen: our own design in the same class as the real one (not a copy): a big glass cube on a low plinth with a curtain wall of mullions and transoms... |
 | landmarks/goudkantoor.js | 41 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds, quoins, a crowned stepped ga... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
+| landmarks/herocity2_care.js | 16 | Hero-landmarks stad 2, groep zorg: het UMCG-terrein en andere zorggebouwen (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_culture.js | 18 | Hero-landmarks stad 2, groep cultuur en winkels: podia, buurt- en winkelgebouwen, hotels (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_data.js | 5 | Gegenereerd door scripts/data/hero_stad2_sites.mjs uit de OSM-gebouwlaag en de BAG-hoogte (hmax, h50): niet met de hand bewerken. |
+| landmarks/herocity2_education.js | 60 | Hero-landmarks stad 2, groep onderwijs: de universiteit, hogescholen, colleges en scholen van de stad (centrum en Zernike). |
+| landmarks/herocity2_geom.js | 155 | Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): pure plan geometry for polygons in the local frame of a model (metres, x along the long axis of the foo... |
+| landmarks/herocity2_highrise.js | 49 | Hero-landmarks stad 2, groep hoogbouw: woontorens, flats en torens van de stad (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_housing.js | 70 | Hero-landmarks stad 2, groep hoogbouw (vervolg): de overige flats, woontorens en hotels vanaf 28 m (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_kit.js | 385 | - |
+| landmarks/herocity2_more.js | 31 | Hero-landmarks stad 2, vervolg: gebouwen uit de lijst "nog niet gebouwd" van docs/LANDMARKS-HERO-STAD2.md, elk met zijn eigen groep (zie herocity2_education.... |
+| landmarks/herocity2_presets.js | 29 | Hero-landmarks stad 2: stijlvoorbeelden per bouwtype en tijdperk (herocity2_kit.js, STYLE_DEFAULTS). |
+| landmarks/herocity2_registry.js | 64 | Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): the registry of the buildings of the city outside the first seventeen (education, care, culture, sport,... |
+| landmarks/herocity2_specs.js | 13 | Hero-landmarks stad 2: alle gebouwspecs per groep (de voetafdrukken komen uit herocity2_data.js, gegenereerd door scripts/data/hero_stad2_sites.mjs). |
+| landmarks/herocity2_sport.js | 16 | Hero-landmarks stad 2, groep sport: zwembaden, ijsbaan, sporthallen (zie herocity2_education.js voor de velden). |
 | landmarks/herofootprints.js | 28 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
 | landmarks/herolayer3d.js | 202 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/heroregistry.js | 75 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/heroregistry.js | 78 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
 | landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |

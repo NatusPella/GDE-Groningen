@@ -268,7 +268,7 @@ function roofTop(B, poly, roofY, h, S, D, seed) {
 }
 
 // a pitched roof on the box of an almost rectangular plan (the gable ridge along the long axis)
-function pitchedRoof(B, poly, roofY, ridge, S, D) {
+function pitchedRoof(B, poly, roofY, ridge, S, D) { // (S.roof.kind: 'hip' or 'gable')
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const p of poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
   void D;
@@ -279,11 +279,17 @@ function pitchedRoof(B, poly, roofY, ridge, S, D) {
 // --- the models ------------------------------------------------------------------------------------------------------------
 
 const seedOf = (site) => Math.round(Math.abs(site.c[0] * 3 + site.c[1])) % 997 + 1;
+// a pitched roof needs an almost rectangular plan (the roof is built on the box of the outline): otherwise the roof stays flat
+export function roofKind(site, S) {
+  if (S.roof.kind === 'flat') return 'flat';
+  const a = area(site.poly);
+  return a / Math.max(1, site.len * site.wid) >= 0.9 ? S.roof.kind : 'flat';
+}
 // roof level: the roof edge below the real top (a lift head or mast reaches the real height h); without a head (or a spot to put one)
 // the parapet tops out at h
 export function roofLevel(site, S) {
   const h = site.h;
-  if (S.roof.kind !== 'flat') return h - Math.min(h * 0.35, S.roof.ridge ?? Math.min((site.wid / 2) * 0.55, 6));
+  if (roofKind(site, S) !== 'flat') return h - Math.min(h * 0.35, S.roof.ridge ?? Math.min((site.wid / 2) * 0.55, 6));
   const par = offsetPoly(site.poly, -0.28) ? (S.roof.parapet ?? 0.7) : 0; // an outline that cannot be inset gets no parapet
   const base = S.roofY ?? (site.h50 && site.h50 >= h * 0.75 ? site.h50 : h * 0.93);
   if (h - base < 0.8 || !roofSpots(site.poly, 3.6, 3.6, 1.6, 1, seedOf(site)).length) return h - par;
@@ -303,7 +309,7 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
   if (tier) tier.poly = offsetPoly(poly, -S.tier.inset);
   const bodyTop = tier && tier.poly ? tier.from : roofY;
   // the wall core; a flat roof gets its own thin covering slab on top (so the roof is not wall coloured), stacked not overlapped
-  const flat = S.roof.kind === 'flat', cap = flat ? 0.05 : 0;
+  const flat = roofKind(site, S) === 'flat', cap = flat ? 0.05 : 0;
   const wallCol = S.mode === 'curtain' ? S.glass : S.wall, wallGrp = S.mode === 'curtain' ? G_GLASS : S.wallGroup;
   prism(B, poly, 0, bodyTop - (tier && tier.poly ? 0 : cap), wallCol, wallGrp);
   if (tier && tier.poly) prism(B, tier.poly, bodyTop, roofY - cap, wallCol, wallGrp);
@@ -329,7 +335,7 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
     yield;
   }
   // the top band, the roof
-  if (S.roof.kind !== 'flat') {
+  if (!flat) {
     pitchedRoof(B, poly, roofY, h - roofY, S, Dn);
   } else roofTop(B, poly, roofY, h, S, Dn, seed);
   if (hero) entrance(B, poly, S, bh || 0, Dn);

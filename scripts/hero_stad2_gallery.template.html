@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Hero-landmarks stad 2: galerij en feedback</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4efe4;--ink:#2b2926;--mut:#6f6a60;--acc:#3a7a4a;--card:#fffdf7;--line:#d9d2c0}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;height:100vh}
+#list{width:300px;overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:8px}
+#list h3{margin:10px 4px 4px;font-size:12px;text-transform:uppercase;color:var(--mut)}
+#list button{display:flex;width:100%;justify-content:space-between;text-align:left;border:0;background:none;padding:4px 6px;border-radius:4px;cursor:pointer;font:inherit}
+#list button:hover,#list button.on{background:#ece4cf}#list .v{font-size:11px}
+.g{color:var(--acc)}.a{color:#b8860b}.w{color:#b03a2e}
+#main{flex:1;overflow:auto;padding:14px}
+#cols{display:flex;gap:12px;flex-wrap:wrap}
+canvas{background:#fff;border:1px solid var(--line);border-radius:6px}
+#three{width:560px;height:420px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;margin-top:10px}
+.btns button{padding:6px 14px;margin-right:6px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer;font:inherit}
+.btns button.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btns button.aanpassen.sel{background:#b8860b;border-color:#b8860b}.btns button.weg.sel{background:#b03a2e;border-color:#b03a2e}
+textarea{width:100%;min-height:70px;margin-top:8px;font:inherit}
+table{border-collapse:collapse}td{padding:2px 10px 2px 0;vertical-align:top}.k{color:var(--mut)}
+#copy{margin:8px 4px;padding:8px;width:calc(100% - 8px);background:var(--acc);color:#fff;border:0;border-radius:4px;cursor:pointer;font:inherit}
+small{color:var(--mut)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="list"><button id="copy">Kopieer mijn feedback</button><div id="items"></div></div>
+<div id="main"><h2 id="title">Laden...</h2>
+<div id="cols"><div><div class="k">Plattegrond: grijs = BAG-omtrek, groen lijn = omtrek van het model (met de klok mee)</div><canvas id="plan" width="440" height="420"></canvas></div>
+<div><div class="k">Model (massaniveau, 3D: sleep om te draaien)</div><div id="three"></div></div></div>
+<div class="box"><table id="facts"></table></div>
+<div class="box"><div class="btns"><button class="goed">Goed</button><button class="aanpassen">Aanpassen</button><button class="weg">Weg</button></div>
+<textarea id="note" placeholder="Wat moet er anders? (vorm, kleur, ramen, dak, entree, plint, hoogte)"></textarea><small>Je feedback blijft in deze browser bewaard; met de knop links zet je alles als tekst op het klembord.</small></div>
+<p><small>Geen foto's in deze galerij. Het uiterlijk is gebaseerd op openbare gebouwdata (BAG, OSM) en, waar vermeld, op waarnemingen uit Mapillary-straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0), als beschrijving. Gevels dragen geen echte opschriften of logo's. Het model hier is het massaniveau; het heroniveau (15.000 tot 60.000 driehoeken) zie je alleen in het spel.</small></p>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const ITEMS = /*ITEMS*/[];
+const MESH = /*MESH*/"";
+const KEY = 'hero-stad2-feedback';
+const fb = JSON.parse(localStorage.getItem(KEY) || '{}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(fb));
+const bytes = Uint8Array.from(atob(MESH), (c) => c.charCodeAt(0));
+const raw = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+const dv = new DataView(raw.buffer);
+const NT = dv.getUint32(0, true);
+const P16 = new Int16Array(raw.buffer.slice(4, 4 + NT * 18)), C8 = raw.subarray(4 + NT * 18);
+const names = { onderwijs: 'Onderwijs', zorg: 'Zorg', cultuur: 'Cultuur en winkels', sport: 'Sport', hoogbouw: 'Hoogbouw en flats' };
+const listEl = document.getElementById('items');
+const btn = {};
+for (const g of Object.keys(names)) {
+  const h = document.createElement('h3'); h.textContent = names[g]; listEl.appendChild(h);
+  for (const it of ITEMS.filter((x) => x.group === g)) {
+    const b = document.createElement('button'); b.innerHTML = `<span>${it.key}</span><span class="v"></span>`; b.onclick = () => show(it); listEl.appendChild(b); btn[it.id] = b;
+  }
+}
+const mark = (it) => { const v = fb[it.id]; const s = btn[it.id].querySelector('.v'); s.textContent = v ? v.v : ''; s.className = 'v ' + (v ? v.v[0].toLowerCase() : ''); };
+ITEMS.forEach(mark);
+const renderer = new THREE.WebGLRenderer({ antialias: true }); const holder = document.getElementById('three'); renderer.setSize(560, 420); holder.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xdfe9f2);
+const cam = new THREE.PerspectiveCamera(40, 560 / 420, 0.5, 4000); const ctl = new OrbitControls(cam, renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x887766, 1.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(60, 120, 40); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xb7c9a0 })); ground.position.y = -0.02; scene.add(ground);
+let mesh = null, cur = null;
+function show(it) {
+  cur = it;
+  document.querySelectorAll('#list button').forEach((b) => b.classList.remove('on')); btn[it.id].classList.add('on');
+  document.getElementById('title').textContent = `${it.key} (${names[it.group]})`;
+  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
+  const n = it.n, p = new Float32Array(n * 9), c = new Float32Array(n * 9);
+  for (let t = 0; t < n; t++) for (let k = 0; k < 9; k++) p[t * 9 + k] = P16[(it.first + t) * 9 + k] / 20;
+  for (let t = 0; t < n; t++) for (let v = 0; v < 3; v++) for (let k = 0; k < 3; k++) c[t * 9 + v * 3 + k] = Math.pow(C8[(it.first + t) * 3 + k] / 255, 2.2);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals();
+  mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(mesh);
+  const r = Math.max(30, it.h * 1.6, Math.max(...it.poly.map((q) => Math.hypot(q[0], q[1]))) * 1.4);
+  cam.position.set(r * 0.9, r * 0.7, r * 0.9); ctl.target.set(0, it.h / 3, 0); ctl.update();
+  plan(it);
+  const F = [['Hoogte (BAG)', it.h + ' m'], ['Bouwjaar', it.year || 'onbekend'], ['Oppervlakte', it.area + ' m2'], ['OSM-way', it.osm], ['Type', it.preset], ['Omtrek: Jaccard model tegen BAG', it.jac], ['Driehoeken hero / massa', `${it.t0} / ${it.t1}`], ['Detailniveau', it.D], ['Waarneming (data)', it.look || 'geen Mapillary-waarneming: schatting uit type en bouwjaar']];
+  document.getElementById('facts').innerHTML = F.map(([a, b]) => `<tr><td class="k">${a}</td><td>${b}</td></tr>`).join('');
+  const v = fb[it.id] || {}; document.getElementById('note').value = v.t || '';
+  document.querySelectorAll('.btns button').forEach((b) => b.classList.toggle('sel', v.v && b.textContent === v.v));
+}
+function plan(it) {
+  const cv = document.getElementById('plan'), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+  const all = it.bag.concat(it.poly); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const q of all) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+  const s = Math.min((cv.width - 30) / (x1 - x0), (cv.height - 30) / (y1 - y0)), ox = 15 - x0 * s + (cv.width - 30 - (x1 - x0) * s) / 2, oy = 15 - y0 * s + (cv.height - 30 - (y1 - y0) * s) / 2;
+  const path = (P) => { x.beginPath(); P.forEach((q, i) => (i ? x.lineTo(q[0] * s + ox, q[1] * s + oy) : x.moveTo(q[0] * s + ox, q[1] * s + oy))); x.closePath(); };
+  path(it.bag); x.fillStyle = '#cfcfcf'; x.fill(); x.strokeStyle = '#777'; x.lineWidth = 1; x.stroke();
+  path(it.poly); x.strokeStyle = '#2a8a3e'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#6f6a60'; x.fillText(`${(x1 - x0).toFixed(0)} x ${(y1 - y0).toFixed(0)} m`, 8, 14);
+}
+document.querySelectorAll('.btns button').forEach((b) => b.onclick = () => { if (!cur) return; fb[cur.id] = { v: b.textContent, t: document.getElementById('note').value }; save(); mark(cur); show(cur); });
+document.getElementById('note').oninput = (e) => { if (!cur) return; fb[cur.id] = { v: (fb[cur.id] || {}).v || '', t: e.target.value }; save(); };
+document.getElementById('copy').onclick = async () => {
+  const lines = ['Feedback hero-landmarks stad 2'];
+  for (const it of ITEMS) { const v = fb[it.id]; if (v && (v.v || v.t)) lines.push(`${it.id} (${it.key}): ${v.v || 'geen oordeel'}${v.t ? ' - ' + v.t.replace(/\n/g, ' ') : ''}`); }
+  const txt = lines.join('\n'); try { await navigator.clipboard.writeText(txt); } catch { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  alert(`${lines.length - 1} oordelen gekopieerd`);
+};
+(function loop() { requestAnimationFrame(loop); ctl.update(); renderer.render(scene, cam); })();
+show(ITEMS[0]);
+</script></body></html>

@@ -1,0 +1,110 @@
+// Hero-landmarks stad 2: schrijft docs/LANDMARKS-HERO-STAD2.md uit de gegenereerde data, de specs en een meting van elk model.
+//   node scripts/hero_stad2_doc.mjs <city.json van scripts/data/hero_stad2_scan.mjs>
+import './node3d.mjs';
+import fs from 'node:fs';
+import { buildModel, K } from './lib/herotest_lib.mjs';
+import { roofJaccard, perimeterCoverage } from './lib/herotest_stad2_lib.mjs';
+
+const REG = await import('../game/js/landmarks/herocity2_registry.js');
+const KIT = await import('../game/js/landmarks/herocity2_kit.js');
+const { ALL_SPECS } = await import('../game/js/landmarks/herocity2_specs.js');
+const seen = new Set(); const ways = [];
+for (const w of JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))) if (!seen.has(w.id)) { seen.add(w.id); ways.push(w); }
+const built = new Set(ALL_SPECS.map((s) => s.osm));
+const names = { onderwijs: 'Onderwijs (universiteit, hogescholen, colleges en scholen)', zorg: 'Zorg (UMCG-terrein en andere zorggebouwen)', cultuur: 'Cultuur, winkels en hotels', sport: 'Sport (zwembaden, hallen)', hoogbouw: 'Hoogbouw (woontorens, flats, torens)' };
+const mlyDone = new Set(ALL_SPECS.filter((s) => s.look).map((s) => s.osm));
+
+const rows = [];
+for (const e of REG.STAD2_ENTRIES) {
+  const sp = ALL_SPECS.find((s) => 's2_' + s.id === e.id), s = e.site;
+  const m0 = buildModel(e, e.fp, 0), m1 = buildModel(e, e.fp, 1);
+  const far = new K.HeroBuilder(1); for (const _ of e.far(far, { len: e.fp.len, wid: e.fp.wid, h: e.realH })) void _; // eslint-disable-line no-unused-vars
+  const rl = KIT.roofLevel(s, KIT.styleOf(e.style));
+  rows.push({ sp, e, s, t0: m0.tris, t1: m1.tris, t3: far.triangleCount, rj: roofJaccard(m0.B, s.poly, rl - 0.05), pc: perimeterCoverage(m0.B, s.poly, rl), top: m0.bbox.y1, ms: m0.ms });
+}
+const pct = (v) => (v * 100).toFixed(1).replace('.', ',') + '%';
+const n1 = (v) => String(v).replace('.', ',');
+let md = `# Hero-landmarks stad 2: onderwijs, zorg, cultuur, sport en hoogbouw
+
+Gegenereerd door \`node scripts/hero_stad2_doc.mjs\` (cijfers gemeten in node, geen beeld). Besluit en afgewezen alternatieven: [ADR 0077](../.specs-fire/standards/adr/0077-hero-landmarks-lod-met-meer-polygonen.md);
+de eerste zeventien: [LANDMARKS-HERO.md](LANDMARKS-HERO.md). Galerij met plattegrond, 3D en feedbackknoppen: [hero-stad2.html](hero-stad2.html). Issue: #1746 "Hero-landmarks stad 2: onderwijs, zorg, cultuur, sport en hoogbouw", epic #1460.
+
+## Doel
+
+Het maximale aantal herkenbare gebouwen van de stad Groningen als hero-model (eigen model op de ECHTE omtrek en hoogte, vier niveaus: 0 hero tot 60.000 driehoeken, 1 massa, 2 silhouet, 3 ver),
+naast de zeventien van LANDMARKS-HERO.md, in de categorieën onderwijs, zorg, cultuur, sport, hoogbouw, winkels en hotels. Kantoren, erfgoed, steden buiten Groningen, stations en de oude zeventien
+horen bij andere opdrachten en zijn hier niet gebouwd.
+
+**Stand: ${rows.length} gebouwen, ${rows.filter((r) => r.t0 >= 15000).length} daarvan met 15.000 driehoeken of meer op niveau 0, alle onder 60.000.** Niets hiervan is in beeld bekeken in het spel (geen Electron): zie "Wat nog beoordeeld moet worden".
+
+## Bronnen
+
+- **Omtrek:** OpenStreetMap (ODbL, Geofabrik-extract groningen-latest.osm.pbf, in de cel-bestanden van \`data/cache/province\`), de BAG-omtrek (Kadaster, CC0) zoals OSM hem draagt; vereenvoudigd tot de hoeken die ertoe doen (Douglas-Peucker, 0,4 m, daarna ruimer als er te veel hoeken overblijven), controle: Jaccard tegen de volle omtrek minstens 0,95 (\`jac\` hieronder).
+- **Hoogte:** 3D BAG (\`hmax\`, boven maaiveld) via de sleutel \`ref:bag\`; \`h50\` (mediane dakhoogte) bepaalt de dakrand, het verschil is het liftdak of de mast. Zonder BAG-hoogte: de OSM-hoogte.
+- **Uiterlijk:** de bouwtijd en het type (BAG/OSM) geven een preset (\`herocity2_presets.js\`); voor ${mlyDone.size} gebouwen zijn waarnemingen uit Mapillary-straatbeeld vastgelegd als data (veld \`look\` in de groepsbestanden). De rest is een schatting.
+- **Mapillary (CC BY-SA 4.0, Mapillary-bijdragers):** een klein vak rond het gebouw (hooguit drie verzoeken per gebouw: zoeken en één of twee miniaturen van 1.024 px), beelden gekozen op afstand en kijkrichting naar de gevel, bekeken en beschreven als data (materiaal, kleurcode, ritme). **Geen beeld staat in git, in de docs of in de galerij.** De beeld-id's staan in een log buiten git (\`data/cache/mapillary-hero/log.json\`); personen en kentekens zijn door Mapillary vervaagd en komen nergens in de data. Beelden zonder bruikbare gevel (parkeergarage, verkeerskruising op afstand) zijn niet gebruikt.
+- Op geen enkele gevel staat een opschrift of logo; echte bedrijfsnamen zijn niet gebruikt. Kaartnamen als \`key\` zijn die van de gebouwen zelf (echte plaatsen mogen); gebouwen zonder kaartnaam hebben een werknaam.
+
+## Hoe een model gebouwd wordt
+
+\`game/js/landmarks/herocity2_kit.js\` bouwt elk gebouw uit **gesloten massieven** (zelfde regel als herokit.js):
+
+- **Het wandblok** is één prisma van de echte omtrek (met de klok mee), dus de schil heeft geen naden en geen open zijkanten; een plat dak krijgt een eigen dakplaat (niet wandkleurig).
+- **Gevelreliëf** (banden per verdieping, penanten, latei, dorpel, balkonplaten, glasruiten, kozijnen) zijn dozen of ringen die het wandblok raken maar nooit een ander deel overlappen (ringen met mijterhoeken volgen de omtrek, dus ook schuine en geknikte gevels). Ramen zijn de openingen tussen het reliëf, met de ruit erin.
+- **Gevelsoorten** (\`mode\`): \`punched\` (ramen in de gevel), \`ribbon\` (raamstroken), \`curtain\` (glazen vlies met stijlen), \`blind\` (hallen: ribben en strook bovenin). Plint, glazen begane grond, entree met luifel en trap, balkons, setback, parapet, technieklaag (airco's, liftdak, mast), hellend dak voor bijna-rechthoekige plattegronden (nok of schild met pannenribben).
+- **Detailniveau D** (1 tot 4) en een baaibreedtefactor (\`pm\`) per gebouw staan vast in \`herocity2_data.js\` zodat het heroniveau onder 58.000 driehoeken blijft; de generator (\`scripts/data/hero_stad2_sites.mjs\`) probeert van rijk naar zuinig.
+- **Niveaus:** 0 hero (alles), 1 massa (ruitstroken per verdieping, geen kozijnen; hooguit 6.500), 2 silhouet (de oude vorm als die er is, anders staat niveau 1 ervoor in), 3 ver (een blok met dak, onder 200 driehoeken). Afstanden en hysterese zoals in LANDMARKS-HERO.md.
+- **Nacht:** de ruiten volgen het herokit-patroon (ruim een derde brandt, per hash), dezelfde zes gedeelde landmarkmaterialen en \`setLandmarkNight\`; geen nieuwe shaders of lichten.
+- **Plaatsing:** elk model heeft een vaste doos (\`fp\`: midden, hoek, lengte, breedte) en de omtrek in het lokale frame; het kaartgebouw wordt herkend op plaats (zwaartepunt binnen 9 m) en grootte (oppervlak binnen 30%), want de meeste gebouwen hebben geen naam die het spel kent (\`herocity2_registry.js\`; in \`heroregistry.js\`, \`herolayer3d.js\` en \`landmarks3d.js\` is alleen de kleinste koppeling toegevoegd).
+- **Schakelaar:** \`?perfoff=herolandmarks\` zet ook deze gebouwen uit (dezelfde \`heroEnabled()\`).
+
+## Samen spelen
+
+Wereldmodel, statisch en deterministisch: dezelfde omtrek geeft dezelfde driehoeken voor elke speler, niets gaat over het net, er is geen toestand, beloning of voortgang. Welk niveau een speler ziet hangt van zijn eigen camera en instelling af;
+een gast die later aansluit bouwt zelf. Dekking: \`scripts/hero_stad2_test.mjs\` (determinisme, twee bouwen met gelijke punten); \`scripts/coop_coverage.json\` rekent \`landmarks/*\` bij "Beeld, performance, build en tooling zonder spelregel".
+
+## Inventaris en meting per gebouw
+
+Kolommen: bouwjaar (BAG), oppervlak, hoogte BAG en van het model, \`jac\` = omtrek-Jaccard (vereenvoudigd tegen BAG), \`dak\` = Jaccard van de dakprojectie van het model tegen de omtrek, \`dekking\` = deel van de omtrek met een wand erop,
+driehoeken op niveau 0 / 1 / 3, Mapillary: ja (waargenomen) of nee (geschat). De test eist Jaccard 0,9, hoogte binnen 5%, dekking 99%, niveau 0 hooguit 60.000.
+
+`;
+for (const g of Object.keys(names)) {
+  const R = rows.filter((r) => r.sp.group === g);
+  md += `### ${names[g]} (${R.length})\n\n| Gebouw | OSM-way | Jaar | m2 | h BAG | h model | jac | dak | dekking | tri 0 / 1 / 3 | Mapillary |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
+  for (const r of R.sort((a, b) => b.s.h - a.s.h)) md += `| ${r.sp.key} | ${r.sp.osm} | ${r.s.year || ''} | ${r.s.area} | ${n1(r.s.h)} | ${n1(r.top.toFixed(1))} | ${n1(r.s.jac)} | ${n1(r.rj.toFixed(3))} | ${pct(r.pc)} | ${r.t0} / ${r.t1} / ${r.t3} | ${mlyDone.has(r.sp.osm) ? 'ja' : 'nee'} |\n`;
+  md += '\n';
+}
+const tot0 = rows.reduce((s, r) => s + r.t0, 0), tot1 = rows.reduce((s, r) => s + r.t1, 0);
+md += `Samen: ${rows.length} gebouwen, ${tot0} driehoeken op niveau 0 (alle tegelijk resident zou ${(tot0 * 78 / 1048576).toFixed(0)} MB zijn; in het spel staat hooguit vier keer niveau 0 tegelijk en nooit meer dan drie op het scherm), ${tot1} op niveau 1, mediane bouwtijd niveau 0 ${(rows.map((r) => r.ms).sort((a, b) => a - b)[Math.floor(rows.length / 2)]).toFixed(0)} ms in node (in plakken van hooguit 8 ms).\n\n`;
+
+// niet gebouwd: kandidaten in de eigen categorieën
+const skip = new Set(['office', 'church', 'cathedral', 'industrial', 'house', 'detached', 'warehouse', 'farm', 'garage', 'garages', 'roof', 'shed', 'barn', 'train_station', 'semidetached_house', 'terrace', 'service', 'construction']);
+const left = ways.filter((x) => !built.has(x.id) && Math.abs(x.c[0]) < 6000 && Math.abs(x.c[1]) < 6000 && !skip.has(x.tags.building) && x.area >= 700 && (x.h || 0) >= 14 && (x.tags.name || x.h >= 28) && !/KPN|Menzis|Mediacentrale|Mutua|Powerhouse/.test(x.tags.name || '')).sort((a, b) => b.area - a.area);
+md += `## Nog niet gebouwd in deze categorieën (${left.length} kandidaten, op oppervlak)\n\nGrote of hoge gebouwen met een naam of minstens 28 m, geen kantoor, kerk of industrie (die horen bij andere opdrachten). Vervolg: voeg een spec toe in het passende groepsbestand en draai \`node scripts/data/hero_stad2_sites.mjs\`.\n\n| Gebouw | OSM-way | Type | m2 | h | Jaar |\n|---|---|---|---|---|---|\n`;
+for (const x of left.slice(0, 60)) md += `| ${x.tags.name || '(zonder naam)'} | ${x.id} | ${x.tags.building} | ${x.area} | ${n1(x.h)} | ${x.year || ''} |\n`;
+md += `
+Bewust niet gedaan: kantoren (Gasunie-gebouw, Rijkskantoor, Menzistoren), kerken, het Stadsschouwburg, Forum en de Der Aa-kerk (staan al bij de eerste zeventien of horen bij erfgoed), de Oosterpoort en Vera (geen herkenbaar kaartgebouw met naam in de OSM-laag, alleen te vinden op plaats), bruggen (geen gebouwen; roadstructures3d.js), het Noorderplantsoen (geen benoemd gebouw groter dan de drempel; een theekoepel van 73 m2 is een prop).
+
+## Wat geschat is
+
+- Kleuren, ritme en gevelsoort van de gebouwen zonder \`look\`: uit bouwjaar en type, niet uit waarneming.
+- Plaats van de entree: de langste gevel, het midden (geen waarneming).
+- Hellende daken alleen waar de plattegrond bijna rechthoekig is; anders plat met parapet, ook als het echte dak schuin is (Harmonie, Noorderpoort, Minerva).
+- Gevelplastiek (ornament, beeldhouwwerk), schoorstenen en dakkapellen ontbreken.
+
+## Wat in Electron beoordeeld moet worden (niets is in beeld gezien)
+
+1. Herkenbaarheid van de top vijf (Linnaeusborg, Energy Academy Europe, UMCG De Brug, House of Groningen, De Regentes) naast de foto-indruk; de galerij toont alleen vorm, omtrek en massa.
+2. Frametijd bij het naderen van een dichte groep (Zernike, UMCG, Europapark, Paddepoel) met veel heroes tegelijk (hooguit drie op niveau 0, wel tientallen op niveau 1), en de bouwplakken (\`census().hero.maxSliceMs\`).
+3. Het totale geheugen: \`census().hero.residentMB\` met veel stad-2-gebouwen in beeld.
+4. De ruiten 's nachts (ruim een derde brandt) en de glazen gevels (\`curtain\`) tegen de zon.
+5. Dat de herkenning op plaats en oppervlak geen verkeerd gebouw pakt (de koppeling vergelijkt zwaartepunt en oppervlak met de OSM-omtrek; de kaart van het spel kan een andere samenvoeging hebben).
+6. Of de zes gedeelde materialen de gekozen kleuren goed weergeven (de wereldkleurpas trekt ze naar het ontwerpsysteem).
+
+## Brongegevens en licentie
+
+Kaartgegevens: OpenStreetMap-bijdragers (ODbL); BAG en 3D BAG: Kadaster / TU Delft (CC0, CC BY); straatbeeldwaarnemingen: Mapillary-bijdragers (CC BY-SA 4.0), alleen als beschreven data.
+`;
+fs.writeFileSync(new URL('../docs/LANDMARKS-HERO-STAD2.md', import.meta.url), md);
+console.log(`docs/LANDMARKS-HERO-STAD2.md: ${rows.length} gebouwen, ${left.length} kandidaten niet gebouwd`);
