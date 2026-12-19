@@ -33,13 +33,13 @@ import { ritPlan } from './meerijden.js';
 import { ticketRitOptie } from './stationticketrit.js';
 import { dsWereld } from './worldpalette.js';
 import { onReset } from './lifecycle.js';
+import { perfOff } from './devflags.js';
+import { BADGE_COLOR, drawTrainGlyph, badgeCanvas, buildMachine, machineSpot, buildMachineLayer } from './stationprops3d.js'; // de kaartautomaten als één laag (#1460)
 
 // Fast travel by train between the on-map stations (map.stations): a ticket
 // machine at each, a small menu, a short skippable ride cinematic.
 const USE_RADIUS = 2.6;
 const RAIL_CLEAR = 6;
-const BADGE_COLOR = '#2d5fa8';
-const CREAM = '#f2ede0';
 const HUB = 'Groningen Hoofdstation';
 const SHOT_A = 2.4, SHOT_B = 2.5, SHOT_C = 2.9;
 const DURATION = SHOT_A + SHOT_B + SHOT_C;
@@ -63,31 +63,10 @@ let trip = null;
 let tripsDone = 0;
 let lastArrival = null;
 let iconUrl = null;
+const machineSpots = []; // de plekken van de kaartautomaten (machineSpot), voor de laag
+let machineLayer = null;
 
 const shortName = (n) => n.replace(/^Groningen\s+/, '');
-
-function drawTrainGlyph(g, r, color = CREAM, cut = BADGE_COLOR) {
-  g.save();
-  g.scale(r / 10, r / 10);
-  g.fillStyle = color;
-  g.beginPath();
-  g.roundRect(-6, -8.5, 12, 14, 3);
-  g.fill();
-  g.fillStyle = cut;
-  g.fillRect(-4.3, -6.3, 8.6, 4.6);
-  g.beginPath();
-  g.arc(-3.2, 2.2, 1.2, 0, Math.PI * 2);
-  g.arc(3.2, 2.2, 1.2, 0, Math.PI * 2);
-  g.fill();
-  g.strokeStyle = color;
-  g.lineWidth = 1.5;
-  g.lineCap = 'round';
-  g.beginPath();
-  g.moveTo(-3.5, 6.5); g.lineTo(-6.5, 9.5);
-  g.moveTo(3.5, 6.5); g.lineTo(6.5, 9.5);
-  g.stroke();
-  g.restore();
-}
 
 // Map marker: blue disc with a cream train (minimap, full map, legend).
 export function drawStationMapIcon(ctx, s) {
@@ -105,66 +84,9 @@ export function getStationsForRender() {
   return stations;
 }
 
-function badgeCanvas(S) {
-  const c = document.createElement('canvas');
-  c.width = c.height = S;
-  const g = c.getContext('2d');
-  g.translate(S / 2, S / 2);
-  g.beginPath(); g.arc(0, 0, S / 2 - S * 0.05, 0, Math.PI * 2);
-  g.fillStyle = BADGE_COLOR; g.fill();
-  g.lineWidth = S * 0.055; g.strokeStyle = CREAM; g.stroke();
-  drawTrainGlyph(g, S * 0.3);
-  return c;
-}
-
 function stationIcon() {
   if (!iconUrl) iconUrl = badgeCanvas(96).toDataURL();
   return iconUrl;
-}
-
-let badgeMat = null;
-function badgeMaterial() {
-  if (badgeMat) return badgeMat;
-  const tex = new THREE.CanvasTexture(badgeCanvas(128));
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  badgeMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: true });
-  return badgeMat;
-}
-
-// A plain ticket machine: dark-blue cabinet, yellow front, lit screen.
-// z: de hoogte waarop hij staat (het perron, PLAT_TOP), niet de grond.
-function buildMachine(x, y, facing, z = 0) {
-  const group = new THREE.Group();
-  group.position.set(x, z, y);
-  group.rotation.y = -facing + Math.PI / 2;
-  const box = (w, h, d, color, px, py, pz, emissive) => {
-    const mat = new THREE.MeshLambertMaterial({ color });
-    if (emissive) { mat.emissive = new THREE.Color(emissive); mat.emissiveIntensity = 0.6; }
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(px, py, pz);
-    m.castShadow = true;
-    group.add(m);
-    return m;
-  };
-  box(0.7, 1.75, 0.45, 0x1d3f73, 0, 0.875, 0);
-  box(0.62, 1.1, 0.02, 0xe8c93a, 0, 0.95, 0.235);
-  box(0.4, 0.28, 0.02, 0x9fd4ff, 0, 1.3, 0.25, 0x3a8ad0);
-  box(0.16, 0.06, 0.03, 0x222222, 0, 0.82, 0.25);
-  box(0.74, 0.14, 0.5, 0x2d5fa8, 0, 1.8, 0);
-  const pad = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.6, 0.6, 0.04, 20),
-    new THREE.MeshLambertMaterial({ color: new THREE.Color(BADGE_COLOR), transparent: true, opacity: 0.8 }),
-  );
-  pad.position.set(0, 0.03, 0.75);
-  group.add(pad);
-  const badge = new THREE.Sprite(badgeMaterial());
-  badge.scale.set(0.55, 0.55, 1);
-  badge.position.y = 2.45;
-  const phase = Math.random() * Math.PI * 2;
-  badge.onBeforeRender = () => { badge.position.y = 2.45 + Math.sin(performance.now() / 650 + phase) * 0.06; };
-  group.add(badge);
-  return group;
 }
 
 function tangentAt(route, s) {
@@ -359,8 +281,8 @@ function placeCountryStation(map, def, stops, scene) {
     rail: { x: px, y: py, nx, ny },
     row: countryPlatformRow(px, py, tx, ty, nx, ny, def.name, st.route, st.s),
   };
-  s.machine = buildMachine(m.x, m.y, s.exitAngle, PLAT_TOP);
-  scene.add(s.machine);
+  s.machine = machineSpot(m.x, m.y, s.exitAngle, PLAT_TOP);
+  machineSpots.push(s.machine);
   scene.add(s.row.p.length > 2 ? buildPlatformCurved(s.row, tx, ty, nx, ny) : buildPlatform(px, py, tx, ty, nx, ny));
   return s;
 }
@@ -555,7 +477,8 @@ function placeStation(map, def, scene) {
     name: def.name, short: shortName(def.name), x: open.x, y: open.y, stops, exitAngle,
     arrive: arrive || { x: open.x, y: open.y },
   };
-  scene.add(buildMachine(s.x, s.y, exitAngle));
+  s.machine = machineSpot(s.x, s.y, exitAngle);
+  machineSpots.push(s.machine);
   return s;
 }
 
@@ -563,7 +486,13 @@ export function initStationTravel(w) {
   world = w;
   const scene = getScene() || { add() {} };
   const defs = (w.map.stations || []).concat((w.map.countryStations || []).map((d) => ({ ...d, country: true })));
+  machineSpots.length = 0;
   stations = defs.map((d) => placeStation(w.map, d, scene)).filter(Boolean);
+  // de automaten: één laag voor alle stations (stationprops3d.js); ?perfoff=stationlaag de oude losse groepen
+  if (machineLayer && machineLayer.parent) machineLayer.parent.remove(machineLayer);
+  machineLayer = null;
+  if (perfOff('stationlaag')) for (const o of machineSpots) scene.add(buildMachine(o.position.x, o.position.z, Math.PI / 2 - o.rotation.y, o.position.y));
+  else if (machineSpots.length) scene.add(machineLayer = buildMachineLayer(machineSpots));
   // #961: de perrons van de landhaltes zijn echte vloeren, net als die van de
   // stadstations, zodat de aankomst op het perron zelf kan liggen.
   const rows = stations.filter((s) => s.row).map((s) => s.row);

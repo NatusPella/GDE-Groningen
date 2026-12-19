@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2246 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2248 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -185,6 +185,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boattypes.js | 210 | Boat types on Grunn's canals: driving specs (v.model, name stays 'boat' so every isBoat code path keeps working; `kind` picks the hull, the seats and the lig... |
 | boatwake3d.js | 338 | Boat wakes: foam laid down in the world behind the stern (so it stays where the boat was, not glued to the hull), spreading into a Kelvin V with two arms tha... |
 | boatwakemask.js | 27 | Wake foam stays out of the hull (#boot-water 29-11): the foam sheets lie a hand above the water, which is higher than the deck of a scull, a board or a kayak... |
+| bobbadge3d.js | 26 | Zwevende plekbadges als één InstancedMesh (v077, #1460): een vierkant dat als een sprite naar de camera kijkt en in de vertexshader op en neer deint (aPhase ... |
 | boerderij.js | 517 | Eigen boerderij (#415): percelen met gewassen die groeien in speltijd, werk in vaste stappen (ploegen, cultiveren, zaaien, bemesten, spuiten, oogsten, afleve... |
 | boerderijcontracten.js | 233 | Leveringscontracten op de boerderij (#492): per speldag een vast aanbod per gewas, bovenop de dagmarkt van gewasmarkt.js. |
 | boerderijdag.js | 52 | #669: de dagelijkse keuze van de boerderij in één beeld. |
@@ -802,7 +803,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | homeplans.js | 213 | De plattegronden van de twee thuisstanden die een eigen binnenkant krijgen (#1372, bijbel 28-11 deel 3 par. |
 | homevoordeel.js | 24 | Eén voordeel per woning (#1671, deel "Thuis geeft per woning één voordeel"): wie in een ander huis wakker wordt, krijgt daar een eigen ontbijt of dutje mee. |
 | hoofdmenu.js | 115 | Het hoofdmenu bij de start (ontwerp Spel-UI 24-11): Doorgaan als held met het laatst gespeelde spel, daarna Nieuw spel, Opgeslagen spellen, Samen spelen, Ins... |
-| horeca.js | 261 | - |
+| horeca.js | 254 | - |
 | horecanamen.js | 50 | Het naamregister van de horecazaken (29-11, wens van de eigenaar: elke echte plek met horeca heeft een zaak met een verzonnen naam). |
 | horecazaken.js | 51 | De horecazaken van de wereld als gegevens (game/horecazaken.json, scripts/world/build_horecazaken.mjs): laden, zoeken en de verzonnen naam bij een plek. |
 | horizon3d.js | 95 | Impostors voor verre bebouwing (#1320): één InstancedBufferGeometry met de blokken van horizonplan.js, tussen 2 en 10 km, in ÉÉN tekenaanroep. |
@@ -1801,8 +1802,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | stationlife.js | 218 | Stationsleven (#198, #14): het vertrekbord, de omroep en de perrondrukte van het station bij de speler, uit dienstregeling.js. |
 | stationlife3d.js | 74 | Reizigers op het perron (#198): zoveel als stationlife.js drukte meldt, alleen bij het station bij de speler. |
 | stationperronmateriaal.js | 67 | Het materiaal van een perronvloer (#502). |
+| stationprops3d.js | 177 | De kaartautomaten van de stations en haltes als één laag (v077, #1460). |
 | stationticketrit.js | 41 | Kwaliteitsronde 0.70 (S11b, #926, #1478): het kaartje uit de kaartautomaat is een echte 3D-rit (reisrit3d.js), net als "Reis erheen" op de kaart, in plaats v... |
-| stationtravel.js | 1181 | Fast travel by train between the on-map stations (map.stations): a ticket machine at each, a small menu, a short skippable ride cinematic. |
+| stationtravel.js | 1110 | Fast travel by train between the on-map stations (map.stations): a ticket machine at each, a small menu, a short skippable ride cinematic. |
 | steerscale.js | 11 | Stuurinvoer van de speler geschaald door de instelling 'steerSensitivity' (#801): puur, zodat scripts/steerscale_test.mjs het kan controleren. |
 | stepdoel.js | 221 | Het korte doel van een verhaalstap (audit speelbaarheid 23-11, docs/AUDIT-SPEELBAARHEID-23-11.md). |
 | steptips.js | 21 | #1620/#1682: stap-eigen tip na de tweede mislukking van een verhaalmissie (pure data, geen wereld). |
