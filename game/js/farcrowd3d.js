@@ -41,7 +41,7 @@ export function createFarCrowd(scene) {
     get ready() { return build(); },
     begin() { if (!build()) return; counts.length = 0; for (let i = 0; i < 2 * VARIANTS * 2; i++) counts.push(0); },
     // x en y zijn kaartmeters, z de hoogte van de grond; angle de looprichting van de voetganger (zoals scene3d.js: rotation.y = -angle)
-    add(x, z, y, angle, seed, female, schaal = 1) {   // schaal: een kind of tiener is kleiner (pedlook.js farSchaal), bejaarden iets
+    add(x, z, y, angle, seed, female, schaal = 1) {   // schaal: bejaarden iets kleiner (pedlook.js farSchaal)
       if (!meshes) return false;
       const r = female ? 1 : 0, v = (seed >>> 0) % VARIANTS, f = (Math.floor(t * 2 + (seed % 97) / 97 * 2) & 1);
       const slot = (r * VARIANTS + v) * 2 + f;

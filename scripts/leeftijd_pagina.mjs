@@ -1,4 +1,4 @@
-// Schrijft docs/leeftijden.html (#1460): één zelfstandige pagina zonder foto's met de vier leeftijdsgroepen (tiener, student, volwassen, bejaard) als echte 3D-figuren uit
+// Schrijft docs/leeftijden.html (#1460): één zelfstandige pagina zonder foto's met de drie leeftijdsgroepen (student, volwassen, bejaard) als echte 3D-figuren uit
 // de spelmodules (de modulaire mens, de geskinde punten in Idle, ingebed als compacte punten; three.js via CDN), met een liniaal, proporties, waar ze verschijnen (uit leeftijdverdeling.js)
 // en feedbackknoppen Goed, Aanpassen en Weg met een tekstveld en 'Kopieer mijn feedback'. Deterministisch.
 //   node scripts/leeftijd_pagina.mjs
@@ -12,7 +12,6 @@ const PL = await import('../game/js/pedlook.js');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 
 const GROEPEN = [
-  { id: 'tiener', naam: 'Tiener (ca. 15 jaar)', cat: 'kind', t: 0.5, seed: 17.9 },
   { id: 'student', naam: 'Student (18 tot 27)', cat: 'student', t: null, seed: 23.1 },
   { id: 'volwassen', naam: 'Volwassen (28 tot 64)', cat: 'volwassen', t: null, seed: 29.7 },
   { id: 'bejaard', naam: 'Bejaard (65+, met stok)', cat: 'bejaard', t: null, seed: 31.5, hulp: 'stok' },
@@ -45,11 +44,11 @@ const data = GROEPEN.map((g) => ({ id: g.id, naam: g.naam, man: figuur(g, 'male'
 const vorm = (g, f) => L.leeftijdsVorm(g.seed, g.cat, f, g.t);
 const rijen = GROEPEN.map((g) => { const a = vorm(g, false), b = vorm(g, true), P = a.proporties; return `<tr><td>${g.naam}</td><td>${a.lengte.toFixed(2)} / ${b.lengte.toFixed(2)} m</td><td>${P.hoofd.toFixed(2)}</td><td>${P.been.toFixed(2)}</td><td>${P.schouder.toFixed(2)}</td><td>${a.tempo.toFixed(2)}</td><td>${a.stoep}</td><td>${a.rimpels ? 'ja' : 'nee'}</td></tr>`; }).join('');
 const wd = [['ma', 1], ['za', 6], ['zo', 0]];
-const PL_TAB = [['woonwijk', 15], ['school', 15], ['speelplek', 11], ['studentenwijk', 15], ['universiteit', 11], ['binnenstad', 15], ['terras', 16], ['park', 14], ['zorgcentrum', 11], ['markt', 10], ['uitgaan', 23], ['uitgaan', 2], ['industrie', 11]];
+const PL_TAB = [['woonwijk', 15], ['school', 15], ['studentenwijk', 15], ['universiteit', 11], ['binnenstad', 15], ['terras', 16], ['park', 14], ['zorgcentrum', 11], ['markt', 10], ['uitgaan', 23], ['uitgaan', 2], ['industrie', 11]];
 const pct = (x) => (x * 100).toFixed(0) + '%';
-const spawn = PL_TAB.map(([p, u]) => wd.map(([n, d]) => { const x = V.leeftijdVerdeling(null, u, d, p); return `<tr><td>${p}</td><td>${n} ${u}:00</td><td>${pct(x.kind)}</td><td>${pct(x.student)}</td><td>${pct(x.volwassen)}</td><td>${pct(x.bejaard)}</td></tr>`; }).join('')).join('');
+const spawn = PL_TAB.map(([p, u]) => wd.map(([n, d]) => { const x = V.leeftijdVerdeling(null, u, d, p); return `<tr><td>${p}</td><td>${n} ${u}:00</td><td>${pct(x.student)}</td><td>${pct(x.volwassen)}</td><td>${pct(x.bejaard)}</td></tr>`; }).join('')).join('');
 const esc = (s) => s.replace(/</g, '&lt;');
-const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Leeftijdscategorieën: tiener, student, volwassene, bejaarde</title>
+const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Leeftijdscategorieën: student, volwassene, bejaarde</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#22262c;color:#e8e6e0;display:grid;grid-template-columns:1fr 430px;min-height:100vh}
 header{grid-column:1/3;padding:10px 16px;background:#1a1d22}h1{font-size:17px;margin:0}small,.klein{color:#9aa;font-size:12px}main{position:relative;min-height:62vh}#c{width:100%;height:100%;display:block}
@@ -59,14 +58,14 @@ aside{overflow:auto;padding:12px;background:#2c3138;max-height:100vh}h2{font-siz
 textarea{width:100%;background:#1e2227;color:#e8e6e0;border:1px solid #444;border-radius:5px;font:12px system-ui;margin-top:4px;height:48px}#uit{height:110px}#kopieer{padding:7px 12px;border:0;border-radius:6px;background:#3d6f55;color:#fff;cursor:pointer;font-weight:600;margin-top:6px}
 .veilig{background:#3a2f2f;border-left:3px solid #c0605a;padding:6px 9px;margin:8px 0;font-size:13px}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
-<header><h1>Leeftijdscategorieën: tiener, student, volwassene, bejaarde</h1><small>Gegenereerd door scripts/leeftijd_pagina.mjs uit de spelmodules (leeftijd.js, pedlook.js, de modulaire mens). Geen foto's. Sleep om te draaien, scroll om te zoomen. Nog niet in het echte spel (Electron) bekeken.</small></header>
+<header><h1>Leeftijdscategorieën: student, volwassene, bejaarde</h1><small>Gegenereerd door scripts/leeftijd_pagina.mjs uit de spelmodules (leeftijd.js, pedlook.js, de modulaire mens). Geen foto's. Sleep om te draaien, scroll om te zoomen. Nog niet in het echte spel (Electron) bekeken.</small></header>
 <main><canvas id="c"></canvas><div class="bar" id="bar"></div></main>
 <aside>
-<h2>Vier categorieën</h2><p class="klein">De tiener is één groep van ca. 15 jaar (14 tot 16, 1,60 tot 1,75 m). De kleur van de lijn naast de figuren is een liniaal: elke streep is 0,5 m, de rode lijn is 1,80 m.</p>
+<h2>Drie categorieën</h2><p class="klein">Er zijn geen minderjarige personages. De kleur van de lijn naast de figuren is een liniaal: elke streep is 0,5 m, de rode lijn is 1,80 m.</p>
 <table><tr><th>Groep</th><th>Lengte man / vrouw</th><th>Hoofd</th><th>Been</th><th>Schouder</th><th>Tempo</th><th>Stoep</th><th>Rimpels</th></tr>${rijen}</table>
-<div class="veilig"><b>Veiligheid.</b> Tieners zijn nooit slachtoffer: niet te raken, aan te rijden, op te blazen, te beroven of als doelwit te kiezen; het verkeer remt ruim voor ze. Een kind is altijd gekleed (nooit ondergoed; badkleding alleen badshort met UV-shirt of badpak met mouwen, in water), en nooit in een kroeg, club of op een industrieterrein.</div>
-<h2>Waar ze verschijnen (zonder buurtprofiel)</h2><p class="klein">Aandeel per categorie op een plek en tijd uit leeftijdverdeling.js. Tieners: nooit 's nachts en nooit in kroegen, uitgaan of industrie; uit school rond 15:00; schoolvakantie dag 1 tot 3.</p>
-<table><tr><th>Plek</th><th>Dag en uur</th><th>Kind</th><th>Student</th><th>Volw.</th><th>Bejaard</th></tr>${spawn}</table>
+<div class="veilig"><b>Regel.</b> Er bestaan geen minderjarige personages in het spel: elke figuur is 18 of ouder (student 18 tot 27, volwassene 28 tot 64, bejaarde 65+). Een oude kind- of tienerwaarde in een save, look, dossier of outfit-code wordt student.</div>
+<h2>Waar ze verschijnen (zonder buurtprofiel)</h2><p class="klein">Aandeel per categorie op een plek en tijd uit leeftijdverdeling.js. Bij scholen lopen studenten en volwassenen (personeel); bejaarden bij zorgcentra, markten en op bankjes.</p>
+<table><tr><th>Plek</th><th>Dag en uur</th><th>Student</th><th>Volw.</th><th>Bejaard</th></tr>${spawn}</table>
 <h2>Mijn feedback</h2><p class="klein">Kies per groep Goed, Aanpassen of Weg en schrijf eventueel een opmerking. De knop onderaan kopieert alles als tekst.</p>
 <div id="fb"></div><button id="kopieer">Kopieer mijn feedback</button><textarea id="uit" readonly></textarea>
 </aside>

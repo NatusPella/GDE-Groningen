@@ -29,7 +29,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | afleverprijs.js | 15 | The price of having a vehicle of yours delivered grows with the distance (golf4-g1, audit voertuigen B11). |
 | afleverstaat.js | 30 | The delivery statement (golf4-g1, audit vracht #8 and #2): after unloading, one card with the lines of settle() instead of a stream of separate messages: the... |
 | agendaregels.js | 22 | De agenda in Overzicht (#985): de bijzondere dagen (calendarday.js) en de evenementen (evenementen.js) in één lijst, op datum. |
-| aimassist.js | 293 | Genre-style auto-aim. |
+| aimassist.js | 291 | Genre-style auto-aim. |
 | aircraftdamage.js | 372 | Schademodel voor luchtvaartuigen (29-11): zones met een eigen gezondheid, de gevolgen voor het vliegen, wat er aan de buitenkant te zien is en wat de HUD laa... |
 | aircraftfx3d.js | 152 | Zichtbare schade aan een vliegtuig (29-11), de THREE-kant van aircraftdamage.js: doorgebogen vleugeltippen, afgebroken onderdelen die als brokstuk vallen, zw... |
 | aircrafthud.js | 78 | Schade-indicator voor helikopter en vliegtuig (29-11): een klein silhouet met per zone groen, geel of rood, en de bijhouder van het schademodel voor elk toes... |
@@ -351,7 +351,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | collectrewards.js | 136 | Verzamelen geeft iets tastbaars (G38, besluit eigenaar 11-12): geheimpjes en verzamelplekken leveren naast geld ook een ding op. |
 | collectrewardslive.js | 68 | De beloningen van verzamelen (collectrewards.js, G38) in het spel: tellen wat deze speler vond, de kleding in de kast leggen en een kaartje tonen bij een nie... |
 | collision.js | 227 | Shared on-foot collision for everything that walks (player, companion, pedestrians, animals): building footprints - minus the passages that footways and stre... |
-| combat.js | 666 | - |
+| combat.js | 661 | - |
 | combateffect.js | 6 | Leaf: the weapon effect (muzzle flash, swing, squirt) of the moment, set by combat.js and read by scene3d.js and pedestrians.js; local state, not on world (#... |
 | combatfeel.js | 71 | Shooting feel: how steady a shot is for the stance of the shooter, and the short hit confirmation over what a bullet of the player behind this screen touched. |
 | companion.js | 941 | - |
@@ -949,7 +949,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | keycap.js | 158 | One key hint as a keycap: the glyph of a control token (prompts.js, hudcards.js, the Besturing table), and the text form {E} / "druk op E" in running text. |
 | kiekdoarregels.js | 138 | Kiekdoar: de koppen en de pure selectie (#812/#818). |
 | kielzogveld.js | 108 | Kielzog als golfveld (#417): het wateroppervlak zelf tilt op achter een hard varende boot, in een V die met de vaart meegroeit en met de afstand uitdooft. |
-| kindveilig.js | 152 | Kinderen en tieners (categorie 'kind', leeftijd.js) zijn nooit slachtoffer en nooit in een 18+-context (besluit eigenaar 19-12, #1460, constitution 6). |
 | kledingdikte.js | 25 | Dikte en pasvorm per kledingstuk (besluit eigenaar 19-12: "veel kleding lijkt heel erg dik, zelfs de dunne trui"). |
 | kledingkeuze.js | 28 | Vermomming als keuze (#1639): in de outfitlijst van de kast staat per bewaarde outfit wat hij aan de politie verandert, zodat de speler zelf kiest welke outf... |
 | kledingvolume.js | 947 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
@@ -974,9 +973,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | launchchoiceui.js | 376 | De startkeuze op het scherm (launchchoice.js is de regel en de tekst): de kaart "Hoe wil je spelen?" met twee grote knoppen, en de toestemmingskaart voor Sam... |
 | launchcompile.js | 91 | Voorcompileren van de scène in porties (#1046). |
 | leakwatch.js | 147 | Lekbewaking (#1065) voor de technische info (Ctrl+Shift+G): goedkope tellers voor wat bij een lek blijft stijgen, met een alarm als een teller na het opwarme... |
-| leeftijd.js | 205 | De vier leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM: kind de Tiener (ca. |
-| leeftijdkleding.js | 72 | Kleding per leeftijdscategorie (besluit eigenaar 19-12, #1460): technisch past ALLE kleding op ELKE categorie (hetzelfde basismodel, schaling naar de leeftij... |
-| leeftijdverdeling.js | 191 | Wie loopt waar en wanneer (#1460): de verdeling over de vier leeftijdscategorieën (leeftijd.js) per buurt, uur, weekdag en soort plek. |
+| leeftijd.js | 172 | De drie leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM: student 18 tot 27 jaar (ook Tammo en Tessa, 24:... |
+| leeftijdkleding.js | 55 | Kleding per leeftijdscategorie (besluit eigenaar 19-12, #1460): technisch past ALLE kleding op ELKE categorie (hetzelfde basismodel, schaling naar de leeftij... |
+| leeftijdverdeling.js | 163 | Wie loopt waar en wanneer (#1460): de verdeling over de drie leeftijdscategorieën (leeftijd.js: student, volwassen, bejaard) per buurt, uur, weekdag en soort... |
 | legacysave.js | 58 | De kaart "Nieuw verhaal" bij een oude save (22-11, besluit eigenaar). |
 | legacysavecardui.js | 68 | De kaart "Nieuw verhaal" op het scherm (22-11; legacysave.js is de regel en de tekst). |
 | lifecycle.js | 47 | One register for "everything back to rest" (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
@@ -1137,12 +1136,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_outfitdetail.js | 53 | Kleding met meer detail (#1151), de three-kant: de pure lijst uit outfitdetail.js (look.detail) wordt omgezet in hoogstens vier meshes per figuur (borst, hoo... |
-| models3d_people.js | 2858 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
+| models3d_people.js | 2855 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
 | models3d_spullen.js | 395 | Kleine procedurele modellen voor de Spullen-viewer (#1086), voor alles wat shopmodels3d.js (eten, meubels, onderdelen) en models3d_people.js (wapens, persone... |
 | models3d_vehicles.js | 4656 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
 | modularlooks.js | 157 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
-| modularpeople.js | 1982 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
+| modularpeople.js | 1980 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
 | modularwear.js | 491 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
 | moneynorm.js | 25 | De geldnorm van het spel (kwaliteitsronde 0.70: S1 #1475, G12 #1460): één bron voor wat een uur spelen oplevert. |
 | monoaudio.js | 14 | Mono-geluid (toegankelijkheid, audit2 bevinding 11): voor wie aan één oor hoort of één luidspreker heeft. |
@@ -1327,14 +1326,15 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
+| pedcat.js | 22 | De leeftijdscategorie van een voetganger (#1460, leeftijd.js): student, volwassen of bejaard. |
 | pedconst.js | 4 | Leaf: constants about pedestrians that other systems (combat, railway, scene3d) read, kept out of pedestrians.js so they do not import it (#108). |
-| pedestrians.js | 1897 | - |
+| pedestrians.js | 1887 | - |
 | pedfade.js | 22 | Fade steps of the pedestrian meshes (#1331). |
 | pedgeom.js | 56 | Leaf: small geometry/pose helpers about pedestrians that many systems use (isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent). |
 | pedgreet.js | 65 | Passanten groeten de speler te voet (22-11, beleving): wie rustig langs loopt krijgt af en toe een zwaai of een "Moi!". |
 | pedhorn.js | 35 | Passanten en de claxon (22-11, beleving): wie voor je auto loopt als je toetert, kijkt om en moppert terug. |
-| pedleeftijd.js | 66 | De leeftijd van een voetganger bij zijn geboorte in de wereld (#1460): leest de plek, het uur, de weekdag en de buurt en kiest zijn categorie uit leeftijdVer... |
-| pedlook.js | 40 | Het uiterlijk van een voorbijganger naar zijn leeftijdscategorie (#1460, leeftijd.js, kindveilig.js): de look die scene3d.js pedModularAppearance aan de modu... |
+| pedleeftijd.js | 63 | De leeftijd van een voetganger bij zijn geboorte in de wereld (#1460): leest de plek, het uur, de weekdag en de buurt en kiest zijn categorie uit leeftijdVer... |
+| pedlook.js | 36 | Het uiterlijk van een voorbijganger naar zijn leeftijdscategorie (#1460, leeftijd.js): de look die scene3d.js pedModularAppearance aan de modulaire mens geeft. |
 | pedlooks.js | 8 | De kleuren waaruit een gewone voorbijganger zijn shirt en huid krijgt (eerst in pedestrians.js). |
 | pedroutes.js | 1216 | - |
 | penalty.js | 528 | - |
@@ -1478,7 +1478,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | railbudget.js | 19 | #651: de spoorchunks bouwden drie per frame, ongeacht hoe duur één chunk was (3-8 ms, dus 10-25 ms per frame). |
 | railprofile.js | 166 | The vertical design rules for track (docs/PROVINCIE-PLAN.md 2.11, "Spoor") and the one height query the game, the solver and the audits share. |
 | railvalley.js | 194 | Doorlopend viaduct (#1339, besluit eigenaar 28-11): het hoogteprofiel van het spoor (railprofile.mjs) laat het spoor tussen twee kruisingen zo laag zakken al... |
-| railway.js | 1279 | Railway simulation: shuttle trains on the routes baked into stad.json (scripts/add_railways.py), level crossings that warn/close ahead of them, and what happ... |
+| railway.js | 1277 | Railway simulation: shuttle trains on the routes baked into stad.json (scripts/add_railways.py), level crossings that warn/close ahead of them, and what happ... |
 | railway3d.js | 932 | 3D railway: track bed (ballast, sleepers, rails) streamed per chunk, level crossings with half barriers and flashing lights, and the trains from railway.js. |
 | rakelings.js | 97 | Rakelings and the jump bonus as one pure rule set per driver (Node-safe, no THREE, no world). |
 | rampartsynth.js | 46 | De wal van een monumentgebied op volle hoogte (#1221): de kaart heeft hoogtedata voor negen voetpaden (monumentRampartProfile), de rest van de ring heeft gee... |
@@ -2014,7 +2014,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | todokan.js | 9 | Te doen: een kan-stap (het verhaal gaat ook zonder door, #1460) herkenbaar als vrij, met "Als je wilt:" voor de titel (#1620). |
 | todotijd.js | 11 | Het tijdstreepje van Te doen (designsysteem, #980): een lopend evenement laat zien hoeveel van zijn tijd nog over is, wat nog moet beginnen zegt vanaf wanneer. |
 | todoui.js | 839 | The pause menu's Overzicht and Te doen sections (pausemenu.js owns the shell, keys and focus; this renders their content and handles their clicks). |
-| torsoshape.js | 54 | De vorm van de romp (pure ringen en doorsnede), gedeeld met outfitdetail.js: de kleding met detail volgt hetzelfde oppervlak (#1151). |
+| torsoshape.js | 53 | De vorm van de romp (pure ringen en doorsnede), gedeeld met outfitdetail.js: de kleding met detail volgt hetzelfde oppervlak (#1151). |
 | touch.js | 564 | Touch controls for phones and tablets: a floating stick on the left half, camera swipes on the right half and buttons for the situation. |
 | touchlogic.js | 523 | Touch controls, the pure part (touch.js has the DOM): detecting a touch device, the virtual stick, camera swipes and which on-screen buttons a situation gets. |
 | touchui.js | 13 | #801: op een touchscreen geen toetsnamen in de UI. |
@@ -2122,7 +2122,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle/roadfit.js | 142 | Past een auto tussen de gebouwen en door het water? (#1047, docs/VERKEER-AUDIT-21-11.md) De verkeers-AI mocht elke weg op die breed genoeg was (canUseRoad). |
 | vehicle/rollenbank.js | 60 | De rollenbank van Henk (golf5-h3-racen): drie gemeten cijfers uit de echte afstelling van de speler, zonder testbaan: 0-100 km/u, topsnelheid en de remweg va... |
 | vehicle/shotreact.js | 34 | Het verkeer merkt een schot of een knal (golf5-h5, audit npc-verkeer 4). |
-| vehicle/traffic.js | 1454 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
+| vehicle/traffic.js | 1441 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
 | vehicle/trafficstuck.js | 32 | Wanneer mag een vastzittend AI-voertuig uit de wereld (#1047, docs/VERKEER-AUDIT-21-11.md)? Een auto die lang tegen een obstakel staat, steeds op een doodlop... |
 | vehicle/trailer.js | 95 | De aanhangerhoek van de gelede bus (#497), uit vehicle.js gehaald: de afstandssampled trail, de oplegger-relatie en de pose van de achterunit. |
 | vehicle/tuning.js | 145 | De prestatie-afstelling van de speler (#497), uit vehicle.js gehaald: de snelheden, acceleratie, remkracht, rolweerstand en de draaisnelheid per voertuigsoort. |
@@ -2132,7 +2132,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicledoorcuts.js | 57 | Deurnaden in de carrosserie (#225, uitbreiding 23-11): één gedeelde regel voor alle voertuigen met openende deuren. |
 | vehicledoors.js | 464 | Voertuigdeuren (#225): deurdefinities per voertuigtype, deurstanden, timing van in- en uitstappen, schade en losraken. |
 | vehicledoors3d.js | 379 | Voertuigdeuren tekenen (#225): scharnierende of schuivende panelen op de carrosserie. |
-| vehiclehit.js | 105 | A vehicle hits a pedestrian: how hard the body is thrown, how long it lies there and what is shown. |
+| vehiclehit.js | 104 | A vehicle hits a pedestrian: how hard the body is thrown, how long it lies there and what is shown. |
 | vehiclehooks.js | 11 | Haken die vehicle.js aanroept maar die in modules wonen die zelf vehicle.js nodig hebben (railway.js, parkedcars.js): zo blijft vehicle.js een bladmodule voo... |
 | vehicleimpact.js | 49 | Botsmeldingen en het contactlogboek van voertuigen: leaf-module, zodat breakables.js geen cyclus met vehicle.js vormt (#108). |
 | vehicleindex.js | 75 | #653: één ruimtelijke index voor de acteurs (voertuigen), zodat de verkeers-AI, de voetgangers en de dieren niet elke frame de hele world.vehicles-lijst lang... |

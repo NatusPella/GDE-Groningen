@@ -40,8 +40,6 @@ import { requestRiderOff } from './bikerider.js'; // een fietser van de fiets sl
 import { sfxEvent } from './sfx/haken.js'; // het wapen wisselt: een kort klikje op de eigen UI-bus
 import { steadiness, kickFactor, makeHitMark, markHit } from './combatfeel.js'; // stance steadies or widens a shot; hit confirmation for the local player
 import { maakAanvalsbuffer } from './attackbuffer.js'; // A023: een tik tijdens de afkoeltijd telt zodra het wapen weer kan
-import { pedBeschermd } from './kindveilig.js'; // kinderen en tieners zijn nooit te raken (#1460)
-import { kindSchrik } from './pedestrians.js';
 import { wielWapens, terugvalWapen, slotMessage } from './ammorules.js'; // het wiel slaat lege wapens over; na het laatste stuk een ander wapen
 
 export { WEAPONS, WEAPON_KEYS, isMeleeWeapon, isRangedWeapon, isGunWeapon };
@@ -271,7 +269,6 @@ function meleeHit(world, angle, weapon, key, ctx = null) {
   let landed = null;
   for (const t of world.pedestrians) {
     if (t.state === 'dead' || t.scripted || !inReach(t.x, t.y, t === gelockt ? 0.8 : 0)) continue;
-    if (pedBeschermd(t)) continue; // een kind raakt een slag nooit (kindveilig.js)
     damagePed(world, t, schade, true, ca, sa, true, gewicht, dader);
     landed = landed || 'flesh';
   }
@@ -531,7 +528,6 @@ function hitPedestrians(world, b, x0, y0) {
   const reach = Math.abs(b.x - x0) + Math.abs(b.y - y0) + 1;
   for (const q of world.pedestrians) {
     if (q.state === 'dead') continue;
-    if (pedBeschermd(q)) continue; // een kogel gaat langs een kind: geen treffer, geen bloed (kindveilig.js)
     if (b.owner === 'police' && q.isCop) continue;
     if (Math.abs(q.x - b.x) > reach || Math.abs(q.y - b.y) > reach) continue;
     const r = q.radius + 0.12;
@@ -559,7 +555,6 @@ function copWeaponFalls(world, ped, byPlayer) {
 }
 
 function damagePed(world, ped, damage, byPlayer, dx, dy, melee, weapon = WEAPONS.fists, dader = 0) {
-  if (pedBeschermd(ped)) { kindSchrik(ped, world, ped.x - dx, ped.y - dy); return; } // geen schade, geen ragdoll, geen bloed (kindveilig.js)
   ped.health -= damage;
   if (byPlayer) markPlayerHit(ped, world.time || 0, dader); // pedestrians.js: de treffer, niet de zwaai, is het misdrijf
   if (!melee) bloodSpray(world, ped.x, ped.y, dx, dy, ped.state === 'dead' ? 0.25 : 0.45);

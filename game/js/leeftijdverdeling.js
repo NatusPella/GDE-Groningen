@@ -1,39 +1,29 @@
-// Wie loopt waar en wanneer (#1460): de verdeling over de vier leeftijdscategorieën (leeftijd.js) per buurt, uur, weekdag en soort plek.
+// Wie loopt waar en wanneer (#1460): de verdeling over de drie leeftijdscategorieën (leeftijd.js: student, volwassen, bejaard) per buurt, uur, weekdag en soort plek.
 // Pure functies; de buurt komt uit het buurtprofiel (CBS, geaggregeerde klassen per buurt, game/data/buurtprofielen.json): `a` = [0-15, 15-25, 25-45, 45-65, 65+] in procenten,
 // `stu` = studenten in % van de inwoners; of de uitkomst van buurtMix (`leeftijd: { kind, jong, volwassen, midden, oud }`, `student` 0..1). Geen buurt: het landelijk gemiddelde.
-// weekdag: 0 = zondag .. 6 = zaterdag (calendar.js weekdayOf). Schoolvakantie: dagen 1 tot en met 3 van de verzonnen kalender (opties.dag) of opties.vakantie.
-// Hard: kinderen en tieners zijn er niet 's nachts, niet in kroegen, uitgaansgebieden en op industrieterreinen; een bejaarde in het uitgaanscentrum om 02:00 is een kleine kans.
+// Er zijn geen minderjarige personages (besluit eigenaar 19-12): de klassen 0-15 en 15-25 van het profiel tellen niet als figuren onder de 18; bij scholen lopen studenten en
+// volwassenen (personeel, studenten) volgens de gewone verdeling. weekdag: 0 = zondag .. 6 = zaterdag (calendar.js weekdayOf).
 
 import { CATEGORIEEN, STANDAARD_VERDELING, hulpmiddelVan } from './leeftijd.js';
 
 export const PLEKKEN = Object.freeze(['standaard', 'woonwijk', 'binnenstad', 'studentenwijk', 'universiteit', 'school', 'speelplek', 'park', 'plein', 'zwembad', 'strand',
   'cafe', 'kroeg', 'uitgaan', 'industrie', 'zorgcentrum', 'markt', 'kerk', 'supermarkt', 'station', 'winkelstraat', 'sport',
-  'terras', 'studentenstraat', 'academiegebouw', 'roeiclub', 'grotemarkt', 'bankje', 'skatepark']);   // de laatste vier: sfeerbeelden van de eigenaar (19-12) voor de student
-// plekken waar nooit een kind of tiener staat (kroegen, clubs, uitgaansgebieden, industrie; ook casino, sekshop, wapenwinkel, politieverhoor: geen straatplek, zie kindveilig.js)
-export const PLEKKEN_ZONDER_KINDEREN = Object.freeze(['cafe', 'kroeg', 'uitgaan', 'industrie']);
-export const SCHOOLVAKANTIE_DAGEN = 3;
+  'terras', 'studentenstraat', 'academiegebouw', 'roeiclub', 'grotemarkt', 'bankje', 'skatepark']);
 const LANDELIJK = [16, 11, 24, 28, 21];
-
-export const isSchoolvakantie = (dag) => Number.isFinite(dag) && dag >= 1 && dag <= SCHOOLVAKANTIE_DAGEN;
-const isWeekend = (wd) => wd === 0 || wd === 6;
-// Een schooldag: werkdag buiten de vakantie. School uit rond 15:00.
-export const isSchooldag = (weekdag, opties = {}) => !isWeekend(weekdag) && !opties.vakantie && !isSchoolvakantie(opties.dag);
-export const isSchooltijd = (uur, weekdag, opties = {}) => isSchooldag(weekdag, opties) && uur >= 8.5 && uur < 15;
 
 // Het grondgetal uit de buurt (aandelen die samen 1 zijn).
 export function basisVerdeling(buurt) {
-  let k, j, v, m, o, stu = 0;
-  if (buurt && buurt.leeftijd) { k = buurt.leeftijd.kind; j = buurt.leeftijd.jong; v = buurt.leeftijd.volwassen; m = buurt.leeftijd.midden; o = buurt.leeftijd.oud; stu = buurt.student || 0; }
+  let j, v, m, o, stu = 0;
+  if (buurt && buurt.leeftijd) { j = buurt.leeftijd.jong; v = buurt.leeftijd.volwassen; m = buurt.leeftijd.midden; o = buurt.leeftijd.oud; stu = buurt.student || 0; }
   else {
     const a = buurt && Array.isArray(buurt.a) && buurt.a.every(Number.isFinite) ? buurt.a : LANDELIJK;
     const som = a.reduce((s, x) => s + x, 0) || 100;
-    [k, j, v, m, o] = a.map((x) => x / som);
+    [, j, v, m, o] = a.map((x) => x / som);
     stu = buurt && Number.isFinite(buurt.stu) ? buurt.stu / 100 : 0;
   }
-  // 0 tot 15 bevat peuters (ca. 6 van de 16 jaar buiten bereik); 15 tot 25: 2 van de 10 zijn 16-17, 8 van de 10 zijn student; 25 tot 45: ca. 15% is nog 25-27
-  const kind = k * 0.62 + j * 0.2;
+  // 15 tot 25: 8 van de 10 zijn 18 tot 25 (student); 25 tot 45: ca. 15% is nog 25-27
   const student = Math.max(j * 0.8 + v * 0.15, Math.min(0.6, stu));
-  return norm({ kind, student, volwassen: v * 0.85 + m, bejaard: o });
+  return norm({ student, volwassen: v * 0.85 + m, bejaard: o });
 }
 
 function norm(w) {
@@ -45,19 +35,10 @@ function norm(w) {
   return o;
 }
 
+const isWeekend = (wd) => wd === 0 || wd === 6;
 // Tijdfactoren per categorie. uur 0..24.
-function tijdFactor(cat, uur, weekdag, opties) {
+function tijdFactor(cat, uur) {
   const nacht = uur >= 23 || uur < 5.5, laat = uur >= 21 && uur < 23, ochtend = uur >= 5.5 && uur < 8;
-  const vrij = isWeekend(weekdag) || !isSchooldag(weekdag, opties);
-  if (cat === 'kind') {
-    if (uur >= 22 || uur < 6.5) return 0;                       // nooit 's nachts buiten
-    if (uur >= 21) return 0.1;                                  // een tiener op weg naar huis
-    if (vrij) return uur < 9 ? 0.25 : uur < 19 ? 1.5 : 0.5;     // weekend en vakantie: de hele dag buiten
-    if (uur < 8.5) return uur >= 7.75 ? 2.2 : 0.3;              // naar school
-    if (uur < 15) return 0.08;                                  // op school
-    if (uur < 16.5) return 2.4;                                 // uit school rond 15:00
-    return uur < 19 ? 1.3 : 0.4;
-  }
   if (cat === 'student') {
     if (nacht) return 0.5; if (laat) return 1.2; if (ochtend) return 0.5;
     // zomermiddag en -avond meer dan 's ochtends (altijd zomer, constitution 3); vrijdag- en zaterdagavond bij het uitgaan (plekfactor)
@@ -67,54 +48,52 @@ function tijdFactor(cat, uur, weekdag, opties) {
     if (nacht) return 0.05; if (laat) return 0.25; if (ochtend) return 0.8;
     return uur >= 9 && uur < 17 ? 1.4 : 1;
   }
-  // volwassen
   if (nacht) return 0.5; if (laat) return 0.8;
   return 1;
 }
 
-// Plekfactoren: [kind, student, volwassen, bejaard], eventueel met een uurfunctie.
+// Plekfactoren: [student, volwassen, bejaard], eventueel met een uurfunctie.
 const PLEK = {
-  standaard: () => [1, 1, 1, 1],
-  woonwijk: () => [1.3, 0.7, 1, 1.2],
-  binnenstad: (u) => [0.7, 1.6, 1, 0.9 * (u >= 20 ? 0.5 : 1)],
-  studentenwijk: () => [0.4, 3.2, 0.8, 0.4],
-  universiteit: (u, wd) => [0.1, isWeekend(wd) ? 1.2 : 4.5, isWeekend(wd) ? 0.4 : 1.2, 0.2],
-  school: (u, wd, o) => [isSchooltijd(u, wd, o) ? 1.2 : u >= 14.75 && u < 16 && isSchooldag(wd, o) ? 6 : u >= 7.75 && u < 8.75 && isSchooldag(wd, o) ? 5 : 1, 0.2, 0.9, 0.3],
-  speelplek: (u, wd, o) => [isSchooltijd(u, wd, o) ? 0.2 : 6, 0.15, 0.9, 0.4],
-  park: (u, wd) => [1.4, (u >= 13 && u < 22 ? 2.4 : 1.2) * (isWeekend(wd) ? 1.3 : 1), 1, 1.8],   // picknickgroepen in het Noorderplantsoen en Stadspark
-  plein: () => [1.1, 1.6, 1, 1.1],
-  zwembad: (u, wd) => [isWeekend(wd) ? 3.5 : 2.2, 1.3, 1, 0.5],
-  strand: () => [2.6, 1.4, 1, 0.8],
-  cafe: (u, wd) => [0, (u >= 17 ? 3 : 1) * (u >= 20 && (wd === 5 || wd === 6) ? 1.3 : 1), 1, u >= 20 ? 0.3 : 0.9],
-  kroeg: (u) => [0, u >= 17 ? 3.5 : 1.2, 1, u >= 20 ? 0.25 : 0.7],
-  uitgaan: (u, wd) => [0, (u >= 21 || u < 5 ? 3.5 : 1.5) * ((wd === 5 || wd === 6 || wd === 0) && (u >= 21 || u < 5) ? 1.3 : 1), 1, u >= 22 || u < 6 ? 0.12 : 0.4],
-  industrie: () => [0, 0.5, 1.9, 0.2],
-  zorgcentrum: () => [0.1, 0.6, 1.1, 6],
-  markt: (u) => [0.8, 0.9, 1, u >= 8 && u < 14 ? 2.5 : 1.1],
-  kerk: (u, wd) => [wd === 0 ? 0.9 : 0.4, 0.3, 0.8, wd === 0 ? 4 : 2],
-  supermarkt: (u) => [0.5, 0.9, 1.1, u >= 9 && u < 17 ? 1.8 : 1],
-  station: () => [0.5, 1.4, 1.3, 0.5],
-  winkelstraat: () => [0.8, 1.1, 1.1, 1.2],
-  sport: () => [1.6, 1.4, 1, 0.3],
-  skatepark: () => [3.5, 1.2, 0.5, 0.1],
-  grotemarkt: (u) => [0.6, 1.3, 1, u >= 9 && u < 17 ? 2.2 : 1],   // bankjes en terrassen op de Grote Markt
-  bankje: (u) => [0.5, 1, 1, u >= 9 && u < 18 ? 2.6 : 1],
-  terras: (u) => [0.5, u >= 12 ? 2.6 : 1.2, 1.1, 0.8],
-  studentenstraat: () => [0.3, 3.6, 0.7, 0.3],
-  academiegebouw: (u, wd) => [0.1, isWeekend(wd) ? 1.5 : 4, 0.8, 0.5],
-  roeiclub: (u, wd) => [0.1, isWeekend(wd) || u >= 16 ? 4 : 2.5, 0.8, 0.1],
+  standaard: () => [1, 1, 1],
+  woonwijk: () => [0.7, 1, 1.2],
+  binnenstad: (u) => [1.6, 1, 0.9 * (u >= 20 ? 0.5 : 1)],
+  studentenwijk: () => [3.2, 0.8, 0.4],
+  universiteit: (u, wd) => [isWeekend(wd) ? 1.2 : 4.5, isWeekend(wd) ? 0.4 : 1.2, 0.2],
+  school: () => [0.8, 1.6, 0.3],                      // studenten en personeel
+  speelplek: () => [0.5, 1, 0.4],
+  park: (u, wd) => [(u >= 13 && u < 22 ? 2.4 : 1.2) * (isWeekend(wd) ? 1.3 : 1), 1, 1.8],   // picknickgroepen in het Noorderplantsoen en Stadspark
+  plein: () => [1.6, 1, 1.1],
+  zwembad: () => [1.3, 1, 0.5],
+  strand: () => [1.4, 1, 0.8],
+  cafe: (u, wd) => [(u >= 17 ? 3 : 1) * (u >= 20 && (wd === 5 || wd === 6) ? 1.3 : 1), 1, u >= 20 ? 0.3 : 0.9],
+  kroeg: (u) => [u >= 17 ? 3.5 : 1.2, 1, u >= 20 ? 0.25 : 0.7],
+  uitgaan: (u, wd) => [(u >= 21 || u < 5 ? 3.5 : 1.5) * ((wd === 5 || wd === 6 || wd === 0) && (u >= 21 || u < 5) ? 1.3 : 1), 1, u >= 22 || u < 6 ? 0.12 : 0.4],
+  industrie: () => [0.5, 1.9, 0.2],
+  zorgcentrum: () => [0.6, 1.1, 6],
+  markt: (u) => [0.9, 1, u >= 8 && u < 14 ? 2.5 : 1.1],
+  kerk: (u, wd) => [0.3, 0.8, wd === 0 ? 4 : 2],
+  supermarkt: (u) => [0.9, 1.1, u >= 9 && u < 17 ? 1.8 : 1],
+  station: () => [1.4, 1.3, 0.5],
+  winkelstraat: () => [1.1, 1.1, 1.2],
+  sport: () => [1.4, 1, 0.3],
+  skatepark: () => [3, 0.6, 0.1],
+  grotemarkt: (u) => [1.3, 1, u >= 9 && u < 17 ? 2.2 : 1],   // bankjes en terrassen op de Grote Markt
+  bankje: (u) => [1, 1, u >= 9 && u < 18 ? 2.6 : 1],
+  terras: (u) => [u >= 12 ? 2.6 : 1.2, 1.1, 0.8],
+  studentenstraat: () => [3.6, 0.7, 0.3],
+  academiegebouw: (u, wd) => [isWeekend(wd) ? 1.5 : 4, 0.8, 0.5],
+  roeiclub: (u, wd) => [isWeekend(wd) || u >= 16 ? 4 : 2.5, 0.8, 0.1],
 };
 
-// De hoofdfunctie. buurt: zie boven (of null); uur: 0..24; weekdag: 0 = zondag; plek: een sleutel uit PLEKKEN; opties: { dag, vakantie }.
-// -> { kind, student, volwassen, bejaard }, samen 1. Een plek zonder kinderen geeft altijd kind 0.
-export function leeftijdVerdeling(buurt, uur, weekdag, plek = 'standaard', opties = {}) {
+// De hoofdfunctie. buurt: zie boven (of null); uur: 0..24; weekdag: 0 = zondag; plek: een sleutel uit PLEKKEN.
+// -> { student, volwassen, bejaard }, samen 1.
+export function leeftijdVerdeling(buurt, uur, weekdag, plek = 'standaard') {
   const u = Number.isFinite(uur) ? ((uur % 24) + 24) % 24 : 12;
   const wd = Number.isFinite(weekdag) ? weekdag : 3;
   const basis = basisVerdeling(buurt);
-  const f = (PLEK[plek] || PLEK.standaard)(u, wd, opties);
+  const f = (PLEK[plek] || PLEK.standaard)(u, wd);
   const w = {};
-  CATEGORIEEN.forEach((c, i) => { w[c] = basis[c] * tijdFactor(c, u, wd, opties) * f[i]; });
-  if (PLEKKEN_ZONDER_KINDEREN.includes(plek)) w.kind = 0;
+  CATEGORIEEN.forEach((c, i) => { w[c] = basis[c] * tijdFactor(c, u) * f[i]; });
   return norm(w);
 }
 
@@ -165,7 +144,7 @@ export function studentGroep(seed, plek = 'standaard', uur = 14, weekdag = 3) {
 // zorgcentrum, of langzaam lopend (gang 0,6 tot 0,8) met rollator of stok. Pure functie uit het zaad: { grootte, gedrag, zit, houding, hulpmiddel }.
 // gedrag: zitten | lopen_langzaam | rusten (stoppen en even op de rollator zitten) | oversteken (rustig, het verkeer geeft extra marge) | praten.
 // houding (zitpose-suggestie voor de animatie-agent, 'bankzitting bejaard'): licht voorovergebogen, handen op de knieen of in de schoot, benen gekruist.
-// Wie een hulpmiddel gebruikt is een kwetsbare voetganger (kindveilig.js pedBeschermd).
+// Een hulpmiddel is alleen uiterlijk en animatie.
 export function bejaardenGroep(seed, plek = 'standaard', uur = 12, weekdag = 3) {
   const r = (k) => hashg(seed, 500 + k);
   const overdag = uur >= 9 && uur < 18;
@@ -180,11 +159,4 @@ export function bejaardenGroep(seed, plek = 'standaard', uur = 12, weekdag = 3) 
   const zit = gedrag === 'zitten' ? (plek === 'terras' ? 'terras' : r(4) < 0.5 ? 'bank' : 'muurtje') : gedrag === 'rusten' ? 'rollator' : null;
   const houding = zit ? (r(5) < 0.4 ? 'handen_knie' : r(5) < 0.75 ? 'handen_schoot' : 'benen_gekruist') : null;
   return { grootte, gedrag, zit, houding, hulpmiddel, tempo: hulpmiddel ? 0.6 + 0.2 * r(6) : 0.7 + 0.1 * r(6), voorovergebogen: true, zomer: true };
-}
-
-// De tiener als groep (besluit 19-12): groepjes van 2 tot 4 bij school, op pleinen, skate- en sportplekken, bij het zwembad of strand; in de schoolvakantie ook overdag. Pure functie uit het zaad.
-export function tienerGroep(seed, plek = 'standaard', uur = 15, weekdag = 3) {
-  const r = (k) => hashg(seed, 700 + k);
-  const gedrag = plek === 'skatepark' ? 'skaten' : plek === 'sport' ? 'sporten' : plek === 'zwembad' || plek === 'strand' ? 'zwemmen' : r(1) < 0.5 ? 'lopen' : 'zitten';
-  return { grootte: 2 + Math.floor(r(2) * 3), gedrag, zit: gedrag === 'zitten' ? (r(3) < 0.5 ? 'bank' : 'trap') : null };
 }

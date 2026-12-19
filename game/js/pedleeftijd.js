@@ -4,7 +4,7 @@
 // Samen spelen: de gastheer bepaalt de categorie en stuurt hem mee (coopextra.js, uiterlijkvlag); een gast gebruikt `zetLeeftijdVanNet`.
 
 import { leeftijdVan, migreerLeeftijd, profielVan, hulpmiddelVan, leeftijdCodeVan, leeftijdVanCode } from './leeftijd.js';
-import { leeftijdVerdeling, plekVoorWijk, isSchoolvakantie } from './leeftijdverdeling.js';
+import { leeftijdVerdeling, plekVoorWijk } from './leeftijdverdeling.js';
 import { dayState } from './daynight.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { weekdayOf } from './calendar.js';
@@ -28,7 +28,7 @@ export function verdelingOp(world, x, y) {
   const dag = world && world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : 4;
   const weekdag = Number.isFinite(dag) ? weekdayOf(dag) : 3;
   const plek = plekVoorWijk(wijk, uur, nabijVan(world.map, x, y));
-  return leeftijdVerdeling(buurtBron ? buurtBron(x, y) : null, uur, weekdag, plek, { dag, vakantie: isSchoolvakantie(dag) });
+  return leeftijdVerdeling(buurtBron ? buurtBron(x, y) : null, uur, weekdag, plek);
 }
 
 // Legt de categorie vast op de voetganger (eenmalig); personages met een eigen look en agenten houden hun eigen leeftijd.
@@ -40,9 +40,7 @@ export function zetLeeftijd(ped, world, x = ped.x, y = ped.y) {
     try { g = verdelingOp(world, x, y); } catch (e) { g = null; }
     const l = leeftijdVan(ped._lookSeed ?? 0, g ? { gewichten: g } : null);
     ped.ageCat = l.cat;
-    ped.ageT = l.t;
   }
-  if (ped.ageCat === 'kind' && !Number.isFinite(ped.ageT)) ped.ageT = leeftijdVan(ped._lookSeed ?? 0, { cat: 'kind' }).t;
   const p = profielVan(ped.ageCat);
   if (ped.ageCat === 'bejaard' && ped.hulpmiddel === undefined) {
     // bij een zorgcentrum lopen veel bejaarden met een rollator, in een park en op een plein of markt vaker met een stok
@@ -50,7 +48,7 @@ export function zetLeeftijd(ped, world, x = ped.x, y = ped.y) {
     try { const wereld = world.map && world.map.meta, dicht = (lijst) => Array.isArray(lijst) && lijst.some((q) => Math.hypot(q.x - x, q.y - y) < NABIJ_M); factor = dicht(wereld && (wereld.careHomes || wereld.zorgcentra)) ? 4 : 1; } catch (e) { factor = 1; }
     ped.hulpmiddel = hulpmiddelVan(ped._lookSeed ?? 0, factor);
   }
-  if (ped.paceMul == null) ped.paceMul = ped.hulpmiddel ? p.loopSnelheid * 0.85 : p.loopSnelheid;   // kinderen lopen sneller, bejaarden langzamer (met hulpmiddel 0,6)
+  if (ped.paceMul == null) ped.paceMul = ped.hulpmiddel ? p.loopSnelheid * 0.85 : p.loopSnelheid;   // bejaarden langzamer (met hulpmiddel 0,6)
   return ped.ageCat;
 }
 
@@ -60,6 +58,5 @@ export function zetLeeftijdVanNet(ped, code) {
   const l = leeftijdVanCode(code);
   if (!l) return;
   ped.ageCat = l.cat;
-  if (l.cat === 'kind') ped.ageT = leeftijdVan(ped._lookSeed ?? 0, { cat: 'kind' }).t;
   if (l.cat === 'bejaard') ped.hulpmiddel = l.hulpmiddel;
 }

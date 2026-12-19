@@ -27,7 +27,6 @@ import { registerPoseSource, unregisterPoseSource, prunePoseSources } from './mo
 import { knockDown, isKnockedDown } from './ragdoll.js';
 import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
-import { pedBeschermd, verversKinderen } from './kindveilig.js'; // kinderen en tieners: nooit geraakt, verkeer remt ruim (#1460)
 import { zetLeeftijd } from './pedleeftijd.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
@@ -372,12 +371,6 @@ export function releaseFromScene(ped) {
   setPedPose(ped, null);
 }
 
-// Een kind of tiener schrikt van een klap, een schot, een explosie of een auto en rent weg van de bron; er gebeurt hem nooit iets (kindveilig.js).
-export function kindSchrik(ped, world, x, y) {
-  if (ped.state === 'dead' || ped.state === 'flee' && ped.stateUntil > world.time + 1) return;
-  startFlee(ped, world, x, y);
-}
-
 function startFlee(ped, world, x, y, followPlayer = false) {
   releaseFromScene(ped);
   setState(ped, 'flee', world.time + 6 + Math.random() * 4);
@@ -620,7 +613,6 @@ function blastAt(world, v, scale = 1) {
   };
   for (const ped of world.pedestrians) {
     const b = push(ped.x, ped.y, BLAST_RADIUS);
-    if (pedBeschermd(ped)) { if (b) kindSchrik(ped, world, v.x, v.y); continue; } // een explosie raakt een kind niet
     if (!b || (ped.state === 'dead' && !ped.ragdoll)) continue;
     const wasDead = ped.state === 'dead';
     if (!wasDead) { ped.health -= b.d < BLAST_KILL * scale ? 999 : 25 * b.k; hurt++; }
@@ -1352,7 +1344,6 @@ function checkVehicleImpact(ped, world) {
     if (Math.abs((v.z || 0) - (ped.gz || 0)) > 2) continue;
     const push = pushCircleOutOfVehicle(ped.x, ped.y, ped.radius, v);
     if (!push) continue;
-    if (pedBeschermd(ped)) { [ped.x, ped.y] = resolveBuildingCollisions(push.x, push.y, ped.radius, world.map); if (!v.wrecked) kindSchrik(ped, world, v.x, v.y); continue; } // een auto raakt een kind nooit: het wordt opzij geduwd en rent weg
     if (!vehicleKnocksPed(v)) {
       if (ped.ragdoll) continue;
       [ped.x, ped.y] = resolveBuildingCollisions(push.x, push.y, ped.radius, world.map);
@@ -1523,7 +1514,7 @@ export function updatePedestrians(dt, world) {
   stepPedSites(); // perf-r3: een stuk van een lopende opbouw van de oversteekplekken
   probe.mark("t-voetgangers:planrij");
   // #653: de avoid-grid om de twee frames i.p.v. elke frame
-  if (++pedAvoidTick % 2 === 0) { buildPedAvoidGrid(peds); verversKinderen(peds, player.x, player.y); } // het verkeer remt ruim voor kinderen (vehicle/traffic.js)
+  if (++pedAvoidTick % 2 === 0) buildPedAvoidGrid(peds);
 
   spawnWorld = world;
   // after a teleport the new surroundings are empty and the view has just cut,
