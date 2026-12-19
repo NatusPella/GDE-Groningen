@@ -1,5 +1,5 @@
 import { STEDEN } from './herosteden_data.js';
-import { LOOKS } from './herosteden_look.js';
+import { lookOf } from './herosteden_look.js';
 import { buildFlat, farFlat } from './herosteden_flats.js';
 import { buildTheater, buildOffice, buildHospital, buildSchool, farPubliek } from './herosteden_publiek.js';
 import { buildShop, buildFactory, buildHotel, buildSport, farHallen } from './herosteden_hallen.js';
@@ -23,8 +23,8 @@ const GROUPS = {
 };
 
 export const STEDEN_ENTRIES = STEDEN.filter((d) => GROUPS[d.arch]).map((d) => {
-  const g = GROUPS[d.arch], look = LOOKS[d.slug] || {};
-  return { id: 'steden-' + d.slug, keys: ['steden:' + d.slug], realH: look.roofAt === 'hmax' ? d.hmax : d.h, build: g.build(d, look), far: g.far(d, look), tri0: look.tri0 || [6000, 60000], tri1: look.tri1 || [600, 6500], reach: g.reach, steden: d };
+  const g = GROUPS[d.arch], look = lookOf(d);
+  return { id: 'steden-' + d.slug, keys: ['steden:' + d.slug], realH: look.roofAt === 'hmax' ? d.hmax : d.h, build: g.build(d, look), far: g.far(d, look), tri0: look.tri0 || [6000, 60000], tri1: look.tri1 || [600, 6500], reach: g.reach, steden: d, look };
 });
 
 const BY_POS = STEDEN_ENTRIES;

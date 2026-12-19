@@ -57,7 +57,8 @@ for (const e of REG.STEDEN_ENTRIES) {
     ok(!m.B.groups.some((g) => g.p.some((v) => !Number.isFinite(v))), `${tag}: geen NaN`);
     ok(m.B.groups.length === 6, `${tag}: alleen de zes gedeelde materiaalgroepen`);
     const bx = d.local.map((p) => p[0]), bz = d.local.map((p) => p[1]);
-    ok(m.x0 >= Math.min(...bx) - 3.6 && m.x1 <= Math.max(...bx) + 3.6 && m.z0 >= Math.min(...bz) - 3.6 && m.z1 <= Math.max(...bz) + 3.6, `${tag}: model binnen de omtrek + luifels`, `${m.x0.toFixed(1)}..${m.x1.toFixed(1)} / ${m.z0.toFixed(1)}..${m.z1.toFixed(1)}`);
+    const out = e.look.tents || d.arch === 'ziekenhuis' ? 9 : 3.6; // luifels, foyers, balkons; tenten voor een ziekenhuisingang
+    ok(m.x0 >= Math.min(...bx) - out && m.x1 <= Math.max(...bx) + out && m.z0 >= Math.min(...bz) - out && m.z1 <= Math.max(...bz) + out, `${tag}: model binnen de omtrek + luifels`, `${m.x0.toFixed(1)}..${m.x1.toFixed(1)} / ${m.z0.toFixed(1)}..${m.z1.toFixed(1)}`);
     if (lod === 0) {
       const cp = coplanarPairs(m.B);
       ok(cp.worst <= 1.0 && cp.area <= 40, `${tag}: z-fight (elk <= 1 m2, samen <= 40 m2)`, `${cp.pairs} paren, ${cp.area.toFixed(1)} m2`);

@@ -1,31 +1,615 @@
 [
- {"id":286571192,"slug":"maarshorst","naam":"De Maarshorst","plaats":"Stadskanaal","cat":"flat","arch":"toren","kind":"tower"},
- {"id":295910861,"slug":"hoogepoort","naam":"De Hoge Poort","plaats":"Hoogezand","cat":"flat","arch":"toren","kind":"tower"},
- {"id":280320551,"slug":"prinsflat","naam":"Hoogbouwflat Veendam","plaats":"Veendam","cat":"flat","arch":"toren","kind":"tower"},
- {"id":435581507,"slug":"kroonflat","naam":"Kroonflat","plaats":"Hoogezand","cat":"flat","arch":"toren","kind":"tower"},
- {"id":48354831,"slug":"delfzijlflat","naam":"Havenflat Delfzijl","plaats":"Delfzijl","cat":"flat","arch":"strook","kind":"tower"},
- {"id":278924516,"slug":"zuidhornflat","naam":"Flat Zuidhorn","plaats":"Zuidhorn","cat":"flat","arch":"strook","kind":"tower"},
- {"id":278945560,"slug":"julsingha","naam":"Zorgflat Delfzijl","plaats":"Delfzijl","cat":"zorg","arch":"strook","kind":"hospital"},
- {"id":280318071,"slug":"veenschouwburg","naam":"Veenschouwburg","plaats":"Veendam","cat":"theater","arch":"theater","kind":"theatre"},
- {"id":193971675,"slug":"klinkerhuis","naam":"Klinkerhuis","plaats":"Winschoten","cat":"theater","arch":"theater","kind":"theatre"},
- {"id":150593719,"slug":"raadhuisharen","naam":"Raadhuis Haren","plaats":"Haren","cat":"raadhuis","arch":"kantoor","kind":"townhall"},
- {"id":295743776,"slug":"gemeentehuishoogezand","naam":"Gemeentehuis Hoogezand-Sappemeer","plaats":"Hoogezand","cat":"raadhuis","arch":"kantoor","kind":"townhall"},
- {"id":295743624,"slug":"burcht","naam":"De Burcht","plaats":"Hoogezand","cat":"zorg","arch":"kantoor","kind":"hospital"},
- {"id":48353799,"slug":"eemsmondgebouw","naam":"Eemsmondgebouw","plaats":"Delfzijl","cat":"kantoor","arch":"kantoor","kind":"townhall"},
- {"id":286569431,"slug":"ziekenhuisstadskanaal","naam":"Ziekenhuis Stadskanaal","plaats":"Stadskanaal","cat":"zorg","arch":"ziekenhuis","kind":"hospital"},
- {"id":295734544,"slug":"medischcentrumhoogezand","naam":"Medisch Centrum Hoogezand","plaats":"Hoogezand","cat":"zorg","arch":"ziekenhuis","kind":"hospital"},
- {"id":184236634,"slug":"campuswinschoten","naam":"Campus Winschoten","plaats":"Winschoten","cat":"school","arch":"school","kind":"school"},
- {"id":195039171,"slug":"collegewinschoten","naam":"College Winschoten","plaats":"Winschoten","cat":"school","arch":"school","kind":"school"},
- {"id":126867616,"slug":"landbouwschoolwinsum","naam":"Landbouwschool Winsum","plaats":"Winsum","cat":"school","arch":"school","kind":"school"},
- {"id":276714107,"slug":"brinken","naam":"Winkelcentrum De Brinken","plaats":"Haren","cat":"winkel","arch":"winkelcentrum","kind":"shop"},
- {"id":278664354,"slug":"liekeblom","naam":"Winkelcentrum De Liekeblom","plaats":"Leek","cat":"winkel","arch":"winkelcentrum","kind":"shop"},
- {"id":270477602,"slug":"veeno","naam":"Winkelcentrum Veeno","plaats":"Bedum","cat":"winkel","arch":"winkelcentrum","kind":"shop"},
- {"id":497695413,"slug":"magazijnhoogezand","naam":"Hoogmagazijn Hoogezand","plaats":"Hoogezand","cat":"industrie","arch":"fabriek","kind":"factory"},
- {"id":295865649,"slug":"oudefabriekhoogezand","naam":"Oude fabriek Hoogezand","plaats":"Hoogezand","cat":"industrie","arch":"fabriek","kind":"factory"},
- {"id":285650209,"slug":"steenfabriekpekela","naam":"Steenfabriek Pekela","plaats":"Pekela","cat":"industrie","arch":"fabriek","kind":"factory"},
- {"id":48352575,"slug":"steenfabriekdelfzijl","naam":"Steenfabriek Delfzijl","plaats":"Delfzijl","cat":"industrie","arch":"fabriek","kind":"factory"},
- {"id":278874997,"slug":"hoteldelfzijl","naam":"Hotel Delfzijl","plaats":"Delfzijl","cat":"hotel","arch":"hotel","kind":"hotel"},
- {"id":295860174,"slug":"zwembadhoogezand","naam":"Sportcentrum Hoogezand","plaats":"Hoogezand","cat":"sport","arch":"sporthal","kind":"sport"},
- {"id":270479528,"slug":"beemden","naam":"Sportcentrum De Beemden","plaats":"Bedum","cat":"sport","arch":"sporthal","kind":"sport"},
- {"id":278289220,"slug":"mencke","naam":"Sportcentrum Uithuizen","plaats":"Uithuizen","cat":"sport","arch":"sporthal","kind":"sport"}
+ {
+  "id": 286571192,
+  "slug": "maarshorst",
+  "naam": "De Maarshorst",
+  "plaats": "Stadskanaal",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 295910861,
+  "slug": "hoogepoort",
+  "naam": "De Hoge Poort",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 280320551,
+  "slug": "prinsflat",
+  "naam": "Hoogbouwflat Veendam",
+  "plaats": "Veendam",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 435581507,
+  "slug": "kroonflat",
+  "naam": "Kroonflat",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 48354831,
+  "slug": "delfzijlflat",
+  "naam": "Havenflat Delfzijl",
+  "plaats": "Delfzijl",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278924516,
+  "slug": "zuidhornflat",
+  "naam": "Flat Zuidhorn",
+  "plaats": "Zuidhorn",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278945560,
+  "slug": "julsingha",
+  "naam": "Zorgflat Delfzijl",
+  "plaats": "Delfzijl",
+  "cat": "zorg",
+  "arch": "strook",
+  "kind": "hospital"
+ },
+ {
+  "id": 280318071,
+  "slug": "veenschouwburg",
+  "naam": "Veenschouwburg",
+  "plaats": "Veendam",
+  "cat": "theater",
+  "arch": "theater",
+  "kind": "theatre"
+ },
+ {
+  "id": 193971675,
+  "slug": "klinkerhuis",
+  "naam": "Klinkerhuis",
+  "plaats": "Winschoten",
+  "cat": "theater",
+  "arch": "theater",
+  "kind": "theatre"
+ },
+ {
+  "id": 150593719,
+  "slug": "raadhuisharen",
+  "naam": "Raadhuis Haren",
+  "plaats": "Haren",
+  "cat": "raadhuis",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 295743776,
+  "slug": "gemeentehuishoogezand",
+  "naam": "Gemeentehuis Hoogezand-Sappemeer",
+  "plaats": "Hoogezand",
+  "cat": "raadhuis",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 295743624,
+  "slug": "burcht",
+  "naam": "De Burcht",
+  "plaats": "Hoogezand",
+  "cat": "zorg",
+  "arch": "kantoor",
+  "kind": "hospital"
+ },
+ {
+  "id": 48353799,
+  "slug": "eemsmondgebouw",
+  "naam": "Eemsmondgebouw",
+  "plaats": "Delfzijl",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 286569431,
+  "slug": "ziekenhuisstadskanaal",
+  "naam": "Ziekenhuis Stadskanaal",
+  "plaats": "Stadskanaal",
+  "cat": "zorg",
+  "arch": "ziekenhuis",
+  "kind": "hospital"
+ },
+ {
+  "id": 295734544,
+  "slug": "medischcentrumhoogezand",
+  "naam": "Medisch Centrum Hoogezand",
+  "plaats": "Hoogezand",
+  "cat": "zorg",
+  "arch": "ziekenhuis",
+  "kind": "hospital"
+ },
+ {
+  "id": 184236634,
+  "slug": "campuswinschoten",
+  "naam": "Campus Winschoten",
+  "plaats": "Winschoten",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 195039171,
+  "slug": "collegewinschoten",
+  "naam": "College Winschoten",
+  "plaats": "Winschoten",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 126867616,
+  "slug": "landbouwschoolwinsum",
+  "naam": "Landbouwschool Winsum",
+  "plaats": "Winsum",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 276714107,
+  "slug": "brinken",
+  "naam": "Winkelcentrum De Brinken",
+  "plaats": "Haren",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 278664354,
+  "slug": "liekeblom",
+  "naam": "Winkelcentrum De Liekeblom",
+  "plaats": "Leek",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 270477602,
+  "slug": "veeno",
+  "naam": "Winkelcentrum Veeno",
+  "plaats": "Bedum",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 497695413,
+  "slug": "magazijnhoogezand",
+  "naam": "Hoogmagazijn Hoogezand",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295865649,
+  "slug": "oudefabriekhoogezand",
+  "naam": "Oude fabriek Hoogezand",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 285650209,
+  "slug": "steenfabriekpekela",
+  "naam": "Steenfabriek Pekela",
+  "plaats": "Pekela",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 48352575,
+  "slug": "steenfabriekdelfzijl",
+  "naam": "Steenfabriek Delfzijl",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278874997,
+  "slug": "hoteldelfzijl",
+  "naam": "Hotel Delfzijl",
+  "plaats": "Delfzijl",
+  "cat": "hotel",
+  "arch": "hotel",
+  "kind": "hotel"
+ },
+ {
+  "id": 295860174,
+  "slug": "zwembadhoogezand",
+  "naam": "Sportcentrum Hoogezand",
+  "plaats": "Hoogezand",
+  "cat": "sport",
+  "arch": "sporthal",
+  "kind": "sport"
+ },
+ {
+  "id": 270479528,
+  "slug": "beemden",
+  "naam": "Sportcentrum De Beemden",
+  "plaats": "Bedum",
+  "cat": "sport",
+  "arch": "sporthal",
+  "kind": "sport"
+ },
+ {
+  "id": 278289220,
+  "slug": "mencke",
+  "naam": "Sportcentrum Uithuizen",
+  "plaats": "Uithuizen",
+  "cat": "sport",
+  "arch": "sporthal",
+  "kind": "sport"
+ },
+ {
+  "id": 286650114,
+  "slug": "flatstadskanaal1",
+  "naam": "Woonflat Stadskanaal-Noord",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286570337,
+  "slug": "flatstadskanaal2",
+  "naam": "Woonflat Stadskanaal-Centrum",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 295744135,
+  "slug": "flathoogezand1",
+  "naam": "Woonflat Hoogezand-Zuid",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295744177,
+  "slug": "flathoogezand2",
+  "naam": "Woonflat Hoogezand-Oost",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295743607,
+  "slug": "flathoogezand3",
+  "naam": "Woonflat Hoogezand-West",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278852286,
+  "slug": "flatdelfzijl1",
+  "naam": "Woonflat Delfzijl-Noord",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278853678,
+  "slug": "kadijktoren",
+  "naam": "Kadijktoren Delfzijl",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 278852134,
+  "slug": "flatdelfzijl2",
+  "naam": "Woonflat Delfzijl-Zuid",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286793376,
+  "slug": "flatterapel",
+  "naam": "Woonflat Ter Apel",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 286679544,
+  "slug": "flatmusselkanaal",
+  "naam": "Woonflat Musselkanaal",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 278852321,
+  "slug": "flathoogwatum",
+  "naam": "Zorgflat Delfzijl-Oost",
+  "cat": "zorg",
+  "arch": "strook",
+  "kind": "hospital"
+ },
+ {
+  "id": 195039218,
+  "slug": "flatwinschoten",
+  "naam": "Woonflat Winschoten",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 295910844,
+  "slug": "flathoogezand4",
+  "naam": "Woonflat Hoogezand-Park",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286572942,
+  "slug": "raethuys",
+  "naam": "Woonflat Het Raethuis",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 280312560,
+  "slug": "flatveendam",
+  "naam": "Woonflat Veendam",
+  "cat": "flat",
+  "arch": "toren",
+  "kind": "tower"
+ },
+ {
+  "id": 697287837,
+  "slug": "veste",
+  "naam": "De Veste Hoogezand",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 286575715,
+  "slug": "kantoorstadskanaal",
+  "naam": "Kantoor Stadskanaal",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 280311265,
+  "slug": "kantoorveendam",
+  "naam": "Kantoor Veendam",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 278901767,
+  "slug": "fabriekdelfzijl",
+  "naam": "Fabriekshal Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 1272025158,
+  "slug": "magazijnmusselkanaal",
+  "naam": "Distributiecentrum Musselkanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 276708699,
+  "slug": "flatharen1",
+  "naam": "Lange flat Haren",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 53612528,
+  "slug": "flatharen2",
+  "naam": "Woonflat Haren-Zuid",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 276708658,
+  "slug": "flatharen3",
+  "naam": "Woonflat Haren-Oost",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 281086863,
+  "slug": "breehorn",
+  "naam": "Zorgcomplex Veendam",
+  "cat": "zorg",
+  "arch": "strook",
+  "kind": "hospital"
+ },
+ {
+  "id": 295748260,
+  "slug": "flathoogezand5",
+  "naam": "Lange flat Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 1040217183,
+  "slug": "schoolappingedam",
+  "naam": "Schoolcampus Appingedam",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 280310276,
+  "slug": "schoolveendam",
+  "naam": "Schoolcampus Veendam",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 474020990,
+  "slug": "schoolstadskanaal",
+  "naam": "School Stadskanaal",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 286796972,
+  "slug": "schoolterapel",
+  "naam": "Oude school Ter Apel",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 278662704,
+  "slug": "schoolleek1",
+  "naam": "School Leek-Noord",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 504026143,
+  "slug": "schoolleek2",
+  "naam": "School Leek-Zuid",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 192761891,
+  "slug": "schoolwinschoten",
+  "naam": "School Winschoten-West",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 279049011,
+  "slug": "winkelmarum",
+  "naam": "Winkelcentrum Marum",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 1447099210,
+  "slug": "winkelleek",
+  "naam": "Winkelcentrum Leek",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 280312590,
+  "slug": "winkelveendam",
+  "naam": "Winkelcentrum Veendam",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 276707190,
+  "slug": "winkelharen",
+  "naam": "Winkelplein Haren",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 286678632,
+  "slug": "winkelmusselkanaal",
+  "naam": "Winkelcentrum Musselkanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 279565336,
+  "slug": "winkelhoogezand",
+  "naam": "Winkelcentrum Hoogezand",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 279351389,
+  "slug": "winkelappingedam",
+  "naam": "Winkelcentrum Appingedam",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 286573687,
+  "slug": "parkheem",
+  "naam": "Zorgcentrum Stadskanaal-Park",
+  "cat": "zorg",
+  "arch": "ziekenhuis",
+  "kind": "hospital"
+ },
+ {
+  "id": 184796252,
+  "slug": "vondelhuys",
+  "naam": "Zorgcentrum Winschoten",
+  "cat": "zorg",
+  "arch": "ziekenhuis",
+  "kind": "hospital"
+ },
+ {
+  "id": 278295981,
+  "slug": "hunsingoheerd",
+  "naam": "Zorgcentrum Uithuizen",
+  "cat": "zorg",
+  "arch": "ziekenhuis",
+  "kind": "hospital"
+ },
+ {
+  "id": 278665916,
+  "slug": "vredewold",
+  "naam": "Zorgcentrum Leek",
+  "cat": "zorg",
+  "arch": "ziekenhuis",
+  "kind": "hospital"
+ },
+ {
+  "id": 272604885,
+  "slug": "hotelmuntendam",
+  "naam": "Vakantiehotel Muntendam",
+  "cat": "hotel",
+  "arch": "hotel",
+  "kind": "hotel"
+ }
 ]

@@ -1,5 +1,5 @@
 import { HC, G_PLAIN, G_GLASS, G_METAL, G_LIT, ringBuild, farOf, entrance, plant, mast, skylights, longestEdge, courses, band } from './herosteden_core.js';
-import { canopy } from './herosteden_kit.js';
+import { canopy, colonnade, tent } from './herosteden_kit.js';
 
 // Hero-steden, group "publiek" (docs/LANDMARKS-HERO-STEDEN.md): theatres and arts centres, town halls and offices, schools, hospitals and
 // care centres on the real outline. Each has its own big gesture: a glazed foyer and a fly tower (theater), an atrium portal with a canopy
@@ -23,7 +23,8 @@ function* theaterExtras(B, c, d, look) {
   const { E, L, wallTop, H } = c;
   const b = bounds(d), W = b.x1 - b.x0, Dp = b.z1 - b.z0;
   const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
-  if (front) {
+  if (front && look.colonnade) { colonnade(B, front.F, front.a0 + 1, front.len - 1, { ...look.colonnade, h: L.ground + L.plinth }); entrance(B, front.F, front.len * (look.foyerAt ?? 0.5), { w: 3.4, h: 2.7, canopyDepth: 0, step: true }); }
+  else if (front) {
     glassBox(B, front.F, front.len * (look.foyerAt ?? 0.5), Math.min(front.len * 0.6, look.foyerW ?? 26), Math.min(5.2, c.wallTop * 0.5), 3.2);
     entrance(B, front.F, front.len * (look.foyerAt ?? 0.5) + 6, { w: 2.4, h: 2.5, canopyDepth: 0, step: true });
   }
@@ -61,7 +62,8 @@ function* hospitalExtras(B, c, d, look) {
   const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
   if (front) {
     glassBox(B, front.F, front.len * (look.portalAt ?? 0.5), look.portalW ?? 14, 5.0, 4.0, { ribs: 1.8 });
-    canopy(B, front.F, front.len * (look.portalAt ?? 0.5), (look.portalW ?? 14) + 4, 4.6, 6.0, { color: HC.white });
+    if (look.tents) { const fa = front.len * (look.portalAt ?? 0.5); for (let i = 0; i < look.tents; i++) { const a = fa + (i - (look.tents - 1) / 2) * 11; tent(B, front.F.o[0] + front.F.u[0] * a + front.F.n[0] * 9, front.F.o[2] + front.F.u[2] * a + front.F.n[2] * 9, 5.2, 2.8); } }
+    else canopy(B, front.F, front.len * (look.portalAt ?? 0.5), (look.portalW ?? 14) + 4, 4.6, 6.0, { color: HC.white });
     entrance(B, front.F, front.len * (look.portalAt ?? 0.5), { w: 3.2, h: 2.7, canopyDepth: 0, step: false });
   }
   yield;

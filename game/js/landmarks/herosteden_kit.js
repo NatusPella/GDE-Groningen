@@ -178,3 +178,24 @@ export function bayCentres(a0, a1, { pitch = 3, margin = 1.2, maxLen = 30 } = {}
   }
   return out;
 }
+
+// a row of round white columns in front of a wall (a colonnade under a cantilevered upper floor): along a0..a1 every `spacing`, `out` m from the wall,
+// from the ground to height h, plus the cantilevered floor edge (a slab) over them
+export function colonnade(B, F, a0, a1, { spacing = 6, r = 0.4, out = 2.2, h = 4.6, color = HC.whiteStone, slabColor = HC.whiteStone } = {}) {
+  const n = Math.max(1, Math.round((a1 - a0) / spacing));
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n;
+    column(B, F.o[0] + F.u[0] * a + F.n[0] * out, F.o[2] + F.u[2] * a + F.n[2] * out, r, 0, h, color);
+  }
+  B.fbox(F, a0 - 0.2, a1 + 0.2, h - 0.1, h + 0.5, 0, out + r + 0.3, slabColor, G_PLAIN, 0.03);
+}
+// a tensile tent (a pyramid on four poles) at (x, z) on the ground: the white canopy of an entrance
+export function tent(B, x, z, r, h, color = HC.white) {
+  B.pyr(x, 3.0, z, r, r, h, 4, color, G_PLAIN, Math.PI / 4, 0.02);
+  if (B.hero) for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) B.frus(x + dx * r * 0.68, 0, z + dz * r * 0.68, 0.07, 0.07, 3.1, B.sides(6), HC.steel, G_METAL);
+}
+// an awning (a shallow slab) over each bay of the ground floor on wall frame F
+export function awnings(B, F, a0, a1, y, { pitch = 4, w = 3.4, d = 1.3, color = 0xc65a2a } = {}) {
+  const n = Math.max(1, Math.floor((a1 - a0) / pitch));
+  for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * (i + 0.5)) / n; B.fbox(F, a - w / 2, a + w / 2, y, y + 0.14, 0, d, color, G_PLAIN, 0.06); }
+}

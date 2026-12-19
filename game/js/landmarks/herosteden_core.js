@@ -1,5 +1,6 @@
 import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, edgesOf, insetRing, wallShell, parapet, slab, balconies, entrance, plant, mast, skylights, farRing, longestEdge, courses } from './herosteden_kit.js';
 import { band } from './herokit.js';
+import { awnings } from './herosteden_kit.js';
 import { simplifyRing } from './herosteden_ortho.js';
 
 // Hero-steden: the generic ring building (docs/LANDMARKS-HERO-STEDEN.md). One generator for every building of the group files: the
@@ -36,10 +37,11 @@ export function* ringBuild(B, d, look, extras) {
     levels.push({ y0: 0, y1: cy, spec: { plain: true, color: L.wall, ribs: L.cladding } });
     levels.push({ y0: cy, y1: wallTop, spec: { w: L.win.pitch * coarse * 0.8, h: L.clerestory - 0.3, sillH: 0.15, pitch: L.win.pitch * coarse, floors: 1, color: L.wall, margin: 0.6, kind: 'flat' } });
   } else if (L.ground > 0.5 && L.floors > 1) {
-    levels.push({ y0: 0, y1: L.ground + L.plinth, spec: L.gwin === 'plain' ? { plain: true, color: L.wall } : L.gwin ? { ...L.gwin, pitch: (L.gwin.pitch || 4) * coarse, floors: 1, color: L.wall, kind: 'flat' } : mk({ ...L.win, h: Math.min(L.win.h + 0.6, L.ground - 0.6) }, 1) });
-    levels.push({ y0: L.ground + L.plinth, y1: wallTop, spec: mk(L.win, nUp) });
+    levels.push({ y0: 0, y1: L.ground + L.plinth, spec: L.gwin === 'plain' ? { plain: true, color: L.wall } : L.gwin ? { ...L.gwin, pitch: (L.gwin.pitch || 4) * coarse, floors: 1, color: L.gwin.color ?? L.wall, kind: 'flat' } : mk({ ...L.win, h: Math.min(L.win.h + 0.6, L.ground - 0.6) }, 1) });
+    levels.push({ y0: L.ground + L.plinth, y1: wallTop, spec: L.upperPlain ? { plain: true, color: L.upperPlain.color, ribs: L.upperPlain.ribs } : mk(L.win, nUp) });
   } else levels.push({ y0: 0, y1: wallTop, spec: mk(L.win, L.floors) });
   yield* wallShell(B, E, levels, { color: L.wall, group: L.group, plinth: L.plinth, stone: L.plinthColor, ledge: B.hero && L.bandEvery ? L.band : null, minWin: B.hero ? (L.minWin ?? 2.4) : Math.max(L.l1MinWin ?? 4.5, L.minWin ?? 0) });
+  if (B.hero && L.awnings) for (const e of E.edges) if (e.len > 6) awnings(B, e.F, e.a0 + 0.5, e.len - 0.5, L.ground + L.plinth - 0.5, L.awnings);
   yield;
   // floor bands: a ledge at every `bandEvery`-th floor line (hero)
   if (B.hero && L.bandEvery) {
