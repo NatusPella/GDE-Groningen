@@ -438,7 +438,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | corridorrail.js | 195 | The rail lines of the tile world (docs/PROVINCIE-PLAN.md 3.2: "alle lijnen echt"): the city's train routes run on over the layers' track (index-provincie.jso... |
 | countrybuilding.js | 246 | The facade material of the countryside's churches (countrymodels.js): a per-vertex part id says what a face is, so the facade is drawn in metres in the fragm... |
 | countrycam.js | 23 | The Ommeland's solids (farm and real buildings, silos, village furniture, tree trunks: the same queries vehicles and walkers collide with) have no meshes in ... |
-| countryedge.js | 223 | - |
+| countryedge.js | 224 | - |
 | countryfield.js | 562 | Endless Groningen countryside past the edge of the real map data: one deterministic field layout (parcels, ditches, polder roads, feathered blend into the ma... |
 | countryglow.js | 70 | Night light in the Ommelanden without lights: additive decals of a soft radial glow (pools on the ground under village lamps and on farmyards, headlight beam... |
 | countrylife.js | 783 | Life in the Ommelanden: a few slow road users on the polder roads (a tractor, a cyclist, the odd car), boats puttering along the maaren, and birds: lapwing a... |
@@ -1281,14 +1281,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pannenkoekenschip.js | 49 | Het Pannenkoekenschip (issue #23): a moored restaurant boat, the kind that lies along a Groninger canal. |
 | pannenkoekrules.js | 102 | Het Pannenkoekenschip (minigames batch 3): the rules of the pancake-boat minigame (pure, no DOM, no THREE; node-tested in scripts/minigames3_test.mjs). |
 | papi.js | 24 | PAPI (#1635): vier lampen naast de baan laten zien of je te hoog of te laag aanvliegt. |
-| parcelambience.js | 378 | Landelijkheid op percelen die je niet bezit (29-11, weiland-leven): grote lege percelen worden opgeknipt in kavels (stroken met een smalle grasberm ertussen)... |
+| parcelambience.js | 392 | Landelijkheid op percelen die je niet bezit (29-11, weiland-leven): grote lege percelen worden opgeknipt in kavels (stroken met een smalle grasberm ertussen)... |
 | parcelambience3d.js | 383 | De tekenlaag van de landelijkheid (parcelambience.js, weiland-leven #1438): kavels als gekleurde stroken (een InstancedMesh, hoogstens 1 tekencall), de plant... |
 | parcelambiencelive.js | 52 | De koppeling van de landelijkheid (parcelambience3d.js) met het spel (#1438): de Bezit-index (lui geladen), jouw percelen (die krijgen nooit decor), de werel... |
 | parcelcare.js | 60 | Verzekering en bestrijding per perceel (epic #1095, #1103; gat uit docs/BEZIT-VERIFICATIE-21-11.md): de stortbuiverzekering en het bestrijden van mieren en w... |
 | parcelfarm.js | 162 | De brug tussen Bezit en de boerderij (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.1 en 5.3): een gekocht perceel uit de index werkt als veld zoals de va... |
 | parcelfield.js | 230 | Veldobjecten en extra dieren op het platteland (#1438, golf 2): sloten in de grasstroken tussen kavels, hekken om weides met vee, drinkbakken, schuilhutten, ... |
 | parcelfield3d.js | 373 | De tekenlaag van het veld- en dierendecor (parcelfield.js, #1438 golf 2): sloten, hekken, palen met draad, schuilhutten, silo's, kapschuren, hooibergen, wind... |
-| parcelindex.js | 151 | Perceel- en pandindex voor Bezit (epic #1095, #1096): leest bezit-percelen.json en bezit-panden.json (gebouwd door scripts/world/bezit_index.mjs bij het bouw... |
+| parcelindex.js | 153 | Perceel- en pandindex voor Bezit (epic #1095, #1096): leest bezit-percelen.json en bezit-panden.json (gebouwd door scripts/world/bezit_index.mjs bij het bouw... |
 | parceloutline.js | 116 | De randen van je percelen op de minikaart en de grote kaart (percelen-29-11, melding eigenaar: "Op de mini-map zie je de randen van je percelen niet"). |
 | parked3d.js | 293 | Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static meshes: every 64 m chunk bakes its cars into one geometry per material (a few draw ... |
 | parkedcars.js | 532 | Kerbside parking along residential streets: half a car length up on the stoep, clear of the traffic lane. |
@@ -1542,7 +1542,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | routeribbon.js | 50 | De route-ribbon (scene3d.js): de gele chevronstrook die de volgende 80 m van de route op de weg legt. |
 | routing.js | 1291 | - |
 | runsummary.js | 85 | Run summary (QA, 13-12; dev runs only): one object per run with what went wrong, so a test run, a bot run or an evening of playing with ?dev ends with a shor... |
-| ruralarea.js | 60 | De streek van het platteland voor het veld- en dierendecor (#1438): de acht streken van regioleven.js plus twee voor het landschap erbij (de Hondsrug in het ... |
+| ruralarea.js | 62 | De streek van het platteland voor het veld- en dierendecor (#1438): de acht streken van regioleven.js plus twee voor het landschap erbij (de Hondsrug in het ... |
 | safehuisplek.js | 297 | Safehouses (#414): waar een huisje mag staan. |
 | safehuizen.js | 721 | Safehouses (#414, fase 2): in elke veroverbare wijk en plaats staat een verzonnen woning (adres en makelaar in gebieden.js). |
 | safety.js | 350 | Soft-lock safety nets: "Vastgelopen? Zet me vrij" (pause menu), "Missie stoppen", and watchdogs that clear overlays, flags and positions that would otherwise... |
@@ -1923,7 +1923,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streeteventlive.js | 345 | Straatgebeurtenissen in de wereld (#1316): de regels staan in streetevents.js (puur), dit zet ze neer. |
 | streetevents.js | 361 | Straatgebeurtenissen (#1316, epic Levende stad): kleine, korte scènes die af en toe ergens in de stad opduiken en weer verdwijnen als je wegrijdt. |
 | streetevents3d.js | 55 | De props van een straatgebeurtenis in beeld (#1316): de geometrie komt uit het propregister (propmodels3d.js propGeometry, gedeeld en eenmaal gebouwd), het m... |
-| streetfurniture.js | 690 | Street furniture from OSM and from rules (docs/PROVINCIE-PLAN.md 2.14), one tile at a time and deterministic: the same tile data gives the same items in ever... |
+| streetfurniture.js | 691 | Street furniture from OSM and from rules (docs/PROVINCIE-PLAN.md 2.14), one tile at a time and deterministic: the same tile data gives the same items in ever... |
 | streetfurniture3d.js | 636 | Street furniture in the game (docs/PROVINCIE-PLAN.md 2.14): the items of streetfurniture.js furnitureForTile, generated per 1 km tile round the player (cache... |
 | streetlife.js | 479 | Open-wereldleven, batch 1: the people on foot and what you can do with them. |
 | streetlife3d.js | 163 | Models for the street life (streetlifedata.js): what walkers carry (a sofa, a mattress, a plant, a bundle of De Reep), Bernhard's cart and the crate and cup ... |
@@ -2293,7 +2293,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | workers/tileprep.js | 64 | Tile preparation off the main thread (v0.77 B2): the pure part of TileWorld.addTileSteps that needs only the rows of one tile. |
 | workers/workerstats.js | 32 | PERF_DIAG counters for work that leaves the main thread (v0.77 B2): how long the workers worked, how long the main thread waited for them and what stayed on ... |
 | world.js | 149 | Shared mutable game state. |
-| worldbuilder.js | 659 | The wereldbouwer (docs/PROVINCIE-PLAN.md 2.5): one generator that turns a source feature into the row the game holds, for every tile of the world. |
+| worldbuilder.js | 666 | The wereldbouwer (docs/PROVINCIE-PLAN.md 2.5): one generator that turns a source feature into the row the game holds, for every tile of the world. |
 | worldcolormode.js | 31 | De stand van "Wereldkleur" (Instellingen > Beeld, 21-11): uit, subtiel (standaard) of drukwerk (sterker). |
 | worldecho.js | 172 | De wereld kent je (G44, #1499, besluit eigenaar 11-12): na een bekende missie herkennen voorbijgangers je (ze roepen je naam en zeggen wat je deed, in een te... |
 | worldedge.js | 205 | The edge of the world (docs/PROVINCIE-PLAN.md 2.24) for what the proefstrook touches: the Wadden coast at Eemshaven and the Eems towards Germany. |

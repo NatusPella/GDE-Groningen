@@ -3,7 +3,7 @@
 // BOUWEN van de wereld (constitution 4, ADR 0070-lijn): het spel haalt dit nooit zelf op. Geen spelergegevens; de BRP
 // bevat geen namen of eigenaren, alleen de omtrek, het gewas en de gewascategorie.
 //
-//   node scripts/world/fetch_brp.mjs                 de provincie met Drenthe-strook (ca. 10 min, ca. 400 MB verkeer)
+//   node scripts/world/fetch_brp.mjs                 de provincie met Drenthe-strook (ca. 4 tot 10 min, ca. 1 GB verkeer)
 //   node scripts/world/fetch_brp.mjs --box=x0,y0,x1,y1 --out=<bestand>   een RD-vak (proef)
 //
 // Uitvoer (gitignored): data/cache/brp/brp_gewassen.json.gz =

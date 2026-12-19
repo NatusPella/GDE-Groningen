@@ -145,3 +145,11 @@ Achter het dekkende laadscherm tekent het spel hoogstens om de 250 ms een beeld;
 ## Huis van Beppe (S16)
 
 Het huis van Beppe ligt binnen de provincie Groningen (ongeveer 40 m van de grens), zodat het in de gestreamde wereld staat.
+
+## Echte wereld: gewassen, graslanden, hoogspanning (#1460)
+
+De wereld volgt waar het kan een openbare bron (docs/ECHTE-WERELD-DEKKING.md, bronnen in docs/DATA-BRONNEN.md). Het echte gewas
+per perceel en de graslanden komen uit de BRP Gewaspercelen (`scripts/world/fetch_brp.mjs`, ontwikkelingsdata in `data/cache/brp`,
+nooit door het spel opgehaald): kolom 9 van `bezit-percelen.json`, PARCELS met `use: 'grasland'` (buiten Bezit) en de rotatie per
+streek in `ruralarea.js`. Hoogspanningsdraden volgen de `power=line`-ways van het extract (`farprops.mjs`). Bewijs:
+`echte_wereld_realisme_audit.mjs`, `gewas_realisme_audit.mjs`; tests `brp_gewas_test`, `farprops_lines_test`, `echte_wereld_test`.

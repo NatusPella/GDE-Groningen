@@ -81,6 +81,16 @@ domein). Een vermelding is niet verplicht maar wordt gegeven:
 `scripts/world/fetch_ahn.py`; de afgeleide rasters (`data/world/ahn/`) zitten
 in de kaarttegels (`game/world/`, bij het bouwen gemaakt).
 
+## Gewassen — BRP Gewaspercelen (RVO, PDOK)
+
+Welk gewas er op een akker staat, welke graslanden weiden zijn en de
+gewasrotatie per streek: Basisregistratie Gewaspercelen (BRP) van de
+Rijksdienst voor Ondernemend Nederland, via de OGC API van PDOK, onder de
+[Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/deed.nl)
+(publiek domein). Een vermelding is niet verplicht maar wordt gegeven:
+<https://www.pdok.nl>. Opgehaald met `scripts/world/fetch_brp.mjs`, alleen
+tijdens het bouwen van de wereld; alleen omtrek, gewas en gewascategorie.
+
 ## Grenzen van gemeenten, woonplaatsen, wijken en buurten — Kadaster en CBS (PDOK)
 
 De echte grenzen waarop "gebieden veroveren" rust (`game/grenzen.json`, gemaakt met
