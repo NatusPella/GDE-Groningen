@@ -23,7 +23,7 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 | 2 | Delfzijl: Chemie Park (procesgebouwen 52 en 59 m, fabriekshal), afvalenergiecentrale met schoorsteen 70 m | OSM-gebouwen met hoogte, `chimney` met hoogte | gebouwd |
 | 2 | Industriehallen van Eemshaven, Delfzijl, Hoogkerk, Zoutkamp en Nieuwdorp (de 22 grootste, 8.000 tot 62.000 m2) | BAG-id, hoogte uit 3D BAG | gebouwd (22 hallen) |
 | 2 | Gemalen (Rozema, Stad en Lande, Duurswold, De Waterwolf en de benoemde kleine) | `pumping_station` met naam | gebouwd (met uiterlijk van Rozema uit Mapillary) |
-| 2 | Silo's en tanks elders in de provincie met een grondvlak vanaf 130 m2 en een bekende hoogte | OSM `silo` en `storage_tank` | gebouwd (automatisch gekozen) |
+| 2 | Silo's en tanks elders in de provincie (silo vanaf 130 m2 met een bekende hoogte, tank vanaf 400 m2; de tanks van het Chemie Park en Hoogkerk) | OSM `silo` en `storage_tank` | gebouwd (automatisch gekozen; een tank zonder hoogte in de data heeft een geschatte hoogte van 0,45 x de diameter, minstens 7 m, en staat als "geschat" in de tabel) |
 | 3 | Oostwold: hangars van het vliegveld | OSM `hangar` | gebouwd (2 hangars met boogdak) |
 | - | Vuurtorens | in de provincie staan geen vuurtorens in de data; alleen leidlichten bij Eemshaven en Delfzijl (`light_minor`) en twee in Duitsland (Emden) | niet gedaan: niets om op te zetten |
 | - | Groningen Airport Eelde | ligt in Drenthe (niet in het Groningse uittreksel) | niet gedaan |
@@ -44,7 +44,7 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 ### Modellen en plaatsen (gegenereerd: `node scripts/hero_provincie_doc.mjs`)
 
 <!-- modellen:start -->
-96 plaatsen, 72 modellen (powerhall: 2 modellen op 2 plaatsen; stack: 2 modellen op 2 plaatsen; boilerhouse: 1 modellen op 1 plaatsen; ccgt: 2 modellen op 3 plaatsen; tank: 16 modellen op 37 plaatsen; datacenter: 4 modellen op 5 plaatsen; hall: 23 modellen op 23 plaatsen; tower: 2 modellen op 2 plaatsen; silo: 3 modellen op 4 plaatsen; watertower: 2 modellen op 2 plaatsen; visafslag: 1 modellen op 1 plaatsen; expo: 1 modellen op 1 plaatsen; gemaal: 11 modellen op 11 plaatsen; hangar: 2 modellen op 2 plaatsen).
+153 plaatsen, 90 modellen (powerhall: 2 modellen op 2 plaatsen; stack: 2 modellen op 2 plaatsen; boilerhouse: 1 modellen op 1 plaatsen; ccgt: 2 modellen op 3 plaatsen; tank: 34 modellen op 94 plaatsen; datacenter: 4 modellen op 5 plaatsen; hall: 23 modellen op 23 plaatsen; tower: 2 modellen op 2 plaatsen; silo: 3 modellen op 4 plaatsen; watertower: 2 modellen op 2 plaatsen; visafslag: 1 modellen op 1 plaatsen; expo: 1 modellen op 1 plaatsen; gemaal: 11 modellen op 11 plaatsen; hangar: 2 modellen op 2 plaatsen).
 
 | Model (werktitel) | Familie | Bron | Voetafdruk (m) | Hoogte (m) | Driehoeken niveau 0 / 1 / ver |
 | --- | --- | --- | --- | --- | --- |
@@ -78,18 +78,35 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 | Gemaal De Waterwolf | gemaal | way/278879378 | 52.9 x 17 | 16.5 (3dbag) | 28.888 / 668 / 24 |
 | Hangar Oostwold 1 | hangar | way/190113940 | 30.3 x 21.2 | 9.9 (3dbag) | 15.684 / 56 / 24 |
 | Hangar Oostwold 2 | hangar | way/703279260 | 21.3 x 20.3 | 10 (3dbag) | 11.244 / 56 / 24 |
+| Tank Groningen 311 (+9) | tank | way/47459311 | 22.6 x 22.4 | 10.1 (geschat) | 17.832 / 2.048 / 80 |
+| Tank Groningen 208 (+3) | tank | way/47464208 | 26.4 x 26.3 | 11.9 (geschat) | 18.300 / 2.072 / 80 |
 | Silo Groningen 866 | tank | way/270382866 | 16.9 x 16.7 | 6.5 (3dbag) | 16.956 / 2.000 / 80 |
-| Tank Hoogkerk 190 | tank | way/268584190 | 64 x 63.9 | 28.8 (3dbag) | 22.236 / 2.312 / 80 |
+| Tank Groningen 828 | tank | way/499261828 | 30 x 29.9 | 13.5 (geschat) | 18.636 / 2.096 / 80 |
+| Tank Hoogkerk 190 (+1) | tank | way/268584190 | 64 x 63.9 | 28.8 (3dbag) | 22.236 / 2.312 / 80 |
 | Tank Hoogkerk 191 | tank | way/268584191 | 62.5 x 62.3 | 28.7 (3dbag) | 22.176 / 2.312 / 80 |
+| Tank Groningen 295 (+6) | tank | way/661437295 | 25.3 x 25 | 11.3 (geschat) | 18.132 / 2.072 / 80 |
+| Tank Groningen 567 (+1) | tank | way/1127971567 | 26 x 25.8 | 11.6 (geschat) | 18.168 / 2.072 / 80 |
+| Tank Groningen 869 (+9) | tank | way/278873869 | 23.2 x 23.2 | 10.5 (geschat) | 17.916 / 2.060 / 80 |
 | Tank Groningen 749 (+1) | tank | way/491723749 | 25.2 x 25.2 | 8.6 (3dbag) | 17.472 / 2.024 / 80 |
+| Tank Groningen 407 | tank | way/278972407 | 21.9 x 21.9 | 9.9 (geschat) | 17.784 / 2.048 / 80 |
+| Tank Groningen 412 (+1) | tank | way/278972412 | 27.4 x 27.3 | 12.3 (geschat) | 18.372 / 2.084 / 80 |
 | Gemaal H.D. Louwes | gemaal | way/272895954 | 25.8 x 10.5 | 7.3 (3dbag) | 6.912 / 472 / 24 |
+| Tank Groningen 471 | tank | way/279032471 | 31.2 x 31.2 | 14.1 (geschat) | 18.768 / 2.108 / 80 |
 | Rioolgemaal | gemaal | way/270068946 | 28.1 x 15.5 | 10.1 (3dbag) | 14.344 / 740 / 24 |
 | Gemaal Den Deel | gemaal | way/278492886 | 28.3 x 13.9 | 9.2 (3dbag) | 12.328 / 668 / 24 |
 | Gemaal Usquert | gemaal | way/499027233 | 9.3 x 8.7 | 4.8 (3dbag) | 2.224 / 308 / 24 |
 | Tank Groningen 539 (+2) | tank | way/497831539 | 22.7 x 22.7 | 8.7 (3dbag) | 17.532 / 2.036 / 80 |
+| Tank Groningen 744 (+2) | tank | way/499238744 | 37.3 x 37.1 | 16.7 (geschat) | 19.452 / 2.144 / 80 |
 | Gemaal Woudbloem | gemaal | way/280191237 | 19.7 x 14.4 | 8 (3dbag) | 6.964 / 464 / 24 |
 | Tank Groningen 158 | tank | way/295718158 | 38.7 x 38.7 | 31.9 (3dbag) | 22.908 / 2.348 / 80 |
 | Tank Groningen 12 | tank | way/1283751012 | 26.1 x 26 | 7.8 (3dbag) | 17.268 / 2.012 / 80 |
+| Tank Groningen 202 | tank | way/496934202 | 28.5 x 28.3 | 12.8 (geschat) | 18.468 / 2.084 / 80 |
+| Tank Groningen 82 | tank | way/553585082 | 27.8 x 27.7 | 12.5 (geschat) | 18.432 / 2.084 / 80 |
+| Tank Delfzijl 607 (+2) | tank | way/278901607 | 32.4 x 32.3 | 14.6 (geschat) | 18.936 / 2.120 / 80 |
+| Tank Delfzijl 228 | tank | way/278902228 | 35.9 x 35.9 | 16.2 (geschat) | 19.284 / 2.132 / 80 |
+| Tank Delfzijl 291 (+3) | tank | way/278904291 | 29.5 x 29.5 | 13.3 (geschat) | 18.612 / 2.096 / 80 |
+| Tank Delfzijl 294 (+2) | tank | way/278904294 | 24.7 x 24.7 | 11.1 (geschat) | 18.072 / 2.060 / 80 |
+| Tank Delfzijl 304 | tank | way/278904304 | 30.5 x 30.4 | 13.7 (geschat) | 18.684 / 2.096 / 80 |
 | Tank Groningen 190 (+1) | tank | way/288012190 | 31.4 x 31.4 | 9.7 (3dbag) | 17.736 / 2.048 / 80 |
 | Tank Groningen 487 | tank | way/286373487 | 48 x 47.8 | 20.8 (3dbag) | 20.424 / 2.204 / 80 |
 | Tank Groningen 601 | tank | way/286380601 | 25.4 x 25.3 | 6.4 (3dbag) | 16.956 / 2.000 / 80 |
@@ -100,6 +117,7 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 | Tank Groningen 903 | tank | way/496606903 | 35.2 x 35 | 10.5 (3dbag) | 17.916 / 2.060 / 80 |
 | Aanvoergemaal Ter Apelkanaal | gemaal | way/286779055 | 8.6 x 7.8 | 7.6 (3dbag) | 4.412 / 360 / 24 |
 | Tank Groningen 896 | tank | way/871891896 | 22.8 x 22.7 | 8 (3dbag) | 17.304 / 2.024 / 80 |
+| Tank Groningen 52 | tank | way/495419052 | 24.3 x 24.2 | 10.9 (geschat) | 18.036 / 2.060 / 80 |
 | Industriehal Eemshaven 980 | hall | way/267631980 | 262.5 x 97 | 21.4 (3dbag) | 28.412 / 1.600 / 24 |
 | Industriehal Eemshaven 166 | hall | way/267632166 | 160.4 x 80.6 | 12.8 (3dbag) | 24.060 / 896 / 24 |
 | Industriehal Eemshaven 997 | hall | way/267631997 | 134.1 x 92.9 | 12.4 (3dbag) | 24.788 / 1.572 / 24 |
@@ -134,7 +152,7 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 - geen z-fight (zichtbare coplanaire overlap, elk <= 1 m2 en samen <= 40 m2). De controle van `herotest_lib.mjs` meet nu de afstand tussen de vlakken in het midden van de overlap: twee bijna-evenwijdige vlakken met een verschillende normaal telden eerder als een vlak;
 - bouwtijd per model en de langste stap <= 8 ms (de plak), deterministisch (drie bouwen geven dezelfde punten);
 - het verre niveau < 200 driehoeken;
-- geheugen: het slechtste geval in het spel (vier heroes op niveau 0 plus alle massaniveaus) <= 40 MB;
+- geheugen: het slechtste cluster in het spel (vier heroes op niveau 0 plus alle massaniveaus binnen 600 m, waar niveau 1 gebouwd wordt) <= 40 MB (gemeten 12,4 MB bij de datacenters; alle niveaus samen zijn 159 MB, een bovengrens die nooit resident is);
 - de laag met een nepcamera en nepscene: aanmaken in de buurt, weghalen ver weg, tegelgebouwen verbergen, hooguit 3 op niveau 0, `?perfoff=herolandmarks`.
 
 De stadstests (`landmarks_hero_test.mjs`, `scenebudget_test.mjs`) lopen ongewijzigd groen.

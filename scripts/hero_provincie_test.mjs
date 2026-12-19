@@ -103,13 +103,22 @@ for (const e of PROV_ENTRIES) {
   const hs = [0, 1].map(() => { const m = buildModel(e, { len: e.len, wid: e.wid }, 0); const h = createHash('sha1'); for (const g of m.B.groups) h.update(Buffer.from(new Float32Array(g.p).buffer)); return h.digest('hex'); });
   ok(hs[0] === hs[1] && hs[0] === hashes.get(`${e.id} L0`), 'determinisme: drie bouwen geven dezelfde punten');
 }
-// 3. geheugen: het slechtste geval in het spel (vier heroes resident + alle massaniveaus van een cluster) en alles samen als bovengrens
+// 3. geheugen: het slechtste geval in het spel is een cluster: vier heroes op niveau 0 plus alle massaniveaus binnen 600 m (waar niveau 1
+// gebouwd wordt: 1,5 x 400 m); alles samen is de bovengrens als alles tegelijk resident zou zijn (dat gebeurt nooit)
 if (!only) {
+  const byId = new Map(rows.map((r) => [r.id, r]));
   const l0 = rows.map((r) => r[0].tris).sort((a, b) => b - a), l1 = rows.map((r) => r[1].tris);
-  const worst = (l0.slice(0, 4).reduce((a, b) => a + b, 0) + l1.reduce((a, b) => a + b, 0)) * BYTES_PER_TRI;
   const all = (l0.reduce((a, b) => a + b, 0) + l1.reduce((a, b) => a + b, 0)) * BYTES_PER_TRI;
-  console.log(`geheugen: slechtste geval resident (4 x niveau 0 + alle massaniveaus) ${(worst / 1048576).toFixed(1)} MB, alle niveaus samen ${(all / 1048576).toFixed(1)} MB`);
-  ok(worst <= 40 * 1048576, 'geheugen: vier heroes plus alle massaniveaus <= 40 MB', (worst / 1048576).toFixed(1));
+  let worst = 0, worstAt = '';
+  for (const s of PROV_SITES) {
+    const near = PROV_SITES.filter((q) => Math.hypot(q.x - s.x, q.y - s.y) < 600);
+    const t1 = near.reduce((a, q) => a + byId.get(q.model)[1].tris, 0);
+    const t0 = near.map((q) => byId.get(q.model)[0].tris).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0);
+    const bytes = (t0 + t1) * BYTES_PER_TRI;
+    if (bytes > worst) { worst = bytes; worstAt = `${s.id} (${near.length} plaatsen binnen 600 m)`; }
+  }
+  console.log(`geheugen: slechtste cluster ${(worst / 1048576).toFixed(1)} MB bij ${worstAt}; alle niveaus samen (bovengrens) ${(all / 1048576).toFixed(1)} MB`);
+  ok(worst <= 40 * 1048576, 'geheugen: vier heroes plus alle massaniveaus binnen 600 m <= 40 MB', (worst / 1048576).toFixed(1));
   const maxTri = Math.max(...l0);
   ok(maxTri <= 90000, 'geen model boven 90.000 driehoeken op niveau 0', String(maxTri));
   ok(l0.length === PROV_ENTRIES.length, 'alle modellen gebouwd');

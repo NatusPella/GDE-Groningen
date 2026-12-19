@@ -99,7 +99,7 @@ for (const f of fs.readdirSync(CACHE)) {
 }
 // the automatic picks join the list: ids from the OSM id, work titles from the place (no company names)
 const have = new Set(LIST.map((s) => s.way));
-for (const a of auto) if (!have.has(a.way) && !LIST.some((s) => s.way === a.way)) LIST.push({ id: `${a.fam}-${a.way}`, fam: a.fam, way: a.way, name: a.fam === 'gemaal' ? a.nm : `${a.fam === 'silo' ? 'Silo' : 'Tank'} ${placeOf(a.la, a.lo)} ${a.way % 1000}` });
+for (const a of auto) if (!have.has(a.way) && !LIST.some((s) => s.way === a.way)) LIST.push({ auto: true, id: `${a.fam}-${a.way}`, fam: a.fam, way: a.way, name: a.fam === 'gemaal' ? a.nm : `${a.fam === 'silo' ? 'Silo' : 'Tank'} ${placeOf(a.la, a.lo)} ${a.way % 1000}` });
 for (const w of HAL_IDS) if (!LIST.some((s) => s.way === w) && ways.has(w)) { const e = ways.get(w), la = e.g.reduce((m, p) => m + p[0], 0) / e.g.length, lo = e.g.reduce((m, p) => m + p[1], 0) / e.g.length; LIST.push({ id: `hal-${w}`, fam: (e.tags || {}).building === 'data_center' ? 'datacenter' : 'hall', way: w, name: `Industriehal ${placeOf(la, lo)} ${w % 1000}` }); }
 const bag = JSON.parse(zlib.gunzipSync(fs.readFileSync(BAG)));
 const BH = new Map(bag.rows.map((r) => [r[0], r]));
@@ -157,7 +157,9 @@ for (const s of LIST) {
   if (area(local) < 0) local.reverse();
   const poly = simplify(local).map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]);
   const oh = parseFloat(tags.height || '');
-  const h = s.h ?? (s.pt ? null : (Number.isFinite(bagH) && bagH > 2 ? bagH : Number.isFinite(oh) ? oh : null));
+  let h = s.h ?? (s.pt ? null : (Number.isFinite(bagH) && bagH > 2 ? bagH : Number.isFinite(oh) ? oh : null));
+  // a storage tank without any height in the data (the automatic picks): estimated from its diameter, 0.45 x D with a floor of 7 m, and marked 'geschat'
+  if (h == null && s.fam === 'tank' && s.way && s.auto) { h = Math.max(7, Math.round(0.45 * Math.sqrt((4 * Math.abs(area(local))) / Math.PI) * 10) / 10); s.est = true; }
   if (h == null) { console.log('GEEN HOOGTE: ' + s.id); continue; }
   const aPoly = Math.abs(area(local));
   const circ = Math.PI * Math.pow(Math.sqrt(aPoly / Math.PI), 2);
