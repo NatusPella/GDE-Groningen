@@ -16,7 +16,7 @@ import { jnAntwoord } from './jnvraag.js';
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
   HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, EERSTE_EXTRA_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
-import { beurtWisselTekst } from './multiplayerhandovertiming.js';
+import { turnChangeText } from './multiplayersuccession.js';
 import { vraagOverdrachtVerstuurd, vraagOverdrachtBinnen } from './coopspelers.js';
 import { weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { figures } from './coopclient.js';
@@ -440,7 +440,7 @@ function valTik(world) {
   const kand = v.lijst[beurt];
   if (v.beurt !== beurt) {
     // de beurt gaat naar de volgende opvolger (de eerste kreeg zijn kamer niet open): zeg het, geen stille wissel (#1474)
-    if (beurt > 0) meld(world, beurtWisselTekst({ naam: v.namen(kand.slot), ik: kand.slot === v.ik, beurt, totaal: v.lijst.length }), 6);
+    if (beurt > 0) meld(world, turnChangeText({ naam: v.namen(kand.slot), ik: kand.slot === v.ik, beurt, totaal: v.lijst.length }), 6);
     v.beurt = beurt; v.volgende = w.nu;
   }
   if (v.probe && w.nu - v.probe.t0 > PROBE_MAX_S + 2) { losPoging(v); v.fouten++; v.volgende = w.nu + pogingWacht(v.fouten); } // een poging die blijft hangen

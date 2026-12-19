@@ -18,7 +18,7 @@ import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js';
 import { lichaamVan } from './coopbestuur.js';
 import { verbondenGasten, spelerNaam } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './spelersregister.js';
-import { erfRoute, erfTekst } from './farmyardroute.js';
+import { yardPath, yardText } from './farmyardwork.js';
 import { klokFactorVan, klokDt } from './bijbaanklok.js'; // Meer tijd: ook de klok die de gast zelf toont
 
 export const UITNODIGING_S = 20;   // seconden om J of N te zeggen (20 s, kwaliteitsronde 0.70: gelijk aan Meedoen bij een opdracht, coopmeedoen.js)
@@ -696,9 +696,9 @@ export function bijbaanGastE(world) {
 }
 
 // B13 (#1476): bij het erf zegt een gast waar hij wel kan werken (zijn eigen akker). Lui geladen: coopbijbaan blijft zo Node-safe.
-function boerderijErfMelding(world, anderDraait) {
+function boerderijErfMelding(world, otherRuns) {
   import('./boerderijlive.js').then((m) => {
-    const tekst = erfTekst(erfRoute({ rol: 'gast', heeftPerceel: m.heeftEigenAkker(), anderDraait }));
+    const tekst = yardText(yardPath({ role: 'guest', hasPlot: m.heeftEigenAkker(), otherRuns }));
     if (tekst && world.addMessage) world.addMessage(tekst, 6);
   }).catch(() => { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.alleenOpener('Het loonwerk'), 4); });
 }

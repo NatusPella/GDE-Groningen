@@ -1,35 +1,35 @@
 // Samen boeren: van wie is het erf (#1476, B13). Pure routes en teksten, en de bedrading bij het erf van de bijbaan.
-//   node scripts/farmyardroute_test.mjs
+//   node scripts/farmyardwork_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { erfRoute, erfTekst, strookBeloning, ERF_ROUTE } from '../game/js/farmyardroute.js';
+import { yardPath, yardText, rowPayout, YARD_PATH } from '../game/js/farmyardwork.js';
 import { gastMagStarten, BIJBAAN_REGELS } from '../game/js/coopbijbaan.js';
 
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL ' + naam + ': ' + e.message.split('\n')[0]); } };
 
 t('wie het spel opende of solo speelt start het loonwerk zelf', () => {
-  assert.equal(erfRoute({ rol: 'host', heeftPerceel: true }), ERF_ROUTE.START);
-  assert.equal(erfRoute({}), ERF_ROUTE.START);
+  assert.equal(yardPath({ role: 'host', hasPlot: true }), YARD_PATH.START);
+  assert.equal(yardPath({}), YARD_PATH.START);
 });
 t('een gast heeft altijd een route: eigen akker, de vaste akker of meedoen', () => {
-  assert.equal(erfRoute({ rol: 'gast', heeftPerceel: true }), ERF_ROUTE.EIGEN_AKKER);
-  assert.equal(erfRoute({ rol: 'gast', heeftPerceel: false }), ERF_ROUTE.VASTE_AKKER);
-  assert.equal(erfRoute({ rol: 'gast', heeftPerceel: true, anderDraait: true }), ERF_ROUTE.MEEDOEN);
+  assert.equal(yardPath({ role: 'guest', hasPlot: true }), YARD_PATH.OWN_FIELD);
+  assert.equal(yardPath({ role: 'guest', hasPlot: false }), YARD_PATH.FIXED_FIELD);
+  assert.equal(yardPath({ role: 'guest', hasPlot: true, otherRuns: true }), YARD_PATH.JOIN);
 });
 t('de teksten zijn Nederlands, zijn niet leeg voor een gastroute en wijzen een weg (geen dood spoor)', () => {
-  for (const r of [ERF_ROUTE.EIGEN_AKKER, ERF_ROUTE.VASTE_AKKER, ERF_ROUTE.MEEDOEN]) {
-    const s = erfTekst(r);
+  for (const r of [YARD_PATH.OWN_FIELD, YARD_PATH.FIXED_FIELD, YARD_PATH.JOIN]) {
+    const s = yardText(r);
     assert.ok(s.length > 20 && !/undefined|NaN|\{|\}/.test(s), r);
     assert.match(s, /E|J/, 'zegt welke toets');
     assert.match(s, /akker|meedoen|Doe mee/i);
   }
-  assert.equal(erfTekst(ERF_ROUTE.START), '');
-  assert.match(erfTekst(ERF_ROUTE.VASTE_AKKER), /Hoogkerk/);
+  assert.equal(yardText(YARD_PATH.START), '');
+  assert.match(yardText(YARD_PATH.FIXED_FIELD), /Hoogkerk/);
 });
 t('de oogst blijft van de eigenaar, de werker krijgt loon als nieuw geld en zijn eigen punten', () => {
-  assert.deepEqual(strookBeloning({ eigenaarSlot: 0, werkerSlot: 2 }), { oogstNaar: 0, loonNaar: 2, loonUitEigenaar: false, puntenNaar: 2 });
-  assert.equal(strookBeloning({ eigenaarSlot: 1, werkerSlot: 1 }).loonNaar, null, 'op je eigen erf geen loon van jezelf');
+  assert.deepEqual(rowPayout({ ownerSlot: 0, workerSlot: 2 }), { harvestTo: 0, wageTo: 2, wageFromOwner: false, pointsTo: 2 });
+  assert.equal(rowPayout({ ownerSlot: 1, workerSlot: 1 }).wageTo, null, 'op je eigen erf geen loon van jezelf');
 });
 t('de boerderijbaan blijft voor een gast niet zelf te starten (de trekker staat in de wereld van de eigenaar); meedoen kan wel', () => {
   assert.equal(gastMagStarten('boerderij'), false);
@@ -43,5 +43,5 @@ t('coopbijbaan geeft bij het erf de eigen route in plaats van alleen "start wie 
   assert.match(gast, /interact: \(w\) => start\(w\)/, 'de eigen akker blijft de gastroute (Boerenwerk)');
 });
 
-console.log(fails ? `farmyardroute_test: ${fails} FOUT` : `farmyardroute_test: ${n}/${n} ok`);
+console.log(fails ? `farmyardwork_test: ${fails} FOUT` : `farmyardwork_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);
