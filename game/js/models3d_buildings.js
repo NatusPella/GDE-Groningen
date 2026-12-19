@@ -22,6 +22,7 @@ import { streetFrontEdge, towardStreetEdge, edgeNearSpot } from './facadefront.j
 import { storyFacadeOf } from './storyfacades.js';
 import { dsWereld } from './worldpalette.js';
 import { eraOf } from './buildingtype.js';
+import { buildGebouwdetail, buildingDetailOn, buildingDetailLevel, roofRecord } from './buildingdetail.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
 // (x, height, map-y) and is cached per building on b._geo3dParts: the wall
@@ -1186,6 +1187,8 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   }
   // de pui reikt tot vlak onder de ramen van de eerste verdieping als dat nodig is voor een deur van mensenmaat (AI-tells 23-11)
   const shopTop = Math.min(3.2, Math.max(floorH - 0.35, Math.min(2.6, floorH - 0.05)));
+  // what the building detail package (buildingdetail.js) needs to know of this facade: windows, doors, roof; only while it is on
+  const rec = buildingDetailOn() && !industrial && !houseboat ? { windows: [], doors: [], open, mainEdge, shopEdge, floorH, floorCount, depth, bay: style.bay, roof: null } : null;
 
   if (!industrial) {
     const plinthH = houseboat ? HOUSEBOAT_HULL_H : 0.4;
@@ -1232,6 +1235,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
           if (dw > 0.7) {
             const dh = Math.min(2.25, Math.max(DOOR_MIN_H, floorH - 0.65));
             addDoor(B, e, c, dw, S, { h: dh, canopy: archetype === 'apartments' && dh + 0.74 < floorH, transom: dh + 0.6 <= floorH });
+            if (rec) rec.doors.push({ e, c, w: dw, h: dh, canopy: archetype === 'apartments' && dh + 0.74 < floorH });
             entrance = { e, c, w: dw, h: dh, shop: false };
           }
           continue;
@@ -1242,6 +1246,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
           wallBox(B, e, c - w - 0.05, c + w + 0.05, y0 - 0.06, y0, 0, 0.06, S.frame, G_DETAIL, FACE_FRONT | FACE_TOP);
         } else {
           const pane = addWindow(B, e, c, w, y0, y1, S, seed + i * 7.7 + f * 3.1 + e.ax);
+          if (rec) rec.windows.push({ e, c, w, y0, y1 });
           if (f === 0 && e === mainEdge) { if (!lookPane) lookPane = { c, pane }; winList.push({ c, w, y0, y1 }); }
         }
         windows++;
@@ -1337,6 +1342,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
       opts.dormers = opts.dormers.filter((d) => d.w > 1.1);
     }
     addPitchedRoof(B, R, depth, H, S, opts);
+    if (rec) rec.roof = roofRecord(R, depth, H, opts);
   } else if (!houseboat) {
     const metalTrim = !BRICKS.has(wallHex) && r(40) < 0.4;
     const copeC = metalTrim ? (r(41) < 0.5 ? 0xa9adb1 : 0x4a4d50) : BRICKS.has(wallHex) ? shade(STONE, 0.94 + r(41) * 0.1) : shade(wallHex, 0.8);
@@ -1355,7 +1361,8 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   } else {
     for (const e of open) wallBox(B, e, 0, e.len, depth - 0.1, depth + 0.08, -0.05, 0.12, 0x3a3c3e, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_BOTTOM);
   }
-  return { geo: B.build(), roofKind };
+  const extra = rec ? buildGebouwdetail(rec, { era, hist: !!hist, archetype, seed, wallHex, roofHex, frame: S.frame }) : null;
+  return { geo: B.build(), roofKind, extra };
 }
 
 // --- landmarks / churches (unchanged massing, new materials) ------------------------
@@ -1848,9 +1855,25 @@ function buildBuildingMeshRaw(b) {
     return group;
   }
 
-  if (!parts.detail) parts.detail = buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roofHex, frame).geo;
+  if (!parts.detail) {
+    const built = buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roofHex, frame);
+    parts.detail = built.geo;
+    parts.extra = built.extra && built.extra.geo ? built.extra.geo : null;
+    parts.extraTris = built.extra ? built.extra.tris : 0;
+    parts.extraParts = built.extra ? built.extra.parts : [];
+  }
   const detail = new THREE.Mesh(parts.detail, [detailMaterial, glassMaterial, wallMat, roofMat]);
   group.add(detail);
   group.userData.facadeDetail = detail;
+  // the building detail package (buildingdetail.js): its own mesh, a THREE.LOD that draws it only within the level's distance
+  if (parts.extra) {
+    if (!parts.extraMoved) { parts.extra.translate(-box.cx, 0, -box.cy); parts.extra.computeBoundingSphere(); parts.extraMoved = true; }
+    const lod = new THREE.LOD();
+    lod.position.set(box.cx, 0, box.cy);
+    lod.addLevel(new THREE.Mesh(parts.extra, [detailMaterial, glassMaterial]), 0);
+    lod.addLevel(new THREE.Object3D(), buildingDetailLevel().dist || 80, 0.1);
+    group.add(lod);
+    group.userData.gebouwdetail = lod;
+  }
   return group;
 }
