@@ -44,7 +44,7 @@ const audit = (rows, elev = bouw(rows)) => auditPerronVloer({ rows, elev, railZ,
   ok(audit([{ id: 'leeg', st: 'Proef', p: [[0, 3, 1.6, 1.02]], r: [] }]).some((r) => /geen vloer/.test(r.wat)), 'een perron van één punt heeft geen vloer');
 }
 
-// met ?terrain (frame) ligt het perron boven het terrein: wie erop staat blijft erop, over de hele strook (#1348)
+// over het reliëf (frame) ligt het perron boven het terrein: wie erop staat blijft erop, over de hele strook (#1348)
 {
   const { surfaceAt } = await import('../game/js/elevation.js');
   const elev = bouw([strook('terrein', 0, 80, 3.3, 1.6, 1.02)]);

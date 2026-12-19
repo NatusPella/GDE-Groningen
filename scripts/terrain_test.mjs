@@ -54,7 +54,7 @@ const raised = RP.solve(mk(), { terrain: () => 2 });
 const zf = [...flat.rails.values()][0], zr = [...raised.rails.values()][0];
 ok(zf && zr && zf.every((z, i) => Math.abs(z - zr[i]) < 0.02), 'over a raised terrain the profile is the same above it');
 
-// ?terrain (#78): a dyke of 5 m across a polder; the ground, a road on it and one on a viaduct follow
+// The relief (#78): a dyke of 5 m across a polder; the ground, a road on it and one on a viaduct follow
 {
   const dx0 = 0, dy0 = 0, dcell = 10, dw = 40, dh = 10;
   const vals = [];

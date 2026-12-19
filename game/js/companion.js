@@ -520,7 +520,7 @@ export function moveFigure(f, dt, world) {
     f.x = nx; f.y = ny;
   }
   // op de ring (elevation.js): blijf op het dek of in de bak waar je staat, achter de wanden, zoals de metgezel (followGround);
-  // met ?terrain (#269) dezelfde muurregel als Tessa (map.resolveWalls)
+  // over het reliëf (#269) dezelfde muurregel als Tessa (map.resolveWalls)
   if (map.elev && map.elev.has) {
     const hint = f.gz || 0, w = map.terrainOn ? map.resolveWalls(f.x, f.y, hint, f.radius) : resolveElevWalls(map.elev, f.x, f.y, hint, f.radius);
     if (w) [f.x, f.y] = w;

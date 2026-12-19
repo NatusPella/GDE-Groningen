@@ -1,4 +1,4 @@
-// The ground of ?terrain (#269): where the AHN relief stands above the flat ground (a dyke, a wierde, a hill, the old city's mound),
+// The ground of the relief (#269): where the AHN relief stands above the flat ground (a dyke, a wierde, a hill, the old city's mound),
 // a patch of terrain rises from it. The flat ground (terrain3d.js, y = -0.05) stays under everything; a patch covers only the cells
 // whose corners rise above RELIEF_MIN and meets the flat ground where the relief is 0, so the world is exactly as flat as before
 // wherever the relief is. One patch per raster (a 1 km tile); it comes with the tile and goes with it.

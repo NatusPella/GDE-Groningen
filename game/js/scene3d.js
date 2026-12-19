@@ -295,7 +295,7 @@ let terrainMesh = null;
 // laat renderer.compile(scene) crashen. Deze helper houdt beide paden (worker en
 // fallback) gelijk en werkt ook voor een echte Mesh.
 const terrainMaterialOf = (o = terrainMesh) => (o ? (o.userData && o.userData.terrainMaterial) || o.material || null : null);
-// ?terrain (#269): the map (what stands flat is lifted by the relief under it) and the patches of ground that rise above the flat ground
+// The relief (#269): the map (what stands flat is lifted by the relief under it) and the patches of ground that rise above the flat ground
 let liftMap = null, reliefPatches = null;
 let terrainPending = null;
 // #749: sterft of hangt de geometry-worker, dan wacht de boot (main.js: await terrainReady)

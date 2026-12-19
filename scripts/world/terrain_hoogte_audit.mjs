@@ -1,18 +1,16 @@
-// Hoogte-audit van de wegen zelf met ?terrain (#269): hoe liggen de profielen (zt) van de gebouwde tegels over het reliëf?
+// Hoogte-audit van de wegen over het reliëf (#269, docs/TERREIN-STANDAARD.md): hoe liggen de wegen van de gebouwde tegels over het reliëf?
 //   node scripts/world/terrain_hoogte_audit.mjs [--world=<map>] [--list[=n]] [--flat] [--json <bestand>]
-// Leest de tegels van een gebouwde wereld (game/world of desktop/build/game/world), zet elk wegstuk zoals het spel met ?terrain
-// (zt, of zonder profiel vlak over het terrein) en meet:
+// Leest de tegels van een gebouwde wereld (game/world of desktop/build/game/world), zet elk wegstuk zoals het spel het leest (zijn vlakke
+// profiel z over het reliëf) en meet:
 //   - sprongen: een stap van 0,8 m of meer tussen twee hoekpunten die hooguit 12 m uit elkaar liggen;
 //   - voegen: twee wegstukken met een gedeeld hoekpunt (kruispunt, tegelrand) die daar meer dan 10 cm verschillen;
 //   - hellingen: de steilste 8 m van elke autoweg (boven 18% genoemd, boven 35% een fout);
 //   - water en bruggen: vaste bruggen over vaarwater (nav 4) onder de hoogte van de vaste brug, en autowegen door water zonder dek.
-// --flat meet dezelfde dingen met de vlakke profielen (z) zonder terrein, ter vergelijking (de situatie zonder vlag).
-// --veilig meet de standaard (#269, scripts/world/reliefmask.mjs): de vlakke profielen (z) over het reliëf dat vlak is onder en rond de
-// kunstwerken en langs het water. Een wereld die dat reliëf al draagt (meta reliefMask) wordt vanzelf zo gemeten; een oudere wereld
-// krijgt het masker hier in het geheugen (zoals de bouw het vannacht schrijft).
-// Harde fouten (exit 1), alleen waar een profiel van ons meedoet (zt): een NaN in de hoogtes, een sprong van 3 m of meer, een voeg van 1 m of
-// meer, een helling boven 35%, een vaste brug over vaarwater die alleen met de vlag meer dan 0,3 m onder zijn hoogte ligt. Een weg die het
-// terrein volgt toont de kliffen en scheuren van de data zelf: dat is een rapport.
+// Een wereld met het reliëf (META reliefMask) wordt gemeten zoals ze is; een oudere wereld met ruwe rasters krijgt het masker van de
+// wereldbouw hier in het geheugen (scripts/world/reliefmask.mjs). --flat meet hetzelfde zonder reliëf, ter vergelijking.
+// Harde fouten (exit 1), alleen waar een profiel van ons meedoet en niet al in de vlakke wereld: een NaN in de hoogtes, een sprong van 3 m
+// of meer, een voeg van 1 m of meer, een helling boven 35%, een vaste brug over vaarwater die alleen door het reliëf meer dan 0,3 m onder
+// zijn hoogte ligt. Een weg die het terrein volgt toont de kliffen en scheuren van de data zelf: dat is een rapport.
 import '../node3d.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const args = process.argv.slice(2);
 const opt = (n, d) => { const a = args.find((q) => q.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
 const flat = args.includes('--flat');
-let safe = args.includes('--veilig');
+let masked = false; // the world carries the relief as the build writes it (META reliefMask)
 const listN = args.includes('--list') ? 10 : Number(opt('list', 0));
 
 const dir = path.resolve(opt('world', '') || [worldDir(), path.join(ROOT, 'desktop/build/game/world')].find((d) => fs.existsSync(path.join(d, 'index.json'))) || '');
@@ -45,19 +43,19 @@ for (const name of ['index-provincie.json', 'index-corridor.json']) {
   for (const [k, t] of Object.entries(extra.tiles || {})) if (!index.tiles[k]) index.tiles[k] = t;
 }
 
-// de standaard: een wereld met het masker in de tegels
+// a world with the masked relief in its tiles
 try {
   const g0 = index.global, fd0 = fs.openSync(path.join(dir, index.packs[g0.pack].file), 'r'), b0 = Buffer.alloc(g0.len);
   fs.readSync(fd0, b0, 0, g0.len, g0.off); fs.closeSync(fd0);
   const gl = G.decodeBlob(new Uint8Array(zlib.inflateRawSync(b0)));
-  for (const s of gl.sections) if (s.type === G.SECTION.META && s.json && s.json.reliefMask) safe = 'wereld';
-} catch { /* geen globaal blok of een ander formaat: de vlag bepaalt het */ }
+  for (const s of gl.sections) if (s.type === G.SECTION.META && s.json && s.json.reliefMask) masked = true;
+} catch { /* no global block or another format: masked here */ }
 // alle tegels, per pack in één keer gelezen
 const field = new TerrainField();
 const rasterMap = new Map();
 const waterRows = [];
 const pieces = [], waters = new SpatialGrid(128);
-let rasters = 0, withZt = 0;
+let rasters = 0;
 const flatPieces = [];
 const fds = new Map();
 for (const [k, t] of Object.entries(index.tiles)) {
@@ -68,13 +66,12 @@ for (const [k, t] of Object.entries(index.tiles)) {
   const blob = G.decodeBlob(new Uint8Array(zlib.inflateRawSync(buf)));
   const rows = (ty) => (blob.sections.find((s) => s.type === ty) || { rows: [] }).rows;
   const ras = blob.sections.find((s) => s.type === G.SECTION.RASTER);
-  if (ras) { if (safe === true) rasterMap.set(k, ras.raster); else field.add(k, ras.raster); rasters++; }
+  if (ras) { if (!masked) rasterMap.set(k, ras.raster); else field.add(k, ras.raster); rasters++; }
   const heights = new Map(rows(G.SECTION.HEIGHTS).map((h) => [h.gid, h]));
   for (const r of rows(G.SECTION.ROADS)) {
     if (!r.pts || r.pts.length < 2) continue;
     const h = heights.get(r.gid);
-    let z = null;
-    if (h) { if (flat || safe) z = h.z || null; else if (h.zt) { z = h.zt; withZt++; } else if (!h.zf) z = h.z || null; }
+    const z = h ? h.z || null : null;
     pieces.push({ ...r, z, ours: !!z && (r.cat === 'major' || !!r.bridge || !!r.tunnel) });
     flatPieces.push({ ...r, z: h ? h.z || null : null });
   }
@@ -88,15 +85,15 @@ for (const [k, t] of Object.entries(index.tiles)) {
   }
 }
 for (const fd of fds.values()) fs.closeSync(fd);
-if (safe === true && rasterMap.size) {
+if (!masked && rasterMap.size) {
   const RM = await import('./reliefmask.mjs');
   const st = {};
   const { stitchReliefSeams } = await import('./relief.mjs');
   for (const [k, r] of RM.maskReliefRasters(stitchReliefSeams(rasterMap), RM.maskSegments({ roads: pieces, water: waterRows }), st, new Set(rasterMap.keys()))) field.add(k, r);
-  console.log(`(--veilig: het reliëf vlak onder en rond de kunstwerken en langs het water, ${st.lowered} van ${st.cells} cellen)`);
+  console.log(`(oudere wereld: het masker van de wereldbouw in het geheugen, ${st.lowered} van ${st.cells} cellen vlak rond de kunstwerken en het water)`);
 }
-if (safe === 'wereld') console.log('(de wereld draagt het standaardreliëf: gemeten met de vlakke profielen)');
-console.log(`${dir}: ${Object.keys(index.tiles).length} tegels, ${pieces.length} wegstukken, ${rasters} rasters, ${withZt} wegstukken met een terreinprofiel${flat ? ' (--flat: de vlakke profielen)' : ''}`);
+if (masked) console.log('(de wereld draagt het reliëf van de wereldbouw)');
+console.log(`${dir}: ${Object.keys(index.tiles).length} tegels, ${pieces.length} wegstukken, ${rasters} rasters, met reliëf${flat ? ' (--flat: de vlakke profielen)' : ''}`);
 if (!flat && !rasters) { console.log('SKIP geen rasters in de tegels (data/world/ahn en een verse stage)'); process.exit(0); }
 
 const T = flat ? () => 0 : field.at;
@@ -125,7 +122,7 @@ const nearFlat = (list, q) => !!surfFlat && list.some((p) => Math.hypot((p.x ?? 
 const hardJump = surf.jumps.find((q) => q.prof && q.dz >= 3 && !nearFlat(surfFlat ? surfFlat.jumps.filter((p) => p.dz >= 3) : [], q));
 const hardJoint = surf.joints.find((q) => q.prof && q.d >= 1 && !nearFlat(surfFlat ? surfFlat.joints.filter((p) => p.d >= 1) : [], q));
 const hardSteep = surf.steep.find((q) => q.prof && q.grade > SURFACE.hardGrade && !nearFlat(surfFlat ? surfFlat.steep.filter((p) => p.grade > SURFACE.hardGrade) : [], q));
-if (surfFlat) console.log(`  (zonder de vlag al: sprongen van 3 m ${surfFlat.jumps.filter((q) => q.prof && q.dz >= 3).length}, voegen van 1 m ${surfFlat.joints.filter((q) => q.prof && q.d >= 1).length}, hellingen boven ${SURFACE.hardGrade * 100}% ${surfFlat.steep.filter((q) => q.prof && q.grade > SURFACE.hardGrade).length}: die tellen niet als fout van het reliëf)`);
+if (surfFlat) console.log(`  (ook zonder reliëf: sprongen van 3 m ${surfFlat.jumps.filter((q) => q.prof && q.dz >= 3).length}, voegen van 1 m ${surfFlat.joints.filter((q) => q.prof && q.d >= 1).length}, hellingen boven ${SURFACE.hardGrade * 100}% ${surfFlat.steep.filter((q) => q.prof && q.grade > SURFACE.hardGrade).length}: die tellen niet als fout van het reliëf)`);
 console.log(`  met een profiel van ons: sprongen ${surf.jumps.filter((q) => q.prof).length}, voegen ${surf.joints.filter((q) => q.prof).length}, steiler dan ${SURFACE.carGrade * 100}%: ${surf.steep.filter((q) => q.prof).length}; zonder (volgt het terrein): ${surf.jumps.filter((q) => !q.prof).length}, ${surf.joints.filter((q) => !q.prof).length}, ${surf.steep.filter((q) => !q.prof).length}`);
 if (hardJump) fail(`sprong van ${f(hardJump.dz, 1)} m op ${Math.round(hardJump.x)},${Math.round(hardJump.y)} (${hardJump.road})`);
 if (hardJoint) fail(`voeg van ${f(hardJoint.d, 1)} m op ${hardJoint.at} (${hardJoint.roads})`);
@@ -139,8 +136,8 @@ const wet = auditWaterLevels(pieces, T, wetAt, { shippingMin: SHIPPING_DECK_Z })
 const wetFlat = flat ? null : auditWaterLevels(flatPieces, () => 0, wetAt, { shippingMin: SHIPPING_DECK_Z });
 const lowFlat = new Set((wetFlat ? wetFlat.low : []).map((q) => q.gid + '@' + q.road));
 const lowNew = wet.low.filter((q) => !lowFlat.has(q.gid + '@' + q.road));
-console.log(`bruggen over water: ${wet.decks}; vaste bruggen over vaarwater onder hun hoogte (${f(SHIPPING_DECK_Z)} m): ${wet.low.length}${wetFlat ? `, zonder de vlag ${wetFlat.low.length}, alleen met de vlag ${lowNew.length}` : ''}; autowegen door water zonder dek: ${wet.dry.length}${wetFlat ? ` (zonder de vlag ${wetFlat.dry.length})` : ''}`);
-if (lowNew.length) fail(`${lowNew.length} vaste bruggen over vaarwater alleen met de vlag te laag, de laagste ${f(lowNew[0].h)} m bij ${Math.round(lowNew[0].x)},${Math.round(lowNew[0].y)} (${lowNew[0].road})`);
+console.log(`bruggen over water: ${wet.decks}; vaste bruggen over vaarwater onder hun hoogte (${f(SHIPPING_DECK_Z)} m): ${wet.low.length}${wetFlat ? `, zonder reliëf ${wetFlat.low.length}, alleen door het reliëf ${lowNew.length}` : ''}; autowegen door water zonder dek: ${wet.dry.length}${wetFlat ? ` (zonder reliëf ${wetFlat.dry.length})` : ''}`);
+if (lowNew.length) fail(`${lowNew.length} vaste bruggen over vaarwater alleen door het reliëf te laag, de laagste ${f(lowNew[0].h)} m bij ${Math.round(lowNew[0].x)},${Math.round(lowNew[0].y)} (${lowNew[0].road})`);
 for (const j of lowNew.slice(0, listN)) console.log(`  brug ${f(j.h)} m (nodig ${f(j.need)}): ${j.road} op ${Math.round(j.x)},${Math.round(j.y)}`);
 for (const j of wet.dry.slice(0, listN)) console.log(`  door water ${f(j.wet, 0)} m: ${j.road} op ${Math.round(j.x)},${Math.round(j.y)}`);
 

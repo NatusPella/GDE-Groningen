@@ -473,7 +473,7 @@ function flatRoadAt(elev, x, y) {
 // the highest surface no more than STEP_UP above it (see STAY_ON for
 // overlapping roads). Falling back to the lowest surface when there is none
 // (standing over an open cut).
-// With `frame` (?terrain, #269: { base(r, x, y): what road r's profile is relative to there, ground(x, y): the terrain }) the
+// With `frame` (the relief, #269: { base(r, x, y): what road r's profile is relative to there, ground(x, y): the terrain }) the
 // profiles are read over their bases and everything here, zHint and the answer included, is absolute: the ribbons that overlap in
 // plan have different bases, so a height only compares between them in absolute metres.
 export function groundHeightAt(elev, x, y, zHint = 0, stepUp = STEP_UP, frame = null) {
@@ -574,7 +574,7 @@ function groundHeightBase(elev, x, y, zHint, stepUp, frame) {
   }
   // below every surface here (pushed into the side of a cutting): stay put,
   // the walls move it back; never pop up to the street
-  // (?terrain, #269: under the relief itself, outside every cutting, the ground is the relief: a prop or a walker asked at 0 on a
+  // (the relief, #269: under the relief itself, outside every cutting, the ground is the relief: a prop or a walker asked at 0 on a
   // dyke stands on it, not inside it)
   if (frame && ground && lowest === Infinity) return t0;
   return Math.min(zHint, lowest < Infinity ? lowest : t0);
@@ -583,7 +583,7 @@ function groundHeightBase(elev, x, y, zHint, stepUp, frame) {
 // Height of ribbon r (a road or rail with a profile) at (x, y) where (x, y)
 // is on its surface, else null. Past the ribbon's own two ends it is not:
 // whatever carries on from there has the say.
-let _zSeg = null; // the segment of the ribbon the last ribbonZAt answered on (?terrain reads its base there)
+let _zSeg = null; // the segment of the ribbon the last ribbonZAt answered on (the relief reads its base there)
 export function ribbonZAt(elev, r, x, y) {
   _zSeg = null;
   if (!elev.has || !r) return null;
@@ -821,7 +821,7 @@ function surfaceOf(elev, x, y, except, zNear, tol, rail = false) {
   return surfaceZ(elev, x, y, except, zNear, tol, rail) !== null;
 }
 // the highest such surface's height, or null
-// (?terrain: zNear and the answer are relative to the base of `except`, the road whose walls are built; the others are read over theirs)
+// (over the relief: zNear and the answer are relative to the base of `except`, the road whose walls are built; the others are read over theirs)
 function surfaceZ(elev, x, y, except, zNear, tol, rail = false) {
   const list = elev.grid.at(x, y);
   if (!list) return null;
@@ -869,10 +869,10 @@ function buildWalls(elev, map, segs = elev.segs) {
         const t0 = k / n, t1 = (k + 1) / n, tm = (t0 + t1) / 2;
         const zr = s.za + (s.zb - s.za) * tm;
         const mx = s.ax + s.ux * s.len * tm + nx * off, my = s.ay + s.uy * s.len * tm + ny * off;
-        // (?terrain: a street-level road beside the piece lies on the terrain, which is gb over this road's base)
+        // (over the relief: a street-level road beside the piece lies on the terrain, which is gb over this road's base)
         const gb = elev.frame ? elev.frame.ground(mx, my) - elev.frame.base(s.r, mx, my, s) : 0;
         // a dip of under a metre needs no retaining wall
-        // (?terrain: the wall is built in absolute heights: a cut or a raise is measured against the ground beside the piece, gb, not
+        // (over the relief: the wall is built in absolute heights: a cut or a raise is measured against the ground beside the piece, gb, not
         // against the road's own base; without the flag gb = 0 and nothing changes)
         const zg = zr - gb;
         const cut = zg < -1.0;
@@ -933,7 +933,7 @@ function buildWalls(elev, map, segs = elev.segs) {
           kind: cut ? 'cut' : 'barrier', seg: s,
           low: !joined, fence: false, covered: s.covered,
         };
-        if (gb) piece.g = gb; // the ground beside, over the road's base (?terrain): the street level the wall closes against
+        if (gb) piece.g = gb; // the ground beside, over the road's base (the relief): the street level the wall closes against
         // an earth rampart of a heritage area (Vesting Bourtange, #1221) is a grass slope, not a viaduct: no crash barrier along its crown
         if (!cut && s.r && s.r.rampart) piece.low = false;
         // a crash barrier on a ramp that runs under the edge of a higher deck (a slip road leaving a viaduct, still inside its footprint for
@@ -1041,7 +1041,7 @@ function wallSide(w, z, veh = false) {
   return w.low && z > w.z - 1.2 && z < (w.over !== undefined ? Math.min(w.z + 2, w.over - 0.6) : w.z + 2) ? 1 : 0;
 }
 
-// what the profile a wall piece stands on is relative to (?terrain, #269): the base of its road at the middle of the piece
+// what the profile a wall piece stands on is relative to (the relief, #269): the base of its road at the middle of the piece
 const wallBase = (w, frame) => (w.seg && w.seg.r ? frame.base(w.seg.r, (w.ax + w.bx) / 2, (w.ay + w.by) / 2, w.seg) : 0);
 
 // Knocked-out barrier and fence sections (breakables.js registers the test)

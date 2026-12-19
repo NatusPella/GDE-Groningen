@@ -36,7 +36,7 @@ import { refineByNeighbours } from '../../game/js/buildingtype.js';
 import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
-import { profileFeats, cutZ, cutZt, sameProfileAcrossPacks } from './province_profile.mjs';
+import { profileFeats, cutZ, sameProfileAcrossPacks } from './province_profile.mjs';
 import { maskReliefRasters, maskSegments } from './reliefmask.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
 import { buildLevelCrossings } from './stad_spoor.mjs';
@@ -258,7 +258,7 @@ export function outsideCover(list, inside) {
     if (f.kind === 'furniture') { if (keep(r.pts[0][0], r.pts[0][1])) out.push(f); continue; }
     // roads, rails
     let run = null;
-    const flush = () => { if (run && run.length > 1) out.push({ ...f, row: { ...r, pts: run, ...(r.z ? { z: cutZ(r, run) } : null), ...(r.zt ? { zt: r.zt.length ? cutZt(r, run) : [] } : null) } }); run = null; };
+    const flush = () => { if (run && run.length > 1) out.push({ ...f, row: { ...r, pts: run, ...(r.z ? { z: cutZ(r, run) } : null) } }); run = null; };
     const P = r.pts;
     for (let i = 0; i < P.length - 1; i++) {
       const [ax, ay] = P[i], [bx, by] = P[i + 1];
@@ -667,11 +667,11 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
       const [bx, by] = G.tileOrigin(pi * 8, pj * 8);
       paint(raster, feats, [bx, by, bx + 8 * G.TILE_M, by + 8 * G.TILE_M]);
     }
-    // the standard relief (#269, reliefmask.mjs): flat under and round the pack's structures and along its water; GDE_RELIEF_MASK=0: the full relief
+    // the relief (#269, reliefmask.mjs): flat under and round the pack's structures and along its water (GDE_RELIEF=0 builds without relief)
     // (plus the bridges, tunnels and water of the other packs within 100 m of this one, gathered before the loop: a mask that ends on a
     // pack edge would leave a step there)
     let relief = terrain;
-    if (terrain && process.env.GDE_RELIEF_MASK !== '0') {
+    if (terrain) {
       const [pi, pj] = pk.split('_').map(Number);
       const [bx, by] = G.tileOrigin(pi * 8, pj * 8);
       const x0 = Math.min(bx, bx + 8 * G.TILE_M) - 100, x1 = Math.max(bx, bx + 8 * G.TILE_M) + 100;
@@ -855,7 +855,7 @@ async function main() {
   const cityKeys = await cityKeysOf(opt('--city') || path.join(out, 'index.json'));
   const t1 = performance.now();
   const cityCover = args.includes('--no-overlay') ? null : await cityCoverOf(path.dirname(path.resolve(ROOT, opt('--city') || path.join(out, 'index.json'))));
-  const built = buildProvince({ src, cityKeys, cityCover, fillOld: !args.includes('--no-fill'), viaducts: !args.includes('--flat'), terrain: args.includes('--terrain') ? (await import('./terrain.mjs')).loadReliefRasters() : null, onPack: args.includes('--verbose') ? (pk, s) => console.log(`  pack ${pk}: ${s.tiles} tiles so far`) : null });
+  const built = buildProvince({ src, cityKeys, cityCover, fillOld: !args.includes('--no-fill'), viaducts: !args.includes('--flat'), terrain: args.includes('--terrain') && process.env.GDE_RELIEF !== '0' ? (await import('./terrain.mjs')).loadReliefRasters() : null, onPack: args.includes('--verbose') ? (pk, s) => console.log(`  pack ${pk}: ${s.tiles} tiles so far`) : null });
   const t2 = performance.now();
   const { index, size } = writeProvince(out, built);
   // the overlays of the city's tiles go into their tiles (#314): the loader takes them from there

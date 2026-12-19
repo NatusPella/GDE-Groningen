@@ -1,5 +1,5 @@
-// What stands on the relief rides up with it (#269, ?terrain). The world is built flat (y = 0 is the street level of the place),
-// the ground of ?terrain rises where the AHN relief does (terrainrelief3d.js), so everything that was built flat on it is lifted by
+// What stands on the relief rides up with it (#269). The world is built flat (y = 0 is the street level of the place),
+// the ground of the relief rises where the AHN relief does (terrainrelief3d.js), so everything that was built flat on it is lifted by
 // the relief under it: a road by its own base (the one its profile is relative to, mapdata.js terrainBase), a building and a tree by
 // the ground at their foot. Pure: no three.js; a geometry only needs `attributes.position`.
 

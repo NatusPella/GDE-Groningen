@@ -265,7 +265,7 @@ export class GameMap {
     this._roadsSourceOwn = false;
 
     markDryCrossings(this);
-    // (?terrain: the terrain goes in before the elevation model, which builds its walls in the frame of the terrain)
+    // (over the relief: the terrain goes in before the elevation model, which builds its walls in the frame of the terrain)
     if (data.terrain) { this.terrain = data.terrain; this.terrainOn = !!data.terrainOn; }
     fillRailValleys(gridItems(this.railGrid), kaartHindernis(this, { onGroundRoad, inBuildingAt }));   // doorlopend viaduct (#1339): het spoor zakt niet tussen twee dekken
     this.elev = addPerrons(this, buildElevation(this));
@@ -349,7 +349,7 @@ export class GameMap {
     // (releaseRoadSource). `_roadsSourceOwn`: alleen een sparse wegenlaag heeft
     // een bronlijst die niet de map-array zelf is, en dus weg mag.
     m._roadsSourceOwn = sparse.has('roads');
-    // (?terrain: the elevation model builds its walls in the frame of the terrain, so the terrain is in before it)
+    // (over the relief: the elevation model builds its walls in the frame of the terrain, so the terrain is in before it)
     if (p.terrain) { m.terrain = p.terrain; m.terrainOn = !!p.terrainOn; }
     fillRailValleys(gridItems(m.railGrid), kaartHindernis(m, { onGroundRoad, inBuildingAt }));   // doorlopend viaduct (#1339)
     m.elev = addPerrons(m, buildElevation(m));
@@ -413,7 +413,7 @@ export class GameMap {
   // Height of the surface under (x, y) for something at zHint (absolute m):
   // viaduct decks, trench floors and embankments of the ring roads, street
   // level (0) everywhere else. See elevation.js.
-  // With ?terrain (#269) the answer is in absolute metres: elevation.js reads every ribbon over its own base (terrainFrame), so the
+  // Over the relief (#269) the answer is in absolute metres: elevation.js reads every ribbon over its own base (terrainFrame), so the
   // ribbons that overlap in plan (a deck over a street on a dyke) compare in one frame, the ground is the terrain.
   groundHeightAt(x, y, zHint = 0) {
     if (!this.terrainOn) return groundHeightAt(this.elev, x, y, zHint);
@@ -427,7 +427,7 @@ export class GameMap {
   }
 
   // The wall pieces of the elevation model (barriers, cutting walls) for something at z: elevation.js wallSide reads z relative
-  // to the road's street level, so with ?terrain it gets the frame
+  // to the road's street level, so over the relief it gets the frame
   resolveWalls(x, y, z, radius) {
     return resolveElevWalls(this.elev, x, y, z, radius, this.terrainOn ? this.terrainFrame : null);
   }
@@ -456,7 +456,7 @@ export class GameMap {
   // The one height query (elevation.js surfaceAt) for whoever keeps `state`
   // = { z, ribbon }: it stays on the road or rail deck it is on. Driving,
   // walking, AI and the paths of cutscenes and races use it.
-  // With terrainOn (?terrain, #78) the profiles are relative to the AHN
+  // With terrainOn (the relief, #78) the profiles are relative to the AHN
   // terrain under them (profile.mjs --terrain; bridges and tunnels to the
   // line between their ends, deckterrain.js): the query runs on the
   // relative heights and the terrain is put back on the answer.

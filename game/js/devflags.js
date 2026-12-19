@@ -26,15 +26,7 @@ export const SEARCH = typeof location !== 'undefined' ? location.search : '';
 // in the URL; value flags hold the string (or null). FLAG_DOCS lists them all
 // (also in docs/ONTWIKKELEN.md). A switch is added or removed here only.
 const has = (k) => q.has(k);
-// ?terrain -> true, ?terrain=0 (or uit/off/false) or ?perfoff=terrain -> false, nothing -> 'auto' (the standard, #269)
-export function terrainFlag(params) {
-  if ((params.get('perfoff') || '').split(/[+ ]/).includes('terrain')) return false;
-  if (!params.has('terrain')) return 'auto';
-  return !['0', 'uit', 'off', 'false'].includes(String(params.get('terrain')).toLowerCase());
-}
 const val = (k) => (q.has(k) ? q.get(k) : null);
-// what the world loads with (#269): an explicit ?terrain wins, otherwise the setting Terreinreliëf can switch the standard off
-export const terrainChoice = (flag, settings) => (flag === 'auto' && settings && settings.terrainRelief === false ? false : flag);
 export const FLAGS = Object.freeze({
   dev: DEV,
   storytest: STORY_TEST,
@@ -65,9 +57,6 @@ export const FLAGS = Object.freeze({
   cut: val('cut'),
   frames: has('frames'),
   video: has('video'),
-  // #269: the AHN relief is the standard ('auto': on in a world that carries the standard relief, tileworld.js terrainMode); ?terrain forces
-  // it on (also in an older world, with its terrain profiles), ?terrain=0 or ?perfoff=terrain switches it off (Instellingen > Beeld too)
-  terrain: terrainFlag(q),
   near: val('near'),
   far: val('far'),
   vlakbruggen: has('vlakbruggen'),
@@ -141,7 +130,6 @@ export const FLAG_DOCS = Object.freeze({
   mensen: 'mensen=oud: de oude, procedurele mensen (noodschakelaar; standaard zijn alle mensen modulair, ADR 0050, modularpeople.js); q: alleen voorbijgangers modulair; q2: ook cutscenes en decorsets',
   near: 'Zet het near-vlak van de camera vast op zoveel meter (0,1 tot 10), in plaats van 0,5 op de grond en groter in de lucht (#917, cameranear.js); voor z-fight-metingen',
   far: 'Zet het far-vlak van de camera vast op zoveel meter (100 tot 20000), in plaats van het afgeleide uit de zichtafstand (#917); voor z-fight-metingen',
-  terrain: 'Het AHN-reliëf (dijken, wierden, terpen, heuvels) staat standaard aan in een wereld met het standaardreliëf (vlak onder en rond kunstwerken en langs het water, #269); ?terrain dwingt het af (ook in een oudere wereld, met de terreinprofielen), ?terrain=0 of ?perfoff=terrain zet het uit, net als Instellingen > Beeld > Terreinreliëf',
   nobatch: 'Zet het samenvoegen van meshes uit (scene3d)',
   shaderdebug: 'Laat three.js shaderfouten controleren',
   noworker: 'Geometrie op de hoofdthread in plaats van in de worker',

@@ -2,12 +2,12 @@
 //
 // The game's whole world is built flat: buildings, trees, water and props stand at y = 0, the street level of the place. A terrain
 // that is drawn and driven in m NAP (a polder at -1, the city at +2, a village on a wierde at +4, a dyke at +6) would leave all of
-// that 1 to 6 m below or over the ground. What ?terrain shows is the relief: how far the ground rises above what is around it.
+// that 1 to 6 m below or over the ground. What the game shows is the relief: how far the ground rises above what is around it.
 //   datum  = the opening of the terrain (the lowest ground within RADIUS m, then the highest of that: a mound or dyke narrower
 //            than twice RADIUS is gone, a slope is kept), smoothed over BLUR m
 //   relief = max(0, terrain - datum - DEADBAND)
 // A wierde, a dyke, an approach ramp or a hill stand out at their height; the plain is 0, as the flat world has it. It is the one
-// field the height solver (profile.mjs onTerrain), the game (mapdata.js terrainAt), the drawn ground and the audits share; the
+// field the height solver (profile.mjs), the game (mapdata.js terrainAt), the drawn ground and the audits share; the
 // build writes it as the RASTER section of a tile (pack_tiles.mjs) so the game needs no datum of its own.
 import { decodeTerrainRaster, encodeTerrainRaster, sampleRaster } from '../../game/js/terrainraster.js';
 

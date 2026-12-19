@@ -1,13 +1,11 @@
-// Het AHN-reliëf als standaard (#269, docs/TERREIN-STANDAARD.md):
+// Eén reliëf voor alle spelers (#269, docs/TERREIN-STANDAARD.md):
 //   node scripts/terrain_standaard_test.mjs
-// - de schakelaar: zonder ?terrain 'auto' (standaard aan), ?terrain=0 en ?perfoff=terrain zetten het uit, ?terrain dwingt het af; de
-//   instelling Terreinreliëf staat standaard aan en zet de standaard uit (niet een expliciete ?terrain);
-// - tileworld.js terrainMode: 'auto' is alleen aan in een wereld met het standaardreliëf (meta reliefMask), die de vlakke profielen houdt;
-//   een oudere wereld blijft standaard vlak;
+// - geen schakelaar: geen vlag ?terrain, geen perfoff-naam, geen instelling Terreinreliëf (een oude waarde valt weg bij het laden);
+// - tileworld.js worldHasRelief: het reliëf is data van de wereld (META reliefMask), een oudere wereld of een bouw zonder AHN is vlak;
 // - het masker (scripts/world/reliefmask.mjs): vlak onder en rond een kunstwerk en langs het water, vol reliëf ervan weg, deterministisch;
 // - een tegelwereld met het standaardreliëf: aan, de wegen houden hun vlakke profiel, de grond volgt het reliëf, geen NaN;
 //   zonder AHN-data (geen RASTER-sectie) blijft alles vlak;
-// - saves: de instelling hoort niet bij de save en een save heeft geen hoogtes.
+// - saves: een save heeft geen hoogtes.
 import './node3d.mjs';
 import fs from 'node:fs';
 
@@ -22,26 +20,17 @@ let n = 0, fails = 0;
 const ok = (cond, name, info = '') => { n++; if (!cond) { fails++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
 const q = (s) => new URLSearchParams(s);
 
-// ------------------------------------------------------------------ the switch
-ok(DF.terrainFlag(q('')) === 'auto', 'without ?terrain the relief is the standard (auto)');
-ok(DF.terrainFlag(q('?terrain')) === true && DF.terrainFlag(q('?terrain=1')) === true, '?terrain forces it on');
-ok(DF.terrainFlag(q('?terrain=0')) === false && DF.terrainFlag(q('?terrain=uit')) === false, '?terrain=0 switches it off');
-ok(DF.terrainFlag(q('?perfoff=terrain')) === false && DF.terrainFlag(q('?perfoff=schaduw+terrain')) === false, '?perfoff=terrain switches it off');
-ok(DF.terrainFlag(q('?perfoff=schaduw')) === 'auto', 'another perfoff leaves it');
-ok(DF.FLAGS.terrain === 'auto', 'the flag in a run without a query is the standard');
-ok(S.getSettings().terrainRelief === true, 'the setting Terreinreliëf is on by default');
-ok(DF.terrainChoice('auto', { terrainRelief: false }) === false && DF.terrainChoice('auto', { terrainRelief: true }) === 'auto', 'the setting switches the standard off');
-ok(DF.terrainChoice(true, { terrainRelief: false }) === true && DF.terrainChoice(false, { terrainRelief: true }) === false, 'an explicit ?terrain wins over the setting');
-
-// ------------------------------------------------------------------ terrainMode
+// ------------------------------------------------------------------ no switch
+ok(!('terrain' in DF.FLAGS) && DF.terrainFlag === undefined && DF.terrainChoice === undefined, 'there is no ?terrain flag: one way of terrain for every player');
+ok(!(DF.FLAG_DOCS && 'terrain' in DF.FLAG_DOCS), 'and no ?terrain in the list of flags');
+ok(!('terrainRelief' in S.getSettings()), 'there is no setting Terreinreliëf');
 {
-  const m = TW.terrainMode;
-  ok(JSON.stringify(m('auto', { reliefMask: 1 })) === '{"on":true,"zt":false}', 'auto in a world with the standard relief: on, flat profiles');
-  ok(JSON.stringify(m('auto', {})) === '{"on":false,"zt":false}', 'auto in an older world: flat as before');
-  ok(JSON.stringify(m(true, {})) === '{"on":true,"zt":true}', '?terrain in an older world: on with the terrain profiles');
-  ok(JSON.stringify(m(true, { reliefMask: 1 })) === '{"on":true,"zt":false}', '?terrain in a world with the standard relief: the flat profiles');
-  ok(JSON.stringify(m(false, { reliefMask: 1 })) === '{"on":false,"zt":false}', 'off is off');
+  const src = fs.readFileSync(new URL('../game/js/settings.js', import.meta.url), 'utf8');
+  ok(/for \(const k of Object\.keys\(DEFAULTS\)\)/.test(src), 'an old stored terrainRelief is ignored when the settings load (only known keys are read) and so left out when they are saved');
+  const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
+  ok(!/terrainRelief|Terreinreliëf/.test(pm), 'the settings menu has no relief row');
 }
+ok(TW.worldHasRelief({ reliefMask: 1 }) === true && TW.worldHasRelief({}) === false && TW.worldHasRelief(null) === false, 'the relief is a property of the world data');
 
 // ------------------------------------------------------------------ the mask
 // a raster of 40 x 40 cells of 10 m with 3 m of relief everywhere, a bridge along y = 300 and a pond in the corner
@@ -95,29 +84,26 @@ ok(finite, 'no NaN in the masked field');
 {
   const road = (gid, y, extra = {}) => ({ gid, pts: [[10, y], [60, y], [110, y]], cat: 'normal', type: 'residential', width: 6, lanes: 2, ...extra });
   const rows = () => [road(0, 30), road(1, 300, { bridge: true })];
-  const heights = [{ gid: 1, z: [0, 2, 0], st: [1, 1], ly: [1, 1], pnet: 0, zt: [0, -1, 0], stt: [1, 1] }];
-  const mk = (meta, withRaster, terrain) => {
+  const heights = [{ gid: 1, z: [0, 2, 0], st: [1, 1], ly: [1, 1], pnet: 0, zt: [0, -1, 0], stt: [1, 1] }]; // (zt: a row of an older build)
+  const mk = (meta, withRaster) => {
     const sections = [{ type: G.SECTION.ROADS, rows: rows() }, { type: G.SECTION.HEIGHTS, rows: structuredClone(heights) }];
     if (withRaster) sections.push({ type: G.SECTION.RASTER, raster: masked.get('k') });
     const global = { sections: [{ type: G.SECTION.META, json: { counts: { roads: 2 }, meta: { bounds: [-50, -50, 450, 450] }, ...meta } }] };
-    return TW.TileWorld.fromTiles(global, [{ i: 0, j: 0, sections }], { terrain });
+    return TW.TileWorld.fromTiles(global, [{ i: 0, j: 0, sections }]);
   };
-  const std = mk({ reliefMask: 1 }, true, 'auto');
-  ok(std.terrainOn === true && std.reliefMask === true, 'a world with the standard relief has it on by default');
-  ok(JSON.stringify(std.roads[1].z) === '[0,2,0]', 'its bridge keeps the flat profile (not zt)', JSON.stringify(std.roads[1].z));
+  const std = mk({ reliefMask: 1 }, true);
+  ok(std.terrainOn === true && std.reliefMask === true, 'a world with the relief reads it');
+  ok(JSON.stringify(std.roads[1].z) === '[0,2,0]', 'its bridge keeps the flat profile (an old zt is ignored)', JSON.stringify(std.roads[1].z));
   const g = std.groundHeightAt(60, 30, 0);
   ok(Math.abs(g - std.terrainAt(60, 30)) < 0.05 && g > 2, 'the street without a profile lies on the relief', g);
   const b = std.groundHeightAt(60, 300, 2.5);
   ok(Math.abs(b - 2) < 0.3, 'the bridge stands at its flat height (the relief under it is 0)', b);
   const t75 = std.terrainAt(60, 255), g75 = std.groundHeightAt(60, 255, 0);
   ok(t75 > 0.3 && Math.abs(g75 - t75) < 0.05, 'asked at 0 beside a structure, the ground is the relief (a prop stands on it, not in it)', `${g75} vs ${t75}`);
-  const old = mk({}, true, 'auto');
-  ok(old.terrainOn === false && old.groundHeightAt(60, 30, 0) === 0, 'an older world stays flat by default');
-  const off = mk({ reliefMask: 1 }, true, false);
-  ok(off.terrainOn === false && off.groundHeightAt(60, 30, 0) === 0, 'switched off the world is flat');
-  const noAhn = mk({}, false, 'auto');
-  const noAhnForced = mk({}, false, true);
-  ok(noAhn.groundHeightAt(60, 30, 0) === 0 && noAhnForced.groundHeightAt(60, 30, 0) === 0 && noAhnForced.terrain.size === 0, 'without AHN data (no raster) everything stays flat, also forced');
+  const old = mk({}, true);
+  ok(old.terrainOn === false && old.groundHeightAt(60, 30, 0) === 0, 'an older world (raw rasters, no reliefMask) is flat');
+  const noAhn = mk({}, false);
+  ok(noAhn.terrainOn === false && noAhn.groundHeightAt(60, 30, 0) === 0 && noAhn.terrain.size === 0, 'a world built without AHN data is flat, without an error');
   let nan = false;
   for (let x = 0; x <= 400; x += 9) for (let y = 0; y <= 400; y += 9) { const z = std.groundHeightAt(x, y, 1); if (!Number.isFinite(z)) nan = true; }
   ok(!nan, 'no NaN in the height query of the standard world');
@@ -164,7 +150,6 @@ ok(finite, 'no NaN in the masked field');
 // ------------------------------------------------------------------ saves
 {
   const save = fs.readFileSync(new URL('../game/js/savegame.js', import.meta.url), 'utf8');
-  ok(!/terrainRelief/.test(save), 'the setting is not part of the save');
   ok(/p\.z = map\.terrainOn \? map\.terrainAt\(sx, sy\) : 0/.test(save), 'a loaded save puts the player on the ground under the spot (a save holds no heights)');
 }
 

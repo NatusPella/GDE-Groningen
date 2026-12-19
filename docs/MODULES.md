@@ -500,7 +500,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | daynight.js | 132 | the sun and the night live in sunrules.js (one definition of night, #107); the summer daylight cycle (#946) lives in the same solar hours |
 | dayroutine.js | 263 | Gewone dagen en flashbacks (#1370, bijbel 03 fase 2): het zuivere datamodel (geen DOM, geen wereld, geen THREE): scripts/dayroutine_test.mjs loopt het in node. |
 | deck.js | 25 | The Steam Deck profile (#64): a 1280x800 handheld played with the controller or the touchscreen, no keyboard. |
-| deckterrain.js | 93 | The terrain a bridge or tunnel is measured from (#78, ?terrain). |
+| deckterrain.js | 93 | The terrain a bridge or tunnel is measured from (#78, #269). |
 | decodequeue.js | 15 | #651: als de tile-worker wegvalt, decoderen de tegels op de hoofdthread. |
 | decorrules.js | 9 | Figures that ride on a boat's mesh (rondvaartchase.js: the tourists on the benches, Wiebe at his helm) stand at deck height relative to the hull. |
 | dedupeguard.js | 9 | Wanneer dedupeVehicles echt moet draaien (#1591): een kopie ontstaat alleen door een toevoeging, dus alleen als de lijst groter is dan na de vorige doorloop;... |
@@ -510,7 +510,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | departuretimelineui.js | 182 | De tijdlijn op het vertrekbord tekenen (#1085, 21-11). |
 | derive.js | 269 | What the map works out from raw footprints, roads, water and rails before it draws or collides with them: doubled footprints, roof steps, platform roofs (can... |
 | deurplaat3d.js | 66 | Door plates and the bell panel, drawn (#1306, #1402): the plates of the neighbours' doors in the hall of the home flat and the bell panel of the portiek (eve... |
-| devflags.js | 197 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
+| devflags.js | 185 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
 | devwarn.js | 30 | Dev-only diagnostic warnings for recovered errors (coding-standards.md). |
 | dialogueform.js | 87 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
 | dienstrang.js | 14 | Het rangmoment aan het eind van een dienst (story.js, GOALS.dienst; H6, H7, H8, H10): de scene speelt precies één keer, en alleen als het kalm is. |
@@ -1308,7 +1308,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pathgraphbuild.js | 186 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
 | pathlane.js | 106 | De baan van de 3D-routelijn voor een auto: rechts houden. |
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
-| pausemenu.js | 3406 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
+| pausemenu.js | 3405 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
@@ -1524,7 +1524,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadclosuresdata.js | 80 | De lijst van dichtgezette wegen (roadclosures.js). |
 | roadgraph.js | 519 | The road graph of the whole province, for routing.js (the GPS) and police.js (units that follow the roads out of town). |
 | roadindex.js | 155 | De gedeelde, incrementele hoekpunt-naar-wegen-index (CPU-profiel 21-11, docs/PERF-WEGINDEX-21-11.md). |
-| roadprofile.js | 269 | The vertical design rules for roads (docs/PROVINCIE-PLAN.md 2.11) and the network they apply to, shared by the height solver (scripts/world/profile.mjs), the... |
+| roadprofile.js | 255 | The vertical design rules for roads (docs/PROVINCIE-PLAN.md 2.11) and the network they apply to, shared by the height solver (scripts/world/profile.mjs), the... |
 | roadrage.js | 312 | Verkeersruzie (rules in roadragerules.js, issue #44): after a hard bump or long honking an ordinary driver may get out, shout, and swing at you with his fist... |
 | roadragerules.js | 154 | Verkeersruzie (issue #44) en wapens oppakken (issue #52). |
 | roadrules.js | 342 | The rules of a road (docs/WEGEN-REALISME.md): the one source of truth for the legal speed limit, the access in time (inrijverbod, voetgangersgebied with a lo... |
@@ -1623,7 +1623,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
-| settings.js | 565 | Player settings, persisted per browser. |
+| settings.js | 562 | Player settings, persisted per browser. |
 | settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
@@ -1964,10 +1964,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | terrain3d.js | 489 | Replaces the old flat 2-triangle "fallback floor" PlaneGeometry(6000,6000) + single-color MeshLambertMaterial that used to live in scene3d.js's init3D(). |
 | terrainaudit.js | 188 | Height audit of the road net over the AHN terrain (#78), pure: the script scripts/world/terrain_streek_audit.mjs hands it roads and a sampler. |
 | terraincache.js | 225 | The baked terrain ground (a build artefact, scripts/world/bake_terrain.mjs). |
-| terrainlift.js | 55 | What stands on the relief rides up with it (#269, ?terrain). |
+| terrainlift.js | 55 | What stands on the relief rides up with it (#269). |
 | terrainmerge.js | 32 | The terrain tiles (terrain3d.js terrainArrays: square tiles of TERRAIN_TILE_M that share one vertex buffer) joined in coarse cells: each tile is its own mesh... |
 | terrainraster.js | 109 | The terrain height raster per tile (docs/PROVINCIE-PLAN.md 2.7, 2.11): AHN DTM (CC0) resampled to a coarse grid, heights in cm relative to the tile's street ... |
-| terrainrelief3d.js | 114 | The ground of ?terrain (#269): where the AHN relief stands above the flat ground (a dyke, a wierde, a hill, the old city's mound), a patch of terrain rises f... |
+| terrainrelief3d.js | 114 | The ground of the relief (#269): where the AHN relief stands above the flat ground (a dyke, a wierde, a hill, the old city's mound), a patch of terrain rises... |
 | terugkeer.js | 111 | Terugkeerscène (#986 #987): komt de speler terug in een opgeslagen spel (Doorgaan), dan speelt er in de flat een korte, overslaanbare vignet van Tammo en Tes... |
 | terugkeerrun.js | 105 | Terugkeerscène (#986 #987), het afspelen: na het laden van een opgeslagen spel (Doorgaan) wacht dit op een rustig moment en speelt dan één korte flat-vignet ... |
 | terugkeerscenes.js | 184 | De vignetten van de terugkeerscène (#986 #987): korte flatmomenten van Tammo en Tessa, per fase van hun relatie (terugkeer.js). |
@@ -1992,7 +1992,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 23 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
-| tileworld.js | 1002 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
+| tileworld.js | 986 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
 | timewarn.js | 23 | Waarschuwing als de missie- of klustijd bijna op is (#985): een melding en een piep bij 30 en 10 s. |
 | timingassist.js | 65 | #957: de timing-balken (stagetiming.js, heist.js) waren te streng: de groene zone was smal en de naald snel, ook op de ontspannen stand. |
 | todo.js | 919 | "Te doen": one catalogue of everything there is to do, for the pause menu (Overzicht, Te doen), the map's marker card and search. |

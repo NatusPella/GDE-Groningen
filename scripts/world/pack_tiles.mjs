@@ -38,14 +38,14 @@ export const BUILDER = 1;
 // schaduwgevend gebouw krijgt geen blob; een wereld zonder blobs werkt zoals voorheen.
 const BAKE_AO = process.env.GDE_BAKE_AO === '1';
 // what a road row gets from the heights section besides its z (tileworld.js attachProfiles)
-export const PROFILE_KEYS = ['pnet', 'st', 'ly', 'zt', 'stt', 'zf'];
+export const PROFILE_KEYS = ['pnet', 'st', 'ly'];
 export const PACK_TILES = 8;
 // margin round an object's bounds when it is put in tiles (a road's ribbon,
 // a rail's ballast)
 const MARGIN = { roads: (r) => (r.width || 4) / 2 + 2, rails: () => 3 };
 
 // keys that are worked out again when a tile is loaded
-const DROP = new Set(['bounds', 'rooms', 'passages', 'zt']);
+const DROP = new Set(['bounds', 'rooms', 'passages']);
 export function cleanRow(o) {
   const out = {};
   for (const k in o) if (!DROP.has(k) && k[0] !== '_' && o[k] !== undefined) out[k] = o[k];
@@ -224,9 +224,9 @@ export function tilesOf(bounds) {
 }
 
 // AHN terrain rasters (scripts/world/fetch_ahn.py --fetch; data/world/ahn, not committed) as the relief (relief.mjs, #269):
-// tile key -> raster for the RASTER section; none: flat
+// tile key -> raster for the RASTER section; none: flat. GDE_RELIEF=0 builds a flat world (a build switch for perf A/B, not in the game)
 export function loadTerrainRasters(root = ROOT) {
-  return loadReliefRasters(root);
+  return process.env.GDE_RELIEF === '0' ? new Map() : loadReliefRasters(root);
 }
 
 export function build({ map }, attrs = loadAttrs(), terrain = loadTerrainRasters()) {
@@ -273,14 +273,13 @@ export function build({ map }, attrs = loadAttrs(), terrain = loadTerrainRasters
   // the places of map.meta (shops, horeca, garages, ...) as rows of the tile their point lies in (poisections.js, #314)
   const split = splitMeta(map.meta, (x, y) => { const [i, j] = G.tileIndexOf(x, y); return G.tileKey(i, j); }, (k) => tiles.has(k));
   for (const [k, rows] of split.rows) tiles.get(k).kinds.pois = rows;
-  // the standard relief (#269, reliefmask.mjs): flat under and round the structures and along the water, over the flat profiles (z);
-  // GDE_RELIEF_MASK=0 writes the full relief as before (the terrain profiles zt then carry ?terrain)
-  const maskOn = process.env.GDE_RELIEF_MASK !== '0';
-  if (maskOn && terrain.size) {
+  // the relief (#269, reliefmask.mjs): flat under and round the structures and along the water, over the flat profiles (z); the game
+  // reads it in every world that is marked with it (META reliefMask)
+  if (terrain.size) {
     const own = new Map([...terrain].filter(([k]) => tiles.has(k)));
     terrain = maskReliefRasters(own, maskSegments({ roads: map.roads, rails: map.rails, water: map.water, perrons: map.perrons, levelCrossings: map.levelCrossings }), null, new Set(terrain.keys()));
   }
-  const reliefMask = maskOn && terrain.size > 0 ? 1 : 0;
+  const reliefMask = terrain.size > 0 ? 1 : 0;
   const blobs = new Map();
   for (const t of [...tiles.values()].sort((a, b) => a.i - b.i || a.j - b.j)) {
     const sections = [...KINDS, ['heights', G.SECTION.HEIGHTS], ['junctions', G.SECTION.JUNCTIONS], ['nav', G.SECTION.NAV], ['pois', G.SECTION.POIS]].filter(([kind]) => t.kinds[kind]).map(([kind, type]) => ({ type, rows: t.kinds[kind] }));
