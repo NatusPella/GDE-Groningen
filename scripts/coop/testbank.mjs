@@ -46,8 +46,8 @@ if (!STAGE || !fs.existsSync(path.join(STAGE, 'index.html'))) { console.error('-
 const SUITE = arg('suite', 'basis');
 const DURATION = Number(arg('duration', 20));
 const MENU = flag('menu') || SUITE !== 'basis';
-const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' || SUITE === 'treinrit' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
-const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 'figuren' || SUITE === 'uitelkaar' ? 3 : SUITE === 'bestuur' || SUITE === 'wedstrijd' ? 2 : SUITE === 'meerijden' ? 1 : SUITE === 'net' ? (GASTEN > 1 ? 1 : GASTEN === 1 ? 2 : 3) : GASTEN === 0 ? 1 : 0)) || 0); // vier spelers: host + Electron-gasten + headless gasten
+const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' || SUITE === 'treinrit' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' || SUITE === 'meerijdengast' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
+const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 'figuren' || SUITE === 'uitelkaar' ? 3 : SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijdengast' ? 2 : SUITE === 'meerijden' ? 1 : SUITE === 'net' ? (GASTEN > 1 ? 1 : GASTEN === 1 ? 2 : 3) : GASTEN === 0 ? 1 : 0)) || 0); // vier spelers: host + Electron-gasten + headless gasten
 const SECOND = GASTEN > 1 ? 'gast2' : 'gast'; // wie in de suite 'net' een slecht netwerk krijgt en later vertrekt
 const TEGELIJK = flag('tegelijk'); // alle gasten starten meteen na de host en voeren de code tegelijk in (zoals vrienden in een groepsapp), niet één voor één
 const PUBLIEK = flag('publiek'); // de kamercode-route over de echte openbare brokers en STUN-servers (alleen internet nodig, geen nep-tracker)
@@ -97,6 +97,7 @@ const P = {
   gastacties: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[14, 'gastwinkel', { s: 50 }], [66, 'gastrit', { s: 90 }], ...(me === 'host' ? [[160, 'stopHost', {}]] : [])]])), // #291: winkelen en een rit met het stuur
   uitelkaar: { host: [[0, 'wacht', { s: 6 }], [8, 'uitelkaar', { s: 20 }], [150, 'stopHost', {}]] }, // #429: twee figuren los van de gastheer (500 m en Delfzijl) in dezelfde sessie
   bestuur: { host: [[0, 'wacht', { s: 6 }], [8, 'bestuur', { s: Number(arg('bestuur-s', 150)) }], [8 + Number(arg('bestuur-s', 150)) + 6, 'stopHost', {}]] }, // #434: twee headless gasten bestuurden een auto, misdaad en politie
+  meerijdengast: { host: [[0, 'wacht', { s: 6 }], [8, 'meerijdengast', { s: Number(arg('meerijden-s', 50)) }], [8 + Number(arg('meerijden-s', 50)) + 6, 'stopHost', {}]] }, // #1560: gast 1 bestuurt, gast 2 rijdt mee in zijn auto en stapt weer uit
   meerijden: { host: [[0, 'wacht', { s: 6 }], [8, 'meerijden', { s: Number(arg('meerijden-s', 55)) }], [8 + Number(arg('meerijden-s', 55)) + 6, 'stopHost', {}]] }, // #525: een headless gast stapt in bij de auto van de gastheer, rijdt en stapt naast de deur weer uit
   wedstrijd: { host: [[0, 'wacht', { s: 6 }], [8, 'wedhost', { s: 260 }], [280, 'stopHost', {}]] }, // #443: de host rijdt een race tegen twee headless gasten (de een stopt halverwege), uitslag, beloning en rematch
   figuren: { host: [[0, 'wacht', { s: 6 }], [8, 'figuren', { s: 8 }], [70, 'stopHost', {}]] }, // #366: de host met drie headless gasten (vier spelers); de figuren van plek 2 en 3 lopen op de echte wereld
@@ -323,6 +324,39 @@ if (code && MOCK && ROUTE === 'direct') {
       return rust;
     };
   };
+  // #1560 (suite 'meerijdengast'): gast 0 bestuurt een auto (E in, gas, handrem), gast 1 stapt als meerijder in dezelfde auto (E) en uit (E) als de auto stilstaat; gast 0 stapt pas uit als de meerijder weer buiten staat
+  const meerijdenGastBot = (m, i) => {
+    const st = { fase: 'wachten', last: 0, tel: [], nan: 0, klaar: false, rijtijd: 0, stilT: null }; m.bot = st;
+    const rust = { mx: 0, my: 0, buttons: 0, yaw: 0 };
+    return (t) => {
+      const w = m.session.world(); if (!w || st.klaar) return rust;
+      const ik = w.players.find((p) => p.slot === m.session.slot); if (!ik) return rust;
+      if (!Number.isFinite(ik.x) || !Number.isFinite(ik.y)) st.nan++;
+      const nu = Date.now() / 1000, E = () => { if (nu - st.last > 1.5) { st.last = nu; m.session.sendEvent({ k: 'gebruik' }); st.tel.push([st.fase, Math.round(t)]); } };
+      const ander = w.players.find((p) => p.slot === (i === 0 ? m.session.slot + 1 : m.session.slot - 1));
+      if (i === 0) { // de bestuurder
+        if (st.fase === 'wachten') {
+          const dichtbij = w.entities && leesEntiteiten(w.entities).voertuigen.some((v) => Math.hypot(v.x - ik.x, v.y - ik.y) < 6);
+          if (dichtbij) { st.gezien = (st.gezien || 0) + 1; if (st.gezien > 10) E(); }
+          if (ik.inVeh && ik.driver) { st.fase = 'rijden'; st.rijtijd = 0; }
+          return rust;
+        }
+        if (st.fase === 'rijden') { st.rijtijd += 1 / 60; if (st.rijtijd < 3) return { mx: 0, my: -1, buttons: 0, yaw: 0 }; if (st.rijtijd >= 4.5 && ander && ander.inVeh) st.fase = 'meerijder'; if (st.rijtijd > 40) st.fase = 'uit'; return { mx: 0, my: 0, buttons: 2, yaw: 0 }; }
+        if (st.fase === 'meerijder') { st.rijtijd += 1 / 60; if (st.rijtijd > 12) st.fase = 'uit'; return { mx: 0, my: 0, buttons: 2, yaw: 0 }; } // de meerijder zit mee; daarna stapt hij zelf uit
+        if (!ik.inVeh) { st.klaar = true; return rust; }
+        if (ander && ander.inVeh) return { mx: 0, my: 0, buttons: 2, yaw: 0 }; // wacht tot de meerijder weer buiten staat
+        E(); return { mx: 0, my: 0, buttons: 2, yaw: 0 };
+      }
+      // de meerijder: E bij de auto van gast 0 zodra die zit, en weer E als hij 8 s heeft meegereden
+      if (st.fase === 'wachten') {
+        if (ik.inVeh) { st.fase = 'mee'; st.meeT = t; return rust; }
+        if (ander && ander.inVeh && ander.driver) E();
+        return rust;
+      }
+      if (st.fase === 'mee') { if (!ik.inVeh) { st.klaar = true; return rust; } if (t - st.meeT > 8) E(); }
+      return rust;
+    };
+  };
   // #443 (suite 'wedstrijd'): een headless gast die meedoet aan de race van de host: J op de uitnodiging, rijdt met de stick, stopt (gast B in de eerste race), vraagt een rematch
   const WD = await import(new URL('../../game/js/multiplayerwedstrijd.js', import.meta.url).href), KR = await import(new URL('../../game/js/kartrace.js', import.meta.url).href);
   const wedBot = (m, i) => {
@@ -362,7 +396,7 @@ if (code && MOCK && ROUTE === 'direct') {
     if (i === 1 && EXPECT > 8) await waitFor(host.events, 'max-knop', 90000); // de gastheer kiest "Tot 16 spelers" zodra de eerste gast er is; de rest komt pas daarna (anders is de TCP-kant vol bij 8)
     try {
       const m = await startMockGuest({ stage: STAGE, code: guestCode, wens: undefined, net: SUITE === 'net' && (GASTEN > 0 || i === MOCK - 1) ? { latency: 0.08, jitter: 0.03, loss: 0.05 } : {}, seed: 7 + i });
-      m.input = SUITE === 'verhaal' ? volg(m) : SUITE === 'bestuur' ? bestuurBot(m, i) : SUITE === 'meerijden' ? meerijdenBot(m) : SUITE === 'wedstrijd' ? wedBot(m, i) : spin(i); mocks.push(m); console.log('mockgast', i + 1, 'verbonden');
+      m.input = SUITE === 'verhaal' ? volg(m) : SUITE === 'bestuur' ? bestuurBot(m, i) : SUITE === 'meerijden' ? meerijdenBot(m) : SUITE === 'meerijdengast' ? meerijdenGastBot(m, i) : SUITE === 'wedstrijd' ? wedBot(m, i) : spin(i); mocks.push(m); console.log('mockgast', i + 1, 'verbonden');
       setTimeout(() => console.log('mockgast', i + 1, 'plek', m.session.slot, 'status', m.session.status), 8000);
     } catch (e) { problems.push('mockgast: ' + e.message); }
   }

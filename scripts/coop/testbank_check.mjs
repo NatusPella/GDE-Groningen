@@ -201,6 +201,23 @@ export function keurMeerijden(E, ctx) { // #525: een gast stapt in bij de auto v
   return klaar(r);
 }
 
+export function keurMeerijdenGast(E, ctx) { // #1560: gast 1 bestuurt, gast 2 rijdt mee in zijn auto en stapt weer uit
+  const r = rapport(), H = E.host || [], mee = of(H, 'meerijdengast-mee')[0], uit = of(H, 'meerijdengast-uit')[0], eind = of(H, 'meerijdengast-eind')[0], sam = of(H, 'meerijdengast-sample');
+  r.note('mee: ' + J(mee)); r.note('uit: ' + J(uit)); r.note('eind: ' + J(eind));
+  r.check(!of(H, 'meerijdengast-geen-gasten').length, 'meerijdengast: de host had geen twee gasten als figuur');
+  r.check(mee && mee.g1.bestuurt && mee.g2.inVeh && !mee.g2.bestuurt && mee.bestuurder === 1, 'meerijdengast: gast 2 zat niet mee in de auto van gast 1: ' + J(mee));
+  r.check(mee && mee.g2.stoel >= 1 && mee.g2.stoel !== mee.g1.stoel, 'meerijdengast: gast 2 heeft geen eigen stoel: ' + J(mee));
+  r.check(eind && eind.afstandMax < 3, 'meerijdengast: gast 2 zat niet echt in de auto (afstand tot de auto ' + (eind && eind.afstandMax) + ' m)');
+  r.check(uit && !uit.g2.inVeh && uit.g1.bestuurt, 'meerijdengast: gast 2 stapte niet uit terwijl gast 1 bleef zitten: ' + J(uit));
+  r.check(eind && eind.nanSamples === 0 && sam.length > 0, 'meerijdengast: een positie was geen getal of er waren geen metingen');
+  r.check(sam.some((m) => m.snelheid > 2 && m.g2.inVeh), 'meerijdengast: de auto reed nooit met een meerijder');
+  r.check(eind && eind.rijders.length === 0, 'meerijdengast: de rijdersregel bleef staan: ' + J(eind && eind.rijders));
+  r.check(!of(H, 'jserror').length, 'meerijdengast: de gastheer meldde een jserror: ' + J(of(H, 'jserror')[0]));
+  const b = ctx.mocks.map((m) => m.bot);
+  r.check(b[0] && b[0].klaar && b[1] && b[1].klaar, 'meerijdengast: de bots haalden hun stappen niet: ' + J(b.map((x) => x && { fase: x.fase, e: x.tel })));
+  return klaar(r);
+}
+
 export function keurUitelkaar(E, ctx) { // #429: spelers mogen uit elkaar: de wereld rond elke groep is levend
   const r = rapport(), H = E.host || [], e1 = (n) => of(H, n)[0];
   const st = e1('uitelkaar-start'), a = e1('uitelkaar-a'), b = e1('uitelkaar-b'), m = e1('uitelkaar-meet'), basis = e1('uitelkaar-basis'), lst = e1('uitelkaar-last'), na = e1('uitelkaar-na');
@@ -232,7 +249,7 @@ export function keurVerhaalHost(E) { // de spelbot speelt M01 t/m M08 als host
 }
 
 // De suites met alleen de host in Electron (gasten = 0): algemeen, plus per suite.
-const MOCK_SUITES = { net: keurMockNet, figuren: keurFiguren, wedstrijd: keurWedstrijd, bestuur: keurBestuur, meerijden: keurMeerijden, uitelkaar: keurUitelkaar, verhaal: keurVerhaalHost };
+const MOCK_SUITES = { net: keurMockNet, figuren: keurFiguren, wedstrijd: keurWedstrijd, bestuur: keurBestuur, meerijden: keurMeerijden, meerijdengast: keurMeerijdenGast, uitelkaar: keurUitelkaar, verhaal: keurVerhaalHost };
 export function keurMockSuite(suite, E, ctx) {
   const delen = [keurMockAlgemeen(E, ctx)];
   if (MOCK_SUITES[suite]) delen.push(MOCK_SUITES[suite](E, ctx));

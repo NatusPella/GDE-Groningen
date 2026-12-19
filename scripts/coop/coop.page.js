@@ -1437,6 +1437,32 @@ const PHASES = {
     const eind = meet('eind');
     log('meerijden-eind', { ...eind, ingestapt, uitgestapt, gereden: Math.round(gereden * 10) / 10, nanSamples: reeks.filter((m) => m.nan.length).length, samples: reeks.length });
   },
+  // #1560: gast 1 bestuurt een vrije auto, gast 2 rijdt mee in diezelfde auto (de gastheer zet de auto tussen hen in) en stapt weer uit. Meet per halve
+  // seconde wie waar zit (stoel, bestuurt, rijdersregel) en of er een positie NaN is; de bots staan in testbank.mjs (meerijdenGastBot).
+  async meerijdengast({ s = 50 }) {
+    if (CFG.role !== 'host') { await sleep((s + 10) * 1000); return; }
+    const V = await imp('vehicle'), w = W();
+    const f1 = (w.coopFigures || {})[1], f2 = (w.coopFigures || {})[2];
+    if (!f1 || !f2) { log('meerijdengast-geen-gasten', { figuren: Object.keys(w.coopFigures || {}) }); await sleep(s * 1000); return; }
+    const model = V.TRAFFIC_MODELS().find((m) => m.name === 'sedan') || V.TRAFFIC_MODELS()[0];
+    const auto = new V.Vehicle(f1.x + 2.6, f1.y, 0.4, model);
+    auto.parked = true; w.vehicles.push(auto);
+    f2.x = auto.x + 1.2; f2.y = auto.y + 2.4; // gast 2 staat naast de auto, aan de andere kant
+    await sleep(800);
+    const num = (x) => (Number.isFinite(x) ? Math.round(x * 100) / 100 : String(x));
+    const meet = () => ({ t: Math.round(performance.now() / 100) / 10, g1: { inVeh: !!f1.inVeh, bestuurt: !!f1.coopBestuurt, stoel: f1.stoel ?? null }, g2: { inVeh: !!f2.inVeh && f2.inVeh === auto, bestuurt: !!f2.coopBestuurt, stoel: f2.stoel ?? null }, bestuurder: auto.coopBestuurder ?? null, rijders: Object.keys(w.coopRijders || {}).map(Number), snelheid: Math.round((auto.speed || 0) * 10) / 10, auto: [num(auto.x), num(auto.y)], f2: [num(f2.x), num(f2.y)], nan: [f1.x, f1.y, f2.x, f2.y, auto.x, auto.y].some((v) => !Number.isFinite(v)) });
+    const t0 = performance.now(); let g2Mee = false, g2Uit = false, afstandMax = 0, nan = 0, g2Buiten = false;
+    while (performance.now() - t0 < s * 1000) {
+      const m = meet(); if (m.nan) nan++; log('meerijdengast-sample', m);
+      if (!g2Mee && m.g2.inVeh && m.g1.bestuurt) { g2Mee = true; log('meerijdengast-mee', m); shot('meerijdengast-mee'); }
+      if (g2Mee) afstandMax = Math.max(afstandMax, Math.hypot(f2.x - auto.x, f2.y - auto.y));
+      if (g2Mee && !m.g2.inVeh) g2Buiten = true;
+      if (g2Mee && !g2Uit && !m.g2.inVeh && m.g1.bestuurt) { g2Uit = true; log('meerijdengast-uit', m); shot('meerijdengast-uit'); }
+      if (g2Uit && !m.g1.inVeh) break;
+      await sleep(500);
+    }
+    log('meerijdengast-eind', { ...meet(), g2Mee, g2Uit, g2Buiten, afstandMax: Math.round(afstandMax * 10) / 10, nanSamples: nan });
+  },
   // samen spelen (#366): de figuren van plek 2 en hoger lopen op de echte wereld tegen een gebouw en een gracht aan en dwalen weg:
   // nooit in een gebouw of in het water, en te ver weg wordt na een paar seconden bij de groep gezet (stepFigures/bandFiguren in coopnet.js)
   async figuren({ s = 10 }) {
