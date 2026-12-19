@@ -45,3 +45,10 @@ via niveaus, gedeelde geometrie en budgetten betaald worden, en er mogen geen ni
 - Het Martinitoren-GLB wordt niet meer getoond zolang de schakelaar aan staat (het hero-model vervangt het); `?perfoff=herolandmarks` brengt het terug.
 - Een nieuw heromodel is een module met een `build`-generator, een `far`-generator, een regel in `heroregistry.js`, een voetafdruk in `herofootprints.js` en een hoogte; de test pakt hem vanzelf mee.
 - Waar de data geen voetafdruk heeft (Noorderhaven-pakhuizen, bruggen, standbeelden) is er geen heromodel; dat staat in `docs/LANDMARKS-HERO.md`.
+
+## Uitbreiding 19-12-2026: de provincie (haven, industrie, energie, kust)
+
+- Dezelfde `HeroLOD`, dezelfde niveaus, budgetten en gedeelde materialen; de modellen staan op plaatsen uit de kaartdata (`heroprovincie_sites.js`, gegenereerd door `scripts/hero_provincie_sites.mjs`) en niet op een gebouw met een naam: `heroprovincie_layer3d.js` zet een `HeroLOD` op elke plaats binnen 4.200 m en verbergt de tegelgebouwen op de omtrek. Eén regel in `scene3d.js`; `?perfoff=herolandmarks` zet ook deze laag uit.
+- Een model is een familie (tank, silo, schoorsteen, hal, datacenter, gemaal, enz.) op de echte omtrek van het gebouw (de polygoon, niet de omhullende rechthoek) en de hoogte uit 3D BAG. Gelijke gebouwen delen een model.
+- Afgewezen: elk object een eigen handwerkmodel (72 modellen op 96 plaatsen, per familie een parametrisch model dat de omtrek volgt, haalt dat in de tijd en blijft toetsbaar); een tegelgebouw met de naam als sleutel (industrie heeft in de tegels geen naam). Het geheugenbudget van 40 MB geldt voor het slechtste geval in het spel (vier heroes plus alle massaniveaus); alle niveaus samen zijn bij de provincie 132 MB als alles tegelijk resident zou zijn, wat nooit gebeurt (de 40 MB van de stad is dezelfde bovengrens met 17 modellen).
+- Doc: `docs/LANDMARKS-HERO-PROVINCIE.md`; test `scripts/hero_provincie_test.mjs`; galerij `docs/hero-provincie.html`.

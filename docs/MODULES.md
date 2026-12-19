@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2323 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2351 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -213,7 +213,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bridgerails.js | 189 | Bridge railings: one list of 2 m railing sections per bridge way, shared by streetclutter.js (which draws each section as a breakable 'bridgerail' prop) and ... |
 | builderhooks.js | 96 | The F1c hooks of the world builder (worldbuilder.js registerHook; run per tile by scripts/world/build_corridor.mjs): trees and green (docs 2.15) and street f... |
 | buildingcap.js | 65 | Height limits per building type (issue #179). |
-| buildingdetail.js | 379 | Building detail package (v077-x, "meer polygonen" for houses and shops): what sits on top of the facade detail of models3d_buildings.js buildDetailGeometry. |
+| buildingdetail.js | 381 | Building detail package (v077-x, "meer polygonen" for houses and shops): what sits on top of the facade detail of models3d_buildings.js buildDetailGeometry. |
 | buildingfade.js | 65 | De dither-overgang tussen een detailgebouw en zijn kopie in de verre laag (23-11, centraal LOD-systeem). |
 | buildingheights.js | 111 | Building heights and roof shapes (docs/PROVINCIE-PLAN.md 0.1): the fallback chain from measured to guessed, and what the renderer makes of it. |
 | buildinghit.js | 46 | Ligt een punt in een gebouwvoetafdruk? Zuiver (alleen util.js): de router (routing.js) en de 3D-routelijn (pathlane.js) delen dezelfde toets, zonder dat de s... |
@@ -956,11 +956,39 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landfeel.js | 97 | Landing and dust feel (juice, 23-11): what the feet and the wheels throw up when they touch down or pull away. |
 | landingchallenges.js | 30 | Landingsuitdagingen (#1635): een vaste lijst van zes kleine uitdagingen die een landing op een baan kan halen, naast het cijfer van landinggrade.js. |
 | landinggrade.js | 85 | De landing als moment (golf 4, g4): na elke landing op een baan een cijfer van 1 tot 10 uit de getallen die het vliegmodel al heeft (daalsnelheid, snelheid) ... |
-| landmarkkit.js | 966 | Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building for a place from its OSM data. |
+| landmarkkit.js | 967 | Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building for a place from its OSM data. |
 | landmarklayer3d.js | 236 | Draws landmark-kit buildings (landmarkkit.js) for a list of placed parameter sets: full detail within R0 of the focus, one at a time as they come near (own m... |
 | landmarkmaterials.js | 21 | The six shared materials of the landmark models (plain, brick, glass, metal, tile, lit glass): a leaf, so paddepoel3d.js and landmarks3d.js do not import eac... |
 | landmarkmodels.js | 146 | Real (non-procedural) 3D models for specific named landmark buildings, generated externally (Claude Design) from the prompts in docs/3d-model-prompts.md and ... |
-| landmarks3d.js | 1841 | Procedural models for the named Groningen landmarks, one merged vertex-coloured geometry per building (five shared materials). |
+| landmarks/academiegebouw.js | 67 | Academiegebouw (University of Groningen, 1909): a Dutch neo-Renaissance main building in red brick and sandstone: a long front range with a central tower and... |
+| landmarks/deraachurch.js | 48 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets and a slender spire; the nave ... |
+| landmarks/euroborg.js | 70 | Euroborg (stadium of the football club): one of its four stands per building footprint (the map has four Euroborg buildings). |
+| landmarks/forum.js | 50 | Forum Groningen: our own design in the same class as the real one (not a copy): a big glass cube on a low plinth with a curtain wall of mullions and transoms... |
+| landmarks/goudkantoor.js | 41 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds, quoins, a crowned stepped ga... |
+| landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
+| landmarks/herofootprints.js | 28 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
+| landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
+| landmarks/herolayer3d.js | 202 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/heroprovincie_hal.js | 394 | Hero-landmarks provincie: the building families on a true outline (docs/LANDMARKS-HERO-PROVINCIE.md): power and boiler halls, gas units, data centres, factor... |
+| landmarks/heroprovincie_kit.js | 181 | Hero-landmarks provincie: helpers for the industrial families (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_layer3d.js | 81 | Hero-landmarks provincie, the scene side (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_looks.js | 18 | Hero-landmarks provincie: wat het echte gebouw eruit ziet, als gegevens (docs/LANDMARKS-HERO-PROVINCIE.md, "Mapillary"). |
+| landmarks/heroprovincie_registry.js | 45 | Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_rond.js | 231 | Hero-landmarks provincie: the round families (docs/LANDMARKS-HERO-PROVINCIE.md): storage tank, silo, chimney stack, water tower. |
+| landmarks/heroprovincie_sites.js | 174 | Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en 3D BAG (CC BY, hoogtes); ... |
+| landmarks/heroregistry.js | 75 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
+| landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
+| landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
+| landmarks/peperbus.js | 62 | Sint-Jozefkathedraal, "de Peperbus": a neo-Romanesque brick cathedral: a high nave with a clerestory of round-arched windows, lower aisles, a transept, a rou... |
+| landmarks/prinsenhof.js | 47 | Prinsenhof: the brick ensemble round a courtyard (former convent, now hotel), seen from the garden: two floors of cross-window bays under steep tile roofs wi... |
+| landmarks/provincehouse.js | 58 | Provinciehuis (Martinikerkhof, 1915): a brick administrative palace with sandstone dressings: a front range with a central gabled bay and a tall square tower... |
+| landmarks/railterminal.js | 65 | Groningen Hoofdstation (1896): a long red brick station with a high central hall, round-arched windows, stepped gables, two corner towers with slate spires, ... |
+| landmarks/theatre.js | 37 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder: a pale stucco block with a central portico of columns, a tympanum and steps, ... |
+| landmarks/townhall.js | 50 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows with pediments, a central portic... |
+| landmarks/warehouse.js | 37 | Pakhuis (Pakhuis Overijssel, Pakhuis Friesland): a quay warehouse in brown brick: tall narrow bays with shuttered loading doors on every floor, a stepped gab... |
+| landmarks3d.js | 1855 | Procedural models for the named Groningen landmarks, one merged vertex-coloured geometry per building (five shared materials). |
 | lanes.js | 35 | Lanes across a road's carriageway (docs/PROVINCIE-PLAN.md 2.12), shared by the markings (roadsurface.js) and the traffic AI (vehicle.js). |
 | lanetaper.js | 80 | Lane lines at a through joint where the number of lanes changes (#130). |
 | latehooks.js | 21 | Leaf: late-bound links between modules that must not import each other (import cycles, #108). |
@@ -1124,7 +1152,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
 | modelquality.js | 22 | Minimumnorm voor modellen dichtbij (29-11, eigenaarsmelding: "dieren veel te low poly", "props op de Grote Markt veel te low poly"). |
 | models/qcars.js | 8 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
-| models3d_buildings.js | 1869 | Procedural Groningen buildings. |
+| models3d_buildings.js | 1880 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_people.js | 2896 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
@@ -1225,7 +1253,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | offstagerun.js | 165 | F3v (#1460): a mission opponent that has to reach a goal (the racer of M14, a fleeing car) keeps going when nobody can see it. |
 | omakeuken3d.js | 238 | #956: Oma Trijntje's kitchen at the Noorderhaven as a room for M25, where the practice round of eierballen is baked and Jelle makes his offer. |
 | ommelandfun.js | 106 | The Ommeland extras in one place for main.js, prompts.js and spotcheck.js: the wereldeinden (worldends.js), the dorpsuitjes (dorpsuitjes.js), the street life... |
-| ommelandlandmarks.js | 169 | The landmark kits in today's Ommeland (LK1): the candidates from game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city map, a church's node ... |
+| ommelandlandmarks.js | 170 | The landmark kits in today's Ommeland (LK1): the candidates from game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city map, a church's node ... |
 | ommelandlines.js | 151 | Text of the Ommeland extras (worldends.js, dorpsuitjes.js, pg_koe.js) as pure data, so scripts/voicelines_collect.mjs can read it in Node. |
 | ommelandmap.js | 72 | The Ommeland's own places on the full map and the minimap (layer 'ommeland'): the dorpsuitjes of every village the player has been near (its station's things... |
 | ommelandpaspoort.js | 168 | Ommeland-paspoort (#681): one overview per village with its uitje, eierbal, vondst and summer event, the same progress language as Veroverd and a "nearly com... |
@@ -1580,7 +1608,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4491 | - |
+| scene3d.js | 4493 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |

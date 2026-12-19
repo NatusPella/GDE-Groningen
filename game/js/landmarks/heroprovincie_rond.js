@@ -33,9 +33,10 @@ export function spiralStair(B, cx, cz, R, y0, y1, { turns = 1.1, a0 = 0.4, width
 // ---- storage tank: plated shell, wind girder, roof with vents, spiral stair, level ladder, base pipes ----------------------------
 export function* buildTank(B, P) {
   const R = baseR(P) - 0.3, H = P.h, n = B.sides(64);
-  const roofH = Math.max(1.6, H * 0.075), shellH = H - roofH - 0.5;
+  const roofH = Math.max(1.6, H * 0.075), shellH = H - roofH - 0.8; // the dome apex is 0.3 m under the top, the apex vent fills it
   B.frus(0, 0, 0, R + 0.28, R + 0.28, 0.5, n, IC.concreteDark, G_PLAIN, 0, 0.03);          // ring foundation
-  platedShell(B, 0, 0, R, R, 0.5, shellH, n, shellH / 6, IC.white, { seam: IC.offWhite });
+  const LK = P.look || {};
+  platedShell(B, 0, 0, R, R, 0.5, shellH, n, shellH / 6, LK.shell ?? IC.white, { seam: LK.seam ?? IC.offWhite });
   yield;
   if (B.hero) { // vertical weld seams on every course
     const k = 56, courses = 6;
@@ -57,18 +58,19 @@ export function* buildTank(B, P) {
   if (B.hero) { hoop(B, 0, yt + 0.5, 0, R + 0.82, 64, 0.04, IC.steelDark, G_METAL); for (let i = 0; i < 64; i++) { const a = (i / 64) * TAU; strut(B, [Math.cos(a) * (R + 0.82), yt - 0.06, Math.sin(a) * (R + 0.82)], [Math.cos(a) * (R + 0.82), yt + 1.0, Math.sin(a) * (R + 0.82)], 0.05, IC.steelDark); } }
   yield;
   // roof: a shallow cone in rings, radial rafters (hero), vents, a manway, foam chambers
-  const rings = B.hero ? 5 : 2;
+  const rings = B.hero ? 8 : 3;
+  const hDome = (u) => roofH * Math.sqrt(Math.max(0, 1 - u * u)); // a dome: the height of the roof at u = r / R
   for (let i = 0; i < rings; i++) {
-    const t0 = i / rings, t1 = (i + 1) / rings;
-    B.frus(0, yt + roofH * t0, 0, R * (1 - t0) + 0.02, R * (1 - t1) + 0.02, roofH / rings, n, IC.offWhite, G_PLAIN, 0, 0.03);
+    const u0 = 1 - i / rings, u1 = Math.max(0, 1 - (i + 1) / rings);
+    B.frus(0, yt + hDome(u0), 0, R * u0 + 0.02, R * u1 + (u1 > 0 ? 0.02 : 0), hDome(u1) - hDome(u0), n, IC.offWhite, G_PLAIN, 0, 0.03);
   }
-  if (B.hero) for (let i = 0; i < 40; i++) { const a = (i / 40) * TAU; strut(B, [Math.cos(a) * R * 0.97, yt + roofH * 0.03 + 0.05, Math.sin(a) * R * 0.97], [Math.cos(a) * R * 0.1, yt + roofH * 0.9 + 0.05, Math.sin(a) * R * 0.1], 0.07, IC.steel); }
+  if (B.hero) for (let i = 0; i < 40; i++) { const a = (i / 40) * TAU; strut(B, [Math.cos(a) * R * 0.97, yt + hDome(0.97) + 0.05, Math.sin(a) * R * 0.97], [Math.cos(a) * R * 0.1, yt + hDome(0.1) + 0.05, Math.sin(a) * R * 0.1], 0.07, IC.steel); }
   yield;
-  for (let i = 0; i < (B.hero ? 8 : 3); i++) { const a = (i / 8 + 0.06) * TAU, rr = R * 0.72; const yy = yt + roofH * (1 - rr / R); B.frus(Math.cos(a) * rr, yy, Math.sin(a) * rr, 0.6, 0.6, 0.7, B.sides(12), IC.steel, G_METAL); B.frus(Math.cos(a) * rr, yy + 0.7, Math.sin(a) * rr, 0.75, 0.3, 0.35, B.sides(12), IC.steelDark, G_METAL); }
+  for (let i = 0; i < (B.hero ? 8 : 3); i++) { const a = (i / 8 + 0.06) * TAU, rr = R * 0.72; const yy = yt + hDome(rr / R); const vh = Math.min(0.7, roofH * 0.25), ch = Math.min(0.35, roofH * 0.12); B.frus(Math.cos(a) * rr, yy, Math.sin(a) * rr, 0.6, 0.6, vh, B.sides(12), IC.steel, G_METAL); B.frus(Math.cos(a) * rr, yy + vh, Math.sin(a) * rr, 0.75, 0.3, ch, B.sides(12), IC.steelDark, G_METAL); }
   if (B.hero) for (let i = 0; i < 6; i++) { const a = (i / 6 + 0.02) * TAU; B.blk(Math.cos(a) * (R - 0.9), yt - 0.4, Math.sin(a) * (R - 0.9), 1.4, 1.0, 1.2, a, IC.red, G_METAL); }
-  // the top platform over the apex and the centre vent (the model's top is exactly H)
-  B.frus(0, yt + roofH, 0, 1.7, 1.7, 0.4, B.sides(14), IC.steel, G_METAL);
-  B.frus(0, yt + roofH + 0.4, 0, 0.9, 0.5, H - (yt + roofH + 0.4), B.sides(14), IC.steelDark, G_METAL);
+  // the apex: a vent platform and a vent cap; the top of the model is exactly H
+  B.frus(0, yt + roofH, 0, 1.7, 1.7, 0.18, B.sides(14), IC.steel, G_METAL);
+  B.frus(0, yt + roofH + 0.18, 0, 0.9, 0.5, H - (yt + roofH + 0.18), B.sides(14), IC.steelDark, G_METAL);
   yield;
   // stair and level ladder
   spiralStair(B, 0, 0, R, 0.7, yt - 0.1, { turns: 1.15, a0: 0.5 });
@@ -91,7 +93,9 @@ export function* buildSilo(B, P) {
   const roofH = Math.max(2.5, R * 0.18), headH = Math.max(4.5, H * 0.09);
   B.frus(0, 0, 0, R + 0.22, R + 0.22, 1.1, n, IC.concreteDark, G_PLAIN, 0, 0.04);              // plinth
   const shellH = H - roofH * 0.9 - headH - 1.1 - 0.6 - 0.35 - 0.9; // the mast on the head house ends exactly at H
-  platedShell(B, 0, 0, R, R, 1.1, shellH, n, 3.0, IC.concrete, { seam: IC.concreteDark, vary: 0.05 });
+  const LK = P.look || {};
+  platedShell(B, 0, 0, R, R, 1.1, shellH, n, 3.0, LK.shell ?? IC.concrete, { seam: IC.concreteDark, vary: 0.05 });
+  B.frus(0, 1.1, 0, R + 0.04, R + 0.04, Math.min(5, shellH * 0.1), n, LK.base ?? IC.concreteDark, G_PLAIN); // the darker foot of the silo
   yield;
   if (B.hero) { // vertical formwork strips: every 6 degrees a thin strip per lift of 4.5 m, staggered
     const k = 60, lifts = Math.max(3, Math.round(shellH / 4.5));

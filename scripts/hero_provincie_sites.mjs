@@ -76,12 +76,31 @@ const LIST = [
 
 // ---- de kaartdata laden -----------------------------------------------------------------------------------------------------
 const need = new Set(LIST.filter((s) => s.way).map((s) => s.way));
-const ways = new Map();
+const HAL_IDS = [267631980, 267632166, 267631997, 1307551985, 1195116827, 278901874, 278874983, 278901946, 278874985, 278874987, 278903562, 278904558, 278874994, 48355099, 278903686, 268594000, 47456496, 268584175, 47350102, 278889318, 278883537, 278883434];
+const ways = new Map(), auto = [];
+const placeOf = (la, lo) => (la > 53.42 && lo > 6.78 ? 'Eemshaven' : la > 53.28 && la < 53.34 && lo > 6.88 ? 'Delfzijl' : la > 53.2 && la < 53.23 && lo < 6.53 ? 'Hoogkerk' : la > 53.3 && la < 53.36 && lo > 6.25 && lo < 6.35 ? 'Zoutkamp' : la > 53.2 && lo > 7.0 ? 'Oldambt' : la > 53.4 && lo < 6.3 ? 'Lauwersoog' : 'Groningen');
+const geoArea = (g) => { let a = 0; for (let i = 0; i < g.length; i++) { const p = g[i], q = g[(i + 1) % g.length]; a += p[1] * 71000 * q[0] * 110574 - q[1] * 71000 * p[0] * 110574; } return Math.abs(a / 2); };
 for (const f of fs.readdirSync(CACHE)) {
   if (!/^c-?\d+_-?\d+\.json\.gz$/.test(f)) continue;
   const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(CACHE, f))));
-  for (const e of d.elements) if (e.type === 'way' && need.has(e.id) && e.g && !ways.has(e.id)) ways.set(e.id, e);
+  for (const e of d.elements) {
+    if (e.type !== 'way' || !e.g || ways.has(e.id)) continue;
+    const t = e.tags || {};
+    if (need.has(e.id) || HAL_IDS.includes(e.id)) ways.set(e.id, e);
+    else if (t.building && e.g.length >= 6) { // the automatic families: silos, big tanks, named pumping stations
+      const A = geoArea(e.g);
+      const la = e.g.reduce((m, p) => m + p[0], 0) / e.g.length, lo = e.g.reduce((m, p) => m + p[1], 0) / e.g.length;
+      if (t.man_made === 'silo' && A >= 130) auto.push({ way: e.id, fam: 'silo', la, lo, A });
+      else if ((t.man_made === 'storage_tank' || t.building === 'storage_tank') && A >= 400 && !need.has(e.id)) auto.push({ way: e.id, fam: 'tank', la, lo, A });
+      else if (t.man_made === 'pumping_station' && /gemaal/i.test(t.name || '') && A >= 40 && A <= 700) auto.push({ way: e.id, fam: 'gemaal', la, lo, A, nm: t.name });
+      if (auto.length && auto[auto.length - 1].way === e.id) ways.set(e.id, e);
+    }
+  }
 }
+// the automatic picks join the list: ids from the OSM id, work titles from the place (no company names)
+const have = new Set(LIST.map((s) => s.way));
+for (const a of auto) if (!have.has(a.way) && !LIST.some((s) => s.way === a.way)) LIST.push({ id: `${a.fam}-${a.way}`, fam: a.fam, way: a.way, name: a.fam === 'gemaal' ? a.nm : `${a.fam === 'silo' ? 'Silo' : 'Tank'} ${placeOf(a.la, a.lo)} ${a.way % 1000}` });
+for (const w of HAL_IDS) if (!LIST.some((s) => s.way === w) && ways.has(w)) { const e = ways.get(w), la = e.g.reduce((m, p) => m + p[0], 0) / e.g.length, lo = e.g.reduce((m, p) => m + p[1], 0) / e.g.length; LIST.push({ id: `hal-${w}`, fam: (e.tags || {}).building === 'data_center' ? 'datacenter' : 'hall', way: w, name: `Industriehal ${placeOf(la, lo)} ${w % 1000}` }); }
 const bag = JSON.parse(zlib.gunzipSync(fs.readFileSync(BAG)));
 const BH = new Map(bag.rows.map((r) => [r[0], r]));
 
@@ -146,6 +165,7 @@ for (const s of LIST) {
   const sd = Math.sqrt(local.reduce((m, p) => m + Math.pow(Math.hypot(p[0], p[1]) - mr, 2), 0) / local.length);
   const round = !s.pt && local.length >= 12 && sd / mr < 0.04 && aPoly / (bx.len * bx.wid) > 0.7 && Math.abs(bx.len - bx.wid) / bx.len < 0.12;
   void circ;
+  if (s.fam === 'silo' && h < 15) s.fam = 'tank'; // a low round store is a tank to look at
   sites.push({
     id: s.id, fam: s.fam, name: s.name, x: +bx.x.toFixed(2), y: +bx.y.toFixed(2), len: +bx.len.toFixed(1), wid: +bx.wid.toFixed(1), angle: +bx.angle.toFixed(3),
     h: Math.round(h * 10) / 10, hSrc: s.est ? 'geschat' : s.h != null ? 'opgegeven' : (bagH != null && h === bagH ? '3dbag' : 'osm'), osm: s.way ? 'way/' + s.way : 'punt', bag: bagId,

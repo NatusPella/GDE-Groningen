@@ -10,6 +10,8 @@ import { hash2 } from '../rng.js';
 const TAU = Math.PI * 2;
 // the room the roof furniture needs under the model height: a hall is built to H - 0.25 - gear and the units stand on its slab
 const gear = (H) => Math.min(2.6, H * 0.1);
+// the most the roof furniture may rise over the slab (the model height stays within 5%)
+const roofMax = (H) => gear(H) + H * 0.03;
 // the first (x, z, w, d) of a list of candidate rectangles that lies inside the outline, else null
 const fitRect = (poly, list) => list.find(([x, z, w, d]) => rectIn(poly, x, z, w, d)) || null;
 export const inPoly = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -22,10 +24,10 @@ const rectIn = (poly, x, z, w, d) => inPoly(poly, x - w / 2, z - d / 2) && inPol
 // and the roof slab. o: { y0, h, clad, rib, ribStep, ribBudget, bands: [[y, h]], doors, parapet, cap, roofColor, plinth }
 export function* hallShell(B, poly, o) {
   const y0 = o.y0 ?? 0, h = o.h, top = y0 + h;
-  prism(B, poly, y0, top, o.clad ?? IC.cladGrey, G_PLAIN, 0.05);
+  prism(B, poly, y0, top, o.clad ?? IC.cladGrey, o.group ?? G_PLAIN, 0.05);
   const edges = edgeFrames(poly);
   const per = perimeter(poly);
-  const step = B.hero ? Math.max(o.ribStep ?? 0.35, (per * 12) / Math.max(500, o.ribBudget ?? 9000)) : 0;
+  const step = B.hero && o.ribs !== false ? Math.max(o.ribStep ?? 0.35, (per * 12) / Math.max(500, o.ribBudget ?? 9000)) : 0;
   yield;
   let ei = 0;
   for (const e of edges) {
@@ -48,7 +50,8 @@ export function* hallShell(B, poly, o) {
 }
 
 // Rooftop furniture on a flat roof: units, skylights, pipe runs; count and placement by hash of the position (deterministic)
-export function* roofFurniture(B, poly, y, { units: unitsWanted = 20, skylights = 0, seed = 1, pipes = true, spacing = 7 } = {}) {
+export function* roofFurniture(B, poly, y, { units: unitsWanted = 20, skylights = 0, seed = 1, pipes = true, spacing = 7, maxH = 2.0 } = {}) {
+  const uh = Math.min(1.6, maxH - 0.2), sh = Math.min(0.7, maxH - 0.15);
   const units = B.hero ? unitsWanted : Math.ceil(unitsWanted * 0.25);
   const bd = bounds(poly), ins = insetPoly(poly, 2.5);
   let placed = 0;
@@ -62,15 +65,15 @@ export function* roofFurniture(B, poly, y, { units: unitsWanted = 20, skylights 
   for (const [x, z, hsh] of cells) {
     if (placed >= units) break;
     const kind = hsh * 7 % 1;
-    if (skylights && placed < skylights) { B.blk(x, y, z, 4.4, 0.7, 2.2, 0, IC.glass, G_GLASS); B.blk(x, y + 0.7, z, 4.6, 0.12, 2.4, 0, IC.steelLight, G_METAL); }
-    else if (kind < 0.5) hvacUnit(B, x, y, z, 3.4, 1.6, 2.4, 0, IC.cladGrey);
-    else if (kind < 0.8) { B.frus(x, y, z, 1.1, 1.1, 1.7, B.sides(14), IC.steelLight, G_METAL); B.frus(x, y + 1.7, z, 1.25, 0.5, 0.4, B.sides(14), IC.steel, G_METAL); }
-    else { B.blk(x, y, z, 2.0, 1.2, 1.6, 0.2, IC.cladWhite, G_PLAIN); for (let k = 0; k < 4; k++) strut(B, [x - 0.8 + k * 0.5, y + 1.2, z - 0.7], [x - 0.8 + k * 0.5, y + 1.2, z + 0.7], 0.05, IC.steelDark); }
+    if (skylights && placed < skylights) { B.blk(x, y, z, 4.4, sh, 2.2, 0, IC.glass, G_GLASS); B.blk(x, y + sh, z, 4.6, 0.12, 2.4, 0, IC.steelLight, G_METAL); }
+    else if (kind < 0.5) hvacUnit(B, x, y, z, 3.4, uh, 2.4, 0, IC.cladGrey);
+    else if (kind < 0.8) { B.frus(x, y, z, 1.1, 1.1, uh * 0.9, B.sides(14), IC.steelLight, G_METAL); B.frus(x, y + uh * 0.9, z, 1.25, 0.5, Math.min(0.4, uh * 0.2), B.sides(14), IC.steel, G_METAL); }
+    else { const bh = Math.min(1.2, uh * 0.75); B.blk(x, y, z, 2.0, bh, 1.6, 0.2, IC.cladWhite, G_PLAIN); for (let k = 0; k < 4; k++) strut(B, [x - 0.8 + k * 0.5, y + bh, z - 0.7], [x - 0.8 + k * 0.5, y + bh, z + 0.7], 0.05, IC.steelDark); }
     rects.push([x, z]);
     placed++;
     if (placed % 10 === 0) yield;
   }
-  if (pipes && B.hero) for (let k = 0; k < 4 && k < cells.length - 1; k++) { const a = cells[k], b = cells[k + 1]; strut(B, [a[0], y + 0.4 + k * 0.3, a[1]], [b[0], y + 0.4 + k * 0.3, a[1]], 0.18, IC.steel, G_METAL); strut(B, [b[0], y + 0.4 + k * 0.3, a[1]], [b[0], y + 0.4 + k * 0.3, b[1]], 0.18, IC.steel, G_METAL); }
+  if (pipes && B.hero) for (let k = 0; k < 4 && k < cells.length - 1; k++) { const a = cells[k], b = cells[k + 1]; { const o = k * 0.5; strut(B, [a[0], y + 0.25 + k * 0.1, a[1] + o], [b[0] + o, y + 0.25 + k * 0.1, a[1] + o], 0.16, IC.steel, G_METAL); strut(B, [b[0] + o, y + 0.25 + k * 0.1, a[1] + o + 0.2], [b[0] + o, y + 0.25 + k * 0.1, b[1] + o], 0.16, IC.steel, G_METAL); } }
   yield;
   return rects;
 }
@@ -157,13 +160,13 @@ export function* buildDatacenter(B, P) {
     for (let i = 0; i < n; i++) { const a = 2 + i * 3.2; B.fbox(F, a, a + 2.8, 5, H - 6, -0.1, 0.12, IC.steelDark, G_METAL); if (B.hero) for (let s = 0; s < 6; s++) B.fbox(F, a + 0.1, a + 2.7, 5.4 + s * ((H - 12) / 6), 5.5 + s * ((H - 12) / 6), 0.12, 0.3, IC.cladWhite, G_METAL); }
     yield;
   }
-  const used = yield* roofFurniture(B, poly, roof.top, { units: B.hero ? 90 : 14, seed: 7, spacing: 6.5, pipes: true });
+  const used = yield* roofFurniture(B, poly, roof.top, { units: B.hero ? 90 : 14, seed: 7, spacing: 6.5, pipes: true, maxH: roofMax(H) });
   // chiller fans: tall rows of round fan units on the roof edge side
   const bd = bounds(poly), ins = insetPoly(poly, 3);
   let fans = 0;
   for (let x = bd.x0 + 6; x < bd.x1 - 6 && fans < (B.hero ? 120 : 10); x += 4.2) for (let z = bd.z0 + 6; z < bd.z1 - 6 && fans < (B.hero ? 120 : 10); z += 9) if (rectIn(ins, x, z, 3, 3) && hash2(x * 0.9, z * 0.9) < 0.55 && !used.some(([ux, uz]) => Math.abs(ux - x) < 4.2 && Math.abs(uz - z) < 3.6)) {
-    B.blk(x, roof.top, z, 3.2, 1.4, 3.2, 0, IC.cladWhite, G_PLAIN, 0.03); B.frus(x, roof.top + 1.4, z, 1.35, 1.35, 0.14, B.sides(18), IC.black, G_METAL);
-    if (B.hero) for (let k = 0; k < 3; k++) strut(B, [x - 1.2, roof.top + 1.6 + k * 0.01, z - 0.6 + k * 0.6], [x + 1.2, roof.top + 1.6 + k * 0.01, z - 0.6 + k * 0.6], 0.05, IC.steelLight);
+    { const fh = Math.min(1.4, roofMax(H) - 0.3); B.blk(x, roof.top, z, 3.2, fh, 3.2, 0, IC.cladWhite, G_PLAIN, 0.03); B.frus(x, roof.top + fh, z, 1.35, 1.35, 0.14, B.sides(18), IC.black, G_METAL); }
+    if (B.hero) for (let k = 0; k < 3; k++) strut(B, [x - 1.2, roof.top + Math.min(1.4, roofMax(H) - 0.3) + 0.2, z - 0.6 + k * 0.6], [x + 1.2, roof.top + Math.min(1.4, roofMax(H) - 0.3) + 0.2, z - 0.6 + k * 0.6], 0.05, IC.steelLight);
     fans++;
     if (fans % 12 === 0) yield;
   }
@@ -176,14 +179,14 @@ export function* buildHall(B, P) {
   const poly = P.poly, H = P.h, bd = bounds(poly);
   const roof = yield* hallShell(B, poly, { frameBay: 12, h: H - 0.25 - gear(H), clad: IC.cladSand, rib: IC.cladWhite, ribBudget: 17000, bands: [[H * 0.55, 1.4]], doors: 3, parapet: 1.0, cap: IC.steelLight });
   yield* steelFrame(B, poly, 0, H - 0.25 - gear(H), { bay: 12, lift: Math.max(7, H / 4), depth: 0.4, seed: 5, diag: 2 });
-  yield* roofFurniture(B, poly, roof.top, { units: 22, skylights: 6, seed: 9, spacing: 9 });
+  yield* roofFurniture(B, poly, roof.top, { units: 22, skylights: 6, seed: 9, spacing: 9, maxH: roofMax(H) });
   // pipe bridge along the outside of the longest wall and two small stacks on the roof
   const e = edgeFrames(poly).sort((a, b) => b.len - a.len)[0], F = e.F;
   for (let k = 0; k < 3; k++) B.fbox(F, 3, e.len - 3, 4 + k * 1.1, 4.5 + k * 1.1, 0.25, 1.05, IC.steel, G_METAL);
   for (let a = 6; a < e.len - 5; a += 8) B.fbox(F, a, a + 0.4, 0, 7.5, 0.25, 1.15, IC.steelDark, G_METAL);
   const ins = insetPoly(poly, 5);
   const sx = (bd.x0 + bd.x1) / 2 + (bd.x1 - bd.x0) * 0.2, sz = (bd.z0 + bd.z1) / 2;
-  if (inPoly(ins, sx, sz)) { B.frus(sx, roof.top, sz, 1.0, 0.8, 1.8, B.sides(16), IC.steel, G_METAL); }
+  if (inPoly(ins, sx, sz)) { B.frus(sx, roof.top, sz, 1.0, 0.8, Math.min(1.8, roofMax(H) - 0.1), B.sides(16), IC.steel, G_METAL); }
   yield;
 }
 export const farHall = farPowerhall;
@@ -266,9 +269,10 @@ export const farCcgt = farPowerhall;
 
 // ---- pumping station (gemaal): a brick pump hall with a gable roof, tall windows, a discharge pipe over the dike, a crane beam -----------
 export function* buildGemaal(B, P) {
-  const poly = P.poly, H = P.h, bd = bounds(poly);
-  const wallH = H * 0.62;
-  prism(B, poly, 0, wallH, IC.brick, 1, 0.07);
+  const poly = P.poly, H = P.h, bd = bounds(poly), LK = P.look || {};
+  const roofH = LK.pitch ? (bd.z1 - bd.z0) * LK.pitch : H * 0.38 - 0.9;
+  const wallH = LK.pitch ? H - roofH - 0.9 : H * 0.62;
+  prism(B, poly, 0, wallH, LK.brick ?? IC.brick, 1, 0.07);
   const edges = edgeFrames(poly);
   yield;
   for (const e of edges) {
@@ -290,7 +294,7 @@ export function* buildGemaal(B, P) {
   }
   // gable roof over the bounding box of the outline (ridge along the long axis), tile ribs
   const x0 = bd.x0, x1 = bd.x1, z0 = bd.z0, z1 = bd.z1;
-  B.gable(x0 + 0.1, x1 - 0.1, z0 + 0.1, z1 - 0.1, wallH, H - wallH - 0.9, IC.tile, { over: 0.25, ribStep: 0.4 });
+  B.gable(x0 + 0.1, x1 - 0.1, z0 + 0.1, z1 - 0.1, wallH, H - wallH - 0.9, LK.roofColor ?? IC.tile, { over: 0.25, ribStep: 0.4 });
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   B.frus(cx + (x1 - x0) * 0.3, H - 1.2, cz, 0.45, 0.45, 1.1, B.sides(10), IC.steel, G_METAL);
   // discharge pipes leaving on the dike side, a screen and a crane beam
@@ -300,22 +304,38 @@ export function* buildGemaal(B, P) {
 }
 export const farGemaal = (B, P) => farPowerhall(B, P);
 
+// A row of barrel vaults (shell roofs) over the box x0..x1, z0..z1 from y: each `bay` m long, a circular segment of height `rise`
+export function* barrelRoof(B, bd, y, rise, bay, color, alt) {
+  const hw = (bd.z1 - bd.z0) / 2, cz = (bd.z0 + bd.z1) / 2, R = (hw * hw + rise * rise) / (2 * rise), seg = B.hero ? 14 : 6;
+  const prof = [];
+  for (let i = 0; i <= seg; i++) { const a = -hw + (2 * hw * i) / seg; prof.push([cz + a, y + Math.sqrt(Math.max(0, R * R - a * a)) - (R - rise)]); }
+  prof[0][1] = y; prof[seg][1] = y;
+  prof.push([cz + hw, y - 0.3], [cz - hw, y - 0.3]); // a closed section: the arc and a base under it
+  const F = { o: [bd.x1, 0, 0], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] };
+  const n = Math.max(1, Math.round((bd.x1 - bd.x0) / bay));
+  for (let i = 0; i < n; i++) {
+    const xa = bd.x1 - ((bd.x1 - bd.x0) * i) / n, xb = bd.x1 - ((bd.x1 - bd.x0) * (i + 1)) / n;
+    B.ext(prof, F, ((bd.x1 - bd.x0) * i) / n, ((bd.x1 - bd.x0) * (i + 1)) / n, i % 2 ? alt : color, G_PLAIN, 0.04);
+    if (B.hero) for (let k = 1; k < seg; k++) strut(B, [xa - 0.15, prof[k][1] + 0.05, prof[k][0]], [xb + 0.15, prof[k][1] + 0.05, prof[k][0]], 0.07, IC.steelLight, G_METAL);
+    if (i % 5 === 4) yield;
+  }
+}
+
 // ---- fish auction: a very long low hall, a deep canopy with posts on the quay side, crates, a conveyor, a lit sign board ---------------
 export function* buildVisafslag(B, P) {
-  const poly = P.poly, H = P.h, bd = bounds(poly);
-  const roof = yield* hallShell(B, poly, { h: H - 0.25 - 2.4, clad: IC.cladBlue, rib: IC.cladWhite, ribStep: 1.4, ribBudget: 5500, bands: [[2.6, 1.3]], doors: 6, parapet: 0.5, cap: IC.cladWhite });
-  // a shallow pitched roof of sheet over the hall (two planes on the ridge) with a skylight strip
-  B.gable(bd.x0 + 0.2, bd.x1 - 0.2, bd.z0 + 0.2, bd.z1 - 0.2, roof.top, 2.4, IC.roofGrey, { over: 0.3, ribStep: 0.7 });
+  const poly = P.poly, H = P.h, bd = bounds(poly), LK = P.look || {};
+  const roof = yield* hallShell(B, poly, { group: 1, h: H - 0.25 - 2.4, clad: LK.wall ?? IC.brick, ribs: false, bands: [[2.6, 1.3]], doors: 6, parapet: 0.35, cap: IC.cladWhite });
+  // a row of cream shell roofs over the hall (the real hall has a scalloped roof line), roller doors and a steel stair outside
+  yield* barrelRoof(B, bd, roof.top, 2.4, 4.4, LK.roof ?? IC.cladWhite, 0xdcd5be);
   yield;
-  // crates in stacks along the quay side, a conveyor with rollers, a lit board
+  // crates in stacks along the quay side, a conveyor with rollers
   const e = edgeFrames(poly).sort((a, b) => b.len - a.len)[0], F = e.F;
   const nCr = Math.floor((e.len - 6) / 1.5);
   for (let i = 0; i < nCr; i++) { const a = 3 + i * 1.5, hh = 0.4 + (hash2(i * 1.9, e.len) < 0.5 ? 0.4 : 0.8); B.fbox(F, a, a + 1.2, 0, hh, 0.6, 1.4, [0x3a78b8, 0xd8a24a, 0xc23f3f, 0xe6e4dc][i % 4], G_PLAIN); if (B.hero) { B.fbox(F, a + 0.05, a + 1.15, hh, hh + 0.08, 0.65, 1.35, IC.steelLight, G_METAL); } if (i % 40 === 39) yield; }
-  B.fbox(F, 3, e.len - 3, 2.9, 3.2, 0.1, 3.6, IC.steelLight, G_METAL); // (the posts below reach into this deck)
+  B.fbox(F, 3, e.len - 3, 2.9, 3.2, 0.1, 3.6, IC.steelLight, G_METAL);
   for (let a = 4; a < e.len - 4; a += 5) B.fbox(F, a, a + 0.35, 0, 3.0, 3.0, 3.35, IC.steelDark, G_METAL);
-  B.fbox(F, e.len * 0.3, e.len * 0.7, H - 3.6 + 0.0, H - 2.6, 3.6, 3.7, IC.offWhite, G_LIT);
+  if (B.hero) { const fr = F, sx = e.len * 0.18; for (let k = 0; k < 14; k++) B.fbox(fr, sx + k * 0.3, sx + k * 0.3 + 0.28, 0, 0.18 + k * 0.2, 0.15, 1.3, IC.steelDark, G_METAL); }
   yield;
-  yield* roofFurniture(B, poly, roof.top + 2.4 * 0.0, { units: 0, seed: 17 });
 }
 export const farVisafslag = farPowerhall;
 

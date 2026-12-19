@@ -1,5 +1,6 @@
 import { HERO_PROV_MODELS, HERO_PROV_SITES } from './heroprovincie_sites.js';
 import * as HAL from './heroprovincie_hal.js';
+import { LOOKS } from './heroprovincie_looks.js';
 import { buildTank, farTank, buildSilo, farSilo, buildStack, farStack, buildWatertower, farWatertower } from './heroprovincie_rond.js';
 
 // Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). One entry per model (family + size + height); the sites
@@ -31,9 +32,10 @@ export const PROV_ENTRIES = HERO_PROV_MODELS.filter((m) => FAMILIES[m.fam]).map(
   const f = FAMILIES[m.fam];
   return {
     id: m.id, keys: [], realH: m.h, fam: m.fam, poly: m.poly, round: m.round, len: m.len, wid: m.wid,
-    build: (B, P) => f.build(B, { ...P, poly: m.poly, round: m.round }),
-    far: (B, P) => f.far(B, { ...P, poly: m.poly, round: m.round }),
-    tri0: f.tri0, tri1: f.tri1, reach: f.reach,
+    build: (B, P) => f.build(B, { ...P, poly: m.poly, round: m.round, look: { ...(LOOKS[m.fam] || {}), ...(LOOKS[m.id] || {}) } }),
+    far: (B, P) => f.far(B, { ...P, poly: m.poly, round: m.round, look: { ...(LOOKS[m.fam] || {}), ...(LOOKS[m.id] || {}) } }),
+    // small things (under 12 m high) start at 6.000 triangles, like the small city landmarks (ADR 0077)
+    tri0: m.len * m.wid < 150 ? [Math.min(2000, f.tri0[0]), f.tri0[1]] : m.h < 12 ? [Math.min(6000, f.tri0[0]), f.tri0[1]] : f.tri0, tri1: f.tri1, reach: f.reach,
   };
 });
 const BY_ID = new Map(PROV_ENTRIES.map((e) => [e.id, e]));
