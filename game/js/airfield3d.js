@@ -8,6 +8,7 @@ import { hoofdspeler } from './players.js';
 import { veldInrichting, papiStand, windzakStand, lampenBranden } from './airfield.js';
 import { zomerWind, windRichting } from './instrumenten.js';
 import { dayState } from './daynight.js';
+import { plainBack } from './canvastex.js'; // de achterkant van een vlag met tekst is een effen rug, geen spiegelschrift
 
 const DRAW_R = 1800, DROP_R = 2600;
 const KLEUR = { wit: 0xfff2c8, groen: 0x35d06a, rood: 0xe03a30 };
@@ -73,7 +74,7 @@ function bouwVeld(veld, map) {
     const vg = new THREE.Group(); vg.position.set(v.x, grond(map, v.x, v.y), v.y);
     const mast = new THREE.Mesh(geom.cyl, new THREE.MeshLambertMaterial({ color: 0xcfd2d6 })); mast.scale.set(0.06, 7, 0.06); mast.position.y = 3.5; vg.add(mast);
     const tex = vlagTextuur(v.naam);
-    const doek = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), new THREE.MeshBasicMaterial({ map: tex || null, color: tex ? 0xffffff : VLAG[v.kleur], side: THREE.DoubleSide, fog: false }));
+    const doek = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), plainBack(new THREE.MeshBasicMaterial({ map: tex || null, color: tex ? 0xffffff : VLAG[v.kleur], fog: false })));
     doek.position.set(1.65, 6.2, 0); vg.add(doek);
     const band = new THREE.Mesh(geom.box, new THREE.MeshBasicMaterial({ color: VLAG[v.kleur], fog: false })); band.scale.set(3.2, 0.14, 0.02); band.position.set(1.65, 5.53, 0); vg.add(band);
     vg.userData.fase = i * 1.3; g.add(vg); vlaggen.push(vg);
