@@ -25,8 +25,8 @@ Het springen tussen niveaus is dus alleen met de hysterese beperkt; meten in Ele
 ## Budgetten (allemaal in `herolod.js`, getest in `scripts/landmarks_hero_test.mjs` en `scenebudget_test.mjs`)
 
 - **Hooguit 3 heroniveaus tegelijk** (`MAX_HERO0`), de dichtstbijzijnde eerst.
-- **Hooguit 250.000 driehoeken** van alle heroes samen in beeld (`TRI_BUDGET`; het slechtste geval nu: drie zwaarste op niveau 0 plus de rest op niveau 1 = ca. 160.000).
-- **Geheugen:** alle geometrie van alle modellen samen 31 MB bij 78 bytes per driehoek (budget 40 MB); in het spel staat er hooguit vier keer niveau 0 tegelijk in het geheugen en
+- **Hooguit 250.000 driehoeken** van alle heroes samen in beeld (`TRI_BUDGET`; het slechtste geval nu: drie zwaarste op niveau 0 plus de rest op niveau 1 = ca. 161.000).
+- **Geheugen:** alle geometrie van alle modellen samen 37 MB bij 78 bytes per driehoek, silhouet en verre niveaus meegeteld (budget 40 MB; dit is de bovengrens als alles tegelijk resident zou zijn, in het spel is het 6 tot 10 MB); in het spel staat er hooguit vier keer niveau 0 tegelijk in het geheugen en
   het wordt na 2,2 x de heroafstand losgelaten (`evictHero0`); geometrie is **gedeeld** per model en maat (de vier Euroborg-tribunes zijn twee maten) met een telling.
 - **Bouwen in plakken** (`herobuild.js`): een model is een generator die tussen gevels en daken `yield`; de planner draait hooguit 8 ms per frame en stopt een plak als de langste stap
   die tot nu toe is gezien er niet meer bij past. De langste stap van elk model in node is 1 tot 6 ms (de test eist 8 ms).
@@ -98,5 +98,5 @@ De test `scripts/landmarks_hero_test.mjs` dekt het determinisme; `scripts/coop_c
 2. Het bouwen: de eerste keer dat niveau 0 en 1 gebouwd worden (`__scene3d.census().hero.maxSliceMs` en de hitchlog); geen frame boven 33,3 ms.
 3. Popping tussen niveaus (zonder cross-fade): bij 400 m, 160 m en 1.500 m, en de hysterese bij heen en weer lopen.
 4. Het beeld zelf: of de modellen herkenbaar zijn, of 's nachts de ramen branden, of de ramen met diepte schaduw/lichtval goed laten zien. **Niets hiervan is in beeld bekeken**; alleen de silhouetten in de galerij zijn gecontroleerd op getallen.
-5. GPU-geheugen: `census().hero.residentMB` (nu verwacht 6 tot 10 MB resident, 31 MB in het slechtste geval alles).
+5. GPU-geheugen: `census().hero.residentMB` (in de test 8 MB resident met drie heroes; 37 MB als alles tegelijk resident zou zijn).
 6. Kwaliteitsstanden: Laag (geen niveau 0), Midden (80 m), Hoog (160 m), Ultra (180 m) en `?perfoff=herolandmarks` als A/B.
