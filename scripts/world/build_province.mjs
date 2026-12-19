@@ -485,7 +485,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const blobs = new Map();
   const empty = [], noPack = [];
   const railRows = [];
-  const farAcc = { turbines: new Map(), towers: new Map() };
+  const farAcc = { turbines: new Map(), towers: new Map(), lines: new Map() };
   const roadNet = [], roadSeen = new Set();
   const coast = new Map();
   const locks = new Map();

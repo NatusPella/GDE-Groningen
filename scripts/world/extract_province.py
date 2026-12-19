@@ -83,7 +83,8 @@ def way_kept(t):
     if "highway" in t or "building" in t or "landuse" in t or "leisure" in t or "waterway" in t:
         return True
     return (t.get("railway") in RAIL_WAY or t.get("natural") in WAY_NATURAL or t.get("man_made") in MAN_MADE
-            or t.get("barrier") in BARRIER_WAY or t.get("amenity") == "place_of_worship" or "place" in t)
+            or t.get("barrier") in BARRIER_WAY or t.get("amenity") == "place_of_worship" or "place" in t
+            or t.get("power") == "line")  # the real high-voltage lines: farprops.mjs strings the wires tower to tower along them
 
 
 def furniture_kind(t):
