@@ -397,6 +397,14 @@ export function deriveKey(tile, photoBytes, bgtBytes = null) {
 
 const inflate = (b) => new Uint8Array(zlib.inflateRawSync(b));
 
+// de BGT-vlakken van een tegel voor deriveGroundColor (ook voor de audit, die dezelfde afleiding herhaalt)
+export function bgtLandFiles(key) {
+  const files = BGT_LAND.map((c) => [c, bgtPath(c, key)]).filter(([, q]) => fs.existsSync(q));
+  const raws = files.map(([, q]) => fs.readFileSync(q));
+  return { files, raws, bgtBytes: raws.length ? new Uint8Array(Buffer.concat(raws)) : null };
+}
+export const bgtLandOf = (files, raws) => Object.fromEntries(files.map(([c], i) => [c, JSON.parse(zlib.gunzipSync(raws[i])).features]));
+
 // city: ook de grondkleur in de gepinde stadstegels (index.json); hun wegdek en hekken uit de BGT krijgen ze altijd. Standaard niet: die laadt het spel bij de start (ook de webversie), en de
 // eerste start mag niet groeien; de provincie streamt (de eis van de eigenaar bij 'de game mag groter worden').
 export async function bakeWorld(dir, { tiles = null, plan = false, city = false, cityBgt = true, log = () => {}, cacheDir = process.env.GDE_GROUNDCOLOR_CACHE || path.join(ROOT, 'data', 'cache', 'groundcolor') } = {}) {
@@ -432,12 +440,10 @@ export async function bakeWorld(dir, { tiles = null, plan = false, city = false,
         let body = null;
         if (hasPhoto) {
           // de BGT-vlakken van deze tegel (alleen uit de bulkdownload: bgt_fetch.mjs haalt alleen wegen en water)
-          const files = BGT_LAND.map((c) => [c, bgtPath(c, key)]).filter(([, q]) => fs.existsSync(q));
-          const raws = files.map(([, q]) => fs.readFileSync(q));
-          const bgtBytes = raws.length ? new Uint8Array(Buffer.concat(raws)) : null;
+          const { files, raws, bgtBytes } = bgtLandFiles(key);
           const ck = path.join(cacheDir, AERIAL_LAYER, `${key}-${deriveKey(tile, fs.readFileSync(pf), bgtBytes)}.gk`);
           if (fs.existsSync(ck)) { body = new Uint8Array(fs.readFileSync(ck)); out.cached++; } else {
-            const bgt = Object.fromEntries(files.map(([c], i) => [c, JSON.parse(zlib.gunzipSync(raws[i])).features]));
+            const bgt = bgtLandOf(files, raws);
             const d = deriveGroundColor(tile, aerialTile(key), { bgt });
             if (d) {
               body = encodeGroundColor(d.palette, d.cells);

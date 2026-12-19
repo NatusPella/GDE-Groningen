@@ -21,7 +21,7 @@ import zlib from 'node:zlib';
 import * as G from '../../game/js/gdt.js';
 import { GC_NAME, GC_CLASS, GC_MAX_BYTES, decodeGroundColor, groundColorRgb } from '../../game/js/groundcolor.js';
 import { worldDir } from '../lib/worldlocator.mjs';
-import { hsv, deriveGroundColor } from './groundcolor_bake.mjs';
+import { hsv, deriveGroundColor, bgtLandFiles, bgtLandOf } from './groundcolor_bake.mjs';
 import { aerialTile, aerialPath } from './aerialphoto.mjs';
 import { readBgt } from './bgt_fetch.mjs';
 
@@ -98,7 +98,8 @@ for (const { key, t, z } of tilesOf(W)) {
   // getrouwheid: opnieuw afleiden zonder egalisatie en palet, vergelijken per klasse (alleen een steekproef: 0,5 s per tegel)
   if (sampled < sampleN && fs.existsSync(aerialPath(key))) {
     sampled++;
-    const src = deriveGroundColor(blob, aerialTile(key), { smooth: false });
+    const { files, raws } = bgtLandFiles(key); // dezelfde BGT-vlakken als de bak, anders verschillen de klassen
+    const src = deriveGroundColor(blob, aerialTile(key), { smooth: false, bgt: bgtLandOf(files, raws) });
     for (const [k, s] of Object.entries(src.stats.byClass)) {
       if (s.n < 200) continue;
       let n = 0; const m = [0, 0, 0];

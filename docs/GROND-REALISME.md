@@ -43,19 +43,18 @@ De caches staan buiten git en blijven staan. Stand 19-12 in `.claude/worktrees/i
 
 | Cache | Stand | Commando (hervatbaar) |
 |---|---|---|
-| `luchtfoto/2025_ortho25/1m` | 2.994 van 3.036 tegels (591 MB); de laatste 42 lopen | `node scripts/world/aerialphoto.mjs --fetch --province` (~20 min van leeg) |
-| `bgt/<laag>/<tegel>.json.gz` | loopt: 155 blokken van 5 km, dichtste eerst (stad en dorpen), ~1 uur voor alles | `node scripts/world/bgt_bulk.mjs --world=<wereld> --dir=<cache> --jobs=3` |
+| `luchtfoto/2025_ortho25/1m` | alle 2.994 tegels (591 MB) | `node scripts/world/aerialphoto.mjs --fetch --province` (~20 min van leeg) |
+| `bgt/<laag>/<tegel>.json.gz` | **klaar**: 155 van 155 blokken, 0 mislukt, 1.611.319 objecten, 2.994 tegels x 14 lagen, 354 MB (3,77 GB gedownload, 31 min) | `node scripts/world/bgt_bulk.mjs --world=<wereld> --dir=<cache> --jobs=3` |
+| `groundcolor/2025_ortho25` | 2.936 tegels, voorgebakken op de wereld van integratie-0.74 (een tegel met dezelfde vorm komt uit de cache) | de stage, of `groundcolor_bake.mjs` |
 
-**Lopende downloads (19-12, gestart door v077-g-grond, losgekoppeld, lage prioriteit):**
-
-- BGT-bulk: PID **28860**, log `integratie-0.74/data/cache/bgt_bulk.log` (per blok een regel, aan het eind `klaar: ... blokken, ...
-  mislukt, ... objecten`). Stoppen: alleen deze PID. Opnieuw starten hervat (een blok met `_bulk/<blok>.done` wordt overgeslagen).
-- Luchtfoto, de rest van de provincie: PID **20164**, log `integratie-0.74/data/cache/luchtfoto_fetch.log`.
+De downloads van 19-12 (BGT-bulk PID 28860, log `integratie-0.74/data/cache/bgt_bulk.log`; luchtfoto PID 20164, log
+`luchtfoto_fetch.log`) zijn klaar; de luchtfoto meldt alleen fouten voor de overlaysleutels `o…` (geen RD-tegel, onschuldig).
 
 De stage (`cd desktop && npm run stage`, ook met `GDE_PREBUILT_WORLD`) doet daarna zelf `groundcolor_bake.mjs` op de gekopieerde
 wereld (stap `bakeGroundColor` in `desktop/build.mjs`, vóór het terreinbakken), met wat er dan is: een tegel zonder foto krijgt geen
 grondkleur, een tegel zonder BGT houdt zijn OSM-wegdek en geen BGT-hekken. ~0,7 s per tegel zonder cache (de provincie ~35 min de
-eerste keer), daarna uit de cache (`GDE_GROUNDCOLOR_CACHE`, anders `data/cache/groundcolor`). Los op een bestaande wereld:
+eerste keer; gemeten 27 min voor 2.936 tegels met BGT), daarna uit de cache (`GDE_GROUNDCOLOR_CACHE`, anders `data/cache/groundcolor`
+van de checkout die de stage draait: in integratie-0.74 staat hij al gevuld). Los op een bestaande wereld:
 
 ```text
 node scripts/world/groundcolor_bake.mjs --world=<map> [--city] [--no-city-bgt]     idempotent; --plan telt alleen
@@ -83,15 +82,16 @@ node scripts/world/grond_realisme_audit.mjs --world=<map> --base=<wereld vóór 
 | Maat | Waarde | Hoe |
 |---|---|---|
 | Grondkleur per tegel, ruw | tot 15.755 B (= de grens `GC_MAX_BYTES`: versie, 32 kleuren, 15.625 cellen) | `groundcolor_bake.mjs` |
-| Grondkleur per provincietegel, gecomprimeerd | gemiddeld +5,1 kB (min 2,6, max 7,4) | 41 provincietegels, oude tegellengte tegen nieuwe |
-| Wereld vóór (integratie 0.74) | 67,8 MB in de pakketten (stad 7,7 + provincie 60,1); 81 MB op schijf met `terrain.bin` en de rest | `grond_realisme_audit --base` |
-| Wereld na (geschat, hele provincie) | +2.936 x 5,1 kB = +15 MB: ~83 MB in de pakketten (+22%); per provincietegel gemiddeld 20,5 -> 25,6 kB | extrapolatie van de steekproef |
-| Gemeten op de steekproef | 99 tegels met grondkleur (58 stad met `--city` + 41 provincie): 67,8 -> 68,4 MB | `grond_realisme_audit` |
-| Openen van een tegel in node (inflate + decodeBlob + groundColorRgb) | gemiddeld 1,1 ms, max 58 ms (de grootste stadstegel; dat was er al) | `grond_realisme_audit` |
+| Hele provincie gebakken (19-12, wereld van integratie-0.74, alle foto's en BGT) | 2.936 tegels met grondkleur, 62.468 wegrijen met BGT-verharding, 10.363 BGT-hekken | `groundcolor_bake.mjs`, 27 min |
+| Wereld vóór / na | 67,8 MB -> **82,5 MB** in de pakketten (**+21,7%**; stad 7,6 MB +0,7%, de rest in de streamende provincie); 81 -> ~96 MB op schijf | `grond_realisme_audit --base` |
+| Per tegel | gemiddeld 22,6 -> 27,5 kB, max 336 -> 338 kB | `grond_realisme_audit` |
+| Openen van een tegel in node (inflate + decodeBlob + groundColorRgb) | gemiddeld 2,3 ms (was ~1,1 ms zonder grondkleur), max 80 ms (de grootste stadstegel, die al zo groot was) | `grond_realisme_audit` |
 | Geheugen | het venster: 512 x 512 x 4 B = 1 MB (was 262 kB); per tegel 47 kB tijdelijk voor de kleur | `bakedao.js` |
 | GPU-upload | de hele texture (1 MB) bij elke tegel die binnenkomt of wegvalt (was 262 kB) | niet gemeten in het spel |
-| Verharding uit de BGT (stad, `--city`) | 10.017 wegrijen (alle tegels, dubbel over randen geteld) | `groundcolor_bake.mjs` |
-| Fietspad in de tegels (OSM) tegen de BGT | 209 km tegen 265 km (BGT-oppervlak / 2,5 m), verhouding 0,79 | `grond_realisme_audit` |
+| Kleur per klasse tegen de foto (40 tegels) | gemiddeld 0,2-1,0 RGB afwijking, slechtst 2,6 (grens 14) | `grond_realisme_audit` |
+| Klassen (km²) | grasland 1.488, akker 992, verhard 117, bos 89, kwelder 28, zand 14, klei 10 | `grond_realisme_audit` |
+| Fietspad in de tegels (OSM) tegen de BGT, hele provincie | 1.756 km tegen 1.954 km (BGT-oppervlak / 2,5 m), verhouding 0,90 | `grond_realisme_audit` |
+| BGT-dekking | 2.994 van 2.994 landtegels met alle 14 lagen (100%) | `grond_realisme_audit --require-bgt=0.95` |
 | Dijken (AHN tegen spel) | 99 dijken staan in de AHN 1 m+ boven hun lage kant; 98 (99%) halen in het spel minstens de helft, mediane verhouding 0,88 | `grond_realisme_audit --ahn --osm` |
 
 Grenzen in de audit (geen bestaande test had een tegelgrootte-grens): grootste tegel `TILE_MAX_LEN` 420 kB (was 336 kB), groei van
