@@ -32,3 +32,18 @@ export function herkansWacht(wacht, dt, { opStart = false } = {}) {
   if (t > HERKANS_WACHT_MAX) return { t, stand: 'verlopen' };
   return { t, stand: 'wacht' };
 }
+
+// Herstart tijdens een lopende race op één knop (#1629): houd R een korte tijd vast, dan begint dezelfde rit opnieuw (geen record, geen kosten, geen uitslag).
+// Vasthouden voorkomt een per ongeluk herstart; de voortgang (0..1) voedt een cirkeltje in de HUD. Lokaal en alleen voor wie zelf rijdt: in een wedstrijd met
+// gasten (ringrace tegen elkaar, kartrace) en voor een gast is er geen herstart (de start loopt via de gastheer en iedereen zou mee moeten).
+export const HERSTART_VAST_S = 0.8;
+export const HERSTART_WACHT_S = 2;   // na een herstart eerst deze tijd rust, zodat de knop niet herhaalt
+export const herstartNieuw = () => ({ vast: 0, wacht: 0 });
+export function herstartStap(s, { ingedrukt = false, dt = 0, lopend = false, gast = false, wedstrijd = false } = {}) {
+  const d = Number.isFinite(dt) ? Math.max(0, Math.min(0.25, dt)) : 0;
+  const wacht = Math.max(0, (s ? s.wacht : 0) - d);
+  if (!lopend || gast || wedstrijd || wacht > 0 || !ingedrukt) return { s: { vast: 0, wacht }, voortgang: 0, actie: null };
+  const vast = (s ? s.vast : 0) + d;
+  if (vast >= HERSTART_VAST_S) return { s: { vast: 0, wacht: HERSTART_WACHT_S }, voortgang: 1, actie: 'herstart' };
+  return { s: { vast, wacht }, voortgang: vast / HERSTART_VAST_S, actie: null };
+}
