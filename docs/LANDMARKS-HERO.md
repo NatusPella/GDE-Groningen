@@ -51,21 +51,21 @@ De hoogtes zijn afgerond uit openbare bronnen (Wikipedia, gemeente- en rijksmonu
 | Landmark | Sleutel (`b.landmark` of `b.name`) | Kaartpunt (x, y) | Voetafdruk (m) | Hoogte (m) | Opmerking |
 |---|---|---|---|---|---|
 | Martinitoren | Martinitoren | 213,78 / 9,98 | 16,9 x 16,5 | 97 | opdracht van de eigenaar; vervangt ook het oude GLB-model zolang de schakelaar aan staat |
-| Martinikerk | Martinikerk | 258,78 / -7,45 | 82,2 x 39,3 | 40 | hallenkerk met transept, koor, apsis en vieringtorentje; de toren is de Martinitoren ernaast |
+| Martinikerk | Martinikerk | 258,78 / -7,45 | 82,2 x 39,3 | 29 | hallenkerk met transept, koor, apsis en een puntgevel per travee (geen vieringtorentje: de foto's tonen er geen; hoogte 29 m geschat uit de verhouding met de Martinitoren, 19-12); de toren is de Martinitoren ernaast |
 | Goudkantoor | Goudkantoor | 86,43 / 111,28 | 10,5 x 9,9 | 20 | klein: 6.000 tot 9.000 driehoeken |
-| Stadhuis | Stadhuis (alleen op de Grote Markt) | 133,68 / 106,89 | 39,7 x 36,3 | 24 | neoclassicistisch met zes zuilen, timpaan en trap |
+| Stadhuis | Stadhuis (alleen op de Grote Markt) | 133,68 / 106,89 | 39,7 x 36,3 | 24 | neoclassicistisch in baksteen met lichte pilasters, vier zuilen, timpaan met klok, trap en schoorstenen; geen koepel (vergelijking met foto's, 19-12) |
 | Hoofdstation | Hoofdstation Groningen | -46,94 / 952,82 | 121,6 x 21,7 | 26 | zonder logo; bord met de verzonnen naam Noordrail (alleen een bord, geen tekst) |
 | Euroborg | Euroborg (vier tribunes) | 1803 / 1386 en drie meer | 135,7 x 25,2 en 131,6 x 28,1 | 36 | per tribune: gevel met vinnen, hellende rijen, dak, lichtmasten, vlaggen |
-| Groninger Museum | Groninger Museum | 79,89 / 802,2 | 140 x 46,8 | 32 | bonte panelen van 1,8 m, toren, cilinder |
+| Groninger Museum | Groninger Museum | 79,89 / 802,2 | 140 x 46,8 | 32 | gele toren, zilveren trommel, bakstenen oostgebouw, bonte panelen van 1,8 m in de westhal |
 | Forum | Forum Groningen | 356,5 / 57,74 | 81,4 x 37,8 | 49 | echte vorm (19-12): BAG-omtrek van pand 0014100022188313, 3D BAG-hoogte 49 m, glazen plint onder de overstek, hellende kroon, dakterras; Jaccard 0,985 (docs/FORUM-VORM.html) |
 | Academiegebouw | Academiegebouw | -155,34 / -34,73 | 148,6 x 74,3 | 45 | U-vorm met toren, trapgevels; de omhullende is het hele complex |
-| Der Aa-kerk | Der Aa-kerk | -170,34 / 340,09 | 67,6 x 37 | 58 | westtoren met klokkenverdieping en spits |
+| Der Aa-kerk | Der Aa-kerk | -170,34 / 340,09 | 67,6 x 37 | 58 | westtoren met ocherkleurige barokke top, zeszijdige apsis |
 | Prinsenhof | Prinsenhof | 257,2 / -152,86 | 77,7 x 33,6 | 20 | baksteen rond een binnenplaats, trappentoren |
 | Provinciehuis | Provinciehuis | 326,39 / -45,63 | 63,2 x 57,3 | 42 | toren met klok en koperen lantaarn; het Aa-Paleis is dit gebouw, de nieuwbouw erachter niet gedaan |
 | Pakhuis Overijssel en Pakhuis Friesland | Pakhuis Overijssel, Pakhuis Friesland | -932,08 / 531,02 en -919,41 / 530,2 | 23,9 x 9,7 en 14,4 x 12,7 | 16 | kleine pakhuizen met luiken, trapgevel, takelbalk en kraan; 4.000 tot 7.000 driehoeken |
-| Korenbeurs | Korenbeurs | -105,49 / 311,24 | 61,5 x 25,1 | 16 | neoclassicistisch met portiek |
-| Stadsschouwburg | Stadsschouwburg | 466,73 / -157,19 | 61,4 x 29,6 | 22 | neoclassicistisch met portiek en een hoog toneelhuis erachter |
-| Sint-Jozefkathedraal (de Peperbus) | Sint-Jozefkathedraal | 532,56 / 504,08 | 55,6 x 32,7 | 66 | de ronde westtoren met kegeldak is de "peperbus" |
+| Korenbeurs | Korenbeurs | -105,49 / 311,24 | 61,5 x 25,1 | 16 | neoclassicistisch in baksteen met vier zuilen, rechthoekige vensters en sokkel voor een beeld |
+| Stadsschouwburg | Stadsschouwburg | 466,73 / -157,19 | 61,4 x 29,6 | 22 | crème natuursteen met roze vlakken, voortstekend middenpaviljoen met geveltop en een hoog toneelhuis erachter |
+| Sint-Jozefkathedraal (de Peperbus) | Sint-Jozefkathedraal | 532,56 / 504,08 | 55,6 x 32,7 | 66 | de vierkante westtoren met slanke donkere spits is de "peperbus" (neogotisch; vergelijking met foto's, 19-12) |
 
 De driehoekstabel per niveau staat in de galerij (gegenereerd: `node scripts/landmarks_hero_gallery.mjs`).
 
@@ -100,3 +100,7 @@ De test `scripts/landmarks_hero_test.mjs` dekt het determinisme; `scripts/coop_c
 4. Het beeld zelf: of de modellen herkenbaar zijn, of 's nachts de ramen branden, of de ramen met diepte schaduw/lichtval goed laten zien. **Niets hiervan is in beeld bekeken**; alleen de silhouetten in de galerij zijn gecontroleerd op getallen.
 5. GPU-geheugen: `census().hero.residentMB` (in de test 8 MB resident met drie heroes; 37 MB als alles tegelijk resident zou zijn).
 6. Kwaliteitsstanden: Laag (geen niveau 0), Midden (80 m), Hoog (160 m), Ultra (180 m) en `?perfoff=herolandmarks` als A/B.
+
+## Vergelijking met straatbeelden (19-12)
+
+De herogebouwen zijn vergeleken met Mapillary-straatbeelden en vrije Commons-foto's; afwijkingen, herstel en wat niet te beoordelen was staan in [HERO-VERGELIJK-19-12.md](HERO-VERGELIJK-19-12.md) en (zonder foto's, met feedbackknoppen) in [hero-vergelijk.html](hero-vergelijk.html); de kerken in [KERKEN-VERGELIJK.md](KERKEN-VERGELIJK.md); de herbruikbare pijplijn in [GEBOUW-BEELDVERGELIJK-19-12.md](GEBOUW-BEELDVERGELIJK-19-12.md). Test: `node scripts/hero_vergelijk_test.mjs`.

@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2344 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2345 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -314,6 +314,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cheatsui.js | 197 | Pauzemenu › Cheats: the cheats as rows in the menu's own style (switches, quiet buttons, ??? for the locked ones, folded away). |
 | cheatsuilogic.js | 33 | Pauzemenu › Cheats, the pure part (#161): browsing a row never changes a cheat. |
 | choicepanel.js | 121 | A small text panel at the top centre for the text jobs (casework.js): a kicker, the case, up to three numbered answers and one line of key hints. |
+| churchplan.js | 181 | Church plan from the building outline (BAG): the church kits (landmarkkit.js church()) used to be a box of the outline's minimum rectangle with a tower and a... |
 | cinedrive.js | 93 | Scripted cars in the trailer and the intro montage: smooth paths and road height for cars that are placed by position every frame instead of driven. |
 | cinehide.js | 69 | #964: auto's en boten die door een cutscene heen rijden. |
 | cinelens.js | 120 | #1426/#1324 (S8b, kwaliteitsronde 0.70): de lens vrij van de wereld in een film. |
@@ -956,30 +957,30 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landfeel.js | 97 | Landing and dust feel (juice, 23-11): what the feet and the wheels throw up when they touch down or pull away. |
 | landingchallenges.js | 30 | Landingsuitdagingen (#1635): een vaste lijst van zes kleine uitdagingen die een landing op een baan kan halen, naast het cijfer van landinggrade.js. |
 | landinggrade.js | 85 | De landing als moment (golf 4, g4): na elke landing op een baan een cijfer van 1 tot 10 uit de getallen die het vliegmodel al heeft (daalsnelheid, snelheid) ... |
-| landmarkkit.js | 973 | Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building for a place from its OSM data. |
+| landmarkkit.js | 1093 | Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building for a place from its OSM data. |
 | landmarklayer3d.js | 236 | Draws landmark-kit buildings (landmarkkit.js) for a list of placed parameter sets: full detail within R0 of the focus, one at a time as they come near (own m... |
 | landmarkmaterials.js | 21 | The six shared materials of the landmark models (plain, brick, glass, metal, tile, lit glass): a leaf, so paddepoel3d.js and landmarks3d.js do not import eac... |
 | landmarkmodels.js | 146 | Real (non-procedural) 3D models for specific named landmark buildings, generated externally (Claude Design) from the prompts in docs/3d-model-prompts.md and ... |
 | landmarks/academiegebouw.js | 67 | Academiegebouw (University of Groningen, 1909): a Dutch neo-Renaissance main building in red brick and sandstone: a long front range with a central tower and... |
-| landmarks/deraachurch.js | 54 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets and a slender spire; the nave ... |
-| landmarks/euroborg.js | 86 | Euroborg (stadium of the football club): one of its four stands per building footprint (the map has four Euroborg buildings). |
-| landmarks/forum.js | 193 | Forum Groningen (Nieuwe Markt, 2019), on its real shape (docs/FORUM-VORM.html, docs/MODELGATEN-19-12.md): the outline is the BAG outline of pand 001410002218... |
-| landmarks/goudkantoor.js | 41 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds, quoins, a crowned stepped ga... |
+| landmarks/deraachurch.js | 73 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages, a clock stage, corner turrets and an ochre baroque top of two open o... |
+| landmarks/euroborg.js | 88 | Euroborg (stadium of the football club): one of its four stands per building footprint (the map has four Euroborg buildings). |
+| landmarks/forum.js | 194 | Forum Groningen (Nieuwe Markt, 2019), on its real shape (docs/FORUM-VORM.html, docs/MODELGATEN-19-12.md): the outline is the BAG outline of pand 001410002218... |
+| landmarks/goudkantoor.js | 56 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, two floors of wide mullioned windows with red shutters and a po... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
 | landmarks/herofootprints.js | 28 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
 | landmarks/herolayer3d.js | 202 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/heroregistry.js | 75 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
-| landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
-| landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
-| landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
-| landmarks/peperbus.js | 62 | Sint-Jozefkathedraal, "de Peperbus": a neo-Romanesque brick cathedral: a high nave with a clerestory of round-arched windows, lower aisles, a transept, a rou... |
+| landmarks/martinichurch.js | 120 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
+| landmarks/martinitoren.js | 99 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
+| landmarks/museum.js | 64 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
+| landmarks/peperbus.js | 62 | Sint-Jozefkathedraal, "de Peperbus": a neo-Gothic brick cathedral: a high nave with a clerestory of round-arched windows, lower aisles, a transept, a round a... |
 | landmarks/prinsenhof.js | 47 | Prinsenhof: the brick ensemble round a courtyard (former convent, now hotel), seen from the garden: two floors of cross-window bays under steep tile roofs wi... |
 | landmarks/provincehouse.js | 58 | Provinciehuis (Martinikerkhof, 1915): a brick administrative palace with sandstone dressings: a front range with a central gabled bay and a tall square tower... |
 | landmarks/railterminal.js | 65 | Groningen Hoofdstation (1896): a long red brick station with a high central hall, round-arched windows, stepped gables, two corner towers with slate spires, ... |
-| landmarks/theatre.js | 44 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder: a pale stucco block with a central portico of columns, a tympanum and steps, ... |
-| landmarks/townhall.js | 50 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows with pediments, a central portic... |
+| landmarks/theatre.js | 71 | Korenbeurs (1865) and Stadsschouwburg (1883): two public halls from one builder, long axis along x, the front to the south (+z). |
+| landmarks/townhall.js | 48 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in red-brown brick with pale stone: a rusticated stone ground floor, two floors of tall windows, pale ... |
 | landmarks/warehouse.js | 37 | Pakhuis (Pakhuis Overijssel, Pakhuis Friesland): a quay warehouse in brown brick: tall narrow bays with shuttered loading doors on every floor, a stepped gab... |
 | landmarks3d.js | 1856 | Procedural models for the named Groningen landmarks, one merged vertex-coloured geometry per building (five shared materials). |
 | lanes.js | 35 | Lanes across a road's carriageway (docs/PROVINCIE-PLAN.md 2.12), shared by the markings (roadsurface.js) and the traffic AI (vehicle.js). |
@@ -1441,7 +1442,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | propmodels3d.js | 825 | De gedeelde bouwers van het straatmeubilair (register: propregister.js): één geometrie per soort, gebruikt door de wereld (cityprops.js voor de stad, streetf... |
 | propregister.js | 433 | Het ene register van de gedeelde props (23-11): wat in de wereld op straat staat en wat een cutscene als decor neerzet komt uit dezelfde bouwer, geregistreer... |
 | provinceanimals.js | 204 | The province animals (23-11): where they appear and how they behave. |
-| provincekits.js | 747 | Province landmarks with more polygons (v077-x, "meer polygonen voor de wereld, zeker voor de landmarks"): the detail layer of the landmark kits of landmarkki... |
+| provincekits.js | 755 | Province landmarks with more polygons (v077-x, "meer polygonen voor de wereld, zeker voor de landmarks"): the detail layer of the landmark kits of landmarkki... |
 | provincemap.js | 160 | The province's base map on the full map (mapview.js): the pre-rendered pyramid of scripts/world/province_map.mjs (z0 160 m a pixel ... |
 | provinceworld.js | 211 | The whole province as real tiles (docs/PROVINCIE-PLAN.md F2, scripts/world/build_province.mjs -> index-provincie.json): which tiles the game streams, where t... |
 | pubstatic.js | 8 | #654: syncPub bouwde elke frame alle missie-HUD-data opnieuw, terwijl het statische deel (samen-status, waypoint-tellers, straal) alleen verandert bij een fa... |
