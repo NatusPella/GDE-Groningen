@@ -41,15 +41,15 @@ t('uit in Instellingen telt niet; een ontbrekende instelling (oud bestand) wel',
 });
 t('een keer per sessie', () => assert.equal(beslis({ alreadySent: true }).reden, 'al-geteld'));
 
-t('de URL: exact pad "/" en de vaste titel, geen andere gegevens', () => {
+t('de URL: exact pad "/web" (kanaal GitHub Pages) en de vaste titel, geen versie of andere gegevens', () => {
   const u = new URL(countUrl('gde-test'));
   assert.equal(u.protocol, 'https:');
   assert.equal(u.host, 'gde-test.goatcounter.com');
   assert.equal(u.pathname, '/count');
   assert.deepEqual([...u.searchParams.keys()].sort(), ['p', 't']);
-  assert.equal(u.searchParams.get('p'), '/');
+  assert.equal(u.searchParams.get('p'), '/web');
   assert.equal(u.searchParams.get('t'), COUNT_TITLE);
-  assert.equal(countUrl('gde-test'), 'https://gde-test.goatcounter.com/count?p=/&t=GDE%20Groningen');
+  assert.equal(countUrl('gde-test'), 'https://gde-test.goatcounter.com/count?p=/web&t=GDE%20Groningen');
   assert.equal(u.hash, '');
 });
 t('geen URL voor een ongeldige code', () => { assert.equal(countUrl('a.b'), null); assert.equal(countUrl(''), null); assert.equal(cleanCounterCode(' GDE-Test '), 'gde-test'); });
@@ -71,7 +71,7 @@ t('de uitvoerder stuurt precies een pixel, zonder referrer, en bewaart alleen ee
   const { win, beelden, opslag } = nepVenster();
   assert.equal(runWebCount(win, { webTelling: true }).send, true);
   assert.equal(beelden.length, 1);
-  assert.equal(beelden[0].src, 'https://gde-test.goatcounter.com/count?p=/&t=GDE%20Groningen');
+  assert.equal(beelden[0].src, 'https://gde-test.goatcounter.com/count?p=/web&t=GDE%20Groningen');
   assert.equal(beelden[0].referrerPolicy, 'no-referrer');
   assert.deepEqual([...opslag.values()], ['1']);
   assert.equal(runWebCount(win, { webTelling: true }).reden, 'al-geteld');
