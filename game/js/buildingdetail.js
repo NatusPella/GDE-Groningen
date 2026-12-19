@@ -26,9 +26,9 @@ export const SCENE_TRI_BUDGET = 150000;
 export const BUILD_MS_BUDGET = 4; // per building, in slices (the streaming budget slices the builds)
 
 let levelName = 'hoog';
-export function setGebouwdetailLevel(name) { levelName = DETAIL_LEVELS[name] ? name : 'hoog'; }
-export const gebouwdetailLevel = () => DETAIL_LEVELS[levelName];
-export const gebouwdetailOn = () => DETAIL_LEVELS[levelName].dist > 0 && !perfOff('gebouwdetail');
+export function setBuildingDetailLevel(name) { levelName = DETAIL_LEVELS[name] ? name : 'hoog'; }
+export const buildingDetailLevel = () => DETAIL_LEVELS[levelName];
+export const buildingDetailOn = () => DETAIL_LEVELS[levelName].dist > 0 && !perfOff('gebouwdetail');
 
 // --- the package: era x archetype -> [part, probability, tier] ---------------------------------------------------------
 // tier 1: in middel and hoog; tier 2: hoog only. Order is priority: the cap cuts from the end.

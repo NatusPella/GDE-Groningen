@@ -46,7 +46,7 @@ De tabel staat in het issue en in `docs/landmarks-provincie-galerij.html` (opnie
 
 - LOD: een eigen mesh in een `THREE.LOD`, alleen binnen 80 m (hoog) of 60 m (middel), niets op laag. Verder weg kost het geen driehoek.
 - Begrenzing: cap per pand (hoog 1.800, middel 900), scenebudget `SCENE_TRI_BUDGET` 150.000; een straat van 40 panden meet ca. 25.000 (hoog) en 22.000 (middel) extra driehoeken, ca. 620 per pand, 4 materiaalgroepen (draw calls) per pand-LOD, 3 knopen per pand (LOD, mesh, lege knoop).
-- Schakelaar: `?perfoff=gebouwdetail`; instelling per kwaliteitsstand via `setGebouwdetailLevel` (laag uit, middel 60 m, hoog 80 m).
+- Schakelaar: `?perfoff=gebouwdetail`; instelling per kwaliteitsstand via `setBuildingDetailLevel` (laag uit, middel 60 m, hoog 80 m).
 - Instancing: niet gedaan. Het pakket is per pand gebouwd en gecachet (de herhalers hebben per pand een andere stand en kleur), de panden staan al als eigen meshes; een `InstancedMesh` over panden heen zou de vaste gevelrichting verliezen. Wel deelt `GeoBuilder.box` nu één eenheidsdoos (geen geometrie per doos). Te meten in Electron: of de extra meshes de draw calls merkbaar verhogen.
 - Test: `node scripts/buildingdetail_test.mjs` (pakket is data, deterministisch, straat van 40, cap per niveau, LOD-afstand, schakelaar).
 

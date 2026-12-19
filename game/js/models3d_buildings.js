@@ -22,7 +22,7 @@ import { streetFrontEdge, towardStreetEdge, edgeNearSpot } from './facadefront.j
 import { storyFacadeOf } from './storyfacades.js';
 import { dsWereld } from './worldpalette.js';
 import { eraOf } from './buildingtype.js';
-import { buildGebouwdetail, gebouwdetailOn, gebouwdetailLevel, roofRecord } from './buildingdetail.js';
+import { buildGebouwdetail, buildingDetailOn, buildingDetailLevel, roofRecord } from './buildingdetail.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
 // (x, height, map-y) and is cached per building on b._geo3dParts: the wall
@@ -1188,7 +1188,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   // de pui reikt tot vlak onder de ramen van de eerste verdieping als dat nodig is voor een deur van mensenmaat (AI-tells 23-11)
   const shopTop = Math.min(3.2, Math.max(floorH - 0.35, Math.min(2.6, floorH - 0.05)));
   // what the building detail package (buildingdetail.js) needs to know of this facade: windows, doors, roof; only while it is on
-  const rec = gebouwdetailOn() && !industrial && !houseboat ? { windows: [], doors: [], open, mainEdge, shopEdge, floorH, floorCount, depth, bay: style.bay, roof: null } : null;
+  const rec = buildingDetailOn() && !industrial && !houseboat ? { windows: [], doors: [], open, mainEdge, shopEdge, floorH, floorCount, depth, bay: style.bay, roof: null } : null;
 
   if (!industrial) {
     const plinthH = houseboat ? HOUSEBOAT_HULL_H : 0.4;
@@ -1860,7 +1860,7 @@ function buildBuildingMeshRaw(b) {
     const lod = new THREE.LOD();
     lod.position.set(box.cx, 0, box.cy);
     lod.addLevel(new THREE.Mesh(parts.extra, [detailMaterial, glassMaterial, wallMat, roofMat]), 0);
-    lod.addLevel(new THREE.Object3D(), gebouwdetailLevel().dist || 80, 0.1);
+    lod.addLevel(new THREE.Object3D(), buildingDetailLevel().dist || 80, 0.1);
     group.add(lod);
     group.userData.gebouwdetail = lod;
   }

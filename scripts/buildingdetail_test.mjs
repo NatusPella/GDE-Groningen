@@ -36,8 +36,8 @@ function straat(offset = 0) {
 }
 const res = {};
 for (const level of ['hoog', 'middel', 'laag']) {
-  G.setGebouwdetailLevel(level);
-  const L = G.gebouwdetailLevel();
+  G.setBuildingDetailLevel(level);
+  const L = G.buildingDetailLevel();
   const ts = straat(level === 'hoog' ? 3000 : level === 'middel' ? 4000 : 5000);
   const census = {};
   let draws = 0, nodes = 0;
@@ -72,14 +72,14 @@ for (const level of ['hoog', 'middel', 'laag']) {
 ok(res.hoog.tris > res.middel.tris, 'hoog heeft meer detail dan middel', JSON.stringify(res));
 ok(res.hoog.maxMs <= 40, `bouwtijd per pand ${res.hoog.maxMs} ms (budget ${G.BUILD_MS_BUDGET} ms voor het pakket, ruim 40 ms met de hele gevel in node)`);
 // 3. de schakelaar
-G.setGebouwdetailLevel('hoog');
+G.setBuildingDetailLevel('hoog');
 globalThis.window = globalThis.window || globalThis;
 globalThis.window.__perfOffDyn = new Set(['gebouwdetail']);
-ok(!G.gebouwdetailOn(), '?perfoff=gebouwdetail zet het pakket uit');
+ok(!G.buildingDetailOn(), '?perfoff=gebouwdetail zet het pakket uit');
 const off = straat(6000)[0]; M.buildBuildingMesh(off);
 ok(!off._geo3dParts.extra, 'uitgeschakeld: geen extra geometrie');
 globalThis.window.__perfOffDyn = new Set();
-ok(G.gebouwdetailOn(), 'weer aan zonder de schakelaar');
+ok(G.buildingDetailOn(), 'weer aan zonder de schakelaar');
 // 4. determinisme op geometrie
 const s1 = straat(7500), s2 = straat(7500);
 for (let i = 0; i < 6; i++) { M.buildBuildingMesh(s1[i]); M.buildBuildingMesh(s2[i]); ok((s1[i]._geo3dParts.extraTris || 0) === (s2[i]._geo3dParts.extraTris || 0), `pand ${i}: zelfde driehoeken bij twee bouwbeurten`); }
@@ -106,7 +106,7 @@ function inside(p, t) {
   return !((d1 < -1e-6 || d2 < -1e-6 || d3 < -1e-6) && (d1 > 1e-6 || d2 > 1e-6 || d3 > 1e-6));
 }
 {
-  G.setGebouwdetailLevel('hoog');
+  G.setBuildingDetailLevel('hoog');
   let hits = 0, checked = 0;
   for (const b of straat(9000).slice(0, 30)) {
     M.buildBuildingMesh(b);
