@@ -62,7 +62,8 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rdnew import RD_ORIGIN_X, RD_ORIGIN_Y, project  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# GDE_DATA_ROOT: another worktree whose data/ and game/world hold the downloads (the script itself may run from a clean branch)
+ROOT = os.environ.get("GDE_DATA_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, "data", "cache", "ahn")
 OUT = os.path.join(ROOT, "data", "world", "ahn")
 CHM_OUT = os.path.join(ROOT, "data", "world", "ahn_chm")
@@ -269,24 +270,40 @@ def fill_nodata(vals, w, h):
         return v, 0.0
     if len(holes) == w * h:
         return [0.0] * (w * h), 1.0
-    todo = set(holes)
-    while todo:
+    # frontier by frontier (same result as ring by ring over all holes, but only the holes next to a filled cell are visited:
+    # a tile that is mostly water has up to 250,000 holes and hundreds of rings)
+    nb = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+    hole = set(holes)
+    front = set()
+    for k in holes:
+        x, y = k % w, k // w
+        for dx, dy in nb:
+            u, t = x + dx, y + dy
+            if 0 <= u < w and 0 <= t < h and (t * w + u) not in hole:
+                front.add(k)
+                break
+    while front:
         step = {}
-        for k in todo:
+        for k in front:
             x, y = k % w, k // w
             acc, n = 0.0, 0
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            for dx, dy in nb:
                 u, t = x + dx, y + dy
-                if 0 <= u < w and 0 <= t < h and v[t * w + u] == v[t * w + u]:
+                if 0 <= u < w and 0 <= t < h and (t * w + u) not in hole:
                     acc += v[t * w + u]
                     n += 1
-            if n:
-                step[k] = acc / n
-        if not step:
-            break
+            step[k] = acc / n
+        nxt = set()
         for k, a in step.items():
             v[k] = a
-            todo.discard(k)
+            hole.discard(k)
+        for k in step:
+            x, y = k % w, k // w
+            for dx, dy in nb:
+                u, t = x + dx, y + dy
+                if 0 <= u < w and 0 <= t < h and (t * w + u) in hole:
+                    nxt.add(t * w + u)
+        front = nxt
     return v, frac
 
 
@@ -301,7 +318,7 @@ def chm_bytes(dsm, dtm):
     return bytes(out)
 
 
-def fetch_chm(tiles, cell, fetch, delay):
+def fetch_chm(tiles, cell, fetch, delay, workers=1):
     """the canopy model of the tiles (--chm): both coverages at `cell` m, data/world/ahn_chm/<key>.bin and index.json"""
     n = int(TILE_M / cell)
     print(f"canopy model: {len(tiles)} tiles at {cell:g} m ({n} x {n}): {2 * len(tiles)} requests (dsm_05m and dtm_05m), "
@@ -314,10 +331,28 @@ def fetch_chm(tiles, cell, fetch, delay):
     idx_path = os.path.join(CHM_OUT, "index.json")
     index = json.load(open(idx_path, encoding="utf-8")) if os.path.exists(idx_path) else {"source": "AHN (PDOK WCS, CC0), dsm_05m min dtm_05m", "step": CHM_STEP, "tiles": {}}
     failed = []
-    for i, j in tiles:
+    todo = [(i, j) for i, j in tiles if not (tile_key(i, j) in index["tiles"] and os.path.exists(os.path.join(CHM_OUT, tile_key(i, j) + ".bin")))]
+    print(f"{len(todo)} of {len(tiles)} tiles to do ({len(tiles) - len(todo)} already done); {workers} parallel requests", flush=True)
+
+    def prefetch(t):
+        # download only (into the cache); the main loop below decodes in order, so finished tiles appear while this runs on
+        key = tile_key(*t)
+        for cov in ("dsm_05m", "dtm_05m"):
+            if not os.path.exists(os.path.join(CACHE, f"{cov}_{cell:g}m_{key}.tif")):
+                if get_tile(cov, cell, key, tile_rd_box(*t), n) not in (None, -1):
+                    time.sleep(delay)
+        return True
+
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=max(1, workers))
+    futures = [pool.submit(prefetch, t) for t in todo]
+    done = 0
+    for (i, j), fut in zip(todo, futures):
+        fut.result()
+        done += 1
         key = tile_key(i, j)
-        if key in index["tiles"] and os.path.exists(os.path.join(CHM_OUT, key + ".bin")):
-            continue
+        if done % 50 == 0:
+            print(f"progress: {done}/{len(todo)} tiles", flush=True)
         rasters = []
         for cov in ("dsm_05m", "dtm_05m"):
             cached = os.path.exists(os.path.join(CACHE, f"{cov}_{cell:g}m_{key}.tif"))
@@ -338,7 +373,7 @@ def fetch_chm(tiles, cell, fetch, delay):
         index["tiles"][key] = {"w": w, "h": h, "cell": TILE_M / w, "x0": GRID_X0 + i * TILE_M, "y0": GRID_Y0 + j * TILE_M}
         with open(idx_path, "w", encoding="utf-8") as f:
             json.dump(index, f, indent=1, sort_keys=True)
-        print(f"  {key}: {w} x {h} canopy model")
+        print(f"  {key}: {w} x {h} canopy model", flush=True)
     if failed:
         print(f"{len(failed)} failed (run again to retry): {','.join(failed)}")
         return 1
@@ -382,13 +417,14 @@ def main():
     ap.add_argument("--detail-cell", type=float, default=10.0)
     ap.add_argument("--limit", type=int, default=0, help="only the first n tiles (a sample)")
     ap.add_argument("--delay", type=float, default=0.15, help="s between requests")
+    ap.add_argument("--workers", type=int, default=1, help="--chm: parallel requests (at most 4)")
     ap.add_argument("--chm", action="store_true", help="the canopy model (DSM minus DTM, 2 m) for the trees: data/world/ahn_chm")
     a = ap.parse_args()
     if a.chm:
         tiles = [tile_of_key(k) for k in a.tiles.split(",")] if a.tiles else province_tiles() if a.province else map_tiles()[0]
         if a.limit:
             tiles = tiles[:a.limit]
-        sys.exit(fetch_chm(tiles, a.cell or 2.0, a.fetch, a.delay))
+        sys.exit(fetch_chm(tiles, a.cell or 2.0, a.fetch, a.delay, min(a.workers, 4)))
     if a.cell is None:
         a.cell = 25.0 if a.province else 5.0
     data = None
