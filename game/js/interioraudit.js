@@ -17,7 +17,7 @@
 // The clearance grid: every cell of CELL m knows its distance to the nearest wall or solid (capped at CAP), so a walk at any radius
 // is one threshold of the same grid. Coordinates are the door frame (interiorframe.js): u along the facade, v into the building.
 // Samen spelen: pure functions of the layout, the same on every client; nothing goes over the net.
-import { rectOf, faceDir, STAFF, FACE, ESSENTIAL, facadeWindows, topOf } from './interiorlayout.js';
+import { rectOf, faceDir, STAFF, FACE, ESSENTIAL, facadeWindows, topOf } from './interiorgeom.js';
 
 export const AUDIT = {
   CELL: 0.1, CAPSULE_R: 0.35, PASSAGE_R: 0.4, PLAYER_R: 0.3, CORRIDOR_MIN: 0.9,
