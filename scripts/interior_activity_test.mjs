@@ -17,7 +17,7 @@ const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.error('FAIL', m 
 for (const [role, list] of Object.entries(SCRIPTS)) {
   ok(list.length >= 3 && list.length <= 6, `${role}: 3 tot 6 activiteiten`, String(list.length));
   ok(list.every((a) => a.id && a.at && a.dur[0] > 0 && a.dur[1] >= a.dur[0]), `${role}: elke activiteit heeft een plek en een duur`);
-  ok(list.every((a) => [null, 'sit', 'crouch', 'vendor', 'phone', 'call'].includes(a.pose)), `${role}: alleen bestaande houdingen`);
+  ok(list.every((a) => [null, 'sit', 'crouch', 'vendor', 'phone', 'call', 'eten', 'drinken', 'overhandigen', 'gebaren'].includes(a.pose)), `${role}: alleen bestaande houdingen`);
 }
 for (const role of Object.keys(ROLES)) ok(SCRIPTS[role] || role === 'klant', `rol ${role} heeft een schema`);
 ok(scriptOf('onbekend').length >= 2, 'een onbekende rol heeft een terugval');

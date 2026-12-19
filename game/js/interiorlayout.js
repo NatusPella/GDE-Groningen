@@ -192,8 +192,12 @@ function shopRecipe(p, sub) {
       p.add('table', H.u1 - 0.8, H.v0 + 2.6, 1.4, 0.8, FACE.W, { h: 0.9 });
     } else if (sub === 'snackbar') {
       p.add('fridge', H.u0 + 0.5, H.v1 - 1.0, 0.8, 0.7, FACE.E, { h: 1.9, color: 0x6a6f73, tag: 'frituur' });
-      p.add('table', H.u1 - 0.5, H.v0 + 2.2, 0.7, 0.7, FACE.W, { h: 1.1 });
+      const stata = p.add('table', H.u1 - 0.5, H.v0 + 2.2, 0.7, 0.7, FACE.W, { h: 1.1 });
       p.add('poster', 0, H.v1 - 0.02, 2.4, 0.04, FACE.DOOR, { h: 1.2, y0: 1.5, solid: false, color: 0xf2c24a, tag: 'menu' });
+      // v077: de kok bij de frituur (bakt en overhandigt) en klanten die staand een kroket eten aan de statafel of bij de toonbank wachten
+      if (counter) p.npcAt('snackkok', H.u0 + 1.5, H.v1 - 0.8, FACE.DOOR, 'stand');
+      if (stata && p.chance(0.85)) p.npcAt('snackklant', stata.u - 0.7, stata.v, FACE.E, 'stand');
+      if (counter && p.chance(0.6)) p.npcAt('snackklant', cu + 0.9, cv - 0.9, FACE.BACK, 'stand');
     } else if (sub === 'bakker' || sub === 'slager') {
       p.run(H, 'right', 'showcase', 1.2, 0.6, H.v0 + 1.8, H.v1 - 2.4, { h: 1.2, color: T.accent });
       // the baker kneads behind the counter, next to the one who sells (round 4); an oven against the side wall behind it
