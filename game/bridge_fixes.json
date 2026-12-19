@@ -1,6 +1,6 @@
 {
  "versie": 1,
- "uitleg": "Correcties op het hoogteprofiel van enkele bruggen (game/js/bridgefixes.js; tileworld.js past ze toe als de weg met zijn tegel binnenkomt, de wereld wordt niet herbouwd). profiel \"straat\": de weg ligt op straatniveau; z: een eigen profiel per punt. n is het aantal punten waarop de regel is gemeten: past de weg niet meer, dan blijft hij zoals hij is. Elke regel heeft een reden en een bron; wat een lange aanloop nodig heeft staat niet hier maar in docs/BRUG-HELLINGEN-29-11.md.",
+ "uitleg": "Correcties op het hoogteprofiel van enkele bruggen (game/js/bridgefixes.js; tileworld.js past ze toe als de weg met zijn tegel binnenkomt, de wereld wordt niet herbouwd). profiel \"straat\": de weg ligt op straatniveau; z: een eigen profiel per punt. id is de plek van de weg (het midden tussen zijn einden, game/js/positieid.js), zodat een regel zijn weg ook na een herbouw met andere gid's vindt; gid is de oude sleutel (scripts/world/bridge_fixes_migrate.mjs). n is het aantal punten waarop de regel is gemeten: past de weg niet meer, dan blijft hij zoals hij is. Elke regel heeft een reden en een bron; wat een lange aanloop nodig heeft staat niet hier maar in docs/BRUG-HELLINGEN-29-11.md.",
  "fixes": [
   {
    "gid": 20027249,
@@ -8,7 +8,8 @@
    "naam": "Van Ketwich Verschuurlaan (hefbrug)",
    "profiel": "straat",
    "reden": "hefbrug over de waterloop bij Wiebelwerk: het dek daalde in de tweede helft met 10,5 % (grens 6,6 %), en het hele dek ligt boven water zonder plek voor een aanloop; een hefbrug ligt op straatniveau",
-   "bron": "OSM way 20027249, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027249, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-4w_4lk"
   },
   {
    "gid": 20027504,
@@ -16,7 +17,8 @@
    "naam": "Laan Corpus den Hoorn (splitsing)",
    "profiel": "straat",
    "reden": "splitsstuk van het dek van de hefbrug (16 % en 12 % over 4 tot 10 m); ligt nu op straatniveau met de brug",
-   "bron": "OSM way 20027504, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027504, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-5r_4lp"
   },
   {
    "gid": 20027505,
@@ -24,7 +26,8 @@
    "naam": "Laan Corpus den Hoorn (splitsing)",
    "profiel": "straat",
    "reden": "splitsstuk van het dek van de hefbrug (16 % en 12 % over 4 tot 10 m); ligt nu op straatniveau met de brug",
-   "bron": "OSM way 20027505, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027505, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-5u_4lj"
   },
   {
    "gid": 20027281,
@@ -32,7 +35,8 @@
    "naam": "Van Ketwich Verschuurlaan (fietsdek)",
    "profiel": "straat",
    "reden": "fiets- of voetdek dat op de span van de hefbrug meerijdt (movablebridges.js ridesOnSpan eist een dek zonder profiel); lag op straatniveau terwijl het autodek tot 2,37 m opliep, nu liggen ze gelijk",
-   "bron": "OSM way 20027281, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027281, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-4z_4ly"
   },
   {
    "gid": 20027506,
@@ -40,7 +44,8 @@
    "naam": "Van Ketwich Verschuurlaan (fietsdek)",
    "profiel": "straat",
    "reden": "fiets- of voetdek dat op de span van de hefbrug meerijdt (movablebridges.js ridesOnSpan eist een dek zonder profiel); lag op straatniveau terwijl het autodek tot 2,37 m opliep, nu liggen ze gelijk",
-   "bron": "OSM way 20027506, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027506, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-59_4l8"
   },
   {
    "gid": 20027655,
@@ -48,7 +53,8 @@
    "naam": "Van Ketwich Verschuurlaan (voetdek)",
    "profiel": "straat",
    "reden": "fiets- of voetdek dat op de span van de hefbrug meerijdt (movablebridges.js ridesOnSpan eist een dek zonder profiel); lag op straatniveau terwijl het autodek tot 2,37 m opliep, nu liggen ze gelijk",
-   "bron": "OSM way 20027655, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027655, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-4y_4m3"
   },
   {
    "gid": 20027672,
@@ -56,7 +62,8 @@
    "naam": "Van Ketwich Verschuurlaan (voetdek)",
    "profiel": "straat",
    "reden": "fiets- of voetdek dat op de span van de hefbrug meerijdt (movablebridges.js ridesOnSpan eist een dek zonder profiel); lag op straatniveau terwijl het autodek tot 2,37 m opliep, nu liggen ze gelijk",
-   "bron": "OSM way 20027672, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027672, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-5b_4l4"
   },
   {
    "gid": 20027246,
@@ -64,7 +71,8 @@
    "naam": "Van Ketwich Verschuurlaan (aanloop oost)",
    "profiel": "straat",
    "reden": "aanloop van de hefbrug: het opgeloste profiel liep van de brug af (tot 33 % of onder het straatniveau); de weg ligt nu op straatniveau met de brug",
-   "bron": "OSM way 20027246, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027246, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-41_4li"
   },
   {
    "gid": 20027507,
@@ -72,7 +80,8 @@
    "naam": "Van Ketwich Verschuurlaan (oost, eerste 8 m)",
    "profiel": "straat",
    "reden": "aanloop van de hefbrug: het opgeloste profiel liep van de brug af (tot 33 % of onder het straatniveau); de weg ligt nu op straatniveau met de brug",
-   "bron": "OSM way 20027507, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027507, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-37_4lf"
   },
   {
    "gid": 20027509,
@@ -80,7 +89,8 @@
    "naam": "oprit oost (laatste 10 m)",
    "profiel": "straat",
    "reden": "aanloop van de hefbrug: het opgeloste profiel liep van de brug af (tot 33 % of onder het straatniveau); de weg ligt nu op straatniveau met de brug",
-   "bron": "OSM way 20027509, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027509, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-3j_4ky"
   },
   {
    "gid": 20027462,
@@ -88,7 +98,8 @@
    "naam": "Laan Corpus den Hoorn (aanloop west)",
    "profiel": "straat",
    "reden": "aanloop van de hefbrug: het opgeloste profiel liep van de brug af (tot 33 % of onder het straatniveau); de weg ligt nu op straatniveau met de brug",
-   "bron": "OSM way 20027462, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027462, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-6m_4lg"
   },
   {
    "gid": 20027468,
@@ -96,7 +107,8 @@
    "naam": "Laan Corpus den Hoorn (aanloop west, laatste 15 m)",
    "profiel": "straat",
    "reden": "aanloop van de hefbrug: het opgeloste profiel liep van de brug af (tot 33 % of onder het straatniveau); de weg ligt nu op straatniveau met de brug",
-   "bron": "OSM way 20027468, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)"
+   "bron": "OSM way 20027468, gemeten op de tegels van de stad (scripts/world/bridge_grade_audit.mjs); regel: een beweegbare brug ligt op straatniveau (scripts/world/province_profile.mjs)",
+   "id": "r-c7_4ki"
   }
  ]
 }

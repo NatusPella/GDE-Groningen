@@ -31,6 +31,7 @@ import { polygonBounds } from '../../game/js/util.js';
 import { repairRibbonRing } from '../../game/js/waterlevels.js';
 import { clearFootprints } from './building_clearance.mjs';
 import { narrowRoadsAtFacades } from './road_facades.mjs';
+import { fitStreetSpace } from './road_streetspace.mjs';
 import { waterIndex, wetFraction, isLandingStage as landingStage, WET_FRAC } from './placement_audit.mjs';
 
 const MIN_HW = 1.5; // a trimmed waterway stays 3 m wide
@@ -484,6 +485,9 @@ export function deriveFeatures(feats, { clear = true, clip = true, facades = tru
   // carriageways of guessed width narrowed where a facade stands on them (the footprints as they will be drawn)
   let baseFeats = rFeats;
   if (facades && kept.length && roads.length) {
+    // #1460: stegen, woonerven en voetgangersstraten zonder trottoir vullen eerst de ruimte tussen de gevels (road_streetspace.mjs)
+    // (in beide passen van de gedeelde smalling gelijk: de sleutels van road_facades.mjs zien dezelfde punten en breedtes)
+    { const f = fitStreetSpace(roads, kept); stats.streetSpace = f.fitted; stats.streetWidened = f.widened; stats.streetMoved = f.moved; }
     const n = narrowRoadsAtFacades(roads, kept, undefined, share || undefined);
     stats.narrowed = n.narrowed;
     stats.narrowPieces = n.pieces;

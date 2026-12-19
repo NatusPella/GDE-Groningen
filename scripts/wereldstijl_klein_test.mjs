@@ -21,7 +21,8 @@ t('alle verkeersborden hangen met de onderrand op dezelfde hoogte', async () => 
   assert.equal(SIGN_BOTTOM_Y, 2.2);
   assert.ok(Math.abs(signCentreY(0.6) - 2.5) < 1e-12 && Math.abs(signCentreY(0.4) - 2.4) < 1e-12);
   const aanroepen = src.match(/build(?:Pole|Shaped)Sign\('[^']+'[^\n]*\)/g) || [];
-  assert.ok(aanroepen.length >= 15, 'de bordenlijst is gevonden: ' + aanroepen.length);
+  // de RVV-borden staan sinds v077 in roadsigns/ (onderrand uit catalog.js MOUNT); hier blijven parkeren, fietsstraat en bus
+  assert.ok(aanroepen.length >= 3, 'de bordenlijst is gevonden: ' + aanroepen.length);
   for (const a of aanroepen) assert.ok(/signCentreY\(/.test(a), 'een bord met een eigen hoogte: ' + a);
 });
 

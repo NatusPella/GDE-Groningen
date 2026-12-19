@@ -101,18 +101,23 @@ const BIKE_BOTH_WAYS = new Set(['residential', 'living_street', 'unclassified', 
 export function oneWayFor(road, mode) {
   if (!road || !road.oneway) return false;
   if (mode === 'lopen') return false;
-  if (mode === 'fiets') return !!road.roundabout || !BIKE_BOTH_WAYS.has(road.type || '');
+  // #1460: oneway:bicycle=no uit de tags (owb) zegt het precies; zonder die tag de regel per wegsoort
+  if (mode === 'fiets') return road.owb ? false : !!road.roundabout || !BIKE_BOTH_WAYS.has(road.type || '');
   return true;
 }
 
 // Moving on a road that is not for you is possible, but an offence: the kind
 // is the word on the warning card. 'snelweg' (walking or cycling on the
 // motorways and the ring), 'fietspad' (a car on a cycle path), 'voetpad' (a
-// car or bike on a footway or steps). null: nothing wrong.
+// car or bike on a footway or steps), 'inrijverbod' (a car on a car road it may not enter). null: nothing wrong.
 export function offenceOf(road, mode) {
   if (!road || roadAllowed(road, mode) !== false) return null;
   if (isRoadClosed(road)) return null; // een afzetting houdt je tegen, het is geen overtreding
-  if (mode === 'auto') return road.cat === 'cycle' || road.type === 'cycleway' ? 'fietspad' : 'voetpad';
+  if (mode === 'auto') {
+    if (road.cat === 'cycle' || road.type === 'cycleway') return 'fietspad';
+    // #1460: een autoweg met een inrijverbod uit de tags (motor_vehicle=no, access=private: acc zonder CAR) is geen voetpad
+    return road.cat === 'major' || road.cat === 'normal' || road.cat === 'minor' ? 'inrijverbod' : 'voetpad';
+  }
   return NO_FOOT.has(road.type || '') ? 'snelweg' : 'voetpad';
 }
 

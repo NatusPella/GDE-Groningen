@@ -134,7 +134,7 @@ function packWorld() {
   const packer = path.join(root, 'scripts', 'world', 'pack_tiles.mjs');
   if (!fs.existsSync(packer) || !fs.existsSync(path.join(SRC, 'js', 'gdt.js'))) { console.log('no tile packer in this checkout: JSON map only'); return; }
   const h = crypto.createHash('sha1');
-  for (const f of ['stad.json', 'mapextras.json', 'js/gdt.js', 'js/mapdata.js', 'js/elevation.js', 'js/passages.js', 'js/museumplan.js', 'js/util.js', 'js/worldbuilder.js', 'js/derive.js', 'js/spatialgrid.js', 'js/treeclear.js', 'js/waterdupes.js', 'js/poisections.js', 'js/waterlevels.js']) h.update(fs.readFileSync(path.join(SRC, f)));
+  for (const f of ['stad.json', 'mapextras.json', 'js/gdt.js', 'js/mapdata.js', 'js/elevation.js', 'js/passages.js', 'js/museumplan.js', 'js/util.js', 'js/worldbuilder.js', 'js/roadrules.js', 'js/derive.js', 'js/spatialgrid.js', 'js/treeclear.js', 'js/waterdupes.js', 'js/poisections.js', 'js/waterlevels.js']) h.update(fs.readFileSync(path.join(SRC, f)));
   h.update(fs.readFileSync(packer));
   // STAD_LAAG (#90): de stadslagen uit de OSM-bouw maken een andere wereld
   h.update(String(process.env.STAD_LAAG || ''));
@@ -170,7 +170,7 @@ function packWorld() {
     h.update(fs.readFileSync(province));
     h.update(VIADUCTS ? 'viaducts' : 'flat');
     // what the province build runs besides (derive_tiles.mjs: the city's derivation; bag3d.mjs: 3D BAG)
-    for (const f of ['derive_tiles.mjs', 'road_facades.mjs', 'merge_overlays.mjs', 'junction_tiles.mjs', 'building_clearance.mjs', 'bag3d.mjs', 'province_profile.mjs', 'bridgededupe.mjs', 'bridge_audit.mjs', 'profile.mjs', 'terrain_profile.mjs', 'terrain_solve.mjs', 'terrain.mjs', 'relief.mjs']) h.update(fs.readFileSync(path.join(root, 'scripts', 'world', f)));
+    for (const f of ['derive_tiles.mjs', 'road_facades.mjs', 'road_streetspace.mjs', 'merge_overlays.mjs', 'junction_tiles.mjs', 'building_clearance.mjs', 'bag3d.mjs', 'province_profile.mjs', 'bridgededupe.mjs', 'bridge_audit.mjs', 'profile.mjs', 'terrain_profile.mjs', 'terrain_solve.mjs', 'terrain.mjs', 'relief.mjs']) h.update(fs.readFileSync(path.join(root, 'scripts', 'world', f)));
     for (const f of ['builderhooks.js', 'greenery.js', 'streetfurniture.js', 'junctions.js', 'waterlevels.js']) h.update(fs.readFileSync(path.join(SRC, 'js', f)));
     const bagP = path.join(root, 'data', 'world', '3dbag_province.json.gz');
     if (fs.existsSync(bagP)) h.update(fs.readFileSync(bagP));

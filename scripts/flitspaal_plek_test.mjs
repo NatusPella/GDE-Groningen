@@ -14,7 +14,7 @@ const roads = [];
 for (let gx = 0; gx < 6; gx++) for (let gy = 0; gy < 6; gy++) {
   const x0 = gx * 600, y0 = gy * 600, pts = [];
   for (let i = 0; i < 8; i++) pts.push([x0 + i * 20, y0 + (gx % 2) * i * 3]);
-  roads.push({ cat: gx % 3 ? 'normal' : 'major', speed: 50 / 3.6, pts });
+  roads.push({ cat: gx % 3 ? 'normal' : 'major', type: 'tertiary', vmax: 50, speed: 50 / 3.6, pts }); // vmax: de wettelijke limiet (roadrules.js)
 }
 const sleutel = (cams) => cams.map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)},${c.angle.toFixed(3)}`).sort().join('|');
 

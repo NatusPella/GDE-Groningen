@@ -10,7 +10,7 @@ import { raamband } from './treinlayout.js';
 import { buildCarGeometry } from './vehicle_train.js';
 import { pierSpots } from './railvalley.js';
 import { gridItems } from './spatialgrid.js'; // de trein van de gastheer waarin een gast conducteur is (#492)
-import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
+import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, crossingHasBoom, crossingHasLight, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
 import { WATER_Y } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { addStaticCollider } from './breakables.js';
@@ -492,6 +492,26 @@ const HORN_GEO = new THREE.ConeGeometry(0.09, 0.16, 8).rotateZ(-Math.PI / 2).tra
 const BAND_GEO = new THREE.CylinderGeometry(0.078, 0.078, 0.32, 8).translate(0, 1.2, 0);
 const BAND_MAT = new THREE.MeshLambertMaterial({ color: dsWereld(0xd4202a) });
 
+// De bakens voor een overweg buiten de bebouwde kom (#1712, RVV J11-onderbord): een wit bord met 3, 2 of 1 rode schuine
+// strepen op 240, 160 en 80 m (stad_spoor.mjs buildLevelCrossings legt ze langs de weg). Eén geometrie, drie materialen.
+const BEACON_GEO = new THREE.BoxGeometry(0.04, 1.3, 0.36).translate(0, 0.95, 0);
+const beaconMats = new Map();
+function beaconMat(n) {
+  let m = beaconMats.get(n);
+  if (m) return m;
+  const cv = document.createElement('canvas');
+  cv.width = 32; cv.height = 128;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 32, 128);
+  g.fillStyle = '#d4202a';
+  for (let k = 0; k < n; k++) { const y0 = 16 + k * 36; g.beginPath(); g.moveTo(0, y0 + 14); g.lineTo(32, y0); g.lineTo(32, y0 + 14); g.lineTo(0, y0 + 28); g.closePath(); g.fill(); }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  m = new THREE.MeshLambertMaterial({ map: t });
+  beaconMats.set(n, m);
+  return m;
+}
+
 function ensureCrossingMats() {
   if (!BOOM_MAT) BOOM_MAT = new THREE.MeshLambertMaterial({ map: stripeTexture() });
   if (!CROSS_MAT) CROSS_MAT = new THREE.MeshLambertMaterial({ map: crossTexture() });
@@ -571,6 +591,7 @@ function buildCrossings() {
   for (const c of getLevelCrossings()) {
     const group = new THREE.Group();
     const parts = [];
+    let beacons = null;
     for (const r of c.roads) {
       const len = r.t1 - r.t0 + 3.2;
       const g = new THREE.PlaneGeometry(len, r.width).rotateX(-Math.PI / 2);
@@ -579,8 +600,18 @@ function buildCrossings() {
       panel.rotation.y = -r.angle;
       panel.receiveShadow = true;
       group.add(panel);
+      for (const [bx, by, bh, n] of r.beacons || []) {
+        const b = new THREE.Mesh(BEACON_GEO, beaconMat(n));
+        b.position.set(bx, 0, by);
+        b.rotation.y = -bh;
+        group.add(b);
+        (beacons || (beacons = [])).push(b);
+      }
       for (const sign of r.oneway ? [1] : [1, -1]) {
         const a = buildApproach(r, sign);
+        // #1460: een overweg zonder bomen of zonder lichten (OSM crossing:barrier=no, crossing:light=no) toont ze niet
+        a.noBoom = !crossingHasBoom(r);
+        a.noLight = !crossingHasLight(r);
         group.add(a.root);
         parts.push(a);
       }
@@ -598,7 +629,7 @@ function buildCrossings() {
       }
     }
     scene.add(group);
-    crossingViews.push({ c, group, parts });
+    crossingViews.push({ c, group, parts, beacons, zT: 0 });
   }
 }
 
@@ -609,12 +640,20 @@ function updateCrossings(px, py, night) {
     const near = Math.abs(c.x - px) < VIEW && Math.abs(c.y - py) < VIEW;
     view.group.visible = near;
     if (!near) continue;
+    // een overweg van de provincie (build_province.mjs, c.prov) ligt op het maaiveld: de hoogte uit de kaart zodra de tegel er
+    // is, eens per seconde opnieuw (een tegel die later binnenstroomt); de bakens elk op hun eigen grond
+    if (c.prov && map && map.groundHeightAt && (view.zT -= 1) <= 0) {
+      view.zT = 60;
+      const z0 = map.groundHeightAt(c.x, c.y, 0) || 0;
+      view.group.position.y = z0;
+      if (view.beacons) for (const b of view.beacons) b.position.y = (map.groundHeightAt(b.position.x, b.position.z, z0) || z0) - z0;
+    }
     const phase = c.warn ? Math.floor(c.flash * 1.9) % 2 : -1;
     const ease = c.boom * c.boom * (3 - 2 * c.boom);
-    view.parts.forEach((p, i) => { p.pivot.visible = !(c.snapped && c.snapped[i]); });
+    view.parts.forEach((p, i) => { p.pivot.visible = !p.noBoom && !(c.snapped && c.snapped[i]); });
     for (const p of view.parts) {
-      p.lamps[0].material = phase === 0 ? LAMP_ON : LAMP_OFF;
-      p.lamps[1].material = phase === 1 ? LAMP_ON : LAMP_OFF;
+      p.lamps[0].material = phase === 0 && !p.noLight ? LAMP_ON : LAMP_OFF;
+      p.lamps[1].material = phase === 1 && !p.noLight ? LAMP_ON : LAMP_OFF;
       p.pivot.rotation.z = 1.45 * (1 - ease);
     }
   }

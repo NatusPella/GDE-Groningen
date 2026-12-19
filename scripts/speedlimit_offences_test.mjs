@@ -11,14 +11,17 @@ const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } }
 // B3: one margin for the agent and the camera, and the sign shows the road's own limit on 5 km/h steps
 ok(SPEED_MARGIN_KMH === CAMERA_MARGIN, 'camera and agent share one margin');
 ok(speedingBy(19, 30) && !speedingBy(14, 30), 'the agent fines above the shared margin only');
-ok(limitKmh({ speed: 13.9 }) === 50 && limitKmh({ speed: 8.3 }) === 30 && limitKmh({ speed: 0 }) === 0 && limitKmh(null) === 0, 'sign number from the road');
-ok(limitKmh({ speed: 2 }) === 0, 'a road without a believable limit shows no sign');
-ok(limitSign({ speedMs: 10, road: { speed: 13.9 } }).state === 'ok', 'under the limit: ok');
-ok(limitSign({ speedMs: 70 / 3.6, road: { speed: 13.9 } }).state === 'over', 'over the limit inside the margin: nobody fines yet');
-ok(limitSign({ speedMs: 100 / 3.6, road: { speed: 13.9 } }).state === 'boete', 'over the margin: fine');
-ok(!limitSign({ speedMs: 5, road: { speed: 13.9 }, mode: 'fiets' }).show, 'a bike has no sign');
-ok(limitSign({ speedMs: 100 / 3.6, road: { speed: 13.9 }, exempt: true }).state === 'ok', 'an exempt vehicle is never red');
-const lr = { t: 0 }; let calls = 0; const find = () => { calls++; return { speed: 8 }; };
+// #1460: the sign is the road's legal limit (roadrules.js: the tag, else the NL default), no longer the AI's class speed times 3.6
+const R50 = { cat: 'normal', type: 'tertiary', vmax: 50 };
+ok(limitKmh(R50) === 50 && limitKmh({ cat: 'normal', type: 'residential' }) === 30 && limitKmh({ cat: 'normal', type: 'residential', speed: 11 }) === 30 && limitKmh(null) === 0, 'sign number from the road');
+ok(limitKmh({ cat: 'cycle', type: 'cycleway' }) === 0 && limitKmh({ cat: 'normal', type: 'weird', speed: 2 }) === 0, 'a road without a believable limit shows no sign');
+ok(limitKmh({ cat: 'major', type: 'secondary' }, { builtUp: false }) === 80 && limitKmh({ cat: 'major', type: 'secondary' }, { builtUp: true }) === 50, 'the built-up area decides the default');
+ok(limitSign({ speedMs: 10, road: R50 }).state === 'ok', 'under the limit: ok');
+ok(limitSign({ speedMs: 70 / 3.6, road: R50 }).state === 'over', 'over the limit inside the margin: nobody fines yet');
+ok(limitSign({ speedMs: 100 / 3.6, road: R50 }).state === 'boete', 'over the margin: fine');
+ok(!limitSign({ speedMs: 5, road: R50, mode: 'fiets' }).show, 'a bike has no sign');
+ok(limitSign({ speedMs: 100 / 3.6, road: R50, exempt: true }).state === 'ok', 'an exempt vehicle is never red');
+const lr = { t: 0 }; let calls = 0; const find = () => { calls++; return R50; };
 limitRoad(lr, 0.1, find, 0, 0); limitRoad(lr, 0.1, find, 0, 0); ok(calls === 1, 'the road lookup runs four times a second');
 
 // B21: the exemption is the siren, not the car
@@ -27,7 +30,7 @@ ok(sirenExempt({ isPolice: true, sirenOn: true }) && !sirenExempt({ isPolice: tr
 ok(typeof exempt === 'function', 'exempt exported');
 
 // B2: a guest at the wheel is fined by the host's agent, once per pause, and pays himself
-const road = { type: 'primary', speed: 13.9, width: 6, pts: [[-50, 0], [500, 0]] };
+const road = { cat: 'major', type: 'primary', vmax: 50, speed: 13.9, width: 6, pts: [[-50, 0], [500, 0]] };
 const mk = () => {
   const car = { speed: 100 / 3.6, x: 30, y: 0, angle: 0, coopBestuurder: 2 };
   const sent = [];

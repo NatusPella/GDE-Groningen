@@ -20,6 +20,7 @@ import { verfBovenWater } from './waterlevels.js';
 import { geoJobExpired } from './roadbudget.js'; // #1007
 import { monumentRoadSurface } from './heritagearea.js';
 import { applyInteriorCut } from './interiorcut3d.js';
+import { markingPlan, CYC, cycleLaneWidth } from './roadrules.js'; // #1460: de markering volgens de wegcategorie (CROW)
 
 // Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the
 // shared wet-ground shader, mitred ribbons carrying road-space coordinates,
@@ -35,6 +36,8 @@ export const PAVED_MATS = [];
 const CITY_CENTRE = [100.63, 76.18];
 const KLINKER_RADIUS = 1500;
 const SIDEWALK_CATS = new Set(['major', 'normal', 'minor']);
+// #1460: een weg die OSM zonder trottoir kent (sidewalk=no, of een steeg die de gevels vult: road_streetspace.mjs) krijgt er geen
+const hasSidewalk = (r) => SIDEWALK_CATS.has(r.cat) && !((r.sw || 0) & 4);
 const CARRIAGE = new Set(['major', 'normal', 'minor']);
 const JUNCTION_DIP = -0.004;
 const KERB_H = 0.13;
@@ -311,7 +314,7 @@ export function roadSurfaceMaterials(r) {
   const net = ownNet(r);
   try {
     const layer = GROUND_LAYER[r.cat] ? r.cat : 'normal';
-    return { road: surfaceMaterial(layer, roadSurface(r)), sidewalk: SIDEWALK_CATS.has(r.cat) ? surfaceMaterial('sidewalk', 'tiles') : null };
+    return { road: surfaceMaterial(layer, roadSurface(r)), sidewalk: hasSidewalk(r) ? surfaceMaterial('sidewalk', 'tiles') : null };
   } finally {
     restoreNet(net);
   }
@@ -455,12 +458,23 @@ function inGreen(x, y) {
   return false;
 }
 
+// OSM surface -> the paving the shader has (asphalt, red klinkers for bricks and paving stones, grey for natural sett,
+// gravel for the unpaved ones); concrete reads as asphalt
+const SURFACE_TAG = {
+  asphalt: 'asphalt', concrete: 'asphalt', 'concrete:plates': 'asphalt', 'concrete:lanes': 'asphalt', paved: 'asphalt',
+  paving_stones: 'klinker_red', bricks: 'klinker_red', brick: 'klinker_red', clinker: 'klinker_red',
+  sett: 'klinker_grey', cobblestone: 'klinker_grey', unhewn_cobblestone: 'klinker_grey', 'cobblestone:flattened': 'klinker_grey',
+  gravel: 'gravel', fine_gravel: 'gravel', compacted: 'gravel', unpaved: 'gravel', dirt: 'gravel', ground: 'gravel', pebblestone: 'gravel', shells: 'gravel',
+};
 export function roadSurface(r) {
   if (r._surf) return r._surf;
   const mid = r.pts[Math.floor(r.pts.length / 2)];
   // een monumentgebied (heritagearea.js): klinkers en zandpad, nooit asfalt (en dus geen markeringen)
   const monument = monumentRoadSurface(r, mid);
   if (monument) { if (netMap) r._surf = monument; return monument; }
+  // #1460: het wegdek uit OSM (surface) waar de weg het kent; de loting hieronder alleen voor een weg zonder die tag
+  const tagged = r.surf && r.cat !== 'cycle' ? SURFACE_TAG[r.surf] : undefined;
+  if (tagged && (r.cat !== 'foot' || tagged !== 'asphalt')) { if (netMap) r._surf = tagged; return tagged; }
   const d = Math.hypot(mid[0] - CITY_CENTRE[0], mid[1] - CITY_CENTRE[1]);
   const h = roadHash(r);
   const inner = d < KLINKER_RADIUS;
@@ -586,7 +600,12 @@ function analyse(r) {
       const foot = o.cat === 'foot';
       if (!foot && !CARRIAGE.has(o.cat) && o.cat !== 'cycle') continue;
       const interior = oi > 0 && oi < o.pts.length - 1;
-      if (foot && interior && CARRIAGE.has(r.cat) && r.cat !== 'minor') rs.crossings.push({ s: s[i], zebra: true });
+      // #1460: een zebra alleen waar OSM er een kent (highway=crossing zebra/marked/uncontrolled) als die gegevens er zijn; zonder
+      // gegevens (de stad houdt haar eigen lijsten) de oude regel: elk voetpad over een rijbaan die geen minor is
+      if (foot && interior && CARRIAGE.has(r.cat)) {
+        const k = mappedCrossing(pts[i][0], pts[i][1]);
+        if (k === 'zebra' || (k === null && r.cat !== 'minor')) rs.crossings.push({ s: s[i], zebra: true });
+      }
       const dirs = [];
       if (oi > 0) dirs.push(dirAt(o.pts, oi, -1));
       if (oi < o.pts.length - 1) dirs.push(dirAt(o.pts, oi, 1));
@@ -1204,6 +1223,25 @@ function sidewalkGeometry(r) {
 
 // ---------------------------------------------------------------- markings
 
+// The mapped pedestrian crossing at (x, y) (streetfurniture.js mappedSignsFromOsm, k 'crossing', v zebra / marked /
+// uncontrolled: in NL all three are a zebra): 'zebra' within ZEBRA_SNAP m, 'none' where the map has crossings round here
+// but not this one (an unmarked crossing), null where it has none at all (no data: the old rule holds).
+const ZEBRA_SNAP = 5, CROSSING_DATA_R = 250;
+export function mappedCrossingIn(grid, x, y) {
+  if (!grid || !grid.query) return null;
+  let data = false;
+  for (const m of grid.query(x - CROSSING_DATA_R, y - CROSSING_DATA_R, x + CROSSING_DATA_R, y + CROSSING_DATA_R)) {
+    if (m.k !== 'crossing' || !m.pts || !m.pts.length) continue;
+    data = true;
+    const p = m.pts[0];
+    if (Math.abs(p[0] - x) <= ZEBRA_SNAP && Math.abs(p[1] - y) <= ZEBRA_SNAP && Math.hypot(p[0] - x, p[1] - y) <= ZEBRA_SNAP) return 'zebra';
+  }
+  return data ? 'none' : null;
+}
+function mappedCrossing(x, y) {
+  return netMap ? mappedCrossingIn(netMap.furnitureGrid, x, y) : null;
+}
+
 function markBuf() { return { pos: [], nrm: [], uv: [], idx: [] }; }
 
 // Paint that lies over other paint in one marking mesh sits a few mm higher
@@ -1468,6 +1506,38 @@ function turnArrows(r, rs, M, a, b) {
   }
 }
 
+// The marking of a road's category (roadrules.js markingPlan): edge lines solid (GOW 80, stroomweg) or dashed (ETW 60),
+// the centre line double (GOW 80) or dashed (GOW 50), the lane lines, red cycle lanes with their dashed line and red
+// suggestion strips. Right of travel along pts is +off (lanes.js).
+function nlMarkings(r, rs, M, a, b, lay, plan) {
+  const hw = rs.hw;
+  const clipped = r.cat === 'major';
+  const cyc = r.cyc || 0;
+  const cw = cycleLaneWidth(r);
+  const strip = [0, 0];
+  for (const [side, bit, k] of [[1, CYC.LANE_R, 0], [-1, CYC.LANE_L, 1]]) {
+    const lane = cyc & bit, sugg = plan.suggest;
+    if (!lane && !sugg) continue;
+    strip[k] = cw;
+    if (sideCut(r, rs, k)) continue;
+    const mid = side * (hw - 0.1 - cw / 2);
+    if (plan.red) stripAlong(r, rs, M, a, b, mid, cw / 2, UV_RED);
+    // a fietsstrook has its dashed line (1 m on 1 m); a suggestion strip only its red
+    if (lane) dashes(r, rs, M, a, b, side * (hw - 0.1 - cw), 0.05, 1, 1);
+    if (lane && detail) for (let s = a + 5; s < b - 3; s += 60) decal(r, rs, M, s, mid, 1.5, 0.75, UV_BIKE);
+  }
+  for (const [side, k] of [[1, 0], [-1, 1]]) {
+    if (!plan.edge || sideCut(r, rs, k)) continue;
+    const off = side * (hw - 0.35 - (strip[k] && plan.edge === 'dashed' ? strip[k] - 0.25 : 0));
+    if (plan.edge === 'solid') (clipped ? stripClipped : stripAlong)(r, rs, M, a, b, off, 0.075);
+    else dashes(r, rs, M, a, b, off, 0.06, 3, 3);
+  }
+  const div = lay.divider || 0;
+  if (plan.centre === 'double') { stripAlong(r, rs, M, a, b, div + 0.15, 0.05); stripAlong(r, rs, M, a, b, div - 0.15, 0.05); }
+  else if (plan.centre === 'dashed') dashes(r, rs, M, a, b, div, 0.05, 3, 6);
+  if (plan.lanes) laneLineDashes(r, rs, M, a, b, lay, clipped, 3, plan.cat === 'gow50' ? 6 : 9, 0.06);
+}
+
 function markingGeometry(r) {
   const rs = analyse(r);
   const surf = roadSurface(r);
@@ -1478,7 +1548,13 @@ function markingGeometry(r) {
   const lay = laneLayout(r);
   const lanes = lay.n;
 
-  if (asphalt && b > a) {
+  // #1460: a road that knows its built-up area (the world builder's kom) gets the marking of its category (roadrules.js
+  // markingPlan, CROW); an older world without it keeps the rule below
+  const plan = r.kom === 0 || r.kom === 1 ? markingPlan(r) : null;
+  if (asphalt && b > a && plan && plan.cat) {
+    nlMarkings(r, rs, M, a, b, lay, plan);
+    if (detail && (r.turnFwd || r.turnBwd) && (r.cat === 'major' || r.cat === 'normal')) turnArrows(r, rs, M, a, b);
+  } else if (asphalt && b > a) {
     if (r.cat === 'major') {
       // (no edge line on a side cut back at the quay or against the other carriageway)
       if (!sideCut(r, rs, 0)) stripClipped(r, rs, M, a, b, hw - 0.35, 0.075);
@@ -1591,7 +1667,7 @@ export function roadSurfaceGeometries(r, det = detail) {
   try {
     const surf = roadSurface(r);
     return {
-      sidewalk: SIDEWALK_CATS.has(r.cat) ? sidewalkGeometry(r) : null,
+      sidewalk: hasSidewalk(r) ? sidewalkGeometry(r) : null,
       road: ribbonGeometry(r, r.width / 2, surf === 'tiles' || surf === 'gravel' ? 0 : r.width),
       mark: markingGeometry(r),
     };
@@ -1730,7 +1806,7 @@ function roadGroup(r) {
   const group = new THREE.Group();
   const surf = roadSurface(r);
 
-  if (SIDEWALK_CATS.has(r.cat)) {
+  if (hasSidewalk(r)) {
     if (!r._geoSidewalk) r._geoSidewalk = sidewalkGeometry(r);
     const sidewalk = new THREE.Mesh(r._geoSidewalk, surfaceMaterial('sidewalk', 'tiles'));
     sidewalk.position.y = STREET_LIFT.sidewalk;

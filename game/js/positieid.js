@@ -5,7 +5,7 @@
 // Puur (geen THREE, geen DOM, geen opslag): scripts/positieid_test.mjs. Samen spelen: de wereld is van wie het spel opende, maar het id
 // hangt alleen van de plek af, dus host en gast komen op hetzelfde id uit zonder iets te sturen.
 export const POS_GRID = 0.5; // meter
-const KIND = { shop: 's', garage: 'g', cafe: 'c', kit: 'k', koe: 'o', building: 'b' };
+const KIND = { shop: 's', garage: 'g', cafe: 'c', kit: 'k', koe: 'o', building: 'b', brug: 'r' }; // brug: een wegrij van bridge_fixes.json (bridgefixes.js, #1712)
 export const idKinds = () => Object.keys(KIND);
 const q = (v) => Math.round(v / POS_GRID);
 const b36 = (n) => (n < 0 ? '-' : '') + Math.abs(n).toString(36);

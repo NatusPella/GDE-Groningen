@@ -2970,8 +2970,8 @@
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
   },
   {
-   "glob": "roadsignrules",
-   "reden": "Pure plaatsregel (roadsignrules.js) voor snelheids-, verboden-in-te-rijden-, eenrichtings- en zebraborden uit de kaartdata: een wereldfeit, voor host en gast gelijk (zelfde kaart, zelfde regel); geen toestand, beloning of bericht."
+   "glob": "roadsigns/*",
+   "reden": "De verkeersborden (roadsigns/: catalogus volgens het RVV 1990, tekenen, plaatsing uit het wegennet, de 3D-borden): een wereldfeit, puur en deterministisch uit de kaart; elke speler (host en gast) rekent dezelfde borden uit dezelfde kaart, er gaat niets over het net. De limiet op een bord komt uit speedlimit.js legalLimitKmh, dezelfde bron als de AI en de boete (roadsigns_placement_test.mjs, roadfurniture_test.mjs)."
   },
   {
    "glob": "boardfocus",

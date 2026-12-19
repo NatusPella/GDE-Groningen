@@ -147,50 +147,43 @@ else {
   console.log('  links van de rijrichting (niet-eenrichting): ' + wrongSide);
   ok(wrongSide <= poles.length * 0.02, 'stoplichtpalen staan rechts van de rijrichting (links hooguit 2 procent, alleen waar rechts geblokkeerd is)', wrongSide + ' van ' + poles.length);
   ok(onRoad === 0, 'geen stoplichtpaal op de eigen rijbaan', String(onRoad));
-  // B1 (voorrangsweg): rechts van het aankomende verkeer, naast de rijbaan, op elke voorrangsweg bij een voorrangskruising
+  // De verkeersborden (roadsigns/placement.js, docs/VERKEERSBORDEN.md): een bekende RVV-code, niet op een rijbaan, rechts van het
+  // verkeer dat het bord leest en buiten de rijbaan van zijn eigen weg; een snelheidsbord toont de limiet van speedlimit.js
   const { yieldArms } = await import('../game/js/junctions.js');
-  const { priorityBoardSpots } = await import('../game/js/streetclutter.js');
-  let spots = 0, bad = 0;
-  for (const yv of yieldArms(wmap)) {
-    if (yv.roundabout) continue;
-    for (const sp of priorityBoardSpots(yv)) {
-      spots++;
-      // het verkeer rijdt naar de knoop, dus tegen de armrichting in: rechts van dat verkeer is de linkernormaal (uy, -ux) van de arm
-      const o = sp.arm;
-      const rel = (sp.x - yv.node.x) * o.uy + (sp.y - yv.node.y) * -o.ux;
-      if (rel < (sp.road.width || 6) / 2) bad++;
-    }
-  }
-  ok(spots > 50, 'de stad heeft B1-borden op voorrangswegen', String(spots));
-  ok(bad === 0, 'elk B1-bord staat naast de rijbaan, rechts van het aankomende verkeer', String(bad));
-  // De overige borden (roadsignrules.js): type bij de weg, rechts van het verkeer, naast de rijbaan, gericht naar het verkeer
-  const R = await import('../game/js/roadsignrules.js');
-  const signs = R.roadSignSpots(wmap);
+  const PL = await import('../game/js/roadsigns/placement.js');
+  const { SIGN_INDEX } = await import('../game/js/roadsigns/catalog.js');
+  const { legalLimitKmh } = await import('../game/js/speedlimit.js');
+  const signs = PL.roadSignsForMap(wmap);
   const cnt = {};
-  for (const sp of signs) cnt[sp.kind] = (cnt[sp.kind] || 0) + 1;
-  for (const k of R.SIGN_KINDS) ok((cnt[k] || 0) > 0, 'de stad heeft borden van het type ' + k, String(cnt[k] || 0));
-  ok(signs.every((sp) => R.SIGN_KINDS.includes(sp.kind)), 'elk bord heeft een bekend type');
-  let badSide = 0, badFace = 0, onRd = 0, badType = 0;
+  for (const sp of signs) cnt[sp.id] = (cnt[sp.id] || 0) + 1;
+  for (const k of ['B1', 'B6', 'C2', 'C3', 'L2', 'D1', 'A1-30-ZB', 'A2-30-ZE']) ok((cnt[k] || 0) > 0, 'de wereld heeft borden ' + k, String(cnt[k] || 0));
+  ok(signs.every((sp) => SIGN_INDEX.has(sp.id)), 'elk bord heeft een code uit de catalogus');
+  let badSide = 0, onRd = 0, badType = 0;
   for (const sp of signs) {
-    if (R.onCarriageway(wmap, sp.x, sp.y, 0.2)) onRd++;
-    // het bord kijkt naar het verkeer: het verkeer rijdt tegen de bordnormaal in; rechts van dat verkeer is (-uy, ux) met u = -(cos, sin) van de normaal
-    const ux = -Math.cos(sp.angle), uy = -Math.sin(sp.angle);
-    const road = sp.road;
-    let ax, ay, hw = (road.width || 6) / 2;
-    if (sp.kind === 'zebra') { ax = sp.arm.node[0]; ay = sp.arm.node[1]; } else { ax = sp.arm.road.pts[sp.arm.idx][0]; ay = sp.arm.road.pts[sp.arm.idx][1]; }
-    // de dwarsafstand van het bord tot de wegas door het ankerpunt, gemeten rechts van het verkeer
-    const lat = (sp.x - ax) * -uy + (sp.y - ay) * ux;
-    if (lat < hw) badSide++;
-    if (sp.kind.startsWith('speed')) {
-      const L = R.speedLimitKmh(wmap, road, sp.arm.road.pts[sp.arm.idx][0] + sp.arm.ux * 25, sp.arm.road.pts[sp.arm.idx][1] + sp.arm.uy * 25);
-      if ('speed' + L !== sp.kind) badType++;
+    if (sp.stacked) continue;
+    if (PL.onCarriageway(wmap, sp.x, sp.y, 0.2)) onRd++;
+    // het verkeer rijdt tegen de bordnormaal in; rechts van dat verkeer is (sin a, -cos a)
+    const rx = Math.sin(sp.a), ry = -Math.cos(sp.a);
+    let best = Infinity, bx = 0, by = 0;
+    const P = sp.road.pts || [];
+    for (let k = 0; k < P.length - 1; k++) {
+      const ax = P[k][0], ay = P[k][1], dx = P[k + 1][0] - ax, dy = P[k + 1][1] - ay, l2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((sp.x - ax) * dx + (sp.y - ay) * dy) / l2)), qx = ax + dx * t, qy = ay + dy * t, d = Math.hypot(sp.x - qx, sp.y - qy);
+      if (d < best) { best = d; bx = qx; by = qy; }
     }
-    if (sp.kind === 'noentry' || sp.kind === 'oneway') { if (!road.oneway || road.type === 'service') badType++; }
-    if (sp.kind === 'zebra' && !(road.cat === 'normal' || road.cat === 'major')) badType++;
+    if (P.length > 1 && ((sp.x - bx) * rx + (sp.y - by) * ry < 0 || best < (sp.road.width || 6) / 2)) badSide++;
+    const m = /^A1-(\d+)$/.exec(sp.id);
+    if (m && sp.rule === 'wissel') {
+      // het bord geldt vanaf het bord: de limiet 25 m verder op dezelfde weg
+      const L = legalLimitKmh(sp.road, sp.x - Math.cos(sp.a) * 25, sp.y - Math.sin(sp.a) * 25);
+      if (L !== Number(m[1])) badType++;
+    }
+    if ((sp.id === 'C2' || sp.id === 'C3') && !sp.road.oneway) badType++;
+    if (sp.id === 'L2' && !(sp.road.cat === 'normal' || sp.road.cat === 'major')) badType++;
   }
   ok(onRd === 0, 'geen bord op een rijbaan', String(onRd));
-  ok(badSide === 0, 'elk bord staat rechts van het verkeer en buiten de rijbaan van zijn weg', String(badSide));
-  ok(badType === 0, 'elk bord heeft het type dat bij de weg hoort (snelheid volgt het wegtype, eenrichting alleen op eenrichtingswegen, zebra op hoofdwegen)', String(badType));
+  ok(badSide <= signs.length * 0.01, 'een bord staat rechts van het verkeer en buiten de rijbaan van zijn weg (bochten: hooguit 1 procent)', badSide + ' van ' + signs.length);
+  ok(badType === 0, 'elk bord past bij de weg (snelheid = speedlimit.js, eenrichting op eenrichtingswegen, zebra op hoofdwegen)', String(badType));
   const stops = yieldArms(wmap).filter((y) => y.stop);
   ok(stops.length > 0 && stops.every((y) => y.node.arms.length >= 4 && y.rank <= 2), 'stopborden alleen op een vierarmige kruising op een erftoegangsweg', String(stops.length));
   console.log(`  (${poles.length} palen, ${crossings.length} overwegen op de echte kaart)`);
