@@ -1,0 +1,117 @@
+// Het reliëf zoals het standaard in de tegels komt (#269, docs/TERREIN-STANDAARD.md): het AHN-reliëf (relief.mjs) overal, behalve
+// onder en rond de kunstwerken en langs het water. Daar zakt het zacht naar 0, de vlakke wereld waarop de hoogteprofielen (z) van
+// bruggen, viaducten, tunnels, opritten en spoorbruggen zijn opgelost. Zo hoeft geen profiel over het terrein opnieuw te worden
+// opgelost (het tweede profiel zt bleef bij knopen van dekken met een andere basis haperen), en ligt het water op zijn vaste peil met
+// een oever die van het water weg omhoog loopt (geen badkuip, geen kier tussen water en grond).
+//   - een kunstwerk: elk stuk weg of spoor met een profiel dat ergens van 0 afwijkt, en elke brug of tunnel: tot STRUCT_IN m buiten
+//     de halve breedte vlak, daarna zacht (smoothstep) tot het volle reliëf op STRUCT_OUT m;
+//   - water: in het water vlak (anders stond je midden in een meer op een onzichtbare grond), vanaf de randen van de waterveelhoeken
+//     vlak tot WATER_IN m, vol reliëf op WATER_OUT m.
+// Zuiver en deterministisch (alleen de tegeldata): iedere speler, ook bij Samen spelen, ziet hetzelfde reliëf.
+import { decodeTerrainRaster, encodeTerrainRaster } from '../../game/js/terrainraster.js';
+
+export const MASK = Object.freeze({ STRUCT_IN: 12, STRUCT_OUT: 60, WATER_IN: 1, WATER_OUT: 12, PROFILE_MIN: 0.02 });
+const BUCKET = 64;
+
+const profiled = (z, i) => Math.abs(z[i] || 0) >= MASK.PROFILE_MIN;
+
+// The pieces the relief keeps away from: [{ ax, ay, bx, by, hw, in, out }]
+export function maskSegments({ roads = [], rails = [], water = [] } = {}) {
+  const out = [];
+  for (const r of [...roads, ...rails]) {
+    if (!r || !r.pts || r.pts.length < 2) continue;
+    const deck = !!(r.bridge || r.tunnel);
+    const z = r.z && r.z.length === r.pts.length ? r.z : null;
+    if (!deck && !(z && z.some((v) => Math.abs(v) >= MASK.PROFILE_MIN))) continue;
+    const hw = (Number(r.width) || (r.cat === 'rail' || rails.includes(r) ? 4 : 6)) / 2;
+    for (let i = 0; i + 1 < r.pts.length; i++) {
+      if (!deck && !(profiled(z, i) || profiled(z, i + 1))) continue;
+      out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw, in: MASK.STRUCT_IN, out: MASK.STRUCT_OUT });
+    }
+  }
+  for (const w of water) {
+    const P = w && w.pts;
+    if (!P || P.length < 3) continue;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of P) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    out.push({ poly: P, box: [x0, y0, x1, y1] });
+    for (let i = 0; i + 1 < P.length; i++) out.push({ ax: P[i][0], ay: P[i][1], bx: P[i + 1][0], by: P[i + 1][1], hw: 0, in: MASK.WATER_IN, out: MASK.WATER_OUT });
+  }
+  return out;
+}
+
+// A bucket index over the pieces, by their reach (half width + out)
+export function maskIndex(segs) {
+  const cells = new Map();
+  for (const s of segs) {
+    if (s.poly) {
+      for (let i = Math.floor(s.box[0] / BUCKET); i <= Math.floor(s.box[2] / BUCKET); i++) for (let j = Math.floor(s.box[1] / BUCKET); j <= Math.floor(s.box[3] / BUCKET); j++) {
+        const k = i * 100003 + j;
+        let l = cells.get(k);
+        if (!l) cells.set(k, (l = []));
+        l.push(s);
+      }
+      continue;
+    }
+    const r = s.hw + s.out;
+    const i0 = Math.floor((Math.min(s.ax, s.bx) - r) / BUCKET), i1 = Math.floor((Math.max(s.ax, s.bx) + r) / BUCKET);
+    const j0 = Math.floor((Math.min(s.ay, s.by) - r) / BUCKET), j1 = Math.floor((Math.max(s.ay, s.by) + r) / BUCKET);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = i * 100003 + j;
+      let l = cells.get(k);
+      if (!l) cells.set(k, (l = []));
+      l.push(s);
+    }
+  }
+  return cells;
+}
+
+function inside(x, y, P) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+  return c;
+}
+
+const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+// The weight of the relief at (x, y): 0 on and next to a structure or the water, 1 away from them
+export function maskWeight(index, x, y) {
+  const l = index.get(Math.floor(x / BUCKET) * 100003 + Math.floor(y / BUCKET));
+  if (!l) return 1;
+  let w = 1;
+  for (const s of l) {
+    if (s.poly) {
+      if (x >= s.box[0] && x <= s.box[2] && y >= s.box[1] && y <= s.box[3] && inside(x, y, s.poly)) return 0;
+      continue;
+    }
+    const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy;
+    const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (y - s.ay) * dy) / l2)) : 0;
+    const d = Math.hypot(x - s.ax - dx * t, y - s.ay - dy * t) - s.hw;
+    if (d >= s.out) continue;
+    const v = smooth((d - s.in) / (s.out - s.in));
+    if (v < w) { w = v; if (w === 0) return 0; }
+  }
+  return w;
+}
+
+// Relief rasters (tile key -> encoded raster) with the mask applied: the same cells, a new Map. `stats` counts the cells that were lowered.
+export function maskReliefRasters(rasters, segs, stats = null) {
+  const index = maskIndex(segs);
+  const out = new Map();
+  let lowered = 0, cells = 0;
+  for (const [k, raw] of rasters) {
+    const R = decodeTerrainRaster(raw);
+    const values = new Array(R.w * R.h);
+    for (let j = 0; j < R.h; j++) for (let i = 0; i < R.w; i++) {
+      const v = R.z[j * R.w + i];
+      cells++;
+      if (!Number.isFinite(v) || v === 0) { values[j * R.w + i] = v; continue; }
+      const w = maskWeight(index, R.x0 + (i + 0.5) * R.cell, R.y0 + (j + 0.5) * R.cell);
+      if (w < 1) lowered++;
+      values[j * R.w + i] = v * w;
+    }
+    out.set(k, encodeTerrainRaster({ x0: R.x0, y0: R.y0, cell: R.cell, w: R.w, h: R.h, values }));
+  }
+  if (stats) { stats.cells = (stats.cells || 0) + cells; stats.lowered = (stats.lowered || 0) + lowered; }
+  return out;
+}

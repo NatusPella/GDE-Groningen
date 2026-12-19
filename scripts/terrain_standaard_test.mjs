@@ -1,0 +1,110 @@
+// Het AHN-reliëf als standaard (#269, docs/TERREIN-STANDAARD.md):
+//   node scripts/terrain_standaard_test.mjs
+// - de schakelaar: zonder ?terrain 'auto' (standaard aan), ?terrain=0 en ?perfoff=terrain zetten het uit, ?terrain dwingt het af; de
+//   instelling Terreinreliëf staat standaard aan en zet de standaard uit (niet een expliciete ?terrain);
+// - tileworld.js terrainMode: 'auto' is alleen aan in een wereld met het standaardreliëf (meta reliefMask), die de vlakke profielen houdt;
+//   een oudere wereld blijft standaard vlak;
+// - het masker (scripts/world/reliefmask.mjs): vlak onder en rond een kunstwerk en langs het water, vol reliëf ervan weg, deterministisch;
+// - een tegelwereld met het standaardreliëf: aan, de wegen houden hun vlakke profiel, de grond volgt het reliëf, geen NaN;
+//   zonder AHN-data (geen RASTER-sectie) blijft alles vlak;
+// - saves: de instelling hoort niet bij de save en een save heeft geen hoogtes.
+import './node3d.mjs';
+import fs from 'node:fs';
+
+const DF = await import('../game/js/devflags.js');
+const TW = await import('../game/js/tileworld.js');
+const T = await import('../game/js/terrainraster.js');
+const G = await import('../game/js/gdt.js');
+const RM = await import('./world/reliefmask.mjs');
+const S = await import('../game/js/settings.js');
+
+let n = 0, fails = 0;
+const ok = (cond, name, info = '') => { n++; if (!cond) { fails++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
+const q = (s) => new URLSearchParams(s);
+
+// ------------------------------------------------------------------ the switch
+ok(DF.terrainFlag(q('')) === 'auto', 'without ?terrain the relief is the standard (auto)');
+ok(DF.terrainFlag(q('?terrain')) === true && DF.terrainFlag(q('?terrain=1')) === true, '?terrain forces it on');
+ok(DF.terrainFlag(q('?terrain=0')) === false && DF.terrainFlag(q('?terrain=uit')) === false, '?terrain=0 switches it off');
+ok(DF.terrainFlag(q('?perfoff=terrain')) === false && DF.terrainFlag(q('?perfoff=schaduw+terrain')) === false, '?perfoff=terrain switches it off');
+ok(DF.terrainFlag(q('?perfoff=schaduw')) === 'auto', 'another perfoff leaves it');
+ok(DF.FLAGS.terrain === 'auto', 'the flag in a run without a query is the standard');
+ok(S.getSettings().terrainRelief === true, 'the setting Terreinreliëf is on by default');
+ok(DF.terrainChoice('auto', { terrainRelief: false }) === false && DF.terrainChoice('auto', { terrainRelief: true }) === 'auto', 'the setting switches the standard off');
+ok(DF.terrainChoice(true, { terrainRelief: false }) === true && DF.terrainChoice(false, { terrainRelief: true }) === false, 'an explicit ?terrain wins over the setting');
+
+// ------------------------------------------------------------------ terrainMode
+{
+  const m = TW.terrainMode;
+  ok(JSON.stringify(m('auto', { reliefMask: 1 })) === '{"on":true,"zt":false}', 'auto in a world with the standard relief: on, flat profiles');
+  ok(JSON.stringify(m('auto', {})) === '{"on":false,"zt":false}', 'auto in an older world: flat as before');
+  ok(JSON.stringify(m(true, {})) === '{"on":true,"zt":true}', '?terrain in an older world: on with the terrain profiles');
+  ok(JSON.stringify(m(true, { reliefMask: 1 })) === '{"on":true,"zt":false}', '?terrain in a world with the standard relief: the flat profiles');
+  ok(JSON.stringify(m(false, { reliefMask: 1 })) === '{"on":false,"zt":false}', 'off is off');
+}
+
+// ------------------------------------------------------------------ the mask
+// a raster of 20 x 20 cells of 10 m with 3 m of relief everywhere, a bridge along y = 100 and a pond in the corner
+const cell = 10, w = 20, h = 20;
+const raster = () => T.encodeTerrainRaster({ x0: 0, y0: 0, cell, w, h, values: new Array(w * h).fill(3) });
+const bridge = { pts: [[0, 100], [200, 100]], z: [0.5, 0.5], bridge: true, width: 8 };
+const street = { pts: [[0, 30], [200, 30]], z: [0, 0], width: 6 };
+const pond = { pts: [[150, 150], [200, 150], [200, 200], [150, 200], [150, 150]] };
+const segs = RM.maskSegments({ roads: [bridge, street], water: [pond] });
+ok(segs.length === 1 + 1 + 4, 'a bridge and the edges of the water are pieces; a street without a profile is none', segs.length);
+const st = {};
+const masked = RM.maskReliefRasters(new Map([['k', raster()]]), segs, st);
+const F = new T.TerrainField();
+F.add('k', masked.get('k'));
+ok(F.at(100, 100) === 0 && F.at(100, 112) === 0, 'flat on and next to the bridge', `${F.at(100, 100)} ${F.at(100, 112)}`);
+ok(Math.abs(F.at(55, 25) - 3) < 1e-6, 'the full relief away from it (the street without a profile follows the relief)', F.at(55, 25));
+const mid = F.at(100, 100 - 4 - 12 - 24);
+ok(mid > 0.3 && mid < 2.7, 'a soft slope in between', mid);
+ok(F.at(175, 175) === 0 && F.at(145, 175) < 3, 'the water lies at its level and the bank rises from it', `${F.at(175, 175)} ${F.at(145, 175)}`);
+ok(F.at(120, 175) === 3 || Math.abs(F.at(120, 175) - 3) < 1e-6, 'the relief is back a few cells from the water', F.at(120, 175));
+ok(st.cells === w * h && st.lowered > 0, 'the mask counts its cells', JSON.stringify(st));
+const again = RM.maskReliefRasters(new Map([['k', raster()]]), RM.maskSegments({ roads: [bridge, street], water: [pond] }));
+ok(Buffer.from(again.get('k').data).equals(Buffer.from(masked.get('k').data)), 'deterministic: the same tiles give the same relief (every player sees the same)');
+let finite = true;
+for (let x = -5; x <= 205; x += 7) for (let y = -5; y <= 205; y += 7) if (!Number.isFinite(F.at(x, y))) finite = false;
+ok(finite, 'no NaN in the masked field');
+
+// ------------------------------------------------------------------ a tile world with the standard relief
+{
+  const road = (gid, y, extra = {}) => ({ gid, pts: [[10, y], [60, y], [110, y]], cat: 'normal', type: 'residential', width: 6, lanes: 2, ...extra });
+  const rows = () => [road(0, 30), road(1, 100, { bridge: true })];
+  const heights = [{ gid: 1, z: [0, 2, 0], st: [1, 1], ly: [1, 1], pnet: 0, zt: [0, -1, 0], stt: [1, 1] }];
+  const mk = (meta, withRaster, terrain) => {
+    const sections = [{ type: G.SECTION.ROADS, rows: rows() }, { type: G.SECTION.HEIGHTS, rows: structuredClone(heights) }];
+    if (withRaster) sections.push({ type: G.SECTION.RASTER, raster: masked.get('k') });
+    const global = { sections: [{ type: G.SECTION.META, json: { counts: { roads: 2 }, meta: { bounds: [-50, -50, 250, 250] }, ...meta } }] };
+    return TW.TileWorld.fromTiles(global, [{ i: 0, j: 0, sections }], { terrain });
+  };
+  const std = mk({ reliefMask: 1 }, true, 'auto');
+  ok(std.terrainOn === true && std.reliefMask === true, 'a world with the standard relief has it on by default');
+  ok(JSON.stringify(std.roads[1].z) === '[0,2,0]', 'its bridge keeps the flat profile (not zt)', JSON.stringify(std.roads[1].z));
+  const g = std.groundHeightAt(60, 30, 0);
+  ok(Math.abs(g - std.terrainAt(60, 30)) < 0.05 && g > 2, 'the street without a profile lies on the relief', g);
+  const b = std.groundHeightAt(60, 100, 2.5);
+  ok(Math.abs(b - 2) < 0.3, 'the bridge stands at its flat height (the relief under it is 0)', b);
+  const old = mk({}, true, 'auto');
+  ok(old.terrainOn === false && old.groundHeightAt(60, 30, 0) === 0, 'an older world stays flat by default');
+  const off = mk({ reliefMask: 1 }, true, false);
+  ok(off.terrainOn === false && off.groundHeightAt(60, 30, 0) === 0, 'switched off the world is flat');
+  const noAhn = mk({}, false, 'auto');
+  const noAhnForced = mk({}, false, true);
+  ok(noAhn.groundHeightAt(60, 30, 0) === 0 && noAhnForced.groundHeightAt(60, 30, 0) === 0 && noAhnForced.terrain.size === 0, 'without AHN data (no raster) everything stays flat, also forced');
+  let nan = false;
+  for (let x = 0; x <= 200; x += 9) for (let y = 0; y <= 200; y += 9) { const z = std.groundHeightAt(x, y, 1); if (!Number.isFinite(z)) nan = true; }
+  ok(!nan, 'no NaN in the height query of the standard world');
+}
+
+// ------------------------------------------------------------------ saves
+{
+  const save = fs.readFileSync(new URL('../game/js/savegame.js', import.meta.url), 'utf8');
+  ok(!/terrainRelief/.test(save), 'the setting is not part of the save');
+  ok(/p\.z = map\.terrainOn \? map\.terrainAt\(sx, sy\) : 0/.test(save), 'a loaded save puts the player on the ground under the spot (a save holds no heights)');
+}
+
+console.log(`${n - fails}/${n} terrain standard checks passed`);
+process.exit(fails ? 1 : 0);

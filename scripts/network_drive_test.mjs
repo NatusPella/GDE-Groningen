@@ -22,12 +22,23 @@ const { loadCityData } = await import('./lib/loadworld.mjs');
 const data = await loadCityData();
 // --terrain: the drive over the AHN terrain, as with ?terrain in the game (#78): with the terrain profiles of the roads (zt, #269);
 // --zflat leaves the flat profiles on the terrain (the situation before zt)
+// --veilig (#269, the standard): the relief as the tiles carry it by default (scripts/world/reliefmask.mjs: flat under and round the
+// structures and along the water), with the flat profiles (z), no terrain profiles
 const onTerrain = process.argv.includes('--terrain');
+const safe = onTerrain && process.argv.includes('--veilig');
 const TM = onTerrain ? await import('./world/terrain.mjs') : null;
-if (onTerrain && !process.argv.includes('--zflat')) console.log(`(terrain profiles on ${TM.useTerrainProfiles(data.roads)} roads)`);
+if (onTerrain && !safe && !process.argv.includes('--zflat')) console.log(`(terrain profiles on ${TM.useTerrainProfiles(data.roads)} roads)`);
 const map = new GameMap(data);
 if (onTerrain) {
-  map.terrain = TM.loadTerrainField();
+  if (safe) {
+    const RM = await import('./world/reliefmask.mjs');
+    const { TerrainField } = await import('../game/js/terrainraster.js');
+    const st = {};
+    const masked = RM.maskReliefRasters(TM.loadReliefRasters(), RM.maskSegments({ roads: data.roads, rails: data.rails || [], water: data.water || [] }), st);
+    map.terrain = new TerrainField();
+    for (const [k, r] of masked) map.terrain.add(k, r);
+    console.log(`(relief masked round the structures and the water: ${st.lowered} of ${st.cells} cells)`);
+  } else map.terrain = TM.loadTerrainField();
   map.terrainOn = true;
   console.log(`(terrain on: ${map.terrain.size || 0} rasters)`);
 }

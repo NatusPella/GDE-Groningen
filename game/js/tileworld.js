@@ -155,6 +155,15 @@ function attachProfiles(tile, roadOf, terrain = false) {
   if (bridgeFixPlaceCount() && !terrain) for (const s of tile.sections) if (s.type === SECTION.ROADS) for (const { gid } of rowsOf('roads', s)) { const r = roadOf(gid); if (r && !r.zAttached && !r.bridgeFixed) applyBridgeFix(r, gid); }
 }
 
+// How the world reads the relief (#269, docs/TERREIN-STANDAARD.md): { on: the ground and the heights follow the relief, zt: the roads take
+// their terrain profiles }. 'auto' is the standard: on only in a world that carries the standard relief (info.reliefMask); true forces
+// it on (an older world then needs the terrain profiles); false keeps the world flat.
+export function terrainMode(terrain, info = {}) {
+  const masked = !!(info && info.reliefMask);
+  const on = terrain === 'auto' ? masked : !!terrain;
+  return { on, zt: on && !masked };
+}
+
 function boundsOfObj(kind, o) {
   if (kind === 'trees') return [o[0], o[1], o[0], o[1]];
   return polygonBounds(o.pts);
@@ -235,7 +244,11 @@ export class TileWorld extends GameMap {
       if (sparseKinds.has(kind)) continue;
       for (let i = 0; i < arrays[kind].length; i++) if (!arrays[kind][i]) throw new Error(`tiles lack ${kind} ${i}: the pinned set is not the whole map`);
     }
-    for (const tile of tiles) attachProfiles(tile, (gid) => arrays.roads[gid], terrain);
+    // #269: terrain is true (?terrain), 'auto' (the standard: on where the world carries the standard relief) or false. A world whose
+    // relief is flat under and round the structures (info.reliefMask, scripts/world/reliefmask.mjs) keeps the flat profiles; an older
+    // world with the full relief reads the terrain profiles (zt) with ?terrain
+    const { on: terrainOn, zt: terrainZt } = terrainMode(terrain, info);
+    for (const tile of tiles) attachProfiles(tile, (gid) => arrays.roads[gid], terrainZt);
     // the AHN terrain of the tiles that carry one (terrainraster.js); flat elsewhere
     const terrainField = new TerrainField();
     for (const tile of tiles) for (const s of tile.sections) if (s.type === SECTION.RASTER) terrainField.add(`${tile.i},${tile.j}`, s.raster);
@@ -252,7 +265,7 @@ export class TileWorld extends GameMap {
       sparse: sparseKinds,
       stations: info.stations, levelCrossings: info.levelCrossings, railRoutes: info.railRoutes, railLifts: info.railLifts, perrons: info.perrons,
       dryCrossings: info.dryCrossings, clippedWays: clipped,
-      terrain: terrainField, terrainOn: terrain,
+      terrain: terrainField, terrainOn,
     });
     map._res = res;
     // de eigen gebouwen van de stad (gid onder OVERLAY_GID0): door de stadsbouw gekeurd, zie cityRow hieronder
@@ -292,7 +305,8 @@ export class TileWorld extends GameMap {
       (map.hedgeGrid || (map.hedgeGrid = new SpatialGrid(64))).insert(e.obj, e.obj.bounds);
     }
     map.terrain = terrainField;
-    map.terrainProfiles = terrain;
+    map.terrainProfiles = terrainZt;
+    map.reliefMask = !!info.reliefMask;
     map.tileQueue = new FrameQueue();
     map.bgQueue = new FrameQueue(); // the rows of the tiles a background placement window asked for (#1052)
     map.store = null;

@@ -49,6 +49,9 @@ const BASE_DEFAULTS = {
   uiScale: 1,
   quality: 'hoog',
   shadows: true,
+  // #269: het AHN-reliëf (dijken, wierden, terpen, heuvels); standaard aan, uit voor een zwakke pc of wie het vlak wil (na een herstart;
+  // devflags.js terrainFlag, ?terrain dwingt het af); lokaal per speler, niet in de save (hoogtes staan nooit in een save)
+  terrainRelief: true,
   fov: 64,
   cameraDistance: 1,
   showMinimap: true,

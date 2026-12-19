@@ -19,6 +19,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { LAGEN_WEGEN } from './stad_laag.mjs';
 import { loadReliefRasters } from './terrain.mjs';
+import { maskReliefRasters, maskSegments } from './reliefmask.mjs';
 import { poiLayers } from './poilagen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -272,6 +273,14 @@ export function build({ map }, attrs = loadAttrs(), terrain = loadTerrainRasters
   // the places of map.meta (shops, horeca, garages, ...) as rows of the tile their point lies in (poisections.js, #314)
   const split = splitMeta(map.meta, (x, y) => { const [i, j] = G.tileIndexOf(x, y); return G.tileKey(i, j); }, (k) => tiles.has(k));
   for (const [k, rows] of split.rows) tiles.get(k).kinds.pois = rows;
+  // the standard relief (#269, reliefmask.mjs): flat under and round the structures and along the water, over the flat profiles (z);
+  // GDE_RELIEF_MASK=0 writes the full relief as before (the terrain profiles zt then carry ?terrain)
+  const maskOn = process.env.GDE_RELIEF_MASK !== '0';
+  if (maskOn && terrain.size) {
+    const own = new Map([...terrain].filter(([k]) => tiles.has(k)));
+    terrain = maskReliefRasters(own, maskSegments({ roads: map.roads, rails: map.rails, water: map.water }));
+  }
+  const reliefMask = maskOn && terrain.size > 0 ? 1 : 0;
   const blobs = new Map();
   for (const t of [...tiles.values()].sort((a, b) => a.i - b.i || a.j - b.j)) {
     const sections = [...KINDS, ['heights', G.SECTION.HEIGHTS], ['junctions', G.SECTION.JUNCTIONS], ['nav', G.SECTION.NAV], ['pois', G.SECTION.POIS]].filter(([kind]) => t.kinds[kind]).map(([kind, type]) => ({ type, rows: t.kinds[kind] }));
@@ -294,7 +303,7 @@ export function build({ map }, attrs = loadAttrs(), terrain = loadTerrainRasters
     builder: BUILDER,
     sections: [
       { type: G.SECTION.META, json: { nav: globalChains(map.roads) } },
-      { type: G.SECTION.META, json: { meta: split.meta, counts, dryCrossings: map.dryCrossings || 0, clippedWays: clipped } },
+      { type: G.SECTION.META, json: { meta: split.meta, counts, dryCrossings: map.dryCrossings || 0, clippedWays: clipped, ...(reliefMask ? { reliefMask } : null) } },
       { type: G.SECTION.ROADS, version: 1, rows: [] },
       ...['stations', 'levelCrossings', 'railRoutes', 'railLifts', 'perrons'].map((k) => ({ type: G.SECTION.META, json: { [k]: map[k] } })),
     ],

@@ -37,6 +37,7 @@ import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
 import { profileFeats, cutZ, cutZt, sameProfileAcrossPacks } from './province_profile.mjs';
+import { maskReliefRasters, maskSegments } from './reliefmask.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
 import { buildLevelCrossings } from './stad_spoor.mjs';
 import { levelCrossingKind } from '../../game/js/roadrules.js';
@@ -661,6 +662,10 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
       const [bx, by] = G.tileOrigin(pi * 8, pj * 8);
       paint(raster, feats, [bx, by, bx + 8 * G.TILE_M, by + 8 * G.TILE_M]);
     }
+    // the standard relief (#269, reliefmask.mjs): flat under and round the pack's structures and along its water; GDE_RELIEF_MASK=0: the full relief
+    const relief = terrain && process.env.GDE_RELIEF_MASK !== '0'
+      ? maskReliefRasters(new Map(want.filter((k) => terrain.has(k)).map((k) => [k, terrain.get(k)])), maskSegments({ roads: feats.filter((f) => f.kind === 'roads').map((f) => f.row), rails: feats.filter((f) => f.kind === 'rails').map((f) => f.row), water: feats.filter((f) => f.kind === 'water').map((f) => f.row) }), stats.reliefMask || (stats.reliefMask = {}))
+      : terrain;
     for (const k of want) {
       const t = tiles.get(k);
       if (cityKeys.has(k)) {
@@ -676,7 +681,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
         aoRows = [];
         for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const f of idx.get(G.tileKey(t.i + di, t.j + dj)) || []) if (f.kind === 'buildings') aoRows.push(f.row);
       }
-      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (terrain && terrain.has(k)) || aoRows ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: terrain ? terrain.get(k) : null, ao: aoRows } : null);
+      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (relief && relief.has(k)) || aoRows ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: relief ? relief.get(k) : null, ao: aoRows } : null);
       if (!tb) { empty.push(k); continue; }
       blobs.set(k, { ...tb, src: 'pbf' });
     }

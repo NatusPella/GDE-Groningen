@@ -7,6 +7,9 @@
 //   - hellingen: de steilste 8 m van elke autoweg (boven 18% genoemd, boven 35% een fout);
 //   - water en bruggen: vaste bruggen over vaarwater (nav 4) onder de hoogte van de vaste brug, en autowegen door water zonder dek.
 // --flat meet dezelfde dingen met de vlakke profielen (z) zonder terrein, ter vergelijking (de situatie zonder vlag).
+// --veilig meet de standaard (#269, scripts/world/reliefmask.mjs): de vlakke profielen (z) over het reliëf dat vlak is onder en rond de
+// kunstwerken en langs het water. Een wereld die dat reliëf al draagt (meta reliefMask) wordt vanzelf zo gemeten; een oudere wereld
+// krijgt het masker hier in het geheugen (zoals de bouw het vannacht schrijft).
 // Harde fouten (exit 1), alleen waar een profiel van ons meedoet (zt): een NaN in de hoogtes, een sprong van 3 m of meer, een voeg van 1 m of
 // meer, een helling boven 35%, een vaste brug over vaarwater die alleen met de vlag meer dan 0,3 m onder zijn hoogte ligt. Een weg die het
 // terrein volgt toont de kliffen en scheuren van de data zelf: dat is een rapport.
@@ -27,6 +30,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const args = process.argv.slice(2);
 const opt = (n, d) => { const a = args.find((q) => q.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
 const flat = args.includes('--flat');
+let safe = args.includes('--veilig');
 const listN = args.includes('--list') ? 10 : Number(opt('list', 0));
 
 const dir = path.resolve(opt('world', '') || [worldDir(), path.join(ROOT, 'desktop/build/game/world')].find((d) => fs.existsSync(path.join(d, 'index.json'))) || '');
@@ -41,8 +45,16 @@ for (const name of ['index-provincie.json', 'index-corridor.json']) {
   for (const [k, t] of Object.entries(extra.tiles || {})) if (!index.tiles[k]) index.tiles[k] = t;
 }
 
+// de standaard: een wereld met het masker in de tegels
+try {
+  const g0 = index.global, fd0 = fs.openSync(path.join(dir, index.packs[g0.pack].file), 'r'), b0 = Buffer.alloc(g0.len);
+  fs.readSync(fd0, b0, 0, g0.len, g0.off); fs.closeSync(fd0);
+  const gl = G.decodeBlob(new Uint8Array(zlib.inflateRawSync(b0)));
+  for (const s of gl.sections) if (s.type === G.SECTION.META && s.json && s.json.reliefMask) safe = 'wereld';
+} catch { /* geen globaal blok of een ander formaat: de vlag bepaalt het */ }
 // alle tegels, per pack in één keer gelezen
 const field = new TerrainField();
+const rasterMap = new Map();
 const pieces = [], waters = new SpatialGrid(128);
 let rasters = 0, withZt = 0;
 const flatPieces = [];
@@ -55,13 +67,13 @@ for (const [k, t] of Object.entries(index.tiles)) {
   const blob = G.decodeBlob(new Uint8Array(zlib.inflateRawSync(buf)));
   const rows = (ty) => (blob.sections.find((s) => s.type === ty) || { rows: [] }).rows;
   const ras = blob.sections.find((s) => s.type === G.SECTION.RASTER);
-  if (ras) { field.add(k, ras.raster); rasters++; }
+  if (ras) { if (safe === true) rasterMap.set(k, ras.raster); else field.add(k, ras.raster); rasters++; }
   const heights = new Map(rows(G.SECTION.HEIGHTS).map((h) => [h.gid, h]));
   for (const r of rows(G.SECTION.ROADS)) {
     if (!r.pts || r.pts.length < 2) continue;
     const h = heights.get(r.gid);
     let z = null;
-    if (h) { if (flat) z = h.z || null; else if (h.zt) { z = h.zt; withZt++; } else if (!h.zf) z = h.z || null; }
+    if (h) { if (flat || safe) z = h.z || null; else if (h.zt) { z = h.zt; withZt++; } else if (!h.zf) z = h.z || null; }
     pieces.push({ ...r, z, ours: !!z && (r.cat === 'major' || !!r.bridge || !!r.tunnel) });
     flatPieces.push({ ...r, z: h ? h.z || null : null });
   }
@@ -74,6 +86,15 @@ for (const [k, t] of Object.entries(index.tiles)) {
   }
 }
 for (const fd of fds.values()) fs.closeSync(fd);
+if (safe === true && rasterMap.size) {
+  const RM = await import('./reliefmask.mjs');
+  const waterRows = [];
+  for (const w of waters.query(-1e7, -1e7, 1e7, 1e7)) waterRows.push(w);
+  const st = {};
+  for (const [k, r] of RM.maskReliefRasters(rasterMap, RM.maskSegments({ roads: pieces, water: [...new Set(waterRows)] }), st)) field.add(k, r);
+  console.log(`(--veilig: het reliëf vlak onder en rond de kunstwerken en langs het water, ${st.lowered} van ${st.cells} cellen)`);
+}
+if (safe === 'wereld') console.log('(de wereld draagt het standaardreliëf: gemeten met de vlakke profielen)');
 console.log(`${dir}: ${Object.keys(index.tiles).length} tegels, ${pieces.length} wegstukken, ${rasters} rasters, ${withZt} wegstukken met een terreinprofiel${flat ? ' (--flat: de vlakke profielen)' : ''}`);
 if (!flat && !rasters) { console.log('SKIP geen rasters in de tegels (data/world/ahn en een verse stage)'); process.exit(0); }
 

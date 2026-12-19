@@ -773,7 +773,7 @@ function placeAt(w, x, y) {
   p.y = sy;
   p.vx = 0;
   p.vy = 0;
-  p.z = 0;
+  p.z = map.terrainOn ? map.terrainAt(sx, sy) : 0; // #269: on the relief (a save holds no heights: the ground under the spot)
   p.vz = 0;
   p.gz = 0;
   if (p.water && p.leaveWater) p.leaveWater(); // also the dive state (depth, air): it survived a load (audit state machines 13-12, nr. 34)

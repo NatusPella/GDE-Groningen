@@ -14,7 +14,7 @@ import { setErrorContext, addReportExtra } from './errorlog.js';
 import { saveDiagLines } from './savediag.js';
 import { readSlot } from './saveslots.js';
 import { initGpuHerstelInfo } from './gpuherstelinfo.js';
-import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
+import { DEV, STORY_TEST, FLAGS, perfOff, terrainChoice } from './devflags.js';
 import { bindCoop } from './coopglue.js';
 import { startSoloHost, stopSoloHost } from './coopsolo.js';
 import { tickCoopNet, setCoopTreinen, coopWereldDoorloop, zetSamenKanHaak, groupTune, shareTune } from './coopnet.js';
@@ -966,10 +966,9 @@ async function boot() {
   // tegel-time-outs staan tijdens de boot uit (#582), dus deze stap krijgt zijn eigen grens.
   // the baked ground comes with the tiles (world/terrain.bin); without that file
   // the geometry worker builds it as before
-  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrain: FLAGS.terrain, terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
+  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrain: terrainChoice(FLAGS.terrain, getSettings()), terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
   if (wereldOntbreekt({ tiles, version: SPEL_VERSIE })) throw new Error(WERELD_ONTBREEKT_TEKST); // P28 (B11): een verpakte bouw start niet stil met de ontwikkelkaart
   const corridor = !!tiles;
-  if (tiles && FLAGS.terrain) tiles.world.terrainOn = true;
   if (tiles && FLAGS.vlakbruggen) tiles.world.streamProfiles = false;
   const layers = (tiles && tiles.index.layers) || {};
   const corLayer = (layers.provincie && layers.provincie.global ? layers.provincie : null) || layers.corridor;
