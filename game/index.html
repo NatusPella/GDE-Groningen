@@ -106,7 +106,7 @@
 
   #start-screen .key, #pause-menu .hud-key {
     display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 22px; padding: 0 7px;
-    background: linear-gradient(180deg, #4a4f47, var(--ds-c-glas-3)); border: 1px solid color-mix(in srgb, var(--ds-c-wit) 35%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent);
+    background: var(--ds-c-ink-inkt); border: 1px solid color-mix(in srgb, var(--ds-c-wit) 35%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent);
     border-radius: 4px; color: var(--ds-c-licht-groen); font-weight: bold; font-size: var(--ds-t-toets); letter-spacing: 0.5px;
     box-shadow: 0 1px 0 color-mix(in srgb, var(--ds-c-wit) 8%, transparent) inset; font-family: var(--ds-font-kop);
   }
@@ -124,7 +124,7 @@
   /* knop-tik (#985): een ingedrukte menuknop zakt in (alleen transform); geen eigen transition, zodat de bestaande hover niet wordt overschreven */
   .m-bg:active:not(:disabled), .m-li button:active:not(:disabled) { transform: scale(0.96); }
   .mo-ring { animation: mo-ring var(--ds-m-max) var(--ease-out); }
-  .mo-shine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ds-c-wit) 75%, transparent), transparent); animation: mo-shine var(--ds-m-max) var(--ease-out) forwards; pointer-events: none; }
+  .mo-shine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ds-c-wit) 75%, transparent), transparent) /* ds3-effect: glans over de stempel (moment) */; animation: mo-shine var(--ds-m-max) var(--ease-out) forwards; pointer-events: none; }
 
   /* "H9 nu al spelen?" (todo.js) and the help offer: a paper card in screen print (ADR 0040) */
   #gde-ahead , #hulpaanbod { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: var(--ds-font-zeef-tekst); }
@@ -189,7 +189,7 @@
     </div>
   </div>
 </div>
-<div id="start-screen" class="gm">
+<div id="start-screen" class="gm"><!-- ds3-effect: donkere sluier over de gedimde wereld met lichte tekst, geen paneel -->
   <div class="gm-stage">
     <div class="ss-logo">
       <h1 class="gde-logo" aria-label="GDE Groningen – Zomer vol misdaad"><span class="gde-mark">GDE</span><span class="gde-sign">Groningen</span><span class="gde-sub">Zomer vol misdaad</span><span class="gde-meaning">Grootste Diefstal Ever</span></h1>

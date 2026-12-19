@@ -1,15 +1,4 @@
 {
- "game/index.html": {
-  "kleur": 0,
-  "glas": 5,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/achievementicons.js": {
   "kleur": 0,
   "glas": 0,
@@ -32,28 +21,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/aimassist.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/busboard3d.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/calendar.js": {
   "kleur": 0,
   "glas": 0,
@@ -64,61 +31,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 1
- },
- "game/js/carrieresfeer.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/choicepanel.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/coopoverlay.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/drunk.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/ds-menu-zeef.css": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  },
  "game/js/farmcards.js": {
   "kleur": 0,
@@ -153,39 +65,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/heist.css": {
-  "kleur": 0,
-  "glas": 4,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/heliflight.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/hud_panel.css": {
-  "kleur": 0,
-  "glas": 11,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/hud_panel.js": {
   "kleur": 0,
   "glas": 0,
@@ -196,17 +75,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 6
- },
- "game/js/hudcards.css": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  },
  "game/js/hudcards.js": {
   "kleur": 0,
@@ -219,28 +87,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/instrumenten.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/intromontage.js": {
-  "kleur": 0,
-  "glas": 3,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/loopbaanui.js": {
   "kleur": 0,
   "glas": 0,
@@ -251,28 +97,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 2
- },
- "game/js/lowhealth.js": {
-  "kleur": 0,
-  "glas": 2,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/menu.css": {
-  "kleur": 0,
-  "glas": 34,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  },
  "game/js/missionicons.js": {
   "kleur": 0,
@@ -285,39 +109,6 @@
   "emoji": 0,
   "svg": 2
  },
- "game/js/onlineconsent.css": {
-  "kleur": 0,
-  "glas": 3,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/pausemenu.css": {
-  "kleur": 0,
-  "glas": 18,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/pausemenu.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/pigeonmode.js": {
   "kleur": 0,
   "glas": 0,
@@ -328,17 +119,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 2
- },
- "game/js/prompts.css": {
-  "kleur": 0,
-  "glas": 5,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  },
  "game/js/prompts.js": {
   "kleur": 0,
@@ -351,17 +131,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/regelwidget.css": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/regelwidget.js": {
   "kleur": 0,
   "glas": 0,
@@ -372,17 +141,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 4
- },
- "game/js/sfx/menunav.js": {
-  "kleur": 0,
-  "glas": 2,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  },
  "game/js/shopicons.js": {
   "kleur": 0,
@@ -395,17 +153,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/shopui.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/simhud.js": {
   "kleur": 0,
   "glas": 0,
@@ -417,72 +164,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/startscreen.css": {
-  "kleur": 0,
-  "glas": 3,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/story.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/storycontact.js": {
-  "kleur": 0,
-  "glas": 2,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/trailer.js": {
-  "kleur": 0,
-  "glas": 2,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/treincabine.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
- "game/js/uitjepaneel.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/visboekui.js": {
   "kleur": 0,
   "glas": 0,
@@ -493,16 +174,5 @@
   "lang": 0,
   "emoji": 0,
   "svg": 1
- },
- "game/js/wrakduikenlive.js": {
-  "kleur": 0,
-  "glas": 1,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  }
 }

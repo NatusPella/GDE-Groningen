@@ -56,7 +56,7 @@
 
 /* the surface */
 .m-panel { position: absolute; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ds-c-glas-2) 80%, transparent), color-mix(in srgb, var(--ds-c-glas) 88%, transparent)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 7%, transparent), 0 32px 64px color-mix(in srgb, var(--ds-c-ink-inkt) 22%, transparent);
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 7%, transparent), 0 32px 64px color-mix(in srgb, var(--ds-c-ink-inkt) 22%, transparent);
   animation: m-panel-in var(--ds-m-max) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .m-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; padding: 56px 64px 0; }
 .m-head > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -145,9 +145,9 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 .m-sw:checked::after, .m-sw[aria-checked="true"]::after { left: 28px; background: var(--ds-c-glas); }
 .m-sw:disabled { opacity: 0.45; cursor: default; }
 .m-sl { position: relative; width: 280px; height: 28px; flex: none; appearance: none; -webkit-appearance: none; background: transparent; margin: 0; cursor: pointer; --fill: 50%; }
-.m-sl::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-creme) 85%, transparent) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)); }
+.m-sl::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-creme) 85%, transparent) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 .m-sl::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 0; box-shadow: 0 1px 4px color-mix(in srgb, var(--ds-c-ink-inkt) 50%, transparent); }
-.m-li.sel .m-sl::-webkit-slider-runnable-track, .m-li:focus-within .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--g) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)); }
+.m-li.sel .m-sl::-webkit-slider-runnable-track, .m-li:focus-within .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--g) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 .m-sl:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 14px; }
 .m-sl:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--g), 0 1px 4px color-mix(in srgb, var(--ds-c-ink-inkt) 50%, transparent); }
 .m-pk { display: inline-flex; align-items: center; gap: 4px; flex: none; }
@@ -214,16 +214,16 @@ html.reduce-motion .gm, html.reduce-motion .gm *, html.reduce-motion .gm *::befo
   .m-li { min-height: 48px; } .m-bp, .m-bg { height: 48px; }
 }
 .gm .m-tab:focus-visible { outline-offset: 8px; border-radius: 2px; }
-.m-pane > .m-acts.td-acts { position: sticky; bottom: 0; padding-top: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--ds-c-glas) 0%, transparent), color-mix(in srgb, var(--ds-c-glas) 97%, transparent) 14px); }
+.m-pane > .m-acts.td-acts { position: sticky; bottom: 0; padding-top: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--ds-c-glas) 0%, transparent), color-mix(in srgb, var(--ds-c-glas) 97%, transparent) 14px) /* ds3-effect: uitfaadrand boven de plakkende knoppenbalk */; }
 @media (max-height: 820px) { .m-tablist { gap: 0 28px; } .m-tab { font-size: 24px; } }
 
 /* Fotomodus (#199, fotomodusui.js) */
 #foto-ui { position: fixed; inset: 0; z-index: var(--ds-laag-menu-start); pointer-events: none; font-family: inherit; color: var(--ds-c-wit); }
-#foto-ui .foto-dof { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(var(--foto-dof, 0px)); -webkit-backdrop-filter: blur(var(--foto-dof, 0px)); -webkit-mask-image: radial-gradient(ellipse at center, transparent 35%, #000 100%); mask-image: radial-gradient(ellipse at center, transparent 35%, #000 100%); }
+#foto-ui .foto-dof { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(var(--foto-dof, 0px)); -webkit-backdrop-filter: blur(var(--foto-dof, 0px)); /* ds3-effect: scherptediepte van de foto-modus, een camera-effect */ -webkit-mask-image: radial-gradient(ellipse at center, transparent 35%, #000 100%); mask-image: radial-gradient(ellipse at center, transparent 35%, #000 100%); }
 #foto-ui .foto-dof[hidden] { display: none; }
 #foto-ui .foto-grid { position: absolute; inset: 0; background:
-  linear-gradient(to right, transparent 33.2%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 33.3%, transparent 33.5%, transparent 66.5%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 66.6%, transparent 66.8%),
-  linear-gradient(to bottom, transparent 33.2%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 33.3%, transparent 33.5%, transparent 66.5%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 66.6%, transparent 66.8%); }
+  linear-gradient(to right, transparent 33.2%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 33.3%, transparent 33.5%, transparent 66.5%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 66.6%, transparent 66.8%) /* ds3-effect: hulplijnen van de foto-modus */,
+  linear-gradient(to bottom, transparent 33.2%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 33.3%, transparent 33.5%, transparent 66.5%, color-mix(in srgb, var(--ds-c-wit) 45%, transparent) 66.6%, transparent 66.8%) /* ds3-effect: hulplijnen van de foto-modus */; }
 #foto-ui .foto-bar { position: absolute; left: 50%; bottom: calc(16px * var(--ui, 1)); transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; column-gap: 20px; row-gap: 6px; align-items: center; width: min(94vw, calc(1060px * var(--ui, 1))); box-sizing: border-box; padding: 10px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ds-c-inkt) 80%, transparent); pointer-events: auto; font-size: calc(14px * var(--ui, 1)); }
 #foto-ui .foto-info { grid-column: 1; opacity: .9; font-weight: 700; letter-spacing: .02em; }
 #foto-ui .foto-row { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }

@@ -590,7 +590,7 @@ export function updateHelis(dt, w) {
 const CSS = `
 #hud .hud-heli { position: absolute; right: var(--hud-edge, 46px); bottom: var(--hud-edge, 46px); display: none; min-width: 188px;
   padding: 8px 16px 10px 12px; color: var(--ds-c-creme); text-shadow: var(--hud-shadow);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 86%, transparent), color-mix(in srgb, var(--ds-c-glas-2) 55%, transparent) 80%, color-mix(in srgb, var(--ds-c-glas-2) 10%, transparent));
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 86%, transparent);
   border-left: 3px solid var(--hh, var(--mk-ok, #3fc97a)); }
 body.heli-flying #hud .hud-heli { display: block; }
 body.heli-flying #hud .hud-speedo { display: none; }

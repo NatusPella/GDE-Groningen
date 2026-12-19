@@ -1400,7 +1400,7 @@ function whip(color) {
     whipEl.style.cssText = 'position:fixed;top:-20%;bottom:-20%;left:0;width:70vw;z-index:16;pointer-events:none;transform:translateX(-120vw) skewX(-18deg);opacity:.95';
     document.body.appendChild(whipEl);
   }
-  whipEl.style.background = `linear-gradient(90deg, transparent, ${color} 25%, ${color} 75%, transparent)`;
+  whipEl.style.background = `linear-gradient(90deg, transparent, ${color} 25%, ${color} 75%, transparent)`; // ds3-effect: lichtstreep van de zwaai
   whipEl.style.transition = 'none';
   whipEl.style.transform = 'translateX(-120vw) skewX(-18deg)';
   requestAnimationFrame(() => requestAnimationFrame(() => {

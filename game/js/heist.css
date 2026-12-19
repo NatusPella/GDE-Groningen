@@ -10,7 +10,7 @@
 #heist-ui .hx-panel {
   position: absolute; left: 50%; bottom: 17%; transform: translate(-50%, 12px); opacity: 0; transition: opacity 0.25s, transform 0.25s;
   min-width: 340px; padding: 12px 18px 12px; border-radius: 8px; text-align: center;
-  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--ds-c-glas-2) 94%, transparent), color-mix(in srgb, var(--ds-c-glas) 94%, transparent));
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 45%, transparent); box-shadow: 0 10px 30px color-mix(in srgb, var(--ds-c-ink-inkt) 50%, transparent), 0 0 18px color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent);
 }
 #heist-ui .hx-panel.on { opacity: 1; transform: translate(-50%, 0); }
@@ -37,7 +37,7 @@
 #heist-ui .hx-chamber::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--zone, 16%); background: color-mix(in srgb, var(--ds-c-licht-groen) 22%, transparent); border-bottom: 1px dashed color-mix(in srgb, var(--ds-c-licht-groen) 80%, transparent); }
 #heist-ui .hx-pin { position: absolute; left: 4px; right: 4px; height: 34px; border-radius: 3px 3px 6px 6px; background: var(--ds-c-geel); }
 #heist-ui .hx-chamber.cur { border-color: var(--ds-c-licht-groen); box-shadow: 0 0 10px color-mix(in srgb, var(--ds-c-licht-groen) 50%, transparent); }
-#heist-ui .hx-chamber.set .hx-pin { background: linear-gradient(90deg, var(--ds-c-licht-groen), var(--ds-c-licht-groen) 45%, var(--ds-c-ink-bord)); }
+#heist-ui .hx-chamber.set .hx-pin { background: var(--ds-c-licht-groen); }
 
 /* the case's dial */
 #heist-ui .hx-dialrow { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
@@ -69,7 +69,7 @@
   position: absolute; right: 3vw; top: 12.5vh; width: min(56vw, 880px, calc(114vh - 260px)); opacity: 0; transform: translateX(24px) rotate(0.6deg);
   transition: opacity var(--ds-m-max), transform var(--ds-m-max) cubic-bezier(0.2, 0.7, 0.2, 1);
   padding: 12px 14px 10px; border-radius: 6px;
-  background: radial-gradient(ellipse at 40% 30%, var(--ds-c-glas-2), var(--ds-c-glas) 85%);
+  background: var(--ds-c-ink-inkt);
   border: 2px solid color-mix(in srgb, var(--ds-c-licht-groen) 55%, transparent); box-shadow: 0 16px 40px color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent);
 }
 #heist-ui .hx-plan.on { opacity: 1; transform: translateX(0) rotate(0.6deg); }
@@ -113,7 +113,7 @@
 #heist-ui .hx-note .nl-sub { display: block; margin-top: 6px; font-family: var(--ds-font-zeef-tekst); font-size: 15px; color: var(--ds-c-inkt-zacht); }
 
 /* --- the alarm and the laser zap ------------------------------------------------------------ */
-#heist-ui .hx-alarm { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--ds-c-rood-glas) 55%, transparent) 100%); }
+#heist-ui .hx-alarm { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--ds-c-rood-glas) 55%, transparent) 100%) /* ds3-effect: vignet of rand die uitfaadt */; }
 #heist-ui .hx-flash { position: absolute; inset: 0; opacity: 0; background: color-mix(in srgb, var(--ds-c-rood-glas) 35%, transparent); transition: opacity var(--ds-m-max); }
 #heist-ui .hx-flash.on { opacity: 1; transition: none; }
 

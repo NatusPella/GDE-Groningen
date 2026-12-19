@@ -69,7 +69,7 @@ export const UITLEG_ONTSPANNEN = 'Gas: {W}. Bochten: {A}/{D}. Neus omhoog: {SPAC
 export const BEDIENING_KORT = '{W}/{S} gas · {A}/{D} rollen · {Q}/{E} roer · {K} kleppen · {G} landingsgestel';
 
 // --- het paneel ------------------------------------------------------------------------------------------------------------
-const CSS = `#hud .hud-instr{position:absolute;right:var(--hud-edge,46px);bottom:var(--hud-edge,46px);display:none;width:372px;padding:8px 12px 8px 12px;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:linear-gradient(90deg,color-mix(in srgb, var(--ds-c-glas) 88%, transparent),color-mix(in srgb, var(--ds-c-glas-2) 62%, transparent) 85%,color-mix(in srgb, var(--ds-c-glas-2) 15%, transparent));border-left:3px solid var(--mk-ok, #3fc97a)}
+const CSS = `#hud .hud-instr{position:absolute;right:var(--hud-edge,46px);bottom:var(--hud-edge,46px);display:none;width:372px;padding:8px 12px 8px 12px;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent);border-left:3px solid var(--mk-ok, #3fc97a)}
 body.plane-flying #hud .hud-instr{display:block}
 body.plane-flying #hud .hud-speedo{display:none}
 #hud .hud-instr small{display:block;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--mk-ok, #3fc97a)}

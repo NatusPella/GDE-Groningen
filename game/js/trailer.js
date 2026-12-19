@@ -151,7 +151,7 @@ const CSS = `
 #trailer { position: fixed; inset: 0; z-index: 17; pointer-events: none; font-family: var(--ds-font-zeef-kop); color: var(--ds-c-ink-papier); opacity: 0; transition: opacity 0.4s; --bar: 9vh; } /* ds3-film: scene */
 #trailer.on { opacity: 1; }
 #trailer > div:not(.ds-sub) { position: absolute; }
-#trailer .tr-vig { inset: 0; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ds-c-ink-inkt) 0%, transparent) 55%, rgba(4, 10, 8, 0.5) 100%); transition: opacity 1.2s; } /* ds3-film: scene */
+#trailer .tr-vig { inset: 0; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ds-c-ink-inkt) 0%, transparent) 55%, rgba(4, 10, 8, 0.5) 100%) /* ds3-effect: vignet of rand die uitfaadt */; transition: opacity 1.2s; } /* ds3-film: scene */
 #trailer .tr-bar { left: 0; right: 0; height: var(--bar); background: var(--ds-c-ink-inkt); transition: transform 0.8s cubic-bezier(0.6, 0, 0.3, 1); } /* ds3-film: scene */
 #trailer .tr-bar.top { top: 0; } #trailer .tr-bar.bottom { bottom: 0; }
 #trailer.handoff .tr-bar.top { transform: translateY(-100%); } #trailer.handoff .tr-bar.bottom { transform: translateY(100%); }
@@ -179,7 +179,7 @@ const CSS = `
 #trailer .tr-title.tr-tagline { margin-top: 10px; font-size: clamp(30px, 4.4vw, 64px); letter-spacing: 0.08em; }
 #trailer .tr-radio { font-size: clamp(64px, 11vw, 168px); line-height: 1; color: color-mix(in srgb, var(--ds-c-ink-papier) 90%, transparent); letter-spacing: 0.06em; }
 /* name cards over a freeze frame: lower left, like a character intro */
-#trailer .tr-freeze { inset: 0; opacity: 0; background: radial-gradient(ellipse at 30% 60%, color-mix(in srgb, var(--ds-c-geel, #f9c80e) 8%, transparent), color-mix(in srgb, var(--ds-c-ink-inkt, #1d1b17) 42%, transparent) 85%); }
+#trailer .tr-freeze { inset: 0; opacity: 0; background: radial-gradient(ellipse at 30% 60%, color-mix(in srgb, var(--ds-c-geel, #f9c80e) 8%, transparent), color-mix(in srgb, var(--ds-c-ink-inkt, #1d1b17) 42%, transparent) 85%) /* ds3-effect: vignet of rand die uitfaadt */; }
 #trailer .tr-name { left: 6vw; bottom: calc(var(--bar) + 7vh); max-width: min(72vw, 1500px); opacity: 0; text-shadow: 3px 3px 0 var(--ds-c-ink-roze); }
 #trailer .tr-name b { display: block; font-weight: normal; font-size: clamp(64px, 10vw, 160px); line-height: 0.88; text-transform: uppercase; letter-spacing: 0.02em; }
 #trailer .tr-name b .amp { color: var(--ds-c-ink-roze); }

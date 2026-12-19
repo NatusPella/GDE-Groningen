@@ -296,11 +296,12 @@ function tekenKader(out, plaats, hour) {
   kopie.width = out.width; kopie.height = out.height;
   kopie.getContext('2d').drawImage(out, 0, 0);
   const c = out.getContext('2d');
-  c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, out.width, out.height);
+  const tok = (naam, val) => (typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement).getPropertyValue(naam).trim() : '') || val; // het canvas kent geen var()
+  c.fillStyle = tok('--ds-c-ink-papier', 'ivory'); c.fillRect(0, 0, out.width, out.height);
   c.drawImage(kopie, m.rand, m.rand, m.binnenW, m.binnenH);
-  c.strokeStyle = 'rgba(60,45,25,0.45)'; c.lineWidth = Math.max(1, m.rand * 0.12);
-  c.strokeRect(m.rand, m.rand, m.binnenW, m.binnenH);
-  c.fillStyle = '#4a3b22'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.strokeStyle = tok('--ds-c-inkt-zacht', 'gray'); c.globalAlpha = 0.6; c.lineWidth = Math.max(1, m.rand * 0.12);
+  c.strokeRect(m.rand, m.rand, m.binnenW, m.binnenH); c.globalAlpha = 1;
+  c.fillStyle = tok('--ds-c-inkt-zacht', 'dimgray'); c.textAlign = 'center'; c.textBaseline = 'middle';
   c.font = `italic ${m.letter}px Georgia, serif`;
   c.fillText(kaderRegel({ plaats, hour }), out.width / 2, out.height - m.onder / 2 + m.rand / 4, out.width - 2 * m.rand);
 }
