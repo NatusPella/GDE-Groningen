@@ -1643,7 +1643,7 @@ export function buildingBase(b) {
 // A building with its own model (a landmark, a Grote Markt / Vismarkt model or historic facade, a named or kit model): its detail looks
 // nothing like the plain far copy (24-11, beeldregressie 'stad': a light round building with arches dithered with a brick cylinder), so
 // neither layer gets the dither band (scene3d.js addBuildingFade, farlod.js lodHard): the hard switch on the ring, as before the band.
-export const ownBuildingModel = (b) => !!(b.landmark || marktKind(b) || hasLandmarkModel(b));
+export const ownBuildingModel = (b) => !!(b.landmark || marktKind(b) || hasLandmarkModel(b) || isHeroBuilding(b)); // a hero landmark too: its shared materials never get the fade patch
 
 // Massing + rough colours for the far LOD layer (farlod.js).
 export function buildingLodStyle(b) {

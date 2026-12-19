@@ -201,8 +201,14 @@ console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).to
   const hero = g && g.children.find((c) => c.type === 'HeroLOD');
   ok(!!hero && hero.entry.id === 'martinitoren', 'gebouwenbouw: de Martinitoren is een HeroLOD');
   ok(MB.buildBuildingMesh(mart).children.some((c) => c === hero), 'gebouwenbouw: een herbouw geeft hetzelfde heroobject terug');
+  ok(MB.ownBuildingModel(mart) === true, 'gebouwenbouw: een hero-landmark heeft een eigen model (geen fade-patch op de gedeelde materialen)');
   const kerk = MB.buildBuildingMesh(find('Martinikerk'));
   ok(kerk && kerk.children.some((c) => c.type === 'HeroLOD'), 'gebouwenbouw: de Martinikerk is een HeroLOD');
+  // een pand zonder ouder model (de Korenbeurs): ook een eigen model, dus geen fade-patch en geen batch
+  const koren = wb({ name: 'Korenbeurs', type: 'retail', h: 5, pts: [[-136, 299], [-75, 299], [-75, 324], [-136, 324]] });
+  ok(MB.ownBuildingModel(koren) === true, 'gebouwenbouw: de Korenbeurs (geen ouder model) is een eigen model');
+  const gk = MB.buildBuildingMesh(koren);
+  ok(gk && gk.children.some((c) => c.type === 'HeroLOD'), 'gebouwenbouw: de Korenbeurs is een HeroLOD');
   // een ander Stadhuis (niet op de Grote Markt) blijft het oude model
   const elders = wb({ name: 'Stadhuis', type: 'civic', h: 3, pts: [[50000, 100], [50030, 100], [50030, 125], [50000, 125]] });
   const ge = MB.buildBuildingMesh(elders);
