@@ -29,6 +29,8 @@ import { storyFlag } from './storyquery.js';
 import { getHeroCar } from './hud_panel.js';
 import { getGarageList, deliverOwnedVehicle } from './ownedvehicles.js';
 import { taxiAanbod, belTaxi } from './telefoondienstlive.js'; // #1626
+import { klussenPerWijk } from './wijkklussen.js'; // #1671
+import { rondeAanbod, rondeBezig, startRonde, stopRonde } from './overlastrondelive.js'; // #1671
 import { nieuweDeelStaat, rechtVan, zetDeelRecht, wisselRecht, RECHT_TEKST } from './coopbezit.js';
 import { initGarageStyles } from './garageui.js';
 import { lineVoiceFor } from './linevoice.js';
@@ -62,6 +64,7 @@ function contacts(w) {
     { id: 'buddy', name: buddyName(w), sub: 'Maat', talk: buddyTalk },
     { id: 'berend', name: 'Berend Bos', sub: 'Opdrachtgever', talk: berendTalk },
     { id: 'garage', name: 'Garage Knalpot', speaker: 'Henk', sub: 'Henk, auto’s & excuses', talk: garageTalk },
+    { id: 'wacht', name: 'Buurtwacht Grunn', sub: 'De Overlastronde', talk: wachtTalk },
     { id: 'taxi', name: 'Taxicentrale Grunn', sub: 'Een taxi laten komen', talk: taxiTalk },
     { id: 'mam', name: 'Mam', sub: 'Thuis', talk: mamTalk },
     ...(storyFlag('jelle') ? [{ id: 'jelle', name: 'Jelle Terpstra', sub: 'De Fryske Snackkening', talk: jelleTalk }] : []),
@@ -82,6 +85,18 @@ function buddyTalk(w) {
   };
 }
 
+// #1671: het klussenbord per wijk (wijkklussen.js): de dichtstbijzijnde klus in de wijk waar je staat, met de stem van die wijk.
+function wijkKlusActie(w, list, idx, c) {
+  try {
+    const punten = (w.map && w.map.meta && w.map.meta.neighbourhoodPoints) || [];
+    const p = hoofdspeler(w);
+    const rijen = klussenPerWijk(list.filter((m) => m.start && !m.done).map((m) => ({ id: m.index, x: m.start.x, y: m.start.y })), punten, p);
+    const hier = rijen.find((r) => r.hier && r.klussen.length);
+    if (!hier || hier.klussen[0].id === idx) return [];
+    return [{ label: `Klus in ${hier.wijk}`, run: () => { c.offer = hier.klussen[0].id; talk(c); } }];
+  } catch (e) { return []; }
+}
+
 function berendTalk(w, c) {
   const next = getNextMission();
   if (!next) return { line: 'Het Klusjesbord is leeg. Zelfs ik heb niks. Kom mor later.' };
@@ -97,6 +112,7 @@ function berendTalk(w, c) {
     actions: [
       // a later story mission asks first (todo.js); the menu closes for that question
       { label: 'Klus aannemen', primary: true, run: () => { closePauseMenu(); playMission(w, idx, () => w.addMessage(`Route naar ${m.label}`, 3)); } },
+      ...wijkKlusActie(w, list, idx, c),
       { label: 'Andere klus', run: () => { c.offer = (idx + 1) % list.length; talk(c); } },
     ],
   };
@@ -185,6 +201,14 @@ function taxiTalk(w) {
     line: `Taxicentrale Grunn. We sturen er een. ${plan.tekst}. Zal ik hem laten komen?`,
     actions: [{ label: `Taxi laten komen (€${plan.prijs})`, primary: true, run: () => { const r = belTaxi(w); if (r.ok) flashAndClose(r.text); else say(r.text); } }],
   };
+}
+
+// #1671: de Overlastronde (overlastrondelive.js): vijf wijken, een kwartier, een boekje met regels die steeds absurder worden.
+function wachtTalk(w) {
+  const a = rondeAanbod(w);
+  if (rondeBezig(w)) return { line: `Je loopt al een ronde. ${a.reden}`, actions: [{ label: 'Ronde stoppen', run: () => { stopRonde(w); flashAndClose('De ronde is gestopt'); } }] };
+  if (!a.mag) return { line: `${a.reden}.` };
+  return { line: 'Buurtwacht Grunn. Wij melden overlast die er niet is, strikt volgens het boekje. Vijf wijken, een kwartier, €12 per melding. Doe je mee?', actions: [{ label: 'Ronde beginnen', primary: true, run: () => { const r = startRonde(w); if (r.ok) flashAndClose(r.text); else say(r.text); } }] };
 }
 
 function mamTalk() {

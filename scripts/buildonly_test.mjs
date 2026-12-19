@@ -51,7 +51,7 @@ const KEEP = {
   'recordsbord.js': 'records van medespelers (#1672): pure regels, de aanroeper en het protocolkanaal volgen (scripts/recordsbord_test.mjs)',
   'thermiek.js': 'thermiekbellen (#1693): lift en wijzer als pure functie van plek, speldag en uur (scripts/thermiek_test.mjs); de aansluiting op de vliegmodellen volgt',
   'werkcruise.js': 'werkcruise (#1633): de trekker houdt de werksnelheid vast als pure regel per speler (scripts/werkcruise_test.mjs); de aansluiting op de voertuiglus volgt',
-  'wijkklussen.js': 'klussenbord per wijk (#1671): pure regel op districtAt (scripts/wijkklussen_test.mjs); de aansluiting op het klussenbord volgt',
+  'wijkklussen.js': 'klussenbord per wijk (#1671): pure regel op districtAt (scripts/wijkklussen_test.mjs); het klussenbord in de telefoon gebruikt hem (phone.js wijkKlusActie, #1671)',
 };
 
 // Het rapport gaat via een tijdelijk bestand, niet via stdout: op de Linux-runner kwam de pijp
