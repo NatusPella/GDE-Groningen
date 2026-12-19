@@ -41,6 +41,17 @@ De keuze (`{ soort: 'host' | 'code' | 'lijst', … }`) gaat mee naar de wachtkam
 
 Hostnaam en spelerslijst met kleur en vorm, "Spel starten" voor iedere speler (een gast vraagt het, de host voert uit: ADR 0069, #642), en voor iedere medespeler **"Stem om te verwijderen"** (geen eigen kickknop voor de host: ADR 0069, aangevuld 19-12). Een nieuwe speler mag tot en met de start aansluiten; daarna ook later (late join, `canJoin`) zonder dat een lopend filmpje of laadwerk van een ander hem blokkeert. Ready-status heet hier "klaar om te starten": wie het hek ziet staan, wacht; de host opent het hek pas met minstens twee spelers (`genoegSpelers`).
 
+## Samen of je eigen verhaal (richting van de eigenaar, 19-12)
+
+Het doel van Samen spelen is dat je alles samen kunt doen, een deel samen, of dat elke speler of groep volledig zijn eigen verhaal volgt alsof hij alleen speelt, met de anderen alleen in dezelfde wereld. Twee of meer groepen kunnen tegelijk totaal verschillende dingen spelen. Daaruit volgt voor deze flow:
+
+1. **De host is het netwerkknooppunt, niets meer.** Hij verzorgt verbinding, synchronisatie en doorsturen; verhaal en voortgang zijn per speler of groep. Op het scherm is hij alleen een kleine aanduiding ("opende de sessie") op zijn spelersregel, nooit vooraan, nooit een kop, nooit een eigen knop (ADR 0069). Kicken is een stemming.
+2. **Elke speler kiest zelf zijn savegame** (nieuw of bestaand, de stap Kies savegame) en heeft zijn **eigen opening**: wie zijn eigen verhaal volgt ziet zijn eigen opening (een gast speelt hem lokaal, #1559); een groep die samen begint ziet de opening samen (de host speelt hem voor de groep nadat in de wachtkamer op Spel starten is gedrukt, per speler over te slaan).
+3. **Groepen vormen en verlaten** ("Samen met …", "Mijn eigen verhaal") bestaat in de wereld als opdracht-, bijbaan- en wedstrijdgroepen (J/N bij Meedoen?, `coopmissie.js`). Een groep vormen of verlaten in de wachtkamer zelf, voor het eerste moment in de wereld, is **nog niet gebouwd**.
+4. **"Wie speelt wat"** (`samenoverzicht.js`, getest in `scripts/samenoverzicht_test.mjs`) zet speler → groep → opdracht of activiteit op één regel per groep en zet wie in geen groep zit onder "Eigen verhaal". Het is de basis voor het sessiebord van #1638 en #1690; de host staat er op naam gesorteerd tussen de anderen.
+
+Gebouwd in deze ronde: 1 en 2 voor zover ze bij de flow horen, en het overzicht (pure laag). Niet gebouwd: groepen vormen en verlaten in de wachtkamer, een eigen opening per groep terwijl anderen al spelen, en volledig parallelle verhalen (twee groepen tegelijk in verschillende verhaalstappen met hun eigen wereldstaat). Dat staat als epic in de issues (zie het eindverslag), met als ontwerpschets: een groep is een verzameling spelers met één opdrachtstand (`world.coopGroepen`, #452) die ook een verhaalstap en een eigen opening kan dragen; "Samen met …" is een uitnodiging (J/N) om lid te worden, "Mijn eigen verhaal" een groep van één; de wereldtoestand (tijd, weer, verkeer) blijft gedeeld, de verhaalstand wordt per groep bijgehouden.
+
 ## Privacy en veiligheid (constitution 4 en 10)
 
 - Een sessie is **standaard privé**. Openbaar maken is een bewuste keuze van de hostende speler (vinkje in de Serverbrowser, naam door het filter van `net/serverlijst.js`), en gaat pas in de lijst als de kamercode er is (`maakOpenbaar`, #438).
