@@ -574,6 +574,7 @@ export function updateParkeergarages(dt, w) {
   const focus = w.streamFocus || p;
   const t = playerThing(w);
   const inside = st.inside;
+  w.insideParkeergarage = !!inside; // #1651: de garage klinkt als een garage (sfx/ambience.js: galm, kamertoon, tegelvloer in de stappen)
 
   if (inside) {
     // wie van de hal af is gezet (een respawn, vastgelopen, een sprong): de hal is dan niet meer nodig

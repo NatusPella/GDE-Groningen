@@ -3146,6 +3146,10 @@
    "reden": "Zuivere vertaaltabel van technische fouten naar een Nederlandse zin voor het eigen scherm van de speler (#1617); geen spelstaat."
   },
   {
+   "glob": "wijkklank",
+   "reden": "Het dagritme van het wijkgeluid (#1483): zuiver, elke speler hoort zijn eigen plek en klok; er gaat niets over het net."
+  },
+  {
    "glob": "holdlatch",
    "reden": "Zuivere vasthoudtoets voor een knop (toegankelijkheid): lokaal bij de speler, geen spelstaat."
   },

@@ -55,6 +55,7 @@ import { cinematicHang, poseIsFinite } from './cinelimit.js';
 import { reducedMotion } from './motion.js';
 import { fitCamera } from './cutscript.js';
 import { WARM, createJumpRunner } from './cutscenewarm.js';
+import { sfxEvent } from './sfx/haken.js'; // #1651: de dreun bij een titelkaart en de stijgende toon bij een wachtscène
 import { makeGesprekspoort } from './gesprekspoort.js'; // #1655: Leestijd 'Geen timer': een regel zonder opname wacht op een toets
 import { markVehiclesInShot, markSightline, clearSightline, clearVehicleHiding } from './cinehide.js';
 import { setLensPose } from './cinelens.js';
@@ -564,6 +565,7 @@ function endJumps(a) {
 
 function begin(spec) {
   poort.reset(); gesprekDruk = false;
+  if (world && spec) { if (spec.riser) sfxEvent(world, 'cutscene_riser'); else if (spec.big && !spec.realtime) sfxEvent(world, 'cutscene_hit'); } // #1651: opnamegroepen cutscene_riser en cutscene_hit
   active = {
     priority: 1, duration: 3, letterbox: true, skippable: true, hideHud: true, pause: false, timeScale: 1,
     ...spec, t: 0,

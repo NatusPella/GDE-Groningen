@@ -133,7 +133,7 @@ ok(kerkV.outside === 0 && kerkV.hall > 0.4 && kerkV.hall > kerkV.room, 'galm: ee
 ok(woningV.outside === 0 && woningV.room > 0.2 && woningV.hall === 0, 'galm: een woning krijgt de kleine kamer');
 ok(roomReverb('woning', 'kapel').hall > 0.4, 'galm: een kapel is een hal ook al is het een woning');
 ok(roomReverb('bestaat_niet').outside === 0 && roomReverb('bestaat_niet').room > 0, 'galm: een onbekend pand krijgt de kamer, nooit de straat');
-ok(/roomReverb\(world\.insideKind, world\.insideSub\)/.test(src('../game/js/sfx/ambience.js')), 'ambience.js geeft de ruimte van het pand door aan setReverb');
+ok(/roomReverb\((world\.insideKind|kamerSoort\(world\)), world\.insideSub\)/.test(src('../game/js/sfx/ambience.js')), 'ambience.js geeft de ruimte van het pand door aan setReverb');
 ok(/cls === 'call' \? voiceDry \|\| voiceBus/.test(audioSrc) && /lp\.connect\(voiceDry \|\| voiceBus\)/.test(audioSrc) && /voiceDry\.connect\(master\)/.test(audioSrc) && !/voiceDry\.connect\([^)]*send/i.test(audioSrc), 'telefoon- en radiostemmen gaan droog langs de galm');
 ok(/voiceDry\.gain\.setTargetAtTime\(volumeValue\(st\.voiceVolume\)/.test(audioSrc), 'de droge stembus volgt de schuif Stemmen');
 const radioSrc = src('../game/js/audio/radio.js');

@@ -141,8 +141,9 @@ const infoFor = (el) => infoOf(closestOf(el), el && (el.type === 'range' || el.t
 // the sounds the rules can answer with: the ones the main menu always had, on the UI bus
 function play(r) {
   switch (r.sound) {
-    case 'tick': tick(r.f); break;
-    case 'select': select(); break;
+    // #1651: de opnamegroepen van het menu (sfxmap.js): knop ingedrukt, selectie verschuift en de zachte tik van een microanimatie; de synth blijft de terugval
+    case 'tick': if (!uiFx(r.zacht ? 'ui_tick_soft' : 'ui_button_hover')) tick(r.f); break;
+    case 'select': if (!uiFx('ui_button_press')) select(); break;
     case 'tab': if (!uiFx('ui_tab')) select(); break;
     case 'back': if (!uiFx('ui_cancel')) back(); break;   // SFX ronde 5: opnames (sfxmap.js), de synth blijft de terugval
     case 'toggle': if (!uiFx(r.on ? 'ui_toggle_on' : 'ui_toggle_off')) toggleSnd(r.on); break;
