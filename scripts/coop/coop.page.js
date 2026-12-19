@@ -358,6 +358,8 @@ async function toLobby() {
     log('speelklaar', { cameraOverride: !!W().cameraOverride, respawn: !!W().pendingRespawn });
     await openSamen();
     // 22-11 (#1120): zonder naam en akkoord toont het onderdeel Samen eerst de naamkaart (samenpanel.js); zonder die stap vond de testbank geen knoppen
+    // het paneel Samen spelen toont zonder naam eerst de knop 'Naam en akkoord invullen' (geen data-act); die opent de naamkaart
+    { const nk = await until(() => [...document.querySelectorAll('.pm-samen button')].find((b) => /Naam en akkoord/i.test(b.textContent || '')) || buttons().length || document.querySelector('.os-kaart'), 8000, 'de knop Naam en akkoord invullen').catch(() => null); if (nk && nk.tagName === 'BUTTON') { nk.click(); await sleep(500); } }
     const kaart = await until(() => document.querySelector('.os-kaart') || buttons().length, 8000, 'de naamkaart of de knoppen van Samen spelen').catch(() => null);
     if (kaart && kaart.classList && kaart.classList.contains('os-kaart')) { await vulNaamkaart(); await until(() => buttons().length, 8000, 'knoppen van Samen spelen na de naamkaart'); }
   }

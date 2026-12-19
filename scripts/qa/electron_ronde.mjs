@@ -10,7 +10,7 @@
 //     [--bewaar-profielen] [--zonder-slot] [--zonder-verhaaltest] [--force]
 //   doorloop: de volledige game met de spelbot op host + 2 gasten (en een dedicated server + 2 gasten), met opname per instantie (docs/ELECTRON-RONDE-19-12.md, onderdeel g):
 //     [--dl-matrix=samen@1,eigen@2,twee@3,dedicated@4] [--dl-uur=3] [--dl-gasten=2] [--dl-interval=30] [--dl-speed=2] [--dl-max-beelden=600]
-//     [--dl-venster-gasten=960x540] [--dl-venster-host=1280x720] [--dl-geen-comprimeer] [--dl-geen-video]
+//     [--dl-venster-gasten=960x540] [--dl-venster-host=1280x720] [--dl-geen-comprimeer] [--dl-geen-video] [--dl-hoofdmenu]
 //   --droog     print alleen het plan (stappen, limieten, commando's, wat ontbreekt) en start niets.
 //   Uitvoer: <out>/rapport.md, <out>/resultaat.json, <out>/<onderdeel>/<stap>/ (logs en beelden), <out>/beelden.html (alle beelden op één pagina).
 //   Exit 0: geen FAIL of TIMEOUT. 1: er is een fout. 2: verkeerd gebruik. 3: niets gedraaid.
@@ -89,7 +89,7 @@ export function leesOpties(argv) {
     stilMin: Number(arg('stil-min', 20)), beeldAb: arg('beeld-ab', PERF_SCHAKELAARS.join(',')) === 'geen' ? [] : lijst('beeld-ab', PERF_SCHAKELAARS.join(',')),
     beeldZwaar: vlag('beeld-zwaar'), zonderVerhaal: vlag('zonder-verhaaltest'), maxMin: Number(arg('max-min', 0)), prioriteit: arg('prioriteit', 'onder'), bewaarProfielen: vlag('bewaar-profielen'),
     zonderSlot: vlag('zonder-slot'), force: vlag('force'),
-    dlMatrix: lijst('dl-matrix', 'samen@1,eigen@2,twee@3,dedicated@4'), dlUur: Number(arg('dl-uur', 3)), dlGasten: Number(arg('dl-gasten', 2)), dlInterval: Number(arg('dl-interval', 30)), dlSpeed: Number(arg('dl-speed', 2)),
+    dlHoofdmenu: vlag('dl-hoofdmenu'), dlMatrix: lijst('dl-matrix', 'samen@1,eigen@2,twee@3,dedicated@4'), dlUur: Number(arg('dl-uur', 3)), dlGasten: Number(arg('dl-gasten', 2)), dlInterval: Number(arg('dl-interval', 30)), dlSpeed: Number(arg('dl-speed', 2)),
     dlMaxBeelden: Number(arg('dl-max-beelden', 600)), dlVensterGasten: arg('dl-venster-gasten', '960x540'), dlVensterHost: arg('dl-venster-host', '1280x720'), dlComprimeer: !vlag('dl-geen-comprimeer'), dlVideo: !vlag('dl-geen-video'),
   };
 }
@@ -248,7 +248,7 @@ export function maakPlan(o, ctx = {}) {
       voeg({ onderdeel: 'doorloop', id, titel: `doorloop ${dedicated ? 'dedicated server' : 'host'} + ${o.dlGasten} gasten, groepen ${modus}, zaad ${zaad}, ${o.dlUur} u spelbot, beeld elke ${o.dlInterval} s (ca. ${cap.perRun.mbJpg} MB na compressie)`,
         cmd: node, cwd: ROOT, ms: (o.dlUur * 3600 + 25 * 60) * 1000,
         args: ['scripts/coop/testbank.mjs', `--stage=${game}`, '--suite=doorloop', `--gasten=${o.dlGasten}`, `--dl-modus=${modus}`, `--dl-seed=${zaad}`, `--dl-s=${Math.round(o.dlUur * 3600)}`, `--dl-interval=${o.dlInterval}`, `--dl-speed=${o.dlSpeed}`,
-          `--dl-max-beelden=${o.dlMaxBeelden}`, `--venster-gasten=${o.dlVensterGasten}`, ...(dedicated ? ['--dedicated'] : []), `--out=${d}`],
+          `--dl-max-beelden=${o.dlMaxBeelden}`, ...(o.dlHoofdmenu ? ['--hoofdmenu'] : []), `--venster-gasten=${o.dlVensterGasten}`, ...(dedicated ? ['--dedicated'] : []), `--out=${d}`],
         // elke venster een opname, ook als hij door een ander venster bedekt wordt: zonder deze vlaggen knijpt Chromium de timers af tot één keer per minuut
         env: { GDE_COOP_WINDOW: o.dlVensterHost, GDE_COOP_ELECTRON_ARGS: '--disable-background-timer-throttling,--disable-renderer-backgrounding,--disable-backgrounding-occluded-windows' },
         controle: (r, dd) => keurDoorloop(r, dd, o) });
