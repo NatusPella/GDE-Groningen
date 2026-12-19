@@ -1859,7 +1859,7 @@ function buildBuildingMeshRaw(b) {
     if (!parts.extraMoved) { parts.extra.translate(-box.cx, 0, -box.cy); parts.extra.computeBoundingSphere(); parts.extraMoved = true; }
     const lod = new THREE.LOD();
     lod.position.set(box.cx, 0, box.cy);
-    lod.addLevel(new THREE.Mesh(parts.extra, [detailMaterial, glassMaterial, wallMat, roofMat]), 0);
+    lod.addLevel(new THREE.Mesh(parts.extra, [detailMaterial, glassMaterial]), 0);
     lod.addLevel(new THREE.Object3D(), buildingDetailLevel().dist || 80, 0.1);
     group.add(lod);
     group.userData.gebouwdetail = lod;

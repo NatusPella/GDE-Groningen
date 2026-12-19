@@ -13,7 +13,9 @@ import { perfOff } from './devflags.js';
 // (hoog 80 m, middel 60 m), nothing at all beyond it and on 'laag'. ?perfoff=gebouwdetail switches the whole package off.
 // era: 0 unknown, 1 before 1900, 2 1900-44, 3 1945-69, 4 1970-89, 5 from 1990 (eraOf in buildingtype.js).
 
-const G_DETAIL = 0, G_GLASS = 1, G_WALL = 2, G_ROOF = 3;
+// Two material groups only: vertex colours (everything, also the bay's walls and roof) and glass. One draw call per building in range
+// (the LOD mesh is not part of the static batcher of staticbatch3d.js, which only merges plain mesh children).
+const G_DETAIL = 0, G_GLASS = 1, G_WALL = 0, G_ROOF = 0;
 
 // Per quality level (settings.js QUALITY_PRESETS): the LOD0 distance, the triangle cap per building and which tier of parts.
 export const DETAIL_LEVELS = {
@@ -352,7 +354,7 @@ export function buildGebouwdetail(rec, { era = 0, hist = false, archetype = 'hou
   const L = DETAIL_LEVELS[level] || DETAIL_LEVELS.hoog;
   if (!L.dist || !rec) return { geo: null, tris: 0, parts: [], cut: 0 };
   const names = choosePartsFor({ archetype, era, hist, seed, tier: L.tier });
-  const X = new GeoBuilder(4);
+  const X = new GeoBuilder(2);
   const c = { rec, X, era, hist, archetype, seed, wallHex, roofHex, frame };
   const done = [];
   let cut = 0;
@@ -370,7 +372,7 @@ export function buildGebouwdetail(rec, { era = 0, hist = false, archetype = 'hou
   return { geo: tris ? X.build() : null, tris, parts: done, cut };
 }
 function rebuild(rec, c, done, L, cut) {
-  const X = new GeoBuilder(4);
+  const X = new GeoBuilder(2);
   const c2 = { ...c, X };
   for (const n of done) PART[n](c2);
   const tris = X.triangleCount;

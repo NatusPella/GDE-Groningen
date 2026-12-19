@@ -58,14 +58,14 @@ for (const level of ['hoog', 'middel', 'laag']) {
       for (let i = 0; i < pos.length; i++) if (!Number.isFinite(pos[i])) { nan++; break; }
       ok(!!lod && lod.isLOD && lod.levels.length === 2 && lod.levels[1].distance === L.dist, `${b.id}: THREE.LOD met afstand ${L.dist}`);
       draws += ex.groups.filter((q) => q.count > 0).length; nodes += 3; // de LOD, het mesh en de lege knoop
-      ok(ex.groups.length <= 4, `${b.id}: ${ex.groups.length} materiaalgroepen`);
+      ok(ex.groups.length <= 2, `${b.id}: ${ex.groups.length} materiaalgroepen`);
       ok(t3 <= L.cap, `${b.id}: ${t3} driehoeken boven de cap ${L.cap}`);
     } else ok(!lod, `${b.id}: LOD zonder geometrie`);
   }
   res[level] = { tris, maxTris, withExtra, maxMs: +maxMs.toFixed(1), totalMs: +(performance.now() - t0).toFixed(0), perPand: withExtra ? Math.round(tris / withExtra) : 0, draws, nodes, census };
   ok(nan === 0, `${level}: niet-eindige posities`);
   ok(tris <= G.SCENE_TRI_BUDGET, `${level}: ${tris} extra driehoeken voor 40 panden boven het scenebudget`);
-  ok(draws <= withExtra * 4 && nodes <= withExtra * 3, `${level}: ${draws} draw calls en ${nodes} knopen voor ${withExtra} panden`);
+  ok(draws <= withExtra * 2 && nodes <= withExtra * 3, `${level}: ${draws} draw calls en ${nodes} knopen voor ${withExtra} panden`);
   if (level === 'laag') ok(withExtra === 0 && tris === 0, 'laag: geen extra geometrie');
   else ok(withExtra >= 30, `${level}: ${withExtra} van 40 panden kregen detail`);
 }
