@@ -1,17 +1,17 @@
 import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, G_TILE, hip, triangulate2 } from './herokit.js';
-import { offsetPoly, simplifyRing, roofSpots, pointInPoly, area, edgeFrames } from './herostad2_geom.js';
+import { offsetPoly, simplifyRing, roofSpots, pointInPoly, area, edgeFrames } from './herocity2_geom.js';
 
 const edgeFramesOf = (poly) => edgeFrames(poly);
 import { hash2 } from '../rng.js';
-import { PRESETS } from './herostad2_presets.js';
+import { PRESETS } from './herocity2_presets.js';
 
 // Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): one generic builder for the large recognisable buildings of the city
 // (campus buildings, hospitals, schools, halls, towers, flats) on the REAL outline (BAG polygon, simplified), driven by a style
-// record per building (the group files herostad2_*.js). Every part is a closed solid (herokit.js `_solid`): the walls are ONE
+// record per building (the group files herocity2_*.js). Every part is a closed solid (herokit.js `_solid`): the walls are ONE
 // closed prism of the real outline, and everything on the facade (bands, piers, lintels, sills, balconies, glass panes, frames)
 // is a closed box or ring that touches the wall but never overlaps another part, so the shell has no seams and no coplanar overlap.
 // Local frame as in herokit.js: x along the long axis of the footprint box, z across, y up, origin at the box centre on the ground.
-// Detail D (stored per building in herostad2_data.js, chosen so the hero level stays under 60 000 triangles): 1 panes and piers,
+// Detail D (stored per building in herocity2_data.js, chosen so the hero level stays under 60 000 triangles): 1 panes and piers,
 // 2 adds frames, sills and lintels, 3 adds jambs and cornices. The mass level (B.lod 1) has panes as one strip per floor.
 //
 // Samen spelen: static and deterministic, nothing over the net (same as the other hero models).
@@ -27,7 +27,7 @@ export const STYLE_DEFAULTS = {
 
 const merge = (a, b) => ({ ...a, ...b, win: { ...a.win, ...(b.win || {}) }, roof: { ...a.roof, ...(b.roof || {}) } });
 export const styleOf = (s) => merge(STYLE_DEFAULTS, s || {});
-// a spec: its preset (herostad2_presets.js) with its own style on top
+// a spec: its preset (herocity2_presets.js) with its own style on top
 export const resolveStyle = (sp) => { const p = (sp.preset && PRESETS[sp.preset]) || {}, o = sp.style || {}; return merge(merge(STYLE_DEFAULTS, p), { ...o, win: { ...(p.win || {}), ...(o.win || {}) }, roof: { ...(p.roof || {}), ...(o.roof || {}) } }); };
 
 // --- parts -----------------------------------------------------------------------------------------------------------------
@@ -234,7 +234,9 @@ function* balconies(B, poly, y0, y1, S, D) {
 function roofTop(B, poly, roofY, h, S, D, seed) {
   const R = S.roof;
   const inner = offsetPoly(poly, -0.28);
-  if (R.kind === 'flat' && inner) ring(B, poly, inner, roofY, roofY + (R.parapet ?? 0.7), S.trim, G_PLAIN);
+  if (R.kind === 'flat' && inner) {
+    ring(B, poly, inner, roofY, roofY + (R.parapet ?? 0.7), S.trim, G_PLAIN);
+  }
   const top = roofY + (R.kind === 'flat' && inner ? (R.parapet ?? 0.7) : 0);
   const hasHouse = h - roofY > 0.8;
   const hh = hasHouse ? h - roofY : 0;
@@ -300,9 +302,12 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
   const tier = S.tier && S.tier.inset ? { from: Math.min(roofY - S.floorH, S.tier.from ?? roofY * 0.8), poly: null } : null;
   if (tier) tier.poly = offsetPoly(poly, -S.tier.inset);
   const bodyTop = tier && tier.poly ? tier.from : roofY;
-  // the wall core
-  prism(B, poly, 0, bodyTop, S.mode === 'curtain' ? S.glass : S.wall, S.mode === 'curtain' ? G_GLASS : S.wallGroup);
-  if (tier && tier.poly) prism(B, tier.poly, bodyTop, roofY, S.mode === 'curtain' ? S.glass : S.wall, S.mode === 'curtain' ? G_GLASS : S.wallGroup);
+  // the wall core; a flat roof gets its own thin covering slab on top (so the roof is not wall coloured), stacked not overlapped
+  const flat = S.roof.kind === 'flat', cap = flat ? 0.05 : 0;
+  const wallCol = S.mode === 'curtain' ? S.glass : S.wall, wallGrp = S.mode === 'curtain' ? G_GLASS : S.wallGroup;
+  prism(B, poly, 0, bodyTop - (tier && tier.poly ? 0 : cap), wallCol, wallGrp);
+  if (tier && tier.poly) prism(B, tier.poly, bodyTop, roofY - cap, wallCol, wallGrp);
+  if (flat) prism(B, tier && tier.poly ? tier.poly : poly, roofY - cap, roofY, S.roof.color ?? HC.slateDark, G_PLAIN, 0.03);
   yield;
   // plinth and ground floor
   if (hero) {

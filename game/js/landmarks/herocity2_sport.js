@@ -1,4 +1,4 @@
-// Hero-landmarks stad 2, groep sport: zwembaden, ijsbaan, sporthallen (zie herostad2_onderwijs.js voor de velden).
+// Hero-landmarks stad 2, groep sport: zwembaden, ijsbaan, sporthallen (zie herocity2_education.js voor de velden).
 export const SPORT = [
   { osm: 269069955, id: 'kardinge', key: 'Sportcentrum Kardinge', preset: 'hal', style: { wall: 0xaab2b6, floorH: 6.5, trim: 0x7c858a } },
   { osm: 47479279, id: 'helperzwembad', key: 'Helperzwembad', preset: 'hal_baksteen', style: { wall: 0xa85a40, floorH: 5.4 } },

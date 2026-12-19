@@ -1,4 +1,4 @@
-// Hero-landmarks stad 2, groep zorg: het UMCG-terrein en andere zorggebouwen (zie herostad2_onderwijs.js voor de velden).
+// Hero-landmarks stad 2, groep zorg: het UMCG-terrein en andere zorggebouwen (zie herocity2_education.js voor de velden).
 export const ZORG = [
   { osm: 502518959, id: 'umcg_de_brug', key: 'UMCG De Brug', preset: 'ziekenhuis', style: { wall: 0xb87a56, trim: 0xd0c8b6, floorH: 4.0, win: { h: 2.0, pitch: 2.6 }, mast: false },
     look: 'baksteen in warm oranjebruin met grijze gegolfde metalen panelen, glazen verbindingsgang met wit-grijze randen, betonnen toegangen' },

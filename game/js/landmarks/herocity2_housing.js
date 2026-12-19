@@ -1,4 +1,4 @@
-// Hero-landmarks stad 2, groep hoogbouw (vervolg): de overige flats, woontorens en hotels vanaf 28 m (zie herostad2_onderwijs.js voor de
+// Hero-landmarks stad 2, groep hoogbouw (vervolg): de overige flats, woontorens en hotels vanaf 28 m (zie herocity2_education.js voor de
 // velden). Gemaakt uit de OSM-laag op hoogte en type; wandkleur en preset volgen het bouwjaar (tot 1979 beton met balkons, 1980 tot 1999
 // baksteen of wit, daarna wit of baksteen), een schatting zonder Mapillary-waarneming. Namen zonder kaartnaam zijn werknamen.
 export const WOON = [

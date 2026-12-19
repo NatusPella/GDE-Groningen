@@ -1,6 +1,6 @@
-import { STAD2_SITES } from './herostad2_data.js';
-import { ALL_SPECS } from './herostad2_specs.js';
-import { buildSite, farSite, resolveStyle } from './herostad2_kit.js';
+import { STAD2_SITES } from './herocity2_data.js';
+import { ALL_SPECS } from './herocity2_specs.js';
+import { buildSite, farSite, resolveStyle } from './herocity2_kit.js';
 
 // Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): the registry of the buildings of the city outside the first seventeen
 // (education, care, culture, sport, towers and flats, shops, hotels). One entry per building with the same shape as the entries of

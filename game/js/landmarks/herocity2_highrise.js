@@ -1,4 +1,4 @@
-// Hero-landmarks stad 2, groep hoogbouw: woontorens, flats en torens van de stad (zie herostad2_onderwijs.js voor de velden).
+// Hero-landmarks stad 2, groep hoogbouw: woontorens, flats en torens van de stad (zie herocity2_education.js voor de velden).
 export const HOOGBOUW = [
   { osm: 268957116, id: 'stoker', key: 'Stoker', preset: 'flat_wit', style: { wall: 0xdcd8cf, floorH: 3.0, mast: false } },
   { osm: 268957093, id: 'brander', key: 'Brander', preset: 'flat_wit', style: { wall: 0xcfd3d4, floorH: 3.0 } },

@@ -1,4 +1,4 @@
-// Hero-landmarks stad 2, groep cultuur en winkels: podia, buurt- en winkelgebouwen, hotels (zie herostad2_onderwijs.js voor de velden).
+// Hero-landmarks stad 2, groep cultuur en winkels: podia, buurt- en winkelgebouwen, hotels (zie herocity2_education.js voor de velden).
 export const CULTUUR = [
   { osm: 269780489, id: 'graanfabriek', key: 'Graanfabriek', preset: 'historisch', style: { wall: 0x9a5a40, floorH: 4.4, win: { w: 1.3, h: 2.2, pitch: 3.4, sill: 1.1 } } },
   { osm: 270164334, id: 'maas_podium', key: 'MAAS', preset: 'historisch', style: { wall: 0xb0724a, floorH: 4.0 } },

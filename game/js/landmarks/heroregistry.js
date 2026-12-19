@@ -4,7 +4,7 @@ import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinichurch.j
 import { GOUDKANTOOR, buildGoudkantoor, farGoudkantoor } from './goudkantoor.js';
 import { STADHUIS, buildStadhuis, farStadhuis } from './townhall.js';
 import { HERO_FOOTPRINTS } from './herofootprints.js';
-import { stad2EntryFor, stad2Entry } from './herostad2_registry.js';
+import { stad2EntryFor, stad2Entry } from './herocity2_registry.js';
 import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './railterminal.js';
 import { EUROBORG, buildEuroborg, farEuroborg } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
@@ -66,7 +66,7 @@ const centreOf = (b) => {
   return [x / b.pts.length, y / b.pts.length];
 };
 export function heroEntryFor(b) {
-  const s2 = stad2EntryFor(b); // the buildings of herostad2_*.js: by place and size
+  const s2 = stad2EntryFor(b); // the buildings of herocity2_*.js: by place and size
   if (s2) return s2;
   const key = b && ((b.landmark && BY_KEY.has(b.landmark) && b.landmark) || (b.name && BY_KEY.has(b.name) && b.name));
   if (!key) return null;

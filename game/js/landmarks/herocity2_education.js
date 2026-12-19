@@ -2,7 +2,7 @@ import { HC, G_PLAIN } from './herokit.js';
 
 // Hero-landmarks stad 2, groep onderwijs: de universiteit, hogescholen, colleges en scholen van de stad (centrum en Zernike).
 // Per gebouw: osm (de OSM-way, de bron van de voetafdruk), id, key (de naam zoals de kaart hem draagt), preset en stijl
-// (herostad2_presets.js, herostad2_kit.js). `look` zijn waarnemingen uit Mapillary-straatbeeld (CC BY-SA 4.0, bijdragers; de
+// (herocity2_presets.js, herocity2_kit.js). `look` zijn waarnemingen uit Mapillary-straatbeeld (CC BY-SA 4.0, bijdragers; de
 // beeld-id's staan in een log buiten git) als data: materiaal, kleur, ritme. Waar `look` ontbreekt is het uiterlijk een schatting
 // uit de bouwtijd en het type. Op geen enkele gevel staat een opschrift of logo.
 export const ONDERWIJS = [

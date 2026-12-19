@@ -1,6 +1,6 @@
 import { HC, G_PLAIN, G_BRICK, G_METAL } from './herokit.js';
 
-// Hero-landmarks stad 2: stijlvoorbeelden per bouwtype en tijdperk (herostad2_kit.js, STYLE_DEFAULTS). Een gebouwspec noemt een
+// Hero-landmarks stad 2: stijlvoorbeelden per bouwtype en tijdperk (herocity2_kit.js, STYLE_DEFAULTS). Een gebouwspec noemt een
 // preset en overschrijft alleen wat afwijkt (kleuren, ritme, plint, balkons). Kleuren zijn hexwaarden die de wereldkleurpas
 // naar het ontwerpsysteem trekt. Geen opschriften en geen logo's: gevels zijn kaal.
 export const PRESETS = {

@@ -6,17 +6,17 @@
 import { K, buildModel, manifoldCheck, coplanarPairs } from './lib/herotest_lib.mjs';
 import { createHash } from 'node:crypto';
 
-const KIT = await import('../game/js/landmarks/herostad2_kit.js');
-const REG = await import('../game/js/landmarks/herostad2_registry.js');
-const GEO = await import('../game/js/landmarks/herostad2_geom.js');
-const { STAD2_SITES } = await import('../game/js/landmarks/herostad2_data.js');
-const { ALL_SPECS } = await import('../game/js/landmarks/herostad2_specs.js');
+const KIT = await import('../game/js/landmarks/herocity2_kit.js');
+const REG = await import('../game/js/landmarks/herocity2_registry.js');
+const GEO = await import('../game/js/landmarks/herocity2_geom.js');
+const { STAD2_SITES } = await import('../game/js/landmarks/herocity2_data.js');
+const { ALL_SPECS } = await import('../game/js/landmarks/herocity2_specs.js');
 const snel = process.argv.includes('--snel'), rapport = process.argv.includes('--rapport');
 
 let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
 
-ok(REG.STAD2_ENTRIES.length === ALL_SPECS.length, 'elke spec heeft een site in herostad2_data.js', `${REG.STAD2_ENTRIES.length}/${ALL_SPECS.length}`);
+ok(REG.STAD2_ENTRIES.length === ALL_SPECS.length, 'elke spec heeft een site in herocity2_data.js', `${REG.STAD2_ENTRIES.length}/${ALL_SPECS.length}`);
 ok(new Set(ALL_SPECS.map((s) => s.id)).size === ALL_SPECS.length, 'ids zijn uniek');
 ok(new Set(ALL_SPECS.map((s) => s.osm)).size === ALL_SPECS.length, 'OSM-ways zijn uniek (geen gebouw twee keer)');
 

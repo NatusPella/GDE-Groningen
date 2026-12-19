@@ -1,15 +1,15 @@
-// Hero-landmarks stad 2: bouwt game/js/landmarks/herostad2_data.js uit de OSM-gebouwen (scan van scripts/data/hero_stad2_scan.mjs)
-// en de specs in game/js/landmarks/herostad2_*.js. Per gebouw: de echte omtrek (vereenvoudigd, in het lokale frame van de
+// Hero-landmarks stad 2: bouwt game/js/landmarks/herocity2_data.js uit de OSM-gebouwen (scan van scripts/data/hero_stad2_scan.mjs)
+// en de specs in game/js/landmarks/herocity2_*.js. Per gebouw: de echte omtrek (vereenvoudigd, in het lokale frame van de
 // omhullende rechthoek), hoogte (BAG hmax), plaats en hoek, en het detailniveau D waarbij het heroniveau onder 58.000 driehoeken blijft.
 //   node scripts/data/hero_stad2_sites.mjs <city.json van de scan>
 import '../node3d.mjs';
 import fs from 'node:fs';
 
 const { outlineBox } = await import('../../game/js/landmarkkit.js');
-const G = await import('../../game/js/landmarks/herostad2_geom.js');
+const G = await import('../../game/js/landmarks/herocity2_geom.js');
 const K = await import('../../game/js/landmarks/herokit.js');
-const KIT = await import('../../game/js/landmarks/herostad2_kit.js');
-const { ALL_SPECS } = await import('../../game/js/landmarks/herostad2_specs.js');
+const KIT = await import('../../game/js/landmarks/herocity2_kit.js');
+const { ALL_SPECS } = await import('../../game/js/landmarks/herocity2_specs.js');
 
 const src = process.argv[2];
 const seen = new Set();
@@ -55,5 +55,5 @@ const out = `// Gegenereerd door scripts/data/hero_stad2_sites.mjs uit de OSM-ge
 // (met de klok mee in x,z), h = BAG-hoogte, h50 = mediane dakhoogte, D = detailniveau (1 tot 4), pm = baaibreedtefactor onder 58.000 driehoeken.
 export const STAD2_SITES = ${JSON.stringify(sites)};
 `;
-fs.writeFileSync(new URL('../../game/js/landmarks/herostad2_data.js', import.meta.url), out);
+fs.writeFileSync(new URL('../../game/js/landmarks/herocity2_data.js', import.meta.url), out);
 console.log(Object.keys(sites).length, 'gebouwen,', bad, 'problemen');
