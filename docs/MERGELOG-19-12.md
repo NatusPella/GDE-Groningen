@@ -179,3 +179,15 @@ Rood en hersteld: `world_eigenaar` (`offences.js` schrijft `audioEvents`, `raamB
 - Drie liftgeluiden (q-polish, r-toegang, r-wereld) zijn samengevoegd tot een: `audioEvents` voor bel en deuren, `playLiftGeluid` alleen voor de motor. Niet gehoord.
 - `interiorlayout.js`: de achterkamers van horeca komen ook bij een trap vanaf 11 m diep; de werkbank van de fietsenwinkel zoekt eerst een plek (daarna de plank); paskamer en wasbak zoeken een alternatieve plek. Getest met `interior_core_test`, `interior_minimum_test`, `interior_perf_budget_test` en `interieur_loopbaar_test`, niet in beeld bekeken.
 - Alle merges zijn alleen met pure tests en audits gecontroleerd; geen Electron, geen beeld.
+
+### CI-herstel integratie-0.75 (Klein en Tests)
+
+Hersteld in de oorzaak, geen budget of ratel verhoogd:
+- Docs-index (negentien documenten), `a11y.css` (twee z-index naar tokens), spelerteksten met toets of muiswoord (`{TOKEN}` of omschreven), verouderde ALLOW-regels van `coopnet.js`, `interioraudit.js` kreeg een modulepreload-hint (het draait in het spel), namen van Wietske en Ria zonder getal dat als leeftijd leest.
+- `career_chains_test` (h1x-verken in verhaalvolgorde), `save_migration_test` (fixture 0.35: N3 staat in de verhaalvolgorde voor N1), `vervoer_test` (D1 volgt op de stap die ervoor staat), `storyrecap` (berichtje slaat zinnen met een maand over), `vehicleregister` (glider), `bord_spiegel` (vlaggen vliegveld met effen rug), `undef_check` (TROPHY_SVG, geldEuro, culledActors), `player_singleton_audit` (calendarday via `hoofdspeler`).
+- `cutscenes_pakket_test`: het scenepakket is compacter (regels als tabel, woordenlijst voor herhaalde teksten, `coopcut.js`); M26.outro past met ruimte (was 24 van 24 stukjes). Het protocol van oudere hosts blijft leesbaar.
+- `monumentzone_test`: "geen etalage" controleert nu `b.entrance.shop` in plaats van het aantal driehoeken (de historische gevel heeft een erker en gebouwdetail).
+- AI-tells onder de baseline door herschrijven van nieuwe teksten. Ingesproken regels zijn niet aangeraakt (de wijknaam 'Het Blauwe Dorp' blijft zoals opgenomen).
+- Nepmelding met reden: `roadsigns/draw.js` (verkeersbord-svg is meetgeometrie, ds3-ratel); `text_audit` allowlist voor platformnamen, RVV-benamingen en Commons-bestandsnamen van kunstwerken.
+- De melding "afstand 1 tot game/js/tileworld.js" in de Klein-log is geen fout (alleen de importafstand bij een SKIP of PASS).
+- Dode-code drempel (8) blijft: tien exports van drukte, echtedienst, hlodblocks en samenspelers zijn niet meer geexporteerd.
