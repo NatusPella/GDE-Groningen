@@ -17,7 +17,9 @@ const DEV_ONLY = new Set([
 ]);
 // #1072: alleen namen die op audit eindigen; de oude regel (…test…) hield ook skatestatus.js en padtest.js (beide vanuit het spel
 // statisch geimporteerd) uit de lijst, zodat die via de waterval laadden (modulepreload_dekking_test)
-const isDevOnly = (f) => DEV_ONLY.has(f) || /^js\/[^/]*audit\.js$/.test(f);
+// interioraudit.js heet audit maar draait in het spel (interiorlayout en interiorflat importeren hem statisch): dus wel een hint
+const RUNTIME_AUDIT = new Set(['js/interioraudit.js']);
+const isDevOnly = (f) => DEV_ONLY.has(f) || (/^js\/[^/]*audit\.js$/.test(f) && !RUNTIME_AUDIT.has(f));
 
 // Review 22-11 N1: de modules die vanaf js/main.js STATISCH bereikbaar zijn (import en export ... from; een lui import() laadt op het moment dat het nodig is). De rest
 // (ringcheck, heistui, upnp, benchmarkui ...) draait nooit in het spel en hoeft niet in de golf. Zelfde regexen als modulepreload_dekking_test.
