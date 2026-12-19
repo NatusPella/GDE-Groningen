@@ -15,6 +15,7 @@ const vtop = (id, fallback, mast) => { const v = STAD3_VOLUMES.find((r) => r.id 
 export const GASDIENST = { id: 'gasdienst', realH: vtop('gasdienst', 89, 6.5), label: 'Gasdienst Noord', sign: 'Gasdienst Noord' };
 export const STUDIEDIENST = { id: 'studiedienst', realH: vtop('studiedienst', 92, 7), label: 'Studiedienst', sign: 'Studiedienst' };
 export const GASDIENSTBIJGEBOUW = { id: 'gasdienstbijgebouw', realH: vtop('gasdienstbijgebouw', 12.6, 2), label: 'Gasdienst Noord, bijgebouw', sign: null };
+export const OOSTERPOORT = { id: 'oosterpoort', realH: 24.8, label: 'De Oosterpoort' };
 export const ZORGTOREN = { id: 'zorgtoren', realH: vtop('zorgtoren', 55, 5), label: 'Zorgtoren Noord' };
 export const CASCADE = { id: 'cascade', realH: 36, label: 'Cascadehuis' };
 export const TELECOMHUIS = { id: 'telecomhuis', realH: 47, label: 'Telecomhuis Noord' };
@@ -31,3 +32,7 @@ export const gasdienst = makeOffice({ id: 'gasdienst', volumes: true, style: 'pu
 export const studiedienst = makeOffice({ id: 'studiedienst', volumes: true, style: 'plates', cuts: [], heights: [1], fh: 3.6, mastH: 7, plateColor: 0xe9e8e3, glassColor: 0x1f2f45, sign: 0x2a4a7a, plantSeed: 21 });
 // the annex of the grid operator (OSM 268620507, 380 m2, 12,6 m; 3D BAG max): same ochre as the main building, ESTIMATED details
 export const gasdienstbijgebouw = makeOffice({ id: 'gasdienstbijgebouw', volumes: true, style: 'punched', cuts: [], heights: [1], fh: 3.4, mastH: 2, wall: [0xdc9a6e, G_PLAIN], roof: 0x7a6a5e, parapet: 0xb98e6c, ground: 3.6, win: { w: 1.2, h: 1.5, pitch: 2.5, margin: 1.2, frame: 0xe9e5dc }, entranceW: 4, sign: 0x3c4044, plantSeed: 17 });
+// De Oosterpoort (Trompsingel 27; OSM multipolygon 3609654, BAG 0014100010925285, 9.356 m2, 1972; 3D BAG max 24,8 m, median 11,9 m): red-brown brick with glass bands and white
+// sun blinds (street photos of the neighbourhood, 1970s block; the building itself is not certain on them). ESTIMATED: the heights per part (no AHN tile in the cache: a tall
+// hall in the middle, lower wings and foyer), the entrance.
+export const oosterpoort = makeOffice({ id: 'oosterpoort', style: 'punched', cuts: [-40, -12, 22, 45], heights: [10.5, 12, 20.8, 12, 9], fh: 3.9, mastH: 4, wall: [0x8c4a3a, G_BRICK], roof: 0x5c6066, parapet: 0xe4e0d6, ground: 4.4, win: { w: 2.4, h: 1.7, pitch: 3.6, margin: 2.0, frame: 0xe4e0d6 }, entrance: 2, entranceW: 12, sign: 0x3c4044, plantSeed: 5 });

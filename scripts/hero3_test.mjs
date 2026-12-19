@@ -22,7 +22,7 @@ let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
 
 // de hoogte volgens de bron: OSM-tag height, anders 3D BAG (hmax; het maximum met installaties); zie docs/LANDMARKS-STAD-3.md
-const HEIGHT_REF = { gasdienst: 89, studiedienst: 92, zorgtoren: 55.93, cascade: 36.7, telecomhuis: 47.66, gasdienstbijgebouw: 12.58 };
+const HEIGHT_REF = { gasdienst: 89, studiedienst: 92, zorgtoren: 55.93, cascade: 36.7, telecomhuis: 47.66, gasdienstbijgebouw: 12.58, oosterpoort: 24.79 };
 
 // 1. registratie en data
 ok(STAD3.length === STAD3_SOURCES.length && STAD3.length === STAD3_ENTRIES.length, 'bronnen, omtrekken en modellen zijn even veel', `${STAD3_SOURCES.length}/${STAD3.length}/${STAD3_ENTRIES.length}`);

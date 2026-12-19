@@ -9,10 +9,11 @@ const LINES = {
   studiedienst: 'Een wit schip op het droge. De kapitein rekent je studieschuld uit.',
   pensioenbureau: 'Een donker kantoor aan de Europaweg. Hier telt iemand je laatste jaren, ruim van tevoren.',
   zorgtoren: 'Een glazen toren met koperen banden. Je ziet hem van de ring en hij ziet jou ook.',
-  cascade: 'Oranje baksteen langs het spoor. Elke trein kijkt even mee, en in de kluis liggen de oude papieren.',
+  cascade: 'Oranje baksteen langs het spoor. Elke trein kijkt even mee.',
+  oosterpoort: 'Concerten, congressen en een foyer met een eigen echo. Het is hier altijd net te druk om te parkeren.',
   telecomhuis: 'Een groot rood kantoor bij het station. Zeggen ze: hier lag ooit je telefoon aan de lijn.',
 };
-const NAMES = { gasdienst: 'Gasdienst Noord', studiedienst: 'Studiedienst', pensioenbureau: 'Pensioenbureau Noord', zorgtoren: 'Zorgtoren Noord', cascade: 'Cascadehuis', telecomhuis: 'Telecomhuis Noord' };
+const NAMES = { gasdienst: 'Gasdienst Noord', studiedienst: 'Studiedienst', pensioenbureau: 'Pensioenbureau Noord', zorgtoren: 'Zorgtoren Noord', oosterpoort: 'De Oosterpoort', cascade: 'Cascadehuis', telecomhuis: 'Telecomhuis Noord' };
 // models with a map place (the annex of the grid operator has none)
 export const STAD3_PLACES = STAD3.filter((r) => NAMES[r.id]).map((r) => ({ id: r.id, name: NAMES[r.id], x: r.x, y: r.y, kind: 'office', line: LINES[r.id] || '' }));
 // a place WITHOUT a model of this module: the pension office at Europaweg 27 (BAG address point 235125,581197 RD), whose building (OSM 269709175) is

@@ -22,7 +22,14 @@ const found = new Map();
 for (const f of fs.readdirSync(SRC)) {
   if (!/^c.*\.json\.gz$/.test(f)) continue;
   const j = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(SRC, f))));
-  for (const e of j.elements) if (e.type === 'way' && want.has(e.id) && e.g) found.set(e.id, e);
+  for (const e of j.elements) {
+    if (e.type === 'way' && want.has(e.id) && e.g) found.set(e.id, e);
+    // een multipolygon-relatie (het pand heeft een gat of is in stukken): de grootste buitenring
+    if (e.type === 'relation' && want.has(e.id)) {
+      const outers = (e.members || []).filter((q) => q.role === 'outer' && (q.g || q.geometry));
+      if (outers.length) found.set(e.id, { ...e, g: outers.sort((a, b) => (b.g || b.geometry).length - (a.g || a.geometry).length)[0].g });
+    }
+  }
 }
 // Douglas-Peucker on a closed ring (tolerance in metres)
 function simplify(pts, tol) {

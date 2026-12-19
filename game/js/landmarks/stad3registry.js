@@ -16,6 +16,7 @@ export const STAD3_ENTRIES = [
   E(O.STUDIEDIENST, ['Rijkskantoor Kempkensberg', 'Cruiseschip', 'Studiedienst'], O.studiedienst.build, O.studiedienst.far),
   E(O.ZORGTOREN, ['Menzistoren', 'Zorgtoren Noord'], O.zorgtoren.build, O.zorgtoren.far, { tri0: [6000, 60000], tri1: [200, 6500] }),
   E(O.GASDIENSTBIJGEBOUW, ['Gasdienst Noord, bijgebouw'], O.gasdienstbijgebouw.build, O.gasdienstbijgebouw.far, { reach: 1, tri0: [1000, 60000], tri1: [100, 6500], place: { x: row('gasdienstbijgebouw').x, y: row('gasdienstbijgebouw').y, r: 14, minH: 8, minSpan: 12 } }),
+  E(O.OOSTERPOORT, ['De Oosterpoort', 'Oosterpoort'], O.oosterpoort.build, O.oosterpoort.far, { reach: 1.3, place: { x: row('oosterpoort').x, y: row('oosterpoort').y, r: 45, minH: 15, minSpan: 100 } }),
   E(O.CASCADE, ['Cascade', 'Cascadehuis'], O.cascade.build, O.cascade.far, { reach: 1.2, tri0: [15000, 60000] }),
   E(O.TELECOMHUIS, ['KPN Borg', 'Telecomhuis Noord'], O.telecomhuis.build, O.telecomhuis.far, { reach: 1.3 }),
 ];
