@@ -60,7 +60,7 @@ const saveTot = (laatste) => {
 };
 const huidige = (laatste) => { const s = saveTot(laatste); return nextStoryStep((id) => s.done.has(id), s.mp, () => false); };
 t('een oude save vóór het invoegpunt speelt D1 tot en met D3; voorbij het invoegpunt herhaalt hij ze niet', () => {
-  assert.equal(huidige('N7').id, 'D1');
+  assert.equal(huidige(STEPS[idx('D1') - 1].id).id, 'D1', 'de stap vlak voor D1 (na N7 zijn er stappen bijgekomen) en dan D1');
   assert.notEqual(huidige('T2').id, 'D1');
   assert.notEqual(huidige('M11').id, 'D2');
   const s = saveTot('M21');
