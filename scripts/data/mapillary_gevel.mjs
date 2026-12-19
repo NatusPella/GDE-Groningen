@@ -73,17 +73,27 @@ export function pickImages(cands, k = 3) {
 export const projectX = (delta, hfov = HFOV) => 0.5 + Math.tan((delta * Math.PI) / 180) / (2 * Math.tan((hfov * Math.PI) / 360));
 
 // De detecties (Mapillary) geven voor de meeste beelden geen gebouwvlak (alleen voorwerpen en borden), dus het masker komt uit de
-// bekende voetafdruk: de gevel wordt met een gewone cameramodel in het beeld geprojecteerd (camerahoogte 1,8 m, geen kanteling, brandpuntsafstand
-// uit een horizontale beeldhoek van 68 graden voor de lange zijde). Het masker is het middenstuk van de gevel (15% van de rand af, van 1,5 m tot
-// hoogte min 1,2 m; bij een pand van 8 m of hoger vanaf 3,4 m, boven de winkelpui, want de pui zegt niets over de gevel): daar zitten de minste auto's, stoepen en dakranden.
-export const FOCAL_FOV = 68, CAM_H = 1.8;
+// bekende voetafdruk: de gevel wordt met het cameramodel van het beeld in het beeld geprojecteerd. De ruwe kompashoek (compass_angle) van een
+// telefoonbeeld klopt vaak niet (tot 180 graden ernaast); de herberekende pose wel: computed_geometry, computed_rotation (Rodrigues-vector van
+// de wereld (oost, noord, omhoog) naar de camera: x rechts, y omlaag, z vooruit) en camera_parameters[0] (brandpuntsafstand gedeeld door de lange
+// zijde). Het masker is het middenstuk van de gevel (22% van de rand af, van 1,5 m tot hoogte min 1,2 m; bij een pand van 8 m of hoger vanaf
+// 3,4 m, boven de winkelpui, want de pui zegt niets over de gevel): daar zitten de minste auto's, stoepen en dakranden.
+export const CAM_H = 1.6;
+export function rodrigues(v) {
+  const th = Math.hypot(v[0], v[1], v[2]);
+  if (th < 1e-12) return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const [x, y, z] = v.map((q) => q / th), c = Math.cos(th), s = Math.sin(th), C = 1 - c;
+  return [[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]];
+}
+// de wereld->camera-matrix van een beeld dat naar kompashoek `az` kijkt, zonder kanteling (voor de tests)
+export const levelRotation = (az) => { const t = (az * Math.PI) / 180; return [[Math.cos(t), -Math.sin(t), 0], [0, 0, -1], [Math.sin(t), Math.cos(t), 0]]; };
 export function projectFacade(cand, w, h, height = 10, { inset = 0.22, z0 = height >= 8 ? 3.4 : 1.5, zTop = 1.2 } = {}) {
-  const th = (cand.img.compass * Math.PI) / 180, dx = Math.sin(th), dy = Math.cos(th), rx = Math.cos(th), ry = -Math.sin(th);
-  const f = (Math.max(w, h) / 2) / Math.tan((FOCAL_FOV * Math.PI) / 360);
+  const R = cand.img.R, fnorm = cand.img.f, L = Math.max(w, h);
   const e = cand.edge, pt = (px, py, z) => {
-    const vx = px - cand.cx, vy = py - cand.cy, fwd = vx * dx + vy * dy, right = vx * rx + vy * ry;
-    if (fwd < 1) return null;
-    return [0.5 + (f * right / fwd) / w, 0.5 - (f * (z - CAM_H) / fwd) / h];
+    const V = [px - cand.cx, py - cand.cy, z - CAM_H];
+    const X = R[0][0] * V[0] + R[0][1] * V[1] + R[0][2] * V[2], Y = R[1][0] * V[0] + R[1][1] * V[1] + R[1][2] * V[2], Z = R[2][0] * V[0] + R[2][1] * V[1] + R[2][2] * V[2];
+    if (Z < 1) return null;
+    return [0.5 + (fnorm * L * X / Z) / w, 0.5 + (fnorm * L * Y / Z) / h];
   };
   const ax = e.ax + (e.bx - e.ax) * inset, ay = e.ay + (e.by - e.ay) * inset, bx = e.bx + (e.ax - e.bx) * inset, by = e.by + (e.ay - e.by) * inset;
   const top = Math.max(z0 + 1.5, height - zTop);
@@ -148,7 +158,7 @@ function loadBuildings(osmDir, topFile, straal, max) {
 }
 
 // --- Mapillary-beelden per vak ---------------------------------------------------------------------------------------------
-const IMG_FIELDS = 'id,captured_at,compass_angle,geometry,is_pano,thumb_1024_url,sequence';
+const IMG_FIELDS = 'id,captured_at,computed_compass_angle,computed_geometry,computed_rotation,camera_parameters,camera_type,is_pano,thumb_1024_url,sequence';
 async function imagesIn(client, bbox, limit = 2000, minSide = 0.0005) {
   let data;
   try { data = ((await client.getJson('/images?' + qs({ bbox: bbox.join(','), fields: IMG_FIELDS, limit, is_pano: 'false' }))) || {}).data || []; }
@@ -156,11 +166,14 @@ async function imagesIn(client, bbox, limit = 2000, minSide = 0.0005) {
   if (data.length >= limit && bbox[2] - bbox[0] > minSide) { const o = []; for (const q of quarter(bbox)) o.push(...await imagesIn(client, q, limit, minSide)); return o; }
   return data;
 }
-const parseImage = (d) => d && d.geometry && d.geometry.coordinates && Number.isFinite(d.compass_angle) && d.thumb_1024_url
-  ? { id: String(d.id), lat: d.geometry.coordinates[1], lon: d.geometry.coordinates[0], compass: d.compass_angle, captured: Number(d.captured_at) || 0, seq: d.sequence || '', url: d.thumb_1024_url } : null;
+export const parseImage = (d) => {
+  if (!d || !d.thumb_1024_url || d.camera_type !== 'perspective' || !d.computed_geometry || !Array.isArray(d.computed_rotation) || d.computed_rotation.length !== 3 || !Array.isArray(d.camera_parameters) || !(d.camera_parameters[0] > 0.2) || !Number.isFinite(d.computed_compass_angle)) return null;
+  const R = rodrigues(d.computed_rotation).map((r) => r.map((v) => Math.round(v * 1e5) / 1e5));
+  return { id: String(d.id), lat: d.computed_geometry.coordinates[1], lon: d.computed_geometry.coordinates[0], compass: d.computed_compass_angle, R, f: d.camera_parameters[0], captured: Number(d.captured_at) || 0, seq: d.sequence || '', url: d.thumb_1024_url };
+};
 
 async function main() {
-  const cache = arg('cache', 'data/cache/mapillary'), imgDir = path.join(cache, 'img'), cellDir = path.join(cache, 'beelden'), detDir = path.join(cache, 'det');
+  const cache = arg('cache', 'data/cache/mapillary'), imgDir = path.join(cache, 'img'), cellDir = path.join(cache, 'beelden2'), detDir = path.join(cache, 'det');
   for (const d of [imgDir, cellDir, detDir]) fs.mkdirSync(d, { recursive: true });
   const bouwAlleen = process.argv.includes('--bouw-alleen');
   const blds = loadBuildings(arg('osm', 'data/cache/province'), arg('top', 'data/cache/gevelkleur/top1000.json'), Number(arg('straal', 1200)), Number(arg('max', 2000)));

@@ -6,7 +6,7 @@ import zlib from 'node:zlib';
 import { decodeDetectionGeometry, encodePolygonTile } from './lib/mvt_polygon.mjs';
 import { facadeColor, rasterize, toHex } from './lib/facade_color.mjs';
 import { contactSheet } from './lib/png_write.mjs';
-import { facades, candidates, pickImages, projectX, projectFacade, segments, aggregate } from './data/mapillary_gevel.mjs';
+import { facades, candidates, pickImages, projectX, projectFacade, segments, aggregate, rodrigues, levelRotation, parseImage } from './data/mapillary_gevel.mjs';
 import { loadGevelkleuren, packGevel, buildGevelIndex, streetViewWall, applyStreetViewWall } from '../game/js/streetviewfacade.js';
 import { wgsToRd, rdToWorld } from '../game/js/rdnew.js';
 
@@ -72,7 +72,7 @@ const F = facades(poly);
 ok(F.edges.length === 4 && F.edges.every((e) => Math.abs(e.len - 20) < 0.3 && Math.abs(Math.hypot(e.nx, e.ny) - 1) < 1e-9), 'vier gevels van 20 m met een eenheidsnormaal');
 ok(F.edges.every((e) => e.mx * e.nx + e.my * e.ny > 0), 'de normalen wijzen naar buiten');
 const NOW = Date.UTC(2026, 11, 19);
-const cam = (id, dxm, dym, compass, years = 1, seq = 's') => ({ id, lat: lat0 + dym / KLAT, lon: lon0 + dxm / KLON, compass, captured: NOW - years * 365.25 * 86400000, seq });
+const cam = (id, dxm, dym, compass, years = 1, seq = 's') => ({ id, lat: lat0 + dym / KLAT, lon: lon0 + dxm / KLON, compass, captured: NOW - years * 365.25 * 86400000, seq, R: levelRotation(compass), f: 0.74 });
 const imgs = [cam('zuid', 0, -28, 0), cam('zuid-af', 0, -30, 90), cam('verweg', 0, -80, 0), cam('binnen', 0, -17, 0), cam('noord', 0, 28, 180, 2), cam('ver-zuid', 30, -30, 0, 0.5), cam('oost-van-binnenuit', 0, 0, 0)];
 const c = candidates(poly, imgs, NOW), ids = c.map((x) => x.img.id);
 ok(ids.includes('zuid') && ids.includes('noord') && ids.includes('binnen'), 'beelden op 20-30 m recht voor een gevel zijn kandidaat');
@@ -95,6 +95,18 @@ ok(projectFacade(nr, 480, 640, 10) !== null, 'ook een staand beeld');
 ok(projectFacade({ ...zuid, cy: F.edges[0].my - 0.2, cx: 0 }, 640, 480, 10) === null, 'een camera vlak bij het vlak (fwd < 1): geen vlak');
 const wide = projectFacade(c.find((x) => x.img.id === 'binnen'), 640, 480, 10);
 ok(wide === null || Math.max(...wide[0].map((p) => p[0])) - Math.min(...wide[0].map((p) => p[0])) > Math.max(...qx) - Math.min(...qx), 'dichterbij is het vlak breder');
+
+// --- pose uit Mapillary (computed_rotation) ---
+const sampleImg = { id: '1002012697209471', thumb_1024_url: 'https://x/y.jpg', camera_type: 'perspective', computed_compass_angle: 110.88116265397, computed_rotation: [1.2405019031563, -1.3964554130078, 1.6332980351988], computed_geometry: { type: 'Point', coordinates: [6.5652660898557, 53.218687246547] }, camera_parameters: [0.76207245123542, 0.018749006162372, -0.045688997418486], captured_at: 1700000000000 };
+const pi = parseImage(sampleImg);
+const fwd = [0, 1, 2].map((j) => pi.R[2][j]), down = [0, 1, 2].map((j) => pi.R[1][j]);
+ok(Math.abs(((Math.atan2(fwd[0], fwd[1]) * 180) / Math.PI + 360) % 360 - 110.88) < 0.1 && down[2] < -0.9, 'computed_rotation: de optische as wijst naar de herberekende kompashoek, omlaag is -z');
+ok(parseImage({ ...sampleImg, camera_type: 'fisheye' }) === null && parseImage({ ...sampleImg, computed_rotation: null }) === null, 'zonder herberekende pose of met een niet-perspectiefcamera: geen beeld');
+const R0 = rodrigues([0, 0, 0]);
+ok(R0[0][0] === 1 && R0[1][1] === 1 && R0[2][2] === 1, 'rodrigues: nul is de eenheidsmatrix');
+const tilted = { ...zuid, img: { ...zuid.img, R: (() => { const a = (20 * Math.PI) / 180, L = levelRotation(0); const Rx = [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]]; return Rx.map((r) => [0, 1, 2].map((j) => r[0] * L[0][j] + r[1] * L[1][j] + r[2] * L[2][j])); })() } };
+const qt = projectFacade(tilted, 640, 480, 10);
+ok(qt === null || qt[0][0][1] > q[0][0][1] + 0.1 || qt[0][0][1] < q[0][0][1] - 0.1, 'een gekantelde camera schuift het vlak in het beeld');
 
 // --- samenvoegen en data ---
 const ag = aggregate([[150, 70, 52], [152, 72, 50], [140, 60, 45]]);
