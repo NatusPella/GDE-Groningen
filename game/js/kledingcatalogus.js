@@ -151,8 +151,8 @@ PR('bidon', 'Bidon', 6, 'bidon', 'wit', 'Voor onderweg, met een drinkdopje', [0.
 PR('herbruikfles', 'Herbruikbare drinkfles', 10, 'herbruikfles', 'wit', 'Water uit de kraan, de planeet bedankt', [0.85, 0.6, 0.2]);
 PR('koffiebeker', 'Koffiebeker', 3, 'beker', 'wit', 'Een kartonnen beker met een wikkel. Merkloos', [0.8, 0.7, 0.3]);
 PR('blikje', 'Blikje', 2, 'blikje', 'wit', 'Frisdrank, merkloos', [0.7, 0.4, 0.05]);
-PR('wandelstok', 'Wandelstok', 18, 'stok', 'donkerbruin', 'Een stevige stok met een rubber dop', [0.0, 0.08, 0.7]);
-PR('rollator', 'Rollator', 60, 'rollator', 'grijs', 'Vier wielen en een zitje, voor een rondje door het park', [0.0, 0.02, 0.4]);
+PR('wandelstok', 'Wandelstok', 18, 'stok', 'donkerbruin', 'Een stevige stok met een rubber dop', [0.02, 0.08, 0.7]);
+PR('rollator', 'Rollator', 60, 'rollator', 'grijs', 'Vier wielen en een zitje, voor een rondje door het park', [0.02, 0.02, 0.4]);
 
 function POCKET() { return [{ box: [-0.02, 0.1, 1.2, 1.7], rows: 1 }, { box: [-0.02, 0.1, -1.7, -1.2], rows: 1 }]; }
 
