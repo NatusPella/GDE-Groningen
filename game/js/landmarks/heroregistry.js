@@ -4,7 +4,7 @@ import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinichurch.j
 import { GOUDKANTOOR, buildGoudkantoor, farGoudkantoor } from './goudkantoor.js';
 import { STADHUIS, buildStadhuis, farStadhuis } from './townhall.js';
 import { HERO_FOOTPRINTS } from './herofootprints.js';
-import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './mainstation.js';
+import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './railterminal.js';
 import { EUROBORG, buildEuroborg, farEuroborg } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
 import { FORUM, buildForum, farForum } from './forum.js';
