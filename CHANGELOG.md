@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Oma Trijntjes huis, het havenkantoor en Tinus' schuur (#1185, #1162): de drie verhaalthuizen hebben nu een echte binnenkant met kamers, deuropeningen en meubels uit het register; ze gaan open zodra het verhaal er woont (stap M07, M13, M17) en blijven daarna bezoekbaar; Samen spelen: de binnenkant is van de speler zelf, een gast ziet alleen de buitenkant; nog niet in beeld bekeken.
 - Kentekens (#1694): gewone auto's dragen een geel bord met een blauwe NL-band en een verzonnen kenteken met tekens (nooit een echt kenteken: altijd klinkers, die de echte reeks niet kent); voor en achter, een atlas voor alle auto's; nog niet in beeld bekeken.
 - Bouwhek (#1694, #1353): een bouwterrein krijgt een rij gaaspanelen op betonvoeten om de omtrek, met een poort; breekbaar als het lattenhek; Samen spelen: de wereld is van wie het spel opende, stukgereden panelen gaan via het bestaande kapot-bericht; nog niet in beeld bekeken.
 - Stabiel id uit de plek (#1184): winkels, garages, horeca, kits en koe-plekken kunnen een id krijgen dat alleen van hun positie afhangt, met omzetting van opgeslagen ids via hun positie; nog niet in de plaatsing gebruikt (vraagt een gepaarde meting).

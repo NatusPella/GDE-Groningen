@@ -8,6 +8,9 @@
 // niet in. Niets in een plan geeft geld of voortgang, en de flat blijft altijd bezoekbaar (homegrowth.js `eersteHuisBezoekbaar`).
 import { homeGrowth } from './homegrowth.js';
 import { closestPointOnSegment } from './util.js';
+import { STEPS, stepDone } from './storyarc.js';
+import { OMA_INTERIOR, HAVEN_INTERIOR, SCHUUR_INTERIOR, makeOmaPlan, makeHavenPlan, makeSchuurPlan } from './homeplans_verhaal.js';
+export { OMA_INTERIOR, HAVEN_INTERIOR, SCHUUR_INTERIOR, makeOmaPlan, makeHavenPlan, makeSchuurPlan };
 
 const Q = Math.PI / 2;
 export const HOEVE_INTERIOR = 'hoeve-woonkeuken';
@@ -122,13 +125,24 @@ export function makeMuseumPlan() {
   };
 }
 
-export const HOME_PLANS = Object.freeze({ [HOEVE_INTERIOR]: makeHoevePlan, [MUSEUM_INTERIOR]: makeMuseumPlan });
+export const HOME_PLANS = Object.freeze({ [HOEVE_INTERIOR]: makeHoevePlan, [MUSEUM_INTERIOR]: makeMuseumPlan, [OMA_INTERIOR]: makeOmaPlan, [HAVEN_INTERIOR]: makeHavenPlan, [SCHUUR_INTERIOR]: makeSchuurPlan });
 // Het plan van een interieurnaam uit homebase.js, of null voor de flat en de varianten zonder eigen plan.
 export function planForInterior(interior) { const f = HOME_PLANS[interior]; return f ? f() : null; }
 
 // Welke thuisstand mag deze binnenkant betreden? De hoeve is open zodra het tweede huis er is, het museum bij het slot; de flat blijft
 // altijd bezoekbaar. snap: de verhaalmomentopname ({ done, completed }, zie homegrowth.js).
+// De verhaalthuizen (homebase.js fromStep): open zodra het verhaal er woont en daarna altijd (een huis dat je kende blijft bezoekbaar).
+export const STORY_HOME_FROM = Object.freeze({ [OMA_INTERIOR]: 'M07', [HAVEN_INTERIOR]: 'M13', [SCHUUR_INTERIOR]: 'M17' });
+function storyReached(snap, id) {
+  const k = STEPS.findIndex((s) => s.id === id);
+  if (k < 0) return false;
+  const done = new Set(snap && Array.isArray(snap.done) ? snap.done : []);
+  const passed = new Set(snap && Array.isArray(snap.completed) ? snap.completed : []);
+  for (let i = k; i < STEPS.length; i++) if (stepDone(i, (x) => done.has(x), (x) => passed.has(x))) return true;
+  return false;
+}
 export function interiorOpen(interior, snap) {
+  if (STORY_HOME_FROM[interior]) return storyReached(snap, STORY_HOME_FROM[interior]);
   const g = homeGrowth(snap);
   if (interior === HOEVE_INTERIOR) return g.tweedeHuis;
   if (interior === MUSEUM_INTERIOR) return g.stand === 'museum';
@@ -151,6 +165,10 @@ export function planDressing(plan, snap) {
 export const PLAN_ENTRANCES = Object.freeze({
   [HOEVE_INTERIOR]: Object.freeze({ naam: 'Hoeve Zeldenrust', label: 'Naar binnen', sub: 'De hoeve van Oom Hindrik', wgs: [53.4135, 6.5905] }),
   [MUSEUM_INTERIOR]: Object.freeze({ naam: 'Het museum', label: 'Naar binnen', sub: 'Het museum met jullie verzameling', landmark: 'Groninger Museum' }),
+  // de verhaalthuizen (#1185): vaste punten bij de plek van het verhaal; de echte voordeur in een gebouw is een keuze van de eigenaar
+  [OMA_INTERIOR]: Object.freeze({ naam: 'Oma Trijntjes huis', label: 'Naar binnen', sub: 'Bij Oma aan de Noorderhaven', wgs: [53.2210, 6.5655] }),
+  [HAVEN_INTERIOR]: Object.freeze({ naam: 'Het havenkantoor', label: 'Naar binnen', sub: 'Lammerts kantoor in de Eemshaven', wgs: [53.4395, 6.835] }),
+  [SCHUUR_INTERIOR]: Object.freeze({ naam: "Tinus' schuur", label: 'Naar binnen', sub: 'De schuur bij Zuidhorn', wgs: [53.2455, 6.3980] }),
 });
 export const PLAN_STAGE_LIFT = 55;       // m boven de grond: de binnenkant hangt in de lucht boven de ingang, zoals de flat (geen botsing met het erf eronder)
 export const PLAN_DOOR_R = 1.5;          // m van de deurplek (plan.use.door) waar E je naar buiten brengt
