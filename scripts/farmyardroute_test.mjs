@@ -1,8 +1,8 @@
 // Samen boeren: van wie is het erf (#1476, B13). Pure routes en teksten, en de bedrading bij het erf van de bijbaan.
-//   node scripts/boerderijerf_test.mjs
+//   node scripts/farmyardroute_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { erfRoute, erfTekst, strookBeloning, ERF_ROUTE } from '../game/js/boerderijerf.js';
+import { erfRoute, erfTekst, strookBeloning, ERF_ROUTE } from '../game/js/farmyardroute.js';
 import { gastMagStarten, BIJBAAN_REGELS } from '../game/js/coopbijbaan.js';
 
 let n = 0, fails = 0;
@@ -43,5 +43,5 @@ t('coopbijbaan geeft bij het erf de eigen route in plaats van alleen "start wie 
   assert.match(gast, /interact: \(w\) => start\(w\)/, 'de eigen akker blijft de gastroute (Boerenwerk)');
 });
 
-console.log(fails ? `boerderijerf_test: ${fails} FOUT` : `boerderijerf_test: ${n}/${n} ok`);
+console.log(fails ? `farmyardroute_test: ${fails} FOUT` : `farmyardroute_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

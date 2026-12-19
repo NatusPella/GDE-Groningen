@@ -18,7 +18,7 @@ import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js';
 import { lichaamVan } from './coopbestuur.js';
 import { verbondenGasten, spelerNaam } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './spelersregister.js';
-import { erfRoute, erfTekst } from './boerderijerf.js';
+import { erfRoute, erfTekst } from './farmyardroute.js';
 import { klokFactorVan, klokDt } from './bijbaanklok.js'; // Meer tijd: ook de klok die de gast zelf toont
 
 export const UITNODIGING_S = 20;   // seconden om J of N te zeggen (20 s, kwaliteitsronde 0.70: gelijk aan Meedoen bij een opdracht, coopmeedoen.js)

@@ -16,7 +16,7 @@ import { jnAntwoord } from './jnvraag.js';
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
   HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, EERSTE_EXTRA_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
-import { beurtWisselTekst } from './coophostwisseltijd.js';
+import { beurtWisselTekst } from './multiplayerhandovertiming.js';
 import { vraagOverdrachtVerstuurd, vraagOverdrachtBinnen } from './coopspelers.js';
 import { weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { figures } from './coopclient.js';

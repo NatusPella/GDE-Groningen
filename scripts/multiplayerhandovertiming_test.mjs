@@ -1,9 +1,9 @@
 // Hostwissel en wegvallen: tijden, meldingen, geen verlies, terugkeer (#1474). Pure laag, geen netwerk.
-//   node scripts/coophostwisseltijd_test.mjs
+//   node scripts/multiplayerhandovertiming_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { STILTE_S, BEURT_S, EERSTE_EXTRA_S, rangschik, beurtOp } from '../game/js/coophostwissel.js';
-import { failoverBegroting, beurtBij, resterend, beurtWisselTekst, wachtRegel, voortgangVerlies, dubbeleBeloning, terugkeerPlan, beurtDuur } from '../game/js/coophostwisseltijd.js';
+import { failoverBegroting, beurtBij, resterend, beurtWisselTekst, wachtRegel, voortgangVerlies, dubbeleBeloning, terugkeerPlan, beurtDuur } from '../game/js/multiplayerhandovertiming.js';
 
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL ' + naam + ': ' + e.message.split('\n')[0]); } };
@@ -82,5 +82,5 @@ t('valTik meldt de wissel van beurt en de net-module gebruikt de gedeelde consta
   assert.ok(!/^const EERSTE_EXTRA_S/m.test(net), 'EERSTE_EXTRA_S staat op een plek (coophostwissel.js)');
 });
 
-console.log(fails ? `coophostwisseltijd_test: ${fails} FOUT` : `coophostwisseltijd_test: ${n}/${n} ok`);
+console.log(fails ? `multiplayerhandovertiming_test: ${fails} FOUT` : `multiplayerhandovertiming_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);
