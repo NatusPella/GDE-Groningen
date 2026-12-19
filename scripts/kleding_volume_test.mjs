@@ -99,21 +99,20 @@ const checkGeo = (w, label, bones = 22) => {
 const bodies = [];   // [naam, ctx, aantalBotten]
 for (const v of VARIANTS) bodies.push([`modulair ${v === 'male' ? 'man' : 'vrouw'}`, person({ top: 'tshirt.wit', bottom: 'jeans.jeans', shoes: 'gympen.wit' }, v).ctx, 22]);
 for (const L of SHAPES) bodies.push([`eigen ${L.female ? 'vrouw' : 'man'} ${L.build} ${L.age}`, VB.ownBody(L).ctx, VB.OWN_BONES.length]);
-const BODY_SAMPLE = [0, 1, 2, 3, 7, 11, 13];   // de twee modulaire mensen en vijf uiteenlopende vormen van het eigen model: de overige zeven draaien in de test over doorsteken
+const BODY_SAMPLE = bodies.map((_, i) => i);   // alle lichamen: de twee modulaire mensen en de twaalf vormen van het eigen model
 
-t('modellen: elk stuk met volume bestaat op de modulaire mensen en vijf vormen van het eigen model op niveau 0 en 1, en niveau 0 is lichter', () => {
+t('modellen: elk stuk met volume bestaat op alle lichamen (2 modulaire mensen, 12 vormen van het eigen model) op niveau 0 en 1, en niveau 0 is lichter', () => {
   let builds = 0;
   const bad = [];
   for (const id of Object.keys(VD.VOLUME_ITEMS)) {
     const ps = pieces(wornOf(id));
     assert.ok(ps.length, `${id}: geen stukken`);
-    // alle lichamen bij de modulaire mensen en drie vormen van het eigen model volledig; de overige negen vormen op niveau 1 (zelfde code, andere ringen)
     for (const [bi, [name, ctx, nb]] of bodies.entries()) {
       if (!BODY_SAMPLE.includes(bi)) continue;
       for (const [model, prm] of ps) {
         try {
           const w1 = V.buildVolume(model, ctx, prm, 1); checkGeo(w1, `${id} ${name} niveau 1`, nb); builds++;
-          if (bi < 4) {
+          {
             const w0 = V.buildVolume(model, ctx, prm, 0); checkGeo(w0, `${id} ${name} niveau 0`, nb); builds++;
             assert.ok(w0.tris < w1.tris, `${id} ${name}: niveau 0 (${w0.tris}) niet lichter dan niveau 1 (${w1.tris})`);
             assert.ok(w1.tris <= 1100 && w0.tris <= 450, `${id} ${name}: te zwaar (${w0.tris} / ${w1.tris})`);
@@ -123,7 +122,7 @@ t('modellen: elk stuk met volume bestaat op de modulaire mensen en vijf vormen v
     }
   }
   assert.equal(bad.length, 0, `${bad.length} mislukt: ${bad.slice(0, 4).join(' // ')}`);
-  assert.ok(builds > 1500, `${builds} bouwsels`);
+  assert.ok(builds > 2000, `${builds} bouwsels`);
 });
 
 // ---- 3. de begroting per figuur

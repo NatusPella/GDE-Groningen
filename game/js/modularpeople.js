@@ -546,7 +546,11 @@ export function wearContext(rig, look, face) {
     }
     return [pt[0] + d.x * best, pt[1] + d.y * best, pt[2] + d.z * best];
   };
-  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points };
+  // een geheugen per rig en combinatie van delen: de doorsneden van het lijf zijn voor elk kledingstuk op dezelfde delen hetzelfde (kledingvolume.js)
+  rig.memo = rig.memo || new Map();
+  const mk = look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + look.parts.voeten + '|';
+  const memo = (key, fn) => { const k = mk + key; if (!rig.memo.has(k)) rig.memo.set(k, fn()); return rig.memo.get(k); };
+  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points, memo };
 }
 function wearFor(rig, look, face, id) {
   const prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];

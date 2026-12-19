@@ -67,13 +67,15 @@ function mesh() {
 
 // ------------------------------------------------------------------------------------------------ doorsneden van het lijf
 const ptsCache = new WeakMap();
-function bodyPoints(ctx, slots, only) {
+// ctx.memo (modulaire mens: per rig en combinatie van delen bewaard) of anders een geheugen per ctx
+function memoOf(ctx, key, fn) {
+  if (ctx.memo) return ctx.memo(key, fn);
   let m = ptsCache.get(ctx);
   if (!m) { m = new Map(); ptsCache.set(ctx, m); }
-  const k = slots.join('+') + '|' + (only ? only.join('+') : '');
-  if (!m.has(k)) m.set(k, ctx.points(slots, only));
-  return m.get(k);
+  if (!m.has(key)) m.set(key, fn());
+  return m.get(key);
 }
+function bodyPoints(ctx, slots, only) { return memoOf(ctx, 'p:' + slots.join('+') + '|' + (only ? only.join('+') : ''), () => ctx.points(slots, only)); }
 // De doorsnede van de punten in de plak `thick` rond c loodrecht op as: middelpunt (zwaartepunt) en per zijde (n rond de as, 0 = voor) de grootste straal.
 // Lege zijden krijgen de waarde van hun buren, daarna een lichte egalisatie die nooit onder het origineel zakt (de straal is dus een bovengrens van het lijf).
 export function sliceOf(pts, c, as, n, thick, fallback = 0.06, reach = 0.32) {
@@ -182,20 +184,17 @@ const LV = (level) => ({ nT: level ? 12 : 8, nA: level ? 8 : 6, nL: level ? 8 : 
 
 // De romp als veld: doorsneden op een vaste rij hoogtes (elke 4 cm), per aantal zijden één keer genomen en per ctx bewaard. Elk romp-kledingstuk leest er
 // door lineaire menging uit, dus een jas en het hemd eronder verschillen overal precies hun ease (anders prikt de laag eronder door op een bult).
-const fieldCache = new WeakMap();
 function torsoField(ctx, F, n, thick = 0.045) {
-  let m = fieldCache.get(ctx);
-  if (!m) { m = new Map(); fieldCache.set(ctx, m); }
-  if (m.has(n)) return m.get(n);
-  const grid = [], y0 = 0.4, y1 = F.shoulderY + 0.07;
-  for (let y = y0; y <= y1 + 1e-6; y += 0.04) {
-    // rond de heup en eronder de benen mee (een lange jas, een rok, de zoom van een korte jas); erboven alleen wat aan de romp hangt
-    const low = y < F.yH + 0.1, pts = low ? bodyPoints(ctx, ['romp', 'benen'], LOWER) : bodyPoints(ctx, ['romp', 'benen'], TORSO);
-    const s = sliceOf(pts, [0.05, y, 0], [0, 1, 0], n, thick, 0.12, 0.45);
-    grid.push({ y, c: s.c, r: s.r });
-  }
-  m.set(n, grid);
-  return grid;
+  return memoOf(ctx, 'f:' + n + ':' + thick, () => {
+    const grid = [], y0 = 0.4, y1 = F.shoulderY + 0.07;
+    for (let y = y0; y <= y1 + 1e-6; y += 0.04) {
+      // rond de heup en eronder de benen mee (een lange jas, een rok, de zoom van een korte jas); erboven alleen wat aan de romp hangt
+      const low = y < F.yH + 0.1, pts = low ? bodyPoints(ctx, ['romp', 'benen'], LOWER) : bodyPoints(ctx, ['romp', 'benen'], TORSO);
+      const s = sliceOf(pts, [0.05, y, 0], [0, 1, 0], n, thick, 0.12, 0.45);
+      grid.push({ y, c: s.c, r: s.r });
+    }
+    return grid;
+  });
 }
 function torsoStations(ctx, F, y0, y1, n, step, lowStep = 0.14) {
   const grid = torsoField(ctx, F, n), out = [], ys = [];
@@ -461,7 +460,8 @@ function shoeGarment(ctx, p, level) {
   const soleCol = p.sole ?? (type === 'sneaker' ? WHITE : SOLE), soleH = p.soleH ?? (type === 'sneaker' ? 0.02 : type === 'boot' ? 0.022 : 0.012);
   const heel = p.heel ?? (type === 'leather' ? 0.014 : 0), n = o.level ? 8 : 6;
   for (const L of F.legs) {
-    const fb = ctx.bone('Foot' + L.sd), all = bodyPoints(ctx, ['voeten'], null), mine = bodyPoints(ctx, ['voeten'], ['Foot' + L.sd]), other = bodyPoints(ctx, ['voeten'], ['Foot' + (L.sd === 'L' ? 'R' : 'L')]), fpts = [];
+    const thin = (a, max) => { if (a.length / 3 <= max) return a; const st = Math.ceil(a.length / 3 / max), o = []; for (let k = 0; k < a.length; k += 3 * st) o.push(a[k], a[k + 1], a[k + 2]); return o; };
+    const fb = ctx.bone('Foot' + L.sd), all = thin(bodyPoints(ctx, ['voeten'], null), 900), mine = thin(bodyPoints(ctx, ['voeten'], ['Foot' + L.sd]), 60), other = thin(bodyPoints(ctx, ['voeten'], ['Foot' + (L.sd === 'L' ? 'R' : 'L')]), 60), fpts = [];
     // de voet van deze kant: elk punt van het voetdeel hoort bij het dichtstbijzijnde punt dat aan een voetbot hangt (het pack deelt de botten niet netjes over de schoen)
     const nearest = (q, list) => { let d = 9; for (let k = 0; k < list.length; k += 3) d = Math.min(d, Math.hypot(q[0] - list[k], q[1] - list[k + 1], q[2] - list[k + 2])); return d; };
     // een schoen is laag: de hoge enkel van het pack (boven 10 cm) hoort bij de schacht van een laars, niet bij zool en neus (anders staat er een punt op de hiel)
