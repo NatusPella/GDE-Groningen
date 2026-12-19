@@ -10,7 +10,7 @@ const { distToPolyline } = await import('./lib/stations_select.mjs');
 const CACHE = process.env.STATIONS_CACHE || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/province';
 const bus = JSON.parse(fs.readFileSync('data/cache/stations-hero/bus.json', 'utf8'));
 const inv = JSON.parse(fs.readFileSync('data/cache/stations-hero/inventory.json', 'utf8'));
-const places = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(CACHE, 'province.json.gz')))).places.filter((q) => /city|town|village/.test(q.kind));
+const places = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(CACHE, 'province.json.gz')))).places.filter((q) => /city|town|village/.test(q.kind) && (q.pop || 0) >= 1500);
 const placeNear = (x, y) => places.map((q) => [Math.hypot(q.x - x, q.y - y), q.name]).sort((a, b) => a[0] - b[0])[0][1];
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(CACHE, f))));
 
@@ -62,6 +62,9 @@ function free(s, { roadOk = 2.4, railOk = 3.6 } = {}) {
 }
 const roadNear = (x, y, max = 25) => { let best = null; for (const l of L) for (let i = 0; i < l.length - 1; i++) { const [ax, ay] = l[i], [bx, by] = l[i + 1]; const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)); const qx = ax + t * dx, qy = ay + t * dy, d = Math.hypot(x - qx, y - qy); if (d < max && (!best || d < best.d)) best = { d, qx, qy, a: Math.atan2(dy, dx) }; } return best; };
 
+// de haltenaam zoals in de dienstregeling: "Plaats, Halte"
+const PLAATS = { 'P+R Reitdiep': 'Groningen', 'P+R Leek A7': 'Leek' };
+const boardName = (m) => { const nm = m.n || 'Station'; return nm.includes(',') ? nm : `${PLAATS[nm] || placeNear(m.x, m.y)}, ${nm}`; };
 // 3. de abri's: bij elk haltepunt van een knooppunt een abri van 8 x 2,6 m achter de stoeprand, met de voorkant naar de weg
 const sites = [];
 for (const n of nodes) {
@@ -82,7 +85,7 @@ for (const n of nodes) {
       for (const off of [4.0, 4.8, 5.8, 7.0]) {
         const s = { type: 'busoverkapping', style: {}, x: +(m.x + side * nx * off).toFixed(2), y: +(m.y + side * ny * off).toFixed(2), len: 8, wid: 2.6, angle: +a.toFixed(3), h: 3.4 };
         if (!free(s, { roadOk: 2.2 })) continue;
-        sites.push({ ...s, st: n.name, src: n.pr ? 'p+r' : 'bus', osm: m.id }); placed.push(m); k++; done = true;
+        sites.push({ ...s, st: n.name, src: n.pr ? 'p+r' : 'bus', osm: m.id, board: boardName(m) }); placed.push(m); k++; done = true;
         break;
       }
     }
