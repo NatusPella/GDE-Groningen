@@ -384,13 +384,22 @@ function archetypeOf(b) {
   return archetypeOfData(b);
 }
 // zal de generator dit lijstpand een schuin dak geven? (dezelfde regel als buildDetailGeometry: gemeten vorm, overspanning <= 16 m)
+// Het dak van een lijstpand: wat de 3D BAG-dakvlakken van de lijst meten, gaat voor de dakklasse van de tegel. Een nok ruim boven de
+// goot is een schuin dak, ook als de tegel "flat" zegt (beeldvergelijking 19-12: boerderijen en borgen met een schilddak stonden plat).
+const topMeasuredPitch = (top) => !!top && top.nok > 0 && top.goot > 0 && top.nok - top.goot > 1.5;
+function topKnownRoof(b, top) {
+  if (topMeasuredPitch(top)) return b.rk === 'gable' || b.rk === 'hip' || b.rk === 'mansard' ? b.rk : top.spec.dak === 'hip' ? 'hip' : 'gable';
+  return b.rk || (top && top.spec.dak) || null;
+}
+// de grootste overspanning die een schuin dak krijgt: een gemeten kap op een boerderij of borg mag breder zijn dan 16 m
+const topMaxSpan = (top) => (topMeasuredPitch(top) ? 26 : 16);
 function topPitched(b, box, top) {
-  const known = b.rk || (top.nok - top.goot > 1 ? 'gable' : top.spec.dak);
+  const known = topKnownRoof(b, top);
   if (known !== 'gable' && known !== 'hip' && known !== 'mansard') return false;
   const fr = rectangularFrame(box.edges);
-  if (fr) return Math.min(fr.u1 - fr.u0, fr.v1 - fr.v0) <= 16;
+  if (fr) return Math.min(fr.u1 - fr.u0, fr.v1 - fr.v0) <= topMaxSpan(top);
   const plan = roofPlan(box.edges.map((e) => [e.ax, e.ay]), profileOf(b, box).ridgeDir);
-  return planCarries(plan) && plan.mainShort <= 16;
+  return planCarries(plan) && plan.mainShort <= topMaxSpan(top);
 }
 function archetypeOfData(b) {
   const t = b.type || 'yes';
@@ -1369,11 +1378,11 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   let roofKind = 'flat';
   // the roof the data knows (3D BAG b3_dak_type, OSM roof:shape; b.rk from
   // scripts/world/building_heights.mjs) wins over the guess by type
-  const known = b.rk || (top && top.spec.dak) || null;
+  const known = top ? topKnownRoof(b, top) : b.rk || null;
   if ((frame || carries) && archetype !== 'church') {
     const shortSpan = frame ? Math.min(frame.u1 - frame.u0, frame.v1 - frame.v0) : plan.mainShort;
     if (known === 'flat') roofKind = 'flat';
-    else if ((known === 'gable' || known === 'hip' || known === 'mansard') && shortSpan <= 16) roofKind = 'pitched';
+    else if ((known === 'gable' || known === 'hip' || known === 'mansard') && shortSpan <= (top ? topMaxSpan(top) : 16)) roofKind = 'pitched';
     else if ((known === 'shed' || known === 'sawtooth') && shortSpan <= 24 && shortSpan >= 3) roofKind = 'shed';
     else if (known) roofKind = 'flat';
     // geen gemeten dak: de dakvorm van het profiel (bouwperiode en soort)

@@ -162,15 +162,16 @@ export function top5000For(b, cx, cy) {
     const spec = VARIANTS[e.type][e.v];
     const u = (k) => idUnit(e.id, k);
     const tones = spec.wand && WALL_TONES[spec.wand];
-    let wallHex = tones ? tones[Math.floor(u(3) * tones.length) % tones.length] : null, frameHex = null, speklagen = false;
+    let wallHex = tones ? tones[Math.floor(u(3) * tones.length) % tones.length] : null, frameHex = null, speklagen = false, dakkapel = !!spec.dakkapel;
     const st = STREET && STREET[e.type];
     if (st) {
       const brick = /^baksteen/.test(spec.wand || ''), old = !e.year || e.year < 1940;
       if (brick && old && u(7) < (st.gepleisterd || 0)) { const P = WALL_TONES[u(8) < 0.5 ? 'pleister-wit' : 'pleister-creme']; wallHex = P[Math.floor(u(11) * P.length) % P.length]; }
-      if (old && u(9) < (st.kozijnWit || 0)) frameHex = FRAME_WHITE;
+      if (u(9) < ((old ? st.kozijnWit : st.kozijnWitNieuw) || 0)) frameHex = FRAME_WHITE; // een licht kozijn ook in nieuwbouw (straatbeelden 19-12)
+      if (dakkapel && st.dakkapel !== undefined) dakkapel = u(12) < st.dakkapel; // niet elk schuin dak van zo'n variant heeft ze
       speklagen = brick && old && wallHex !== null && !WALL_TONES['pleister-wit'].includes(wallHex) && !WALL_TONES['pleister-creme'].includes(wallHex) && u(10) < (st.speklagen || 0);
     }
-    out = { ...e, spec, u, wallHex, frameHex, speklagen,
+    out = { ...e, spec, u, wallHex, frameHex, speklagen, dakkapel,
       rhythm: { bay: spec.rhythm.bay * (0.94 + u(4) * 0.12), w: spec.rhythm.w * (0.94 + u(5) * 0.12), hRatio: spec.rhythm.hRatio } };
   }
   Object.defineProperty(b, '_top5000', { value: out, enumerable: false, writable: true, configurable: true });
@@ -607,7 +608,7 @@ const PARTS = {
   // dakkapellen: een kast met een plat loden dak en een raam, op beide dakvlakken van een schuin dak (niet op een plat dak of een hal)
   dakkapellen(c) {
     const rf = c.roof;
-    if (!c.spec.dakkapel || !rf || rf.flat || rf.H < 2.6) return;
+    if (!c.t.dakkapel || !rf || rf.flat || rf.H < 2.6) return;
     const R = rf.R, lo = (rf.hip ? rf.r0 : rf.a0) + 1, hi = (rf.hip ? rf.r1 : rf.a1) - 1;
     if (hi - lo < 2) return;
     const n = Math.max(1, Math.min(4, Math.floor((hi - lo) / 4.5))), w = Math.min(1.8, ((hi - lo) / n) * 0.55);

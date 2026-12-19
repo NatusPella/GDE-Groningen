@@ -198,6 +198,13 @@ export function variantOf(type, id, year = 0) {
   if (!vs || !vs.length) return 0;
   const fit = [];
   vs.forEach((v, i) => { if (!year || (year >= v.jaar[0] && year < v.jaar[1])) fit.push(i); });
+  // geen variant voor dat bouwjaar (een school van 1800 in een lijst die bij 1880 begint): de variant(en) met het dichtstbijzijnde
+  // tijdvak, niet een willekeurige (straatbeelden en beeldvergelijking 19-12: een 18e-eeuws pand kreeg zo een scholencomplex van na 1975)
+  if (!fit.length && year) {
+    const gap = (v) => (year < v.jaar[0] ? v.jaar[0] - year : year - v.jaar[1]);
+    const best = Math.min(...vs.map(gap));
+    vs.forEach((v, i) => { if (gap(v) === best) fit.push(i); });
+  }
   const pool = fit.length ? fit : vs.map((_, i) => i);
   return pool[Math.floor(idUnit(id, 1) * pool.length) % pool.length];
 }
