@@ -1557,7 +1557,8 @@ function buildHybridCar(v, key, paint) {
   }
   if (trek && !v.wrecked) { // de herkenbare onderdelen van het catalogusmodel (vehicle_traits.js): reling, lampranden, uitlaten, ledstrip
     const lakT = hybridTris(key, L, W).filter((t) => t.r === 0).map((t) => t.v);
-    const tg = cached(`trek|${key}|${L}|${W}|${color}`, () => { const B = new GeoBuilder(3); trekOnderdelen(B, { ...trek, reling: trek.reling && !isWagon }, fit, (x, y) => hybridSurface(lakT, x, y, 1), (x) => Math.max(0, ...lakT.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, { L, W, paint: color, shadeHex, uitlaat: P.uitlaat }); return B.build(); });
+    const balk = police && auto.lichtbalk ? { x: mapx(auto.lichtbalk.x), y: auto.lichtbalk.y * sy - 0.02, w: W * 0.62 } : null; // de lichtbalk-voet zit in dezelfde geometrie (een mesh minder)
+    const tg = cached(`trek|${key}|${L}|${W}|${color}|${!!balk}`, () => { const B = new GeoBuilder(3); trekOnderdelen(B, { ...trek, reling: trek.reling && !isWagon }, fit, (x, y) => hybridSurface(lakT, x, y, 1), (x) => Math.max(0, ...lakT.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, { L, W, paint: color, shadeHex, uitlaat: P.uitlaat, balk }); return B.build(); });
     const tm = new THREE.Mesh(tg, mats);
     tm.name = 'trekOnderdelen';
     body.add(tm);
@@ -1565,9 +1566,11 @@ function buildHybridCar(v, key, paint) {
   if (police && auto.lichtbalk) {
     const lamps = [];
     const bx = mapx(auto.lichtbalk.x), by = auto.lichtbalk.y * sy;
-    const bar = new THREE.Mesh(cached(`hybbalk|${W}`, () => new THREE.BoxGeometry(0.3, 0.06, W * 0.62)), new THREE.MeshLambertMaterial({ color: TRIM }));
-    bar.position.set(bx, by - 0.02, 0);
-    body.add(bar);
+    if (!(trek && !v.wrecked)) { // een catalogusmodel heeft de voet van de balk in zijn onderdelen (trekOnderdelen)
+      const bar = new THREE.Mesh(cached(`hybbalk|${W}`, () => new THREE.BoxGeometry(0.3, 0.06, W * 0.62)), new THREE.MeshLambertMaterial({ color: TRIM }));
+      bar.position.set(bx, by - 0.02, 0);
+      body.add(bar);
+    }
     for (const s of [1, -1]) {
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, W * 0.26), lampMaterial(0x2f6bff, 0.25));
       lamp.position.set(bx, by + 0.05, s * W * 0.17);

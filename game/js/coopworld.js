@@ -13,6 +13,7 @@
 import { airFlags, FL_AIR_SMOKE, FL_AIR_FIRE } from './aircraftdamage.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { VEH_KINDS, MAX_LOOKS, FL_SIREN, FL_HORN, FL_FLAT } from './net/codec.js';
+import { KATALOOG_VERSIE, modelCode, modelUitCode, romSleutel } from './vehicle_catalog.js'; // de modelcode van het catalogusmodel in het uiterlijkrecord (#1460)
 import { lookKind, lookCode, parseLook } from './vehiclelook.js'; // de uiterlijk-tuning in het uiterlijkrecord (epic Autotuning #1155)
 
 export const VOERTUIG_SOORTEN = ['auto', 'bakkie', 'bus', 'politie', 'motor', 'scooter', 'fiets', 'boot', 'heli', 'trein', 'vracht', 'overig'];
@@ -197,6 +198,8 @@ export function voertuigUiterlijk(v, id) {
   const dents = !v.isBoat && Array.isArray(v.dentLog) ? v.dentLog.slice(-8).map((d) => [+d[0] || 0, +d[1] || 0, +d[2] || 0]) : [];
   const rec = { id, model, fl, len: m.len || 4, wid: m.wid || 1.8, color: hexGetal(m.color, terug), color2: hexGetal(kleur2, 0x2f3a44), extra, dents };
   const kind = lookKind(v);
+  const mk = m.mk ? modelCode(m.mk, !!m.mkOud) : 0; // het catalogusmodel: versieveld, modelcode (1 byte) en leeftijd; elke gast tekent dezelfde auto
+  if (mk) { rec.mk = mk; rec.mkv = KATALOOG_VERSIE; rec.mkl = Number.isFinite(m.bouwjaar) ? Math.max(0, Math.min(255, 2026 - m.bouwjaar)) : 0; }
   if (v.look && kind) { const tune = lookCode(v.look, kind); if (tune) rec.tune = tune; } // de uiterlijk-tuning als korte code (epic Autotuning #1155); een ouder spel negeert het veld
   return rec;
 }
@@ -255,6 +258,11 @@ export function uiterlijkSpec(look) {
   if (f & UV.tank) model.tank = true;
   if (pv.isBus) { model.stripe = hexTekst(look.color2); if (naam === 'bus') model.trailer = 6.8; }
   if (pv.isBike || pv.isScooter) { model.rider = hexTekst(look.color2); if (look.extra > 0 && look.extra < MOTOR_VARIANTEN.length) model.motorbike = MOTOR_VARIANTEN[look.extra]; }
+  const cat = look.mk ? modelUitCode(look.mk, look.mkv) : null; // een onbekende versie of code: gewoon het gokmodel van de soort
+  if (cat) {
+    model.mk = cat.model.id; model.mkOud = cat.oud; model.bouwjaar = 2026 - (look.mkl | 0);
+    if (cat.model.basis) model.qcar = romSleutel(cat.model.id, cat.oud);
+  }
   if (typeof look.tune === 'string' && look.tune.length <= 96) { const kind = lookKind(pv); const l = kind ? parseLook(look.tune, kind) : null; if (l && Object.keys(l).length) pv.look = l; }
   if (Array.isArray(look.dents) && look.dents.length) pv.dentLog = look.dents.map((d) => d.slice());
   pv.model = model;

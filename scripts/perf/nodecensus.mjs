@@ -5,6 +5,7 @@ const THREE = await import('three');
 await import('../../game/js/player.js');
 const { buildVehicleMesh } = await import('../../game/js/models3d_vehicles.js');
 const { VOERTUIG_REGISTER } = await import('../../game/js/propregister.js');
+const { MODELLEN, catalogusModel } = await import('../../game/js/vehicle_catalog.js');
 
 const EXTRA = {
   bakwagen: { model: { name: 'truck', len: 8.5, wid: 2.5, color: '#e8e6e0' } }, bus: { model: { name: 'bus', len: 11.2, wid: 2.55, trailer: 6.8, color: '#132a44' }, isBus: true },
@@ -37,6 +38,8 @@ export async function vehicleCensus() {
     const m = buildVehicleMesh({ id: 'c-' + id, health: 100, model: { ...e.model }, isTaxi: !!e.isTaxi, isPolice: !!e.isPolice });
     rows.push({ id, ...census(m) });
   }
+  // de catalogusmodellen (#1460): elk model in zijn nieuwste en oudere generatie, met de vlaggen van zijn klasse
+  for (const m of MODELLEN) for (const oud of [false, true]) rows.push({ id: `cat-${m.id}${oud ? '-oud' : ''}`, ...census(buildVehicleMesh({ id: 'c-' + m.id, health: 100, model: { ...catalogusModel(m.id, { oud, color: '#c7c9cc' }) }, isTaxi: m.klasse === 'taxi', isPolice: m.klasse === 'politie' })) });
   for (const [id, spec] of Object.entries(EXTRA)) rows.push({ id, ...census(buildVehicleMesh({ id: 'c-' + id, health: 100, ...spec })) });
   return rows;
 }

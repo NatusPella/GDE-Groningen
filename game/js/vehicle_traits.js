@@ -43,6 +43,8 @@ export function trekOnderdelen(B, trek, fit, zAt, topAt, K, o) {
   const ux = uitlaat ? uitlaat.x - 0.02 : -hl, uy = uitlaat ? uitlaat.y + 0.03 : 0.3;
   if (trek.uitlaat === 1) B.box(ux, uy, W * 0.3, 0.1, 0.06, 0.06, CHROOM);
   else if (trek.uitlaat === 2) for (const s of [1, -1]) B.box(ux, uy, s * W * 0.3, 0.1, 0.055, 0.055, CHROOM);
+  // de voet van de lichtbalk op het dak (politie): de lampen zelf zijn aparte meshes die knipperen
+  if (o.balk) B.box(o.balk.x, o.balk.y, 0, 0.3, 0.06, o.balk.w, 0x2a2c30);
   // spiegelkappen: zwart (anders volgen ze de lak en is er niets nodig)
   if (trek.spiegel === 'zwart') {
     for (const s of [1, -1]) B.box(fit.xA - 0.04, fit.belt + 0.07, s * (flank(fit.xA - 0.04, fit.belt) + 0.08), 0.1, 0.07, 0.04, ZWART);
