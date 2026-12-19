@@ -9,6 +9,7 @@ const M = await import('../game/js/modularpeople.js');
 const C = await import('../game/js/clothing.js');
 const O = await import('../game/js/outfitdetail.js');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
+M.PERSON_LOD.fit = false;   // de tests lezen de punten van de kledingdelen in het mesh terug: zonder de budgetvereenvoudiging van het niveau
 const MAXREK = 2.6;   // extreme standen (vallen, springen, zitten, hurken); lopen en rennen hebben de strengere grens hieronder. Ter vergelijking: de eigen driehoeken van het pack rekken in dezelfde clips tot 2,6 (Walk), 2,8 (Run), 4,3 (Sprint), 5,1 (hurken)
 const STRENG = { Idle: 1.7, Idle_Neutral: 1.7, Walk: 1.7, Run: 1.8 };
 const cases = [['brandweer', 'male'], ['kantoor', 'female'], ['zomer', 'male'], ['supporter', 'female']];

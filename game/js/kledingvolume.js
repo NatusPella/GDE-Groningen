@@ -13,7 +13,7 @@
 // ctx.face (ogen, mond). Assen: de mens kijkt langs +x, links is -z, y is omhoog.
 export const VOLUME_VERSION = 1;
 export const VOLUME_MODELS = ['basis', 'torso', 'broek', 'rok', 'schoen', 'hoed', 'sjaal', 'tas', 'bril', 'handschoen', 'schort'];
-export const VOLUME_BUDGET = Object.freeze({ near0: 1300, near1: 2800, margin: 0.003 });
+export const VOLUME_BUDGET = Object.freeze({ near0: 1350, near1: 2900, margin: 0.003 });
 
 const TAU = Math.PI * 2;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];

@@ -16,6 +16,7 @@ const VB = await import('../game/js/volumebody.js');
 const R = await import('../game/js/outfitrol.js');
 const A = await import('../game/js/arenacrowd.js');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
+M.PERSON_LOD.fit = false;   // de tests lezen de punten van de kledingdelen in het mesh terug: zonder de budgetvereenvoudiging van het niveau
 let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '|', String(e.message).split('\n').slice(0, 2).join(' ').slice(0, 300)); } };
 const SKIN = 0xd9a47a;

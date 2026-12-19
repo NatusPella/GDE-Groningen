@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Mensen hebben vier niveaus van detail (dichtbij, nabij, midden en ver): op afstand wordt een figuur een eenvoudig blokfiguur in de kleuren van zijn kleding, en de verre menigte is lichter.
+- Schoenen hebben een afgeronde neus in plaats van een vlakke wand.
+
 - Het basislichaam heeft schouders: een duidelijke schoudergordel met schouderkap en een zachte helling naar een dunne, ronde hals (man en vrouw, alle bouwen, ook kinderen en ouderen); de voeten hebben hiel, wreef en teen.
 - Kleding zit dunner op het lichaam: een T-shirt ligt op een centimeter van de huid, een dunne trui en een overhemd er vlak boven; een hoodie is ruim door zijn pasvorm, niet door dikke stof.
 - Een heldere bril (leesbril) heeft geen donker glas meer: je ziet de ogen erdoorheen; de zonnebril blijft donker.

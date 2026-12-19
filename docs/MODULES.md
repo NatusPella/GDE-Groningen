@@ -951,7 +951,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | kielzogveld.js | 108 | Kielzog als golfveld (#417): het wateroppervlak zelf tilt op achter een hard varende boot, in een V die met de vaart meegroeit en met de afstand uitdooft. |
 | kledingdikte.js | 25 | Dikte en pasvorm per kledingstuk (besluit eigenaar 19-12: "veel kleding lijkt heel erg dik, zelfs de dunne trui"). |
 | kledingkeuze.js | 28 | Vermomming als keuze (#1639): in de outfitlijst van de kast staat per bewaarde outfit wat hij aan de politie verandert, zodat de speler zelf kiest welke outf... |
-| kledingvolume.js | 948 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
+| kledingvolume.js | 952 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
 | klimstatus.js | 66 | De HUD-stand van de klimtoren (#985): puur, geen DOM en geen THREE (scripts/klimhud_test.mjs). |
 | klimtoren.js | 440 | contexthints.js haalt prompts.js binnen en die weer activities.js (en dus deze module): een statische import sloot een cyclus van twaalf modules. |
 | knal.js | 36 | Dieren horen een knal (#1627, bevinding 13): een schot van een speler jaagt de dieren in de buurt weg, ook als de schutter een gast is. |
@@ -1138,7 +1138,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_vehicles.js | 4656 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
 | modularlooks.js | 157 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
-| modularpeople.js | 1980 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
+| modularpeople.js | 2065 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
 | modularwear.js | 491 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
 | moneynorm.js | 25 | De geldnorm van het spel (kwaliteitsronde 0.70: S1 #1475, G12 #1460): één bron voor wat een uur spelen oplevert. |
 | monoaudio.js | 14 | Mono-geluid (toegankelijkheid, audit2 bevinding 11): voor wie aan één oor hoort of één luidspreker heeft. |

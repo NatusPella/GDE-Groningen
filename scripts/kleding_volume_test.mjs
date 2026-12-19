@@ -18,6 +18,7 @@ const CL = await import('./lib/volume_clearance.mjs');
 const PP = await import('../game/js/models3d_people.js');
 const G3 = await import('./kleding_galerij.mjs');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
+M.PERSON_LOD.fit = false;   // de tests lezen de punten van de kledingdelen in het mesh terug: zonder de budgetvereenvoudiging van het niveau
 
 let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '|', String(e.message).split('\n').slice(0, 3).join(' ').slice(0, 300), (e.stack || '').split('\n').find((l) => l.includes('kleding_volume_test')) || ''); } };

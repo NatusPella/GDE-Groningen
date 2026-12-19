@@ -79,19 +79,20 @@ for (const female of [false, true]) {
   M.setModularLod(m, 1);
   ok(g0.userData.personRefs === r0 - 1 && m.userData.body.geometry.userData.personRefs >= 1, 'LOD-wissel telt af en op');
   ok(!M.setModularLod(m, 1), 'hetzelfde niveau doet niets');
-  ok(M.lodForDistance(20, 0) === 0 && M.lodForDistance(30, 0) === 1 && M.lodForDistance(70, 1) === 2 && M.lodForDistance(24.5, 1) === 1 && M.lodForDistance(22, 1) === 1 && M.lodForDistance(20, 1) === 0 && M.lodForDistance(200, 2) === 2, 'LOD op afstand met 4 m hysterese (25 en 60 m, de soort person van het centrale register lodregistry.js)');
+  ok(M.lodForDistance(8, 0) === 0 && M.lodForDistance(20, 0) === 1 && M.lodForDistance(50, 1) === 2 && M.lodForDistance(120, 2) === 3 && M.lodForDistance(13, 1) === 1 && M.lodForDistance(11, 1) === 1 && M.lodForDistance(7, 1) === 0 && M.lodForDistance(500, 3) === 3, 'LOD op afstand met 4 m hysterese (12, 30 en 80 m: vier niveaus, de soort person van het centrale register lodregistry.js)');
   const LR = await import('../game/js/lodregistry.js');
   M.registerModularLods(LR.registerLodModel);
   const mine = LR.lodModels().filter((x) => /^modulair:/.test(x.name));
   ok(mine.length === 8 && LR.auditLod(mine).length === 0, `het centrale register keurt de 8 modulaire mensen (${JSON.stringify(LR.auditLod(mine)).slice(0, 120)})`);
-  M.setModularLodPreset('laag'); ok(M.lodForDistance(20, 0) === 1 && M.lodForDistance(40, 1) === 2, 'een lichtere grafische stand wisselt eerder (laag: 15 en 36 m)'); M.setModularLodPreset('hoog');
-  const reg = []; ok(M.registerModularLods((k, nm, t) => reg.push({ k, nm, t })) === 8 && reg.every((r) => r.k === 'person' && 1 - r.t[1] / r.t[0] >= 0.2 && 1 - r.t[2] / r.t[0] >= 0.45), 'registerModularLods: 8 mensen, elk binnen de minCut van de soort person (20% en 45%)');
+  M.setModularLodPreset('laag'); ok(M.lodForDistance(12, 0) === 1 && M.lodForDistance(30, 1) === 2, 'een lichtere grafische stand wisselt eerder (laag: 7 en 18 m)'); M.setModularLodPreset('hoog');
+  const reg = []; ok(M.registerModularLods((k, nm, t) => reg.push({ k, nm, t })) === 8 && reg.every((r) => r.k === 'person' && r.t.length === 4 && 1 - r.t[1] / r.t[0] >= 0.25 && 1 - r.t[2] / r.t[0] >= 0.7 && r.t[3] <= 80), 'registerModularLods: 8 mensen met vier niveaus, elk binnen de minCut van de soort person (25%, 70% en een blokfiguur van hoogstens 80 driehoeken)');
   M.setModularLodPolicy((d) => (d > 100 ? 2 : 0)); ok(M.lodForDistance(120, 0) === 2 && M.lodForDistance(30, 0) === 0, 'een beleid van het centrale register wint'); M.setModularLodPolicy(null);
 }
 
 // grijphand: alleen de vingers verschuiven (naar de pols toe gekruld, geen spies), wisselen telt netjes, LOD houdt een open hand,
 // en zitten aan het stuur of op de fiets sluit de handen; uitstappen opent ze weer
 for (const female of [false, true]) {
+  M.PERSON_LOD.hands = false;   // de grijpgeometrie heeft dezelfde vertices als de open hand: dus zonder vereenvoudigde hand
   const m = M.buildModularPerson(77, { female });
   const ud = m.userData, man = ud.qRig.man;
   ok(man.grip > 100, `${ud.qLook.rig}: grijpvariant in de import (${man.grip} vertices)`);
@@ -142,7 +143,7 @@ for (const female of [false, true]) {
   ok(diff > 0.1, `twee loopfasen verschillen (benen ${diff.toFixed(2)} m)`);
   const FC = await import('../game/js/farcrowd3d.js');
   const scene = new THREE.Scene(), fc = FC.createFarCrowd(scene);
-  ok(fc.ready && FC.FAR_CROWD_FROM === 75 && FC.FAR_CROWD_BACK < FC.FAR_CROWD_FROM, `verre menigte klaar, vanaf ${FC.FAR_CROWD_FROM} m (de tweede LOD-grens van person plus 15 m)`);
+  ok(fc.ready && FC.FAR_CROWD_FROM === 85 && FC.FAR_CROWD_BACK < FC.FAR_CROWD_FROM, `verre menigte klaar, vanaf ${FC.FAR_CROWD_FROM} m (de derde LOD-grens van person, 80 m, plus 5 m: het blokfiguur als instance)`);
   fc.begin(); for (let i = 0; i < 300; i++) fc.add(i, 0, 0, i * 0.1, i * 13, i % 2 === 1); fc.end(0.3);
   let ims = 0, drawn = 0; scene.traverse((o) => { if (o.isInstancedMesh) { ims++; drawn += o.count; } });
   ok(ims === 2 * FC.VARIANTS * 2 && drawn === 300 && fc.total() === 300, `300 verre lopers in ${ims} instanced meshes (${drawn} getekend)`);
@@ -239,6 +240,7 @@ for (const female of [false, true]) {
 // maten (eis eigenaar 23-11): lengte tot de kruin, ooghoogte, schouders, en of een stoel van 0,45 m en een deur van 2,05 m passen
 {
   const { measure } = await import('./people/mensen_maten.mjs');
+  M.PERSON_LOD.compact = false;   // de maten zijn die van de delen van het pack in hun geheel (alle punten)
   const NORM = { man: [1.70, 1.88], vrouw: [1.60, 1.74] };   // lengte uit het zaad (personSize): ouders en kinderen daargelaten, een gewone Nederlandse straat
   for (const female of [false, true]) {
     const rig = female ? 'vrouw' : 'man';
