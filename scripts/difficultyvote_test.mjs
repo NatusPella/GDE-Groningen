@@ -8,6 +8,7 @@ const D = await import('../game/js/difficulty.js');
 const V = await import('../game/js/difficultyvote.js');
 const G = await import('../game/js/coopgroep.js');
 
+// Mutatiebewijs (#1298, 19-12): zonder case 'moeilijkheidverzoek' of zonder de haak world.coopMoeilijkheidVoorstel faalt het blok over de echte sessie.
 let n = 0, fails = 0;
 const ok = (c, name, info) => { n++; if (!c) { fails++; console.log('FAIL', name, info !== undefined ? JSON.stringify(info) : ''); } };
 const std = { level: 'standaard', custom: {} };
@@ -82,14 +83,24 @@ ok(!V.touchesWorld(null) && !V.touchesWorld({ type: 'onzin' }), 'onbekende wijzi
   const oud = G.stemBegin(3, 'slapen', 'x', [1, 2]);
   ok(!(0 in oud.keuze) && oud.keuze[1] === 'wacht', 'een tijdsprong die de opener zelf vraagt blijft zoals hij was');
 }
-// bedrading van het bericht (coopnet.js)
+// bedrading van het bericht over een echte host en twee gasten (geen brontekst van coopnet.js)
 {
-  const cn = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  ok(/case 'moeilijkheidverzoek'/.test(cn) && /cleanWorldProposal\(body\.opties\)/.test(cn) && /metOpener: true, vrager: van/.test(cn), 'de host keurt het voorstel en legt het de groep voor, met zijn eigen stem');
-  ok(/world\.coopMoeilijkheidVoorstel = \(opties\) => vraagMoeilijkheid/.test(cn) && /k: 'moeilijkheidverzoek'/.test(cn), 'de gast stuurt het voorstel');
-  ok(/export function hostStem/.test(cn) && /slot >= 1 && !nu\.has\(slot\)/.test(cn), 'de host antwoordt met J of N en valt niet uit zijn eigen stemming');
+  const { maakSessie } = await import('./lib/coopsessie.mjs');
+  const CN = await import('../game/js/coopnet.js');
+  const s = maakSessie({ gasten: 2 }); const [g1, g2] = s.gasten;
+  ok(typeof g1.wereld.coopMoeilijkheidVoorstel === 'function', 'de gast heeft de haak om een voorstel te sturen');
+  ok(g1.wereld.coopMoeilijkheidVoorstel({ policeUnits: 1.5, onzin: 9, damageTaken: 3 }) === true, 'de gast stuurt het voorstel');
+  s.tik(60);
+  ok(s.host.coopStem && s.host.coopStem.soort === 'moeilijkheid', 'de host legt het de groep voor als stemming');
+  ok(g2.wereld.coopStem && g2.wereld.coopStem.soort === 'moeilijkheid', 'de andere gast krijgt de vraag');
+  ok(s.host.messages.some((m) => /stelt voor: Politiemacht/.test(m)) && !s.host.messages.some((m) => /onzin|Schade/i.test(m)), 'alleen de wereldopties gaan mee');
+  // geen wereldoptie of dezelfde stand: de host weigert (de gast hoort het) en start niets
+  const s2 = maakSessie({ gasten: 2 });
+  ok(s2.gasten[0].wereld.coopMoeilijkheidVoorstel({ damageTaken: 3 }) === false, 'een voorstel zonder wereldoptie wordt niet eens verstuurd');
+  s2.tik(60); ok(!s2.host.coopStem, 'dus geen stemming');
+  ok(typeof CN.hostStem === 'function', 'de host kan zelf met J of N antwoorden');
 }
-// bedrading
+// bedrading (bewust bronscan: pausemenu.js is niet importeerbaar zonder de browseromgeving)
 {
   const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
   ok(/from '\.\/difficultyvote\.js'/.test(pm) && /type: 'level'/.test(pm) && /type: 'reset'/.test(pm) && /type: 'option'/.test(pm), 'pausemenu.js stuurt niveau, optie en reset door de groepsvraag');
