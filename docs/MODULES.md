@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2245 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2246 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -401,7 +401,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 294 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2844 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2866 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -737,6 +737,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | greenery.js | 250 | Trees and green at their real place (docs/PROVINCIE-PLAN.md 2.15): species, heights and crown shapes, the rules that pick a species where OSM names none, and... |
 | greenwater.js | 277 | Water altijd boven groen (#918) en verharding boven groen (#883): de driehoeken van een groenvlak die in water of op de verharding liggen gaan eruit, zodat g... |
 | grenzen.js | 91 | De echte grenzen van de provincie Groningen (#414): het compacte game/grenzen.json lezen en punt-in-polygoon doen. |
+| groepinvoer.js | 17 | Samen spelen (#492, #1560): de invoer van een gastgroep in zijn eigen opdracht (missions.js). |
 | groepsbonus.js | 42 | 1+1=3 (#492): met meer spelers levert een groep meer op, en elk lid krijgt daar zelf ook meer van. |
 | groepwarp.js | 91 | Samen spelen: als het spel de speler verplaatst (een warp in een missie, een reisscène van het verhaal, de terugkeer na een mislukte missie, de finale op de ... |
 | grotegarage.js | 40 | Het slotje wijst de weg (golf5-h3-racen): "Alleen bij een grote garage" noemt voortaan de dichtstbijzijnde garage van niveau 3 en hoe ver die is, en zet er (... |
@@ -1088,7 +1089,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missions_akte6.js | 395 | Deel 4 "Nazomer" of the new story (docs/verhaal/nieuw/DEEL4.md, 09-script-akte6.md): the missions M27 inpakken, M28 wisselwoning, M29 terug (the Scheuren ser... |
 | missions_defs.js | 440 | De missiedefinities van de verhaalmissies, uit missions.js gehaald (#502): dit bestand is data, missions.js blijft de runner. |
 | missions_nieuw.js | 423 | The new story arc's missions (storyarc_nieuw.js, docs/verhaal/nieuw): its own defs, appended after the old ones in the order of MISSION_IDS (append-only: ind... |
-| missions.js | 4252 | - |
+| missions.js | 4246 | - |
 | missionsdata_zij.js | 219 | Losse zijmissies naast het verhaal (#400): Overlast bij de snackbar in de Herenstraat. |
 | missionsdata_zij2.js | 212 | Twaalf korte zijmissies in de open wereld (golf 3, pakket 29, audit "fun" bevinding 11): vreemden en eigenaardigheden van 2 tot 4 minuten, verspreid over sta... |
 | missionstats.js | 45 | #497: de cijferregels van een missie zijn pure opmaak. |
@@ -1147,7 +1148,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
 | multiplayervoorspel.js | 224 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
 | multiplayerwanted.js | 155 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
-| multiplayerwedstrijd.js | 959 | Samen spelen (#443): races en minigames TEGEN elkaar. |
+| multiplayerwedstrijd.js | 960 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
 | multiplayerwizardui.js | 160 | Samen spelen (#1011): de wizard in beeld, als HTML-tekst. |
 | museum3d.js | 274 | The Groninger Museum's ground floor (museumplan.js) as one merged, vertex-coloured mesh: floors, walls with their doorways, ceilings with light panels, the a... |

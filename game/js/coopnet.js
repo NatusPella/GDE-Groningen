@@ -378,6 +378,7 @@ export function startHost(world, info, opts = {}) {
   // anders blijft world.coopSolo staan en negeert de UI de nieuwe sessie.
   if (world.coopSolo) { world.coopSolo = false; if (world.coopNet) { try { stopCoopNet(world); } catch (e) { devWarn('coopnet', e); } } }
   prepareCoop(world);
+  world.coopGroepRest = (slot) => gebruikGast(world, slot); // een E die de opdracht van zijn groep niet las, is in- of uitstappen (missions.js, #1560)
   const koploos = !!opts.koploos;
   const solo = !!opts.solo; // Alleen spelen (#554): geen gasten, dus de verhaalpersonages blijven staan
   // In elke sessie sturen gasten de metgezel, niet het toetsenbord; zonder gast (ook in een sessie van één) neemt de
@@ -662,7 +663,7 @@ export function stepFigures(world, dt) {
       if (ballonFiguur(world, fig, (t) => { if (world.coopMeld) world.coopMeld(fig.slot, t); })) continue;
     } else if (fig.inVeh) { // een extra speler zit mee in het voertuig van de gastheer (#372)
       const v = fig.inVeh;
-      if ((world.player && world.player.inVehicle !== v) || v.wrecked || v.sinking) figUit(world, fig);
+      if (!meerijdVoertuigen(world, fig.slot).includes(v) || v.wrecked || v.sinking) figUit(world, fig); // de gastheer zit er niet meer in en geen gast bestuurt het (#1560)
       else { fig.x = v.x; fig.y = v.y; fig.angle = v.angle || 0; fig.vx = 0; fig.vy = 0; continue; }
     }
     if (fig.coopWedstrijd) { fig.vx = 0; fig.vy = 0; continue; } // hij rijdt een race tegen de anderen: zijn lichaam staat stil bij zijn kart (multiplayerwedstrijd.js, #443)
@@ -713,6 +714,26 @@ export function figuurPlekken(v) {
   if (v.isBike || v.isScooter || v.isHeli || v.isPlane) return 0;
   return v.isBus ? 6 : 3;
 }
+// #1560: waar een extra speler in mee kan rijden: het voertuig van de gastheer en elk voertuig dat een gast bestuurt (coopbestuur.js,
+// world.coopRijders). Vroeger kende het meerijden alleen het voertuig van de gastheer, dus een tweede gast kon niet bij een gast in de auto
+// en stepFigures zette hem meteen weer buiten. De bestuurder zelf telt niet als meerijder (hij heeft stoel 0).
+export function meerijdVoertuigen(world, behalveSlot = null) {
+  const uit = [], hp = hoofdspeler(world);
+  if (hp && hp.inVehicle) uit.push(hp.inVehicle);
+  for (const r of Object.values((world && world.coopRijders) || {})) if (r && r.v && r.slot !== behalveSlot && !uit.includes(r.v)) uit.push(r.v);
+  return uit;
+}
+const meerijders = (world, v) => Object.values(figures(world)).filter((f) => f && f.inVeh === v && !f.coopBestuurt).length;
+// Het dichtstbijzijnde voertuig waar deze figuur in kan stappen, op afstand van de romp (of null).
+function meerijdDoel(world, fig, maxRomp) {
+  let best = null, bestD = Infinity;
+  for (const v of meerijdVoertuigen(world, fig.slot)) {
+    if (!v || v.wrecked || v.sinking || !figuurPlekken(v) || !Number.isFinite(v.x) || !Number.isFinite(v.y)) continue;
+    const d = Math.hypot(fig.x - v.x, fig.y - v.y) - Math.max(v.halfWid || 1, Math.min(v.halfLen || 2.4, Math.abs((fig.x - v.x) * Math.cos(v.angle || 0) + (fig.y - v.y) * Math.sin(v.angle || 0))));
+    if (d <= maxRomp && d < bestD) { best = v; bestD = d; }
+  }
+  return best;
+}
 // Een extra speler stapt uit: naast het voertuig, aan de kant van zijn plek. Staat daar water of een muur, dan zoekt hij
 // een droge, vrije plek rond het voertuig (#366); vindt hij niets, dan blijft hij bij het voertuig en zet de band hem in de boot.
 function figUit(world, fig) {
@@ -756,12 +777,10 @@ export function gastZit(world, a) {
 // nadat die een eind achteruit was gereden en naast een geparkeerde auto stilstond: bestuurGebruik nam de geparkeerde auto eerst.
 export const MEERIJ_VOORRANG = 2.3 + 0.7; // m van de romp: de instapzone (vehicle/enter.js ENTER_REACH) en een halve pas
 export function meerijdenVoorgaat(world, slot) {
-  const ik = hoofdspeler(world), fig = figures(world)[slot], v = ik && ik.inVehicle; // de gastheer: het lichaam op dit apparaat (#500)
-  if (!fig || fig.inVeh || fig.inVehicle || !v || v.wrecked) return false;
-  const plekken = figuurPlekken(v); if (!plekken) return false;
-  if (Object.values(figures(world)).filter((f) => f.inVeh === v).length >= plekken) return false;
-  const romp = Math.hypot(fig.x - v.x, fig.y - v.y) - Math.max(v.halfWid || 1, Math.min(v.halfLen || 2.4, Math.abs((fig.x - v.x) * Math.cos(v.angle || 0) + (fig.y - v.y) * Math.sin(v.angle || 0))));
-  return romp <= MEERIJ_VOORRANG;
+  const fig = figures(world)[slot];
+  if (!fig || fig.inVeh || fig.inVehicle) return false;
+  const v = meerijdDoel(world, fig, MEERIJ_VOORRANG); // het voertuig van de gastheer of van een gast die zelf stuurt (#1560)
+  return !!v && meerijders(world, v) < figuurPlekken(v);
 }
 // F3u (#1460, testbank samenbaan): een gast drukt E, ziet zijn instap door de vertraging nog niet en drukt nog eens. Die tweede E
 // kwam bij de gastheer aan als hij al zat en zette hem meteen weer buiten; sprong het voertuig daarna weg (de taxi naar de klant),
@@ -776,12 +795,13 @@ export function figGebruik(world, slot) {
     if (!kanUitstappen(fig.inVeh)) { meld('Stap uit als het voertuig bijna stilstaat.'); return false; }
     figUit(world, fig); onthoudDruk(world, slot); return true;
   }
-  const hp = hoofdspeler(world), v = hp && hp.inVehicle;
-  if (!v) return false;
+  const kandidaten = meerijdVoertuigen(world, slot);
+  if (!kandidaten.length) return false;
+  const v = meerijdDoel(world, fig, FIGUUR_INSTAP_AFSTAND) || kandidaten[0]; // de dichtstbijzijnde (#1560); geen enkele in bereik: de melding gaat over het voertuig van de gastheer
   const plekken = figuurPlekken(v);
   if (!plekken) { meld('Hier kun je niet meerijden.'); return false; }
   if (Math.hypot(fig.x - v.x, fig.y - v.y) > FIGUUR_INSTAP_AFSTAND) { meld('Loop naar het voertuig om in te stappen.'); return false; }
-  if (Object.values(figures(world)).filter((f) => f.inVeh === v).length >= plekken) { meld('Er is geen plek meer in dit voertuig.'); return false; }
+  if (meerijders(world, v) >= plekken) { meld('Er is geen plek meer in dit voertuig.'); return false; }
   fig.inVeh = v; fig.coopVoertuig = true; fig.vx = 0; fig.vy = 0; fig.stoel = vrijeStoel(world, fig, v);
   onthoudDruk(world, slot);
   return true;
@@ -1902,7 +1922,7 @@ export function handleEvent(world, body, van = 0) {
       if (!n || n.role !== 'host' || van < 1) return false;
       // #492: speelt deze gast zijn eigen opdracht, dan is zijn E voor die opdracht (en niet voor het
       // lichaam van de gastheer).
-      if (typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) return true;
+      if (!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) return true; // in een voertuig is E uitstappen, geen toets voor de opdracht (#1560)
       if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): ook geen trekpoging
       const nu = now(world), at = n.trekAt || (n.trekAt = {});
       if (nu - (at[van] ?? -Infinity) >= TREK_WACHT_S) { // hetzelfde bericht vaker achter elkaar is begrensd
@@ -1911,7 +1931,7 @@ export function handleEvent(world, body, van = 0) {
       }
       return gebruikGast(world, van);
     }
-    case 'gebruik': return !!n && n.role === 'host' && van >= 1 && ((typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) || gebruikGast(world, van)); // het oude bericht (docs/COOP-GAST.md): hetzelfde als 'trek' zonder de trekpoging
+    case 'gebruik': return !!n && n.role === 'host' && van >= 1 && ((!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) || gebruikGast(world, van)); // het oude bericht (docs/COOP-GAST.md): hetzelfde als 'trek' zonder de trekpoging
     case 'zit': { // E van een gast bij een bankje of stoel (#1400): de gastheer beslist, met zijn eigen register en bezetting; een nieuw bericht, een oude gastheer kent het niet en negeert het
       if (!n || n.role !== 'host' || van < 1) return false;
       const fig = figures(world)[van];
@@ -2435,6 +2455,8 @@ const paneelGast = (world, van, toets, balk) => {
 // E van een gast bij de host (na de eigen winkels, activiteiten en wedstrijden): zelf een vrij voertuig instappen of
 // uitstappen (bestuurGebruik), anders als passagier mee in het voertuig van de gastheer (#372, #502). Elke gast is een
 // figuur, dus ook plek 1 gaat hier langs; de oude tak naar de metgezel bestaat niet meer.
+// #1560: zit deze gast in een voertuig (bestuurder of meerijder)? Dan is zijn E uitstappen: de toetsen van een eigen opdracht gaan hem niet voor.
+const zitInVoertuig = (world, slot) => { const f = figures(world)[slot]; return !!(f && f.inVeh); };
 function gebruikGast(world, van) {
   if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): niets terugdraaien en geen volgende stap
   if (heistRolGebruik(world, van, activeStage())) return true; // je eigen rolstap van de inbraak (#438)

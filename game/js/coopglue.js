@@ -71,7 +71,7 @@ export function missieGastE(world) {
   const m = eigenMissie();
   if (!m) return false;
   const p = hoofdspeler(world);
-  if (!p || p.inVehicle || world.coopInVoertuig) return false; // in een voertuig is E om uit te stappen, geen verzoek (een gast zit in het voertuig van de gastheer: p.inVehicle is bij hem nooit gezet)
+  if (!p || p.inVehicle || world.coopInVoertuig) return false; // in een voertuig is E om uit te stappen, geen verzoek (een gast heeft geen p.inVehicle: zijn voertuig staat bij de host, #1560)
   if (afstand(p, m.start) > GROEP_RADIUS) return false; // niet bij het startpunt: E is voor iets anders
   if (m.needs) { if (world.addMessage) world.addMessage(m.needs, 4); return true; } // je eigen verhaal vraagt eerst iets anders
   const nu = Number.isFinite(world.time) ? world.time : 0;

@@ -67,6 +67,7 @@ import { spawnFjordTrain, fjordLoadPoint, fjordCrossing, loadFjord, loadFjordNow
 import { addDrunk } from './drunk.js';
 import { klusloon, medalBonus } from './economy.js';
 import { metGroepsbonus, bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js';
+import { maakGroepInvoer } from './groepinvoer.js'; // de toetsen van een gast in zijn eigen opdracht: per beeld, de rest gaat terug naar de gast (#1560)
 import { maakMissielus, zetGroep, actieveGroepen, tik as tikMissielus } from './missielus.js'; // #492: de missielus per groep
 import { openGroepKeten, sluitGroepKeten, groepKeten, groepKetens, isGroepSleutel, groepIdVanSleutel } from './missiegroepen.js'; // #492: de keten van een gastgroep
 import { startStunt, updateStunt, stopStunt, stuntStatus } from './stuntavond.js';
@@ -349,17 +350,6 @@ const lusSleutels = [];            // per frame hergebruikt door updateMissions
 // stuurt; zijn lichaam komt uit world.coopPartners, want de gastheer simuleert dat figuur).
 const groepSlots = new Map();      // groepssleutel -> slot van de gast
 const groepInvoer = new Map();     // groepssleutel -> { wasPressed, consume, isDown, axis }
-function maakGroepInvoer() {
-  const q = new Map();
-  return {
-    _q: q,
-    push(k) { q.set(k, (q.get(k) || 0) + 1); },
-    wasPressed(k) { const n = q.get(k) || 0; if (!n) return false; q.set(k, n - 1); return true; },
-    consume(k) { const n = q.get(k) || 0; if (n > 0) q.set(k, n - 1); },
-    isDown: () => false,
-    axis: () => [0, 0],
-  };
-}
 const gastLichaam = (world, slot) => {
   const lijst = world && Array.isArray(world.coopPartners) ? world.coopPartners : [];
   return lijst.find((p) => p && p.slot === slot && p.zichtbaar !== false) || null;
@@ -2020,6 +2010,10 @@ export function updateMissions(dt, world) {
       world.input = groepInvoer.get(sleutel) || wasInvoer;
       try { metLokaalLichaam(world, lichaam, () => updateMissionKern(deel, world)); }
       finally { world.input = wasInvoer; world.coopGroepSleutel = was; }
+      // #1560: een toets die de opdracht dit beeld niet las, bleef in de rij en vuurde later bij het volgende doel (een gesprek of filmpje bij het
+      // afstappen van een fiets); hij gaat nu terug naar de gast: E is dan gewoon in- of uitstappen
+      const rest = groepInvoer.get(sleutel) ? groepInvoer.get(sleutel).neemRest() : [];
+      if (rest.includes('e') && typeof world.coopGroepRest === 'function') world.coopGroepRest(groepSlots.get(sleutel) || 0);
     } else {
       try { updateMissionKern(deel, world); } finally { world.coopGroepSleutel = was; }
     }
