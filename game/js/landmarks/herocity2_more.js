@@ -18,7 +18,6 @@ export const MORE = [
   { group: 'hoogbouw', osm: 47461017, id: 'venusflat', key: 'Venusflat', preset: 'flat_baksteen', style: { wall: 0xa86a4a } },
   { group: 'hoogbouw', osm: 127070919, id: 'bloemhof', key: 'Bloemhof', preset: 'flat_wit', style: { wall: 0xe0dccf } },
   { group: 'hoogbouw', osm: 536984725, id: 'de_jakobijn', key: 'De Jakobijn', preset: 'flat_baksteen', style: { wall: 0x8e4a3a } },
-  { group: 'hoogbouw', osm: 269669156, id: 'goudriaan', key: 'Goudriaan', preset: 'flat_baksteen', style: { wall: 0xb26e4c } },
   { group: 'hoogbouw', osm: 268554455, id: 'titaniumflat', key: 'Titaniumflat', preset: 'flat_beton', style: { wall: 0xbcc0c0 } },
   { group: 'hoogbouw', osm: 47469677, id: 'auke_brugmanflat', key: 'Auke Brugmanflat', preset: 'flat_beton', style: { wall: 0xc0b8a6 } },
   { group: 'hoogbouw', osm: 47479737, id: 'talmahuis', key: 'Talmahuis', preset: 'flat_baksteen', style: { wall: 0xa86243 } },
@@ -27,4 +26,10 @@ export const MORE = [
   { group: 'hoogbouw', osm: 98344083, id: 'ebbingedwinger', key: 'Ebbingedwinger', preset: 'flat_baksteen', style: { wall: 0x9c5a42 } },
   { group: 'hoogbouw', osm: 779821459, id: 'superlofts', key: 'Superlofts', preset: 'flat_wit', style: { wall: 0xd4cfc0 } },
   { group: 'hoogbouw', osm: 268682632, id: 'helperberg', key: 'Helperberg', preset: 'flat_baksteen', style: { wall: 0xa6643f } },
+  // gevonden via OSM-plaatsknopen (amenity=theatre / music_venue / sports_centre) en het pand eromheen; de plaats is dus afgeleid
+  { group: 'cultuur', osm: 270164610, id: 'poppodium_oosterstraat', key: 'Poppodium aan de Oosterstraat', preset: 'historisch', style: { wall: 0x8a4a38, floorH: 4.2, win: { w: 1.2, h: 2.1, pitch: 2.6, sill: 1.0 } }, geschat: true, plaats: 'OSM-knoop music_venue, Oosterstraat 44 (in het spel een verzonnen naam)' },
+  { group: 'cultuur', osm: 269711283, id: 'oosterpoort_hal', key: 'Concertzaal Oosterpoort', preset: 'beton', style: { wall: 0xb2a99a, floorH: 5.2, base: { h: 4.6, mode: 'glass' } }, geschat: true, plaats: 'OSM-knoop theatre, Trompsingel 27; het grootste pand binnen 40 m' },
+  { group: 'cultuur', osm: 269711285, id: 'oosterpoort_vleugel', key: 'Concertzaal Oosterpoort (vleugel)', preset: 'beton', style: { wall: 0xb8afa0, floorH: 5.0 }, geschat: true, plaats: 'tweede pand van hetzelfde complex' },
+  { group: 'cultuur', osm: 269709055, id: 'oosterpoort_kantoor', key: 'Concertzaal Oosterpoort (kantoor)', preset: 'baksteen_naoorlogs', style: { wall: 0xa86a4a, floorH: 5.0 }, geschat: true, plaats: 'derde pand van hetzelfde complex' },
+  { group: 'sport', osm: 47479531, id: 'martiniplaza', key: 'Expositie- en sporthal Martiniplaza', preset: 'hal', style: { wall: 0xc4c8c8, floorH: 6.0 }, geschat: true, plaats: 'OSM-knoop leisure=sports_centre en amenity=theatre' },
 ];

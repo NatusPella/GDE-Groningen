@@ -12,6 +12,13 @@ const KIT = await import('../../game/js/landmarks/herocity2_kit.js');
 const { ALL_SPECS } = await import('../../game/js/landmarks/herocity2_specs.js');
 
 const src = process.argv[2];
+// ingangen en wegen (alleen lezen): de OSM-ingangsknopen (scripts/data/osm_pbf_nodes.mjs, via NODES=<json>) en de wegen van de scan (<city>.ent.json)
+const nodesFile = process.env.NODES, entFile = src.replace(/\.json$/, '') + '.ent.json';
+const ENT = nodesFile && fs.existsSync(nodesFile) ? JSON.parse(fs.readFileSync(nodesFile, 'utf8')).filter((n) => n.tags.entrance) : [];
+const ROADS = fs.existsSync(entFile) ? JSON.parse(fs.readFileSync(entFile, 'utf8')).roads : [];
+const segPt = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; const q = [a[0] + dx * t, a[1] + dy * t]; return { q, d: Math.hypot(p[0] - q[0], p[1] - q[1]), t }; };
+const distRing = (p, ring) => { let best = { d: 1e9 }; for (let i = 0; i < ring.length; i++) { const r = segPt(p, ring[i], ring[(i + 1) % ring.length]); if (r.d < best.d) best = { ...r, i }; } return best; };
+
 const seen = new Set();
 const ways = new Map();
 for (const w of JSON.parse(fs.readFileSync(src, 'utf8'))) { if (!seen.has(w.id)) { seen.add(w.id); ways.set(w.id, w); } }
@@ -35,10 +42,36 @@ for (const sp of ALL_SPECS) {
   }
   if (!poly) { console.log('omtrek niet te vereenvoudigen', sp.id); bad++; continue; }
   poly = poly.map((q) => [r2(q[0]), r2(q[1])]);
+  // de entree: een OSM-ingang op de omtrek (liefst entrance=main), anders de gevel die het dichtst bij de weg ligt (het punt op die gevel dat het dichtst bij de weg ligt)
+  let ent = null;
+  {
+    const near = ENT.map((n) => ({ n, ...distRing([n.x, n.y], w.pts) })).filter((r) => r.d < 3).sort((a, b) => (b.n.tags.entrance === 'main') - (a.n.tags.entrance === 'main') || a.d - b.d);
+    if (near.length) ent = { w: near[0].q, src: 'osm:' + near[0].n.tags.entrance };
+    else {
+      let best = null;
+      for (const rd of ROADS) {
+        if (Math.abs(rd.pts[0][0] - bx.x) > 150 && Math.abs(rd.pts[rd.pts.length - 1][0] - bx.x) > 150) continue;
+        for (let i = 0; i + 1 < rd.pts.length; i++) for (let k = 0; k < w.pts.length; k++) {
+          const a = w.pts[k], b2 = w.pts[(k + 1) % w.pts.length];
+          if (Math.hypot(b2[0] - a[0], b2[1] - a[1]) < 6) continue; // an edge too short for a door
+          const m = [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2], r = segPt(m, rd.pts[i], rd.pts[i + 1]);
+          const pen = (rd.cls === 'service' ? 12 : 0) + (rd.cls === 'pedestrian' || rd.cls === 'living_street' ? -3 : 0); // a street door beats a service yard
+          if (r.d < 80 && (!best || r.d + pen < best.d)) best = { d: r.d + pen, k, road: [rd.pts[i], rd.pts[i + 1]] };
+        }
+      }
+      if (best) { const a = w.pts[best.k], b2 = w.pts[(best.k + 1) % w.pts.length], mid = [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2]; const rp = segPt(mid, best.road[0], best.road[1]); ent = { w: segPt(rp.q, a, b2).q, src: 'weg' }; }
+    }
+  }
   const h = sp.h ?? w.h ?? (w.tags.height ? +w.tags.height : (w.tags['building:levels'] ? +w.tags['building:levels'] * 3.2 : null));
   if (!h) { console.log('geen hoogte', sp.id); bad++; continue; }
-  const site = { id: sp.id, osm: sp.osm, cen: cenOf(w.pts), c: [r2(bx.x), r2(bx.y)], angle: +bx.angle.toFixed(4), len: r2(bx.len), wid: r2(bx.wid), h: r2(h), h50: w.h50 != null ? r2(w.h50) : null, area: w.area, year: w.year || null, jac: +j.toFixed(3), poly, D: 4, pm: 1 };
+  const site = { id: sp.id, osm: sp.osm, cen: cenOf(w.pts), c: [r2(bx.x), r2(bx.y)], angle: +bx.angle.toFixed(4), len: r2(bx.len), wid: r2(bx.wid), h: r2(h), h50: w.h50 != null ? r2(w.h50) : null, area: w.area, year: w.year || null, rc: w.roof || null, jac: +j.toFixed(3), poly, D: 4, pm: 1 };
   site.tri = K.triangulate2(poly).tris;
+  if (ent) { // in het lokale frame, dan op de dichtstbijzijnde gevel van de vereenvoudigde omtrek (a = meters vanaf het begin van die gevel)
+    const lx = (ent.w[0] - bx.x) * ca + (ent.w[1] - bx.y) * sa, lz = -(ent.w[0] - bx.x) * sa + (ent.w[1] - bx.y) * ca;
+    const r = distRing([lx, lz], poly);
+    const a = poly[r.i], b2 = poly[(r.i + 1) % poly.length];
+    site.ent = { e: r.i, a: r2(r.t * Math.hypot(b2[0] - a[0], b2[1] - a[1])), src: ent.src };
+  }
   // detail: the richest setting (D 4 to 1, then wider bay pitch) with at most 58 000 triangles at the hero level
   for (const [D, pm] of [[4, 1], [3, 1], [2, 1], [2, 1.4], [1, 1.4], [1, 2], [1, 3], [1, 4.5]]) {
     const B = new K.HeroBuilder(0);

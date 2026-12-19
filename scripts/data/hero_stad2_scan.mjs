@@ -15,10 +15,14 @@ for (const r of gz(path.join(root, 'world/3dbag.json.gz'))) bag.set(r.id, r);
 const chunks = ['c0_0', 'c-1_0', 'c0_-1', 'c-1_-1', 'c1_0', 'c0_1', 'c1_1', 'c-1_1', 'c1_-1'];
 const area = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(a) / 2; };
 const rows = [];
+const ents = [], roads = [];
+const ROAD = new Set(['residential', 'living_street', 'tertiary', 'secondary', 'primary', 'unclassified', 'pedestrian', 'service', 'trunk', 'tertiary_link', 'secondary_link', 'primary_link']);
 for (const c of chunks) {
   const f = path.join(root, 'cache/province', c + '.json.gz');
   if (!fs.existsSync(f)) continue;
   for (const e of gz(f).elements) {
+    if (e.type === 'node' && e.tags && e.tags.entrance && e.lat !== undefined) { const [x, y] = wgsToWorld(e.lat, e.lon); ents.push({ x: +x.toFixed(2), y: +y.toFixed(2), kind: e.tags.entrance }); continue; }
+    if (e.type === 'way' && e.tags && ROAD.has(e.tags.highway) && e.g) { roads.push({ cls: e.tags.highway, pts: e.g.map(([la, lo]) => wgsToWorld(la, lo).map((v) => +v.toFixed(1))) }); continue; }
     if (e.type !== 'way' || !e.tags || !e.tags.building || !e.g || e.g.length < 4) continue;
     const pts = e.g.slice(0, -1).map(([la, lo]) => wgsToWorld(la, lo).map((v) => +v.toFixed(2)));
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
@@ -28,4 +32,6 @@ for (const c of chunks) {
   }
 }
 fs.writeFileSync(out, JSON.stringify(rows));
+fs.writeFileSync(out.replace(/\.json$/, '') + '.ent.json', JSON.stringify({ entrances: ents, roads }));
+console.log(ents.length, 'ingangsnodes,', roads.length, 'wegen');
 console.log(rows.length, 'gebouwen,', rows.filter((r) => r.h != null).length, 'met BAG-hoogte');

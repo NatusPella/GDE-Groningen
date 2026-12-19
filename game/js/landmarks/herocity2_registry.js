@@ -21,7 +21,7 @@ for (const sp of ALL_SPECS) {
     id: 's2_' + sp.id, keys: [], group: sp.group, key: sp.key, site, style,
     realH: site.h,
     build: (B) => buildSite(B, site, style), far: (B) => farSite(B, site, style),
-    tri0: [Math.round(site.tris * 0.9), 60000], tri1: [200, 6500],
+    tri0: [Math.round(site.tris * 0.9), 60000], tri1: [100, 6500],
     reach: 1 + Math.min(0.5, site.h / 150),
     fp: { x: site.c[0], y: site.c[1], len: site.len, wid: site.wid, angle: site.angle },
   };

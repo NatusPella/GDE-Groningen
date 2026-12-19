@@ -1,9 +1,10 @@
-import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, G_TILE, hip, triangulate2 } from './herokit.js';
+import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, G_TILE, triangulate2 } from './herokit.js';
 import { offsetPoly, simplifyRing, roofSpots, pointInPoly, area, edgeFrames } from './herocity2_geom.js';
 
 const edgeFramesOf = (poly) => edgeFrames(poly);
 import { hash2 } from '../rng.js';
 import { PRESETS } from './herocity2_presets.js';
+import { roofPlan, planCarries, wingFaces, wingHeights, planToWorld } from './herocity2_wings.js';
 
 // Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): one generic builder for the large recognisable buildings of the city
 // (campus buildings, hospitals, schools, halls, towers, flats) on the REAL outline (BAG polygon, simplified), driven by a style
@@ -21,7 +22,7 @@ const REL = 0.22; // how far piers, bands and lintels stand proud of the wall (m
 export const STYLE_DEFAULTS = {
   wall: HC.brick, wallGroup: G_BRICK, trim: HC.stone, glass: HC.glass, frame: HC.frame,
   floorH: 3.6, mode: 'punched', win: { w: 1.3, h: 1.7, pitch: 2.7, sill: 0.95 },
-  base: null, roof: { kind: 'flat', color: HC.slateDark, parapet: 0.7 }, balcony: null, tier: null, entrance: { canopy: true, w: 3.2 },
+  base: null, roof: { kind: 'auto', color: HC.slateDark, tile: HC.tile, parapet: 0.7 }, balcony: null, tier: null, entrance: { canopy: true, w: 3.2 },
   plant: 3, mast: false, relief: REL,
 };
 
@@ -186,23 +187,31 @@ function* facade(B, poly, y0, y1, S, D, opts = {}) {
   return panes;
 }
 
-// the entrance: a door on the longest edge, a canopy on two posts
-function entrance(B, poly, S, yBase, D) {
+// the entrance: where OSM has an entrance node on the outline (liefst entrance=main) or on the street side (the facade nearest the road;
+// herocity2_data.js `ent`); without that, the middle of the longest facade. A door, steps and a canopy on two posts.
+function entrance(B, poly, site, S, yBase, D) {
   const E = S.entrance;
   if (!E) return;
-  const frames = edgeFramesOf(poly).filter((F) => F.len >= 8);
-  if (!frames.length) return;
-  const F = E.edge === 'longest' || E.edge === undefined ? frames.reduce((a, b) => (b.len > a.len ? b : a)) : frames[Math.min(E.edge, frames.length - 1)];
-  const c = F.len * (E.at ?? 0.5), w = E.w ?? 3.2, dh = Math.min(3.0, yBase > 0 ? yBase - 0.8 : 2.8);
+  const frames = edgeFramesOf(poly);
+  const w = E.w ?? 3.2, need = w + 2.2;
+  let F = null, c = 0;
+  const e = site.ent && frames.find((f) => f.i === site.ent.e);
+  if (e && e.len >= need) { F = e; c = Math.max(need / 2, Math.min(e.len - need / 2, site.ent.a)); }
+  else {
+    const long = frames.filter((f) => f.len >= 8);
+    if (!long.length) return;
+    F = E.edge === undefined || E.edge === 'longest' ? long.reduce((a, b2) => (b2.len > a.len ? b2 : a)) : long[Math.min(E.edge, long.length - 1)];
+    c = F.len * (E.at ?? 0.5);
+  }
+  const dh = Math.min(3.0, yBase > 0 ? yBase - 0.8 : 2.8);
   eb(B, F, c - w / 2, c + w / 2, 0, dh, 0, 0.1, HC.door, G_PLAIN);
   if (D >= 2) eb(B, F, c - 0.03, c + 0.03, 0.1, dh - 0.1, 0.1, 0.16, S.frame, G_PLAIN);
-  // steps and apron
   eb(B, F, c - w / 2 - 0.6, c + w / 2 + 0.6, 0, 0.16, 0.1, 1.3, S.trim, G_PLAIN);
   if (E.canopy !== false) {
     const cy = dh + 0.35;
     eb(B, F, c - w / 2 - 0.5, c + w / 2 + 0.5, cy, cy + 0.2, 0.1, 2.4, HC.steel, G_METAL);
-    for (const s of [-1, 1]) {
-      const a = c + s * (w / 2 + 0.2), x = F.o[0] + F.u[0] * a + F.n[0] * 2.1, z = F.o[2] + F.u[2] * a + F.n[2] * 2.1;
+    for (const s2 of [-1, 1]) {
+      const a = c + s2 * (w / 2 + 0.2), x = F.o[0] + F.u[0] * a + F.n[0] * 2.1, z = F.o[2] + F.u[2] * a + F.n[2] * 2.1;
       B.frus(x, 0.16, z, 0.1, 0.1, cy - 0.16, B.sides(10), HC.steel, G_METAL);
     }
   }
@@ -267,29 +276,61 @@ function roofTop(B, poly, roofY, h, S, D, seed) {
   void k; void top;
 }
 
-// a pitched roof on the box of an almost rectangular plan (the gable ridge along the long axis)
-function pitchedRoof(B, poly, roofY, ridge, S, D) { // (S.roof.kind: 'hip' or 'gable')
-  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-  for (const p of poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
-  void D;
-  if (S.roof.kind === 'hip') hip(B, x0, x1, z0, z1, roofY, ridge, S.roof.color, { group: G_TILE });
-  else B.gable(x0, x1, z0, z1, roofY, ridge, S.roof.color, { over: 0.35, ribStep: 0.55, ribs: B.hero });
+// The roof of a site, from the 3D BAG: the roof class of the building (slanted or horizontal) decides pitched or flat; a pitched roof
+// is cut into wings (herocity2_wings.js: L, T and U plans, ridge direction) with the ridge height over the eaves measured from the
+// BAG heights (hmax at the ridge, h50 the median roof height: eave = 2 h50 - hmax for a plain gable). roof.kind 'flat' forces a flat
+// roof, 'hip' hips the free wing ends. Cached per site.
+const RS = new WeakMap();
+export function roofSpec(site, S) {
+  if (RS.has(site)) return RS.get(site);
+  const h = site.h, R = S.roof;
+  const slanted = site.rc ? site.rc === 'slanted' : R.kind === 'hip' || R.kind === 'gable';
+  let out = null;
+  // a tall slab with a "slanted" class has a lift head or an installation on a flat roof, not a pitched roof: pitched only up to 24 m
+  if (R.kind !== 'flat' && slanted && (h <= 24 || R.kind === 'hip' || R.kind === 'gable') && (!site.h50 || h - site.h50 >= 1.2)) {
+    const plan = roofPlan(site.poly.map((q) => [q[0], q[1]]), null, 40, { maxLines: 28, maxWings: 8 });
+    if (planCarries(plan)) {
+      const half = plan.mainShort / 2;
+      let H = site.h50 ? 2 * (h - site.h50) : half * 0.7;
+      H = Math.max(0.8, Math.min(H, half * 0.95, h * 0.35));
+      out = { plan, H, roofY: h - H, heights: wingHeights(plan, H), hip: R.kind === 'hip' };
+    }
+  }
+  RS.set(site, out);
+  return out;
+}
+
+// the wings of a pitched roof as closed shells (one solid per wing): faces from wingFaces in shell mode, wound to face outward
+function wingSolids(B, site, spec, color, onlyMain = false) {
+  const { plan } = spec;
+  plan.wings.forEach((w, i) => {
+    if (onlyMain && i > 0) return;
+    const faces = wingFaces(w, spec.roofY + i * 0.03, spec.heights[i] * (i ? 0.94 : 1), { shell: true, hip: spec.hip }); // a side wing a hair lower and flatter: it never shares a plane with the main roof (no z-fight)
+    const T = [];
+    for (const f of faces) {
+      const P = f.p.map((q) => planToWorld(plan, q));
+      const o = f.kind === 'base' ? [0, -1, 0] : planToWorld(plan, f.out);
+      const o0 = f.kind === 'base' ? [0, 0, 0] : planToWorld(plan, [0, 0, 0]);
+      const out = [o[0] - o0[0], o[1] - o0[1], o[2] - o0[2]];
+      const tris = P.length === 4 ? [[P[0], P[1], P[2]], [P[0], P[2], P[3]]] : [[P[0], P[1], P[2]]];
+      for (const t of tris) {
+        const u = [t[1][0] - t[0][0], t[1][1] - t[0][1], t[1][2] - t[0][2]], v = [t[2][0] - t[0][0], t[2][1] - t[0][1], t[2][2] - t[0][2]];
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        T.push(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? [t[0], t[2], t[1]] : t);
+      }
+    }
+    B._solid(T, B._rgb(color, spec.roofY * 3.1 + i, 0.05), G_TILE);
+  });
 }
 
 // --- the models ------------------------------------------------------------------------------------------------------------
 
 const seedOf = (site) => Math.round(Math.abs(site.c[0] * 3 + site.c[1])) % 997 + 1;
-// a pitched roof needs an almost rectangular plan (the roof is built on the box of the outline): otherwise the roof stays flat
-export function roofKind(site, S) {
-  if (S.roof.kind === 'flat') return 'flat';
-  const a = area(site.poly);
-  return a / Math.max(1, site.len * site.wid) >= 0.9 ? S.roof.kind : 'flat';
-}
 // roof level: the roof edge below the real top (a lift head or mast reaches the real height h); without a head (or a spot to put one)
-// the parapet tops out at h
+// the parapet tops out at h; a pitched roof stands on the eaves measured from the BAG
 export function roofLevel(site, S) {
-  const h = site.h;
-  if (roofKind(site, S) !== 'flat') return h - Math.min(h * 0.35, S.roof.ridge ?? Math.min((site.wid / 2) * 0.55, 6));
+  const h = site.h, sp = roofSpec(site, S);
+  if (sp) return sp.roofY;
   const par = offsetPoly(site.poly, -0.28) ? (S.roof.parapet ?? 0.7) : 0; // an outline that cannot be inset gets no parapet
   const base = S.roofY ?? (site.h50 && site.h50 >= h * 0.75 ? site.h50 : h * 0.93);
   if (h - base < 0.8 || !roofSpots(site.poly, 3.6, 3.6, 1.6, 1, seedOf(site)).length) return h - par;
@@ -309,11 +350,11 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
   if (tier) tier.poly = offsetPoly(poly, -S.tier.inset);
   const bodyTop = tier && tier.poly ? tier.from : roofY;
   // the wall core; a flat roof gets its own thin covering slab on top (so the roof is not wall coloured), stacked not overlapped
-  const flat = roofKind(site, S) === 'flat', cap = flat ? 0.05 : 0;
+  const rs = roofSpec(site, S), flat = !rs, cap = 0.05;
   const wallCol = S.mode === 'curtain' ? S.glass : S.wall, wallGrp = S.mode === 'curtain' ? G_GLASS : S.wallGroup;
   prism(B, poly, 0, bodyTop - (tier && tier.poly ? 0 : cap), wallCol, wallGrp);
   if (tier && tier.poly) prism(B, tier.poly, bodyTop, roofY - cap, wallCol, wallGrp);
-  if (flat) prism(B, tier && tier.poly ? tier.poly : poly, roofY - cap, roofY, S.roof.color ?? HC.slateDark, G_PLAIN, 0.03);
+  prism(B, tier && tier.poly ? tier.poly : poly, roofY - cap, roofY, flat ? (S.roof.color ?? HC.slateDark) : (S.roof.flatColor ?? HC.slateDark), G_PLAIN, 0.03);
   yield;
   // plinth and ground floor
   if (hero) {
@@ -335,10 +376,9 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
     yield;
   }
   // the top band, the roof
-  if (!flat) {
-    pitchedRoof(B, poly, roofY, h - roofY, S, Dn);
-  } else roofTop(B, poly, roofY, h, S, Dn, seed);
-  if (hero) entrance(B, poly, S, bh || 0, Dn);
+  if (!flat) wingSolids(B, site, rs, S.roof.tile ?? HC.tile);
+  else roofTop(B, poly, roofY, h, S, Dn, seed);
+  if (hero) entrance(B, poly, site, S, bh || 0, Dn);
   yield;
 }
 
@@ -378,7 +418,9 @@ export function* farSite(B, site, S0) {
   if (p.length > 12) p = site.poly.filter((_, i) => i % Math.ceil(site.poly.length / 12) === 0);
   if (p.length < 3 || area(p) < 1) p = site.poly;
   prism(B, p, 0, roofLevel(site, S), S.mode === 'curtain' ? S.glass : S.wall, S.mode === 'curtain' ? G_GLASS : S.wallGroup);
-  if (site.h - roofLevel(site, S) > 1) { const c = site.poly.reduce((q, v) => [q[0] + v[0] / site.poly.length, q[1] + v[1] / site.poly.length], [0, 0]); B.blk(c[0], roofLevel(site, S), c[1], 3, site.h - roofLevel(site, S), 3, 0, HC.stone, G_PLAIN); }
+  const rsF = roofSpec(site, S);
+  if (rsF) wingSolids(B, site, rsF, S.roof.tile ?? HC.tile, true);
+  else if (site.h - roofLevel(site, S) > 1) { const c = site.poly.reduce((q, v) => [q[0] + v[0] / site.poly.length, q[1] + v[1] / site.poly.length], [0, 0]); B.blk(c[0], roofLevel(site, S), c[1], 3, site.h - roofLevel(site, S), 3, 0, HC.stone, G_PLAIN); }
   yield;
 }
 export { G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, HC };

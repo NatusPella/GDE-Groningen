@@ -22,12 +22,23 @@ ok(new Set(ALL_SPECS.map((s) => s.id)).size === ALL_SPECS.length, 'ids zijn unie
 ok(new Set(ALL_SPECS.map((s) => s.osm)).size === ALL_SPECS.length, 'OSM-ways zijn uniek (geen gebouw twee keer)');
 
 const rows = [];
+const roofStats = { pitched: 0, slanted: 0 };
 const tHero = [];
 for (const e of REG.STAD2_ENTRIES) {
   const s = e.site, fp = e.fp;
   ok(s.jac >= 0.95, `${e.id}: de vereenvoudigde omtrek dekt de BAG-omtrek (Jaccard >= 0,95)`, String(s.jac));
   ok(GEO.isSimple(s.poly), `${e.id}: de omtrek is een enkelvoudige veelhoek`);
   ok(GEO.signedArea(s.poly) < 0, `${e.id}: de omtrek loopt met de klok mee`);
+  // dakvorm tegen 3D BAG (klasse en hoogte; de dakvlakken per deel, LoD 2.2, zijn lokaal niet aanwezig): een schuin dak alleen bij een
+  // schuine BAG-dakklasse, de nok op de BAG-hoogte (binnen 1 m) en de dakrand op de uit h50 afgeleide goot (2 h50 - hmax, binnen 1,5 m, tenzij begrensd)
+  const rs = KIT.roofSpec(s, KIT.styleOf(e.style));
+  if (rs) {
+    ok(s.rc === 'slanted' || !s.rc, `${e.id}: schuin dak alleen bij een schuine BAG-dakklasse`, String(s.rc));
+    ok(Math.abs(rs.roofY + rs.H - s.h) <= 1, `${e.id}: de nok ligt op de BAG-hoogte (binnen 1 m)`);
+    if (s.h50 && rs.H > 0.8 && rs.H < s.h * 0.35 - 0.01 && rs.H < rs.plan.mainShort / 2 * 0.95 - 0.01) ok(Math.abs(rs.roofY - (2 * s.h50 - s.h)) <= 1.5, `${e.id}: de goot volgt h50`);
+    roofStats.pitched++;
+  }
+  if (s.rc === 'slanted') roofStats.slanted++;
   const m = {};
   for (const lod of snel ? [0] : [0, 1]) {
     let mod = buildModel(e, fp, lod);
@@ -68,7 +79,7 @@ for (const e of REG.STAD2_ENTRIES) {
   const far = new K.HeroBuilder(1);
   for (const _ of e.far(far, { len: fp.len, wid: fp.wid, h: e.realH })) void _; // eslint-disable-line no-unused-vars
   ok(far.triangleCount < 200, `${e.id}: ver niveau onder 200 driehoeken`, String(far.triangleCount));
-  rows.push({ id: e.id, group: e.group, h: s.h, jac: s.jac, rj: m.rj, pc: m.pc, t0: m[0].tris, t1: m[1] ? m[1].tris : null, t3: far.triangleCount, ms: m[0].ms, chunk: m[0].maxChunk, D: s.D });
+  rows.push({ id: e.id, key: e.id, group: e.group, h: s.h, jac: s.jac, rj: m.rj, pc: m.pc, t0: m[0].tris, t1: m[1] ? m[1].tris : null, t3: far.triangleCount, ms: m[0].ms, chunk: m[0].maxChunk, D: s.D });
 }
 
 // de koppeling: een kaartgebouw met de omtrek van een site hoort bij zijn model, een ander gebouw niet
@@ -79,11 +90,24 @@ for (const e of REG.STAD2_ENTRIES.slice(0, 40)) {
   ok(REG.stad2EntryFor({ pts: pts.map((p) => [p[0] + 40, p[1]]) }) === null, `${e.id}: 40 m verderop niet`);
 }
 
+// geheugen (ADR 0077: 40 MB voor alle heroes samen): het slechtste geval in het spel is hooguit vier keer niveau 0 tegelijk (herolayer3d.js),
+// het massaniveau van alles binnen 1.000 m (daarbuiten laat de laag het los) en elk ver niveau (altijd), met 6,6 MB voor de eerste zeventien (census)
+{
+  const mb = (tri) => (tri * 78) / 1048576;
+  const top4 = rows.map((r) => r.t0).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0);
+  let dens = 0;
+  for (const r of rows) { let sum = 0; for (const q of rows) if (Math.hypot(REG.stad2Entry(q.id).fp.x - REG.stad2Entry(r.id).fp.x, REG.stad2Entry(q.id).fp.y - REG.stad2Entry(r.id).fp.y) < 1000) sum += q.t1 || 0; dens = Math.max(dens, sum); }
+  const far = rows.reduce((a, r) => a + r.t3, 0), all0 = rows.reduce((a, r) => a + r.t0, 0), all1 = rows.reduce((a, r) => a + (r.t1 || 0), 0);
+  const worst = mb(top4) + mb(dens) + mb(far) + 6.6;
+  ok(worst <= 40, `geheugen: slechtste geval in het spel ${worst.toFixed(1)} MB (vier keer niveau 0 ${mb(top4).toFixed(1)}, massa binnen 1.000 m ${mb(dens).toFixed(1)}, ver ${mb(far).toFixed(1)}, eerste zeventien 6,6) binnen 40 MB`);
+  console.log(`geheugen: alles resident zou ${mb(all0).toFixed(0)} MB (niveau 0), ${mb(all1).toFixed(1)} MB (massa), ${mb(far).toFixed(1)} MB (ver) zijn; slechtste geval in het spel ${worst.toFixed(1)} MB`);
+}
 if (rapport) {
   console.log('\nid | groep | h | jac | dak-jac | dekking | D | niv0 | niv1 | niv3 | bouw ms | langste stap');
   for (const r of rows) console.log([r.id, r.group, r.h, r.jac, r.rj?.toFixed(3), (r.pc * 100).toFixed(1) + '%', r.D, r.t0, r.t1, r.t3, r.ms.toFixed(1), r.chunk.toFixed(2)].join(' | '));
 }
 const sorted = tHero.slice().sort((a, b) => a - b);
 console.log(`${REG.STAD2_ENTRIES.length} gebouwen; bouwtijd niveau 0: mediaan ${(sorted[Math.floor(sorted.length / 2)] || 0).toFixed(1)} ms, max ${(sorted[sorted.length - 1] || 0).toFixed(1)} ms`);
+console.log(`daken: ${roofStats.pitched} schuin (per deel uit de dakplan), van ${roofStats.slanted} met een schuine BAG-dakklasse`);
 console.log(`${n - bad}/${n} gelukt, ${bad} mislukt`);
 process.exit(bad ? 1 : 0);

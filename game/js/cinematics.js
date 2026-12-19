@@ -50,6 +50,7 @@ import { NEER_TITEL } from './economy.js'; // de titel bij neergaan: flauwgevall
 import { setEindkaartGeluid, showBigMoment, momentVanBanner, momentVanWanted, momentVanOpgepakt, rijdendVan } from './bigmoment.js';
 import { announceSighting } from './sightingnotice.js'; // the one discovery notice at the top of the screen (#1415)
 import { LANDMARK_LINES } from './placelines.js';
+import { STAD2_POINTS } from './landmarks/herocity2_points.js';
 import { gebiedIn, puntInGebied } from './grenzen.js';
 import { cinematicHang, poseIsFinite } from './cinelimit.js';
 import { reducedMotion } from './motion.js';
@@ -999,7 +1000,7 @@ function checkLandmarks(w) {
   if (momentReason(w, { vehicle: hoofdspeler(w).inVehicle })) return;
   const seen = visited(w);
   const p = hoofdspeler(w);
-  for (const lm of w.map.meta.landmarks || []) {
+  for (const lm of [...(w.map.meta.landmarks || []), ...STAD2_POINTS]) { // (STAD2_POINTS: the best-known buildings of herocity2_*, same discovery)
     if (!lm.name || seen.has(lm.name)) continue;
     if (Math.hypot(lm.x - p.x, lm.y - p.y) > LANDMARK_RADIUS) continue;
     // over budget: stays unseen, plays on a later visit
@@ -1007,7 +1008,7 @@ function checkLandmarks(w) {
     noteMoment('landmark');
     seen.add(lm.name);
     // 28-11 (#1415): een bezienswaardigheid ontdekken is de ene ontdekmelding bovenin beeld, geen pauzerend filmpje meer (playLandmark blijft voor een gerichte film)
-    announceSighting({ kind: 'sight', name: lm.name, line: LANDMARK_LINES[lm.name] || 'Weer een stukje Grunn dat je nu kent.' });
+    announceSighting({ kind: 'sight', name: lm.name, line: LANDMARK_LINES[lm.name] || lm.line || 'Weer een stukje Grunn dat je nu kent.' });
     return;
   }
 }
@@ -1015,7 +1016,7 @@ function checkLandmarks(w) {
 function markNearbyLandmarksVisited(w, radius) {
   const seen = visited(w);
   const p = hoofdspeler(w);
-  for (const lm of w.map.meta.landmarks || []) {
+  for (const lm of [...(w.map.meta.landmarks || []), ...STAD2_POINTS]) {
     if (lm.name && Math.hypot(lm.x - p.x, lm.y - p.y) < radius) seen.add(lm.name);
   }
 }

@@ -1844,9 +1844,12 @@ export function landmarkLodStats(b, ring, edges) {
 // The hero model of a landmark building (landmarks/: four levels from 15 000 to 60 000 triangles down to a block and a spire),
 // or null when it has none or ?perfoff=herolandmarks. ring: the sanitized footprint; the old silhouette (level 2 above) stays
 // as the third level. The building gets the same object every time its mesh is rebuilt.
-export const isHeroBuilding = (b) => !!(heroEnabled() && heroEntryFor(b));
+// A building that already has its own model (b.model: the homes of thuis3d.js, b.landmark or a name in BUILDERS or NAMED: the old landmarks)
+// never gets a second one: the hero entries of herocity2_*.js (matched by place and size) give way to it (scripts/hero_dubbel_test.mjs).
+const heroOf = (b) => { const e = heroEntryFor(b); return e && e.site && (b.model || (b.landmark && BUILDERS[b.landmark]) || (b.name && (NAMED[b.name] || BUILDERS[b.name]))) ? null : e; };
+export const isHeroBuilding = (b) => !!(heroEnabled() && heroOf(b));
 export function heroLandmarkObject(b, ring, edges) {
-  if (!heroEnabled() || !heroEntryFor(b)) return null;
+  if (!heroEnabled() || !heroOf(b)) return null;
   if (b._heroLod) return b._heroLod;
   let sil = null;
   try { sil = hasLandmarkModel(b) ? buildLandmarkGeometry(b, ring, edges, 2) : null; } catch (e) { sil = null; }
