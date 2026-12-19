@@ -44,7 +44,7 @@ for (let c = 0; c < 60; c++) {
   const walls = [];
   for (let w = 0; w < 10; w++) walls.push({ cx: eye[0] + (rnd() - 0.5) * 200, cz: eye[2] + 20 + rnd() * 100, ux: 1, uz: 0, hx: 5 + rnd() * 20, hz: 3 + rnd() * 5, y0: 0, y1: 8 + rnd() * 20, area: 400 });
   O.buildOcclusion(occ, O.rankOccluders(walls, eye[0], eye[2]));
-  const opts = { maxDist: 350 + rnd() * 400, focal: T.focalPx(70, 1080), minPx: 2, occluded: (x0, y0, z0, x1, y1, z1) => O.boxOccluded(occ, x0, y0, z0, x1, y1, z1) };
+  const opts = { maxDist: 350 + rnd() * 400, focal: T.focalPx(70, 1080), minPx: 2, occluded: (A, o) => O.boxOccludedAt(occ, A, o) };
   const a = T.treeQuery(t, planes, eye, opts, out);
   treeTests += a.planeTests;
   const b = T.bruteQuery(t, planes, eye, opts, ref);

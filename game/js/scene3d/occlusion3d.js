@@ -14,7 +14,7 @@
 // hidden by occlusion or for its size; other players' figures are not in the culled actor maps at all (coopfigures3d.js).
 import { perfOff } from '../devflags.js';
 import {
-  makeOcclusionBuffer, setOcclusionView, clearOcclusion, occluderFromBuilding, segmentHitsOccluder, rankOccluders,
+  makeOcclusionBuffer, sphereOccludedAt, setOcclusionView, clearOcclusion, occluderFromBuilding, segmentHitsOccluder, rankOccluders,
   buildOcclusion, boxOccluded, sphereOccluded, occlusionValidFrom, occlusionWanted, erodeFor, OCC_FOV_PAD, OCC_MIN_HALF,
 } from '../occlusionraster.js';
 import { buildingBase, ownBuildingModel } from '../models3d_buildings.js';
@@ -119,6 +119,8 @@ export const occlusionActive = () => active;
 // a world box / sphere (three's y-up coordinates) hidden behind the occluders? `grow`: extra margin (a shadow's reach)
 export const occludedBox = (x0, y0, z0, x1, y1, z1, grow = 0) => active && boxOccluded(buf, x0, y0, z0, x1, y1, z1, grow);
 export const occludedSphere = (x, y, z, r, grow = 0) => active && sphereOccluded(buf, x, y, z, r, grow);
+// a sphere [x, y, z, r] at offset o of a typed array (the multi-draw pools)
+export const occludedSphereAt = (A, o) => active && sphereOccludedAt(buf, A, o);
 export function occlusionStats() {
   const s = buf.stats;
   return { ...stats, tests: s.tests, hidden: s.hidden, pixels: s.pixels, skipped: s.skipped, w: buf.W, h: buf.H, erode: buf.erode };

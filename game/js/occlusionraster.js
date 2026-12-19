@@ -27,6 +27,7 @@ export function makeOcclusionBuffer(W = OCC_W, H = OCC_H) {
     W, H, depth: new Float32Array(W * H), vp: new Float64Array(16), eye: new Float64Array(3), fwd: new Float64Array(3),
     near: 0.5, erode: 1, built: false, stats: { occluders: 0, triangles: 0, pixels: 0, tests: 0, hidden: 0, skipped: 0 },
     _c: new Float64Array(80), // scratch: 8 projected corners (x, y, invw, ok), then up to 12 hull points
+    _b: new Float64Array(7), // scratch: the box under test (min x, y, z, max x, y, z, grow)
     _o: new Int8Array(8), _h: new Int8Array(20),
   };
 }
@@ -185,9 +186,15 @@ function hullFill(buf) {
 // Is the axis-aligned box (min x, y, z, max x, y, z) hidden? `grow` (m) expands it first; the buffer's erosion is always added.
 export function boxOccluded(buf, x0, y0, z0, x1, y1, z1, grow = 0) {
   if (!buf.built) return false;
+  const b = buf._b;
+  b[0] = x0; b[1] = y0; b[2] = z0; b[3] = x1; b[4] = y1; b[5] = z1; b[6] = grow;
+  return occludedScratch(buf);
+}
+// the test on the box in buf._b (min x, y, z, max x, y, z, grow): the hot callers fill it from their typed arrays, so no call boxes a double
+function occludedScratch(buf) {
   buf.stats.tests++;
-  const g = grow + buf.erode;
-  x0 -= g; y0 -= g; z0 -= g; x1 += g; y1 += g; z1 += g;
+  const b = buf._b, g = b[6] + buf.erode;
+  const x0 = b[0] - g, y0 = b[1] - g, z0 = b[2] - g, x1 = b[3] + g, y1 = b[4] + g, z1 = b[5] + g;
   // the eye inside the box: visible
   const e = buf.eye;
   if (e[0] >= x0 && e[0] <= x1 && e[1] >= y0 && e[1] <= y1 && e[2] >= z0 && e[2] <= z1) return false;
@@ -214,6 +221,21 @@ export function boxOccluded(buf, x0, y0, z0, x1, y1, z1, grow = 0) {
 
 // a sphere as its box
 export const sphereOccluded = (buf, x, y, z, r, grow = 0) => boxOccluded(buf, x - r, y - r, z - r, x + r, y + r, z + r, grow);
+// The same for a box or sphere stored in a typed array at offset o (box: min x, y, z, max x, y, z; sphere: x, y, z, r): callers in a
+// hot loop pass (array, offset) so no doubles are boxed for the call (scripts/renderstream_alloc_test.mjs).
+export function boxOccludedAt(buf, A, o, grow = 0) {
+  if (!buf.built) return false;
+  const b = buf._b;
+  b[0] = A[o]; b[1] = A[o + 1]; b[2] = A[o + 2]; b[3] = A[o + 3]; b[4] = A[o + 4]; b[5] = A[o + 5]; b[6] = grow;
+  return occludedScratch(buf);
+}
+export function sphereOccludedAt(buf, A, o, grow = 0) {
+  if (!buf.built) return false;
+  const b = buf._b;
+  const r = A[o + 3];
+  b[0] = A[o] - r; b[1] = A[o + 1] - r; b[2] = A[o + 2] - r; b[3] = A[o] + r; b[4] = A[o + 1] + r; b[5] = A[o + 2] + r; b[6] = grow;
+  return occludedScratch(buf);
+}
 
 // May a buffer built at `buf.eye` still be used from `eye`? Only while the eye moved at most the erosion margin.
 export function occlusionValidFrom(buf, eye) {
@@ -320,14 +342,18 @@ export function segmentHitsOccluder(o, ax, ay, bx, by, pad = 0.5) {
 
 // Which occluders to draw: the ones that cover the most of the view first (area over squared distance), at most `max`.
 export function rankOccluders(list, ex, ez, max = 64, out = []) {
-  out.length = 0;
-  for (const o of list) {
-    const dx = o.cx - ex, dz = o.cz - ez;
-    o._rank = o.area * (o.y1 - o.y0) / Math.max(4, dx * dx + dz * dz);
-    out.push(o);
+  // the best max by insertion into out (no sort callback, no growing array once warm: the same length every frame)
+  let n = 0;
+  for (let i = 0; i < list.length; i++) {
+    const o = list[i], dx = o.cx - ex, dz = o.cz - ez;
+    const rk = o.area * (o.y1 - o.y0) / Math.max(4, dx * dx + dz * dz);
+    o._rank = rk;
+    if (n === max && !(rk > out[n - 1]._rank)) continue;
+    let j = n < max ? n++ : n - 1;
+    while (j > 0 && out[j - 1]._rank < rk) { out[j] = out[j - 1]; j--; }
+    out[j] = o;
   }
-  out.sort((a, b) => b._rank - a._rank);
-  if (out.length > max) out.length = max;
+  if (out.length !== n) out.length = n;
   return out;
 }
 

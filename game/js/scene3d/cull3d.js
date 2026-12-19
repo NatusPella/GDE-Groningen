@@ -10,7 +10,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { perfOff } from '../devflags.js';
 import { actorShadowReach } from '../shadowsnap.js';
 import { endStaticHoldWalk } from './statichold3d.js';
-import { prepareOcclusion, occludedSphere, occlusionActive, occlusionStats } from './occlusion3d.js';
+import { prepareOcclusion, occludedSphere, occludedSphereAt, occlusionActive, occlusionStats } from './occlusion3d.js';
 import { focalPx, projectedPx } from '../cullbvh.js';
 import { setLodScreen, lodScreenNow, lodBiasNow } from '../lodlevels.js';
 import { beginGpuFrame, endGpuFrame, gpuFrameMs } from '../gputimer.js';
@@ -20,7 +20,7 @@ const host = { scene: null, cam: null, vehicleMeshes: null, pedMeshes: null, wil
 export function bindCullHost(h) {
   Object.assign(host, h);
   // the cells of the multi-draw pools (buildings, roads) in the main pass: hidden behind the occluders (#1460)
-  setPoolOcclusion({ active: () => occlusionActive() && !perfOff('occlusiepool'), test: (x, y, z, r) => { const hid = occludedSphere(x, y, z, r); if (hid) rs.poolOccluded++; return hid; } });
+  setPoolOcclusion({ active: () => occlusionActive() && !perfOff('occlusiepool'), test: (A, o) => { const hid = occludedSphereAt(A, o); if (hid) rs.poolOccluded++; return hid; } });
 }
 
 // #1460 (docs/RENDER-STREAMING.md): the layers on top of the frustum test. Small things: an actor or a loose group whose bounding

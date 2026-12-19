@@ -100,9 +100,12 @@ niet in de schaduwpas: een verborgen huis werpt nog schaduw.
 ## 6. Draw calls en toestand
 
 Bestaand: multi-draw-pools per materiaal (`multidraw3d.js`), `matrixAutoUpdate` uit voor statische groepen, `programkeys_test`.
-Nieuw: de poolcellen gaan ook door de occlusie (minder bereiken per pool). Geen nieuwe allocaties per frame: de occluders zijn
-gepoold, de buffers zijn typed arrays, `cullActor` loopt over de cache zonder nieuwe arrays (de nieuwe modules maken in hun heet pad
-geen objecten; `occlusionraster` hergebruikt `_c/_o/_h`).
+Nieuw: de poolcellen gaan ook door de occlusie (minder bereiken per pool). Geen allocaties per frame in de hete paden:
+de occluders en hun rangorde zijn gepoold (`rankOccluders` schrijft in een vaste array zonder sorteercallback), de buffers zijn
+typed arrays, en de dozen en bollen gaan als (array, offset) naar de toets (`boxOccludedAt`, `sphereOccludedAt`, `cullRanges`,
+`treeQuery`) zodat V8 geen doubles inpakt voor een aanroep. `scripts/renderstream_alloc_test.mjs` telt met
+`total_allocated_bytes`: occlusie, boom, regelaar en streamrang samen ~1,8 kB tijdelijk per frame (was 38 tot 235 kB door
+ingepakte doubles) en geen groei van de heap. Nog open: `cull3d.js` geeft per acteur nog losse coördinaten door (`occludedSphere`).
 
 ## 7. Adaptieve kwaliteitsregelaar
 

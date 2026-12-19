@@ -52,7 +52,7 @@ alleen de renderschaal (tot 50%) en het cpuniveau. ADR 0079 legt kijkafstand-ond
 ## Gevolgen
 
 - Nieuwe tests: `occlusionraster_test`, `cullbvh_test`, `qualitygovernor_test`, `streamlayers_test`, `portalcull_test`,
-  `renderstream_test` (SKIP zonder gebouwde wereld); `gfx_profile_test` en `qualityladder_test` zetten de nieuwe regelaar uit en
+  `renderstream_test` (SKIP zonder gebouwde wereld), `renderstream_alloc_test` (allocaties per frame); `gfx_profile_test` en `qualityladder_test` zetten de nieuwe regelaar uit en
   testen de oude (`?perfoff=regelaar`).
 - Het profiel `scripts/perf/renderstream_profile.mjs` telt de winst per laag in node; de fps-winst meet de coördinator (zie de naslag).
 - Nog open: `streamlayers.js` aansluiten op `tilestore.js`, `portalcull.js` op de interieurs, en de regelaar tegen de echte

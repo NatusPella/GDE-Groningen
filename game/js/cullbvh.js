@@ -107,7 +107,9 @@ function refit(t) {
 }
 
 // plane test of a box: 0 = outside, 1 = intersecting, 2 = wholly inside
-function boxPlanes(planes, x0, y0, z0, x1, y1, z1, st) {
+// (the box is read from A at offset o: passing six doubles to a call would box them, ~80 bytes per item per frame)
+function boxPlanes(planes, A, o, st) {
+  const x0 = A[o], y0 = A[o + 1], z0 = A[o + 2], x1 = A[o + 3], y1 = A[o + 4], z1 = A[o + 5];
   let inside = 2;
   for (let p = 0; p < 24; p += 4) {
     const a = planes[p], b = planes[p + 1], c = planes[p + 2], d = planes[p + 3];
@@ -121,11 +123,13 @@ function boxPlanes(planes, x0, y0, z0, x1, y1, z1, st) {
   return inside;
 }
 // squared distance from (ex, ey, ez) to the nearest and farthest point of a box
-function near2(ex, ey, ez, x0, y0, z0, x1, y1, z1) {
+function near2(e, A, o) {
+  const ex = e[0], ey = e[1], ez = e[2], x0 = A[o], y0 = A[o + 1], z0 = A[o + 2], x1 = A[o + 3], y1 = A[o + 4], z1 = A[o + 5];
   const dx = ex < x0 ? x0 - ex : ex > x1 ? ex - x1 : 0, dy = ey < y0 ? y0 - ey : ey > y1 ? ey - y1 : 0, dz = ez < z0 ? z0 - ez : ez > z1 ? ez - z1 : 0;
   return dx * dx + dy * dy + dz * dz;
 }
-function far2(ex, ey, ez, x0, y0, z0, x1, y1, z1) {
+function far2(e, A, o) {
+  const ex = e[0], ey = e[1], ez = e[2], x0 = A[o], y0 = A[o + 1], z0 = A[o + 2], x1 = A[o + 3], y1 = A[o + 4], z1 = A[o + 5];
   const dx = Math.max(ex - x0, x1 - ex), dy = Math.max(ey - y0, y1 - ey), dz = Math.max(ez - z0, z1 - ez);
   return dx * dx + dy * dy + dz * dz;
 }
@@ -136,12 +140,12 @@ export const focalPx = (fovYDeg, heightPx) => heightPx / (2 * Math.tan((fovYDeg 
 export const projectedPx = (r, dist, focal) => (dist <= r ? Infinity : (2 * r * focal) / Math.max(1e-6, dist));
 
 // Query: planes (Float64Array(24), drawpool.js frustumPlanes), eye [x, y, z], opts { maxDist, focal, minPx, occluded }.
+// occluded(A, o): is the box A[o..o+5] (min x, y, z, max x, y, z) hidden? (occlusionraster.js boxOccludedAt)
 // out: Uint8Array(>= t.n), written for every live item. Returns t.stats.
 export function treeQuery(t, planes, eye, opts, out) {
   refit(t);
   const st = t.stats;
   st.tiles = st.blocks = st.items = st.planeTests = st.visible = st.frustum = st.distance = st.small = st.occluded = st.blockOccluded = 0;
-  const ex = eye[0], ey = eye[1], ez = eye[2];
   const maxDist = opts.maxDist || Infinity, md2 = maxDist * maxDist;
   const focal = opts.focal || 0, minPx = opts.minPx || 0, occ = opts.occluded || null;
   const B = t.box;
@@ -150,27 +154,27 @@ export function treeQuery(t, planes, eye, opts, out) {
     st.tiles++;
     const tb = tile.box;
     if (!tile.blocks.length || tb[0] > tb[3]) continue;
-    const tIn = boxPlanes(planes, tb[0], tb[1], tb[2], tb[3], tb[4], tb[5], st);
+    const tIn = boxPlanes(planes, tb, 0, st);
     for (const bi of tile.blocks) {
       const b = t.blocks[bi], bb = b.box;
       if (!b.items.length) continue;
       st.blocks++;
       let bIn = tIn;
       if (bIn === 0) { cullAll(b.items, 'frustum'); continue; }
-      if (bIn === 1) { bIn = boxPlanes(planes, bb[0], bb[1], bb[2], bb[3], bb[4], bb[5], st); if (bIn === 0) { cullAll(b.items, 'frustum'); continue; } }
+      if (bIn === 1) { bIn = boxPlanes(planes, bb, 0, st); if (bIn === 0) { cullAll(b.items, 'frustum'); continue; } }
       const lim = Math.max(maxDist, b.maxFar || 0);
-      const bn2 = near2(ex, ey, ez, bb[0], bb[1], bb[2], bb[3], bb[4], bb[5]);
+      const bn2 = near2(eye, bb, 0);
       if (bn2 > lim * lim) { cullAll(b.items, 'distance'); continue; }
-      const allNear = !(b.maxFar > 0) && far2(ex, ey, ez, bb[0], bb[1], bb[2], bb[3], bb[4], bb[5]) <= md2;
-      if (occ && occ(bb[0], bb[1], bb[2], bb[3], bb[4], bb[5])) { st.blockOccluded++; cullAll(b.items, 'occluded'); continue; }
+      const allNear = !(b.maxFar > 0) && far2(eye, bb, 0) <= md2;
+      if (occ && occ(bb, 0)) { st.blockOccluded++; cullAll(b.items, 'occluded'); continue; }
       for (const i of b.items) {
         st.items++;
-        const o = i * 6, x0 = B[o], y0 = B[o + 1], z0 = B[o + 2], x1 = B[o + 3], y1 = B[o + 4], z1 = B[o + 5];
-        if (bIn === 1 && boxPlanes(planes, x0, y0, z0, x1, y1, z1, st) === 0) { out[i] = 0; st.frustum++; continue; }
-        const n2 = near2(ex, ey, ez, x0, y0, z0, x1, y1, z1);
+        const o = i * 6;
+        if (bIn === 1 && boxPlanes(planes, B, o, st) === 0) { out[i] = 0; st.frustum++; continue; }
+        const n2 = near2(eye, B, o);
         if (!allNear) { const f = t.far[i] > 0 ? t.far[i] : maxDist; if (n2 > f * f) { out[i] = 0; st.distance++; continue; } }
-        if (minPx > 0 && focal > 0 && projectedPx(t.rad[i], Math.sqrt(n2), focal) < minPx) { out[i] = 0; st.small++; continue; }
-        if (occ && occ(x0, y0, z0, x1, y1, z1)) { out[i] = 0; st.occluded++; continue; }
+        if (minPx > 0 && focal > 0) { const r = t.rad[i], d = Math.sqrt(n2); if (d > r && 2 * r * focal < minPx * Math.max(1e-6, d)) { out[i] = 0; st.small++; continue; } } // projectedPx inline (no boxed return)
+        if (occ && occ(B, o)) { out[i] = 0; st.occluded++; continue; }
         out[i] = 1; st.visible++;
       }
     }
@@ -180,18 +184,18 @@ export function treeQuery(t, planes, eye, opts, out) {
 
 // The same answer without the hierarchy (the reference of the test and of scripts/perf/renderstream_profile.mjs).
 export function bruteQuery(t, planes, eye, opts, out) {
-  const ex = eye[0], ey = eye[1], ez = eye[2], maxDist = opts.maxDist || Infinity;
+  const maxDist = opts.maxDist || Infinity;
   const st = { visible: 0, frustum: 0, distance: 0, small: 0, occluded: 0, planeTests: 0 };
   for (let i = 0; i < t.n; i++) {
     if (!t.alive[i]) continue;
     const o = i * 6, B = t.box;
     out[i] = 0;
-    if (boxPlanes(planes, B[o], B[o + 1], B[o + 2], B[o + 3], B[o + 4], B[o + 5], st) === 0) { st.frustum++; continue; }
-    const n2 = near2(ex, ey, ez, B[o], B[o + 1], B[o + 2], B[o + 3], B[o + 4], B[o + 5]);
+    if (boxPlanes(planes, B, o, st) === 0) { st.frustum++; continue; }
+    const n2 = near2(eye, B, o);
     const f = t.far[i] > 0 ? t.far[i] : maxDist;
     if (n2 > f * f) { st.distance++; continue; }
     if (opts.minPx > 0 && opts.focal > 0 && projectedPx(t.rad[i], Math.sqrt(n2), opts.focal) < opts.minPx) { st.small++; continue; }
-    if (opts.occluded && opts.occluded(B[o], B[o + 1], B[o + 2], B[o + 3], B[o + 4], B[o + 5])) { st.occluded++; continue; }
+    if (opts.occluded && opts.occluded(B, o)) { st.occluded++; continue; }
     out[i] = 1; st.visible++;
   }
   return st;

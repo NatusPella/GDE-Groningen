@@ -231,7 +231,7 @@ export function profilePose(W, pose, opts = {}) {
   if (useOcc) O.buildOcclusion(occ, O.rankOccluders(list, eye[0], eye[2], 72));
   const buildMs = performance.now() - tb;
   const t1 = performance.now();
-  const d = T.treeQuery(tree, planes, eye, { maxDist: VIEW, focal, minPx: MIN_PX, occluded: useOcc ? (x0, y0, z0, x1, y1, z1) => O.boxOccluded(occ, x0, y0, z0, x1, y1, z1) : null }, flagsD);
+  const d = T.treeQuery(tree, planes, eye, { maxDist: VIEW, focal, minPx: MIN_PX, occluded: useOcc ? (A, o) => O.boxOccludedAt(occ, A, o) : null }, flagsD);
   const testMs = performance.now() - t1;
   // counts per kind and the triangle and draw estimates (detail within DETAIL m, far beyond; draws: 48 m cells x 4 materials)
   const kinds = {};
