@@ -16,7 +16,14 @@ export function git(args, opts = {}) {
   return r.stdout.trim();
 }
 
-export function sha(ref) { return git(['rev-parse', '--short=9', ref]); }
+// De SHA van een ref, per proces één keer bepaald: een branch die tijdens de bouw verder gaat geeft zo geen pakket uit twee standen.
+const SHAS = new Map();
+export function sha(ref) {
+  if (!SHAS.has(ref)) SHAS.set(ref, git(['rev-parse', '--short=9', ref]));
+  return SHAS.get(ref);
+}
+// Een bestand van een branch op de vastgezette stand
+export function toon(ref, pad) { return git(['show', `${sha(ref)}:${pad}`]); }
 
 // pak(ref, { scratch, paden }) -> absolute map met de uitgepakte boom
 export function pak(ref, { scratch = path.join(os.tmpdir(), 'gde-voorbeeld-bron'), paden = STANDAARD_PADEN } = {}) {
@@ -26,7 +33,7 @@ export function pak(ref, { scratch = path.join(os.tmpdir(), 'gde-voorbeeld-bron'
   if (fs.existsSync(marker)) return dir;
   fs.mkdirSync(dir, { recursive: true });
   const tarFile = path.join(scratch, `${path.basename(dir)}.tar`);
-  git(['archive', '--format=tar', '-o', tarFile, ref, ...paden]);
+  git(['archive', '--format=tar', '-o', tarFile, s, ...paden]);
   const r = spawnSync('tar', ['-xf', path.basename(tarFile), '-C', path.basename(dir)], { cwd: scratch, encoding: 'utf8' });
   if (r.status !== 0) throw new Error('tar: ' + r.stderr);
   fs.rmSync(tarFile, { force: true });

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { wikkel, sectiesVanH2, esc } from '../schil.mjs';
-import { git } from '../bron.mjs';
+import { toon } from '../bron.mjs';
 
 export const meta = {
   id: 'gebouwen', titel: 'Gebouwen: dak- en gevelkleur', ref: 'v077-g-realisme', ref2: 'v077-x-gevelkleur',
@@ -30,7 +30,7 @@ export async function bouw(ctx) {
   const kp = path.join(ctx.tmp, 'kleurplaat.html');
   ctx.draai(dirR, path.join(dirR, 'scripts', 'world', 'gebouwrealisme_kleurplaat.mjs'), [`--uit=${kp}`]);
   let h = fs.readFileSync(kp, 'utf8');
-  const wijken = wijkTabel(git(['show', 'v077-g-realisme:docs/GEBOUWEN-REALISME.md']));
+  const wijken = wijkTabel(toon('v077-g-realisme', 'docs/GEBOUWEN-REALISME.md'));
   const wijkHtml = `<h2>Dakkleur per wijk: luchtfoto tegenover het spel</h2><p>Per wijk drie balken: de gemeten luchtfoto, het spel op de oude wereld en het spel na de nieuwe wereldbouw. <span style="color:${KL[0]}">&#9632;</span> rood-bruin, <span style="color:${KL[1]}">&#9632;</span> donker-grijs, <span style="color:${KL[2]}">&#9632;</span> plat dak, in procent van de gemeten daken. De cijfers komen uit het rapport van 19-12 (docs/GEBOUWEN-REALISME.md).</p>
 ${wijken.map((w) => `<div class="vb-item" data-naam="Dakkleur ${esc(w.wijk)}"><b>${esc(w.wijk)}</b> <small>(${esc(w.panden)} panden; dakvorm nu / na: ${esc(w.dak)})</small><table style="border-collapse:collapse"><tr><td>luchtfoto</td><td>${balk(w.foto)}</td><td>${w.foto.join(' / ')}</td></tr><tr><td>spel nu</td><td>${balk(w.nu)}</td><td>${w.nu.join(' / ')}</td></tr><tr><td>na herbouw</td><td>${balk(w.na)}</td><td>${w.na.join(' / ')}</td></tr></table></div>`).join('\n')}`;
   // gevelkleurkaart

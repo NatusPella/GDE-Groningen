@@ -1,7 +1,7 @@
 // Wereld: grondkleur en BGT (v077-g-grond), bomen (v077-g-bomen), wegen, markeringen en overwegen (v077-g-wegen). Er is voor deze drie nog geen
 // beeldmateriaal in git (geen Electron- of browserrun): de pagina toont wat er is, de gemeten cijfers en wat niet is bekeken.
 import { wikkel, esc } from '../schil.mjs';
-import { git } from '../bron.mjs';
+import { toon } from '../bron.mjs';
 import { mdNaarHtml } from '../md.mjs';
 
 export const meta = {
@@ -19,7 +19,7 @@ const DOCS = [
 export async function bouw(ctx) {
   const css = `<style>.vb-tabel{overflow-x:auto;margin:8px 0}.vb-tabel table{border-collapse:collapse;font-size:13px}.vb-tabel td,.vb-tabel th{border:1px solid #cfc7b2;padding:3px 7px;text-align:left;vertical-align:top}.vb-tabel th{background:#ebe2cb}pre{background:#fff;border:1px solid #cfc7b2;padding:8px;overflow-x:auto;font-size:12px}.vb-doc{max-width:1100px;margin:12px auto;padding:0 12px}.vb-doc h2{border-bottom:2px solid #0e6b3c}</style>`;
   const secties = DOCS.map(([naam, ref, pad]) => {
-    let md = git(['show', `${ref}:${pad}`]);
+    let md = toon(ref, pad);
     return `<section class="vb-item vb-doc" data-naam="${esc(naam)}"><h2>${esc(naam)}</h2><p><i>Uit ${esc(pad)} op branch ${esc(ref)} (${esc(ctx.sha(ref))}).</i></p>${mdNaarHtml(md.replace(/^# .*\n/, ''), { kopNiveau: 3 })}</section>`;
   }).join('\n');
   const h = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wereld</title><style>body{margin:0;background:#f5efe0;color:#1d1b17;font:15px/1.5 Arial,sans-serif}</style>${css}</head><body>${secties}</body></html>`;
