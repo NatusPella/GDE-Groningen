@@ -19,6 +19,9 @@ import { bootStoot } from './bootstoot.js';
 import { kadePunt } from './sidejob_zeeschip.js';
 import { spawnJobBoat, vehicleSpeed } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
+import { eersteKetenContract } from './binnenvaartketen.js';
+import { teVaren, varenKlaar } from './freightlive.js';
+import { devWarn } from './devwarn.js';
 
 const MELDING = {
   tehard: 'Rustig bij de kade: een schip van 38 meter stop je niet zomaar.',
@@ -73,7 +76,10 @@ export const binnenvaart = {
     const van = d.vanKade || THUIS;
     // het aanbod van deze kade (vaarvracht.js): de baan neemt er per ronde één van, zodat elk goed langskomt; zonder aanbod de gewone overtocht
     const aanbod = maakAanbod((c.round + 1) * 7919 + (d.beurt || 0) * 131, van, c.level);
-    const contract = aanbod.length ? aanbod[(d.beurt || 0) % aanbod.length] : null;
+    // een lading van een medespeler die je zelf moet varen (#1376, freightchain vaart) gaat voor het gewone aanbod van de kade
+    let keten = null;
+    try { keten = eersteKetenContract(teVaren(), van); } catch (e) { keten = null; }
+    const contract = keten || (aanbod.length ? aanbod[(d.beurt || 0) % aanbod.length] : null);
     const o = contract ? { id: contract.overtocht } : kiesOvertocht(c.level, d.beurt || 0, van);
     const s = o && maakOvertocht(o.id, c.level, contract ? { ladenS: laadTijd(contract), lossenS: losTijd(contract) } : {});
     if (!s) return;
@@ -112,7 +118,11 @@ export const binnenvaart = {
         d.vanKade = s.naar;
         const r = leveringUitslag(d.contract, s);
         if (r.failed) c.fail(r.text);
-        else c.complete({ base: r.base, tip: r.tip, flawless: r.flawless, text: r.text });
+        else {
+          // een keten-lading is gevaren: nu gaat ze naar de ontvanger (#1376)
+          if (d.contract && d.contract.ketenId) { try { varenKlaar(c.world, d.contract.ketenId); } catch (e) { devWarn('sidejob_binnenvaart', e); } }
+          c.complete({ base: r.base, tip: r.tip, flawless: r.flawless, text: r.text });
+        }
         return;
       }
     }

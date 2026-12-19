@@ -101,6 +101,7 @@
     "dialogueform*",
     "homebase*",
     "homegrowth*",
+    "thuiskeuze",
     "castoutfits*",
     "reputation*",
     "unlockgate*",
@@ -530,7 +531,10 @@
     "loopbaansamen*",
     "evenementtaken",
     "loopbaanhandel*",
-    "careercrewround"
+    "careercrewround",
+    "wedstrijdnet",
+    "binnenvaartketen",
+    "lijnbussen"
    ],
    "eigenaar": "speler",
    "gast": "De eigenaar van een club of erf is een speler en nodigt medespelers uit (Meedoen in mijn club of op mijn erf? J of N, geen antwoord is nee); een gast doet vanaf de volgende ronde mee. Bericht k crew over het bestaande gebeurtenissenkanaal. Een levering op het erf en een wedstrijddag van de club boeken de teambonus voor de gevraagde soort (careercrewround.js); een oogstwedstrijd tegen elkaar geeft prijsgeld per plek als nieuw geld.",
@@ -541,7 +545,11 @@
     "scripts/loopbaanhandel_test.mjs",
     "scripts/coop/loopbaanhandel_net_test.mjs",
     "scripts/loopbaan_voortgang_samen_test.mjs",
-    "scripts/careercrewround_test.mjs"
+    "scripts/careercrewround_test.mjs",
+    "scripts/loopbaanhandelboer_test.mjs",
+    "scripts/oogstwedstrijd_test.mjs",
+    "scripts/binnenvaartketen_test.mjs",
+    "scripts/lijnbussen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -669,6 +677,7 @@
    "groep": "Bezit en geld",
    "modules": [
     "voetbalcarriere*",
+    "voetbalbod",
     "clubui",
     "voetbalagenda",
     "voetbalbeats",

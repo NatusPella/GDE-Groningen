@@ -28,6 +28,7 @@ import { makeSponsorPandIndex } from './voetbalbezit.js';
 import { betaalBanenUitgave } from './sidejobwereld.js';
 import * as KIT from './footballkit.js';
 import { clubWedstrijdKlaar } from './careercrewround.js';   // de teambonus van een wedstrijddag voor een gezelschap (#1380)
+import { compWedstrijd } from './wedstrijdnet.js';   // een competitieronde tegen medespelers (#1380)
 
 const WRITE_DELAY_MS = 1500;
 let career = null, storageOverride = null, timer = 0, dirty = false, prevClock = null, index = null;
@@ -175,6 +176,7 @@ function unlockFor(w, c, ctx) {
 // Een gespeelde wedstrijddag is klaar: heeft de eigenaar van de club een gezelschap, dan deelt dat de teambonus (careercrewround.clubWedstrijdKlaar, #1380).
 // Alleen een echt gespeelde wedstrijd (niet uitgerekend), een keer per wedstrijd (de id is seizoen, soort en volgnummer), over wat de club binnenhaalde.
 export function crewWedstrijd(w, c, summary) {
+  if (w && summary && summary.played) { try { compWedstrijd(w, summary.gf, summary.ga); } catch (e) { devWarn('voetbalcarrierelive', e); } }   // een lopende competitieronde tegen medespelers telt deze wedstrijd (wedstrijdnet.js)
   if (!w || !w.crew || !summary || !summary.played) return null;
   const opbrengst = (summary.earn || []).reduce((a, x) => a + Math.max(0, Number(x && x.amount) || 0), 0);
   try { return clubWedstrijdKlaar(w, `${c && c.seasonStart != null ? c.seasonStart : 0}-${summary.kind}${summary.n}`, opbrengst); } catch (e) { devWarn('voetbalcarrierelive', e); return null; }

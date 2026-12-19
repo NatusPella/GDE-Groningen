@@ -590,7 +590,8 @@
    "coopwedstrijdtijd.js",
    "multiplayerwedstrijd.js",
    "padelmatch.js",
-   "voetbalmatch.js"
+   "voetbalmatch.js",
+   "wedstrijdnet.js"
   ]
  },
  "wedgast": {

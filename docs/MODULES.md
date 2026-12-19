@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2266 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2273 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -138,7 +138,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bezitframe.js | 70 | Het kader van Land en bedrijf (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, stap 3): de kopband met vier waardeplaatjes (geld, totale waarde, per dag, aandacht) e... |
 | bezitgate.js | 69 | De poort van Bezit (epic #1095, #1099): wanneer welke tak openstaat. |
 | bezithash.js | 27 | Vaste ruis voor de Bezit-modules (epic #1095, #1102 en #1103): een kleine FNV-hash met Math.imul uit tekst en getallen, 0 tot 1. |
-| bezithooks.js | 31 | Twee kleine haken tussen de boerderij en Bezit (epic #1095, #1103), zodat boerderij.js, farmstaff.js en boerderijlive.js niets van Bezit hoeven te importeren... |
+| bezithooks.js | 34 | Twee kleine haken tussen de boerderij en Bezit (epic #1095, #1103), zodat boerderij.js, farmstaff.js en boerderijlive.js niets van Bezit hoeven te importeren... |
 | bezitinterior.js | 117 | Bezit in de interieurs (epic Bezit #1095, #1102; epic Interieurs): vult de haken van interiors.js `assignInteriorHooks({ owned, manage, homeStyle })` met het... |
 | bezitkaart.js | 40 | De kaartminiatuur van Land en bedrijf: een kleine SVG met de omtrek van je percelen, de kleur van de stand en een letter erbij (kleur is nooit het enige). |
 | bezitklussen.js | 44 | De strook "Nu te doen" van Land en bedrijf: klussen met een dringendheid (nu, vandaag, later), uit de aandachtspunten van holdingsmodel.js plus de vergunning... |
@@ -171,6 +171,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bikerider.js | 76 | Een fietser van de fiets slaan (#944): de regel tussen combat.js (de melee-treffer) en pedestrians.js (de echte worp, throwRider). |
 | bikespeaker.js | 89 | Fietsers met een Bluetooth-speakertje (#401): af en toe draait een NPC-fietser een nummer uit de eigen bibliotheek (de G-Music-records van de radio). |
 | binnenset.js | 160 | "Echt binnen" voor de binnensets van missiestappen (#956, ontwerp: docs/BINNENSETS-21-11.md). |
+| binnenvaartketen.js | 30 | De vrachtketen op het water (#1376, #1379): een lading die een medespeler je liet brengen (freightchain.js, kind 'water') vaar je zelf met het binnenvaartsch... |
 | binnenvaartrules.js | 233 | Binnenvaartschip als baan (#1376, W3): de regels van De Drie Zusters op het Van Starkenborghkanaal. |
 | birds.js | 126 | The pigeon flock (instanced bodies and wings), shared by the intro montage, the trailer and the pigeon story mission. |
 | blackframe.js | 112 | Black-frame check for testers and perf runs (?zwartcheck, or window.__blackCheck = true from a script). |
@@ -191,9 +192,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boerderijcontracten.js | 233 | Leveringscontracten op de boerderij (#492): per speldag een vast aanbod per gewas, bovenop de dagmarkt van gewasmarkt.js. |
 | boerderijdag.js | 52 | #669: de dagelijkse keuze van de boerderij in één beeld. |
 | boerderijgast.js | 141 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
-| boerderijlive.js | 536 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
-| boerderijui.js | 585 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
-| boerderijwereld.js | 1783 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
+| boerderijlive.js | 537 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
+| boerderijui.js | 590 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
+| boerderijwereld.js | 1785 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
 | boerrang.js | 64 | De rangen van de boer (#1373, audit B3): wat elk niveau van het vak Landbouw opent. |
 | boerstory.js | 60 | Het verhaal rond de boer (#1373, audit B2 en B4): het bezoek aan hoeve Zeldenrust (N5, Oom Hindrik en Tante Aaltje) en daarna de akte bij de notaris (N5.2), ... |
 | boerstoryrun.js | 62 | De akte bij de notaris (N5.2) en de schenking van hoeve Zeldenrust spelen (#1373, audit B2/B4): wacht op een rustig moment na het bezoek aan de hoeve (N5), s... |
@@ -344,7 +345,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cloudnoise.js | 54 | Wolkenruis (AAA-wereld 23-11): een kleine, naadloos herhalende ruistextuur die de hemelshader (sky3d.js) en het water (water3d.js) bemonsteren om echte, zach... |
 | cloudshadow.js | 70 | Cloud shadows over the land (13-12, golf3-f4): the clouds of the sky shader (cloudsky.js) drift over a flat province, but the sun lit every field alike. |
 | cloudsky.js | 73 | Wolkenlucht (AAA-wereld 23-11): echte, zachte wolken in de hemelshader, gedeeld met het water (die ze weerspiegelt). |
-| clubui.js | 235 | De Club-kaarten (Bezit, epic #1095; voetbalcarrière #1113; Club-UI, ontwerp docs/ontwerp/CLUB-UI-24-11.md): het tenue als eigen kaart, het wapen en de kleure... |
+| clubui.js | 248 | De Club-kaarten (Bezit, epic #1095; voetbalcarrière #1113; Club-UI, ontwerp docs/ontwerp/CLUB-UI-24-11.md): het tenue als eigen kaart, het wapen en de kleure... |
 | cockpit.js | 26 | #632: één cockpit-rand voor de bus, de heli en het vliegtuig: donkere plaat, sfeerrand en een maatlijn/patroon uit de bestaande sfeertabellen. |
 | cockpitlayout.js | 254 | Cabine- en cockpitindelingen voor de trekker, helikopter, het vliegtuig en de landbouwmachines (#847), in voertuiglokale meters (+x vooruit, +z rechts, y omh... |
 | collectrewards.js | 136 | Verzamelen geeft iets tastbaars (G38, besluit eigenaar 11-12): geheimpjes en verzamelplekken leveren naast geld ook een ding op. |
@@ -405,7 +406,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 297 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2869 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2873 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -674,10 +675,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | framesafetekst.js | 11 | P28 (B5): de tekst van de tweede, eerlijke kaart als een systeem elk beeld blijft falen (framesafe.js escalate). |
 | freeplayphone.js | 66 | De ene wachtrij voor telefoontjes en appjes in vrij spel (G41, besluit eigenaar 11-12): af en toe, hooguit eens per paar minuten, en nooit tijdens actie. |
 | freeswap.js | 34 | Free swap (V5f, kwaliteitsronde 0.70): outside missions the player may switch between Tammo and Tessa with {B}, like the duo games the reference knows. |
-| freightchain.js | 137 | Goods that travel between careers (#1379): a farmer (or the snack van) sends goods, a ship or a truck carries them, another player receives them. |
+| freightchain.js | 147 | Goods that travel between careers (#1379): a farmer (or the snack van) sends goods, a ship or a truck carries them, another player receives them. |
 | freightdock.js | 142 | Laadplekken voor de oplegger (kwaliteitsronde 0.70, S11b, #1478): waar de oplegger klaarstaat, waar je hem achteruit tegen een laaddeur lost, en of hij een g... |
 | freighthud.js | 111 | Vracht: wat de rit al uitrekent, zichtbaar maken (#1630). |
-| freightlive.js | 101 | Goods between careers in the running game (#1379): the glue between freightchain.js (pure) and the stores of this player. |
+| freightlive.js | 109 | Goods between careers in the running game (#1379): the glue between freightchain.js (pure) and the stores of this player. |
 | freightui.js | 54 | The screen of goods between careers (#1379): what a carrier sees (offers to take along, the chains, the hold), what a consignee answers and what a shipper of... |
 | funlines.js | 91 | What is said at the free-roam activities and on the car radio: carbid schieten (carbid.js), the botsautootjes on the kermis (kermis.js) and the Radio Proat t... |
 | furniture.js | 824 | EIKEA furniture for Tammo and Tessa's flat (home.js). |
@@ -964,6 +965,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | lightcurve.js | 68 | Smooth day-night keyframes (22-11, audit 20-11 point 6): the nine sun-height keys of daynight.js were blended linearly, which leaves a kink in every colour a... |
 | lightpatch.js | 13 | De nachtlichtenpool houdt in elke belichte shader een vast aantal punt- en spotlichten. |
 | lightphase.js | 18 | De beginfase van een verkeerslicht (#1605 bevinding 23): afgeleid van de speeltijd en een hash van de plek, niet van Math.random. |
+| lijnbussen.js | 56 | De vaste lijndienst en de echte bussen van de wereld (#1375): scheduledline.js heeft een rooster per lijn; de bussen die op die lijn rijden (het AI-verkeer, ... |
 | lijnloon.js | 30 | Het loon van één rit van de lijndienst (sidejob_lijn.js, kwaliteitsronde 0.70 S4b, #1481). |
 | linevoice.js | 67 | Recordings for the spoken lines outside the story/job pipelines: speech bubbles, cutscene subtitles without their own voice, the rondvaart guide. |
 | linkpoll.js | 23 | When scene3d.js may ask the GPU whether a program has linked (KHR_parallel_shader_compile, COMPLETION_STATUS). |
@@ -1002,7 +1004,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | loopbaanbarks_data.js | 3920 | Barks per loopbaan en rang (#1389): korte zinnen die de speler mompelt na een klus, per vak (loopbaan.js VAKKEN) en niveau 1 tot en met 6, 32 per set (30 tot... |
 | loopbaanbarks.js | 65 | Barks per loopbaan en rang (#1389): na een klus mompelt de speler soms een korte zin die bij zijn vak en zijn niveau past, zodat de eindeloze loop niet herha... |
 | loopbaanhandel.js | 130 | Handel tussen spelers (#1380, deel 3; ontwerp en pure logica, nog niet aan het spel of het net gekoppeld): zaaigoed, mest, oogst en andere goederen via een e... |
-| loopbaanhandelnet.js | 195 | Handel tussen spelers over het net (#1380, deel 3): zaaigoed, mest, oogst en andere goederen van de ene speler naar de andere, met geld in twee kassen. |
+| loopbaanhandelboer.js | 88 | Handel tussen spelers aan de boerderijvoorraad (#1380): de opslag van het erf is de voorraad waaruit je verkoopt en waarin je koopwaar komt. |
+| loopbaanhandelboerui.js | 42 | Het blok "Handel met medespelers" in het tabblad Erf en opslag van de boerderij (#1380): je opslag aanbieden aan een medespeler voor de eerlijke prijs, en zi... |
+| loopbaanhandelnet.js | 197 | Handel tussen spelers over het net (#1380, deel 3): zaaigoed, mest, oogst en andere goederen van de ene speler naar de andere, met geld in twee kassen. |
 | loopbaankaarten.js | 51 | One-time in-story career cards (#846): when a story step that names a loopbaan becomes current, show a silent card with the first assignment and where to sta... |
 | loopbaanlive.js | 361 | Loopbaan (#381): de haken van het spel naar loopbaan.js. |
 | loopbaansamen.js | 163 | Samen in dezelfde club of op hetzelfde erf (#1380, docs/verhaal/bijbel-28-11/02-loopbanen.md hoofdstuk 7): de regels van een gezelschap (crew), puur: geen DO... |
@@ -1662,7 +1666,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sidejob_bezorger.js | 349 | Bijbaantje: maaltijdbezorger voor "Hap & Rap" op een e-fatbike. |
 | sidejob_bieten.js | 275 | Bijbaantje: Bietenoogst (#393) voor "Akkerbouw Zonnehoek". |
 | sidejob_bijbaan.js | 186 | Bijbaantjes uit bijbaanregels.js (#192) op het sidejob-contract van sidejobs.js. |
-| sidejob_binnenvaart.js | 160 | Binnenvaartschip De Drie Zusters (#1376, W3): de wereldkant van binnenvaartrules.js. |
+| sidejob_binnenvaart.js | 170 | Binnenvaartschip De Drie Zusters (#1376, W3): de wereldkant van binnenvaartrules.js. |
 | sidejob_boa.js | 225 | Zijmissie: BOA voor een dag. |
 | sidejob_boerderij.js | 402 | Eigen boerderij (#415) op het sidejob-contract van sidejobs.js: je werkt op je eigen perceel bij Hoogkerk, taak na taak (ploegen, zaaien, bemesten, oogsten, ... |
 | sidejob_bus.js | 417 | Bijbaantje: stadsbus lijn 3. |
@@ -1934,6 +1938,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | thermiek.js | 67 | Thermiekbellen (#1693): opstijgende warme lucht boven de velden op een zomermiddag, als vaste functie van tijd en plek. |
 | throwables.js | 438 | Things the player lets fly that are not bullets: the waterpistool's spray, a thrown (or, crouching, placed) carbidbus with its fuse and big bang, and firewor... |
 | thuis3d.js | 494 | The real look of Tammo and Tessa's two homes, as models for the buildings home.js tags (b.model): - House of Groningen and Atlas, Pleiadenlaan / Dierenriemst... |
+| thuiskeuze.js | 49 | De hoeve en het museum als thuis (#1372, #1373 B10): thuis groeit mee (homegrowth.js) en de speler MAG een van de nieuwe huizen als thuis kiezen, nooit verpl... |
 | tickbudget.js | 11 | Kleine, pure tijdpoort voor werk dat niet elke frame hoeft (politie-scans, Ommeland-solids). |
 | tilecache.js | 36 | Gericht verversen van een cache per kaarttegel (24-11). |
 | tilefocus.js | 48 | Where the tile streamer looks (main.js frameBody -> map.follow). |
@@ -2112,9 +2117,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | voetbalbal.js | 104 | De bal van de voetbalwedstrijd (#981): puur, deterministisch en zonder toeval in de natuurkunde (scripts/voetbal_test.mjs). |
 | voetbalbeats.js | 76 | De verhaalbeats van de voetbalcarrière (#1112, epic #1106, docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 2): puur, geen DOM (scripts/voetbal_beats_test.mjs). |
 | voetbalbezit.js | 47 | Dunne adapter tussen de voetbalcarrière en Bezit (#1179, epic #1106; ontwerp docs/VOETBAL-CARRIERE-21-11.md hoofdstukken 7 en 8): puur, geen DOM (scripts/voe... |
+| voetbalbod.js | 51 | Het verhaalbod met een keuze per rang (#1374): als een club van een hogere klasse de speler wil hebben (voetbaltransfers.offerFor) is dat een scène met een g... |
 | voetbalcarriere.js | 616 | Het profiel en de regels van de voetbalcarrière (#1110, epic #1106, ADR 0042, docs/VOETBAL-CARRIERE-21-11.md): puur, geen DOM, geen THREE, geen opslag (scrip... |
-| voetbalcarrierelive.js | 363 | De live-laag van de voetbalcarrière (#1110, ADR 0042): houdt het profiel van deze speler bij in de eigen opslag (gde-voetbalcarriere-v1, los van elke savegam... |
-| voetbalcarriereui.js | 388 | Het kindscherm Voetbal onder Loopbanen (#1110, epic #1106, docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 9) in DS3, vernieuwd volgens docs/ontwerp/CLUB-UI-24-11.m... |
+| voetbalcarrierelive.js | 365 | De live-laag van de voetbalcarrière (#1110, ADR 0042): houdt het profiel van deze speler bij in de eigen opslag (gde-voetbalcarriere-v1, los van elke savegam... |
+| voetbalcarriereui.js | 390 | Het kindscherm Voetbal onder Loopbanen (#1110, epic #1106, docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 9) in DS3, vernieuwd volgens docs/ontwerp/CLUB-UI-24-11.m... |
 | voetbalclub_bezit.js | 96 | Clubbezit als tak van Bezit (#1113, epic #1106, ontwerp docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 8 en docs/BEZIT-21-11.md): puur, geen DOM (scripts/voetbal_c... |
 | voetbalclubnet.js | 153 | De clubberichten van Samen spelen (#1374 V7 en V8, #1380) over het gebeurtenissenkanaal van coopnet.js (k 'club'): voorstellen, antwoorden en overdrachten tu... |
 | voetbalclubs.js | 52 | De clubs van de voetbalcarrière (#1107, epic #1106, ADR 0043): puur, geen DOM en geen THREE (scripts/voetbal_spelers_test.mjs). |
@@ -2206,6 +2212,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | weatherreaction.js | 122 | Passers-by react when the weather turns (sprint 22-11, a living world): the first drops, a clap of thunder, the sun that breaks through, fog rolling in. |
 | weatherstate.js | 140 | The province's weather as a pure state machine (issue #19): no THREE, no world, no Math.random, so it can be tested and replayed from a seed. |
 | webcount.js | 89 | Anonymous page-load count for the web version on GitHub Pages only (ADR 0055, owner decision 29-11). |
+| wedstrijdnet.js | 140 | De oogstwedstrijd tegen elkaar (#1380): wie in vijf speelminuten het meeste aflevert. |
 | weerdag.js | 44 | Weer en dagdeel aan elkaar (issue #19): pure regels die het weer van de provincie op dezelfde zon zetten als de nacht (sunrules.js, dezelfde definitie als da... |
 | weerlook.js | 133 | Visuele uitwerking van dag, nacht en weer over de provincie (issue #19). |
 | weersmooth.js | 36 | Zachte overgangen voor weer en licht (#985): pure helpers zonder THREE, zodat scripts/weersmooth_test.mjs ze kan toetsen. |

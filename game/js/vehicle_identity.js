@@ -21,7 +21,7 @@ export const IDENTITIES = freeze({
   jelle_limo: freeze({ naam: 'Trekker-limo van Jelle', prop: 'limo', model: freeze({ name: 'trekkerlimo', len: 5.6, wid: 2.0, maxSpeed: 40, accel: 7, brake: 14, turnRate: 2.1, color: '#1b1c1f' }) }),
   // De tankwagen van Us Mem Vet (M07, de opening, de trailer, de cutscenes)
   vettruck: freeze({ naam: 'Tankwagen Us Mem Vet', prop: 'tankwagen', model: freeze({ name: 'truck', tank: true, livery: 'usmemvet', len: 8.5, wid: 2.5, maxSpeed: 24, accel: 4.5, brake: 14, turnRate: 1.5, color: '#1d4f9c' }) }),
-  // De snackwagen van Fjord Frituur (pg_foodtruck.js, postgame.js, snackvans3d.js en de scènes)
+  // De snackwagen Tam & Tes (pg_foodtruck.js, postgame.js, snackvans3d.js en de scènes)
   snackwagen: freeze({ naam: 'Snackwagen', prop: 'snackwagen', model: freeze({ name: 'foodtruck', len: 5.4, wid: 2.1, maxSpeed: 34, accel: 6.5, brake: 14, turnRate: 2, color: '#2f6fb0' }) }),
   // De laatste streekbus van Dries (H7): de midibus van de wereld (trafficfleet.js MIDIBUS_MODEL; identiek, bewaakt door de test)
   streekbus: freeze({ naam: 'Streekbus van Dries', prop: 'streekbus', model: freeze({ name: 'midibus', len: 8.4, wid: 2.3, maxSpeed: 20, accel: 5, brake: 12, turnRate: 1.3, color: '#132a44' }) }),
