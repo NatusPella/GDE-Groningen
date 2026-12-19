@@ -96,3 +96,39 @@ for (const c of process.argv.includes('--reverse') ? top.slice().reverse() : top
 }
 save();
 console.log('klaar: logregels', Object.keys(log).filter((k) => !k.endsWith('!')).length, 'miniaturen', fs.readdirSync(IMG).length);
+
+// --alt: voor gebouwen zonder zekere fotokleur (kleur_foto.json: geen foto of betrouwbaarheid < 2, of een afgekeurde foto) tot 5 kandidaatfoto's
+// uit Commons rond de plaats; de beste kiest gevel_kleur.mjs --alt op betrouwbaarheid en afstand. --part=k/n verdeelt het werk over n processen
+// (elk met een eigen log bronlog_alt_<k>.json; samen blijft het onder het verzoekbudget van 1 per seconde per proces).
+if (process.argv.includes('--alt')) {
+  const part = (arg('part', '0/1')).split('/').map(Number);
+  const foto = fs.existsSync(path.join(CACHE, 'kleur_foto.json')) ? JSON.parse(fs.readFileSync(path.join(CACHE, 'kleur_foto.json'), 'utf8')) : {};
+  const over = fs.existsSync('game/data/gevelkleuren_overrides.json') ? JSON.parse(fs.readFileSync('game/data/gevelkleuren_overrides.json', 'utf8')) : {};
+  const bev = new Set(over._bevestigd || []);
+  const altFile = path.join(CACHE, `bronlog_alt_${part[0]}.json`);
+  const alt = fs.existsSync(altFile) ? JSON.parse(fs.readFileSync(altFile, 'utf8')) : {};
+  const ALT = path.join(IMG, 'alt'); fs.mkdirSync(ALT, { recursive: true });
+  const need = top.filter((c, i) => i % part[1] === part[0] && !alt[c.id] && (!(foto[c.id] && foto[c.id].conf >= 2) && !bev.has(c.id) || (over[c.id] && over[c.id].verwerp)) && !(over[c.id] && over[c.id].rgb));
+  console.log('alt: te doen', need.length);
+  let k0 = 0;
+  for (const c of need) {
+    const rad = Math.min(120, Math.max(50, Math.round(Math.sqrt(c.area || 400) * 1.5)));
+    const j = await get(`${API}?action=query&generator=geosearch&ggscoord=${c.blat || c.lat}|${c.blon || c.lon}&ggsradius=${rad}&ggslimit=25&ggsnamespace=6&${IIP}`);
+    const pages = ((j && j.query && j.query.pages) || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
+    const got = [];
+    for (const p of pages) {
+      if (got.length >= 5) break;
+      if (BAD_TITLE.test(p.title)) continue;
+      const u = p.imageinfo ? usable(p.imageinfo[0], p.title) : null;
+      if (u) got.push({ ...u, via: 'commons-geo', afstand: rad });
+    }
+    alt[c.id] = [];
+    for (let k = 0; k < got.length; k++) {
+      const buf = await get(got[k].thumb, true);
+      if (buf && buf[0] === 0xff && buf[1] === 0xd8) { fs.writeFileSync(path.join(ALT, `${c.id}_${k}.jpg`), buf); alt[c.id].push(got[k]); }
+    }
+    if (++k0 % 10 === 0) { fs.writeFileSync(altFile, JSON.stringify(alt)); console.log('alt', k0, '/', need.length); }
+  }
+  fs.writeFileSync(altFile, JSON.stringify(alt));
+  console.log('alt klaar');
+}

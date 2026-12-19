@@ -115,8 +115,9 @@ for (const fn of fs.readdirSync(OSM).sort()) {
 }
 // een Wikidata-item hoort bij hooguit een pand (het hoogste): dedupliceer; geen twee panden met dezelfde naam op < 30 m
 cands.sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
-const seenQ = new Set(), picked = [];
+const seenQ = new Set(), seenId = new Set(), picked = [];
 for (const c of cands) {
+  if (seenId.has(c.id)) continue; seenId.add(c.id); // een pand dat in twee tegels voorkomt
   if (c.q) { if (seenQ.has(c.q)) continue; seenQ.add(c.q); }
   picked.push(c);
 }

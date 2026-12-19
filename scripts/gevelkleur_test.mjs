@@ -58,6 +58,7 @@ ok(!/(?:Co-Authored|e-mail)/i.test(raw), 'databestand zonder persoonsgegevens');
 
 // overrides
 const ov = Object.entries(over).filter(([k]) => k[0] !== '_');
+ok(Array.isArray(over._bevestigd) && over._bevestigd.every((k) => ids.has(k)), 'overrides: _bevestigd is een lijst bestaande ids');
 ok(ov.every(([k, o]) => ids.has(k) && (o.verwerp === true || Array.isArray(o.rgb) && o.rgb.length === 3 && MATERIALS.includes(o.mat) && o.conf >= 1 && o.conf <= 3)), 'overrides: id bestaat, rgb, materiaal, betrouwbaarheid');
 
 // DS3-band na de bijstel-stap

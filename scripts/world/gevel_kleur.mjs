@@ -110,7 +110,47 @@ export function analyseGevel(buf, opt = {}) {
 }
 
 // --- bulk: alle foto's, contactbladen ---
-if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs')) {
+if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs') && process.argv.includes('--alt')) {
+  // kandidaatfoto's (gevel_fotos.mjs --alt): per gebouw de beste; betrouwbaarheid 2 alleen bij een sterke gevel (3) of bij overeenstemming van twee kandidaten
+  const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+  const CACHE = arg('cache', 'data/cache/gevelkleur');
+  const alt = {};
+  for (const f of fs.readdirSync(CACHE)) if (/^bronlog_alt_\d+\.json$/.test(f)) Object.assign(alt, JSON.parse(fs.readFileSync(path.join(CACHE, f), 'utf8')));
+  const res = {}, sheet = [];
+  for (const [id, cl] of Object.entries(alt)) {
+    const an = [];
+    for (let k = 0; k < cl.length; k++) {
+      try { const a = analyseGevel(fs.readFileSync(path.join(CACHE, 'img', 'alt', `${id}_${k}.jpg`)), { title: cl[k].title }); if (a.rgb) an.push({ k, a, lg: cl[k] }); } catch (e) { /* niet te lezen */ }
+    }
+    if (!an.length) continue;
+    an.sort((x, y) => y.a.conf - x.a.conf || x.k - y.k);
+    const best = an[0], agree = an.filter((o) => o !== best && o.a.conf >= 2 && Math.hypot(o.a.rgb[0] - best.a.rgb[0], o.a.rgb[1] - best.a.rgb[1], o.a.rgb[2] - best.a.rgb[2]) < 45).length;
+    const conf = best.a.conf >= 3 || (best.a.conf >= 2 && agree >= 1) ? 2 : 1;
+    res[id] = { rgb: best.a.rgb, rgb2: best.a.rgb2, mat: best.a.mat, conf, k: best.k, agree, lg: best.lg };
+    sheet.push(id);
+  }
+  fs.writeFileSync(path.join(CACHE, 'kleur_alt.json'), JSON.stringify(res));
+  // contactbladen van de gekozen kandidaat
+  const dir = path.join(CACHE, 'bladen_alt'); fs.mkdirSync(dir, { recursive: true });
+  const ids = sheet.sort((a, b) => res[a].conf - res[b].conf || (a < b ? -1 : 1)), index = [];
+  for (let b = 0; b < Math.ceil(ids.length / 12); b++) {
+    const CW = 168, CH = 150, W = CW * 4, Hh = CH * 3, out = new Uint8Array(W * Hh * 3).fill(40);
+    for (let k = 0; k < 12; k++) {
+      const id = ids[b * 12 + k]; if (!id) break;
+      const cx = (k % 4) * CW, cy = Math.floor(k / 4) * CH, r = res[id];
+      const im = decodeJpeg(fs.readFileSync(path.join(CACHE, 'img', 'alt', `${id}_${r.k}.jpg`)));
+      for (let y = 0; y < 112; y++) for (let x = 0; x < 168; x++) { const sx = Math.min(im.w - 1, Math.floor((x / 168) * im.w)), sy = Math.min(im.h - 1, Math.floor((y / 112) * im.h)), o = (sy * im.w + sx) * 4, d = ((cy + y) * W + cx + x) * 3; out[d] = im.data[o]; out[d + 1] = im.data[o + 1]; out[d + 2] = im.data[o + 2]; }
+      for (let y = 114; y < 148; y++) for (let x = 2; x < 166; x++) { const c = x < 112 ? r.rgb : r.rgb2, d = ((cy + y) * W + cx + x) * 3; out[d] = c[0]; out[d + 1] = c[1]; out[d + 2] = c[2]; }
+      drawNumber(out, W, cx + 2, cy + 2, b * 12 + k + 1, 3, [255, 255, 255], [0, 0, 0]);
+      drawNumber(out, W, cx + 140, cy + 2, r.conf, 3, [255, 255, 0], [0, 0, 0]);
+      index.push(`${b * 12 + k + 1}\t${id}\t${r.mat}\t${r.conf}`);
+    }
+    fs.writeFileSync(path.join(dir, `blad${String(b + 1).padStart(3, '0')}.png`), encodePng(W, Hh, out));
+  }
+  fs.writeFileSync(path.join(dir, 'index.tsv'), index.join('\n'));
+  const hist = {}; for (const id of ids) hist[res[id].conf] = (hist[res[id].conf] || 0) + 1;
+  console.log('alt: gebouwen met kandidaat', ids.length, 'betrouwbaarheid', JSON.stringify(hist));
+} else if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs')) {
   const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
   const CACHE = arg('cache', 'data/cache/gevelkleur');
   const log = JSON.parse(fs.readFileSync(path.join(CACHE, 'bronlog.json'), 'utf8'));

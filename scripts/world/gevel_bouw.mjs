@@ -17,7 +17,9 @@ const foto = rd(path.join(CACHE, 'kleur_foto.json'), {});
 const log = rd(path.join(CACHE, 'bronlog.json'), {});
 const tekst = rd(path.join(CACHE, 'tekst.json'), {});
 const over = rd('game/data/gevelkleuren_overrides.json', {});
-delete over._uitleg;
+const alt = rd(path.join(CACHE, 'kleur_alt.json'), {});
+const bevestigd = new Set(over._bevestigd || []);
+delete over._uitleg; delete over._bevestigd;
 
 const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 // de mediane tint per materiaal uit de foto's met betrouwbaarheid >= 2 (ijking voor tekst en OSM-materiaal)
@@ -35,19 +37,24 @@ for (const c of top) {
   const [rx, ry] = wgsToRd(c.blat ?? c.lat, c.blon ?? c.lon);
   const [x, y] = rdToWorld(rx, ry);
   const base = { c, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
-  let pick = null;
-  const f = foto[c.id], t = tekst[c.id], o = over[c.id];
+  const f = foto[c.id], t = tekst[c.id], o = over[c.id], al = alt[c.id];
   const via = log[c.id] && log[c.id].via === 'commons-geo' ? 'foto-plaats' : 'foto';
-  // verwerp: de foto is bij het nakijken afgekeurd (binnenopname, ander gebouw): dan beslist de tekst, OSM of de prior
-  if (o && !o.verwerp) pick = { rgb: o.rgb, rgb2: o.rgb2 || o.rgb, mat: o.mat, conf: o.conf || 3, bron: o.bron || via, ov: true };
-  else if (!(o && o.verwerp) && f && f.rgb && f.conf >= 2) pick = { rgb: f.rgb, rgb2: f.rgb2, mat: f.mat, conf: f.conf, bron: via };
-  else if (t && t.mat) pick = { rgb: matRgb(t.mat), rgb2: matRgb(t.mat), mat: t.mat, conf: t.sure >= 2 ? 2 : 1, bron: 'tekst' };
-  else if (!(o && o.verwerp) && f && f.rgb) pick = { rgb: f.rgb, rgb2: f.rgb2, mat: f.mat, conf: 1, bron: via };
-  else if (c.bc && parseColour(c.bc)) { const rgb = parseColour(c.bc); pick = { rgb, rgb2: rgb, mat: nearestWall(rgb).k === 'glas' ? 'glas' : classifyMaterial(rgb), conf: 2, bron: 'osm' }; }
-  else if (c.bm && { brick: 'baksteen-rood', plaster: 'pleister-wit', concrete: 'beton', wood: 'hout', stone: 'natuursteen', sandstone: 'natuursteen', glass: 'glas', metal: 'metaal' }[c.bm]) {
-    const m = { brick: 'baksteen-rood', plaster: 'pleister-wit', concrete: 'beton', wood: 'hout', stone: 'natuursteen', sandstone: 'natuursteen', glass: 'glas', metal: 'metaal' }[c.bm];
-    pick = { rgb: matRgb(m), rgb2: matRgb(m), mat: m, conf: 1, bron: 'osm' };
+  const verwerp = !!(o && o.verwerp); // de foto is bij het nakijken afgekeurd (binnenopname, ander gebouw): dan beslist een andere bron
+  // kandidaten in voorkeursvolgorde; de hoogste betrouwbaarheid wint, bij gelijke stand de eerste
+  const list = [];
+  if (o && !o.verwerp) list.push({ rgb: o.rgb, rgb2: o.rgb2 || o.rgb, mat: o.mat, conf: o.conf || 3, bron: o.bron || via, ov: true, lg: log[c.id] });
+  if (!verwerp && f && f.rgb) {
+    // een foto van de plaats (niet de hoofdafbeelding) met betrouwbaarheid 1 is meestal een ander onderwerp: alleen na bevestiging bruikbaar
+    const cf = bevestigd.has(c.id) ? Math.max(2, f.conf) : f.conf;
+    if (cf >= 2 || via === 'foto') list.push({ rgb: f.rgb, rgb2: f.rgb2, mat: f.mat, conf: cf, bron: via, lg: log[c.id] });
   }
+  if (al && al.rgb) list.push({ rgb: al.rgb, rgb2: al.rgb2, mat: al.mat, conf: al.conf, bron: 'foto-plaats', lg: al.lg });
+  if (t && t.mat) list.push({ rgb: matRgb(t.mat), rgb2: matRgb(t.mat), mat: t.mat, conf: t.sure >= 2 ? 2 : 1, bron: 'tekst' });
+  if (c.bc && parseColour(c.bc)) { const rgb = parseColour(c.bc); list.push({ rgb, rgb2: rgb, mat: nearestWall(rgb).k === 'glas' ? 'glas' : classifyMaterial(rgb), conf: 2, bron: 'osm' }); }
+  const OSMMAT = { brick: 'baksteen-rood', plaster: 'pleister-wit', concrete: 'beton', wood: 'hout', stone: 'natuursteen', sandstone: 'natuursteen', glass: 'glas', metal: 'metaal' };
+  if (c.bm && OSMMAT[c.bm]) list.push({ rgb: matRgb(OSMMAT[c.bm]), rgb2: matRgb(OSMMAT[c.bm]), mat: OSMMAT[c.bm], conf: 1, bron: 'osm' });
+  let pick = null;
+  for (const k of list) if (!pick || k.conf > pick.conf) pick = k;
   pre.push({ ...base, pick });
 }
 // buurt-prior: de mediaan van gemeten gevels (conf >= 2, foto) binnen 500 m; anders het soort
@@ -87,8 +94,8 @@ const rows = ['# Fotolog gevelkleur (gegenereerd door `scripts/world/gevel_bouw.
   'Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebruikersnaam zoals Commons die toont). De foto zelf staat niet in de repo; de miniatuur (500 px) is alleen tijdens de ontwikkeling opgehaald en weggegooid na de meting. Zie [GEVELKLEUR-BRONNEN.md](GEVELKLEUR-BRONNEN.md).', '',
   '| OSM-id | Commons-pagina | Licentie | Handle | Hoe gevonden |', '|---|---|---|---|---|'];
 for (const p of pre) {
-  const l = log[p.c.id];
-  if (!l || !(p.pick.bron === 'foto' || p.pick.bron === 'foto-plaats') || p.pick.ov && !p.pick.bron.startsWith('foto')) continue;
+  const l = p.pick.lg;
+  if (!l || !(p.pick.bron === 'foto' || p.pick.bron === 'foto-plaats')) continue;
   rows.push(`| ${p.c.id} | [${l.title.replace(/\|/g, '/')}](${l.page}) | ${l.licence} | ${l.handle ? l.handle.replace(/\|/g, '/') : '-'} | ${l.via === 'wikidata-p18' ? 'hoofdafbeelding Wikidata' : 'Commons, dichtstbijzijnde buitenopname'} |`);
 }
 fs.writeFileSync('docs/GEVELKLEUR-FOTOLOG.md', rows.join('\n') + '\n');
@@ -99,7 +106,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&
 const hx = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
 const BRON_TXT = { foto: 'foto (hoofdafbeelding)', 'foto-plaats': 'foto (dichtstbijzijnde opname)', tekst: 'tekst (Wikipedia)', osm: 'OSM-tag', prior: 'schatting (buurt of soort)' };
 const rowsH = pre.map((p, i) => {
-  const k = p.pick, l = log[p.c.id];
+  const k = p.pick, l = p.pick.lg;
   const links = [];
   if (l && (k.bron === 'foto' || k.bron === 'foto-plaats')) links.push(`<a href="${esc(l.page)}">Commons</a> (${esc(l.licence)}${l.handle ? ', ' + esc(l.handle) : ''})`);
   if (p.c.q) links.push(`<a href="https://www.wikidata.org/wiki/${p.c.q}">Wikidata</a>`);
