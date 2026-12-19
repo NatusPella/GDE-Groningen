@@ -12,6 +12,9 @@ const M = await import('../game/js/modularpeople.js');
 const P = await import('../game/js/models3d_people.js');
 const S = await import('../game/js/streetlife3d.js');
 const A = await import('../game/js/animstate.js');
+const { itemOf } = await import('../game/js/handprops.js');
+const { SPECS, consumptie } = await import('../game/js/propgrips.js');
+const cs = {};
 const C = await import('../game/js/net/codec.js');
 
 let fails = 0, n = 0;
@@ -226,7 +229,7 @@ for (const act of ['drink', 'eat', 'bag']) {
       M.modularUpper(m, 'drink'); m.updateMatrixWorld(true);
       const pr = m.userData.qProps && m.userData.qProps['up-drink']; if (!pr || !pr.visible) return;
       const a = Math.acos(Math.max(-1, Math.min(1, V().set(0, 1, 0).transformDirection(pr.matrixWorld).y))) * 57.3, c = (f / 60) % 4;
-      if (c < 0.7 || c > 2.4) outside = Math.max(outside, a); else sip = Math.max(sip, a);
+      if (consumptie(SPECS[itemOf(m.userData, 'drink')], m.userData.qUpT || 0, cs).up < 0.01) outside = Math.max(outside, a); else sip = Math.max(sip, a);   // handprops.js: de hand in rust hangt laag en rechtop, alleen omhoog (en bij de mond) kantelt het glas
     });
     ok(outside < 6, `glas bij ${speed ? 'lopen' : 'staan'}: rechtop buiten het nippen (${outside.toFixed(1)} graden)`);
     ok(sip < 60, `glas bij ${speed ? 'lopen' : 'staan'}: tijdens het nippen hooguit 60 graden gekanteld (${sip.toFixed(0)})`);
@@ -247,8 +250,8 @@ for (const act of ['drink', 'eat', 'bag']) {
   ok(w.z < 0 && w.y > 1.3, 'linkshandig: de linkerhand bij het linkeroor');
 }
 {
-  // ver weg (LOD 1+): geen IK, geen voorwerp, wel de toestand
-  const m = M.buildModularPerson(1001, {}); M.setModularLod(m, 1);
+  // ver weg (LOD 2+, na de vier niveaus; niveau 1 houdt de bovenlijflagen): geen IK, geen voorwerp, wel de toestand
+  const m = M.buildModularPerson(1001, {}); M.setModularLod(m, 2);
   frame(m, 30, 1.4, () => M.modularUpper(m, 'phone'));
   const ph = m.userData.qProps && m.userData.qProps['up-phone'];
   ok(!ph || !ph.visible, 'ver weg: geen telefoon en geen IK (alleen dichtbij)');

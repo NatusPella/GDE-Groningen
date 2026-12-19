@@ -1877,11 +1877,13 @@ export function modularHandOnRod(mesh, side, world, rod, palmUp, w = 1, pole = [
     else wr.quaternion.copy(_hRoll.invert().multiply(_hw));
     wr.updateMatrixWorld(true);
   };
+  if (w < 1) wr.getWorldPosition(_c0);   // de pols van de basispose: bij een deelgewicht gaat de pols maar een deel van de weg (anders springt de hand bij het in- en uitmengen)
   for (let it = 0; it < 3; it++) {
     orient(true);
     // de vingers (-y van de houder) wijzen van de pols naar de palm: pols = palm - vingerrichting * HAND_PALM
     _hf.set(0, -1, 0).applyQuaternion(_hq);
     _tg.copy(world).addScaledVector(_hf, -HAND_PALM * scale);
+    if (w < 1) _tg.lerpVectors(_c0, _tg, w);
     wr.getWorldPosition(_ft);
     ikTo(up, lo, _ft, _tg);
     poleTo(mesh, up, lo, _tg, pole[0], pole[1], k * Math.abs(pole[2]), w);
