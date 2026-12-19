@@ -72,7 +72,7 @@ const MISSIONS = [
     say: 'Het Lauwersmeer, een donkerteller en een lamp die iets wil zeggen.',
     stages: [
       { kind: 'goto', target: at('lauwersmeer'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar de camperplek aan het Lauwersmeer', say: 'Een camper, een stoeltje en een lamp aan een paal. Okke staat er beleefd naast.' },
-      { ...choiceStage('Okke Bakker', 'Hoe vraag je iemand om zijn lamp uit te doen?', [['Gewoon eerlijk, met een kop koffie', 'De kampeerder schenkt zelf ook in. Dat is een goed begin.'], ['Laat hem eerst de sterren zien', 'Hij kijkt door Okkes verrekijker en zegt een hele tijd niets.'], ['Vraag waarom hij aan is', 'Hij lacht verlegen. Daar zit een verhaal achter, zegt hij.']]), kicker: 'De vraag', label: 'Kies hoe je het vraagt', say: 'Niet boos. Een lamp is nooit uit zichzelf aan.' },
+      { ...choiceStage('Okke Bakker', 'Hoe vraag je een kampeerder om de lamp uit te doen?', [['Gewoon eerlijk, met een kop koffie', 'De kampeerder schenkt zelf ook in. Dat is een goed begin.'], ['Laat hem eerst de sterren zien', 'Hij kijkt door Okkes verrekijker en zegt een hele tijd niets.'], ['Vraag waarom hij aan is', 'Hij lacht verlegen. Daar zit een verhaal achter, zegt hij.']]), kicker: 'De vraag', label: 'Kies hoe je het vraagt', say: 'Niet boos. Een lamp is nooit uit zichzelf aan.' },
       { kind: 'timing', kicker: 'Het seintje', help: 'druk op de knop op de tel', goodAt: 2, tagGood: 'lamp-knip', tagLow: 'lamp-twee', label: 'Help de kampeerder met het seintje over het water', say: 'Aan de overkant staat iemand te wachten. Eén keer is genoeg.', rounds: timingRounds([['Okke telt af van drie.', 'Aan.', 'Net te vroeg aan.'], ['Over het water gaat een zaklamp aan.', 'Ze ziet het.', 'Ze ziet het toch.'], ['Twee lampjes knipperen terug.', 'Uit. Het meer is donker.', 'Uit, en nog een keer voor de zekerheid.']]) },
     ],
   }),
@@ -115,7 +115,7 @@ const ITEMS = {
   },
   wadklomp: {
     soort: 'foto', naam: 'De klompenvloot van Zoutkamp', regel: 'Twee klompen met een zeiltje aan een touw, een opa en een jongetje op de steiger, en Klaas die doet alsof hij niet kijkt.',
-    omkering: 'De klomp was niet van iemand die door het wad liep: het was een bootje van een opa en zijn kleinzoon, met een zeiltje, dat zich had losgetrokken.',
+    omkering: 'De klomp was niet van iemand die door het wad liep: het was een bootje van een opa en een kleinzoon, met een zeiltje, dat zich had losgetrokken.',
     hart: 'Opa knoopt nu een langer touw aan elke klomp, en Klaas houdt elke zaterdag een stuk kade vrij voor de klompenvloot.',
     bericht: { van: 'Kapitein Klaas', tekst: 'De klompenvloot is uitgebreid. Drie klompen nu, en een laars als vlaggenschip. Ik mag alles, maar dit mocht ik niet zeggen.' },
   },

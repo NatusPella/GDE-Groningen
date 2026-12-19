@@ -40,9 +40,9 @@ const MISSIONS = [
   sideMission({
     mid: 'hogtoeter', label: 'De toeter van Eenrum', spot: at('eenrum'),
     intro: ['De rijdende winkel van Reinder Smeenge speelt bij elke halte een deuntje op de toeter. In Eenrum staat een groepje dorpsbewoners al bij de kerk te wachten, en ze zeggen dat het deuntje niet klopt.', 'Doel: ga naar het pleintje bij de kerk, kies het deuntje en speel het op de maat, precies op het hele uur.'],
-    outro: 'Om drie uur klinkt het deuntje over Eenrum, precies op tijd. Iemand zet zijn horloge gelijk. Reinder doet alsof hij dat niet ziet.',
+    outro: 'Om drie uur klinkt het deuntje over Eenrum, precies op tijd. Iemand zet een horloge gelijk. Reinder doet alsof hij dat niet ziet.',
     timeUp: 'het hele uur is voorbij en het dorp heeft zelf geraden hoe laat het is', costRow: ['Gespeeld', 'Eén deuntje, precies op het hele uur'], reward: 120,
-    tagRows: { 'toeter-uur': ['Het deuntje', 'Op de seconde, iedereen zette zijn horloge gelijk'], 'toeter-bijna': ['Het deuntje', 'Een tel te laat, en het dorp vond het prima'] },
+    tagRows: { 'toeter-uur': ['Het deuntje', 'Op de seconde, iedereen zette het horloge gelijk'], 'toeter-bijna': ['Het deuntje', 'Een tel te laat, en het dorp vond het prima'] },
     say: 'Eenrum, de kerk, een rijdende winkel en een deuntje dat op tijd moet komen.',
     stages: [
       { kind: 'goto', target: at('eenrum'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar het pleintje bij de kerk van Eenrum', say: 'De wagen van Reinder staat bij de kerk. Een paar mensen kijken op hun horloge.' },
@@ -127,7 +127,7 @@ const ITEMS = {
   },
   hogbrug: {
     soort: 'foto', naam: 'Een aanzoek onder de brug', regel: 'Een roeiboot, twee mensen, één ring en een brugwachter die op de achtergrond zijn neus snuit.',
-    omkering: 'De brug zat niet vast en de brugwachter was niet koppig: onder de brug vroeg iemand zijn vriendin ten huwelijk, en de brugwachter wilde dat ze rustig kon antwoorden.',
+    omkering: 'De brug zat niet vast en de brugwachter was niet koppig: onder de brug vroeg iemand een geliefde ten huwelijk, en de brugwachter wilde dat ze rustig kon antwoorden.',
     hart: 'Ze zei ja, en ze bestellen hun bruidstaart via de rijdende winkel, met een brug van marsepein erop.',
     bericht: { van: 'Reinder', tekst: 'De bruidstaart is besteld. Met een ophaalbrug erop die open en dicht kan. Ik weet nog niet hoe ik hem moet vervoeren.' },
   },

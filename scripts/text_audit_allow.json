@@ -623,6 +623,94 @@
       "file": "pausemenu.js",
       "ctx": "data-route",
       "why": "data-route=\"klus\" is een id in markup, geen speltekst (besluit 19-12)"
+    },
+    {
+      "rule": "merk",
+      "term": "Windows",
+      "file": "pausemenu.js",
+      "ctx": "Telt alleen dat de webpagina",
+      "why": "het kanaal van de anonieme telling heet zoals het platform waarop het spel draait (web, Windows, macOS, Linux of Android): de speler moet kunnen zien wat er geteld wordt; geen reclame, geen parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "macOS",
+      "file": "pausemenu.js",
+      "ctx": "Telt alleen dat de webpagina",
+      "why": "het kanaal van de anonieme telling heet zoals het platform waarop het spel draait (web, Windows, macOS, Linux of Android): de speler moet kunnen zien wat er geteld wordt; geen reclame, geen parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Linux",
+      "file": "pausemenu.js",
+      "ctx": "Telt alleen dat de webpagina",
+      "why": "het kanaal van de anonieme telling heet zoals het platform waarop het spel draait (web, Windows, macOS, Linux of Android): de speler moet kunnen zien wat er geteld wordt; geen reclame, geen parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Android",
+      "file": "pausemenu.js",
+      "ctx": "Telt alleen dat de webpagina",
+      "why": "het kanaal van de anonieme telling heet zoals het platform waarop het spel draait (web, Windows, macOS, Linux of Android): de speler moet kunnen zien wat er geteld wordt; geen reclame, geen parodie"
+    },
+    {
+      "rule": "inclusief",
+      "term": "gehandicaptenvoertuigen",
+      "file": "roadsigns/catalog.js",
+      "why": "verkeersbord volgens het RVV 1990 (docs/VERKEERSBORDEN.md): de officiele benaming van het bord, geen aanspreekvorm of scheldwoord"
+    },
+    {
+      "rule": "inclusief",
+      "term": "Gehandicaptenparkeerplaats",
+      "file": "roadsigns/catalog.js",
+      "why": "verkeersbord volgens het RVV 1990 (docs/VERKEERSBORDEN.md): de officiele benaming van het bord, geen aanspreekvorm of scheldwoord"
+    },
+    {
+      "rule": "url",
+      "term": "http://www.w3.org/2000/svg",
+      "file": "roadsigns/draw.js",
+      "why": "XML-naamruimte van een SVG-bord in markup; geen verbinding en geen tekst voor de speler"
+    },
+    {
+      "rule": "naam",
+      "term": "Anna Dekking",
+      "file": "kunst/artworks.js",
+      "why": "commonsBestand is de bestandsnaam van de bron op Wikimedia Commons (herkomst van de gegevens, docs/KUNST-LICENTIES.md); het veld wordt niet aan de speler getoond en de bestandsnaam kan niet worden aangepast"
+    },
+    {
+      "rule": "naam",
+      "term": "Gerrit Piek",
+      "file": "kunst/artworks.js",
+      "why": "commonsBestand is de bestandsnaam van de bron op Wikimedia Commons (herkomst van de gegevens, docs/KUNST-LICENTIES.md); het veld wordt niet aan de speler getoond en de bestandsnaam kan niet worden aangepast"
+    },
+    {
+      "rule": "naam",
+      "term": "Klaas van Dijk",
+      "file": "kunst/artworks.js",
+      "why": "commonsBestand is de bestandsnaam van de bron op Wikimedia Commons (herkomst van de gegevens, docs/KUNST-LICENTIES.md); het veld wordt niet aan de speler getoond en de bestandsnaam kan niet worden aangepast"
+    },
+    {
+      "rule": "naam",
+      "term": "Willem Valk",
+      "file": "kunst/artworks.js",
+      "why": "commonsBestand is de bestandsnaam van de bron op Wikimedia Commons (herkomst van de gegevens, docs/KUNST-LICENTIES.md); het veld wordt niet aan de speler getoond en de bestandsnaam kan niet worden aangepast"
+    },
+    {
+      "rule": "naam",
+      "term": "Jan Wessels",
+      "file": "kunst/artworks.js",
+      "why": "commonsBestand is de bestandsnaam van de bron op Wikimedia Commons (herkomst van de gegevens, docs/KUNST-LICENTIES.md); het veld wordt niet aan de speler getoond en de bestandsnaam kan niet worden aangepast"
+    },
+    {
+      "rule": "naam",
+      "term": "Hans Reicher",
+      "file": "kunst/artworks.js",
+      "why": "commonsBestand is de bestandsnaam van de bron op Wikimedia Commons (herkomst van de gegevens, docs/KUNST-LICENTIES.md); het veld wordt niet aan de speler getoond en de bestandsnaam kan niet worden aangepast"
+    },
+    {
+      "rule": "persoon",
+      "term": "Madonna",
+      "file": "kunst/artworks.js",
+      "why": "Madonna van de Nevelen is de naam van een echt kunstwerk in Groningen (Maria als beeld), geen zangeres; een plek mag echt zijn"
     }
   ]
 }
