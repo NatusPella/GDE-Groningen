@@ -23,7 +23,7 @@ const PREFIX = (arg('prefix') || '/gde/').replace(/^\/?/, '/').replace(/\/?$/, '
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.bin': 'application/octet-stream',
-  '.pack': 'application/octet-stream', '.glb': 'model/gltf-binary', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.pack': 'application/octet-stream', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.png': 'image/png', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.txt': 'text/plain; charset=utf-8', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.wav': 'audio/wav', '.webm': 'audio/webm',
   '.webmanifest': 'application/manifest+json',
 };

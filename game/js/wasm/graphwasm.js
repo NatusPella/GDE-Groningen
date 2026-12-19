@@ -3,6 +3,8 @@
 // opnieuw geplaatst als de arrays van de graaf veranderen (een nieuwe bouw).
 import { wasmEx, scratch, slotPut, wasmAbort, inScratch } from './loader.js';
 
+// tellers voor de diagnose en de tests (window.__wasmStats in het spel)
+export const wasmCalls = { astar: 0, near: 0 };
 const cache = new Map(); // sleutel -> { ex, start, to, len, x, y, nodeExtra, p: pointers }
 let work = null; // { ex, cap, ptr }
 
@@ -41,6 +43,7 @@ export function astarCsrWasm(key, G, seeds, goals, gx, gy, slack, slack2, pathOu
   try {
     const rg = residentGraph(key, G);
     const w = workPtr(ex, G.n);
+    wasmCalls.astar++;
     return scratch((a) => {
       const info = a.alloc(32), po = a.alloc(4 * Math.max(1, pathOut.length));
       const k = ex.gde_astar_csr(w, G.n, rg.start, rg.to, rg.len, rg.x, rg.y, rg.nodeExtra, seeds.count, a.put(seeds.nodes.subarray(0, seeds.count)), a.put(seeds.cost.subarray(0, seeds.count)),
@@ -63,6 +66,7 @@ export function astarNearWasm(key, G, seeds, tx, ty, endA, endB, maxNodes) {
   try {
     const rg = residentGraph(key, G);
     const w = workPtr(ex, G.n);
+    wasmCalls.near++;
     return scratch((a) => {
       const sn = Int32Array.from(seeds, (s) => s[0]), sc = Float64Array.from(seeds, (s) => s[1]);
       const cap = Math.max(16, maxNodes + 4), info = a.alloc(16), po = a.alloc(4 * cap);

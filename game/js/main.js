@@ -351,6 +351,10 @@ import { updateRegioLeven, setNieuwsBronnen } from './regiolevenrt.js';
 import { updateLivingWorld } from './livingworld.js'; // G44: herkenning op straat, radionieuws over wat je deed
 import { syncLedger, getLedger } from './finance.js';
 import { devWarn } from './devwarn.js';
+import { initWasm, wasmStatus } from './wasm/loader.js'; // de Rust-rekenkernen (ADR 0076): asynchroon, bij een fout of ?perfoff=wasm de JS-terugval
+import { wasmCalls } from './wasm/graphwasm.js';
+
+initWasm().then(() => { window.__wasm = { status: wasmStatus, calls: wasmCalls }; }); // diagnose: __wasm.status() en de aanroeptellers
 
 // breakables.js calls these every stream interval (it does not import them)
 addPropStreamer(streamTreeProps);

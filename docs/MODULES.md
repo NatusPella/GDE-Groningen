@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2264 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2266 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1007,7 +1007,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1883 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1887 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 981 | - |
@@ -1492,7 +1492,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadclosures.js | 77 | Dichtgezette wegen (#1049): wegstukken waar een auto niet langs kan (door een gebouw of door het water, een straat waar de gevel tegen de auto staat, een sto... |
 | roadclosures3d.js | 75 | De afzettingen van dichtgezette wegen (roadclosures.js, #1049): een rood-witte slagboom op twee palen dwars over de rijbaan, met een vast botslichaam (geen o... |
 | roadclosuresdata.js | 80 | De lijst van dichtgezette wegen (roadclosures.js). |
-| roadgraph.js | 505 | The road graph of the whole province, for routing.js (the GPS) and police.js (units that follow the roads out of town). |
+| roadgraph.js | 519 | The road graph of the whole province, for routing.js (the GPS) and police.js (units that follow the roads out of town). |
 | roadindex.js | 155 | De gedeelde, incrementele hoekpunt-naar-wegen-index (CPU-profiel 21-11, docs/PERF-WEGINDEX-21-11.md). |
 | roadprofile.js | 269 | The vertical design rules for roads (docs/PROVINCIE-PLAN.md 2.11) and the network they apply to, shared by the height solver (scripts/world/profile.mjs), the... |
 | roadrage.js | 312 | Verkeersruzie (rules in roadragerules.js, issue #44): after a hard bump or long honking an ordinary driver may get out, shout, and swing at you with his fist... |
@@ -1511,7 +1511,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | rooms3d.js | 187 | Binnensets (bouwsteen G0b): het tekenen van de kroeg, de woonkamer en de garage uit roomspec.js. |
 | roomspec.js | 175 | Binnensets (bouwsteen G0b): de pure kant van de drie nieuwe kamers waar een dialoog binnen speelt, naast kantoor, serverkamer, Loket en Oma's keuken (stagese... |
 | routeribbon.js | 50 | De route-ribbon (scene3d.js): de gele chevronstrook die de volgende 80 m van de route op de weg legt. |
-| routing.js | 1245 | - |
+| routing.js | 1291 | - |
 | runsummary.js | 85 | Run summary (QA, 13-12; dev runs only): one object per run with what went wrong, so a test run, a bot run or an evening of playing with ?dev ends with a shor... |
 | ruralarea.js | 60 | De streek van het platteland voor het veld- en dierendecor (#1438): de acht streken van regioleven.js plus twee voor het landschap erbij (de Hondsrug in het ... |
 | safehuisplek.js | 297 | Safehouses (#414): waar een huisje mag staan. |
@@ -1715,7 +1715,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | simicons.js | 16 | De pictogrammen van de light sims (#985): 24x24 lijnpaden, één bron voor de strook (simhud.js) en de modellen per sim. |
 | simicoon.js | 17 | De pictogrammen voor de cijfers van de light-sim-strook (#985, #980): één bron voor de icoonpaden (24x24, lijn, currentColor) die de modellen per sim (kartst... |
 | simkernel.js | 132 | The pure simulation core behind the worker (issue #58). |
-| simkernelbridge.js | 95 | Sim-kern (#1460, v077-b): de brug tussen de wereld (objecten per entiteit) en de sim-kern (game/js/sim/*, typed arrays). |
+| simkernelbridge.js | 100 | Sim-kern (#1460, v077-b): de brug tussen de wereld (objecten per entiteit) en de sim-kern (game/js/sim/*, typed arrays). |
 | simkolom3d.js | 23 | De lichtkolom van de light sims in de wereld (#985): een zachte gele kolom boven het volgende doel (een brievenbus, een zaak, een deur), zodat je het van een... |
 | simlagen.js | 209 | Simulatielagen voor verkeer en voetgangers (issue #18): per streek en afstand tot de speler hoeveel er echt gesimuleerd wordt. |
 | simload.js | 52 | Load-adaptive simulation: while adaptive quality reports CPU-bound frames (gfxprofile.js cpuLevel 1-2) the city thins out: fewer spawned cars, cyclists and w... |
@@ -2185,12 +2185,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | wantedstate.js | 23 | The wanted state as one word (#43): 'rustig' (no stars), 'achtervolging' (stars, a unit sees you or just did) or 'zoeken' (stars, the units have lost you and... |
 | wantedwhy.js | 72 | Why the police come (#391): a star that arrives without a word looks like bad luck. |
 | wantedwhyicon.js | 56 | Het waarom van een ster als icoon naast de kaart (#1675, vervolg op #989): zonder tekst te lezen zie je of je een voetganger raakte, of een getuige belde, of... |
+| wasm/graphwasm.js | 80 | A* over wegennetten in WASM (kern b, ADR 0076) voor routing.js (astar) en roadgraph.js (roadPathNear). |
 | wasm/kernels.js | 160 | De rekenkernen achter een gewone JS-interface (ADR 0076): met WASM als die geladen is, anders (of na een fout) de JS-terugval in ref/. |
-| wasm/loader.js | 95 | Laadt de Rust-rekenkernen (wasm/, ADR 0076): feature-detectie, een synchroon opvraagbare stand en een belofte om op te wachten. |
+| wasm/loader.js | 140 | Laadt de Rust-rekenkernen (wasm/, ADR 0076): feature-detectie, een synchroon opvraagbare stand en een belofte om op te wachten. |
 | wasm/ref/gdt.js | 32 | JS-terugval en referentie van de tegelkernen (wasm/src/gdt.rs, ADR 0076): XXH32 (die van gdt.js) en de varint-stromen. |
 | wasm/ref/geom.js | 76 | JS-terugval en referentie van de meetkundekernen (wasm/src/geom.rs, ADR 0076). |
 | wasm/ref/grid.js | 71 | JS-terugval en referentie van het CSR-raster (wasm/src/grid.rs, ADR 0076). |
-| wasm/ref/path.js | 119 | JS-terugval en referentie van de padkernen (wasm/src/path.rs, ADR 0076). |
+| wasm/ref/path.js | 169 | JS-terugval en referentie van de padkernen (wasm/src/path.rs, ADR 0076). |
+| wasm/simwasm.js | 186 | De WASM-kant van de sim-kern (kern d, ADR 0076, docs/SIM-KERN-API.md): dezelfde stap als sim/kernel.js stepSim, maar in Rust. |
 | water3d.js | 488 | #865: gebouwen die in het water staan (werelddata: de waterpolygoon ligt over de gebouwvoet). |
 | waterdupes.js | 63 | The same water mapped twice (#231): OSM often has a lake both as a multipolygon and as natural=water (Hoeksmeer: two rows of 141 and 136 ha over each other),... |
 | wateredge.js | 57 | #936/#949: de rand van het water. |

@@ -672,12 +672,13 @@ pub unsafe extern "C" fn gde_sim_walkers(
         if !veh.is_null() {
             let v = &*veh;
             for k in 0..vn as usize {
-                let (fx, fy) = ((*v.angle.add(k)).fcos(), (*v.angle.add(k)).fsin());
                 let dx = x - *v.x.add(k);
                 let dy = y - *v.y.add(k);
                 if dx * dx + dy * dy > 400.0 {
                     continue;
                 }
+                // de hoek pas na de afstandscontrole (zuivere functie: dezelfde uitkomst, een fractie van de trigonometrie)
+                let (fx, fy) = ((*v.angle.add(k)).fcos(), (*v.angle.add(k)).fsin());
                 let fwd = dx * fx + dy * fy;
                 let lat = dy * fx - dx * fy;
                 let sp_v = *v.speed.add(k);

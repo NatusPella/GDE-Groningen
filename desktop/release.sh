@@ -111,6 +111,7 @@ fi
 
 echo "Building GDE Groningen $VERSION ..."
 export GDE_RELEASE_BUILD=1 # the stage stamps this as a release build (no 'ontwikkelbouw' in the menu)
+export GDE_WASM="${GDE_WASM:-1}" # de Rust-rekenkernen (ADR 0076) horen in een release: zonder verse .wasm stopt de stage (GDE_WASM=0 slaat ze bewust over)
 rm -rf dist
 # a macOS dmg can only be built on a Mac: on Windows (Git Bash) this release is Windows-only
 # and the dmg is added later from a Mac (`gh release upload`)

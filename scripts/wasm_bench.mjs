@@ -1,7 +1,9 @@
 // Micro-benchmark van de rekenkernen: WASM tegen de JS-terugval in node (geen Electron, geen drempel; alleen informatief, ADR 0076).
 //   node scripts/wasm_bench.mjs [--herhaal=N]
 // Meet inclusief de overdracht naar het geheugen (de kosten die de aanroeper echt betaalt), dus kleine invoer wint niets.
-import { rng, loadKernels } from './lib/wasmtest.mjs';
+import { rng, loadKernels, simScenario } from './lib/wasmtest.mjs';
+import { stepSim } from '../game/js/sim/kernel.js';
+import { stepSimWasm } from '../game/js/wasm/simwasm.js';
 import * as K from '../game/js/wasm/kernels.js';
 import * as G from '../game/js/wasm/ref/geom.js';
 import { RefGrid } from '../game/js/wasm/ref/grid.js';
@@ -60,5 +62,10 @@ function bench(naam, eenheden, wasm, js) {
   bench('sv_cumsum_div (1 miljoen waarden)', count, () => K.svCumsumDiv(src, count, 0, 100, out), () => D.svCumsumDiv(src, count, 0, 100, out));
   const blob = new Uint8Array(4 << 20); for (let i = 0; i < blob.length; i++) blob[i] = (i * 2654435761) >>> 24;
   bench('xxh32 (4 MB)', blob.length, () => K.xxh32(blob, 0), () => D.xxh32(blob, 0));
+}
+// de sim-kern: een stap voor 150 auto's, 200 lopers en 60 dieren (en tien keer zoveel)
+for (const big of [1, 4]) {
+  const A = simScenario(99, big === 1 ? 2 : big), B = simScenario(99, big === 1 ? 2 : big);
+  bench(`sim-stap (${A.nCars} auto's, ${A.nWalkers} lopers, ${A.nAnimals} dieren)`, 1, () => stepSimWasm(B, 0.05), () => stepSim(A, 0.05));
 }
 console.table(rows);
