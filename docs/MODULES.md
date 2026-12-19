@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2274 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2288 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -350,7 +350,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cockpitlayout.js | 254 | Cabine- en cockpitindelingen voor de trekker, helikopter, het vliegtuig en de landbouwmachines (#847), in voertuiglokale meters (+x vooruit, +z rechts, y omh... |
 | collectrewards.js | 136 | Verzamelen geeft iets tastbaars (G38, besluit eigenaar 11-12): geheimpjes en verzamelplekken leveren naast geld ook een ding op. |
 | collectrewardslive.js | 68 | De beloningen van verzamelen (collectrewards.js, G38) in het spel: tellen wat deze speler vond, de kleding in de kast leggen en een kaartje tonen bij een nie... |
-| collision.js | 223 | Shared on-foot collision for everything that walks (player, companion, pedestrians, animals): building footprints - minus the passages that footways and stre... |
+| collision.js | 227 | Shared on-foot collision for everything that walks (player, companion, pedestrians, animals): building footprints - minus the passages that footways and stre... |
 | combat.js | 661 | - |
 | combateffect.js | 6 | Leaf: the weapon effect (muzzle flash, swing, squirt) of the moment, set by combat.js and read by scene3d.js and pedestrians.js; local state, not on world (#... |
 | combatfeel.js | 71 | Shooting feel: how steady a shot is for the stance of the shooter, and the short hit confirmation over what a bullet of the player behind this screen touched. |
@@ -516,7 +516,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | dienstregeling.js | 316 | Treinen en stations (#198): de dienstregeling, het vertrekbord, de spoorbomen en de omroep als tekst. |
 | dierenbezit.js | 124 | De dieren die je houdt (#193): kopen, verzorgen, trainen en uitrusten, als pure regels op het dierenregister. |
 | dierenhoek.js | 85 | De dierenhoek van de Avondwinkel (#193, besluit V10 van de kwaliteitsronde 0.70, #1463): alleen wat echt in de wereld bestaat. |
-| dierenplan.js | 155 | Dieren per streek (#193): welke soorten waar leven, hoeveel per tegel, waar ze staan en hoe ze reageren op de speler en voertuigen. |
+| dierenplan.js | 158 | Dieren per streek (#193): welke soorten waar leven, hoeveel per tegel, waar ze staan en hoe ze reageren op de speler en voertuigen. |
 | dierenregister.js | 290 | Het dierenregister (#193): één definitie per dier. |
 | dierschaal.js | 25 | De grootste schaal die een diermodel mag hebben: de schaal van zijn eigen bouw (wildlife.js). |
 | difficulty_medals.js | 78 | #800: de medaille-eisen op de startkaart komen uit dezelfde geschaalde bron als het spel. |
@@ -582,7 +582,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | facadesnap.js | 89 | Decor tegen een gevel (29-11, "Pand & Poen staat midden in de straat"): een gestaged decorstuk met een rug (een winkelpui, een bord tegen een muur) hoort teg... |
 | facilities.js | 407 | Real facilities (scripts/add_facilities.py -> game/facilities.json): hospitals, GP posts, doctors, ambulance posts, police, fire stations, pharmacies, fuel, ... |
 | fansjaal.js | 79 | Fans met een groen-witte sjaal (wens eigenaar 29-11): op een wedstrijddag van de stadsclub draagt een groot deel van de voetgangers de stadssjaal, rond de Eu... |
-| farcrowd3d.js | 70 | Verre menigte (eis coördinator 23-11, ADR 0050): voorbijgangers voorbij FAR_CROWD_FROM meter krijgen geen eigen gehuide mens meer, maar een plek in een Insta... |
+| farcrowd3d.js | 74 | Verre menigte (eis coördinator 23-11, ADR 0050): voorbijgangers voorbij FAR_CROWD_FROM meter krijgen geen eigen gehuide mens meer, maar een plek in een Insta... |
 | farlod.js | 883 | Far LOD layer: plain extruded buildings and flat ground (green, paths, roads) merged per TILE x TILE metre tile, one draw call per tile and layer. |
 | farmcards.js | 119 | De veldkaarten van het boerderijpaneel (#985): wat nu, de lus (ploegen, zaaien, groeien, oogsten, afleveren), elk veld als kaart met status, voortgang en vol... |
 | farmcrops3d.js | 154 | De gewassen, voren en stoppels van je velden in de wereld (#985). |
@@ -1298,7 +1298,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
 | pedconst.js | 4 | Leaf: constants about pedestrians that other systems (combat, railway, scene3d) read, kept out of pedestrians.js so they do not import it (#108). |
-| pedestrians.js | 1881 | - |
+| pedestrians.js | 1884 | - |
 | pedfade.js | 22 | Fade steps of the pedestrian meshes (#1331). |
 | pedgeom.js | 56 | Leaf: small geometry/pose helpers about pedestrians that many systems use (isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent). |
 | pedgreet.js | 65 | Passanten groeten de speler te voet (22-11, beleving): wie rustig langs loopt krijgt af en toe een zwaai of een "Moi!". |
@@ -1524,7 +1524,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | rooms3d.js | 187 | Binnensets (bouwsteen G0b): het tekenen van de kroeg, de woonkamer en de garage uit roomspec.js. |
 | roomspec.js | 175 | Binnensets (bouwsteen G0b): de pure kant van de drie nieuwe kamers waar een dialoog binnen speelt, naast kantoor, serverkamer, Loket en Oma's keuken (stagese... |
 | routeribbon.js | 50 | De route-ribbon (scene3d.js): de gele chevronstrook die de volgende 80 m van de route op de weg legt. |
-| routing.js | 1244 | - |
+| routing.js | 1245 | - |
 | runsummary.js | 85 | Run summary (QA, 13-12; dev runs only): one object per run with what went wrong, so a test run, a bot run or an evening of playing with ?dev ends with a shor... |
 | ruralarea.js | 60 | De streek van het platteland voor het veld- en dierendecor (#1438): de acht streken van regioleven.js plus twee voor het landschap erbij (de Hondsrug in het ... |
 | safehuisplek.js | 297 | Safehouses (#414): waar een huisje mag staan. |
@@ -1709,6 +1709,19 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | signalement.js | 70 | Signalement (#43, steps 4 and 5): what the police are told about you. |
 | signblades.js | 26 | Welke namen mogen op een wegwijzer, en hoe ver van het centrum (#436). |
 | sikkomfeed.js | 78 | - |
+| sim/animals.js | 105 | Sim-kern (#1460, v077-b): dieren op typed arrays: schrikken (fleeFrom uit dierenplan.js), vluchten en dwalen rond een thuispunt. |
+| sim/collide.js | 198 | Sim-kern (#1460, v077-b): botsingsqueries op platte typed arrays. |
+| sim/follow.js | 151 | Sim-kern (#1460, v077-b): volgafstand van het verkeer (de kern van followSpeedLimit in vehicle/traffic.js) als stap over alle auto's op typed arrays. |
+| sim/graph.js | 92 | Sim-kern (#1460, v077-b): A* op een CSR-graaf met typed arrays. |
+| sim/grid.js | 68 | Sim-kern (#1460, v077-b): ruimtelijke hash als dicht raster op typed arrays (counting sort), per stap of per frame opnieuw gebouwd. |
+| sim/heap.js | 48 | Sim-kern (#1460, v077-b): binaire min-heap op typed arrays (prioriteit f, waarde n). |
+| sim/height.js | 115 | Sim-kern (#1460, v077-b): de terreinhoogte (terrainraster.js sampleRaster/TerrainField.at) als dichte typed arrays, voor bulkvragen (honderden auto's, voetga... |
+| sim/kernel.js | 57 | Sim-kern (#1460, v077-b, voorbereiding op de Rust/WASM-kern van v077-a): de enige ingang. |
+| sim/meshwrite.js | 35 | Sim-kern (#1460, v077-b): de dunne laag van sim naar mesh. |
+| sim/transfer.js | 36 | Sim-kern (#1460, v077-b): berichtenlaag voor een worker (of later WASM-module): invoer in, uitvoer uit, als losse typed arrays die als transferables kunnen r... |
+| sim/walkers.js | 105 | Sim-kern (#1460, v077-b): voetgangersbeweging op typed arrays. |
+| sim/worker.js | 15 | Sim-kern (#1460, v077-b): module-worker rond de sim-kern. |
+| sim/workerhost.js | 23 | Sim-kern (#1460, v077-b): de hoofdthreadkant van sim/worker.js. |
 | simambient.js | 87 | Voetgangers (en later auto's) op het worker-contract (issue #58, #18): zuivere keuzes voor wie als ambient agent naar de simworker mag. |
 | simbridge.js | 168 | Koppeling tussen de echte voetgangers en de simulatieworker (issue #58). |
 | simcontract.js | 62 | Message contract between the main thread and the simulation worker (simhost.js <-> simworker.js, issue #58). |
@@ -1719,6 +1732,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | simicons.js | 16 | De pictogrammen van de light sims (#985): 24x24 lijnpaden, één bron voor de strook (simhud.js) en de modellen per sim. |
 | simicoon.js | 17 | De pictogrammen voor de cijfers van de light-sim-strook (#985, #980): één bron voor de icoonpaden (24x24, lijn, currentColor) die de modellen per sim (kartst... |
 | simkernel.js | 132 | The pure simulation core behind the worker (issue #58). |
+| simkernelbridge.js | 198 | Sim-kern (#1460, v077-b): de brug tussen de wereld (objecten per entiteit) en de sim-kern (game/js/sim/*, typed arrays). |
 | simkolom3d.js | 23 | De lichtkolom van de light sims in de wereld (#985): een zachte gele kolom boven het volgende doel (een brievenbus, een zaak, een deur), zodat je het van een... |
 | simlagen.js | 209 | Simulatielagen voor verkeer en voetgangers (issue #18): per streek en afstand tot de speler hoeveel er echt gesimuleerd wordt. |
 | simload.js | 52 | Load-adaptive simulation: while adaptive quality reports CPU-bound frames (gfxprofile.js cpuLevel 1-2) the city thins out: fewer spawned cars, cyclists and w... |
@@ -1925,7 +1939,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | terraincache.js | 225 | The baked terrain ground (a build artefact, scripts/world/bake_terrain.mjs). |
 | terrainlift.js | 43 | What stands on the relief rides up with it (#269, ?terrain). |
 | terrainmerge.js | 32 | The terrain tiles (terrain3d.js terrainArrays: square tiles of TERRAIN_TILE_M that share one vertex buffer) joined in coarse cells: each tile is its own mesh... |
-| terrainraster.js | 97 | The terrain height raster per tile (docs/PROVINCIE-PLAN.md 2.7, 2.11): AHN DTM (CC0) resampled to a coarse grid, heights in cm relative to the tile's street ... |
+| terrainraster.js | 109 | The terrain height raster per tile (docs/PROVINCIE-PLAN.md 2.7, 2.11): AHN DTM (CC0) resampled to a coarse grid, heights in cm relative to the tile's street ... |
 | terrainrelief3d.js | 114 | The ground of ?terrain (#269): where the AHN relief stands above the flat ground (a dyke, a wierde, a hill, the old city's mound), a patch of terrain rises f... |
 | terugkeer.js | 111 | Terugkeerscène (#986 #987): komt de speler terug in een opgeslagen spel (Doorgaan), dan speelt er in de flat een korte, overslaanbare vignet van Tammo en Tes... |
 | terugkeerrun.js | 105 | Terugkeerscène (#986 #987), het afspelen: na het laden van een opgeslagen spel (Doorgaan) wacht dit op een rustig moment en speelt dan één korte flat-vignet ... |
@@ -2068,7 +2082,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle/roadfit.js | 142 | Past een auto tussen de gebouwen en door het water? (#1047, docs/VERKEER-AUDIT-21-11.md) De verkeers-AI mocht elke weg op die breed genoeg was (canUseRoad). |
 | vehicle/rollenbank.js | 60 | De rollenbank van Henk (golf5-h3-racen): drie gemeten cijfers uit de echte afstelling van de speler, zonder testbaan: 0-100 km/u, topsnelheid en de remweg va... |
 | vehicle/shotreact.js | 34 | Het verkeer merkt een schot of een knal (golf5-h5, audit npc-verkeer 4). |
-| vehicle/traffic.js | 1439 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
+| vehicle/traffic.js | 1441 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
 | vehicle/trafficstuck.js | 32 | Wanneer mag een vastzittend AI-voertuig uit de wereld (#1047, docs/VERKEER-AUDIT-21-11.md)? Een auto die lang tegen een obstakel staat, steeds op een doodlop... |
 | vehicle/trailer.js | 95 | De aanhangerhoek van de gelede bus (#497), uit vehicle.js gehaald: de afstandssampled trail, de oplegger-relatie en de pose van de achterunit. |
 | vehicle/tuning.js | 145 | De prestatie-afstelling van de speler (#497), uit vehicle.js gehaald: de snelheden, acceleratie, remkracht, rolweerstand en de draaisnelheid per voertuigsoort. |

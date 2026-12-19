@@ -9,6 +9,7 @@
 // de zaak van wildlife.js (runOverAnimal), niet van dit plan.
 
 import { mulberry32 } from './rng.js';
+import { kernelFlee } from './simkernelbridge.js';
 
 // habitat: waar op de tegel het dier staat (weide | water | kust | wad | dijk | stad).
 // density: dieren per tegel (1 tegel = TILE_M breed) in de eigen habitat, vóór de streekfactor.
@@ -99,6 +100,8 @@ export function capByBudget(groups, px, py, quality = 'hoog') {
 export function fleeFrom(kind, ax, ay, mover) {
   const sp = SPECIES[kind];
   if (!sp || !mover) return null;
+  const kf = kernelFlee(sp.flee, sp.speed, ax, ay, mover); // sim-kern (#1460): dezelfde rekenregel op getallen; undefined = de kern is uit
+  if (kf !== undefined) return kf ? { ux: kf.ux, uy: kf.uy, speed: kf.speed, move: sp.move } : null;
   const dx = ax - mover.x, dy = ay - mover.y;
   const d = Math.hypot(dx, dy);
   const moving = (mover.speed || 0) > 0.5;

@@ -9,6 +9,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { vcMaterial, markShared } from './pixelart3d.js';
 import { bakeModularPose, modularReady } from './modularpeople.js';
 import { lodDistances } from './lodregistry.js';
+import { kernelMatrix } from './simkernelbridge.js';
 
 // vanaf hier een verre loper (net voorbij de tweede LOD-grens van de soort person, 60 m bij Ultra); dichterbij weer een gehuide mens
 export const FAR_CROWD_FROM = lodDistances('person')[1] + 15;
@@ -45,9 +46,12 @@ export function createFarCrowd(scene) {
       const r = female ? 1 : 0, v = (seed >>> 0) % VARIANTS, f = (Math.floor(t * 2 + (seed % 97) / 97 * 2) & 1);
       const slot = (r * VARIANTS + v) * 2 + f;
       if (counts[slot] >= CAP) return false;
+      const im = meshes[r][v][f], at = counts[slot]++;
+      // sim-kern (#1460): de matrix rechtstreeks in de instantiearray (geen Quaternion en Matrix4 per voetganger); terugval op THREE
+      if (kernelMatrix(im.instanceMatrix.array, at, x, z, y, angle, 1)) return true;
       _q.setFromAxisAngle(_up, -angle);
       _m.compose(_p.set(x, z, y), _q, _s);
-      meshes[r][v][f].setMatrixAt(counts[slot]++, _m);
+      im.setMatrixAt(at, _m);
       return true;
     },
     end(time) {

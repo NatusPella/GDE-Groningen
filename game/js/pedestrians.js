@@ -30,6 +30,7 @@ import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
 import { straightBlocked, grabApplies, applyGrab } from './police/copfoot.js';
+import { kernelDodge } from './simkernelbridge.js';
 import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots, residentRoster } from './pedroutes.js';
 import { sorryPlan, sorryReply } from './praatterug.js'; // golf4-g2: praten met voorbijgangers en sorry zeggen tegen een bellende getuige
 import { noteMoney } from './finance.js';
@@ -1438,6 +1439,8 @@ function steerClear(map, ped, angle) {
 // along step aside, so pulling away from a stop doesn't mow down whoever
 // strolls past the bumper. Returns the heading to step to, or null.
 function dodgePlayerVehicle(ped, v) {
+  const kd = kernelDodge(ped, v); // sim-kern (#1460): dezelfde formule op getallen; undefined = de kern is uit
+  if (kd !== undefined) return kd;
   const fx = Math.cos(v.angle), fy = Math.sin(v.angle);
   const dx = ped.x - v.x, dy = ped.y - v.y;
   const fwd = dx * fx + dy * fy, lat = dy * fx - dx * fy;

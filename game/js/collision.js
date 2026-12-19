@@ -14,6 +14,7 @@ import { pushOutOfWaterObstacles } from './waterindex.js';
 import { passagesOf, nearestCorridor, inPassage } from './passages.js';
 import { rectDist, clampToRect, inDoorway } from './museumplan.js';
 import { nearestOpenEdge } from './openair.js';
+import { simKernelOn, kernelRingQuery } from './simkernelbridge.js'; // sim-kern (#1460): de randzoektocht op platte arrays, met terugval op de lus hieronder
 
 export { passagesOf, inPassage };
 
@@ -56,13 +57,16 @@ export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = fa
         if (wk) { x = wk[0]; y = wk[1]; continue; }
       }
       const pts = b.pts;
-      let bestDist2 = Infinity, bestX = 0, bestY = 0, bestI = 0;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const cp = closestPointOnSegment(x, y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
-        if (cp.dist2 < bestDist2) { bestDist2 = cp.dist2; bestX = cp.x; bestY = cp.y; bestI = i; }
+      let bestDist2 = Infinity, bestX = 0, bestY = 0, bestI = 0, inside;
+      const kq = simKernelOn() ? kernelRingQuery(pts, x, y) : null;
+      if (kq) { bestDist2 = kq.d2; bestX = kq.x; bestY = kq.y; bestI = kq.i; inside = kq.inside; } else {
+        for (let i = 0; i < pts.length - 1; i++) {
+          const cp = closestPointOnSegment(x, y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+          if (cp.dist2 < bestDist2) { bestDist2 = cp.dist2; bestX = cp.x; bestY = cp.y; bestI = i; }
+        }
+        inside = pointInPolygon(x, y, pts);
       }
       let d = Math.sqrt(bestDist2);
-      const inside = pointInPolygon(x, y, pts);
       if (!inside && d >= radius) continue;
       // open air inside the outline (the museum's courts, openair.js): a walker there is held off the court's own walls and is
       // not a building case at all; in the solid ring around a court the court's edge is a way out like the outline is
