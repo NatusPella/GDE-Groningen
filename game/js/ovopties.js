@@ -57,6 +57,8 @@ function slice(line, s0, s1) {
 // Buslijnen (prepareLines uit busroutes.js) als reis: lopen naar een halte, een
 // lijn (hooguit één overstap), lopen naar het doel. a, b: [x, y]. opts.walk(a, b)
 // geeft een looproute of null (anders een rechte lijn). null als er geen bus gaat.
+// opts.wacht(line, stopIdx, dir): de wachttijd in s uit de echte dienstregeling (echtedienstlijm.js wachtOpHalte), null = het gemiddelde (BUS_WAIT_S);
+// opts.volgende(line, stopIdx, dir): de regel "Volgende bus 18: 14:27" voor de instaphalte, of null.
 export function busTrip(lines, a, b, opts = {}) {
   if (!Array.isArray(lines) || !lines.length) return null;
   const walk = opts.walk || ((p, q) => [p, q]);
@@ -68,13 +70,15 @@ export function busTrip(lines, a, b, opts = {}) {
   const from = near(a), to = near(b);
   if (!from.length || !to.length) return null;
   const rideS = (l, i0, i1) => Math.abs(l.stops[i1].s - l.stops[i0].s) / CRUISE.bus + Math.abs(i1 - i0) * 9;
+  // de wachttijd op de instaphalte: uit de echte dienstregeling als die er is (en de bus die kant op rijdt), anders het gemiddelde
+  const wacht = (l, i0, i1) => { const w = opts.wacht ? opts.wacht(l, i0, l.stops[i1].s >= l.stops[i0].s ? 1 : -1) : null; return Number.isFinite(w) ? w : BUS_WAIT_S; };
   let best = null;
   const offer = (cost, plan) => { if (!best || cost < best.cost) best = { cost, ...plan }; };
   for (const f of from) {
     for (const t of to) {
       if (f.li !== t.li || f.si === t.si) continue;
       const l = lines[f.li];
-      offer((f.d + t.d) / WALK_V + BUS_WAIT_S + rideS(l, f.si, t.si), { runs: [{ li: f.li, a: f.si, b: t.si }] });
+      offer((f.d + t.d) / WALK_V + wacht(l, f.si, t.si) + rideS(l, f.si, t.si), { runs: [{ li: f.li, a: f.si, b: t.si }] });
     }
   }
   // één overstap: lijn 1 van f naar een halte bij een halte van lijn 2 naar t
@@ -88,7 +92,7 @@ export function busTrip(lines, a, b, opts = {}) {
           const l2 = lines[t.li];
           l2.stops.forEach((s2, i2) => {
             if (i2 === t.si || dist([s1.x, s1.y], [s2.x, s2.y]) > CHANGE_NEAR_M) return;
-            const cost = (f.d + t.d) / WALK_V + BUS_WAIT_S + BUS_CHANGE_S + rideS(l1, f.si, i1) + rideS(l2, i2, t.si);
+            const cost = (f.d + t.d) / WALK_V + wacht(l1, f.si, i1) + BUS_CHANGE_S + rideS(l1, f.si, i1) + rideS(l2, i2, t.si);
             offer(cost, { runs: [{ li: f.li, a: f.si, b: i1 }, { li: t.li, a: i2, b: t.si }] });
           });
         }
@@ -111,7 +115,8 @@ export function busTrip(lines, a, b, opts = {}) {
     const haltes = [];
     for (let i = Math.min(r.a, r.b) + 1; i < Math.max(r.a, r.b); i++) haltes.push({ name: stopName(l, i), d: Math.abs(l.stops[i].s - sa.s) });
     haltes.sort((p, q) => p.d - q.d);
-    legs.push({ kind: 'bus', pts, length: polyLen(pts), label: `${name}: ${na} > ${nb}`, line: name, color, from: na, to: nb, haltes });
+    const volgende = k === 0 && opts.volgende ? opts.volgende(l, r.a, r.b >= r.a ? 1 : -1) : null;   // "Volgende bus 18: 14:27" (echte dienstregeling)
+    legs.push({ kind: 'bus', pts, length: polyLen(pts), label: `${name}: ${na} > ${nb}`, line: name, color, from: na, to: nb, haltes, ...(volgende ? { volgende } : {}) });
     used.push({ name, ref: l.ref || '', color, kind: 'bus' });
     if (k === 0) stops.push({ kind: 'instap', name: na, x: sa.x, y: sa.y });
     if (k < best.runs.length - 1) { stops.push({ kind: 'overstap', name: nb, x: sb.x, y: sb.y }); changes.push(nb); }
@@ -155,6 +160,8 @@ function optionFrom(id, route, extra = {}) {
     id, ride: id !== 'auto', label: MODE_LABEL[id], length: route.length,
     etaS: Math.round(route.etaS), transfers: (route.changes || []).length,
     price: 0, lines, stops: route.stops || [], legs: route.legs || [], pts: route.pts || [],
+    // "Volgende bus 18: 14:27" uit de echte dienstregeling (busTrip opts.volgende): alleen als er een bus rijdt
+    ...((route.legs || []).find((l) => l.volgende) ? { volgende: route.legs.find((l) => l.volgende).volgende } : {}),
     ...extra,
   };
 }
@@ -209,5 +216,6 @@ export function optieRegel(o) {
   if (o.transfers) parts.push(o.transfers === 1 ? '1 overstap' : `${o.transfers} overstappen`);
   if (o.price) parts.push(`€${o.price}`);
   parts.push(o.eta || etaText(o.etaS));
+  if (o.volgende) parts.push(o.volgende);
   return parts.join(' · ');
 }

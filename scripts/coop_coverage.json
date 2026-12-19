@@ -1352,7 +1352,8 @@
     "treinrijders",
     "gastcabine",
     "buscoop",
-    "ambienttrains"
+    "ambienttrains",
+    "echtedienst*"
    ],
    "eigenaar": "wereld",
    "gast": "Een gast rijdt mee als passagier of conducteur; het vertrekbord is lokaal en leest een openbare feed; elke speler start de treindienst zelf (host of gast, #1584) en is dan de machinist met eigen dienststaat, cabine en loon; meerdere machinisten tegelijk.",
@@ -1585,7 +1586,8 @@
     "fleetdata",
     "crowd*",
     "swimmers3d",
-    "ritwarm"
+    "ritwarm",
+    "drukte"
    ],
    "eigenaar": "wereld",
    "gast": "De wereld wordt geladen en gesimuleerd rond elke groep spelers (foci); een gast ziet dezelfde NPC's uit de snapshots. De decoderworker bereidt de rijdozen en watertweelingen van elke gestreamde tegel voor (workers/tileprep.js); elke speler streamt zijn eigen tegels op hetzelfde pad en er gaat niets over het net.",

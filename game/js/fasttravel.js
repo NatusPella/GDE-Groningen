@@ -61,7 +61,7 @@ export function destinationRow(place, optie, { gast = false } = {}) {
   const prijs = optie && optie.price > 0 ? optie.price : 0;
   const lijn = optie && optie.lines && optie.lines.length ? [...new Set(optie.lines.map((l) => l.name).filter(Boolean))].join(' + ') : '';
   const over = optie && optie.transfers ? (optie.transfers === 1 ? '1 overstap' : `${optie.transfers} overstappen`) : '';
-  const delen = [lijn, over, optie && optie.eta ? optie.eta : ''].filter(Boolean);
+  const delen = [lijn, over, optie && optie.eta ? optie.eta : '', optie && optie.volgende ? optie.volgende : ''].filter(Boolean);
   if (gast) delen.push('alleen jij');
   return { id: place.id, label: place.name, desc: delen.join(' · '), price: prijs, afford: !optie || optie.afford !== false, blokkade: (optie && optie.blokkade) || '' };
 }

@@ -14,6 +14,8 @@ const STOP_NAMES = ['Kerkpad', 'Molenlaan', 'Dorpsstraat', 'Het Hoogeland', 'Zij
 
 // verzonnen haltenaam: stabiel per lijn en volgnummer
 export function stopName(line, i) {
+  const echt = line.echteNamen && line.echteNamen[i];   // de echte haltenaam uit de dienstregeling (echtedienstlijm.js), anders de verzonnen naam
+  if (echt) return echt;
   const s = String(line.ref || line.id || '');
   let h = 7;
   for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) >>> 0;

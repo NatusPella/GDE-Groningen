@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2494 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2497 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -242,7 +242,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | busbron.js | 81 | De bron van de bussen, in woorden (#922, live bussen als USP): zijn de bussen op de kaart echt (Live), of rijden ze het rooster van het spel (Rooster, de eig... |
 | buscoop.js | 118 | Samen een bus rijden (#444, coöp): rollen, wie er deelneemt aan de dienst, kaartjes valideren en de beloning per halte. |
 | busdienstplan.js | 49 | De dienstplanner van de buschauffeur (#1631, G14): bij de halte staat per dienst wat je kunt verwachten, zodat je kiest in plaats van gokt. |
-| bushalte.js | 245 | Bushaltes in de wereld en een busdienst starten bij elke halte (#985, eigenaarsfeedback 20-11). |
+| bushalte.js | 249 | Bushaltes in de wereld en een busdienst starten bij elke halte (#985, eigenaarsfeedback 20-11). |
 | business.js | 372 | Bedrijven in Bezit (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md hoofdstuk 3, 6 en 8): het pand-model (bedrijfstype uit pandsoort en winkelplek), de prijs,... |
 | businessexclusion.js | 126 | Wat in Bezit niet te koop is (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md 6.1): de uitsluitlijst met een reden in het Nederlands ("Niet te koop: ..."), no... |
 | businesssatisfaction.js | 101 | Klanttevredenheid van een winkel in Bezit (#1102, besluit eigenaar 19-12). |
@@ -254,7 +254,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | busmelding.js | 30 | De rustige HUD-melding bij de eerste live bus (#922): "Live bus: lijn 3 rijdt hier nu echt, richting ...". |
 | busride.js | 285 | Een lijnrit als toestandsmachine (#15): de bus volgt een busroutes.js-lijn langs de haltes volgens de dienstregeling van busservice.js. |
 | busroutes.js | 311 | Buslijnen als routemodel (#80): een lijn is een gekettinkte polylijn met haltes op boogafstand, en een rit (runner) die er heen en weer of rond overheen gaat. |
-| busservice.js | 102 | Bus-sim bovenop busroutes.js (#15): dienstregeling, punctualiteit, in- en uitstappen en de score van een rit. |
+| busservice.js | 104 | Bus-sim bovenop busroutes.js (#15): dienstregeling, punctualiteit, in- en uitstappen en de score van een rit. |
 | busstatus.js | 69 | De HUD-stand van de bus-bijbaan, stadsbus lijn 3 (#985): puur, geen DOM en geen THREE (scripts/bushud_test.mjs). |
 | busstop.js | 105 | Halteren van een lijnbus in het verkeer (wens eigenaar 23-11): afremmen, aan de stoeprand bij de halte stoppen, deuren open, wachten, knipperen en weer invoe... |
 | busvoorval.js | 31 | Voorvallen in de bus (#1631, mensen in het OV): af en toe gebeurt er bij een halte iets kleins in de bus, zodat de lijn leeft. |
@@ -471,7 +471,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | countryside.js | 1408 | - |
 | countrysigns.js | 136 | Blue Dutch road signs for the Ommelanden: place-name boards at the village ends and direction blades (name, km, arrow) at junctions. |
 | countrywalls.js | 146 | Hedges and fences of the Ommeland fields as low walls: line segments with a height, registered per prop tile by countryside.js while the tile is loaded. |
-| credits.js | 131 | Third-party credits and the parody disclaimer, shown in the pause menu's Over section, the old start screen (QA/trailer) and after the ending. |
+| credits.js | 133 | Third-party credits and the parody disclaimer, shown in the pause menu's Over section, the old start screen (QA/trailer) and after the ending. |
 | creditsstats.js | 76 | De cijfers van de speler in de aftiteling (bijbel 28-11, deel 01 §4.8). |
 | crewroles.js | 70 | Roles tied to the screen and the vehicle (#1375, #1376, #1377): what a crew member may do, which seat he takes, what the Dienstkaart says to him, and what th... |
 | crime.js | 108 | Small offences build up "heat" before they cost a wanted star: one bump into a patrol car or one pedestrian knocked over out of sight of the police is forgiv... |
@@ -572,6 +572,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | driftrotondes.js | 39 | Driftzones buiten de stad (#1629): kies uit de rotondes van de gebouwde wereld (wegen met `roundabout`) de ruime rotondes buiten de ring van de stad, zodat e... |
 | driftzone.js | 337 | Drift zones: three big roundabouts where drifting counts. |
 | driverrule.js | 39 | Wie zit er achter het stuur van een rijdend NPC-voertuig, en tot welke afstand tekent de scene hem (bug "quad rijdt zonder bestuurder"). |
+| drukte.js | 172 | Echte drukte (docs/ECHTE-DATA-VERKEER.md): het uurverloop van auto's, fietsers en voetgangers uit open telgegevens, per wegklasse en per weekdag, en een druk... |
 | drunk.js | 170 | Tipsy after the kroegentocht: world.drunk (0..1) rises at each pub and wears off a couple of minutes later (a respawn sobers you up at once). |
 | ds-galerij.js | 75 | Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. |
 | dsbutton.js | 47 | Toets in de knop (DS3, 21-11): een knop met een toets of controllerknop toont die als keycap-glyph BINNEN de knop, nooit als losse hint ernaast. |
@@ -581,6 +582,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | duikvondsten.js | 49 | Duikvondsten (#1578, #1637): onder water een bodemvondst of een opgeduikt wrak oppakken door erover heen te zwemmen. |
 | eatery3d.js | 88 | De horecazaken van de wereld (game/horecazaken.json): uithangbord met de verzonnen naam, luifel, deur, ramen die 's avonds gloeien, menubord en een terras me... |
 | eaterymesh.js | 80 | De geometrie van de horecazaken als platte arrays (geen THREE, geen DOM): uithangbord met de verzonnen naam, luifel, deur, ramen, menubord en terras voor elk... |
+| echtedienst.js | 303 | De echte dienstregeling van bussen en treinen in en rond Groningen, offline (docs/ECHTE-DATA-VERKEER.md). |
+| echtedienstlijm.js | 83 | De lijm tussen de echte dienstregeling (echtedienst.js, puur) en de wereld: de speltijd, de lijnen van de wereld en de plekken waar het spel de dienstregelin... |
 | echteplekken.js | 182 | De echte plekken van padelbanen en golfbanen / Pitch & Putt (#174): game/echteplekken.json, geschreven door scripts/world/echteplekken.py uit de OSM-provinci... |
 | economy.js | 205 | Shared economy numbers and formulas (docs/verhaal/nieuw/00-OVERZICHT.md: money must never be the thing that stops the story). |
 | edgeclasses.js | 96 | De ene tabel van de randen rond percelen en weilanden (#1092, docs/PERCEELRANDEN-21-11.md): randklasse -> bron in de kaartdata, geometrie, hoogte, collision ... |
@@ -1129,7 +1132,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machineshare.js | 98 | Machines delen en overdragen (Farming: maatschap en samen werken aan één veld). |
 | machinist.js | 312 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 541 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1963 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1974 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1374,7 +1377,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | ovhintlive.js | 108 | De levende kant van de OV-/taxihint (#1091): leest de wereld, houdt de stand per apparaat bij (gde-ovhint-v1) en toont de hint als kaart met de naam van het ... |
 | ovkaart.js | 59 | Lijnweergave voor de kaart bij het kiezen van een bestemming (#97). |
 | ovmissie.js | 154 | OV-missies per halte en per station (#985, eigenaarsfeedback 20-11): bij elke bushalte kan de speler een busdienst starten en bij elk station met perron een ... |
-| ovopties.js | 214 | Reisopties bij een bestemming (#97): per vervoerswijze de route, de reistijd, de prijs en de lijnen. |
+| ovopties.js | 222 | Reisopties bij een bestemming (#97): per vervoerswijze de route, de reistijd, de prijs en de lijnen. |
 | ownedvehicles.js | 1020 | Owned vehicles ("Mijn voertuigen"): the red Fjord Escapade plus everything bought at Ome Harm Occasions / Trap & Toeter (the bought collection itself lives i... |
 | padcombo.js | 67 | Controller-combinaties (besluit 14, 13-12): LT + A herhaalt je laatste actie en LT + Y wisselt snel van voertuig. |
 | paddepoel3d.js | 516 | Winkelcentrum Paddepoel, the covered shopping centre across the Pleiadenlaan from the House of Groningen (home.js, home3d.js). |
@@ -1613,7 +1616,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | regions.js | 352 | The province and what lies round it, for the full map, the minimap and the HUD: which region a point is in (Groningen, Friesland, Drenthe, Duitsland, Waddenz... |
 | reisbeats.js | 48 | The travel beats of the new story arc (#97, 08-IMPLEMENTATION): per step that follows a jump (> 6.5 km), where it goes, how far, how you can ride along and w... |
 | reishandeling.js | 56 | Een reisstap eindigt met een kleine handeling (fun-audit #1597): na de aankomst en het gesprek doet de speler zelf iets kleins op de plek (de dozen naar binn... |
-| reiskaart.js | 122 | Reisopties op de kaart (#97): de dunne laag tussen de wereld en de pure modules ovopties.js / ovkaart.js. |
+| reiskaart.js | 128 | Reisopties op de kaart (#97): de dunne laag tussen de wereld en de pure modules ovopties.js / ovkaart.js. |
 | reiskeuze.js | 90 | The choice at a travel beat (#97): ride along, drive yourself or skip. |
 | reispanel.js | 113 | The travel prompt (#97): the choice at a travel beat with the ways of getting to the next step. |
 | reisrit.js | 442 | De reisscène bij meerijden (#97): een korte, overslaanbare rit in plaats van een leeg wachtscherm. |
@@ -2077,7 +2080,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streetlife.js | 479 | Open-wereldleven, batch 1: the people on foot and what you can do with them. |
 | streetlife3d.js | 163 | Models for the street life (streetlifedata.js): what walkers carry (a sofa, a mattress, a plant, a bundle of De Reep), Bernhard's cart and the crate and cup ... |
 | streetlifedata.js | 333 | Open-wereldleven, batch 1: the pure rules behind the ambient street life. |
-| streetpopulation.js | 56 | Straatbevolking en de foutmelding van het beeld: de voetgangers op peil houden, het verkeer uitdunnen op een trage machine en één zichtbare foutmelding per s... |
+| streetpopulation.js | 58 | Straatbevolking en de foutmelding van het beeld: de voetgangers op peil houden, het verkeer uitdunnen op een trage machine en één zichtbare foutmelding per s... |
 | streetsigns.js | 224 | Street names at both ends of every named road way (OSM splits streets at junctions, so way ends are almost always corners). |
 | studentenfiets.js | 49 | Studentenfietsen (#402): niet elke fiets is nieuw. |
 | stuntavond.js | 311 | H3 "Iets met de Grote Markt": a summer stunt evening for Jelmer's stream, nobody gets hurt. |
@@ -2157,7 +2160,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | trafficlaw.js | 189 | Roads that are not for you (roadaccess.js): walking or cycling on the motorway and the ring, a car on a cycle path or a footway, a bike on a footway. |
 | trafficlights.js | 944 | - |
 | trafficreact.js | 158 | Het verkeer reageert op hoe een speler rijdt (#1315, epic Levende stad): wie vlak voor een auto invoegt krijgt een toeter, wie op de verkeerde weghelft op ee... |
-| trafficrhythm.js | 66 | Verkeer waar het hoort (G44, #1499, besluit eigenaar 11-12): druk op de ring en de uitvalswegen, in de binnenstad vooral fietsers, 's nachts rustig. |
+| trafficrhythm.js | 85 | Verkeer waar het hoort (G44, #1499, besluit eigenaar 11-12): druk op de ring en de uitvalswegen, in de binnenstad vooral fietsers, 's nachts rustig. |
 | trafficyield.js | 88 | Wat AI-verkeer van voetgangers en sirenes moet weten (zebra's, uitwijken voor hulpdiensten): leaf-module, zodat vehicle.js geen cyclus met pedroutes.js en em... |
 | trailer.js | 2650 | Trailer mode: "GDE Groningen - Een zomer in Grunn" (shot list in docs/verhaal/E-trailer.md), one list of staged shots through Grunn, played three ways: bench... |
 | trailerplan.js | 176 | The montage of the two script cuts (docs/verhaal/nieuw/TRAILER-SCRIPT.md, #159): 'teaser' (40 s, also made vertical) and 'hoofd' (90 s). |
@@ -2249,7 +2252,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle.js | 2514 | - |
 | vehicle/boatspots.js | 300 | Waar mag een boot staan of varen? (#boot-spawn 21-11) Eén centrale regel voor ALLE bootspawns: een boot hoort aan een kade, steiger of haven, of op echt beva... |
 | vehicle/boatwater.js | 496 | De boten: spawnen op het water, varen (wandel, vaarnet, voorrang) en aanleggen (#497). |
-| vehicle/buspop.js | 178 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |
+| vehicle/buspop.js | 194 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |
 | vehicle/busstopai.js | 58 | Lijm tussen de verkeers-AI (traffic.js) en het halteren van een lijnbus (busstop.js, wens eigenaar 23-11). |
 | vehicle/ditchsweep.js | 57 | A ditch is a trap for a car, not a line it can skip (owner: "sommige sloten kan de auto soms overheen rijden"). |
 | vehicle/enter.js | 124 | #497: de instap- en vindregels van vehicle.js, als eigen pure module. |

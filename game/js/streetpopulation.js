@@ -43,13 +43,15 @@ export function thinTraffic(world) {
 }
 const PED_DESPAWN_DIST = 150;
 
-export function maintainPedestrians(world) {
+// factor: het deel van PED_TARGET dat er nu hoort (drukte.js, via trafficrhythm.js pedTargetFactor; nooit boven 1, bodem 8)
+export function maintainPedestrians(world, factor = 1) {
   // in a cutscene the street life fills round the camera's view, not round the hidden player (#157)
   const f = world.cameraOverride && world.streamFocus ? world.streamFocus : hoofdspeler(world);
   world.pedestrians = world.pedestrians.filter((p) => pedStaysNear(world, p, f, PED_DESPAWN_DIST));
-  if (world.pedestrians.length < PED_TARGET) {
+  const doel = factor >= 1 ? PED_TARGET : Math.max(8, Math.round(PED_TARGET * Math.max(0, factor)));
+  if (world.pedestrians.length < doel) {
     world.pedestrians.push(...spawnPedestriansNear(
-      world.map, f.x, f.y, PED_TARGET - world.pedestrians.length, Math.random
+      world.map, f.x, f.y, doel - world.pedestrians.length, Math.random
     ));
   }
 }

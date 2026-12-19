@@ -125,7 +125,7 @@ import { tryUitkijk } from './inbraakuitkijklive.js'; // #1401: H bij een inbraa
 import { tryPraatTerug, maybeTalkTip } from './praatteruglive.js'; // golf4-g2: toets 0 groet of spreekt een voorbijganger aan
 import { bikeBoost, hourOf } from './streetlifedata.js';
 import { wijkProfileAt } from './trafficfleet.js';
-import { carTargetFactor, bikeTargetFactor, CENTRE_BIKE_EXTRA } from './trafficrhythm.js'; // G44: verkeer waar het hoort, 's nachts rustig
+import { carTargetFactor, bikeTargetFactor, pedTargetFactor, CENTRE_BIKE_EXTRA } from './trafficrhythm.js'; // G44: verkeer waar het hoort, 's nachts rustig
 import { simStreekAt } from './streekat.js'; // G46: dorp en platteland met hun eigen dichtheid (simlagen.js)
 import { motorTarget } from './motortraffic.js';
 import { updateParkingLots3D } from './parkinglots3d.js';
@@ -341,11 +341,15 @@ import { shopSignKind } from './shopsigns3d.js';
 import { loadBusLines } from './busroutes.js';
 import { markeerLijnVanDries } from './vervoer.js';
 import { setBusLines, attachToNearestRoad, getBusLines, setLiveBussen } from './vehicle.js';
+import { setBusDienst } from './vehicle/buspop.js';
 import { maakBusLive, testBron } from './buslive.js';
 import { createTrainLive } from './trainlive.js';
 import { createServiceSource } from './trainservice.js';
 import { laadRooster as laadTreinRooster, codesUit as treinCodes, dayTypeOf as treinDagsoort } from './trainschedule.js';
 import { weekdayOf } from './calendar.js';
+import { laadDienstregeling } from './echtedienst.js'; // de echte dienstregeling (GTFS, offline): bussen op hun tijd, haltenamen, planner (?perfoff=dienstregeling)
+import { zetDagBron, busDienstBron } from './echtedienstlijm.js';
+import { laadDrukte, isVakantie } from './drukte.js'; // echte drukte (NDW/RWS-telgegevens), ?perfoff=drukte
 import { tikBusMelding } from './busmelding.js'; // de rustige melding bij de eerste live bus (#922)
 import { stapSlaOver } from './simlagen.js';
 import { getSimBridge, setSimCarAttach } from './simbridge.js';
@@ -455,6 +459,13 @@ function tikUpdateMelding(world) {
 // De treinen in de wereld volgen hetzelfde rooster als het bord (trainservice.js, railway.js planTreinDienst): de plek komt uit de spelklok. In Samen
 // spelen rekent iedereen zonder live vertraging, zodat host en gasten dezelfde treinen op dezelfde plek zien (de vertraging komt uit een eigen opvraag).
 const treinDagsoortVan = (w) => treinDagsoort(weekdayOf(calendarToday(w)));
+// Echte drukte (drukte.js, docs/ECHTE-DATA-VERKEER.md): het uurverloop uit telgegevens per weekdag, met schoolvakantie. Alleen de spelklok en de speldag tellen
+// (een gast leest de dag van de gezamenlijke klok, coopDag), dus iedereen ziet dezelfde drukte; geen bericht erbij. ?perfoff=drukte zet het uit.
+laadDrukte();
+laadDienstregeling();      // zacht: zonder bestand rijden de bussen hun eigen dienst
+zetDagBron(calendarToday);
+setBusDienst(busDienstBron);
+const echtDrukte = (w) => { const d = Number.isInteger(w.coopDag) ? w.coopDag : calendarToday(w); return { weekdag: weekdayOf(d), vakantie: isVakantie(d) }; };
 const treinLiveStand = (w) => (w && w.coopRole ? null : treinLive.bron.vertragingen());
 const treinDienstBron = createServiceSource({ rooster: () => treinRooster, routes: getRoutes, dagsoort: treinDagsoortVan, klok: (w) => w.clock || 0, stand: treinLiveStand, opties: treinDienstOpties });
 setTreinDienst(treinDienstBron);
@@ -1688,14 +1699,14 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
         // G44 (#1499): het uur en de binnenstad (trafficrhythm.js, nooit boven het oude doel); lage fps schaalt verder terug (scaledTarget)
         const hp0 = hoofdspeler(world), inCentre0 = Math.hypot(hp0.x - CITY_CENTRE.x, hp0.y - CITY_CENTRE.y) < CITY_CENTRE.r;
         const sa0 = simStreekAt(world.map, hp0.x, hp0.y); // G46: in een dorp of op het platteland de dichtheid van simlagen.js (nooit boven het oude doel)
-        const rf = carTargetFactor(hourOf(world), sa0.key, world.weather && world.weather.wet, inCentre0, sa0.streek);
+        const rf = carTargetFactor(hourOf(world), sa0.key, world.weather && world.weather.wet, inCentre0, sa0.streek, echtDrukte(world));
         manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa * rf), inCentre: inCentre0 });
         probe.mark('pop-traffic');
       } else if (slot === 'bikes') {
         // the centre is full of bikes: eight more cyclists while you are in it
         const inCentre = Math.hypot(hoofdspeler(world).x - CITY_CENTRE.x, hoofdspeler(world).y - CITY_CENTRE.y) < CITY_CENTRE.r;
         const rush = bikeBoost(wijkProfileAt(world.map, hoofdspeler(world).x, hoofdspeler(world).y).key, Math.hypot(hoofdspeler(world).x - CITY_CENTRE.x, hoofdspeler(world).y - CITY_CENTRE.y), hourOf(world));
-        const bf = bikeTargetFactor(hourOf(world), wijkProfileAt(world.map, hoofdspeler(world).x, hoofdspeler(world).y).key, world.weather && world.weather.wet); // G44: de binnenstad vol fietsers, 's nachts minder
+        const bf = bikeTargetFactor(hourOf(world), wijkProfileAt(world.map, hoofdspeler(world).x, hoofdspeler(world).y).key, world.weather && world.weather.wet, echtDrukte(world)); // G44: de binnenstad vol fietsers, 's nachts minder (echte drukte: ook per weekdag)
         manageBikePopulation(world, { target: Math.round((scaledTarget(16) * bf + (inCentre ? scaledTarget(CENTRE_BIKE_EXTRA) * bf : 0) + (rush ? scaledTarget(rush) : 0)) * MODS.bikes * fa) });
         probe.mark('pop-bikes');
         // live bussen (#395): hooguit één opvraag per minuut, alleen met de instelling aan, nooit in de geautomatiseerde runs (buslive.js)
@@ -1716,7 +1727,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
         probe.mark('pop-boats');
         if (simLevel() || MODS.fading) thinTraffic(world);
       } else if (slot === 'peds') {
-        maintainPedestrians(world);
+        maintainPedestrians(world, pedTargetFactor(hourOf(world), world.weather && world.weather.wet, echtDrukte(world))); // echte drukte: minder voetgangers 's nachts en in het weekend (nooit boven het oude doel)
         probe.mark('pop-peds');
       }
       setSpawnBudget(Infinity);

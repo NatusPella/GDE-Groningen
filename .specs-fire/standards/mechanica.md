@@ -440,6 +440,18 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 
 **Tests.** `vehicle_catalog_test.mjs`, `fleet_distribution_test.mjs`, `scenebudget_test.mjs`, `merkenregister_check.mjs`.
 
+## Echte drukte en dienstregeling (#1460, 19-12)
+
+**Doel.** Het verkeer en het openbaar vervoer volgen echte telgegevens en de echte dienstregeling, zonder dat het spel iets ophaalt (constitutie 4: alles is tijdens de ontwikkeling verwerkt tot twee kleine bestanden).
+
+**Regels.** `drukte(segment, uur, weekdag, { vakantie })` (`game/js/drukte.js`, bestand `game/data/drukte_profielen.json`) geeft 0..1 uit het uurverloop per wegklasse (INWEVA 2024, werkdag en weekend), een drukte-index per bekende weg (INWEVA en de telcijfers van de gemeente Groningen) en een fiets- en voetgangersritme (Utrecht 2016 als stand-in); `trafficrhythm.js` gebruikt het voor het doel van auto's, fietsers en voetgangers en het gewicht van een spawnweg, nooit boven het oude doel, zodat de caps van de prestatienorm leidend blijven. De zomervakantie van regio noord loopt in het spel tot en met dag 3. `game/js/echtedienst.js` (bestand `game/data/dienstregeling_groningen.json`, uit de open GTFS) levert de vertrekken, koppelt echte patronen aan de lijnen van de wereld, geeft de ritten die nu rijden (`buspop.js` zet een bus alleen waar een rit hoort) en de echte haltenamen; de planner en het haltemenu zeggen "Volgende bus 18: 14:27". Beide achter `?perfoff=drukte` en `?perfoff=dienstregeling`. De bussen volgen een dag begin maart 2027 (de stadsdienst staat in de feed alleen tot half maart), de treinen een zomerdag.
+
+**Samen spelen.** Alles volgt de gedeelde speelklok en speldag (een gast: `coopDag`); geen nieuw bericht. De bussen en het verkeer zijn van de wereld van de host, de planner en de borden zijn lokaal. Beloning: geen.
+
+**Bestanden.** `drukte.js`, `echtedienst.js`, `echtedienstlijm.js`, `trafficrhythm.js`, `vehicle/buspop.js`, `busservice.js`, `ovopties.js`, `reiskaart.js`, `bushalte.js`, `scripts/data/gtfs_filter.mjs`, `scripts/data/drukte_build.mjs`; naslag `docs/ECHTE-DATA-VERKEER.md`, `docs/DATA-BRONNEN.md`.
+
+**Tests.** `drukte_test.mjs` (verloop, piekuren, nachtdal, geen NaN, de top-10 tegenover de bron), `echtedienst_test.mjs` (parser, filter, dagtype, snap naar halte, consistentie, de stads- en treinlijnen).
+
 ## Botsklassen van props (golf5-h1, #1460)
 
 **Doel.** Wat je raakt gedraagt zich volgens een klasse, niet volgens een los getal per soort: licht zet je nooit stil, zwaar houdt stand, daartussen breekt het.
