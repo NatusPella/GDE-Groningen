@@ -145,11 +145,12 @@ export function rectsFromOutline(o, box, { cell = 0.5, maxRects = 7, minArea = 1
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) grid[y * nx + x] = inPoly(P, ox + (x + 0.5) * cell, oz + (y + 0.5) * cell) ? 1 : 0;
   const total = grid.reduce((s, v) => s + v, 0);
   const rects = [];
-  let covered = 0;
+  let covered = 0, guard = 0;
   for (let k = 0; k < maxRects; k++) {
     const r = largestRect(grid, nx, ny);
     if (!r || r.area * cell * cell < minArea) break;
     for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) grid[y * nx + x] = 0;
+    if (Math.min(r.x1 - r.x0, r.y1 - r.y0) * cell < 2.5) { k--; if (++guard > 40) break; continue; } // a sliver of the outline (a wall thickness, a step): no building part
     covered += r.area;
     rects.push({ x0: ox + r.x0 * cell, x1: ox + r.x1 * cell, z0: oz + r.y0 * cell, z1: oz + r.y1 * cell, role: 'wing', area: r.area * cell * cell });
   }

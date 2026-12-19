@@ -188,9 +188,11 @@ function churchParams(item, t, box, h) {
     // the plan as a union of rectangles (churchFromRects): when it covers the outline well the kit builds the real plan, not the minimum rectangle
     const rr = rectsFromOutline(item.o, box);
     if (rr && rr.coverage >= 0.8) {
-      p.rects = rr.rects.map((r) => ({ ...r, area: undefined }));
+      const nave = rr.rects.find((r) => r.role === 'nave'), cz = (nave.z0 + nave.z1) / 2;
+      // the kit frame is centred on the nave across (the detail of provincekits.js hangs on z = +-half the nave width)
+      p.rects = rr.rects.map((r) => ({ ...r, z0: r.z0 - cz, z1: r.z1 - cz, area: undefined }));
+      p.x = box.x - cz * Math.sin(box.angle); p.y = box.y + cz * Math.cos(box.angle);
       p.ends = { lo: null, hi: null };
-      const nave = rr.rects.find((r) => r.role === 'nave');
       p.ends.lo = endShape(item.o, box, nave, -1); p.ends.hi = endShape(item.o, box, nave, 1);
       p.angle = box.angle; // the rectangles are in the outline box's frame: no half turn
       p.wid = clamp(nave.z1 - nave.z0, 6, 24);
