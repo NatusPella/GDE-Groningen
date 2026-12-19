@@ -40,7 +40,7 @@ export const ZIJ_GEBIED2_PLEKKEN = {
 const at = (key, d = [0, 0]) => ({ ll: [ZIJ_GEBIED2_PLEKKEN[key][0] + d[0], ZIJ_GEBIED2_PLEKKEN[key][1] + d[1]], snap: 'walk' });
 const lm = (name, off) => ({ landmark: name, off, snap: 'walk' });
 
-export const ZIJ_GEBIED2_BRON = [
+const ZIJ_GEBIED2_BRON = [
   // ---- de stad: het grootste dorp van het noorden ----
   zij({
     mid: 'stkaasweger', label: 'De weegschaal van de kaaskraam', plek: lm('Vismarkt', [-25, -10]),

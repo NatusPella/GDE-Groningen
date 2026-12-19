@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Zijverhalen (#1383, #1384): twee nieuwe bogen van zes zijverhalen, in de stad (kaaskraam op de Vismarkt, woonboot aan de Noorderhaven, spandoek bij de Euroborg, zonnewijzer in de Prinsentuin, straatfeest in het Blauwe Dorp, rondleiding op de Grote Markt) en in het Westerkwartier en Gorecht (kruidentuin in Aduard, toerclub bij Zuidhorn, molen in Marum, zeilles bij Noordlaren, courgette in Glimmen, vlieger bij Kardinge), elk met een omkering, een hart, een ding voor de verzameling en een bericht van de bijfiguur. Samen spelen: van de wereld, wie meedoet krijgt het ding en de beloning in zijn eigen save; tekst zonder stem (nog niet in beeld bekeken).
+- Verhaal (#1383, #1384): vier nieuwe kan-stappen met een scène en een nieuw bijfiguur: de voortuinen van Haren en het zomercarnaval van Grijpskerk (H7), de Straatkrant van de Oosterparkwijk en het emmertje van de beiaardier aan de Martinitoren (H10). Per speler, zonder beloning; de regels staan als ondertitel klaar voor de stemronde (nog niet in beeld bekeken).
+- Gebabbel (#1383, #1384): twaalf nieuwe opgevangen gesprekken in de stad en het Westerkwartier die naar de nieuwe zijverhalen verwijzen.
+
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).

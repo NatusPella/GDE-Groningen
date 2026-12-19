@@ -23,6 +23,15 @@ Daarnaast het **bericht** (`bericht`: van en tekst): een korte "Ik bel je nog" v
 
 De missie is van de wereld (wie het spel opende). Wie meedoet (J bij Meedoen) krijgt omkering, hart, ding en bericht in zijn eigen spel en in zijn eigen verzameling; een gast die alleen kijkt krijgt niets. Valt iemand weg of sluit hij later aan, dan verandert er niets aan wat al is toegekend. Niets gaat over het net.
 
+## Bogen per gebied (gebied 2, 19-12, #1383 en #1384)
+
+Een gebied krijgt een boog van vijf tot acht zijverhalen die elk op zichzelf staan (een poort, geen muur): de boog zit in de toon en in de verzameling, niet in een volgorde. De eerste twee bogen staan in `game/js/missionsdata_zij_gebied2.js` (stof) en `game/js/zijdingen_gebied2.js` (omkering, hart, ding, bericht), met een dossier per bijfiguur in `game/js/characterdossiers_gebied2.js`:
+
+- **De stad, het grootste dorp van het noorden** (voorvoegsel `st`): de kaaskraam op de Vismarkt, de woonboot aan de Noorderhaven, het spandoek bij de Euroborg, de zonnewijzer in de Prinsentuin, het straatfeest in het Blauwe Dorp en de rondleiding op de Grote Markt. Steeds iemand die groot doet en klein blijkt te zorgen.
+- **Het Westerkwartier en Gorecht, groen, rustig, vol gekheid** (voorvoegsel `wk`): de kruidentuin van Aduard, de toerclub bij Zuidhorn, de molen van Marum, de zeilles bij Noordlaren, de courgette in Glimmen en de vlieger bij Kardinge. Steeds een dorpse gekheid met iemand eronder om wie het eigenlijk gaat.
+
+Elke boog heeft minstens drie soorten dingen; het bericht komt van de bijfiguur zelf en is hoogstens 25 woorden. Een nieuwe boog komt in een eigen bestand met een eigen voorvoegsel en wordt in `missions.js`, `missionicons.js` en `zijdingen.js` achteraan toegevoegd (de index staat in de save). Test: `scripts/missionsdata_zij_gebied2_test.mjs`.
+
 ## Nog open (vraagt beeld of een volgende ronde)
 
 - Het bericht komt nu direct; een vervolg met een veld op de kaart ("Ik bel je nog", G7) is niet gebouwd.
