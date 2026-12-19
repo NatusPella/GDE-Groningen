@@ -394,6 +394,22 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
       put({ k: 'hooibaal', x, y, a: rnd() * Math.PI * 2 });
       claim(x, y);
     }
+    // erfsingel (#1353): een hoge windhaag langs drie zijden van het erf, 9 m van de muren; de vierde zijde blijft open als erftoegang; eigen rng
+    const rs = mulberry32(seedOf(box.x, box.y, 41)), open = Math.floor(rs() * 4), hw = box.w / 2 + 9, hl = box.l / 2 + 9;
+    const lijnen = [[hw, -hl, hw, hl], [-hw, -hl, -hw, hl], [-hw, hl, hw, hl], [-hw, -hl, hw, -hl]]; // [u0, v0, u1, v1] per zijde
+    const wereld = (u, v) => [box.x + ca * u - sa * v, box.y + sa * u + ca * v];
+    let nHaag = 0;
+    for (let z = 0; z < 4 && nHaag < 40; z++) {
+      if (z === open) continue;
+      const [u0, v0, u1, v1] = lijnen[z], L = Math.hypot(u1 - u0, v1 - v0), n = Math.max(1, Math.round(L / 4)), len = L / n, langs = z < 2 ? box.a + Math.PI / 2 : box.a;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, [x, y] = wereld(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t);
+        const dx = (u1 - u0) / n / 2, dv = (v1 - v0) / n / 2, e0 = wereld(u0 + (u1 - u0) * t - dx, v0 + (v1 - v0) * t - dv), e1 = wereld(u0 + (u1 - u0) * t + dx, v0 + (v1 - v0) * t + dv);
+        if (rs() < 0.12) continue; // een gat in de singel
+        if (!clear(x, y, { house: 0.8, road: 1.2 }) || !clear(e0[0], e0[1], { house: 0.8, road: 1.2 }) || !clear(e1[0], e1[1], { house: 0.8, road: 1.2 }) || taken(x, y, 1.2)) continue;
+        if (put({ k: 'tuinhaag', x, y, a: langs, s: len / 2, h: 1.5 })) { claim(x, y); nHaag++; }
+      }
+    }
   }
 
   // --- bouwterreinen: een rij bouwhekpanelen om de omtrek (#1694) ------------------------------------------------------------

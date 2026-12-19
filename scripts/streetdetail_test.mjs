@@ -194,9 +194,22 @@ ok(items.length / huizen <= 14, 'hoogstens 14 items per woonhuis gemiddeld', (it
   ok(JSON.stringify(maak([site])) === JSON.stringify(maak([{ pts: rect(200, 300, 30, 20), h: 1, type: 'construction', bounds: null }])), 'zelfde invoer, zelfde panelen');
 }
 
+// erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden, niet in het pand en met een open zijde
+{
+  let hoog = [], nodig = 0;
+  for (let t = 0; t < 40; t++) {
+    const gebouwen = [{ pts: rect(300 + t * 7000, 500, 28, 14), h: 2, type: 'farm', bounds: null }];
+    const uit = detailForTile({ x0: t * 7000, y0: 0, size: 1000, roads: [], buildings: gebouwen, water: [], rails: [] }).filter((it) => it.k === 'tuinhaag' && it.h === 1.5);
+    if (uit.length) { nodig++; hoog.push(...uit); }
+  }
+  ok(nodig >= 2 && hoog.length >= 8, 'een afgelegen erf krijgt een erfsingel van 1,5 m', `${nodig} erven, ${hoog.length} stukken`);
+  ok(hoog.every((it) => !Number.isNaN(it.x + it.y + it.a) && it.s > 0.5 && it.s < 3), 'elk stuk is een eindig stuk haag van 1 tot 6 m');
+  ok(hoog.length <= nodig * 40 && nodig <= 40, 'hoogstens 40 stukken per erf');
+}
+
 // een lege tegel en een tegel zonder straat geven niets en geen fout
 ok(detailForTile({ x0: 5000, y0: 5000 }).length === 0, 'een lege tegel geeft niets');
-ok(run({ roads: [], buildings: m.buildings, water: [], rails: [] }).filter((it) => !it.k.startsWith('hooi')).length === 0, 'zonder straten geen voortuinen');
+ok(run({ roads: [], buildings: m.buildings, water: [], rails: [] }).filter((it) => !it.k.startsWith('hooi') && !(it.k === 'tuinhaag' && it.h === 1.5)).length === 0, 'zonder straten geen voortuinen');
 
 // golf5-h1: straatdetail heeft botsers. Elke soort uit DETAIL_KINDS behalve wat plat of zacht is geeft een collider, met de sleutel van het stuk.
 {
