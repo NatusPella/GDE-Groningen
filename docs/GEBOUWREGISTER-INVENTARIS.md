@@ -139,3 +139,48 @@ stad2 is de enige bewaking: een lijst met bekende plaatsen die met de hand wordt
 | snapshotplaatsen zonder pand | 16 (kit-torens en molens buiten de tegels) |
 
 De cijfers staan in het rapport en veranderen met de wereld; het budget voor de botsingen staat in `scripts/gebouwregister_budget.json` en mag alleen dalen.
+
+## G. Migratieplan voor na de hero-merge (voor de merge- en omzet-agent)
+
+Regel: **geen modelcode verplaatsen**. Een bron houdt zijn bouwer (`buildMartinitoren`, `buildSite`, `kitBuilder`, `buildMarktGroup`, `buildTop5000`);
+alleen de *keuze* verhuist naar `kies(b)`. De bron registreert zich met `registreer({ soort, id, sleutel | plek+naam | past, ring, builder, lod, look, tags, prio, gameplay })`
+(zie ADR 0090 en `game/js/gebouwregister.js`). De volgorde hieronder is de volgorde van de commits; na elke stap draait `node scripts/gebouwregister_test.mjs`,
+`node scripts/hero_dubbel_test.mjs` en `node scripts/world/gebouwregister_rapport.mjs` (de botsingen mogen alleen dalen).
+
+**Stap 0: schaduwmodus (voordat iets verandert).** Nieuw `game/js/gebouwkeuze.js` (dunne adapter, ook pure): `keuzeVan(b)` cachet `kies(b)` op `b._keuze`
+(niet-enumerable, zoals `_prof`) en schrijft een `devWarn` als de oude keten (`hasLandmarkModel`, `heroEntryFor`, `marktKind`, `topOf`) iets anders kiest dan het register.
+Niets wordt omgezet; alleen de rapportage. Eén beeldrun (`--story-test` of `scripts/beeld`) toont de verschillen. `?perfoff=gebouwregister` zet de adapter uit.
+
+**Stap 1: gameplay-modellen (lost House of Groningen en Atlas op).**
+- `thuis3d.js`: `tagPleiadenlaan` en `tagKorenbloemstraat` zetten niet meer `b.model` maar registreren: `registreer({ soort: 'gameplay', id: 'thuis:hog', sleutel: 749915414, builder: 'model:hogToren', gameplay: { woning: 'thuis' }, ring: HOME_TOWER })`, idem `atlasToren` (sleutel uit de pandindex, anders `plek`+`naam: 'Atlas'`), `galerij60`, `peutShop`, `boumaRij`. De opgeslagen `b.model` blijft als terugval tot stap 9.
+- `landmarks3d.js` `builderOf(b)`: eerste regel `const k = keuzeVan(b); if (k.winnaar && k.winnaar.soort === 'gameplay') return MODELS[k.winnaar.builder.slice(6)]`. `registerBuildingModel` en `MODELS` blijven (het zijn de bouwers).
+- `homefootprint.js`, `flatbuilding.js`, `home.js` `TOWER`: de voetafdruk wordt de `ring` van de bron; de drie kopieën lezen `bron('thuis:hog').ring`.
+
+**Stap 2: de hero-registers, per branch een regel.** Elk register krijgt een export `registreerHeroBronnen(register)` die zijn entries vertaalt; `heroregistry.js` roept ze allemaal aan (de enige regel die al bestaat voor `STAD3_ENTRIES`, `ERFGOED_ENTRIES`).
+- v077-x-landmarks1/3 `heroregistry.js` `HERO_ENTRIES`: `registreer({ soort: 'hero', id: e.id, naam: e.keys, plek: { x: f.x, y: f.y, r: PLACE_R }, voetafdruk: f, builder: e, lod: 'hero' })` per `HERO_FOOTPRINTS`-rij; `heroEntryFor(b)` wordt `kies(b).winnaar?.soort === 'hero' ? winnaar.builder : null`.
+- `stad3registry.js` (`STAD3_ENTRIES`): `place` wordt `plek` met `r`, `angleRef` blijft op de entry.
+- v077-x-hero-stad2 `herocity2_registry.js`: `stad2EntryFor` (9 m en 30%) wordt een bron met `plek: { r: 9 }` en `ring` uit `site.poly`; de test `hero_dubbel_test.mjs` van die branch **vervalt** (de versie op main vervangt hem; haal de losse JSON `hero_bestaande_modellen.json` weg).
+- v077-x-hero-steden `herosteden_registry.js`: `stedenEntryFor` (3 m en 20%) wordt `plek { r: 3 }`; `stedenCoversKit` vervalt (de voorrang doet dat).
+- v077-x-hero-provincie `heroprovincie_registry.js` (`PROV_SITES`): sleutel = het OSM-id van de site (het staat in de site-gegevens).
+- v077-x-hero-erfgoed `heroerfgoed_index.js` (`ERFGOED_FOOTPRINTS`): `row.osm` is al het sleutelveld: `sleutel: row.osm`, `plek` als terugval.
+- v077-x-stations `herostations_registry.js` (`stationRowFor`, `MATCH_R` 8 m): `plek { r: 8 }` per `STATION_FOOTPRINTS`-rij.
+- v077-x-heroherstel / -herovergelijk: `herooutline.js` en `HERO_OUTLINES` blijven de bouwer; de `ring` van de bron wordt de BAG-omtrek.
+- **Eerste meetpunt:** `hero_dubbel_test.mjs` leest nu de echte registraties (`alles()` na `registreerHeroBronnen`), niet de snapshot; de tien hero/hero-paren van het rapport (7 bedrijfshallen prov-steden, Waterwolf, Watertoren Noord, Hoofdstation) moeten aan de bron eindigen: kies per paar een winnaar (`prio`) of verwijder de dubbele rij uit de losers' data. Budget in `gebouwregister_budget.json` omlaag.
+
+**Stap 3: de handmatige modellen en de GLB.** `landmarks3d.js`: `BUILDERS` en `NAMED` registreren als `soort: 'hero', prio: -10, tags: ['handmatig'], naam + plek` (de plek komt uit `stad.json` `landmarks` en de bestaande `HERO_FOOTPRINTS`). `landmarkmodels.js` `getLandmarkModel(name)` wordt een bron `prio: -20, tags: ['glb']` voor Martinitoren (de GLB mag nooit meer een hero verdringen). `namedSilhouette(b, ring)` leest `kies(b).reserve.find(x => x.tags.includes('handmatig'))` als LOD-2 terugval onder een hero.
+
+**Stap 4: kits.** `ommelandlandmarks.js` `prepareLandmarks`: elk kit-item wordt `registreer({ soort: 'kit', id: 'kit:' + id, sleutel: <pand dat het dekt, via kitCoversBuilding>, plek, ring: it.o, builder: it, lod: 'kit', tags: ['laag'] })`; `coverBuildings` verbergt een tegelgebouw als `kies(b).winnaar?.tags.includes('laag')`. `landmarkkit.js` `kitItemFromBuilding` (de tegelkit) wordt `soort: 'kit', prio: -5, tags: ['tegelkit']` (per gebouw lui, via `past`, niet vooraf). `kitCoversBuilding` en `COVER_KINDS` blijven als geometrie. `provincekits.js` (v077-x-landmarks2) is detail op dezelfde bron: geen eigen registratie.
+
+**Stap 5: markt.** `marktgebouwen.js` `marktKind(b)`: `MODELS[b.name]` en `b.markt` worden bronnen `soort: 'hero', prio: -10, tags: ['markt']` met `plek`, de gevelzone (`SQUARES`, `FRONT_DIST`) een `past`. `marktKind` roept `hasLandmarkModel` niet meer aan (de volgorde staat in het register).
+
+**Stap 6: top 5000.** `top5000.js` `setTop5000(data)`: per rij `registreer({ soort: 'top5000', id: 't5:' + e.id, sleutel: 'bag:' + e.id of 'osm:...', plek, builder: spec, lod: 'building5000' })`; `topOf(b)` wordt `kies(b).winnaar?.soort === 'top5000'`. De uitsluiting in `scripts/world/top5000_selectie.mjs` (hero, eigen model, marktpand, kit) mag blijven als bestandsgrootte-optimalisatie maar is niet meer de bewaking.
+
+**Stap 7: profiel en kleur.** `buildingprofile.js` `buildingProfile(b, cx, cy)` blijft de generator; `facadecolour.js` `facadeAt(x, y, 15 m)` registreert als `soort: 'profiel'` met `look: { wand, dak }` en `sleutel: osmId` (gevelkleuren_landmarks.json heeft het OSM-id al); `profileOf` leest `kies(b).velden.look` voor de kleur en berekent de rest zelf.
+
+**Stap 8: LOD.** `models3d_buildings.js` `ownBuildingModel(b)` wordt `!!keuzeVan(b).winnaar`; `buildingLodStyle` en `scene3d.js` `addBuildingFade` lezen `keuzeVan(b).lod` ('building', 'building5000', 'landmark', 'hero', 'kit' zijn de soorten van `lodregistry.js`); `farlod.js` en de HLOD-blokken (`hlodblocks.js`) nemen een gebouw met een model uit het blok als `keuze.winnaar`.
+
+**Stap 9: de lezers van het oude `b.landmark` en `b.model`.** `interiorkinds.js` (regel 129, 175), `safehuizen.js` (`verboden`), `sponsorpanden.js`, `business.js` (regel 83), `mapview.js`, `pigeonmode.js`, `startscreen.js`: elk leest `keuzeVan(b)` (`winnaar`, `gameplay`, `tags`) in plaats van de losse velden. `b.model` en `b.landmark` blijven in de tegelrij (opslag verandert niet), maar niets in `game/js` leest ze nog behalve `gebouwkeuze.js`.
+
+**Stap 10: opruimen en bewaken.** De oude herkenners (`heroEntryFor`, `stad2EntryFor`, `stedenEntryFor`, `stationRowFor`, `top5000For`, `hasLandmarkModel`-ketting) weg; `hero_dubbel_test.mjs` en een nieuwe `gebouwregister_wereld_test.mjs` (de rapportlogica zonder HTML) laten falen bij elke onbeslist paar op de echte wereld (budget 0). Het rapport draait in de releasegate (`--stage=world`).
+
+**Wat de merge-agent per branch NIET mag:** een nieuwe `if (...)` in `buildBuildingMeshRaw`, `builderOf` of `ownBuildingModel` toevoegen; een nieuwe `...EntryFor` met een eigen straal; een tweede lijst met bekende plaatsen. Een branch die dat nodig denkt te hebben, registreert een bron.
