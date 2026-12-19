@@ -48,7 +48,7 @@ for (const s of lijst.scenes) ok(beeld.some((b) => b.soort === 'regiescene' && b
 
 // lange scenes: elke scene boven 90 s heeft een regienoot, behalve de bekende open gevallen, en geen scene wordt nog langer
 const LANG = 90;
-const OPEN_ZONDER_NOOT = new Set(['carriere-voetbal-start', 'carriere-bezit-start']); // loopbaanscenes, nog te regisseren
+const OPEN_ZONDER_NOOT = new Set([]); // de loopbaanscenes hebben sinds #1325 een regienoot (cutscene_data.mjs, CARRIERE_REGIE)
 const PLAFOND = { 'M16.outro': 140, 'M15.outro': 125, 'story-opening-keuken': 115, 'M26.13': 110, 'carriere-bezit-start': 108, N5: 102 };
 for (const u of units) {
   if (u.duration <= LANG) continue;

@@ -11,7 +11,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte5
 | **Tijd** | ca. 47 minuten (5 missies) plus epiloog en slot |
 | **Dagen** | wo 26 (5.1), do 27 (5.2 's ochtends, 5.3 's avonds, 5.4 's nachts), vr 28 (5.5, de finale), epiloog vr 11 september |
 | **Wat de speler leert** | niets nieuws: alles wat je kunt wordt hier gebruikt (auto, trekker, duif, bakken, bus, scooter, fiets) |
-| **Plot** | Tessa en Tammo herstellen, en Tammo **neemt verantwoordelijkheid** (hij verpandt het horloge van zijn opa voor het luik). De Escapade krijgt een luik: de snackwagen. Alle vrienden van Oma rijden in een colonne mee naar Stad (Jelle probeert hen te splitsen met bruggenvergunningen). Jelles vlag aan de toren valt. Jelle komt naar Oma's keuken voor een bod; zijn moeder is er. Op 28 augustus komen alle draden samen in een **echte wedstrijd**: zes regels gesproken (de twee aparte dingen en drie jury-regels), de Groningse eierbal bakken, Jelles laatste plakje stoppen met de wagen, de jury laten proeven en stemmen. |
+| **Plot** | Tessa en Tammo herstellen, en Tammo **neemt verantwoordelijkheid** (hij verpandt het horloge van zijn opa voor het luik). De Escapade krijgt een luik: de snackwagen. Alle vrienden van Oma rijden in een colonne mee naar Stad (Jelle probeert hen te splitsen met bruggenvergunningen). Jelles vlag aan de toren valt. Jelle komt naar Oma's keuken voor een bod; zijn oma Mem is er. Op 28 augustus komen alle draden samen in een **echte wedstrijd**: zes regels gesproken (de twee aparte dingen en drie jury-regels), de Groningse eierbal bakken, Jelles laatste plakje stoppen met de wagen, de jury laten proeven en stemmen. |
 | **Romantiek** | **De knuffel en de openbaring** (5.1): Tessa vertelt dat ze thuis op het erf de dochter van de kippen was en bij Mem gewoon famke; Tammo verontschuldigt zich langer dan ooit (grote Tammo-moment 2) en heeft de horloge verpand. Ze houden handen vast in 5.3: "Voor de grip?" "Nee. Gewoon." **Het slot:** "Ik wil bij jou blijven." "Dat bedoelde ik ook." |
 | **Haak** | epiloog; daarna loopt de open wereld door (de snackwagen-dienst en alle bijbanen) |
 
@@ -127,7 +127,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte5
 | **Gevolg / haak** | morgen is het Ontzet; Jelle heeft de bal nog en een afspraak om drie uur. |
 | **Behouden / nieuw** | het bod en Oma's regels BEHOUDEN; de oefenronde en Sjabbes tip NIEUW |
 
-> **Te beoordelen.** A) Jelle komt bij Oma en ziet zijn moeder (voorstel). B) Het bod op het Stadsbalkon. C) Mem is er niet bij.
+> **Te beoordelen.** A) Jelle komt bij Oma en ziet zijn oma Mem (voorstel). B) Het bod op het Stadsbalkon. C) Mem is er niet bij.
 
 ---
 
