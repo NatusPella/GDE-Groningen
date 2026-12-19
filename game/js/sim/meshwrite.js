@@ -20,3 +20,15 @@ export function writeInstanceMatrices(out, xs, ys, zs, angles, n, first = 0, sca
   }
   return n;
 }
+
+/**
+ * Eén instantiematrix op plek `index` (wereld x, y en hoogte z, hoek in rad, gelijkmatige schaal): THREE compose(position (x, z, y), rotatie Y -hoek, schaal).
+ * Dezelfde uitkomst als Matrix4.compose tot op float-afronding.
+ */
+export function writeInstanceMatrix(out, index, x, z, y, angle, scale = 1) {
+  const o = index * 16, c = Math.cos(angle), s = Math.sin(angle);
+  out[o] = c * scale; out[o + 1] = 0; out[o + 2] = s * scale; out[o + 3] = 0;
+  out[o + 4] = 0; out[o + 5] = scale; out[o + 6] = 0; out[o + 7] = 0;
+  out[o + 8] = -s * scale; out[o + 9] = 0; out[o + 10] = c * scale; out[o + 11] = 0;
+  out[o + 12] = x; out[o + 13] = z; out[o + 14] = y; out[o + 15] = 1;
+}

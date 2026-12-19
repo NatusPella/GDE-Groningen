@@ -158,3 +158,40 @@ function segInter(ax, ay, bx, by, cx, cy, dx, dy) {
   const t = ((cx - ax) * d2y - (cy - ay) * d2x) / den, u = ((cx - ax) * d1y - (cy - ay) * d1x) / den;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1;
 }
+
+// --- losse ring (zonder PolyStore): voor de bestaande gebouwobjecten van collision.js, die hun eigen pts-lijst houden ---------------------
+/** Plat de gesloten ring pts ([[x, y], ...]) tot twee Float64Arrays; `src`/`n` laten de beller controleren of hij nog klopt. */
+export function flatRing(pts) {
+  const n = pts.length, px = new Float64Array(n), py = new Float64Array(n);
+  for (let i = 0; i < n; i++) { px[i] = pts[i][0]; py[i] = pts[i][1]; }
+  return { src: pts, n, px, py };
+}
+/**
+ * Dichtstbijzijnde punt van de ring bij (x, y): dezelfde keuze als de lus in resolveBuildingCollisions (eerste kleinste d2, rand i..i+1).
+ * Schrijft out.d2, out.x, out.y, out.i. Geen allocatie.
+ */
+export function ringNearest(R, x, y, out) {
+  const px = R.px, py = R.py, n = R.n;
+  let bestD2 = Infinity, bx = 0, by = 0, bi = 0;
+  for (let i = 0; i < n - 1; i++) {
+    const ax = px[i], ay = py[i], abx = px[i + 1] - ax, aby = py[i + 1] - ay;
+    const l2 = abx * abx + aby * aby;
+    let t = l2 > 1e-9 ? ((x - ax) * abx + (y - ay) * aby) / l2 : 0;
+    t = t <= 0 ? 0 : t >= 1 ? 1 : t;
+    const cx = ax + abx * t, cy = ay + aby * t;
+    const dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy;
+    if (d2 < bestD2) { bestD2 = d2; bx = cx; by = cy; bi = i; }
+  }
+  out.d2 = bestD2; out.x = bx; out.y = by; out.i = bi;
+  return out;
+}
+/** Even-odd, gelijk aan polygon.js pointInPolygon. */
+export function ringContains(R, x, y) {
+  const px = R.px, py = R.py, n = R.n;
+  let inside = false;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const xi = px[i], yi = py[i], xj = px[j], yj = py[j];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}

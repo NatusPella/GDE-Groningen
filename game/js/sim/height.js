@@ -9,36 +9,71 @@
 //   rcell      Float64Array(nr) celgrootte (m)
 //   rx0, ry0   Float64Array(nr) wereldhoek van cel (0,0)
 //   roff       Int32Array(nr)   begin in z
-//   tileGrid   Int32Array(tw*th) raster-index per 1-km-tegel (-1 = niets); tegel (tx, ty) = floor((x - GRID_X0)/1000), idem y
+//   tileGrid   Int32Array(tw*th) raster-index per 1-km-tegel (-1 = niets); tegel (tx, ty) = floor((x - GRID_X0)/1000), idem y; pas aangemaakt bij de eerste tegel
+//   order      levende raster-indexen in invoegvolgorde; free: vrije slots per celaantal (hergebruik na drop, het z-blok krimpt niet)
 export const TILE = 1000, GRID_X0 = 330, GRID_Y0 = 75;
 
 export class HeightField {
-  constructor(tw = 512, th = 512) {
-    this.tw = tw; this.th = th; this.tileGrid = new Int32Array(tw * th).fill(-1);
-    this.nr = 0; this.cap = 0; this.z = new Float32Array(0);
+  constructor(tw = 1024, th = 1024) {
+    this.tw = tw; this.th = th; this.tileGrid = null; // pas bij de eerste tegel (4 MB)
+    this.nr = 0; this.z = new Float32Array(0);
     this.rw = new Int32Array(8); this.rh = new Int32Array(8); this.rcell = new Float64Array(8);
     this.rx0 = new Float64Array(8); this.ry0 = new Float64Array(8); this.roff = new Int32Array(8);
     this.used = 0;
-    this.others = []; // indexen van rasters die niet een hele tegel zijn (de zoekvolgorde van TerrainField.at)
+    this.order = [];  // alle levende rasters in invoegvolgorde (de zoekvolgorde van TerrainField.at)
+    this.free = new Map(); // celaantal -> lijst vrije slots met die grootte (hergebruik na drop)
   }
   _growMeta() {
     const g = (a, T) => { const b = new T(a.length * 2); b.set(a); return b; };
     this.rw = g(this.rw, Int32Array); this.rh = g(this.rh, Int32Array); this.rcell = g(this.rcell, Float64Array);
     this.rx0 = g(this.rx0, Float64Array); this.ry0 = g(this.ry0, Float64Array); this.roff = g(this.roff, Int32Array);
   }
+  _tileIdx(R) {
+    if (R.w * R.cell !== TILE) return -1;
+    const tx = Math.floor((R.x0 - GRID_X0 + 1) / TILE), ty = Math.floor((R.y0 - GRID_Y0 + 1) / TILE);
+    return tx >= 0 && ty >= 0 && tx < this.tw && ty < this.th ? ty * this.tw + tx : -1;
+  }
+  _fill(k, R) {
+    this.rw[k] = R.w; this.rh[k] = R.h; this.rcell[k] = R.cell; this.rx0[k] = R.x0; this.ry0[k] = R.y0;
+    this.z.set(R.z, this.roff[k]);
+  }
   /** Voegt een gedecodeerd raster ({ w, h, cell, x0, y0, z }) toe. @returns {number} rasterindex */
   add(R) {
-    const need = this.used + R.w * R.h;
-    if (need > this.z.length) { const z = new Float32Array(Math.max(need, this.z.length * 2)); z.set(this.z.subarray(0, this.used)); this.z = z; }
-    if (this.nr === this.rw.length) this._growMeta();
-    const k = this.nr++;
-    this.rw[k] = R.w; this.rh[k] = R.h; this.rcell[k] = R.cell; this.rx0[k] = R.x0; this.ry0[k] = R.y0; this.roff[k] = this.used;
-    this.z.set(R.z, this.used); this.used = need;
-    if (R.w * R.cell === TILE) {
-      const tx = Math.floor((R.x0 - GRID_X0 + 1) / TILE), ty = Math.floor((R.y0 - GRID_Y0 + 1) / TILE);
-      if (tx >= 0 && ty >= 0 && tx < this.tw && ty < this.th) this.tileGrid[ty * this.tw + tx] = k; else this.others.push(k);
-    } else this.others.push(k);
+    const size = R.w * R.h, fl = this.free.get(size);
+    let k;
+    if (fl && fl.length) { k = fl.pop(); this._fill(k, R); }
+    else {
+      const need = this.used + size;
+      if (need > this.z.length) { const z = new Float32Array(Math.max(need, this.z.length * 2)); z.set(this.z.subarray(0, this.used)); this.z = z; }
+      if (this.nr === this.rw.length) this._growMeta();
+      k = this.nr++; this.roff[k] = this.used; this.used = need; this._fill(k, R);
+    }
+    this.order.push(k);
+    const ti = this._tileIdx(R);
+    if (ti >= 0) { if (!this.tileGrid) this.tileGrid = new Int32Array(this.tw * this.th).fill(-1); this.tileGrid[ti] = k; }
     return k;
+  }
+  /** Vervangt de inhoud van raster k (zelfde plek in de zoekvolgorde als de grootte gelijk blijft); anders drop + add. @returns {number} nieuwe index */
+  replace(k, R) {
+    if (this.rw[k] * this.rh[k] === R.w * R.h) {
+      const old = { w: this.rw[k], cell: this.rcell[k], x0: this.rx0[k], y0: this.ry0[k] };
+      const oi = this._tileIdx(old); if (oi >= 0 && this.tileGrid) this.tileGrid[oi] = -1;
+      this._fill(k, R);
+      const ni = this._tileIdx(R); if (ni >= 0) { if (!this.tileGrid) this.tileGrid = new Int32Array(this.tw * this.th).fill(-1); this.tileGrid[ni] = k; }
+      return k;
+    }
+    this.drop(k);
+    return this.add(R);
+  }
+  /** Haalt raster k weg (de plek komt vrij voor een raster van dezelfde grootte). Een tegelverwijzing gaat weg, wie hem ook bezat (zoals TerrainField.drop). */
+  drop(k) {
+    const old = { w: this.rw[k], cell: this.rcell[k], x0: this.rx0[k], y0: this.ry0[k] };
+    const ti = this._tileIdx(old); if (ti >= 0 && this.tileGrid) this.tileGrid[ti] = -1;
+    const i = this.order.indexOf(k); if (i >= 0) this.order.splice(i, 1);
+    const size = this.rw[k] * this.rh[k];
+    this.rw[k] = 0; this.rh[k] = 0;
+    let fl = this.free.get(size); if (!fl) this.free.set(size, fl = []);
+    fl.push(k);
   }
   /** Bilineair in raster k; NaN buiten het raster of bij geen data (zoals sampleRaster: null). */
   sampleIn(k, x, y) {
@@ -55,11 +90,11 @@ export class HeightField {
   at(x, y) {
     const tx = Math.floor((x - GRID_X0) / TILE), ty = Math.floor((y - GRID_Y0) / TILE);
     let T = -1;
-    if (tx >= 0 && ty >= 0 && tx < this.tw && ty < this.th) {
+    if (this.tileGrid && tx >= 0 && ty >= 0 && tx < this.tw && ty < this.th) {
       T = this.tileGrid[ty * this.tw + tx];
       if (T >= 0) { const z = this.sampleIn(T, x, y); if (z === z) return z; }
     }
-    const o = this.others;
+    const o = this.order;
     for (let i = 0; i < o.length; i++) {
       const k = o[i];
       if (k === T) continue;

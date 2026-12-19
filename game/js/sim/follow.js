@@ -64,68 +64,75 @@ export function fillPathS(S, n) {
 }
 
 /**
+ * Volgafstand voor een auto `i` tegen de kandidaten near[0..nn-1] (indexen in S). De kern van stepFollow, ook los te gebruiken met een
+ * eigen kandidatenlijst (de brug in het spel pakt per aanroep een auto en zijn buren in, index 0 is de auto zelf).
+ */
+export function followOne(S, i, near, nn, out) {
+  const R2 = (PATH_LEN + 5) * (PATH_LEN + 5);
+  let vmax = Infinity, leader = -1, leaderS = Infinity, leaderGap = Infinity;
+  const fl = S.flags[i];
+  if (S.pathOff[i + 1] - S.pathOff[i] < 2) { out.vmax[i] = vmax; out.leader[i] = leader; out.leaderS[i] = leaderS; out.gap[i] = leaderGap; return; }
+  const chase = (fl & F_CHASE) !== 0, creeping = (fl & F_CREEPING) !== 0;
+  const vx = S.x[i], vy = S.y[i], vz = S.z[i], va = S.angle[i];
+  const fx = Math.cos(va), fy = Math.sin(va);
+  const stopGap = chase ? 1 : (fl & F_SLOW_VEHICLE) ? 0.8 : 1.8;
+  const timeGap = chase ? 0.35 : 0.9;
+  const vHL = S.halfLen[i], vHW = S.halfWid[i], vSpeed = S.speed[i], decel = S.decel[i];
+  const corridor = vHL + 3 + Math.abs(vSpeed) * 0.8;
+  const ignoring = S.ignoreId[i], passId = S.passId[i], passingMode = (fl & F_PASSING) !== 0;
+  for (let ni = 0; ni < nn; ni++) {
+    const o = near[ni];
+    const ofl = S.flags[o];
+    if (o === i || (ofl & F_OBSTACLE_SKIP) || S.id[o] === ignoring || Math.abs(S.z[o] - vz) > 3) continue;
+    const oHL = S.halfLen[o], oHW = S.halfWid[o];
+    if (chase && (fl & F_CHASE_DODGE) && (ofl & F_PLAYER)) continue;
+    const dx = S.x[o] - vx, dy = S.y[o] - vy;
+    if (dx * dx + dy * dy > R2) continue;
+    const oa = S.angle[o];
+    const rel = Math.cos(oa - va);
+    const trailer = (ofl & F_TRAILER) !== 0;
+    if (creeping && rel < 0.5 && !(ofl & F_WRECKED) && !trailer) continue;
+    if (rel > 0.8 && dx * fx + dy * fy < 0) continue;
+    const ofx = Math.cos(oa), ofy = Math.sin(oa);
+    const reach = vHW + oHW + (rel < -0.5 ? 0.1 : 0.3);
+    const passing = passingMode && S.id[o] === passId;
+    const besidePath = creeping && !trailer && (ofl & F_BESIDE) !== 0;
+    const probes = trailer ? PROBE_K_LONG : PROBE_K;
+    let hit = false, hs = 0, hlat = 0, htx = 0, hty = 0;
+    for (let ki = 0; ki < probes.length; ki++) {
+      const k = probes[ki];
+      const qx = S.x[o] + ofx * oHL * k, qy = S.y[o] + ofy * oHL * k;
+      const fwd = (qx - vx) * fx + (qy - vy) * fy;
+      if (fwd < 0.3) continue;
+      if (project(S, i, qx, qy) && P.lat < reach && (!hit || P.s < hs)) { hit = true; hs = P.s; hlat = P.lat; htx = P.tx; hty = P.ty; }
+      const side = Math.abs((qy - vy) * fx - (qx - vx) * fy);
+      if (!passing && !besidePath && fwd < corridor && side < reach - 0.2 && (!hit || fwd < hs)) { hit = true; hs = fwd; hlat = side; htx = fx; hty = fy; }
+    }
+    if (!hit) continue;
+    let along = (ofx * S.speed[o] + S.driftX[o]) * htx + (ofy * S.speed[o] + S.driftY[o]) * hty;
+    if (along < -1) {
+      if (!project(S, i, S.x[o], S.y[o]) || P.lat > vHW + oHW - 0.1) continue;
+      along = 0;
+    }
+    const lead = Math.max(0, along);
+    const gap = hs - vHL - Math.max(oHW, oHL * 0.2);
+    const room = chase ? 1 : S.room[o];
+    const vf = Math.max(0, Math.min(
+      lead + 0.5 * (gap - stopGap * room - timeGap * room * Math.max(0, vSpeed)),
+      Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap * room))) + lead * 0.7,
+    ));
+    if (vf < vmax) { vmax = vf; leader = o; leaderS = hs; leaderGap = gap; }
+  }
+  out.vmax[i] = vmax; out.leader[i] = leader; out.leaderS[i] = leaderS; out.gap[i] = leaderGap;
+}
+
+/**
  * Eén stap voor auto's [0, n). `grid` is een PointGrid die al met build(x, y, n) is gevuld; `near` is een Int32Array-werkruimte (bv. 512).
- * @param {number} time wereldtijd; `S.chaseNow` is niet nodig: de vlagbits zijn al gezet door de brug
  */
 export function stepFollow(S, n, grid, near, out) {
-  const R2 = (PATH_LEN + 5) * (PATH_LEN + 5);
   for (let i = 0; i < n; i++) {
-    let vmax = Infinity, leader = -1, leaderS = Infinity, leaderGap = Infinity;
-    const fl = S.flags[i];
-    if (S.pathOff[i + 1] - S.pathOff[i] < 2) { out.vmax[i] = vmax; out.leader[i] = leader; out.leaderS[i] = leaderS; out.gap[i] = leaderGap; continue; }
-    const chase = (fl & F_CHASE) !== 0, creeping = (fl & F_CREEPING) !== 0;
-    const vx = S.x[i], vy = S.y[i], vz = S.z[i], va = S.angle[i];
-    const fx = Math.cos(va), fy = Math.sin(va);
-    const stopGap = chase ? 1 : (fl & F_SLOW_VEHICLE) ? 0.8 : 1.8;
-    const timeGap = chase ? 0.35 : 0.9;
-    const vHL = S.halfLen[i], vHW = S.halfWid[i], vSpeed = S.speed[i], decel = S.decel[i];
-    const corridor = vHL + 3 + Math.abs(vSpeed) * 0.8;
-    const ignoring = S.ignoreId[i], passId = S.passId[i], passingMode = (fl & F_PASSING) !== 0;
-    const nn = grid.queryRadius(near, vx, vy, PATH_LEN + 5);
-    for (let ni = 0; ni < nn; ni++) {
-      const o = near[ni];
-      const ofl = S.flags[o];
-      if (o === i || (ofl & F_OBSTACLE_SKIP) || S.id[o] === ignoring || Math.abs(S.z[o] - vz) > 3) continue;
-      const oHL = S.halfLen[o], oHW = S.halfWid[o];
-      if (chase && (fl & F_CHASE_DODGE) && (ofl & F_PLAYER)) continue;
-      const dx = S.x[o] - vx, dy = S.y[o] - vy;
-      if (dx * dx + dy * dy > R2) continue;
-      const oa = S.angle[o];
-      const rel = Math.cos(oa - va);
-      const trailer = (ofl & F_TRAILER) !== 0;
-      if (creeping && rel < 0.5 && !(ofl & F_WRECKED) && !trailer) continue;
-      if (rel > 0.8 && dx * fx + dy * fy < 0) continue;
-      const ofx = Math.cos(oa), ofy = Math.sin(oa);
-      const reach = vHW + oHW + (rel < -0.5 ? 0.1 : 0.3);
-      const passing = passingMode && S.id[o] === passId;
-      const besidePath = creeping && !trailer && (ofl & F_BESIDE) !== 0;
-      const probes = trailer ? PROBE_K_LONG : PROBE_K;
-      let hit = false, hs = 0, hlat = 0, htx = 0, hty = 0;
-      for (let ki = 0; ki < probes.length; ki++) {
-        const k = probes[ki];
-        const qx = S.x[o] + ofx * oHL * k, qy = S.y[o] + ofy * oHL * k;
-        const fwd = (qx - vx) * fx + (qy - vy) * fy;
-        if (fwd < 0.3) continue;
-        if (project(S, i, qx, qy) && P.lat < reach && (!hit || P.s < hs)) { hit = true; hs = P.s; hlat = P.lat; htx = P.tx; hty = P.ty; }
-        const side = Math.abs((qy - vy) * fx - (qx - vx) * fy);
-        if (!passing && !besidePath && fwd < corridor && side < reach - 0.2 && (!hit || fwd < hs)) { hit = true; hs = fwd; hlat = side; htx = fx; hty = fy; }
-      }
-      if (!hit) continue;
-      let along = (ofx * S.speed[o] + S.driftX[o]) * htx + (ofy * S.speed[o] + S.driftY[o]) * hty;
-      if (along < -1) {
-        if (!project(S, i, S.x[o], S.y[o]) || P.lat > vHW + oHW - 0.1) continue;
-        along = 0;
-      }
-      const lead = Math.max(0, along);
-      const gap = hs - vHL - Math.max(oHW, oHL * 0.2);
-      const room = chase ? 1 : S.room[o];
-      const vf = Math.max(0, Math.min(
-        lead + 0.5 * (gap - stopGap * room - timeGap * room * Math.max(0, vSpeed)),
-        Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap * room))) + lead * 0.7,
-      ));
-      if (vf < vmax) { vmax = vf; leader = o; leaderS = hs; leaderGap = gap; }
-    }
-    out.vmax[i] = vmax; out.leader[i] = leader; out.leaderS[i] = leaderS; out.gap[i] = leaderGap;
+    const nn = grid.queryRadius(near, S.x[i], S.y[i], PATH_LEN + 5);
+    followOne(S, i, near, nn, out);
   }
 }
 

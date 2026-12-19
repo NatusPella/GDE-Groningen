@@ -20,6 +20,25 @@ export function xorshift(S, i) { // 0..1, deterministisch per dier
   return x / 4294967296;
 }
 
+/**
+ * Schrikt een dier op? (dierenplan.js fleeFrom) Schrijft de vluchtrichting en -snelheid in `out` ({ ux, uy, speed }) en geeft true, of false als het dier blijft staan.
+ * @param {number} reachBase schrikafstand van de soort (SPECIES.flee)  @param {number} speciesSpeed vluchtsnelheid van de soort (SPECIES.speed)
+ * @param {boolean} vehicle de mover is een voertuig (anders de speler)  @param {number} mspeed snelheid van de mover (m/s)
+ */
+export function fleeCalc(out, reachBase, speciesSpeed, ax, ay, mx, my, mspeed, vehicle) {
+  const dx = ax - mx, dy = ay - my;
+  const d = Math.hypot(dx, dy);
+  const moving = (mspeed || 0) > 0.5;
+  let reach = reachBase;
+  if (vehicle) reach *= moving ? 1.6 : 0.5;
+  else if (!moving) reach *= 0.5;
+  else if (mspeed > 5) reach *= 1.3;
+  if (d >= reach) return false;
+  out.ux = d > 1e-6 ? dx / d : 1; out.uy = d > 1e-6 ? dy / d : 0;
+  out.speed = speciesSpeed * (0.6 + 0.4 * (1 - d / reach));
+  return true;
+}
+
 const wrapPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 function steer(A, i, tx, ty, turn, dt) {
   const want = Math.atan2(ty - A.y[i], tx - A.x[i]);

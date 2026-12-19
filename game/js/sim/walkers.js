@@ -21,6 +21,20 @@ export function makeWalkerState(cap) {
   };
 }
 
+/**
+ * Opzij stappen voor een rijdend voertuig (pedestrians.js dodgePlayerVehicle): de koers die de loper moet kiezen, of NaN als hij niet in de weg staat.
+ * Pure functie op getallen: loper (px, py), voertuig (vx, vy, hoek, snelheid, halve lengte, halve breedte).
+ */
+export function dodgeHeading(px, py, vx, vy, vangle, vspeed, halfLen, halfWid) {
+  const fx = Math.cos(vangle), fy = Math.sin(vangle);
+  const dx = px - vx, dy = py - vy;
+  const fwd = dx * fx + dy * fy, lat = dy * fx - dx * fy;
+  const reach = halfLen + 2.5 + Math.max(0, vspeed) * 1.1;
+  if (fwd < 0 || fwd > reach || Math.abs(lat) > halfWid + 1.2) return NaN;
+  const side = lat >= 0 ? 1 : -1;
+  return Math.atan2(fx * side, -fy * side);
+}
+
 const wrapPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
 /**
@@ -68,14 +82,10 @@ export function stepWalkers(W, n, dt, grid, near, V = null, store = null, cand =
     // opzij voor een voertuig (formule van dodgePlayerVehicle)
     if (V) {
       for (let k = 0; k < V.n; k++) {
-        const fx = Math.cos(V.angle[k]), fy = Math.sin(V.angle[k]);
         const dx = x - V.x[k], dy = y - V.y[k];
-        if (dx * dx + dy * dy > 400) continue;
-        const fwd = dx * fx + dy * fy, lat = dy * fx - dx * fy;
-        const reach = V.halfLen[k] + 2.5 + Math.max(0, V.speed[k]) * 1.1;
-        if (fwd < 0 || fwd > reach || Math.abs(lat) > V.halfWid[k] + 1.2 || Math.abs(V.speed[k]) < 0.5) continue;
-        const side = lat >= 0 ? 1 : -1;
-        const ang = Math.atan2(fx * side, -fy * side);
+        if (dx * dx + dy * dy > 400 || Math.abs(V.speed[k]) < 0.5) continue;
+        const ang = dodgeHeading(x, y, V.x[k], V.y[k], V.angle[k], V.speed[k], V.halfLen[k], V.halfWid[k]);
+        if (ang !== ang) continue;
         const sp = Math.max(2.2, W.speed[i]);
         vx = Math.cos(ang) * sp; vy = Math.sin(ang) * sp;
         W.dodged[i] = 1; break;
