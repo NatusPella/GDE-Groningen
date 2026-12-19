@@ -41,7 +41,7 @@ t('de echte scenes.json heeft geen nieuwe onbewaakte belofte tegen de baseline e
   assert.deepEqual(dataFouten(cfg, reg), [], 'een scene belooft iets dat de data niet heeft');
   for (const id of ['voetbal-euroborg-binnen-oost', 'samen-heli-gast', 'p12-vaarlijn', 'golf9-uitzending-zijlijn']) assert.ok(!baseline.zonderBewaking.includes(id), `${id} (uit #1703) blijft bewaakt`);
 });
-const REG = { boten: new Set(['sloep']), binnenPlannen: new Set(['museum-zaal']), arena: { x: 1804.3, y: 1458.1 }, tabs: new Set(['controls', 'cheats']), moduleBestaat: (nm) => nm === 'bestaat', straatEvents: { veldvoetbal: { props: [1, 2, 3, 4].map(() => ({ id: 'paaltje' })), rollen: [1, 2, 3, 4, 5] }, kort: { props: [], rollen: [1] } } };
+const REG = { boten: new Set(['sloep']), binnenPlannen: new Set(['museum-zaal']), arena: { x: 1804.3, y: 1458.1 }, tabs: new Set(['controls', 'cheats']), moduleBestaat: (nm) => nm === 'bestaat', straatEvents: { veldvoetbal: { props: [1, 2, 3, 4].map(() => ({ id: 'paaltje' })), rollen: [1, 2, 3, 4, 5] }, kort: { props: [], rollen: [1] }, weinig: { props: [1, 2, 3, 4].map(() => ({ id: 'paaltje' })), rollen: [1, 2, 3] } } };
 const gaat = (scene) => databewaakt(scene, REG);
 t('data-controles: een boot, een binnenplan, een menutab en een camera die kloppen bewaken hun belofte', () => {
   assert.ok(gaat({ id: 'p06-boot', soort: 'boot', model: 'sloep', afstand: 20 }).bewaakt);
@@ -67,6 +67,7 @@ t('data-controles: de Euroborg van boven, een veldje en een voertuig van binnen'
   assert.ok(!gaat({ id: 'voetbal-euroborg-gevel', titel: 'Euroborg van boven', soort: 'wereld', plek: { x: 1797, y: 1457 }, cam: [-7, -9, 5], kijk: [0, 0, 0] }).bewaakt, 'van boven maar op 5 m hoogte');
   assert.ok(gaat({ id: 'scene-veldvoetbal', soort: 'wereld', acties: [{ straatEvent: 'veldvoetbal' }] }).bewaakt);
   assert.ok(!gaat({ id: 'scene-veldvoetbal', soort: 'wereld', acties: [{ straatEvent: 'kort' }] }).bewaakt, 'een veldje met één rol is geen veldje');
+  assert.ok(!gaat({ id: 'scene-veldvoetbal', soort: 'wereld', acties: [{ straatEvent: 'weinig' }] }).bewaakt, 'drie spelers zijn geen veldje');
   assert.ok(!gaat({ id: 'scene-veldvoetbal', soort: 'wereld', acties: [{ straatEvent: 'onbekend' }] }).bewaakt);
   assert.ok(gaat({ id: 'ik-stuur', titel: 'Handen aan het stuur, van binnen', soort: 'rijden', acties: [{ camRel: { cam: [-2, -1, 2] } }] }).bewaakt);
   assert.ok(!gaat({ id: 'ik-stuur', titel: 'Handen aan het stuur, van binnen', soort: 'rijden', acties: [{ camRel: { cam: [-20, -10, 2] } }] }).bewaakt);
