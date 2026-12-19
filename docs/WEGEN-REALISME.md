@@ -2,7 +2,7 @@
 
 Naslag bij de spec `.specs-fire/standards/wereld.md` (regel 3: één systeem per onderwerp). Opdracht van de eigenaar
 (19-12): de wegen zelf met stroken, richtingen, inrijverboden en maximumsnelheden, de markering op het wegdek, en
-overwegen en bruggen die beter passen. Issue: #1460 (de werkstroom) en het eigen issue "Wegen, markeringen, overwegen en
+overwegen en bruggen die beter passen. Issue: #1460 (de werkstroom) en het eigen issue #1712 "Wegen, markeringen, overwegen en
 bruggen volgens de echte wereld".
 
 ## Eén bron: `game/js/roadrules.js`
