@@ -59,7 +59,7 @@ export function balk(titel) {
 
 // Zet een bestaande, zelfstandige galerijpagina in de schil: balk erin, feedbackscript erachter, links naar de repo vervangen.
 export function wikkel(html, { titel, pagina, item, naam, bron }) {
-  let h = html.replace(/<a href="[^"]*\.md">([^<]*)<\/a>/g, '$1');
+  let h = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(titel)}</title>`).replace(/<a href="[^"]*\.md">([^<]*)<\/a>/g, '$1');
   const kop = `<style>${SCHIL_CSS}</style>`;
   h = h.includes('</head>') ? h.replace('</head>', kop + '</head>') : kop + h;
   const uitleg = `<div class="vb-uitleg"><h2>${esc(titel)}</h2><p>Bron: ${esc(bron)}.</p></div>`;
@@ -67,4 +67,19 @@ export function wikkel(html, { titel, pagina, item, naam, bron }) {
   const sc = `<script>${feedbackScript({ pagina, item, naam })}</script>`;
   h = h.includes('</body>') ? h.replace('</body>', sc + '</body>') : h + sc;
   return h;
+}
+
+// Wikkelt elk deel van een pagina dat met een <h2> begint (tot de volgende <h2> of het einde van de body) in
+// <section class="vb-item" data-naam="...">, zodat bij elk deel feedbackknoppen komen.
+export function sectiesVanH2(html) {
+  const i0 = html.indexOf('<h2'), i1 = html.lastIndexOf('</body>');
+  if (i0 < 0) return html;
+  const eind = i1 < 0 ? html.length : i1;
+  const delen = html.slice(i0, eind).split(/(?=<h2[ >])/);
+  const uit = delen.map((d) => {
+    const m = d.match(/^<h2[^>]*>([\s\S]*?)<\/h2>/);
+    const naam = m ? m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : 'onderdeel';
+    return `<section class="vb-item" data-naam="${esc(naam)}">${d}</section>`;
+  }).join('\n');
+  return html.slice(0, i0) + uit + html.slice(eind);
 }
