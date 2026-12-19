@@ -92,11 +92,11 @@ for (const n of nodes) {
 const BIG = ['Groningen', 'Groningen Europapark', 'Groningen Noord', 'Haren', 'Zuidhorn', 'Winsum', 'Hoogezand-Sappemeer', 'Veendam', 'Winschoten', 'Delfzijl', 'Appingedam', 'Bedum', 'Sauwerd', 'Scheemda', 'Zuidbroek', 'Uithuizen', 'Roodeschool', 'Warffum', 'Eemshaven', 'Loppersum'];
 const rails = (s) => R.filter((r) => r.some((p) => Math.hypot(p[0] - s.x, p[1] - s.y) < 120));
 const extra = [];
-for (const name of BIG) {
-  const st = inv.stations.find((q) => q.name === name);
+for (const st of inv.stations) {
+  const name = st.name;
   const rl = rails(st);
   if (!rl.length) continue;
-  for (const [type, len, wid, h, want] of [['kiosk', 4, 2.8, 3.0, 1], ['fietsenstalling', 12, 4, 2.8, name === 'Groningen' ? 2 : 1]]) {
+  for (const [type, len, wid, h, want] of [...(BIG.includes(name) ? [['kiosk', 4, 2.8, 3.0, 1]] : []), ['fietsenstalling', 12, 4, 2.8, name === 'Groningen' ? 2 : 1]]) {
     let got = 0;
     // rings around the station node; the front of a kiosk faces the nearest platform/rail
     for (let r = 16; r <= 90 && got < want; r += 5) for (let q = 0; q < 24 && got < want; q++) {

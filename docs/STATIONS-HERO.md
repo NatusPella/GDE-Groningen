@@ -16,46 +16,48 @@ Bron: OSM (Geofabrik, `groningen-latest.osm.pbf`) via de provinciecache, straal 
 
 | Station | x, y (kaart) | Stationsgebouw | Stukken (modellen) | Status |
 |---|---|---|---|---|
-| Appingedam | 19593, -12190 | geen | geen drager in de kaartdata | niet gebouwd: geen pand om op te zetten |
-| Bad Nieuweschans | 42540, 2983 | geen | 1 halte | gebouwd |
-| Baflo | -3331, -15703 | getagd (OSM) | 1 streekstation, 1 halte | gebouwd |
-| Bedum | 1688, -9760 | geen | 2 halte | gebouwd |
-| Delfzijl | 23687, -13162 | geschat | 1 streekstation | gebouwd |
-| Delfzijl West | 22578, -12947 | geen | geen drager in de kaartdata | niet gebouwd: geen pand om op te zetten |
-| Eemshaven | 17218, -26931 | geen | 1 halte | gebouwd |
-| Grijpskerk | -17092, -3789 | geen | geen drager in de kaartdata | niet gebouwd: geen pand om op te zetten |
-| Groningen | -43, 1007 | bestaand hero (Noordrail) | 2 busoverkapping, 3 halte, 5 perrondak | gebouwd |
-| Groningen Europapark | 1417, 1624 | geen | 3 perrondak | gebouwd |
-| Groningen Noord | -582, -1173 | geen | 2 perrondak | gebouwd |
-| Haren | 3630, 4908 | geen | geen drager in de kaartdata | niet gebouwd: geen pand om op te zetten |
+| Appingedam | 19593, -12190 | geen | geen drager in de kaartdata | geen pand: perronset op de perronstrook + busoverkapping, kiosk, fietsenstalling |
+| Bad Nieuweschans | 42540, 2983 | geen | 1 halte | gebouwd + fietsenstalling |
+| Baflo | -3331, -15703 | getagd (OSM) | 1 streekstation, 1 halte | gebouwd + fietsenstalling |
+| Bedum | 1688, -9760 | geen | 2 halte | gebouwd + kiosk, fietsenstalling |
+| Delfzijl | 23687, -13162 | geschat | 1 streekstation | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Delfzijl West | 22578, -12947 | geen | geen drager in de kaartdata | geen pand: perronset op de perronstrook + fietsenstalling |
+| Eemshaven | 17218, -26931 | geen | 1 halte | gebouwd + kiosk, fietsenstalling |
+| Grijpskerk | -17092, -3789 | geen | geen drager in de kaartdata | geen pand: perronset op de perronstrook |
+| Groningen | -43, 1007 | bestaand hero (Noordrail) | 2 busoverkapping, 3 halte, 5 perrondak | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Groningen Europapark | 1417, 1624 | geen | 3 perrondak | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Groningen Noord | -582, -1173 | geen | 2 perrondak | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Haren | 3630, 4908 | geen | geen drager in de kaartdata | geen pand: perronset op de perronstrook + busoverkapping, kiosk, fietsenstalling |
 | Hoogezand-Sappemeer | 13880, 6399 | getagd (OSM) | 1 streekstation | gebouwd |
-| Kropswolde | 10667, 6260 | geen | geen drager in de kaartdata | niet gebouwd: geen pand om op te zetten |
-| Loppersum | 11942, -13044 | geen | 2 halte | gebouwd |
-| Martenshoek | 11844, 6325 | geen | geen drager in de kaartdata | niet gebouwd: geen pand om op te zetten |
-| Roodeschool | 12487, -22653 | geen | 1 halte | gebouwd |
-| Sauwerd | -1772, -7993 | getagd (OSM) | 1 streekstation | gebouwd |
-| Scheemda | 27712, 5486 | getagd (OSM) | 1 streekstation | gebouwd |
-| Stedum | 7959, -12032 | geen | 1 halte | gebouwd |
+| Kropswolde | 10667, 6260 | geen | geen drager in de kaartdata | geen pand: perronset op de perronstrook + fietsenstalling |
+| Loppersum | 11942, -13044 | geen | 2 halte | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Martenshoek | 11844, 6325 | geen | geen drager in de kaartdata | geen pand: perronset op de perronstrook + fietsenstalling |
+| Roodeschool | 12487, -22653 | geen | 1 halte | gebouwd + busoverkapping |
+| Sauwerd | -1772, -7993 | getagd (OSM) | 1 streekstation | gebouwd + kiosk, fietsenstalling |
+| Scheemda | 27712, 5486 | getagd (OSM) | 1 streekstation | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Stedum | 7959, -12032 | geen | 1 halte | gebouwd + fietsenstalling |
 | Uithuizen | 6946, -21283 | geen | 1 halte, 1 perrondak | gebouwd |
-| Uithuizermeeden | 9968, -21818 | geen | 1 halte | gebouwd |
-| Usquert | 2630, -20243 | geen | 1 fietsenstalling | gebouwd |
-| Veendam | 21721, 12343 | geen | 1 halte | gebouwd |
-| Warffum | -188, -18992 | geen | 1 halte | gebouwd |
-| Winschoten | 31634, 8324 | geschat | 1 stationsgebouw | gebouwd |
-| Winsum | -3180, -12259 | geen | 1 fietsenstalling | gebouwd |
-| Zuidbroek | 20291, 6322 | getagd (OSM) | 1 streekstation | gebouwd |
-| Zuidhorn | -10616, -3026 | geen | 1 busoverkapping, 1 perrondak | gebouwd |
+| Uithuizermeeden | 9968, -21818 | geen | 1 halte | gebouwd + fietsenstalling |
+| Usquert | 2630, -20243 | geen | 1 fietsenstalling | gebouwd + fietsenstalling |
+| Veendam | 21721, 12343 | geen | 1 halte | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Warffum | -188, -18992 | geen | 1 halte | gebouwd + kiosk, fietsenstalling |
+| Winschoten | 31634, 8324 | geschat | 1 stationsgebouw | gebouwd + kiosk, fietsenstalling |
+| Winsum | -3180, -12259 | geen | 1 fietsenstalling | gebouwd + busoverkapping, kiosk, fietsenstalling |
+| Zuidbroek | 20291, 6322 | getagd (OSM) | 1 streekstation | gebouwd + kiosk, fietsenstalling |
+| Zuidhorn | -10616, -3026 | geen | 1 busoverkapping, 1 perrondak | gebouwd + busoverkapping, kiosk, fietsenstalling |
 
 ## Modellen per type
 
 | Type | Driehoeken niveau 0 (spec) | niveau 1 | Opmerking |
 |---|---|---|---|
-| streekstation | 3000 tot 25000 | 400 tot 6500 | kleine stationsgebouwen: hero-licht (spec 6.000 tot 20.000; de kleinste, Sauwerd en Hoogezand, komen op ca. 3.800 omdat het gebouw maar 70 tot 100 m2 is) |
+| streekstation | 3000 tot 30000 | 400 tot 6500 | kleine stationsgebouwen: hero-licht (spec 6.000 tot 20.000; de kleinste, Sauwerd en Hoogezand, komen op ca. 3.800 omdat het gebouw maar 70 tot 100 m2 is) |
 | stationsgebouw | 8000 tot 30000 | 800 tot 6500 | het grote gebouw met middenpaviljoen (Winschoten) |
 | perrondak | 3000 tot 30000 | 300 tot 6500 | lange daken, de rafters en kolommen groeien mee met de lengte |
 | halte | 900 tot 20000 | 200 tot 6500 | een schuilhuisje van 20 tot 40 m2: kleiner dan het hero-licht van de spec |
 | busoverkapping | 800 tot 20000 | 250 tot 6500 | rij abri's met windschermen, banken, zuil en fietsrek |
 | fietsenstalling | 2000 tot 20000 | 300 tot 6500 | gebogen glazen dak met rekken |
+| perronset | 1500 tot 15000 | 150 tot 4000 | undefined |
+| kiosk | 400 tot 8000 | 100 tot 3000 | undefined |
 
 Verre niveaus: een eenvoudig blok of een dak (< 200 driehoeken, getest). Niveau 2 (silhouet) is het oude model als dat bestond, anders staat niveau 1 ervoor in.
 
@@ -74,10 +76,10 @@ Verre niveaus: een eenvoudig blok of een dak (< 200 driehoeken, getest). Niveau 
 | Groningen | halte | 604914330 | - | 24.1 x 5.1 | 3 (type) | 0.97 | -, 41 |
 | Groningen | halte | 604914338 | - | 23.8 x 4.8 | 3 (type) | 1 | +, 43.3 |
 | Groningen | perrondak | 1394027047 | - | 163.3 x 14.4 | 5.4 (type) | 0.91 | -, 1.5 |
-| Groningen | perrondak | 1394027050 | - | 153.6 x 12.3 | 5.4 (type) | 0.88 (gelijke opp.) | -, 0.5 |
+| Groningen | perrondak | 1394027050 | - | 153.6 x 12.3 | 5.4 (type) | 0.88 | -, 0.5 |
 | Groningen | busoverkapping | 1499173916 | - | 163.5 x 10.9 | 3.4 (type) | 1 | +, 20.3 |
-| Groningen | perrondak | 1549110434 | - | 317.4 x 12.4 | 5.4 (type) | 0.88 (gelijke opp.) | -, 2.4 |
-| Groningen | perrondak | 1549110435 | - | 153.7 x 11.8 | 5.4 (type) | 0.88 (gelijke opp.) | +, 1.3 |
+| Groningen | perrondak | 1549110434 | - | 317.4 x 12.4 | 5.4 (type) | 0.88 | -, 2.4 |
+| Groningen | perrondak | 1549110435 | - | 153.7 x 11.8 | 5.4 (type) | 0.88 | +, 1.3 |
 | Groningen | perrondak | 1559246485 | - | 155.2 x 10.6 | 5.4 (type) | 0.93 | -, 24.6 |
 | Groningen | halte | 1565651644 | - | 21.1 x 5 | 3 (type) | 0.94 | -, 49.5 |
 | Groningen Europapark | perrondak | 520810640 | - | 61.3 x 8.7 | 5.4 (type) | 0.98 | -, 1.2 |
@@ -85,11 +87,11 @@ Verre niveaus: een eenvoudig blok of een dak (< 200 driehoeken, getest). Niveau 
 | Groningen Europapark | perrondak | 807243752 | - | 47.6 x 12.4 | 5.4 (type) | 0.98 | +, 2.5 |
 | Groningen Noord | perrondak | 796092474 | - | 76 x 5.7 | 5.4 (type) | 0.98 | +, 3.4 |
 | Groningen Noord | perrondak | 796092475 | - | 75.9 x 5.8 | 5.4 (type) | 0.98 | +, 4.4 |
-| Hoogezand-Sappemeer | streekstation | 295909598 | 0018100000048787 | 11.4 x 6.7 | 5.4 (3dbag) | 0.34 (gelijke opp.) | -, 7.9 |
+| Hoogezand-Sappemeer | streekstation | 295909598 | 0018100000048787 | 19 x 11.2 | 5.4 (3dbag) | 0.9 (was 0.34) | -, 7.9 |
 | Loppersum | halte | 1370084560 | - | 7 x 1.8 | 3 (type) | 1 | -, 2.5 |
 | Loppersum | halte | 1370084561 | - | 7.1 x 1.9 | 3 (type) | 0.96 | -, 2.5 |
 | Roodeschool | halte | 1013482396 | - | 3.9 x 2.6 | 3 (type) | 0.99 | -, 9.1 |
-| Sauwerd | streekstation | 270539693 | 0053100000000234 | 12.1 x 8.5 | 8.8 (3dbag) | 0.72 (gelijke opp.) | +, 7.5 |
+| Sauwerd | streekstation | 270539693 | 0053100000000234 | 14.3 x 10 | 8.8 (3dbag) | 0.93 (was 0.72) | +, 7.5 |
 | Scheemda | streekstation | 191464960 | 1895100000014348 | 16.5 x 6.9 | 11.5 (3dbag) | 1 | -, 5 |
 | Stedum | halte | 1369683267 | - | 14.2 x 1.9 | 3 (type) | 0.96 | +, 2.5 |
 | Uithuizen | halte | 1328486103 | - | 8.6 x 8.5 | 3 (type) | 0.98 | -, 33.5 |
@@ -98,13 +100,13 @@ Verre niveaus: een eenvoudig blok of een dak (< 200 driehoeken, getest). Niveau 
 | Usquert | fietsenstalling | 144057990 | - | 9.4 x 4.5 | 2.8 (type) | 0.97 | +, 6.3 |
 | Veendam | halte | 1327613064 | - | 20.1 x 5.5 | 3 (type) | 0.99 | -, 13.9 |
 | Warffum | halte | 278038069 | - | 9.6 x 3 | 3 (type) | 0.97 | +, 4.2 |
-| Winschoten | stationsgebouw (geschat) | 194936134 | 1895100000011812 | 45.5 x 10.7 | 12.9 (3dbag) | 0.77 (gelijke opp.) | -, 8 |
+| Winschoten | stationsgebouw (geschat) | 194936134 | 1895100000011812 | 51.9 x 12.2 | 12.9 (3dbag) | 0.97 (was 0.77) | -, 8 |
 | Winsum | fietsenstalling | 270977996 | 0053100000009187 | 12 x 5.6 | 2.8 (type) | 1 | +, 46 |
-| Zuidbroek | streekstation | 272604253 | 1987100000001914 | 41.3 x 10.6 | 14 (3dbag) | 0.84 (gelijke opp.) | -, 7.4 |
-| Zuidhorn | busoverkapping | 512298717 | - | 8.1 x 8 | 3.4 (type) | 0.79 (gelijke opp.) | -, 43.8 |
+| Zuidbroek | streekstation | 272604253 | 1987100000001914 | 45.1 x 11.6 | 14 (3dbag) | 0.95 (was 0.84) | -, 7.4 |
+| Zuidhorn | busoverkapping | 512298717 | - | 8.1 x 8 | 3.4 (type) | 0.79 | -, 43.8 |
 | Zuidhorn | perrondak | 1090232456 | - | 45.8 x 5 | 5.4 (type) | 1 | +, 16.4 |
 
-Een rechthoek haalt Jaccard 0,9 alleen op een rechthoekige omtrek. Bij de L-vormige of scheve omtrekken (Sauwerd, Hoogezand-Sappemeer, Winschoten, Zuidbroek) krijgt het model een rechthoek van gelijke oppervlakte (`mlen` x `mwid`, minstens 0,6 maal de maat): beter te klein dan in het perron. Een echte polygooncontour per stuk is een vervolgstap.
+De kolom Jaccard is die van het model tegen de echte omtrek; de L-, T- en U-vormige omtrekken zijn als rechthoeken op de echte contour gebouwd (zie Voor en na).
 
 ## Uiterlijk uit Mapillary (CC BY-SA 4.0)
 
@@ -119,17 +121,87 @@ Per station zijn per zoekopdracht (een vak van ca. 120 m rond het pand) hooguit 
 - **Winschoten** (beeld bekeken): groot gebouw uit 1868 in rode baksteen met crème gepleisterde rondbogen op pilasters, lange luifel van staal en glas op donkergroene gietijzeren kolommen met spanten, klok onder de luifel.
 - **Groningen Noord** (beeld bekeken): het perron ligt op een betonnen viaduct boven de weg: betonbalken, een blauwe bandbord, voetgangersdoorgang eronder; de perrondaken zijn twee lange smalle daken erop.
 
+## Voor en na (Jaccard)
+
+| Stationsgebouw | voor: rechthoek | na: echte omtrek als rechthoeken |
+|---|---|---|
+| Hoogezand-Sappemeer (295909598) | 0.34 | 0.9 met 3 rechthoeken (1 gedraaid) |
+| Sauwerd (270539693) | 0.72 | 0.93 met 3 rechthoeken (0 gedraaid) |
+| Winschoten (194936134) | 0.77 | 0.97 met 3 rechthoeken (0 gedraaid) |
+| Zuidbroek (272604253) | 0.84 | 0.95 met 2 rechthoeken (0 gedraaid) |
+
+De omtrek wordt in het lokale vlak van het model op een raster van 0,25 m opgedeeld in de grootste vrije rechthoeken, plus een gedraaide rechthoek voor een vleugel onder een andere hoek (`scripts/lib/stations_rects.mjs`). De grootste rechthoek is het hoofdgebouw met luifel en ingang, de rest zijn vleugels met een lager dak (`HeroBuilder.xf` plaatst een deel op het grondplan). De galerij toont beide.
+
+## De perronlaag: stations zonder pand en elk perron
+
+De perronrijen van de kaart (`map.perrons`: de stadsstations en een strook per landhalte) krijgen een **perronset** (`herostations_platform.js`, `herostations_layer3d.js`): een dak op palen met spant, een klok, banken, een lamp, een dienstregelingkast en borden, op de strook zelf. De set staat op de hoogte van de perronvloer (`y0` = bovenkant van de strook: Groningen Noord 6,6 m, een halte 1,0 m), is smaller dan het perron min 0,5 m aan elke kant (dus nooit tot de spoorruimte), blijft 8 m uit de uiteinden (trappen en hellingen), uit de buurt van het bestaande halteluifeltje van de landhaltes en uit de OSM-daken en stationsgebouwen die al een model hebben. Op de echte kaart (de test met `GAME_WORLD`) zijn dat 95 sets bij alle 29 stations, waaronder Appingedam, Delfzijl West, Grijpskerk, Haren, Kropswolde en Martenshoek, die geen pand in de kaartdata hebben. Perron, hoogtemodel en `perrons.js` zijn niet aangeraakt: alles staat erbovenop.
+
+## Busknooppunten, P+R, kiosken en fietsenstallingen (vrijstaand)
+
+Plaatsing op de OSM-haltepunten van de knooppunten (haltes met Station, P+R of een plein in de naam, in clusters van 150 m) en op vrije grond (geen gebouw, geen weg binnen 2,2 m, geen spoor binnen 3,6 m; `scripts/stations_sites.mjs`). Een abri staat achter de stoeprand met de voorkant naar de weg; hij heeft windschermen, banken, dienstregelingkasten (leeg, zonder tekst), een informatiezuil, bordjes in de verzonnen Noordrail-kleuren en fietsrekken. Een kiosk (loket met balie, luifel en bord) en een fietsenstalling met glazen dak staan 16 tot 90 m van het station op vrije grond.
+
+| Knooppunt | abri's | kiosk | fietsenstalling |
+|---|---|---|---|
+| Groningen Noord | 1 | 1 | 1 |
+| P+R Reitdiep | 1 | 0 | 0 |
+| Winsum | 1 | 1 | 1 |
+| Groningen | 9 | 1 | 2 |
+| P+R Hoogkerk A7 | 5 | 0 | 0 |
+| Zuidhorn | 1 | 1 | 1 |
+| P+R Leek A7 | 2 | 0 | 0 |
+| P+R Marum | 3 | 0 | 0 |
+| P+R Kardinge | 5 | 0 | 0 |
+| P+R Meerstad | 1 | 0 | 0 |
+| P+R Euroborg | 1 | 0 | 0 |
+| Groningen Europapark | 4 | 1 | 1 |
+| Haren | 2 | 1 | 1 |
+| Loppersum | 1 | 1 | 1 |
+| Roodeschool | 1 | 0 | 0 |
+| Appingedam | 1 | 1 | 1 |
+| Appingedam busstation | 1 | 0 | 0 |
+| Delfzijl | 2 | 1 | 1 |
+| Veendam | 1 | 1 | 1 |
+| Scheemda | 2 | 1 | 1 |
+| Stadskanaal busstation | 1 | 0 | 0 |
+| Bad Nieuweschans | 0 | 0 | 1 |
+| Baflo | 0 | 0 | 1 |
+| Bedum | 0 | 1 | 1 |
+| Delfzijl West | 0 | 0 | 1 |
+| Eemshaven | 0 | 1 | 1 |
+| Kropswolde | 0 | 0 | 1 |
+| Martenshoek | 0 | 0 | 1 |
+| Sauwerd | 0 | 1 | 1 |
+| Stedum | 0 | 0 | 1 |
+| Uithuizermeeden | 0 | 0 | 1 |
+| Usquert | 0 | 0 | 1 |
+| Warffum | 0 | 1 | 1 |
+| Winschoten | 0 | 1 | 1 |
+| Zuidbroek | 0 | 1 | 1 |
+
+In totaal 89 plekken. Gemeten: abri 924 tot 13.236 driehoeken, kiosk ca. 500, fietsenstalling 3.248 tot 5.028.
+
 ## Wat nog ontbreekt (eerlijk)
 
-- **Stations zonder drager in de kaartdata:** Appingedam, Delfzijl West, Grijpskerk, Haren, Kropswolde, Martenshoek. De perronkappen en schuilhuisjes zijn daar een attribuut van het perron (`shelter=yes`), geen pand. Een model heeft een pand nodig als drager; een eigen perronlaag (modellen op de perronstrook uit `map.perrons`, met de perronhoogte) is een aparte opdracht.
-- **Stationsgebouwen die niet getagd zijn** (Delfzijl, Winschoten): het oudste openbare pand naast het perron; beoordelen in Electron of het klopt.
-- **Busstations en P+R:** alleen de OSM-daken met een bushalte erbij (Groningen 2, Zuidhorn 1). De grote busknooppunten (Europaplein, Zuidhorn, Hoogezand, Veendam, Stadskanaal, Delfzijl, Winschoten, Eemshaven) en de P+R-locaties (Haren, Reitdiep, Kardinge, Hoogkerk, Euroborg) hebben in de kaartdata geen overkapping als pand; ze komen met de perronlaag of een haltelaag.
-- **Voetgangersbruggen, tunnels, kiosken, informatiezuilen:** alleen de zuil en de borden in de busoverkapping; trappenhuizen en tunnels horen bij de interieuropdracht.
-- **Het perronhoogte-effect:** de modellen staan op de hoogte van het pand (zoals elk gebouw). Op een verhoogd perron (Groningen Noord, 5,6 m) hangt het perrondak dan op maaiveld: in Electron beoordelen.
-- **Groningen Hoofdstation:** niet aangeraakt; de perrondaken ernaast zijn de 5 OSM-daken (laag 1) en komen hier als perrondak.
+- **Eemshaven en Hoogezand als busstation:** in de OSM-haltepunten staan voor Eemshaven en Hoogezand geen haltes met Station in de naam; die twee hebben alleen de stationsplek zelf.
+- **Het "Groningen"-busstation als gebouw:** de platforms bij het Hoofdstation en de Europaplein krijgen abri's op de haltepunten (6 plus 6); een eigen busstationshal bestaat in de kaartdata niet en is niet verzonnen.
+- **Dienstregelingborden:** de kasten zijn leeg; de dienstregeling uit `buspop.js` en `trainschedule.json` is niet op de borden gezet (alleen lezen, aparte opdracht).
+- **Voetgangersbruggen en tunnels:** bij Groningen Europapark (tunnel van 41 m), Winschoten (fietstunnel), Haren (tunnel), Delfzijl West (twee bruggen) bestaan ze in de kaartdata. Bruggen en tunnels komen uit de bruggenlaag (`roadstructures3d.js`), niet uit gebouwen; trappenhuizen, loketten en tunnelbuizen horen bij de interieuropdracht. Niet gedaan.
+- **Delfzijl en Winschoten:** het stationsgebouw is niet getagd en geschat (oudste openbare pand naast het perron).
+- **De landhaltes** hebben het bestaande halteluifeltje van het spel (`stationtravel.js`); de perronset staat ernaast, het oude luifeltje is niet vervangen. Een aantal OSM-stukken (Veendam, Zuidbroek, Zuidhorn, Winschoten) ligt tientallen meters van de perronstrook die het spel zelf voor die halte bijzet: de OSM-gebouwen staan op hun echte plek, de strook van het spel niet noodzakelijk.
+- **Perronhoogte van OSM-daken:** `y0` komt uit de dichtstbijzijnde perronstrook binnen 8 m; verder weg staat het model op maaiveld.
+- **Groningen Hoofdstation:** niet aangeraakt.
+
+## Controlelijst voor de Electron-ronde (per type)
+
+- **Streekstation en stationsgebouw:** staat het gebouw op de echte plek met zijn voorkant naar het perron (luifel aan de spoorkant)? Loopt de luifel niet tot over de perronrand? Klopt de L-/U-vorm met wat je ziet; zijn de gesloten wanden (geen gaten) en de ramen 's nachts verlicht zonder flikkering? Delfzijl en Winschoten: is dit het echte stationsgebouw?
+- **Perronset:** staat het dak op de vloer (Noord op 6,6 m, geen zwevend of verzonken dak)? Past het binnen het perron zonder het spoor of de trein te raken (rijd er een trein langs; vooral de landhaltes met hun smalle perron van 3,2 m)? Staat er geen dubbel luifeltje op de landhaltes?
+- **Perrondak (OSM):** staat het over het goede perron, op de goede hoogte (Noord, Europapark, Hoofdstation)?
+- **Halte, abri en busoverkapping:** staan ze op de stoep en niet op de rijbaan; kijkt de voorkant naar de weg; niet in een tuin of gebouw; dubbel met de haltepalen en abri's van `bushalte.js`?
+- **Kiosk en fietsenstalling:** staan ze op vrije grond, niet op een fietspad of in een tuin; kijkt de kiosk naar het perron?
+- **Alles:** stabiel 30 fps of beter met drie heroes in beeld (de perronsets en abri's tellen mee voor de grens van drie en voor 250.000 driehoeken), geen hapering bij het bouwen in plakken, `?perfoff=herolandmarks` zet alles uit, niveauwissel (80 tot 180 m) zonder opvallend springen.
 
 ## Test en cijfers
 
-`node scripts/stations_hero_test.mjs`: registratie en plaatsmatch, Jaccard, driehoeken per type en niveau, omhullende en luifelreikwijdte, hoogte binnen 5%, gesloten massieven, z-fight, bouwstap <= 8 ms, determinisme, geheugen <= 24 MB, de haak in de gebouwenbouw en `?perfoff`. Bestaande tests (`landmarks_hero_test`, `perrons_test`, `perron_vloer_test`) blijven groen; `train_speed_test` en de echte-kaart-delen sloegen zonder `game/world` over.
+`GAME_WORLD=<wereld> node scripts/stations_hero_test.mjs` (zonder wereld wordt het deel op de echte kaart overgeslagen): registratie en plaatsmatch, Jaccard, driehoeken per type en niveau, omhullende en luifelreikwijdte, hoogte binnen 5%, gesloten massieven, z-fight, bouwstap <= 8 ms, determinisme, geheugen <= 24 MB, de haak in de gebouwenbouw en `?perfoff`. `perron_vloer_test` (18 controles) en `train_speed_test` (21) zijn met de echte wereld gedraaid en groen, net als `landmarks_hero_test` en `perrons_test`.
 
-Opnieuw maken: `node scripts/stations_inventory.mjs` (OSM-cache nodig), `node scripts/stations_hero_footprints.mjs --write`, `node scripts/stations_hero_gallery.mjs`, `node scripts/stations_hero_doc.mjs`.
+Opnieuw maken: `node scripts/stations_inventory.mjs` en `node scripts/stations_bus_scan.mjs` (OSM-cache nodig), `node scripts/stations_hero_footprints.mjs --write` (met `GAME_WORLD` voor de perronhoogtes), `node scripts/stations_sites.mjs --write`, `node scripts/stations_hero_gallery.mjs`, `node scripts/stations_hero_doc.mjs`.

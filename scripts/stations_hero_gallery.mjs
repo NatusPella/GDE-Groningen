@@ -36,7 +36,11 @@ function plan(r) {
   const sc = Math.min(260 / r.mlen, 130 / r.mwid, 14);
   const w = r.mlen * sc, h = r.mwid * sc, ox = 20, oy = 30;
   const over = (r.style && r.style.over) || 0;
-  const rect = `<rect x="${ox}" y="${oy}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#cdb58a" stroke="#533" stroke-width="1.5"/>`;
+  let rect = `<rect x="${ox}" y="${oy}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#cdb58a" stroke="#533" stroke-width="1.5"/>`;
+  if (r.rects) { // voor: de omhullende rechthoek (gestippeld); na: de echte omtrek als rechthoeken
+    const P = (lx, lz) => `${(ox + (lx + r.len / 2) * sc).toFixed(1)},${(oy + (lz + r.wid / 2) * sc).toFixed(1)}`;
+    rect = `<rect x="${ox}" y="${oy}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="#a33" stroke-dasharray="4 3"/>` + r.rects.map(([cx, cz, l, wd, yaw]) => { const c = Math.cos(yaw), sn = Math.sin(yaw); const pts = [[-l / 2, -wd / 2], [l / 2, -wd / 2], [l / 2, wd / 2], [-l / 2, wd / 2]].map(([a, b]) => P(cx + a * c - b * sn, cz + a * sn + b * c)); return `<polygon points="${pts.join(' ')}" fill="#cdb58a" fill-opacity=".85" stroke="#533" stroke-width="1.2"/>`; }).join('');
+  }
   const reach = over > 0 ? `<rect x="${ox}" y="${(oy + h).toFixed(1)}" width="${w.toFixed(1)}" height="${(over * sc).toFixed(1)}" fill="#7fae98" opacity=".6"/>` : '';
   const rail = `<line x1="${ox - 10}" x2="${(ox + w + 10).toFixed(1)}" y1="${(oy + h + (Math.max(over, 0.5) + 2.2) * sc).toFixed(1)}" y2="${(oy + h + (Math.max(over, 0.5) + 2.2) * sc).toFixed(1)}" stroke="#333" stroke-width="3" stroke-dasharray="6 3"/>`;
   return `<svg viewBox="0 0 ${(w + 40).toFixed(0)} ${(h + (Math.max(over, 0.5) + 2.2) * sc + 50).toFixed(0)}" width="${(w + 40).toFixed(0)}">${rect}${reach}${rail}<text x="${ox}" y="18" font-size="11" fill="#222">straatkant (-z) boven, spoor (+z) onder</text><text x="${ox}" y="${(oy + h + (Math.max(over, 0.5) + 2.2) * sc + 22).toFixed(1)}" font-size="11" fill="#222">${r.mlen} x ${r.mwid} m</text></svg>`;
@@ -54,13 +58,32 @@ rows.forEach((r, i) => {
   models[i] = { l1: pack(m1.g), l0: m0 ? pack(m0.g) : null, tris: [t0, m1.tris] };
   data.push({ i, st: r.st, type: r.type, osm: r.osm });
   cards.push(`<section class="card" id="c${i}" data-i="${i}"><h3>${esc(r.st)}: ${TYPE_NL[r.type]}</h3>
-<div class="meta">OSM ${r.osm}${r.bag ? ' / BAG ' + r.bag : ''} | hoogte ${r.h} m (${r.hSrc === '3dbag' ? '3D BAG' : 'type'}) | driehoeken L0 ${t0}, L1 ${m1.tris} | Jaccard omtrek/rechthoek ${r.jac}${r.mlen !== r.len ? ' (rechthoek van gelijke oppervlakte)' : ''} | ${r.est ? 'geschat gebouw' : r.type === 'streekstation' || r.type === 'stationsgebouw' ? 'getagd gebouw' : 'OSM-dak'} | spoorkant ${r.side > 0 ? '+' : '-'}, vrij ${r.clear} m</div>
+<div class="meta">OSM ${r.osm}${r.bag ? ' / BAG ' + r.bag : ''} | hoogte ${r.h} m (${r.hSrc === '3dbag' ? '3D BAG' : 'type'}) | driehoeken L0 ${t0}, L1 ${m1.tris} | Jaccard model/omtrek ${r.jac}${r.rects ? ' (voor: rechthoek ' + r.jacRect + ', na: ' + r.rects.length + ' rechthoeken op de echte omtrek)' : ''}${r.y0 ? ' | op perronvloer ' + r.y0 + ' m' : ''} | ${r.est ? 'geschat gebouw' : r.type === 'streekstation' || r.type === 'stationsgebouw' ? 'getagd gebouw' : 'OSM-dak'} | spoorkant ${r.side > 0 ? '+' : '-'}, vrij ${r.clear} m</div>
 <div class="row"><div class="plan">${plan(r)}</div><div class="v3" data-i="${i}"><canvas></canvas><div class="lv"><button data-l="1">massa (L1)</button>${m0 ? '<button data-l="0">hero (L0)</button>' : ''}</div></div></div>
 <div class="fb"><button data-v="Goed">Goed</button><button data-v="Aanpassen">Aanpassen</button><button data-v="Weg">Weg</button><input type="text" placeholder="opmerking"></div></section>`);
 });
+const SI = await import('../game/js/landmarks/herostations_sites.js');
+const PL = await import('../game/js/landmarks/herostations_platform.js');
+const extraRows = [];
+const rep = new Map();
+for (const q of SI.STATION_SITES) if (!rep.has(q.type)) rep.set(q.type, q);
+const exSet = { type: 'perronset', style: { cast: false }, st: 'elk perron', osm: '-', len: 12, wid: 3, h: PL.SET_H, mlen: 12, mwid: 3, jac: '-', hSrc: 'type', side: 1, clear: 0, bag: null, y0: 0, est: false };
+for (const q of [exSet, ...rep.values()]) {
+  const r = q.mlen ? q : { ...q, osm: q.osm || '-', mlen: q.len, mwid: q.wid, jac: '-', hSrc: 'type', side: 1, clear: 0, bag: null, est: false, y0: 0 };
+  const e = S.siteEntry(r.type, r.style || {}, r.h);
+  const i = rows.length + extraRows.length;
+  const m1 = build(e, r, 1), m0 = build(e, r, 0);
+  models[i] = { l1: pack(m1.g), l0: pack(m0.g), tris: [m0.tris, m1.tris] };
+  data.push({ i, st: r.st, type: r.type, osm: r.osm });
+  extraRows.push(i);
+  cards.push(`<section class="card" id="c${i}" data-i="${i}"><h3>${esc(r.st)}: ${r.type === 'perronset' ? 'perronset (dak, klok, bank, lamp, bord; op elke perronstrook)' : r.type === 'kiosk' ? 'OV-kiosk' : TYPE_NL[r.type] || r.type} (vrijstaand)</h3>
+<div class="meta">${r.type === 'perronset' ? 'staat op de hoogte van de perronvloer (Groningen Noord 6,6 m, een halte 1,0 m)' : 'op vrije grond, uit de OSM-haltepunten, wegen en gebouwen'} | hoogte ${r.h} m | driehoeken L0 ${m0.tris}, L1 ${m1.tris}</div>
+<div class="row"><div class="v3" data-i="${i}"><canvas></canvas><div class="lv"><button data-l="1">massa (L1)</button><button data-l="0">hero (L0)</button></div></div></div>
+<div class="fb"><button data-v="Goed">Goed</button><button data-v="Aanpassen">Aanpassen</button><button data-v="Weg">Weg</button><input type="text" placeholder="opmerking"></div></section>`);
+}
 const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Stations als hero (galerij)</title>
 <style>body{font:14px system-ui,sans-serif;margin:16px;background:#f4f1ea;color:#222}h1{font-size:20px}.card{background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px;margin:12px 0}h3{margin:0 0 4px;font-size:15px}.meta{font-size:12px;color:#555;margin-bottom:6px}.row{display:flex;gap:16px;flex-wrap:wrap}.v3 canvas{width:420px;height:260px;background:#cfe3ee;border-radius:4px;display:block}.lv button,.fb button,#kopie{margin:4px 4px 0 0;padding:4px 10px;cursor:pointer}.fb input{width:300px;padding:4px}.sel{background:#2d6a4f;color:#fff}#kopie{position:sticky;top:6px;background:#1f6f78;color:#fff;border:0;padding:8px 14px;font-size:14px;z-index:5}#uit{width:100%;height:90px}</style></head><body>
-<h1>Stations als hero: ${rows.length} stukken bij ${new Set(rows.map((r) => r.st)).size} stations</h1>
+<h1>Stations als hero: ${rows.length} stukken bij ${new Set(rows.map((r) => r.st)).size} stations, ${SI.STATION_SITES.length} vrijstaande plekken en een perronset op elke perronstrook</h1>
 <p>Plattegrond: de rechthoek van het model op de omtrek uit de kaartdata (groen: hoever de luifel over het perron reikt; stippellijn: het spoor). 3D: sleep om te draaien, scroll om te zoomen. Geen foto's; bron van het uiterlijk: Mapillary-straatbeeld (CC BY-SA 4.0, bijdragers), alleen bekeken, niet ingebed. Operator op de borden: verzonnen (Noordrail), zonder tekst.</p>
 <button id="kopie">Kopieer mijn feedback</button><textarea id="uit" placeholder="hier komt je feedback"></textarea>
 ${cards.join('\n')}
