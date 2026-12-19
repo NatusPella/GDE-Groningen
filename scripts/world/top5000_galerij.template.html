@@ -56,6 +56,11 @@ function gevel(e) {
     const hip = sp.dak === 'hip' || sp.dak === 'mansard', inset = hip ? Math.min(L * 0.3, (e.nok - e.goot) * 1.2) : 0;
     s += poly([[0, wallH], [L, wallH], [L - inset, e.nok], [inset, e.nok]], e.dak);
   }
+  // dakkapellen (top5000.js dakkapellen): een kast met een raam op het dakvlak
+  if (pitched && sp.dakkapel && e.nok - e.goot >= 2.6) {
+    const H2 = e.nok - e.goot, nD = Math.max(1, Math.min(4, Math.floor((L - 2) / 4.5))), dw = Math.min(1.8, ((L - 2) / nD) * 0.55), yf = e.goot + H2 * 0.38, dh = Math.min(1.6, H2 * 0.47 - 0.15);
+    if (dh >= 0.9) for (let i = 0; i < nD; i++) { const a = 1 + ((i + 0.5) * (L - 2)) / nD; s += r(a - dw / 2, yf, a + dw / 2, yf + dh, e.kozijn || TONE.licht, 'stroke="#0006" stroke-width=".5"') + r(a - dw / 2 + 0.2, yf + 0.15, a + dw / 2 - 0.2, yf + dh - 0.15, '#7f8f99') + r(a - dw / 2 - 0.12, yf + dh, a + dw / 2 + 0.12, yf + dh + 0.12, '#5f6a70'); }
+  }
   s += r(0, 0, L, wallH, e.wand, 'stroke="#0005" stroke-width=".6"');
   const floors = sp.hal ? 1 : Math.max(1, e.lv || Math.round(wallH / 3.1)), fh = wallH / floors;
   const bay = sp.rhythm ? sp.rhythm.bay : 3, ww = sp.rhythm ? sp.rhythm.w : 1.2, hr = sp.rhythm ? sp.rhythm.hRatio : 0.55;

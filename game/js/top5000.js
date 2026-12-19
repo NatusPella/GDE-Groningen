@@ -275,6 +275,19 @@ function obox(c, x, z, ux, uz, hu, hv, y0, y1, color, group = G_DETAIL) {
     X.quadOut(P(-hu, -hv, y0), P(hu, -hv, y0), P(hu, hv, y0), P(-hu, hv, y0), [0, -1, 0], color, group);
   });
 }
+// een dichte balk in het dakframe R van roofwings/models3d (a langs de nok, c dwars erop), van a0..a1, c0..c1 en y0..y1
+function rbox(c, R, a0, a1, c0, c1, y0, y1, color, group = G_DETAIL) {
+  if (a1 - a0 < 1e-3 || c1 - c0 < 1e-3 || y1 - y0 < 1e-3) return;
+  vol(c, (X) => {
+    const P = (a, cc, y) => R.P(a, cc, y), A = R.A, C = R.C;
+    X.quadOut(P(a0, c1, y0), P(a1, c1, y0), P(a1, c1, y1), P(a0, c1, y1), C, color, group);
+    X.quadOut(P(a0, c0, y0), P(a1, c0, y0), P(a1, c0, y1), P(a0, c0, y1), [-C[0], 0, -C[2]], color, group);
+    X.quadOut(P(a0, c0, y1), P(a1, c0, y1), P(a1, c1, y1), P(a0, c1, y1), [0, 1, 0], color, group);
+    X.quadOut(P(a0, c0, y0), P(a1, c0, y0), P(a1, c1, y0), P(a0, c1, y0), [0, -1, 0], color, group);
+    X.quadOut(P(a1, c0, y0), P(a1, c1, y0), P(a1, c1, y1), P(a1, c0, y1), A, color, group);
+    X.quadOut(P(a0, c0, y0), P(a0, c1, y0), P(a0, c1, y1), P(a0, c0, y1), [-A[0], 0, -A[2]], color, group);
+  });
+}
 // een dichte afgeknotte kegel of cilinder (n zijden), met top r1 = 0 een piramide
 function frus(c, x, z, r0, r1, y0, y1, n, color, rot = 0) {
   vol(c, (X) => {
@@ -528,6 +541,27 @@ const PARTS = {
       if (c.lvl === 0) obox(c, x, z, 1, 0, 0.4, 0.53, y1, y1 + 0.12, STONE);
     }
   },
+  // dakkapellen: een kast met een plat loden dak en een raam, op beide dakvlakken van een schuin dak (niet op een plat dak of een hal)
+  dakkapellen(c) {
+    const rf = c.roof;
+    if (!c.spec.dakkapel || !rf || rf.flat || rf.H < 2.6) return;
+    const R = rf.R, lo = (rf.hip ? rf.r0 : rf.a0) + 1, hi = (rf.hip ? rf.r1 : rf.a1) - 1;
+    if (hi - lo < 2) return;
+    const n = Math.max(1, Math.min(4, Math.floor((hi - lo) / 4.5))), w = Math.min(1.8, ((hi - lo) / n) * 0.55);
+    const yf = rf.baseY + rf.H * 0.38, yb = rf.baseY + rf.H * 0.85, h = Math.min(1.6, yb - yf - 0.15);
+    if (h < 0.9 || w < 0.9) return;
+    const body = c.t.frameHex !== null ? c.t.frameHex : LIGHT;
+    for (const sd of [1, -1]) {
+      const cf = R.cMid + sd * R.half * 0.62, cb = R.cMid + sd * R.half * 0.15, c0 = Math.min(cf, cb), c1 = Math.max(cf, cb);
+      for (let i = 0; i < n; i++) {
+        const a = lo + ((i + 0.5) * (hi - lo)) / n;
+        rbox(c, R, a - w / 2, a + w / 2, c0, c1, yf - 0.25, yf + h, body);
+        rbox(c, R, a - w / 2 - 0.12, a + w / 2 + 0.12, c0 - 0.12, c1 + 0.12, yf + h, yf + h + 0.12, LEAD);
+        const g0 = sd > 0 ? c1 : c0 - 0.04;
+        rbox(c, R, a - w / 2 + 0.2, a + w / 2 - 0.2, g0, g0 + 0.04, yf + 0.15, yf + h - 0.15, GLASS, G_GLASS);
+      }
+    }
+  },
   // hoeken: hoekblokken (kwaders) om en om op een oude gevel, een hoekprofiel op een nieuwe
   hoeken(c) {
     const old = (c.t.year && c.t.year < 1940) || c.spec.omlijsting === 'klassiek' || c.spec.omlijsting === 'boog';
@@ -613,7 +647,7 @@ const PARTS = {
 // volgorde = prioriteit; per niveau welke onderdelen meedoen
 const ORDER = [
   ['kroning', [0, 1, 2]], ['risaliet', [0, 1, 2]], ['entree', [0, 1]], ['gevelvlak', [0, 1]], ['kroon', [0, 1]], ['plint', [0, 1]], ['schoorstenen', [0, 1]],
-  ['lisenen', [0]], ['banden', [0]], ['omlijsting', [0]], ['speklagen', [0]], ['hoeken', [0]], ['pijpen', [0]],
+  ['dakkapellen', [0]], ['lisenen', [0]], ['banden', [0]], ['omlijsting', [0]], ['speklagen', [0]], ['hoeken', [0]], ['pijpen', [0]],
 ];
 export const PART_NAMES = ORDER.map(([n]) => n);
 

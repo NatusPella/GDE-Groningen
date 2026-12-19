@@ -20,8 +20,9 @@ export const FLAGS = { rijksmonument: 1, erfgoed: 2, historisch: 4, wikidata: 8,
 // Een variant. Maten in meters. jaar: [van, tot] waar de variant bij past (de keuze geeft voorrang aan een passende variant).
 // rhythm: het gevelritme voor de gevelgenerator (models3d_buildings.js style: w raambreedte, bay traveebreedte, hRatio raamhoogte per laag).
 // hal: een hoge ruimte (kerk, hal): een enkele laag met hoge ramen. wand/dak: de gevel- en dakklasse als de data niets weet.
+// dakkapel: dakkapellen op een schuin dak (de meeste oude woon-, winkel- en dienstpanden in de straatbeelden hadden ze).
 const V = (o) => ({ jaar: [0, 9999], hal: false, plint: null, kroon: null, lisenen: null, banden: false, omlijsting: null, risaliet: null, entree: null, kroning: null,
-  schoorstenen: 0, gevelvlak: null, wand: null, dak: null, ...o });
+  schoorstenen: 0, gevelvlak: null, dakkapel: false, wand: null, dak: null, ...o });
 
 export const VARIANTS = {
   kerk: [
@@ -42,7 +43,7 @@ export const VARIANTS = {
       omlijsting: 'strak', entree: { kind: 'luifel', w: 4, d: 2.5 }, wand: 'baksteen-bruin', dak: 'flat' }),
   ],
   school: [
-    V({ key: 'schoolgebouw-1910', jaar: [1880, 1940], rhythm: { bay: 3.4, w: 1.9, hRatio: 0.62 }, plint: { h: 0.9, out: 0.1, tone: 'steen' }, banden: true, kroon: { h: 0.3, out: 0.25, tone: 'licht' },
+    V({ key: 'schoolgebouw-1910', dakkapel: true, jaar: [1880, 1940], rhythm: { bay: 3.4, w: 1.9, hRatio: 0.62 }, plint: { h: 0.9, out: 0.1, tone: 'steen' }, banden: true, kroon: { h: 0.3, out: 0.25, tone: 'licht' },
       omlijsting: 'klassiek', risaliet: { w: 0.22, out: 0.5, rise: 2.5, crown: 'topgevel' }, entree: { kind: 'portaal', w: 2.6, d: 1.4 }, kroning: { kind: 'dakruiter', pos: 'midden', size: 0.14 }, schoorstenen: 2, wand: 'baksteen-rood', dak: 'hip' }),
     V({ key: 'amsterdamse-school', jaar: [1915, 1945], rhythm: { bay: 2.8, w: 1.6, hRatio: 0.58 }, plint: { h: 1.0, out: 0.08, tone: 'donker' }, lisenen: { every: 2, w: 0.4, out: 0.18, tone: 'wand' },
       kroon: { h: 0.6, out: 0.15, tone: 'wand' }, omlijsting: 'strak', risaliet: { w: 0.18, out: 0.6, rise: 4.0, crown: 'plat' }, entree: { kind: 'portaal', w: 2.2, d: 1.2 }, wand: 'baksteen-bruin', dak: 'flat' }),
@@ -52,7 +53,7 @@ export const VARIANTS = {
       omlijsting: 'strak', entree: { kind: 'kap', w: 6, d: 3.5 }, kroning: { kind: 'opbouw', pos: 'midden', size: 0.25 }, wand: 'baksteen-oranje', dak: 'flat' }),
   ],
   zorg: [
-    V({ key: 'gasthuis', jaar: [0, 1930], rhythm: { bay: 3.0, w: 1.3, hRatio: 0.58 }, plint: { h: 0.8, out: 0.1, tone: 'steen' }, banden: true, omlijsting: 'klassiek', risaliet: { w: 0.2, out: 0.4, rise: 2.0, crown: 'fronton' },
+    V({ key: 'gasthuis', dakkapel: true, jaar: [0, 1930], rhythm: { bay: 3.0, w: 1.3, hRatio: 0.58 }, plint: { h: 0.8, out: 0.1, tone: 'steen' }, banden: true, omlijsting: 'klassiek', risaliet: { w: 0.2, out: 0.4, rise: 2.0, crown: 'fronton' },
       entree: { kind: 'portaal', w: 2.2, d: 1.2 }, schoorstenen: 2, wand: 'baksteen-rood', dak: 'gable' }),
     V({ key: 'ziekenhuis-paviljoen', jaar: [1930, 1980], rhythm: { bay: 3.6, w: 2.6, hRatio: 0.55 }, plint: { h: 0.5, out: 0.05, tone: 'donker' }, kroon: { h: 0.45, out: 0.3, tone: 'licht' },
       omlijsting: 'strak', gevelvlak: 'balkon', entree: { kind: 'kap', w: 8, d: 4 }, kroning: { kind: 'opbouw', pos: 'midden', size: 0.22 }, wand: 'baksteen-geel', dak: 'flat' }),
@@ -60,7 +61,7 @@ export const VARIANTS = {
       omlijsting: 'strak', gevelvlak: 'loggia', entree: { kind: 'kap', w: 7, d: 3.5 }, wand: 'baksteen-bruin', dak: 'flat' }),
   ],
   kantoor: [
-    V({ key: 'bankgebouw-1900', jaar: [1860, 1940], rhythm: { bay: 2.9, w: 1.4, hRatio: 0.6 }, plint: { h: 1.6, out: 0.15, tone: 'steen' }, banden: true, kroon: { h: 0.55, out: 0.35, tand: true, tone: 'licht' },
+    V({ key: 'bankgebouw-1900', dakkapel: true, jaar: [1860, 1940], rhythm: { bay: 2.9, w: 1.4, hRatio: 0.6 }, plint: { h: 1.6, out: 0.15, tone: 'steen' }, banden: true, kroon: { h: 0.55, out: 0.35, tand: true, tone: 'licht' },
       lisenen: { every: 2, w: 0.5, out: 0.15, tone: 'licht' }, omlijsting: 'klassiek', entree: { kind: 'trap', w: 2.4, d: 1.2 }, kroning: { kind: 'koepel', pos: 'hoek', size: 0.2 }, wand: 'pleister-creme', dak: 'hip' }),
     V({ key: 'kantoor-wederopbouw', jaar: [1945, 1975], rhythm: { bay: 1.8, w: 1.4, hRatio: 0.55 }, plint: { h: 0.9, out: 0.06, tone: 'donker' }, kroon: { h: 0.4, out: 0.4, tone: 'licht' },
       lisenen: { every: 1, w: 0.25, out: 0.12, tone: 'licht' }, omlijsting: 'strak', entree: { kind: 'luifel', w: 5, d: 2.2 }, wand: 'beton', dak: 'flat' }),
@@ -76,11 +77,11 @@ export const VARIANTS = {
       gevelvlak: 'galerij', entree: { kind: 'luifel', w: 4, d: 2 }, kroning: { kind: 'opbouw', pos: 'hoek', size: 0.18 }, wand: 'beton', dak: 'flat' }),
     V({ key: 'woontoren', jaar: [1985, 9999], rhythm: { bay: 2.4, w: 1.6, hRatio: 0.6 }, plint: { h: 0.6, out: 0.05, tone: 'donker' }, kroon: { h: 1.0, out: 0.06, tone: 'metaal' },
       lisenen: { every: 2, w: 0.3, out: 0.12, tone: 'licht' }, gevelvlak: 'balkon', entree: { kind: 'kap', w: 5, d: 2.5 }, kroning: { kind: 'opbouw', pos: 'midden', size: 0.25 }, wand: 'baksteen-bruin', dak: 'flat' }),
-    V({ key: 'stadsblok-1900', jaar: [0, 1945], rhythm: { bay: 2.4, w: 1.15, hRatio: 0.58 }, plint: { h: 0.8, out: 0.08, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tand: true, tone: 'licht' },
+    V({ key: 'stadsblok-1900', dakkapel: true, jaar: [0, 1945], rhythm: { bay: 2.4, w: 1.15, hRatio: 0.58 }, plint: { h: 0.8, out: 0.08, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', gevelvlak: 'erker', entree: { kind: 'trap', w: 1.4, d: 1.0 }, schoorstenen: 3, wand: 'baksteen-rood', dak: 'gable' }),
   ],
   winkel: [
-    V({ key: 'winkelpand-1900', jaar: [0, 1940], rhythm: { bay: 2.2, w: 1.05, hRatio: 0.6 }, plint: { h: 0.4, out: 0.06, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tand: true, tone: 'licht' },
+    V({ key: 'winkelpand-1900', dakkapel: true, jaar: [0, 1940], rhythm: { bay: 2.2, w: 1.05, hRatio: 0.6 }, plint: { h: 0.4, out: 0.06, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', risaliet: { w: 0.3, out: 0.12, rise: 1.6, crown: 'topgevel' }, entree: { kind: 'luifel', w: 3, d: 1.2 }, schoorstenen: 1, wand: 'baksteen-rood', dak: 'gable' }),
     V({ key: 'warenhuis', jaar: [1900, 1970], rhythm: { bay: 3.6, w: 2.8, hRatio: 0.6 }, plint: { h: 0.4, out: 0.05, tone: 'donker' }, lisenen: { every: 1, w: 0.45, out: 0.2, tone: 'licht' },
       kroon: { h: 0.7, out: 0.35, tone: 'licht' }, entree: { kind: 'luifel', w: 8, d: 2.2 }, kroning: { kind: 'opbouw', pos: 'hoek', size: 0.2 }, wand: 'pleister-creme', dak: 'flat' }),
@@ -88,9 +89,9 @@ export const VARIANTS = {
       entree: { kind: 'kap', w: 9, d: 4 }, kroning: { kind: 'lantaarn', pos: 'midden', size: 0.25 }, wand: 'baksteen-bruin', dak: 'flat' }),
   ],
   horeca: [
-    V({ key: 'stadscafe', jaar: [0, 1945], rhythm: { bay: 2.3, w: 1.2, hRatio: 0.62 }, plint: { h: 0.5, out: 0.06, tone: 'steen' }, kroon: { h: 0.35, out: 0.25, tand: true, tone: 'licht' },
+    V({ key: 'stadscafe', dakkapel: true, jaar: [0, 1945], rhythm: { bay: 2.3, w: 1.2, hRatio: 0.62 }, plint: { h: 0.5, out: 0.06, tone: 'steen' }, kroon: { h: 0.35, out: 0.25, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', entree: { kind: 'luifel', w: 3.5, d: 1.8 }, gevelvlak: 'erker', schoorstenen: 1, wand: 'baksteen-rood', dak: 'gable' }),
-    V({ key: 'hotel-1900', jaar: [1870, 1940], rhythm: { bay: 2.8, w: 1.3, hRatio: 0.6 }, plint: { h: 1.0, out: 0.1, tone: 'steen' }, banden: true, kroon: { h: 0.5, out: 0.35, tand: true, tone: 'licht' },
+    V({ key: 'hotel-1900', dakkapel: true, jaar: [1870, 1940], rhythm: { bay: 2.8, w: 1.3, hRatio: 0.6 }, plint: { h: 1.0, out: 0.1, tone: 'steen' }, banden: true, kroon: { h: 0.5, out: 0.35, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', gevelvlak: 'balkon', entree: { kind: 'trap', w: 2.6, d: 1.4 }, kroning: { kind: 'koepel', pos: 'hoek', size: 0.18 }, wand: 'pleister-wit', dak: 'hip' }),
     V({ key: 'paviljoen', jaar: [1950, 9999], rhythm: { bay: 2.6, w: 2.2, hRatio: 0.75 }, plint: { h: 0.3, out: 0.04, tone: 'donker' }, kroon: { h: 0.4, out: 0.6, tone: 'donker' },
       entree: { kind: 'luifel', w: 5, d: 2.5 }, wand: 'hout', dak: 'flat' }),
@@ -110,23 +111,23 @@ export const VARIANTS = {
     V({ key: 'kop-hals-romp', rhythm: { bay: 2.6, w: 1.1, hRatio: 0.55 }, plint: { h: 0.5, out: 0.06, tone: 'donker' }, omlijsting: 'klassiek', entree: { kind: 'stoep', w: 1.2, d: 0.9 },
       kroning: { kind: 'schoorsteen', pos: 'voor', size: 0.1 }, schoorstenen: 2, wand: 'baksteen-rood', dak: 'hip' }),
     V({ key: 'stolp', rhythm: { bay: 2.4, w: 1.0, hRatio: 0.5 }, plint: { h: 0.45, out: 0.06, tone: 'donker' }, omlijsting: 'klassiek', entree: { kind: 'stoep', w: 1.2, d: 0.9 }, schoorstenen: 1, wand: 'baksteen-rood', dak: 'hip' }),
-    V({ key: 'herenboerderij', jaar: [1850, 1930], rhythm: { bay: 2.8, w: 1.2, hRatio: 0.6 }, plint: { h: 0.7, out: 0.08, tone: 'steen' }, kroon: { h: 0.35, out: 0.3, tone: 'licht' }, omlijsting: 'klassiek',
+    V({ key: 'herenboerderij', dakkapel: true, jaar: [1850, 1930], rhythm: { bay: 2.8, w: 1.2, hRatio: 0.6 }, plint: { h: 0.7, out: 0.08, tone: 'steen' }, kroon: { h: 0.35, out: 0.3, tone: 'licht' }, omlijsting: 'klassiek',
       risaliet: { w: 0.28, out: 0.3, rise: 1.8, crown: 'fronton' }, entree: { kind: 'trap', w: 1.6, d: 1.1 }, schoorstenen: 2, wand: 'baksteen-bruin', dak: 'hip' }),
   ],
   villa: [
-    V({ key: 'herenhuis', jaar: [1600, 1900], rhythm: { bay: 2.3, w: 1.1, hRatio: 0.62 }, plint: { h: 0.8, out: 0.08, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.35, tand: true, tone: 'licht' },
+    V({ key: 'herenhuis', dakkapel: true, jaar: [1600, 1900], rhythm: { bay: 2.3, w: 1.1, hRatio: 0.62 }, plint: { h: 0.8, out: 0.08, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.35, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', entree: { kind: 'trap', w: 1.4, d: 1.1 }, schoorstenen: 2, wand: 'pleister-wit', dak: 'gable' }),
     V({ key: 'trapgevelhuis', jaar: [0, 1750], rhythm: { bay: 2.1, w: 1.0, hRatio: 0.55 }, plint: { h: 0.6, out: 0.06, tone: 'steen' }, banden: true, omlijsting: 'boog',
       risaliet: { w: 1.0, out: 0.02, rise: 3.0, crown: 'trap' }, entree: { kind: 'stoep', w: 1.2, d: 0.9 }, schoorstenen: 1, wand: 'baksteen-rood', dak: 'gable' }),
-    V({ key: 'jugendstilvilla', jaar: [1890, 1935], rhythm: { bay: 2.5, w: 1.3, hRatio: 0.58 }, plint: { h: 0.7, out: 0.08, tone: 'donker' }, kroon: { h: 0.3, out: 0.45, tone: 'licht' }, omlijsting: 'boog',
+    V({ key: 'jugendstilvilla', dakkapel: true, jaar: [1890, 1935], rhythm: { bay: 2.5, w: 1.3, hRatio: 0.58 }, plint: { h: 0.7, out: 0.08, tone: 'donker' }, kroon: { h: 0.3, out: 0.45, tone: 'licht' }, omlijsting: 'boog',
       gevelvlak: 'erker', entree: { kind: 'luifel', w: 2.0, d: 1.2 }, kroning: { kind: 'toren', pos: 'hoek', size: 0.2, spits: 'naald' }, schoorstenen: 2, wand: 'baksteen-oranje', dak: 'hip' }),
-    V({ key: 'notabelenvilla', jaar: [1850, 1910], rhythm: { bay: 2.6, w: 1.2, hRatio: 0.62 }, plint: { h: 0.8, out: 0.08, tone: 'steen' }, kroon: { h: 0.45, out: 0.4, tand: true, tone: 'licht' },
+    V({ key: 'notabelenvilla', dakkapel: true, jaar: [1850, 1910], rhythm: { bay: 2.6, w: 1.2, hRatio: 0.62 }, plint: { h: 0.8, out: 0.08, tone: 'steen' }, kroon: { h: 0.45, out: 0.4, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', risaliet: { w: 0.33, out: 0.35, rise: 1.4, crown: 'fronton' }, entree: { kind: 'trap', w: 1.8, d: 1.3 }, schoorstenen: 2, wand: 'pleister-creme', dak: 'hip' }),
     V({ key: 'villa-modern', jaar: [1930, 9999], rhythm: { bay: 2.8, w: 2.0, hRatio: 0.6 }, plint: { h: 0.3, out: 0.04, tone: 'donker' }, kroon: { h: 0.3, out: 0.5, tone: 'licht' },
       gevelvlak: 'balkon', entree: { kind: 'luifel', w: 2.4, d: 1.4 }, schoorstenen: 1, wand: 'pleister-wit', dak: 'flat' }),
   ],
   raadhuis: [
-    V({ key: 'raadhuis-1900', jaar: [0, 1940], rhythm: { bay: 2.8, w: 1.3, hRatio: 0.62 }, plint: { h: 1.0, out: 0.12, tone: 'steen' }, banden: true, kroon: { h: 0.45, out: 0.35, tand: true, tone: 'licht' },
+    V({ key: 'raadhuis-1900', dakkapel: true, jaar: [0, 1940], rhythm: { bay: 2.8, w: 1.3, hRatio: 0.62 }, plint: { h: 1.0, out: 0.12, tone: 'steen' }, banden: true, kroon: { h: 0.45, out: 0.35, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', risaliet: { w: 0.3, out: 0.6, rise: 3.0, crown: 'trap' }, entree: { kind: 'trap', w: 3.0, d: 1.6 }, kroning: { kind: 'dakruiter', pos: 'midden', size: 0.16 }, schoorstenen: 2, wand: 'baksteen-rood', dak: 'hip' }),
     V({ key: 'gemeentehuis-modern', jaar: [1940, 9999], rhythm: { bay: 2.6, w: 1.9, hRatio: 0.62 }, plint: { h: 0.5, out: 0.05, tone: 'donker' }, kroon: { h: 0.5, out: 0.5, tone: 'licht' },
       omlijsting: 'strak', entree: { kind: 'kap', w: 7, d: 3 }, kroning: { kind: 'toren', pos: 'hoek', size: 0.18, spits: 'plat' }, wand: 'baksteen-bruin', dak: 'flat' }),
@@ -150,7 +151,7 @@ export const VARIANTS = {
       omlijsting: 'strak', entree: { kind: 'luifel', w: 2.8, d: 1.4 }, wand: 'baksteen-rood', dak: 'gable' }),
   ],
   ov: [
-    V({ key: 'stationsgebouw', jaar: [1860, 1940], rhythm: { bay: 3.0, w: 1.5, hRatio: 0.62 }, plint: { h: 0.9, out: 0.1, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tand: true, tone: 'licht' },
+    V({ key: 'stationsgebouw', dakkapel: true, jaar: [1860, 1940], rhythm: { bay: 3.0, w: 1.5, hRatio: 0.62 }, plint: { h: 0.9, out: 0.1, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tand: true, tone: 'licht' },
       omlijsting: 'boog', risaliet: { w: 0.28, out: 0.4, rise: 2.4, crown: 'topgevel' }, entree: { kind: 'luifel', w: 10, d: 3.5 }, kroning: { kind: 'dakruiter', pos: 'midden', size: 0.12 }, schoorstenen: 2, wand: 'baksteen-rood', dak: 'gable' }),
     V({ key: 'busstation', jaar: [1950, 9999], hal: true, rhythm: { bay: 4.0, w: 3.4, hRatio: 0.7 }, plint: { h: 0.3, out: 0.03, tone: 'donker' }, kroon: { h: 0.5, out: 1.2, tone: 'metaal' },
       lisenen: { every: 1, w: 0.25, out: 0.1, tone: 'metaal' },
@@ -159,7 +160,7 @@ export const VARIANTS = {
   kasteel: [
     V({ key: 'borg', jaar: [0, 1850], rhythm: { bay: 2.8, w: 1.2, hRatio: 0.62 }, plint: { h: 1.0, out: 0.12, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tone: 'licht' },
       omlijsting: 'klassiek', risaliet: { w: 0.3, out: 0.3, rise: 3, crown: 'trap' }, entree: { kind: 'trap', w: 2.4, d: 1.8 }, kroning: { kind: 'toren', pos: 'hoek', size: 0.22, spits: 'naald' }, schoorstenen: 3, wand: 'baksteen-rood', dak: 'hip' }),
-    V({ key: 'havezate', jaar: [0, 1900], rhythm: { bay: 2.6, w: 1.1, hRatio: 0.6 }, plint: { h: 0.8, out: 0.1, tone: 'steen' }, kroon: { h: 0.35, out: 0.3, tone: 'licht' }, omlijsting: 'klassiek',
+    V({ key: 'havezate', dakkapel: true, jaar: [0, 1900], rhythm: { bay: 2.6, w: 1.1, hRatio: 0.6 }, plint: { h: 0.8, out: 0.1, tone: 'steen' }, kroon: { h: 0.35, out: 0.3, tone: 'licht' }, omlijsting: 'klassiek',
       entree: { kind: 'trap', w: 2.0, d: 1.4 }, kroning: { kind: 'koepel', pos: 'midden', size: 0.14 }, schoorstenen: 2, wand: 'pleister-wit', dak: 'hip' }),
   ],
   molen: [
@@ -168,7 +169,7 @@ export const VARIANTS = {
     V({ key: 'molenschuur', rhythm: { bay: 3.0, w: 1.0, hRatio: 0.45 }, plint: { h: 0.5, out: 0.06, tone: 'donker' }, entree: { kind: 'luik', w: 2.0, d: 0.4 }, wand: 'hout', dak: 'gable' }),
   ],
   dienst: [
-    V({ key: 'postkantoor-1900', jaar: [0, 1940], rhythm: { bay: 2.8, w: 1.4, hRatio: 0.6 }, plint: { h: 1.0, out: 0.12, tone: 'steen' }, banden: true, kroon: { h: 0.45, out: 0.3, tand: true, tone: 'licht' },
+    V({ key: 'postkantoor-1900', dakkapel: true, jaar: [0, 1940], rhythm: { bay: 2.8, w: 1.4, hRatio: 0.6 }, plint: { h: 1.0, out: 0.12, tone: 'steen' }, banden: true, kroon: { h: 0.45, out: 0.3, tand: true, tone: 'licht' },
       omlijsting: 'klassiek', risaliet: { w: 0.3, out: 0.4, rise: 2.4, crown: 'topgevel' }, entree: { kind: 'trap', w: 2.6, d: 1.4 }, kroning: { kind: 'dakruiter', pos: 'midden', size: 0.12 }, wand: 'baksteen-rood', dak: 'hip' }),
     V({ key: 'brandweerkazerne', jaar: [1940, 9999], rhythm: { bay: 4.2, w: 3.6, hRatio: 0.7 }, plint: { h: 0.4, out: 0.04, tone: 'donker' }, kroon: { h: 0.5, out: 0.3, tone: 'licht' },
       entree: { kind: 'luifel', w: 4, d: 1.8 }, kroning: { kind: 'toren', pos: 'hoek', size: 0.16, spits: 'plat' }, wand: 'baksteen-bruin', dak: 'flat' }),

@@ -98,7 +98,7 @@ gemeten goot (schuin dak) of nok (plat dak). Een schuin dak krijgt de nok uit de
 plint, kroon (met tandlijst of attiek), lisenen, banden (in een hal de paneelnaden), speklagen, omlijsting boven de ramen, hoekblokken,
 risaliet met fronton, topgevel, trapgevel of attiek, entree (portaal, trap, stoep, luifel, kap, luik), kroning (toren, dakruiter,
 lantaarn, koepel, schoorsteen, opbouw, molenkap), schoorstenen, regenpijpen en goten, en een gevelvlak (galerij, balkons, loggia's,
-erker, silo's, lamellen). Elk onderdeel is een gesloten volume. Alles op de echte voetafdruk (ook L, T en U, via de open randen van
+erker, silo's, lamellen) en dakkapellen op een schuin dak (in een proef van 2.502 lijstpanden hadden 1.654 een variant met dakkapellen en kregen 485 ze; 979 hebben volgens de data een plat dak, 137 een te laag dak). Elk onderdeel is een gesloten volume. Alles op de echte voetafdruk (ook L, T en U, via de open randen van
 `roofwings.js`), deterministisch per pand-id.
 
 - Precedentie: hero, landmarkmodel, marktpand en kit gaan voor; het tegelpand met een ander BAG-nummer dan het lijstpand doet niet mee.
