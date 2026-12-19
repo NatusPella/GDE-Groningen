@@ -128,7 +128,8 @@ export function conditionHolds(cond, { minute = 12 * 60, weekday = -1, wet = fal
 const CAR_CATS = new Set(['major', 'normal', 'minor']);
 
 // The NL default per road type, without a tag: erftoegangsweg 30 inside (zone 30) and 60 outside, gebiedsontsluitingsweg
-// 50 inside and 80 (60 for a tertiary) outside, autoweg 100, autosnelweg 100 (130 only where it is tagged), woonerf 15.
+// 50 inside and 80 (60 for a tertiary) outside, autoweg 70 inside and 100 outside, autosnelweg 100 (130 only where it is
+// tagged), woonerf 15; a service road or track none (the same table as speedlimit.js DEFAULT_KMH of the signs agent).
 // builtUp: true, false or null (unknown: the type decides, the way roadsignrules.js did when it had no buildings).
 export function defaultLimitKmh(type, builtUp = null, zone = null) {
   if (zone === 'woonerf') return 15;
@@ -136,16 +137,15 @@ export function defaultLimitKmh(type, builtUp = null, zone = null) {
   const inKom = builtUp === null ? null : !!builtUp;
   switch (type) {
     case 'motorway': return 100;
-    case 'motorway_link': return 80;
-    case 'trunk': return inKom ? 50 : 100;
-    case 'trunk_link': return inKom ? 50 : 80;
+    case 'motorway_link': return 100;
+    case 'trunk': return inKom ? 70 : 100;
+    case 'trunk_link': return inKom ? 70 : 80;
     case 'primary': case 'secondary': case 'primary_link': case 'secondary_link': return inKom === false ? 80 : 50;
     case 'tertiary': case 'tertiary_link': return inKom === false ? 60 : 50;
     case 'unclassified': return inKom === false ? 60 : 30;
     case 'residential': return inKom === false ? 60 : 30;
     case 'living_street': return 15;
-    case 'service': return inKom === false ? 60 : 30;
-    case 'track': return inKom ? 30 : 60;
+    case 'service': case 'track': return 0; // (geen bord en geen boete: een dienstweg of landweg heeft geen eigen limiet in het spel)
     case 'busway': return 50;
     default: return 0;
   }
@@ -157,7 +157,8 @@ export function defaultLimitKmh(type, builtUp = null, zone = null) {
 export function roadLimitKmh(road, ctx = {}) {
   if (!road || !CAR_CATS.has(road.cat)) return 0;
   const dir = ctx.dir === -1 ? -1 : 1;
-  let lim = (dir > 0 ? road.vmaxF : road.vmaxB) || road.vmax || 0;
+  // (road.maxspeed: dezelfde km/h onder de naam die de borden-agent gebruikt, docs/WEGEN-REALISME.md 'Afstemming')
+  let lim = (dir > 0 ? road.vmaxF : road.vmaxB) || road.vmax || (road.maxspeed > 0 ? road.maxspeed : 0);
   if (road.vmaxC) {
     for (const { value, cond } of parseConditional(road.vmaxC)) {
       const v = parseMaxspeed(value);

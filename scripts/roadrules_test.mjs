@@ -49,6 +49,9 @@ ok(R.parseMaxspeed('999') === null, 'onzin');
   ok(lim({ type: 'primary', vmax: 50, vmaxF: 70 }, { dir: 1 }) === 70 && lim({ type: 'primary', vmax: 50, vmaxF: 70 }, { dir: -1 }) === 50, 'per richting');
   ok(R.roadLimitKmh({ cat: 'cycle', type: 'cycleway', vmax: 30 }) === 0, 'fietspad geen autolimiet');
   ok(R.roadLimitKmh(null) === 0, 'geen weg');
+  ok(lim({ type: 'residential', maxspeed: 50 }) === 50, 'road.maxspeed van de borden-agent telt als dezelfde limiet');
+  ok(R.roadLimitKmh({ cat: 'major', type: 'trunk', kom: 1 }) === 70 && R.roadLimitKmh({ cat: 'major', type: 'trunk', kom: 0 }) === 100, 'autoweg 70 binnen, 100 buiten (gelijk aan de bordentabel)');
+  ok(R.roadLimitKmh({ cat: 'minor', type: 'service' }) === 0, 'dienstweg zonder limiet');
   ok(R.cruiseCapMs({ cat: 'normal', type: 'residential', speed: 11 }) < 8.4, 'AI houdt zich aan 30');
   ok(Math.abs(R.cruiseCapMs({ cat: 'major', type: 'motorway', speed: 25 }) - 25) < 1e-9, 'AI op de snelweg op klassesnelheid');
   // dezelfde defaults als de borden (roadsignrules.js) met een bekende kom
