@@ -46,7 +46,23 @@ voor de eerste verkoop van het huidige ontwerp) is korter, smaller en een tikje 
 
 - **Soort per wijkprofiel** (`KIND_GEWICHT`): in de studentenwijk roestbakken en stadsauto's, in de villawijken SUV's, sedans, stationwagens
   en elektrisch, op bedrijventerreinen bestelbussen en vrachtwagens, in het centrum taxi's, bezorgbussen en kleine hatchbacks. De
-  standaardwijk volgt grofweg het Nederlandse wagenpark: ruim de helft hatchbacks, ongeveer een zesde SUV, een tiende stationwagen.
+  standaardwijk volgt grofweg het Nederlandse wagenpark: ruim 40% hatchbacks (stad, compact, midden, elektrisch en roestbakken samen), een zesde SUV, een tiende stationwagen, 8% sedan, 13% bestel- en bezorgbussen.
+- **Aandeel per wijkprofiel** (procent van het verkeer, uit `KIND_GEWICHT` en `HATCH_MIX`; de rest is pick-up, sport, taxi, vracht, tokkie):
+
+  | Soort | standaard | student | chic | bakfiets | industrie | centrum |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Stadsauto | 8,2 | 12,8 | 0,6 | 10,6 | 1,9 | 12,2 |
+  | Compacte hatchback | 11,7 | 10,2 | 1,8 | 10,6 | 3,8 | 8,5 |
+  | Middenklasse hatchback | 9,3 | 2,6 | 3,7 | 5,3 | 3,8 | 3,7 |
+  | Stationwagen | 10,3 | 4,1 | 17,6 | 26,5 | 3,8 | 6,7 |
+  | Sedan | 7,7 | 4,1 | 17,6 | 8,5 | 3,8 | 8,9 |
+  | SUV | 16,3 | 3,1 | 26,4 | 6,4 | 3,8 | 4,4 |
+  | Elektrisch | 6,9 | 3,1 | 17,6 | 12,7 | 1,9 | 11,1 |
+  | Bestelbus en bezorgbus | 12,9 | 9,2 | 2,6 | 12,8 | 47,7 | 28,9 |
+  | Roestbak | 4,3 | 40,9 | 0 | 3,2 | 0 | 0 |
+  | Taxi | 1,7 | 1,5 | 0 | 0 | 0 | 10,0 |
+  | Vrachtwagen | 1,3 | 0 | 0 | 0 | 21,0 | 0 |
+
 - **Hatchback-klasse** (`HATCH_MIX`): stad, compact en midden per wijkprofiel (in het centrum de helft stadsauto's, in de villawijk 60% midden).
 - **Kleur** (`KLEUR_AANDEEL`): grijs 28%, zwart 22%, wit 17%, blauw 13%, rood 8%, groen 4%, beige 4%, overig 4%; per wijk een neiging
   (`KLEUR_NEIGING`: de studentenwijk verbleekt, de villawijk zwart en wit); een bestelbus is voor 55% wit, een taxi zwart of wit.

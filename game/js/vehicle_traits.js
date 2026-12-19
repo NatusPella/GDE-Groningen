@@ -24,13 +24,16 @@ export function trekOnderdelen(B, trek, fit, zAt, topAt, K, o) {
     }
   }
   // koplamprand: een eigen vorm per model (ring, smalle balk of blok), net voor de neus
-  const kx = hl - 0.03, ky = fit.nose + 0.04;
+  // de lamprand sluit aan op de koplamp van de romp (o.lamp: voorste punt, midden, hoogte en breedte), anders op een schatting bij de neus
+  const lp = o.lamp || { x: hl - 0.04, y: fit.nose + 0.04, z: W * 0.33, h: 0.14, w: 0.3 };
+  const kx = lp.x + 0.008;
   if (trek.lamp === 'rond') {
-    for (const s of [1, -1]) { B.box(kx, ky, s * W * 0.33, 0.02, 0.17, 0.17, CHROOM); B.box(kx + 0.004, ky, s * W * 0.33, 0.02, 0.12, 0.12, 0x2a2c2f); }
+    const d = Math.max(0.12, Math.min(lp.h, lp.w) + 0.06);
+    for (const s of [1, -1]) { B.box(kx, lp.y, s * lp.z, 0.016, d, d, CHROOM); B.box(kx + 0.006, lp.y, s * lp.z, 0.016, d - 0.05, d - 0.05, 0x2a2c2f); }
   } else if (trek.lamp === 'smal') {
-    for (const s of [1, -1]) B.box(kx, ky + 0.07, s * W * 0.31, 0.02, 0.04, W * 0.24, ZWART);
+    for (const s of [1, -1]) B.box(kx, lp.y + lp.h / 2 + 0.02, s * lp.z, 0.016, 0.035, lp.w + 0.08, ZWART);
   } else if (trek.lamp === 'blok') {
-    for (const s of [1, -1]) B.box(kx, ky, s * W * 0.33, 0.02, 0.13, W * 0.2, DONKER);
+    for (const s of [1, -1]) B.box(kx, lp.y - lp.h / 2 - 0.02, s * lp.z, 0.016, 0.05, lp.w + 0.04, DONKER);
   }
   // ledstrip achter (een doorlopende balk in de eigen vorm van het model) en kentekenhouder
   if (trek.strip) B.box(-hl + 0.012, fit.tail + 0.02, 0, 0.02, 0.026, W * 0.5, K.TAIL, 2);

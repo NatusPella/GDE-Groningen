@@ -1559,8 +1559,11 @@ function buildHybridCar(v, key, paint) {
   }
   if (trek && !v.wrecked) { // de herkenbare onderdelen van het catalogusmodel (vehicle_traits.js): reling, lampranden, uitlaten, ledstrip
     const lakT = hybridTris(key, L, W).filter((t) => t.r === 0).map((t) => t.v);
+    // de koplamp van de romp (rol 2, voorkant, rechterzijde): de lampranden van het model sluiten daar op aan
+    const lp = hybridTris(key, L, W).filter((t) => t.r === 2).flatMap((t) => t.v).filter((p) => p[0] > 0 && p[2] > 0.1);
+    const lamp = lp.length ? { x: Math.max(...lp.map((p) => p[0])), y: (Math.min(...lp.map((p) => p[1])) + Math.max(...lp.map((p) => p[1]))) / 2, z: (Math.min(...lp.map((p) => p[2])) + Math.max(...lp.map((p) => p[2]))) / 2, h: Math.max(...lp.map((p) => p[1])) - Math.min(...lp.map((p) => p[1])), w: Math.max(...lp.map((p) => p[2])) - Math.min(...lp.map((p) => p[2])) } : null;
     const balk = police && auto.lichtbalk ? { x: mapx(auto.lichtbalk.x), y: auto.lichtbalk.y * sy - 0.02, w: W * 0.62 } : null; // de lichtbalk-voet zit in dezelfde geometrie (een mesh minder)
-    const tg = cached(`trek|${key}|${L}|${W}|${color}|${!!balk}`, () => { const B = new GeoBuilder(3); trekOnderdelen(B, { ...trek, reling: trek.reling && !isWagon }, fit, (x, y) => hybridSurface(lakT, x, y, 1), (x) => Math.max(0, ...lakT.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, { L, W, paint: color, shadeHex, uitlaat: P.uitlaat, balk }); return B.build(); });
+    const tg = cached(`trek|${key}|${L}|${W}|${color}|${!!balk}`, () => { const B = new GeoBuilder(3); trekOnderdelen(B, { ...trek, reling: trek.reling && !isWagon }, fit, (x, y) => hybridSurface(lakT, x, y, 1), (x) => Math.max(0, ...lakT.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, { L, W, paint: color, shadeHex, uitlaat: P.uitlaat, balk, lamp }); return B.build(); });
     const tm = new THREE.Mesh(tg, mats);
     tm.name = 'trekOnderdelen';
     body.add(tm);
