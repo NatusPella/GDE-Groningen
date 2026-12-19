@@ -88,7 +88,7 @@ import { camPoseOk } from './camerahouder.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { updateStaticHold, isStaticHeld, staticHoldStats } from './scene3d/statichold3d.js';
 import { sceneCensus } from './scene3d/census3d.js'; // scene-telling per soort // vaste groepen buiten de matrixwandeling (?perfoff=standvast)
-import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledGroups, culledGroupCount, renderStreamStats } from './scene3d/cull3d.js';
+import { bindCullHost, cullOffscreenActors, restoreCulledActors, culledActors, knownGroupSphere, verifyShadowBox, culledGroups, culledGroupCount, renderStreamStats } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
 import { sleepingParkedCars, setParkedRadius } from './parkedcars.js'; import { createParkedPrebuild } from './parkedprebuild.js'; // #1534
