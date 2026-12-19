@@ -30,7 +30,7 @@ const haken = () => ({
   drive: (l, dt, inv, map, w) => Player.prototype.driveVehicle.call(l, dt, inv, map, w),
   stap: (l, v, map, uit) => Player.prototype.stapNaastDeur.call(l, v, map, uit),
   los: () => ({ ok: true, wacht: false }),
-  bijGroep: () => true,
+  droog: () => true,
 });
 
 // Een platte kaart: geen gebouwen en geen water, dus de deur naast de auto is vrij (net als op een lege weg).

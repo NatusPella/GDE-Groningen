@@ -11,8 +11,6 @@ const P2_KEYS = { up: 'i', down: 'k', left: 'j', right: 'l', run: 'u' };
 export const P2_WALK = 3.0;
 export const P2_RUN = 5.6;
 const PAD_DEADZONE = 0.25;
-// Beide spelers delen één scherm: P2 mag zo ver van P1 en wordt anders teruggeleid.
-export const LEASH_DIST = 38;
 export const CAM_ZOOM_MAX = 1.6;
 
 // Welk apparaat bij welke speler hoort. Een pad dat al P1 bedient (padIndex)
@@ -64,15 +62,6 @@ export function velocityFor(inp) {
   return [inp.x * sp, inp.y * sp];
 }
 
-// Zachte band: ligt P2 verder dan LEASH_DIST van P1, dan terug op die rand.
-// Geeft { x, y, clamped }.
-export function leash(p1, p2, max = LEASH_DIST) {
-  const dx = p2.x - p1.x, dy = p2.y - p1.y;
-  const d = Math.hypot(dx, dy);
-  if (d <= max || d === 0) return { x: p2.x, y: p2.y, clamped: false };
-  return { x: p1.x + dx / d * max, y: p1.y + dy / d * max, clamped: true };
-}
-
 // Cameradoel voor één gedeeld scherm: midden tussen beiden en een zoomfactor
 // (1 = zoals nu) die oploopt met de afstand, begrensd.
 export function cameraFocus(p1, p2) {
@@ -89,7 +78,7 @@ export function stepSlot2(state, inp, dt, p1) {
   state.vx += (vx - state.vx) * acc;
   state.vy += (vy - state.vy) * acc;
   if (inp.active) state.angle = Math.atan2(vy, vx);
-  return { moving: Math.hypot(state.vx, state.vy) > 0.15, leashed: p1 ? leash(p1, state) : null };
+  return { moving: Math.hypot(state.vx, state.vy) > 0.15 };
 }
 
 // Online (#95): invoer van de gast zoals de host die ontvangt ({ mx, my, buttons })

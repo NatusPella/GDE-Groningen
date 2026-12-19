@@ -1,6 +1,6 @@
 // Mini-coöp (#95): spelerslots, invoer-toewijzing, band en camera (game/js/coop.js).
 import assert from 'node:assert/strict';
-import { assignDevices, keyAxis, padAxis, readP2, velocityFor, leash, cameraFocus, stepSlot2, remoteP2, sharedCamera, SHARE_MAX_DIST, P2_WALK, P2_RUN, LEASH_DIST, CAM_ZOOM_MAX } from '../game/js/coop.js';
+import { assignDevices, keyAxis, padAxis, readP2, velocityFor, cameraFocus, stepSlot2, remoteP2, sharedCamera, SHARE_MAX_DIST, P2_WALK, P2_RUN, CAM_ZOOM_MAX } from '../game/js/coop.js';
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
@@ -43,12 +43,6 @@ t('readP2: pad wint van toetsen, rennen', () => {
 t('snelheid', () => {
   assert.deepEqual(velocityFor({ x: 1, y: 0, run: false }), [P2_WALK, 0]);
   assert.deepEqual(velocityFor({ x: 0, y: 1, run: true }), [0, P2_RUN]);
-});
-t('band: binnen blijft, buiten wordt teruggeleid', () => {
-  assert.equal(leash({ x: 0, y: 0 }, { x: 5, y: 5 }).clamped, false);
-  const l = leash({ x: 10, y: 0 }, { x: 10 + 100, y: 0 });
-  assert.equal(l.clamped, true); near(l.x, 10 + LEASH_DIST); near(l.y, 0);
-  assert.equal(leash({ x: 1, y: 1 }, { x: 1, y: 1 }).clamped, false);
 });
 t('camera: midden en zoom begrensd', () => {
   const c = cameraFocus({ x: 0, y: 0 }, { x: 4, y: 0 });

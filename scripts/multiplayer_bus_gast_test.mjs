@@ -39,7 +39,7 @@ const haken = () => ({
   vind: (x, y, lijst) => lijst.filter((v) => Math.hypot(v.x - x, v.y - y) < 6)[0] || null, vindProp: null, rijProp: null, misdaad() {},
   enter(l, v) { if (v.driver) return; v.driver = 'player'; v.parked = false; l.inVehicle = v; },
   exit(l) { const v = l.inVehicle; v.driver = null; l.inVehicle = null; l.x = v.x + 3; l.y = v.y; },
-  drive(l, dt, inv) { const v = l.inVehicle; v.speed = 0; l.x = v.x; l.y = v.y; }, los: () => ({ ok: true, wacht: false }), bijGroep: () => true,
+  drive(l, dt, inv) { const v = l.inVehicle; v.speed = 0; l.x = v.x; l.y = v.y; }, los: () => ({ ok: true, wacht: false }), droog: () => true,
 });
 const mkWorld = (extra = {}) => {
   const w = { player: { x: 0, y: 0, angle: 0, character: 'tammo', vx: 0, vy: 0 }, companion: { x: 1, y: 1, angle: 0, character: 'anita', radius: 0.4 },

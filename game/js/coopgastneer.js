@@ -9,7 +9,7 @@
 //    (PvP) loopt via multiplayerpvpwereld.js en kost niets.
 // Vallen en verdrinken: het lichaam van een gast loopt altijd op de grond en komt niet in het water (companion.js moveFigure);
 // in de mand, de heli of het vliegtuig stapt hij alleen aan de grond uit (coopgast.js kanUitstappen). Die paden bestaan voor een
-// gast dus niet. Zakt zijn voertuig weg, dan zet de band hem op het droge (coopnet.js bandFiguren).
+// gast dus niet. Zakt zijn voertuig weg, dan zet de host hem op het droge (coopnet.js wachtFiguren).
 // Tijdens een missie (G41, besluit eigenaar 11-12) kost neergaan of opgepakt worden ook een gast niets: de host weet of de gast
 // deelnemer is van een missiegroep (coopmissie.js) en zet dan m: 1 in 'opgestaan' en 'gepakt'; de gast rekent met missionFailFine.
 // Oude spelers: een oude host kent 'neer' niet; dan staat de gast na TERUGVAL_S vanzelf weer op, zonder boete. Een oude host stuurt

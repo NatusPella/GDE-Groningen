@@ -35,8 +35,7 @@ export const BESTUUR_TEKST = {
   ballon: 'In een ballon bedient de eerste in de mand de brander; de tweede zit mee.',
   gedeeld: 'Deze is van een ander en wordt niet gedeeld.',
   kapot: 'Je voertuig is kapot. Je staat weer buiten.',
-  zinkt: 'Je voertuig zinkt. Je staat weer bij de groep.',
-  ver: 'Te ver van de groep: je voertuig staat stil en je staat weer bij de groep.',
+  zinkt: 'Je voertuig zinkt. Je staat weer buiten.',
   wacht: 'De wereld hier wordt nog geladen. Even wachten.',
 };
 export const TREK_TEKST = {
@@ -46,16 +45,15 @@ export const TREK_TEKST = {
   passief: 'Een medespeler eruit trekken kan alleen als jullie allebei niet op passief staan.',
   weg: 'Je bent uit het voertuig getrokken.',
 };
-export const TE_VER_S = 4; // s buiten het bereik van de wereld voor de host de gast bij de groep zet
 
 // De haken (main.js en coopnet.js zetten ze; tests zetten nepversies):
 //  vind(x, y, voertuigen) -> voertuig of null (vehicle.js findEnterableVehicle); vindProp(x, y) -> { prop, dist } of null; rijProp(world, prop, x, y) -> voertuig (de buurfiets als prop niet te claimen is)
 //  enter(lichaam, v, world) en exit(lichaam, map, world) (player.js enterVehicle en exitVehicle op het lichaam van de gast); drive(lichaam, dt, invoer, map, world)
 //  stap(lichaam, v, map, uit) -> true als de gast naast de deur van zijn stoel staat (player.js stapNaastDeur)
 //  misdaad(world, slot, soort) (crime.js reportCrime met de gast als dader)
-//  los(world, slot, x, y) -> { ok, wacht } (coopnet.js losVoor); bijGroep(world, lichaam, hoek) -> true als er droge grond is (coopnet.js zetBijGroep)
+//  los(world, slot, x, y) -> { ok, wacht } (coopnet.js losVoor); droog(world, lichaam, hoek) -> true als er droge grond bij het lichaam zelf is (coopnet.js zetDroogBij)
 //  trekUit(world, v, rol) -> passagier of null (pedestrians.js ejectPassenger: de bestaande trek-actie)
-const haken = { misdaad: null, vind: null, vindProp: null, rijProp: null, enter: null, exit: null, drive: null, stap: null, los: null, bijGroep: null, trekUit: null };
+const haken = { misdaad: null, vind: null, vindProp: null, rijProp: null, enter: null, exit: null, drive: null, stap: null, los: null, droog: null, trekUit: null };
 export function zetBestuurHaken(h) { Object.assign(haken, h || {}); }
 
 export const rijders = (world) => world.coopRijders || (world.coopRijders = {});
@@ -365,28 +363,19 @@ export function bestuurTick(world, dt) {
   for (const slot of Object.keys(lijst)) {
     const r = lijst[slot], v = r.v, l = lichaamVan(world, +slot);
     if (!l || !bestuurt(l) || !v) { bestuurLos(world, +slot); continue; }
-    // kapot, aan het zinken: de gast staat weer buiten (op de grond bij de groep als er geen droge plek is). Een heli of vliegtuig
+    // kapot, aan het zinken: de gast staat weer buiten (op de grond bij het voertuig als er geen droge plek is). Een heli of vliegtuig
     // hoort hier niet (#1474): sinds #525 mag een gast die besturen, maar deze oude regel zette hem het volgende beeld weer buiten
     // met "Je voertuig is kapot". Een ballon blijft: daarin zit een gast alleen mee.
     if (v.wrecked || v.sinking || v.isBalloon) {
       haken.exit && r.proxy.inVehicle === v && haken.exit(r.proxy, world.map, world);
       klaar(world, +slot, r, l);
-      if (haken.bijGroep && v.sinking) haken.bijGroep(world, l, (+slot * 1.7) % (Math.PI * 2));
+      if (haken.droog && v.sinking) haken.droog(world, l, (+slot * 1.7) % (Math.PI * 2));
       stoot(world, +slot, v.sinking ? BESTUUR_TEKST.zinkt : BESTUUR_TEKST.kapot);
       continue;
     }
-    // de wereld rond het voertuig moet geladen zijn; anders staat het stil en zet de host de gast na een paar seconden bij de groep
+    // de wereld rond het voertuig moet geladen zijn: zolang de tegels er niet zijn staat het voertuig stil. Afstand tot de anderen telt niet mee: iedereen mag overal rijden
     const los = haken.los ? haken.los(world, +slot, v.x, v.y) : { ok: true, wacht: false };
-    const p = hoofdspeler(world), d = p ? Math.hypot(v.x - p.x, v.y - p.y) : 0;
-    const geblokkeerd = !los.ok && d > 110 || los.wacht;
-    r.buiten = geblokkeerd ? r.buiten + dt : 0;
-    if (r.buiten >= TE_VER_S) {
-      zetStil(v); if (haken.exit && r.proxy.inVehicle === v) haken.exit(r.proxy, world.map, world);
-      klaar(world, +slot, r, l);
-      if (haken.bijGroep) haken.bijGroep(world, l, (+slot * 1.7) % (Math.PI * 2));
-      stoot(world, +slot, BESTUUR_TEKST.ver);
-      continue;
-    }
+    const geblokkeerd = !!los.wacht;
     // golf4-g1 (B1): wat de gast dit beeld indrukte (richtingaanwijzer, schakelen) uit zijn knoppenbyte; r.taps is ook voor indicators.js
     const ruw = invoerVan(world, +slot);
     r.taps = geblokkeerd ? {} : driveTaps(r, ruw && ruw.buttons, { manual: !!v.coopHandmatig, extra: ruw && ruw.extra });

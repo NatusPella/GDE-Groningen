@@ -19,7 +19,7 @@ const world = {
 };
 B.zetBestuurHaken({
   vind: () => null, vindProp: findRideableProp, rijProp: (w, p, x, y) => rideFirstFree(w, p, x ?? p.x, y ?? p.y),
-  misdaad: () => {}, enter(l, v) { v.driver = 'player'; l.inVehicle = v; ingevoerd.push(v); }, exit() {}, drive() {}, los: () => ({ ok: true, wacht: false }), bijGroep: () => true,
+  misdaad: () => {}, enter(l, v) { v.driver = 'player'; l.inVehicle = v; ingevoerd.push(v); }, exit() {}, drive() {}, los: () => ({ ok: true, wacht: false }), droog: () => true,
 });
 const mk = (k, x, y) => { const p = BR.makeProp('bike', x, y, { key: 'bike@' + k, angle: Math.PI / 2, face: Math.PI / 2, locked: true }); BR.addProp(p); return p; };
 const a = mk('a', 50, 50), b = mk('b', 50.7, 50);

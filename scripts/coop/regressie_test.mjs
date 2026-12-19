@@ -132,7 +132,7 @@ for (const spelers of AANTALLEN) {
   tessa.input.axis = () => [0, -1]; tessa.input.isDown = (k) => k === 'shift';
   const c = figs().find((f) => f.slot === 1); let ver = 0; s.step(24, () => { ver = Math.max(ver, Math.hypot(c.x - s.hw.player.x, c.y - s.hw.player.y)); });
   ok(ver > 76, `${spelers}: de eerste gast kan ver voorbij de oude lijn van 38 m: ${ver.toFixed(0)}`);
-  match(tekst(tessa), /Je loopt los van de groep|Blijf bij de groep/, `${spelers}: met een uitleg hoe je bij de groep komt`);
+  nomatch(tekst(tessa), /Je loopt los van de groep|Blijf bij de groep|te ver|teruggezet/, `${spelers}: geen waarschuwing en geen gebod`);
   tessa.input.axis = () => [0, 0]; tessa.input.isDown = () => false; s.step(1); N.bijGroepGebaar(tessa); s.step(2);
   ok(Math.hypot(c.x - s.hw.player.x, c.y - s.hw.player.y) < 6, `${spelers}: en daarna weer bij de groep`);
 

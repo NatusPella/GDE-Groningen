@@ -27,7 +27,7 @@ const haken = () => ({
   exit(l, map, w) { const v = l.inVehicle; v.driver = null; l.inVehicle = null; l.x = v.x + 3; l.y = v.y; },
   drive(l, dt, inv) { const [ax, ay] = inv.axis(); const v = l.inVehicle; v.speed = -ay * 10; v.angle += ax * dt; v.handbrake = inv.isDown(' '); if (!v.handbrake) v.x += v.speed * dt; l.x = v.x; l.y = v.y; l.angle = v.angle; bestuurd.push([ax, ay, v.handbrake]); },
   los: () => ({ ok: true, wacht: false }),
-  bijGroep: (w, l) => { l.x = w.player.x + 2; l.y = w.player.y; return true; },
+  droog: (w, l) => { l.x = w.player.x + 2; l.y = w.player.y; return true; },
 });
 const meldingen = [];
 const mkWorld = (extra = {}) => {
@@ -195,16 +195,28 @@ t('#1474: een gast die een vrije heli of vliegtuig instapt, blijft erin (de oude
   }
 });
 
-t('te ver weg of de wereld is niet geladen: het voertuig staat stil, na een paar seconden staat de gast bij de groep', () => {
-  const h = haken(); h.los = () => ({ ok: false, wacht: false }); B.zetBestuurHaken(h); meldingen.length = 0;
+t('een gast rijdt overal, 300 m of 30 km van de anderen: het voertuig staat nooit stil om de afstand en hij wordt niet teruggezet', () => {
+  for (const afstand of [300, 30000]) {
+    const h = haken(); h.los = () => ({ ok: true, wacht: false }); B.zetBestuurHaken(h); meldingen.length = 0;
+    const w = mkWorld(); const v = auto(5, afstand, 0); w.vehicles = [v]; w.coopFigures[1].x = afstand; w.coopFigures[1].y = 1;
+    B.bestuurGebruik(w, 1);
+    w.coopFigures[1].input = { mx: 0, my: -1, buttons: 0, yaw: 0 };
+    for (let k = 0; k < 50; k++) B.bestuurTick(w, 0.1);
+    assert.ok(w.coopFigures[1].inVeh, `${afstand} m: hij zit nog in zijn voertuig`);
+    assert.equal(v.driver, 'player');
+    assert.ok(!meldingen.some(([, m]) => /Te ver|bij de groep/.test(m)), 'geen melding over afstand');
+  }
+});
+
+t('de wereld rond het voertuig is nog niet geladen: het voertuig staat stil zolang dat duurt en de gast wordt nooit teruggezet', () => {
+  const h = haken(); h.los = () => ({ ok: true, wacht: true }); B.zetBestuurHaken(h); meldingen.length = 0;
   const w = mkWorld(); const v = auto(5, 300, 0); w.vehicles = [v]; w.coopFigures[1].x = 300; w.coopFigures[1].y = 1;
   B.bestuurGebruik(w, 1);
   w.coopFigures[1].input = { mx: 0, my: -1, buttons: 0, yaw: 0 };
-  for (let k = 0; k < 20; k++) B.bestuurTick(w, 0.1);
+  for (let k = 0; k < 200; k++) B.bestuurTick(w, 0.1);
   assert.equal(v.x, 300, 'het voertuig stond stil');
-  for (let k = 0; k < 30; k++) B.bestuurTick(w, 0.1);
-  assert.equal(w.coopFigures[1].inVeh, null); assert.equal(v.driver, null);
-  assert.ok(Math.hypot(w.coopFigures[1].x - w.player.x, w.coopFigures[1].y - w.player.y) < 5, 'bij de groep'); assert.ok(meldingen.some(([, m]) => /Te ver/.test(m)));
+  assert.ok(w.coopFigures[1].inVeh, 'ook na 20 s zit hij er nog in'); assert.equal(v.driver, 'player');
+  assert.ok(!meldingen.some(([, m]) => /Te ver|bij de groep/.test(m)));
 });
 
 t('pauze van iedereen: het voertuig rijdt niet', () => {

@@ -1,5 +1,5 @@
 // Samen spelen, spelers uit elkaar (#429): het focus-register (game/js/coopfoci.js), de tegels rond meer foci (tilestore.js prefetch),
-// de band van de gastheer (coopnet.js bandFiguren, bandMetgezel) en het eerlijk delen van het snapshot (coopworld.js).
+// het wachten op de wereld rond een speler, zonder band of terugzetten (coopnet.js wachtFiguren, wachtMetgezel) en het eerlijk delen van het snapshot (coopworld.js).
 //   node scripts/coopfoci_test.mjs
 import './node3d.mjs';
 import assert from 'node:assert/strict';
@@ -28,16 +28,19 @@ await t('een groep ver weg krijgt een eigen focus op zijn midden', () => {
   assert.deepEqual(i.foci[1].slots, [1, 2]);
   assert.deepEqual([i.foci[1].x, i.foci[1].y], [5050, 100]);
 });
-await t('hoogstens FOCI_MAX foci: wie er niet meer bij kan valt buiten (oude band)', () => {
+await t('een opgegeven maximum van foci geldt: wie er niet meer bij kan valt buiten het register (niet bediend)', () => {
   const r = reg([1, 3000, 0], [2, 6000, 0], [3, 9000, 0], [4, 12000, 0]);
   const i = F.bouwFoci({ x: 0, y: 0 }, r, { max: 3 });
   assert.equal(i.foci.length, 3);
   assert.deepEqual([...i.buiten].sort(), [3, 4]);
   assert.ok(i.bediend.has(1) && i.bediend.has(2) && !i.bediend.has(3));
 });
-await t('verder dan de maximale afstand is buiten bereik', () => {
-  const i = F.bouwFoci({ x: 0, y: 0 }, reg([1, 2500, 0], [2, 3500, 0]), { maxAfstand: 3000 });
-  assert.ok(i.bediend.has(1) && i.buiten.has(2));
+await t('een sessie van 16 spelers die allemaal ver uit elkaar staan: elke speler heeft een eigen focus, niemand valt buiten', () => {
+  const plekken = []; for (let k = 1; k < 16; k++) plekken.push([k, ((k * 7919) % 40000) - 20000, ((k * 104729) % 40000) - 20000]);
+  const i = F.bouwFoci({ x: 0, y: 0 }, reg(...plekken));
+  assert.equal(i.buiten.size, 0, 'niemand buiten');
+  assert.equal(i.bediend.size, 16);
+  assert.ok(F.FOCI_MAX >= 16);
 });
 await t('zonder gastheerpositie geen foci; een slecht getal komt niet in het register', () => {
   assert.equal(F.bouwFoci(null, reg([1, 1, 1])).foci.length, 0);
@@ -49,11 +52,11 @@ await t('het totaalbudget: een speler alleen krijgt alles, meer foci delen ander
   for (const k of [2, 3, 4]) assert.ok(Math.abs(k * F.aandeel(k) - F.TOTAAL_BEVOLKING) < 1e-9 || F.aandeel(k) === 1);
   assert.ok(F.aandeel(3) < F.aandeel(2));
 });
-await t('losBesluit: uit, geen focus, te ver, ongeladen, ok', () => {
+await t('losBesluit: uit, geen focus, ongeladen, ok (afstand telt niet)', () => {
   const bediend = new Set([0, 2]);
   assert.equal(F.losBesluit({ aan: false, slot: 2, bediend, dHost: 500 }).ok, false);
   assert.equal(F.losBesluit({ aan: true, slot: 3, bediend, dHost: 500 }).reden, 'geen-focus');
-  assert.equal(F.losBesluit({ aan: true, slot: 2, bediend, dHost: 4000, maxAfstand: 3000 }).reden, 'te-ver');
+  assert.equal(F.losBesluit({ aan: true, slot: 2, bediend, dHost: 400000 }).ok, true, 'op 400 km nog steeds ok');
   const w = F.losBesluit({ aan: true, slot: 2, bediend, dHost: 500, geladen: false });
   assert.ok(w.ok && w.wacht);
   const ok = F.losBesluit({ aan: true, slot: 2, bediend, dHost: 500 });
@@ -99,52 +102,48 @@ const mkHost = (figs, extra = {}) => ({
   coopMeld(slot, tekst) { this.messages.push([slot, tekst]); }, coopVrij: () => true, ...extra,
 });
 const zetFoci = (w) => { const r = F.maakRegister(); for (const f of Object.values(w.coopFigures)) F.zetPlek(r, f.slot, f.x, f.y); w.coopFociInfo = F.bouwFoci(w.player, r); };
-const stap = (w, secs, dt = 0.1) => { for (let i = 0; i < secs / dt; i++) { zetFoci(w); N.bandFiguren(w, dt); } };
+const stap = (w, secs, dt = 0.1) => { for (let i = 0; i < secs / dt; i++) { zetFoci(w); N.wachtFiguren(w, dt); } };
 
-await t('een speler 900 m weg met een geladen wereld blijft staan en krijgt geen waarschuwing', () => {
+await t('een speler 900 m weg met een geladen wereld blijft staan en krijgt geen waarschuwing en geen tip', () => {
   const f = { slot: 2, x: 900, y: 0, vx: 0, vy: 0 };
   const w = mkHost({ 2: f });
-  stap(w, 3 * N.FIGUUR_TERUG_S);
+  stap(w, 20);
   assert.equal(f.x, 900, 'niet teruggezet');
-  const tekst = w.messages.map((m) => m[1]).join(' ');
-  assert.ok(!/Blijf bij de groep/.test(tekst) && !/teruggezet/.test(tekst), tekst);
-  assert.match(tekst, /Druk op {B}/, 'een keer: zo kom je bij de groep');
-  assert.equal(w.messages.filter((m) => /Druk op {B}/.test(m[1])).length, 1);
+  assert.deepEqual(w.messages, [], 'geen enkele melding over afstand');
 });
-await t('de wereld daar is nog niet geladen: hij wacht en wordt na ONGELADEN_S bij de groep gezet', () => {
+await t('de wereld daar is nog niet geladen: hij wacht (met een melding) en wordt nooit teruggezet', () => {
   const f = { slot: 2, x: 900, y: 0, vx: 3, vy: 0 };
   const w = mkHost({ 2: f }, { map: { store: { index: { tiles: { [tileKey(...tileIndexOf(900, 0))]: {} } } }, resident: new Set() } });
   stap(w, 1);
   assert.equal(f.wacht, true); assert.equal(f.vx, 0);
   assert.match(w.messages.map((m) => m[1]).join(' '), /geladen/);
-  stap(w, F.ONGELADEN_S + 1);
-  assert.ok(Math.hypot(f.x, f.y) < 3, 'na te lang wachten terug: ' + f.x);
-  assert.equal(f.wacht, false);
+  stap(w, 60);
+  assert.equal(f.x, 900, 'ook na lang wachten niet bij de gastheer gezet');
+  w.map.resident.add(`${tileIndexOf(900, 0)[0]},${tileIndexOf(900, 0)[1]}`); stap(w, 1);
+  assert.equal(f.wacht, false, 'de tegels zijn er: hij loopt weer');
 });
-await t('met meer groepen dan FOCI_MAX: wie geen focus krijgt kan niet los en krijgt een duidelijke melding, daarna terug bij de groep', () => {
+await t('met 15 gasten ver uit elkaar krijgt iedereen een eigen focus: niemand wordt teruggezet of krijgt een melding', () => {
   const figs = {};
-  for (let k = 2; k < F.FOCI_MAX + 4; k++) figs[k] = { slot: k, x: 3000 * k, y: 0, vx: 0, vy: 0 };
+  for (let k = 2; k < 16; k++) figs[k] = { slot: k, x: 3000 * k, y: -1500 * k, vx: 0, vy: 0 };
   const w = mkHost(figs);
-  stap(w, 1);
-  const laatste = figs[F.FOCI_MAX + 3];
-  assert.ok(w.messages.some((m) => m[0] === laatste.slot && /Te veel groepen/.test(m[1])), JSON.stringify(w.messages.slice(-2)));
-  stap(w, N.FIGUUR_TERUG_S + 1);
-  assert.equal(figs[2].x, 6000); assert.ok(Math.hypot(laatste.x, laatste.y) < 3);
+  stap(w, 30);
+  for (const k of Object.keys(figs)) assert.deepEqual([figs[k].x, figs[k].y], [3000 * k, -1500 * k], `slot ${k} blijft staan`);
+  assert.deepEqual(w.messages, []);
 });
 await t('de detailstraal per groep krimpt met het aantal foci', () => {
   assert.ok(F.tegelStraal(2) > F.tegelStraal(3) || F.tegelStraal(2) >= F.tegelStraal(3));
   assert.ok(F.tegelStraal(8) < F.tegelStraal(2));
   assert.equal(F.tegelFoci([{ host: true, x: 0, y: 0 }, { x: 5, y: 5 }]).length, 1);
 });
-await t('bandMetgezel (Tessa) volgt dezelfde regels', () => {
+await t('wachtMetgezel (Tessa) laat haar overal lopen en zet haar nooit terug', () => {
   const c = { x: 900, y: 0, vx: 0, vy: 0, state: 'ok' };
   const w = mkHost({}, { companion: c, coop: { remote: true } });
   const r = F.maakRegister(); F.zetPlek(r, 1, c.x, c.y); w.coopFociInfo = F.bouwFoci(w.player, r);
-  for (let i = 0; i < 100; i++) N.bandMetgezel(w, 0.1);
+  for (let i = 0; i < 100; i++) N.wachtMetgezel(w, 0.1);
   assert.equal(c.x, 900);
-  w.coopFociInfo = null; // geen focus: de oude band
-  for (let i = 0; i < 100; i++) N.bandMetgezel(w, 0.1);
-  assert.ok(Math.hypot(c.x, c.y) < 3);
+  w.coopFociInfo = null; // geen focus: ook dan geen band
+  for (let i = 0; i < 100; i++) N.wachtMetgezel(w, 0.1);
+  assert.equal(c.x, 900); assert.deepEqual(w.messages, []);
 });
 await t('B: bijGroepHost zet een gast naast de gastheer, ook met uitelkaar uit', () => {
   const f = { slot: 2, x: 900, y: 0, vx: 2, vy: 0 };

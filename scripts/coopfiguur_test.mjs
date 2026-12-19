@@ -1,13 +1,13 @@
 // Samen spelen (#366): de figuur van elke extra speler (plek 2 en hoger, tot MAX_PLAYERS = 16) loopt met dezelfde botsingen als de metgezel
-// (companion.js moveFigure: gebouwen, water, ring-wanden en -hoogte) en de gastheer zet hem bij de groep
-// als hij te ver wegdwaalt of vastzit (coopnet.js bandFiguren), op een droge plek en met een melding.
+// (companion.js moveFigure: gebouwen, water, ring-wanden en -hoogte); de gastheer zet hem nooit terug om zijn afstand
+// (coopnet.js wachtFiguren) en zet hem alleen als hij vastzit op een droge plek bij hemzelf, met een melding.
 //   node scripts/coopfiguur_test.mjs
 import './node3d.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const { moveFigure, figuurVrij } = await import('../game/js/companion.js');
-const { bandFiguren, stepFigures, figGebruik, meerijdenVoorgaat, FIGUUR_BAND, FIGUUR_TERUG_S } = await import('../game/js/coopnet.js');
+const { wachtFiguren, stepFigures, figGebruik, meerijdenVoorgaat, VAST_TERUG_S } = await import('../game/js/coopnet.js');
 const { maakRegister, zetPlek, bouwFoci } = await import('../game/js/coopfoci.js');
 const { isInWater } = await import('../game/js/util.js');
 
@@ -88,34 +88,24 @@ const mkHost = (map, figs, extra = {}) => ({
   map, player: { x: 0, y: 0, gz: 0 }, messages: [], coopFigures: figs, coopMove: moveFigure,
   coopMeld(slot, tekst) { this.messages.push([slot, tekst]); }, coopVrij: figuurVrij, ...extra,
 });
-const stap = (w, secs, dt = 0.1) => { for (let i = 0; i < secs / dt; i++) bandFiguren(w, dt); };
+const stap = (w, secs, dt = 0.1) => { for (let i = 0; i < secs / dt; i++) wachtFiguren(w, dt); };
 
-t('te ver weg: eerst een waarschuwing, daarna terug bij de groep', () => {
-  const f = { slot: 2, x: FIGUUR_BAND + 30, y: 0, vx: 0, vy: 0 };
-  const w = mkHost(mkMap(), { 2: f });
-  stap(w, 1);
-  assert.match(w.messages.map((m) => m[1]).join(' '), /Blijf bij de groep/);
-  stap(w, FIGUUR_TERUG_S + 1);
-  assert.ok(Math.hypot(f.x, f.y) < 3, 'bij de groep: ' + f.x);
-  assert.match(w.messages.map((m) => m[1]).join(' '), /weer bij de groep/);
-});
-
-t('de terugzetplek is droog: de gastheer staat aan de gracht', () => {
-  const f = { slot: 2, x: 500, y: 0, vx: 0, vy: 0 };
-  const w = mkHost(mkMap(), { 2: f }); w.player.x = 29; w.player.y = 0;
-  for (const slot of [2, 3, 4, 5, 8, 15]) {
-    f.slot = slot; f.x = 500; f.verTijd = 0; stap(w, FIGUUR_TERUG_S + 1);
-    assert.ok(figuurVrij(f.x, f.y, w), `slot ${slot} op droog land: ${f.x},${f.y}`);
-    assert.ok(Math.hypot(f.x - 29, f.y) < 3);
+t('hoe ver weg ook: geen waarschuwing en geen terugzetten', () => {
+  for (const afstand of [140, 500, 5000, 20000]) {
+    const f = { slot: 2, x: afstand, y: -afstand / 2, vx: 0, vy: 0 };
+    const w = mkHost(mkMap(), { 2: f });
+    stap(w, VAST_TERUG_S + 6);
+    assert.deepEqual([f.x, f.y], [afstand, -afstand / 2], `${afstand} m: niet teruggezet`);
+    assert.doesNotMatch(w.messages.map((m) => m[1]).join(' '), /te ver|bij de groep|Blijf/i);
   }
 });
 
-t('een figuur die in het water of een muur vastzit wordt na een paar seconden bij de groep gezet', () => {
+t('een figuur die in het water of een muur vastzit wordt na een paar seconden op een droge plek bij hemzelf gezet', () => {
   const f = { slot: 3, x: 35, y: 0, vx: 0, vy: 0 };
   const w = mkHost(mkMap(), { 3: f }); w.player.x = 0; w.player.y = 20;
-  stap(w, FIGUUR_TERUG_S - 1); assert.equal(f.x, 35, 'nog niet meteen');
+  stap(w, VAST_TERUG_S - 1); assert.equal(f.x, 35, 'nog niet meteen');
   stap(w, 2);
-  assert.ok(figuurVrij(f.x, f.y, w) && Math.hypot(f.x, f.y - 20) < 3, `bij de groep: ${f.x},${f.y}`);
+  assert.ok(figuurVrij(f.x, f.y, w) && Math.hypot(f.x - 35, f.y) < 10, `droog bij zichzelf, niet bij de gastheer: ${f.x},${f.y}`);
 });
 
 t('uitstappen naast de gracht zet de figuur op het droge', () => {
@@ -128,24 +118,20 @@ t('uitstappen naast de gracht zet de figuur op het droge', () => {
   assert.ok(!isInWater(w.map, f.x, f.y), 'niet in de gracht');
 });
 
-t('de 110 m-band geldt binnen de groep van de gastheer; met een eigen focus loopt de figuur vrij', () => {
-  // binnen de samenvoegafstand (150 m) van de gastheer: de wereld is daar geladen, dus de band van 110 m geldt
+t('met of zonder eigen focus: dichtbij of ver, de figuur wordt nooit teruggezet', () => {
   const f = { slot: 2, x: 130, y: 0, vx: 0, vy: 0 }, w = mkHost(mkMap(), { 2: f });
   const reg = maakRegister(); zetPlek(reg, 2, 130, 0);
   w.coopFociInfo = bouwFoci({ x: 0, y: 0 }, reg);
   assert.equal(w.coopFociInfo.foci.length, 1, 'nog een groep met de gastheer');
-  stap(w, 1);
-  assert.match(w.messages.map((m) => m[1]).join(' '), /Blijf bij de groep/);
-  stap(w, FIGUUR_TERUG_S + 1);
-  assert.ok(Math.hypot(f.x, f.y) < 3, 'terug bij de groep: ' + f.x);
-  // ver weg heeft hij een eigen focus (#429): de wereld laadt daar, dus geen band en geen terugzetten
+  stap(w, VAST_TERUG_S + 5);
+  assert.deepEqual([f.x, f.y], [130, 0], 'binnen 150 m ook niet teruggezet');
   const g = { slot: 3, x: 400, y: 0, vx: 0, vy: 0 }, w2 = mkHost(mkMap(), { 3: g });
   const reg2 = maakRegister(); zetPlek(reg2, 3, 400, 0);
   w2.coopFociInfo = bouwFoci({ x: 0, y: 0 }, reg2);
   assert.equal(w2.coopFociInfo.foci.length, 2, 'een eigen groep');
-  stap(w2, FIGUUR_TERUG_S + 5);
+  stap(w2, VAST_TERUG_S + 5);
   assert.deepEqual([g.x, g.y], [400, 0], 'niet teruggezet');
-  assert.match(w2.messages.map((m) => m[1]).join(' '), /Druk op {B}/, 'wel de melding hoe hij terugkomt');
+  assert.deepEqual(w2.messages, [], 'geen enkele melding over afstand');
 });
 
 t('stepFigures stuurt de figuur met de echte moveFigure: hij stuit op het huis', () => {
@@ -157,16 +143,15 @@ t('stepFigures stuurt de figuur met de echte moveFigure: hij stuit op het huis',
   assert.ok(f.x < 10 && figuurVrij(f.x, f.y, w), `tegen de muur, niet erin: ${f.x},${f.y}`);
 });
 
-t('met 16 spelers (14 figuren): niemand loopt door het huis of het water, wie te ver weg is komt terug, en het kost weinig per beeld', () => {
+t('met 16 spelers (14 figuren): niemand loopt door het huis of het water, niemand wordt teruggezet, en het kost weinig per beeld', () => {
   const figs = {};
   for (let slot = 2; slot < 16; slot++) figs[slot] = { slot, x: 0, y: -40 + slot * 5, vx: 0, vy: 0, radius: 0.4 };
   const w = mkHost(mkMap(), figs); w.pedestrians = [];
   const t0 = process.hrtime.bigint();
-  for (let i = 0; i < 30 * 40; i++) { for (const f of Object.values(figs)) { f.vx = f.slot % 2 ? 7 : -7; moveFigure(f, 1 / 30, w); } bandFiguren(w, 1 / 30); }
+  for (let i = 0; i < 30 * 40; i++) { for (const f of Object.values(figs)) { f.vx = f.slot % 2 ? 7 : -7; moveFigure(f, 1 / 30, w); } wachtFiguren(w, 1 / 30); }
   const ms = Number(process.hrtime.bigint() - t0) / 1e6 / (30 * 40);
   for (const f of Object.values(figs)) {
     assert.ok(figuurVrij(f.x, f.y, w), `slot ${f.slot} op droog land, buiten het huis: ${f.x},${f.y}`);
-    assert.ok(Math.hypot(f.x, f.y) < FIGUUR_BAND + 10, `slot ${f.slot} bleef bij de groep: ${f.x},${f.y}`);
   }
   assert.ok(ms < 5, `14 figuren: ${ms.toFixed(2)} ms per beeld`);
   console.log(`    14 figuren: ${ms.toFixed(3)} ms per beeld`);

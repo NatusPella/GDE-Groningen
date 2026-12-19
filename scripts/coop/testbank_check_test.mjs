@@ -160,8 +160,8 @@ t('gasten = 0 (alleen de host in Electron): algemeen en per suite', () => {
   schoon(K.keurTestbank('uitelkaar', { host: [...He, { type: 'uitelkaar-basis', fps: 60 }, { type: 'uitelkaar-last', fps: 45 }] }, ctx('uitelkaar', m3)), 'uitelkaar goed');
   assert.ok(heeft(K.keurTestbank('uitelkaar', { host: [...He, { type: 'uitelkaar-basis', fps: 60 }, { type: 'uitelkaar-last', fps: 20 }] }, ctx('uitelkaar', m3)), /viel in elkaar/));
   // figuren: een plek die niet gevonden werd is nu een fout (was een notitie)
-  const Hf = [...H, { type: 'figuren-start', slots: [2, 3] }, { type: 'figuur-weg', maxD: 110, terugNa: 4 }, { type: 'figuur-gebouw', binnen: 0, inWater: 0, gelopen: 5 }];
-  const mf = [mock(1), mock(2, { events: [{ k: 'klok' }, { k: 'hash' }, { k: 'melding', tekst: 'Blijf bij de groep' }, { k: 'melding', tekst: 'Je bent weer bij de groep' }] }), mock(3)];
+  const Hf = [...H, { type: 'figuren-start', slots: [2, 3] }, { type: 'figuur-weg', maxD: 140, terugNa: null, eind: 140 }, { type: 'figuur-gebouw', binnen: 0, inWater: 0, gelopen: 5 }];
+  const mf = [mock(1), mock(2, { events: [{ k: 'klok' }, { k: 'hash' }, { k: 'melding', tekst: 'Je bent aan het lopen.' }] }), mock(3)];
   assert.ok(heeft(K.keurTestbank('figuren', { host: Hf }, ctx('figuren', mf)), /figuur-water: geen geschikte plek/));
   schoon(K.keurTestbank('figuren', { host: [...Hf, { type: 'figuur-water', binnen: 0, inWater: 0, gelopen: 3 }] }, ctx('figuren', mf)), 'figuren goed');
   // bestuur zonder metingen faalt (was "elke meting" over een lege lijst)
