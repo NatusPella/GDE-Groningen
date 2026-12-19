@@ -24,3 +24,7 @@ De visie van de eigenaar (besluiten van 23-10, 24-10 en 6-11), op één plek. In
 ## Waar het nu staat
 
 Open werk staat op GitHub: #450 (dedicated servers; de koploze gastheer draait al, maar een Electron-variant, een vaste poort en een plek in de openbare lijst staan nog open, zie [COOP-GAST.md](COOP-GAST.md)) en #451 (chat en voice). De andere punten van de lijst zijn gebouwd (#446 speler-abstractie, #447 passive mode en PvP, #448 geen verlies, #449 eigen voertuigen en panden, #452 audit van de spelinhoud, #454 PvP-minigame, #455 rol per speler); per onderdeel staat in [COOP-GAST.md](COOP-GAST.md) wat er nog niet in beeld of met echte spelers is bekeken.
+
+## Parallelle verhalen (19-12, #1708, #1710)
+
+Samen spelen betekent dat je alles samen kunt doen, een deel samen, of dat ieder zijn eigen verhaal volgt alsof hij alleen speelt, met de anderen alleen in dezelfde wereld. Twee groepen kunnen tegelijk totaal verschillende missies spelen. De host is alleen het netwerkknooppunt: hij heeft geen recht en is niet het verhaal; kicken is een stem. De verhaalstand is van de groep (`storygroups.js`), de voortgang en beloning van de speler (#429). Een filmpje, dialoog of pauze is van de groep, niet van de wereld; tijdsprongen zijn een stem van iedereen; missie-NPC's, voertuigen en doelen horen bij een groep en blokkeren anderen niet. Valt het knooppunt weg of wisselt het (#439), dan gaat elk verhaal door omdat het register in de momentopname meereist. Details en open punten: docs/COOP-GAST.md, "Parallelle verhalen en groepen".

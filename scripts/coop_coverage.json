@@ -1856,7 +1856,7 @@
     "ctxidentiteit",
     "onboarding",
     "launchchoice*",
-      "serverbrowser*",
+    "serverbrowser*",
     "openingstart",
     "coopmeedoen"
    ],
@@ -2490,6 +2490,32 @@
    "prio": "middel",
    "issue": "#1155",
    "gat": "De pure ladder, tune-eisen en prijzengeld per speler zijn getest, maar de koppeling met de wedstrijdlaag en een echte race met meerdere spelers is nog niet gedaan en niet bekeken."
+  },
+  {
+   "id": "parallelle-verhalen",
+   "naam": "Parallelle verhalen en groepen",
+   "groep": "Verhaal",
+   "modules": [
+    "storygroups*",
+    "groupscene",
+    "groupclock"
+   ],
+   "eigenaar": "gesynct",
+   "gast": "Elke speler zit in een groep (Samen met ... of Mijn eigen verhaal); het register gaat als klein bericht (vgroepen, versieveld) naar iedereen. Scenes, dialogen en pauzes zijn per groep (de leden), NPC's, voertuigen en doelen dragen groep en run: andere groepen zien ze als achtergrond zonder te botsen.",
+   "beloning": "Per speler en groep (#429): wie bij de stap hoorde en nog lid is; eigen voortgang blijft van de speler (geparkeerd als hij zich bij een andere groep voegt).",
+   "wegval": "Wie wegvalt houdt zijn plek in de groep; de groep speelt door. Hostwissel: het register zit in de momentopname, elk verhaal gaat ongestoord door. Splitsen midden in een missie geeft de vertrekker een eigen kopie van de stand met een eigen run.",
+   "test": [
+    "scripts/storygroups_test.mjs",
+    "scripts/samenoverzicht_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Parallelle verhalen en groepen (#1708, #1710)"
+   },
+   "status": "deels",
+   "prio": "hoog",
+   "issue": "#1708",
+   "gat": "Het register, de berichten, scenes per groep in coopcut, de momentopname en de klokregels bestaan en zijn puur getest (storygroups_test). Nog niet gehaakt in de live game: het J/N-scherm op een uitnodiging en de keuze in de spelerslijst, de dialoog- en uiPaused-pauze per groep en playerBusy/verzoekBlok per groep, de missie-spawns met groep en run in missions.js, de weergaveklok in de HUD, en hernummering van slots bij een hostwissel. Niet met host en twee gasten in Electron bekeken."
   }
  ],
  "nietCoopRelevant": [
