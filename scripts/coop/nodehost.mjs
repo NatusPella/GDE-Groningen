@@ -170,12 +170,13 @@ export function eisKoplozeWereld(world) {
   return world;
 }
 
-export async function startKoplozeHost({ max = 4, wachtwoord = '', start = START, clock = 12, seed = 95, localIp = null, upnp = false, port = 0, maakWereld = null, openbaar = false, naam = '', kamer = '', lijstSocket = null, lijstInterval = 0, staatPad = null } = {}) {
+export async function startKoplozeHost({ max = 4, wachtwoord = '', start = START, clock = 12, seed = 95, localIp = null, versie = '', upnp = false, port = 0, maakWereld = null, openbaar = false, naam = '', kamer = '', lijstSocket = null, lijstInterval = 0, staatPad = null } = {}) {
   const poort = leesPoort(port); // 0 = het spel kiest er zelf een
   const N = await imp('coopnet.js');
   const { koplozeWereld } = await imp('net/koploos.js');
   const { listenForGuests } = await imp('net/ipctransport.js');
   const info = N.handshakeInfo({ tiles: '-', story: 'nieuw' });
+  if (versie) info.version = String(versie); // dezelfde versie als de gestagede game van de gasten (de bron zegt 'dev', de stage het echte nummer)
   // #450: de openbare regel is net als in de lobby een keuze van de gastheer (constitutie 4): zonder `openbaar` of een
   // `naam` gaat er niets naar de brokers. De naam gaat door hetzelfde filter als een online naam.
   const openbaarAan = !!openbaar || !!naam;

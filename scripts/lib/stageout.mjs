@@ -20,15 +20,17 @@ export function stageOutProblems(out, { repoRoot, desktopDir, home = os.homedir(
   const build = path.join(desktop, 'build');
   // de web-build (web/build.mjs) stage't in de gitignored web-dist/ van de repo
   const webDist = path.join(repo, 'web-dist');
+  // .scr/ is de gitignored werkmap voor testrondes (stages, profielen, uitvoer) in de eigen worktree
+  const scr = path.join(repo, '.scr');
   const problems = [];
-  const toegestaan = binnen(build, abs) || zelfde(abs, webDist) || binnen(tmp, abs) || path.basename(abs) === 'game';
+  const toegestaan = binnen(build, abs) || zelfde(abs, webDist) || (binnen(scr, abs) && !zelfde(abs, scr)) || binnen(tmp, abs) || path.basename(abs) === 'game';
   if (!toegestaan) problems.push('het pad ligt niet onder desktop/build of web-dist, niet in de tijdelijke map en heet geen "game"');
   if (zelfde(abs, path.parse(abs).root)) problems.push('het is de schijfroot');
   if (zelfde(abs, repo)) problems.push('het is de repo zelf');
   if (zelfde(abs, path.resolve(home))) problems.push('het is je gebruikersmap');
   if (zelfde(abs, path.dirname(path.resolve(home)))) problems.push('het is de map boven je gebruikersmap');
   if (binnen(path.join(repo, 'game'), abs)) problems.push('het is de bronmap game/ van de repo');
-  if (binnen(repo, abs) && !zelfde(abs, repo) && !binnen(build, abs) && !zelfde(abs, webDist)) problems.push('het ligt in de repo maar niet in desktop/build of web-dist');
+  if (binnen(repo, abs) && !zelfde(abs, repo) && !binnen(build, abs) && !zelfde(abs, webDist) && !(binnen(scr, abs) && !zelfde(abs, scr))) problems.push('het ligt in de repo maar niet in desktop/build of web-dist');
   if (binnen(abs, repo) && !zelfde(abs, repo)) problems.push('het is een bovenliggende map van de repo');
   return problems;
 }

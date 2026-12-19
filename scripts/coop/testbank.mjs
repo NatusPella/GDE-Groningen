@@ -47,7 +47,8 @@ const STAGE = path.resolve(arg('stage', process.env.GDE_GAME_DIR || ''));
 if (!STAGE || !fs.existsSync(path.join(STAGE, 'index.html'))) { console.error('--stage=<gestagede game-map> ontbreekt (scripts/coop/restage.mjs)'); process.exit(2); }
 const SUITE = arg('suite', 'basis');
 const DURATION = Number(arg('duration', 20));
-const MENU = flag('menu') || SUITE !== 'basis';
+const HOOFDMENU_VLAG = flag('hoofdmenu');
+const MENU = flag('menu') || (SUITE !== 'basis' && !flag('geen-menu') && !(SUITE === 'doorloop' && !HOOFDMENU_VLAG)); // --geen-menu: de gastheer opent Samen spelen vanuit het pauzemenu van de lopende wereld (zonder Serverbrowser en wachtkamer vóór het laden)
 const HOOFDMENU = flag('hoofdmenu'); // docs/COOP-LOBBY-FLOW.md: het echte hoofdmenu (startkeuze=vraag) met de Serverbrowser, in plaats van het oude startscherm
 const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' || SUITE === 'treinrit' || SUITE === 'doorloop' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' || SUITE === 'meerijdengast' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
 const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 'figuren' || SUITE === 'uitelkaar' ? 3 : SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijdengast' ? 2 : SUITE === 'meerijden' ? 1 : SUITE === 'net' ? (GASTEN > 1 ? 1 : GASTEN === 1 ? 2 : 3) : GASTEN === 0 ? 1 : 0)) || 0); // vier spelers: host + Electron-gasten + headless gasten
@@ -254,7 +255,8 @@ process.on('exit', () => { for (const k of kids) { try { k.kill(); } catch (e) {
 // Dedicated host (doorloop --dedicated): de koploze server van nodehost.mjs met een serverlog (server/events.jsonl: wie is er, elke 10 s).
 async function startServer() {
   const { startKoplozeHost } = await import('./nodehost.mjs');
-  kopl = await startKoplozeHost({ max: 4, clock: 12, localIp: '127.0.0.1' });
+  let versie = ''; try { versie = (/VERSION\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(STAGE, 'js', 'version.js'), 'utf8')) || [])[1] || ''; } catch (e) { /* geen stage-versie */ }
+  kopl = await startKoplozeHost({ max: 4, clock: 12, localIp: '127.0.0.1', versie });
   const dir = path.join(OUT, 'server'); fs.mkdirSync(dir, { recursive: true });
   const events = path.join(dir, 'events.jsonl');
   const schrijf = (o) => fs.appendFileSync(events, JSON.stringify({ wall: Date.now(), who: 'server', ...o }) + '\n');
