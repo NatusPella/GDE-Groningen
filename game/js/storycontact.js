@@ -78,7 +78,7 @@ body.hide-minimap #hud .sc-phone { max-height: calc(100vh / var(--ui, 1) - var(-
 #hud .sc-phone.ring { animation: sc-shake .5s infinite; } /* ds3-lus: bel */
 @keyframes sc-shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-2.2deg); } 75% { transform: rotate(2.2deg); } }
 #hud .sc-top, #hud .sc-sub { display: none; }
-#hud .sc-screen { position: relative; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse at top, var(--ds-c-glas-2) 0%, var(--ds-c-glas) 85%); border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 35%, transparent); min-height: 190px; display: flex; flex-direction: column; }
+#hud .sc-screen { position: relative; border-radius: 18px; overflow: hidden; background: var(--ds-c-ink-inkt); border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 35%, transparent); min-height: 190px; display: flex; flex-direction: column; }
 #hud .sc-head { text-align: center; padding: 10px 10px 2px; }
 #hud .sc-state { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--ds-c-licht-groen); }
 #hud .sc-name { font-size: 22px; font-weight: bold; margin-top: 2px; }
@@ -110,7 +110,7 @@ body.hide-minimap #hud .sc-phone { max-height: calc(100vh / var(--ui, 1) - var(-
 #sc-card .nl-sub { color: var(--ds-c-inkt-zacht); font-family: var(--ds-font-tekst); }
 #sc-card .sc-sign { text-align: right; margin-top: 10px; font-size: 18px; }
 #sc-card::before { content: ''; position: absolute; left: 44%; top: -10px; width: 70px; height: 22px; background: color-mix(in srgb, var(--ds-c-papier-2) 70%, transparent); transform: rotate(3deg); }
-#sc-live { position: fixed; inset: 0; z-index: 14; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(ellipse 34% 60% at 50% 50%, transparent 72%, color-mix(in srgb, var(--ds-c-ink-inkt) 72%, transparent) 100%); font-family: var(--ds-font-tekst); color: var(--ds-c-wit); } /* ds3-film: scene */
+#sc-live { position: fixed; inset: 0; z-index: 14; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(ellipse 34% 60% at 50% 50%, transparent 72%, color-mix(in srgb, var(--ds-c-ink-inkt) 72%, transparent) 100%) /* ds3-effect: vignet of rand die uitfaadt */; font-family: var(--ds-font-tekst); color: var(--ds-c-wit); } /* ds3-film: scene */
 #sc-live.show { opacity: 1; }
 #sc-live .sc-liveframe { position: absolute; top: 3vh; bottom: 3vh; left: 50%; transform: translateX(-50%); aspect-ratio: 9 / 16; max-width: 92vw;
   border: 10px solid var(--ds-c-glas); border-radius: 34px; box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ds-c-ink-inkt) 72%, transparent); }

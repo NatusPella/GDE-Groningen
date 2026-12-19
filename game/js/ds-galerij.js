@@ -1,34 +1,12 @@
-// Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. Zet elke demosectie op papier en
-// op glas naast elkaar, wisselt het oppervlak en "Beweging beperken", en tekent het palet uit
+// Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. Zet elke demosectie in zeefdruk en
+// in Rustig drukwerk naast elkaar, wisselt het oppervlak en "Beweging beperken", en tekent het palet uit
 // ds-tokens.css. Geen spelstaat, geen opslag, geen netwerk.
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-
-function bouwPanelen() {
-  for (const sec of $$('section[data-demo]')) {
-    const kop = sec.querySelector(':scope > h2');
-    const uitleg = sec.querySelector(':scope > p.g-uitleg');
-    const inhoud = [...sec.childNodes].filter((n) => n !== kop && n !== uitleg);
-    const paar = document.createElement('div');
-    paar.className = 'g-paar';
-    const maak = (klasse, nodes) => {
-      const p = document.createElement('div');
-      p.className = `g-paneel ${klasse}`;
-      p.dataset.oppervlak = klasse.replace('ds-', '');
-      p.dataset.paneel = '';
-      for (const n of nodes) p.appendChild(n);
-      return p;
-    };
-    const papier = maak('ds-papier', inhoud);
-    const glas = maak('ds-glas', inhoud.map((n) => n.cloneNode(true)));
-    paar.append(papier, glas);
-    sec.appendChild(paar);
-  }
-}
 
 // Zeefdruk (#992): elke sectie met data-demo-zeef staat één keer in de HTML en wordt in gewone druk en in
 // Rustig drukwerk getoond; .ds-rustig scopet de tokens van html.rustig-drukwerk op één paneel.
 function bouwZeefPanelen() {
-  for (const sec of $$('section[data-demo-zeef]')) {
+  for (const sec of $$('section[data-demo], section[data-demo-zeef]')) {
     const kop = sec.querySelector(':scope > h2');
     const uitleg = sec.querySelector(':scope > p.g-uitleg');
     const inhoud = [...sec.childNodes].filter((n) => n !== kop && n !== uitleg);
@@ -79,7 +57,6 @@ function tekenPalet() {
   }
 }
 
-bouwPanelen();
 bouwZeefPanelen();
 zetOppervlak('beide');
 for (const b of $$('.g-wissel [data-oppervlak]')) b.addEventListener('click', () => zetOppervlak(b.dataset.oppervlak));

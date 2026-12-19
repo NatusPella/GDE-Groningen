@@ -50,7 +50,7 @@
   top: -1px;
   width: 34px;
   height: 1.5px;
-  background: linear-gradient(90deg, var(--wp-line), var(--wp-line) 70%, transparent);
+  background: linear-gradient(90deg, var(--wp-line), var(--wp-line) 70%, transparent) /* ds3-effect: vignet of rand die uitfaadt */;
   transform-origin: 0 50%;
   transform: rotate(-38deg) scaleX(0);
   transition: transform 0.22s ease 0.05s;
@@ -69,7 +69,7 @@
   white-space: nowrap;
   color: var(--ds-c-creme);
   text-shadow: var(--hud-shadow);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 82%, transparent), color-mix(in srgb, var(--ds-c-glas-2) 55%, transparent));
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 82%, transparent);
   border-left: 2px solid var(--wp-accent);
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
   transform: translateX(-6px) scale(0.92);
@@ -91,7 +91,7 @@
   text-align: right;
   border-left: 0;
   border-right: 2px solid var(--wp-accent);
-  background: linear-gradient(270deg, color-mix(in srgb, var(--ds-c-glas) 82%, transparent), color-mix(in srgb, var(--ds-c-glas-2) 55%, transparent));
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 82%, transparent);
   clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
   transform-origin: 100% 100%;
 }
@@ -180,7 +180,7 @@ body.heli-flying #hud .hud-vehname { display: none; }
   padding: 4px 9px 4px 7px;
   color: var(--ds-c-creme);
   text-shadow: var(--hud-shadow);
-  background: linear-gradient(270deg, color-mix(in srgb, var(--ds-c-glas) 78%, transparent), color-mix(in srgb, var(--ds-c-glas) 30%, transparent));
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 78%, transparent);
   border-right: 2px solid color-mix(in srgb, var(--ds-c-licht-groen) 55%, transparent);
   animation: ctx-in var(--ds-m-max) ease both;
   transition: opacity var(--ds-m-max) ease, transform var(--ds-m-max) ease;
@@ -218,7 +218,7 @@ body.heli-flying #hud .hud-vehname { display: none; }
 #hud .ctx-row.learn {
   padding: 7px 12px 7px 10px;
   border-right: 3px solid var(--ds-c-licht-groen);
-  background: linear-gradient(270deg, color-mix(in srgb, var(--ds-c-glas-2) 88%, transparent), color-mix(in srgb, var(--ds-c-glas) 40%, transparent));
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent);
   box-shadow: 0 0 14px color-mix(in srgb, var(--ds-c-licht-groen) 25%, transparent);
 }
 #hud .ctx-row.learn .ctx-pic { width: 28px; height: 28px; stroke: var(--ds-c-licht-groen); }

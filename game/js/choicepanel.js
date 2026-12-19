@@ -9,7 +9,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 const CSS = `
 #hud .cw-panel[hidden] { display: none; }
 #hud .cw-panel { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(640px, calc(100vw / var(--ui, 1) - 2 * max(var(--hud-edge, 46px) + 370px, var(--hud-c-right, 0px) + 12px)), calc(100vw - 32px)); min-width: min(400px, calc(100vw - 32px)); padding: 10px 18px 12px 14px; color: var(--ds-c-creme); text-shadow: var(--hud-shadow); pointer-events: none; z-index: 4;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 92%, transparent), rgba(24,34,28,0.74) 80%, rgba(24,34,28,0.3)); border-left: 3px solid var(--cw-acc, var(--mk-mission, #e8c93a)); }
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 92%, transparent); border-left: 3px solid var(--cw-acc, var(--mk-mission, #e8c93a)); }
 #hud .cw-panel small { display: block; font-size: 13px; letter-spacing: 3px; color: var(--cw-acc, var(--mk-mission, #e8c93a)); }
 #hud .cw-panel .cw-text { font-size: 19px; line-height: 1.3; margin: 4px 0 2px; }
 #hud .cw-panel .cw-rule { font-size: 15px; color: color-mix(in srgb, var(--ds-c-creme) 78%, transparent); font-style: italic; margin: 0 0 6px; }

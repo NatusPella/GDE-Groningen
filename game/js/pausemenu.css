@@ -3,11 +3,11 @@
 #pause-menu { position: fixed; inset: 0; z-index: var(--ds-laag-menu); display: none; }
 #pause-menu.visible { display: block; animation: m-fade 0.2s ease-out; }
 #pause-menu.visible:not(.prestart) {
-  -webkit-backdrop-filter: blur(12px) saturate(0.75) brightness(0.55); backdrop-filter: blur(12px) saturate(0.75) brightness(0.55);
-  background: radial-gradient(ellipse at 55% 45%, color-mix(in srgb, var(--ds-c-glas) 20%, transparent) 0%, color-mix(in srgb, var(--ds-c-glas) 82%, transparent) 85%), linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 75%, transparent) 0%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 32%);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 68%, transparent);
 }
 /* 28-11: Instellingen vanuit het hoofdmenu (#online-start, z 55) lag eronder en bleef onzichtbaar: boven het hoofdmenu, dat zelf wijkt zolang dit open is (ds-spel.css) */
-#pause-menu.prestart { z-index: var(--ds-laag-menu-start); background: radial-gradient(ellipse at 55% 45%, color-mix(in srgb, var(--ds-c-glas) 55%, transparent) 0%, color-mix(in srgb, var(--ds-c-glas) 92%, transparent) 85%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#pause-menu.prestart { z-index: var(--ds-laag-menu-start); background: color-mix(in srgb, var(--ds-c-ink-inkt) 92%, transparent); }
 body:has(#pause-menu.visible) #hud { visibility: hidden; }
 body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidden; }
 #pause-menu .pm-fold { background: none; border: 0; box-shadow: none; }
@@ -83,7 +83,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu.pm-question .pm-fold > .pm-rail,
 #pause-menu.pm-question .pm-fold > .pm-sheet { pointer-events: none; }
 #pause-menu .pm-quitbox[hidden] { display: none; }
-#pause-menu .pm-quitpane { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: min(680px, 100%); padding: 30px 34px 28px; border-radius: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--ds-c-glas-2) 97%, transparent), color-mix(in srgb, var(--ds-c-glas) 98%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 16%, transparent), 0 32px 64px color-mix(in srgb, var(--ds-c-ink-inkt) 45%, transparent); }
+#pause-menu .pm-quitpane { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: min(680px, 100%); padding: 30px 34px 28px; border-radius: 16px; background: color-mix(in srgb, var(--ds-c-ink-inkt) 98%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 16%, transparent), 0 32px 64px color-mix(in srgb, var(--ds-c-ink-inkt) 45%, transparent); }
 #pause-menu .pm-quitpane p { margin: 0; font-size: 20px; line-height: 1.45; color: color-mix(in srgb, var(--ds-c-creme) 86%, transparent); }
 #pause-menu .pm-quitpane .m-acts { gap: 14px; padding-top: 6px; }
 #pause-menu .pm-quitpane .m-bp { height: 52px; padding: 0 24px; font-size: 24px; }
@@ -161,7 +161,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-fpsbar { display: grid; grid-template-columns: 120px 1fr 80px; align-items: center; gap: 16px; font-size: 18px; color: var(--mut); }
 #pause-menu .pm-fpsbar.on { color: var(--ink); }
 #pause-menu .pm-fpsbar .bebas { font-size: 22px; text-align: right; }
-#pause-menu .pm-subprev { display: flex; align-items: flex-end; justify-content: center; min-height: 240px; padding: 0 32px 28px; border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--ds-c-creme) 5%, transparent), color-mix(in srgb, var(--ds-c-creme) 10%, transparent)), radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--ds-c-licht-groen) 18%, transparent), transparent 70%); box-shadow: inset 0 0 0 1px var(--line); max-width: 640px; }
+#pause-menu .pm-subprev { display: flex; align-items: flex-end; justify-content: center; min-height: 240px; padding: 0 32px 28px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 8%, transparent); box-shadow: inset 0 0 0 1px var(--line); max-width: 640px; }
 /* #1277: het voorbeeld staat op een echt plaatje uit het spel (img/laad), niet op een vage vlek */
 #pause-menu .pm-subprev { position: relative; overflow: hidden; background: var(--ds-c-ink-inkt); }
 #pause-menu .pm-subprev-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -299,7 +299,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 
 /* #903-#908: één hero- en statentaal voor de vernieuwde schermen. Zelfde tokens, zelfde
    lettertypen en dezelfde menuvloer als de rest van het menu; alleen de opbouw is rijker. */
-#pause-menu .pm-hero { position: relative; display: flex; flex-direction: column; gap: 10px; margin: 0 24px 18px; padding: 18px 22px 18px 26px; border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--ds-c-glas-2) 90%, transparent), color-mix(in srgb, var(--ds-c-glas) 86%, transparent)); box-shadow: inset 0 0 0 1px var(--line2); overflow: hidden; flex: none; }
+#pause-menu .pm-hero { position: relative; display: flex; flex-direction: column; gap: 10px; margin: 0 24px 18px; padding: 18px 22px 18px 26px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent); box-shadow: inset 0 0 0 1px var(--line2); overflow: hidden; flex: none; }
 #pause-menu .pm-hero::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--g); opacity: 0.85; }
 #pause-menu .pm-hero[data-tone="quiet"]::before { background: var(--line2); opacity: 1; }
 #pause-menu .pm-hero-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; }
@@ -512,7 +512,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* Garage */
 /* #892: het model en de draaihint staan onder elkaar in plaats van over elkaar; de hint is een
    eigen strook die nooit onder de auto schuift. */
-#pause-menu .gar-stage { position: relative; flex: none; display: flex; flex-direction: column; height: 220px; background: radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--ds-c-creme) 7%, transparent), color-mix(in srgb, var(--ds-c-creme) 0%, transparent) 60%); }
+#pause-menu .gar-stage { position: relative; flex: none; display: flex; flex-direction: column; height: 220px; }
 #pause-menu .gar-stage canvas { position: relative; z-index: var(--ds-laag-inhoud); flex: 1 1 auto; min-height: 0; width: 100%; height: auto; display: block; cursor: grab; touch-action: none; }
 #pause-menu .gar-stage canvas:active { cursor: grabbing; }
 /* toetsenbord- of padfocus: de ring valt binnen de stage, anders klipt de pane hem weg (#610) */
@@ -520,11 +520,11 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* achter de live preview: het silhouet en een stilstaand beeld uit dezelfde renderer (#435) */
 #pause-menu .gar-stage > svg { position: absolute; inset: 0; margin: auto; width: 168px; height: 168px; opacity: 0.85; pointer-events: none; }
 #pause-menu .gar-stage .gar-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-#pause-menu .gar-stage .gar-hint { position: static; flex: none; display: flex; align-items: center; gap: 6px; min-height: 30px; padding-top: 4px; font-size: 18px; color: var(--mut); pointer-events: none; }
+#pause-menu .gar-stage .gar-hint { position: static; flex: none; display: flex; align-items: center; gap: 6px; min-height: 30px; padding-top: 4px; font-size: max(18px, var(--menu-min)); color: var(--mut); pointer-events: none; }
 /* de toets- of padplaatjes in de draaihint blijven klein naast de 18 px-tekst (#610) */
-#pause-menu .gar-stage .gar-hint .m-kc { min-width: 26px; height: 26px; padding: 0 6px; font-size: 15px; }
+#pause-menu .gar-stage .gar-hint .m-kc { min-width: 26px; height: 26px; padding: 0 6px; font-size: max(15px, var(--menu-min)); }
 #pause-menu .gar-dot { display: inline-block; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 50%, transparent); vertical-align: -2px; }
-#pause-menu .gar-msg { font-size: 18px; min-height: 24px; }
+#pause-menu .gar-msg { font-size: max(18px, var(--menu-min)); min-height: 24px; }
 /* Review 0.62: menu.css maakt .m-pane > .m-acts.td-acts plakkerig (position: sticky) voor
    de detailkolommen met een lange lijst. In de garage schoof KOPEN of LATEN AFLEVEREN
    daardoor over de laatste regel van WAAR. De actie staat nu boven de feiten
@@ -533,16 +533,16 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* #892: de tekst onder het model heeft drie blokken met een eigen kop, in de taal van de
    vernieuwde schermen (pm-sec/pm-stats), zonder de marge van een volle pagina. */
 #pause-menu .gar-viewer .pm-sec { margin: 14px 0 4px; }
-#pause-menu .gar-viewer .pm-sec h3 { font-size: 20px; }
-#pause-menu .gar-viewer .pm-sec span { font-size: 15px; }
+#pause-menu .gar-viewer .pm-sec h3 { font-size: max(20px, var(--menu-min)); }
+#pause-menu .gar-viewer .pm-sec span { font-size: max(15px, var(--menu-min)); }
 #pause-menu .gar-viewer .pm-stats { margin: 0 0 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #pause-menu .gar-viewer .pm-stat { padding: 8px 12px; }
 #pause-menu .gar-viewer .pm-stat b { font-size: 28px; }
-#pause-menu .gar-where { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 18px; }
-#pause-menu .gar-where b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 24px; letter-spacing: 0.04em; color: var(--g); }
-#pause-menu .gar-look { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; }
-#pause-menu .gar-look .mut { font-size: 16px; }
-#pause-menu .gar-meme { font-size: 17px; line-height: 1.35; }
+#pause-menu .gar-where { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: max(18px, var(--menu-min)); }
+#pause-menu .gar-where b { font-family: var(--ds-font-kop); font-weight: normal; font-size: max(24px, var(--menu-min)); letter-spacing: 0.04em; color: var(--g); }
+#pause-menu .gar-look { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: max(18px, var(--menu-min)); }
+#pause-menu .gar-look .mut { font-size: max(16px, var(--menu-min)); }
+#pause-menu .gar-meme { font-size: max(17px, var(--menu-min)); line-height: 1.35; }
 #pause-menu .m-main > .m-list.gar-list { width: clamp(440px, 54%, 700px); display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); /* 22-11: het blad is 784 px breed bij ui-schaal 1,5; 700 vast liet het paneel 60 px over */ grid-auto-rows: min-content; gap: 12px; align-content: start; }
 #pause-menu .gar-list .m-gh, #pause-menu .gar-list .m-note { grid-column: 1 / -1; }
 /* 720p and 1366: two columns, so the viewer keeps room for the name and the button */
@@ -553,11 +553,11 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .gar-viewer, #pause-menu .gar-list { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 #pause-menu .gar-chip + .gar-chip { margin-left: var(--ds-s-2); }
 #pause-menu .gar-card { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; min-height: 0; text-align: left; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); }
-#pause-menu .gar-card .gar-ph { position: relative; display: flex; align-items: center; justify-content: center; height: 104px; overflow: hidden; border-radius: 6px; background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--ds-c-creme) 12%, transparent), color-mix(in srgb, var(--ds-c-creme) 0%, transparent) 70%); }
+#pause-menu .gar-card .gar-ph { position: relative; display: flex; align-items: center; justify-content: center; height: 104px; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--ds-c-creme) 8%, transparent); }
 #pause-menu .gar-card .gar-ph svg { width: 76px; height: 76px; }
 #pause-menu .gar-card .gar-ph img, #pause-menu .gar-card .gar-ph .gar-turn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 #pause-menu .gar-card .gar-ph.spin img { visibility: hidden; }
-#pause-menu .gar-card.sel .gar-ph, #pause-menu .gar-card:focus-visible .gar-ph { background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--ds-c-creme) 20%, transparent), color-mix(in srgb, var(--ds-c-creme) 0%, transparent) 72%); }
+#pause-menu .gar-card.sel .gar-ph, #pause-menu .gar-card:focus-visible .gar-ph { background: color-mix(in srgb, var(--ds-c-creme) 16%, transparent); }
 #pause-menu .gar-card .nm { padding: 0; }
 /* yours and for sale in full paint; locked grey, written off washed out */
 #pause-menu .gar-card.off .gar-ph { opacity: 0.85; }
@@ -567,7 +567,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .gar-card .gar-ph .gar-turn.on { opacity: 1; }
 #pause-menu .gar-st { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 #pause-menu .gar-st svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; color: var(--mut); }
-#pause-menu .gar-st .v { font-size: 22px; }
+#pause-menu .gar-st .v { font-size: max(22px, var(--menu-min)); }
 
 /* Prestaties */
 #pause-menu .pa-list { width: clamp(320px, calc(100% - 420px), 640px); }
@@ -641,7 +641,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .mapview-overlay.embedded { position: absolute; inset: 0; background: var(--ds-c-glas-2); font-family: var(--ds-font-tekst); color: var(--ink); overflow: hidden; border: 0; }
 #pause-menu .mapview-overlay.embedded .mapview-body { position: absolute; inset: 0; display: block; }
 #pause-menu .mapview-overlay.embedded .mapview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#pause-menu .mapview-overlay.embedded .mapview-body::after { content: ''; position: absolute; inset: 0; z-index: var(--ds-laag-sluier); pointer-events: none; background: radial-gradient(ellipse at 55% 50%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 45%, color-mix(in srgb, var(--ds-c-glas) 85%, transparent) 100%), linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 85%, transparent) 0%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 30%); }
+#pause-menu .mapview-overlay.embedded .mapview-body::after { content: ''; position: absolute; inset: 0; z-index: var(--ds-laag-sluier); pointer-events: none; background: radial-gradient(ellipse at 55% 50%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 45%, color-mix(in srgb, var(--ds-c-glas) 85%, transparent) 100%), linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 85%, transparent) 0%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 30%) /* ds3-effect: vignet over de ingebedde kaart */; }
 #pause-menu .mapview-overlay.embedded .mapview-body > :not(canvas) { z-index: var(--ds-laag-kop); }
 #pause-menu .mapview-overlay.embedded .mapview-header { position: absolute; inset: 0; z-index: var(--ds-laag-kop); display: block; padding: 0; border: 0; background: none; pointer-events: none; text-shadow: none; font-weight: normal; letter-spacing: 0; color: var(--ink); }
 #pause-menu .mapview-overlay.embedded .mv-hl { position: absolute; left: 80px; top: var(--mt); width: 560px; display: flex; flex-direction: column; gap: 24px; }
@@ -862,7 +862,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 html.touch-device #pause-menu .sp-tabkey { display: none; }
 #pause-menu .sp-detail-cat { display: inline-flex; align-items: center; gap: 10px; }
 #pause-menu .sp-detail-cat .pm-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .sp-detail-sub { font-size: 22px; line-height: 1.35; color: var(--ink); }
+#pause-menu .sp-detail-sub { font-size: max(22px, var(--menu-min)); line-height: 1.35; color: var(--ink); }
 /* Samen spelen (#527): de hub met drie stappen in het vak van Spel > Samen spelen. Zelfde maten en knoppen als de
    lobby eronder (.m-bp/.m-bg), zodat het als een scherm voelt en niet als een tweede menu. */
 #pause-menu .pm-hub { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
@@ -1144,7 +1144,7 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
   font-family: var(--ds-font-zeef-tekst);
 }
 #pause-menu.gm.visible:not(.prestart), #pause-menu.gm.prestart {
-  -webkit-backdrop-filter: blur(6px) saturate(0.8); backdrop-filter: blur(6px) saturate(0.8);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 58%, transparent);
 }
 #pause-menu.gm :focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
@@ -1203,9 +1203,9 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .m-sw::after { background: var(--ds-c-ink-inkt); }
 #pause-menu.gm :is(.m-sw:checked, .m-sw[aria-checked="true"]) { background: var(--ds-c-ink-bord); }
 #pause-menu.gm :is(.m-sw:checked, .m-sw[aria-checked="true"])::after { background: var(--ds-c-ink-papier); }
-#pause-menu.gm .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-inkt) var(--fill), var(--line2) var(--fill)); }
+#pause-menu.gm .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-inkt) var(--fill), var(--line2) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 #pause-menu.gm .m-sl::-webkit-slider-thumb { background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: none; }
-#pause-menu.gm :is(.m-li.sel, .m-li:focus-within) .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-bord) var(--fill), var(--line2) var(--fill)); }
+#pause-menu.gm :is(.m-li.sel, .m-li:focus-within) .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-bord) var(--fill), var(--line2) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 #pause-menu.gm .m-sl:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--ds-c-ink-bord); }
 #pause-menu.gm .m-inp { background: var(--ds-c-papier-2); box-shadow: inset 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
 #pause-menu.gm .m-inp input::placeholder { color: var(--ds-tx-zacht); }
@@ -1229,7 +1229,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 
 /* Kaart in het pauzemenu: de kaart blijft donker land, alle chroom is papier met inktrand */
 #pause-menu.gm .mapview-overlay.embedded { background: var(--ds-c-ink-inkt); border: 0; border-radius: 0; box-shadow: none; font-family: var(--ds-font-zeef-tekst); }
-#pause-menu.gm .mapview-overlay.embedded .mapview-body::after { background: radial-gradient(ellipse at 55% 50%, transparent 55%, color-mix(in srgb, var(--ds-c-ink-inkt) 70%, transparent) 100%); }
+#pause-menu.gm .mapview-overlay.embedded .mapview-body::after { background: radial-gradient(ellipse at 55% 50%, transparent 55%, color-mix(in srgb, var(--ds-c-ink-inkt) 70%, transparent) 100%) /* ds3-effect: vignet over de ingebedde kaart */; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-header { border: 0; background: none; box-shadow: none; }
 #pause-menu.gm .mapview-overlay.embedded .mv-hl .mapview-title { color: var(--ds-c-ink-papier); text-shadow: var(--ds-misdruk); }
 #pause-menu.gm .mapview-overlay.embedded .mv-eb { color: var(--ds-c-ink-papier); }
