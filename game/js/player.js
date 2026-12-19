@@ -55,6 +55,7 @@ import { isMissieVoertuig } from './missievoertuig.js';
 import { bedienTrekker } from './voertuigbediening.js';
 import { roadUnder as roadUnderForHold } from './trafficlaw.js';
 import { getBewegingsBonus } from './bewegingsbonus.js';
+import { cruiseTik } from './werkcruise.js'; // #1633: op het veld houdt dezelfde knop de werksnelheid van het werktuig
 import { toggleHold, holdThrottle, limitHold } from './snelheidhouden.js'; // golf4-g1 (vracht 7, boerderij 1): snelheid vasthouden op 0
 import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // golf4-g1 (B9)
 import { seatedOf } from './occupants.js';
@@ -1214,9 +1215,17 @@ export class Player {
     // a key gives 1 or -1 as before; an analog trigger feathers the gas and the brake (pedalfeel.js)
     let throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
     const brake = held || input.isDown(' ');
+    // werkcruise (#1633): een machine van het erf op het veld houdt het midden van de werkband; buiten het veld doet de knop wat hij altijd deed
+    let cruiseKnop = false;
+    if (v.farm && world && typeof world.boerWerkBand === 'function') {
+      const wb = world.boerWerkBand(v);
+      const c = cruiseTik(v, { druk: !!(input.wasPressed && input.wasPressed('-')), band: wb ? wb.band : null, opVeld: wb ? wb.opVeld : false, throttle, brake: brake || throttle < 0 ? 1 : 0 });
+      throttle = c.throttle; cruiseKnop = c.gebruikt;
+      if (c.tekst) world.addMessage(c.tekst, 2.5, { kind: 'tip', key: 'werkcruise' });
+    }
     // snelheid vasthouden (0): een zachte gas houdt de snelheid, meer gas of de rem laat los (snelheidhouden.js); alleen een rijdend voertuig op de grond
     if ((v.hold || (input.wasPressed && input.wasPressed('-'))) && map && !v.isBoat && (v._limitT = (v._limitT || 0) - dt) <= 0) { v._limitT = 0.25; const rw = roadUnderForHold(map, v); v.limitMs = rw && rw.speed > 0 && !v.farm ? rw.speed : 0; } // de limiet van de weg: de begrenzer van het vasthouden (speedlimit.js)
-    if (input.wasPressed && input.wasPressed('-') && !v.isBoat && !v.disabled) { const t = toggleHold(v, v.limitMs || 0); if (t && world) world.addMessage(t, 2, { kind: 'tip', key: 'snelheidhouden' }); }
+    if (!cruiseKnop && input.wasPressed && input.wasPressed('-') && !v.isBoat && !v.disabled) { const t = toggleHold(v, v.limitMs || 0); if (t && world) world.addMessage(t, 2, { kind: 'tip', key: 'snelheidhouden' }); }
     if (v.hold) {
       limitHold(v, v.limitMs || 0);
       const h = holdThrottle(v, throttle, { brake });

@@ -42,6 +42,8 @@ import { stadiumVan, statusIdVan, veldStatus, STATUS_IDS, GEWAS_INDEX, zetMachin
 import { plantGeometrie, plantMateriaal, plantLayout, stoppelGeometrie, voorGeometrie } from './farmcrops3d.js';
 import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
 import { boerderijHudKlaar, boerderijHudTik } from './farmhud.js';
+import { gidsLijn } from './werkgids.js';
+import { zetGids } from './werkgids3d.js';
 
 import { devWarn } from './devwarn.js';
 import { dsWereld } from './worldpalette.js';
@@ -939,6 +941,20 @@ export function vergeetBoerSlot(slot) {
 farmWageHook.payOpen = (w, slot) => betaalOpenLoon(w, slot);
 farmWageHook.forget = (slot) => vergeetBoerSlot(slot);
 
+// De gidslijn (#1633) voor de machine van wie het spel hier speelt: de rij die je nu rijdt, alleen op het eigen scherm en met een werktuig dat werk heeft.
+function gidsTik(w, v, rig, m, imp) {
+  const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
+  const set = WT.werkSet(rig, m, impRec);
+  if (!set || !set.taak) return;
+  const punt = werkPunt(v, set, imp);
+  const id = punt ? veldBij(w, punt) : null;
+  const pos = id ? B.veldPositie(getBoerderij(), id) : null;
+  if (!pos) return;
+  const g = gidsLijn(rijenVan(pos, maatVan(id)), punt, v.angle);
+  S.gidsV = true;
+  zetGids(getScene(), g, (x, y) => grond(w, x, y), (WT.BANDEN[set.taak] || { tol: 2.4 }).tol);
+}
+
 function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   const b = getBoerderij();
   const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
@@ -958,6 +974,7 @@ function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   const binnen = posRijen.some((q) => Math.abs(q.across) <= tol && q.along >= 0 && q.along <= maat.len);
   if (!binnen) return;
   v._werkVeld = id;
+  v._opVeldT = S.t;   // werkcruise (#1633): zo lang dit recent is, staat de machine op het veld
   // Het werk geldt voor het perceel waar de machine rijdt, niet voor het actieve perceel van het bedrijf: de host ploegt perceel A, een gast oogst
   // perceel B. Vroeger zette elke machine het actieve perceel om ("De boerderij werkt nu op ...") en kwam geen van beiden verder.
   B.metVeld(b, id, () => werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot, bonus));
@@ -1056,6 +1073,7 @@ function zegUitleg(w, set, rig, speed) {
 // --- elk beeld ---------------------------------------------------------------------------------------------
 
 export function updateBoerderijWereld(dt, w) {
+  if (w && w.boerWerkBand !== werkBandVoor) w.boerWerkBand = werkBandVoor;   // werkcruise (#1633): player.js vraagt de werkband van de machine van de bestuurder
   if (w && typeof w.coopBoerDeelnemers !== 'function') w.coopBoerDeelnemers = () => boerDeelnemers(); // wie het erf recent bewerkte, voor de teambonus van een gezelschap (careercrewround.js)
   if (!w || !w.map || !hoofdspeler(w) || w.coopRole === 'client' || !(dt > 0)) return;
   S.t += dt;
@@ -1075,9 +1093,12 @@ export function updateBoerderijWereld(dt, w) {
     if (gast) autoBediening(w, v, rig, m, imp);
     rijdt(dt, w, v, m, rig, imp);
     werkStapWereld(dt, w, v, rig, m, imp, gast ? v.coopBestuurder : 0);
+    if (!gast) gidsTik(w, v, rig, m, imp); else S.gidsV = null;
     lading(dt, w, v, rig, m);
     S.huidig = null;
   }
+  if (!S.gidsV) zetGids(getScene(), null);   // gidslijn (#1633): geen eigen machine aan het werk, dan geen lijn
+  S.gidsV = null;
   for (const veld of S.velden.values()) if (veld.marker) tikVeldMarker(veld.marker, S.t, reducedMotion());
   { const pl = hoofdspeler(w); if (pl && w.coopRole !== 'client') trackActivity(w, 'farm', aanHetBoeren(pl), dt); }   // boeren doe je als Tessa: wissel bij instappen, terug als je van het werk wegloopt
   boerderijHudTik(dt, boerderijHudStand(w));
@@ -1489,6 +1510,12 @@ export function boerderijPrompt(w) {
   return S.prompt || null;
 }
 
+// De werkband en of de machine nu op het veld werkt, voor de werkcruise (werkcruise.js); null buiten een machine met werk. Per bestuurder.
+export function werkBandVoor(v) {
+  if (!v || !v.farm) return null;
+  const st = hudStandVoor(v);
+  return st && st.band ? { band: st.band, opVeld: Number.isFinite(v._opVeldT) && S.t - v._opVeldT < 0.6 } : null;
+}
 // Voor tests en de stand van de boerderij in de wereld.
 // Voor de HUD-strook (farmhud.js): wat je nu doet met je machine, of null als je niet in een machine van je boerderij zit.
 // taak, voortgang (0..1), snelheid met de band van de taak, diesel, lading en wat er nog nodig is.
