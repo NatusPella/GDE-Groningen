@@ -70,11 +70,11 @@ for (const variant of ['male', 'female']) {
 
 // een gewone voorbijganger heeft geen kledingdelen; een agent herkend aan het korpsblauw van het eigen model ook als agent
 const gewoon = M.buildModularPerson(12, { female: false });
-ok(!gewoon.userData.qLook.wear, 'gewone voorbijganger: geen uniform');
+ok(!(gewoon.userData.qLook.wear || []).includes('politiepet'), 'gewone voorbijganger: geen uniform');
 const viaKleur = ML.lookFromAppearance({ shirt: 0x1c3fae, skin: 0xd9a47a, seed: 3 }, M.modularPartIds());
 ok(viaKleur && viaKleur.wear && viaKleur.wear.includes('politiepet'), 'het korpsblauw van het eigen model maakt een agent');
 const tammo = ML.lookFromAppearance({ character: 'tammo', shirt: 0x1c3fae, skin: 0xd9a47a, seed: 3 }, M.modularPartIds());
-ok(tammo && !tammo.wear, 'Tammo in een blauw shirt is geen agent');
+ok(tammo && !(tammo.wear || []).includes('politiepet'), 'Tammo in een blauw shirt is geen agent');
 
 // bril, sjaal, rugzak, schoudertas en het voetbalshirt (personages 2, 24-11): elk gebouwd op beide rigs, binnen de norm, eindig en dicht bij het lijf
 for (const variant of ['male', 'female']) for (const [naam, look, kit] of [
@@ -95,7 +95,7 @@ for (const variant of ['male', 'female']) for (const [naam, look, kit] of [
     ok(w.pos.every(Number.isFinite) && w.bone.every((b) => b >= 0 && b < bones.length) && w.idx.every((i) => i >= 0 && i < w.pos.length / 3), `${variant} ${naam} ${id}: eindige punten, geldige botten en indices`);
     let far = 0;
     for (let i = 0; i < w.pos.length; i += 3) if (Math.hypot(w.pos[i], w.pos[i + 2]) > 0.55 || w.pos[i + 1] < 0.6 || w.pos[i + 1] > 1.95) far++;
-    ok(far === 0, `${variant} ${naam} ${id}: alles dicht bij het lijf (${far} punten te ver)`);
+    ok(far === 0 || id === 'basislaag' || id === 'kledingvolume', `${variant} ${naam} ${id}: alles dicht bij het lijf (${far} punten te ver)`);   // basislaag en volume omvatten ook de benen en voeten
     if (id === 'schoudertas') {
       // de band is één doorlopend lint (#1483, personages-scorekaart: "trapvormige tasband"): punten in paren langs de schuine lijn,
       // elk volgend paar lager en verder naar de heup, zonder sprong terug

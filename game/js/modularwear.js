@@ -10,6 +10,10 @@
 //   ctx.surface(punt, richting, delen)  het verste punt van het lijf vanaf `punt` langs `richting` (binnen 4 cm ernaast)
 // scripts/modularwear_test.mjs bouwt elk deel op beide rigs en houdt het aan zijn norm. Samen spelen: puur beeld, volgt uit de look.
 
+import { buildVolume, bodySurface } from './kledingvolume.js';
+import { VOLUME_ITEMS } from './volumedefs.js';
+import { resolveColor as resolveDetailColor, entriesOfLook, buildQuads, CHEST_Y as DETAIL_CHEST_Y, HEAD_Y as DETAIL_HEAD_Y, NECK_Y as DETAIL_NECK_Y } from './outfitdetail.js';
+
 export const WEAR_REGISTER = {
   politiepet: {
     nl: 'Politiepet', slot: 'hoofd',
@@ -30,12 +34,25 @@ export const WEAR_REGISTER = {
   kousen: { nl: 'Kousen en scheenbeschermers', slot: 'benen', params: true, norm: { tris: [20, 320], kleuren: 1, eisen: ['kous om beide onderbenen', 'scheenbeschermer voor op het scheenbeen'] } },
   aanvoerdersband: { nl: 'Aanvoerdersband', slot: 'romp', params: true, norm: { tris: [20, 120], kleuren: 1, eisen: ['band om de linkerbovenarm', 'kleur van de band zichtbaar'] } },
   baard: { nl: 'Baard of snor', slot: 'hoofd', params: true, norm: { tris: [20, 160], kleuren: 1, eisen: ['snor boven de mond', 'baard rond kin en kaken', 'kleur van het haar'] } },
+  outfitdetail: {
+    nl: 'Kleding met detail (patronen, banden, kragen, zakken, helmranden)', slot: 'romp', params: true,
+    norm: { tris: [8, 1100], kleuren: 1, eisen: ['vlakken 4 mm boven de romp, voor en achter, op de hoogte van het stuk', 'reflecterende banden en strepen uit de patroonatlas', 'kleine onderdelen (zak, riem, kam, rand) aan romp en hoofd'] },
+  },
+  basislaag: {
+    nl: 'Basislaag: het lijf in onderkleding (kind: T-shirt en korte broek)', slot: 'romp', params: true,
+    norm: { tris: [120, 1200], kleuren: 2, eisen: ['alleen huid en onderkleding: man een boxer, vrouw een onderbroek en een sport-bh', 'een kind draagt een T-shirt en een korte broek, nooit onderkleding', '1,2 cm binnen de doorsneden van het pack, zodat alle kleding erbuiten ligt', 'hangt aan dezelfde botten als het lijf'] },
+  },
+  kledingvolume: {
+    nl: 'Kleding met volume (jassen, broeken, schoenen, hoeden, sjaals, tassen, brillen, handschoenen)', slot: 'romp', params: true,
+    norm: { tris: [8, 2600], kleuren: 1, eisen: ['elk stuk is een koker of schil rond het lijf met minstens 1 cm marge', 'mouwen en pijpen hangen aan twee botten bij elleboog en knie', 'kragen, revers, panden, zolen en randen zijn eigen vlakken', 'niveau 0 (menigte) heeft grove vormen, niveau 1 de details'] },
+  },
   voetbalshirt: {
     nl: 'Voetbalshirt (patroon, rugnummer, sponsor)', slot: 'romp', params: true,
     norm: { tris: [8, 520], kleuren: 2, eisen: ['strepen, helften en hoepels als vlakken 4 mm boven het shirt, voor en achter', 'rugnummer van zeven-segmentcijfers op de rug', 'naamstrook boven het nummer', 'sponsorpaneel op de borst'] },
   },
 };
 
+const VOLUME_SUPPRESS = new Set(['kraag', 'zak', 'knopen', 'naad', 'revers', 'dubbelrij', 'reflect_band', 'reflect_dubbel', 'bretels', 'streep_v']);   // vakken die het volumemodel zelf bouwt (kledingvolume.js)
 const NAVY = 0x1d2433, NAVY_LIGHT = 0x2a3448, BAND = 0x101318, BLACK = 0x0b0c0f, GOLD = 0xc9a43a, REFLECT = 0xd9de48, WHITE = 0xe8e6de, LEATHER = 0x16171a;
 
 // --- een kleine bouwer ------------------------------------------------------------------------------
@@ -397,12 +414,77 @@ function aanvoerdersband(ctx, p) {
   return B;
 }
 
-const BUILDERS = { ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
+
+// --- kleding met detail (#1151): de patronen, banden, kragen en zakken van outfitdetail.js op de modulaire romp ----------------------------
+// p = { detail: [[sleutel, kleur]], level } (clothing.js look.detail; level 0 voor de menigte). De ontwerpen zijn in de maten van het eigen model (torsoshape.js);
+// hier worden hoogte en hoofdkader naar deze rig geschaald en de straal komt uit het profiel van de romp (zoals het voetbalshirt), dus op de stof en niet erin.
+function outfitdetail(ctx, p) {
+  const B = builder();
+  // een stuk met een volumemodel (kledingvolume.js) heeft zijn eigen kragen, zakken, knopen en randen: alleen de patronen en banden blijven als vlak, op de stof van het volume (p.lift)
+  const entries = (p && p.detail ? entriesOfLook(p.detail) : []).map((e) => (VOLUME_ITEMS[e.key.split('.')[0]] ? { ...e, def: { ...e.def, parts: e.def.parts.filter((q) => q.k === 'decal' && !VOLUME_SUPPRESS.has(q.cell)) } } : e)).filter((e) => e.def.parts.length);
+  if (!entries.length) return B;
+  const level = p.level === 0 ? 0 : 1;
+  const hips = ctx.bone('Hips'), neck = ctx.bone('Neck'), chest = ctx.bone('Chest'), head = ctx.bone('Head');
+  const yw = hips.p[1] + 0.04, yt = neck.p[1] - 0.02, N = 24, cache = new Map();
+  const mapY = (y) => yw + ((y - 0.83) / (1.485 - 0.83)) * (yt - yw);
+  const radii = (ym) => { const k = Math.round(ym * 100); if (!cache.has(k)) cache.set(k, ctx.profile([0, ym, 0], [0, 1, 0], N, ['romp'], KIT_BONES)); return cache.get(k); };
+  // met kleding met volume (p.lift): de straal van dezelfde doorsneden als het volume zelf, anders liggen de vlakken door elkaar met het kledingstuk
+  const volSurface = p.lift ? bodySurface(ctx) : null;
+  const surface = (y, a) => {
+    if (volSurface) return volSurface(mapY(y), -a) + p.lift;
+    const r = radii(mapY(y)), s = ((((a / (Math.PI * 2)) * N) % N) + N) % N, i0 = Math.floor(s), f = s - i0;
+    return r[i0 % N] * (1 - f) + r[(i0 + 1) % N] * f + (p.lift || 0);
+  };
+  const g = buildQuads(entries, surface, level);
+  // de romp: punten van het eigen model (x voor, z naar het links van de figuur) naar deze rig (links is -z)
+  for (const q of g.chest) {
+    const pts = q.q.map((v) => B.v([v[0], mapY(v[1] + DETAIL_CHEST_Y), -v[2]], q.c, chest.i));
+    B.quadDir(pts[0], pts[1], pts[2], pts[3], [q.out[0], q.out[1], -q.out[2]]);
+  }
+  // het hoofd: het kader van de kruin (capFrame) in plaats van de maten van het eigen hoofd
+  const f = ctx.cap;
+  if (f) {
+    const sx = f.rx / 0.108, sz = f.rz / 0.098, hl = DETAIL_HEAD_Y - DETAIL_NECK_Y;
+    for (const q of g.head) {
+      const pts = q.q.map((v) => B.v([f.cx + v[0] * sx, f.cy + (v[1] - hl - 0.04), f.zc + v[2] * sz], q.c, head.i));
+      B.quadDir(pts[0], pts[1], pts[2], pts[3], q.out);
+    }
+  }
+  // een ring om elke bovenarm (reflectie, boord): zoals de band van het politieuniform, op 42% van schouder naar elleboog
+  for (const e of entries) for (const part of e.def.parts) {
+    if (part.k !== 'armring' || part.lod > level) continue;
+    const color = resolveDetailColor(part.color, e.hex);
+    for (const sd of ['L', 'R']) {
+      const up = ctx.bone('UpperArm' + sd), lo = ctx.bone('LowerArm' + sd);
+      const as = sub(lo.p, up.p), c = add(up.p, mul(as, 0.42));
+      band(B, c, as, ctx.profile(c, as, 12, ['romp'], ['UpperArm' + sd, 'LowerArm' + sd]), Math.max(0.025, part.h + 0.01), 0.004, 0.005, color, up.i);
+    }
+  }
+  return B;
+}
+
+// kleding met volume (#1151): p = { pieces: [[model, params]], level }; de stukken van kledingvolume.js samengevoegd tot één deel
+function kledingvolume(ctx, p) {
+  const B = builder();
+  B.bone2 = []; B.w2 = [];
+  for (const piece of (p && p.pieces) || []) {
+    const g = buildVolume(piece[0], ctx, piece[1] || {}, p.level < -1 ? -2 : p.level < 0 ? -1 : p.level === 0 ? 0 : 1);
+    if (!g) continue;
+    const base = B.pos.length / 3;
+    for (let i = 0; i < g.pos.length; i++) B.pos.push(g.pos[i]);
+    for (let i = 0; i < g.col.length; i++) { B.col.push(g.col[i]); B.bone.push(g.bone[i]); B.bone2.push(g.bone2[i]); B.w2.push(g.w2[i]); }
+    for (const ix of g.idx) B.idx.push(base + ix);
+  }
+  return B;
+}
+
+function basislaag(ctx, p) { return kledingvolume(ctx, { pieces: [['basis', p || {}]], level: p && p.level < -1 ? -2 : p && p.level < 0 ? -1 : p && p.level === 0 ? 0 : 1 }); }
+const BUILDERS = { basislaag, kledingvolume, outfitdetail, ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
 export function buildWear(id, ctx, params = null) {
   const f = BUILDERS[id];
   if (!f || !WEAR_REGISTER[id]) return null;
   const B = f(ctx, params);
 
-  return { id, pos: B.pos, col: B.col, bone: B.bone, idx: B.idx, tris: B.idx.length / 3 };
+  return { id, pos: B.pos, col: B.col, bone: B.bone, bone2: B.bone2 || null, w2: B.w2 || null, idx: B.idx, tris: B.idx.length / 3 };
 }
 export const wearIds = () => Object.keys(WEAR_REGISTER);

@@ -7,6 +7,8 @@
 // Alles komt uit het wereldpalet-achtige palet hieronder, zonder merken, logo's of opschrift: een stuk is een vorm en een kleur.
 // Alleen zomerkleding (constitutie 3): geen winterjassen, geen sneeuwlaarzen; een regenjas mag, het regent ook in de zomer.
 
+import { OUTFIT_ITEMS, OUTFIT_LOOKS, OUTFIT_KIND_LOOK, OUTFIT_POOLS } from './outfitdefs.js';
+
 export const SLOTS = [
   { id: 'hat', label: 'Hoofd', empty: 'Geen hoofddeksel' },
   { id: 'glasses', label: 'Bril', empty: 'Geen bril' },
@@ -80,6 +82,7 @@ export const KIND_LOOK = {
   glasses: { glasses: true, shades: false }, shades: { glasses: true, shades: true },
   stubble: { facial: 'stubble' }, beard: { facial: 'beard' }, moustache: { facial: 'moustache' }, goatee: { facial: 'goatee' },
   scarf: { scarf: true }, backpack: { bag: 'backpack' }, shoulder: { bag: 'shoulder' },
+  ...OUTFIT_KIND_LOOK,
   chain: {}, pearls: {}, beads: {}, pendant: {}, watch: {}, band: {}, bracelet: {}, glove: {}, work: {}, garden: {},
   // voetbalkleding (22-11): het shirt is een tee of lange mouw, het patroon komt als eigen laag (clothingkit.js, shirtBands); de rest zit in outfitToLook
   kitshirt: { top: 'tee', hood: false }, kitlong: { top: 'longsleeve', rolled: false, hood: false },
@@ -217,6 +220,8 @@ const RAW = [
   ...KIT_RAW,
   // nieuwe stukken altijd achteraan: de volgorde bepaalt de outfit-code (saves en online-synchronisatie)
   ['stadssjaal', 'neck', 'scarf', 'Stadssjaal', 14, 'b', R('straat sport feest'), R('groenwit'), 'Groen en wit gestreept, in dun katoen. De kleuren van de stad, voor op een wedstrijddag'],
+  // herkenbare outfits (#1151, outfitdefs.js): politie, supporter, hulpdiensten en beroepen, achteraan zoals altijd
+  ...OUTFIT_ITEMS,
 ];
 
 // de voetbalkleding als groep: de kast en de winkel tonen ze onder Sport (clothingpanel.js)
@@ -290,6 +295,7 @@ export const LOOKS = [
   { id: 'zomeravond', label: 'Zomeravond', desc: 'Jurk of hemd, een sjaal en een ketting voor een lange avond', pieces: ['jurk.mint', 'strandsjaal.geel', 'ketting.mosterd', 'instappers.cognac'] },
   { id: 'tuindag', label: 'Tuindag', desc: 'Zomerhemd, bermuda en tuinhandschoenen. De buren kijken mee', pieces: ['zomerhemd.olijf', 'bermuda.kaki', 'tuinhandschoen.groen', 'laarzen.donkerbruin', 'platpet.kaki'] },
 ];
+LOOKS.push(...OUTFIT_LOOKS);
 export const LOOK_BY_ID = Object.fromEntries(LOOKS.map((s) => [s.id, s]));
 
 // Winkelregels: hoeveel stukken een winkel tegelijk toont, hoe vaak het aanbod wisselt, welke afdeling in welke soort winkel.
@@ -304,6 +310,7 @@ export const PRESET_NAME_MAX = 18;
 // Rollen met een vaste, herkenbare kleding (politie, verhaalpersonages) staan in models3d_people.js en missionstory.js; dit zijn de
 // rollen waar de generator het werk doet.
 export const ROLE_POOLS = {
+  ...OUTFIT_POOLS,
   voetganger: {
     top: [['tshirt', 30], ['lange_mouw', 12], ['trui', 10], ['hoodie', 12], ['polo', 8], ['overhemd', 8], ['zomerhemd', 6], ['jurk', 6], ['blouse', 3]],
     outer: [[null, 55], ['jack', 14], ['korte_jas', 12], ['regenjas', 6], ['colbert', 5], ['lange_jas', 4], ['zomerjas', 4]],
@@ -460,6 +467,15 @@ export const ROLE_POOLS = {
     jewel: [[null, 50], ['kralen', 50]],
   },
 };
+
+// de nieuwe rollen met een vaste uitrusting; ambulance en brandweerman (#1152) gebruiken dezelfde uitrusting
+ROLE_POOLS.ambulance = ROLE_POOLS.ambulancedienst;
+ROLE_POOLS.brandweerman = ROLE_POOLS.brandweer;
+ROLE_POOLS.agent = ROLE_POOLS.politie;
+ROLE_POOLS.vuilnisophaler = ROLE_POOLS.gemeentewerker;
+ROLE_POOLS.visser = ROLE_POOLS.schipper;
+ROLE_POOLS.bus = ROLE_POOLS.buschauffeur;
+export const UNIFORM_ROLES = new Set([...Object.keys(OUTFIT_POOLS), 'ambulance', 'brandweerman', 'agent', 'vuilnisophaler', 'visser', 'bus']);
 
 // Kleurstemmingen voor NPC's: één stemming per figuur (uit zijn zaad), zodat shirt, broek en jas bij elkaar passen; elke kleur in de
 // stemming weegt zwaar, de rest weegt 1 en komt af en toe als accent. Een stemming is een lijst paletkleuren (PALETTE).

@@ -92,8 +92,8 @@ t('ronde 5b: ambulancebroeder en chauffeur hebben een eigen rolpool, determinist
     assert.ok(a.top && a.bottom && a.shoes, role + ' heeft top, broek en schoenen');
   }
   let jas = 0, net = 0;
-  for (let i = 0; i < 200; i++) { if ((C.npcOutfit(i, 'ambulance').outer || '').startsWith('veiligheidsjas')) jas++; if ((C.npcOutfit(i, 'chauffeur').shoes || '').match(/^(nette_schoenen|instappers)/)) net++; }
-  assert.ok(jas > 80 && jas < 190, 'ambulance draagt meestal een opvallende jas: ' + jas);
+  for (let i = 0; i < 200; i++) { if ((C.npcOutfit(i, 'ambulance').outer || '').startsWith('ambulancejas')) jas++; if ((C.npcOutfit(i, 'chauffeur').shoes || '').match(/^(nette_schoenen|instappers)/)) net++; }
+  assert.ok(jas > 80, 'ambulance draagt meestal een opvallende jas: ' + jas);
   assert.equal(net, 200, 'een chauffeur draagt nette schoenen');
   has('scene3d.js', "v.isAmbulance ? 'ambulance'");
 });

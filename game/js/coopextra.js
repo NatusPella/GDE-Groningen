@@ -15,6 +15,7 @@
 //                bewegen), MISC_SPREKERS (wie er praat zonder voetganger te zijn: een opdrachtgever, een kermisbaas). Een gast die een tag niet kent, slaat hem over.
 // De host blijft leidend; een gast leest alleen. Posities van dieren staan als i16 in 0,05 m ten opzichte van het lichaam
 // van de gast (bereik 1,6 km: wat verder weg is, gaat niet mee).
+import { leeftijdCodeVan } from './leeftijd.js';
 import { pedId, kiesVoetgangers, voertuigId } from './coopworld.js';
 import { codeerInstappers, leesInstappers, gastKetenFase, MAX_INSTAPPERS } from './instapketen.js';
 import { verzamelGore, codeerGore, leesGore, nieuweGore } from './goresync.js';
@@ -165,7 +166,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   nodig.sort((a, b) => a.t - b.t);
   for (const { id, p } of nodig.slice(0, LOOK_PER_BERICHT)) {
     geheugen.looks.set(id, now);
-    uit.uiterlijk.push({ id, kleding: p.clothing, huid: p.skin, zaad: Number.isFinite(p._lookSeed) ? p._lookSeed : 0, agent: !!p.isCop, tas: !!p.hasBag, look: p.look || null, draagt: typeof p.carry === 'string' ? p.carry : null });
+    uit.uiterlijk.push({ id, kleding: p.clothing, huid: p.skin, zaad: Number.isFinite(p._lookSeed) ? p._lookSeed : 0, agent: !!p.isCop, tas: !!p.hasBag, lf: leeftijdCodeVan(p), look: p.look || null, draagt: typeof p.carry === 'string' ? p.carry : null });
   }
   if (geheugen.looks.size > 200) { for (const [id, t] of geheugen.looks) if (now - t > 30) geheugen.looks.delete(id); }
 
@@ -307,7 +308,7 @@ export function codeerExtra(data, oorsprong) {
       if (w.rest() < need + 1) break;
       const [cr, cg, cb] = hexNaarRgb(u.kleding, 0xcaa46a), [hr, hg, hb] = hexNaarRgb(u.huid, 0xe0b48a);
       w.u16(u.id); w.u8(cr); w.u8(cg); w.u8(cb); w.u8(hr); w.u8(hg); w.u8(hb); w.f64(u.zaad);
-      w.u8((json ? 1 : 0) | (u.tas ? 2 : 0) | (u.agent ? 4 : 0));
+      w.u8((json ? 1 : 0) | (u.tas ? 2 : 0) | (u.agent ? 4 : 0) | ((u.lf & 7) << 3));   // bits 3 tot 5: de leeftijdscategorie 1..4 (leeftijd.js), 0 = onbekend (oudere versie)
       if (json) { w.u8(json.length); w.bytes(json); }
       n++;
     }
@@ -366,7 +367,7 @@ export function leesExtra(buf) {
       for (let i = 0; i < n; i++) {
         const u = { id: v.getUint16(o), kleding: rgbNaarHex(v.getUint8(o + 2), v.getUint8(o + 3), v.getUint8(o + 4)), huid: rgbNaarHex(v.getUint8(o + 5), v.getUint8(o + 6), v.getUint8(o + 7)), zaad: v.getFloat64(o + 8), look: null, draagt: null };
         const fl = v.getUint8(o + 16); o += 17;
-        u.tas = !!(fl & 2); u.agent = !!(fl & 4);
+        u.tas = !!(fl & 2); u.agent = !!(fl & 4); u.lf = (fl >> 3) & 7; if (u.lf > 6) u.lf = 0;
         if (fl & 1) {
           const len = v.getUint8(o++); if (o + len > buf.length) return null;
           try { const j = JSON.parse(dec.decode(buf.subarray(o, o + len))); if (j && typeof j === 'object') { if (j.l && typeof j.l === 'object') u.look = j.l; if (typeof j.c === 'string') u.draagt = j.c.slice(0, 20); } } catch (e) { /* zonder look */ }

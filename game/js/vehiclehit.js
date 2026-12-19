@@ -33,9 +33,9 @@ const finite = (v, d = 0) => (Number.isFinite(v) ? v : d);
 // holds no children today; this keeps it so when someone adds a model.
 export function isMinorPed(ped) {
   if (!ped) return false;
-  if (ped.child || ped.minor || ped.kid) return true;
+  if (ped.child || ped.minor || ped.kid) return true;   // een vlag blijft een reden voor geen gore; er bestaan geen minderjarige personages (leeftijd.js), 'young' is een student
   const a = String(ped.age || (ped.look && ped.look.age) || '').toLowerCase();
-  if (a === 'child' || a === 'kid' || a === 'minor' || a === 'young' || a === 'toddler') return true;
+  if (a === 'child' || a === 'kid' || a === 'minor' || a === 'toddler') return true;
   return Number.isFinite(ped.scale) && ped.scale < 0.8;
 }
 

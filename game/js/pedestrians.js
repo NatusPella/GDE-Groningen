@@ -27,6 +27,7 @@ import { registerPoseSource, unregisterPoseSource, prunePoseSources } from './mo
 import { knockDown, isKnockedDown } from './ragdoll.js';
 import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
+import { zetLeeftijd } from './pedleeftijd.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
 import { straightBlocked, grabApplies, applyGrab } from './police/copfoot.js';
@@ -54,7 +55,7 @@ import { seatedOf, clearSeated, reactSeated, exitOrder } from './occupants.js';
 import { hornSources, drivenVehicles, hornPedDodge, skimsPast, HORN_PED_SPEED, HORN_PED_COOLDOWN, SKIM_LOOK } from './hornreact.js';
 import { dayState } from './daynight.js';
 import { FLAGS, perfOff } from './devflags.js';
-import { buurtMix, kiesLeeftijdsgroep, TEMPO as LEEFTIJD_TEMPO } from './buurtmix.js'; // echte CBS-cijfers per buurt (docs/ECHTE-DATA-STAD.md)
+import { buurtMix } from './buurtmix.js'; // echte CBS-cijfers per buurt (docs/ECHTE-DATA-STAD.md)
 import { voetgangerOpties, stapSlaOver, AbstractPool } from './simlagen.js';
 import { getSimBridge } from './simbridge.js';
 import { simStreekAt } from './streekat.js'; // G46: de streek van de plek (dorp, platteland) voor het aantal wandelaars
@@ -254,10 +255,9 @@ function spawnPedsRaw(map, x, y, count, rng, minDist = 0, hidden = true) {
     if (crowdedAt(fx, fy, peds)) continue;
     if (inClearZone(fx, fy, 1)) continue;
 
-    const ped = new Pedestrian(fx, fy, segAngle + (rng() < 0.5 ? 0 : Math.PI));
-    // de leeftijd van de buurt (CBS): een studentenwijk heeft jonge, Haren oudere voetgangers; deterministisch per plek (hash2, niet de rng), ?perfoff=buurtmix zet het uit
-    if (!perfOff('buurtmix')) { ped.leeftijdsgroep = kiesLeeftijdsgroep(buurtMix(fx, fy), hash2(fx * 0.73 + 5.1, fy * 1.31 - 2.7)); ped.paceMul = LEEFTIJD_TEMPO[ped.leeftijdsgroep] || 1; }
-    peds.push(ped);
+    const np = new Pedestrian(fx, fy, segAngle + (rng() < 0.5 ? 0 : Math.PI));
+    if (spawnWorld) zetLeeftijd(np, spawnWorld, fx, fy); // kind, student, volwassen of bejaard naar plek, uur en weekdag (leeftijdverdeling.js)
+    peds.push(np);
   }
   return peds;
 }

@@ -28,7 +28,7 @@ t('de regels lezen het blad: kleding, pet, bril, baard en leeftijd', () => {
   assert.equal(o('rode muts, snor, hoodie').facial, 'moustache');
   assert.equal(o('regenjas, pet').top, 'raincoat');
   assert.equal(o('platte pet, grijze baard').hat, 'flatcap');
-  assert.equal(o('klein, zonnehoed', 8).age, 'child');
+  assert.equal(o('klein, zonnehoed', 8).age, undefined, 'geen minderjarige personages: een dossierleeftijd onder de 18 wordt een jongvolwassene');
   assert.equal(o('n.v.t. (alleen een stem)', 70).age, 'old');
   assert.deepEqual(o('n.v.t. (alleen een stem)'), {});
   assert.equal(ageClass({ age: 64 }), 'adult');

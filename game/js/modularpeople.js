@@ -12,7 +12,8 @@ import { crossfade, footPlant, wheelGrip, STEER_TURN } from './actorlife.js';
 import { gewichtNu } from './animovergangen.js';
 import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK, UPPER, layerWeights, requestUpper, releaseUpper, applyRemoteUpper } from './animstate.js';
 import { blinkAmount } from './gait.js';
-import { lookFromAppearance } from './modularlooks.js';
+import { lookFromAppearance, pedestrianWear } from './modularlooks.js';
+import { perfOff } from './devflags.js';
 import { BODY_TYPES } from './clothinghair.js';
 import { setModularActorHook } from './actoranim.js';
 import { lodLevel, lodScaleFor, registerLodModel } from './lodregistry.js';
@@ -253,6 +254,11 @@ function colorFor(rig, part, palIdx, look, out) {
   return out.multiplyScalar(j);
 }
 
+// De kleuren van de kleding van een voorbijganger: de hoofdkleur van het romp-, been- en voetdeel van het pack (of de opgegeven kleur), als sRGB-getal
+function packColors(rig, parts, opts) {
+  const hex = (sl, over) => { if (over != null) return over; const p = rig.man.parts.find((q) => q.id === parts[sl]), pe = p && rig.man.palette.find((x) => x.mat === p.main); return pe ? new THREE.Color().setRGB(pe.rgb[0] / 255, pe.rgb[1] / 255, pe.rgb[2] / 255).getHex() : 0x556070; };
+  return { top: hex('romp', opts.shirt), bottom: hex('benen', opts.pants), shoes: hex('voeten', opts.shoes) };
+}
 // Kiest de delen en kleuren voor een zaad. female: true/false of undefined (dan het zaad).
 export function modularLook(seed, opts = {}) {
   const female = opts.female !== undefined ? !!opts.female : hashf(seed, 1) < 0.5;
@@ -271,6 +277,7 @@ export function modularLook(seed, opts = {}) {
   if (!child && opts.hat !== false && !/Punk|Farmer|Worker/.test(parts.hoofd) && hashf(seed, 50) < (opts.hatChance ?? 0.1)) cap = old && !female ? 'flatcap' : 'cap';
   return {
     seed, rig: rigName, parts,
+    ...pedestrianWear(parts, packColors(rig, parts, opts), { female, child, seed, skin: opts.skin ?? 0xd9a47a }),
     skin: opts.skin ?? 0xd9a47a, shirt: opts.shirt ?? null,
     old, child,
     hair: old ? HAIR_OLD[Math.floor(hashf(seed, 20) * HAIR_OLD.length)] : dyed ? HAIR_DYED[Math.floor(hashf(seed, 20) * HAIR_DYED.length)] : HAIR[Math.floor(hashf(seed, 20) * HAIR.length)], pants: PANTS[Math.floor(hashf(seed, 21) * PANTS.length)],
@@ -501,11 +508,7 @@ function tailGeometry(face, look, P, C, SI, SW, I, v0, i0, col, headBone, bi) {
 
 // Een kledingdeel (modularwear.js) voor deze look: botten in rust, het kader van de kruin, en het profiel van het lijf uit de delen van
 // de look (LOD 0), zodat een band om de arm of de heup precies op de stof ligt. Per rig, deel en combinatie van delen bewaard.
-function wearFor(rig, look, face, id) {
-  const prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];
-  const ck = id + '|' + look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + JSON.stringify(prm || null);
-  rig.wearCache = rig.wearCache || new Map();
-  if (rig.wearCache.has(ck)) return rig.wearCache.get(ck);
+export function wearContext(rig, look, face) {
   const bones = rig.man.bones;
   const bone = (n) => { const i = bones.findIndex((b) => b.name === n); return { i, p: new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(bones[i].inv).invert()).toArray() }; };
   const vertsOf = (slots) => slots.map((sl) => rig.man.parts.find((q) => q.id === look.parts[sl])).filter(Boolean);
@@ -526,6 +529,19 @@ function wearFor(rig, look, face, id) {
     const known = r.filter((x) => x > 0), avg = known.length ? known.reduce((x, y) => x + y, 0) / known.length : 0.05;
     return r.map((x) => x || avg);
   };
+  // de punten van het oppervlak van delen van het lijf (voor kledingvolume.js, dat zelf doorsneden neemt): de hoekpunten en een raster van hoogstens 3 cm over elke
+  // driehoek (de benen van het pack hebben tussen knie en enkel geen hoekpunten); alleen driehoeken waarvan minstens twee hoekpunten vooral aan een van de botten `only` hangen
+  const points = (slots, only = null) => {
+    const keep = only ? new Set(only.map((nm) => bones.findIndex((b) => b.name === nm))) : null, out = [], pos = rig.pos;
+    for (const p of vertsOf(slots)) for (let t = p.iStart; t < p.iStart + p.iCount; t += 3) {
+      const v = [p.vStart + rig.idx[t], p.vStart + rig.idx[t + 1], p.vStart + rig.idx[t + 2]];
+      if (keep && v.filter((k) => keep.has(domBone(k))).length < 2) continue;
+      const A = [pos[v[0] * 3], pos[v[0] * 3 + 1], pos[v[0] * 3 + 2]], B = [pos[v[1] * 3], pos[v[1] * 3 + 1], pos[v[1] * 3 + 2]], C = [pos[v[2] * 3], pos[v[2] * 3 + 1], pos[v[2] * 3 + 2]];
+      const e = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), Math.hypot(C[0] - A[0], C[1] - A[1], C[2] - A[2]), Math.hypot(C[0] - B[0], C[1] - B[1], C[2] - B[2])), n = Math.max(1, Math.min(12, Math.ceil(e / 0.03)));
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const u = i / n, w = j / n, z = 1 - u - w; out.push(A[0] * z + B[0] * u + C[0] * w, A[1] * z + B[1] * u + C[1] * w, A[2] * z + B[2] * u + C[2] * w); }
+    }
+    return out;
+  };
   const surface = (pt, dir, slots) => {
     const d = new THREE.Vector3(...dir).normalize();
     let best = 0;
@@ -538,7 +554,56 @@ function wearFor(rig, look, face, id) {
     }
     return [pt[0] + d.x * best, pt[1] + d.y * best, pt[2] + d.z * best];
   };
-  const w = buildWear(id, { cap: capFrame(face, 'police'), face, bone, profile, surface }, prm || null);
+  // een geheugen per rig en combinatie van delen: de doorsneden van het lijf zijn voor elk kledingstuk op dezelfde delen hetzelfde (kledingvolume.js)
+  rig.memo = rig.memo || new Map();
+  const mk = look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + look.parts.voeten + '|';
+  const memo = (key, fn) => { const k = mk + key; if (!rig.memo.has(k)) rig.memo.set(k, fn()); return rig.memo.get(k); };
+  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points, memo, shape: { female: look.rig === 'vrouw', child: !!look.child } };   // shape: de schoudergordel en hals van het basismodel (kledingvolume.js yokeField)
+}
+// Het basismodel is alleen onderkleding (docs/KLEDING-BASISMODEL.md): van de romp, benen en voeten van het pack blijft alleen de huid van handen en nek over (de kleding
+// die het pack in zijn delen heeft vervalt; de maten ervan dienen nog wel als meetlat voor de kleding), van het hoofd vervalt een helm of hoed. Het lijf, de onderkleding en alle
+// kleding komen als kledingdelen (kledingvolume.js: basislaag en kledingvolume).
+export const BASE_STRIP = { on: true };
+const KEEP_BASE_BONES = ['WristL', 'WristR'];   // de hals levert het basismodel zelf (kledingvolume.js: de pack-hals was een dikke buis)
+const HEAD_DROP = { Farmer_Head: ['Beige'], Worker_Head: ['Worker_Yellow'] };
+function stripIndices(rig, p) {
+  rig.stripCache = rig.stripCache || new Map();
+  const ck = p.slot + '|' + p.id + '|' + p.iStart + '|' + p.iCount;
+  if (rig.stripCache.has(ck)) return rig.stripCache.get(ck);
+  const man = rig.man, names = man.bones.map((b) => b.name), keep = new Map();
+  const bonePos = man.bones.map((b) => { const q = new THREE.Matrix4().fromArray(b.inv).invert(); return [q.elements[12], q.elements[13], q.elements[14]]; });
+  const kept = (v) => {
+    if (keep.has(v)) return keep.get(v);
+    const mat = man.palette[rig.col[v]].mat; let ok;
+    if (p.slot === 'hoofd') ok = !(HEAD_DROP[p.id] || []).includes(mat);
+    else if (p.slot === 'romp') {
+      let b = rig.si[v * 4], w = rig.sw[v * 4]; for (let j = 1; j < 4; j++) if (rig.sw[v * 4 + j] > w) { w = rig.sw[v * 4 + j]; b = rig.si[v * 4 + j]; }
+      const bp = bonePos[b];
+      ok = /^Skin/i.test(mat) && KEEP_BASE_BONES.includes(names[b]) && bp && Math.hypot(rig.pos[v * 3] - bp[0], rig.pos[v * 3 + 1] - bp[1], rig.pos[v * 3 + 2] - bp[2]) < (names[b] === 'Neck' ? 0.1 : 0.15);   // de hand (om de pols) en de hals
+    }
+    else ok = false;
+    keep.set(v, ok); return ok;
+  };
+  const out = [];
+  for (let t = 0; t < p.iCount; t += 3) {
+    const a = rig.idx[p.iStart + t], b = rig.idx[p.iStart + t + 1], c = rig.idx[p.iStart + t + 2];
+    if (kept(p.vStart + a) && kept(p.vStart + b) && kept(p.vStart + c)) out.push(a, b, c);
+  }
+  const arr = Uint32Array.from(out);
+  rig.stripCache.set(ck, arr);
+  return arr;
+}
+const partIndices = (rig, p) => (BASE_STRIP.on ? stripIndices(rig, p) : rig.idx.subarray(p.iStart, p.iStart + p.iCount));
+// kledingdelen per niveau: op LOD 2 (ver weg) alleen de basislaag en het kledingvolume, in het grove niveau 0 (anders staat er een kaal poppetje)
+const wearIdsFor = (look, lod) => (look.wear && look.wear.length ? (lod < 2 ? look.wear : look.wear.filter((id) => id === 'basislaag' || id === 'kledingvolume')) : null);
+function wearFor(rig, look, face, id, lod = 0) {
+  let prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];
+  if (prm && prm.hide && perfOff('kledingverberg')) prm = { ...prm, hide: null };   // ?perfoff=kledingverberg: het volledige lichaam
+  if (lod >= 1 && prm && prm.level != null) prm = { ...prm, level: -1 };   // LOD 1 en 2 (vanaf 25 m): het zeer grove niveau
+  const ck = id + '|' + look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + JSON.stringify(prm || null);
+  rig.wearCache = rig.wearCache || new Map();
+  if (rig.wearCache.has(ck)) return rig.wearCache.get(ck);
+  const w = buildWear(id, wearContext(rig, look, face), prm || null);
   rig.wearCache.set(ck, w);
   return w;
 }
@@ -554,12 +619,12 @@ export function resetModularGeoBudget() { geoBuildSpent = 0; geoBudgetOn = true;
 const gripOf = (rig, lod, grip) => (lod === 0 && rig.grip && grip ? (grip === 'L' || grip === 'R' ? grip : true) : false);
 function geoCached(rig, look, lod, grip) { return !!rig.geoCache.get(geoKey(look, lod, gripOf(rig, lod, grip))); }
 function geoKey(look, lod, grip) {
-  const wearIds = look.wear && look.wear.length && lod < 2 ? look.wear : null;
+  const wearIds = wearIdsFor(look, lod);
   return `${lod}${grip ? 'g' + (grip === true ? '' : grip) : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
 }
 function geometryFor(rig, look, lod = 0, grip = false) {
   grip = gripOf(rig, lod, grip);
-  const wearIds = look.wear && look.wear.length && lod < 2 ? look.wear : null;   // kledingdelen (modularwear.js); op LOD 2 niet
+  const wearIds = wearIdsFor(look, lod);   // kledingdelen (modularwear.js); op LOD 2 alleen basislaag en volume
   const key = geoKey(look, lod, grip); // dezelfde sleutel als geoCached
   let g = rig.geoCache.get(key);
   if (g) { rig.geoCache.delete(key); rig.geoCache.set(key, g); return g; }
@@ -568,12 +633,12 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   // gezicht (cutscene-fase): een mondopening en twee oogleden als plaatjes op twee extra botten (dicht = schaal 0, dus onzichtbaar)
   const face = rig.man.parts.find((q) => q.id === look.parts.hoofd).face;
   // de eenvoudige pet alleen als er geen kledingdeel voor het hoofd is (de politiepet komt uit modularwear.js)
-  const wear = wearIds && face ? wearIds.map((id) => wearFor(rig, look, face, id)).filter(Boolean) : [];
-  const capOn = !!(face && look.cap) && !wear.some((w) => w.id === 'politiepet');
+  const wear = wearIds && face ? wearIds.map((id) => wearFor(rig, look, face, id, lod)).filter(Boolean) : [];
+  const capOn = !!(face && look.cap) && !look.capVolume && !wear.some((w) => w.id === 'politiepet');
   const tails = face && look.tail && look.tail !== 'long' ? (look.tail === 'pigtails' ? 2 : 1) : 0, longOn = !!(face && look.tail === 'long');   // staart, vlecht, staartjes of knot (haar dat het pack niet heeft, #1351)
   const moodOn = !!(face && lod < 2);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)
   const FV = (face ? 12 : 0) + (moodOn ? MOOD_V + (look.warm ? WARM_V : 0) : 0) + (capOn ? CAP_V : 0) + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I + (look.warm ? WARM_I : 0) : 0) + (capOn ? CAP_I : 0) + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
-  const nV = parts.reduce((s, p) => s + p.vCount, 0) + FV, nI = parts.reduce((s, p) => s + p.iCount, 0) + FI;
+  const nV = parts.reduce((s, p) => s + p.vCount, 0) + FV, nI = parts.reduce((s, p) => s + partIndices(rig, p).length, 0) + FI;
   const P = new Float32Array(nV * 3), C = new Float32Array(nV * 3), SI = new Uint8Array(nV * 4), SW = new Uint8Array(nV * 4);
   const I = nV < 65536 ? new Uint16Array(nI) : new Uint32Array(nI);
   let v0 = 0, i0 = 0;
@@ -598,8 +663,9 @@ function geometryFor(rig, look, lod = 0, grip = false) {
       C[(v0 + v) * 3] = c[0]; C[(v0 + v) * 3 + 1] = c[1]; C[(v0 + v) * 3 + 2] = c[2];
       if (browLift && p.slot === 'hoofd' && /hair|eyebrow/i.test(rig.man.palette[pi].mat)) liftBrow(P, (v0 + v) * 3, face, browLift);
     }
-    for (let i = 0; i < p.iCount; i++) I[i0 + i] = rig.idx[p.iStart + i] + v0;
-    v0 += p.vCount; i0 += p.iCount;
+    const pi = partIndices(rig, p);
+    for (let i = 0; i < pi.length; i++) I[i0 + i] = pi[i] + v0;
+    v0 += p.vCount; i0 += pi.length;
   }
   if (face) {
     const nb = rig.man.bones.length, MOUTH = nb, LIDS = nb + 1;
@@ -642,6 +708,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
         P[v0 * 3] = w.pos[k * 3]; P[v0 * 3 + 1] = w.pos[k * 3 + 1]; P[v0 * 3 + 2] = w.pos[k * 3 + 2];
         _base.setHex(w.col[k]); C[v0 * 3] = _base.r; C[v0 * 3 + 1] = _base.g; C[v0 * 3 + 2] = _base.b;
         SI[v0 * 4] = w.bone[k]; SW[v0 * 4] = 255;
+        if (w.bone2 && w.bone2[k] >= 0 && w.w2[k] > 0) { SI[v0 * 4 + 1] = w.bone2[k]; SW[v0 * 4 + 1] = w.w2[k]; SW[v0 * 4] = 255 - w.w2[k]; }   // een punt dat bij elleboog of knie tussen twee botten hangt (kledingvolume.js)
         v0++;
       }
       for (const ix of w.idx) I[i0++] = base + ix;
@@ -654,6 +721,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   g.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4, true));
   g.setIndex(new THREE.BufferAttribute(I, 1));
   markShared(g);
+  g.userData.wearVerts = wear.reduce((a, w) => a + w.pos.length / 3, 0);   // de kledingdelen staan achteraan: staart en lang haar staan er direct voor
   g.userData.personRefs = 0;
   rig.geoCache.set(key, g);
   if (rig.geoCache.size > GEO_CACHE_MAX) {

@@ -746,7 +746,8 @@ t('pashokje (ronde 4): passen, kast, outfit bewaren met postuur en kapsel, code 
   // passen en kopen: het geluid volgt het slot (jas = rits), uitdoen ritselt
   const jas = alle.find((i) => i.id.startsWith('p-c-jack.') && !i.disabled);
   if (jas) { jas.buy(); assert.equal(geluiden.at(-1), 'zipper_pull'); }
-  const stuk = alle.find((i) => i.id.startsWith('p-c-tshirt.') && !i.disabled);
+  // het aanbod van de winkel hangt van de catalogus af (nieuwe stukken schuiven het): een shirt of broek, geen jas
+  const stuk = alle.find((i) => i.id.startsWith('p-c-tshirt.') && !i.disabled) || alle.find((i) => i.id.startsWith('p-c-') && !i.disabled && ['top', 'bottom'].includes((D.ITEM_BY_ID[i.id.slice(4).split('.')[0]] || {}).slot));
   stuk.buy(); assert.equal(geluiden.at(-1), 'clothes_rustle');
   // een outfit bewaart het postuur; het kapsel en het postuur komen mee terug
   C.setBody('tammo', 'smal');

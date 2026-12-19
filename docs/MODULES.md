@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2506 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2524 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -8,10 +8,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | a11ylogic.js | 176 | Accessibility, the pure part (#200): colour contrast (WCAG), how a colour looks to someone with colour blindness, and which marker colours stay apart; the su... |
 | aaien.js | 119 | Katten en honden aaien (#437): dichtbij een tamme kat of een hond aan de lijn krijg je een toetstip (E, Aaien). |
 | aanhangerkoppel.js | 42 | Een aanhanger achter een trekker of quad in de vrije wereld (#1628, B15): de minimale, veilige invulling. |
-| aanhangerlive.js | 45 | De aanhanger in het spel (#1628, B15; regels in aanhangerkoppel.js): X op een trekker of quad buiten het boerenwerk koppelt of ontkoppelt hem, en elk beeld v... |
+| aanhangerlive.js | 46 | De aanhanger in het spel (#1628, B15; regels in aanhangerkoppel.js): X op een trekker of quad buiten het boerenwerk koppelt of ontkoppelt hem, en elk beeld v... |
 | achievementgeluid.js | 40 | #840: het eigen geluid van een prestatie, als pure gegevens (geen audio-context, geen assets). |
 | achievementicons.js | 42 | Pictogrammen voor de prestaties (#191): per categorie een eenvoudig lijn- icoon, met een paar eigen voor losse prestaties. |
-| achievements.js | 1049 | Prestaties: declarative list, lifetime stats and the unlock toast. |
+| achievements.js | 1050 | Prestaties: declarative list, lifetime stats and the unlock toast. |
 | achievementsmilestones.js | 50 | Mijlpalen per categorie van de prestaties (S12, #1482): de helft en alles van een categorie geven een kledingstuk, voor Tammo en Anita allebei. |
 | achievementsui.js | 411 | Pause-menu view for achievements.js: the Prestaties section. |
 | achievementtracker.js | 547 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
@@ -40,7 +40,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | aircraftlights.js | 144 | Aircraft lights (29-11): the pure logic. |
 | aircraftlights3d.js | 126 | Aircraft lights (29-11), the THREE side of aircraftlights.js: glow sprites (additive, no PointLights or SpotLights, so no shader relinks when the number of l... |
 | airfield.js | 125 | Een vliegveld dat eruitziet als een vliegveld (#1635, #1693): baanlampen, drempel- en eindlichten, de PAPI naast de baan, een windzak en de naamvlaggetjes va... |
-| airfield3d.js | 116 | Het vliegveld in beeld (#1635, #1693): baanlampen, drempel- en eindlichten, de middellijn, de PAPI, de windzak en de naamvlaggetjes van de club. |
+| airfield3d.js | 120 | Het vliegveld in beeld (#1635, #1693): baanlampen, drempel- en eindlichten, de middellijn, de PAPI, de windzak en de naamvlaggetjes van de club. |
 | airguide.js | 116 | Navigatie in de lucht: in een vliegtuig, helikopter of als duif loopt de route niet langs de wegen maar als een RECHTE lijn van de neus naar het doel (op de ... |
 | airguidecard.js | 72 | De routekaart in de lucht (vliegtuig, helikopter, duif, luchtballon; #1038, eigenaar 22-11): één kaart met regel 1 = de PLAATS waar je heen vliegt (nooit de ... |
 | airprofile.js | 241 | Het hoogteprofiel van de luchtroute (#1038, eigenaar 21-11: "Het path voor de heli moet wel boven de gebouwen uitkomen"): de rechte luchtlijn van de neus naa... |
@@ -53,7 +53,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | akte2_plan.js | 160 | AAA-upgrade van akte 2 (AAA-upgradeplan, M07 tot M11 en de bietencampagne A1): de pure plannen. |
 | akte34_beats.js | 355 | AAA-upgrade van akte 3 en 4, tweede laag (docs/MISSIE-AAA-AKTE3-4.md): wat missions_akte3.js en missions_akte45.js nog niet hadden. |
 | altmarker.js | 74 | Hoogtemarkering voor ringen en waypoints in de lucht (vliegtuig, heli, ballonjacht; eigenaar 29-11: "de hoogte is niet duidelijk"). |
-| ambience3d.js | 411 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
+| ambience3d.js | 412 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
 | ambiencedata.js | 208 | Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. |
 | ambiencemodels.js | 406 | De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en bruggen op de... |
 | ambienceplan.js | 354 | De plaatsing van de sfeerlaag op de echte kaart (v077, docs/SFEER-ONTWERP.md): per plek een deterministische lijst zonder three. |
@@ -263,7 +263,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | buurtmix.js | 131 | Het karakter van een buurt uit echte cijfers (CBS Wijk- en Buurtkaart 2024, PDOK, CC BY 4.0; game/data/buurtprofielen.json, scripts/world/build_buurtprofiele... |
 | cabin3d.js | 431 | De cabine van een auto, bestelbus, vrachtwagen, trekker, helikopter, vliegtuig of machine van buiten gezien (#389, #442, #833, #847): vloer, binnenwanden, st... |
 | calendar.js | 283 | The game's calendar: one Groningen summer, 2026 (docs/verhaal/KALENDER.md). |
-| calendarday.js | 171 | Today in the game (calendar.js has the calendar itself): world.calendar = { day, seen }. |
+| calendarday.js | 172 | Today in the game (calendar.js has the calendar itself): world.calendar = { day, seen }. |
 | camerahouder.js | 28 | Eén houder per camerastand (P28, robuustheidsaudit B3): wie world.cameraOverride zet, noemt zich (bron) en laat alleen los wat hij zelf zette. |
 | cameranear.js | 65 | Het near-vlak van de spelcamera (#917). |
 | camerapath.js | 144 | Camera paths for cutscenes, free of DOM and three.js: poses use map coordinates (x/y on the map, z = height in metres). |
@@ -312,7 +312,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | carrieresfeer.js | 243 | Sfeer per loopbaan (#492): elk vak krijgt een eigen kleurvlak, motief en icoon in de loopbaan-UI, zodat een boerderij anders voelt dan een perron of een piste. |
 | casework.js | 211 | Three small text jobs for the Stad (batch 2): "BOA voor een dag" (write the fine the invented rulebook asks for), "Dossier naar de rechtbank" (carry a file t... |
 | cashvan.js | 81 | Geldwagen overvallen: a Poen Express van from traffic that is blown open (wrecked) drops a money bag. |
-| castoutfits.js | 111 | De kleding van de verhaalcast, afgeleid uit het personageblad (#1366): het veld `look` van elk dossier (characterdossiers*.js) zegt wat iemand draagt ("bakke... |
+| castoutfits.js | 113 | De kleding van de verhaalcast, afgeleid uit het personageblad (#1366): het veld `look` van elk dossier (characterdossiers*.js) zegt wat iemand draagt ("bakke... |
 | castskin.js | 7 | De huidtint van de twee hoofdpersonen, op één plek (#1516): de wereld en de scènes (models3d_people.js) en de Samen-spelen-figuren (coopplayers.js) gebruikte... |
 | chaintrucks.js | 114 | De zichtbare vrachtwagens van een productieketen (Bezit, epic #1095, #1103; docs/BEZIT-21-11.md 14.2): een AI-chauffeur brengt grondstof van je percelen naar... |
 | chaintrucks3d.js | 77 | De zichtbare vrachtwagens van een productieketen in de wereld (Bezit, epic #1095, #1103): een chauffeur rijdt grondstof van je percelen naar je verwerker en ... |
@@ -354,8 +354,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | clipwrite.js | 31 | Tekst naar het klembord, met een vaste keten (benchmarkrapport 22-11: "Kopiëren werkte niet, Opslaan wel"): 1. |
 | clockpace.js | 63 | Lange dagen, korte nachten (G44, #1499, besluit eigenaar 11-12): de klok loopt 's nachts sneller en overdag iets trager, zodat een speldag precies even lang ... |
 | clocktext.js | 11 | The in-game clock as hh:mm (world.dayNight.hour); a leaf so the phone, the contacts and the pause menu need not import hud_panel.js for it (import cycle, #108). |
-| clothing.js | 804 | Kleding (epic Kleding, 21-11): de logica. |
-| clothingdata.js | 490 | Kleding (epic Kleding, 21-11): de gegevens. |
+| clothing.js | 816 | Kleding (epic Kleding, 21-11): de logica. |
+| clothingdata.js | 506 | Kleding (epic Kleding, 21-11): de gegevens. |
 | clothinghair.js | 103 | Haar (de kapper) in het kledingsysteem: de gegevens. |
 | clothingkit.js | 170 | Voetbalkleding (22-11, docs/VOETBALKLEDING-22-11.md): de niveau-tabel en het bouwen van een tenue uit gewone kledingstukken. |
 | clothingpanel.js | 368 | Kleding (epic Kleding, 21-11): de menu's van de kledingwinkel en de kast, in de vorm van shopui.js (secties met items). |
@@ -379,7 +379,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | companionboard.js | 78 | Route and rules for the companion boarding a vehicle: walk to the passenger door AROUND the body (never through it), brake, open the door, then sit. |
 | compileplanner.js | 61 | Planner voor shadercompilaties (#1046): verdeelt het voorcompileren van de scène in porties met een tijdbudget, zodat het laadscherm tussen twee porties kan ... |
 | compiletarget.js | 9 | Which scene renderer.compile(obj, camera, target) takes its lights from. |
-| concertlight3d.js | 112 | Concertlicht (v077, docs/SFEER-ONTWERP.md): een rig van volumetrische lichtkegels, kleurwisselende spots en rookwaas voor een podium (het podium van het Open... |
+| concertlight3d.js | 113 | Concertlicht (v077, docs/SFEER-ONTWERP.md): een rig van volumetrische lichtkegels, kleurwisselende spots en rookwaas voor een podium (het podium van het Open... |
 | containerplan.js | 231 | De plek van het containerlabyrint (M13) in de Eemshaven (#928, #1035). |
 | containerterminal.js | 174 | De containerterminal van M13 in de Eemshaven (#928, #1328), als echte rekwisieten in de wereld: de missie stuurde je naar container 4471, maar op die plek st... |
 | contexthints.js | 104 | Contextual hints (#201): the first time in a vehicle kind or a minigame, one short text card, each once per device (gde-hints-gezien). |
@@ -400,13 +400,13 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbus.js | 172 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
 | coopcheckpoint.js | 27 | Samen spelen (#448): checkpoints. |
 | coopclient.js | 182 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
-| coopcut.js | 454 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
+| coopcut.js | 464 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
 | coopdeel.js | 26 | Samen spelen (#448): verrekening. |
 | coopduel.js | 73 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
 | coopentities3d.js | 376 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
-| coopextra.js | 1006 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
-| coopextra3d.js | 550 | Samen spelen (#428): de rest van de wereld van de host bij een gast, getekend. |
+| coopextra.js | 1007 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
+| coopextra3d.js | 551 | Samen spelen (#428): de rest van de wereld van de host bij een gast, getekend. |
 | coopfigures.js | 70 | Samen spelen (#95): welke figuren van andere spelers staan in de wereld? Pure planning (geen three.js), zodat het testbaar is: coopfigures3d.js maakt, verpla... |
 | coopfigures3d.js | 114 | Samen spelen (#95): de figuren van de andere spelers in de wereld. |
 | coopfoci.js | 100 | Samen spelen (#429): spelers mogen uit elkaar. |
@@ -560,7 +560,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | disguise.js | 36 | Vermomming telt (golf4-g2-npc, audit3 pakket A en kleding B6): een ster eraf omdat je je omkleedt gebeurt alleen als er echt iets verandert dat de politie ziet. |
 | districtat.js | 73 | De wijk (buurt) van een plek, één keuze voor de hele game: de locatiekaart linksonder, de kaart "Nieuwe buurt", de praatjes van Tammo en Rikus en de prestaties. |
 | dive.js | 102 | Vrij duiken (#1578, #1579): pure regels, geen DOM en geen THREE (scripts/dive_test.mjs). |
-| divefx3d.js | 192 | Het onderwaterbeeld van een duiker (#1578): waas en dempers, een bodem met planten, vissen en luchtbellen. |
+| divefx3d.js | 193 | Het onderwaterbeeld van een duiker (#1578): waas en dempers, een bodem met planten, vissen en luchtbellen. |
 | divespots.js | 95 | Duiken op meer plekken (#1578, #1637): de gemeten duikplekken (game/duikplekken.json, scripts/world/duikplekken.mjs) met per plek vaste bodemvondsten en soms... |
 | doelplek.js | 17 | #1682 (vervolg van #1620): het doel van een bijbaanstap als handeling mét plaatsnaam. |
 | dorpsuitjes.js | 876 | Dorpsuitjes: a reason to take the train out to each countryside station (map.countryStations, stationtravel.js halts). |
@@ -778,7 +778,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glider.js | 94 | Het zweefvliegtuig (#1693, #1635): een toestel zonder motor dat op de bestaande vliegtuigcode (arcadeplane.js stepPlane) draait, met een eigen toestelspec, e... |
-| glider3d.js | 41 | Het zweefvliegtuig als model (#1693): een slank laagpoly toestel met lange vleugels, een glaskap en één wiel, in de stijl van de Kist (plane3d.js). |
+| glider3d.js | 42 | Het zweefvliegtuig als model (#1693): een slank laagpoly toestel met lange vleugels, een glaskap en één wiel, in de stijl van de Kist (plane3d.js). |
 | glyphs.js | 245 | Keycaps follow the player's controls. |
 | goal_compass.js | 26 | Overzicht: the compass for the hero card. |
 | goal.js | 211 | The player's own goal ("Doel"): exactly one thing they picked themselves, a mission or klus, a minigame, a bijbaantje, a post-game challenge or just a place ... |
@@ -817,6 +817,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | guestsave.js | 10 | #655: een gast met openstaande verdiensten waarvoor het schrijven mislukt (opslag vol/geblokkeerd) probeerde het elke frame opnieuw: elke 16 ms een readSlot ... |
 | gunfirerules.js | 34 | G47 (quality round 0.70, owner's decision 11-12): guns bring stars faster. |
 | gunfx3d.js | 479 | Gunfire effects: muzzle flashes (with a light pop), tracers, impacts that depend on what was hit (brick dust, glass, sparks, dirt, splashes) and bullet holes... |
+| haarkleur.js | 15 | Haarkleuren voor de figuurmakers en de galerij (puur). |
 | haltefiguren.js | 46 | Reizigers bij de bushalte (#225): wie instapt loopt naar de deur, wie uitstapt komt uit de deur en loopt weg. |
 | haltefiguren3d.js | 4 | Tekent de reizigers bij halte en perron (#225, uitgebreid 23-11): het gedeelde systeem van bus en trein staat in boarding3d.js (wachtenden, in- en uitstapper... |
 | haltepos.js | 144 | Waar een haltepaal, abri en wachtgroep staan: naast de rijbaan, op de stoep of de berm, rechts van de rijrichting (melding eigenaar 29-11: "sommige bushaltes... |
@@ -1024,7 +1025,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | keycap.js | 158 | One key hint as a keycap: the glyph of a control token (prompts.js, hudcards.js, the Besturing table), and the text form {E} / "druk op E" in running text. |
 | kiekdoarregels.js | 148 | Kiekdoar: de koppen en de pure selectie (#812/#818). |
 | kielzogveld.js | 108 | Kielzog als golfveld (#417): het wateroppervlak zelf tilt op achter een hard varende boot, in een V die met de vaart meegroeit en met de afstand uitdooft. |
+| kledingdikte.js | 25 | Dikte en pasvorm per kledingstuk (besluit eigenaar 19-12: "veel kleding lijkt heel erg dik, zelfs de dunne trui"). |
 | kledingkeuze.js | 28 | Vermomming als keuze (#1639): in de outfitlijst van de kast staat per bewaarde outfit wat hij aan de politie verandert, zodat de speler zelf kiest welke outf... |
+| kledingvolume.js | 947 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
 | klimstatus.js | 66 | De HUD-stand van de klimtoren (#985): puur, geen DOM en geen THREE (scripts/klimhud_test.mjs). |
 | klimtoren.js | 440 | contexthints.js haalt prompts.js binnen en die weer activities.js (en dus deze module): een statische import sloot een cyclus van twaalf modules. |
 | knal.js | 36 | Dieren horen een knal (#1627, bevinding 13): een schot van een speler jaagt de dieren in de buurt weg, ook als de schutter een gast is. |
@@ -1073,6 +1076,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | launchchoiceui.js | 376 | De startkeuze op het scherm (launchchoice.js is de regel en de tekst): de kaart "Hoe wil je spelen?" met twee grote knoppen, en de toestemmingskaart voor Sam... |
 | launchcompile.js | 91 | Voorcompileren van de scène in porties (#1046). |
 | leakwatch.js | 147 | Lekbewaking (#1065) voor de technische info (Ctrl+Shift+G): goedkope tellers voor wat bij een lek blijft stijgen, met een alarm als een teller na het opwarme... |
+| leeftijd.js | 172 | De drie leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM: student 18 tot 27 jaar (ook Tammo en Tessa, 24:... |
+| leeftijdkleding.js | 55 | Kleding per leeftijdscategorie (besluit eigenaar 19-12, #1460): technisch past ALLE kleding op ELKE categorie (hetzelfde basismodel, schaling naar de leeftij... |
+| leeftijdverdeling.js | 163 | Wie loopt waar en wanneer (#1460): de verdeling over de drie leeftijdscategorieën (leeftijd.js: student, volwassen, bejaard) per buurt, uur, weekdag en soort... |
 | legacysave.js | 58 | De kaart "Nieuw verhaal" bij een oude save (22-11, besluit eigenaar). |
 | legacysavecardui.js | 68 | De kaart "Nieuw verhaal" op het scherm (22-11; legacysave.js is de regel en de tekst). |
 | lichtreactie.js | 45 | Richtingaanwijzers in de wereld (#1627, audit voertuigen B8; vervolg op signalcheck.js dat alleen de alarmlichten las). |
@@ -1163,7 +1169,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | medalrules.js | 135 | Medailles (#672): één uitleg en één rekenregel voor wat een medaille oplevert, zodat missies, vliegschool, postgame en de losse activiteiten hetzelfde verhaa... |
 | meerijden.js | 189 | Meerijden (#97): een korte reisscène in plaats van een wachtscherm. |
 | meeuwzwerm.js | 56 | De meeuwenzwerm boven het veldwerk (#1633): een paar meeuwen cirkelen om de ploeg of cultivator en duiken naar de verse voor. |
-| meeuwzwerm3d.js | 47 | De meeuwenzwerm in beeld (#1633, vliegpatroon in meeuwzwerm.js): drie InstancedMeshes (romp, linker- en rechtervleugel) voor hoogstens MAX_MEEUWEN vogels, du... |
+| meeuwzwerm3d.js | 48 | De meeuwenzwerm in beeld (#1633, vliegpatroon in meeuwzwerm.js): drie InstancedMeshes (romp, linker- en rechtervleugel) voor hoogstens MAX_MEEUWEN vogels, du... |
 | melding.js | 96 | Meldingen: de DOM-kant van het gedeelde aflopende balkje (DESIGN_SYSTEM.md, "Meldingen: duur en aflopend balkje"; puur deel: noticetiming.js; opmaak: ds-meld... |
 | meleecombo.js | 33 | Leaf: de melee-reeks (#492). |
 | meleecrime.js | 25 | Pure rules for "does this count as a crime" after a melee swing (#1356). |
@@ -1239,13 +1245,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_buildings.js | 1991 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
-| models3d_people.js | 3013 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
+| models3d_outfitdetail.js | 53 | Kleding met meer detail (#1151), de three-kant: de pure lijst uit outfitdetail.js (look.detail) wordt omgezet in hoogstens vier meshes per figuur (borst, hoo... |
+| models3d_people.js | 2973 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
 | models3d_spullen.js | 395 | Kleine procedurele modellen voor de Spullen-viewer (#1086), voor alles wat shopmodels3d.js (eten, meubels, onderdelen) en models3d_people.js (wapens, persone... |
-| models3d_vehicles.js | 4747 | Low-poly vehicles. |
+| models3d_vehicles.js | 4748 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
-| modularlooks.js | 122 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
-| modularpeople.js | 1913 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
-| modularwear.js | 409 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
+| modularlooks.js | 157 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
+| modularpeople.js | 1981 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
+| modularwear.js | 491 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
 | moneynorm.js | 25 | De geldnorm van het spel (kwaliteitsronde 0.70: S1 #1475, G12 #1460): één bron voor wat een uur spelen oplevert. |
 | monoaudio.js | 14 | Mono-geluid (toegankelijkheid, audit2 bevinding 11): voor wie aan één oor hoort of één luidspreker heeft. |
 | monumentdecor.js | 162 | De aankleding van een monumentgebied (heritagearea.js, #953): kanonnen, kogelstapels en tonnen op de bolwerken, lindebomen rond het Marktplein, banken, vlagg... |
@@ -1371,7 +1378,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | oudmigratie.js | 140 | The first version of the story is gone (#187): a player of it carries on in the story that is left. |
 | oudwoude.js | 200 | De begraafplaats van Oudwoude voor het afscheid van Beppe (#1397): een kleine, gesloten set hoog boven de stad (zoals radiostudio.js), zodat een scène erheen... |
 | oudwoudescene.js | 92 | Het afscheid van Beppe in Oudwoude (#1397, bijbel 28-11 deel 01 §5.3): een afgesloten set zonder wereld, alleen als cutscene. |
-| outfitreact.js | 66 | Wat je draagt, hoort de straat (golf4-g2-npc, audit3 pakket A en C): voorbijgangers reageren in hun groet op de set of de look die de speler aan heeft, en wi... |
+| outfitatlas.js | 139 | Kleding met meer detail (#1151): de patroonatlas. |
+| outfitdefs.js | 167 | Kleding met meer detail (#1151): de nieuwe stukken, looks en rolpools als pure data, zonder imports (clothingdata.js leest dit bestand). |
+| outfitdetail.js | 473 | Kleding met meer detail (#1151): wat een stuk extra heeft (patronen uit de atlas, reflecterende banden, kragen, zakken, riemen, helmranden), als pure data, e... |
+| outfitreact.js | 85 | Wat je draagt, hoort de straat (golf4-g2-npc, audit3 pakket A en C): voorbijgangers reageren in hun groet op de set of de look die de speler aan heeft, en wi... |
+| outfitrol.js | 46 | Kleding met meer detail (#1151): welke outfit hoort bij welke rol? De kledingkeuze voor NPC's en scènes: `outfitVoorRol(rol, seed)` geeft de kleding (slot ->... |
 | over.js | 177 | "Wat is er nieuw" and "Over": the changelog loader and the version-seen bookkeeping, shared by the pause menu's Over section and the old start screen (QA/tra... |
 | overlastronde.js | 83 | De Overlastronde (#1671): één activiteit waar de regel de grap is. |
 | overlastrondelive.js | 53 | De Overlastronde in het spel (#1671, regels in overlastronde.js): bellen met de buurtwacht, de route langs vijf wijken, de pijl naar de volgende wijk op je k... |
@@ -1438,12 +1449,15 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
+| pedcat.js | 22 | De leeftijdscategorie van een voetganger (#1460, leeftijd.js): student, volwassen of bejaard. |
 | pedconst.js | 4 | Leaf: constants about pedestrians that other systems (combat, railway, scene3d) read, kept out of pedestrians.js so they do not import it (#108). |
 | pedestrians.js | 1897 | - |
 | pedfade.js | 22 | Fade steps of the pedestrian meshes (#1331). |
 | pedgeom.js | 56 | Leaf: small geometry/pose helpers about pedestrians that many systems use (isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent). |
 | pedgreet.js | 65 | Passanten groeten de speler te voet (22-11, beleving): wie rustig langs loopt krijgt af en toe een zwaai of een "Moi!". |
 | pedhorn.js | 35 | Passanten en de claxon (22-11, beleving): wie voor je auto loopt als je toetert, kijkt om en moppert terug. |
+| pedleeftijd.js | 63 | De leeftijd van een voetganger bij zijn geboorte in de wereld (#1460): leest de plek, het uur, de weekdag en de buurt en kiest zijn categorie uit leeftijdVer... |
+| pedlook.js | 36 | Het uiterlijk van een voorbijganger naar zijn leeftijdscategorie (#1460, leeftijd.js): de look die scene3d.js pedModularAppearance aan de modulaire mens geeft. |
 | pedlooks.js | 8 | De kleuren waaruit een gewone voorbijganger zijn shirt en huid krijgt (eerst in pedestrians.js). |
 | pedroutes.js | 1216 | - |
 | penalty.js | 529 | - |
@@ -1454,6 +1468,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | perrons.js | 174 | Perrons (#436): een perron is een vlakke, loopbare vloer op de hoogte van de spoorvloer plus 1,02 m (bovenkant rail 0,26 m boven het ballastbed, perron 0,76 ... |
 | perrons3d.js | 193 | De perrons en trappen van map.perrons (perrons.js, #436) als beeld: een vloer met een stoeprand en een gemetselde zijkant tot op de grond, een trap (treden, ... |
 | personagedossier.js | 114 | Het dossier van Verhaal > Personages als markup (personages-ui 22-11): een vaste kop (portret, naam, rol, status), korte feiten met een icoon, "Samen in" als... |
+| personlod.js | 148 | Lichtere niveaus van een geklede figuur (docs/KLEDING-BASISMODEL.md sectie 9, besluit eigenaar 19-12: vier LOD-niveaus). |
 | petfollow.js | 58 | Hoe een huisdier je volgt (besluit V10, #1463): puur, zonder THREE of DOM (scripts/pets_test.mjs). |
 | pets.js | 134 | Je huisdieren in de wereld (besluit V10 van de kwaliteitsronde 0.70, #1463): een kat of hond uit de dierenhoek van de Avondwinkel loopt met je mee. |
 | pg_bruggenrace.js | 413 | AAA bijbanen (PG-bruggen): publiek langs de kade bij de start en de laatste brug, een startsein, een sting bij elke brug en een waarschuwing in de laatste mi... |
@@ -1595,7 +1610,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | railprofile.js | 166 | The vertical design rules for track (docs/PROVINCIE-PLAN.md 2.11, "Spoor") and the one height query the game, the solver and the audits share. |
 | railvalley.js | 194 | Doorlopend viaduct (#1339, besluit eigenaar 28-11): het hoogteprofiel van het spoor (railprofile.mjs) laat het spoor tussen twee kruisingen zo laag zakken al... |
 | railway.js | 1282 | Railway simulation: shuttle trains on the routes baked into stad.json (scripts/add_railways.py), level crossings that warn/close ahead of them, and what happ... |
-| railway3d.js | 971 | 3D railway: track bed (ballast, sleepers, rails) streamed per chunk, level crossings with half barriers and flashing lights, and the trains from railway.js. |
+| railway3d.js | 973 | 3D railway: track bed (ballast, sleepers, rails) streamed per chunk, level crossings with half barriers and flashing lights, and the trains from railway.js. |
 | rakelings.js | 97 | Rakelings and the jump bonus as one pure rule set per driver (Node-safe, no THREE, no world). |
 | rampartsynth.js | 46 | De wal van een monumentgebied op volle hoogte (#1221): de kaart heeft hoogtedata voor negen voetpaden (monumentRampartProfile), de rest van de ring heeft gee... |
 | randaudit.js | 121 | randaudit.js (#6): the checks behind scripts/world/randaudit.mjs, pure. |
@@ -1725,7 +1740,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 144 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4499 | - |
+| scene3d.js | 4502 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
@@ -2048,7 +2063,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyprops3d.js | 260 | Props that story missions put into the world for a while: Jelle's giant flag on d'Olle Grieze (H10), held up by ropes a pigeon can peck loose, and the mast a... |
 | storyquery.js | 30 | Leaf: read-only questions about the story (the current step, a flag, the save) for the modules that only need to ask. |
 | storyradio.js | 29 | Story moments that ask the radio for one particular record (muzieklijst C06 and C28, docs/verhaal/MUZIEKLIJST-21-11.md): Rikus plays his night record for Tam... |
-| storyrecap.js | 186 | Story recap per milestone (#1363) and the anchor sentence for a scene that is reached too early (#1393). |
+| storyrecap.js | 189 | Story recap per milestone (#1363) and the anchor sentence for a scene that is reached too early (#1393). |
 | storyreis.js | 79 | The goal of a travel step of the new story (T1 train to Winsum, T2 bus to Zoutkamp, ...): be at the place the trip goes to, however you got there (the train ... |
 | storyremind.js | 23 | Herinnering aan het huidige verhaaldoel (verfijning 22-11): wie een doel laat liggen, krijgt na 5 minuten één appje. |
 | storyshop.js | 140 | Story purchases: what the story wants the player to buy right now and in which shops (storyNeed), how the shop menu shows it (markStoryItems: a banner, the q... |
@@ -2136,7 +2151,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | thuis3d.js | 494 | The real look of Tammo and Tessa's two homes, as models for the buildings home.js tags (b.model): - House of Groningen and Atlas, Pleiadenlaan / Dierenriemst... |
 | thuiskeuze.js | 49 | De hoeve en het museum als thuis (#1372, #1373 B10): thuis groeit mee (homegrowth.js) en de speler MAG een van de nieuwe huizen als thuis kiezen, nooit verpl... |
 | tickbudget.js | 11 | Kleine, pure tijdpoort voor werk dat niet elke frame hoeft (politie-scans, Ommeland-solids). |
-| ticketmachines3d.js | 177 | De kaartautomaten van de stations en haltes als één laag (v077, #1460). |
+| ticketmachines3d.js | 179 | De kaartautomaten van de stations en haltes als één laag (v077, #1460). |
 | tidewater.js | 64 | Het getij in het spel (#1460): de zee (Wad, Eems, Dollard: de 'zee'-rijen van seatiles.js) gaat op en neer met de echte getijcurve van getij.js. |
 | tilecache.js | 36 | Gericht verversen van een cache per kaarttegel (24-11). |
 | tilefocus.js | 48 | Where the tile streamer looks (main.js frameBody -> map.follow). |
@@ -2148,7 +2163,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 24 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
-| tileworld.js | 994 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
+| tileworld.js | 993 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
 | timewarn.js | 23 | Waarschuwing als de missie- of klustijd bijna op is (#985): een melding en een piep bij 30 en 10 s. |
 | timingassist.js | 65 | #957: de timing-balken (stagetiming.js, heist.js) waren te streng: de groene zone was smal en de naald snel, ook op de ontspannen stand. |
 | todo.js | 919 | "Te doen": one catalogue of everything there is to do, for the pause menu (Overzicht, Te doen), the map's marker card and search. |
@@ -2158,6 +2173,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | todokan.js | 9 | Te doen: een kan-stap (het verhaal gaat ook zonder door, #1460) herkenbaar als vrij, met "Als je wilt:" voor de titel (#1620). |
 | todotijd.js | 11 | Het tijdstreepje van Te doen (designsysteem, #980): een lopend evenement laat zien hoeveel van zijn tijd nog over is, wat nog moet beginnen zegt vanaf wanneer. |
 | todoui.js | 839 | The pause menu's Overzicht and Te doen sections (pausemenu.js owns the shell, keys and focus; this renders their content and handles their clicks). |
+| torsoshape.js | 53 | De vorm van de romp (pure ringen en doorsnede), gedeeld met outfitdetail.js: de kleding met detail volgt hetzelfde oppervlak (#1151). |
 | touch.js | 564 | Touch controls for phones and tablets: a floating stick on the left half, camera swipes on the right half and buttons for the situation. |
 | touchlogic.js | 523 | Touch controls, the pure part (touch.js has the DOM): detecting a touch device, the virtual stick, camera swipes and which on-screen buttons a situation gets. |
 | touchui.js | 13 | #801: op een touchscreen geen toetsnamen in de UI. |
@@ -2291,7 +2307,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehiclelookstore.js | 118 | Opslag van de uiterlijk-tuning per voertuig en de opgeslagen builds (epic Autotuning, #1155). |
 | vehiclenames.js | 114 | Made-up makes and models (no real brands), with a Grunn wink. |
 | vehiclepreview.js | 515 | 'farm' (farmpics.js: dier, gewasveld, werktuig, gebouw) hoort hier: zonder stond hij er niet in en viel elk boerderijplaatje door naar de voertuigbouwer, als... |
-| vehicleregister.js | 111 | Het voertuigregister: één plek waar elk voertuigmodel (de `model.name` van vehicle.js) staat met wat het als spelobject kan. |
+| vehicleregister.js | 113 | Het voertuigregister: één plek waar elk voertuigmodel (de `model.name` van vehicle.js) staat met wat het als spelobject kan. |
 | vehicleverb.js | 30 | Het werkwoord van de E-hint bij een voertuig (prompts.js), puur en zonder DOM zodat scripts/verfijn_wereld_test.mjs het kan nalopen. |
 | vehiclewear.js | 49 | Slijtage en variatie per voertuig (#1421): vuil, roestplekken en een plakker, deterministisch uit het voertuig-id. |
 | vehiclewreck.js | 73 | Voertuig uitschakelen en de telling van door de speler gesloopte voertuigen: leaf-module, zodat railway.js en breakables.js geen cyclus met vehicle.js vormen... |
@@ -2376,6 +2392,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | voicebank.js | 116 | De ene loader voor de voice-manifesten (audio/voicelines/<map>/manifest.json). |
 | voiceprewarm.js | 46 | Stemmen vooraf laden (audio-audit 13-12, nr. |
 | voicetiming.js | 39 | Stemtijden vóór het compileren van een scène (#731). |
+| volumebody.js | 83 | Het eigen model (models3d_people.js) als lichaam voor kledingvolume.js (#1151): dezelfde doorsneden-interface (ctx.bone, ctx.points, ctx.cap, ctx.face) als d... |
+| volumedefs.js | 184 | Kleding met volume (#1151): welk stuk uit de catalogus welk 3D-model krijgt en met welke maten. |
 | vrachtbedrijf.js | 188 | The own truck business (#1575): buy a truck, upgrade and tune it in the garage, hire drivers who run the orders of the freight exchange for you, and service ... |
 | vrachtbeurs.js | 211 | Freight exchange (vrachtbeurs, #1571): the dispatch board of the truck career. |
 | vrachtgedrag.js | 108 | Weight, braking and reversing behaviour of the tractor with a semitrailer (#1572). |
@@ -2397,7 +2415,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | wachtkring.js | 12 | De wachtkring die nu staat (#963): hooguit één, die van de huidige missiestap (wachtprops.js zet en wist hem). |
 | wachtprops.js | 276 | #963: wachten in een cirkel is geen leeg wachten meer. |
 | wadplaten.js | 70 | De droogvallende platen van het Wad (#1460): deterministische zandplaten op de zeevlakken, op een afstand van de kust die bij het wad past. |
-| wadplaten3d.js | 71 | De platen van het Wad in beeld (#1460, wadplaten.js): per zeevlak een InstancedMesh van lage zandschijven. |
+| wadplaten3d.js | 72 | De platen van het Wad in beeld (#1460, wadplaten.js): per zeevlak een InstancedMesh van lage zandschijven. |
 | waitstep.js | 76 | Wachtstappen met uitleg (bugmelding eigenaar 29-11: "als je moet wachten tot het donker is kun je niks anders, maar zit je wel half in een missie; je moet ei... |
 | wallet.js | 97 | The one write port for world.money (#1653). |
 | wallpath.js | 33 | Bullets, thrown things and the aim assist all ask where a line first meets a building; a leaf so they need not import combat.js for it (import cycle, #108). |
@@ -2500,7 +2518,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | zeilrules.js | 218 | Watersport (#197): de regels voor zeilen met wind, de nieuwe bootsoorten (roeiboot, zeilboot, speedboot), zwemmen in open water en een regatta op het vaarnet... |
 | zeilvaren.js | 196 | Zeilvaren in de open wereld (#197): een boot met model.zeil (zeilboot) vaart op de wind uit zeilrules.js. |
 | zeilwedstrijd.js | 91 | Wedstrijdregels voor het zeilen (#1636): vlagen als donkere banen op het water, een startlijn met een vrije aanloop en een straf voor te vroeg over de lijn, ... |
-| zeilwimpel3d.js | 107 | Het zeil leeft in beeld (#1636): de zeilboot kreeg nooit een mast (het is de bijboot-romp met een buitenboordmotor). |
+| zeilwimpel3d.js | 108 | Het zeil leeft in beeld (#1636): de zeilboot kreeg nooit een mast (het is de bijboot-romp met een buitenboordmotor). |
 | zijdingen_gebied2.js | 85 | De omkering, het hart, het ding en het bericht van de twee bogen uit missionsdata_zij_gebied2.js (#1383 stad, #1384 Westerkwartier en Gorecht), in het formaa... |
 | zijdingen.js | 151 | Zijverhalen met een omkering, een hart en een ding (#1621, backlog AAA 13-12, vergelijk-zijverhalen G1, G3, G4, G7). |
 | zitcam.js | 25 | De camera van wie zit (#1400). |

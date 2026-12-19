@@ -12,12 +12,14 @@
 //  - NPC's gebruiken dezelfde stukken en dezelfde compositie (npcOutfit, outfitToLook): deterministisch uit zaad en rol.
 import {
   SLOT_IDS, REQUIRED_SLOTS, ITEMS, ITEM_BY_ID, ITEM_INDEX, SETS, SET_BY_ID, LOOKS, LOOK_BY_ID, KIND_LOOK, PALETTE_IDS, PALETTE_INDEX,
-  DEFAULT_WORN, ROLE_POOLS, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
+  DEFAULT_WORN, ROLE_POOLS, UNIFORM_ROLES, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
   parsePiece, pieceLabel, colorHex, colorName, setsFor, setKeyFor,
 } from './clothingdata.js';
 import { winkelProfielen } from './plekkleding.js'; // #1671: kleding per plek
 import { REWARD_PIECES } from './collectrewards.js'; // G38: stukken die je alleen met verzamelen krijgt
 import { kitShirtSpec, patternGeometry, npcFootballer } from './clothingkit.js';
+import { detailLook } from './outfitdetail.js'; // #1151: meer detail per stuk (kraag, banden, zakken, patronen) als lijst voor het model
+import { volumeLook } from './volumedefs.js'; // #1151: echte kledingstukken met volume (jas, broek, schoen, hoed, sjaal, tas) als lijst voor de modulaire mens
 import { HAIR_STYLE_IDS, HAIR_COLORS, HAIR_COLOR_BY_ID, HAIR_STYLES, DEFAULT_HAIR, NPC_HAIR, NPC_HAIR_COLORS, parseHair, BODY_IDS, BODY_TYPES, NPC_BODY } from './clothinghair.js';
 
 export const CHARS = ['tammo', 'anita'];
@@ -433,6 +435,8 @@ export function outfitToLook(worn, base = {}, extras = null) {
   const hair = worn.hair && parseHair(worn.hair);
   if (hair) { out.hairStyle = hair.style; if (hair.hex != null) out.hair = hair.hex; }
   if (worn.body && BODY_TYPES[worn.body]) out.body = worn.body;
+  look.detail = detailLook(worn); // [[sleutel, kleur]] of null: models3d_outfitdetail.js tekent de extra vlakken
+  look.volume = volumeLook(worn); // [[model, maten]] of null: kledingvolume.js bouwt de echte kledingstukken met volume (modulaire mens)
   out.shirt = shirt;
   out.look = look;
   return out;
@@ -547,19 +551,23 @@ export function npcOutfit(seed, role = 'voetganger', ctx = {}) {
   const r = rng(`${seed}|${role}|${ctx.area || ''}`);
   const mood = NPC_MOODS[pickWeighted(Object.entries(ROLE_MOODS[role] || ROLE_MOODS.standaard), rng(`${seed}|stemming|${role}`))];
   const worn = {};
-  for (const slot of SLOT_IDS) {
+  // een rol met vaste sets (supporter, outfitdefs.js): één set uit het zaad, hele stukken, geen losse keuze per slot
+  if (pool.sets) { const set = pickWeighted(pool.sets.map((e) => [e[1], e[0]]), r); for (const p of set) { const x = parsePiece(p); if (x) worn[x.item.slot] = p; } }
+  for (const slot of pool.sets ? [] : SLOT_IDS) {
     const list = pool[slot];
     if (!list) continue;
     let id = pickWeighted(list, r);
     // het weer: bij regen vaker een jas, bij hitte korte broeken en geen jas
     if (slot === 'outer' && ctx.rain && !id && r() < 0.5) id = 'regenjas';
-    if (slot === 'outer' && ctx.hot && id && id !== 'veiligheidsjas' && id !== 'koksjas') id = null;
+    if (slot === 'outer' && ctx.hot && id && id !== 'veiligheidsjas' && id !== 'koksjas' && !UNIFORM_ROLES.has(role)) id = null;
     if (slot === 'bottom' && ctx.hot && (id === 'jeans' || id === 'pantalon') && r() < 0.5) id = 'korte_broek';
     if (slot === 'bottom' && ctx.rain && id === 'korte_broek') id = 'jeans';
     if (!id) continue;
     const item = ITEM_BY_ID[id];
     if (!item) continue;
-    const color = pickColor(item, mood, r);
+    // een rol met vaste kleuren (outfitdefs.js: een agent is lichtblauw en donkerblauw) kiest alleen uit de kleuren van de pool
+    const entry = list.find((e) => e[0] === id), only = entry && Array.isArray(entry[2]) ? entry[2].filter((c) => item.colors.includes(c)) : null;
+    const color = only && only.length ? only[Math.floor(r() * only.length)] : pickColor(item, mood, r);
     worn[slot] = `${id}.${color}`;
   }
   // een jurk dekt shirt en broek: geen losse jurk onder een korte broek
@@ -580,14 +588,14 @@ export function npcOutfit(seed, role = 'voetganger', ctx = {}) {
 // Welke rol een voetganger heeft: gewogen per buurtprofiel (trafficfleet.js WIJK_PROFILE) en uur van de dag, deterministisch uit zijn zaad.
 // Een gewone voetganger blijft de meerderheid; studenten rond de campus, zakenlieden in het centrum, feestgangers in de avond.
 const AREA_ROLES = {
-  standaard: { voetganger: 64, student: 6, toerist: 3, sporter: 4, zakenman: 3, bouwvakker: 3, boer: 3, winkelier: 3, feestganger: 3, ambtenaar: 3, wandelaar: 5 },
+  standaard: { voetganger: 64, student: 6, toerist: 3, sporter: 4, zakenman: 3, bouwvakker: 3, boer: 3, winkelier: 3, feestganger: 3, ambtenaar: 3, wandelaar: 5, gemeentewerker: 2, wielrenner: 1, horecamedewerker: 1, loonwerker: 1 },
   student: { voetganger: 34, student: 44, toerist: 2, sporter: 6, zakenman: 1, bouwvakker: 1, winkelier: 2, feestganger: 6, ambtenaar: 2, wandelaar: 2 },
   chic: { voetganger: 52, student: 3, toerist: 5, sporter: 8, zakenman: 12, bouwvakker: 1, winkelier: 6, feestganger: 5, ambtenaar: 5, wandelaar: 3 },
   bakfiets: { voetganger: 68, student: 6, toerist: 2, sporter: 8, zakenman: 3, bouwvakker: 2, winkelier: 3, feestganger: 2, ambtenaar: 3, wandelaar: 3 },
-  industrie: { voetganger: 38, student: 1, toerist: 0, sporter: 2, zakenman: 8, bouwvakker: 42, winkelier: 1, feestganger: 0, boer: 6, ambtenaar: 2 },
+  industrie: { gemeentewerker: 4, loonwerker: 2, voetganger: 38, student: 1, toerist: 0, sporter: 2, zakenman: 8, bouwvakker: 42, winkelier: 1, feestganger: 0, boer: 6, ambtenaar: 2 },
   // een monumentgebied (heritagearea.js, Vesting Bourtange): wandelaars en toeristen in zomerkleding, een paar figuranten in historische kleding
   monument: { voetganger: 38, toerist: 26, wandelaar: 16, historisch: 8, student: 2, sporter: 2, winkelier: 2 },
-  centrum: { voetganger: 42, student: 8, toerist: 14, sporter: 2, zakenman: 8, bouwvakker: 1, winkelier: 7, feestganger: 8, ambtenaar: 12, wandelaar: 3 },
+  centrum: { horecamedewerker: 4, marktkoopman: 2, wielrenner: 1, festivalganger: 2, gemeentewerker: 1, voetganger: 42, student: 8, toerist: 14, sporter: 2, zakenman: 8, bouwvakker: 1, winkelier: 7, feestganger: 8, ambtenaar: 12, wandelaar: 3 },
 };
 export function pedRole(seed, ctx = {}) {
   const base = AREA_ROLES[ctx.area] || AREA_ROLES.standaard;
@@ -599,7 +607,9 @@ export function pedRole(seed, ctx = {}) {
     let w = w0;
     if (role === 'zakenman' || role === 'winkelier' || role === 'ambtenaar') w *= day ? 1.4 : 0.15;
     if (role === 'bouwvakker') w *= h >= 6 && h < 17 ? 1.4 : 0.1;
-    if (role === 'feestganger') w *= evening ? 4 : 0.3;
+    if (role === 'feestganger' || role === 'festivalganger') w *= evening ? 4 : 0.3;
+    if (role === 'gemeentewerker') w *= h >= 5 && h < 13 ? 2.2 : 0.1;   // de vuilophaal en het onderhoud werken vroeg
+    if (role === 'horecamedewerker' || role === 'marktkoopman') w *= day ? 1.5 : 0.3;
     if (role === 'boer') w *= h >= 6 && h < 19 ? 1.3 : 0.2;
     if (role === 'historisch') w *= h >= 10 && h < 18 ? 1.5 : 0.1; // de figuranten lopen overdag rond
     if (role === 'wandelaar') w *= (day ? 1.2 : 0.3) * (ctx.rain ? 0.5 : 1);
@@ -607,6 +617,8 @@ export function pedRole(seed, ctx = {}) {
     if (role === 'student' && ctx.rain) w *= 0.9;
     list.push([role, w]);
   }
+  // wedstrijddag (#1151): rond het stadion lopen supporters in groen-wit; ctx.matchday is het aandeel 0 tot 1 van de menigte
+  if (ctx.matchday > 0) { const tot = list.reduce((a, e) => a + e[1], 0); list.push(['supporter', tot * 1.0 * Math.min(1, ctx.matchday)]); }
   return pickWeighted(list, r);
 }
 

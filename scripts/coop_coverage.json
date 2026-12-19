@@ -934,6 +934,9 @@
    "groep": "Uiterlijk",
    "modules": [
     "clothing*",
+    "kledingvolume",
+    "volumedefs",
+    "volumebody",
     "footballkit*",
     "models3d_clothing",
     "shopmodels3d",
@@ -2603,6 +2606,12 @@
     "multiplayersorry",
     "disguise",
     "werkkleding",
+    "outfitatlas",
+    "outfitdefs",
+    "outfitdetail",
+    "outfitrol",
+    "torsoshape",
+    "models3d_outfitdetail",
     "bellenreactie"
    ],
    "eigenaar": "speler",
@@ -2617,6 +2626,7 @@
     "scripts/coop/sorry_gast_test.mjs",
     "scripts/vermomming_test.mjs",
     "scripts/werkkleding_test.mjs",
+    "scripts/kleding_detail_test.mjs",
     "scripts/bellenreactie_test.mjs"
    ],
    "regel": {
@@ -2838,7 +2848,8 @@
    },
    "status": "OK",
    "prio": "-"
-  }
+  },
+  {"id": "leeftijden", "naam": "Leeftijdscategorieën", "groep": "Wereld en mensen", "modules": ["leeftijd", "leeftijdverdeling", "leeftijdkleding", "pedcat", "pedleeftijd", "pedlook"], "eigenaar": "wereld", "gast": "De categorie van een voetganger (student, volwassen, bejaard, met stok of rollator) komt uit zijn zaad en de gastheer stuurt hem mee in het uiterlijkbericht (3 bits in de vlaggenbyte, 0 voor een oudere versie); een gast tekent dezelfde figuur en dezelfde lengte. Er zijn geen minderjarige personages: een oude kind-waarde (code 1) decodeert naar student. Een medespeler is student of ouder (Tammo en Tessa zijn student).", "beloning": "Geen: de categorie is alleen uiterlijk, lengte, tempo en spawnkans.", "wegval": "Niets te herstellen: de categorie volgt uit het zaad en is geen savegame-toestand. Een gast die later aansluit krijgt de categorie met het volgende uiterlijkbericht van de gastheer; tot dan een eenvoudig poppetje volgens coopextra3d.js.", "test": ["scripts/leeftijd_test.mjs", "scripts/leeftijd_figuur_test.mjs", "scripts/coopextra_test.mjs"], "regel": {"doc": "docs/COOP-GAST.md", "zoek": "## Leeftijdscategorieën (#1460)"}, "status": "OK", "prio": "-"}
  ],
  "nietCoopRelevant": [
   {"glob": "treeplacement", "reden": "0.77 #1460: bouw-only (scripts/lib/buildonly.mjs): de plaatsingsregels en de AHN-kronen van de groenhaak van de wereldbouwer; deterministisch uit de positie, dus elke speler laadt dezelfde bomen uit dezelfde tegels, er gaat niets over het net en de host heeft geen aparte rol (docs/BOMEN-REALISME.md)."},

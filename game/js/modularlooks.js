@@ -2,6 +2,9 @@
 // character) naar een modulaire look (modularpeople.js, ADR 0052): welk hoofd, welke romp, benen en voeten van de rig, in welke
 // kleuren, en een pet als die erbij hoort. Zo houden Tammo, Tessa, Jelle en de bijrollen hun kleding-identiteit op de nieuwe mensen.
 // Pure data en logica, zonder three.js. Ontbreekt een deel in de rig, dan kiest de mapper het eerstvolgende uit de lijst.
+import { BASE_UNDER } from './kledingvolume.js';
+import { ensureCoverage, hideSpec } from './volumedefs.js';
+
 
 // Per rig: per kledingsoort de delen in volgorde van voorkeur (deel-id's uit game/models/mensen/<rig>.json).
 // Dekt de hele kledingcatalogus (clothing.js KIND_LOOK: top, bottom, shoeType, hat; clothinghair.js HAIR_STYLE_IDS); scripts/modularlooks_test.mjs
@@ -77,16 +80,22 @@ export function lookFromAppearance(a, partIds) {
   const sb = a.shirtBands, kit = sb && ((sb.bands && sb.bands.length) || (sb.cells && sb.cells.length) || sb.number || sb.sponsor) ? sb : null;
   // kleding die het pack mist (modularwear.js): bril, sjaal, rugzak en schoudertas; de kleur komt uit de look
   const extras = kit ? ['voetbalshirt'] : [], wearParams = {};
-  if (L.glasses || L.shades) { extras.push('bril'); wearParams.bril = { shades: !!L.shades }; }
-  if (L.scarf) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
-  if (L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
-  else if (L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
+  // kleding met volume (#1151, kledingvolume.js): wat een volumemodel heeft vervangt de platte bril, sjaal, tas en handschoen; de rest van de look blijft
+  // elke figuur is gekleed: de outfit levert de stukken met volume, wat ontbreekt (bovenstuk, onderstuk, schoenen) komt uit de soorten van de look (volumedefs.js ensureCoverage)
+  const covColors = { top: cop ? COP_NAVY : L.topColor ?? a.shirt ?? 0x3f6ea8, bottom: cop ? COP_NAVY : a.pants ?? 0x2f3b52, shoes: a.shoes ?? (cop ? 0x16171a : 0x2a2a2e) };
+  const vol = ensureCoverage(!cop && L.volume && L.volume.length ? L.volume : null, cop ? { top: 'police', bottom: 'trousers', shoeType: 'leather' } : L, covColors), volHas = (m) => !!vol && vol.some((e) => e[0] === m);
+  if ((L.glasses || L.shades) && !volHas('bril')) { extras.push('bril'); wearParams.bril = { shades: !!L.shades }; }
+  if (L.scarf && !volHas('sjaal')) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
+  if (!volHas('tas') && L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
+  else if (!volHas('tas') && L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
+  // kleding met detail (#1151, outfitdetail.js): patronen, banden, kragen, zakken en helmranden; gewone voorbijgangers (a.vary) krijgen alleen de grote kleurblokken
+  if (!cop && L.detail && L.detail.length) { extras.push('outfitdetail'); wearParams.outfitdetail = { detail: L.detail, level: a.vary ? 0 : 1, ...(vol ? { lift: Math.max(0, ...vol.filter((e) => e[0] === 'torso').map((e) => (e[1].ease ?? 0.016) + 0.010)) } : {}) }; }
   // sieraden en kleine kleding (#1611): wat de speler koopt komt als kledingdeel op het lijf (modularwear.js)
   if (!cop) {
     const acc = L.acc || {};
     if (acc.j) { extras.push('ketting'); wearParams.ketting = { kind: acc.j[0], color: acc.j[1] }; }
     if (acc.w) { extras.push('polsband'); wearParams.polsband = { kind: acc.w[0], color: acc.w[1] }; }
-    if (acc.h) { extras.push('handschoen'); wearParams.handschoen = { kind: acc.h[0], color: acc.h[1] }; }
+    if (acc.h && !volHas('handschoen')) { extras.push('handschoen'); wearParams.handschoen = { kind: acc.h[0], color: acc.h[1] }; }
     if (L.socks != null || L.guard != null) { extras.push('kousen'); wearParams.kousen = { socks: L.socks, guard: L.guard }; }
     if (L.captain != null) { extras.push('aanvoerdersband'); wearParams.aanvoerdersband = { color: L.captain }; }
   }
@@ -109,13 +118,39 @@ export function lookFromAppearance(a, partIds) {
   if (!vary && !cop && (L.facial === 'beard' || L.facial === 'moustache' || L.facial === 'goatee' || L.facial === 'stubble')) {
     extras.push('baard'); wearParams.baard = { kind: L.facial === 'moustache' ? 'snor' : L.facial === 'goatee' ? 'sik' : L.facial === 'stubble' ? 'stoppels' : 'baard', color: hairColor };
   }
+  const lvl = a.vary ? 0 : 1, skinHex = skinColor ?? 0xd9a47a;
+  const child = L.age === 'child';
+  wearParams.basislaag = { skin: skinHex, under: BASE_UNDER[Math.floor(hashf(a.seed ?? 1, 90) * BASE_UNDER.length)], female, child, shirt: covColors.top, shorts: covColors.bottom, level: lvl, hide: child || a.noHide ? null : hideSpec(vol) };   // een kind draagt zijn kleding in de basislaag: daar wordt niets verborgen
+  extras.unshift('basislaag');
+  if (vol) { extras.push('kledingvolume'); wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: lvl }; }   // als laatste: de punten staan achteraan in het lijf-mesh
   const hat = 'hat' in L && !cop ? L.hat : a.character === 'tammo' ? 'tammo' : cop ? 'police' : L.hat;
   return {
     seed: a.seed ?? 1, rig, parts,
     skin: skinColor ?? 0xd9a47a, shirt: cop ? COP_NAVY : L.topColor ?? a.shirt ?? null, hair: a.vary && L.age === 'old' ? OLD_HAIR[Math.floor(hashf(a.seed ?? 1, 20) * OLD_HAIR.length)] : hairColor ?? 0x3b2a1e, pants: cop ? COP_NAVY : a.pants ?? 0x2f3b52,
-    wear: cop ? ['politiepet', 'politieuniform'] : extras.length ? extras : null, kit, wearParams: cop ? null : wearParams,
+    capVolume: volHas('hoed'),
+    wear: a.noWear ? null : cop ? ['basislaag', 'kledingvolume', 'politiepet', 'politieuniform'] : extras.length ? extras : null, kit, wearParams: cop ? { basislaag: wearParams.basislaag, kledingvolume: wearParams.kledingvolume } : wearParams,
     shoes: a.shoes ?? null,   // schoenkleur uit de kleding (clothing.js outfitToLook), op het voetdeel
     tail: TAIL_KINDS.has(hairStyle) ? hairStyle : null, cap: CAPS.has(hat) ? hat : null, capColor: hat === 'tammo' ? (a.cap ?? L.capColor ?? 0xc8621e) : (L.hatColor ?? L.capColor ?? 0x2b2f36),
     old: L.age === 'old', child: L.age === 'child', scale: null, body: a.body || null, mood, face: faceScale, warm: !!a.character,   // de leads (Tammo, Tessa) kijken open en vriendelijk: groter oog, hogere brauwen
+  };
+}
+
+// De kleding van een voorbijganger uit een zaad (modularpeople.js modularLook): het pack levert zijn kleding niet meer in de delen (het basismodel is onderkleding), dus
+// de soort van het pack-deel (Suit, Worker, Beach...) bepaalt welk stuk met volume erbij hoort; de kleur is die van het pack-deel. Menigte: niveau 0.
+const PED_KINDS = {
+  Casual: { top: 'tee', bottom: 'jeans', shoeType: 'sneaker' }, Casual2: { top: 'tee', bottom: 'jeans', shoeType: 'sneaker' }, Suit: { top: 'blazer', bottom: 'trousers', shoeType: 'leather' },
+  Worker: { top: 'jacket', bottom: 'trousers', shoeType: 'boot' }, Farmer: { top: 'longsleeve', bottom: 'jeans', shoeType: 'boot' }, Punk: { top: 'jacket', bottom: 'jeans', shoeType: 'boot' },
+  Beach: { top: 'tee', bottom: 'shorts', shoeType: 'sneaker' }, Formal: { top: 'dress', bottom: 'dress', shoeType: 'leather' }, Adventurer: { top: 'jacket', bottom: 'trousers', shoeType: 'boot' },
+};
+export function pedestrianWear(parts, colors, { female = false, child = false, seed = 1, skin = 0xd9a47a } = {}) {
+  const kind = PED_KINDS[String(parts.romp).split('_')[0]] || PED_KINDS.Casual;
+  const kinds = { ...kind, top: child ? 'tee' : kind.top, bottom: child ? 'shorts' : kind.bottom };
+  const vol = ensureCoverage(null, kinds, colors);
+  return {
+    wear: ['basislaag', 'kledingvolume'],
+    wearParams: {
+      basislaag: { skin, under: BASE_UNDER[Math.floor(hashf(seed, 90) * BASE_UNDER.length)], female, child, shirt: colors.top, shorts: colors.bottom, level: 0, hide: child ? null : hideSpec(vol) },
+      kledingvolume: { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: 0 },
+    },
   };
 }

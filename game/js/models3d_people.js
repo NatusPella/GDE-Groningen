@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
 import { HABBO_PALETTE, SkinBuilder, loftGeometry, composeMatrix, vcMaterial, markShared, tubeGeometry } from './pixelart3d.js';
 import { hash2 } from './rng.js';
+import { migreerLeeftijd, legacyVan } from './leeftijd.js'; // de drie categorieën (#1460)
 import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
@@ -9,9 +10,11 @@ import { animateModular, plantFeetModular, modularSeatContact, buildModularFromA
 import { mengGewicht } from './animovergangen.js'; // de boog van een houdingswissel (v077)
 import { idlePose } from './idleclips.js';
 import { attachAccessories } from './models3d_clothing.js';
+import { attachOutfitDetail } from './models3d_outfitdetail.js';
 import { buildHairStyle } from './models3d_hair.js';
 import { BODY_TYPES } from './clothinghair.js';
 import { npcLook } from './clothing.js';
+import { torsoRings, loftPolygon, polygonRadius } from './torsoshape.js';
 import { propGeometry } from './propmodels3d.js'; // de gitaar van de straatmuzikant: één geometrie uit het propregister
 import { dsWereld } from './worldpalette.js';
 
@@ -130,7 +133,9 @@ function resolveLook(shirt, skin, opts) {
   const character = opts.character || null;
   const cop = !character && (shirt === COP_BLUE || shirt === COP_CAR_BLUE);
   const female = opts.variant ? opts.variant === 'female' : (!cop && r(1) < 0.5);
-  const age = character || cop ? 'adult' : choose(r(15), [['young', 0.3], ['adult', 0.52], ['old', 0.18]]);
+  // leeftijd.js: student, volwassen of bejaard (opts.ageCat of een oude waarde); age blijft de oude naam voor de vergelijkingen hieronder
+  const ageCat = character || cop ? 'volwassen' : opts.ageCat ? migreerLeeftijd(opts.ageCat) : migreerLeeftijd(choose(r(15), [['young', 0.3], ['adult', 0.52], ['old', 0.18]]));
+  const age = legacyVan(ageCat);
   const build = character ? 'avg' : choose(r(14), [['slim', 0.3], ['avg', 0.5], ['heavy', 0.2]]);
   const rainy = !character && !cop && rainLevel > 0.35;
 
@@ -180,7 +185,7 @@ function resolveLook(shirt, skin, opts) {
   const shoeType = cop ? 'boot' : choose(r(18), [['sneaker', 0.45], ['leather', 0.35], ['boot', 0.2]]);
   const heightBase = female ? 0.94 : 1;
   return {
-    seed, r, cop, female, age, build, top, bottom, hairStyle, hat, hoodUp, facial, character,
+    seed, r, cop, female, age, ageCat, build, top, bottom, hairStyle, hat, hoodUp, facial, character,
     hair,
     hatColor: pick(HAT_COLORS, r(9)),
     pants,
@@ -206,55 +211,6 @@ function resolveLook(shirt, skin, opts) {
 }
 
 // --- body proportions --------------------------------------------------------
-
-function torsoRings(L) {
-  const f = L.female, heavy = L.build === 'heavy', slim = L.build === 'slim';
-  const belly = heavy ? 1.32 : L.age === 'old' && !f ? 1.12 : 1;
-  const sh = f ? 0.172 : 0.198;
-  return [
-    { y: 0.83, d: 0.075, w: 0.09 },
-    { y: 0.9, d: 0.1, w: f ? 0.168 : 0.158 },
-    { y: 1.09, d: f ? 0.086 : 0.098, w: f ? 0.128 : 0.146, front: belly },
-    { y: 1.19, d: f ? 0.094 : 0.106, w: f ? 0.14 : 0.16, front: f ? 1.08 : belly > 1 ? 1 + (belly - 1) * 0.6 : 1 },
-    { y: 1.28, d: f ? 0.1 : 0.116, w: f ? 0.158 : 0.182, sq: 0.8, front: f ? 1.2 : 1.04 },
-    { y: 1.35, d: f ? 0.094 : 0.108, w: sh, sq: 0.7 },
-    { y: 1.41, d: f ? 0.085 : 0.095, w: sh, sq: 0.75 },
-    { y: 1.455, d: 0.074, w: sh * 0.8, sq: 0.8 },
-    { y: 1.485, d: 0.058, w: 0.064 },
-  ].map((rg) => (slim ? { ...rg, w: rg.w * 0.95 } : heavy ? { ...rg, w: rg.w * 1.06, d: rg.d * 1.06 } : rg));
-}
-
-// Het doorsnede-veelhoek van een loft (loftGeometry, zoals loftUp hem bouwt: 10 zijden, fase pi/10) op hoogte y tussen twee ringen: de hoekpunten
-// van de twee ringen worden gemengd, precies zoals de driehoeken tussen de ringen lopen.
-function loftPolygon(rings, y, sides = 10) {
-  let a = rings[0], b = rings[1];
-  for (let i = 0; i < rings.length - 1; i++) if (y >= rings[i].y && y <= rings[i + 1].y) { a = rings[i]; b = rings[i + 1]; break; }
-  const t = (y - a.y) / (b.y - a.y || 1);
-  const ring = (r) => {
-    const out = [];
-    for (let i = 0; i < sides; i++) {
-      const ang = Math.PI / sides + (i / sides) * Math.PI * 2, c = Math.cos(ang), sn = Math.sin(ang), q = r.sq ?? 1;
-      out.push([(r.x || 0) + Math.sign(c) * Math.pow(Math.abs(c), q) * r.d * (c > 0 ? (r.front ?? 1) : 1), Math.sign(sn) * Math.pow(Math.abs(sn), q) * r.w]);
-    }
-    return out;
-  };
-  const A = ring(a), B2 = ring(b);
-  return A.map((p, i) => [p[0] + (B2[i][0] - p[0]) * t, p[1] + (B2[i][1] - p[1]) * t]);
-}
-
-// De straal van zo'n veelhoek vanuit de verticale as in richting ang (0 = voor, x; pi/2 = z).
-function polygonRadius(poly, ang) {
-  const dx = Math.cos(ang), dz = Math.sin(ang);
-  let best = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i], q = poly[(i + 1) % poly.length];
-    const ex = q[0] - p[0], ez = q[1] - p[1], den = dx * ez - dz * ex;
-    if (Math.abs(den) < 1e-9) continue;
-    const t = (p[0] * ez - p[1] * ex) / den, u = (p[0] * dz - p[1] * dx) / den;
-    if (t > 0 && u >= -1e-9 && u <= 1 + 1e-9 && t > best) best = t;
-  }
-  return best;
-}
 
 // Het pad van een ketting op de romp: vanaf de kuil van de hals (voor, laag) over de schouderrand naar de nek (achter, hoog), op het oppervlak van de
 // romp van deze lichaamsvorm plus 4 mm. Elk punt heeft ook de normaal van het oppervlak (de schouder is bijna vlak: een kraal moet er bovenop liggen,
@@ -1421,6 +1377,9 @@ export function buildPersonMesh(shirt, skin, opts = {}) {
   if (L.umbrella !== null && L.umbrella !== undefined) attachUmbrella(ud, L.umbrella);
   if (L.acc && L.acc.j) { ud.neckPath = neckPath(L); ud.neckKey = `${L.build}|${L.female ? 1 : 0}|${L.age === 'old' ? 1 : 0}`; }
   if (L.acc) attachAccessories(group, L.acc);
+  // kleding met detail (#1151, clothing.js look.detail): in het eigen model alleen op verzoek (opts.detail, de galerij en het voorbeeld); in het modulaire model (modularwear.js,
+  // het gewone pad) zit het detail in de geometrie van het ene lijf-mesh en kost het geen drawcall
+  if (L.detail && opts.detail === true) attachOutfitDetail(group, L.detail, L, opts.role && !(opts.outfitCtx && opts.outfitCtx.detail) ? 0 : 1);
   const sb = opts.shirtBands;
   if (sb && ((sb.bands && sb.bands.length) || (sb.cells && sb.cells.length) || sb.number || sb.sponsor)) attachShirtBands(rig.chest, torsoRings(L), sb);
 
