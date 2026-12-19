@@ -1418,8 +1418,8 @@ Doel van de eigenaar (19-12): alles samen, of ieder zijn eigen verhaal alsof je 
 
 ## Terreinreliëf bij Samen spelen (#269)
 
-- *Van wie:* van niemand; het reliëf staat in de tegels (deterministisch, `scripts/world/reliefmask.mjs`), dus iedere speler heeft hetzelfde reliëf. Aan of uit is een lokale keuze (Instellingen > Beeld > Terreinreliëf, `?terrain=0`).
-- *Wat een gast ziet:* medespelers en voetgangers staan op de eigen grond van de gast (`coopfigures3d.js` rekent `gz` zelf). De hoogte van een voertuig in de snapshot (`hoogteZ`) is die van de host; `terrainlift.js remoteVehicleZ` leest hem over het reliëf van de gast: staat de host vlak en de gast op het reliëf, dan tilt het reliëf de auto op; staat de host op het reliëf en de gast vlak, dan zet de gast hem terug op straat. Een heli of een dek houdt zijn hoogte.
+- *Van wie:* van niemand; het reliëf staat in de tegels (deterministisch, `scripts/world/reliefmask.mjs`) en het spel leest het altijd: één manier voor iedereen, geen schakelaar en geen instelling. Een gast met een andere wereldbouw (met of zonder reliëf) wordt bij het aansluiten geweigerd (`tegels`): de handshake stuurt de identiteit van de geladen wereld (`tileworld.js worldTilesId`, een hash over de tegelhashes, dus ook over het reliëf). In de wachtkamer vóór het laden telt alleen de versie (een release brengt de wereld mee).
+- *Wat een gast ziet:* hetzelfde land als de host. Medespelers en voetgangers staan op de eigen grond van de gast (`coopfigures3d.js` rekent `gz` zelf); de hoogte van een voertuig in de snapshot leest `terrainlift.js remoteVehicleZ` over dezelfde grond (een heli of een dek houdt zijn hoogte).
 - *Beloning en voortgang:* niet geraakt; een save heeft geen hoogtes.
 - *Wegvallen en later aansluiten:* niets bijzonders, het reliëf komt met de tegels.
-- *Test:* `scripts/terrain_standaard_test.mjs` (remoteVehicleZ). *Nog niet bekeken in beeld:* host met reliëf en gast zonder (en omgekeerd) op een dijk.
+- *Test:* `scripts/terrain_standaard_test.mjs` (wereld-id en handshake: een andere wereldbouw wordt geweigerd; remoteVehicleZ). *Nog niet bekeken in beeld:* host en gast samen op een dijk.

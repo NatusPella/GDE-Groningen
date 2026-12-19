@@ -139,6 +139,7 @@ function packWorld() {
   h.update(fs.readFileSync(packer));
   // STAD_LAAG (#90): de stadslagen uit de OSM-bouw maken een andere wereld
   h.update(String(process.env.STAD_LAAG || ''));
+  if (process.env.GDE_RELIEF === '0') h.update('relief-off'); // a flat test world (#269, perf A/B) is another world than the one with the relief
   const stadLaag = path.join(root, 'scripts', 'world', 'stad_laag.mjs');
   if (fs.existsSync(stadLaag)) h.update(fs.readFileSync(stadLaag));
   // wegen en spoor van de stad uit OSM (stad_wegen.mjs en wat het aanroept): de oplossers en het ringprofiel bepalen de stadswegen
