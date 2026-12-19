@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2344 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2346 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -960,27 +960,29 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarklayer3d.js | 236 | Draws landmark-kit buildings (landmarkkit.js) for a list of placed parameter sets: full detail within R0 of the focus, one at a time as they come near (own m... |
 | landmarkmaterials.js | 21 | The six shared materials of the landmark models (plain, brick, glass, metal, tile, lit glass): a leaf, so paddepoel3d.js and landmarks3d.js do not import eac... |
 | landmarkmodels.js | 146 | Real (non-procedural) 3D models for specific named landmark buildings, generated externally (Claude Design) from the prompts in docs/3d-model-prompts.md and ... |
-| landmarks/academiegebouw.js | 67 | Academiegebouw (University of Groningen, 1909): a Dutch neo-Renaissance main building in red brick and sandstone: a long front range with a central tower and... |
-| landmarks/deraachurch.js | 54 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets and a slender spire; the nave ... |
+| landmarks/academiegebouw.js | 103 | Academiegebouw (University of Groningen, 1909), on the BAG outline of pand 0014100010960215 (docs/MODELGATEN-19-12.md): the Dutch neo-Renaissance main buildi... |
+| landmarks/deraachurch.js | 53 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets and a slender spire; the nave ... |
 | landmarks/euroborg.js | 86 | Euroborg (stadium of the football club): one of its four stands per building footprint (the map has four Euroborg buildings). |
 | landmarks/forum.js | 193 | Forum Groningen (Nieuwe Markt, 2019), on its real shape (docs/FORUM-VORM.html, docs/MODELGATEN-19-12.md): the outline is the BAG outline of pand 001410002218... |
 | landmarks/goudkantoor.js | 41 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds, quoins, a crowned stepped ga... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
-| landmarks/herofootprints.js | 28 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
+| landmarks/herofootprints.js | 29 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
 | landmarks/herolayer3d.js | 202 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/heroregistry.js | 75 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
-| landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
+| landmarks/herooutline.js | 324 | Hero-landmarks on their real outline (docs/MODELGATEN-19-12.md): the tools for a model that follows the BAG outline of its pand (herooutlines.js) instead of ... |
+| landmarks/herooutlines.js | 18 | Hero-landmarks on their real outline: the BAG outline (OSM ref:bag) of each pand in the local frame of its footprint (x along the long axis, z across; herola... |
+| landmarks/heroregistry.js | 87 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/martinichurch.js | 81 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
-| landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
-| landmarks/peperbus.js | 62 | Sint-Jozefkathedraal, "de Peperbus": a neo-Romanesque brick cathedral: a high nave with a clerestory of round-arched windows, lower aisles, a transept, a rou... |
-| landmarks/prinsenhof.js | 47 | Prinsenhof: the brick ensemble round a courtyard (former convent, now hotel), seen from the garden: two floors of cross-window bays under steep tile roofs wi... |
-| landmarks/provincehouse.js | 58 | Provinciehuis (Martinikerkhof, 1915): a brick administrative palace with sandstone dressings: a front range with a central gabled bay and a tall square tower... |
-| landmarks/railterminal.js | 65 | Groningen Hoofdstation (1896): a long red brick station with a high central hall, round-arched windows, stepped gables, two corner towers with slate spires, ... |
-| landmarks/theatre.js | 44 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder: a pale stucco block with a central portico of columns, a tympanum and steps, ... |
+| landmarks/museum.js | 85 | Groninger Museum on its outline (game/stad.json, docs/MODELGATEN-19-12.md): the islands in the canal as the map draws them, from west to east: the west pavil... |
+| landmarks/peperbus.js | 56 | Sint-Jozefkathedraal, "de Peperbus": a neo-Romanesque brick cathedral: a high nave with a clerestory of round-arched windows, lower aisles, a transept, a rou... |
+| landmarks/prinsenhof.js | 80 | Prinsenhof: the brick ensemble of the former convent and stadholder's court, on the BAG outline of pand 0014100010938866 (docs/MODELGATEN-19-12.md): the wing... |
+| landmarks/provincehouse.js | 132 | Provinciehuis (Martinikerkhof): two buildings with one name, each on its own BAG outline (docs/MODELGATEN-19-12.md). |
+| landmarks/railterminal.js | 92 | Groningen Hoofdstation (1896) on the BAG outline of pand 0014100010938997 (docs/MODELGATEN-19-12.md): the long red brick front to the station square (-z) wit... |
+| landmarks/theatre.js | 86 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder, each on the BAG outline of its pand (docs/MODELGATEN-19-12.md): a pale stucco... |
 | landmarks/townhall.js | 50 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows with pediments, a central portic... |
-| landmarks/warehouse.js | 37 | Pakhuis (Pakhuis Overijssel, Pakhuis Friesland): a quay warehouse in brown brick: tall narrow bays with shuttered loading doors on every floor, a stepped gab... |
+| landmarks/warehouse.js | 38 | Pakhuis (Pakhuis Overijssel, Pakhuis Friesland): a quay warehouse in brown brick: tall narrow bays with shuttered loading doors on every floor, a stepped gab... |
 | landmarks3d.js | 1856 | Procedural models for the named Groningen landmarks, one merged vertex-coloured geometry per building (five shared materials). |
 | lanes.js | 35 | Lanes across a road's carriageway (docs/PROVINCIE-PLAN.md 2.12), shared by the markings (roadsurface.js) and the traffic AI (vehicle.js). |
 | lanetaper.js | 80 | Lane lines at a through joint where the number of lanes changes (#130). |

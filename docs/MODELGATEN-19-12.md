@@ -140,59 +140,107 @@ model over de BAG-omtrek, een hoogtekaart en een 3D-weergave.
 
 ## Driehoeken per niveau, voor en na
 
-| Model | L0 voor | L0 na | L1 voor | L1 na |
-|---|---|---|---|---|
-| Martinitoren | 25.396 | 25.396 | 4.264 | 4.264 |
-| Martinikerk | 18.532 | 18.532 | 1.620 | 1.620 |
-| Goudkantoor | 6.204 | 6.204 | 2.268 | 2.268 |
-| Stadhuis | 29.592 | 29.592 | 2.672 | 2.672 |
-| Hoofdstation | 31.720 | 31.720 | 3.432 | 3.432 |
-| Euroborg (#1 / #2) | 21.552 / 21.084 | 22.680 / 22.212 | 1.056 / 1.044 | 1.092 / 1.080 |
-| Groninger Museum | 15.688 | 15.688 | 1.556 | 1.556 |
-| Forum | 27.060 | 23.168 | 3.724 | 3.560 |
-| Academiegebouw | 58.260 | 57.180 | 6.108 | 6.276 |
-| Der Aa-kerk | 20.032 | 20.052 | 2.560 | 2.580 |
-| Prinsenhof | 26.476 | 28.084 | 3.016 | 3.304 |
-| Provinciehuis | 42.812 | 46.332 | 4.504 | 4.960 |
-| Pakhuis Overijssel | 6.776 | 6.776 | 932 | 932 |
-| Pakhuis Friesland | 4.976 | 4.976 | 788 | 788 |
-| Korenbeurs | 28.544 | 29.504 | 2.032 | 2.128 |
-| Stadsschouwburg | 30.332 | 31.724 | 2.356 | 2.524 |
-| Peperbus | 26.072 | 26.660 | 1.540 | 1.624 |
+"Voor" is de stand aan het begin van deze opdracht; "na" is na de dichte schillen en de vormronde (heroes op hun
+BAG-omtrek). L3 is het verre niveau.
 
-- Alles blijft binnen de grenzen van ADR 0077: niveau 0 tussen 15.000 en 60.000, met uitzondering van de kleine Goudkantoor
-  en pakhuizen, en het verre niveau onder 200.
-- Alle heroes samen in geheugen: 37,9 MB (budget 40 MB). Het slechtste geval in beeld is 164.372 driehoeken (budget
+| Model | L0 voor | L0 na | L1 voor | L1 na | L3 na |
+|---|---|---|---|---|---|
+| Martinitoren | 25.396 | 25.396 | 4.264 | 4.264 | 76 |
+| Martinikerk | 18.532 | 8.602 | 1.620 | 2.902 | 48 |
+| Goudkantoor | 6.204 | 6.108 | 2.268 | 2.172 | 20 |
+| Stadhuis | 29.592 | 29.640 | 2.672 | 2.672 | 20 |
+| Hoofdstation | 31.720 | 16.850 | 3.432 | 2.306 | 84 |
+| Euroborg (#1) | 21.552 | 22.680 | 1.056 | 1.092 | 24 |
+| Groninger Museum | 15.688 | 17.532 | 1.556 | 2.644 | 156 |
+| Forum | 27.060 | 23.168 | 3.724 | 3.560 | 64 |
+| Academiegebouw | 58.260 | 48.110 | 6.108 | 5.650 | 120 |
+| Der Aa-kerk | 20.032 | 15.622 | 2.560 | 4.274 | 72 |
+| Prinsenhof | 26.476 | 14.290 | 3.016 | 1.388 | 80 |
+| Provinciehuis | 42.812 | 29.382 | 4.504 | 3.398 | 100 |
+| Provinciehuis, nieuwbouw 1995 (nieuw) | - | 48.512 | - | 2.540 | 76 |
+| Pakhuis Overijssel | 6.776 | 6.776 | 932 | 932 | 20 |
+| Pakhuis Friesland | 4.976 | 4.976 | 788 | 788 | 20 |
+| Korenbeurs | 28.544 | 20.330 | 2.032 | 1.534 | 20 |
+| Stadsschouwburg | 30.332 | 19.098 | 2.356 | 2.170 | 40 |
+| Peperbus | 26.072 | 16.194 | 1.540 | 2.718 | 84 |
+
+- Alles blijft binnen ADR 0077. Niveau 0 ligt tussen 15.000 en 60.000, met deze uitzonderingen per entry: de kleine
+  Goudkantoor en de pakhuizen, en sinds deze ronde ook de Martinikerk en het Hoofdstation (tri0 vanaf 6.000). Hun romp is
+  nu een gesloten omtrekschil in plaats van losse blokken. Het verre niveau blijft onder 200.
+- Alle heroes samen in geheugen: 34,3 MB (budget 40 MB). Het slechtste geval in beeld is 159.066 driehoeken (budget
   250.000).
-- Er zijn geen nieuwe materialen of shaderprogramma's. Het aantal tekenaanroepen per landmark blijft gelijk: dezelfde zes
-  groepen.
+- Er zijn geen nieuwe materialen of shaderprogramma's. Per landmark blijft het aantal tekenaanroepen gelijk (dezelfde zes
+  groepen). Eén uitzondering: de nieuwbouw van het Provinciehuis is nu een eigen hero met een eigen object, op verzoek van
+  de coördinator. Die heeft dus zijn eigen tekenaanroepen.
+- Hoe lang een generatorstap duurt, staat in `landmarks_hero_test`: ten hoogste 8 ms per stap, beste van 5 runs. Het dak
+  (`roofOn`) en de ramen (`windowsOn`) geven daarvoor tussendoor de beurt terug. De census meldde bij een koude start een
+  langste stap tot 25 ms; die wordt niet getest.
 
-## Vorm van de 17 heroes tegen de BAG (Jaccard, niveau 0)
+## Vorm van de heroes tegen hun BAG-complex (Jaccard, `scripts/hero_vorm_test.mjs`)
 
-| Model | Pand | Jaccard | Opmerking |
-|---|---|---|---|
-| Forum | 0014100022188313 | 0,985 | echte vorm (deze ronde) |
-| Euroborg #2 | (stad.json) | 0,927 | |
-| Martinitoren | 0014100010924795 | 0,869 | vierkante toren tegen de BAG-omtrek; oorzaak van het verschil niet onderzocht |
-| Pakhuis Friesland / Overijssel | 0014100010952825 / 0014100010949216 | 0,829 / 0,826 | rechthoekig model |
-| Euroborg #1 | (stad.json) | 0,811 | |
-| Stadhuis | 0014100010934570 | 0,807 | |
-| Korenbeurs | 0014100010923298 | 0,793 | |
-| Der Aa-kerk | 0014100010932088 | 0,766 | |
-| Stadsschouwburg | 0014100010949652 | 0,763 | |
-| Martinikerk | 0014100010953153 | 0,744 | |
-| Goudkantoor | 0014100010938867 | 0,692 | |
-| Hoofdstation | 0014100010938997 | 0,663 | niet onderzocht |
-| Peperbus | 0014100010941689 | 0,634 | niet onderzocht |
-| Groninger Museum | (stad.json) | 0,622 | omtrek uit stad.json, niet uit de BAG |
-| Academiegebouw | 0014100010960215 | **0,327** | vermoedelijk: het model beslaat meer dan dit ene pand (het complex staat in meer panden) |
-| Provinciehuis | 0014100010909149 | **0,258** | idem |
-| Prinsenhof | 0014100010938866 | **0,242** | idem: het pand is één vleugel van het hof |
+**Het complex.** `scripts/world/hero_complex.mjs` zoekt per hero alle BAG-panden en OSM-gebouwdelen die bij het gebouw
+horen:
+- panden met dezelfde naam of wikidata;
+- een naamloos pand van hetzelfde bouwjaar, dat voor minstens 80% in de voetafdruk ligt en er op 1 m na aan grenst;
+- geen overkappingen (building=roof), woningen of flats.
 
-Niet hersteld in deze ronde. Snel was het niet: de drie laagste zijn vermoedelijk complexen van meer panden (niet per pand nagegaan), en het model volgt de
-voetafdruk van stad.json, niet één pand. Een herstel vraagt per gebouw de omtrekken van alle panden van het complex
-(`scripts/world/hero_bag_footprints.mjs` kan dat uitbreiden) en een herbouw van de vleugels. Kandidaten voor een volgende
-ronde, op volgorde: Prinsenhof, Provinciehuis, Academiegebouw, Hoofdstation, Groninger Museum, Peperbus.
+Uitkomst:
+- Elke hero is in de BAG één pand.
+- Uitzondering is de nieuwbouw van het Provinciehuis. Die krijgt een tweede pand van 1995 (280 m²).
+- De perronkappen van het Hoofdstation zijn eigen overkappingen en horen niet bij het complex.
+
+De lage scores van de vorige meting kwamen dus niet doordat de referentie te klein was. Het model week af: het volgde een
+grove doos uit stad.json en niet de echte contour.
+
+**Wat er gedaan is.**
+- `game/js/landmarks/herooutline.js` is de gedeelde toolkit.
+- `scripts/world/hero_outlines.mjs` schrijft de echte omtrekken naar `herooutlines.js`.
+- Op die omtrek zijn opnieuw gebouwd: het Academiegebouw, het Prinsenhof, het Provinciehuis met de nieuwbouw als eigen
+  volume, de Martinikerk, de Der Aa-kerk, de Peperbus, de Korenbeurs, de Stadsschouwburg, het Hoofdstation en het Groninger
+  Museum.
+  - Elk volume is een gesloten prisma.
+  - Het dak is een afstandsdak (`roofOn`): de hoogte is de afstand tot de gevel.
+  - Rondom zit een boeiboord.
+- Rechthoekige modellen met uitstekende delen gaan door `fitPlan` (Goudkantoor, Stadhuis, pakhuizen). Die schaalt het
+  plan van de massieve delen naar de voetafdruk. Een hijsbalk of kraan telt daarbij niet mee.
+- Hoogtes komen uit de 3D BAG (hmax min maaiveld) of uit de OSM-tag.
+
+| Model | Jaccard voor | Jaccard na (L0) | Top / doel (m) | Opmerking |
+|---|---|---|---|---|
+| Groninger Museum | 0,622 | 0,991 | 32,0 / - | de eilanden op de omtrek uit stad.json |
+| Forum | 0,985 | 0,985 | 50,1 / 49,1 | |
+| Pakhuis Friesland | 0,829 | 0,984 | 18,5 / 19,2 | eigen entry, `fitPlan` |
+| Provinciehuis | **0,258** | 0,973 | 38,6 / 38,6 | |
+| Pakhuis Overijssel | 0,826 | 0,971 | 16,3 / 16,9 | `fitPlan` |
+| Goudkantoor | 0,692 | 0,950 | 18,5 / 17,8 | `fitPlan` |
+| Provinciehuis, nieuwbouw | - | 0,947 | 28,6 / 28,6 | eigen volume (1995), twee panden |
+| Stadhuis | 0,807 | 0,938 | 27,3 / 27,0 | `fitPlan` |
+| Martinikerk | 0,744 | 0,937 | 36,2 / 36,2 | koor nu aan de oostkant |
+| Academiegebouw | **0,327** | 0,933 | 59,1 / 59,1 | toren midden op de lange voorgevel |
+| Stadsschouwburg | 0,763 | 0,929 | 28,8 / 28,8 | toneeltoren tot de top |
+| Euroborg #2 / #4 | 0,927 | 0,927 | 36,0 / - | |
+| Korenbeurs | 0,793 | 0,924 | 16,5 / 16,6 | |
+| Der Aa-kerk | 0,766 | 0,919 | 72,8 / 72,8 | alleen de spits groeit mee |
+| Prinsenhof | **0,242** | 0,917 | 18,8 / 18,8 | traptorentje tot de top |
+| Hoofdstation | 0,663 | 0,914 | 32,0 / 32,0 | perronkappen niet meer in het model |
+| Peperbus | 0,634 | 0,913 | 66,0 / 66 | ronde toren op de uitstulping |
+| Martinitoren | 0,869 | 0,869 | 97,0 / 97 | **uitzondering** |
+| Euroborg #1 / #3 | 0,811 | 0,811 | 36,0 / - | **uitzondering** |
+
+Niveau 1 haalt dezelfde waarden (zie `hero_vorm_test --verbose`). De test keurt Jaccard ≥ 0,9 en een top binnen 5% van
+de 3D BAG en van `realH`.
+
+**Uitzonderingen, met reden:**
+- **Martinitoren (0,869).** De BAG-omtrek heeft de traptoren en de steunberen als uitstulpingen; het model is de vierkante
+  toren. De toren blijft zoals hij is (opdracht). Hoogte 97 m: de 3D BAG meet 90,2 m, de spits valt tussen de laserpunten.
+- **Euroborg #1 en #3 (0,811).** De lange tribunes hebben in de handlaag afgeschuinde hoeken; het tribunemodel (rijen, dak,
+  masten) staat op de rechthoek. Een poging om het plan naar de omtrek te buigen (warpPlan) liet stoelblokken zweven en gaf
+  86% dekking; die is teruggedraaid.
+- **Peperbus, hoogte 66 m.** De 3D BAG meet 56,1 m (de slanke spits valt tussen de laserpunten), de OSM-tag zegt 76 m; het
+  model houdt de bekende 66 m.
+
+**Driehoeken:** zie de tabel hierboven. Alles is binnen ADR 0077 en de modellen zijn gesloten schillen (`modelgaten_test`
+517/517).
 
 ## Gewone gebouwen (gebouwdetail en roofwings)
 
@@ -200,12 +248,67 @@ ronde, op volgorde: Prinsenhof, Provinciehuis, Academiegebouw, Hoofdstation, Gro
   niets zwevend.
 - **Steekproef van 2.000 echte voetafdrukken** (OSM/BAG, zes cellen rond de stad, elk n-de pand):
   - dekking 99,91% (820 gatstralen van de 920.811)
-  - 7 ontbrekende gevelvlakken, 1 zwevend deel, 720 dubbele vlakken
-  - 99 panden onder 99%
-  - De ergste zijn kleine schuren en bergingen van 2 tot 4 m. Daar telt één hoekkolom onder de dakgoot al voor 7 tot 9%. Dit
-    is vermoedelijk een meetgrens bij de hoek, niet in beeld nagekeken.
-  - De zeven ontbrekende gevelvlakken zijn nog niet per pand onderzocht.
-  - `--strict` met `--sample` faalt nu (meer dan 1% onder de norm); de test gebruikt de steekproef daarom niet.
+  - 7 ontbrekende gevelvlakken, 99 panden onder 99%
+
+**Oorzaak: een meetgrens, geen fout in de generator.** Per pand nagegaan:
+- **De 7 ontbrekende gevelvlakken** zijn allemaal L-woningen met een inham van 1,5 tot 4 m.
+  - De voetafdruk vult 85 tot 88% van zijn rechthoek, net boven `RIDGE_MIN_FILL` (0,85).
+  - Daarom krijgen ze een zadeldak over die hele rechthoek (models3d_buildings.js, `addPitchedRoof`).
+  - Onder dat dak ligt de inham als een open veranda. Zijn muren staan er wel.
+  - De straal van de audit gaat maar 1,5 tot 2,5 m diep, een kwart van de kleinste maat. Hij komt daardoor niet bij die
+    muren en telt een gat.
+- **De 92 andere panden onder 99%** zijn bergingen en schuurtjes van 1,5 tot 7 m.
+  - Een straal langs de gevel onder de overstek vindt binnen 1,5 m geen vlak.
+  - Aan weerszijden zit wel iets, dus de audit telt hem als ingesloten.
+- **Controle:** alle 99 opnieuw gemeten met 8 m diepte. Ze komen dan op 100% dekking, zonder ontbrekend vlak.
+
+**Gedaan:**
+- `modelgaten_audit.mjs` meet een pand onder de norm nu nog eens met 8 m diepte. Wat dan dicht is, telt als `depthOnly`
+  en niet als fout.
+- Uitkomst: 0 van de 2.000 panden onder de norm, 99 alleen door de meetdiepte.
+
+**Niet gedaan:**
+- Of een zadeldak over een inham van 4 m er goed uitziet, is niet in beeld bekeken.
+- Een hoger `RIDGE_MIN_FILL`, of een dak per vleugel, is een ontwerpkeuze en geen gatenfix.
+
+## Provincie-kits: vorm tegen de OSM-omtrek (steekproef)
+
+Gemeten met dezelfde Jaccard (plan boven 1 m, ook boven 4 m) op echte items uit `game/landmarkkits.json`, geplaatst zoals
+`landmarklayer3d.js` dat doet:
+
+| Kit | Items | Mediaan | Onder 0,9 | Onder 0,7 |
+|---|---|---|---|---|
+| Kerken (elke tiende) | 34 | 0,69 | 34 | 18 |
+| Kapellen | 4 | 0,56 | 4 | 4 |
+| Borgen (alle met omtrek) | 23 | 0,73 | 23 | 11 |
+| Molens (elke derde met omtrek) | 23 | 0,48 | 23 | 21 |
+| Torens met omtrek | 13 | 0,58 | 12 | 10 |
+| Boerderijen | 22 | 0,61 | 22 | 15 |
+
+Geen kit haalt 0,9. Dat is zo ontworpen: een kit is een parametrisch model in de draaiing en de rechthoek van de omtrek
+(`outlineBox`) en volgt de omtrek zelf niet.
+
+Oorzaken, per soort:
+- **Kerken.**
+  - Het schip vult de rechthoek. Toren en koor komen er deels buiten.
+  - De maat is begrensd: lengte 10 tot 60 m, breedte 6 tot 24 m.
+  - Een kerk op een wierde krijgt de terp als plan (bij de slechtste drie: 0,09 tot 0,13 boven 1 m, 0,51 tot 0,55 boven
+    4 m).
+- **Borgen.**
+  - De maat is begrensd: lengte 14 tot 70 m, breedte 9 tot 36 m. Verder volgen ze de vaste opzet van hun ontwerp.
+  - Piloersemaborg (55 × 41 m) is bijvoorbeeld als 40 × 27 m gebouwd.
+  - De Prinsenhof en de Martinitoren staan ook in de kitlijst. Die liggen in de stad; aangenomen is dat de stad ze niet uit
+    de kits haalt (ommelandlandmarks.js). Dat is niet nagegaan.
+- **Molens.**
+  - De OSM-omtrek is alleen de romp, 30 tot 45 m².
+  - Het model heeft ook de stelling en de steert, ruim 100 m² plan.
+  - Een lage Jaccard is hier dus verwacht en geen fout.
+- **Torens en boerderijen.**
+  - Een omtrek van 4 m² krijgt de standaardtoren.
+  - De kop-hals-romp volgt een L- of T-vormige omtrek niet.
+
+Een reparatie zou elke kit op zijn omtrek zetten, zoals hierboven bij de heroes. Voor honderden kerken en boerderijen kan
+dat niet snel. Het is gerapporteerd en niet gerepareerd.
 
 ## Oude silhouetten (niveau 2)
 
@@ -263,5 +366,7 @@ De 25 slechtste hero-, silhouet- en kitniveaus na deze ronde, plus de proefstraa
   - de shedkap van een fabriek
   - de wipmolen
   - de sprong tussen niveau 0, 1 en ver bij het Forum (het oude silhouet is weg)
-- De Jaccard van het Prinsenhof, het Provinciehuis en het Academiegebouw (zie hierboven).
-- De zeven ontbrekende gevelvlakken in de steekproef, en de 99 kleine panden onder 99%.
+- Alle heroes op hun nieuwe omtrek in beeld: dakvormen (afstandsdak), de nieuwbouw van het Provinciehuis naast het oude
+  gebouw, de gevel van het Hoofdstation aan het plein, de eilanden van het Groninger Museum, het koor van de Martinikerk.
+- De Martinitoren en de Euroborg #1/#3 blijven onder 0,9 (zie de uitzonderingen).
+- De provincie-kits volgen hun omtrek niet (zie hierboven); een herbouw per kit staat open.

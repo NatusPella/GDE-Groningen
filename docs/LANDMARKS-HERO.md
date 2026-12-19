@@ -51,23 +51,30 @@ De hoogtes zijn afgerond uit openbare bronnen (Wikipedia, gemeente- en rijksmonu
 | Landmark | Sleutel (`b.landmark` of `b.name`) | Kaartpunt (x, y) | Voetafdruk (m) | Hoogte (m) | Opmerking |
 |---|---|---|---|---|---|
 | Martinitoren | Martinitoren | 213,78 / 9,98 | 16,9 x 16,5 | 97 | opdracht van de eigenaar; vervangt ook het oude GLB-model zolang de schakelaar aan staat |
-| Martinikerk | Martinikerk | 258,78 / -7,45 | 82,2 x 39,3 | 40 | hallenkerk met transept, koor, apsis en vieringtorentje; de toren is de Martinitoren ernaast |
-| Goudkantoor | Goudkantoor | 86,43 / 111,28 | 10,5 x 9,9 | 20 | klein: 6.000 tot 9.000 driehoeken |
-| Stadhuis | Stadhuis (alleen op de Grote Markt) | 133,68 / 106,89 | 39,7 x 36,3 | 24 | neoclassicistisch met zes zuilen, timpaan en trap |
-| Hoofdstation | Hoofdstation Groningen | -46,94 / 952,82 | 121,6 x 21,7 | 26 | zonder logo; bord met de verzonnen naam Noordrail (alleen een bord, geen tekst) |
+| Martinikerk | Martinikerk | 258,78 / -7,45 | 82,2 x 39,3 | 36,2 | op de BAG-omtrek (19-12): baksteen schip met steunberen, het grote westraam, koor oostelijk, vieringtorentje; de toren is de Martinitoren ernaast |
+| Goudkantoor | Goudkantoor | 86,43 / 111,28 | 10,5 x 9,9 | 17,8 | klein: 6.000 tot 9.000 driehoeken; plan via `fitPlan` op de voetafdruk |
+| Stadhuis | Stadhuis (alleen op de Grote Markt) | 133,68 / 106,89 | 39,7 x 36,3 | 26,9 | neoclassicistisch met zes zuilen, timpaan en trap; `fitPlan` |
+| Hoofdstation | Hoofdstation Groningen | -46,94 / 952,82 | 121,6 x 21,7 | 32 | op de BAG-omtrek (19-12): middenhal, risalieten en eindpaviljoens met torens; zonder logo; de perronkappen zijn eigen overkappingen |
 | Euroborg | Euroborg (vier tribunes) | 1803 / 1386 en drie meer | 135,7 x 25,2 en 131,6 x 28,1 | 36 | per tribune: gevel met vinnen, hellende rijen, dak, lichtmasten, vlaggen |
-| Groninger Museum | Groninger Museum | 79,89 / 802,2 | 140 x 46,8 | 32 | bonte panelen van 1,8 m, toren, cilinder |
+| Groninger Museum | Groninger Museum | 79,89 / 802,2 | 140 x 46,8 | 32 | op de omtrek uit stad.json (19-12): drie eilanden met brug, bonte panelen, gouden toren, trommel |
 | Forum | Forum Groningen | 356,5 / 57,74 | 81,4 x 37,8 | 49 | echte vorm (19-12): BAG-omtrek van pand 0014100022188313, 3D BAG-hoogte 49 m, glazen plint onder de overstek, hellende kroon, dakterras; Jaccard 0,985 (docs/FORUM-VORM.html) |
-| Academiegebouw | Academiegebouw | -155,34 / -34,73 | 148,6 x 74,3 | 45 | U-vorm met toren, trapgevels; de omhullende is het hele complex |
-| Der Aa-kerk | Der Aa-kerk | -170,34 / 340,09 | 67,6 x 37 | 58 | westtoren met klokkenverdieping en spits |
-| Prinsenhof | Prinsenhof | 257,2 / -152,86 | 77,7 x 33,6 | 20 | baksteen rond een binnenplaats, trappentoren |
-| Provinciehuis | Provinciehuis | 326,39 / -45,63 | 63,2 x 57,3 | 42 | toren met klok en koperen lantaarn; het Aa-Paleis is dit gebouw, de nieuwbouw erachter niet gedaan |
-| Pakhuis Overijssel en Pakhuis Friesland | Pakhuis Overijssel, Pakhuis Friesland | -932,08 / 531,02 en -919,41 / 530,2 | 23,9 x 9,7 en 14,4 x 12,7 | 16 | kleine pakhuizen met luiken, trapgevel, takelbalk en kraan; 4.000 tot 7.000 driehoeken |
-| Korenbeurs | Korenbeurs | -105,49 / 311,24 | 61,5 x 25,1 | 16 | neoclassicistisch met portiek |
-| Stadsschouwburg | Stadsschouwburg | 466,73 / -157,19 | 61,4 x 29,6 | 22 | neoclassicistisch met portiek en een hoog toneelhuis erachter |
-| Sint-Jozefkathedraal (de Peperbus) | Sint-Jozefkathedraal | 532,56 / 504,08 | 55,6 x 32,7 | 66 | de ronde westtoren met kegeldak is de "peperbus" |
+| Academiegebouw | Academiegebouw | -155,34 / -34,73 | 148,6 x 74,3 | 59,1 | op de BAG-omtrek (19-12): vleugels zoals het pand ze heeft, toren midden op de lange voorgevel, trapgevels, dakkapellen |
+| Der Aa-kerk | Der Aa-kerk | -170,34 / 340,09 | 67,6 x 37 | 72,8 | op de BAG-omtrek (19-12); westtoren met klokkenverdieping en spits (3D BAG-top) |
+| Prinsenhof | Prinsenhof | 257,2 / -152,86 | 77,7 x 33,6 | 18,8 | op de BAG-omtrek (19-12): baksteenvleugels, trappentorentje tot de top |
+| Provinciehuis | Provinciehuis | 326,39 / -45,63 | 63,2 x 57,3 | 38,6 | op de BAG-omtrek (19-12); toren met klok en koperen lantaarn; het Aa-Paleis is dit gebouw |
+| Provinciehuis, nieuwbouw | (naamloos BAG-pand van 1995, `provinciehuis-nieuwbouw`) | achter het Provinciehuis | twee panden | 28,6 | eigen volume op de echte contour (19-12): lichte natuursteenpanelen tussen lintramen op vijf verdiepingen, plat dak met installaties, glazen trappenhuis tot de 3D BAG-top; duidelijk anders dan het oude gebouw |
+| Pakhuis Overijssel en Pakhuis Friesland | Pakhuis Overijssel, Pakhuis Friesland | -932,08 / 531,02 en -919,41 / 530,2 | 23,9 x 9,7 en 14,4 x 12,7 | 16,9 en 19,2 | kleine pakhuizen met luiken, trapgevel, takelbalk en kraan; 4.000 tot 7.000 driehoeken; elk een eigen entry (`pakhuis`, `pakhuis-friesland`), `fitPlan` |
+| Korenbeurs | Korenbeurs | -105,49 / 311,24 | 61,5 x 25,1 | 16,6 | op de BAG-omtrek (19-12); neoclassicistisch met portiek |
+| Stadsschouwburg | Stadsschouwburg | 466,73 / -157,19 | 61,4 x 29,6 | 28,8 | op de BAG-omtrek (19-12); neoclassicistisch met portiek en een hoog toneelhuis erachter |
+| Sint-Jozefkathedraal (de Peperbus) | Sint-Jozefkathedraal | 532,56 / 504,08 | 55,6 x 32,7 | 66 | op de BAG-omtrek (19-12); de ronde westtoren met kegeldak op de uitstulping van de omtrek is de "peperbus" |
 
 De driehoekstabel per niveau staat in de galerij (gegenereerd: `node scripts/landmarks_hero_gallery.mjs`).
+
+**Vorm (19-12).** `scripts/hero_vorm_test.mjs` meet elk heromodel tegen de vereniging van de BAG-panden van zijn complex
+(`scripts/world/hero_complex.mjs`): Jaccard >= 0,9 van het bovenaanzicht en de top binnen 5% van de 3D BAG. Uitzonderingen
+met reden in de test: de Martinitoren (0,87) en Euroborg #1/#3 (0,81); de Peperbus houdt 66 m. De omtrekken staan in
+`game/js/landmarks/herooutlines.js` (gegenereerd door `scripts/world/hero_outlines.mjs`), de bouwstenen (omtrekprisma,
+afstandsdak, ramen langs de omtrek, `fitPlan`) in `herooutline.js`. Tabel en stand: docs/MODELGATEN-19-12.md.
 
 ### Nog niet gedaan (eerlijk)
 

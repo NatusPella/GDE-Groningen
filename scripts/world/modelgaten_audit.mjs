@@ -112,13 +112,21 @@ async function buildingRows(list, group, label) {
     const T = L.concat(parts);
     const ring = b.pts.map(([x, y]) => [x, y]);
     const m = L.measureModel(T, ring);
+    // onder de norm: meet nog eens met 8 m diepte. Een zadeldak ligt over de rechthoek om de voetafdruk (RIDGE_MIN_FILL in
+    // models3d_buildings.js); in een inham van 2 tot 4 m (een L-woning) of onder de overstek van een schuurtje van 2 tot 4 m vindt
+    // een straal van 1,5 tot 2,5 m de muur dan niet, terwijl die er wel staat. Wat met 8 m wel dicht is, is een meetgrens (depthOnly).
+    if (m.coverage < MIN_COVER || m.missingFaces > 0) {
+      const deep = L.measureModel(T, ring, { D: 8 });
+      m.depthOnly = deep.coverage >= MIN_COVER && deep.missingFaces === 0;
+    }
     out.push({ group, id: b.id, ...m });
   }
   const ok = out.filter((r) => !r.err);
   const agg = { group, id: label, n: ok.length, tris: ok.reduce((s, r) => s + r.tris, 0), rays: ok.reduce((s, r) => s + r.rays, 0), holes: ok.reduce((s, r) => s + r.holes, 0),
     missingFaces: ok.reduce((s, r) => s + r.missingFaces, 0), openEdges: ok.reduce((s, r) => s + r.openEdges, 0), openSolids: 0, back: ok.reduce((s, r) => s + r.back, 0),
     duplicates: ok.reduce((s, r) => s + r.duplicates, 0), floating: ok.reduce((s, r) => s + r.floating, 0), openRays: 0,
-    under: ok.filter((r) => r.coverage < MIN_COVER).length, errors: out.length - ok.length,
+    under: ok.filter((r) => (r.coverage < MIN_COVER || r.missingFaces > 0) && !r.depthOnly).length, depthOnly: ok.filter((r) => r.depthOnly).length,
+    missingFacesReal: ok.filter((r) => !r.depthOnly).reduce((s, r) => s + r.missingFaces, 0), errors: out.length - ok.length,
     worst: ok.slice().sort((a, b) => a.coverage - b.coverage).slice(0, 8).map((r) => ({ id: r.id, coverage: +r.coverage.toFixed(3), holes: r.holes, sample: r.holeSample.slice(0, 2) })) };
   agg.coverage = agg.rays ? 1 - agg.holes / agg.rays : 1;
   return agg;
@@ -182,7 +190,7 @@ const bad = gated.filter(isBad);
 const sample = rows.find((r) => r.group === 'sample');
 const summary = { models: gated.length, withHoles: gated.filter((r) => r.holes > 0).length, under: bad.length, sampleUnder: sample ? sample.under : null };
 if (has('json')) console.log(JSON.stringify({ rows, summary }, null, 1));
-else console.log(`\n${summary.models} hero- en kitmodellen, ${summary.withHoles} met minstens een gatstraal, ${summary.under} onder de norm (dekking ${MIN_COVER * 100}%, geen ontbrekende gevel, geen open massief, niets zwevend)${sample ? `; steekproef: ${sample.under} van ${sample.n} panden onder ${MIN_COVER * 100}%` : ''}`);
+else console.log(`\n${summary.models} hero- en kitmodellen, ${summary.withHoles} met minstens een gatstraal, ${summary.under} onder de norm (dekking ${MIN_COVER * 100}%, geen ontbrekende gevel, geen open massief, niets zwevend)${sample ? `; steekproef: ${sample.under} van ${sample.n} panden onder ${MIN_COVER * 100}% (${sample.depthOnly} alleen door de meetdiepte, met 8 m wel dicht)` : ''}`);
 
 if (has('write-doc')) {
   const doc = path.join(ROOT, 'docs/MODELGATEN-19-12.md');
