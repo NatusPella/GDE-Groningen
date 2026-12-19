@@ -27,3 +27,7 @@ Een lage score is een reden om het gebouw zelf te bekijken, geen oordeel. De dre
 ## Test
 
 `node scripts/gebouw_beeldvergelijk_test.mjs`: paletten, ritme-detectie op een gegenereerde gevel (6, 8 en 12 traveeen), bovenrandprofiel met schuif, scoreberekening, de renderer (richting, hoek, afsnijden), de keuze van Mapillary-beelden, de licentiefilter, determinisme; zonder netwerk en zonder foto's.
+
+## Eerste volledige run (19-12, 146 gebouwen: 19 heroes, 27 kerken, 100 kits)
+
+Status: 43 ok, 72 verdacht, 20 geen beeld gevonden (zie de log hierboven voor de eerste runs; per gebouw in docs/gebouw-beeldvergelijk.html). Alleen de heroes en de kerken van de steekproef zijn daarna door mij bekeken en hersteld (docs/HERO-VERGELIJK-19-12.md, docs/KERKEN-VERGELIJK.md); de verdachte kits (molens, borgen, boerderijen, torens) zijn **niet** visueel beoordeeld: dat is de volgende ronde.
