@@ -93,10 +93,8 @@ export function makeOffice(cfg) {
         s.flat = !inner;
         if (!inner) { prism(B, s.ring, 0, s.h, C.plateColor || 0xe9e8e3, G_PLAIN, 0.02); continue; } // an enclosed or thin volume: a plain slab
         prism(B, inner, 0, s.h - 0.03, C.glassColor || 0x1f2f45, G_GLASS, 0.02);
-        for (let y = 0, k = 0; y + C.fh <= s.h + 0.01; y += C.fh, k++) {
-          const t = y + C.fh >= s.h - 0.01;
-          if (B.hero || t || k % 3 === 2) prism(B, s.ring, y + C.fh - 0.5, y + C.fh, C.plateColor || 0xe9e8e3, G_PLAIN, 0.02);
-        }
+        for (let y = 0, k = 0; y + C.fh <= s.h - 0.6; y += C.fh, k++) if (B.hero || k % 4 === 3) prism(B, s.ring, y + C.fh - 0.5, y + C.fh, C.plateColor || 0xe9e8e3, G_PLAIN, 0.02);
+        prism(B, s.ring, s.h - 0.5, s.h, C.plateColor || 0xe9e8e3, G_PLAIN, 0.02); // the roof plate sits exactly at the measured roof height
         if (B.hero && ++n % 4 === 0) yield;
       }
       yield;

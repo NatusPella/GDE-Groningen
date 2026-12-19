@@ -8,9 +8,10 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { K, R, F, buildModel } from './lib/herotest_lib.mjs';
 import { footprintMask, perimeterCoverage, verticalSegments } from './lib/stad3_measure.mjs';
-import { STAD3_NOTES } from './lib/stad3_notes.mjs';
+import { STAD3_NOTES, STAD3_GEVELS } from './lib/stad3_notes.mjs';
 
 const { STAD3 } = await import('../game/js/landmarks/stad3data.js');
+const { STAD3_VOLUMES } = await import('../game/js/landmarks/stad3volumes.js');
 const UIT = new URL('../docs/landmarks-stad-3.html', import.meta.url);
 const HERO_DETAIL = new Set(['gasdienst', 'studiedienst', 'pensioenbureau']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -55,19 +56,29 @@ function render() {
     const xs = r.ring.map((p) => p[0]), zs = r.ring.map((p) => p[1]);
     const pad = 6, vb = [Math.min(...xs) - pad, Math.min(...zs) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...zs) - Math.min(...zs) + 2 * pad];
     const poly = r.ring.map((p) => p.join(',')).join(' ');
+    const vol = STAD3_VOLUMES.find((q) => q.id === r.id);
+    const hue = (h, hmax) => `hsl(${Math.round(210 - 190 * Math.min(1, h / hmax))} 70% ${Math.round(72 - 30 * Math.min(1, h / hmax))}%)`;
+    const hmaxV = vol ? Math.max(...vol.levels.map((l) => l.h)) : 1;
+    const planBody = vol
+      ? `<defs><clipPath id="c-${r.id}"><polygon points="${poly}"/></clipPath></defs><g clip-path="url(#c-${r.id})">${vol.levels.map((l) => `<path d="${l.rects.map((q) => `M${q[0]} ${q[2]}h${q[1] - q[0]}v${q[3] - q[2]}h${q[0] - q[1]}z`).join('')}" fill="${l.open ? '#ddd' : hue(l.h, hmaxV)}" stroke="none"/>`).join('')}</g><polygon points="${poly}" fill="none" stroke="#d33" stroke-width="0.5" vector-effect="non-scaling-stroke"/>`
+      : `<path d="${maskPath(mask)}" fill="rgba(30,90,200,.38)"/><polygon points="${poly}" fill="rgba(220,40,40,.10)" stroke="#d33" stroke-width="0.5" vector-effect="non-scaling-stroke"/>`;
+    const legend = vol ? vol.levels.map((l) => `<span class="lv" style="background:${l.open ? '#ddd' : hue(l.h, hmaxV)}"></span> ${l.open ? 'open terrein' : l.h + ' m'}`).join(' &nbsp; ') : '<span class="bl"></span> voetafdruk van het model (1 m raster)';
+    const volTable = vol ? `<table class="cijfers"><tr><th>volume (dakniveau)</th><th>cellen van 2 x 2 m</th><th>spreiding p10 tot p90</th><th>rechthoeken</th><th>bron</th></tr>${vol.levels.map((l) => `<tr><td>${l.open ? 'open terrein (geen volume)' : l.h + ' m'}</td><td>${l.n} (ca. ${l.n * 4} m2)</td><td>${l.p10} tot ${l.p90} m</td><td>${l.rects.length}</td><td>AHN nDSM (gemeten)</td></tr>`).join('')}<tr><td colspan="5">maaiveld ${vol.ground} m NAP (mediaan rond het pand); ${vol.cells} cellen binnen de omtrek, ${vol.nodata} zonder meting (opgevuld); hoogste punt ${vol.hmax} m; mediaan ${vol.hmedian} m</td></tr></table>` : '<p class="leg">Geen AHN-tegel in de cache voor dit gebouw: de hoogte per deel is GESCHAT (strooken).</p>';
+    const gevels = STAD3_GEVELS[r.id] ? `<h3>Gevels (Mapillary-straatbeeld, CC BY-SA 4.0: alleen beschrijving)</h3><table class="cijfers"><tr><th>kant</th><th>wat te zien was</th><th>status</th></tr>${STAD3_GEVELS[r.id].map((g) => `<tr><td>${esc(g.kant)}</td><td>${esc(g.zag)}</td><td class="${/geschat|geen beeld|niet bewezen/.test(g.status) ? 'gs' : 'bw'}">${esc(g.status)}</td></tr>`).join('')}</table>` : '';
     data.push({ id: r.id, label: entry.label, ring: r.ring, mesh1: meshOf(m1.B), mesh0: HERO_DETAIL.has(r.id) ? meshOf(m0.B) : null, h: entry.realH });
     rows.push(`<tr><td>${esc(entry.label)}</td><td>${m0.tris}</td><td>${m1.tris}</td><td>${far.triangleCount}</td><td>${fmt(m0.bbox.y1)} / ${entry.realH}</td><td>${fmt(cov * 100)}%</td><td>${fmt(mask.J, 3)}</td></tr>`);
     cards.push(`<section class="kaart" id="k-${r.id}" data-id="${r.id}">
 <h2>${esc(entry.label)} <small>${note.prio === 1 ? 'verplicht' : 'extra'} &middot; ${esc(note.real)}</small></h2>
 <div class="rij">
-<div class="plan"><svg viewBox="${vb.map((v) => fmt(v, 1)).join(' ')}" preserveAspectRatio="xMidYMid meet"><path d="${maskPath(mask)}" fill="rgba(30,90,200,.38)"/><polygon points="${poly}" fill="rgba(220,40,40,.10)" stroke="#d33" stroke-width="0.5" vector-effect="non-scaling-stroke"/></svg><p class="leg"><span class="rd"></span> BAG/OSM-omtrek &nbsp; <span class="bl"></span> voetafdruk van het model (1 m raster)</p></div>
+<div class="plan"><svg viewBox="${vb.map((v) => fmt(v, 1)).join(' ')}" preserveAspectRatio="xMidYMid meet">${planBody}</svg><p class="leg"><span class="rd"></span> BAG/OSM-omtrek &nbsp; ${legend}</p></div>
 <div class="drie"><canvas data-id="${r.id}" width="560" height="360"></canvas><p class="leg">${HERO_DETAIL.has(r.id) ? '<label><input type="checkbox" class="hero"> heroniveau (detail; zwaarder)</label> &middot; ' : ''}sleep = draaien, wiel = zoomen</p></div>
 </div>
 <table class="cijfers"><tr><th>hoogte model / bron</th><td>${fmt(m0.bbox.y1)} m / ${entry.realH} m</td><th>driehoeken 0 / 1 / ver</th><td>${m0.tris} / ${m1.tris} / ${far.triangleCount}</td></tr>
 <tr><th>omtrekdekking</th><td>${fmt(cov * 100)}%</td><th>Jaccard (voetafdruk)</th><td>${fmt(mask.J, 3)}</td></tr>
 <tr><th>voetafdruk (omhullende)</th><td>${fmt(r.len)} x ${fmt(r.wid)} m, hoek ${fmt((r.angle * 180) / Math.PI, 0)} graden</td><th>plek (x, y)</th><td>${fmt(r.x, 0)}, ${fmt(r.y, 0)}</td></tr></table>
-<p><b>Gemeten:</b> ${esc(note.gemeten)}.</p>
-<p><b>Geschat:</b> ${esc(note.geschat)}.</p>
+${volTable}${gevels}
+<p><b>Gemeten (uit data):</b> ${esc(note.gemeten)}.</p>
+<p><b class="gs">Geschat (geen bewijs):</b> ${esc(note.geschat)}.</p>
 <div class="fb" data-id="${r.id}"><button type="button" data-v="Goed">Goed</button><button type="button" data-v="Aanpassen">Aanpassen</button><button type="button" data-v="Weg">Weg</button><textarea placeholder="Wat moet er anders? (optioneel)"></textarea></div>
 </section>`);
   }
@@ -91,6 +102,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}th,td{bord
 .fb button.on[data-v=Goed]{background:#2e9e4f;color:#fff;border-color:#2e9e4f}.fb button.on[data-v=Aanpassen]{background:#e0a020;color:#fff;border-color:#e0a020}.fb button.on[data-v=Weg]{background:#c0392b;color:#fff;border-color:#c0392b}
 .fb textarea{flex:1 1 320px;min-height:46px;font:inherit;padding:6px}
 #balk{position:fixed;left:0;right:0;bottom:0;background:#23303a;color:#fff;padding:10px 24px;display:flex;gap:14px;align-items:center;z-index:5}#balk button{padding:8px 18px;border:0;border-radius:6px;background:#e0a020;color:#222;font-weight:600;cursor:pointer}#balk span{font-size:13px;opacity:.85}
+.lv{display:inline-block;width:14px;height:10px;vertical-align:middle}td.gs,b.gs{color:#b3541e;font-weight:600}td.bw{color:#2e7d32;font-weight:600}.kaart h3{font-size:14px;margin:10px 0 4px}
 .bron{font-size:12px;color:#555;margin-top:20px}
 </style></head><body>
 <header><h1>Hero-landmarks stad 3: vergelijking met de echte omtrek</h1>

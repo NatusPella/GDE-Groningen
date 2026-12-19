@@ -8,7 +8,7 @@
 import { K, R, F, buildModel, manifoldCheck, coplanarPairs } from './lib/herotest_lib.mjs';
 import { STAD3_SOURCES } from './lib/stad3_sources.mjs';
 import { createHash } from 'node:crypto';
-import { verticalSegments, perimeterCoverage, footprintJaccard } from './lib/stad3_measure.mjs';
+import { verticalSegments, perimeterCoverage, footprintJaccard, volumeMeasure } from './lib/stad3_measure.mjs';
 
 const { STAD3 } = await import('../game/js/landmarks/stad3data.js');
 const { STAD3_VOLUMES } = await import('../game/js/landmarks/stad3volumes.js');
@@ -75,6 +75,7 @@ for (const e of STAD3_ENTRIES) {
 
 // 3. per model en niveau
 const times = [];
+const volRows = [];
 for (const fp of F.HERO_FOOTPRINTS.filter((f) => f.ring)) {
   const e = R.heroEntry(fp.entry);
   const row = STAD3.find((q) => q.id === fp.entry);
@@ -105,6 +106,17 @@ for (const fp of F.HERO_FOOTPRINTS.filter((f) => f.ring)) {
     ok(J >= 0.9, `${tag}: voetafdruk tegen de BAG-omtrek, Jaccard >= 0,9`, J.toFixed(3));
     const cp = coplanarPairs(m.B);
     ok(cp.worst <= 1.0 && cp.area <= 40, `${tag}: z-fight (elk <= 1 m2, samen <= 40 m2)`, `${cp.pairs} paren, ${cp.area.toFixed(1)} m2, grootste ${cp.worst.toFixed(2)} m2`);
+    if (lod === 0 && vol) {
+      // per volume (elk dakniveau uit de AHN-hoogtes): de hoogte van het model binnen 5% van het niveau en de bovenvlakken tegen de polygonen van het niveau (Jaccard >= 0,9)
+      for (const lv of vol.levels) {
+        if (lv.open) continue;
+        const vm = volumeMeasure(row.ring, lv, m.B);
+        if (vm.area < 40) continue; // minder dan 40 m2: een stukje, geen volume
+        ok(Math.abs(vm.medianY - lv.h) <= lv.h * 0.05, `${tag}: volume ${lv.h} m: hoogte van het model ${vm.medianY.toFixed(2)} m binnen 5%`);
+        ok(vm.J >= 0.9, `${tag}: volume ${lv.h} m (${vm.area} m2): Jaccard van het dak tegen het volume >= 0,9`, vm.J.toFixed(3));
+        volRows.push(`${e.id} ${lv.h} m: ${vm.area} m2, dak ${vm.medianY.toFixed(1)} m, Jaccard ${vm.J.toFixed(3)}`);
+      }
+    }
     if (lod === 0 || lod === 1) times.push({ id: e.id, lod, ms: runs[0].ms, warm: Math.min(...runs.map((q) => q.ms)) });
     console.log(`${e.id.padEnd(20)} L${lod} ${String(m.tris).padStart(6)} tri, ${String(m.solids).padStart(5)} massieven, bouw ${runs[0].ms.toFixed(0)} ms (warm ${Math.min(...runs.map((q) => q.ms)).toFixed(0)}), langste stap ${m.maxChunk.toFixed(1)} ms, hoogte ${b.y1.toFixed(1)} m, dekking ${(cov * 100).toFixed(1)}%, Jaccard ${J.toFixed(3)}`);
     ok(runs[0].ms < 600, `${tag}: bouwtijd in node < 600 ms (koud, over plakken verdeeld)`, runs[0].ms.toFixed(0));
@@ -122,6 +134,7 @@ for (const fp of F.HERO_FOOTPRINTS.filter((f) => f.ring)) {
   ok(Math.abs(fy - e.realH) <= e.realH * 0.05, `${e.id}: het verre niveau is even hoog (${fy.toFixed(1)} m)`);
 }
 {
+  for (const r of volRows) console.log('volume', r);
   const tot = times.filter((t) => t.lod === 0).reduce((s, t) => s + t.ms, 0);
   console.log(`bouwtijd niveau 0 van alle ${STAD3.length} samen (koud, node): ${tot.toFixed(0)} ms`);
 }
