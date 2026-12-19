@@ -9,7 +9,7 @@ import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
 import { updatePlaneGear } from './planegear.js';
 import { updateAircraftLights } from './aircraftlights3d.js';
 import { fireAnchor, fireLook } from './aircraftdamage.js';
-import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.js';
+import { camRaycastObject } from './scene/camraycast.js';
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
 import { setSpeechBubbleHost, syncSpeechBubbles } from './scene3d/speechbubbles3d.js'; // #497: de spraakbellen (DOM-billboards)
 import { FLAGS, perfOff } from './devflags.js';
@@ -22,12 +22,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import './lightpatch.js'; // de nachtlichtenpool slaat uitgedoofde lichten over in elke shader (zie daar)
 
 const _camHits = [];
-const _camSphere = new THREE.Sphere();
-const _camRay = new THREE.Ray();
-const _camSphereHit = new THREE.Vector3();
-const _camInv = new THREE.Matrix4();
-const _segA = new THREE.Vector3();
-const _segB = new THREE.Vector3();
 import { buildBuildingMesh, setBuildingMap, setNightFactor, setPartsInUse, ownBuildingModel } from './models3d_buildings.js';
 import { updateDiscoLamp } from './discolight.js';
 import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, updateBrakeLamps, syncPoliceMount, riderSeatFor, attachHelmet, syncRiderHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
@@ -540,53 +534,6 @@ function nearbyCamTargets(px, py) {
   return camTargetList;
 }
 
-// Exact equivalent of camRaycaster.intersectObjects(targets, true)[0].distance
-// that only hands three.js the triangle runs whose (lazily cached, local)
-// bounding box the ray segment actually crosses, instead of every triangle of
-// every building part whose bounding sphere it touches.
-function camRaycastMesh(m, rc) {
-  const g = m.geometry;
-  if (m.material === undefined) return;
-  if (m.isInstancedMesh || m.isSkinnedMesh || g.morphAttributes.position) { m.raycast(rc, _camHits); return; }
-  // three.js's own bounding-sphere rejection, done once instead of per chunk
-  if (g.boundingSphere === null) g.computeBoundingSphere();
-  _camSphere.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
-  _camRay.copy(rc.ray).recast(rc.near);
-  if (_camSphere.containsPoint(_camRay.origin) === false) {
-    if (_camRay.intersectSphere(_camSphere, _camSphereHit) === null) return;
-    if (_camRay.origin.distanceToSquared(_camSphereHit) > (rc.far - rc.near) ** 2) return;
-  }
-  const c = rayChunks(g);
-  if (c.n < 3) { m.raycast(rc, _camHits); return; }
-  _camInv.copy(m.matrixWorld).invert();
-  _segA.copy(rc.ray.origin).addScaledVector(rc.ray.direction, rc.near).applyMatrix4(_camInv);
-  _segB.copy(rc.ray.origin).addScaledVector(rc.ray.direction, rc.far).applyMatrix4(_camInv);
-  const dr = g.drawRange, start = dr.start, count = dr.count;
-  try {
-    for (let k = 0; k < c.n; k++) {
-      if (!segmentHitsChunk(c.boxes, k * 6, _segA.x, _segA.y, _segA.z, _segB.x, _segB.y, _segB.z)) continue;
-      const lo = Math.max(k * RAY_CHUNK_TRIS * 3, start);
-      const hi = Math.min(Math.min(c.triCount, (k + 1) * RAY_CHUNK_TRIS) * 3, start + count);
-      if (hi <= lo) continue;
-      dr.start = lo;
-      dr.count = hi - lo;
-      m.raycast(rc, _camHits);
-    }
-  } finally {
-    dr.start = start;
-    dr.count = count;
-  }
-}
-
-function camRaycastObject(o, rc) {
-  if (o.layers.test(rc.layers)) {
-    if (o.isMesh) camRaycastMesh(o, rc);
-    else o.raycast(rc, _camHits);
-  }
-  const ch = o.children;
-  for (let i = 0; i < ch.length; i++) camRaycastObject(ch[i], rc);
-}
-
 // de laagste camerahoogte voor een zwemmer op (x, z): laag boven open water, op straathoogte boven land en vlak bij een kade (swimcam.js)
 function swimFloorAt(map, x, z, w, dive = 0) {
   const clearance = waterClearance(map, x, z, 4);
@@ -595,7 +542,7 @@ function swimFloorAt(map, x, z, w, dive = 0) {
 }
 function camNearestHit(targets) {
   _camHits.length = 0;
-  for (let i = 0; i < targets.length; i++) camRaycastObject(targets[i], camRaycaster);
+  for (let i = 0; i < targets.length; i++) camRaycastObject(targets[i], camRaycaster, _camHits);
   let best = null;
   for (let i = 0; i < _camHits.length; i++) if (best === null || _camHits[i].distance < best) best = _camHits[i].distance;
   return best;

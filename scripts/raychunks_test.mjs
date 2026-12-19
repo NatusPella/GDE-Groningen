@@ -60,8 +60,9 @@ t('#497: segmentHitsChunk ziet door, langs en buiten de doos', () => {
 });
 
 t('#497: scene3d.js gebruikt de module en heeft geen tweede kopie', () => {
-  const s = bron('scene3d.js');
-  assert.match(s, /from '\.\/scene\/raychunks\.js'/);
+  const s = bron('scene3d.js') + bron('scene/camraycast.js');   // de raycast zelf staat in scene/camraycast.js (onder de regelgrens van scene3d.js)
+  assert.match(bron('scene/camraycast.js'), /from '\.\/raychunks\.js'/);
+  assert.match(bron('scene3d.js'), /from '\.\/scene\/camraycast\.js'/);
   assert.match(s, /segmentHitsChunk\(c\.boxes, k \* 6, _segA\.x, _segA\.y, _segA\.z, _segB\.x, _segB\.y, _segB\.z\)/);
   assert.doesNotMatch(s, /function rayChunks\(/);
   assert.doesNotMatch(s, /function segmentHitsChunk\(/);
@@ -69,7 +70,7 @@ t('#497: scene3d.js gebruikt de module en heeft geen tweede kopie', () => {
   // De doesNotMatch-checks hierboven bewaken dat de ray-chunkcode niet terugkeert;
   // de regelteller is een groeigrens. De oude grens (4230) liet op de basis maar
   // ~90 regels marge en de bugfixronde #748-#796 voegde er ~77 toe, dus ruimer.
-  assert.ok(s.split('\n').length < 4700, 'scene3d.js is korter dan 4700 regels');
+  assert.ok(bron('scene3d.js').split('\n').length < 4700, 'scene3d.js is korter dan 4700 regels');
 });
 
 console.log(`raychunks_test: ${n - fails}/${n} ok`);
