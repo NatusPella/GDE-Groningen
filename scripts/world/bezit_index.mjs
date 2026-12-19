@@ -14,6 +14,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import * as G from '../../game/js/gdt.js';
+import { readBrp, decodeBrp, brpIndex, samplePoints, cropOfParcel, LOOKS } from './brp_gewas.mjs';
 
 export const BEZIT_INDEX_VERSION = 1;
 export const PARCEL_FILE = 'bezit-percelen.json';
@@ -233,9 +234,32 @@ export function accessOf(p, roadCar, roadPad) {
   return accessClass(wegD, padD);
 }
 
-// Het indexbestand: rijen [id, x, y, ha100 (0,01 ha), soort, toegang, ankerx, ankery].
+// Het indexbestand: rijen [id, x, y, ha100 (0,01 ha), soort, toegang, ankerx, ankery, gewas?]. Het negende veld is de index in CROPS
+// (het echte gewas uit de BRP, brp_gewas.mjs) en staat er alleen als de wereldbouw de BRP had en het perceel erop viel.
+export const CROPS = [...LOOKS, 'overig'];
 export function parcelRows(parcels) {
-  return parcels.map((p) => [p.id, p.pt[0], p.pt[1], Math.max(1, Math.round(p.m2 / 100)), USE_TO_KIND[p.use], ACCESS.indexOf(p.access || 'geen'), p.anchor[0], p.anchor[1]]);
+  return parcels.map((p) => {
+    const row = [p.id, p.pt[0], p.pt[1], Math.max(1, Math.round(p.m2 / 100)), USE_TO_KIND[p.use], ACCESS.indexOf(p.access || 'geen'), p.anchor[0], p.anchor[1]];
+    if (p.crop) row.push(CROPS.indexOf(p.crop));
+    return row;
+  });
+}
+
+// Het echte gewas per perceel (BRP): steekproefpunten over alle stukken, naar oppervlak verdeeld (minstens 4 per stuk). Zet p.crop
+// ('overig' als de BRP er iets heeft dat het spel niet tekent) en geeft de telling per gewas.
+export function assignCrops(parcels, index) {
+  const stats = { matched: 0, none: 0, byCrop: {}, haByCrop: {} };
+  for (const p of parcels) {
+    const samples = [];
+    for (const pc of p.pieces) samples.push(...samplePoints(pc.pts, Math.max(4, Math.round(36 * polyArea(pc.pts) / Math.max(1, p.m2)))));
+    const c = cropOfParcel(index, null, samples);
+    if (!c) { stats.none++; continue; }
+    p.crop = c.look || 'overig';
+    stats.matched++;
+    stats.byCrop[p.crop] = (stats.byCrop[p.crop] || 0) + 1;
+    stats.haByCrop[p.crop] = Math.round(((stats.haByCrop[p.crop] || 0) + p.m2 / 10000) * 10) / 10;
+  }
+  return stats;
 }
 
 // ---- de getekende grenslijn (#1100): een vereenvoudigde omtrek per perceel, apart en lui geladen ----
@@ -320,11 +344,12 @@ export function shapeRows(parcels, { minHa = SHAPE_MIN_HA, tolerance = SHAPE_TOL
   return rows;
 }
 
-export function buildBezitIndex(worldDir) {
+export function buildBezitIndex(worldDir, { brp = readBrp() } = {}) {
   const w = readWorld(worldDir);
   const built = buildParcels(w.pieces);
   const m = mergeSmall(built.parcels);
   for (const p of m.parcels) p.access = accessOf(p, w.roadCar, w.roadPad);
+  const crops = brp ? { year: brp.year || null, ...assignCrops(m.parcels, brpIndex(decodeBrp(brp))) } : null;
   m.parcels.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const types = [...new Set(w.buildings.map((b) => b.type))].sort();
   // de woonplaatsen voor de namen en de klantenpot (alleen dorpen, steden en gehuchten, met de plek): [naam, x, y]
@@ -336,7 +361,7 @@ export function buildBezitIndex(worldDir) {
   const places = places0.map((p, i) => [...p, placesRaw[i].kind === 'city' && houses[i] < 100 ? CITY_HOMES_ESTIMATE : houses[i]]);
   const bs = w.buildings.sort((a, b) => a.osm - b.osm);
   return {
-    percelen: { v: BEZIT_INDEX_VERSION, kinds: KINDS, access: ACCESS, places, rows: parcelRows(m.parcels), stats: { pieces: w.pieces.length, joins: built.joins, duplicates: built.duplicates, merged: m.merged, tiles: w.tiles, homes: w.homes.length } },
+    percelen: { v: BEZIT_INDEX_VERSION, kinds: KINDS, access: ACCESS, ...(crops ? { crops: CROPS, cropSource: `BRP ${crops.year || ''}`.trim() } : {}), places, rows: parcelRows(m.parcels), stats: { pieces: w.pieces.length, joins: built.joins, duplicates: built.duplicates, merged: m.merged, tiles: w.tiles, homes: w.homes.length, ...(crops ? { crops } : {}) } },
     panden: { v: BEZIT_INDEX_VERSION, types, rows: bs.map((b) => [b.osm, b.x, b.y, b.m2, types.indexOf(b.type), b.h, b.landmark]) },
     vormen: { v: SHAPE_VERSION, step: SHAPE_STEP, tol: SHAPE_TOLERANCE, rows: shapeRows(m.parcels) },
   };
