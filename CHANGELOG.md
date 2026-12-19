@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).
 - Besturing (#1616): bij Toetsen herbinden staat naast Rechterhand en Linkerhand nu ook een knop AZERTY (vooruit op Z, links op Q); per speler en lokaal, de oude toetsen schuiven naar de vrijgekomen plek (nog niet in beeld bekeken).
 - Wegwijzer-paddenstoelen (#1694): langs doorgaande wegen buiten de bebouwing staat soms een wit-rode paddenstoel met gele plaatsnaamvelden, zonder merk of embleem (nog niet in beeld bekeken).

@@ -33,5 +33,11 @@ ok(m.aria === '1 ster: Een getuige heeft de politie gebeld: je stal een fiets', 
 ok(wantedWhyModel(0, 0, null).aria === 'Niet gezocht', 'aria zonder ster');
 ok(wantedWhyModel(3, 0, 'pedHit').aria.startsWith('3 sterren: '), 'meervoud');
 
+// #1675: het icoon staat op de statuskaart van de HUD
+{
+  const { readFileSync } = await import('node:fs');
+  const hud = readFileSync(new URL('../game/js/hud_panel.js', import.meta.url), 'utf8');
+  ok(/whyIcoon\(world\.stats\.lastWantedWhy\)/.test(hud) && /hw-why/.test(hud), 'hud_panel.js tekent het waarom naast de statuskaart');
+}
 console.log(fails ? `wantedwhyicon_test: ${fails} fout(en) van ${n}` : `wantedwhyicon_test: ok (${n} controles)`);
 process.exit(fails ? 1 : 0);

@@ -8,6 +8,7 @@ import { iconInner, icoon } from './icons.js';
 import { emblemSvg } from './channelemblems.js';
 import { wantedPhase, wantedStatus, wantedAnnounce } from './wantedstate.js';
 import { levelOf, cooldownOf, zoekBalkVulling, zoekTeller } from './wantedlevels.js';
+import { whyIcoon } from './wantedwhyicon.js'; // #1675: het waarom van de laatste ster als icoon op de statuskaart
 import { telStap, bewegingUit, MI } from './microinteractions.js';
 import { tikGetal } from './dsmicro.js'; // DS3: het geldgetal tikt even bij geld binnen (ds-micro.css, .ds-m-tik)
 import { moneyLabel, moneyNeedsUpdate, weaponAmmoText } from './hudmoney.js';
@@ -218,7 +219,7 @@ export function initHud(world) {
   topRight.className = 'hud-top-right';
   topRight.innerHTML =
     '<div class="hud-clock" role="timer" aria-label="Tijd in het spel"><span class="hud-special" hidden></span><span class="hud-date"></span><b class="hud-time"></b></div>' +
-    '<div class="hud-wanted" role="img" hidden><div class="hw-status"><b class="hw-tekst"></b><div class="hud-search" hidden><i role="img" aria-label="Zoekgebied"><i></i></i></div></div></div>' +
+    '<div class="hud-wanted" role="img" hidden><div class="hw-status"><span class="hw-why" hidden></span><b class="hw-tekst"></b><div class="hud-search" hidden><i role="img" aria-label="Zoekgebied"><i></i></i></div></div></div>' +
     '<div class="hud-moneyrow"><span class="hud-money-delta"></span><span class="hud-money ds-m-tik"></span></div>' +
     '<div class="hud-weapon"></div>';
   root.appendChild(topRight);
@@ -439,6 +440,7 @@ export function initHud(world) {
     wanted: topRight.querySelector('.hud-wanted'),
     wantedStars: mmSterren,
     wantedText: topRight.querySelector('.hw-tekst'),
+    wantedWhy: topRight.querySelector('.hw-why'),
     search: topRight.querySelector('.hud-search'),
     searchBar: topRight.querySelector('.hud-search i i'),
     clock: topRight.querySelector('.hud-clock'),
@@ -1389,7 +1391,8 @@ function updateWanted(world) {
     if (els.searchBar.style.width !== w) els.searchBar.style.width = w;
   }
   els.search.hidden = !(searching && world.wanted > 0);
-  const key = ster + (searching ? 's' : '');
+  const why = ster > 0 && world.stats ? whyIcoon(world.stats.lastWantedWhy) : null; // #1675: eigen laatste ster, lokaal per speler
+  const key = ster + (searching ? 's' : '') + (why ? why.groep : '');
   els.mmWrap.classList.toggle('wanted', ster > 0);
   els.mmWrap.classList.toggle('chase', ster > 0 && !searching); // #1080: de rand pulseert rustig, alleen tijdens de achtervolging
   if (key === wantedKey) return;
@@ -1402,6 +1405,9 @@ function updateWanted(world) {
   els.wantedStars.hidden = ster === 0; // #1175: de sterren op de minimap ook niet bij 0
   els.wantedStars.dataset.n = sterTeken(ster, { vormen: true }); // 21-11: het cijfer bij de sterren, alleen zichtbaar met Vormen bij kleur (a11y.css .vormen-extra)
   els.wantedText.textContent = wantedStatus(ster, phase);
+  els.wantedWhy.hidden = !why;
+  els.wantedWhy.innerHTML = why ? icoon(why.icoon, { maat: 's', cls: 'hw-why-ic' }) : '';
+  els.wantedWhy.title = why ? why.label : ''; // het icoon is decoratief; de volle zin staat al in de aria-label van de kaart
   stars.forEach((st, i) => st.classList.toggle('on', i < ster));
   // misdruk alleen bij verandering: de klasse gaat na 1,4 s weer weg (#993)
   els.wantedStars.classList.add('changed');
