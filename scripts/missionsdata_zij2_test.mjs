@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { buildZij2Defs, ZIJ2_DEFS, ZIJ2_PLEKKEN } from '../game/js/missionsdata_zij2.js';
 import { ZIJ_DEFS } from '../game/js/missionsdata_zij.js';
+import { ZIJ_GEBIED2_DEFS } from '../game/js/missionsdata_zij_gebied2.js';
 
 let n = 0, bad = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${m}${info ? ` (${info})` : ''}`); } };
@@ -43,6 +44,6 @@ ok(/buildZij2Defs\(\{ map, walk \}\)/.test(mis) && mis.indexOf('buildZijDefs({ m
 const ic = fs.readFileSync(new URL('../game/js/missionicons.js', import.meta.url), 'utf8');
 const blok = ic.slice(ic.indexOf('const ZIJ_ICONS'), ic.indexOf('const ZIJ_IDS'));
 const ids = [...blok.matchAll(/^  ([a-z]+): \{/gm)].map((x) => x[1]);
-ok(ids.join() === [...ZIJ_DEFS, ...ZIJ2_DEFS].join(), 'missionicons heeft een icoon per zijmissie, in dezelfde volgorde', ids.join());
+ok(ids.join() === [...ZIJ_DEFS, ...ZIJ2_DEFS, ...ZIJ_GEBIED2_DEFS].join(), 'missionicons heeft een icoon per zijmissie, in dezelfde volgorde', ids.join());
 console.log(bad ? `${bad} van ${n} mislukt` : `missionsdata_zij2_test: ${n} controles ok`);
 process.exit(bad ? 1 : 0);
