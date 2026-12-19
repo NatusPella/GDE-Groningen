@@ -190,7 +190,7 @@ function tube(B, rings, want, { capTop = false, capBottom = false, flip = false,
 
 // ------------------------------------------------------------------------------------------------ gedeelde stukken van een kledingstuk
 // Opties per niveau
-const LV = (level) => (level < 0 ? { nT: 6, nA: 5, nL: 5, step: 0.25, level: 0 } : { nT: level ? 12 : 8, nA: level ? 8 : 6, nL: level ? 8 : 6, step: level ? 0.085 : 0.15, level });
+const LV = (level) => (level < -1 ? { nT: 5, nA: 4, nL: 4, step: 0.34, level: 0 } : level < 0 ? { nT: 6, nA: 5, nL: 5, step: 0.25, level: 0 } : { nT: level ? 12 : 8, nA: level ? 8 : 6, nL: level ? 8 : 6, step: level ? 0.085 : 0.15, level });
 
 // De romp als veld: doorsneden op een vaste rij hoogtes (elke 4 cm), per aantal zijden één keer genomen en per ctx bewaard. Elk romp-kledingstuk leest er
 // door lineaire menging uit, dus een jas en het hemd eronder verschillen overal precies hun ease (anders prikt de laag eronder door op een bult).

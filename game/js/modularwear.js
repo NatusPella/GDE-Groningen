@@ -468,7 +468,7 @@ function kledingvolume(ctx, p) {
   const B = builder();
   B.bone2 = []; B.w2 = [];
   for (const piece of (p && p.pieces) || []) {
-    const g = buildVolume(piece[0], ctx, piece[1] || {}, p.level < 0 ? -1 : p.level === 0 ? 0 : 1);
+    const g = buildVolume(piece[0], ctx, piece[1] || {}, p.level < -1 ? -2 : p.level < 0 ? -1 : p.level === 0 ? 0 : 1);
     if (!g) continue;
     const base = B.pos.length / 3;
     for (let i = 0; i < g.pos.length; i++) B.pos.push(g.pos[i]);
@@ -478,7 +478,7 @@ function kledingvolume(ctx, p) {
   return B;
 }
 
-function basislaag(ctx, p) { return kledingvolume(ctx, { pieces: [['basis', p || {}]], level: p && p.level < 0 ? -1 : p && p.level === 0 ? 0 : 1 }); }
+function basislaag(ctx, p) { return kledingvolume(ctx, { pieces: [['basis', p || {}]], level: p && p.level < -1 ? -2 : p && p.level < 0 ? -1 : p && p.level === 0 ? 0 : 1 }); }
 const BUILDERS = { basislaag, kledingvolume, outfitdetail, ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
 export function buildWear(id, ctx, params = null) {
   const f = BUILDERS[id];
