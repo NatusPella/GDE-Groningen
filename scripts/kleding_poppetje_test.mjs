@@ -130,7 +130,7 @@ const CODE_E = await import(pathToFileURL(path.join(TMP, 'poppetje', 'code.js'))
   }
   // de volledige code van de pagina, met beide exemplaren van de modules
   const S = BUILD.defaultState();
-  S.female = true; S.old = true; S.skin = CODE.TONES[6]; S.seed = 17; S.mood = 'vrolijk'; S.height = 1.04; S.body = 'breed'; S.hairStyle = 'bob'; S.hairColor = 'groen';
+  S.female = true; S.age = 'bejaard'; S.skin = CODE.TONES[6]; S.seed = 17; S.mood = 'vrolijk'; S.height = 1.04; S.body = 'breed'; S.hairStyle = 'bob'; S.hairColor = 'groen';
   S.worn = { top: 'hoodie.bordeaux', outer: 'regenjas.mosterd', bottom: 'jeans.jeans', shoes: 'laarzen.cognac', hat: `mutsje.${R.D.ITEM_BY_ID.mutsje.colors[0]}`, back: 'rugzak.zwart' };
   const GR = { C: R.C, CH: R.CH, M: R.M }, GE = { C: E.C, CH: E.CH, M: E.M };
   const full = CODE.fullCode(GR, S);
@@ -138,7 +138,7 @@ const CODE_E = await import(pathToFileURL(path.join(TMP, 'poppetje', 'code.js'))
   const back = CODE.decodeAny(GE, full), back2 = CODE.decodeAny(GR, CODE_E.fullCode(GE, S));
   ok(back.ok && back2.ok, 'de volledige code is te lezen');
   eq(back.patch, back2.patch, 'dezelfde patch uit beide richtingen');
-  eq(back.patch, { female: true, old: true, skin: CODE.TONES[6], seed: 17, mood: 'vrolijk', height: 1.04, hairStyle: 'bob', hairColor: 'groen', body: 'breed' }, 'de rondreis geeft dezelfde kleding en uiterlijk terug');
+  eq(back.patch, { female: true, age: 'bejaard', skin: CODE.TONES[6], seed: 17, mood: 'vrolijk', height: 1.04, hairStyle: 'bob', hairColor: 'groen', body: 'breed' }, 'de rondreis geeft dezelfde kleding en uiterlijk terug');
   eq(back.worn, S.worn, 'de rondreis geeft dezelfde stukken terug');
   eq(CODE.decodeAny(GR, CODE.outfitCode(GR, S)).worn, S.worn, 'de outfit-code alleen geeft ook dezelfde stukken terug');
   ok(!CODE.decodeAny(GR, 'onzin').ok && !CODE.decodeAny(GR, 'p1.x').ok, 'onzin wordt geweigerd');
@@ -150,7 +150,7 @@ const THREE = await import('three');
 const RIGS = {};
 for (const r of ['man', 'vrouw']) RIGS[r] = R.M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 const MP = await import('../game/js/models3d_people.js'), FB = await import('../game/js/footballpose.js'), FB3 = await import('../game/js/footballpose3d.js');
-const GAME = { THREE, M: R.M, ML: R.ML, C: R.C, D: R.D, CH: R.CH, A: R.A, MP, F: FB, F3: FB3, SW: await import('../game/js/swimcam.js') };
+const GAME = { LF: await import('../game/js/leeftijd.js'), THREE, M: R.M, ML: R.ML, C: R.C, D: R.D, CH: R.CH, A: R.A, MP, F: FB, F3: FB3, SW: await import('../game/js/swimcam.js') };
 {
   const t0 = Date.now();
   let built = 0, tris = 0;
@@ -189,6 +189,26 @@ const GAME = { THREE, M: R.M, ML: R.ML, C: R.C, D: R.D, CH: R.CH, A: R.A, MP, F:
   const all = GAME.M.modularLodLevels(BUILD.buildPerson(GAME, S, RIGS)).length;
   ok(all >= 3, 'minstens drie niveaus');
   console.log(`verbergen: ${met} tegen ${zonder} driehoeken zonder; ${n} rekwisieten bouwen; ${all} niveaus van detail`);
+}
+
+// leeftijden: elke categorie bouwt zonder NaN, de oude codes (v, o) blijven kloppen, en de categorie verandert het figuur
+{
+  const GR = { C: R.C, CH: R.CH, M: R.M }, tr = {};
+  for (const cat of ['student', 'volwassen', 'bejaard']) for (const female of [false, true]) {
+    const S = BUILD.defaultState(); S.female = female; BUILD.applyAge(GAME, S, cat);
+    const g = BUILD.buildPerson(GAME, S, RIGS);
+    for (const x of g.userData.body.geometry.attributes.position.array) if (!Number.isFinite(x)) assert.fail('NaN bij ' + cat);
+    ok(Number.isFinite(g.scale.y) && g.scale.y > 0.8, 'schaal ' + cat);
+    tr[cat + female] = g.scale.y; checks++;
+    const code = CODE.fullCode(GR, S), back = CODE.decodeAny(GR, code);
+    eq(back.patch.age, cat, 'leeftijd in de code ' + cat);
+    eq(BUILD.buildPerson(GAME, S, RIGS).userData.body.geometry.index.count, g.userData.body.geometry.index.count, 'deterministisch ' + cat);
+  }
+  ok(tr.studentfalse !== tr.volwassenfalse || tr.bejaardfalse !== tr.volwassenfalse, 'de categorie verandert de lengte');
+  eq(CODE.decodeAny(GR, 'p1.mo.3.5.0.100.' + CODE.outfitCode(GR, BUILD.defaultState())).patch.age, 'bejaard', 'oude code o = bejaard');
+  eq(CODE.decodeAny(GR, 'p1.mv.3.5.0.100.' + CODE.outfitCode(GR, BUILD.defaultState())).patch.age, 'volwassen', 'oude code v = volwassen');
+  const S2 = BUILD.defaultState(); BUILD.applyAge(GAME, S2, 'bejaard'); ok(['grijs', 'platina', 'naturel', 'zwart', 'bruin', 'blond', 'ros'].includes(S2.hairColor), 'haarkleur bejaarde');
+  console.log('leeftijden: student, volwassen, bejaard bouwen op man en vrouw zonder NaN');
 }
 
 // ---- 7. de animatielijst is die van het spel ------------------------------------------------------------------------------------------------------
@@ -241,18 +261,24 @@ const attackClips = ['aim', 'shoot', 'jab', 'cross'];
     const S = BUILD.defaultState();
     S.female = female; S.worn = female ? { top: 'blouse.turquoise', bottom: 'rok.zand', shoes: 'instappers.cognac', outer: 'colbert.marine', hat: 'zonnehoed.creme' } : { top: 'overhemd.wit', outer: 'brandweerjas.felrood', bottom: 'brandweerbroek.zwart', shoes: 'laarzen.donkerbruin', hat: 'brandweerhelm.felrood' };
     const m = BUILD.buildPerson(GAME, S, RIGS);
-    const g = m.userData.body.geometry, nv = g.attributes.position.count, I = g.index.array, start = nv - g.userData.wearVerts;
-    const restPos = (out) => { for (let i = start; i < nv; i++) { v.fromBufferAttribute(g.attributes.position, i); m.userData.body.applyBoneTransform(i, v); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; } };
-    m.updateMatrixWorld(true);
-    const rest = new Float32Array(nv * 3); restPos(rest);
-    const edges = [], l0 = [];
-    for (let k = 0; k < I.length; k += 3) { if (I[k] < start || I[k + 1] < start || I[k + 2] < start) continue; for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { edges.push([I[k + a], I[k + b]]); l0.push(Math.hypot(rest[I[k + a] * 3] - rest[I[k + b] * 3], rest[I[k + a] * 3 + 1] - rest[I[k + b] * 3 + 1], rest[I[k + a] * 3 + 2] - rest[I[k + b] * 3 + 2])); } }
-    const pos = new Float32Array(nv * 3);
+    // de meetgegevens horen bij een geometrie; een wapen in de hand wisselt de geometrie (gesloten hand), dan wordt opnieuw in rust gemeten
+    let cur = null;
+    const mk = () => {
+      driver.reset(m, ANIM.ANIMS[0]); m.updateMatrixWorld(true);
+      const g = m.userData.body.geometry, nv = g.attributes.position.count, I = g.index.array, start = nv - g.userData.wearVerts;
+      const restPos = (out) => { for (let i = start; i < nv; i++) { v.fromBufferAttribute(g.attributes.position, i); m.userData.body.applyBoneTransform(i, v); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; } };
+      const rest = new Float32Array(nv * 3); restPos(rest);
+      const edges = [], l0 = [];
+      for (let k = 0; k < I.length; k += 3) { if (I[k] < start || I[k + 1] < start || I[k + 2] < start) continue; for (const [a2, b2] of [[0, 1], [1, 2], [2, 0]]) { edges.push([I[k + a2], I[k + b2]]); l0.push(Math.hypot(rest[I[k + a2] * 3] - rest[I[k + b2] * 3], rest[I[k + a2] * 3 + 1] - rest[I[k + b2] * 3 + 1], rest[I[k + a2] * 3 + 2] - rest[I[k + b2] * 3 + 2])); } }
+      return { g, nv, start, restPos, edges, l0, pos: new Float32Array(nv * 3) };
+    };
+    cur = mk();
+    const ensure = () => { if (m.userData.body.geometry !== cur.g) cur = mk(); };
     for (const e of ANIM.ANIMS) {
       let rek = 0;
       for (const f of [0, 0.34, 0.67, 1]) {
-        driver.pose(m, e, e.dur * f);
-        restPos(pos);
+        driver.pose(m, e, e.dur * f); ensure(); driver.pose(m, e, e.dur * f);
+        const { nv, start, edges, l0, pos } = cur; cur.restPos(pos);
         for (let i = start * 3; i < nv * 3; i++) if (!Number.isFinite(pos[i])) assert.fail(`${e.id}: NaN in de kleding op t=${f}`);
         edges.forEach(([a, b], k) => { if (l0[k] > 0.004) rek = Math.max(rek, Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]) / l0[k]); });
         for (const b of m.userData.qBones) for (const x of b.matrixWorld.elements) if (!Number.isFinite(x)) assert.fail(`${e.id}: NaN in een bot`);
@@ -266,7 +292,7 @@ const attackClips = ['aim', 'shoot', 'jab', 'cross'];
       ok(e.dur > 0 && e.nl, `combinatie ${bk}/${uk}`);
       let rek = 0;
       for (const t of [0.3, 1.1, 2.0]) {
-        driver.pose(m, e, t); restPos(pos);
+        driver.pose(m, e, t); ensure(); driver.pose(m, e, t); const { nv, start, edges, l0, pos } = cur; cur.restPos(pos);
         for (let i = start * 3; i < nv * 3; i++) if (!Number.isFinite(pos[i])) assert.fail(`combinatie ${bk}/${uk}: NaN`);
         edges.forEach(([a2, b2], k) => { if (l0[k] > 0.004) rek = Math.max(rek, Math.hypot(pos[a2 * 3] - pos[b2 * 3], pos[a2 * 3 + 1] - pos[b2 * 3 + 1], pos[a2 * 3 + 2] - pos[b2 * 3 + 2]) / l0[k]); });
       }

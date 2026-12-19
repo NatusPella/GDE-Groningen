@@ -23,6 +23,8 @@ import * as PM from 'gde/propmodels3d.js';
 import * as PR from 'gde/propregister.js';
 import * as V from 'gde/kledingvolume.js';
 import * as SW from 'gde/swimcam.js';
+import * as LF from 'gde/leeftijd.js';
+import * as LK from 'gde/leeftijdkleding.js';
 import * as SHOP from 'gde/shopdata.js';
 import * as PV from 'gde/garagepics.js';
 
@@ -56,7 +58,7 @@ const store = (() => {
 // ---- toestand --------------------------------------------------------------------------------------------------------------------------------------
 const TONES = CODE.TONES;
 const S = {
-  female: false, old: false, body: 'gemiddeld', height: 1, skin: TONES[3], seed: 5, mood: 'neutraal',
+  female: false, age: 'volwassen', body: 'gemiddeld', height: 1, skin: TONES[3], seed: 5, mood: 'neutraal',
   hairStyle: 'short', hairColor: 'naturel',
   worn: { top: 'tshirt.wit', bottom: 'jeans.jeans', shoes: 'gympen.wit' },
   extras: { number: 0, sponsor: false },
@@ -96,7 +98,7 @@ function showProps(e) {
   if (e && e.water) { waterMesh = new THREE.Mesh(new THREE.CircleGeometry(2.3, 48), new THREE.MeshBasicMaterial({ color: 0x2f6fa8, transparent: true, opacity: 0.45, depthWrite: false })); waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.y = 0.01; propsGroup.add(waterMesh); }
   G.seatTop = SEAT_PROPS[S.seatProp][1]; if (e && e.kind === 'vehicle') return; if (seatMesh) { propsGroup.remove(seatMesh); seatMesh = null; } if (e && e.seat) { seatMesh = S.seatProp === 'stoel' ? buildChair() : new THREE.Mesh(PM.propGeometry(PR.PROP_REGISTER[S.seatProp].bouwer), PROP_MAT); if (S.seatProp !== 'stoel') seatMesh.position.x = -0.05; propsGroup.add(seatMesh); } }
 
-const G = { THREE, M, A, ML, C, D, CH, MP, F, F3, SW };
+const G = { THREE, M, A, ML, C, D, CH, MP, F, F3, SW, LF };
 const driver = ANIM.makeDriver(G);
 
 // ---- de mens bouwen (met de echte spelcode) --------------------------------------------------------------------------------------------------
@@ -268,7 +270,8 @@ function swatches(list, current, onpick) { return h('div', { class: 'sw' }, ...l
 function panelBase() {
   return [
     row('Geslacht', seg([[false, 'Man'], [true, 'Vrouw']], S.female, (v) => { S.female = v; rebuild(); })),
-    row('Leeftijd', seg([[false, 'Volwassen'], [true, 'Oud']], S.old, (v) => { S.old = v; rebuild(); })),
+    row('Leeftijd', seg([['student', 'Student (18-27)'], ['volwassen', 'Volwassene (28-64)'], ['bejaard', 'Bejaarde (65+)']], S.age, (v) => { BUILD.applyAge(G, S, v); rebuild(); })),
+    h('p', { class: 'klein' }, 'Lengte, haar (grijs, wit of kaal bij een bejaarde), bril en hoed volgen leeftijd.js van het spel; de bejaarde loopt gebogen. Geen minderjarigen. Stok en rollator staan er nog niet bij: het figuur kent ze nog niet (look.prop bestaat niet).'),
     row('Lichaamsvorm', seg(CH.BODY_IDS.map((id) => [id, CH.BODY_TYPES[id].label]), S.body, (v) => { S.body = v; rebuild(); })),
     row('Lengte', h('input', { type: 'range', min: 92, max: 108, value: Math.round(S.height * 100), oninput: (e) => { S.height = +e.target.value / 100; $('hv').textContent = Math.round(S.height * 100) + '%'; rebuild(); } }), h('span', { id: 'hv', class: 'klein' }, Math.round(S.height * 100) + '%')),
     row('Huidskleur', swatches(TONES.map((c, i) => [c, c, 'Tint ' + (i + 1)]), S.skin, (v) => { S.skin = v; rebuild(); })),
@@ -286,6 +289,7 @@ const SLOT_GROUPS = [['Hoofd en gezicht', ['hat', 'glasses', 'face']], ['Hals en
 const RAR = { g: '', b: ' (bijzonder)', z: ' (zeldzaam)', u: ' (uniek)' };
 function itemNote(it) {
   const bits = [`€${it.price}`];
+  if (it.advies) bits.push('advies ' + S.age + ': ' + (LK.adviesGewicht(it, S.age) >= 0.5 ? 'past goed' : 'zelden'));
   if (it.npc) bits.push('alleen voor figuranten, niet te koop');
   else if (it.colors.some((c) => REWARD_PIECES.has(`${it.id}.${c}`))) bits.push('beloning voor verzamelen');
   if (it.rarity !== 'g') bits.push(D.RARITY[it.rarity].label.toLowerCase());

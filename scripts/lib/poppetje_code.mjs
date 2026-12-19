@@ -5,6 +5,8 @@
 // de acht huidtinten van het spel (modularlooks.js TONES), als palet van de pagina
 export const TONES = [0xf1cfae, 0xe8c09a, 0xe0b48a, 0xd9a47a, 0xcb946a, 0xb07c54, 0x8f5f3e, 0x6e4a32];
 
+// leeftijd in de code: s student, v volwassene, o bejaarde (de oude codes kenden alleen v en o: ze blijven kloppen)
+export const AGE_CHAR = { student: 's', volwassen: 'v', bejaard: 'o' }, CHAR_AGE = { s: 'student', v: 'volwassen', o: 'bejaard' };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // De kleding van de pagina (slot -> stuk, plus haar en lichaam) als worn-lijst zoals het spel hem kent.
@@ -19,7 +21,7 @@ export const outfitCode = (G, S) => G.C.encodeOutfit(wornOf(S));
 // 'p1.<m|v><v|o>.<huid>.<zaad>.<gezicht>.<lengte>.<outfit-code>'
 export function fullCode(G, S) {
   const ti = TONES.indexOf(S.skin);
-  return `p1.${S.female ? 'v' : 'm'}${S.old ? 'o' : 'v'}.${ti >= 0 ? ti : S.skin.toString(36)}.${S.seed.toString(36)}.${Math.max(0, G.M.MOODS.indexOf(S.mood)).toString(36)}.${Math.round(S.height * 100)}.${outfitCode(G, S)}`;
+  return `p1.${S.female ? 'v' : 'm'}${AGE_CHAR[S.age] || 'v'}.${ti >= 0 ? ti : S.skin.toString(36)}.${S.seed.toString(36)}.${Math.max(0, G.M.MOODS.indexOf(S.mood)).toString(36)}.${Math.round(S.height * 100)}.${outfitCode(G, S)}`;
 }
 
 // Leest een outfit-code (k3...) of een volledige code (p1...). Geeft { ok, patch, worn } met patch = de velden van de toestand die de code zet, of { ok: false, error }.
@@ -30,7 +32,7 @@ export function decodeAny(G, text) {
   if (text.startsWith('p1.')) {
     const parts = text.split('.');
     if (parts.length < 7 || parts[1].length < 2) return { ok: false, error: 'Onbekende code' };
-    patch.female = parts[1][0] === 'v'; patch.old = parts[1][1] === 'o';
+    patch.female = parts[1][0] === 'v'; patch.age = CHAR_AGE[parts[1][1]] || 'volwassen';
     const sk = parts[2];
     patch.skin = /^\d$/.test(sk) && TONES[+sk] ? TONES[+sk] : parseInt(sk, 36) || TONES[3];
     patch.seed = clamp(parseInt(parts[3], 36) || 5, 1, 99);
