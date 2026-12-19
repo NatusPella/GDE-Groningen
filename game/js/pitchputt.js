@@ -29,6 +29,7 @@ import {
   GREEN_R, CUP_R, MAX_OVER_PAR, PITCH_MAX, MEDAL_REL,
 } from './puttinglogic.js';
 import { hoofdspeler } from './players.js';
+import { plekInit, plekSpots, plekPrompt, plekInteract, plekActive, plekQuit, plekUpdate, plekTick, plekCamera } from './golfplekkenlive.js'; // #1673: oefenranges en midgetgolf
 
 // Pitch & putt on the real courses of the province (#174; at the Concourslaan without that data): six short holes laid out on the open
 // ground inside the Concours oval at the Stadspark (no pitch & putt course is
@@ -245,7 +246,7 @@ function recText() {
 }
 
 function prompt(w) {
-  if (!nearStand(w)) return null;
+  if (!nearStand(w)) return plekPrompt(w);
   const why = activityBlock(w);
   return { id: 'pitchputt', x: STAND.x, y: STAND.y, h: 2.2, key: 'E', label: 'Pitch & putt', sub: why || recText() || `Zes banen · ${venue.plaats} · gratis`, ring: true, dim: !!why };
 }
@@ -258,7 +259,7 @@ function secondary(w) {
 }
 
 function interact(w) {
-  if (!nearStand(w)) return false;
+  if (!nearStand(w)) return plekInteract(w);
   const why = activityBlock(w);
   if (why) { w.addMessage(why, 2.5); return true; }
   // with guests in the session the round is an invitation to everyone (Meedoen? J/N); pressing E again starts at once (#443)
@@ -753,6 +754,7 @@ function hut(w, dt) {
 }
 
 function camera(w) {
+  if (plekActive()) { plekCamera(w); return; }
   const g = game;
   if (!g) return;
   const h = HOLES[g.hole];
@@ -891,6 +893,7 @@ export const PITCHPUTT = {
   layer: 'pitchputt',
   legend: { kind: 'act-pitchputt', label: 'Pitch & putt', note: 'zes korte banen op de echte golfbanen: pitchen en putten' },
   init(w) {
+    plekInit(w);
     // the real courses (scripts/world/echteplekken.py): used as soon as the data is in
     loadEchtePlekken().then((data) => { const v = golfVenues(data); if (v.length) setVenues(v); });
     window.__pitchputt = {
@@ -911,18 +914,20 @@ export const PITCHPUTT = {
       etiquette: () => (game ? { eer: game.etq.eer, boos: game.etq.boos, sirRel: game.etq.sirRel, spelerRel: game.etq.spelerRel, fase: game.etq.hole && game.etq.hole.fase } : null),
     };
   },
-  spots: () => venues.filter((v) => Number.isFinite(v.x) && Number.isFinite(v.y)).map((v, i) => ({ id: i ? 'pitchputt-' + v.id : 'pitchputt', name: v.name, x: v.x, y: v.y })),
+  spots: () => [...plekSpots(), ...venues.filter((v) => Number.isFinite(v.x) && Number.isFinite(v.y)).map((v, i) => ({ id: i ? 'pitchputt-' + v.id : 'pitchputt', name: v.name, x: v.x, y: v.y }))],
   prompt,
   secondary,
   interact,
-  active: () => !!game,
-  quit: (w) => end(w, { quit: true }),
+  active: () => !!game || plekActive(),
+  quit: (w) => { if (plekActive()) plekQuit(w); else end(w, { quit: true }); },
   update(dt, w) {
+    if (plekActive()) { plekUpdate(dt, w); return; }
     if (!game) return;
     if (w.pendingRespawn) { end(w, { quit: true }); return; }
     updateGame(w, dt);
   },
   tick(dt, w) {
+    plekTick(dt, w);
     if ((lodT -= dt) <= 0) { lodT = 0.5; updateLod(w); }
     sync3D(w, dt);
     updateHud(w);

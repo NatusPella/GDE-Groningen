@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2327 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2328 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -735,7 +735,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | golfhud.js | 99 | De HUD van het golf (#453): de rij met baan, par, slag, afstand en stok (met iconen), de krachtbalk-tekst en het scorebord per speler. |
 | golficons.js | 34 | On-theme iconen voor het golf (#453): kleine vlakke SVG's in de low-poly stijl van DESIGN_SYSTEM.md (hoekige vlakken in twee tinten, crème op donkergroen, ge... |
 | golfphysics.js | 129 | De rollende golfbal (#453): zwaartekracht, lucht, stuiteren, rollen met wrijving per ondergrond, hellingen, zand, water en de hole met rand. |
-| golfplekken.js | 106 | Golf, nieuwe plekken (#1673, #1666): de driving ranges (dichtst bij de vlag) en de midgetgolfbanen, als data en pure regels zonder DOM en zonder THREE (scrip... |
+| golfplekken.js | 107 | Golf, nieuwe plekken (#1673, #1666): de driving ranges (dichtst bij de vlag) en de midgetgolfbanen, als data en pure regels zonder DOM en zonder THREE (scrip... |
+| golfplekkenlive.js | 288 | Golf, de nieuwe plekken in het spel (#1673, #1666): de driving ranges (dichtst bij de vlag) en de midgetgolfbanen, als onderdeel van Pitch & putt (activiteit... |
 | golfslag.js | 116 | Golf met een hand erin (golf 4): wat een slag een kleine vaardigheid maakt, als pure regels (geen DOM, geen THREE; scripts/golfslag_test.mjs). |
 | golven.js | 150 | Golven op zee en het kielzog dat kleine vaartuigen laat wiebelen (#417). |
 | goodwill.js | 91 | De positieve hefbomen van de snackwagen (epic #1095, #1102): waarmee je het opneemt tegen Jelle's trucs met bureaucratie, omkoping, prijsdrukken en sabotage ... |
@@ -1359,7 +1360,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pitchcard.js | 40 | Het kaartje van een standplaats op de kaartlaag Standplaatsen (Snackimperium, epic #1095, #1102): naam, plaats, stand, druk, vergunning, wat het kost en de k... |
 | pitchdraw.js | 42 | Het tekenen van de kaartlaag Standplaatsen (Snackimperium, epic #1095, #1102): canvas-kant van pitchmap.js. |
 | pitchmap.js | 49 | De kaartlaag "Standplaatsen" (Snackimperium, epic #1095, #1102): welke standplaatsen er in beeld zijn, met stand (van jou, van Us Mem Snacks, van een medespe... |
-| pitchputt.js | 943 | - |
+| pitchputt.js | 948 | - |
 | pitchstatus.js | 65 | De HUD-stand van pitch & putt (#985): puur, geen DOM en geen THREE (scripts/pitchhud_test.mjs). |
 | pixelart3d.js | 453 | Shared materials/palette/geometry helpers for every procedural model, styled to match the real Martinitoren GLB (game/models/): architectural low-poly, facet... |
 | placelines.js | 22 | One-liners under the HUD's big place name (zone B) when you arrive somewhere new: the city's landmarks here, the wijken from cinematics.js (Rikus's lines), t... |

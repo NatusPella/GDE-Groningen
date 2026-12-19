@@ -58,12 +58,12 @@ const MIDGET_MAX_SNELHEID = 7;   // m/s bij volle kracht
 const WRIJVING = 1.1;                   // m/s² vertraging
 const DT = 1 / 120;
 
-const molenY = (h, t) => (h.bereik ? Math.sin((2 * Math.PI * t) / h.periode) * h.bereik : 0);   // de dwarse stand van de molenrechthoek op tijd t
+export const molenY = (h, t) => (h.bereik ? Math.sin((2 * Math.PI * t) / h.periode) * h.bereik : 0);   // de dwarse stand van de molenrechthoek op tijd t
 const inRechthoek = (px, py, cx, cy, b, d, straal) => Math.abs(px - cx) <= b / 2 + straal && Math.abs(py - cy) <= d / 2 + straal;
 
 // Eén slag op een baan: richting in radialen (0 = recht vooruit, positief naar rechts) en kracht 0..1. Een vaste tijdstap, dus altijd dezelfde uitkomst.
 // Geeft de eindstand, of de bal in de kop viel, en hoe lang het duurde. De rand van de baan en de blokken kaatsen terug (70% behouden).
-export function midgetSlag(b, start, richting, kracht, t0 = 0) {
+export function midgetSlag(b, start, richting, kracht, t0 = 0, spoor = null) {
   const R = 0.07;
   let x = start.x, y = Math.max(start.y, R);
   const v0 = kl(Number(kracht) || 0, 0, 1) * MIDGET_MAX_SNELHEID;
@@ -87,6 +87,7 @@ export function midgetSlag(b, start, richting, kracht, t0 = 0) {
       }
     }
     x = nx; y = ny; t += DT;
+    if (spoor && Math.round(t / DT) % 4 === 0) spoor.push([x, y, t]);   // een punt per 1/30 s voor de beeldlaag
     if (Math.hypot(x - b.kopX, y - b.lengte) <= MIDGET_KOP_R && Math.hypot(vx, vy) <= MIDGET_VALSNEL) return { x: b.kopX, y: b.lengte, binnen: true, duur: t };
   }
   return { x, y, binnen: false, duur: t };
