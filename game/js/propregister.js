@@ -321,6 +321,39 @@ export const PROP_REGISTER = {
     nl: 'Speeltoestel met glijbaan', bouwer: 'speeltoestel', gebruik: ['buiten'],
     norm: { tris: [150, 260], kleuren: 5, maat: [3.4, 1.6, 1.6], eisen: ['vier palen met platform', 'dakje en borstwering', 'glijbaan met zijkanten', 'ladder en zandvlak'] },
   },
+  // levende vignetten (v077, vignetten.js): bouwers in vignetprops3d.js
+  picknickkleed: {
+    nl: 'Picknickkleed met mand', bouwer: 'picknickkleed', gebruik: ['straat'],
+    norm: { tris: [486, 730], kleuren: 10, maat: [2.6, 0.31, 2.42], eisen: ['geruit kleed','mand met brood','bekers en bordje'] },
+  },
+  wegwerpbarbecue: {
+    nl: 'Wegwerpbarbecue met rook', bouwer: 'wegwerpbarbecue', gebruik: ['straat'],
+    norm: { tris: [144, 216], kleuren: 9, maat: [0.4, 0.69, 0.28], eisen: ['bak met pootjes','kolen en rooster','rookpluim'] },
+  },
+  rolkoffer: {
+    nl: 'Rolkoffer', bouwer: 'rolkoffer', gebruik: ['straat'],
+    norm: { tris: [163, 245], kleuren: 7, maat: [0.25, 1.19, 0.43], eisen: ['romp met ribbels','trekstang','wieltjes en hoekbeschermers'] },
+  },
+  fietskrat: {
+    nl: 'Fietskrat met boodschappen', bouwer: 'fietskrat', gebruik: ['straat'],
+    norm: { tris: [192, 288], kleuren: 5, maat: [0.41, 0.38, 0.31], eisen: ['bak met latten','hoekpalen','boodschappen'] },
+  },
+  terrastafel: {
+    nl: 'Terrastafel met stoeltjes', bouwer: 'terrastafel', gebruik: ['straat'],
+    norm: { tris: [259, 389], kleuren: 8, maat: [0.65, 0.88, 1.64], eisen: ['blad op een poot','twee stoelen','glazen en kaarsje'] },
+  },
+  podium: {
+    nl: 'Podium met lampen', bouwer: 'podium', gebruik: ['straat'],
+    norm: { tris: [220, 332], kleuren: 8, maat: [6, 4.39, 5.6], eisen: ['dek op poten','trussbrug met lampen','luidsprekerkasten en achterwand'] },
+  },
+  groenwitvlag: {
+    nl: 'Groen-witte vlag', bouwer: 'groenwitvlag', gebruik: ['straat'],
+    norm: { tris: [124, 188], kleuren: 5, maat: [0.12, 1.65, 0.81], eisen: ['stok met knop','gestreept doek','voet'] },
+  },
+  snackkraamgw: {
+    nl: 'Snackkraam met groen-witte luifel', bouwer: 'snackkraamgw', gebruik: ['straat'],
+    norm: { tris: [278, 418], kleuren: 9, maat: [2.2, 2.2, 1.44], eisen: ['kast met toonblad','gestreepte luifel','menubord en frituurkast'] },
+  },
 };
 
 export const PROP_IDS = Object.keys(PROP_REGISTER);
