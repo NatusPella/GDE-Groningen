@@ -169,7 +169,17 @@ console.log(`multiplayerphrases_test: ${n} ok`);
   assert.equal(Z.emoteGebaar('moi'), 'wave'); assert.equal(Z.emoteGebaar('zwaai'), 'wave'); assert.equal(Z.emoteGebaar('hallo'), null);
   for (const z of Z.PHRASES.filter((x) => x.soort === 'emote')) assert.ok(Z.emoteGebaar(z.id), z.id + ' heeft een gebaar');
   assert.ok(Z.emoteActief({ tot: 5 }, 4) && !Z.emoteActief({ tot: 5 }, 6) && !Z.emoteActief(null, 0), 'het gebaar loopt tot zijn eind');
-  assert.ok(fs.readFileSync('game/js/coopnet.js', 'utf8').includes('(world.coopEmotes = {}))[afz]'), 'coopnet zet het gebaar van de afzender');
+  { // het gebaar van de afzender op de echte host en gast (geen brontekst van coopnet.js); mutatiebewijs #1298: zonder de coopEmotes-regel in case 'zin' faalt dit
+    S.setSetting('samenZinnen', true);
+    const sx = session(2); sx.step(2);
+    assert.equal(N.sayPhrase(sx.gw[0], 'moi'), true);
+    sx.step(1);
+    const slot0 = sx.gw[0].coopNet.session.slot;
+    assert.ok(sx.hw.coopEmotes && sx.hw.coopEmotes[slot0] && sx.hw.coopEmotes[slot0].gebaar === 'wave', 'de host zet het gebaar van de afzender');
+    assert.ok(sx.gw[1].coopEmotes && sx.gw[1].coopEmotes[slot0] && sx.gw[1].coopEmotes[slot0].gebaar === 'wave', 'en de andere gast ook');
+    S.setSetting('samenZinnen', false);
+  }
+  // bewust bronscan: coopfigures3d.js is THREE-tekenwerk
   assert.ok(fs.readFileSync('game/js/coopfigures3d.js', 'utf8').includes('world.coopEmotes[f.slot]'), 'de figuur speelt het gebaar');
   console.log('golf4 groet en gebaren ok');
 }
