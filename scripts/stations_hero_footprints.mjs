@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { selectStation } from './lib/stations_select.mjs';
+import { STATION_LOOKS } from '../game/js/landmarks/herostations_looks.js';
 
 const INV = 'data/cache/stations-hero/inventory.json';
 const BAG = process.env.STATIONS_BAG || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/world/3dbag_province.json.gz';
@@ -16,15 +17,7 @@ if (fs.existsSync(BAG)) { const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(B
 const HOOFDSTATION = { x: -46.94, y: 952.82 };
 const DEFAULT_H = { streekstation: 8, stationsgebouw: 11, halte: 3.0, perrondak: 5.4, busoverkapping: 3.4, fietsenstalling: 2.8 };
 // stijl per stationsgebouw: wat op de Mapillary-beelden te zien is (alleen wat het uiterlijk bepaalt; geen beelden, geen personen)
-const STYLE = {
-  Baflo: { wall: 'stucco', roof: 'hip', arch: true, canopy: 'none', clock: false },
-  Sauwerd: { wall: 'stucco', roof: 'hip', arch: true, canopy: 'none', clock: false },
-  Scheemda: { wall: 'brick', roof: 'gable', arch: false, canopy: 'cast', clock: true },
-  Zuidbroek: { wall: 'brick', roof: 'gable', arch: true, canopy: 'cast', clock: true, lantern: true },
-  Delfzijl: { wall: 'brick', roof: 'gable', arch: true, canopy: 'cast', clock: true },
-  'Hoogezand-Sappemeer': { wall: 'render', roof: 'flat', arch: false, canopy: 'steel', clock: false },
-  Winschoten: { wall: 'brick', roof: 'gable', arch: true, canopy: 'cast', clock: true, lantern: true, pavilion: true },
-};
+const STYLE = Object.fromEntries(Object.entries(STATION_LOOKS).filter(([, v]) => v.style.wall).map(([k, v]) => [k, v.style]));
 const rows = [];
 for (const st of inv.stations) {
   for (const p of selectStation(st)) {

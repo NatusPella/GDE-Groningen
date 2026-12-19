@@ -20,7 +20,7 @@ ok(new Set(rows.map((r) => r.osm)).size === rows.length, 'elk OSM-pand komt hoog
 const types = new Set(rows.map((r) => r.type));
 for (const t of ['streekstation', 'stationsgebouw', 'halte', 'perrondak', 'busoverkapping', 'fietsenstalling']) ok(types.has(t), `type ${t} komt voor`);
 const stations = new Set(rows.map((r) => r.st));
-ok(stations.size >= 20, 'stukken bij minstens 20 stations', String(stations.size));
+ok(stations.size >= 22, 'stukken bij minstens 20 stations', String(stations.size));
 for (const r of rows) {
   const ring = (() => { const c = Math.cos(r.angle), s = Math.sin(r.angle), hx = r.len / 2, hz = r.wid / 2; return [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([x, z]) => [r.x + x * c - z * s, r.y + x * s + z * c]); })();
   const e = R.heroEntryFor({ pts: ring });
