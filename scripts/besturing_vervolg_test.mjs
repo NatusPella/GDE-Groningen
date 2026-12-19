@@ -2,7 +2,7 @@
 //   node scripts/besturing_vervolg_test.mjs
 import assert from 'node:assert/strict';
 import { maakBuk, stepBuk, bukKeuze, TIK_S } from '../game/js/bukken.js';
-import { terugInstelling, terugKeuze, TERUG_KEUZES } from '../game/js/camerarecenter.js';
+import { terugInstelling, TERUG_KEUZES } from '../game/js/camerarecenter.js';
 import { wielSituatie, wielVolgt } from '../game/js/holds.js';
 import { getSettings } from '../game/js/settings.js';
 
@@ -61,7 +61,7 @@ t('camera: normaal is ongewijzigd, snel wacht korter, traag langer, uit nooit', 
   assert.ok(tr.delay > 2 && tr.rate < 2);
   assert.equal(u.delay, Infinity);
   assert.equal(u.rate, 0);
-  assert.equal(terugKeuze('rommel'), 'normaal');
+  assert.deepEqual(terugInstelling('rommel', 2, 2), { delay: 2, rate: 2 });
   assert.deepEqual([...TERUG_KEUZES], ['normaal', 'snel', 'traag', 'uit']);
 });
 t('de nieuwe instellingen hebben een standaard en een keuzelijst', () => {

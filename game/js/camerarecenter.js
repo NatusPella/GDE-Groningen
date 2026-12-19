@@ -5,13 +5,13 @@
 //   uit: de blik blijft waar je hem zette (Achterom kijken werkt gewoon).
 // Samen spelen: de camera is van jou alleen; niets over het net.
 export const TERUG_KEUZES = Object.freeze(['normaal', 'snel', 'traag', 'uit']);
-export const TERUG = Object.freeze({
+const TERUG = Object.freeze({
   normaal: { wacht: 1, tempo: 1 },
   snel: { wacht: 0.5, tempo: 1.25 },
   traag: { wacht: 2, tempo: 0.6 },
   uit: { wacht: Infinity, tempo: 0 },
 });
-export const terugKeuze = (k) => (TERUG_KEUZES.includes(k) ? k : 'normaal');
+const terugKeuze = (k) => (TERUG_KEUZES.includes(k) ? k : 'normaal');
 // delay: de gewone wachttijd (s), rate: de gewone terugdraaisnelheid (1/s). Geeft { delay, rate } voor deze keuze.
 export function terugInstelling(keuze, delay, rate) {
   const t = TERUG[terugKeuze(keuze)];
