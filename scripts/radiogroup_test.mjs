@@ -172,7 +172,7 @@ t('de haken: radio.js en main.js kennen de groep, het net kent het bericht', () 
   const lees = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
   assert.match(lees('radio.js'), /setRadioGroup/); assert.match(lees('radio.js'), /groep: true/);
   assert.match(lees('main.js'), /setRadioGroup\(\{ bron/);
-  assert.match(lees('coopnet.js'), /case 'zender'/);
+  assert.match(lees('coopnet.js'), /'zender': \(world, body, van, n\) =>/);
   // F4j (testbank samenradio): de gamelus van een gast stopte vóór updateRadio, dus N, Shift+N, Alt+N, het wiel en het volgen van de
   // bestuurder deden bij een gast niets. De gasttak roept de radio nu zelf aan.
   // #1652: de gasttak is het systeemregister (framesystems.js); main.js koppelt de radio

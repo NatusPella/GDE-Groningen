@@ -115,7 +115,7 @@ t('berichten blijven klein: een sync van 150 ID\'s past ruim in MAX_JSON (2048)'
 });
 t('coopnet.js: de sleutel bezit is aangesloten en een vertrek ruimt claims op (broncontrole)', () => {
   const src = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.ok(src.includes("case 'bezit': return bezitEvent(world, body, van);") && src.includes('bezitLeave(world, slot)'));
+  assert.ok(src.includes("'bezit': (world, body, van, n) => { return bezitEvent(world, body, van); }") && src.includes('bezitLeave(world, slot)'));
 });
 
 // ---- de dagtik: per speler, niet dubbel bij een hostwissel, niet bij een gast ----

@@ -295,7 +295,7 @@ for (const [i, act] of acts.entries()) {
   const net = fs.readFileSync(path.join(root, '..', 'game/js/coopnet.js'), 'utf8');
   const cut = fs.readFileSync(path.join(root, '..', 'game/js/coopcut.js'), 'utf8');
   const host = fs.readFileSync(path.join(root, '..', 'game/js/cutscenehost.js'), 'utf8');
-  ok(/case 'cutvervang':/.test(net) && /cutGastVervangen\(world, body\.id\)/.test(net), 'coopnet heeft een gast-handler voor cutvervang');
+  ok(/'cutvervang': \(world, body, van, n\) =>/.test(net) && /cutGastVervangen\(world, body\.id\)/.test(net), 'coopnet heeft een gast-handler voor cutvervang');
   ok(/export async function cutGastVervangen\(w, id\)/.test(cut), 'de handler staat in coopcut.js');
   const h = cut.slice(cut.indexOf('export async function cutGastVervangen'));
   ok(/if \(w\.coopCutBezig !== id\) return true;/.test(h.slice(0, h.indexOf('skipCinematic'))), 'na de import nog eens kijken of de kopie nog dezelfde is');

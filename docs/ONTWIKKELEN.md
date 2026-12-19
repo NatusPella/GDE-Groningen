@@ -262,7 +262,7 @@ Debug hooks on `window` (`window.__x`, read by scripts/perf, the story test and 
 | `?benchmark` | Benchmarkrun; de waarde is het aantal rondes |
 | `?dynvast` | De adaptieve kwaliteit staat vast (renderschaal 1, cpuLevel 0): voor beeldtools onder last (beeldregressie, hertest, wereldbugs), zodat een beeld geen terugvalmist toont |
 | `?livebus` | Live bussen in een testrun (`buslive.js` `testBron`): `livebus=echt` vraagt de echte bron op, `livebus=opname` speelt het opgenomen antwoord af (`livebus/opname-N.pb` naast het spel; `scripts/qa/livebussen_beeld.mjs` zet ze neer), `livebus=blok` en `livebus=traag` doen een geblokkeerde of trage bron na; zonder deze vlag vraagt een testrun nooit iets op |
-| `?voertuigvoorspel` | Samen spelen (#1697): een gast die zelf stuurt tekent zijn eigen voertuig vooruit (`multiplayervoorspel.js` `eigenVoertuigStand`) en trekt het zacht naar de host; staat uit tot het in beeld en over een echte verbinding is gemeten |
+| `?voertuigvoorspel` | Samen spelen (#1697): `?voertuigvoorspel=0` zet de voorspelling van het eigen voertuig van een gast uit (`multiplayervoorspel.js` `eigenVoertuigStand`; die trekt de tekening zacht naar de host met de echte rijwaarden uit het bericht `vparam`). Standaard aan; de nooduitgang in het spel is `world.coopVoertuigVoorspelUit` |
 | `?benchwacht` | `benchwacht=0`: de benchmark wacht tussen twee shots niet tot de volgende plek geladen is (de oude meting, om te vergelijken) |
 | `?shot` | Trailer: neem alleen die shot |
 | `?cut` | Trailer: montagevariant (vol, kort, ...) |

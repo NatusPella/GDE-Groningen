@@ -92,7 +92,7 @@ t('over het net: geen telefoontje roept de lokale praat-terugval van de gast aan
 // bedrading
 const src = (f) => fs.readFileSync(new URL('../../game/js/' + f, import.meta.url), 'utf8');
 t('bedrading: coopnet, pedestrians en praatteruglive kennen de sorry van een gast', () => {
-  assert.ok(src('coopnet.js').includes("case 'sorry':") && src('coopnet.js').includes("case 'sorryant':"));
+  assert.ok(src('coopnet.js').includes("'sorry': (world, body, van, n) =>") && src('coopnet.js').includes("'sorryant': (world, body, van, n) =>"));
   assert.ok(src('pedestrians.js').includes('export function witnessSorryGast'));
   const p = src('praatteruglive.js'); assert.ok(p.includes('coopSorryStuur') && p.includes('witnessSorryGast') && p.includes('SORRY_WACHT_S'));
   assert.ok(!src('praatterug.js').includes('alleen de host kan de getuige echt'), 'de oude hostbeperking staat niet meer in de uitleg');

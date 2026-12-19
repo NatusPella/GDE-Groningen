@@ -528,7 +528,7 @@ t('de haken in de bron: sidejobs.js, de drie banen, coopnet.js en het scherm van
   const kr = bron('sidejob_krantenwijk.js');
   assert.match(kr, /helperActie\(c, h\) \{/); assert.match(kr, /afstandNaast\(world, eerste\.x, eerste\.y\) < OVERNAME_R/);
   const net = bron('coopnet.js');
-  for (const re of [/case 'bijbaan': return bijbaanHandleHost/, /case 'bijbaangast': return bijbaanHandleGast/, /world\.coopBijbaanStart = \(id, label, starter, owner\) => bijbaanStart/, /zetBijbaanHaken\(\{ betaalGast/, /bijbaanGastReset\(world\)/, /bijbaanHostTik\(world, dt\)/]) assert.match(net, re);
+  for (const re of [/'bijbaan': \(world, body, van, n\) => \{ return bijbaanHandleHost/, /'bijbaangast': \(world, body, van, n\) => \{ return bijbaanHandleGast/, /world\.coopBijbaanStart = \(id, label, starter, owner\) => bijbaanStart/, /zetBijbaanHaken\(\{ betaalGast/, /bijbaanGastReset\(world\)/, /bijbaanHostTik\(world, dt\)/]) assert.match(net, re);
   assert.match(bron('coopgastlokaal.js'), /bijbaanGastE\(world\)/); assert.match(bron('coopwedstrijd3d.js'), /bijbaanKaartModel\(world\)/);
 });
 

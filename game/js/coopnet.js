@@ -117,7 +117,7 @@ import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './comba
 import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
 import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
 import { devWarn } from './devwarn.js';
-import { wisVoertuigVoorspelling } from './multiplayervoorspel.js';
+import { wisVoertuigVoorspelling, voertuigParamsBericht, zetVoertuigParams, VPARAM_ELKE_S } from './multiplayervoorspel.js';
 
 // (#684) De positieve "samen kan"-kaart naast de eerste "Meedoen?" is HUD-werk (samenplan.js →
 // hudcards.js) en dat laadt niet in elke Node-test. main.js zet de haak, net als bij de bestuurhaken;
@@ -654,6 +654,33 @@ export function zetEigenVoertuigenTerug(world, n) {
 // ---------------------------------------------------------------- elke frame
 // De figuren van plek 2 en hoger stappen hier: invoer → stepSlot2 → moveFigure. Apart gezet zodat de test
 // (scripts/coopfiguur_test.mjs) dezelfde koppeling kan draaien als het spel.
+// #1697: de afstelling van de speler (vehicle/tuning.js playerTune) komt via main.js binnen: tuning.js laadt three.js en hoort niet in de
+// zuivere netlaag. Zonder bron gaan de waarden van het model mee.
+let tuneBron = null;
+export const zetTuneBron = (f) => { tuneBron = typeof f === 'function' ? f : null; };
+// Elke gast die stuurt (zijn eigen voertuig of het stuur van een ander) krijgt de rijwaarden van dat voertuig: bij een wijziging meteen, anders elke
+// VPARAM_ELKE_S opnieuw (een verloren bericht of een gast die later instapt). Alleen het eigen voertuig van die gast; niemand krijgt meer dan een ander.
+function voertuigParamsTik(world, n, dt) {
+  n.tVparam = (n.tVparam || 0) + dt;
+  const opnieuw = n.tVparam >= VPARAM_ELKE_S; if (opnieuw) n.tVparam = 0;
+  const gestuurd = n.vparamGestuurd || (n.vparamGestuurd = {});
+  const doel = {};
+  for (const [s, r] of Object.entries(world.coopRijders || {})) if (r && r.v && Number(s) >= 1) doel[s] = r.v;
+  const ik = hoofdspeler(world);
+  if (world.coopWielSlot != null && ik && ik.inVehicle) doel[world.coopWielSlot] = ik.inVehicle;
+  for (const s of Object.keys(gestuurd)) if (!doel[s]) delete gestuurd[s];
+  for (const [s, v] of Object.entries(doel)) {
+    let tune = null;
+    if (tuneBron && v.driver === 'player') { try { tune = tuneBron(v); } catch (e) { devWarn('coopnet', e); } }
+    const ev = voertuigParamsBericht(voertuigId(v, 0), v, tune);
+    if (!ev) continue;
+    const sig = `${ev.id}|${ev.top}|${ev.accel}|${ev.brake}|${ev.turn}`;
+    if (sig === gestuurd[s] && !opnieuw) continue;
+    gestuurd[s] = sig;
+    try { n.hub.announce(ev, Number(s)); } catch (e) { devWarn('coopnet', e); }
+  }
+}
+
 export function stepFigures(world, dt) {
   const f = figures(world);
   for (const slot of Object.keys(f)) {
@@ -1551,6 +1578,7 @@ export function tickCoopNet(world, dt) {
   werkFoci(world, dt); // spelers uit elkaar: de foci van dit moment, voor de band, de tegels en de bevolking (#429)
   stepFigures(world, dt);
   bestuurTick(world, dt); // gasten die een voertuig besturen (#434)
+  voertuigParamsTik(world, n, dt); // #1697: de echte rijwaarden van het voertuig dat elke gast stuurt, voor zijn eigen voorspelling
   guestDriveFeelTick(n.rijFeel || (n.rijFeel = makeGuestDriveFeel()), world.time, world.coopRijders, world.vehicles, vehicleContacts, (slot, body) => n.hub.announce(body, slot)); // rakelings, sprongbonus en de landing van een gast die rijdt (multiplayerfeel.js)
   tikRijders(world, dt); // een gast die zelf een trein bestuurt: zijn dienst, cabine en toetsen (#1584)
   treinTick(world); // een gast die als conducteur of passagier meerijdt hangt aan een wagen van de trein (#492)
@@ -1625,647 +1653,654 @@ export function tickCoopNet(world, dt) {
 
 // ---------------------------------------------------------------- gebeurtenissen tussen de spelers
 // van = plek van de afzender (0 = host). Alles wat binnenkomt wordt gecontroleerd; onbekende soorten worden genegeerd.
+// #1653: de berichten van Samen spelen per soort (`k`) naar één handler: een tabel in plaats van een switch van 640 regels.
+// Elke handler krijgt (world, body, van, n) met n = world.coopNet; wie mag sturen bewaakt de handler zelf (host, gast of beide,
+// technische routering en geen recht: ADR 0069). scripts/coop/berichten_tabel.mjs leest deze tabel; berichten_tabel_test keurt hem.
+const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
+  'vk': (world, body, van, n) => { return convoyEvent(world, body, van); }, // konvooi en oplegger overdragen (vrachtkonvooinet.js): niemand is host-only, de host geeft alleen door met de echte afzender
+  'handel': (world, body, van, n) => { return handelEvent(world, body, van); }, // een aanbod, levering of betaling tussen twee spelers (loopbaanhandelnet.js)
+  'crew': (world, body, van, n) => { return crewEvent(world, body, van); }, // een club of erf met meer spelers: uitnodiging, antwoord, teambonus (loopbaansamennet.js)
+  'club': (world, body, van, n) => { return clubEvent(world, body, van); }, // een clubbericht van een speler naar een andere (voetbalclubnet.js); de host geeft het alleen door
+  'bezit': (world, body, van, n) => { return bezitEvent(world, body, van); }, // claims van Bezit (bezitnet.js)
+  'wed': (world, body, van, n) => { return wedHandleHost(world, body); }, // een wedstrijd tegen elkaar van de host: uitnodiging, start, stand, uitslag (#443, multiplayerwedstrijd.js)
+  'bijbaan': (world, body, van, n) => { return bijbaanHandleHost(world, body); }, // een bijbaan van de host: uitnodiging, doel, einde (#452, coopbijbaan.js)
+  'bijbaangast': (world, body, van, n) => { return bijbaanHandleGast(world, body, van); }, // een gast antwoordt, vraagt een bijbaan te starten of helpt (alleen de host luistert)
+  'wedgast': (world, body, van, n) => { return pvpArenaGastBericht(world, body, van) || wedHandleGast(world, body, van); }, // het antwoord van een gast op die wedstrijd (alleen de host luistert); eerst de PvP-arena (#454)
+  'dienstvan': (world, body, van, n) => { return !!n && n.role === 'client' && !!world.coopDienstBericht && world.coopDienstBericht(body); },
+  'vlieg': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!world.coopVliegVerzoek && world.coopVliegVerzoek(van, body); }, // een gast vraagt een vliegles aan (vliegschool.js, #1568)
+  'vliegvan': (world, body, van, n) => { return !!n && n.role === 'client' && !!world.coopVliegBericht && world.coopVliegBericht(body); }, // van de gastheer: bord, baan en uitslag van je les
+  'missiegast': (world, body, van, n) => { return missieGastVerzoek(world, body, van); }, // een gast vraagt zijn eigen verhaalopdracht te starten (#452)
+  'wapen': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && wapenVerwerk(world, van, body); }, // een gast kiest zijn wapen (zijn eigen patronen): de host rekent zijn aanval uit (#434)
+  'passief': (world, body, van, n) => { // een gast wil omschakelen: de host beslist (afkoeling) en geeft de echte stand door aan iedereen (#447)
+    const r = leesPassief(body); if (!r || !n || n.role !== 'host' || van < 1 || !world.coopPvp) return false;
+    const w = wisselPassief(world.coopPvp, van, r.passief, now(world));
+    if (world.coopMeld) { if (!w.ok) world.coopMeld(van, PVP_TEKST.wacht(w.rest)); else if (!w.zelfde) world.coopMeld(van, w.passief ? PVP_TEKST.passiefAan : PVP_TEKST.passiefUit); }
+    passiefDoorgeven(world, n, van);
+    return w.ok;
+  },
+  'vparam': (world, body, van, n) => { return !!n && n.role === 'client' && zetVoertuigParams(world, body); }, // #1697: de rijwaarden van het voertuig dat je stuurt, voor je eigen voorspelling
+  'passiefvan': (world, body, van, n) => { // van de host: de stand van een speler
+    const r = leesPassiefVan(body); if (!r || !n || n.role !== 'client' || !world.coopPvp) return false;
+    return zetPassiefStand(world.coopPvp, r.slot, r.passief);
+  },
+  'neer': (world, body, van, n) => { // een gast ging neer door de wereld (kogel, trein, verkeer): zijn lichaam ligt even en staat dan op bij de groep (S13)
+    if (!n || n.role !== 'host' || !(van >= 1)) return false;
+    return gastNeerHost(world, figures(world)[van], { losLaten: bestuurLos, inMissie: (s) => gastInMissie(world, s) });
+  },
+  'opgestaan': (world, body, van, n) => { return !!n && n.role === 'client' && (gastOpgestaan(world, body), true); }, // de host zette je weer op; bij sterren betaal je de boete (S13)
+  'pvpdood': (world, body, van, n) => { return pvpDoodVerwerk(world, body, van); }, // een gast is door een medespeler neergegaan en staat weer op (#447)
+  'schade': (world, body, van, n) => { // een kogel van de politie raakte jou in het spel van de host: de schade is van jou, je valt hierdoor niet om (#434)
+    if (!n || n.role !== 'client' || !Number.isFinite(body.n)) return false;
+    if (body.door !== undefined) return pvpGastRaak(world, body, (n.session && n.session.slot) || 1); // een medespeler raakte jou: wel neergaan, zonder kosten (#447)
+    // een trein slaat harder dan een kogel: daar telt de hele klap (67 bij 12 m/s), een auto tot 60, bij een kogel hoogstens 30 per bericht
+    const max = body.z === 'trein' ? 100 : body.z === 'verkeer' ? 60 : 30;
+    // op 0 ga je neer: de host legt je neer en zet je bij de groep weer op, met de boete bij sterren (coopgastneer.js, S13)
+    return gastSchade(world, Math.max(0, Math.min(max, body.n)), (b) => n.session && n.session.sendEvent && n.session.sendEvent(b));
+  },
+  'bezig': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && bezigMelden(world, n, van, body.a); }, // een gast hengelt, bakt of speelt de beiaard: de anderen zien het (#429)
+  'huizen': (world, body, van, n) => { // een gast meldt zijn eigen huizen en of bezoek mag: de host zendt de lijst aan iedereen (#1561)
+    const hz = leesHuizen(body);
+    if (!n || n.role !== 'host' || van < 1 || !hz) return false;
+    zetHuizen(world, van, hz.ids, hz.open); try { n.hub.announce(lijstEvent(world)); } catch (e) { devWarn('coopnet', e); }
+    return true;
+  },
+  'huizenlijst': (world, body, van, n) => { return !!n && n.role === 'client' && leesLijst(world, body, (n.session && n.session.slot) || 0); },
+  'dienst': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!world.coopDienstVerzoek && world.coopDienstVerzoek(van, body); }, // een gast start zijn dienst (activities.js, #1568)
+  'duelpose': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!duelPoseHost(world, van, body, now(world)); }, // de pose van het eigen skûtsje of de brommer van een gast (coopduelvoertuig.js)
+  'brug': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && brugHost(world, n, van, body); }, // een gast zeilt zijn eigen skûtsje en vraagt de brug open te gaan (coopduel.js)
+  'bezigvan': (world, body, van, n) => { // van de host: een andere gast is bezig (of niet meer)
+    const b = leesBezigVan(body); if (!n || n.role !== 'client' || !b) return false;
+    zetBezig(world, b.slot, b.a); return true;
+  },
+  'ping': (world, body, van, n) => { // de host stuurt door met 'van'; een gast stuurt zonder
+    const afz = n && n.role === 'client' && Number.isInteger(body.van) ? body.van : van;
+    if (afz !== 'eigen' && !zinMag(phraseStateOf(world), pingSender(afz, world.coopRoster, n && n.role === 'client' && n.session ? n.session.slot : 0), 'ping')) return false; // een geblokkeerde speler (multiplayerphrases.js)
+    const ok = !!(world.coopPings && addPing(world.coopPings, { x: body.x, y: body.y, soort: body.soort, van: afz }, now(world)));
+    const hier = hoofdspeler(world);
+    if (ok && afz !== 'eigen' && (world.audioEvents || (world.audioEvents = [])).length < 64) world.audioEvents.push({ kind: 'notify', x: hier ? hier.x : 0, y: hier ? hier.y : 0 }); // een bestaand geluidje: iemand roept (#367)
+    if (ok && world.addMessage) world.addMessage(pingRegel(afz, typeof body.soort === 'string' && Object.hasOwn(PING_TEKST, body.soort) ? body.soort : 'hier', world.coopRoster, n && n.role === 'client' && n.session ? n.session.slot : 0), 3);
+    return ok;
+  },
+  'zin': (world, body, van, n) => { // een snelle zin of emote (multiplayerphrases.js): alleen een bekend id, de tekst komt van de ontvanger
+    if (!n || (n.role === 'client' && !n.joined)) return false;
+    const afz = n.role === 'client' && Number.isInteger(body.van) ? body.van : van;
+    const a = pingSender(afz, world.coopRoster, n.role === 'client' && n.session ? n.session.slot : 0);
+    const r = receivePhrase(phraseStateOf(world), body, a, now(world), phrasesEnabled());
+    if (!r.toon) return false;
+    if (world.addMessage) world.addMessage(r.regel, PHRASE_TTL);
+    const gebaar = emoteGebaar(r.zin.id); if (gebaar && Number.isInteger(afz)) (world.coopEmotes || (world.coopEmotes = {}))[afz] = { gebaar, tot: now(world) + EMOTE_DUUR }; // het gebaar op de figuur van de afzender (coopfigures3d.js)
+    return true;
+  },
+  'doel': (world, body, van, n) => { // een gedeeld navigatiedoel (multiplayergoal.js): de host stuurt het naar de juiste spelers, de ontvanger kiest zelf (J of N)
+    if (!n) return false;
+    const d = readGoal(body); if (!d) return false;
+    if (n.role === 'host') return van >= 1 ? routeGoal(world, n, van, d) : false;
+    if (!n.joined || !Number.isInteger(body.van)) return false;
+    return receiveGoalLocally(world, d, body.van, body.rol === 'bestuurder' || body.rol === 'navigator' ? body.rol : null);
+  },
+  'zender': (world, body, van, n) => { // de radiozender in een gedeeld voertuig (radiogroup.js): de bestuurder kiest, een passagier stemt; de host stuurt door
+    if (!n) return false;
+    const z = readTune(body); if (!z) return false;
+    if (n.role === 'host') return van >= 1 ? routeTune(world, n, van, z) : false;
+    if (!n.joined || !Number.isInteger(body.van)) return false;
+    return receiveTuneLocally(world, z, body.van);
+  },
+  'missie': (world, body, van, n) => { // wat de host speelt; de gast ziet het als melding, extra spelers lopen mee in de open wereld
+    if (!n || n.role !== 'client') return false;
+    const m = leesMissieBericht(body); if (!m) return false;
+    const slot = n.session ? n.session.slot : 1;
+    // Een opdracht van een andere groep dan de jouwe (#452): onthoud hem apart, maar laat jouw stap en doelen staan. Zo lopen
+    // twee opdrachten niet door elkaar. Een gast zonder eigen groep (toeschouwer of oude host) volgt gewoon wat er komt.
+    const eigen = world.coopGroep;
+    if (m.id && eigen && eigen.id && m.id !== eigen.id) {
+      (world.coopMissieAnder || (world.coopMissieAnder = {}))[m.id] = m;
+      return true;
+    }
+    const vorige = world.coopHostMissie;
+    world.coopHostMissie = m;
+    world.coopMissie = m; // de opdrachtstand van deze gast zelf
+    if (!m.actief && (!eigen || !m.id || m.id === eigen.id)) world.coopGroep = null; // jouw opdracht is voorbij
+    if (!m.actief) world.coopUitnodiging = null; // de opdracht is voorbij (#429); coopMeedoenNee blijft tot de uitslag of de volgende uitnodiging
+    const nieuweOpdracht = !vorige || !vorige.actief || vorige.index !== m.index || vorige.label !== m.label;
+    // alleen een andere leider is geen nieuwe stap: geen overbodige "volgende stap"-regel
+    const alleenLeider = !nieuweOpdracht && vorige && m.actief && vorige.stap === m.stap && vorige.id === m.id && (vorige.leider | 0) !== (m.leider | 0);
+    // een nieuwe opdracht: wat de gastheer speelt; daarna alleen nog de volgende stap
+    const tekst = alleenLeider ? '' : nieuweOpdracht ? missieTekst(m, verhaalRol(slot) === 'wereld' ? 'wereld' : 'hoofdrol', openerNaam(world.coopRoster, true)) : (m.actief && m.stap ? `${openerNaam(world.coopRoster, true)}, volgende stap: ${m.stap}` : '');
+    if (tekst && world.addMessage) world.addMessage(tekst, 6);
+    return true;
+  },
+  'meedoen': (world, body, van, n) => { // de gastheer begint een opdracht: wil je meedoen? (#429)
+    if (!n || n.role !== 'client') return false;
+    // De tweede kans bij een volgende stap (#1474) herhaalt een vraag die al eerder kwam. Hoort deze gast intussen bij een
+    // andere groep, dan trekt die herhaling hem niet terug: zijn eigen stap en doelen blijven staan (#452).
+    if (body.tweede && typeof body.id === 'string' && world.coopGroep && world.coopGroep.id && world.coopGroep.id !== body.id) return false;
+    const u = maakUitnodiging(body, geldigeStap(body.stap) ? gastVerhaalStatus(world, body.stap) : null); if (!u) return false;
+    // Deze opdracht is vanaf nu de groep van deze gast; een keuze bij een andere groep verandert daarmee niet (#452).
+    if (typeof body.id === 'string' && body.id) {
+      world.coopGroep = { id: body.id, label: u.label, deelnemer: u.verplicht ? true : null };
+      // De stap kwam al binnen voordat de uitnodiging er was (hij hoorde nog bij een andere groep): haal hem nu op.
+      const eerder = world.coopMissieAnder && world.coopMissieAnder[body.id];
+      if (eerder) { world.coopMissie = eerder; world.coopHostMissie = eerder; delete world.coopMissieAnder[body.id]; }
+    }
+    world.coopUitnodiging = u.verplicht ? null : u; world.coopMeedoenNee = !u.verplicht; world.coopMeedoenJa = null; // geen antwoord is nee (#452)
+    if (world.addMessage) world.addMessage(uitnodigingTekst(u, openerNaam(world.coopRoster, true)), u.verplicht ? 5 : Math.min(u.status === 'vooruit' ? 30 : 10, u.rest));
+    if (samenKanHaak) samenKanHaak(world); // (#684) één keer naast de eerste "Meedoen?": wat kan samen
+    if (u.status === 'vooruit' && !u.verplicht && n.session) n.session.sendEvent({ k: 'meedoenwacht' }); // geen standaard-ja bij een spoilerwaarschuwing
+    return true;
+  },
+  'meedoenwacht': (world, body, van, n) => { // de gast moet een spoilerwaarschuwing bevestigen (alleen de host luistert)
+    if (!n || n.role !== 'host' || van < 1) return false;
+    return meedoenBevestig(n.meedoen, van);
+  },
+  'verhaalstap': (world, body, van, n) => { // de opdracht is gelukt en jij speelde mee: de verhaalstap komt in je eigen opgeslagen spel (#429)
+    if (!n || n.role !== 'client' || world.coopMeedoenNee) return false;
+    const stap = geldigeStap(body.stap); if (!stap) return false;
+    const was = gastVerhaalStatus(world, stap);
+    if (was === 'vooruit' && world.coopMeedoenJa !== stap) return false; // zonder je J springt je verhaal niet mee
+    const r = was === 'gedaan' ? null : gastVerhaalSchrijf(world, stap);
+    const label = typeof body.label === 'string' ? body.label.slice(0, 60) : stap;
+    const tekst = r ? uitslagTekst(r.status, label, r.overgeslagen, r.bonus) : was === 'gedaan' ? uitslagTekst('gedaan', label) : '';
+    if (tekst && world.addMessage) world.addMessage(tekst.slice(0, 200), 6);
+    world.coopMeedoenJa = null;
+    return !!r;
+  },
+  'stem': (world, body, van, n) => { // de host opent een stemming: akkoord op een tijdsprong (#452) of een keuze van de groep (#686)
+    if (!n || n.role !== 'client') return false;
+    const q = leesStemEvent(body); if (!q) return false;
+    if (q.soort === 'keuze') { // #686: de gast ziet de opties en stemt met zijn cijfertoets
+      world.coopKeuze = { id: q.id, opties: q.opties, tekst: q.tekst, rest: q.rest, eigen: null, uitslag: null, tot: (Number(world.time) || 0) + q.rest + 2 };
+      world.coopStem = null; world.coopUitnodiging = null;
+      // G17: buiten een scène (een meerkeuzebaan) staat de vraag nergens anders, dus komt hij voor de opties in de melding
+      const vraag = !world.coopScene && q.tekst ? `${q.tekst} ` : '';
+      if (world.addMessage) world.addMessage(vraag + KEUZE_TEKST.stem(openerNaam(world.coopRoster, true), q.opties), Math.min(vraag ? 12 : 8, q.rest));
+      return true;
+    }
+    world.coopStemDoel = Number.isInteger(q.doel) ? q.doel : null; // een kickstemming tegen de host (doel 0) wordt bij ja een hostwissel (#1569)
+    if (q.ik) { world.coopStem = null; world.coopStemBeantwoord = q.id; if (world.coopVerzoek) world.coopVerzoek.gezien = true; return true; } // mijn eigen voorstel: ik tel als ja
+    if (isAfwezig(world)) { world.coopStemBeantwoord = q.id; world.coopStemSoort = q.soort; return !!n.session.sendEvent(stemAntwoordEvent(q.id, false, null, true)); } // ik laad of zit in een scène: ik tel niet mee, maar de uitslag geldt ook voor mij (audit 13-12, nr. 4: anders miste ik de overname na een weggestemde host)
+    world.coopStem = q; world.coopUitnodiging = null;
+    if (world.addMessage) world.addMessage(stemVraagTekst(q.tekst), Math.min(30, q.rest));
+    return true;
+  },
+  'stemantwoord': (world, body, van, n) => { // de gast antwoordt (alleen de host luistert)
+    const a = leesStemAntwoord(body); if (!a || !n || n.role !== 'host' || van < 1) return false;
+    if (n.kick && n.kick.st.id === a.id) return a.afwezig ? kickAfwezig(n.kick.st, van) : kickAntwoord(n.kick.st, van, a.ja); // de kickstemming (#1569)
+    if (!n.stem || n.stem.st.id !== a.id) return false;
+    if (a.afwezig) return stemAfwezig(n.stem.st, van); // wie laadt of in een scène zit telt niet mee
+    return stemAntwoord(n.stem.st, van, a.ja);
+  },
+  'kickafwijs': (world, body, van, n) => { // #1569: de host wees mijn kickvoorstel af (cooldown, bezig, ...)
+    if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
+    if (world.coopVerzoek && world.coopVerzoek.soort === 'kick') world.coopVerzoek = null;
+    if (world.addMessage) world.addMessage(body.tekst.slice(0, 160), 5);
+    return true;
+  },
+  'stemuitslag': (world, body, van, n) => { // de stemming is klaar (van de host)
+    const u = leesStemUitslag(body); if (!u || !n || n.role !== 'client') return false;
+    // #686: een keuze-stemming noemt de gekozen optie; de gast ziet hem als uitslag en de keuze-stap loopt door.
+    if (Number.isInteger(u.keuze) && world.coopKeuze && world.coopKeuze.id === u.id) {
+      world.coopKeuze.uitslag = u.keuze;
+      if (world.addMessage) world.addMessage(KEUZE_TEKST.uitslag(world.coopKeuze.opties[u.keuze] || ''), 3);
+      return true;
+    }
+    if (!((world.coopStem && world.coopStem.id === u.id) || world.coopStemBeantwoord === u.id)) return false; // ook wie al antwoordde hoort de uitslag
+    const soort = (world.coopStem && world.coopStem.soort) || world.coopStemSoort, v = world.coopVerzoek;
+    const doel = world.coopStemDoel; world.coopStem = null; world.coopStemBeantwoord = null; world.coopStemSoort = null; world.coopStemDoel = null;
+    const wat = soort || (v && v.soort) || '';
+    noteStemming(world, wat, !!u.ok); // het avondoverzicht (#1690)
+    if (u.ok && wat === 'kick' && doel === 0) { // de groep stemde de host weg: dezelfde overname als bij een host die wegvalt, zonder de stilte af te wachten (#1569, ADR 0069)
+      if (v) world.coopVerzoek = null;
+      if (!hostWeggestemd(world)) { if (world.addMessage) world.addMessage(KICK_TEKST.hostWeg + ' Er is geen opvolger bereikbaar: de sessie stopt en je speelt weer in je eigen spel.', 6); stopCoopNet(world); }
+      return true;
+    }
+    if (u.ok && wat === 'cheats') world.coopCheatsOk = true; // eenstemmig ja: cheats aan voor iedereen in deze sessie
+    if (world.addMessage) world.addMessage(stemUitslagTekst(u.ok, u.reden, wat), 4);
+    if (v) { world.coopVerzoek = null; const f = u.ok ? v.ok : v.nee; if (f) { try { f(); } catch (e) { console.error('stemverzoek', e); } } } // mijn voorstel: nu uitvoeren (of loslaten)
+    return true;
+  },
+  'helptijd': (world, body, van, n) => { // P28: een gast meldt zijn Meer tijd-factor (alleen de host luistert); de keuzetijd volgt de langzaamste speler
+    if (!n || n.role !== 'host' || van < 1) return false;
+    (n.helptijd || (n.helptijd = {}))[van] = schoneHelptijd(Number(body.f));
+    return true;
+  },
+  'meedoenantwoord': (world, body, van, n) => { // de gast kiest (alleen de host luistert)
+    if (!n || n.role !== 'host' || van < 1) return false;
+    // Het antwoord hoort bij de opdracht waar de gast bij uitgenodigd is; een andere groep die ernaast loopt, verandert niets (#452).
+    const id = typeof body.id === 'string' && body.id ? body.id : null;
+    const stand = id ? standVan(n.meedoen, id) : n.meedoen; if (!stand) return false;
+    // een J op een opdracht zonder late instap, na het begin, is te laat: toeschouwer tot de volgende (#452)
+    if (body.ja && n.missie && n.missie.lateInstap === false && (stand.sinds || 0) > LATE_GRENS && stand.keuze[van] === 'wacht') {
+      meedoenTeLaat(n.meedoen, van, id || undefined); // toeschouwer, met een tweede kans bij de volgende open stap
+      return n.hub.announce({ k: 'toeschouwer', label: String(n.missie.label || '').slice(0, 80), ...(id ? { id } : null) }, van);
+    }
+    return meedoenAntwoord(n.meedoen, van, !!body.ja, id || undefined);
+  },
+  'meedoenterug': (world, body, van, n) => { // na een hostwissel: je keuze bij de vorige gastheer geldt nog, er komt geen nieuwe vraag (#452)
+    if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
+    const ja = !!body.ja;
+    if (typeof body.id === 'string' && body.id) world.coopGroep = { id: body.id, label: body.label.slice(0, 80), deelnemer: ja };
+    world.coopUitnodiging = null; world.coopMeedoenNee = !ja; world.coopMeedoenJa = ja && geldigeStap(body.stap) ? body.stap : null;
+    if (world.addMessage) world.addMessage(meedoenTerugTekst(ja, body.label), 5);
+    return true;
+  },
+  'toeschouwer': (world, body, van, n) => { // de host laat je niet meer instappen: je kijkt mee en krijgt geen deel (#452)
+    if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
+    if (typeof body.id === 'string' && body.id) world.coopGroep = { id: body.id, label: body.label.slice(0, 80), deelnemer: false };
+    world.coopUitnodiging = null; world.coopMeedoenNee = true; world.coopMeedoenJa = null;
+    if (world.addMessage) world.addMessage(toeschouwerTekst(body.label), 6);
+    return true;
+  },
+  'uitslag': (world, body, van, n) => { // gelukt, mislukt of gestopt, van de gastheer (#371, #390)
+    if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
+    // De uitslag van een andere groep gaat langs je heen: die opdracht deed je niet mee (#452).
+    if (typeof body.id === 'string' && body.id && world.coopGroep && world.coopGroep.id && body.id !== world.coopGroep.id) return false;
+    const naam = openerNaam(world.coopRoster, true);
+    if (world.coopMeedoenNee) {
+      world.coopMeedoenNee = false;
+      // wie N zei deed niet mee, maar hoort een mislukking wél als mislukking, niet als "zonder jou gedaan" (#371)
+      const nee = body.gestopt
+        ? `${naam} heeft ${body.label} gestopt, voor iedereen.`
+        : body.ok === false
+          ? `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} deed het zonder jou.`
+          : `${body.label}: ${naam} heeft het zonder jou gedaan.`;
+      if (world.addMessage) world.addMessage(nee.slice(0, 160), 4);
+      return true;
+    } // je deed niet mee: geen deel (#429)
+    const deel = Math.floor(Number(body.deel)) || 0;
+    // gestopt (#390): de gastheer stopte de missie uit het pauzemenu, voor iedereen; het is geen mislukking
+    const tekst = body.gestopt ? `${naam} heeft ${body.label} gestopt, voor iedereen. ${naam} kan hem opnieuw starten.` : body.ok ? `${body.label} gelukt! ${naam} en jij hebben het samen gedaan.${deel > 0 ? ` Jouw deel: €${deel.toLocaleString('nl-NL')}.` : ''}` : `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} probeert het misschien opnieuw.`;
+    if (world.addMessage) world.addMessage(tekst.slice(0, 160), 5);
+    // 13-12: wie meedeed krijgt hetzelfde moment als wie het spel opende (het grote moment met zijn eigen deel als oplopende beloning
+    // en de tik in de hand), niet alleen een regel tekst. Wie toekeek zonder antwoord deed niet mee en krijgt geen moment.
+    const deedMee = !!(world.coopGroep && world.coopGroep.deelnemer === true) || deel > 0; // J gezegd (gastMeedoen), een verplichte opdracht, of een deel gekregen
+    const um = uitslagMoment({ ok: body.ok, gestopt: !!body.gestopt, label: body.label, reden: body.reden, deel, meedoenNee: !deedMee });
+    if (um) { try { hapticEvent(um.kind); showBigMoment({ ...momentVanBanner(um), gast: true, gezamenlijk: true, deelnemer: true }); } catch (e) { devWarn('coopnet.uitslagmoment', e); } }
+    return true;
+  },
+  'scene': (world, body, van, n) => { // wat de host op het scherm heeft: filmpje, regel, keuze (alleen kijken)
+    if (!n || n.role !== 'client') return false;
+    const sc = leesSceneBericht(body); if (!sc) return false;
+    const was = !!(world.coopScene && world.coopScene.filmpje);
+    world.coopScene = sceneLeeg(sc) ? null : sc;
+    if (sc.filmpje && !was && world.addMessage && world.coopCutBezig == null) world.addMessage(filmpjeTekst(openerNaam(world.coopRoster, true)), 4);
+    return true;
+  },
+  'cutdeel': (world, body, van, n) => { // een gast start een scène (13-12): de host speelt hem ook en geeft hem door aan de andere gasten
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const p = cutDeelDoorgeven(world, body, van);
+    if (p && !cutGastBezet(world)) cutGastSpeel(world, p); else if (p) cutGastWacht(world, p);
+    return true;
+  },
+  'cut': (world, body, van, n) => { // de scène van de gastheer (coopcut.js): in stukjes; compleet = meteen mee afspelen
+    if (!n || n.role !== 'client') return false;
+    const v = n.cutVerzamelaar || (n.cutVerzamelaar = nieuwCutVerzamelaar());
+    if (body.van != null && body.van === (n.session && n.session.slot)) return true; // de eigen scène die de host doorgeeft: de afzender speelt hem al
+    const p = v.voegToe(body); if (body.i === 0) cutSpoor(world, 'gast-stuk0', body.id, body.n); if (!p) return true;
+    cutSpoor(world, 'gast-compleet', p.id);
+    // (#714) zit de gast in zijn eigen menu, kaart, winkel, telefoon of minigame, dan wacht de kopie tot hij vrij is
+    if (cutGastBezet(world)) cutGastWacht(world, p); else cutGastSpeel(world, p);
+    return true;
+  },
+  'hek': (world, body, van, n) => { // het spel is nog niet begonnen (aan) of begint nu (uit): de wachtkamer
+    if (!n || n.role !== 'client') return false;
+    hekBericht(world, body.aan);
+    return true;
+  },
+  'paneel': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && paneelGast(world, van, body.a, body); }, // een gast drukt mee op de keuze of timing van de gastheer (#525)
+  'wissel': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && bestuurWissel(world, van).gedaan; }, // LT + Y van een gast: snel naar een ander eigen voertuig (padcombo.js, golf11); een oudere host negeert het bericht
+  'trek': (world, body, van, n) => { // E van een gast (#459): eerst iemand uit een voertuig trekken, anders gewoon in- of uitstappen
+    if (!n || n.role !== 'host' || van < 1) return false;
+    // #492: speelt deze gast zijn eigen opdracht, dan is zijn E voor die opdracht (en niet voor het
+    // lichaam van de gastheer).
+    if (!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) return true; // in een voertuig is E uitstappen, geen toets voor de opdracht (#1560)
+    if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): ook geen trekpoging
+    const nu = now(world), at = n.trekAt || (n.trekAt = {});
+    if (nu - (at[van] ?? -Infinity) >= TREK_WACHT_S) { // hetzelfde bericht vaker achter elkaar is begrensd
+      at[van] = nu;
+      if (trekGast(world, van)) return true;
+    }
+    return gebruikGast(world, van);
+  },
+  'gebruik': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && ((!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) || gebruikGast(world, van)); }, // het oude bericht (docs/COOP-GAST.md): hetzelfde als 'trek' zonder de trekpoging
+  'zit': (world, body, van, n) => { // E van een gast bij een bankje of stoel (#1400): de gastheer beslist, met zijn eigen register en bezetting; een nieuw bericht, een oude gastheer kent het niet en negeert het
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const fig = figures(world)[van];
+    return figureSit(world, fig, body.a === 'op' ? 'op' : 'zit', { isFree: (x, y) => (typeof world.zitVrij === 'function' ? world.zitVrij(x, y, fig) : true), meld: (t) => { if (world.coopMeld) world.coopMeld(van, t); } });
+  },
+  'inbraak': (world, body, van, n) => { return !!n && n.role === 'host' && verwerkInbraak(world, van, body, { zetWantedVan, wantedVan, pos: (s) => figures(world)[s] || null }); }, // #1401: een gast brak in; een nieuw bericht, een oude gastheer negeert het
+  'sorry': (world, body, van, n) => { // #1692: een gast zegt sorry tegen de bellende getuige van de host; plek, geld en sterren zijn die van de gast, de host betaalt niets
+    if (!n || n.role !== 'host' || van < 1) return false;
+    return !!sorryHost(world, van, body, { lichaam: figures(world)[van], wantedVan: (w, s) => wantedVan(w, s), sust: typeof world.coopGetuigeSust === 'function' ? world.coopGetuigeSust : null, stuur: (s, b) => { try { n.hub.announce(b, s); } catch (e) { devWarn('coopnet', e); /* gast weg */ } } });
+  },
+  'uitkijk': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && uitkijkVerwerk(world, van, body) >= 0; }, // #1401: een gast seint als uitkijk; een nieuw bericht, een oude gastheer negeert het
+  'uitkijkant': (world, body, van, n) => { // #1401: de host stuurt het seintje van een uitkijk naar de inbreker
+    if (!n || n.role !== 'client' || !Number.isFinite(body.s)) return false;
+    if (typeof world.coopUitkijkOntvang === 'function') world.coopUitkijkOntvang(body.s, body.a === 'af' ? 'af' : 'waar');
+    return true;
+  },
+  'sorryant': (world, body, van, n) => { // #1692: de host antwoordde: betalen en melden, of (geen telefoontje) gewoon praten
+    if (!n || n.role !== 'client') return false;
+    const r = sorryAntwoord(world, body);
+    if (r.praat && typeof world.coopSorryPraat === 'function') world.coopSorryPraat();
+    return r.gedaan || r.praat;
+  },
+  'bus': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && (body.a === 'deur' || body.a === 'valideer') && busCoopActie(world, van, body.a); }, // O en E van een medespeler in de bus (#444)
+  'beppe': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && (body.a === 'in' || body.a === 'uit') && typeof world.beppeDeurGast === 'function' && world.beppeDeurGast(figures(world)[van], body.a); }, // F4j: een gast gaat door de voordeur van Beppe; de kamer is lokaal bij hem, de gastheer zet alleen het lichaam (beppe_binnen.js); een nieuw bericht, een oude gastheer negeert het
+  'bijgroep': (world, body, van, n) => { return bijGroepHost(world, van); }, // een gast die los loopt wil terug bij de groep (#429)
+  'reis': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && reisHost(world, van, body).ok; }, // een gast reist via de kaart: de host zet zijn lichaam op de landingsplek (G4, multiplayerreis.js)
+  'reisok': (world, body, van, n) => { return !!n && n.role === 'client' && (reisOk(world, body), true); }, // de host zette je neer: nu betaal je de rit
+  'bezorgweg': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && bezorgIntrekHost(world, van, body.id, (s) => bestuurLos(world, s)); }, // een gast verkocht zijn voertuig (#1560)
+  'bezorg': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && bezorgHost(world, van, body); }, // een gast brengt zijn eigen voertuig mee (#449)
+  'startverzoek': (world, body, van, n) => { // #642: een gast wil de wachtkamer starten (alleen de host luistert)
+    if (!n || n.role !== 'host' || van < 1) return false;
+    if (!gateOn() || !genoegSpelers(world)) return false;
+    openHek(world);
+    return true;
+  },
+  'stemverzoek': (world, body, van, n) => { // 24-11: elke speler kan een gezamenlijke keuze voorstellen; de host legt het de groep voor en stemt zelf mee
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const v = leesStemVerzoek(body); if (!v) return false;
+    if (v.soort === 'kick') { // #1569: verwijderen is een stemming van de anderen; een afgewezen voorstel krijgt zijn reden
+      const r = kickVoorstelHost(world, van, v.doel);
+      if (!r.ok) n.hub.announce({ k: 'kickafwijs', tekst: String(r.tekst || '').slice(0, 160) }, van);
+      return !!r.ok;
+    }
+    const naam = gastNaam(world, van);
+    return stemStart(world, v.soort, STEM_TEKST[v.soort](naam), stemActieHost(world, v), null, { metOpener: true, vrager: van });
+  },
+  'wachtverder': (world, body, van, n) => { // 24-11: elke speler kan zeggen: nu zonder de weggevallen speler verder. Geen verwijdering: hij houdt zijn plek.
+    if (!n || n.role !== 'host' || van < 1 || !world.coopHold) return false;
+    world.coopHoldVerder = true; // het wachtscherm van de host sluit; coophold.js zegt het de anderen
+    if (world.addMessage) world.addMessage(gastNaam(world, van) + ' wil niet langer wachten: het spel gaat verder.', 5);
+    return true;
+  },
+  'stopverzoek': (world, body, van, n) => { // #642: een gast wil het spel voor iedereen stoppen: de host legt het de groep voor en stemt zelf mee
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const sp = (n.hub && n.hub.roster && n.hub.roster.spelers.find((s) => s.slot === van)) || null;
+    return stemStart(world, 'stoppen', STEM_TEKST.stoppen((sp && sp.naam) || 'Een speler'), () => stopCoopNet(world), null, { metOpener: true, vrager: van }); // #1603 (27): de opener stemt mee, zoals bij elk voorstel van een gast (geen hostrecht)
+  },
+  'moeilijkheidverzoek': (world, body, van, n) => { // #1169: een gast stelt politie en verkeer van de wereld voor; de host legt het de groep voor en stemt zelf mee
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const opties = cleanWorldProposal(body.opties);
+    if (!opties) { if (world.coopMeld) world.coopMeld(van, 'De wereld staat al zo.'); return false; }
+    const naam = gastNaam(world, van);
+    if (world.addMessage) world.addMessage(`${naam} stelt voor: ${describeWorldProposal(opties)}.`, 6);
+    return stemStart(world, 'moeilijkheid', STEM_TEKST.moeilijkheid(naam), () => applyWorldProposal(opties), null, { metOpener: true, vrager: van });
+  },
+  'wielvraag': (world, body, van, n) => { // de gast vraagt om het stuur; de bestuurder geeft het met Y (#291, elke gast sinds #502)
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const vraag = figures(world)[van];
+    if (body.terug) { if (wielLos(world) && world.addMessage) world.addMessage(WIEL_HOST_TEKST.terug(gastNaam(world, van)), 4); return true; } // de bijrijder geeft het stuur terug
+    const p = hoofdspeler(world);
+    if (!(p && p.inVehicle && vraag && vraag.inVeh === p.inVehicle)) { if (world.coopMeld) world.coopMeld(van, WIEL_TEKST.geen); return false; }
+    world.coopWielVraag = { slot: van, tot: (Number(world.time) || 0) + WIEL_VERZOEK_S };
+    if (world.addMessage) world.addMessage(WIEL_HOST_TEKST.gevraagd(gastNaam(world, van)), 5);
+    return true;
+  },
+  'wiel': (world, body, van, n) => { // de bestuurder geeft het stuur of neemt het terug
+    if (!n || n.role !== 'client') return false;
+    world.coopWiel = !!body.aan;
+    if (world.addMessage) world.addMessage(body.aan ? WIEL_TEKST.gekregen(openerNaam(world.coopRoster, true)) : WIEL_TEKST.terug(openerNaam(world.coopRoster, true)), 4);
+    return true;
+  },
+  'vermom': (world, body, van, n) => { // G45: een gast deed andere kleren aan in zijn eigen spel; de host haalt sterren van zijn niveau af, met de regels van de opener
+    if (!n || n.role !== 'host' || !(van >= 1)) return false;
+    const r = hostOutfitShake(world, van, body.s, policeSees);
+    if (r.ok && world.coopMeld) world.coopMeld(van, WANTED_GUEST_TEXT.outfit(r.level));
+    return r.ok;
+  },
+  'overspuit': (world, body, van, n) => { // G45: een gast laat zijn wagen overspuiten in de werkplaats van een garage; de host beslist en zegt wat het kost
+    if (!n || n.role !== 'host' || !(van >= 1)) return false;
+    const r = hostPaint(world, van, body);
+    n.hub.announce({ k: 'overspoten', ok: r.ok, ...(r.price != null ? { prijs: r.price } : null), ...(r.reason ? { reden: r.reason } : null), ...(r.rest ? { rest: Math.ceil(r.rest) } : null) }, van);
+    return r.ok;
+  },
+  'overspoten': (world, body, van, n) => { return !!n && n.role === 'client' && (guestPaintAnswer(world, body, noteMoney), true); }, // het antwoord: bij ja betaal je de lak uit je eigen geld
+  'politiedruk': (world, body, van, n) => { const f = readPressure(body); return !!n && n.role === 'host' && f != null && setGuestPressure(world, van, f); }, // G45: de factor van de reputatie van een gast
+  'gepakt': (world, body, van, n) => { // de politie pakte jou in het spel van de host: je betaalt een deel van je geld, in je eigen spel (#434); tijdens een missie niets (G41)
+    if (!n || n.role !== 'client') return false;
+    gastGepaktBoete(world, body);
+    return true;
+  },
+  'verkeersboete': (world, body, van, n) => { return !!n && n.role === 'client' && (gastVerkeersboete(world, OFFENCE_KINDS[body.s | 0]), true); }, // golf4-g1 (B2): een boete uit je eigen geld, met je eigen boetebeleid
+  'flits': (world, body, van, n) => { // G14 (#429): de flitspaal van de gastheer zag jou: een waarschuwing, of een boete uit je eigen geld
+    if (!n || n.role !== 'client') return false;
+    const uit = gastFlitsBoete({ soort: body.w === 1 ? 'waarschuwing' : 'boete', kmh: Number(body.kmh), lim: Number(body.lim), money: world.money || 0, korting: beleidBoetekorting() });
+    if (!uit) return false;
+    if (uit.waarschuwing) { if (world.addMessage) world.addMessage(FLITS_TEKST.waarschuwing(body.kmh, body.lim), 4); return true; }
+    if (!(uit.fine > 0)) return true; // geen geld: geen boete van €0 op het scherm (zoals bij de gastheer)
+    chargeMoney(world, uit.fine, 'fine'); // #1653: de schrijfpoort (wallet.js)
+    if (world.addMessage) world.addMessage(FLITS_TEKST.boete(`€${uit.fine.toLocaleString('nl-NL')}`, body.kmh, body.lim), 4);
+    return true;
+  },
+  'omver': (world, body, van, n) => { // G14 (#429): je reed met je voertuig iets omver in het spel van de gastheer: een paar euro, in je eigen geld
+    if (!n || n.role !== 'client') return false;
+    const geld = omverGastGeld(body.geld);
+    if (!geld) return false;
+    earnMoney(world, geld, 'driving'); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
+    if (world.addMessage) world.addMessage(OMVER_GAST_TEKST(geld), 2);
+    return true;
+  },
+  'klap': (world, body, van, n) => { // 13-12: het voertuig waar je in zit botste of landde hard bij de gastheer (of er ontplofte iets bij je): schudden, hit-stop en trilling op je eigen scherm
+    if (!n || n.role !== 'client') return false;
+    const kl = klapFromNet(body); if (!kl) return false;
+    const ik = hoofdspeler(world);
+    if (kl.land > 0) world.coopLandKlap = kl; // fx3d.js guestLanding speelt elk nieuw object een keer
+    else feelImpact(world, kl.strength, ik ? ik.x : 0, ik ? ik.y : 0, kl.blast);
+    return true;
+  },
+  'rijbonus': (world, body, van, n) => { // 13-12: je reed rakelings langs het verkeer of maakte een sprong in het spel van de gastheer: je eigen teller, je eigen geld
+    if (!n || n.role !== 'client') return false;
+    const rb = rijbonusFromNet(body); if (!rb || !rijbonusDue(n.rijbonusT, world.time)) return false;
+    n.rijbonusT = world.time;
+    if (rb.kind === 'near') { for (let i = 0; i < rb.counted; i++) recordStat(world, 'nearMiss'); if (rb.geld > 0) setStatMax(world, 'nearMissReeks', rb.n); }
+    if (!(rb.geld > 0)) return true;
+    earnMoney(world, rb.geld, 'driving'); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
+    const chip = rb.kind === 'near' ? nearText(rb.geld, rb.n) : jumpText(rb.geld, rb.dist);
+    try { chipPopup(chip); } catch (e) { if (world.addMessage) world.addMessage(chip, 2); } // dezelfde chip als bij wie het spel opende; zonder HUD (een test) een regel
+    return true;
+  },
+  'raak': (world, body, van, n) => { // #1290: jouw kogel raakte iets bij de gastheer: de streepjes op die plek, alleen op jouw scherm
+    if (!n || n.role !== 'client') return false;
+    const h = hitFromNet(body); if (!h) return false;
+    markHit(world.hitMark || (world.hitMark = makeHitMark()), world.time, h.x, h.y, h.z, h.kind);
+    return true;
+  },
+  'wacht': (world, body, van, n) => { // de host wacht op een weggevallen speler: elke speler ziet het en kan zeggen "nu zonder hem verder" (24-11)
+    if (!n || n.role !== 'client') return false;
+    world.coopWachtOp = body.aan === false ? null : { slot: Number.isInteger(body.slot) ? body.slot : -1, naam: typeof body.naam === 'string' ? body.naam.slice(0, 24) : 'de ander' };
+    return true;
+  },
+  'beloningkaart': (world, body, van, n) => { // 24-11: de beloningskaart van een gast na een gezamenlijke activiteit: zijn eigen bedrag (al uitbetaald) en de plekken van de anderen
+    if (!n || n.role !== 'client' || !world.coopToonBeloning) return false;
+    const namen = (Array.isArray(body.namen) ? body.namen : []).slice(0, 8).filter((x) => x && Number.isInteger(x.slot)).map((x) => ({ slot: x.slot, naam: String(x.naam || '').slice(0, 24), kleur: x.kleur, vorm: x.vorm }));
+    try { world.coopToonBeloning({ titel: String(body.titel || 'Klaar').slice(0, 60), basis: Number(body.basis) || 0, aantal: Math.max(1, namen.length), punten: Number(body.punten) || 0, mijnSlot: n.session ? n.session.slot : -1, uitslag: namen }); } catch (e) { return false; }
+    return true;
+  },
+  'oppak': (world, body, van, n) => { // {E} van een gast bij een drop (policedrop.js): de host zoekt de drop bij zijn lichaam, haalt hem weg en geeft hem het wapen
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const lichaam = (gastLichamen(world).find(([s]) => s === van) || [])[1];
+    const uit = guestPickupAtHost(world, van, lichaam, { wantedVan, zetWantedVan });
+    if (uit && n.hub) n.hub.announce(uit, van);
+    return !!uit;
+  },
+  'wapenop': (world, body, van, n) => { // de host gaf je een opgepakt wapen: in je eigen spel, met je eigen patronen (een politiewapen: de ster zet de host)
+    if (!n || n.role !== 'client') return false;
+    const w = leesWapenOp(body); if (!w) return false;
+    const plan = applyPickup(world, w.key);
+    if (world.addMessage && plan.msg) world.addMessage(plan.msg, 4);
+    if (plan.ok && w.police) noteWantedWhy(world, POLICE_PICKUP_WHY);
+    return plan.ok;
+  },
+  'treinhud': (world, body, van, n) => { // #1584: de host stuurt het cabine-HUD van de trein die jij bestuurt; coopgastlokaal.js tekent het
+    if (!n || n.role !== 'client') return false;
+    world.coopTreinHudView = body.v && typeof body.v === 'object' ? body.v : null;
+    return true;
+  },
+  'melding': (world, body, van, n) => { // een korte melding van de host, alleen voor jou
+    if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
+    if (isMeerijtip(body.tekst)) { // F3e: de meerijtip met een vaste sleutel (weg zodra je instapt), en niet meer als je al in een voertuig zit
+      if (!world.coopInVoertuig && world.addMessage) world.addMessage(body.tekst.slice(0, 90), 3.5, { key: MEERIJTIP_KEY });
+      return true;
+    }
+    if (world.addMessage) world.addMessage(body.tekst.slice(0, 90), 3.5);
+    pvpArenaGastMelding(world, body.tekst); // de PvP-arena leest zijn eigen start, stand en uitslag uit de meldingen (#454)
+    return true;
+  },
+  'trein': (world, body, van, n) => { // #492: een gast rijdt als passagier of conducteur mee in de trein van de gastheer; de conducteur bedient O en K
+    if (!n) return false;
+    if (n.role === 'host') { // O (deuren) en K (waakzaamheid) van een gast: de host verwerkt ze in machinist.js en traindrive.js
+      if (body.a === 'dienst') return !!gastStartDienst(world, van, body.key).ok; // een gast start zelf een treindienst (#1584)
+      if (body.a === 'rij') return gastToetsen(world, van, body); // de toetsen van een gast die zelf rijdt
+      if (body.a === 'stop') return ruimRijderOp(world, van); // hij stopt zijn dienst (alleen zijn eigen)
+      const treinVanGast = treinVanSlot(world, van) || treinVan(world); // zijn trein: die van de gastheer of van een gast die rijdt (#1584)
+      const crew = (treinVanGast || {}).crew;
+      if (!crew) return false;
+      if (body.a === 'walk') { // de conducteur loopt door de wagen: zijn lichaam staat op de plek uit het bericht (#492)
+        if (!treinMay(crew, van, 'rondlopen')) return false;
+        if (body.weg) treinLoopWeg(world, van); else treinLoopPlek(world, van, body);
+        return true;
+      }
+      if (van < 1 || (body.a !== 'deur' && body.a !== 'waak')) return false;
+      if (!treinMay(crew, van, body.a === 'deur' ? 'deuren' : 'waak')) { if (world.coopMeld) world.coopMeld(van, TREIN_TEKST.geenRol); return true; } // een passagier mag het niet
+      zetDeurWaak(world, treinVanGast, body.a === 'deur' ? 'deur' : 'waak');
+      return true;
+    }
+    if (n.role !== 'client') return false;
+    world.coopTrein = body.aan === true || body.aan === 1 ? { aan: true, rol: typeof body.rol === 'string' ? body.rol : 'passagier', treinId: Number.isInteger(body.id) ? body.id : null } : null;
+    if (!world.coopTrein) gastTreinWeg(world); // uitgestapt, weggevallen of de sessie stopt: geen walkstand en geen treincamera meer (#492)
+    else world.coopTreinTrein = null; // een nieuwe melding: de trein van de gastheer opnieuw opzoeken
+    return true;
+  },
+  'cuttijd': (world, body, van, n) => { // de tijd van de gastheer in zijn scène: de gast loopt mee (coopcut.js cutGastTempo)
+    if (!n || n.role !== 'client') return false;
+    const k = leesCutTijd(body); if (!k) return false;
+    world.coopCutHost = { id: k.id, t: k.t, stil: k.stil, at: Date.now() };
+    return true;
+  },
+  'cutvervang': (world, body, van, n) => { // (#727) de gastheer verving zijn scène: de gast stopt zijn oude kopie stil, de nieuwe volgt
+    if (!n || n.role !== 'client' || !Number.isInteger(body.id)) return false;
+    cutGastVervangen(world, body.id);
+    return true;
+  },
+  'cutend': (world, body, van, n) => { // de gastheer is klaar of slaat over
+    if (!n || n.role !== 'client' || !Number.isInteger(body.id)) return false;
+    if (n.cutVerzamelaar) n.cutVerzamelaar.reset();
+    if (body.skip && cutGastDoorspelen(world, body.id)) return true; // overslaan is geen hostrecht (13-12): de gast speelt zijn scène uit, tenzij hij zelf overslaat
+    cutGastStop(world, body.id, !!body.skip);
+    return true;
+  },
+  'spelers': (world, body, van, n) => { // alleen de host stuurt de lijst
+    if (!n || n.role !== 'client') return false;
+    const l = leesLijstEvent(body); if (!l) return false;
+    n.rosterEvent = true;
+    world.coopRoster = l.spelers.map((s) => ({ ...s }));
+    if (n.fixed) figuurToepassen(world); // G48: de gastheer zette je figuur (aansluiten of wisselen)
+    return true;
+  },
+  'figuur': (world, body, van, n) => { // G48: een gast wil een andere figuur; de gastheer houdt de lijst en beslist (een oudere gastheer kent het bericht niet)
+    if (!n || n.role !== 'host' || van < 1) return false;
+    const want = cleanFigure(body.f); if (!want) return false;
+    const inMissie = meespelers(n.meedoen).includes(van);
+    const r = zetFiguur(n.hub.roster, van, want, { mission: inMissie });
+    if (!r.ok) { try { const h = holderOf(n.hub.roster.spelers, want, van); n.hub.announce({ k: 'figuurNee', f: want, m: inMissie ? 1 : 0, ...(h ? { h: h.slot } : null) }, van); } catch (e) { devWarn('coopnet', e); } return false; }
+    if (r.changed) n.hub._announceList();
+    return true;
+  },
+  'figuurNee': (world, body, van, n) => { // G48: de gastheer weigerde; de reden komt uit de eigen lijst (geen tekst van het net in beeld)
+    if (!n || n.role !== 'client') return false;
+    const want = cleanFigure(body.f); if (!want) return false;
+    const houder = Number.isInteger(body.h) ? (world.coopRoster || []).find((x) => x && x.slot === body.h) : null; // de lijst kan nog onderweg zijn: de naam komt van de plek
+    const reden = body.m === 1 ? figureBlock([], ownSlot(world), want, { mission: true }) : houder ? takenReason(want, houder) : figureBlock(world.coopRoster || [], ownSlot(world), want) || `${figureName(want)} is nu niet vrij.`;
+    if (world.addMessage) world.addMessage(reden, 3.5, { key: 'figuur' });
+    return true;
+  },
+  'beloning': (world, body, van, n) => { // alleen de host mag de gast betalen; het geld is van de gast
+    if (!n || n.role !== 'client') return false;
+    const geld = Math.floor(Number(body.geld));
+    if (!Number.isFinite(geld) || geld <= 0) return false;
+    if (typeof body.id === 'string' && body.id) { // dezelfde gebeurtenis geeft nooit twee keer geld (#448)
+      const boek = world.coopBoek || (world.coopBoek = maakBoekhouding());
+      if (!boek.claim(body.id.slice(0, 48))) return false;
+    }
+    let betaald = Math.min(geld, MAX_REWARD);
+    if (typeof body.vak === 'string' && body.vak) betaald = Math.min(MAX_REWARD, loopbaanGast(world, betaald, body.vak, Number(body.xp))); // eigen loonfactor en eigen punten (#381)
+    earnMoney(world, betaald, 'reward', { guestSave: true }); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
+    if (typeof body.job === 'string' && body.job && world.sideJobActions && world.sideJobActions.boekGastRonde) { try { world.sideJobActions.boekGastRonde(body.job.slice(0, 24), betaald, { reeks: Number(body.reeks), dienst: Number(body.dienst) }); } catch (e) { console.error(e); } } // baanniveau, rondes en naam komen in de eigen save van de gast (#1609)
+    // #685: dezelfde basis en factor als de gastheer, met het eigen niveau er apart bij; de uitleg
+    // van 1+1=3 staat één keer bij de eerste gedeelde beloning
+    let bericht = `Beloning: €${betaald.toLocaleString('nl-NL')}`;
+    const gbasis = Math.floor(Number(body.basis)), gn = Math.max(2, Math.floor(Number(body.n) || 2));
+    if (Number.isFinite(gbasis) && gbasis > 0) {
+      const hostDeel = Math.min(Math.max(gbasis, geld), MAX_REWARD);
+      const eigen = Math.max(0, betaald / Math.max(1, hostDeel) - 1);
+      const uitleg = !world.groepsbonusUitleg ? (world.groepsbonusUitleg = true, '. ' + GROEPSBONUS_UITLEG) : '';
+      bericht = `Beloning: ${bonusDelen(gbasis, gn, betaald, eigen).tekst}${uitleg}`;
+    }
+    if (world.addMessage) world.addMessage(bericht, 4);
+    return true;
+  },
+  'boeropen': (world, body, van, n) => { // wat deze gast op de akker van de gastheer reed en nog niet kreeg (G11); alleen de host meldt het
+    if (!n || n.role !== 'client') return false;
+    const geld = Math.floor(Number(body.geld));
+    if (!Number.isFinite(geld) || geld < 0) return false;
+    world.coopBoerOpen = geld > 0 ? { geld: Math.min(geld, MAX_REWARD), xp: Math.max(0, Math.min(100, Math.round(Number(body.xp) || 0))) } : null;
+    return true;
+  },
+  'weer': (world, body, van, n) => { // het weer van de host (coopweer.js): een gast stapt zijn eigen weermachine niet
+    if (!n || n.role !== 'client') return false;
+    const w = leesWeerEvent(body); if (!w) return false;
+    world.weatherState = pasWeerToe(world.weatherState, w); return true;
+  },
+  'klok': (world, body, van, n) => { // de tijd van de dag van de host, met zijn kalenderdag (#452: evenementen)
+    if (!n || n.role !== 'client') return false;
+    const k = leesKlokEvent(body);
+    if (!k || !n.klok.observe(k, n.lokaal)) return false;
+    if (k.dag != null) world.coopDag = k.dag;
+    return true;
+  },
+  'hash': (world, body, van, n) => { // de host controleert of de gast hetzelfde ziet; bij drie afwijkingen achter elkaar vraagt de gast zijn toestand opnieuw
+    if (!n || n.role !== 'client') return false;
+    const h = leesHashEvent(body); const sample = n.session && n.session.world();
+    if (!h || !sample) return false;
+    const r = n.desync.check(h, guestView(sample, n.info));
+    if (!r.ok) {
+      world.coopDesync = { n: n.desync.total, velden: r.velden };
+      if (r.alarm && typeof console !== 'undefined') console.warn('[coop] desync met de host: ' + r.velden.join(', '));
+    }
+    if (r.alarm) n.session.requestResync();
+    return true;
+  },
+  'outfit': (world, body, van, n) => { // een speler heeft andere kleding aangedaan (clothing.js): de host zet de code in de spelerslijst voor iedereen; een oudere host kent het bericht niet en negeert het
+    const code = cleanOutfitCode(body.o);
+    if (!code || !n || n.role !== 'host' || van < 1) return false;
+    const sp = n.hub.roster.spelers.find((x) => x.slot === van);
+    if (!sp || (sp.avatar && sp.avatar.outfit === code)) return false;
+    zetAvatar(n.hub.roster, van, { outfit: code });
+    lijstAankondigen(world, n);
+    return true;
+  },
+  'outfits': (world, body, van, n) => { // de outfits die niet in het lijstbericht pasten (coopplayers.js lijstBerichten): alleen de host stuurt ze, een oudere gast negeert het bericht
+    if (!n || n.role !== 'client') return false;
+    const o = leesOutfitsEvent(body); if (!o || !Array.isArray(world.coopRoster)) return false;
+    world.coopRoster = voegOutfitsSamen(world.coopRoster, o);
+    return true;
+  },
+  'weg': (world, body, van, n) => { // de host heeft deze speler verwijderd
+    if (!n || n.role !== 'client') return false;
+    if (wisselVangtWeg(world)) return true; // F3i: wie het spel overneemt hoort hier het einde van de oude sessie en wordt host (#439)
+    // geen code mee: de host rouleert de kamer meteen bij het eruit zetten (removeGuest), dus de oude code is al ongeldig
+    if (world.addMessage) world.addMessage(wegMelding(body.reden, openerNaam(world.coopRoster, body.reden === 'spel gestopt')), 6);
+    stopCoopNet(world);
+    return true;
+  },
+}));
+export const eventKinds = () => Object.keys(EVENT_HANDLERS);
 export function handleEvent(world, body, van = 0) {
   if (!body || typeof body !== 'object') return false;
-  const n = world.coopNet;
-  switch (body.k) {
-    case 'vk': return convoyEvent(world, body, van); // konvooi en oplegger overdragen (vrachtkonvooinet.js): niemand is host-only, de host geeft alleen door met de echte afzender
-    case 'handel': return handelEvent(world, body, van); // een aanbod, levering of betaling tussen twee spelers (loopbaanhandelnet.js)
-    case 'crew': return crewEvent(world, body, van); // een club of erf met meer spelers: uitnodiging, antwoord, teambonus (loopbaansamennet.js)
-    case 'club': return clubEvent(world, body, van); // een clubbericht van een speler naar een andere (voetbalclubnet.js); de host geeft het alleen door
-    case 'bezit': return bezitEvent(world, body, van); // claims van Bezit (bezitnet.js)
-    case 'wed': return wedHandleHost(world, body); // een wedstrijd tegen elkaar van de host: uitnodiging, start, stand, uitslag (#443, multiplayerwedstrijd.js)
-    case 'bijbaan': return bijbaanHandleHost(world, body); // een bijbaan van de host: uitnodiging, doel, einde (#452, coopbijbaan.js)
-    case 'bijbaangast': return bijbaanHandleGast(world, body, van); // een gast antwoordt, vraagt een bijbaan te starten of helpt (alleen de host luistert)
-    case 'wedgast': return pvpArenaGastBericht(world, body, van) || wedHandleGast(world, body, van); // het antwoord van een gast op die wedstrijd (alleen de host luistert); eerst de PvP-arena (#454)
-    case 'dienstvan': return !!n && n.role === 'client' && !!world.coopDienstBericht && world.coopDienstBericht(body);
-    case 'vlieg': return !!n && n.role === 'host' && van >= 1 && !!world.coopVliegVerzoek && world.coopVliegVerzoek(van, body); // een gast vraagt een vliegles aan (vliegschool.js, #1568)
-    case 'vliegvan': return !!n && n.role === 'client' && !!world.coopVliegBericht && world.coopVliegBericht(body); // van de gastheer: bord, baan en uitslag van je les
-    case 'missiegast': return missieGastVerzoek(world, body, van); // een gast vraagt zijn eigen verhaalopdracht te starten (#452)
-    case 'wapen': return !!n && n.role === 'host' && van >= 1 && wapenVerwerk(world, van, body); // een gast kiest zijn wapen (zijn eigen patronen): de host rekent zijn aanval uit (#434)
-    case 'passief': { // een gast wil omschakelen: de host beslist (afkoeling) en geeft de echte stand door aan iedereen (#447)
-      const r = leesPassief(body); if (!r || !n || n.role !== 'host' || van < 1 || !world.coopPvp) return false;
-      const w = wisselPassief(world.coopPvp, van, r.passief, now(world));
-      if (world.coopMeld) { if (!w.ok) world.coopMeld(van, PVP_TEKST.wacht(w.rest)); else if (!w.zelfde) world.coopMeld(van, w.passief ? PVP_TEKST.passiefAan : PVP_TEKST.passiefUit); }
-      passiefDoorgeven(world, n, van);
-      return w.ok;
-    }
-    case 'passiefvan': { // van de host: de stand van een speler
-      const r = leesPassiefVan(body); if (!r || !n || n.role !== 'client' || !world.coopPvp) return false;
-      return zetPassiefStand(world.coopPvp, r.slot, r.passief);
-    }
-    case 'neer': { // een gast ging neer door de wereld (kogel, trein, verkeer): zijn lichaam ligt even en staat dan op bij de groep (S13)
-      if (!n || n.role !== 'host' || !(van >= 1)) return false;
-      return gastNeerHost(world, figures(world)[van], { losLaten: bestuurLos, inMissie: (s) => gastInMissie(world, s) });
-    }
-    case 'opgestaan': return !!n && n.role === 'client' && (gastOpgestaan(world, body), true); // de host zette je weer op; bij sterren betaal je de boete (S13)
-    case 'pvpdood': return pvpDoodVerwerk(world, body, van); // een gast is door een medespeler neergegaan en staat weer op (#447)
-    case 'schade': { // een kogel van de politie raakte jou in het spel van de host: de schade is van jou, je valt hierdoor niet om (#434)
-      if (!n || n.role !== 'client' || !Number.isFinite(body.n)) return false;
-      if (body.door !== undefined) return pvpGastRaak(world, body, (n.session && n.session.slot) || 1); // een medespeler raakte jou: wel neergaan, zonder kosten (#447)
-      // een trein slaat harder dan een kogel: daar telt de hele klap (67 bij 12 m/s), een auto tot 60, bij een kogel hoogstens 30 per bericht
-      const max = body.z === 'trein' ? 100 : body.z === 'verkeer' ? 60 : 30;
-      // op 0 ga je neer: de host legt je neer en zet je bij de groep weer op, met de boete bij sterren (coopgastneer.js, S13)
-      return gastSchade(world, Math.max(0, Math.min(max, body.n)), (b) => n.session && n.session.sendEvent && n.session.sendEvent(b));
-    }
-    case 'bezig': return !!n && n.role === 'host' && van >= 1 && bezigMelden(world, n, van, body.a); // een gast hengelt, bakt of speelt de beiaard: de anderen zien het (#429)
-    case 'huizen': { // een gast meldt zijn eigen huizen en of bezoek mag: de host zendt de lijst aan iedereen (#1561)
-      const hz = leesHuizen(body);
-      if (!n || n.role !== 'host' || van < 1 || !hz) return false;
-      zetHuizen(world, van, hz.ids, hz.open); try { n.hub.announce(lijstEvent(world)); } catch (e) { devWarn('coopnet', e); }
-      return true;
-    }
-    case 'huizenlijst': return !!n && n.role === 'client' && leesLijst(world, body, (n.session && n.session.slot) || 0);
-    case 'dienst': return !!n && n.role === 'host' && van >= 1 && !!world.coopDienstVerzoek && world.coopDienstVerzoek(van, body); // een gast start zijn dienst (activities.js, #1568)
-    case 'duelpose': return !!n && n.role === 'host' && van >= 1 && !!duelPoseHost(world, van, body, now(world)); // de pose van het eigen skûtsje of de brommer van een gast (coopduelvoertuig.js)
-    case 'brug': return !!n && n.role === 'host' && van >= 1 && brugHost(world, n, van, body); // een gast zeilt zijn eigen skûtsje en vraagt de brug open te gaan (coopduel.js)
-    case 'bezigvan': { // van de host: een andere gast is bezig (of niet meer)
-      const b = leesBezigVan(body); if (!n || n.role !== 'client' || !b) return false;
-      zetBezig(world, b.slot, b.a); return true;
-    }
-    case 'ping': { // de host stuurt door met 'van'; een gast stuurt zonder
-      const afz = n && n.role === 'client' && Number.isInteger(body.van) ? body.van : van;
-      if (afz !== 'eigen' && !zinMag(phraseStateOf(world), pingSender(afz, world.coopRoster, n && n.role === 'client' && n.session ? n.session.slot : 0), 'ping')) return false; // een geblokkeerde speler (multiplayerphrases.js)
-      const ok = !!(world.coopPings && addPing(world.coopPings, { x: body.x, y: body.y, soort: body.soort, van: afz }, now(world)));
-      const hier = hoofdspeler(world);
-      if (ok && afz !== 'eigen' && (world.audioEvents || (world.audioEvents = [])).length < 64) world.audioEvents.push({ kind: 'notify', x: hier ? hier.x : 0, y: hier ? hier.y : 0 }); // een bestaand geluidje: iemand roept (#367)
-      if (ok && world.addMessage) world.addMessage(pingRegel(afz, typeof body.soort === 'string' && Object.hasOwn(PING_TEKST, body.soort) ? body.soort : 'hier', world.coopRoster, n && n.role === 'client' && n.session ? n.session.slot : 0), 3);
-      return ok;
-    }
-    case 'zin': { // een snelle zin of emote (multiplayerphrases.js): alleen een bekend id, de tekst komt van de ontvanger
-      if (!n || (n.role === 'client' && !n.joined)) return false;
-      const afz = n.role === 'client' && Number.isInteger(body.van) ? body.van : van;
-      const a = pingSender(afz, world.coopRoster, n.role === 'client' && n.session ? n.session.slot : 0);
-      const r = receivePhrase(phraseStateOf(world), body, a, now(world), phrasesEnabled());
-      if (!r.toon) return false;
-      if (world.addMessage) world.addMessage(r.regel, PHRASE_TTL);
-      const gebaar = emoteGebaar(r.zin.id); if (gebaar && Number.isInteger(afz)) (world.coopEmotes || (world.coopEmotes = {}))[afz] = { gebaar, tot: now(world) + EMOTE_DUUR }; // het gebaar op de figuur van de afzender (coopfigures3d.js)
-      return true;
-    }
-    case 'doel': { // een gedeeld navigatiedoel (multiplayergoal.js): de host stuurt het naar de juiste spelers, de ontvanger kiest zelf (J of N)
-      if (!n) return false;
-      const d = readGoal(body); if (!d) return false;
-      if (n.role === 'host') return van >= 1 ? routeGoal(world, n, van, d) : false;
-      if (!n.joined || !Number.isInteger(body.van)) return false;
-      return receiveGoalLocally(world, d, body.van, body.rol === 'bestuurder' || body.rol === 'navigator' ? body.rol : null);
-    }
-    case 'zender': { // de radiozender in een gedeeld voertuig (radiogroup.js): de bestuurder kiest, een passagier stemt; de host stuurt door
-      if (!n) return false;
-      const z = readTune(body); if (!z) return false;
-      if (n.role === 'host') return van >= 1 ? routeTune(world, n, van, z) : false;
-      if (!n.joined || !Number.isInteger(body.van)) return false;
-      return receiveTuneLocally(world, z, body.van);
-    }
-    case 'missie': { // wat de host speelt; de gast ziet het als melding, extra spelers lopen mee in de open wereld
-      if (!n || n.role !== 'client') return false;
-      const m = leesMissieBericht(body); if (!m) return false;
-      const slot = n.session ? n.session.slot : 1;
-      // Een opdracht van een andere groep dan de jouwe (#452): onthoud hem apart, maar laat jouw stap en doelen staan. Zo lopen
-      // twee opdrachten niet door elkaar. Een gast zonder eigen groep (toeschouwer of oude host) volgt gewoon wat er komt.
-      const eigen = world.coopGroep;
-      if (m.id && eigen && eigen.id && m.id !== eigen.id) {
-        (world.coopMissieAnder || (world.coopMissieAnder = {}))[m.id] = m;
-        return true;
-      }
-      const vorige = world.coopHostMissie;
-      world.coopHostMissie = m;
-      world.coopMissie = m; // de opdrachtstand van deze gast zelf
-      if (!m.actief && (!eigen || !m.id || m.id === eigen.id)) world.coopGroep = null; // jouw opdracht is voorbij
-      if (!m.actief) world.coopUitnodiging = null; // de opdracht is voorbij (#429); coopMeedoenNee blijft tot de uitslag of de volgende uitnodiging
-      const nieuweOpdracht = !vorige || !vorige.actief || vorige.index !== m.index || vorige.label !== m.label;
-      // alleen een andere leider is geen nieuwe stap: geen overbodige "volgende stap"-regel
-      const alleenLeider = !nieuweOpdracht && vorige && m.actief && vorige.stap === m.stap && vorige.id === m.id && (vorige.leider | 0) !== (m.leider | 0);
-      // een nieuwe opdracht: wat de gastheer speelt; daarna alleen nog de volgende stap
-      const tekst = alleenLeider ? '' : nieuweOpdracht ? missieTekst(m, verhaalRol(slot) === 'wereld' ? 'wereld' : 'hoofdrol', openerNaam(world.coopRoster, true)) : (m.actief && m.stap ? `${openerNaam(world.coopRoster, true)}, volgende stap: ${m.stap}` : '');
-      if (tekst && world.addMessage) world.addMessage(tekst, 6);
-      return true;
-    }
-    case 'meedoen': { // de gastheer begint een opdracht: wil je meedoen? (#429)
-      if (!n || n.role !== 'client') return false;
-      // De tweede kans bij een volgende stap (#1474) herhaalt een vraag die al eerder kwam. Hoort deze gast intussen bij een
-      // andere groep, dan trekt die herhaling hem niet terug: zijn eigen stap en doelen blijven staan (#452).
-      if (body.tweede && typeof body.id === 'string' && world.coopGroep && world.coopGroep.id && world.coopGroep.id !== body.id) return false;
-      const u = maakUitnodiging(body, geldigeStap(body.stap) ? gastVerhaalStatus(world, body.stap) : null); if (!u) return false;
-      // Deze opdracht is vanaf nu de groep van deze gast; een keuze bij een andere groep verandert daarmee niet (#452).
-      if (typeof body.id === 'string' && body.id) {
-        world.coopGroep = { id: body.id, label: u.label, deelnemer: u.verplicht ? true : null };
-        // De stap kwam al binnen voordat de uitnodiging er was (hij hoorde nog bij een andere groep): haal hem nu op.
-        const eerder = world.coopMissieAnder && world.coopMissieAnder[body.id];
-        if (eerder) { world.coopMissie = eerder; world.coopHostMissie = eerder; delete world.coopMissieAnder[body.id]; }
-      }
-      world.coopUitnodiging = u.verplicht ? null : u; world.coopMeedoenNee = !u.verplicht; world.coopMeedoenJa = null; // geen antwoord is nee (#452)
-      if (world.addMessage) world.addMessage(uitnodigingTekst(u, openerNaam(world.coopRoster, true)), u.verplicht ? 5 : Math.min(u.status === 'vooruit' ? 30 : 10, u.rest));
-      if (samenKanHaak) samenKanHaak(world); // (#684) één keer naast de eerste "Meedoen?": wat kan samen
-      if (u.status === 'vooruit' && !u.verplicht && n.session) n.session.sendEvent({ k: 'meedoenwacht' }); // geen standaard-ja bij een spoilerwaarschuwing
-      return true;
-    }
-    case 'meedoenwacht': { // de gast moet een spoilerwaarschuwing bevestigen (alleen de host luistert)
-      if (!n || n.role !== 'host' || van < 1) return false;
-      return meedoenBevestig(n.meedoen, van);
-    }
-    case 'verhaalstap': { // de opdracht is gelukt en jij speelde mee: de verhaalstap komt in je eigen opgeslagen spel (#429)
-      if (!n || n.role !== 'client' || world.coopMeedoenNee) return false;
-      const stap = geldigeStap(body.stap); if (!stap) return false;
-      const was = gastVerhaalStatus(world, stap);
-      if (was === 'vooruit' && world.coopMeedoenJa !== stap) return false; // zonder je J springt je verhaal niet mee
-      const r = was === 'gedaan' ? null : gastVerhaalSchrijf(world, stap);
-      const label = typeof body.label === 'string' ? body.label.slice(0, 60) : stap;
-      const tekst = r ? uitslagTekst(r.status, label, r.overgeslagen, r.bonus) : was === 'gedaan' ? uitslagTekst('gedaan', label) : '';
-      if (tekst && world.addMessage) world.addMessage(tekst.slice(0, 200), 6);
-      world.coopMeedoenJa = null;
-      return !!r;
-    }
-    case 'stem': { // de host opent een stemming: akkoord op een tijdsprong (#452) of een keuze van de groep (#686)
-      if (!n || n.role !== 'client') return false;
-      const q = leesStemEvent(body); if (!q) return false;
-      if (q.soort === 'keuze') { // #686: de gast ziet de opties en stemt met zijn cijfertoets
-        world.coopKeuze = { id: q.id, opties: q.opties, tekst: q.tekst, rest: q.rest, eigen: null, uitslag: null, tot: (Number(world.time) || 0) + q.rest + 2 };
-        world.coopStem = null; world.coopUitnodiging = null;
-        // G17: buiten een scène (een meerkeuzebaan) staat de vraag nergens anders, dus komt hij voor de opties in de melding
-        const vraag = !world.coopScene && q.tekst ? `${q.tekst} ` : '';
-        if (world.addMessage) world.addMessage(vraag + KEUZE_TEKST.stem(openerNaam(world.coopRoster, true), q.opties), Math.min(vraag ? 12 : 8, q.rest));
-        return true;
-      }
-      world.coopStemDoel = Number.isInteger(q.doel) ? q.doel : null; // een kickstemming tegen de host (doel 0) wordt bij ja een hostwissel (#1569)
-      if (q.ik) { world.coopStem = null; world.coopStemBeantwoord = q.id; if (world.coopVerzoek) world.coopVerzoek.gezien = true; return true; } // mijn eigen voorstel: ik tel als ja
-      if (isAfwezig(world)) { world.coopStemBeantwoord = q.id; world.coopStemSoort = q.soort; return !!n.session.sendEvent(stemAntwoordEvent(q.id, false, null, true)); } // ik laad of zit in een scène: ik tel niet mee, maar de uitslag geldt ook voor mij (audit 13-12, nr. 4: anders miste ik de overname na een weggestemde host)
-      world.coopStem = q; world.coopUitnodiging = null;
-      if (world.addMessage) world.addMessage(stemVraagTekst(q.tekst), Math.min(30, q.rest));
-      return true;
-    }
-    case 'stemantwoord': { // de gast antwoordt (alleen de host luistert)
-      const a = leesStemAntwoord(body); if (!a || !n || n.role !== 'host' || van < 1) return false;
-      if (n.kick && n.kick.st.id === a.id) return a.afwezig ? kickAfwezig(n.kick.st, van) : kickAntwoord(n.kick.st, van, a.ja); // de kickstemming (#1569)
-      if (!n.stem || n.stem.st.id !== a.id) return false;
-      if (a.afwezig) return stemAfwezig(n.stem.st, van); // wie laadt of in een scène zit telt niet mee
-      return stemAntwoord(n.stem.st, van, a.ja);
-    }
-    case 'kickafwijs': { // #1569: de host wees mijn kickvoorstel af (cooldown, bezig, ...)
-      if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
-      if (world.coopVerzoek && world.coopVerzoek.soort === 'kick') world.coopVerzoek = null;
-      if (world.addMessage) world.addMessage(body.tekst.slice(0, 160), 5);
-      return true;
-    }
-    case 'stemuitslag': { // de stemming is klaar (van de host)
-      const u = leesStemUitslag(body); if (!u || !n || n.role !== 'client') return false;
-      // #686: een keuze-stemming noemt de gekozen optie; de gast ziet hem als uitslag en de keuze-stap loopt door.
-      if (Number.isInteger(u.keuze) && world.coopKeuze && world.coopKeuze.id === u.id) {
-        world.coopKeuze.uitslag = u.keuze;
-        if (world.addMessage) world.addMessage(KEUZE_TEKST.uitslag(world.coopKeuze.opties[u.keuze] || ''), 3);
-        return true;
-      }
-      if (!((world.coopStem && world.coopStem.id === u.id) || world.coopStemBeantwoord === u.id)) return false; // ook wie al antwoordde hoort de uitslag
-      const soort = (world.coopStem && world.coopStem.soort) || world.coopStemSoort, v = world.coopVerzoek;
-      const doel = world.coopStemDoel; world.coopStem = null; world.coopStemBeantwoord = null; world.coopStemSoort = null; world.coopStemDoel = null;
-      const wat = soort || (v && v.soort) || '';
-      noteStemming(world, wat, !!u.ok); // het avondoverzicht (#1690)
-      if (u.ok && wat === 'kick' && doel === 0) { // de groep stemde de host weg: dezelfde overname als bij een host die wegvalt, zonder de stilte af te wachten (#1569, ADR 0069)
-        if (v) world.coopVerzoek = null;
-        if (!hostWeggestemd(world)) { if (world.addMessage) world.addMessage(KICK_TEKST.hostWeg + ' Er is geen opvolger bereikbaar: de sessie stopt en je speelt weer in je eigen spel.', 6); stopCoopNet(world); }
-        return true;
-      }
-      if (u.ok && wat === 'cheats') world.coopCheatsOk = true; // eenstemmig ja: cheats aan voor iedereen in deze sessie
-      if (world.addMessage) world.addMessage(stemUitslagTekst(u.ok, u.reden, wat), 4);
-      if (v) { world.coopVerzoek = null; const f = u.ok ? v.ok : v.nee; if (f) { try { f(); } catch (e) { console.error('stemverzoek', e); } } } // mijn voorstel: nu uitvoeren (of loslaten)
-      return true;
-    }
-    case 'helptijd': { // P28: een gast meldt zijn Meer tijd-factor (alleen de host luistert); de keuzetijd volgt de langzaamste speler
-      if (!n || n.role !== 'host' || van < 1) return false;
-      (n.helptijd || (n.helptijd = {}))[van] = schoneHelptijd(Number(body.f));
-      return true;
-    }
-    case 'meedoenantwoord': { // de gast kiest (alleen de host luistert)
-      if (!n || n.role !== 'host' || van < 1) return false;
-      // Het antwoord hoort bij de opdracht waar de gast bij uitgenodigd is; een andere groep die ernaast loopt, verandert niets (#452).
-      const id = typeof body.id === 'string' && body.id ? body.id : null;
-      const stand = id ? standVan(n.meedoen, id) : n.meedoen; if (!stand) return false;
-      // een J op een opdracht zonder late instap, na het begin, is te laat: toeschouwer tot de volgende (#452)
-      if (body.ja && n.missie && n.missie.lateInstap === false && (stand.sinds || 0) > LATE_GRENS && stand.keuze[van] === 'wacht') {
-        meedoenTeLaat(n.meedoen, van, id || undefined); // toeschouwer, met een tweede kans bij de volgende open stap
-        return n.hub.announce({ k: 'toeschouwer', label: String(n.missie.label || '').slice(0, 80), ...(id ? { id } : null) }, van);
-      }
-      return meedoenAntwoord(n.meedoen, van, !!body.ja, id || undefined);
-    }
-    case 'meedoenterug': { // na een hostwissel: je keuze bij de vorige gastheer geldt nog, er komt geen nieuwe vraag (#452)
-      if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
-      const ja = !!body.ja;
-      if (typeof body.id === 'string' && body.id) world.coopGroep = { id: body.id, label: body.label.slice(0, 80), deelnemer: ja };
-      world.coopUitnodiging = null; world.coopMeedoenNee = !ja; world.coopMeedoenJa = ja && geldigeStap(body.stap) ? body.stap : null;
-      if (world.addMessage) world.addMessage(meedoenTerugTekst(ja, body.label), 5);
-      return true;
-    }
-    case 'toeschouwer': { // de host laat je niet meer instappen: je kijkt mee en krijgt geen deel (#452)
-      if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
-      if (typeof body.id === 'string' && body.id) world.coopGroep = { id: body.id, label: body.label.slice(0, 80), deelnemer: false };
-      world.coopUitnodiging = null; world.coopMeedoenNee = true; world.coopMeedoenJa = null;
-      if (world.addMessage) world.addMessage(toeschouwerTekst(body.label), 6);
-      return true;
-    }
-    case 'uitslag': { // gelukt, mislukt of gestopt, van de gastheer (#371, #390)
-      if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
-      // De uitslag van een andere groep gaat langs je heen: die opdracht deed je niet mee (#452).
-      if (typeof body.id === 'string' && body.id && world.coopGroep && world.coopGroep.id && body.id !== world.coopGroep.id) return false;
-      const naam = openerNaam(world.coopRoster, true);
-      if (world.coopMeedoenNee) {
-        world.coopMeedoenNee = false;
-        // wie N zei deed niet mee, maar hoort een mislukking wél als mislukking, niet als "zonder jou gedaan" (#371)
-        const nee = body.gestopt
-          ? `${naam} heeft ${body.label} gestopt, voor iedereen.`
-          : body.ok === false
-            ? `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} deed het zonder jou.`
-            : `${body.label}: ${naam} heeft het zonder jou gedaan.`;
-        if (world.addMessage) world.addMessage(nee.slice(0, 160), 4);
-        return true;
-      } // je deed niet mee: geen deel (#429)
-      const deel = Math.floor(Number(body.deel)) || 0;
-      // gestopt (#390): de gastheer stopte de missie uit het pauzemenu, voor iedereen; het is geen mislukking
-      const tekst = body.gestopt ? `${naam} heeft ${body.label} gestopt, voor iedereen. ${naam} kan hem opnieuw starten.` : body.ok ? `${body.label} gelukt! ${naam} en jij hebben het samen gedaan.${deel > 0 ? ` Jouw deel: €${deel.toLocaleString('nl-NL')}.` : ''}` : `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} probeert het misschien opnieuw.`;
-      if (world.addMessage) world.addMessage(tekst.slice(0, 160), 5);
-      // 13-12: wie meedeed krijgt hetzelfde moment als wie het spel opende (het grote moment met zijn eigen deel als oplopende beloning
-      // en de tik in de hand), niet alleen een regel tekst. Wie toekeek zonder antwoord deed niet mee en krijgt geen moment.
-      const deedMee = !!(world.coopGroep && world.coopGroep.deelnemer === true) || deel > 0; // J gezegd (gastMeedoen), een verplichte opdracht, of een deel gekregen
-      const um = uitslagMoment({ ok: body.ok, gestopt: !!body.gestopt, label: body.label, reden: body.reden, deel, meedoenNee: !deedMee });
-      if (um) { try { hapticEvent(um.kind); showBigMoment({ ...momentVanBanner(um), gast: true, gezamenlijk: true, deelnemer: true }); } catch (e) { devWarn('coopnet.uitslagmoment', e); } }
-      return true;
-    }
-    case 'scene': { // wat de host op het scherm heeft: filmpje, regel, keuze (alleen kijken)
-      if (!n || n.role !== 'client') return false;
-      const sc = leesSceneBericht(body); if (!sc) return false;
-      const was = !!(world.coopScene && world.coopScene.filmpje);
-      world.coopScene = sceneLeeg(sc) ? null : sc;
-      if (sc.filmpje && !was && world.addMessage && world.coopCutBezig == null) world.addMessage(filmpjeTekst(openerNaam(world.coopRoster, true)), 4);
-      return true;
-    }
-    case 'cutdeel': { // een gast start een scène (13-12): de host speelt hem ook en geeft hem door aan de andere gasten
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const p = cutDeelDoorgeven(world, body, van);
-      if (p && !cutGastBezet(world)) cutGastSpeel(world, p); else if (p) cutGastWacht(world, p);
-      return true;
-    }
-    case 'cut': { // de scène van de gastheer (coopcut.js): in stukjes; compleet = meteen mee afspelen
-      if (!n || n.role !== 'client') return false;
-      const v = n.cutVerzamelaar || (n.cutVerzamelaar = nieuwCutVerzamelaar());
-      if (body.van != null && body.van === (n.session && n.session.slot)) return true; // de eigen scène die de host doorgeeft: de afzender speelt hem al
-      const p = v.voegToe(body); if (body.i === 0) cutSpoor(world, 'gast-stuk0', body.id, body.n); if (!p) return true;
-      cutSpoor(world, 'gast-compleet', p.id);
-      // (#714) zit de gast in zijn eigen menu, kaart, winkel, telefoon of minigame, dan wacht de kopie tot hij vrij is
-      if (cutGastBezet(world)) cutGastWacht(world, p); else cutGastSpeel(world, p);
-      return true;
-    }
-    case 'hek': { // het spel is nog niet begonnen (aan) of begint nu (uit): de wachtkamer
-      if (!n || n.role !== 'client') return false;
-      hekBericht(world, body.aan);
-      return true;
-    }
-    case 'paneel': return !!n && n.role === 'host' && van >= 1 && paneelGast(world, van, body.a, body); // een gast drukt mee op de keuze of timing van de gastheer (#525)
-    case 'wissel': return !!n && n.role === 'host' && van >= 1 && bestuurWissel(world, van).gedaan; // LT + Y van een gast: snel naar een ander eigen voertuig (padcombo.js, golf11); een oudere host negeert het bericht
-    case 'trek': { // E van een gast (#459): eerst iemand uit een voertuig trekken, anders gewoon in- of uitstappen
-      if (!n || n.role !== 'host' || van < 1) return false;
-      // #492: speelt deze gast zijn eigen opdracht, dan is zijn E voor die opdracht (en niet voor het
-      // lichaam van de gastheer).
-      if (!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) return true; // in een voertuig is E uitstappen, geen toets voor de opdracht (#1560)
-      if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): ook geen trekpoging
-      const nu = now(world), at = n.trekAt || (n.trekAt = {});
-      if (nu - (at[van] ?? -Infinity) >= TREK_WACHT_S) { // hetzelfde bericht vaker achter elkaar is begrensd
-        at[van] = nu;
-        if (trekGast(world, van)) return true;
-      }
-      return gebruikGast(world, van);
-    }
-    case 'gebruik': return !!n && n.role === 'host' && van >= 1 && ((!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) || gebruikGast(world, van)); // het oude bericht (docs/COOP-GAST.md): hetzelfde als 'trek' zonder de trekpoging
-    case 'zit': { // E van een gast bij een bankje of stoel (#1400): de gastheer beslist, met zijn eigen register en bezetting; een nieuw bericht, een oude gastheer kent het niet en negeert het
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const fig = figures(world)[van];
-      return figureSit(world, fig, body.a === 'op' ? 'op' : 'zit', { isFree: (x, y) => (typeof world.zitVrij === 'function' ? world.zitVrij(x, y, fig) : true), meld: (t) => { if (world.coopMeld) world.coopMeld(van, t); } });
-    }
-    case 'inbraak': return !!n && n.role === 'host' && verwerkInbraak(world, van, body, { zetWantedVan, wantedVan, pos: (s) => figures(world)[s] || null }); // #1401: een gast brak in; een nieuw bericht, een oude gastheer negeert het
-    case 'sorry': { // #1692: een gast zegt sorry tegen de bellende getuige van de host; plek, geld en sterren zijn die van de gast, de host betaalt niets
-      if (!n || n.role !== 'host' || van < 1) return false;
-      return !!sorryHost(world, van, body, { lichaam: figures(world)[van], wantedVan: (w, s) => wantedVan(w, s), sust: typeof world.coopGetuigeSust === 'function' ? world.coopGetuigeSust : null, stuur: (s, b) => { try { n.hub.announce(b, s); } catch (e) { devWarn('coopnet', e); /* gast weg */ } } });
-    }
-    case 'uitkijk': return !!n && n.role === 'host' && van >= 1 && uitkijkVerwerk(world, van, body) >= 0; // #1401: een gast seint als uitkijk; een nieuw bericht, een oude gastheer negeert het
-    case 'uitkijkant': { // #1401: de host stuurt het seintje van een uitkijk naar de inbreker
-      if (!n || n.role !== 'client' || !Number.isFinite(body.s)) return false;
-      if (typeof world.coopUitkijkOntvang === 'function') world.coopUitkijkOntvang(body.s, body.a === 'af' ? 'af' : 'waar');
-      return true;
-    }
-    case 'sorryant': { // #1692: de host antwoordde: betalen en melden, of (geen telefoontje) gewoon praten
-      if (!n || n.role !== 'client') return false;
-      const r = sorryAntwoord(world, body);
-      if (r.praat && typeof world.coopSorryPraat === 'function') world.coopSorryPraat();
-      return r.gedaan || r.praat;
-    }
-    case 'bus': return !!n && n.role === 'host' && van >= 1 && (body.a === 'deur' || body.a === 'valideer') && busCoopActie(world, van, body.a); // O en E van een medespeler in de bus (#444)
-    case 'beppe': return !!n && n.role === 'host' && van >= 1 && (body.a === 'in' || body.a === 'uit') && typeof world.beppeDeurGast === 'function' && world.beppeDeurGast(figures(world)[van], body.a); // F4j: een gast gaat door de voordeur van Beppe; de kamer is lokaal bij hem, de gastheer zet alleen het lichaam (beppe_binnen.js); een nieuw bericht, een oude gastheer negeert het
-    case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
-    case 'reis': return !!n && n.role === 'host' && van >= 1 && reisHost(world, van, body).ok; // een gast reist via de kaart: de host zet zijn lichaam op de landingsplek (G4, multiplayerreis.js)
-    case 'reisok': return !!n && n.role === 'client' && (reisOk(world, body), true); // de host zette je neer: nu betaal je de rit
-    case 'bezorgweg': return !!n && n.role === 'host' && van >= 1 && bezorgIntrekHost(world, van, body.id, (s) => bestuurLos(world, s)); // een gast verkocht zijn voertuig (#1560)
-    case 'bezorg': return !!n && n.role === 'host' && van >= 1 && bezorgHost(world, van, body); // een gast brengt zijn eigen voertuig mee (#449)
-    case 'startverzoek': { // #642: een gast wil de wachtkamer starten (alleen de host luistert)
-      if (!n || n.role !== 'host' || van < 1) return false;
-      if (!gateOn() || !genoegSpelers(world)) return false;
-      openHek(world);
-      return true;
-    }
-    case 'stemverzoek': { // 24-11: elke speler kan een gezamenlijke keuze voorstellen; de host legt het de groep voor en stemt zelf mee
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const v = leesStemVerzoek(body); if (!v) return false;
-      if (v.soort === 'kick') { // #1569: verwijderen is een stemming van de anderen; een afgewezen voorstel krijgt zijn reden
-        const r = kickVoorstelHost(world, van, v.doel);
-        if (!r.ok) n.hub.announce({ k: 'kickafwijs', tekst: String(r.tekst || '').slice(0, 160) }, van);
-        return !!r.ok;
-      }
-      const naam = gastNaam(world, van);
-      return stemStart(world, v.soort, STEM_TEKST[v.soort](naam), stemActieHost(world, v), null, { metOpener: true, vrager: van });
-    }
-    case 'wachtverder': { // 24-11: elke speler kan zeggen: nu zonder de weggevallen speler verder. Geen verwijdering: hij houdt zijn plek.
-      if (!n || n.role !== 'host' || van < 1 || !world.coopHold) return false;
-      world.coopHoldVerder = true; // het wachtscherm van de host sluit; coophold.js zegt het de anderen
-      if (world.addMessage) world.addMessage(gastNaam(world, van) + ' wil niet langer wachten: het spel gaat verder.', 5);
-      return true;
-    }
-    case 'stopverzoek': { // #642: een gast wil het spel voor iedereen stoppen: de host legt het de groep voor en stemt zelf mee
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const sp = (n.hub && n.hub.roster && n.hub.roster.spelers.find((s) => s.slot === van)) || null;
-      return stemStart(world, 'stoppen', STEM_TEKST.stoppen((sp && sp.naam) || 'Een speler'), () => stopCoopNet(world), null, { metOpener: true, vrager: van }); // #1603 (27): de opener stemt mee, zoals bij elk voorstel van een gast (geen hostrecht)
-    }
-    case 'moeilijkheidverzoek': { // #1169: een gast stelt politie en verkeer van de wereld voor; de host legt het de groep voor en stemt zelf mee
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const opties = cleanWorldProposal(body.opties);
-      if (!opties) { if (world.coopMeld) world.coopMeld(van, 'De wereld staat al zo.'); return false; }
-      const naam = gastNaam(world, van);
-      if (world.addMessage) world.addMessage(`${naam} stelt voor: ${describeWorldProposal(opties)}.`, 6);
-      return stemStart(world, 'moeilijkheid', STEM_TEKST.moeilijkheid(naam), () => applyWorldProposal(opties), null, { metOpener: true, vrager: van });
-    }
-    case 'wielvraag': { // de gast vraagt om het stuur; de bestuurder geeft het met Y (#291, elke gast sinds #502)
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const vraag = figures(world)[van];
-      if (body.terug) { if (wielLos(world) && world.addMessage) world.addMessage(WIEL_HOST_TEKST.terug(gastNaam(world, van)), 4); return true; } // de bijrijder geeft het stuur terug
-      const p = hoofdspeler(world);
-      if (!(p && p.inVehicle && vraag && vraag.inVeh === p.inVehicle)) { if (world.coopMeld) world.coopMeld(van, WIEL_TEKST.geen); return false; }
-      world.coopWielVraag = { slot: van, tot: (Number(world.time) || 0) + WIEL_VERZOEK_S };
-      if (world.addMessage) world.addMessage(WIEL_HOST_TEKST.gevraagd(gastNaam(world, van)), 5);
-      return true;
-    }
-    case 'wiel': { // de bestuurder geeft het stuur of neemt het terug
-      if (!n || n.role !== 'client') return false;
-      world.coopWiel = !!body.aan;
-      if (world.addMessage) world.addMessage(body.aan ? WIEL_TEKST.gekregen(openerNaam(world.coopRoster, true)) : WIEL_TEKST.terug(openerNaam(world.coopRoster, true)), 4);
-      return true;
-    }
-    case 'vermom': { // G45: een gast deed andere kleren aan in zijn eigen spel; de host haalt sterren van zijn niveau af, met de regels van de opener
-      if (!n || n.role !== 'host' || !(van >= 1)) return false;
-      const r = hostOutfitShake(world, van, body.s, policeSees);
-      if (r.ok && world.coopMeld) world.coopMeld(van, WANTED_GUEST_TEXT.outfit(r.level));
-      return r.ok;
-    }
-    case 'overspuit': { // G45: een gast laat zijn wagen overspuiten in de werkplaats van een garage; de host beslist en zegt wat het kost
-      if (!n || n.role !== 'host' || !(van >= 1)) return false;
-      const r = hostPaint(world, van, body);
-      n.hub.announce({ k: 'overspoten', ok: r.ok, ...(r.price != null ? { prijs: r.price } : null), ...(r.reason ? { reden: r.reason } : null), ...(r.rest ? { rest: Math.ceil(r.rest) } : null) }, van);
-      return r.ok;
-    }
-    case 'overspoten': return !!n && n.role === 'client' && (guestPaintAnswer(world, body, noteMoney), true); // het antwoord: bij ja betaal je de lak uit je eigen geld
-    case 'politiedruk': { const f = readPressure(body); return !!n && n.role === 'host' && f != null && setGuestPressure(world, van, f); } // G45: de factor van de reputatie van een gast
-    case 'gepakt': { // de politie pakte jou in het spel van de host: je betaalt een deel van je geld, in je eigen spel (#434); tijdens een missie niets (G41)
-      if (!n || n.role !== 'client') return false;
-      gastGepaktBoete(world, body);
-      return true;
-    }
-    case 'verkeersboete': return !!n && n.role === 'client' && (gastVerkeersboete(world, OFFENCE_KINDS[body.s | 0]), true); // golf4-g1 (B2): een boete uit je eigen geld, met je eigen boetebeleid
-    case 'flits': { // G14 (#429): de flitspaal van de gastheer zag jou: een waarschuwing, of een boete uit je eigen geld
-      if (!n || n.role !== 'client') return false;
-      const uit = gastFlitsBoete({ soort: body.w === 1 ? 'waarschuwing' : 'boete', kmh: Number(body.kmh), lim: Number(body.lim), money: world.money || 0, korting: beleidBoetekorting() });
-      if (!uit) return false;
-      if (uit.waarschuwing) { if (world.addMessage) world.addMessage(FLITS_TEKST.waarschuwing(body.kmh, body.lim), 4); return true; }
-      if (!(uit.fine > 0)) return true; // geen geld: geen boete van €0 op het scherm (zoals bij de gastheer)
-      chargeMoney(world, uit.fine, 'fine'); // #1653: de schrijfpoort (wallet.js)
-      if (world.addMessage) world.addMessage(FLITS_TEKST.boete(`€${uit.fine.toLocaleString('nl-NL')}`, body.kmh, body.lim), 4);
-      return true;
-    }
-    case 'omver': { // G14 (#429): je reed met je voertuig iets omver in het spel van de gastheer: een paar euro, in je eigen geld
-      if (!n || n.role !== 'client') return false;
-      const geld = omverGastGeld(body.geld);
-      if (!geld) return false;
-      earnMoney(world, geld, 'driving'); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
-      if (world.addMessage) world.addMessage(OMVER_GAST_TEKST(geld), 2);
-      return true;
-    }
-    case 'klap': { // 13-12: het voertuig waar je in zit botste of landde hard bij de gastheer (of er ontplofte iets bij je): schudden, hit-stop en trilling op je eigen scherm
-      if (!n || n.role !== 'client') return false;
-      const kl = klapFromNet(body); if (!kl) return false;
-      const ik = hoofdspeler(world);
-      if (kl.land > 0) world.coopLandKlap = kl; // fx3d.js guestLanding speelt elk nieuw object een keer
-      else feelImpact(world, kl.strength, ik ? ik.x : 0, ik ? ik.y : 0, kl.blast);
-      return true;
-    }
-    case 'rijbonus': { // 13-12: je reed rakelings langs het verkeer of maakte een sprong in het spel van de gastheer: je eigen teller, je eigen geld
-      if (!n || n.role !== 'client') return false;
-      const rb = rijbonusFromNet(body); if (!rb || !rijbonusDue(n.rijbonusT, world.time)) return false;
-      n.rijbonusT = world.time;
-      if (rb.kind === 'near') { for (let i = 0; i < rb.counted; i++) recordStat(world, 'nearMiss'); if (rb.geld > 0) setStatMax(world, 'nearMissReeks', rb.n); }
-      if (!(rb.geld > 0)) return true;
-      earnMoney(world, rb.geld, 'driving'); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
-      const chip = rb.kind === 'near' ? nearText(rb.geld, rb.n) : jumpText(rb.geld, rb.dist);
-      try { chipPopup(chip); } catch (e) { if (world.addMessage) world.addMessage(chip, 2); } // dezelfde chip als bij wie het spel opende; zonder HUD (een test) een regel
-      return true;
-    }
-    case 'raak': { // #1290: jouw kogel raakte iets bij de gastheer: de streepjes op die plek, alleen op jouw scherm
-      if (!n || n.role !== 'client') return false;
-      const h = hitFromNet(body); if (!h) return false;
-      markHit(world.hitMark || (world.hitMark = makeHitMark()), world.time, h.x, h.y, h.z, h.kind);
-      return true;
-    }
-    case 'wacht': { // de host wacht op een weggevallen speler: elke speler ziet het en kan zeggen "nu zonder hem verder" (24-11)
-      if (!n || n.role !== 'client') return false;
-      world.coopWachtOp = body.aan === false ? null : { slot: Number.isInteger(body.slot) ? body.slot : -1, naam: typeof body.naam === 'string' ? body.naam.slice(0, 24) : 'de ander' };
-      return true;
-    }
-    case 'beloningkaart': { // 24-11: de beloningskaart van een gast na een gezamenlijke activiteit: zijn eigen bedrag (al uitbetaald) en de plekken van de anderen
-      if (!n || n.role !== 'client' || !world.coopToonBeloning) return false;
-      const namen = (Array.isArray(body.namen) ? body.namen : []).slice(0, 8).filter((x) => x && Number.isInteger(x.slot)).map((x) => ({ slot: x.slot, naam: String(x.naam || '').slice(0, 24), kleur: x.kleur, vorm: x.vorm }));
-      try { world.coopToonBeloning({ titel: String(body.titel || 'Klaar').slice(0, 60), basis: Number(body.basis) || 0, aantal: Math.max(1, namen.length), punten: Number(body.punten) || 0, mijnSlot: n.session ? n.session.slot : -1, uitslag: namen }); } catch (e) { return false; }
-      return true;
-    }
-    case 'oppak': { // {E} van een gast bij een drop (policedrop.js): de host zoekt de drop bij zijn lichaam, haalt hem weg en geeft hem het wapen
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const lichaam = (gastLichamen(world).find(([s]) => s === van) || [])[1];
-      const uit = guestPickupAtHost(world, van, lichaam, { wantedVan, zetWantedVan });
-      if (uit && n.hub) n.hub.announce(uit, van);
-      return !!uit;
-    }
-    case 'wapenop': { // de host gaf je een opgepakt wapen: in je eigen spel, met je eigen patronen (een politiewapen: de ster zet de host)
-      if (!n || n.role !== 'client') return false;
-      const w = leesWapenOp(body); if (!w) return false;
-      const plan = applyPickup(world, w.key);
-      if (world.addMessage && plan.msg) world.addMessage(plan.msg, 4);
-      if (plan.ok && w.police) noteWantedWhy(world, POLICE_PICKUP_WHY);
-      return plan.ok;
-    }
-    case 'treinhud': { // #1584: de host stuurt het cabine-HUD van de trein die jij bestuurt; coopgastlokaal.js tekent het
-      if (!n || n.role !== 'client') return false;
-      world.coopTreinHudView = body.v && typeof body.v === 'object' ? body.v : null;
-      return true;
-    }
-    case 'melding': { // een korte melding van de host, alleen voor jou
-      if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
-      if (isMeerijtip(body.tekst)) { // F3e: de meerijtip met een vaste sleutel (weg zodra je instapt), en niet meer als je al in een voertuig zit
-        if (!world.coopInVoertuig && world.addMessage) world.addMessage(body.tekst.slice(0, 90), 3.5, { key: MEERIJTIP_KEY });
-        return true;
-      }
-      if (world.addMessage) world.addMessage(body.tekst.slice(0, 90), 3.5);
-      pvpArenaGastMelding(world, body.tekst); // de PvP-arena leest zijn eigen start, stand en uitslag uit de meldingen (#454)
-      return true;
-    }
-    case 'trein': { // #492: een gast rijdt als passagier of conducteur mee in de trein van de gastheer; de conducteur bedient O en K
-      if (!n) return false;
-      if (n.role === 'host') { // O (deuren) en K (waakzaamheid) van een gast: de host verwerkt ze in machinist.js en traindrive.js
-        if (body.a === 'dienst') return !!gastStartDienst(world, van, body.key).ok; // een gast start zelf een treindienst (#1584)
-        if (body.a === 'rij') return gastToetsen(world, van, body); // de toetsen van een gast die zelf rijdt
-        if (body.a === 'stop') return ruimRijderOp(world, van); // hij stopt zijn dienst (alleen zijn eigen)
-        const treinVanGast = treinVanSlot(world, van) || treinVan(world); // zijn trein: die van de gastheer of van een gast die rijdt (#1584)
-        const crew = (treinVanGast || {}).crew;
-        if (!crew) return false;
-        if (body.a === 'walk') { // de conducteur loopt door de wagen: zijn lichaam staat op de plek uit het bericht (#492)
-          if (!treinMay(crew, van, 'rondlopen')) return false;
-          if (body.weg) treinLoopWeg(world, van); else treinLoopPlek(world, van, body);
-          return true;
-        }
-        if (van < 1 || (body.a !== 'deur' && body.a !== 'waak')) return false;
-        if (!treinMay(crew, van, body.a === 'deur' ? 'deuren' : 'waak')) { if (world.coopMeld) world.coopMeld(van, TREIN_TEKST.geenRol); return true; } // een passagier mag het niet
-        zetDeurWaak(world, treinVanGast, body.a === 'deur' ? 'deur' : 'waak');
-        return true;
-      }
-      if (n.role !== 'client') return false;
-      world.coopTrein = body.aan === true || body.aan === 1 ? { aan: true, rol: typeof body.rol === 'string' ? body.rol : 'passagier', treinId: Number.isInteger(body.id) ? body.id : null } : null;
-      if (!world.coopTrein) gastTreinWeg(world); // uitgestapt, weggevallen of de sessie stopt: geen walkstand en geen treincamera meer (#492)
-      else world.coopTreinTrein = null; // een nieuwe melding: de trein van de gastheer opnieuw opzoeken
-      return true;
-    }
-    case 'cuttijd': { // de tijd van de gastheer in zijn scène: de gast loopt mee (coopcut.js cutGastTempo)
-      if (!n || n.role !== 'client') return false;
-      const k = leesCutTijd(body); if (!k) return false;
-      world.coopCutHost = { id: k.id, t: k.t, stil: k.stil, at: Date.now() };
-      return true;
-    }
-    case 'cutvervang': { // (#727) de gastheer verving zijn scène: de gast stopt zijn oude kopie stil, de nieuwe volgt
-      if (!n || n.role !== 'client' || !Number.isInteger(body.id)) return false;
-      cutGastVervangen(world, body.id);
-      return true;
-    }
-    case 'cutend': { // de gastheer is klaar of slaat over
-      if (!n || n.role !== 'client' || !Number.isInteger(body.id)) return false;
-      if (n.cutVerzamelaar) n.cutVerzamelaar.reset();
-      if (body.skip && cutGastDoorspelen(world, body.id)) return true; // overslaan is geen hostrecht (13-12): de gast speelt zijn scène uit, tenzij hij zelf overslaat
-      cutGastStop(world, body.id, !!body.skip);
-      return true;
-    }
-    case 'spelers': { // alleen de host stuurt de lijst
-      if (!n || n.role !== 'client') return false;
-      const l = leesLijstEvent(body); if (!l) return false;
-      n.rosterEvent = true;
-      world.coopRoster = l.spelers.map((s) => ({ ...s }));
-      if (n.fixed) figuurToepassen(world); // G48: de gastheer zette je figuur (aansluiten of wisselen)
-      return true;
-    }
-    case 'figuur': { // G48: een gast wil een andere figuur; de gastheer houdt de lijst en beslist (een oudere gastheer kent het bericht niet)
-      if (!n || n.role !== 'host' || van < 1) return false;
-      const want = cleanFigure(body.f); if (!want) return false;
-      const inMissie = meespelers(n.meedoen).includes(van);
-      const r = zetFiguur(n.hub.roster, van, want, { mission: inMissie });
-      if (!r.ok) { try { const h = holderOf(n.hub.roster.spelers, want, van); n.hub.announce({ k: 'figuurNee', f: want, m: inMissie ? 1 : 0, ...(h ? { h: h.slot } : null) }, van); } catch (e) { devWarn('coopnet', e); } return false; }
-      if (r.changed) n.hub._announceList();
-      return true;
-    }
-    case 'figuurNee': { // G48: de gastheer weigerde; de reden komt uit de eigen lijst (geen tekst van het net in beeld)
-      if (!n || n.role !== 'client') return false;
-      const want = cleanFigure(body.f); if (!want) return false;
-      const houder = Number.isInteger(body.h) ? (world.coopRoster || []).find((x) => x && x.slot === body.h) : null; // de lijst kan nog onderweg zijn: de naam komt van de plek
-      const reden = body.m === 1 ? figureBlock([], ownSlot(world), want, { mission: true }) : houder ? takenReason(want, houder) : figureBlock(world.coopRoster || [], ownSlot(world), want) || `${figureName(want)} is nu niet vrij.`;
-      if (world.addMessage) world.addMessage(reden, 3.5, { key: 'figuur' });
-      return true;
-    }
-    case 'beloning': { // alleen de host mag de gast betalen; het geld is van de gast
-      if (!n || n.role !== 'client') return false;
-      const geld = Math.floor(Number(body.geld));
-      if (!Number.isFinite(geld) || geld <= 0) return false;
-      if (typeof body.id === 'string' && body.id) { // dezelfde gebeurtenis geeft nooit twee keer geld (#448)
-        const boek = world.coopBoek || (world.coopBoek = maakBoekhouding());
-        if (!boek.claim(body.id.slice(0, 48))) return false;
-      }
-      let betaald = Math.min(geld, MAX_REWARD);
-      if (typeof body.vak === 'string' && body.vak) betaald = Math.min(MAX_REWARD, loopbaanGast(world, betaald, body.vak, Number(body.xp))); // eigen loonfactor en eigen punten (#381)
-      earnMoney(world, betaald, 'reward', { guestSave: true }); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
-      if (typeof body.job === 'string' && body.job && world.sideJobActions && world.sideJobActions.boekGastRonde) { try { world.sideJobActions.boekGastRonde(body.job.slice(0, 24), betaald, { reeks: Number(body.reeks), dienst: Number(body.dienst) }); } catch (e) { console.error(e); } } // baanniveau, rondes en naam komen in de eigen save van de gast (#1609)
-      // #685: dezelfde basis en factor als de gastheer, met het eigen niveau er apart bij; de uitleg
-      // van 1+1=3 staat één keer bij de eerste gedeelde beloning
-      let bericht = `Beloning: €${betaald.toLocaleString('nl-NL')}`;
-      const gbasis = Math.floor(Number(body.basis)), gn = Math.max(2, Math.floor(Number(body.n) || 2));
-      if (Number.isFinite(gbasis) && gbasis > 0) {
-        const hostDeel = Math.min(Math.max(gbasis, geld), MAX_REWARD);
-        const eigen = Math.max(0, betaald / Math.max(1, hostDeel) - 1);
-        const uitleg = !world.groepsbonusUitleg ? (world.groepsbonusUitleg = true, '. ' + GROEPSBONUS_UITLEG) : '';
-        bericht = `Beloning: ${bonusDelen(gbasis, gn, betaald, eigen).tekst}${uitleg}`;
-      }
-      if (world.addMessage) world.addMessage(bericht, 4);
-      return true;
-    }
-    case 'boeropen': { // wat deze gast op de akker van de gastheer reed en nog niet kreeg (G11); alleen de host meldt het
-      if (!n || n.role !== 'client') return false;
-      const geld = Math.floor(Number(body.geld));
-      if (!Number.isFinite(geld) || geld < 0) return false;
-      world.coopBoerOpen = geld > 0 ? { geld: Math.min(geld, MAX_REWARD), xp: Math.max(0, Math.min(100, Math.round(Number(body.xp) || 0))) } : null;
-      return true;
-    }
-    case 'weer': { // het weer van de host (coopweer.js): een gast stapt zijn eigen weermachine niet
-      if (!n || n.role !== 'client') return false;
-      const w = leesWeerEvent(body); if (!w) return false;
-      world.weatherState = pasWeerToe(world.weatherState, w); return true;
-    }
-    case 'klok': { // de tijd van de dag van de host, met zijn kalenderdag (#452: evenementen)
-      if (!n || n.role !== 'client') return false;
-      const k = leesKlokEvent(body);
-      if (!k || !n.klok.observe(k, n.lokaal)) return false;
-      if (k.dag != null) world.coopDag = k.dag;
-      return true;
-    }
-    case 'hash': { // de host controleert of de gast hetzelfde ziet; bij drie afwijkingen achter elkaar vraagt de gast zijn toestand opnieuw
-      if (!n || n.role !== 'client') return false;
-      const h = leesHashEvent(body); const sample = n.session && n.session.world();
-      if (!h || !sample) return false;
-      const r = n.desync.check(h, guestView(sample, n.info));
-      if (!r.ok) {
-        world.coopDesync = { n: n.desync.total, velden: r.velden };
-        if (r.alarm && typeof console !== 'undefined') console.warn('[coop] desync met de host: ' + r.velden.join(', '));
-      }
-      if (r.alarm) n.session.requestResync();
-      return true;
-    }
-    case 'outfit': { // een speler heeft andere kleding aangedaan (clothing.js): de host zet de code in de spelerslijst voor iedereen; een oudere host kent het bericht niet en negeert het
-      const code = cleanOutfitCode(body.o);
-      if (!code || !n || n.role !== 'host' || van < 1) return false;
-      const sp = n.hub.roster.spelers.find((x) => x.slot === van);
-      if (!sp || (sp.avatar && sp.avatar.outfit === code)) return false;
-      zetAvatar(n.hub.roster, van, { outfit: code });
-      lijstAankondigen(world, n);
-      return true;
-    }
-    case 'outfits': { // de outfits die niet in het lijstbericht pasten (coopplayers.js lijstBerichten): alleen de host stuurt ze, een oudere gast negeert het bericht
-      if (!n || n.role !== 'client') return false;
-      const o = leesOutfitsEvent(body); if (!o || !Array.isArray(world.coopRoster)) return false;
-      world.coopRoster = voegOutfitsSamen(world.coopRoster, o);
-      return true;
-    }
-    case 'weg': // de host heeft deze speler verwijderd
-      if (!n || n.role !== 'client') return false;
-      if (wisselVangtWeg(world)) return true; // F3i: wie het spel overneemt hoort hier het einde van de oude sessie en wordt host (#439)
-      // geen code mee: de host rouleert de kamer meteen bij het eruit zetten (removeGuest), dus de oude code is al ongeldig
-      if (world.addMessage) world.addMessage(wegMelding(body.reden, openerNaam(world.coopRoster, body.reden === 'spel gestopt')), 6);
-      stopCoopNet(world);
-      return true;
-    default: return typeof body.k === 'string' && body.k.startsWith('hw-') ? wisselEvent(world, body, van) : false; // het spel overdragen (#439)
-  }
+  const h = typeof body.k === 'string' ? EVENT_HANDLERS[body.k] : undefined;
+  if (h) return h(world, body, van, world.coopNet);
+  return typeof body.k === 'string' && body.k.startsWith('hw-') ? wisselEvent(world, body, van) : false; // het spel overdragen (#439)
 }
 // Een roepje op een toets (7 = Kom hier, 8 = Help!, 9 = Kijk daar): op je plek, of voor 'Kijk daar' een stuk vooruit (#367)
 export function pingGebaar(world, soort = 'hier') {

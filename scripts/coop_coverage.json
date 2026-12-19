@@ -2052,7 +2052,8 @@
     "scripts/samen_sweep_test.mjs",
     "scripts/coop/gastneer_test.mjs",
     "scripts/coop/duik_gast_test.mjs",
-    "scripts/multiplayervoorspel_voertuig_test.mjs"
+    "scripts/multiplayervoorspel_voertuig_test.mjs",
+    "scripts/multiplayervoorspel_params_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

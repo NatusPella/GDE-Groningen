@@ -445,7 +445,7 @@ t('Samen spelen: outfit-update midden in een sessie (avatar-event), validatie en
   const bron = src('../game/js/clothing.js');
   assert.ok(/export function localOutfitCode[\s\S]{0,400}store\.kit/.test(bron) && !/export function localOutfitCode[\s\S]{0,300}effectiveWorn/.test(bron), 'localOutfitCode slaat store.forced over');
   const net = src('../game/js/coopnet.js');
-  assert.ok(/case 'outfit':/.test(net) && /export function stuurOutfit/.test(net) && /onLocalOutfitChange/.test(net), 'het bericht en de koppeling bestaan');
+  assert.ok(/'outfit': \(world, body, van, n\) =>/.test(net) && /export function stuurOutfit/.test(net) && /onLocalOutfitChange/.test(net), 'het bericht en de koppeling bestaan');
   assert.ok(/emitLocalOutfitChange\(\)/.test(src('../game/js/shops.js')), 'elke wissel meldt zich');
   assert.ok(/e\.outfit/.test(src('../game/js/coopfigures3d.js')), 'de figuur wordt opnieuw gebouwd bij andere kleding');
   let verstuurd = [];
@@ -802,7 +802,7 @@ t('Samen spelen (ronde 4): de outfit van de ander is zichtbaar met kapsel en pos
   assert.equal(C.presetCode('tammo', 2), code, 'dezelfde code na een save');
   // wegvallen: een speler die weggaat staat niet meer in de lijst, zijn code verdwijnt met hem; de eigen kast blijft ongemoeid
   assert.ok(C.ownsPiece('tammo', 'hoodie.grijs'));
-  assert.ok(src('../game/js/coopnet.js').includes("case 'outfit'") && /outfit/.test(src('../game/js/coopplayers.js')), 'het bericht outfit en de avatar-whitelist bestaan');
+  assert.ok(src('../game/js/coopnet.js').includes("'outfit': (world, body, van, n) =>") && /outfit/.test(src('../game/js/coopplayers.js')), 'het bericht outfit en de avatar-whitelist bestaan');
 });
 
 for (const [name, fn] of tests) {

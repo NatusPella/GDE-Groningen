@@ -129,13 +129,14 @@ t('eigenVoertuigStand (#1697): gezag is het voertuig in de lijst van de host; de
   const boot = { ...w, coopHost: { voertuigen: [{ id: 7, soort: 'boot', x: 1, y: 2, angle: 0, len: 6 }] } };
   assert.equal(V.eigenVoertuigStand(boot, p, 1 / 60), null, 'een boot volgt de kale stand');
 });
-t('bedrading: de bronnen lezen de stand en de vlag; standaard uit', () => {
+t('bedrading: de bronnen lezen de stand en de vlag; standaard aan sinds de rijwaarden meegaan (vparam), met een uitzetter', () => {
   const bron = fs.readFileSync(new URL('../game/js/coopclient.js', import.meta.url), 'utf8');
   assert.match(bron, /eigenVoertuigStand\(world, p, dt\)/); assert.match(bron, /FLAGS\.voertuigvoorspel/);
   const ent = fs.readFileSync(new URL('../game/js/coopentities3d.js', import.meta.url), 'utf8');
   assert.match(ent, /world\.coopVoertuigStand/); assert.match(ent, /vst\.id === v\.id/);
   const m = fs.readFileSync(new URL('../game/js/multiplayervoorspel.js', import.meta.url), 'utf8');
-  assert.match(m, /standaard UIT/); assert.match(m, /coopVoertuigVoorspelUit/);
+  assert.match(m, /standaard AAN/); assert.match(m, /coopVoertuigVoorspelUit/);
+  assert.match(fs.readFileSync(new URL('../game/js/devflags.js', import.meta.url), 'utf8'), /voertuigvoorspel: val\('voertuigvoorspel'\) !== '0'/, '?voertuigvoorspel=0 zet het uit');
 });
 await (async () => {
   const { applyHostState } = await import('../game/js/coopclient.js');

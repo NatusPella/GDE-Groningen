@@ -17,7 +17,8 @@ import { initGpuHerstelInfo } from './gpuherstelinfo.js';
 import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
 import { bindCoop } from './coopglue.js';
 import { startSoloHost, stopSoloHost } from './coopsolo.js';
-import { tickCoopNet, setCoopTreinen, coopWereldDoorloop, zetSamenKanHaak, groupTune, shareTune } from './coopnet.js';
+import { tickCoopNet, setCoopTreinen, coopWereldDoorloop, zetSamenKanHaak, groupTune, shareTune, zetTuneBron } from './coopnet.js';
+import { playerTune } from './vehicle/tuning.js';
 import { zetTreinBron, gastRijdtMee, gastTreinNaNet } from './cooptrein.js'; // de gast zoekt de trein van de gastheer op (#492)
 import { meldSamenKan } from './samenplan.js'; // (#684) de positieve "samen kan"-kaart
 import { zetBestuurHaken } from './coopbestuur.js';
@@ -438,6 +439,7 @@ const treinBord = (world) => {
   const b = treinDienstBron(world);
   return { rooster: treinRooster, dagsoort: treinDagsoortVan(world), live: world.coopRole ? null : treinLive.bron, liveInstelling: getSettings().liveTreinen !== false, dienst: b ? b.dienst : null };
 };
+zetTuneBron(playerTune); // #1697: the real driving values (model plus the player's tuning) of the vehicle a guest steers go along in 'vparam'
 // #1652: the implementations of the registered frame systems (declared in framesystems.js, run with runLoop in frameBody and updateGameplay)
 bindSystem('frame', 'syncHostEntities', (w, dt) => syncHostEntities(w, dt));
 bindSystem('frame', 'syncExtra', (w, dt) => syncExtra(w, dt));
@@ -445,13 +447,13 @@ bindSystem('frame', 'gastTreinNaNet', (w) => gastTreinNaNet(w));
 bindSystem('frame', 'takeAnimalHits', (w) => takeAnimalHits(w, damagePlayer));
 bindSystem('frame', 'clearHostEntities', () => clearHostEntities(), () => hasHostEntities());
 bindSystem('frame', 'clearExtra', () => clearExtra(), () => hasExtra());
-bindSystem('frame', 'clearSirenUnits', (w) => { w.coopSirenUnits = null; }, (w) => !!w.coopSirenUnits);
+bindSystem('frame', 'clearSirenUnits', (world) => { world.coopSirenUnits = null; }, (world) => !!world.coopSirenUnits);
 bindSystem('gameplay', 'updateGastLokaal', (w, dt) => updateGastLokaal(w, dt));
 bindSystem('gameplay', 'heliRingTik', (w, dt) => heliRingTik(w, dt));
 bindSystem('gameplay', 'updateRadio', (w, dt) => updateRadio(dt, w));
 bindSystem('gameplay', 'updateCityDayGast', (w, dt) => updateCityDayGast(dt, w));
 bindSystem('gameplay', 'updateMuggingsGast', (w, dt) => updateMuggingsGast(dt, w));
-bindSystem('gameplay', 'boerderijKlokNul', (w) => { if (w.coopBoerNet !== w.coopNet) { w.coopBoerNet = w.coopNet; boerderijKlokNul(); } });
+bindSystem('gameplay', 'boerderijKlokNul', (world) => { if (world.coopBoerNet !== world.coopNet) { world.coopBoerNet = world.coopNet; boerderijKlokNul(); } }); // 'world' (not w): the field audit (world_eigenaar) counts this writer
 bindSystem('gameplay', 'boerderijTijd', (w) => boerderijTijd(w));
 bindSystem('gameplay', 'updateWeather', (w, dt) => updateWeather(dt, w));
 bindSystem('gameplay', 'refreshDayNight', (w) => refreshDayNight(w));

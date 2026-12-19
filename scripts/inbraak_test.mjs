@@ -119,7 +119,7 @@ assert.match(bron('wantedwhy.js'), /inbraakBewoner/); assert.match(bron('crime.j
 assert.doesNotMatch(bron('inbraak.js'), /gast\)? ?(=|:) ?true|alleen de host/i, 'elke speler kan inbreken');
 assert.match(bron('inbraak.js'), /coopInbraakStuur/, 'een gast meldt zijn inbraak aan de host');
 assert.match(bron('inbraak.js'), /legNeer\(w, h\.ped\)/, 'bij een gast ligt ook de figuur neer');
-assert.match(bron('coopnet.js'), /case 'inbraak'/, 'de host verwerkt het event');
+assert.match(bron('coopnet.js'), /'inbraak': \(world, body, van, n\) =>/, 'de host verwerkt het event');
 assert.match(bron('coopextra.js'), /MISC_INBRAAK/, 'de open woningen gaan mee in het EXTRA-bericht');
 assert.match(bron('inbraak.js'), /w\.wanted = Math\.max\(w\.wanted \|\| 0, GEZOCHT_BIJ_BELLEN\)/, 'het telefoontje zet het gezocht-niveau');
 assert.match(bron('inbraak.js'), /deel\(w, 'politie'/, 'een gast krijgt zijn eigen niveau via de host');

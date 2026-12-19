@@ -43,7 +43,7 @@ ok(() => assert.match(activities, /const sw = samenWaarschuwing\(w, 'activiteit'
 
 const coopnet = src('coopnet.js');
 ok(() => assert.match(coopnet, /export function zetSamenKanHaak\(fn\)/), 'coopnet heeft de haak voor de kaart (geen hudcards-import in de netcode)');
-ok(() => assert.match(coopnet, /case 'meedoen':[\s\S]{0,1600}?if \(samenKanHaak\) samenKanHaak\(world\)/), 'naast de eerste "Meedoen?" komt de samen-kan-kaart');
+ok(() => assert.match(coopnet, /'meedoen': \(world, body, van, n\) =>[\s\S]{0,1600}?if \(samenKanHaak\) samenKanHaak\(world\)/), 'naast de eerste "Meedoen?" komt de samen-kan-kaart');
 ok(() => assert.doesNotMatch(coopnet, /from '\.\/samenplan\.js'/, 'coopnet blijft vrij van hudcards (anders laden de netwerktests niet meer in Node)'));
 
 const main = src('main.js');
