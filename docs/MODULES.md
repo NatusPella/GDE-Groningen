@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2249 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2250 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -390,7 +390,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopgeluid.js | 35 | Samen spelen (#434): de geluidsregels die voor een gast net zo gelden als voor de host. |
 | coopgezocht.js | 170 | Samen spelen (#434): een gezocht-niveau per speler. |
 | coopglue.js | 137 | Dunne koppeling tussen coop.js (pure logica) en het spel (#95). |
-| coopgroep.js | 245 | Samen spelen (#452): wat de spelers samen beslissen. |
+| coopgroep.js | 253 | Samen spelen (#452): wat de spelers samen beslissen. |
 | coophold.js | 94 | Samen spelen (#95): het scherm als een andere speler wegvalt. |
 | coophostwissel.js | 357 | Samen spelen (#439): het spel overdragen aan een andere speler. |
 | coophostwisselnet.js | 699 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
@@ -401,7 +401,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 294 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2852 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2864 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -1135,7 +1135,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayergoal.js | 104 | Samen spelen (#1159): een navigatiedoel (waypoint) delen. |
 | multiplayerhostwisselui.js | 151 | Samen spelen (#439): het spel overdragen, het deel dat je ziet en de echte route. |
 | multiplayerinbraak.js | 134 | Samen spelen: inbreken (#1401, ADR 0068). |
-| multiplayerkick.js | 145 | Samen spelen (#1569, ADR 0069): een speler uit de sessie verwijderen is een stemming van de ANDERE spelers, geen hostrecht. |
+| multiplayerkick.js | 150 | Samen spelen (#1569, ADR 0069): een speler uit de sessie verwijderen is een stemming van de ANDERE spelers, geen hostrecht. |
 | multiplayerlabels.js | 42 | Samen spelen (#872): labels boven een speler en bij een ping hebben een vaste kaart. |
 | multiplayerlaunchtiming.js | 91 | Samen spelen (#1011): wat zet de gastheer stil na "Spel starten"? De start laat de gastheer 10 tot 57 s hakkelen (docs/BEKENDE-BEPERKINGEN-0.64.0.md). |
 | multiplayermeerijcam.js | 68 | Samen spelen (F3b, #1474): de camera van een gast die meerijdt. |
@@ -1805,6 +1805,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | stationticketrit.js | 41 | Kwaliteitsronde 0.70 (S11b, #926, #1478): het kaartje uit de kaartautomaat is een echte 3D-rit (reisrit3d.js), net als "Reis erheen" op de kaart, in plaats v... |
 | stationtravel.js | 1181 | Fast travel by train between the on-map stations (map.stations): a ticket machine at each, a small menu, a short skippable ride cinematic. |
 | steerscale.js | 11 | Stuurinvoer van de speler geschaald door de instelling 'steerSensitivity' (#801): puur, zodat scripts/steerscale_test.mjs het kan controleren. |
+| stemregel.js | 22 | Samen spelen (#1701, besluit eigenaar 19-12): de ene telregel voor elke ja/nee-stemming van de groep (kick, laden, slapen en tijdsprong, stoppen, cheats, moe... |
 | stepdoel.js | 221 | Het korte doel van een verhaalstap (audit speelbaarheid 23-11, docs/AUDIT-SPEELBAARHEID-23-11.md). |
 | steptips.js | 21 | #1620/#1682: stap-eigen tip na de tweede mislukking van een verhaalmissie (pure data, geen wereld). |
 | sterren.js | 36 | Sterren op je auto (golf5-h3-racen): de opvallendheid van je uiterlijk (vehiclelook.flashiness, 0..1) als nul tot vijf sterren in halve stappen, met een klei... |

@@ -8,6 +8,7 @@
 // - Stemming: een tijdsprong vraagt akkoord van alle andere spelers (J of N, STEM_SEC seconden, geen antwoord is nee). Wie alleen is, beslist zelf.
 
 import { scaleTime } from './assist.js'; // Meer tijd rekt de keuzestemming op (P28)
+import { stemBeslist, stemEind } from './stemregel.js'; // de ene telregel, bij gelijk wint de voorsteller (#1701)
 import { kickUitslagTekst } from './multiplayerkick.js'; // pure teksten en regels van de kickstemming (#1569)
 
 export const STEM_SEC = 20; // 20 s (kwaliteitsronde 0.70): met vier spelers haalde een voorstel het in 10 s zelden
@@ -47,17 +48,24 @@ export const klokSprongMag = (world) => !meerSpelers(world);
 // st: { id, soort, tekst, rest, keuze: { slot: 'wacht'|'ja'|'nee' }, uitslag: null|'ja'|'nee', reden }
 // Een voorstel van een gast (#1169, moeilijkheid): `metOpener` laat de opener (plek 0) ook stemmen, en de gast die het vroeg (`vrager`) telt als ja.
 export function stemBegin(id, soort, tekst, slots, sec = STEM_SEC, { metOpener = false, vrager = null } = {}) {
-  const st = { id, soort, tekst: String(tekst || '').slice(0, 90), rest: sec, keuze: {}, uitslag: null, reden: '' };
+  const st = { id, soort, tekst: String(tekst || '').slice(0, 90), rest: sec, keuze: {}, uitslag: null, reden: '', voorsteller: vrager != null ? vrager : 0, impliciet: 0 };
   if (metOpener) st.keuze[0] = 'wacht';
   for (const s of slots || []) if (Number.isInteger(s) && s >= 1) st.keuze[s] = s === vrager ? 'ja' : 'wacht';
+  if (vrager == null && !metOpener) st.impliciet = 1; // de opener stelt zelf voor: hij staat niet in de lijst maar telt als ja
   beoordeel(st);
   return st;
 }
+// #1701: ja, nee en wacht van wie meetelt (de voorsteller telt als ja; bij exact evenveel wint hij: stemregel.js).
+export function stemTelling(st) {
+  const v = Object.values(st.keuze);
+  return { ja: v.filter((x) => x === 'ja').length + (st.impliciet | 0), nee: v.filter((x) => x === 'nee').length, wacht: v.filter((x) => x === 'wacht').length };
+}
 function beoordeel(st) {
   if (st.uitslag) return st.uitslag;
-  const k = Object.values(st.keuze);
-  if (k.includes('nee')) { st.uitslag = 'nee'; st.reden = 'nee'; }
-  else if (k.every((x) => x === 'ja')) st.uitslag = 'ja'; // ook als er niemand meer te vragen is
+  const t = stemTelling(st);
+  if (t.ja + t.nee + t.wacht === 0) { st.uitslag = 'ja'; return st.uitslag; } // niemand meer te vragen
+  const u = stemBeslist(t.ja, t.nee, t.wacht);
+  if (u) { st.uitslag = u; if (u === 'nee') st.reden = 'nee'; }
   return st.uitslag;
 }
 export function stemAntwoord(st, slot, ja) {
@@ -80,7 +88,7 @@ export const stemAfwezig = (st, slot) => stemVerval(st, slot);
 export function stemTik(st, dt) {
   if (!st || st.uitslag) return st ? st.uitslag : null;
   st.rest -= dt;
-  if (st.rest <= 0) { st.uitslag = 'nee'; st.reden = 'geen antwoord'; }
+  if (st.rest <= 0) { const t = stemTelling(st); st.uitslag = stemEind(t.ja, t.nee, t.wacht); if (st.uitslag === 'nee') st.reden = 'geen antwoord'; }
   return st.uitslag;
 }
 export const stemWachtOp = (st) => Object.keys(st.keuze).map(Number).filter((s) => st.keuze[s] === 'wacht');
@@ -103,20 +111,20 @@ export const STEM_TEKST = {
 export const stemVraagTekst = (tekst) => `${tekst} Akkoord? {J} = ja, {N} = nee (geen antwoord is nee).`;
 export const STEM_HOST = {
   wacht: 'Even wachten: de anderen kiezen of de tijd mag verspringen.',
-  ja: 'Iedereen is akkoord.',
-  nee: 'Niet iedereen is akkoord. De tijd blijft zoals hij is.',
-  geenAntwoord: 'Niet iedereen antwoordde. De tijd blijft zoals hij is.',
+  ja: 'De groep is akkoord.',
+  nee: 'De groep is het niet eens. De tijd blijft zoals hij is.',
+  geenAntwoord: 'Er kwam te weinig antwoord. De tijd blijft zoals hij is.',
   bezig: 'Er loopt al een stemming. Even geduld.',
-  gast: 'Je voorstel is gedaan. De tijd verspringt alleen als iedereen akkoord is.',
+  gast: 'Je voorstel is gedaan. De tijd verspringt als de groep akkoord is.',
   geenReactie: 'Niemand reageerde op je voorstel. Misschien draait de ander een oudere versie van het spel.',
 };
 export const stemUitslagTekst = (ok, reden = '', soort = '') => {
   if (soort === 'kick') return kickUitslagTekst(ok, reden, 'De speler');
-  if (soort === 'stoppen') return ok ? 'Iedereen is akkoord: het spel stopt.' : (reden === 'geen antwoord' ? 'Niet iedereen antwoordde; het spel gaat door.' : 'Niet iedereen is akkoord; het spel gaat door.');
-  if (soort === 'laden') return ok ? 'Iedereen is akkoord: de sessie stopt zodat er een ander spel geladen kan worden.' : 'Niet iedereen is akkoord; er wordt niets geladen.';
-  if (soort === 'overslaan') return ok ? 'Iedereen is akkoord: het filmpje wordt overgeslagen.' : 'Niet iedereen is akkoord; het filmpje loopt door. Je kunt het voor jezelf overslaan door {SPACE} vast te houden.';
-  if (soort === 'verhaalstap') return ok ? 'Iedereen is akkoord: de verhaalstap wordt overgeslagen.' : 'Niet iedereen is akkoord; de verhaalstap loopt door.';
-  if (soort === 'cheats') return ok ? 'Iedereen is akkoord: cheats staan aan voor deze sessie.' : 'Niet iedereen is akkoord; cheats blijven uit.';
+  if (soort === 'stoppen') return ok ? 'De groep is akkoord: het spel stopt.' : (reden === 'geen antwoord' ? 'Er kwam te weinig antwoord; het spel gaat door.' : 'De groep is het niet eens; het spel gaat door.');
+  if (soort === 'laden') return ok ? 'De groep is akkoord: de sessie stopt zodat er een ander spel geladen kan worden.' : 'De groep is het niet eens; er wordt niets geladen.';
+  if (soort === 'overslaan') return ok ? 'De groep is akkoord: het filmpje wordt overgeslagen.' : 'De groep is het niet eens; het filmpje loopt door. Je kunt het voor jezelf overslaan door {SPACE} vast te houden.';
+  if (soort === 'verhaalstap') return ok ? 'De groep is akkoord: de verhaalstap wordt overgeslagen.' : 'De groep is het niet eens; de verhaalstap loopt door.';
+  if (soort === 'cheats') return ok ? 'De groep is akkoord: cheats staan aan voor deze sessie.' : 'De groep is het niet eens; cheats blijven uit.';
   if (soort === 'moeilijkheid') return ok ? 'De groep is akkoord: de moeilijkheid van de wereld is aangepast.' : (reden === 'geen antwoord' ? 'Er kwam te weinig antwoord; de moeilijkheid van de wereld blijft zoals hij was.' : 'De groep is het niet eens; de moeilijkheid van de wereld blijft zoals hij was.');
   return ok ? STEM_HOST.ja : reden === 'geen antwoord' ? STEM_HOST.geenAntwoord : STEM_HOST.nee;
 };

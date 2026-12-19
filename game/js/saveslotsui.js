@@ -646,7 +646,7 @@ export function openSaveSlots(opts = {}) {
         over = null; message = COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.'; render({ slot: cur.n });
       };
       // wie het laden de sessie voor iedereen laat stoppen, stelt het eerst voor (24-11); een gast verlaat alleen zelf de sessie
-      if (world.coopRole === 'host' && meerSpelers(world)) { over = null; message = 'Je stelt voor om te laden. Iedereen moet akkoord zijn.'; render({ slot: cur.n }); groepAkkoord(world, 'laden', null, gaLaden, () => { message = 'Niet iedereen is akkoord; er wordt niets geladen.'; render({ slot: cur.n }); }); return; }
+      if (world.coopRole === 'host' && meerSpelers(world)) { over = null; message = 'Je stelt voor om te laden. De groep beslist met een meerderheid; bij gelijk wint de voorsteller.'; render({ slot: cur.n }); groepAkkoord(world, 'laden', null, gaLaden, () => { message = 'De groep is het niet eens; er wordt niets geladen.'; render({ slot: cur.n }); }); return; }
       const res = runCoopLoad(world, cur.n, { stop: stopCoopNet, save: saveGame, load: loadSlot });
       if (res.ok) { close(() => { if (opts.onLoad) opts.onLoad(cur.n); }); return; }
       // ook bij een mislukte stap eerlijk opnieuw tekenen: na het stoppen is de sessie weg
@@ -661,8 +661,8 @@ export function openSaveSlots(opts = {}) {
         if (res.ok) { close(() => { if (opts.onLoad) opts.onLoad(cur.n); }); return; }
         over = null; message = COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.'; render({ slot: cur.n });
       };
-      over = null; message = 'Je stelt voor om te laden. Iedereen moet akkoord zijn.'; render({ slot: cur.n });
-      if (!groepAkkoord(world, 'laden', null, gaLaden, () => { message = 'Niet iedereen is akkoord; er wordt niets geladen.'; render({ slot: cur.n }); })) { message = 'Het voorstel is niet verstuurd. Probeer het zo opnieuw.'; render({ slot: cur.n }); }
+      over = null; message = 'Je stelt voor om te laden. De groep beslist met een meerderheid; bij gelijk wint de voorsteller.'; render({ slot: cur.n });
+      if (!groepAkkoord(world, 'laden', null, gaLaden, () => { message = 'De groep is het niet eens; er wordt niets geladen.'; render({ slot: cur.n }); })) { message = 'Het voorstel is niet verstuurd. Probeer het zo opnieuw.'; render({ slot: cur.n }); }
       return;
     }
     if (act === 'rename' && cur) { over = { n: cur.n, kind: 'rename' }; render(); return; }

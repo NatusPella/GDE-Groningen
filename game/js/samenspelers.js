@@ -92,9 +92,9 @@ export function uitnodigenHtml({ code = '', openbaar = false, openbaarNaam = '',
 
 // Sessie: wat is ingesteld (door wie het spel draait, want de sessie draait op zijn computer), hoe jullie samen kiezen, en het logboek. opts: { naam, openbaar, max, wachtwoord, rol, openerNaam, logboek: [{ titel, namen, tijd }] }
 export const SAMEN_KIEZEN = Object.freeze([
-  ['Slapen, tijd verzetten of reizen met tijdverlies', 'Iedereen kan het voorstellen; iedereen stemt', 'Voor iedereen'],
+  ['Slapen, tijd verzetten of reizen met tijdverlies', 'Iedereen kan het voorstellen; een meerderheid beslist, bij gelijk wint de voorsteller', 'Voor iedereen'],
   ['Een ander spel laden', 'Wie als opener laadt, stelt het eerst voor; stopt de sessie voor iedereen', 'Voor iedereen'],
-  ['Cheats aan', 'Iedereen kan het voorstellen; iedereen moet ja zeggen', 'Voor iedereen'],
+  ['Cheats aan', 'Iedereen kan het voorstellen; een meerderheid beslist, bij gelijk wint de voorsteller', 'Voor iedereen'],
   ['Pauzeren', 'Jij zelf: je menu stopt alleen jouw invoer', 'Alleen voor jou'],
 ]);
 export function sessieHtml({ naam = '', openbaar = false, max = 8, wachtwoord = false, rol = 'gast', openerNaam = 'de ander', logboek = [] } = {}) {

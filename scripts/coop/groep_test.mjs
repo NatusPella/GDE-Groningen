@@ -86,20 +86,35 @@ t('zachte pauze: bronnen komen en gaan los van elkaar', () => {  const w = mkWor
 });
 
 // ---------------------------------------------------------------- punten 8 en 10: een tijdsprong vraagt akkoord van de anderen
-t('stemming (pure logica): iedereen ja is ja, een nee is nee, geen antwoord is nee, wie weggaat telt niet mee', () => {
-  let st = G.stemBegin(1, 'slapen', 'Tammo wil slapen.', [1, 2]);
+t('stemming (pure logica, #1701): meerderheid beslist, bij exact evenveel wint de voorsteller, geen antwoord is nee, wie weggaat telt niet mee', () => {
+  let st = G.stemBegin(1, 'slapen', 'Tammo wil slapen.', [1, 2]); // de opener stelt voor en telt als ja
   assert.equal(st.uitslag, null); assert.deepEqual(G.stemWachtOp(st), [1, 2]);
-  assert.equal(G.stemAntwoord(st, 1, true), true); assert.equal(st.uitslag, null, 'nog een antwoord te gaan');
-  assert.equal(G.stemAntwoord(st, 1, false), false, 'één keer antwoorden');
   assert.equal(G.stemAntwoord(st, 7, true), false, 'een onbekende speler telt niet');
-  G.stemAntwoord(st, 2, true); assert.equal(st.uitslag, 'ja');
-  st = G.stemBegin(2, 'slapen', 'x', [1, 2]); G.stemAntwoord(st, 2, false); assert.equal(st.uitslag, 'nee', 'een nee is genoeg');
-  st = G.stemBegin(3, 'slapen', 'x', [1, 2]); G.stemAntwoord(st, 1, true);
-  assert.equal(G.stemTik(st, G.STEM_SEC - 0.1), null); assert.equal(G.stemTik(st, 0.2), 'nee'); assert.equal(st.reden, 'geen antwoord');
+  assert.equal(G.stemAntwoord(st, 1, false), true); assert.equal(st.uitslag, null, '1 ja, 1 nee, 1 wachtende: nog niet beslist');
+  assert.equal(G.stemAntwoord(st, 1, true), false, 'één keer antwoorden');
+  G.stemAntwoord(st, 2, true); assert.equal(st.uitslag, 'ja', 'twee ja tegen een nee');
+  st = G.stemBegin(2, 'slapen', 'x', [1, 2]); G.stemAntwoord(st, 2, false); assert.equal(st.uitslag, null, 'een nee is niet genoeg meer');
+  G.stemAntwoord(st, 1, false); assert.equal(st.uitslag, 'nee', 'twee nee tegen de voorsteller');
+  st = G.stemBegin(3, 'slapen', 'x', [1, 2]); G.stemAntwoord(st, 1, true); assert.equal(st.uitslag, 'ja', 'twee van drie');
+  st = G.stemBegin(33, 'slapen', 'x', [1, 2]);
+  assert.equal(G.stemTik(st, G.STEM_SEC - 0.1), null); assert.equal(G.stemTik(st, 0.2), 'nee', 'geen antwoord is nee: 1 van 3'); assert.equal(st.reden, 'geen antwoord');
   assert.equal(G.STEM_SEC, 20, 'stemmen duurt 20 s (kwaliteitsronde 0.70)');
-  st = G.stemBegin(4, 'onderduiken', 'x', [1, 2]); G.stemAntwoord(st, 1, true); G.stemVerval(st, 2); assert.equal(st.uitslag, 'ja', 'de speler die wegging telt niet meer');
+  st = G.stemBegin(4, 'onderduiken', 'x', [1, 2]); G.stemAntwoord(st, 1, false); G.stemVerval(st, 2); assert.equal(st.uitslag, 'ja', 'de speler die wegging telt niet meer: 1-1 en de voorsteller wint');
   assert.equal(G.stemBegin(5, 'slapen', 'x', []).uitslag, 'ja', 'wie alleen is beslist zelf');
   assert.equal(G.stemBegin(6, 'slapen', 'x', [0, -1, 1.5, 'a']).uitslag, 'ja', 'alleen echte gastplekken doen mee');
+  assert.equal(G.stemBegin(7, 'slapen', 'x', [1]).uitslag, 'ja', 'twee spelers: 1-1 en de voorsteller wint');
+});
+t('#1701 regeltabel per soort: elke soort volgt dezelfde telregel (voorsteller telt als ja, bij gelijk wint hij)', () => {
+  const soorten = ['slapen', 'onderduiken', 'reizen', 'cheats', 'moeilijkheid', 'laden', 'stoppen', 'overslaan', 'verhaalstap'];
+  for (const soort of soorten) {
+    assert.equal(G.stemBegin(1, soort, 'x', [1]).uitslag, 'ja', `${soort}: 1-1, de voorsteller wint`);
+    const drie = G.stemBegin(2, soort, 'x', [1, 2]); assert.equal(drie.uitslag, null, `${soort}: drie spelers wachten op een stem`);
+    G.stemAntwoord(drie, 1, false); G.stemAntwoord(drie, 2, false); assert.equal(drie.uitslag, 'nee', `${soort}: twee nee tegen een ja`);
+    const gast = G.stemBegin(3, soort, 'x', [1, 2], undefined, { metOpener: true, vrager: 2 }); // een gast stelt voor: hij telt als ja, de opener en gast 1 stemmen
+    assert.equal(gast.uitslag, null); G.stemAntwoord(gast, 0, true); assert.equal(gast.uitslag, 'ja', `${soort}: opener ja en de voorsteller is twee van drie`);
+    const gelijk = G.stemBegin(4, soort, 'x', [2], undefined, { metOpener: true, vrager: 2 }); assert.equal(gelijk.uitslag, 'ja', `${soort}: twee spelers, 1-1: de gast die voorstelde wint`);
+    assert.equal(G.stemAntwoord(gelijk, 0, false), false, 'de uitslag staat al vast');
+  }
 });
 t('stemming: berichten worden gecontroleerd', () => {
   assert.equal(G.leesStemEvent({ k: 'stem', id: 1, soort: 'cheat', tekst: 'x' }), null);
@@ -117,39 +132,39 @@ t('alleen of zonder sessie: slapen, onderduiken en reizen gaan meteen', () => {
   assert.equal(G.groepAkkoord(hw, 'onderduiken', 'Tammo', () => k++), true); assert.equal(k, 2, 'een sessie zonder gast is alleen zijn');
   assert.equal(G.klokSprongMag(solo), true); assert.equal(G.klokSprongMag(hw), true);
 });
-t('stemming over slapen: alle gasten ja, dan springt de tijd', () => {
+t('stemming over slapen: twee van drie ja, dan springt de tijd', () => {
   const s = sessie(2); s.step(2);
   let ok = 0, nee = 0;
   assert.equal(G.groepAkkoord(s.hw, 'slapen', 'Tammo', () => ok++, () => nee++), true);
   assert.equal(ok, 0, 'nog niet: de gasten hebben nog niet geantwoord');
   s.step(1);
   for (const g of s.gs) { assert.ok(g.gw.coopStem, 'elke gast krijgt de vraag'); assert.ok(tekstIn(g.gw, /Tammo wil slapen.*{J} = ja, {N} = nee/)); }
-  s.gs[0].gw.input.s.add('j'); s.step(1);
-  assert.equal(ok, 0, 'één gast is niet genoeg');
+  s.gs[0].gw.input.s.add('n'); s.step(1);
+  assert.equal(ok, 0, 'één nee beslist niets meer (1-1 met een wachtende)');
   s.gs[1].gw.input.s.add('j'); s.step(1);
-  assert.equal(ok, 1, 'iedereen akkoord'); assert.equal(nee, 0);
-  assert.ok(tekstIn(s.hw, /Iedereen is akkoord/));
+  assert.equal(ok, 1, 'de voorsteller en een gast tegen een: akkoord'); assert.equal(nee, 0);
+  assert.ok(tekstIn(s.hw, /De groep is akkoord/));
   s.step(1); for (const g of s.gs) assert.equal(g.gw.coopStem, null, 'de vraag is weg'); assert.equal(s.hw.coopNet.stem, null);
 });
-t('stemming over onderduiken: één nee houdt de klok vast', () => {
+t('stemming over onderduiken: twee nee tegen de voorsteller houdt de klok vast', () => {
   const s = sessie(2); s.step(2);
   let ok = 0, nee = 0;
   G.groepAkkoord(s.hw, 'onderduiken', 'Tammo', () => ok++, () => nee++); s.step(1);
-  s.gs[0].gw.input.s.add('j'); s.gs[1].gw.input.s.add('n'); s.step(1);
+  s.gs[0].gw.input.s.add('n'); s.gs[1].gw.input.s.add('n'); s.step(1);
   assert.equal(ok, 0); assert.equal(nee, 1);
-  assert.ok(tekstIn(s.hw, /Niet iedereen is akkoord/));
-  assert.equal(s.gs[0].gw.coopStem, null, 'ook de gast die ja zei hoort de uitslag');
-  assert.ok(tekstIn(s.gs[0].gw, /Niet iedereen is akkoord/));
+  assert.ok(tekstIn(s.hw, /De groep is het niet eens/));
+  assert.equal(s.gs[0].gw.coopStem, null, 'ook de gast hoort de uitslag');
+  assert.ok(tekstIn(s.gs[0].gw, /De groep is het niet eens/));
 });
 t('stemming: geen antwoord is nee na STEM_SEC (20) seconden', () => {
   const s = sessie(2); s.step(2);
   let ok = 0, nee = 0;
   G.groepAkkoord(s.hw, 'slapen', 'Tammo', () => ok++, () => nee++);
-  s.gs[0].gw.input.s.add('j'); s.step(G.STEM_SEC - 2);
+  s.gs[0].gw.input.s.add('n'); s.step(G.STEM_SEC - 2);
   assert.equal(nee, 0, 'net voor het einde nog geen uitslag');
   s.step(3);
   assert.equal(nee, 1); assert.equal(ok, 0);
-  assert.ok(tekstIn(s.hw, /Niet iedereen antwoordde/));
+  assert.ok(tekstIn(s.hw, /Er kwam te weinig antwoord/));
 });
 t('stemming: een gast die wegvalt telt niet mee; een tweede vraag tegelijk mag niet', () => {
   const s = sessie(2); s.step(2);
@@ -161,7 +176,7 @@ t('stemming: een gast die wegvalt telt niet mee; een tweede vraag tegelijk mag n
   assert.equal(ok, 1, 'de gast die wegviel hoeft niet meer te antwoorden');
 });
 t('stemming: een antwoord van buiten de stemming doet niets (een gast mag sinds 24-11 wel voorstellen: samenstem_test)', () => {
-  const s = sessie(1); s.step(2);
+  const s = sessie(2); s.step(2);
   assert.equal(N.handleEvent(s.hw, { k: 'stemantwoord', id: 1, ja: true }, 1), false, 'geen lopende stemming');
   let ok = 0; G.groepAkkoord(s.hw, 'slapen', 'Tammo', () => ok++);
   assert.equal(N.handleEvent(s.hw, { k: 'stemantwoord', id: 99, ja: true }, 1), false, 'een verkeerd nummer');
@@ -305,16 +320,9 @@ t('#642: een gast kan de wachtkamer starten en iedereen stoppen voorstellen', ()
   assert.equal(gateOn(), false, 'de host opende het hek');
   // stoppen: de gast vraagt het, de host legt het de groep voor (J/N)
   assert.equal(N.vraagStop(s.gs[0].gw), true, 'de gast stuurt een stopverzoek');
-  s.step(0.2);
-  const stem = s.hw.coopNet && s.hw.coopNet.stem;
-  assert.ok(stem && stem.st.soort === 'stoppen', 'de host start een stemming over stoppen');
-  assert.equal(stem.st.keuze[1], 'ja', 'de voorsteller telt als ja');
-  assert.ok(s.hw.coopStem && s.hw.coopStem.host, '#1603: de opener stemt zelf ook mee (geen hostrecht)');
-  s.step(0.5);
-  assert.ok(s.hw.coopNet, 'zolang de opener niet ja zei, stopt de sessie niet');
-  assert.equal(N.hostStem(s.hw, true), true, 'de opener stemt ja');
-  s.step(0.5);
-  assert.equal(s.hw.coopNet, null, 'iedereen akkoord: de host stopt de sessie');
+  s.step(1);
+  // #1701: twee spelers, de gast stelt voor: 1-1 en bij gelijk wint de voorsteller, dus de sessie stopt zonder dat de opener stemt
+  assert.equal(s.hw.coopNet, null, 'bij gelijk wint de voorsteller: de host stopt de sessie');
   assert.equal(s.gs[0].gw.coopNet, null, 'de gast gaat mee terug naar zijn eigen spel');
 });
 

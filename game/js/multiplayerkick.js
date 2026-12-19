@@ -2,23 +2,26 @@
 // Pure logica: geen DOM, geen netwerk, geen imports. coopnet.js bedraadt hem aan de bestaande stem-berichten (soort 'kick').
 //
 // - De speler om wie het gaat stemt niet mee en telt niet mee in de noemer.
-// - Een strikte meerderheid van de overige spelers beslist; het voorstel telt als de J van de voorsteller.
-//   Twee spelers: de voorsteller beslist alleen. Drie: twee van twee overigen. Vier: twee van drie.
+// - Een meerderheid van de overige spelers beslist en het voorstel telt als de J van de voorsteller; bij EXACT evenveel voor als tegen WINT DE
+//   VOORSTELLER (#1701, besluit eigenaar 19-12; stemregel.js). Twee spelers: de voorsteller beslist alleen. Drie: de voorsteller en een overige,
+//   dus bij 1-1 wint hij. Vier: twee van drie.
 // - Ook de speler die de sessie draait (plek 0) kan het doel zijn: dan is een geslaagde stemming een hostwissel en daarna zijn verwijdering (coopnet.js, coophostwisselnet.js hostWeggestemd).
 // - Geen antwoord binnen KICK_SEC is nee. Wie wegvalt tijdens de stemming telt niet meer mee.
 // - Bescherming tegen misbruik door één vreemde (audit 13-12): met twee spelers beslist de voorsteller alleen, dus dan mag een stemming
-//   pas als BEIDE spelers al KICK_MIN_VERBLIJF_S in de sessie zijn (een net aangesloten vreemde zet niemand eruit); vanaf drie spelers geldt
-//   de gewone meerderheid. De afkoeling hangt aan het token én aan de plek en blijft KICK_COOLDOWN_MS in het geheugen van de host staan: wie
+//   pas KICK_TWEE_WACHT_S (60 s) na de laatste stem in de sessie (een sessie telt vanaf het begin als stem), en de speler om wie het gaat krijgt
+//   meteen een duidelijke melding (KICK_TEKST.doelTwee); dit is de enige bescherming en hij breekt de regel 'bij gelijk wint de voorsteller' niet
+//   (#1701). De afkoeling hangt aan het token én aan de plek en blijft KICK_COOLDOWN_MS in het geheugen van de host staan: wie
 //   afsluit en opnieuw aansluit (nieuw token, meestal dezelfde plek) begint niet met een schone lei. Een token telt hooguit één keer mee als
 //   kiezer (twee verbindingen met hetzelfde token zijn één stem; coopnet.js kickKiezers).
 // - Misbruik: een speler doet hooguit een voorstel per KICK_COOLDOWN_MS (ook als het niet slaagde); een gekickte speler kan
 //   KICK_VERBOD_MS niet terug in dezelfde sessie. De waarden mogen na een playtest bijgesteld worden zonder nieuwe ADR.
 
+import { stemBeslist, stemEind } from './stemregel.js'; // de ene telregel, bij gelijk wint de voorsteller (#1701)
 export const KICK_SEC = 10;
 export const KICK_COOLDOWN_MS = 3 * 60 * 1000;
 export const KICK_VERBOD_MS = 10 * 60 * 1000;
 export const KICK_MIN_SPELERS = 3;     // zoveel spelers (met het doel) om te mogen stemmen zonder verblijfstijd
-export const KICK_MIN_VERBLIJF_S = 120; // seconden in de sessie voor beide spelers als er maar twee zijn
+export const KICK_TWEE_WACHT_S = 60; // seconden sinds de laatste stem in de sessie voordat bij twee spelers een kick kan (#1701)
 export const KICK_STAAT_MAX = 64;
 export const KICK_VERBOD_MAX = 64; // onthouden tokens: geen namen of adressen
 
@@ -36,13 +39,13 @@ export const kickTelling = (st) => {
   const v = Object.values(st.keuze);
   return { ja: v.filter((x) => x === 'ja').length, nee: v.filter((x) => x === 'nee').length, wacht: v.filter((x) => x === 'wacht').length, totaal: v.length };
 };
-// Strikte meerderheid van wie nog meetelt. Vroeg klaar: genoeg ja, of niet meer genoeg ja haalbaar.
+// Meerderheid van wie nog meetelt, bij gelijk de voorsteller (#1701). Vroeg klaar: genoeg ja, of niet meer genoeg ja haalbaar.
 function beoordeel(st) {
   if (st.uitslag) return st.uitslag;
   const t = kickTelling(st);
   if (t.totaal === 0) { st.uitslag = 'vervallen'; st.reden = 'niemand over'; return st.uitslag; }
-  if (t.ja * 2 > t.totaal) st.uitslag = 'ja';
-  else if ((t.totaal - t.nee) * 2 <= t.totaal) { st.uitslag = 'nee'; st.reden = 'nee'; }
+  const u = stemBeslist(t.ja, t.nee, t.wacht); // #1701: bij exact evenveel voor als tegen wint de voorsteller (hij telt als ja)
+  if (u) { st.uitslag = u; if (u === 'nee') st.reden = 'nee'; }
   return st.uitslag;
 }
 export function kickAntwoord(st, slot, ja) {
@@ -67,7 +70,7 @@ export const kickAfwezig = (st, slot) => (slot === (st && st.voorsteller) ? fals
 export function kickTik(st, dt) {
   if (!st || st.uitslag) return st ? st.uitslag : null;
   st.rest -= dt;
-  if (st.rest <= 0) { const t = kickTelling(st); if (t.ja * 2 > t.totaal) st.uitslag = 'ja'; else { st.uitslag = 'nee'; st.reden = 'geen antwoord'; } }
+  if (st.rest <= 0) { const t = kickTelling(st); st.uitslag = stemEind(t.ja, t.nee, t.wacht); if (st.uitslag === 'nee') st.reden = 'geen antwoord'; }
   return st.uitslag;
 }
 export const kickWachtOp = (st) => Object.keys(st.keuze).map(Number).filter((s) => st.keuze[s] === 'wacht');
@@ -76,14 +79,14 @@ export const kickWachtOp = (st) => Object.keys(st.keuze).map(Number).filter((s) 
 // staat: { laatste: { sleutel: ms } } (alleen op de host, in het geheugen). sleutel: het token van de voorsteller, anders zijn plek.
 export const maakKickStaat = () => ({ laatste: {} });
 // sleutel: één sleutel of een lijst (token en plek). sinds: { plek: seconden in de sessie } van de host.
-export function kickMag({ staat, sleutel, voorsteller, doel, spelers = [], bezig = false, nu = Date.now(), sinds = null } = {}) {
+export function kickMag({ staat, sleutel, voorsteller, doel, spelers = [], bezig = false, nu = Date.now(), stemSinds = null } = {}) {
   if (bezig) return { ok: false, reden: 'bezig', tekst: KICK_TEKST.bezig };
   if (voorsteller === doel) return { ok: false, reden: 'zelf', tekst: KICK_TEKST.zelf };
   if (!spelers.includes(doel)) return { ok: false, reden: 'doel', tekst: KICK_TEKST.doel };
   if (!spelers.includes(voorsteller)) return { ok: false, reden: 'alleen', tekst: KICK_TEKST.alleen };
-  if (sinds && spelers.length < KICK_MIN_SPELERS && !(sinds[voorsteller] >= KICK_MIN_VERBLIJF_S && sinds[doel] >= KICK_MIN_VERBLIJF_S)) {
-    const rest = Math.max(1, Math.ceil(KICK_MIN_VERBLIJF_S - Math.min(sinds[voorsteller] >= 0 ? sinds[voorsteller] : 0, sinds[doel] >= 0 ? sinds[doel] : 0)));
-    return { ok: false, reden: 'weinig', rest, tekst: KICK_TEKST.weinig(rest) };
+  if (stemSinds != null && spelers.length < KICK_MIN_SPELERS && stemSinds < KICK_TWEE_WACHT_S) { // twee spelers: de voorsteller beslist alleen, dus eerst een wachttijd sinds de laatste stem (#1701)
+    const rest = Math.max(1, Math.ceil(KICK_TWEE_WACHT_S - Math.max(0, stemSinds)));
+    return { ok: false, reden: 'wacht', rest, tekst: KICK_TEKST.wacht(rest) };
   }
   let was;
   for (const k of Array.isArray(sleutel) ? sleutel : [sleutel]) { const w = staat && staat.laatste ? staat.laatste[k] : undefined; if (w != null && (was == null || w > was)) was = w; }
@@ -117,14 +120,16 @@ export const schoonNaam = (naam) => String(naam || '').replace(/[\u0000-\u001f<>
 export const kickTekst = (naam) => `Stem om ${schoonNaam(naam)} uit de sessie te verwijderen.`;
 export const KICK_TEKST = {
   kop: 'Stemming: iemand verwijderen',
-  uitleg: 'De anderen beslissen: een meerderheid is genoeg. Geen antwoord is nee. De speler zelf stemt niet mee.',
+  uitleg: 'De anderen beslissen: een meerderheid is genoeg en bij gelijk wint wie het voorstelde. Geen antwoord is nee. De speler zelf stemt niet mee.',
   voorstel: (voorsteller, doel) => `${schoonNaam(voorsteller)} stelt voor ${schoonNaam(doel)} te verwijderen.`,
   gedaan: 'Je voorstel is gedaan. Wie niet antwoordt telt als nee.',
   bezig: 'Er loopt al een stemming. Wacht even.',
   zelf: 'Je kunt jezelf niet verwijderen. Wil je weg, verlaat dan de sessie.',
   doel: 'Die speler zit niet meer in de sessie.',
   alleen: 'Er is niemand om over te stemmen.',
-  weinig: (sec) => `Met twee spelers kan een stemming pas als jullie allebei al twee minuten in de sessie zijn. Nog ${sec > 60 ? `${Math.ceil(sec / 60)} minuten` : `${sec} seconden`}.`,
+  wacht: (sec) => `Met twee spelers kan een stemming pas een minuut na de vorige stem. Nog ${sec} seconden.`,
+  // bij twee spelers beslist de voorsteller alleen: de ander hoort het meteen en verliest niets
+  doelTwee: (naam) => `${naam} stelt voor je uit de sessie te zetten. Met twee spelers beslist de voorsteller. Je verliest niets en speelt daarna weer in je eigen spel.`,
   cooldown: (sec) => `Je deed net een voorstel. Over ${sec > 60 ? `${Math.ceil(sec / 60)} minuten` : `${sec} seconden`} mag dat weer.`,
   geenReactie: 'Niemand reageerde op je voorstel. Misschien heeft de ander een oudere versie van het spel.',
   ja: (doel) => `De groep koos: ${schoonNaam(doel)} is uit de sessie gezet. De anderen spelen door.`,
