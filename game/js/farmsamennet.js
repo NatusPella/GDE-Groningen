@@ -33,7 +33,7 @@ export function openFarmSamen(w, opts = bron ? bron(w) || {} : {}) {
   const persoon = opts.persoon || MS.nieuwPersoon();
   if (!MS.lidIdOk(persoon.lid)) persoon.lid = hex8();
   const f = { persoon, naam: String(opts.naam || w.coopSelfName || 'Boer').slice(0, 24), markeer: opts.markeer || (() => {}), oogstHaak: opts.oogstHaak || null,
-    lidVanSlot: {}, velden: {}, hartRev: {}, kent: {}, deling: MD.nieuweDeling(), teller: 0, laatsteOpruim: 0 };
+    lidVanSlot: {}, velden: {}, hartRev: {}, kent: {}, houdT: {}, deling: MD.nieuweDeling(), teller: 0, laatsteOpruim: 0 };
   w.farmSamen = f; laatsteWereld = w;
   if (!w.coopBoek) w.coopBoek = maakBoekhouding();
   zendId(w);
@@ -341,6 +341,14 @@ export function veldKlaar(w, key, vak, taak) {
   const r = VW.stapKlaar(v, vak, taak, f.persoon.lid, nu(w), speelUren(w));
   if (r.ok && r.nieuw) stuur(w, { a: 'vk', key, i: vak, t: taak, y: v.cyc, z: Number.isFinite(v.zaaiUren) ? v.zaaiUren : undefined });
   return r;
+}
+// Terwijl je aan vakken werkt: de claim vers houden, zodat een traag vak niet na CLAIM_S aan een ander toevalt. Het net hoort het hooguit elke 8 seconden.
+export function veldHoud(w, key, vakken) {
+  const f = F(w), v = f && f.velden[key];
+  if (!v) return;
+  const t = nu(w), sleutel = key;
+  for (const i of vakken) VW.claimVak(v, i, f.persoon.lid, t);
+  if (t - (f.houdT[sleutel] || -99) >= 8) { f.houdT[sleutel] = t; for (const i of vakken) stuur(w, { a: 'vc', key, i, t: 'houd' }); }
 }
 // Een vak loslaten dat je claimde maar niet afmaakte, zodat een ander het kan doen.
 export function veldLos(w, key, vak) {

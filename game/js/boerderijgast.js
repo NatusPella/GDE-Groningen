@@ -11,7 +11,7 @@ import * as B from './boerderij.js';
 import { createBoard, key, mgThema } from './minigamekit.js';
 import { wgsToWorld } from './rdnew.js';
 import { perceelDef } from './percelen.js';
-import { volgendeTaakVoor, neemVakken, veldKlaar, veldLos } from './farmsamennet.js';
+import { volgendeTaakVoor, neemVakken, veldKlaar, veldLos, veldHoud } from './farmsamennet.js';
 import { TAAK_NAAM } from './veldwerk.js';
 
 export const RONDEN = 4;         // vier werkgangen over de akker
@@ -162,6 +162,7 @@ export const BOEREN = {
     if (inp && inp.wasPressed(' ')) { druk = true; inp.consume(' '); }
     if (game.flashT > 0) { game.flashT = Math.max(0, game.flashT - dt); if (game.flashT === 0) { game.flash = null; game.bad = false; } }
     const ev = tikKlus(game, dt, druk);
+    if (game.samen) veldHoud(w, game.samen.key, game.samen.vakken.filter((i, k) => k >= game.uitslag.length));   // de vakken die nog moeten blijven van mij
     if (ev && game.samen) {                                                // elke werkgang is een vak van het gedeelde veld
       const i = game.samen.vakken[game.uitslag.length - 1];
       if (i !== undefined) { if (ev.raak) { if (veldKlaar(w, game.samen.key, i, game.samen.taak).ok) game.samen.klaar++; } else veldLos(w, game.samen.key, i); }

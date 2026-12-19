@@ -30,7 +30,7 @@ export const FASE_LETTER = Object.freeze(['B', 'P', 'Z', 'V', 'O', 'L', 'A']);
 // De keten. van: de fasen waarin een vak deze taak mag krijgen; naar: de fase erna. machine: wat je ervoor nodig hebt (percelen.js MACHINE_CATALOGUS),
 // rol: wat je op het veld doet. rijp: pas als het gewas rijp is. loon: de taak in machines.LOONWERK_HA; aandeelOogst: aandeel van de waarde van de oogst.
 export const KETEN = Object.freeze({
-  ploegen: { van: [FASE.BRAAK, FASE.AFGELEVERD], naar: FASE.GEPLOEGD, machine: 'ploeg-3', rol: 'bestuurder', loon: 'ploegen' },
+  ploegen: { van: [FASE.BRAAK], naar: FASE.GEPLOEGD, machine: 'ploeg-3', rol: 'bestuurder', loon: 'ploegen' },
   zaaien: { van: [FASE.GEPLOEGD], naar: FASE.GEZAAID, machine: 'zaaimachine', rol: 'bestuurder', loon: 'zaaien' },
   spuiten: { van: [FASE.GEZAAID], naar: FASE.VERZORGD, machine: 'spuit', rol: 'bestuurder', loon: 'spuiten', optioneel: true },
   oogsten: { van: [FASE.GEZAAID, FASE.VERZORGD], naar: FASE.GEOOGST, machine: 'maaidorser', rol: 'bestuurder', loon: 'oogsten', rijp: true },
