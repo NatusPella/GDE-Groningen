@@ -55,6 +55,8 @@ upperBase('phone', { id: 'telefoon-lopen', nl: 'Lopen met de telefoon', speed: (
 upperBase('drink', { id: 'drinken', nl: 'Drinken', bron: 'animstate.js UPPER_ACTIONS drink' });
 upperBase('eat', { id: 'eten', nl: 'Eten', bron: 'animstate.js UPPER_ACTIONS eat' });
 upperBase('bag', { id: 'tas-lopen', nl: 'Lopen met een tas in de hand', speed: () => 1.4, dur: 2.7, bron: 'animstate.js UPPER_ACTIONS bag' });
+upperBase('stok', { id: 'stok-lopen', nl: 'Lopen met een wandelstok', speed: () => 1.1, dur: 2.7, bron: 'animstate.js UPPER_ACTIONS stok (handprops.js stokAction)' });
+upperBase('rollator', { id: 'rollator-lopen', nl: 'Lopen met een rollator', speed: () => 0.9, dur: 2.7, bron: 'animstate.js UPPER_ACTIONS rollator (handprops.js)' });
 upperBase('talk', { id: 'laag-praten', nl: 'Praten (bovenlijflaag)', bron: 'animstate.js UPPER_ACTIONS talk' });
 upperBase('gesture', { id: 'gebaren', nl: 'Gebaren maken', bron: 'animstate.js UPPER_ACTIONS gesture' });
 upperBase('carry', { id: 'dragen-voor', nl: 'Een last dragen (voor de borst)', carry: 'front', bron: 'modularpeople.js modularCarry front (bank, plant, doos)' });
@@ -70,6 +72,10 @@ const POSES = [
   ['gitaar', 'Gitaar spelen (straatmuzikant)', 'muziek', 'Werk en handelingen'], ['touw', 'Aan een touw trekken', 'haul', 'Werk en handelingen'],
   ['hengelen-zitten', 'Hengelen, zittend', 'fish', 'Werk en handelingen'], ['hengelen', 'Hengelen, staand', 'hengel', 'Werk en handelingen'], ['hengel-uitgooien', 'Hengel uitwerpen', 'hengel-uit', 'Werk en handelingen'],
   ['hengel-ruk', 'Hengel aanslaan', 'hengel-ruk', 'Werk en handelingen'], ['hengel-inhalen', 'Vis binnenhalen', 'hengel-haal', 'Werk en handelingen'],
+  ['eten-hapje', 'Een hapje eten (kroket)', 'eten', 'Werk en handelingen'], ['overhandigen', 'Een hapje overhandigen', 'overhandigen', 'Werk en handelingen'], ['drinken-beker', 'Drinken uit een beker', 'drinken', 'Werk en handelingen'],
+  ['lezen', 'Een boek lezen', 'lezen', 'Overig'], ['gebaren-onderhandelen', 'Onderhandelen met grote gebaren', 'gebaren', 'Werk en handelingen'], ['foto-maken', 'Een foto maken', 'foto', 'Overig'], ['frisbee-gooien', 'Een frisbee gooien', 'frisbee', 'Sport'],
+  ['publiek-springen', 'Meespringen (publiek)', 'meespringen', 'Emotes'], ['publiek-handen-omhoog', 'Handen omhoog (publiek)', 'handenomhoog', 'Emotes'], ['publiek-klappen', 'Klappen (publiek)', 'klappen', 'Emotes'],
+  ['zingen', 'Zingen met een microfoon', 'zingen', 'Werk en handelingen'], ['drummen', 'Drummen', 'drummen', 'Werk en handelingen'],
   ['horloge', 'Op het horloge kijken', 'horloge', 'Overig'], ['krabben', 'Achter het hoofd krabben', 'krabben', 'Overig'], ['boos', 'Boos met de vuist (en praten)', 'angry', 'Emotes'],
 ];
 for (const [id, nl, pose, cat] of POSES) add({ id, cat, nl, kind: 'pose', pose, speed: () => 0, dur: pose.startsWith('hengel-') ? 2.4 : 4, seat: pose === 'fish' ? 'stoel' : null, bron: 'models3d_people.js modularPoseArms, houding ' + pose });

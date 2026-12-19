@@ -79,6 +79,8 @@ Gemaakte keuzes van de pagina (niet van het spel): de loopsnelheden waarmee een 
 | Drinken | `drinken` | Werk en handelingen | animstate.js UPPER_ACTIONS drink |
 | Eten | `eten` | Werk en handelingen | animstate.js UPPER_ACTIONS eat |
 | Lopen met een tas in de hand | `tas-lopen` | Werk en handelingen | animstate.js UPPER_ACTIONS bag |
+| Lopen met een wandelstok | `stok-lopen` | Werk en handelingen | animstate.js UPPER_ACTIONS stok (handprops.js stokAction) |
+| Lopen met een rollator | `rollator-lopen` | Werk en handelingen | animstate.js UPPER_ACTIONS rollator (handprops.js) |
 | Praten (bovenlijflaag) | `laag-praten` | Werk en handelingen | animstate.js UPPER_ACTIONS talk |
 | Gebaren maken | `gebaren` | Werk en handelingen | animstate.js UPPER_ACTIONS gesture |
 | Een last dragen (voor de borst) | `dragen-voor` | Werk en handelingen | modularpeople.js modularCarry front (bank, plant, doos) |
@@ -98,6 +100,18 @@ Gemaakte keuzes van de pagina (niet van het spel): de loopsnelheden waarmee een 
 | Hengel uitwerpen | `hengel-uitgooien` | Werk en handelingen | models3d_people.js modularPoseArms, houding hengel-uit |
 | Hengel aanslaan | `hengel-ruk` | Werk en handelingen | models3d_people.js modularPoseArms, houding hengel-ruk |
 | Vis binnenhalen | `hengel-inhalen` | Werk en handelingen | models3d_people.js modularPoseArms, houding hengel-haal |
+| Een hapje eten (kroket) | `eten-hapje` | Werk en handelingen | models3d_people.js modularPoseArms, houding eten |
+| Een hapje overhandigen | `overhandigen` | Werk en handelingen | models3d_people.js modularPoseArms, houding overhandigen |
+| Drinken uit een beker | `drinken-beker` | Werk en handelingen | models3d_people.js modularPoseArms, houding drinken |
+| Een boek lezen | `lezen` | Overig | models3d_people.js modularPoseArms, houding lezen |
+| Onderhandelen met grote gebaren | `gebaren-onderhandelen` | Werk en handelingen | models3d_people.js modularPoseArms, houding gebaren |
+| Een foto maken | `foto-maken` | Overig | models3d_people.js modularPoseArms, houding foto |
+| Een frisbee gooien | `frisbee-gooien` | Sport | models3d_people.js modularPoseArms, houding frisbee |
+| Meespringen (publiek) | `publiek-springen` | Emotes | models3d_people.js modularPoseArms, houding meespringen |
+| Handen omhoog (publiek) | `publiek-handen-omhoog` | Emotes | models3d_people.js modularPoseArms, houding handenomhoog |
+| Klappen (publiek) | `publiek-klappen` | Emotes | models3d_people.js modularPoseArms, houding klappen |
+| Zingen met een microfoon | `zingen` | Werk en handelingen | models3d_people.js modularPoseArms, houding zingen |
+| Drummen | `drummen` | Werk en handelingen | models3d_people.js modularPoseArms, houding drummen |
 | Op het horloge kijken | `horloge` | Overig | models3d_people.js modularPoseArms, houding horloge |
 | Achter het hoofd krabben | `krabben` | Overig | models3d_people.js modularPoseArms, houding krabben |
 | Boos met de vuist (en praten) | `boos` | Emotes | models3d_people.js modularPoseArms, houding angry |
@@ -207,6 +221,8 @@ Gemaakte keuzes van de pagina (niet van het spel): de loopsnelheden waarmee een 
 | bovenlijflaag `eat` | ja | `eten` |
 | bovenlijflaag `aim` | ja | `richten` |
 | bovenlijflaag `bag` | ja | `tas-lopen` |
+| bovenlijflaag `stok` | ja | `stok-lopen` |
+| bovenlijflaag `rollator` | ja | `rollator-lopen` |
 | voetbaltoestand `idle` (footballpose.js) | ja | `voetbal-idle` |
 | voetbaltoestand `jog` (footballpose.js) | ja | `voetbal-jog` |
 | voetbaltoestand `sprint` (footballpose.js) | ja | `voetbal-sprint` |
@@ -233,6 +249,18 @@ Gemaakte keuzes van de pagina (niet van het spel): de loopsnelheden waarmee een 
 | houding `hengel-uit` (models3d_people.js modularPoseArms) | ja | `hengel-uitgooien` |
 | houding `hengel-ruk` (models3d_people.js modularPoseArms) | ja | `hengel-ruk` |
 | houding `hengel-haal` (models3d_people.js modularPoseArms) | ja | `hengel-inhalen` |
+| houding `eten` (models3d_people.js modularPoseArms) | ja | `eten-hapje` |
+| houding `overhandigen` (models3d_people.js modularPoseArms) | ja | `overhandigen` |
+| houding `drinken` (models3d_people.js modularPoseArms) | ja | `drinken-beker` |
+| houding `lezen` (models3d_people.js modularPoseArms) | ja | `lezen` |
+| houding `gebaren` (models3d_people.js modularPoseArms) | ja | `gebaren-onderhandelen` |
+| houding `foto` (models3d_people.js modularPoseArms) | ja | `foto-maken` |
+| houding `frisbee` (models3d_people.js modularPoseArms) | ja | `frisbee-gooien` |
+| houding `meespringen` (models3d_people.js modularPoseArms) | ja | `publiek-springen` |
+| houding `handenomhoog` (models3d_people.js modularPoseArms) | ja | `publiek-handen-omhoog` |
+| houding `klappen` (models3d_people.js modularPoseArms) | ja | `publiek-klappen` |
+| houding `zingen` (models3d_people.js modularPoseArms) | ja | `zingen` |
+| houding `drummen` (models3d_people.js modularPoseArms) | ja | `drummen` |
 | houding `horloge` (models3d_people.js modularPoseArms) | ja | `horloge` |
 | houding `krabben` (models3d_people.js modularPoseArms) | ja | `krabben` |
 | houding `angry` (models3d_people.js modularPoseArms) | ja | `boos` |
