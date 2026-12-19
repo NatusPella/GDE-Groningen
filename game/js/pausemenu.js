@@ -802,6 +802,7 @@ function settingsHtml() {
         ${toggle('shadows', 'Schaduwen', 'Schaduwen geven de wereld diepte; uit is soepeler op een lichte computer')}
         ${picker('drawDistance', 'Zichtafstand', [['kort', 'Kort'], ['normaal', 'Normaal'], ['ver', 'Ver'], ['heelver', 'Heel ver']])}
         ${picker('worldDensity', 'Drukte op straat', Object.entries(DENSITY_LABELS), 'Hoeveel verkeer en voetgangers er rondlopen; rustiger is lichter voor de processor. In Samen spelen telt de drukte van wie het spel opende')}
+        ${picker('interieurDetail', 'Interieurdetail', [['laag', 'Laag'], ['middel', 'Middel'], ['hoog', 'Hoog']], 'Hoeveel kleine dingen er binnen staan: borden, kussens, pannen, planten in de vensterbank. Laag is lichter voor een zwakke computer; geldt bij het volgende pand dat je binnengaat')}
         ${picker('quality', 'Licht en gloed', qualities, 'Licht en kleur')}
         <div class="m-li pm-row pm-rowfull"><span class="nm" id="pm-l-profielknoppen">Apparaatprofiel<span class="mut">Een stand voor één soort apparaat: zet alles hierboven in één keer</span></span>
           <span class="pm-seg" role="group" aria-labelledby="pm-l-profielknoppen">${PROFILE_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-profile-btn="${n}" aria-pressed="false" title="${esc(BUDGETS[n].machine)}">${esc(deviceProfileLabel(n))}</button>`).join('')}</span></div>`)}`, `
@@ -847,6 +848,8 @@ function settingsHtml() {
       ${toggle('luchtverkeersleiding', 'Luchtverkeersleiding', 'In een vliegtuig of heli praat de toren mee: toestemming voor opstijgen en landen, verkeer en weer in de buurt en waarschuwingen. Uit: geen meldingen en geen ondertitels van de toren. Alleen voor jezelf, niemand anders hoort jouw toren')}
       <div class="m-gh"><span>Thuis</span></div>
       ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
+      ${toggle('winkelsAltijdOpen', 'Winkels altijd open', 'Winkels, horeca en kantoren gaan dag en nacht open. Uit: ze volgen hun openingstijden. Een zaak waar een opdracht of bijbaan je heen stuurt, staat altijd open')}
+      ${toggle('alleDeurenOpen', 'Alle deuren open', 'Ook de woningen en appartementen van anderen gaan open, zonder aanbellen. Voor wie liever niet zoekt naar een open deur')}
       <div class="m-gh"><span>Haperingen</span></div>
       ${toggle('haperlog', 'Haperingen vastleggen', 'Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Er wordt niets verstuurd. Onder Over > Problemen bewaar je de laatste metingen met Hapering melden')}
       <div class="m-gh"><span>Privacy</span></div>

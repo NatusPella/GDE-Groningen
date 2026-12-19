@@ -6,7 +6,7 @@
 // Geometry: the stair runs along the side wall from vBot (front) up to vRamp, then a flat landing to the back wall (vTop). The hole
 // in the upstairs slab is the ramp part (vBot..vRamp); the landing belongs to the slab. A rail guards the inner edge of the hole.
 import { mulberry32 } from './rng.js';
-import { Plan, FACE, decorate, lampGrid, scatterPeople, repairLayout, validateLayout, rectOf, DOOR_CLEAR_D } from './interiorlayout.js';
+import { Plan, FACE, decorate, lampGrid, scatterPeople, repairLayoutSteps, validateLayout, rectOf, DOOR_CLEAR_D } from './interiorlayout.js';
 
 export const STAIR_W = 1.1, LANDING = 0.8, SLOPE = 1.376, STEP_H = 0.19;
 export const MIN_FLOOR_H = 2.6;
@@ -100,7 +100,8 @@ const RECIPE = { woning: bedroom, kantoor: officeUp, publiek: hotelUp };
 
 // The upper layout for a ground layout with a stair, or null (then the building has no upper floor).
 // spec: { kind, sub, seed, hall, door, height2 }; ground: the ground layout (its palette and fabric colours are reused).
-export function generateUpper(spec, ground, st) {
+// In units for the frame slicer (INTERIEUR-PERFORMANCE eis 2): a pause after the recipe and between the rounds of the repair.
+export function* generateUpperSteps(spec, ground, st) {
   const rec = spec.kind === 'winkel' ? (p) => shopUp(p, spec.sub, ground.palette.accent) : RECIPE[spec.kind];
   if (!rec) return null;
   const hole = holeRect(st);
@@ -121,7 +122,9 @@ export function generateUpper(spec, ground, st) {
     const body = (n) => ({ u0: n.u - 0.25, u1: n.u + 0.25, v0: n.v - 0.25, v1: n.v + 0.25 });
     L.npc = L.npc.filter((n) => (n.pose === 'sit' || !L.items.some((it) => it.solid && rectsMeet(body(n), rectOf(it)))) && !L.walls.some((w) => rectsMeet(body(n), w)));
     const origin = { u: (st.u0 + st.u1) / 2, v: st.vRamp + LANDING / 2 };
-    repairLayout(L, origin);
+    yield 'etage-recept';
+    yield* repairLayoutSteps(L, origin);
+    yield 'etage-herstel';
     if (!validateLayout(L, origin).length) return L;
   }
   return null;

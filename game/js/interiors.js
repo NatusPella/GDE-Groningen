@@ -13,15 +13,15 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { devWarn } from './devwarn.js';
 import { hoofdspeler, medespelers } from './players.js';
-import { getScene, addCamTargetSource, disposeObject } from './scene3d.js';
+import { getScene, addCamTargetSource, disposeObject, queueWarmupObject } from './scene3d.js';
 import { registerPortalBoxes, unregisterPortalBoxes, updatePortals } from './portalcut3d.js';
-import { planInterior, doorState, planReady } from './interiorrules.js';
+import { planInterior, planInteriorSteps, doorState, planReady } from './interiorrules.js';
 import { chooseLive } from './interiorplanner.js';
 import { sightOf, hasSight, wantBuild, mayDrop } from './interiorload.js'; // bouwen met zicht op een raam of deur (#1550)
 import { makeSpotIndex, spotFor } from './interiorspots.js';
 import { markNotEnterable } from './interiormap.js';
 import { passagesOf } from './passages.js';
-import { buildInteriorGeometry, buildLeafGeometry, solidMaterial, lampMaterial, glassMaterial, leafMaterial } from './interiorbuild3d.js';
+import { buildInteriorGeometrySteps, buildLeafGeometry, buildInteriorWarmup, solidMaterial, lampMaterial, glassMaterial } from './interiorbuild3d.js';
 import { makeWalk } from './interiorwalk.js';
 import { makeStage, makeActor, stepActor, STAFF_ROLES } from './interioractivity.js';
 import { walkGrid, reachable, rectOf } from './interiorlayout.js';
@@ -53,14 +53,22 @@ import { volumeOfPlan } from './interiorvolume.js';
 import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js';
 import { entryOfPlan, setCounterLookup, FIND_RADIUS_M } from './interior_counter_goal.js'; // waypoint naar de deur en binnen naar de balie
 import { doorCue, spillAt, CUE_R } from './interior_door_cue.js';
-import { buildDoorCue } from './interior_door_cue3d.js';
+import { buildDoorCue, buildDoorCueWarmup } from './interior_door_cue3d.js';
 import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './interiordoor.js'; // de deur op scharnieren (#1554)
+import { closedLine } from './interioropening.js'; // openingstijden (eigenaar 19-12)
+import { roomCode } from './multiplayerroom.js'; // Samen spelen: de verdieping en het appartement van de speler (2 bytes in de snapshot)
+import { alwaysOpenReason, markGoalBuilding, setAlwaysOpenSource, setGameShopSource, setAllDoorsSource, homeAlwaysOpenReason } from './interioraccess.js'; // geen missie, bijbaan of winkel van het spel strandt voor een dichte deur
+import { getSettings } from './settings.js';
+import { flatFloorPlan, liftTarget, stairTarget, liftPrompt, stairPrompt, bellLine, apartmentPlan, aptAccess, ACCESS_LINES } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
+import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
+import { noteInteriorBuild, interiorCensusOf, setInteriorCensusSource } from './interiorcensus.js';
 import { inbraakOpen, inbraakBewoond, inbraakPrompt, inbraakTik, inbraakBuitSpots, inbraakBuitNeem, inbraakSpotLeeg } from './inbraak.js'; // #1401: inbreken in een woning op slot
 import * as combatApi from './combat.js';
 
-export const BUILD_R = 24, DROP_R = 34, MAX_LIVE = 2, NPC_R = 24, MAX_NPC = 8;
+// INTERIEUR-PERFORMANCE eis 5 en 6: hooguit twee interieurs (het huidige en het vorige) en zes mensen per interieur (was acht)
+export const BUILD_R = 24, DROP_R = 34, MAX_LIVE = 2, NPC_R = 24, MAX_NPC = 6;
 const DOOR_REACH = 3.0;
 const BRON = 'interieur';
 let volumeSeq = 0;
@@ -98,6 +106,7 @@ export function holdInterior(w, b) {
   S.pinned.add(b); S.sceneHeld.add(b);
   if (!S.live.has(b)) {
     let ls = null;
+    cancelJob(b);
     try { ls = build(w, rec); } catch (e) { console.error('interieur voor de scène', e); }
     if (!ls) { S.pinned.delete(b); S.sceneHeld.delete(b); return null; }
     S.live.set(b, ls);
@@ -110,9 +119,12 @@ export const livePlanOf = (b) => { const ls = S.live.get(b); return ls ? ls.plan
 export const insideInterior = () => (S.inside ? { b: S.inside.b, plan: S.inside.plan, kind: S.inside.plan.kind, sub: S.inside.plan.sub } : null);
 export const liveInteriors = () => S.live.size;
 export const liveInteriorList = () => [...S.live.values()]; // de levende interieurs voor de zitplekken (interiorseats.js, #1400)
-export const interiorStats = () => ({ live: S.live.size, triangles: [...S.live.values()].reduce((n, l) => n + l.triangles, 0), npcs: [...S.live.values()].reduce((n, l) => n + l.npcs.length, 0), inside: !!S.inside });
+export const interiorStats = () => ({ live: S.live.size, triangles: [...S.live.values()].reduce((n, l) => n + l.triangles, 0), npcs: [...S.live.values()].reduce((n, l) => n + l.npcs.length, 0), inside: !!S.inside, building: S.job ? 1 : 0, planning: S.planJob ? 1 : 0 });
+// INTERIEUR-PERFORMANCE eis 9: de tellers per levend interieur (knopen, meshes, draw calls, programma's, bouwtijd) voor __scene3d.census()
+export const interiorCensus = () => [...S.live.values()].map((ls) => ({ kind: ls.plan.kind, sub: ls.plan.sub || null, ...interiorCensusOf(ls.group), buildMs: ls.buildMs || 0, buildFrames: ls.buildFrames || 0, maxUnitMs: ls.maxUnitMs || 0 }));
 
 const hourOf = (w) => ((w.clock % 24) + 24) % 24;
+let hourNow = 12; // het uur van de laatste updateInteriors (aptOpenFor leest het zonder w)
 
 function spotIndex() {
   if (!FAC.ready) return null;
@@ -171,20 +183,22 @@ export function counterEntryNear(x, y) {
   const k = Math.round(x) + ':' + Math.round(y);
   let c = goalBuildings.get(k);
   if (!c || (!c.b && S.time - c.t > 1.5) || S.time < c.t) {
-    let best = null, bd = FIND_RADIUS_M;
+    let best = null, bd = FIND_RADIUS_M, near = null, nd = FIND_RADIUS_M; // near: het pand bij het doel, ook zonder balie (een kerk, een loods): ook dat blijft open
     for (const b of w.map.buildingsNear(x, y, FIND_RADIUS_M + 2)) {
       if (!b.pts || b.dropped || !planReady(b)) continue;
       const ring = b.pts[0][0] === b.pts[b.pts.length - 1][0] && b.pts[0][1] === b.pts[b.pts.length - 1][1] ? b.pts.slice(0, -1) : b.pts;
       const d = pointInPolygon(x, y, ring) ? 0 : distToRing(x, y, ring);
       if (d >= bd) continue;
       const rec = S.plans.get(b) || planOf(b);
+      if (rec.ok && rec.plan.kind !== 'woning' && d < nd) { nd = d; near = b; }
       if (rec.ok && rec.plan.kind !== 'woning' && entryOfPlan(rec.plan)) { bd = d; best = b; }
     }
-    c = { b: best, t: S.time };
+    c = { b: best, near, t: S.time };
     if (goalBuildings.size > 48) goalBuildings.clear();
     goalBuildings.set(k, c);
   }
   const b = c.b, rec = b ? S.plans.get(b) : null;
+  if (b || c.near) markGoalBuilding(b || c.near); // het doel van een missie, bijbaan of kaartpin: open zolang de stager ernaar vraagt (interioraccess.js)
   const e = rec && rec.ok ? entryOfPlan(rec.plan) : null;
   if (!e) return null;
   const ls = S.live.get(b);
@@ -226,6 +240,15 @@ function restyleIfStale(b, rec, epoch) {
 function planOf(b) {
   let rec = S.plans.get(b);
   if (rec === undefined) {
+    const it = planSteps(b);
+    for (;;) { const r = it.next(); if (r.done) { rec = r.value; break; } }
+  }
+  return rec;
+}
+// the plan of a building as a generator (eis 2): scan() runs it in slices of the frame slicer; planOf drains it at once where an answer is needed now
+function* planSteps(b) {
+  let rec = S.plans.get(b);
+  if (rec === undefined) {
     const spot = spotFor(spotIndex(), b.pts, b.entrance || null);
     let style = null;
     try { style = S.hooks.homeStyle(b); } catch (e) { style = null; }
@@ -233,7 +256,8 @@ function planOf(b) {
     // corridors on every client (they come from the map), so host and guest keep the same room
     let passages = null;
     try { passages = S.world && S.world.map && S.world.map.roadsNear ? passagesOf(S.world.map, b) : null; } catch (e) { devWarn('interiors.passages', e); passages = null; }
-    const plan = planInterior(b, { spot, style, passages });
+    const plan = yield* planInteriorSteps(b, { spot, style, passages });
+    if (S.plans.get(b) !== undefined) return S.plans.get(b); // planOf answered it in the meantime: keep that one
     rec = { ok: plan.ok, why: plan.why, plan, b, epoch: hookEpoch() }; // scan, build en pinInterior lezen rec.plan (het platte plan van interiorrules.js zat er niet in)
     if (!rec.ok && spot && (rec.why === 'small' || rec.why === 'low' || rec.why === 'passage')) markNotEnterable(spot.x, spot.y); // the map layer stops promising it
     S.plans.set(b, rec);
@@ -255,25 +279,45 @@ function doorBlockers(w, ls) {
 // --- building and dropping -------------------------------------------------------------------------------------
 
 function build(w, rec) {
+  const it = buildSteps(w, rec, Infinity);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+// INTERIEUR-PERFORMANCE eis 1 en 2: the geometry is made in slices (sliceMs a unit) and nothing enters the scene, the collision, the portals
+// or the isolation until the last unit: until then the interior costs nothing in the frame. One unit adds it all at once.
+export const BUILD_SLICE_MS = 2;
+function* buildSteps(w, rec, sliceMs = BUILD_SLICE_MS) {
   const { plan, b } = rec;
-  const scene = getScene();
-  if (!scene) return null;
+  if (!getScene()) return null;
   const fr = plan.frame;
-  const ground = (w.map && w.map.groundHeightAt ? w.map.groundHeightAt(fr.ox, fr.oy, 60) : 0) || 0;
-  const { geometry, triangles } = buildInteriorGeometry(plan, ground, { x: fr.ox, y: fr.oy });
+  // a floor of a flat (interiorflat.js) stands floorH higher per floor than the ground floor
+  const ground = ((w.map && w.map.groundHeightAt ? w.map.groundHeightAt(fr.ox, fr.oy, 60) : 0) || 0) + (plan.flatFloor ? plan.flatFloor * (plan.floorH || 3) : 0);
+  const { geometry, triangles } = yield* buildInteriorGeometrySteps(plan, ground, { x: fr.ox, y: fr.oy }, { sliceMs, detail: getSettings().interieurDetail || 'middel' }); // 19-12: Interieurdetail (laag, middel, hoog)
+  // the walk grid of the people (addNpcs) is made here too, a unit each, so the first figure does not pay for it in one frame
+  let pre = null;
+  if (sliceMs < Infinity) {
+    yield 'geometrie';
+    const grid = walkGrid(plan.layout); yield 'raster';
+    const reach = reachable(plan.layout, grid); yield 'bereik';
+    pre = { grid, reach, stage: makeStage(plan.layout, grid, reach) }; yield 'toneel';
+  }
+  const scene = getScene();
+  if (!scene) { geometry.dispose(); return null; }
   const group = new THREE.Group();
   group.name = 'interieur';
   group.position.set(fr.ox, 0, fr.oy);
+  group.matrixAutoUpdate = false; group.updateMatrix(); // the room never moves (the leaf's pivot below keeps its own update)
   const mesh = new THREE.Mesh(geometry, [solidMaterial, lampMaterial, glassMaterial]);
   mesh.userData.noBatch = true;
+  mesh.matrixAutoUpdate = false; mesh.updateMatrix(); // eis 3: what stands still does not recompute its matrix every frame
   group.add(mesh);
   // the door leaf, hinged at its left side seen from outside
-  const lf = buildLeafGeometry(plan, ground, plan.doorColor ?? 0x6b2a24, plan.shop, plan.frameColor);
+  const lf = buildLeafGeometry(plan.groundDoor ? { ...plan, door: plan.groundDoor } : plan, ground, plan.doorColor ?? 0x6b2a24, plan.shop, plan.frameColor);
   const pivot = new THREE.Group();
   pivot.position.set(lf.hinge[0] - fr.ox, 0, lf.hinge[1] - fr.oy);
-  const leaf = new THREE.Mesh(lf.geometry, leafMaterial);
+  const leaf = new THREE.Mesh(lf.geometry, solidMaterial); // eis 3: hetzelfde programma als de kamer (was leafMaterial)
   leaf.userData.noBatch = true;
   pivot.add(leaf);
+  leaf.visible = !plan.flatFloor; // a floor of a flat has no front door in the facade
   group.add(pivot);
   scene.add(group);
   // the facade is cut open where the door is (the leaf and the reveal fill the gap)
@@ -289,12 +333,13 @@ function build(w, rec) {
     winBoxes.push({ cx: wx, cy: wy, ux: fr.nx, uy: fr.ny, hl: 0.6, hw: (c - a) / 2, top: ground + wd.y1, bottom: ground + wd.y0 });
   }
   winBoxes.sort((p, q) => q.hw - p.hw);
-  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: [box, ...winBoxes.slice(0, 7)], open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, seenAt: S.time, walk: null, dst: makeDoorState(), doorKind: doorType(plan), hinge: lf.hinge, leafW: plan.door.w - 0.04, leafSide: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1 };
+  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: plan.flatFloor ? [] : [box, ...winBoxes.slice(0, 7)], flatFloor: plan.flatFloor || 0, open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, seenAt: S.time, walk: null, dst: makeDoorState(), doorKind: doorType(plan), hinge: lf.hinge, leafW: plan.door.w - 0.04, leafSide: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1 };
+  if (pre) Object.assign(ls, pre);
   registerPortalBoxes(ls, ls.boxes);
   // the world keeps out of the hall: the fixed world layers do not draw in it, walkers and loose props are swept out (interiorisolation.js)
   ls.volumeId = `pand:${++volumeSeq}`;
   openInteriorVolume(ls.volumeId, volumeOfPlan(plan, ground));
-  ls.walk = makeWalk(plan, b.pts, () => ls.open > 0.55, ground);
+  ls.walk = makeWalk(plan, b.pts, () => !ls.flatFloor && ls.open > 0.55, ground);
   b.walk = ls.walk;
   const p = hoofdspeler(w);
   if (p) updatePortals(p.x, p.y, true);
@@ -308,7 +353,10 @@ function installFloorHook(map) {
   if (!map || map.interiorFloorHook) return;
   map.interiorFloorHook = true;
   const floorAt = (x, y, z) => {
-    for (const ls of S.live.values()) { if (!ls.plan.stairs) continue; const h = ls.walk.floorAt(x, y, z); if (h !== null) return h; }
+    for (const ls of S.live.values()) {
+      if (ls.flatFloor) { if (z > ls.ground - 1.5 && ls.walk.inside(x, y, 0)) return ls.ground; continue; } // a floor of a flat: its own slab
+      if (!ls.plan.stairs) continue; const h = ls.walk.floorAt(x, y, z); if (h !== null) return h;
+    }
     return null;
   };
   const gAt = map.groundHeightAt && map.groundHeightAt.bind(map);
@@ -365,7 +413,7 @@ function drop(w, ls) {
   disposeObject(ls.group);
   for (const o of ls.npcs) unregisterPoseSource(o.seed);
   ls.npcs.length = 0; ls.npcTodo = null;
-  S.live.delete(ls.b);
+  if (S.live.get(ls.b) === ls) S.live.delete(ls.b);
   const p = hoofdspeler(w);
   if (p) updatePortals(p.x, p.y, true);
 }
@@ -408,6 +456,7 @@ function buildNextNpc(ls) {
       const domain = STAFF_ROLES.has(n.role) ? reachable(L, ls.grid, { u: n.u, v: n.v }) : null;
       actor = makeActor(ls.stage, n, mulberry32((plan.seed ^ (i * 7919 + 13)) >>> 0), i, domain);
     }
+    fig.userData.person = true; // the census of the room counts the room, not its people (eis 9)
     ls.group.add(fig);
     ls.npcs.push({ fig, n, src, actor, seed: look.opts.seed, baseY, idx: i, first: !STAFF_ROLES.has(n.role) && !firstSeen.has(n.role) && !!firstSeen.add(n.role), present: true, seen: true });
     ls.crowdKey = null; // the new figure gets its place in the crowd of the hour in this same update
@@ -442,7 +491,8 @@ function scan(w, p) {
   for (const b of near) {
     if (b.dropped || !planReady(b)) continue;
     let rec = restyleIfStale(b, S.plans.get(b), epoch);
-    if (rec === undefined) { if (computed >= 1) continue; computed++; const pT0 = performance.now(); rec = planOf(b); const pMs = performance.now() - pT0; if (pMs >= 25) hitchlog.note('interieur: plan maken', pMs); } // #1534
+    // eis 2: an unplanned building is planned in slices of the frame slicer, one at a time; it takes part from the scan after
+    if (rec === undefined) { if (!S.planJob && !computed) { computed++; startPlanJob(b); } continue; }
     if (!rec.ok) continue;
     const d = Math.hypot(rec.plan.frame.ox - p.x, rec.plan.frame.oy - p.y);
     if (d <= BUILD_R && wantBuild(sightOf(rec.plan.frame, p, camYaw), { buildR: BUILD_R, pinned: S.pinned.has(b) })) want.push({ id: rec.b, d, rec });
@@ -464,9 +514,59 @@ function scan(w, p) {
     if (!holds && mayDrop(sg, { dropR: DROP_R, now: S.time, seenAt: ls.seenAt ?? S.time })) { early.push(ls.b); continue; }
     live.push({ id: ls.b, d: sg.d, inside: holds });
   }
+  // a building whose room is being made counts as alive (no second job for it); one that is no longer wanted stops (nothing was in the scene yet)
+  if (S.job && !want.some((x) => x.id === S.job.b)) cancelJob(S.job.b);
+  if (S.job) live.push({ id: S.job.b, d: 0, inside: true });
   const { drops, build: pick } = chooseLive(want, live, { buildR: BUILD_R, dropR: DROP_R, max: MAX_LIVE });
   for (const id of [...early, ...drops]) { const ls = S.live.get(id); if (ls) drop(w, ls); }
-  if (pick && !computed) { const rec = want.find((x) => x.id === pick).rec; const bT0 = performance.now(); const ls = build(w, rec); const bMs = performance.now() - bT0; if (bMs >= 25) hitchlog.note(`interieur: bouwen (${rec.plan.kind || '?'})`, bMs); if (ls) S.live.set(rec.b, ls); } // #1534
+  if (pick && !S.job) startBuildJob(w, want.find((x) => x.id === pick).rec);
+}
+
+// --- the jobs of the frame slicer (eis 2) -------------------------------------------------------------------------
+// One plan and one build at a time. A unit never takes much longer than BUILD_SLICE_MS (hitchlog notes one over 8 ms); the build job
+// measures its own units so interiorCensus() can report them per room.
+const HITCH_MS = 8;
+function startPlanJob(b) {
+  const job = { b, h: null };
+  S.planJob = job;
+  job.h = slice(function* () {
+    try {
+      const it = planSteps(b);
+      for (;;) {
+        const t0 = performance.now(); const r = it.next(); const ms = performance.now() - t0;
+        if (ms >= HITCH_MS) hitchlog.note('interieur: plan maken (plak)', ms);
+        if (r.done) break;
+        yield;
+      }
+    } catch (e) { devWarn('interiors.plan', e); S.plans.set(b, { ok: false, why: 'fout', plan: null, b, epoch: hookEpoch() }); }
+    if (S.planJob === job) S.planJob = null;
+  }, { priority: 2, label: 'interieur-plan' });
+}
+function startBuildJob(w, rec) {
+  const job = { b: rec.b, h: null, units: 0, ms: 0, maxMs: 0 };
+  S.job = job;
+  job.h = slice(function* () {
+    let ls = null;
+    try {
+      const it = buildSteps(w, rec);
+      for (;;) {
+        const t0 = performance.now(); const r = it.next(); const ms = performance.now() - t0;
+        job.units++; job.ms += ms; job.maxMs = Math.max(job.maxMs, ms);
+        if (ms >= HITCH_MS) hitchlog.note(`interieur: bouwen (${rec.plan.kind || '?'}, plak)`, ms);
+        if (r.done) { ls = r.value; break; }
+        yield;
+      }
+    } catch (e) { console.error('interieur bouwen', e); }
+    if (S.job === job) S.job = null;
+    if (!ls) return;
+    if (S.live.has(rec.b)) { drop(w, ls); return; } // a scene built it at once meanwhile
+    ls.buildMs = job.ms; ls.buildFrames = job.units; ls.maxUnitMs = job.maxMs;
+    noteInteriorBuild(rec.plan.kind, rec.plan.sub, job);
+    S.live.set(rec.b, ls);
+  }, { priority: 1, label: 'interieur-bouw' });
+}
+function cancelJob(b) {
+  if (S.job && S.job.b === b) { S.job.h.cancel(); S.job = null; }
 }
 
 // De deur-cue (interior_door_cue.js): het kader, de mat, het bordje en de lichtvlek van een betreedbare ingang. Opnieuw gebouwd alleen als wat er
@@ -475,10 +575,16 @@ function cueName(ls) {
   if (ls.cueName === undefined) { const g = gameShopOf(ls.b); ls.cueName = (g && g.name) || ls.b.name || ls.plan.label || ''; }
   return ls.cueName;
 }
+// Open wat de klok ook zegt: een eigen pand, een pand van een scène, en wat interioraccess.js openhoudt (de instelling 'Winkels altijd open',
+// het doel van een missie of bijbaan, een pandstap, een winkel van het spel)
+function openAnyway(ls) {
+  if (S.hooks.owned(ls.b) || S.pinned.has(ls.b)) return true;
+  return !!alwaysOpenReason(ls.b, ls.plan);
+}
 function refreshDoorCue(w, ls, dd, inside, open) {
   const hour = hourOf(w);
   const rT0 = performance.now();
-  const own = S.hooks.owned(ls.b), rT1 = performance.now();
+  const own = openAnyway(ls), rT1 = performance.now(); // a pand of a scene or mission is open whatever the hour
   const nm = cueName(ls), rT2 = performance.now();
   if (rT2 - rT0 >= 25) hitchlog.note(`interieur: deurmarkering eigendom ${Math.round(rT1 - rT0)} ms, naam ${Math.round(rT2 - rT1)} ms`, rT2 - rT0); // #1534
   const cue = doorCue(ls.plan, { hour, owned: own, name: nm });
@@ -502,7 +608,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   const { plan } = ls, fr = plan.frame;
   const dd = Math.hypot(p.x - fr.ox, p.y - fr.oy);
   const inside = onFoot && ls.walk.inside(p.x, p.y, 0.3);
-  const st = doorState(plan, hourOf(w), S.hooks.owned(ls.b) || inbraakOpen(ls.b)); // #1401: een woning waar ingebroken is staat open
+  const st = doorState(plan, hourOf(w), openAnyway(ls) || inbraakOpen(ls.b)); // #1401: een woning waar ingebroken is staat open; een pand van een scène altijd
   const atDoor = onFoot && dd < DOOR_REACH && ls.walk.atDoor(p.x, p.y, DOOR_REACH);
   // the door opens for someone who may come in, and for anyone inside who walks to it
   ls.target = (atDoor && (st.open || inside)) || (inside && dd < DOOR_REACH) ? 1 : 0;
@@ -516,14 +622,14 @@ function updateLive(w, ls, dt, p, onFoot) {
   if (was < 0.05 && ls.open > 0.05 && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: snd.open, x: fr.ox, y: fr.oy }); }
   if (was > 0.03 && ls.open <= 0.03 && w.audioEvents && w.audioEvents.length < 64 && S.time - (ls.closeAt || -9) > 1.5) { ls.closeAt = S.time; w.audioEvents.push({ kind: 'fx', name: snd.close, x: fr.ox, y: fr.oy }); }
   const cueT0 = performance.now();
-  refreshDoorCue(w, ls, dd, inside, st.open);
+  if (!ls.flatFloor) refreshDoorCue(w, ls, dd, inside, st.open);
   const cueMs = performance.now() - cueT0;
-  try { inbraakTik(w, ls, dt, { onFoot, dd, inside, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi }); } catch (e) { console.error('inbreken', e); } // #1401
+  if (!ls.flatFloor) try { inbraakTik(w, ls, dt, { onFoot, dd, inside, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi }); } catch (e) { console.error('inbreken', e); } // #1401
   if (cueMs >= 25) hitchlog.note('interieur: deurmarkering', cueMs); // #1534
   // a closed door says so, once per approach
-  if (!st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
+  if (!ls.flatFloor && !st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
     S.closedAt.set(ls.b, S.time);
-    const text = plan.kind === 'woning' ? LOCKED_HOME[plan.seed % LOCKED_HOME.length] : '';
+    const text = plan.kind === 'woning' ? LOCKED_HOME[plan.seed % LOCKED_HOME.length] : closedLine(plan.kind, plan.sub);
     if (text) sfxEvent(w, 'key_lock_turn', fr.ox, fr.oy);   // SFX ronde 6: je voelt aan een dichte voordeur
     if (w.addMessage) w.addMessage(text, 3.2, { kind: 'tip' });
   }
@@ -535,7 +641,8 @@ function updateLive(w, ls, dt, p, onFoot) {
     ls.stairRel = op ? rel : undefined;
   }
   // the floor you are on (HUD, hud_panel.js): only a pand with more than one floor has something to tell
-  if (inside && levelsOf(plan) > 1) {
+  if (inside && plan.flatFloors > 1) { w.interiorFloorLabel = plan.flatApt ? plan.label : floorLabel(ls.flatFloor, plan.flatFloors); ls.camLevel = 0; } // #1556: de verdieping van de flat
+  else if (inside && levelsOf(plan) > 1) {
     const rel = (p.gz || 0) + (p.z || 0) - ls.ground;
     w.interiorFloorLabel = floorLabel(levelAt(plan, rel), levelsOf(plan));
     ls.camLevel = levelAt(plan, rel, CAM_UP_SHARE);
@@ -571,6 +678,7 @@ function updateLive(w, ls, dt, p, onFoot) {
       if (!o.present) { o.fig.visible = false; continue; }
       o.seen = inside || (A ? seenThrough(ls.spans, eye[0], eye[1], A.u, A.v) : seenThrough(ls.spans, eye[0], eye[1], o.n.u, o.n.v));
       o.fig.visible = o.seen;
+      if (!o.seen) continue; // eis 5: wie buiten beeld is (achter een muur, van buiten gezien) slaapt: geen stap, geen animatie
       if (A) {
         stepActor(ls.stage, A, dt);
         const [x, z] = toWorld(plan.frame, A.u, A.v);
@@ -580,7 +688,6 @@ function updateLive(w, ls, dt, p, onFoot) {
         o.src.pose = A.pose;
         speed = A.moving ? 1.1 : 0;
       } else o.fig.position.y = o.baseY;
-      if (!o.seen) continue;
       try { animatePersonWalk(o.fig, speed, dt); } catch (e) { /* idles */ }
     }
   }
@@ -592,6 +699,8 @@ export function updateInteriors(dt, w) {
   if (!p || !getScene()) return;
   S.world = w;
   S.time += dt;
+  hourNow = hourOf(w);
+  p.interiorRoom = S.inside && S.inside.room ? S.inside.room : 0; // Samen spelen: de verdieping/het appartement (multiplayerroom.js), gaat mee in de snapshot
   const onFoot = !p.inVehicle && !p.swimming && !p.dead;
   if ((S.scan -= dt) <= 0) { S.scan = 0.3; const sT0 = performance.now(); scan(w, p); const sMs = performance.now() - sT0; if (sMs >= 25) hitchlog.note('interieur: scan', sMs); } // #1534
   for (const ls of S.live.values()) { const uT0 = performance.now(); updateLive(w, ls, dt, p, onFoot); const uMs = performance.now() - uT0; if (uMs >= 25) hitchlog.note('interieur: pand bijwerken', uMs); } // #1534
@@ -609,12 +718,13 @@ function nearSpot(w) {
   const ls = S.inside;
   if (!ls) return null;
   const p = hoofdspeler(w);
+  let best = null, bd = Infinity; // 19-12: de dichtstbijzijnde plek (de trap op en de trap af staan naast elkaar)
   for (const s of ls.plan.layout.use) {
     if (inbraakSpotLeeg(s)) continue; // #1401: de buit is al meegenomen
-    const [x, y] = toWorld(ls.plan.frame, s.u, s.v);
-    if (Math.hypot(p.x - x, p.y - y) <= Math.min(1.5, s.r || 1.2)) return { ls, s, x, y };
+    const [x, y] = toWorld(ls.plan.frame, s.u, s.v), d = Math.hypot(p.x - x, p.y - y);
+    if (d <= Math.min(1.5, s.r || 1.2) && d < bd) { bd = d; best = { ls, s, x, y }; }
   }
-  return null;
+  return best;
 }
 
 // #1401: het rooster van de vrije vloer van een pand (voor de bewoner en de buit van inbraak.js); wordt één keer gebouwd
@@ -631,7 +741,7 @@ export function interiorPrompt(w) {
   if (!hit) return null;
   const mg = managedAt(hit);
   if (mg) return { id: 'interieur-beheer', x: hit.x, y: hit.y, h: 1.3, key: 'E', label: mg.label || 'Beheer', sub: mg.sub || 'Je eigen pand', ring: true };
-  const t = PROMPT[hit.s.id];
+  const t = flatPrompt(hit) || PROMPT[hit.s.id];
   if (!t) return null;
   return { id: 'interieur-' + hit.s.id, x: hit.x, y: hit.y, h: 1.3, key: 'E', label: t.label, sub: t.sub, ring: true };
 }
@@ -687,6 +797,57 @@ function managedAt(hit) {
   return m && typeof m.run === 'function' ? m : null;
 }
 
+// #1556: de lift of de trap van een flat. De huidige verdieping gaat weg en de volgende komt ervoor in de plaats, in een keer (een vloer is
+// een gang met deuren: een paar ms, onder de 8 van eis 2, gemeten in scripts/interiorflat_test.mjs); de speler staat bij de lift of de trap
+// van de nieuwe vloer, op zijn hoogte. Er staat steeds één verdieping in de scene. Lokaal per speler.
+// 19-12: met apt (een deur { number, name, side, v } van de gang) komt het appartement achter die deur in plaats van de gang, en via 'gang'
+// gaat de speler terug naar de gang, voor de deur waar hij uitkwam (number).
+function switchFlatFloor(w, ls, to, via, apt = null, number = 0) {
+  const base = S.plans.get(ls.b);
+  if (!base || !base.ok) return false;
+  const floors = base.plan.flatFloors || 1;
+  const floorPlan = to === 0 ? base.plan : flatFloorPlan(base.plan, to, floors);
+  const plan = apt && floorPlan ? apartmentPlan(base.plan, to, apt, floorPlan.layout.flat ? floorPlan.layout.flat.doors.length : 4) : floorPlan;
+  if (!plan) return false;
+  const t0 = performance.now();
+  if (S.inside === ls) S.inside = null; // (geen 'leave': de speler blijft in het pand)
+  drop(w, ls);
+  const nls = build(w, { b: ls.b, plan });
+  if (!nls) return false;
+  S.live.set(ls.b, nls);
+  S.inside = nls;
+  const L = plan.layout, at = (number && L.use.find((u) => u.id === 'aanbellen' && u.number === number)) || L.use.find((u) => u.id === via) || L.use.find((u) => u.id === (via === 'trap' ? 'trapop' : 'trap')) || L.use.find((u) => u.id === 'lift') || L.use[0];
+  const p = hoofdspeler(w);
+  if (p && at) {
+    const [x, y] = toWorld(plan.frame, at.u, at.v);
+    p.x = x; p.y = y; p.gz = nls.ground; p.z = 0; if (Number.isFinite(p.vz)) p.vz = 0;
+  }
+  const ms = performance.now() - t0;
+  if (ms >= HITCH_MS) hitchlog.note('interieur: verdieping wisselen', ms);
+  w.interiorFloorLabel = apt ? `${apt.number}, fam. ${apt.name}` : floorLabel(to, floors);
+  nls.room = roomCode(to, apt ? apt.number : 0); // Samen spelen: de kamer-/verdiepingscode van de snapshot (multiplayerroom.js)
+  if (w.audioEvents && w.audioEvents.length < 64) w.audioEvents.push({ kind: 'fx', name: via === 'lift' ? 'elevator_ding' : via === 'trap' || via === 'trapop' ? 'stairs_steps' : 'door_open', x: p ? p.x : 0, y: p ? p.y : 0 });
+  return true;
+}
+// Mag de speler door deze voordeur (een 'aanbellen'-plek van de gang)? Eigen pand, opdracht of verhaal, Alle deuren open, of net aangebeld
+// en de bewoner laat je binnen (aptAccess, vast per deur en uur). asked: telt het aanbellen van nu mee.
+function aptOpenFor(ls, s, asked) {
+  const base = S.plans.get(ls.b), seed = base && base.plan ? base.plan.seed : ls.plan.seed;
+  let own = false;
+  try { own = !!S.hooks.owned(ls.b); } catch (e) { own = false; }
+  const rang = S.rang && S.rang.b === ls.b && S.rang.number === s.number && S.time - S.rang.t < 30;
+  return aptAccess(seed, ls.flatFloor || 0, s.number, hourNow, { own, always: !!homeAlwaysOpenReason(ls.b), asked: asked || rang });
+}
+// de tekst bij de lift, de trap en de bel van een flat (null: de gewone tekst van PROMPT)
+function flatPrompt(hit) {
+  const { ls, s } = hit, floors = ls.plan.flatFloors || 1;
+  if (s.id === 'lift' && floors > 1) return liftPrompt(ls.flatFloor || 0, floors);
+  if (s.id === 'trap' && floors > 1) return stairPrompt(ls.flatFloor || 0, floors);
+  if (s.id === 'trapop' && floors > 1) return { label: 'Trap op', sub: `Naar de ${Math.min(floors - 1, (ls.flatFloor || 0) + 1)}e verdieping` };
+  if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: `${s.number}, fam. ${s.name}` } : { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}` };
+  if (s.id === 'gang') return { label: 'Naar de gang', sub: ls.plan.label || '' };
+  return null;
+}
 function useSpot(w, hit) {
   if (hit.s.id === 'buit') return inbraakBuitNeem(w, hit.ls, hit.s); // #1401
   const mg = managedAt(hit);
@@ -694,6 +855,30 @@ function useSpot(w, hit) {
   const { ls, s } = hit, plan = ls.plan, seed = plan.seed;
   const n = Math.floor(S.time);
   switch (s.id) {
+    case 'lift': case 'trap': { // #1556: de lift een verdieping hoger (vanaf de bovenste naar beneden), de trap een lager
+      const floor = ls.flatFloor || 0, floors = plan.flatFloors || 1;
+      if (floors < 2) return false;
+      return switchFlatFloor(w, ls, s.id === 'lift' ? liftTarget(floor, floors) : stairTarget(floor), s.id);
+    }
+    case 'trapop': { // 19-12: de trap ook omhoog (alle verdiepingen onderling bereikbaar met trap en lift)
+      const floor = ls.flatFloor || 0, floors = plan.flatFloors || 1;
+      if (floor + 1 >= floors) return false;
+      return switchFlatFloor(w, ls, floor + 1, 'trap');
+    }
+    case 'aanbellen': { // #1556: de bel bij een voordeur; 19-12: open (eigen, opdracht, verhaal, Alle deuren open, of de bewoner laat je binnen) -> naar binnen
+      const acc = aptOpenFor(ls, s, false);
+      const door = ls.plan.layout.flat ? ls.plan.layout.flat.doors.find((d) => d.number === s.number) : null;
+      if (acc.open && door) return switchFlatFloor(w, ls, ls.flatFloor || 0, 'gang', door);
+      sfxEvent(w, 'door_bell_ring', hit.x, hit.y);
+      S.rang = { b: ls.b, number: s.number, t: S.time };
+      const asked = aptOpenFor(ls, s, true);
+      say(w, `${s.number}, fam. ${s.name}. ${asked.why === 'binnen' || asked.why === 'leeg' || asked.why === 'nacht' ? ACCESS_LINES[asked.why] : bellLine(seed, s.number, n)}`);
+      return true;
+    }
+    case 'gang': { // 19-12: uit het appartement terug naar de gang, voor de eigen voordeur
+      if (!plan.flatApt) return false;
+      return switchFlatFloor(w, ls, ls.flatFloor || 0, 'gang', null, plan.flatApt);
+    }
     case 'kopen': case 'bestellen': {
       const gameShop = gameShopOf(ls.b);
       if (gameShop && openShopFromInterior(w, gameShop)) return true;
@@ -768,18 +953,26 @@ export function tryInteriorInteract(w) {
 
 export function initInteriors(w) {
   S.world = w;
+  setInteriorCensusSource(interiorCensus);
   setShopInteriorCheck(markerHasInterior);
   setShopEntrySource(shopEntryAt);
   setCounterLookup(counterEntryNear);
+  setAlwaysOpenSource(() => getSettings().winkelsAltijdOpen === true);
+  setAllDoorsSource(() => getSettings().alleDeurenOpen === true); // 19-12: ook de appartementen en woningen van anderen
+  setGameShopSource((b) => { const ls = S.live.get(b); if (!ls) return !!gameShopOf(b); if (ls.gameShop === undefined) ls.gameShop = !!gameShopOf(b); return ls.gameShop; });
   goalBuildings.clear();
   setHorecaInteriorCheck(markerHasInterior);
   for (const ls of [...S.live.values()]) drop(w, ls);
+  if (S.job) cancelJob(S.job.b);
+  if (S.planJob) { S.planJob.h.cancel(); S.planJob = null; }
   S.inside = null;
   S.spots = null;
   S.time = 0;
   S.scan = 0;
   if (!S.camSource) {
     S.camSource = true;
+    // eis 3: de programma's van de kamers en de deur-cues compileren bij het laden, niet bij de eerste deur
+    try { queueWarmupObject(buildInteriorWarmup); queueWarmupObject(buildDoorCueWarmup); } catch (e) { devWarn('interiors.warmup', e); }
     // the camera collides with the walls and the ceiling of the room the player is in, so it stays inside
     addCamTargetSource((px, py, list) => { if (S.inside) list.push(camOccluder(S.inside)); });
   }
@@ -796,6 +989,7 @@ export function binnenplekInPand(w, b) {
   const sp = chooseHomePropertySpawn(rec.plan);
   if (!sp || !pandSpawnOk(rec.plan, sp).ok) return null;
   if (!S.live.has(b)) {
+    cancelJob(b);
     const ls = build(w, rec);
     if (!ls) return null;
     S.live.set(b, ls);

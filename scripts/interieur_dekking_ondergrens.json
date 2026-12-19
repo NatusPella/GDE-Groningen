@@ -1,0 +1,21 @@
+{
+ "note": "Ondergrens van de interieurdekking per OSM-bouwtype (percentage panden dat een interieur kan krijgen), uit de meting van 19-12 op de wereld van 13-12 (tweede meting na de kleinere schuren en garageboxen) (docs/INTERIEUR-DEKKING.md, steekproef 1 op 8) min een marge van 3 tot 6 punten voor de steekproef van de test (1 op 40). Mag alleen stijgen; een daling vraagt een besluit (prestatie gaat voor dekking, ADR 0078).",
+ "steekproef": 40,
+ "minSteekproef": 20,
+ "totaal": 68,
+ "perType": {
+  "yes": 50,
+  "house": 88,
+  "detached": 93,
+  "semidetached_house": 81,
+  "industrial": 85,
+  "apartments": 90,
+  "retail": 90,
+  "commercial": 90,
+  "garage": 22,
+  "shed": 10,
+  "church": 95,
+  "school": 95,
+  "office": 95
+ }
+}

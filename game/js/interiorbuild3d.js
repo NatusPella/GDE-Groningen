@@ -10,7 +10,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, vcMaterial } from './pixelart3d.js';
 import { toWorld } from './interiorframe.js';
-import { ITEM_TYPES, footprint, FACE } from './interiorlayout.js';
+import { ITEM_TYPES, footprint, FACE, facadeWindows } from './interiorlayout.js';
+import { dressLayout } from './interiordressing.js';
 import { hash2 } from './rng.js';
 
 export const G_SOLID = 0, G_LAMP = 1, G_GLASS = 2;
@@ -19,8 +20,16 @@ export const MAX_TRIANGLES = 12000;
 export const solidMaterial = vcMaterial({ side: THREE.DoubleSide, emissive: 0x3a352c, emissiveIntensity: 1 });
 export const lampMaterial = new THREE.MeshBasicMaterial({ color: 0xfff1d6 });
 export const glassMaterial = new THREE.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
-export const leafMaterial = vcMaterial({ side: THREE.DoubleSide, emissive: 0x2a2620, emissiveIntensity: 1 });
-for (const m of [solidMaterial, lampMaterial, glassMaterial, leafMaterial]) m.userData.shared = true;
+for (const m of [solidMaterial, lampMaterial, glassMaterial]) m.userData.shared = true;
+// warm-up (scene3d.js queueWarmupObject, INTERIEUR-PERFORMANCE eis 3): the programs of every interior compile at load, so walking into the
+// first building links no new shader. The door leaf uses solidMaterial too (one program less).
+export function buildInteriorWarmup() {
+  const g = new THREE.Group();
+  const geo = new THREE.PlaneGeometry(0.1, 0.1);
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(geo.attributes.position.count * 3).fill(1), 3));
+  for (const m of [solidMaterial, lampMaterial, glassMaterial]) g.add(new THREE.Mesh(geo, m));
+  return g;
+}
 
 const shade = (hex, f) => {
   const r = Math.min(255, Math.round(((hex >> 16) & 255) * f)), g = Math.min(255, Math.round(((hex >> 8) & 255) * f)), b = Math.min(255, Math.round((hex & 255) * f));
@@ -35,10 +44,10 @@ const PRODUCTS = [0xd8423a, 0xf2c24a, 0x4f9a52, 0xf2efe6, 0x3a6ad8, 0xd88a3a, 0x
 // a warm tint overall, and a pool of brighter, warmer light around every lamp (a smooth falloff), so a room has light and shade and not one flat
 // colour. Costs nothing at run time (the colours are in the geometry already). strength 0 switches it off (the contact sheet compares).
 export const WARM = [1.06, 0.99, 0.87], AMBIENT = 0.88, POOL_GAIN = 0.34, POOL_R = 5.2;
-export function bakeWarmLight(group, lamps, strength = 1) {
+export function bakeWarmLight(group, lamps, strength = 1, from = 0, to = Infinity) {
   if (!group || !group.p || !strength) return;
-  const p = group.p, c = group.c, n = p.length / 3;
-  for (let i = 0; i < n; i++) {
+  const p = group.p, c = group.c, n = Math.min(to, p.length / 3);
+  for (let i = from; i < n; i++) {
     let pool = 0;
     for (const L of lamps) {
       const dx = p[i * 3] - L[0], dy = p[i * 3 + 1] - L[1], dz = p[i * 3 + 2] - L[2], d2 = dx * dx + dy * dy + dz * dz;
@@ -54,13 +63,30 @@ export function bakeWarmLight(group, lamps, strength = 1) {
   }
 }
 
+// The whole interior in one call (tests, a scene that needs the room now): the steps below without a pause.
 export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
+  const it = buildInteriorGeometrySteps(plan, baseY, origin, { ...opts, sliceMs: Infinity });
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+
+// INTERIEUR-PERFORMANCE (docs/INTERIEUR-PERFORMANCE.md, eis 2): the same build as a generator that pauses (yield) whenever it has worked
+// opts.sliceMs since the last pause, so the frame slicer (workers/mainslices.js) spreads one interior over frames instead of one spike.
+// A unit is never cut: the longest unit is sliceMs plus one wall, one item or one block of the light bake (BAKE_CHUNK vertices).
+export const BAKE_CHUNK = 3000;
+export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
+  const sliceMs = Number.isFinite(opts.sliceMs) ? opts.sliceMs : Infinity;
+  const clock = opts.now || (() => performance.now());
+  let lastPause = sliceMs < Infinity ? clock() : 0;
+  const due = () => sliceMs < Infinity && clock() - lastPause >= sliceMs;
+  const paused = () => { lastPause = sliceMs < Infinity ? clock() : 0; };
   const { frame, hall, layout, door } = plan;
   const H = plan.height;
   const up = layout.upper || null, st = plan.stairs || null;
   const Hw = up ? plan.topY : H; // the walls go up to the ceiling of the highest floor
   let yOff = 0;
   const lampPts = []; // where the lamps hang, for the baked warm light below
+  let dressed = 0; // boxes of set dressing
+  const dressQueue = []; // the floors to dress, after all the furniture and the stair (so the dressing gets what is left of MAX_TRIANGLES)
   const B = new GeoBuilder(3);
   const pal = layout.palette;
   const P = (u, v, y) => { const [x, z] = toWorld(frame, u, v); return [x - origin.x, baseY + yOff + y, z - origin.y]; };
@@ -103,9 +129,11 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
   } else {
     q(P(hall.u0, hall.v0, floorY), P(hall.u1, hall.v0, floorY), P(hall.u1, hall.v1, floorY), P(hall.u0, hall.v1, floorY), UP, fl);
   }
-  // the doorway: floor through the facade, a threshold strip
-  q(P(-door.w / 2, 0, floorY), P(door.w / 2, 0, floorY), P(door.w / 2, hall.v0, floorY), P(-door.w / 2, hall.v0, floorY), UP, shade(fl, 0.9));
-  box(-door.w / 2, door.w / 2, 0.08, 0.2, 0, 0.045, 0x9a9a98);
+  // the doorway: floor through the facade, a threshold strip (a floor of a flat has no door in the facade: door.w 0, interiorflat.js)
+  if (door.w > 0) {
+    q(P(-door.w / 2, 0, floorY), P(door.w / 2, 0, floorY), P(door.w / 2, hall.v0, floorY), P(-door.w / 2, hall.v0, floorY), UP, shade(fl, 0.9));
+    box(-door.w / 2, door.w / 2, 0.08, 0.2, 0, 0.045, 0x9a9a98);
+  }
   const flatQuad = (u0, u1, v0, v1, y, out, c) => { if (u1 - u0 > 1e-4 && v1 - v0 > 1e-4) q(P(u0, v0, y), P(u1, v0, y), P(u1, v1, y), P(u0, v1, y), out, c); };
   if (st) {
     // the first-floor ceiling is the slab under the second floor, with the stairwell cut out of it
@@ -145,13 +173,13 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
   }
 
   // the front wall with its openings (door gap, the windows of the facade)
-  const opens = [{ u0: -door.w / 2, u1: door.w / 2, y0: 0, y1: door.h, door: true }];
+  const opens = door.w > 0 ? [{ u0: -door.w / 2, u1: door.w / 2, y0: 0, y1: door.h, door: true }] : [];
   for (const w of plan.windows || []) {
     const u = w.c - plan.doorC, a = u - w.w / 2, b = u + w.w / 2;
     if (b < hall.u0 + 0.2 || a > hall.u1 - 0.2) continue;
     const o = { u0: Math.max(hall.u0 + 0.05, a), u1: Math.min(hall.u1 - 0.05, b), y0: Math.max(0.05, w.y0), y1: Math.min(Hw - 0.1, w.y1) };
     if (o.u1 - o.u0 < 0.25 || o.y1 - o.y0 < 0.3) continue;
-    if (o.u0 >= opens[0].u0 - 1e-6 && o.u1 <= opens[0].u1 + 1e-6 && o.y1 <= opens[0].y1 + 1e-6) continue; // inside the door gap
+    if (opens.length && opens[0].door && o.u0 >= opens[0].u0 - 1e-6 && o.u1 <= opens[0].u1 + 1e-6 && o.y1 <= opens[0].y1 + 1e-6) continue; // inside the door gap
     opens.push(o);
   }
   const cuts = [...new Set([hall.u0, hall.u1, ...opens.flatMap((o) => [o.u0, o.u1])])].filter((u) => u >= hall.u0 - 1e-9 && u <= hall.u1 + 1e-9).sort((a, b) => a - b);
@@ -200,8 +228,9 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     }
   }
 
+  if (due()) { yield 'schil'; paused(); }
   // --- partitions, lamps, items and rails, per floor -------------------------------------------------------
-  const drawLevel = (lay, off, hh) => {
+  const drawLevel = function* (lay, off, hh) {
     yOff = off;
     for (const w of lay.walls) box(w.u0, w.u1, w.v0, w.v1, 0, w.h, shade(wallC, 0.97));
     for (const o of lay.openings) {
@@ -218,20 +247,37 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
         box(u - 0.25, u + 0.25, v - 0.25, v + 0.25, hh - 0.7, hh - 0.52, shade(lm.color, 0.9), G_LAMP, true);
       } else box(u - 0.45, u + 0.45, v - 0.2, v + 0.2, hh - 0.05, hh - 0.01, lm.color, G_LAMP, true);
     }
-    for (let k = 0; k < lay.items.length; k++) drawItem(lay.items[k], k);
+    for (let k = 0; k < lay.items.length; k++) {
+      drawItem(lay.items[k], k);
+      if (due()) { yield 'meubels'; paused(); }
+    }
+    dressQueue.push({ lay, off });
     if (lay === up) for (const r of lay.rails || []) box(r.u0, r.u1, r.v0, r.v1, 0, r.h, WOOD_D);
     yOff = 0;
   };
-  drawLevel(layout, 0, H);
+  yield* drawLevel(layout, 0, H);
   if (up) {
     flatQuad(hall.u0, hall.u1, hall.v0, hall.v1, plan.topY, DOWN, pal.ceil);
-    drawLevel(up, plan.floorH, plan.height2);
+    yield* drawLevel(up, plan.floorH, plan.height2);
     // the stair: steps from the ground floor to the landing, and a handrail on the inner side
     const rampL = st.vRamp - st.vBot;
     for (let i = 0; i < st.n; i++) box(st.u0, st.u1, st.vBot + i * rampL / st.n, st.vBot + (i + 1) * rampL / st.n, 0, (i + 1) * st.rise / st.n, i % 2 ? WOOD : WOOD_L);
     const rx = st.inner;
     q(P(rx - 0.025, st.vBot, 0.9), P(rx + 0.025, st.vBot, 0.9), P(rx + 0.025, st.vRamp, st.rise + 0.9), P(rx - 0.025, st.vRamp, st.rise + 0.9), UP, WOOD_D);
     for (let i = 0; i <= 4; i++) { const v = st.vBot + 0.1 + i * (rampL - 0.2) / 4; box(rx - 0.03, rx + 0.03, v - 0.03, v + 0.03, st.rise * (v - st.vBot) / rampL, st.rise * (v - st.vBot) / rampL + 0.9, WOOD_D, G_SOLID, true); }
+  }
+
+  // 19-12: the set dressing (interiordressing.js), in the same geometry: plates, cushions, pans, a till, pots on the sills. Last, within
+  // MAX_TRIANGLES (a box is 10 triangles): the furniture, the shell and the stair always go first, the floors share what is left.
+  for (let i = 0; i < dressQueue.length; i++) {
+    const { lay, off } = dressQueue[i];
+    yOff = off;
+    const room = Math.max(0, Math.floor((MAX_TRIANGLES * 0.98 - B.triangleCount) / 10 / (dressQueue.length - i)));
+    const dress = dressLayout(lay, { kind: plan.kind, sub: plan.sub, seed: (plan.seed ^ (lay === up ? 0x2f1 : 0)) >>> 0, era: plan.era || 0, detail: opts.detail, wins: lay === up ? null : facadeWindows(hall, door, plan.windows, plan.doorC), max: room });
+    for (const d of dress) box(d.u0, d.u1, d.v0, d.v1, d.y0, d.y1, d.color, d.grp, d.grp === G_LAMP);
+    dressed += dress.length;
+    yOff = 0;
+    if (due()) { yield 'aankleding'; paused(); }
   }
 
   function drawItem(it, k) {
@@ -261,9 +307,14 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     else q(P(u0, v0, y0), P(u0, v1, y0), P(u0, v1, y1), P(u0, v0, y1), neg(du), shade(color, 0.9), grp);
   }
 
-  bakeWarmLight(B.groups[G_SOLID], lampPts, opts.warm ?? 1);
+  const solid = B.groups[G_SOLID], nv = solid.p.length / 3;
+  for (let from = 0; from < nv; from += BAKE_CHUNK) {
+    if (due()) { yield 'licht'; paused(); }
+    bakeWarmLight(solid, lampPts, opts.warm ?? 1, from, from + BAKE_CHUNK);
+  }
+  if (due()) { yield 'licht'; paused(); }
   const geometry = B.build();
-  return { geometry, triangles: B.triangleCount, plan };
+  return { geometry, triangles: B.triangleCount, plan, dressed };
 }
 
 // ---------------------------------------------------------------------------------------------------------

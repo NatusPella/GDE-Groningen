@@ -126,5 +126,5 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0074](0074-prestatiedoel-gemiddelde-steam-pc.md) | Prestatiedoel: de gemiddelde Steam-pc (60 fps op 1080p High en Ultra, geen frame boven 33,3 ms; CPU-throttle 1,5x); rapport, nog niet blokkerend | besloten |
 | [0075](0075-framebudget-per-deelsysteem.md) | Framebudget per deelsysteem: ms-budget, meetpunt, budgetgestuurde tikken en uitstelbaar werk (0074 is het prestatiedoel van de perfdoel-squad) | besloten |
 | [0076](0076-rust-wasm-voor-zware-rekenkernen.md) | Rust naar WASM voor zware rekenkernen (meetkunde, raster, kortste pad, tegelvarints, sim-kern) met JS-terugval; JavaScript blijft de taal van de spelcode (uitzondering op 0023) | besloten |
-
+| [0078](0078-interieurs-prestatie-eerst.md) | Interieurs: prestatie eerst, plannen en bouwen in plakken, gedeelde voorgecompileerde materialen, budget per interieur | besloten |
 | [0080](0080-grondkleur-uit-luchtfoto-in-de-tegel.md) | Grondkleur uit de luchtfoto als gemiddelden in de tegel (palet per tegel, in de texture van het gebakken licht), verharding uit de BGT | voorgesteld |

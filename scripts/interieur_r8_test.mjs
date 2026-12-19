@@ -110,8 +110,8 @@ const solidArea = (L) => L.items.filter((i) => i.solid).reduce((s, it) => { cons
 
 // --- betreedbaar vanaf ca. 3 x 3 m binnenmaat ---
 {
-  for (const kind of KIND_IDS) for (const sub of subsFor(kind)) { const mn = hallMinOf(kind, sub); ok(mn.w * mn.d >= 8.2 && Math.min(mn.w, mn.d) >= 2.6, `${kind}/${sub}: de kleinste hal heeft minstens 8 m2 vloer`, JSON.stringify(mn)); if (SUB_HALL[kind + ':' + sub] && kind === 'garage' && sub !== 'stal') ok(mn.w >= MIN_USABLE && mn.d >= MIN_USABLE, `${kind}/${sub}: een bijgebouw is minstens ${MIN_USABLE} x ${MIN_USABLE} m`); }
-  ok(Object.values(SUB_HALL).every((s) => s.minW >= 3 && s.minD >= 3), 'elk bijgebouw heeft een hal van minstens 3 x 3 m');
+  for (const kind of KIND_IDS) for (const sub of subsFor(kind)) { const mn = hallMinOf(kind, sub); ok(mn.w * mn.d >= 8.2 && Math.min(mn.w, mn.d) >= 2.6, `${kind}/${sub}: de kleinste hal heeft minstens 8 m2 vloer`, JSON.stringify(mn)); if (SUB_HALL[kind + ':' + sub] && kind === 'garage' && sub !== 'stal') ok(Math.max(mn.w, mn.d) >= MIN_USABLE, `${kind}/${sub}: een bijgebouw is minstens ${MIN_USABLE} m aan een kant (19-12: verder 8,2 m2 en 2,6 m, zoals een woning)`); }
+  ok(Object.values(SUB_HALL).every((s) => s.minW * s.minD >= 8.2 && Math.min(s.minW, s.minD) >= 2.6 && Math.max(s.minW, s.minD) >= 3), 'elk bijgebouw heeft een hal van ongeveer 3 x 3 m: 8,2 m2, 2,6 m smal en 3 m aan een kant (19-12)');
   const rnd = mulberry32(31);
   for (const [kind, sub] of [['garage', 'schuur'], ['garage', 'box'], ['garage', 'kas']]) {
     let shut = 0, tot = 0;

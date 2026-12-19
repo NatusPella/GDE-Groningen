@@ -12,6 +12,7 @@ import { buildPersonMesh, animatePersonWalk, plantFeet, setHeldWeapon, applyAtta
 import { shareFeet } from './gait.js';
 import { swimMeshPose } from './swimcam.js';
 import { emoteActief } from './multiplayerphrases.js';
+import { sameRoom } from './multiplayerroom.js';
 import { modularRemoteUpper, modularUpper } from './modularpeople.js';
 import { avatarVan, avatarLook, avatarLabel, lookMeshArgs } from './coopspeler.js';
 import { figureKey } from './multiplayerfigure.js';
@@ -52,6 +53,7 @@ export function syncFigures(world, dt) {
   // Een scène van de gastheer loopt soms in bedrijven: tussen twee bedrijven is er geen
   // filmpje, maar de andere spelers staan dan nog steeds niet in die scène (#434).
   const filmpje = isCinematicActive() || !!world.cinematicHidePlayers || cutsceneSpeelt(world);
+  const mijn = (hoofdspeler(world) || {}).interiorRoom | 0; // de eigen verdieping/het eigen appartement (interiors.js)
   syncBezig(world, dt); // wie hengelt, pannenkoeken bakt of de beiaard speelt, met zijn gereedschap (#429)
   const plan = planFigures([...meshes.keys()], world.coopFigures);
   for (const slot of plan.remove) { dispose(scene, meshes.get(slot)); meshes.delete(slot); }
@@ -63,7 +65,7 @@ export function syncFigures(world, dt) {
        dispose(scene, e); e = build(scene, f); meshes.set(f.slot, e); }
     const map = world.map;
     if (map && map.elev && map.elev.has && map.groundHeightAt) { try { f.gz = map.groundHeightAt(f.x, f.y, f.gz || 0); } catch (er) { /* hoogte onbekend: vlak */ } }
-    e.mesh.visible = !f.coopVoertuig && !filmpje; // wie meerijdt zit in het voertuig (#372); in een filmpje staan alleen de spelers van de scène in beeld (#376)
+    e.mesh.visible = !f.coopVoertuig && !filmpje && (f.coopRoom === undefined || sameRoom(f.coopRoom, mijn)); // 19-12: op een andere verdieping of in een ander appartement niet (multiplayerroom.js; zonder code: zoals altijd) // wie meerijdt zit in het voertuig (#372); in een filmpje staan alleen de spelers van de scène in beeld (#376)
     e.label.visible = !f.coopDown; // een liggende figuur draait zijn naamlabel anders plat mee (#369)
     // #1350/#1474: een neergeslagen medespeler valt als lappenpop (ragdoll.js), zoals een voetganger, en niet stijf als een plank.
     // De pop blijft liggen zolang hij neer is (dood-stand: geen eigen opstaan) en lost op zodra het snapshot hem weer rechtop zet.

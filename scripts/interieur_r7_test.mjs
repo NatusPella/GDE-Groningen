@@ -51,7 +51,7 @@ function rect(type, w, d, over = {}) {
   const small = p('yes', 3.8, 3.8);
   ok(small.ok && small.kind === 'garage' && small.sub === 'schuur', 'een pand zonder type van 3,8 x 3,8 m is een schuur', JSON.stringify({ ok: small.ok, why: small.why, kind: small.kind }));
   for (const t of ['shed', 'garage']) { const q = p(t, 2.6, 2.8); ok(!q.ok, t + ' van 2,6 x 2,8 m blijft dicht (kleiner dan 3 x 3 m binnen)', JSON.stringify(q.why)); }
-  for (const [kind, sub] of [['garage', 'schuur'], ['garage', 'box'], ['garage', 'kas'], ]) { const mn = hallMinOf(kind, sub); ok(mn.w >= 3 && mn.d >= 3, 'de kleinste hal van ' + kind + '/' + sub + ' is minstens 3 x 3 m', JSON.stringify(mn)); }
+  for (const [kind, sub] of [['garage', 'schuur'], ['garage', 'box'], ['garage', 'kas'], ]) { const mn = hallMinOf(kind, sub); ok(mn.w * mn.d >= 8.2 && Math.min(mn.w, mn.d) >= 2.6, 'de kleinste hal van ' + kind + '/' + sub + ' is ongeveer 3 x 3 m (8,2 m2, 2,6 m smal; 19-12)', JSON.stringify(mn)); }
   ok(!p('yes', 2.2, 5).ok, 'een pand van 2,2 m breed is te smal');
   ok(p('yes', 3.4, 4.5 + 1).kind === 'woning' || p('yes', 4.6, 5.6).kind === 'woning', 'een gewoon pand zonder type blijft een woning (geen verlies)');
   ok(p('garage', 3.8, 6.4).ok && p('garage', 3.8, 6.4).sub === 'box', 'een garagebox van 3,8 x 6,4 m is betreedbaar');

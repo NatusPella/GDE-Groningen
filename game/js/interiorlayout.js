@@ -11,15 +11,21 @@
 // blocks the door, every spot of people and of use is reachable on foot from the door (0.3 m
 // clearance), partition walls keep their doorways open.
 import { mulberry32 } from './rng.js';
+import { planRooms } from './interiorrooms.js';
+import { applyRoomWalls, furnishRooms, furnishRoomAs, ERA_LOOK } from './interiorroomfill.js';
 import { WINKEL } from './winkelkit.js';
 import { KINDS } from './interiorkinds.js';
 import { fillBigHall } from './interiorfill.js';
+import { clearLayoutSteps } from './interioraudit.js';
 
 export const FACE = { DOOR: 0, E: 1, BACK: 2, W: 3 }; // the way the front of an item looks: toward the door wall, +u, the back wall, -u
 export const CELL = 0.25;
 export const PLAYER_R = 0.3;
 export const PART_T = 0.12; // partition thickness
 export const DOOR_CLEAR_D = 1.6; // free depth behind the door
+// 19-12 (owner: geen blokkades voor deuren of ramen): the clear zone of a door is its width plus DOOR_SIDE each side, DOOR_ZONE_D deep on
+// both sides; nothing taller than the sill stands within WINDOW_D of a window (interioraudit.js proves it, interieur_loopbaar_test.mjs)
+export const DOOR_SIDE = 0.6, DOOR_ZONE_D = 1.2, WINDOW_D = 0.5, SHOPWIN_D = 1.5;
 
 // every item type the generator can place; interiorbuild3d.js draws each of them (the test keeps them equal)
 export const ITEM_TYPES = [
@@ -38,6 +44,37 @@ const boxesMeet = (a, b, g = 0) => a.u0 < b.u1 + g && a.u1 > b.u0 - g && a.v0 < 
 // unit vector (du, dv) a face looks along
 export const faceDir = (face) => [[0, -1], [1, 0], [0, 1], [-1, 0]][face & 3];
 
+// the reserved zone behind the front door: its width plus DOOR_SIDE each side, DOOR_CLEAR_D deep
+const frontReserve = (hall, door) => ({ u0: -door.w / 2 - DOOR_SIDE, u1: door.w / 2 + DOOR_SIDE, v0: hall.v0 - 0.5, v1: hall.v0 + DOOR_CLEAR_D });
+// The windows of the facade in the frame of the hall: [{ u0, u1, sill, top, shop }] (plan.windows lie along the facade, doorC is the door on
+// it; a window inside the door gap belongs to the door). A shop window starts low and is tall.
+export function facadeWindows(hall, door, windows, doorC = 0) {
+  const out = [];
+  for (const w of windows || []) {
+    const u = w.c - doorC, a = Math.max(hall.u0, u - w.w / 2), b = Math.min(hall.u1, u + w.w / 2);
+    if (b - a < 0.25) continue;
+    if (door && door.w > 0 && a >= -door.w / 2 - 1e-6 && b <= door.w / 2 + 1e-6) continue;
+    const sill = Math.max(0, w.y0 || 0);
+    out.push({ u0: a, u1: b, sill, top: w.y1, shop: sill < 0.6 && w.y1 - w.y0 > 1.6, v0: hall.v0 });
+  }
+  return out;
+}
+const SHOWS_BACK = new Set(['shelf', 'gondola', 'rack', 'bookcase', 'cabinet', 'fridge', 'toolwall', 'wardrobe', 'locker', 'showcase']);
+// the top of an item above the floor
+export const topOf = (it) => (it.y0 !== undefined && !it.solid ? it.y0 + (it.h || 0) : (it.h || 1));
+// Does an item stand in front of a window: within WINDOW_D and above its sill (a rug lies flat, a low cabinet under the sill may), or a shelf
+// that shows its back to a shop window?
+export function blocksWindow(it, wins) {
+  if (!it.solid && it.y0 === undefined && (it.h || 0) <= 0.06) return false;
+  const r = rectOf(it), top = topOf(it), lo = it.y0 !== undefined && !it.solid ? it.y0 : 0;
+  for (const w of wins) {
+    if (r.u0 >= w.u1 - 1e-3 || r.u1 <= w.u0 + 1e-3 || top <= w.sill + 0.02 || lo >= w.top) continue;
+    if (r.v0 < w.v0 + WINDOW_D - 1e-3) return true;
+    if (w.shop && it.face === FACE.BACK && SHOWS_BACK.has(it.type) && r.v0 < w.v0 + SHOPWIN_D - 1e-3) return true;
+  }
+  return false;
+}
+
 export class Plan {
   constructor(hall, door, rnd, height, density, reserved = null) {
     this.hall = { ...hall };
@@ -53,7 +90,8 @@ export class Plan {
     this.use = [];      // spots of use { id, u, v, r, face }
     this.lamps = [];
     this.stairs = null;
-    this.reserved = reserved || [{ u0: -door.w / 2 - 0.5, u1: door.w / 2 + 0.5, v0: hall.v0 - 0.5, v1: hall.v0 + DOOR_CLEAR_D }];
+    this.reserved = reserved || [frontReserve(hall, door)];
+    this.windows = []; // the windows of the facade (facadeWindows): nothing above the sill in front of them
   }
 
   get W() { return this.hall.u1 - this.hall.u0; }
@@ -80,6 +118,7 @@ export class Plan {
     const it = { type, u, v, w, d, h: 1, face, solid: true, ...props };
     const deco = it.solid ? null : (it.y0 === undefined ? { floor: true } : { y0: it.y0 });
     if (!this.fits(rectOf(it), area, 0.04, deco)) return null;
+    if (this.windows.length && blocksWindow(it, this.windows)) return null;
     this.items.push(it);
     return it;
   }
@@ -118,7 +157,7 @@ export class Plan {
     seg(from, doorAt - doorW / 2);
     seg(doorAt + doorW / 2, to);
     this.openings.push(axis === 'u' ? { u: doorAt, v: at, w: doorW, axis, h: 2.1 } : { u: at, v: doorAt, w: doorW, axis, h: 2.1 });
-    const c = axis === 'u' ? { u0: doorAt - doorW / 2 - 0.35, u1: doorAt + doorW / 2 + 0.35, v0: at - 0.9, v1: at + 0.9 } : { u0: at - 0.9, u1: at + 0.9, v0: doorAt - doorW / 2 - 0.35, v1: doorAt + doorW / 2 + 0.35 };
+    const c = axis === 'u' ? { u0: doorAt - doorW / 2 - DOOR_SIDE, u1: doorAt + doorW / 2 + DOOR_SIDE, v0: at - DOOR_ZONE_D, v1: at + DOOR_ZONE_D } : { u0: at - DOOR_ZONE_D, u1: at + DOOR_ZONE_D, v0: doorAt - doorW / 2 - DOOR_SIDE, v1: doorAt + doorW / 2 + DOOR_SIDE };
     this.reserved.push(c);
     // whatever was placed in the wall or in the doorway before the partition is taken away
     const wallsNow = axis === 'u' ? [{ u0: from, u1: doorAt - doorW / 2, v0: at - t, v1: at + t }, { u0: doorAt + doorW / 2, u1: to, v0: at - t, v1: at + t }] : [{ u0: at - t, u1: at + t, v0: from, v1: doorAt - doorW / 2 }, { u0: at - t, u1: at + t, v0: doorAt + doorW / 2, v1: to }];
@@ -144,12 +183,13 @@ export const lampGrid = (p) => {
 };
 
 // a loose customer or guest on a free spot of the floor (not in front of the door)
-export function scatterPeople(p, role, n, pose = 'stand', margin = 0.9) {
+export function scatterPeople(p, role, n, pose = 'stand', margin = 0.9, area = p.hall) {
   let tries = 0;
+  const W = area.u1 - area.u0, D = area.v1 - area.v0;
   while (n > 0 && tries++ < 40) {
-    const u = p.hall.u0 + margin + p.rnd() * (p.W - 2 * margin), v = p.hall.v0 + 1.8 + p.rnd() * Math.max(0.1, p.D - 2.6);
+    const u = area.u0 + margin + p.rnd() * (W - 2 * margin), v = area.v0 + 1.8 + p.rnd() * Math.max(0.1, D - 2.6);
     const r = { u0: u - 0.35, u1: u + 0.35, v0: v - 0.35, v1: v + 0.35 };
-    if (!p.fits(r) || p.npc.some((q) => Math.hypot(q.u - u, q.v - v) < 1.4)) continue;
+    if (!p.fits(r, area) || p.npc.some((q) => Math.hypot(q.u - u, q.v - v) < 1.4)) continue;
     p.npcAt(role, u, v, Math.floor(p.rnd() * 4), pose);
     n--;
   }
@@ -157,9 +197,34 @@ export function scatterPeople(p, role, n, pose = 'stand', margin = 0.9) {
 
 const SERVICE = new Set(['bakker', 'slager', 'snackbar', 'bloemist', 'kapper', 'kiosk']);
 
+// 19-12 (planner voor winkels en horeca): kamers langs de achterwand van de hal, elk met een eigen deuropening naar de voorruimte en een dichte
+// wand ertussen, ingericht met de set van hun rol (interiorroomfill.js ROOM_SETS). parts: [{ id, role, share }] van links naar rechts.
+// -> de voorruimte (de rest van het recept speelt daar). Alleen in een hal zonder trap (de trap staat achterin).
+function backRooms(p, depth, parts) {
+  const H = p.hall, W = p.W;
+  const kv = H.v1 - depth, t = PART_T / 2, tot = parts.reduce((s, q) => s + q.share, 0);
+  let u = H.u0;
+  parts.forEach((q, i) => {
+    const last = i === parts.length - 1, u1 = last ? H.u1 : u + W * q.share / tot;
+    p.partition('u', kv, u, u1, (u + u1) / 2, 0.9);
+    if (i > 0) p.wall('v', u, kv + t, H.v1);
+    const r = { id: q.id, role: q.role, u0: u + (i > 0 ? t : 0), u1: u1 - (last ? 0 : t), v0: kv + t, v1: H.v1 };
+    p.rooms.push(r);
+    furnishRoomAs(p, r, p.profile ? p.profile.tijdperk : 0);
+    u = u1;
+  });
+  return { u0: H.u0, u1: H.u1, v0: H.v0, v1: kv - t };
+}
+// A shop of 8 m deep and more gets a stockroom at the back, from 7 m wide also a staff room (winkelvloer, magazijn, personeelsruimte)
+function shopBack(p, sub) {
+  if (p.stairs || sub === 'kiosk' || p.D < 8 || p.W < 4) return null;
+  const depth = Math.min(3.2, Math.max(2.4, p.D * 0.22));
+  return backRooms(p, depth, p.W >= 7 ? [{ id: 'magazijn', role: 'opslag', share: 0.6 }, { id: 'personeel', role: 'personeel', share: 0.4 }] : [{ id: 'magazijn', role: 'opslag', share: 1 }]);
+}
+
 function shopRecipe(p, sub) {
   const T = WINKEL[sub] || WINKEL.tweedehands;
-  const H = p.hall, W = p.W, D = p.D;
+  const H = shopBack(p, sub) || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0, big = W * D > 300;
   const shelfH = 1.2 + T.row * 0.9;
   const accent = T.accent;
   const service = SERVICE.has(sub) || D < 5;
@@ -168,7 +233,7 @@ function shopRecipe(p, sub) {
     const cw = Math.min(W - 1.6, Math.max(2.2, W * 0.55));
     const cv = H.v1 - Math.min(2.3, Math.max(1.7, D * 0.35));
     const cu = H.u0 + W / 2 + (p.rnd() - 0.5) * Math.max(0, W - cw - 1.2);
-    const counter = p.add('counter', cu, cv, cw, 0.7, FACE.DOOR, { h: T.counter[0] || 1, color: T.accent, glass: sub === 'bakker' || sub === 'slager' }, p.hall);
+    const counter = p.add('counter', cu, cv, cw, 0.7, FACE.DOOR, { h: T.counter[0] || 1, color: T.accent, glass: sub === 'bakker' || sub === 'slager' }, H);
     if (counter) {
       p.npcAt('winkelier', cu, (cv + 0.35 + H.v1) / 2, FACE.DOOR, 'stand');
       p.useAt('kopen', cu, cv - 0.35 - 0.7, 1.4, { face: FACE.BACK, target: sub });
@@ -207,12 +272,12 @@ function shopRecipe(p, sub) {
     const cl = Math.min(2.6, Math.max(1.6, D * 0.3));
     let cv = H.v0 + 1.4 + cl / 2;
     let cu = sideLeft ? H.u0 + 1.5 : H.u1 - 1.5;
-    let counter = p.add('counter', cu, cv, cl, 0.7, sideLeft ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, p.hall);
+    let counter = p.add('counter', cu, cv, cl, 0.7, sideLeft ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, H);
     // #1525: in a narrow hall (5 m) the desk by the door clips the free door space and the shop had no till at all: try just behind the door clearance
     // (same side, then the other side), so every shop that is entered has a place to pay
     for (const [sl, back] of counter ? [] : [[sideLeft, true], [!sideLeft, false], [!sideLeft, true]]) {
       const v2 = H.v0 + (back ? DOOR_CLEAR_D + 0.2 : 1.4) + cl / 2, u2 = sl ? H.u0 + 1.5 : H.u1 - 1.5;
-      counter = p.add('counter', u2, v2, cl, 0.7, sl ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, p.hall);
+      counter = p.add('counter', u2, v2, cl, 0.7, sl ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, H);
       if (counter) { sideLeft = sl; cv = v2; cu = u2; break; }
     }
     if (counter) {
@@ -225,12 +290,12 @@ function shopRecipe(p, sub) {
       if (cabin) p.useAt('passen', cabin.u + (sideLeft ? -1.1 : 1.1), cabin.v, 1.2, { face: sideLeft ? FACE.E : FACE.W, target: sub });
     }
     if (sub === 'elektronica') p.run(H, 'back', 'tvwall', 1.4, 0.15, H.u0 + 0.5, H.u1 - 0.5, { h: 1.0, y0: 1.5, solid: false, color: T.accent });
-    const skipS = p.W * p.D > 300 ? 0.5 : 0.08; // r8: a shop hall of 20 m and more keeps within the triangle budget (12.000): a few gaps in the shelf runs
+    const skipS = big ? 0.5 : 0.08; // r8: a shop hall of 20 m and more keeps within the triangle budget (12.000): a few gaps in the shelf runs
     p.run(H, 'back', 'shelf', 1.0, 0.45, H.u0, H.u1, { h: sub === 'elektronica' ? 1.3 : shelfH, color: T.accent, row: T.row }, 0.04, skipS);
     p.run(H, sideLeft ? 'right' : 'left', 'shelf', 1.0, 0.45, wareFrom, H.v1 - 0.6, { h: shelfH, color: T.accent, row: T.row }, 0.04, skipS);
     if (sub === 'supermarkt' || sub === 'souvenir') for (let i = 0; i < 2; i++) p.add('crate', H.u0 + W * (0.3 + 0.4 * p.rnd()), H.v0 + 1.8 + p.rnd() * 0.6, 0.6, 0.4, FACE.DOOR, { h: 0.45, color: [0xf0a030, 0x5fa040, 0xd03a30][Math.floor(p.rnd() * 3)] });
     if (sub === 'supermarkt') {
-      p.run(H, sideLeft ? 'left' : 'right', 'fridge', 1.1, 0.7, H.v0 + 4.2, H.v1 - 0.6, { h: 2.0, color: 0xcfd8de }, 0.04, p.W * p.D > 300 ? 0.4 : 0);
+      p.run(H, sideLeft ? 'left' : 'right', 'fridge', 1.1, 0.7, H.v0 + 4.2, H.v1 - 0.6, { h: 2.0, color: 0xcfd8de }, 0.04, big ? 0.4 : 0);
       for (let i = 0; i < 3; i++) p.add('trolley', (sideLeft ? H.u1 - 0.7 : H.u0 + 0.7), H.v0 + 0.9 + i * 0.1, 0.5, 0.9, FACE.DOOR, { h: 1.0, solid: true });
     }
     if (sub === 'kleding') {
@@ -244,7 +309,7 @@ function shopRecipe(p, sub) {
     const iw = (T.island[0] || 0) * (0.85 + p.rnd() * 0.3), ih = T.island[1] || 0;
     if (iw > 0.2) {
       const mu = H.u0 + W / 2 + (p.rnd() - 0.5) * Math.max(0, W - 6) * 0.4;
-      for (let v = wareFrom + 0.3 + p.rnd() * 0.6; v < H.v1 - 1.9; v += (p.W * p.D > 300 ? 3.4 : 2.5) + p.rnd() * 0.4) {
+      for (let v = wareFrom + 0.3 + p.rnd() * 0.6; v < H.v1 - 1.9; v += (big ? 3.4 : 2.5) + p.rnd() * 0.4) {
         const n = W >= 7.5 && iw < 2.2 ? 2 : 1;
         for (let k = 0; k < n; k++) {
           if (sub === 'kleding') p.add('rack', mu + (n === 1 ? 0 : (k - 0.5) * 2.8), v, Math.min(iw, 1.6), 0.5, FACE.DOOR, { h: 1.6, color: T.accent });
@@ -254,16 +319,27 @@ function shopRecipe(p, sub) {
     }
   }
   // loose customers
-  scatterPeople(p, 'klant', Math.min(sub === 'supermarkt' ? 5 : 3, Math.floor(p.W * p.D / (sub === 'supermarkt' ? 20 : 28))) * (p.rnd() < 0.8 ? 1 : 0));
+  scatterPeople(p, 'klant', Math.min(sub === 'supermarkt' ? 5 : 3, Math.floor(W * D / (sub === 'supermarkt' ? 20 : 28))) * (p.rnd() < 0.8 ? 1 : 0), 'stand', 0.9, H);
   p.palette = { wall: T.wall, floor: T.floor, floorPattern: T.floorPattern, accent: T.accent, ceil: 0xf2efe8, sign: T.sign };
 }
 
 function horecaRecipe(p, sub) {
-  const H = p.hall, W = p.W, D = p.D;
   const dark = sub === 'kroeg';
   // the bar along the left or right wall, the keeper behind it
   const left = p.rnd() < 0.5;
-  const bl = Math.min(D - 3.2, Math.max(2.4, D * 0.55)), b0 = H.v1 - 0.6 - bl;
+  // 19-12: the back rooms first, then the bar in front of them (the kitchen wall used to come after the bar and took it away: cafes without a bar).
+  // A cafe or restaurant: the kitchen behind the bar, from 7 m wide the toilets next to it; a pub: the toilets and a store room.
+  let back = null;
+  if (!p.stairs && p.D >= 8.5 && p.W >= (sub === 'kroeg' ? 7 : 5)) { // the room in front keeps 6 m for the bar and the tables
+    const wide = p.W >= 7, depth = Math.min(3, Math.max(2.2, p.D * 0.22));
+    const kitchen = sub === 'kroeg' ? { id: 'opslag', role: 'opslag', share: 0.6 } : { id: 'keuken', role: 'keuken', share: 0.62 };
+    const wc = { id: 'toiletten', role: 'wc', share: 0.38 };
+    const parts = wide ? [kitchen, wc] : [kitchen];
+    back = backRooms(p, sub === 'kroeg' ? Math.min(depth, 2.2) : depth, left ? parts : parts.slice().reverse());
+  }
+  const H = back || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
+  const endGap = back ? 1.25 : 0.6; // clear of the doorways of the back rooms (19-12: their clear zone of 1.2 m)
+  const bl = Math.min(D - 2.6 - endGap, Math.max(2.4, D * 0.55)), b0 = H.v1 - endGap - bl;
   const bu = left ? H.u0 + 1.55 : H.u1 - 1.55;
   const bar = p.add('bar', bu, b0 + bl / 2, bl, 0.7, left ? FACE.E : FACE.W, { h: 1.1, color: dark ? 0x4a3322 : 0x8a6440 }, H);
   if (bar) {
@@ -290,12 +366,6 @@ function horecaRecipe(p, sub) {
   }
   if (sub === 'kroeg') p.add('dartboard', 0, H.v1 - 0.03, 0.5, 0.06, FACE.DOOR, { h: 0.5, y0: 1.6, solid: false });
   else p.add('poster', H.u0 + W / 2, H.v1 - 0.02, 1.4, 0.04, FACE.DOOR, { h: 0.9, y0: 1.5, solid: false, color: 0xe8d9b0 });
-  // restaurants and cafes: a kitchen door at the back
-  if (sub !== 'kroeg' && D >= 7 && W >= 5) {
-    const kv = H.v1 - 2.2;
-    p.partition('u', kv, p.hall.u0, p.hall.u1, left ? H.u1 - 1.6 : H.u0 + 1.6, 1.0);
-    p.rooms.push({ id: 'keuken', role: 'keuken', u0: H.u0, u1: H.u1, v0: kv + PART_T / 2, v1: H.v1 });
-  }
   seats.slice(0, 4).forEach((c, i) => { if (p.rnd() < 0.7) p.npcAt('gast', c.u, c.v, c.face, 'sit', { seat: i }); });
   p.palette = { wall: dark ? 0x7a3f34 : 0xf0d3a0, floor: dark ? 0x5a3326 : 0xd9a05a, floorPattern: 0, accent: dark ? 0xb8402a : 0xd0652a, ceil: dark ? 0x3a2a22 : 0xf0e6d4 };
 }
@@ -344,8 +414,15 @@ function apartmentRecipe(p) {
   const H = p.hall, W = p.W;
   const lobbyEnd = H.v0 + 2.6;
   p.run(H, 'left', 'locker', 0.45, 0.35, H.v0 + 1.7, lobbyEnd - 0.15, { h: 1.1, color: 0x9a9ea4 });
-  p.add('bike', H.u1 - 0.4, H.v0 + 2.0, 1.5, 0.5, FACE.W, { h: 1.0, color: 0x3a3c3e });
-  p.add('plant', H.u1 - 0.4, lobbyEnd - 0.45, 0.5, 0.5, FACE.W, { h: 1.1 });
+  // 19-12 (#1556): a building of three floors and more has a lift in the portiek; it goes up to the floors of interiorflat.js
+  // (FLAT_MIN_LAGEN = 3 there; the lift's spot is 'lift', interiors.js builds the next floor)
+  const lift = p.profile && p.profile.lagen >= 3 && W >= 4.2 ? p.add('cubicle', H.u1 - 0.75, H.v0 + 1.6, 1.3, 1.3, FACE.W, { h: 2.3, color: 0x9aa0a6, tag: 'lift' }) : null;
+  if (lift) p.useAt('lift', lift.u - 1.15, lift.v, 0.9, { face: FACE.E });
+  if (lift) p.useAt('trapop', lift.u - 1.15, lift.v + 1.0, 0.6, { face: FACE.E }); // 19-12: het trappenhuis naast de lift, ook naar boven
+  else {
+    p.add('bike', H.u1 - 0.4, H.v0 + 2.0, 1.5, 0.5, FACE.W, { h: 1.0, color: 0x3a3c3e });
+    p.add('plant', H.u1 - 0.4, lobbyEnd - 0.45, 0.5, 0.5, FACE.W, { h: 1.1 });
+  }
   p.partition('u', lobbyEnd, H.u0, H.u1, H.u0 + Math.max(1.3, Math.min(W * 0.4, W - 1.3)), 1.0);
   p.rooms.push({ id: 'portiek', role: 'portiek', u0: H.u0, u1: H.u1, v0: H.v0, v1: lobbyEnd - PART_T / 2 });
   const full = p.hall;
@@ -395,9 +472,28 @@ function homeStyleExtras(p, living, kitchen) {
   }
 }
 
+// 19-12 (opdracht eigenaar, "interieurs overal waar die passen"): a bigger home on one floor gets its rooms from the room planner
+// (interiorrooms.js): the living room at the front, a corridor with the kitchen, bathroom, bedrooms and toilet, furnished per room and per
+// era of the building (interiorroomfill.js). Smaller homes, homes with an upper floor and the story buildings keep the recipe below.
+export const ROOMS_HOME_MIN = { W: 5.8, D: 9.5 };
+const roomsHome = (p) => !!p.profile && !p.stairs && !p.openPlan && p.W >= ROOMS_HOME_MIN.W && p.D >= ROOMS_HOME_MIN.D;
+function roomsHomeRecipe(p) {
+  const H = p.hall, look = p.look || {}, era = p.profile.tijdperk | 0;
+  const rp = planRooms({ kind: 'woning', hall: H, seed: Math.floor(p.rnd() * 4294967295), profile: { ...p.profile, lagen: 1 } });
+  applyRoomWalls(p, rp);
+  const living = rp.rooms[0], kitchen = rp.rooms.find((r) => r.role === 'keuken') || null;
+  p.add('coatrack', H.u1 - 0.3, H.v0 + 0.5, 0.4, 0.3, FACE.W, { h: 1.7, solid: true });
+  homeStyleExtras(p, living, kitchen); // the details of the type of home first (piano, stove, bike), then the rooms around them
+  furnishRooms(p, rp, { era });
+  p.useAt('rondkijken', H.u0 + p.W / 2, H.v0 + 2.0, 1.4, { face: FACE.BACK });
+  const el = ERA_LOOK[era] || ERA_LOOK[0];
+  p.palette = { wall: look.wall ?? 0xe8dcc4, floor: era ? el.floor : look.floor ?? 0x9a7448, floorPattern: 0, accent: look.accent ?? 0x8a3a3a, ceil: 0xf4f0e8 };
+}
+
 function homeRecipe(p, sub) {
   if (sub === 'studentenkamer') return studentRecipe(p);
   if (sub === 'appartement') return apartmentRecipe(p);
+  if (roomsHome(p)) return roomsHomeRecipe(p);
   const H = p.hall, W = p.W, D = p.D;
   const look = p.look || {};
   const living = { ...H, v1: H.v0 + Math.max(3.2, D * 0.55) };
@@ -502,7 +598,9 @@ function terminalRecipe(p, sub) {
 }
 
 function libraryRecipe(p) {
-  const H = p.hall, W = p.W, D = p.D;
+  // 19-12: a library of 12 m deep and more has an office and a book store behind the reading room
+  const back = !p.stairs && p.D >= 12 && p.W >= 6 ? backRooms(p, 3, p.W >= 8 ? [{ id: 'kantoor', role: 'werken', share: 0.5 }, { id: 'magazijn', role: 'opslag', share: 0.5 }] : [{ id: 'magazijn', role: 'opslag', share: 1 }]) : null;
+  const H = back || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
   const desk = p.add('counter', H.u0 + 2.2, H.v0 + 2.0, 2.4, 0.7, FACE.BACK, { h: 1.1, color: 0x6a4a2e }, H);
   if (desk) { p.npcAt('bibliothecaris', H.u0 + 2.2, H.v0 + 2.0 - 0.35 - 0.4, FACE.BACK, 'stand'); p.useAt('balie', H.u0 + 2.2, H.v0 + 2.0 + 0.35 + 0.8, 1.4, { face: FACE.DOOR }); }
   p.run(H, 'back', 'bookcase', 1.0, 0.4, H.u0, H.u1, { h: 2.3 });
@@ -617,6 +715,18 @@ function garageRecipe(p, sub) {
   p.palette = { wall: 0xcfd2d4, floor: 0x6a6c6e, floorPattern: 0, accent: 0xc98a16, ceil: 0xb8bcc0 };
 }
 
+// 19-12: the rooms behind the counter hall of a town hall, police station, pharmacy or fire station (spreekkamer, verhoorkamer, kantoor, magazijn, kleedkamer)
+const PUBLIC_BACK = {
+  gemeente: [{ id: 'spreekkamer', role: 'vergaderen', share: 0.5 }, { id: 'kantoor', role: 'werken', share: 0.5 }],
+  politie: [{ id: 'verhoorkamer', role: 'vergaderen', share: 0.5 }, { id: 'kantoor', role: 'werken', share: 0.5 }],
+  apotheek: [{ id: 'magazijn', role: 'opslag', share: 0.6 }, { id: 'personeel', role: 'personeel', share: 0.4 }],
+  brandweer: [{ id: 'kleedkamer', role: 'kleden', share: 0.55 }, { id: 'kantine', role: 'personeel', share: 0.45 }],
+};
+function publicBack(p, sub) {
+  const parts = PUBLIC_BACK[sub];
+  if (!parts || p.stairs || p.D < 10 || p.W < 6) return null;
+  return backRooms(p, Math.min(3.4, Math.max(2.6, p.D * 0.22)), p.W >= 8 ? parts : parts.slice(0, 1));
+}
 function publicRecipe(p, sub) {
   if (sub === 'sportschool') return gymRecipe(p, sub);
   if (sub === 'school') return classroomRecipe(p, sub);
@@ -626,7 +736,7 @@ function publicRecipe(p, sub) {
   if (sub === 'aula') return aulaRecipe(p, sub);
   if (sub === 'raadhuis') return townHallRecipe(p, sub);
   if (sub === 'borg') return borgRecipe(p, sub);
-  const H = p.hall, W = p.W, D = p.D;
+  const H = publicBack(p, sub) || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
   const n = Math.max(1, Math.min(3, Math.floor((W - 1) / 2.6)));
   const clerk = sub === 'apotheek' ? 'apotheker' : sub === 'brandweer' ? 'brandweerman' : 'baliemedewerker';
   for (let i = 0; i < n; i++) {
@@ -645,7 +755,7 @@ function publicRecipe(p, sub) {
   if (sub === 'brandweer') { p.add('locker', H.u1 - 0.5, H.v0 + 1.6, 0.5, 0.5, FACE.W, { h: 1.9 }); p.npcAt('brandweerman', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   if (sub === 'politie') { p.add('flag', H.u1 - 0.4, H.v1 - 0.5, 0.2, 0.2, FACE.W, { h: 2.4 }); p.npcAt('agent', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
-  scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 40)), 'sit');
+  scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 40)), 'sit', 0.9, H);
   p.palette = { wall: sub === 'politie' ? 0xdfe6ee : 0xe8e4da, floor: 0x8a8e92, floorPattern: 1, accent: sub === 'politie' ? 0x2a3f6a : sub === 'brandweer' ? 0xb8322a : 0x6a5a48, ceil: 0xf4f4f2 };
 }
 
@@ -681,8 +791,8 @@ function corridorWing(p, o = {}) {
   const sides = [];
   for (const side of [-1, 1]) {
     const stairHere = st && ((st.side === 'left') === (side < 0));
-    const vEnd = stairHere ? Math.min(H.v1, st.vBot - 1.0) : H.v1; // the stairwell is open to the corridor end
-    const n = Math.min(o.maxPerSide || 4, Math.floor((vEnd - vStart) / roomD));
+    const vEnd = stairHere ? Math.min(H.v1, st.vBot - 1.3) : H.v1; // the stairwell is open to the corridor end (19-12: a landing of 1.2 m)
+    const n = Math.min(o.maxPerSide || 4, Math.floor((vEnd - vStart) / roomD + (stairHere ? 0.08 : 0))); // (by the stairwell a room may be a few percent short of roomD)
     if (n >= 1) sides.push({ side, vEnd, n });
   }
   if (sides.reduce((s, x) => s + x.n, 0) < 2) return null;
@@ -1131,7 +1241,9 @@ function studentRecipe(p) {
 // A gym (round 4): a reception desk by the door, treadmills along one wall, benches and weight racks, a mirror wall, mats, lockers. Sporters
 // run, lift, rest and wander; the trainer walks the floor.
 function gymRecipe(p, sub) {
-  const H = p.hall, W = p.W, D = p.D;
+  // 19-12: two changing rooms at the back of a gym of 12 m deep and more
+  const back = !p.stairs && p.D >= 12 && p.W >= 6 ? backRooms(p, 3, p.W >= 8 ? [{ id: 'kleedkamer-dames', role: 'kleden', share: 0.5 }, { id: 'kleedkamer-heren', role: 'kleden', share: 0.5 }] : [{ id: 'kleedkamer', role: 'kleden', share: 1 }]) : null;
+  const H = back || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
   const cl = Math.min(2.2, Math.max(1.4, D * 0.3)), cv = H.v0 + 1.4 + cl / 2;
   // the desk stands against the side wall that has room beside the door (right first, else left); the machines take the other side
   let right = true, cu = H.u1 - 1.5;
@@ -1152,8 +1264,8 @@ function gymRecipe(p, sub) {
   p.add('sink', right ? H.u1 - 0.4 : H.u0 + 0.4, H.v1 - 0.45, 0.5, 0.5, right ? FACE.W : FACE.E, { h: 0.9, tag: 'waterpunt' });
   p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
   p.add('bench', H.u0 + 0.5, H.v0 + 1.4, 1.0, 0.45, FACE.E, { h: 0.45 });
-  scatterPeople(p, 'sporter', Math.min(5, Math.max(2, Math.floor(W * D / 14))), 'stand');
-  scatterPeople(p, 'trainer', 1, 'stand');
+  scatterPeople(p, 'sporter', Math.min(5, Math.max(2, Math.floor(W * D / 14))), 'stand', 0.9, H);
+  scatterPeople(p, 'trainer', 1, 'stand', 0.9, H);
   p.palette = { wall: 0xe6eaea, floor: 0x4a5058, floorPattern: 1, accent: 0x2a7a8a, ceil: 0xdcdedf };
 }
 
@@ -1276,7 +1388,36 @@ export function validateLayout(L, startAt = null) {
   return bad;
 }
 
-const ESSENTIAL = new Set(['counter', 'bar', 'altar', 'carlift']);
+// 19-12 (eigenaar: "gebouwen met meer verdiepingen kun je ook in"): the core of a building with floors (kantoor, publiek, interiorflat.js
+// coreFloorPlan): a lift in a front corner beside the door, its landing, and the door of the stairwell on the side wall; the recipe keeps
+// the zone free (reserved). The same place on every floor. The corner without a facade window goes first (wins: facadeWindows).
+// (A back corner was tried and rejected: there the room planner puts its back rooms, and the lift ended up behind a partition.)
+const CORE = { lift: 1.4, landing: 1.3, side: 0.2 };
+export function liftCoreOf(H, door, wins = [], side = null) {
+  const w = CORE.lift + CORE.side, need = door.w / 2 + DOOR_SIDE;
+  if (H.v1 - H.v0 < CORE.lift + CORE.landing + 3) return null;
+  const sides = [];
+  if (H.u0 + w <= -need) sides.push(true);
+  if (H.u1 - w >= need) sides.push(false);
+  if (!sides.length) return null;
+  const zoneOf = (left) => ({ u0: left ? H.u0 : H.u1 - w, u1: left ? H.u0 + w : H.u1, v0: H.v0, v1: H.v0 + CORE.lift + CORE.landing + 0.2 });
+  const free = (z) => !(wins || []).some((x) => x.u0 < z.u1 && x.u1 > z.u0);
+  const left = side !== null && sides.includes(side) ? side : sides.find((l) => free(zoneOf(l))) ?? sides[0]; // (side: the corner of the ground floor)
+  return { left, zone: zoneOf(left) };
+}
+// opts: { up: a floor above (trap op), down: a floor below (trap af) }
+function placeLiftCore(p, core, opts) {
+  const H = p.hall, s = core.left ? 1 : -1, wallU = core.left ? H.u0 : H.u1;
+  const lu = wallU + s * CORE.lift / 2;
+  p.items.push({ type: 'cubicle', u: lu, v: H.v0 + CORE.lift / 2, w: CORE.lift, d: CORE.lift, h: 2.3, face: FACE.BACK, solid: true, color: 0x9aa0a6, tag: 'lift' });
+  p.items.push({ type: 'cabinet', u: wallU + s * 0.04, v: H.v0 + CORE.lift + 0.75, w: 1.0, d: 0.08, h: 2.1, face: core.left ? FACE.E : FACE.W, solid: true, color: 0x6b5a4a, tag: 'trapdeur' });
+  p.useAt('lift', lu, H.v0 + CORE.lift + 0.6, 0.9, { face: FACE.DOOR });
+  const o = typeof opts === 'object' ? opts : { up: true, down: false };
+  if (o.up) p.useAt('trapop', wallU + s * 0.7, H.v0 + CORE.lift + 1.0, 0.6, { face: core.left ? FACE.W : FACE.E });
+  if (o.down) p.useAt('trap', wallU + s * 0.7, H.v0 + CORE.lift + 0.4, 0.6, { face: core.left ? FACE.W : FACE.E });
+}
+
+export const ESSENTIAL = new Set(['counter', 'bar', 'altar', 'carlift']);
 
 // What cannot be reached: people and spots of use on the free floor, and the rooms. { kind, i, u, v }
 function unreachable(L, startAt = null) {
@@ -1290,7 +1431,13 @@ function unreachable(L, startAt = null) {
 // Thin out a layout until everything is reachable: a person nobody can reach is dropped, and for a spot or a
 // room the nearest piece of furniture that is not the heart of the place is taken away. Deterministic.
 export function repairLayout(L, startAt = null) {
+  const it = repairLayoutSteps(L, startAt);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+// one unit per round of the repair (each round walks the grid once): the frame slicer can stop between them (INTERIEUR-PERFORMANCE eis 2)
+export function* repairLayoutSteps(L, startAt = null) {
   for (let k = 0; k < 60; k++) {
+    if (k) yield 'herstel';
     const bad = unreachable(L, startAt);
     if (!bad.length) return true;
     const t = bad[0];
@@ -1313,15 +1460,28 @@ const FABRIC = [0x8a2a2a, 0x4a6a3a, 0xcbb894, 0x2a3a66, 0xc8943c, 0x7a7a80, 0x9a
 // The generator. spec: { kind, sub, seed (integer), hall: {u0,u1,v0,v1}, door: {w,h}, height, look? }
 // Always returns a valid layout: it thins out the furniture (density 1 -> 0) until the validation passes.
 export function generateLayout(spec) {
+  const it = generateLayoutSteps(spec);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+// The same as a generator (docs/INTERIEUR-PERFORMANCE.md, eis 2): one unit per attempt at a density, so the frame slicer can plan a big
+// hall over several frames. The outcome is the same as generateLayout (same seed, same attempts).
+export function* generateLayoutSteps(spec) {
   const recipe = RECIPES[spec.kind];
   if (!recipe) return null;
+  let first = true;
   for (const density of [1, 0.6, 0.3, 0]) {
+    if (!first) yield 'indeling';
+    first = false;
     const st = spec.stairs || null;
-    const reserved = st ? [{ u0: -spec.door.w / 2 - 0.5, u1: spec.door.w / 2 + 0.5, v0: spec.hall.v0 - 0.5, v1: spec.hall.v0 + DOOR_CLEAR_D }, { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - 1.0, v1: st.vTop }] : null;
+    const reserved = st ? [frontReserve(spec.hall, spec.door), { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - DOOR_ZONE_D, v1: st.vTop }] : null;
     const p = new Plan(spec.hall, spec.door, mulberry32((spec.seed >>> 0) ^ 0x9e3779b9), spec.height, density, reserved);
+    p.windows = facadeWindows(spec.hall, spec.door, spec.windows, spec.doorC); // 19-12: nothing above the sill in front of a window
+    const core = spec.liftCore ? liftCoreOf(spec.hall, spec.door, p.windows, spec.liftCore.left ?? null) : null; // 19-12: the lift and the stairwell of a building with floors
+    if (core) p.reserved.push(core.zone);
     p.stairs = st;
     p.style = spec.style || null; // 28-11: rij, hoek, half, vrij, boerderij or huis (homes only)
     p.look = spec.look || null;
+    p.profile = spec.profile || null; // 19-12: the building profile (interiorprofile.js): era, floors, area for the room planner
     p.openPlan = !!spec.openPlan; // the story building (Wiebelwerk) keeps its open-plan office: the cutscenes of M18 need the free floor
     p.pickFabric = spec.look && spec.look.fabric != null ? spec.look.fabric : FABRIC[Math.floor(p.rnd() * FABRIC.length)];
     p.pickFabric2 = FABRIC[Math.floor(p.rnd() * FABRIC.length)];
@@ -1332,6 +1492,7 @@ export function generateLayout(spec) {
     if (p.palette && p.palette.lamp && (spec.kind === 'winkel' || spec.kind === 'woning') && p.rnd() < 0.5) p.palette.lamp = { ...p.palette.lamp, pendant: !p.palette.lamp.pendant }; // varied from the seed
     lampGrid(p);
     if (st) p.useAt('trap', (st.u0 + st.u1) / 2, st.vBot - 0.5, 0.45); // the foot of the stair must be reachable
+    if (core && !p.walls.some((w) => boxesMeet(w, core.zone, -1e-3))) placeLiftCore(p, core, spec.liftCore);
     const L = {
       v: 1, kind: spec.kind, sub: spec.sub || null, style: p.style, seed: spec.seed >>> 0, hall: p.hall, door: p.door, height: p.height,
       items: p.items, walls: p.walls, openings: p.openings, rooms: p.rooms, npc: p.npc, use: p.use, lamps: p.lamps,
@@ -1343,7 +1504,11 @@ export function generateLayout(spec) {
     // (a seated one may sit in a seat; r8: a loose seated person that ended up in a plant or a cabinet is dropped too)
     const SIT_ON = new Set(['chair', 'stool', 'bench', 'sofa', 'pew', 'barber_chair', 'bed']);
     L.npc = L.npc.filter((n) => !L.items.some((it) => it.solid && !(n.pose === 'sit' && SIT_ON.has(it.type)) && boxesMeet(body(n), rectOf(it))) && !L.walls.some((w) => boxesMeet(body(n), w)));
-    repairLayout(L);
+    yield 'recept';
+    yield* repairLayoutSteps(L);
+    yield 'herstel';
+    yield* clearLayoutSteps(L, { wins: p.windows }); // 19-12: the zones of doors, windows and landings free, a standing spot at every counter
+    yield 'vrij';
     const bads = validateLayout(L);
     if (!bads.length) return L;
     generateLayout.lastBad = bads; // for the tests: why the last attempt failed
