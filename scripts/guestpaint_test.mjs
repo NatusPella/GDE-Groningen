@@ -17,7 +17,7 @@ t('zonder keuze de eerste kleur; R vraagt overspuiten in die kleur', () => {
 t('Shift+R gaat naar de volgende kleur zonder te spuiten, rond, en slaat verzamellakken over', () => {
   const w = {};
   const a = G.guestPaintKey(w, PAINTS, true);
-  assert.equal(a.spray, false); assert.equal(a.tekst, 'Kleur: Stadjersgroen. R spuit, Shift+R volgende kleur.');
+  assert.equal(a.spray, false); assert.equal(a.tekst, 'Kleur: Stadjersgroen. {R} spuit, {SHIFT}+{R} volgende kleur.');
   assert.equal(G.guestPaintKey(w, PAINTS, false).kleur, '#1e9e56');
   G.guestPaintKey(w, PAINTS, true);
   assert.equal(G.chosenPaint(w, PAINTS).id, 'rood', 'na de laatste weer de eerste; goud (verzamellak) niet');
