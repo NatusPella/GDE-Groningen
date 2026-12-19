@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { leesOpties, maakPlan, keurTestbank, keurCensus, bouwBeeldPagina, maakRapport, draai, SAMEN_SUITES, SAMEN_ONTBREEKT, ONDERDELEN } from './electron_ronde.mjs';
+import { capaciteit, keurDoorloop, leesOpties, maakPlan, keurTestbank, keurCensus, bouwBeeldPagina, maakRapport, draai, SAMEN_SUITES, SAMEN_ONTBREEKT, ONDERDELEN } from './electron_ronde.mjs';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; };
@@ -16,7 +16,8 @@ const plan = (arg) => maakPlan(leesOpties(['--out=' + path.join(tmp, 'uit'), ...
 
 t('alles bevat alle onderdelen, behalve stage zonder --bouw-stage', () => {
   const o = leesOpties(['--onderdeel=alles']);
-  assert.deepEqual(o.onderdelen, ONDERDELEN.filter((x) => x !== 'stage'));
+  assert.deepEqual(o.onderdelen, ONDERDELEN.filter((x) => x !== 'stage' && x !== 'doorloop'));
+  assert.ok(leesOpties(['--onderdeel=doorloop']).onderdelen.includes('doorloop') && leesOpties(['--onderdeel=alles,doorloop']).onderdelen.includes('doorloop'));
   assert.ok(leesOpties(['--onderdeel=alles', '--bouw-stage']).onderdelen.includes('stage'));
 });
 t('volgorde: poorten, perf, verhaaltest, samen, bot, beeld', () => {
@@ -24,6 +25,22 @@ t('volgorde: poorten, perf, verhaaltest, samen, bot, beeld', () => {
   assert.deepEqual(ids.slice(0, 2), ['smoke/smoke', 'smoke/wereldpoort']);
   const eerste = (pre) => ids.findIndex((i) => i.startsWith(pre));
   assert.ok(eerste('perf/') < eerste('smoke/geocheck') && eerste('smoke/verhaaltest') < eerste('samen/') && eerste('samen/') < eerste('bot/') && eerste('bot/') < eerste('beeld/'));
+});
+t('doorloop: een run per groepsindeling en zaad, dedicated apart, alle venstervlaggen', () => {
+  const st = plan(['--onderdeel=doorloop']).stappen;
+  assert.deepEqual(st.map((x) => x.id), ['run-samen-s1', 'run-eigen-s2', 'run-twee-s3', 'run-dedicated-s4', 'samenvatting']);
+  const ded = st.find((x) => x.id === 'run-dedicated-s4');
+  assert.ok(ded.args.includes('--dedicated') && ded.args.includes('--dl-modus=eigen') && ded.args.includes('--dl-seed=4') && ded.args.includes('--gasten=2'));
+  assert.ok(ded.args.includes('--venster-gasten=960x540') && /disable-backgrounding-occluded-windows/.test(ded.env.GDE_COOP_ELECTRON_ARGS));
+  assert.equal(ded.env.GDE_COOP_WINDOW, '1280x720');
+  assert.ok(!st[0].args.includes('--dedicated'));
+  const eigen = plan(['--onderdeel=doorloop', '--dl-matrix=twee@9', '--dl-uur=1', '--dl-gasten=3']).stappen[0];
+  assert.ok(eigen.args.includes('--dl-s=3600') && eigen.args.includes('--gasten=3') && eigen.ms === (3600 + 1500) * 1000);
+});
+t('capaciteit: beelden, schijf en captures per minuut', () => {
+  const c = capaciteit(leesOpties(['--onderdeel=doorloop', '--dl-uur=6']));
+  assert.equal(c.instanties, 3); assert.equal(c.perRun.beelden, 600 + 400); assert.ok(c.perRun.mbJpg < c.perRun.mbPng / 5);
+  assert.ok(capaciteit(leesOpties(['--dl-uur=1', '--dl-interval=60'])).perRun.beelden === 60 + 400);
 });
 t('smoke: vier Electron-stappen met een eigen profiel en slotenmap in de uitvoermap', () => {
   const s = plan(['--onderdeel=smoke']).stappen;

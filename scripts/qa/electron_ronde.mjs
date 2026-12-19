@@ -2,12 +2,15 @@
 // Eén commando draait de onderdelen na elkaar, op een stille machine, met één exclusief slot, tijdslimieten, wegwerpprofielen
 // en opruimen van alleen de eigen PID's (nooit op naam). Alle bestaande scripts worden hergebruikt; dit script kent alleen het plan.
 //
-//   node scripts/qa/electron_ronde.mjs --onderdeel=smoke|bot|samen|perf|beeld|alles [--stage=<gestagede game-map>] [--out=<map>] [--droog]
+//   node scripts/qa/electron_ronde.mjs --onderdeel=smoke|bot|samen|perf|beeld|doorloop|alles   (alles = zonder doorloop: dat duurt uren en vraagt er om) [--stage=<gestagede game-map>] [--out=<map>] [--droog]
 //     [--bouw-stage] [--wereld=<desktop/build/game/world van een recente bouw>]   stage eerst bouwen met GDE_PREBUILT_WORLD (20 s)
 //     [--electron=<electron.exe>] [--bot=kort|volledig] [--samen=basis|volledig] [--samen-suites=id,id] [--codes=M02,M03,M05]
 //     [--perf-schakelaars=standvast,werkerbouw,framesnijder,simkern,wasm] [--perf-routes=a7,spoor] [--perf-stand=ultra[,hoog]] [--perf-rondes=5]
 //     [--opwarm=<s>] [--stil-min=<min>] [--beeld-ab=standvast,...|geen] [--beeld-zwaar] [--max-min=<totaal>] [--prioriteit=onder|normaal]
 //     [--bewaar-profielen] [--zonder-slot] [--force]
+//   doorloop: de volledige game met de spelbot op host + 2 gasten (en een dedicated server + 2 gasten), met opname per instantie (docs/ELECTRON-RONDE-19-12.md, onderdeel g):
+//     [--dl-matrix=samen@1,eigen@2,twee@3,dedicated@4] [--dl-uur=3] [--dl-gasten=2] [--dl-interval=30] [--dl-speed=2] [--dl-max-beelden=600]
+//     [--dl-venster-gasten=960x540] [--dl-venster-host=1280x720] [--dl-geen-comprimeer] [--dl-geen-video]
 //   --droog     print alleen het plan (stappen, limieten, commando's, wat ontbreekt) en start niets.
 //   Uitvoer: <out>/rapport.md, <out>/resultaat.json, <out>/<onderdeel>/<stap>/ (logs en beelden), <out>/beelden.html (alle beelden op één pagina).
 //   Exit 0: geen FAIL of TIMEOUT. 1: er is een fout. 2: verkeerd gebruik. 3: niets gedraaid.
@@ -29,7 +32,7 @@ const ROOT = path.resolve(HERE, '..', '..');
 const require = createRequire(import.meta.url);
 const WIN = process.platform === 'win32';
 
-export const ONDERDELEN = ['stage', 'smoke', 'bot', 'samen', 'perf', 'beeld'];
+export const ONDERDELEN = ['stage', 'smoke', 'bot', 'samen', 'perf', 'beeld', 'doorloop'];
 // Nieuwe perfoff-schakelaars van de v0.77-squads; alleen wat in de gestagede game staat telt mee (bestaatSchakelaar).
 export const PERF_SCHAKELAARS = ['standvast', 'werkerbouw', 'framesnijder', 'simkern', 'wasm'];
 
@@ -75,7 +78,8 @@ export function leesOpties(argv) {
   const vlag = (k) => argv.includes(`--${k}`);
   const lijst = (k, d) => String(arg(k, d) || '').split(',').map((s) => s.trim()).filter(Boolean);
   const gevraagd = lijst('onderdeel', '');
-  const onderdelen = gevraagd.includes('alles') ? ONDERDELEN.filter((o) => o !== 'stage' || vlag('bouw-stage')) : gevraagd;
+  const onderdelen = gevraagd.includes('alles') ? ONDERDELEN.filter((o) => o !== 'doorloop' && (o !== 'stage' || vlag('bouw-stage'))) : gevraagd;
+  for (const g of gevraagd) if (g !== 'alles' && !onderdelen.includes(g)) onderdelen.push(g);
   if (vlag('bouw-stage') && !onderdelen.includes('stage')) onderdelen.unshift('stage');
   return {
     onderdelen, droog: vlag('droog'), out: path.resolve(arg('out', path.join(ROOT, '.scr', 'electron-ronde', stempel()))), stage: arg('stage', ''),
@@ -85,6 +89,8 @@ export function leesOpties(argv) {
     stilMin: Number(arg('stil-min', 20)), beeldAb: arg('beeld-ab', PERF_SCHAKELAARS.join(',')) === 'geen' ? [] : lijst('beeld-ab', PERF_SCHAKELAARS.join(',')),
     beeldZwaar: vlag('beeld-zwaar'), maxMin: Number(arg('max-min', 0)), prioriteit: arg('prioriteit', 'onder'), bewaarProfielen: vlag('bewaar-profielen'),
     zonderSlot: vlag('zonder-slot'), force: vlag('force'),
+    dlMatrix: lijst('dl-matrix', 'samen@1,eigen@2,twee@3,dedicated@4'), dlUur: Number(arg('dl-uur', 3)), dlGasten: Number(arg('dl-gasten', 2)), dlInterval: Number(arg('dl-interval', 30)), dlSpeed: Number(arg('dl-speed', 2)),
+    dlMaxBeelden: Number(arg('dl-max-beelden', 600)), dlVensterGasten: arg('dl-venster-gasten', '960x540'), dlVensterHost: arg('dl-venster-host', '1280x720'), dlComprimeer: !vlag('dl-geen-comprimeer'), dlVideo: !vlag('dl-geen-video'),
   };
 }
 
@@ -119,7 +125,7 @@ export function zoekWereld(o) {
 
 // Volgorde van de ronde: stage, de twee snelle poorten (smoke en wereldpoort: bewijs dat het spel start), dan perf op de koudste en stilste machine,
 // daarna de rest van smoke (verhaaltest), Samen spelen, de spelbot en als laatste de beelden.
-export const volgorde = (s) => (s.onderdeel === 'stage' ? 0 : s.onderdeel === 'smoke' && ['smoke', 'wereldpoort'].includes(s.id) ? 1 : { perf: 2, smoke: 3, samen: 4, bot: 5, beeld: 6 }[s.onderdeel]);
+export const volgorde = (s) => (s.onderdeel === 'stage' ? 0 : s.onderdeel === 'smoke' && ['smoke', 'wereldpoort'].includes(s.id) ? 1 : { perf: 2, smoke: 3, samen: 4, bot: 5, beeld: 6, doorloop: 7 }[s.onderdeel]);
 
 // Het plan: een lijst stappen. Een stap is { onderdeel, id, titel, cmd, args, env, ms, cwd, controle } of { handmatig: true, detail }.
 // Alles is puur (geen Electron, geen schrijven); `ctx` bevat de afgeleide paden.
@@ -233,6 +239,22 @@ export function maakPlan(o, ctx = {}) {
     const p = path.resolve(s.cwd || ROOT, s.args[0]);
     if (!fs.existsSync(p)) (s.vereist ||= []).push(`${path.relative(ROOT, p).split(path.sep).join('/')} bestaat nog niet op deze basis`);
   }
+  if (wil('doorloop')) {
+    const cap = capaciteit(o);
+    for (const m of o.dlMatrix) {
+      const [lk, zaad = '1'] = m.split('@'); const dedicated = /dedicated/.test(lk); const modus = dedicated ? 'eigen' : lk;
+      const id = `run-${lk.replace(/[^a-z]/g, '')}-s${zaad}`;
+      const d = dir('doorloop', id);
+      voeg({ onderdeel: 'doorloop', id, titel: `doorloop ${dedicated ? 'dedicated server' : 'host'} + ${o.dlGasten} gasten, groepen ${modus}, zaad ${zaad}, ${o.dlUur} u spelbot, beeld elke ${o.dlInterval} s (ca. ${cap.perRun.mbJpg} MB na compressie)`,
+        cmd: node, cwd: ROOT, ms: (o.dlUur * 3600 + 25 * 60) * 1000,
+        args: ['scripts/coop/testbank.mjs', `--stage=${game}`, '--suite=doorloop', `--gasten=${o.dlGasten}`, `--dl-modus=${modus}`, `--dl-seed=${zaad}`, `--dl-s=${Math.round(o.dlUur * 3600)}`, `--dl-interval=${o.dlInterval}`, `--dl-speed=${o.dlSpeed}`,
+          `--dl-max-beelden=${o.dlMaxBeelden}`, `--venster-gasten=${o.dlVensterGasten}`, ...(dedicated ? ['--dedicated'] : []), `--out=${d}`],
+        // elke venster een opname, ook als hij door een ander venster bedekt wordt: zonder deze vlaggen knijpt Chromium de timers af tot één keer per minuut
+        env: { GDE_COOP_WINDOW: o.dlVensterHost, GDE_COOP_ELECTRON_ARGS: '--disable-background-timer-throttling,--disable-renderer-backgrounding,--disable-backgrounding-occluded-windows' },
+        controle: (r, dd) => keurDoorloop(r, dd, o) });
+    }
+    voeg({ onderdeel: 'doorloop', id: 'samenvatting', titel: 'één index.html en één issues.json over alle doorloop-runs', fn: 'dl-samenvatting', ms: 10 * 60e3 });
+  }
   stappen.sort((a, b) => volgorde(a) - volgorde(b)); // stabiel: binnen een onderdeel blijft de volgorde van het plan
   return { stappen, game, exe };
 }
@@ -261,6 +283,30 @@ export function keurCensus(r, d) {
     return { status: c.status === 0 ? 'PASS' : 'FAIL', detail: tekst };
   }
   return { status: 'PASS', detail: tekst };
+}
+
+// Opname-capaciteit van een doorloop (schatting, niet gemeten): hoeveel beelden en schijf per run, en wat een venster kost.
+export function capaciteit(o) {
+  const instanties = o.dlGasten + 1; // host (of server) + gasten
+  const electron = (o.dlMatrix.length && o.dlMatrix.every((m) => /dedicated/.test(m)) ? Math.max(o.dlGasten, 1) : instanties); // vensters tegelijk in een run
+  const periodiek = Math.min(o.dlMaxBeelden, Math.ceil(o.dlUur * 3600 / o.dlInterval));
+  const beelden = periodiek + 400; // plus het plafond voor gebeurtenissen (maxGebeurtenis)
+  const mbPng = (res) => { const [w, h] = String(res).split('x').map(Number); return (w * h) / (1280 * 720) * 0.9; }; // ca. 0,9 MB per PNG op 1280x720 (schatting)
+  const mbPngRun = Math.round(beelden * (mbPng(o.dlVensterHost) + (instanties - 1) * mbPng(o.dlVensterGasten)));
+  return { instanties, electron, perRun: { beelden, mbPng: mbPngRun, mbJpg: Math.round(mbPngRun / 9) }, capturesPerMinuut: Math.round(electron * 60 / o.dlInterval * 10) / 10 };
+}
+
+// Een doorloop-run: de testbank moet iets hebben opgenomen; dan de analyse (tijdlijn, rapport.html, issues.json, video, compressie).
+export function keurDoorloop(r, d, o) {
+  const dl = path.join(HERE, 'doorloop.mjs');
+  const a = spawnSync(process.execPath, [dl, `--run=${d}`, ...(o.dlVideo ? [] : ['--geen-video']), ...(o.dlComprimeer ? ['--comprimeer'] : [])], { cwd: ROOT, encoding: 'utf8', timeout: 120 * 60e3 });
+  const uit = String(a.stdout || '').trim().split(/\r?\n/).pop() || '';
+  let problemen = [];
+  try { problemen = JSON.parse(fs.readFileSync(path.join(d, 'analyse.json'), 'utf8')).problemen; } catch { /* geen analyse */ }
+  if (!fs.existsSync(path.join(d, 'rapport.html'))) return { status: 'FAIL', detail: `geen rapport (testbank code ${r.code}): ${R.eersteFout(r.out)}\n${tail(a.stderr, 4)}` };
+  const hoog = problemen.filter((p) => p.ernst === 'hoog');
+  const top = problemen.slice(0, 6).map((p) => `${p.id} ${p.ernst} ${p.titel}`).join('\n');
+  return { status: hoog.length || r.code ? 'FAIL' : 'PASS', detail: `${uit}${r.code ? `\ntestbank-code ${r.code}` : ''}\n${top}` };
 }
 
 // ------------------------------------------------------------------ de beeldpagina
@@ -386,6 +432,7 @@ export async function main(argv) {
       try {
         if (s.fn === 'stil') { const t = Date.now(); const m = await controleerMachine({ wachtMin: o.stilMin }); perfStil = !!m.ok || o.force; machine += ` | perf-stil: ${m.tekst || m.ok}`; item = { ...basisItem, status: m.ok ? 'PASS' : 'FAIL', secs: Math.round((Date.now() - t) / 1000), detail: String(m.tekst || '') }; }
         else if (s.fn === 'opwarm') { const t = Date.now(); await opwarmen(o.opwarm); item = { ...basisItem, status: 'PASS', secs: Math.round((Date.now() - t) / 1000), detail: '' }; }
+        else if (s.fn === 'dl-samenvatting') { const { samenvatting } = await import('./doorloop.mjs'); const root = path.join(o.out, 'doorloop'); const mappen = fs.existsSync(root) ? fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name.startsWith('run-')).map((e) => path.join(root, e.name)) : []; const sm = samenvatting(mappen, root); item = { ...basisItem, status: sm.runs ? 'PASS' : 'FAIL', secs: 0, detail: `${sm.runs} runs, ${sm.issues} issues: doorloop/index.html, doorloop/issues.json` }; }
         else if (s.fn === 'pagina') { const p = bouwBeeldPagina(o.out); item = { ...basisItem, status: p.beelden ? 'PASS' : 'FAIL', secs: 0, detail: `${p.beelden} beelden, ${p.ab} A/B-paren: beelden.html` }; }
         else {
           const r = await draai(s, o);
@@ -423,6 +470,7 @@ function printPlan(o, plan) {
     const reg = s.fn ? `(intern: ${s.fn})` : [path.basename(s.cmd), ...s.args].join(' ').slice(0, 260);
     console.log(`${s.vereist && s.vereist.length && s.cmd ? 'OVERSLAAN' : 'STAP     '} ${s.onderdeel}/${s.id}  limiet ${Math.round((s.ms || 0) / 60e3)} min\n          ${s.titel}\n          ${reg}${[...(s.vereist||[]),...(s.opmerking||[])].length ? '\n          let op: ' + [...(s.vereist||[]),...(s.opmerking||[])].join('; ') : ''}`);
   }
+  if (o.onderdelen.includes('doorloop')) { const c = capaciteit(o); console.log(`\nOPNAME-CAPACITEIT doorloop (schatting): ${c.instanties} instanties per run (${c.electron} Electron-vensters tegelijk), ${c.capturesPerMinuut} periodieke captures per minuut totaal, ca. ${c.perRun.beelden} beelden per instantie per run;\n  schijf per run ca. ${c.perRun.mbPng} MB als PNG, ca. ${c.perRun.mbJpg} MB na compressie (JPEG q4); venster host ${o.dlVensterHost}, gasten ${o.dlVensterGasten}; BelowNormal; RAM ca. 1 tot 1,5 GB per venster.`); }
   console.log(`\n${plan.stappen.length} stappen; som van de limieten ${Math.round(totaal / 60e3)} min (de echte duur is korter).`);
 }
 

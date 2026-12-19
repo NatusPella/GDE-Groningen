@@ -88,7 +88,8 @@ De ronde sorteert zelf; dit is de volgorde en waarom.
 | 3 | geocheck en de Electron-verhaaltest | `smoke` | tijdgevoelig, één voor één | 45 min |
 | 4 | Samen spelen: node-voorcontrole, dan de testbank-suites | `samen` | de zwaarste vensterronde | 3 tot 4 uur |
 | 5 | spelbot: missies en minigames | `bot` | tijdgevoelig, na de testbank | 30 tot 110 min |
-| 6 | beelden: camerapunten, A/B-beelden, ui_shots, visueel, pagina | `beeld` | laatste, want de uitkomst is een pagina om te bekijken | 1,5 uur |
+| 6 | beelden: camerapunten, A/B-beelden, ui_shots, visueel, pagina | `beeld` | want de uitkomst is een pagina om te bekijken | 1,5 uur |
+| 7 | doorloop: de volledige game met de spelbot op host en gasten, opname per instantie | `doorloop` | laatste en alleen op verzoek: uren per run | 3 tot 14 uur |
 
 Een onderdeel apart draaien kan: `--onderdeel=samen`, `--onderdeel=perf,beeld`, enzovoort. Een korte versie (twee uur):
 `--onderdeel=smoke,samen,beeld --samen=basis --bot=kort`.
@@ -190,6 +191,78 @@ Is er een nieuwe schakelaar gemerged die niet in de lijst staat: `--perf-schakel
   (250+ beelden, 100 min) en de twee provincie-rondes.
 - **Eén pagina**: `beelden.html` in de uitvoermap bevat alle PNG's per stap, de A/B-paren en een link naar de afwijkingenpagina.
   Hij laadt niets van buiten. Bekijk hem zelf of laat een reviewer (vision) hem doorlopen; zeg eerlijk wat niet bekeken is.
+
+### (g) Doorloop: de volledige game met de spelbot op host en gasten (`--onderdeel=doorloop`)
+
+Een flinke test (hoge prioriteit van de eigenaar): een host en minstens twee gasten, of een dedicated server en twee gasten, spelen met de
+spelbot het hele verhaal, de bijbanen en de minigames waar de bot bij kan, en elke instantie neemt zijn eigen beelden, tijdlijn en
+video op. Draait niet mee in `--onderdeel=alles` (het duurt uren); vraag het expliciet: `--onderdeel=doorloop` of `--onderdeel=alles,doorloop`.
+
+```
+node scripts/qa/electron_ronde.mjs --onderdeel=doorloop --stage=<eindstage> --out=<worktree>\.scr\doorloop ^
+  [--dl-matrix=samen@1,eigen@2,twee@3,dedicated@4] [--dl-uur=3] [--dl-interval=30] [--dl-speed=2]
+```
+
+**De matrix** (`--dl-matrix`, standaard vier runs achter elkaar, elk met een ander zaad): `samen@1` (de host speelt met de bot, de gasten lopen mee en
+zeggen J op uitnodigingen), `eigen@2` (iedereen speelt zijn eigen verhaal met de bot; de gasten kiezen "Mijn eigen verhaal"), `twee@3` (host en gast 1
+samen, gast 2 zijn eigen verhaal: twee groepen) en `dedicated@4` (een koploze server van `nodehost.mjs` en twee gasten die elk hun eigen verhaal spelen; de server
+schrijft een serverlog). Het zaad gaat naar `--autoplay=<zaad>` van elke instantie en naar de spelbot (`--dl-seed`). Andere indelingen: `<modus>[+dedicated]@<zaad>`.
+Elke run is `testbank.mjs --suite=doorloop` (fase `doorloop` in `scripts/coop/coop.page.js`, de keuring is `scripts/qa/doorloop.mjs`, niet de testbankkeuring).
+
+**Opname per instantie, host en elke gast (en bij dedicated: alle gasten plus de serverlog).** Elke instantie loopt op dezelfde wandklok:
+`<run>/<instantie>/instantie.json` krijgt `startEpochMs` bij het starten, elk event in `events.jsonl` heeft `wall` (epoch-ms); alles in de tijdlijn is relatief ten
+opzichte van de vroegste start. Per instantie:
+- **Periodiek**: elke `--dl-interval` s (standaard 30) een tik (`dl-tik`: speltijd, verhaalstap, missie, positie, geld, fps, wat blokkeert, de plek van de medespelers,
+  het netwerk) met een beeld `shots-dl-p0001.png` (aansluitend genummerd, voor de video).
+- **Bij elke gebeurtenis** (`dl-gebeurtenis` met beeld, hooguit één per 3 s behalve de belangrijkste): stapwissel, missie-start en -einde, cutscene-begin (beeld 1,5 s later, anders
+  zwart) en -einde, laden, rolwissel (hostwissel), spelers erbij of weg, vastloper, pagina-fout, uitnodiging-J. Plus alle consolefouten en -waarschuwingen (het hoofdproces) en de
+  eigen events van de spelbot (stap, vast, timeout, cine).
+- **Video**: de bestaande `--clip`-opname (`scripts/trailer`) is bewust niet gebruikt: die virtualiseert timers en neemt lock-step op, en een coöp-opname hangt daarmee
+  (memory trailer-opnametooling). In plaats daarvan een tijdraffer: de periodieke beelden worden met `ffmpeg` een `video.mp4` per instantie (2 beelden per seconde, 540p,
+  CRF 30). Is ffmpeg er niet, dan blijft de PNG-reeks en dient het raster in `rapport.html` als video (schuifbalk en speelknop).
+
+**Opname-capaciteit (schatting, niet gemeten; de droge run print de berekening voor jouw opties).**
+- *Gelijktijdige capture van 3+ vensters*: de beelden komen van `webContents.capturePage()` van elk venster (geen schermopname, dus ook onder andere vensters), één
+  periodiek beeld per venster per interval: drie vensters en 30 s is 6 captures per minuut. Elke capture kost ca. 50 tot 100 ms op de hoofdthread van dat venster. De vlaggen
+  `--disable-background-timer-throttling`, `--disable-renderer-backgrounding` en `--disable-backgrounding-occluded-windows` staan aan, anders knijpt Chromium bedekte
+  vensters af en hangt de opname (een run meldt dat als `venster-hing`).
+- *CPU en RAM*: alle processen draaien op BelowNormal; reken op ca. 1 tot 1,5 GB RAM per venster; de host op `--dl-venster-host` (1280x720), de gasten op
+  `--dl-venster-gasten` (960x540, minder pixels, minder GPU en geheugen). Met 4 vensters en een zwakke machine: `--dl-interval=60` of 960x540 voor allen. De fps in de
+  tijdlijn is de echte fps van dat venster onder die last (rAF-teller), dus lager dan een losse meting: vergelijk instanties met elkaar, niet met de perfnormen.
+- *Schijf*: PNG van 1280x720 is ca. 0,9 MB, 960x540 ca. 0,5 MB. Het plafond `--dl-max-beelden` (standaard 600 periodiek, plus 400 gebeurtenisbeelden) per instantie begrenst dat;
+  drie uur is 360 beelden. Standaard comprimeert de analyse na de video alle beelden naar JPEG (q4, ca. een tiende, het origineel gaat weg;
+  `--dl-geen-comprimeer` bewaart de PNG's). Een run met drie instanties: ca. 1,4 GB als PNG, ca. 160 MB na compressie. Vier runs ca. 650 MB.
+
+**Automatische analyse** (`scripts/qa/doorloop_lib.mjs`, getest in `scripts/qa/doorloop_test.mjs`), per instantie en tussen instanties:
+- *Per instantie*: vastlopers (geen voortgang langer dan 120 s: dezelfde stap, missie en plek op 8 m, zonder scène, gesprek of laadscherm; langer dan 240 s is hoog),
+  timeouts van de spelbot, een venster dat hangt of stopt (geen tik gedurende drie intervallen, geen `dl-einde`), fps onder 15 in drie tikken, consolefouten (per soort
+  gegroepeerd, TypeError en NaN zijn hoog), NaN-waarschuwingen, pagina-fouten, zwarte of lege beelden (twee opeenvolgende buiten laden en scènes) en bevroren beelden
+  (vrijwel gelijk terwijl de speler beweegt; gebaseerd op `lib/pngcheck.mjs`).
+- *Tussen instanties*: desync van positie (wat een gast van de host ziet wijkt langer dan 90 s meer dan 80 m af van wat de host zelf meldt; niet rond een hostwissel),
+  desync van voortgang (dezelfde groep, een andere verhaalstap langer dan 180 s), desync van geld (de beloning van dezelfde missie komt niet voor iedereen even groot aan), en
+  ontbrekende cutscenes bij gasten (een scène bij de een zonder scène binnen 60 s bij een ander in dezelfde groep). De **wie-zag-wat-matrix**: per cutscene, per verhaalstap
+  en per missie op welke tijd elke instantie ze zag.
+
+**Eindrapport per run** (`<out>/doorloop/<run>/`): `rapport.html` (zelfstandig, geen externe bestanden), `tijdlijn.jsonl`, `analyse.json`, `issues.json`, per instantie
+`shots-dl-*.jpg|png` en `video.mp4`. In `rapport.html`: bovenaan een **zij-aan-zij-raster**: één kolom per instantie (host, gasten) met bij het gekozen tijdstip het
+dichtstbijzijnde beeld van elke instantie (met hoe oud het beeld is), een schuifbalk, een speelknop en daaronder de gebeurtenissen rond dat tijdstip; elke tijdstempel in de
+tabellen is een link (`#t=<seconden>`) die het raster daar zet. Dan de gevonden problemen met ernst, soort, instantie, tijdstempel, beeld; per instantie fps, fouten
+en video; de wie-zag-wat-matrices. `tijdlijn.jsonl` heeft per regel `t0` (epoch-ms), `tijd` (s), `instantie`, `speltijd`, `stap`, `missie`, `positie`, `fps`, `gebeurtenis`,
+`consoleFouten` (oplopend) en `netwerk`. Na alle runs: `<out>/doorloop/index.html` (alle runs) en `issues.json` (alles samen).
+**`issues.json`**: per bevinding `titel` ("Doorloop: ..."), `ernst` (hoog, midden, laag), `soort`, `labels` (`bug`), `instantie`, `repro` (run, instantie, tijd als m:ss en in seconden),
+`screenshot` en een `beschrijving` met de tijdstempel-link; de coördinator kan elke regel direct als issue openen (impact- en kostenlabel erbij). Bekijk eerst het beeld:
+een bot-artefact is geen spelbug (de bot kan stunts, race, kraak, bakken en varen niet).
+
+Los te draaien op een bestaande testbank-run: `node scripts/qa/doorloop.mjs --run=<testbank-uitvoer> [--comprimeer] [--geen-video]`.
+
+**Eerlijk over wat niet getest is** (alleen `--droog` en pure tests; geen Electron gestart):
+- De opname-fase `doorloop` in `coop.page.js` en de dedicated host in `testbank.mjs` zijn niet in een echt venster gedraaid. Een fout in het lezen van
+  `__bot.status()` of in de `dl-*`-events laat een run zonder tikken eindigen; de analyse meldt dat dan als `geen-tikken`.
+- "Mijn eigen verhaal" kiezen (modus `eigen` en `twee`) zoekt in het Samen-menu een knop met die tekst; die bestaat pas met de parallelle verhalen (#1710, v077-b-scene).
+  Zonder knop meldt de run `dl-groep gelukt:false` en spelen de gasten in de standaardgroep; de analyse behandelt de groep dan toch als `eigen`. Controleer dat in de eerste run.
+- Bij `dedicated` bestaat de wereld bij de server niet (koploos): elke gast speelt zijn eigen spel en de server meet alleen wie er is. Positie-desyncs zijn dan niet te meten (geen host-lichaam).
+- Een hele game is 40 tot 80 uur speeltijd; met de bot op speed 2 tot 8 is de wandtijd per run vele uren. `--dl-uur` begrenst elke run (standaard 3 uur); het volledige verhaal vraagt
+  meerdere runs achter elkaar met `--from`/`--skip-stages` van de spelbot (nog niet doorgegeven aan de fase) of een veel hogere `--dl-uur`.
 
 ### (f) Releasegate-volgorde (na een groene ronde)
 
@@ -294,6 +367,7 @@ het controleert. Alles hier was bij de squad "nog niet bekeken".
 ## 8. Bestanden
 
 - `scripts/qa/electron_ronde.mjs`: de orkestratie (plan, slot, limieten, opruimen, rapport, beeldpagina).
+- `scripts/qa/doorloop.mjs`, `doorloop_lib.mjs`, `doorloop_test.mjs`: de analyse, het rapport en de test van onderdeel (g); de fase staat in `scripts/coop/coop.page.js` (`doorloop`) en de suite in `scripts/coop/testbank.mjs`.
 - `scripts/qa/electron_ronde_census.page.js`: het perf-script voor de scene-census.
 - `scripts/qa/electron_ronde_test.mjs`: de test van het plan, de beoordeling, de beeldpagina en het opruimen (zonder Electron).
 - Hergebruikt: `scripts/coop/testbank.mjs`, `scripts/bot/run.mjs`, `scripts/perf/abroutes.mjs`, `run.mjs`, `stille_meting.mjs`, `nodecensus.mjs`,
