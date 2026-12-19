@@ -137,7 +137,7 @@ function spineBone(F, y) {
 function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.2) {
   const a = ctx.bone(nameUp).i, b = ctx.bone(nameLo).i, t = clamp((f - (joint - width)) / (2 * width), 0, 1);
   // de schouder: de bovenste ringen van een arm delen hun gewicht met de borst (vloeiende schoudergordel bij armzwaai en armen omhoog: de ringen bij de schouder volgen half de romp, geen harde knik of spleet)
-  if (ctx.shape && nameUp.startsWith('UpperArm') && f < SHOULDER_BLEND && t < 0.02) return [a, ctx.bone('Chest').i, Math.round(255 * 0.5 * (1 - f / SHOULDER_BLEND))];
+  if (ctx.shape && nameUp.startsWith('UpperArm') && f < SHOULDER_BLEND && t < 0.02) return [a, ctx.bone('Chest').i, Math.round(255 * 0.25 * (1 - f / SHOULDER_BLEND))];
   return t < 0.02 ? [a, -1, 0] : t > 0.98 ? [b, -1, 0] : [a, b, Math.round(t * 255)];
 }
 
@@ -330,7 +330,7 @@ function bandOn(B, sts, ease, F, y0, y1, color, lift = 0.004, n = null) {
 
 // ------------------------------------------------------------------------------------------------ mouwen
 // de schouderkap (deltaspier) van de basislaag: stations en uitstulping, gedeeld met de mouwen
-const SHOULDER_BLEND = 0.12;
+const SHOULDER_BLEND = 0.1;
 const CAP_F = [0, 0.1];
 const capBump = (f) => 0.01 * Math.sin(Math.PI * clamp(f / 0.34, 0, 1));
 const SLEEVE_END = { geen: 0, kort: 0.34, elleboog: 0.5, driekwart: 0.74, lang: 0.985 };

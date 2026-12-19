@@ -173,7 +173,8 @@ const GAME = { LF: await import('../game/js/leeftijd.js'), THREE, M: R.M, ML: R.
 {
   const S = BUILD.defaultState(); S.worn = { top: 'overhemd.wit', bottom: 'pantalon.zwart', shoes: 'nette_schoenen.schoenzwart' };
   const t = (o) => BUILD.buildPerson(GAME, { ...S, ...o }, RIGS).userData.body.geometry.index.count / 3;
-  const met = t({ noHide: false }), zonder = t({ noHide: true });
+  const PL = (await import('../game/js/modularpeople.js')).PERSON_LOD, fit0 = PL.fit; PL.fit = false;   // zonder het driehoekenbudget van het niveau: dat knipt het grotere model terug en keert de vergelijking om
+  const met = t({ noHide: false }), zonder = t({ noHide: true }); PL.fit = fit0;
   ok(zonder > met, `zonder verbergen (${zonder}) hoort meer driehoeken te hebben dan met (${met})`);
   const PM = await import('../game/js/propmodels3d.js'), PR = await import('../game/js/propregister.js');
   let n = 0;

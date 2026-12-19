@@ -285,7 +285,7 @@ function panelBase() {
 }
 
 // de kledingstukken per slot
-const SLOT_GROUPS = [['Hoofd en gezicht', ['hat', 'glasses', 'face']], ['Hals en sieraden', ['neck', 'jewel', 'wrist']], ['Bovenlijf', ['top', 'outer']], ['Onderlijf', ['bottom']], ['Voeten', ['shoes', 'legs', 'guard']], ['Handen en tas', ['hands', 'back']]];
+const SLOT_GROUPS = [['Hoofd en gezicht', ['hat', 'glasses', 'face']], ['Hals en sieraden', ['neck', 'jewel', 'wrist']], ['Bovenlijf', ['top', 'outer']], ['Onderlijf', ['bottom']], ['Voeten', ['shoes', 'legs', 'guard']], ['Handen en tas', ['hands', 'back', 'prop']]];
 const RAR = { g: '', b: ' (bijzonder)', z: ' (zeldzaam)', u: ' (uniek)' };
 function itemNote(it) {
   const bits = [`€${it.price}`];
@@ -328,7 +328,7 @@ function randomOutfit() {
   const pick = (a) => a[Math.floor(r() * a.length)];
   for (const slot of D.SLOT_IDS) {
     const items = D.ITEMS.filter((i) => i.slot === slot && !i.npc);
-    const p = { top: 1, bottom: 1, shoes: 1, outer: 0.35, hat: 0.3, glasses: 0.2, face: 0.12, neck: 0.15, jewel: 0.15, wrist: 0.2, hands: 0.05, back: 0.25, legs: 0, guard: 0 }[slot] ?? 0.1;
+    const p = { top: 1, bottom: 1, shoes: 1, outer: 0.35, hat: 0.3, glasses: 0.2, face: 0.12, neck: 0.15, jewel: 0.15, wrist: 0.2, hands: 0.05, back: 0.25, prop: 0.15, legs: 0, guard: 0 }[slot] ?? 0.1;
     if (r() > p || !items.length) continue;
     const it = pick(items.filter((i) => !/^voetbal|^keepers|noppen/.test(i.id)) || items); if (!it) continue;
     worn[slot] = `${it.id}.${pick(it.colors)}`;
