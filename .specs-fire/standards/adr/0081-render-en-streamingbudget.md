@@ -3,7 +3,7 @@
 - **Status:** voorgesteld (opdracht coördinator v0.77, #1460); de fps-winst is nog niet in Electron gemeten
 - **Datum:** 19-12-2026
 - **Spec:** [mechanica.md](../mechanica.md), sectie "Prestaties en kwaliteitsstanden"; volgt [0079](0079-dertig-fps-op-de-mediane-steam-pc.md) (norm en kijkafstand-ondergrenzen) en [0075](0075-framebudget-per-deelsysteem.md) (framebudget)
-- **Code:** `game/js/occlusionraster.js`, `game/js/scene3d/occlusion3d.js`, `game/js/cullbvh.js`, `game/js/qualitygovernor.js`, `game/js/gputimer.js`, `game/js/streamlayers.js`, `game/js/portalcull.js`, aanpassingen in `scene3d/cull3d.js`, `multidraw3d.js`, `drawpool.js`, `lodlevels.js`, `gfxprofile.js`, `streambudget.js`
+- **Code:** `game/js/occlusionraster.js`, `game/js/scene3d/occlusion3d.js`, `game/js/cullbvh.js`, `game/js/qualitygovernor.js`, `game/js/gputimer.js`, `game/js/streamlayers.js`, `game/js/portalcull.js`, `game/js/interiorportals.js`, `game/js/hlodblocks.js`, aanpassingen in `scene3d/cull3d.js`, `multidraw3d.js`, `drawpool.js`, `lodlevels.js`, `gfxprofile.js`, `streambudget.js`, `tilestore.js`, `tileworld.js`
 - **Naslag:** [docs/RENDER-STREAMING.md](../../../docs/RENDER-STREAMING.md) (lagen, schakelaars, meting, wat de coördinator in Electron meet)
 - **Nummer:** gekozen na een botsingscheck over alle branches (0076 tot 0080 bezet); de coördinator reserveert zo nodig opnieuw.
 
@@ -25,11 +25,16 @@ alleen de renderschaal (tot 50%) en het cpuniveau. ADR 0079 legt kijkafstand-ond
    schaduwafstand en -stand, drukte, heldendetail. De kijkafstand is geen knop. Langzaam herstel met verdubbelende wachttijd bij
    heen-en-weer, pauze onder laadscherm en filmpje. Standaard aan (instelling Adaptieve kwaliteit); de gate meet rauw met de
    instelling uit en apart met de regelaar aan.
-4. **Elke laag apart uit te zetten** met `?perfoff=` (`occlusie`, `occlusiepool`, `kleinobject`, `lodscherm`, `regelaar`, `gputijd`),
-   zodat de coördinator A/B meet op dezelfde build.
-5. **Streaming kijkt 3 tot 5 s vooruit** naar snelheid en gebruikt de navigatieroute als hint; lagen met hysterese, een LRU met harde
-   grens en een opwarmplan staan als puur model klaar (`streamlayers.js`) voor de streamingsquad.
-6. **Samen spelen:** alles is lokaal per speler (elke speler tekent en laadt voor zijn eigen camera); er gaat niets over het net.
+4. **Elke laag apart uit te zetten** met `?perfoff=` (`occlusie`, `occlusiepool`, `kleinobject`, `lodscherm`, `regelaar`, `gputijd`,
+   `cullbvh`, `portaal`, `streamlagen`; meer namen met `+`), zodat de coördinator A/B meet op dezelfde build.
+5. **Streaming kijkt 3 tot 5 s vooruit** naar snelheid en gebruikt de navigatieroute als hint; de TileStore heeft een harde
+   geheugengrens (de wensenlijst wordt eerst ingekort, dan LRU buiten de must-keep-ring), de grond onder de speler eerst en een
+   opwarmvolgorde na een sprong (`streamlayers.js`).
+6. **Portaalculling alleen in interieurs**: met de camera in de hal van een levend interieur zijn de deur en de ramen van de voorgevel
+   de portalen; wat helemaal buiten de hal ligt en door geen portaal te zien is, slaat het beeld over.
+7. **HLOD per blok als exacte stap eerst**: in de verre laag vallen muren weg die binnen een samengevoegd blok liggen (0 fout); een
+   doos per gebouw pas waar de fout onder 1 px blijft. Draw calls waren al laag (één cel per tegel); dit is hoekpuntwerk.
+8. **Samen spelen:** alles is lokaal per speler (elke speler tekent en laadt voor zijn eigen camera); er gaat niets over het net.
 
 ## Afgewezen alternatieven
 
@@ -48,12 +53,18 @@ alleen de renderschaal (tot 50%) en het cpuniveau. ADR 0079 legt kijkafstand-ond
   en zakt de schaal voor niets. De ladder kiest per grens (gemeten met de GPU-timer, anders geschat en met een schaalbewijs).
 - **Portalen voor de buitenwereld** (straten als cellen): de stad is open, de meeste zichtlijnen gaan over daken en pleinen; portalen
   alleen voor interieurs (ADR 0078).
+- **Portalen per kamer in een interieur**: de hal is één mesh met drie draw calls; per kamer cullen kost meer toetsen dan het oplevert.
+- **Convex omhulsel per blok als HLOD**: vult straten en binnenplaatsen; in de stad meer dan 9 px fout op 1,5 km, dus pas bruikbaar
+  op een afstand waar de verre laag al ophoudt. De doos per gebouw (fout meestal onder 1 m) en de gedeelde muren wel.
+- **Terreinruggen (AHN) als occluder**: standaard is de grond vlak (het reliëf alleen met `?terrain`), dus een rug zou zichtbare
+  dingen verbergen; met reliëf zit er in 0,1 tot 15% van de kijkrichtingen een rug boven het oog. Pas als het reliëf standaard wordt.
 
 ## Gevolgen
 
-- Nieuwe tests: `occlusionraster_test`, `cullbvh_test`, `qualitygovernor_test`, `streamlayers_test`, `portalcull_test`,
+- Nieuwe tests: `occlusionraster_test`, `cullbvh_test`, `cull3d_bvh_test`, `qualitygovernor_test`, `streamlayers_test`,
+  `streamlayers_store_test`, `portalcull_test`, `interiorportals_test`, `hlodblocks_test` (SKIP-deel zonder wereld),
   `renderstream_test` (SKIP zonder gebouwde wereld), `renderstream_alloc_test` (allocaties per frame); `gfx_profile_test` en `qualityladder_test` zetten de nieuwe regelaar uit en
   testen de oude (`?perfoff=regelaar`).
 - Het profiel `scripts/perf/renderstream_profile.mjs` telt de winst per laag in node; de fps-winst meet de coördinator (zie de naslag).
-- Nog open: `streamlayers.js` aansluiten op `tilestore.js`, `portalcull.js` op de interieurs, en de regelaar tegen de echte
-  frametijden van de referentie-pc ijken.
+- Nog open: `hlodblocks.js` aansluiten op `workers/farmesh.js` (alleen binnen een tegel en buiten de detailring plus ditherband), en de
+  regelaar tegen de echte frametijden van de referentie-pc ijken.

@@ -1,7 +1,7 @@
 # Render- en streamingbudget (#1460, ADR 0081)
 
 Eén samenhangend systeem dat per frame beslist wat getekend en wat geladen wordt, met elke laag apart uit te zetten met
-`?perfoff=<naam>` (standaard aan). Correctheid wordt in node bewezen tegen brute force op de echte tegels; de winst in fps meet de
+`?perfoff=<naam>` (standaard aan; meer namen met `+`, bv. `?perfoff=occlusie+portaal`). Correctheid wordt in node bewezen tegen brute force op de echte tegels; de winst in fps meet de
 coördinator in Electron op een stille machine (zie "Wat de coördinator in Electron meet" onderaan).
 Spec: [mechanica.md](../.specs-fire/standards/mechanica.md), sectie "Prestaties en kwaliteitsstanden". Besluit en afgewezen
 alternatieven: [ADR 0081](../.specs-fire/standards/adr/0081-render-en-streamingbudget.md).
@@ -10,15 +10,16 @@ alternatieven: [ADR 0081](../.specs-fire/standards/adr/0081-render-en-streamingb
 
 | Laag | Code | Schakelaar | Stand |
 |---|---|---|---|
-| 1. Hiërarchische culling (tegel -> blok -> object) | `game/js/cullbvh.js` | (puur; in het spel via de bestaande groep- en poolculling) | getest, het profiel gebruikt hem |
+| 1. Hiërarchische culling (tegel -> blok -> object) | `game/js/cullbvh.js`, `scene3d/cull3d.js` (`cullGroupsTree`) | `cullbvh` (terug naar de vlakke lus) | in het spel voor de vaste en losse groepen |
 | 1. Kleine objecten (< 1,5 px op het scherm) | `scene3d/cull3d.js` (`cullActor`, losse groepen) | `kleinobject` | in het spel |
 | 2. Occlusie zonder GPU-terugleesactie | `occlusionraster.js` (puur), `scene3d/occlusion3d.js` | `occlusie`, `occlusiepool` | in het spel |
-| 2. Portaalculling interieurs | `game/js/portalcull.js` | (puur) | getest, nog niet aangesloten |
+| 2. Portaalculling interieurs | `game/js/portalcull.js`, `game/js/interiorportals.js`, `scene3d/cull3d.js` | `portaal` | in het spel (camera in de hal van een levend interieur) |
 | 3. LOD op schermgrootte + bias | `lodlevels.js` (`lodEdgeFactor`, `setLodScreen`, `setLodBias`) | `lodscherm` | in het spel |
 | 3. HLOD per tegel, impostors | `farlod.js` (bestaand), `treelod.js` (bestaand) | (bestaand) | ongewijzigd |
+| 3. HLOD per blok (gedeelde muren, dozen op afstand) | `game/js/hlodblocks.js` | (puur) | getest op de echte tegels, nog niet aangesloten op `workers/farmesh.js` |
 | 3. Updatefrequentie op afstand | `simload.js` (`skipFar`, bestaand) | (bestaand) | ongewijzigd, volgt `cpuLevel` van de regelaar |
 | 4. Voorspellend laden, route als hint | `streambudget.js` (`streamLeadSeconds`, `setStreamRouteProvider`) | (altijd) | in het spel |
-| 4. Lagen, hysterese, LRU, opwarmen | `game/js/streamlayers.js` | (puur) | getest, nog niet aangesloten |
+| 4. Lagen, hysterese, LRU met harde grens, opwarmen | `game/js/streamlayers.js`, `tilestore.js`, `tileworld.js` | `streamlagen` | in het spel |
 | 5. Schaduwafstand als knop | `scene3d.js` `applyShadowLevel` x `shadowDistFactor()` | (via `regelaar`) | in het spel |
 | 6. Draw calls en toestand | `multidraw3d.js`/`drawpool.js` (bestaand), poolcellen nu ook occlusie | `occlusiepool` | in het spel |
 | 7. Adaptieve kwaliteitsregelaar | `qualitygovernor.js` (puur), `gfxprofile.js` | `regelaar` | in het spel, standaard aan |
@@ -38,8 +39,12 @@ schermgrootte (`projectedPx` over de afstand tot het dichtstbijzijnde punt: een 
 Bewijs: `scripts/cullbvh_test.mjs` (60 camera's, 6000 bewegende en verdwijnende items: identiek aan brute force, ook met occlusie;
 13% van de vlaktoetsen). Op de echte tegels (profiel hieronder) doet de boom 8 tot 10% van de vlaktoetsen van brute force.
 
-In het spel zijn de statische gebouwen al samengevoegd in multi-draw-pools (per slot een bol, `drawpool.cullRanges`) en de losse
-groepen hebben gecachte bollen (`cull3d.js`). Daar komen nu bij: de kleine-objectentoets (losse groepen en acteurs onder 1,5 px,
+In het spel zijn de statische gebouwen al samengevoegd in multi-draw-pools (per slot een bol, `drawpool.cullRanges`). De groepen
+(gebouwgroepen en losse groepen, `cull3d.js`) gaan nu door twee bomen van `cullbvh.js` (`cullGroupsTree`: benoemde en losse groepen;
+de doos om de gecachte bol, alleen bijgewerkt als die echt verandert; een groep die uit de scène is, gaat uit de boom). `?perfoff=cullbvh`
+zet de vlakke lus terug. Bewijs: `scripts/cull3d_bvh_test.mjs` (1500 gebouwgroepen, 600 losse, 320 acteurs, 700 beelden met een
+rijdende camera: wat de boom weglaat ligt buiten beeld volgens de exacte doos, hij houdt hoogstens 5% meer over dan de vlakke lus).
+Daar komen nu bij: de kleine-objectentoets (losse groepen en acteurs onder 1,5 px,
 `ud.cullWhy = 'klein'`) en de occlusietoets (`ud.cullWhy = 'occlusie'`); `verifyCull` telt die als bewust (`V.bewust`).
 
 ## 2. Occlusie
@@ -65,9 +70,18 @@ gebouwprisma's, voetafdruk x muurhoogte zonder dak: 0 ten onrechte).
 
 **Portaalculling** (`portalcull.js`, puur): een interieur ziet de buitenwereld alleen door zijn ramen en deuren. `portalRects`
 projecteert de portalen naar schermrechthoeken (een portaal door het nabije vlak opent het hele beeld), `intersectRect` vernauwt ze per
-cel, `boxThroughPortals` zegt of een doos door een van de rechthoeken te zien is. Test: `scripts/portalcull_test.mjs` (kamer met één
-raam, 3600 dozen buiten, brute-force zichtlijnen door het raam binnen het beeld: 0 ten onrechte, 76% valt weg). Aansluiten zodra de
-interieurs van `v077-g-interieur` (docs/INTERIEUR-PERFORMANCE.md, ADR 0078) hun portalen als data hebben.
+cel, `boxThroughPortals`/`boxThroughPortalsAt` zegt of een doos door een van de rechthoeken te zien is. Test:
+`scripts/portalcull_test.mjs` (kamer met één raam, 3600 dozen buiten, brute-force zichtlijnen door het raam: 0 ten onrechte, 76% weg).
+In het spel: `interiorportals.js` maakt van een plan (`interiors.js`) de portalen: de deuropening en de ramen van de voorgevel, met
+dezelfde regels als `interiorbuild3d.js` (de hal is verder dicht: zij- en achterwanden, vloer en plafond zonder openingen), plus de doos
+van de hal. `cull3d.js` vraagt elke frame `insideInterior()` (via `setPortalSource` uit main.js, geen importkring) en, alleen als het
+oog echt in de hal staat (`eyeInHall`), laat het acteurs, groepen (ook via de boom) en poolcellen weg die helemaal buiten de hal liggen
+en door geen portaal te zien zijn. Spelersvoertuigen nooit; medespelers zitten niet in die lijsten. `?perfoff=portaal` zet het uit.
+Bewijs: `scripts/interiorportals_test.mjs` (42 interieurs van alle soorten, 252 ogen in de hal, stralen tegen de echte halgeometrie:
+elk punt buiten dat te zien is, wordt doorgelaten, 0 ten onrechte; 10.881 van ~15.000 punten weg) en de portaalfase van
+`scripts/cull3d_bvh_test.mjs` (binnen ~1335 -> ~1650 groepen weg per beeld, niets in de hal of door een opening weg).
+Kamers onderling: de hal is één mesh met drie draw calls (docs/INTERIEUR-PERFORMANCE.md op `v077-g-interieur`), dus per kamer cullen
+loont niet; komen er later kamers met eigen meshes, dan geeft `intersectRect` de vernauwde rechthoeken per deur (recursief).
 
 ## 3. LOD en HLOD
 
@@ -75,7 +89,16 @@ Eén LOD-kiezer op schermgrootte: `lodEdgeFactor(speed)` = snelheidsfactor x `lo
 1080p bij 60°, 0,75 tot 2) x `lodBias` (0,5 tot 1, van de regelaar), afgerond op stappen zodat de randen niet bij elke pixel
 verspringen (hysterese zit al in `DitherLOD`/`lodSpecAtSpeed`). `?perfoff=lodscherm` zet de schermfactor op 1.
 HLOD per tegel is de bestaande verre laag (`farlod.js`, samengevoegde gebouwen per tegel; de geometrie in de worker, `farmesh.js`),
-impostors de bestaande boom-LOD (`treelod.js`). De updatefrequentie op afstand is `simload.js` (`skipFar`: verre auto's en voetgangers
+impostors de bestaande boom-LOD (`treelod.js`). De verre laag kost al weinig draw calls (één multidraw-cel per tegel van 320 m); wat met
+de afstand groeit is het hoekpuntwerk. `hlodblocks.js` (puur) maakt per blok van 64 m een samengevoegde proxy in twee stappen:
+exact op elke afstand vallen de muren weg die samenvallen met die van een even hoge of hogere buur op dezelfde voet (rijtjes, gesloten
+straatwanden: ze liggen binnen het samengevoegde blok), en vanaf de afstand waarop de fout onder 1 px blijft wordt een gebouw zijn
+kleinste doos (die de voetafdruk bevat). Bewijs: `scripts/hlodblocks_test.mjs` op de echte tegels rond de stadscamerapunten (69.180
+gebouwen): 0 gaten (elke hoek van elke voetafdruk in zijn doos en in de grenzen van het blok), gedeelde muren 12% minder driehoeken,
+140-2000 m samen 17% minder (673.081 -> 559.232 per punt), fout hoogstens 1,00 px, draw calls gelijk. Aansluiten (open): in
+`farlod.js describeBuilding` een masker per muur meegeven en in `farmesh.js addRing` die muren overslaan, alleen binnen één tegel
+(een buur in een andere tegel telt niet: die kan er nog niet staan) en alleen voor tegels die helemaal buiten de detailring plus de
+ditherband liggen (anders kan een buur ineenklappen terwijl zijn muur al weg is); de dozen als tweede variant per tegel. De updatefrequentie op afstand is `simload.js` (`skipFar`: verre auto's en voetgangers
 elke 2e/3e/4e frame met de opgespaarde dt, volgt `cpuLevel`). Niet veranderd in deze ronde.
 
 ## 4. Streaming
@@ -83,11 +106,16 @@ elke 2e/3e/4e frame met de opgespaarde dt, volgt `cpuLevel`). Niet veranderd in 
 `streambudget.js`: het vooruitzicht is 3 s stilstaand tot 5 s vanaf 30 m/s (`streamLeadSeconds`), en de route (de navigatie,
 `routing.js getRouteAhead`, via `setStreamRouteProvider` in main.js, elke 0,5 s ververst, 600 m vooruit) is een hint: tegels binnen
 60 m van de route krijgen 90 m voorrang in `streamRank`. Zonder route: alleen de bewegingsrichting.
-`streamlayers.js` (puur, getest met `scripts/streamlayers_test.mjs`, nog niet aangesloten op `tilestore`): laad- en ontlaadafstand per
+`streamlayers.js` (puur, getest met `scripts/streamlayers_test.mjs`): laad- en ontlaadafstand per
 laag (terrein, gebouwen, wegen, props, interieurs) met hysterese en ondergrenzen gelijk aan ADR 0079 (zicht 350 m, detail 140 m, bomen
 130 m), must-have eerst (alles binnen 120 m onder de speler), verouderd werk annuleren (`jobStale`), een LRU met zacht budget en harde
 grens (`evictable`, `overHardCap`, nooit iets binnen de ondergrens), en een opwarmplan na een sprong (`warmupPlan`: ring 160 m eerst,
-`warmupReady` pas als die er staat). Aansluiten is werk voor de streamingsquad (één plek: `tilestore.js` + `tileworld.js`).
+`warmupReady` pas als die er staat). Aangesloten in `tilestore.js`/`tileworld.js` (`?perfoff=streamlagen` zet het uit): een
+harde geheugengrens (`hardBytes`, standaard 1,5x het zachte budget): de wensenlijst wordt ingekort tot die grens (`_trimWant`, op
+score), daarna LRU buiten de must-keep-ring (`stats.hardEvictions`); de grond onder de speler eerst (`MUST_HAVE_BONUS`); na een sprong
+(teleport, snelreizen, laden achter het laadscherm, `warmAhead`) de volgorde van `warmupKeys` (aankomsttegel eerst, de tegel in de
+kijkrichting voor die erachter). Bewijs: `scripts/streamlayers_store_test.mjs` (gesimuleerde rit van 30 km: elke tegel één keer geladen,
+hoogstens 24 MB; te veel foci: met lagen blijft 40 MB staan, 0 harde uitzettingen, zonder lagen 123 MB en 127 keer laden).
 
 ## 5. Schaduwen
 
@@ -104,8 +132,11 @@ Nieuw: de poolcellen gaan ook door de occlusie (minder bereiken per pool). Geen 
 de occluders en hun rangorde zijn gepoold (`rankOccluders` schrijft in een vaste array zonder sorteercallback), de buffers zijn
 typed arrays, en de dozen en bollen gaan als (array, offset) naar de toets (`boxOccludedAt`, `sphereOccludedAt`, `cullRanges`,
 `treeQuery`) zodat V8 geen doubles inpakt voor een aanroep. `scripts/renderstream_alloc_test.mjs` telt met
-`total_allocated_bytes`: occlusie, boom, regelaar en streamrang samen ~1,8 kB tijdelijk per frame (was 38 tot 235 kB door
-ingepakte doubles) en geen groei van de heap. Nog open: `cull3d.js` geeft per acteur nog losse coördinaten door (`occludedSphere`).
+`total_allocated_bytes`: occlusie, boom, regelaar en streamrang samen ~0,8 kB tijdelijk per frame (was 38 tot 235 kB door
+ingepakte doubles; `near2`/`far2` schrijven nu in een scratch in plaats van een double terug te geven) en geen groei van de heap.
+`cull3d.js` zonder allocaties per acteur: de straal uit een WeakMap, frustumvlakken zonder `Sphere`, de weglijsten met een teller
+(`culledActorCount`/`culledGroupCount`) in plaats van een array die elk beeld krimpt en groeit: ~3,5 kB per beeld voor 320 acteurs en
+2100 groepen (was ~60 kB), ook met de portaalculling aan (~4,5 kB).
 
 ## 7. Adaptieve kwaliteitsregelaar
 
@@ -151,17 +182,30 @@ zonder wereld).
 Op een stille machine, één Electron, preset `hoog` (heelver), dezelfde build, steeds gepaard (A dan B dan A), drie herhalingen:
 
 1. **Rauw (de gate):** `autoResolution:false` (norm30 doet dat al). Routes `ring`, `a7`, `spoor`, `stad`/`foot`:
-   - basis: `?perfoff=occlusie,occlusiepool,kleinobject,lodscherm` (de lagen uit) tegen zonder `?perfoff` (alles aan).
+   - basis: `?perfoff=occlusie+occlusiepool+kleinobject+lodscherm+cullbvh` (de lagen uit; namen met `+`, niet met een komma) tegen
+     zonder `?perfoff` (alles aan).
    - per laag apart uit: `?perfoff=occlusie` (acteurs en groepen), `?perfoff=occlusiepool` (poolcellen), `?perfoff=kleinobject`,
-     `?perfoff=lodscherm`. Lees `frameAvg`, p95, `rtPerFrame.scene`, `watch.render` (`occluded`, `small`, `poolOccluded`, `groupsOccluded`,
+     `?perfoff=lodscherm`, `?perfoff=cullbvh` (vlakke groeplus; `watch.render.bvhGroups`/`bvhPlaneTests`).
+   - interieur: in een levend interieur (een café, een woning) met de camera in de hal, `?perfoff=portaal` tegen aan;
+     `watch.render.portalFrames`/`portalHidden`, en kijk door de deur en de ramen of er niets buiten ontbreekt. Lees `frameAvg`, p95, `rtPerFrame.scene`, `watch.render` (`occluded`, `small`, `poolOccluded`, `groupsOccluded`,
      `occlusion.buildMs`/`maxBuildMs`) en `budget.render`.
    - controle: de occlusie mag in `verifyCull` geen ten-onrechte-verborgen object geven (`V.bewust` telt de bewuste weglatingen).
 2. **Met de regelaar:** `autoResolution:true` tegen `autoResolution:true` + `?perfoff=regelaar` (de oude regelaar per seconde).
    Lees `watch.quality` (`level`, `knobs`, `bound`, `downs`/`ups`, `ema`, `tail`), `dynLog`, het laagste 1% en of de schaal onder 70% komt (mag niet).
    Plus `?perfoff=gputijd` om de geschatte grens tegen de gemeten grens te zetten.
 3. **Streaming:** route `a7` en `spoor` met een navigatieroute aan; tel de pop-in (bestaande pop-in-meting, ADR 0079) en
-   `tiles.queue` tegen de vorige build.
+   `tiles.queue` tegen de vorige build, met en zonder `?perfoff=streamlagen` (piek van het tegelgeheugen, `hardEvictions`,
+   `trimmed`); na een snelreis de tijd tot het laadscherm weg is.
 4. **Samen spelen:** een gast en een host op de ring achter een huizenrij: de medespeler en zijn auto blijven zichtbaar (op de
    minikaart en binnen 50 m), ook met de occlusie aan.
+
+## Terreinruggen als occluder (onderzocht, niet aangezet)
+
+Waarom de occlusie op ring, a7 en spoor weinig wint (0 tot 5%): binnen 150 m van die paden staan weinig gebouwen (2 tot 7 occluders
+tegen 62 in de stad); dat is de wereld, geen fout. Terreinruggen (dijken, wierden) tellen niet mee, en dat blijft zo: het AHN-reliëf
+wordt alleen getekend met de ontwikkelvlag `?terrain` (`terrainrelief3d.js`); standaard is de grond vlak (`terrain3d.js`), dus een
+rug als occluder zou dingen verbergen die je wel ziet. Gemeten op de AHN-rasters van de tegels (60 plekken per pad, 13 kijkrichtingen,
+tot 1500 m): een rug boven het oog in 15% van de richtingen op de ring, 6% op de a7, 0,1% op het spoor, 2% in de stad. Pas als
+`?terrain` standaard wordt, loont een horizon-occluder (per kolom van de buffer de hoogste hoek van het hoogteveld); tot die tijd niet.
 
 Nog niet in beeld bekeken: alles hierboven; de node-tellingen zeggen niets over de GPU-tijd.
