@@ -17,7 +17,8 @@
 //
 // Depth is stored as 1/w (w = distance along the view axis): larger is nearer, 0 is "nothing here".
 
-export const OCC_W = 256, OCC_H = 128;
+// 192 x 96: about 0.4 ms for 60 to 70 near occluders on a busy street (256 x 128 was ~1.1 ms; scripts/perf/renderstream_profile.mjs)
+export const OCC_W = 192, OCC_H = 96;
 // how much wider than the camera the occlusion view looks (each axis), so a turn of the head keeps the buffer useful
 export const OCC_FOV_PAD = 1.25;
 
@@ -25,7 +26,8 @@ export function makeOcclusionBuffer(W = OCC_W, H = OCC_H) {
   return {
     W, H, depth: new Float32Array(W * H), vp: new Float64Array(16), eye: new Float64Array(3), fwd: new Float64Array(3),
     near: 0.5, erode: 1, built: false, stats: { occluders: 0, triangles: 0, pixels: 0, tests: 0, hidden: 0, skipped: 0 },
-    _c: new Float64Array(32), // scratch: 8 projected corners (x, y, invw, ok)
+    _c: new Float64Array(80), // scratch: 8 projected corners (x, y, invw, ok), then up to 12 hull points
+    _o: new Int8Array(8), _h: new Int8Array(20),
   };
 }
 
@@ -123,8 +125,10 @@ function rasterTri(buf, a, b, d) {
   buf.stats.pixels += n;
 }
 
-// The 12 triangles of a box by corner index (bit 0 = x max, bit 1 = y max, bit 2 = z max).
-const BOX_TRIS = [0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5];
+// The six faces of a box as quads of corner indices (bit 0 = local x max, bit 1 = y max, bit 2 = local z max), with the face's axis
+// (0 = local x, 1 = y, 2 = local z) and side. Only the faces turned to the eye are drawn (at most three): the far side of a closed
+// box is always behind its near side, so it could never win the depth test anyway.
+const FACES = [[0, 2, 6, 4, 0, -1], [1, 3, 7, 5, 0, 1], [0, 1, 5, 4, 1, -1], [2, 3, 7, 6, 1, 1], [0, 1, 3, 2, 2, -1], [4, 5, 7, 6, 2, 1]];
 
 // An occluder: an oriented box (centre cx, cz on the ground plane, half extents hx, hz along the unit axis (ux, uz) and its normal,
 // from y0 to y1). It must already lie inside the solid it stands for and be eroded (occluderFromBuilding does both).
@@ -140,14 +144,42 @@ export function rasterOccluder(buf, o) {
     const sx = i & 1 ? hx : -hx, sz = i & 4 ? hz : -hz;
     if (!project(buf, i, cx + sx * ux - sz * uz, i & 2 ? y1 : y0, cz + sx * uz + sz * ux)) ok = false;
   }
-  for (let t = 0; t < 36; t += 3) {
-    const a = BOX_TRIS[t], b = BOX_TRIS[t + 1], d = BOX_TRIS[t + 2];
-    // a triangle with a corner behind the near plane is left out (it only loses occlusion)
-    if (!ok && (!buf._c[a * 4 + 3] || !buf._c[b * 4 + 3] || !buf._c[d * 4 + 3])) continue;
-    rasterTri(buf, a, b, d);
+  // the silhouette first, at the FARTHEST corner's depth: the seams between two front faces (a pixel covered by their union but by
+  // neither alone) are covered too, and conservatively (the box's front surface is nowhere farther than its farthest corner)
+  if (ok) hullFill(buf);
+  const ym = (y0 + y1) / 2;
+  for (let f = 0; f < 6; f++) {
+    const F = FACES[f], side = F[5];
+    // is the face turned to the eye? (the eye's offset from the centre along the face's axis beyond the half extent)
+    const off = F[4] === 0 ? lx * side - hx : F[4] === 2 ? lz * side - hz : (ey - ym) * side - (y1 - y0) / 2;
+    if (!(off > 0)) continue;
+    for (let t = 0; t < 2; t++) {
+      const a = F[0], b = F[1 + t], d = F[2 + t];
+      // a triangle with a corner behind the near plane is left out (it only loses occlusion)
+      if (!ok && (!buf._c[a * 4 + 3] || !buf._c[b * 4 + 3] || !buf._c[d * 4 + 3])) continue;
+      rasterTri(buf, a, b, d);
+    }
   }
   buf.stats.occluders++;
   return true;
+}
+
+// The convex hull of the 8 projected corners (monotone chain, no allocation) as a fan at the farthest corner's 1/w.
+function hullFill(buf) {
+  const c = buf._c, o = buf._o, h = buf._h;
+  for (let i = 0; i < 8; i++) o[i] = i;
+  for (let i = 1; i < 8; i++) { const v = o[i]; let j = i - 1; while (j >= 0 && (c[o[j] * 4] > c[v * 4] || (c[o[j] * 4] === c[v * 4] && c[o[j] * 4 + 1] > c[v * 4 + 1]))) { o[j + 1] = o[j]; j--; } o[j + 1] = v; }
+  const cross = (a, b, d) => (c[b * 4] - c[a * 4]) * (c[d * 4 + 1] - c[a * 4 + 1]) - (c[b * 4 + 1] - c[a * 4 + 1]) * (c[d * 4] - c[a * 4]);
+  let k = 0;
+  for (let i = 0; i < 8; i++) { while (k >= 2 && cross(h[k - 2], h[k - 1], o[i]) <= 0) k--; h[k++] = o[i]; }
+  for (let i = 6, t = k + 1; i >= 0; i--) { while (k >= t && cross(h[k - 2], h[k - 1], o[i]) <= 0) k--; h[k++] = o[i]; }
+  k--; // the last point is the first
+  if (k < 3) return;
+  let zf = Infinity;
+  for (let i = 0; i < 8; i++) if (c[i * 4 + 2] < zf) zf = c[i * 4 + 2];
+  // copy the hull into slots 8.. with the far depth
+  for (let i = 0; i < k; i++) { const s = (8 + i) * 4, q = h[i] * 4; c[s] = c[q]; c[s + 1] = c[q + 1]; c[s + 2] = zf; c[s + 3] = 1; }
+  for (let i = 1; i < k - 1; i++) rasterTri(buf, 8, 8 + i, 9 + i);
 }
 
 // Is the axis-aligned box (min x, y, z, max x, y, z) hidden? `grow` (m) expands it first; the buffer's erosion is always added.
