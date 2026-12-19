@@ -214,7 +214,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bridgerails.js | 189 | Bridge railings: one list of 2 m railing sections per bridge way, shared by streetclutter.js (which draws each section as a breakable 'bridgerail' prop) and ... |
 | builderhooks.js | 96 | The F1c hooks of the world builder (worldbuilder.js registerHook; run per tile by scripts/world/build_corridor.mjs): trees and green (docs 2.15) and street f... |
 | buildingcap.js | 65 | Height limits per building type (issue #179). |
-| buildingfade.js | 65 | De dither-overgang tussen een detailgebouw en zijn kopie in de verre laag (23-11, centraal LOD-systeem). |
+| buildingfade.js | 106 | De dither-overgang tussen een detailgebouw en zijn kopie in de verre laag (23-11, centraal LOD-systeem). |
 | buildingheights.js | 111 | Building heights and roof shapes (docs/PROVINCIE-PLAN.md 0.1): the fallback chain from measured to guessed, and what the renderer makes of it. |
 | buildinghit.js | 46 | Ligt een punt in een gebouwvoetafdruk? Zuiver (alleen util.js): de router (routing.js) en de 3D-routelijn (pathlane.js) delen dezelfde toets, zonder dat de s... |
 | buildingtype.js | 179 | Het soort en de stijl van een pand uit de BAG (#1504, ADR 0070). |
@@ -586,7 +586,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | facilities.js | 407 | Real facilities (scripts/add_facilities.py -> game/facilities.json): hospitals, GP posts, doctors, ambulance posts, police, fire stations, pharmacies, fuel, ... |
 | fansjaal.js | 79 | Fans met een groen-witte sjaal (wens eigenaar 29-11): op een wedstrijddag van de stadsclub draagt een groot deel van de voetgangers de stadssjaal, rond de Eu... |
 | farcrowd3d.js | 74 | Verre menigte (eis coördinator 23-11, ADR 0050): voorbijgangers voorbij FAR_CROWD_FROM meter krijgen geen eigen gehuide mens meer, maar een plek in een Insta... |
-| farlod.js | 808 | Far LOD layer: plain extruded buildings and flat ground (green, paths, roads) merged per TILE x TILE metre tile, one draw call per tile and layer. |
+| farlod.js | 845 | Far LOD layer: plain extruded buildings and flat ground (green, paths, roads) merged per TILE x TILE metre tile, one draw call per tile and layer. |
 | farmcards.js | 119 | De veldkaarten van het boerderijpaneel (#985): wat nu, de lus (ploegen, zaaien, groeien, oogsten, afleveren), elk veld als kaart met status, voortgang en vol... |
 | farmcrops3d.js | 154 | De gewassen, voren en stoppels van je velden in de wereld (#985). |
 | farmdelivery.js | 74 | From the barn of your farm to your snack van (#1379 X1): the one path for farm goods between the two stores (the farm in gde-boerderij-v1, the van in bezit.x... |
@@ -803,7 +803,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hintregistry.js | 114 | De hintregistratie (29-11, melding eigenaar: "sommige controllerhints worden niet getoond"): per scherm welke acties er zijn, met een prioriteit, en wat de s... |
 | hitchlog.js | 110 | Lokale haperingenlog (#1534, epic #1543): elk beeld dat 250 ms of langer duurt komt met tijdstempel, plek, geheugen, de zwaarste onderdelen van dat beeld en ... |
 | hitchprobe.js | 243 | Opt-in frame-time probe for hunting hitches: load with ?hitch (or set window.__hitchOn = true before boot). |
-| hlodblocks.js | 163 | HLOD for the far building layer (#1460, ADR 0081; docs/RENDER-STREAMING.md laag 3). |
+| hlodblocks.js | 164 | HLOD for the far building layer (#1460, ADR 0081; docs/RENDER-STREAMING.md laag 3). |
 | holdingcards.js | 41 | Land en bedrijf in Designsysteem 3 (#1272, UI-kritiek 22-11): elke sectie van Overzicht, Bedrijven en Snackwagen is een DS3-kaart met een kop (icoon, naam, e... |
 | holdingreport.js | 40 | Het dagrapport van Bezit als één korte melding (verfijnronde bezit, 22-11): wat bezitlive.dayTick teruggeeft ({ from, to, days, parcels, business, mobile, sn... |
 | holdingsmodel.js | 322 | Het model achter het beheerscherm van Bezit (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.3): één lijst van al je percelen met stand, opbrengst per dag e... |
@@ -1004,10 +1004,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | localmapvelden.js | 171 | De lokale kaarten van het veld (voetbal), de baan (padel) en het circuit (kartbaan) voor de minimap (24-11, localmap.js). |
 | locks.js | 80 | Locks (sluizen) where two water bodies of a different peil meet (docs/PROVINCIE-PLAN.md 2.11, "Water"): a chamber with a gate at each end and a level that go... |
 | lod3d.js | 87 | LOD met een dither-overgang op meshes (vettruck 23-11). |
-| lodkit3d.js | 219 | Het centrale LOD-systeem, three.js-kant (besluit eigenaar 23-11: alle modellen krijgen LOD's). |
+| lodkit3d.js | 234 | Het centrale LOD-systeem, three.js-kant (besluit eigenaar 23-11: alle modellen krijgen LOD's). |
 | lodlevels.js | 114 | LOD-niveaus met een dither-overgang (vettruck 23-11; eis van de eigenaar: elk model krijgt 2 tot 3 LOD-niveaus). |
 | lodpace.js | 53 | Het bouwtempo per grafische stand: hoe snel het goede detailniveau binnenkomt (29-11, "de LODing voelt nog niet passend, zeker niet op Ultra"). |
-| lodregistry.js | 150 | Het centrale LOD-register (besluit eigenaar 23-11: alle modellen krijgen LOD's). |
+| lodregistry.js | 250 | Het centrale LOD-register (besluit eigenaar 23-11: alle modellen krijgen LOD's). |
 | lodsimplify.js | 191 | Automatische vereenvoudiging voor het centrale LOD-systeem (lodkit3d.js, besluit eigenaar 23-11: alle modellen krijgen LOD's). |
 | lodstable.js | 176 | Stabiele, zachte LOD-overgangen en bewegingsgericht vooruitladen (#1016, #1052, #1008). |
 | logo.js | 27 | The game's name and the GDE wordmark (CSS: .gde-logo in index.html, a zeefdruk sticker, ADR 0040). |
@@ -1128,7 +1128,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
 | modelquality.js | 22 | Minimumnorm voor modellen dichtbij (29-11, eigenaarsmelding: "dieren veel te low poly", "props op de Grote Markt veel te low poly"). |
 | models/qcars.js | 8 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
-| models3d_buildings.js | 1846 | Procedural Groningen buildings. |
+| models3d_buildings.js | 1850 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_people.js | 2896 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
@@ -2299,7 +2299,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | woonpalet.js | 16 | Zomerse kleurpaletten voor een woning (#1424, afgestemd met golf1-p08 Startwoning, #1409). |
 | woonthuis.js | 46 | De hoofdwoning als thuis (#1409, golf 10, stap 4): de woning die een speler via het woningbord huurt of koopt en als "Hier wonen" kiest, wordt een thuis in h... |
 | woonwarenhuis.js | 11 | Het woonwarenhuis van Grunn: een verzonnen naam zonder klankgelijkenis met een echt merk (constitution 2, besluit V6 van de kwaliteitsronde 0.70, #1483). |
-| workers/farmesh.js | 198 | The pure side of the far LOD layer (farlod.js): from packed descriptors to vertex, colour and index buffers, no scene and no materials. |
+| workers/farmesh.js | 423 | The pure side of the far LOD layer (farlod.js): from packed descriptors to vertex, colour and index buffers, no scene and no materials. |
 | workers/mainslices.js | 38 | The one frame slicer of the game (v0.77 B2): work that has to stay on the main thread is queued here as a function or a generator and runs in slices inside t... |
 | workers/pool.js | 323 | Generic worker pool (v0.77 B2, ADR 0075): task ids, priority, lanes, cancelling, backpressure, per-frame dispatch allowance, error handling and a fallback to... |
 | workers/slicer.js | 100 | Frame slicer (v0.77 B2, ADR 0075): work that stays on the main thread is spread over frames in slices of a time budget, instead of one spike. |

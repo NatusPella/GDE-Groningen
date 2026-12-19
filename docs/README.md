@@ -354,6 +354,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [TELLING-29-11.md](<TELLING-29-11.md>) | Anonieme paginatelling van alleen de webversie (ADR 0055): wat wel en niet geteld wordt, uitzetten, en de stappen voor de eigenaar (GoatCounter-account, variabele GDE_COUNTER_CODE). |
 | [DOWNLOADPAGINA-29-11.md](<DOWNLOADPAGINA-29-11.md>) | De keuzepagina op de Pages-root (Speel nu, Verder spelen, downloads), het spel onder /play/, vindbaarheid (meta, sitemap, robots), de opruim-worker voor de oude root en de downloadknoppen in de webbouw. |
 | [LOD-SYSTEEM-23-11.md](<LOD-SYSTEEM-23-11.md>) | Het centrale LOD-systeem (23-11): lodlevels, lodregistry, lodkit3d en lod3d, de afstanden per soort en stand, de dither-overgang en de LOD-audit. |
+| [LOD-GEBOUWEN.md](<LOD-GEBOUWEN.md>) | Gebouwen met vier LOD-niveaus (detail, massa met dak, blok, HLOD per blok): grenzen per stand, de dither in de verre laag, metingen en wat de TOP-5000-agent moet registreren (#1460). |
+| [LOD-DEKKING-19-12.md](<LOD-DEKKING-19-12.md>) | De regel minstens 3 LOD-niveaus per massale of zware modelsoort: dekking per soort en de uitzonderingen met kosten S/M/L (#1460). |
 | [REGIE-RONDE-24-11.md](<REGIE-RONDE-24-11.md>) | De regieronde van 24-11 (#1323, #1325): shotlicht, coverage over de schouder, de nieuwe regieregels in de cutscene-lint met baseline en de contactvellen voor en na. |
 | [MODEL-LICENTIES.md](<MODEL-LICENTIES.md>) | Licenties van 3D-modellen van derden die (omgezet) in de repo staan: bron, licentie (CC0), auteurshandle en waar ze in het spel zitten. |
 | [MEUBEL-LICENTIES.md](<MEUBEL-LICENTIES.md>) | Licenties van de meubels in de flat en de keuken van akte 1 (omgezette CC0-modellen): bron, auteurshandle en waar ze staan. |

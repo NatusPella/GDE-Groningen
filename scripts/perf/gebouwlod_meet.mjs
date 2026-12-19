@@ -84,13 +84,13 @@ for (const v of views) {
     n0n++;
   }
   rec.n0 = { gebouwen: n0n, driehoeken: n0 };
-  for (const view of [350, 600, 900]) {
-    const [e1, e2] = R.buildingFarEdges(1, RING);
+  for (const [stand, scale, ring, view] of [['laag', R.lodScaleFor('laag'), 140, 350], ['hoog', 1, RING, 350], ['hoog', 1, RING, 600], ['hoog', 1, RING, 900]]) {
+    const [e1, e2] = R.buildingFarEdges(scale, ring);
     let before = 0, after = 0, nb = 0;
     const lv = [0, 0, 0, 0];
     const tilesIn = new Set(), cells = new Set();
     for (const q of per) {
-      if (q.d <= RING || q.d > view || !inView(v, q.it.cx, q.it.cy, q.rad)) continue;
+      if (q.d <= ring || q.d > view || !inView(v, q.it.cx, q.it.cy, q.rad)) continue;
       nb++;
       before += q.tris[0];
       const L = q.d < e1 ? 1 : q.d < e2 ? 2 : 3;
@@ -99,7 +99,7 @@ for (const v of views) {
       tilesIn.add(tk);
       cells.add(tk + ':' + L);
     }
-    rec.standen.push({ zicht: view, gebouwen: nb, voor: before, na: after, n1: lv[1], n2: lv[2], n3: lv[3], tegels: tilesIn.size, cellenVoor: tilesIn.size, cellenNa: cells.size, poolsVoor: 1, poolsNa: 1 });
+    rec.standen.push({ stand, wissels: [ring, e1, e2], zicht: view, gebouwen: nb, voor: before, na: after, n1: lv[1], n2: lv[2], n3: lv[3], tegels: tilesIn.size, cellenVoor: tilesIn.size, cellenNa: cells.size, poolsVoor: 1, poolsNa: 1 });
   }
   out.kijkpunten.push(rec);
 }
@@ -107,8 +107,8 @@ out.tegels = { aantal: tileStats.n, gebouwen: tileStats.buildings, bouwMsVoor: +
 console.log(`gebouwlod_meet (${out.wereld})`);
 for (const k of out.kijkpunten) {
   console.log(`\n${k.naam}: N0 ${k.n0.gebouwen} gebouwen, ${k.n0.driehoeken} driehoeken (voor en na gelijk)`);
-  console.log('zicht  gebouwen  verre laag voor -> na (N1/N2/N3)        cellen voor -> na  pools');
-  for (const s of k.standen) console.log(`${String(s.zicht).padStart(5)}  ${String(s.gebouwen).padStart(8)}  ${String(s.voor).padStart(7)} -> ${String(s.na).padStart(7)} (${s.n1}/${s.n2}/${s.n3}) ${String(Math.round((1 - s.na / Math.max(1, s.voor)) * 100)).padStart(4)}%   ${String(s.cellenVoor).padStart(4)} -> ${String(s.cellenNa).padStart(4)}       1 -> 1`);
+  console.log('stand  wissels       zicht  gebouwen  verre laag voor -> na (N1/N2/N3)        cellen voor -> na  pools');
+  for (const s of k.standen) console.log(`${s.stand.padEnd(5)}  ${s.wissels.join('/').padEnd(12)} ${String(s.zicht).padStart(5)}  ${String(s.gebouwen).padStart(8)}  ${String(s.voor).padStart(7)} -> ${String(s.na).padStart(7)} (${s.n1}/${s.n2}/${s.n3}) ${String(Math.round((1 - s.na / Math.max(1, s.voor)) * 100)).padStart(4)}%   ${String(s.cellenVoor).padStart(4)} -> ${String(s.cellenNa).padStart(4)}       1 -> 1`);
 }
 const t = out.tegels;
 console.log(`\ntegels: ${t.aantal} van 320 m (${t.gebouwen} gebouwen); bouwtijd per tegel ${t.bouwMsVoor} -> ${t.bouwMsNa} ms (max ${t.bouwMsNaMax} ms bij ${tileStats.maxInfo}, in de werker); gebouwbuffers ${t.MBVoor} -> ${t.MBNa} MB voor deze tegels`);
