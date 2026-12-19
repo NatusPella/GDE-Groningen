@@ -179,3 +179,7 @@ per perceel en de graslanden komen uit de BRP Gewaspercelen (`scripts/world/fetc
 nooit door het spel opgehaald): kolom 9 van `bezit-percelen.json`, PARCELS met `use: 'grasland'` (buiten Bezit) en de rotatie per
 streek in `ruralarea.js`. Hoogspanningsdraden volgen de `power=line`-ways van het extract (`farprops.mjs`). Bewijs:
 `echte_wereld_realisme_audit.mjs`, `gewas_realisme_audit.mjs`; tests `brp_gewas_test`, `farprops_lines_test`, `echte_wereld_test`.
+
+## Hero-landmarks (ADR 0077)
+
+De herkenbare stadsgebouwen (Martinitoren, Martinikerk, Goudkantoor, Stadhuis, Hoofdstation, Euroborg, Groninger Museum, Forum, Academiegebouw, Der Aa-kerk, Prinsenhof, Provinciehuis, Korenbeurs, Stadsschouwburg, twee pakhuizen, Sint-Jozefkathedraal) hebben vier niveaus: een heroniveau van 15.000 tot 60.000 driehoeken tot 80 m (Midden), 160 m (Hoog) of 180 m (Ultra), massa tot 400 m, silhouet tot 1.500 m en daarbuiten een blok met een spits. Hooguit drie heroes tegelijk, hooguit 250.000 driehoeken in beeld, 40 MB geometrie, bouwen in plakken van 8 ms, geen nieuwe shaders. Procedureel in `game/js/landmarks/` op de echte voetafdruk; zie `docs/LANDMARKS-HERO.md`. `?perfoff=herolandmarks` zet het uit.

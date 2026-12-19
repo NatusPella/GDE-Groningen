@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { HABBO_PALETTE, habboMaterial, vcMaterial, GeoBuilder, createBrickDetailTexture, createRoofTileTexture, composeMatrix } from './pixelart3d.js';
 import { getLandmarkModel, setLandmarkModelNight } from './landmarkmodels.js';
-import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, LANDMARK_MATERIALS, setLandmarkNight } from './landmarks3d.js';
+import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, heroLandmarkObject, isHeroBuilding, LANDMARK_MATERIALS, setLandmarkNight } from './landmarks3d.js';
 import { facadeLook, rankForType } from './winkelkit.js';
 import { shopSpotFor, placePointFor } from './shopspots.js';
 import { capBuilding, ringArea } from './buildingcap.js';
@@ -1703,7 +1703,7 @@ export function buildingBase(b) {
 // A building with its own model (a landmark, a Grote Markt / Vismarkt model or historic facade, a named or kit model): its detail looks
 // nothing like the plain far copy (24-11, beeldregressie 'stad': a light round building with arches dithered with a brick cylinder), so
 // neither layer gets the dither band (scene3d.js addBuildingFade, farlod.js lodHard): the hard switch on the ring, as before the band.
-export const ownBuildingModel = (b) => !!(b.landmark || marktKind(b) || hasLandmarkModel(b));
+export const ownBuildingModel = (b) => !!(b.landmark || marktKind(b) || hasLandmarkModel(b) || isHeroBuilding(b)); // a hero landmark too: its shared materials never get the fade patch
 
 // Massing + rough colours for the far LOD layer (farlod.js).
 export function buildingLodStyle(b) {
@@ -1809,6 +1809,17 @@ export function buildBuildingMesh(b) {
 
 function buildBuildingMeshRaw(b) {
   capBuilding(b); // heights the footprint and kind can carry (buildingcap.js, issue #179)
+  if (isHeroBuilding(b)) { // hero-landmarks (landmarks/, ADR 0077): four levels on the real footprint
+    const box = bboxOf(b);
+    const hero = heroLandmarkObject(b, sanitizeFootprint(b.pts).pts, box.edges);
+    if (hero) {
+      const group = new THREE.Group();
+      group.add(hero);
+      if (!b._geo3dParts) b._geo3dParts = {};
+      addPassages(group, b, b._geo3dParts, Math.max(2.4, b.h * LEVEL_HEIGHT));
+      return group;
+    }
+  }
   if (b.landmark && b.name) {
     const model = getLandmarkModel(b.name);
     if (model) {
