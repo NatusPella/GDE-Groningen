@@ -96,6 +96,15 @@ Solo blijft de factor 1, en de eigen loopbaanfactor van elke speler komt er nog 
 | Kaart en ontdekking (#825) | ja | De melding van een nieuw gebied, een nieuwe streek of een streekstempel wacht tot het laadscherm weg is (22-11, `game/js/loadwait.js`, per speler; de bezoekmarkering zelf staat meteen, alleen de melding komt later). Elke speler ontdekt de provincie op zijn eigen scherm: de streken die je kent, de uitkijkpunten die je gebruikte en je stempels staan in je eigen opslag (`gde-verkenning-v1`, nooit in een savegame) en er gaat geen netwerkbericht over. De wereld, de uitkijkpunten en de missies zijn voor iedereen gelijk; je ziet alleen je eigen streeknamen, en E bij een uitkijkpunt onthult de streek voor jou. Een gast kan niets van de opener kapotmaken en andersom. |
 | OV- en taxihint bij een ver doel (#1091) | lokaal | Het andere personage zegt als hint dat het ook met de taxi of het OV kan (`ovhint.js`, `ovhintlive.js`); er is geen keuzescherm meer. De hint is per speler en per apparaat (`gde-ovhint-v1`), er gaat niets over het net. Een gast krijgt hem niet: hij kan niet reizen (de wereld is van wie het spel opende). Geen beloning, geen voortgang; test `scripts/ovhint_test.mjs`. Zie docs/KEUZESCHERMEN-21-11.md |
 
+## Wachtkamer vóór het laden en de gezamenlijke opening (#1709, #1711)
+
+- Van wie: de sessie en de wachtkamer zijn van iedereen; ready, savegame en moeilijkheid zijn per speler. De host is alleen het proces dat de hub draait; kicken blijft een stemming.
+- Wat ziet een gast: de spelerslijst met klaar, voortgang en wie er nog laadt (`vlstaat`); een late aansluiter krijgt dezelfde staat.
+- Beloning en voortgang: niets bijzonders; ieders eigen savegame blijft van hem.
+- Wegvallen en later aansluiten: een gast die wegvalt telt niet mee in het wachten, hervat met zijn token; een late aansluiter houdt niets tegen; valt de host weg vóór de wereld er is, dan is de sessie voorbij.
+- Opening: een groep die samen start wacht (hoogstens 25 s) tot elke speler `geladen` meldt; overslaan blijft per speler.
+- Tests: `scripts/coop/voorlobby_test.mjs`, `scripts/coop/openingsync_test.mjs`.
+
 ## Gezamenlijke keuzes (#452)
 
 Alle spelers zijn gelijkwaardig; ook spelers verwijderen is geen recht van wie het spel opende maar een stemming van de anderen (ADR 0069, zie hieronder). Tijd, reizen, slapen, cheats en pauzeren zijn dus geen hostrechten (`coopgroep.js`, pure logica; test `scripts/coop/groep_test.mjs`). Met één speler blijft alles zoals het was.

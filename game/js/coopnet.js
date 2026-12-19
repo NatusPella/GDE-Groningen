@@ -22,7 +22,7 @@ import { WORLD_OPTIONS, cleanWorldProposal, applyWorldProposal, describeWorldPro
 import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsSamen, leesWelkomstLijst, lijst, zetAvatar, zetFiguur } from './coopplayers.js';
 import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
 import { coopStep, missieGastVerzoek } from './coopglue.js';
-import { gateOn, setGate, hekBericht, markeerStartSamen } from './coopgate.js';
+import { gateOn, setGate, hekBericht, markeerStartSamen } from './coopgate.js'; import { maakLaadSync, geladenEvent } from './samenlaadsync.js'; // #1709, #1711: wie heeft zijn wereld geladen
 import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { jnAntwoord } from './jnvraag.js';
@@ -373,6 +373,7 @@ export function guestView(sample, info) {
 // opts: { seed, max (4 tot 8), onHold(rol, slot, reden), fade, route, onChange(roster), scene() -> { filmpje, regel, keuze } (wat de host op het scherm heeft, coopscene.js),
 //         koploos: de wereld heeft geen lokale speler (een dedicated server, #450); de hub en de berichten blijven dezelfde,
 //         wachtwoord: een sessie op slot (#450): zonder dat woord krijgt niemand een plek, ook een terugkerende gast niet }
+// opts.voorHub: de wachtkamer-hub van voor het laden (#1709, samenvoorlobby.js); seed en info moeten die van de wachtkamer zijn.
 export function startHost(world, info, opts = {}) {
   // Een echte sessie over een solo-sessie heen (#554): ruim de solo-hub eerst op,
   // anders blijft world.coopSolo staan en negeert de UI de nieuwe sessie.
@@ -386,7 +387,7 @@ export function startHost(world, info, opts = {}) {
   world.coop.local = false;
   const { onHold = null, fade = null, route = null, onChange = null, scene = null, wachtwoord = '' } = opts;
   let hub;
-  hub = new HostHub({
+  const hubCfg = {
     info, seed: opts.seed ?? 1, max: opts.max, caps: CAPS, rand: opts.rand, koploos, // het aantal in de lijst telt geen lege plek 0 (#450)
     wachtwoord: schoonWachtwoord(wachtwoord), verboden: maakVerbod(), // tijdelijk (KICK_VERBOD_MS) of voor de sessie (de serverbeheerder); de beheerder van deze sessie (#450)
     niveau: () => getDifficultyLevel(), // #1169: het niveau van de wereld gaat optioneel mee in het welkom
@@ -454,7 +455,9 @@ export function startHost(world, info, opts = {}) {
         for (const s of hub.roster.spelers) if (s.slot !== 0 && s.slot !== slot) hub.announce({ k: 'zin', z: body.z, van: slot }, s.slot); // elke ontvanger kiest zelf (opt-in, dempen, blokkeren)
       }
     },
-  });
+  };
+  // #1709: een wachtkamer die al voor het laden bestond (samenvoorlobby.js) wordt overgenomen in plaats van een nieuwe hub: dezelfde sessie, code en plekken
+  if (opts.voorHub) { hub = opts.voorHub; hub.neemOver(hubCfg); } else hub = new HostHub(hubCfg);
   hub.onchange = (roster) => { world.coopRoster = lijst(roster); figuurToepassen(world); if (onChange) onChange(roster); };
   zetKetenSleutel(world, hub.id); // #523: de missieketen van de gastheer hangt vanaf nu aan deze sessie
   // je eigen online-avatar in de lijst voor de anderen (#455), met je figuur (G48): de instelling, anders wie je nu speelt
@@ -513,7 +516,7 @@ export function startHost(world, info, opts = {}) {
   world.coopWanted = {}; world.coopHeat = {}; world.coopDoelwit = 0; // een gezocht-niveau per gast (#434, coopgezocht.js)
   world.coopWantedMeld = (slot, na, voor) => gezochtMelden(world, slot, na, voor);
   world.coopGepakt = (slot, level) => gastGepakt(world, slot, level);
-  world.coopNet = { role: 'host', hub, fade, route, removing: {}, info, koploos, solo, sessieId: maakSessieId(), tKlok: 0, tHash: 0, tWeer: 0, tSpelers: 1, hashN: 0, scene, tScene: 0, filmpjeT: 0, sceneNu: null, meedoen: maakMeedoen(), foci: maakRegister(), groepen: maakGroepen(), groepId: null };
+  world.coopNet = { role: 'host', hub, fade, route, removing: {}, info, koploos, solo, sessieId: maakSessieId(), tKlok: 0, tHash: 0, tWeer: 0, tSpelers: 1, hashN: 0, scene, tScene: 0, filmpjeT: 0, sceneNu: null, laadSync: opts.laadSync || maakLaadSync(), meedoen: maakMeedoen(), foci: maakRegister(), groepen: maakGroepen(), groepId: null };
   if (!world.coopAvond) world.coopAvond = nieuweAvond(Number(world.time) || 0); // de avond begint met de sessie en blijft bij een hostwissel (#1690)
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
   figuurToepassen(world, { stil: true }); // G48: je lichaam is de figuur die je koos
@@ -540,6 +543,7 @@ export function startHost(world, info, opts = {}) {
     if (ok && world.coopNet.groepId === id) world.coopNet.groepId = null;
     return ok;
   };
+  if (opts.voorHub) hub.meldBestaandeGasten(); // de gasten die al in de wachtkamer zaten, krijgen nu hun figuur in de wereld
   return hub;
 }
 
@@ -585,7 +589,7 @@ export function startClient(world, transport, info, opts = {}) {
   // G48: de figuur die deze speler wil (de lobby, de instelling of wie hij nu speelt); de gastheer geeft een vrije als die bezet is
   const figWens = figureWish({ lobbyWish: wens, setting: huidigeFiguur(world) || figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character });
   const charWens = wens && !cleanFigure(wens) ? wens : undefined; // Tammo of Tessa is geen figuur uit de vaste lijst van plekken
-  const session = new ClientSession(transport, { info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
+  const session = new ClientSession(transport, { ...(opts.voorToken ? { token: String(opts.voorToken) } : null), info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
   world.coopInbraakStuur = (a, s, i) => gastInbraak(world, a, s, i); // #1401
   world.coopSorryStuur = (geld) => gastSorry(world, geld); // #1692
@@ -1468,6 +1472,7 @@ export function tickCoopNet(world, dt) {
     if (uit) { if (uit.status === 'vooruit') uit.rest -= dt; if (uit.status === 'vooruit' && uit.rest <= 0) gastMeedoen(world, false); /* een spoilerwaarschuwing zonder antwoord is nee; een gewone uitnodiging blijft staan: geen antwoord is nee (#452) */ else if (world.coopWisselUi && world.coopWisselUi.vraag) world.coopUitnodiging = null; /* een vraag om het spel over te nemen gaat voor: J en N zijn van die vraag (je doet dan mee) */ else if (inp && inp.wasPressed) { if (inp.wasPressed('j')) gastMeedoen(world, true); else if (inp.wasPressed('n')) gastMeedoen(world, false); } }
     // de gedeelde speelklok: de tijd van de dag volgt de host (net/speelklok.js)
     if (n.klok.last && Number.isFinite(world.clock)) world.clock = n.klok.step(world.clock, dt, n.lokaal);
+    if (s.joined && n.fixed && !n.geladenGemeld) { const pg = hoofdspeler(world); if (pg && tegelGeladen(world, pg.x, pg.y)) { n.geladenGemeld = true; try { s.sendEvent(geladenEvent()); } catch (e) { devWarn('coopnet', e); } } } // #1711: mijn wereld rond mij is geladen: de groep kan de scène samen starten
     if (s.joined && !n.fixed) { // eerst weten we welke plek en figuur we hebben
       n.fixed = true; setFixedCharacters(world, s.slot, s.welcome && s.welcome.char);
       // #523: de keten van een gast hangt aan de sessie waarin hij meespeelt (dezelfde sleutel als de gastheer,
@@ -1891,6 +1896,7 @@ export function handleEvent(world, body, van = 0) {
       if (cutGastBezet(world)) cutGastWacht(world, p); else cutGastSpeel(world, p);
       return true;
     }
+    case 'geladen': case 'laadvoortgang': return !!n && n.role === 'host' && van >= 1 && !!n.laadSync && n.laadSync.ontvang(van, body); // #1711: een gast meldt dat zijn wereld geladen is (of hoe ver); een oudere host negeert het
     case 'hek': { // het spel is nog niet begonnen (aan) of begint nu (uit): de wachtkamer
       if (!n || n.role !== 'client') return false;
       hekBericht(world, body.aan);
