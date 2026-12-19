@@ -1486,6 +1486,11 @@
     "tileworld",
     "streambudget",
     "streamplanner",
+    "pool",
+    "slicer",
+    "workerstats",
+    "tileprep",
+    "mainslices",
     "pedestrians",
     "wildlife",
     "streetpopulation",
@@ -1497,13 +1502,18 @@
     "ritwarm"
    ],
    "eigenaar": "wereld",
-   "gast": "De wereld wordt geladen en gesimuleerd rond elke groep spelers (foci); een gast ziet dezelfde NPC's uit de snapshots.",
+   "gast": "De wereld wordt geladen en gesimuleerd rond elke groep spelers (foci); een gast ziet dezelfde NPC's uit de snapshots. De decoderworker bereidt de rijdozen en watertweelingen van elke gestreamde tegel voor (workers/tileprep.js); elke speler streamt zijn eigen tegels op hetzelfde pad en er gaat niets over het net.",
    "beloning": "Geen.",
    "wegval": "Een focus verdwijnt met zijn spelers; het totaalbudget blijft begrensd.",
    "test": [
     "scripts/coopfoci_test.mjs",
     "scripts/tilefocus_test.mjs",
-    "scripts/coopgaten_test.mjs"
+    "scripts/coopgaten_test.mjs",
+    "scripts/workerpool_test.mjs",
+    "scripts/frameslicer_test.mjs",
+    "scripts/tileprep_test.mjs",
+    "scripts/tileprep_world_test.mjs",
+    "scripts/mainslices_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

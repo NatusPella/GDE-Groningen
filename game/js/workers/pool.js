@@ -28,7 +28,7 @@ export class PoolError extends Error {
 export function createPool({ factory = null, fallback = null, onStat = null, now = () => Date.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (t) => clearTimeout(t), ...opts } = {}) {
   const cfg = { ...DEFAULTS };
   for (const k of Object.keys(DEFAULTS)) if (Number.isFinite(opts[k]) && opts[k] > 0) cfg[k] = opts[k];
-  const stats = { submitted: 0, completed: 0, cancelled: 0, failed: 0, refused: 0, fallbackRuns: 0, restarts: 0, deaths: 0, timeouts: 0, maxQueue: 0, maxOpen: 0, byKind: {} };
+  const stats = { submitted: 0, completed: 0, cancelled: 0, failed: 0, refused: 0, fallbackRuns: 0, restarts: 0, deaths: 0, hookErrors: 0, terminateErrors: 0, timeouts: 0, maxQueue: 0, maxOpen: 0, byKind: {} };
   const kindStat = (k) => stats.byKind[k] || (stats.byKind[k] = { n: 0, execMs: 0, waitMs: 0, maxMs: 0 });
   const queue = [];            // waiting tasks
   const open = new Map();      // id -> task in a worker
@@ -65,7 +65,7 @@ export function createPool({ factory = null, fallback = null, onStat = null, now
     const rt = t - task.t0, wait = task.tSend !== undefined ? task.tSend - task.t0 : rt;
     const ks = kindStat(task.kind);
     ks.n++; ks.execMs += ms || 0; ks.waitMs += wait; ks.maxMs = Math.max(ks.maxMs, rt);
-    if (onStat) { try { onStat(task.kind, { ms: ms || 0, waitMs: wait, roundMs: rt, where }); } catch (e) { /* diagnostics never break a task */ } }
+    if (onStat) { try { onStat(task.kind, { ms: ms || 0, waitMs: wait, roundMs: rt, where }); } catch (e) { stats.hookErrors++; /* diagnostics never break a task */ } }
   }
 
   function onReply(rec, msg) {
@@ -86,7 +86,7 @@ export function createPool({ factory = null, fallback = null, onStat = null, now
     stats.deaths++;
     const i = workers.indexOf(rec);
     if (i >= 0) workers.splice(i, 1);
-    try { rec.w.terminate(); } catch (e) { /* already gone */ }
+    try { rec.w.terminate(); } catch (e) { stats.terminateErrors++; /* already gone */ }
     const lost = [];
     for (const [id, t] of open) if (t.rec === rec) { open.delete(id); lost.push(t); }
     for (const t of lost) runLocal(t, reason);
@@ -207,7 +207,7 @@ export function createPool({ factory = null, fallback = null, onStat = null, now
   function terminate() {
     if (stopped) return;
     stopped = true;
-    for (const rec of workers.splice(0)) { rec.dead = true; try { rec.w.terminate(); } catch (e) { /* already gone */ } }
+    for (const rec of workers.splice(0)) { rec.dead = true; try { rec.w.terminate(); } catch (e) { stats.terminateErrors++; } }
     for (const t of [...queue, ...mainQueue, ...open.values()]) settle(t, false, new PoolError('STOPPED', 'pool gestopt'));
     queue.length = 0; mainQueue.length = 0; open.clear();
   }

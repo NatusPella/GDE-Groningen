@@ -1349,3 +1349,11 @@ Laden (#1604 punt 39): de reset bij een lading van gesprekken, radio en treinrei
 - **Reizen naar een speler, voor iedereen gelijk.** `reisKeuzes(world)` maakt uit de spelerslijst en de partnerstanden de keuzelijst (wie neer ligt, nog laadt of weg is wordt niet aangeboden), `reisNaarSpelerUitWereld` voert het uit met een melding als het niet lukt. Een gast gebruikt het reisverzoek; wie het spel opende gebruikt de haak `world.coopReisPlek`, die `coopnet.js` zet (`maakReisPlekHaak` in `multiplayerreis.js`) met dezelfde regels: te voet, niet neer, een geldige plek, een korte wachttijd. Niets is een hostrecht (ADR 0069). Het kaartscherm met de keuze vraagt nog beeld.
 - **Het avondoverzicht als kaartmodel.** `avondKaart` geeft dezelfde inhoud als de regels als gegevens (kop, medespelers, hooguit drie activiteiten, winnaar, besloten, afgewezen) en `world.coopToonAvond(regels, kaart)` krijgt beide. Het scherm zelf vraagt beeld.
 - **Boerderij en werktuig bij een hostwissel (#1474, #1476).** De momentopname heeft een veld `boer` met wat aan welke trekker hangt (werktuig, aftakas, hef, lading) en de plek van losse werktuigen. De nieuwe host zet het terug voor wat van zijn eigen boerderij is; van een ander (bezit per speler) komt niets mee en er ontstaat nooit iets uit niets. Een oude host stuurt het veld niet: dan blijft alles zoals voorheen.
+
+## Workers en tegelvoorbereiding (v0.77, #1460)
+
+- **Eigenaar:** de wereld, maar het werk is lokaal per speler. Elke speler (host en gast) laat zijn eigen decoderworkers zijn eigen tegels uitpakken en voorbereiden (`workers/tileprep.js`: rijdozen en watertweelingen); gasten delen hetzelfde streamingpad als de host en er gaat niets over het net.
+- **Gast:** ziet dezelfde wereld; een tegel met of zonder voorbereiding geeft dezelfde gebouwen, wegen en water (`scripts/tileprep_world_test.mjs`).
+- **Beloning en voortgang:** geen.
+- **Wegvallen of later aansluiten:** een gestorven of stille worker geeft een terugval naar de hoofdthread (`workers/pool.js`, `makeWorkerDecoder`); `?perfoff=werkerbouw` laat de voorbereiding op de hoofdthread (A/B).
+- **Dekking:** `workerpool_test`, `frameslicer_test`, `tileprep_test`, `tileprep_world_test`.

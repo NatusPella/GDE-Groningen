@@ -16,7 +16,7 @@ const isGen = (fn) => fn && fn.constructor && fn.constructor.name === 'Generator
 
 export function createSlicer({ now = () => performance.now(), budgetMs = SLICE_DEFAULTS.budgetMs, starveFrames = SLICE_DEFAULTS.starveFrames, agePerFrame = SLICE_DEFAULTS.agePerFrame, onUnit = null } = {}) {
   const tasks = [];
-  const stats = { frames: 0, units: 0, ms: 0, maxUnitMs: 0, maxFrameMs: 0, overBudget: 0, starved: 0, idleUnits: 0, byLabel: {} };
+  const stats = { frames: 0, units: 0, ms: 0, maxUnitMs: 0, maxFrameMs: 0, overBudget: 0, starved: 0, idleUnits: 0, hookErrors: 0, byLabel: {} };
   let seq = 0, frameNo = 0;
   const budgetOf = () => { const b = typeof budgetMs === 'function' ? budgetMs() : budgetMs; return Number.isFinite(b) ? Math.max(0, b) : SLICE_DEFAULTS.budgetMs; };
   const rank = (t) => t.priority - (frameNo - t.since) * agePerFrame;
@@ -45,7 +45,7 @@ export function createSlicer({ now = () => performance.now(), budgetMs = SLICE_D
     stats.units++; stats.ms += ms; stats.maxUnitMs = Math.max(stats.maxUnitMs, ms);
     const ls = stats.byLabel[t.label] || (stats.byLabel[t.label] = { units: 0, ms: 0, maxMs: 0 });
     ls.units++; ls.ms += ms; ls.maxMs = Math.max(ls.maxMs, ms);
-    if (onUnit) { try { onUnit(t.label, ms); } catch (e) { /* diagnostics never break the slicer */ } }
+    if (onUnit) { try { onUnit(t.label, ms); } catch (e) { stats.hookErrors++; /* diagnostics never break the slicer */ } }
     return ms;
   }
 

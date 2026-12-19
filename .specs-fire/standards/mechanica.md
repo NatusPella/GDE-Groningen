@@ -286,7 +286,9 @@ soepeler maakt gaat terug en zet de schaal tijdelijk op slot (`:455`). Het bewus
 wachten van de zuinige modus telt daarbij niet mee (`capIdleMs` in `game/js/framecap.js`, #561), zodat
 30 fps op een snelle machine geen resolutieverlies oplevert.
 
-**Bestanden.** `achievements.js`, `qualityladder.js`, `gfxprofile.js`, `simload.js`, `viewdist.js`, `settings.js`.
+**Workers (v0.77, #1460).** Zwaar rekenwerk gaat van de hoofdthread naar workers: `game/js/workers/pool.js` is het generieke framework (taak-ID's, prioriteit, annuleren, backpressure, time-out, terugval naar de hoofdthread; test met `worker_threads`), `workers/tileprep.js` laat de decoderworker (`tileworker.js`) per gestreamde tegel de rijdozen en watertweelingen uitrekenen (typed arrays, ook door de tegeldelen van `tileparts.js`; `?perfoff=werkerbouw` zet het uit), en `workers/mainslices.js` (met `slicer.js`) verdeelt wat op de hoofdthread blijft in plakken binnen het streamingbudget van `framebudget.js` (`?perfoff=framesnijder`). `workers/workerstats.js` levert de tellers (`window.__workerStats`, `out.workers` in de perf-json). De geometrie van props, wegen, kust en terrein bleef bij `geojobs.js`/`geokernels.js`.
+
+**Bestanden.** `achievements.js`, `qualityladder.js`, `gfxprofile.js`, `simload.js`, `viewdist.js`, `settings.js`, `workers/`.
 
 **Tests.** `prestaties_test.mjs`, `gfx_profile_test.mjs`, `viewdist_test.mjs`.
 

@@ -99,6 +99,7 @@ import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial,
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
 import { runGeo, geoWorkerActive, geoFrame } from './geojobs.js';
+import { sliceFrame } from './workers/mainslices.js';
 import { noteStreamFocus, noteStreamView, streamAheadHere, streamRank, streamNear } from './streambudget.js';
 import { paceFor, aheadFor } from './lodpace.js'; // het bouwtempo per stand (29-11)
 import { applyCutMask, initCutMask, setCutMaskCenter } from './cutmask3d.js';
@@ -2990,6 +2991,7 @@ export function update3D(dt, world) {
   noteStreamView(streamAhead, -cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10], pace.viewBias); // waar de camera naar kijkt gaat voor (lodpace.js)
   focusSpeed = streamAhead.speed; setLodViewSpeed(focusSpeed); // #1423: de LOD-wissel schuift bij snelheid naar buiten
   geoFrame();
+  sliceFrame(); // workers/mainslices.js: werk dat op de hoofdthread blijft, in plakken binnen het streamingbudget
   initBlobPool();
   // #804: met PERF_BUILD_MARKS splitst de hitchprobe het bouwwerk in fasen
   const bm = typeof window !== 'undefined' && !!window.__perfBuildMarks;
