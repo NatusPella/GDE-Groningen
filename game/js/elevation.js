@@ -869,9 +869,13 @@ function buildWalls(elev, map, segs = elev.segs) {
         // (?terrain: a street-level road beside the piece lies on the terrain, which is gb over this road's base)
         const gb = elev.frame ? elev.frame.ground(mx, my) - elev.frame.base(s.r, mx, my, s) : 0;
         // a dip of under a metre needs no retaining wall
-        const cut = zr < -1.0;
-        const raise = zr > 1.2;
-        if (!cut && !raise && !s.rail && !s.covered && Math.min(s.za + (s.zb - s.za) * t0, s.za + (s.zb - s.za) * t1) < -CUT_Z &&
+        // (?terrain: the wall is built in absolute heights: a cut or a raise is measured against the ground beside the piece, gb, not
+        // against the road's own base; without the flag gb = 0 and nothing changes)
+        const zg = zr - gb;
+        const cut = zg < -1.0;
+        const raise = zg > 1.2;
+        const dipped = Math.min(s.za + (s.zb - s.za) * t0, s.za + (s.zb - s.za) * t1) - gb < -CUT_Z;
+        if (!cut && !raise && !s.rail && !s.covered && dipped &&
           !surfaceOf(elev, mx, my, s.r, zr, 1.6) && !onFlatRoad(map, mx, my)) {
           // where a ramp starts down into a cutting the ground is already cut
           // away (openCutMask) before a retaining wall is needed: a low
@@ -891,7 +895,7 @@ function buildWalls(elev, map, segs = elev.segs) {
           // (also up to a street-level ribbon overlapping the ramp's edge)
           const zs = surfaceZ(elev, mx, my, s.r, zr, 1.6);
           const zn = zs !== null ? zs : onFlatRoad(map, mx, my) ? gb : null;
-          if (zn !== null && zn > zr + 0.25 && Math.min(s.za + (s.zb - s.za) * t0, s.za + (s.zb - s.za) * t1) < -CUT_Z) {
+          if (zn !== null && zn > zr + 0.25 && dipped) {
             elev.skirts.push({
               ax: s.ax + s.ux * s.len * t0 + nx * off, ay: s.ay + s.uy * s.len * t0 + ny * off,
               bx: s.ax + s.ux * s.len * t1 + nx * off, by: s.ay + s.uy * s.len * t1 + ny * off,
@@ -926,6 +930,7 @@ function buildWalls(elev, map, segs = elev.segs) {
           kind: cut ? 'cut' : 'barrier', seg: s,
           low: !joined, fence: false, covered: s.covered,
         };
+        if (gb) piece.g = gb; // the ground beside, over the road's base (?terrain): the street level the wall closes against
         // an earth rampart of a heritage area (Vesting Bourtange, #1221) is a grass slope, not a viaduct: no crash barrier along its crown
         if (!cut && s.r && s.r.rampart) piece.low = false;
         // a crash barrier on a ramp that runs under the edge of a higher deck (a slip road leaving a viaduct, still inside its footprint for
@@ -938,7 +943,7 @@ function buildWalls(elev, map, segs = elev.segs) {
           // no fence where the other carriageway of the cutting continues beyond this wall
           piece.fence = !s.covered && !joined && !onFlatRoad(map, mx, my) &&
             ![1.5, 3.5, 6].some((d) => surfaceOf(elev, mx + nx * d, my + ny * d, s.r, zr, 3));
-          piece.top = s.covered ? roofTopAt(elev, mx, my, zr) : 0;
+          piece.top = s.covered ? roofTopAt(elev, mx, my, zr) : gb;
           if (!s.covered && joined) {
             // the way alongside lies higher (a slip road climbing out beside
             // it, overlapping the verge): the wall rises to its surface, drawn
@@ -1020,7 +1025,7 @@ function wallSide(w, z, veh = false) {
   // een perronrand (perrons.js): wie lager staat dan het perron min één stap blijft eronder, een voertuig al bij 0,3 m
   if (w.kind === 'perron') return perronWallSide(w, z, veh);
   // (a road in a cutting passes under the deck the embankment ends at)
-  if (w.kind === 'retain') return z < w.z - 1.2 && z > -2 ? -1 : 0;
+  if (w.kind === 'retain') return z < w.z - 1.2 && z > (w.g || 0) - 2 ? -1 : 0;
   if (w.parapet) return z > w.z - 0.6 && z < w.z + 3 ? 1 : 0;
   if (w.kind === 'cut') {
     // the trench wall holds whoever drives down on its floor, not a ramp

@@ -640,7 +640,7 @@ function copingBends(elev) {
   if (elev._copingBends) return elev._copingBends;
   const ends = new Map(), out = [];
   const strips = (elev.skirts || []).filter((w) => w.coping)
-    .concat(elev.walls.filter((w) => w.kind === 'cut' && w.coping && !w.parapet && Math.abs(w.top) < 0.05));
+    .concat(elev.walls.filter((w) => w.kind === 'cut' && w.coping && !w.parapet && Math.abs(w.top - (w.g || 0)) < 0.05));
   strips.forEach((w, i) => {
     const s = w.seg;
     for (const [px, py, qx, qy, ex, ey] of [[s.ax, s.ay, w.ax, w.ay, s.ux, s.uy], [s.bx, s.by, w.bx, w.by, -s.ux, -s.uy]]) {

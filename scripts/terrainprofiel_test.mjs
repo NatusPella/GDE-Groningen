@@ -146,6 +146,32 @@ const mk = () => {
   ok(Math.abs(map.groundHeightAt(30, 0, 0)) < 1e-9 || true, 'flag off: the flat query is used');
 }
 
+// ------------------------------------------------------------------ walls in absolute heights (#269: built over the ground beside them)
+{
+  // an embankment 1.5 m over its base along a cross slope (the ground rises 0.25 m per m to the north): on the north side the ground
+  // stands at the road's level (no barrier, nothing to fall off), on the south side it lies 1.5 m lower than the base, 3 m under the road (a barrier); where the ground stands higher still the wall is a cut
+  const { GameMap } = await import('../game/js/mapdata.js');
+  const cell = 5, nn = 80, values = [];
+  const slope = (y) => Math.max(-6, Math.min(6, 0.25 * y)) + 6;
+  for (let j = 0; j < nn; j++) for (let i = 0; i < nn; i++) values.push(slope(-200 + (j + 0.5) * cell));
+  const field = new T.TerrainField();
+  field.add('s', T.encodeTerrainRaster({ x0: -200, y0: -200, cell, w: nn, h: nn, values }));
+  const pts = [[-60, 0], [-30, 0], [0, 0], [30, 0], [60, 0]];
+  const mkMap = (on) => new GameMap({ meta: { bounds: [-200, -200, 200, 200] }, roads: [{ pts: pts.map((p) => p.slice()), z: pts.map(() => 1.5), cat: 'major', type: 'secondary', width: 8, lanes: 2, name: 'dijkweg' }], buildings: [], water: [], green: [], trees: [], terrain: field, terrainOn: on });
+  const on = mkMap(true), off = mkMap(false);
+  const side = (m, s) => m.elev.walls.filter((w) => w.kind === 'barrier' && Math.sign(w.ay) === s && w.low).length;
+  ok(side(off, 1) > 0 && side(off, -1) > 0, 'flag off: barriers on both sides of a raised road, as before', `${side(off, 1)}/${side(off, -1)}`);
+  ok(side(on, 1) === 0, 'over the terrain: no barrier on the side where the ground stands at the road', side(on, 1));
+  ok(side(on, -1) > 0, 'and a barrier on the side where the ground drops away', side(on, -1));
+  const z = on.groundHeightAt(0, 0, 8);
+  ok(Math.abs(z - (slope(0) + 1.5)) < 0.2, 'the embankment reads in absolute metres', z);
+  ok(!on.wallContact(0, 6.3, z), 'a car on the embankment can drive off to the high side', JSON.stringify(on.wallContact(0, 6.3, z)));
+  ok(!!on.wallContact(0, -6.3, z), 'and is held on the low side', JSON.stringify(on.wallContact(0, -6.3, z)));
+  ok(on.elev.walls.every((w) => Number.isFinite(w.z) && (w.g === undefined || Number.isFinite(w.g))), 'no NaN in the walls');
+  // a walker on the road deck is not walled in on the high side (the walking cells stay open)
+  ok(on.resolveWalls(0, 6.0, z, 0.4) === null && on.resolveWalls(0, -5.8, z, 0.4) !== null, 'a walker steps off on the high side');
+}
+
 // ------------------------------------------------------------------ rows and the tile world
 {
   const flatRoad = { pts: [[0, 0], [10, 0]], cat: 'normal', type: 'residential', width: 6, z: [0, 3] };
