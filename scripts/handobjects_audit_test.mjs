@@ -7,6 +7,7 @@ import fs from 'node:fs';
 const THREE = await import('three');
 const M = await import('../game/js/modularpeople.js');
 const P = await import('../game/js/models3d_people.js');
+const H = await import('../game/js/handprops.js');
 const S = await import('../game/js/streetlife3d.js');
 const W = await import('../game/js/models3d_weapons.js');
 const VERBOSE = process.argv.includes('--verbose');
@@ -66,7 +67,8 @@ function forearmDepth(m, side, pts) {
   }
   return worst;
 }
-const palmOf = (m, side) => M.modularHandPoint(m, side, V());
+// een hand die een voorwerp van handprops.js vasthoudt draait om het voorwerp (modularHandOnRod): de palm is dan pols + vingerrichting, niet de lijn langs de onderarm
+const palmOf = (m, side) => (m.userData.qHandGrip ? H.palmWorld({ handAxes: M.modularHandAxes, palm: M.HAND_PALM }, m, m.userData, side, V()) : M.modularHandPoint(m, side, V()));
 export function measure(m, obj, side) {
   const parts = partsOf(obj);
   const palm = palmOf(m, side), r = toParts(parts, palm);
