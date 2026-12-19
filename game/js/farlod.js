@@ -2,6 +2,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { applyInteriorCut } from './interiorcut3d.js';
 import { buildingLodStyle, ownBuildingModel } from './models3d_buildings.js';
 import { namedSilhouette } from './landmarks3d.js';
+import { geometryFromPlain } from './geoplain.js';
+import { runGeo, geoWorkerActive } from './geojobs.js';
+import { farTileSteps } from './workers/farmesh.js';
 import { perfOff } from './devflags.js';
 import { buildingLift, roadBaseAt } from './terrainlift.js';
 import { drawHub } from './multidraw3d.js';
@@ -302,148 +305,56 @@ function rgb8(hex) {
   return [Math.round(_c.r * 255), Math.round(_c.g * 255), Math.round(_c.b * 255)];
 }
 
-class Buf {
-  constructor(Type, cap = 1024) { this.a = new Type(cap); this.n = 0; }
-  reserve(k) {
-    if (this.n + k <= this.a.length) return;
-    let cap = this.a.length * 2;
-    while (cap < this.n + k) cap *= 2;
-    const b = new this.a.constructor(cap);
-    b.set(this.a.subarray(0, this.n));
-    this.a = b;
-  }
-  view() { return this.a.slice(0, this.n); }
+// The buffers of a tile come from workers/farmesh.js (pure: packed descriptors in, vertex/colour/index arrays out): in the geometry worker
+// when there is one, else in steps on this thread. Here stays what needs the game's rules, materials and textures: the building style
+// (models3d_buildings.js), the silhouettes of named models, colours, and wrapping the arrays in a BufferGeometry.
+const pushPoly = (P, geo, c) => {
+  const p = geo.attributes.position.array, ix = geo.index ? geo.index.array : null;
+  P.p.push(p); P.pn += p.length / 3;
+  if (ix) { P.i.push(ix); }
+  P.meta.push(p.length / 3, ix ? ix.length : -1, c[0], c[1], c[2]);
+};
+const newPolys = () => ({ p: [], pn: 0, i: [], meta: [] });
+function packPolys(P) {
+  if (!P.meta.length) return null;
+  const p = new Float32Array(P.pn * 3);
+  let o = 0;
+  for (const a of P.p) { p.set(a, o); o += a.length; }
+  let n = 0;
+  for (const a of P.i) n += a.length;
+  const ix = new Uint32Array(n);
+  o = 0;
+  for (const a of P.i) { ix.set(a, o); o += a.length; }
+  return { p, ix, meta: Float64Array.from(P.meta) };
+}
+function packJob(J) {
+  return {
+    b: J.b.length ? Float64Array.from(J.b) : null, ring: Float64Array.from(J.ring), sp: Float32Array.from(J.sp), sc: Float32Array.from(J.sc),
+    segs: J.segs.length ? Float64Array.from(J.segs) : null, green: packPolys(J.green), water: packPolys(J.water),
+  };
 }
 
-class MeshBuilder {
-  constructor(withCenter, withWall = false) {
-    this.pos = new Buf(Float32Array, 4096);
-    this.col = new Buf(Uint8Array, 4096);
-    this.idx = new Buf(Uint32Array, 4096);
-    this.ctr = withCenter ? new Buf(Float32Array, 4096) : null;
-    // buildings: the foot and the top of the wall this vertex belongs to, for the facade rhythm (farlod.js buildingMaterial, #463)
-    this.wall = withWall ? new Buf(Float32Array, 4096) : null;
-    // buildings: 1 = no dither band (a landmark: its detail mesh never fades, so its far copy keeps the hard switch on the ring)
-    this.hard = withWall ? new Buf(Uint8Array, 4096) : null;
-    this.hardNow = 0;
-  }
-  get vertCount() { return this.pos.n / 3; }
-  vert(x, y, z, c, cx, cy, wb, wt) {
-    this.pos.reserve(3); this.col.reserve(3);
-    const p = this.pos, k = this.col;
-    p.a[p.n++] = x; p.a[p.n++] = y; p.a[p.n++] = z;
-    k.a[k.n++] = c[0]; k.a[k.n++] = c[1]; k.a[k.n++] = c[2];
-    if (this.ctr) { this.ctr.reserve(2); this.ctr.a[this.ctr.n++] = cx; this.ctr.a[this.ctr.n++] = cy; }
-    if (this.wall) { this.wall.reserve(2); this.wall.a[this.wall.n++] = wb; this.wall.a[this.wall.n++] = wt; }
-    if (this.hard) { this.hard.reserve(1); this.hard.a[this.hard.n++] = this.hardNow; }
-  }
-  tri(a, b, c) {
-    this.idx.reserve(3);
-    const i = this.idx;
-    i.a[i.n++] = a; i.a[i.n++] = b; i.a[i.n++] = c;
-  }
-  build(normalUp) {
-    if (!this.idx.n) return null;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos.view(), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(this.col.view(), 3, true));
-    if (this.ctr) g.setAttribute('lodCenter', new THREE.BufferAttribute(this.ctr.view(), 2));
-    if (this.wall) g.setAttribute('lodWall', new THREE.BufferAttribute(this.wall.view(), 2));
-    if (this.hard) g.setAttribute('lodHard', new THREE.BufferAttribute(this.hard.view(), 1, true));
-    if (normalUp) {
-      const n = new Int8Array(this.vertCount * 3);
-      for (let i = 1; i < n.length; i += 3) n[i] = 127;
-      g.setAttribute('normal', new THREE.BufferAttribute(n, 3, true));
-    }
-    g.setIndex(new THREE.BufferAttribute(this.idx.view(), 1));
-    g.computeBoundingSphere();
-    return g;
-  }
-}
-
-function addBuilding(B, b, lift = 0) {
-  B.hardNow = ownBuildingModel(b) ? 1 : 0; // own model: its detail does not fade (scene3d.js addBuildingFade), no dither band for its copy either
+// A building as a packed descriptor (farmesh.js BSTRIDE): its style from the game's rules; a named model keeps its own silhouette here (landmarks3d.js)
+function describeBuilding(J, b, lift) {
+  const hard = ownBuildingModel(b) ? 1 : 0; // own model: its detail does not fade (scene3d.js addBuildingFade), no dither band for its copy either
   const s = buildingLodStyle(b);
   const ring = s.ring;
   const n = ring.length;
   if (n < 3) return;
-  // a named city model (cathedral, theatre, synagogue) keeps its own silhouette here (landmarks3d.js)
+  const cx = (b.bounds[0] + b.bounds[2]) / 2, cy = (b.bounds[1] + b.bounds[3]) / 2;
+  const y0 = (s.base || 0) + lift;
   const sil = namedSilhouette(b, ring);
-  if (sil) { addSilhouette(B, b, sil, (s.base || 0) + lift); return; }
-  let area2 = 0;
-  for (let i = 0; i < n; i++) {
-    const a = ring[i], c = ring[(i + 1) % n];
-    area2 += a[0] * c[1] - c[0] * a[1];
+  if (sil) {
+    const p = sil.attributes.position.array, c = sil.attributes.color.array;
+    const off = J.sp.length / 3;
+    for (let i = 0; i < p.length; i++) { J.sp.push(p[i]); J.sc.push(c[i]); }
+    J.b.push(1, p.length / 3, off, y0, 0, cx, cy, hard, 0, 0, 0, 0, 0, 0);
+    return;
   }
-  const pts = area2 > 0 ? ring.slice().reverse() : ring;
-  const cx = (b.bounds[0] + b.bounds[2]) / 2, cy = (b.bounds[1] + b.bounds[3]) / 2;
-  const wall = rgb8(s.wallHex), roof = rgb8(s.roofHex), y0 = (s.base || 0) + lift, h = y0 + s.depth;
-  const base = B.vertCount;
-  for (const [x, y] of pts) B.vert(x, y0, y, wall, cx, cy, y0, h);
-  for (const [x, y] of pts) B.vert(x, h, y, wall, cx, cy, y0, h);
-  for (const [x, y] of pts) B.vert(x, h, y, roof, cx, cy, y0, h);
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    B.tri(base + i, base + j, base + n + i);
-    B.tri(base + j, base + n + j, base + n + i);
-  }
-  const contour = pts.map(([x, y]) => new THREE.Vector2(x, y));
-  const tris = THREE.ShapeUtils.triangulateShape(contour, []);
-  const r0 = base + 2 * n;
-  for (const [a, b2, c] of tris) {
-    const ux = pts[b2][0] - pts[a][0], uz = pts[b2][1] - pts[a][1];
-    const vx = pts[c][0] - pts[a][0], vz = pts[c][1] - pts[a][1];
-    if (ux * vz - uz * vx < 0) B.tri(r0 + a, r0 + b2, r0 + c);
-    else B.tri(r0 + a, r0 + c, r0 + b2);
-  }
-}
-
-// The silhouette geometry (non-indexed, linear vertex colours as 0-255) into the far layer's builder; the wall
-// band for the facade rhythm is the whole height of the model.
-function addSilhouette(B, b, g, y0) {
-  const p = g.attributes.position.array, c = g.attributes.color.array;
-  const cx = (b.bounds[0] + b.bounds[2]) / 2, cy = (b.bounds[1] + b.bounds[3]) / 2;
-  let top = y0;
-  for (let i = 1; i < p.length; i += 3) top = Math.max(top, p[i] + y0);
-  const base = B.vertCount, col = [0, 0, 0];
-  for (let i = 0; i < p.length; i += 3) {
-    col[0] = c[i]; col[1] = c[i + 1]; col[2] = c[i + 2];
-    B.vert(p[i], p[i + 1] + y0, p[i + 2], col, cx, cy, y0, top);
-  }
-  // the model is drawn double-sided up close (its windings are not all outward): both faces here too
-  for (let i = 0; i < p.length / 3; i += 3) { B.tri(base + i, base + i + 1, base + i + 2); B.tri(base + i, base + i + 2, base + i + 1); }
-}
-
-// za/zb: height of a raised ring road (the far view keeps its viaducts up;
-// sunken sections stay at street level, where the ground covers them anyway)
-// bump: a bridge deck lies a hair above the water (WATER_Y = 0), like the
-// detail road at 0.03; the water surface is drawn after the opaque road, so a
-// deck at exactly 0 is covered by it and the bridge looks transparent (#919)
-function addSegment(B, ax, ay, bx, by, half, c, za = 0, zb = 0, bump = 0) {
-  const dx = bx - ax, dy = by - ay;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len * half, ny = dx / len * half;
-  const i = B.vertCount;
-  const ya = Math.max(0, za) + bump, yb = Math.max(0, zb) + bump;
-  B.vert(ax + nx, ya, ay + ny, c);
-  B.vert(ax - nx, ya, ay - ny, c);
-  B.vert(bx + nx, yb, by + ny, c);
-  B.vert(bx - nx, yb, by - ny, c);
-  B.tri(i, i + 2, i + 1);
-  B.tri(i + 1, i + 2, i + 3);
-}
-
-function addPolyGeometry(B, geo, c) {
-  const p = geo.attributes.position.array;
-  const base = B.vertCount;
-  for (let i = 0; i < p.length; i += 3) B.vert(p[i], 0, p[i + 2], c);
-  const index = geo.index;
-  if (index) {
-    const ix = index.array;
-    for (let i = 0; i < ix.length; i += 3) B.tri(base + ix[i], base + ix[i + 1], base + ix[i + 2]);
-  } else {
-    for (let i = 0; i < p.length / 3; i += 3) B.tri(base + i, base + i + 1, base + i + 2);
-  }
+  const wall = rgb8(s.wallHex), roof = rgb8(s.roofHex);
+  const off = J.ring.length;
+  for (let i = 0; i < n; i++) J.ring.push(ring[i][0], ring[i][1]);
+  J.b.push(0, n, off, y0, y0 + s.depth, cx, cy, hard, wall[0], wall[1], wall[2], roof[0], roof[1], roof[2]);
 }
 
 // (#524) De verre laag leest de rasters in plaats van de hele kaartarrays: zo blijft
@@ -579,8 +490,7 @@ export function createFarLOD(scene, map, opts) {
 
   function startJob(t) {
     t.job = {
-      phase: 0, i: 0,
-      bld: new MeshBuilder(true, true), green: new MeshBuilder(false), path: new MeshBuilder(false), road: new MeshBuilder(false), water: new MeshBuilder(false),
+      phase: 0, i: 0, b: [], ring: [], sp: [], sc: [], segs: [], green: newPolys(), water: newPolys(), wait: false, res: null, gen: null,
     };
     queue.push(t);
   }
@@ -595,7 +505,7 @@ export function createFarLOD(scene, map, opts) {
         if (J.i >= t.buildings.length) { J.phase = 1; J.i = 0; continue; }
         const b = t.buildings[J.i++];
         // (?terrain, #269: what stands on the relief rides up with it, terrainlift.js)
-        addBuilding(J.bld, b, map.terrainOn ? buildingLift(map, b) : 0);
+        describeBuilding(J, b, map.terrainOn ? buildingLift(map, b) : 0);
       } else if (J.phase === 1) {
         if (J.i >= t.segs.length) { J.phase = 2; J.i = 0; continue; }
         for (let n = 0; n < 16 && J.i < t.segs.length; n++, J.i += 2) {
@@ -615,32 +525,44 @@ export function createFarLOD(scene, map, opts) {
           // (#919) een vlakke brug in de verte ligt op 0 terwijl het water ook op 0 ligt:
           // het water wordt daarna getekend en dekt het dek af, dus de brug lijkt doorzichtig.
           // Het detail-dek ligt op 0,03; de verre brug krijgt dezelfde lift.
-          addSegment(car ? J.road : J.path, a[0], a[1], c[0], c[1], half, col, za, zb, r.bridge ? 0.05 : 0);
+          J.segs.push(a[0], a[1], c[0], c[1], half, col[0], col[1], col[2], za, zb, r.bridge ? 0.05 : 0, car ? 1 : 0);
         }
       } else if (J.phase === 2) {
         if (J.i >= t.green.length) { J.phase = 3; J.i = 0; continue; }
         const g = t.green[J.i++];
-        addPolyGeometry(J.green, flatGeometry(g), greenOf(g));
+        pushPoly(J.green, flatGeometry(g), greenOf(g));
       } else if (J.phase === 3) {
         if (!t.water || J.i >= t.water.length) { J.phase = 4; continue; }
-        addPolyGeometry(J.water, flatGeometry(t.water[J.i++]), WATER_FLAT);
-      } else {
-        finishJob(t);
+        pushPoly(J.water, flatGeometry(t.water[J.i++]), WATER_FLAT);
+      } else if (J.phase === 4) {
+        // the buffers: in the geometry worker (the tile waits there, the loop goes on with the next tile) or, without one or with
+        // ?perfoff=werkerbouw, in steps on this thread inside the same deadline as before
+        const input = packJob(J);
+        J.b = J.ring = J.sp = J.sc = J.segs = J.green = J.water = null;
+        if (geoWorkerActive() && !perfOff('werkerbouw')) {
+          J.wait = true; J.phase = 5;
+          runGeo('farTile', input, (res) => { if (t.job === J) { J.res = res; J.wait = false; } }, Math.max(0, 1 - (t.dist || 0) / 800));
+        } else { J.gen = farTileSteps(input); J.phase = 6; }
+      } else if (J.phase === 5) {
+        if (!J.res) return false;
+        finishJob(t, J.res);
         return true;
+      } else {
+        const r = J.gen.next();
+        if (r.done) { finishJob(t, r.value.result); return true; }
       }
     }
   }
 
-  function finishJob(t) {
-    const J = t.job;
+  function finishJob(t, res) {
     t.job = null;
     // (#921) pas nu de oude mesh weghalen: de nieuwe is compleet, dus de tegel
     // valt geen frame weg tijdens de herbouw na een tegel-add/drop
     if (t.oldMeshes) { dropMeshes(t.oldMeshes); t.oldMeshes = null; }
     t.meshes = [];
     t.pooled = !perfOff('pool');
-    for (const [name, B] of [['building', J.bld], ['green', J.green], ['path', J.path], ['road', J.road], ['water', J.water]]) {
-      const geo = B.build(name !== 'building');
+    for (const name of ['building', 'green', 'path', 'road', 'water']) {
+      const geo = geometryFromPlain(res[name]);
       if (!geo) continue;
       const mat = MATS[t.stream && name === 'green' ? 'greenNear' : t.stream && name === 'water' ? 'waterStream' : name];
       if (t.pooled) {
@@ -838,8 +760,11 @@ export function createFarLOD(scene, map, opts) {
     // prefetch meer tegels in de wachtrij, dan duurt het vullen langer in plaats
     // van dat een frame duurder wordt. De basisindex-herbouw hierboven heeft al
     // een deel van hetzelfde budget gebruikt.
-    while (queue.length && performance.now() < deadline) {
-      if (stepJob(queue[0], deadline)) queue.shift();
+    for (let qi = 0; qi < queue.length && performance.now() < deadline;) {
+      const t = queue[qi];
+      if (stepJob(t, deadline)) queue.splice(qi, 1);
+      else if (t.job && t.job.wait) qi++; // waits for the worker: on to the next tile
+      else break; // the deadline
     }
     stats.queued = queue.length;
     stats.lastBuildMs = performance.now() - t0;

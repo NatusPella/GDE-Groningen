@@ -1367,3 +1367,11 @@ Laden (#1604 punt 39): de reset bij een lading van gesprekken, radio en treinrei
 - **Boerderij en werktuig bij een hostwissel (#1474, #1476).** De momentopname heeft een veld `boer` met wat aan welke trekker hangt (werktuig, aftakas, hef, lading) en de plek van losse werktuigen. De nieuwe host zet het terug voor wat van zijn eigen boerderij is; van een ander (bezit per speler) komt niets mee en er ontstaat nooit iets uit niets. Een oude host stuurt het veld niet: dan blijft alles zoals voorheen.
 
 **E-routes van een gast: uitstappen wint (#1460).** Een gast zit nooit in een voertuig van zijn eigen wereld (`p.inVehicle` blijft leeg); het voertuig staat bij de gastheer en komt als `world.coopInVoertuig` uit het snapshot. `gastinteractie.js` is de tabel: per E-route (winkel, horeca, loket, wedstrijd, bijbaan, opdracht, drop, activiteit, uitstappen, instappen) de staten waarin hij mag (te voet, fiets, auto, boot, heli, passagier, trein) en de prioriteit; `coopgastlokaal.js` vraagt de tabel vóór elke route. In een voertuig staat alleen uitstappen open, plus een wedstrijd die vanuit een voertuig begint (haak `vanuitVoertuig`: heli, regatta, ringrace, alleen voor wie het stuur heeft) en een bijbaanactie als de gastheer publiceert dat er iets te helpen is. Test: `scripts/gastinteractie_test.mjs`.
+
+## Workers en tegelvoorbereiding (v0.77, #1460)
+
+- **Eigenaar:** de wereld, maar het werk is lokaal per speler. Elke speler (host en gast) laat zijn eigen decoderworkers zijn eigen tegels uitpakken en voorbereiden (`workers/tileprep.js`: rijdozen en watertweelingen); gasten delen hetzelfde streamingpad als de host en er gaat niets over het net.
+- **Gast:** ziet dezelfde wereld; een tegel met of zonder voorbereiding geeft dezelfde gebouwen, wegen en water (`scripts/tileprep_world_test.mjs`).
+- **Beloning en voortgang:** geen.
+- **Wegvallen of later aansluiten:** een gestorven of stille worker geeft een terugval naar de hoofdthread (`workers/pool.js`, `makeWorkerDecoder`); `?perfoff=werkerbouw` laat de voorbereiding op de hoofdthread (A/B).
+- **Dekking:** `workerpool_test`, `frameslicer_test`, `tileprep_test`, `tileprep_world_test`.

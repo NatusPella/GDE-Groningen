@@ -17,6 +17,8 @@ import { decodeBlob, tileIndexOf, tileKey, tileOrigin, tileIndexX, tileIndexY, t
 import { serialQueue } from './decodequeue.js';
 import { hitchlog } from './hitchlog.js';
 import { createPartFlow } from './tileparts.js';
+import { noteWorker, workerSource } from './workers/workerstats.js';
+import { createPool } from './workers/pool.js';
 
 // #582: a hanging tile fetch or a dead decoder worker must never freeze the
 // world or leave the four load slots taken. Every bound is in milliseconds and
@@ -506,123 +508,75 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
   const skip = Array.isArray(opts.skip) ? opts.skip : null; // section types the worker does not decode (and so does not clone back)
   const timeoutMs = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : WORKER_TIMEOUT_MS;
   const fallback = typeof opts.fallback === 'function' ? opts.fallback : (bytes) => decodeCompressed(bytes, aside, skip);
-  const pool = []; // { w, dood }; a dead worker is gone from this list
-  const open = new Map(); // id -> { resolve, reject, timer, rec, bron }
+  const ctlOf = new Map(); // id -> the pool's settle handle of a task whose parts are still on their way
+  let pool = null;
   const flow = opts.parts ? createPartFlow({
     now: () => performance.now(),
     onTile: (id, tile) => {
-      const j = open.get(id);
-      if (!j) return;
-      clearTimeout(j.timer);
-      open.delete(id);
-      sterfgevallen = 0;
-      j.resolve(tile);
+      const c = ctlOf.get(id);
+      if (!c) return;
+      ctlOf.delete(id);
+      c.settle(true, tile);
     },
   }) : null;
-  let next = 1, rr = 0, gestopt = false;
-  // #763: een worker die zijn script niet kan laden (404, CSP, ontbrekend
-  // bestand, antivirus) sterft meteen na elk nieuw leven. Zonder rem herstart
-  // de pool eindeloos: elke onerror maakt een nieuwe Worker en de waarschuwing
-  // "pool leeg" komt nooit. Na een paar sterfgevallen zonder geslaagde decode
-  // maken we geen nieuwe worker meer (de pool blijft leeg: alles gaat naar de
-  // hoofdthread) en waarschuwen we één keer. Een geslaagde decode zet de teller
-  // terug, zodat een eenmalige storing de pool niet voorgoed uitzet.
-  const MAX_RESTARTS = 3;
-  let sterfgevallen = 0, leegGemeld = false;
-
-  // #651: één tegel tegelijk op de hoofdthread, met een yield ertussen
-  const hoofdthread = serialQueue((bytes) => fallback(bytes, aside));
-  const maak = () => {
-    const rec = { w: null, dood: false };
-    rec.w = new Worker(url, { type: 'module' });
-    rec.w.onmessage = (e) => {
-      const { id, tile, error } = (e && e.data) || {};
-      const j = open.get(id);
-      if (!j || j.rec !== rec) {
-        // nobody waits for this tile any more: the worker need not keep its parts
-        if (flow && e && e.data && e.data.head) { flow.forget(id); try { rec.w.postMessage({ id, drop: true }); } catch (err) { rec.gone = true; /* worker weg */ } }
-        return;
-      }
-      if (flow && flow.message(id, e.data)) return; // a head or a part: the flow resolves the job when the tile is whole
-      clearTimeout(j.timer);
-      open.delete(id);
-      if (error) j.reject(new Error(error));
-      else { sterfgevallen = 0; j.resolve(tile); }
-    };
-    rec.w.onmessageerror = () => sterf(rec, 'tile worker message error');
-    rec.w.onerror = (e) => sterf(rec, (e && e.message) || 'tile worker error');
-    return rec;
-  };
-  // De taken die aan deze worker hingen gaan naar de hoofdthread (de bytes zijn
-  // hier nog niet overgedragen: `bron` is de originele buffer), de dode worker
-  // gaat weg en er komt zo mogelijk een nieuwe voor in de plaats. `bron` in de
-  // open-tabel is precies daarvoor: na postMessage is de kopie overgedragen.
-  function sterf(rec, reden) {
-    if (rec.dood || gestopt) return;
-    rec.dood = true;
-    for (const [id, j] of [...open]) {
-      if (j.rec !== rec) continue;
-      clearTimeout(j.timer);
-      open.delete(id);
-      if (flow) flow.forget(id);
-      hoofdthread(j.bron).then(j.resolve, j.reject);
-    }
-    try { if (rec.w && typeof rec.w.terminate === 'function') rec.w.terminate(); } catch (e) { /* already gone */ }
-    const k = pool.indexOf(rec);
-    if (k >= 0) pool.splice(k, 1);
-    if (sterfgevallen++ < MAX_RESTARTS) {
-      try { pool.push(maak()); } catch (e) { /* no new worker: the pool stays smaller (or empty) */ }
-    }
-    if (!pool.length && !leegGemeld) {
-      leegGemeld = true;
-      console.warn(`tegel-decoder: ${reden}; decoderen gebeurt nu op de hoofdthread`);
-    }
-  }
-  try { for (let k = 0; k < aantal; k++) pool.push(maak()); }
-  catch (e) { for (const rec of pool) { rec.dood = true; try { rec.w.terminate && rec.w.terminate(); } catch (er) { /* already gone */ } } return null; }
+  // The worker pool (workers/pool.js) does the rest: round robin, a time-out per tile that kills a silent worker, restarts after
+  // a death (up to 3 without a success in between, #763), and the fallback. #651: one tile at a time on the main thread, with a
+  // macrotask in between (the pool's fallback queue). The bytes went over as a transferable copy; `orig` is what the main thread
+  // decodes when its worker died.
+  const forget = (id) => { ctlOf.delete(id); if (flow) flow.forget(id); };
+  try {
+    pool = createPool({
+      protocol: 'flat',
+      size: aantal,
+      openPerWorker: 1e9, // the decoder never held tiles back: the store limits the loads (four at a time)
+      maxQueue: 1e9,
+      factory: () => new Worker(url, { type: 'module' }),
+      fallback: (kind, bytes) => fallback(bytes, aside),
+      timeoutMs,
+      maxRestarts: 3,
+      onFallback: (task) => forget(task.id),
+      // nobody waits for this tile any more: the worker need not keep its parts
+      onStray: (msg, reply) => { if (msg && msg.head) { if (flow) flow.forget(msg.id); reply({ id: msg.id, drop: true }); } },
+      onEmpty: (reason) => console.warn(`tegel-decoder: ${reason}; decoderen gebeurt nu op de hoofdthread`),
+    });
+  } catch (e) { pool = null; }
+  if (!pool || !pool.workerCount) { if (pool) pool.terminate(); return null; }
+  workerSource('tileDecoder', () => pool.stats);
 
   const decode = (bytes, meta = null, entry = null) => new Promise((resolve, reject) => {
-    if (gestopt) { reject(Object.assign(new Error('tile worker stopped'), { cancelled: true })); return; }
-    const levend = pool.filter((rec) => !rec.dood);
-    if (!levend.length) { hoofdthread(bytes).then(resolve, reject); return; }
-    const rec = levend[rr++ % levend.length];
-    const id = next++;
     const copy = bytes.slice();
     // #749: ook het decoder-werk krijgt tijdens de boot een ruime, begrensde tijd
-    const timer = setTimeout(() => {
-      const j = open.get(id);
-      if (!j) return;
-      open.delete(id);
-      if (flow) flow.forget(id);
-      sterf(rec, 'tile worker timeout'); // the worker's other jobs also go to the main thread
-      hoofdthread(bytes).then(resolve, reject);
-    }, grens(timeoutMs, BOOT_WORKER_FACTOR));
-    open.set(id, { resolve, reject, timer, rec, bron: bytes });
-    if (flow) flow.expect(id, { post: (m) => rec.w.postMessage(m), prio: entry ? () => entry.priority : null });
-    try { rec.w.postMessage(flow ? { id, bytes: copy, aside, skip, parts: true } : { id, bytes: copy, aside, skip }, [copy.buffer]); }
-    catch (e) {
-      clearTimeout(timer);
-      open.delete(id);
-      if (flow) flow.forget(id);
-      sterf(rec, 'tile worker postMessage');
-      hoofdthread(bytes).then(resolve, reject);
-    }
+    const msg = flow ? { bytes: copy, aside, skip, parts: true, prep: decode.prep === true } : { bytes: copy, aside, skip, prep: decode.prep === true };
+    pool.submit('decode', msg, {
+      transfer: [copy.buffer],
+      orig: bytes,
+      timeoutMs: grens(timeoutMs, BOOT_WORKER_FACTOR),
+      prepare: (id) => { if (flow) flow.expect(id, { post: (m) => { if (!pool.post(id, m)) throw new Error('worker weg'); }, prio: entry ? () => entry.priority : null }); },
+      intercept: (m, ctl) => {
+        ctlOf.set(m.id, ctl);
+        if (m.ms !== undefined) { noteWorker('tileDecode', m.ms, 0); if (m.prepMs) noteWorker('tilePrep', m.prepMs); }
+        if (flow && flow.message(m.id, m)) return true; // a head or a part: the flow settles the job when the tile is whole
+        ctlOf.delete(m.id);
+        if (m.error) ctl.settle(false, new Error(m.error));
+        else ctl.settle(true, m.tile);
+        return true;
+      },
+    }, (err, tile) => {
+      if (flow) { /* a settled job leaves nothing in the flow */ }
+      if (err) {
+        if (err.code === 'STOPPED') reject(Object.assign(new Error('tile worker stopped'), { cancelled: true }));
+        else reject(err);
+      } else resolve(tile);
+    });
   });
   decode.terminate = () => {
-    if (gestopt) return;
-    gestopt = true;
-    for (const [id, j] of [...open]) { clearTimeout(j.timer); open.delete(id); if (flow) flow.forget(id); j.reject(Object.assign(new Error('tile worker stopped'), { cancelled: true })); }
-    for (const rec of pool.splice(0)) { rec.dood = true; try { if (rec.w && rec.w.terminate) rec.w.terminate(); } catch (e) { /* already gone */ } }
+    for (const id of [...ctlOf.keys()]) forget(id);
+    pool.terminate();
   };
   // once a frame (TileWorld.follow): pull the next parts within `allowMs`; gives the estimated ms of what arrived since the last call
   decode.pump = (allowMs, rowsWaiting = false) => (flow ? flow.pump(allowMs, rowsWaiting) : 0);
   decode.flow = flow;
+  decode.prep = false;
+  if (flow) workerSource('tileParts', () => flow.stats);
   return decode;
 }
-
-
-
-
-
-
-

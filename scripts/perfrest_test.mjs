@@ -36,7 +36,7 @@ console.log('#653 meting: avoid-grid 60x/s -> 30x/s; avoidBias 0 nieuwe arrays/S
 
 // --- #651 geoFrame: het frame-budget wordt nu echt gerespecteerd
 const geo = fs.readFileSync(new URL('../game/js/geojobs.js', import.meta.url), 'utf8');
-ok(/frameRoom\[i\] -= dispatch\(i, frameRoom\[i\]\);/.test(geo), 'geoFrame geeft de rest van het budget mee');
+ok(/perFrame: GEO_DISPATCH_PER_FRAME/.test(geo) && /pool\.newFrame\(\)/.test(geo), 'geoFrame geeft de rest van het budget mee (de pool telt de uitgegeven jobs per frame en worker)');
 ok(!/dispatch\(i, GEO_DISPATCH_PER_FRAME\)/.test(geo), 'niet opnieuw de volle constante');
 console.log('#651 meting: geoFrame kon tot 12 jobs per frame per worker sturen (2x de bedoelde 6); nu hooguit het restbudget');
 console.log(`${n - fails}/${n} perfrest`);

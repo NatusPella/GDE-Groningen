@@ -2,6 +2,8 @@
 // oscillators, RBJ biquads, envelopes) the first time it is needed, then
 // cached per AudioContext. Beds are rendered as seamless loops.
 
+import { createPool } from '../workers/pool.js';
+
 const TAU = Math.PI * 2;
 
 export function mulberry(seed) {
@@ -799,7 +801,7 @@ export function renderData(name, ctxRate) {
 export function createBank(ctx, { sync = false } = {}) {
   const cache = new Map();
   const pending = new Set();
-  let worker = null;
+  let pool = null;
   const store = (name, sr, chs) => {
     const buf = ctx.createBuffer(chs.length, chs[0].length, sr);
     chs.forEach((d, i) => buf.getChannelData(i).set(d));
@@ -809,24 +811,28 @@ export function createBank(ctx, { sync = false } = {}) {
     try { buf.__sfx = name; } catch (e) { /* geen naam, geen ramp */ }
     cache.set(name, buf);
   };
+  // The renderer runs on the generic worker pool (workers/pool.js): one worker, no time-out (a long sample is not a hang), and when
+  // the worker dies what was asked is rendered here (the pool's fallback) and later requests render here at once, as before.
   if (!sync && typeof Worker !== 'undefined') {
     try {
-      worker = new Worker(new URL('./dspworker.js', import.meta.url), { type: 'module' });
-      worker.onmessage = (e) => {
-        const { name, sr, chs } = e.data;
-        pending.delete(name);
-        if (chs) store(name, sr, chs);
-      };
-      worker.onerror = () => { worker = null; pending.clear(); };
+      pool = createPool({
+        factory: () => new Worker(new URL('./dspworker.js', import.meta.url), { type: 'module' }),
+        fallback: (kind, d) => { const r = renderData(d.name, d.rate); return r ? { name: d.name, sr: r.sr, chs: r.chs } : { name: d.name }; },
+        size: 1, openPerWorker: 1e9, maxQueue: 1e9, timeoutMs: Infinity, fatal: true,
+      });
+      if (!pool.workerCount) { pool.terminate(); pool = null; }
     } catch (e) {
-      worker = null;
+      pool = null;
     }
   }
   const request = (name) => {
     if (cache.has(name) || pending.has(name) || !S[name]) return;
-    if (worker) {
+    if (pool && !pool.failed) {
       pending.add(name);
-      worker.postMessage({ name, rate: ctx.sampleRate });
+      pool.run('render', { name, rate: ctx.sampleRate }).then((r) => {
+        pending.delete(name);
+        if (r && r.chs) store(name, r.sr, r.chs);
+      }, () => { pending.delete(name); });
     } else {
       const r = renderData(name, ctx.sampleRate);
       store(name, r.sr, r.chs);
@@ -838,7 +844,7 @@ export function createBank(ctx, { sync = false } = {}) {
     pending() { return pending.size; },
     size() { return cache.size; },
     has(name) { return cache.has(name); },
-    close() { if (worker) worker.terminate(); worker = null; },
+    close() { if (pool) pool.terminate(); pool = null; },
   };
 }
 

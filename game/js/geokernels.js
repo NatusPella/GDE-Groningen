@@ -10,6 +10,7 @@ import { structureArrays, overpassDeckArrays, structureTransfer } from './roadst
 import { shoreParts } from './quaywalls.js';
 import { adoptSideSpans } from './movablebridges.js';
 import { gridItems } from './spatialgrid.js';
+import { farTile } from './workers/farmesh.js';
 
 // Geometry jobs that run in the geometry worker (geoworker.js) or, as a
 // fallback, on the main thread (geojobs.js): data in, typed arrays out. Only
@@ -151,6 +152,6 @@ function terrain({ bounds, water }) {
   return { result: T, transfer: [T.positions.buffer, T.normals.buffer, ...T.tiles.map((t) => t.index.buffer)] };
 }
 
-export const KERNELS = { cityMerge, roadPreload, roadInit, roadGeo, shoreInit, shore, terrain };
+export const KERNELS = { farTile, cityMerge, roadPreload, roadInit, roadGeo, shoreInit, shore, terrain };
 registerKernels(KERNELS);
 export { geometryFromPlain };

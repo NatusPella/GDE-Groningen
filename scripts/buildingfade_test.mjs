@@ -56,7 +56,7 @@ const sc = fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'u
 ok(far.includes('${GLSL_FAR_FRAG}') && far.includes('vFarFade = (lodDist - (uLodDetailR - uLodBand)) / uLodBand;'), 'farlod.js: de kopie dooft met dezelfde t uit');
 ok(far.includes('if (uLodBand <= 0.0 || lodHard > 0.5 || lodDist <= uLodDetailR - uLodBand) gl_Position'), 'farlod.js: binnen de band ingeklapt, zonder band (of voor een landmark) de oude wissel');
 // een gebouw met een eigen model: zijn detail dithert niet (scene3d.js), dus zijn verre kopie houdt de harde wissel (anders een baksteencilinder door een lichte gevel)
-ok(sc.includes("if (!ownBuildingModel(b) && !perfOff('gebouwfade')) addBuildingFade(mesh, b);") && far.includes('B.hardNow = ownBuildingModel(b) ? 1 : 0;'), 'eigen model (landmark, marktgebouw, kit): geen band in beide lagen');
+ok(sc.includes("if (!ownBuildingModel(b) && !perfOff('gebouwfade')) addBuildingFade(mesh, b);") && far.includes('const hard = ownBuildingModel(b) ? 1 : 0;'), 'eigen model (landmark, marktgebouw, kit): geen band in beide lagen');
 ok(GLSL_DETAIL_FRAG.includes('bfBayer4') && GLSL_FAR_FRAG.includes('bfBayer4') && GLSL_BAYER.includes('+ 0.03125'), 'GLSL: dezelfde drempels met de halve stap als bayer4');
 ok(sc.includes('${GLSL_DETAIL_VERT}') && sc.includes('${GLSL_DETAIL_FRAG}') && sc.includes("g.setAttribute('lodC'"), 'scene3d.js: het detailgebouw dithert op zijn middelpunt');
 ok(GLSL_DETAIL_VERT.includes('(distance(lodC, uLodPlayer) - (uLodDetailR - uLodBand)) / uLodBand') && GLSL_DETAIL_FRAG.includes('>= 1.0 - vBldFade') && GLSL_FAR_FRAG.includes('< 1.0 - vFarFade'), 'GLSL: aanvullende drempels');
