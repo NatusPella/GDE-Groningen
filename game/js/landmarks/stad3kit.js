@@ -14,7 +14,7 @@ export const ringArea = (r) => { let s = 0; for (let i = 0; i < r.length; i++) {
 export const ccwRing = (r) => (ringArea(r) >= 0 ? r.slice() : r.slice().reverse());
 
 // keep the part of the ring where nx*x + nz*z <= c (Sutherland-Hodgman against one half-plane); the ring stays counter-clockwise
-export function clipRing(ring, nx, nz, c) {
+export function clipRing(ring, nx, nz, c, clean = true) {
   const out = [];
   const d = (p) => nx * p[0] + nz * p[1] - c;
   for (let i = 0; i < ring.length; i++) {
@@ -27,7 +27,7 @@ export function clipRing(ring, nx, nz, c) {
   for (const p of out) { const l = res[res.length - 1]; if (!l || Math.hypot(l[0] - p[0], l[1] - p[1]) > 1e-4) res.push(p); }
   if (res.length > 1 && Math.hypot(res[0][0] - res[res.length - 1][0], res[0][1] - res[res.length - 1][1]) < 1e-4) res.pop();
   // a cut along an edge of the ring leaves a spike (out and back along the cut line, no area): collinear points go
-  for (let again = true; again && res.length > 3;) {
+  for (let again = clean; again && res.length > 3;) {
     again = false;
     for (let i = 0; i < res.length && res.length > 3; i++) {
       const a = res[(i + res.length - 1) % res.length], b = res[i], c = res[(i + 1) % res.length];
@@ -36,8 +36,62 @@ export function clipRing(ring, nx, nz, c) {
   }
   return res;
 }
-// the slice x0 <= x <= x1 of the ring
-export const sliceX = (ring, x0, x1) => clipRing(clipRing(ring, 1, 0, x1), -1, 0, -x0);
+// The slice x0 <= x <= x1 of the ring, as a LIST of simple rings (a concave outline can fall apart into several pieces inside a strip).
+// Sutherland-Hodgman against the two half-planes leaves the pieces joined by bridges along the cut lines (edges out and back); those
+// are cancelled here (opposite directed overlaps along a cut line), and the rest is relinked into loops.
+export function sliceX(ring, x0, x1) {
+  const clipped = clipRing(clipRing(ring, 1, 0, x1), -1, 0, -x0, false);
+  if (clipped.length < 3) return [];
+  const E = [];
+  for (let i = 0; i < clipped.length; i++) E.push([clipped[i], clipped[(i + 1) % clipped.length]]);
+  const keep = [];
+  const lines = [x0, x1];
+  const onLine = (e, c) => Math.abs(e[0][0] - c) < 1e-6 && Math.abs(e[1][0] - c) < 1e-6 && Math.abs(e[1][1] - e[0][1]) > 1e-9;
+  const rest = E.filter((e) => !lines.some((c) => onLine(e, c)));
+  keep.push(...rest);
+  for (const c of lines) {
+    const on = E.filter((e) => onLine(e, c));
+    if (!on.length) continue;
+    const zs = [...new Set(on.flatMap((e) => [e[0][1], e[1][1]]).map((v) => Math.round(v * 1e6) / 1e6))].sort((p, q) => p - q);
+    for (let i = 0; i + 1 < zs.length; i++) {
+      let net = 0;
+      const lo = zs[i], hi = zs[i + 1], mid = (lo + hi) / 2;
+      for (const e of on) { const a0 = Math.min(e[0][1], e[1][1]), a1 = Math.max(e[0][1], e[1][1]); if (mid > a0 && mid < a1) net += e[1][1] > e[0][1] ? 1 : -1; }
+      if (net > 0) keep.push([[c, lo], [c, hi]]);
+      else if (net < 0) keep.push([[c, hi], [c, lo]]);
+    }
+  }
+  // relink the directed edges into loops
+  const key = (p) => `${Math.round(p[0] * 1e4)},${Math.round(p[1] * 1e4)}`;
+  const from = new Map();
+  for (const e of keep) { const k = key(e[0]); if (!from.has(k)) from.set(k, []); from.get(k).push(e); }
+  const used = new Set(), out = [];
+  for (const e0 of keep) {
+    if (used.has(e0)) continue;
+    const loop = [e0[0]];
+    let e = e0;
+    for (let guard = 0; guard < keep.length + 2; guard++) {
+      used.add(e);
+      const nx = (from.get(key(e[1])) || []).find((q) => !used.has(q));
+      if (!nx) break;
+      if (nx === e0) break;
+      loop.push(nx[0]);
+      e = nx;
+      if (key(nx[1]) === key(e0[0])) break;
+    }
+    // drop collinear points and repeats
+    let r = loop.filter((p, i) => i === 0 || Math.hypot(p[0] - loop[i - 1][0], p[1] - loop[i - 1][1]) > 1e-4);
+    for (let again = true; again && r.length > 3;) {
+      again = false;
+      for (let i = 0; i < r.length && r.length > 3; i++) {
+        const A = r[(i + r.length - 1) % r.length], Bp = r[i], Cc = r[(i + 1) % r.length];
+        if (Math.abs((Bp[0] - A[0]) * (Cc[1] - A[1]) - (Bp[1] - A[1]) * (Cc[0] - A[0])) < 1e-6) { r.splice(i, 1); i--; again = true; }
+      }
+    }
+    if (r.length >= 3 && ringArea(r) > 3) out.push(r);
+  }
+  return out;
+}
 
 // miter offset of a counter-clockwise ring by d metres (positive grows); the miter is capped so a sharp corner cannot spike
 export function growRing(ring, d) {
@@ -89,16 +143,12 @@ export function prism(B, ring, y0, y1, color, g = G_PLAIN, vary = 0.04) {
 // [{ ring, x0, x1, h, hl, hr }]: hl/hr the heights of the neighbours (0 at the end of the building).
 export function slabs(ring, cuts, heights) {
   const xs = ring.map((p) => p[0]), X0 = Math.min(...xs) - 1, X1 = Math.max(...xs) + 1;
-  const edges = [X0, ...cuts, X1], out = [];
+  const edges = [X0, ...cuts, X1], out = [], byIdx = [];
   for (let i = 0; i < heights.length; i++) {
-    const r = sliceX(ring, edges[i], edges[i + 1]);
-    if (r.length < 3 || Math.abs(ringArea(r)) < 1) continue;
-    out.push({ ring: r, x0: edges[i], x1: edges[i + 1], h: heights[i], hl: i > 0 ? heights[i - 1] : 0, hr: i < heights.length - 1 ? heights[i + 1] : 0, nl: null, nr: null, idx: i });
+    byIdx[i] = sliceX(ring, edges[i], edges[i + 1]);
+    for (const r of byIdx[i]) out.push({ ring: r, x0: edges[i], x1: edges[i + 1], h: heights[i], hl: i > 0 ? heights[i - 1] : 0, hr: i < heights.length - 1 ? heights[i + 1] : 0, nl: byIdx[i - 1] || null, nr: null, idx: i });
   }
-  for (const s of out) {
-    s.nl = out.find((q) => q.idx === s.idx - 1)?.ring || null;
-    s.nr = out.find((q) => q.idx === s.idx + 1)?.ring || null;
-  }
+  for (const s of out) { s.nr = byIdx[s.idx + 1] && byIdx[s.idx + 1].length ? byIdx[s.idx + 1] : null; if (s.nl && !s.nl.length) s.nl = null; }
   return out;
 }
 
@@ -115,7 +165,7 @@ export function exposedWalls(s, y0 = 0) {
     // runs along the edge (a to b) where the neighbour is there; u of the frame runs from b back to a, so t = L - u
     const N = Math.max(2, Math.ceil(e.L / 0.5)), dir = [(e.b[0] - e.a[0]) / e.L, (e.b[1] - e.a[1]) / e.L], side = onL ? -0.05 : 0.05;
     let start = 0, cur = null;
-    const near = (k) => { const t = ((k + 0.5) / N) * e.L; return pointInRing(e.a[0] + dir[0] * t + side, e.a[1] + dir[1] * t, nb); };
+    const near = (k) => { const t = ((k + 0.5) / N) * e.L; return nb.some((q) => pointInRing(e.a[0] + dir[0] * t + side, e.a[1] + dir[1] * t, q)); };
     const flush = (k0, k1, shared) => {
       const t0 = (k0 / N) * e.L, t1 = (k1 / N) * e.L, u0 = e.L - t1;
       const F = { ...e.F, o: [e.F.o[0] + e.F.u[0] * u0, e.F.o[1], e.F.o[2] + e.F.u[2] * u0], len: t1 - t0 };

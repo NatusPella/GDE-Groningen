@@ -1,4 +1,5 @@
 import { WOONWARENHUIS, isWoonwarenhuis, hernoemWoonwarenhuis } from './woonwarenhuis.js';
+import { STAD3_PLACES } from './landmarks/stad3places.js';
 import { polygonBounds, closestPointOnSegment, pointInPolygon, isInWater } from './util.js';
 import { waterPolyAt, waterPolyIn } from './waterlevels.js';
 import { inPassage, clipWaysInBuildings } from './passages.js';
@@ -945,6 +946,8 @@ export function applyMapExtras(data, ex) {
     const n = eikea.pts.length;
     data.meta.landmarks.push({ name: WOONWARENHUIS, x: eikea.pts.reduce((a, q) => a + q[0], 0) / n, y: eikea.pts.reduce((a, q) => a + q[1], 0) / n, kind: 'store', buildingMatched: true });
   }
+  // the stad-3 office buildings (landmarks/stad3places.js, invented names): sights on the map, in fast travel and in the discovery set
+  for (const p of STAD3_PLACES) if (data.meta.landmarks && !data.meta.landmarks.some((l) => l.name === p.name)) data.meta.landmarks.push({ name: p.name, x: p.x, y: p.y, kind: p.kind, buildingMatched: true });
 }
 
 // The map from stad.json (the hand layer, docs/ARCHITECTUUR-STAD-NAAR-TEGELS.md): without the layers the OSM tile build
