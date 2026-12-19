@@ -25,6 +25,8 @@ Zonder deze stappen gebeurt er niets: de standaard is geen code, dus geen tellin
 4. Bekijk de teller op `https://<CODE>.goatcounter.com`. De eerste bezoeken verschijnen binnen een paar minuten.
 5. Stoppen: maak de variabele leeg (of verwijder hem) en deploy opnieuw. Alle oude bezoekers houden de oude bouw tot dan; wie de schakelaar uit had, werd nooit geteld.
 
+De lokale webzip (`desktop/release.sh --web`, ook `npm run release -- ... --web`) zet `GDE_COUNTER_CODE` standaard op `natuspella`, dezelfde code als de Pages-variabele, zodat die bouw net zo telt (alleen op een host die eindigt op `.github.io`, zie hierboven). Uitzetten voor één bouw: geef een lege waarde mee (`GDE_COUNTER_CODE= npm run release -- patch --web`). De desktop-app en Android tellen al via de apptelling; hun workflows bouwen geen webzip. `scripts/release_workflow_test.mjs` bewaakt de standaardwaarde.
+
 Lokaal proberen kan zonder echte dienst: `GDE_COUNTER_CODE=gde-test node web/build.mjs` en dan telt de bouw alleen op een host die eindigt op `.github.io`; op localhost gaat niets weg.
 
 ## Samen spelen

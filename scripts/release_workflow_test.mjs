@@ -72,7 +72,9 @@ ok(/release\/release_notes\.mjs/.test(sh) && /--log-uit=dist/.test(sh), 'release
 ok(!/short notes|korte notities met link/i.test(sh.replace(/^\s*#.*$/gm, '')), 'release.sh heeft geen "alleen een link"-terugval meer');
 
 // #1614: de webzip breekt de release niet halverwege; de marketingworkflow haalt het spel alleen weg na een bewuste keuze
-ok(/if ! npm run web:zip/.test(sh) && /WEBZIP=""/.test(sh), 'release.sh --web: een mislukte webzip stopt de release niet');
+ok(/if ! GDE_COUNTER_CODE="\$\{GDE_COUNTER_CODE-natuspella\}" npm run web:zip/.test(sh) && /WEBZIP=""/.test(sh), 'release.sh --web: een mislukte webzip stopt de release niet');
+// ADR 0055/0059: de lokale webzip telt standaard (natuspella, zoals de Pages-variabele); ${VAR-...} houdt een lege waarde leeg, dus uitzetten blijft kunnen
+ok(/GDE_COUNTER_CODE="\$\{GDE_COUNTER_CODE-natuspella\}"/.test(sh.replace(/^\s*#.*$/gm, '')), 'release.sh --web: GDE_COUNTER_CODE staat standaard op natuspella en is met een lege waarde uit te zetten');
 ok(/zonder_spel/.test(read('.github/workflows/pages.yml')) && (read('.github/workflows/pages.yml').match(/inputs\.zonder_spel == true/g) || []).length === 2, 'pages.yml (marketing) haalt /play/ alleen weg met een bewuste keuze op beide jobs');
 
 const kleineLog = '## [1.2.3] - 2026-01-01\n\nEen mooie versie met nieuwe dingen.\n\n### Nieuw\n\n- Eerste punt van de log.\n- Tweede punt van de log.\n\n## [1.2.2] - 2025-12-01\n\n- Oud punt.\n';

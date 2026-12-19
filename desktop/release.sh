@@ -161,7 +161,9 @@ if [ -n "$WEB" ]; then
   # #1614: de webzip is een extra en mag de release niet halverwege breken (geen zip-programma op Windows, itch.io-limiet,
   # ffmpeg weg): bij een fout meldt het script dat en gaat de release door; draai later `npm run web:zip`.
   WEBZIP="../GDE-Groningen-$VERSION-web.zip"
-  if ! npm run web:zip || [ ! -f "$WEBZIP" ]; then
+  # ADR 0055/0059 (docs/TELLING-29-11.md): de webzip telt net als de Pages-versie met de GoatCounter-code van het spel;
+  # standaard natuspella, een lege waarde (GDE_COUNTER_CODE= npm run release ...) zet de telling in deze bouw uit.
+  if ! GDE_COUNTER_CODE="${GDE_COUNTER_CODE-natuspella}" npm run web:zip || [ ! -f "$WEBZIP" ]; then
     echo "WAARSCHUWING: webzip mislukt; de release gaat door zonder. Draai later: cd desktop && npm run web:zip"
     WEBZIP=""
   fi
