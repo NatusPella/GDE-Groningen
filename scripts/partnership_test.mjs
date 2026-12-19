@@ -215,6 +215,7 @@ t('de kaartlaag Land, de voortgangsstrook en het overzicht: kleur per fase, wie 
   VW.claimCell(v, 3, A, 99);
   const st = LL.sharedStrip(w);
   assert.match(st.titel, /Ploegen 15\/16/); assert.match(st.regels[0], /Bezig: Jij 1/);
+  assert.match(st.regels.at(-1), /^(Juni|Juli|Augustus|Begin september): /, 'de zomerkalender geeft de klus van nu');
   const ov = LL.summaryLines(w);
   assert.match(ov[0], /Maatschap De Drie Akkers/); assert.ok(ov.some((r) => /Anna \(oprichter\): 100%/.test(r)));
   assert.match(LL.summaryLines({ farmSamen: { persoon: { stand: {} } } })[0], /geen maatschap/);

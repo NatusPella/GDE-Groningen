@@ -9,6 +9,7 @@ import { stadiumVan, STADIA } from './farmstatus.js';
 import * as VW from './fieldwork.js';
 import * as MS from './partnership.js';
 import { speelUren } from './farmmultiplayer.js';
+import { klussen, PERIOD_NAME, periodeVan } from './cropcalendar.js';
 
 // De kaartstatus van een gedeeld veld: dezelfde namen als farmstatus.STATUS, zodat kleur, letter en patroon vanzelf gelijk zijn.
 export function fieldStatusId(v, uren) {
@@ -36,6 +37,12 @@ export function sharedMapSpots(w) {
   return uit;
 }
 
+// De klus van de zomer voor een gewas op een veld, uit de zomerkalender (cropcalendar.js): "Augustus: Maaidorsen: het graan is droog genoeg." Dag van het boekjaar uit de speeltijd.
+export function seasonTip(v, uren) {
+  const dag = Math.floor(uren / 24), k = klussen(v.gewas, dag);
+  return k.length ? `${PERIOD_NAME[periodeVan(dag)]}: ${k[0].tip}` : '';
+}
+
 // De strook (HUD) voor het veld waar je bij staat of het laatste waar je aan werkte: { titel, voortgang 0..100, regels }.
 export function sharedStrip(w, key = null) {
   const f = w && w.farmSamen;
@@ -47,7 +54,7 @@ export function sharedStrip(w, key = null) {
   const huidig = wie.find((r) => r.af < VW.VAKKEN) || wie[wie.length - 1];
   const bezig = Object.entries(huidig.bezig).map(([l, n]) => `${nameOf(l)} ${n}`).join(', ');
   const bijdrage = Object.entries(VW.bijdragen(v)).map(([l, r]) => `${nameOf(l)} ${r.vakken}`).join(' · ');
-  return { key: v.key, titel: `${(perceelDef(v.perceel) || { naam: v.perceel }).naam}: ${huidig.naam} ${huidig.af}/${VW.VAKKEN}`, progress: Math.round(VW.progress(v) * 100), regels: [bezig ? `Bezig: ${bezig}` : 'Niemand bezig', bijdrage ? `Gedaan: ${bijdrage}` : 'Nog niets gedaan'], wie };
+  return { key: v.key, titel: `${(perceelDef(v.perceel) || { naam: v.perceel }).naam}: ${huidig.naam} ${huidig.af}/${VW.VAKKEN}`, progress: Math.round(VW.progress(v) * 100), regels: [bezig ? `Bezig: ${bezig}` : 'Niemand bezig', bijdrage ? `Gedaan: ${bijdrage}` : 'Nog niets gedaan', seasonTip(v, speelUren(w))].filter(Boolean), wie };
 }
 
 // Het Boerderij-overzicht van de maatschap, als regels voor het sessiebord of de telefoon (wie werkt waar, kas, verdeling, openstaande stemmingen).
