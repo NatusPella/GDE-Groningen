@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2325 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1578,7 +1578,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4489 | - |
+| scene3d.js | 4492 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
@@ -1616,6 +1616,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
 | settings.js | 562 | Player settings, persisted per browser. |
 | settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
+| sfeer3d.js | 377 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
+| sfeerdata.js | 213 | Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. |
+| sfeermodels.js | 408 | De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en bruggen op de... |
+| sfeerplan.js | 334 | De plaatsing van de sfeerlaag op de echte kaart (v077, docs/SFEER-ONTWERP.md): per plek een deterministische lijst zonder three. |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
 | sfx/ambience.js | 778 | Place-aware ambience: looping beds crossfaded by where/when the listener is, scheduled ambient events (birds, gulls, clinks, thunder), the Martinitoren caril... |
