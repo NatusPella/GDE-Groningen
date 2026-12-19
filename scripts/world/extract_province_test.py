@@ -27,6 +27,11 @@ def check(ok, msg):
         print("FAIL", msg)
 
 
+# opening hours: kept (also the kitchen's) without names or addresses
+row = X.opening_row({"shop": "bakery", "name": "Bakker", "opening_hours": "Mo-Sa 07:00-17:00", "phone": "+31 50 000 0000", "addr:street": "Straat"}, "node", 7, 53.2, 6.56)
+check(row["tags"] == {"opening_hours": "Mo-Sa 07:00-17:00", "shop": "bakery"}, "opening_row keeps the hours and the kind only: " + str(row))
+check(X.has_opening({"opening_hours:kitchen": "Mo-Su 17:00-21:00"}) and not X.has_opening({"shop": "bakery"}), "has_opening")
+
 # rings: two halves in any direction, a closed way, an open chain
 a, b, c, d = [0, 0], [0, 1], [1, 1], [1, 0]
 rings = X.join_rings([[a, b, c], [a, d, c]])
