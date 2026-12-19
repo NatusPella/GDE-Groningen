@@ -1,0 +1,19 @@
+//! gde-kernels: pure rekenkernen voor het spel (ADR 0076). Geen allocatie buiten de eigen arena,
+//! geen tijd, geen IO. Alle kernen gebruiken alleen f64-bewerkingen die IEEE-754 bit-exact voorschrijft
+//! (+ - * / sqrt, vergelijkingen), zodat de uitkomst gelijk is aan de JS-terugval (Samen spelen).
+#![allow(clippy::missing_safety_doc)]
+#![allow(clippy::too_many_arguments)]
+
+mod geom;
+mod gdt;
+mod grid;
+mod mem;
+mod path;
+
+/// Moet gelijk zijn aan GDE_WASM_ABI in game/js/wasm/loader.js (een test bewaakt dat).
+pub const ABI: u32 = 1;
+
+#[no_mangle]
+pub extern "C" fn gde_abi() -> u32 {
+    ABI
+}
