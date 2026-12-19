@@ -37,7 +37,7 @@ const src = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 
   ok(world.uiPaused === false, 'scherm weg: de pauze gaat eraf');
   ok(/world\.uiPaused = [^\n;]*loadHeld\(world\)/.test(src('phone.js')), 'phone.js refreshPause telt de laadhouder mee');
   const ls = src('loadscreen.js');
-  ok(/setLoadHold\(world, 'laadscherm', true\)/.test(ls) && /setLoadHold\(world, 'laadscherm', false\)/.test(ls), 'loadscreen.js zet en lost zijn houder');
+  ok(/houdPauze\(world, 'laadscherm', true\)/.test(ls) && /houdPauze\(world, 'laadscherm', false\)/.test(ls), 'loadscreen.js zet en lost zijn houder');
   const rr = src('reisrit.js');
   ok(/setLoadHold\(world, 'reisrit', true\)/.test(rr) && /setLoadHold\(world, 'reisrit', false\)/.test(rr), 'reisrit.js zet en lost zijn houder');
 }
@@ -80,10 +80,10 @@ ok(/loading: !!world\.cineJumpLoading \|\| loadHeld\(world\)/.test(src('main.js'
     const from = rc.indexOf('export async function ' + fn);
     const next = rc.indexOf('export ', from + 10);
     const body = from < 0 ? '' : rc.slice(from, next < 0 ? rc.length : next);
-    const on = body.indexOf(`setLoadHold(world, '${bron}', true)`), off = body.indexOf(`setLoadHold(world, '${bron}', false)`);
+    const on = body.indexOf(`houdPauze(world, '${bron}', true)`), off = body.indexOf(`houdPauze(world, '${bron}', false)`);
     ok(on >= 0 && off > on, `ringcheck.js ${fn} zet en lost de houder ${bron}`);
     ok(off > body.indexOf('finally') && body.includes('finally'), `ringcheck.js ${fn} lost de houder in finally, ook na een fout`);
-    ok(off >= 0 && off < body.lastIndexOf('world.uiPaused = keep.paused'), `ringcheck.js ${fn} lost de houder voor de vorige pauzestand terugkomt`);
+    // #1606: de houder onthoudt geen vorige pauzestand meer (houdPauze); phone.js refreshPause rekent uiPaused elke frame opnieuw uit
   }
   // de frame-lus nagebouwd met beide ritten na elkaar: de ene rit lost de andere niet
   const refreshPause = (world) => { world.uiPaused = loadHeld(world); };

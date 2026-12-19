@@ -97,7 +97,7 @@ for (const [naam, plan] of Object.entries({ nieuw: bootPlan(), opgeslagen: bootP
   ok(/fadeMs\(reduced\(\)\)/.test(ls) && /gv\.actie === 'door'/.test(ls), 'het scherm sluit op de actie van de poort, met de fade');
   // #1292: de laadhouder gaat pas na de fade los, niet aan het begin ervan
   const fin = ls.slice(ls.indexOf('const finish = () =>'), ls.indexOf('let tickGemeld'));
-  ok(/setTimeout\(\(\) => \{ el\.remove\(\); release\(\); \}, ms\)/.test(fin) && fin.indexOf("setLoadHold(world, 'laadscherm', false)") > fin.indexOf('const release'), 'de pauze gaat er pas af als de fade klaar is');
+  ok(/setTimeout\(\(\) => \{ el\.remove\(\); release\(\); \}, ms\)/.test(fin) && fin.indexOf("houdPauze(world, 'laadscherm', false)") > fin.indexOf('const release'), 'de pauze gaat er pas af als de fade klaar is');
   ok(/const release = \(\) => \{\s*if \(active\) return;/.test(fin), 'een nieuw laadscherm tijdens de fade houdt zijn pauze');
   ok(/ls-bar[\s\S]*ls-step/.test(ls.slice(ls.indexOf('class="ls-prog"'))), 'de statusregel staat onder de balk');
   ok(fs.existsSync(new URL('../game/js/loadskip.js', import.meta.url)) === false, 'loadskip.js (Verder-prompt) is weg');
