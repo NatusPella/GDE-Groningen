@@ -1126,7 +1126,7 @@ function resolveDeadlocks(v, dt, world, follow, lightV) {
 // A human driver (host or guest) cuts in, comes at us on our side of the road or skims past (trafficreact.js, #1315):
 // a horn after a short reaction time, an angry gesture from behind the wheel (scene3d.js draws it), and towards a
 // wrong-way driver a swerve to the kerb. Braking for the car in the lane is followSpeedLimit's job already.
-const trafficReactStats = { snijden: 0, spookrijder: 0, rakelings: 0 };
+const trafficReactStats = { snijden: 0, spookrijder: 0, rakelings: 0, voorrang: 0 };
 function reactToHumanDrivers(v, world) {
   const ds = drivenVehicles(world);
   if (!ds.length || v.isPolice || v.isBus || v.isBike) return;
@@ -1141,6 +1141,7 @@ function reactToHumanDrivers(v, world) {
     if (r.honk) { v.reactHornAt = now + 0.35; v.reactHornUntil = now + 0.35 + r.honk; }
     if (r.gesture) { v.gestureFrom = now + 0.3; v.gestureUntil = now + 0.3 + r.gesture; }
     if (r.swerve) { v.laneMode = 'yield'; v.laneModeUntil = now + r.swerve; v.yieldHard = false; v.yieldSoft = false; }
+    if (r.stop) { v.laneMode = 'yield'; v.laneModeUntil = now + r.stop; v.yieldHard = true; v.yieldSoft = false; }   // #1315: voorrang genomen, even stilstaan
     if (r.line) {
       if (lineAudience(v, ds)) (world.extraSpeakers || (world.extraSpeakers = [])).push({ x: v.x, y: v.y, h: 1.9, speechText: r.line, speechUntil: now + 2.6, follow: v });
     }

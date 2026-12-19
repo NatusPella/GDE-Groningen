@@ -27,7 +27,7 @@ const _segA = new THREE.Vector3();
 const _segB = new THREE.Vector3();
 import { buildBuildingMesh, setBuildingMap, setNightFactor, setPartsInUse, ownBuildingModel } from './models3d_buildings.js';
 import { updateDiscoLamp } from './discolight.js';
-import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, syncPoliceMount, riderSeatFor, attachHelmet, syncRiderHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
+import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, updateBrakeLamps, syncPoliceMount, riderSeatFor, attachHelmet, syncRiderHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
 import { bikeStijlNaam, bikeHipX, bikeHipY } from './vehicle_bike.js';
 import {
   buildVehicleImpactSparkMesh3D, updateVehicleImpactSparkMesh3D,
@@ -3133,7 +3133,7 @@ export function update3D(dt, world) {
       } else if (v.isBus) setBusRearAngle(mesh, v.angle, v.model.trailer ? busTrailerPose(v).angle : sampleBusTrail(v, v.model.len * 0.3).angle);
       if (v.sinking) { mesh.rotation.order = 'YZX'; mesh.position.y = v.sinking.z; mesh.rotation.z = v.sinking.pitch; mesh.rotation.x = v.sinking.roll; }
       if ((mesh.userData.roofN || 0) !== (v.roofBoxes || 0)) setRoofBoxes(mesh, v);
-      if (v.indicator || mesh.userData.indLamps) updateIndicatorLamps(mesh, v, world.time);
+      if (v.indicator || mesh.userData.indLamps) updateIndicatorLamps(mesh, v, world.time); updateBrakeLamps(mesh, v, animDt);   // #1315: remlichten
       if (MODS.disco || mesh.userData.disco) updateDiscoLamp(mesh, v, world.time, MODS.disco);
       if (v.isPolice || v.sirenOn || v.isAmbulance) updatePoliceLamps(mesh, world.time, v.sirenOn ? !v.wrecked : policeChasing && !v.hijacked && !v.wrecked && v.driver !== 'player', v.id);
       const driverDist = Math.abs(v.x - player.x) + Math.abs(v.y - player.y);
