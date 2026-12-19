@@ -124,6 +124,14 @@ export function windowsRegels(version) {
 Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.`;
 }
 
+// Een server hosten (#1460): alleen als er een serverzip bij de release staat (Windows lokaal, Linux en macOS uit Actions).
+export function serverRegels(version, names) {
+  const zips = ['windows', 'linux', 'macos'].map((p) => `GDE-Groningen-${version}-server-${p}.zip`).filter((n) => names.includes(n));
+  if (!zips.length) return [];
+  return ['## Een server hosten', '',
+    `Wil je een sessie dag en nacht laten draaien, zonder dat iemand het spel open heeft? Download de zip voor jouw systeem (${zips.map((z) => `\`${z}\``).join(', ')}), pak hem uit en start \`start-server\`. Alleen Node.js 22 of nieuwer is nodig. De server is privé tenzij je zelf kiest voor de openbare lijst, logt geen adressen en heeft geen hostrechten in het spel. Uitleg per systeem: [docs/DEDICATED-SERVER.md](https://github.com/NatusPella/GDE-Groningen/blob/v${version}/docs/DEDICATED-SERVER.md).`, ''];
+}
+
 /**
  * Bouwt de notities. `assets`: [{ naam, bytes, sha256 }]. Geeft { notes, ingekort, log } terug; `log` is de volledige sectie.
  */
@@ -141,6 +149,7 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     '> **Let op: deze bestanden zijn niet ondertekend.** GDE Groningen is een gratis hobbyproject zonder betaalde Apple- of Microsoft-certificaten. Daarom waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten zien hoe je hem toch opent.', '',
     windowsRegels(version), '',
     ...installs.flatMap((s) => [s, '']),
+    ...serverRegels(version, names),
     'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
     '## Wat is getest en wat niet', '',
     ...gateRegels(gate), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',

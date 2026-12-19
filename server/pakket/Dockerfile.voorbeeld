@@ -1,0 +1,11 @@
+# Voorbeeld (niet gebouwd door het project): de GDE-server in een container.
+#   docker build -f Dockerfile.voorbeeld -t gde-server .
+#   docker run -d --name gde-server -p 41234:41234 -v gde-staat:/data gde-server
+# Zet in server.config.json "staatBestand": "/data/serverstaat.json" en "adres" op het adres van de host: een container
+# kent het adres buiten Docker niet, en dat adres staat in de uitnodigingscode.
+FROM node:lts-slim
+WORKDIR /app
+COPY . /app
+EXPOSE 41234
+USER node
+CMD ["node", "--no-warnings", "server/gde-server.mjs"]

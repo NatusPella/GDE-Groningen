@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 76 systemen: 70 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 77 systemen: 71 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -138,6 +138,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | **Samen spelen** | | | | | | | |
 | Systeemregister van de beeldlus (gastlijst) | lokaal per apparaat | Een gast draait de geregistreerde gastsystemen (framesystems.js) in de volgorde van het register; wat de host stuurt tekent hij in frameBody. | Geen. | De rol bepaalt elk beeld de modus (guest, host, solo); na wegvallen of een hostwissel draait vanzelf de juiste lijst. | nee | `gastlijst_test`, `systemregistry_test` | OK |
 | Sessiebord per activiteit en medespelers op de kaart | lokaal per apparaat | Elke speler bouwt zijn eigen bord uit de spelerslijst, de groepen (groepenVoor en, als ze er zijn, de parallelle verhalen) en wie bezig is (bezigvan); de grote kaart zet bij elke zichtbare medespeler zijn groep of activiteit. | Geen. | Wie wegvalt staat onder Verbinding kwijt tot hij terug is of uit de lijst gaat; later aansluiten of een hostwissel bouwt het bord opnieuw uit de lijst. | nee | `sessionboard_test`, `samenoverzicht_test` | OK |
+| **Sessie en profiel** | | | | | | | |
+| Dedicated server als pakket (alleen netwerkknooppunt) | gedeeld, gesynct | Een gast ziet een gewone sessie: dezelfde snapshots, voorlobby en later aansluiten. De server is alleen het knooppunt, zonder speler op plek 0 en zonder hostrechten in het spel (kicken is een stem van de spelers). | Geen: per speler (#429); de server bewaart geen spelersgegevens. | Spelers komen en gaan zonder dat de sessie stopt; de server stopt en herstart netjes. Is er geen mens als host, dan bepaalt de server alleen de netwerkknoop. | nee | `server_smoke_test`, `server_config_test`, `server_pakket_test`, `nodehost_test` | OK |
 
 ### Gaten
 

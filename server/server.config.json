@@ -1,0 +1,15 @@
+{
+  "_opmerking": "Voorbeeldconfiguratie van de GDE-server. Velden die met een _ beginnen worden genegeerd. Standaard is de sessie privé en gaat er niets naar een openbare lijst.",
+  "sessienaam": "Zomeravond",
+  "maxSpelers": 8,
+  "wachtwoord": "",
+  "openbaar": false,
+  "poort": 41234,
+  "versieEis": "exact",
+  "logNiveau": "info",
+  "logBestand": "",
+  "staatBestand": "",
+  "upnp": false,
+  "adres": "",
+  "uitnodigingInLog": true
+}

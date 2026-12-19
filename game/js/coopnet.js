@@ -2309,6 +2309,25 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     stopCoopNet(world);
     return true;
   },
+  'vgvraag': (world, body, van, n) => { // #1708: "Samen met ..." of "Mijn eigen verhaal" van een speler; geen hostrecht, de host voert alleen uit
+    if (!n || n.role !== 'host' || van < 1) return false;
+    return groepenHostMessage(world, hostNet(world, (s) => gastNaam(world, s)), body, van, Number.isFinite(world.time) ? world.time : 0);
+  },
+  'vgroepen': (world, body, van, n) => { // het register van de verhaalgroepen van het knooppunt (storygroups.js); een oudere client kent dit bericht niet
+    if (!n || n.role !== 'client') return false;
+    return groepenLees(world, body);
+  },
+  'vgnodigklaar': (world, body, van, n) => { // je uitnodiging is beantwoord (of verlopen)
+    if (!n || n.role !== 'client') return false;
+    groepenMeldAntwoord(world, body); return true;
+  },
+  'vgnodig': (world, body, van, n) => { // iemand nodigt je uit om samen te spelen (J of N, geen antwoord is nee); de weergave haakt hier aan
+    if (!n || n.role !== 'client' || !Number.isInteger(body.van)) return false;
+    world.verhaalNodig = { van: body.van, naam: String(body.naam || '').slice(0, 40), sec: Math.max(1, Math.min(60, Number(body.sec) || 20)), t: Number.isFinite(world.time) ? world.time : 0 };
+    return true;
+  },
+  'geladen': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!n.laadSync && n.laadSync.ontvang(van, body); }, // #1711: een gast meldt dat zijn wereld geladen is (of hoe ver); een oudere host negeert het
+  'laadvoortgang': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!n.laadSync && n.laadSync.ontvang(van, body); }, // #1711: idem, de voortgang
 }));
 export const eventKinds = () => Object.keys(EVENT_HANDLERS);
 export function handleEvent(world, body, van = 0) {

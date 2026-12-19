@@ -247,6 +247,13 @@
     },
     {
       "veld": "audioEvents",
+      "bestand": "game/js/offences.js",
+      "max": 1,
+      "reden": "meldt het geluid van een inslaand raam (glasgeluid) in dezelfde rij; audio.js leest de lijst, lokaal per speler",
+      "issue": "#1316"
+    },
+    {
+      "veld": "audioEvents",
       "bestand": "game/js/achievements.js",
       "max": 1,
       "reden": "meldt een geluidsevent; audio.js leest de lijst",

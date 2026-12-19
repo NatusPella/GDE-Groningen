@@ -416,6 +416,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [AUDIO-VOERTUIGEN.md](<AUDIO-VOERTUIGEN.md>) | Helikopter, vliegtuig en motorboot met CC0-opnames: de bronnenlijst (Freesound-id, auteur, licentie), de koppeling van toeren, gas en snelheid aan toonhoogte en niveau en wat niet is beluisterd. |
 | [golf13-feedback-STAND.md](<golf13-feedback-STAND.md>) | Hercontrole van de gesloten hertest-issues en checklistpunten (#1668): gedaan, volgende stappen, wat niet in beeld is gezien. |
 | [golf13-feedback-TABEL.md](<golf13-feedback-TABEL.md>) | Tabel per hertest-issue: bewijs in commits, tests en changelog en of het nog op beeld wacht. |
+| [DEDICATED-SERVER.md](<DEDICATED-SERVER.md>) | Een server hosten (#1460): de handleiding bij het serverpakket van de release: downloaden, starten, configureren, poorten, achtergronddienst, updaten, veiligheid en problemen. |
 | [SERVER-HOSTING.md](<SERVER-HOSTING.md>) | Dedicated server (#450): beheerdersrunbook, CLI en de bewuste eigenaarsbeslissingen. |
 | [TESTGATEN-799.md](<TESTGATEN-799.md>) | Welke boot-/streamingpaden nu gedragstests hebben en welke een browser of Electron vragen. |
 | [SOCIAL-EN-WEBSITE.md](<SOCIAL-EN-WEBSITE.md>) | Stand: 20 oktober 2026. Het plaatje is gemaakt (`docs/social-preview.png`, hieronder) en de About-tekst en… |

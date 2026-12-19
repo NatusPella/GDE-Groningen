@@ -78,7 +78,7 @@ t('de bedrading: story.js wacht op de laad-registratie, coopnet.js ontvangt het 
   const rd = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   const st = rd('game/js/story.js'), cn = rd('game/js/coopnet.js');
   assert.ok(/laadBlokkade\(ln\.laadSync/.test(st) && /laden: !!\(lb && lb\.blockers\.length\)/.test(st));
-  assert.ok(/case 'geladen': case 'laadvoortgang':/.test(cn) && /laadSync: opts\.laadSync \|\| maakLaadSync\(\)/.test(cn));
+  assert.ok(/'geladen': \(world, body, van, n\)/.test(cn) && /'laadvoortgang': \(world, body, van, n\)/.test(cn) && /laadSync: opts\.laadSync \|\| maakLaadSync\(\)/.test(cn));
   assert.ok(/geladenEvent\(\)/.test(cn) && /n\.geladenGemeld/.test(cn));
   assert.ok(/opts\.voorHub/.test(cn) && /opts\.voorToken/.test(cn));
 });

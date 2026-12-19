@@ -62,6 +62,10 @@ maak hem uitvoerbaar (rechtsklik > Eigenschappen > Uitvoerbaar, of \`chmod +x\`)
 download hem in de bureaubladmodus en zet hem met **Aan Steam toevoegen** in de Gamemodus. Liever geen AppImage?
 Pak \`${targz}\` uit en start \`gde-groningen\`.`);
   }
+  const serverZips = ['linux', 'macos'].map((p) => `GDE-Groningen-${version}-server-${p}.zip`).filter(has);
+  if (serverZips.length) {
+    out.push(`**Een server hosten (Linux, macOS):** ${serverZips.map((z) => `\`${z}\``).join(' en ')}: pak uit en start \`start-server.sh\`. Alleen Node.js 22 of nieuwer is nodig; zie docs/DEDICATED-SERVER.md.`);
+  }
   if (has(apk)) {
     out.push(`**Android (alleen testen):** \`${apk}\` is een debug-versie die je zelf installeert (sideloaden): zet het bestand op je toestel,
 sta **installeren uit onbekende bronnen** toe voor de app waarmee je het opent (Chrome, Bestanden) en tik op het bestand.

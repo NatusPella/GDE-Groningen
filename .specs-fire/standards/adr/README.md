@@ -126,6 +126,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0074](0074-prestatiedoel-gemiddelde-steam-pc.md) | Prestatiedoel: de gemiddelde Steam-pc (60 fps op 1080p High en Ultra, geen frame boven 33,3 ms; CPU-throttle 1,5x); rapport, nog niet blokkerend | vervangen door 0079 (fps-doel) |
 | [0075](0075-framebudget-per-deelsysteem.md) | Framebudget per deelsysteem: ms-budget, meetpunt, budgetgestuurde tikken en uitstelbaar werk (0074 is het prestatiedoel van de perfdoel-squad) | besloten |
 | [0076](0076-rust-wasm-voor-zware-rekenkernen.md) | Rust naar WASM voor zware rekenkernen (meetkunde, raster, kortste pad, tegelvarints, sim-kern) met JS-terugval; JavaScript blijft de taal van de spelcode (uitzondering op 0023) | besloten |
+<<<<<<< HEAD
 | [0077](0077-hero-landmarks-lod-met-meer-polygonen.md) | Hero-landmarks: vier niveaus met een heroniveau van 15.000 tot 60.000 driehoeken, procedureel op de echte voetafdruk, binnen het budget (3 heroes, 250.000 driehoeken, 40 MB, plakken, hysterese, geen nieuwe shaders) | besloten |
 | [0078](0078-interieurs-prestatie-eerst.md) | Interieurs: prestatie eerst, plannen en bouwen in plakken, gedeelde voorgecompileerde materialen, budget per interieur | besloten |
 | [0079](0079-dertig-fps-op-de-mediane-steam-pc.md) | Prestatienorm: nooit onder 30 fps op de mediane Steam-pc (lokaal gemeten, CPU-throttle 1,5x, GPU geëxtrapoleerd x 1,2), normale kijkafstanden als ondergrens, pop-in in de gate; blokkerend, vervangt 0074 voor het fps-doel en de tijdelijke 52 ms van #1184 | besloten |
@@ -133,3 +134,6 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0081](0081-render-en-streamingbudget.md) | Render- en streamingbudget: software-occlusie, culling en LOD op schermgrootte, voorspellend laden, een regelaar die de kijkafstand laat staan (#1460) | voorgesteld |
 | [0084](0084-openbare-lijst-bezig-met.md) | Openbare sessielijst: één woord 'bezig met' uit een vaste lijst, opt-in van de opener; wacht op de aanvulling van constitution 4 (0076 is Rust en wasm, v077-a-wasm) | voorgesteld |
 | [0090](0090-een-gebouwregister.md) | Eén gebouwregister: sleutel (BAG-id), vaste voorrang gameplay > hero > kit > top 5000 > profiel, `dubbel()` en rapport; de keuze van model, LOD, kleur en rol van een gebouw staat op één plek | voorgesteld |
+=======
+| [0077](0077-openbare-lijst-bezig-met.md) | Openbare sessielijst: één woord 'bezig met' uit een vaste lijst, opt-in van de opener; wacht op de aanvulling van constitution 4 (0076 is Rust en wasm, v077-a-wasm) | voorgesteld |
+>>>>>>> v077-r-server

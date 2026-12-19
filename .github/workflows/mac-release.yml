@@ -111,6 +111,15 @@ jobs:
           npm run stage
           npx electron-builder --mac --universal --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
 
+      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld. De inhoud is gewone
+      # JavaScript; hij komt hier uit dezelfde bron als de Windows-zip van desktop/release.sh (--server). Eerst de rooktest op deze runner.
+      - name: Serverpakket (macOS)
+        run: |
+          VERSION="${TAG#v}"
+          node scripts/server_pakket_test.mjs
+          node scripts/server_pakket.mjs --platform=macos --versie="$VERSION" --uit=desktop/dist
+          test -s "desktop/dist/GDE-Groningen-$VERSION-server-macos.zip"
+
       - name: Naar de release
         if: ${{ !inputs.alleen_artifact }}
         working-directory: desktop
@@ -118,7 +127,7 @@ jobs:
           VERSION="${TAG#v}"
           DMG="dist/GDE-Groningen-$VERSION-mac.dmg"
           test -f "$DMG"
-          gh release upload "$TAG" "$DMG" --clobber
+          gh release upload "$TAG" "$DMG" "dist/GDE-Groningen-$VERSION-server-macos.zip" --clobber
 
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.alleen_artifact }}
@@ -126,6 +135,7 @@ jobs:
           name: build-mac
           path: |
             desktop/dist/GDE-Groningen-*-mac.dmg
+            desktop/dist/GDE-Groningen-*-server-macos.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
