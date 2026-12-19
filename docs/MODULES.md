@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2274 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2275 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -394,7 +394,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopgastneer.js | 178 | Samen spelen: een gast kan neergaan en staat fatsoenlijk weer op (kwaliteitsronde 0.70, S13; was S3 taak 4). |
 | coopgate.js | 21 | Samen spelen (#95): de wachtkamer voor het begin van een spel. |
 | coopgeluid.js | 35 | Samen spelen (#434): de geluidsregels die voor een gast net zo gelden als voor de host. |
-| coopgezocht.js | 170 | Samen spelen (#434): een gezocht-niveau per speler. |
+| coopgezocht.js | 182 | Samen spelen (#434): een gezocht-niveau per speler. |
 | coopglue.js | 137 | Dunne koppeling tussen coop.js (pure logica) en het spel (#95). |
 | coopgroep.js | 245 | Samen spelen (#452): wat de spelers samen beslissen. |
 | coophold.js | 94 | Samen spelen (#95): het scherm als een andere speler wegvalt. |
@@ -453,7 +453,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | credits.js | 123 | Third-party credits and the parody disclaimer, shown in the pause menu's Over section, the old start screen (QA/trailer) and after the ending. |
 | creditsstats.js | 76 | De cijfers van de speler in de aftiteling (bijbel 28-11, deel 01 §4.8). |
 | crewroles.js | 70 | Roles tied to the screen and the vehicle (#1375, #1376, #1377): what a crew member may do, which seat he takes, what the Dienstkaart says to him, and what th... |
-| crime.js | 105 | Small offences build up "heat" before they cost a wanted star: one bump into a patrol car or one pedestrian knocked over out of sight of the police is forgiv... |
+| crime.js | 108 | Small offences build up "heat" before they cost a wanted star: one bump into a patrol car or one pedestrian knocked over out of sight of the police is forgiv... |
 | crossingblock.js | 31 | Who blocks the level crossing in front of the train (mission stage 'train', fjordtrain.js). |
 | crowd.js | 91 | Publiek (bouwsteen G0b): het tekenen van een crowd uit crowdplan.js. |
 | crowdplan.js | 179 | Publiek (bouwsteen G0b): de pure kant van een herbruikbaar publiek langs een parcours of rond een plein. |
@@ -1640,6 +1640,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sfx/uitaal.js | 94 | De regels van de UI-geluidstaal (SFX-GAPS, groep a en b): welk geluid hoort bij welke melding, hoe vaak een geluid mag klinken en welke variant het wordt. |
 | sfx/volume.js | 73 | The output levels of the mix, in one place: the saved volume settings turned into the gains that audio.js (world, music, voices) and theme.js (the theme song... |
 | sfx/weermap.js | 70 | Weer en zomerambiance met opnames (#988, ADR 0039): de sturing van de lussen regen_*, wind_gras, zomer_* en de donderslagen donder_*. |
+| sfx/wijkklank.js | 77 | Het geluid van een stadswijk (S10, #1483): elke wijk van de stad heeft een karakter en elk karakter een eigen dagritme van lagen. |
 | sfx/worldbank.js | 182 | Wereld-foley die ontbrak (SFX-GAPS, groep c): hengelen (uitwerpen, beet, vangst, ontsnapt), uit het water klimmen en een hapje bij de horeca, plus de omgevin... |
 | shaderview.js | 22 | Zorgt dat een gepatcht materiaal in zijn fragmentshader de afstand tot de camera (vViewPosition) kan lezen. |
 | shadowlevel.js | 29 | A blob shadow that is a child of a tilting mesh (the heli: pitch and roll on the whole mesh, order YZX) lies flat and straight under it (#391). |

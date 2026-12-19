@@ -56,13 +56,16 @@ function gastMisdaad(world, slot, kind, opts) {
   h.heat += severityOf(kind, opts) * (seen ? 2 : 1) * guestPressure(world, slot);
   const serious = h.heat >= STAR_HEAT;
   const q = plekVan(world, slot);
-  const getuige = !seen && serious && q && getuigeDichtbij(world, q.x, q.y);
+  const getuige = !seen && serious && q && getuigeDichtbij(world, q.x, q.y) && getuigeMagSter(kind, wantedVan(world, slot));
   if (serious && (seen || getuige) && wantedVan(world, slot) < capOf(opts)) {
     zetWantedVan(world, slot, wantedVan(world, slot) + 1);
     h.heat = seen ? STAR_HEAT * 0.4 : 0;
   } else if (!seen && tweedeGetuigeSter(world, slot, kind)) h.heat = 0; // #1680: een tweede getuige van een schot, hooguit twee sterren
   return serious;
 }
+
+// Besluit 19-12 (#1680): een schot dat alleen een burger ziet geeft maximaal 1 ster; verder omhoog via tweedeGetuigeSter (herhaling of twee getuigen).
+const getuigeMagSter = (kind, nu) => kind !== 'gunfire' || nu < 1;
 
 export function reportCrime(world, kind, opts = {}) {
   const dader = opts.dader ?? ((opts.vehicle && (opts.vehicle.coopBestuurder || opts.vehicle.wreckedByGast)) || 0);
@@ -79,7 +82,7 @@ export function reportCrime(world, kind, opts = {}) {
   h.heat += severityOf(kind, opts) * (seen ? 2 : 1) * watch;
   const serious = h.heat >= STAR_HEAT;
   const p = hoofdspeler(world);
-  const getuige = !seen && h.heat >= RAMPAGE_HEAT && !!p && getuigeDichtbij(world, p.x, p.y);
+  const getuige = !seen && h.heat >= RAMPAGE_HEAT && !!p && getuigeDichtbij(world, p.x, p.y) && getuigeMagSter(kind, world.wanted || 0);
   if (((seen && serious) || getuige) && (world.wanted || 0) < capOf(opts)) {
     world.wanted = Math.min(5, (world.wanted || 0) + 1);
     try { recordStar(world); } catch (e) { devWarn('g38', e); /* de ster staat al; de naam is bijzaak */ }
