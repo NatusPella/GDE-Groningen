@@ -239,11 +239,14 @@ export const DIAG_TEXT = {
 // draait (ROUGH_FPS), zodat de speler niet eerst "Hoog" en dan nog eens "Midden" krijgt. Zonder metingen blijft alles zoals het was.
 export const UP_MIN_FPS = 55;
 export const ROUGH_FPS = 40;
+// ADR 0079 (besluit eigenaar 19-12): nooit onder 30 fps. Zakt het langzaamste 1% van de beelden onder 30 fps, dan is de stand te zwaar
+// (was 22 fps); dezelfde grens als de 30-fps-norm van de releasegate (scripts/perf/norm30_rules.mjs).
+export const NORM30_LOW1_FPS = 30;
 export function recommendStand(stats, current, diag = null, presetFps = null) {
   if (!stats) return { stand: current || 'vlot', change: 'same', text: 'Er is niets gemeten. Probeer het nog een keer.' };
   const i = STAND_ORDER.indexOf(current);
   const base = i < 0 ? 2 : i;
-  const rough = stats.avg < 40 || stats.low1 < 22 || stats.p95 > 40;
+  const rough = stats.avg < 40 || stats.low1 < NORM30_LOW1_FPS || stats.p95 > 40;
   // a locked 60 on a 60 Hz screen (avg just under 60, every frame in time): the display caps the fps, so avg can never reach 75 and a
   // fast GPU (Nikky, RX 9070 XT) would never be offered more. The frame times show the room: nearly all frames within ~16.7 ms.
   const locked60 = stats.avg >= 57 && stats.low1 >= 52 && stats.p95 <= 18;
