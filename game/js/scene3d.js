@@ -112,6 +112,7 @@ import { updateSkyProps3D, buildBalloonWarmup } from './skyprops3d.js'; import {
 import { WATER_Y, isInWater } from './util.js';
 import { buildingAt } from './tileplace.js';
 import { preloadLandmarkModels, onLandmarkModelLoaded } from './landmarkmodels.js';
+import { heroCensus } from './landmarks/herolayer3d.js';
 import { onSettingsChange, getSettings, QUALITY_PRESETS } from './settings.js';
 import { cameraStandFactor } from './camerastand.js'; // golf4-g1 (B7)
 import { VOLUME_KEYS } from './sfx/volume.js';
@@ -1122,7 +1123,7 @@ export function init3D(map) {
   window.addEventListener('resize', resize3D);
   // #1459: een ander beeldscherm heeft een andere devicePixelRatio, ook zonder resize (1080p op 100 % en 4K op 200 %)
   watchDevicePixelRatio(window, (dpr) => { noteGfxEvent(`beeldscherm dpr ${dpr}`); followDisplayRatio(); });
-  window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
+  window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, census: () => ({ hero: heroCensus() }), buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
 }
 
 // increments each time the scene is drawn to the canvas (blackframe.js)

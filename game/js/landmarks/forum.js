@@ -37,6 +37,7 @@ export function* buildForum(B, P) {
   // glazed fronts of the upper volume: fins and glass panes on its two long sides
   for (const F of Fv) { const sx = F.len; curtain(B, { ...F, o: [F.o[0], upY, F.o[2]] }, 0.3, sx - 0.3, 0.2, uh * 0.8, 1.5, 1.9, 3); }
   yield;
+  yield;
   // roof terrace on the low part: a parapet and planter boxes, a canopy on slim columns
   for (const s of [-1, 1]) B.blk(-hx * 0.45, lowH + 0.6, s * (hz - 0.4), L * 0.5, 1.1, 0.2, 0, HC.steel, G_METAL);
   if (B.hero) for (let a = -hx * 0.7; a < -hx * 0.2; a += 4) B.blk(a, lowH + 0.6, 0, 1.6, 0.5, 1.6, 0, HC.green, G_PLAIN, 0.1);

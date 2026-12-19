@@ -13,6 +13,7 @@ export function* buildPrinsenhof(B, P) {
   const wr = rectBox(B, hx - d, hx, -hz + d, hz, 0, eave, { N: null, S: { ...win, cols: 3 }, W: win, E: win }, { plinth: 0.9, stone: HC.sandstone });
   yield;
   for (const set of [main, wl, wr]) for (const key of Object.keys(set)) {
+    yield;
     const f = set[key].F;
     band(B, f, 0, f.len, eave / 2 - 0.1, eave / 2 + 0.1, 0.12, HC.sandstone);
     cornice(B, f, 0, f.len, eave, { h: 0.7, d: 0.6, color: HC.sandstone });

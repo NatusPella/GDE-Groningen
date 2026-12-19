@@ -21,9 +21,9 @@ function clad(B, F, a0, a1, y0, y1, cell, seed, hue) {
   }
 }
 
-function pavilion(B, cx, cz, sx, sz, y0, h, seed, cell) {
+function* pavilion(B, cx, cz, sx, sz, y0, h, seed, cell) {
   const faces = [wallFrame(cx - sx / 2, cz - sz / 2, cx + sx / 2, cz - sz / 2, [cx, cz]), wallFrame(cx + sx / 2, cz - sz / 2, cx + sx / 2, cz + sz / 2, [cx, cz]), wallFrame(cx - sx / 2, cz + sz / 2, cx + sx / 2, cz + sz / 2, [cx, cz]), wallFrame(cx - sx / 2, cz - sz / 2, cx - sx / 2, cz + sz / 2, [cx, cz])];
-  faces.forEach((F, i) => clad(B, F, i % 2 ? 0.5 : 0, F.len - (i % 2 ? 0.5 : 0), y0, y0 + h, cell, seed + i * 7, seed));
+  for (const [i, F] of faces.entries()) { clad(B, F, i % 2 ? 0.5 : 0, F.len - (i % 2 ? 0.5 : 0), y0, y0 + h, cell, seed + i * 7, seed); yield; }
 }
 
 export function* buildMuseum(B, P) {
@@ -31,7 +31,7 @@ export function* buildMuseum(B, P) {
   const cell = B.hero ? 1.8 : 6;
   // plinth and long low hall
   B.blk(0, 0, 0, L * 0.96, 1.2, W * 0.9, 0, HC.stone, G_PLAIN, 0.04);
-  pavilion(B, -hx * 0.45, 0, L * 0.4, W * 0.72, 1.2, 9 * k, 3, cell);
+  yield* pavilion(B, -hx * 0.45, 0, L * 0.4, W * 0.72, 1.2, 9 * k, 3, cell);
   yield;
   // angular roofs: wedges in blue, red, pink, over the hall
   const roofs = [[-hx * 0.45, 0, L * 0.4, W * 0.72, 10.2 * k, 6 * k, 0x3a6fb0, 0], [-hx * 0.55, 0, L * 0.22, W * 0.5, 16.2 * k, 5 * k, 0xc2392f, 0.25]];
@@ -41,7 +41,7 @@ export function* buildMuseum(B, P) {
   }
   yield;
   // the tower pavilion: tall box clad in gold-yellow panels, with a pink cap
-  pavilion(B, hx * 0.1, 0, 14, 14, 1.2, 25 * k, 11, cell);
+  yield* pavilion(B, hx * 0.1, 0, 14, 14, 1.2, 25 * k, 11, cell);
   B.ext([[-7.4, 0], [7.4, 0], [4, 5 * k], [-7.4, 3 * k]], { o: [hx * 0.1 + 7.4, 25 * k + 1.2, 0], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] }, 0, 14.8, 0xd9568a, G_METAL, 0.04);
   yield;
   // the central cylinder: a tiled drum with a spiral of windows and a flat gold roof
@@ -51,7 +51,7 @@ export function* buildMuseum(B, P) {
   if (B.hero) for (let i = 0; i < 18; i++) { const a = i * 0.7, y = 2.5 + i * (15 * k) / 18; B.blk(cxx + Math.cos(a) * (R + 0.02), y, Math.sin(a) * (R + 0.02), 0.08, 1.1, 2.0, a + Math.PI / 2 * 0, HC.glass, i % 3 ? G_GLASS : G_LIT); }
   B.frus(cxx, 19.2 * k, 0, R + 0.6, R + 0.6, 0.5, B.sides(20), HC.gold, G_METAL);
   // a lower pavilion on the east, a bridge deck of glass (balustrade) towards the entrance
-  pavilion(B, hx * 0.78, 0, L * 0.18, W * 0.6, 1.2, 7 * k, 17, cell);
+  yield* pavilion(B, hx * 0.78, 0, L * 0.18, W * 0.6, 1.2, 7 * k, 17, cell);
   B.blk(0, 0.4, hz - 3, L * 0.5, 0.25, 3.0, 0, HC.steel, G_METAL);
   if (B.hero) for (let a = -L * 0.25; a <= L * 0.25; a += 1.2) B.blk(a, 0.6, hz - 1.6, 0.06, 1.1, 0.06, 0, HC.steel, G_METAL);
   yield;

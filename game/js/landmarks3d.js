@@ -7,6 +7,8 @@ import { paddepoelBlock, setPaddepoelNight } from './paddepoel3d.js';
 import { P } from './worldframe.js';
 import { kitItemFromBuilding, landmarkParams, landmarkGeometry, LOD_FULL } from './landmarkkit.js';
 import { hash2 } from './rng.js';
+import { heroLodObject, heroEnabled } from './landmarks/herolayer3d.js';
+import { heroEntryFor } from './landmarks/heroregistry.js';
 
 // Procedural models for the named Groningen landmarks, one merged
 // vertex-coloured geometry per building (five shared materials). Geometry is
@@ -1833,4 +1835,16 @@ export function landmarkLodStats(b, ring, edges) {
     g.dispose();
     return s;
   });
+}
+
+// The hero model of a landmark building (landmarks/: four levels from 15 000 to 60 000 triangles down to a block and a spire),
+// or null when it has none or ?perfoff=herolandmarks. ring: the sanitized footprint; the old silhouette (level 2 above) stays
+// as the third level. The building gets the same object every time its mesh is rebuilt.
+export const isHeroBuilding = (b) => !!((b.landmark || b.name) && heroEnabled() && heroEntryFor(b));
+export function heroLandmarkObject(b, ring, edges) {
+  if (!heroEnabled() || !heroEntryFor(b)) return null;
+  if (b._heroLod) return b._heroLod;
+  let sil = null;
+  try { sil = hasLandmarkModel(b) ? buildLandmarkGeometry(b, ring, edges, 2) : null; } catch (e) { sil = null; }
+  return heroLodObject(b, ring, sil);
 }

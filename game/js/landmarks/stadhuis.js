@@ -25,6 +25,7 @@ export function* buildStadhuis(B, P) {
   // portico on the south face: six columns, entablature, tympanum, steps
   const f = sides.S.F, cx = f.len / 2, ph = 10.5 * k;
   const nC = 6, span = Math.min(14, f.len * 0.5);
+  yield;
   for (let i = 0; i < nC; i++) { const a = cx - span / 2 + (i / (nC - 1)) * span; const px = f.o[0] + f.u[0] * a + f.n[0] * 1.5, pz = f.o[2] + f.u[2] * a + f.n[2] * 1.5; column(B, px, pz, 0.5, 1.6, ph, HC.whiteStone); }
   B.fbox(f, cx - span / 2 - 0.9, cx + span / 2 + 0.9, ph, ph + 1.1, 0, 2.2, HC.whiteStone, G_PLAIN, 0.03);
   B.ext([[cx - span / 2 - 1.2, ph + 1.1], [cx + span / 2 + 1.2, ph + 1.1], [cx, ph + 1.1 + 2.8]], f, 0, 2.1, HC.whiteStone, G_PLAIN, 0.03);
@@ -32,6 +33,7 @@ export function* buildStadhuis(B, P) {
   for (let s = 0; s < 6; s++) B.fbox(f, cx - span / 2 - 1 - s * 0.15, cx + span / 2 + 1 + s * 0.15, s * 0.27, (s + 1) * 0.27, 0, 2.9 - s * 0.3, HC.sandstone, G_PLAIN, 0.03);
   yield;
   hip(B, -hx - 0.5, hx + 0.5, -hz - 0.5, hz + 0.5, eave + 1.3, 4.5 * k, HC.slateDark, { group: G_PLAIN });
+  yield;
   // cupola: a drum with a ring of windows, a dome (a stack of rings) and a small lantern
   const dy = eave + 1.3 + 3.2 * k;
   B.frus(0, dy, 0, 2.4, 2.4, 2.4, B.sides(16), HC.whiteStone, G_PLAIN);

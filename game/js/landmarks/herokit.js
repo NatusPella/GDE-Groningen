@@ -134,6 +134,9 @@ export class HeroBuilder extends GeoBuilder {
   // An extruded profile: poly [[u, v], ...] in frame F, from depth d0 to d1 along n. Closed.
   ext(poly, F, d0, d1, color, g = G_PLAIN, vary = 0) {
     if (d1 - d0 < 1e-4 || poly.length < 3) return this;
+    let area2 = 0;
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; area2 += a[0] * b[1] - b[0] * a[1]; }
+    if (area2 < 0) poly = poly.slice().reverse(); // counter-clockwise, so caps and sides wind the same way
     const { tris, ccw } = triangulate2(poly);
     const P = (p, d) => at(F, p[0], p[1], d);
     const T = [];
@@ -320,7 +323,7 @@ export function archSpandrels(B, F, a, y, w, h, kind, d0, color, group) {
   const apex = [cx, y + h];
   const spring = prof[2][1];
   B.ext([[a + w, spring], ...right, apex, [a + w, y + h]], F, d0, 0, color, group, 0.06);
-  B.ext([apex, ...left, [a, spring], [a, y + h]], F, d0, 0, color, group, 0.06);
+  B.ext([apex, ...left, [a, y + h]], F, d0, 0, color, group, 0.06);
 }
 
 // A wall with window bays: brick wall over a0..a1 and y0..y1, thickness t, windows in a regular rhythm. The wall is built from

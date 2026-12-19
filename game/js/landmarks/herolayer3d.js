@@ -24,12 +24,27 @@ let seq = 0;
 
 export const heroEnabled = () => !perfOff('herolandmarks');
 
-// The build of one level as a generator for the scheduler: returns the geometry, turned onto the footprint (local frame -> map).
-function* levelJob(entry, lod, P, angle) {
+// Geometry is shared between buildings of the same model and size (the four Euroborg stands are two sizes): one cache of
+// local-frame geometries with a reference count; the building's own turn onto its footprint is the rotation of its object.
+const GEO = new Map();
+const geoKey = (entry, lod, P) => `${entry.id}:${lod}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}`;
+function acquire(key) { const e = GEO.get(key); if (e) e.refs++; return e ? e.g : null; }
+function store(key, g) { GEO.set(key, { g, refs: 1 }); return g; }
+function release(key) {
+  const e = GEO.get(key);
+  if (!e || --e.refs > 0) return;
+  e.refs = 0; e.t = typeof performance !== 'undefined' ? performance.now() : 0; // freed by the sweep when nobody takes it again
+}
+// geometry nobody holds any more (the camera left before it was taken, or the last building dropped it) goes after 3 s
+function sweepGeo(now) {
+  for (const [k, e] of GEO) if (e.refs === 0 && now - e.t > 3000) { e.g.dispose(); GEO.delete(k); }
+}
+
+// The build of one level as a generator for the scheduler: returns the geometry in the model's local frame.
+function* levelJob(entry, lod, P) {
   const B = new HeroBuilder(lod);
   yield* entry.build(B, P);
   const g = B.build();
-  g.applyMatrix4(new THREE.Matrix4().makeRotationY(-angle));
   g.computeBoundingSphere();
   g.userData.tris = B.triangleCount;
   g.userData.solids = B.solids.length;
@@ -41,10 +56,12 @@ export class HeroLOD extends THREE.LOD {
   constructor(entry, fp, silGeo) {
     super();
     this.type = 'HeroLOD';
-    this.entry = entry; this.fp = fp; this.id = `${entry.id}#${seq++}`;
+    this.entry = entry; this.fp = fp; this.hid = `${entry.id}#${seq++}`;
     this.P = { len: fp.len, wid: fp.wid, h: entry.realH };
     this.position.set(fp.x, 0, fp.y);
+    this.rotation.y = -fp.angle; // local frame (x along the long axis) onto the map
     this.autoUpdate = true;
+    this.keys = [null, null, null, null];
     this.level = -1;
     this.shown = -1;
     this.geo = [null, null, silGeo, null];
@@ -52,10 +69,15 @@ export class HeroLOD extends THREE.LOD {
     this.tris = [entry.tri0 ? entry.tri0[0] : 20000, entry.tri1 ? entry.tri1[0] : 4000, silGeo ? silGeo.attributes.position.count / 3 : 0, 0];
     this.dist = Infinity;
     this._setGeo(2, silGeo);
-    const far = new HeroBuilder(1);
-    for (const _ of entry.far(far, this.P)) void _; // eslint-disable-line no-unused-vars
-    const fg = far.build(); fg.applyMatrix4(new THREE.Matrix4().makeRotationY(-fp.angle)); fg.computeBoundingSphere();
-    this.tris[3] = far.triangleCount;
+    const fk = geoKey(entry, 3, this.P);
+    let fg = acquire(fk);
+    if (!fg) {
+      const far = new HeroBuilder(1);
+      for (const _ of entry.far(far, this.P)) void _; // eslint-disable-line no-unused-vars
+      fg = store(fk, far.build()); fg.computeBoundingSphere(); fg.userData.tris = far.triangleCount;
+    }
+    this.keys[3] = fk;
+    this.tris[3] = fg.userData.tris;
     this._setGeo(3, fg);
     INSTANCES.add(this);
   }
@@ -68,16 +90,22 @@ export class HeroLOD extends THREE.LOD {
     this.mesh[i] = m;
     this.add(m);
   }
+  // level lv wanted: take the shared geometry when it is built, else make sure one build job runs (the next update takes it)
   _queue(lv) {
-    const key = this.id + ':' + lv;
-    if (this.geo[lv] || builder.has(key)) return;
-    builder.enqueue(key, levelJob(this.entry, lv, this.P, this.fp.angle), (g) => {
-      this.tris[lv] = g.userData.tris;
-      this._setGeo(lv, g);
-      this.level = -2; // choose again
-    });
+    if (this.geo[lv]) return;
+    const gk = geoKey(this.entry, lv, this.P);
+    const g = acquire(gk);
+    if (g) { this.keys[lv] = gk; this.tris[lv] = g.userData.tris; this._setGeo(lv, g); this.level = -2; return; }
+    const jk = 'geo:' + gk;
+    if (!builder.has(jk)) builder.enqueue(jk, levelJob(this.entry, lv, this.P), (built) => { GEO.set(gk, { g: built, refs: 0, t: performance.now() }); });
   }
-  _drop0() { if (this.geo[0]) { this.geo[0].dispose(); this._setGeo(0, null); this.level = -2; } builder.cancel(this.id + ':0'); }
+  _drop(lv) {
+    if (!this.geo[lv]) return;
+    this._setGeo(lv, null);
+    if (this.keys[lv]) { release(this.keys[lv]); this.keys[lv] = null; }
+    this.level = -2;
+  }
+  _drop0() { this._drop(0); }
   update(camera) {
     this.getWorldPosition(_p);
     _c.setFromMatrixPosition(camera.matrixWorld);
@@ -89,18 +117,19 @@ export class HeroLOD extends THREE.LOD {
     const list = [];
     for (const h of INSTANCES) {
       const hr = heroRadius(step, h.entry.reach);
-      list.push({ id: h.id, d: h === this ? d : (h.dist = h.position.distanceTo(_c)), tris0: h.tris[0], tris1: h.tris[1], wantsHero: hr > 0 && h.position.distanceTo(_c) < hr * (1 + HYSTERESIS) });
+      list.push({ id: h.hid, d: h === this ? d : (h.dist = h.position.distanceTo(_c)), tris0: h.tris[0], tris1: h.tris[1], wantsHero: hr > 0 && h.position.distanceTo(_c) < hr * (1 + HYSTERESIS) });
     }
     const allowed = allowHero0(list);
     let lv = pickLevel(d, this.level < 0 ? -1 : this.level, r0);
-    if (lv === 0 && !allowed.has(this.id)) lv = 1;
+    if (lv === 0 && !allowed.has(this.hid)) lv = 1;
     // what to build: the mass level inside 1.5x its range, the hero level inside 1.5x its radius (when allowed)
     if (d < LOD1_DIST * 1.5) this._queue(1);
-    if (r0 > 0 && d < r0 * 1.5 && allowed.has(this.id)) this._queue(0);
+    if (r0 > 0 && d < r0 * 1.5 && allowed.has(this.hid)) this._queue(0);
     if (this.geo[0] && (r0 === 0 || d > r0 * 2.2)) this._drop0();
     // fall back to the nearest coarser level that exists
     let show = lv;
     while (show < LEVELS - 1 && !this.geo[show]) show++;
+    if (show === 3 && lv === 2 && this.geo[1]) show = 1; // no silhouette of the old kind: the mass level stands in for it
     this.level = lv;
     if (show !== this.shown) {
       for (let i = 0; i < LEVELS; i++) if (this.mesh[i]) this.mesh[i].visible = i === show;
@@ -110,8 +139,8 @@ export class HeroLOD extends THREE.LOD {
   }
   dispose() {
     INSTANCES.delete(this);
-    builder.cancel(this.id + ':0'); builder.cancel(this.id + ':1');
-    for (const g of this.geo) if (g) g.dispose();
+    for (let i = 0; i < LEVELS; i++) if (this.geo[i] && this.keys[i]) release(this.keys[i]);
+    if (this.geo[2]) this.geo[2].dispose(); // the silhouette is this building's own
   }
 }
 
@@ -122,17 +151,19 @@ function heroFrame() {
   if (now - lastTick < 5) return;
   lastTick = now;
   builder.tick();
+  sweepGeo(now);
   // too many level-0 geometries resident: the farthest goes
   const res = [];
   const st = getSettings(), step = heroStep(st.quality, st.drawDistance);
-  for (const h of INSTANCES) if (h.geo[0]) res.push({ id: h.id, d: h.dist, r0: heroRadius(step, h.entry.reach) });
-  if (res.length > 4) { const drop = new Set(evictHero0(res)); for (const h of INSTANCES) if (drop.has(h.id)) h._drop0(); }
+  for (const h of INSTANCES) if (h.geo[0]) res.push({ id: h.hid, d: h.dist, r0: heroRadius(step, h.entry.reach) });
+  if (res.length > 4) { const drop = new Set(evictHero0(res)); for (const h of INSTANCES) if (drop.has(h.hid)) h._drop0(); }
 }
 
 // The hero object of a landmark building, or null (no entry, switched off, no footprint). ring: the sanitized footprint [[x, y], ...];
 // silGeo: the silhouette geometry in map coordinates (what landmarks3d.js builds at level 2), moved onto the footprint here.
 export function heroLodObject(b, ring, silGeoWorld) {
   if (!heroEnabled()) return null;
+  if (b._heroLod) return b._heroLod; // the building mesh is rebuilt when the building comes back into view: the same object
   const entry = heroEntryFor(b);
   if (!entry || !ring || ring.length < 3) return null;
   const o = []; for (const p of ring) o.push(p[0], p[1]);
@@ -140,18 +171,20 @@ export function heroLodObject(b, ring, silGeoWorld) {
   if (!bx) return null;
   const fp = { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle };
   let sil = null;
-  if (silGeoWorld) { sil = silGeoWorld; sil.translate(-fp.x, 0, -fp.y); sil.computeBoundingSphere(); }
-  return new HeroLOD(entry, fp, sil);
+  if (silGeoWorld) { sil = silGeoWorld; sil.translate(-fp.x, 0, -fp.y); sil.applyMatrix4(new THREE.Matrix4().makeRotationY(fp.angle)); sil.computeBoundingSphere(); }
+  b._heroLod = new HeroLOD(entry, fp, sil);
+  return b._heroLod;
 }
 
 // The census of the hero landmarks (__scene3d.census().hero): what is resident, what is shown and what it costs.
 export function heroCensus() {
   const lv = [0, 0, 0, 0], tri = [0, 0, 0, 0];
   let resTris = 0, resBytes = 0, shownTris = 0;
+  for (const e of GEO.values()) { const t = e.g.userData.tris || 0; resTris += t; resBytes += t * BYTES_PER_TRI; }
   for (const h of INSTANCES) {
-    for (let i = 0; i < LEVELS; i++) if (h.geo[i]) { const t = h.geo[i].userData.tris ?? h.tris[i]; resTris += t; resBytes += t * BYTES_PER_TRI; }
+    if (h.geo[2]) { const t = h.tris[2]; resTris += t; resBytes += t * BYTES_PER_TRI; }
     if (h.shown !== undefined) { lv[h.shown]++; shownTris += h.tris[h.shown] || 0; tri[h.shown] += h.tris[h.shown] || 0; }
   }
   const s = builder.stats();
-  return { enabled: heroEnabled(), instances: INSTANCES.size, levels: lv, trisPerLevel: tri, shownTris, residentTris: resTris, residentMB: +(resBytes / 1048576).toFixed(2), pending: s.pending, slices: s.slices, maxSliceMs: +s.maxSliceMs.toFixed(2), finished: s.finished };
+  return { enabled: heroEnabled(), instances: INSTANCES.size, levels: lv, trisPerLevel: tri, shownTris, residentTris: resTris, sharedGeometries: GEO.size, residentMB: +(resBytes / 1048576).toFixed(2), pending: s.pending, slices: s.slices, maxSliceMs: +s.maxSliceMs.toFixed(2), finished: s.finished };
 }

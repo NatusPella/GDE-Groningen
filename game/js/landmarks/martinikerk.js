@@ -60,7 +60,7 @@ export function* buildMartinikerk(B, P) {
   yield;
   // choir: taller, with polygonal apse
   const cx0 = tx1, cx1 = L / 2 - Rc, ap = Rc * Math.tan(Math.PI / 8); // the apse faces take over the plane of the side walls
-  B.blk((cx0 + cx1) / 2, 0, 0, cx1 - cx0, 0.95, Wc, 0, HC.stone, G_PLAIN);
+  B.blk((cx0 + cx1 - ap) / 2, 0, 0, cx1 - ap - cx0, 0.95, Wc, 0, HC.stone, G_PLAIN);
   for (const s of [-1, 1]) {
     const F = wallFrame(cx0, s * Wc / 2, cx1 - ap, s * Wc / 2, [0, 0]);
     yield* sideWall(B, F, 0.95, eaveC, 11 * k, 6.3);

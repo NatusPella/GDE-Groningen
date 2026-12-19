@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { HABBO_PALETTE, habboMaterial, vcMaterial, GeoBuilder, createBrickDetailTexture, createRoofTileTexture, composeMatrix } from './pixelart3d.js';
 import { getLandmarkModel, setLandmarkModelNight } from './landmarkmodels.js';
-import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, LANDMARK_MATERIALS, setLandmarkNight } from './landmarks3d.js';
+import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, heroLandmarkObject, isHeroBuilding, LANDMARK_MATERIALS, setLandmarkNight } from './landmarks3d.js';
 import { facadeLook, rankForType } from './winkelkit.js';
 import { shopSpotFor, placePointFor } from './shopspots.js';
 import { capBuilding, ringArea } from './buildingcap.js';
@@ -1745,6 +1745,17 @@ export function buildBuildingMesh(b) {
 
 function buildBuildingMeshRaw(b) {
   capBuilding(b); // heights the footprint and kind can carry (buildingcap.js, issue #179)
+  if (isHeroBuilding(b)) { // hero-landmarks (landmarks/, ADR 0077): four levels on the real footprint
+    const box = bboxOf(b);
+    const hero = heroLandmarkObject(b, sanitizeFootprint(b.pts).pts, box.edges);
+    if (hero) {
+      const group = new THREE.Group();
+      group.add(hero);
+      if (!b._geo3dParts) b._geo3dParts = {};
+      addPassages(group, b, b._geo3dParts, Math.max(2.4, b.h * LEVEL_HEIGHT));
+      return group;
+    }
+  }
   if (b.landmark && b.name) {
     const model = getLandmarkModel(b.name);
     if (model) {
