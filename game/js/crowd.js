@@ -15,6 +15,7 @@ import { buildPersonMesh, releasePersonGeometry } from './models3d_people.js';
 import { animateActor } from './actoranim.js';
 import { isInsideBuilding, isOnRoad, CAR_ROAD_CATS } from './pedgeom.js';
 import { isInWater } from './util.js';
+import { crowdOpkijken, draaiNaar } from './menigtopkijken.js'; // #1627: een knal laat het publiek opkijken
 import { crowdPlan, crowdReact, crowdLod, claimCrowd, releaseCrowd, CROWD_LOOKS } from './crowdplan.js';
 
 const SHIRTS = [0xc8552e, 0x2f6fb0, 0xe0b93a, 0x3f8a52, 0x8a4a8a, 0xd8d2c2, 0x555f6e, 0xb0485a];
@@ -59,7 +60,7 @@ export function buildCrowd(world, spec, { key = null, scene: target = null, grou
     return { ...m, mesh, state: null, tick: m.id % 4, lod: 0 };
   });
   scene.add(group);
-  return { key, group, members, plan, t: 0 };
+  return { key, group, members, plan, t: 0, world };
 }
 
 // Elk beeld. focus: { x, y } van wat voorbijkomt (de speler, het voertuig); cam: { x, y } van
@@ -73,6 +74,8 @@ export function updateCrowd(c, dt, focus = null, cam = null) {
     m.mesh.visible = lod < 2;
     if (lod >= 2) continue;
     m.state = crowdReact(m.state, m, focus, c.t);
+    const knal = c.world && c.world.knallen ? crowdOpkijken(m.state, m, c.world.knallen, c.world.time || 0) : false;
+    if (knal) { m.a = draaiNaar(m.a, m.state.draai, dt); m.mesh.rotation.y = -m.a; }   // het lichaam draait mee naar de knal
     if (lod === 1 && (m.tick = (m.tick + 1) % 4) !== 0) continue;
     animateActor(m.mesh, { anim: m.state.anim, speed: 0, gaze: m.state.gaze, t: c.t + m.delay, dt: lod === 1 ? dt * 4 : dt });
   }

@@ -20,6 +20,7 @@ import { showroomOf, showroomTip, SHOWROOM_RESPECT, showroomLine } from './tunin
 import { recordShowroomRide } from './reputationlive.js';
 import { plannerAanbod, volgendeKeuze, aanbodTekst } from './taxiplanner.js'; // #1622: de centrale biedt drie klanten aan, X kiest een andere
 import { kiesKlantDichtbij, fooiBereik, fooiWaarde, soepelTeller, soepelTekst, onthoudKlant, kiesTerugkeerder, terugkeerTekst } from './taxiklanten.js'; // #1676
+import { bouwNpcInstap, stapNpcInstap, startUitstap, zetNpcDeur } from './npcinstap.js'; // #1533: de klant stapt zichtbaar in
 import { zetKlantAanBoord, ruimKlantOp } from './taxipassagier3d.js'; // #1535: de klant zit zichtbaar achterin
 
 const TAXI_MODEL = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 33, accel: 9, brake: 24, turnRate: 2.6, color: '#1b1c1f' };
@@ -250,9 +251,19 @@ export default {
       if (!ped) return;
       if (d.walking) {
         const door = { x: v.x - Math.sin(v.angle) * 1.3, y: v.y + Math.cos(v.angle) * 1.3 };
-        const there = walkPed(world, ped, door.x, door.y, 2.4, dt, 0.8);
+        // #1533: de klant loopt naar de deur, de deur gaat open, hij stapt in en de deur gaat dicht; de taxi wacht (npcinstap.js)
+        if (d.inst) {
+          const r = stapNpcInstap(d.inst, dt);
+          const s = r.stand;
+          ped.x = s.x; ped.y = s.y; ped.angle = s.hoek; ped.vx = 0; ped.vy = 0;
+          zetNpcDeur(d.inst, r.einde ? 0 : s.deurOpen);
+          if (!r.einde) return;
+        }
+        const there = d.inst ? true : walkPed(world, ped, door.x, door.y, 2.4, dt, 0.8);
         d.walkT += dt;
+        if (there && !d.inst && d.walkT <= 4) { d.inst = bouwNpcInstap(v, ped, { rol: 'bijrijder', kant: 1 }); return; }
         if (there || d.walkT > 4) {
+          d.inst = null;
           removePed(world, ped);
           d.ped = null;
           d.walking = false;
@@ -298,7 +309,7 @@ export default {
       const exit = { x: v.x - Math.sin(v.angle) * 1.6, y: v.y + Math.cos(v.angle) * 1.6 };
       const ped = spawnPed(world, exit.x, exit.y, v.angle);
       say(world, ped, d.fare.done, 3.5);
-      freePed(ped);
+      if (!startUitstap(world, v, ped, { kant: 1, onEind: freePed })) freePed(ped);   // #1533: de klant stapt zichtbaar uit (npcinstap.js)
       // G38: een eigen auto met uitstraling (lak, velgen, spoiler) geeft meer fooi, en vanaf wat glans ook respect (de ene reputatie)
       const flash = showroomOf(v, !!c.ownVehicle);
       const fooi = fooiBereik(d.comfort);

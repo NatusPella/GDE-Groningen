@@ -46,26 +46,38 @@ export function getuigeDichtbij(world, x, y, r = GETUIGE_AFSTAND) {
   return false;
 }
 
-// #1680 (besluit 0.72): een tweede getuige tijdens een ster geeft hooguit twee sterren, en alleen bij een schot of een ontploffing
-// (nooit bij diefstal of schade). Per speler: het niveau, de pauze en de getuige horen bij de dader (plek 0 is wie het spel opende).
+// #1680 (besluit eigenaar 19-12, G40): een schot dat een getuige ziet geeft maximaal 1 ster. Een tweede ster komt pas bij herhaling (een
+// volgend schot of knal minstens HERHALING_S na het eerste schot tijdens de ster; een salvo telt als een schot) of bij meerdere getuigen
+// (MEERDERE_GETUIGEN die hetzelfde schot zien). Alleen bij een schot of een ontploffing, nooit bij diefstal of schade, hooguit twee sterren,
+// met een pauze. Per speler: het niveau, de pauze en de episode horen bij de dader (plek 0 is wie het spel opende).
 // Gewoon rondrennen komt hier nooit: de eerste ster blijft één ster (G40, niet te snel politie).
 export const GETUIGE_MAX_STERREN = 2;
 export const TWEEDE_GETUIGE_PAUZE = 20; // s tussen twee van zulke telefoontjes voor dezelfde speler
+export const HERHALING_S = 4;           // s: zo lang na het eerste schot tijdens de ster telt een volgend schot als herhaling
+export const MEERDERE_GETUIGEN = 2;     // zoveel mensen die hetzelfde schot zien tillen de ster meteen een niveau
 export function tweedeGetuigeSter(world, slot, kind, zicht = null) {
   if (!world || !LOUD_CRIMES.has(kind) && kind !== 'gunfire') return false;
-  if (wantedVan(world, slot) !== GETUIGE_MAX_STERREN - 1) return false; // alleen van één naar twee
-  const now = world.time || 0, klok = world.getuigeTweede || (world.getuigeTweede = {});
+  const now = world.time || 0, episode = world.getuigeEerste || (world.getuigeEerste = {});
+  const niveau = wantedVan(world, slot);
+  if (niveau === 0) { delete episode[slot]; return false; }   // de ster is eraf: de volgende keer begint een nieuwe episode
+  if (niveau !== GETUIGE_MAX_STERREN - 1) return false;      // alleen van één naar twee
+  const klok = world.getuigeTweede || (world.getuigeTweede = {});
   if (klok[slot] != null && now - klok[slot] < TWEEDE_GETUIGE_PAUZE) return false;
   const q = plekVan(world, slot); if (!q) return false;
   const ev = { x: q.x, y: q.y, kind: 'shot' };
+  let zien = 0;
   for (const c of world.pedestrians || []) {
     if (!c || c.isCop || c.state === 'dead' || c.state === 'knockedDown') continue;
-    if (!witnessSees(c, ev, { los: zicht ? !!zicht(c, ev) : true })) continue;
-    klok[slot] = now;
-    zetWantedVan(world, slot, GETUIGE_MAX_STERREN);
-    return true;
+    if (witnessSees(c, ev, { los: zicht ? !!zicht(c, ev) : true })) zien++;
   }
-  return false;
+  if (!zien) return false;
+  // het eerste schot tijdens de ster: een enkele getuige geeft niets extra's, we onthouden alleen wanneer het was
+  if (episode[slot] == null) episode[slot] = now;
+  const herhaling = now - episode[slot] >= HERHALING_S;
+  if (!herhaling && zien < MEERDERE_GETUIGEN) return false;
+  klok[slot] = now;
+  zetWantedVan(world, slot, GETUIGE_MAX_STERREN);
+  return true;
 }
 
 // Het lichaam van een gast als "hoofdspeler(world)" voor police.js: plek, snelheid, voertuig en water zijn wat de politie leest.

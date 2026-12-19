@@ -1,3 +1,4 @@
+import { heliStick } from './heliaxis.js'; // #1616: analoge heli-stick
 import { hoofdspeler } from './players.js';
 import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achter het stuur (F3b)
 // Controller support through the Gamepad API (Xbox, PlayStation, Steam Deck;
@@ -475,6 +476,7 @@ function sticks(pad, dt) {
     holdStick('arrowup', !horiz && past(-ly, 'arrowup')); holdStick('arrowdown', !horiz && past(ly, 'arrowdown'));
   }
   input.padAxis = axis;
+  input.heliAxis = ctx === 'heli' ? heliStick(lx, ly, rt, lt, { curve: getSettings().heliCurve, dood: getSettings().heliDood }) : null; // #1616: analoge heli-stick
   input.padZoom = 0;
   if (menuLike()) {
     // #1545: op de kaart (pannenstand) zoomt de rechterstick: omhoog is inzoomen; mapview.js leest input.padZoom
@@ -527,7 +529,7 @@ function releaseAll() {
   for (const s of Object.keys(heldAction)) release(s);
   for (const k of [...stickKeys]) holdStick(k, false);
   sprintLatch = false;
-  if (input) { input.padAxis = [0, 0]; input.mouse.down = false; input.mouse.rightDown = false; }
+  if (input) { input.padAxis = [0, 0]; input.heliAxis = null; input.mouse.down = false; input.mouse.rightDown = false; }
 }
 
 function anyInput(pad) {

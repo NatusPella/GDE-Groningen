@@ -1667,6 +1667,30 @@
    "prio": "-"
   },
   {
+   "id": "levendevignetten",
+   "naam": "Wereld leeft: levende vignetten, concert en wedstrijddag",
+   "groep": "Wereld",
+   "modules": [
+    "vignetten",
+    "vignettenlive",
+    "vignetten3d",
+    "vignetprops3d"
+   ],
+   "eigenaar": "wereld",
+   "gast": "De figuren komen via de gewone snapshot (plek, richting, houding) en de props (kleed, barbecue, koffers, podium, vlaggen, snackkraam) als tijdelijke rekwisieten van de host; wat er staat volgt uit speldag, uur en weer en is dus voor elke speler dezelfde plek en tijd.",
+   "beloning": "Geen: sfeer, geen geld of voortgang.",
+   "wegval": "Niets te bewaren: een gast die later aansluit ziet de lopende groepen; bij een hostwissel leidt de nieuwe host dezelfde vignetten uit dezelfde dag en hetzelfde uur af.",
+   "test": [
+    "scripts/vignetten_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Wereld leeft: levende vignetten"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
    "id": "wapens",
    "naam": "Wapens, PvP en passive mode",
    "groep": "Wereld",
@@ -3739,6 +3763,74 @@
   {
    "glob": "rampartsynth",
    "reden": "v077-a #1221: de wal wordt uit dezelfde kaartdata afgeleid (geen toestand): elke speler bouwt dezelfde wal."
+  },
+  {
+   "glob": "animmachine",
+   "reden": "v077 #1605: pure omzetting van de animatietabel naar een toestandsmachine voor de test; draait lokaal, over het net gaat alleen encodeAnimState, geen hostrecht."
+  },
+  {
+   "glob": "bukken",
+   "reden": "v077 #1616: pure regel voor bukken met een tik; alleen de eigen houding gaat al over het net (crouching), de instelling is lokaal per speler."
+  },
+  {
+   "glob": "camerarecenter",
+   "reden": "v077 #1616: pure keuze van de terugdraaisnelheid van je eigen camera; niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "lichtreactie",
+   "reden": "v077 #1627: pure regels voor richtingaanwijzers in het verkeer; draait bij wie het spel opende voor elk voertuig met een mens erachter (host en gast gelijk), de gast ziet het via de snapshot, geen beloning, geen hostrecht."
+  },
+  {
+   "glob": "menigtopkijken",
+   "reden": "v077 #1627: pure regel waarmee een publiek naar een knal kijkt; elke speler tekent zijn eigen publiek, geen netwerkstaat, geen hostrecht."
+  },
+  {
+   "glob": "passanthulp",
+   "reden": "v077 #1679: pure regels voor een gevallen voetganger overeind helpen en duwen; per speler en lokaal (eigen naam, eigen dagplafond #429), de voetganger is van de wereld."
+  },
+  {
+   "glob": "passanthulplive",
+   "reden": "v077 #1679: E en de reputatiehaak voor passanthulp; per speler en lokaal, een gast helpt in zijn eigen beeld, niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "animovergangen",
+   "reden": "v077 #1310: pure bogen en tijdsduurtabel voor de animatieovergangen; elke speler rekent zijn eigen mengfactor lokaal, over het net gaat alleen encodeAnimState, geen hostrecht."
+  },
+  {
+   "glob": "remlicht",
+   "reden": "v077 #1315: pure regel voor remlichten uit de snelheid van een voertuig; elk apparaat leidt ze zelf af uit de snapshotsnelheid, niets over het net, geen beloning, geen hostrecht."
+  },
+  {
+   "glob": "npcinstap",
+   "reden": "v077 #1533: pure keten voor een NPC die in of uit een voertuig stapt (de taxiklant); van de wereld van wie de bijbaan startte, een gast ziet de figuur en de deur via de snapshot, geen beloning, geen hostrecht."
+  },
+  {
+   "glob": "kennissen",
+   "reden": "v077 #1618: pure standen en reacties van bewoners op jouw staat; per speler en lokaal (de teller van bekenden.js is van het apparaat, #429), een gast hoort zijn eigen stand, geen hostrecht."
+  },
+  {
+   "glob": "wijkstem",
+   "reden": "v077 #1671: pure regels per wijk die een passant zegt; de wijk volgt uit de plek van de speler, lokaal bij wie de passant ziet, geen hostrecht."
+  },
+  {
+   "glob": "overlastronde",
+   "reden": "v077 #1671: pure ronde langs vijf wijken; van wie hem start, ieder loopt zijn eigen ronde met eigen voortgang en beloning (#429), niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "overlastrondelive",
+   "reden": "v077 #1671: de ronde in het spel (telefoon, tik, waypoint); per speler en lokaal, geld en voortgang zijn van die speler, geen hostrecht."
+  },
+  {
+   "glob": "telefoondienstlive",
+   "reden": "v077 #1626: de taxicentrale in de telefoon; een gast bestelt voor zijn eigen spel met zijn eigen geld, een gast reist via de kaart, niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "fotodoellive",
+   "reden": "v077 #1626: foto als speldoel voor herkenningspunten; elke speler heeft zijn eigen album en foto's, lokaal, geen hostrecht."
+  },
+  {
+   "glob": "heliaxis",
+   "reden": "v077 #1616: pure curve en dode zone van de analoge heli-stick; lokaal bij wie de stick vasthoudt, een gast stuurt via zijn eigen knoppen, niets over het net, geen hostrecht."
   }
  ],
  "opslag": {

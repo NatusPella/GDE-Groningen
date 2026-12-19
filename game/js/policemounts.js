@@ -133,6 +133,11 @@ const PATROL_ZONES = [
   { name: 'Stadspark', x: -1229.12, y: 1530.22, r: 230, max: 1 },
 ];
 const PATROL_CATS = ['foot', 'cycle', 'minor'];
+// Een tijdelijke zone (de wedstrijddag bij het stadion, vignettenlive.js): zone.paarden = alleen ruiters te paard. null haalt hem weg.
+export function setPatrolZone(name, zone) {
+  const i = PATROL_ZONES.findIndex((z) => z.name === name);
+  if (zone) { if (i >= 0) PATROL_ZONES[i] = zone; else PATROL_ZONES.push(zone); } else if (i >= 0) PATROL_ZONES.splice(i, 1);
+}
 const PATROL_STAGGER = 25;
 const PATROL_WALK = 1.7;
 const PATROL_TROT = 3.6;
@@ -187,7 +192,7 @@ function updatePatrols(world, state) {
     if (c && Math.hypot(c.x - zone.x, c.y - zone.y) < zone.r * 1.1) rp = c;
   }
   if (!rp) { state.nextPatrolAt = world.time + 3; return; }
-  const v = spawnMount(world, rp, Math.random() < 0.75 ? 'horse' : 'bike');
+  const v = spawnMount(world, rp, zone.paarden || Math.random() < 0.75 ? 'horse' : 'bike');
   makePatrol(v, world, zone);
 }
 

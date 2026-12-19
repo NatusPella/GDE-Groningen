@@ -6,6 +6,7 @@ import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
 import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood, modularUpper, modularCarry, modularReachWorld, modularHandOnRod } from './modularpeople.js';
+import { mengGewicht } from './animovergangen.js'; // de boog van een houdingswissel (v077)
 import { idlePose } from './idleclips.js';
 import { attachAccessories } from './models3d_clothing.js';
 import { buildHairStyle } from './models3d_hair.js';
@@ -2525,7 +2526,22 @@ const UMBRELLA_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.06,
 // De state-machine kiest de basis (zitten = de zit-clip, hurken = de hurkclip, praten = idle met gebaren); de armen volgen daarna met IK
 // naar punten in de assen van de mens (x voor, y omhoog, z naar rechts, ongeschaald), met een prop in de hand waar het hoort. Geen pose
 // zonder basis: wat geen eigen clip heeft blijft in rust met de ademhaling van de clip, nooit een stijve T-pose.
-const POSE_SIT = new Set(['sit', 'fish']);
+const POSE_FADE_S = 0.3;
+const POSE_SIT = new Set(['sit', 'fish', 'drummen']);
+// Houdingen van de levende vignetten (game/js/vignetten.js POSES_NIEUW): eten, drinken, lezen, gebaren, foto, overhandigen, frisbee, publiek (meespringen,
+// handen omhoog, klappen) en de band (zingen, drummen). Elk met IK naar punten in de assen van de mens en kleine gedeelde props (een kroket, een beker, een boek,
+// een frisbee, een microfoon); de gitaar is die van 'muziek'. Een eigen fase per mens (animOffset) houdt een publiek uit de maat.
+const MP_FOOD_GEO = markShared(new THREE.BoxGeometry(0.09, 0.028, 0.034));
+const MP_FOOD_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xb8742a, roughness: 0.9 }));
+const MP_CUP_GEO = markShared(new THREE.CylinderGeometry(0.032, 0.026, 0.09, 6));
+const MP_CUP_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.7 }));
+const MP_BOOK_GEO = markShared(new THREE.BoxGeometry(0.2, 0.025, 0.15));
+const MP_BOOK_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x2f5a8a, roughness: 0.8 }));
+const MP_DISC_GEO = markShared(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 8));
+const MP_DISC_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xe0701a, roughness: 0.6 }));
+const MP_MIC_GEO = markShared(new THREE.CylinderGeometry(0.014, 0.011, 0.16, 5));
+const MP_MIC_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.5 }));
+const NIEUWE_PROPS = { eten: ['food', MP_FOOD_GEO, MP_FOOD_MAT], overhandigen: ['food', MP_FOOD_GEO, MP_FOOD_MAT], drinken: ['cup', MP_CUP_GEO, MP_CUP_MAT], lezen: ['book', MP_BOOK_GEO, MP_BOOK_MAT], frisbee: ['disc', MP_DISC_GEO, MP_DISC_MAT], zingen: ['mic', MP_MIC_GEO, MP_MIC_MAT], foto: ['phone', PHONE_GEO, PHONE_MAT] };
 const MP_PHONE_GEO = markShared(new THREE.BoxGeometry(0.145, 0.019, 0.068));
 const _mpw = new THREE.Vector3();
 function modularProp(ud, key, mk) {
@@ -2540,13 +2556,13 @@ function modularPosed(mesh, ud, pose, speed, dt) {
     const p = ud.qPoseP || (ud.qPoseP = { seated: false, talk: false });
     const t0 = performance.now() / 1000 + (ud.animOffset || 0);
     p.seated = POSE_SIT.has(pose);
-    p.talk = pose === 'talk' || pose === 'angry' || (pose === 'vendor' && Math.sin(t0 * 0.35) > 0.2);
+    p.talk = pose === 'talk' || pose === 'gebaren' || pose === 'zingen' || pose === 'angry' || (pose === 'vendor' && Math.sin(t0 * 0.35) > 0.2);
     if (!ud.qParams || ud.qParams === p) ud.qParams = p;
     if (pose === 'crouch') { ud.crouch = true; ud.qPoseCrouch = true; }
     if (ud.qPosed !== pose && p.seated && !ud.qPosed) modularSetState(mesh, 'sit');   // geen opstaan-en-zitten bij het verschijnen
     ud.qPosed = pose;
     // de uitdrukking volgt de situatie: lachen bij praten, mokken bij boos
-    if (ud.qLod === 0) { const m = pose === 'talk' || pose === 'muziek' ? 'vrolijk' : pose === 'angry' ? 'mokkend' : null; if (m) setModularMood(mesh, m); else if (ud.qMoodBase) setModularMood(mesh, ud.qMoodBase); }
+    if (ud.qLod === 0) { const m = pose === 'talk' || pose === 'muziek' || pose === 'gebaren' || pose === 'meespringen' || pose === 'handenomhoog' || pose === 'klappen' || pose === 'zingen' || pose === 'frisbee' ? 'vrolijk' : pose === 'angry' ? 'mokkend' : null; if (m) setModularMood(mesh, m); else if (ud.qMoodBase) setModularMood(mesh, ud.qMoodBase); }
   } else {
     ud.qPosed = null;
     if (ud.qMoodBase) setModularMood(mesh, ud.qMoodBase);
@@ -2558,7 +2574,12 @@ function modularPosed(mesh, ud, pose, speed, dt) {
   if (!pose) return;
   if (ud.qLod > 0) { modularPropsOff(ud); return; }   // vanaf het eerste LOD-niveau (25 m): de basis van de houding, zonder IK en props
   mesh.updateMatrixWorld(true);
-  modularPoseArms(mesh, ud, pose, 1);
+  // een nette overgang in de houding (v077, animovergangen.js): de armen en props komen in 0,3 s met de boog 'uit' (snel weg van de rust, zacht
+  // aankomen) in plaats van in één beeld; een nieuwe houding zet het gewicht weer op nul. Wie al staat (een vaste houding van een tafereel)
+  // merkt er niets van; zonder dt (een aanroep zonder tijd) is het meteen 1.
+  if (ud.qPoseSeen !== pose) { ud.qPoseSeen = pose; ud.qPoseW = 0; }
+  if (ud.qPoseW < 1) ud.qPoseW = Math.min(1, ud.qPoseW + (Number.isFinite(dt) ? Math.max(0, dt) / POSE_FADE_S : 1));
+  modularPoseArms(mesh, ud, pose, ud.qPoseW >= 1 ? 1 : mengGewicht(ud.qPoseW, 'uit'));
   mesh.updateMatrixWorld(true);
 }
 // De armen en props van een houding, met gewicht k (0..1: 1 bij een vaste houding, een verloop bij een alledaags gebaar).
@@ -2570,6 +2591,7 @@ function modularPoseArms(mesh, ud, pose, k) {
   if (pose !== 'phone' && pose !== 'call' && ud.qProps && ud.qProps.phone) ud.qProps.phone.visible = false;
   if (pose !== 'fish' && !/^hengel/.test(pose)) if (ud.qProps && ud.qProps.rod) ud.qProps.rod.visible = false;
   if (pose !== 'muziek') if (ud.qProps && ud.qProps.guitar) ud.qProps.guitar.visible = false;
+  if (ud.qProps) for (const key of ['food', 'cup', 'book', 'disc', 'mic']) if (ud.qProps[key] && !(NIEUWE_PROPS[pose] && NIEUWE_PROPS[pose][0] === key)) ud.qProps[key].visible = false;
   switch (pose) {
     case 'phone':
     case 'call':
@@ -2634,6 +2656,101 @@ function modularPoseArms(mesh, ud, pose, k) {
       mesh.updateMatrixWorld(true);
       modularReachWorld(mesh, 'R', g.localToWorld(_mpw.set(GUITAR_GRIP.face, GUITAR_GRIP.body + strum * 0.03, 0)), k, [0, -1, 0.8]);
       modularReachWorld(mesh, 'L', g.localToWorld(_mpw.set(GUITAR_GRIP.neckX, GUITAR_GRIP.neck, 0)), k, [0, -1, 0.8]);
+      break;
+    }
+    case 'eten':
+    case 'overhandigen': {
+      // een kroket of broodje: hand naar de mond en weer omlaag (eten), of de hand vooruit met het hapje (overhandigen); de andere hand houdt een servetje
+      const give = pose === 'overhandigen';
+      const ph = give ? (Math.sin(t * 0.9) + 1) / 2 : Math.max(0, Math.sin(t * 1.5)) ** 0.6;
+      if (give) R([0.3 + 0.32 * ph, 1.0 + 0.04 * ph, 0.12], 1, [0, -1, 0.8]);
+      else { R([0.3 - 0.17 * ph, 1.05 + 0.4 * ph, 0.05], 1, [0, -1, 0.9]); turn('Head', -0.1 * (1 - ph)); }
+      L([0.2, 1.0, -0.1], 0.6, [0, -1, 0.7]);
+      const f = modularProp(ud, 'food', () => new THREE.Mesh(MP_FOOD_GEO, MP_FOOD_MAT));
+      modularPlaceProp(mesh, f, 'WristR', modularHandPoint(mesh, 'R', _mpw, [0.0, 0.04, 0.0]), [0, 0, 0.4]);
+      break;
+    }
+    case 'drinken': {
+      // een beker of blikje naar de mond, even blijven, weer omlaag; de rest van de tijd rustig vasthouden
+      const ph = Math.min(1, Math.max(0, Math.sin(t * 0.55 + 0.5) * 2.2));
+      R([0.28 - 0.14 * ph, 1.1 + 0.38 * ph, 0.06], 1, [0, -1, 0.9]);
+      turn('Head', 0.12 * ph);
+      const c = modularProp(ud, 'cup', () => new THREE.Mesh(MP_CUP_GEO, MP_CUP_MAT));
+      modularPlaceProp(mesh, c, 'WristR', modularHandPoint(mesh, 'R', _mpw, [0.0, 0.05, 0.0]), [0, 0, 0.5 * ph]);
+      break;
+    }
+    case 'lezen': {
+      // een boek met twee handen voor de borst, het hoofd omlaag; af en toe een bladzijde om
+      turn('Head', -0.4);
+      const flip = Math.max(0, Math.sin(t * 0.4)) ** 8;
+      R([0.34, 1.12 + 0.04 * flip, 0.1], 1, [0, -1, 0.8]);
+      L([0.34, 1.1, -0.1], 1, [0, -1, 0.8]);
+      const b = modularProp(ud, 'book', () => new THREE.Mesh(MP_BOOK_GEO, MP_BOOK_MAT));
+      modularPlaceProp(mesh, b, 'WristR', modularHandPoint(mesh, 'R', _mpw, [0.0, 0.04, -0.08]), [0.5, 0, 0]);
+      break;
+    }
+    case 'gebaren': {
+      // onderhandelen en vertellen: grotere gebaren dan praten, om en om met een vinger omhoog
+      const a = Math.sin(t * 1.9), b2 = Math.sin(t * 1.3 + 1.7);
+      R([0.4 + 0.1 * Math.max(0, a), 1.2 + 0.2 * Math.max(0, a), 0.22 + 0.1 * b2], 1, [0, -1, 0.9]);
+      L([0.36 + 0.1 * Math.max(0, b2), 1.12 + 0.18 * Math.max(0, b2), -0.2 - 0.08 * a], 0.9, [0, -1, 0.9]);
+      turn('Head', sw(0.12, 0.7));
+      break;
+    }
+    case 'foto': {
+      // een foto maken: de telefoon op ooghoogte met twee handen, even stil, dan kijken of hij goed is
+      const look = Math.max(0, Math.sin(t * 0.5)) ** 3;
+      R([0.34 - 0.1 * look, 1.5 - 0.3 * look, 0.07], 1, [0, -1, 0.9]);
+      L([0.3 - 0.08 * look, 1.46 - 0.3 * look, -0.03], 0.8, [0, -1, 0.9]);
+      turn('Head', -0.1 * look);
+      const ph = modularProp(ud, 'phone', () => new THREE.Mesh(PHONE_GEO, PHONE_MAT));
+      modularPlaceProp(mesh, ph, 'WristR', modularHandPoint(mesh, 'R', _mpw, [0.0, 0.03, 0.0]), [0, Math.PI / 2, -0.2]);
+      break;
+    }
+    case 'frisbee': {
+      // gooien: arm naar achteren, dan met een zwaai naar voren en de schijf los (de schijf is maar kort in de hand)
+      const c = (t % 3.2) / 3.2;
+      const back = c < 0.45 ? c / 0.45 : 0, fwd = c >= 0.45 && c < 0.6 ? (c - 0.45) / 0.15 : c >= 0.6 ? Math.max(0, 1 - (c - 0.6) / 0.3) : 0;
+      R([0.2 - 0.3 * back + 0.62 * fwd, 1.1 + 0.1 * fwd, 0.28 - 0.1 * fwd], 1, [0, -1, 0.9]);
+      turn('Torso', -0.18 * back + 0.14 * fwd);
+      const d = modularProp(ud, 'disc', () => new THREE.Mesh(MP_DISC_GEO, MP_DISC_MAT));
+      d.visible = c < 0.6;
+      modularPlaceProp(mesh, d, 'WristR', modularHandPoint(mesh, 'R', _mpw, [0.0, 0.03, 0.0]), [0, 0, 0.1]);
+      break;
+    }
+    case 'meespringen':
+    case 'handenomhoog':
+    case 'klappen': {
+      // het publiek (een eigen fase per mens): handen omhoog met een pomp op de maat, springen (lichte buiging van het lijf), of klappen boven de borst
+      const beat = t * 7.2;
+      if (pose === 'klappen') {
+        const cl = (Math.sin(t * 8) + 1) / 2;
+        R([0.34, 1.28, 0.04 + 0.1 * cl], 1, [0, -1, 0.8]);
+        L([0.34, 1.28, -0.04 - 0.1 * cl], 1, [0, -1, 0.8]);
+      } else {
+        const up = pose === 'handenomhoog' ? 0.04 : 0.12 * Math.sin(beat);
+        R([0.12, 1.92 + up, 0.26], 1, [0, -1, 0.4]);
+        L([0.12, 1.92 - up * (pose === 'handenomhoog' ? 1 : -1), -0.26], 1, [0, -1, 0.4]);
+        turn('Torso', pose === 'meespringen' ? 0.08 + 0.08 * Math.sin(beat * 2) : -0.05);
+      }
+      turn('Head', sw(0.08, 3.1));
+      break;
+    }
+    case 'zingen': {
+      // de zanger: de microfoon voor de mond in de rechterhand, de linker uitnodigend open
+      R([0.2, 1.46, 0.04], 1, [0, -1, 0.9]);
+      L([0.36 + 0.12 * Math.max(0, sw(1, 0.8)), 1.3 + 0.2 * Math.max(0, sw(1, 1.1)), -0.3], 0.9, [0, -1, 0.9]);
+      turn('Head', 0.1 + sw(0.05, 2.2));
+      const m = modularProp(ud, 'mic', () => new THREE.Mesh(MP_MIC_GEO, MP_MIC_MAT));
+      modularPlaceProp(mesh, m, 'WristR', modularHandPoint(mesh, 'R', _mpw, [0.0, 0.07, 0.0]), [0, 0, 0.2]);
+      break;
+    }
+    case 'drummen': {
+      // de drummer zit: de stokken om en om op de trommels laag voor het lijf
+      const a = Math.sin(t * 9), b2 = Math.sin(t * 9 + 2.4);
+      R([0.38, 0.8 + 0.1 * Math.max(0, a), 0.16], 1, [0, -1, 0.8]);
+      L([0.38, 0.8 + 0.1 * Math.max(0, b2), -0.16], 1, [0, -1, 0.8]);
+      turn('Head', sw(0.1, 1.5));
       break;
     }
     default: break;   // sit, talk en crouch: de basis is genoeg

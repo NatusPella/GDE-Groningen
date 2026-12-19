@@ -19,14 +19,36 @@ function wereld(peds, wanted = 1) {
   return { player: { x: 100, y: 100 }, time: 50, vehicles: [], pedestrians: peds, wanted, coopWanted: {}, messages: msgs, addMessage: (m) => msgs.push(m), stats: {} };
 }
 
-// 1. host: een schot met een getuige erbij bij één ster geeft er twee
+// 1. host (besluit eigenaar 19-12): één getuige en één schot geven niet meer dan één ster; pas een herhaling tilt hem naar twee
 {
   const w = wereld([burger(120, 100)]);
   reportCrime(w, 'gunfire', { seen: false });
-  ok(w.wanted === 2, 'tweede getuige van een schot: twee sterren', `wanted=${w.wanted}`);
+  ok(w.wanted === 1, 'een schot met één getuige blijft op één ster', `wanted=${w.wanted}`);
+  w.time += 2; reportCrime(w, 'gunfire', { seen: false });
+  ok(w.wanted === 1, 'een salvo binnen de herhalingstijd telt als één schot', `wanted=${w.wanted}`);
+  w.time += C.HERHALING_S; reportCrime(w, 'gunfire', { seen: false });
+  ok(w.wanted === 2, 'een herhaling na de herhalingstijd geeft twee sterren', `wanted=${w.wanted}`);
   ok(w.messages.some((m) => /tweede getuige/.test(m)), 'de reden staat op de kaart', JSON.stringify(w.messages));
   for (let t = 1; t < 5; t++) { w.time += 3; reportCrime(w, 'gunfire', { seen: false }); }
   ok(w.wanted === 2, 'doorschieten maakt er nooit meer dan twee van', `wanted=${w.wanted}`);
+}
+// 1b. meerdere getuigen van hetzelfde schot tillen de ster meteen
+{
+  const w = wereld([burger(120, 100), burger(118, 104)]);
+  reportCrime(w, 'gunfire', { seen: false });
+  ok(w.wanted === 2, 'twee getuigen van één schot: meteen twee sterren', `wanted=${w.wanted}`);
+  const e = wereld([burger(120, 100), { ...burger(121, 100), isCop: true }]);
+  reportCrime(e, 'gunfire', { seen: false });
+  ok(e.wanted === 1, 'een agent telt niet als tweede getuige', `wanted=${e.wanted}`);
+}
+// 1c. een nieuwe episode: na het wegvallen van de sterren begint de herhalingstijd opnieuw
+{
+  const w = wereld([burger(120, 100)]);
+  reportCrime(w, 'gunfire', { seen: false });
+  w.time += 30; w.wanted = 0; C.tweedeGetuigeSter(w, 0, 'gunfire');
+  ok(w.getuigeEerste[0] === undefined, 'zonder ster is de episode gewist');
+  w.wanted = 1; w.time += 1;
+  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === false, 'een nieuwe ster begint zonder herhaling', `wanted=${w.wanted}`);
 }
 // 2. nooit bij diefstal of schade
 for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoot']) {
@@ -51,7 +73,9 @@ for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoo
 // 5. de pauze: na een telefoontje geen tweede binnen 20 s, ook niet als de ster er weer af is
 {
   const w = wereld([burger(110, 100)]);
-  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'eerste keer');
+  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === false, 'het eerste schot tijdens de ster geeft met één getuige niets');
+  w.time += C.HERHALING_S;
+  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'eerste keer (herhaling)');
   w.wanted = 1; w.time += 5;
   ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === false, 'binnen de pauze niet', `pauze=${C.TWEEDE_GETUIGE_PAUZE}`);
   w.time += C.TWEEDE_GETUIGE_PAUZE;
@@ -64,10 +88,13 @@ for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoo
   w.coopWantedMeld = () => {};
   w.coopFigures = { 2: { slot: 2, x: 200, y: 200, vx: 0, vy: 0 } };
   ok(C.plekVan(w, 2) !== null, 'de gast heeft een plek');
+  ok(C.tweedeGetuigeSter(w, 2, 'shot') === false, 'een gast met één getuige blijft eerst op één');
+  w.time += C.HERHALING_S;
   ok(C.tweedeGetuigeSter(w, 2, 'shot') === true && w.coopWanted[2] === 2 && w.wanted === 0, 'de gast krijgt twee, de host blijft op nul', JSON.stringify(w.coopWanted));
   ok(C.tweedeGetuigeSter(w, 2, 'shot') === false && w.coopWanted[2] === 2, 'niet meer dan twee');
   // de pauze van de gast is niet die van de host
   w.wanted = 1; w.player = { x: 205, y: 200 };
+  C.tweedeGetuigeSter(w, 0, 'shot'); w.time += C.HERHALING_S;
   ok(C.tweedeGetuigeSter(w, 0, 'shot') === true && w.wanted === 2, 'de host heeft zijn eigen pauze');
 }
 // 7. de dader met voertuig-slot: reportCrime stuurt dader>0 naar de gast, niet naar de host

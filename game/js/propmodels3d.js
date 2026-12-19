@@ -6,6 +6,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix, tubeGeometry, markShared } from './pixelart3d.js';
 import { melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek } from './carbidprops3d.js'; // carbidveld (24-11)
+import { VIGNET_MAKERS } from './vignetprops3d.js'; // levende vignetten (v077)
 import { STREETDETAIL_MAKERS } from './streetdetailprops3d.js'; // straatdetail (28-11, #1353)
 import { kophalsromp, werktuigloods, balenwagen } from './erfgebouwen3d.js'; // het Groningse erf (24-11)
 
@@ -801,7 +802,7 @@ function scheepswrak() {
   return B.build();
 }
 
-const MAKERS = { scheepswrak, kaars, wielklem, broodtrommel, bank, afvalbak, fietsenrek: () => fietsenrek(4), bushokje, paaltje, autostoel, dashboard, vetvat, jerrycan, kraampje, ijscokar, gitaarkoffer, gitaar, tv, frituurpan, buisradio, boekenkast, droogrek, verhuisdozen, lijst, poster, laptop, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, kophalsromp, werktuigloods, balenwagen , container20: () => zeecontainer(6.06), container40: () => zeecontainer(12.19), havenkraan, havenhek, lichtmast, heftruck, kabelhaspel, bolder , ...STREETDETAIL_MAKERS };
+const MAKERS = { scheepswrak, kaars, wielklem, broodtrommel, bank, afvalbak, fietsenrek: () => fietsenrek(4), bushokje, paaltje, autostoel, dashboard, vetvat, jerrycan, kraampje, ijscokar, gitaarkoffer, gitaar, tv, frituurpan, buisradio, boekenkast, droogrek, verhuisdozen, lijst, poster, laptop, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, kophalsromp, werktuigloods, balenwagen , container20: () => zeecontainer(6.06), container40: () => zeecontainer(12.19), havenkraan, havenhek, lichtmast, heftruck, kabelhaspel, bolder , ...STREETDETAIL_MAKERS, ...VIGNET_MAKERS };
 // de props met lichtere LOD-niveaus (de opgave staat in propregister.js PROP_REGISTER[id].lod)
 const LOD_MAKERS = new Set(['vetvat', 'jerrycan']);
 const cache = new Map();

@@ -1,3 +1,4 @@
+import { pauzeVanHouders } from './loadlogic.js';
 import { devWarn } from './devwarn.js';
 import { hapticEvent } from './haptics.js';
 import { screenFx } from './postfx3d.js';
@@ -270,18 +271,17 @@ export function cinematicPausesGameplay() {
 // world.uiPaused (main.js rekent die mee in world.paused); phone.js zet hem elke
 // frame uit cinematicPausesGameplay(). Deze twee regels zorgen dat de pauze ook op
 // paden zonder updatePhone staat (duif/heli) en dat de vorige stand terugkomt.
-let pauseWasOn = false, pausePrevUi = false;
+let pauseWasOn = false;
 function pauseOn() {
   if (!world || pauseWasOn) return;
   pauseWasOn = true;
-  pausePrevUi = !!world.uiPaused;
-  world.uiPaused = true;
-  world.cinematicPause = true;
+  world.cinematicPause = true;   // #1606: de pauze volgt uit de houders (loadlogic.js pauzeVanHouders), geen vorige stand
+  pauzeVanHouders(world);
 }
 function pauseOff() {
   if (!pauseWasOn) return;
   pauseWasOn = false;
-  if (world) { world.uiPaused = pausePrevUi; world.cinematicPause = false; }
+  if (world) { world.cinematicPause = false; pauzeVanHouders(world); }
 }
 
 export function getCinemaCamMode() {

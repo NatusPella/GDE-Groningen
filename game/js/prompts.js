@@ -50,6 +50,7 @@ import { WEAPONS, isMeleeWeapon, isRangedWeapon } from './combat.js';
 import { gameBusy } from './busy.js';
 import { aaiPrompt } from './aaien.js';
 import { straatHandelingPrompt } from './streetactionlive.js'; // #1681
+import { passantHelpPrompt } from './passanthulplive.js'; // #1679
 import { sitPrompt } from './sitactions.js'; // zitten (#1400)
 import { kaartjesPrompt } from './kaartjescontrole.js';
 import { viewpointPrompt } from './explorationlive.js';
@@ -407,6 +408,8 @@ function findPrimary(world) {
   if (aai) return aai;
   const straatH = straatHandelingPrompt(world); // een handeling bij een straatscène (#1681)
   if (straatH) return straatH;
+  const helpP = passantHelpPrompt(world); // een gevallen voetganger overeind helpen (#1679)
+  if (helpP) return helpP;
   const zit = sitPrompt(world); // een vrije zitplek dichtbij (#1400)
   if (zit) return zit;
   const dorp = ommelandPrompt(world);
