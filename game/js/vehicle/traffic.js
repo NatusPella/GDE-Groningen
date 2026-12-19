@@ -14,6 +14,7 @@ import { hazardRoom } from '../signalcheck.js'; // golf4-g1 (B8): room behind a 
 import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_DELAY, HORN_BACK_LEN, HORN_BACK_COOLDOWN } from '../hornreact.js';
 import { classify, reaction, reactRoll, lineAudience } from '../trafficreact.js';
 import { shotCruise } from './shotreact.js';
+import { blinkerRoom, invoegGunst, geefGunst, gunstCruise } from '../lichtreactie.js'; // #1627: richtingaanwijzers tellen mee
 import { bridgeSpeedLimit } from '../movablebridges.js';
 import { vehicleHooks } from '../vehiclehooks.js';
 import { hoofdspeler, elkeSpeler } from '../players.js';
@@ -918,7 +919,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
     }
     const lead = Math.max(0, along);
     const gap = hit.s - vHL - Math.max(oHW, oHL * 0.2);
-    const room = chase ? 1 : hazardRoom(o); // alarmlichten aan: het verkeer houdt meer afstand
+    const room = chase ? 1 : hazardRoom(o) * blinkerRoom(o); // alarmlichten aan: het verkeer houdt meer afstand
     const vf = Math.max(0, Math.min(
       lead + 0.5 * (gap - stopGap * room - timeGap * room * Math.max(0, v.speed)),
       Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap * room))) + lead * 0.7,
@@ -1131,6 +1132,7 @@ function reactToHumanDrivers(v, world) {
   if (!ds.length || v.isPolice || v.isBus || v.isBike) return;
   const now = world.time;
   for (let i = 0; i < ds.length; i++) {
+    if (ds[i] !== v && invoegGunst(v, ds[i])) geefGunst(v, now);   // #1627: wie knippert krijgt ruimte
     const kind = classify(v, ds[i]);
     if (!kind) continue;
     const r = reaction(kind, v, now, reactRoll(v.id, now));
@@ -1324,6 +1326,7 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   // F3n: een eigen tempo zonder jacht (de colonne van M23): wel voorrang, lichten en het oplossen van een patstelling
   else if (opts && opts.cruise) cruise = opts.cruise;
   cruise = shotCruise(v, world.time, cruise); // golf5-h5: een schot in de buurt (gas erop of even stilstaan, shotreact.js)
+  cruise = gunstCruise(v, world.time, cruise); // #1627: een mens die naar jouw kant knippert mag erin (lichtreactie.js)
   cruise = Math.min(cruise, m.maxSpeed * (small ? 0.9 : 0.95));
 
   // (a bochtboog under the car now, or less than 2,5 s ago: buildPathInto sets _onArc)
