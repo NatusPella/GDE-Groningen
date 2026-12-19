@@ -27,7 +27,7 @@ export function partnershipHtml(w) {
   const opnemen = btn('opname', `Opnemen ${euro(DEPOSIT_STEPS[0])}`, ` data-n="${DEPOSIT_STEPS[0]}"`, m.kas < DEPOSIT_STEPS[0]);
   const verdeling = ['gelijk', 'werk'].filter((x) => x !== m.modus).map((x) => btn('verdeling', x === 'gelijk' ? 'Winst gelijk verdelen' : 'Winst naar werk verdelen', ` data-modus="${x}"`)).join(' ');
   const kopen = PERCELEN.filter((p) => p.koop > 0 && !m.percelen.includes(p.id)).slice(0, 6).map((p) => btn('koop', `${esc(p.naam)} kopen (${euro(p.koop)})`, ` data-perceel="${esc(p.id)}" data-prijs="${p.koop}"`, m.kas < p.koop)).join(' ');
-  const open = m.open.length ? `<p class="mut">Open stemmingen: ${m.open.length}. Je antwoordt met J of N als de vraag in beeld staat.</p>` : '';
+  const open = m.open.length ? `<p class="mut">Open stemmingen: ${m.open.length}. Je antwoordt zodra de vraag in beeld staat.</p>` : '';
   return `<h3 class="m-h3">Samen boeren: ${esc(m.naam)}</h3>${lines}${open}<p>${leggen} ${opnemen}</p>${uitnodigen ? `<p>${uitnodigen}</p>` : ''}<p>${verdeling}</p>${kopen ? `<details class="bz-uitklap"><summary class="ds-z-link">Een perceel voorstellen</summary><p>${kopen}</p></details>` : ''}<p>${btn('verlaat', 'Maatschap verlaten')}</p>`;
 }
 

@@ -20,7 +20,7 @@ export function yardPath({ role = 'host', hasPlot = false, otherRuns = false, ha
 // Wat de gast bij het erf leest als hij E drukt en de baan niet zelf mag starten.
 export function yardText(kind) {
   if (kind === YARD_PATH.SHARED_FIELD) return 'Er ligt een gedeeld veld klaar. Loop erheen en druk E (Samen werken): je kiest zelf je klus, je loon en je aandeel zijn van jou.';
-  if (kind === YARD_PATH.JOIN) return 'De ander werkt op zijn erf. Doe mee met J, of werk intussen op je eigen akker.';
+  if (kind === YARD_PATH.JOIN) return 'De ander werkt op zijn erf. Doe mee via de uitnodiging, of werk intussen op je eigen akker.';
   if (kind === YARD_PATH.OWN_FIELD) return 'Het loonwerk op dit erf start de eigenaar. Je eigen akker doe je zelf: loop erheen en druk E (Boerenwerk). Begint de ander, dan kun je meewerken.';
   if (kind === YARD_PATH.FIXED_FIELD) return 'Het loonwerk op dit erf start de eigenaar. Je hebt nog geen eigen perceel: de vaste akker bij Hoogkerk is er voor iedereen, loop erheen en druk E (Boerenwerk). Begint de ander, dan kun je meewerken.';
   return '';

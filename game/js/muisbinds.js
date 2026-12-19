@@ -5,12 +5,12 @@
 import { KEY_ACTIONS, physicalKey } from './controls.js';
 
 export const MUIS_ACTIES = [
-  ['schieten', 'Schieten, slaan en gebruiken met de muis', 'knop0'],
-  ['midden', 'Achterom kijken met de muis (houden)', 'knop1'],
-  ['richten', 'Richten met de muis', 'knop2'],
+  ['schieten', 'Schieten, slaan en gebruiken', 'knop0'],
+  ['midden', 'Achterom kijken (houden)', 'knop1'],
+  ['richten', 'Richten', 'knop2'],
 ];
 const STANDAARD = Object.fromEntries(MUIS_ACTIES.map(([a, , b]) => [a, b]));
-const NAMEN = { knop0: 'Linkermuisknop', knop1: 'Middelste knop', knop2: 'Rechtermuisknop', knop3: 'Zijknop terug', knop4: 'Zijknop vooruit' };
+const NAMEN = { knop0: 'Linkerknop', knop1: 'Middelste knop', knop2: 'Rechterknop', knop3: 'Zijknop terug', knop4: 'Zijknop vooruit' };
 // toetsen die nooit een muishandeling worden: menu, bevestigen en de systeemtoetsen (zie controls.js FIXED)
 const VAST = new Set(['escape', 'enter', 'meta', 'alt', 'altgraph', 'capslock', 'contextmenu', 'dead', 'unidentified', 'process', 'f11', 'f12', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 

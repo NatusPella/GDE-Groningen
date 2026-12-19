@@ -29,8 +29,6 @@ export const ALLOW = [
   ['coopgast.js', 'Pannenkoeken bakken', 'GAST_REGELS: register dat docs/COOP-GAST.md woordelijk volgt, geen speler-UI'],
   ['instrumenten.js', 'Linkerstick rollen', 'BEDIENING_PAD: ongebruikt, padknoppen als woord'],
   ['pausemenu.js', 'Rechterknop bevestigt', 'uitleg van de padindeling: noemt de letters die op de controller staan'],
-  ['coopnet.js', 'Te veel groepen', 'noemt de D-pad als padknop naast het {B}-icoon'],
-  ['coopnet.js', 'Je loopt los', 'noemt de D-pad als padknop naast het {B}-icoon'],
   ['missions_akte4.js', 'Zijdeur 00:03', 'D en D is een naam in de zin, geen toets'],
   ['storyarc_nieuw.js', 'In het logboek', 'D en D is een naam in de zin, geen toets'],
   ['mapview.js', 'een letter per stand', 'de letters B/S/P/Z/G/O staan op de kaart zelf, geen toetsen'],
