@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 const THREE = await import('three');
 const imp = (f) => import(pathToFileURL(new URL(`../game/js/${f}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')).href);
 const M = await imp('modularpeople.js');
+M.PERSON_LOD.hands = false;   // de grijptest leest dezelfde vertices terug (modularpeople.js PERSON_LOD)
 const P = await imp('models3d_people.js');
 const A = await imp('actoranim.js');
 const G = await imp('cutscenegrip.js');
