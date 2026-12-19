@@ -405,6 +405,7 @@ function lapels(B, sts, ease, F, N, col, lift = 0.01) {
 
 // ------------------------------------------------------------------------------------------------ het romp-kledingstuk (jas, trui, hemd, shirt, vest, schort, jurk)
 function torsoGarment(ctx, p, level) {
+  if (p.bikini) return bikiniGarment(ctx, p, level);
   const B = mesh(), F = frameOf(ctx), o = LV(level);
   const col = p.color ?? 0x556070, col2 = p.color2 ?? shadeHex(col, 0.82), ease0 = Math.max(MIN_EASE, p.ease ?? 0.016) + (ctx.shape ? 0.002 : BODY_SHIFT);   // modulair: 2 mm extra tegen de koorde-afwijking tussen de ringen (de basislaag leest alle rijen van het veld, de kleding om de 8 cm)
   const hemY = F.at(p.hem ?? 0.17), topY = F.shoulderY + (ctx.shape ? 0.08 : 0.05), n = p.stripes != null ? (o.level ? 16 : 8) : o.nT;   // gestreept: meer zijden, elke zijde een streep
@@ -449,6 +450,33 @@ function torsoGarment(ctx, p, level) {
   return B;
 }
 
+// ------------------------------------------------------------------------------------------------ bikinitop, sporttop
+// p.bikini: 'triangel' (driehoekjes met bandjes in de nek en op de rug), 'bandeau' (een band zonder bandjes), 'sport' (steviger, met brede bandjes over de schouders en een rug-band).
+// Geen buis om de romp maar echte delen: een band onder de borst, kopjes als reliëf op de schil en bandjes als linten. Het basislaag-lijf toont daaronder huid (volumedefs.js hideSpec: bareTop).
+function bikiniGarment(ctx, p, level) {
+  const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x222226, col2 = p.color2 ?? shadeHex(col, 0.8), kind = p.bikini, n = o.nT + 4;
+  const sts = torsoStations(ctx, F, F.at(0.3), F.shoulderY + 0.05, n, o.level ? 0.04 : 0.1), ease = MIN_EASE + 0.004 + (ctx.shape ? 0.002 : BODY_SHIFT), sf = spineFn(F);
+  const yLo = F.at(kind === 'sport' ? 0.47 : 0.5), yBust0 = F.at(0.55), yBust1 = F.at(p.top ?? (kind === 'bandeau' ? 0.78 : kind === 'sport' ? 0.76 : 0.74));
+  const N = neckStation(ctx, F, 10, F.yN + 0.005), Rn = N.r.reduce((a, b) => Math.max(a, b), 0) + 0.03, neckAt = (a) => [N.c[0] + Math.cos(a) * Rn, F.yN - 0.005, N.c[2] - Math.sin(a) * Rn];
+  const seg = (y0, y1, c) => { const m = o.level ? 3 : 2; for (let k = 0; k < m; k++) bandOn(B, sts, ease, F, y0 + ((y1 - y0) * k) / m, y0 + ((y1 - y0) * (k + 1)) / m, c, 0.003, n); };
+  if (kind === 'bandeau') seg(yLo, yBust1, col);
+  else {
+    seg(yLo, yBust0, col2);   // de band onder de borst, ook over de rug
+    for (const sg of [-1, 1]) {
+      const rowsT = kind === 'triangel' ? [[0.12, 0.85], [0.2, 0.7], [0.3, 0.52]] : [[0.05, 0.9], [0.05, 0.9], [0.1, 0.8]];
+      rowsT.forEach(([a, b], k) => { const y0 = yBust0 + ((yBust1 - yBust0) * k) / 3, y1 = yBust0 + ((yBust1 - yBust0) * (k + 1)) / 3; emboss(B, ctx, sts, ease, F, { y0, y1, t0: sg * a, t1: sg * b, rows: 1, cols: 2, lift: 0.006, color: col, edge: !!o.level, edgeColor: col2 }); });
+    }
+    const top = kind === 'triangel' ? F.at(0.72) : F.at(0.74);
+    for (const sg of [-1, 1]) {
+      // nekbandje (triangel): van de top van het kopje om de hals; schouderbandje (sport): over de schouder naar de rug
+      if (kind === 'triangel') ribbon(B, [shellAt(sts, ease, top, sg * 0.4, 0.01), ...[0.45, 1.1, 1.9, 2.7].map((a) => neckAt(sg * a))], 0.012, col2, sf, [0, 1, 0]);
+      else { const A = F.arms.find((q) => (q.sd === 'L') === (sg > 0)); ribbon(B, [shellAt(sts, ease, top, sg * 0.45, 0.01), [A.start[0] + 0.045, A.start[1] + 0.075, A.start[2] * 0.62], shellAt(sts, ease, F.shoulderY + 0.02, Math.PI + sg * 0.55, 0.01), shellAt(sts, ease, F.at(0.6), Math.PI + sg * 0.25, 0.006)], 0.028, col2, sf, [0, 1, 0]); }
+    }
+    if (kind === 'triangel' && o.level) emboss(B, ctx, sts, ease, F, { y0: yLo, y1: yBust0 + 0.012, t0: Math.PI - 0.12, t1: Math.PI + 0.12, rows: 1, cols: 1, lift: 0.009, color: col, edge: true });   // het strikje op de rug
+  }
+  return B;
+}
+
 // ------------------------------------------------------------------------------------------------ broeken, rokken
 const LEG_END = { kort: 0.33, bermuda: 0.5, knie: 0.56, driekwart: 0.78, lang: 1 };
 const LEG_EASE = { skinny: 0.012, recht: 0.02, wijd: 0.045 };
@@ -476,13 +504,18 @@ function bottomGarment(ctx, p, level) {
   // de benen
   const end = typeof p.len === 'number' ? p.len : LEG_END[p.len ?? 'lang'], cnt = Math.max(3, Math.round(end * (o.level ? 6 : 4)) + 1);
   for (const L of F.legs) {
-    const fs = Array.from({ length: cnt }, (_, k) => 0.06 + ((end - 0.06) * k) / (cnt - 1));
+    const f0 = Math.min(0.06, Math.max(0.02, end - 0.05)), fs = Array.from({ length: cnt }, (_, k) => f0 + ((end - f0) * k) / (cnt - 1));
     const stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
     const flare = (f) => (p.flare ?? (p.wide === 'wijd' ? 0.02 : 0)) * Math.pow(f / end, 2) - (e0 - trunkEase) * (1 - smooth((f - 0.06) / 0.25));   // de pijp begint bij de romp en wordt in de dij wijder
     // een rij kleuren per ring voor een zijstreep (trainingsbroek, brandweerbroek): de buitenkant van het been
     const outerIdx = (L.sd === 'L' ? 0.75 : 0.25) * o.nL;
     const colors = (f) => Array.from({ length: o.nL }, (_, i) => (p.stripe != null && Math.min(Math.abs(i - outerIdx), o.nL - Math.abs(i - outerIdx)) < 0.6 ? p.stripe : col));
     const lr = stl.map((s, k) => ({ pts: ringPts(s, e0 + flare(s.f)), c: s.c, color: colors(s.f), hidden: k === 0, bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint) }));
+    // een slip of bikinibroekje: de beenopening loopt schuin omhoog (buitenkant hoger dan de binnenkant, bij p.cut meter), de rand is een dun boordje
+    if (p.cut) {
+      const last = lr[lr.length - 1], sgn = L.sd === 'L' ? -1 : 1;
+      last.pts = last.pts.map((q) => { const out = (q[2] - last.c[2]) * sgn, front = q[0] - last.c[0], k = smooth(clamp((out / 0.06 + 0.35) / 1.2, 0, 1)) * (1 + 0.3 * clamp(front / 0.06, -1, 1)); return [q[0], q[1] + p.cut * k, q[2]]; });
+    }
     tube(B, lr);
     // omslag of boord aan de pijp
     if (o.level && (p.cuff || p.hemBand)) {
@@ -893,7 +926,7 @@ function footShape(B, L, ax, Lf, ra, level, skin, bone) {
 }
 function baseBody(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), n = o.nT, skin = p.skin ?? 0xd9a47a, under = p.under ?? BASE_UNDER[0];
-  const child = !!p.child, female = !!p.female, shirt = p.shirt ?? 0xe3ddd0, shorts = p.shorts ?? 0x2f3b52, hide = p.hide || null;   // hide: wat onder kleding ligt (volumedefs.js hideSpec)
+  const child = !!p.child, female = !!p.female, shirt = p.shirt ?? 0xe3ddd0, shorts = p.shorts ?? 0x2f3b52, hide = p.hide || null, underLow = hide && hide.bareLow ? skin : under, underTop = hide && hide.bareTop ? skin : under;   // hide: wat onder kleding ligt (volumedefs.js hideSpec)
   const grid = torsoField(ctx, F, n);
   const at = (y) => {
     let i = clamp(Math.floor((y - grid[0].y) / 0.04), 0, grid.length - 2);
@@ -909,10 +942,10 @@ function baseBody(ctx, p, level) {
   const all = (c) => () => c;
   if (child) { zones.push([yLow, all(shorts)], [yWaist, all(shorts)], [yWaist, all(shirt)]); for (const y of yokeYs) zones.push([y, all(shirt)]); zones.push([yTop, all(skin)]); }
   else {
-    zones.push([yLow, all(under)], [yWaist, all(under)], [yWaist, all(skin)]);
+    zones.push([yLow, all(underLow)], [yWaist, all(underLow)], [yWaist, all(skin)]);
     if (female) {
       const front = (t) => Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) < 1.35;
-      zones.push([bustLo, all(skin)], [bustLo, all(under)], [bustMid, all(under)], [bustMid, (t) => (front(t) ? under : skin)], [bustHi, (t) => (front(t) ? under : skin)], [bustHi, all(skin)]);
+      zones.push([bustLo, all(skin)], [bustLo, all(underTop)], [bustMid, all(underTop)], [bustMid, (t) => (front(t) ? underTop : skin)], [bustHi, (t) => (front(t) ? underTop : skin)], [bustHi, all(skin)]);
     }
     for (const y of yokeYs) zones.push([y, all(skin)]);
     zones.push([yTop, all(skin)]);
@@ -952,7 +985,7 @@ function baseBody(ctx, p, level) {
     tube(B, list, null, { skip: (k) => hide && hide.arm && sl[k].f >= 0.12 && sl[k + 1].f <= hide.arm && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // benen: van de heup tot de enkel; een boxer (man) of een korte broek (kind) tot f = 0,2 of 0,3
-  const hemF = child ? 0.32 : female ? 0 : 0.2, hemCol = child ? shorts : under;
+  const hemF = child ? 0.32 : female ? 0 : 0.2, hemCol = child ? shorts : underLow;
   const legEnd = {};
   for (const L of F.legs) {
     const cnt = o.level ? 7 : 4, fs = Array.from({ length: cnt }, (_, k) => 0.06 + (0.94 * k) / (cnt - 1));
