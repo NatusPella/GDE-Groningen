@@ -18,6 +18,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w47348681 | [File:NH-tsjerke Ulrum.JPG](https://commons.wikimedia.org/wiki/File:NH-tsjerke_Ulrum.JPG) | Public domain | Drewes | hoofdafbeelding Wikidata |
 | w47488507 | [File:Stephanuskerk Noorddijk.jpg](https://commons.wikimedia.org/wiki/File:Stephanuskerk_Noorddijk.jpg) | Public domain | Gouwenaar | hoofdafbeelding Wikidata |
 | w269024105 | [File:Kerk te Engelbert.jpg](https://commons.wikimedia.org/wiki/File:Kerk_te_Engelbert.jpg) | Public domain | JoeyT | hoofdafbeelding Wikidata |
+| w47477426 | [File:20120202 Overkapping Hoofdstation Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20120202_Overkapping_Hoofdstation_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | Commons-zoekopdracht op de naam, binnen 400 m |
 | w47470547 | [File:Der Aa-kerk Groningen.jpg](https://commons.wikimedia.org/wiki/File:Der_Aa-kerk_Groningen.jpg) | Public domain | - | hoofdafbeelding Wikidata |
 | w53613420 | [File:Kerkharen.jpg](https://commons.wikimedia.org/wiki/File:Kerkharen.jpg) | Public domain | Iijjccoo | Commons-categorie van het gebouw |
 | w285636308 | [File:Sint-Willibrorduskerk (Oude Pekela) 06.JPG](https://commons.wikimedia.org/wiki/File:Sint-Willibrorduskerk_(Oude_Pekela)_06.JPG) | CC0 | Gerardus | Commons-categorie van het gebouw |
@@ -338,6 +339,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w271687555 | [File:Rentenierswoning met achterhuis Meeden 4.jpg](https://commons.wikimedia.org/wiki/File:Rentenierswoning_met_achterhuis_Meeden_4.jpg) | CC BY-SA 3.0 nl | HildaMorassi | hoofdafbeelding Wikidata |
 | w273016748 | [File:Hoornsedijk 13 Woning.JPG](https://commons.wikimedia.org/wiki/File:Hoornsedijk_13_Woning.JPG) | CC BY-SA 3.0 | Willemjans | hoofdafbeelding Wikidata |
 | w270111318 | [File:Aweg 13 - 18429.jpg](https://commons.wikimedia.org/wiki/File:Aweg_13_-_18429.jpg) | CC BY-SA 3.0 | ZanderZ | hoofdafbeelding Wikidata |
+| w499016461 | [File:Voorgevel - Wadwerd - 20212129 - RCE.jpg](https://commons.wikimedia.org/wiki/File:Voorgevel_-_Wadwerd_-_20212129_-_RCE.jpg) | CC BY-SA 4.0 | - | hoofdafbeelding Wikidata |
 | w195171876 | [File:Villa met aangebouwde garage in Winschoten 1935-1936 - 3.jpg](https://commons.wikimedia.org/wiki/File:Villa_met_aangebouwde_garage_in_Winschoten_1935-1936_-_3.jpg) | CC BY-SA 3.0 nl | HildaMorassi | hoofdafbeelding Wikidata |
 | w271687544 | [File:Rentenierswoning met aangebouwde garage Meeden 1.jpg](https://commons.wikimedia.org/wiki/File:Rentenierswoning_met_aangebouwde_garage_Meeden_1.jpg) | CC BY-SA 3.0 nl | HildaMorassi | hoofdafbeelding Wikidata |
 | w269709084 | [File:20100413 Zuiderpark 2 Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20100413_Zuiderpark_2_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
@@ -669,6 +671,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | r3614216 | [File:Oude Boteringestraat 6 - 18627.jpg](https://commons.wikimedia.org/wiki/File:Oude_Boteringestraat_6_-_18627.jpg) | CC BY-SA 3.0 | ZanderZ | hoofdafbeelding Wikidata |
 | w270166397 | [File:Praedinus7.jpg](https://commons.wikimedia.org/wiki/File:Praedinus7.jpg) | CC BY-SA 3.0 nl | D1N0F070 | hoofdafbeelding Wikidata |
 | w278293515 | [File:Sarrieshut.jpg](https://commons.wikimedia.org/wiki/File:Sarrieshut.jpg) | CC BY-SA 3.0 | Bob Poppen | Commons-categorie van het gebouw |
+| w278623277 | [File:Zijldijk - kosterij.jpg](https://commons.wikimedia.org/wiki/File:Zijldijk_-_kosterij.jpg) | CC BY-SA 4.0 | Hardscarf | Commons-zoekopdracht op de naam, binnen 400 m |
 | w278038267 | [File:Hoofdstraat 19 Bie Koboa Warffum.jpg](https://commons.wikimedia.org/wiki/File:Hoofdstraat_19_Bie_Koboa_Warffum.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
 | w270164368 | [File:20100415 Ubbo Emmiussingel 79 Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20100415_Ubbo_Emmiussingel_79_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
 | w270164430 | [File:Groningen Akerkhof 29 Akerkstraat 1-3.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Akerkhof_29_Akerkstraat_1-3.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |

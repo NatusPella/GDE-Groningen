@@ -1,6 +1,6 @@
 // Voegt de bronnen samen tot game/data/gevelkleuren_landmarks.json (+ buurttabel en fotolog), zie docs/GEVELKLEUR-BRONNEN.md.
-// Volgorde per gebouw: overrides (handmatig gecontroleerd) > foto met betrouwbaarheid 2-3 > tekst (Wikipedia) > foto met betrouwbaarheid 1 >
-// OSM-tag > prior (de buurt, anders het soort). De uitvoer heeft geen namen (geen merken in de repo), alleen OSM-id, plek en kleur.
+// Volgorde per gebouw: de kandidaat met de hoogste betrouwbaarheid wint, bij gelijke stand de eerste in deze rij: override (nagekeken), foto, kandidaatfoto, Mapillary (bevestigd), tekst (Wikipedia, register), OSM-tag, daarna de prior.
+// De uitvoer heeft geen namen (geen merken in de repo), alleen OSM-id, plek en kleur.
 //   node scripts/world/gevel_bouw.mjs --cache=<map>
 import fs from 'fs';
 import path from 'path';
