@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2325 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -432,7 +432,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopwedstrijdscore.js | 93 | Samen spelen (#443): minigames waarin ieder op zijn eigen scherm zijn eigen ronde speelt (golf: pitch & putt, dezelfde baan voor iedereen, tegelijk) en wie h... |
 | coopwedstrijdtijd.js | 86 | Samen spelen (#443): minigames waarin ieder op zijn eigen scherm dezelfde poging doet, op tijd (klimtoren), en wie het spel opende het scorebord houdt. |
 | coopweer.js | 45 | Samen spelen (#95, #364): het weer is van de gastheer. |
-| coopworld.js | 481 | Samen spelen (#95): de wereld van de host delen met de gasten. |
+| coopworld.js | 489 | Samen spelen (#95): de wereld van de host delen met de gasten. |
 | coopzitten3d.js | 180 | Samen spelen (#434): wie in een voertuig zit is voor iedereen te zien, op zijn stoel (host, Tessa en gasten), niet "door de auto heen" of onzichtbaar. |
 | coopzwem.js | 34 | Samen spelen: een gast zwemt en duikt (#1579, ADR 0069: niets alleen de host). |
 | corridorrail.js | 195 | The rail lines of the tile world (docs/PROVINCIE-PLAN.md 3.2: "alle lijnen echt"): the city's train routes run on over the layers' track (index-provincie.jso... |
@@ -1128,7 +1128,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_people.js | 2896 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
 | models3d_spullen.js | 395 | Kleine procedurele modellen voor de Spullen-viewer (#1086), voor alles wat shopmodels3d.js (eten, meubels, onderdelen) en models3d_people.js (wapens, persone... |
-| models3d_vehicles.js | 4656 | Low-poly vehicles. |
+| models3d_vehicles.js | 4680 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
 | modularlooks.js | 122 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
 | modularpeople.js | 1912 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
@@ -1186,7 +1186,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | navpijl.js | 313 | De doelmarkering aan de rand van de minimap (#1078; docs/MINIMAP-PIJLEN-21-11.md), compact (ronde 4): de minimale set. |
 | navtarget.js | 197 | Eén bron voor "welk doel volg ik" (#1078, 21-11): de lijst van de doelen die de minikaart, de grote kaart, de routelijn (2D en 3D) en de HUD laten zien, met ... |
 | net/brokers.js | 304 | Samen spelen (#95): serverloze signalering via openbare brokers (in de stijl van Trystero): BitTorrent-trackers (WebSocket, JSON), MQTT-brokers (WebSocket, b... |
-| net/codec.js | 300 | Coöp fase 4 (#95): compacte binaire codec voor invoer en toestand-snapshots. |
+| net/codec.js | 309 | Coöp fase 4 (#95): compacte binaire codec voor invoer en toestand-snapshots. |
 | net/desync.js | 54 | Coöp (#95): desync-hash. |
 | net/diagnose.js | 109 | Samen spelen (#95): "Verbinding testen". |
 | net/diagnoseenv.js | 56 | Samen spelen (#95): de echte metingen voor "Verbinding testen" in de browser/Electron (net/diagnose.js beoordeelt ze). |
@@ -1291,7 +1291,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | parcelindex.js | 151 | Perceel- en pandindex voor Bezit (epic #1095, #1096): leest bezit-percelen.json en bezit-panden.json (gebouwd door scripts/world/bezit_index.mjs bij het bouw... |
 | parceloutline.js | 116 | De randen van je percelen op de minikaart en de grote kaart (percelen-29-11, melding eigenaar: "Op de mini-map zie je de randen van je percelen niet"). |
 | parked3d.js | 293 | Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static meshes: every 64 m chunk bakes its cars into one geometry per material (a few draw ... |
-| parkedcars.js | 532 | Kerbside parking along residential streets: half a car length up on the stoep, clear of the traffic lane. |
+| parkedcars.js | 538 | Kerbside parking along residential streets: half a car length up on the stoep, clear of the traffic lane. |
 | parkedfade.js | 47 | Zachte intrede van geparkeerde auto's (#1423). |
 | parkedprebuild.js | 39 | Geparkeerde auto's voorbouwen in idle-tijd (#1534). |
 | parkedsyncguard.js | 16 | Idle-guard voor syncParkedLayer (#1590): staat de speler stil, is de lijst slapende auto's even groot en staat er niets te bakken, dan hoeft de lus over alle... |
@@ -1417,7 +1417,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | propclear.js | 32 | Eén regel voor alle props die los op de grond staan (#502, playtest 27-10). |
 | propfilter.js | 368 | Wegcheck voor kit-props (wereldaudit 21-11): de kits van streekplekken, waterplekken en de vaste plannen (containerplan) staan op de plek van hun OSM-punt of... |
 | propmodels3d.js | 825 | De gedeelde bouwers van het straatmeubilair (register: propregister.js): één geometrie per soort, gebruikt door de wereld (cityprops.js voor de stad, streetf... |
-| propregister.js | 433 | Het ene register van de gedeelde props (23-11): wat in de wereld op straat staat en wat een cutscene als decor neerzet komt uit dezelfde bouwer, geregistreer... |
+| propregister.js | 434 | Het ene register van de gedeelde props (23-11): wat in de wereld op straat staat en wat een cutscene als decor neerzet komt uit dezelfde bouwer, geregistreer... |
 | provinceanimals.js | 204 | The province animals (23-11): where they appear and how they behave. |
 | provincemap.js | 160 | The province's base map on the full map (mapview.js): the pre-rendered pyramid of scripts/world/province_map.mjs (z0 160 m a pixel ... |
 | provinceworld.js | 211 | The whole province as real tiles (docs/PROVINCIE-PLAN.md F2, scripts/world/build_province.mjs -> index-provincie.json): which tiles the game streams, where t... |
@@ -1999,7 +1999,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | touchui.js | 13 | #801: op een touchscreen geen toetsnamen in de UI. |
 | towkinematics.js | 36 | Een aanhanger achter een voertuig (#1342): pure kinematica, zonder three of DOM, zodat scripts/towtrailer_test.mjs hem in gewone node kan nalopen. |
 | towtrailer.js | 54 | De aanhanger met de pinautomaat achter het missievoertuig van 'Even pinnen' (#1342). |
-| trafficfleet.js | 205 | What drives around where: the traffic fleet per wijk stereotype. |
+| trafficfleet.js | 220 | What drives around where: the traffic fleet per wijk stereotype. |
 | trafficlaw.js | 183 | Roads that are not for you (roadaccess.js): walking or cycling on the motorway and the ring, a car on a cycle path or a footway, a bike on a footway. |
 | trafficlights.js | 944 | - |
 | trafficreact.js | 138 | Het verkeer reageert op hoe een speler rijdt (#1315, epic Levende stad): wie vlak voor een auto invoegt krijgt een toeter, wie op de verkeerde weghelft op ee... |
@@ -2075,7 +2075,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_bike.js | 472 | De fiets in de stijl van de andere hoofdvoertuigen (24-11): achtkantige buizen, een echt frame met kettingkast, spatborden en bagagedrager, wielen met spaken... |
 | vehicle_boat.js | 257 | De kleine boten in de stijl van de andere hoofdvoertuigen (24-11): een romp met echte lijnen (dichtere stations, een bolle kimming met planken in twee tinten... |
 | vehicle_bus.js | 391 | Stadsbus en midibus in de stijl van de Quaternius-voertuigen (24-11): afgeronde neus met een gebogen voorruit, een koepeldak met rondlopende rand, echte wiel... |
+| vehicle_catalog.js | 157 | De voertuigcatalogus (#1460, 19-12): per echte voertuigklasse een eigen verzonnen model met een eigen merk- en modelnaam, in de GTA-aanpak: de silhouetverhou... |
 | vehicle_farm.js | 179 | De Korenwolf M3 (maaidorser) en de Laadkabouter L45 (wiellader) opnieuw gebouwd (24-11) in de stijl van de Quaternius-voertuigen: geëxtrudeerde profielen met... |
+| vehicle_fleet.js | 131 | De vloot (#1460, 19-12): welke auto rijdt of staat waar, volgens de verdeling in vlootdata.js (docs/VLOOT-VERDELING.md): de klasse per wijkprofiel, de kleur ... |
 | vehicle_foodtruck.js | 68 | De opbouw van de foodtruck (24-11, voertuigen-weg), op de cabine en romp van de bestelbus (vehicle_van.js): een serveerluik met kader en planken erachter, ee... |
 | vehicle_heli.js | 102 | De helikopter in de stijl van de andere hoofdvoertuigen (24-11): een gebogen staartboom, een gebogen kielvin met onderste vin en beschermpoot, een stabilisat... |
 | vehicle_identity.js | 59 | Voertuigidentiteit: één bron per verhaalvoertuig (eigenaar 29-11: "voertuigen tussen de cutscene en de echte wereld zijn soms verschillend qua kleur"). |
@@ -2083,10 +2085,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_scooter.js | 186 | De step en de snorscooter in de stijl van de andere hoofdvoertuigen (24-11): afgeronde panelen (extrusies met afschuining), een beenschild dat om de benen va... |
 | vehicle_shapes.js | 83 | Gedeelde bouwstenen voor de grote voertuigen (24-11, Quaternius-stijl: afgeronde grote vlakken met vaste facetten, egale kleuren): een afgeschuinde doos, een... |
 | vehicle_train.js | 272 | Het rijtuig van de passagierstreinen (stoptrein, intercity en de tussenmodule) in de stijl van de Quaternius-voertuigen (24-11): een afgeronde cabine met sch... |
+| vehicle_traits.js | 51 | De herkenbare onderdelen per catalogusmodel (vehicle_catalog.js `trek`): dakreling, uitlaten, koplamprand, ledstrip achter, bumperlip, spiegelkappen en kente... |
 | vehicle_truck.js | 178 | De bakwagen (24-11, voertuigen-weg), opnieuw gebouwd in de vormtaal van het Quaternius-autopakket: een afgeronde kantelcabine met een raked voorraam, echte w... |
 | vehicle_van.js | 216 | De bestelbus, de ambulance en (onder de opbouw) de foodtruck, opnieuw gebouwd in de vormtaal van het Quaternius-autopakket (24-11, voertuigen-weg): een afger... |
 | vehicle_wagon.js | 34 | De stationwagen (24-11, voertuigen-weg): de Quaternius-romp van de SUV (CC0, qcars.js), op wagenhoogte geschaald (hybridKey 'wagon' in models3d_vehicles.js),... |
-| vehicle.js | 2507 | - |
+| vehicle.js | 2512 | - |
 | vehicle/boatspots.js | 300 | Waar mag een boot staan of varen? (#boot-spawn 21-11) Eén centrale regel voor ALLE bootspawns: een boot hoort aan een kade, steiger of haven, of op echt beva... |
 | vehicle/boatwater.js | 496 | De boten: spawnen op het water, varen (wandel, vaarnet, voorrang) en aanleggen (#497). |
 | vehicle/buspop.js | 162 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |
@@ -2119,11 +2122,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehiclelook.js | 442 | De uiterlijk-tuning van een voertuig (epic Autotuning, #1155): lak-afwerking, strepen, stickers, velgen, spoiler, kit, dakdrager, verlichting, underglow, rui... |
 | vehiclelook3d.js | 694 | Het beeld van de uiterlijk-tuning (epic Autotuning, #1155): vehiclelook.js zegt wat er op zit, dit bouwt het op een gebouwd voertuigmodel (models3d_vehicles.... |
 | vehiclelookstore.js | 118 | Opslag van de uiterlijk-tuning per voertuig en de opgeslagen builds (epic Autotuning, #1155). |
-| vehiclenames.js | 107 | Made-up makes and models (no real brands), with a Grunn wink. |
+| vehiclenames.js | 110 | Made-up makes and models (no real brands), with a Grunn wink. |
 | vehiclepreview.js | 515 | 'farm' (farmpics.js: dier, gewasveld, werktuig, gebouw) hoort hier: zonder stond hij er niet in en viel elk boerderijplaatje door naar de voertuigbouwer, als... |
 | vehicleregister.js | 110 | Het voertuigregister: één plek waar elk voertuigmodel (de `model.name` van vehicle.js) staat met wat het als spelobject kan. |
 | vehicleverb.js | 30 | Het werkwoord van de E-hint bij een voertuig (prompts.js), puur en zonder DOM zodat scripts/verfijn_wereld_test.mjs het kan nalopen. |
-| vehiclewear.js | 47 | Slijtage en variatie per voertuig (#1421): vuil, roestplekken en een plakker, deterministisch uit het voertuig-id. |
+| vehiclewear.js | 49 | Slijtage en variatie per voertuig (#1421): vuil, roestplekken en een plakker, deterministisch uit het voertuig-id. |
 | vehiclewreck.js | 73 | Voertuig uitschakelen en de telling van door de speler gesloopte voertuigen: leaf-module, zodat railway.js en breakables.js geen cyclus met vehicle.js vormen... |
 | venuelife.js | 98 | Kroegen, snackbars, cafés en kerken die open zijn (G44, #1499, besluit eigenaar 11-12): 's avonds en 's nachts muziek uit de cafés en groepjes ervoor, na slu... |
 | verhaaldagboek.js | 57 | Verhaal > Dagboek (S7, #1479; koppelnotitie in docs/STORYRECAP.md punt 2): bovenaan "Tot nu toe" (buildRecap: waar staan we, laatst gedaan, nu, wie is wie), ... |
@@ -2142,6 +2145,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vliegbasis.js | 238 | Vliegschool (#397): de eerste lessen, puur (geen DOM, THREE of wereld). |
 | vliegschool.js | 944 | Vliegschool De Windwijzer bij Groningen Airport Eelde (#397), naast Rotor Roelf: twintig korte lessen met het vliegtuig (Kist Kees) en de helikopter (de Wiek... |
 | vliegschoolrules.js | 668 | Vliegschool (#397): de lessen, de banen en het oordeel, puur: geen DOM, geen THREE, geen wereld. |
+| vlootdata.js | 65 | De vlootverdeling als data (#1460, 19-12): welke voertuigklasse, kleur en leeftijd het verkeer en de geparkeerde auto's volgen. |
 | vluchtroute.js | 33 | De straat reageert op gevaar (#1627, bevindingen 3 en 20): een voetganger die schrikt vlucht langs de stoep, niet over het asfalt onder het verkeer door, en ... |
 | voertuigbediening.js | 277 | De bediening van voertuigen die je ziet en voelt (#442): een stuur dat meedraait op fiets, step en brommer, de ploeg en de aftakas van de trekker (T en G; de... |
 | voertuigwissel.js | 31 | LT + Y (besluit 14, 13-12): snel van voertuig wisselen. |

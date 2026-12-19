@@ -424,6 +424,18 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 
 **Tests.** `vehicle_steal_test.mjs`, `vehicle_wreck_test.mjs`, `garage_schade_test.mjs`, `flitspaal_test.mjs`, `offences_test.mjs`, `economie_bronnen_test.mjs`.
 
+## Voertuigcatalogus en vlootverdeling (#1460, 19-12)
+
+**Doel.** Per echte voertuigklasse een eigen verzonnen model (GTA-aanpak: de verhoudingen van de klasse, nooit het design van een echt model) en een wagenpark dat de echte samenstelling volgt: klasse per wijk, kleur, leeftijd.
+
+**Regels.** `vehicle_catalog.js` (25 modellen met verzonnen merk en model, een maat en kenmerken op een Quaternius-romp, twee generaties) en `vlootdata.js` (de aandelen) zijn pure data; `vehicle_fleet.js` kiest. Het rijdende verkeer kiest via `fleetCar` in `trafficfleet.js`, de geparkeerde auto's uit een vast zwembad van 48 voorbeelden per wijkprofiel (`parkeerPool`; elk gebakken voorbeeld kost geheugen). Een catalogusmodel is een eigen romp-sleutel (`k_<id>`, `k_<id>_oud`) in `models3d_vehicles.js` met zijn kenmerken uit `vehicle_traits.js` in één samengevoegde mesh. Geen echt merk of model: `scripts/verboden_automerken.mjs` (ook klankverwantschap). Budget: hooguit 24 knopen en 22 meshes per voertuig (`scenebudget_test.mjs`); de politie houdt de lichtbalkvoet in de kenmerkenmesh.
+
+**Samen spelen.** Van de wereld; de modelcode (1 byte plus versie en leeftijd) gaat in het uiterlijkrecord van de snapshot, elke gast tekent hetzelfde model. Zie `docs/COOP-GAST.md`.
+
+**Bestanden.** `vehicle_catalog.js`, `vlootdata.js`, `vehicle_fleet.js`, `vehicle_traits.js`, `trafficfleet.js`, `parkedcars.js`, `net/codec.js`, `coopworld.js`. Naslag: `docs/VLOOT-VERDELING.md`, galerij `docs/voertuigen-galerij.html`.
+
+**Tests.** `vehicle_catalog_test.mjs`, `vloot_verdeling_test.mjs`, `scenebudget_test.mjs`, `merkenregister_check.mjs`.
+
 ## Botsklassen van props (golf5-h1, #1460)
 
 **Doel.** Wat je raakt gedraagt zich volgens een klasse, niet volgens een los getal per soort: licht zet je nooit stil, zwaar houdt stand, daartussen breekt het.

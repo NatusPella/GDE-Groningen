@@ -6,8 +6,6 @@
 
 const ZWART = 0x1b1c1d, DONKER = 0x26282a, CHROOM = 0xb9bcc0;
 
-// Het aantal knopen (meshes) dat dit model erbij krijgt is één (de samengevoegde onderdelen); de driehoeken staan in TRAIT_TRIS_MAX.
-export const TRAIT_TRIS_MAX = 420;
 
 export function trekOnderdelen(B, trek, fit, zAt, topAt, K, o) {
   const { L, W, paint, shadeHex, uitlaat } = o;

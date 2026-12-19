@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VERBODEN_MERKEN, VERBODEN_MODELLEN } from './verboden_automerken.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
@@ -26,9 +27,10 @@ export function parseRegister(md) {
 }
 
 /** Namen die de code zelf aanlevert: winkelketens en automerken. */
-export function harvest(shopsSrc, namesSrc) {
+export function harvest(shopsSrc, namesSrc, catalogSrc = '') {
   const chains = [...shopsSrc.matchAll(/chain:\s*'([^']+)'/g)].map((m) => m[1]);
   const makes = new Set([...namesSrc.matchAll(/\['([^']+)',\s*'[^']+'\]/g)].map((m) => m[1]));
+  for (const m of catalogSrc.matchAll(/merk:\s*'([^']+)'/g)) makes.add(m[1]); // de merken van de voertuigcatalogus (#1460)
   return { chains, makes: [...makes] };
 }
 
@@ -48,9 +50,12 @@ export function check() {
     if (!read(r.bron).includes(r.naam.replace(/^Ome /, ''))) problems.push(`${r.naam}: staat niet (meer) in ${r.bron}`);
   }
   const names = new Set(rows.map((r) => r.naam));
-  const { chains, makes } = harvest(read('game/js/shops.js'), read('game/js/vehiclenames.js'));
+  const { chains, makes } = harvest(read('game/js/shops.js'), read('game/js/vehiclenames.js'), read('game/js/vehicle_catalog.js'));
   for (const c of chains) if (![...names].some((n) => n.includes(c) || c.includes(n))) problems.push(`winkelketen "${c}" ontbreekt in het register`);
   for (const m of makes) if (!GENERIC_MAKES.has(m) && !names.has(m)) problems.push(`automerk "${m}" ontbreekt in het register`);
+  // geen verzonnen merk is een echt merk (de lijst staat in scripts/verboden_automerken.mjs)
+  const echt = new Set([...VERBODEN_MERKEN, ...VERBODEN_MODELLEN]);
+  for (const m of makes) if (echt.has(m.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) problems.push(`automerk "${m}" is een echt merk of model`);
   return { rows: rows.length, problems };
 }
 
