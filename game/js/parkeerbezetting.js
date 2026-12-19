@@ -186,3 +186,10 @@ export function drukteFactor(klasse, uur, jsDag, vakantie = false, bron = drukte
   const v = Math.max(0, Math.min(1, d));
   return RIT.has(klasse) ? 1 - gewicht + gewicht * v : 1 - 0.2 * gewicht * v;
 }
+
+// De kans dat een auto "de goede kant" op staat: bij haaks parkeren neus in het vak (weg van de weg), bij langs parkeren met het verkeer mee.
+// Netter in de binnenstad en bij kantoren, rommeliger in woonwijken en dorpen en bij winkels (achteruit inparkeren, tegen het verkeer in).
+export function neusInKans(klasse, langs) {
+  const netheid = 1 - slordigheid(klasse);
+  return langs ? 0.78 + 0.2 * netheid : 0.55 + 0.35 * netheid;
+}

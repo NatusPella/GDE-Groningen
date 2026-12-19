@@ -16,7 +16,7 @@ import { tuneParkedBay, tickMeet, siteMeetBay } from './tuningtraffic.js'; // ge
 import { isMeetLotId } from './tuningworld.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
 import { PARK, forEachPlek, terreinOp, verbodNabij, decodeGroep, decodeVorm, GROEPEN, PLEK_MAAT } from './parkeerdata.js'; // echte parkeerplekken (docs/ECHTE-DATA-PARKEREN.md)
-import { bezettingKansDag, VAKANTIE_DAGEN, h32, kiesModel, klasseVan, onvolmaakt } from './parkeerbezetting.js';
+import { bezettingKansDag, VAKANTIE_DAGEN, h32, kiesModel, klasseVan, onvolmaakt, neusInKans } from './parkeerbezetting.js';
 import { weekdayOf } from './calendar.js';
 import { perfOff } from './devflags.js';
 
@@ -209,6 +209,40 @@ function naarBerm(map, x, y, hw) {
   return _sh;
 }
 
+// Welke kant kijkt de auto uit? (parkeerbezetting.js neusIn) Haaks en schuin: meestal met de neus naar het vak toe (weg van de weg), een enkele achteruit ingeparkeerd;
+// langs: met het verkeer mee (rechts van de rijrichting). De weg erbij: de dichtstbijzijnde gewone weg binnen 14 m; zonder weg blijft de hasj-keuze van de plek.
+const _w = { x: 0, y: 0, tx: 1, ty: 0, d: 0 };
+function dichtsteWeg(map, x, y) {
+  if (!map.roadsNear) return null;
+  let best = Infinity, ok = false;
+  for (const R of map.roadsNear(x, y, 14)) {
+    if (R.cat === 'foot' || R.cat === 'cycle' || R.busOnly || R.z || (R.width || 0) < 3) continue;
+    for (let k = 0; k < R.pts.length - 1; k++) {
+      const ax = R.pts[k][0], ay = R.pts[k][1], ex = R.pts[k + 1][0] - ax, ey = R.pts[k + 1][1] - ay, L2 = ex * ex + ey * ey || 1;
+      const u = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / L2)), cx = ax + ex * u, cy = ay + ey * u, d = Math.hypot(x - cx, y - cy);
+      if (d < best) { best = d; _w.x = cx; _w.y = cy; const L = Math.sqrt(L2); _w.tx = ex / L; _w.ty = ey / L; _w.d = d; ok = true; }
+    }
+  }
+  return ok ? _w : null;
+}
+function richtingKeuze(map, x, y, as, vorm, klasse, pid) {
+  const w = dichtsteWeg(map, x, y);
+  if (!w) return as + (h32(pid, 3, 1) < 0.5 ? 0 : Math.PI);
+  const u = h32(pid, 3, 2);
+  let wens;
+  if (vorm === 0) { // langs: met het verkeer mee; het vak ligt rechts van de rijrichting (-ty, tx)
+    const rechts = (x - w.x) * -w.ty + (y - w.y) * w.tx > 0;
+    const tx = rechts ? w.tx : -w.tx, ty = rechts ? w.ty : -w.ty;
+    wens = Math.atan2(ty, tx);
+    if (u > neusInKans(klasse, true)) wens += Math.PI;
+  } else { // haaks en schuin: neus naar binnen = weg van de weg
+    wens = Math.atan2(y - w.y, x - w.x);
+    if (u > neusInKans(klasse, false)) wens += Math.PI;
+  }
+  const d = Math.cos(wens - as);
+  return d >= 0 ? as : as + Math.PI;
+}
+
 // Raakt een auto de vakken van de buurcel (die losse cel kent deze auto niet)? Alleen bij de rand van de cel; het vak met het hoogste plek-id geeft toe.
 let _raakt = false;
 function raaktBuurcel(x, y, angle, m, pid, x0, y0, strikt = false) {
@@ -248,7 +282,7 @@ function* echtePlekken(world, x0, y0, slots) {
     if (m.len > bl - 0.2 || m.wid > bw + 0.1) m = MODELS[0];
     const groep = GROEPEN[decodeGroep(c.kind)];
     const klasse = klasseVan({ groep, zone: c.zi >= 0 ? PARK.zones[c.zi] : null, terrein: c.bron >= 1 ? terreinOp(c.x, c.y) : null, stedelijk: c.bron === 0 || urbanWeight(c.x, c.y) >= 0.5 });
-    const basis = c.a + (h32(c.pid, 3, 1) < 0.5 ? 0 : Math.PI);
+    const basis = richtingKeuze(map, c.x, c.y, c.a, vorm, klasse, c.pid);
     // onvolmaakt parkeren (parkeerbezetting.js onvolmaakt): vaste hoekfout, zijwaartse afwijking en ruimte per plek, naar de slordigheid van de buurt
     let x = c.x, y = c.y, angle = basis, imp = null;
     if (c.bron === 0 || c.bron === 2) { const sh = naarBerm(map, x, y, m.wid / 2); if (!sh.ok) { yield; continue; } x = sh.x; y = sh.y; }

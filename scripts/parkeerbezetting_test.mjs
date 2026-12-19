@@ -206,6 +206,12 @@ const pb = [PB[0] - RING, PB[1] - RING, PB[2] + RING, PB[3] + RING];
   zetDrukteBron(stand); const na = bezettingKansDag('kantoor', 3, 2), piek = bezettingKansDag('kantoor', 11, 2); zetDrukteBron(null);
   ok(na < voor && bezettingKansDag('kantoor', 3, 2) === voor && piek > 0.5, 'zetDrukteBron werkt en laat zich weer uitzetten');
 }
+// richting: haaks vaak neus in, langs met het verkeer mee; netter in de binnenstad, rommeliger in woonwijk, dorp en bij winkels
+{
+  const { neusInKans } = await import('../game/js/parkeerbezetting.js');
+  ok(neusInKans('centrum', false) > neusInKans('woon', false) && neusInKans('woon', false) > neusInKans('winkel', false) && neusInKans('kantoor', true) > neusInKans('dorp', true), 'netter in de binnenstad en bij kantoren, slordiger bij winkels en in het dorp');
+  ok(['centrum', 'woon', 'winkel', 'dorp'].every((k) => neusInKans(k, false) > 0.5 && neusInKans(k, false) < 1 && neusInKans(k, true) > 0.75 && neusInKans(k, true) < 1), 'haaks meestal neus in, langs meestal met het verkeer mee, nooit altijd');
+}
 // perfoff=parkeerbezetting en zonder data: de oude vaste vulling blijft werken
 D.initParkeerdata(null, null);
 { const w = mkWereld(0, 0, 100, 3); vul(w, 300); ok(P.sleepingParkedCars(w).size === 0, 'zonder data en zonder wegen blijft een lege kaart leeg (geen fout)'); }
