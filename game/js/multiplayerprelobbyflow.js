@@ -41,7 +41,7 @@ export function maakVoorStroom(deps = {}) {
     // Joinen: een sessie zonder wereld. De gast hervat later met hetzelfde token in zijn wereld (neemOverGast).
     startClient: (tr, route, wens) => {
       st.rol = 'gast'; st.actief = true; st.route = route;
-      const gast = maakVoorLobbyGast({ info: { ...deps.info, char: wens && wens !== 'tammo' && wens !== 'tessa' ? wens : undefined, avatar: { ...(deps.info.avatar || {}), ...(deps.naam ? { naam: deps.naam } : null) } }, transport: tr, rand: deps.rand });
+      const gast = maakVoorLobbyGast({ info: { ...deps.info, voor: 1, char: wens && wens !== 'tammo' && wens !== 'tessa' ? wens : undefined, avatar: { ...(deps.info.avatar || {}), ...(deps.naam ? { naam: deps.naam } : null) } }, transport: tr, rand: deps.rand });
       st.gast = gast;
       gast.onChange = (g) => {
         // lobbyui.js kent 'hek': het wachtkamer-scherm van een gast sluit zodra het laden begint
@@ -133,7 +133,9 @@ export function maakVoorStroom(deps = {}) {
       if (!api.kanOvernemenGast()) return null;
       const g = st.gast;
       const r = startFn({ session: g.ses, transport: g.ses.link, token: g.token(), slot: g.slot(), openingOverslaan: g.openingOverslaan });
-      st.overgenomen = true; wijzig(); return r;
+      st.overgenomen = true;
+      try { g.ses.sendEvent({ k: 'wereld', v: 1 }); } catch (e) { if (deps.devWarn) deps.devWarn('multiplayerprelobbyflow', e); } // de host stuurt vanaf nu de wereld (hub.js bevestigWereld)
+      wijzig(); return r;
     },
   };
   return api;

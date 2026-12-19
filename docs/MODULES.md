@@ -428,7 +428,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 303 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2968 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2969 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -1129,7 +1129,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machineshare.js | 98 | Machines delen en overdragen (Farming: maatschap en samen werken aan één veld). |
 | machinist.js | 312 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 541 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1960 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1963 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1272,7 +1272,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerphrases.js | 163 | Samen spelen (#1159, #451): snelle zinnen en emotes. |
 | multiplayerphrasesradial.js | 144 | Samen spelen (#1159): het wiel met snelle zinnen, emotes en doel delen. |
 | multiplayerprelobby.js | 180 | Samen spelen (#1709): de wachtkamer VÓÓR het laden van de wereld. |
-| multiplayerprelobbyflow.js | 141 | Samen spelen (#1709, #1711): de hele stroom van Hosten of Joinen tot in de wereld, zuiver (geen DOM, geen echte sockets): de lijm tussen lobbyui.js (de wacht... |
+| multiplayerprelobbyflow.js | 143 | Samen spelen (#1709, #1711): de hele stroom van Hosten of Joinen tot in de wereld, zuiver (geen DOM, geen echte sockets): de lijm tussen lobbyui.js (de wacht... |
 | multiplayerprelobbyui.js | 128 | Samen spelen (#1709, #1711): het scherm van de wachtkamer vóór het laden en de overdracht naar de wereld. |
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
 | multiplayerreis.js | 95 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
@@ -1299,7 +1299,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/desync.js | 54 | Coöp (#95): desync-hash. |
 | net/diagnose.js | 109 | Samen spelen (#95): "Verbinding testen". |
 | net/diagnoseenv.js | 56 | Samen spelen (#95): de echte metingen voor "Verbinding testen" in de browser/Electron (net/diagnose.js beoordeelt ze). |
-| net/hub.js | 222 | Samen spelen (#95): de host als middelpunt van een ster met N spelers (minimaal 4, instelbaar tot 8). |
+| net/hub.js | 244 | Samen spelen (#95): de host als middelpunt van een ster met N spelers (minimaal 4, instelbaar tot 8). |
 | net/interp.js | 57 | Coöp (#434): vloeiend bewegen bij een gast. |
 | net/ipctransport.js | 35 | Samen spelen (#95): transport met de vorm van memtransport (send, onmessage, isOpen, close) bovenop de IPC-brug van Electron (window.gdeDesktop.coop, preload... |
 | net/joingate.js | 265 | Samen spelen (#583): deelnemen via de openbare lijst zonder de kamercode te publiceren. |
@@ -1311,7 +1311,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/rtcroom.js | 156 | Samen spelen (#95): WebRTC-datakanaal via een kamercode. |
 | net/serverlijst.js | 280 | Samen spelen (#438): de lijst met openbare sessies. |
 | net/serverstaat.js | 55 | De wereldstaat van een koploze gastheer (#450, slice C): wat een dedicated host na een herstart moet terugvinden, zonder savegame.js (dat leunt op DOM, canva... |
-| net/session.js | 467 | Coöp fase 4 (#95): hostmodel. |
+| net/session.js | 474 | Coöp fase 4 (#95): hostmodel. |
 | net/sigcrypto.js | 115 | Samen spelen (#95): signaleringsberichten (SDP/ICE) end-to-end versleutelen met de kamercode als sleutelmateriaal (WebCrypto: PBKDF2 → AES-GCM), zodat een op... |
 | net/snaprem.js | 16 | De rem bij een trage gast (#1669, aspecten-I I093): een gast waarvan de betrouwbare wachtrij vol zit of die al langer dan LAG_AFTER niets bevestigt, krijgt d... |
 | net/speelklok.js | 74 | Coöp (#95): de gedeelde speelklok. |

@@ -957,7 +957,8 @@ function armBootWatchdog() {
     if (bootFinished) return;
     // De kaart met naam en akkoord is geen hapering: zolang die openstaat telt de
     // wachter niet door en krijgt de speler na het invullen weer de volle tijd.
-    if (document.getElementById && document.getElementById('online-start')) {
+    // #1717: ook de Serverbrowser en de wachtkamer vóór het laden (#voorlobby) zijn wachten op de speler, geen hapering
+    if (document.getElementById && (document.getElementById('online-start') || document.getElementById('voorlobby') || document.getElementById('serverbrowser'))) {
       seenMs = 0; visibleSince = document.hidden ? 0 : performance.now();
       plan(BOOT_WATCHDOG_MS);
       return;
@@ -1181,7 +1182,9 @@ async function boot() {
   await yieldToPaint();
   // mouse-look: clicking the game captures the mouse; Esc releases it (the
   // browser swallows that Esc keypress), which opens the pause menu instead
-  const menuOpen = () => modalOpen(world, { pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), telefoon: isPhoneOpen(), winkel: isShopOpen(), techinfo: isTechInfoOpen() }); // holds.js: ook het wachtscherm van Samen spelen (world.coopHold)
+  // de schermen die de wereld stilzetten, met naam: modalOpen en de invariantcontrole (invariantpanel.js) gebruiken dezelfde lijst; een scherm zonder naam is een pauze zonder houder
+  world.schermenOpen = () => ({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), telefoon: isPhoneOpen(), winkel: isShopOpen(), techinfo: isTechInfoOpen(), wachtkamer: ['voorlobby', 'serverbrowser'].some((id) => { const el = document.getElementById(id); return !!el && el.style.display !== 'none'; }) }); // een verborgen wachtkamer (de host houdt zijn kamer open voor late aansluiters) houdt niets vast
+  const menuOpen = () => modalOpen(world, world.schermenOpen()); // holds.js: ook het wachtscherm van Samen spelen (world.coopHold)
   input.canLock = () => document.body.classList.contains('game-started') && !menuOpen() && !world.uiPaused;
   input.onLockHint = () => world.addMessage('Klik in het spel om je muis weer te vangen.', 4); // #1526
   // tik in plaats van ingedrukt houden (holdlatch.js): een tikstand blijft alleen te voet en zonder menu of pauze staan

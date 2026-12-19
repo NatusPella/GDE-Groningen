@@ -121,7 +121,7 @@ export function maakVoorLobby(cfg) {
   // De wereld van de host is geladen: de hub gaat naar startHost (opts.voorHub). Daarna is de wachtkamer voorbij; late aansluiters komen via de gewone weg.
   L.overdragen = () => {
     if (L.fase !== FASE.LADEN) return null;
-    sync.geladen(0); L.fase = FASE.SPELEN; wijzig();
+    sync.geladen(0); L.fase = FASE.SPELEN; wijzig(); hub.vlStaat = staatEvent(); // late aansluiters horen na de overdracht nog steeds dat de sessie speelt (hub.js)
     return { hub, laadSync: sync, savegames: L.savegames(), niveaus: Object.fromEntries([...eigen].filter(([, e]) => e.niv).map(([s2, e]) => [s2, e.niv])) };
   };
   L.stop = (reden = 'De sessie is gestopt.') => { L.fase = FASE.GESTOPT; try { hub.announce({ k: 'vlstop', v: VL_V, reden: String(reden).slice(0, 120) }); for (let i = 0; i < 3; i++) hub.tick(1 / 30); } catch (e) { L.stopFout = String(e && e.message); } try { hub.closeAll(); } catch (e) { L.stopFout = String(e && e.message); } if (L.onChange) L.onChange(L.staat()); };

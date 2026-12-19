@@ -5,24 +5,24 @@
    de naam staan er altijd naast. Rustig drukwerk (html.rustig-drukwerk) komt uit de tokens: geen schuinte, geen misdruk. */
 
 /* ---- het vel: de wachtkamer in het pauzemenu en het wachtscherm zijn papier met een harde rand ---- */
-#pause-menu .pm-samen .pm-samen-inner, .coop-hold {
+:is(#pause-menu .pm-samen, #voorlobby) .pm-samen-inner, .coop-hold {
   box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-s-3); padding: var(--ds-s-5);
   background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst);
   border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard);
 }
-:is(#pause-menu .pm-samen, .coop-hold) :is(.coop-title, h3) {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.coop-title, h3) {
   margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: var(--ds-lh-kop);
   letter-spacing: var(--ds-ls-label); color: var(--ds-zeef-tx);
 }
-:is(#pause-menu .pm-samen, .coop-hold) p {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) p {
   margin: 0; max-width: none; font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); color: var(--ds-zeef-tx);
 }
-:is(#pause-menu .pm-samen, .coop-hold) :is(.mut, .coop-beheer-hint, .coop-profiel-hint, .coop-wachtwoord-hint) {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.mut, .coop-beheer-hint, .coop-profiel-hint, .coop-wachtwoord-hint) {
   font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); opacity: 1;
 }
 
 /* ---- de kamercode is een bon: gestippelde rand, grote cijfers, met één klik te selecteren ---- */
-:is(#pause-menu .pm-samen, .coop-hold) .coop-code {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-code {
   position: static; width: fit-content; max-width: 100%; margin: 0; padding: var(--ds-s-3) var(--ds-s-4); box-shadow: none;
   border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx);
   font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); font-variant-numeric: tabular-nums;
@@ -31,51 +31,51 @@
 
 /* F4n (#1460): de strook om de bon; in de wachtkamer plakt hij bovenaan (pausemenu.css), dicht over de hele breedte,
    met ruimte voor de harde schaduw van de bon en een gestippelde rand eronder: daar schuift de rest onderdoor */
-:is(#pause-menu .pm-samen, .coop-hold) .coop-code-band { display: block; flex: none; margin: 0; padding: 0 0 var(--ds-s-3); }
-#pause-menu .pm-samen .coop-code-band { border-bottom: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-code-band { display: block; flex: none; margin: 0; padding: 0 0 var(--ds-s-3); }
+:is(#pause-menu .pm-samen, #voorlobby) .coop-code-band { border-bottom: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
 
 /* ---- invoer: papier met een inktrand; de focus is een dikke ring ---- */
-:is(#pause-menu .pm-samen, .coop-hold) :is(.coop-input, .coop-profiel-naam, .coop-wachtwoord, .coop-lijst-zoek) {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.coop-input, .coop-profiel-naam, .coop-wachtwoord, .coop-lijst-zoek) {
   box-sizing: border-box; min-height: var(--ds-doel-aanraken); height: auto; width: 100%; max-width: calc(var(--ds-s-8) * 8); padding: 0 var(--ds-s-3);
   border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx);
   font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-body); outline: none;
 }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-input { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); font-variant-numeric: tabular-nums; }
-:is(#pause-menu .pm-samen, .coop-hold) :is(.coop-input, .coop-profiel-naam, .coop-wachtwoord, .coop-lijst-zoek, .coop-code):focus-visible {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-input { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); font-variant-numeric: tabular-nums; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.coop-input, .coop-profiel-naam, .coop-wachtwoord, .coop-lijst-zoek, .coop-code):focus-visible {
   outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand);
 }
-:is(#pause-menu .pm-samen, .coop-hold) :is(.m-inp, .coop-profiel-label, .coop-wachtwoord-label) {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.m-inp, .coop-profiel-label, .coop-wachtwoord-label) {
   display: flex; flex-wrap: wrap; gap: var(--ds-s-2); align-items: center; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none;
   font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); color: var(--ds-zeef-tx);
 }
-:is(#pause-menu .pm-samen, .coop-hold) .m-inp:focus-within { box-shadow: none; }
-:is(#pause-menu .pm-samen, .coop-hold) .m-inp .ss-label { font-size: var(--ds-t-label); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .m-inp:focus-within { box-shadow: none; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .m-inp .ss-label { font-size: var(--ds-t-label); }
 /* F4e (#1460): een veld met een label (wachtwoord, zoeken) is in Samen spelen geen kader om label en invoer heen. Het
    pauzemenu gaf elke .m-inp een inktrand (#pause-menu.gm .m-inp, even zwaar en later geladen), met padding 0: het label
    "Wachtwoord voor deze sessie" liep over de rand en de invoer ernaast werd te smal voor de plaatshouder. Het label staat
    op een eigen regel boven de invoer en breekt af als hij niet past (grote tekst, 1280x720); de invoer en de knop voor het
    schermtoetsenbord delen de regel eronder. */
 #pause-menu.gm .pm-samen .m-inp, #pause-menu.gm .pm-samen .m-inp:focus-within { background: none; box-shadow: none; border-radius: 0; }
-:is(#pause-menu .pm-samen, .coop-hold) .m-inp .ss-label { flex: 1 1 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-:is(#pause-menu .pm-samen, .coop-hold) .m-inp :is(.coop-wachtwoord, .coop-lijst-zoek) { flex: 1 1 14em; min-width: min(10em, 100%); width: auto; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-consent { color: var(--ds-zeef-tx); font-size: var(--ds-t-body); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-consent input { accent-color: var(--ds-c-bord); width: var(--ds-s-5); height: var(--ds-s-5); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .m-inp .ss-label { flex: 1 1 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .m-inp :is(.coop-wachtwoord, .coop-lijst-zoek) { flex: 1 1 14em; min-width: min(10em, 100%); width: auto; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-consent { color: var(--ds-zeef-tx); font-size: var(--ds-t-body); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-consent input { accent-color: var(--ds-c-bord); width: var(--ds-s-5); height: var(--ds-s-5); }
 
 /* ---- fout: een rode regel met een woord erbij, nooit kleur alleen ---- */
-:is(#pause-menu .pm-samen, .coop-hold) .coop-error {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-error {
   padding: var(--ds-s-2) var(--ds-s-3); border-left: var(--ds-status-rand) solid var(--ds-c-rood); background: var(--ds-c-rood-vlak); color: var(--ds-c-rood-tx);
 }
 
 /* ---- knoppen: de bekende .ds-z-knop; hier alleen de rij en de vaste knoprij onderaan ---- */
-:is(#pause-menu .pm-samen, .coop-hold) :is(.coop-btns, .coop-wensen, .coop-kleuren) { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); margin: 0; }
-#pause-menu .pm-samen .coop-btns {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.coop-btns, .coop-wensen, .coop-kleuren) { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); margin: 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .coop-btns {
   position: sticky; bottom: 0; z-index: 3; margin-top: var(--ds-s-2); padding: var(--ds-s-3) 0 var(--ds-s-1); background: var(--ds-zeef-bg); border-radius: 0; box-shadow: none;
   border-top: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt);
 }
-:is(#pause-menu .pm-samen, .coop-hold) .ds-z-knop { height: auto; white-space: normal; text-transform: none; }
-:is(#pause-menu .pm-samen, .coop-hold) .ds-z-knop .ss-label { font: inherit; letter-spacing: inherit; }
-:is(#pause-menu .pm-samen, .coop-hold) :is(.coop-wens, .coop-kleur)[aria-pressed="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
-:is(#pause-menu .pm-samen, .coop-hold) :is(.ds-z-knop, .coop-chip):focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .ds-z-knop { height: auto; white-space: normal; text-transform: none; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .ds-z-knop .ss-label { font: inherit; letter-spacing: inherit; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.coop-wens, .coop-kleur)[aria-pressed="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) :is(.ds-z-knop, .coop-chip):focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
 
 /* ---- identiteit: een inktschijf met de vorm in de kleur van de speler; de naam staat er altijd naast ---- */
 :root .coop-id {
@@ -86,15 +86,15 @@
 
 /* ---- spelers in de wachtkamer: chips met identiteit, naam en een woord voor de stand ---- */
 :root .coop-spelers-chips { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; max-width: none; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-speler {
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-speler {
   display: inline-flex; align-items: center; gap: var(--ds-s-2); max-width: 100%; min-height: var(--ds-hoogte-chip); padding: var(--ds-s-1) var(--ds-s-3) var(--ds-s-1) var(--ds-s-1);
   border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-klein);
   font: 800 var(--ds-t-label) / var(--ds-lh-kop) var(--ds-font-zeef-kop); letter-spacing: var(--ds-ls-label); overflow-wrap: anywhere;
 }
 :root .coop-speler small { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); font-weight: 400; letter-spacing: 0; opacity: 1; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-speler[data-host="1"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-speler-lag { border-style: dashed; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-speler-weg { border-style: dashed; border-color: var(--ds-c-rood); background: var(--ds-c-rood-vlak); color: var(--ds-c-rood-tx); text-decoration: line-through; box-shadow: none; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-speler[data-host="1"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-speler-lag { border-style: dashed; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-speler-weg { border-style: dashed; border-color: var(--ds-c-rood); background: var(--ds-c-rood-vlak); color: var(--ds-c-rood-tx); text-decoration: line-through; box-shadow: none; }
 
 /* ---- de lijst met openbare sessies ---- */
 :root .coop-lijst { display: flex; flex-direction: column; gap: var(--ds-s-2); }
@@ -103,14 +103,14 @@
 :root .coop-sessie { display: flex; gap: var(--ds-s-2); align-items: stretch; margin: 0; padding: var(--ds-s-2) 0; border-bottom: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
 :root .coop-sessie[data-dim] { opacity: 1; }
 :root .coop-sessie[data-dim] .coop-sessie-knop { border-style: dashed; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-sessie-knop { flex: 1; justify-content: flex-start; text-align: left; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-ster[aria-pressed="true"] { background: var(--ds-zeef-primair); border-color: var(--ds-c-ink-inkt); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-sessie-knop { flex: 1; justify-content: flex-start; text-align: left; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-ster[aria-pressed="true"] { background: var(--ds-zeef-primair); border-color: var(--ds-c-ink-inkt); }
 :root .coop-meer { margin: var(--ds-s-2) 0; }
 :root .coop-leeftijd { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); font-weight: 400; letter-spacing: 0; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-chip { cursor: pointer; min-height: var(--ds-doel-aanraken); text-transform: none; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-chip:hover { background: var(--ds-c-sel-vlak); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-chip[aria-pressed="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-chip[aria-pressed="true"]::before { content: "\2713"; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-chip { cursor: pointer; min-height: var(--ds-doel-aanraken); text-transform: none; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-chip:hover { background: var(--ds-c-sel-vlak); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-chip[aria-pressed="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-chip[aria-pressed="true"]::before { content: "\2713"; }
 
 /* ---- online-avatar ---- */
 :root .coop-profiel, :root .coop-wachtwoord-veld { display: flex; flex-direction: column; gap: var(--ds-s-2); margin: 0; }
@@ -137,7 +137,7 @@
 .pm-spelers .cs-kop .ds-z-chip { align-self: flex-start; }
 
 @media (max-width: 760px) {
-  #pause-menu .pm-samen .pm-samen-inner, .coop-hold { padding: var(--ds-s-3); }
+  :is(#pause-menu .pm-samen, #voorlobby) .pm-samen-inner, .coop-hold { padding: var(--ds-s-3); }
 }
 
 /* Oogtest 20-11 (#1001): het vak van Samen spelen vult de breedte van het blad, en de stapchips zijn papier met inkt
@@ -152,149 +152,149 @@
 #pause-menu.gm .pm-hub-uitleg, #pause-menu.gm .pm-hub-veilig, #pause-menu.gm .pm-hub-keuze small { font-size: max(var(--ds-t-hulp), var(--menu-min)); color: var(--ds-tx-zacht); }
 
 /* ---- spelersmenu 21-11: kamercode groot, voortgang van Spel starten, uitleg in een vouw, toetshint op de hoofdknop ---- */
-:is(#pause-menu .pm-samen, .coop-hold) .coop-code { font-size: var(--ds-t-kop); padding: var(--ds-s-4) var(--ds-s-6); border-style: solid; border-width: var(--ds-lijn-zeef); box-shadow: var(--ds-schaduw-hard); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-starthint { margin: 0; font-size: var(--ds-t-body); font-weight: 700; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-starthint[aria-busy="true"] { padding: var(--ds-s-2) var(--ds-s-3); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-uitleg { margin: 0; padding: var(--ds-s-2) var(--ds-s-3); border: var(--ds-lijn) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-uitleg summary { cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-uitleg p { margin: var(--ds-s-2) 0 0; }
-:is(#pause-menu .pm-samen, .coop-hold) .coop-toets { display: inline-flex; margin-left: var(--ds-s-2); vertical-align: middle; }
-html.touch-device :is(#pause-menu .pm-samen, .coop-hold, .cp-overlay) .coop-toets { display: none; } /* #1011: op aanraking heet de Enter-toets "Kies" en stond als tekst achter de knop; het wachtscherm (coophold.js) is een .cp-overlay, geen .coop-hold */
-:is(#pause-menu .pm-samen, .coop-hold) .coop-btn[aria-busy="true"] { cursor: progress; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-code { font-size: var(--ds-t-kop); padding: var(--ds-s-4) var(--ds-s-6); border-style: solid; border-width: var(--ds-lijn-zeef); box-shadow: var(--ds-schaduw-hard); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-starthint { margin: 0; font-size: var(--ds-t-body); font-weight: 700; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-starthint[aria-busy="true"] { padding: var(--ds-s-2) var(--ds-s-3); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-uitleg { margin: 0; padding: var(--ds-s-2) var(--ds-s-3); border: var(--ds-lijn) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-uitleg summary { cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-uitleg p { margin: var(--ds-s-2) 0 0; }
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-toets { display: inline-flex; margin-left: var(--ds-s-2); vertical-align: middle; }
+html.touch-device :is(#pause-menu .pm-samen, .coop-hold, .cp-overlay, #voorlobby) .coop-toets { display: none; } /* #1011: op aanraking heet de Enter-toets "Kies" en stond als tekst achter de knop; het wachtscherm (coophold.js) is een .cp-overlay, geen .coop-hold */
+:is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-btn[aria-busy="true"] { cursor: progress; }
 
 /* ---- #1011: de Samen-spelen-wizard (samenwizardui.js): stappen, kaarten, één vaste voetzone, geen scrollende formulieren ----
    Elk scherm is een kolom: indicator, titel, één korte regel, de inhoud (.sw-body), Meer info en de voet. De voet staat onderaan in
    het vak (geen sticky over de inhoud heen) en heeft nooit overlap met wat erboven staat: de inhoud krimpt (min-height 0, overflow
    verborgen), de voet niet. Alleen de lijst met openbare sessies en de uitslag van de test mogen binnen de inhoud scrollen. */
-#pause-menu .pm-samen .pm-samen-inner:has(> .sw) { overflow: hidden; container: swvak / size; } /* de maat van het vak (niet van het venster) bepaalt hoe compact de stap wordt: de menustage wordt met --mz ingezoomd */
-#pause-menu .pm-samen .sw { display: flex; flex: 1; flex-direction: column; gap: var(--ds-s-3); min-height: 0; position: relative; }
-#pause-menu .pm-samen .sw > * { min-width: 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .pm-samen-inner:has(> .sw) { overflow: hidden; container: swvak / size; } /* de maat van het vak (niet van het venster) bepaalt hoe compact de stap wordt: de menustage wordt met --mz ingezoomd */
+:is(#pause-menu .pm-samen, #voorlobby) .sw { display: flex; flex: 1; flex-direction: column; gap: var(--ds-s-3); min-height: 0; position: relative; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw > * { min-width: 0; }
 /* de wizard heeft zijn eigen kop (indicator, titel en regel): de bladkop "Spel" en de ruime opvulling maken plaats, zodat elke stap op 1280x720 past */
 #pause-menu .pm-sheet:has([data-panel="spel"]:not([hidden]) .pm-samen:not([hidden]) .sw) .pm-sheet-head { display: none; }
-#pause-menu .pm-samen:has(.sw) { padding-top: var(--ds-s-2); padding-bottom: var(--ds-s-4); }
-#pause-menu .pm-samen .sw .sw-kop { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--ds-s-4); }
-#pause-menu .pm-samen .sw .sw-titel { flex: none; font-size: var(--ds-t-subkop); }
-#pause-menu .pm-samen .sw .sw-uitleg { flex: 1 1 12em; font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); }
-#pause-menu .pm-samen .sw .sw-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--ds-s-3); min-height: 0; overflow: hidden; padding: 0 var(--ds-s-2) var(--ds-s-2) 0; } /* ruimte voor de harde schaduw rechts en onder */
-#pause-menu .pm-samen .sw .sw-body--rol { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
-#pause-menu .pm-samen .sw .sw-fout { flex: none; font-size: var(--ds-t-hulp); font-weight: 700; }
+:is(#pause-menu .pm-samen, #voorlobby):has(.sw) { padding-top: var(--ds-s-2); padding-bottom: var(--ds-s-4); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kop { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--ds-s-4); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-titel { flex: none; font-size: var(--ds-t-subkop); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-uitleg { flex: 1 1 12em; font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--ds-s-3); min-height: 0; overflow: hidden; padding: 0 var(--ds-s-2) var(--ds-s-2) 0; } /* ruimte voor de harde schaduw rechts en onder */
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-body--rol { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-fout { flex: none; font-size: var(--ds-t-hulp); font-weight: 700; }
 
 /* de stappenindicator */
-#pause-menu .pm-samen .sw-stappen { flex: none; display: flex; flex-wrap: nowrap; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
-#pause-menu .pm-samen .sw-stap {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-stappen { flex: none; display: flex; flex-wrap: nowrap; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-stap {
   display: inline-flex; align-items: center; gap: var(--ds-s-2); min-height: var(--ds-hoogte-chip); padding: var(--ds-s-1) var(--ds-s-3) var(--ds-s-1) var(--ds-s-1);
   border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-zeef-bg); color: var(--ds-tx-zacht);
   font: 800 var(--ds-t-hulp) / var(--ds-lh-kop) var(--ds-font-zeef-kop); letter-spacing: var(--ds-ls-label); white-space: nowrap;
 }
-#pause-menu .pm-samen .sw-stap[data-staat="klaar"] { border-style: solid; background: var(--ds-c-groen-vlak); color: var(--ds-c-groen-tx); }
-#pause-menu .pm-samen .sw-stap[data-staat="nu"] { border-style: solid; border-color: var(--ds-c-ink-bord); background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-bord); }
-#pause-menu .pm-samen .sw-nr {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-stap[data-staat="klaar"] { border-style: solid; background: var(--ds-c-groen-vlak); color: var(--ds-c-groen-tx); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-stap[data-staat="nu"] { border-style: solid; border-color: var(--ds-c-ink-bord); background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-bord); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-nr {
   display: inline-grid; place-items: center; flex: none; width: var(--ds-s-5); height: var(--ds-s-5); border-radius: var(--ds-r-pil);
   border: var(--ds-lijn) solid var(--ds-c-ink-inkt); background: var(--ds-c-papier-2); color: var(--ds-zeef-tx); font-size: var(--ds-t-hulp); line-height: 1;
 }
 
 /* grote keuzekaarten naast elkaar */
-#pause-menu .pm-samen .sw-kaarten { flex: none; display: grid; grid-template-columns: repeat(var(--sw-kolommen, 2), minmax(0, 1fr)); gap: var(--ds-s-3); }
-#pause-menu .pm-samen .sw-kaarten--3 { --sw-kolommen: 3; }
-#pause-menu .pm-samen .sw-kaarten--1 { --sw-kolommen: 1; }
-#pause-menu .pm-samen .sw-kaart {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaarten { flex: none; display: grid; grid-template-columns: repeat(var(--sw-kolommen, 2), minmax(0, 1fr)); gap: var(--ds-s-3); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaarten--3 { --sw-kolommen: 3; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaarten--1 { --sw-kolommen: 1; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart {
   display: flex; flex-direction: row; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-2) var(--ds-s-4); text-align: left; font: inherit; cursor: pointer;
 }
-#pause-menu .pm-samen .sw-kaart-ico { display: inline-flex; flex: none; }
-#pause-menu .pm-samen .sw-kaart-kol { display: flex; flex-direction: column; min-width: 0; }
-#pause-menu .pm-samen .sw-kaart-t { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-body); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-label); }
-#pause-menu .pm-samen .sw-kaart-tekst { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); color: var(--ds-tx-zacht); }
-#pause-menu .pm-samen .sw-kaart[aria-pressed="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
-#pause-menu .pm-samen .sw-kaart:hover:not([aria-pressed="true"]) { background: var(--ds-c-wit); }
-#pause-menu .pm-samen .sw-kaart:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart-ico { display: inline-flex; flex: none; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart-kol { display: flex; flex-direction: column; min-width: 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart-t { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-body); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-label); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart-tekst { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); color: var(--ds-tx-zacht); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart[aria-pressed="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart:hover:not([aria-pressed="true"]) { background: var(--ds-c-wit); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kaart:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
 
 /* de eerste keuze (Meedoen | Open je spel): twee grote kaarten die de ruimte vullen, de regel eronder blijft ook in een laag vak staan */
-#pause-menu .pm-samen .sw .sw-kaarten--groot { flex: 1 1 auto; min-height: 0; padding: 0 var(--ds-s-2) var(--ds-s-2) 0; }
-#pause-menu .pm-samen .sw .sw-kaarten--groot .sw-kaart { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--ds-s-3); padding: var(--ds-s-4); min-height: 0; }
-#pause-menu .pm-samen .sw .sw-kaarten--groot .sw-kaart-kol { align-items: center; gap: var(--ds-s-1); }
-#pause-menu .pm-samen .sw .sw-kaarten--groot .sw-kaart-t { font-size: var(--ds-t-subkop); }
-#pause-menu .pm-samen .sw .sw-kaarten--groot .sw-kaart-tekst { display: block; font-size: var(--ds-t-body); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot { flex: 1 1 auto; min-height: 0; padding: 0 var(--ds-s-2) var(--ds-s-2) 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot .sw-kaart { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--ds-s-3); padding: var(--ds-s-4); min-height: 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot .sw-kaart-kol { align-items: center; gap: var(--ds-s-1); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot .sw-kaart-t { font-size: var(--ds-t-subkop); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot .sw-kaart-tekst { display: block; font-size: var(--ds-t-body); }
 /* #1222 (beeld 24-11): de twee tegels vulden de ruimte met een icoon van 24 px en een kleine kop: een groot leeg vlak zonder blikvanger.
    Het icoon is nu het beeld van de tegel (64 px op een rond plaatje) en de kop is een echte kop, zoals de modustegels van een groot spel. */
-#pause-menu .pm-samen .sw .sw-kaarten--groot .sw-kaart-ico { display: grid; place-items: center; width: calc(var(--ds-s-8) * 1.75); height: calc(var(--ds-s-8) * 1.75); border-radius: var(--ds-r-pil); background: var(--ds-c-sel-vlak); box-shadow: inset 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); color: var(--ds-zeef-tx); }
-#pause-menu .pm-samen .sw .sw-kaarten--groot .sw-kaart-ico svg { width: var(--ds-s-8); height: var(--ds-s-8); }
-#pause-menu .pm-samen .sw .sw-kaarten--groot .sw-kaart-t { font-size: var(--ds-t-kop); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot .sw-kaart-ico { display: grid; place-items: center; width: calc(var(--ds-s-8) * 1.75); height: calc(var(--ds-s-8) * 1.75); border-radius: var(--ds-r-pil); background: var(--ds-c-sel-vlak); box-shadow: inset 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); color: var(--ds-zeef-tx); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot .sw-kaart-ico svg { width: var(--ds-s-8); height: var(--ds-s-8); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-kaarten--groot .sw-kaart-t { font-size: var(--ds-t-kop); }
 
 /* velden onder de kaarten */
-#pause-menu .pm-samen .sw-paneel { flex: none; display: flex; flex-direction: column; gap: var(--ds-s-2); }
-#pause-menu .pm-samen .sw-veld { display: flex; flex-direction: column; gap: var(--ds-s-1); }
-#pause-menu .pm-samen .sw-label { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); letter-spacing: var(--ds-ls-label); }
-#pause-menu .pm-samen .sw-veld input[type="text"], #pause-menu .pm-samen .sw-veld input[type="password"] {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-paneel { flex: none; display: flex; flex-direction: column; gap: var(--ds-s-2); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-veld { display: flex; flex-direction: column; gap: var(--ds-s-1); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-label { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); letter-spacing: var(--ds-ls-label); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-veld input[type="text"], :is(#pause-menu .pm-samen, #voorlobby) .sw-veld input[type="password"] {
   box-sizing: border-box; width: 100%; min-height: var(--ds-doel-aanraken); padding: 0 var(--ds-s-3); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r);
   background: var(--ds-c-papier); color: var(--ds-zeef-tx); font: 400 var(--ds-t-body) / var(--ds-lh-tekst) var(--ds-font-zeef-tekst);
 }
-#pause-menu .pm-samen .sw-veld input[type="text"], #pause-menu .pm-samen .sw-veld input[type="password"] { flex: 0 0 auto; min-width: 0; height: var(--ds-doel-aanraken); }
-#pause-menu .pm-samen .sw-veld input:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-#pause-menu .pm-samen .sw-vink { display: flex; align-items: center; gap: var(--ds-s-2); font-size: var(--ds-t-hulp); cursor: pointer; }
-#pause-menu .pm-samen .sw-vink input { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; }
-#pause-menu .pm-samen .sw-link {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-veld input[type="text"], :is(#pause-menu .pm-samen, #voorlobby) .sw-veld input[type="password"] { flex: 0 0 auto; min-width: 0; height: var(--ds-doel-aanraken); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-veld input:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-vink { display: flex; align-items: center; gap: var(--ds-s-2); font-size: var(--ds-t-hulp); cursor: pointer; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-vink input { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-link {
   align-self: flex-start; min-height: var(--ds-hoogte-chip); padding: 0; border: 0; background: none; color: var(--ds-zeef-tx); cursor: pointer;
   font: 400 var(--ds-t-hulp) / var(--ds-lh-tekst) var(--ds-font-zeef-tekst); text-decoration: underline;
 }
 
 /* stap 1: voorbeeld, naam, kleur, figuur */
-#pause-menu .pm-samen .sw-wie { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ds-s-4); align-items: center; }
-#pause-menu .pm-samen .sw-voorbeeld {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-wie { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ds-s-4); align-items: center; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-voorbeeld {
   display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-2); padding: var(--ds-s-3) var(--ds-s-4); min-width: var(--ds-s-8);
   border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-papier-2);
 }
-#pause-menu .pm-samen .sw-schijf { width: var(--ds-s-8); height: var(--ds-s-8); font-size: var(--ds-t-kop); }
-#pause-menu .pm-samen .sw-voorbeeld-naam { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--ds-t-body) / var(--ds-lh-kop) var(--ds-font-zeef-kop); }
-#pause-menu .pm-samen .sw-velden { display: flex; flex-direction: column; gap: var(--ds-s-2); min-width: 0; }
-#pause-menu .pm-samen .sw-kleurrij, #pause-menu .pm-samen .sw-veld.sw-figuren { flex-direction: row; align-items: center; gap: var(--ds-s-3); }
-#pause-menu .pm-samen .sw-kleurrij { display: flex; }
-#pause-menu .pm-samen .sw-kleurrij .sw-label, #pause-menu .pm-samen .sw-veld.sw-figuren .sw-label { flex: none; min-width: 4em; }
-#pause-menu .pm-samen .sw-kleuren { display: flex; flex-wrap: nowrap; gap: var(--ds-s-1); }
-#pause-menu .pm-samen .sw-kleur {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-schijf { width: var(--ds-s-8); height: var(--ds-s-8); font-size: var(--ds-t-kop); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-voorbeeld-naam { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--ds-t-body) / var(--ds-lh-kop) var(--ds-font-zeef-kop); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-velden { display: flex; flex-direction: column; gap: var(--ds-s-2); min-width: 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleurrij, :is(#pause-menu .pm-samen, #voorlobby) .sw-veld.sw-figuren { flex-direction: row; align-items: center; gap: var(--ds-s-3); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleurrij { display: flex; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleurrij .sw-label, :is(#pause-menu .pm-samen, #voorlobby) .sw-veld.sw-figuren .sw-label { flex: none; min-width: 4em; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleuren { display: flex; flex-wrap: nowrap; gap: var(--ds-s-1); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleur {
   position: relative; display: inline-grid; place-items: center; width: var(--ds-doel-aanraken); height: var(--ds-doel-aanraken); padding: 0; flex: none;
   border: var(--ds-lijn-dik) solid transparent; border-radius: var(--ds-r-pil); background: none; cursor: pointer;
 }
-#pause-menu .pm-samen .sw-kleur-bol { width: var(--ds-s-5); height: var(--ds-s-5); border-radius: var(--ds-r-pil); background: currentColor; border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
-#pause-menu .pm-samen .sw-kleur[aria-pressed="true"] { border-color: var(--ds-c-ink-bord); background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-bord); }
-#pause-menu .pm-samen .sw-kleur:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-#pause-menu .pm-samen .sw-kleur-naam {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleur-bol { width: var(--ds-s-5); height: var(--ds-s-5); border-radius: var(--ds-r-pil); background: currentColor; border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleur[aria-pressed="true"] { border-color: var(--ds-c-ink-bord); background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-bord); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleur:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleur-naam {
   position: absolute; bottom: 100%; left: 50%; translate: -50% 0; z-index: 4; padding: 0 var(--ds-s-2); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r);
   background: var(--ds-c-papier); color: var(--ds-zeef-tx); font: 800 var(--ds-t-hulp) / var(--ds-lh-kop) var(--ds-font-zeef-kop); white-space: nowrap; opacity: 0; pointer-events: none;
 }
-#pause-menu .pm-samen .sw-kleur:is(:hover, :focus-visible) .sw-kleur-naam { opacity: 1; }
-#pause-menu .pm-samen .sw-figuur-kies {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-kleur:is(:hover, :focus-visible) .sw-kleur-naam { opacity: 1; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-figuur-kies {
   box-sizing: border-box; width: 100%; min-height: var(--ds-doel-aanraken); padding: 0 var(--ds-s-3); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r);
   background: var(--ds-c-papier); color: var(--ds-zeef-tx); font: 400 var(--ds-t-body) / var(--ds-lh-tekst) var(--ds-font-zeef-tekst);
 }
-#pause-menu .pm-samen .sw-figuur-kies:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-figuur-kies:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
 
 /* stap 3: één voortgangsregel */
-#pause-menu .pm-samen .sw-voortgang { display: flex; align-items: center; gap: var(--ds-s-2); font-size: var(--ds-t-subkop); }
-#pause-menu .pm-samen .sw-regel { font-size: var(--ds-t-body); }
-#pause-menu .pm-samen .sw .coop-code { position: static; box-shadow: var(--ds-schaduw-hard); margin: 0; font-size: var(--ds-t-subkop); padding: var(--ds-s-2) var(--ds-s-4); }
-#pause-menu .pm-samen .sw .sw-staat { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin: 0; }
-#pause-menu .pm-samen .sw .sw-codebon { display: flex; align-items: center; gap: var(--ds-s-3); flex-wrap: wrap; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-voortgang { display: flex; align-items: center; gap: var(--ds-s-2); font-size: var(--ds-t-subkop); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-regel { font-size: var(--ds-t-body); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .coop-code { position: static; box-shadow: var(--ds-schaduw-hard); margin: 0; font-size: var(--ds-t-subkop); padding: var(--ds-s-2) var(--ds-s-4); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-staat { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin: 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-codebon { display: flex; align-items: center; gap: var(--ds-s-3); flex-wrap: wrap; }
 
 /* Meer info (uitklapper boven de voet, over de inhoud heen: de inhoud verschuift niet) en Meer acties */
-#pause-menu .pm-samen .sw-info { flex: none; } /* het uitklapvak hangt aan de voet (die is position: relative), zo past het over de hele breedte */
-#pause-menu .pm-samen .sw-acties { position: relative; flex: none; }
-#pause-menu .pm-samen .sw-info-knop { display: inline-flex; align-items: center; gap: var(--ds-s-2); min-height: var(--ds-doel-aanraken); cursor: pointer; font: 800 var(--ds-t-hulp) / var(--ds-lh-kop) var(--ds-font-zeef-kop); letter-spacing: var(--ds-ls-label); }
-#pause-menu .pm-samen .sw-info-knop:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-#pause-menu .pm-samen .sw-info-tekst, #pause-menu .pm-samen .sw-acties-lijst {
+:is(#pause-menu .pm-samen, #voorlobby) .sw-info { flex: none; } /* het uitklapvak hangt aan de voet (die is position: relative), zo past het over de hele breedte */
+:is(#pause-menu .pm-samen, #voorlobby) .sw-acties { position: relative; flex: none; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-info-knop { display: inline-flex; align-items: center; gap: var(--ds-s-2); min-height: var(--ds-doel-aanraken); cursor: pointer; font: 800 var(--ds-t-hulp) / var(--ds-lh-kop) var(--ds-font-zeef-kop); letter-spacing: var(--ds-ls-label); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-info-knop:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-info-tekst, :is(#pause-menu .pm-samen, #voorlobby) .sw-acties-lijst {
   position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: var(--ds-s-2); z-index: 5; display: flex; flex-direction: column; gap: var(--ds-s-2); max-height: 60vh; overflow-y: auto; padding: var(--ds-s-3) var(--ds-s-4);
   border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-papier); box-shadow: var(--ds-schaduw-hard);
 }
-#pause-menu .pm-samen .sw-acties-lijst { right: auto; min-width: 16em; align-items: stretch; }
-#pause-menu .pm-samen .sw-info-tekst p { font-size: var(--ds-t-hulp); }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-acties-lijst { right: auto; min-width: 16em; align-items: stretch; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw-info-tekst p { font-size: var(--ds-t-hulp); }
 
 /* de vaste voetzone: Terug en andere secundaire knoppen links, de hoofdactie (geel, met Enter) rechts */
-#pause-menu .pm-samen .sw .sw-voet {
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-voet {
   position: relative; flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ds-s-2); margin: 0; padding: var(--ds-s-3) 0 0;
   border-top: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); background: none; box-shadow: none; border-radius: 0;
 }
-#pause-menu .pm-samen .sw .sw-voet .sw-knop { flex: none; max-width: none; min-height: var(--ds-hoogte-knop); padding: var(--ds-s-2) var(--ds-s-4); font-size: var(--ds-t-body); white-space: nowrap; }
-#pause-menu .pm-samen .sw .sw-voet .sw-voet-ruimte { flex: 1 1 0; min-width: 0; }
-#pause-menu .pm-samen .sw .sw-voet .sw-acties > summary { list-style: none; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-voet .sw-knop { flex: none; max-width: none; min-height: var(--ds-hoogte-knop); padding: var(--ds-s-2) var(--ds-s-4); font-size: var(--ds-t-body); white-space: nowrap; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-voet .sw-voet-ruimte { flex: 1 1 0; min-width: 0; }
+:is(#pause-menu .pm-samen, #voorlobby) .sw .sw-voet .sw-acties > summary { list-style: none; }
 
 /* een laag vak (de menustage op 1280x720): de regel onder de kaartnaam valt weg en de knoppen worden compact */
 @container swvak (max-height: 640px) {

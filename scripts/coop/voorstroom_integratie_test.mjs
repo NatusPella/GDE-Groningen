@@ -68,10 +68,10 @@ await t('de volledige keten: overdracht aan de wereld, de gast gaat met dezelfde
   const hubBinnen = r.host.neemOverHost((o) => {
     laadSync = o.laadSync;
     const echt = { applyInput() {}, snapshot: () => ({ players: [], shared: { money: 0, wanted: 0, clock: 0 }, mission: { stage: 0, state: 'none', present: 0 }, entities: [] }), fullState: () => ({}) };
-    o.hub.neemOver({ sim: echt, onJoin: (s) => joinsInWereld.push(s), onEvent: (slot, b) => { if (b && (b.k === 'geladen' || b.k === 'laadvoortgang')) laadSync.ontvang(slot, b); } });
+    o.hub.neemOver({ sim: echt, onJoin: (s) => joinsInWereld.push(s), onEvent: (slot, b) => { if (b && (b.k === 'geladen' || b.k === 'laadvoortgang')) laadSync.ontvang(slot, b); if (b && b.k === 'wereld') o.hub.bevestigWereld(slot); } });
     o.hub.meldBestaandeGasten(); r.wereld.hubTicks = true; return o.hub;
   });
-  assert.equal(hubBinnen, r.hub, 'dezelfde hub'); assert.equal(hubBinnen.id, sessieId, 'dezelfde sessie'); assert.deepEqual(joinsInWereld, [1]);
+  assert.equal(hubBinnen, r.hub, 'dezelfde hub'); assert.equal(hubBinnen.id, sessieId, 'dezelfde sessie'); assert.deepEqual(joinsInWereld, [], 'de gast laadt nog: zijn figuur komt pas als hij in zijn wereld staat (#1719)');
   r.stap(1);
   assert.equal(g.fase(), FASE.SPELEN, 'de gast hoort dat de sessie speelt');
   assert.equal(g.kanOvernemenGast(), false, 'maar zijn eigen wereld is nog niet gebouwd: hij valt niet in een half geladen wereld');
@@ -85,6 +85,7 @@ await t('de volledige keten: overdracht aan de wereld, de gast gaat met dezelfde
   const ses = g.st.gast.ses, tok = ses.token, slot = ses.slot;
   const ontvangen = []; let gebruikte = null;
   g.neemOverGast((o) => { gebruikte = o; assert.equal(o.session, ses); ses.onevent = (b) => ontvangen.push([r.klok(), b]); });
+  r.stap(1); assert.deepEqual(joinsInWereld, [1], 'na zijn bevestiging krijgt hij zijn figuur, één keer');
   assert.equal(gebruikte.token, tok); assert.equal(gebruikte.slot, slot); assert.equal(ses.status, 'ok'); assert.ok(ses.joined, 'geen nieuwe kennismaking nodig');
   r.stap(2); assert.deepEqual(bl(), [LAAD_REDEN], 'wereld gebouwd, maar zijn tegels zijn er nog niet');
   ses.sendEvent(geladenEvent()); r.stap(1);

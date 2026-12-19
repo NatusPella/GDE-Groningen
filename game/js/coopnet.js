@@ -1737,6 +1737,7 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     world.verhaalNodig = { van: body.van, naam: String(body.naam || '').slice(0, 40), sec: Math.max(1, Math.min(60, Number(body.sec) || 20)), t: Number.isFinite(world.time) ? world.time : 0 };
     return true;
   },
+  'wereld': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!n.hub && n.hub.bevestigWereld(van); }, // #1719: een gast uit de wachtkamer staat nu in zijn wereld; een oudere host negeert het
   'geladen': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!n.laadSync && n.laadSync.ontvang(van, body); }, // #1711: een gast meldt dat zijn wereld geladen is (of hoe ver); een oudere host negeert het
   'laadvoortgang': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && !!n.laadSync && n.laadSync.ontvang(van, body); }, // idem: de voortgang van het laden
   'kaartdeel': (world, body, van, n) => { return !!n && onKaartdeel(world, van, body) >= 0; }, // een speler deelde zijn ontdekte kaart (fogshare.js, versie 1); een oude versie negeert het
