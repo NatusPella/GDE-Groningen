@@ -67,7 +67,13 @@ export function pakDef(v) {
     if (v.length >= 4 && v.every(gewoon)) {
       const sets = [], idx = new Map();
       const rijen = v.map((o) => { const k = sleutels(o), sig = k.join('\u0001'); let i = idx.get(sig); if (i == null) { i = sets.length; sets.push(k); idx.set(sig, i); } return [i, ...k.map((x) => pakDef(o[x]))]; });
-      return { '~t': [sets, rijen] };
+      // een tekst die vaak als losse waarde in een rij staat (een speler, een animatie, 'actor:tessa') gaat één keer in een woordenlijst: '~n' verwijst ernaar, een eigen tekst met een ~ ervoor krijgt er een extra
+      const tel = new Map();
+      for (const r of rijen) for (let j = 1; j < r.length; j++) if (typeof r[j] === 'string') tel.set(r[j], (tel.get(r[j]) || 0) + 1);
+      const woorden = [...tel].filter(([t, n]) => n >= 3 && t.length >= 3).sort((a, b) => b[1] - a[1]).map(([t]) => t), wi = new Map(woorden.map((t, i) => [t, i]));
+      if (!woorden.length) return { '~t': [sets, rijen] };
+      for (const r of rijen) for (let j = 1; j < r.length; j++) if (typeof r[j] === 'string') r[j] = wi.has(r[j]) ? '~' + wi.get(r[j]) : r[j].startsWith('~') ? '~' + r[j] : r[j];
+      return { '~t': [sets, rijen, woorden] };
     }
     return v.map(pakDef);
   }
@@ -79,13 +85,15 @@ export function ontpakDef(v, diepte = 0) {
   if (Array.isArray(v)) return v.map((x) => ontpakDef(x, diepte + 1));
   if (!gewoon(v)) return v;
   const t = v['~t'];
-  if (Array.isArray(t) && t.length === 2 && Array.isArray(t[0]) && Array.isArray(t[1]) && Object.keys(v).length === 1) {
-    const [sets, rijen] = t;
-    return rijen.map((r) => { const o = {}; const k = Array.isArray(r) && Array.isArray(sets[r[0]]) ? sets[r[0]] : []; k.forEach((x, j) => { if (typeof x === 'string') o[x] = ontpakDef(r[j + 1], diepte + 1); }); return o; });
+  if (Array.isArray(t) && (t.length === 2 || (t.length === 3 && Array.isArray(t[2]))) && Array.isArray(t[0]) && Array.isArray(t[1]) && Object.keys(v).length === 1) {
+    const [sets, rijen, woorden] = t;
+    const waarde = (w) => (!woorden || typeof w !== 'string' || w[0] !== '~' ? w : w[1] === '~' ? w.slice(1) : /^~\d+$/.test(w) && typeof woorden[+w.slice(1)] === 'string' ? woorden[+w.slice(1)] : w);
+    return rijen.map((r) => { const o = {}; const k = Array.isArray(r) && Array.isArray(sets[r[0]]) ? sets[r[0]] : []; k.forEach((x, j) => { if (typeof x === 'string') o[x] = ontpakDef(waarde(r[j + 1]), diepte + 1); }); return o; });
   }
   const o = {}; for (const k of Object.keys(v)) o[k] = ontpakDef(v[k], diepte + 1); return o;
 }
-const draadTekst = (pakket) => JSON.stringify(pakket && gewoon(pakket.def) ? { ...pakket, def: pakDef(pakket.def) } : pakket);
+// de regels (spreker, tekst, tijden, opname) zijn ook een lijst van gelijke objecten: dezelfde tabel, zonder verlies (M26.outro paste anders niet met ruimte)
+const draadTekst = (pakket) => JSON.stringify(pakket && gewoon(pakket.def) ? { ...pakket, def: pakDef(pakket.def), ...(Array.isArray(pakket.lines) ? { lines: pakDef(pakket.lines) } : {}) } : pakket);
 const utf8 = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
 const bytes = (str) => (utf8 ? utf8.encode(str).length : unescape(encodeURIComponent(str)).length);
 // Snij de tekst in stukken die elk als bericht { k, id, n, i, d } binnen CUT_BYTES blijven (id, n en i met ruimte voor vijf cijfers).
@@ -157,12 +165,14 @@ export function defVeilig(v, diepte = 0) {
   return true;
 }
 export function leesCutPakket(p, id) {
-  if (!p || typeof p !== 'object' || !p.def || typeof p.def !== 'object' || !Array.isArray(p.lines) || p.lines.length > 120) return null;
+  if (!p || typeof p !== 'object' || !p.def || typeof p.def !== 'object') return null;
+  const regelsIn = ontpakDef(p.lines); // een tabel of een gewone lijst (oudere host)
+  if (!Array.isArray(regelsIn) || regelsIn.length > 120) return null;
   const duration = num(p.duration, 0); if (!(duration > 0 && duration < 600)) return null;
   const a = p.anchor && typeof p.anchor === 'object' ? { x: num(p.anchor.x), y: num(p.anchor.y), facing: num(p.anchor.facing), z: num(p.anchor.z) } : null;
   const def = ontpakDef(p.def);
   if (!def || typeof def !== 'object' || Array.isArray(def) || typeof def.id !== 'string' || !def.id || def.id.length > 80 || !defVeilig(def)) return null; // geen vaste vorm of een URL in de beschrijving
-  const lines = p.lines.map((l) => ({ speaker: schoon(l && l.speaker, 60), text: schoon(l && l.text, 400), at: num(l && l.at), dur: num(l && l.dur, 2), ...(l && stemVeilig(l.voice) ? { voice: l.voice } : {}), ...(l && l.radio ? { radio: true } : {}), ...(l && l.own ? { own: true } : {}), ...(l && l.clue ? { clue: true } : {}), ...(l && typeof l.card === 'string' && l.card ? { card: schoon(l.card, 80) } : {}) }));
+  const lines = regelsIn.map((l) => ({ speaker: schoon(l && l.speaker, 60), text: schoon(l && l.text, 400), at: num(l && l.at), dur: num(l && l.dur, 2), ...(l && stemVeilig(l.voice) ? { voice: l.voice } : {}), ...(l && l.radio ? { radio: true } : {}), ...(l && l.own ? { own: true } : {}), ...(l && l.clue ? { clue: true } : {}), ...(l && typeof l.card === 'string' && l.card ? { card: schoon(l.card, 80) } : {}) }));
   return { id, def, duration, anchor: a, lines, cine: kaart(p.cine && typeof p.cine === 'object' ? p.cine : {}), ...(isVerhaalrol(p.rol) ? { rol: p.rol } : {}), ...(Number.isInteger(p.deel) ? { deel: p.deel } : {}) };
 }
 

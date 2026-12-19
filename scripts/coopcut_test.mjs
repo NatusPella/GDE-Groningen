@@ -326,6 +326,16 @@ for (const [i, act] of acts.entries()) {
   ok(JSON.stringify(ontpakDef(JSON.parse(JSON.stringify(p)))) === JSON.stringify(def), 'pakken en ontpakken geeft dezelfde scène (ook genest, zonder undefined)');
   ok(JSON.stringify(ontpakDef(def)) === JSON.stringify(def), 'een scène zonder tabel blijft gelijk');
   ok(ontpakDef({ '~t': [[['a']], [[5, 1], 'kapot']] }).length === 2, 'een kapotte tabel breekt niets');
+  {
+    // vaak herhaalde teksten gaan in een woordenlijst; een eigen tekst met een ~ ervoor komt er ongewijzigd uit
+    const cues = [];
+    for (let i = 0; i < 12; i++) cues.push({ t: i, actor: i % 2 ? 'tessa' : 'tammo', face: '~3', anim: 'nod' });
+    cues.push({ t: 99, actor: '~tessa', face: '~~', anim: '~0' });
+    const d2 = { id: 'w', cues };
+    const p2 = pakDef(d2);
+    ok(Array.isArray(p2.cues['~t'][2]) && p2.cues['~t'][2].includes('tessa'), 'herhaalde teksten staan in een woordenlijst');
+    ok(JSON.stringify(ontpakDef(JSON.parse(JSON.stringify(p2)))) === JSON.stringify(d2), 'woordenlijst en teksten met een ~ komen ongewijzigd terug');
+  }
   const accenten = { def: { id: 'é', lang: 'Één ëëë … “zo” '.repeat(1500) }, lines: [], duration: 3, anchor: null, cine: {} };
   const st = cutStukken(3, accenten);
   ok(st.length > 0 && st.length <= CUT_MAX_CHUNKS, `tekst met accenten past in ${st.length} stukjes`);
