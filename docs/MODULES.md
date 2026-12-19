@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2332 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2335 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -333,7 +333,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | clipwrite.js | 31 | Tekst naar het klembord, met een vaste keten (benchmarkrapport 22-11: "Kopiëren werkte niet, Opslaan wel"): 1. |
 | clockpace.js | 63 | Lange dagen, korte nachten (G44, #1499, besluit eigenaar 11-12): de klok loopt 's nachts sneller en overdag iets trager, zodat een speldag precies even lang ... |
 | clocktext.js | 11 | The in-game clock as hh:mm (world.dayNight.hour); a leaf so the phone, the contacts and the pause menu need not import hud_panel.js for it (import cycle, #108). |
-| clothing.js | 810 | Kleding (epic Kleding, 21-11): de logica. |
+| clothing.js | 812 | Kleding (epic Kleding, 21-11): de logica. |
 | clothingdata.js | 506 | Kleding (epic Kleding, 21-11): de gegevens. |
 | clothinghair.js | 103 | Haar (de kapper) in het kledingsysteem: de gegevens. |
 | clothingkit.js | 170 | Voetbalkleding (22-11, docs/VOETBALKLEDING-22-11.md): de niveau-tabel en het bouwen van een tenue uit gewone kledingstukken. |
@@ -949,6 +949,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | kiekdoarregels.js | 138 | Kiekdoar: de koppen en de pure selectie (#812/#818). |
 | kielzogveld.js | 108 | Kielzog als golfveld (#417): het wateroppervlak zelf tilt op achter een hard varende boot, in een V die met de vaart meegroeit en met de afstand uitdooft. |
 | kledingkeuze.js | 28 | Vermomming als keuze (#1639): in de outfitlijst van de kast staat per bewaarde outfit wat hij aan de politie verandert, zodat de speler zelf kiest welke outf... |
+| kledingvolume.js | 865 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
 | klimstatus.js | 66 | De HUD-stand van de klimtoren (#985): puur, geen DOM en geen THREE (scripts/klimhud_test.mjs). |
 | klimtoren.js | 440 | contexthints.js haalt prompts.js binnen en die weer activities.js (en dus deze module): een statische import sloot een cyclus van twaalf modules. |
 | knal.js | 36 | Dieren horen een knal (#1627, bevinding 13): een schot van een speler jaagt de dieren in de buurt weg, ook als de schutter een gast is. |
@@ -1134,9 +1135,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_spullen.js | 395 | Kleine procedurele modellen voor de Spullen-viewer (#1086), voor alles wat shopmodels3d.js (eten, meubels, onderdelen) en models3d_people.js (wapens, persone... |
 | models3d_vehicles.js | 4656 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
-| modularlooks.js | 124 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
-| modularpeople.js | 1912 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
-| modularwear.js | 460 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
+| modularlooks.js | 157 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
+| modularpeople.js | 1978 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
+| modularwear.js | 491 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
 | moneynorm.js | 25 | De geldnorm van het spel (kwaliteitsronde 0.70: S1 #1475, G12 #1460): één bron voor wat een uur spelen oplevert. |
 | monoaudio.js | 14 | Mono-geluid (toegankelijkheid, audit2 bevinding 11): voor wie aan één oor hoort of één luidspreker heeft. |
 | monumentdecor.js | 162 | De aankleding van een monumentgebied (heritagearea.js, #953): kanonnen, kogelstapels en tonnen op de bolwerken, lindebomen rond het Marktplein, banken, vlagg... |
@@ -2211,6 +2212,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | voicebank.js | 116 | De ene loader voor de voice-manifesten (audio/voicelines/<map>/manifest.json). |
 | voiceprewarm.js | 46 | Stemmen vooraf laden (audio-audit 13-12, nr. |
 | voicetiming.js | 39 | Stemtijden vóór het compileren van een scène (#731). |
+| volumebody.js | 83 | Het eigen model (models3d_people.js) als lichaam voor kledingvolume.js (#1151): dezelfde doorsneden-interface (ctx.bone, ctx.points, ctx.cap, ctx.face) als d... |
+| volumedefs.js | 158 | Kleding met volume (#1151): welk stuk uit de catalogus welk 3D-model krijgt en met welke maten. |
 | vrachtbedrijf.js | 188 | The own truck business (#1575): buy a truck, upgrade and tune it in the garage, hire drivers who run the orders of the freight exchange for you, and service ... |
 | vrachtbeurs.js | 211 | Freight exchange (vrachtbeurs, #1571): the dispatch board of the truck career. |
 | vrachtgedrag.js | 108 | Weight, braking and reversing behaviour of the tractor with a semitrailer (#1572). |

@@ -886,6 +886,9 @@
    "groep": "Uiterlijk",
    "modules": [
     "clothing*",
+    "kledingvolume",
+    "volumedefs",
+    "volumebody",
     "footballkit*",
     "models3d_clothing",
     "shopmodels3d",
