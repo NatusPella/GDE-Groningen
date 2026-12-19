@@ -745,9 +745,9 @@ function glassesGarment(ctx, p, level) {
     const ringAt = (dx, kk, ph) => Array.from({ length: m }, (_, i) => { const a = (i / m) * TAU + ph; return B.v([x + dx, cy + Math.sin(a) * hh * kk, cz + Math.cos(a) * hw * kk], dark, hb); });
     const oF = ringAt(0, 1, Math.PI / m), iF = ringAt(0, 1 - rim / hh * 1.3, Math.PI / m), oB = ringAt(-0.004, 1, Math.PI / m);
     for (let i = 0; i < m; i++) { const j = (i + 1) % m; B.quad(oF[i], iF[i], iF[j], oF[j], [1, 0, 0]); B.quad(oB[i], oF[i], oF[j], oB[j], sub(B.P(oF[i]), [x, cy, cz])); }
-    // glas: een vlak in de ring (donker bij een zonnebril, anders een lichte glans)
-    const gc = B.v([x + 0.001, cy, cz], shades ? 0x0d0e10 : 0x9fb4c8, hb);
-    for (let i = 0; i < m; i++) B.triDir(iF[i], iF[(i + 1) % m], gc, [1, 0, 0]);
+    // glas: alleen bij een zonnebril een donker vlak in de ring; een heldere bril (lees- of gewone bril) heeft geen glasvlak, zodat het oog erdoorheen zichtbaar is (bug eigenaar: 'de leesbril heeft geen transparante glazen';
+    // het kledingmateriaal is ondoorzichtig en gedeeld, een eigen transparant materiaal per bril kost een draw call: een open montuur is de goedkoopste echte transparantie)
+    if (shades) { const gc = B.v([x + 0.001, cy, cz], 0x0d0e10, hb); for (let i = 0; i < m; i++) B.triDir(iF[i], iF[(i + 1) % m], gc, [1, 0, 0]); }
     // pootje naar het oor
     box(B, [x - 0.07, cy + hh * 0.4, cz + sd * (hw + 0.004)], [0.07, 0.0035, 0.0035], AX3, dark, [hb, -1, 0]);
   }
