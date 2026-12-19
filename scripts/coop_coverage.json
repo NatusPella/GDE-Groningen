@@ -3785,6 +3785,14 @@
   {
    "glob": "busdienstplan",
    "reden": "v077-r #1631: de dienstplanner bij de halte; per speler en lokaal (eigen kijk op de lijn), niets over het net, elke speler start zijn eigen dienst, geen hostrecht."
+  },
+  {
+   "glob": "aanhangerkoppel",
+   "reden": "v077-r #1628: pure koppelregels van een aanhanger achter trekker of quad; de eigen bestuurder koppelt in zijn eigen voertuigbeeld, geen beloning, niets in de snapshot (open: een gast ziet de kar nog niet), geen hostrecht."
+  },
+  {
+   "glob": "aanhangerlive",
+   "reden": "v077-r #1628: toets en beeld van de aanhanger bij het eigen voertuig van de speler; lokaal per speler, geen netwerkstaat, geen hostrecht."
   }
  ],
  "opslag": {
