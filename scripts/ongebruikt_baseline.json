@@ -12,8 +12,8 @@
   "game/js/entrancecheck.js",
   "game/js/floatingorigin.js",
   "game/js/gebouwregister.js",
+  "game/js/haarkleur.js",
   "game/js/hintregistry.js",
-  "game/js/hlodblocks.js",
   "game/js/interiorminimum.js",
   "game/js/lijnbussen.js",
   "game/js/marinas.js",
@@ -44,6 +44,7 @@
   "game/js/terrainaudit.js",
   "game/js/thuiskeuze.js",
   "game/js/treeplacement.js",
+  "game/js/volumebody.js",
   "game/js/wasm/kernels.js",
   "game/js/wasm/ref/gdt.js",
   "game/js/wasm/ref/geom.js",
@@ -54,14 +55,6 @@
  ],
  "exportsGeheelOngebruikt": [
   "audio/paramwrite.js:PARAM_EPS",
-  "drukte.js:KLASSEN_AUTO",
-  "drukte.js:VOET_VLAK",
-  "drukte.js:getProfielen",
-  "drukte.js:zomerFactor",
-  "echtedienst.js:DAG_S",
-  "echtedienst.js:MAX_SNAP_M",
-  "echtedienst.js:MIN_GEKOPPELD",
-  "echtedienst.js:NAAM_NABIJ_M",
   "homeplanlive.js:enterHomePlanNow",
   "homeplanlive.js:homePlanState",
   "homeplanlive.js:planCenter",
@@ -125,7 +118,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8512,
+ "exportsAlleenTests": 8666,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],

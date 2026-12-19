@@ -2,13 +2,9 @@
 // Twee gescheiden eigenschappen: `d` is de dikte van de stof (mm: hoe ver het oppervlak van het stuk van het lichaam ligt als het strak zit) en `fit` de pasvorm
 // (hoeveel ruimte er om het lichaam zit: strak, normaal, ruim, oversized). De afstand tot het lichaam (de ease van kledingvolume.js) is dikte plus de ruimte van de pasvorm:
 // een oversized hoodie ziet er ruim uit door zijn pasvorm, niet dik door zijn stof. Het lichaam is de basislaag (kledingvolume.js BODY_SHIFT).
-export const FIT_MM = Object.freeze({ strak: 0, normaal: 5, ruim: 11, oversized: 40 });
-// dikte-klassen (mm) die de test bewaakt: [min, max]
-export const DIKTE_BANDEN = Object.freeze({
-  tshirt: [2, 4], overhemd: [3, 5], dunneTrui: [5, 8], dikkeTrui: [9, 14], jas: [8, 12], dikkejas: [18, 30], jeans: [3, 5], jogger: [4, 7], cargo: [5, 8], kortebroek: [3, 5], legging: [1, 2],
-});
+const FIT_MM = Object.freeze({ strak: 0, normaal: 5, ruim: 11, oversized: 40 });
 const T = (klasse, d, fit = 'normaal') => ({ klasse, d, fit });
-export const DIKTE = Object.freeze({
+const DIKTE = Object.freeze({
   tshirt: T('tshirt', 3), clubshirt: T('tshirt', 3), supportershirt: T('tshirt', 3), bandshirt: T('tshirt', 3), lange_mouw: T('tshirt', 4), polo: T('tshirt', 4), wielershirt: T('tshirt', 2, 'strak'),
   overhemd: T('overhemd', 4), zomerhemd: T('overhemd', 3), blouse: T('overhemd', 3), dienstoverhemd: T('overhemd', 4), jurk: T('tshirt', 3),
   trui: T('dunneTrui', 7), visserstrui: T('dunneTrui', 8), hoodie: T('dikkeTrui', 11),
@@ -21,4 +17,3 @@ export const DIKTE = Object.freeze({
 });
 // de afstand tot het lichaam in meters; null voor een stuk zonder dikte (schoenen, hoeden, tassen: eigen maat)
 export const easeOf = (id) => { const x = DIKTE[id]; return x ? (x.d + FIT_MM[x.fit]) / 1000 : null; };
-export const dikteOf = (id) => DIKTE[id] || null;
