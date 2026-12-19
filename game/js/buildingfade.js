@@ -61,4 +61,45 @@ ${GLSL_BAYER}`;
 export const GLSL_DETAIL_FRAG = `if (vBldFade > 0.0 && bfBayer4(gl_FragCoord.xy) >= 1.0 - vBldFade) discard;`;
 // verre laag: vFarFade 1 = volle kopie; het inklappen binnen de band staat in farlod.js. uLodBand <= 0: geen overgang (geen verre laag,
 // Laag en Hoog-kort, of ?perfoff=gebouwfade): de oude harde wissel op de ring
-export const GLSL_FAR_FRAG = `if (vFarFade < 1.0 && bfBayer4(gl_FragCoord.xy) < 1.0 - vFarFade) discard;`;
+export const GLSL_FAR_FRAG = `if (vFarFade < 1.0 && bfBayer4(gl_FragCoord.xy) < 1.0 - vFarFade) discard;
+if (vFarOut > 0.0 && bfBayer4(gl_FragCoord.xy) >= 1.0 - vFarOut) discard;`;
+
+// --- de niveaus van de verre laag (19-12, docs/LOD-GEBOUWEN.md) ------------------------------------------------------------------------
+// Elk hoekpunt van de verre laag draagt lodLvl = (eerste, laatste) niveau waarin het tekent (1 N1, 2 N2, 3 N3; (0, 0) zonder niveaus: het
+// oude gedrag). De wissels: R (de detailring, de logica hierboven) voor N0->N1, e1 voor N1->N2, e2 voor N2->N3, elk met een band die rond
+// de wissel ligt (het midden is de wissel). Op dezelfde afstand (hetzelfde middelpunt lodCenter) geven de twee niveaus aanvullende
+// patronen: het nabije houdt bayer < 1 - t, het verre bayer >= 1 - t. Zonder band (stilstaand, of ?perfoff=gebouwfade) de harde wissel.
+export function farLevelT(dist, edge, band) {
+  if (!(band > 0)) return dist >= edge ? 1 : 0;
+  return Math.min(1, Math.max(0, (dist - (edge - band / 2)) / band));
+}
+// toont deze pixel van een hoekpunt met venster [first, last] op afstand dist? edges = [R, e1, e2], bands = [B, b1, b2] (B: de ringband)
+export function farLevelShows(bayer, dist, first, last, edges, bands, keep = false) {
+  if (first <= 1) { if (!farShows(bayer, dist, edges[0], bands[0], keep)) return false; } else {
+    const t = farLevelT(dist, edges[first - 1], bands[first - 1]);
+    if (t <= 0 || bayer < 1 - t) return false;
+  }
+  if (last >= 1 && last <= 2) {
+    const t = farLevelT(dist, edges[last], bands[last]);
+    if (t >= 1 || bayer >= 1 - t) return false;
+  }
+  return true;
+}
+export const GLSL_FAR_LEVEL_HEAD = `attribute vec2 lodLvl;
+uniform vec2 uBldLvl;
+uniform vec2 uBldLvlBand;
+varying float vFarOut;`;
+// na de ringlogica van farlod.js (lodDist en vFarFade staan dan al)
+export const GLSL_FAR_LEVEL_VERT = `vFarOut = 0.0;
+if (lodLvl.y > 0.5) {
+  if (lodLvl.x > 1.5) {
+    float le = lodLvl.x < 2.5 ? uBldLvl.x : uBldLvl.y, lb = lodLvl.x < 2.5 ? uBldLvlBand.x : uBldLvlBand.y;
+    float lt = lb > 0.0 ? clamp((lodDist - (le - 0.5 * lb)) / lb, 0.0, 1.0) : step(le, lodDist);
+    if (lt <= 0.0) gl_Position = vec4(0.0, 0.0, -2.0, 1.0); else vFarFade = lt;
+  }
+  if (lodLvl.y < 2.5) {
+    float le = lodLvl.y < 1.5 ? uBldLvl.x : uBldLvl.y, lb = lodLvl.y < 1.5 ? uBldLvlBand.x : uBldLvlBand.y;
+    float lt = lb > 0.0 ? clamp((lodDist - (le - 0.5 * lb)) / lb, 0.0, 1.0) : step(le, lodDist);
+    if (lt >= 1.0) gl_Position = vec4(0.0, 0.0, -2.0, 1.0); else vFarOut = lt;
+  }
+}`;

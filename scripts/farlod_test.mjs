@@ -45,7 +45,8 @@ ok(lod.root.visible, 'de verre laag staat aan');
 ok(lod.stats.triangles > 0, 'de laag telt driehoeken', String(lod.stats.triangles));
 
 let mesh = null;
-lod.root.traverse((o) => { if (!mesh && o.isMesh && o.geometry.getAttribute('lodWall')) mesh = o; });
+// met de gebouwniveaus (docs/LOD-GEBOUWEN.md) is de bloklaag (lvl 2) de laag met elk gebouw; zonder niveaus (lvl 0) de enige
+lod.root.traverse((o) => { if (!mesh && o.isMesh && o.geometry.getAttribute('lodWall') && !(o.userData.lvl === 1 || o.userData.lvl === 3)) mesh = o; });
 ok(!!mesh, 'er is een gebouwenmesh met een lodWall-attribuut');
 const walls = []; // de muurhoogtes van deze tegel, voor de banden hieronder
 if (mesh) {

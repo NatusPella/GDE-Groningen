@@ -24,7 +24,19 @@ export const LOD_KINDS = {
   treecrown: { lod: { grenzen: [170, 260], band: 12, weg: 700 }, minCut: [0.6, 0.9], grensMin: [treeFirstLimit()], eersteIn: treeHandoffWindow(), wie: 'de verre boomkroon van bossen en parken (scene3d.js): de fijne kroon, voorbij 170 m de grove, voorbij 260 m een billboard (impostor) tot de weg-afstand (begrensd door de zichtafstand)' },
   boat: { lod: { grenzen: [40, 120], band: 8, weg: 600 }, minCut: [0.3, 0.55], wie: 'boten (models3d_vehicles.js buildBoatMesh)' },
   train: { lod: { grenzen: [60, 160], band: 10, weg: 820 }, minCut: [0.35, 0.6], wie: 'treinen (railway3d.js): per wagen' },
-  building: { lod: { grenzen: [170], band: 14 }, minCut: [0.5], wie: 'gebouwen: detail tot de detailring, daarna de verre laag (farlod.js); nog geen dither-overgang' },
+  // 19-12 (eigenaar: 'eigenlijk alles in de wereld zou idealiter ca. 3-4 LOD's hebben'; docs/LOD-GEBOUWEN.md): vier niveaus. N0 het
+  // detailgebouw tot de detailring (viewdist.js DETAIL_DIST: 140/160/170 m; ADR 0079: nooit onder 140 m), N1 massa met dakvorm, N2 het
+  // blok, N3 HLOD per blok (workers/farmesh.js). grenzen[0] is de detailring zelf (de verre laag leest uLodDetailR); grenzen[1] en [2]
+  // zijn de wissels in de verre laag, met dither op het gebouwmiddelpunt (buildingfade.js GLSL_FAR_LEVEL_VERT). ?perfoff=gebouwlod: 2 niveaus.
+  building: { lod: { grenzen: [170, 250, 600], band: 20 }, minCut: [0.85, 0.9, 0.92], grensMin: [140, 200, 450], fade: 'dither', wie: 'gebouwen: N0 detail (scene3d.js) tot de detailring, N1 massa met dak, N2 blok, N3 HLOD per blok (farlod.js, workers/farmesh.js)' },
+  // Gebouwen met een eigen model (ownBuildingModel): harde wissel met hysterese, geen dither (ADR 0077: de gedeelde landmarkmaterialen
+  // zouden per materiaal een eigen programma krijgen). De afstanden zijn die van de code; dit register beschrijft ze en de audit toetst ze.
+  landmark: { lod: { grenzen: [170, 430], band: 14 }, minCut: [0.15, 0.3], fade: 'hard', wie: 'benoemde stadslandmarks zonder heromodel (landmarks3d.js LANDMARK_LOD_DIST, THREE.LOD); daarna het silhouet in de verre laag' },
+  hero: { lod: { grenzen: [180, 400, 1500], band: 14 }, minCut: [0.6, 0.9, 0.95], fade: 'hard', wie: 'heromodellen (ADR 0077, landmarks/herolod.js op de hero-takken): hero, massa, silhouet, ver; 8% hysterese, Midden 80 m en Hoog 160 m voor N0' },
+  kit: { lod: { grenzen: [320, 1100], band: 20 }, minCut: [0.4, 0.8], fade: 'hard', wie: 'provinciekits (landmarkkit.js LOD_FULL/LOD_MASS/LOD_SKY, landmarklayer3d.js): kerken, molens, borgen, boerderijen, silo\'s' },
+  // De TOP 5000 (agent v077-x-top5000, nog niet in deze tak): drie niveaus met driehoekbudgetten per niveau (tris: [min, max] per niveau,
+  // de audit toetst ze). Registreren met registerLodModel('building5000', naam, [n0, n1, n2]); zie docs/LOD-GEBOUWEN.md.
+  building5000: { lod: { grenzen: [170, 600], band: 20 }, minCut: [0.6, 0.9], grensMin: [140, 450], fade: 'dither', tris: [[1500, 6000], [200, 800], [0, 100]], wie: 'de TOP 5000 eigen gebouwmodellen: dichtbij, op afstand, silhouet (daarna de verre laag van farlod.js)' },
   person: { lod: { grenzen: [25, 60], band: 5, weg: 140 }, minCut: [0.35, 0.6], wie: 'personen (agent personages): lodForSkinned' },
   animal: { lod: { grenzen: [25, 70], band: 6, weg: 160 }, minCut: [0.35, 0.6], wie: 'dieren (agent dieren): lodForSkinned of makeLodInstanced' },
   vehicle: { lod: { grenzen: [42, 100], band: 8, weg: 450 }, minCut: [0.35, 0.6], wie: 'auto\'s, bussen, de vet-truck (agent voertuigen): DitherLOD (lod3d.js) of makeLodObject' },
@@ -70,6 +82,15 @@ export function lodBandWindows(kind, L, n, scale = 1) {
 export const lodSpecError = (kind) => lodError(LOD_KINDS[kind].lod);
 // de grenzen van een soort bij een stand (zonder weg)
 export const lodDistances = (kind, scale = 1) => lodSpec(kind, 99, scale).grenzen;
+
+// De wissels N1->N2 en N2->N3 van de verre gebouwlaag (farlod.js) bij een stand en een detailring R: de grenzen van de soort, en N1
+// houdt minstens BUILDING_N1_MIN meter (een smalle ring op een drukke machine, viewdist.js DETAIL_WEAK, geeft geen N1 van 5 m).
+export const BUILDING_N1_MIN = 40;
+export function buildingFarEdges(scale = 1, R = 0) {
+  const g = lodDistances('building', scale);
+  const g1 = Math.max(g[1], R + BUILDING_N1_MIN), g2 = Math.max(g[2], g1 + LOD_KINDS.building.lod.band * 2);
+  return [g1, g2];
+}
 
 // Waar elk niveau van een model met n niveaus ophoudt: het MIDDEN van de overgang naar het volgende niveau, of de weg-afstand, of nooit.
 export function lodEdges(kind, n = 3, scale = 1) {
@@ -144,6 +165,84 @@ export function auditLodModel(m) {
     const need = k.minCut[Math.min(L - 1, k.minCut.length - 1)];
     if (cut < need - 1e-9) issues.push(`${m.kind}:${m.name}: LOD${L} scheelt ${Math.round(cut * 100)}% driehoeken, minstens ${Math.round(need * 100)}% nodig`);
   }
+  // gebouwen en de TOP 5000: elk niveau van de soort bestaat (geen niveau dat stilletjes wegvalt), en binnen het budget per niveau
+  if (k.tris || m.kind === 'building') {
+    const want = k.lod.grenzen.length + 1;
+    if (m.tris.length !== want) issues.push(`${m.kind}:${m.name}: ${m.tris.length} niveaus, de soort heeft er ${want}`);
+    if (k.tris) m.tris.forEach((t, L) => { const r = k.tris[L]; if (r && (t < r[0] || t > r[1])) issues.push(`${m.kind}:${m.name}: N${L} heeft ${t} driehoeken, budget ${r[0]}-${r[1]}`); });
+  }
   return issues;
 }
+
+// --- de regel voor alles in de wereld (19-12, docs/LOD-DEKKING-19-12.md) ---------------------------------------------------------
+// Elk objecttype dat massaal voorkomt of meer dan LOD_RULE.heavyTris driehoeken heeft, krijgt minstens LOD_RULE.minLevels niveaus.
+// Een klein object (hoogstens heavyTris) mag er een minder als het met een weg-afstand verdwijnt; een minimaal object (hoogstens
+// LOD_MIN_TRIS) mag met alleen zijn weg-afstand (een kleiner niveau wint niets). Wat daaronder blijft, staat in LOD_EXCEPTIONS met
+// een reden en een schatting (S/M/L); scripts/lod_audit_test.mjs geeft rood voor elk ander type onder de regel.
+export const LOD_RULE = { minLevels: 3, heavyTris: 300 };
+export function ruleShortfall(e) {
+  const heavy = e.tris > LOD_RULE.heavyTris;
+  if (!e.massaal && !heavy) return null; // niet onder de regel
+  if (e.levels >= LOD_RULE.minLevels) return null;
+  if (e.weg && e.tris <= LOD_MIN_TRIS) return null;
+  if (e.weg && !heavy && e.levels >= LOD_RULE.minLevels - 1) return null;
+  return `${e.id}: ${e.levels} niveau(s)${e.weg ? ' plus weg' : ''}, ${e.tris} driehoeken${e.massaal ? ', massaal' : ''}: minstens ${LOD_RULE.minLevels} nodig`;
+}
+// De inventaris (stand 19-12, uit de code; de bron per regel in docs/LOD-DEKKING-19-12.md). levels: de geometrieniveaus; weg: verdwijnt
+// op afstand; tris: LOD0 per exemplaar (benadering); kind: de soort hierboven als het type in het register zit.
+export const LOD_COVERAGE = [
+  { id: 'gebouw', kind: 'building', levels: 4, weg: false, tris: 600, massaal: true },
+  { id: 'landmark', kind: 'landmark', levels: 3, weg: false, tris: 3000, massaal: false },
+  { id: 'hero', kind: 'hero', levels: 4, weg: false, tris: 15000, massaal: false },
+  { id: 'kit', kind: 'kit', levels: 3, weg: false, tris: 1500, massaal: true },
+  { id: 'straatmeubilair', kind: 'prop', levels: 3, weg: true, tris: 380, massaal: true },
+  { id: 'fiets-zwart', kind: 'prop', levels: 3, weg: true, tris: 762, massaal: true },
+  { id: 'verkeersdrempel', kind: 'prop', levels: 2, weg: true, tris: 36, massaal: false },
+  { id: 'hectometerpaal', kind: 'prop', levels: 1, weg: true, tris: 24, massaal: true },
+  { id: 'vangrail-scherm-portaal', kind: 'propfar', levels: 1, weg: true, tris: 24, massaal: true },
+  { id: 'boom-stad', kind: 'tree', levels: 3, weg: false, tris: 184, massaal: true },
+  { id: 'boomkroon-bos', kind: 'treecrown', levels: 3, weg: true, tris: 80, massaal: true },
+  { id: 'boot', kind: 'boat', levels: 3, weg: true, tris: 1200, massaal: false },
+  { id: 'kano', kind: 'boat', levels: 3, weg: true, tris: 946, massaal: false },
+  { id: 'acht-skiff', kind: 'boat', levels: 2, weg: true, tris: 992, massaal: false },
+  { id: 'trein', kind: 'train', levels: 3, weg: true, tris: 3000, massaal: false },
+  { id: 'voertuig-rijdend', kind: 'vehicle', levels: 3, weg: true, tris: 3000, massaal: true },
+  { id: 'persoon', kind: 'person', levels: 3, weg: true, tris: 2000, massaal: true },
+  { id: 'dier-wild', kind: 'animal', levels: 3, weg: true, tris: 400, massaal: true },
+  { id: 'interieurprop', kind: 'interior', levels: 3, weg: true, tris: 300, massaal: true },
+  { id: 'verhaalprop', kind: null, levels: 3, weg: true, tris: 500, massaal: false },
+  { id: 'platteland-props', kind: null, levels: 1, weg: true, tris: 262, massaal: true },
+  { id: 'boerderij-platteland', kind: null, levels: 1, weg: true, tris: 534, massaal: true },
+  { id: 'windmolen-hoogspanning', kind: null, levels: 1, weg: true, tris: 268, massaal: true },
+  { id: 'vee-kudde', kind: null, levels: 3, weg: true, tris: 860, massaal: true },
+  { id: 'geparkeerde-auto', kind: null, levels: 1, weg: true, tris: 3000, massaal: true },
+  { id: 'verkeerslicht', kind: null, levels: 1, weg: false, tris: 200, massaal: true },
+  { id: 'lantaarnpaal', kind: null, levels: 1, weg: true, tris: 120, massaal: true },
+  { id: 'straatrommel-cel', kind: null, levels: 1, weg: true, tris: 200, massaal: true },
+  { id: 'spoor', kind: null, levels: 1, weg: true, tris: 400, massaal: true },
+  { id: 'overweg-perron-sein', kind: null, levels: 1, weg: true, tris: 300, massaal: false },
+  { id: 'brug-viaduct-tunnelmond', kind: null, levels: 1, weg: true, tris: 800, massaal: true },
+  { id: 'beweegbare-brug', kind: null, levels: 1, weg: true, tris: 800, massaal: false },
+  { id: 'kademuur-kade', kind: null, levels: 1, weg: true, tris: 400, massaal: true },
+  { id: 'steiger-boei', kind: null, levels: 1, weg: true, tris: 24, massaal: false },
+  { id: 'struik-heg-gras', kind: null, levels: 1, weg: true, tris: 60, massaal: true },
+  { id: 'reclame-straatnaambord', kind: null, levels: 1, weg: true, tris: 40, massaal: false },
+  { id: 'luifel', kind: null, levels: 1, weg: false, tris: 60, massaal: false },
+];
+// Gedocumenteerde uitzonderingen op de regel: waarom nog niet, en de schatting. Elk ander type onder de regel faalt in de audit.
+export const LOD_EXCEPTIONS = {
+  'platteland-props': { kosten: 'M', reden: 'eigen InstancedMesh per 2x2-tegelblok (countryside.js); de geometrie kan met lodsimplify, de bedrading per niveau en blok is nieuw (de mid-trap bestaat al maar wordt nergens gezet)' },
+  'boerderij-platteland': { kosten: 'M', reden: 'zelfde pad als platteland-props (countryside.js)' },
+  'windmolen-hoogspanning': { kosten: 'M', reden: 'statische instanced laag tot 5,2 km met eigen hemelshader (farprops.js); een niveau per exemplaar vraagt een splitsing per afstand' },
+  'geparkeerde-auto': { kosten: 'M', reden: 'gebakken cellen van 64 m met alleen LOD0 (parked3d.js); de LOD1/LOD2 van vehiclelod3d.js bestaan, er moet een tweede bakset bij' },
+  'verkeerslicht': { kosten: 'M', reden: 'geen afstandsculling en geen niveaus (trafficlights.js): eerst culling, dan makeLodInstanced per onderdeel' },
+  'lantaarnpaal': { kosten: 'S', reden: 'massaal maar licht; makeLodInstanced(\'prop\') op paal en arm (nightlights3d.js), weg bestaat al (150 m)' },
+  'straatrommel-cel': { kosten: 'L', reden: 'samengevoegd per cel van 60 m met een atlastextuur (cityprops.js): de vereenvoudiging slaat getextureerde meshes over (UV\'s)' },
+  'spoor': { kosten: 'M', reden: 'lange samengevoegde linten per 250 m (railway3d.js): een ver niveau zonder dwarsliggers is nieuwe bouwcode' },
+  'brug-viaduct-tunnelmond': { kosten: 'M', reden: 'per weg samengevoegd in cellen van 48 m (roadstructures3d.js, staticbatch3d.js); een ver niveau zonder leuningen en pijlers is nieuwe bouwcode' },
+  'acht-skiff': { kosten: 'S', reden: 'lange smalle romp (models3d_vehicles.js): LOD1 is al 70-78% lichter, de volgende clusterstap verliest het silhouet; een eigen eenvoudige romp (userData.lodRomp) lost het op' },
+  'struik-heg-gras': { kosten: 'S', reden: '18 tot 60 driehoeken met een eigen uitdoof op 25-68 m (grass.js): een lichter niveau wint hoogstens 40 driehoeken per exemplaar; de uitdoof is de LOD' },
+  'kademuur-kade': { kosten: 'L', reden: 'getextureerd (baksteen) en per tegel van 256 m samengevoegd (quaywalls.js)' },
+};
+export const lodRuleIssues = (list = LOD_COVERAGE) => list.map(ruleShortfall).filter((s, i) => s && !LOD_EXCEPTIONS[list[i].id]);
 export const auditLod = (list = lodModels()) => list.flatMap(auditLodModel);

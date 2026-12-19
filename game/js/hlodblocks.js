@@ -92,7 +92,8 @@ export const farTris = (n) => n * 2 + Math.max(0, n - 2);
 // a wall edge as a key that does not depend on its direction (10 cm grid: two corners that differ less may land in different cells:
 // then the wall stays, which is only less saving, never a gap)
 const Q = (v) => Math.round(v * 10);
-const edgeKey = (a, c) => { const ka = Q(a[0]) * 4194304 + Q(a[1]), kc = Q(c[0]) * 4194304 + Q(c[1]); return ka < kc ? ka + ':' + kc : kc + ':' + ka; };
+// also used by workers/farmesh.js for the shared walls of level N3 (docs/LOD-GEBOUWEN.md)
+export const edgeKey = (a, c) => { const ka = Q(a[0]) * 4194304 + Q(a[1]), kc = Q(c[0]) * 4194304 + Q(c[1]); return ka < kc ? ka + ':' + kc : kc + ':' + ka; };
 
 // The blocks: buildings [{ pts, wall, base = 0 }] by the cell of their centre. Per block: members (indices), per member its proxy box,
 // box error (m), corners n and the walls it may leave out (hidden); box (min x, min y, max x, max y of all footprints), wall.
@@ -138,7 +139,7 @@ export function hlodBlocks(buildings, cell = HLOD_CELL) {
   }
   return [...blocks.values()];
 }
-function polyArea(pts) {
+export function polyArea(pts) {
   let a = 0;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += (pts[j][0] + pts[i][0]) * (pts[j][1] - pts[i][1]);
   return Math.abs(a) / 2;

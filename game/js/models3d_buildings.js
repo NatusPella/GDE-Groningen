@@ -1659,6 +1659,10 @@ export function buildingLodStyle(b) {
     ring: sanitizeFootprint(b.pts).pts,
     base: archetype === 'houseboat' ? houseboatBaseY(b) : 0,
     depth: pitched ? depth + (b.hm && b.hm > depth + 0.8 ? Math.min(8, b.hm - depth) * 0.6 : 1.5) : depth,
+    // the far level N1 (workers/farmesh.js, docs/LOD-GEBOUWEN.md): the roof shape over the eaves; the block above is 0.6 of this ridge
+    roofKind: pitched ? (b.rk === 'hip' ? 2 : 1) : 0,
+    eave: depth,
+    ridge: pitched ? (b.hm && b.hm > depth + 0.8 ? Math.min(8, b.hm - depth) : 2.5) : 0,
     ...farLodColors(b, box, archetype, fine, wallHex, roofHex, pitched),
   };
 }

@@ -16,6 +16,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { buildLodChain, buildLodChainGroups, simplifyToTarget } from './lodsimplify.js';
 import { LOD_KINDS, lodSpec, lodBandWindows, lodLevelsForFade, lodScaleFor, registerLodModel } from './lodregistry.js';
 import { ensureViewPosition } from './shaderview.js';
+import { perfOff } from './devflags.js';
 
 let scale = 1;
 const bands = new Map(); // `${kind}:${level}:${levels}` -> uniform { value: Vector4 }
@@ -74,9 +75,23 @@ export function makeLodGeometries(kind, name, geometry, minCutOverride = null, d
     // doel: niveau 1 dicht bij dat aantal driehoeken (simplifyToTarget) in plaats van de grove stap van de keten
     const p0 = plainOf(geometry), t1 = doel && simplifyToTarget(p0.position, p0.color, geometry.groups, doel);
     if (t1 && levels.length > 1) levels.splice(1, 1, { geom: t1.geom, groups: t1.groups, tris: t1.tris });
+    // 19-12 (regel: minstens 3 niveaus): een keten die een niveau te kort komt, krijgt als laatste niveau de stap naar de snede van dat niveau
+    // (simplifyToTarget houdt het silhouet: 80% per as), als die er een is
+    if (levels.length < want + 1 && levels.length > 1 && !perfOff('lodgreedy')) {
+      const need = Math.min(Math.floor(trianglesOf(geometry) * (1 - minCut[levels.length - 1])), Math.floor(levels[levels.length - 1].tris * 0.6));
+      const t2 = simplifyToTarget(p0.position, p0.color || new Float32Array(p0.position.length), geometry.groups, need, 0.8);
+      if (t2 && t2.tris < levels[levels.length - 1].tris) levels.push({ geom: t2.geom, groups: t2.groups, tris: t2.tris });
+    }
     geoms = [geometry, ...levels.slice(1).map((l) => { const gg = geometryOf(l.geom); for (const gr of l.groups) gg.addGroup(gr.start, gr.count, gr.materialIndex); return gg; })];
   } else {
     const { levels } = buildLodChain(plainOf(geometry), { minCut });
+    // 19-12 (regel: minstens 3 niveaus, docs/LOD-DEKKING-19-12.md): stopt de keten een niveau te vroeg omdat de volgende stap het silhouet
+    // kwijt zou raken, dan wordt het laatste niveau de grofste stap die het silhouet nog houdt (greedy), als die de snede van dat niveau haalt
+    if (levels.length < want + 1 && levels.length > 1 && !perfOff('lodgreedy')) {
+      const g = buildLodChain(plainOf(geometry), { minCut, greedy: true }).levels, last = g[g.length - 1];
+      const need = levels[0].tris * (1 - minCut[levels.length - 1]);
+      if (g.length > 1 && last.tris <= need && last.tris < levels[levels.length - 1].tris) levels.push(last);
+    }
     const p1 = doel && plainOf(geometry), t1 = p1 && p1.position.length && simplifyToTarget(p1.position, p1.color || new Float32Array(p1.position.length), [{ start: 0, count: p1.position.length / 3, materialIndex: 0 }], doel);
     if (t1 && levels.length > 1) levels.splice(1, 1, { geom: t1.geom, tris: t1.tris, cell: 0 });
     geoms = [geometry, ...levels.slice(1).map((l) => geometryOf(l.geom))];
