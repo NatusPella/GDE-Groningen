@@ -21,10 +21,12 @@ export const NEED_HOLD_S = 3; // s: zo lang na de laatste beurt van een pandstap
 export const STORY_GIDS = new Set([...Object.keys(STORY_BUILDINGS).map(Number), ...Object.values(REAL_SETS).flatMap((r) => (r.fixed || []).map((f) => f.gid))].filter((g) => Number.isFinite(g)));
 
 const nowS = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
-const S = { always: () => false, shop: () => false, goals: new Map(), needs: new Map() };
+const S = { always: () => false, allDoors: () => false, shop: () => false, goals: new Map(), needs: new Map() };
 
 // fn() -> true als de speler 'Winkels altijd open' aan heeft (interiors.js leest de instelling)
 export function setAlwaysOpenSource(fn) { S.always = typeof fn === 'function' ? fn : () => false; }
+// fn() -> true als de speler 'Alle deuren open' aan heeft (toegankelijkheid, 19-12: ook de woningen en appartementen van anderen)
+export function setAllDoorsSource(fn) { S.allDoors = typeof fn === 'function' ? fn : () => false; }
 // fn(b) -> true als er een winkel van het spel achter de balie van dit pand zit
 export function setGameShopSource(fn) { S.shop = typeof fn === 'function' ? fn : () => false; }
 
@@ -56,4 +58,17 @@ export function alwaysOpenReason(b, plan, t = nowS()) {
   let shop = false;
   try { shop = !!(b && S.shop(b)); } catch (e) { shop = false; }
   return shop ? 'winkel' : null;
+}
+
+// 19-12 (eigenaar: "kun je elk appartement in"): staat een woning van een ander toch open? 'instelling' (Alle deuren open), 'verhaal' (een
+// vast pand van het verhaal), 'doel' (een opdracht of kaartpin stuurt je erheen) of 'opdracht' (een stap vraagt een woning), anders null.
+export function homeAlwaysOpenReason(b, t = nowS()) {
+  let on = false;
+  try { on = !!S.allDoors(); } catch (e) { on = false; }
+  if (on) return 'instelling';
+  if (b && STORY_GIDS.has(b.gid)) return 'verhaal';
+  const g = b ? S.goals.get(b) : undefined;
+  if (g !== undefined && t - g <= GOAL_HOLD_S) return 'doel';
+  for (const n of S.needs.values()) if (t - n.t <= NEED_HOLD_S && n.kind === 'woning') return 'opdracht';
+  return null;
 }

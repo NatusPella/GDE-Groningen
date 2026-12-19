@@ -418,6 +418,7 @@ function apartmentRecipe(p) {
   // (FLAT_MIN_LAGEN = 3 there; the lift's spot is 'lift', interiors.js builds the next floor)
   const lift = p.profile && p.profile.lagen >= 3 && W >= 4.2 ? p.add('cubicle', H.u1 - 0.75, H.v0 + 1.6, 1.3, 1.3, FACE.W, { h: 2.3, color: 0x9aa0a6, tag: 'lift' }) : null;
   if (lift) p.useAt('lift', lift.u - 1.15, lift.v, 0.9, { face: FACE.E });
+  if (lift) p.useAt('trapop', lift.u - 1.15, lift.v + 1.0, 0.6, { face: FACE.E }); // 19-12: het trappenhuis naast de lift, ook naar boven
   else {
     p.add('bike', H.u1 - 0.4, H.v0 + 2.0, 1.5, 0.5, FACE.W, { h: 1.0, color: 0x3a3c3e });
     p.add('plant', H.u1 - 0.4, lobbyEnd - 0.45, 0.5, 0.5, FACE.W, { h: 1.1 });

@@ -33,7 +33,7 @@ const clip = (r, H) => ({ u0: Math.max(r.u0, H.u0), u1: Math.min(r.u1, H.u1), v0
 const flat = (it) => !it.solid && it.y0 === undefined && (it.h || 0) <= 0.06; // a rug or a doormat
 const hanging = (it) => !it.solid && it.y0 !== undefined && it.y0 >= 0.9; // a painting, a clock or a board on the wall
 // What blocks the zone of a door or a landing: solid furniture and props on the floor (not a rug, not a hanging on the wall)
-const blocksZone = (it) => !flat(it) && !hanging(it);
+const blocksZone = (it) => !flat(it) && !hanging(it) && it.tag !== 'voordeur'; // (the leaf of the door itself, inside an apartment)
 
 // The clear zones of the doors: [{ kind: 'voordeur'|'binnendeur', zone (free of furniture), pass (the way through), o }]
 export function doorZones(L) {

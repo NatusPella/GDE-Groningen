@@ -86,6 +86,7 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
   let yOff = 0;
   const lampPts = []; // where the lamps hang, for the baked warm light below
   let dressed = 0; // boxes of set dressing
+  const dressQueue = []; // the floors to dress, after all the furniture and the stair (so the dressing gets what is left of MAX_TRIANGLES)
   const B = new GeoBuilder(3);
   const pal = layout.palette;
   const P = (u, v, y) => { const [x, z] = toWorld(frame, u, v); return [x - origin.x, baseY + yOff + y, z - origin.y]; };
@@ -250,13 +251,7 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
       drawItem(lay.items[k], k);
       if (due()) { yield 'meubels'; paused(); }
     }
-    // 19-12: the set dressing (interiordressing.js), in the same geometry: plates, cushions, pans, a till, pots on the sills
-    // (within MAX_TRIANGLES: a box is 10 triangles, the floor still to come keeps its share; the furniture always goes first)
-    const room = Math.max(0, Math.floor((MAX_TRIANGLES * 0.97 - B.triangleCount - (st ? st.n * 10 + 80 : 0)) / 10 / (up && lay !== up ? 2 : 1)));
-    const dress = dressLayout(lay, { kind: plan.kind, sub: plan.sub, seed: (plan.seed ^ (lay === up ? 0x2f1 : 0)) >>> 0, era: plan.era || 0, detail: opts.detail, wins: lay === up ? null : facadeWindows(hall, door, plan.windows, plan.doorC), max: room });
-    for (const d of dress) box(d.u0, d.u1, d.v0, d.v1, d.y0, d.y1, d.color, d.grp, d.grp === G_LAMP);
-    dressed += dress.length;
-    if (due()) { yield 'aankleding'; paused(); }
+    dressQueue.push({ lay, off });
     if (lay === up) for (const r of lay.rails || []) box(r.u0, r.u1, r.v0, r.v1, 0, r.h, WOOD_D);
     yOff = 0;
   };
@@ -270,6 +265,19 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
     const rx = st.inner;
     q(P(rx - 0.025, st.vBot, 0.9), P(rx + 0.025, st.vBot, 0.9), P(rx + 0.025, st.vRamp, st.rise + 0.9), P(rx - 0.025, st.vRamp, st.rise + 0.9), UP, WOOD_D);
     for (let i = 0; i <= 4; i++) { const v = st.vBot + 0.1 + i * (rampL - 0.2) / 4; box(rx - 0.03, rx + 0.03, v - 0.03, v + 0.03, st.rise * (v - st.vBot) / rampL, st.rise * (v - st.vBot) / rampL + 0.9, WOOD_D, G_SOLID, true); }
+  }
+
+  // 19-12: the set dressing (interiordressing.js), in the same geometry: plates, cushions, pans, a till, pots on the sills. Last, within
+  // MAX_TRIANGLES (a box is 10 triangles): the furniture, the shell and the stair always go first, the floors share what is left.
+  for (let i = 0; i < dressQueue.length; i++) {
+    const { lay, off } = dressQueue[i];
+    yOff = off;
+    const room = Math.max(0, Math.floor((MAX_TRIANGLES * 0.98 - B.triangleCount) / 10 / (dressQueue.length - i)));
+    const dress = dressLayout(lay, { kind: plan.kind, sub: plan.sub, seed: (plan.seed ^ (lay === up ? 0x2f1 : 0)) >>> 0, era: plan.era || 0, detail: opts.detail, wins: lay === up ? null : facadeWindows(hall, door, plan.windows, plan.doorC), max: room });
+    for (const d of dress) box(d.u0, d.u1, d.v0, d.v1, d.y0, d.y1, d.color, d.grp, d.grp === G_LAMP);
+    dressed += dress.length;
+    yOff = 0;
+    if (due()) { yield 'aankleding'; paused(); }
   }
 
   function drawItem(it, k) {

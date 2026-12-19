@@ -2,13 +2,15 @@
 // portiek een lift; boven is elke verdieping een gang met de lift en het trappenhuis voorin en de voordeuren van de appartementen langs
 // de gang, elk met een deurplaatje (nummer en een verzonnen familienaam, zoals flatnav.js). Er staat steeds één verdieping in de scene:
 // interiors.js bouwt bij de lift of de trap de volgende verdieping in plaats van de huidige (een vloer is klein: een paar ms, onder de 8).
-// De voordeuren blijven dicht: aanbellen geeft een bewoner die reageert (flatnav.js RESIDENT_LINES); een eigen appartement in zo'n complex
-// is werk voor later (#1306, #1556).
+// Aanbellen geeft een bewoner die reageert (flatnav.js RESIDENT_LINES); 19-12 (eigenaar: "en kun je elk appartement in"): elke voordeur
+// leidt naar een eigen woning (apartmentPlan), deterministisch uit pand, verdieping en deurnummer, 40 tot 110 m2 naar het pand. Open is
+// hij als hij van jou is, als het pand bij een opdracht of het verhaal hoort, met de instelling Alle deuren open, of als de bewoner je
+// binnenlaat na het aanbellen (aptAccess); interiors.js bouwt hem in plaats van de gang (steeds één ruimte in de scene).
 // Puur: geen three.js, geen wereld, geen opslag; alles volgt uit het plan van de begane grond (interiorrules.js) en de verdieping.
 // Samen spelen: lokaal per speler. Iedereen kan elke verdieping op (geen hostrecht); medespelers zie je als gewone spelers op hun hoogte,
 // de verdieping zelf bouwt elke speler voor zichzelf (deterministisch uit het pand, dus voor iedereen dezelfde gang en dezelfde deuren).
 // scripts/interiorflat_test.mjs.
-import { Plan, FACE, PART_T, validateLayout } from './interiorlayout.js';
+import { Plan, FACE, PART_T, validateLayout, generateLayout } from './interiorlayout.js';
 import { FAMILIENAMEN, RESIDENT_LINES } from './flatnav.js';
 import { floorLabel } from './interiorfloors.js';
 import { mulberry32 } from './rng.js';
@@ -65,6 +67,7 @@ export function flatFloorLayout(plan, floor) {
   p.onWall(lobby, liftLeft ? 'right' : 'left', 'noticeboard', H.v0 + 2.1, 0.5, 0.04, { h: 0.3, y0: 1.5, solid: false, color: 0xf2f0e6, tag: 'verdieping' });
   if (lift) p.useAt('lift', lift.u, lift.v + 1.25, 0.9, { face: FACE.DOOR });
   if (trap) p.useAt('trap', trap.u + (liftLeft ? -0.75 : 0.75), trap.v, 0.9, { face: liftLeft ? FACE.E : FACE.W });
+  if (trap && floor + 1 < (plan.flatFloors || 0)) p.useAt('trapop', trap.u + (liftLeft ? -0.75 : 0.75), trap.v + 0.7, 0.6, { face: liftLeft ? FACE.E : FACE.W }); // 19-12: de trap ook omhoog
   // de voordeuren langs de gang, met een deurplaatje en een bel
   const doors = [];
   let k = 0;
@@ -119,3 +122,56 @@ export function stairPrompt(floor, floors) {
   const to = stairTarget(floor);
   return { label: 'Trap af', sub: to === 0 ? 'Naar de begane grond' : `Naar de ${to}e verdieping (van ${floors - 1})` };
 }
+
+// --- 19-12: de appartementen achter de voordeuren ----------------------------------------------------------------------------------
+export const APT_AREA = { min: 40, max: 110 }; // m2
+export const APT_EMPTY = 0.12;                  // zoveel appartementen staan leeg (te huur): niemand thuis
+// de seed van een appartement: pand, verdieping en deurnummer (dezelfde woning bij elke speler)
+export const aptSeed = (seed, floor, number) => ((seed >>> 0) ^ Math.imul(floor + 3, 0x27d4eb2f) ^ Math.imul(number, 0x165667b1)) >>> 0;
+// De oppervlakte van een appartement: de vloer van het pand gedeeld door de deuren van de verdieping (80% is woning, de rest gang en
+// trappenhuis), tussen 40 en 110 m2, en nooit groter dan het pand zelf.
+export function aptArea(plan, doors) {
+  const H = plan.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
+  const a = W * D * 0.8 / Math.max(1, Math.min(doors, Math.ceil(W * D / 85))); // (zoveel woningen als er ruim passen, hooguit een per deur)
+  return Math.min(W * D, Math.max(APT_AREA.min, Math.min(APT_AREA.max, a)));
+}
+// Het plan van het appartement achter deur `door` ({ number, name, side, v } van flatFloorLayout) op verdieping `floor`: een woning met de
+// kamerplanner (hal, woonkamer, keuken, slaapkamer(s), badkamer) in een deel van de hal van het pand, de voordeur bij u = 0 (je komt binnen
+// waar de gang was; de gevel heeft geen deur: plan.door.w = 0). Bewoners of leeg. null als er geen woning past.
+export function apartmentPlan(plan, floor, door, doors = 4) {
+  if (!plan || !door || !(floor >= 1)) return null;
+  const H = plan.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
+  const area = aptArea(plan, doors), seed = aptSeed(plan.seed, floor, door.number);
+  // (vanaf 6,5 bij 7,5 m maakt de kamerplanner een woonkamer, keuken en slaapkamer; kleiner wordt een studio)
+  const aw = Math.min(W, Math.max(6.5, Math.min(10, Math.sqrt(area) * 0.95))), ad = Math.min(D, Math.max(7.5, area / aw));
+  const u0 = Math.min(Math.max(-aw / 2, H.u0), H.u1 - aw), hall = { u0, u1: u0 + aw, v0: H.v0, v1: H.v0 + ad };
+  if (hall.u0 > -0.8 || hall.u1 < 0.8) return null;
+  const height = Math.max(2.4, Math.min(plan.height, (plan.floorH || 3) - 0.15));
+  const L = generateLayout({ kind: 'woning', sub: null, seed, hall, door: { w: 1.0, h: 2.1 }, height, look: null, profile: { type: 'apartments', tijdperk: plan.era || 0, lagen: 1, oppervlak: aw * ad, woningen: doors }, windows: [] });
+  if (!L) return null;
+  const rnd = mulberry32(seed ^ 0x3c6ef372);
+  const empty = rnd() < APT_EMPTY;
+  if (empty) L.npc = [];
+  // de voordeur van binnen (een deurblad tegen de voorwand, je gaat er weer door naar de gang) en de plek om naar buiten te gaan
+  L.items.push({ type: 'cabinet', u: 0, v: hall.v0 + 0.04, w: 0.95, d: 0.08, h: 2.1, face: FACE.BACK, solid: false, y0: 0, color: 0x5a3a2a, tag: 'voordeur' });
+  L.use.push({ id: 'gang', u: 0, v: hall.v0 + 0.6, r: 0.8, face: FACE.DOOR, number: door.number });
+  return {
+    ...plan, layout: { ...L, upper: null, apt: { floor, number: door.number, name: door.name, empty, area: Math.round(aw * ad) } }, hall, door: { ...plan.door, w: 0 }, groundDoor: plan.door,
+    stairs: null, levels: 1, height: L.height, topY: L.height, windows: [], info: null, seed,
+    flatFloor: floor, flatFloors: plan.flatFloors, flatApt: door.number, label: `${door.number}, fam. ${door.name}`,
+  };
+}
+// Mag je naar binnen? own: van jou (Thuis/Bezit); always: opdracht, verhaal of de instelling Alle deuren open; asked: je hebt net aangebeld.
+// Overdag laat een bewoner je na het aanbellen vaak binnen (vast per deur en per uur); 's nachts en in een leeg appartement niet.
+// -> { open, why: 'eigen'|'open'|'binnen'|'leeg'|'nacht'|'nee'|'bellen' }
+export function aptAccess(seed, floor, number, hour, { own = false, always = false, asked = false } = {}) {
+  if (own) return { open: true, why: 'eigen' };
+  if (always) return { open: true, why: 'open' };
+  const rnd = mulberry32(aptSeed(seed, floor, number) ^ 0x3c6ef372);
+  if (rnd() < APT_EMPTY) return { open: false, why: 'leeg' };
+  if (!asked) return { open: false, why: 'bellen' };
+  if (hour < 8 || hour >= 22) return { open: false, why: 'nacht' };
+  const r = mulberry32(aptSeed(seed, floor, number) ^ Math.imul(Math.floor(hour) + 1, 0x9e3779b1))();
+  return r < 0.6 ? { open: true, why: 'binnen' } : { open: false, why: 'nee' };
+}
+export const ACCESS_LINES = { binnen: 'Kom maar binnen, de deur is open.', leeg: 'Er doet niemand open. Dit appartement staat leeg.', nacht: 'Het is midden in de nacht. Niemand doet open.', nee: 'Liever niet, ik ken je niet. Fijne dag nog!' };

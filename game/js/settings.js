@@ -85,6 +85,7 @@ const BASE_DEFAULTS = {
   // Openingstijden van winkels, horeca en kantoren (interioropening.js, 19-12): standaard volgen ze de klok; aan = elke zaak is altijd open.
   // Een missie, bijbaan of winkel van het spel staat sowieso altijd open (interioraccess.js); dit is voor wie 's nachts wil rondkijken.
   winkelsAltijdOpen: false,
+  alleDeurenOpen: false, // 19-12 (toegankelijkheid): ook de woningen en appartementen van anderen gaan open, zonder aanbellen
   // which glyphs every hint shows: 'auto' (what you used last), 'keys' or 'pad'
   hintSource: 'auto',
   // touch buttons: 'auto' (on a touch device), 'aan' or 'uit' (touchlogic.js)
