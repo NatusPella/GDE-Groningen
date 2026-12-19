@@ -58,6 +58,24 @@ export function compareShares(percelen, brpList, shapeOf) {
   return { world, brp, outside, matched, parcels: (percelen.rows || []).length, diff, shareWorld: (c) => (world[c] || 0) / sw, shareBrp: (c) => (brp[c] || 0) / sb };
 }
 
+// Een rotatielijst van `slots` plekken uit oppervlakken per gewas (grootste rest). Een gewas zonder plek valt weg.
+export function rotationFromShares(o, slots = 20) {
+  const tot = Object.values(o).reduce((a, b) => a + b, 0);
+  if (!(tot > 0)) return [];
+  const list = Object.entries(o).map(([c, ha]) => ({ c, q: (slots * ha) / tot })).map((e) => ({ ...e, n: Math.floor(e.q), r: e.q - Math.floor(e.q) }));
+  let left = slots - list.reduce((a, e) => a + e.n, 0);
+  for (const e of [...list].sort((a, b) => b.r - a.r || (a.c < b.c ? -1 : 1))) { if (left <= 0) break; e.n++; left--; }
+  // gespreid (smooth weighted round robin): een rotatie wisselt het gewas, geen lange reeks van hetzelfde
+  const keep = list.filter((q) => q.n > 0).sort((a, b) => b.n - a.n || (a.c < b.c ? -1 : 1)), cur = keep.map(() => 0), out = [];
+  for (let k = 0; k < slots; k++) {
+    let bi = 0;
+    keep.forEach((e, i) => { cur[i] += e.n; if (cur[i] > cur[bi]) bi = i; });
+    cur[bi] -= slots;
+    out.push(keep[bi].c);
+  }
+  return out;
+}
+
 // Per streek: het aandeel van elk akkergewas in de BRP tegen het aandeel in de rotatielijst van ruralarea.js.
 export function streekRotation(brpList) {
   const per = {};
@@ -73,7 +91,7 @@ export function streekRotation(brpList) {
     const set = CROP_SETS[s] || CROP_SETS.default;
     const real = Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, ha]) => `${c} ${Math.round((100 * ha) / tot)}%`).join(', ');
     const game = [...new Set(set)].map((c) => `${c} ${Math.round((100 * set.filter((q) => q === c).length) / set.length)}%`).join(', ');
-    out.push({ streek: s, ha: Math.round(tot), echt: real, rotatie: game });
+    out.push({ streek: s, ha: Math.round(tot), echt: real, rotatie: game, voorstel: rotationFromShares(o) });
   }
   return out;
 }
@@ -105,7 +123,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const outHa = Object.entries(r.outside).sort((a, b) => b[1] - a[1]).map(([c, ha]) => `${c} ${Math.round(ha)}`).join(', ');
   console.log(`\nBRP-grond buiten de percelen van de wereld (ha; OSM tekent die als groen of niet): ${outHa}`);
   console.log('\nrotatie per streek (beeld zonder BRP-gewas) tegen de BRP-akkers:');
-  for (const s of streekRotation(list)) console.log(`  ${s.streek} (${s.ha} ha): echt ${s.echt} | rotatie ${s.rotatie}`);
+  const rot = streekRotation(list);
+  for (const s of rot) console.log(`  ${s.streek} (${s.ha} ha): echt ${s.echt} | rotatie ${s.rotatie}`);
+  // --sets: de rotatielijsten uit de BRP, klaar om in ruralarea.js (CROP_SETS) te zetten
+  if (process.argv.includes('--sets')) for (const s of rot) console.log(`  ${s.streek}: ${JSON.stringify(s.voorstel).replace(/"/g, "'").replace(/,/g, ', ')},`);
   for (const f of fail) console.log('FOUT ' + f);
   console.log(`gewas_realisme_audit: ${fail.length ? fail.length + ' afwijkingen' : 'ok'}`);
   if (process.argv.includes('--strict') && fail.length) process.exit(1);

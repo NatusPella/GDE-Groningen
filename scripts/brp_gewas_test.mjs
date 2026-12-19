@@ -82,5 +82,16 @@ const weideMetUien = A.designParcel({ ...P, id: 'pweide0000002', kind: 'w', crop
 ok(weideMetUien.plots.some((q) => q.role === 'crop') && weideMetUien.kind === 'w', 'de BRP wint van de OSM-soort voor het beeld, de soort van Bezit blijft');
 ok(A.landKindOf({ kind: 'a', crop: 'fruit' }) === 'b' && A.landKindOf({ kind: 'w' }) === 'w' && A.realCropOf({ crop: 'onzin' }) === null, 'landKindOf en realCropOf');
 
+// ---- de rotatie per streek uit de BRP (gewas_realisme_audit.mjs --sets -> ruralarea.js CROP_SETS)
+const GA = await import('./world/gewas_realisme_audit.mjs');
+const rot = GA.rotationFromShares({ graan: 50, aardappelen: 30, bieten: 15, koolzaad: 1 });
+const cnt = (c) => rot.filter((q) => q === c).length;
+ok(rot.length === 20 && cnt('graan') === 11 && cnt('aardappelen') === 6 && cnt('bieten') === 3 && cnt('koolzaad') === 0, `rotatie volgt de aandelen, grootste rest (${rot.join(',')})`);
+ok(!rot.some((c, i) => i >= 2 && c === rot[i - 1] && c === rot[i - 2]), 'de rotatie is gespreid: nooit drie keer hetzelfde gewas achter elkaar');
+ok(JSON.stringify(GA.rotationFromShares({ graan: 50, aardappelen: 30, bieten: 15, koolzaad: 1 })) === JSON.stringify(rot), 'de rotatie is deterministisch');
+ok(GA.rotationFromShares({}).length === 0, 'zonder akkers geen rotatie');
+const RA = await import('../game/js/ruralarea.js');
+for (const [s, set] of Object.entries(RA.CROP_SETS)) ok(set.length > 0 && set.every((c) => A.LOOK[c] && A.LOOK[c].soort === 'akker'), `CROP_SETS.${s} bevat alleen akkergewassen die het spel kan tekenen`);
+
 console.log(fail ? `brp_gewas_test: ${fail} van ${n} FOUT` : `brp_gewas_test: ${n}/${n} ok`);
 process.exit(fail ? 1 : 0);
