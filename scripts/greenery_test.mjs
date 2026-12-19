@@ -82,7 +82,8 @@ ok(rows[0] >= 0 && rows.slice(0, 6).every((r) => r === rows[0]) && rows[6] === -
     roads: [{ pts: [[400, 290], [400, 510]], width: 6, cat: 'normal' }], rails: [], buildings: [],
   };
   const extra = BHK.greeneryHook(rows);
-  ok(extra.length === 0 && rows.trees[0][2] === S.wilg && rows.trees[0][3] > 0, 'hook: a tree by the water is a willow');
+  // (#1460: the tile has no buildings, so it is open country: by the water a willow, a pollard willow or an alder)
+  ok(extra.length === 0 && [S.wilg, S.knotwilg, S.els, S.populier].includes(rows.trees[0][2]) && rows.trees[0][3] > 0, 'hook: a tree by the water is a willow, pollard willow or alder');
   const fill = rows.trees.filter((t) => t[4] & GR.TREE_FLAG.fill);
   ok(fill.length > 200 && fill.every((t) => Math.abs(t[0] - 400) > 4.5 && Number.isInteger(t.gid) && t.gid >= BHK.FILL_GID0), 'hook: the wood filled, off the road, with ids of their own', fill.length);
   const again = { ...rows, trees: [{ gid: 7, 0: 100, 1: 100 }] };
@@ -110,7 +111,9 @@ applyMapExtras(data, JSON.parse(fs.readFileSync(new URL('mapextras.json', root))
 const map = new GameMap(data);
 const rep = GM.audit(map, map.trees);
 ok(!rep.onRoad && !rep.inBuilding && !rep.inWater, 'no filled tree on a way, in a building or in water', JSON.stringify(rep));
-ok(Object.keys(rep.species).length === GR.SPECIES.length, 'every species in the city', Object.keys(rep.species).join(','));
+// (#1460: els, knotwilg and fruitboom are the open country's species, ditch banks, farmyards and orchards: the city need not have them)
+const COUNTRY = new Set(['els', 'knotwilg', 'fruitboom']);
+ok(GR.SPECIES.filter((s) => !COUNTRY.has(s.id)).every((s) => rep.species[s.id]), 'every species of the city in the city', Object.keys(rep.species).join(','));
 const cl = await GM.gameplayClearings(data);
 ok(cl.lines.length >= 15 && !map.trees.some((t) => (t[4] & GR.TREE_FLAG.fill) && GM.inClearing(cl, t[0], t[1])), 'the minigame courses and spots stay clear');
 // the cemeteries of the city are filled as the old city had them (22.6 trees per hectare over 10 yards, measured; now 21.5)

@@ -29,11 +29,18 @@ export const SPECIES = [
   { id: 'den', h: [12, 20], crown: 'conical', r: [2.4, 3.4], stem: 0.35, color: 0x2e4d2a, trunk: 0x6a4a30 },
   // ornamental cherry in summer leaf (#1333, constitution 3: always summer): no pink blossom, a dark green with a touch of bronze
   { id: 'kers', h: [6, 9], crown: 'round', r: [3.2, 4.4], stem: 0.3, color: 0x5a7438, trunk: 0x4a3428 },
+  // #1460 (bomen op hun echte plek, docs/BOMEN-REALISME.md): achteraan, zodat de soortindex van oudere tegels blijft kloppen.
+  // els langs sloten en in natte bosjes, knotwilg langs slootkanten en bij boerderijen (korte stam, bolle kruin), fruitboom in een
+  // boomgaard (laag, rond, altijd zomer: geen bloesem, groen loof)
+  { id: 'els', h: [10, 16], crown: 'oval', r: [2.6, 3.8], stem: 0.25, color: 0x3f6a32, trunk: 0x4a443c },
+  { id: 'knotwilg', h: [4, 6], crown: 'round', r: [1.8, 2.4], stem: 0.45, color: 0x7f9f5c, trunk: 0x5a4a38 },
+  { id: 'fruitboom', h: [3.5, 5.5], crown: 'round', r: [1.8, 2.6], stem: 0.3, color: 0x5e8a3e, trunk: 0x5a4636 },
 ];
 // 21-11: de kleuren van het spel gaan zacht naar bordgroen (worldpalette.js); Node-scripts (de bouwer) lezen alleen soort en index en houden het oude palet
 if (typeof document !== 'undefined') for (const sp of SPECIES) { sp.color = dsWereld(sp.color, 'loof'); sp.trunk = dsWereld(sp.trunk, 'bouw'); }
 export const SPECIES_INDEX = Object.fromEntries(SPECIES.map((s, i) => [s.id, i]));
-export const TREE_FLAG = { fill: 1, row: 2 };
+// ahn: de plek en de hoogte komen uit het kroonhoogtemodel van AHN (DSM min DTM, scripts/world/canopy_trees.mjs), niet uit een regel
+export const TREE_FLAG = { fill: 1, row: 2, ahn: 4 };
 
 // #1333 (constitution 3, always summer): a cherry from the map (OSM Prunus, or a street pick of an older world) is drawn as a summer
 // species: mostly a lime, a maple or a plane, each tree its own pick by its place, and only now and then a cherry in summer leaf.
@@ -54,6 +61,7 @@ const OSM_GENUS = {
   aesculus: 'kastanje', paardenkastanje: 'kastanje', populus: 'populier', populier: 'populier',
   salix: 'wilg', wilg: 'wilg', betula: 'berk', berk: 'berk', pinus: 'den', picea: 'den', larix: 'den', den: 'den',
   prunus: 'kers', kers: 'kers', sierkers: 'kers',
+  alnus: 'els', els: 'els', malus: 'fruitboom', pyrus: 'fruitboom', appel: 'fruitboom', peer: 'fruitboom', knotwilg: 'knotwilg',
 };
 export function speciesFromTags(t = {}) {
   for (const k of ['species', 'genus', 'species:nl', 'taxon']) {
@@ -78,9 +86,26 @@ const pick = (list, h) => {
 // place: 'forest' | 'park' | 'cemetery' | 'street', road (the class of the
 // nearest road within 12 m), needle (OSM leaf_type), rowSeed (a row's own
 // seed, so a row is one species) }
+// #1460 (docs/BOMEN-REALISME.md), only where the builder gives them, so the city's older picks stay as they were:
+// rural (open country: few buildings round the tree), farm (on or by a farmyard), leaf ('needleleaved' | 'mixed', the
+// leaf_type of the wood the tree stands in), and the places 'orchard', 'scrub', 'garden', 'yard' (a back garden) and
+// 'belt' (the tree belt round a farmyard).
 export function speciesFor(ctx, h) {
   if (ctx.needle) return SPECIES_INDEX.den;
   const r = ctx.rowSeed !== undefined ? ctx.rowSeed : h;
+  if (ctx.place === 'orchard') return SPECIES_INDEX.fruitboom;
+  if (ctx.leaf === 'needleleaved') return r < 0.85 ? SPECIES_INDEX.den : SPECIES_INDEX.berk;
+  if (ctx.leaf === 'mixed' && r < 0.4) return SPECIES_INDEX.den;
+  // open country: pollard willows and alders on a ditch bank, poplars, ash and oak along the roads, a farm's belt of ash and oak
+  // (a village church keeps its limes, below)
+  if (ctx.rural && !ctx.church) {
+    if (ctx.water !== undefined && ctx.water < 5) return pick(ctx.farm ? [['knotwilg', 5], ['els', 2], ['wilg', 1]] : [['knotwilg', 3], ['els', 3], ['wilg', 2], ['populier', 1]], r);
+    if (ctx.place === 'scrub') return pick([['els', 3], ['wilg', 2], ['berk', 3], ['eik', 1]], r);
+    if (ctx.place === 'belt' || ctx.farm) return pick([['es', 3], ['eik', 3], ['esdoorn', 1.5], ['els', 1.5], ['knotwilg', 1], ['populier', 1]], r);
+    if (ctx.road && ctx.place !== 'forest' && ctx.place !== 'park' && ctx.place !== 'cemetery') return pick([['populier', 3], ['es', 2.5], ['eik', 2.5], ['linde', 1.5], ['esdoorn', 1]], r);
+  }
+  if (ctx.place === 'scrub') return pick([['els', 3], ['wilg', 2], ['berk', 3], ['eik', 1]], r);
+  if (ctx.place === 'yard' || ctx.place === 'garden') return pick([['berk', 2], ['esdoorn', 2], ['kers', 1], ['fruitboom', 1.5], ['els', 1], ['linde', 1], ['den', 0.6]], r);
   if (ctx.water !== undefined && ctx.water < 5) return r < 0.65 ? SPECIES_INDEX.wilg : SPECIES_INDEX.populier;
   if (ctx.water !== undefined && ctx.water < 14 && r < 0.5) return r < 0.3 ? SPECIES_INDEX.populier : SPECIES_INDEX.wilg;
   if (ctx.church) return r < 0.8 ? SPECIES_INDEX.linde : SPECIES_INDEX.kastanje;
