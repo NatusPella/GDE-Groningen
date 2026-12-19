@@ -149,10 +149,10 @@ const ROWS = [
   // een vrije keuze. De bijbaan, de dienst of de verkenning zelf staat gewoon op de kaart en in Te doen; de verhaalstap eromheen houdt
   // de hoofdlijn niet meer tegen. Een reisscène die alleen de klus aankondigt gaat mee (bakkie, stempelkaart, Wassink). Scènes die het
   // verhaal of een personage dragen (Sjabbe, de melkscène, de megafoon, het rooster) blijven hoofdlijn.
+  ['klusjes', 'h1x-verken', K, 'vrije verkenning rond Beppe'],
   ['klusjes', 'h1x-bakkie', K, 'kondigt alleen de verhuisrit met het bakkie aan'],
   ['klusjes', 'h1x-bakkierit', K, 'verhuisrondes: een bijbaan, geen verhaal'],
   ['klusjes', 'h1x-kopieer', K, 'bezorgrondes voor Sjabbe na de kopieermachine (N1 blijft)'],
-  ['klusjes', 'h1x-verken', K, 'vrije verkenning rond Beppe'],
   ['klusjes', 'h2x-slalom', K, 'fietsen opruimen bij het depot: een bijbaan'],
   ['klusjes', 'h2x-stempel', K, 'kondigt alleen de stempelroute aan'],
   ['klusjes', 'h2x-route', K, 'vrije verkenning langs kerken en torens'],
