@@ -36,7 +36,7 @@ t('een gekaapte bus raakt los van de live data', () => {
   assert.equal(v.liveId, null, 'geen live koppeling meer');
   assert.ok(v.busRun, 'de eigen dienst blijft');
   assert.equal(B.detachLiveBus(v), false, 'twee keer loskoppelen is geen fout');
-  assert.match(lees('player.js'), /detachLiveBus\(v\)/, 'de speler koppelt hem los als hij instapt');
+  assert.match(lees('player.js'), /detachLiveBus\(v, true\)/, 'de speler koppelt hem los als hij instapt');
 });
 
 t('ook een gast die een live bus kaapt koppelt hem los (#1493): zijn instap loopt via dezelfde enterVehicle als die van wie het spel opende', () => {
@@ -59,6 +59,30 @@ t('de kaarten tekenen de laag en geen willekeurige bussen', () => {
   const buspop = lees('vehicle/buspop.js');
   assert.ok(!/Math\.random\(\) < 0\.25/.test(buspop), 'geen willekeurige midibus meer');
   assert.ok(!/candidates = map\.roadsNear/.test(buspop), 'geen random hoofwegbussen meer');
+});
+
+t('een gekaapte live bus blijft als Gekaapte bus op de kaart (#1493), niet als Rooster en niet als Live', () => {
+  const v = { isBus: true, liveId: 'live-1', x: 30, y: 40, angle: 0, busRun: { line: lijn, s: 400, dir: 1 }, driver: null };
+  assert.equal(B.detachLiveBus(v, true), true);
+  assert.equal(v.gekaapt, true);
+  const w = { vehicles: [v], player: { x: 0, y: 0 } };
+  const m = M.gekaapteBusMarks(w);
+  assert.equal(m.length, 1);
+  assert.equal(m[0].soort, 'gekaapt');
+  assert.match(m[0].sub, /Lijn 12/);
+  assert.match(m[0].sub, /Gekaapte bus/);
+  assert.deepEqual(M.roosterBusMarks(w), [], 'geen Rooster-label voor een gekaapte bus');
+  v.driver = 'player';
+  assert.deepEqual(M.gekaapteBusMarks(w), [], 'de bus waar je zelf in zit is je eigen stip');
+  v.driver = null; v.x = 5000;
+  assert.deepEqual(M.gekaapteBusMarks(w), [], 'te ver weg');
+  // een bus die alleen losraakt (bron weg) is niet gekaapt
+  const u = { isBus: true, liveId: 'live-2', busRun: { line: lijn, s: 1, dir: 1 } };
+  B.detachLiveBus(u);
+  assert.equal(u.gekaapt, undefined);
+  assert.match(lees('player.js'), /detachLiveBus\(v, true\)/, 'instappen is een kaping');
+  assert.match(lees('hud_panel.js'), /gekaapteBusMarks\(world, 2\)/);
+  assert.match(lees('mapview.js'), /gekaapteBusMarks\(world, 4\)/);
 });
 
 console.log(`livebus_map_test: ${n}/${n} ok`);

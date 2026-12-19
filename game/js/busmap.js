@@ -52,12 +52,30 @@ export function roosterBusMarks(world, max = 3, reach = 700) {
   const p = hoofdspeler(world) || {};
   const uit = [];
   for (const v of world.vehicles) {
-    if (!v.isBus || !v.busRun || v.wrecked || v.driver === 'player' || v.liveId != null) continue;
+    if (!v.isBus || !v.busRun || v.wrecked || v.driver === 'player' || v.liveId != null || v.gekaapt) continue;
     const d = Math.hypot(v.x - p.x, v.y - p.y);
     if (d > reach) continue;
     const line = v.busRun.line || {};
     const t = busLabel(line, v.busRun.dir, SOORT.rooster);
     uit.push({ d, x: v.x, y: v.y, angle: v.angle, line: t.label, ref: line.ref || '', label: t.label, sub: t.sub, soort: SOORT.rooster });
+  }
+  return uit.sort((a, b) => a.d - b.d).slice(0, max);
+}
+
+// Een gekaapte live bus (#1493): hij is los van de echte bus en rijdt zijn eigen dienst, maar blijft met zijn lijn op de kaart staan,
+// duidelijk als 'Gekaapte bus' (niet als Rooster en niet als Live), zodat je hem terugvindt als je uitstapt. De bus waar je zelf in zit
+// hoort er niet bij (dat is jouw stip). Een gast ziet de gekaapte bus van de host als een gewone voertuigstip (de snapshot kent de vlag niet).
+export function gekaapteBusMarks(world, max = 3, reach = 900) {
+  if (!world || !world.vehicles || isGast(world)) return [];
+  const p = hoofdspeler(world) || {};
+  const uit = [];
+  for (const v of world.vehicles) {
+    if (!v.isBus || !v.gekaapt || !v.busRun || v.wrecked || v.driver === 'player') continue;
+    const d = Math.hypot(v.x - p.x, v.y - p.y);
+    if (d > reach) continue;
+    const line = v.busRun.line || {};
+    const t = busLabel(line, v.busRun.dir, SOORT.gekaapt);
+    uit.push({ d, x: v.x, y: v.y, angle: v.angle, line: t.label, ref: line.ref || '', label: t.label, sub: t.sub, soort: SOORT.gekaapt });
   }
   return uit.sort((a, b) => a.d - b.d).slice(0, max);
 }
@@ -78,13 +96,13 @@ function gastMarks(world, player, live, max, reach) {
 // Het icoon: een groene bus met een cream raamband en een rode live-stip.
 // Zelfde maat als de andere kaarticonen (ongeveer 10 eenheden breed).
 // rooster: dezelfde bus, zonder rode live-stip en met een klokje (de bus rijdt de dienstregeling, geen echte positie)
-export function drawLiveBusMapIcon(ctx, s, t = 0, rooster = false) {
+export function drawLiveBusMapIcon(ctx, s, t = 0, rooster = false, gekaapt = false) {
   ctx.save();
   ctx.lineJoin = 'round';
   // de bak
   ctx.beginPath();
   ctx.roundRect ? ctx.roundRect(-5 * s, -4.4 * s, 10 * s, 8.8 * s, 2.2 * s) : ctx.rect(-5 * s, -4.4 * s, 10 * s, 8.8 * s);
-  ctx.fillStyle = rooster ? '#6b8f7b' : '#1e9e56';
+  ctx.fillStyle = gekaapt ? '#a67c3a' : rooster ? '#6b8f7b' : '#1e9e56';
   ctx.fill();
   ctx.lineWidth = Math.max(1, 1.1 * s);
   ctx.strokeStyle = '#0c140e';
@@ -95,6 +113,14 @@ export function drawLiveBusMapIcon(ctx, s, t = 0, rooster = false) {
   // wielen
   ctx.fillStyle = '#1b1d22';
   ctx.beginPath(); ctx.arc(-2.6 * s, 4.6 * s, 1.2 * s, 0, Math.PI * 2); ctx.arc(2.6 * s, 4.6 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
+  if (gekaapt) {
+    // gekaapt: een oranje stip met een uitroepteken, geen klokje en geen live-stip
+    ctx.beginPath(); ctx.arc(4.4 * s, -4.4 * s, 2.3 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#e8892b'; ctx.fill(); ctx.lineWidth = Math.max(0.8, 0.7 * s); ctx.strokeStyle = '#0c140e'; ctx.stroke();
+    ctx.fillStyle = '#0c140e'; ctx.fillRect(4.1 * s, -5.8 * s, 0.7 * s, 1.7 * s); ctx.fillRect(4.1 * s, -3.7 * s, 0.7 * s, 0.7 * s);
+    ctx.restore();
+    return;
+  }
   if (rooster) {
     ctx.beginPath(); ctx.arc(4.4 * s, -4.4 * s, 2.1 * s, 0, Math.PI * 2);
     ctx.fillStyle = '#f0ede4'; ctx.fill(); ctx.lineWidth = Math.max(0.8, 0.7 * s); ctx.strokeStyle = '#0c140e'; ctx.stroke();

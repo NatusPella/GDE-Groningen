@@ -40,7 +40,7 @@ import { getOnderdeelSpotsForRender } from './onderdelenlive.js'; // #837
 import { getWrakduikSpotsForRender } from './wrakduikenlive.js'; // #839
 import { getStreekuitdagingSpotsForRender } from './streekuitdaginglive.js'; // #835
 import { getStationsForRender, drawStationMapIcon } from './stationtravel.js';
-import { liveBusMarks, roosterBusMarks, drawLiveBusMapIcon } from './busmap.js';
+import { liveBusMarks, roosterBusMarks, gekaapteBusMarks, drawLiveBusMapIcon } from './busmap.js';
 import { getSideJobSpotsForRender, drawSideJobMapIcon, JOB_TARGET_COLOR } from './sidejobs.js';
 import { vehicleDisplayName } from './vehiclenames.js';
 import { findEnterableVehicle, HERO_CAR_MODEL } from './vehicle.js';
@@ -2543,6 +2543,7 @@ export function drawMapIcon(ctx, kind, x, y, s = 1, opts = {}) {
       else if (kind === 'station') drawStationMapIcon(ctx, s);
       else if (kind === 'livebus' || kind === 'ov-halte') drawLiveBusMapIcon(ctx, s, t);
       else if (kind === 'roosterbus') drawLiveBusMapIcon(ctx, s, t, true);
+      else if (kind === 'kaapbus') drawLiveBusMapIcon(ctx, s, t, true, true);
       else if (kind.startsWith('sj-')) drawSideJobMapIcon(ctx, kind, s, opts);
       else if (kind.startsWith('mi-') || kind.startsWith('ma-')) drawMissionMapIcon(ctx, kind, s, opts, t);
       else if (kind.startsWith('mm-')) drawMissionLayerIcon(ctx, kind, s);
@@ -3042,6 +3043,7 @@ function collectMinimapPois(world, job, player) {
   // #922: de live bussen met hun eigen icoon; dichterbij dan de POI-grens
   add(null, liveBusMarks(player, 3, undefined, world), 'livebus', 3, MM_POI_FAR_M); // een gast: de bussen van de host (busmap.js)
   add(null, roosterBusMarks(world, 2), 'roosterbus', 2, MM_POI_FAR_M); // de terugval, alleen zonder live gegevens (busbron.js)
+  add(null, gekaapteBusMarks(world, 2), 'kaapbus', 2, MM_POI_FAR_M); // een gekaapte live bus blijft met zijn lijn op de kaart (#1493)
   add('ommeland', ommelandMapSpots().filter((q) => sichtbaar(q.x, q.y)), (q) => q.kind, 2, MM_POI_FAR_M);
   // het eerbetoonbankje (#832): een eigen icoon, ook zichtbaar voordat je er geweest bent
   const beppe = beppeMapSpot();

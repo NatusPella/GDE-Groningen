@@ -1111,7 +1111,7 @@ export class Player {
     v.driver = 'player';
     // #922: een gekaapte live bus is vanaf nu een gewone spelbus: hij houdt zijn
     // lijn en dienst, maar volgt de echte bus niet meer.
-    detachLiveBus(v);
+    detachLiveBus(v, true);
     v.road = null; // player takes manual control
     v.parked = false;
     v.rollingFree = false;

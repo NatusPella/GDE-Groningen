@@ -75,7 +75,7 @@ const CATEGORY_NAME = {
   companion: 'Maatje', tip: 'Tip', horeca: 'Horeca', flitspaal: 'Flitspaal', other: 'Plek',
 };
 const KIND_NAME = {
-  hospital: 'Ziekenhuis', politiebureau: 'Politiebureau', garage: 'Garage', station: 'Station', livebus: 'Bus', roosterbus: 'Bus', horeca: 'Horeca',
+  hospital: 'Ziekenhuis', politiebureau: 'Politiebureau', garage: 'Garage', station: 'Station', livebus: 'Bus', roosterbus: 'Bus', kaapbus: 'Bus', horeca: 'Horeca',
   landmark: 'Bezienswaardigheid', uitkijkpunt: 'Uitkijkpunt', monument: 'Monument', pigeon: 'Duiven', heli: 'Heli', padel: 'Padel',
   flitspaal: 'Flitspaal', beppe: 'Bankje van Beppe', home: 'Thuis', homeGarage: 'Je garage', homeMooring: 'Je aanlegplek', homeHelipad: 'Je heliplatform',
 };
