@@ -25,6 +25,7 @@ import { trimTileGreenery, trimHedgeRow } from './tilegreenery.js';
 import { isProceduralEdgeRow } from './edgeclasses.js';
 import * as propfilter from './propfilter.js';
 import { TileStore, FrameQueue, HttpRangeSource, inflateRaw, makeWorkerDecoder, decodeCompressed } from './tilestore.js';
+import { perfOff } from './devflags.js';
 import { BACKGROUND_PRIORITY, BG_FOLLOW_MS, BG_GEO_M, BG_JUNCTION_FLUSH_MS, BG_PROMOTE_M, addPriority, backgroundHeld, whenReady, JUMP_BUDGET_MS, JUMP_RING_M } from './tilestream.js';
 import { thinPath } from './lodstable.js';
 import { TerrainField } from './terrainraster.js';
@@ -873,7 +874,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   // start reading the baked ground while the city tiles come in; a build without
   // a cache (or an old stage) silently falls back to building it
   const bakedRead = terrainCache ? Promise.resolve().then(() => source.readAll(TERRAIN_FILE)).catch(() => null) : null;
-  const decode = (pool && makeWorkerDecoder(new URL('./tileworker.js', import.meta.url), tileDecoderPoolSize(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 0), ID_ASIDE, { skip: GAME_SKIP_SECTIONS, parts })) || ((bytes) => decodeCompressed(bytes, ID_ASIDE, GAME_SKIP_SECTIONS));
+  const decode = (pool && makeWorkerDecoder(new URL('./tileworker.js', import.meta.url), tileDecoderPoolSize(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 0), ID_ASIDE, { skip: GAME_SKIP_SECTIONS, parts, transfer: !perfOff('tegeloverdracht') })) || ((bytes) => decodeCompressed(bytes, ID_ASIDE, GAME_SKIP_SECTIONS));
   // dense: forceer de dichte arraylaag voor tests/audits die kaartrijen lezen; het spel
   // laadt de sparse productiewereld en streamt de stad.
   const dense = !!opts.dense;

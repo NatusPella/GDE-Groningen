@@ -505,6 +505,7 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
   const aantal = Math.max(1, Math.min(8, Number(size) || 1));
   const skip = Array.isArray(opts.skip) ? opts.skip : null; // section types the worker does not decode (and so does not clone back)
   const timeoutMs = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : WORKER_TIMEOUT_MS;
+  const xfer = opts.transfer !== false; // #1040: raster and blob buffers come back as a transfer, not a copy (tileparts.js tileTransfer)
   const fallback = typeof opts.fallback === 'function' ? opts.fallback : (bytes) => decodeCompressed(bytes, aside, skip);
   const pool = []; // { w, dood }; a dead worker is gone from this list
   const open = new Map(); // id -> { resolve, reject, timer, rec, bron }
@@ -599,7 +600,7 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
     }, grens(timeoutMs, BOOT_WORKER_FACTOR));
     open.set(id, { resolve, reject, timer, rec, bron: bytes });
     if (flow) flow.expect(id, { post: (m) => rec.w.postMessage(m), prio: entry ? () => entry.priority : null });
-    try { rec.w.postMessage(flow ? { id, bytes: copy, aside, skip, parts: true } : { id, bytes: copy, aside, skip }, [copy.buffer]); }
+    try { rec.w.postMessage(flow ? { id, bytes: copy, aside, skip, parts: true, xfer } : { id, bytes: copy, aside, skip, xfer }, [copy.buffer]); }
     catch (e) {
       clearTimeout(timer);
       open.delete(id);
