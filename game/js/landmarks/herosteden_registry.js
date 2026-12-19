@@ -28,15 +28,22 @@ export const STEDEN_ENTRIES = STEDEN.filter((d) => GROUPS[d.arch]).map((d) => {
 });
 
 const BY_POS = STEDEN_ENTRIES;
-const MATCH_R = 3;
-const vertexMean = (b) => { let x = 0, y = 0; for (const p of b.pts) { x += p[0]; y += p[1]; } return [x / b.pts.length, y / b.pts.length]; };
-// the steden entry for a building (its outline's vertex mean within 3 m of the data's); cached on the building
+const MATCH_R = 3; // metres: the tile builder may push a footprint 1,5 m off a road
+// the middle of the bounds and the area of a building's outline (a closed ring or not)
+function boundsOf(b) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, a = 0;
+  const P = b.pts, n = P.length;
+  for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; a += p[0] * q[1] - q[0] * p[1]; }
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, area: Math.abs(a) / 2 };
+}
+// the steden entry for a building: the middle of its bounds within 3 m of the data's and an area within 20% (most of these buildings have no
+// name in the map data); cached on the building
 export function stedenEntryFor(b) {
   if (!b || !b.pts || b.pts.length < 3) return null;
   if (b._stedenEntry !== undefined) return b._stedenEntry;
   let hit = null;
-  const [mx, my] = vertexMean(b);
-  for (const e of BY_POS) if (Math.abs(e.steden.cx - mx) < MATCH_R && Math.abs(e.steden.cy - my) < MATCH_R) { hit = e; break; }
+  const q = boundsOf(b);
+  for (const e of BY_POS) if (Math.abs(e.steden.cx - q.cx) < MATCH_R && Math.abs(e.steden.cy - q.cy) < MATCH_R && Math.abs(q.area - e.steden.area) < 0.2 * e.steden.area) { hit = e; break; }
   b._stedenEntry = hit;
   return hit;
 }

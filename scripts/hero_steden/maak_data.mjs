@@ -32,7 +32,7 @@ for (const s of sel) {
   let pts = e.g.slice(0, -1).map(([la, lo]) => wgsToWorld(la, lo));
   const flat = []; for (const p of pts) flat.push(p[0], p[1]);
   const bx = outlineBox(flat);
-  let cx = 0, cy = 0; for (const p of pts) { cx += p[0]; cy += p[1]; } cx /= pts.length; cy /= pts.length;
+  const cx = (Math.min(...pts.map((p) => p[0])) + Math.max(...pts.map((p) => p[0]))) / 2, cy = (Math.min(...pts.map((p) => p[1])) + Math.max(...pts.map((p) => p[1]))) / 2; // the middle of the bounds: robust against a closing point and vertex density
   const c = Math.cos(bx.angle), si = Math.sin(bx.angle);
   const loc = pts.map((p) => { const dx = p[0] - bx.x, dy = p[1] - bx.y; return [dx * c + dy * si, -dx * si + dy * c]; });
   let ortho = orthoBest(loc), shape = 'ortho';
@@ -54,7 +54,7 @@ fs.writeFileSync(new URL('../../game/js/landmarks/herosteden_data.js', import.me
 // GEGENEREERD door scripts/hero_steden/maak_data.mjs uit de OSM-omtrekken (die uit de BAG komen) en 3D BAG-hoogtes; niet met de hand bewerken.
 // ring: de echte omtrek in kaartmeters; local: dezelfde omtrek rechthoekig gemaakt in het vlak van de omhullende rechthoek (x langs de lange as,
 // z dwars, oorsprong in het midden van de rechthoek, zoals het model draait: herolayer3d.js); x, y, len, wid, angle: die rechthoek (outlineBox);
-// cx, cy: het gemiddelde van de hoekpunten (waarmee het spel het gebouw herkent); h: echte hoogte (OSM height of 3D BAG h50), hmax: hoogste punt.
+// cx, cy: het midden van de grenzen van de omtrek (waarmee het spel het gebouw herkent, met het oppervlak); h: echte hoogte (OSM height of 3D BAG h50), hmax: hoogste punt.
 export const STEDEN = [
 ${body},
 ];

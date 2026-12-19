@@ -1844,7 +1844,7 @@ export function landmarkLodStats(b, ring, edges) {
 // The hero model of a landmark building (landmarks/: four levels from 15 000 to 60 000 triangles down to a block and a spire),
 // or null when it has none or ?perfoff=herolandmarks. ring: the sanitized footprint; the old silhouette (level 2 above) stays
 // as the third level. The building gets the same object every time its mesh is rebuilt.
-export const isHeroBuilding = (b) => !!((b.landmark || b.name) && heroEnabled() && heroEntryFor(b));
+export const isHeroBuilding = (b) => !!(heroEnabled() && heroEntryFor(b)); // the hero-steden buildings have no name: they are found by position (heroregistry.js)
 export function heroLandmarkObject(b, ring, edges) {
   if (!heroEnabled() || !heroEntryFor(b)) return null;
   if (b._heroLod) return b._heroLod;

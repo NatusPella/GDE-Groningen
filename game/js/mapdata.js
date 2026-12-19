@@ -1,3 +1,4 @@
+import { stedenLandmarks } from './landmarks/herosteden_markers.js';
 import { WOONWARENHUIS, isWoonwarenhuis, hernoemWoonwarenhuis } from './woonwarenhuis.js';
 import { polygonBounds, closestPointOnSegment, pointInPolygon, isInWater } from './util.js';
 import { waterPolyAt, waterPolyIn } from './waterlevels.js';
@@ -945,6 +946,8 @@ export function applyMapExtras(data, ex) {
     const n = eikea.pts.length;
     data.meta.landmarks.push({ name: WOONWARENHUIS, x: eikea.pts.reduce((a, q) => a + q[0], 0) / n, y: eikea.pts.reduce((a, q) => a + q[1], 0) / n, kind: 'store', buildingMatched: true });
   }
+  // hero-steden (landmarks/herosteden_*.js): the big recognisable buildings outside the city as map points and discoveries
+  if (data.meta.landmarks) for (const l of stedenLandmarks()) if (!data.meta.landmarks.some((q) => q.name === l.name)) data.meta.landmarks.push(l);
 }
 
 // The map from stad.json (the hand layer, docs/ARCHITECTUUR-STAD-NAAR-TEGELS.md): without the layers the OSM tile build

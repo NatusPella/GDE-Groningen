@@ -1,5 +1,5 @@
 // Hero-steden (docs/LANDMARKS-HERO-STEDEN.md): de regels per gebouw zonder beeld. Zie de kop van de checks hieronder.
-//   node scripts/hero_steden_test.mjs [--tabel] [--alleen=<slug>]
+//   node scripts/hero_steden_test.mjs [--alleen=<slug>] [--json=<bestand>]
 import './node3d.mjs';
 import { manifoldCheck, coplanarPairs } from './lib/herotest_lib.mjs';
 const K = await import('../game/js/landmarks/herokit.js');
@@ -75,7 +75,7 @@ for (const e of REG.STEDEN_ENTRIES) {
   const h = (B) => B.groups.map((g) => g.p.length + ':' + g.p.slice(0, 50).join(',')).join('|');
   ok(h(build(e, 0).B) === h(build(e, 0).B), `${d.slug}: deterministisch`);
   row.t0 = t[0].tris; row.t1 = t[1].tris; row.far = far.triangleCount; row.ms = t[0].ms; row.chunk = t[0].maxChunk; row.h = t[0].y1; row.hReal = e.realH;
-  rows.push(row);
+  row.bron = e.look.bron || 'geschat'; rows.push(row);
   console.log(`${d.slug.padEnd(24)} J ${J.toFixed(3)}  L0 ${String(row.t0).padStart(6)}  L1 ${String(row.t1).padStart(5)}  L3 ${String(row.far).padStart(3)}  h ${row.h.toFixed(1)}/${row.hReal}  bouw ${row.ms.toFixed(0)} ms, stap ${row.chunk.toFixed(1)} ms, dekking ${(row.cover * 100).toFixed(1)}%`);
 }
 
@@ -88,6 +88,24 @@ for (const e of REG.STEDEN_ENTRIES) {
     ok(R.heroEntryFor({ pts: d.ring.map((p) => [p[0] + 60, p[1]]) }) === null, `${d.slug}: een gebouw 60 m verderop is het niet`);
   }
 }
+// geen merken, bedrijven of personen in namen of uiterlijkdata (constitution 2); namen uniek; ook een gesloten omtrek (laatste punt = eerste) wordt herkend
+{
+  const MERK = /jumbo|aldi|lidl|philips|shell|albert heijn|\bah\b|c1000|coop|plus supermarkt|action|hema|kruidvat|mcdonald|burger king|esso|bp\b|rabobank|abn|ing\b|nam\b|gasunie|noordlicht|ikea|\bwibra\b|zeeman|vomar|dirk|deen|beresteyn|pfaff|strating|terra\b|kentalis|refaja|treant|ziekenhuis stadskanaal refaja/i;
+  const L = await import('../game/js/landmarks/herosteden_look.js');
+  const names = new Set();
+  for (const e of REG.STEDEN_ENTRIES) {
+    const d = e.steden;
+    ok(!MERK.test(d.naam), `${d.slug}: de naam bevat geen merk of persoon`, d.naam);
+    ok(!MERK.test(Object.values(L.lookOf(d)).filter((v) => typeof v === 'string').join(' ')), `${d.slug}: de uiterlijkdata bevat geen merk`);
+    ok(!names.has(d.naam), `${d.slug}: de naam is uniek`, d.naam); names.add(d.naam);
+    const R2 = await import('../game/js/landmarks/heroregistry.js');
+    ok(R2.heroEntryFor({ pts: d.ring.concat([d.ring[0]]) })?.id === e.id, `${d.slug}: een gesloten omtrek (laatste punt = eerste) wordt ook herkend`);
+  }
+  const { stedenLandmarks } = await import('../game/js/landmarks/herosteden_markers.js');
+  ok(stedenLandmarks().length >= 10 && stedenLandmarks().every((l) => Number.isFinite(l.x) && Number.isFinite(l.y) && l.name), 'kaartpunten: de opvallende gebouwen als bezienswaardigheid', String(stedenLandmarks().length));
+}
+const jsonOut = (process.argv.find((a) => a.startsWith('--json=')) || '').slice(7);
+if (jsonOut) (await import('node:fs')).writeFileSync(jsonOut, JSON.stringify(rows));
 console.log(`${n - bad}/${n} gecontroleerd, ${bad} fout`);
 process.exit(bad ? 1 : 0);
 
