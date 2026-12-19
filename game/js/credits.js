@@ -18,6 +18,8 @@ const BAG3D_ATTRIBUTION = '3DBAG door de 3D geoinformation onderzoeksgroep (TU D
 // gemeente-, woonplaats-, wijk- en buurtgrenzen (scripts/world/fetch_grenzen.mjs -> game/grenzen.json; CC BY 4.0 en Public Domain Mark)
 // bouwjaar, gebruiksdoel en rijksmonumenten per pand (scripts/world/fetch_bag_pand.mjs en fetch_rijksmonumenten.mjs, #1504)
 const BAGPAND_ATTRIBUTION = 'Gebouwsoort en bouwjaar: Kadaster (BAG), via PDOK; rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed, via PDOK';
+// de dakkleur per pand uit de luchtfoto (scripts/world/fetch_dakkleur.mjs, #1504; alleen een kleurklasse per dak, CC BY 4.0)
+const LUCHTFOTO_ATTRIBUTION = 'Dakkleuren: luchtfoto van Beeldmateriaal Nederland, via PDOK';
 const GRENZEN_ATTRIBUTION = 'Gemeentegrenzen: Kadaster (Bestuurlijke Gebieden), woonplaatsen: Kadaster (BAG), wijken en buurten: CBS (Gebiedsindelingen), via PDOK';
 
 // De mensen die meehielpen, in volgorde van gemeten effort. AI-assistenten staan bewust
@@ -89,7 +91,8 @@ ${CONTRIBUTORS.map((c) => `<li><strong>${c.who}</strong> — ${c.role}</li>`).jo
 </ul>
 <h4>Kaart</h4>
 <p>Straten, gebouwen, water en plekken: kaartdata ${OSM_ATTRIBUTION}, beschikbaar onder de Open Database License (ODbL). Zie openstreetmap.org/copyright.</p>
-<p>Gebouwhoogtes en dakvormen: ${BAG3D_ATTRIBUTION}, onder CC BY 4.0. Zie 3dbag.nl.</p>
+<p>Gebouwhoogtes, dakvormen en nokrichtingen: ${BAG3D_ATTRIBUTION}, onder CC BY 4.0. Zie 3dbag.nl.</p>
+<p>${LUCHTFOTO_ATTRIBUTION}, onder CC BY 4.0. Zie pdok.nl.</p>
 <p>${BAGPAND_ATTRIBUTION}. De BAG is publiek domein (CC0), het monumentenregister van de RCE valt onder CC BY 4.0. Zie pdok.nl.</p>
 <p>Terreinhoogte (dijken, wierden, hellingen): ${AHN_ATTRIBUTION}, CC0. Zie ahn.nl en pdok.nl.</p>
 <p>Grenzen van gemeenten, woonplaatsen, wijken en buurten (gebieden veroveren): ${GRENZEN_ATTRIBUTION}. Gemeenten, wijken en buurten onder CC BY 4.0, woonplaatsen als Public Domain Mark. Zie pdok.nl.</p>

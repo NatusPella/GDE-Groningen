@@ -18,6 +18,12 @@ De wereld is data: `.gdt`-tegels uit `scripts/world/pack_tiles.mjs` (stad) en
 (`extract_province.py`), 3D BAG, AHN en een kleine handlaag. `game/citymap.json`
 bestaat niet meer (#90/C3).
 
+Gebouwen (#1504, ADR 0070): soort, bouwjaar en gebruik uit de BAG, hoogte, dakvorm,
+goot en nokrichting uit de 3D BAG (ook de LoD 2.2-dakvlakken), dakkleur uit de
+luchtfoto van PDOK; de generator volgt het gebouwprofiel (`game/js/buildingprofile.js`),
+dat bij het opbouwen uit de rijvelden wordt afgeleid. Bronnen: `docs/DATA-BRONNEN.md`;
+regels, interface en audit: `docs/GEBOUWEN-REALISME.md`.
+
 - **Stad** = 54 stadstegels (`game/stad.json`: `meta`, handgebouwen, gemapte
   meubelrijen, `cover`-masker) + OSM-lagen (`stad_laag.mjs`), eigen weg- en
   spooroplossers (`stad_wegen.mjs`, `stad_spoor.mjs`), `mapextras.json` (patches op
