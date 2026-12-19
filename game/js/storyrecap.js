@@ -142,7 +142,7 @@ export function phoneRecapText(recap, maxWords = 28) {
   const nu = String(recap.nu || '').trim();
   if (!nu) return '';
   // een zin met een maand of datum hoort niet in een berichtje (#1396): neem dan de eerstvolgende zin zonder
-  const heeftDatum = (z) => /\b(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b|\d{1,2}[-/]\d{1,2}/i.test(z);
+  const heeftDatum = (z) => /\b(maart|april|mei|juni|juli|augustus|september|oktober)\b|\d{1,2}[-/]\d{1,2}/i.test(z);
   const first = nu.split(/(?<=[.!?])\s+/).find((z) => !heeftDatum(z));
   if (!first) return last ? `${last} zit erop.` : '';
   const text = `${last ? `${last} zit erop. ` : ''}Straks: ${first}`;
