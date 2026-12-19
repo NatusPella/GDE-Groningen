@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2327 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2328 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -871,7 +871,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interior_door_cue3d.js | 122 | De tekening van de deur-cue (interior_door_cue.js): een zacht pulserend deurkader, een mat voor de deur, een bordje OPEN of GESLOTEN en bij een glazen pui ee... |
 | interioraccess.js | 60 | Wie mag er altijd in, wat de klok ook zegt (#1150, openingstijden van interioropening.js). |
 | interioractivity.js | 229 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
-| interiorbuild3d.js | 597 | Draws one interior (epic Interieurs, #1150): the shell of the hall (floor, ceiling, walls with the doorway and the windows of the facade, lamps) and every it... |
+| interiorbuild3d.js | 599 | Draws one interior (epic Interieurs, #1150): the shell of the hall (floor, ceiling, walls with the doorway and the windows of the facade, lamps) and every it... |
 | interiorbuy.js | 45 | What you can buy at the counter of an interior that has no menu of its own (epic Interieurs, #1150): one small product per shop or café type, with price and ... |
 | interiorcam.js | 127 | De volgcamera in een binnenruimte (#1517): een kortere arm en meubels in de camerastraal. |
 | interiorcensus.js | 53 | Tellers van de interieurs (docs/INTERIEUR-PERFORMANCE.md, eis 9): per levend interieur de knopen, meshes, draw calls, materialen, programmavarianten en de bo... |
@@ -881,12 +881,13 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorcutshader.js | 81 | De snede van de binnenruimte-isolatie, puur (geen THREE): welke vertex- en fragmentcode een wereldmateriaal erbij krijgt om alles binnen een binnenvolume weg... |
 | interiordoor.js | 110 | De deur van een betreedbaar pand op scharnieren (epic Gebouwen en interieurs, #1554): geen lineaire teleport van dicht naar open maar een hoekversnelling met... |
 | interiorfill.js | 120 | Big halls get furniture and figurants that fit their function (epic Interieurs, #1150, r8 22-11). |
+| interiorflat.js | 122 | Flats in de wereld (#1556, opdracht 19-12): de verdiepingen van een appartementencomplex. |
 | interiorfloors.js | 85 | Floors of an interior (epic Interieurs, #1150, wish 28-11 "meerdere verdiepingen beter uitwerken"): the pure bits that tell you which floor you are on, how i... |
 | interiorframe.js | 201 | The frame of an enterable interior (epic Interieurs, #1150): where the hall of a building lies behind its front door. |
 | interiorglass.js | 771 | Window glass with interior mapping: every pane shows a fake room (ray/box intersection in pane-local metres) behind fresnel-weighted reflections. |
 | interiorisolation.js | 87 | Binnenruimte-isolatie in het spel (eigenaar 22-11: "ik zie nog dingen uit de wereld door de interieurs heenkomen, los dat structureel op"). |
 | interiorkinds.js | 224 | The interior kinds (epic Interieurs, #1150) as data: what a building type becomes inside, how big the hall must be, when the door is open, what is heard insi... |
-| interiorlayout.js | 1441 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
+| interiorlayout.js | 1447 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
 | interiorload.js | 48 | Wanneer een interieur gebouwd wordt (#1550): niet meer alleen binnen 24 m, maar binnen 24 m EN met zicht op een raam of de deur, of vlakbij, of omdat een scè... |
 | interiorlook.js | 96 | The look of the rooms behind the windows, as plain numbers (epic Interieurs, #1150). |
 | interiormap.js | 66 | The map layer "Betreedbaar" (epic Interieurs, #1150, round 2): the places you can walk into, as a small door badge on the full map. |
@@ -899,8 +900,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorprops3d.js | 145 | Meubels en huisraad uit het interieurregister (propregister.js INTERIEUR_REGISTER; de data maakt scripts/akte1/meubels_converteer.mjs in interiorprops_data.js). |
 | interiorroomfill.js | 119 | De kamers van interiorrooms.js in een plan zetten: de tussenmuren met hun deuropeningen, en per kamer de meubels die bij de functie en het tijdperk van het p... |
 | interiorrooms.js | 206 | De kamerindeling van een interieur (opdracht eigenaar 19-12, "interieurs overal waar die passen"; epic #1150, #1162). |
-| interiorrules.js | 166 | From a building to its interior plan (epic Interieurs, #1150): is it enterable, what kind, how big is the hall behind the front door, and what is in it. |
-| interiors.js | 920 | Enterable interiors in the world itself (epic Interieurs, #1150, docs/INTERIEURS-21-11.md, ADR 0044). |
+| interiorrules.js | 168 | From a building to its interior plan (epic Interieurs, #1150): is it enterable, what kind, how big is the hall behind the front door, and what is in it. |
+| interiors.js | 973 | Enterable interiors in the world itself (epic Interieurs, #1150, docs/INTERIEURS-21-11.md, ADR 0044). |
 | interiorseats.js | 69 | De zitplekken in de interieurs (#1400): dezelfde ankers als waar de mensen van het pand op zitten (interioractivity.js anchorsOf: stoel, kruk, bank, kerkbank... |
 | interiorsight.js | 30 | Looking into an interior from outside (epic Interieurs, #1150, round 4). |
 | interiorspots.js | 56 | Which place lies in which building (epic Interieurs, #1150): the facilities of the world (FAC.all rows: cafés, the police, pharmacies, garages, fuel stations... |

@@ -4,6 +4,7 @@
 // game (interiors.js, when the player comes near) and the coverage audit (scripts/interior_audit.mjs,
 // the whole province), so what the audit counts is what the game does.
 import { hash2 } from './rng.js';
+import { flatFloorsOf } from './interiorflat.js';
 import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, homeStyleOf, labelOf, STORY_BUILDINGS } from './interiorkinds.js';
 import { frameOf, findHall, synthEntrance, synthEntranceBest, WALL_T } from './interiorframe.js';
 import { allowsLandmark, infoFor } from './interiorplaces.js';
@@ -140,6 +141,7 @@ function* planKind(b, ks, opts) {
     ok: true, kind: ks.kind, sub: ks.sub, style, seed, info, frame, hall, door, height: ceiling, layout, label: labelOf(ks.kind, ks.sub), shop: en.shop,
     doorC: en.c, windows: en.windows || [], doorColor: en.doorColor, frameColor: en.frameColor,
     levels: upper ? 2 : 1, stairs, floorH, height2, topY: upper ? floorH + height2 : ceiling,
+    flatFloors: layout.use.some((u) => u.id === 'lift') ? flatFloorsOf({ kind: ks.kind, sub: ks.sub, stairs }, profile.lagen) : 1, // #1556: verdiepingen van een flat
   };
 }
 

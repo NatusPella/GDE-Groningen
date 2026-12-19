@@ -62,6 +62,12 @@ met de terugval naar de kleinste van drie metingen boven 8 ms):
 De maxima rond 7 tot 8 ms zijn uitschieters van een drukke machine (de mediaan ligt onder 3 ms); de test vangt ze met de kleinste van
 drie metingen. Draai `node scripts/interior_perf_budget_test.mjs --verbose` voor de rij per soort.
 
+**Flats (#1556):** een verdieping van een flat is een gang met deuren (700 tot 1.500 driehoeken). De lift en de trap wisselen de
+verdieping in een keer, zonder plakken: de oude gaat weg en de nieuwe komt ervoor in de plaats, dus er staat steeds één verdieping in
+de scene. Gemeten in `scripts/interiorflat_test.mjs` (36 ritten): mediaan 2,2 ms, langste 5,3 ms per wissel, onder de 8 ms van eis 2.
+Afgewezen: alle verdiepingen tegelijk bouwen (15 keer de geometrie en de botsing voor wat je niet ziet) en de verdiepingen in plakken
+bouwen terwijl je in de lift staat (de speler zou zolang zonder vloer staan; een wissel is klein genoeg voor een frame).
+
 ## Wat in Electron nog gemeten moet worden (nog niet bekeken)
 
 - De frametijd bij het binnenkomen van een supermarkt, een gemeentehuis en een woning (hitchlog en de perf-route), met als eis geen

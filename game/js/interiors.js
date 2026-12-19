@@ -58,6 +58,7 @@ import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './int
 import { closedLine } from './interioropening.js'; // openingstijden (eigenaar 19-12)
 import { alwaysOpenReason, markGoalBuilding, setAlwaysOpenSource, setGameShopSource } from './interioraccess.js'; // geen missie, bijbaan of winkel van het spel strandt voor een dichte deur
 import { getSettings } from './settings.js';
+import { flatFloorPlan, liftTarget, stairTarget, liftPrompt, stairPrompt, bellLine } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
 import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
@@ -286,7 +287,8 @@ function* buildSteps(w, rec, sliceMs = BUILD_SLICE_MS) {
   const { plan, b } = rec;
   if (!getScene()) return null;
   const fr = plan.frame;
-  const ground = (w.map && w.map.groundHeightAt ? w.map.groundHeightAt(fr.ox, fr.oy, 60) : 0) || 0;
+  // a floor of a flat (interiorflat.js) stands floorH higher per floor than the ground floor
+  const ground = ((w.map && w.map.groundHeightAt ? w.map.groundHeightAt(fr.ox, fr.oy, 60) : 0) || 0) + (plan.flatFloor ? plan.flatFloor * (plan.floorH || 3) : 0);
   const { geometry, triangles } = yield* buildInteriorGeometrySteps(plan, ground, { x: fr.ox, y: fr.oy }, { sliceMs });
   // the walk grid of the people (addNpcs) is made here too, a unit each, so the first figure does not pay for it in one frame
   let pre = null;
@@ -307,12 +309,13 @@ function* buildSteps(w, rec, sliceMs = BUILD_SLICE_MS) {
   mesh.matrixAutoUpdate = false; mesh.updateMatrix(); // eis 3: what stands still does not recompute its matrix every frame
   group.add(mesh);
   // the door leaf, hinged at its left side seen from outside
-  const lf = buildLeafGeometry(plan, ground, plan.doorColor ?? 0x6b2a24, plan.shop, plan.frameColor);
+  const lf = buildLeafGeometry(plan.groundDoor ? { ...plan, door: plan.groundDoor } : plan, ground, plan.doorColor ?? 0x6b2a24, plan.shop, plan.frameColor);
   const pivot = new THREE.Group();
   pivot.position.set(lf.hinge[0] - fr.ox, 0, lf.hinge[1] - fr.oy);
   const leaf = new THREE.Mesh(lf.geometry, solidMaterial); // eis 3: hetzelfde programma als de kamer (was leafMaterial)
   leaf.userData.noBatch = true;
   pivot.add(leaf);
+  leaf.visible = !plan.flatFloor; // a floor of a flat has no front door in the facade
   group.add(pivot);
   scene.add(group);
   // the facade is cut open where the door is (the leaf and the reveal fill the gap)
@@ -328,13 +331,13 @@ function* buildSteps(w, rec, sliceMs = BUILD_SLICE_MS) {
     winBoxes.push({ cx: wx, cy: wy, ux: fr.nx, uy: fr.ny, hl: 0.6, hw: (c - a) / 2, top: ground + wd.y1, bottom: ground + wd.y0 });
   }
   winBoxes.sort((p, q) => q.hw - p.hw);
-  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: [box, ...winBoxes.slice(0, 7)], open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, seenAt: S.time, walk: null, dst: makeDoorState(), doorKind: doorType(plan), hinge: lf.hinge, leafW: plan.door.w - 0.04, leafSide: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1 };
+  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: plan.flatFloor ? [] : [box, ...winBoxes.slice(0, 7)], flatFloor: plan.flatFloor || 0, open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, seenAt: S.time, walk: null, dst: makeDoorState(), doorKind: doorType(plan), hinge: lf.hinge, leafW: plan.door.w - 0.04, leafSide: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1 };
   if (pre) Object.assign(ls, pre);
   registerPortalBoxes(ls, ls.boxes);
   // the world keeps out of the hall: the fixed world layers do not draw in it, walkers and loose props are swept out (interiorisolation.js)
   ls.volumeId = `pand:${++volumeSeq}`;
   openInteriorVolume(ls.volumeId, volumeOfPlan(plan, ground));
-  ls.walk = makeWalk(plan, b.pts, () => ls.open > 0.55, ground);
+  ls.walk = makeWalk(plan, b.pts, () => !ls.flatFloor && ls.open > 0.55, ground);
   b.walk = ls.walk;
   const p = hoofdspeler(w);
   if (p) updatePortals(p.x, p.y, true);
@@ -348,7 +351,10 @@ function installFloorHook(map) {
   if (!map || map.interiorFloorHook) return;
   map.interiorFloorHook = true;
   const floorAt = (x, y, z) => {
-    for (const ls of S.live.values()) { if (!ls.plan.stairs) continue; const h = ls.walk.floorAt(x, y, z); if (h !== null) return h; }
+    for (const ls of S.live.values()) {
+      if (ls.flatFloor) { if (z > ls.ground - 1.5 && ls.walk.inside(x, y, 0)) return ls.ground; continue; } // a floor of a flat: its own slab
+      if (!ls.plan.stairs) continue; const h = ls.walk.floorAt(x, y, z); if (h !== null) return h;
+    }
     return null;
   };
   const gAt = map.groundHeightAt && map.groundHeightAt.bind(map);
@@ -614,12 +620,12 @@ function updateLive(w, ls, dt, p, onFoot) {
   if (was < 0.05 && ls.open > 0.05 && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: snd.open, x: fr.ox, y: fr.oy }); }
   if (was > 0.03 && ls.open <= 0.03 && w.audioEvents && w.audioEvents.length < 64 && S.time - (ls.closeAt || -9) > 1.5) { ls.closeAt = S.time; w.audioEvents.push({ kind: 'fx', name: snd.close, x: fr.ox, y: fr.oy }); }
   const cueT0 = performance.now();
-  refreshDoorCue(w, ls, dd, inside, st.open);
+  if (!ls.flatFloor) refreshDoorCue(w, ls, dd, inside, st.open);
   const cueMs = performance.now() - cueT0;
-  try { inbraakTik(w, ls, dt, { onFoot, dd, inside, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi }); } catch (e) { console.error('inbreken', e); } // #1401
+  if (!ls.flatFloor) try { inbraakTik(w, ls, dt, { onFoot, dd, inside, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi }); } catch (e) { console.error('inbreken', e); } // #1401
   if (cueMs >= 25) hitchlog.note('interieur: deurmarkering', cueMs); // #1534
   // a closed door says so, once per approach
-  if (!st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
+  if (!ls.flatFloor && !st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
     S.closedAt.set(ls.b, S.time);
     const text = plan.kind === 'woning' ? LOCKED_HOME[plan.seed % LOCKED_HOME.length] : closedLine(plan.kind, plan.sub);
     if (text) sfxEvent(w, 'key_lock_turn', fr.ox, fr.oy);   // SFX ronde 6: je voelt aan een dichte voordeur
@@ -633,7 +639,8 @@ function updateLive(w, ls, dt, p, onFoot) {
     ls.stairRel = op ? rel : undefined;
   }
   // the floor you are on (HUD, hud_panel.js): only a pand with more than one floor has something to tell
-  if (inside && levelsOf(plan) > 1) {
+  if (inside && plan.flatFloors > 1) { w.interiorFloorLabel = floorLabel(ls.flatFloor, plan.flatFloors); ls.camLevel = 0; } // #1556: de verdieping van de flat
+  else if (inside && levelsOf(plan) > 1) {
     const rel = (p.gz || 0) + (p.z || 0) - ls.ground;
     w.interiorFloorLabel = floorLabel(levelAt(plan, rel), levelsOf(plan));
     ls.camLevel = levelAt(plan, rel, CAM_UP_SHARE);
@@ -729,7 +736,7 @@ export function interiorPrompt(w) {
   if (!hit) return null;
   const mg = managedAt(hit);
   if (mg) return { id: 'interieur-beheer', x: hit.x, y: hit.y, h: 1.3, key: 'E', label: mg.label || 'Beheer', sub: mg.sub || 'Je eigen pand', ring: true };
-  const t = PROMPT[hit.s.id];
+  const t = flatPrompt(hit) || PROMPT[hit.s.id];
   if (!t) return null;
   return { id: 'interieur-' + hit.s.id, x: hit.x, y: hit.y, h: 1.3, key: 'E', label: t.label, sub: t.sub, ring: true };
 }
@@ -785,6 +792,42 @@ function managedAt(hit) {
   return m && typeof m.run === 'function' ? m : null;
 }
 
+// #1556: de lift of de trap van een flat. De huidige verdieping gaat weg en de volgende komt ervoor in de plaats, in een keer (een vloer is
+// een gang met deuren: een paar ms, onder de 8 van eis 2, gemeten in scripts/interiorflat_test.mjs); de speler staat bij de lift of de trap
+// van de nieuwe vloer, op zijn hoogte. Er staat steeds één verdieping in de scene. Lokaal per speler.
+function switchFlatFloor(w, ls, to, via) {
+  const base = S.plans.get(ls.b);
+  if (!base || !base.ok) return false;
+  const floors = base.plan.flatFloors || 1;
+  const plan = to === 0 ? base.plan : flatFloorPlan(base.plan, to, floors);
+  if (!plan) return false;
+  const t0 = performance.now();
+  if (S.inside === ls) S.inside = null; // (geen 'leave': de speler blijft in het pand)
+  drop(w, ls);
+  const nls = build(w, { b: ls.b, plan });
+  if (!nls) return false;
+  S.live.set(ls.b, nls);
+  S.inside = nls;
+  const L = plan.layout, at = L.use.find((u) => u.id === via) || L.use.find((u) => u.id === 'lift') || L.use[0];
+  const p = hoofdspeler(w);
+  if (p && at) {
+    const [x, y] = toWorld(plan.frame, at.u, at.v);
+    p.x = x; p.y = y; p.gz = nls.ground; p.z = 0; if (Number.isFinite(p.vz)) p.vz = 0;
+  }
+  const ms = performance.now() - t0;
+  if (ms >= HITCH_MS) hitchlog.note('interieur: verdieping wisselen', ms);
+  w.interiorFloorLabel = floorLabel(to, floors);
+  if (w.audioEvents && w.audioEvents.length < 64) w.audioEvents.push({ kind: 'fx', name: via === 'lift' ? 'elevator_ding' : 'stairs_steps', x: p ? p.x : 0, y: p ? p.y : 0 });
+  return true;
+}
+// de tekst bij de lift, de trap en de bel van een flat (null: de gewone tekst van PROMPT)
+function flatPrompt(hit) {
+  const { ls, s } = hit, floors = ls.plan.flatFloors || 1;
+  if (s.id === 'lift' && floors > 1) return liftPrompt(ls.flatFloor || 0, floors);
+  if (s.id === 'trap' && floors > 1) return stairPrompt(ls.flatFloor || 0, floors);
+  if (s.id === 'aanbellen') return { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}` };
+  return null;
+}
 function useSpot(w, hit) {
   if (hit.s.id === 'buit') return inbraakBuitNeem(w, hit.ls, hit.s); // #1401
   const mg = managedAt(hit);
@@ -792,6 +835,16 @@ function useSpot(w, hit) {
   const { ls, s } = hit, plan = ls.plan, seed = plan.seed;
   const n = Math.floor(S.time);
   switch (s.id) {
+    case 'lift': case 'trap': { // #1556: de lift een verdieping hoger (vanaf de bovenste naar beneden), de trap een lager
+      const floor = ls.flatFloor || 0, floors = plan.flatFloors || 1;
+      if (floors < 2) return false;
+      return switchFlatFloor(w, ls, s.id === 'lift' ? liftTarget(floor, floors) : stairTarget(floor), s.id);
+    }
+    case 'aanbellen': { // #1556: de bel bij een voordeur; de deur blijft dicht, een bewoner reageert
+      sfxEvent(w, 'door_bell_ring', hit.x, hit.y);
+      say(w, `${s.number}, fam. ${s.name}. ${bellLine(seed, s.number, n)}`);
+      return true;
+    }
     case 'kopen': case 'bestellen': {
       const gameShop = gameShopOf(ls.b);
       if (gameShop && openShopFromInterior(w, gameShop)) return true;

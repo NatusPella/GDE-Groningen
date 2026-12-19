@@ -377,8 +377,14 @@ function apartmentRecipe(p) {
   const H = p.hall, W = p.W;
   const lobbyEnd = H.v0 + 2.6;
   p.run(H, 'left', 'locker', 0.45, 0.35, H.v0 + 1.7, lobbyEnd - 0.15, { h: 1.1, color: 0x9a9ea4 });
-  p.add('bike', H.u1 - 0.4, H.v0 + 2.0, 1.5, 0.5, FACE.W, { h: 1.0, color: 0x3a3c3e });
-  p.add('plant', H.u1 - 0.4, lobbyEnd - 0.45, 0.5, 0.5, FACE.W, { h: 1.1 });
+  // 19-12 (#1556): a building of three floors and more has a lift in the portiek; it goes up to the floors of interiorflat.js
+  // (FLAT_MIN_LAGEN = 3 there; the lift's spot is 'lift', interiors.js builds the next floor)
+  const lift = p.profile && p.profile.lagen >= 3 && W >= 4.2 ? p.add('cubicle', H.u1 - 0.75, H.v0 + 1.6, 1.3, 1.3, FACE.W, { h: 2.3, color: 0x9aa0a6, tag: 'lift' }) : null;
+  if (lift) p.useAt('lift', lift.u - 1.15, lift.v, 0.9, { face: FACE.E });
+  else {
+    p.add('bike', H.u1 - 0.4, H.v0 + 2.0, 1.5, 0.5, FACE.W, { h: 1.0, color: 0x3a3c3e });
+    p.add('plant', H.u1 - 0.4, lobbyEnd - 0.45, 0.5, 0.5, FACE.W, { h: 1.1 });
+  }
   p.partition('u', lobbyEnd, H.u0, H.u1, H.u0 + Math.max(1.3, Math.min(W * 0.4, W - 1.3)), 1.0);
   p.rooms.push({ id: 'portiek', role: 'portiek', u0: H.u0, u1: H.u1, v0: H.v0, v1: lobbyEnd - PART_T / 2 });
   const full = p.hall;

@@ -126,9 +126,11 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
   } else {
     q(P(hall.u0, hall.v0, floorY), P(hall.u1, hall.v0, floorY), P(hall.u1, hall.v1, floorY), P(hall.u0, hall.v1, floorY), UP, fl);
   }
-  // the doorway: floor through the facade, a threshold strip
-  q(P(-door.w / 2, 0, floorY), P(door.w / 2, 0, floorY), P(door.w / 2, hall.v0, floorY), P(-door.w / 2, hall.v0, floorY), UP, shade(fl, 0.9));
-  box(-door.w / 2, door.w / 2, 0.08, 0.2, 0, 0.045, 0x9a9a98);
+  // the doorway: floor through the facade, a threshold strip (a floor of a flat has no door in the facade: door.w 0, interiorflat.js)
+  if (door.w > 0) {
+    q(P(-door.w / 2, 0, floorY), P(door.w / 2, 0, floorY), P(door.w / 2, hall.v0, floorY), P(-door.w / 2, hall.v0, floorY), UP, shade(fl, 0.9));
+    box(-door.w / 2, door.w / 2, 0.08, 0.2, 0, 0.045, 0x9a9a98);
+  }
   const flatQuad = (u0, u1, v0, v1, y, out, c) => { if (u1 - u0 > 1e-4 && v1 - v0 > 1e-4) q(P(u0, v0, y), P(u1, v0, y), P(u1, v1, y), P(u0, v1, y), out, c); };
   if (st) {
     // the first-floor ceiling is the slab under the second floor, with the stairwell cut out of it
@@ -168,13 +170,13 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
   }
 
   // the front wall with its openings (door gap, the windows of the facade)
-  const opens = [{ u0: -door.w / 2, u1: door.w / 2, y0: 0, y1: door.h, door: true }];
+  const opens = door.w > 0 ? [{ u0: -door.w / 2, u1: door.w / 2, y0: 0, y1: door.h, door: true }] : [];
   for (const w of plan.windows || []) {
     const u = w.c - plan.doorC, a = u - w.w / 2, b = u + w.w / 2;
     if (b < hall.u0 + 0.2 || a > hall.u1 - 0.2) continue;
     const o = { u0: Math.max(hall.u0 + 0.05, a), u1: Math.min(hall.u1 - 0.05, b), y0: Math.max(0.05, w.y0), y1: Math.min(Hw - 0.1, w.y1) };
     if (o.u1 - o.u0 < 0.25 || o.y1 - o.y0 < 0.3) continue;
-    if (o.u0 >= opens[0].u0 - 1e-6 && o.u1 <= opens[0].u1 + 1e-6 && o.y1 <= opens[0].y1 + 1e-6) continue; // inside the door gap
+    if (opens.length && opens[0].door && o.u0 >= opens[0].u0 - 1e-6 && o.u1 <= opens[0].u1 + 1e-6 && o.y1 <= opens[0].y1 + 1e-6) continue; // inside the door gap
     opens.push(o);
   }
   const cuts = [...new Set([hall.u0, hall.u1, ...opens.flatMap((o) => [o.u0, o.u1])])].filter((u) => u >= hall.u0 - 1e-9 && u <= hall.u1 + 1e-9).sort((a, b) => a - b);
