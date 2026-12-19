@@ -133,6 +133,7 @@ import { streamPlanner } from './streamplanner.js';
 import { selectRing, createRingSmoother, hystVisible, facadeBand, facadeSpeedScale, ringSpeedScale, RING_KEEP_MAX, boundsDist, facadeFloor, buildRank, nearUrgent, ringFloor } from './lodstable.js';
 import { glassMaterial } from './interiorglass.js';
 import { detailMaterial } from './models3d_buildings.js';
+import { setBuildingDetailLevel } from './buildingdetail.js';
 import { streamLead, STREAM_SPEED_MIN } from './streambudget.js';
 import { flightFog, flightReach, flightCameraFar, stepReach, noteFlight, flightFarBudget, flightBand } from './flightview.js';
 import { fadeBand, loadRadius } from './popinrules.js';
@@ -1181,6 +1182,7 @@ function applyViewSettings(st, key) {
   starShare = STAR_SHARE[level] ?? 1;
   if (skyDome) setStarShare(skyDome, starShare);
   setCountryFacadeLevel(level);
+  setBuildingDetailLevel(level); // buildingdetail.js: laag zonder pakket, middel 60 m, hoog 80 m
   facadeQualityDist = FACADE_DETAIL_DIST[level] || Infinity;
   facadeDetailDist = Math.min(facadeQualityDist, CPU_FACADE_DIST[cpuLevel()]);
   if (postfx.level !== level) postfx.setLevel(level);
