@@ -10,7 +10,7 @@ export const MUIS_ACTIES = [
   ['richten', 'Richten met de muis', 'knop2'],
 ];
 const STANDAARD = Object.fromEntries(MUIS_ACTIES.map(([a, , b]) => [a, b]));
-const NAMEN = { knop0: 'Linkermuisknop', knop1: 'Middelste muisknop', knop2: 'Rechtermuisknop', knop3: 'Zijknop terug', knop4: 'Zijknop vooruit' };
+const NAMEN = { knop0: 'Linkermuisknop', knop1: 'Middelste knop', knop2: 'Rechtermuisknop', knop3: 'Zijknop terug', knop4: 'Zijknop vooruit' };
 // toetsen die nooit een muishandeling worden: menu, bevestigen en de systeemtoetsen (zie controls.js FIXED)
 const VAST = new Set(['escape', 'enter', 'meta', 'alt', 'altgraph', 'capslock', 'contextmenu', 'dead', 'unidentified', 'process', 'f11', 'f12', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 

@@ -25,7 +25,7 @@ export function nextGuestPaint(world, paints) {
 }
 
 export const PAINT_TEXT = {
-  kies: (p) => `Kleur: ${p.label}. R spuit, Shift+R volgende kleur.`,
+  kies: (p) => `Kleur: ${p.label}. {R} spuit, {SHIFT}+{R} volgende kleur.`,
   spuit: (p) => `Overspuiten in ${p.label} gevraagd.`,
 };
 
