@@ -281,6 +281,7 @@ export function syncHostEntities(world, dt = 1 / 60) {
       let lift = 0; try { lift = world.map ? surfaceLiftAt(world.map, px, py) : 0; } catch (e) { lift = 0; } y = WATER_Y + (Number.isFinite(lift) ? lift : 0);
       m.userData.bootStaat = { x: px, y: py, hoek, snelheid: Number(v.snelheid) || 0, gezien: klok }; // voor een schip dat de snapshot verlaat
     }
+    const vst = world.coopVoertuigStand; if (vst && vst.id === v.id && !(spec && spec.isBoat)) { px = vst.x; py = vst.y; hoek = vst.angle; } // #1697: het voertuig waar deze gast zelf mee stuurt, vooruitgetekend (multiplayervoorspel.js)
     m.position.set(px, y, py); m.rotation.y = -hoek;
     if (!m.userData.blok) animeerVoertuig(m, spec, v, klok, dt, deuren, vast);
     // geluid: de toeter bij het aangaan van de vlag (met de toonhoogte van dit voertuig) en de sirene zolang hij aan staat, met de bestaande geluiden (audio.js)

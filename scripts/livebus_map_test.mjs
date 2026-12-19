@@ -39,6 +39,11 @@ t('een gekaapte bus raakt los van de live data', () => {
   assert.match(lees('player.js'), /detachLiveBus\(v\)/, 'de speler koppelt hem los als hij instapt');
 });
 
+t('ook een gast die een live bus kaapt koppelt hem los (#1493): zijn instap loopt via dezelfde enterVehicle als die van wie het spel opende', () => {
+  assert.match(lees('main.js'), /enter: \(l, v, w\) => Player\.prototype\.enterVehicle\.call\(l, v, w\)/, 'de bestuurhaak van coopbestuur.js is de echte instap');
+  assert.match(lees('coopbestuur.js'), /haken\.enter\(proxy, v, world\)/, 'stapIn gebruikt die haak');
+});
+
 t('zonder bron vervalt het live-label van bestaande bussen', () => {
   const v = { isBus: true, liveId: 'live-1' };
   const w = { map: { roadsNear: () => [] }, player: { x: 0, y: 0 }, vehicles: [v], time: 0, clock: 12 };

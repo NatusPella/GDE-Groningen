@@ -111,9 +111,48 @@ t('parameters uit het model: een bus draait ruimer dan een hatchback; ontbrekend
   assert.ok(bus.radius > auto.radius * 2 && bus.grip < auto.grip);
   const leeg = V.voertuigParams(); assert.ok(leeg.top > 0 && leeg.accel > 0 && leeg.radius > 0); assert.ok(V.voertuigParams({ maxSpeed: -3, accel: NaN }).top > 0);
 });
-t('bedrading: coopclient.js kent het voertuig nog niet (vraagt beeld); het bestand zegt dat ook', () => {
-  const m = fs.readFileSync(new URL('../game/js/multiplayervoorspel.js', import.meta.url), 'utf8');
-  assert.match(m, /vraagt beeld en een latency-run/); assert.match(m, /coopVoertuigVoorspelUit/);
+t('ook de bestuurder zelf (zijn eigen auto) wordt voorspeld, niet alleen een bijrijder met het stuur', () => {
+  const w = { coopRole: 'client', coopBestuurder: true, coopEigenInvoer: { mx: 0, my: -1, buttons: 0 } };
+  assert.equal(V.magVoertuigVoorspellen(w, { inVeh: true }), true);
+  assert.equal(V.magVoertuigVoorspellen({ ...w, coopBestuurder: false }, { inVeh: true }), false, 'wie niet stuurt, voorspelt niet');
 });
+t('eigenVoertuigStand (#1697): gezag is het voertuig in de lijst van de host; de stand komt op de wereld voor de tekening en wordt gewist zodra het niet mag', () => {
+  const w = { coopRole: 'client', coopBestuurder: true, money: 9, coopEigenInvoer: { mx: 0, my: -1, buttons: 0 }, coopHost: { voertuigen: [{ id: 7, soort: 'auto', x: 10, y: 20, angle: 0.5, len: 4.2 }] } };
+  const p = { x: 10, y: 20, angle: 0.5, inVeh: true, vehicle: 7 };
+  let r = null; for (let i = 0; i < 20; i++) r = V.eigenVoertuigStand(w, p, 1 / 60);
+  assert.ok(r && Number.isFinite(r.x)); assert.deepEqual(Object.keys(w.coopVoertuigStand).sort(), ['angle', 'id', 'x', 'y']); assert.equal(w.coopVoertuigStand.id, 7); assert.equal(w.money, 9);
+  assert.equal(V.eigenVoertuigStand({ ...w, coopRole: 'host' }, p, 1 / 60), null, 'de host rekent het echte voertuig');
+  assert.equal(V.eigenVoertuigStand(w, { ...p, vehicle: 99 }, 1 / 60), null, 'het voertuig staat (nog) niet in de lijst'); assert.equal(w.coopVoertuigStand, null);
+  r = null; for (let i = 0; i < 5; i++) r = V.eigenVoertuigStand(w, p, 1 / 60); assert.ok(r);
+  assert.equal(V.eigenVoertuigStand(w, { ...p, inVeh: false }, 1 / 60), null); assert.equal(w.coopVoertuigStand, null, 'uitgestapt: de stand is weg');
+  r = V.eigenVoertuigStand({ ...w, coopBestuurder: false }, p, 1 / 60); assert.equal(r, null, 'een passagier zonder stuur volgt de host');
+  const boot = { ...w, coopHost: { voertuigen: [{ id: 7, soort: 'boot', x: 1, y: 2, angle: 0, len: 6 }] } };
+  assert.equal(V.eigenVoertuigStand(boot, p, 1 / 60), null, 'een boot volgt de kale stand');
+});
+t('bedrading: de bronnen lezen de stand en de vlag; standaard uit', () => {
+  const bron = fs.readFileSync(new URL('../game/js/coopclient.js', import.meta.url), 'utf8');
+  assert.match(bron, /eigenVoertuigStand\(world, p, dt\)/); assert.match(bron, /FLAGS\.voertuigvoorspel/);
+  const ent = fs.readFileSync(new URL('../game/js/coopentities3d.js', import.meta.url), 'utf8');
+  assert.match(ent, /world\.coopVoertuigStand/); assert.match(ent, /vst\.id === v\.id/);
+  const m = fs.readFileSync(new URL('../game/js/multiplayervoorspel.js', import.meta.url), 'utf8');
+  assert.match(m, /standaard UIT/); assert.match(m, /coopVoertuigVoorspelUit/);
+});
+await (async () => {
+  const { applyHostState } = await import('../game/js/coopclient.js');
+  const pl = (o) => ({ slot: 0, x: 5, y: 5, z: 0, angle: 0, alive: true, inVeh: false, vehicle: null, crouch: false, seat: 0, weapon: 0, attack: 0, ...o });
+  const snap = (ik) => ({ players: [pl({ slot: 0, x: 50, y: 60 }), pl({ slot: 1, ...ik })], shared: { wanted: 0 } });
+  const wereld = (extra = {}) => ({ player: { x: 100, y: 0, character: 'anita', vx: 0, vy: 0 }, companion: { x: 0, y: 0, character: 'tammo', vx: 0, vy: 0 }, time: 100, coopFigures: {}, coopRole: 'client', coopBestuurder: true, coopEigenInvoer: { mx: 0, my: -1, buttons: 0, yaw: 0 }, coopHost: { voertuigen: [{ id: 7, soort: 'auto', x: 100, y: 0, angle: 0, len: 4.2 }] }, ...extra });
+  const rij = (w) => { for (let i = 0; i < 20; i++) applyHostState(w, 1, snap({ x: 100, y: 0, inVeh: true, vehicle: 7, driver: true }), null, 1 / 60); };
+  t('applyHostState: met de vlag aan loopt het eigen lichaam en de tekening van het voertuig vooruit op het stuur van de gast', () => {
+    const w = wereld({ coopVoertuigVoorspelAan: true }); rij(w);
+    assert.ok(w.player.x > 100.2, `het lichaam is al verder (${w.player.x.toFixed(2)})`);
+    assert.ok(w.coopVoertuigStand && w.coopVoertuigStand.id === 7 && Math.abs(w.coopVoertuigStand.x - w.player.x) < 1e-9, 'de tekening van het voertuig en het lichaam staan op dezelfde plek');
+    assert.deepEqual([w.companion.x, w.companion.y], [50, 60], 'een andere speler volgt de kale snapshot');
+  });
+  t('applyHostState: met de vlag uit (standaard) blijft het de kale snapshot, ook met stuur en invoer', () => {
+    const w = wereld({ coopVoertuigVoorspelAan: false }); rij(w);
+    assert.deepEqual([w.player.x, w.player.y], [100, 0]); assert.ok(!w.coopVoertuigStand);
+  });
+})();
 
 console.log(fails ? `multiplayervoorspel_voertuig_test: ${fails} van ${n} mislukt` : `multiplayervoorspel_voertuig_test: ${n} ok`); process.exit(fails ? 1 : 0);

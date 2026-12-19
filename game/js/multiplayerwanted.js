@@ -66,6 +66,14 @@ export const paintableForGuest = (v, slot) => !!v && !v.isHeroCar && !v.playerOw
 const paintHooks = {};
 export function setPaintHooks(h) { Object.assign(paintHooks, h || {}); }
 
+// The colour a guest asked for (#1560), only when it is one of the paint shop (shops.js PAINTS, no collected paints) and not the current one; else the next one.
+export function pickPaintColor(paints, current, wanted) {
+  const list = (paints || []).filter((p) => p && !p.reward && typeof p.color === 'string');
+  const w = typeof wanted === 'string' ? wanted.toLowerCase() : '';
+  const hit = w && list.find((p) => p.color.toLowerCase() === w && p.color.toLowerCase() !== String(current || '').toLowerCase());
+  return hit ? hit.color : nextPaintColor(paints, current);
+}
+
 // The next colour of the paint shop (shops.js PAINTS, without the colours you only find by collecting), never the current one.
 export function nextPaintColor(paints, current) {
   const list = (paints || []).filter((p) => p && !p.reward && typeof p.color === 'string');
@@ -75,22 +83,21 @@ export function nextPaintColor(paints, current) {
   return list[(i + 1) % list.length].color;
 }
 
-// A paint job for a guest. body: { geld } (his own money, to check the price). hooks: { sees(world, slot), inBay(v), repaint(world, v) },
+// A paint job for a guest. body: { geld, kleur? } (his own money, to check the price; the colour he picked, checked against the paint shop list by hooks.repaint, none = the next one). hooks: { sees(world, slot), inBay(v), repaint(world, v) },
 // by default the ones garages.js set. -> { ok, reason?, price?, rest? }
 export function hostPaint(world, slot, body, hooks = paintHooks) {
   const l = lichaamVan(world, slot), v = l && l.inVeh && typeof l.inVeh === 'object' ? l.inVeh : null;
   if (!v) return { ok: false, reason: 'notHere' };
   if (v.coopBestuurder !== slot) return { ok: false, reason: 'driver' };
   if (Math.abs(v.speed || 0) > STILL || !(hooks.inBay && hooks.inBay(v))) return { ok: false, reason: 'notHere' };
-  const level = wantedVan(world, slot);
-  if (level <= 0) return { ok: false, reason: 'none' };
+  const level = wantedVan(world, slot); // #1560: ook zonder sterren mag een gast zijn wagen overspuiten (prijs: het basisbedrag, zoals bij wie het spel opende)
   if (!paintableForGuest(v, slot)) return { ok: false, reason: 'notYours' };
   if (hooks.sees && hooks.sees(world, slot)) return { ok: false, reason: 'seen' };
   const c = clocks(world, slot), t = now(world);
   if (t - c.paint < PAINT_COOLDOWN_S) return { ok: false, reason: 'wait', rest: PAINT_COOLDOWN_S - (t - c.paint) };
   const price = paintCost(level), money = Number(body && body.geld);
   if (!(money >= price)) return { ok: false, reason: 'money', price };
-  if (hooks.repaint) hooks.repaint(world, v);
+  if (hooks.repaint) hooks.repaint(world, v, body && typeof body.kleur === 'string' ? body.kleur : null);
   c.paint = t;
   setLevel(world, slot, 0);
   return { ok: true, price };

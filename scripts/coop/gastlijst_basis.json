@@ -1,0 +1,26 @@
+{
+ "frameBody": [
+  "syncHostEntities",
+  "syncExtra",
+  "gastTreinNaNet",
+  "takeAnimalHits"
+ ],
+ "updateGameplay": [
+  "updateGastLokaal",
+  "heliRingTik",
+  "updateRadio",
+  "updateCityDayGast",
+  "updateMuggingsGast",
+  "boerderijKlokNul",
+  "boerderijTijd",
+  "updateWeather",
+  "refreshDayNight",
+  "updateEvenementen",
+  "updateHomeExterior",
+  "updateGarages",
+  "tickActivitiesGast",
+  "tickActivityKindsGast",
+  "busHalteKind.tick",
+  "updateStationLife"
+ ]
+}

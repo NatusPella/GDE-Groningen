@@ -2020,7 +2020,7 @@
     "multiplayerfigure"
    ],
    "eigenaar": "gesynct",
-   "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen. Het voertuig van een gast kan voorspeld worden (voorspeldVoertuig, uitzetter coopVoertuigVoorspelUit); dat is nog niet aan het beeld gekoppeld.",
+   "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen. Het voertuig van een gast kan voorspeld worden (voorspeldVoertuig, uitzetter coopVoertuigVoorspelUit); gekoppeld in coopclient.js en coopentities3d.js (eigenVoertuigStand), maar standaard uit achter ?voertuigvoorspel tot het in beeld is gemeten.",
    "beloning": "Geen.",
    "wegval": "Kort wegvallen en opnieuw verbinden (#982, #983); kicken en verbannen door de host.",
    "test": [

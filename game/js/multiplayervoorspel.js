@@ -101,7 +101,7 @@ export function voorspeldeStand(world, p, dt, opties = {}) {
 // draaicirkel van het model. Alles wat het echte model extra heeft (slippen, drift, schade, nat wegdek, schakelen) hoort bij de host: die blijft de baas
 // en trekt de tekening terug (groter dan VOERTUIG_SNAP_M of een geblokkeerde stap wordt direct overgenomen). Dit is geen hostrecht: elke gast corrigeert
 // alleen zijn eigen tekening, de host simuleert elk voertuig gelijk. Alleen wegvoertuigen; boten, helikopters, vliegtuigen en tweewielers volgen de host.
-// Uitzetter: world.coopVoertuigVoorspelUit (zoals coopVoorspelUit te voet). Gekoppeld aan het beeld is dit nog niet (vraagt beeld en een latency-run).
+// Uitzetter: world.coopVoertuigVoorspelUit (zoals coopVoorspelUit te voet). Gekoppeld in coopclient.js applyHostState en coopentities3d.js syncHostEntities (eigenVoertuigStand), maar standaard UIT: ?voertuigvoorspel zet het aan tot het in beeld en over een echte verbinding is gemeten.
 export const VOERTUIG_SOORTEN = new Set(['auto', 'bus', 'vracht']);
 export const VOERTUIG_SNAP_M = 8;            // m: bij 25 m/s is 0,3 s vertraging al 7,5 m; groter dan dit is een botsing of teleport
 export const VOERTUIG_HOEK_SNAP = 1.1;       // rad: een draai die de host heel anders ziet (aanrijding, spin) nemen we direct over
@@ -130,9 +130,9 @@ export function magVoertuigVoorspellen(world, p = {}, { soort = 'auto' } = {}) {
   if (!world || world.coopRole !== 'client') return false;
   const m = world.coopEigenInvoer;
   if (!m || !eindig(m.mx) || !eindig(m.my)) return false;
-  if (!p.inVeh || !world.coopWiel || p.down) return false;
+  if (!p.inVeh || !(world.coopWiel || world.coopBestuurder) || p.down) return false; // bijrijder met het stuur, of de bestuurder zelf (zijn eigen auto)
   if (!VOERTUIG_SOORTEN.has(soort)) return false;
-  if (world.coopHold || world.coopWedstrijd || world.coopBestuurder || world.paused || world.coopHeistDial || (world.coopScene && world.coopScene.filmpje)) return false;
+  if (world.coopHold || world.coopWedstrijd || world.paused || world.coopHeistDial || (world.coopScene && world.coopScene.filmpje)) return false;
   if (world.coopVoertuigVoorspelUit) return false; // nooduitgang: terug naar de kale snapshot
   return true;
 }
@@ -200,4 +200,22 @@ export function voorspeldVoertuig(world, p, dt, { model = null, tune = null, soo
   const vs = world.coopVoertuigVoorspel || (world.coopVoertuigVoorspel = nieuweVoertuigVoorspelling());
   const mag = magVoertuigVoorspellen(world, p, { soort });
   return voorspelVoertuig(vs, p, world.coopEigenInvoer, dt, { rttS: Number(world.coopRttS) || 0, magNu: mag, par: voertuigParams(model || {}, tune) });
+}
+
+// De koppeling aan het beeld (#1697): het voertuig van het eigen lichaam van deze gast. Het gezag is de stand van het voertuig in de lijst van de host
+// (world.coopHost, van het vorige beeld); geeft { x, y, angle, speed } voor het eigen lichaam en de tekening, en zet world.coopVoertuigStand voor
+// coopentities3d.js syncHostEntities (dat zet het meegebouwde voertuig op die plek). Zonder stuur, voertuig in de lijst, of een toegestane soort: null en
+// de stand wordt gewist, dus de kale snapshot. De staat zit op de wereld en gaat nooit over het net of de schijf.
+export function eigenVoertuigStand(world, p, dt) {
+  if (!world || world.coopRole !== 'client') return null;
+  const wis = () => { world.coopVoertuigStand = null; return null; };
+  if (!p || !p.inVeh || p.vehicle == null) return wis();
+  const lijst = world.coopHost && world.coopHost.voertuigen;
+  const v = Array.isArray(lijst) ? lijst.find((x) => x.id === p.vehicle) : null;
+  if (!v || !eindig(v.x) || !eindig(v.y)) return wis();
+  const auth = { x: v.x, y: v.y, angle: eindig(v.angle) ? v.angle : p.angle, inVeh: true, down: p.down };
+  const r = voorspeldVoertuig(world, auth, dt, { model: { len: v.len, name: v.soort === 'bus' ? 'bus' : '' }, soort: v.soort });
+  if (!r) return wis();
+  world.coopVoertuigStand = { id: v.id, x: r.x, y: r.y, angle: r.angle };
+  return r;
 }
