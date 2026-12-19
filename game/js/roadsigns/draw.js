@@ -187,13 +187,18 @@ export function layoutBoard(b) {
     const a = p.deg * Math.PI / 180, r0 = b.kind === 'K-plattegrond' ? 9 : 0, len = 24;
     const sx = cx + Math.sin(a) * r0, sy = cy - Math.cos(a) * r0;
     g.push(['f', ink, arrowPath(sx, sy, len, 5, p.deg, 2)]);
-    // de namen bij de punt: rechtdoor erboven (naar boven gestapeld), opzij ernaast (naar onder gestapeld)
+    // de namen bij de punt, nooit over een pijl: rechtdoor gecentreerd boven de punt; opzij tegen de buitenrand van het bord, boven
+    // de punt als de pijl omhoog wijst, eronder als hij opzij of omlaag wijst (de schacht loopt dan boven of naast de tekst)
     const tx = sx + Math.sin(a) * (len + 2), ty = sy - Math.cos(a) * (len + 2);
     const side = Math.sin(a) > 0.35 ? 1 : Math.sin(a) < -0.35 ? -1 : 0;
-    const lines = p.lines.slice(0, 2);
+    const up = Math.cos(a) > 0.3;
+    const lines = p.lines.slice(0, 2), n = lines.length;
     lines.forEach((l, i) => {
-      if (!side) g.push(T(ink, l.n, 50, Math.max(7, ty - 5 - (lines.length - 1 - i) * 10), 7.5, 'm', 60));
-      else g.push(T(ink, l.n, side > 0 ? Math.min(tx + 1, 62) : Math.max(tx - 1, 38), Math.min(92, ty + 4 + i * 10), 7.5, side > 0 ? 's' : 'e', 34));
+      if (!side) g.push(T(ink, l.n, 50, Math.max(7, ty - 5 - (n - 1 - i) * 9), 7.5, 'm', 40));
+      else {
+        const y = up ? Math.max(7, ty - 5 - (n - 1 - i) * 9) : Math.min(93, ty + 7 + i * 9);
+        g.push(T(ink, l.n, side > 0 ? 95 : 5, y, 7.5, side > 0 ? 'e' : 's', 30));
+      }
     });
   }
   return { w: 2400, h: 2400, g, vh };

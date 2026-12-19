@@ -161,6 +161,7 @@ import { applyCityRoutes, loadLandData } from './corridorrail.js';
 import { setFarProps } from './farprops.js';
 import { initProvince } from './provinceworld.js';
 import { loadRoadNet, setRoadNet } from './roadgraph.js';
+import { loadWayfinding, setWayfinding } from './roadsigns/wayfinding.js';
 import { ensureSeaRows } from './seatiles.js';
 import { buildMovableBridges, addMovableRoads, updateMovableBridges, getMovableBridges } from './movablebridges.js';
 import { updateSluizen, getSluizen } from './sluizen.js';
@@ -981,6 +982,8 @@ async function boot() {
   // the tiles' car roads for the GPS and the police (roadgraph.js), read while the rest loads
   const roadsFile = layers.provincie && layers.provincie.global && layers.provincie.global.roadsFile;
   if (tiles && roadsFile) loadRoadNet('world/', roadsFile).then((r) => r && setRoadNet(r));
+  // de bewegwijzering, gerouteerd bij het bouwen (scripts/world/build_wegwijzers.mjs, docs/BEWEGWIJZERING.md); zonder bestand geen wegwijzers
+  if (tiles) loadWayfinding('world/').then((b) => b && setWayfinding(b));
   // the real bus lines for the buses' routes, boards and next stop (busroutes.js, #80, #160)
   const busFile = layers.provincie && layers.provincie.global && layers.provincie.global.busFile;
   if (tiles && busFile) loadBusLines('world/', busFile).then((l) => setBusLines(markeerLijnVanDries(l)));

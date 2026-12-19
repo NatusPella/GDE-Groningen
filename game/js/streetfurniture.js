@@ -556,7 +556,7 @@ export function* furnitureForTileSteps({ x0, y0, size = 1000, roads = [], mapped
     const cx = x0 + size / 2, cy = y0 + size / 2;
     const boardsReach = size * 0.75 + 400;
     const boardTowns = opts.towns.filter((t) => Math.hypot(t.x - cx, t.y - cy) < entryOf(t) + boardsReach);
-    for (const it of placeSignItems({ roads, towns: opts.towns, boardTowns, inTile, blocked })) add(it);
+    for (const it of placeSignItems({ roads, towns: opts.towns, boardTowns, inTile, blocked, tile: { x0, y0, size } })) add(it);
   }
   yield;
   items.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));

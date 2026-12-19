@@ -4,9 +4,10 @@
 // a place on the right of the incoming traffic, none inside a bigger place,
 // one-ways only the way they run, a signpost at a three-way junction pointing
 // to places by bearing, the same items in whichever tile, nothing on a motorway.
-import { placeSignItems, armDestination, ENTRY, entryOf } from '../game/js/placesigns.js';
+import { placeSignItems, ENTRY, entryOf } from '../game/js/placesigns.js';
 import { builtUp } from '../game/js/worldplaces.js';
 import { furnitureForTile } from '../game/js/streetfurniture.js';
+import { setWayfinding } from '../game/js/roadsigns/wayfinding.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
@@ -43,23 +44,20 @@ ok(!inside.some((i) => i.text[0] === 'Binnendorp') && inside.some((i) => i.text[
 const tileOf = (x0) => placeSignItems({ roads: [rd], towns, inTile: (x) => x >= x0 && x < x0 + 1000 });
 const all = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => tileOf(i * 1000 + 2000).filter((q) => q.k === 'placesign'));
 ok(all.length === boards.length + ends.length, 'no board lost or doubled across tiles', all.length);
-// a signpost at a T junction at (0, 0): roads west, east and south
+// de wegwijzers komen uit de gerouteerde bewegwijzering (roadsigns/wayfinding.js), niet meer op kompas: zonder dat bestand geen
+// wegwijzers; met het bestand de borden van de eigen tegel
 const T = [
   { pts: line(-3000, 0, 0, 0), type: 'secondary', cat: 'normal', width: 7 },
   { pts: line(0, 0, 3000, 0), type: 'secondary', cat: 'normal', width: 7 },
   { pts: line(0, 0, 0, 3000), type: 'tertiary', cat: 'normal', width: 6 },
 ];
-const ts = placeSignItems({ roads: T, towns }).filter((i) => i.k === 'wegwijzer');
-ok(ts.length === 3, 'a signpost on each arm of a three-way junction', ts.length);
-const fromWest = ts.find((s) => s.x < 0 && Math.abs(s.y) < 10);
-ok(fromWest && fromWest.text.some((t) => t === '↑ Oostdorp') && fromWest.text.some((t) => t.startsWith('→') && t.includes('Zuidstad')), 'from the west: Oostdorp ahead, Zuidstad right', fromWest && fromWest.text.join(' / '));
-ok(fromWest && !fromWest.text.join().includes('Westerhoek'), 'not back the way you came');
-const fromSouth = ts.find((s) => s.y > 8);
-ok(fromSouth && fromSouth.text.some((t) => t.startsWith('←') && t.includes('Oostdorp')) === false && fromSouth.text.some((t) => t.includes('Westerhoek')), 'from the south both ways are signed', fromSouth && fromSouth.text.join(' / '));
-ok(placeSignItems({ roads: T.map((r) => ({ ...r, type: 'motorway', cat: 'major' })), towns }).length === 0, 'no signposts at motorway junctions');
-ok(placeSignItems({ roads: T.slice(0, 2), towns }).every((i) => i.k !== 'wegwijzer'), 'no signpost where only two roads meet');
-ok(armDestination(0, 0, 1, 0, towns) === 'Oostdorp' && armDestination(0, 0, 0, -1, towns) === 'Noordveen', 'arm destination by bearing');
-ok(armDestination(0, 0, 0, 1, [{ n: 'Verweg', x: 0, y: 90000, kind: 'city' }]) === null, 'nothing beyond its reach');
+setWayfinding(null);
+ok(placeSignItems({ roads: T, towns, tile: { x0: -5000, y0: -5000, size: 10000 } }).every((i) => i.k !== 'wegwijzer'), 'zonder bewegwijzeringsbestand geen (verzonnen) wegwijzers');
+setWayfinding([{ kind: 'K7', x: -25, y: -6, a: 0, panels: [{ deg: 0, lines: [{ n: 'Oostdorp', km: 4.2 }] }, { deg: 90, lines: [{ n: 'Zuidstad', km: 9 }] }] }]);
+const ts = placeSignItems({ roads: T, towns, tile: { x0: -500, y0: -500, size: 1000 } }).filter((i) => i.k === 'wegwijzer');
+ok(ts.length === 1 && ts[0].board.panels.length === 2 && ts[0].text.join() === 'Oostdorp,Zuidstad', 'het bord van de tegel, met de namen als tekst', ts.map((t) => t.text.join()).join(' | '));
+ok(placeSignItems({ roads: T, towns, tile: { x0: 500, y0: -500, size: 1000 } }).every((i) => i.k !== 'wegwijzer'), 'niet in een andere tegel');
+setWayfinding(null);
 // through furnitureForTile
 const fur = furnitureForTile({ x0: 4000, y0: -500, size: 1000, roads: [rd], opts: { towns } });
 const fb = fur.items.filter((i) => i.k === 'placesign' && !i.end);

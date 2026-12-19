@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SIGNS, SERIES } from '../game/js/roadsigns/catalog.js';
-import { signSvg, boardSvg } from '../game/js/roadsigns/draw.js';
+import { signSvg, boardSvg, layoutBoard, SIGN_FONT } from '../game/js/roadsigns/draw.js';
+import { signTextWidth } from '../game/js/roadsigns/signfont.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'docs', 'verkeersborden-galerij.html');
@@ -46,6 +47,31 @@ export function galleryHtml() {
   }
   parts.push('<h2>Bewegwijzering: voorbeelden per type</h2><div class="grid">');
   for (const [t, b] of BOARDS) parts.push(`<div class="c wide">${boardSvg(b, 240)}<div class="n">${esc(t)}</div></div>`);
+  parts.push('</div>');
+  // echte borden uit de bouwstap (docs/bewegwijzering_voorbeelden.json, geschreven door scripts/world/bewegwijzering_audit.mjs --write)
+  const exFile = path.join(ROOT, 'docs', 'bewegwijzering_voorbeelden.json');
+  const ex = fs.existsSync(exFile) ? JSON.parse(fs.readFileSync(exFile, 'utf8')) : [];
+  if (ex.length) {
+    parts.push(`<h2>Bewegwijzering uit de echte wereld (${ex.length} borden, gerouteerd over het wegennet)</h2><p>Per bord: type, maat, plek (x, y in m vanaf het midden van de stad), de pijlhoeken (0 = rechtdoor, + = rechtsaf, gemeten aan de echte tak op 25 m) en de afstanden over de weg.</p><div class="grid">`);
+    for (const b of ex) {
+      const L = layoutBoard(b);
+      const w = b.kind === 'K7' || b.kind === 'K7-bevestiging' ? 1600 : 2200;
+      const info = b.panels.map((p) => (b.kind === 'K7-bevestiging' ? '' : (p.deg > 0 ? '+' : '') + p.deg + '°: ') + p.lines.map((l) => l.n + (l.km !== undefined ? ' ' + String(l.km).replace('.', ',') : '')).join(', ')).join(' · ');
+      parts.push(`<div class="c wide">${boardSvg(b, 240)}<div class="id">${esc(b.kind)}</div><div class="n">${esc(info)}</div><div class="m">${w} x ${Math.round(w * L.vh / 100)} mm, bij ${b.x}, ${b.y}</div></div>`);
+    }
+    parts.push('</div>');
+  }
+  // twaalf voorbeeldregels in de letterhoogtes van de bewegwijzering (hoofdletterhoogte in mm; de bordenletter: Barlow Condensed
+  // SemiBold, docs/BEWEGWIJZERING.md); de breedte komt uit de TTF (signfont.js), dezelfde meting als de pure laag
+  const LINES = ['Groningen', 'Hoogezand', 'Winschoten', 'Appingedam', 'Delfzijl', 'Zuidhorn', 'Ten Boer', 'Stadskanaal', "Oude Pekela", 'Leek', 'Haren', 'Zuidlaren'];
+  const SIZES = [100, 125, 140, 175, 200, 250, 280, 315, 400];
+  parts.push('<h2>Letterhoogtes: twaalf regels in alle groottes</h2><p>Hoofdletterhoogte in mm (1 px = 2 mm); de grijze balk is de breedte die signfont.js uit de TTF meet.</p><div style="background:#0b4f9c;color:#f6f6f1;padding:14px;border-radius:6px;overflow-x:auto">');
+  for (const h of SIZES) {
+    const px = h / 2 / 0.7; // hoofdletterhoogte ~0,7 em
+    const line = LINES[SIZES.indexOf(h) % LINES.length];
+    parts.push(`<div style="margin:6px 0;white-space:nowrap"><span style="display:inline-block;width:70px;font:12px system-ui;opacity:.8">${h} mm</span><span style="font:600 ${px.toFixed(1)}px ${SIGN_FONT.replace(/"/g, "'")}">${esc(line)}</span><span style="display:inline-block;height:3px;background:#f6f6f188;margin-left:-${signTextWidth(line, px).toFixed(1)}px;width:${signTextWidth(line, px).toFixed(1)}px;vertical-align:bottom"></span></div>`);
+  }
+  for (const line of LINES) parts.push(`<div style="margin:4px 0;white-space:nowrap"><span style="display:inline-block;width:70px;font:12px system-ui;opacity:.8">200 mm</span><span style="font:600 ${(100 / 0.7).toFixed(1)}px ${SIGN_FONT.replace(/"/g, "'")}">${esc(line)}</span></div>`);
   parts.push('</div></body></html>');
   return parts.join('\n') + '\n';
 }

@@ -26,7 +26,8 @@ import { edgeFromOsm } from '../../game/js/worldedge.js';
 import { features, tileBlob, railRoute, busLines, writeLayer, ommelandBox, loadSources, boxOutlines, urbanField, clipLine } from './build_corridor.mjs';
 import { LINES, packOf } from './corridor.mjs';
 import { annotateProvinceWater, annotateCityWater } from '../../game/js/waterlevels.js';
-import { encodeRoadNet } from '../../game/js/roadgraph.js';
+import { encodeRoadNet, decodeRoadNet } from '../../game/js/roadgraph.js';
+import { buildWayfinding, encodeWayfinding } from '../../game/js/roadsigns/wayfinding.js';
 import { Raster, paint, writePyramid, FINE_M } from './province_map.mjs';
 import { bakeCityRoutes, railLines } from './cityroutes.mjs';
 import { collectFarNodes, finishFarProps } from './farprops.mjs';
@@ -744,6 +745,13 @@ export function writeProvince(out, built) {
     const gz = zlib.gzipSync(JSON.stringify(encodeRoadNet(built.roadNet)), { level: 9 });
     gz.writeUInt32LE(0, 4);
     fs.writeFileSync(path.join(out, 'provincie-roads.json.gz'), gz);
+    // de bewegwijzering (roadsigns/wayfinding.js, docs/BEWEGWIJZERING.md): gerouteerd over dezelfde rijen, ~15 s
+    try {
+      const enc = encodeWayfinding(buildWayfinding(decodeRoadNet(encodeRoadNet(built.roadNet)), global.places || []));
+      const wz = zlib.gzipSync(JSON.stringify(enc), { level: 9 });
+      wz.writeUInt32LE(0, 4);
+      fs.writeFileSync(path.join(out, 'wegwijzers.json.gz'), wz);
+    } catch (e) { console.warn('wegwijzers niet geschreven:', e.message); }
   }
   return r;
 }
