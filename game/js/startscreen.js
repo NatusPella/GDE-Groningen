@@ -13,6 +13,7 @@ import { requestOpenSamen } from './samenpanel.js';
 import { ensureSamenProfile, isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
 import { isOnlineStartOpen } from './onlineconsentui.js';
 import { askNewGameDifficulty } from './difficultyui.js';
+import { askNewGameLook } from './karaktermakerui.js'; // karaktermaker (19-12): het uiterlijk van Tammo en Tessa aan het begin van een nieuw spel
 import { difficultyPlan } from './difficultycard.js';
 import { openServerbrowser, isServerbrowserOpen } from './serverbrowserui.js';
 import { echteSignaler, verborgenIds } from './serverbrowserbron.js';
@@ -212,6 +213,12 @@ async function chooseDifficulty() {
   try {
     await askNewGameDifficulty({ plan: newGameDifficultyPlan(), fresh: true });
   } catch (e) { console.warn('moeilijkheid kiezen', e); }
+}
+
+// Karaktermaker (19-12): na de moeilijkheid, vóór de opening, kiest de speler het uiterlijk van Tammo en Tessa (overslaan = standaard). Een testrun slaat de kaart over.
+// De keuze wacht in karaktermaker.js tot het nieuwe spel er is (shops.js past hem toe), zodat een reset van de kast hem niet wist.
+async function chooseLook() {
+  await askNewGameLook({ testmodus: !!(AUTO || FLAGS.autoplay || FLAGS.menutest || FLAGS.moeilijkheid) });
 }
 
 // #749: een late, alsnog geslaagde boot ruimt de foutstand van de boot-wachter op (de rode
@@ -594,6 +601,7 @@ function runBootScreen(world, opts, pending = null) {
       startTheme();
       reseedAutoplay();
       await chooseDifficulty(); // #1169: de moeilijkheid van dit nieuwe spel, vóór de eerste save
+      await chooseLook(); // karaktermaker: het uiterlijk, vóór de opening
       // #562: stond de verse plek al klaar (na "Nieuw spel" en de herlaad), dan begint het spel daar en
       // hoeft er geen tweede lege plek bij te komen.
       if (fresh) finishFreshStart(); else startNewSlot();
@@ -655,6 +663,7 @@ function runBootSaveScreen(world, opts) {
       startTheme();
       reseedAutoplay();
       await chooseDifficulty(); // #1169
+      await chooseLook(); // karaktermaker
       warmBeforeFinish(opts, finish);
     };
     const continueNow = () => {

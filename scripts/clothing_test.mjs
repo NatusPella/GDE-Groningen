@@ -144,11 +144,11 @@ t('sets kopen: naar rato van wat je mist, gratis als je alles hebt', () => {
   assert.equal(C.wearSet('anita', s).ok, false, 'ontbrekende stukken');
 });
 
-t('outfits: vijf plekken, bewaren en aantrekken per personage, ontbrekende stukken blijven weg', () => {
+t('outfits: acht plekken, bewaren en aantrekken per personage, ontbrekende stukken blijven weg', () => {
   C.givePiece('tammo', 'hoodie.grijs'); C.givePiece('tammo', 'zonnebril.zwart');
   C.wearPiece('tammo', 'hoodie.grijs'); C.wearPiece('tammo', 'zonnebril.zwart');
   assert.ok(C.savePreset('tammo', 0, 'Zomerdag'));
-  assert.ok(!C.savePreset('tammo', 5, 'te veel'));
+  assert.ok(!C.savePreset('tammo', 8, 'te veel'));
   C.takeOffSlot('tammo', 'glasses');
   C.wearPiece('tammo', 'jack.blauw');
   assert.equal(C.wearPreset('tammo', 0).ok, true);

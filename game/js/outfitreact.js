@@ -14,7 +14,7 @@ export const OUTFIT_LINES = {
   'set:groenwit': ['Tot in de kist!', 'Groen-wit! Wie wint er zondag?', 'Mooie kleuren, hoor.'],
   'set:boer': ['Boer op zondag, zie ik.', 'Moet je naar het Hogeland?', 'Mooi olijfgroen, dat jack.'],
   'set:keuning': ['Oranje boven!', 'Het is toch geen april?', 'Mooi oranje, hoor.'],
-  'set:corps': ['Dat is een net colbert.', 'Pet van pappie, zeker?', 'Corpsbal? Succes ermee.'],
+  'set:corps': ['Dat is een net colbert.', 'Mooie pet, bij dat colbert.', 'Netjes, zo van top tot teen.'],
   'set:incognito': ['Zo onopvallend dat je opvalt.', 'Helemaal in het zwart, in deze warmte?', 'Heb je het niet warm, zo in het zwart?'],
   'set:classic': ['Mooie rode jas.', 'Rood staat je goed.', 'Die jas zie je van ver.'],
   'set:noorderzon': ['Die gele jas, festivalproof!', 'Ga je naar het festival kijken?', 'Zo geel, daar word ik vrolijk van.'],
@@ -26,7 +26,7 @@ export const OUTFIT_LINES = {
   'look:kantoordag': ['Een afspraak, zo te zien.', 'Mooi colbert, heb je een vergadering?', 'Netjes hoor, zo.'],
   'look:sportdag': ['Sportief hoor!', 'Ga je fietsen?', 'Mooi shirt. Wie speelt er vandaag?'],
   'look:werkpak': ['Zo, aan het werk?', 'Een klusje, zie ik.', 'Dat is een echte werker.'],
-  'look:zomeravond': ['Mooie avond voor een jurk.', 'Een lange zomeravond, hè?', 'Die ketting staat je goed.'],
+  'look:zomeravond': ['Een mooie avond voor deze look.', 'Een lange zomeravond, hè?', 'Die ketting staat je goed.'],
   'look:tuindag': ['Tuinieren, zeker?', 'De buren kijken mee, hè?', 'Jij hebt groene vingers, zie ik.'],
   // herkenbare outfits (#1151, outfitdefs.js): een passant ziet aan je kleren wat je bent, of wat je speelt
   'look:agent': ['Is dat een echt uniform? Dat lijkt me niet.', 'Agent? Laat maar eens een legitimatie zien.', 'Dat is een verkleedpak, hè? Pas maar op.'],

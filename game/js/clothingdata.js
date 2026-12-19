@@ -309,7 +309,7 @@ export const SHOP_STOCK = 14;      // soorten stukken per winkel en dag; elke so
 export const SHOP_RARE_CHANCE = 0.18; // kans dat een zeldzaam stuk vandaag in de etalage ligt
 export const SALE_DISCOUNT = 0.25; // uitverkoop: een dag per week, een afdeling
 export const SET_DISCOUNT = 0;     // sets kosten de oude prijs (naar rato van wat je mist)
-export const PRESET_COUNT = 5;     // Outfit 1 tot 5 per personage
+export const PRESET_COUNT = 8;     // Outfit 1 tot 8 per personage (karaktermaker 19-12; een oudere save met vijf plekken laadt gewoon, de rest is leeg)
 export const PRESET_NAME_MAX = 18;
 
 // Outfit-sets per rol voor NPC's (zie clothing.npcOutfit). Per slot een gewogen lijst: [stuk-zonder-kleur, gewicht, kleuren (leeg = alle)].

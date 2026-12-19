@@ -333,7 +333,7 @@ export function createSharedPreview(canvas, { interactive = false, active = () =
     p.drawn = now;
     if (!p.drag && now > p.idleAt) p.angle += dt * speed;
     turnPreview(p.mesh, p.angle);
-    if (p.spec.kind === 'person' || p.spec.kind === 'piecefig') animatePersonWalk(p.body, 0, dt);
+    if (p.spec.kind === 'person' || p.spec.kind === 'piecefig') animatePersonWalk(p.body, (p.spec.look && p.spec.look.walk) || 0, dt); // karaktermaker: look.walk laat het voorbeeld lopen
     const src = renderShared(p.mesh, p.spec, p.fit, w, h, p.zoom);
     p.ctx.clearRect(0, 0, w, h);
     if (src) {

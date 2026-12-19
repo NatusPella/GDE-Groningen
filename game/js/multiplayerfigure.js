@@ -105,7 +105,8 @@ export const bodyCharacter = (fig, ownRole) => (isStoryFigure(fig) ? fig : isSto
 export function figureKey(av) {
   if (!av || typeof av !== 'object') return '';
   const f = cleanFigure(av.fig) || OWN_FIGURE;
-  return isStoryFigure(f) ? `fig:${f}:${av.outfit || ''}` : `avatar:${av.char || ''}:${av.naam || ''}:${av.kleur || ''}:${av.outfit || ''}`;
+  const ui = av.ui ? `:${av.ui}` : ''; // karaktermaker: ander uiterlijk is een ander model (zonder code blijft de sleutel gelijk)
+  return isStoryFigure(f) ? `fig:${f}:${av.outfit || ''}${ui}` : `avatar:${av.char || ''}:${av.naam || ''}:${av.kleur || ''}:${av.outfit || ''}${ui}`;
 }
 
 // Make a received list safe: a story figure held twice (an old or broken host) stays with the first, the rest is 'own'.
