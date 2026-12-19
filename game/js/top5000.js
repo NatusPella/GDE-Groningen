@@ -1,0 +1,602 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { perfOff } from './devflags.js';
+import { dsWereld } from './worldpalette.js';
+import { TYPES, VARIANTS, idUnit } from './top5000types.js';
+import { WALL_TONES } from './buildingprofile.js';
+
+// De top 5000 herkenbare gebouwen (docs/TOP5000-GEBOUWEN.md): een tier tussen het gewone gebouwprofiel (alle panden) en de
+// hero-landmarks (handwerk). Een pand uit de lijst (game/data/top5000.json.gz, scripts/world/top5000_selectie.mjs) houdt zijn echte
+// voetafdruk, hoogte en dak (de gewone generator in models3d_buildings.js tekent de schil, met de gemeten goot en nok, het gevelritme
+// en de laagindeling van zijn typologie), en krijgt daarbovenop een typologielaag (top5000types.js): plint, kroonlijst met tandlijst,
+// lisenen, banden, raamomlijstingen, risaliet met bekroning, entreepartij, toren, dakruiter, lantaarn, schoorstenen, galerijen,
+// balkons, erkers, silo's of lamellen. Elk onderdeel is een gesloten volume. Drie niveaus in een THREE.LOD (models3d_buildings.js):
+// dichtbij (tot 60 m) 1.500-6.000 driehoeken, op afstand 200-800, als silhouet hooguit 100 (alleen de bekroning).
+// Twee materiaalgroepen (vertexkleur in detailMaterial en glas in glassMaterial): geen nieuwe materialen of shaderprogramma's.
+// Samen spelen: wereldmodel; alles volgt uit de lijst en het pand-id, dus elke speler bouwt hetzelfde en er gaat niets over het net.
+// ?perfoff=top5000 zet de tier uit: dan tekent het spel het gewone gebouwprofiel (met het gebouwdetailpakket).
+
+export const G_DETAIL = 0, G_GLASS = 1;
+export const LEVELS = [
+  { name: 'dichtbij', dist: 0, min: 1500, max: 6000 },
+  { name: 'afstand', dist: 60, min: 200, max: 800 },
+  { name: 'silhouet', dist: 220, min: 0, max: 100 },
+];
+export const BUILD_MS_BUDGET = 1; // per pand, alle drie de niveaus, gemeten in node (scripts/top5000_test.mjs)
+
+// --- de lijst --------------------------------------------------------------------------------------------------------------------
+let INDEX = null;
+const CELL = 32;
+const cellKey = (i, j) => i * 100003 + j;
+// data: { v: 1, types, cols, rows } (scripts/world/top5000_selectie.mjs); null of een andere versie leegt de lijst
+export function setTop5000(data) {
+  if (!data || data.v !== 1 || !Array.isArray(data.rows) || !Array.isArray(data.cols)) { INDEX = null; return 0; }
+  const c = Object.fromEntries(data.cols.map((k, i) => [k, i]));
+  const grid = new Map();
+  for (const r of data.rows) {
+    const type = data.types[r[c.t]];
+    if (!VARIANTS[type]) continue;
+    const e = { id: r[c.id], x: r[c.x], y: r[c.y], type, v: Math.min(VARIANTS[type].length - 1, r[c.v] | 0), s: r[c.s], f: r[c.f], lv: r[c.lv] || 0, year: r[c.jaar] || 0,
+      goot: (r[c.goot] || 0) / 10, nok: (r[c.nok] || 0) / 10, hmax: c.hmax !== undefined ? r[c.hmax] || 0 : 0, kleur: r[c.kleur] || 0 };
+    const k = cellKey(Math.floor(e.x / CELL), Math.floor(e.y / CELL));
+    (grid.get(k) || grid.set(k, []).get(k)).push(e);
+  }
+  INDEX = { grid, n: data.rows.length };
+  return data.rows.length;
+}
+export const top5000Count = () => (INDEX ? INDEX.n : 0);
+export const top5000On = () => !!INDEX && !perfOff('top5000');
+// het lijstpand op (x, y): het midden van de omhullende rechthoek van de voetafdruk, binnen r meter
+export function top5000At(x, y, r = 4) {
+  if (!INDEX || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const ci = Math.floor(x / CELL), cj = Math.floor(y / CELL);
+  let best = null, bd = r * r;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    for (const e of INDEX.grid.get(cellKey(ci + i, cj + j)) || []) {
+      const d = (e.x - x) ** 2 + (e.y - y) ** 2;
+      if (d <= bd) { bd = d; best = e; }
+    }
+  }
+  return best;
+}
+// laadt game/data/top5000.json.gz (browser en Electron; dezelfde aanpak als roadgraph.js); een fout laat alles bij het gewone profiel
+export async function loadTop5000(base) {
+  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
+  try {
+    const res = await fetch(new URL('data/top5000.json.gz', base || location.href).href);
+    if (!res.ok) return 0;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    let text;
+    // een server die het bestand al uitpakt (Content-Encoding) levert gewone JSON
+    if (buf[0] === 0x1f && buf[1] === 0x8b && typeof DecompressionStream !== 'undefined') text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    else text = new TextDecoder().decode(buf);
+    return setTop5000(JSON.parse(text));
+  } catch (e) { return 0; }
+}
+
+// Wat de gewone generator van het lijstpand overneemt (models3d_buildings.js): de variant, het gevelritme, de laagindeling,
+// de wandhoogte uit de gemeten goot of nok, een gevelkleur uit de typologie als de data niets weet, en de dakvorm als de 3D BAG
+// er geen heeft. Eens per pand, niet-opsombaar op b bewaard.
+export function top5000For(b, cx, cy) {
+  if (!top5000On()) return null;
+  if (b._top5000 !== undefined) return b._top5000;
+  const e = top5000At(cx, cy);
+  let out = null;
+  if (e) {
+    const spec = VARIANTS[e.type][e.v];
+    const u = (k) => idUnit(e.id, k);
+    const tones = spec.wand && WALL_TONES[spec.wand];
+    out = { ...e, spec, u, wallHex: tones ? tones[Math.floor(u(3) * tones.length) % tones.length] : null,
+      rhythm: { bay: spec.rhythm.bay * (0.94 + u(4) * 0.12), w: spec.rhythm.w * (0.94 + u(5) * 0.12), hRatio: spec.rhythm.hRatio } };
+  }
+  Object.defineProperty(b, '_top5000', { value: out, enumerable: false, writable: true, configurable: true });
+  return out;
+}
+
+// de wandhoogte (m) die het lijstpand krijgt: de gemeten goot onder een schuin dak, anders de nok (plat dak); null = geen gegeven
+export function top5000Depth(t, pitchedRoof) {
+  if (!t) return null;
+  const v = pitchedRoof ? (t.goot > 2 ? t.goot : null) : (t.nok > 2 ? t.nok : t.goot > 2 ? t.goot : null);
+  return v && v < 200 ? v : null;
+}
+
+// --- kleuren -------------------------------------------------------------------------------------------------------------------
+const shade = (hex, f) => {
+  const r = Math.min(255, Math.round(((hex >> 16) & 255) * f)), g = Math.min(255, Math.round(((hex >> 8) & 255) * f)), b = Math.min(255, Math.round((hex & 255) * f));
+  return (r << 16) | (g << 8) | b;
+};
+const STONE = 0xcdc8bd, HARD = 0x5a5d60, DARK = 0x3a3c3e, METAL = 0x8c9196, CONCRETE = 0x9a978f, LIGHT = 0xe3ddd0, LEAD = 0x5f6a70, COPPER = 0x5f8a7a, SLATE = 0x3e4449, GLASS = 0x7f8f99;
+const isBrick = (hex) => { const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255; return r > g + 25 && r > b + 35; };
+function toneOf(name, c) {
+  switch (name) {
+    case 'steen': return STONE; case 'donker': return HARD; case 'licht': return LIGHT; case 'metaal': return METAL; case 'beton': return CONCRETE;
+    case 'baksteen': return 0x8f4634; case 'wand': return c.wallFlat;
+    default: return STONE;
+  }
+}
+
+// --- een snelle bouwer ---------------------------------------------------------------------------------------------------------
+// Hetzelfde uitvoerformaat als GeoBuilder (pixelart3d.js: positie, genormaliseerde int8-normaal, uint8-vertexkleur in de wereldkleur
+// van dsWereld, meter-UV, een groep per materiaal), maar rechtstreeks in getypeerde rijen: de bouwtijd van een pand blijft zo onder
+// 1 ms (GeoBuilder met gewone rijen haalde 1,5 tot 2 ms voor de drie niveaus).
+const _rgb = new Map();
+function rgbBytes(hex) {
+  let c = _rgb.get(hex);
+  if (!c) {
+    const col = new THREE.Color(dsWereld(hex));
+    c = [Math.round(col.r * 255), Math.round(col.g * 255), Math.round(col.b * 255)];
+    _rgb.set(hex, c);
+  }
+  return c;
+}
+// een bouwer per niveau, hergebruikt (het bouwen is synchroon): alleen build() maakt nieuwe rijen
+let SCRATCH = null;
+const scratch = (lvl) => { if (!SCRATCH) SCRATCH = [0, 1, 2].map(() => new FastGeo(2, 4096)); return SCRATCH[lvl].reset(); };
+class FastGeo {
+  constructor(groups = 2, cap = 1024) {
+    this.groups = [];
+    for (let i = 0; i < groups; i++) this.groups.push({ p: new Float32Array(cap * 9), c: new Uint8Array(cap * 9), uv: new Float32Array(cap * 6), n: 0 });
+    this.triangleCount = 0;
+  }
+  reset() { for (const G of this.groups) G.n = 0; this.triangleCount = 0; return this; }
+  _tri(gi, a, b, c, rgb) {
+    const G = this.groups[gi];
+    if ((G.n + 1) * 9 > G.p.length) {
+      const grow = (arr, k) => { const o = new arr.constructor(arr.length * 2); o.set(arr); return o; };
+      G.p = grow(G.p); G.c = grow(G.c); G.uv = grow(G.uv);
+    }
+    const o = G.n * 9, P = G.p, C = G.c;
+    P[o] = a[0]; P[o + 1] = a[1]; P[o + 2] = a[2]; P[o + 3] = b[0]; P[o + 4] = b[1]; P[o + 5] = b[2]; P[o + 6] = c[0]; P[o + 7] = c[1]; P[o + 8] = c[2];
+    for (let k = 0; k < 9; k += 3) { C[o + k] = rgb[0]; C[o + k + 1] = rgb[1]; C[o + k + 2] = rgb[2]; }
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1, U = G.uv, q = G.n * 6;
+    if (Math.abs(ny / nl) > 0.75) { U[q] = a[0]; U[q + 1] = a[2]; U[q + 2] = b[0]; U[q + 3] = b[2]; U[q + 4] = c[0]; U[q + 5] = c[2]; }
+    else {
+      const hl = Math.sqrt(nx * nx + nz * nz) || 1, tx = -nz / hl, tz = nx / hl;
+      U[q] = a[0] * tx + a[2] * tz; U[q + 1] = a[1]; U[q + 2] = b[0] * tx + b[2] * tz; U[q + 3] = b[1]; U[q + 4] = c[0] * tx + c[2] * tz; U[q + 5] = c[1];
+    }
+    G.n++; this.triangleCount++;
+  }
+  triOut(a, b, c, out, color, group = 0) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const d = (uy * vz - uz * vy) * out[0] + (uz * vx - ux * vz) * out[1] + (ux * vy - uy * vx) * out[2];
+    const rgb = rgbBytes(color);
+    if (d >= 0) this._tri(group, a, b, c, rgb); else this._tri(group, a, c, b, rgb);
+  }
+  quadOut(a, b, c, d, out, color, group = 0) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const s = (uy * vz - uz * vy) * out[0] + (uz * vx - ux * vz) * out[1] + (ux * vy - uy * vx) * out[2];
+    const rgb = rgbBytes(color);
+    if (s >= 0) { this._tri(group, a, b, c, rgb); this._tri(group, a, c, d, rgb); }
+    else { this._tri(group, a, d, c, rgb); this._tri(group, a, c, b, rgb); }
+  }
+  build() {
+    const total = this.triangleCount * 3;
+    const pos = new Float32Array(total * 3), uv = new Float32Array(total * 2), col = new Uint8Array(total * 3), nor = new Int8Array(total * 3);
+    const geometry = new THREE.BufferGeometry();
+    let start = 0;
+    this.groups.forEach((G, i) => {
+      if (!G.n) return;
+      pos.set(G.p.subarray(0, G.n * 9), start * 3); col.set(G.c.subarray(0, G.n * 9), start * 3); uv.set(G.uv.subarray(0, G.n * 6), start * 2);
+      geometry.addGroup(start, G.n * 3, i);
+      start += G.n * 3;
+    });
+    for (let i = 0; i < pos.length; i += 9) {
+      const ux = pos[i + 3] - pos[i], uy = pos[i + 4] - pos[i + 1], uz = pos[i + 5] - pos[i + 2], vx = pos[i + 6] - pos[i], vy = pos[i + 7] - pos[i + 1], vz = pos[i + 8] - pos[i + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      nx = Math.round((nx / l) * 127); ny = Math.round((ny / l) * 127); nz = Math.round((nz / l) * 127);
+      for (let k = 0; k < 9; k += 3) { nor[i + k] = nx; nor[i + k + 1] = ny; nor[i + k + 2] = nz; }
+    }
+    geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true));
+    geometry.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    return geometry;
+  }
+}
+
+// --- gesloten volumes ----------------------------------------------------------------------------------------------------------
+// Een volume schrijft zijn driehoeken in X en meldt zich bij c.trace (de test toetst per volume of de schil gesloten is).
+const VOL_MAX = 64; // het grootste volume (een frustum van 12 zijden met kappen: 48 driehoeken)
+function vol(c, fn) {
+  const X = c.X;
+  if (c.cap && X.triangleCount + VOL_MAX > c.cap) { c.full = true; return; }
+  if (!c.trace) { fn(X); return; }
+  const before = X.groups.map((g) => g.n);
+  fn(X);
+  const tris = [];
+  X.groups.forEach((g, gi) => { for (let i = before[gi]; i < g.n; i++) tris.push(Array.from(g.p.subarray(i * 9, i * 9 + 9))); });
+  c.trace.push({ part: c.part, tris });
+}
+const wp = (e, s, y, d) => [e.ax + e.tx * s + e.nx * d, y, e.ay + e.ty * s + e.ny * d];
+// een dichte balk tegen een gevelrand: s langs de rand, d naar buiten, y omhoog
+function ebox(c, e, s0, s1, y0, y1, d0, d1, color, group = G_DETAIL) {
+  if (s1 - s0 < 1e-3 || y1 - y0 < 1e-3 || d1 - d0 < 1e-3) return;
+  vol(c, (X) => {
+    const n = [e.nx, 0, e.ny], t = [e.tx, 0, e.ty];
+    X.quadOut(wp(e, s0, y0, d1), wp(e, s1, y0, d1), wp(e, s1, y1, d1), wp(e, s0, y1, d1), n, color, group);
+    X.quadOut(wp(e, s0, y0, d0), wp(e, s1, y0, d0), wp(e, s1, y1, d0), wp(e, s0, y1, d0), [-n[0], 0, -n[2]], color, group);
+    X.quadOut(wp(e, s0, y1, d0), wp(e, s1, y1, d0), wp(e, s1, y1, d1), wp(e, s0, y1, d1), [0, 1, 0], color, group);
+    X.quadOut(wp(e, s0, y0, d0), wp(e, s1, y0, d0), wp(e, s1, y0, d1), wp(e, s0, y0, d1), [0, -1, 0], color, group);
+    X.quadOut(wp(e, s0, y0, d0), wp(e, s0, y0, d1), wp(e, s0, y1, d1), wp(e, s0, y1, d0), [-t[0], 0, -t[2]], color, group);
+    X.quadOut(wp(e, s1, y0, d0), wp(e, s1, y0, d1), wp(e, s1, y1, d1), wp(e, s1, y1, d0), t, color, group);
+  });
+}
+// een dicht driehoekig prisma tegen de gevel (fronton, topgevel): basis s0..s1 op hoogte y, top op y + h, diepte d0..d1
+function eprism(c, e, s0, s1, y, h, d0, d1, color) {
+  if (s1 - s0 < 0.05 || h < 0.05 || d1 - d0 < 1e-3) return;
+  const sm = (s0 + s1) / 2;
+  vol(c, (X) => {
+    const n = [e.nx, 0, e.ny];
+    X.triOut(wp(e, s0, y, d1), wp(e, s1, y, d1), wp(e, sm, y + h, d1), n, color, G_DETAIL);
+    X.triOut(wp(e, s0, y, d0), wp(e, s1, y, d0), wp(e, sm, y + h, d0), [-n[0], 0, -n[2]], color, G_DETAIL);
+    X.quadOut(wp(e, s0, y, d0), wp(e, s1, y, d0), wp(e, s1, y, d1), wp(e, s0, y, d1), [0, -1, 0], color, G_DETAIL);
+    const L = [-e.tx * h, (sm - s0), -e.ty * h], R = [e.tx * h, (s1 - sm), e.ty * h];
+    X.quadOut(wp(e, s0, y, d0), wp(e, s0, y, d1), wp(e, sm, y + h, d1), wp(e, sm, y + h, d0), L, color, G_DETAIL);
+    X.quadOut(wp(e, s1, y, d0), wp(e, s1, y, d1), wp(e, sm, y + h, d1), wp(e, sm, y + h, d0), R, color, G_DETAIL);
+  });
+}
+// een dichte balk vrij in de wereld: midden (x, z), as u = (ux, uz), halve maten hu, hv, van y0 tot y1
+function obox(c, x, z, ux, uz, hu, hv, y0, y1, color, group = G_DETAIL) {
+  const vx = -uz, vz = ux;
+  const P = (a, b, y) => [x + ux * a + vx * b, y, z + uz * a + vz * b];
+  vol(c, (X) => {
+    X.quadOut(P(-hu, -hv, y0), P(hu, -hv, y0), P(hu, -hv, y1), P(-hu, -hv, y1), [-vx, 0, -vz], color, group);
+    X.quadOut(P(-hu, hv, y0), P(hu, hv, y0), P(hu, hv, y1), P(-hu, hv, y1), [vx, 0, vz], color, group);
+    X.quadOut(P(-hu, -hv, y0), P(-hu, hv, y0), P(-hu, hv, y1), P(-hu, -hv, y1), [-ux, 0, -uz], color, group);
+    X.quadOut(P(hu, -hv, y0), P(hu, hv, y0), P(hu, hv, y1), P(hu, -hv, y1), [ux, 0, uz], color, group);
+    X.quadOut(P(-hu, -hv, y1), P(hu, -hv, y1), P(hu, hv, y1), P(-hu, hv, y1), [0, 1, 0], color, group);
+    X.quadOut(P(-hu, -hv, y0), P(hu, -hv, y0), P(hu, hv, y0), P(-hu, hv, y0), [0, -1, 0], color, group);
+  });
+}
+// een dichte afgeknotte kegel of cilinder (n zijden), met top r1 = 0 een piramide
+function frus(c, x, z, r0, r1, y0, y1, n, color, rot = 0) {
+  vol(c, (X) => {
+    const p0 = [], p1 = [];
+    for (let i = 0; i < n; i++) { const a = rot + (i / n) * Math.PI * 2; p0.push([x + Math.cos(a) * r0, y0, z + Math.sin(a) * r0]); p1.push([x + Math.cos(a) * r1, y1, z + Math.sin(a) * r1]); }
+    const C0 = [x, y0, z], C1 = [x, y1, z];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, am = rot + ((i + 0.5) / n) * Math.PI * 2, out = [Math.cos(am), 0.3, Math.sin(am)];
+      if (r1 > 1e-4) { X.quadOut(p0[i], p0[j], p1[j], p1[i], out, color, G_DETAIL); X.triOut(C1, p1[i], p1[j], [0, 1, 0], color, G_DETAIL); }
+      else X.triOut(p0[i], p0[j], C1, out, color, G_DETAIL);
+      X.triOut(C0, p0[i], p0[j], [0, -1, 0], color, G_DETAIL);
+    }
+  });
+}
+// een dicht zadeldakje vrij in de wereld (torentje met zadeldak): as u, halve maten, nok op y1
+function oprism(c, x, z, ux, uz, hu, hv, y0, y1, color) {
+  const vx = -uz, vz = ux;
+  const P = (a, b, y) => [x + ux * a + vx * b, y, z + uz * a + vz * b];
+  vol(c, (X) => {
+    X.triOut(P(-hu, -hv, y0), P(-hu, hv, y0), P(-hu, 0, y1), [-ux, 0, -uz], color, G_DETAIL);
+    X.triOut(P(hu, -hv, y0), P(hu, hv, y0), P(hu, 0, y1), [ux, 0, uz], color, G_DETAIL);
+    X.quadOut(P(-hu, -hv, y0), P(hu, -hv, y0), P(hu, 0, y1), P(-hu, 0, y1), [-vx, 1, -vz], color, G_DETAIL);
+    X.quadOut(P(-hu, hv, y0), P(hu, hv, y0), P(hu, 0, y1), P(-hu, 0, y1), [vx, 1, vz], color, G_DETAIL);
+    X.quadOut(P(-hu, -hv, y0), P(hu, -hv, y0), P(hu, hv, y0), P(-hu, hv, y0), [0, -1, 0], color, G_DETAIL);
+  });
+}
+
+// --- de onderdelen -----------------------------------------------------------------------------------------------------------
+// c: { X, spec, t (lijstpand), u, open, edges, main, door, windows, depth (goot), top (nok), floorH, floorCount, roof, flat, wallHex,
+//      wallFlat, roofHex, frame, cx, cy, lvl (0, 1, 2), trace, part }
+const longOpen = (c, min) => c.open.filter((e) => e.len >= min);
+const PARTS = {
+  plint(c) {
+    const p = c.spec.plint;
+    if (!p) return;
+    const col = toneOf(p.tone, c), h = Math.min(p.h, c.depth * 0.3);
+    for (const e of longOpen(c, 1.2)) ebox(c, e, -p.out, e.len + p.out, 0, h, -0.02, p.out, col);
+  },
+  kroon(c) {
+    const k = c.spec.kroon;
+    if (!k) return;
+    const col = toneOf(k.tone, c), y1 = c.flat ? c.depth + 0.15 : c.depth - 0.02, y0 = y1 - k.h;
+    for (const e of longOpen(c, 1.2)) {
+      ebox(c, e, -k.out, e.len + k.out, y0, y1, -0.02, k.out, col);
+      // tandlijst: blokjes onder de lijst (alleen dichtbij)
+      if (k.tand && c.lvl === 0) {
+        const n = Math.floor(e.len / 0.5);
+        for (let i = 0; i < n; i++) { const s = (i + 0.5) * (e.len / n); ebox(c, e, s - 0.09, s + 0.09, y0 - 0.16, y0, -0.02, k.out * 0.6, shade(col, 0.92)); }
+      }
+    }
+    // een plat dak: een dakrand (attiek) boven de lijst, zodat het dak niet kaal ophoudt
+    if (c.flat && c.lvl === 0) for (const e of longOpen(c, 1.2)) ebox(c, e, -0.05, e.len + 0.05, y1, y1 + 0.35, -0.3, 0.05, shade(col, 0.9));
+  },
+  lisenen(c) {
+    const l = c.spec.lisenen;
+    if (!l) return;
+    const col = toneOf(l.tone, c), y0 = c.spec.plint ? Math.min(c.spec.plint.h, c.depth * 0.3) : 0, y1 = c.depth - (c.spec.kroon ? c.spec.kroon.h : 0.05);
+    if (y1 - y0 < 1.5) return;
+    for (const e of longOpen(c, 3)) {
+      const n = Math.max(1, Math.floor((e.len - 0.4) / c.bay)), bw = e.len / n;
+      for (let i = 0; i <= n; i += l.every) {
+        const s = Math.max(l.w / 2, Math.min(e.len - l.w / 2, i * bw));
+        ebox(c, e, s - l.w / 2, s + l.w / 2, y0, y1, -0.02, l.out, col);
+      }
+    }
+  },
+  banden(c) {
+    if (!c.spec.banden || c.floorCount < 2) return;
+    const col = isBrick(c.wallHex) ? shade(c.wallHex, 1.35) : shade(c.wallHex, 0.82);
+    for (const e of longOpen(c, 2.4)) for (let f = 1; f < c.floorCount; f++) ebox(c, e, -0.06, e.len + 0.06, f * c.floorH - 0.07, f * c.floorH + 0.08, -0.02, 0.07, col);
+  },
+  // de omlijsting boven en naast de ramen (de dorpel en de roeden tekent de gevelgenerator al)
+  omlijsting(c) {
+    const kind = c.spec.omlijsting;
+    if (!kind) return;
+    const col = kind === 'klassiek' ? LIGHT : kind === 'boog' ? (isBrick(c.wallHex) ? shade(c.wallHex, 0.8) : STONE) : shade(c.frame, 0.9);
+    let n = 0;
+    for (const w of c.windows) {
+      const { e, c: s, w: ww, y0, y1 } = w;
+      if (kind === 'klassiek') {
+        ebox(c, e, s - ww / 2 - 0.16, s + ww / 2 + 0.16, y1 + 0.02, y1 + 0.18, -0.02, 0.1, col);
+        ebox(c, e, s - ww / 2 - 0.22, s + ww / 2 + 0.22, y1 + 0.18, y1 + 0.26, -0.02, 0.16, col);
+      } else if (kind === 'boog') {
+        eprism(c, e, s - ww / 2 - 0.12, s + ww / 2 + 0.12, y1 + 0.02, Math.min(0.5, ww * 0.35), -0.02, 0.08, col);
+      } else {
+        ebox(c, e, s - ww / 2 - 0.12, s - ww / 2 - 0.02, y0 - 0.02, y1 + 0.1, -0.02, 0.09, col);
+        ebox(c, e, s + ww / 2 + 0.02, s + ww / 2 + 0.12, y0 - 0.02, y1 + 0.1, -0.02, 0.09, col);
+        ebox(c, e, s - ww / 2 - 0.12, s + ww / 2 + 0.12, y1, y1 + 0.1, -0.02, 0.09, col);
+      }
+    }
+  },
+  risaliet(c) {
+    const r = c.spec.risaliet, e = c.main;
+    if (!r || !e || e.len < 3) return;
+    const W = r.w >= 1 ? e.len : Math.max(2.4, Math.min(12, e.len * r.w, e.len - 0.6));
+    const sc = c.door ? Math.max(W / 2, Math.min(e.len - W / 2, c.door.c)) : e.len / 2;
+    const s0 = sc - W / 2, s1 = sc + W / 2, out = r.out, top = c.depth + (c.flat ? Math.min(r.rise, 2.5) : 0);
+    const col = c.wallFlat;
+    // het lichaam alleen als het uitsteekt; een hele voorgevel (w = 1) krijgt alleen de bekroning
+    if (out >= 0.05) {
+      ebox(c, e, s0, s1, 0, top, -0.02, out, col);
+      // ramen op het risaliet: een glasvlak per laag (dichtbij en op afstand)
+      if (c.lvl < 2) for (let f = 0; f < c.floorCount; f++) {
+        if (f === 0 && c.door && Math.abs(c.door.c - sc) < W / 2) continue;
+        const gw = Math.min(W * 0.5, 1.8), y0 = f * c.floorH + c.floorH * 0.25, y1 = Math.min(top - 0.3, f * c.floorH + c.floorH * 0.85);
+        if (y1 - y0 > 0.5) ebox(c, e, sc - gw / 2, sc + gw / 2, y0, y1, out, out + 0.03, GLASS, G_GLASS);
+      }
+    }
+    const d1 = Math.max(out, 0.1), lift = c.flat ? top : c.depth;
+    const ch = c.flat ? 0 : Math.max(0, c.top - c.depth); // onder een schuin dak reikt de bekroning tot de nok
+    if (r.crown === 'fronton') eprism(c, e, s0 - 0.1, s1 + 0.1, lift, Math.max(0.8, Math.min(W * 0.22, 3)), -0.02, d1 + 0.1, LIGHT);
+    else if (r.crown === 'topgevel') eprism(c, e, s0, s1, lift, Math.max(1.2, Math.min(ch || W * 0.45, W * 0.6, 6)), -0.02, d1, col);
+    else if (r.crown === 'trap') {
+      const steps = c.lvl === 2 ? 2 : W > 7 ? 5 : 4, H = Math.max(1.6, Math.min(ch || W * 0.6, W * 0.8, 7));
+      for (let i = 0; i < steps; i++) {
+        const inset = (W / 2) * (i / steps), y0 = lift + (H * i) / steps, y1 = lift + (H * (i + 1)) / steps;
+        ebox(c, e, s0 + inset, s1 - inset, y0, y1, -0.02, d1, col);
+        if (c.lvl === 0) ebox(c, e, s0 + inset - 0.06, s0 + inset + 0.32, y1, y1 + 0.1, -0.02, d1 + 0.06, STONE), ebox(c, e, s1 - inset - 0.32, s1 - inset + 0.06, y1, y1 + 0.1, -0.02, d1 + 0.06, STONE);
+      }
+    } else if (r.crown === 'attiek' || r.crown === 'plat') {
+      ebox(c, e, s0 - 0.05, s1 + 0.05, lift, lift + 0.6, -0.02, d1 + 0.05, shade(col, 0.95));
+      ebox(c, e, s0 - 0.12, s1 + 0.12, lift + 0.6, lift + 0.75, -0.02, d1 + 0.12, STONE);
+    }
+  },
+  entree(c) {
+    const en = c.spec.entree, e = c.door ? c.door.e : c.main;
+    if (!en || !e) return;
+    const sc = c.door ? c.door.c : e.len / 2, dw = c.door ? c.door.w : 1.2, dh = c.door ? c.door.h : 2.2;
+    const W = Math.max(dw + 0.8, Math.min(en.w, e.len - 0.4)), hw = W / 2, D = en.d;
+    if (hw < 0.5) return;
+    if (en.kind === 'portaal') {
+      const h = Math.min(c.floorH * 1.15, dh + 1.3);
+      for (const sg of [-1, 1]) ebox(c, e, sc + sg * (hw - 0.35) - 0.35, sc + sg * (hw - 0.35) + 0.35, 0, h, -0.02, D, c.wallFlat);
+      ebox(c, e, sc - hw, sc + hw, h, h + 0.4, -0.02, D, c.wallFlat);
+      eprism(c, e, sc - hw - 0.1, sc + hw + 0.1, h + 0.4, Math.min(1.4, W * 0.3), -0.02, D + 0.1, c.roofHex);
+      ebox(c, e, sc - hw - 0.1, sc + hw + 0.1, 0, 0.16, -0.02, D + 0.4, STONE);
+    } else if (en.kind === 'trap' || en.kind === 'stoep') {
+      const n = en.kind === 'trap' ? 3 : 2;
+      for (let i = 0; i < n; i++) ebox(c, e, sc - hw + i * 0.12, sc + hw - i * 0.12, i * 0.16, (i + 1) * 0.16, -0.02, D * (1 - i / n), STONE);
+      if (en.kind === 'trap') for (const sg of [-1, 1]) ebox(c, e, sc + sg * hw - 0.15, sc + sg * hw + 0.15, 0, 0.9, -0.02, D, shade(STONE, 0.92));
+    } else if (en.kind === 'luifel' || en.kind === 'kap') {
+      const y = en.kind === 'kap' ? Math.min(c.floorH * 1.1, 4.2) : Math.min(dh + 0.6, c.floorH - 0.1);
+      const col = en.kind === 'kap' ? DARK : shade(DARK, 1.3);
+      ebox(c, e, sc - hw, sc + hw, y, y + (en.kind === 'kap' ? 0.45 : 0.16), -0.02, D, col);
+      for (const sg of [-1, 1]) ebox(c, e, sc + sg * (hw - 0.2) - 0.08, sc + sg * (hw - 0.2) + 0.08, 0, y, D - 0.35, D - 0.19, METAL);
+    } else if (en.kind === 'luik') {
+      ebox(c, e, sc - hw, sc + hw, 0.05, Math.min(c.depth - 0.3, 3.2), -0.02, 0.08, shade(0x5b3a24, 1.1));
+      const yb = Math.max(c.depth - 0.5, 2.5);
+      ebox(c, e, sc - 0.15, sc + 0.15, yb, yb + 0.3, -0.02, 1.1, 0x4a3426); // takelbalk
+    }
+  },
+  kroning(c) {
+    const k = c.spec.kroning;
+    if (!k) return;
+    const room = Math.max(0, c.hmax - c.top); // wat de data boven de nok meet (een toren of spits)
+    const base = c.flat ? c.depth : c.top;
+    // de plek: voor (midden van de voorgevel, binnen de voetafdruk), hoek (de hoek van de voorgevel), midden (het midden)
+    const e = c.main;
+    let x = c.cx, z = c.cy, ux = 1, uz = 0;
+    if (e) { ux = e.tx; uz = e.ty; }
+    const S = Math.max(2.2, Math.min(9, k.size * Math.min(c.w, c.d) * 2));
+    if (e && k.pos === 'voor') { const p = wp(e, e.len / 2, 0, -S * 0.6); x = p[0]; z = p[2]; }
+    else if (e && k.pos === 'hoek') { const p = wp(e, Math.min(e.len - S * 0.6, S * 0.6), 0, -S * 0.6); x = p[0]; z = p[2]; }
+    const hs = S / 2;
+    if (k.kind === 'toren') {
+      // een echte toren alleen als de 3D BAG iets hoogs boven de nok meet; anders een dakruiter
+      if (room >= 4) {
+        const shaft = base + room * (k.spits === 'plat' ? 0.92 : 0.6);
+        obox(c, x, z, ux, uz, hs, hs, c.flat ? c.depth - 0.5 : c.depth * 0.5, shaft, c.wallFlat);
+        if (c.lvl === 0) for (const yy of [shaft - 2.4, base + (shaft - base) * 0.45]) if (yy > base) obox(c, x, z, ux, uz, hs + 0.12, hs + 0.12, yy, yy + 0.25, STONE);
+        if (c.lvl < 2) { // galmgaten
+          for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const px = x + (ux * a - uz * b) * (hs + 0.01), pz = z + (uz * a + ux * b) * (hs + 0.01);
+            obox(c, px, pz, a ? ux : -uz, a ? uz : ux, Math.min(0.5, hs * 0.3), 0.04, shaft - 2.0, shaft - 0.7, DARK);
+          }
+        }
+        const H = c.hmax - shaft;
+        if (k.spits === 'naald') frus(c, x, z, hs * 1.15, 0, shaft, shaft + Math.max(1, H), c.lvl === 2 ? 4 : 8, SLATE, Math.PI / 8);
+        else if (k.spits === 'zadel') oprism(c, x, z, ux, uz, hs + 0.1, hs + 0.1, shaft, shaft + Math.max(1, H), c.roofHex);
+        else obox(c, x, z, ux, uz, hs + 0.15, hs + 0.15, shaft, shaft + Math.max(0.4, Math.min(H, 0.6)), STONE);
+        return;
+      }
+      return PARTS.dakruiter(c, x, z, ux, uz, base);
+    }
+    if (k.kind === 'dakruiter') return PARTS.dakruiter(c, x, z, ux, uz, base);
+    if (k.kind === 'lantaarn' || k.kind === 'koepel') {
+      const r = Math.max(1, Math.min(4, S * 0.5));
+      if (k.kind === 'lantaarn' && c.flat) {
+        obox(c, c.cx, c.cy, ux, uz, r * 1.6, r, c.depth, c.depth + 1.4, GLASS, G_GLASS);
+        obox(c, c.cx, c.cy, ux, uz, r * 1.6 + 0.2, r + 0.2, c.depth + 1.4, c.depth + 1.6, METAL);
+      } else {
+        const b0 = c.flat ? c.depth : c.top - 0.5;
+        frus(c, x, z, r * 0.8, r * 0.8, b0, b0 + 1.6, c.lvl === 2 ? 6 : 8, c.wallFlat, Math.PI / 8);
+        frus(c, x, z, r * 0.95, 0.15, b0 + 1.6, b0 + 1.6 + r * 1.1, c.lvl === 2 ? 6 : 8, COPPER, Math.PI / 8);
+      }
+      return;
+    }
+    if (k.kind === 'schoorsteen') {
+      // een fabrieksschoorsteen alleen waar de data hoogte meet; anders een stevige stoomschoorsteen boven het dak
+      const H = room >= 5 ? room + (c.top - c.depth) : 3.5;
+      const p = e ? wp(e, Math.min(e.len - 1.2, 1.2), 0, -1.2) : [c.cx, 0, c.cy];
+      frus(c, p[0], p[2], 0.9, 0.6, c.flat ? c.depth : c.depth + 0.5, (c.flat ? c.depth : c.top) + H, c.lvl === 2 ? 6 : 10, 0x7a3e2c);
+      if (c.lvl < 2) frus(c, p[0], p[2], 0.72, 0.72, (c.flat ? c.depth : c.top) + H, (c.flat ? c.depth : c.top) + H + 0.4, 10, DARK);
+      return;
+    }
+    if (k.kind === 'opbouw' && c.flat) {
+      const hu = Math.max(1.5, Math.min(8, c.w * k.size)), hv = Math.max(1.5, Math.min(6, c.d * k.size));
+      obox(c, x, z, ux, uz, Math.min(hu, c.w * 0.4), Math.min(hv, c.d * 0.4), c.depth, c.depth + 2.6, CONCRETE);
+      if (c.lvl === 0) obox(c, x, z, ux, uz, Math.min(hu, c.w * 0.4) + 0.1, Math.min(hv, c.d * 0.4) + 0.1, c.depth + 2.6, c.depth + 2.8, METAL);
+      return;
+    }
+    if (k.kind === 'kap') {
+      frus(c, c.cx, c.cy, Math.min(c.w, c.d) * 0.45, Math.min(c.w, c.d) * 0.2, c.top, c.top + 2.5, 8, 0x4a3426);
+    }
+  },
+  // een dakruiter: een klein achtkant torentje op de nok of het platte dak, met een spits
+  dakruiter(c, x = c.cx, z = c.cy, ux = 1, uz = 0, base = c.flat ? c.depth : c.top) {
+    const r = Math.max(0.6, Math.min(1.4, Math.min(c.w, c.d) * 0.08)), sides = c.lvl === 2 ? 4 : 8;
+    const b0 = base - (c.flat ? 0 : 0.6);
+    obox(c, x, z, ux, uz, r * 1.1, r * 1.1, b0, b0 + 0.9, shade(c.roofHex, 0.9));
+    frus(c, x, z, r, r, b0 + 0.9, b0 + 2.3, sides, LIGHT, Math.PI / 8);
+    frus(c, x, z, r * 1.15, 0, b0 + 2.3, b0 + 3.6, sides, LEAD, Math.PI / 8);
+  },
+  schoorstenen(c) {
+    const n = c.spec.schoorstenen;
+    if (!n) return;
+    const col = isBrick(c.wallHex) ? shade(c.wallHex, 0.95) : 0x8a4a33;
+    const rf = c.roof;
+    for (let i = 0; i < n; i++) {
+      let x, z, y0, y1;
+      if (rf && !rf.flat) {
+        const a = rf.a0 + (rf.a1 - rf.a0) * (0.18 + 0.64 * (n === 1 ? 0.5 : i / (n - 1)));
+        const p = rf.R.P(a, rf.R.cMid + (c.u(20 + i) < 0.5 ? -1 : 1) * Math.min(0.9, rf.R.half * 0.3), 0);
+        x = p[0]; z = p[2]; y0 = rf.topY - 1.6; y1 = rf.topY + 0.9;
+      } else if (c.main) {
+        const p = wp(c.main, c.main.len * (0.2 + 0.6 * (n === 1 ? 0.5 : i / (n - 1))), 0, -1.0);
+        x = p[0]; z = p[2]; y0 = c.top - 0.4; y1 = c.top + 1.3;
+      } else continue;
+      obox(c, x, z, 1, 0, 0.32, 0.45, y0, y1, col);
+      if (c.lvl === 0) obox(c, x, z, 1, 0, 0.4, 0.53, y1, y1 + 0.12, STONE);
+    }
+  },
+  // regenpijpen op de hoeken en een goot langs elke open rand (een plat dak: alleen de pijpen)
+  pijpen(c) {
+    const col = c.t.year && c.t.year < 1945 ? 0x6f767b : 0x4a4e52;
+    for (const e of longOpen(c, 3)) {
+      for (const s of [0.25, e.len - 0.25]) ebox(c, e, s - 0.05, s + 0.05, 0.1, c.depth - 0.1, 0.02, 0.12, col);
+      if (!c.flat) ebox(c, e, -0.1, e.len + 0.1, c.depth - 0.18, c.depth - 0.04, 0.02, 0.18, col);
+    }
+  },
+  gevelvlak(c) {
+    const g = c.spec.gevelvlak;
+    if (!g) return;
+    if (g === 'galerij' || g === 'balkon') {
+      const e = g === 'galerij' ? longOpen(c, 6).sort((p, q) => q.len - p.len)[0] : c.main;
+      if (!e || e.len < 4 || c.floorCount < 2) return;
+      const rail = DARK, slab = 0xb9b4a8;
+      for (let f = 1; f < c.floorCount; f++) {
+        const y = f * c.floorH;
+        if (g === 'galerij') {
+          ebox(c, e, 0.2, e.len - 0.2, y - 0.05, y + 0.18, -0.02, 1.7, slab);
+          if (c.lvl === 0) ebox(c, e, 0.2, e.len - 0.2, y + 0.18, y + 1.05, 1.62, 1.7, shade(slab, 0.92));
+          else ebox(c, e, 0.2, e.len - 0.2, y + 0.18, y + 1.0, 1.6, 1.7, shade(slab, 0.92));
+        } else {
+          const nb = Math.max(1, Math.floor((e.len - 0.4) / c.bay)), bw = e.len / nb;
+          for (let i = f % 2; i < nb; i += 2) {
+            const s = (i + 0.5) * bw, hw = Math.min(1.2, bw / 2 - 0.1);
+            if (hw < 0.5) continue;
+            ebox(c, e, s - hw, s + hw, y - 0.02, y + 0.16, -0.02, 1.2, slab);
+            if (c.lvl === 0) {
+              ebox(c, e, s - hw, s + hw, y + 0.16, y + 1.05, 1.16, 1.2, rail);
+              for (const sg of [-1, 1]) ebox(c, e, s + sg * hw - (sg > 0 ? 0.04 : 0), s + sg * hw + (sg > 0 ? 0 : 0.04), y + 0.16, y + 1.05, 0.02, 1.16, rail);
+            }
+          }
+        }
+      }
+    } else if (g === 'loggia' && c.lvl === 0) {
+      for (const w of c.windows) if (w.y0 > c.floorH && Math.floor(w.c / c.bay) % 2 === 0) {
+        ebox(c, w.e, w.c - w.w / 2 - 0.35, w.c - w.w / 2 - 0.15, w.y0 - 0.4, w.y1 + 0.3, -0.02, 0.45, LIGHT);
+        ebox(c, w.e, w.c + w.w / 2 + 0.15, w.c + w.w / 2 + 0.35, w.y0 - 0.4, w.y1 + 0.3, -0.02, 0.45, LIGHT);
+      }
+    } else if (g === 'erker') {
+      const e = c.main;
+      if (!e || e.len < 5) return;
+      const cand = c.windows.filter((w) => w.e === e && w.y0 < c.floorH * 2 && w.y0 > c.floorH * 0.2 && w.w >= 0.9 && (!c.door || Math.abs(w.c - c.door.c) > 1.5));
+      for (const w of cand.slice(0, 2)) {
+        const hw = Math.min(w.w / 2 + 0.3, 1.4), out = 0.65, y0 = Math.max(0.4, w.y0 - 0.45), y1 = w.y1 + 0.25;
+        ebox(c, e, w.c - hw, w.c + hw, y0, y1, -0.02, out, c.wallFlat);
+        ebox(c, e, w.c - hw - 0.06, w.c + hw + 0.06, y1, y1 + 0.14, -0.02, out + 0.08, LIGHT);
+        if (c.lvl === 0) ebox(c, e, w.c - hw + 0.15, w.c + hw - 0.15, w.y0, w.y1, out, out + 0.03, GLASS, G_GLASS);
+      }
+    } else if (g === 'silo') {
+      const e = longOpen(c, 6).sort((p, q) => q.len - p.len)[0];
+      if (!e) return;
+      const r = Math.max(1.5, Math.min(4, c.d * 0.22)), n = Math.max(1, Math.min(8, Math.floor(e.len / (2 * r + 0.3))));
+      for (let i = 0; i < n; i++) {
+        const p = wp(e, (i + 0.5) * (e.len / n), 0, -r - 0.1);
+        frus(c, p[0], p[2], r, r, 0, c.depth, c.lvl === 2 ? 6 : 12, CONCRETE);
+      }
+    } else if (g === 'lamellen' && c.lvl === 0) {
+      for (const e of longOpen(c, 3)) {
+        const n = Math.min(60, Math.floor(e.len / 0.9));
+        for (let i = 1; i < n; i++) ebox(c, e, i * (e.len / n) - 0.04, i * (e.len / n) + 0.04, c.floorH * 0.3, c.depth - 0.4, -0.02, 0.35, METAL);
+      }
+    }
+  },
+};
+// volgorde = prioriteit; per niveau welke onderdelen meedoen
+const ORDER = [
+  ['kroning', [0, 1, 2]], ['risaliet', [0, 1, 2]], ['entree', [0, 1]], ['gevelvlak', [0, 1]], ['kroon', [0, 1]], ['plint', [0, 1]], ['schoorstenen', [0, 1]],
+  ['lisenen', [0]], ['banden', [0]], ['omlijsting', [0]], ['pijpen', [0]],
+];
+export const PART_NAMES = ORDER.map(([n]) => n);
+
+// Bouwt de drie niveaus van een lijstpand. rec: wat buildDetailGeometry vastlegde (ramen, deuren, open randen, hoofdgevel, dak);
+// t: top5000For(b); g: { edges, cx, cy, w, d, depth (goot), top (nok), hmax, flat, wallHex, roofHex, frame }; trace: [] voor de test.
+// Het plafond van een niveau bewaakt elk volume (vol): wat er niet meer bij past wordt overgeslagen, de onderdelen ervoor blijven heel.
+// Geeft { levels: [{ geo, tris }], parts, ms }.
+let TRACE = null;
+// de test zet hier een lijst neer: dan meldt elk volume van niveau 0 zijn driehoeken (gesloten schil per volume)
+export function setTop5000Trace(arr) { TRACE = arr; }
+export function buildTop5000(rec, t, g, { trace = TRACE, levels = [0, 1, 2] } = {}) {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+  const out = [], done = [];
+  const wallFlat = isBrick(g.wallHex) ? shade(g.wallHex, 0.86) : g.wallHex;
+  const door = (rec && rec.doors && rec.doors[0]) || null;
+  const main = (rec && rec.mainEdge) || null;
+  // de ramen van de hoofdgevel eerst: als het plafond bereikt wordt, houdt de straatkant zijn omlijsting
+  const windows = rec && rec.windows ? rec.windows.slice().sort((p, q) => (p.e === main ? 0 : 1) - (q.e === main ? 0 : 1)) : [];
+  for (const lvl of [0, 1, 2]) {
+    if (!levels.includes(lvl)) { out.push({ geo: null, tris: 0 }); continue; }
+    const X = scratch(lvl);
+    const c = { X, spec: t.spec, t, u: t.u, open: (rec && rec.open) || g.edges.filter((e) => !e.party && e.len >= 1.6), edges: g.edges, main, door, windows,
+      floorH: rec ? rec.floorH : g.depth, floorCount: rec ? rec.floorCount : 1, bay: (rec && rec.bay) || t.rhythm.bay, roof: rec && rec.roof,
+      depth: g.depth, top: Math.max(g.depth, g.top || g.depth), hmax: Math.max(g.hmax || 0, g.top || 0, g.depth), flat: !!g.flat, cx: g.cx, cy: g.cy, w: g.w, d: g.d,
+      wallHex: g.wallHex, wallFlat, roofHex: g.roofHex, frame: g.frame, lvl, trace: lvl === 0 ? trace : null, part: '', cap: LEVELS[lvl].max, full: false };
+    for (const [name, lv] of ORDER) {
+      if (!lv.includes(lvl)) continue;
+      const before = X.triangleCount;
+      c.part = name;
+      PARTS[name](c);
+      if (lvl === 0 && X.triangleCount > before) done.push(name);
+    }
+    out.push({ geo: X.triangleCount ? X.build() : null, tris: X.triangleCount, full: c.full });
+  }
+  return { levels: out, parts: done, ms: typeof performance !== 'undefined' ? performance.now() - t0 : 0 };
+}
+
+// voor de documentatie en de galerij
+export const TOP5000_TYPES = TYPES;
