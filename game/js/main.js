@@ -116,6 +116,7 @@ import { initParkeergarages, updateParkeergarages } from './parkeergarage.js';
 import { initHoreca, initCountryHoreca, updateHoreca, tryHorecaInteract } from './horeca.js';
 import { getHeroLook, initShops, initCountryShops, updateShops, tryShopInteract, COUNTRY_SHOP_KINDS, getShopsForRender, spawnSharedVehicle } from './shops.js';
 import { initSnackMachines, updateSnackMachines, tryMachineInteract } from './snackautomaat.js';
+import { tryParkeerpaalInteract } from './parkeerpaal.js'; // de Parkeerpaal: parkeertijd kopen (docs/ECHTE-DATA-PARKEREN.md)
 import { initOnderdelen, tryOnderdeelInteract, updateOnderdelen } from './onderdelenlive.js'; // #837: onderdelenjacht
 import { initWrakduiken, tryWrakduikInteract } from './wrakduikenlive.js'; // #839: wrakduiken
 import { tryStreekuitdaging, updateStreekuitdaging } from './streekuitdaginglive.js'; // #835: Hogelandrit
@@ -1691,6 +1692,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateCashVan(dt, world);
       tryGarageInteract(world);
       tryMachineInteract(world);
+      tryParkeerpaalInteract(world);
       tryWeaponDropInteract(world);
       tryStreetLifeInteract(world);
       tryPraatTerug(world);

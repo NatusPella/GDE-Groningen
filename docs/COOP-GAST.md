@@ -1415,3 +1415,14 @@ Doel van de eigenaar (19-12): alles samen, of ieder zijn eigen verhaal alsof je 
 - *Tests:* `scripts/storygroups_live_test.mjs` (host + 3 spelers over de echte netcode in twee groepen, J/N, filmpje alleen naar de eigen groep, pauze, verzoekBlok, tags, HUD-uur, hernummering).
 
 *Niet bekeken in beeld:* alles. In Electron met host en twee gasten controleren: de J/N-kaart en de knoppen onder Wie speelt wat, een filmpje van groep 1 terwijl groep 2 rijdt, M11 of M13 in een groep terwijl de ander overdag speelt, een hostwissel met twee lopende groepen. Niet gedaan: botsing tussen een missievoertuig van groep A en spelers van groep B (de tags en `visibility` bestaan, het verkeer- en botsingspad is niet aangepast), en de dialoogpauze per groep (dialogen pauzeren de wereld in dit spel niet; alleen filmpjes en schermen die `uiPaused` zetten).
+
+## Parkeren (#1460)
+
+- Van wie: de wereld. De plekken (`game/data/parkeren_groningen.json.gz`, `parkeren_osm.json.gz`) en de bezetting zijn data en klok: een plek is bezet als `h32(plek, speldag) < kans(soort plek, uur, weekdag, vakantie)` (`parkeerbezetting.js`). Elke speler leest dezelfde bestanden en gebruikt dezelfde klok (`world.calendar.day`, `world.dayNight.hour`), dus iedereen ziet dezelfde auto's op dezelfde plekken, met dezelfde afwijking per auto (vast per plek). Geen hostrecht: wie het spel opende simuleert de geparkeerde auto's rond elke losse groep (`world.coopFoci`), een gast tekent die.
+- Wat ziet een gast: de geparkeerde auto's van de host, ook rond zijn eigen groep. Auto's komen bij of vertrekken alleen buiten het zicht (verder dan 60 m van een speler en dan nog pas aan de rand van de tekenring); er is geen rij- of inparkeeranimatie, dus niets om te laten botsen.
+- Per speler (#429): bon, boete en betaald bedrag. De eigenaar van het voertuig betaalt uit zijn eigen geld (`v.coopBezit.slot`); de soorten bon gaan als nieuwe `verkeersboete`-soorten achteraan de lijst (`offences.js` OFFENCE_KINDS). Een gast krijgt de vaste boetes (invalideplek, laden en lossen, vergunninghouders) en betaalt het uitrijden van een garage; de naheffing voor betaald parkeren geldt voor hem nog niet, omdat hij de Parkeerpaal nog niet kan gebruiken (zijn voertuig is een kopie bij de host).
+- Instelling Parkeerbeleid (Instellingen, tabblad Spel): lokaal per speler.
+- Wegvallen en later aansluiten: niets te herstellen; plekken en bezetting staan in data en klok. Het betaalde stuk (`v.bon.betaaldTot`) staat op het voertuig.
+- Tests: `scripts/parkeerdata_test.mjs`, `scripts/parkeerbezetting_test.mjs` (twee werelden met dezelfde klok geven dezelfde auto's, geen overlap in Paddepoel), `scripts/parkeerbeleid_test.mjs` (ook een gast op een invalideplek).
+
+*Niet bekeken in beeld:* alles. In Electron met host en twee gasten controleren: dezelfde straat bij dezelfde tijd, de bon van een gast op een invalideplek, en dat de Parkeerpaal alleen voor de host werkt.

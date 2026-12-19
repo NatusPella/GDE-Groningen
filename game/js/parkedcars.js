@@ -75,6 +75,7 @@ export function spawnAllowedAt(d, { covered = false, grace = false } = {}) {
 // vaste vulling. Een auto komt alleen bij of gaat alleen weg buiten het zicht (NO_POP_R en DEPART_R), nooit voor de ogen van een speler.
 const DEPART_MIN_R = NO_POP_R * 1.5;
 const DYN_LOT_CARS_PER_CELL = 20;
+const LANDELIJK_W = 0.4;
 const REAL_CARS_PER_CELL = 40;
 const _tn = { aan: false, dag: 0, uur: 12, jsDag: 3, vakantie: false };
 let _namen = null;
@@ -281,6 +282,7 @@ function* genCell(world, st, gx, gy) {
           const off = r.width / 2 + m.wid / 2 + 0.45;
           const x = a[0] + tx * t + nx * off, y = a[1] + ty * t + ny * off;
           if (x < x0 || x >= x0 + CELL || y < y0 || y >= y0 + CELL) continue;
+          if (dyn && r.type !== 'residential' && urbanWeight(x, y) < LANDELIJK_W) continue; // buiten de bebouwde kom langs een gewone weg geen kantparkeren (wel op echte plekken en opritten)
           if (PARK.ready && (dichtbijEcht(reeel, x, y) || verbodNabij(x, y, 6))) continue; // een echte plek of een weg met parkeerverbod
           const fits = slotFits(map, r, x, y, angle, m, nx, ny);
           yield;

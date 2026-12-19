@@ -32,6 +32,7 @@ import { stationPrompt, stationSecondary } from './stationtravel.js';
 import { bushaltePrompt } from './bushalte.js';
 import { taxiRankPrompt } from './taxirank.js';
 import { machinePrompt } from './snackautomaat.js';
+import { paalPrompt } from './parkeerpaal.js';
 import { boerderijPrompt } from './boerderijwereld.js';
 import { streetLifePrompt } from './streetlife.js';
 import { weaponDropPrompt } from './weapondrops.js';
@@ -367,6 +368,8 @@ function findPrimary(world) {
   if (boer) return boer;
   const muur = machinePrompt(world);
   if (muur) return muur;
+  const paal = paalPrompt(world);
+  if (paal) return paal;
   const drop = weaponDropPrompt(world);
   if (drop) return drop;
   const straat = streetLifePrompt(world);

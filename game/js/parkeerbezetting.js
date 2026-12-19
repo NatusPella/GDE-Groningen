@@ -108,9 +108,9 @@ export const SLORDIG = {
   centrum: 0.25, kantoor: 0.2, invalide: 0.15, laad: 0.3, deelauto: 0.25, garage: 0.3, pr: 0.3, station: 0.4, taxi: 0.5, terrein: 0.5,
   schil: 0.5, woon: 0.6, oprit: 0.7, wijk: 0.6, evenement: 0.6, kiss: 0.6, laden: 0.7, dorp: 0.75, winkel: 0.85,
 };
-export const slordigheid = (klasse) => SLORDIG[klasse] ?? 0.5;
-export const HOEK_NORMAAL = [2, 6], HOEK_SCHUIN = [8, 15]; // graden
-export const ZIJ_CM = [5, 25];                              // zijwaartse afwijking, cm
+const slordigheid = (klasse) => SLORDIG[klasse] ?? 0.5;
+const HOEK_NORMAAL = [2, 6], HOEK_SCHUIN = [8, 15]; // graden
+const ZIJ_CM = [5, 25];                              // zijwaartse afwijking, cm
 export const MARGE_M = 0.12, MARGE_STREEP_M = 0.2;         // hoever de auto buiten de vakmarkering mag steken (m)
 const GRAAD = Math.PI / 180;
 

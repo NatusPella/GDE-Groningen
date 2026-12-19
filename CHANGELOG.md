@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Parkeren (#1460): alle 76.000 parkeerplekken uit echte data: de vakken, zones en automaten van de gemeente Groningen, losse plekken, parkeerterreinen en opritten uit OpenStreetMap; geparkeerde auto's staan op die plekken en niet meer op verzonnen stroken, en buiten de bebouwde kom niet langs gewone wegen; nog niet in beeld bekeken.
+- Drukte op de parkeerplekken (#1460): woonwijken staan 's nachts vol en overdag half leeg, kantoorterreinen overdag vol, winkelstraten bij openingstijden en op koopavond, de binnenstad in het weekend; auto's komen en gaan alleen buiten je zicht; alle spelers zien dezelfde auto's; nog niet in beeld bekeken.
+- Slordig parkeren (#1460): auto's staan niet allemaal recht: een kleine hoekfout, wat zijwaarts, bumper aan bumper of ruim, een enkele schuin of op de streep, slordiger bij winkels en in dorpen, netter in de binnenstad; nooit door een buurauto heen; nog niet in beeld bekeken.
+- Parkeerbeleid (#1460): betaald parkeren zoals in Groningen: tarief per zone (binnenstad 5,00, schil 4,50, rand 2,70), maximale parkeertijd en betaaltijden uit de gemeentedata. Koop tijd bij een Parkeerpaal met E; staat je auto te lang of onbetaald in een betaalzone, op een invalideplek of een laadplek, dan volgt een lage naheffing of boete (geen ster); een garage rekent bij het wegrijden af. Instelling Parkeerbeleid in Instellingen, tabblad Spel. Bon en boete per speler; een gast heeft de Parkeerpaal nog niet; nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.
