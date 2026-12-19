@@ -143,6 +143,8 @@ const BASE_DEFAULTS = {
   steerSensitivity: 1,
   invertY: false,
   cameraTerug: 'normaal', // #1616: terugdraaien van de voertuigcamera (camerarecenter.js)
+  heliCurve: 'zacht', // #1616: gevoel van de analoge heli-stick (heliaxis.js)
+  heliDood: 'normaal', // #1616: dode zone van de analoge heli-stick
   bukMode: 'houd', // #1616: bukken vasthouden of met een tik (bukken.js)
   invertPadY: false, // #1616: de rechterstick de andere kant op dan de muis (invertY geldt voor allebei)
   // eerste persoon (#833): de speelcamera op de ogen van het eigen figuur in plaats van de
@@ -244,6 +246,7 @@ const DEFAULTS = { ...BASE_DEFAULTS, ...deckDefaults(isSteamDeck()) };
 const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'padBinds', 'onlineMeedoen', 'samenZinnen', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'multiplayerConsentRemembered']);
 import { TERUG_KEUZES } from './camerarecenter.js';
 import { BUK_KEUZES } from './bukken.js';
+import { HELI_CURVES, HELI_DOOD } from './heliaxis.js';
 const SHIFT_CHOICES = ['auto', 'manual', 'clutch'];
 const ONLINE_FIGUREN = ['', 'tammo', 'anita', 'own']; // G48, zelfde lijst als multiplayerfigure.js FIGURES (plus '')
 // eigen sleutels, geen in-operator: "toString" of "constructor" uit een met de hand bewerkt bestand is geen keuze (review 22-11)
@@ -314,6 +317,8 @@ function load() {
     if (!PAD_LAYOUT_CHOICES.includes(out.padLayout)) out.padLayout = DEFAULTS.padLayout;
     if (!TERUG_KEUZES.includes(out.cameraTerug)) out.cameraTerug = DEFAULTS.cameraTerug; // #1616
     if (!BUK_KEUZES.includes(out.bukMode)) out.bukMode = DEFAULTS.bukMode; // #1616
+    if (!HELI_CURVES.includes(out.heliCurve)) out.heliCurve = DEFAULTS.heliCurve;
+    if (!Object.hasOwn(HELI_DOOD, out.heliDood)) out.heliDood = DEFAULTS.heliDood;
     if (!HINT_SOURCE_CHOICES.includes(out.hintSource)) out.hintSource = DEFAULTS.hintSource;
     if (!TOUCH_CONTROLS_CHOICES.includes(out.touchControls)) out.touchControls = DEFAULTS.touchControls;
     if (!READING_TIME_CHOICES.includes(out.readingTime)) out.readingTime = DEFAULTS.readingTime;
@@ -449,7 +454,7 @@ function notify(key) {
 // Mag deze waarde voor deze sleutel? Alleen de sleutels met een vaste keuzelijst of een bereik worden getoetst; de rest blijft zoals het was
 // (het type controleert de lader). Dezelfde lijsten als bij het laden, zodat een bestand en een aanroep niet verschillen.
 const CHOICES = {
-  subtitleContrast: SUBTITLE_CONTRASTS, colorBlind: COLOR_BLIND_MODES, padLayout: PAD_LAYOUT_CHOICES, cameraTerug: TERUG_KEUZES, bukMode: BUK_KEUZES, hintSource: HINT_SOURCE_CHOICES,
+  subtitleContrast: SUBTITLE_CONTRASTS, colorBlind: COLOR_BLIND_MODES, padLayout: PAD_LAYOUT_CHOICES, cameraTerug: TERUG_KEUZES, bukMode: BUK_KEUZES, heliCurve: HELI_CURVES, heliDood: Object.keys(HELI_DOOD), hintSource: HINT_SOURCE_CHOICES,
   touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
   vliegstand: ['volg', 'ontspannen', 'pittig'], hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS, voetbalIndeling: ['standaard', 'klassiek'],
