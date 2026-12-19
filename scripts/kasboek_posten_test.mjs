@@ -5,7 +5,7 @@
 //   node scripts/kasboek_posten_test.mjs
 import fs from 'node:fs';
 
-const FILES = ['beleidswinkel', 'beppe_binnen', 'coopbus', 'dorpsuitjes', 'geheimen', 'kermis', 'loopbaansamennet', 'muggings',
+const FILES = ['beleidswinkel', 'beppe_binnen', 'dorpsuitjes', 'geheimen', 'kermis', 'muggings',
   'pg_foodtruck', 'regiolevenrt', 'reisrit', 'reuzenrad', 'snackautomaat', 'snackketen', 'storytravel', 'streetlife'];
 // regels die geen boeking zijn: een terugzetting van het saldo of een terugbetaling van een mislukte aankoop
 const SKIP = [/computeMoneyTimeline\(\)/];
@@ -32,6 +32,13 @@ n++; if (!/noteMoney\('Reizen'\);[^\n]*\n\s*betaal\(world, prijs\)/.test(mr)) { 
 // story.js: de beloningen van het verhaal heten Missies
 const st = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
 n++; if ((st.match(/noteMoney\('Missies'\)/g) || []).length < 3) { bad++; console.log('FAIL story.js: de verhaalbeloningen boeken als Missies'); }
+
+// #1653: wat via de schrijfpoort (wallet.js) gaat, krijgt zijn post uit de redencode; die moet een eigen post hebben
+const { MONEY_REASONS } = await import('../game/js/wallet.js');
+for (const [f, reden] of [['coopbus', 'bus'], ['loopbaansamennet', 'teamBonus']]) {
+  const src = fs.readFileSync(new URL(`../game/js/${f}.js`, import.meta.url), 'utf8');
+  n++; if (!src.includes(`earnMoney(`) || !new RegExp(`earnMoney\\([^\\n]*'${reden}'`).test(src) || !MONEY_REASONS[reden]) { bad++; console.log(`FAIL ${f}.js: earnMoney met de reden ${reden} en een eigen post`); }
+}
 
 if (bad) { console.log(`kasboek_posten_test: ${bad} van ${n} FOUT`); process.exit(1); }
 console.log(`kasboek_posten_test: ${n} saldoregels met een post`);

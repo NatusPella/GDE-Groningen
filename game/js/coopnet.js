@@ -65,6 +65,7 @@ import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } fr
 import { reisHost, reisOk, maakReisPlekHaak } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval, gastGepaktBoete, missieGroep } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { noteMoney } from './finance.js';
+import { earnMoney, chargeMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 import { bekendFactor } from './gepaktinzet.js';
 import { hostOutfitShake, hostPaint, guestPaintAnswer, readPressure, setGuestPressure, guestPressureTick, WANTED_GUEST_TEXT } from './multiplayerwanted.js'; import { policeSees } from './crime.js'; import { heatFactorNow } from './reputationlive.js'; // G45: kleren, lak en politiedruk van een gast
 import { gastFlitsBoete, FLITS_TEKST } from './flitspaalrules.js'; import { omverGastGeld, OMVER_GAST_TEKST } from './omverrules.js'; import { beleidBoetekorting } from './beleidswinkel.js'; // flitspaal en omverrijden per speler (G14, #429)
@@ -2039,8 +2040,7 @@ export function handleEvent(world, body, van = 0) {
       if (!uit) return false;
       if (uit.waarschuwing) { if (world.addMessage) world.addMessage(FLITS_TEKST.waarschuwing(body.kmh, body.lim), 4); return true; }
       if (!(uit.fine > 0)) return true; // geen geld: geen boete van €0 op het scherm (zoals bij de gastheer)
-      noteMoney('Boetes');
-      world.money = Math.max(0, (world.money || 0) - uit.fine);
+      chargeMoney(world, uit.fine, 'fine'); // #1653: de schrijfpoort (wallet.js)
       if (world.addMessage) world.addMessage(FLITS_TEKST.boete(`€${uit.fine.toLocaleString('nl-NL')}`, body.kmh, body.lim), 4);
       return true;
     }
@@ -2048,9 +2048,7 @@ export function handleEvent(world, body, van = 0) {
       if (!n || n.role !== 'client') return false;
       const geld = omverGastGeld(body.geld);
       if (!geld) return false;
-      noteMoney('Rijden');
-      world.money = (world.money || 0) + geld;
-      world.coopVerdiend = (world.coopVerdiend || 0) + geld; // savegame.js zet dit in de eigen save van de gast
+      earnMoney(world, geld, 'driving'); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
       if (world.addMessage) world.addMessage(OMVER_GAST_TEKST(geld), 2);
       return true;
     }
@@ -2068,9 +2066,7 @@ export function handleEvent(world, body, van = 0) {
       n.rijbonusT = world.time;
       if (rb.kind === 'near') { for (let i = 0; i < rb.counted; i++) recordStat(world, 'nearMiss'); if (rb.geld > 0) setStatMax(world, 'nearMissReeks', rb.n); }
       if (!(rb.geld > 0)) return true;
-      noteMoney('Rijden');
-      world.money = (world.money || 0) + rb.geld;
-      world.coopVerdiend = (world.coopVerdiend || 0) + rb.geld; // savegame.js zet dit in de eigen save van de gast
+      earnMoney(world, rb.geld, 'driving'); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
       const chip = rb.kind === 'near' ? nearText(rb.geld, rb.n) : jumpText(rb.geld, rb.dist);
       try { chipPopup(chip); } catch (e) { if (world.addMessage) world.addMessage(chip, 2); } // dezelfde chip als bij wie het spel opende; zonder HUD (een test) een regel
       return true;
@@ -2200,8 +2196,7 @@ export function handleEvent(world, body, van = 0) {
       }
       let betaald = Math.min(geld, MAX_REWARD);
       if (typeof body.vak === 'string' && body.vak) betaald = Math.min(MAX_REWARD, loopbaanGast(world, betaald, body.vak, Number(body.xp))); // eigen loonfactor en eigen punten (#381)
-      world.money = (world.money || 0) + betaald;
-      world.coopVerdiend = (world.coopVerdiend || 0) + betaald; // savegame.js zet dit in de eigen save van de gast
+      earnMoney(world, betaald, 'reward', { guestSave: true }); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
       if (typeof body.job === 'string' && body.job && world.sideJobActions && world.sideJobActions.boekGastRonde) { try { world.sideJobActions.boekGastRonde(body.job.slice(0, 24), betaald, { reeks: Number(body.reeks), dienst: Number(body.dienst) }); } catch (e) { console.error(e); } } // baanniveau, rondes en naam komen in de eigen save van de gast (#1609)
       // #685: dezelfde basis en factor als de gastheer, met het eigen niveau er apart bij; de uitleg
       // van 1+1=3 staat één keer bij de eerste gedeelde beloning
@@ -2573,8 +2568,7 @@ export function boerOpenZelf(world) {
   if (!o || !(o.geld > 0)) return 0;
   const betaald = Math.min(MAX_REWARD, loopbaanGast(world, o.geld, 'landbouw', o.xp));
   if (!(betaald > 0)) return 0;
-  world.money = (world.money || 0) + betaald;
-  world.coopVerdiend = (world.coopVerdiend || 0) + betaald;
+  earnMoney(world, betaald, 'farm', { guestSave: true }); // #1653
   if (world.addMessage) world.addMessage(BOER_OPEN_TEKST(betaald), 5);
   return betaald;
 }

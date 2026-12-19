@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2257 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2258 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -273,7 +273,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | career_early.js | 122 | Vroege loopbaanstart (#1393, 29-11): boeren of voetballen kan de speler zelf al kiezen vanaf het Loket (M03), in plaats van pas bij akte 2 (T1). |
 | career_hub.js | 206 | Overzicht > Loopbanen (#1393, 29-11): per loopbaan de rang en de volgende stap, de bedrijven van de speler en wat er nu bezig is. |
 | careerbeats.js | 55 | Loopbaanmomenten (inspiratie A6 en A19): bij het begin van een loopbaan een "vraag van de dag" (Tessa of Tammo stelt een vraag over het vak, de ander antwoor... |
-| careercrewround.js | 93 | Samen bij loopbanen (#1380): de wedstrijd- en oogstkant van het gezelschap (loopbaansamen.js, loopbaansamennet.js). |
+| careercrewround.js | 91 | Samen bij loopbanen (#1380): de wedstrijd- en oogstkant van het gezelschap (loopbaansamen.js, loopbaansamennet.js). |
 | careerdebut_football.js | 161 | De invalbeurt (#1374, taak V2, bijbel 28-11 deel 02 bij 2a): de aanleiding van de voetbalcarrière als scène. |
 | careerdebut.js | 338 | De begincutscenes van twee carrières (22-11, docs/CARRIERESCENES-22-11.md): het begin van de voetbalcarrière (de eerste training bij de club van de Talentenk... |
 | careerdebutrun.js | 174 | De begincutscenes van de voetbalcarrière en van Bezit, het afspelen (22-11, docs/CARRIERESCENES-22-11.md). |
@@ -371,7 +371,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbijbaan.js | 725 | Samen spelen (#452): bijbanen samen doen. |
 | coopboot.js | 104 | Samen spelen (#434): een boot bij de gast beweegt glad. |
 | coopbronnen.js | 24 | Samen spelen (#452): wat de host een gast laat zien aan tijdelijke rekwisieten en doelen. |
-| coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
+| coopbus.js | 172 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
 | coopcheckpoint.js | 27 | Samen spelen (#448): checkpoints. |
 | coopclient.js | 181 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
 | coopcut.js | 432 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
@@ -402,7 +402,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 297 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2868 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2862 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -545,7 +545,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | eatery3d.js | 88 | De horecazaken van de wereld (game/horecazaken.json): uithangbord met de verzonnen naam, luifel, deur, ramen die 's avonds gloeien, menubord en een terras me... |
 | eaterymesh.js | 80 | De geometrie van de horecazaken als platte arrays (geen THREE, geen DOM): uithangbord met de verzonnen naam, luifel, deur, ramen, menubord en terras voor elk... |
 | echteplekken.js | 182 | De echte plekken van padelbanen en golfbanen / Pitch & Putt (#174): game/echteplekken.json, geschreven door scripts/world/echteplekken.py uit de OSM-provinci... |
-| economy.js | 209 | Shared economy numbers and formulas (docs/verhaal/nieuw/00-OVERZICHT.md: money must never be the thing that stops the story). |
+| economy.js | 205 | Shared economy numbers and formulas (docs/verhaal/nieuw/00-OVERZICHT.md: money must never be the thing that stops the story). |
 | edgeclasses.js | 96 | De ene tabel van de randen rond percelen en weilanden (#1092, docs/PERCEELRANDEN-21-11.md): randklasse -> bron in de kaartdata, geometrie, hoogte, collision ... |
 | edgefade3d.js | 44 | Zachte rand voor bomen en andere gedeelde, geïnstantieerde materialen (#1016): in een korte band vóór de tekenstraal doven de pixels uit met een schermdeur-d... |
 | edgeguard.js | 128 | The edge of the world in the game (docs/PROVINCIE-PLAN.md 2.24, issue #6): feeds the player's spot to worldedge.js, runs the turn-back scene (edgescene.js) a... |
@@ -997,11 +997,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | loopbaanbarks_data.js | 3920 | Barks per loopbaan en rang (#1389): korte zinnen die de speler mompelt na een klus, per vak (loopbaan.js VAKKEN) en niveau 1 tot en met 6, 32 per set (30 tot... |
 | loopbaanbarks.js | 65 | Barks per loopbaan en rang (#1389): na een klus mompelt de speler soms een korte zin die bij zijn vak en zijn niveau past, zodat de eindeloze loop niet herha... |
 | loopbaanhandel.js | 130 | Handel tussen spelers (#1380, deel 3; ontwerp en pure logica, nog niet aan het spel of het net gekoppeld): zaaigoed, mest, oogst en andere goederen via een e... |
-| loopbaanhandelnet.js | 195 | Handel tussen spelers over het net (#1380, deel 3): zaaigoed, mest, oogst en andere goederen van de ene speler naar de andere, met geld in twee kassen. |
+| loopbaanhandelnet.js | 194 | Handel tussen spelers over het net (#1380, deel 3): zaaigoed, mest, oogst en andere goederen van de ene speler naar de andere, met geld in twee kassen. |
 | loopbaankaarten.js | 51 | One-time in-story career cards (#846): when a story step that names a loopbaan becomes current, show a silent card with the first assignment and where to sta... |
 | loopbaanlive.js | 361 | Loopbaan (#381): de haken van het spel naar loopbaan.js. |
 | loopbaansamen.js | 163 | Samen in dezelfde club of op hetzelfde erf (#1380, docs/verhaal/bijbel-28-11/02-loopbanen.md hoofdstuk 7): de regels van een gezelschap (crew), puur: geen DO... |
-| loopbaansamennet.js | 227 | Het transport van Samen in een club of op een erf (#1380): regels staan in loopbaansamen.js (puur). |
+| loopbaansamennet.js | 225 | Het transport van Samen in een club of op een erf (#1380): regels staan in loopbaansamen.js (puur). |
 | loopbaanui.js | 553 | Loopbaan (#381): het onderdeel Loopbanen van het pauzemenu. |
 | losbudget.js | 13 | #653: elke politie-eenheid deed elke 0,25 s een lijncontrole: bij 6-10 eenheden honderden grid-queries per seconde, precies tijdens een achtervolging. |
 | lowhealth.js | 77 | Badly hurt (under a quarter of the health): the edges go red, the colours drain, the screen pulses with a heartbeat you can hear, and walking slows. |
@@ -2175,6 +2175,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | wachtkring.js | 12 | De wachtkring die nu staat (#963): hooguit één, die van de huidige missiestap (wachtprops.js zet en wist hem). |
 | wachtprops.js | 276 | #963: wachten in een cirkel is geen leeg wachten meer. |
 | waitstep.js | 76 | Wachtstappen met uitleg (bugmelding eigenaar 29-11: "als je moet wachten tot het donker is kun je niks anders, maar zit je wel half in een missie; je moet ei... |
+| wallet.js | 97 | The one write port for world.money (#1653). |
 | wallpath.js | 33 | Bullets, thrown things and the aim assist all ask where a line first meets a building; a leaf so they need not import combat.js for it (import cycle, #108). |
 | wandeling.js | 182 | Wandeling Winsum (the Pieterpad at Winsum): an activity that does NOT take over the player. |
 | wandelrules.js | 78 | Wandeling Winsum (minigames batch 3, Pieterpad/Winsum): the rules of a walk along stamp posts (pure, no DOM, no THREE; node-tested in scripts/minigames3_test... |
