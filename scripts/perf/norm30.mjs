@@ -4,6 +4,7 @@
 // pop-in check (scripts/qa/popin.mjs) on the same stand and writes the verdict (scripts/perf/norm30_rules.mjs).
 //   node scripts/perf/norm30.mjs --out=<map> [--stand=vlot] [--profielen=referentie,zwak] [--zonder-popin] [--popin-json=<pad>]
 //        [--kandidaten] (meet de kandidaten van standaardStand op het referentieprofiel tot er één groen is) [--game-dir=<map>]
+//        [--regelaar] (adaptieve kwaliteitsregeling aan, voor het freeze-oordeel zoals de speler het krijgt; gebruik een eigen --out)
 //        [--slot=<lockbestand>] [--wacht=30] [--stil=<min>] [--config=<pad>]
 //   node scripts/perf/norm30.mjs --rapport --out=<map>    (alleen het oordeel opnieuw uit de bewaarde runs)
 //   node scripts/perf/norm30.mjs --dry-run [...]          (het meetplan, zonder Electron)
@@ -32,8 +33,9 @@ const presetOf = (settings) => Object.entries(settings).map(([k, v]) => `${k}:${
  * The measuring plan (pure): per profile the run name, the throttle, the GPU factor, the environment and the Electron arguments; and the
  * pop-in run. The dry run prints it and the test checks it.
  */
-export function plan(cfg, { stand = cfg.standaardStand.voorlopig, profiles = Object.keys(cfg.profielen), popin = true, out = '.scr/norm30' } = {}) {
-  const settings = candidateSettings(cfg, stand);
+export function plan(cfg, { stand = cfg.standaardStand.voorlopig, profiles = Object.keys(cfg.profielen), popin = true, out = '.scr/norm30', regelaar = false } = {}) {
+  const settings = { ...candidateSettings(cfg, stand) };
+  if (regelaar) settings.autoResolution = true; // de adaptieve regelaar (qualitygovernor.js) aan: meet wat de speler echt krijgt
   if (!settings) throw new Error(`onbekende stand ${stand}`);
   const floors = meetsFloors(settings, cfg.kijkafstand.ondergrens);
   const only = [...cfg.routes, ...(cfg.informatief || [])].join(',');
@@ -104,7 +106,7 @@ async function main() {
   const withPopin = !flag('zonder-popin');
 
   if (flag('dry-run')) {
-    for (const s of stands) console.log(JSON.stringify(plan(cfg, { stand: s, profiles, popin: withPopin, out }), null, 1));
+    for (const s of stands) console.log(JSON.stringify(plan(cfg, { stand: s, profiles, popin: withPopin, out, regelaar: flag('regelaar') }), null, 1));
     return 0;
   }
   fs.mkdirSync(out, { recursive: true });
@@ -115,7 +117,7 @@ async function main() {
   const results = [];
   const verdicts = {};
   for (const stand of stands) {
-    const p = plan(cfg, { stand, profiles, popin: withPopin, out });
+    const p = plan(cfg, { stand, profiles, popin: withPopin, out, regelaar: flag('regelaar') });
     if (!p.floors.ok) console.log(`let op: stand ${stand} haalt de kijkafstanden niet (${p.floors.short.join('; ')})`);
     if (!flag('rapport')) {
       if (Number(arg('stil', 0)) > 0) {
