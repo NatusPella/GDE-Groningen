@@ -69,6 +69,7 @@ import { klusloon, medalBonus } from './economy.js';
 import { metGroepsbonus, bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js';
 import { maakGroepInvoer } from './groepinvoer.js'; // de toetsen van een gast in zijn eigen opdracht: per beeld, de rest gaat terug naar de gast (#1560)
 import { maakMissielus, zetGroep, actieveGroepen, tik as tikMissielus } from './missielus.js'; // #492: de missielus per groep
+import { tagEntity, missionHour } from './storygroupslive.js'; // #1708: NPC's, voertuigen en de klok van een missie horen bij een groep
 import { openGroepKeten, sluitGroepKeten, groepKeten, groepKetens, isGroepSleutel, groepIdVanSleutel } from './missiegroepen.js'; // #492: de keten van een gastgroep
 import { startStunt, updateStunt, stopStunt, stuntStatus } from './stuntavond.js';
 import { armStuntHud } from './stunthud.js';
@@ -1458,7 +1459,7 @@ function spawnMissionCar(world, def) {
   car.road = null;
   car.speed = 0;
   car.missionCar = true;
-  return car;
+  return tagEntity(world, car, chainKey(world), groepSlots.get(chainKey(world)));
 }
 
 // a boat pose is usable when the hull is on water, at least 1.5 m clear of
@@ -1482,6 +1483,7 @@ function spawnStoryBoat(world, def) {
   const boat = new Vehicle(b.x, b.y, b.angle, { ...BOAT_KINDS[b.kind || 'rubberboot'] });
   boat.isBoat = true;
   boat.missionCar = true;
+  tagEntity(worldRef, boat, chainKey(worldRef), groepSlots.get(chainKey(worldRef))); // de groep van deze missie (storygroupslive.js)
   // the quay in the data is a guess of a few metres: the nearest pose with the whole hull on water and free water ahead
   const map = world.map;
   if (map && boatDryPoints(map, boat, boat.x, boat.y, boat.angle) > 0) {
@@ -1591,7 +1593,7 @@ function startMission(world, def) {
   // F3c (#1485): een nachtmissie (def.night: het uur) begint in het donker. Is het nog licht, dan springt de klok vooruit naar dat uur,
   // zoals de scènes van M11 (clockTo) en de split van M16 dat doen; is het al donker, dan blijft de klok staan. Overdag is altijd vóór
   // het uur van dezelfde nacht, dus de klok gaat nooit terug.
-  if (def.night != null && typeof world.clock === 'number' && !isNight(world)) { world.clock = def.night; world.klokGezet = true; refreshDayNight(world); }
+  if (def.night != null && typeof world.clock === 'number' && !isNight(world)) { if (missionHour(world, def.night, chainKey(world), groepSlots.get(chainKey(world)))) { world.clock = def.night; world.klokGezet = true; } refreshDayNight(world); }
   if (def.solo) {
     // the companion stays where the mission starts (H16: Tammo with the klomp)
     const p0 = hoofdspeler(world);
@@ -3014,7 +3016,7 @@ function warpPlayer(world, spec) {
     c.x = t.x + 1.6; c.y = t.y + 0.6; c.vx = 0; c.vy = 0; c.water = null; c.swimming = false;
   }
   warpGasten(world, t); // de gasten van de sessie gaan mee (groepwarp.js)
-  if (spec.clock != null && typeof world.clock === 'number') { world.clock = spec.clock; world.klokGezet = true; }
+  if (spec.clock != null && typeof world.clock === 'number' && missionHour(world, spec.clock, chainKey(world), groepSlots.get(chainKey(world)))) { world.clock = spec.clock; world.klokGezet = true; }
 }
 
 // --- M10: a limo on your tail (goto stage `pursuer`) -------------------------------
@@ -3878,7 +3880,7 @@ function updateStages(dt, world, def) {
         // #962: een scène die de plek van een timingbalk heeft ingenomen geeft de goede tag zelf (er valt niets meer te missen)
         if (st.tagGood) (chainState().tags = chainState().tags || new Set()).add(st.tagGood);
         // the hour of the scene (M11: dusk, then night on the sandbank), set before the shot is made
-        if (st.clockTo != null && typeof world.clock === 'number') { world.clock = st.clockTo; world.klokGezet = true; }
+        if (st.clockTo != null && typeof world.clock === 'number' && missionHour(world, st.clockTo, chainKey(world), groepSlots.get(chainKey(world)))) { world.clock = st.clockTo; world.klokGezet = true; }
         if (!playStageScene(world, st, S)) { if (st.big) world.addMessage(st.big, 4); if (st.warp) warpPlayer(world, st.warp); nextStage(world, def); }
       } else if (!isCinematicActive('mission-scene')) { if (st.warp) warpPlayer(world, st.warp); nextStage(world, def); }
       break;

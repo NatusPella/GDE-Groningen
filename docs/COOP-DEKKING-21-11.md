@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 69 systemen: 63 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 70 systemen: 64 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -126,6 +126,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Nitro Bruis: lef wordt snelheid | per speler | Een gast drukt zijn eigen Shift; zijn lichaam bij de host rijdt door dezelfde driveVehicle-stap, dus de boost werkt zonder nieuw bericht. De balk is van het voertuig en wie erin rijdt. | Geen: er wordt niets bewaard of betaald. | De balk verdwijnt met het voertuig; niets te herstellen. | nee | `nitro_test` | OK |
 | Stoplichtsprint: drag op de handbak | wedstrijd | Twee spelers rijden naast elkaar elk in de eigen auto en handbak; iedereen mag starten (Meedoen? J of N). Een gast ziet lichten, rivaal en uitslag. | Prijzengeld per plek in ieders eigen geld, record per speler. | Wie wegvalt verliest op forfait; niets blijvend verloren. De bedrading met de wedstrijdlaag is nog niet gedaan. | nee | `stoplichtsprint_test` | **deels**, middel, #1155 |
 | Zomeravondreeks: ladder van races met tune-eisen en prijzengeld | wedstrijd | Per speler: eis met het eigen voertuig, ladder en voortgang per speler; iedereen mag een trede starten via Meedoen?. | Prijzengeld per plek in ieders eigen geld; herhalen betaalt alleen het verschil. | Wie wegvalt telt niet mee; niets blijvend verloren. Routes en bedrading ontbreken nog. | nee | `zomeravondreeks_test` | **deels**, middel, #1155 |
+| **Verhaal** | | | | | | | |
+| Parallelle verhalen en groepen | gedeeld, gesynct | De standaard is één groep (alles zoals voorheen); elke speler kan Samen met ... (uitnodiging met J of N) of Mijn eigen verhaal kiezen in Spelers (Tab, pauzemenu, wachtkamer). Het register (vgroepen, versieveld) gaat naar iedereen; filmpjes en het paneel van de host gaan alleen naar de eigen groep, de wereld loopt door voor de anderen, een opdracht van een andere groep blokkeert niemand (verzoekBlok), NPC's en voertuigen dragen groep en run, een missieklok is een groepsuur in de HUD. | Per speler en groep (#429): wie bij de stap hoorde en nog lid is; eigen voortgang blijft van de speler (geparkeerd als hij zich bij een andere groep voegt). | Wie wegvalt houdt zijn plek in de groep; de groep speelt door. Hostwissel: het register zit in de momentopname en wordt op naam hernummerd; een lege lijst opdrachtgroepen na de wissel wist niets (MISSION_GRACE_S). Splitsen midden in een missie geeft de vertrekker een eigen run; een losgemaakte groep keert na de opdracht terug. | nee | `storygroups_test`, `storygroups_live_test`, `samenoverzicht_test` | OK |
 
 ### Gaten
 

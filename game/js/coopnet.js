@@ -117,6 +117,8 @@ import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './comba
 import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
 import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
 import { devWarn } from './devwarn.js';
+import { hostTick as groepenHostTick, hostMessage as groepenHostMessage, readEvent as groepenLees, hostNet, uitnodigingTik as groepenUitnodigingTik, meldAntwoord as groepenMeldAntwoord } from './storygroupsnet.js'; // parallelle verhalen (#1708)
+import { recipientsFor as groepOntvangers, sendTo as groepStuur, allTogether as groepAllesSamen } from './groupscene.js'; // een filmpje of dialoog is van de groep (#1710)
 import { wisVoertuigVoorspelling } from './multiplayervoorspel.js';
 
 // (#684) De positieve "samen kan"-kaart naast de eerste "Meedoen?" is HUD-werk (samenplan.js →
@@ -313,7 +315,7 @@ function endCoop(world) {
   if (world.coop) { delete world.coop.leash; }
   if (world.coop) { world.coop.remote = false; world.coop.remoteInput = null; world.coop.fixedChars = false; if (world.coop.prevLocal !== undefined) { world.coop.local = world.coop.prevLocal; world.coop.prevLocal = undefined; } }
   world.players = null; world.coopPartner = null; world.coopPartners = []; world.coopRoster = null; world.coopFigures = {}; world.coopHost = null; world.coopExtra = null; world.coopHostMissie = null; world.coopCam = null; world.coopScene = null;
-  world.coopGroep = null; world.coopMissie = null; world.coopMissieAnder = null; world.coopGroepen = null; // de opdrachtstand per groep (#452)
+  world.coopGroep = null; world.coopMissie = null; world.coopMissieAnder = null; world.coopGroepen = null; world.verhaalGroepen = null; world.verhaalNodig = null; world.vgRenummer = null; // de opdrachtstand per groep (#452); de parallelle verhalen (#1708)
   world.coopVrijLopen = false; world.coopUitnodiging = null; world.coopMeedoenNee = false; world.coopMeedoenJa = null; // (#429)
   world.coopFoci = null; world.coopFociInfo = null; // spelers uit elkaar (#429)
   world.coopPvp = null; world.coopPvpSchade = null; world.coopPvpMeld = null; // (#447)
@@ -406,7 +408,7 @@ export function startHost(world, info, opts = {}) {
       if (world.coopNet) { bezigVoorNieuwe(world, world.coopNet, slot); passiefVoorNieuwe(world, world.coopNet, slot); }
       const we = weerEvent(world.weatherState); if (we) hub.announce(we, slot); // het weer van de gastheer (#364)
       hub.announce({ k: 'hek', aan: gateOn() }, slot); // is het spel nog niet begonnen? dan wacht de nieuwe speler in de wachtkamer
-      if (world.coopNet && world.coopNet.sceneNu && !sceneLeeg(world.coopNet.sceneNu)) hub.announce({ k: 'scene', ...world.coopNet.sceneNu }, slot); // wie midden in een filmpje aansluit, hoort het meteen
+      if (world.coopNet && world.coopNet.sceneNu && !sceneLeeg(world.coopNet.sceneNu) && (!world.verhaalGroepen || !world.verhaalGroepen.of || world.verhaalGroepen.of[slot] == null || world.verhaalGroepen.of[slot] === world.verhaalGroepen.of[0])) hub.announce({ k: 'scene', ...world.coopNet.sceneNu }, slot); // wie midden in een filmpje aansluit, hoort het meteen
       if (slot >= 1) { // elke gast is een eigen figuur, ook plek 1 (#502); zonder speler geeft de server de startplek (#450)
         const f = ensureFigure(world, slot, char, avatar);
         if (koploos) { const p = startPlek(world, slot); f.x = p.x; f.y = p.y; }
@@ -1433,6 +1435,7 @@ export function tickCoopNet(world, dt) {
   if (world.coopWissel) wisselTik(world, dt); // het spel overdragen (#439): ook als de sessie even weg is
   const n = world.coopNet; if (!n) return;
   zetPvpVertraging(world);
+  if (world.verhaalNodig && !world.paused) groepenUitnodigingTik(world, dt, (id) => jnAntwoord(world, id)); // Samen met ...: J of N, geen antwoord is nee (#1708)
   if (world.coopPings) {
     tickPings(world.coopPings, now(world));
     // Een baken is voor de anderen (#367): in een sessie van één zonder gasten is er niemand om het te zien,
@@ -1585,6 +1588,7 @@ export function tickCoopNet(world, dt) {
   stapMetgezelInPauze(world, dt);
   n.tKlok += dt; n.tHash += dt; n.tWeer += dt;
   if (n.tKlok >= KLOK_EVERY) { n.tKlok = 0; n.hub.announce(klokEvent(world)); }
+  try { groepenHostTick(world, hostNet(world, (s) => gastNaam(world, s)), Number.isFinite(world.time) ? world.time : 0, groepLijst(n.groepen).map((g) => ({ id: g.id, label: g.label, index: g.index, deelnemers: g.deelnemers, leider: g.leider }))); } catch (e) { devWarn('coopnet', e); } // wie met wie speelt (storygroups.js): het knooppunt houdt een kopie en stuurt wijzigingen
   if (n.tWeer >= WEER_EVERY) { n.tWeer = 0; const we = weerEvent(world.weatherState); if (we) n.hub.announce(we); }
   if (n.tHash >= HASH_EVERY) { n.tHash = 0; n.hub.announce(hashEvent(++n.hashN, hostView(world, n.info, n.hub.roster))); }
   n.tScene += dt;
@@ -1603,7 +1607,8 @@ export function tickCoopNet(world, dt) {
     // op nul (coopnet.js:1105) en kon hij niet meer lopen — precies wat de net-testbank liet
     // zien (filmpje 231 van 284 samples). Bij een mislukte zending proberen we het de volgende
     // ronde opnieuw, net als bij de andere betrouwbare berichten.
-    if (!r.event || n.hub.announce(r.event)) n.sceneNu = r.huidig;
+    const naarGroep = r.event ? groepOntvangers(world.verhaalGroepen, 0, [0, ...n.hub.roster.spelers.filter((p) => p.slot !== 0 && p.verbinding !== 'lost').map((p) => p.slot)]) : null; // het filmpje of paneel van de host: alleen zijn groep (#1710)
+    if (!r.event || groepStuur((b, s) => n.hub.announce(b, s), r.event, naarGroep)) n.sceneNu = r.huidig;
   }
   meldVoertuig(world, n); // de gastheer stapt in: Tessa leest hoe ze meerijdt (#388)
   // Wat de host speelt, voor de gasten (#452). De leider van de groep gaat mee (#492), dus eerst werkt de groep bij: die stand is
@@ -1922,6 +1927,23 @@ export function handleEvent(world, body, van = 0) {
       const was = !!(world.coopScene && world.coopScene.filmpje);
       world.coopScene = sceneLeeg(sc) ? null : sc;
       if (sc.filmpje && !was && world.addMessage && world.coopCutBezig == null) world.addMessage(filmpjeTekst(openerNaam(world.coopRoster, true)), 4);
+      return true;
+    }
+    case 'vgvraag': { // #1708: "Samen met ..." of "Mijn eigen verhaal" van een speler; geen hostrecht, de host voert alleen uit
+      if (!n || n.role !== 'host' || van < 1) return false;
+      return groepenHostMessage(world, hostNet(world, (s) => gastNaam(world, s)), body, van, Number.isFinite(world.time) ? world.time : 0);
+    }
+    case 'vgroepen': { // het register van de verhaalgroepen van het knooppunt (storygroups.js); een oudere client kent dit bericht niet
+      if (!n || n.role !== 'client') return false;
+      return groepenLees(world, body);
+    }
+    case 'vgnodigklaar': { // je uitnodiging is beantwoord (of verlopen)
+      if (!n || n.role !== 'client') return false;
+      groepenMeldAntwoord(world, body); return true;
+    }
+    case 'vgnodig': { // iemand nodigt je uit om samen te spelen (J of N, geen antwoord is nee); de weergave haakt hier aan
+      if (!n || n.role !== 'client' || !Number.isInteger(body.van)) return false;
+      world.verhaalNodig = { van: body.van, naam: String(body.naam || '').slice(0, 40), sec: Math.max(1, Math.min(60, Number(body.sec) || 20)), t: Number.isFinite(world.time) ? world.time : 0 };
       return true;
     }
     case 'cutdeel': { // een gast start een scène (13-12): de host speelt hem ook en geeft hem door aan de andere gasten
@@ -2739,7 +2761,15 @@ export function genoegSpelers(world, min = 2) {
 // het hulpaanbod (coopgroep.js zachtePauze). Een filmpje dat iedereen ziet (world.uiHard) en het wachtscherm pauzeren wel voor iedereen.
 export function coopWereldDoorloop(world, menuOpen = true) {
   if (!world || !world.paused || world.coopHold || world.coopRole !== 'host' || !genoegSpelers(world, 2)) return false;
+  if (world.uiPaused && groepPauzeLokaal(world)) return true; // #1710: het filmpje is van de groep van de host; de andere groepen spelen door
   return !!((menuOpen && !world.uiPaused) || zachtAlleen(world));
+}
+// Pauzeert de host door een filmpje of scherm van zijn eigen groep terwijl er spelers buiten die groep zijn? Dan loopt de wereld voor hen door (alleen de eigen invoer en weergave staan stil).
+export function groepPauzeLokaal(world) {
+  const reg = world && world.verhaalGroepen, n = world && world.coopNet;
+  if (!reg || !n || n.role !== 'host' || !n.hub) return false;
+  const verbonden = [0, ...n.hub.roster.spelers.filter((p) => p.slot !== 0 && p.verbinding !== 'lost').map((p) => p.slot)];
+  return !groepAllesSamen(reg, verbonden);
 }
 
 // De host geeft een ping van een gast door aan de andere gasten, met alleen de bekende velden en niet sneller dan de ping-afkoeling per afzender (review 22-11, N2).

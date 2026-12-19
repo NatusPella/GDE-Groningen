@@ -4,6 +4,7 @@
 // Grondregel: tot de nieuwe host zegt dat zijn hub draait (`hw-draait`) blijft de oude host host. Elke fout, time-out of annulering ervoor
 // laat de oude sessie ongemoeid. Docs en ontwerp: issue #439. De koppeling met de wereld en het netwerk staat in coophostwisselnet.js.
 import { checkHandshake } from './net/protocol.js';
+import { restore as leesGroepen, snapshot as groepenSnapshot } from './storygroups.js'; // #1710: de verhaalgroepen reizen mee, zodat elk verhaal ongestoord doorgaat
 
 export const MOMENTOPNAME_V = 1;
 export const STUK = 800;            // tekens per stuk: ook met veel aanhalingstekens blijft het bericht onder MAX_JSON (2048) van de codec
@@ -68,6 +69,7 @@ export function maakMomentopname(inv = {}) {
       } : null,
       boer: v.boer == null || v.boer === '' ? null : tekst(String(v.boer), 40), // een machine van de boerderij: het uid in die boerderij (G4, coophostwisselwereld.js)
     })),
+    groepen: (() => { const r = inv.groepen ? leesGroepen(inv.groepen) : null; return r ? groepenSnapshot(r) : null; })(), // de parallelle verhalen (storygroups.js): null bij een oude host of zonder groepen, dan speelt iedereen zijn eigen verhaal
     boer: maakBoerStand(inv.boer), // de stand van de boerderij (rig en werktuigen), null bij een oude gastheer of zonder boerderij in de wereld
   };
 }

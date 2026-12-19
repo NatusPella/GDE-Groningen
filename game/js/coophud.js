@@ -9,6 +9,7 @@ import { sendKey } from './input.js';
 import { glyphHtml } from './keycap.js';
 import { updateSamenHints } from './contexthints.js';
 import { KICK_TEKST } from './multiplayerkick.js';
+import { uitnodigingKaart } from './samenoverzicht.js';
 
 let fadeEl = null;
 
@@ -25,7 +26,7 @@ export function fadeFlash(richting = 'in') {
 }
 
 // Elke frame vanuit main.js, alleen als er een sessie is: de lijst met spelers zolang Tab wordt ingedrukt.
-export function updatePartnerChip(world) { updateSpelersOverlay(world); updatePhrasesRadial(world); updateMeedoenChip(world); updateStemKaart(world); updateWachtKaart(world); updateSamenHints(world); }
+export function updatePartnerChip(world) { updateSpelersOverlay(world); updatePhrasesRadial(world); updateMeedoenChip(world); updateStemKaart(world); updateUitnodigingKaart(world); updateWachtKaart(world); updateSamenHints(world); }
 
 // "Meedoen?" blijft in beeld tot de gast antwoordt of de opdracht voorbij is: geen antwoord is nee (#452)
 let meedoenEl = null;
@@ -71,6 +72,39 @@ function updateMeedoenChip(world) {
   const balk = meedoenEl.querySelector('.cp-meedoen-tijd b');
   if (balk) balk.style.width = Math.max(0, Math.min(100, (Number(u.rest) / MEEDOEN_WACHT) * 100)) + '%';
   meedoenEl.style.display = ''; // het blad (samenspelen.css) bepaalt de weergave
+}
+
+// "Samen met ...": een uitnodiging van een medespeler om in zijn groep te spelen (storygroupsnet.js); J of N, geen antwoord is nee. Dezelfde kaart als Meedoen?
+let nodigEl = null;
+function updateUitnodigingKaart(world) {
+  if (typeof document === 'undefined') return;
+  const k = uitnodigingKaart(world && world.verhaalNodig);
+  if (!k) { if (nodigEl) nodigEl.style.display = 'none'; return; }
+  if (!nodigEl) {
+    nodigEl = document.createElement('div');
+    nodigEl.className = 'cp-meedoen cp-meedoen--vraag';
+    nodigEl.setAttribute('role', 'status');
+    nodigEl.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-k]'); if (!b) return; b.blur(); sendKey('keydown', b.dataset.k, 'touch'); sendKey('keyup', b.dataset.k, 'touch'); });
+    document.body.appendChild(nodigEl);
+  }
+  const sig = k.tekst;
+  if (nodigEl.dataset.sig !== sig) {
+    nodigEl.dataset.sig = sig; nodigEl.textContent = '';
+    const kop = document.createElement('div'); kop.className = 'cp-meedoen-kop'; kop.textContent = k.titel; nodigEl.appendChild(kop);
+    const t = document.createElement('span'); t.className = 'cp-meedoen-tekst'; t.textContent = k.tekst; nodigEl.appendChild(t);
+    const x = document.createElement('span'); x.className = 'cp-meedoen-uitleg'; x.textContent = k.uitleg; nodigEl.appendChild(x);
+    const b = document.createElement('div'); b.className = 'cp-meedoen-tijd'; b.setAttribute('aria-hidden', 'true'); b.appendChild(document.createElement('b')); nodigEl.appendChild(b);
+    const rij = document.createElement('div'); rij.className = 'cp-meedoen-knoppen';
+    for (const kn of k.knoppen) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ds-z-knop cp-meedoen-knop' + (kn.toets === 'n' ? ' ds-z-knop--secundair' : ''); bt.dataset.k = kn.toets;
+      const toets = document.createElement('span'); toets.className = 'ds-z-knop__toets'; toets.setAttribute('aria-hidden', 'true'); toets.innerHTML = glyphHtml(kn.letter);
+      bt.append(toets, ' ' + kn.label); bt.setAttribute('aria-keyshortcuts', kn.letter); rij.appendChild(bt);
+    }
+    nodigEl.appendChild(rij);
+  }
+  const balk = nodigEl.querySelector('.cp-meedoen-tijd b');
+  if (balk) balk.style.width = Math.max(0, Math.min(100, (k.rest / k.sec) * 100)) + '%';
+  nodigEl.style.display = '';
 }
 
 // Samen kiezen (ontwerp 24-11): een gezamenlijke keuze (slapen, de tijd, laden, cheats, stoppen) als dezelfde kaart bij iedereen: wie het voorstelde, een aftelbalk en Ja (J) en Nee (N).

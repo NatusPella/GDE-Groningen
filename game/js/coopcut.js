@@ -1,5 +1,7 @@
 import { hoofdspeler } from './players.js';
 import { deelSceneBekend } from './cutregister.js';
+import { recipientsFor, startScene, endScene } from './groupscene.js';
+import { groupIdOf } from './storygroups.js'; // #1710: een scene gaat alleen naar de groep van wie hem speelt
 // Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. De gastheer speelt een
 // scène (playScript in cutscenehost.js) en stuurt de scène zelf mee als data (de beschrijving, de regels, het anker en
 // de titelkaart); de gast speelt precies dezelfde scène op zijn eigen scherm, in zijn eigen wereld. Of de scène voor iedereen
@@ -210,6 +212,22 @@ export function cutsceneKlaar(w, scène, nu = Date.now()) {
   return false;
 }
 
+// ---- scènes per groep (#1710)
+// Met parallelle verhalen (world.verhaalGroepen, storygroups.js) gaat een scène alleen naar de leden van de groep van wie hem speelt, en pauzeert alleen hen.
+// Zonder register, of als alle spelers in één groep zitten, is het gedrag gelijk aan het oude: naar iedereen.
+export function cutOntvangers(w, n, van, behalve = null) {
+  const reg = w && w.verhaalGroepen;
+  if (!reg || !n || !n.hub || !n.hub.roster) return null;
+  const verbonden = [0, ...n.hub.roster.spelers.filter((p) => p.slot !== 0 && p.verbinding !== 'lost').map((p) => p.slot)];
+  return recipientsFor(reg, van, verbonden, behalve);
+}
+function stuurScene(n, body, ontvangers) {
+  if (!ontvangers) return n.hub.announce(body);
+  let ok = true;
+  for (const s of ontvangers) if (s !== 0) ok = n.hub.announce(body, s) && ok; // de host speelt zelf lokaal
+  return ok;
+}
+
 // ---- de gastheer: een scène begint / eindigt
 let teller = 0;
 export function cutHostId() { return ++teller; }
@@ -231,7 +249,9 @@ export function cutHostStart(w, id, pakket) {
   }
   n.cutNu = id; n.cutTikAt = null; n.cutLaatsteT = null;
   w.coopCutRol = cutsceneScene({ rol }, hoofdspeler(w) || {}, pakket && pakket.def); // de gastheer speelt de hoofdrol lokaal zelf (#455)
-  let ok = true; for (const s of stukken) ok = n.hub.announce(s) && ok;
+  n.cutOntvangers = cutOntvangers(w, n, 0); // de groep van de speler die dit filmpje speelt (null = iedereen)
+  if (w.verhaalGroepen && groupIdOf(w.verhaalGroepen, 0)) startScene(w.verhaalGroepen, groupIdOf(w.verhaalGroepen, 0), { id, kind: 'cutscene' }, Number.isFinite(w.time) ? w.time : 0, { replace: true }); // het filmpje is van de groep (verzoekBlok, de klok en het wegvallen)
+  let ok = true; for (const s of stukken) ok = stuurScene(n, s, n.cutOntvangers) && ok;
   cutSpoor(w, 'host-start', id, stukken.length, ok);
   return ok;
 }
@@ -241,14 +261,16 @@ export function cutHostTik(w, id, t, nu = Date.now()) {
   const stil = n.cutLaatsteT === t; n.cutLaatsteT = t; // dezelfde tijd als het vorige beeld: de gastheer staat stil (pauzemenu)
   if (n.cutTikAt != null && nu - n.cutTikAt < CUT_TIK * 1000) return false;
   n.cutTikAt = nu;
-  return n.hub.announce(cutTijd(id, t, stil));
+  return stuurScene(n, cutTijd(id, t, stil), n.cutOntvangers || null);
 }
 export function cutHostEnd(w, id, overgeslagen) {
   const n = w && w.coopNet;
   if (!n || n.role !== 'host' || !n.hub || n.cutNu !== id) return false;
   n.cutNu = null; w.coopCutRol = null;
+  if (w.verhaalGroepen && groupIdOf(w.verhaalGroepen, 0)) endScene(w.verhaalGroepen, groupIdOf(w.verhaalGroepen, 0), id);
   cutSpoor(w, 'host-einde', id, !!overgeslagen);
-  return n.hub.announce(cutEinde(id, overgeslagen));
+  const naar = n.cutOntvangers || null; n.cutOntvangers = null;
+  return stuurScene(n, cutEinde(id, overgeslagen), naar);
 }
 
 // ---- de gast: tempo van de scène (elk beeld, vanuit playScript)
@@ -409,7 +431,7 @@ export function cutDeelDoorgeven(w, body, van) {
   if (!Number.isInteger(body.n) || !Number.isInteger(body.i) || typeof body.d !== 'string' || body.n < 1 || body.n > CUT_MAX_CHUNKS || body.i < 0 || body.i >= body.n || body.d.length > CUT_CHUNK) return null;
   if (!deelToegestaan(w, n, van, body.id)) return null; // een nieuwe scène van dezelfde speler hoogstens elke CUT_DEEL_PAUZE seconden
   const stuk = { k: 'cut', id: body.id, n: body.n, i: body.i, d: body.d, van };
-  n.hub.announce(stuk);
+  stuurScene(n, stuk, cutOntvangers(w, n, van, van)); // alleen de groep van de afzender (zonder hem), of iedereen zonder groepen
   const v = n.cutDeelVerzamelaar || (n.cutDeelVerzamelaar = nieuwCutVerzamelaar());
   return v.voegToe(stuk); // het hele pakket zodra het compleet is, anders null
 }

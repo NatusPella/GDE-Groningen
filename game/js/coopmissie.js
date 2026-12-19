@@ -17,6 +17,7 @@ import { playerBusy, gastSideJob, hostEigenBezig } from './busy.js';
 import { wantedVan } from './coopgezocht.js';
 import { standVan, antwoord as meedoenAntwoord, erfHost } from './coopmeedoen.js';
 import { jnAntwoord } from './jnvraag.js';
+import { groupOf as groepVanVerhaal } from './storygroups.js'; // #1710: een opdracht van een andere groep blokkeert niemand
 export const MAX_GROEPEN = 8;  // meer gelijktijdige opdrachten dan dit kent het spel niet (zoals FOCI_MAX bij de foci)
 const ID_MAX = 48, LABEL_MAX = 80, STAP_MAX = 90, MAX_DOELEN = 12;
 
@@ -199,7 +200,12 @@ export function verzoekBlok(world, van = 0) {
   if (wedstrijdLoopt(world)) return MISSIE_TEKST.wedstrijd;
   // Parallelle verhalen (#1460): een gast start zijn eigen opdracht naast die van een ander. De opdracht, het filmpje, de bijbaan en het terugzetten van de
   // gastheer gaan hem niet aan (verhaal en voortgang zijn per speler of groep, de gastheer is alleen het netwerk); alleen zijn eigen groep houdt hem tegen.
-  if (van >= 1) return groepVan(world.coopGroepen, van) ? MISSIE_TEKST.bezig : null;
+  if (van >= 1) {
+    if (groepVan(world.coopGroepen, van)) return MISSIE_TEKST.bezig;
+    // #1710: alleen de eigen verhaalgroep van de vrager houdt hem tegen (een lopende missie of een filmpje van zijn groep), nooit die van een ander
+    const vg = world.verhaalGroepen ? groepVanVerhaal(world.verhaalGroepen, van) : null;
+    return vg && vg.scene ? MISSIE_TEKST.filmpje : null;
+  }
   if (playerBusy(world, ['cinematic']).busy) return MISSIE_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return MISSIE_TEKST.bezig;
   if (playerBusy(world, ['sideJob']).busy || gastSideJob(world)) return MISSIE_TEKST.bijbaan;

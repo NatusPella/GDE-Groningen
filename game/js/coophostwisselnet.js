@@ -12,6 +12,8 @@ import { hoofdspeler } from './players.js';
 // coopnet.js geeft zijn functies door met zetCoopNet (een vaste import terug maakte een kring met coopnet.js)
 let N = {};
 export function zetCoopNet(api) { N = api; }
+import { snapshot as groepenSnapshot } from './storygroups.js';
+import { adoptSnapshot } from './storygroupsnet.js';
 import { jnAntwoord } from './jnvraag.js';
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
@@ -82,6 +84,7 @@ export function verzamelMomentopname(world, d = {}) {
     scène: n.cutNu != null ? { id: n.cutNu, soort: 'script', t: 0 } : null,
     opdracht: o, spelers, kapot: d.leesKapot ? d.leesKapot(world) : [], voertuigen,
     boer: d.leesBoer ? d.leesBoer(world) : null,
+    groepen: world.verhaalGroepen ? groepenSnapshot(world.verhaalGroepen) : null, // de parallelle verhalen reizen mee (#1710): elk verhaal gaat ongestoord door
   });
 }
 
@@ -99,6 +102,7 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
   const eigen = opt.slot > 0 ? m.spelers.find((s) => s.slot === opt.slot) : null;
   world.wanted = eigen ? eigen.wanted | 0 : m.wanted.niveau;
   if (world.police) world.police.heat = eigen ? 0 : (m.wanted.hitte || 0);
+  if (m.groepen) adoptSnapshot(world, m.groepen, { spelers: m.spelers, nieuweHost: opt.slot > 0 ? opt.slot : null, nu: Number.isFinite(world.time) ? world.time : 0 }); // de verhaalgroepen blijven zoals ze waren; hostTick ruimt wie niet meer in de lijst staat op
   const erf = world.coopOverdracht = { opdracht: m.opdracht, kapot: m.kapot, voertuigen: m.voertuigen, spelers: m.spelers, zaad: m.zaad };
   // de plek waar het spel stond: de nieuwe host komt daar (bij een overname op zijn eigen plek in de lijst), de anderen volgen via de band.
   // Een lopende opdracht zet hem zelf bij haar start (zetOpdracht), dus dan geen tweede verplaatsing. Wordt een gast host, dan blijft hij
