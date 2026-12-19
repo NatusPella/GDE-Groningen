@@ -1030,6 +1030,8 @@
     "scripts/coopbestuur_test.mjs",
     "scripts/multiplayerballon_test.mjs",
     "scripts/coopmeerijden_test.mjs",
+    "scripts/coopmeerijden_gastbestuurder_test.mjs",
+    "scripts/coopgast_uitstappen_test.mjs",
     "scripts/coopboot_test.mjs",
     "scripts/coopvoertuigen_test.mjs",
     "scripts/radiogroup_test.mjs",

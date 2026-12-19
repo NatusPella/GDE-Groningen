@@ -1110,7 +1110,9 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 - Een tweede E van een gast binnen 1,5 s plus de rondgang na de eigen instap telt als dezelfde druk (vertraging): de gast blijft zitten. Daarna stapt een gast gewoon uit met E.
 - Een sprong van het voertuig neemt elke meerijder mee (`stepFigures`).
 - Het loon van een passagiersbaan gaat naar wie bij het afzetten in het voertuig zit (`loonSlots`, per speler, #429).
-- Tests: `scripts/coopmeerijsprong_test.mjs` en de testbank-suite samenbaan (fixture `scripts/coop/fixtures/samenbaan.json.gz`).
+- Meerijden kan in het voertuig van de gastheer en in elk voertuig dat een gast zelf bestuurt (`meerijdVoertuigen` in `coopnet.js`, #1560): een tweede gast kiest met E het dichtstbijzijnde voertuig met plek. Stapt de bestuurder uit, valt hij weg of gaat het voertuig kapot, dan staat de meerijder ook weer buiten (`stepFigures`). De gastheer zelf kan nog niet bij een gast meerijden (zijn lichaam is de speler van dit apparaat); dat staat als open punt bij #1560.
+- E van een gast die in een voertuig zit is altijd uitstappen: `missieGastE` en `wedGastE` kijken naar `world.coopInVoertuig` (een gast heeft geen `inVehicle`, #1560), zodat het afstappen van een fiets bij een startpunt geen verhaalstart of filmpje geeft.
+- Tests: `scripts/coopmeerijden_gastbestuurder_test.mjs`, `scripts/coopgast_uitstappen_test.mjs`, `scripts/coopmeerijsprong_test.mjs` en de testbank-suite samenbaan (fixture `scripts/coop/fixtures/samenbaan.json.gz`).
 
 ### Dubbele druk bij vertraging (F3w, #1460)
 
