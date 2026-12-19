@@ -104,6 +104,29 @@ for (const e of REG.STEDEN_ENTRIES) {
   const { stedenLandmarks } = await import('../game/js/landmarks/herosteden_markers.js');
   ok(stedenLandmarks().length >= 10 && stedenLandmarks().every((l) => Number.isFinite(l.x) && Number.isFinite(l.y) && l.name), 'kaartpunten: de opvallende gebouwen als bezienswaardigheid', String(stedenLandmarks().length));
 }
+{ // de haak in de gebouwenbouw: een naamloos pand op de plek wordt een HeroLOD (zoals de stadshero's), en de laag bouwt het met een nepcamera
+  const THREE = await import('three');
+  const MB = await import('../game/js/models3d_buildings.js');
+  const Lay = await import('../game/js/landmarks/herolayer3d.js');
+  const wb = (q) => { const xs = q.pts.map((p) => p[0]), ys = q.pts.map((p) => p[1]); return { ...q, parts: [], bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; };
+  const cam = new THREE.PerspectiveCamera();
+  for (const slug of ['maarshorst', 'veenschouwburg', 'ziekenhuisstadskanaal']) {
+    const e = REG.STEDEN_ENTRIES.find((x) => x.steden.slug === slug), d = e.steden;
+    const b = wb({ type: 'apartments', h: 8, pts: d.ring.concat([d.ring[0]]) });
+    ok(MB.ownBuildingModel(b) === true, `${slug}: gebouwenbouw: eigen model (geen fade-patch op de gedeelde materialen)`);
+    const g = MB.buildBuildingMesh(b), hero = g && g.children.find((c) => c.type === 'HeroLOD');
+    ok(!!hero && hero.entry.id === e.id, `${slug}: gebouwenbouw: een naamloos pand op de plek is een HeroLOD`);
+    ok(MB.buildBuildingMesh(b).children.some((c) => c === hero), `${slug}: een herbouw geeft hetzelfde object terug`);
+    if (!hero) continue;
+    hero.updateMatrixWorld(true);
+    const run = async (x, z, n) => { cam.position.set(x, 30, z); cam.updateMatrixWorld(true); for (let i = 0; i < n; i++) { hero.update(cam); await new Promise((r) => setTimeout(r, 6)); } };
+    await run(d.x + 6000, d.y, 3); ok(hero.shown === 3, `${slug}: ver weg het verre niveau`, String(hero.shown));
+    for (let k = 0; k < 8 && hero.shown !== 1; k++) await run(d.x + 250, d.y, 40); ok(hero.shown === 1, `${slug}: op 250 m het massaniveau`, String(hero.shown));
+    for (let k = 0; k < 8 && hero.shown !== 0; k++) await run(d.x + 40, d.y, 60); ok(hero.shown === 0, `${slug}: op 40 m het heroniveau`, String(hero.shown));
+    await run(d.x + 6000, d.y, 10); ok(!hero.geo[0], `${slug}: ver weg is het heroniveau losgelaten`);
+  }
+  console.log('census:', JSON.stringify(Lay.heroCensus()));
+}
 { // een kit uit landmarkkits.json op een hero-steden gebouw wordt weggelaten (geen tweede model op dezelfde plek)
   const { stedenCoversKit } = await import('../game/js/landmarks/herosteden_registry.js');
   const kits = JSON.parse((await import('node:fs')).readFileSync(new URL('../game/landmarkkits.json', import.meta.url), 'utf8')).items;
