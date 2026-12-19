@@ -4,7 +4,7 @@
 // Tests: scripts/echtedienst_test.mjs.
 //
 // Samen spelen: de tijd komt uit de gedeelde speelklok (world.clock) en de speldag (world.coopDag bij een gast, anders de kalender); iedere speler
-// rekent met hetzelfde bestand, dus dezelfde bussen en tijden zonder extra bericht. Alleen de host zet bussen neer (de wereld is van de host); de
+// rekent met hetzelfde bestand, dus dezelfde bussen en tijden zonder extra bericht. De bussen staan in de wereld die één simulatie draait; de
 // gasten zien ze via de snapshot, zoals voorheen.
 import { weekdayOf } from './calendar.js';
 import { wgsToWorld } from './rdnew.js';

@@ -108,7 +108,7 @@ function groundAt(map, x, y) {
 }
 
 function speeldagVan(w) {
-  if (w.coopRole === 'client' && Number.isInteger(w.coopDag)) return w.coopDag;
+  if (Number.isInteger(w.coopDag)) return w.coopDag; // de dag van de gezamenlijke klok, zoals evenementenact.js
   try { return Number(calendarToday(w)) || 0; } catch (e) { return 0; }
 }
 

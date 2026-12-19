@@ -36,8 +36,9 @@ t('player.js en heliflight.js lezen de lock via startLocked, niet als losse tijd
     assert.doesNotMatch(bron.replace(/\/\/.*$/gm, ''), /startLockUntil\s*>\s*(world|w)\.time/, f);
   }
 });
+// regatta.js telt sinds #1636 af met een vrije aanloop (te vroeg over de lijn kost seconden, zeilwedstrijd.js): niemand staat stil, dus geen startlock
 t('elke wedstrijd die aftelt geeft zijn deelnemers door', () => {
-  for (const f of ['ringrace.js', 'regatta.js', 'pg_bruggenrace.js', 'pg_skutsje.js', 'heliringwedstrijd.js', 'missions.js']) {
+  for (const f of ['ringrace.js', 'pg_bruggenrace.js', 'pg_skutsje.js', 'heliringwedstrijd.js', 'missions.js']) {
     const bron = fs.readFileSync(new URL('../../game/js/' + f, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(bron, /startLockUntil\s*=\s*(?!0\s*;)[^\s;]/, f + ' zet nog een losse wereldlock');
     assert.match(bron, /holdStartLock\(/, f);

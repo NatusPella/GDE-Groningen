@@ -9,7 +9,7 @@ let n = 0;
 const t = (naam, f) => { f(); n++; };
 
 t('het wachtscherm hangt aan een .cp-overlay', () => {
-  assert.match(bron('coopoverlay.js'), /class="gm cp-overlay"/);
+  assert.match(bron('coopoverlay.js'), /class="gm [^"]*cp-overlay"/);
   assert.match(bron('coophold.js'), /mountOverlay\(/);
   assert.doesNotMatch(bron('coophold.js'), /coop-hold/, 'coophold.js gebruikt de klasse .coop-hold niet: de CSS moet de .cp-overlay raken');
 });
