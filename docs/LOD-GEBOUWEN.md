@@ -1,4 +1,4 @@
-# Gebouwen: vier LOD-niveaus (19-12, #1460)
+# Gebouwen: vier LOD-niveaus (19-12, #1751, #1460)
 
 > Naslag bij `game/js/lodregistry.js` (soort `building`), `game/js/farlod.js`, `game/js/workers/farmesh.js` (`buildingLevels`) en
 > `game/js/buildingfade.js`. Dekking van de andere modelsoorten: [LOD-DEKKING-19-12.md](LOD-DEKKING-19-12.md). Het centrale
