@@ -137,7 +137,7 @@ t('#1719 (Electron i1): de verbinding sterft na de overdracht (ICE failed); hers
 t('pauze-zonder-houder bij Stoppen: wie de wereld stilzet wordt per beeld bewaard (pausedScreens) en de invariantcontrole gebruikt die lijst; het wachtscherm van de host kan een aanbod doen (addGuest)', () => {
   const rd = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   const main = rd('game/js/main.js');
-  assert.ok(/world\.pausedScreens = world\.schermenOpen\(\);\s*[^\n]*\n\s*world\.paused = /.test(main), 'pausedScreens wordt gezet vlak vóór world.paused');
+  assert.ok(/world\.pausedScreens = pausedBy\(world, world\.schermenOpen\(\)\);\s*[^\n]*\n\s*world\.paused = /.test(main), 'pausedScreens wordt gezet vlak vóór world.paused');
   assert.ok(/\.\.\.\(world\.pausedScreens \|\| \{\}\)/.test(main), 'de invariantcontrole kent pausedScreens');
   assert.ok(/addGuest: \(tr\) => addGuest\(world, tr\)/.test(rd('game/js/coophold.js')), 'het wachtscherm van de host heeft addGuest');
   assert.ok(/heraanbod/.test(rd('game/js/lobbyui.js')) && /heraanbod/.test(rd('game/js/multiplayerprelobbyui.js')));
