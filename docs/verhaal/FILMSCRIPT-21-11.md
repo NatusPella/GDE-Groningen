@@ -113,6 +113,15 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - laadperron bij Bouwpakhuis, drie dozen op het dak.
   - praat: Tessa, Tammo
 
+**Sequentie N3: Soep bij Beppe** (activiteit; speler-protagonist Tammo)
+
+- **N3** BUITEN – STAD, BEPPE'S HUIS AAN DE WESTRAND – DAG · Soep bij Beppe · cutscene of gespeeld in de missie
+  - Naamkaart: BEPPE bij haar eerste regel.
+  - praat: Beppe, Tammo, Tessa
+
+**Sequentie h1x-verken: De polder rond Beppe** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie h1x-bakkie: De tweede ronde van het bakkie** (activiteit; speler-protagonist Tammo)
 
 - **h1x-bakkie** BUITEN – STAD, DE VISMARKT – MIDDAG · De tweede ronde van het bakkie · cutscene of gespeeld in de missie
@@ -129,15 +138,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - praat: Sjabbe, Tammo, Tessa
 
 **Sequentie h1x-kopieer: Drie kopieerklussen** (activiteit; speler-protagonist Tammo)
-
-
-**Sequentie N3: Soep bij Beppe** (activiteit; speler-protagonist Tammo)
-
-- **N3** BUITEN – STAD, BEPPE'S HUIS AAN DE WESTRAND – DAG · Soep bij Beppe · cutscene of gespeeld in de missie
-  - Naamkaart: BEPPE bij haar eerste regel.
-  - praat: Beppe, Tammo, Tessa
-
-**Sequentie h1x-verken: De polder rond Beppe** (activiteit; speler-protagonist Tammo)
 
 
 **Sequentie W1: Half drie** (activiteit; speler-protagonist Tammo)
@@ -961,6 +961,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - late middag, gouden licht door de bomen. Langs een houtwal bij Niekerk staat een houten bankje. Een naamkaart toont Hennie Zwiers, dorpsdichter. Op het bankje zit Hennie in een linnen jasje met een notitieboekje op zijn 
   - praat: Hennie Zwiers, Tessa, Tammo
 
+**Sequentie h7w-voortuin: De voortuinen van Haren** (activiteit; speler-protagonist Tammo)
+
+- **h7w-voortuin** BUITEN – GORECHT, HAREN, EEN LAAN MET VOORTUINEN – OCHTEND · De voortuinen van Haren · cutscene of gespeeld in de missie
+  - ochtend, zon over keurige hagen. In een laan in Haren staat Wietske Doornbos op de stoep, in een linnen jurk met een zonnehoed, een klembord en een gouden pen. Een naamkaart toont Wietske Doornbos, Voortuinencommissie Ha
+  - praat: Wietske Doornbos, Tessa, Tammo
+
+**Sequentie h7w-carnaval: Zomercarnaval in Grijpskerk** (activiteit; speler-protagonist Tammo)
+
+- **h7w-carnaval** BUITEN – WESTERKWARTIER, GRIJPSKERK, HET DORPSPLEIN – MIDDAG · Zomercarnaval in Grijpskerk · cutscene of gespeeld in de missie
+  - middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Kinderen in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen in
+  - praat: Gosse Hoiting, Tessa, Tammo
+
 **Sequentie d7x-wassink: De laatste bus voor mevrouw Wassink** (activiteit; speler-protagonist Tammo)
 
 - **d7x-wassink** BINNEN – HOGELAND, WINSUM, DE BUSHALTE – MIDDAG · De laatste bus voor mevrouw Wassink · cutscene of gespeeld in de missie
@@ -1514,6 +1526,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - de avond van de thuiswedstrijd. Bij de spelerstunnel van de Euroborg staan Hilbrand van de krant en een steward met een lijst. Tessa heeft haar sporttas om; Tammo draagt de jassen en een krat flessen water.
   - praat: Hilbrand, Tessa, Tammo
 
+**Sequentie h10s-straatkrant: De Straatkrant van de Oosterparkwijk** (activiteit; speler-protagonist Tammo)
+
+- **h10s-straatkrant** BUITEN – STAD, OOSTERPARKWIJK, EEN TAFELTJE OP DE STOEP – OCHTEND · De Straatkrant van de Oosterparkwijk · cutscene of gespeeld in de missie
+  - late ochtend, zon op de stoep. In een straat in de Oosterparkwijk staat een klaptafel met twee koppen koffie en een stapel gekopieerde krantjes onder een steen. Een naamkaart toont Ria Mollema, de Straatkrant. Ria zit er
+  - praat: Ria Mollema, Tessa, Tammo
+
+**Sequentie h10s-beiaard: Een emmertje aan de Martinitoren** (activiteit; speler-protagonist Tammo)
+
+- **h10s-beiaard** BUITEN – STAD, DE GROTE MARKT, AAN DE VOET VAN DE TOREN – DAG · Een emmertje aan de Martinitoren · cutscene of gespeeld in de missie
+  - even voor twaalf uur. Aan de voet van de Martinitoren hangt een emmertje aan een lang touw dat tot boven in de toren loopt; het tikt zachtjes tegen de stenen. Een naamkaart toont Sieger Huizinga, beiaardier. Sieger is ee
+  - praat: Sieger Huizinga, Tessa, Tammo
+
 **Sequentie h10-bestelling: De eerste bestelling** (activiteit; speler-protagonist Tammo)
 
 - **h10-bestelling** BUITEN – STAD, PADDEPOEL, VOOR HET PORTIEK – OCHTEND · De eerste bestelling · cutscene of gespeeld in de missie
@@ -2058,6 +2082,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M26.18** BUITEN – STAD, GROTE MARKT – DAG · Ontzet, net als in 1672: de standplaats · cutscene of gespeeld in de missie
   - de uitslag, de hele Markt luistert. Berend leest de jury voor, Oma Trijntje en Mem staan naast elkaar, Jelle houdt zijn zonnebril in zijn hand.
   - praat: Berend Bos, Oma Trijntje, Tessa, Mem Terpstra, Jelle Terpstra
+- **M26.19** BUITEN – STAD, GROTE MARKT – MIDDAG · Ontzet, net als in 1672: het feest met de bus en de scooter · cutscene of gespeeld in de missie
+  - later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, kinderen met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haa
+  - praat: Edzo, Tessa, Geesje
+- **M26.20** BUITEN – STAD, GROTE MARKT – DAG · Ontzet, net als in 1672: het feest met de trekker en de duiven · cutscene of gespeeld in de missie
+  - bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie kinderen die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een 
+  - praat: Tinus, Tammo, Duivenmelker Bert
 - **M26.7** BUITEN – STAD, ACHTER DE KRAAM – DAG · Ontzet, net als in 1672: Kus! · cutscene of gespeeld in de missie
   - het lawaai van de markt. Tammo en Tessa achter de frituur, zij met een bakje, hij met een schort. Iemand uit het publiek roept iets.
   - praat: Rikus, Kind in het publiek, Tessa, Tammo
@@ -2221,8 +2251,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 76 | 147 | 45 | 37 | 47 | 21 |
-| Tammo | 76 | 142 | 45 | 36 | 39 | 23 |
+| Tessa | 76 | 151 | 45 | 37 | 48 | 21 |
+| Tammo | 76 | 146 | 45 | 36 | 40 | 23 |
 | Jelle Terpstra | 6 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 5 | 1 |  | 15 | 12 | 8 |
@@ -2231,19 +2261,19 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Durk | 1 | 2 | 6 | 4 | 4 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 11 |  |
 | Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
+| Geesje |  | 8 |  | 1 | 4 | 3 |
 | Sjabbe | 8 |  | 1 | 1 | 4 | 1 |
-| Geesje |  | 8 |  | 1 | 3 | 3 |
 | Albert Teuben |  | 11 |  |  |  | 4 |
 | Eppo Rozema |  | 12 |  |  |  | 3 |
 | Henk | 4 |  |  | 3 | 5 |  |
 | Tante Aaltje |  | 10 |  |  | 2 |  |
 | Willemien |  |  |  |  |  | 12 |
 | Meneer Veldkamp | 6 | 3 |  |  | 1 | 1 |
+| Edzo |  |  |  | 4 | 5 | 2 |
+| Tinus |  |  |  | 2 | 7 | 2 |
+| Duivenmelker Bert | 3 |  |  |  | 6 | 1 |
 | Hilbrand |  | 9 |  |  |  | 1 |
 | Annemarie |  | 10 |  |  |  |  |
-| Edzo |  |  |  | 4 | 4 | 2 |
-| Tinus |  |  |  | 2 | 6 | 2 |
-| Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Beppe | 3 | 3 |  | 1 | 1 |  |
 | Loketbediende | 6 | 1 |  |  |  |  |
@@ -2305,6 +2335,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Jikke Mulderij |  | 1 |  |  |  |  |
 | Hielke Wijbenga |  | 1 |  |  |  |  |
 | Hennie Zwiers |  | 1 |  |  |  |  |
+| Wietske Doornbos |  | 1 |  |  |  |  |
+| Gosse Hoiting |  | 1 |  |  |  |  |
 | Kustwachter |  | 1 |  |  |  |  |
 | Rotor Roelf |  |  | 1 |  |  |  |
 | Daan |  |  | 1 |  |  |  |
@@ -2313,6 +2345,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Egbert |  |  | 1 |  |  |  |
 | Aukje Dijkema |  | 1 |  |  |  |  |
 | Okke Bakker |  | 1 |  |  |  |  |
+| Ria Mollema |  | 1 |  |  |  |  |
+| Sieger Huizinga |  | 1 |  |  |  |  |
 | Student |  |  | 1 |  |  |  |
 | Kermisexploitant |  |  | 1 |  |  |  |
 | Stien |  |  |  | 1 |  |  |
