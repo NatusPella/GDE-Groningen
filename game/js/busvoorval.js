@@ -5,7 +5,7 @@
 export const VOORVAL_KANS = 0.35;
 export const VOORVALLEN = Object.freeze([
   { id: 'tas', tekst: 'Een jongen laat zijn rugzak in het gangpad staan. Iemand zet hem netjes op de bank.', soort: 'sfeer' },
-  { id: 'ijs', tekst: 'Achterin deelt een meisje haar ijsje met haar kleine broertje. Het ijsje is niet helemaal eerlijk verdeeld.', soort: 'sfeer' },
+  { id: 'ijsje', tekst: 'Achterin deelt een meisje haar ijsje met haar kleine broertje. Het ijsje is niet helemaal eerlijk verdeeld.', soort: 'sfeer' },
   { id: 'fiets', tekst: 'Een man wil zijn fiets mee de bus in. De chauffeur kijkt. De man kijkt terug. De fiets blijft buiten.', soort: 'sfeer' },
   { id: 'ventilator', tekst: 'Iemand zet het raampje open voor wat koelte. Het is zomer, het helpt een beetje.', soort: 'sfeer' },
   { id: 'telefoon', tekst: 'Een dame belt haar zus, op de speaker. De hele bus weet nu wie er zaterdag komt eten.', soort: 'sfeer' },

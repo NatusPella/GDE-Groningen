@@ -6,6 +6,7 @@ import { reducedMotion } from './motion.js';
 import { moeBeeld } from './freighthud.js';
 
 const KAART_ZICHTBAAR_S = 9;
+const RAND_MAX = 0.85;
 let kaart = null, kaartT = 0, rand = null;
 
 const doc = () => (typeof document !== 'undefined' ? document : null);
@@ -16,15 +17,15 @@ export function toonRitkaartje(k, titel = 'Ritkaartje') {
   if (!d || !k || !Array.isArray(k.rijen) || !k.rijen.length) return false;
   if (!kaart) {
     kaart = d.createElement('div');
-    kaart.className = 'vracht-kaartje';
+    kaart.className = 'vracht-kaartje ds-z-kaart';
     kaart.setAttribute('role', 'status');
-    kaart.style.cssText = 'position:fixed;top:92px;right:16px;z-index:20;max-width:300px;padding:10px 14px;border-radius:10px;'
-      + 'background:rgba(24,28,32,0.86);color:#f2efe6;font:14px/1.45 system-ui,sans-serif;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,0.35);transition:opacity .4s;';
+    // de kaart, de kleuren en de letter komen uit het designsysteem (.ds-z-kaart); hier alleen de plek op het scherm
+    kaart.style.cssText = 'position:fixed;top:92px;right:16px;z-index:20;max-width:300px;gap:var(--ds-s-1);pointer-events:none;';
     d.body.appendChild(kaart);
   }
   kaart.textContent = '';
   const kop = d.createElement('div');
-  kop.style.cssText = 'font-weight:700;margin-bottom:4px;color:#e8c547;';
+  kop.className = 'ds-z-tussenkop';
   kop.textContent = titel;
   kaart.appendChild(kop);
   for (const r of k.rijen) {
@@ -55,11 +56,11 @@ export function tikVrachtschermen(dt, f, t = 0) {
     rand.className = 'vracht-moe';
     rand.setAttribute('aria-hidden', 'true');
     rand.style.cssText = 'position:fixed;inset:0;pointer-events:none;display:none;opacity:0;'
-      + 'background:radial-gradient(ellipse at center, rgba(8,12,24,0) 38%, rgba(8,12,24,0.85) 100%);';
+      + 'background:radial-gradient(ellipse at center, transparent 38%, var(--ds-c-glas) 100%);'; // ds3-uitzondering: de vermoeidheidsrand is een beeldeffect over de wereld (vignet), geen UI-vlak
     const canvas = d.getElementById('game3d');
     if (canvas) canvas.after(rand); else d.body.appendChild(rand);
   }
-  const s = b.opaciteit.toFixed(2);
+  const s = (b.opaciteit * RAND_MAX).toFixed(2); // de rand was op zijn donkerst 85 % dekkend; de tokenkleur is vol, de opaciteit schaalt mee
   if (rand.style.opacity !== s) { rand.style.opacity = s; rand.style.display = b.opaciteit > 0 ? '' : 'none'; }
 }
 
