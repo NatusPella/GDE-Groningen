@@ -50,6 +50,7 @@ export const VOERTUIGEN = {
   heli: { klasse: 'lucht', spawn: [beheer('police.js', 'policeHeli')], winkel: ['wiekenwubbo'], tuning: 'lucht', cutscene: true },
   // --- uitzonderingen: niet te koop of te verzamelen, met reden ---
   plane: { klasse: 'attractie', spawn: [beheer('planeflight.js', 'PLANE_MODEL')], winkel: [], tuning: null, cutscene: false, uitzondering: 'Het vliegtuig is een rondvlucht-attractie (planeflight.js), geen bezit' },
+  glider: { klasse: 'attractie', spawn: [beheer('planeflight.js', 'GLIDER_MODEL')], winkel: [], tuning: null, cutscene: false, uitzondering: 'Het zweefvliegtuig Wolkje is een attractie van de zweefclub (planeflight.js, glider.js), geen bezit' },
   maaidorser: { klasse: 'attractie', spawn: [beheer('boerderijwereld.js', 'MACHINE_MODELLEN')], winkel: [], tuning: null, cutscene: false, uitzondering: 'De Korenwolf maaidorser koop of huur je bij de boerderij (machines.js, Boerderij > Machines), niet in de voertuigwinkel; hij heeft geen tuning' },
   laadmachine: { klasse: 'attractie', spawn: [beheer('boerderijwereld.js', 'MACHINE_MODELLEN')], winkel: [], tuning: null, cutscene: false, uitzondering: 'De Laadkabouter koop of huur je bij de boerderij (machines.js, Boerderij > Machines), niet in de voertuigwinkel; hij heeft geen tuning' },
   bietenrooier: { klasse: 'attractie', spawn: [beheer('vehicle.js', 'BIETENROOIER_MODEL')], winkel: [], tuning: null, cutscene: false, uitzondering: 'De Bietenbeer B6 is een machine van de boerderij (#1373 B6): alleen het model; catalogus, cabine en zitplaats volgen' },
@@ -89,6 +90,7 @@ const COOP_AFWIJKING = {
   escort: { bestuur: 'nee' },
   heli: { bestuur: 'gast', passagiers: 1 },
   plane: { bestuur: 'gast', passagiers: 1 },
+  glider: { bestuur: 'gast', passagiers: 0 },
   train: { bestuur: 'nee', passagiers: 6 },
   kart: { bestuur: 'nee', stoelen: 1, passagiers: 0 },
   horse: { bestuur: 'nee', stoelen: 1, passagiers: 0 },
