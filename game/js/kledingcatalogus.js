@@ -63,7 +63,7 @@ FL('witte_instappers', 'Witte instappers', 42, 'wit creme', 'Wit, licht en altij
 FL('slipons', 'Slip-ons', 30, 'wit zwart marine creme', 'Zonder veters, snel erin en eruit', { type: 'sneaker', soleH: 0.016 }, H('uni', [0.7, 0.4, 0.15]));
 // met hakken: hakhoogte in cm (0/2/4/6/9/12), de schil buigt om de bal; dichte schoenen hebben een gesloten afgeronde neus
 export const HAK_CM = [0, 2, 4, 6, 9, 12];
-const HK = (fam, naam, prijs, kleuren, desc, hoogtes, def, meta = {}) => { for (const h of hoogtes) A(`${fam}_h${h}`, 'shoes', def.type === 'boot' ? 'boot' : 'leather', `${naam} (${h} cm)`, prijs + h * 2, 'chic feest', kleuren, desc, ['schoen', { soleH: 0.01, ...def, hak: h, ...(def.wedge ? {} : def.stiletto || h >= 9 ? { stiletto: h >= 9 } : {}) }], H('dames', [0.5 - h * 0.01, 0.4, 0.05 + (h <= 4 ? 0.2 : 0)], { hak: h, ...meta })); };
+const HK = (fam, naam, prijs, kleuren, desc, hoogtes, def, meta = {}) => { for (const h of hoogtes) A(`${fam}_h${h}`, 'shoes', def.type === 'boot' ? 'boot' : 'leather', `${naam} (${h} cm)`, prijs + h * 2, 'chic feest', kleuren, desc, ['schoen', { soleH: 0.01, ...def, hak: h, ...(def.wedge ? {} : def.stiletto || h >= 9 ? { stiletto: h >= 9 } : {}), ...(def.block ? { stiletto: false } : {}) }], H('dames', [0.5 - h * 0.01, 0.4, 0.05 + (h <= 4 ? 0.2 : 0)], { hak: h, ...meta })); };
 const HKL = 'schoenzwart cognac bordeaux creme felrood roze wit marine';
 HK('pumps', 'Pumps', 46, HKL, 'Klassiek, met een gesloten neus', [2, 4, 6, 9, 12], { type: 'leather' });
 HK('slingback', 'Slingbacks', 44, HKL, 'Open om de hiel, met een bandje', [2, 4, 6, 9], { type: 'leather', open: [[0.4, 1]] });
@@ -231,6 +231,29 @@ export const CAT_LOOKS = [
   { id: 'sport_yoga', label: 'Yogales', desc: 'Sport-bh, 7/8-legging en yogamat', pieces: ['sportbh_racerback.lavendel', 'legging_78.zwart', 'slides.zwart', 'yogamat.lavendel'] },
   { id: 'sport_compressie', label: 'Sportschool', desc: 'Compressieshirt en sportlegging', pieces: ['compressieshirt.zwart', 'sportlegging.zwart', 'mesh_veterschoenen.grijs', 'heupgordel.zwart', 'herbruikfles.wit'] },
 ];
+
+// ------------------------------------------------------------------------------------------------ onderscheid
+// Elk stuk een eigen vorm (kleding_uniek_test.mjs): extra volumeparameters per stuk bovenop de rij hierboven (veters, bandjes, kwastjes, neuskappen, zijstrepen, kragen, spitse neuzen,
+// panelen, maten van brillen en handschoenen). Alleen vorm en detail; prijs, kleuren en advies blijven in de rij.
+const OND = {
+  // schoenen
+  canvas_sneakers: { lace: 5, toecap: true }, tennisschoenen: { lace: 3, stripe: true }, slipons: { strap: 0.5 }, retro_sneakers: { lace: 4, stripe: true, heelTab: true },
+  mesh_veterschoenen: { lace: 5, heelTab: true }, hightops: { lace: 6, collar: true }, loafers: { strap: 0.6 }, witte_instappers: { toecap: true, pointed: true }, bootschoenen: { lace: 2, heelTab: true },
+  mary_janes: { strap: 0.5, ankleBand: true }, ballerinas: { tassel: true }, pantoffels: { collar: true }, espadrilles: { ankleBand: true, strap: 0.45 }, klompjes: { soleH: 0.045, toecap: true, pointed: true },
+  teenslippers: { thong: true }, gladiatorsandaal: { ankleBand: true, heelStrap: true }, jelly_sandalen: { strap: 0.3, thong: true },
+  pumps_h2: { pointed: true }, pumps_h4: { pointed: true }, pumps_h6: { pointed: true }, pumps_h9: { pointed: true }, pumps_h12: { pointed: true },
+  slingback_h2: { heelStrap: true }, slingback_h4: { heelStrap: true }, slingback_h6: { heelStrap: true }, slingback_h9: { heelStrap: true },
+  blokhaksandaal_h4: { ankleBand: true, stiletto: false }, blokhaksandaal_h6: { ankleBand: true, stiletto: false }, blokhaksandaal_h9: { ankleBand: true, stiletto: false },
+  naaldhaksandaal_h9: { ankleBand: true, heelStrap: true }, naaldhaksandaal_h12: { ankleBand: true, heelStrap: true },
+  loafer_hak_h2: { tassel: true }, loafer_hak_h4: { tassel: true }, loafer_hak_h6: { tassel: true },
+  // hoeden, brillen, sjaals, tassen, handschoenen, rok, vest, jasje
+  baret: { type: 'baret' }, platte_pet_zomer: { type: 'platpet', peak: 0.075, seams: true }, zwembril: { shades: false, hwK: 1.3, hhK: 1.3, rimK: 2, templeK: 2 }, sportbril: { hwK: 1.7, hhK: 0.8, rimK: 1.4 },
+  sjaaltje: { kind: 'nekdoek', knot: true, long: 0.2 }, tote: { type: 'tote', big: true },
+  yogamat: { type: 'mat' }, tennisrokje: { len: 'kort', flare: 0.1, waist: 0.24, pleats: true },
+  vest_marine: { collar: 'rond', buttons: 6, hem: -0.06 }, olijf_jasje: { hem: -0.06, buttons: 4, collar: 'opstaand' },
+  lichte_broek: { len: 'driekwart', wide: 'recht', belt: true },
+};
+for (const r of CAT_ROWS) { const o = OND[r[0]]; if (o && r[9]) r[9] = [r[9][0], { ...r[9][1], ...o }, ...r[9].slice(2)]; }
 
 // ------------------------------------------------------------------------------------------------ afgeleiden
 export const CAT_ITEMS = CAT_ROWS.map((r) => r.slice(0, 9));
