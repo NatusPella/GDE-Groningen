@@ -7,7 +7,10 @@ import fs from 'node:fs';
 import { stepSlot2, cameraRelative, P2_WALK, P2_RUN } from '../game/js/coop.js';
 import { nieuweVoorspelling, voorspelEigen, voorspeldeStand, magVoorspellen, loopStap, TOLERANTIE_M } from '../game/js/multiplayervoorspel.js';
 import { applyHostState } from '../game/js/coopclient.js';
+import * as CN from '../game/js/coopnet.js';
+import { maakSessie } from './lib/coopsessie.mjs';
 
+// Mutatiebewijs (#1298, 19-12): zonder de coopEigenInvoer-/coopRttS-regel in de gastlus of zonder het opruimen in stopCoopNet faalt de sessietest.
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', naam, '\n  ', e.message); } };
 
@@ -135,12 +138,14 @@ t('applyHostState: zonder invoer, in een voertuig of als host is het de kale sna
   assert.deepEqual([c.player.x, c.player.y], [12, 22]);
 });
 
-t('bedrading: coopnet.js zet de invoer van dit beeld en de omlooptijd, en ruimt de voorspelling bij het einde op', () => {
-  const src = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.match(src, /world\.coopEigenInvoer = /); assert.match(src, /world\.coopRttS = /);
-  assert.match(src, /world\.coopVoorspel = null; world\.coopEigenInvoer = null/);
-  assert.match(fs.readFileSync(new URL('../game/js/coopclient.js', import.meta.url), 'utf8'), /voorspeldeStand\(world, p, dt/);
-  assert.ok(TOLERANTIE_M > 0 && voorspeldeStand({ coopRole: 'host' }, {}, 0.01) === null);
+t('over een echte host en gast: de gastlus zet de invoer van dit beeld en de omlooptijd, en het einde ruimt de voorspelling op', () => {
+  const s = maakSessie(); const gw = s.gasten[0].wereld;
+  assert.ok(gw.coopEigenInvoer && typeof gw.coopEigenInvoer === 'object', 'de gast heeft de invoer van dit beeld voor de voorspelling');
+  assert.ok(Number.isFinite(gw.coopRttS) && gw.coopRttS >= 0, 'en de omlooptijd');
+  gw.coopVoorspel = nieuweVoorspelling(); // een lopende voorspelling die bij het einde weg moet
+  CN.stopCoopNet(gw);
+  assert.equal(gw.coopVoorspel, null); assert.equal(gw.coopEigenInvoer, null);
+  assert.ok(TOLERANTIE_M > 0 && voorspeldeStand({ coopRole: 'host' }, {}, 0.01) === null, 'een host voorspelt niets');
 });
 
 console.log(fails ? `multiplayervoorspel_test: ${fails} van ${n} mislukt` : `multiplayervoorspel_test: ${n} ok`); process.exit(fails ? 1 : 0);
