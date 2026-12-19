@@ -304,6 +304,6 @@ Regel voor `docs/COOP-GAST.md`: van wie het spel opende? Niemand: de plaatsen zi
 
 - Interieurs (aparte opdracht), vuurtorens (geen in de data), Eelde (Drenthe), de veerhaven van Schiermonnikoog en een terminal bij Lauwersoog (geen gebouw in de data).
 - Windmolenpark-voeten, bruggen en de bruggenlaag, sluiskolken (`sluizen.js`); het Gasunie-achtige complex (andere agent).
-- Kaartpunten op de kaart en in het album: de 22 herkenbaarste plaatsen zijn wel ontdekpunten (`heroprovincie_punten.js`: eenmalig een melding binnen 175 m, per speler, prestatieset `industriepunten`, het album van 574 telt ze niet mee); een kaartsymbool per plaats is niet gedaan.
+- Kaartpunten op de kaart en in het album: de 22 herkenbaarste plaatsen zijn wel ontdekpunten (`heroprovincie_points.js`: eenmalig een melding binnen 175 m, per speler, prestatieset `industriepunten`, het album van 574 telt ze niet mee); een kaartsymbool per plaats is niet gedaan.
 - Een silhouet-niveau (2) van de oude soort bestaat voor deze plaatsen niet: niveau 1 staat ervoor in (zie ADR 0077).
 - Mapillary zonder bruikbaar beeld voor de meeste objecten: uiterlijk geschat.

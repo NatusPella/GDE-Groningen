@@ -36,9 +36,9 @@ for (const s of PROV_SITES) {
 const MERKEN = /\b(rwe|nuon|engie|google|aviko|avebe|nouryon|teijin|gasunie|cosun|frieslandcampina|nedmag|kisuma|zeolyst|etex|eew|vattenfall|shell|nam|bam)\b/i;
 for (const s of PROV_SITES) ok(!MERKEN.test(s.name) && !MERKEN.test(s.id), `${s.id}: geen echt merk of bedrijf in naam of id`, s.name);
 
-// de ontdekpunten (heroprovincie_punten.js): unieke id's, plaats = de plaats van het model, geen merk in de naam
+// de ontdekpunten (heroprovincie_points.js): unieke id's, plaats = de plaats van het model, geen merk in de naam
 {
-  const { HERO_PROV_PUNTEN } = await import('../game/js/landmarks/heroprovincie_punten.js');
+  const { HERO_PROV_PUNTEN } = await import('../game/js/landmarks/heroprovincie_points.js');
   ok(HERO_PROV_PUNTEN.length >= 15, 'ontdekpunten: minstens 15', String(HERO_PROV_PUNTEN.length));
   ok(new Set(HERO_PROV_PUNTEN.map((p) => p.id)).size === HERO_PROV_PUNTEN.length, 'ontdekpunten: id\'s uniek');
   for (const p of HERO_PROV_PUNTEN) {

@@ -4,7 +4,7 @@
 // verzonnen naam. Per modelfamilie of per model-id; een model leest ze via P.look.
 export const LOOKS = {
   // witte tanks met een koepeldak, ca. 36 m hoog, in een rij langs de Eemshavenweg (beeld van 2021, 500 m)
-  tank: { roof: 'dome', shell: 0xe9e8e2, seam: 0xd6d5cd },
+  tank: { roof: 'dome', body: 0xe9e8e2, seam: 0xd6d5cd },
   // de visafslag: een lage baksteenhal (bruinrood) met een rij ronde, crèmekleurige schaaldaken, stalen buitentrap, grijze rolpoorten,
   // en ernaast een paviljoen met puntgevels in groen, geel, rood en blauw
   visafslag: { wall: 0x8c5a46, roof: 0xe8e2cf, scallops: true },
@@ -13,7 +13,7 @@ export const LOOKS = {
   // een woonhuis, havenhuis of sluiswachtershuis: rode baksteen, zadeldak met pannen en een schoorsteen
   huis: { house: true, brick: 0xa5523a, pitch: 0.42, roofColor: 0x8f3f2c },
   // de suikersilo's van Hoogkerk: lichtgrijs beton met een donkerder voet
-  silo: { shell: 0xcdcbc3, base: 0x9a968a },
+  silo: { body: 0xcdcbc3, base: 0x9a968a },
   // de havenloodsen van Lauwersoog: lichtblauw-groene geprofileerde beplating, witte sectionaalpoort met een glasband, witte dakrand (beeld van 2021)
   'hall-lauwersoog-*': { clad: 0x8fb0b8, rib: 0xe6ece8 },
   // Hoogkerk: bleke witgrijze industriebouw met stalen leidingbruggen langs de weg (beeld van 2020, 100 m)

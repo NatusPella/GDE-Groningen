@@ -36,7 +36,7 @@ export function* buildTank(B, P) {
   const roofH = Math.max(1.6, H * 0.075), shellH = H - roofH - 0.8; // the dome apex is 0.3 m under the top, the apex vent fills it
   B.frus(0, 0, 0, R + 0.28, R + 0.28, 0.5, n, IC.concreteDark, G_PLAIN, 0, 0.03);          // ring foundation
   const LK = P.look || {};
-  platedShell(B, 0, 0, R, R, 0.5, shellH, n, shellH / 6, LK.shell ?? IC.white, { seam: LK.seam ?? IC.offWhite });
+  platedShell(B, 0, 0, R, R, 0.5, shellH, n, shellH / 6, LK.body ?? IC.white, { seam: LK.seam ?? IC.offWhite });
   yield;
   if (B.hero) { // vertical weld seams on every course
     const k = 56, courses = 6;
@@ -94,7 +94,7 @@ export function* buildSilo(B, P) {
   B.frus(0, 0, 0, R + 0.22, R + 0.22, 1.1, n, IC.concreteDark, G_PLAIN, 0, 0.04);              // plinth
   const shellH = H - roofH * 0.9 - headH - 1.1 - 0.6 - 0.35 - 0.9; // the mast on the head house ends exactly at H
   const LK = P.look || {};
-  platedShell(B, 0, 0, R, R, 1.1, shellH, n, 3.0, LK.shell ?? IC.concrete, { seam: IC.concreteDark, vary: 0.05 });
+  platedShell(B, 0, 0, R, R, 1.1, shellH, n, 3.0, LK.body ?? IC.concrete, { seam: IC.concreteDark, vary: 0.05 });
   B.frus(0, 1.1, 0, R + 0.04, R + 0.04, Math.min(5, shellH * 0.1), n, LK.base ?? IC.concreteDark, G_PLAIN); // the darker foot of the silo
   yield;
   if (B.hero) { // vertical formwork strips: every 6 degrees a thin strip per lift of 4.5 m, staggered
