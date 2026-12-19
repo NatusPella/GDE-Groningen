@@ -5,7 +5,7 @@ import { hoofdspeler } from './players.js';
 // geen netwerk; multiplayerhostwisselui.js (wisselRoute) voegt deze haken toe aan de route.
 import { missionDebug, getMissionDefs, isMissionActive } from './missions.js';
 import { brokenKeysAll, breakPropByKey } from './breakables.js';
-import { spawnVehicleOnRoad, TRAFFIC_MODELS, POLICE_MODEL, HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, MACHINE_MODELLEN } from './vehicle.js';
+import { spawnVehicleOnRoad, TRAFFIC_MODELS, POLICE_MODEL, POLICE_MODELLEN, HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, MACHINE_MODELLEN } from './vehicle.js';
 import { figures } from './coopclient.js';
 import { tilesIn, withTiles } from './tileplace.js';
 import { verplaatsStil } from './cheats.js';
@@ -16,7 +16,7 @@ const KAPOT_WACHT_MS = 3000;
 const KEY_RE = /^([a-z][a-z0-9]*)@(-?\d+),(-?\d+)$/;
 const MAX_VOERTUIGEN = 16;
 // het model van een voertuig uit de momentopname en de kleuren die erbij horen (#452)
-const MODEL_EXTRA = [POLICE_MODEL, HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, ...Object.values(MACHINE_MODELLEN)];
+const MODEL_EXTRA = [POLICE_MODEL, ...POLICE_MODELLEN.slice(1), HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, ...Object.values(MACHINE_MODELLEN)];
 
 // De stand binnen de lopende opdracht (#452): de stage in de keten, of het waypoint van een race. De keten weet het precies
 // (missionDebug.state); zonder keten (of in een test) is het aantal gehaalde waypoints het beste dat we hebben.

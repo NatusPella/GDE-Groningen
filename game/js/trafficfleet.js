@@ -9,6 +9,8 @@ import { MODS } from './cheatmods.js';
 import { lookModel } from './streekverkeer.js';
 import { pickStreetBike, shabbyHasLight, distToCentre, SHARE_TINT } from './streetlifedata.js';
 import { studentStaat } from './studentenfiets.js';
+import { KIND_GEWICHT } from './vlootdata.js';
+import { heeftCatalogus, kiesVlootModel } from './vehicle_fleet.js';
 
 const CAR = {
   hatch: { name: 'hatch', len: 3.8, wid: 1.7, maxSpeed: 30, accel: 8.5, brake: 23, turnRate: 3.0 },
@@ -43,12 +45,12 @@ const VAN_COLORS = ['#e8e6e0', '#d9d9d9', '#c9541e', '#2f5a8f', '#e8e6e0', '#6b6
 // Weights per wijk profile (special fleets like ambulances and cash vans
 // also get a guaranteed presence in vehicle.js).
 const PROFILES = {
-  standaard: { car: { pickup: 0.35, hatch: 3, sedan: 2, wagon: 1.6, van: 1, sport: 0.25, suv: 0.6, roestbak: 0.5, taxi: 0.2, delivery: 0.5, truck: 0.15, elektrisch: 0.6, tokkie: 0.35 }, colors: GREYS, bakfiets: 0.06, oldBike: 0.2 },
-  student: { car: { roestbak: 4, hatch: 2.5, sedan: 0.6, wagon: 0.4, van: 0.5, taxi: 0.15, delivery: 0.4, elektrisch: 0.25, tokkie: 0.7 }, colors: FADED, bakfiets: 0.03, oldBike: 0.65 },
-  chic: { car: { suv: 3, sedan: 3, wagon: 2, sport: 1.2, hatch: 0.7, delivery: 0.3, elektrisch: 2, tokkie: 0.05 }, colors: POSH, bakfiets: 0.18, oldBike: 0.05 },
-  bakfiets: { car: { hatch: 2.5, wagon: 2.5, sedan: 1.2, suv: 0.4, van: 0.6, delivery: 0.6, roestbak: 0.3, elektrisch: 1.2, tokkie: 0.15 }, colors: GREYS, bakfiets: 0.32, oldBike: 0.15 },
-  industrie: { car: { van: 3.5, truck: 2.2, delivery: 1.5, hatch: 1, sedan: 0.6, wagon: 0.4, tokkie: 0.25, elektrisch: 0.2 }, colors: VAN_COLORS, bakfiets: 0, oldBike: 0.25 },
-  centrum: { car: { taxi: 0.9, delivery: 1.6, hatch: 1.8, van: 1, sedan: 1.2, wagon: 0.6, cashvan: 0.08, suv: 0.3, elektrisch: 1, tokkie: 0.2 }, colors: GREYS, bakfiets: 0.15, oldBike: 0.5 },
+  standaard: { car: KIND_GEWICHT.standaard, colors: GREYS, bakfiets: 0.06, oldBike: 0.2 },
+  student: { car: KIND_GEWICHT.student, colors: FADED, bakfiets: 0.03, oldBike: 0.65 },
+  chic: { car: KIND_GEWICHT.chic, colors: POSH, bakfiets: 0.18, oldBike: 0.05 },
+  bakfiets: { car: KIND_GEWICHT.bakfiets, colors: GREYS, bakfiets: 0.32, oldBike: 0.15 },
+  industrie: { car: KIND_GEWICHT.industrie, colors: VAN_COLORS, bakfiets: 0, oldBike: 0.25 },
+  centrum: { car: KIND_GEWICHT.centrum, colors: GREYS, bakfiets: 0.15, oldBike: 0.5 },
 };
 
 export const TRAFFIC_PROFILES = PROFILES;
@@ -115,11 +117,24 @@ function weighted(rng, table) {
 
 // { kind, model } for a traffic car spawned around (x, y).
 export function pickTrafficCar(map, x, y, rng = Math.random, ctx = {}) {
-  const prof = wijkProfileAt(map, x, y).def;
+  const wp = wijkProfileAt(map, x, y), prof = wp.def;
   const table = {};
   for (const k in prof.car) table[k] = prof.car[k] * hourFactor(k, ctx.hour);
   const kind = weighted(rng, table);
-  return { kind, model: lookModel(carModel(kind, rng, prof.colors), MODS.look, rng) };
+  return { kind, model: lookModel(fleetCar(kind, rng, prof, wp.key), MODS.look, rng) };
+}
+
+// De auto van een soort verkeer: het catalogusmodel (vehicle_catalog.js) met de rijwaarden van de soort, de kleur en leeftijd uit de
+// vlootverdeling (vlootdata.js, docs/VLOOT-VERDELING.md). Soorten zonder catalogus (pickup, sport, roestbak, tokkie, vracht) blijven zoals ze waren.
+export function fleetCar(kind, rng, prof, profKey) {
+  const base = carModel(kind, rng, prof.colors);
+  if (!heeftCatalogus(kind)) return base;
+  const keepColor = kind === 'delivery'; // de bezorgbus houdt zijn huiskleur (oranje of geel)
+  const f = kiesVlootModel(kind, rng, profKey, { kleur: keepColor ? base.color : null });
+  const m = f.model;
+  const out = { ...base, len: m.len, wid: m.wid, color: m.color, mk: m.mk, mkOud: m.mkOud, bouwjaar: m.bouwjaar };
+  if (m.qcar) out.qcar = m.qcar;
+  return out;
 }
 
 export function carModel(kind, rng = Math.random, colors = GREYS) {

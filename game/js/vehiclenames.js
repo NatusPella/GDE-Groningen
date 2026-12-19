@@ -1,5 +1,6 @@
 // Made-up makes and models (no real brands), with a Grunn wink.
-// A vehicle keeps the same name for its lifetime: picked by its id.
+// A vehicle keeps the same name for its lifetime: picked by its id. The catalogue models (vehicle_catalog.js, #1460) carry their own make and model.
+import { catalogusNaam } from './vehicle_catalog.js';
 
 const NAMES = {
   hatch: [['Dollard', 'Knakker'], ['Eemsmond', 'Pienter'], ['Hunze', 'Mug']],
@@ -56,6 +57,8 @@ function pick(list, id) {
 export function vehicleDisplayName(v) {
   if (!v) return { make: '', model: 'Voertuig' };
   if (v.isHeroCar) return { make: 'Fjord', model: 'Escapade' };
+  const cat = catalogusNaam(v.model);
+  if (cat) return cat;
   if (v.isPolice && v.isBoat) return { make: 'Politie', model: 'Boot' };
   if (v._mount === 'horse') return { make: 'Politiepaard', model: pick(HORSES, v.id) };
   if (v.isPolice) return { make: 'Politie', model: 'Achtervolger' };
