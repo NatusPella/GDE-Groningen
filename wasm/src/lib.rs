@@ -4,14 +4,16 @@
 #![allow(clippy::missing_safety_doc)]
 #![allow(clippy::too_many_arguments)]
 
+mod fdlibm;
 mod geom;
 mod gdt;
 mod grid;
 mod mem;
 mod path;
+mod sim;
 
 /// Moet gelijk zijn aan GDE_WASM_ABI in game/js/wasm/loader.js (een test bewaakt dat).
-pub const ABI: u32 = 1;
+pub const ABI: u32 = 2;
 
 #[no_mangle]
 pub extern "C" fn gde_abi() -> u32 {

@@ -2,11 +2,22 @@
 // Elke fout (geen WebAssembly, ophalen of compileren mislukt, ABI-verschil, ?perfoff=wasm) laat de stand op 'js': de kernen in kernels.js
 // vallen dan terug op hun JS-implementatie (ref/). Het spel start nooit op de .wasm te wachten.
 // Geen netwerk buiten de eigen bestanden: de .wasm komt van dezelfde herkomst als het spel (app:-schema in Electron, de webversie).
-import { perfOff } from '../devflags.js';
 
 // Moet gelijk zijn aan `pub const ABI` in wasm/src/lib.rs (scripts/wasm_build_test.mjs bewaakt dat).
-export const GDE_WASM_ABI = 1;
+export const GDE_WASM_ABI = 2;
 export const WASM_PATH = 'wasm/gde-kernels.wasm';
+
+// ?perfoff=wasm (naast andere stappen: ?perfoff=schaduw+wasm). Een leaf-module: geen devflags, zodat ook een worker hem kan laden
+// (de pagina geeft zijn zoekreeks mee aan de worker-URL).
+function urlOff() {
+  try {
+    if (typeof location === 'undefined') return false;
+    const v = new URLSearchParams(location.search).get('perfoff');
+    if (v && v.split(/[+ ]/).includes('wasm')) return true;
+    return typeof globalThis.__perfOffDyn !== 'undefined' && globalThis.__perfOffDyn.has('wasm');
+  } catch (e) { return false; }
+}
+export const wasmUrlOff = urlOff;
 
 const S = { status: 'idle', reden: null, ex: null, bytes: 0, promise: null, buf: null, v: null };
 
@@ -17,18 +28,24 @@ export const wasmReady = () => S.promise || initWasm();
 
 function fail(reden) { S.status = 'js'; S.reden = reden; S.ex = null; return S; }
 
+// De pagina: naast de index. Een worker (game/js/*.js): een map hoger. Geen webadres: altijd de eigen herkomst.
+function wasmUrl() {
+  if (typeof document !== 'undefined' && document.baseURI) return new URL(WASM_PATH, document.baseURI).href;
+  if (typeof self !== 'undefined' && self.location) return new URL('../' + WASM_PATH, self.location.href).href;
+  return new URL('../../' + WASM_PATH, import.meta.url).href;
+}
+
 // bytes (ArrayBuffer of Uint8Array): laad uit geheugen (tests en node); anders ophalen van de pagina-herkomst.
 export function initWasm({ bytes = null, url = null, force = false } = {}) {
   if (S.promise && !force) return S.promise;
   S.promise = (async () => {
     try {
-      if (!force && perfOff('wasm')) return fail('uit (?perfoff=wasm)');
+      if (!force && urlOff()) return fail('uit (?perfoff=wasm)');
       if (typeof WebAssembly !== 'object' || typeof WebAssembly.instantiate !== 'function') return fail('geen WebAssembly');
       let data = bytes;
       if (!data) {
         if (typeof fetch !== 'function') return fail('geen fetch');
-        const base = typeof document !== 'undefined' && document.baseURI ? document.baseURI : import.meta.url;
-        const res = await fetch(url || new URL(WASM_PATH, base).href);
+        const res = await fetch(url || wasmUrl());
         if (!res.ok) return fail('ophalen mislukt (' + res.status + ')');
         data = await res.arrayBuffer();
       }
@@ -74,12 +91,14 @@ export function arenaApi(ex) {
 }
 
 let API = null;
+let depth = 0;
 export function scratch(fn) {
   const ex = wasmEx();
   if (!ex) throw new Error('wasm niet beschikbaar');
   if (!API || API.ex !== ex) API = arenaApi(ex);
   const m = ex.gde_mark();
-  try { return fn(API); } finally { ex.gde_release(m); }
+  depth++;
+  try { return fn(API); } finally { depth--; ex.gde_release(m); }
 }
 // Blijvende ruimte (een raster, een graaf): geeft { value, free } terug; free geeft de ruimte terug als er niets later is gereserveerd.
 export function persist(fn) {
@@ -92,3 +111,29 @@ export function persist(fn) {
   const end = ex.gde_mark();
   return { value, api: API, free: () => { if (wasmEx() === ex && ex.gde_mark() === end) ex.gde_release(m); } };
 }
+
+// Blijvende, hergebruikte ruimte per naam (een graaf, de gebouwen, het hoogteveld): groeit geometrisch, de oude plek blijft liggen tot een reset.
+// Nooit binnen scratch() aanroepen: de arena geeft die ruimte aan het einde van de scratch weer vrij.
+const SLOTS = new Map();
+export function slotPtr(name, bytes) {
+  const ex = wasmEx();
+  if (!ex) throw new Error('wasm niet beschikbaar');
+  if (depth > 0) throw new Error('slotPtr binnen scratch');
+  let s = SLOTS.get(name);
+  if (!s || s.ex !== ex || s.cap < bytes) {
+    const cap = Math.max(64, Math.ceil(bytes * 1.25));
+    const p = ex.gde_alloc(cap);
+    if (!p) throw new RangeError('wasm: geen geheugen meer');
+    s = { ex, ptr: p, cap };
+    SLOTS.set(name, s);
+  }
+  return s.ptr;
+}
+// Kopieer een typed array naar de slot `name` en geef de pointer.
+export function slotPut(name, arr) {
+  const ptr = slotPtr(name, arr.byteLength);
+  if (!API || API.ex !== wasmEx()) API = arenaApi(wasmEx());
+  new arr.constructor(API.ex.memory.buffer, ptr, arr.length).set(arr);
+  return ptr;
+}
+export const inScratch = () => depth > 0;
