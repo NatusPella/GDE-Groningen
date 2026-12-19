@@ -1,7 +1,7 @@
 // Proporties van het basislichaam (bug eigenaar: "geen schouders en een hele dikke nek", man en vrouw): meet op het basismodel zonder kleding (onderkleding + huid) de breedteprofielen van
 // de romp en de hals en keurt de verhoudingen per geslacht, bouw en leeftijd. Het skelet is vast (de schouderbotten staan 32 cm uit elkaar, de heup is breed): alleen het lichaam eromheen is
 // gecorrigeerd (kledingvolume.js yokeShape). Maten: schouderbreedte = twee maal de halve breedte van de romp op schouderhoogte plus 6 cm schouderkap (deltaspier); heupbreedte = twee maal de
-// halve breedte van de romp op heuphoogte plus 4 cm. Bandbreedtes: man 1,25 tot 1,45, vrouw 1,12 tot 1,30, kind 1,0 tot 1,2 (schouder/heup); halsdiameter man 11 tot 14 cm, vrouw 9 tot 11,5 cm,
+// halve breedte van de romp op heuphoogte plus 4 cm. Bandbreedtes: man 1,25 tot 1,45, vrouw 1,12 tot 1,30, kind/tiener (één tienermaat, besluit eigenaar) 1,0 tot 1,2 (schouder/heup); halsdiameter man 11 tot 14 cm, vrouw 9 tot 11,5 cm,
 // kind 8 tot 10 cm; hals/hoofdbreedte 0,35 tot 0,60 (met haar); hals/schouder 0,2 tot 0,32. Zonder GPU.   node scripts/kleding_proporties_test.mjs
 import assert from 'node:assert/strict';
 import { basisFiguur } from './lib/kleding_basis_blad.mjs';
