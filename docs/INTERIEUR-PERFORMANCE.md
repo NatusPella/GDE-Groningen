@@ -68,6 +68,32 @@ de scene. Gemeten in `scripts/interiorflat_test.mjs` (36 ritten): mediaan 2,2 ms
 Afgewezen: alle verdiepingen tegelijk bouwen (15 keer de geometrie en de botsing voor wat je niet ziet) en de verdiepingen in plakken
 bouwen terwijl je in de lift staat (de speler zou zolang zonder vloer staan; een wissel is klein genoeg voor een frame).
 
+## Aankleding per soort (19-12, interiordressing.js)
+
+Kleine dingen per meubel en kamer (borden, glazen, kussens, pannen, een kassa, prijskaartjes, boekjes, kaarsen, schoenen bij de deur,
+planten op de vensterbank, kleden), in dezelfde geometrie als de rest: geen extra draw call, geen nieuw materiaal. Ze komen als laatste,
+na de meubels, de schil en de trap, binnen wat er van `MAX_TRIANGLES` (12.000) over is; een box is 10 driehoeken. De dichtheid volgt het
+tijdperk en de instelling Interieurdetail (Laag/Middel/Hoog; Laag hooguit 40 dingen, Middel 130, Hoog 260). Gemeten met
+`node scripts/interieur_dressing_test.mjs --verbose` (1.666 interieurs, 225 gebouwd), mediaan per interieur:
+
+| Soort | Dingen Laag | Middel | Hoog | Driehoeken Laag | Driehoeken Hoog |
+|---|---|---|---|---|---|
+| winkel | 13 | 24 | 30 | 1.548 | 1.668 |
+| horeca | 28 | 59 | 72 | 2.026 | 2.386 |
+| kantoor | 11 | 21 | 26 | 3.764 | 4.194 |
+| woning | 10 | 22 | 27 | 1.450 | 1.674 |
+| kerk | 11 | 21 | 24 | 1.738 | 1.836 |
+| station | 5 | 11 | 14 | 1.490 | 1.600 |
+| bibliotheek | 9 | 16 | 20 | 5.674 | 5.768 |
+| garage | 1 | 2 | 2 | 1.808 | 1.902 |
+| publiek | 4 | 8 | 10 | 1.606 | 1.696 |
+
+Hoog kost in de mediaan 100 tot 400 driehoeken meer dan Laag. Een supermarkt van 28 bij 20 m met etage zit al zonder aankleding bijna
+op het budget: daar krijgt de aankleding wat over is (soms niets), de meubels gaan altijd voor.
+
+**Figuren.** Wat de mensen binnen doen (afrekenen, koken, lezen, aan een bureau werken) staat in `interioractivity.js` en is niet
+veranderd; de straatvignetten van een andere branch (`vignetten.js`) zijn hier niet ingebouwd.
+
 ## Wat in Electron nog gemeten moet worden (nog niet bekeken)
 
 - De frametijd bij het binnenkomen van een supermarkt, een gemeentehuis en een woning (hitchlog en de perf-route), met als eis geen

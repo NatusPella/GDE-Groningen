@@ -125,6 +125,17 @@ for (const [kind, sub, w, d] of SHOW) {
   }
 }
 
+// een kantoor van zes lagen: de begane grond en een verdieping met de kern (lift en trappenhuis)
+{
+  const c = building('kantoor', null, 16, 18, mulberry32(1557));
+  c.b.gid = 889500; c.b.lv = 6; c.b.levels = 6;
+  const plan = planInterior(c.b, { spot: c.spot });
+  if (plan.ok && plan.core && plan.flatFloors > 1) {
+    card('kantoor met lift', `begane grond (${plan.flatFloors - 1} verdiepingen erboven)`, svgOf(plan.layout, { wins: facadeWindows(plan.hall, plan.door, plan.windows, plan.doorC), title: 'kantoor begane grond' }));
+    const fp = F.flatFloorPlan(plan, 3, plan.flatFloors), lift = fp.layout.use.find((u) => u.id === 'lift');
+    card('kantoor met lift', '3e verdieping', svgOf(fp.layout, { startAt: { u: lift.u, v: lift.v }, title: 'kantoor verdieping' }));
+  }
+}
 const html = `<!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><title>Interieurgalerij</title>
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;color:#222;background:#faf8f4}h1{font-size:22px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px}

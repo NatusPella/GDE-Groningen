@@ -77,4 +77,32 @@ is daarom niet direct te vergelijken.)
 - **Flats (#1556):** een appartementencomplex (`apartments`, 95,5% betreedbaar) heeft een portiek met de woning op de begane grond.
   Vanaf drie lagen staat er in de portiek een lift en kun je naar boven: elke verdieping is een gang met de lift, het trappenhuis en de
   voordeuren met nummer en naambordje (`interiorflat.js`). In de test (74 complexen van 2 tot 13 lagen) kregen er 65 een lift; de rest
-  heeft twee lagen of een portiek smaller dan 4,2 m. De appartementen zelf blijven dicht: aanbellen geeft een reactie van de bewoner.
+  heeft twee lagen of een portiek smaller dan 4,2 m. Sinds 19-12 (middag) zijn de appartementen ook te betreden, zie hieronder.
+
+## Betreedbare verdiepingen en appartementen (19-12)
+
+Gemeten met `node scripts/interiorappartement_test.mjs --verbose` (synthetische panden, geen wereld nodig). Plattegronden staan in
+[interieur-galerij.html](interieur-galerij.html) (`node scripts/interieur_galerij.mjs`).
+
+| Soort | Verdiepingen | Hoe je erheen gaat | Wat erachter ligt | Gemeten |
+|---|---|---|---|---|
+| Woning | 2 lagen | trap in de hal | slaapkamers boven (etage, `interiorupper.js`) | `interior_upper_test`, `interior_floors_test` |
+| Winkel (kleding, tweedehands, elektronica, souvenir, supermarkt) | 2 lagen | trap | etage (opslag, kantoortje) | idem |
+| Kantoor | 2 lagen: etage; 3 tot 16: elke verdieping | lift (een verdieping hoger, vanaf de bovenste naar beneden) en trap op en af | per verdieping een eigen kantoorvloer (`coreFloorPlan`) | 105 panden, 540 verdiepingen, alle onderling bereikbaar met lift en met trap |
+| Publiek: gemeente, school, ziekenhuis, hotel, museum, zorg, universiteit, politie | idem | idem | lokalen, kamers, balies per verdieping | idem |
+| Flat (`apartments`) | 3 tot 16 | lift en trap op en af | gang met voordeuren; achter elke deur een appartement | 70 flats, 3.880 appartementen |
+| Horeca, kerk, station, garage, bibliotheek | 1 | - | nog geen verdiepingen | - |
+
+**Appartementen.** Achter elke voordeur een woning van 40 tot 110 m2 (de vloer van het pand gedeeld door de woningen, gemeten 49 tot 68
+m2 in de synthetische flats), met hal, woonkamer, keuken, slaapkamer en een badkamer als die past (3.880 van 3.880 met woonkamer, keuken
+en slaapkamer), ingericht naar het bouwjaar, 12% leeg. Vast per pand, verdieping en deurnummer, dus bij iedere speler dezelfde woning.
+Toegang: je eigen woning, een woning van een opdracht of het verhaal en de instelling Alle deuren open altijd; anders aanbellen, en
+overdag (8 tot 22 uur) laat een bewoner je bij ca. 60% van de deuren binnen. Naar de gang brengt je terug voor dezelfde deur.
+
+**Bouwtijd en geheugen.** Een verdieping of appartement wordt pas gebouwd als je erheen gaat, in een keer in de plaats van de vorige
+(plak gemeten: appartement 2,1 ms, flatgang 2,2 ms, kantoorverdieping 4,6 ms; in of uit een appartement mediaan 3,5 ms). Er staan
+hooguit twee interieurs tegelijk in de scene (`MAX_LIVE`): het pand waar je bent en een buurpand.
+
+**Nog open.** Een liftpaneel met knoppen per verdieping (de lift gaat nu steeds een verdieping hoger); verdiepingen voor horeca (hotelkamers
+als appartement) en grote winkels boven twee lagen; inbraak in een appartement (de inbraakregels gelden nu alleen voor de begane grond).
+In Electron nog niet bekeken: hoe de lift en het trappenhuis eruitzien en of de wissel zichtbaar hapert.

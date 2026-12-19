@@ -322,6 +322,35 @@
    "prio": "-"
   },
   {
+   "id": "verdiepingen-appartementen",
+   "naam": "Verdiepingen en appartementen: lift, trap en aanbellen (19-12, #1556)",
+   "groep": "Wereld",
+   "modules": [
+    "interiorflat",
+    "interioraccess",
+    "multiplayerroom",
+    "interioraudit",
+    "interiordressing"
+   ],
+   "eigenaar": "speler",
+   "gast": "Lokaal per speler: elke speler gaat zelf naar een verdieping of appartement (geen hostrecht); de indeling is bij iedereen gelijk (vast per pand, verdieping en deur). De kamercode (2 bytes) gaat mee in de snapshot; een medespeler op een andere verdieping of in een ander appartement wordt niet getekend; een gast boven houdt zijn eigen plek.",
+   "beloning": "Geen: een verdieping of appartement verandert geen voortgang, geld of einde.",
+   "wegval": "Niets te herstellen: de ruimte is lokaal. Bij een hostwissel of later aansluiten meldt elke speler zijn eigen kamercode opnieuw.",
+   "test": [
+    "scripts/multiplayerroom_test.mjs",
+    "scripts/interiorappartement_test.mjs",
+    "scripts/interior_coop_test.mjs",
+    "scripts/interieur_loopbaar_test.mjs",
+    "scripts/interieur_dressing_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "| Verdiepingen en appartementen (19-12, #1556) |"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
    "id": "bijbanen",
    "naam": "Bijbanen (taxi, bezorgen, krantenwijk, vracht, rondvaart, veer, rechtbank, stadsritten, fietsdepot, BOA)",
    "groep": "Werk en vermaak",
