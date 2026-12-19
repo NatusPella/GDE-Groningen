@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2249 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2250 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1670,7 +1670,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sidejob_rondvaarttour.js | 126 | Uitje: ontspannen rondvaart. |
 | sidejob_snackbar.js | 222 | Bijbaan: Overlast bij de snackbar (#400). |
 | sidejob_stad.js | 339 | Zijmissies uit stadmissies.js (#26) op het sidejob-contract van sidejobs.js. |
-| sidejob_taxi.js | 368 | Bijbaantje: Grunn Taxi. |
+| sidejob_taxi.js | 382 | Bijbaantje: Grunn Taxi. |
 | sidejob_tjalke.js | 165 | Zijmissie "De rit naar Tjalke" (#411): één keer, van een café in de stad over de A7 naar het westen, met een paar biertjes op (world.drunk, drunk.js: een lic... |
 | sidejob_veer.js | 111 | Bijbaantje veerdienst (#192): de overtocht uit bijbaanregels.js op het Diepenring-water. |
 | sidejob_verhuizing.js | 438 | Bijbaantje: studentenverhuizing tijdens de KEI-week. |
@@ -1896,6 +1896,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | taxibord.js | 22 | Het taxibord op het dak van een taxi van een bijbaan (sidejob_taxi.js en de nachttaxi van sidejob_rideworld.js), voor de gasten van Samen spelen (kwaliteitsr... |
 | taxiklanten.js | 78 | #1676 (vervolg van #1622): de taxidienst zonder dode minuten. |
 | taxipassagier3d.js | 96 | De klant van de taxi-bijbaan zit zichtbaar achterin (#1535). |
+| taxiplanner.js | 44 | De planner van de taxi (#1622, #1676): de centrale biedt drie klanten aan en jij kiest. |
 | taxirank.js | 134 | Taxistandplaatsen in de wereld (G49, snelreizen): een paal met een geel TAXI-bord op elke echte standplaats (facilities.js, soort 'taxi'), een E-prompt en ee... |
 | taxistatus.js | 104 | De HUD-stand van de taxi-bijbaan (#985): puur, geen DOM en geen THREE (scripts/taxihud_test.mjs). |
 | terraceseats.js | 67 | Terrasstoelen als zitplek voor voorbijgangers (#1314): cityprops.js meldt de stoelen van de terrassen per cel aan, pedroutes.js laat een wandelaar die bij ho... |

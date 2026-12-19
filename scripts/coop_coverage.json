@@ -2633,6 +2633,10 @@
    "reden": "Golf 0.72 #1633: pure meetkunde van de graskant en de hekpalen rond een veld; elke speler bouwt dezelfde rand uit dezelfde veldlijst (MISC_VELDEN), niets extra over het net, geen hostrecht."
   },
   {
+   "glob": "taxiplanner",
+   "reden": "Golf 0.72 #1622: pure keuze van drie klanten bij de eigen taxidienst; elke speler heeft zijn eigen aanbod en keuze, lokaal, niets in de snapshot, geen loon extra, geen hostrecht."
+  },
+  {
    "glob": "werkgids*",
    "reden": "Golf 0.72 #1633: gidslijn op het eigen scherm (meetkunde en een lint op de grond); per speler, alleen beeld van de eigen machine, niets in de snapshot, geen hostrecht."
   },
