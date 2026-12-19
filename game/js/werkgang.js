@@ -51,7 +51,7 @@ export function init(taak, { eigen = false, kwaliteit = 1, snelheid = 1, rijen =
   if (rij) {
     return {
       taak, soort: 'rijen', klaar: false, rij: 0, rijen, len, voortgang: 0, goed: 0, gemist: 0, tehard: 0,
-      vMin: rij.vMin, vMax: rij.vMax * snelheidsFactor(snelheid), tol: rij.tol + (eigen ? EIGEN_RUIMTE : 0), time: 0, limit: 300, scheefT: 0,
+      vMin: rij.vMin, vMax: rij.vMax * snelheidsFactor(snelheid), tol: rij.tol + (eigen ? EIGEN_RUIMTE : 0), time: 0, limit: Infinity, scheefT: 0,   // #1633: je eigen land werk je zonder klok (de dagduur, de zon, is de grens)
     };
   }
   return { taak, soort: 'rit', klaar: false, kwaliteit: clamp(kwaliteit, 0, 1), time: 0, limit: 240 };
