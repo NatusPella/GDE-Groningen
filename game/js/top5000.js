@@ -10,25 +10,57 @@ import { WALL_TONES } from './buildingprofile.js';
 // voetafdruk, hoogte en dak (de gewone generator in models3d_buildings.js tekent de schil, met de gemeten goot en nok, het gevelritme
 // en de laagindeling van zijn typologie), en krijgt daarbovenop een typologielaag (top5000types.js): plint, kroonlijst met tandlijst,
 // lisenen, banden, raamomlijstingen, risaliet met bekroning, entreepartij, toren, dakruiter, lantaarn, schoorstenen, galerijen,
-// balkons, erkers, silo's of lamellen. Elk onderdeel is een gesloten volume. Drie niveaus in een THREE.LOD (models3d_buildings.js):
-// dichtbij (tot 60 m) 1.500-6.000 driehoeken, op afstand 200-800, als silhouet hooguit 100 (alleen de bekroning).
+// balkons, erkers, silo's, lamellen of dakkapellen. Elk onderdeel is een gesloten volume. Twee lagen: de basis (het silhouet, in de
+// gebouwbatch) en het nabije detail (alleen de dichtstbijzijnde panden, top5000near.js); zie LEVELS hieronder.
 // Twee materiaalgroepen (vertexkleur in detailMaterial en glas in glassMaterial): geen nieuwe materialen of shaderprogramma's.
 // Samen spelen: wereldmodel; alles volgt uit de lijst en het pand-id, dus elke speler bouwt hetzelfde en er gaat niets over het net.
 // ?perfoff=top5000 zet de tier uit: dan tekent het spel het gewone gebouwprofiel (met het gebouwdetailpakket).
 
 export const G_DETAIL = 0, G_GLASS = 1;
+// Twee lagen (19-12, na de meting van de dichtste straat: +0,31 M driehoeken en +257 tekenaanroepen met een LOD-mesh per pand):
+// - basis: het silhouet (kroning, risaliet, schoorstenen) op afstandsniveau, als gewone kindmesh van het pand: de gebouwbatcher
+//   (staticbatch3d.js) voegt hem per cel samen met de rest van het pand en de multidraw-pool (multidraw3d.js) tekent hem in dezelfde
+//   aanroep: geen extra tekenaanroep. Het plafond hangt af van de kwaliteitsstand en de grootte van het pand.
+// - extra: al het nabije detail (gevelvlak, kroon, plint, entree, dakkapellen, lisenen, banden, omlijsting, speklagen, hoeken, pijpen),
+//   alleen voor de dichtstbijzijnde panden binnen de nabije straal, samen in een mesh (top5000near.js): twee tekenaanroepen in totaal.
+//   Hoeveel panden dat zijn hangt af van de stand en de belasting (gfxprofile.js cpuLevel en de renderschaal).
+// De rest van de lijst houdt het gewone profiel met de typologie (archetype, gevelritme, lagen, kleur, dakvorm): dat kost niets extra.
 export const LEVELS = [
-  { name: 'dichtbij', dist: 0, min: 1500, max: 6000 },
-  { name: 'afstand', dist: 60, min: 200, max: 800 },
-  { name: 'silhouet', dist: 220, min: 0, max: 100 },
+  { name: 'extra', min: 1500, max: 6000 },
+  { name: 'basis', min: 0, max: 400 },
 ];
 export const BUILD_MS_BUDGET = 1;
-// Per kwaliteitsstand (settings.js, scene3d.js applyQuality): welke niveaus er zijn en vanaf welke afstand. Laag heeft geen nabij niveau
-// (het afstandsniveau staat dan ook dichtbij), middel trekt het nabije niveau in tot 45 m. Geldt voor panden die daarna gebouwd worden.
-export const QUALITY = { laag: { levels: [1, 2], dist: [0, 0, 220] }, middel: { levels: [0, 1, 2], dist: [0, 45, 220] }, hoog: { levels: [0, 1, 2], dist: [0, 60, 220] } };
+// Per kwaliteitsstand (scene3d.js applyQuality): het basisplafond (voor een pand van gemiddelde grootte), hoeveel panden het nabije
+// detail krijgen, binnen welke straal en met hoeveel driehoeken samen. Laag heeft geen nabij detail.
+export const QUALITY = {
+  laag: { basisCap: 64, near: 0, nearDist: 0, nearTris: 0 },
+  middel: { basisCap: 140, near: 5, nearDist: 45, nearTris: 16000 },
+  hoog: { basisCap: 220, near: 10, nearDist: 60, nearTris: 34000 },
+};
 let quality = 'hoog';
 export function setTop5000Quality(name) { quality = QUALITY[name] ? name : 'hoog'; }
-export const top5000Quality = () => QUALITY[quality]; // per pand, alle drie de niveaus, gemeten in node (scripts/top5000_test.mjs)
+export const top5000Quality = () => QUALITY[quality];
+export const top5000QualityName = () => quality;
+// kleinere panden krijgen een kleiner basisplafond (de wortel van de oppervlakte tegen een pand van 14 x 14 m)
+export const sizeFactor = (w, d) => Math.max(0.5, Math.min(1.6, Math.sqrt(Math.max(1, w * d)) / 14));
+// Welke panden het nabije detail krijgen: de dichtstbijzijnde binnen de straal, tot het aantal en het driehoekenbudget van de stand,
+// minder bij belasting (cpuLevel 1-3, renderschaal onder 0,85). cands: [{ x, z, tris }] (tris: geschat of gebouwd). Puur.
+export function selectNear(cands, x, z, q = QUALITY[quality], load = { cpu: 0, scale: 1 }) {
+  const f = [1, 0.7, 0.5, 0.3][Math.max(0, Math.min(3, load.cpu | 0))] * (load.scale < 0.85 ? 0.6 : 1);
+  const n = Math.floor(q.near * f), budget = q.nearTris * f, r2 = q.nearDist * q.nearDist;
+  if (n <= 0) return [];
+  const near = [];
+  for (let i = 0; i < cands.length; i++) { const d2 = (cands[i].x - x) ** 2 + (cands[i].z - z) ** 2; if (d2 <= r2) near.push([d2, i]); }
+  near.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  let sum = 0;
+  for (const [, i] of near) {
+    if (out.length >= n) break;
+    if (sum + cands[i].tris > budget) continue;
+    sum += cands[i].tris; out.push(i);
+  }
+  return out;
+} // per pand, alle drie de niveaus, gemeten in node (scripts/top5000_test.mjs)
 
 // --- de lijst --------------------------------------------------------------------------------------------------------------------
 let INDEX = null;
@@ -214,15 +246,16 @@ class FastGeo {
 
 // --- gesloten volumes ----------------------------------------------------------------------------------------------------------
 // Een volume schrijft zijn driehoeken in X en meldt zich bij c.trace (de test toetst per volume of de schil gesloten is).
-const VOL_MAX = 64; // het grootste volume (een frustum van 12 zijden met kappen: 48 driehoeken)
+// Past een volume niet meer onder het plafond, dan gaat het er weer uit (de bouwer zet zijn tellers terug) en is de laag vol.
 function vol(c, fn) {
   const X = c.X;
-  if (c.cap && X.triangleCount + VOL_MAX > c.cap) { c.full = true; return; }
-  if (!c.trace) { fn(X); return; }
-  const before = X.groups.map((g) => g.n);
+  if (c.full) return;
+  const b0 = X.groups[0].n, b1 = X.groups[1].n, t0 = X.triangleCount;
   fn(X);
+  if (c.cap && X.triangleCount > c.cap) { X.groups[0].n = b0; X.groups[1].n = b1; X.triangleCount = t0; c.full = true; return; }
+  if (!c.trace) return;
   const tris = [];
-  X.groups.forEach((g, gi) => { for (let i = before[gi]; i < g.n; i++) tris.push(Array.from(g.p.subarray(i * 9, i * 9 + 9))); });
+  X.groups.forEach((g, gi) => { for (let i = gi ? b1 : b0; i < g.n; i++) tris.push(Array.from(g.p.subarray(i * 9, i * 9 + 9))); });
   c.trace.push({ part: c.part, tris });
 }
 const wp = (e, s, y, d) => [e.ax + e.tx * s + e.nx * d, y, e.ay + e.ty * s + e.ny * d];
@@ -644,46 +677,50 @@ const PARTS = {
     }
   },
 };
-// volgorde = prioriteit; per niveau welke onderdelen meedoen
+// volgorde = prioriteit; de basis tekent het silhouet, de extra laag de rest (geen onderdeel in beide: geen dubbele vlakken)
+const BASIS = ['kroning', 'risaliet', 'schoorstenen'];
 const ORDER = [
-  ['kroning', [0, 1, 2]], ['risaliet', [0, 1, 2]], ['entree', [0, 1]], ['gevelvlak', [0, 1]], ['kroon', [0, 1]], ['plint', [0, 1]], ['schoorstenen', [0, 1]],
-  ['dakkapellen', [0]], ['lisenen', [0]], ['banden', [0]], ['omlijsting', [0]], ['speklagen', [0]], ['hoeken', [0]], ['pijpen', [0]],
+  ['kroning', 1], ['risaliet', 1], ['schoorstenen', 1],
+  ['entree', 0], ['gevelvlak', 0], ['kroon', 0], ['plint', 0], ['dakkapellen', 0], ['lisenen', 0], ['banden', 0], ['omlijsting', 0], ['speklagen', 0], ['hoeken', 0], ['pijpen', 0],
 ];
 export const PART_NAMES = ORDER.map(([n]) => n);
 
-// Bouwt de drie niveaus van een lijstpand. rec: wat buildDetailGeometry vastlegde (ramen, deuren, open randen, hoofdgevel, dak);
-// t: top5000For(b); g: { edges, cx, cy, w, d, depth (goot), top (nok), hmax, flat, wallHex, roofHex, frame }; trace: [] voor de test.
-// Het plafond van een niveau bewaakt elk volume (vol): wat er niet meer bij past wordt overgeslagen, de onderdelen ervoor blijven heel.
-// Geeft { levels: [{ geo, tris }], parts, ms }.
+// Bouwt een laag van een lijstpand ('basis' of 'extra'). rec: wat buildDetailGeometry vastlegde (ramen, deuren, open randen,
+// hoofdgevel, dak); t: top5000For(b); g: { edges, cx, cy, w, d, depth (goot), top (nok), hmax, flat, wallHex, roofHex, frame, ox, oz };
+// trace: [] voor de test. Het plafond bewaakt elk volume (vol): wat er niet meer bij past wordt overgeslagen, de onderdelen ervoor
+// blijven heel. Geeft { geo, tris, parts, ms, full }.
 let TRACE = null;
-// de test zet hier een lijst neer: dan meldt elk volume van niveau 0 zijn driehoeken (gesloten schil per volume)
+// de test zet hier een lijst neer: dan meldt elk volume zijn driehoeken (gesloten schil per volume)
 export function setTop5000Trace(arr) { TRACE = arr; }
-export function buildTop5000(rec, t, g, { trace = TRACE, levels = [0, 1, 2] } = {}) {
+export function buildTop5000(rec, t, g, { layer = 'extra', cap = null, trace = TRACE } = {}) {
   const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
-  const out = [], done = [];
+  const done = [];
   const wallFlat = isBrick(g.wallHex) ? shade(g.wallHex, 0.86) : g.wallHex;
   const door = (rec && rec.doors && rec.doors[0]) || null;
   const main = (rec && rec.mainEdge) || null;
   // de ramen van de hoofdgevel eerst: als het plafond bereikt wordt, houdt de straatkant zijn omlijsting
   const windows = rec && rec.windows ? rec.windows.slice().sort((p, q) => (p.e === main ? 0 : 1) - (q.e === main ? 0 : 1)) : [];
-  for (const lvl of [0, 1, 2]) {
-    if (!levels.includes(lvl)) { out.push({ geo: null, tris: 0 }); continue; }
-    const X = scratch(lvl, g.ox || 0, g.oz || 0);
-    const c = { X, spec: t.spec, t, u: t.u, open: (rec && rec.open) || g.edges.filter((e) => !e.party && e.len >= 1.6), edges: g.edges, main, door, windows,
-      floorH: rec ? rec.floorH : g.depth, floorCount: rec ? rec.floorCount : 1, bay: (rec && rec.bay) || t.rhythm.bay, roof: rec && rec.roof,
-      depth: g.depth, top: Math.max(g.depth, g.top || g.depth), hmax: Math.max(g.hmax || 0, g.top || 0, g.depth), flat: !!g.flat, cx: g.cx, cy: g.cy, w: g.w, d: g.d,
-      wallHex: g.wallHex, wallFlat, roofHex: g.roofHex, frame: g.frame, lvl, trace: lvl === 0 ? trace : null, part: '', cap: LEVELS[lvl].max, full: false };
-    for (const [name, lv] of ORDER) {
-      if (!lv.includes(lvl)) continue;
-      const before = X.triangleCount;
-      c.part = name;
-      PARTS[name](c);
-      if (lvl === 0 && X.triangleCount > before) done.push(name);
-    }
-    out.push({ geo: X.triangleCount ? X.build() : null, tris: X.triangleCount, full: c.full });
+  const basis = layer === 'basis';
+  const X = scratch(basis ? 1 : 0, g.ox || 0, g.oz || 0);
+  const lim = cap !== null ? cap : basis ? Math.round(top5000Quality().basisCap * sizeFactor(g.w, g.d)) : LEVELS[0].max;
+  const c = { X, spec: t.spec, t, u: t.u, open: (rec && rec.open) || g.edges.filter((e) => !e.party && e.len >= 1.6), edges: g.edges, main, door, windows,
+    floorH: rec ? rec.floorH : g.depth, floorCount: rec ? rec.floorCount : 1, bay: (rec && rec.bay) || t.rhythm.bay, roof: rec && rec.roof,
+    depth: g.depth, top: Math.max(g.depth, g.top || g.depth), hmax: Math.max(g.hmax || 0, g.top || 0, g.depth), flat: !!g.flat, cx: g.cx, cy: g.cy, w: g.w, d: g.d,
+    wallHex: g.wallHex, wallFlat, roofHex: g.roofHex, frame: g.frame, lvl: 0, trace, part: '', cap: lim, full: false };
+  for (const [name, lvl] of ORDER) {
+    if (BASIS.includes(name) !== basis) continue;
+    const before = X.triangleCount;
+    c.part = name; c.lvl = lvl;
+    PARTS[name](c);
+    if (X.triangleCount > before) done.push(name);
   }
-  return { levels: out, parts: done, ms: typeof performance !== 'undefined' ? performance.now() - t0 : 0 };
+  return { geo: X.triangleCount ? X.build() : null, tris: X.triangleCount, parts: done, full: c.full, ms: typeof performance !== 'undefined' ? performance.now() - t0 : 0 };
 }
+
+// Het register van lijstpanden in de wereld voor het nabije detail (top5000near.js): elk gebouwd pand met zijn invoer. Een pand dat
+// lang niet meer in de scène hangt, valt eruit.
+export const NEAR_REGISTRY = new Set();
+export function registerTop5000(entry) { NEAR_REGISTRY.add(entry); }
 
 // voor de documentatie en de galerij
 export const TOP5000_TYPES = TYPES;

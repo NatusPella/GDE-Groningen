@@ -13,10 +13,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+const THREE = await import('three');
 const T = await import('../game/js/top5000.js');
 const TY = await import('../game/js/top5000types.js');
 const M = await import('../game/js/models3d_buildings.js');
 const FC = await import('../game/js/facadecolour.js');
+const BD = await import('../game/js/buildingdetail.js');
 let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; if (bad < 60) console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
 const report = {};
@@ -82,24 +84,31 @@ const S = synth();
 T.setTop5000({ v: 1, types: TY.TYPES, cols: COLS, rows: S.rows });
 ok(T.top5000Count() === S.rows.length, 'synthetische lijst geladen');
 const synthStats = {};
+// het nabije detail van een gebouwd pand (wat top5000near.js bouwt), met spoor per volume
+const extraOf = (b, trace = null) => { const p = b._geo3dParts; return T.buildTop5000(p.top5000Rec, b._top5000, p.top5000In, { layer: 'extra', trace }); };
+const basisMeshOf = (g) => g.children.find((o) => o.userData && o.userData.top5000Basis) || null;
 for (const c of S.cases) {
   const tr = [];
   T.setTop5000Trace(tr);
   const g = M.buildBuildingMesh(c.b);
   T.setTop5000Trace(null);
-  const p = c.b._geo3dParts, lod = g.userData.top5000;
+  const p = c.b._geo3dParts, entry = g.userData.top5000;
   const id = `${c.type}/${c.key}/${c.shape}`;
-  ok(!!lod && lod.isLOD && lod.levels.length === 3, `${id}: LOD met drie niveaus`);
-  if (!lod) continue;
-  ok(lod.levels[1].distance === T.LEVELS[1].dist && lod.levels[2].distance === T.LEVELS[2].dist, `${id}: afstanden`);
-  const tris = p.top5000Tris;
-  ok(tris[0] <= T.LEVELS[0].max && tris[1] <= T.LEVELS[1].max && tris[2] <= T.LEVELS[2].max, `${id}: driehoeken per niveau binnen het budget`, JSON.stringify(tris));
-  ok(tris[0] >= tris[1] && tris[1] >= tris[2], `${id}: aflopend per niveau`, JSON.stringify(tris));
-  const open = tr.filter((v) => !closed(v.tris));
+  ok(!!entry && T.NEAR_REGISTRY.has(entry), `${id}: aangemeld voor het nabije detail`);
+  if (!entry) continue;
+  ok(!g.children.some((o) => o.isLOD), `${id}: geen LOD-object per pand (geen eigen tekenaanroepen)`);
+  const bm = basisMeshOf(g), cap = Math.round(T.top5000Quality().basisCap * T.sizeFactor(p.top5000In.w, p.top5000In.d));
+  ok(!bm || (bm.isMesh && !bm.userData.noBatch && bm.material[0] === g.userData.facadeDetail.material[0] && bm.material[1] === g.userData.facadeDetail.material[1]), `${id}: basis als gewone kindmesh met de gebouwmaterialen (in de gebouwbatch)`);
+  ok(p.top5000Tris[1] <= cap && cap <= T.LEVELS[1].max * 1.3, `${id}: basis binnen het plafond`, `${p.top5000Tris[1]} > ${cap}`);
+  const trE = [];
+  const ex = extraOf(c.b, trE);
+  ok(ex.tris <= T.LEVELS[0].max, `${id}: nabij detail binnen 6.000`, ex.tris);
+  const open = [...tr, ...trE].filter((v) => !closed(v.tris));
   ok(open.length === 0, `${id}: gesloten volumes`, open.slice(0, 3).map((v) => v.part).join(','));
-  ok([0, 1, 2].every((i) => finite(p['top5000_' + i])), `${id}: eindige posities`);
+  ok(finite(p.top5000Basis) && finite(ex.geo), `${id}: eindige posities`);
+  ok(!ex.parts.some((n) => p.top5000Parts.includes(n)), `${id}: geen onderdeel in basis en detail tegelijk`);
   ok(!p.extra, `${id}: geen gebouwdetailpakket naast de tier`);
-  for (const gg of [p.top5000_0, p.top5000_1, p.top5000_2]) if (gg) ok(gg.groups.length <= 2 && gg.groups.every((q) => q.materialIndex <= 1), `${id}: twee materiaalgroepen`);
+  for (const gg of [p.top5000Basis, ex.geo]) if (gg) ok(gg.groups.length <= 2 && gg.groups.every((q) => q.materialIndex <= 1), `${id}: twee materiaalgroepen`);
   // hoogte: wand en nok uit de data
   const rec = p.top5000Rec;
   if (c.pitched && c.shape === 'rect' && rec && rec.ridge) ok(Math.abs(rec.ridge - c.nok) <= c.nok * 0.05, `${id}: nok ${rec.ridge.toFixed(2)} binnen 5 % van ${c.nok}`);
@@ -107,11 +116,11 @@ for (const c of S.cases) {
   // deterministisch
   const b2 = copyB(c.b);
   M.buildBuildingMesh(b2);
-  ok(posHash(b2._geo3dParts.top5000_0) === posHash(p.top5000_0), `${id}: deterministisch`);
-  const st = synthStats[c.type] || (synthStats[c.type] = { n: 0, l0: 0, l1: 0, l2: 0, ms: 0, vols: 0 });
-  st.n++; st.l0 += tris[0]; st.l1 += tris[1]; st.l2 += tris[2]; st.ms += p.top5000Ms; st.vols += tr.length;
+  ok(posHash(b2._geo3dParts.top5000Basis) === posHash(p.top5000Basis) && posHash(extraOf(b2).geo) === posHash(ex.geo), `${id}: deterministisch`);
+  const st = synthStats[c.type] || (synthStats[c.type] = { n: 0, ex: 0, basis: 0, ms: 0, vols: 0 });
+  st.n++; st.ex += ex.tris; st.basis += p.top5000Tris[1]; st.ms += ex.ms + p.top5000Ms; st.vols += tr.length + trE.length;
 }
-report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) => [k, { l0: Math.round(s.l0 / s.n), l1: Math.round(s.l1 / s.n), l2: Math.round(s.l2 / s.n), ms: +(s.ms / s.n).toFixed(3), volumes: Math.round(s.vols / s.n) }]));
+report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) => [k, { extra: Math.round(s.ex / s.n), basis: Math.round(s.basis / s.n), ms: +(s.ms / s.n).toFixed(3), volumes: Math.round(s.vols / s.n) }]));
 
 // de schakelaar: ?perfoff=top5000 tekent het gewone profiel (met gebouwdetail waar dat hoort)
 {
@@ -119,24 +128,53 @@ report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) 
   const c = S.cases.find((q) => q.type === 'villa');
   const b = copyB(c.b);
   const g = M.buildBuildingMesh(b);
-  ok(!g.userData.top5000 && !b._top5000, 'perfoff=top5000: geen tier');
+  ok(!g.userData.top5000 && !b._top5000 && !basisMeshOf(g), 'perfoff=top5000: geen tier');
   perfOffDyn(false);
 }
 
-// de kwaliteitsstand: laag zonder nabij niveau (het afstandsniveau vanaf 0 m), middel tot 45 m, hoog tot 60 m
+// de kwaliteitsstand: het basisplafond, en hoeveel panden het nabije detail krijgen (ook minder bij belasting)
 {
-  const c = S.cases.find((q) => q.type === 'school');
-  for (const [q, n0, d1] of [['laag', 0, 0], ['middel', 1, 45], ['hoog', 1, 60]]) {
+  const c = S.cases.find((q) => q.type === 'kerk');
+  const got = {};
+  for (const q of ['laag', 'middel', 'hoog']) {
     T.setTop5000Quality(q);
     const b = copyB(c.b);
-    const g = M.buildBuildingMesh(b);
-    const lod = g.userData.top5000, p = b._geo3dParts;
-    ok(!!lod && (p.top5000Tris[0] > 0 ? 1 : 0) === n0, `kwaliteit ${q}: nabij niveau ${n0 ? 'aan' : 'uit'}`, JSON.stringify(p.top5000Tris));
-    ok(!!lod && lod.levels[0].distance === 0 && lod.levels[0].object.isMesh, `kwaliteit ${q}: dichtbij een mesh`);
-    if (q !== 'laag') ok(lod.levels[1].distance === d1, `kwaliteit ${q}: tweede niveau vanaf ${d1} m`, lod.levels[1].distance);
-    else ok(lod.levels.length === 2 && lod.levels[1].distance === 220, 'kwaliteit laag: twee niveaus (0 en 220 m)');
+    M.buildBuildingMesh(b);
+    got[q] = b._geo3dParts.top5000Tris[1];
   }
+  ok(got.laag <= got.middel && got.middel <= got.hoog && got.hoog > 0, `basis per stand oplopend ${JSON.stringify(got)}`);
+  const cands = Array.from({ length: 40 }, (_, k) => ({ x: (k % 8) * 12, z: Math.floor(k / 8) * 12, tris: 3000 }));
+  const n = (q, load) => T.selectNear(cands, 0, 0, T.QUALITY[q], load).length;
+  ok(n('laag') === 0, 'laag: geen nabij detail');
+  ok(n('middel') > 0 && n('middel') <= T.QUALITY.middel.near && n('hoog') > n('middel') && n('hoog') <= T.QUALITY.hoog.near, `nabij: middel ${n('middel')}, hoog ${n('hoog')}`);
+  ok(n('hoog', { cpu: 2, scale: 1 }) < n('hoog') && n('hoog', { cpu: 0, scale: 0.7 }) < n('hoog'), 'nabij: minder bij belasting');
+  const pick = T.selectNear(cands, 0, 0, T.QUALITY.hoog);
+  ok(pick.reduce((s, i) => s + cands[i].tris, 0) <= T.QUALITY.hoog.nearTris && pick.every((i) => Math.hypot(cands[i].x, cands[i].z) <= T.QUALITY.hoog.nearDist), 'nabij: binnen straal en driehoekenbudget');
   T.setTop5000Quality('hoog');
+}
+
+// het nabije detail (top5000near.js): een mesh met hooguit twee groepen voor alle gekozen panden, de dichtstbijzijnde eerst
+{
+  const N = await import('../game/js/top5000near.js');
+  T.NEAR_REGISTRY.clear();
+  const scene = new THREE.Scene();
+  const built = [];
+  for (const c of S.cases.slice(0, 40)) { const b = copyB(c.b); const g = M.buildBuildingMesh(b); if (g && g.userData.top5000) { scene.add(g); built.push(g.userData.top5000); } }
+  const cam = new THREE.PerspectiveCamera();
+  const e0 = built[0];
+  cam.position.set(e0.x, 2, e0.z);
+  for (let i = 0; i < 12; i++) { N.top5000NearUpdate(cam); cam.position.x += 0.001; } // bouwt er twee per beurt
+  const mesh = N.top5000NearMesh, st = N.top5000NearStats();
+  ok(st.panden > 0 && st.panden <= T.QUALITY.hoog.near && st.tris <= T.QUALITY.hoog.nearTris, `nabij: ${st.panden} panden, ${st.tris} driehoeken`);
+  ok(mesh.geometry.groups.length <= 2 && mesh.geometry.groups.every((g) => g.materialIndex <= 1) && mesh.material.length === 2, 'nabij: een mesh, hooguit twee groepen (twee tekenaanroepen)');
+  ok(mesh.geometry.attributes.position.count / 3 === st.tris, 'nabij: de mesh bevat precies de gekozen panden');
+  ok(!!e0.parts.top5000Extra, 'nabij: het dichtstbijzijnde pand is erbij');
+  // weg uit de scène: dan valt het detail weg
+  for (const g of [...scene.children]) scene.remove(g);
+  cam.position.x += 10;
+  N.top5000NearUpdate(cam);
+  ok(N.top5000NearStats().panden === 0, 'nabij: niets meer als de panden uit de scène zijn');
+  T.NEAR_REGISTRY.clear();
 }
 
 // --- 2b. de straatbeeldtabel (game/data/top5000_straatbeeld.json): aandelen per type, deterministisch per pand -----------------------
@@ -230,13 +268,15 @@ if (list && heeftTegels(WORLD)) {
     const p = b._geo3dParts;
     if (!p || !p.top5000Tris) continue; // een landmark of markt (die gaat voor)
     st.n++; st.tier++;
-    const tris = p.top5000Tris;
-    const pt = st.perType[e.type] || (st.perType[e.type] = { n: 0, l0: 0, l1: 0, l2: 0, max0: 0, l0in: 0 });
-    pt.n++; pt.l0 += tris[0]; pt.l1 += tris[1]; pt.l2 += tris[2]; pt.max0 = Math.max(pt.max0, tris[0]);
-    if (tris[0] >= T.LEVELS[0].min) { st.l0in++; pt.l0in++; }
-    ok(tris[0] <= T.LEVELS[0].max && tris[1] <= T.LEVELS[1].max && tris[2] <= T.LEVELS[2].max, `pand ${e.id}: budget per niveau`, JSON.stringify(tris));
+    const ex = extraOf(b, tr);
+    const tris = [ex.tris, p.top5000Tris[1]];
+    const cap = Math.round(T.top5000Quality().basisCap * T.sizeFactor(p.top5000In.w, p.top5000In.d));
+    const pt = st.perType[e.type] || (st.perType[e.type] = { n: 0, ex: 0, basis: 0, maxEx: 0, l0in: 0 });
+    pt.n++; pt.ex += tris[0]; pt.basis += tris[1]; pt.maxEx = Math.max(pt.maxEx, tris[0]);
+    if (tris[0] + tris[1] >= T.LEVELS[0].min) { st.l0in++; pt.l0in++; }
+    ok(tris[0] <= T.LEVELS[0].max && tris[1] <= cap, `pand ${e.id}: budget (detail <= 6.000, basis <= ${cap})`, JSON.stringify(tris));
     if (tr.every((v) => closed(v.tris))) st.gesloten++;
-    if (![0, 1, 2].every((i) => finite(p['top5000_' + i])) || !finite(p.main) || !finite(p.detail)) st.nan++;
+    if (!finite(p.top5000Basis) || !finite(ex.geo) || !finite(p.main) || !finite(p.detail)) st.nan++;
     // omtrek: de muren van de schil (parts.main) liggen op de omtrek van de voetafdruk (binnen 0,3 m: sanitizeFootprint haalt bijna-rechte punten weg)
     {
       const pos = p.main.attributes.position.array, segs = [];
@@ -281,11 +321,14 @@ if (list && heeftTegels(WORLD)) {
     M.buildBuildingMesh(b2);
     // de bouwtijd: de beste van twee bouwbeurten zonder het spoor van de test (een derde is opwarmen), zodat een GC-pauze of een
     // drukke machine het getal niet bepaalt; de enkele meting (met pauzes) staat ernaast als msEnkel
+    // de bouwtijd van de tier (basis bij het bouwen plus het nabije detail): de beste van twee beurten zonder het spoor van de test,
+    // zodat een GC-pauze of een drukke machine het getal niet bepaalt; de enkele meting (met pauzes) staat ernaast als msEnkel
     const b3 = copyB(src);
     M.buildBuildingMesh(b3);
-    st.ms.push(Math.min(b2._geo3dParts.top5000Ms, b3._geo3dParts.top5000Ms));
-    st.ms1.push(b2._geo3dParts.top5000Ms);
-    if (posHash(b2._geo3dParts.top5000_0) === posHash(p.top5000_0)) st.det++;
+    const e2 = extraOf(b2), e3 = extraOf(b3);
+    st.ms.push(Math.min(b2._geo3dParts.top5000Ms + e2.ms, b3._geo3dParts.top5000Ms + e3.ms));
+    st.ms1.push(b2._geo3dParts.top5000Ms + e2.ms);
+    if (posHash(b2._geo3dParts.top5000Basis) === posHash(p.top5000Basis) && posHash(e2.geo) === posHash(ex.geo)) st.det++;
   }
   const q = (a, f) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : 0; };
   const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
@@ -296,7 +339,7 @@ if (list && heeftTegels(WORLD)) {
     tierMs: { gem: +mean(st.ms).toFixed(3), mediaan: +q(st.ms, 0.5).toFixed(3), p99: +q(st.ms, 0.99).toFixed(3), max: +Math.max(...st.ms).toFixed(3) },
     tierMsEnkel: { gem: +mean(st.ms1).toFixed(3), p99: +q(st.ms1, 0.99).toFixed(3) },
     pandMsMetTier: { gem: +mean(st.msAll).toFixed(2), p99: +q(st.msAll, 0.99).toFixed(2) }, pandMsZonder: { gem: +mean(st.msOff).toFixed(2), p99: +q(st.msOff, 0.99).toFixed(2) },
-    perType: Object.fromEntries(Object.entries(st.perType).map(([k, s]) => [k, { n: s.n, l0: Math.round(s.l0 / s.n), max0: s.max0, l1: Math.round(s.l1 / s.n), l2: Math.round(s.l2 / s.n), l0BinnenBudget: s.l0in }])),
+    perType: Object.fromEntries(Object.entries(st.perType).map(([k, s]) => [k, { n: s.n, detail: Math.round(s.ex / s.n), maxDetail: s.maxEx, basis: Math.round(s.basis / s.n), dichtbijMin1500: s.l0in }])),
   };
   ok(st.gesloten === st.n, `gesloten schil per volume: ${st.gesloten}/${st.n}`);
   ok(st.omtrek >= st.n * 0.99, `omtrekdekking >= 99 %: ${st.omtrek}/${st.n}`);
@@ -306,7 +349,7 @@ if (list && heeftTegels(WORLD)) {
   ok(st.det === st.n, `deterministisch: ${st.det}/${st.n}`);
   ok(st.nan === 0, `geen NaN: ${st.nan}`);
   ok(mean(st.ms) <= T.BUILD_MS_BUDGET, `bouwtijd tier gemiddeld ${mean(st.ms).toFixed(3)} ms <= ${T.BUILD_MS_BUDGET} ms`);
-  ok(st.l0in >= st.n * 0.8, `dichtbij >= 1.500 driehoeken voor >= 80 %: ${st.l0in}/${st.n}`);
+  ok(st.l0in >= st.n * 0.8, `dichtbij (basis + detail) >= 1.500 driehoeken voor >= 80 %: ${st.l0in}/${st.n}`);
 
   // --- 5. een dichte straat: het venster van 250 m met de meeste lijstpanden, alles erin gebouwd, met en zonder tier ----------------------
   const W = 250, cellN = new Map();
@@ -315,32 +358,57 @@ if (list && heeftTegels(WORLD)) {
   const [ci, cj] = bestK.split(',').map(Number);
   const cx = (ci + 0.5) * W, cy = (cj + 0.5) * W;
   const inView = buildings.filter((b) => b.pts && b.bounds && Math.hypot((b.bounds[0] + b.bounds[2]) / 2 - cx, (b.bounds[1] + b.bounds[3]) / 2 - cy) < 250);
-  const count = (on, q = 'hoog') => {
+  // Tekenaanroepen zoals het spel ze doet: de gebouwbatcher (staticbatch3d.js) voegt de kindmeshes van elk pand per cel van 48 m samen
+  // tot een mesh per materiaal (zonder multidraw-pool: een aanroep per cel en materiaal; met de pool een per materiaal); het
+  // gebouwdetailpakket (een LOD per pand, binnen 80 m) en het nabije detail van de top 5000 (een mesh, top5000near.js) tellen los.
+  const count = (on, q = 'hoog', load = { cpu: 0, scale: 1 }) => {
     perfOffDyn(!on);
     T.setTop5000Quality(q);
-    let tris = 0, tier = 0, draws = 0, panden = 0;
+    BD.setBuildingDetailLevel(q); // het gebouwdetailpakket van dezelfde stand (zijn eigen straal en plafond)
+    const bdDist = BD.buildingDetailLevel().dist;
+    T.NEAR_REGISTRY.clear();
+    let tris = 0, tier = 0, basis = 0, loose = 0, panden = 0;
+    const cellMats = new Set(), mats = new Set();
+    const ents = [];
     for (const src of inView) {
       const b = copyB(src);
       const g = M.buildBuildingMesh(b);
       if (!g) continue;
       const p = b._geo3dParts || {};
       const d = Math.hypot((b.bounds[0] + b.bounds[2]) / 2 - cx, (b.bounds[1] + b.bounds[3]) / 2 - cy);
-      tris += trisOf(p.main) + trisOf(p.detail);
-      draws += 2;
-      if (p.extra && d <= 80) { tris += trisOf(p.extra); draws++; }
-      if (p.top5000Tris) {
-        const D = p.top5000Dist, lvl = d < D[1] ? 0 : d < D[2] ? 1 : 2;
-        tier += p.top5000Tris[lvl]; tris += p.top5000Tris[lvl]; if (p.top5000Tris[lvl]) draws++; panden++;
+      const cell = Math.floor(b.bounds[0] / 48) + ',' + Math.floor(b.bounds[1] / 48);
+      for (const m of g.children) {
+        if (!m.isMesh) continue;
+        tris += trisOf(m.geometry);
+        const ms = Array.isArray(m.material) ? m.geometry.groups.map((gr) => m.material[gr.materialIndex]) : [m.material];
+        for (const mt of ms) { cellMats.add(cell + '|' + mt.uuid); mats.add(mt.uuid); }
       }
+      if (p.extra && d <= bdDist) { tris += trisOf(p.extra); loose += p.extra.groups.length || 1; }
+      if (p.top5000Tris) { basis += p.top5000Tris[1]; panden++; }
+      if (g.userData.top5000) ents.push(g.userData.top5000);
     }
+    // het nabije detail: de keuze van top5000near.js met de camera in het midden
+    for (const e of ents) { const ex = extraOf(e.b); e.tris = ex.tris; e.ex = ex; }
+    const pick = T.selectNear(ents, cx, cy, T.QUALITY[q], load);
+    const near = pick.reduce((s2, i) => s2 + ents[i].tris, 0);
+    tris += near; tier = basis + near;
     perfOffDyn(false);
     T.setTop5000Quality('hoog');
-    return { tris, tier, draws, panden };
+    BD.setBuildingDetailLevel('hoog');
+    T.NEAR_REGISTRY.clear();
+    return { tris, tier, basis, near, nabijePanden: pick.length, panden, celAanroepen: cellMats.size + loose + (pick.length ? 2 : 0), poolAanroepen: mats.size + loose + (pick.length ? 2 : 0) };
   };
-  const on = count(true), off = count(false), mid = count(true, 'middel'), low = count(true, 'laag');
-  report.straat = { midden: [Math.round(cx), Math.round(cy)], lijstpandenInVenster: bestN, pandenBinnen250m: inView.length, metTier: on, zonderTier: off, extraDriehoeken: on.tris - off.tris, middel: mid, laag: low };
-  console.log(`dichte straat rond (${Math.round(cx)}, ${Math.round(cy)}): ${inView.length} panden binnen 250 m, ${on.panden} met tier; driehoeken met ${on.tris}, zonder ${off.tris} (+${on.tris - off.tris}), tier ${on.tier}`);
-  ok(on.tier <= 250000, `tier in een dichte straat ${on.tier} <= 250.000 driehoeken`);
+  const on = count(true), mid = count(true, 'middel'), low = count(true, 'laag'), busy = count(true, 'hoog', { cpu: 2, scale: 0.8 });
+  const offQ = { hoog: count(false), middel: count(false, 'middel'), laag: count(false, 'laag') };
+  const off = offQ.hoog;
+  const delta = (a, q = 'hoog') => ({ driehoeken: a.tris - offQ[q].tris, tier: a.tier, aanroepenCel: a.celAanroepen - offQ[q].celAanroepen, aanroepenPool: a.poolAanroepen - offQ[q].poolAanroepen });
+  report.straat = { midden: [Math.round(cx), Math.round(cy)], lijstpandenInVenster: bestN, pandenBinnen250m: inView.length, zonderTier: offQ, hoog: on, middel: mid, laag: low, hoogBelast: busy,
+    extra: { hoog: delta(on), middel: delta(mid, 'middel'), laag: delta(low, 'laag'), hoogBelast: delta(busy) } };
+  console.log(`dichte straat rond (${Math.round(cx)}, ${Math.round(cy)}): ${inView.length} panden binnen 250 m, ${on.panden} met tier; extra ${JSON.stringify(report.straat.extra)}`);
+  ok(on.tier <= 100000 && delta(on).driehoeken <= 100000, `hoog: tier ${on.tier} en extra ${delta(on).driehoeken} <= 100.000 driehoeken`);
+  ok(mid.tier <= 60000 && delta(mid, 'middel').driehoeken <= 60000, `middel: tier ${mid.tier} en extra ${delta(mid, 'middel').driehoeken} <= 60.000 driehoeken`);
+  ok(low.tier <= 20000 && delta(low, 'laag').driehoeken <= 20000, `laag: tier ${low.tier} en extra ${delta(low, 'laag').driehoeken} <= 20.000 driehoeken`);
+  ok([[on, 'hoog'], [mid, 'middel'], [low, 'laag']].every(([a, q]) => delta(a, q).aanroepenCel <= 30 && delta(a, q).aanroepenPool <= 30), `hooguit +30 tekenaanroepen: ${[[on, 'hoog'], [mid, 'middel'], [low, 'laag']].map(([a, q]) => delta(a, q).aanroepenCel).join(', ')}`);
 } else {
   console.log(`SKIP het echte-wereld-deel: geen gebouwde wereld (${WORLD}) of geen lijst`);
 }

@@ -24,7 +24,7 @@ import { storyFacadeOf } from './storyfacades.js';
 import { dsWereld } from './worldpalette.js';
 import { eraOf } from './buildingtype.js';
 import { buildGebouwdetail, buildingDetailOn, buildingDetailLevel, roofRecord } from './buildingdetail.js';
-import { top5000For, top5000Depth, buildTop5000, top5000Quality } from './top5000.js';
+import { top5000For, top5000Depth, buildTop5000, registerTop5000, top5000QualityName } from './top5000.js';
 import { buildingProfile } from './buildingprofile.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
@@ -1172,7 +1172,7 @@ function addFlatRoofDetail(B, b, edges, open, depth, floorCount, archetype, wall
 
 // --- detail geometry per building ---------------------------------------------------
 
-function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roofHex, famFrame) {
+function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roofHex, famFrame, profDepth = depth) {
   const edges = box.edges;
   markPartyWalls(b, edges);
   const B = new GeoBuilder(4);
@@ -1207,6 +1207,8 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   const top = houseboat ? null : topOf(b);
   if (top && top.spec.hal && depth <= 16) floorCount = 1;
   else if (top && top.lv > 0 && depth / top.lv >= 2.6 && depth / top.lv <= 5) floorCount = Math.min(30, top.lv);
+  // op laag niet meer lagen dan het profiel (hogere lagen in de gemeten wand): geen extra ramen in de zwaarste straat
+  if (top && top5000QualityName() === 'laag') floorCount = Math.min(floorCount, Math.max(1, Math.round(profDepth / 3)));
   const floorH = depth / floorCount;
   const open = edges.filter((e) => !e.party && e.len >= 1.6);
   // de voordeur en de winkelpui aan de straatkant (AI-tells 23-11, facadefront.js); zonder straat in zicht de oude keuze
@@ -1227,7 +1229,14 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   else style = { w: tallHistoric ? 1.05 : 1.0 + r(10) * 0.3, bay: 2.1 + r(11) * 0.5, hRatio: tallHistoric ? 0.6 : 0.5 };
   if (prof.rhythm && !industrial && !houseboat) style = { w: prof.rhythm.w + r(10) * 0.2, bay: prof.rhythm.bay + r(11) * 0.4, hRatio: prof.rhythm.hRatio };
   if (hist && !houseboat) style = { ...HISTORIC_FACADE.style }; // kleine ramen in een historische gevel
-  if (top && !houseboat) style = { ...top.rhythm }; // het gevelritme van de typologie
+  if (top && !houseboat) {
+    // het gevelritme van de typologie, maar niet zwaarder dan het profiel: de gemeten wand is vaak hoger (meer lagen) en het ritme
+    // van de typologie soms dichter, en de dichtste straat telt honderden lijstpanden. Ramen per gevel (lagen x traveeën) blijven
+    // hooguit wat het profiel zou tekenen: de travee wordt zo nodig breder (het raam groeit mee tot 60 % van de travee).
+    const pf = Math.min(14, Math.max(1, Math.round(profDepth / 3)));
+    const bay = Math.min(style.bay * 2.5, Math.max(top.rhythm.bay, (style.bay * floorCount) / pf));
+    style = { ...top.rhythm, bay, w: Math.min(top.rhythm.w * Math.sqrt(bay / top.rhythm.bay), bay * 0.6) };
+  }
   if (top && top.type !== 'winkel' && top.type !== 'horeca') S.awning = null;
   const era = eraOf(b.year); // het tijdperk voor het gebouwdetailpakket (buildingdetail.js)
 
@@ -1938,6 +1947,7 @@ function buildBuildingMeshRaw(b) {
   // top 5000: de gemeten goot (schuin dak) of nok (plat dak) uit de 3D BAG-dakvlakken als wandhoogte
   const top = archetype !== 'houseboat' && !b.landmark ? topOf(b) : null;
   const topDepth = top ? top5000Depth(top, topPitched(b, box, top)) : null;
+  const profDepth = depth; // de wand van het profiel: de maat voor het raambudget (buildDetailGeometry)
   if (topDepth && !isBuildingSite(b)) depth = topDepth + (b.lift || 0);
 
   if (!b._geo3dParts) b._geo3dParts = {};
@@ -1970,21 +1980,24 @@ function buildBuildingMeshRaw(b) {
   }
 
   if (!parts.detail) {
-    const built = buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roofHex, frame);
+    const built = buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roofHex, frame, profDepth);
     parts.detail = built.geo;
     parts.extra = built.extra && built.extra.geo ? built.extra.geo : null;
     parts.extraTris = built.extra ? built.extra.tris : 0;
     parts.extraParts = built.extra ? built.extra.parts : [];
     if (top) {
-      // de typologielaag in drie niveaus (top5000.js), om het midden van de voetafdruk gelegd zoals het gebouwdetailpakket
-      const t5 = buildTop5000(built.rec, top, { edges: box.edges, cx: box.cx, cy: box.cy, w: box.w, d: box.d, depth, top: built.ridge || depth, hmax: top.hmax,
-        flat: built.roofKind !== 'pitched', wallHex, roofHex, frame, ox: box.cx, oz: box.cy }, { levels: top5000Quality().levels });
-      t5.levels.forEach((l, i) => { if (l.geo) l.geo.computeBoundingSphere(); parts['top5000_' + i] = l.geo || null; });
-      parts.top5000Tris = t5.levels.map((l) => l.tris);
+      // de typologielaag (top5000.js): de basis (het silhouet) nu, in wereldcoördinaten zoals parts.detail, zodat de gebouwbatcher hem
+      // met de rest van het pand samenvoegt; het nabije detail bouwt top5000near.js pas als het pand bij de dichtstbijzijnde hoort
+      const input = { edges: box.edges, cx: box.cx, cy: box.cy, w: box.w, d: box.d, depth, top: built.ridge || depth, hmax: top.hmax,
+        flat: built.roofKind !== 'pitched', wallHex, roofHex, frame };
+      const t5 = buildTop5000(built.rec, top, input, { layer: 'basis' });
+      if (t5.geo) t5.geo.computeBoundingSphere();
+      parts.top5000Basis = t5.geo;
+      parts.top5000Tris = [0, t5.tris];
       parts.top5000Parts = t5.parts;
       parts.top5000Ms = t5.ms;
-      parts.top5000Dist = top5000Quality().dist;
-      parts.top5000Rec = built.rec; // voor de test (scripts/top5000_test.mjs): dezelfde invoer opnieuw bouwen
+      parts.top5000Rec = built.rec; // voor het nabije detail en de test (scripts/top5000_test.mjs)
+      parts.top5000In = input;
     }
   }
   const detail = new THREE.Mesh(parts.detail, [detailMaterial, glassMaterial, wallMat, roofMat]);
@@ -2000,17 +2013,16 @@ function buildBuildingMeshRaw(b) {
     group.add(lod);
     group.userData.gebouwdetail = lod;
   }
-  if (top && (parts.top5000_0 || parts.top5000_1 || parts.top5000_2)) {
-    const lod = new THREE.LOD();
-    lod.position.set(box.cx, 0, box.cy);
-    // de afstanden van de kwaliteitsstand waarin de niveaus gebouwd zijn (top5000.js QUALITY); een ontbrekend niveau is leeg
-    parts.top5000Dist.forEach((dist, i) => {
-      const g = parts['top5000_' + i];
-      if (!g && i < 2 && parts.top5000Dist[i + 1] === dist) return; // laag: geen nabij niveau, het afstandsniveau begint bij 0 m
-      lod.addLevel(g ? new THREE.Mesh(g, [detailMaterial, glassMaterial]) : new THREE.Object3D(), dist, i ? 0.1 : 0);
-    });
-    group.add(lod);
-    group.userData.top5000 = lod;
+  if (top && parts.top5000Rec !== undefined) {
+    if (parts.top5000Basis) {
+      const m = new THREE.Mesh(parts.top5000Basis, [detailMaterial, glassMaterial]);
+      m.userData.top5000Basis = true;
+      group.add(m);
+    }
+    // het pand meldt zich voor het nabije detail (top5000near.js kiest de dichtstbijzijnde en bouwt hun detail lui)
+    const entry = { group, b, parts, top, x: box.cx, z: box.cy, tris: parts.top5000Extra ? parts.top5000Extra.tris : 3500 };
+    group.userData.top5000 = entry;
+    registerTop5000(entry);
   }
   return group;
 }

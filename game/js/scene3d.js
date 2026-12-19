@@ -135,6 +135,7 @@ import { glassMaterial } from './interiorglass.js';
 import { detailMaterial } from './models3d_buildings.js';
 import { setBuildingDetailLevel } from './buildingdetail.js';
 import { setTop5000Quality } from './top5000.js';
+import { top5000NearMesh } from './top5000near.js'; // het nabije detail van de top 5000: een mesh, twee tekenaanroepen
 import { streamLead, STREAM_SPEED_MIN } from './streambudget.js';
 import { flightFog, flightReach, flightCameraFar, stepReach, noteFlight, flightFarBudget, flightBand } from './flightview.js';
 import { fadeBand, loadRadius } from './popinrules.js';
@@ -1029,7 +1030,7 @@ export function init3D(map) {
     freezeStatic(terrainMesh);
   }
   scene.add(freezeStatic(terrainMesh));
-  scene.add(drawHub.root);
+  scene.add(drawHub.root, top5000NearMesh);
   // a pool of a material not seen before links its program in the background before its first cell draws
   drawHub.onPool = (p) => {
     if (perfOff('bouwklaar')) return;
@@ -1184,7 +1185,7 @@ function applyViewSettings(st, key) {
   if (skyDome) setStarShare(skyDome, starShare);
   setCountryFacadeLevel(level);
   setBuildingDetailLevel(level); // buildingdetail.js: laag zonder pakket, middel 60 m, hoog 80 m
-  setTop5000Quality(level); // top5000.js: laag zonder het nabije niveau, middel tot 45 m, hoog tot 60 m
+  setTop5000Quality(level); // top5000.js: basisplafond en nabij detail (laag geen, middel 5 panden tot 45 m, hoog 10 tot 60 m)
   facadeQualityDist = FACADE_DETAIL_DIST[level] || Infinity;
   facadeDetailDist = Math.min(facadeQualityDist, CPU_FACADE_DIST[cpuLevel()]);
   if (postfx.level !== level) postfx.setLevel(level);
