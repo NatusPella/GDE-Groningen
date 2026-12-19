@@ -186,8 +186,10 @@ const result = {
 };
 for (const [gid, g] of Object.entries(groups)) {
   const vals = [...g.cells.values()].sort((a, b) => a - b);
-  const th = QUANT.map((q) => vals[Math.min(vals.length - 1, Math.floor(q * vals.length))] ?? Infinity);
-  const klasse = (n) => (n <= th[0] ? 1 : n <= th[1] ? 2 : n <= th[2] ? 3 : 4);
+  // class by rank of the cell among the non-empty cells (ties share the lowest rank): (rank + 1) / N <= 0.4 -> 1, 0.7 -> 2, 0.9 -> 3, else 4
+  const eerste = new Map(); vals.forEach((v, i) => { if (!eerste.has(v)) eerste.set(v, i); });
+  const klasse = (n) => { const r = (eerste.get(n) + 1) / vals.length; return r <= QUANT[0] ? 1 : r <= QUANT[1] ? 2 : r <= QUANT[2] ? 3 : 4; };
+  const th = [2, 3, 4].map((k) => vals.find((v) => klasse(v) === k) ?? null);   // smallest count per class 2..4, for the record
   const rows = {};
   for (const [k, n] of g.cells) {
     const [cx, cy] = k.split(',').map(Number);
@@ -207,7 +209,7 @@ for (const [gid, g] of Object.entries(groups)) {
     habitat: g.def.habitat, records: vals.reduce((a, v) => a + v, 0), cellen: vals.length,
     drempels: th, rijen: out,
   };
-  console.log(gid, 'cells', vals.length, 'records', result.groepen[gid].records, 'thresholds', th.join('/'));
+  console.log(gid, 'cells', vals.length, 'records', result.groepen[gid].records, 'class starts', th.join('/'));
 }
 result.bbox = { cx: [minCx, maxCx], cy: [minCy, maxCy] };
 writeFileSync(OUT, JSON.stringify(result));
