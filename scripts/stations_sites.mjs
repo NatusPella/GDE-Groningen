@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Stations-hero: de vrijstaande stationsplekken (zonder pand als drager): de abri's bij de busknooppunten en P+R-locaties, de kiosken
 // en de fietsenstallingen bij de grotere stations. Plaatsing op de OSM-gegevens (haltepunten, wegen, gebouwen, spoor), alleen vrije grond.
 //   node scripts/stations_sites.mjs [--write]   (leest data/cache/stations-hero/bus.json en inventory.json, de provinciecache)
@@ -7,7 +8,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 const { wgsToWorld } = await import('../game/js/rdnew.js');
 const { distToPolyline } = await import('./lib/stations_select.mjs');
-const CACHE = process.env.STATIONS_CACHE || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/province';
+const CACHE = process.env.STATIONS_CACHE || fileURLToPath(new URL('../data/cache/province', import.meta.url));
 const bus = JSON.parse(fs.readFileSync('data/cache/stations-hero/bus.json', 'utf8'));
 const inv = JSON.parse(fs.readFileSync('data/cache/stations-hero/inventory.json', 'utf8'));
 const places = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(CACHE, 'province.json.gz')))).places.filter((q) => /city|town|village/.test(q.kind) && (q.pop || 0) >= 1500);

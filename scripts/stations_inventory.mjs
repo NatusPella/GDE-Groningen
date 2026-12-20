@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Stations-hero: inventaris van de stationsomgeving uit de OSM-provinciecache (docs/STATIONS-HERO.md).
 //   node scripts/stations_inventory.mjs [--out=pad]   schrijft data/cache/stations-hero/inventory.json en drukt een samenvatting af
 // Per station (province.json.gz: stations) de gebouwen, perrons, haltes en fietsenstallingen binnen RADIUS m, met de
@@ -9,7 +10,7 @@ import zlib from 'node:zlib';
 
 const { wgsToWorld } = await import('../game/js/rdnew.js');
 const { outlineBox } = await import('../game/js/landmarkkit.js');
-const CACHE = process.env.STATIONS_CACHE || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/province';
+const CACHE = process.env.STATIONS_CACHE || fileURLToPath(new URL('../data/cache/province', import.meta.url));
 const RADIUS = 220;
 const outArg = process.argv.find((a) => a.startsWith('--out='));
 const OUT = outArg ? outArg.slice(6) : 'data/cache/stations-hero/inventory.json';

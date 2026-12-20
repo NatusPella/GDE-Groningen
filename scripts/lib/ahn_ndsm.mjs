@@ -1,10 +1,11 @@
+import { fileURLToPath } from 'node:url';
 // De hoogte van daken uit AHN (CC0, PDOK): nDSM = oppervlak (dsm_05m, 2 m cel) min maaiveld (dtm_05m, 2 m cel), per punt in kaartmeters
 // (data/cache/ahn, of GDE_AHN_SRC). Dev-gereedschap voor de modellen van stad 3 (docs/LANDMARKS-STAD-3.md): hoogte per volume uit gemeten data.
 import fs from 'node:fs';
 import path from 'node:path';
 import { readGeoTiff } from './geotiff_min.mjs';
 import { RD_ORIGIN_X, RD_ORIGIN_Y } from '../../game/js/rdnew.js';
-const SRC = process.env.GDE_AHN_SRC || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/ahn';
+const SRC = process.env.GDE_AHN_SRC || fileURLToPath(new URL('../../data/cache/ahn', import.meta.url));
 const cache = new Map();
 function tile(kind, kx, ky) {
   const k = `${kind}_${kx}_${ky}`;

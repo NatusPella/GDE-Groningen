@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Stations-hero: de busknooppunten en P+R-locaties uit de OSM-provinciecache (alleen lezen): amenity=bus_station, clusters van haltes,
 // park_ride. Schrijft data/cache/stations-hero/bus.json. node scripts/stations_bus_scan.mjs
 import './node3d.mjs';
@@ -5,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 const { wgsToWorld } = await import('../game/js/rdnew.js');
-const CACHE = process.env.STATIONS_CACHE || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/province';
+const CACHE = process.env.STATIONS_CACHE || fileURLToPath(new URL('../data/cache/province', import.meta.url));
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(CACHE, f))));
 const stops = [], stations = [], pr = [], roofs = [], shelters = [];
 for (const f of fs.readdirSync(CACHE).filter((n) => /^c-?\d+_-?\d+\.json\.gz$/.test(n))) {

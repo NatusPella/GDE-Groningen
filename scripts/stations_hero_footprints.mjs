@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // Stations-hero: schrijft game/js/landmarks/herostationfootprints.js uit de inventaris (scripts/stations_inventory.mjs) en de 3D BAG.
 //   node scripts/stations_hero_footprints.mjs [--write]    zonder --write alleen de samenvatting
 // Per stationsstuk: type, stijl (uit de Mapillary-notities, docs/STATIONS-HERO.md), de omhullende rechthoek van de OSM-omtrek, de hoogte (3D BAG:
@@ -10,7 +11,7 @@ import { decompose, jaccard, toLocal } from './lib/stations_rects.mjs';
 import { STATION_LOOKS } from './hero/stations_looks.mjs';
 
 const INV = 'data/cache/stations-hero/inventory.json';
-const BAG = process.env.STATIONS_BAG || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/world/3dbag_province.json.gz';
+const BAG = process.env.STATIONS_BAG || fileURLToPath(new URL('../data/world/3dbag_province.json.gz', import.meta.url));
 const inv = JSON.parse(fs.readFileSync(INV, 'utf8'));
 const bagRows = new Map();
 if (fs.existsSync(BAG)) { const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(BAG))); for (const r of d.rows) bagRows.set(r[0], r); }

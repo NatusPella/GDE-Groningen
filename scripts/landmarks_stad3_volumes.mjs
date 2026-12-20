@@ -13,7 +13,7 @@ const { ndsmAt } = await import('./lib/ahn_ndsm.mjs');
 const { STAD3 } = await import('../game/js/landmarks/stad3data.js');
 const Kit = await import('../game/js/landmarks/stad3kit.js');
 const args = process.argv.slice(2), print = args.includes('--print'), only = args.filter((a) => !a.startsWith('--'));
-if (!fs.existsSync(process.env.GDE_AHN_SRC || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/ahn')) { console.log('SKIP landmarks_stad3_volumes: geen data/cache/ahn (GDE_AHN_SRC)'); process.exit(0); }
+if (!fs.existsSync(process.env.GDE_AHN_SRC || fileURLToPath(new URL('../data/cache/ahn', import.meta.url)))) { console.log('SKIP landmarks_stad3_volumes: geen data/cache/ahn (GDE_AHN_SRC)'); process.exit(0); }
 const CELL = 2;
 const inRing = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const distRing = (ring, x, z) => { let m = 1e9; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)); } return m; };
