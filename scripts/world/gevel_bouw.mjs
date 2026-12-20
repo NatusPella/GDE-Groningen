@@ -1,6 +1,6 @@
 // Voegt de bronnen samen tot game/data/gevelkleuren_landmarks.json (+ buurttabel en fotolog), zie docs/GEVELKLEUR-BRONNEN.md.
-// Volgorde per gebouw: overrides (handmatig gecontroleerd) > foto met betrouwbaarheid 2-3 > tekst (Wikipedia) > foto met betrouwbaarheid 1 >
-// OSM-tag > prior (de buurt, anders het soort). De uitvoer heeft geen namen (geen merken in de repo), alleen OSM-id, plek en kleur.
+// Volgorde per gebouw: de kandidaat met de hoogste betrouwbaarheid wint, bij gelijke stand de eerste in deze rij: override (nagekeken), foto, kandidaatfoto, Mapillary (bevestigd), tekst (Wikipedia, register), OSM-tag, daarna de prior.
+// De uitvoer heeft geen namen (geen merken in de repo), alleen OSM-id, plek en kleur.
 //   node scripts/world/gevel_bouw.mjs --cache=<map>
 import fs from 'fs';
 import path from 'path';
@@ -8,7 +8,7 @@ import { wgsToRd, rdToWorld } from '../../game/js/rdnew.js';
 import { MATERIALS, SOURCES } from '../../game/js/facadecolour.js';
 const rgbToHex = (c) => (c[0] << 16) | (c[1] << 8) | c[2];
 import { parseColour, nearestWall } from '../../game/js/buildingprofile.js';
-import { classifyMaterial } from './gevel_kleur.mjs';
+import { classifyMaterial, liftShade } from './gevel_kleur.mjs';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const CACHE = arg('cache', 'data/cache/gevelkleur');
@@ -17,10 +17,14 @@ const top = rd(path.join(CACHE, 'top1000.json'), []);
 const foto = rd(path.join(CACHE, 'kleur_foto.json'), {});
 const log = rd(path.join(CACHE, 'bronlog.json'), {});
 const tekst = rd(path.join(CACHE, 'tekst.json'), {});
+for (const f of fs.readdirSync(CACHE)) if (/^tekst_wiki_\d+\.json$/.test(f)) Object.assign(tekst, rd(path.join(CACHE, f), {})); // gevel_fotos.mjs --wiki
 const over = rd('game/data/gevelkleuren_overrides.json', {});
 const alt = rd(path.join(CACHE, 'kleur_alt.json'), {});
+const mly = rd(path.join(CACHE, 'kleur_mapillary.json'), {}); // gevel_mapillary.mjs (CC BY-SA 4.0; alleen de kleur gaat de repo in)
 const bevestigd = new Set(over._bevestigd || []);
-delete over._uitleg; delete over._bevestigd;
+const altBevestigd = new Set(over._altBevestigd || []); // kandidaatfoto's die bij het nakijken goed bleken; de rest wordt niet gebruikt
+const mlyBevestigd = new Set(over._mapillaryBevestigd || []);
+delete over._uitleg; delete over._bevestigd; delete over._altBevestigd; delete over._mapillaryBevestigd;
 
 const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 // de mediane tint per materiaal uit de foto's met betrouwbaarheid >= 2 (ijking voor tekst en OSM-materiaal)
@@ -32,7 +36,7 @@ const matRgb = (m) => (byMat[m] && byMat[m].length >= 5 ? [0, 1, 2].map((c) => m
 const RESERVE = { church: 'baksteen-rood', cathedral: 'baksteen-rood', chapel: 'baksteen-rood', molen: 'baksteen-donker', windmill: 'baksteen-donker', train_station: 'baksteen-rood',
   industrial: 'baksteen-rood', warehouse: 'baksteen-rood', retail: 'baksteen-rood', house: 'baksteen-rood', apartments: 'baksteen-bruin', university: 'baksteen-rood', office: 'beton', stadium: 'beton' };
 
-const entries = [], stats = { foto: 0, 'foto-plaats': 0, tekst: 0, osm: 0, prior: 0, override: 0 }, conf = { 0: 0, 1: 0, 2: 0, 3: 0 };
+const entries = [], stats = { foto: 0, 'foto-plaats': 0, tekst: 0, osm: 0, prior: 0, mapillary: 0, override: 0 }, conf = { 0: 0, 1: 0, 2: 0, 3: 0 };
 const pre = [];
 for (const c of top) {
   const [rx, ry] = wgsToRd(c.blat ?? c.lat, c.blon ?? c.lon);
@@ -43,17 +47,21 @@ for (const c of top) {
   const verwerp = !!(o && o.verwerp); // de foto is bij het nakijken afgekeurd (binnenopname, ander gebouw): dan beslist een andere bron
   // kandidaten in voorkeursvolgorde; de hoogste betrouwbaarheid wint, bij gelijke stand de eerste
   const list = [];
-  if (o && !o.verwerp) list.push({ rgb: o.rgb, rgb2: o.rgb2 || o.rgb, mat: o.mat, conf: o.conf || 3, bron: o.bron || via, ov: true, lg: log[c.id] });
-  if (!verwerp && f && f.rgb) {
+  if (o && !o.verwerp) list.push({ rgb: o.rgb, rgb2: o.rgb2 || o.rgb, mat: o.mat, conf: o.conf || 3, bron: o.bron || via, ov: true, lg: log[c.id] || (al && al.lg) });
+  if (!verwerp && f && f.rgb && f.conf > 0) { // betrouwbaarheid 0: zwart-wit, niet te gebruiken
     // een foto van de plaats (niet de hoofdafbeelding) met betrouwbaarheid 1 is meestal een ander onderwerp: alleen na bevestiging bruikbaar
     const cf = bevestigd.has(c.id) ? Math.max(2, f.conf) : f.conf;
     if (cf >= 2 || via === 'foto') list.push({ rgb: f.rgb, rgb2: f.rgb2, mat: f.mat, conf: cf, bron: via, lg: log[c.id] });
   }
-  if (al && al.rgb) list.push({ rgb: al.rgb, rgb2: al.rgb2, mat: al.mat, conf: al.conf, bron: 'foto-plaats', lg: al.lg });
+  if (al && al.rgb && al.conf >= 2 && altBevestigd.has(c.id)) list.push({ rgb: al.rgb, rgb2: al.rgb2, mat: al.mat, conf: al.conf, bron: al.lg && (al.lg.via === 'commons-categorie' || al.lg.via === 'wikipedia' || al.lg.via === 'commons-naam') ? 'foto' : 'foto-plaats', lg: al.lg });
+  const ml = mly[c.id]; // straatbeeld: alleen na bevestiging bij het nakijken; betrouwbaarheid 3 bij drie overeenstemmende beelden
+  if (ml && ml.rgb && mlyBevestigd.has(c.id)) list.push({ rgb: ml.rgb, rgb2: ml.rgb2 || ml.rgb, mat: classifyMaterial(ml.rgb), conf: ml.n >= 3 && ml.spread <= 15 ? 3 : 2, bron: 'mapillary' });
   if (t && t.mat) list.push({ rgb: matRgb(t.mat), rgb2: matRgb(t.mat), mat: t.mat, conf: t.sure >= 2 ? 2 : 1, rank: t.sure >= 2 ? 2 : 1.5, bron: 'tekst' }); // een genoemd materiaal weegt zwaarder dan een onzekere fotokleur
   if (c.bc && parseColour(c.bc)) { const rgb = parseColour(c.bc); list.push({ rgb, rgb2: rgb, mat: nearestWall(rgb).k === 'glas' ? 'glas' : classifyMaterial(rgb), conf: 2, bron: 'osm' }); }
   const OSMMAT = { brick: 'baksteen-rood', plaster: 'pleister-wit', concrete: 'beton', wood: 'hout', stone: 'natuursteen', sandstone: 'natuursteen', glass: 'glas', metal: 'metaal' };
   if (c.bm && OSMMAT[c.bm]) list.push({ rgb: matRgb(OSMMAT[c.bm]), rgb2: matRgb(OSMMAT[c.bm]), mat: OSMMAT[c.bm], conf: 1, bron: 'osm' });
+  // een gemeten kleur uit een foto in de schaduw wordt opgetild (liftShade); handmatige kleuren en tekst/OSM/prior blijven zoals ze zijn
+  for (const k of list) if (!k.ov && (k.bron === 'foto' || k.bron === 'foto-plaats' || k.bron === 'mapillary') && k.rgb) { k.rgb = liftShade(k.rgb); }
   let pick = null;
   for (const k of list) if (!pick || (k.rank || k.conf) > (pick.rank || pick.conf)) pick = k;
   pre.push({ ...base, pick });
@@ -97,7 +105,7 @@ const rows = ['# Fotolog gevelkleur (gegenereerd door `scripts/world/gevel_bouw.
 for (const p of pre) {
   const l = p.pick.lg;
   if (!l || !(p.pick.bron === 'foto' || p.pick.bron === 'foto-plaats')) continue;
-  rows.push(`| ${p.c.id} | [${l.title.replace(/\|/g, '/')}](${l.page}) | ${l.licence} | ${l.handle ? l.handle.replace(/\|/g, '/') : '-'} | ${l.via === 'wikidata-p18' ? 'hoofdafbeelding Wikidata' : 'Commons, dichtstbijzijnde buitenopname'} |`);
+  rows.push(`| ${p.c.id} | [${l.title.replace(/\|/g, '/')}](${l.page}) | ${l.licence} | ${l.handle ? l.handle.replace(/\|/g, '/') : '-'} | ${l.via === 'wikidata-p18' ? 'hoofdafbeelding Wikidata' : l.via === 'commons-categorie' ? 'Commons-categorie van het gebouw' : l.via === 'wikipedia' ? 'afbeelding van het Wikipedia-artikel van het gebouw' : l.via === 'commons-naam' ? 'Commons-zoekopdracht op de naam, binnen 400 m' : 'Commons, dichtstbijzijnde buitenopname'} |`);
 }
 fs.writeFileSync('docs/GEVELKLEUR-FOTOLOG.md', rows.join('\n') + '\n');
 console.log('bronnen', JSON.stringify(stats), 'betrouwbaarheid', JSON.stringify(conf), 'buurtcellen', buurt.length, 'bytes', JSON.stringify(out).length);
@@ -105,7 +113,7 @@ console.log('bronnen', JSON.stringify(stats), 'betrouwbaarheid', JSON.stringify(
 // galerij: per gebouw een kleurvlak naast de bronbeschrijving; alleen links (Commons, Wikidata, OSM), geen foto's in git
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const hx = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
-const BRON_TXT = { foto: 'foto (hoofdafbeelding)', 'foto-plaats': 'foto (dichtstbijzijnde opname)', tekst: 'tekst (Wikipedia)', osm: 'OSM-tag', prior: 'schatting (buurt of soort)' };
+const BRON_TXT = { foto: 'foto (hoofdafbeelding)', 'foto-plaats': 'foto (dichtstbijzijnde opname)', tekst: 'tekst (Wikipedia)', osm: 'OSM-tag', prior: 'schatting (buurt of soort)', mapillary: 'straatbeeld (Mapillary, CC BY-SA 4.0)' };
 const rowsH = pre.map((p, i) => {
   const k = p.pick, l = p.pick.lg;
   const links = [];

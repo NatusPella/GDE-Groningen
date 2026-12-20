@@ -13,6 +13,11 @@
 import { eraOf, USE } from './buildingtype.js';
 import { positieId } from './positieid.js';
 import { landmarkColour, districtPrior } from './facadecolour.js';
+import { streetViewWall, applyStreetViewWall } from './streetviewfacade.js';
+
+// De gemiddelde gevelkleur uit straatbeeld (Mapillary, CC BY-SA 4.0; streetviewfacade.js): voorrang na de landmarks, voor OSM en de schatting.
+let streetIndex = null;
+export const setStreetViewIndex = (idx) => { streetIndex = idx || null; };
 
 // --- hash: deterministisch per plek ----------------------------------------------------------------------------------------
 function hashStr(s) {
@@ -324,7 +329,7 @@ export function buildingProfile(b, cx, cy) {
   const roof = b.rk || roofGuess(kind, style, unit(key, 4));
   const frame = Number(pickWeighted(FRAMES[era] || FRAMES[0], unit(key, 5)));
   const door = DOORS[era] ? Number(pickWeighted(DOORS[era], unit(key, 6))) : null;
-  return {
+  const profile = {
     key, kind, use: useClassOfKind(kind), style, era, region, levels: b.h || 1,
     roof, roofSrc: b.rk ? '3dbag' : roof ? 'stijl' : null, ridgeDir: Number.isFinite(b.rd) ? b.rd : null, pitch: Number.isFinite(b.pt) ? b.pt : null,
     wall: wall ? wall.k : null, wallHex: wall ? wall.hex : null, wallSrc, wallHex2: lm ? lm.hex2 : null, wallConf: lm ? lm.conf : null, landmarkId: lm ? lm.id : null, brick: wall ? BRICK_CLASSES.has(wall.k) : null,
@@ -333,6 +338,8 @@ export function buildingProfile(b, cx, cy) {
     rhythm, chimney, dormer, stepped, shopfront, bands,
     monument: !!b.mon,
   };
+  const sv = streetIndex && !lm ? streetViewWall(streetIndex, cx, cy) : null;
+  return sv ? applyStreetViewWall(profile, sv, nearestWall) : profile;
 }
 
 // Compact (1 getal, 32 bit) voor de audit en voor andere squads die het profiel willen loggen of vergelijken: soort (5 bit),

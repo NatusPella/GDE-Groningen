@@ -243,3 +243,15 @@ Volgorde, `--no-ff`: heroherstel, herovergelijk, hero-provincie, hero-erfgoed, h
 - `rules_audit`: 10 belangrijke bevindingen (Nederlandse bestandsnaam: herostations_*, stad3*); niet hernoemd.
 - `monumentzone_test` is groen mét wereld (264 controles, GAME_WORLD=integratie-0.75); zonder wereld wordt de tegeldeel overgeslagen.
 - Niets in Electron bekeken (residentMB, GPU, beeld): "nog niet bekeken".
+## Vijfde merge-ronde: data (integratie-data, vanaf 3fcaa86d3)
+
+Volgorde: `v077-d-mapillary`, `v077-d-parkeren`, `v077-x-gevelkleur`.
+
+Conflicten en koppelingen per tak:
+- `d-mapillary`: alleen documenten en generatoren (`COOP-DEKKING`, `COOP-GAST`, `DATA-BRONNEN`, `LICENTIES`, `MODULES`, `coop_coverage.json`, `rules_audit`, `credits.js`); `scripts/data/mapillary_gevel.mjs` van main (bijna identiek). `MODULES.md` en de dekkingsmatrix opnieuw gegenereerd, de nieuwe dekkingsregel `echte-data-straatbeeld` blijft. Gekoppeld: `mergeSigns` in `roadsigns/signs3d.js` na het plaatsen van de borden (het synchrone `roadSignsForMap` bestaat niet meer; de generator `roadSignsForMapSteps` blijft ongemoeid en gecachet), de echte borden laden bij `initRoadSigns3D` en zetten een nieuwe berekening in gang. Bronvermelding (CC BY-SA 4.0, zonder logo) stond al in `credits.js` en `LICENTIES.md`. Testfout hersteld: `mapillary_borden_test` verving ook het patroon `C19-$1,$2` door `C19-30,30`.
+- `d-parkeren`: `coopnet.js` (de berichten `parkeerbetaal` en `parkeerant` in de tabel `EVENT_HANDLERS` in plaats van de oude switch; de test `parkeren_gast_test` zoekt nu de tabelvorm), `offences.js` (imports), `pausemenu.js`, `settingsrules.js` en `spelmenu_test` (instelling `parkeerbeleid` erbij), `parkedcars.js` (de lijst `MODELS` is weg in main: echte plekken en opritten gebruiken nu `parkedModel` met de vlootverdeling; het klassegewicht van `kiesModel` per speldag valt daardoor weg, het dagmodel komt uit dezelfde vloot). Gekoppeld: `zetDrukteBron(drukte)` in `main.js`. Teksten zonder `host`/`invalide` (text_audit), de drie dubbele zinnen van de Parkeerpaal via `PARKEER_TEKST`.
+- `x-gevelkleur`: `buildingprofile.js` van de tak (superset van main), `tileworld.js` (beide laders), `png_write.mjs` (`contactSheet` van main plus `drawNumber` van de tak). `GEVELKLEUR-BRONNEN.md` van de tak; de Mapillary-variant heet nu `GEVELKLEUR-STRAATBEELD.md`. Gekoppeld: `applyStreetViewWall` in `buildingProfile` (voorrang: landmark, straatbeeld met minstens 2 beelden, OSM, schatting); `loadGevelkleuren` in `tileworld.js` naast de landmarkkleuren. Vier losse docs in `docs/README.md`.
+
+Niet af (zoals afgesproken): parkeerwacht, blauwe zone, animaties en de drawcall-meting van `d-parkeren`; `mergeFurniture` (meubilair) is nog niet gekoppeld aan `streetfurniture.js`.
+
+Rood: `ongebruikt_audit_test`: exportsAlleenTests 8710 tegen baseline 8666 (de pure functies en constanten van parkeren, mapillarysigns, facadecolour en streetviewfacade worden alleen door hun tests gebruikt; baseline niet verhoogd). Draaide niet: Electron, beeld, `world_tiles_test` (lokale wereld). `scripts/qa/mapillary_*` draaiden zonder lokale spelwereld (spel 0 punten); niet bruikbaar als meting.

@@ -11,19 +11,22 @@ import { hoofdspeler } from './players.js';
 import { updateParkeerbon, BON_BEDRAG, BON_TEKST } from './parkeerbon.js'; // golf4-g1 (B10): the yellow note of Hoofdagent Wolthuis
 import { startRaamboete, tikRaamboete, agentAfstandVan } from './police/raamboete.js'; // #1624: de boete aan het raam
 import { roodGevolg } from './roodgevolg.js'; // #1624: door rood heeft gevolgen
+import { BON_SOORTEN } from './parkeerbeleid.js'; // de bonnen van het parkeerbeleid van de gemeente (achteraan: de soorten gaan op volgorde over de lijn)
+import { getSettings } from './settings.js';
 import { reportCrime } from './crime.js';
 import { signalTick } from './signalcheck.js'; // golf4-g1 (B8): a sharp turn without a signal gets a word from the agent, no fine
 import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH, legalLimitKmh, limitCtx } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
 
-export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45, zonderKnipper: 0, parkeerbon: BON_BEDRAG }; // zonderKnipper: only a word (B8); the kinds go over the wire by index, so new ones go at the end
+export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45, zonderKnipper: 0, parkeerbon: BON_BEDRAG, ...Object.fromEntries(Object.entries(BON_SOORTEN).map(([k, [euro]]) => [k, euro])) }; // zonderKnipper: only a word (B8); the kinds go over the wire by index, so new ones go at the end
 const OFFENCE_TEXT = {
   roodLicht: 'Door rood gereden',
   tegenVerkeer: 'Tegen het verkeer in gereden',
   teHard: 'Te hard gereden',
   parkeerbon: BON_TEKST,
+  ...Object.fromEntries(Object.entries(BON_SOORTEN).map(([k, [, tekst]]) => [k, tekst])),
   zonderKnipper: 'Agent: afslaan zonder te knipperen, meneer? Dat kost niks, doe het toch',
 };
-const COOLDOWN_S = { roodLicht: 20, tegenVerkeer: 45, teHard: 60, zonderKnipper: 90, parkeerbon: 0 };
+const COOLDOWN_S = { roodLicht: 20, tegenVerkeer: 45, teHard: 60, zonderKnipper: 90, parkeerbon: 0, ...Object.fromEntries(Object.keys(BON_SOORTEN).map((k) => [k, 0])) };
 const WATCH_M = 45;
 const MOVING_MS = 3;
 const LINE_REACH_M = 5; // sideways reach of a stop line
@@ -153,7 +156,7 @@ export function updateOffences(dt, world, probes = {}) {
   guestOffences(dt, world, probes);
   tikRaamboetes(world);
   // the note under the wiper: the host's own vehicle pays with his money, a guest's vehicle sends him the fine (coopVerkeersboete)
-  updateParkeerbon(dt, world, (slot) => { if (slot > 0) { if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, 'parkeerbon'); } else settle(world, 'parkeerbon'); });
+  updateParkeerbon(dt, world, (slot, v, soort) => { const kind = soort || 'parkeerbon'; if (slot > 0) { if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, kind); } else settle(world, kind); }, getSettings().parkeerbeleid !== false);
   const p = hoofdspeler(world), v = p && p.inVehicle;
   if (!v || v.isHeli || v.isBoat || v.wrecked || exempt(world, v)) { idle(st); return 0; }
   const mode = travelModeOf(world);

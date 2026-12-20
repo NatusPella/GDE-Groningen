@@ -78,6 +78,36 @@
    "prio": "-"
   },
   {
+   "id": "parkeren",
+   "naam": "Parkeren: plekken, bezetting en parkeerbeleid",
+   "groep": "Verkeer en reizen",
+   "modules": [
+    "parkeerdata*",
+    "parkeerbezetting*",
+    "parkeerbeleid*",
+    "parkeerpaal*",
+    "multiplayerparkeren*"
+   ],
+   "eigenaar": "wereld",
+   "gast": "De plekken (data) en de bezetting (dag en uur) zijn van de wereld: elke speler leest dezelfde bestanden en wie het spel opende zet de auto's neer die de gast ziet; dezelfde klok, dezelfde plekken, dezelfde auto's. Bon, boete en betaald bedrag zijn per speler (#429): de eigenaar van het voertuig betaalt uit eigen geld, via bericht verkeersboete (nieuwe soorten achteraan). Een gast koopt parkeertijd bij dezelfde Parkeerpaal via een bericht aan de host (parkeerbetaal en parkeerant): de host beoordeelt het voertuig van die gast (een kopie bij de host), de gast betaalt van zijn eigen geld; de naheffing geldt dus voor iedereen.",
+   "beloning": "Geen beloning; kosten per speler (bon, boete, betaalde tijd).",
+   "wegval": "Niets te herstellen: plekken en bezetting staan in data en klok. Een betaald stuk staat op het voertuig en gaat mee met de eigenaar. Een gast die later aansluit ziet dezelfde auto's zodra hij de wereld van de host tekent.",
+   "test": [
+    "scripts/parkeerdata_test.mjs",
+    "scripts/parkeerbezetting_test.mjs",
+    "scripts/parkeerbeleid_test.mjs",
+    "scripts/coop/parkeren_gast_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Parkeren (#1460)"
+   },
+   "status": "deels",
+   "prio": "laag",
+   "issue": "#1460",
+   "gat": "Alleen met een host en een gast in Electron te bewijzen: de Parkeerpaal als gast, de bon van een gast en dezelfde auto's in dezelfde straat."
+  },
+  {
    "id": "verhaalmissies",
    "naam": "Verhaalmissies en opdrachtstand",
    "groep": "Verhaal",
@@ -2859,19 +2889,83 @@
    "status": "OK",
    "prio": "-"
   },
-  {"id": "leeftijden", "naam": "Leeftijdscategorieën", "groep": "Wereld en mensen", "modules": ["leeftijd", "leeftijdverdeling", "leeftijdkleding", "pedcat", "pedleeftijd", "pedlook"], "eigenaar": "wereld", "gast": "De categorie van een voetganger (student, volwassen, bejaard, met stok of rollator) komt uit zijn zaad en de gastheer stuurt hem mee in het uiterlijkbericht (3 bits in de vlaggenbyte, 0 voor een oudere versie); een gast tekent dezelfde figuur en dezelfde lengte. Er zijn geen minderjarige personages: een oude kind-waarde (code 1) decodeert naar student. Een medespeler is student of ouder (Tammo en Tessa zijn student).", "beloning": "Geen: de categorie is alleen uiterlijk, lengte, tempo en spawnkans.", "wegval": "Niets te herstellen: de categorie volgt uit het zaad en is geen savegame-toestand. Een gast die later aansluit krijgt de categorie met het volgende uiterlijkbericht van de gastheer; tot dan een eenvoudig poppetje volgens coopextra3d.js.", "test": ["scripts/leeftijd_test.mjs", "scripts/leeftijd_figuur_test.mjs", "scripts/coopextra_test.mjs"], "regel": {"doc": "docs/COOP-GAST.md", "zoek": "## Leeftijdscategorieën (#1460)"}, "status": "OK", "prio": "-"}
+  {
+   "id": "leeftijden",
+   "naam": "Leeftijdscategorieën",
+   "groep": "Wereld en mensen",
+   "modules": [
+    "leeftijd",
+    "leeftijdverdeling",
+    "leeftijdkleding",
+    "pedcat",
+    "pedleeftijd",
+    "pedlook"
+   ],
+   "eigenaar": "wereld",
+   "gast": "De categorie van een voetganger (student, volwassen, bejaard, met stok of rollator) komt uit zijn zaad en de gastheer stuurt hem mee in het uiterlijkbericht (3 bits in de vlaggenbyte, 0 voor een oudere versie); een gast tekent dezelfde figuur en dezelfde lengte. Er zijn geen minderjarige personages: een oude kind-waarde (code 1) decodeert naar student. Een medespeler is student of ouder (Tammo en Tessa zijn student).",
+   "beloning": "Geen: de categorie is alleen uiterlijk, lengte, tempo en spawnkans.",
+   "wegval": "Niets te herstellen: de categorie volgt uit het zaad en is geen savegame-toestand. Een gast die later aansluit krijgt de categorie met het volgende uiterlijkbericht van de gastheer; tot dan een eenvoudig poppetje volgens coopextra3d.js.",
+   "test": [
+    "scripts/leeftijd_test.mjs",
+    "scripts/leeftijd_figuur_test.mjs",
+    "scripts/coopextra_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Leeftijdscategorieën (#1460)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "echte-data-straatbeeld",
+   "naam": "Echte data uit straatbeeld (borden, meubilair, gevelkleur)",
+   "groep": "Wereld en omgeving",
+   "modules": [
+    "mapillarysigns*",
+    "streetviewfacade*"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Precies hetzelfde: statische bestanden in game/data die elke speler zelf laadt en deterministisch samenvoegt.",
+   "beloning": "Geen.",
+   "wegval": "Niets te herstellen: de data staat niet in een save en verandert niet tijdens het spel.",
+   "test": [
+    "scripts/mapillary_borden_test.mjs",
+    "scripts/mapillary_gevel_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Echte data uit straatbeeld (#1726)"
+   },
+   "status": "OK",
+   "prio": "-"
+  }
  ],
  "nietCoopRelevant": [
-  {"glob": "treeplacement", "reden": "0.77 #1460: bouw-only (scripts/lib/buildonly.mjs): de plaatsingsregels en de AHN-kronen van de groenhaak van de wereldbouwer; deterministisch uit de positie, dus elke speler laadt dezelfde bomen uit dezelfde tegels, er gaat niets over het net en de host heeft geen aparte rol (docs/BOMEN-REALISME.md)."},
-  {"glob":"wasm/*","reden":"0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."},
-  {"glob": "sim/*", "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."},
-  {"glob": "buildingdetail", "reden": "0.77 v077-x: het gebouwdetailpakket (goten, kozijnen, stoepen, balkons) is statische, deterministische geometrie die elke speler uit de gebouwrij en een vaste hash zelf opbouwt; er gaat niets over het net, een gast ziet hetzelfde pand en er is geen hostrol (docs/LANDMARKS-PROVINCIE.md)."},
-  {"glob": "facadecolour", "reden": "0.77 v077-x: de gemeten gevelkleur van herkenbare gebouwen en de wijkkleur zijn een vaste tabel die elke speler zelf laadt; statisch en deterministisch, er gaat niets over het net en er is geen hostrol (docs/GEVELKLEUR-BRONNEN.md)."},
-  {"glob": "top5000*", "reden": "0.77 v077-x: de top 5000 herkenbare gebouwen (typologie, gevelvolumes, straatbeeldtabel) zijn statische, deterministische geometrie uit een vaste lijst en het pand-id; elke speler bouwt ze lokaal, er gaat niets over het net, er is geen toestand, geen beloning en geen hostrol (docs/TOP5000-GEBOUWEN.md)."},
-  {"glob": "churchplan", "reden": "0.77 v077-x (herovergelijk): het kerkplan uit de BAG-omtrek voor de kerkkits: pure geometrie, deterministisch uit de omtrek en een hash van de plek; elke speler bouwt dezelfde kerk lokaal, er is geen toestand, beloning of voortgang en de host heeft geen aparte rol (docs/KERKEN-VERGELIJK.md)."},
-  {"glob": "provincekits", "reden": "0.77 v077-x: de provincielandmarks (kerktypen, molens, borgen, fort, sluisgebouwen) zijn statische geometrie uit de OSM-kits en een hash van de plek; elke speler bouwt ze lokaal, er is geen toestand, geen beloning en geen hostrol (docs/LANDMARKS-PROVINCIE.md)."},
-  {"glob": "heroerfgoed_*", "reden": "0.77 v077-x: de erfgoed-hero's (kerken, borgen, molens, boerderijen, poorten) zijn statische geometrie uit de omtrek en hoogte in de repo en een hash van het id; elke speler bouwt ze lokaal, er is geen toestand, geen beloning en geen hostrol (docs/LANDMARKS-HERO-ERFGOED.md, issue #1744)."},
-  {"glob": "simkernelbridge", "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."},
+  {
+   "glob": "treeplacement",
+   "reden": "0.77 #1460: bouw-only (scripts/lib/buildonly.mjs): de plaatsingsregels en de AHN-kronen van de groenhaak van de wereldbouwer; deterministisch uit de positie, dus elke speler laadt dezelfde bomen uit dezelfde tegels, er gaat niets over het net en de host heeft geen aparte rol (docs/BOMEN-REALISME.md)."
+  },
+  {
+   "glob": "wasm/*",
+   "reden": "0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."
+  },
+  {
+   "glob": "sim/*",
+   "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "buildingdetail",
+   "reden": "0.77 v077-x: het gebouwdetailpakket (goten, kozijnen, stoepen, balkons) is statische, deterministische geometrie die elke speler uit de gebouwrij en een vaste hash zelf opbouwt; er gaat niets over het net, een gast ziet hetzelfde pand en er is geen hostrol (docs/LANDMARKS-PROVINCIE.md)."
+  },
+  {
+   "glob": "provincekits",
+   "reden": "0.77 v077-x: de provincielandmarks (kerktypen, molens, borgen, fort, sluisgebouwen) zijn statische geometrie uit de OSM-kits en een hash van de plek; elke speler bouwt ze lokaal, er is geen toestand, geen beloning en geen hostrol (docs/LANDMARKS-PROVINCIE.md)."
+  },
+  {
+   "glob": "simkernelbridge",
+   "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."
+  },
   {
    "glob": "homeplanlive",
    "reden": "0.72 #1372: de levende laag van de hoeve- en museumplattegrond; elke speler betreedt zijn eigen woning lokaal, er gaat niets over het net en de host heeft geen aparte rol."
@@ -4283,6 +4377,22 @@
   {
    "glob": "buurtmix",
    "reden": "0.77 #1460 echte data: pure functie buurtMix(x, y) over de statische CBS-buurtprofielen (game/data/buurtprofielen.json); elke speler rekent lokaal dezelfde uitkomst voor dezelfde plek (leeftijdsgroep per positie via hash2, geen rng), er gaat niets over het net en de host heeft geen aparte rol (docs/ECHTE-DATA-STAD.md)."
+  },
+  {
+   "glob": "facadecolour",
+   "reden": "0.77 v077-x: de gemeten gevelkleur van herkenbare gebouwen en de wijkkleur zijn een vaste tabel die elke speler zelf laadt; statisch en deterministisch, er gaat niets over het net en er is geen hostrol (docs/GEVELKLEUR-BRONNEN.md)."
+  },
+  {
+   "glob": "top5000*",
+   "reden": "0.77 v077-x: de top 5000 herkenbare gebouwen (typologie, gevelvolumes, straatbeeldtabel) zijn statische, deterministische geometrie uit een vaste lijst en het pand-id; elke speler bouwt ze lokaal, er gaat niets over het net, er is geen toestand, geen beloning en geen hostrol (docs/TOP5000-GEBOUWEN.md)."
+  },
+  {
+   "glob": "churchplan",
+   "reden": "0.77 v077-x (herovergelijk): het kerkplan uit de BAG-omtrek voor de kerkkits: pure geometrie, deterministisch uit de omtrek en een hash van de plek; elke speler bouwt dezelfde kerk lokaal, er is geen toestand, beloning of voortgang en de host heeft geen aparte rol (docs/KERKEN-VERGELIJK.md)."
+  },
+  {
+   "glob": "heroerfgoed_*",
+   "reden": "0.77 v077-x: de erfgoed-hero's (kerken, borgen, molens, boerderijen, poorten) zijn statische geometrie uit de omtrek en hoogte in de repo en een hash van het id; elke speler bouwt ze lokaal, er is geen toestand, geen beloning en geen hostrol (docs/LANDMARKS-HERO-ERFGOED.md, issue #1744)."
   }
  ],
  "opslag": {

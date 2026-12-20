@@ -37,6 +37,7 @@ Het zijn alleen objectlocaties, zonder persoonsgegevens.
 |---|---|---|---|---|
 | `game/data/msi_groningen.json` | NDW open data: `https://opendata.ndw.nu/ndw_msi_shapefiles_latest.zip` (matrixsignaalgevers van Rijkswaterstaat: punt, weg, rijbaan, strook, km, richting) | CC0 (NDW open data) | `node scripts/world/extract_msi.mjs --zip=<download> --datum=<datum>` (docs/SNELWEGBEBORDING.md) | 19-12-2026: 77 portalen, 230 MSI binnen de wereld |
 | idem (`drips`) | NDW open data: `https://opendata.ndw.nu/dynamische_route_informatie_paneel.xml.gz` (DATEX II-tabel van de tekstpanelen: omschrijving, berm/portaal, punt, richting) | CC0 (NDW open data) | hetzelfde script | 19-12-2026: 33 DRIP's binnen de wereld |
+| `game/data/mapillary_borden.json.gz`, `mapillary_meubilair.json.gz`, `gevelkleuren_straatbeeld.json.gz` | Mapillary Graph API v4 (`https://graph.mapillary.com`: `map_features`, `images`; thumbnails tijdelijk): positie, soort en kijkrichting van verkeersborden en straatmeubilair, en per pand de mediane gevelkleur | CC BY-SA 4.0 (Mapillary-bijdragers; alleen feiten in de repo, geen foto's, geen bijdragers) | `node scripts/data/mapillary_borden.mjs --gebied=stad` en `node scripts/data/mapillary_gevel.mjs` (docs/ECHTE-DATA-STRAATBEELD.md; token uit de `.env`, nooit in de repo) | zie docs/ECHTE-DATA-STRAATBEELD.md |
 
 Geraadpleegd, niet in de repo:
 

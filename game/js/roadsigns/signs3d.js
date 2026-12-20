@@ -9,7 +9,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { SIGNS, POLE, BACK } from './catalog.js';
 import { drawSignCanvas } from './draw.js';
-import { roadSignsForMapSteps, signRecords, readRecord } from './placement.js';
+import { roadSignsForMapSteps, signRecords, readRecord, onCarriageway } from './placement.js';
+import { loadMapillary, mergeSigns } from '../mapillarysigns.js';
 import { applyInteriorCut } from '../interiorcut3d.js';
 import { devWarn } from '../devwarn.js';
 import { hitchlog } from '../hitchlog.js';
@@ -23,6 +24,7 @@ let scene = null, map = null, canvas = null, g = null, tex = null, plateMat = nu
 const cellOf = new Map();           // type-index -> cel (voor; de achterkant is cel + 1)
 const meshOf = new Map();           // type-index -> InstancedMesh
 let job = null, jobStep = 0, nextCell = 0, rec = null, view = null, lastX = Infinity, lastY = Infinity, lastVer = '', lastCalc = -Infinity, fontTried = false;
+let realIndex = null; // echte bordposities uit straatbeeld (mapillarysigns.js, #1726); null zolang ze laden of ontbreken
 
 function ensureCell(t) {
   let c = cellOf.get(t);
@@ -72,6 +74,8 @@ function meshFor(t) {
 export function initRoadSigns3D(sceneRef, mapRef) {
   scene = sceneRef; map = mapRef;
   if (typeof document === 'undefined') return;
+  // de echte plekken lopen mee in de volgende berekening zodra ze geladen zijn (voor elke speler dezelfde data)
+  loadMapillary(null, 'borden').then((idx) => { if (idx) { realIndex = idx; lastVer = ''; } }, () => {});
   canvas = document.createElement('canvas');
   canvas.width = canvas.height = ATLAS;
   g = canvas.getContext('2d');
@@ -117,7 +121,8 @@ export function updateRoadSigns3D(px, py) {
     } while (!r.done && performance.now() - now < JOB_MS);
     if (r.done) {
       job = null;
-      const rr = signRecords(r.value);
+      const planned = realIndex ? mergeSigns(r.value, realIndex, { blocked: (x, y) => onCarriageway(map, x, y) }).signs : r.value;
+      const rr = signRecords(planned);
       rec = rr; view = new DataView(rr.buf); lastX = Infinity;
     }
   }
