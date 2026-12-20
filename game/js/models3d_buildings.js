@@ -376,7 +376,7 @@ const TOP5000_ARCH = { kerk: 'apartments', kapel: 'apartments', school: 'apartme
   boerderij: 'house', villa: 'house', raadhuis: 'apartments', cultuur: 'apartments', sport: 'apartments', ov: 'apartments', kasteel: 'apartments', molen: 'apartments', dienst: 'apartments', parkeergarage: 'industrial' };
 function topOf(b) {
   if (b._top5000 !== undefined) return b._top5000;
-  if (!b.bounds || !b.pts || b.landmark || b.type === 'houseboat') return null;
+  if (!b.bounds || !b.pts || b.landmark || b.model || b.type === 'houseboat') return null;
   return top5000For(b, (b.bounds[0] + b.bounds[2]) / 2, (b.bounds[1] + b.bounds[3]) / 2);
 }
 function archetypeOf(b) {
