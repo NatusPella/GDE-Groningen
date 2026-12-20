@@ -656,7 +656,9 @@ const slowNote = (label, t0) => { const ms = performance.now() - t0; if (ms >= 2
 const VEH_BUILD_MS = 3;
 const VEH_NEAR = 45, VEH_KEEP_EXTRA = 15;
 const _vehSeen = new Set();
-function syncVehicleMeshes(world, player) {
+// perf 20-12: een beeld met al VEH_HEAVY_MS aan bouwwerk (geparkeerde laag, eerdere auto) bouwt geen nieuwe auto voorbij VEH_NEAR en geen bestuurder meer: dat komt het volgende beeld
+const VEH_HEAVY_MS = 30;
+function syncVehicleMeshes(world, player, spentBefore = 0) {
   _vehSeen.clear();
   const vt0 = performance.now();
   const deadline = vt0 + plan.grant('actors', VEH_BUILD_MS);
@@ -675,7 +677,7 @@ function syncVehicleMeshes(world, player) {
     if (d >= DRAW_DIST + (vehicleMeshes.has(v.id) ? VEH_KEEP_EXTRA : 0)) continue; // #1016: hysterese, geen bouwen en slopen op de rand
     if (!vehicleMeshes.has(v.id)) {
       const pre = parkedPre.take(v.id); if (pre) { scene.add(pre); vehicleMeshes.set(v.id, pre); _vehSeen.add(v.id); continue; } // #1534: voorgebouwd in idle-tijd: wekken kost geen bouwbeeld
-      if (cine ? built >= 2 : (built > 0 && d > VEH_NEAR && performance.now() > deadline)) continue;
+      if (cine ? built >= 2 : (d > VEH_NEAR && ((built > 0 && performance.now() > deadline) || spentBefore + performance.now() - vt0 >= VEH_HEAVY_MS))) continue;
       const tb = performance.now();
       const mesh = enableShadows(buildVehicleActor(v), false);
       scene.add(mesh);
@@ -3054,11 +3056,11 @@ export function update3D(dt, world) {
   if (!world.cinemaLean) syncParkedLayer(scene, sleepingParkedCars(world), buildVehicleActor, focus, DRAW_DIST);
   slowNote('geparkeerde laag', tpk);
   const tsv = performance.now();
-  syncVehicleMeshes(world, player);
+  syncVehicleMeshes(world, player, tsv - tpk);
   slowNote('voertuigmeshes syncen', tsv);
   const fireSeenIds = _fireSeen; fireSeenIds.clear();
   const policeChasing = world.wanted > 0;
-  const driverDeadline = performance.now() + plan.grant('actors', DRIVER_BUILD_BUDGET_MS);
+  const driverDeadline = performance.now() - tpk >= VEH_HEAVY_MS ? 0 : performance.now() + plan.grant('actors', DRIVER_BUILD_BUDGET_MS); // 0: alleen wie al dichtbij is krijgt zijn bestuurder
   const pBoat = player.inVehicle && player.inVehicle.isBoat ? player.inVehicle : null;
   if (!world.extraSpeakers) world.extraSpeakers = [];
   crewCtx.deadline = driverDeadline;
