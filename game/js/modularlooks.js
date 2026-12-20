@@ -89,7 +89,7 @@ export function lookFromAppearance(a, partIds) {
   if (!volHas('tas') && L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
   else if (!volHas('tas') && L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
   // kleding met detail (#1151, outfitdetail.js): patronen, banden, kragen, zakken en helmranden; gewone voorbijgangers (a.vary) krijgen alleen de grote kleurblokken
-  if (!cop && L.detail && L.detail.length) { extras.push('outfitdetail'); wearParams.outfitdetail = { detail: L.detail, level: a.vary ? 0 : 1, ...(vol ? { lift: Math.max(0, ...vol.filter((e) => e[0] === 'torso').map((e) => (e[1].ease ?? 0.016) + 0.010)) } : {}) }; }
+  if (!cop && L.detail && L.detail.length) { extras.push('outfitdetail'); wearParams.outfitdetail = { detail: L.detail, level: a.vary ? 0 : 1, ...(vol ? { pieces: vol.filter((e) => e[0] === 'torso'), lift: Math.max(0, ...vol.filter((e) => e[0] === 'torso').map((e) => (e[1].ease ?? 0.016) + 0.010)) } : {}) }; }
   // sieraden en kleine kleding (#1611): wat de speler koopt komt als kledingdeel op het lijf (modularwear.js)
   if (!cop) {
     const acc = L.acc || {};

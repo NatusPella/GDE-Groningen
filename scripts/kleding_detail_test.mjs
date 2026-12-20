@@ -81,7 +81,7 @@ t('merkenregister: geen echte merken, clubs of korpsnamen in de nieuwe stukken, 
 });
 
 t('onderdelen: elke sleutel hoort bij een stuk, kleuren zijn namen uit het detailpalet of afgeleiden, atlasvakken bestaan', () => {
-  const ok = new Set([...O.DETAIL_NAMES, 'base', 'base!', 'shade', 'light', 'contrast', 0]);
+  const ok = new Set([...O.DETAIL_NAMES, 'base', 'base!', 'shade', 'light', 'soft', 'lit', 'contrast', 0]);
   for (const [key, def] of Object.entries(O.DETAIL_DEFS)) {
     assert.ok(D.ITEM_BY_ID[key.split('.')[0]], key);
     for (const p of def.parts) {

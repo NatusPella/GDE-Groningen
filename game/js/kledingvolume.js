@@ -126,7 +126,7 @@ export function frameOf(ctx) {
   };
 }
 // bot of botten voor een punt op hoogte y van de romp (twee botten met een gewicht tussen hun hoogtes)
-function spineBone(F, y) {
+export function spineBone(F, y) {
   const s = F.spine;
   if (y <= s[0][1]) return [s[0][0].i, -1, 0];
   if (y >= s[3][1]) return [s[3][0].i, -1, 0];
@@ -510,6 +510,8 @@ function bottomGarment(ctx, p, level) {
   for (const L of bcut ? [] : F.legs) {
     const f0 = Math.min(0.06, Math.max(0.02, end - 0.05)), fs = Array.from({ length: cnt }, (_, k) => f0 + ((end - f0) * k) / (cnt - 1));
     const stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
+    // een strakke pijp wordt onder de kuit nooit weer wijder (de meting bij de enkel pakt de voet mee: een bel aan de zoom)
+    if (p.wide === 'skinny') for (let k = 1; k < stl.length; k++) if (stl[k].f > 0.5) stl[k].r = stl[k].r.map((r, i) => Math.min(r, stl[k - 1].r[i] + 0.002));
     const flare = (f) => (p.flare ?? (p.wide === 'wijd' ? 0.02 : 0)) * Math.pow(f / end, 2) - (e0 - trunkEase) * (1 - smooth((f - 0.06) / 0.25));   // de pijp begint bij de romp en wordt in de dij wijder
     // een rij kleuren per ring voor een zijstreep (trainingsbroek, brandweerbroek): de buitenkant van het been
     const outerIdx = (L.sd === 'L' ? 0.75 : 0.25) * o.nL;
