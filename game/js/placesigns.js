@@ -56,12 +56,16 @@ function entries(r, cx, cy, R) {
 
 const placeName = (t) => t.n || t.name || '';
 
-function placeBoards(roads, towns, add, blocked) {
+// Als generator (perf, 20-12): een yield per PB_SLICE wegen, zodat de tegelbouw (streetfurniture3d.js pumpTileJobs) een tegel over beelden spreidt.
+const PB_SLICE = 24;
+function* placeBoardsSteps(roads, towns, add, blocked) {
   const circles = towns.filter((t) => ENTRY[t.kind] && placeName(t));
   for (const t of circles) {
     const R = entryOf(t), rank = RANK[t.kind];
     const seen = [];
+    let sl = 0;
     for (const r of roads) {
+      if (++sl % PB_SLICE === 0) yield;
       if (!r.pts || r.pts.length < 2 || !LOCAL.has(r.cat) || FAST.has(r.type) || r.bridge || r.tunnel) continue;
       // (a quick reject: the road's box clear of the circle)
       let near = false;
@@ -89,11 +93,18 @@ function placeBoards(roads, towns, add, blocked) {
   }
 }
 
-export function placeSignItems({ roads = [], towns = [], boardTowns = towns, inTile = () => true, blocked = null, tile = null }) {
+export function placeSignItems(args) {
+  const g = placeSignItemsSteps(args);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+export function* placeSignItemsSteps({ roads = [], towns = [], boardTowns = towns, inTile = () => true, blocked = null, tile = null }) {
   const out = [];
   if (!towns.length) return out;
   const add = (it) => { if (inTile(it.x, it.y)) out.push(it); };
-  placeBoards(roads, boardTowns, add, blocked);
+  yield* placeBoardsSteps(roads, boardTowns, add, blocked);
+  yield;
   // de wegwijzers: gerouteerd over het echte wegennet (roadsigns/wayfinding.js, de bouwstap build_wegwijzers.mjs); zonder dat bestand
   // geen wegwijzers, nooit meer een richting op kompas (docs/BEWEGWIJZERING.md)
   for (const it of tile ? wayfindingItemsIn(tile.x0, tile.y0, tile.size) : []) if (!blocked || !blocked(null, it.x, it.y)) add(it);

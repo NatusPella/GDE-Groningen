@@ -596,6 +596,7 @@ export function setGovernorOn(on) { govOn = !!on; }
 export function setQualityPaused(on) { govPaused = !!on; }
 export const shadowDistFactor = () => gov.knobs.shadowDist;
 // the emergency step (shadowStep 2): the shadow map is drawn only every 4th frame
+export const bloomOn = () => gov.knobs.bloom > 0; // the last emergency step: no bloom passes (postfx3d.js setBloom)
 export const shadowEveryFourth = () => gov.knobs.shadowStep >= 2;
 export const qualitySnapshot = () => ({ ...governorSnapshot(gov), regelaar: govOn && !perfOff('regelaar'), aan: !!getSettings().autoResolution, schaal: dyn.scale, cpuLevel: dyn.cpuLevel });
 function governedFrame(ms, cpuMs) {

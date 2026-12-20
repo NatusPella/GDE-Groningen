@@ -55,6 +55,8 @@ const CAP = { ...DETAIL_CAP, guardrail: 2600, fence: 600, hedge: 1200, noise: 40
 const TILE_REACH = 900;     // tiles whose square comes this near are generated
 const PROP_REACH = 70;      // colliders near the player
 const REBUILD_MOVE = 12;
+const REBUILD_GAP_MS = 150;
+let lastRebuildAt = -1e9;
 // the items that stand on one spot, and so can stand on the asphalt or in a
 // facade: checked against the map's own query before they are drawn (#463)
 const POINT_KINDS = new Set(['bench', 'bin', 'bikerack', 'shelter', 'bollard', 'lamp', 'placesign', 'wegwijzer', 'hectometer']);
@@ -423,7 +425,8 @@ function pumpTileJobs(px, py, all = false) {
       const sT = performance.now();
       r = job.gen.next();
       const sMs = performance.now() - sT;
-      if (sMs >= 25) hitchlog.note(`straatmeubilair ${job.kind} ${job.i},${job.j}: stap van ${sMs.toFixed(0)} ms`, sMs);
+      job.n = (job.n || 0) + 1;
+      if (sMs >= 25) hitchlog.note(`straatmeubilair ${job.kind} ${job.i},${job.j}: stap ${job.n} van ${sMs.toFixed(0)} ms`, sMs);
       if (r.done) break;
     }
     if (r && r.done) {
@@ -545,13 +548,24 @@ let lastLens = -1;
 let lastWayfinding = false;
 export function updateStreetFurniture3D(px, py, force = false, world = null) {
   if (!scene || !map) return;
+  const uT0 = performance.now();
   updateRoadSigns3D(px, py);
+  const uT1 = performance.now();
   updateMsi3D(px, py, world);
+  const uT2 = performance.now();
+  if (uT2 - uT0 >= 12) hitchlog.note(`straatmeubilair: borden ${(uT1 - uT0).toFixed(0)} ms, portalen ${(uT2 - uT1).toFixed(0)} ms`, uT2 - uT0);
   // de bewegwijzering kwam binnen na de eerste tegels: die opnieuw, nu met de wegwijzers
   if (wayfindingReady() !== lastWayfinding) { lastWayfinding = wayfindingReady(); tiles.clear(); tileJobs.clear(); dirty = true; }
+  const pT0 = performance.now();
   pumpTileJobs(px, py); // #1534: de tegeltaken een paar milliseconden verder; een klaar geworden tegel zet dirty
+  if (performance.now() - pT0 >= 12) hitchlog.note(`straatmeubilair: tegeltaken ${(performance.now() - pT0).toFixed(0)} ms (${tileJobs.size} open)`, performance.now() - pT0);
   if (lensVersion() !== lastLens) { lastLens = lensVersion(); force = true; }
   if (!force && !dirty && Math.hypot(px - lastX, py - lastY) < REBUILD_MOVE) return;
+  // perf 20-12: tegels komen in een stoot klaar (elk zet dirty); een volledige herbouw per beeld is dan de hapering. Een herbouw om
+  // een klaar geworden tegel (niet om beweging, niet geforceerd) wacht tot REBUILD_GAP_MS na de vorige.
+  const tNow = performance.now();
+  if (!force && Math.hypot(px - lastX, py - lastY) < REBUILD_MOVE && tNow - lastRebuildAt < REBUILD_GAP_MS) return;
+  lastRebuildAt = tNow;
   lastX = px; lastY = py; dirty = false;
   for (const m of meshes.values()) m.count = 0;
   let near = itemsNear(px, py, LOD.gantry);
@@ -601,8 +615,11 @@ export function updateStreetFurniture3D(px, py, force = false, world = null) {
     }
   }
   for (const m of meshes.values()) { m.instanceMatrix.needsUpdate = true; markInstancesDirty(m.instanceMatrix, m.count); m.visible = m.count > 0; }
+  const rbT = performance.now();
   rebuildBoards(boards.filter(bordHeeftTekst).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, BOARD_COLS * BOARD_ROWS));
   rebuildSigns(gantries.filter(bordHeeftTekst).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, 16));
+  const rbEnd = performance.now();
+  if (rbEnd - tNow >= 12) hitchlog.note(`straatmeubilair: herbouw ${(rbT - tNow).toFixed(0)} ms + borden ${(rbEnd - rbT).toFixed(0)} ms`, rbEnd - tNow);
 }
 
 // #804: een nieuwe tegel bouwen (furnitureForTile met alle kaartvragen) kost

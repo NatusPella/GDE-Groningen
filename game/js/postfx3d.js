@@ -21,6 +21,7 @@ const GradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     tBloom: { value: null },
+    uBloomOn: { value: 1 },
     uSat: { value: 1 },
     uContrast: { value: 1 },
     uLift: { value: 0 },
@@ -46,6 +47,7 @@ const GradeShader = {
   fragmentShader: `
     uniform sampler2D tDiffuse;
     uniform sampler2D tBloom;
+    uniform float uBloomOn;
     uniform float uSat, uContrast, uLift, uVignette, uAspect, uBright, uLook, uDrunk, uStreak, uTime, uFxSat, uFxCon, uFlash, uRaster, uKorrel;
     uniform vec3 uShadowTint, uHighTint;
     varying vec2 vUv;
@@ -88,7 +90,7 @@ const GradeShader = {
       #ifdef USE_BLOOM
       // what UnrealBloomPass's additive (SRC_ALPHA, ONE) blend pass would add
       vec4 b = texture2D(tBloom, vUv);
-      c += b.rgb * b.a;
+      c += b.rgb * b.a * uBloomOn;
       #endif
       c = ACESFilmicToneMapping(c);
       c = sRGBTransferOETF(vec4(c, 1.0)).rgb;
@@ -333,6 +335,12 @@ export function createPostFX(renderer, scene, cam) {
       if (next === level && (composer || (next === 'laag' && nativeAA))) return;
       level = next;
       build();
+    },
+    // the quality governor's last emergency step (gfxprofile.js bloomOn): without bloom the ~12 mip passes (renders per frame) go away; no rebuild
+    setBloom(on) {
+      if (!bloom || !grade) return;
+      bloom.enabled = !!on;
+      grade.uniforms.uBloomOn.value = on ? 1 : 0;
     },
     // after the renderer's drawing buffer changed (scene3d.js applyRenderSize)
     setSize(w, h, pr = renderer.getPixelRatio()) {

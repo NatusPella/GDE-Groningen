@@ -41,12 +41,24 @@ function store(map) {
 // ux, uy: unit direction of the arm pointing away from the node;
 // enter: traffic can drive along the arm into the node.
 export function junctionIndex(map) {
+  const g = junctionIndexSteps(map);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+// As a generator (perf 20-12, signs3d.js): a yield every JSTEP_MS, so the first build of a large map goes over frames; junctionIndex drains it.
+const JSTEP_MS = 2;
+export function* junctionIndexSteps(map) {
   const s = store(map);
   if (s.nodes) return s.nodes;
+  let sT = performance.now();
+  const due = () => performance.now() - sT > JSTEP_MS;
   const at = new Map();
   // (#314 C2b) het stadsmodel uit het wegraster; de tegelrijen (JUNCTIONS) houden hun
   // gidsen en komen via tileJunctionNodes binnen.
+  let gi = 0;
   for (const r of gridItems(map.roadGrid)) {
+    if (++gi % 64 === 0 && due()) { yield; sT = performance.now(); }
     if (!CAR_CATS.has(r.cat) || r.pts.length < 2) continue;
     r.pts.forEach((p, idx) => {
       const k = nodeKey(p);
@@ -57,6 +69,7 @@ export function junctionIndex(map) {
   }
   const nodes = new Map();
   for (const [k, list] of at) {
+    if (due()) { yield; sT = performance.now(); }
     let n = 0;
     for (let i = 0; i < list.length; i += 2) n += (list[i + 1] > 0) + (list[i + 1] < list[i].pts.length - 1);
     if (n < 3) continue;
@@ -81,6 +94,7 @@ export function junctionIndex(map) {
     const p = list[0].pts[list[1]];
     nodes.set(k, { key: k, x: p[0], y: p[1], arms });
   }
+  if (s.nodes) return s.nodes; // another drain finished first
   s.nodes = nodes;
   return nodes;
 }
@@ -192,10 +206,22 @@ function signalised(map, x, y) {
 // the crossing carriageway, where the teeth and the sign stand.
 const nodeStopHash = (k) => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return Math.abs(h); };
 export function yieldArms(map) {
+  const g = yieldArmsSteps(map);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+export function* yieldArmsSteps(map) {
   const s = store(map);
   if (s.yields) return s.yields;
   const out = [];
-  for (const node of junctionIndex(map).values()) {
+  const nodes0 = yield* junctionIndexSteps(map);
+  yield;
+  allSignals(map); // the signal list (and its grid) in a step of its own
+  yield;
+  let sT = performance.now();
+  for (const node of nodes0.values()) {
+    if (performance.now() - sT > JSTEP_MS) { yield; sT = performance.now(); }
     if (graded(node) || signalised(map, node.x, node.y)) continue;
     for (const a of node.arms) {
       if (!a.enter || a.rank < 2 || a.road.roundabout) continue;
@@ -214,6 +240,7 @@ export function yieldArms(map) {
       out.push({ node, road: a.road, idx: a.idx, d: a.d, ux: a.ux, uy: a.uy, J: Math.min(16, Math.max(3, J)), roundabout: best === 9, rank: a.rank, stop });
     }
   }
+  if (s.yields) return s.yields;
   s.yields = out;
   s.yieldSet = new Set(out.map((y) => y.road.pts[y.idx] && (y.idx + ':' + y.d + ':' + nodeKey(y.road.pts[y.idx]) + ':' + mapRoadId(map, y.road))));
   return out;
