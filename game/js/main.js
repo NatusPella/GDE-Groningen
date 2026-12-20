@@ -1456,6 +1456,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   const fg = (naam, fn) => frameGuard.run(naam, fn);
   function frameBody(dt) {
     fg('stepIdleCompile', () => stepIdleCompile(2, precompileKit)); // #1046: de rest van de laadscherm-compilatie, 2 ms per frame
+    probe.mark('pre:idlecompile'); // perf 20-12: 'populate-pre' (412 ms in een beeld) was alles tussen de frame-mark en updateGameplay; nu per onderdeel te zien
     // Alleen spelen is een sessie van één (#554): start die zodra het spel loopt en er
     // geen Samen-scherm open staat. Zo lopen alle functies door hetzelfde multiplayer-pad.
     // Wie online meedoet, wacht eerst op de startzoektocht (#528); die host of sluit aan, of
@@ -1487,7 +1488,9 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // loopt gewoon door terwijl er gezocht wordt (sessionboot.js). Wie in het titelscherm al voor Samen
     // spelen koos, houdt de bestaande lobby: die gaat voor.
     if (!wantsOpenSamen() && !voorActief() && getLaunchMode() !== 'alleen') fg('sessionBootTick', () => sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }));
+    probe.mark('pre:sessie');
     fg('updateMapView', () => updateMapView(dt, world));
+    probe.mark('pre:mapview');
     world.pausedScreens = pausedBy(world, world.schermenOpen()); // wie de wereld op dit moment stilzet, bij naam (ook uiPaused en het wachtscherm): een scherm of film dat later in dezelfde beeld eindigt is anders een pauze zonder houder voor de invariantcontrole (#1729)
     world.paused = isMapOpen() || isPauseMenuOpen() || isShopOpen() || !!world.uiPaused || !!world.coopHold; // coopHold: wachtscherm bij een weggevallen speler (coophold.js)
     if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen() || world.coopHold)) document.exitPointerLock(); // coopHold: het wachtscherm heeft knoppen, de muis moet vrij
@@ -1512,6 +1515,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // vehiclesNear()-query bouwde hem opnieuw op (honderden keren per frame) en in de
     // menuroute bevroor de index op het laatste menuframe.
     beginVehicleFrame(world);
+    probe.mark('pre:voertuigindex');
     // de radiowielhint wordt in updateGameplay bijgewerkt; met de kaart of een menu open draait die niet en bleef de gele chip over de kaart staan (kw-eerste-uur 09-12)
     if (world.paused) fg('updateRadioHint', () => updateRadioHint(0, world));
     if (!world.paused) for (let r = 0; r < reps; r++) frameGuard.run('updateGameplay', updateGameplay, gameDt);

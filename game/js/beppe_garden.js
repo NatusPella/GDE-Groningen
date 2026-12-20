@@ -518,8 +518,17 @@ function addColliders() {
 
 // --- built / dropped ---------------------------------------------------------
 
+// perf 20-12: the place was built in one frame (184 ms on the A7 route); now a generator, one part per step, 4 ms per frame
+let buildJob = null;
 function build() {
   if (built || !site || !world) return;
+  if (!buildJob) buildJob = buildSteps();
+  const until = performance.now() + 4;
+  let r;
+  do r = buildJob.next(); while (!r.done && performance.now() < until);
+  if (r.done) buildJob = null;
+}
+function* buildSteps() {
   const scene = getScene();
   if (!scene) return;
   const own = [];
@@ -531,12 +540,17 @@ function build() {
   const houseY = groundAt(map, site.house.x, site.house.y);
   const gardenY = groundAt(map, site.gardenBench.x, site.gardenBench.y);
   root.add(placeGroup(benchMesh(plaqueTexture(), own), site.bench, benchY));
+  yield;
   root.add(placeGroup(kollumSign(own), site.sign, signY));
+  yield;
   const houseGroup = placeGroup(houseMesh(own), site.house, houseY);
+  yield;
   const roomGroup = placeGroup(buildBeppeRoom(own), site.house, houseY); // the inside, hidden until the door is used (#1063)
+  yield;
   root.add(houseGroup);
   root.add(roomGroup);
   root.add(placeGroup(gardenMesh(own), site.house, houseY));
+  yield;
   root.add(placeGroup(benchMesh(null, own), site.gardenBench, gardenY));
   scene.add(root);
   // the pigeons of the birdhouse: they sit until the player walks away after
@@ -779,6 +793,7 @@ export function initBeppeGarden(w) {
   world = w;
   site = null;
   built = null;
+  buildJob = null;
   colliders = false;
   dovesOff = false;
   tries = 0;
