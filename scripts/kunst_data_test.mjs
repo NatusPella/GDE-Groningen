@@ -125,7 +125,7 @@ ok(JSON.stringify(P.plaatsBeeld(fake, K[3])) === JSON.stringify(P.plaatsBeeld(fa
 // 7b. de galerij is actueel en bevat elk werk
 const { galerijHtml } = await import('./world/kunst_galerij.mjs');
 const fsx = await import('node:fs');
-const galerij = fsx.readFileSync(new URL('../docs/kunst-galerij.html', import.meta.url), 'utf8');
+const galerij = fsx.readFileSync(new URL('../docs/kunst-galerij.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 ok(galerij === galerijHtml(), 'docs/kunst-galerij.html is actueel (node scripts/world/kunst_galerij.mjs)');
 ok(K.every((r) => galerij.includes(r.id)), 'de galerij toont elk kunstwerk');
 ok(!/<img/i.test(galerij), 'geen foto\'s in de galerij (alleen links)');
