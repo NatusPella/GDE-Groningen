@@ -16,7 +16,7 @@ export function registreerHostBronnen(world) {
   // de staat zegt welk ding het is en of het een politiewapen is: de gast ziet de juiste prompt en kan hem oppakken (policedrop.js)
   registreerRekwisieten('wapendrop', () => (world.weaponDrops || []).map((d) => ({ soort: 'wapendrop', id: d.id, x: d.x, y: d.y, z: d.gz || 0, staat: dropState(d) })));
   registreerRekwisieten('spijkermat', () => ((world.shards && world.shards.fields) || []).map((f, i) => ({ f, i })).filter(({ f }) => f.kind === 'spijkers' && !f.hit).map(({ f, i }) => ({ soort: 'spijkermat', id: i, x: f.x, y: f.y, hoek: f.angle || 0 })));
-  registreerRekwisieten('bijbaanrit', () => ritRekwisieten()); // #1481: balenwagen, melkbussen, schoolkinderen, soeppan van een lopende rit
+  registreerRekwisieten('bijbaanrit', () => ritRekwisieten()); // #1481: balenwagen, melkbussen, studenten, soeppan van een lopende rit
   registreerRekwisieten('taxibord', () => taxiBordRekwisieten()); // S4b (#1481): het dakbord van de taxi en de nachttaxi
   registreerRekwisieten('taxiklant', () => taxiKlantRekwisieten()); // #1535: de klant op de achterbank, zodat een gast hem ook ziet
   registreerDoelen('opdracht', () => doelenVan(world.mission));

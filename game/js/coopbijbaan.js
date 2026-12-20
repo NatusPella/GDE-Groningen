@@ -64,7 +64,7 @@ export const BIJBAAN_REGELS = {
   // kwaliteitsronde 0.70 (#1481): de zes ritten van sidejob_bijbaan.js, met één gedeelde hulp (bijbaanregels.js kanHelpen en helpen)
   balenrit: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Staat hij stil, zet dan met {E} de balen vast met spanbanden: een tijd lang schuiven ze minder in de bochten.', positie: false, actie: true },
   melkrit: { rol: 'bijrijder', hulp: 'Rijd mee in de melkwagen. Bij een boerderij koppel je met {E} de slang aan: het pompen gaat twee keer zo snel en de tank koelt wat af.', positie: false, actie: true },
-  schoolrit: { rol: 'begeleider', hulp: 'Rijd mee in de schoolbus. Bij een halte help je met {E} de kinderen instappen: sneller weg en een extra fooi.', positie: false, actie: true },
+  schoolrit: { rol: 'begeleider', hulp: 'Rijd mee in de studentenbus. Bij een halte help je met {E} de studenten instappen: sneller weg en een extra fooi.', positie: false, actie: true },
   berging: { rol: 'bijrijder', hulp: 'Rijd mee in de sleepwagen. Bij het wrak haak je met {E} mee aan: dan hangt hij er in de helft van de tijd aan.', positie: false, actie: true },
   taxinacht: { rol: 'passagier', hulp: 'Stap met {E} in de nachttaxi en rijd mee. Elke rit levert jou ook het volle loon op.', positie: false, actie: false },
   fietssoep: { rol: 'tweede koerier', hulp: 'Pak een fiets en bezorg mee: wie het eerst bij de deur staat, geeft de soep af.', positie: true, actie: false },

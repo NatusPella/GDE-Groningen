@@ -3,31 +3,31 @@
 // doelniveau (0 tot 1) terug; het koppelen aan klankbestanden gebeurt waar de bestaande lagen al hangen (SFX_MAP).
 //   binnenstad   terrasgeroezemoes, fietsbellen, klokken; 's avonds vol, 's nachts alleen de laatste terrassen
 //   studenten    fietsen, gelach, een feestje in de verte; laat op de avond en in het weekend gevoel van "nog even door"
-//   woonwijk     kinderen, een maaier, vogels; rustig na de avond
+//   woonwijk     buurtstemmen, een maaier, vogels; rustig na de avond
 //   bedrijven    machines en vrachtwagens overdag; 's nachts een lage brom
 //   groen        vogels, wind door bomen; bijna geen verkeer
 //   water        kabbelend water, een eend, een enkele boot
 // Altijd zomer: geen winterklanken. Samen spelen: lokaal per speler, ieders gehoor volgt zijn eigen plek en klok.
 // Test: scripts/wijkklank_test.mjs.
 
-export const WIJK_LAGEN = ['terras', 'fietsen', 'kinderen', 'bedrijf', 'vogels', 'water', 'feest'];
+export const WIJK_LAGEN = ['terras', 'fietsen', 'buurtstemmen', 'bedrijf', 'vogels', 'water', 'feest'];
 export const KARAKTERS = ['binnenstad', 'studenten', 'woonwijk', 'bedrijven', 'groen', 'water'];
 
 // Piek van elke laag per karakter (0 tot 1): hoe aanwezig de laag is op het drukste uur
 const PIEK = {
-  binnenstad: { terras: 0.9, fietsen: 0.7, kinderen: 0.1, bedrijf: 0.1, vogels: 0.1, water: 0.1, feest: 0.2 },
-  studenten:  { terras: 0.5, fietsen: 0.9, kinderen: 0.05, bedrijf: 0, vogels: 0.2, water: 0, feest: 0.8 },
-  woonwijk:   { terras: 0.1, fietsen: 0.4, kinderen: 0.8, bedrijf: 0.05, vogels: 0.5, water: 0.05, feest: 0.05 },
-  bedrijven:  { terras: 0, fietsen: 0.1, kinderen: 0, bedrijf: 0.9, vogels: 0.1, water: 0.05, feest: 0 },
-  groen:      { terras: 0, fietsen: 0.2, kinderen: 0.3, bedrijf: 0, vogels: 0.9, water: 0.2, feest: 0 },
-  water:      { terras: 0.1, fietsen: 0.2, kinderen: 0.1, bedrijf: 0.1, vogels: 0.4, water: 0.9, feest: 0 },
+  binnenstad: { terras: 0.9, fietsen: 0.7, buurtstemmen: 0.1, bedrijf: 0.1, vogels: 0.1, water: 0.1, feest: 0.2 },
+  studenten:  { terras: 0.5, fietsen: 0.9, buurtstemmen: 0.05, bedrijf: 0, vogels: 0.2, water: 0, feest: 0.8 },
+  woonwijk:   { terras: 0.1, fietsen: 0.4, buurtstemmen: 0.8, bedrijf: 0.05, vogels: 0.5, water: 0.05, feest: 0.05 },
+  bedrijven:  { terras: 0, fietsen: 0.1, buurtstemmen: 0, bedrijf: 0.9, vogels: 0.1, water: 0.05, feest: 0 },
+  groen:      { terras: 0, fietsen: 0.2, buurtstemmen: 0.3, bedrijf: 0, vogels: 0.9, water: 0.2, feest: 0 },
+  water:      { terras: 0.1, fietsen: 0.2, buurtstemmen: 0.1, bedrijf: 0.1, vogels: 0.4, water: 0.9, feest: 0 },
 };
 
 // Het dagritme per laag als vensters [van, tot, vloeiende rand] in uren van de speldag; het niveau is de grootste van de vensters
 const RITME = {
   terras:   [[11, 23, 1.5], [0, 1.5, 0.5, 0.35]],
   fietsen:  [[7, 9.5, 0.75], [12, 13, 0.5, 0.6], [16, 18.5, 0.75], [19, 23, 1, 0.35]],
-  kinderen: [[8, 12, 1], [14, 19, 1, 0.9]],
+  buurtstemmen: [[8, 12, 1], [14, 19, 1, 0.9]],
   bedrijf:  [[6.5, 17.5, 0.75], [17.5, 22, 1, 0.25], [22, 30.5, 1, 0.12]],
   vogels:   [[4.5, 10, 1.5], [10, 18, 1.5, 0.45], [18, 21.5, 1.5, 0.7]],
   water:    [[0, 24, 2, 0.6], [10, 20, 2]],

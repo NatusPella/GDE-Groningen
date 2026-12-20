@@ -152,7 +152,7 @@ export const VIGNETTEN = {
   },
   // --- vijver ---
   kinderen_vijver: {
-    nl: 'Kinderen spelen bij de vijver, een ouder kijkt mee', plek: 'plantsoen_vijver', uren: [10, 18.5], weer: 'droog', dagen: 'elk', kans: 0.7, gewicht: 3, aanwater: true,
+    nl: 'Studenten frisbeeën bij de vijver, een wandelaar kijkt mee', plek: 'plantsoen_vijver', uren: [10, 18.5], weer: 'droog', dagen: 'elk', kans: 0.7, gewicht: 3, aanwater: true,
     rollen: [A('kind', 0, -0.8, 0, 'crouch', 'kind'), A('kind', 0.6, 0.9, 0.2, 'handenomhoog', 'kind'), A('kind', -0.8, 0.2, -0.3, 'klappen', 'kind', 0.8), A('ouder', -3, 0.2, 0, 'phone'), A('ouder', -3.4, 1.4, 0.1, 'drinken', 'gewoon', 0.6)],
   },
   vijver_koppel: {

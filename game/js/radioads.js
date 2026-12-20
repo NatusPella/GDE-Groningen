@@ -22,7 +22,7 @@ export const RADIO_ADS = [
   { id: 'sok', firma: 'Spaarbank De Sok', lines: ['Spaarbank De Sok: uw geld veilig in een oude sok. Rente: een warm gevoel in de tenen.'] },
   { id: 'zonnepaneel', firma: 'Zonnepanelen Meteen', lines: ['Zonnepanelen op uw tent, uw schuur of uw kat. Rendement niet gegarandeerd, enthousiasme wel.'] },
   { id: 'brugwachter', firma: 'Opleiding Brugwachter', lines: ['Word brugwachter: leer omhoog te kijken terwijl iedereen wacht. Inschrijven kan alleen als de brug dicht is.'] },
-  { id: 'tandarts', firma: 'Praktijk Boorwerk', lines: ['Praktijk Boorwerk: pijnloos behandeld, pijnlijk gefactureerd. Ook voor kinderen die nog niet kunnen rekenen.'] },
+  { id: 'tandarts', firma: 'Praktijk Boorwerk', lines: ['Praktijk Boorwerk: pijnloos behandeld, pijnlijk gefactureerd. Ook voor studenten die nog niet kunnen rekenen.'] },
   { id: 'kringloop', firma: 'Kringloop Tweede Kans', lines: ['Kringloop Tweede Kans: alles krijgt een tweede leven. Uw bank heeft er inmiddels zes gehad.'] },
   { id: 'banden', firma: 'Plak-Express', lines: ['Lekke band? Plak-Express plakt, u wacht, en de regen wacht met u mee. Gratis koffie, vaak nog warm.'] },
   { id: 'kroeg', firma: "Kroeg 't Scheve Toorntje", lines: ["Bij 't Scheve Toorntje staat alles scheef, behalve onze rekening. Die klopt altijd, in ons voordeel."] },

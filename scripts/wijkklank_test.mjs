@@ -21,12 +21,12 @@ ok(ritmeNiveau('terras', 15) > 0.95 && ritmeNiveau('terras', 4) < 0.05, 'terras:
 ok(ritmeNiveau('bedrijf', 10) > 0.95 && ritmeNiveau('bedrijf', 3) < 0.2, 'bedrijf: overdag vol, nachts een lage brom');
 ok(ritmeNiveau('vogels', 6) > ritmeNiveau('vogels', 14), 'vogels zingen het hardst in de ochtend');
 ok(ritmeNiveau('feest', 23) > 0.9 && ritmeNiveau('feest', 12) < 0.05, 'feest: laat op de avond, nooit op de middag');
-ok(ritmeNiveau('kinderen', 15) > 0.8 && ritmeNiveau('kinderen', 22) < 0.05, 'kinderen: na school buiten, niet om tien uur');
+ok(ritmeNiveau('buurtstemmen', 15) > 0.8 && ritmeNiveau('buurtstemmen', 22) < 0.05, 'buurtstemmen: na school buiten, niet om tien uur');
 ok(Math.abs(ritmeNiveau('terras', 0.2) - ritmeNiveau('terras', 24.2)) < 1e-9, 'de klok loopt rond');
 
 // per wijk
 const bin = wijkNiveaus('Binnenstad', 15), stu = wijkNiveaus('Studentenbuurt', 23), bed = wijkNiveaus('Metalenkwartier', 10), gr = wijkNiveaus('Noorderplantsoenbuurt', 6);
-ok(bin.terras > bin.kinderen && bin.terras > 0.8, 'binnenstad overdag: terras domineert');
+ok(bin.terras > bin.buurtstemmen && bin.terras > 0.8, 'binnenstad overdag: terras domineert');
 ok(stu.feest > 0.6 && stu.feest > bin.feest, 'studentenbuurt laat: feest');
 ok(bed.bedrijf > 0.8 && bed.vogels < 0.2, 'bedrijventerrein overdag: machines');
 ok(gr.vogels > 0.7 && gr.bedrijf === 0, 'groen in de ochtend: vogels, geen machines');

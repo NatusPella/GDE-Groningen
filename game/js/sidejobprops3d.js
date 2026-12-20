@@ -100,10 +100,10 @@ export function buildSoupPot() {
   return g;
 }
 
-// A school child: a slim person of the crowd at child height with a backpack. Never a pedestrian (vehiclehit.js isMinorPed:
-// the pedestrian pool holds no children), so nothing in the world can hit it; it only walks between the kerb and the bus door.
+// A student: a person of the crowd at adult height with a backpack (no minors exist in the game, owner decision 19-12). Never a pedestrian (vehiclehit.js isMinorPed:
+// the pedestrian pool is not used here), so nothing in the world can hit it; it only walks between the kerb and the bus door.
 const KIND_SHIRTS = [0xe4572e, 0x2e86c1, 0xf1c40f, 0x27ae60, 0x8e44ad, 0xe67e22];
-export const KIND_SCHAAL = 0.62;
+export const KIND_SCHAAL = 1; // students are full-size adults
 export function buildSchoolKid(seed = 1) {
   const g = new THREE.Group();
   const shirt = KIND_SHIRTS[Math.abs(seed | 0) % KIND_SHIRTS.length];

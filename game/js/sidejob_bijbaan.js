@@ -6,7 +6,7 @@
 // hebben een eigen boot, quad of paneel nodig en staan hier nog niet in.
 //
 // Kwaliteitsronde 0.70 (#1481):
-//  - In beeld (sidejob_rideworld.js): balen op de wagen die er echt af vallen, een klant aan de stoeprand, kinderen bij de
+//  - In beeld (sidejob_rideworld.js): balen op de wagen die er echt af vallen, een klant aan de stoeprand, studenten bij de
 //    haltes en een school, boerderijen met melkbussen en een zuivelfabriek, een wrak dat achter de sleepwagen hangt, een
 //    soeppan op de fiets en klanten aan de deur. Een gast van Samen spelen ziet dezelfde rekwisieten (ritRekwisieten).
 //  - Samen spelen: één gedeelde hulp (helperActie) voor de zes, met per baan een kleine regel in bijbaanregels.js
@@ -44,13 +44,13 @@ const regioPunt = (regio) => {
 
 const MELDING = {
   knoei: 'Pas op, je knoeit soep!', drop: 'Bezorgd!', baalWeg: 'Een baal is van de wagen gegleden.', aangehaakt: 'Aangehaakt, sleep rustig naar de garage.',
-  tehard: 'Rustig rijden, de kinderen zitten in de bus.', hardremmen: 'Zachter remmen!', halte: 'Kinderen ingestapt.', boerderij: 'Melk geladen.',
+  tehard: 'Rustig rijden, de studenten zitten in de bus.', hardremmen: 'Zachter remmen!', halte: 'Studenten ingestapt.', boerderij: 'Melk geladen.',
   ingestapt: 'De klant stapt in. De meter loopt.',
 };
 const CRASH_DROP = 4; // m/s snelheidsverlies in één beeld: een botsing (zoals de vracht en de verhuizing)
 
-// De halte van de schoolrit is de laatste: dan stappen de kinderen uit bij de school.
-const halteTekst = (id, e, d) => (id === 'schoolrit' && e.n >= d.doelen.length ? 'Iedereen uitgestapt bij school.' : MELDING[e.type]);
+// De halte van de schoolrit is de laatste: dan stappen de studenten uit bij de campus.
+const halteTekst = (id, e, d) => (id === 'schoolrit' && e.n >= d.doelen.length ? 'Iedereen uitgestapt bij de campus.' : MELDING[e.type]);
 
 function maak(id, glyph, kleur, baas) {
   const regel = bijbaanById(id);
@@ -180,6 +180,6 @@ export const fietssoep = maak('fietssoep', 'bezorger', '#e4572e', 'Keukenchef Zo
 export const taxinacht = maak('taxinacht', 'taxi', '#f2b705', 'Centrale Taxi Noordoost');
 export const balenrit = maak('balenrit', 'bezorger', '#7a9a3a', 'Boer Hooiland');
 export const berging = maak('berging', 'taxi', '#c9541e', 'Bergingsmeester Hunsingo');
-export const schoolrit = maak('schoolrit', 'bus', '#e0b020', 'Schoolvervoer Westerkwartier');
+export const schoolrit = maak('schoolrit', 'bus', '#e0b020', 'Studentenvervoer Westerkwartier');
 export const melkrit = maak('melkrit', 'bus', '#5aa9d6', 'Zuivel Noordpolder');
 export const BIJBAAN_JOBS = [fietssoep, taxinacht, balenrit, berging, schoolrit, melkrit];

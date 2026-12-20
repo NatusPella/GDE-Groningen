@@ -117,7 +117,7 @@ const ZIJ_GEBIED2_BRON = [
     stages: [
       { kind: 'goto', target: lm('Grote Markt', [10, 10]), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar stadsgids Fokko op de Grote Markt', say: 'Zoek de paraplu. Hij steekt boven alles uit.' },
       { ...keuze('Fokko Lanting', 'Waarmee begin ik? Ik heb drie openingen.', [['Met de Martinitoren', 'Iedereen kijkt omhoog. Twee mensen sluiten zich aan.'], ['Met het Goudkantoor', 'Het woord goud werkt. Een gezin komt erbij staan.'], ['Met de duiven op het plein', 'De duiven luisteren niet, maar een toerist wel.']]), kicker: 'De opening', label: 'Kies waarmee de rondleiding begint', say: 'Een goede eerste zin trekt een groep.' },
-      { kind: 'timing', kicker: 'De groep', help: 'steek over als het fietspad leeg is', goodAt: 2, tagGood: 'groep-heel', tagLow: 'groep-rek', label: 'Loods de groep over het plein naar het eerste huis', say: 'Fietsers hebben voorrang, volgens de fietsers. Wacht op het gat.', rounds: rondes([['Een rij fietsers.', 'Een gat, en jullie zijn erdoor.', 'Net niet. Iedereen terug.'], ['Een bakfiets met drie kinderen.', 'Ze zwaaien en jullie gaan.', 'Ze zwaaien en jullie wachten.'], ['De overkant.', 'Allemaal aan de overkant.', 'Allemaal, op één na, die al koffie heeft.']]) },
+      { kind: 'timing', kicker: 'De groep', help: 'steek over als het fietspad leeg is', goodAt: 2, tagGood: 'groep-heel', tagLow: 'groep-rek', label: 'Loods de groep over het plein naar het eerste huis', say: 'Fietsers hebben voorrang, volgens de fietsers. Wacht op het gat.', rounds: rondes([['Een rij fietsers.', 'Een gat, en jullie zijn erdoor.', 'Net niet. Iedereen terug.'], ['Een bakfiets met drie studenten.', 'Ze zwaaien en jullie gaan.', 'Ze zwaaien en jullie wachten.'], ['De overkant.', 'Allemaal aan de overkant.', 'Allemaal, op één na, die al koffie heeft.']]) },
     ],
   }),
 
@@ -163,8 +163,8 @@ const ZIJ_GEBIED2_BRON = [
   }),
   zij({
     mid: 'wkstilleles', label: 'Windstil op het Zuidlaardermeer', plek: at('wkstilleles'),
-    intro: ['Bij Noordlaren geeft zeilinstructeur Roelina Wubs les op het Zuidlaardermeer. Eén bootje ligt al een half uur stil midden op het meer, met twee leerlingen die niet zwaaien.', 'Doel: ga naar de steiger, kies hoe je het bootje terughaalt en gooi op het goede moment de lijn, zodat Roelina het binnen kan trekken.'],
-    outro: 'Het bootje ligt weer aan de steiger. De twee leerlingen stappen langzaam uit, alsof ze ergens van wakker worden, en vragen of ze morgen weer mogen.',
+    intro: ['Bij Noordlaren geeft zeilinstructeur Roelina Wubs les op het Zuidlaardermeer. Eén bootje ligt al een half uur stil midden op het meer, met twee cursisten die niet zwaaien.', 'Doel: ga naar de steiger, kies hoe je het bootje terughaalt en gooi op het goede moment de lijn, zodat Roelina het binnen kan trekken.'],
+    outro: 'Het bootje ligt weer aan de steiger. De twee cursisten stappen langzaam uit, alsof ze ergens van wakker worden, en vragen of ze morgen weer mogen.',
     timeUp: 'het bootje is vanzelf teruggedreven, heel langzaam en heel tevreden', costRow: ['Binnengehaald', 'Eén bootje en twee stille zeilers'], reward: 130,
     tagRows: { 'lijn-raak': ['De lijn', 'In één keer raak, aan de boeg'], 'lijn-nat': ['De lijn', 'Raak na een nat begin'] },
     say: 'Noordlaren, het Zuidlaardermeer, een steiger en een bootje dat niet terug wil.',

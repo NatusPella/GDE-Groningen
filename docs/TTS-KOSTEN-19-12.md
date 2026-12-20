@@ -41,3 +41,11 @@ Branches `v077-v-slot`, `v077-v-gebied1`, `v077-v-gebied2`, `v077-q-spel` en `v0
 - Samengevoegde pins en tests aangepast (`voice_lookup_audit_test` 3802 en 2160, `zijdingen`-volgorde, `sidearcs_test`, `missionsdata_zij_gebied2_test`); de achternaam Lanting van Annechien en Fokko is met een familierelatie (neef en nicht) vastgelegd.
 
 Zijverhalen zelf blijven stil (#1621). Wat nog wacht: 73 verhaalregels zonder Groningse spreektekst (`scripts/gronings_spoken.json`) en gebabbel (bewust alleen tekst).
+
+## Opnieuw opnemen nodig: geen kinderen (20-12, `v077-v-geenkinderen`)
+
+De categorie kind/tiener vervalt (besluit eigenaar 19-12). Deze 23 ingesproken regels zijn herschreven en staan als wachtend in `scripts/voice_wacht.json`; de oude clips blijven op schijf tot de nieuwe er zijn. Niet zelf opgenomen.
+
+- Story (`script.json`): Tessa over Lieke (nu negentien), de foto van Willemien (twee jonge vrouwen), Rikus (jongeman van het bankje), Tinus (studenten op de trekker), Annemarie (zomercursus, twee regels).
+- Loopbaanbarks (8 regels, elk voor Tammo en Anita): `scripts/tts_loopbaanbarks.json` is bijgewerkt, dus een nieuwe ronde pakt ze op.
+- Radio: nieuwslezeres Maaike (Kardinge, studenten); `scripts/tts_radio_nieuw_29_11.json` bijgewerkt.

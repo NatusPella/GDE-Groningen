@@ -33,7 +33,7 @@ const MISSIONS = [
     say: 'Usquert, een rijdende winkel met een lekke band en een pak beschuit dat moet aankomen.',
     stages: [
       { kind: 'goto', target: at('usquert'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar de wagen van Reinder in Usquert', say: 'Een grote bestelbus met een luik, een bord DE ROLLENDE TOONBANK en een band die plat is.' },
-      { ...choiceStage('Reinder Smeenge', 'Hoe breng je een pak beschuit heel naar de voordeur?', [['In je armen, als een baby', 'Het pak blijft heel. Een buurman zwaait.'], ['Achterop de fiets van Reinder', 'Het mandje draagt al elf jaar beschuit. Het kent de weg.'], ['In de bakfiets van de buren', 'De buren lenen hem uit, op voorwaarde dat je zwaait.']]), kicker: 'Het vervoer', label: 'Kies hoe je de beschuit brengt', say: 'Beschuit breekt als je ernaar kijkt. Rustig aan.' },
+      { ...choiceStage('Reinder Smeenge', 'Hoe breng je een pak beschuit heel naar de voordeur?', [['In je armen, als een pasgeboren lammetje', 'Het pak blijft heel. Een buurman zwaait.'], ['Achterop de fiets van Reinder', 'Het mandje draagt al elf jaar beschuit. Het kent de weg.'], ['In de bakfiets van de buren', 'De buren lenen hem uit, op voorwaarde dat je zwaait.']]), kicker: 'Het vervoer', label: 'Kies hoe je de beschuit brengt', say: 'Beschuit breekt als je ernaar kijkt. Rustig aan.' },
       { kind: 'hold', target: at('usquert', [0.0003, 0.0004]), radius: 12, time: 5, mode: 'foot', ticks: ['De deur gaat open voordat je aanbelt.', 'Ze kijkt naar het pak en zegt: kom binnen, de koffie is al gezet.'], label: 'Wacht bij de voordeur', say: 'Bel niet aan. Ze heeft je al gezien.' },
     ],
   }),

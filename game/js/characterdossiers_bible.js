@@ -179,7 +179,7 @@ export const BIBLE = [
     mapLink: "het erf van Foppe bij Usquert", canonNotes: "Hoofdstuk 5 (#1382), bijbel 28-11 (03 §1.2 B): de boer die elke vraag met het weer beantwoordt; naam verzonnen.", canon: [] }),
   card({
     ...NEW, speakerKey: "eelko", id: "eelko", tier: 'cameo', name: "Eelko", nick: "de loonwerker", aliases: ["Eelko", "loonwerker Eelko"], age: 44, pronoun: "hij",
-    homePlace: "Uithuizen, Groningen", homeAddress: "een loonbedrijf met machineloods bij Uithuizen (verzonnen)", household: "met vrouw en twee tieners", homeByAct: stays("altijd Uithuizen"),
+    homePlace: "Uithuizen, Groningen", homeAddress: "een loonbedrijf met machineloods bij Uithuizen (verzonnen)", household: "met vrouw en twee volwassen kinderen", homeByAct: stays("altijd Uithuizen"),
     origin: "Uithuizen", work: "loonwerker: maait, rooit en ploegt voor de hele streek", employer: "Loonbedrijf Eelko (verzonnen)",
     hobbies: ["machines poetsen", "namen verzinnen"], traits: ["trots", "praktisch", "vrolijk", "precies"], tagline: "Een machine met een naam breekt minder vaak.",
     want: "dat zijn machines blijven draaien", need: "een naam voor de rest", fear: "een machine zonder naam", habits: ["geeft elke machine een naam (Dame Ludmilla, Gerrit, Hans)", "praat tegen zijn trekker"],

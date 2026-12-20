@@ -96,7 +96,7 @@ export const RELATION_LIST = [
   e('deurwaarder', 'jelle', 'work', "deurwaarder", "opdrachtgever", "M14", "formeel", "dat Jelle het controlepunt wil", "dat de deurwaarder onherroepelijk is", "de race om het controlepunt", {}),
   e('student', 'geert', 'acquaintance', "klant in de kroeg", "kroegbaas", "M16", "uitbundig", "dat Geert nog eentje schenkt", "dat studenten luid zijn", "de kroegenronde", {}),
   e('boer', 'geesje', 'neighbours', "boer op het erf", "kosteres in Warffum", "jarenlang", "nuchter", "dat Geesjes eieren heilig zijn", "dat de boer kortaf is", "de eieren", {}),
-  e('kind', 'berend', 'acquaintance', "kind in het publiek", "Bommen Berend die elk jaar verliest", "elk Ontzet", "luid, dapper", "dat Berend de bisschop is", "dat het kind roept", "het Ontzet", {}),
+  e('kind', 'berend', 'acquaintance', "student in het publiek", "Bommen Berend die elk jaar verliest", "elk Ontzet", "luid, dapper", "dat Berend de bisschop is", "dat de student roept", "het Ontzet", {}),
   e('buurvrouw', 'willemien', 'neighbours', "buurvrouw die voor twintig kookt", "gastvrouw van het huis", "jarenlang", "hartelijk", "dat Willemien terugkomt", "dat de buurvrouw te veel kookt", "het buurtfeest", {}),
   e('terrasgast', 'rikus', 'acquaintance', "terrasgast", "presentator op de Grote Markt", "M01", "vrolijk", "dat Rikus live is", "dat het terras nat is", "de Grote Markt in het daglicht", {}),
   // Ommeland and the media: loose neighbours, so no card stands alone

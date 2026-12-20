@@ -16,7 +16,7 @@ import { RAIN_KEYS, rainTargets, summerTargets, thunderPick } from './weermap.js
 import { roomTone, ROOM_TONES, roomReverb } from './binnenklank.js';
 import { breezeTargets } from './sfxfeel.js';
 import { monumentAudioScale } from '../heritagearea.js';
-import { wijkNiveaus } from './wijkklank.js'; // #1651: het karakter van de wijk (terras, fietsen, kinderen, bedrijf, vogels, water, feest) per uur
+import { wijkNiveaus } from './wijkklank.js'; // #1651: het karakter van de wijk (terras, fietsen, buurtstemmen, bedrijf, vogels, water, feest) per uur
 import { districtAt } from '../districtat.js';
 import { getSettings } from '../settings.js';
 import { perfOff } from '../devflags.js';
@@ -452,12 +452,12 @@ function setTargets(world) {
     beds.kermis.target = Math.pow(clamp(1 - kd / 200, 0, 1), 1.5) * 0.4 * (1 - rain * 0.5) * cabin * paused;
   } else beds.kermis.target = 0;
   // #1651: het dagritme van de wijk (sfx/wijkklank.js) tilt de bestaande lagen op: een terras in de binnenstad, studenten op de fiets en een feestje,
-  // kinderen en vogels in een woonwijk, machines op een bedrijventerrein. Buiten de stad (geen wijk) en binnen een pand blijft alles zoals het was.
+  // buurtstemmen en vogels in een woonwijk, machines op een bedrijventerrein. Buiten de stad (geen wijk) en binnen een pand blijft alles zoals het was.
   if (!indoors) {
     const wp = hoofdspeler(world), wn = wijkNiveaus(wijkVan(world, wp.x, wp.y, Date.now() / 1000), hour, { regen: rain, cabine: closed }, wijkOut);
     const zacht = paused * (1 - rain * 0.5);
     beds.terrace.target = Math.max(beds.terrace.target, wn.terras * 0.16 * zacht);
-    beds.crowd.target = Math.max(beds.crowd.target, (wn.feest * 0.16 + wn.kinderen * 0.1 + wn.fietsen * 0.06) * zacht);
+    beds.crowd.target = Math.max(beds.crowd.target, (wn.feest * 0.16 + wn.buurtstemmen * 0.1 + wn.fietsen * 0.06) * zacht);
     beds.vogels.target = Math.max(beds.vogels.target, wn.vogels * 0.16 * zacht * day);
     beds.lap.target = Math.max(beds.lap.target, wn.water * 0.16 * zacht);
     wijkBedrijf = wn.bedrijf * 0.14 * paused;

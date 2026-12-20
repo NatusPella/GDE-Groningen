@@ -65,7 +65,7 @@ export const ZIJDINGEN_GEBIED2 = Object.freeze({
   },
   wkstilleles: {
     soort: 'foto', naam: 'Twee zeilers en geen wind', regel: 'Een stil meer, een slap zeil en twee mensen die niet terug wilden. De mooiste foto van de zomer.',
-    omkering: 'Het bootje lag niet stil door gebrek aan wind: de twee leerlingen wilden nog niet terug, omdat ze midden op het meer eindelijk eens met rust werden gelaten.',
+    omkering: 'Het bootje lag niet stil door gebrek aan wind: de twee cursisten wilden nog niet terug, omdat ze midden op het meer eindelijk eens met rust werden gelaten.',
     hart: 'Roelina geeft nu elke week een les zonder les: een uur stil liggen op het meer. Er is een wachtlijst.',
     bericht: { van: 'Roelina', tekst: 'De stille les zit vol. Er meldde zich een stel dat zei dat ze gewoon vrienden zijn. Ik heb ze in hetzelfde bootje gezet.' },
   },

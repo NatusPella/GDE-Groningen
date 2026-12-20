@@ -219,12 +219,12 @@ const strandwacht = {
   helpen(s) { s.answered++; s.active = null; s.gap = 6 + s.rng() * 6; hulpFooi(s); return 'De tweede strandwacht fluit: de zwemmer is geholpen en er komt een fooi bij.'; },
 };
 
-// 8. Schoolbus: haltes in volgorde, nooit te hard, nooit een halte overslaan; zacht optrekken en remmen.
+// 8. Studentenbus (id schoolrit blijft, saves): haltes in volgorde, nooit te hard, nooit een halte overslaan; zacht optrekken en remmen.
 const schoolbus = {
-  id: 'schoolrit', naam: 'Schoolbus', bedrijf: 'Schoolvervoer Westerkwartier', regio: 'westerkwartier', voertuig: 'bus',
-  blurb: 'Kinderen veilig naar school brengen',
-  intro: ['Schoolvervoer Westerkwartier: halte voor halte naar school.', 'Rijd rustig. Alles boven de limiet kost je punten.'],
-  // Kwaliteitsronde 0.70 (#1481): bij een halte stappen de kinderen echt in (INSTAP_S stilstaan, ze lopen naar de deur); een
+  id: 'schoolrit', naam: 'Studentenbus', bedrijf: 'Studentenvervoer Westerkwartier', regio: 'westerkwartier', voertuig: 'bus',
+  blurb: 'Studenten veilig naar de campus brengen',
+  intro: ['Studentenvervoer Westerkwartier: halte voor halte naar de campus.', 'Rijd rustig. Alles boven de limiet kost je punten.'],
+  // Kwaliteitsronde 0.70 (#1481): bij een halte stappen de studenten echt in (INSTAP_S stilstaan, ze lopen naar de deur); een
   // begeleider (samen spelen) helpt: de helft van de tijd en een fooi.
   init: (level) => ({ stops: 3 + Math.round(lvlK(level) * 2), at: 0, points: 10, limit: 13.8 - lvlK(level) * 2.5, wait: 0, begeleid: -1, hulpTip: 0 }),
   step(s, i, dt) {
@@ -232,16 +232,16 @@ const schoolbus = {
     if ((i.speed || 0) > s.limit) { s.points -= dt * 0.8; ev.push({ type: 'tehard' }); }
     if ((i.decel || 0) > 3.5) { s.points -= dt * 1.5; ev.push({ type: 'hardremmen' }); }
     s.points = Math.max(0, s.points);
-    if (s.points <= 0) { ev.push({ type: 'fail', why: 'de school belt: dit gaat zo niet' }); return ev; }
+    if (s.points <= 0) { ev.push({ type: 'fail', why: 'de campus belt: dit gaat zo niet' }); return ev; }
     if ((i.dist ?? 99) < 4 && (i.speed || 0) < 0.4) {
       s.wait += dt;
       if (s.wait >= (s.begeleid === s.at ? INSTAP_S / 2 : INSTAP_S)) { s.wait = 0; s.at++; ev.push({ type: 'halte', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
     } else s.wait = 0;
     return ev;
   },
-  result: (s) => s.at >= s.stops ? pay(20 + s.stops * 9, s.points * 2 + (s.hulpTip || 0), s.points > 9, s.points > 9 ? 'Alle kinderen op tijd, rustig gereden.' : 'Op school aangekomen.') : pay(0, 0, false, 'De kinderen zijn te laat.', true),
-  kanHelpen: (s, h) => (s.at >= s.stops ? 'Iedereen is er al.' : s.begeleid === s.at ? 'Je helpt de kinderen al.' : !((h.doelDist ?? 99) < 6) || (h.speed || 0) > 0.6 ? 'Help bij de halte, als de bus stilstaat.' : null),
-  helpen(s) { s.begeleid = s.at; s.hulpTip += HULP_FOOI; return 'De begeleider helpt de kinderen instappen: sneller weg en een extra fooi.'; },
+  result: (s) => s.at >= s.stops ? pay(20 + s.stops * 9, s.points * 2 + (s.hulpTip || 0), s.points > 9, s.points > 9 ? 'Alle studenten op tijd, rustig gereden.' : 'Op de campus aangekomen.') : pay(0, 0, false, 'De studenten zijn te laat.', true),
+  kanHelpen: (s, h) => (s.at >= s.stops ? 'Iedereen is er al.' : s.begeleid === s.at ? 'Je helpt de studenten al.' : !((h.doelDist ?? 99) < 6) || (h.speed || 0) > 0.6 ? 'Help bij de halte, als de bus stilstaat.' : null),
+  helpen(s) { s.begeleid = s.at; s.hulpTip += HULP_FOOI; return 'De begeleider helpt de studenten instappen: sneller weg en een extra fooi.'; },
 };
 export const INSTAP_S = 3, HULP_FOOI = 4;
 // G17 (#1460): de paneelbanen (kermisdraai, brugdienst) en de strandpost: een helper bij de post (binnen PAAL_HULP_R m) en een fooi per hulp,
