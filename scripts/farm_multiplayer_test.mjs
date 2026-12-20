@@ -336,4 +336,11 @@ await t('hostwissel midden in het werk: het veld en de maatschap staan bij ieder
   } finally { /* de geheugensessie heeft geen sluiting nodig */ }
 });
 
+// Gastberichten mogen de host niet laten crashen met key 'constructor' of '__proto__': de velden hebben geen prototype (releasereview 0.71.0)
+await t('velden zonder prototype', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../game/js/farmmultiplayer.js', import.meta.url), 'utf8');
+  assert.match(src, /velden: Object\.create\(null\)/);
+});
+
 console.log(`${n} ok`);

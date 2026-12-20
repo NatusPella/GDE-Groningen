@@ -36,7 +36,7 @@ export function openFarmMultiplayer(w, opts = source ? source(w) || {} : {}) {
   const persoon = opts.persoon || MS.emptyPerson();
   if (!MS.lidIdOk(persoon.lid)) persoon.lid = hex8();
   const f = { persoon, naam: String(opts.naam || w.coopSelfName || 'Boer').slice(0, 24), markeer: opts.markeer || (() => {}), oogstHaak: opts.oogstHaak || null,
-    lidVanSlot: {}, velden: {}, hartRev: {}, kent: {}, houdT: {}, gevraagd: {}, voorstelT: {}, deling: MD.emptyShare(), teller: 0, laatsteOpruim: 0 };
+    lidVanSlot: {}, velden: Object.create(null), hartRev: {}, kent: {}, houdT: {}, gevraagd: {}, voorstelT: {}, deling: MD.emptyShare(), teller: 0, laatsteOpruim: 0 };
   w.farmSamen = f; lastWorld = w;
   if (!w.coopBoek) w.coopBoek = maakBoekhouding();
   zendId(w);
