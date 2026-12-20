@@ -82,6 +82,7 @@ export const NETWERK_LOKAAL = {
   'game/js/buurtmix.js': { reden: 'de buurtprofielen (data/buurtprofielen.json, geaggregeerde CBS-cijfers) lui laden uit de eigen spelmap via location.href; geen webadres, geen spelergegevens' },
   'game/js/sfx/omgevingsgeluid.js': { reden: 'het ingebouwde omgevingsgeluid (data/geluid_lden.bin, uit de RIVM-geluidskaarten, docs/GELUID-LDEN.md) laden uit de eigen spelmap via location.href; geen webadres' },
   'game/js/faunagrid.js': { reden: 'de fauna-dichtheid (data/fauna_grid.json, 1 km-cellen uit open GBIF-records, gebouwd tijdens de ontwikkeling, docs/ECHTE-DATA-OMGEVING.md) laden uit de eigen spelmap via location.href; geen webadres, het spel haalt niets van buiten op' },
+  'game/js/parkeerdata.js': { reden: 'de parkeerdata (data/parkeren_*.json.gz) laden uit de eigen spelmap via location.href; geen webadres' },
   'game/js/sportplekken.js': { reden: 'de sportplekken (data/sportplekken.json, uit OSM) laden uit de eigen spelmap via location.href; geen webadres' },
   'game/js/bezitlive.js': { reden: 'de Bezit-index (bezit-percelen.json en bezit-panden.json naast de tegels, epic #1095) lui laden uit world/; geen webadres' },
   'game/js/parcelambiencelive.js': { reden: 'dezelfde Bezit-index (bezit-percelen.json en bezit-vormen.json uit world/) als bezitlive.js, voor het decor op niet-gekochte percelen (#1438); geen webadres' },

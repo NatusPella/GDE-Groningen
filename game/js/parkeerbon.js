@@ -6,6 +6,9 @@
 // Pure apart from the tick over the vehicles of a world; the road test is injected so a test needs no map.
 import { roadAllowed } from './roadaccess.js';
 import { hoofdspeler } from './players.js';
+import { PARK, plekNabij, zoneNabij, terreinOp, GROEPEN, decodeGroep } from './parkeerdata.js'; // Parkeerbeleid van de gemeente Groningen (docs/ECHTE-DATA-PARKEREN.md)
+import { beoordeel, terreinBon } from './parkeerbeleid.js';
+import { weekdayOf } from './calendar.js';
 
 export const BON_BEDRAG = 25;
 export const BON_NA_S = 60;       // a game hour
@@ -32,8 +35,25 @@ export function bonStap(st, dt, { stil, verboden, eigenaarWeg }) {
   return true;
 }
 
-// Every frame (from updateOffences); pay(slot) settles the note: slot 0 is the host himself.
-export function updateParkeerbon(dt, world, pay) {
+// De klok in spelminuten (dag * 1440 + uur * 60), of null als de wereld er geen heeft.
+export function nuMinuten(world) {
+  const d = world && world.calendar && world.calendar.day, h = world && world.dayNight && world.dayNight.hour;
+  return Number.isFinite(d) && Number.isFinite(h) ? d * 1440 + h * 60 : null;
+}
+// Wat er onder een stilstaand voertuig ligt: de vak van de gemeente (groep), de betaalzone en het parkeerterrein (OSM). Een keer per parkeren.
+function plekContext(v) {
+  const p = plekNabij(v.x, v.y, 3.5);
+  const groep = p && p.bron === 0 ? GROEPEN[decodeGroep(p.soort)] : null;
+  const terrein = terreinOp(v.x, v.y);
+  const zone = zoneNabij(v.x, v.y, 25);
+  return { groep: groep || (zone && !terrein ? 'betaald' : null), zone: groep || !terrein ? zone : null, terrein: groep ? null : terrein, terreinZone: terrein ? zone : null };
+}
+
+// Every frame (from updateOffences); pay(slot, v, soort) settles the note: slot 0 is the host himself. Met eleid (de instelling Parkeerbeleid)
+// gelden ook de regels van parkeerbeleid.js: naheffing in een betaalzone, invalide- en laadplekken, vergunninghouders en het uitrijden van een
+// parkeerterrein. Ook voor een gast geldt het: de host beoordeelt het voertuig van die gast (een kopie bij de host) en de gast betaalt de bon zelf; een gast koopt
+// parkeertijd via de host (multiplayerparkeren.js).
+export function updateParkeerbon(dt, world, pay, beleid = false) {
   if (!world || !world.map || !world.vehicles) return 0;
   world._bonT = (world._bonT || 0) + dt;
   if (world._bonT < BON_STAP_S) return 0;
@@ -46,11 +66,29 @@ export function updateParkeerbon(dt, world, pay) {
     if (!isEigen(v)) continue;
     const st = v.bon || (v.bon = {});
     const stil = !v.driver && !v.road && !v.countryDrive && Math.abs(v.speed || 0) < 0.3;
-    if (!stil) { st.t = 0; st.klaar = false; continue; }
+    if (!stil) {
+      st.t = 0; st.klaar = false;
+      if (st.sinds != null) { // net weggereden: een parkeerterrein vraagt bij het uitrijden zijn tarief
+        const nu = beleid ? nuMinuten(world) : null;
+        const c = st.ctx;
+        if (nu != null && c && c.terrein && nu - st.sinds >= 5) { const kind = terreinBon(c.terrein, nu - st.sinds, c.terreinZone); if (kind) { pay(v.coopBezit && Number.isFinite(v.coopBezit.slot) ? v.coopBezit.slot : 0, v, kind); n++; } }
+        st.sinds = null; st.ctx = null;
+      }
+      continue;
+    }
     const eigenaar = v.coopBezit && Number.isFinite(v.coopBezit.slot) ? v.coopBezit.slot : 0;
     const l = lichamen.find(([s]) => s === eigenaar);
     const eigenaarWeg = !l || Math.hypot((l[1].x || 0) - v.x, (l[1].y || 0) - v.y) > BON_WEG_M;
     if (bonStap(st, stap, { stil, verboden: staatVerboden(world.map, v), eigenaarWeg })) { pay(eigenaar, v); n++; }
+    const nu = beleid && PARK.ready ? nuMinuten(world) : null;
+    if (nu != null) {
+      if (st.sinds == null) { st.sinds = nu; st.ctx = plekContext(v); st.klaarP = false; }
+      else if (!st.klaarP && eigenaarWeg && st.ctx) {
+        const c = st.ctx;
+        const soort = beoordeel({ groep: c.groep || (c.zone ? 'betaald' : 'geen'), zone: c.zone, jsDag: weekdayOf(world.calendar.day), uur: world.dayNight.hour, minuten: nu - st.sinds, betaaldTot: st.betaaldTot || 0, nu });
+        if (soort) { st.klaarP = true; pay(eigenaar, v, soort); n++; }
+      }
+    }
   }
   return n;
 }

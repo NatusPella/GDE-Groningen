@@ -57,6 +57,8 @@ import { setWorldPlaces } from './worldplaces.js';
 import { setHorizonTiles } from './horizon3d.js';
 import { setRegionData } from './regions.js';
 import { tileIndexOf, tileKey, tileOrigin } from './gdt.js';
+import { zetDrukteBron } from './parkeerbezetting.js';
+import { laadParkeerdata } from './parkeerdata.js'; // de echte parkeerplekken, zones en tarieven (docs/ECHTE-DATA-PARKEREN.md)
 import { loadFacilities, initFacilities, loadShopPlaces, initShopPlaces, setExtraBuiltWorld, placeWithTiles, FAC } from './facilities.js';
 import { setShopSpots, spotsFrom } from './shopspots.js';
 import { eigenSpec, findParkingSpot } from './ownedvehicles.js';
@@ -118,6 +120,7 @@ import { initParkeergarages, updateParkeergarages } from './parkeergarage.js';
 import { initHoreca, initCountryHoreca, updateHoreca, tryHorecaInteract } from './horeca.js';
 import { getHeroLook, initShops, initCountryShops, updateShops, tryShopInteract, COUNTRY_SHOP_KINDS, getShopsForRender, spawnSharedVehicle } from './shops.js';
 import { initSnackMachines, updateSnackMachines, tryMachineInteract } from './snackautomaat.js';
+import { tryParkeerpaalInteract } from './parkeerpaal.js'; // de Parkeerpaal: parkeertijd kopen (docs/ECHTE-DATA-PARKEREN.md)
 import { initOnderdelen, tryOnderdeelInteract, updateOnderdelen } from './onderdelenlive.js'; // #837: onderdelenjacht
 import { initWrakduiken, tryWrakduikInteract } from './wrakduikenlive.js'; // #839: wrakduiken
 import { tryStreekuitdaging, updateStreekuitdaging } from './streekuitdaginglive.js'; // #835: Hogelandrit
@@ -350,7 +353,7 @@ import { laadRooster as laadTreinRooster, codesUit as treinCodes, dayTypeOf as t
 import { weekdayOf } from './calendar.js';
 import { laadDienstregeling } from './echtedienst.js'; // de echte dienstregeling (GTFS, offline): bussen op hun tijd, haltenamen, planner (?perfoff=dienstregeling)
 import { zetDagBron, busDienstBron } from './echtedienstlijm.js';
-import { laadDrukte, isVakantie } from './drukte.js'; // echte drukte (NDW/RWS-telgegevens), ?perfoff=drukte
+import { laadDrukte, isVakantie, drukte } from './drukte.js'; // echte drukte (NDW/RWS-telgegevens), ?perfoff=drukte
 import { tikBusMelding } from './busmelding.js'; // de rustige melding bij de eerste live bus (#922)
 import { stapSlaOver } from './simlagen.js';
 import { getSimBridge, setSimCarAttach } from './simbridge.js';
@@ -463,6 +466,7 @@ const treinDagsoortVan = (w) => treinDagsoort(weekdayOf(calendarToday(w)));
 // Echte drukte (drukte.js, docs/ECHTE-DATA-VERKEER.md): het uurverloop uit telgegevens per weekdag, met schoolvakantie. Alleen de spelklok en de speldag tellen
 // (een gast leest de dag van de gezamenlijke klok, coopDag), dus iedereen ziet dezelfde drukte; geen bericht erbij. ?perfoff=drukte zet het uit.
 laadDrukte();
+zetDrukteBron(drukte); // de bezetting van de parkeerplekken volgt het uurverloop van het verkeer (null zonder profielen: geen invloed)
 laadDienstregeling();      // zacht: zonder bestand rijden de bussen hun eigen dienst
 zetDagBron(calendarToday);
 setBusDienst(busDienstBron);
@@ -1053,6 +1057,7 @@ async function boot() {
   // the city's train routes on over the layer's track, the countryside's rails, turbines and pylons (corridorrail.js)
   const landData = corLayer && corLayer.global ? loadLandData('world/', corLayer.global.landFile) : null;
   const facilities = loadFacilities('stad.json');
+  const parkeren = laadParkeerdata(); // klein (ca. 0,4 MB), leest alleen de eigen spelmap; zonder dit bestand blijft het spel bij de verzonnen plekken
   const shopPlaces = loadShopPlaces('stad.json');
   loadVoetbalParken(); // de voetbalparken voor de carrière (#1117, klein, een terugval zonder)
   zetVoetbalBezig(voetbalCardsBusy);
@@ -1069,6 +1074,7 @@ async function boot() {
   setFarProps(land);
   initFacilities(map, await facilities);
   initShopPlaces(map, await shopPlaces);
+  await parkeren;
   setShopSpots(spotsFrom(FAC.all)); // a building's shopfront follows the real shop in it (#156)
   markLoad('ommeland');
   setBootStep('kaart', 1);
@@ -1759,6 +1765,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateCashVan(dt, world);
       tryGarageInteract(world);
       tryMachineInteract(world);
+      tryParkeerpaalInteract(world);
       tryWeaponDropInteract(world);
       tryStreetLifeInteract(world);
       tryPraatTerug(world);

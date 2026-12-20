@@ -7,6 +7,7 @@ import { hoofdspeler } from './players.js';
 import { tryShopInteract, PAINTS } from './shops.js';
 import { guestPaintKey } from './guestpaint.js'; // #1560: de kleurkeuze van een gast in de werkplaats
 import { tryMachineInteract } from './snackautomaat.js';
+import { tryParkeerpaalInteract } from './parkeerpaal.js';
 import { tryHorecaInteract } from './horeca.js';
 import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak, gastOverspuit, gastTreinToetsen } from './coopnet.js';
 import { guestGarageAt, gastLoketE } from './garages.js';
@@ -188,6 +189,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (mag('beppetuin') && tryBeppeGardenInteract(world)) return true;
   if (mag('controle') && tryControle(world)) return true; // G17 (#1460): de perronronde van een gast loopt op zijn eigen scherm, met zijn eigen loopbaan en geld (kaartjescontrole.js) // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
   if (mag('postgame') && tryPostgameInteract(world)) return true; // een duel van Jelle starten bij zijn plek: eigen start, eigen voertuig, eigen score en beloning (golf2 p22b)
+  if (mag('parkeerpaal') && tryParkeerpaalInteract(world)) return true; // #1460: parkeertijd kopen: de host beoordeelt het voertuig van de gast en antwoordt, het geld is van de gast
   if (mag('wrakduik') && tryWrakduikInteract(world)) return true; // G17 (#1460): wrakduiken op je eigen scherm, ook vanuit de boot van een ander; de vondst is van jou
   if (mag('wedstrijd', true) && wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (mag('bijbaan', true) && bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)

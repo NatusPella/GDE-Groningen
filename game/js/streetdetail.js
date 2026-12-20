@@ -21,6 +21,7 @@
 // Niets staat op een rijbaan, in een gebouw, in water of op het spoor (clear()), en een kliko of fiets staat nooit op een
 // stuk dat al een ander item heeft (taken()).
 import { boxOf } from './tileplace.js';
+import { PARK, automatenIn } from './parkeerdata.js';
 import { pointInPolygon, polygonBounds } from './util.js';
 import { mulberry32 } from './rng.js';
 
@@ -194,6 +195,13 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
     return false;
   };
   const claim = (x, y) => { const k = sk(Math.floor(x / 2), Math.floor(y / 2)); (spots.get(k) || spots.set(k, []).get(k)).push([x, y]); };
+  // de parkeerautomaten van de gemeente Groningen op hun echte plek (parkeerdata.js): de Parkeerpaal, met het scherm naar de weg; vervangt de verzonnen automaten
+  if (PARK.automaten.length) {
+    for (const a of automatenIn(x0, y0, x0 + size, y0 + size)) {
+      const n = nearest(a.x, a.y, 14, isStreet);
+      if (put({ k: 'parkeerautomaat', x: a.x, y: a.y, a: n ? Math.atan2(n.py - a.y, n.px - a.x) : 0 })) claim(a.x, a.y);
+    }
+  }
 
   // vaste volgorde: het resultaat hangt niet af van de volgorde waarin de kaart de rijen levert (een claim van het ene gebouw telt voor het volgende)
   blds.sort((p, q) => p.bounds[0] - q.bounds[0] || p.bounds[1] - q.bounds[1]);
@@ -479,6 +487,7 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
           const t = nextL - tot, x = P[i][0] + ux * t, y = P[i][1] + uy * t, side = rl() < 0.5 ? -1 : 1;
           nextL += every * (0.8 + rl() * 0.5);
           if (r.type === 'living_street' || rl() < 0.4) continue;
+          if (!thuis && PARK.automaten.length) continue; // met de data van de gemeente staan de automaten op hun echte plek
           const off = hw + (thuis ? 0.9 : 1.1), px = x - uy * side * off, py = y + ux * side * off;
           if (!thuis && buildingGap(px, py, 10) >= 10) continue; // een automaat alleen waar bebouwing is
           if (clear(px, py, { house: 1.0, road: 0.5 }) && !taken(px, py, 2.5)) { put({ k: thuis ? 'laadpaal' : 'parkeerautomaat', x: px, y: py, a: Math.atan2(-side * ux, side * uy) }); claim(px, py); }

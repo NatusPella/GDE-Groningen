@@ -8,7 +8,7 @@
 export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'interieurDetail', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'subtitleContrast', 'soundCaptions', 'monoGeluid', 'omgevingsgeluid'],
-  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'levendeVignetten', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'winkelsAltijdOpen', 'alleDeurenOpen', 'webTelling', 'updateControle', 'haperlog'],
+  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'levendeVignetten', 'parkeerbeleid', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'winkelsAltijdOpen', 'alleDeurenOpen', 'webTelling', 'updateControle', 'haperlog'],
   besturing: ['polsstokToets', 'zweven', 'mouseSensitivity', 'invertY', 'invertPadY', 'cameraTerug', 'bukMode', 'heliCurve', 'heliDood', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
   display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'heleKaart'],
