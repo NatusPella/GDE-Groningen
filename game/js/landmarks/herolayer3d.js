@@ -190,7 +190,7 @@ export function heroLodObject(b, ring, silGeoWorld) {
   const o = []; for (const p of ring) o.push(p[0], p[1]);
   const bx = outlineBox(o);
   if (!bx) return null;
-  const fp = { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle };
+  const fp = entry.fp ? { ...entry.fp } : { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle }; // stad 2: the model's own box (its outline is in that frame)
   let sil = null;
   if (silGeoWorld) { sil = silGeoWorld; sil.translate(-fp.x, 0, -fp.y); sil.applyMatrix4(new THREE.Matrix4().makeRotationY(fp.angle)); sil.computeBoundingSphere(); }
   b._heroLod = new HeroLOD(entry, fp, sil);
