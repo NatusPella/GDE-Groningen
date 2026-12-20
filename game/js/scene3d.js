@@ -121,7 +121,7 @@ import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
 import { dynamicScale, cpuLevel, currentPreset, shadowDistFactor, shadowEveryFourth, bloomOn, qualitySnapshot } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
-import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
+import { setLodPreset, setLodChainsLazy, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
 import { registerLodModel, lodSpec } from './lodregistry.js';
 import { adaptedShadowLevel } from './shadowlevel.js';
@@ -648,6 +648,8 @@ function buildVehicleActor(v) {
 
 // Traffic spawns 70+ m out, so a new car's mesh can wait a frame or two:
 // beyond VEH_NEAR only one is built per frame once VEH_BUILD_MS is spent.
+// #1534: een stuk voertuigwerk dat een beeld lang maakt komt met naam in de hapering-log
+const slowNote = (label, t0) => { const ms = performance.now() - t0; if (ms >= 20) hitchlog.note(label, ms); };
 const VEH_BUILD_MS = 3;
 const VEH_NEAR = 45, VEH_KEEP_EXTRA = 15;
 const _vehSeen = new Set();
@@ -663,7 +665,7 @@ function syncVehicleMeshes(world, player) {
   let built = 0;
   const ritV = world.ritTaxi; // #882: de taxi van de rit gaat voor, zonder zijn mesh ontbreekt de cabine
   if (ritV && !vehicleMeshes.has(ritV.id) && Math.hypot(ritV.x - player.x, ritV.y - player.y) < DRAW_DIST) {
-    const mesh = enableShadows(buildVehicleActor(ritV), false); scene.add(mesh); vehicleMeshes.set(ritV.id, mesh); built++;
+    const tr = performance.now(); const mesh = enableShadows(buildVehicleActor(ritV), false); scene.add(mesh); vehicleMeshes.set(ritV.id, mesh); built++; slowNote('voertuig bouwen (rit)', tr);
   }
   for (const v of world.vehicles) {
     const d = Math.hypot(v.x - player.x, v.y - player.y);
@@ -671,19 +673,23 @@ function syncVehicleMeshes(world, player) {
     if (!vehicleMeshes.has(v.id)) {
       const pre = parkedPre.take(v.id); if (pre) { scene.add(pre); vehicleMeshes.set(v.id, pre); _vehSeen.add(v.id); continue; } // #1534: voorgebouwd in idle-tijd: wekken kost geen bouwbeeld
       if (cine ? built >= 2 : (built > 0 && d > VEH_NEAR && performance.now() > deadline)) continue;
+      const tb = performance.now();
       const mesh = enableShadows(buildVehicleActor(v), false);
       scene.add(mesh);
       vehicleMeshes.set(v.id, mesh);
       built++;
+      slowNote('voertuig bouwen', tb);
     }
     _vehSeen.add(v.id);
   }
   for (const [id, mesh] of vehicleMeshes) {
     if (_vehSeen.has(id)) continue;
+    const td = performance.now();
     detachPlayerRider(mesh);
     scene.remove(mesh);
     disposeObject(mesh);
     vehicleMeshes.delete(id);
+    slowNote('voertuig slopen', td);
   }
   if (!built && !cine) parkedPre.tick(sleepingParkedCars(world), player, deadline); plan.spend('actors', performance.now() - vt0);
 }
@@ -711,6 +717,7 @@ function ensureDriverFigure(mesh, v, dist, deadline) {
   if (modularWaiting()) return; // #1354: de chauffeur wacht op de rigs (geen procedureel model dat later niet wisselt)
   mesh.userData.needsDriver = false;
   const seed = (v.id || 0) * 5.3 + 11;
+  const tdr = performance.now();
   const driver = buildPersonMesh(v.isPolice ? 0x1f3f8f : 0x5a6470, 0xd9aa82, v.isPolice ? { seed } : { seed, role: v.isAmbulance ? 'ambulance' : v.isBus || v.isTaxi ? 'chauffeur' : 'voetganger' });
   const seat = vehicleSeat(v, true);
   seatPose(driver, seat.pose);
@@ -725,6 +732,7 @@ function ensureDriverFigure(mesh, v, dist, deadline) {
     if (castNear !== undefined) o.castShadow = castNear;
     if (casters) casters.push(o);
   }
+  slowNote('bestuurder bouwen', tdr);
 }
 
 // The front passenger (occupants.js): same recipe as the driver, one seat over.
@@ -736,6 +744,7 @@ function ensurePassengerFigure(mesh, v, dist, deadline) {
   ud.passengerChecked = true;
   const front = seatedOf(v).passengers.find((p) => p.slot === 'front');
   if (!front) return;
+  const tps = performance.now();
   const person = buildPersonMesh(0x7a6a8a, 0xd9aa82, { seed: (v.id || 0) * 7.1 + 3, role: 'voetganger' });
   const seat = vehicleSeat(v, false);
   seatPose(person, seat.pose);
@@ -749,6 +758,7 @@ function ensurePassengerFigure(mesh, v, dist, deadline) {
     if (castNear !== undefined) o.castShadow = castNear;
     if (casters) casters.push(o);
   }
+  slowNote('passagier bouwen', tps);
 }
 
 // On a bike or step the player is drawn as a rider figure in their own look
@@ -1145,6 +1155,7 @@ function applyViewSettings(st, key) {
   applyViewDistance(st);
   pace = paceFor(currentPreset(st) || (st.quality === 'hoog' && st.drawDistance === 'heelver' ? 'hoog' : null));
   ringSmoother.configure(pace);
+  setLodChainsLazy(!perfOff('lodketenplakken')); // nieuwe LOD-ketens in plakken van 2 ms (lodkit3d.js, #1534)
   setLodPreset(currentPreset(st) || st.quality); // centraal LOD-systeem: de afstanden schalen met de stand (een eigen stand: de kwaliteit)
   setAnimalLodPreset(currentPreset(st) || st.quality); // de dier-LOD's: afstanden schalen met de stand (lodregistry.js, zoals setLodPreset op perf-ultra-23-11)
   cam.fov = baseFov = cameraVerticalFov(st.fov);
@@ -2817,7 +2828,9 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     const over = built > 0 && performance.now() > deadline;
     if (over && (!instant || performance.now() > deadline + PED_INSTANT_EXTRA_MS)) continue;
     if (modularWaiting()) continue; // #1354: wacht op de rigs, geen tijdelijk model dat voorgoed blijft
+    const tpb = performance.now();
     const mesh = buildPedActor(p, world);
+    slowNote('voetganger bouwen', tpb);
     mesh.userData.lookStamp = p._lookStamp || 0;
     mesh.userData.fade = (instant && !over) || p.noFade ? 1 : 0;
     scene.add(mesh);
@@ -2825,7 +2838,11 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     built++;
   }
   plan.spend('actors', performance.now() - pt0);
+  slowNote('voetgangers syncen (bouw)', pt0);
+  const tfe = performance.now();
   if (farOn) farCrowd.end(world.time || 0);
+  slowNote('verre menigte einde', tfe);
+  const tpa = performance.now();
   for (const [p, mesh] of pedMeshes) {
     if (seen.has(p)) continue;
     pedMeshes.delete(p);
@@ -2911,6 +2928,7 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     if (p.party) partyPose(mesh, p, world.time);
   }
 
+  slowNote('voetgangers animeren', tpa);
   for (let i = pedFadingOut.length - 1; i >= 0; i--) {
     const mesh = pedFadingOut[i];
     mesh.userData.fade = fadeOutStep(mesh.userData.fade, fadeDt, PED_FADE_TIME);
@@ -3024,8 +3042,12 @@ export function update3D(dt, world) {
   updateOmmelandLandmarks(world, scene, focus, setBuildingHidden);
   probe.mark('3d:rail+country');
 
+  const tpk = performance.now();
   if (!world.cinemaLean) syncParkedLayer(scene, sleepingParkedCars(world), buildVehicleActor, focus, DRAW_DIST);
+  slowNote('geparkeerde laag', tpk);
+  const tsv = performance.now();
   syncVehicleMeshes(world, player);
+  slowNote('voertuigmeshes syncen', tsv);
   const fireSeenIds = _fireSeen; fireSeenIds.clear();
   const policeChasing = world.wanted > 0;
   const driverDeadline = performance.now() + plan.grant('actors', DRIVER_BUILD_BUDGET_MS);

@@ -145,4 +145,18 @@ const levelsOf = (pre) => Math.max(...models.filter((m) => m.name.startsWith(pre
 ok(levelsOf('furniture:fietszwart') === 3 && R.LOD_COVERAGE.find((e) => e.id === 'fiets-zwart').levels === 3, 'fiets-zwart: drie niveaus, zoals de inventaris zegt');
 ok(levelsOf('boot:kano') === 3 && R.LOD_COVERAGE.find((e) => e.id === 'kano').levels === 3, 'kano: drie niveaus, zoals de inventaris zegt');
 ok(levelsOf('boot:acht') === R.LOD_COVERAGE.find((e) => e.id === 'acht-skiff').levels, 'acht: zoveel niveaus als de inventaris zegt');
+// #1534: een nieuwe keten in plakken (setLodChainsLazy): eerst alleen niveau 0, daarna dezelfde niveaus als synchroon
+{
+  const mk = () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1, 6), new THREE.MeshBasicMaterial({ vertexColors: false }))); return g; };
+  const syncObj = K.makeLodObject('prop', 'lazytest', mk());
+  const nSync = syncObj.userData.lod.entries[0].length;
+  K.setLodChainsLazy(true);
+  const lazyObj = K.makeLodObject('prop', 'lazytest2', mk());
+  ok(lazyObj.userData.lod.entries[0].length === 1 && K.lodChainsPending() === 1, 'lazy: de keten wacht, het model staat op niveau 0');
+  let steps = 0;
+  while (K.lodChainsPending() && steps < 100000) { K.stepLodChains(0); steps++; }
+  ok(lazyObj.userData.lod.entries[0].length === nSync && nSync > 1, 'lazy: na de plakken dezelfde niveaus als synchroon (' + nSync + ')');
+  ok(steps >= 2, 'lazy: de keten kwam in meer dan een plak (' + steps + ')');
+  K.setLodChainsLazy(false);
+}
 console.log(`lod_audit_test: ${n} controles groen`);

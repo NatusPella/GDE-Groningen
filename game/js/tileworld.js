@@ -34,6 +34,7 @@ import { TerrainField } from './terrainraster.js';
 import { applyBridgeFix, bridgeFixCount, bridgeFixPlaceCount, bridgeFixGids, loadBridgeFixes } from './bridgefixes.js';
 import { extendElevation, shrinkElevation } from './elevation.js';
 import { joinMeta } from './poisections.js';
+import { hitchlog } from './hitchlog.js';
 import { RULES } from './junctions.js';
 import { TERRAIN_FILE, decodeTerrain, terrainHoleRows, terrainRowsSignature, sameBounds } from './terraincache.js';
 
@@ -380,7 +381,10 @@ export class TileWorld extends GameMap {
       if (job.cancelled) { if (this._tileJobs.get(tk) === job) this._tileJobs.delete(tk); return; }
       // perf-r3: de drop van dezelfde tegel loopt nog in stukken: eerst die af
       if (this._dropping && this._dropping.has(tk)) { job.queue.add(step, job.prio, `add:${tk}`); return; }
+      const ts = performance.now();
       const r = steps.next();
+      const spent = performance.now() - ts;
+      if (spent >= 25) hitchlog.note(`tegelstap ${this._addPhase || '-'} ${tk}`, spent); // #1534: welk deel van de tegel het beeld lang maakte
       if (r.done) { if (this._tileJobs.get(tk) === job) this._tileJobs.delete(tk); return; }
       job.queue.add(step, job.prio, `add:${tk}`); // volgende stuk, volgende frame
     };
@@ -502,6 +506,7 @@ export class TileWorld extends GameMap {
     // the rows this tile holds, [kind, gid, kind, gid, ...]: dropTile visits these instead of every row of the world (#379, #247)
     const held = [];
     (this._tileRows || (this._tileRows = new Map())).set(tk, held);
+    this._addPhase = 'rijen';
     for (const s of tile.sections) {
       if (s.type === SECTION.RASTER && this.terrain) { this.terrain.add(tk, s.raster); continue; }
       if (s.type === SECTION.BLOB && s.name === GC_NAME) { if (aoWindow.addColor(tile.i, tile.j, groundColorRgb(s.bytes))) (this._gcTiles || (this._gcTiles = new Map())).set(tk, [tile.i, tile.j]); continue; } // #1168: grondkleur uit de luchtfoto
@@ -560,7 +565,9 @@ export class TileWorld extends GameMap {
         if (chunkDue()) { yield; chunkT = performance.now(); }
       }
     }
+    this._addPhase = 'profielen';
     yield; // de profielen/hoogtes en het droogmaken zijn eigen stukken (#650)
+    this._addPhase = 'profielen';
     // the profiles of streamed bridges and viaducts (build_province.mjs, #235): the roads of the tile join the elevation
     // model with them (surfaceAt, embankments, walls, a deck a boat sails under: #300). ?vlakbruggen leaves them flat.
     if (this.streamProfiles !== false) {
@@ -569,7 +576,9 @@ export class TileWorld extends GameMap {
       if (newRoads.length && tile.sections.some((s) => s.type === SECTION.HEIGHTS)) this.elevAdded = (this.elevAdded || 0) + extendElevation(this, newRoads);
     }
     // a road over water without a bridge tag is a culvert or a dry deck (mapdata.js markDryRoad)
+    this._addPhase = 'droogmaken';
     for (const r of newRoads) { markDryRoad(this, r); if (slowDue()) { yield; chunkT = performance.now(); } }
+    this._addPhase = 'water';
     for (const w of newWater) {
       if (chunkDue()) { yield; chunkT = performance.now(); }
       if (!w.bounds) continue;
@@ -589,6 +598,7 @@ export class TileWorld extends GameMap {
         for (const b of this.buildingGrid.query(...q)) if (!b.dropped && !ownBuildings.includes(b)) candidates.push(b);
       }
     }
+    this._addPhase = 'gebouwtoets';
     for (const b of candidates) {
       if (slowDue()) { yield; chunkT = performance.now(); }
       // De eigen rijen van de stad (gid onder OVERLAY_GID0) zijn door de stadsbouw gekeurd (stad_na.mjs, mapextras, passages) en staan
@@ -602,8 +612,10 @@ export class TileWorld extends GameMap {
       if (this._buildingDelta) this._noteBuildingDelta(b);
       this.droppedBuildings = (this.droppedBuildings || 0) + 1;
     }
+    this._addPhase = 'listeners';
     yield; // de listeners (far-LOD, canopies) hoeven niet in hetzelfde stuk (#650)
-    for (const fn of this._tileListeners || []) fn('add', tile, tk);
+    this._addPhase = 'listeners';
+    for (const fn of this._tileListeners || []) { const tl = performance.now(); fn('add', tile, tk); const lms = performance.now() - tl; if (lms >= 20) hitchlog.note(`tegellistener ${(this._tileListeners || []).indexOf(fn)} ${tk}`, lms); }
     // het groen van deze tegel naast de weg (#508): de vulbomen van bos en kerkhof kwamen per tegel op de weg te
     // staan waar de weg in de buurtegel ligt, en de gemapte heggen liepen over de rijbaan. Met deze tegel erbij zijn
     // de eigen bomen en heggen te beoordelen, en met zijn wegen ook die van de buren binnen 12 m.
@@ -613,6 +625,7 @@ export class TileWorld extends GameMap {
     const gs = this.greeneryStats || (this.greeneryStats = { removed: 0, moved: 0, hedges: 0 });
     const tally = (t) => { gs.removed += t.removed; gs.moved += t.moved; gs.hedges += t.hedges; };
     const trees = ownTrees || [];
+    this._addPhase = 'groen';
     for (let k = 0; k < trees.length; k += TREE_TRIM_SLICE) {
       tally(trimTileGreenery(this, null, { trees: trees.length > TREE_TRIM_SLICE ? trees.slice(k, k + TREE_TRIM_SLICE) : trees }));
       if (k + TREE_TRIM_SLICE < trees.length) yield;

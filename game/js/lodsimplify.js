@@ -25,7 +25,12 @@ export function bboxOf(position) {
 // Eén niveau: vertexclustering met celgrootte `cell` (m, of [x, y, z] per as: een smal model als een roeiboot houdt zo zijn breedte). Geeft een niet-geïndexeerde geometrie { position, color? } terug.
 // faceColor: elke driehoek die blijft houdt de kleur van zijn eigen oorspronkelijke driehoek in plaats van het gemiddelde van de cellen; voor
 // modellen met vlakke kleuren per driehoek (voertuigen): een rood-wit blokpatroon wordt dan grover, maar niet roze (#1416).
-export function simplifyClustered(g, cell, faceColor = false) {
+// De berekeningen hieronder bestaan ook als generator (…Steps): ze yielden elke 512 hoekpunten of driehoeken en bij elke stap van een keten,
+// zodat lodkit3d.js een keten in plakken van 2 ms over beelden verdeelt (#1534: een keten kostte 130 tot 200 ms in één beeld). De gewone
+// functies draaien dezelfde generator in één keer leeg: dezelfde uitkomst.
+export function drain(it) { let r = it.next(); while (!r.done) r = it.next(); return r.value; }
+export const simplifyClustered = (g, cell, faceColor = false) => drain(simplifyClusteredSteps(g, cell, faceColor));
+export function* simplifyClusteredSteps(g, cell, faceColor = false) {
   const P = g.position, C = g.color || null, I = g.index || null;
   const nVert = P.length / 3;
   const [ix, iy, iz] = Array.isArray(cell) ? cell.map((c) => 1 / c) : [1 / cell, 1 / cell, 1 / cell];
@@ -47,6 +52,7 @@ export function simplifyClustered(g, cell, faceColor = false) {
     if (C) { s[3] += C[v * 3]; s[4] += C[v * 3 + 1]; s[5] += C[v * 3 + 2]; }
     s[6]++;
     cellOf[v] = id;
+    if ((v & 511) === 511) yield;
   }
   const rep = sum.map((s) => [s[0], s[1], s[2], s[3] / s[6], s[4] / s[6], s[5] / s[6]]);
   const nTri = I ? I.length / 3 : nVert / 3;
@@ -61,6 +67,7 @@ export function simplifyClustered(g, cell, faceColor = false) {
     const key = `${lo},${mid},${hi},${(a === lo && b === mid) || (b === lo && c === mid) || (c === lo && a === mid) ? 1 : 0}`;
     if (seen.has(key)) continue;
     seen.add(key);
+    if ((t & 511) === 511) yield;
     for (const id of [a, b, c]) {
       const r = rep[id];
       pos.push(r[0], r[1], r[2]);
@@ -91,7 +98,8 @@ export const GREEDY_MAX = [0.14, 0.26];
 export const LOD_CELLS = [[0.04, 0.07, 0.1, 0.14, 0.18, 0.24, 0.3], [0.12, 0.16, 0.2, 0.26, 0.32, 0.4]];
 // greedy: per niveau de grofste cel die het silhouet nog houdt (voor een deel van een model, zie buildLodChainGroups: daar telt de
 // besparing van het geheel); anders de fijnste cel die minCut haalt.
-export function buildLodChain(g, { minCut = [0.4, 0.7], keepBox = 0.8, cells = LOD_CELLS, greedy = false, faceColor = false } = {}) {
+export const buildLodChain = (g, opts = {}) => drain(buildLodChainSteps(g, opts));
+export function* buildLodChainSteps(g, { minCut = [0.4, 0.7], keepBox = 0.8, cells = LOD_CELLS, greedy = false, faceColor = false } = {}) {
   const tris0 = triCount(g);
   const box = bboxOf(g.position);
   // per as een deel van die as (met een ondergrens van 2% van de grootste maat): een lange, smalle romp wordt in de lengte grof en blijft
@@ -104,7 +112,8 @@ export function buildLodChain(g, { minCut = [0.4, 0.7], keepBox = 0.8, cells = L
     let best = null;
     for (const f of cells[L] || cells[cells.length - 1]) {
       if (greedy && f > GREEDY_MAX[Math.min(L, GREEDY_MAX.length - 1)]) break; // niet grover dan dit: een boot op 40 m blijft een boot
-      const s = simplifyClustered(prev, axes.map((e) => e * f), faceColor);
+      const s = yield* simplifyClusteredSteps(prev, axes.map((e) => e * f), faceColor);
+      yield;
       const tris = triCount(s);
       if (!tris || !silhouetteKept(box, bboxOf(s.position), keepBox)) break; // grover gaat het silhouet alleen maar verder kwijt
       if (greedy) { if (tris < (best ? best.tris : triCount(prev))) best = { geom: s, tris, cell: size * f }; continue; }
@@ -121,16 +130,18 @@ export function buildLodChain(g, { minCut = [0.4, 0.7], keepBox = 0.8, cells = L
 // groups: [{ start, count, materialIndex }] in indexeenheden (geïndexeerd) of hoekpunten (niet geïndexeerd), zoals three.js ze bijhoudt.
 // Een groep die niet lichter kan, houdt zijn grofste niveau; een niveau telt alleen als het hele model minCut haalt.
 // Geeft { levels: [{ geom, groups, tris }], tris0 } met geom niet geïndexeerd en groups in hoekpunten.
-export function buildLodChainGroups(g, groups, opts = {}) {
+export const buildLodChainGroups = (g, groups, opts = {}) => drain(buildLodChainGroupsSteps(g, groups, opts));
+export function* buildLodChainGroupsSteps(g, groups, opts = {}) {
   const minCut = opts.minCut || [0.4, 0.7];
-  const parts = groups.map((gr) => {
+  const parts = [];
+  for (const gr of groups) {
     let sub;
     if (g.index) sub = { position: g.position, color: g.color, index: g.index.subarray(gr.start, gr.start + gr.count) };
     else sub = { position: g.position.subarray(gr.start * 3, (gr.start + gr.count) * 3), color: g.color ? g.color.subarray(gr.start * 3, (gr.start + gr.count) * 3) : null, index: null };
     // een groep die het niet haalt (een kleine ruit), houdt zijn grofste niveau; de eis geldt hieronder voor het hele model
-    const chain = buildLodChain(sub, { ...opts, minCut, greedy: true });
-    return { gr, chain: chain.levels };
-  });
+    const chain = yield* buildLodChainSteps(sub, { ...opts, minCut, greedy: true });
+    parts.push({ gr, chain: chain.levels });
+  }
   const tris0 = parts.reduce((a, p) => a + p.chain[0].tris, 0);
   const levels = [];
   const maxLen = Math.max(...parts.map((p) => p.chain.length));
@@ -156,7 +167,7 @@ export function buildLodChainGroups(g, groups, opts = {}) {
   for (let L = 1; L <= minCut.length; L++) {
     const need = tris0 * (1 - minCut[Math.min(L - 1, minCut.length - 1)]);
     let found = null;
-    for (let d = depth + 1; d < maxLen; d++) { const lv = build(d); if (lv.tris <= need) { found = lv; depth = d; break; } }
+    for (let d = depth + 1; d < maxLen; d++) { const lv = build(d); if (lv.tris <= need) { found = lv; depth = d; break; } yield; }
     if (!found) break;
     levels.push(found);
   }
@@ -172,13 +183,14 @@ function expand(g) {
 // Een niveau dat dicht bij een doel in driehoeken uitkomt (24-11, voor zware voertuigen en treinen): per groep vertexclustering met één celgrootte
 // (een deel van de grootste maat) die in kleine stappen grover wordt, tot het hele model onder het doel blijft en het silhouet nog klopt.
 // Geeft { geom: { position, color, index: null }, groups, tris } of null als het doel niet te halen is zonder het silhouet te verliezen.
-export function simplifyToTarget(position, color, groups, doel, keepBox = 0.9, faceColor = false) {
+export const simplifyToTarget = (position, color, groups, doel, keepBox = 0.9, faceColor = false) => drain(simplifyToTargetSteps(position, color, groups, doel, keepBox, faceColor));
+export function* simplifyToTargetSteps(position, color, groups, doel, keepBox = 0.9, faceColor = false) {
   const box = bboxOf(position), size = Math.max(box[3] - box[0], box[4] - box[1], box[5] - box[2]) || 1;
   for (let f = 0.004; f <= 0.12; f *= 1.05) {
     const pos = [], col = [], gr = [];
     for (const g of groups) {
       const sub = { position: position.subarray(g.start * 3, (g.start + g.count) * 3), color: color.subarray(g.start * 3, (g.start + g.count) * 3), index: null };
-      const o = simplifyClustered(sub, size * f, faceColor);
+      const o = yield* simplifyClusteredSteps(sub, size * f, faceColor);
       gr.push({ start: pos.length / 3, count: o.position.length / 3, materialIndex: g.materialIndex });
       for (const v of o.position) pos.push(v);
       for (const v of o.color) col.push(v);
