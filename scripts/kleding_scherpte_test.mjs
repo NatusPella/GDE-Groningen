@@ -40,4 +40,16 @@ for (const [id, m] of Object.entries(CAT.CAT_META)) {
   logos++;
 }
 ok(logos >= 8, 'er zijn stukken met logo');
+// (5) het logo en het woord op de borst van een trackjacket komen heel in het echte mesh (dichtbij): niet geclusterd in het kledingbudget, op de stof en niet erin.
+//     Gemeten: lichte punten op de linkerborst bij een zwarte jas over een zwart shirt (alleen het embleem en het woord zijn licht). Eerder 8, nu ruim 100.
+await import('./node3d.mjs');
+const Mp = await import('../game/js/modularpeople.js'), Cl = await import('../game/js/clothing.js'), fs = await import('node:fs');
+for (const r of ['man', 'vrouw']) try { Mp.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url))); } catch (e) { /* al geregistreerd */ }
+for (const variant of ['male', 'female']) {
+  const ol = Cl.outfitToLook({ top: 'tshirt.zwart', outer: 'trackjacket.zwart', bottom: 'baggy_jeans.zwart', shoes: 'retro_sneakers.creme' }, {});
+  const m = Mp.buildModularFromAppearance({ ...ol, skin: 0xd9a47a, seed: 5, variant, look: { ...ol.look } }), g = m.userData.body.geometry, P = g.attributes.position, Cc = g.attributes.color;
+  let licht = 0;
+  for (let i = 0; i < P.count; i++) if (P.getY(i) > 1.15 && P.getY(i) < 1.42 && P.getX(i) > 0.12 && Cc.getX(i) > 0.55 && Cc.getY(i) > 0.55) licht++;
+  ok(licht >= 100, `trackjacket ${variant}: ${licht} lichte punten van logo en woord op de borst (minstens 100)`);
+}
 console.log(`kleding_scherpte_test: ${n} controles OK, ${logos} stukken met logo`);

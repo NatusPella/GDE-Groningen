@@ -126,7 +126,7 @@ export function frameOf(ctx) {
   };
 }
 // bot of botten voor een punt op hoogte y van de romp (twee botten met een gewicht tussen hun hoogtes)
-function spineBone(F, y) {
+export function spineBone(F, y) {
   const s = F.spine;
   if (y <= s[0][1]) return [s[0][0].i, -1, 0];
   if (y >= s[3][1]) return [s[3][0].i, -1, 0];

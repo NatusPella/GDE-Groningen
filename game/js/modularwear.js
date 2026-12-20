@@ -10,7 +10,7 @@
 //   ctx.surface(punt, richting, delen)  het verste punt van het lijf vanaf `punt` langs `richting` (binnen 4 cm ernaast)
 // scripts/modularwear_test.mjs bouwt elk deel op beide rigs en houdt het aan zijn norm. Samen spelen: puur beeld, volgt uit de look.
 
-import { buildVolume, bodySurface } from './kledingvolume.js';
+import { buildVolume, bodySurface, frameOf, spineBone } from './kledingvolume.js';
 import { VOLUME_ITEMS } from './volumedefs.js';
 import { resolveColor as resolveDetailColor, entriesOfLook, buildQuads, CHEST_Y as DETAIL_CHEST_Y, HEAD_Y as DETAIL_HEAD_Y, NECK_Y as DETAIL_NECK_Y } from './outfitdetail.js';
 
@@ -483,8 +483,10 @@ function outfitdetail(ctx, p) {
   const g = { chest: [], head: [], arm: [] };
   for (const e of entries) { const q = buildQuads([e], p.lift && p.pieces ? surfaceOf(e) : surface, level); g.chest.push(...q.chest); g.head.push(...q.head); g.arm.push(...q.arm); }
   // de romp: punten van het eigen model (x voor, z naar het links van de figuur) naar deze rig (links is -z)
+  // elk punt hangt aan de ruggengraatbotten op zijn hoogte (zoals de stof eronder, kledingvolume.js spineBone): aan alleen de borstbot scheurt een patroon over de hele romp los bij het rennen
+  const F = frameOf(ctx); B.bone2 = []; B.w2 = [];
   for (const q of g.chest) {
-    const pts = q.q.map((v) => B.v([v[0], mapY(v[1] + DETAIL_CHEST_Y), -v[2]], q.c, chest.i));
+    const pts = q.q.map((v) => { const y = mapY(v[1] + DETAIL_CHEST_Y), id = B.v([v[0], y, -v[2]], q.c, chest.i), sb = spineBone(F, y); B.bone[id] = sb[0]; B.bone2[id] = sb[1]; B.w2[id] = sb[2]; return id; });
     B.quadDir(pts[0], pts[1], pts[2], pts[3], [q.out[0], q.out[1], -q.out[2]]);
   }
   // het hoofd: het kader van de kruin (capFrame) in plaats van de maten van het eigen hoofd
@@ -506,6 +508,7 @@ function outfitdetail(ctx, p) {
       band(B, c, as, ctx.profile(c, as, 12, ['romp'], ['UpperArm' + sd, 'LowerArm' + sd]), Math.max(0.025, part.h + 0.01), 0.004, 0.005, color, up.i);
     }
   }
+  for (let i = 0; i < B.bone.length; i++) if (B.bone2[i] === undefined) { B.bone2[i] = -1; B.w2[i] = 0; }
   return B;
 }
 
