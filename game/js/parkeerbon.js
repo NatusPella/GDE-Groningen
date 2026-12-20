@@ -9,6 +9,7 @@ import { hoofdspeler } from './players.js';
 import { PARK, plekNabij, zoneNabij, terreinOp, GROEPEN, decodeGroep } from './parkeerdata.js'; // Parkeerbeleid van de gemeente Groningen (docs/ECHTE-DATA-PARKEREN.md)
 import { beoordeel, terreinBon } from './parkeerbeleid.js';
 import { weekdayOf } from './calendar.js';
+import { bestelWacht, tikWachten, viaWacht, nieuweWachten } from './parkeerwacht.js'; // de parkeerwacht als figuur: loopt aan, schrijft de bon, loopt weg
 
 export const BON_BEDRAG = 25;
 export const BON_NA_S = 60;       // a game hour
@@ -86,9 +87,28 @@ export function updateParkeerbon(dt, world, pay, beleid = false) {
       else if (!st.klaarP && eigenaarWeg && st.ctx) {
         const c = st.ctx;
         const soort = beoordeel({ groep: c.groep || (c.zone ? 'betaald' : 'geen'), zone: c.zone, jsDag: weekdayOf(world.calendar.day), uur: world.dayNight.hour, minuten: nu - st.sinds, betaaldTot: st.betaaldTot || 0, nu });
-        if (soort) { st.klaarP = true; pay(eigenaar, v, soort); n++; }
+        if (soort && viaWacht(world)) { if (bestelWacht(world.parkeerwachten || (world.parkeerwachten = nieuweWachten()), v, eigenaar, soort)) st.klaarP = true; } // de wacht rekent af als hij de bon schrijft (updateParkeerwachten)
+        else if (soort) { st.klaarP = true; pay(eigenaar, v, soort); n++; }
       }
     }
   }
   return n;
+}
+
+// Elke frame (updateOffences): de parkeerwachten lopen, schrijven en rekenen af. pay als bij updateParkeerbon. Geeft de wachten die nu klaar zijn.
+export function updateParkeerwachten(dt, world, pay) {
+  const lijst = world && world.parkeerwachten;
+  if (!lijst || !lijst.length) return [];
+  const lichamen = [];
+  const hs = hoofdspeler(world); if (hs) lichamen.push([0, hs]);
+  for (const f of Object.values(world.coopFigures || {})) if (f) lichamen.push([f.slot | 0, f]);
+  const feit = (w) => {
+    const v = w.auto, l = lichamen.find(([s]) => s === w.slot);
+    return {
+      weg: !(world.vehicles || []).includes(v) || !!v.driver || !!v.road || !!v.countryDrive || Math.abs(v.speed || 0) >= 0.3,
+      eigenaarNabij: !!l && Math.hypot((l[1].x || 0) - v.x, (l[1].y || 0) - v.y) <= BON_WEG_M,
+    };
+  };
+  const melding = (slot, tekst) => { if (slot === 0 && typeof world.addMessage === 'function') world.addMessage(tekst, 3.5); };
+  return tikWachten(lijst, dt, feit, pay, melding);
 }

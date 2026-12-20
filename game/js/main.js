@@ -35,6 +35,7 @@ import { updatePartnerChip, toonBeloningKaart } from './coophud.js';
 import { beloningGegevens } from './samenbeloning.js';
 import { noteBeloning } from './avondoverzicht.js'; // #1638
 import { syncFigures, hasFigureMeshes } from './coopfigures3d.js';
+import { syncParkeerwachten } from './parkeerwacht3d.js'; // de parkeerwacht te voet (parkeerwacht.js)
 import { syncHostEntities, hasHostEntities, clearHostEntities } from './coopentities3d.js';
 import { syncExtra, hasExtra, clearExtra } from './coopextra3d.js';
 import { maakMisc, maakWereldLijst, maakSprekersLijst } from './coopextra.js';
@@ -1640,6 +1641,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       if (!world.coopToonBeloning) world.coopToonBeloning = (d) => { const rijen = world.coopSpelers || []; { const kaart = beloningGegevens({ ...d, mijnSlot: 0, uitslag: (d.slots || [0]).map((s) => rijen.find((r) => r.slot === s)).filter(Boolean).map((r) => ({ slot: r.slot, naam: r.naam, kleur: r.kleur, vorm: r.vorm })), kijkers: rijen.filter((r) => !(d.slots || [0]).includes(r.slot)).map((r) => r.naam) }); noteBeloning(world, kaart); toonBeloningKaart(kaart); } }; // de beloningskaart (samenbeloning.js); het avondoverzicht onthoudt hem (#1638)
       fg('updatePartnerChip', () => updatePartnerChip(world));
     }
+    fg('syncParkeerwachten', () => syncParkeerwachten(world, dt)); // de wacht die een bon schrijft; leeg is bijna gratis
     if (world.coopNet || hasFigureMeshes()) fg('syncFigures', () => syncFigures(world, dt)); // de figuren van de andere spelers (#95)
     if (world.coopNet || hasPingMeshes()) fg('syncPings', () => syncPings(world)); // de roepjes van de spelers (#367)
     runLoop('frame', world.coopRole === 'client' ? 'guest' : (world.coopNet ? 'host' : 'solo'), world, dt, fg); // #1652: the registered frame systems (framesystems.js): at a guest the vehicles, target, pedestrians, animals, lights and broken objects of the host (#428), at host and solo the cleanup

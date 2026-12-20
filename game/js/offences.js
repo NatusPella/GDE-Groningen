@@ -8,11 +8,12 @@ import { travelModeOf, vehicleMode, oneWayFor } from './roadaccess.js';
 import { gastVrijgesteld } from './flitspaalrules.js';
 import { exempt, charge, agentWatching, roadUnder } from './trafficlaw.js';
 import { hoofdspeler } from './players.js';
-import { updateParkeerbon, BON_BEDRAG, BON_TEKST } from './parkeerbon.js'; // golf4-g1 (B10): the yellow note of Hoofdagent Wolthuis
+import { updateParkeerbon, updateParkeerwachten, BON_BEDRAG, BON_TEKST } from './parkeerbon.js'; // golf4-g1 (B10): the yellow note of Hoofdagent Wolthuis
 import { startRaamboete, tikRaamboete, agentAfstandVan } from './police/raamboete.js'; // #1624: de boete aan het raam
 import { roodGevolg } from './roodgevolg.js'; // #1624: door rood heeft gevolgen
 import { BON_SOORTEN } from './parkeerbeleid.js'; // de bonnen van het parkeerbeleid van de gemeente (achteraan: de soorten gaan op volgorde over de lijn)
 import { getSettings } from './settings.js';
+import { chargeMoneyExact } from './wallet.js';
 import { reportCrime } from './crime.js';
 import { signalTick } from './signalcheck.js'; // golf4-g1 (B8): a sharp turn without a signal gets a word from the agent, no fine
 import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH, legalLimitKmh, limitCtx } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
@@ -156,7 +157,13 @@ export function updateOffences(dt, world, probes = {}) {
   guestOffences(dt, world, probes);
   tikRaamboetes(world);
   // the note under the wiper: the host's own vehicle pays with his money, a guest's vehicle sends him the fine (coopVerkeersboete)
-  updateParkeerbon(dt, world, (slot, v, soort) => { const kind = soort || 'parkeerbon'; if (slot > 0) { if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, kind); } else settle(world, kind); }, getSettings().parkeerbeleid !== false);
+  const betaalBon = (slot, v, soort) => { const kind = soort || 'parkeerbon'; if (slot > 0) { if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, kind); } else settle(world, kind); };
+  updateParkeerbon(dt, world, betaalBon, getSettings().parkeerbeleid !== false);
+  updateParkeerwachten(dt, world, (slot, v, soort) => { // de bon van de wacht: het geld van de host gaat via wallet.js (reden 'parking'), een gast betaalt zelf
+    if (slot > 0 || !soort) return betaalBon(slot, v, soort);
+    const taken = chargeMoneyExact(world, OFFENCE_FINE[soort] || 0, 'parking');
+    world.addMessage(`${OFFENCE_TEXT[soort]}: boete €${taken}`, 5, { kind: 'politie', key: 'roadfine' });
+  }); // de wacht loopt elke frame, de bon valt als hij hem schrijft
   const p = hoofdspeler(world), v = p && p.inVehicle;
   if (!v || v.isHeli || v.isBoat || v.wrecked || exempt(world, v)) { idle(st); return 0; }
   const mode = travelModeOf(world);

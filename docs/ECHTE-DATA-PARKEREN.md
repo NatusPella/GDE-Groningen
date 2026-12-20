@@ -116,7 +116,9 @@ De plaat toont dezelfde curven als grafiek en de plekken op de kaart.
 | vakgroepen (invalide, laden en lossen, vergunninghouders, taxi, arts, laadpaal, deelauto, kiss and ride) | **data** |
 | tarief van terreinen, garages en P+R: 1,50 per uur (terrein, max 9), 2,50 (garage, max 18), 1,00 (P+R, max 5) | **benaderd**: OSM kent alleen fee=yes/no |
 | toeslag van een naheffing (15 euro) en de boetes (invalide 50, laden en lossen 35, vergunninghouders 40) | **benaderd**, bewust laag |
-| blauwe zone, bewonersvergunning kopen, parkeerwacht als figuur, brandweertoegang en stoep als boete | **niet gedaan** (geen open data of geen NPC-ruimte) |
+| blauwe zone: buiten de betaaltijden geldt in een betaalzone met een maximale parkeertijd de parkeerschijf; langer staan geeft 15 euro (`parkeerBlauw`) | **benaderd**: de gemeentedata kent geen blauwe zones |
+| parkeerwacht als figuur (verzonnen, `parkeerwacht.js` en `parkeerwacht3d.js`): loopt aan, schrijft drie seconden, loopt weg; geen bon als de eigenaar terugkomt of wegrijdt | gedaan, **niet in beeld bekeken** |
+| bewonersvergunning kopen, brandweertoegang en stoep als boete | **niet gedaan** (geen open data) |
 
 Spelregels: je eigen voertuig staat stil en jij bent 12 m of verder weg. Na een spelhuur (60 seconden) in een betaalzone tijdens betaaltijd zonder betaald stuk volgt een naheffing (tarief van een uur plus toeslag: 20 euro in centrum en schil, 18 in de rand); langer dan de maximale duur ook als je betaald hebt; een invalideplek of een vergunningplek zonder pas na een uur, een laadplek voor laden en lossen na 20 minuten. Betalen: bij een Parkeerpaal (de automaten van de gemeente) met E, stappen van 30 minuten voor het tarief van de zone, tot de maximale tijd; het betaalde stuk staat op je voertuig (`v.bon.betaaldTot`). Een parkeerterrein of garage met fee vraagt zijn tarief bij het wegrijden (de bedragen gaan als zes soorten bon over de lijn: 2, 4, 6, 9, 12 en 18 euro). Alles via het bestaande boetesysteem (`charge`: geld, geen ster, geen getoond geweld).
 
@@ -166,8 +168,8 @@ Gevolg: geen getal aangepast; de curven en de slordigheid blijven wat ze zijn. W
 ## Niet gedaan en niet gezien
 
 Niets in Electron gezien. Niet gedaan:
-- Een bordje voor betaalzones en de blauwe zone (OSM heeft geen parkeerschijf-tags in dit extract: 0 van 428 wegstukken en 0 terreinen).
-- De parkeerwacht als figuur (geen budget in het bestaande NPC-systeem uitgezocht; de bon komt nu automatisch).
+- Een bordje voor betaalzones en de blauwe zone (OSM heeft geen parkeerschijf-tags in dit extract: 0 van 428 wegstukken en 0 terreinen). De blauwe zone zelf is afgeleid uit de maximale parkeertijd, zie boven.
+- De parkeerwacht is er (`parkeerwacht3d.js`, een gewone mensfiguur met pet), maar nooit in Electron gezien: loopt hij goed over de stoep, staat hij in de rijbaan, kijkt hij de goede kant op? Hij loopt in een rechte lijn zonder routezoeker en kent geen gebouwen. Een gast ziet hem niet (hij zit niet in het snapshot), maar krijgt zijn bon wel. Alleen de bonnen van het parkeerbeleid gaan via de wacht, niet de gele bon op het fietspad.
 - Een uitlegtip (de prompt van de Parkeerpaal en de melding bij een bon leggen het uit; een tip in het hintsysteem raakt meerdere tests).
 - Dubbel parkeren met alarmlichten (de gebakken laag van parked3d.js en het voertuigmodel kennen geen alarmlichten) en rij- of inparkeeranimaties. Reden: een geparkeerde auto slaapt buiten `world.vehicles` en is een bevroren blok in `parked3d.js`; bewegen vraagt hem wakker te maken (een voertuig met fysica, botsing en eigen mesh) of een tweede teken- en padsysteem, en in Samen spelen moeten beide spelers dezelfde beweging zien. Dat past niet in het huidige budget zonder een eigen ontwerp.
 - Fietsen parkeren en terugvinden, terreinhoogte onder de wielen (de bestaande hoogtevolging van de voertuigen blijft).
