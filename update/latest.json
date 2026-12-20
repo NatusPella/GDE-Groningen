@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "versie": "0.70.0",
-  "tag": "v0.70.0",
-  "datum": "2026-12-11",
+  "versie": "0.71.0",
+  "tag": "v0.71.0",
+  "datum": "2026-12-20",
   "voorlopig": true,
-  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.70.0",
+  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.71.0",
   "downloads": {
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.70.0/GDE-Groningen-0.70.0-android-debug.apk",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.70.0/GDE-Groningen-0.70.0-mac.dmg",
-    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.70.0/GDE-Groningen-0.70.0-x86_64.AppImage"
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.0/GDE-Groningen-0.71.0-server-windows.zip",
+    "windows-portable": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.0/GDE-Groningen-0.71.0-windows-portable.exe",
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.0/GDE-Groningen-0.71.0-server-windows.zip"
   }
 }
