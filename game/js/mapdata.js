@@ -1,5 +1,6 @@
 import { stedenLandmarks } from './landmarks/herosteden_markers.js';
 import { WOONWARENHUIS, isWoonwarenhuis, hernoemWoonwarenhuis } from './woonwarenhuis.js';
+import { STAD3_ALL_PLACES } from './landmarks/stad3places.js';
 import { polygonBounds, closestPointOnSegment, pointInPolygon, isInWater } from './util.js';
 import { waterPolyAt, waterPolyIn } from './waterlevels.js';
 import { inPassage, clipWaysInBuildings } from './passages.js';
@@ -948,6 +949,8 @@ export function applyMapExtras(data, ex) {
   }
   // hero-steden (landmarks/herosteden_*.js): the big recognisable buildings outside the city as map points and discoveries
   if (data.meta.landmarks) for (const l of stedenLandmarks()) if (!data.meta.landmarks.some((q) => q.name === l.name)) data.meta.landmarks.push(l);
+  // the stad-3 office buildings (landmarks/stad3places.js, invented names): sights on the map, in fast travel and in the discovery set
+  for (const p of STAD3_ALL_PLACES) if (data.meta.landmarks && !data.meta.landmarks.some((l) => l.name === p.name)) data.meta.landmarks.push({ name: p.name, x: p.x, y: p.y, kind: p.kind, buildingMatched: true });
 }
 
 // The map from stad.json (the hand layer, docs/ARCHITECTUUR-STAD-NAAR-TEGELS.md): without the layers the OSM tile build

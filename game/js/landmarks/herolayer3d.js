@@ -5,7 +5,7 @@ import { getSettings } from '../settings.js';
 import { perfOff } from '../devflags.js';
 import { HeroBuilder } from './herokit.js';
 import { heroEntryFor, stationRowFor } from './heroregistry.js';
-import { LEVELS, LOD1_DIST, LOD2_DIST, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, evictByBytes, L0_BYTES, L1_BYTES, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
+import { LEVELS, LOD1_DIST, LOD2_DIST, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, evictByBytes, RESIDENT_BYTES, L0_BYTES, L1_BYTES, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
 import { createHeroBuilder } from './herobuild.js';
 
 // Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). One HeroLOD per landmark building: a THREE.LOD whose update()
@@ -178,6 +178,16 @@ function heroFrame() {
   }
   if (l0.length > 1) { const d0 = new Set(evictByBytes(l0, L0_BYTES)); if (d0.size) for (const h of INSTANCES) if (d0.has(h.hid)) h._drop0(); }
   if (l1.length > 1) { const d1 = new Set(evictByBytes(l1, L1_BYTES)); if (d1.size) for (const h of INSTANCES) if (d1.has(h.hid)) h._drop1(); }
+  // one hard limit over everything resident (RESIDENT_BYTES, 40 MB): what the level budgets leave over goes too, the farthest first
+  const all = [];
+  for (const h of INSTANCES) {
+    if (h.geo[0]) all.push({ id: h.hid + ':0', hid: h.hid, lv: 0, d: h.dist, bytes: h.tris[0] * BYTES_PER_TRI, keep: heroRadius(step, h.entry.reach) });
+    if (h.geo[1]) all.push({ id: h.hid + ':1', hid: h.hid, lv: 1, d: h.dist, bytes: h.tris[1] * BYTES_PER_TRI, keep: LOD1_DIST });
+  }
+  if (all.length > 1) {
+    const dropAll = new Set(evictByBytes(all, RESIDENT_BYTES));
+    if (dropAll.size) for (const h of INSTANCES) { if (dropAll.has(h.hid + ':0')) h._drop0(); if (dropAll.has(h.hid + ':1')) h._drop1(); }
+  }
 }
 
 // The hero object of a landmark building, or null (no entry, switched off, no footprint). ring: the sanitized footprint [[x, y], ...];
@@ -190,7 +200,9 @@ export function heroLodObject(b, ring, silGeoWorld) {
   const o = []; for (const p of ring) o.push(p[0], p[1]);
   const bx = outlineBox(o);
   if (!bx) return null;
-  const fp = entry.fp ? { ...entry.fp } : { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle }; // stad 2: the model's own box (its outline is in that frame)
+  let ang = bx.angle;
+  if (entry.angleRef != null && Math.abs(Math.atan2(Math.sin(ang - entry.angleRef), Math.cos(ang - entry.angleRef))) > Math.PI / 2) ang += Math.PI; // a model that is not symmetric (the stad-3 offices follow the real outline) is turned to the side of the table's angle
+  const fp = entry.fp ? { ...entry.fp } : { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: ang }; // stad 2: the model's own box (its outline is in that frame)
   // a station model has its track side on +z: the table row says which way round (the live outline's long axis points either way)
   const row = stationRowFor(b);
   if (row && row.y0) fp.y0 = row.y0; // a canopy over a platform stands on the platform floor (Groningen Noord: 6.6 m), not on the street

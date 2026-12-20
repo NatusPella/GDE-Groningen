@@ -62,12 +62,16 @@ function equad(B, e, t, y0, w, h, out, color, g) {
 // --- the ensemble: House of Groningen and Atlas ----------------------------------
 
 const HOG = {
-  brick: 0xd39b55, cement: 0xe8d9b8, frame: 0x3e3832, glass: 0x56707e, roof: 0x77736c, steel: 0x2c2f33, base: 0x8c6a48,
+  brick: 0xd39b55, cement: 0xe8d9b8, frame: 0x3e3832, glass: 0x56707e, roof: 0x77736c, steel: 0x2c2f33, base: 0x8c6a48, cream: 0xefe3c9,
 };
+const LIT = 5; // the lit-window group of the landmark materials (nights: setLandmarkNight)
 
 // opt: levels (storeys), crown (false for the cut-off tower under the flat),
 // noPlinth(x, y) -> true where the ground floor stays closed (garage, lobby),
-// balcony(e, i, k) -> true for a balcony at bay i of storey k.
+// balcony(e, i, k) -> true for a balcony at bay i of storey k. detail (House of Groningen): the two-tone facade (cream columns between the
+// brown-orange brick, street photos 2021), window reveals with sills and heads, a stack of dark steel balconies on the short faces, lit windows
+// at night and the roof kit; it follows B.lod (0 everything, 1 without reveals and balustrades, 2 walls and crown only).
+const gg0 = (ei, i, k) => (hash(ei * 13 + i, k * 5 + 1) < 0.33 ? LIT : GLASS);
 function ensembleTower(B, ring, opt) {
   const N = opt.levels, top = N * STOREY;
   const edges = K.edgesOf(ring);
@@ -80,7 +84,8 @@ function ensembleTower(B, ring, opt) {
       const crown = k >= crownFrom;
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) * bw;
-        const wall = crown ? HOG.cement : tint(opt.brick, 0.95 + hash(ei * 31 + i, k) * 0.09);
+        const cream = opt.detail && !crown && k > 0 && (i + ei) % 3 === 1;
+        const wall = crown ? HOG.cement : cream ? tint(HOG.cream, 0.97 + hash(ei * 17 + i, k) * 0.05) : tint(opt.brick, 0.95 + hash(ei * 31 + i, k) * 0.09);
         equad(B, e, t, y0, bw, STOREY, 0, wall, crown ? PLAIN : BRICK);
         if (e.len < 1.6) continue;
         const [wx, wy] = [e.a[0] + e.tx * t, e.a[1] + e.ty * t];
@@ -105,19 +110,32 @@ function ensembleTower(B, ring, opt) {
           equad(B, e, t, y0 + 0.17, bw - 0.25, 1.0, 1.42, HOG.steel, METAL);
           continue;
         }
+        if (opt.detail && B.lod < 2 && k >= 10 && e.len < 24 && i === n - 1) {
+          // the stacked steel balconies on the short faces: a dark slab, a bar railing, a glazed door behind
+          equad(B, e, t, y0 + 0.1, 1.2, 2.5, 0.03, HOG.frame, METAL);
+          equad(B, e, t, y0 + 0.2, 1.0, 2.3, 0.06, HOG.glass, gg0(ei, i, k));
+          K.ebox(B, e, t, y0 - 0.05, bw - 0.4, 0.12, 1.3, HOG.steel, METAL, 0);
+          equad(B, e, t, y0 + 0.07, bw - 0.4, 1.0, 1.28, HOG.steel, METAL);
+          continue;
+        }
         // the varied facade: columns of French balconies and ordinary windows, now and then swapped
         const french = ((i + ei) % 2 === 0) !== (hash(ei * 7 + i, k * 3) < 0.22);
+        const gg = opt.detail && hash(ei * 13 + i, k * 5 + 1) < 0.33 ? LIT : GLASS; // a third of the windows burns at night
         if (french) {
           equad(B, e, t, y0 + 0.1, 1.3, 2.6, 0.03, HOG.frame, METAL);
-          equad(B, e, t, y0 + 0.2, 1.1, 2.4, 0.06, HOG.glass, GLASS);
+          equad(B, e, t, y0 + 0.2, 1.1, 2.4, 0.06, HOG.glass, gg);
           // the classical balustrade in front of it
           K.ebox(B, e, t, y0 + 0.98, 1.6, 0.1, 0.16, HOG.cement, PLAIN, 0.04);
           K.ebox(B, e, t, y0 + 0.12, 1.6, 0.1, 0.14, HOG.cement, PLAIN, 0.04);
-          for (const s of [-0.55, -0.18, 0.18, 0.55]) equad(B, e, t + s, y0 + 0.22, 0.1, 0.76, 0.12, HOG.cement, PLAIN);
+          if (!B.lod || !opt.detail) for (const s of [-0.55, -0.18, 0.18, 0.55]) equad(B, e, t + s, y0 + 0.22, 0.1, 0.76, 0.12, HOG.cement, PLAIN);
         } else {
           equad(B, e, t, y0 + 0.8, 1.55, 1.75, 0.03, HOG.frame, METAL);
-          equad(B, e, t, y0 + 0.88, 1.35, 1.6, 0.06, HOG.glass, GLASS);
+          equad(B, e, t, y0 + 0.88, 1.35, 1.6, 0.06, HOG.glass, gg);
           equad(B, e, t, y0 + 0.66, 1.75, 0.16, 0.09, HOG.cement, PLAIN);
+          if (opt.detail && !B.lod) { // reveal: a head above and a mullion down the middle
+            K.ebox(B, e, t, y0 + 2.5, 1.75, 0.12, 0.13, HOG.cement, PLAIN, 0);
+            equad(B, e, t, y0 + 0.9, 0.05, 1.55, 0.09, HOG.frame, METAL);
+          }
         }
       }
     }
@@ -130,6 +148,7 @@ function ensembleTower(B, ring, opt) {
     }
   });
   K.cap(B, ring, () => top, HOG.roof, PLAIN);
+  if (opt.detail && B.lod < 2 && opt.crown) roofKit(B, ring, top);
   if (!opt.crown) return;
   // the crown: a cemented parapet with open piers above the roof, taller on the corners
   for (const e of edges) {
@@ -145,10 +164,23 @@ function ensembleTower(B, ring, opt) {
   }
 }
 
+// The roof kit of the tower: the lift machine room, two air units, a window-cleaning rail on the inner edge of the parapet and a mast (ESTIMATED: no street photo shows the roof).
+function roofKit(B, ring, top) {
+  let cx = 0, cz = 0;
+  for (const p of ring) { cx += p[0] / ring.length; cz += p[1] / ring.length; }
+  B.box(cx, top + 1.5, cz, 6.2, 3.0, 4.6, HOG.cement, PLAIN);
+  B.box(cx, top + 3.1, cz, 6.6, 0.2, 5.0, HOG.roof, PLAIN);
+  if (B.lod) return;
+  B.box(cx + 6.5, top + 0.7, cz - 3.5, 2.6, 1.4, 1.6, HOG.steel, METAL);
+  B.box(cx - 6.5, top + 0.7, cz + 3.5, 2.6, 1.4, 1.6, HOG.steel, METAL);
+  B.box(cx + 1, top + 5.4, cz + 1, 0.12, 4.6, 0.12, HOG.steel, METAL);
+  B.box(cx + 1, top + 7.3, cz + 1, 1.8, 0.08, 0.08, HOG.steel, METAL);
+}
+
 defer('hogToren', (B, b) => {
   const f = b.modelFrame;
   ensembleTower(B, f.corners, {
-    levels: b.h, crown: !b.modelCut, brick: HOG.brick,
+    levels: b.h, crown: !b.modelCut, brick: HOG.brick, detail: true,
     noPlinth: (x, y) => f.closed(x, y),
     balcony: (e, i, k) => k >= 3 && k <= 9 && e.len > 18 && (i % 3 === 1),
   });

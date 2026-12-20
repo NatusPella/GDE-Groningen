@@ -1,6 +1,8 @@
 // One-liners under the HUD's big place name (zone B) when you arrive
 // somewhere new: the city's landmarks here, the wijken from cinematics.js
 // (Rikus's lines), the Ommeland villages from ommelandlines.js.
+import { STAD3_ALL_PLACES } from './landmarks/stad3places.js';
+
 export const LANDMARK_LINES = {
   Martinitoren: 'd’Olle Grieze. Zeshonderd jaar oud en nog steeds de langste van Stad.',
   Martinikerk: 'Achthonderd jaar kerk. De klokken lopen een minuut voor, voor de zekerheid.',
@@ -17,5 +19,6 @@ export const LANDMARK_LINES = {
   'Winkelcentrum Paddepoel': 'Winkelen onder een afdak. In de Stad is dat geen luxe.',
   Euroborg: 'Als de club scoort, hoor je het tot in Haren.',
   Bouwpakhuis: 'Een woonwarenhuis met een doolhof. De uitgang vindt niemand in één keer.',
+  ...Object.fromEntries(STAD3_ALL_PLACES.map((p) => [p.name, p.line])), // landmarks/stad3places.js
 };
 

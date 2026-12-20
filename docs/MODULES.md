@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2599 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2606 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1086,10 +1086,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/heroerfgoed_mills.js | 134 | Erfgoed-hero's, molens (docs/LANDMARKS-HERO-ERFGOED.md): een achtkant lichaam op de rechthoek van de omtrek, een stelling (galerij met hekwerk) bij een stell... |
 | landmarks/heroerfgoed_misc.js | 111 | Erfgoed-hero's, poorten, torens en bijzondere bouwwerken (docs/LANDMARKS-HERO-ERFGOED.md): de poorten van de vesting Bourtange (een doorgang met rondboog doo... |
 | landmarks/heroerfgoed_towers.js | 3 | Gegenereerd door scripts/hero_erfgoed_towers.mjs: torens (OSM man_made=tower of building:part) binnen de omtrek, in het lokale vlak van het gebouw. |
-| landmarks/herofootprints.js | 31 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
+| landmarks/herofootprints.js | 34 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 527 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
-| landmarks/herolayer3d.js | 217 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/herolod.js | 92 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolayer3d.js | 229 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolod.js | 94 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herooutline.js | 324 | Hero-landmarks on their real outline (docs/MODELGATEN-19-12.md): the tools for a model that follows the BAG outline of its pand (herooutlines.js) instead of ... |
 | landmarks/herooutlines.js | 18 | Hero-landmarks on their real outline: the BAG outline (OSM ref:bag) of each pand in the local frame of its footprint (x along the long axis, z across; herola... |
 | landmarks/heroprovincie_hal.js | 410 | Hero-landmarks provincie: the building families on a true outline (docs/LANDMARKS-HERO-PROVINCIE.md): power and boiler halls, gas units, data centres, factor... |
@@ -1101,7 +1101,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/heroprovincie_registry.js | 50 | Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_rond.js | 231 | Hero-landmarks provincie: the round families (docs/LANDMARKS-HERO-PROVINCIE.md): storage tank, silo, chimney stack, water tower. |
 | landmarks/heroprovincie_sites.js | 570 | Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en 3D BAG (CC BY, hoogtes); ... |
-| landmarks/heroregistry.js | 125 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/heroregistry.js | 143 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/herostationfootprints.js | 46 | Stations-hero: de voetafdrukken van de stationsmodellen (docs/STATIONS-HERO.md), gemaakt met scripts/stations_hero_footprints.mjs uit de OSM-omtrekken (x, y ... |
 | landmarks/herostations_buildings.js | 139 | Stations-hero: the station BUILDINGS (docs/STATIONS-HERO.md): the small regional station (streekstation) and the large station building (stationsgebouw, a ma... |
 | landmarks/herostations_canopies.js | 190 | Stations-hero: the station CANOPIES and shelters (docs/STATIONS-HERO.md): the platform roof (perrondak), the platform shelter (halte), the bus shelter row (b... |
@@ -1132,6 +1132,13 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/prinsenhof.js | 80 | Prinsenhof: the brick ensemble of the former convent and stadholder's court, on the BAG outline of pand 0014100010938866 (docs/MODELGATEN-19-12.md): the wing... |
 | landmarks/provincehouse.js | 132 | Provinciehuis (Martinikerkhof): two buildings with one name, each on its own BAG outline (docs/MODELGATEN-19-12.md). |
 | landmarks/railterminal.js | 92 | Groningen Hoofdstation (1896) on the BAG outline of pand 0014100010938997 (docs/MODELGATEN-19-12.md): the long red brick front to the station square (-z) wit... |
+| landmarks/stad3data.js | 19 | Hero-landmarks stad 3: de echte omtrekken (OSM/BAG) van de nieuwe modellen, in het lokale kader van het model. |
+| landmarks/stad3generic.js | 144 | Hero-landmarks stad 3: the data-driven office/institution model. |
+| landmarks/stad3kit.js | 397 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the kit for the large modern office buildings. |
+| landmarks/stad3offices.js | 38 | realH of a model with measured volumes: the roof of its highest volume (AHN) plus the mast |
+| landmarks/stad3places.js | 23 | Hero-landmarks stad 3: the places of the new models on the map (meta.landmarks: the minimap, the big map, fast travel, the discovery of sights, the line unde... |
+| landmarks/stad3registry.js | 24 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the registry rows and footprints of the new models, appended by heroregistry.js and herofootprints.js (same... |
+| landmarks/stad3volumes.js | 44 | Hero-landmarks stad 3: de volumes per gebouw uit gemeten hoogtes (AHN, CC0): maaiveld, dakniveaus en de rechthoeken van de cellen van 2 m in het lokale kader... |
 | landmarks/stationborden.js | 40 | Stations-hero: de vertrekborden bij abri's, zuilen en perrons (docs/STATIONS-HERO.md). |
 | landmarks/stationkit.js | 122 | Stations-hero: the shared parts of the station models (docs/STATIONS-HERO.md). |
 | landmarks/theatre.js | 86 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder, each on the BAG outline of its pand (docs/MODELGATEN-19-12.md): a pale stucco... |
@@ -1215,7 +1222,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | main.js | 1976 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
-| mapdata.js | 990 | - |
+| mapdata.js | 993 | - |
 | mapdeclutter.js | 126 | Declutter of the map's places per zoom (21-11, docs/KAART-DECLUTTER-21-11.md). |
 | mapedge.js | 92 | What lies beyond the edge of the province on the maps (#237): where the region names (Friesland, Drenthe, Duitsland, the seas) go along the border lines that... |
 | mapfilters.js | 42 | Map layer visibility: one switch per legend category, shared by the full map and the minimap (the minimap only draws the nearest few of each). |
@@ -1571,7 +1578,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pitchputt.js | 948 | - |
 | pitchstatus.js | 65 | De HUD-stand van pitch & putt (#985): puur, geen DOM en geen THREE (scripts/pitchhud_test.mjs). |
 | pixelart3d.js | 463 | Shared materials/palette/geometry helpers for every procedural model, styled to match the real Martinitoren GLB (game/models/): architectural low-poly, facet... |
-| placelines.js | 22 | One-liners under the HUD's big place name (zone B) when you arrive somewhere new: the city's landmarks here, the wijken from cinematics.js (Rikus's lines), t... |
+| placelines.js | 25 | One-liners under the HUD's big place name (zone B) when you arrive somewhere new: the city's landmarks here, the wijken from cinematics.js (Rikus's lines), t... |
 | placementurgency.js | 72 | Hoe urgent is een plaatsingsvenster (tileplace.js withTiles)? (#1052, #1016) Puur: geen three.js, geen DOM, zodat scripts/placementurgency_test.mjs elke rege... |
 | placenear.js | 55 | P28 (robuustheidsaudit B1): één plaatsing die weet dat de tegels er misschien nog niet zijn. |
 | placesigns.js | 107 | Place name boards and junction signposts on province scale (docs/PROVINCIE-PLAN.md 2.14, issue #73). |
@@ -2222,7 +2229,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | thermiek.js | 67 | Thermiekbellen (#1693): opstijgende warme lucht boven de velden op een zomermiddag, als vaste functie van tijd en plek. |
 | thermiek3d.js | 40 | Thermiekbellen in beeld (#1635, #1693): boven elke bel van thermiek.js staat een cumuluswolkje, zoals zweefvliegers de thermiek vinden. |
 | throwables.js | 438 | Things the player lets fly that are not bullets: the waterpistool's spray, a thrown (or, crouching, placed) carbidbus with its fuse and big bang, and firewor... |
-| thuis3d.js | 494 | The real look of Tammo and Tessa's two homes, as models for the buildings home.js tags (b.model): - House of Groningen and Atlas, Pleiadenlaan / Dierenriemst... |
+| thuis3d.js | 526 | The real look of Tammo and Tessa's two homes, as models for the buildings home.js tags (b.model): - House of Groningen and Atlas, Pleiadenlaan / Dierenriemst... |
 | thuiskeuze.js | 49 | De hoeve en het museum als thuis (#1372, #1373 B10): thuis groeit mee (homegrowth.js) en de speler MAG een van de nieuwe huizen als thuis kiezen, nooit verpl... |
 | tickbudget.js | 11 | Kleine, pure tijdpoort voor werk dat niet elke frame hoeft (politie-scans, Ommeland-solids). |
 | ticketmachines3d.js | 179 | De kaartautomaten van de stations en haltes als één laag (v077, #1460). |

@@ -51,7 +51,9 @@ export function allowHero0(list, { maxHero0 = MAX_HERO0, budget = TRI_BUDGET } =
   const want = list.filter((h) => h.wantsHero).sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1));
   const ok = new Set();
   let used = 0;
-  for (const h of list) if (!h.wantsHero) used += h.tris1 || 0; // the rest stand at their mass level (an upper bound)
+  // the rest stand at their mass level (an upper bound), but only what is within the mass distance is in view at that level
+  const inView = (h) => h.d === undefined || h.d < LOD1_DIST * (1 + HYSTERESIS);
+  for (const h of list) if (!h.wantsHero && inView(h)) used += h.tris1 || 0;
   for (const h of want) {
     const extra = h.tris0 - (h.tris1 || 0);
     if (ok.size < maxHero0 && used + h.tris1 + extra <= budget) { ok.add(h.id); used += h.tris1 + extra; } else used += h.tris1 || 0;

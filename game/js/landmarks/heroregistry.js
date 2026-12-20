@@ -20,6 +20,7 @@ import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
 import { WAREHOUSE, WAREHOUSE_FRIESLAND, buildWarehouse, farWarehouse } from './warehouse.js';
 import { ERFGOED_ENTRIES, ERFGOED_FOOTPRINTS } from './heroerfgoed_index.js';
 import { KORENBEURS, STADSSCHOUWBURG, buildKorenbeurs, buildStadsschouwburg, farKorenbeurs, farSchouwburg } from './theatre.js';
+import { STAD3_ENTRIES } from './stad3registry.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,
 // as landmarks3d.js keys its models), the real height (m, public sources, docs/LANDMARKS-HERO.md), the module's builder
@@ -59,6 +60,7 @@ export const HERO_ENTRIES = [
   E(STADSSCHOUWBURG, 'Stadsschouwburg', buildStadsschouwburg, farSchouwburg, { tri0: [6000, 60000], tri1: [800, 6500], ownSilhouette: true }),
   E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500], ownSilhouette: true }),
   ...STEDEN_ENTRIES, // hero-steden: grote gebouwen buiten de stad Groningen (herosteden_*.js)
+  ...STAD3_ENTRIES, // docs/LANDMARKS-STAD-3.md
 ];
 
 const BY_KEY = new Map();
@@ -80,6 +82,22 @@ const centreOf = (b) => {
   for (let i = 0; i < n; i++) { x += pts[i][0]; y += pts[i][1]; }
   return [x / n, y / n];
 };
+// a building without a name in the map data that is one of the place-matched models (stad3registry.js `place`): the centre within
+// place.r of the table's spot and a footprint as long as the model's (so a small neighbour is not taken for the office block)
+const PLACED = HERO_ENTRIES.filter((e) => e.place);
+const PLACED_MINH = Math.min(25, ...PLACED.map((e) => e.place.minH ?? 25));
+function heroEntryByPlace(b) {
+  if (!PLACED.length || !b || !b.pts || b.pts.length < 4 || !(b.h > (PLACED_MINH))) return null;
+  const c = centreOf(b);
+  if (!c) return null;
+  for (const e of PLACED) {
+    if (Math.hypot(e.place.x - c[0], e.place.y - c[1]) >= e.place.r) continue;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of b.pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    if (b.h > (e.place.minH ?? 25) && Math.hypot(x1 - x0, y1 - y0) > (e.place.minSpan ?? 90)) return e;
+  }
+  return null;
+}
 // erfgoed footprints carry their area: a neighbour with the same name (a barn of the same farm) is another building (area within 35%)
 function polygonArea(pts) {
   let a = 0;
@@ -107,16 +125,16 @@ export function heroEntryFor(b) {
   if (s2) return s2;
   const se = b && b.pts ? stationEntryFor(b) : null;
   if (se) return se;
-  if (b && !b.landmark && !b.name) return UNNAMED.size && b.pts && b.pts.length >= 3 ? unnamedEntryFor(b) : null;
+  if (b && !b.landmark && !b.name) return (UNNAMED.size && b.pts && b.pts.length >= 3 ? unnamedEntryFor(b) : null) || heroEntryByPlace(b);
   const key = b && ((b.landmark && BY_KEY.has(b.landmark) && b.landmark) || (b.name && BY_KEY.has(b.name) && b.name));
-  if (!key) return null;
+  if (!key) return heroEntryByPlace(b);
   const c = centreOf(b);
   if (!c) return null;
   // the nearest footprint with this key decides the model: two buildings with one name (the old Provinciehuis and its 1995 new
   // building behind it) each get their own
   let best = null, bd = PLACE_R;
   for (const f of FOOTPRINTS) {
-    if (f.key !== key || (f.area && !sameSize(b, f.area))) continue;
+    if ((f.key !== key && !(f.alt && f.alt.includes(key))) || (f.area && !sameSize(b, f.area))) continue;
     const d = Math.hypot(f.x - c[0], f.y - c[1]);
     if (d < bd) { bd = d; best = f; }
   }

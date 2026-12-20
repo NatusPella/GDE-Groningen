@@ -4,6 +4,8 @@ import { STEDEN_FOOTPRINTS } from './herosteden_footprints.js';
 // (the hand-placed landmarks) and the OSM building layer (Stadhuis, Prinsenhof) with scripts/landmarks_hero_footprints.mjs, which
 // also checks them against the data when the province cache is there. The game itself uses the live outline (herolayer3d.js);
 // this table is for the tests and the gallery, so they need no map. Heights: docs/LANDMARKS-HERO.md.
+import { STAD3_FOOTPRINTS } from './stad3registry.js';
+
 export const HERO_FOOTPRINTS = [
   { entry: 'martinitoren', key: 'Martinitoren', x: 213.78, y: 9.98, len: 16.9, wid: 16.5, angle: -1.924 },
   { entry: 'martinikerk', key: 'Martinikerk', x: 258.78, y: -7.45, len: 82.2, wid: 39.3, angle: 2.71 },
@@ -27,4 +29,5 @@ export const HERO_FOOTPRINTS = [
   { entry: 'stadsschouwburg', key: 'Stadsschouwburg', x: 466.73, y: -157.19, len: 61.4, wid: 29.6, angle: -0.573 },
   { entry: 'peperbus', key: 'Sint-Jozefkathedraal', x: 532.56, y: 504.08, len: 55.6, wid: 32.7, angle: 0.977 },
   ...STEDEN_FOOTPRINTS, // hero-steden (herosteden_data.js)
+  ...STAD3_FOOTPRINTS, // docs/LANDMARKS-STAD-3.md: the real outlines (ring) of the stad-3 models
 ];
