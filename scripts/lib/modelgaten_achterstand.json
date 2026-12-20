@@ -1,0 +1,794 @@
+{
+ "hero:steden-hoogepoort L0": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-hoogepoort L1": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-prinsflat L0": {
+  "min": 0.9695,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-kroonflat L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-zuidhornflat L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-zuidhornflat L1": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-julsingha L0": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-veenschouwburg L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-eemsmondgebouw L1": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-ziekenhuisstadskanaal L0": {
+  "min": 0.9815,
+  "faces": 6,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-ziekenhuisstadskanaal L1": {
+  "min": 0.9855,
+  "faces": 7,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-medischcentrumhoogezand L0": {
+  "min": 0.9885,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-collegewinschoten L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-landbouwschoolwinsum L1": {
+  "min": 0.9925,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-brinken L0": {
+  "min": 0.9735,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-liekeblom L0": {
+  "min": 0.9805,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-hoteldelfzijl L0": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-hoteldelfzijl L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-zwembadhoogezand L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-mencke L0": {
+  "min": 0.9855,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-mencke L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatstadskanaal1 L3": {
+  "min": 0.9815,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatstadskanaal2 L0": {
+  "min": 0.9855,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand1 L0": {
+  "min": 0.9895,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand1 L1": {
+  "min": 0.9855,
+  "faces": 2,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand2 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand2 L1": {
+  "min": 0.9755,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatdelfzijl2 L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatwinschoten L0": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatwinschoten L1": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand4 L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand4 L1": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-raethuys L0": {
+  "min": 0.9775,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-raethuys L1": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatveendam L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-veste L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-kantoorveendam L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-kantoorveendam L1": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-fabriekdelfzijl L3": {
+  "min": 0.8695,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatharen1 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatharen1 L1": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatharen2 L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-breehorn L0": {
+  "min": 0.9855,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolveendam L0": {
+  "min": 0.9805,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolveendam L1": {
+  "min": 0.9865,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolterapel L0": {
+  "min": 0.9735,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolterapel L1": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolleek1 L0": {
+  "min": 0.9775,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolleek1 L1": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolleek2 L0": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolwinschoten L0": {
+  "min": 0.9735,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolwinschoten L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelleek L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelleek L3": {
+  "min": 0.9525,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelveendam L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-parkheem L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-parkheem L1": {
+  "min": 0.9805,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-vondelhuys L0": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-vondelhuys L1": {
+  "min": 0.9905,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-hunsingoheerd L0": {
+  "min": 0.9855,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-vredewold L0": {
+  "min": 0.9785,
+  "faces": 2,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-vredewold L1": {
+  "min": 0.9825,
+  "faces": 2,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industrieveendam3 L0": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industrieterapel1 L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatzuidhorn1 L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-kantoorterapel2 L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-kantoorterapel2 L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatleek1 L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industrieleek2 L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatterapel1 L0": {
+  "min": 0.9815,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatterapel2 L0": {
+  "min": 0.9805,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatterapel2 L1": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatleek2 L0": {
+  "min": 0.9845,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatnoordbroek1 L0": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industriemusselkanaal5 L0": {
+  "min": 0.9805,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-sportharen1 L0": {
+  "min": 0.9835,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-sportharen1 L1": {
+  "min": 0.9915,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-sportharen1 L3": {
+  "min": 0.9225000000000001,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-kantoormusselkanaal1 L3": {
+  "min": 0.9005000000000001,
+  "faces": 2,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industrieleek4 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatsappemeer1 L0": {
+  "min": 0.9985,
+  "faces": 0,
+  "floating": 4,
+  "openSolids": 0
+ },
+ "hero:steden-schoolharen1 L0": {
+  "min": 0.9695,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatveendam1 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatveendam1 L1": {
+  "min": 0.9865,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-zorgwinschoten1 L0": {
+  "min": 0.9825,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-zorgwinschoten1 L1": {
+  "min": 0.9835,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industrieveendam9 L0": {
+  "min": 0.9805,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industrieveendam9 L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelveendam1 L0": {
+  "min": 0.9855,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatdelfzijl3 L0": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatdelfzijl3 L1": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand6 L1": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatveendam3 L0": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatveendam3 L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolterapel1 L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolterapel1 L1": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flattenboer1 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flattenboer1 L1": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatterapel3 L0": {
+  "min": 0.9785,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatterapel3 L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelwinschoten1 L0": {
+  "min": 0.9785,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatbedum1 L0": {
+  "min": 0.9595,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industriemarum4 L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industriemarum4 L1": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-schoolterapel2 L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand8 L0": {
+  "min": 0.9825,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flathoogezand8 L1": {
+  "min": 0.9805,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatuithuizen1 L0": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatmusselkanaal2 L0": {
+  "min": 0.9815,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatwinschoten2 L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatwinschoten2 L1": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelterapel1 L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelmusselkanaal2 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelmusselkanaal2 L1": {
+  "min": 0.9785,
+  "faces": 1,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatterapel5 L0": {
+  "min": 0.9765,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatterapel5 L1": {
+  "min": 0.9815,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-winkelstadskanaal5 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatmusselkanaal3 L0": {
+  "min": 0.9875,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-kantoorterapel6 L0": {
+  "min": 0.9845,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatharen4 L0": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-flatharen4 L1": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industriehoogezand7 L0": {
+  "min": 0.9865,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-industriehoogezand7 L1": {
+  "min": 0.9855,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-appingedamkeukens5 L0": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-appingedamkeukens5 L1": {
+  "min": 0.9885,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:steden-gemeentehuiszoutkamp L0": {
+  "min": 0.9785,
+  "faces": 0,
+  "floating": 0,
+  "openSolids": 0
+ },
+ "hero:gasdienst L0": {
+  "min": 0.9995,
+  "faces": 0,
+  "floating": 1,
+  "openSolids": 0
+ },
+ "hero:gasdienst L1": {
+  "min": 0.9995,
+  "faces": 0,
+  "floating": 1,
+  "openSolids": 0
+ },
+ "hero:studiedienst L0": {
+  "min": 0.9795,
+  "faces": 0,
+  "floating": 1,
+  "openSolids": 0
+ },
+ "hero:studiedienst L1": {
+  "min": 0.9745,
+  "faces": 0,
+  "floating": 1,
+  "openSolids": 0
+ },
+ "hero:zorgtoren L0": {
+  "min": 0.9855,
+  "faces": 0,
+  "floating": 1,
+  "openSolids": 0
+ },
+ "hero:zorgtoren L1": {
+  "min": 0.9835,
+  "faces": 0,
+  "floating": 1,
+  "openSolids": 0
+ }
+}

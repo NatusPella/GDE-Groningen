@@ -204,6 +204,6 @@ if (has('write-doc')) {
   console.log('tabel geschreven in docs/MODELGATEN-19-12.md');
 }
 if (has('strict') && (bad.length || (sample && sample.under > Math.ceil(sample.n * 0.01)))) {
-  for (const r of bad) console.log('STRIKT: ' + fmt(r));
-  process.exit(1);
+  for (const r of bad) (has('json') ? console.error : console.log)('STRIKT: ' + fmt(r));
+  process.exitCode = 1; // geen process.exit: op POSIX kapt dat een grote JSON op een pipe af
 }

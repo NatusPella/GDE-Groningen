@@ -328,9 +328,9 @@ const PART = {
     const e = rec.open.filter((q) => q !== rec.mainEdge && q.len >= 3.4).sort((p, q) => q.len - p.len)[0];
     if (!e || rec.depth < 2.6) return;
     const cc = e.len * 0.5, w = 2.45, h = 2.1, tone = [0xece8de, 0x8c8a82, 0x4a4e52][Math.floor(unit(c.seed, 50) * 3)];
-    wbox(X, e, cc - w / 2 - 0.1, cc + w / 2 + 0.1, 0, h + 0.1, 0, 0.06, shade(tone, 0.8), G_DETAIL, FRONT | SIDES | TOP);
-    wquad(X, e, cc - w / 2, cc + w / 2, 0.02, h, 0.075, tone);
-    for (let k = 1; k < 5; k++) wquad(X, e, cc - w / 2, cc + w / 2, (h * k) / 5 - 0.015, (h * k) / 5 + 0.015, 0.085, shade(tone, 0.6));
+    wbox(X, e, cc - w / 2 - 0.1, cc + w / 2 + 0.1, 0, h + 0.1, 0, 0.075, shade(tone, 0.8), G_DETAIL, FRONT | SIDES | TOP);
+    wquad(X, e, cc - w / 2, cc + w / 2, 0.02, h, 0.09, tone);
+    for (let k = 1; k < 5; k++) wquad(X, e, cc - w / 2, cc + w / 2, (h * k) / 5 - 0.015, (h * k) / 5 + 0.015, 0.105, shade(tone, 0.6));
   },
 };
 export const PART_NAMES = Object.keys(PART);
