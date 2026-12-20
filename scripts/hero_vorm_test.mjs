@@ -28,7 +28,8 @@ export const HEIGHT_KNOWN = {
 const CX = JSON.parse(fs.readFileSync(new URL('./lib/hero_complex_footprints.json', import.meta.url), 'utf8')).complexes;
 const seen = {};
 const rows = [];
-for (const fp of H.F.HERO_FOOTPRINTS) {
+// de hero-steden (buiten de stad) hebben geen BAG-complex in deze tabel: hun vorm toetst hero_steden_test
+for (const fp of H.F.HERO_FOOTPRINTS.filter((f) => !String(f.entry).startsWith('steden-'))) {
   const entry = H.R.heroEntry(fp.entry);
   seen[fp.entry] = (seen[fp.entry] || 0) + 1;
   const tag = `${fp.entry}${fp.n ? '#' + fp.n : ''}`;
