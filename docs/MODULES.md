@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2540 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2541 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -231,7 +231,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | buildingfade.js | 106 | De dither-overgang tussen een detailgebouw en zijn kopie in de verre laag (23-11, centraal LOD-systeem). |
 | buildingheights.js | 129 | Building heights and roof shapes (docs/PROVINCIE-PLAN.md 0.1): the fallback chain from measured to guessed, and what the renderer makes of it. |
 | buildinghit.js | 46 | Ligt een punt in een gebouwvoetafdruk? Zuiver (alleen util.js): de router (routing.js) en de 3D-routelijn (pathlane.js) delen dezelfde toets, zonder dat de s... |
-| buildingprofile.js | 347 | Het gebouwprofiel (#1504, docs/GEBOUWEN-REALISME.md): per pand wat de generator moet tekenen, afgeleid uit de rijvelden die de wereldbouw uit openbare bronne... |
+| buildingprofile.js | 363 | Het gebouwprofiel (#1504, docs/GEBOUWEN-REALISME.md): per pand wat de generator moet tekenen, afgeleid uit de rijvelden die de wereldbouw uit openbare bronne... |
 | buildingtype.js | 179 | Het soort en de stijl van een pand uit de BAG (#1504, ADR 0070). |
 | bukken.js | 33 | Bukken met een tik (#1616, A066). |
 | bumpercar3d.js | 57 | De botsauto van de kermis (#389), het model: een ovaal chassis met een rubberen rand rondom, een lage motorkap met koplampen, een stoel, een stuur op een kol... |
@@ -613,6 +613,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | eventrules.js | 246 | Open-wereld events, batch 2 (summer only): a light earthquake, blue-green algae in the lakes, the Gronings Ontzet fireworks and the German tourists on the bl... |
 | examenvlucht.js | 68 | De examenvlucht (#1635, #1693): elke derde vlucht van de vluchtdienst vanaf Eelde is het examen van Vliegclub De Windwijzer: een tocht langs de velden (Eelde... |
 | explorationlive.js | 282 | #825: wat deze speler van de provincie ontdekt heeft, en de haken daarvan in het spel. |
+| facadecolour.js | 98 | Echte gevelkleur van herkenbare gebouwen (game/data/gevelkleuren_landmarks.json, gebouwd door scripts/world/gevel_bouw.mjs uit foto's van Wikimedia Commons, ... |
 | facadefront.js | 122 | Which facade of a building faces the street (AI-tells 23-11, docs/AI-TELLS-BEELD-23-11.md): the front door and the shopfront go on the open edge that looks o... |
 | facadesnap.js | 89 | Decor tegen een gevel (29-11, "Pand & Poen staat midden in de straat"): een gestaged decorstuk met een rug (een winkelpui, een bord tegen een muur) hoort teg... |
 | facilities.js | 407 | Real facilities (scripts/add_facilities.py -> game/facilities.json): hospitals, GP posts, doctors, ambulance posts, police, fire stations, pharmacies, fuel, ... |
@@ -2117,7 +2118,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streetlifedata.js | 333 | Open-wereldleven, batch 1: the pure rules behind the ambient street life. |
 | streetpopulation.js | 58 | Straatbevolking en de foutmelding van het beeld: de voetgangers op peil houden, het verkeer uitdunnen op een trage machine en één zichtbare foutmelding per s... |
 | streetsigns.js | 224 | Street names at both ends of every named road way (OSM splits streets at junctions, so way ends are almost always corners). |
-| streetviewfacade.js | 66 | Gevelkleur per pand uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0; docs/GEVELKLEUR-BRONNEN.md, docs/ECHTE-DATA-STRAATBEELD.md). |
+| streetviewfacade.js | 66 | Gevelkleur per pand uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0; docs/GEVELKLEUR-STRAATBEELD.md, docs/ECHTE-DATA-STRAATBEELD.md). |
 | studentenfiets.js | 49 | Studentenfietsen (#402): niet elke fiets is nieuw. |
 | stuntavond.js | 311 | H3 "Iets met de Grote Markt": a summer stunt evening for Jelmer's stream, nobody gets hurt. |
 | stunthud.js | 208 | H3's stunt evening on screen (stuntavond.js drives it): a short brief at the start (one sentence with the goal, one line on what counts; #392), then a score ... |
@@ -2178,7 +2179,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 24 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
-| tileworld.js | 1002 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
+| tileworld.js | 1006 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
 | timewarn.js | 23 | Waarschuwing als de missie- of klustijd bijna op is (#985): een melding en een piep bij 30 en 10 s. |
 | timingassist.js | 65 | #957: de timing-balken (stagetiming.js, heist.js) waren te streng: de groene zone was smal en de naald snel, ook op de ontspannen stand. |
 | todo.js | 919 | "Te doen": one catalogue of everything there is to do, for the pause menu (Overzicht, Te doen), the map's marker card and search. |

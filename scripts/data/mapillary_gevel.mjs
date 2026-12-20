@@ -1,4 +1,4 @@
-// Gevelkleur per pand uit Mapillary-straatbeeld (docs/ECHTE-DATA-STRAATBEELD.md, docs/GEVELKLEUR-BRONNEN.md). Alleen ONTWIKKELING.
+// Gevelkleur per pand uit Mapillary-straatbeeld (docs/ECHTE-DATA-STRAATBEELD.md, docs/GEVELKLEUR-STRAATBEELD.md). Alleen ONTWIKKELING.
 // Per pand: de beste beelden (5-35 m van de gevel, kijkrichting binnen 35 graden naar het pand, geen panorama, recent), de segmentatie
 // (detections) voor de gebouwvlakken, de miniatuur tijdelijk in <cache>/img (buiten git), de mediane gevelkleur (scripts/lib/facade_color.mjs).
 // Uitvoer: game/data/gevelkleuren_straatbeeld.json.gz: alleen positie, kleur, aantal beelden en spreiding (geen foto's, geen bijdragers).

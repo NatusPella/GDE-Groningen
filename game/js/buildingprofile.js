@@ -12,6 +12,12 @@
 // dakkleuren in models3d_buildings.js): geen nieuwe materialen, geen extra draw calls. Kozijnen en deuren zijn vertexkleur en mogen vrij.
 import { eraOf, USE } from './buildingtype.js';
 import { positieId } from './positieid.js';
+import { facadeAt, districtPrior } from './facadecolour.js';
+import { streetViewWall, applyStreetViewWall } from './streetviewfacade.js';
+
+// De gemiddelde gevelkleur uit straatbeeld (Mapillary, CC BY-SA 4.0; streetviewfacade.js): voorrang na de landmarks, voor OSM en de schatting.
+let streetIndex = null;
+export const setStreetViewIndex = (idx) => { streetIndex = idx || null; };
 
 // --- hash: deterministisch per plek ----------------------------------------------------------------------------------------
 function hashStr(s) {
@@ -195,6 +201,8 @@ function roofGuess(kind, style, u) {
   return null;
 }
 
+// de gevelklasse van een landmark-materiaal (natuursteen heeft geen eigen klasse: de tint komt uit de meting, de klasse is het dichtstbijzijnde pleister)
+const WALL_OF_MAT = { natuursteen: 'pleister-creme' };
 // gevelklasse: OSM eerst (building:material, building:colour), anders gewogen per stijl, gebruik en streek
 const MAT_CLASS = { brick: 'baksteen-rood', bricks: 'baksteen-rood', plaster: 'pleister-wit', render: 'pleister-wit', stucco: 'pleister-wit', concrete: 'beton', cement_block: 'beton',
   wood: 'hout', timber_framing: 'hout', metal: 'metaal', steel: 'metaal', metal_plates: 'metaal', glass: 'glas', stone: 'pleister-creme', sandstone: 'pleister-creme', limestone: 'pleister-creme' };
@@ -277,12 +285,18 @@ export function buildingProfile(b, cx, cy) {
   // gevel
   let wall = null, wallSrc = 'stijl';
   const osmRgb = parseColour(b.colour);
-  if (osmRgb) { const n = nearestWall(osmRgb); wall = { k: n.k, hex: n.hex }; wallSrc = 'osm-kleur'; }
+  // een herkenbaar gebouw met gemeten gevelkleur (foto, tekst of OSM; facadecolour.js) gaat voor elke schatting: de echte tint, niet de dichtstbijzijnde generatortint
+  const lm = facadeAt(cx, cy);
+  if (lm) { wall = { k: WALL_OF_MAT[lm.mat] || 'pleister-creme', hex: lm.hex }; wallSrc = 'landmark'; }
+  else if (osmRgb) { const n = nearestWall(osmRgb); wall = { k: n.k, hex: n.hex }; wallSrc = 'osm-kleur'; }
   else if (b.mat && MAT_CLASS[b.mat]) {
     const k = MAT_CLASS[b.mat], tones = WALL_TONES[k];
     wall = { k, hex: tones[Math.floor(unit(blockKey, 1) * tones.length)] }; wallSrc = 'osm-materiaal';
   } else {
     const w = wallWeights(kind, style, region);
+    // de buurt: waar gemeten landmarkgevels in dezelfde cel van 400 m een materiaal laten zien, krijgt dat materiaal extra kans (alleen oude gevels)
+    const bp = w && (style === 'historisch' || style === 'vooroorlogs') && (HOME_KINDS.has(kind) || kind === 'winkelpand') ? districtPrior(cx, cy) : null;
+    if (bp) { const bk = WALL_OF_MAT[bp.mat] || bp.mat; if (WALL_TONES[bk]) w[bk] = (w[bk] || 0) + 0.3; }
     if (w) { const k = pickWeighted(w, unit(blockKey, 1)), tones = WALL_TONES[k]; wall = { k, hex: tones[Math.floor(unit(blockKey, 2) * tones.length)] }; }
     else wallSrc = 'generator';
   }
@@ -315,15 +329,17 @@ export function buildingProfile(b, cx, cy) {
   const roof = b.rk || roofGuess(kind, style, unit(key, 4));
   const frame = Number(pickWeighted(FRAMES[era] || FRAMES[0], unit(key, 5)));
   const door = DOORS[era] ? Number(pickWeighted(DOORS[era], unit(key, 6))) : null;
-  return {
+  const profile = {
     key, kind, use: useClassOfKind(kind), style, era, region, levels: b.h || 1,
     roof, roofSrc: b.rk ? '3dbag' : roof ? 'stijl' : null, ridgeDir: Number.isFinite(b.rd) ? b.rd : null, pitch: Number.isFinite(b.pt) ? b.pt : null,
-    wall: wall ? wall.k : null, wallHex: wall ? wall.hex : null, wallSrc, brick: wall ? BRICK_CLASSES.has(wall.k) : null,
+    wall: wall ? wall.k : null, wallHex: wall ? wall.hex : null, wallSrc, wallHex2: lm ? lm.hex2 : null, wallConf: lm ? lm.conf : null, landmarkId: lm ? lm.id : null, brick: wall ? BRICK_CLASSES.has(wall.k) : null,
     roofColour, roofHex: rc ? rc.hex : null, flatRoofHex: rc && rc.flat ? rc.flat : null, roofColourSrc: roofSrc,
     frame: known ? frame : null, door,
     rhythm, chimney, dormer, stepped, shopfront, bands,
     monument: !!b.mon,
   };
+  const sv = streetIndex && !lm ? streetViewWall(streetIndex, cx, cy) : null;
+  return sv ? applyStreetViewWall(profile, sv, nearestWall) : profile;
 }
 
 // Compact (1 getal, 32 bit) voor de audit en voor andere squads die het profiel willen loggen of vergelijken: soort (5 bit),

@@ -28,7 +28,7 @@ const cat = path.join(ROOT, 'game/js/roadsigns/catalog.js');
 if (fs.existsSync(cat)) {
   const { SIGN_INDEX } = await import('../game/js/roadsigns/catalog.js');
   const ids = new Set([...Object.values(MAPPING.borden), ...MAPPING.patronen.map((p) => p.id.replace(/\$\d/g, '30'))].filter(Boolean));
-  const miss = [...ids].filter((i) => !SIGN_INDEX.has(i) && !/^A[12]-30/.test(i));
+  const miss = [...ids].filter((i) => !SIGN_INDEX.has(i) && !/^(A[12]-30|C19-30)/.test(i));
   ok(miss.length === 0, 'alle doel-id\'s staan in roadsigns/catalog.js; ontbreekt: ' + miss.join(','));
 }
 

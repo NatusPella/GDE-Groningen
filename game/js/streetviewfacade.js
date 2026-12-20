@@ -1,4 +1,4 @@
-// Gevelkleur per pand uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0; docs/GEVELKLEUR-BRONNEN.md, docs/ECHTE-DATA-STRAATBEELD.md).
+// Gevelkleur per pand uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0; docs/GEVELKLEUR-STRAATBEELD.md, docs/ECHTE-DATA-STRAATBEELD.md).
 // Het spel haalt niets op: game/data/gevelkleuren_straatbeeld.json is bij de ontwikkeling afgeleid (scripts/data/mapillary_gevel.mjs) en bevat
 // per pand alleen de middelpositie (RD), een kleur, het aantal gebruikte beelden en de spreiding. Puur en deterministisch (Samen spelen).
 //
