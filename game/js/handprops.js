@@ -182,7 +182,8 @@ export function earLocal(mesh, ud, side, into) {
   if (i < 0) return false;
   mesh.updateMatrixWorld(true);
   _v.fromBufferAttribute(ud.body.geometry.attributes.position, i);
-  ud.body.applyBoneTransform(i, _v);
+  // een oorpunt met een bot die ontbreekt in het skelet (ander lichaamsmodel) gaf een TypeError in elk beeld (foutdialoog 'Er ging iets mis')
+  try { ud.body.applyBoneTransform(i, _v); } catch (e) { a.iL = a.iR = -1; return false; }
   into[0] = _v.x; into[1] = _v.y; into[2] = _v.z + (side === 'L' ? -0.004 : 0.004);
   return true;
 }
