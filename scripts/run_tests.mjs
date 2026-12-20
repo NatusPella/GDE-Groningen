@@ -101,7 +101,7 @@ export const SLOW = new Set([
 ]);
 // Hoeveel keer de gewone tijdslimiet een test krijgt: 4 voor SLOW, meer voor wie dat gemeten nodig heeft (lane_direction: 9,5 min
 // tegen 8 min bij 4 x 120 s in run_tests; G2, #1460). run_tests en test_all gebruiken allebei deze functie.
-export const SLOW_FACTOR = { 'lane_direction_test.mjs': 8 };
+export const SLOW_FACTOR = { 'lane_direction_test.mjs': 8, 'coop_licht_test.mjs': 8 }; // coop_licht start 113 coop-tests als eigen processen: 486 s lokaal na de grote merge, dus 960 s limiet
 export const slowFactor = (n) => SLOW_FACTOR[n] || (SLOW.has(n) ? 4 : 1);
 // Waar een test op stukloopt als de wereld ontbreekt.
 export const MISSING_DATA = /(ENOENT|Cannot find|no such file|not found)[^\n]*(game[\\/]+world|data[\\/]+cache)|(game[\\/]+world|data[\\/]+cache)[^\n]*(ENOENT|no such file|not found)/i;
