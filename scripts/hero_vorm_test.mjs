@@ -25,11 +25,12 @@ export const HEIGHT_KNOWN = {
   peperbus: { h: 66, reason: 'de slanke torenspits: de 3D BAG meet 56,1 m, de spits zelf valt tussen de punten' },
 };
 
+const STAD3_IDS = new Set((await import('../game/js/landmarks/stad3registry.js')).STAD3_ENTRIES.map((e) => e.id));
 const CX = JSON.parse(fs.readFileSync(new URL('./lib/hero_complex_footprints.json', import.meta.url), 'utf8')).complexes;
 const seen = {};
 const rows = [];
-// de hero-steden (buiten de stad) hebben geen BAG-complex in deze tabel: hun vorm toetst hero_steden_test
-for (const fp of H.F.HERO_FOOTPRINTS.filter((f) => !String(f.entry).startsWith('steden-'))) {
+// stad 3 volgt zijn eigen echte omtrek (docs/LANDMARKS-STAD-3.md); de hero-steden (buiten de stad) hebben geen BAG-complex in deze tabel: hun vorm toetst hero_steden_test
+for (const fp of H.F.HERO_FOOTPRINTS.filter((f) => !String(f.entry).startsWith('steden-') && !STAD3_IDS.has(f.entry))) {
   const entry = H.R.heroEntry(fp.entry);
   seen[fp.entry] = (seen[fp.entry] || 0) + 1;
   const tag = `${fp.entry}${fp.n ? '#' + fp.n : ''}`;

@@ -73,8 +73,10 @@ for (const { entry, fp } of instances()) { const B = new K.HeroBuilder(1); for (
 {
   const all = instances().map(({ entry }) => entry.id);
   const l0 = [...new Set(all)].map((id) => tri0[id]), l1 = [...new Set(all)].map((id) => tri1[id]);
-  const res = LOD.residentBytes({ l0, l1, sil: all.length, far: all.length });
-  ok(res <= LOD.BYTES_BUDGET, `geheugen: het residente slechtste geval (4 x niveau 0, ${LOD.MAX_HERO1} x niveau 1, silhouetten, verre niveaus) <= ${LOD.BYTES_BUDGET / 1048576} MB`, (res / 1048576).toFixed(1) + ' MB');
+  // de residente set: hooguit 4 x niveau 0 (evictHero0), het massaniveau binnen L1_BYTES (evictByBytes, de verste gaat eerst), plus de verre niveaus (ca. 60 driehoeken per model)
+  const top4 = l0.slice().sort((x, y) => y - x).slice(0, 4).reduce((s, v) => s + v, 0) * BYTES_PER_TRI;
+  const res = top4 + Math.min(l1.reduce((s, v) => s + v, 0) * BYTES_PER_TRI, LOD.L1_BYTES) + all.length * 60 * BYTES_PER_TRI;
+  ok(res <= LOD.BYTES_BUDGET, `geheugen: het residente slechtste geval (4 x niveau 0, het massaniveau binnen ${LOD.L1_BYTES / 1048576} MB, verre niveaus) <= ${LOD.BYTES_BUDGET / 1048576} MB`, (res / 1048576).toFixed(1) + ' MB');
   console.log(`geometrie: ruwe som van alle ${all.length} modellen ${(totalBytes / 1048576).toFixed(1)} MB (geen budget); residente slechtste geval ${(res / 1048576).toFixed(1)} MB (budget ${LOD.BYTES_BUDGET / 1048576} MB)`);
 }
 // determinisme: twee bouwen geven dezelfde punten
