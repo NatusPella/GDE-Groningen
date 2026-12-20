@@ -3902,12 +3902,12 @@ export function update3D(dt, world) {
   probe.mark('3d:render:cull');
   // S9c: achter een dekkend laadscherm hoogstens om de COVERED_DRAW_MS een beeld (loadlogic.js coveredDrawDue); ?perfoff=laadbeeld tekent elke frame
   const drawNow = coveredDrawDue({ covered: !perfOff('laadbeeld') && loadScreenOpaque(), sinceDrawMs: performance.now() - lastDrawAt });
+  // #render-stall: de stand vóór de hoofdpas (alleen als er getekend wordt), om na afloop te noteren wat er in dat beeld nieuw bij kwam
+  const ri = renderer.info, rs = drawNow ? { t: performance.now(), g: ri.memory.geometries, x: ri.memory.textures, p: ri.programs ? ri.programs.length : 0, sh: renderer.shadowMap.autoUpdate } : null;
   if (drawNow) {
-    lastDrawAt = performance.now();
-    const tRender = performance.now(), ri = renderer.info, m0 = ri.memory.geometries, x0 = ri.memory.textures, p0 = ri.programs ? ri.programs.length : 0, sh = renderer.shadowMap.autoUpdate;
+    lastDrawAt = rs.t;
     try { postfx.setBloom(bloomOn()); postfx.render(); } finally { restoreCulledActors(); }
-    // #render-stall: een beeld waarin de hoofdpas stilstaat: noteer wat er in dat beeld nieuw bij kwam (geometrieen, texturen, programma's, schaduwpas)
-    { const dr = performance.now() - tRender; if (dr >= 120) hitchlog.note(`hoofdpas geo+${ri.memory.geometries - m0} tex+${ri.memory.textures - x0} prog+${(ri.programs ? ri.programs.length : 0) - p0} schaduw=${sh ? 1 : 0} calls=${ri.render.calls} tri=${ri.render.triangles} geoTot=${ri.memory.geometries} texTot=${ri.memory.textures} q=${compileQueue.size}`, dr); }
+    { const dr = performance.now() - rs.t; if (dr >= 120) hitchlog.note(`hoofdpas geo+${ri.memory.geometries - rs.g} tex+${ri.memory.textures - rs.x} prog+${(ri.programs ? ri.programs.length : 0) - rs.p} schaduw=${rs.sh ? 1 : 0} calls=${ri.render.calls} tri=${ri.render.triangles} geoTot=${ri.memory.geometries} texTot=${ri.memory.textures} q=${compileQueue.size}`, dr); }
   } else { restoreCulledActors(); coveredSkips++; }
   probe.mark('3d:render:hoofdpas+post');
   compilePending();

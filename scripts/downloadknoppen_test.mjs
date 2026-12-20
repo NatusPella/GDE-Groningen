@@ -17,5 +17,8 @@ const kwaad = directeKnoppen(pagina, JSON.stringify({ downloads: { windows: 'htt
 ok(kwaad === pagina, 'links buiten de eigen releases of met aanhalingstekens worden genegeerd');
 ok(fs.readFileSync(new URL('../web/build.mjs', import.meta.url), 'utf8').includes('directeKnoppen(start'), 'de build past ze toe');
 const echt = directeKnoppen(pagina, fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8'));
-ok(href(echt, 'pf-macos').includes('/download/'), 'met het echte update/latest.json krijgt macOS een directe link');
+// Direct de macOS-dmg of de Windows-bestanden: de macOS-bouw komt pas na de lokale release (release_builds), dus het manifest heeft soms nog geen mac-link.
+const echtManifest = JSON.parse(fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8'));
+const echtBlok = echtManifest.downloads.mac ? 'pf-macos' : 'pf-windows';
+ok(href(echt, echtBlok).includes('/download/'), 'met het echte update/latest.json krijgt een platform met een link een directe link');
 console.log(`downloadknoppen_test: ${n} controles in orde`);
