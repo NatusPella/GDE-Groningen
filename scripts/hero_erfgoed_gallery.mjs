@@ -8,6 +8,7 @@ import './node3d.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { buildModel } from './lib/herotest_lib.mjs';
+import { sameGzip } from './lib/gzip_norm.mjs';
 
 const I = await import('../game/js/landmarks/heroerfgoed_index.js');
 const UIT = new URL('../docs/hero-erfgoed.html', import.meta.url);
@@ -144,6 +145,6 @@ function fit() { const w = view.clientWidth, h = view.clientHeight; renderer.set
 addEventListener('resize', fit); fit();
 (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
 </script></body></html>`;
-if (process.argv.includes('--check')) { const cur = fs.existsSync(UIT) ? fs.readFileSync(UIT, 'utf8').replace(/\r\n/g, '\n') : ''; process.exit(cur === html ? 0 : 1); }
+if (process.argv.includes('--check')) { const cur = fs.existsSync(UIT) ? fs.readFileSync(UIT, 'utf8').replace(/\r\n/g, '\n') : ''; process.exit(sameGzip(cur, html) ? 0 : 1); }
 fs.writeFileSync(UIT, html);
 console.log(`docs/hero-erfgoed.html geschreven: ${items.length} gebouwen, ${(html.length / 1048576).toFixed(1)} MB`);
