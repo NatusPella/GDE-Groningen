@@ -78,3 +78,9 @@ GDE_RELEASE_SKIP_GATE=1 npm run release -- minor
 (PowerShell: `$env:GDE_RELEASE_SKIP_GATE='1'; npm run release -- minor`.) `--world` erbij voor een wereldrelease, `--linux` alleen als nodig.
 Zonder noodpad: eerst de rode punten hierboven herstellen, de gate opnieuw draaien (`node scripts/release_gate.mjs --stage=auto --from=v0.70.0`), de reviews laten doen
 op de laatste commit en `node scripts/release_gate.mjs --verify` laten slagen; dan `npm run release -- minor` zonder noodpad.
+
+## Bekende rode punten (integratie-hero, 20-12, na merge van data, hitches2, kleding4, geenkinderen en wereldtests)
+
+- `ongebruikt_audit_test`: `exportsAlleenTests` 8791 tegen baseline 8666 (+125, vooral hero en data). Een export die alleen een test gebruikt kan niet zonder de test te herschrijven; de baseline is bewust niet verhoogd.
+- `modelgaten_test` (131 rijen), `gevelkleur_test` / gevelkleurdekking (70,5% tegen 85%), `hero_provincie_test`, `landmark_kerk_schaal_test`: al rood op de takken zelf.
+- `rules_audit`: nieuwe bestanden met een Nederlandse bestandsnaam (herostations_*, stad3*) onder "belangrijk"; geen blokkerende bevindingen.

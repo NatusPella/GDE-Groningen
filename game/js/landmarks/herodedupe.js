@@ -6,7 +6,7 @@ import { STAD2_SITES } from './herocity2_data.js';
 import { STATION_FOOTPRINTS } from './herostationfootprints.js';
 import { ERFGOED_FOOTPRINTS } from './heroerfgoed_index.js';
 
-export const DEDUPE_R = 15;
+const DEDUPE_R = 15;
 const PUNTEN = [];
 for (const f of HERO_FOOTPRINTS) PUNTEN.push([f.x, f.y]);
 for (const s of Object.values(STAD2_SITES)) { const c = s.c || s.cen; if (c) PUNTEN.push([c[0], c[1]]); }
