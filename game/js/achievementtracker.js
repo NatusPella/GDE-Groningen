@@ -37,6 +37,7 @@ import { probeerIntocht } from './intochten.js';
 import { maakBron } from './gebiedenbronnen.js';
 // #820: het album van de herkenningspunten in de provincie (kerken, molens, borgen en meer).
 import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
+import { HERO_PROV_PUNTEN } from './landmarks/heroprovincie_points.js';
 import { ontdekkingen, albumStand, melding } from './herkenningsalbum.js';
 
 const WIJK_DWELL = 2;
@@ -343,6 +344,12 @@ function trackWorld(dt, w, p, pv) {
       const stand = albumStand(HERKENNINGSPUNTEN, (id) => hasUnique('herkenningspunten', id));
       w.addMessage(melding(punt, stand), 3.5);
       break; // één punt per tik; de volgende volgt vanzelf
+    }
+    // de haven en industrie van de provincie (heroprovincie_points.js): eenmalig een korte melding, per speler, buiten het album
+    for (const punt of ontdekkingen(HERO_PROV_PUNTEN, p.x, p.y, (id) => hasUnique('industriepunten', id), LANDMARK_RADIUS * 2.5)) {
+      if (!recordUnique(w, 'industriepunten', punt.id)) continue;
+      w.addMessage(`Ontdekt: ${punt.naam} (${punt.soort}).`, 3.5);
+      break;
     }
     if (countryWeight(p.x, p.y) > 0.9) unlockAchievement(w, 'ommelanden');
   }

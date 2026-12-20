@@ -70,3 +70,22 @@ export function evictHero0(resident, { max = 4, dropFactor = 2.2 } = {}) {
   for (let i = max; i < keep.length; i++) drop.push(keep[i].id);
   return drop;
 }
+
+// The resident geometry cache (LRU by distance): the total of all hero geometry on the client stays within RESIDENT_BYTES (40 MB, the
+// weak-PC norm of ADR 0079). Level 0 may hold at most L0_BYTES, the mass level L1_BYTES; whatever is over goes, the farthest first, but
+// never what is inside its own range (a mass level inside LOD1_DIST, a hero level inside its radius). list: [{ id, d, bytes, keep }]
+// (keep: the distance up to which it must stay); returns the ids to drop.
+export const RESIDENT_BYTES = 40 * 1024 * 1024;
+export const L0_BYTES = 16 * 1024 * 1024;
+export const L1_BYTES = 12 * 1024 * 1024;
+export function evictByBytes(list, budget) {
+  let total = list.reduce((a, h) => a + h.bytes, 0);
+  const drop = [];
+  for (const h of list.slice().sort((a, b) => b.d - a.d)) {
+    if (total <= budget) break;
+    if (h.d <= h.keep) continue;
+    drop.push(h.id); total -= h.bytes;
+  }
+  return drop;
+}
+

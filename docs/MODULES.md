@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2538 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2547 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -14,7 +14,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | achievements.js | 1050 | Prestaties: declarative list, lifetime stats and the unlock toast. |
 | achievementsmilestones.js | 50 | Mijlpalen per categorie van de prestaties (S12, #1482): de helft en alles van een categorie geven een kledingstuk, voor Tammo en Anita allebei. |
 | achievementsui.js | 411 | Pause-menu view for achievements.js: the Prestaties section. |
-| achievementtracker.js | 547 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
+| achievementtracker.js | 554 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
 | achievementunlock.js | 146 | De prestatie als moment (wens van de eigenaar 21-11): een stempel die inslaat, een icoon dat ploft, titel en beschrijving die gestaffeld komen, een balkje "x... |
 | actionradial.js | 140 | Het acties-wiel van de controller (22-11): de stand en de keuzelogica, puur en zonder DOM (scripts/controller_ingame_test.mjs). |
 | actionradialui.js | 221 | Het acties-wiel op het scherm (22-11): tekent de stand van actionradial.js. |
@@ -1054,17 +1054,26 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarkmaterials.js | 21 | The six shared materials of the landmark models (plain, brick, glass, metal, tile, lit glass): a leaf, so paddepoel3d.js and landmarks3d.js do not import eac... |
 | landmarkmodels.js | 146 | Real (non-procedural) 3D models for specific named landmark buildings, generated externally (Claude Design) from the prompts in docs/3d-model-prompts.md and ... |
 | landmarks/academiegebouw.js | 103 | Academiegebouw (University of Groningen, 1909), on the BAG outline of pand 0014100010960215 (docs/MODELGATEN-19-12.md): the Dutch neo-Renaissance main buildi... |
-| landmarks/deraachurch.js | 53 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets and a slender spire; the nave ... |
+| landmarks/deraachurch.js | 54 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets and a slender spire; the nave ... |
 | landmarks/euroborg.js | 88 | Euroborg (stadium of the football club): one of its four stands per building footprint (the map has four Euroborg buildings). |
 | landmarks/forum.js | 194 | Forum Groningen (Nieuwe Markt, 2019), on its real shape (docs/FORUM-VORM.html, docs/MODELGATEN-19-12.md): the outline is the BAG outline of pand 001410002218... |
-| landmarks/goudkantoor.js | 56 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, two floors of wide mullioned windows with red shutters and a po... |
+| landmarks/goudkantoor.js | 58 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, two floors of wide mullioned windows with red shutters and a po... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
 | landmarks/herofootprints.js | 29 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
-| landmarks/herolayer3d.js | 202 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolayer3d.js | 212 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolod.js | 92 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herooutline.js | 324 | Hero-landmarks on their real outline (docs/MODELGATEN-19-12.md): the tools for a model that follows the BAG outline of its pand (herooutlines.js) instead of ... |
 | landmarks/herooutlines.js | 18 | Hero-landmarks on their real outline: the BAG outline (OSM ref:bag) of each pand in the local frame of its footprint (x along the long axis, z across; herola... |
+| landmarks/heroprovincie_hal.js | 410 | Hero-landmarks provincie: the building families on a true outline (docs/LANDMARKS-HERO-PROVINCIE.md): power and boiler halls, gas units, data centres, factor... |
+| landmarks/heroprovincie_kit.js | 181 | Hero-landmarks provincie: helpers for the industrial families (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_layer3d.js | 81 | Hero-landmarks provincie, the scene side (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_looks.js | 30 | Hero-landmarks provincie: wat het echte gebouw eruit ziet, als gegevens (docs/LANDMARKS-HERO-PROVINCIE.md, "Mapillary"). |
+| landmarks/heroprovincie_mast.js | 84 | Hero-landmarks provincie: transmitter masts and harbour lights (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_points.js | 13 | Hero-landmarks provincie: de ontdekpunten (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_registry.js | 50 | Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_rond.js | 231 | Hero-landmarks provincie: the round families (docs/LANDMARKS-HERO-PROVINCIE.md): storage tank, silo, chimney stack, water tower. |
+| landmarks/heroprovincie_sites.js | 570 | Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en 3D BAG (CC BY, hoogtes); ... |
 | landmarks/heroregistry.js | 87 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 81 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 99 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
@@ -1752,7 +1761,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 144 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4451 | - |
+| scene3d.js | 4452 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |

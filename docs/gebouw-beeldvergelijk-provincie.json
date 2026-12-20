@@ -1,0 +1,3683 @@
+{
+ "eemshaven-ketelhuis-oost": {
+  "naam": "Ketelhuis Eemshaven Oost",
+  "fam": "powerhall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-turbinehal-oost": {
+  "naam": "Turbinehal Eemshaven Oost",
+  "fam": "powerhall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-schoorsteen-oost": {
+  "naam": "Schoorsteen Eemshaven Oost",
+  "fam": "stack",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-kolenketel": {
+  "naam": "Ketelgebouw Eemshaven Noord",
+  "fam": "boilerhouse",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-gasunit-1": {
+  "naam": "Gasunit Noordkust 1",
+  "fam": "ccgt",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-gasunit-2": {
+  "naam": "Gasunit Noordkust 2",
+  "fam": "ccgt",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-gasunit-3": {
+  "naam": "Gasunit Noordkust 3",
+  "fam": "ccgt",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-1": {
+  "naam": "Tank Eemshaven 1",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-2": {
+  "naam": "Tank Eemshaven 2",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-3": {
+  "naam": "Tank Eemshaven 3",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-4": {
+  "naam": "Tank Eemshaven 4",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-5": {
+  "naam": "Tank Eemshaven 5",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-6": {
+  "naam": "Tank Eemshaven 6",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-7": {
+  "naam": "Tank Eemshaven 7",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-8": {
+  "naam": "Tank Eemshaven 8",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-9": {
+  "naam": "Tank Eemshaven 9",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-10": {
+  "naam": "Tank Eemshaven 10",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-tank-11": {
+  "naam": "Tank Eemshaven 11",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-datacenter-a": {
+  "naam": "Datacenter Eemshaven A",
+  "fam": "datacenter",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-datacenter-b": {
+  "naam": "Datacenter Eemshaven B",
+  "fam": "datacenter",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-datacenter-c": {
+  "naam": "Datacenter Eemshaven C",
+  "fam": "datacenter",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-datacenter-d": {
+  "naam": "Datacenter Eemshaven D",
+  "fam": "datacenter",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-datacenter-e": {
+  "naam": "Datacenter Eemshaven E",
+  "fam": "datacenter",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "eemshaven-opslag-hoog": {
+  "naam": "Opslaghal Eemshaven",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "delfzijl-procestoren-1": {
+  "naam": "Proceshal Chemiepark 1",
+  "fam": "tower",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "delfzijl-procestoren-2": {
+  "naam": "Proceshal Chemiepark 2",
+  "fam": "tower",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "delfzijl-schoorsteen": {
+  "naam": "Schoorsteen Afvalcentrale Delfzijl",
+  "fam": "stack",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "delfzijl-fabriekshal": {
+  "naam": "Fabriekshal Chemiepark",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hoogkerk-silo-1": {
+  "naam": "Suikersilo 1",
+  "fam": "silo",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hoogkerk-silo-2": {
+  "naam": "Suikersilo 2",
+  "fam": "silo",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hoogkerk-silo-3": {
+  "naam": "Suikersilo 3",
+  "fam": "silo",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hoogkerk-silo-4": {
+  "naam": "Suikersilo 4",
+  "fam": "silo",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hoogkerk-fabriekshal": {
+  "naam": "Fabriekshal Hoogkerk",
+  "fam": "hall",
+  "status": "verdacht",
+  "score": 0.38911205387095843,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "groningen-watertoren-noord": {
+  "naam": "Watertoren Noord",
+  "fam": "watertower",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "groningen-watertoren-oost": {
+  "naam": "Watertoren Oost",
+  "fam": "watertower",
+  "status": "ok",
+  "score": 0.5100760029695147,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-visafslag": {
+  "naam": "Visafslag Lauwersoog",
+  "fam": "visafslag",
+  "status": "ok",
+  "score": 0.5707617200448408,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-waddencentrum": {
+  "naam": "Waddencentrum Lauwersoog",
+  "fam": "expo",
+  "status": "ok",
+  "score": 0.5584265848301044,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "gemaal-rozema": {
+  "naam": "Gemaal Rozema",
+  "fam": "gemaal",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-stad-en-lande": {
+  "naam": "Gemaal Stad en Lande",
+  "fam": "gemaal",
+  "status": "ok",
+  "score": 0.5368791274635624,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "gemaal-duurswold": {
+  "naam": "Gemaal Duurswold",
+  "fam": "gemaal",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-waterwolf": {
+  "naam": "Gemaal De Waterwolf",
+  "fam": "gemaal",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "oostwold-hangar-1": {
+  "naam": "Hangar Oostwold 1",
+  "fam": "hangar",
+  "status": "ok",
+  "score": 0.5674563294347164,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "oostwold-hangar-2": {
+  "naam": "Hangar Oostwold 2",
+  "fam": "hangar",
+  "status": "ok",
+  "score": 0.6009411660530773,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "pieterburen-opvang-hoofd": {
+  "naam": "Zeehondenopvang Pieterburen (hoofdgebouw)",
+  "fam": "expo",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "pieterburen-opvang-vleugel": {
+  "naam": "Zeehondenopvang Pieterburen (vleugel)",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "noordpolderzijl-zijlhuis": {
+  "naam": "Zijlhuis Noordpolderzijl",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.44921747653824556,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "noordpolderzijl-paviljoen": {
+  "naam": "Paviljoen Noordpolderzijl",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.562507216529357,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "noordpolderzijl-schuur": {
+  "naam": "Zijlgebouw Noordpolderzijl",
+  "fam": "gemaal",
+  "status": "verdacht",
+  "score": 0.517205036945293,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "termunterzijl-huis-1": {
+  "naam": "Havenhuis Termunterzijl 1",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.47769722164,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "termunterzijl-huis-2": {
+  "naam": "Havenhuis Termunterzijl 2",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.39202248663866507,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "zoutkamp-sloepenloods": {
+  "naam": "Sloepenloods Zoutkamp",
+  "fam": "hall",
+  "status": "verdacht",
+  "score": 0.36244105423165807,
+  "verdacht": [
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "zoutkamp-haven-1": {
+  "naam": "Havenloods Zoutkamp 1",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.5294739493655042,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "zoutkamp-haven-2": {
+  "naam": "Havenloods Zoutkamp 2",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.5027356575831666,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "zoutkamp-haven-3": {
+  "naam": "Havenloods Zoutkamp 3",
+  "fam": "hall",
+  "status": "verdacht",
+  "score": 0.43767104416826724,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-havenkantoor": {
+  "naam": "Havenkantoor Lauwersoog",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.4289680654423956,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-loods-1": {
+  "naam": "Havenloods Lauwersoog 1",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.679579061840274,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-loods-2": {
+  "naam": "Havenloods Lauwersoog 2",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.7321664096526754,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-loods-3": {
+  "naam": "Havenloods Lauwersoog 3",
+  "fam": "hall",
+  "status": "verdacht",
+  "score": 0.4260855184558463,
+  "verdacht": [
+   "ritme te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-loods-4": {
+  "naam": "Havenloods Lauwersoog 4",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.4998656588962565,
+  "verdacht": [
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "lauwersoog-loods-5": {
+  "naam": "Havenloods Lauwersoog 5",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.6863179185478887,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-268460929": {
+  "naam": "Sluiswachtershuis 76198999",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.5323998708498721,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-268461978": {
+  "naam": "Sluiswachtershuis 28506453",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-269643770": {
+  "naam": "Sluiswachtershuis 65875508",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.3371538970401004,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-276409689": {
+  "naam": "Sluiswachtershuis 13468129",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.49022703140889823,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-278972960": {
+  "naam": "Sluiswachtershuis 76202990",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.5447891035489967,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-273018321": {
+  "naam": "Sluiswachtershuis 72938151",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.5641196344332903,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-278587640": {
+  "naam": "Sluiswachtershuis 20133977",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.4963920291707328,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-295852256": {
+  "naam": "Sluiswachtershuis 14775783",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-280201857": {
+  "naam": "Sluiswachtershuis 30823143",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-278945918": {
+  "naam": "Sluiswachtershuis 9168431",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-499820609": {
+  "naam": "Sluiswachtershuis 69567850",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.47711655400852887,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-280317276": {
+  "naam": "Sluiswachtershuis 14586818",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.21125015260190977,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-280530807": {
+  "naam": "Sluiswachtershuis 14580188",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-280529123": {
+  "naam": "Sluiswachtershuis 7720206",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.580762739150521,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-281003269": {
+  "naam": "Sluiswachtershuis 7720200",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286548678": {
+  "naam": "Sluiswachtershuis 14999515",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.5342616019505392,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286550459": {
+  "naam": "Sluiswachtershuis 14570253",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.37141635026089764,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-192167474": {
+  "naam": "Sluiswachtershuis 92167477",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-285650234": {
+  "naam": "Sluiswachtershuis 14999467",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.25219263248477747,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-285668759": {
+  "naam": "Sluiswachtershuis 43838652",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286569809": {
+  "naam": "Sluiswachtershuis 14564477",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.292407274433688,
+  "verdacht": [
+   "silhouet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286623984": {
+  "naam": "Sluiswachtershuis 14558245",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.3283544460758783,
+  "verdacht": [
+   "ritme te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286676626": {
+  "naam": "Sluiswachtershuis 14556478",
+  "fam": "huis",
+  "status": "ok",
+  "score": 0.5176567766775786,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-285690619": {
+  "naam": "Sluiswachtershuis 22452993",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286129962": {
+  "naam": "Sluiswachtershuis 14999431",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.24082292175209952,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286779437": {
+  "naam": "Sluiswachtershuis 14547297",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286793308": {
+  "naam": "Sluiswachtershuis 14521580",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286795652": {
+  "naam": "Sluiswachtershuis 14999391",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286772283": {
+  "naam": "Sluiswachtershuis 7714175",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-286772859": {
+  "naam": "Sluiswachtershuis 7713935",
+  "fam": "huis",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n1865501595": {
+  "naam": "Zendmast Groningen 132 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599551345": {
+  "naam": "Zendmast Groningen 103 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5882934086564017,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599548334": {
+  "naam": "Zendmast Groningen 66 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n2388554201": {
+  "naam": "Zendmast Groningen 66 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n6054923795": {
+  "naam": "Zendmast Groningen 52 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6980792071810417,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599535825": {
+  "naam": "Zendmast Groningen 50 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599540532": {
+  "naam": "Zendmast Groningen 50 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6870010314398821,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558641": {
+  "naam": "Zendmast Groningen 49 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.46536547896550085,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599511783": {
+  "naam": "Zendmast Groningen 48 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599522779": {
+  "naam": "Zendmast Groningen 48 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599623578": {
+  "naam": "Zendmast Groningen 46 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558474": {
+  "naam": "Zendmast Groningen 44 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6102998670215882,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599559115": {
+  "naam": "Zendmast Hoogkerk 44 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.7090961628733136,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599519647": {
+  "naam": "Zendmast Groningen 43 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558482": {
+  "naam": "Zendmast Groningen 43 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.541412417008164,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599649910": {
+  "naam": "Zendmast Groningen 43 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5500266539390053,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599559039": {
+  "naam": "Zendmast Groningen 42 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5877082497056701,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622591": {
+  "naam": "Zendmast Groningen 42 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599624511": {
+  "naam": "Zendmast Groningen 42 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6319953918662399,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599517310": {
+  "naam": "Zendmast Groningen 41 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599527823": {
+  "naam": "Zendmast Groningen 41 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558232": {
+  "naam": "Zendmast Groningen 41 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5867199022596917,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558245": {
+  "naam": "Zendmast Groningen 41 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6275207372027514,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599583541": {
+  "naam": "Zendmast Groningen 41 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6411096745237708,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622907": {
+  "naam": "Zendmast Groningen 41 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5346143206726874,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509821": {
+  "naam": "Zendmast Groningen 40 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599511782": {
+  "naam": "Zendmast Groningen 40 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599517259": {
+  "naam": "Zendmast Zoutkamp 40 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599559054": {
+  "naam": "Zendmast Groningen 40 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5767111101218028,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599559060": {
+  "naam": "Zendmast Groningen 40 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5456421747414694,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599522784": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599534271": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558849": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5826694206014982,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599583533": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.43604829259394445,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599583875": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5955306684720248,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599621307": {
+  "naam": "Zendmast Delfzijl 39 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.46638995761860813,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599630902": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599658232": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6708238501363957,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n1578825656": {
+  "naam": "Zendmast Groningen 39 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599510299": {
+  "naam": "Zendmast Groningen 38 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.4120696514117103,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599512699": {
+  "naam": "Zendmast Groningen 38 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599517982": {
+  "naam": "Zendmast Groningen 38 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599573773": {
+  "naam": "Zendmast Groningen 38 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599642594": {
+  "naam": "Zendmast Groningen 38 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509882": {
+  "naam": "Zendmast Groningen 37 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.46911076387126865,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509943": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599544456": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599548332": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558701": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.571082759569862,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558848": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.549660487644214,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558864": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599573767": {
+  "naam": "Zendmast Delfzijl 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599621270": {
+  "naam": "Zendmast Delfzijl 36 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5398007890248905,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599621294": {
+  "naam": "Zendmast Delfzijl 36 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5810502492696168,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599623660": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599630864": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599639152": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599649912": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5768246648912618,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599656878": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599661146": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5742242410643247,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n11407298449": {
+  "naam": "Zendmast Groningen 36 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599505119": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599508607": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509835": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6253328199903169,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599517275": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599519631": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599520506": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599522781": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6152701607398543,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599522788": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599527644": {
+  "naam": "Zendmast Oldambt 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599527645": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5643216491966316,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599527646": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599527652": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599541316": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6852946062793106,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599541678": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599548255": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558415": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5614461271316138,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558857": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6724424333230278,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558875": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558964": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6565071246073586,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599559058": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5526740230187509,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599561912": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.4754186319299793,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599568467": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599575023": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.543861422969235,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599575079": {
+  "naam": "Zendmast Lauwersoog 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5740444474626155,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599583543": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599586645": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599617622": {
+  "naam": "Zendmast Delfzijl 35 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622962": {
+  "naam": "Zendmast Groningen 35 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.599986239313458,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599535827": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599557906": {
+  "naam": "Zendmast Hoogkerk 34 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558105": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5650442417768368,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558146": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5889055507363179,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558168": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558690": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6750281521106901,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558859": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.6119005671385951,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622951": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622952": {
+  "naam": "Zendmast Groningen 34 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509896": {
+  "naam": "Zendmast Groningen 33 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5265461301889505,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558266": {
+  "naam": "Zendmast Groningen 33 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.3696243254915041,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558718": {
+  "naam": "Zendmast Groningen 33 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5991158417167854,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622950": {
+  "naam": "Zendmast Groningen 33 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5183495799316538,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599625375": {
+  "naam": "Zendmast Groningen 33 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.49002569874704033,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n6055677406": {
+  "naam": "Zendmast Groningen 32.5 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599507262": {
+  "naam": "Zendmast Groningen 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509913": {
+  "naam": "Zendmast Groningen 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599520392": {
+  "naam": "Zendmast Groningen 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599537646": {
+  "naam": "Zendmast Groningen 32 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.7010035612525783,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599544424": {
+  "naam": "Zendmast Groningen 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599551329": {
+  "naam": "Zendmast Hoogkerk 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558689": {
+  "naam": "Zendmast Groningen 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599568463": {
+  "naam": "Zendmast Groningen 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622909": {
+  "naam": "Zendmast Hoogkerk 32 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599505126": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599515898": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599515900": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599551352": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.4355854488949376,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558242": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558382": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6750914448382959,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558676": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5356729495540655,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599568468": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6266338161309648,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599579581": {
+  "naam": "Zendmast Groningen 31 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509644": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5784851996474766,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599519630": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.5282271748829717,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599539639": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599548336": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6217220304157,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599557925": {
+  "naam": "Zendmast Hoogkerk 30 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558214": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558697": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558845": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.3948733497915025,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599646795": {
+  "naam": "Zendmast Groningen 30 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599551331": {
+  "naam": "Zendmast Hoogkerk 29 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558247": {
+  "naam": "Zendmast Groningen 29 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5627101178104812,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558911": {
+  "naam": "Zendmast Groningen 29 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599573794": {
+  "naam": "Zendmast Groningen 29 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509958": {
+  "naam": "Zendmast Groningen 28 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599536590": {
+  "naam": "Zendmast Groningen 28 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6162013503225265,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558243": {
+  "naam": "Zendmast Groningen 28 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558552": {
+  "naam": "Zendmast Groningen 28 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599560367": {
+  "naam": "Zendmast Groningen 28 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5502337944081291,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599561921": {
+  "naam": "Zendmast Delfzijl 28 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6781996547009234,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599582466": {
+  "naam": "Zendmast Groningen 28 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599505116": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.45162409330559533,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599505118": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.7265937028044129,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599511940": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599512590": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.7013430525387108,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599515896": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599517284": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5214599066271651,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558249": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558807": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6202258939014992,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558878": {
+  "naam": "Zendmast Groningen 27 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599505120": {
+  "naam": "Zendmast Groningen 26 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509708": {
+  "naam": "Zendmast Groningen 26 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509771": {
+  "naam": "Zendmast Groningen 26 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599625489": {
+  "naam": "Zendmast Groningen 26 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6399549926176569,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n1015669076": {
+  "naam": "Zendmast Groningen 26 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.3866210478746081,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509628": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5588536701600344,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599509676": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599515892": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.4849853908584863,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599527650": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599539638": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599541670": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599551358": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599568531": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.40177879322964183,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599586644": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622432": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6146607944060826,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599622613": {
+  "naam": "Zendmast Groningen 25 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.5907609477200816,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599539912": {
+  "naam": "Zendmast Groningen 24 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599548325": {
+  "naam": "Zendmast Groningen 24 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599551356": {
+  "naam": "Zendmast Groningen 24 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.4388979616929918,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599617086": {
+  "naam": "Zendmast Lauwersoog 24 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599623692": {
+  "naam": "Zendmast Groningen 24 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599658287": {
+  "naam": "Zendmast Groningen 24 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599662649": {
+  "naam": "Zendmast Groningen 24 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6748877196747554,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "mast-n599517277": {
+  "naam": "Zendmast Groningen 23 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558280": {
+  "naam": "Zendmast Groningen 23 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.4715439150156254,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558780": {
+  "naam": "Zendmast Groningen 22 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558843": {
+  "naam": "Zendmast Groningen 22 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.48451249518842077,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599512205": {
+  "naam": "Zendmast Groningen 21 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599519629": {
+  "naam": "Zendmast Groningen 21 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599551350": {
+  "naam": "Zendmast Groningen 21 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558719": {
+  "naam": "Zendmast Groningen 21 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6026503138436246,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599539725": {
+  "naam": "Zendmast Hoogkerk 20 m",
+  "fam": "mast",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558716": {
+  "naam": "Zendmast Groningen 20 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.4689033447459247,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558789": {
+  "naam": "Zendmast Groningen 20 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.764056983343168,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558790": {
+  "naam": "Zendmast Groningen 20 m",
+  "fam": "mast",
+  "status": "verdacht",
+  "score": 0.383580441502994,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "mast-n599558871": {
+  "naam": "Zendmast Groningen 20 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6447347897144358,
+  "verdacht": [],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "mast-n599573765": {
+  "naam": "Zendmast Delfzijl 20 m",
+  "fam": "mast",
+  "status": "ok",
+  "score": 0.6799834540054537,
+  "verdacht": [],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "baken-n1922486241": {
+  "naam": "Havenlicht Eemshaven",
+  "fam": "baken",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-47459311": {
+  "naam": "Tank Groningen 311",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-47464208": {
+  "naam": "Tank Groningen 208",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "silo-270382866": {
+  "naam": "Silo Groningen 866",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278845030": {
+  "naam": "Tank Groningen 30",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-499261828": {
+  "naam": "Tank Groningen 828",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1424420983": {
+  "naam": "Tank Groningen 983",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-268584190": {
+  "naam": "Tank Hoogkerk 190",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-268584191": {
+  "naam": "Tank Hoogkerk 191",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1072319978": {
+  "naam": "Tank Hoogkerk 978",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-661437295": {
+  "naam": "Tank Groningen 295",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1127971567": {
+  "naam": "Tank Groningen 567",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278873869": {
+  "naam": "Tank Groningen 869",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278861726": {
+  "naam": "Tank Hoogkerk 726",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-279031818": {
+  "naam": "Tank Groningen 818",
+  "fam": "tank",
+  "status": "ok",
+  "score": 0.45429953944670964,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "tank-279031942": {
+  "naam": "Tank Groningen 942",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-279031946": {
+  "naam": "Tank Groningen 946",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-491723749": {
+  "naam": "Tank Groningen 749",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278972407": {
+  "naam": "Tank Groningen 407",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278972412": {
+  "naam": "Tank Groningen 412",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-657419847": {
+  "naam": "Tank Groningen 847",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-272895954": {
+  "naam": "Gemaal H.D. Louwes",
+  "fam": "gemaal",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1128282386": {
+  "naam": "Tank Zoutkamp 386",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-279032471": {
+  "naam": "Tank Groningen 471",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-279007139": {
+  "naam": "Tank Groningen 139",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-520848994": {
+  "naam": "Tank Groningen 994",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-520848996": {
+  "naam": "Tank Groningen 996",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1118600847": {
+  "naam": "Tank Groningen 847",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-270068946": {
+  "naam": "Rioolgemaal",
+  "fam": "gemaal",
+  "status": "verdacht",
+  "score": 0.48948054364899446,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "gemaal-278492886": {
+  "naam": "Gemaal Den Deel",
+  "fam": "gemaal",
+  "status": "verdacht",
+  "score": 0.3167398480798686,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "tank-278503265": {
+  "naam": "Tank Groningen 265",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-499027233": {
+  "naam": "Gemaal Usquert",
+  "fam": "gemaal",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-497831539": {
+  "naam": "Tank Groningen 539",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1376483642": {
+  "naam": "Tank Groningen 642",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278526480": {
+  "naam": "Tank Groningen 480",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-497130696": {
+  "naam": "Tank Groningen 696",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-499238744": {
+  "naam": "Tank Groningen 744",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-280191237": {
+  "naam": "Gemaal Woudbloem",
+  "fam": "gemaal",
+  "status": "ok",
+  "score": 0.5685557219808492,
+  "verdacht": [
+   "palet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "tank-295718158": {
+  "naam": "Tank Groningen 158",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1067940275": {
+  "naam": "Tank Groningen 275",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1283751012": {
+  "naam": "Tank Groningen 12",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-279350408": {
+  "naam": "Tank Groningen 408",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-279350409": {
+  "naam": "Tank Groningen 409",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-496934202": {
+  "naam": "Tank Groningen 202",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-553585082": {
+  "naam": "Tank Groningen 82",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278901607": {
+  "naam": "Tank Delfzijl 607",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278902139": {
+  "naam": "Tank Delfzijl 139",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278902140": {
+  "naam": "Tank Delfzijl 140",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278902228": {
+  "naam": "Tank Delfzijl 228",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904291": {
+  "naam": "Tank Delfzijl 291",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904292": {
+  "naam": "Tank Delfzijl 292",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904294": {
+  "naam": "Tank Delfzijl 294",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904297": {
+  "naam": "Tank Delfzijl 297",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904298": {
+  "naam": "Tank Delfzijl 298",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904302": {
+  "naam": "Tank Delfzijl 302",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904304": {
+  "naam": "Tank Delfzijl 304",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904965": {
+  "naam": "Tank Delfzijl 965",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-278904966": {
+  "naam": "Tank Delfzijl 966",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "silo-49817903": {
+  "naam": "Silo Oldambt 903",
+  "fam": "tank",
+  "status": "ok",
+  "score": 0.5552688923012548,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "tank-288012190": {
+  "naam": "Tank Groningen 190",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-280347826": {
+  "naam": "Tank Groningen 826",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-285675296": {
+  "naam": "Tank Groningen 296",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286373487": {
+  "naam": "Tank Groningen 487",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286380601": {
+  "naam": "Tank Groningen 601",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286549007": {
+  "naam": "Tank Groningen 7",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286549008": {
+  "naam": "Tank Groningen 8",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286549009": {
+  "naam": "Tank Groningen 9",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-53938141": {
+  "naam": "Tank Groningen 141",
+  "fam": "tank",
+  "status": "ok",
+  "score": 0.46415668127380066,
+  "verdacht": [
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "silo-286622760": {
+  "naam": "Silo Groningen 760",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-610327126": {
+  "naam": "Gemaal Mr. V.M. Vennix",
+  "fam": "gemaal",
+  "status": "verdacht",
+  "score": 0.38041704605414356,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "tank-49821282": {
+  "naam": "Tank Oldambt 282",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-49822807": {
+  "naam": "Tank Oldambt 807",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-190329874": {
+  "naam": "Tank Groningen 874",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-1278066087": {
+  "naam": "Tank Oldambt 87",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-496606903": {
+  "naam": "Tank Groningen 903",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286756953": {
+  "naam": "Tank Groningen 953",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286757581": {
+  "naam": "Tank Groningen 581",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286756977": {
+  "naam": "Tank Groningen 977",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286756982": {
+  "naam": "Tank Groningen 982",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286772475": {
+  "naam": "Tank Groningen 475",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-495471871": {
+  "naam": "Tank Groningen 871",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-495497000": {
+  "naam": "Tank Groningen 0",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286775655": {
+  "naam": "Tank Groningen 655",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "gemaal-286779055": {
+  "naam": "Aanvoergemaal Ter Apelkanaal",
+  "fam": "gemaal",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286792106": {
+  "naam": "Tank Groningen 106",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-871891896": {
+  "naam": "Tank Groningen 896",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "silo-496412413": {
+  "naam": "Silo Groningen 413",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-286105060": {
+  "naam": "Tank Groningen 60",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-495419046": {
+  "naam": "Tank Groningen 46",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-495419052": {
+  "naam": "Tank Groningen 52",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "tank-495419069": {
+  "naam": "Tank Groningen 69",
+  "fam": "tank",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-267631980": {
+  "naam": "Industriehal Eemshaven 980",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.6442873818180263,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "hal-267632166": {
+  "naam": "Industriehal Eemshaven 166",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-267631997": {
+  "naam": "Industriehal Eemshaven 997",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278901874": {
+  "naam": "Industriehal Delfzijl 874",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278874983": {
+  "naam": "Industriehal Delfzijl 983",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.5436326631576777,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "hal-278901946": {
+  "naam": "Industriehal Delfzijl 946",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278874985": {
+  "naam": "Industriehal Delfzijl 985",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278874987": {
+  "naam": "Industriehal Delfzijl 987",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.6090354323655981,
+  "verdacht": [],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "hal-278903562": {
+  "naam": "Industriehal Delfzijl 562",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278904558": {
+  "naam": "Industriehal Delfzijl 558",
+  "fam": "hall",
+  "status": "verdacht",
+  "score": 0.32409395585531026,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "hal-278874994": {
+  "naam": "Industriehal Delfzijl 994",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-48355099": {
+  "naam": "Industriehal Delfzijl 99",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278903686": {
+  "naam": "Industriehal Delfzijl 686",
+  "fam": "hall",
+  "status": "verdacht",
+  "score": 0.3209511680022487,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "hal-268594000": {
+  "naam": "Industriehal Hoogkerk 0",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-47456496": {
+  "naam": "Industriehal Hoogkerk 496",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-268584175": {
+  "naam": "Industriehal Hoogkerk 175",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.530987403659072,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ },
+ "hal-47350102": {
+  "naam": "Industriehal Zoutkamp 102",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278889318": {
+  "naam": "Industriehal Delfzijl 318",
+  "fam": "hall",
+  "status": "ok",
+  "score": 0.5913262437845558,
+  "verdacht": [
+   "ritme te anders"
+  ],
+  "beelden": 1,
+  "datum": "2026-12-19"
+ },
+ "hal-278883537": {
+  "naam": "Industriehal Delfzijl 537",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "hal-278883434": {
+  "naam": "Industriehal Delfzijl 434",
+  "fam": "hall",
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "datum": "2026-12-19"
+ },
+ "termunterzijl-huis-3": {
+  "naam": "Havenhuis Termunterzijl 3",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.3188978061941299,
+  "verdacht": [
+   "palet te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 3,
+  "datum": "2026-12-19"
+ },
+ "sluiswachter-273539711": {
+  "naam": "Sluiswachtershuis 96655078",
+  "fam": "huis",
+  "status": "verdacht",
+  "score": 0.26775022642833257,
+  "verdacht": [
+   "palet te anders",
+   "ritme te anders",
+   "silhouet te anders"
+  ],
+  "beelden": 2,
+  "datum": "2026-12-19"
+ }
+}
