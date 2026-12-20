@@ -218,3 +218,28 @@ Open na de vierde ronde:
 - `import_check`: zes ontbrekende imports in `scripts/data/mapillary_*.mjs` (horen bij `d-mapillary`, niet gemerged).
 - `rules_audit` meldt nog zeven keer "belangrijk": Nederlandse namen van nieuwe bestanden (`haarkleur`, `leeftijd`, `leeftijdkleding`, `leeftijdverdeling`, `pedleeftijd`; ADR 0027) en twee valse treffers op `ell` in `kledingvolume.js`.
 - `world_tiles_test` en `gebouwlod_test` hebben de lokale wereldgegevens nodig (`data/cache/province`, een gebouwde wereld) en zijn hier niet gedraaid. Niet getest: geen Electron, geen beeld.
+
+## Vijfde merge-ronde: hero (integratie-hero, vanaf 3fcaa86d3, 20-12)
+
+Volgorde, `--no-ff`: heroherstel, herovergelijk, hero-provincie, hero-erfgoed, hero-steden, hero-stad2, stations, landmarks3, top5000.
+
+**Besluiten bij de conflicten**
+- heroherstel en herovergelijk pasten dezelfde zeven landmarkmodellen aan. Basis is de BAG-omtrek (heroherstel, 3D BAG-hoogtes); uit herovergelijk zijn de kleuren overgenomen (Der Aa-kerk oker, museumtrommel zilver, Korenbeurs baksteen, Stadsschouwburg roze, Goudkantoor luiken). `hero_vergelijk_test` volgt de 3D BAG-hoogtes (Martinikerk 36,2 m, Stadhuis 26,9 m); de Peperbus houdt zijn ronde toren (uitstulping in de omtrek). Niet overgenomen uit herovergelijk: de vierkante Peperbus-toren, de puntgevels van de Martinikerk, het middenpaviljoen van de Stadsschouwburg (vormen die op de BAG-omtrek niet passen).
+- Twee JPEG-lezers met dezelfde bestandsnaam: `scripts/lib/jpeg_decode.mjs` (luchtfoto) en `scripts/lib/jpeg_decode_beeld.mjs` (beeldvergelijking, andere API). `png_write.mjs` kreeg `drawNumber` erbij.
+- Heroregister: stad 3 (`heroEntryByPlace`, `alt`-sleutels), hero-steden, stad 2, stations en erfgoed staan naast elkaar in `heroregistry.js`; volgorde in `heroEntryFor`: steden, stad 2, stations, naamloos erfgoed, stad 3 op plek, dan op naam.
+- Geheugen: een harde grens van 40 MB resident via de bouwcache (`evictByBytes`: niveau 0 binnen 16 MB, massa binnen 12 MB, daarna alles binnen `RESIDENT_BYTES`), niet per cluster; `nearestHero1` en `residentBytes` van stad 3 zijn niet overgenomen. `docs/LANDMARKS-GEHEUGEN.md`, ADR 0077 en `hero_geheugen_test` volgen dat (simulatie van 700 modellen: 23,5 MB).
+- Dubbele dekking: `hero_dubbel_test` (gebouwregister, snapshot) blijft; `hero_dubbel_stad2_test` (stad 2) en `hero_dubbel_live_test` (alle levende hero-lijsten, 1.292 modellen) zijn erbij. De live-test vond 20 dubbele plekken, allemaal provinciesites naast een hero van een andere groep: `herodedupe.js` laat die weg (`PROV_SITES_ACTIEF`). Top 5000 slaat panden met `b.model` over (gameplay wint).
+- Tool-only lijsten uit `game/js/landmarks/` (erfgoed- en stationslijsten, stationborden) staan nu in `scripts/hero/`; het vertrekbord is nog niet in het spel gekoppeld (wacht op `echtedienst.js`).
+- `text_audit_allow.json`: KPN Borg (zoeksleutel van een kaartnaam), Willem Lodewijk en drie kerknamen, elk met reden. Thuispaden uit zes scripts gehaald.
+- ADR-nummers: geen nieuwe ADR in deze ronde (0077 aangevuld), geen dubbelen.
+- House of Groningen en TKP niet dubbel gebouwd: gameplay wint van hero (zie `hero_dubbel_test`).
+
+**Nog rood of niet gedaan (eerlijk)**
+- `ongebruikt_audit_test`: `exportsAlleenTests` 8.749 tegen baseline 8.666 (+83, 91 nieuwe exports die alleen tests gebruiken in o.a. top5000.js, herocity2_kit.js, stad3kit.js, facadecolour.js, churchplan.js); de baseline is niet verhoogd. Oplossing: per module de test via een andere weg laten lezen of de export weghalen.
+- `modelgaten_test`: 131 van 765 rijen (vooral hero-steden en drie stad-3-modellen) onder 99% zijkantdekking of met zwevende delen; oorzaak niet gevonden (geen naad: een zijwaarts verschoven straal verandert niets).
+- `gevelkleur_test`: dekking 70,5% tegen 85% (zelfde gegevens als op v077-x-top5000: de rode toets komt van de tak zelf).
+- `hero_provincie_test`: tabel klopt niet met kaartdata (GEEN HOOGTE sluiswachter-817652802), data-afhankelijk.
+- `landmark_kerk_schaal_test`: faalt ook op de basis 3fcaa86d3 (enorme omtrek 400x300).
+- `rules_audit`: 10 belangrijke bevindingen (Nederlandse bestandsnaam: herostations_*, stad3*); niet hernoemd.
+- `monumentzone_test` is groen mét wereld (264 controles, GAME_WORLD=integratie-0.75); zonder wereld wordt de tegeldeel overgeslagen.
+- Niets in Electron bekeken (residentMB, GPU, beeld): "nog niet bekeken".
