@@ -23,7 +23,7 @@ export const PARKEER_TEKST = {
   gratis: () => 'Parkeerpaal: nu is parkeren hier gratis.',
   max: () => 'Parkeerpaal: je staat al betaald tot de maximale parkeertijd.',
   ver: () => 'Parkeerpaal: hier staat geen betaalautomaat.',
-  uit: () => 'Parkeerpaal: de host heeft het parkeerbeleid uitgezet.',
+  uit: () => 'Parkeerpaal: het parkeerbeleid staat uit.',
 };
 
 export const parkeerVraag = (geld) => ({ k: 'parkeerbetaal', g: Math.max(0, Math.min(MAX_GELD, Math.floor(Number(geld) || 0))) });

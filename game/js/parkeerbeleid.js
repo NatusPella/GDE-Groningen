@@ -6,7 +6,7 @@
 // Wat BENADERD is (de bron geeft het niet als open data; kleine bedragen, bewust laag, geen echte tarieven): de toeslag bij een naheffing
 // en de bedragen van een boete (BENADERD hieronder), en de tarieven van parkeerterreinen, garages en P+R (OSM kent alleen "fee=yes").
 // Samen spelen: de regels zijn voor iedereen gelijk; bon en betaald bedrag zijn per speler (de eigenaar van het voertuig betaalt, #429).
-export const BENADERD = ['toeslag naheffing', 'boete invalideplek', 'boete laden en lossen', 'boete vergunninghouders', 'tarief parkeerterrein', 'tarief garage', 'tarief P+R'];
+export const BENADERD = ['toeslag naheffing', 'boete pasplek', 'boete laden en lossen', 'boete vergunninghouders', 'tarief parkeerterrein', 'tarief garage', 'tarief P+R'];
 export const TOESLAG_CENT = 1500;       // benaderd: een naheffing is de tariefstap van een uur plus deze toeslag, afgerond op hele euro's
 export const LADEN_MAX_MIN = 20;        // laden en lossen: zo lang mag een auto er staan (spelminuten) voor het een boete wordt
 export const PAUZE_MIN = 60;            // spelminuten voor de bon: gelijk aan BON_NA_S van parkeerbon.js (een spelminuut = een seconde)
@@ -15,7 +15,7 @@ export const PAUZE_MIN = 60;            // spelminuten voor de bon: gelijk aan B
 export const BON_SOORTEN = {
   parkeerNaheffingHoog: [20, 'Naheffing parkeerbelasting: niet betaald in een betaald parkeergebied'],
   parkeerNaheffingLaag: [18, 'Naheffing parkeerbelasting: niet betaald in een betaald parkeergebied'],
-  parkeerInvalide: [50, 'Boete van de parkeerwacht: geparkeerd op een invalideplek zonder pas'],
+  parkeerInvalide: [50, 'Boete van de parkeerwacht: geparkeerd op een plek voor pashouders zonder pas'],
   parkeerLaden: [35, 'Boete van de parkeerwacht: te lang op een plek voor laden en lossen'],
   parkeerVergunning: [40, 'Boete van de parkeerwacht: geparkeerd op een plek voor vergunninghouders'],
   parkeerTerrein2: [2, 'Parkeerterrein: uitrijden betaald'],

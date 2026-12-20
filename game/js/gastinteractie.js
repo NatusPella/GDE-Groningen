@@ -23,7 +23,7 @@ export const GAST_ROUTES = [
   { id: 'beppetuin', prio: 34, staten: VOET, soort: 'lokaal', wat: 'de tuin en kamer van Beppe' },
   { id: 'controle', prio: 35, staten: VOET, soort: 'lokaal', wat: 'perronronde (kaartjescontrole)' },
   { id: 'postgame', prio: 36, staten: VOET, soort: 'lokaal', wat: 'duel van Jelle' },
-  { id: 'parkeerpaal', prio: 37, staten: VOET, soort: 'lokaal', wat: 'parkeertijd kopen bij een Parkeerpaal (de host beoordeelt het voertuig van de gast)' },
+  { id: 'parkeerpaal', prio: 37, staten: VOET, soort: 'lokaal', wat: 'parkeertijd kopen bij een Parkeerpaal' },
   { id: 'wrakduik', prio: 40, staten: VOET_BOOT, soort: 'lokaal', wat: 'wrakduiken (ook vanaf een boot)' },
   { id: 'wedstrijd', prio: 50, staten: VOET, uitzondering: 'haak', soort: 'verzoek', wat: 'een wedstrijd starten: een verzoek aan wie het spel opende, een scène voor iedereen' },
   { id: 'bijbaan', prio: 51, staten: VOET, uitzondering: 'hulp', soort: 'verzoek', wat: 'een bijbaan starten of helpen' },

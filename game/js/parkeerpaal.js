@@ -9,6 +9,7 @@ import { PARK, automaatNabij } from './parkeerdata.js';
 import { koopStap, betaaldNu } from './parkeerbeleid.js';
 import { nuMinuten, isEigen } from './parkeerbon.js';
 import { weekdayOf } from './calendar.js';
+import { PARKEER_TEKST } from './multiplayerparkeren.js';
 
 const PAAL_R = 2.2;       // m: zo dicht bij de paal werkt E
 const VOERTUIG_R = 80;    // m: je eigen auto moet in de buurt staan
@@ -57,16 +58,16 @@ function usePaal(world) {
   const h = nearestPaal(world);
   if (!h) return false;
   if (isGast(world)) { // de host beoordeelt en antwoordt (parkeerant); zonder net of zonder antwoord van een oude host verandert er niets
-    if (typeof world.coopParkeerStuur === 'function' && world.coopParkeerStuur(world.money || 0) === false) world.addMessage('Parkeerpaal: geen verbinding met de host.', 3);
+    if (typeof world.coopParkeerStuur === 'function' && world.coopParkeerStuur(world.money || 0) === false) world.addMessage('Parkeerpaal: geen verbinding.', 3);
     return true;
   }
   const p = hoofdspeler(world), nu = nuMinuten(world);
   const v = nu != null ? eigenVoertuigNabij(world, p.x, p.y) : null;
-  if (!v) { world.addMessage('Parkeerpaal: zet eerst je eigen auto in de buurt.', 3); return true; }
-  if (!betaaldNu(h.zone, weekdayOf(world.calendar.day), world.dayNight.hour)) { world.addMessage('Parkeerpaal: nu is parkeren hier gratis.', 3); return true; }
+  if (!v) { world.addMessage(PARKEER_TEKST.geenauto(), 3); return true; }
+  if (!betaaldNu(h.zone, weekdayOf(world.calendar.day), world.dayNight.hour)) { world.addMessage(PARKEER_TEKST.gratis(), 3); return true; }
   const st = v.bon || (v.bon = {});
   const stap = koopStap(h.zone, nu, st.betaaldTot || 0);
-  if (!stap) { world.addMessage('Parkeerpaal: je staat al betaald tot de maximale parkeertijd.', 3); return true; }
+  if (!stap) { world.addMessage(PARKEER_TEKST.max(), 3); return true; }
   const prijs = stap.cent / 100;
   if ((world.money || 0) < prijs) { world.addMessage(`Parkeerpaal: te weinig geld (${euro(stap.cent)}).`, 3); return true; }
   noteMoney('Parkeren');
