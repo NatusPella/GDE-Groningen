@@ -106,7 +106,7 @@ De hapering-log kreeg meer namen (`slowNote` in `scene3d.js`, `tegelstap <fase>`
    Effect: de fietsbouw van 130 tot 245 ms (13 keer op foot) is uit de log; foot ging van 162 naar 35 tot 57 beelden > 100 ms, max 683 naar 267.
 2. **`3d:roads:reliëf` (100 tot 250 ms): `ReliefPatches.sync`** bouwde een heel patroon (`reliefPatchArrays`, een raster van 1 km) in één beeld. Nu
    `reliefPatchSteps` (generator, een yield per rij) en `sync` werkt er 2 ms per beeld aan; het oude patroon blijft staan tot het nieuwe klaar is
-   (geen gat in de grond). `terrainprofiel_test` toetst dat de plakken hetzelfde patroon geven. In de runs na de wijziging staat reliëf niet meer in de topbronnen.
+   (geen gat in de grond). `terrainprofiel_test` toetst dat de plakken hetzelfde patroon geven. Niet apart gemeten: reliëf kwam in de basisrun van deze ronde ook niet boven (de 100 tot 250 ms komt uit ronde 1).
 3. **`3d:peds` (50 tot 100 ms):** het bouwen zat al in een budget (3 tot 40 ms per mens, de eerste altijd); wat overbleef was de animatielus van een
    crowd (75 tot 106 ms in één beeld op CPU 1,5x). Verre wandelaars (tier > 1) krijgen nu samen 8 ms per beeld (`PED_ANIM_BUDGET_MS`); is het op,
    dan wacht hij een beurt (hoogstens twee keer achter elkaar, zijn looptijd loopt door in `animAcc`, dichtbij animeert iedereen altijd).
