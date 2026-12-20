@@ -182,10 +182,12 @@ streek in `ruralarea.js`. Hoogspanningsdraden volgen de `power=line`-ways van he
 `echte_wereld_realisme_audit.mjs`, `gewas_realisme_audit.mjs`; tests `brp_gewas_test`, `farprops_lines_test`, `echte_wereld_test`.
 
 >>>>>>> v077-x-heroherstel
+>>>>>>> v077-x-hero-erfgoed
 ## Hero-landmarks (ADR 0077)
 
 De herkenbare stadsgebouwen (Martinitoren, Martinikerk, Goudkantoor, Stadhuis, Hoofdstation, Euroborg, Groninger Museum, Forum, Academiegebouw, Der Aa-kerk, Prinsenhof, Provinciehuis, Korenbeurs, Stadsschouwburg, twee pakhuizen, Sint-Jozefkathedraal) hebben vier niveaus: een heroniveau van 15.000 tot 60.000 driehoeken tot 80 m (Midden), 160 m (Hoog) of 180 m (Ultra), massa tot 400 m, silhouet tot 1.500 m en daarbuiten een blok met een spits. Hooguit drie heroes tegelijk, hooguit 250.000 driehoeken in beeld, 40 MB geometrie, bouwen in plakken van 8 ms, geen nieuwe shaders. Procedureel in `game/js/landmarks/` op de echte voetafdruk; zie `docs/LANDMARKS-HERO.md`. `?perfoff=herolandmarks` zet het uit.
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 ## Landmarks in de provincie en gebouwdetail (v077-x)
 
@@ -224,6 +226,11 @@ Elk volume van een hero- of kitmodel is een gesloten schil: geen open zijkanten,
 ## Hero-landmarks (ADR 0077)
 
 De herkenbare stadsgebouwen (Martinitoren, Martinikerk, Goudkantoor, Stadhuis, Hoofdstation, Euroborg, Groninger Museum, Forum, Academiegebouw, Der Aa-kerk, Prinsenhof, Provinciehuis, Korenbeurs, Stadsschouwburg, twee pakhuizen, Sint-Jozefkathedraal) hebben vier niveaus: een heroniveau van 15.000 tot 60.000 driehoeken tot 80 m (Midden), 160 m (Hoog) of 180 m (Ultra), massa tot 400 m, silhouet tot 1.500 m en daarbuiten een blok met een spits. Hooguit drie heroes tegelijk, hooguit 250.000 driehoeken in beeld, 40 MB geometrie, bouwen in plakken van 8 ms, geen nieuwe shaders. Procedureel in `game/js/landmarks/` op de echte voetafdruk; zie `docs/LANDMARKS-HERO.md`. `?perfoff=herolandmarks` zet het uit. De provincie (haven, industrie, energie, kust: 173 modellen op 391 plaatsen, familie per type op de echte omtrek) doet hetzelfde vanuit `game/js/landmarks/heroprovincie_*.js` op plaatsen uit de kaartdata; zie `docs/LANDMARKS-HERO-PROVINCIE.md`.
+=======
+## Erfgoed-hero's (#1744)
+
+Dezelfde vier niveaus (ADR 0077) voor 402 herkenbare gebouwen van de provincie (kerken, borgen en landhuizen, gasthuizen, molens, boerderijen, poorten, een watertoren): per gebouw een rij met de echte omtrek (OSM, afgeleid van de BAG) en de hoogte (3D BAG) in `game/js/landmarks/heroerfgoed_data.js` (gegenereerd door `scripts/hero_erfgoed_data.mjs`), een bouwer per soort (`heroerfgoed_<groep>.js`) en een kleine spec per gebouw. Het register `heroerfgoed_index.js` wordt door `heroregistry.js` overgenomen; een gebouw wordt op naam én plek herkend (dezelfde naam in een ander dorp is een ander gebouw). Controle: `node scripts/hero_erfgoed_test.mjs` (gesloten massieven, voetafdruk Jaccard >= 0,9, omtrekdekking >= 97%, hoogte binnen 5%). Statisch en deterministisch: elke speler bouwt hetzelfde. Zie [docs/LANDMARKS-HERO-ERFGOED.md](../../docs/LANDMARKS-HERO-ERFGOED.md).
+
 ## Landmarks in de provincie en gebouwdetail (v077-x)
 
 De OSM-kits (`landmarkkit.js`, drie niveaus, budgetten 16.000 / 4.000 / 900 driehoeken) krijgen hun detail in `game/js/provincekits.js`: vier kerktypen, vier molenontwerpen, borgen met eigen ontwerp, boerderijtypen, sluiswachtershuizen, bolwerkaankleding in Bourtange, en tegelregels voor dorpshuis, gemaal, sport- of zwemhal en zeehondenopvang (een pand met een plek erin houdt zijn eigen gevel). Het gebouwdetail van woningen en winkels (`buildingdetail.js`) is een pakket per tijdperk en type in een eigen LOD-mesh binnen 80 m, met een plafond per pand en `?perfoff=gebouwdetail`. Alles is procedureel en deterministisch: geen tegelbytes, geen toestand, elke speler bouwt hetzelfde. Ontwerp, tabellen en wat in Electron gemeten moet worden: [docs/LANDMARKS-PROVINCIE.md](../../docs/LANDMARKS-PROVINCIE.md); tests `provincekits_test.mjs` en `buildingdetail_test.mjs`.

@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2547 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2558 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1059,6 +1059,17 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/forum.js | 194 | Forum Groningen (Nieuwe Markt, 2019), on its real shape (docs/FORUM-VORM.html, docs/MODELGATEN-19-12.md): the outline is the BAG outline of pand 001410002218... |
 | landmarks/goudkantoor.js | 58 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, two floors of wide mullioned windows with red shutters and a po... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
+| landmarks/heroerfgoed_churches.js | 209 | Erfgoed-hero's, kerken en synagogen (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_data.js | 407 | Gegenereerd door scripts/hero_erfgoed_data.mjs (niet met de hand wijzigen): omtrek (lokaal vlak: x langs de lange as, z dwars), rechthoekopdeling, hoogte (3D... |
+| landmarks/heroerfgoed_farms.js | 106 | Erfgoed-hero's, monumentale boerderijen (docs/LANDMARKS-HERO-ERFGOED.md): kop-hals-romp op de rechthoeken van de echte omtrek: de grootste rechthoek is de ro... |
+| landmarks/heroerfgoed_index.js | 32 | Erfgoed-hero's: het register (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_lib.js | 244 | Erfgoed-hero's: gedeelde bouwstenen (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_list_unnamed.js | 223 | Gegenereerd door scripts/hero_erfgoed_zondernaam.mjs (niet met de hand wijzigen): monumentale gebouwen zonder naam (OSM-id, soort, plek, bouwjaar). |
+| landmarks/heroerfgoed_list.js | 212 | Erfgoed-hero's (docs/LANDMARKS-HERO-ERFGOED.md): de gekozen gebouwen met hun plaats op de kaart (x, y in kaartmeters, ongeveer; scripts/hero_erfgoed_data.mjs... |
+| landmarks/heroerfgoed_manors.js | 171 | Erfgoed-hero's, borgen, kastelen en landhuizen (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_mills.js | 134 | Erfgoed-hero's, molens (docs/LANDMARKS-HERO-ERFGOED.md): een achtkant lichaam op de rechthoek van de omtrek, een stelling (galerij met hekwerk) bij een stell... |
+| landmarks/heroerfgoed_misc.js | 111 | Erfgoed-hero's, poorten, torens en bijzondere bouwwerken (docs/LANDMARKS-HERO-ERFGOED.md): de poorten van de vesting Bourtange (een doorgang met rondboog doo... |
+| landmarks/heroerfgoed_towers.js | 3 | Gegenereerd door scripts/hero_erfgoed_towers.mjs: torens (OSM man_made=tower of building:part) binnen de omtrek, in het lokale vlak van het gebouw. |
 | landmarks/herofootprints.js | 29 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
 | landmarks/herolayer3d.js | 212 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
@@ -1074,7 +1085,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/heroprovincie_registry.js | 50 | Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_rond.js | 231 | Hero-landmarks provincie: the round families (docs/LANDMARKS-HERO-PROVINCIE.md): storage tank, silo, chimney stack, water tower. |
 | landmarks/heroprovincie_sites.js | 570 | Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en 3D BAG (CC BY, hoogtes); ... |
-| landmarks/heroregistry.js | 87 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/heroregistry.js | 113 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 81 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 99 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
 | landmarks/museum.js | 85 | Groninger Museum on its outline (game/stad.json, docs/MODELGATEN-19-12.md): the islands in the canal as the map draws them, from west to east: the west pavil... |
