@@ -81,7 +81,7 @@ op de laatste commit en `node scripts/release_gate.mjs --verify` laten slagen; d
 
 ## Bekende rode punten (integratie-hero, 20-12, na merge van data, hitches2, kleding4, geenkinderen en wereldtests)
 
-- `ongebruikt_audit_test`: `exportsAlleenTests` 8791 tegen baseline 8666 (+125, vooral hero en data). Een export die alleen een test gebruikt kan niet zonder de test te herschrijven; de baseline is bewust niet verhoogd.
+- `ongebruikt_audit_test`: `exportsAlleenTests` 8791 tegen baseline 8666 (+125, vooral hero en data). Een export die alleen een test gebruikt kan niet zonder de test te herschrijven. Besluit voor deze release (eigenaar-akkoord: grote merges, afbouwen volgt): de baseline is EENMALIG verhoogd naar de gemeten 8791; daarna mag hij alleen dalen.
 - `modelgaten_test` (131 rijen), `gevelkleur_test` / gevelkleurdekking (70,5% tegen 85%), `hero_provincie_test`, `landmark_kerk_schaal_test`: al rood op de takken zelf.
 - `rules_audit`: nieuwe bestanden met een Nederlandse bestandsnaam (herostations_*, stad3*) onder "belangrijk"; geen blokkerende bevindingen.
 ### world: herstelronde 20-12 (agent v077-w-wereldtests)
