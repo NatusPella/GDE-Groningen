@@ -19,7 +19,7 @@ export class HeightField {
     this.nr = 0; this.z = new Float32Array(0);
     this.rw = new Int32Array(8); this.rh = new Int32Array(8); this.rcell = new Float64Array(8);
     this.rx0 = new Float64Array(8); this.ry0 = new Float64Array(8); this.roff = new Int32Array(8);
-    this.used = 0;
+    this.used = 0; this.rev = 0; // rev telt elke add/drop: de WASM-brug (simwasm.js) ziet daaraan dat zijn kopie verouderd is
     this.order = [];  // alle levende rasters in invoegvolgorde (de zoekvolgorde van TerrainField.at)
     this.free = new Map(); // celaantal -> lijst vrije slots met die grootte (hergebruik na drop)
   }
@@ -39,6 +39,7 @@ export class HeightField {
   }
   /** Voegt een gedecodeerd raster ({ w, h, cell, x0, y0, z }) toe. @returns {number} rasterindex */
   add(R) {
+    this.rev++;
     const size = R.w * R.h, fl = this.free.get(size);
     let k;
     if (fl && fl.length) { k = fl.pop(); this._fill(k, R); }
@@ -67,6 +68,7 @@ export class HeightField {
   }
   /** Haalt raster k weg (de plek komt vrij voor een raster van dezelfde grootte). Een tegelverwijzing gaat weg, wie hem ook bezat (zoals TerrainField.drop). */
   drop(k) {
+    this.rev++;
     const old = { w: this.rw[k], cell: this.rcell[k], x0: this.rx0[k], y0: this.ry0[k] };
     const ti = this._tileIdx(old); if (ti >= 0 && this.tileGrid) this.tileGrid[ti] = -1;
     const i = this.order.indexOf(k); if (i >= 0) this.order.splice(i, 1);

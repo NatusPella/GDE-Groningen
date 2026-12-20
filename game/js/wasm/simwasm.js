@@ -34,18 +34,18 @@ const heightCache = new WeakMap();
 function heightHandle(F) {
   const ex = wasmEx();
   const c = heightCache.get(F);
-  if (c && c.ex === ex && c.z === F.z && c.used === F.used && c.nr === F.nr && c.nothers === F.others.length) return c.h;
+  if (c && c.ex === ex && c.z === F.z && c.used === F.used && c.nr === F.nr && c.rev === F.rev && c.nothers === F.order.length) return c.h;
   if (inScratch()) throw new Error('heightHandle binnen scratch');
   const nr = Math.max(1, F.nr);
   const p = {
-    tg: slotPut('h.tg', F.tileGrid), z: slotPut('h.z', F.used ? F.z.subarray(0, F.used) : new Float32Array(1)),
+    tg: slotPut('h.tg', F.tileGrid || new Int32Array(1)), z: slotPut('h.z', F.used ? F.z.subarray(0, F.used) : new Float32Array(1)),
     rw: slotPut('h.rw', F.rw.subarray(0, nr)), rh: slotPut('h.rh', F.rh.subarray(0, nr)), rc: slotPut('h.rc', F.rcell.subarray(0, nr)),
     rx: slotPut('h.rx', F.rx0.subarray(0, nr)), ry: slotPut('h.ry', F.ry0.subarray(0, nr)), ro: slotPut('h.ro', F.roff.subarray(0, nr)),
-    ot: slotPut('h.ot', F.others.length ? Int32Array.from(F.others) : new Int32Array(1)),
+    ot: slotPut('h.ot', F.order.length ? Int32Array.from(F.order) : new Int32Array(1)), // de zoekvolgorde: alle rasters (de Rust-kant slaat de tegel zelf over)
   };
-  const h = ex.gde_height_new(F.tw, F.th, F.nr, F.others.length, p.tg, p.z, p.rw, p.rh, p.rc, p.rx, p.ry, p.ro, p.ot);
+  const h = ex.gde_height_new(F.tileGrid ? F.tw : 0, F.tileGrid ? F.th : 0, F.nr, F.order.length, p.tg, p.z, p.rw, p.rh, p.rc, p.rx, p.ry, p.ro, p.ot);
   if (!h) throw new RangeError('wasm: geen geheugen');
-  heightCache.set(F, { ex, h, z: F.z, used: F.used, nr: F.nr, nothers: F.others.length });
+  heightCache.set(F, { ex, h, z: F.z, used: F.used, nr: F.nr, rev: F.rev, nothers: F.order.length });
   return h;
 }
 
