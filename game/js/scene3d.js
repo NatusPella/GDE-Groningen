@@ -3909,7 +3909,7 @@ export function update3D(dt, world) {
   if (drawNow) {
     lastDrawAt = rs.t;
     try { postfx.setBloom(bloomOn()); postfx.render(); } finally { restoreCulledActors(); }
-    { const dr = performance.now() - rs.t; if (dr >= 120) hitchlog.note(`hoofdpas geo+${ri.memory.geometries - rs.g} tex+${ri.memory.textures - rs.x} prog+${(ri.programs ? ri.programs.length : 0) - rs.p} schaduw=${rs.sh ? 1 : 0} calls=${ri.render.calls} tri=${ri.render.triangles} geoTot=${ri.memory.geometries} texTot=${ri.memory.textures} q=${compileQueue.size}`, dr); }
+    { const dr = performance.now() - rs.t; if (dr >= 120) hitchlog.note(`hoofdpas geo+${ri.memory.geometries - rs.g} tex+${ri.memory.textures - rs.x} prog+${(ri.programs ? ri.programs.length : 0) - rs.p} schaduw=${rs.sh ? 1 : 0} passen=${postfx.passMs.map((x) => Math.round(x)).join('/')} geoTot=${ri.memory.geometries} texTot=${ri.memory.textures} q=${compileQueue.size}`, dr); }
   } else { restoreCulledActors(); coveredSkips++; }
   probe.mark('3d:render:hoofdpas+post');
   compilePending();

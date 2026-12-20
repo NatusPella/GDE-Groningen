@@ -156,3 +156,22 @@ uitkomst (`mapillary_borden_test` 53/53, `mapillary_modules_test` 15/15). `signs
 
 Max gaat van 3 s naar 0,4 tot 0,6 s; het aantal beelden > 100 ms blijft hoog (de machine staat op p50 84 tot 117 ms; de norm is niet gehaald). Samenvoegen kost nog 87 ms in
 één beeld (nog niet in plakken). Overige uitschieters nu: `3d:vehicles` 105 tot 150 ms, `systems` 155 tot 190 ms, `populate-pre` 412 ms, `traffic` 149 ms. Niet in beeld bekeken.
+
+## Ronde 5: render-stall opnieuw gemeten (agent a228ffe, branch worktree-agent-a228ffe67b69bc3f8)
+
+Meting: `norm30.mjs --regelaar --profielen=referentie --zonder-popin`, PERF_DIAG=1, een route per run (a7 of spoor), JS op basis fd4d648be gestaged met de wereld van `game/world`. Zes runs op een stille machine (geen andere Electron, GPU 1,5 van 12 GB in gebruik), vier runs met een tweede Electron tegelijk (norm30 van de andere route, eigen slot en profiel; dat is de situatie als meerdere agents samen meten).
+
+**Nieuw in de log:** `postfx3d.js` meet per pass (scène, bloom, grade) de tijd van het laatste beeld (`postfx.passMs`); de hoofdpas-vermelding in `scene3d.js` (>= 120 ms) toont nu `passen=scene/bloom/grade` in plaats van de nuttelooze `calls=1 tri=1` (renderer.info staat na de laatste pass op de laatste quad).
+
+| runs | route | p50 / max (ms) | beelden >= 500 ms | hoofdpas max (ms) |
+|---|---|---|---|---|
+| stil (6) | a7 x3, spoor x3 | 83 tot 108 / 283 tot 450 | 0 | 31 tot 129 |
+| tweede Electron tegelijk (4) | a7 x3, spoor x2 | 100 tot 133 / 317 tot 617 | 3 (in één a7-run, geen hoofdpas) | tot 316 |
+
+**Uitkomst, eerlijk: de oorzaak van de 300 tot 1400 ms-hoofdpas is niet bewezen.** Op de stille machine kwam de stall in zes runs niet terug (max 283 tot 450 ms, geen beeld >= 500 ms, hoofdpas hoogstens 129 ms). Wat wel vaststaat:
+- Het is geen shader, geen bloom en geen grade: in de enige hoofdpas-vermelding boven 300 ms (316 ms, geo+8 tex+3 prog+0, schaduwpas uit) staat `passen=315/1/0`: de hele tijd zit in de scènepass (de tekenaanroepen, de opwaartse uploads van de nieuwe geometrie en texturen en het wachten van de GL-wachtrij), bloom en grade kosten 1 en 0 ms.
+- De stall hangt aan belasting van de machine, niet aan de route: met een tweede Electron ernaast stijgt de hoofdpas van ca. 30 ms naar 240 tot 316 ms in beelden met slechts geo+2 tot +8, tex+0 tot +3 (vorige ronde: 127 ms bij geo+6). De 600 tot 1600 ms van ronde 2 kwamen op een drukke machine (veel agents tegelijk), dus het patroon past bij GPU- of driverwachtrij onder gedeelde belasting (de frame-in-vlucht-limiet van de GPU-proces laat de hoofdthread in de eerste grote GL-aanroep wachten), niet bij een eigen bug. Dat is een hypothese: geen A/B met een schakelaar die haar bevestigt of weerlegt, omdat de stall op de stille machine niet te maken is.
+- Er is dus geen code gewijzigd die de stall zou moeten oplossen; een gok (voorwarmen, compileAsync) zou niet meetbaar zijn. Dat shaders niet de oorzaak zijn, was al uitgesloten (prog+0).
+- Overige uitschieters in deze runs (niet in de hoofdpas): `pre:mapview` 333 tot 418 ms, `3d:vehicles` 188 tot 237 ms (voertuigbouw), `systems` 180 ms, `3d:render:pre` 165 ms, `3d:render` 144 tot 167 ms buiten de hoofdpas-segmenten, `traffic` 123 ms. Die zijn voor de norm (geen beeld > 100 ms) belangrijker dan de hoofdpas, die op een stille machine geen vastloper is. Op een stille machine is p50 al 83 tot 108 ms (cpu 80 tot 95 ms per beeld bij 1,5x throttle): de norm wordt daar al door het gewone CPU-werk per beeld gemist, niet door een stall.
+
+**Volgende stap voor wie de stall wel ziet:** draai met `PERF_DIAG=1`; de vermelding `hoofdpas ... passen=a/b/c` zegt of het de scènepass is. Is dat zo, log dan per `texImage2D`/`bufferData` de grootte (nog niet gedaan) en toets of de GPU-timerquery (`gpu` in de reeks) in dat beeld hoog is: hoog = GPU-wachtrij onder belasting, laag = upload of driver.
