@@ -3,7 +3,7 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, column, balustrade, 
 // Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows
 // with pediments, a central portico of six columns with a tympanum and a flight of steps, a balustrade along the roofline, a
 // hipped slate roof and a central cupola.
-export const STADHUIS = { id: 'stadhuis', realH: 24 };
+export const STADHUIS = { id: 'stadhuis', realH: 26.9 };
 
 export function* buildStadhuis(B, P) {
   const hx = P.len / 2, hz = P.wid / 2, k = P.h / 24;
@@ -19,7 +19,7 @@ export function* buildStadhuis(B, P) {
     band(B, f, 0, f.len, eave / 3 - 0.15, eave / 3 + 0.15, 0.18, HC.sandstone);
     band(B, f, 0, f.len, (eave / 3) * 2 - 0.1, (eave / 3) * 2 + 0.1, 0.12, HC.sandstone);
     cornice(B, f, 0, f.len, eave, { h: 1.0, d: 0.9, color: HC.whiteStone, dentil: 0.34 });
-    balustrade(B, { ...f, o: [f.o[0], f.o[1] + 1.0, f.o[2]] }, 0.5, f.len - 0.5, eave + 0.3, { h: 1.0, depth: 0.3, d: 0.5, color: HC.whiteStone });
+    balustrade(B, f, 0.5, f.len - 0.5, eave + 0.7, { h: 1.0, depth: 0.3, d: 0.5, color: HC.whiteStone });
   }
   yield;
   // portico on the south face: six columns, entablature, tympanum, steps
@@ -32,7 +32,7 @@ export function* buildStadhuis(B, P) {
   B.ext([[cx - span / 2 + 0.3, ph + 1.4], [cx + span / 2 - 0.3, ph + 1.4], [cx, ph + 1.1 + 2.3]], f, 2.1, 2.2, HC.sandstone, G_PLAIN);
   for (let s = 0; s < 6; s++) B.fbox(f, cx - span / 2 - 1 - s * 0.15, cx + span / 2 + 1 + s * 0.15, s * 0.27, (s + 1) * 0.27, 0, 2.9 - s * 0.3, HC.sandstone, G_PLAIN, 0.03);
   yield;
-  hip(B, -hx - 0.5, hx + 0.5, -hz - 0.5, hz + 0.5, eave + 1.3, 4.5 * k, HC.slateDark, { group: G_PLAIN });
+  hip(B, -hx - 0.5, hx + 0.5, -hz - 0.5, hz + 0.5, eave + 0.65, 4.5 * k, HC.slateDark, { group: G_PLAIN });
   yield;
   // cupola: a drum with a ring of windows, a dome (a stack of rings) and a small lantern
   const dy = eave + 1.3 + 3.2 * k;

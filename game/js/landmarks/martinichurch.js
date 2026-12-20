@@ -1,9 +1,10 @@
-import { HC, G_PLAIN, G_BRICK, G_METAL, windowWall, rectBox, wallFrame, windowPane, pinnacle, cornice, courses, farBlock, balustrade } from './herokit.js';
+import { HC, G_PLAIN, G_BRICK, G_METAL, windowWall, windowPane, pinnacle, cornice } from './herokit.js';
+import { outlineFor, simplifyRing, prism, edgeFrame, edgeDistance, churchOn, centreOf } from './herooutline.js';
 
 // Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal
 // apse, tall pointed windows with mullions between stepped buttresses, a copper spirelet (flèche) over the crossing, and the west
 // front with a big pointed window. The tower is the Martinitoren next door (not part of this model).
-export const MARTINIKERK = { id: 'martinikerk', realH: 40 };
+export const MARTINIKERK = { id: 'martinikerk', realH: 36.2 };
 
 const at2 = (F, a, d) => [F.o[0] + F.u[0] * a + F.n[0] * d, F.o[2] + F.u[2] * a + F.n[2] * d];
 export function buttresses(B, F, y0, y1, span, d = 0.9, color = HC.brick) {
@@ -41,72 +42,39 @@ export function* sideWall(B, F, y0, y1, glassH, pitch) {
   yield;
 }
 
+// On the BAG outline of pand 0014100010953153 (docs/MODELGATEN-19-12.md): the hall nave, the transept and the choir with its
+// polygonal east end (to -x; the Martinitoren stands at the west end, +x) under steep slate roofs, buttresses where the outline
+// has them, tall pointed windows, and the flèche over the crossing up to the 3D BAG top (36,2 m; roofs at a median 20,5 m).
+const martinikerkOutline = outlineFor('martinikerk');
 export function* buildMartinikerk(B, P) {
-  const L = P.len, W = P.wid, k = P.h / 40;
-  const xt = -L / 2 + L * 0.5, tw = Math.min(11, L * 0.14);
-  const Wn = W * 0.74, Wc = W * 0.6, Rc = Wc / 2;
-  const eaveN = 16 * k, eaveC = 20 * k;
-  // nave: west end to the transept
-  const nx0 = -L / 2, nx1 = xt - tw / 2;
-  B.blk((nx0 + nx1) / 2, 0, 0, nx1 - nx0, 0.9, Wn, 0, HC.stone, G_PLAIN);
-  for (const s of [-1, 1]) {
-    const F = wallFrame(nx0, s * Wn / 2, nx1, s * Wn / 2, [0, 0]);
-    yield* sideWall(B, F, 0.9, eaveN, 11.5 * k, 6.3);
+  const k = P.h / MARTINIKERK.realH;
+  const R = simplifyRing(martinikerkOutline(P), 0.35);
+  const eave = 15 * k;
+  const inset = 17, pitch = 0.9;
+  yield* churchOn(B, R, { eave, inset, pitch, winH: 11 * k });
+  // the west front by the tower: a big pointed window in the longest wall facing +x
+  let Fw = null;
+  for (let i = 0; i < R.length; i++) { const F = edgeFrame(R, i, 0); if (F.n[0] > 0.85 && (!Fw || F.len > Fw.len)) Fw = F; }
+  if (Fw && B.hero) {
+    windowPane(B, Fw, Fw.len / 2 - 2.2, 3.5, 4.4, Math.min(12, eave - 4.5), { kind: 'pointed', depth: -0.12, mullion: false });
+    for (let i = 1; i < 5; i++) B.fbox(Fw, Fw.len / 2 - 2.2 + i * 0.88 - 0.05, Fw.len / 2 - 2.2 + i * 0.88 + 0.05, 3.7, Math.min(14.5, eave - 1), 0.1, 0.2, HC.stone, G_PLAIN);
   }
-  // west front: closed brick gable with a big pointed window and a stepped crest
-  const Fw = wallFrame(nx0, -Wn / 2 + 0.7, nx0, Wn / 2 - 0.7, [0, 0]);
-  B.ext([[0, 0.9], [Fw.len, 0.9], [Fw.len, eaveN], [Fw.len / 2, eaveN + 9 * k - 0.4], [0, eaveN]], Fw, -0.6, 0, HC.brick, G_BRICK, 0.05);
-  windowPane(B, Fw, Fw.len / 2 - 2.2, 4.5, 4.4, 17, { kind: 'pointed', depth: -0.09, mullion: false });
-  if (B.hero) for (let i = 1; i < 5; i++) B.fbox(Fw, Fw.len / 2 - 2.2 + i * 0.88 - 0.05, Fw.len / 2 - 2.2 + i * 0.88 + 0.05, 4.7, 14.5, -0.45, -0.1, HC.stone, G_PLAIN);
-  courses(B, Fw, 0.2, Fw.len - 0.2, 1, eaveN, { step: 1.0 });
-  B.gable(nx0 + 0.3, nx1, -Wn / 2, Wn / 2, eaveN, 9 * k, HC.slate, { over: 0.35, ribStep: 0.4 });
   yield;
-  // transept
-  const tx0 = xt - tw / 2, tx1 = xt + tw / 2;
-  rectBox(B, tx0, tx1, -W / 2, W / 2, 0, eaveN, { W: null, E: null, N: { w: 2.3, h: 8.2 * k, sillH: 3.2, kind: 'pointed', cols: 2, floors: 1, pitch: 5, margin: 1 }, S: { w: 2.3, h: 8.2 * k, sillH: 3.2, kind: 'pointed', cols: 2, floors: 1, pitch: 5, margin: 1 } }, { plinth: 0.85 });
-  B.gable(tx0, tx1, -W / 2, W / 2, eaveN, 7 * k, HC.slate, { alongZ: true, over: 0.35, ribStep: 0.4 });
-  // the transept's end walls beside the nave and the choir (the middle is open into the church)
-  for (const s of [-1, 1]) {
-    const Fa = wallFrame(tx0, s * (Wn / 2 + 0.7), tx0, s * (W / 2 - 0.5), [0, 0]), Fb = wallFrame(tx1, s * (Wc / 2 + 0.7), tx1, s * (W / 2 - 0.5), [0, 0]);
-    B.fbox(Fa, 0, Fa.len, 0.85, eaveN, -0.6, 0, HC.brick, G_BRICK, 0.05);
-    B.fbox(Fb, 0, Fb.len, 0.85, eaveN, -0.6, 0, HC.brick, G_BRICK, 0.05);
-  }
-
-  yield;
-  // choir: taller, with polygonal apse
-  const cx0 = tx1, cx1 = L / 2 - Rc, ap = Rc * Math.tan(Math.PI / 8); // the apse faces take over the plane of the side walls
-  B.blk((cx0 + cx1 - ap) / 2, 0, 0, cx1 - ap - cx0, 0.95, Wc, 0, HC.stone, G_PLAIN);
-  for (const s of [-1, 1]) {
-    const F = wallFrame(cx0, s * Wc / 2, cx1 - ap, s * Wc / 2, [0, 0]);
-    yield* sideWall(B, F, 0.95, eaveC, 15 * k, 6.3);
-  }
-  B.gable(cx0, cx1, -Wc / 2, Wc / 2, eaveC, 10.5 * k, HC.slate, { over: 0.35, ribStep: 0.4 });
-  // apse: seven faces of a polygon round the east end, with windows
-  const n = 8;
-  B.frus(cx1, 0, 0, Rc / Math.cos(Math.PI / n), Rc / Math.cos(Math.PI / n), 0.9, n, HC.stone, G_PLAIN, Math.PI / n);
-  B.frus(cx1, 0.9, 0, Rc / Math.cos(Math.PI / n), Rc / Math.cos(Math.PI / n), eaveC - 0.9, n, HC.brick, G_BRICK, Math.PI / n, 0.05);
-  for (let i = 0; i < n; i++) {
-    const a0 = Math.PI / n + (i / n) * Math.PI * 2, a1 = Math.PI / n + ((i + 1) / n) * Math.PI * 2, R = Rc / Math.cos(Math.PI / n);
-    const mx = Math.cos((a0 + a1) / 2);
-    if (mx < -0.05) continue; // the west half is inside the choir
-    const F = wallFrame(cx1 + Math.cos(a0) * R, Math.sin(a0) * R, cx1 + Math.cos(a1) * R, Math.sin(a1) * R, [cx1, 0]);
-    tracery(B, F, F.len / 2 - 1.1, 3.4, 2.2, 14 * k);
-    courses(B, F, 0.1, F.len - 0.1, 1, eaveC - 1, { step: 1.0 });
-  }
-  B.frus(cx1, eaveC, 0, Rc / Math.cos(Math.PI / n) + 0.5, 0.4, 9.5 * k, n, HC.slate, G_PLAIN, Math.PI / n, 0.04);
-  yield;
-  // flèche over the crossing: an eight-sided copper spirelet on a lead base
-  const fy = eaveN + 6.6 * k, sp = P.h - (fy + 2.4) - 1.5;
-  B.frus(xt, fy, 0, 3.4, 2.6, 2.4, B.sides(8), HC.lead, G_METAL, Math.PI / 8);
-  B.frus(xt, fy + 2.4, 0, 2.5, 0.35, sp, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
-  B.frus(xt, fy + 2.4 + sp, 0, 0.5, 0.5, 0.5, 8, HC.gold, G_METAL);
-  B.frus(xt, fy + 2.9 + sp, 0, 0.08, 0, 1.0, 6, HC.gold, G_METAL);
-  if (B.hero) for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + (i / 8) * Math.PI * 2; pinnacle(B, xt + Math.cos(a) * 2.7, Math.sin(a) * 2.7, fy, 2.2, 0.28); }
-  // pinnacles on the west gable and buttress tops
-  if (B.hero) for (const s of [-1, 1]) pinnacle(B, nx0 + 0.5, s * (Wn / 2 - 0.3), eaveN + 0.2, 3.6, 0.45);
+  // flèche over the crossing (the middle of the plan): an eight-sided copper spirelet on a lead base, standing in the roof
+  const c = centreOf(R);
+  const fy = eave + pitch * Math.min(inset, edgeDistance(R, c.x, c.z)) - 2.5, sp = P.h - (fy + 2.4) - 1.5;
+  B.frus(c.x, fy, c.z, 3.4, 2.6, 2.4, B.sides(8), HC.lead, G_METAL, Math.PI / 8);
+  B.frus(c.x, fy + 2.4, c.z, 2.5, 0.35, sp, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
+  B.frus(c.x, fy + 2.4 + sp, c.z, 0.5, 0.5, 0.5, 8, HC.gold, G_METAL);
+  B.frus(c.x, fy + 2.9 + sp, c.z, 0.08, 0, 1.0, 6, HC.gold, G_METAL);
+  if (B.hero) for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + (i / 8) * Math.PI * 2; pinnacle(B, c.x + Math.cos(a) * 2.7, c.z + Math.sin(a) * 2.7, fy, 2.2, 0.28); }
   yield;
 }
 
 export function* farMartinikerk(B, P) {
-  yield* farBlock(B, P, { frac: 0.42, roof: 0.3 });
+  const R = simplifyRing(martinikerkOutline(P), 2.5);
+  prism(B, R, 0, 22 * (P.h / MARTINIKERK.realH), HC.brick, G_BRICK);
+  const c = centreOf(R);
+  B.frus(c.x, 22 * (P.h / MARTINIKERK.realH), c.z, 3, 0, P.h - 22 * (P.h / MARTINIKERK.realH), 6, HC.copper, G_METAL);
+  yield;
 }

@@ -1,66 +1,102 @@
-import { rectBoxSteps, HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, stepGable, cornice, band, hip, pinnacle, farBlock, courses, turret, disc, louvre, windowPane } from './herokit.js';
+import { HC, G_PLAIN, G_BRICK, G_METAL, wallFrame, stepGable, courses, turret, disc, louvre, windowPane, cornice } from './herokit.js';
+import { outlineFor, simplifyRing, prism, slab, roofOn, windowsOn, edgeFrame, edgeDistance } from './herooutline.js';
 
-// Academiegebouw (University of Groningen, 1909): a Dutch neo-Renaissance main building in red brick and sandstone: a long
-// front range with a central tower and spire, two wings round a courtyard, cross-mullioned windows in stone surrounds, step and
-// bell gables, corner turrets and steep slate roofs with dormers. The footprint box is the outline of the whole complex.
-export const ACADEMIEGEBOUW = { id: 'academiegebouw', realH: 45 };
+// Academiegebouw (University of Groningen, 1909), on the BAG outline of pand 0014100010960215 (docs/MODELGATEN-19-12.md): the
+// Dutch neo-Renaissance main building in red brick and sandstone with its wings round the inner courts as the outline gives
+// them, three storeys of cross-mullioned windows, step gables, steep slate roofs with dormers, and the tower over the entrance
+// on the street front (+z, the Broerstraat side) with a clock, a belfry, corner turrets and a copper spire up to the 3D BAG
+// top (59 m; roofs at a median 18 m).
+export const ACADEMIEGEBOUW = { id: 'academiegebouw', realH: 59.1 };
+export const academiegebouwOutline = outlineFor('academiegebouw');
+
+// the street front: the longest wall facing +z, and the tower centre a little behind its middle
+function frontOf(R) {
+  let best = null;
+  for (let i = 0; i < R.length; i++) {
+    const F = edgeFrame(R, i, 0);
+    if (F.n[2] < 0.8) continue;
+    if (!best || F.len > best.len) best = F;
+  }
+  return best || edgeFrame(R, 0, 0);
+}
+function towerAt(R) {
+  const F = frontOf(R), tw = 11;
+  const m = [F.o[0] + F.u[0] * F.len / 2, F.o[2] + F.u[2] * F.len / 2];
+  return { F, tw, x: m[0] - F.n[0] * (tw / 2 - 1.2), z: m[1] - F.n[2] * (tw / 2 - 1.2) };
+}
 
 export function* buildAcademiegebouw(B, P) {
-  const L = P.len, W = P.wid, hx = L / 2, hz = W / 2, k = P.h / 45;
-  const rd = Math.min(22, W * 0.3), wd = Math.min(20, L * 0.14);
-  const eave = 13 * k;
-  const win = { w: 1.5, h: 2.6 * k, sillH: 1.2, kind: 'flat', floors: 3, pitch: 5.4, margin: 1.5, stone: HC.sandstone, pediment: true };
-  // front range along the south side (z from hz - rd to hz), the two wings run north from its ends
-  const front = (yield* rectBoxSteps(B, -hx, hx, hz - rd, hz, 0, eave, { N: win, S: { ...win, firstY: 1.2 }, W: null, E: null }, { plinth: 1.2, stone: HC.sandstone }));
+  const k = P.h / ACADEMIEGEBOUW.realH;
+  const R = simplifyRing(academiegebouwOutline(P), 0.45);
+  const eave = 13.5 * k;
+  slab(B, R, 0.14, 0, 1.2, HC.sandstone);
+  prism(B, R, 0.6, eave - 0.3, HC.brick, G_BRICK);
   yield;
-  const wl = (yield* rectBoxSteps(B, -hx, -hx + wd, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: { ...win } }, { plinth: 1.2, stone: HC.sandstone }));
+  slab(B, R, 0.08, eave / 3 - 0.12, eave / 3 + 0.12, HC.sandstone);
+  slab(B, R, 0.08, (eave / 3) * 2 - 0.12, (eave / 3) * 2 + 0.12, HC.sandstone);
+  slab(B, R, 0.45, eave - 0.75, eave + 0.1, HC.sandstone);
   yield;
-  const wr = (yield* rectBoxSteps(B, hx - wd, hx, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: win }, { plinth: 1.2, stone: HC.sandstone }));
+  const roof = yield* roofOn(B, R, eave + 0.05, { over: 0.3, inset: 5, pitch: 1.35, color: HC.slateDark });
   yield;
-  for (const set of [front, wl, wr]) for (const key of Object.keys(set)) {
-    yield;
-    const f = set[key].F;
-    band(B, f, 0, f.len, eave / 3 - 0.12, eave / 3 + 0.12, 0.14, HC.sandstone);
-    band(B, f, 0, f.len, (eave / 3) * 2 - 0.12, (eave / 3) * 2 + 0.12, 0.14, HC.sandstone);
-    cornice(B, f, 0, f.len, eave, { h: 0.9, d: 0.8, color: HC.sandstone });
-    yield;
-    if (B.hero) for (let a = 0.5; a < f.len; a += 11) for (let y = 1.5; y < eave - 1; y += 1.9) B.fbox(f, a - 0.3, a + 0.3, y, y + 0.55, 0, 0.12, HC.sandstone, G_PLAIN, 0.05);
+  const T = towerAt(R);
+  const h = T.tw / 2;
+  yield* windowsOn(B, R, 1.2, eave - 0.9, { floors: 3, w: 1.5, h: 2.5 * k, pitch: 4.0, surround: HC.sandstone,
+    skip: (i, a, f, F) => f === 0 && Math.hypot(F.o[0] + F.u[0] * a - T.x, F.o[2] + F.u[2] * a - T.z) < h + 1.5 });
+  // step gables along the long walls, the entrance arch under the tower
+  const long = R.map((_, i) => edgeFrame(R, i, 0)).filter((F) => F.len > 16).sort((a, b) => b.len - a.len).slice(0, 6);
+  for (const F of long) for (let a = 9; a < F.len - 7; a += 18) {
+    const p = [F.o[0] + F.u[0] * a, F.o[2] + F.u[2] * a];
+    if (Math.hypot(p[0] - T.x, p[1] - T.z) < h + 5) continue;
+    stepGable(B, F, a, 5.2, eave, 5, 1.0, HC.brick, 0.5, HC.sandstone);
+  }
+  if (B.hero) {
+    const F = T.F, a = F.len / 2;
+    B.fbox(F, a - 2.6, a + 2.6, 0, 5.4, 0, 0.5, HC.sandstone, G_PLAIN, 0.03);
+    windowPane(B, F, a - 1.6, 0.4, 3.2, 4.2, { kind: 'round', depth: -0.09, sill: false });
+    B.fbox(F, a - 1.5, a + 1.5, 0, 3.8, 0.5, 0.55, HC.door, G_PLAIN);
+    for (let s = 0; s < 3; s++) B.fbox(F, a - 3 - s * 0.4, a + 3 + s * 0.4, 0, 0.18 * (3 - s), 0.5, 0.9 + s * 0.4, HC.stone, G_PLAIN);
   }
   yield;
-  // roofs: steep slate over the front range and the wings
-  B.gable(-hx, hx, hz - rd, hz, eave, 6.5 * k, HC.slateDark, { over: 0.5, ribStep: 0.5 });
-  B.gable(-hx, -hx + wd, -hz, hz - rd - 0.9, eave, 6.5 * k, HC.slateDark, { alongZ: true, over: 0.5, ribStep: 0.5 });
-  B.gable(hx - wd, hx, -hz, hz - rd - 0.9, eave, 6.5 * k, HC.slateDark, { alongZ: true, over: 0.5, ribStep: 0.5 });
-  yield;
-  // dormers and step gables on the front range
-  const f = front.S.F;
-  for (let a = 12; a < f.len - 10; a += 18) stepGable(B, f, a, 5.4, eave, 5, 1.0, HC.brick, 0.5, HC.sandstone);
-  const fn = front.N.F;
-  for (let a = 14; a < fn.len - 10; a += 22) stepGable(B, fn, a, 5.0, eave, 4, 1.0, HC.brick, 0.5, HC.sandstone);
-  yield;
-  // the central tower on the front range: a square shaft with a clock, a belfry and a spire, four corner turrets
-  const tw = Math.min(12, rd * 0.7), tz = hz - rd / 2;
-  const ty0 = eave, ty1 = 31 * k;
-  B.blk(0, ty0 - 0.2, tz, tw, ty1 - ty0 + 0.2, tw, 0, HC.brick, G_BRICK, 0.05);
-  const h = tw / 2;
-  const fs = [wallFrame(-h, tz - h, h, tz - h, [0, tz]), wallFrame(h, tz - h, h, tz + h, [0, tz]), wallFrame(-h, tz + h, h, tz + h, [0, tz]), wallFrame(-h, tz - h, -h, tz + h, [0, tz])];
-  for (const F of fs) {
-    courses(B, F, 0.1, F.len - 0.1, ty0 + 0.5, ty1 - 6, { step: 0.9 });
-    disc(B, F, F.len / 2, ty0 + (ty1 - ty0) * 0.45, 1.7, 0, 0.14, HC.white, G_PLAIN, B.sides(24));
-    disc(B, F, F.len / 2, ty0 + (ty1 - ty0) * 0.45, 2.0, -0.02, 0.08, HC.gold, G_METAL, B.sides(24));
-    windowPane(B, F, F.len / 2 - 0.8, ty0 + 1.0, 1.6, 3.4 * k, { kind: 'round', depth: -0.09 });
-    louvre(B, F, F.len / 2, ty1 - 5.2, 2.2, 4.4, { depth: -0.09, kind: 'round' });
+  // the tower: a square brick shaft with sandstone bands, a clock and a belfry, corner turrets, a sandstone drum and the spire
+  const ty1 = 34 * k;
+  B.blk(T.x, 0, T.z, T.tw, ty1, T.tw, Math.atan2(T.F.u[2], T.F.u[0]), HC.brick, G_BRICK, 0.05);
+  const c = Math.cos(Math.atan2(T.F.u[2], T.F.u[0])), s = Math.sin(Math.atan2(T.F.u[2], T.F.u[0]));
+  const corner = (u, v) => [T.x + u * c - v * s, T.z + u * s + v * c];
+  const cs = [corner(-h, -h), corner(h, -h), corner(h, h), corner(-h, h)];
+  for (let i = 0; i < 4; i++) {
+    yield;
+    const a = cs[i], b = cs[(i + 1) % 4];
+    const F = wallFrame(a[0], a[1], b[0], b[1], [T.x, T.z]);
+    if (B.hero) courses(B, F, 0.1, F.len - 0.1, roof.top, ty1 - 6, { step: 0.9 });
+    disc(B, F, F.len / 2, ty1 - 9, 1.8, 0, 0.14, HC.white, G_PLAIN, B.sides(24));
+    disc(B, F, F.len / 2, ty1 - 9, 2.1, -0.02, 0.08, HC.gold, G_METAL, B.sides(24));
+    louvre(B, F, F.len / 2, ty1 - 5.4, 2.4, 4.4, { depth: -0.09, kind: 'round' });
+    windowPane(B, F, F.len / 2 - 0.8, eave + 2, 1.6, 3.4 * k, { kind: 'round', depth: -0.09 });
     cornice(B, F, 0, F.len, ty1, { h: 0.8, d: 0.7, color: HC.sandstone });
+    if (B.hero) for (const y of [eave + 0.4, ty1 - 12]) B.fbox(F, -0.1, F.len + 0.1, y, y + 0.3, 0, 0.12, HC.sandstone, G_PLAIN);
   }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) turret(B, sx * (h + 0.1), tz + sz * (h + 0.1), ty1 - 4, ty1 + 1, 0.8, { roofH: 4.2 });
-  B.frus(0, ty1 + 0.9, tz, h * 0.8, h * 0.75, 1.6, 8, HC.sandstone, G_PLAIN, Math.PI / 8);
-  B.frus(0, ty1 + 2.5, tz, h * 0.72, 0.25, P.h - ty1 - 2.5 - 1.4, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
-  B.frus(0, P.h - 1.4, tz, 0.3, 0.3, 0.6, 8, HC.gold, G_METAL);
-  B.frus(0, P.h - 0.8, tz, 0.09, 0, 0.8, 6, HC.gold, G_METAL);
+  for (const [x, z] of cs) turret(B, x, z, ty1 - 4, ty1 + 1.5, 0.85, { roofH: 4.4 });
+  B.frus(T.x, ty1, T.z, h * 0.82, h * 0.76, 3.2, B.sides(8), HC.sandstone, G_PLAIN, Math.PI / 8);
+  B.frus(T.x, ty1 + 3.2, T.z, h * 0.74, 0.25, P.h - ty1 - 3.2 - 1.6, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
+  B.frus(T.x, P.h - 1.6, T.z, 0.3, 0.3, 0.7, 8, HC.gold, G_METAL);
+  B.frus(T.x, P.h - 0.9, T.z, 0.09, 0, 0.9, 6, HC.gold, G_METAL);
   yield;
-  // courtyard: a low arcade wall along the open north side and a gate
-  B.fbox(wallFrame(-hx + wd, -hz + 0.5, hx - wd, -hz + 0.5, [0, 0]), 0, L - 2 * wd, 0, 3.2, -0.5, 0, HC.brick, G_BRICK, 0.05);
-  if (B.hero) for (let a = -hx + wd + 2; a < hx - wd - 2; a += 3) B.blk(a, 3.2, -hz + 0.25, 0.8, 1.2, 0.5, 0, HC.sandstone, G_PLAIN);
+  // dormers on the roof slopes
+  if (B.hero) for (const F of long) for (let a = 5; a < F.len - 5; a += 9) {
+    const p = [F.o[0] + F.u[0] * a - F.n[0] * 1.8, F.o[2] + F.u[2] * a - F.n[2] * 1.8];
+    if (edgeDistance(R, p[0], p[1]) < 1.4 || Math.hypot(p[0] - T.x, p[1] - T.z) < h + 3) continue;
+    if ((a - 9) % 18 === 0) continue; // a step gable stands there
+    const yaw = Math.atan2(F.u[2], F.u[0]);
+    B.blk(p[0], eave + 0.3, p[1], 1.4, 1.7, 1.4, yaw, HC.brick, G_BRICK);
+    B.blk(p[0], eave + 2.0, p[1], 1.7, 0.3, 1.7, yaw, HC.slateDark, G_PLAIN);
+  }
   yield;
 }
-export function* farAcademiegebouw(B, P) { yield* farBlock(B, P, { frac: 0.28, roof: 0.12, tower: { x: 0, z: P.wid / 2 - 11, w: 8 } }); }
+export function* farAcademiegebouw(B, P) {
+  const R = simplifyRing(academiegebouwOutline(P), 3);
+  prism(B, R, 0, 17 * (P.h / ACADEMIEGEBOUW.realH), HC.brick, G_BRICK);
+  const T = towerAt(simplifyRing(academiegebouwOutline(P), 0.45));
+  B.blk(T.x, 0, T.z, T.tw, P.h * 0.62, T.tw, Math.atan2(T.F.u[2], T.F.u[0]), HC.brick, G_BRICK);
+  B.frus(T.x, P.h * 0.62, T.z, T.tw * 0.5, 0, P.h * 0.38, 4, HC.copper, G_METAL, Math.PI / 4 + Math.atan2(T.F.u[2], T.F.u[0]));
+  yield;
+}

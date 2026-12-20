@@ -1,3 +1,4 @@
+import { fitPlan } from './herooutline.js';
 import { farBlock, HC, G_BRICK, G_PLAIN, G_METAL } from './herokit.js';
 import { MARTINITOREN, buildMartinitoren } from './martinitoren.js';
 import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinichurch.js';
@@ -5,16 +6,16 @@ import { GOUDKANTOOR, buildGoudkantoor, farGoudkantoor } from './goudkantoor.js'
 import { STADHUIS, buildStadhuis, farStadhuis } from './townhall.js';
 import { HERO_FOOTPRINTS } from './herofootprints.js';
 import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './railterminal.js';
-import { EUROBORG, buildEuroborg, farEuroborg } from './euroborg.js';
+import { EUROBORG, buildEuroborg, farEuroborg, euroborgOpen } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
-import { FORUM, buildForum, farForum } from './forum.js';
-import { ACADEMIEGEBOUW, buildAcademiegebouw, farAcademiegebouw } from './academiegebouw.js';
+import { FORUM, buildForum, farForum, forumOutline } from './forum.js';
+import { ACADEMIEGEBOUW, buildAcademiegebouw, farAcademiegebouw, academiegebouwOutline } from './academiegebouw.js';
 import { DERAAKERK, buildDerAaKerk, farDerAaKerk } from './deraachurch.js';
-import { PRINSENHOF, buildPrinsenhof, farPrinsenhof } from './prinsenhof.js';
-import { PROVINCIEHUIS, buildProvinciehuis, farProvinciehuis } from './provincehouse.js';
+import { PRINSENHOF, buildPrinsenhof, farPrinsenhof, prinsenhofOutline } from './prinsenhof.js';
+import { PROVINCIEHUIS, PROVINCIEHUIS_NIEUWBOUW, buildProvinciehuis, farProvinciehuis, buildNieuwbouw, farNieuwbouw, provinciehuisOutline, nieuwbouwOutline } from './provincehouse.js';
 import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
-import { WAREHOUSE, buildWarehouse, farWarehouse } from './warehouse.js';
-import { KORENBEURS, STADSSCHOUWBURG, buildKorenbeurs, buildStadsschouwburg, farTheatre } from './theatre.js';
+import { WAREHOUSE, WAREHOUSE_FRIESLAND, buildWarehouse, farWarehouse } from './warehouse.js';
+import { KORENBEURS, STADSSCHOUWBURG, buildKorenbeurs, buildStadsschouwburg, farKorenbeurs, farSchouwburg } from './theatre.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,
 // as landmarks3d.js keys its models), the real height (m, public sources, docs/LANDMARKS-HERO.md), the module's builder
@@ -34,21 +35,25 @@ const E = (m, key, build, far, extra = {}) => ({ id: m.id, keys: [].concat(key),
 
 export const HERO_ENTRIES = [
   E(MARTINITOREN, 'Martinitoren', buildMartinitoren, farTower, { reach: 1.6 }),
-  E(MARTINIKERK, 'Martinikerk', buildMartinikerk, farMartinikerk, { reach: 1.4, tri1: [1200, 6500] }),
-  E(GOUDKANTOOR, 'Goudkantoor', buildGoudkantoor, farGoudkantoor, { tri0: [6000, 60000], tri1: [1200, 6500] }),
-  E(STADHUIS, 'Stadhuis', buildStadhuis, farStadhuis, { tri0: [6000, 60000], tri1: [1200, 6500] }),
-  E(HOOFDSTATION, 'Hoofdstation Groningen', buildHoofdstation, farHoofdstation, { reach: 1.4 }),
-  E(EUROBORG, 'Euroborg', buildEuroborg, farEuroborg, { reach: 1.3, tri1: [800, 6500] }),
-  E(MUSEUM, 'Groninger Museum', buildMuseum, farMuseum, { reach: 1.3, tri1: [1200, 6500] }),
-  E(FORUM, 'Forum Groningen', buildForum, farForum, { reach: 1.2 }),
-  E(ACADEMIEGEBOUW, 'Academiegebouw', buildAcademiegebouw, farAcademiegebouw, { reach: 1.4 }),
-  E(DERAAKERK, 'Der Aa-kerk', buildDerAaKerk, farDerAaKerk, { reach: 1.2 }),
-  E(PRINSENHOF, 'Prinsenhof', buildPrinsenhof, farPrinsenhof, { reach: 1.1 }),
-  E(PROVINCIEHUIS, 'Provinciehuis', buildProvinciehuis, farProvinciehuis, { reach: 1.2 }),
-  E(WAREHOUSE, ['Pakhuis Overijssel', 'Pakhuis Friesland'], buildWarehouse, farWarehouse, { tri0: [4000, 60000], tri1: [600, 6500], reach: 1 }),
-  E(KORENBEURS, 'Korenbeurs', buildKorenbeurs, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
-  E(STADSSCHOUWBURG, 'Stadsschouwburg', buildStadsschouwburg, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
-  E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500] }),
+  E(MARTINIKERK, 'Martinikerk', buildMartinikerk, farMartinikerk, { reach: 1.4, tri0: [6000, 60000], tri1: [1200, 6500], ownSilhouette: true }),
+  E(GOUDKANTOOR, 'Goudkantoor', fitPlan(buildGoudkantoor), farGoudkantoor, { tri0: [6000, 60000], tri1: [1200, 6500] }),
+  E(STADHUIS, 'Stadhuis', fitPlan(buildStadhuis), farStadhuis, { tri0: [6000, 60000], tri1: [1200, 6500] }),
+  E(HOOFDSTATION, 'Hoofdstation Groningen', buildHoofdstation, farHoofdstation, { reach: 1.4, tri0: [6000, 60000], ownSilhouette: true }),
+  E(EUROBORG, 'Euroborg', buildEuroborg, farEuroborg, { reach: 1.3, tri1: [800, 6500], open: euroborgOpen }),
+  E(MUSEUM, 'Groninger Museum', buildMuseum, farMuseum, { reach: 1.3, tri1: [1200, 6500], ownSilhouette: true }),
+  E(FORUM, 'Forum Groningen', buildForum, farForum, { reach: 1.2, outline: forumOutline, ownSilhouette: true }),
+  E(ACADEMIEGEBOUW, 'Academiegebouw', buildAcademiegebouw, farAcademiegebouw, { reach: 1.4, outline: academiegebouwOutline, ownSilhouette: true }),
+  E(DERAAKERK, 'Der Aa-kerk', buildDerAaKerk, farDerAaKerk, { reach: 1.2, ownSilhouette: true }),
+  E(PRINSENHOF, 'Prinsenhof', buildPrinsenhof, farPrinsenhof, { reach: 1.1, tri0: [6000, 60000], tri1: [800, 6500], outline: prinsenhofOutline, ownSilhouette: true }),
+  E(PROVINCIEHUIS, 'Provinciehuis', buildProvinciehuis, farProvinciehuis, { reach: 1.2, outline: provinciehuisOutline, ownSilhouette: true }),
+  // the 1995 building behind the old house carries the same name: no key of its own, its footprint row picks it (heroEntryFor)
+  E(PROVINCIEHUIS_NIEUWBOUW, [], buildNieuwbouw, farNieuwbouw, { reach: 1.2, outline: nieuwbouwOutline, ownSilhouette: true }),
+  E(WAREHOUSE, 'Pakhuis Overijssel', fitPlan(buildWarehouse), farWarehouse, { tri0: [4000, 60000], tri1: [600, 6500], reach: 1 }),
+  // the same warehouse model, 2 m taller (3D BAG): its own entry, so each pakhuis has its real height
+  E(WAREHOUSE_FRIESLAND, 'Pakhuis Friesland', fitPlan(buildWarehouse), farWarehouse, { tri0: [4000, 60000], tri1: [600, 6500], reach: 1 }),
+  E(KORENBEURS, 'Korenbeurs', buildKorenbeurs, farKorenbeurs, { tri0: [6000, 60000], tri1: [800, 6500], ownSilhouette: true }),
+  E(STADSSCHOUWBURG, 'Stadsschouwburg', buildStadsschouwburg, farSchouwburg, { tri0: [6000, 60000], tri1: [800, 6500], ownSilhouette: true }),
+  E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500], ownSilhouette: true }),
 ];
 
 const BY_KEY = new Map();
@@ -69,6 +74,13 @@ export function heroEntryFor(b) {
   if (!key) return null;
   const c = centreOf(b);
   if (!c) return null;
-  for (const f of HERO_FOOTPRINTS) if (f.key === key && Math.hypot(f.x - c[0], f.y - c[1]) < PLACE_R) return BY_KEY.get(key);
-  return null;
+  // the nearest footprint with this key decides the model: two buildings with one name (the old Provinciehuis and its 1995 new
+  // building behind it) each get their own
+  let best = null, bd = PLACE_R;
+  for (const f of HERO_FOOTPRINTS) {
+    if (f.key !== key) continue;
+    const d = Math.hypot(f.x - c[0], f.y - c[1]);
+    if (d < bd) { bd = d; best = f; }
+  }
+  return best ? heroEntry(best.entry) || BY_KEY.get(key) : null;
 }
