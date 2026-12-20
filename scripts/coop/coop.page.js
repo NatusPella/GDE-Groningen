@@ -172,6 +172,7 @@ function sampleNow(n) {
   const cine = document.getElementById('cine');
   return {
     fps: FPS.fps, gap: FPS.gapLast,
+    houders: [...Object.keys(x.loadHolds || {}).map((k) => 'laden:' + k), ...Object.keys(x.uiZacht || {}).map((k) => 'zacht:' + k), ...(x.uiHard ? ['film'] : []), ...Object.keys(x.coopHolds || {}).map((k) => 'samen:' + k), ...(document.querySelector('#pause-menu.visible') ? ['pauzemenu'] : []), ...(document.querySelector('#voorlobby') ? ['voorlobby'] : []), ...(x.coopHek ? ['hek'] : [])].join(','),
     n, ph: state.phase, paused: !!x.paused, uiPaused: !!x.uiPaused, coopHold: !!x.coopHold, hold: houdOpen(), clock: x.time, uur: x.clock, slot: ses ? ses.slot : (net && net.role === 'host' ? 0 : -1),
     status: ses ? ses.status : (net && net.hub ? [...net.hub.sessions.entries()].map(([s, v]) => s + ':' + v.status).join(',') : null),
     inp: ses && ses.pendingInput ? [Math.round(ses.pendingInput.mx * 100) / 100, Math.round(ses.pendingInput.my * 100) / 100] : null,
@@ -292,6 +293,8 @@ async function toLobbyHoofdmenu() {
   log('menu-lobby', { titel: title(), knoppen: buttons() });
   shot('lobby-start');
 }
+// het filmpje van de opening staat niet altijd op #cine: de body-klassen van het filmpje tellen ook (de host bleef anders ca. 150 s in de opening hangen)
+const filmClass = () => !!(W() && W().uiHard) || ['cine-hide-hud', 'intro-montage', 'opening-wacht'].some((c) => document.body.classList.contains(c));
 const lateSessie = () => { const n = W() && W().coopNet && W().coopNet.session; return !!(n && n.slot >= 1 && n.status === 'ok' && document.body.classList.contains('game-started') && !document.querySelector('#voorlobby')); };
 // De wachtkamer voert de keuze van de Serverbrowser zelf uit (lobbyui.js begin): hier alleen kijken en wachten, zoals een speler.
 async function hoofdmenuVerbinden() {
@@ -470,13 +473,14 @@ async function connect() {
     if (CFG.gateWachtMs) await sleep(CFG.gateWachtMs); // de gast leest 'Wacht tot ... het spel start' en het menu sluit pas bij het starten
     gateNu.click(); log('spel-gestart', {});
     setTimeout(async () => { try { await until(() => W().coopStartMeting && W().coopStartMeting.klaar, 90000, 'start-meting'); const m = W().coopStartMeting; log('start-meting', { samenvatting: m.samenvatting, stappen: m.stappen, events: m.events.slice(0, 40) }); } catch (e) { /* geen meting */ } }, 0); // #1011: wat zet de gastheer stil na Spel starten
-    let skip = true; (async () => { while (skip) { if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
+    let skip = true; (async () => { let skipN = 0; while (skip) { if (++skipN % 6 === 0) log('skip-lus', { paused: !!W().paused, uiHard: !!W().uiHard, cam: !!W().cameraOverride, film: filmClass(), bot: !!window.__bot, body: document.body.className.slice(0, 100) }); if (W() && (W().cameraOverride || filmClass() || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
     await until(() => !(W().paused), 60000, 'het spel loopt na Spel starten'); // op een drukke computer duurt het laadscherm van de opening soms lang
     await sleep(1500);
     shot('spel-samen');
-    setTimeout(() => { skip = false; }, 90000);
+    setTimeout(() => { skip = false; }, CFG.hoofdmenu ? 420000 : 90000); // hoofdmenu: het laden en de opening duren langer dan 90 s (het filmpje begint pas ca. 40 s na Spel starten); holdSkip draait alleen zolang er een filmpje loopt
     return;
   }
+  if (CFG.hoofdmenu) { const tot = Date.now() + 420000; (async () => { while (Date.now() < tot) { if (W() && (W().coopStem || W().coopVraag) && !W().coopUitnodiging) { key('j', 'KeyJ'); log('stem-ja', { soort: (W().coopStem || W().coopVraag || {}).soort || null }); } /* de host stelt voor de opening over te slaan (groepsstem, #1565): de gast stemt ja */ if (W() && W().paused && (W().cameraOverride || filmClass() || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })(); } // ook de gast slaat zijn eigen kopie van de opening over
   await closeMenu(); // terug het spel in
   await sleep(1500);
   shot('spel-samen');

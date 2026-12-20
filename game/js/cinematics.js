@@ -698,6 +698,8 @@ function clearCinematicUi() {
 }
 
 // #1565: met meer spelers is overslaan een voorstel aan de groep (geen hostrecht): coopnet/main zet hier de haak; true = er loopt een stemming en het filmpje loopt door.
+// Wat de groep doet na een ja op 'het filmpje overslaan': het lopende filmpje stopt (voor wie het spel opende; de gasten slaan hun eigen kopie over).
+export const skipCinematicNaAkkoord = () => { if (active) skipCinematic(); };
 let skipVoteHook = null;
 export const setSkipVoteHook = (fn) => { skipVoteHook = typeof fn === 'function' ? fn : null; };
 
