@@ -17,6 +17,8 @@ export function* buildGoudkantoor(B, P) {
     const f = sides[key].F;
     for (const a of [0.4, f.len - 0.4]) for (let y = 1.4; y < eave - 0.6; y += 0.9) B.fbox(f, a - 0.4, a + 0.4, y, y + 0.42, 0, 0.1 + (Math.round(y / 0.9) % 2) * 0.05, HC.sandstone, G_PLAIN, 0.05);
     band(B, f, 0, f.len, eave / 2 - 0.12, eave / 2 + 0.12, 0.14, HC.sandstone);
+    band(B, f, 0, f.len, 0.9, 1.1, 0.1, HC.sandstone);
+    band(B, f, 0, f.len, eave - 1.2, eave - 1.0, 0.1, HC.sandstone);
     // stone surrounds: jambs, a lintel with a keystone and a sill
     if (B.hero) for (const [a, y] of sides[key].wins) {
       for (const sd of [-1, 1]) B.fbox(f, a + sd * 1.1 - 0.15, a + sd * 1.1 + 0.15, y - 1.55 * k, y + 1.55 * k, 0, 0.12, HC.sandstone, G_PLAIN, 0.03);

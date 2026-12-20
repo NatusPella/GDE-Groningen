@@ -69,7 +69,7 @@ export function* buildMuseum(B, P) {
   yield;
   // the drum: a tiled cylinder with a spiral of windows and a flat gold roof
   const dr = DRUM.r * Math.min(sx, sz), dx = DRUM.x * sx;
-  B.frus(dx, base - 0.3, DRUM.z, dr, dr, DRUM.h * k - base + 0.3, B.sides(20), 0xe8c23a, G_PLAIN, 0, 0.05);
+  B.frus(dx, base - 0.3, DRUM.z, dr, dr, DRUM.h * k - base + 0.3, B.sides(20), 0xaab0b6, G_PLAIN, 0, 0.05);
   if (B.hero) for (let i = 0; i < 18; i++) { const a = i * 0.7, y = base + 1 + i * (DRUM.h * k - base - 3) / 18; B.blk(dx + Math.cos(a) * (dr + 0.03), y, Math.sin(a) * (dr + 0.03), 0.08, 1.1, 2.0, -a, HC.glass, i % 3 ? G_GLASS : G_LIT); }
   B.frus(dx, DRUM.h * k, DRUM.z, dr + 0.4, dr + 0.4, 0.5, B.sides(20), HC.gold, G_METAL);
   yield;

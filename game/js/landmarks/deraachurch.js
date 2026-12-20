@@ -4,6 +4,7 @@ import { outlineFor, simplifyRing, prism, churchOn } from './herooutline.js';
 // Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets
 // and a slender spire; the nave is a hall with tall pointed windows between buttresses; a lower choir to the east.
 export const DERAAKERK = { id: 'deraakerk', realH: 72.8 };
+const OCHRE = 0xd6b35e; // the tower top is painted ochre-yellow (photos, docs/HERO-VERGELIJK-19-12.md)
 
 // On the BAG outline of pand 0014100010932088 (docs/MODELGATEN-19-12.md): the hall church with its buttresses and the polygonal
 // choir to the east (+x) under steep slate roofs, tall pointed windows, and the west tower inside the west front (-x) with its
@@ -32,9 +33,9 @@ export function* buildDerAaKerk(B, P) {
     yield;
   }
   const bf = [wallFrame(tx - h, tz - h, tx + h, tz - h, [tx, tz]), wallFrame(tx + h, tz - h, tx + h, tz + h, [tx, tz]), wallFrame(tx - h, tz + h, tx + h, tz + h, [tx, tz]), wallFrame(tx - h, tz - h, tx - h, tz + h, [tx, tz])];
-  B.blk(tx, 41 * k, tz, tw - 0.6, 7 * k, tw - 0.6, 0, HC.sandstone, G_PLAIN, 0.04);
+  B.blk(tx, 41 * k, tz, tw - 0.6, 7 * k, tw - 0.6, 0, OCHRE, G_PLAIN, 0.04);
   for (const F of bf) { louvre(B, F, F.len / 2, 42 * k, 2.2, 5 * k, { depth: -0.09 }); disc(B, F, F.len / 2, 36 * k, 1.8, 0, 0.14, HC.white, G_PLAIN, B.sides(24)); }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) turret(B, tx + sx * (h + 0.1), tz + sz * (h + 0.1), 41 * k, 48 * k, 0.55, { wall: HC.sandstone, group: G_PLAIN, roofH: 3.2 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) turret(B, tx + sx * (h + 0.1), tz + sz * (h + 0.1), 41 * k, 48 * k, 0.55, { wall: OCHRE, group: G_PLAIN, roofH: 3.2 });
   B.frus(tx, 48 * k, tz, h * 1.02, h * 0.7, 0.6, 8, HC.stone, G_PLAIN, Math.PI / 8);
   B.frus(tx, 48.6 * k, tz, h * 0.75, 0.3, P.h - 48.6 * k - 1.2, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
   B.frus(tx, P.h - 1.2, tz, 0.3, 0.3, 0.5, 8, HC.gold, G_METAL);

@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, column, balustrade, lantern } from './herokit.js';
+import { HC, G_PLAIN, G_BRICK, column, balustrade, lantern } from './herokit.js';
 import { outlineFor, simplifyRing, prism, slab, roofOn, windowsOn, edgeFrame, insideRing } from './herooutline.js';
 
 // Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder, each on the BAG outline of its pand
@@ -33,7 +33,7 @@ function* hall(B, P, outline, { eave0, stage }) {
   const R = simplifyRing(outline(P), 0.4);
   const eave = eave0 * k;
   slab(B, R, 0.12, 0, 1.2, HC.sandstone);
-  prism(B, R, 0.6, eave - 0.3, HC.whiteStone, G_PLAIN);
+  prism(B, R, 0.6, eave - 0.3, stage ? 0xcf9a8e : HC.brickRed, G_BRICK); // photos: pink brick panels (Stadsschouwburg), red-brown brick (Korenbeurs)
   yield;
   slab(B, R, 0.1, eave / 2 - 0.12, eave / 2 + 0.12, HC.sandstone);
   slab(B, R, 0.45, eave - 0.7, eave + 0.1, HC.whiteStone);
