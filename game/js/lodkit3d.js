@@ -13,7 +13,7 @@
 // opkomt: samen precies één beeld, geen gat en geen dubbel). Hysterese: de CPU deelt een instance in met marge (lodLevelsForFade), dus een
 // model op de grens wisselt niet heen en weer; de shader bepaalt per pixel welk niveau zichtbaar is.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { buildLodChain, buildLodChainGroups, simplifyToTarget } from './lodsimplify.js';
+import { buildLodChainSteps, buildLodChainGroupsSteps, simplifyToTargetSteps, drain } from './lodsimplify.js';
 import { LOD_KINDS, lodSpec, lodBandWindows, lodLevelsForFade, lodScaleFor, registerLodModel } from './lodregistry.js';
 import { ensureViewPosition } from './shaderview.js';
 import { perfOff } from './devflags.js';
@@ -61,7 +61,10 @@ export const trianglesOf = (g) => (g.index ? g.index.count / 3 : g.getAttribute(
 
 const chains = new Map(); // `${kind}:${name}` -> [BufferGeometry]
 // minCutOverride (24-11): een zwaar model (een dubbeldekker) geeft zelf een snede per niveau op (mesh.userData.lodMinCut), voor de soort-standaard.
-export function makeLodGeometries(kind, name, geometry, minCutOverride = null, doel = 0) {
+export const makeLodGeometries = (kind, name, geometry, minCutOverride = null, doel = 0) => drain(makeLodGeometriesSteps(kind, name, geometry, minCutOverride, doel));
+// Dezelfde keten als generator: elke stap van de vereenvoudiging is een yield (lodsimplify.js), zodat de keten van een nieuw model in plakken
+// van een paar ms over beelden loopt (stepLodChains hieronder) in plaats van 130 tot 200 ms in één beeld (#1534).
+export function* makeLodGeometriesSteps(kind, name, geometry, minCutOverride = null, doel = 0) {
   const key = `${kind}:${name}`;
   let geoms = chains.get(key);
   if (geoms) return geoms;
@@ -71,28 +74,28 @@ export function makeLodGeometries(kind, name, geometry, minCutOverride = null, d
   const minCut = minCutOverride ? minCutOverride.slice(0, want) : k.minCut.slice(0, want);
   if (geometry.groups && geometry.groups.length > 1) {
     // meerdere materialen (carrosserie, glas, lampen): per groep vereenvoudigd, de groepen blijven bestaan
-    const { levels } = buildLodChainGroups(plainOf(geometry), geometry.groups, { minCut });
+    const { levels } = yield* buildLodChainGroupsSteps(plainOf(geometry), geometry.groups, { minCut });
     // doel: niveau 1 dicht bij dat aantal driehoeken (simplifyToTarget) in plaats van de grove stap van de keten
-    const p0 = plainOf(geometry), t1 = doel && simplifyToTarget(p0.position, p0.color, geometry.groups, doel);
+    const p0 = plainOf(geometry), t1 = doel && (yield* simplifyToTargetSteps(p0.position, p0.color, geometry.groups, doel));
     if (t1 && levels.length > 1) levels.splice(1, 1, { geom: t1.geom, groups: t1.groups, tris: t1.tris });
     // 19-12 (regel: minstens 3 niveaus): een keten die een niveau te kort komt, krijgt als laatste niveau de stap naar de snede van dat niveau
     // (simplifyToTarget houdt het silhouet: 80% per as), als die er een is
     if (levels.length < want + 1 && levels.length > 1 && !perfOff('lodgreedy')) {
       const need = Math.min(Math.floor(trianglesOf(geometry) * (1 - minCut[levels.length - 1])), Math.floor(levels[levels.length - 1].tris * 0.6));
-      const t2 = simplifyToTarget(p0.position, p0.color || new Float32Array(p0.position.length), geometry.groups, need, 0.8);
+      const t2 = yield* simplifyToTargetSteps(p0.position, p0.color || new Float32Array(p0.position.length), geometry.groups, need, 0.8);
       if (t2 && t2.tris < levels[levels.length - 1].tris) levels.push({ geom: t2.geom, groups: t2.groups, tris: t2.tris });
     }
     geoms = [geometry, ...levels.slice(1).map((l) => { const gg = geometryOf(l.geom); for (const gr of l.groups) gg.addGroup(gr.start, gr.count, gr.materialIndex); return gg; })];
   } else {
-    const { levels } = buildLodChain(plainOf(geometry), { minCut });
+    const { levels } = yield* buildLodChainSteps(plainOf(geometry), { minCut });
     // 19-12 (regel: minstens 3 niveaus, docs/LOD-DEKKING-19-12.md): stopt de keten een niveau te vroeg omdat de volgende stap het silhouet
     // kwijt zou raken, dan wordt het laatste niveau de grofste stap die het silhouet nog houdt (greedy), als die de snede van dat niveau haalt
     if (levels.length < want + 1 && levels.length > 1 && !perfOff('lodgreedy')) {
-      const g = buildLodChain(plainOf(geometry), { minCut, greedy: true }).levels, last = g[g.length - 1];
+      const g = (yield* buildLodChainSteps(plainOf(geometry), { minCut, greedy: true })).levels, last = g[g.length - 1];
       const need = levels[0].tris * (1 - minCut[levels.length - 1]);
       if (g.length > 1 && last.tris <= need && last.tris < levels[levels.length - 1].tris) levels.push(last);
     }
-    const p1 = doel && plainOf(geometry), t1 = p1 && p1.position.length && simplifyToTarget(p1.position, p1.color || new Float32Array(p1.position.length), [{ start: 0, count: p1.position.length / 3, materialIndex: 0 }], doel);
+    const p1 = doel && plainOf(geometry), t1 = p1 && p1.position.length && (yield* simplifyToTargetSteps(p1.position, p1.color || new Float32Array(p1.position.length), [{ start: 0, count: p1.position.length / 3, materialIndex: 0 }], doel));
     if (t1 && levels.length > 1) levels.splice(1, 1, { geom: t1.geom, tris: t1.tris, cell: 0 });
     geoms = [geometry, ...levels.slice(1).map((l) => geometryOf(l.geom))];
   }
@@ -165,6 +168,29 @@ export function makeLodInstanced(kind, name, geometry, material, cap, { setup = 
 // --- losse modellen --------------------------------------------------------------------------------------------------------------
 const live = new Set();
 const _wp = new THREE.Vector3();
+// De ketens van nieuwe modellen worden in het spel in plakken gebouwd (setLodChainsLazy): tot de keten klaar is, staat het model op niveau 0
+// (zijn eigen geometrie, zoals altijd dichtbij); daarna komen de lichtere niveaus erbij. Tests en scripts bouwen synchroon.
+let lazyChains = false;
+export function setLodChainsLazy(on) { lazyChains = !!on; }
+const chainJobs = new Map(); // ketensleutel -> { gen, waiters: [fn(geoms)] }
+export const lodChainsPending = () => chainJobs.size;
+// Elke frame (updateLodObjects): hoogstens budgetMs aan de oudste keten; een keten die klaar is, geeft zijn niveaus aan alle wachtende modellen.
+export function stepLodChains(budgetMs = chainJobs.size > 4 ? 3 : 2) {
+  if (!chainJobs.size) return 0;
+  const end = performance.now() + budgetMs;
+  let done = 0;
+  do { // (minstens één plak per aanroep)
+    const [key, job] = chainJobs.entries().next().value;
+    let r;
+    do r = job.gen.next(); while (!r.done && performance.now() < end);
+    if (!r.done) break;
+    chainJobs.delete(key);
+    for (const fn of job.waiters) fn(r.value);
+    done++;
+  } while (chainJobs.size && performance.now() < end);
+  return done;
+}
+export function flushLodChains() { while (chainJobs.size) stepLodChains(1e9); }
 function levelMeshes(kind, name, mesh, geometry) {
   const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
   // een mesh met een textuur of meerdere materialen: de clustering raakt de UV's kwijt, dus geen lichtere geometrie; wel de cull-afstand
@@ -174,24 +200,38 @@ function levelMeshes(kind, name, mesh, geometry) {
   if (!geometry.boundingBox) geometry.computeBoundingBox();
   const bb = geometry.boundingBox, dim = (a, b) => Math.round((a - b) * 100);
   const key = `${name}:${geometry.getAttribute('position').count}:${dim(bb.max.x, bb.min.x)}x${dim(bb.max.y, bb.min.y)}x${dim(bb.max.z, bb.min.z)}`;
-  const geoms = plain ? makeLodGeometries(kind, key, geometry, mesh.userData.lodMinCut || null, mesh.userData.lodDoel || 0) : (registerLodModel(kind, key + ':textuur', [trianglesOf(geometry)]), [geometry]);
-  // een model dat zijn eigen eenvoudige niveau 1 meebrengt (userData.lodRomp, zelfde materiaalgroepen): dat vervangt de vereenvoudiging van de keten
-  if (mesh.userData.lodRomp && geoms.length > 1) geoms[1] = mesh.userData.lodRomp;
-  const out = [mesh];
-  const fadeOf = (L) => (Array.isArray(mesh.material) ? mats.map((x) => lodFadeMaterial(x, kind, L, geoms.length)) : lodFadeMaterial(mat, kind, L, geoms.length));
-  if (geoms.length > 1 || LOD_KINDS[kind].lod.weg != null) mesh.material = fadeOf(0);
-  for (let L = 1; L < geoms.length; L++) {
-    // een gerigd model: de lichtere niveaus zijn vaste meshes in de rustpose (botten zijn op afstand niet te zien);
-    // three r160 leidt skinning af van het object (isSkinnedMesh), dus het materiaal kan gedeeld blijven
-    const m = new THREE.Mesh(geoms[L], fadeOf(L));
-    m.name = `lod:${kind}:${name}:${L}`;
-    m.position.copy(mesh.position); m.quaternion.copy(mesh.quaternion); m.scale.copy(mesh.scale);
-    m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow;
-    m.visible = false;
-    if (mesh.parent) mesh.parent.add(m);
-    out.push(m);
+  const chainKey = `${kind}:${key}`;
+  const lodMinCut = mesh.userData.lodMinCut || null, lodDoel = mesh.userData.lodDoel || 0;
+  // het hangen van de lichtere niveaus naast de mesh, met de ketengeometrieën
+  const levelsOf = (geoms) => {
+    // een model dat zijn eigen eenvoudige niveau 1 meebrengt (userData.lodRomp, zelfde materiaalgroepen): dat vervangt de vereenvoudiging van de keten
+    if (mesh.userData.lodRomp && geoms.length > 1) geoms[1] = mesh.userData.lodRomp;
+    const out = [mesh];
+    const fadeOf = (L) => (Array.isArray(mesh.material) ? mats.map((x) => lodFadeMaterial(x, kind, L, geoms.length)) : lodFadeMaterial(mat, kind, L, geoms.length));
+    if (geoms.length > 1 || LOD_KINDS[kind].lod.weg != null) mesh.material = fadeOf(0);
+    for (let L = 1; L < geoms.length; L++) {
+      // een gerigd model: de lichtere niveaus zijn vaste meshes in de rustpose (botten zijn op afstand niet te zien);
+      // three r160 leidt skinning af van het object (isSkinnedMesh), dus het materiaal kan gedeeld blijven
+      const m = new THREE.Mesh(geoms[L], fadeOf(L));
+      m.name = `lod:${kind}:${name}:${L}`;
+      m.position.copy(mesh.position); m.quaternion.copy(mesh.quaternion); m.scale.copy(mesh.scale);
+      m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow;
+      m.visible = false;
+      if (mesh.parent) mesh.parent.add(m);
+      out.push(m);
+    }
+    return out;
+  };
+  if (!plain) { registerLodModel(kind, key + ':textuur', [trianglesOf(geometry)]); return levelsOf([geometry]); }
+  if (lazyChains && !chains.has(chainKey)) {
+    // de keten van dit model is nieuw: in plakken bouwen, het model blijft zolang op niveau 0 (de entry wordt ter plekke gevuld)
+    const entry = [mesh];
+    let job = chainJobs.get(chainKey);
+    if (!job) { job = { gen: makeLodGeometriesSteps(kind, key, geometry, lodMinCut, lodDoel), waiters: [] }; chainJobs.set(chainKey, job); }
+    job.waiters.push((geoms) => { if (!mesh.parent) return; const out = levelsOf(geoms); entry.length = 0; entry.push(...out); });
+    return entry;
   }
-  return out;
+  return levelsOf(makeLodGeometries(kind, key, geometry, lodMinCut, lodDoel));
 }
 // object: een Object3D met (een of meer) meshes. Geeft het object terug; updateLodObjects schakelt de niveaus.
 export function makeLodObject(kind, name, object) {
@@ -214,6 +254,7 @@ export function releaseLodObject(object) { live.delete(object); }
 
 // Elke frame (scene3d.js): per los model de afstand tot de camera en welke niveaus zichtbaar zijn (in de crossfade-band twee).
 export function updateLodObjects(camera) {
+  stepLodChains();
   for (const o of live) {
     // niet meer in een scène (een trein die wegreed, een boot die verdween): uit de lijst
     let root = o;

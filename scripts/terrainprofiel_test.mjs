@@ -103,6 +103,11 @@ const ok = (cond, name, info = '') => { n++; if (!cond) { fails++; console.log(`
   let max = 0; for (let i = 1; i < A1.positions.length; i += 3) max = Math.max(max, A1.positions[i]);
   ok(Math.abs(max - field.at(45, 45)) < 0.6 || max > 2, 'the top of the patch is the top of the mound', max);
   ok(A1 && A1.normals.every((v) => Number.isFinite(v)) && Math.abs(A1.normals[1]) > 0.5, 'normals point up');
+  { // the generator gives the same patch, in more than one slice
+    const it = RL.reliefPatchSteps(field, Rr); let slices = 0, r = it.next();
+    while (!r.done) { slices++; r = it.next(); }
+    ok(slices >= 2 && r.value && r.value.indices.length === A1.indices.length && r.value.positions.every((v, i) => v === A1.positions[i]), 'the steps give the same patch in slices', slices);
+  }
   const wet = RL.reliefPatchArrays(field, Rr, { wet: () => true });
   ok(wet === null, 'no ground where the water is');
   const flatField = new T.TerrainField();

@@ -1,4 +1,5 @@
 import { FLAT_SCALE, flatWheelIndex } from './flatlook.js';
+import { hitchlog } from './hitchlog.js';
 import { LRUCache } from './lrucache.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { makeLodObject } from './lodkit3d.js';
@@ -2742,7 +2743,9 @@ function buildBikeMesh(v) {
   const sleutel = staat ? staatSleutel(staat) : '';
   const extra = v.wrecked ? {} : bikeExtras(hash2(v.id || 0, 9.1), { old: !!v.model.old, share: !!v.model.share, delivery: !!v.model.delivery, stijl });
   const bikeOpts = { color, stijl, stepThrough, st: sleutel, old: !!v.model.old && !v.wrecked, noLight: !!v.model.noLight, extra, hash: hash2(v.id || 0, 3.3) };
+  const tb0 = performance.now();
   const bikeBody = new THREE.Mesh(buildBikeGeometry(bikeOpts), mats);
+  const tb1 = performance.now();
   group.add(bikeBody);
   group.userData.staatSleutel = sleutel;
   group.userData.bikeOpts = bikeOpts;
@@ -2758,12 +2761,15 @@ function buildBikeMesh(v) {
   group.userData.wheelRadius = r;
   group.userData.spinStep = 0.2; // 16 spaken (22,5 graden): de getekende draai per beeld blijft onder de halve spaakafstand
   // de krukken met het kettingblad draaien met de trapfase (updateVehicleWheelSpin)
+  const tb2 = performance.now();
   const crank = new THREE.Mesh(bikeCrankGeometry(stijl), mats);
   crank.position.set(BIKE_BB[0], BIKE_BB[1], 0);
   group.add(crank);
   group.userData.crank = crank;
 
+  const tb3 = performance.now();
   const rider = riderFor(v, toHex(v.model.rider, HABBO_PALETTE.roofBlue));
+  const tb4 = performance.now();
   const hipY = bikeHipY(stijl);
   // de rijder kantelt om zijn voeten: zet de heup op het zadel, ook bij een voorovergebogen racer
   const lean = bikeLean(stijl), hipDrop = PERSON_RIG.HIP_Y * rider.scale.y;
@@ -2784,7 +2790,10 @@ function buildBikeMesh(v) {
     group.add(new THREE.Mesh(buildShareTintGeometry(toHex(v.model.tint, 0xff6a4d), wb, r), mats));
   }
   // centraal LOD-systeem (lodkit3d.js): frame, wielen en krukken krijgen lichtere niveaus; de rijder (SkinnedMesh) blijft zoals hij is
+  const tb5 = performance.now();
   makeLodObject('vehicle', 'fiets:' + stijl, group);
+  const tb6 = performance.now();
+  if (tb6 - tb0 >= 20) hitchlog.note(`fiets geo ${(tb1 - tb0).toFixed(0)} wielen ${(tb2 - tb1).toFixed(0)} rijder ${(tb4 - tb3).toFixed(0)} rest ${(tb5 - tb4).toFixed(0)} lod ${(tb6 - tb5).toFixed(0)}`, tb6 - tb0);
   return group;
 }
 
@@ -4369,7 +4378,9 @@ function zetGlasVariant(group, v) {
 }
 
 export function buildVehicleMesh(v) {
+  const t0 = performance.now();
   const group = buildVehicleMeshFor(v);
+  const t1 = performance.now();
   zetStuurwielen(group, v);
   retainCachedGeometries(group); // #787: welke gedeelde geometrieën dit voertuig tekent
   group.userData.vehicleId = v.id;
@@ -4384,7 +4395,10 @@ export function buildVehicleMesh(v) {
   if (!v.look && !v.wrecked) { const wf = carBodyFit(v); applyVehicleWear(group, v, wf && group.userData.wheelRadius ? { ...wf, wr: group.userData.wheelRadius } : wf); } // vuil, roest en een plakker per voertuig (#1421)
   // LOD's (vehiclelod3d.js, op het centrale systeem): niet voor fietsen, steps en het paard (de berijder hoort bij het model)
   // boten: buildBoatMesh (centraal systeem, soort 'boat'); de tankwagen (vettruck 23-11) heeft zijn eigen DitherLOD in buildTankerMesh
+  const t3 = performance.now();
   if (!v.isBike && !v.isScooter && !v.isBoat && v._mount !== 'horse' && !v.model.tank) attachVehicleLods(group, v.model.name);
+  const t4 = performance.now();
+  if (t4 - t0 >= 20) hitchlog.note(`voertuigmodel ${v.model.name} romp ${(t1 - t0).toFixed(0)} rest ${(t3 - t1).toFixed(0)} lod ${(t4 - t3).toFixed(0)}`, t4 - t0);
   return group;
 }
 

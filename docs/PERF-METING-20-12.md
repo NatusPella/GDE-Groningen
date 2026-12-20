@@ -72,3 +72,63 @@ haperingsbronnen zelf weg te nemen (zie boven), niet door de regelaar.
   niet aangeraakt.
 - De gewone beeldtijd (hoofdthread 100 tot 270 ms per beeld in de na-run) is de kern: 982.000 driehoeken en de GPU (44 ms) liggen buiten
   dit werk. Een schone meting op een stille machine blijft nodig (`--stil=20`).
+
+## Ronde 2 (v077-p-hitches2)
+
+Zelfde meting (`norm30.mjs --regelaar --profielen=referentie --zonder-popin`, 1 run per route, stand vlot, CPU 1,5x), nu op een stillere machine
+dan in ronde 1 (geen andere Electron; p50 66 tot 83 ms in plaats van 100 tot 230), de wereld van `game/world` met alleen de JS opnieuw gestaged.
+"Basis" is commit 3fcaa86d3 zonder wijzigingen, "na" de laatste commit van deze ronde. Lees verschillen onder ca. 20% niet als effect (een run per route).
+
+| route | basis: p50 / p99 / max (ms), > 50 / > 100 ms | na: p50 / p99 / max (ms), > 50 / > 100 ms |
+|---|---|---|
+| foot (info) | 100 / 350 / 683, 378 / 162 | 66,7 / 166,7 / 266,7, 468 / 57 (tussenrun zonder animeerbudget: 35) |
+| ring | 66,7 / 200 / 350, 448 / 97 | 50,1 / 150 / 1300 (één render-uitschieter), 381 / 38 (tussenrun: 49) |
+| a7 | 83,2 / 349,9 / 1300, 501 / 178 | 66,6 / 166,7 / 883, 536 / 106 (tussenrun: 139) |
+| spoor | 83,4 / 733 / 1367, 382 / 151 | 66,8 / 650 / 1550, 395 / 97 (tussenrun: 103) |
+
+De norm (geen beeld > 100 ms) is **niet gehaald**, maar de bouwhaperingen zijn weg: op foot en ring blijven alleen losse uitschieters over, op a7 en spoor
+zijn de resterende grote beelden bijna allemaal een stilstaande renderaanroep (zie "Niet gehaald").
+
+### Wat is gedaan
+
+De hapering-log kreeg meer namen (`slowNote` in `scene3d.js`, `tegelstap <fase>` en `tegellistener` in `tileworld.js`, `voertuigmodel` en `fiets` in
+`models3d_vehicles.js`), want de eerste ronde noemde alleen het segment (`3d:vehicles`). Daaruit kwam:
+
+1. **`3d:vehicles` (60 tot 460 ms): de LOD-keten van een nieuw model.** Elke fiets (en elk ander model dat `makeLodObject` krijgt) bouwde bij de eerste
+   keer van een variant (stijl, mand, tassen, staat: de sleutel is hoekpuntentelling plus maten) zijn LOD-keten (vertexclustering, `lodsimplify.js`)
+   in één beeld: 130 tot 245 ms per nieuwe variant ("fiets geo 3 wielen 1 rijder 17 lod 197"). De rijder zelf kost 17 ms, de geometrie 3 ms.
+   Nu is de keten een generator (`simplifyClusteredSteps`, `buildLodChainSteps`, `buildLodChainGroupsSteps`, `simplifyToTargetSteps`,
+   `makeLodGeometriesSteps`; een yield elke 512 hoekpunten of driehoeken en bij elke stap van de keten) en `stepLodChains` (`lodkit3d.js`, uit
+   `updateLodObjects`) geeft hem 2 ms per beeld (3 ms bij meer dan 4 wachtende). Tot de keten klaar is staat het model op niveau 0 (zijn eigen
+   geometrie, zoals het dichtbij toch al staat); daarna komen de lichtere niveaus erbij op dezelfde plek (de entry wordt ter plekke gevuld).
+   Kijk- en LOD-afstanden zijn niet veranderd. Alleen in het spel (`init3D` zet `setLodChainsLazy`; `?perfoff=lodketenplakken` zet het uit);
+   tests en scripts bouwen synchroon en de uitkomst is gelijk (`lod_audit_test`: nieuwe controle op de plakken en op gelijke niveaus).
+   Effect: de fietsbouw van 130 tot 245 ms (13 keer op foot) is uit de log; foot ging van 162 naar 35 tot 57 beelden > 100 ms, max 683 naar 267.
+2. **`3d:roads:reliëf` (100 tot 250 ms): `ReliefPatches.sync`** bouwde een heel patroon (`reliefPatchArrays`, een raster van 1 km) in één beeld. Nu
+   `reliefPatchSteps` (generator, een yield per rij) en `sync` werkt er 2 ms per beeld aan; het oude patroon blijft staan tot het nieuwe klaar is
+   (geen gat in de grond). `terrainprofiel_test` toetst dat de plakken hetzelfde patroon geven. Niet apart gemeten: reliëf kwam in de basisrun van deze ronde ook niet boven (de 100 tot 250 ms komt uit ronde 1).
+3. **`3d:peds` (50 tot 100 ms):** het bouwen zat al in een budget (3 tot 40 ms per mens, de eerste altijd); wat overbleef was de animatielus van een
+   crowd (75 tot 106 ms in één beeld op CPU 1,5x). Verre wandelaars (tier > 1) krijgen nu samen 8 ms per beeld (`PED_ANIM_BUDGET_MS`); is het op,
+   dan wacht hij een beurt (hoogstens twee keer achter elkaar, zijn looptijd loopt door in `animAcc`, dichtbij animeert iedereen altijd).
+4. **`tegelwerk add` (tot 760 ms):** de log noemt nu de fase (`tegelstap rijen|profielen|droogmaken|water|gebouwtoets|listeners|groen`) en de listener
+   die lang duurde. In de runs van deze ronde kwam geen stap boven ca. 90 ms uit (`tegelstap groen` 32 tot 92 ms, `tegellistener 1` 21 tot 87 ms); de
+   uitschieter van 485 ms (`add:6,2`) in de basisrun is niet meer gezien. Niets gewijzigd aan de tegelbouw zelf: nog niet bekeken of het aan het
+   reliëf lag (dat nu per beeld 2 ms krijgt) of aan de meting.
+5. **`populate-pre` (428 ms) en `grassync`:** `populate-pre` kwam in een run op a7 weer boven (421 ms, geen noot erbij: het is het segment sinds de
+   vorige mark, dus meestal wat daarvoor liep). `gras: splitsing` is al per portie van 800 knopen; de vermelding is het cumulatieve totaal (3,7 tot 8,4 s
+   in een run), geen enkel beeld.
+
+### Niet gehaald
+
+- **Stilstaande renderaanroep, de 5,6-s-uitschieter.** Op a7 en spoor (soms ring) staan 8 tot 13 beelden van 600 tot 1600 ms waarin `3d:render:hoofdpas+post`
+  500 tot 1600 ms is en de hoofdthread verder niets doet (cpu 40 tot 70 ms voor de rest, geen nieuw shaderprogramma, geen tegelwerk in de log). Het is
+  dezelfde soort als het losse beeld van 5,6 s van ronde 1 (toen buiten de 40 vermeldingen van de log). Niet aan de GPU-timerquery van de meting:
+  met `PERF_NOGPU=1` bleven ze (spoor 12 stuks). Het zijn blokkades in GL (uploadwachtrij, `bufferData`, texturen of de GPU-wachtrij) bij snelle ritten
+  door nieuw gebied; de oorzaak is niet gevonden, wel uitgesloten: shaders, de timerquery, tegelbouw, voertuigen. Volgende stap: per aanroep van
+  `texImage2D`/`bufferData` in `hoofdpas` de tijd en de grootte loggen (PERF_DIAG), en kijken of de uploads (`stepTextureWarm`, batches) in een beeld
+  samenvallen.
+- **Voertuigbouw blijft 25 tot 60 ms per nieuwe auto** (romp, per kleur; ook 281 ms voor een motorfiets) en 20 tot 35 ms per bestuurder: geometrie wordt per
+  kleur gecachet (`cached(...)`) en is niet in plakken te bouwen zonder de bouwers zelf om te zetten naar generators. Voorbouwen buiten het beeld (zoals `parkedPre`) staat al voor geparkeerde auto's.
+- **`hud` (165 tot 626 ms in een enkel beeld op a7)** en `mapfollow` (178 ms op foot) zijn niet aangeraakt; `interieur: figuur bouwen` (tot 164 ms op foot in de basisrun)
+  idem.
+- Geen pop-in-meting en geen zwak profiel gedraaid; wat de speler ziet is nog niet bekeken. De runs zijn enkele metingen, geen herhaling.
