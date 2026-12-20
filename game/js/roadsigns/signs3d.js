@@ -10,7 +10,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { SIGNS, POLE, BACK } from './catalog.js';
 import { drawSignCanvas } from './draw.js';
 import { roadSignsForMapSteps, signRecords, readRecord, onCarriageway } from './placement.js';
-import { loadMapillary, mergeSigns } from '../mapillarysigns.js';
+import { loadMapillary, mergeSignsSteps } from '../mapillarysigns.js';
 import { applyInteriorCut } from '../interiorcut3d.js';
 import { devWarn } from '../devwarn.js';
 import { hitchlog } from '../hitchlog.js';
@@ -23,7 +23,7 @@ const MOVE = 12, RECOMPUTE_MS = 3000, JOB_MS = 2;
 let scene = null, map = null, canvas = null, g = null, tex = null, plateMat = null, poleMat = null, poles = null;
 const cellOf = new Map();           // type-index -> cel (voor; de achterkant is cel + 1)
 const meshOf = new Map();           // type-index -> InstancedMesh
-let job = null, jobStep = 0, nextCell = 0, rec = null, view = null, lastX = Infinity, lastY = Infinity, lastVer = '', lastCalc = -Infinity, fontTried = false;
+let job = null, jobPhase = 0, planned0 = null, merged = null, jobStep = 0, nextCell = 0, rec = null, view = null, lastX = Infinity, lastY = Infinity, lastVer = '', lastCalc = -Infinity, fontTried = false;
 let realIndex = null; // echte bordposities uit straatbeeld (mapillarysigns.js, #1726); null zolang ze laden of ontbreken
 
 function ensureCell(t) {
@@ -109,7 +109,7 @@ export function updateRoadSigns3D(px, py) {
   const ver = (map.junctionVer || 0) + ':' + (map.signalVer || 0) + ':' + (map.geoVer || 0);
   if (!job && ver !== lastVer && now - lastCalc > RECOMPUTE_MS) {
     lastVer = ver; lastCalc = now;
-    job = roadSignsForMapSteps(map); jobStep = 0;
+    job = roadSignsForMapSteps(map); jobStep = 0; jobPhase = 0;
   }
   if (job) { // perf 20-12: the whole-map run in slices of JOB_MS per frame (it cost 400 to 800 ms in one frame)
     let r = null;
@@ -120,12 +120,18 @@ export function updateRoadSigns3D(px, py) {
       if (performance.now() - sT >= 25) hitchlog.note(`borden: plaatsing stap ${jobStep} van ${(performance.now() - sT).toFixed(0)} ms`, performance.now() - sT);
     } while (!r.done && performance.now() - now < JOB_MS);
     if (r.done) {
-      job = null;
-      const tFin = performance.now();
-      const planned = realIndex ? mergeSigns(r.value, realIndex, { blocked: (x, y) => onCarriageway(map, x, y) }).signs : r.value;
-      const rr = signRecords(planned);
-      rec = rr; view = new DataView(rr.buf); lastX = Infinity;
-      hitchlog.note(`borden: samenvoegen ${planned.length} (${realIndex ? realIndex.n : 0} echt)`, performance.now() - tFin);
+      if (jobPhase === 0) { // plaatsing klaar: samenvoegen met de echte borden, ook in plakken
+        planned0 = r.value; jobPhase = realIndex ? 1 : 2; jobStep = 0;
+        if (realIndex) job = mergeSignsSteps(planned0, realIndex, { blocked: (x, y) => onCarriageway(map, x, y) });
+      } else if (jobPhase === 1) { merged = r.value.signs; jobPhase = 2; }
+      if (jobPhase === 2) {
+        const planned = merged || planned0;
+        job = null; jobPhase = 0; merged = null; planned0 = null;
+        const tFin = performance.now();
+        const rr = signRecords(planned);
+        rec = rr; view = new DataView(rr.buf); lastX = Infinity;
+        hitchlog.note(`borden: samenvoegen ${planned.length} (${realIndex ? realIndex.n : 0} echt)`, performance.now() - tFin);
+      }
     }
   }
   if (!rec || Math.hypot(px - lastX, py - lastY) < MOVE) return;

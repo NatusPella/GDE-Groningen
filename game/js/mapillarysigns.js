@@ -71,11 +71,21 @@ const sameKind = (a, b) => a === b || (/^A1-\d+$/.test(a) && /^A1-\d+$/.test(b))
 // binnen opts.r m: dat is leidend voor positie, hoek (als bekend) en klasse. Echte borden zonder beoogd bord, die ook niet binnen
 // opts.r van een ander beoogd bord liggen, komen als aanvulling mee (opts.add, standaard aan) zolang ze van de lijst `addIds` zijn
 // (standaard: alle) en niet op een rijbaan staan (opts.blocked(x, y) -> true).
-export function mergeSigns(planned, index, { r = MATCH_M, add = true, addIds = null, blocked = null, maxAgeMonths = null, nowMonths = null } = {}) {
+export function mergeSigns(planned, index, opts = {}) {
+  const g = mergeSignsSteps(planned, index, opts);
+  let r;
+  do r = g.next(); while (!r.done);
+  return r.value;
+}
+// dezelfde uitkomst als generator (perf 20-12: samenvoegen kostte ~87 ms in een beeld): een yield elke SLICE_ITEMS items
+const SLICE_ITEMS = 400;
+export function* mergeSignsSteps(planned, index, { r = MATCH_M, add = true, addIds = null, blocked = null, maxAgeMonths = null, nowMonths = null } = {}) {
   const used = new Set();
   const signs = [];
   let matched = 0;
+  let tick = 0;
   for (const p of planned) {
+    if (++tick % SLICE_ITEMS === 0) yield;
     let best = null;
     for (const { it } of index.near(p.x, p.y, r)) {
       if (used.has(it) || !sameKind(it.id, p.id)) continue;
@@ -91,7 +101,7 @@ export function mergeSigns(planned, index, { r = MATCH_M, add = true, addIds = n
   if (add) {
     // render-stall: `planned.some(...)` per echt bord was kwadratisch (2 tot 3 s in een beeld op de echte kaart); een raster van r m houdt het bij de buren
     const cs = Math.max(r, 1), pk = (cx, cy) => cx * 100003 + cy, pg = new Map();
-    for (const p of planned) { const k = pk(Math.floor(p.x / cs), Math.floor(p.y / cs)); const g = pg.get(k); if (g) g.push(p); else pg.set(k, [p]); }
+    for (const p of planned) { if (++tick % (SLICE_ITEMS * 4) === 0) yield; const k = pk(Math.floor(p.x / cs), Math.floor(p.y / cs)); const g = pg.get(k); if (g) g.push(p); else pg.set(k, [p]); }
     const plannedNear = (it) => {
       const cx = Math.floor(it.x / cs), cy = Math.floor(it.y / cs);
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
@@ -101,6 +111,7 @@ export function mergeSigns(planned, index, { r = MATCH_M, add = true, addIds = n
       return false;
     };
     for (const it of index.items) {
+      if (++tick % SLICE_ITEMS === 0) yield;
       if (used.has(it)) continue;
       if (addIds && !addIds.has(it.id)) continue;
       if (plannedNear(it)) continue;
