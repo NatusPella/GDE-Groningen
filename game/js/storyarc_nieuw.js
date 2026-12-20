@@ -276,7 +276,7 @@ export const PARTS = {
       ['Rikus', 'Sander Poelman wacht nog op veertig eierballen. Hij noemt het een pre-order. Tessa noemt het: bovenaan de lijst.'],
       ['Rikus', 'De loketbediende van Loket B stond vooraan. Ze zei dat Tessa haar bij haar naam had gegroet. Dat doet niemand.'],
       ['Rikus', 'Een oude vrouw met een rollator kreeg de eerste eierbal. Tammo had op het perron op haar gewacht.'],
-      ['Rikus', 'De jongeman van het bankje stond er ook. Hij deelde zijn snack met een duif.'],
+      ['Rikus', 'Het jongetje van het bankje stond er ook. Hij deelde zijn snack met een duif.'],
       ['Rikus', 'Durk en Douwe werken nu voor Jelles oma. Ze sturen een kaartje.'],
       ['Rikus', 'Het jurylid met het contract eet nog steeds gratis eierballen. In Ljouwert.'],
       ['Rikus', 'En ik heb de tweede friet. Hij heeft betaald, zegt hij. Hij heeft niet betaald.'],
