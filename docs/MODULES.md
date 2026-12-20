@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2606 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2607 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1076,6 +1076,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/herocity2_specs.js | 14 | Hero-landmarks stad 2: alle gebouwspecs per groep (de voetafdrukken komen uit herocity2_data.js, gegenereerd door scripts/data/hero_stad2_sites.mjs). |
 | landmarks/herocity2_sport.js | 17 | Hero-landmarks stad 2, groep sport: zwembaden, ijsbaan, sporthallen (zie herocity2_education.js voor de velden). |
 | landmarks/herocity2_wings.js | 265 | Copy of game/js/roofwings.js from branch v077-g-realisme (read with git show, not merged): the pure roof plan for L/T/U footprints, used by herocity2_kit.js. |
+| landmarks/herodedupe.js | 21 | Nooit twee heromodellen op een plek: de provinciesites (haven, industrie, energie, masten) geven plaats aan een heromodel van een andere groep binnen 15 m (d... |
 | landmarks/heroerfgoed_churches.js | 209 | Erfgoed-hero's, kerken en synagogen (docs/LANDMARKS-HERO-ERFGOED.md). |
 | landmarks/heroerfgoed_data.js | 407 | Gegenereerd door scripts/hero_erfgoed_data.mjs (niet met de hand wijzigen): omtrek (lokaal vlak: x langs de lange as, z dwars), rechthoekopdeling, hoogte (3D... |
 | landmarks/heroerfgoed_farms.js | 106 | Erfgoed-hero's, monumentale boerderijen (docs/LANDMARKS-HERO-ERFGOED.md): kop-hals-romp op de rechthoeken van de echte omtrek: de grootste rechthoek is de ro... |
@@ -1097,7 +1098,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/heroprovincie_looks.js | 30 | Hero-landmarks provincie: wat het echte gebouw eruit ziet, als gegevens (docs/LANDMARKS-HERO-PROVINCIE.md, "Mapillary"). |
 | landmarks/heroprovincie_mast.js | 84 | Hero-landmarks provincie: transmitter masts and harbour lights (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_points.js | 13 | Hero-landmarks provincie: de ontdekpunten (docs/LANDMARKS-HERO-PROVINCIE.md). |
-| landmarks/heroprovincie_registry.js | 50 | Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). |
+| landmarks/heroprovincie_registry.js | 53 | Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_rond.js | 231 | Hero-landmarks provincie: the round families (docs/LANDMARKS-HERO-PROVINCIE.md): storage tank, silo, chimney stack, water tower. |
 | landmarks/heroprovincie_sites.js | 570 | Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en 3D BAG (CC BY, hoogtes); ... |
 | landmarks/heroregistry.js | 143 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |

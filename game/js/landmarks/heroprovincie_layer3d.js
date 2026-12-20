@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { HeroLOD, heroEnabled } from './herolayer3d.js';
-import { PROV_SITES, provEntry } from './heroprovincie_registry.js';
+import { PROV_SITES_ACTIEF, provEntry } from './heroprovincie_registry.js';
 
 // Hero-landmarks provincie, the scene side (docs/LANDMARKS-HERO-PROVINCIE.md). The hero models of the province (harbour, industry,
 // energy, coast) are not tile buildings with a name but sites from heroprovincie_sites.js: this layer puts a HeroLOD (the same four
@@ -11,7 +11,7 @@ import { PROV_SITES, provEntry } from './heroprovincie_registry.js';
 
 const MAKE_R = 4200, DROP_R = 5200;      // a HeroLOD exists between these distances from the focus (the far level carries it past 1.5 km)
 const COVER_R = 500, COVER_EVERY_MS = 1000;
-const SITES = PROV_SITES;
+const SITES = PROV_SITES_ACTIEF;
 let group = null;
 const live = new Map();                  // site id -> HeroLOD
 let coverAt = 0;

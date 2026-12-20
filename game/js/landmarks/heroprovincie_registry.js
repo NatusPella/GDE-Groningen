@@ -1,4 +1,5 @@
 import { HERO_PROV_MODELS, HERO_PROV_SITES } from './heroprovincie_sites.js';
+import { heroElders } from './herodedupe.js';
 import * as HAL from './heroprovincie_hal.js';
 import { buildMast, farMast, buildBaken, farBaken } from './heroprovincie_mast.js';
 import { lookFor } from './heroprovincie_looks.js';
@@ -47,3 +48,5 @@ const BY_ID = new Map(PROV_ENTRIES.map((e) => [e.id, e]));
 export const provEntry = (id) => BY_ID.get(id) || null;
 // the sites that have a model (a family may not be built yet)
 export const PROV_SITES = HERO_PROV_SITES.filter((s) => BY_ID.has(s.model));
+// de plaatsen waar het spel een model zet: niet waar al een hero van een andere groep staat (herodedupe.js; nooit twee modellen op een plek)
+export const PROV_SITES_ACTIEF = PROV_SITES.filter((s) => !heroElders(s.x, s.y));
