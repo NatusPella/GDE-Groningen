@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kleding met meer detail: shirts, mouwen en gewone broekspijpen hebben een zoom van 1,2 cm, mouwloze tops een rand om de armopening, en trenchcoat, cardigan, vesten, de lichte ritsjas (nu met capuchon), het zomerhemd en de hoodie met opdruk hebben zakken. De rok volgt de benen beter bij rennen, en het linnen overhemd zakt bij bejaarden niet meer in het lijf en wordt door hen vaker gedragen.
+
 ## [0.71.1] - 2026-12-20
 
 - Geen seconden stilstaan meer bij het laden van verkeersborden: het samenvoegen van Mapillary-borden met de geplande borden ging kwadratisch en kostte 2 tot 3 s in één beeld; nu met een raster. Dit zat al in 0.71.0 en is daar niet verholpen; nog niet in beeld bekeken.

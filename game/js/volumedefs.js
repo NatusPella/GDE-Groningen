@@ -20,7 +20,7 @@ export const VOLUME_ITEMS = {
   tshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
   polo: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'kraag', buttons: 2, ease: 0.02, hemBand: false }],
   overhemd: ['torso', { hem: 0.06, sleeve: 'lang', cuff: true, collar: 'kraag', buttons: 5, ease: 0.02, hemBand: false, pockets: [{ box: [0.5, 0.6, 0.45, 0.75], rows: 1 }] }],
-  zomerhemd: ['torso', { hem: 0.06, sleeve: 'elleboog', collar: 'kraag', buttons: 4, ease: 0.02, hemBand: false }],
+  zomerhemd: ['torso', { hem: 0.06, sleeve: 'elleboog', collar: 'kraag', buttons: 4, ease: 0.02, hemBand: false, pockets: [POCKET_CHEST[0]] }],
   blouse: ['torso', { hem: 0.08, sleeve: 'driekwart', collar: 'kraag', buttons: 4, ease: 0.02, hemBand: false }],
   trui: ['torso', { hem: 0.1, sleeve: 'lang', cuff: true, collar: 'rol', ease: 0.022, hemBand: 0.045, hemEase: 0.01, cuffEase: 0.01 }],
   hoodie: ['torso', { hem: 0.04, sleeve: 'lang', cuff: true, hood: true, collar: 'geen', cord: true, ease: 0.024, hemBand: 0.05, hemEase: 0.01, pockets: [{ box: [0.08, 0.3, -0.75, 0.75], rows: 1, cols: 2, lift: 0.012 }] }],
