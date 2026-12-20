@@ -12,6 +12,7 @@ import { drawSignCanvas } from './draw.js';
 import { roadSignsForMapSteps, signRecords, readRecord } from './placement.js';
 import { applyInteriorCut } from '../interiorcut3d.js';
 import { devWarn } from '../devwarn.js';
+import { hitchlog } from '../hitchlog.js';
 
 export const SIGN_REACH = 260;      // m: verder weg geen borden
 export const SIGN_CAP = 900;        // borden tegelijk in beeld (alle soorten samen), de budgettest (roadsigns_placement_test.mjs) houdt dit
@@ -21,7 +22,7 @@ const MOVE = 12, RECOMPUTE_MS = 3000, JOB_MS = 2;
 let scene = null, map = null, canvas = null, g = null, tex = null, plateMat = null, poleMat = null, poles = null;
 const cellOf = new Map();           // type-index -> cel (voor; de achterkant is cel + 1)
 const meshOf = new Map();           // type-index -> InstancedMesh
-let job = null, nextCell = 0, rec = null, view = null, lastX = Infinity, lastY = Infinity, lastVer = '', lastCalc = -Infinity, fontTried = false;
+let job = null, jobStep = 0, nextCell = 0, rec = null, view = null, lastX = Infinity, lastY = Infinity, lastVer = '', lastCalc = -Infinity, fontTried = false;
 
 function ensureCell(t) {
   let c = cellOf.get(t);
@@ -104,11 +105,16 @@ export function updateRoadSigns3D(px, py) {
   const ver = (map.junctionVer || 0) + ':' + (map.signalVer || 0) + ':' + (map.geoVer || 0);
   if (!job && ver !== lastVer && now - lastCalc > RECOMPUTE_MS) {
     lastVer = ver; lastCalc = now;
-    job = roadSignsForMapSteps(map);
+    job = roadSignsForMapSteps(map); jobStep = 0;
   }
   if (job) { // perf 20-12: the whole-map run in slices of JOB_MS per frame (it cost 400 to 800 ms in one frame)
     let r = null;
-    do r = job.next(); while (!r.done && performance.now() - now < JOB_MS);
+    do {
+      const sT = performance.now();
+      r = job.next();
+      jobStep++;
+      if (performance.now() - sT >= 25) hitchlog.note(`borden: plaatsing stap ${jobStep} van ${(performance.now() - sT).toFixed(0)} ms`, performance.now() - sT);
+    } while (!r.done && performance.now() - now < JOB_MS);
     if (r.done) {
       job = null;
       const rr = signRecords(r.value);

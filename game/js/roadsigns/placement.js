@@ -17,7 +17,7 @@
 // (G1/G3 aan het begin van een toerit, G2/G4 aan het eind van een afrit); doodlopende weg (L8); overweg (J10 met de aftelbakens
 // buiten de kom); verkeerslichten (J32 buiten de kom); fietspad (G11 waar een fietspad een autoweg verlaat).
 // De snelheid op elk bord komt uit speedlimit.js legalLimitKmh: dezelfde bron als de AI, de boete en het bordje bij de meter.
-import { junctionIndex, yieldArms, allSignals } from '../junctions.js';
+import { junctionIndexSteps, yieldArmsSteps, allSignals } from '../junctions.js';
 import { gridItems } from '../spatialgrid.js';
 import { legalLimitKmh } from '../speedlimit.js';
 import { SIGN_INDEX, MOUNT, speedSignId } from './catalog.js';
@@ -119,7 +119,7 @@ export function* roadSignsForMapSteps(map) {
     list.push({ id, x: sp.x, y: sp.y, a: sp.a, clear: clearOf(road, sp.x, sp.y), road, arm, rule });
   };
   yield;
-  const nodes = junctionIndex(map);
+  const nodes = yield* junctionIndexSteps(map);
   yield;
   for (const node of nodes.values()) {
     if (due()) { yield; sT = performance.now(); }
@@ -169,7 +169,7 @@ export function* roadSignsForMapSteps(map) {
   // 4. voorrang: B6 (of B7 waar de kruising een stop heeft), D1 erboven bij een rotonde, B1 op de voorrangsweg (eenmaal per knoop)
   const b1Done = new Set();
   yield;
-  const yArms = yieldArms(map);
+  const yArms = yield* yieldArmsSteps(map);
   yield;
   sT = performance.now();
   for (const yv of yArms) {
