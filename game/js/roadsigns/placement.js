@@ -89,10 +89,22 @@ export function priorityBoardSpots(yv) {
 }
 
 const store = new WeakMap();
+// The whole map's signs, as a generator (perf 20-12: one run cost 400 to 800 ms in a frame, every time a streamed tile changed the
+// junctions): a yield when SLICE_MS went by, so signs3d.js spreads the run over frames. roadSignsForMap below drains it in one go
+// (tests, audits); the output is the same.
+const SLICE_MS = 2;
 export function roadSignsForMap(map) {
+  const g = roadSignsForMapSteps(map);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+export function* roadSignsForMapSteps(map) {
   const hit = store.get(map);
   const ver = (map.junctionVer || 0) + ':' + (map.signalVer || 0);
   if (hit && hit.ver === ver) return hit.list;
+  let sT = performance.now();
+  const due = () => performance.now() - sT > SLICE_MS;
   const list = [];
   const taken = new Map(); // raster van 1 m: twee borden op dezelfde plek
   const cellKey = (x, y) => Math.floor(x) * 1000003 + Math.floor(y);
@@ -106,8 +118,11 @@ export function roadSignsForMap(map) {
     (taken.get(k) || taken.set(k, []).get(k)).push([sp.x, sp.y]);
     list.push({ id, x: sp.x, y: sp.y, a: sp.a, clear: clearOf(road, sp.x, sp.y), road, arm, rule });
   };
+  yield;
   const nodes = junctionIndex(map);
+  yield;
   for (const node of nodes.values()) {
+    if (due()) { yield; sT = performance.now(); }
     for (const a of node.arms) {
       const r = a.road;
       if (!CAR.has(r.cat) || NO_SIGN_TYPES.has(r.type) || r.roundabout || roadLength(r) < 40) continue;
@@ -153,7 +168,12 @@ export function roadSignsForMap(map) {
   }
   // 4. voorrang: B6 (of B7 waar de kruising een stop heeft), D1 erboven bij een rotonde, B1 op de voorrangsweg (eenmaal per knoop)
   const b1Done = new Set();
-  for (const yv of yieldArms(map)) {
+  yield;
+  const yArms = yieldArms(map);
+  yield;
+  sT = performance.now();
+  for (const yv of yArms) {
+    if (due()) { yield; sT = performance.now(); }
     const half = (yv.road.width || 6) / 2;
     const along = yv.J + 1.4, off = half + LATERAL;
     // rechts van het verkeer dat naar de knoop rijdt: dat rijdt tegen de arm in, rechts ervan is (uy, -ux)
@@ -169,11 +189,14 @@ export function roadSignsForMap(map) {
   // 5. zebra (L2): waar een voetpad een gebiedsontsluitingsweg midden in de weg kruist (dezelfde regel als de zebrastrepen)
   const byNode = new Map();
   const nk = (p) => Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10);
+  let gi = 0;
   for (const r of gridItems(map.roadGrid)) {
+    if (++gi % 200 === 0 && due()) { yield; sT = performance.now(); }
     if (r.pts.length < 2 || (r.cat !== 'foot' && r.cat !== 'normal' && r.cat !== 'major' && r.cat !== 'cycle')) continue;
     r.pts.forEach((p, i) => { const k = nk(p); let l = byNode.get(k); if (!l) byNode.set(k, l = []); l.push(r, i); });
   }
   for (const lst of byNode.values()) {
+    if (due()) { yield; sT = performance.now(); }
     if (lst.length < 4) continue;
     for (let k = 0; k < lst.length; k += 2) {
       const r = lst[k], i = lst[k + 1];
@@ -191,7 +214,9 @@ export function roadSignsForMap(map) {
     }
   }
   // 6. autosnelweg en autoweg: G1/G3 aan het begin van een toerit (waar hij van een gewone weg komt), G2/G4 aan het eind van een afrit
+  yield;
   for (const node of nodes.values()) {
+    if (due()) { yield; sT = performance.now(); }
     const links = node.arms.filter((a) => a.road.type === 'motorway_link' || a.road.type === 'trunk_link');
     const plain = node.arms.some((a) => CAR.has(a.road.cat) && !/motorway|trunk/.test(a.road.type));
     if (!links.length || !plain) continue;
