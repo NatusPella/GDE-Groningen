@@ -25,6 +25,9 @@ const LUCHTFOTO_ATTRIBUTION = 'Dakkleuren: luchtfoto van Beeldmateriaal Nederlan
 const GROND_ATTRIBUTION = 'Luchtfoto: Beeldmateriaal Nederland, via PDOK; verharding: Basisregistratie Grootschalige Topografie (BGT), via PDOK';
 const GRENZEN_ATTRIBUTION = 'Gemeentegrenzen: Kadaster (Bestuurlijke Gebieden), woonplaatsen: Kadaster (BAG), wijken en buurten: CBS (Gebiedsindelingen), via PDOK';
 
+// positie van verkeersborden en straatmeubilair en gevelkleuren (scripts/data/mapillary_borden.mjs; alleen feiten uit de data, CC BY-SA 4.0; bewuste uitzondering op regel 2 van de constitution, net als PDOK en OSM: een bronvermelding)
+const STRAATBEELD_ATTRIBUTION = 'Straatbeeld-gegevens: Mapillary (CC BY-SA 4.0), mapillary.com';
+
 // De mensen die meehielpen, in volgorde van gemeten effort. AI-assistenten staan bewust
 // niet in deze lijst: die noemen we bij de tech-stack (docs/CREDITS.md). Geen echte namen
 // van anderen dan de eigenaar (constitution 4); handles zijn GitHub-gebruikersnamen.
@@ -102,6 +105,7 @@ ${CONTRIBUTORS.map((c) => `<li><strong>${c.who}</strong> — ${c.role}</li>`).jo
 <p>Terreinhoogte (dijken, wierden, hellingen): ${AHN_ATTRIBUTION}, CC0. Zie ahn.nl en pdok.nl.</p>
 <p>Kleur van de grond en verharding van de wegen: ${GROND_ATTRIBUTION}. De luchtfoto valt onder CC BY 4.0 (alleen gemiddelde kleuren per stuk grond, geen foto in het spel), de BGT is publiek domein (CC0). Zie pdok.nl.</p>
 <p>Drukte en dienstregeling: de telcijfers van het autoverkeer van de gemeente Groningen (CC BY 4.0), het uurverloop van het verkeer op de rijkswegen (publiek domein, CC0), de fietstellingen van de gemeente Utrecht (CC0) en de open dienstregeling van OVapi (CC0). Het spel haalt deze gegevens zelf niet op; ze zijn tijdens de ontwikkeling verwerkt tot twee kleine bestanden.</p>
+<p>${STRAATBEELD_ATTRIBUTION}. Alleen posities en soorten van borden en straatmeubilair en gemiddelde gevelkleuren; geen foto's.</p>
 <p>Grenzen van gemeenten, woonplaatsen, wijken en buurten (gebieden veroveren): ${GRENZEN_ATTRIBUTION}. Gemeenten, wijken en buurten onder CC BY 4.0, woonplaatsen als Public Domain Mark. Zie pdok.nl.</p>
 <h4>Muziek en stemmen</h4>
 <p>De muziek (G-Music, Nachtstreek, het titelnummer) en alle stemmen zijn gemaakt met Google Gemini (muziek en Gemini TTS via OpenRouter); de themesong, de menumuziek en een deel van de radio komen uit Google Flow Music. De Martinitoren is gemodelleerd met Claude Design. Geluidseffecten worden grotendeels in het spel zelf gesynthetiseerd, aangevuld met opnames van Freesound (zie Geluiden hieronder).</p>

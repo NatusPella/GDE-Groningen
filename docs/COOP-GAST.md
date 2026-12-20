@@ -1557,3 +1557,6 @@ Van wie is het: van de wereld. Een voetganger is student (18 tot 27), volwassen 
 - *Beloning en voortgang:* niet geraakt; een save heeft geen hoogtes.
 - *Wegvallen en later aansluiten:* niets bijzonders, het reliëf komt met de tegels.
 - *Test:* `scripts/terrain_standaard_test.mjs` (wereld-id en handshake: een andere wereldbouw wordt geweigerd; remoteVehicleZ). *Nog niet bekeken in beeld:* host en gast samen op een dijk.
+## Echte data uit straatbeeld (#1726)
+
+Echte posities van verkeersborden en straatmeubilair (`mapillarysigns.js`) en gevelkleuren (`streetviewfacade.js`) zijn wereldgeometrie: statische bestanden in `game/data/`, die elke speler zelf laadt en met dezelfde kaart op dezelfde manier samenvoegt (geen willekeur, geen tijd). Een gast ziet dus precies hetzelfde als de host; er gaat niets over het net en niets in een save; wie later aansluit of een host die wisselt merkt niets. Beloning en voortgang: geen. Test: `scripts/mapillary_borden_test.mjs` (deterministisch samenvoegen), `scripts/mapillary_gevel_test.mjs`.

@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 80 systemen: 74 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 81 systemen: 75 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -146,6 +146,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Echte data: getij, omgevingsgeluid en dieren | wereld (wie het spel opende) | Precies hetzelfde: het getij, de platen, het omgevingsgeluid en de dieren volgen alleen de gedeelde kalenderdag, de klok en een vaste hasj van de plek; elke speler rekent het lokaal uit de databestanden en er gaat geen bericht over het netwerk. Het geluid volgt het eigen oor van elke speler. | Geen. | Niets te herstellen: er is geen toestand in een save. Wie later aansluit of de host wordt ziet direct hetzelfde getij en dezelfde dieren. | nee | `getij_test`, `wadplaten_test`, `faunagrid_test`, `omgevingsgeluid_test` | OK |
 | **Wereld en mensen** | | | | | | | |
 | Leeftijdscategorieën | wereld (wie het spel opende) | De categorie van een voetganger (student, volwassen, bejaard, met stok of rollator) komt uit zijn zaad en de gastheer stuurt hem mee in het uiterlijkbericht (3 bits in de vlaggenbyte, 0 voor een oudere versie); een gast tekent dezelfde figuur en dezelfde lengte. Er zijn geen minderjarige personages: een oude kind-waarde (code 1) decodeert naar student. Een medespeler is student of ouder (Tammo en Tessa zijn student). | Geen: de categorie is alleen uiterlijk, lengte, tempo en spawnkans. | Niets te herstellen: de categorie volgt uit het zaad en is geen savegame-toestand. Een gast die later aansluit krijgt de categorie met het volgende uiterlijkbericht van de gastheer; tot dan een eenvoudig poppetje volgens coopextra3d.js. | nee | `leeftijd_test`, `leeftijd_figuur_test`, `coopextra_test` | OK |
+| **Wereld en omgeving** | | | | | | | |
+| Echte data uit straatbeeld (borden, meubilair, gevelkleur) | wereld (wie het spel opende) | Precies hetzelfde: statische bestanden in game/data die elke speler zelf laadt en deterministisch samenvoegt. | Geen. | Niets te herstellen: de data staat niet in een save en verandert niet tijdens het spel. | nee | `mapillary_borden_test`, `mapillary_gevel_test` | OK |
 
 ### Gaten
 
