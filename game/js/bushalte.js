@@ -23,6 +23,7 @@ import { hourOfWorld } from './nightjobs.js';
 import { accentVan } from './sidejobprofiel.js';
 import { zetHalteBron } from './boarding.js';
 import { haltePlek, rijbaanSpeling } from './haltepos.js';
+import { heroAbriNear } from './landmarks/herostations_layer3d.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { isInWater } from './util.js';
 import { bijbaanGastStartHalte } from './coopbijbaan.js';
@@ -110,8 +111,9 @@ function ververs(world, p) {
     bord.setMatrixAt(n, m4.compose(pos.set(pl.x, zz + 2.35, pl.y), q, sc));
     n++;
     // een abri bij ongeveer elke tweede halte (vast per halte), over de stoep naast de paal
-    if (hash(h.id) % 2 === 0 && pl.abri && nd < POOL) {
-      const dx = Math.cos(pl.ang), dy = Math.sin(pl.ang);
+    // (stations-hero: niet waar een heromodel abri al staat: geen twee abri's op een halte)
+    const dx = Math.cos(pl.ang), dy = Math.sin(pl.ang);
+    if (hash(h.id) % 2 === 0 && pl.abri && nd < POOL && !heroAbriNear(pl.x - Math.sin(pl.ang) * 0.9 + dx * 1.4, pl.y + Math.cos(pl.ang) * 0.9 + dy * 1.4) && !heroAbriNear(pl.x, pl.y, 4.5)) {
       dak.setMatrixAt(nd++, m4.compose(pos.set(pl.x - Math.sin(pl.ang) * 0.9 + dx * 1.4, zz + 2.4, pl.y + Math.cos(pl.ang) * 0.9 + dy * 1.4), q, sc));
       glas.setMatrixAt(nd - 1, m4.compose(pos.set(pl.x - Math.sin(pl.ang) * 1.45 + dx * 1.4, zz + 1.6, pl.y + Math.cos(pl.ang) * 1.45 + dy * 1.4), q, sc));
     }

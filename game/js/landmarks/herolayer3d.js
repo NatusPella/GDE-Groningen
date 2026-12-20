@@ -4,7 +4,7 @@ import { outlineBox } from '../landmarkkit.js';
 import { getSettings } from '../settings.js';
 import { perfOff } from '../devflags.js';
 import { HeroBuilder } from './herokit.js';
-import { heroEntryFor } from './heroregistry.js';
+import { heroEntryFor, stationRowFor } from './heroregistry.js';
 import { LEVELS, LOD1_DIST, LOD2_DIST, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, evictByBytes, L0_BYTES, L1_BYTES, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
 import { createHeroBuilder } from './herobuild.js';
 
@@ -29,7 +29,7 @@ export const heroEnabled = () => !perfOff('herolandmarks');
 // Geometry is shared between buildings of the same model and size (the four Euroborg stands are two sizes): one cache of
 // local-frame geometries with a reference count; the building's own turn onto its footprint is the rotation of its object.
 const GEO = new Map();
-const geoKey = (entry, lod, P) => `${entry.id}:${lod}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}`;
+const geoKey = (entry, lod, P) => `${entry.id}:${lod}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}${P.rk ? ':' + P.rk : ''}`;
 function acquire(key) { const e = GEO.get(key); if (e) e.refs++; return e ? e.g : null; }
 function store(key, g) { GEO.set(key, { g, refs: 1 }); return g; }
 function release(key) {
@@ -59,8 +59,8 @@ export class HeroLOD extends THREE.LOD {
     super();
     this.type = 'HeroLOD';
     this.entry = entry; this.fp = fp; this.hid = `${entry.id}#${seq++}`;
-    this.P = { len: fp.len, wid: fp.wid, h: entry.realH };
-    this.position.set(fp.x, 0, fp.y);
+    this.P = { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk }; // rects: the real outline as rectangles (stations)
+    this.position.set(fp.x, fp.y0 || 0, fp.y); // y0: the height of the floor it stands on (a platform strip's top)
     this.rotation.y = -fp.angle; // local frame (x along the long axis) onto the map
     this.autoUpdate = true;
     this.keys = [null, null, null, null];
@@ -191,6 +191,11 @@ export function heroLodObject(b, ring, silGeoWorld) {
   const bx = outlineBox(o);
   if (!bx) return null;
   const fp = entry.fp ? { ...entry.fp } : { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle }; // stad 2: the model's own box (its outline is in that frame)
+  // a station model has its track side on +z: the table row says which way round (the live outline's long axis points either way)
+  const row = stationRowFor(b);
+  if (row && row.y0) fp.y0 = row.y0; // a canopy over a platform stands on the platform floor (Groningen Noord: 6.6 m), not on the street
+  if (row && row.rects) { fp.rects = row.rects; fp.rk = row.osm; } else if (row && row.mlen) { fp.len = row.mlen; fp.wid = row.mwid; } // an L-shaped outline: the model is the rectangle of equal area
+  if (row) { const d = Math.atan2(Math.sin(row.angle - fp.angle), Math.cos(row.angle - fp.angle)); if (Math.abs(d) > Math.PI / 2) fp.angle += Math.PI; }
   let sil = null;
   if (silGeoWorld) { sil = silGeoWorld; sil.translate(-fp.x, 0, -fp.y); sil.applyMatrix4(new THREE.Matrix4().makeRotationY(fp.angle)); sil.computeBoundingSphere(); }
   b._heroLod = new HeroLOD(entry, fp, sil);

@@ -104,6 +104,7 @@ export class HeroBuilder extends GeoBuilder {
     this.lod = lod;
     this.solids = []; // [{ g, from, to }]: the triangle range of each closed solid inside its group
     this.lit = true;
+    this.xf = null; // { cx, cz, c, s }: see _solid
   }
   get hero() { return this.lod === 0; }
   // sides of a round part: full at the hero level, about half at the mass level
@@ -111,6 +112,10 @@ export class HeroBuilder extends GeoBuilder {
 
   // the one place a closed solid enters: tris is a list of [a, b, c] vertex triples; the winding is fixed so the volume is positive
   _solid(tris, color, g) {
+    if (this.xf) { // a part placed on the model's plan: turned by yaw about y, then moved (stations on an L-shaped outline)
+      const { cx, cz, c, s } = this.xf;
+      tris = tris.map((t) => t.map((v) => [cx + v[0] * c - v[2] * s, v[1], cz + v[0] * s + v[2] * c]));
+    }
     let vol = 0;
     for (const [a, b, c] of tris) vol += dot(a, cross(b, c));
     const flip = vol < 0;

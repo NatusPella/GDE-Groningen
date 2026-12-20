@@ -13,7 +13,7 @@ const now = () => performance.now();
 // Build one model at a level; the generator runs to the end, the longest step (the part between two yields) is measured.
 export function buildModel(entry, fp, lod) {
   const B = new K.HeroBuilder(lod);
-  const P = { len: fp.len, wid: fp.wid, h: entry.realH };
+  const P = { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk };
   const t0 = now();
   let last = t0, maxChunk = 0;
   for (const _ of entry.build(B, P)) { const t = now(); maxChunk = Math.max(maxChunk, t - last); last = t; void _; }
