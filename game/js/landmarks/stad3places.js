@@ -5,7 +5,7 @@ import { STAD3 } from './stad3data.js';
 // the map's landmark list at load (mapdata.js) like the Bouwpakhuis; the discovery per player is the existing "Toerist in eigen stad" set.
 // Samen spelen: the world's list, the same for everyone; who has seen a place is per player (the achievement set).
 const LINES = {
-  gasdienst: 'Hoog, geel en vol dossiers. Of de gaskraan er ooit dichtgaat, weet hier niemand.',
+  gasdienst: 'Een hoog geel gebouw vol dossiers. Of de gaskraan er ooit dichtgaat, weet hier niemand.',
   studiedienst: 'Een wit schip op het droge. De kapitein rekent je studieschuld uit.',
   pensioenbureau: 'Een donker kantoor aan de Europaweg. Hier telt iemand je laatste jaren, ruim van tevoren.',
   zorgtoren: 'Een glazen toren met koperen banden. Je ziet hem van de ring en hij ziet jou ook.',

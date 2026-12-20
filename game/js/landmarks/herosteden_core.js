@@ -10,12 +10,12 @@ import { simplifyRing } from './herosteden_ortho.js';
 // bays, entrance, roof); the group files only hold the shapes. The roof plane stays at the real height `h` (BAG).
 
 // default look, overridden per building in herosteden_look.js
-export const BASE_LOOK = {
+const BASE_LOOK = {
   floors: 3, ground: 3.4, plinth: 0.6, parapet: 0.9, wall: HC.brick, group: G_BRICK, band: HC.stone, plinthColor: HC.stone,
   win: { w: 1.3, h: 1.5, sillH: 0.9, pitch: 3.0, margin: 1.2, kind: 'flat' }, gwin: null, bandEvery: 0, copingColor: HC.stone, roofColor: HC.charcoal,
 };
 
-export function lookFor(d, look) { return { ...BASE_LOOK, ...look, win: { ...BASE_LOOK.win, ...((look && look.win) || {}) } }; }
+function lookFor(d, look) { return { ...BASE_LOOK, ...look, win: { ...BASE_LOOK.win, ...((look && look.win) || {}) } }; }
 
 // the generator: ctx passed to extras = { E, d, L, H, wallTop, B, levels }
 export function* ringBuild(B, d, look, extras) {
@@ -61,4 +61,4 @@ export function* ringBuild(B, d, look, extras) {
 export function farOf(d, look) {
   return function* far(B) { const L = lookFor(d, look); yield* farRing(B, d.local, d.h, { color: L.wall, group: L.group }); };
 }
-export { pickFront, HC, G_TILE, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, plant, mast, skylights, balconies, entrance, longestEdge, courses, band };
+export { pickFront, HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, plant, mast, skylights, balconies, entrance, longestEdge, courses, band };

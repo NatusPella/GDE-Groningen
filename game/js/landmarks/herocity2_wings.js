@@ -47,7 +47,7 @@ function nearOutline(x, y, P, tol) {
   return false;
 }
 // signed: negative inside
-export function outsideBy(x, y, P) { return pointInPoly(x, y, P) ? -distToPoly(x, y, P) : distToPoly(x, y, P); }
+function outsideBy(x, y, P) { return pointInPoly(x, y, P) ? -distToPoly(x, y, P) : distToPoly(x, y, P); }
 const outDist = (x, y, P) => (pointInPoly(x, y, P) ? 0 : distToPoly(x, y, P));
 // where the vertical line u crosses the outline (sorted): a point (u, v) is inside when an odd number of them lie below v
 function crossings(P, u) {

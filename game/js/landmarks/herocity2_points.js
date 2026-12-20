@@ -18,7 +18,7 @@ const LINES = {
   kvi: 'Het versnellergebouw op Zernike: hier worden deeltjes harder aangejaagd dan een Grunneger op de fiets.',
   noorderpoort: 'De Noorderpoort: een rode school uit 1892, nog steeds vol leerlingen.',
   minerva: 'Academie Minerva: kunstenaars onder een groot pannendak.',
-  praedinius_oud: 'Het Praedinius: crème gepleisterd, met pilasters en hoge ramen.',
+  praedinius_oud: 'Het Praedinius: crème gepleisterd en met hoge ramen tussen pilasters.',
   heymans: 'Het Heymansgebouw: oude baksteen, nieuwe gedachten.',
   rolling: 'Het Rölinggebouw: studenten, koffie en een lange gang.',
   university_college: 'University College: een oud pand met jonge studenten uit alle hoeken.',

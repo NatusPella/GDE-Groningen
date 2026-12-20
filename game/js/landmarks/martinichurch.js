@@ -7,7 +7,7 @@ import { outlineFor, simplifyRing, prism, edgeFrame, edgeDistance, churchOn, cen
 export const MARTINIKERK = { id: 'martinikerk', realH: 36.2 };
 
 const at2 = (F, a, d) => [F.o[0] + F.u[0] * a + F.n[0] * d, F.o[2] + F.u[2] * a + F.n[2] * d];
-export function buttresses(B, F, y0, y1, span, d = 0.9, color = HC.brick) {
+function buttresses(B, F, y0, y1, span, d = 0.9, color = HC.brick) {
   const cols = Math.round(F.len / span);
   for (let c = 0; c <= cols; c++) {
     const a = Math.min(F.len - 0.5, Math.max(0.5, c * span));
@@ -25,13 +25,13 @@ export function traceryBars(B, F, a, y, w, h) {
   B.fbox(F, a + 0.05, a + w - 0.05, y + h * 0.7, y + h * 0.7 + 0.08, -0.34, -0.1, HC.stone, G_PLAIN);
 }
 // a flush (blind) pointed window with tracery on a solid face (the apse)
-export function tracery(B, F, a, y, w, h) {
+function tracery(B, F, a, y, w, h) {
   windowPane(B, F, a, y, w, h, { kind: 'pointed', depth: -0.09, sill: true, mullion: false });
   traceryBars(B, F, a, y, w, h);
 }
 
 // A side wall with real recessed pointed windows between buttresses (a window wall, then the tracery and the buttresses)
-export function* sideWall(B, F, y0, y1, glassH, pitch) {
+function* sideWall(B, F, y0, y1, glassH, pitch) {
   const cols = Math.max(1, Math.round(F.len / pitch));
   const span = F.len / cols;
   const wins = windowWall(B, F, 0, F.len, y0, y1, { w: 2.3, h: glassH, firstY: 2.4, kind: 'pointed', cols, floors: 1, t: 0.7, depth: 0.45, stone: HC.stone });

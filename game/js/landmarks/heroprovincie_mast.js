@@ -80,4 +80,4 @@ function shaftLadderLite(B, R, y0, y1) {
   for (let y = y0 + 0.3; y < y1; y += 0.3) strut(B, [R + 0.12, y, -0.22], [R + 0.12, y, 0.22], 0.03, IC.steelDark, G_METAL);
 }
 export function* farBaken(B, P) { const R = Math.max(0.6, Math.min(P.len, P.wid) / 2 - 0.3); B.frus(0, 0, 0, R, R * 0.8, P.h, 6, IC.white, G_PLAIN); yield; }
-export { pipe, G_GLASS };
+

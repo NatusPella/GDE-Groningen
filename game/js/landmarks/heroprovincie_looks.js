@@ -2,7 +2,7 @@
 // Bron: straatbeeld van Mapillary-bijdragers (CC BY-SA 4.0), in de ontwikkeling bekeken en uitgeschreven; de beelden zelf staan nergens in de repo,
 // alleen deze regels (kleur, vorm, ritme). Geen gezichten, kentekens, bedrijfsnamen of logo's: wat een bord zou zijn blijft leeg of krijgt een
 // verzonnen naam. Per modelfamilie of per model-id; een model leest ze via P.look.
-export const LOOKS = {
+const LOOKS = {
   // witte tanks met een koepeldak, ca. 36 m hoog, in een rij langs de Eemshavenweg (beeld van 2021, 500 m)
   tank: { roof: 'dome', body: 0xe9e8e2, seam: 0xd6d5cd },
   // de visafslag: een lage baksteenhal (bruinrood) met een rij ronde, crèmekleurige schaaldaken, stalen buitentrap, grijze rolpoorten,
@@ -26,4 +26,4 @@ export function lookFor(id, fam) {
   return out;
 }
 // the sources, as the log keeps them (image ids stay outside git in data/cache/mapillary-hero/log.json)
-export const LOOK_BRON = 'Mapillary-bijdragers, CC BY-SA 4.0';
+const LOOK_BRON = 'Mapillary-bijdragers, CC BY-SA 4.0';

@@ -6,7 +6,7 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, G_TILE, G_GLASS, G_LIT, wallFrame, windo
 // Lokaal vlak: x langs de lange as, z dwars, y omhoog, de oorsprong in het midden van de omhullende rechthoek.
 // Samen spelen: statisch en deterministisch (geen willekeur buiten hash2 op de plaats); er gaat niets over het net.
 
-export const REED = 0x8a7a4a; // riet
+const REED = 0x8a7a4a; // riet
 export const COL = {
   brickRed: 0xa4503a, brickBrown: 0x8c4a38, brickYellow: 0xc9ab72, brickPale: 0xc2a58a, tuff: 0xb8ad94, white: 0xe4ddcf, plaster: 0xdcd2bc, grey: 0x9a968c,
   tile: 0x9a4430, tileDark: 0x7e3626, slate: 0x4a525c, lead: 0x7c8387, copper: 0x7fae98, reed: REED, wood: 0x6b4a32, woodDark: 0x4b3424, green: 0x37603f,
@@ -80,7 +80,7 @@ export function* volumeY(B, r, y0, y1, wall, rects, i, opts = {}) {
 }
 
 // glazing bars (roedenverdeling) in front of the panes of a window wall: wins = [[a, y centre], ...]
-export function glazing(B, F, wins, spec, depth) {
+function glazing(B, F, wins, spec, depth) {
   const w = spec.w ?? 1.2, h = spec.h ?? 2.2, rect = spec.kind === 'flat' ? h : h - (spec.kind === 'pointed' ? w * 0.9 : w / 2);
   const cols = w > 1.25 ? 4 : w > 0.8 ? 3 : 2, rows = Math.max(3, Math.round(rect / 0.4));
   for (const [a, yc] of wins) {
@@ -91,7 +91,7 @@ export function glazing(B, F, wins, spec, depth) {
 }
 
 // quoins (hoekblokken): alternating long and short stones up the outer corners of a rect, a hair proud of the wall
-export function quoins(B, r, y0, y1, color, rects, i) {
+function quoins(B, r, y0, y1, color, rects, i) {
   if (Math.min(r[1] - r[0], r[3] - r[2]) < 3.0) return; // a small volume has no quoins (they would meet its neighbours' stones)
   const covered = (cx, cz) => rects.some((q, j) => j !== i && cx > q[0] - 0.3 && cx < q[1] + 0.3 && cz > q[2] - 0.3 && cz < q[3] + 0.3);
   const corners = [[r[0], r[2], 1, 1], [r[1], r[2], -1, 1], [r[1], r[3], -1, -1], [r[0], r[3], 1, -1]];
@@ -218,10 +218,10 @@ export function* farRects(B, rects0, eave, rise, towerAt, top) {
   }
   yield;
 }
-export { farBlock };
+
 
 // the z-extent of the outline at x (the widest cut of the polygon by the vertical line x)
-export function widthAt(poly, x) {
+function widthAt(poly, x) {
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i], b = poly[(i + 1) % poly.length];
@@ -239,5 +239,5 @@ export function wideEnd(row) {
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // a small deterministic hash of an id (the same for every player): picks one of several colours or options for buildings without a hand-made spec
-export const idHash = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; };
+const idHash = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; };
 export const pick = (id, list, salt = 0) => list[(idHash(id) + salt * 7919) % list.length];

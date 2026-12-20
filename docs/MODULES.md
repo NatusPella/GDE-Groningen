@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2610 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2606 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1081,8 +1081,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/heroerfgoed_farms.js | 106 | Erfgoed-hero's, monumentale boerderijen (docs/LANDMARKS-HERO-ERFGOED.md): kop-hals-romp op de rechthoeken van de echte omtrek: de grootste rechthoek is de ro... |
 | landmarks/heroerfgoed_index.js | 32 | Erfgoed-hero's: het register (docs/LANDMARKS-HERO-ERFGOED.md). |
 | landmarks/heroerfgoed_lib.js | 244 | Erfgoed-hero's: gedeelde bouwstenen (docs/LANDMARKS-HERO-ERFGOED.md). |
-| landmarks/heroerfgoed_list_unnamed.js | 223 | Gegenereerd door scripts/hero_erfgoed_zondernaam.mjs (niet met de hand wijzigen): monumentale gebouwen zonder naam (OSM-id, soort, plek, bouwjaar). |
-| landmarks/heroerfgoed_list.js | 212 | Erfgoed-hero's (docs/LANDMARKS-HERO-ERFGOED.md): de gekozen gebouwen met hun plaats op de kaart (x, y in kaartmeters, ongeveer; scripts/hero_erfgoed_data.mjs... |
 | landmarks/heroerfgoed_manors.js | 171 | Erfgoed-hero's, borgen, kastelen en landhuizen (docs/LANDMARKS-HERO-ERFGOED.md). |
 | landmarks/heroerfgoed_mills.js | 134 | Erfgoed-hero's, molens (docs/LANDMARKS-HERO-ERFGOED.md): een achtkant lichaam op de rechthoek van de omtrek, een stelling (galerij met hekwerk) bij een stell... |
 | landmarks/heroerfgoed_misc.js | 111 | Erfgoed-hero's, poorten, torens en bijzondere bouwwerken (docs/LANDMARKS-HERO-ERFGOED.md): de poorten van de vesting Bourtange (een doorgang met rondboog doo... |
@@ -1108,7 +1106,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/herostations_canopies.js | 190 | Stations-hero: the station CANOPIES and shelters (docs/STATIONS-HERO.md): the platform roof (perrondak), the platform shelter (halte), the bus shelter row (b... |
 | landmarks/herostations_layer3d.js | 43 | Stations-hero: the free-standing station objects (docs/STATIONS-HERO.md), the ones that have no building to be carried by: - platform sets on the platform st... |
 | landmarks/herostations_links.js | 71 | Stations-hero: the ends of the station footbridges and tunnels (docs/STATIONS-HERO.md): the stair-and-lift tower of a footbridge and the lift head with canop... |
-| landmarks/herostations_looks.js | 15 | Stations-hero: wat de stationsgebouwen er in het echt uitzien, als data (docs/STATIONS-HERO.md). |
 | landmarks/herostations_platform.js | 65 | Stations-hero: where the platform sets stand on the platform rows of the map (docs/STATIONS-HERO.md). |
 | landmarks/herostations_registry.js | 71 | Stations-hero: the registry of the station models (docs/STATIONS-HERO.md). |
 | landmarks/herostations_sites.js | 101 | Stations-hero: de vrijstaande stationsplekken (abri's bij busknooppunten en P+R, kiosken, fietsenstallingen), gemaakt met scripts/stations_sites.mjs uit de O... |
@@ -1140,7 +1137,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/stad3places.js | 23 | Hero-landmarks stad 3: the places of the new models on the map (meta.landmarks: the minimap, the big map, fast travel, the discovery of sights, the line unde... |
 | landmarks/stad3registry.js | 24 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the registry rows and footprints of the new models, appended by heroregistry.js and herofootprints.js (same... |
 | landmarks/stad3volumes.js | 44 | Hero-landmarks stad 3: de volumes per gebouw uit gemeten hoogtes (AHN, CC0): maaiveld, dakniveaus en de rechthoeken van de cellen van 2 m in het lokale kader... |
-| landmarks/stationborden.js | 40 | Stations-hero: de vertrekborden bij abri's, zuilen en perrons (docs/STATIONS-HERO.md). |
 | landmarks/stationkit.js | 122 | Stations-hero: the shared parts of the station models (docs/STATIONS-HERO.md). |
 | landmarks/theatre.js | 86 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder, each on the BAG outline of its pand (docs/MODELGATEN-19-12.md): a pale stucco... |
 | landmarks/townhall.js | 47 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows with pediments, a central portic... |
@@ -1320,7 +1316,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
 | modelquality.js | 22 | Minimumnorm voor modellen dichtbij (29-11, eigenaarsmelding: "dieren veel te low poly", "props op de Grote Markt veel te low poly"). |
 | models/qcars.js | 8 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
-| models3d_buildings.js | 2092 | Procedural Groningen buildings. |
+| models3d_buildings.js | 2091 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_outfitdetail.js | 53 | Kleding met meer detail (#1151), de three-kant: de pure lijst uit outfitdetail.js (look.detail) wordt omgezet in hoogstens vier meshes per figuur (borst, hoo... |

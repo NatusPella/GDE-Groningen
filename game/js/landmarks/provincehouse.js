@@ -15,7 +15,7 @@ export const PROVINCIEHUIS_NIEUWBOUW = { id: 'provinciehuis-nieuwbouw', realH: 2
 
 const fpOf = (id) => HERO_FOOTPRINTS.find((f) => f.entry === id);
 // the outline of a model, scaled from its table footprint to the one it stands on
-export function outlineFor(id) {
+function outlineFor(id) {
   const fp = fpOf(id), o = HERO_OUTLINES[id];
   return (P) => ccwRing(scaleRing(o.pts, P.len / fp.len, P.wid / fp.wid));
 }
@@ -128,4 +128,4 @@ export function* farNieuwbouw(B, P) {
   B.blk(c.x, 0, c.z, s, P.h, s, 0, HC.glassLight, G_GLASS);
   yield;
 }
-export { G_BRICK };
+

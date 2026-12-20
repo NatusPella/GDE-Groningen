@@ -15,7 +15,7 @@ export function outlineFor(id) {
   return (P) => ccwRing(scaleRing(o.pts, P.len / fp.len, P.wid / fp.wid));
 }
 
-export const ringArea = (R) => { let s = 0; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
+const ringArea = (R) => { let s = 0; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
 export const ccwRing = (R) => (ringArea(R) < 0 ? R.slice().reverse() : R.slice());
 export function insideRing(R, x, z) {
   let c = false;
@@ -53,7 +53,7 @@ const segX = (a, b, c, d) => {
   const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
   return t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6;
 };
-export function simpleRing(R) {
+function simpleRing(R) {
   const n = R.length;
   for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
     if (i === 0 && j === n - 1) continue;
@@ -62,7 +62,7 @@ export function simpleRing(R) {
   return true;
 }
 // A mitred offset of a CCW ring: d > 0 out, d < 0 in. Null if it folds (an edge turns round, the ring crosses itself, a spike).
-export function offsetRing(R, d) {
+function offsetRing(R, d) {
   const n = R.length, out = [];
   const nrm = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; }; // outward for CCW in (x, z)
   for (let i = 0; i < n; i++) {
@@ -80,7 +80,7 @@ export function offsetRing(R, d) {
   return out;
 }
 // the deepest inset up to `want` that still holds (halving), or the ring itself
-export function safeInset(R, want, min = 0.15) {
+function safeInset(R, want, min = 0.15) {
   let d = want;
   while (d >= min) { const r = offsetRing(R, -d); if (r) return { ring: r, d }; d *= 0.7; }
   return { ring: R, d: 0 };
@@ -97,7 +97,7 @@ export function edgeFrame(R, i, y0 = 0) {
 }
 
 // a closed loft between two rings of the same length (heights a number or one per point); the caps are triangulated
-export function loftRings(B, A, yA, Bq, yB, color, g = G_PLAIN, vary = 0.03) {
+function loftRings(B, A, yA, Bq, yB, color, g = G_PLAIN, vary = 0.03) {
   const ya = (i) => (typeof yA === 'number' ? yA : yA[i]), yb = (i) => (typeof yB === 'number' ? yB : yB[i]);
   const T = [];
   const { tris: ta } = triangulate2(A), { tris: tb } = triangulate2(Bq);
@@ -222,7 +222,7 @@ export function deepestPoint(R) {
 }
 // distance from a point to the ring's edge
 export function edgeDistance(R, x, z) { let d = Infinity; for (let i = 0; i < R.length; i++) d = Math.min(d, segDist([x, z], R[i], R[(i + 1) % R.length])); return d; }
-export { G_BRICK };
+
 
 // The BAG outline of a building is its plan seen from above (bovenaanzicht), cornices and roof overhangs included. A model drawn
 // on the rectangle (walls on the edge, a cornice and an eave beyond it) is larger than the pand; fitPlan shrinks such a model in
@@ -284,7 +284,7 @@ export function* churchOn(B, R, { eave, inset = 12, pitch = 1.15, winH = 9, winY
   return r.top;
 }
 // where the plan is widest across x (the transept of a church): the x-range of the widest cross-sections and its middle in z
-export function widestAt(R, step = 1) {
+function widestAt(R, step = 1) {
   let x0 = Infinity, x1 = -Infinity;
   for (const [x] of R) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
   const spans = [];

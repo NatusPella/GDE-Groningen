@@ -177,4 +177,4 @@ export function sheetRibs(B, F, a0, a1, y0, y1, step, color, d = 0.07, w = 0.12,
   for (let a = a0 + step / 2; a + w < a1; a += step) if (!skip || !skip(a - 0.03, a + w + 0.03)) B.fbox(F, a, a + w, y0, y1, 0, d, color, G_PLAIN, 0.03);
 }
 
-export { HC, G_PLAIN, G_METAL, G_GLASS, G_LIT, at };
+export { HC, G_PLAIN, G_METAL, G_GLASS, G_LIT };

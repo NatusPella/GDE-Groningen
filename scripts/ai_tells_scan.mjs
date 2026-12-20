@@ -168,7 +168,8 @@ export function collectPubliek() {
 }
 
 // Spiegels: de ondertitels en het verhaalscript dragen dezelfde regel als de plek waar hij klinkt; dat is één regel, geen herhaling.
-const SPIEGEL = /(?:^|\/)(?:subtitles\.js|script\.json|audiocredits\.js)$/;
+// heroerfgoed_data.js: kaartnamen van echte kerken en boerderijen (gegenereerd), dezelfde namen als in herkenningspunten.js: een eigennaam is geen sjabloonzin
+const SPIEGEL = /(?:^|\/)(?:subtitles\.js|script\.json|audiocredits\.js|heroerfgoed_data\.js)$/;
 const KIND_VAN =(it) => it.file === 'CHANGELOG.md' ? 'changelog' : it.kind;
 
 // Alle treffers. Het changelog telt mee (Over > Wat is er nieuw), maar staat als eigen bestand in de telling.

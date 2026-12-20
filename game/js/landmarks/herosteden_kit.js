@@ -171,7 +171,7 @@ export function longestEdge(E, dirZ = 1) {
   return best >= 0 ? best : E.edges.reduce((b, e) => (e.len > E.edges[b].len ? e.i : b), 0);
 }
 
-export { sub2, hash2, HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_TILE, G_LIT, cornice, column, courses };
+export { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_TILE, G_LIT, courses };
 
 // window centres along a wall range exactly as windowWall (herokit.js) places them, so balconies and signs line up with the bays
 export function bayCentres(a0, a1, { pitch = 3, margin = 1.2, maxLen = 30 } = {}) {
@@ -206,7 +206,7 @@ export function awnings(B, F, a0, a1, y, { pitch = 4, w = 3.4, d = 1.3, color = 
 }
 
 // is the polygon [[x, z], ...] simple (no two edges cross)? O(n^2), for the rings of a building (a few dozen to ~150 points)
-export function isSimple(P) {
+function isSimple(P) {
   const n = P.length, ccw = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   for (let i = 0; i < n; i++) {
     const a = P[i], b = P[(i + 1) % n];

@@ -10,7 +10,7 @@ const TAU = Math.PI * 2;
 const baseR = (P) => Math.min(P.len, P.wid) / 2;
 
 // A spiral stair round a shaft of radius R from y0 to y1: treads (hero) with a stringer and a handrail; turns: the number of turns
-export function spiralStair(B, cx, cz, R, y0, y1, { turns = 1.1, a0 = 0.4, width = 0.9, rise = 0.21, color = IC.steelDark } = {}) {
+function spiralStair(B, cx, cz, R, y0, y1, { turns = 1.1, a0 = 0.4, width = 0.9, rise = 0.21, color = IC.steelDark } = {}) {
   const steps = Math.max(8, Math.round((y1 - y0) / rise));
   const rr = R + 0.55 + width / 2;
   for (let i = 0; i < steps; i++) {
@@ -227,4 +227,4 @@ export function* buildWatertower(B, P) {
 }
 export function* farWatertower(B, P) { const R = baseR(P); B.frus(0, 0, 0, R * 0.55, R * 0.55, P.h * 0.56, 8, IC.brick, G_PLAIN); B.frus(0, P.h * 0.56, 0, R, R, P.h * 0.3, 8, IC.cladWhite, G_PLAIN); B.frus(0, P.h * 0.86, 0, R, 0.3, P.h * 0.14, 8, IC.steel, G_METAL); yield; }
 
-export { farBlock, hash2, G_GLASS, HC, windowBand };
+

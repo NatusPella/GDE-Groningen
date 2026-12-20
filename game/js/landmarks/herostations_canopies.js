@@ -143,7 +143,7 @@ export function makeFietsenstalling(S) {
 }
 
 export function* farCanopy(B, P) { B.blk(0, P.h - 0.5, 0, P.len, 0.5, P.wid, 0, SC.steelGrey, G_METAL); yield; }
-export { farBlock };
+
 
 // ---------------------------------------------------------------- the platform set (a canopy with a clock, benches, lamp and signs on a platform)
 // Stands on a platform strip (the map's perron rows) at the strip's own height; the width is the roof width, never more than the platform
