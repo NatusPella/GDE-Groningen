@@ -684,6 +684,36 @@
       "why": "commonsBestand is de bestandsnaam van de bron op Wikimedia Commons (herkomst van de gegevens, docs/KUNST-LICENTIES.md); het veld wordt niet aan de speler getoond en de bestandsnaam kan niet worden aangepast"
     },
     {
+      "rule": "merk",
+      "term": "KPN",
+      "file": "landmarks/stad3",
+      "why": "'KPN Borg' is de naam in de kaartdata (OSM) van het pand en dient alleen als zoeksleutel om het tegelgebouw te herkennen (stad3data.js, stad3registry.js); de speler ziet de verzonnen naam Telecomhuis Noord (docs/LANDMARKS-STAD-3.md), en het bord is een plank zonder logo"
+    },
+    {
+      "rule": "naam",
+      "term": "Willem Lodewijk",
+      "file": "landmarks/herocity2_education",
+      "why": "Willem Lodewijk Gymnasium is de naam van een echte school in Groningen (een plek mag echt zijn), vernoemd naar een graaf uit de zestiende eeuw; geen levend persoon"
+    },
+    {
+      "rule": "naam",
+      "term": "Maria ten Hemelopneming",
+      "file": "landmarks/heroerfgoed",
+      "why": "naam van een echte kerk (parochiekerk, een plek mag echt zijn), vernoemd naar de heilige; geen persoon"
+    },
+    {
+      "rule": "naam",
+      "term": "Maria ten Hemelopnemingkerk",
+      "file": "landmarks/heroerfgoed",
+      "why": "naam van een echte kerk (een plek mag echt zijn), vernoemd naar de heilige; geen persoon"
+    },
+    {
+      "rule": "naam",
+      "term": "Johannes de Doper",
+      "file": "landmarks/heroerfgoed",
+      "why": "naam van een echte kerk (een plek mag echt zijn), vernoemd naar de heilige; geen persoon"
+    },
+    {
       "rule": "persoon",
       "term": "Madonna",
       "file": "kunst/artworks.js",

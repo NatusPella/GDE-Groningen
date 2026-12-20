@@ -112,7 +112,7 @@ De kolom Jaccard is die van het model tegen de echte omtrek; de L-, T- en U-vorm
 
 ## Uiterlijk uit Mapillary (CC BY-SA 4.0)
 
-Per station zijn per zoekopdracht (een vak van ca. 120 m rond het pand) hooguit enkele beelden gekozen met de kijkrichting naar het gebouw, bekeken en als data genoteerd (`herostations_looks.js`). De beelden staan buiten git (`data/cache/mapillary-hero/`, image-id's in `log.json` daar); in de repo en de galerij staan geen foto's. Bron: Mapillary-bijdragers, CC BY-SA 4.0. Het token komt uitsluitend uit `scripts/lib/mapillary_token.mjs` (van de branch v077-d-mapillary; die twee scripts staan hier als kopie, bij het samenvoegen identiek).
+Per station zijn per zoekopdracht (een vak van ca. 120 m rond het pand) hooguit enkele beelden gekozen met de kijkrichting naar het gebouw, bekeken en als data genoteerd (`stations_looks.mjs`). De beelden staan buiten git (`data/cache/mapillary-hero/`, image-id's in `log.json` daar); in de repo en de galerij staan geen foto's. Bron: Mapillary-bijdragers, CC BY-SA 4.0. Het token komt uitsluitend uit `scripts/lib/mapillary_token.mjs` (van de branch v077-d-mapillary; die twee scripts staan hier als kopie, bij het samenvoegen identiek).
 
 - **Baflo** (beeld bekeken): twee bouwlagen, wit gepleisterd, donker grijs pannendak met overstek, ronde ramen op de begane grond en rechte erboven, kleine glazen portiekkap boven de deur; ernaast een moderne glazen perronhalte.
 - **Sauwerd** (beeld bekeken): wit gepleisterd huisvormig stationsgebouw, donker dak, schoorstenen, lijstwerk in crème; geen perronluifel.

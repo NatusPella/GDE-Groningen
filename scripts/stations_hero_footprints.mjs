@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { selectStation, distToPolyline } from './lib/stations_select.mjs';
 import { decompose, jaccard, toLocal } from './lib/stations_rects.mjs';
-import { STATION_LOOKS } from '../game/js/landmarks/herostations_looks.js';
+import { STATION_LOOKS } from './hero/stations_looks.mjs';
 
 const INV = 'data/cache/stations-hero/inventory.json';
 const BAG = process.env.STATIONS_BAG || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/world/3dbag_province.json.gz';

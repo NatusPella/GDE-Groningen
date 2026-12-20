@@ -1,5 +1,5 @@
 // Erfgoed-hero's: de monumentale gebouwen ZONDER naam in de OSM-tegels (historic=farm, kerken en kapellen, kloosters, stadhuizen, torens) gebouwd voor 1926 met
-// minstens 200 m2 grondvlak, en de grote boerderijen (minstens 900 m2 en langgerekt) waar een rijksmonument (RCE via PDOK, data/world/rijksmonumenten.json.gz) binnen de omtrek ligt; schrijft game/js/landmarks/heroerfgoed_list_unnamed.js: de lijst die hero_erfgoed_data.mjs aanvult (zoeken op OSM-id, geen naam).
+// minstens 200 m2 grondvlak, en de grote boerderijen (minstens 900 m2 en langgerekt) waar een rijksmonument (RCE via PDOK, data/world/rijksmonumenten.json.gz) binnen de omtrek ligt; schrijft scripts/hero/erfgoed_list_unnamed.mjs: de lijst die hero_erfgoed_data.mjs aanvult (zoeken op OSM-id, geen naam).
 // Deze gebouwen vinden het spel en de registratie op plek en grootte (heroregistry.js, heroEntryFor).
 //   node scripts/hero_erfgoed_zondernaam.mjs [--write]
 import './node3d.mjs';
@@ -44,4 +44,4 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json.gz'))) {
 out.sort((a, b) => a.id.localeCompare(b.id));
 const n = {}; for (const r of out) n[r.kind] = (n[r.kind] || 0) + 1;
 console.log(out.length, 'gebouwen zonder naam', JSON.stringify(n));
-if (process.argv.includes('--write')) fs.writeFileSync(path.join(ROOT, 'game/js/landmarks/heroerfgoed_list_unnamed.js'), "// Gegenereerd door scripts/hero_erfgoed_zondernaam.mjs (niet met de hand wijzigen): monumentale gebouwen zonder naam (OSM-id, soort, plek, bouwjaar).\nexport const ERFGOED_LIST_UNNAMED = [\n" + out.map((r) => '  ' + JSON.stringify(r)).join(',\n') + ',\n];\n');
+if (process.argv.includes('--write')) fs.writeFileSync(path.join(ROOT, 'scripts/hero/erfgoed_list_unnamed.mjs'), "// Gegenereerd door scripts/hero_erfgoed_zondernaam.mjs (niet met de hand wijzigen): monumentale gebouwen zonder naam (OSM-id, soort, plek, bouwjaar).\nexport const ERFGOED_LIST_UNNAMED = [\n" + out.map((r) => '  ' + JSON.stringify(r)).join(',\n') + ',\n];\n');

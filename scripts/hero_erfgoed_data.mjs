@@ -1,7 +1,7 @@
 // Erfgoed-hero's: haalt voor elk gekozen gebouw de echte omtrek (OSM, afgeleid van de BAG) en de hoogte (3D BAG, hmax) uit de
 // kaartdata en schrijft game/js/landmarks/heroerfgoed_data.js (omtrek in het lokale vlak, rechthoekopdeling, hoogte, BAG-oppervlak).
 //   node scripts/hero_erfgoed_data.mjs [--write]      (zonder --write alleen een overzicht)
-// De lijst van gebouwen staat in game/js/landmarks/heroerfgoed_list.js (de keuze van de eigenaar-opdracht); zonder de cache: SKIP.
+// De lijst van gebouwen staat in scripts/hero/erfgoed_list.mjs (de keuze van de eigenaar-opdracht); zonder de cache: SKIP.
 import './node3d.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { wgsToWorld } = await import('../game/js/rdnew.js');
 const { outlineBox } = await import('../game/js/landmarkkit.js');
-const { ERFGOED_LIST } = await import('../game/js/landmarks/heroerfgoed_list.js');
-const { ERFGOED_LIST_UNNAMED } = await import('../game/js/landmarks/heroerfgoed_list_unnamed.js');
+const { ERFGOED_LIST } = await import('./hero/erfgoed_list.mjs');
+const { ERFGOED_LIST_UNNAMED } = await import('./hero/erfgoed_list_unnamed.mjs');
 const UNNAMED = new Map(ERFGOED_LIST_UNNAMED.map((u) => [u.osm, u]));
 const dir = process.env.GDE_PROVINCE_SRC || path.join(ROOT, 'data/cache/province');
 const worldDir = process.env.GDE_WORLD_DATA || path.join(ROOT, 'data/world');

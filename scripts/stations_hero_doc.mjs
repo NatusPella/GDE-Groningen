@@ -6,7 +6,7 @@ const inv = JSON.parse(fs.readFileSync('data/cache/stations-hero/inventory.json'
 const { STATION_FOOTPRINTS: rows } = await import('../game/js/landmarks/herostationfootprints.js');
 const { STATION_TRIS, STATION_ENTRIES } = await import('../game/js/landmarks/herostations_registry.js');
 const { STATION_SITES } = await import('../game/js/landmarks/herostations_sites.js');
-const { STATION_LOOKS } = await import('../game/js/landmarks/herostations_looks.js');
+const { STATION_LOOKS } = await import('./hero/stations_looks.mjs');
 const by = (st) => rows.filter((r) => r.st === st);
 const cnt = (st) => { const c = {}; for (const r of by(st)) c[r.type] = (c[r.type] || 0) + 1; return Object.entries(c).map(([k, v]) => `${v} ${k}`).join(', ') || 'geen drager in de kaartdata'; };
 const bld = (st) => { const r = by(st).find((q) => q.type === 'streekstation' || q.type === 'stationsgebouw'); return r ? (r.est ? 'geschat' : 'getagd (OSM)') : (st === 'Groningen' ? 'bestaand hero (Noordrail)' : 'geen'); };
@@ -54,7 +54,7 @@ P('De kolom Jaccard is die van het model tegen de echte omtrek; de L-, T- en U-v
 P();
 P('## Uiterlijk uit Mapillary (CC BY-SA 4.0)');
 P();
-P('Per station zijn per zoekopdracht (een vak van ca. 120 m rond het pand) hooguit enkele beelden gekozen met de kijkrichting naar het gebouw, bekeken en als data genoteerd (`herostations_looks.js`). De beelden staan buiten git (`data/cache/mapillary-hero/`, image-id\'s in `log.json` daar); in de repo en de galerij staan geen foto\'s. Bron: Mapillary-bijdragers, CC BY-SA 4.0. Het token komt uitsluitend uit `scripts/lib/mapillary_token.mjs` (van de branch v077-d-mapillary; die twee scripts staan hier als kopie, bij het samenvoegen identiek).');
+P('Per station zijn per zoekopdracht (een vak van ca. 120 m rond het pand) hooguit enkele beelden gekozen met de kijkrichting naar het gebouw, bekeken en als data genoteerd (`stations_looks.mjs`). De beelden staan buiten git (`data/cache/mapillary-hero/`, image-id\'s in `log.json` daar); in de repo en de galerij staan geen foto\'s. Bron: Mapillary-bijdragers, CC BY-SA 4.0. Het token komt uitsluitend uit `scripts/lib/mapillary_token.mjs` (van de branch v077-d-mapillary; die twee scripts staan hier als kopie, bij het samenvoegen identiek).');
 P();
 for (const [k, v] of Object.entries(STATION_LOOKS)) P(`- **${k}** (${v.seen ? 'beeld bekeken' : 'geschat'}): ${v.note}.`);
 P();
