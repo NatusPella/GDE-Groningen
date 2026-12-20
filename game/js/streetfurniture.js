@@ -316,7 +316,7 @@ export function spotFreeOnMap(map, x, y, { house = 0.35, road = 0.25 } = {}) {
 // Als generator (#1534): een tegel van een kilometer kostte 300 tot 450 ms in één beeld. Elke FURNITURE_SLICE wegen (en tussen de
 // zware stappen) een yield, zodat streetfurniture3d.js het werk over beelden kan spreiden; de volgorde en dus de uitvoer blijven gelijk.
 // furnitureForTile hieronder draait hem in één keer uit (tests, de oude aanroepen).
-const FURNITURE_SLICE = 6;
+const FURNITURE_SLICE_MS = 2; // was: FURNITURE_SLICE = 6 roads
 export function furnitureForTile(args) {
   const g = furnitureForTileSteps(args);
   for (;;) { const r = g.next(); if (r.done) return r.value; }
@@ -400,9 +400,11 @@ export function* furnitureForTileSteps({ x0, y0, size = 1000, roads = [], mapped
 
   yield;
   // mapped objects (OSM)
-  let slice = 0;
+  // perf 20-12: slices by time, not by count (one motorway of 3 km cost 100 ms inside a slice of 6 roads); the output stays the same
+  let sliceT = performance.now();
+  const due = () => performance.now() - sliceT > FURNITURE_SLICE_MS;
   for (const m of mapped) {
-    if (++slice % 40 === 0) yield;
+    if (due()) { yield; sliceT = performance.now(); }
     if (m.pts && m.pts.length > 1) {
       const k = m.k === 'guard_rail' ? 'guardrail' : m.k === 'noise_barrier' ? 'noise' : m.k === 'wall' ? 'noise' : m.k;
       if (!['guardrail', 'fence', 'noise', 'hedge'].includes(k)) continue;
@@ -430,7 +432,7 @@ export function* furnitureForTileSteps({ x0, y0, size = 1000, roads = [], mapped
   }
 
   for (const r of roads) {
-    if (++slice % FURNITURE_SLICE === 0) yield;
+    if (due()) { yield; sliceT = performance.now(); }
     const P = r.pts;
     if (!P || P.length < 2) continue;
     const L = len(P);
@@ -452,6 +454,7 @@ export function* furnitureForTileSteps({ x0, y0, size = 1000, roads = [], mapped
           run = [];
         };
         for (let i = 0; i < O.length - 1; i++) {
+          if (due()) { yield; sliceT = performance.now(); }
           const n = Math.max(1, Math.ceil(Math.hypot(O[i + 1][0] - O[i][0], O[i + 1][1] - O[i][1]) / 1));
           for (let k = 0; k <= n; k++) {
             if (k === 0 && i > 0) continue;

@@ -548,11 +548,17 @@ let lastLens = -1;
 let lastWayfinding = false;
 export function updateStreetFurniture3D(px, py, force = false, world = null) {
   if (!scene || !map) return;
+  const uT0 = performance.now();
   updateRoadSigns3D(px, py);
+  const uT1 = performance.now();
   updateMsi3D(px, py, world);
+  const uT2 = performance.now();
+  if (uT2 - uT0 >= 12) hitchlog.note(`straatmeubilair: borden ${(uT1 - uT0).toFixed(0)} ms, portalen ${(uT2 - uT1).toFixed(0)} ms`, uT2 - uT0);
   // de bewegwijzering kwam binnen na de eerste tegels: die opnieuw, nu met de wegwijzers
   if (wayfindingReady() !== lastWayfinding) { lastWayfinding = wayfindingReady(); tiles.clear(); tileJobs.clear(); dirty = true; }
+  const pT0 = performance.now();
   pumpTileJobs(px, py); // #1534: de tegeltaken een paar milliseconden verder; een klaar geworden tegel zet dirty
+  if (performance.now() - pT0 >= 12) hitchlog.note(`straatmeubilair: tegeltaken ${(performance.now() - pT0).toFixed(0)} ms (${tileJobs.size} open)`, performance.now() - pT0);
   if (lensVersion() !== lastLens) { lastLens = lensVersion(); force = true; }
   if (!force && !dirty && Math.hypot(px - lastX, py - lastY) < REBUILD_MOVE) return;
   // perf 20-12: tegels komen in een stoot klaar (elk zet dirty); een volledige herbouw per beeld is dan de hapering. Een herbouw om
