@@ -656,10 +656,17 @@ function reduceWear(w, s) {
   m.set(s, out);
   return out;
 }
-function fitWear(wear, budget) {
+function fitWear(wear, budget, keepDetail = false) {
   if (!PERSON_LOD.fit) return wear;
   const tris = (list) => list.reduce((a, w) => a + w.idx.length / 3, 0);
   if (tris(wear) <= budget) return wear;
+  // dichtbij blijven logo's en woorden (de dunne vlakjes van 'outfitdetail') heel: het budget gaat van de rest af, anders valt een logo van 7 cm uiteen in een blok
+  const fixed = keepDetail ? wear.filter((w) => w.id === 'outfitdetail') : [], fixedTris = tris(fixed), rest = keepDetail ? wear.filter((w) => w.id !== 'outfitdetail') : wear;
+  const put = (list) => (keepDetail ? wear.map((w) => (w.id === 'outfitdetail' ? w : list[rest.indexOf(w)])) : list);
+  if (!keepDetail || fixedTris < budget * 0.5) {
+    for (const s of WEAR_LADDER) { const list = rest.map((w) => (w.idx.length ? reduceWear(w, s) : w)); if (tris(list) + fixedTris <= budget) return put(list); }
+    return put(rest.map((w) => (w.idx.length ? reduceWear(w, WEAR_LADDER[WEAR_LADDER.length - 1]) : w)));
+  }
   for (const s of WEAR_LADDER) { const list = wear.map((w) => (w.idx.length ? reduceWear(w, s) : w)); if (tris(list) <= budget) return list; }
   return wear.map((w) => (w.idx.length ? reduceWear(w, WEAR_LADDER[WEAR_LADDER.length - 1]) : w));
 }
@@ -723,7 +730,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   // gezicht (cutscene-fase): een mondopening en twee oogleden als plaatjes op twee extra botten (dicht = schaal 0, dus onzichtbaar)
   const face = rig.man.parts.find((q) => q.id === look.parts.hoofd).face;
   // de eenvoudige pet alleen als er geen kledingdeel voor het hoofd is (de politiepet komt uit modularwear.js)
-  const wear = wearIds && face ? fitWear(wearIds.map((id) => wearFor(rig, look, face, id, lod)).filter(Boolean), WEAR_TRIS[Math.min(lod, 2)]) : [];
+  const wear = wearIds && face ? fitWear(wearIds.map((id) => wearFor(rig, look, face, id, lod)).filter(Boolean), WEAR_TRIS[Math.min(lod, 2)], lod === 0) : [];
   const capOn = !!(face && look.cap) && !look.capVolume && !wear.some((w) => w.id === 'politiepet');
   const tails = face && look.tail && look.tail !== 'long' ? (look.tail === 'pigtails' ? 2 : 1) : 0, longOn = !!(face && look.tail === 'long');   // staart, vlecht, staartjes of knot (haar dat het pack niet heeft, #1351)
   const moodOn = !!(face && lod < 1);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)

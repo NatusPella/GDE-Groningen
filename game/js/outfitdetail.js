@@ -152,7 +152,8 @@ for (const [id, m] of Object.entries(CAT_META)) {
   if (!it || DETAIL_DEFS[id] || !(m.stof || m.logo)) continue;
   const parts = [];
   if (m.stof && (it.slot === 'top' || it.slot === 'outer')) parts.push(D(m.stof, ['base', 'shade', 'light'], 0.84, 1.47, -PI, PI, { cols: 32, rows: 8, lod: 1, lift: 0.003 }));
-  if (m.logo && m.plek === 'borst') parts.push(D('logo_' + m.logo, ['contrast', 'light'], 1.2, 1.34, 0.12, 0.76, { cols: 48, rows: 48, lod: 0, lift: 0.007, hi: true, u0: 0.25, u1: 0.75 }), D('tekst_' + m.logo, ['contrast'], 1.06, 1.17, -0.55, 0.55, { cols: 64, rows: 32, lod: 1, lift: 0.006, hi: true }));
+  // een klein embleem op de linkerborst (7 tot 8 cm breed, vierkante texels) met het woord eronder, niet over de hele borst uitgerekt (16 breed in een vak van 32 x 16)
+  if (m.logo && m.plek === 'borst') parts.push(D('logo_' + m.logo, ['contrast', 'light'], 1.243, 1.357, 0.24, 0.62, { cols: 48, rows: 48, lod: 0, lift: 0.007, hi: true, u0: 0.25, u1: 0.75 }), D('tekst_' + m.logo, ['contrast', 'contrast'], 1.205, 1.283, 0.12, 0.74, { cols: 64, rows: 32, lod: 1, lift: 0.006, hi: true }));
   if (m.logo && m.plek === 'heup') parts.push(D('logo_' + m.logo, ['contrast', 'light'], 0.84, 0.95, 0.4, 0.9, { cols: 36, rows: 36, lod: 1, lift: 0.006, hi: true, u0: 0.25, u1: 0.75 }));
   if (m.logo && m.plek === 'pet') parts.push(HB([0.11, 0.075, 0], [0.012, 0.03, 0.045], 'contrast', { lod: 0 }));
   if (it.slot === 'hat' && it.kind === 'band') parts.push(HR(0.07, 0.118, 0.106, 0.03, 10, 'base'));

@@ -418,6 +418,44 @@ function aanvoerdersband(ctx, p) {
 // --- kleding met detail (#1151): de patronen, banden, kragen en zakken van outfitdetail.js op de modulaire romp ----------------------------
 // p = { detail: [[sleutel, kleur]], level } (clothing.js look.detail; level 0 voor de menigte). De ontwerpen zijn in de maten van het eigen model (torsoshape.js);
 // hier worden hoogte en hoofdkader naar deze rig geschaald en de straal komt uit het profiel van de romp (zoals het voetbalshirt), dus op de stof en niet erin.
+// De straal van de stof zelf (de torso-lagen, kledingvolume.js) op hoogte y en hoek ang: een horizontale straal vanuit de as tegen de driehoeken van de laag
+// (de grootste treffer). Logo's en banden liggen zo op de jas en niet erin: een boxy jas heeft grove vlakken en ligt verder weg dan het lijf.
+function clothSurface(ctx, pieces) {
+  const tris = [];
+  for (const piece of pieces) {
+    const g = buildVolume(piece[0], ctx, piece[1] || {}, 1);
+    if (!g) continue;
+    for (let t = 0; t < g.idx.length; t += 3) {
+      const a = g.idx[t] * 3, b = g.idx[t + 1] * 3, c = g.idx[t + 2] * 3;
+      tris.push([g.pos[a], g.pos[a + 1], g.pos[a + 2], g.pos[b], g.pos[b + 1], g.pos[b + 2], g.pos[c], g.pos[c + 1], g.pos[c + 2]]);
+    }
+  }
+  const fallback = bodySurface(ctx);
+  const f = (y, ang) => {
+    const dx = Math.cos(ang), dz = Math.sin(ang);
+    let best = 0;
+    for (const q of tris) {
+      if ((q[1] > y && q[4] > y && q[7] > y) || (q[1] < y && q[4] < y && q[7] < y)) continue;
+      // snijlijn van de driehoek met het vlak op hoogte y, dan de straal tegen dat lijnstuk
+      const pts = [];
+      for (let e = 0; e < 3; e++) {
+        const i = e * 3, j = ((e + 1) % 3) * 3, y0 = q[i + 1], y1 = q[j + 1];
+        if ((y0 - y) * (y1 - y) > 0 || y0 === y1) continue;
+        const u = (y - y0) / (y1 - y0);
+        pts.push([q[i] + (q[j] - q[i]) * u, q[i + 2] + (q[j + 2] - q[i + 2]) * u]);
+      }
+      if (pts.length < 2) continue;
+      const p0 = pts[0], p1 = pts[1], ex = p1[0] - p0[0], ez = p1[1] - p0[1], den = dx * ez - dz * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const tt = (p0[0] * ez - p0[1] * ex) / den, u = (p0[0] * dz - p0[1] * dx) / den;
+      if (tt > best && u >= -1e-9 && u <= 1 + 1e-9) best = tt;
+    }
+    return best > 0 ? best : fallback(y, ang) + 0.03;
+  };
+  f.onCloth = true;
+  return f;
+}
+
 function outfitdetail(ctx, p) {
   const B = builder();
   // een stuk met een volumemodel (kledingvolume.js) heeft zijn eigen kragen, zakken, knopen en randen: alleen de patronen en banden blijven als vlak, op de stof van het volume (p.lift)
@@ -429,9 +467,9 @@ function outfitdetail(ctx, p) {
   const mapY = (y) => yw + ((y - 0.83) / (1.485 - 0.83)) * (yt - yw);
   const radii = (ym) => { const k = Math.round(ym * 100); if (!cache.has(k)) cache.set(k, ctx.profile([0, ym, 0], [0, 1, 0], N, ['romp'], KIT_BONES)); return cache.get(k); };
   // met kleding met volume (p.lift): de straal van dezelfde doorsneden als het volume zelf, anders liggen de vlakken door elkaar met het kledingstuk
-  const volSurface = p.lift ? bodySurface(ctx) : null;
+  const volSurface = p.lift ? (p.pieces && p.pieces.length ? clothSurface(ctx, p.pieces) : bodySurface(ctx)) : null;
   const surface = (y, a) => {
-    if (volSurface) return volSurface(mapY(y), -a) + p.lift;
+    if (volSurface) return volSurface(mapY(y), -a) + (volSurface.onCloth ? 0.003 : p.lift);
     const r = radii(mapY(y)), s = ((((a / (Math.PI * 2)) * N) % N) + N) % N, i0 = Math.floor(s), f = s - i0;
     return r[i0 % N] * (1 - f) + r[(i0 + 1) % N] * f + (p.lift || 0);
   };
