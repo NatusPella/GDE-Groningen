@@ -31,7 +31,7 @@ for (let i = 0; i < 30; i++) cases.push({ naam: 'outfit' + i, variant: i % 2 ? '
 cases.push({ naam: 'alles uit m', variant: 'male', leeftijd: 'volwassen', worn: {} }, { naam: 'alles uit v', variant: 'female', leeftijd: 'volwassen', worn: {} });
 
 const KLEDING = ['torso', 'broek', 'rok', 'schort'];   // de stukken die het lijf omsluiten (schoenen, tassen, handschoenen en hoeden hebben eigen tests)
-const BEKEND = /linnen_overhemd/;   // open punt: een gekreukt linnen overhemd (rolled) bij een bejaarde steekt met 2 cm door het lijf (jaggere torso); staat in het issue
+const BEKEND = /geenmatch_xyz/;   // (het linnen overhemd bij een bejaarde is verholpen met ease 0,012: geen open punt meer)
 const BLOOT = /bikinitop|bh_|bandeau_top|sportbh/;   // blote schouders: de naad tussen romp en arm van het lijf zelf is dan zichtbaar (kleine spleet in het zijaanzicht, open punt)
 const BADKLEDING = /bikini|badpak|zwembroek/;   // badkleding vervangt het ondergoed van de basislaag (via de verbergspecificatie): daar overlappen de twee met opzet
 const POSES = [['rust', null, 0], ['Walk', 'Walk', 0.3], ['Run', 'Run', 0.4], ['Wave', 'Wave', 0.5], ['Swim', 'UAL_Swim_Fwd_Loop', 0.5]];

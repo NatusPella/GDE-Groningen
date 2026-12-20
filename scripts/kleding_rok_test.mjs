@@ -13,7 +13,7 @@ const V = await import('../game/js/kledingvolume.js');
 const fs = await import('node:fs');
 for (const r of ['man', 'vrouw']) if (!(M.hasModularRig && M.hasModularRig(r))) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 
-const MAX_DIK = 0.004, MAX_STEEK = 6, MAX_STEEK_LOOP = 12;
+const MAX_DIK = 0.004, MAX_STEEK = 6, MAX_STEEK_LOOP = 11;
 const ROKKEN = ['rok.zwart', 'rokje_plooi.zwart', 'rokje_ruches.roze', 'tennisrokje.wit', 'rokje_plooi_lang.marine', 'rok_maxi.zwart'].filter((p) => C.parsePiece(p));
 let n = 0; const fails = [];
 const check = (c, m) => { n++; if (!c) fails.push(m); };
