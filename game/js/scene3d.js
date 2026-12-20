@@ -2788,6 +2788,7 @@ function partyPose(mesh, p, now) {
     juichOverlay(mesh, now, h.links, h.rechts, h.spring, k);
   }
 }
+const PED_ANIM_BUDGET_MS = 8; // ms per beeld voor de wandelcyclus van verre mensen (tier > 1); de dichtbije mensen animeren altijd
 function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
   const fadeDt = fadeStepDt(realDt, animDt);
   pedClock += animDt || 1e-4;
@@ -2842,7 +2843,7 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
   const tfe = performance.now();
   if (farOn) farCrowd.end(world.time || 0);
   slowNote('verre menigte einde', tfe);
-  const tpa = performance.now();
+  const tpa = performance.now(), pedAnimEnd = tpa + PED_ANIM_BUDGET_MS;
   for (const [p, mesh] of pedMeshes) {
     if (seen.has(p)) continue;
     pedMeshes.delete(p);
@@ -2907,6 +2908,9 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
       ud.animTick = (ud.animTick || 0) + 1;
       if (ud.tickPhase === undefined) ud.tickPhase = Math.floor(ud.animOffset || 0) & 3;
       if ((ud.animTick + ud.tickPhase) % tier) { holdSkeleton(mesh, true); continue; }
+      // #1534: is het animeerbudget van dit beeld op, dan wacht een verre wandelaar nog een beurt (hoogstens twee keer achter elkaar; zijn looptijd loopt door in animAcc)
+      if ((ud.animLate || 0) < 2 && performance.now() > pedAnimEnd) { ud.animLate = (ud.animLate || 0) + 1; holdSkeleton(mesh, true); continue; }
+      ud.animLate = 0;
       holdSkeleton(mesh, false); ud.gazeT = NaN;
       animatePersonWalk(mesh, p.speed || 0, ud.animAcc);
       ud.animAcc = 0;
