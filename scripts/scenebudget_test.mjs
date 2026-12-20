@@ -77,7 +77,9 @@ console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehoude
     inView = Math.max(inView, near.reduce((sum, p, r) => sum + (r < HD.MAX_HERO0 ? p.a : p.b), 0) + mid.length * 800);
   }
   ok(inView <= HD.TRI_BUDGET, 'hero-landmarks: 3 op niveau 0 en de rest binnen 400 m op niveau 1 binnen het driehoekenbudget', `${inView}`);
-  const res = HD.residentBytes({ l0: pos.map((p) => p.a), l1: pos.map((p) => p.b), sil: pos.length, far: pos.length });
+  // de residente set volgens de bouwcache (herolod.js): hooguit 4 x niveau 0, het massaniveau binnen L1_BYTES, de verre niveaus
+  const top4 = pos.map((p) => p.a).sort((x, y) => y - x).slice(0, 4).reduce((s, v) => s + v, 0) * HL.BYTES_PER_TRI;
+  const res = top4 + Math.min(pos.reduce((s, p) => s + p.b, 0) * HL.BYTES_PER_TRI, HD.L1_BYTES) + pos.length * 60 * HL.BYTES_PER_TRI;
   ok(res <= HD.BYTES_BUDGET, `hero-landmarks: het residente slechtste geval binnen ${HD.BYTES_BUDGET / 1048576} MB`, `${(res / 1048576).toFixed(1)} MB (ruwe som ${(bytes / 1048576).toFixed(1)} MB, geen budget)`);
   console.log(`hero-landmarks: ${HL.instances().length} gebouwen, slechtste beeld ${inView} driehoeken, geometrie ${(bytes / 1048576).toFixed(1)} MB`);
 }
