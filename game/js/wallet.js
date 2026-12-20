@@ -15,6 +15,7 @@ export const MONEY_REASONS = Object.freeze({
   fine: 'Boetes',
   hospital: 'Ziekenhuis',
   driving: 'Rijden',
+  parking: 'Parkeren',
   freight: 'Vracht',
   reward: null,
   farm: null,
@@ -76,6 +77,18 @@ export function chargeMoney(w, amount, reason) {
   const taken = Math.min(b, Math.max(0, balance(w)));
   label(reason);
   w.money = Math.max(0, balance(w) - b);
+  note(w, reason, -taken);
+  return taken;
+}
+
+// A charge in euros with cents (a parking meter): takes what the balance covers, never below zero, rounded to the cent. Returns what was taken.
+export function chargeMoneyExact(w, amount, reason) {
+  const b = Math.round((Number(amount) || 0) * 100) / 100;
+  if (!w || b <= 0) return 0;
+  const bal = balance(w);
+  const taken = Math.min(b, Math.max(0, bal));
+  label(reason);
+  w.money = Math.max(0, Math.round((bal - b) * 100) / 100);
   note(w, reason, -taken);
   return taken;
 }

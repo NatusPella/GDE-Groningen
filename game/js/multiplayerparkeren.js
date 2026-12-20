@@ -4,7 +4,7 @@
 // betaalde stuk op dat voertuig en antwoordt { k: 'parkeerant', w, c, m }. Pas bij w 'ok' betaalt de gast c centen van zijn eigen geld (nooit verlies bij
 // een weigering). Een oude host kent het bericht niet en antwoordt niet: de gast krijgt na PARKEER_WACHT_S een melding. Puur: geen DOM, geen THREE
 // (scripts/coop/parkeren_gast_test.mjs).
-import { noteMoney } from './finance.js';
+import { chargeMoneyExact } from './wallet.js';
 import { automaatNabij, PARK } from './parkeerdata.js';
 import { betaaldNu, koopStap } from './parkeerbeleid.js';
 import { nuMinuten, isEigen } from './parkeerbon.js';
@@ -70,8 +70,7 @@ export function parkeerAntwoord(world, body) {
   const c = Math.max(0, Math.floor(Number(body.c) || 0)), m = Math.max(0, Math.floor(Number(body.m) || 0));
   if (body.w === 'ok') {
     const bedrag = Math.min(c / 100, Math.max(0, Number(world.money) || 0));
-    if (bedrag > 0) noteMoney('Parkeren');
-    world.money = Math.round(((Number(world.money) || 0) - bedrag) * 100) / 100;
+    if (bedrag > 0) chargeMoneyExact(world, bedrag, 'parking');
   }
   if (typeof world.addMessage === 'function') world.addMessage(PARKEER_TEKST[body.w](c, m), 3.5);
   return { gedaan: true };

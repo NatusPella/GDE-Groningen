@@ -3,7 +3,7 @@
 // voertuig (v.bon.betaaldTot, in spelminuten); parkeerbon.js vraagt daar naar voor een naheffing. Per speler: je betaalt van je eigen geld.
 // Een gast koopt via de host (multiplayerparkeren.js): zijn voertuig is een kopie bij de host, dus de host beoordeelt en zet het betaalde stuk.
 import { hoofdspeler, isGast } from './players.js';
-import { noteMoney } from './finance.js';
+import { chargeMoneyExact } from './wallet.js';
 import { getSettings } from './settings.js';
 import { PARK, automaatNabij } from './parkeerdata.js';
 import { koopStap, betaaldNu } from './parkeerbeleid.js';
@@ -70,8 +70,7 @@ function usePaal(world) {
   if (!stap) { world.addMessage(PARKEER_TEKST.max(), 3); return true; }
   const prijs = stap.cent / 100;
   if ((world.money || 0) < prijs) { world.addMessage(`Parkeerpaal: te weinig geld (${euro(stap.cent)}).`, 3); return true; }
-  noteMoney('Parkeren');
-  world.money = Math.round(((world.money || 0) - prijs) * 100) / 100;
+  chargeMoneyExact(world, prijs, 'parking');
   st.betaaldTot = stap.eind; st.klaarP = false;
   world.addMessage(`Parkeerpaal: ${stap.minuten} minuten erbij, -${euro(stap.cent)}. Betaald tot ${Math.floor((stap.eind / 60) % 24)}:${String(Math.floor(stap.eind % 60)).padStart(2, '0')}`, 3.5);
   return true;
