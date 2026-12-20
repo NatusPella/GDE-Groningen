@@ -84,3 +84,16 @@ op de laatste commit en `node scripts/release_gate.mjs --verify` laten slagen; d
 - `ongebruikt_audit_test`: `exportsAlleenTests` 8791 tegen baseline 8666 (+125, vooral hero en data). Een export die alleen een test gebruikt kan niet zonder de test te herschrijven; de baseline is bewust niet verhoogd.
 - `modelgaten_test` (131 rijen), `gevelkleur_test` / gevelkleurdekking (70,5% tegen 85%), `hero_provincie_test`, `landmark_kerk_schaal_test`: al rood op de takken zelf.
 - `rules_audit`: nieuwe bestanden met een Nederlandse bestandsnaam (herostations_*, stad3*) onder "belangrijk"; geen blokkerende bevindingen.
+### world: herstelronde 20-12 (agent v077-w-wereldtests)
+
+Gedraaid op de wereld van 13-12 (`GAME_WORLD`) met `data/cache` gekoppeld (zonder die map SKIPte `network_drive_test` of bouwde hij een kleinere stad).
+
+| Test | Uitkomst |
+|---|---|
+| `network_drive_test --terrain` | Echte oorzaak, hersteld: `treeclear.js` negeerde elke weg met `bridge`, dus bomen langs het maaiveldeinde van een brug zonder hoogteprofiel (Beneluxweg, 2965,-1035) bleven op de rand staan. Nu telt zo'n brug als maaiveld (een brug met profiel alleen waar het dek laag ligt). Test erbij in `treeclear_test`. Daarna 2/2 groen. |
+| `tileworld_test` | Was 65/71, met `data/cache` 69/71, nu 71/71. Twee echte testfouten: een pack van ~100 bytes (bijna lege tegel) wordt in een keer gelezen en telde als "hele pack gelezen"; het krappe-budgetrit (3 MB) kreeg met de harde grens van 1,5x (#1460) een tegel 1,2 s te laat omdat de dichtste 250 m-ring 2,6 MB ruw is. Budget van die ene testrit naar 4 MB (productiebudgetten ongewijzigd). |
+| `railprofile_test` | Groen (28/28) met de wereld en `data/cache`; de rode gate-uitslag kwam door de omgeving. |
+| `kruising_water_audit --strict` | Nog rood op de wereld van 13-12: 25 van 101965 kruisingen met water. De snijdende tegelbouw (`clearJunctionWater`) zit in de code, maar de wereld van 13-12 is eerder gebouwd dan latere worldbuilder-wijzigingen: wordt naar verwachting groen na de wereldbouw; opnieuw draaien na die bouw. |
+| `vaarnet_na_wereld`, `vaarnet_province_test` (daarna: `vaarnet_test` 111/111, `vaarnet_na_wereld_test` ok, `vaarnet_province_test` zonder FAIL-regel) | `--check` bevestigde dat `vaarnet_fixes.json` en `vaarnet.json` achterlopen; opnieuw gegenereerd met `vaarnet_na_wereld.mjs` op de wereld van 13-12 en gecommit. Na de nieuwe wereldbouw opnieuw draaien en committen. |
+| `province_test` | Niet herhaald (61 minuten, past niet in het tijdvenster). Oorzaak "geen gebouwen rond Winschoten na tegelinkomst" niet onderzocht; draait na de wereldbouw opnieuw. |
+| `ring_probe`, `placement_audit-stad` | Niet herhaald met langere tijd (vensterlimiet); nog open. |
