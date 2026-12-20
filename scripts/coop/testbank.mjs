@@ -297,8 +297,8 @@ else if (ROUTE === 'direct') {
 }
 const guestCode = code ? code.code : '';
 const guestArgs = SUITE === 'touch' || SUITE === 'net' ? ['--url-flags=touch=1'] : []; // de eerste Electron-gast bedient met aanraking
-if (code && GASTEN >= 1) guest = start('gast', { role: 'gast', code: guestCode }, 22, guestArgs);
-if (code && GASTEN > 1) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest) await waitFor(guest.events, 'verbonden', 240000); } /* pas als de vorige gast er echt is: op een drukke computer kwam gast2 anders eerder aan en kreeg plek 1 */ guest2 = start('gast2', { role: 'gast', code: guestCode }, 33); }
+if (code && GASTEN >= 1) guest = start('gast', { role: 'gast', code: guestCode, joinWaitS: GASTEN > 1 && !TEGELIJK ? 400 : 0 }, 22, guestArgs); // de latere gasten sluiten één voor één aan (elk na het 'verbonden' van de vorige): de eerste wacht langer op de volle lijst
+if (code && GASTEN > 1) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest) await waitFor(guest.events, 'verbonden', 240000); } /* pas als de vorige gast er echt is: op een drukke computer kwam gast2 anders eerder aan en kreeg plek 1 */ guest2 = start('gast2', { role: 'gast', code: guestCode, joinWaitS: GASTEN > 2 && !TEGELIJK ? 400 : 0 }, 33); }
 if (code && GASTEN > 2) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest2) await waitFor(guest2.events, 'verbonden', 240000); } guest3 = start('gast3', { role: 'gast', code: guestCode }, 44); } // de vierde speler (#983) // pas als de eerste gast er is: zo is de plek voorspelbaar
 
 if (kopl) Promise.all([guest, guest2, guest3].filter(Boolean).map((g) => g.done)).then(() => kopl.klaar());
@@ -504,7 +504,7 @@ const NAMES = ['host', 'gast', ...(GASTEN > 1 ? ['gast2'] : []), ...(GASTEN > 2 
 const ctx = testbankContext({
   suite: SUITE, route: ROUTE, publiek: PUBLIEK, menu: MENU, gasten: GASTEN, expect: EXPECT, namen: NAMES, tweede: SECOND, res, gastCode: code ? guestCode : '',
   tracker: tracker ? { gezien: trackerSeen, spoor: trackerTrace } : null, mqtt: fakeMqtt ? fakeMqtt.gezien.map((g) => ({ topic: g.topic, bytes: g.bytes, tekst: g.tekst })) : null,
-  mocks: mocks.map(mockSamenvatting), mockLaat: mockSamenvatting(mockLate), draaiboek: mockLog, hostSave: flag('host-save'), skip: flag('skip'), duurS: (Date.now() - T0) / 1000,
+  mocks: mocks.map(mockSamenvatting), mockLaat: mockSamenvatting(mockLate), draaiboek: mockLog, hostSave: flag('host-save'), hoofdmenu: HOOFDMENU, skip: flag('skip'), duurS: (Date.now() - T0) / 1000,
 });
 if (fakeMqtt) fakeMqtt.close();
 // Borging (#1460): de hele keuring is één pure functie (testbank_keuring.mjs); ctx.json maakt van elke runmap later een fixture

@@ -48,7 +48,7 @@ export function testbankContext(o = {}) {
     suite: o.suite || 'basis', route: o.route || 'direct', publiek: !!o.publiek, menu: !!o.menu, gasten: o.gasten | 0, expect: o.expect | 0,
     namen: o.namen || ['host', 'gast'], tweede: o.tweede || 'gast', res: o.res || [], gastCode: o.gastCode || '',
     tracker: o.tracker || null, mqtt: o.mqtt || null, mocks: (o.mocks || []).filter(Boolean), mockLaat: o.mockLaat || null, draaiboek: o.draaiboek || [],
-    hostSave: !!o.hostSave, skip: !!o.skip, duurS: Number.isFinite(o.duurS) ? o.duurS : 0,
+    hostSave: !!o.hostSave, hoofdmenu: !!o.hoofdmenu, skip: !!o.skip, duurS: Number.isFinite(o.duurS) ? o.duurS : 0,
   };
 }
 
@@ -265,12 +265,14 @@ export function keurAlgemeen(E, ctx) {
   for (const [i, n] of NAMES.entries()) if (i > 0) r.check((res[i] || {}).result === 'KLAAR', `${n}: ${(res[i] || {}).result} ${(res[i] || {}).reason || ''}`);
   for (const n of NAMES) if (!(ctx.suite === 'overname' && n === 'host')) for (const [f, v] of Object.entries((res[NAMES.indexOf(n)] || {}).fasen || {})) r.check(v === 'ok', `${n}: fase ${f} ${v}`);
   // toestemming: voor "Akkoord" is er niets verstuurd; daarna alleen wat de route nodig heeft
+  // Het hoofdmenu (Serverbrowser, #1709) heeft geen eigen toestemmingsscherm meer vóór de verbinding: de naamkaart met akkoord komt vooraf (events 'naamkaart'); de tracker-controle hieronder blijft gelden.
   const cons = of(H, 'toestemming')[0];
-  r.check(cons && /IP-adres/.test(cons.tekst) && cons.knoppen.includes('akkoord'), 'host: toestemmingsscherm met uitleg over het IP-adres');
+  if (ctx.hoofdmenu) r.check(!!of(H, 'naamkaart')[0], 'host: naamkaart met akkoord vóór het verbinden (hoofdmenu)');
+  else r.check(cons && /IP-adres/.test(cons.tekst) && cons.knoppen.includes('akkoord'), 'host: toestemmingsscherm met uitleg over het IP-adres');
   for (const n of NAMES) {
     const c = of(E[n], 'toestemming')[0], w = of(E[n], 'toestemming-wacht')[0];
-    r.check(c && c.net.ws === 0 && c.net.rtc === 0 && c.net.fetch === 0, `${n}: vóór akkoord al netwerkverkeer: ${J(c && c.net)}`);
-    r.check(w && w.net.ws === 0 && w.net.rtc === 0 && w.net.fetch === 0, `${n}: wachtend op akkoord is er verkeer: ${J(w && w.net)}`);
+    if (!ctx.hoofdmenu) r.check(c && c.net.ws === 0 && c.net.rtc === 0 && c.net.fetch === 0, `${n}: vóór akkoord al netwerkverkeer: ${J(c && c.net)}`);
+    if (!ctx.hoofdmenu) r.check(w && w.net.ws === 0 && w.net.rtc === 0 && w.net.fetch === 0, `${n}: wachtend op akkoord is er verkeer: ${J(w && w.net)}`);
     const v = of(E[n], 'verbonden')[0];
     if (ctx.route === 'direct') r.check(v && v.net.ws === 0 && v.net.rtc === 0 && v.net.fetch === 0, `${n}: de IP-route gebruikt de browser niet voor verkeer: ${J(v && v.net)}`);
     else r.check(v && v.net.rtc >= 1 && v.net.fetch === 0, `${n}: kamerroute zonder WebRTC of met fetch: ${J(v && v.net)}`);
@@ -303,7 +305,8 @@ export function keurAlgemeen(E, ctx) {
   r.check(gMe && !!gMe.me.char, `gast heeft een eigen personage (${gMe && gMe.me.char})`);
   // F3i: de laatste stand waarin de gastheer nog host was. Na een overdracht (suite overdracht) is hij zelf gast: dan is plek 0 de nieuwe host
   // en ziet hij geen andere medespeler meer op een plek > 0, terwijl dit gaat over hoe de gastheer zijn gast zag.
-  const hLevend = [...hs].reverse().find((q) => q.role === 'host' && q.roster && q.roster.length) || levend(E, 'host');
+  // Sluiten de gasten één voor één aan (hoofdmenu), dan stopt de host soms vóór de laatste gast klaar is: neem dan de laatste stand mét een medespeler op plek 1.
+  const hLevend = [...hs].reverse().find((q) => q.role === 'host' && q.roster && q.roster.some((x) => x[0] === 1)) || [...hs].reverse().find((q) => q.role === 'host' && q.roster && q.roster.length) || levend(E, 'host');
   const hRij = hLevend && (hLevend.roster || []).find((x) => x[0] === 1);
   r.check(!!hRij && !/^(tammo|anita)$/i.test(String(hRij[1] || '').trim()), `de gastheer ziet de gast als eigen figuur (${hRij && hRij[1]})`);
   const gZien = hLevend && hLevend.partners && hLevend.partners.find((p) => p[0] !== 0);

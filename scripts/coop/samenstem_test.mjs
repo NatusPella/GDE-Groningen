@@ -132,6 +132,19 @@ t('een filmpje overslaan voor iedereen is een voorstel van elke speler (#1565): 
   G.groepAkkoord(s.hw, 'overslaan', null, () => {}); s.step(0.3);
   assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de vraag van de host');
 });
+t('overslaan door de host zelf: bij ja van de gast wordt naAkkoord echt aangeroepen, en main.js geeft het filmpje-stoppen door (geen lege functie)', () => {
+  const s = sessie(1); s.step(1);
+  let aangeroepen = 0;
+  assert.equal(G.groepAkkoord(s.hw, 'overslaan', null, () => { aangeroepen++; }), true);
+  s.step(0.3);
+  N.gastStem(s.gs[0].gw, true); s.step(0.6);
+  assert.equal(aangeroepen, 1, 'na ja van de groep stopt het filmpje van de host');
+  const main = fs.readFileSync(new URL('../../game/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /groepAkkoord\(world, 'overslaan', null, skipCinematicNaAkkoord/, 'de haak geeft een echte naAkkoord door');
+  assert.doesNotMatch(main, /groepAkkoord\(world, 'overslaan', null, \(\) => \{\}/, 'geen lege naAkkoord');
+  const cine = fs.readFileSync(new URL('../../game/js/cinematics.js', import.meta.url), 'utf8');
+  assert.match(cine, /export const skipCinematicNaAkkoord = \(\) => \{ if \(active\) skipCinematic\(\); \}/);
+});
 t('overslaan: bij ja gaat de stemming door zonder fout, en de bedrading staat er (gast O, host en gast Spatie vasthouden, uitslag bij ja)', () => {
   const s = sessie(2); s.step(1);
   assert.equal(G.groepAkkoord(s.gs[0].gw, 'overslaan', null, () => {}), true);
