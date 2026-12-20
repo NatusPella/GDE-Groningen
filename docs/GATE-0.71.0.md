@@ -82,7 +82,7 @@ op de laatste commit en `node scripts/release_gate.mjs --verify` laten slagen; d
 ## Bekende rode punten (integratie-hero, 20-12, na merge van data, hitches2, kleding4, geenkinderen en wereldtests)
 
 - `ongebruikt_audit_test`: `exportsAlleenTests` 8791 tegen baseline 8666 (+125, vooral hero en data). Een export die alleen een test gebruikt kan niet zonder de test te herschrijven. Besluit voor deze release (eigenaar-akkoord: grote merges, afbouwen volgt): de baseline is EENMALIG verhoogd naar de gemeten 8791; daarna mag hij alleen dalen.
-- `modelgaten_test` (131 rijen), `gevelkleur_test` / gevelkleurdekking (70,5% tegen 85%), `hero_provincie_test`, `landmark_kerk_schaal_test`: al rood op de takken zelf.
+- `modelgaten_test`: 131 rijen onder 99% zijkantdekking, vrijwel allemaal heromodellen van de steden (151 FAIL-regels over L0, L1 en ver; gaten op 0,5 tot 1,5 m hoogte, de begane grond), plus enkele zorgtoren, studiedienst en gasdienst. Niet in de integratieronde gedicht (21-12 restwerk: gevelvlakken van de begane grond in de stedenmodellen). Het rapport zelf komt lokaal wel; de audit duurt ruim twee minuten. Overig rood op de takken zelf: `gevelkleur_test` / gevelkleurdekking (70,5% tegen 85%), `landmark_kerk_schaal_test`. `hero_provincie_test`: de tabelcontrole (`hero_provincie_sites.mjs --check`) draait alleen met de kaartcache en wijkt daar af (GEEN HOOGTE bij silo, hal en sluiswachter); zonder cache SKIPt hij.
 - `rules_audit`: nieuwe bestanden met een Nederlandse bestandsnaam (herostations_*, stad3*) onder "belangrijk"; geen blokkerende bevindingen.
 ### world: herstelronde 20-12 (agent v077-w-wereldtests)
 
