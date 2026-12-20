@@ -132,7 +132,7 @@ export const NPC = {
   // inspiratiepakket (21-11): de kleding-epic kleedt deze rollen
   veldkamp: { name: 'Meneer Veldkamp', shirt: 0x6b6f55, skin: SKIN.woodLight, variant: 'male', seed: 6118, look: { age: 'old' } },
   anneke: { name: 'Anneke', shirt: 0x6f8f5a, skin: SKIN.woodLight, variant: 'female', seed: 6119, hairStyle: 'bob' },
-  lieke: { name: 'Lieke', shirt: 0xe8c030, skin: SKIN.woodLight, variant: 'female', seed: 6120, hairStyle: 'curly', look: { age: 'child' } },
+  lieke: { name: 'Lieke', shirt: 0xe8c030, skin: SKIN.woodLight, variant: 'female', seed: 6120, hairStyle: 'curly' },
   daan: { name: 'Daan', shirt: 0xb8b8d8, skin: SKIN.woodMid, variant: 'male', seed: 6121 },
   stien: { name: 'Stien', shirt: 0xd8d4c8, skin: SKIN.woodLight, variant: 'female', seed: 6122, hairStyle: 'bun', look: { age: 'old' } },
   // vervoer (28-11, #1375): de chauffeur, de vaste klant en de stationschef (Annemarie is alleen een stem)
