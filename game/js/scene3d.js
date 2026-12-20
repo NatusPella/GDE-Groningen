@@ -119,7 +119,7 @@ import { VOLUME_KEYS } from './sfx/volume.js';
 import { makeLean, stepCamFeel } from './camlean.js';
 import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
-import { dynamicScale, cpuLevel, currentPreset, shadowDistFactor, shadowEveryFourth, qualitySnapshot } from './gfxprofile.js';
+import { dynamicScale, cpuLevel, currentPreset, shadowDistFactor, shadowEveryFourth, bloomOn, qualitySnapshot } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
 import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
@@ -3874,7 +3874,7 @@ export function update3D(dt, world) {
   const drawNow = coveredDrawDue({ covered: !perfOff('laadbeeld') && loadScreenOpaque(), sinceDrawMs: performance.now() - lastDrawAt });
   if (drawNow) {
     lastDrawAt = performance.now();
-    try { postfx.render(); } finally { restoreCulledActors(); }
+    try { postfx.setBloom(bloomOn()); postfx.render(); } finally { restoreCulledActors(); }
   } else { restoreCulledActors(); coveredSkips++; }
   probe.mark('3d:render:hoofdpas+post');
   compilePending();

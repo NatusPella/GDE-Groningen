@@ -11,8 +11,8 @@
 //   9-10  shadows: distance 75%, then the shadow map every other frame and one size smaller
 //   11-12 crowd: traffic, walkers and props 80%, then 60% (simload.js; mission, story and player vehicles are never thinned)
 //   13-14 hero LOD: building facade detail and landmark detail distances 80%, then 65%
-//   15-18 EMERGENCY (only while the frame is far over: EMA > EMERGENCY_EMA or tail > EMERGENCY_TAIL; owner decision 19-12, "no freezes,
-//         no dips under 20 fps", ADR 0079 addendum): shadow map every 4th frame, render scale 60%, shadow distance 50%, LOD bias 55%.
+//   15-19 EMERGENCY (bloom off first) (only while the frame is far over: EMA > EMERGENCY_EMA or tail > EMERGENCY_TAIL; owner decision 19-12, "no freezes,
+//         no dips under 20 fps", ADR 0079 addendum): shadow map every 4th frame, render scale 60%, shadow distance 50%, LOD bias 55%, (bloom off comes first, 20-12).
 //         Up to three steps at once, so a weak machine (2x throttle) lands on its floor within half a second. View distance and detail
 //         ring stay out, as before.
 // With a GPU timer, a CPU-bound frame skips the steps that only help the GPU (render scale) and a GPU-bound frame takes them first.
@@ -47,14 +47,16 @@ export const STEPS = [
   { knob: 'density', value: 0.6, gpu: false, cpu: true },
   { knob: 'heroLod', value: 0.8, gpu: true, cpu: true },
   { knob: 'heroLod', value: 0.65, gpu: true, cpu: true },
+  // 15 (first of the emergency steps, 20-12): the bloom (UnrealBloomPass: ~12 of the ~15 renders per frame at 'hoog') off; the grade pass keeps running (postfx3d.js setBloom)
+  { knob: 'bloom', value: 0, gpu: true, cpu: true, emergency: true },
   { knob: 'shadowStep', value: 2, gpu: true, cpu: true, emergency: true },
   { knob: 'scale', value: 0.6, gpu: true, cpu: false, emergency: true },
   { knob: 'shadowDist', value: 0.5, gpu: true, cpu: true, emergency: true },
   { knob: 'lodBias', value: 0.55, gpu: true, cpu: true, emergency: true },
 ];
-export const BASE_KNOBS = Object.freeze({ scale: 1, lodBias: 1, shadowDist: 1, shadowStep: 0, density: 1, heroLod: 1 });
+export const BASE_KNOBS = Object.freeze({ scale: 1, lodBias: 1, shadowDist: 1, shadowStep: 0, density: 1, heroLod: 1, bloom: 1 });
 // the lowest each knob may go (the floors; the view distance and the detail ring are not knobs at all)
-export const FLOORS = Object.freeze({ scale: 0.6, lodBias: 0.55, shadowDist: 0.5, shadowStep: 2, density: 0.6, heroLod: 0.65 });
+export const FLOORS = Object.freeze({ scale: 0.6, lodBias: 0.55, shadowDist: 0.5, shadowStep: 2, density: 0.6, heroLod: 0.65, bloom: 0 });
 
 export function makeGovernor() {
   return {
