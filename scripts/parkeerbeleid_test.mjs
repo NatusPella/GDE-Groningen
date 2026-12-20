@@ -50,13 +50,14 @@ ok(b({ groep: 'betaald', zone: wijk, minuten: PAUZE_MIN }) === 'parkeerNaheffing
 ok(b({ groep: 'betaald', zone: centrum, minuten: PAUZE_MIN, betaaldTot: nu + 30 }) === null, 'betaald tot over een half uur: geen bon');
 ok(b({ groep: 'betaald', zone: centrum, minuten: PAUZE_MIN + 5, betaaldTot: nu - 5 }) === 'parkeerNaheffingHoog', 'betaalde tijd verstreken: bon');
 ok(b({ groep: 'betaald', zone: centrum, minuten: 61, betaaldTot: nu + 600 }) === 'parkeerNaheffingHoog' && b({ groep: 'betaald', zone: centrum, minuten: 59, betaaldTot: nu + 600 }) === null, 'langer dan de maximale duur (1 uur) mag niet, ook niet betaald');
-ok(beoordeel({ groep: 'betaald', zone: centrum, jsDag: W, uur: 7, nu, minuten: 300 }) === null && beoordeel({ groep: 'betaald', zone: centrum, jsDag: 0, uur: 10, nu, minuten: 300 }) === null, 'buiten de betaaltijden (voor negen uur, zondagochtend): gratis');
+ok(beoordeel({ groep: 'betaald', zone: wijk, jsDag: W, uur: 7, nu, minuten: 300 }) === null, 'buiten de betaaltijden (voor negen uur): gratis zonder maximale tijd');
+ok(beoordeel({ groep: 'betaald', zone: centrum, jsDag: W, uur: 7, nu, minuten: 30 }) === null && beoordeel({ groep: 'betaald', zone: centrum, jsDag: W, uur: 7, nu, minuten: 300 }) === 'parkeerBlauw', 'buiten de betaaltijden geldt in een zone met maximale tijd de blauwe zone (parkeerschijf)');
 ok(b({ groep: 'betaald', zone: wijk, minuten: 600 }) === 'parkeerNaheffingLaag' || !betaaldNu(wijk, W, 14), 'wijk met 24 uur maximum: alleen bij niet betalen een bon');
 ok(b({ groep: 'invalide', zone: null, minuten: PAUZE_MIN }) === 'parkeerInvalide' && b({ groep: 'invalide', minuten: 5 }) === null, 'invalideplek zonder pas: een uur, dan een boete');
 ok(b({ groep: 'laden', minuten: LADEN_MAX_MIN - 1 }) === null && b({ groep: 'laden', minuten: LADEN_MAX_MIN }) === 'parkeerLaden', 'laden en lossen: 20 minuten');
 ok(b({ groep: 'vergunning', minuten: PAUZE_MIN }) === 'parkeerVergunning' && b({ groep: 'betaald', zone: vergunning, minuten: PAUZE_MIN }) === 'parkeerVergunning', 'vergunninghouders: boete');
 ok(b({ groep: 'laad', minuten: 999 }) === null && b({ groep: 'taxi', minuten: 5 }) === null && b({ groep: 'betaald', zone: null, minuten: 999 }) === null, 'zonder zone of regel: niets');
-ok(BON_KINDS.length === 11 && BON_KINDS.every((k) => BON_SOORTEN[k][0] > 0 && /[a-z]/.test(BON_SOORTEN[k][1])), 'elke bon heeft een bedrag en een tekst');
+ok(BON_KINDS.length === 12 && BON_KINDS.every((k) => BON_SOORTEN[k][0] > 0 && /[a-z]/.test(BON_SOORTEN[k][1])), 'elke bon heeft een bedrag en een tekst');
 ok(BON_SOORTEN.parkeerNaheffingHoog[0] >= Math.ceil(centrum.cent / 100) && BON_SOORTEN.parkeerNaheffingHoog[0] === Math.ceil((500 + TOESLAG_CENT) / 100), 'naheffing hoog = tarief van een uur plus de toeslag, afgerond', BON_SOORTEN.parkeerNaheffingHoog[0]);
 ok(BON_SOORTEN.parkeerNaheffingLaag[0] === Math.ceil((270 + TOESLAG_CENT) / 100), 'naheffing laag = 2,70 plus de toeslag, afgerond');
 ok(Math.max(...BON_KINDS.map((k) => BON_SOORTEN[k][0])) <= 50, 'boetes blijven laag (hoogstens 50 euro)');

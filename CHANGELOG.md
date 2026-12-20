@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Parkeren: een parkeerwacht in een donkerblauw uniform komt nu te voet aanlopen, schrijft een bon en loopt weer weg, in plaats van dat de boete onzichtbaar valt. Zonder geweld. Staat je auto weer in beweging of kom je op tijd terug, dan loopt hij door zonder bon. De bon wordt van je eigen geld betaald. Nieuw: de blauwe zone (parkeerschijf) buiten de betaaltijden in zones met een maximale parkeertijd, boete 15 euro. Samen spelen: de bon is van de eigenaar van de auto (per speler); de wacht is een figuur in de wereld van wie het spel opende en een gast ziet hem niet. Nog niet in beeld bekeken.
+
 ## [0.71.1] - 2026-12-20
 
 - Geen seconden stilstaan meer bij het laden van verkeersborden: het samenvoegen van Mapillary-borden met de geplande borden ging kwadratisch en kostte 2 tot 3 s in één beeld; nu met een raster. Dit zat al in 0.71.0 en is daar niet verholpen; nog niet in beeld bekeken.

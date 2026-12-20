@@ -6,7 +6,7 @@
 // Wat BENADERD is (de bron geeft het niet als open data; kleine bedragen, bewust laag, geen echte tarieven): de toeslag bij een naheffing
 // en de bedragen van een boete (BENADERD hieronder), en de tarieven van parkeerterreinen, garages en P+R (OSM kent alleen "fee=yes").
 // Samen spelen: de regels zijn voor iedereen gelijk; bon en betaald bedrag zijn per speler (de eigenaar van het voertuig betaalt, #429).
-export const BENADERD = ['toeslag naheffing', 'boete pasplek', 'boete laden en lossen', 'boete vergunninghouders', 'tarief parkeerterrein', 'tarief garage', 'tarief P+R'];
+export const BENADERD = ['toeslag naheffing', 'boete pasplek', 'boete laden en lossen', 'boete vergunninghouders', 'tarief parkeerterrein', 'tarief garage', 'tarief P+R', 'blauwe zone', 'boete blauwe zone'];
 export const TOESLAG_CENT = 1500;       // benaderd: een naheffing is de tariefstap van een uur plus deze toeslag, afgerond op hele euro's
 export const LADEN_MAX_MIN = 20;        // laden en lossen: zo lang mag een auto er staan (spelminuten) voor het een boete wordt
 export const PAUZE_MIN = 60;            // spelminuten voor de bon: gelijk aan BON_NA_S van parkeerbon.js (een spelminuut = een seconde)
@@ -24,6 +24,7 @@ export const BON_SOORTEN = {
   parkeerTerrein9: [9, 'Parkeergarage: uitrijden betaald'],
   parkeerTerrein12: [12, 'Parkeergarage: uitrijden betaald'],
   parkeerTerrein18: [18, 'Parkeergarage: dagtarief bij het uitrijden betaald'],
+  parkeerBlauw: [15, 'Boete van de parkeerwacht: te lang geparkeerd in de blauwe zone, zonder parkeerschijf'],
 };
 export const BON_KINDS = Object.keys(BON_SOORTEN);
 export const TERREIN_STAPPEN = [2, 4, 6, 9, 12, 18];
@@ -51,6 +52,10 @@ export function kostenCent(zone, minuten) {
   } else c = Math.ceil((stap * zone.cent) / 60);
   return zone.dagMax > 0 ? Math.min(c, zone.dagMax) : c;
 }
+
+// Blauwe zone (BENADERD: de gemeentedata kent het niet): een betaalzone met een maximale parkeertijd is buiten de betaaltijden een zone met parkeerschijf.
+// Je mag er gratis staan, hoogstens zo lang als de maximale tijd van de zone; daarna komt de parkeerwacht (soort parkeerBlauw).
+export const blauweZone = (zone) => !!zone && zone.cent > 0 && zone.maxMin > 0 && zone.maxMin < 1440 && !zone.vergunning;
 
 export const maxMinuten = (zone) => (zone && zone.maxMin > 0 ? zone.maxMin : 1440);
 
@@ -106,5 +111,6 @@ export function beoordeel(ctx) {
   const soort = zone.cent >= 450 ? 'parkeerNaheffingHoog' : 'parkeerNaheffingLaag';
   if (betaaldNu(zone, jsDag, uur) && nu >= betaaldTot && minuten >= PAUZE_MIN) return soort;
   if (zone.maxMin > 0 && zone.maxMin < 1440 && minuten > zone.maxMin && betaaldNu(zone, jsDag, uur)) return soort; // te lang, ook als er betaald is
+  if (blauweZone(zone) && !betaaldNu(zone, jsDag, uur) && minuten > zone.maxMin) return 'parkeerBlauw'; // buiten de betaaltijden geldt de parkeerschijf
   return null;
 }
