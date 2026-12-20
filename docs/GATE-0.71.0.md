@@ -6,7 +6,7 @@ Gedraaid op 20-12 met `node scripts/release_gate.mjs --stage=auto --from=v0.70.0
 Bewijs: `.scr/tmp/gde-release/20261220-050125-9695a069/` (rapport.md, per fase de logs). Niet in git.
 
 Let op de omgeving: de wereld stond niet in deze worktree (`game/world` ontbrak); de gate gebruikte
-`GAME_WORLD=C:\Users\abuis\GIT\GDE-Groningen\game\world` (bouw van 13-12). Er was geen CI-bewijs op de SHA, dus static
+`GAME_WORLD=<repo>\game\world` (bouw van 13-12). Er was geen CI-bewijs op de SHA, dus static
 draaide de volledige lokale suite. De wereldrode punten hieronder horen daarbij en zijn niet allemaal onderzocht.
 
 ## Per fase
