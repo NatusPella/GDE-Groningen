@@ -358,23 +358,36 @@ export function buildGebouwdetail(rec, { era = 0, hist = false, archetype = 'hou
   const c = { rec, X, era, hist, archetype, seed, wallHex, roofHex, frame };
   const done = [];
   let cut = 0;
-  for (const n of names) {
+  for (let i = 0; i < names.length; i++) {
+    const n = names[i];
     const before = X.triangleCount;
     PART[n](c);
     if (X.triangleCount > L.cap) {
-      // over the cap: the part is not kept (a fresh builder is cheaper than slicing one), the rest of the list is dropped
-      cut += names.length - done.length;
-      return rebuild(rec, c, done, L, cut);
+      // over the cap: the part is not kept (a fresh builder is cheaper than slicing one); the smaller parts after it still get a
+      // chance (a tall flat whose frames do not fit still gets its stoop and plinth), so a building with detail never ends up bare
+      cut++;
+      const rest = names.slice(i + 1);
+      return rebuild(rec, c, done, L, cut, rest);
     }
     if (X.triangleCount > before) done.push(n);
   }
   const tris = X.triangleCount;
   return { geo: tris ? X.build() : null, tris, parts: done, cut };
 }
-function rebuild(rec, c, done, L, cut) {
+function rebuild(rec, c, done, L, cut, rest = []) {
   const X = new GeoBuilder(2);
   const c2 = { ...c, X };
   for (const n of done) PART[n](c2);
+  const kept = done.slice();
+  for (const n of rest) {
+    // one part at a time on a scratch builder: only what still fits under the cap goes in
+    const Y = new GeoBuilder(2);
+    PART[n]({ ...c, X: Y });
+    if (!Y.triangleCount) continue;
+    if (X.triangleCount + Y.triangleCount > L.cap) { cut++; continue; }
+    PART[n](c2);
+    kept.push(n);
+  }
   const tris = X.triangleCount;
-  return { geo: tris ? X.build() : null, tris, parts: done, cut };
+  return { geo: tris ? X.build() : null, tris, parts: kept, cut };
 }

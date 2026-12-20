@@ -45,3 +45,16 @@ export function contactSheet(cells, { cols = 4, cw = 200, ch = 190 } = {}) {
   });
   return encodePng(W, H, out);
 }
+
+// cijfers op een contactblad (gevel_kleur.mjs, top 5000)
+const DIGITS = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001001001001', 8: '111101111101111', 9: '111101111001111' };
+export function drawNumber(rgb, W, x, y, n, scale, col, bg) {
+  const s = String(n);
+  const bw = s.length * 4 * scale + scale, bh = 6 * scale;
+  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const o = ((y + j) * W + x + i) * 3; rgb[o] = bg[0]; rgb[o + 1] = bg[1]; rgb[o + 2] = bg[2]; }
+  for (let k = 0; k < s.length; k++) {
+    const pat = DIGITS[s[k]];
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (pat[j * 3 + i] === '1')
+      for (let a = 0; a < scale; a++) for (let b = 0; b < scale; b++) { const o = ((y + (scale >> 1) + j * scale + a) * W + x + (scale >> 1) + (k * 4 + i) * scale + b) * 3; rgb[o] = col[0]; rgb[o + 1] = col[1]; rgb[o + 2] = col[2]; }
+  }
+}

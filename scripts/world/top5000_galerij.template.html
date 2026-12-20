@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Top 5000 herkenbare gebouwen: galerij</title>
+<style>
+body{font:14px system-ui,sans-serif;margin:1.2rem;color:#222;background:#fafaf7}
+h1{margin:.2rem 0}h2{margin:1.6rem 0 .4rem;border-bottom:2px solid #ccc}
+nav a{margin-right:.6rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.kaart{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px 8px}
+.kaart[data-f="goed"]{border-color:#3a8a3a;background:#f2fbf2}.kaart[data-f="aanpassen"]{border-color:#c08a1a;background:#fff8e8}.kaart[data-f="weg"]{border-color:#b33;background:#fdf0f0;opacity:.75}
+.kop{display:flex;justify-content:space-between;font-size:12px;color:#555}.kop b{color:#222}
+.beeld{display:flex;gap:6px;align-items:flex-end}
+svg{background:#f4f2ec;border-radius:4px}
+.knop{display:flex;gap:4px;margin-top:4px}.knop button{flex:1;padding:3px;border:1px solid #bbb;border-radius:4px;background:#fff;cursor:pointer}
+.knop button.aan{background:#333;color:#fff}
+textarea{width:100%;box-sizing:border-box;height:2.4em;margin-top:4px;font:12px system-ui}
+#balk{position:sticky;top:0;background:#fafaf7;padding:.4rem 0;z-index:2;border-bottom:1px solid #ddd}
+.label{font-size:11px;color:#666}
+</style></head>
+<body>
+<h1>Top 5000 herkenbare gebouwen: galerij</h1>
+<p>Gegenereerd door <code>scripts/world/top5000_galerij.mjs</code> uit <code>game/data/top5000.json.gz</code> en de gebouwde tegels. Per type tot 60 panden, hoogste score eerst. Links de voetafdruk uit de tegels (noord boven, 1 hok = 10 m), rechts een gevelschema van wat de generator tekent (<code>game/js/top5000.js</code>): wand- en dakkleur, goot en nok uit de 3D BAG, ramen per laag, plint, kroon, banden, speklagen, risaliet, entree en kroning. Het is een schema, geen 3D-beeld: hoe het in het spel staat, beoordeel je in Electron. Zie <a href="TOP5000-GEBOUWEN.md">TOP5000-GEBOUWEN.md</a>. Je oordeel blijft in deze browser bewaard; <b>Kopieer mijn feedback</b> zet alles op het klembord.</p>
+<div id="balk"><button id="kopieer">Kopieer mijn feedback</button> <span id="telling"></span> <span id="melding"></span><br><nav id="nav"></nav></div>
+<div id="inhoud"></div>
+<script>
+const DATA = /*DATA*/null;
+const KEY = 'top5000-galerij-feedback';
+let FB = {};
+try { FB = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { FB = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(FB)); } catch (e) { /* geen opslag */ } telling(); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TONE = { steen: '#cdc8bd', donker: '#5a5d60', licht: '#e3ddd0', metaal: '#8c9196', beton: '#9a978f', baksteen: '#8f4634' };
+const shade = (h, f) => { const n = parseInt(h.slice(1), 16); const c = (v) => Math.max(0, Math.min(255, Math.round(v * f))); return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => c(v).toString(16).padStart(2, '0')).join(''); };
+
+function plan(e) {
+  const S = 120, P = e.pts; let m = 0;
+  for (const p of P) m = Math.max(m, Math.abs(p[0]), Math.abs(p[1]));
+  const k = (S / 2 - 6) / Math.max(m, 5);
+  let grid = '';
+  for (let g = -200; g <= 200; g += 10) { const v = S / 2 + g * k; if (v > 0 && v < S) grid += `<line x1="${v}" y1="0" x2="${v}" y2="${S}" stroke="#e2dfd6"/><line x1="0" y1="${v}" x2="${S}" y2="${v}" stroke="#e2dfd6"/>`; }
+  const pts = P.map((p) => `${(S / 2 + p[0] * k).toFixed(1)},${(S / 2 + p[1] * k).toFixed(1)}`).join(' ');
+  return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${grid}<polygon points="${pts}" fill="${e.wand}" fill-opacity=".55" stroke="#333" stroke-width="1"/></svg>`;
+}
+
+// het gevelschema: de langste zijde als vooraanzicht
+function gevel(e) {
+  const sp = DATA.specs[e.v] || {}, W = 200, H = 150, pad = 8;
+  const pitched = sp.dak !== 'flat' && e.nok > e.goot + 0.5;
+  const wallH = e.goot > 2 ? (pitched ? e.goot : e.nok) : 9, top = Math.max(e.nok, wallH), towerH = Math.max(top, e.hmax || 0);
+  const L = Math.max(4, e.gevel), k = Math.min((W - 2 * pad) / L, (H - 2 * pad) / Math.max(towerH, 4));
+  const X = (x) => pad + (W - 2 * pad - L * k) / 2 + x * k, Y = (y) => H - pad - y * k;
+  const r = (x0, y0, x1, y1, f, extra = '') => `<rect x="${X(x0).toFixed(1)}" y="${Y(y1).toFixed(1)}" width="${((x1 - x0) * k).toFixed(1)}" height="${((y1 - y0) * k).toFixed(1)}" fill="${f}" ${extra}/>`;
+  const poly = (pts, f) => `<polygon points="${pts.map(([x, y]) => X(x).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ')}" fill="${f}" stroke="#0004" stroke-width=".6"/>`;
+  let s = `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#777"/>`;
+  // dak
+  if (pitched) {
+    const hip = sp.dak === 'hip' || sp.dak === 'mansard', inset = hip ? Math.min(L * 0.3, (e.nok - e.goot) * 1.2) : 0;
+    s += poly([[0, wallH], [L, wallH], [L - inset, e.nok], [inset, e.nok]], e.dak);
+  }
+  // dakkapellen (top5000.js dakkapellen): een kast met een raam op het dakvlak
+  if (pitched && sp.dakkapel && e.nok - e.goot >= 2.6) {
+    const H2 = e.nok - e.goot, nD = Math.max(1, Math.min(4, Math.floor((L - 2) / 4.5))), dw = Math.min(1.8, ((L - 2) / nD) * 0.55), yf = e.goot + H2 * 0.38, dh = Math.min(1.6, H2 * 0.47 - 0.15);
+    if (dh >= 0.9) for (let i = 0; i < nD; i++) { const a = 1 + ((i + 0.5) * (L - 2)) / nD; s += r(a - dw / 2, yf, a + dw / 2, yf + dh, e.kozijn || TONE.licht, 'stroke="#0006" stroke-width=".5"') + r(a - dw / 2 + 0.2, yf + 0.15, a + dw / 2 - 0.2, yf + dh - 0.15, '#7f8f99') + r(a - dw / 2 - 0.12, yf + dh, a + dw / 2 + 0.12, yf + dh + 0.12, '#5f6a70'); }
+  }
+  s += r(0, 0, L, wallH, e.wand, 'stroke="#0005" stroke-width=".6"');
+  const floors = sp.hal ? 1 : Math.max(1, e.lv || Math.round(wallH / 3.1)), fh = wallH / floors;
+  const bay = sp.rhythm ? sp.rhythm.bay : 3, ww = sp.rhythm ? sp.rhythm.w : 1.2, hr = sp.rhythm ? sp.rhythm.hRatio : 0.55;
+  const n = Math.max(1, Math.floor(L / bay)), bw = L / n;
+  const plint = sp.plint ? Math.min(sp.plint.h, wallH * 0.3) : 0, kroon = sp.kroon ? sp.kroon.h : 0;
+  const frame = e.kozijn || '#3a3c3e';
+  // speklagen en banden onder de ramen
+  if (e.spek) for (let y = plint + 0.5; y < wallH - kroon - 0.3; y += 0.75) s += r(0, y, L, y + 0.14, TONE.steen);
+  if (sp.banden) { const ys = floors >= 2 ? Array.from({ length: floors - 1 }, (_, i) => (i + 1) * fh) : sp.hal && wallH > 4.5 ? [wallH / 3, (2 * wallH) / 3] : []; for (const y of ys) s += r(0, y - 0.07, L, y + 0.08, shade(e.wand, 1.3)); }
+  // ramen
+  for (let f = 0; f < floors; f++) {
+    const wh = Math.min(fh * hr, fh - 0.6), y0 = f * fh + Math.max(plint + 0.2, (fh - wh) * 0.55);
+    for (let i = 0; i < n; i++) {
+      const c = (i + 0.5) * bw, w = Math.min(ww, bw * 0.8);
+      if (y0 + wh > wallH - kroon) continue;
+      s += r(c - w / 2, y0, c + w / 2, y0 + wh, '#7f8f99', `stroke="${frame}" stroke-width="${Math.max(0.8, 0.12 * k).toFixed(1)}"`);
+      if (sp.omlijsting === 'boog') s += `<path d="M${X(c - w / 2).toFixed(1)},${Y(y0 + wh).toFixed(1)} Q${X(c).toFixed(1)},${Y(y0 + wh + w * 0.45).toFixed(1)} ${X(c + w / 2).toFixed(1)},${Y(y0 + wh).toFixed(1)}" fill="none" stroke="${shade(e.wand, 0.75)}" stroke-width="${Math.max(1, 0.2 * k).toFixed(1)}"/>`;
+      else if (sp.omlijsting === 'klassiek') s += r(c - w / 2 - 0.15, y0 + wh, c + w / 2 + 0.15, y0 + wh + 0.25, TONE.licht);
+    }
+  }
+  if (sp.lisenen) for (let i = 0; i <= n; i += sp.lisenen.every || 1) { const c = Math.max(sp.lisenen.w / 2, Math.min(L - sp.lisenen.w / 2, i * bw)); s += r(c - sp.lisenen.w / 2, plint, c + sp.lisenen.w / 2, wallH - kroon, sp.lisenen.tone === 'wand' ? shade(e.wand, 0.85) : TONE[sp.lisenen.tone] || TONE.steen); }
+  if (plint) s += r(-0.1, 0, L + 0.1, plint, TONE[sp.plint.tone] || TONE.steen);
+  if (kroon) s += r(-0.2, wallH - kroon, L + 0.2, wallH, TONE[sp.kroon.tone] || shade(e.wand, 0.85));
+  // gevelvlak
+  if (sp.gevelvlak === 'galerij' || sp.gevelvlak === 'balkon') for (let f = 1; f < floors; f++) s += sp.gevelvlak === 'galerij' ? r(0, f * fh, L, f * fh + 0.25, TONE.beton) : Array.from({ length: n }, (_, i) => r((i + 0.5) * bw - 1, f * fh, (i + 0.5) * bw + 1, f * fh + 1, TONE.metaal)).join('');
+  if (sp.gevelvlak === 'erker') s += r(L * 0.2, fh, L * 0.4, fh * Math.min(floors, 2.6), shade(e.wand, 0.92), 'stroke="#0005"');
+  if (sp.gevelvlak === 'lamellen') for (let x = 0.9; x < L; x += 0.9) s += r(x - 0.04, fh * 0.3, x + 0.04, wallH - 0.4, TONE.metaal);
+  // risaliet en zijn bekroning
+  if (sp.risaliet) {
+    const rw = L * sp.risaliet.w, a = (L - rw) / 2, b = a + rw, rt = wallH + (sp.risaliet.crown === 'plat' ? 0.3 : 0);
+    s += r(a, 0, b, rt, shade(e.wand, 0.95), 'stroke="#0005" stroke-width=".6"');
+    const cr = sp.risaliet.crown, h = sp.risaliet.rise;
+    if (cr === 'fronton') s += poly([[a, rt], [b, rt], [(a + b) / 2, rt + h * 0.6]], TONE.licht);
+    else if (cr === 'topgevel') s += poly([[a, rt], [b, rt], [(a + b) / 2, rt + h]], shade(e.wand, 0.95));
+    else if (cr === 'trap') { const st = 4; for (let i = 0; i < st; i++) { const f0 = (i / st) * 0.5; s += r(a + rw * f0, rt + (i * h) / st, b - rw * f0, rt + ((i + 1) * h) / st, shade(e.wand, 0.95)); } }
+    else if (cr === 'attiek') s += r(a, rt, b, rt + h * 0.4, TONE.licht);
+  }
+  // entree
+  if (sp.entree) { const w = Math.min(sp.entree.w, L * 0.5), c = L / 2; s += r(c - w / 2, 0, c + w / 2, Math.min(3, wallH * 0.6), shade(e.wand, 0.6)); if (sp.entree.kind === 'luifel' || sp.entree.kind === 'kap') s += r(c - w / 2 - 0.3, Math.min(3, wallH * 0.6), c + w / 2 + 0.3, Math.min(3, wallH * 0.6) + 0.3, TONE.metaal); }
+  // kroning
+  if (sp.kroning) {
+    const kk = sp.kroning, w = Math.max(1.2, L * kk.size * 0.5), c = kk.pos === 'hoek' ? w / 2 + 0.5 : kk.pos === 'voor' ? L * 0.25 : L / 2;
+    if (kk.kind === 'toren' && towerH - top >= 4) { s += r(c - w / 2, 0, c + w / 2, towerH * 0.72, shade(e.wand, 0.9), 'stroke="#0005"'); s += poly([[c - w / 2, towerH * 0.72], [c + w / 2, towerH * 0.72], [c, towerH]], '#3e4449'); }
+    else if (kk.kind === 'schoorsteen') s += r(c - 0.6, 0, c + 0.6, Math.max(top + 4, towerH), shade(e.wand, 0.85));
+    else if (kk.kind === 'koepel') s += `<path d="M${X(c - w / 2)},${Y(top)} A${(w / 2) * k},${(w / 2) * k} 0 0 1 ${X(c + w / 2)},${Y(top)} Z" fill="#5f8a7a"/>`;
+    else if (kk.kind === 'kap') s += poly([[c - w, top], [c + w, top], [c, top + w * 0.9]], '#3e4449');
+    else s += r(c - w / 4, top, c + w / 4, top + Math.max(1.2, w * 0.6), kk.kind === 'lantaarn' ? '#7f8f99' : '#5f6a70') + (kk.kind === 'dakruiter' ? poly([[c - w / 4, top + Math.max(1.2, w * 0.6)], [c + w / 4, top + Math.max(1.2, w * 0.6)], [c, top + Math.max(1.2, w * 0.6) + w * 0.6]], '#3e4449') : '');
+  }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+
+function card(e) {
+  const f = FB[e.id] || {};
+  return `<div class="kaart" data-id="${e.id}" data-f="${f.oordeel || ''}">
+  <div class="kop"><span><b>#${e.r + 1}</b> ${esc(e.v)}</span><span>score ${e.s} · ${e.jaar || '?'} · goot ${e.goot} m · nok ${e.nok} m${e.kleur ? ' · gemeten kleur' : ''}</span></div>
+  <div class="beeld">${plan(e)}${gevel(e)}</div>
+  <div class="label">pand ${esc(e.id)} · gevel ${e.gevel} m · ${e.kozijn ? 'witte kozijnen' : 'kozijn van het profiel'}${e.spek ? ' · speklagen' : ''}</div>
+  <div class="knop">${['goed', 'aanpassen', 'weg'].map((o) => `<button data-o="${o}" class="${f.oordeel === o ? 'aan' : ''}">${o === 'goed' ? 'Goed' : o === 'aanpassen' ? 'Aanpassen' : 'Weg'}</button>`).join('')}</div>
+  <textarea placeholder="Wat moet anders? (optioneel)">${esc(f.tekst || '')}</textarea></div>`;
+}
+
+function telling() {
+  const v = Object.values(FB).filter((f) => f.oordeel || f.tekst);
+  document.getElementById('telling').textContent = `${v.length} beoordeeld (${v.filter((f) => f.oordeel === 'goed').length} goed, ${v.filter((f) => f.oordeel === 'aanpassen').length} aanpassen, ${v.filter((f) => f.oordeel === 'weg').length} weg)`;
+}
+
+const inhoud = document.getElementById('inhoud'), nav = document.getElementById('nav');
+for (const t of DATA.types) {
+  const items = DATA.items[t] || [];
+  if (!items.length) continue;
+  nav.insertAdjacentHTML('beforeend', `<a href="#t-${t}">${esc(t)} (${items.length})</a>`);
+  inhoud.insertAdjacentHTML('beforeend', `<h2 id="t-${t}">${esc(DATA.names[t] || t)} <small>(${items.length})</small></h2><div class="grid">${items.map(card).join('')}</div>`);
+}
+inhoud.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-o]'); if (!b) return;
+  const k = b.closest('.kaart'), id = k.dataset.id, f = FB[id] || (FB[id] = {});
+  f.oordeel = f.oordeel === b.dataset.o ? '' : b.dataset.o;
+  k.dataset.f = f.oordeel;
+  k.querySelectorAll('button[data-o]').forEach((x) => x.classList.toggle('aan', x.dataset.o === f.oordeel));
+  save();
+});
+inhoud.addEventListener('input', (ev) => {
+  if (ev.target.tagName !== 'TEXTAREA') return;
+  const id = ev.target.closest('.kaart').dataset.id; (FB[id] || (FB[id] = {})).tekst = ev.target.value; save();
+});
+document.getElementById('kopieer').addEventListener('click', async () => {
+  const all = {}; for (const t of DATA.types) for (const e of DATA.items[t] || []) all[e.id] = e;
+  const lines = ['Feedback top 5000 (pand, type, variant, oordeel, tekst)'];
+  for (const [id, f] of Object.entries(FB)) { if (!f.oordeel && !f.tekst) continue; const e = all[id] || {}; lines.push(`${id}\t${e.type || ''}\t${e.v || ''}\t${f.oordeel || '-'}\t${(f.tekst || '').replace(/\s+/g, ' ')}`); }
+  const text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); document.getElementById('melding').textContent = 'Gekopieerd.'; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); document.getElementById('melding').textContent = 'Gekopieerd.'; }
+});
+telling();
+</script>
+</body></html>
