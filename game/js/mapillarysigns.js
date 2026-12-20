@@ -89,10 +89,21 @@ export function mergeSigns(planned, index, { r = MATCH_M, add = true, addIds = n
   }
   let added = 0;
   if (add) {
+    // render-stall: `planned.some(...)` per echt bord was kwadratisch (2 tot 3 s in een beeld op de echte kaart); een raster van r m houdt het bij de buren
+    const cs = Math.max(r, 1), pk = (cx, cy) => cx * 100003 + cy, pg = new Map();
+    for (const p of planned) { const k = pk(Math.floor(p.x / cs), Math.floor(p.y / cs)); const g = pg.get(k); if (g) g.push(p); else pg.set(k, [p]); }
+    const plannedNear = (it) => {
+      const cx = Math.floor(it.x / cs), cy = Math.floor(it.y / cs);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const g = pg.get(pk(cx + dx, cy + dy));
+        if (g) for (const p of g) if (sameKind(p.id, it.id) && Math.hypot(p.x - it.x, p.y - it.y) <= r) return true;
+      }
+      return false;
+    };
     for (const it of index.items) {
       if (used.has(it)) continue;
       if (addIds && !addIds.has(it.id)) continue;
-      if (planned.some((p) => sameKind(p.id, it.id) && Math.hypot(p.x - it.x, p.y - it.y) <= r)) continue;
+      if (plannedNear(it)) continue;
       if (blocked && blocked(it.x, it.y)) continue;
       signs.push({ id: it.id, x: it.x, y: it.y, a: it.a === null ? 0 : it.a, clear: 2.2, real: true, extra: true });
       added++;

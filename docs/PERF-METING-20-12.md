@@ -132,3 +132,27 @@ De hapering-log kreeg meer namen (`slowNote` in `scene3d.js`, `tegelstap <fase>`
 - **`hud` (165 tot 626 ms in een enkel beeld op a7)** en `mapfollow` (178 ms op foot) zijn niet aangeraakt; `interieur: figuur bouwen` (tot 164 ms op foot in de basisrun)
   idem.
 - Geen pop-in-meting en geen zwak profiel gedraaid; wat de speler ziet is nog niet bekeken. De runs zijn enkele metingen, geen herhaling.
+
+## Ronde 3: render-stall (v077-p-render-stall)
+
+Meting als ronde 2 (`norm30.mjs --regelaar --profielen=referentie --zonder-popin`, een run per route, `--config` met alleen a7 of spoor; verse JS met de wereld van `game/world`).
+Machine drukker dan in ronde 2 (p50 84 tot 117 ms); een run per route, lees kleine verschillen niet als effect.
+
+**De stilstaande hoofdpas is niet teruggekomen.** Nieuw in `scene3d.js`: een beeld waarin `postfx.render()` 120 ms of meer duurt, schrijft
+`hoofdpas geo+N tex+N prog+N schaduw=0|1 calls tri geoTot texTot q` in de hapering-log (nieuwe geometrieen, texturen en programma's in dat beeld,
+of de schaduwpas liep). In vier runs (a7 twee keer, spoor twee keer) kwam er één hoofdpas-vermelding boven de drempel: 127 ms met geo+6, tex+1,
+prog+0, schaduwpas uit, wachtrij leeg. Dus geen bewijs voor shaders of een schaduwreallocatie; de uitschieters van 600 tot 1600 ms zijn niet
+gereproduceerd en de oorzaak blijft **niet bewezen**. Wel is de tool er: bij de volgende run met de stall staat de samenhang in de log.
+
+**Wat de runs wel lieten zien: een veel grotere stilstand, niet in GL maar in `3d:roads:meubilair`.** In a7 en spoor stonden 2 tot 3 beelden van 2,3 tot
+3,1 s ("straatmeubilair: borden 2259 ms") direct nadat de bordenplaatsing klaar was. Oorzaak: `mergeSigns` (`mapillarysigns.js`) deed per echt bord
+(14.338) een `planned.some(...)` over alle 16.861 beoogde borden (kwadratisch, in één beeld). Nu een raster van r m (alleen de buurcellen), zelfde
+uitkomst (`mapillary_borden_test` 53/53, `mapillary_modules_test` 15/15). `signs3d.js` noteert het samenvoegen nu als `borden: samenvoegen`.
+
+| route | voor: p50 / p99 / max (ms), > 100 ms | na: p50 / p99 / max (ms), > 100 ms |
+|---|---|---|
+| a7 | 99,9 / 266,7 / 3117, 192 | 83,5 / 283,2 / 567, 216 |
+| spoor | 116,6 / 333,3 / 3000, 186 | 116,6 / 250,0 / 383, 202 |
+
+Max gaat van 3 s naar 0,4 tot 0,6 s; het aantal beelden > 100 ms blijft hoog (de machine staat op p50 84 tot 117 ms; de norm is niet gehaald). Samenvoegen kost nog 87 ms in
+één beeld (nog niet in plakken). Overige uitschieters nu: `3d:vehicles` 105 tot 150 ms, `systems` 155 tot 190 ms, `populate-pre` 412 ms, `traffic` 149 ms. Niet in beeld bekeken.

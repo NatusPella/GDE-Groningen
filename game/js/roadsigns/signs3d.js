@@ -121,9 +121,11 @@ export function updateRoadSigns3D(px, py) {
     } while (!r.done && performance.now() - now < JOB_MS);
     if (r.done) {
       job = null;
+      const tFin = performance.now();
       const planned = realIndex ? mergeSigns(r.value, realIndex, { blocked: (x, y) => onCarriageway(map, x, y) }).signs : r.value;
       const rr = signRecords(planned);
       rec = rr; view = new DataView(rr.buf); lastX = Infinity;
+      hitchlog.note(`borden: samenvoegen ${planned.length} (${realIndex ? realIndex.n : 0} echt)`, performance.now() - tFin);
     }
   }
   if (!rec || Math.hypot(px - lastX, py - lastY) < MOVE) return;

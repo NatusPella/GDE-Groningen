@@ -3904,7 +3904,10 @@ export function update3D(dt, world) {
   const drawNow = coveredDrawDue({ covered: !perfOff('laadbeeld') && loadScreenOpaque(), sinceDrawMs: performance.now() - lastDrawAt });
   if (drawNow) {
     lastDrawAt = performance.now();
+    const tRender = performance.now(), ri = renderer.info, m0 = ri.memory.geometries, x0 = ri.memory.textures, p0 = ri.programs ? ri.programs.length : 0, sh = renderer.shadowMap.autoUpdate;
     try { postfx.setBloom(bloomOn()); postfx.render(); } finally { restoreCulledActors(); }
+    // #render-stall: een beeld waarin de hoofdpas stilstaat: noteer wat er in dat beeld nieuw bij kwam (geometrieen, texturen, programma's, schaduwpas)
+    { const dr = performance.now() - tRender; if (dr >= 120) hitchlog.note(`hoofdpas geo+${ri.memory.geometries - m0} tex+${ri.memory.textures - x0} prog+${(ri.programs ? ri.programs.length : 0) - p0} schaduw=${sh ? 1 : 0} calls=${ri.render.calls} tri=${ri.render.triangles} geoTot=${ri.memory.geometries} texTot=${ri.memory.textures} q=${compileQueue.size}`, dr); }
   } else { restoreCulledActors(); coveredSkips++; }
   probe.mark('3d:render:hoofdpas+post');
   compilePending();
