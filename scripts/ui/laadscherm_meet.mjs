@@ -86,8 +86,16 @@ function pagina(s, base) {
 
 // Eén headless browser (eigen kindproces, eigen profiel) met het DevTools-protocol over een WebSocket: het viewport staat exact op w x h
 // (Emulation.setDeviceMetricsOverride; --window-size zou de vensterrand meerekenen). Sluiten doet close(): Browser.close, en anders de PID van dit kindproces.
+// Een koude start op een trage (Windows-)runner kan langer duren dan één poging: tot 3 pogingen met elk een eigen profiel; alleen "geen DevTools-poort" wordt herhaald.
 export async function openBrowser() {
   if (!BROWSER) return null;
+  let laatste = null;
+  for (let poging = 1; poging <= 3; poging++) {
+    try { return await openBrowserEenmaal(); } catch (e) { laatste = e; if (!/DevTools-poort/.test(String(e && e.message))) throw e; }
+  }
+  throw laatste;
+}
+async function openBrowserEenmaal() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'laadmeet-'));
   const kind = spawn(BROWSER, ['--headless=new', '--disable-gpu', '--no-sandbox', '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=1',
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${path.join(dir, 'profiel')}`, 'about:blank'],
@@ -105,7 +113,7 @@ export async function openBrowser() {
   try {
     const poort = path.join(dir, 'profiel', 'DevToolsActivePort');
     let regels = null;
-    for (let i = 0; i < 100 && !regels; i++) { try { regels = fs.readFileSync(poort, 'utf8').split(String.fromCharCode(10)).map((x) => x.trim()); } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 300 && !regels && kind.exitCode === null; i++) { try { regels = fs.readFileSync(poort, 'utf8').split(String.fromCharCode(10)).map((x) => x.trim()); } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
     if (!regels) throw new Error('de browser meldt geen DevTools-poort');
     ws = new WebSocket(`ws://127.0.0.1:${regels[0]}${regels[1]}`);
     await new Promise((ok, fout) => { ws.onopen = ok; ws.onerror = () => fout(new Error('WebSocket')); setTimeout(() => fout(new Error('WebSocket time-out')), 10000); });
