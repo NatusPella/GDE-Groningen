@@ -21,7 +21,7 @@ import { wgsToWorld } from './rdnew.js';
 import { pointInPolygon, polygonBounds, nearestOnRoadList } from './util.js';
 import { waterPolyIn } from './waterlevels.js';
 import { hash2 as hash } from './rng.js';
-import { placeSignItems, entryOf } from './placesigns.js';
+import { placeSignItemsSteps, entryOf } from './placesigns.js';
 import { segDistD, buildingAt } from './tileplace.js';
 import { hedgeLines } from './tilegreenery.js';
 import { edgeCollider, edgeHeight } from './edgeclasses.js';
@@ -556,7 +556,7 @@ export function* furnitureForTileSteps({ x0, y0, size = 1000, roads = [], mapped
     const cx = x0 + size / 2, cy = y0 + size / 2;
     const boardsReach = size * 0.75 + 400;
     const boardTowns = opts.towns.filter((t) => Math.hypot(t.x - cx, t.y - cy) < entryOf(t) + boardsReach);
-    for (const it of placeSignItems({ roads, towns: opts.towns, boardTowns, inTile, blocked, tile: { x0, y0, size } })) add(it);
+    for (const it of yield* placeSignItemsSteps({ roads, towns: opts.towns, boardTowns, inTile, blocked, tile: { x0, y0, size } })) add(it);
   }
   yield;
   items.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
