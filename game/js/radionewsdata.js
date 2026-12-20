@@ -218,7 +218,7 @@ const JONG = [
   ['stad', 'De studenten van Stad hebben een eigen festival met drie podia en één echte kroket. Hij wordt verdeeld, maar eerlijk.'],
   ['stad', 'Aan de Diepenring is een nieuw koffiebarretje open. Het heeft zeven soorten koffie en één stoel, die je moet delen.'],
   ['sport', 'Sport! VV Paddepoel won met vier drie. De spits maakte twee goals en een grote, rare sprong die niet telde.'],
-  ['sport', 'Op Kardinge was het gisteren feest. Honderd kinderen op het strand, vijftig schepjes, en één slimme meeuw met een ijsje.'],
+  ['sport', 'Op Kardinge was het gisteren feest. Honderd studenten op het strand, vijftig schepjes, en één slimme meeuw met een ijsje.'],
   ['sport', 'De streetbasketbalcompetitie is begonnen. De ballen stuiteren, de schoenen piepen en de drankjes zijn koud.'],
   ['sport', 'Een vlogger uit Stad probeert alle bruggen over de Diepenring te springen. Het lukt hem tot nu toe bij vier.'],
   ['sport', 'De nieuwe padelbaan bij de Zernike is vol. Wie nog wil spelen, moet eerst een leuke bijnaam bedenken.'],

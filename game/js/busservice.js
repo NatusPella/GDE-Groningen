@@ -52,7 +52,7 @@ export function drukteFactor(hour) {
   const h = Number.isFinite(hour) ? ((hour % 24) + 24) % 24 : 14;
   if (h < 5) return 0.3;
   if (h < 6.5) return 0.6;
-  if (h < 9) return 1.6;       // ochtendspits: scholieren en forenzen
+  if (h < 9) return 1.6;       // ochtendspits: studenten en forenzen
   if (h < 15) return 1;
   if (h < 18.5) return 1.5;    // middagspits
   if (h < 23) return 0.7;

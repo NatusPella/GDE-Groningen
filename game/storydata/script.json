@@ -21093,7 +21093,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Alleen Lieke, mijn nichtje. Ze is tien en ziet alles.",
+     "text": "Alleen Lieke, mijn nichtje. Ze is negentien en ziet alles.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -23537,7 +23537,7 @@
    "step": "M25",
    "kind": "key",
    "regie": [
-    "donderdagnacht, laat. Er wordt gebeld. In Oma's keuken staan Tessa's moeder, haar vader met een mand eieren en een meisje van tien in een gele regenjas. Naamkaart: ANNEKE. Naamkaart: LIEKE. Tessa's vader zegt niets en kijkt naar de pan. Oma en Mem zitten aan tafel met een bord proefeierballen.",
+    "donderdagnacht, laat. Er wordt gebeld. In Oma's keuken staan Tessa's moeder, haar vader met een mand eieren en een studente in een gele regenjas. Naamkaart: ANNEKE. Naamkaart: LIEKE. Tessa's vader zegt niets en kijkt naar de pan. Oma en Mem zitten aan tafel met een bord proefeierballen.",
     "Tessa's vader pakt zwijgend een eierbal, kauwt en knikt langzaam. In zijn streek is dat het hoogste compliment."
    ],
    "lines": [
@@ -25109,7 +25109,7 @@
    "step": "M26",
    "kind": "key",
    "regie": [
-    "later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, kinderen met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haar scooter met haar breiwerk: een lange sjaal in blauw en wit.",
+    "later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, studenten met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haar scooter met haar breiwerk: een lange sjaal in blauw en wit.",
     "Geesje hangt de sjaal over het luik van de snackwagen. Edzo toetert één keer, kort, voor de sfeer."
    ],
    "lines": [
@@ -25205,14 +25205,14 @@
    "step": "M26",
    "kind": "key",
    "regie": [
-    "bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie kinderen die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een rondje.",
+    "bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie studenten die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een rondje.",
     "de duiven landen een voor een op het dak van de snackwagen, in een rij, als klanten. Tammo telt ze en zegt eerst niks."
    ],
    "lines": [
     {
      "speaker": "Tinus",
      "key": "tinus",
-     "text": "De trekker staat weer. De kinderen willen er niet meer af.",
+     "text": "De trekker staat weer. De studenten willen er niet meer af.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -25784,7 +25784,7 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Het jongetje van het bankje stond er ook. Hij deelde zijn snack met een duif.",
+     "text": "De jongeman van het bankje stond er ook. Hij deelde zijn snack met een duif.",
      "tag": "NIEUW",
      "channel": "radio",
      "textOnly": false,
@@ -26662,7 +26662,7 @@
    "step": "M27",
    "kind": "key",
    "regie": [
-    "in een la, onder een stapel bonnetjes, een zwart-witfoto: twee tieners op een fiets voor een klein station."
+    "in een la, onder een stapel bonnetjes, een zwart-witfoto: twee jonge vrouwen op een fiets voor een klein station."
    ],
    "lines": [
     {
@@ -26686,7 +26686,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Willemien. Een foto. Twee tieners op een fiets, voor het station.",
+     "text": "Willemien. Een foto. Twee jonge vrouwen op een fiets, voor het station.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -27104,7 +27104,7 @@
    "kind": "key",
    "gameplay": "loop rond; vier mensen hebben elk één zin en niemand praat over de schade.",
    "regie": [
-    "avond, lampjes boven het erf, tafels, een barbecue, kinderen. Rikus draait vanaf zijn busje met de antenne. Gameplay: loop rond; vier mensen hebben elk één zin en niemand praat over de schade.",
+    "avond, lampjes boven het erf, tafels, een barbecue, studenten. Rikus draait vanaf zijn busje met de antenne. Gameplay: loop rond; vier mensen hebben elk één zin en niemand praat over de schade.",
     "ze steekt haar hand uit. Hij kijkt ernaar, naar de lampjes en naar het erf.",
     "ze dansen tussen de tafels. Tessa legt haar hoofd even tegen zijn schouder. Niemand zegt er iets van."
    ],
@@ -38937,21 +38937,21 @@
   },
   {
    "id": "h7x-schoolrit",
-   "title": "De zomerschool",
+   "title": "De zomercursus",
    "act": 2,
    "region": "Westerkwartier, het busstation",
    "vehicle": "bus",
    "step": "h7x-schoolrit",
    "kind": "key",
-   "gameplay": "drie ritten met de schoolbus.",
+   "gameplay": "drie ritten met de studentenbus.",
    "regie": [
-    "middag. Annemarie staat met kinderen en rugzakken bij de bus. Het is een zomerschool: kleurige tassen, rode zonnehoedjes, een juf met een megafoon. Gameplay: drie ritten met de schoolbus."
+    "middag. Annemarie staat met studenten en rugzakken bij de bus. Het is een zomercursus: kleurige tassen, rode zonnehoedjes, een docent met een megafoon. Gameplay: drie ritten met de studentenbus."
    ],
    "lines": [
     {
      "speaker": "Annemarie",
      "key": "annemarie",
-     "text": "Drie ritten met de zomerschool. Alle kinderen mee, geen kind kwijt.",
+     "text": "Drie ritten met de zomercursus. Alle studenten mee, niemand kwijt.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -39017,20 +39017,20 @@
   },
   {
    "id": "h7x-schoolrit.2",
-   "title": "De zomerschool: afrekening",
+   "title": "De zomercursus: afrekening",
    "act": 2,
    "region": "Westerkwartier, het busstation",
    "vehicle": "bus",
    "step": "h7x-schoolrit",
    "kind": "key",
    "regie": [
-    "de bus leegt zich. Een juf telt de kinderen, Annemarie telt de rugzakken."
+    "de bus leegt zich. Een docent telt de studenten, Annemarie telt de rugzakken."
    ],
    "lines": [
     {
      "speaker": "Annemarie",
      "key": "annemarie",
-     "text": "Achtentwintig kinderen, achtentwintig rugzakken. Eén zonnehoed te veel.",
+     "text": "Achtentwintig studenten, achtentwintig rugzakken. Eén zonnehoed te veel.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -43299,8 +43299,8 @@
    "step": "h7w-carnaval",
    "kind": "key",
    "regie": [
-    "middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Kinderen in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen in een rode cape met een steek en een zonnebril.",
-    "Gosse geeft Tessa een grote kartonnen sleutel. Ze houdt hem omhoog. Het plein juicht, de kinderen gooien confetti en een hond blaft mee.",
+    "middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Studenten in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen in een rode cape met een steek en een zonnebril.",
+    "Gosse geeft Tessa een grote kartonnen sleutel. Ze houdt hem omhoog. Het plein juicht, de studenten gooien confetti en een hond blaft mee.",
     "Tessa kijkt opzij naar Tammo. Tammo kijkt heel streng naar een kind met confetti."
    ],
    "lines": [

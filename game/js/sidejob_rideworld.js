@@ -5,7 +5,7 @@
 //   taxinacht  a customer at the kerb who waves, gets in, and steps out at the destination
 //   balenrit   a bale wagon behind the tractor with ten round bales; a bale that slides off lies on the road; the drop is a farm
 //   berging    a stranded car (flat tyre) at the kerb; once hooked it hangs behind the tow truck to the garage
-//   schoolrit  children wait at each stop, walk to the bus door and get in; at the school they get out and walk to the door
+//   schoolrit  students wait at each stop, walk to the bus door and get in; at the campus they get out and walk to the door
 //   melkrit    the stops are farmsteads with milk churns at the gate (they go into the tank), the end is a dairy or a yard
 // Each ride has hooks for sidejob_bijbaan.js: doelen (where the stops are), ronde (set up the round), gebeurtenis (an event of the
 // rules), tik (every frame) and rekwisieten (what a guest of Samen spelen sees: coopbronnen.js -> coopextra.js -> coopextra3d.js).
@@ -237,7 +237,7 @@ const schoolrit = {
     for (let k = 0; k < n; k++) {
       if (k === n - 1) {
         const school = nearestOfType(c.world.map, SCHOOL_TYPES, { x, y }, 1600, 200);
-        if (school) { uit.push({ x: school.x, y: school.y, school: school.gebouw, label: 'Naar de school' }); break; }
+        if (school) { uit.push({ x: school.x, y: school.y, school: school.gebouw, label: 'Naar de campus' }); break; }
       }
       const p = straat(c, x, y, true);
       uit.push(p);

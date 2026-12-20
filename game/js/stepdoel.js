@@ -149,7 +149,7 @@ export const STEP_DOEL = Object.freeze({
   'h14y-brug': 'Ga naar de brug aan het Damsterdiep',
   'h14y-melk': 'Haal de melk op bij de boerderijen',
   'h16y-suiker': 'Rij de bieten naar Suikerhal Hoogkerk',
-  'h16y-school': 'Rij de schoolbus langs de haltes',
+  'h16y-school': 'Rij de studentenbus langs de haltes',
   'h13-bankje': "Ga naar Beppe's huis voor een kop thee",
   'h14-perron': "Ga naar Station Veendam",
   'h15-horloge': "Ga naar de Herestraat voor het horloge",

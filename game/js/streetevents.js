@@ -215,7 +215,7 @@ export const EVENT_KINDS = {
     rollen: [{ rol: 'lezer', dx: 0, dy: 0, da: 0, pose: 'krabben' }, { rol: 'buurman', dx: 1.5, dy: 0.2, da: Math.PI - 0.2, pose: 'talk', kans: 0.6 }],
   },
   bakfietsouders: {
-    nl: 'Bakfietsouders bij het schoolplein', uren: [8, 9.5], duur: [60, 100], gewicht: 2.5, plek: 'stoep', droog: false, centrum: false,
+    nl: 'Studenten met bakfietsen bij de faculteit', uren: [8, 9.5], duur: [60, 100], gewicht: 2.5, plek: 'stoep', droog: false, centrum: false,
     props: [],
     rollen: [{ rol: 'ouder', dx: 0, dy: 0, da: 0, pose: 'talk' }, { rol: 'ouder', dx: 1.1, dy: 0.3, da: Math.PI - 0.3, pose: 'horloge' }, { rol: 'ouder', dx: 2.1, dy: -0.2, da: Math.PI, pose: 'phone', kans: 0.7 }],
   },

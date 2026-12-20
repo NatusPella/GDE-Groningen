@@ -46,7 +46,7 @@ const CUSTOMERS = [
   'Oma Geertje van driehoog',
   'Een tentamenweek-zombie',
   'Een Ommelander op kamers in de stad',
-  'Een gezin met vier hongerige kinderen',
+  'Een studentenhuis met vier hongerige bewoners',
 ];
 
 function doorAtStreet(map, def) {

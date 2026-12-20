@@ -5,7 +5,7 @@
 // New spoken tables must be registered in scripts/voicelines_collect.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { collect, isVoicedOrWaiting as isVoiced, missingKeys, manifest, REPO } from './voicelines_collect.mjs';
+import { collect, isVoicedOrWaiting as isVoiced, missingKeys, manifest, REPO, WACHT } from './voicelines_collect.mjs';
 import { dutchFor, looksFrisian } from '../game/js/subtitles.js';
 
 const quiet = process.argv.includes('--quiet');
@@ -35,7 +35,7 @@ if (fs.existsSync(scriptFile)) {
       if (l.textOnly) { a.textOnly++; continue; }
       a.total++;
       const key = (l.voice || l.speaker) + '|' + l.text;
-      if (l.rec && manifest(l.rec)[key]) a.voiced++;
+      if ((l.rec && manifest(l.rec)[key]) || WACHT.has(key)) a.voiced++;
       else a.missing.push({ manifest: l.rec || 'story', text: l.text, speakers: [l.voice || l.speaker], key });
     }
   }

@@ -83,7 +83,7 @@ export const NPC = {
   terras: { name: 'Terrasgast', shirt: 0xd8d2c0, skin: SKIN.woodMid, variant: 'female', seed: 2817 },
   snackbar: { name: 'Snackbarhouder', shirt: 0xf2f0ea, skin: SKIN.woodLight, variant: 'male', seed: 3301 },
   toerist: { name: 'Toerist', shirt: 0xe07b1f, skin: SKIN.woodLight, variant: 'female', seed: 4120 },
-  kind: { name: 'Kind', shirt: 0x2e7d4f, skin: SKIN.woodLight, variant: 'male', seed: 5170, look: { age: 'child' } },
+  kind: { name: 'Kind', shirt: 0x2e7d4f, skin: SKIN.woodLight, variant: 'male', seed: 5170, look: { age: 'student' } },
   henk: { name: 'Henk', shirt: 0x5a5a62, skin: SKIN.woodMid, variant: 'male', seed: 2019 },
   jelmer: { name: 'Jelmer', shirt: 0xe2b93b, skin: SKIN.woodMid, variant: 'male', seed: 164 },
   sjoerd: { name: 'Sjoerd', shirt: 0x2e7d4f, skin: SKIN.woodLight, variant: 'male', seed: 1507 },

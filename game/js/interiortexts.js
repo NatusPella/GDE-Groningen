@@ -31,7 +31,7 @@ const CLERK = {
 const CLERK_SUB = {
   museum: ['Een kaartje? De Geit met Gitaar hangt op de eerste verdieping. Of beneden. Hij beweegt.', 'Niet aanraken, ook niet als het mooi is. Zeker niet als het mooi is.', 'Elke dag open en elke dag gratis stil.'],
   bioscoop: ['De film begint zo. Of nu. Of eigenlijk al een kwartier.', 'Popcorn zout of zoet? Zout. Altijd zout.', 'Zaal één is helemaal vol, zaal twee ook. Er is maar één zaal.'],
-  school: ['De les is bezig. Zachtjes lopen, graag.', 'Ouders melden zich hier. Leerlingen liever niet.', 'Het schoolplein is van iedereen. De fietsenstalling alleen van de leraren.'],
+  school: ['De les is bezig. Zachtjes lopen, graag.', 'Bezoekers melden zich hier. Studenten liever niet.', 'Het plein is van iedereen. De fietsenstalling alleen van de docenten.'],
   ziekenhuis: ['Neemt u plaats. Het duurt even, maar het wordt vast niet erg.', 'Heeft u een afspraak? Dan wacht u hier. Zonder afspraak ook.', 'De koffieautomaat is stuk. Dit is geen grap.'],
 };
 // r6 (22-11): ook de balies die iets verkopen of vooral wachten hebben eigen regels

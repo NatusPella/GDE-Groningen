@@ -46,8 +46,8 @@ const MISSIONS = [
     say: 'Zoutkamp, de kade, Kapitein Klaas en een klomp die meer gezien heeft dan jij.',
     stages: [
       { kind: 'goto', target: at('zoutkamp'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar Kapitein Klaas aan de kade van Zoutkamp', say: 'Klaas staat bij zijn boot met een klomp in zijn hand, alsof het een vis is.' },
-      { ...choiceStage('Kapitein Klaas', 'Waar vraag je in Zoutkamp naar een klomp?', [['Bij de visafslag', 'Daar weten ze de prijs van alles. Een klomp, zeggen ze, is onbetaalbaar.'], ['Op het terras aan de haven', 'Iedereen op het terras heeft twee schoenen aan. Behalve één jongetje.'], ['Bij de kinderen op de steiger', 'De kinderen wijzen allemaal dezelfde kant op. Naar een opa met een lege hand.']]), kicker: 'De eigenaar', label: 'Kies waar je naar de eigenaar vraagt', say: 'Een klomp heeft altijd een tweeling. Zoek de andere.' },
-      { kind: 'timing', kicker: 'De klomp', help: 'geef hem als het jongetje kijkt', goodAt: 2, tagGood: 'klomp-droog', tagLow: 'klomp-nat', label: 'Geef de klomp terug aan het jongetje en zijn opa', say: 'Het jongetje heeft de rechter nog. Hij wil ze samen.', rounds: timingRounds([['Het jongetje kijkt naar de boten.', 'Hij ziet de klomp en straalt.', 'Hij kijkt nog naar de boten.'], ['Opa haalt een touwtje uit zijn zak.', 'Het touwtje gaat om de punt.', 'Het touwtje gaat om jouw vinger.'], ['Het jongetje steekt zijn hand uit.', 'De klomp is terug, droog.', 'De klomp is terug, na een duik.']]) },
+      { ...choiceStage('Kapitein Klaas', 'Waar vraag je in Zoutkamp naar een klomp?', [['Bij de visafslag', 'Daar weten ze de prijs van alles. Een klomp, zeggen ze, is onbetaalbaar.'], ['Op het terras aan de haven', 'Iedereen op het terras heeft twee schoenen aan. Behalve één jongeman.'], ['Bij de studenten op de steiger', 'De studenten wijzen allemaal dezelfde kant op. Naar een opa met een lege hand.']]), kicker: 'De eigenaar', label: 'Kies waar je naar de eigenaar vraagt', say: 'Een klomp heeft altijd een tweeling. Zoek de andere.' },
+      { kind: 'timing', kicker: 'De klomp', help: 'geef hem als de jongeman kijkt', goodAt: 2, tagGood: 'klomp-droog', tagLow: 'klomp-nat', label: 'Geef de klomp terug aan de jongeman en zijn opa', say: 'De jongeman heeft de rechter nog. Hij wil ze samen.', rounds: timingRounds([['De jongeman kijkt naar de boten.', 'Hij ziet de klomp en straalt.', 'Hij kijkt nog naar de boten.'], ['Opa haalt een touwtje uit zijn zak.', 'Het touwtje gaat om de punt.', 'Het touwtje gaat om jouw vinger.'], ['De jongeman steekt zijn hand uit.', 'De klomp is terug, droog.', 'De klomp is terug, na een duik.']]) },
     ],
   }),
   sideMission({
@@ -114,7 +114,7 @@ const ITEMS = {
     bericht: { van: 'Aukje', tekst: 'Groep vier heeft geantwoord. Met een fles, natuurlijk. Hij lag vanochtend in het slik. Nummer 4114.' },
   },
   wadklomp: {
-    soort: 'foto', naam: 'De klompenvloot van Zoutkamp', regel: 'Twee klompen met een zeiltje aan een touw, een opa en een jongetje op de steiger, en Klaas die doet alsof hij niet kijkt.',
+    soort: 'foto', naam: 'De klompenvloot van Zoutkamp', regel: 'Twee klompen met een zeiltje aan een touw, een opa en een jongeman op de steiger, en Klaas die doet alsof hij niet kijkt.',
     omkering: 'De klomp was niet van iemand die door het wad liep: het was een bootje van een opa en een kleinzoon, met een zeiltje, dat zich had losgetrokken.',
     hart: 'Opa knoopt nu een langer touw aan elke klomp, en Klaas houdt elke zaterdag een stuk kade vrij voor de klompenvloot.',
     bericht: { van: 'Kapitein Klaas', tekst: 'De klompenvloot is uitgebreid. Drie klompen nu, en een laars als vlaggenschip. Ik mag alles, maar dit mocht ik niet zeggen.' },

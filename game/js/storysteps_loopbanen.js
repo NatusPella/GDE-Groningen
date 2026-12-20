@@ -13,7 +13,7 @@ export const PLAN_BLOKKEN = {
   ],
   7: [
     p('h7x-spoor', 7, 'stad', 'Maak twee treinritten met Jochem op perron 1.', 'Jochem Luiken laat Tessa kijken wie er in de trein zit en waar ze naartoe gaan.', 'Een trein draait om mensen, niet om de dienstregeling.'),
-    p('h7x-schoolrit', 7, 'westerkwartier', 'Rijd drie schoolritten voor de zomerschool.', 'De zomerschool heeft een bus tekort; achtentwintig kinderen en evenveel rugzakken.', 'Een rustige, zachte rit maakt een lijnchauffeur.'),
+    p('h7x-schoolrit', 7, 'westerkwartier', 'Rijd drie studentenritten voor de zomercursus.', 'De zomercursus heeft een bus tekort; achtentwintig studenten en evenveel rugzakken.', 'Een rustige, zachte rit maakt een lijnchauffeur.'),
     p('h7x-nachttaxi', 7, 'stad', 'Rijd drie nachtritten met de taxi.', 'Mevrouw Wassink gaat naar haar zus aan de overkant van de stad.', 'De nacht is een eigen dienst met eigen klanten.'),
     p('h7x-lijn', 7, 'hogeland', 'Rijd drie ritten op de lijn Winsum.', 'Annemarie schrijft het rooster vol; Dries kijkt mee vanaf de bank.', 'Tessa en Tammo rijden de lijn echt, op tijd.'),
     p('h7x-dienstrooster', 7, 'hogeland', 'Rijd vier ritten, de laatste van de week.', 'Dries is terug op de been en geeft de sleutel van de kantine van de dienst.', 'Tessa en Tammo horen bij de dienst; de kantine is van hen.'),
