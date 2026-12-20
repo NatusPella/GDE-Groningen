@@ -473,7 +473,15 @@ function outfitdetail(ctx, p) {
     const r = radii(mapY(y)), s = ((((a / (Math.PI * 2)) * N) % N) + N) % N, i0 = Math.floor(s), f = s - i0;
     return r[i0 % N] * (1 - f) + r[(i0 + 1) % N] * f + (p.lift || 0);
   };
-  const g = buildQuads(entries, surface, level);
+  // elk stuk legt zijn eigen patroon op zijn eigen laag (een rib-patroon van het hemd hoort niet op de jas eroverheen)
+  const own = new Map(), surfaceOf = (e) => {
+    const id = e.key.split('.')[0], pcs = (p.pieces || []).filter((q) => q[2] === id);
+    if (!pcs.length) return surface;
+    if (!own.has(id)) { const f = clothSurface(ctx, pcs); own.set(id, (y, a) => f(mapY(y), -a) + 0.003); }
+    return own.get(id);
+  };
+  const g = { chest: [], head: [], arm: [] };
+  for (const e of entries) { const q = buildQuads([e], p.lift && p.pieces ? surfaceOf(e) : surface, level); g.chest.push(...q.chest); g.head.push(...q.head); g.arm.push(...q.arm); }
   // de romp: punten van het eigen model (x voor, z naar het links van de figuur) naar deze rig (links is -z)
   for (const q of g.chest) {
     const pts = q.q.map((v) => B.v([v[0], mapY(v[1] + DETAIL_CHEST_Y), -v[2]], q.c, chest.i));
