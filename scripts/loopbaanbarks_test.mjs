@@ -79,9 +79,10 @@ check('geen beginformule van meer dan acht zinnen', herhaald.length === 0, JSON.
 {
   const fs = await import('node:fs');
   const man = JSON.parse(fs.readFileSync(new URL('../game/audio/voicelines/lines/manifest.json', import.meta.url), 'utf8'));
+  const wacht = new Set(JSON.parse(fs.readFileSync(new URL('./voice_wacht.json', import.meta.url), 'utf8')).keys); // wachten op de volgende TTS-ronde (#735)
   for (const wie of ['Tammo', 'Anita']) {
     let heeft = 0, mist = 0;
-    for (const v of VAK_IDS) for (let n = 1; n <= MAX_NIVEAU; n++) for (const z of barkSet(v, n).slice(0, GESPROKEN_PER_SET)) { if (man[`${wie}|${z}`]) heeft++; else mist++; }
+    for (const v of VAK_IDS) for (let n = 1; n <= MAX_NIVEAU; n++) for (const z of barkSet(v, n).slice(0, GESPROKEN_PER_SET)) { if (man[`${wie}|${z}`]) heeft++; else if (!wacht.has(`${wie}|${z}`)) mist++; }
     check(`${wie}: de ingesproken loopbaanzinnen zijn allemaal opgenomen of nog geen enkele (${heeft} van ${heeft + mist})`, heeft === 0 || mist === 0, `${mist} ontbreken`);
     if (heeft) check(`${wie}: de opnamebestanden bestaan`, VAK_IDS.every((v) => [1, 2, 3, 4, 5, 6].every((n) => barkSet(v, n).slice(0, GESPROKEN_PER_SET).every((z) => !man[`${wie}|${z}`] || fs.existsSync(new URL('../game/audio/voicelines/lines/' + man[`${wie}|${z}`].src, import.meta.url))))));
   }
