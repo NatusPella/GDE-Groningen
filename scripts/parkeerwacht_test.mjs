@@ -60,5 +60,11 @@ for (let i = 0; i < 2000 && wd.parkeerwachten.length; i++) updateParkeerwachten(
 ok(bet2.length === 1 && bet2[0][0] === 2, 'de bon van het voertuig van een gast is van die gast');
 ok(!meld.some((x) => x.startsWith('host:')), 'de host krijgt geen melding over de bon van een gast');
 
+// de tekenlaag: zonder scène (headless) zet hij alleen de vlag, zodat de bon meteen valt
+const { syncParkeerwachten } = await import('../game/js/parkeerwacht3d.js');
+const w3 = { parkeerwachten: [] };
+syncParkeerwachten(w3, 0.016);
+ok(w3.parkeerwachtFiguur === true, 'parkeerwacht3d: zonder scène blijft het bij de vlag');
+
 console.log(fails ? `${fails} van ${n} mislukt` : `ok: ${n} controles`);
 process.exit(fails ? 1 : 0);

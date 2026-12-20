@@ -44,11 +44,11 @@ export const LABELS = Object.freeze([
   ['vehicles', ['3d:vehicles', '3d:vehfx', 'pop-bikes', 'pop-bus', 'pop-scooters', 'pop-motors', 'pop-boats']],
   ['traffic', ['traffic', 'pop-traffic', 't-verkeer*', 'roads-query', 'roads-net', 'roads-entry', 'roadnet-entry']],
   ['streaming', ['3d:buildings', '3d:syncbuildings', '3d:farlod', '3d:grass', '3d:velden', '3d:roads:*', '3d:water', '3d:rail+country', '3d:trees',
-    '3d:props+wildlife', '3d:prewarm', 'mapfollow', 'populate*', 'cp-*', 'road-*', 't-spoor+bruggen']],
+    '3d:props+wildlife', '3d:prewarm', 'mapfollow', 'pre:idlecompile', 'pre:mapview', 'pre:voertuigindex', 'populate*', 'cp-*', 'road-*', 't-spoor+bruggen']],
   ['physics', ['player', 'police+collide', 'combat', 'br-*']],
   ['audio', ['audio', 't-audio*']],
   ['hud', ['hud*', 'minimap*']],
-  ['network', ['net*']],
+  ['network', ['net*', 'pre:sessie']],
   ['ai', ['peds', 'pop-peds', '3d:peds', 'wildlife', 't-voetgangers*', 't-dieren*', 'cityprops', 'ambientaircraft', 'parcelambience', 'arenacrowd']],
   ['ui', ['story', 'systems', 'phone+save', 'fx+gore', 't-voor']],
 ]);
