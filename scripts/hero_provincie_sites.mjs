@@ -147,7 +147,7 @@ if (PUNTEN) {
     if (t['seamark:type'] === 'light_major' && !t.man_made) { if (!taken.some((q) => Math.hypot((q.lat - p.lat) * 110574, (q.lon - p.lon) * 66000) < 60)) { taken.push(p); LIST.push({ id: `baken-${p.id}`, fam: 'baken', pt: [p.lat, p.lon], h: 12, est: true, name: 'Havenlicht ' + placeOf(p.lat, p.lon) }); } continue; }
     if (t['tower:type'] !== 'communication' || !(h >= 20) || taken.some((q) => Math.hypot((q.lat - p.lat) * 110574, (q.lon - p.lon) * 66000) < 10)) continue;
     taken.push(p);
-    LIST.push({ id: `mast-${p.id}`, fam: 'mast', pt: [p.lat, p.lon], h, tag: true, name: `Zendmast ${placeOf(p.lat, p.lon)} ${h} m` });
+    LIST.push({ id: `mast-${p.id}`, fam: 'mast', pt: [p.lat, p.lon], h, tag: true, name: `Zendmast ${placeOf(p.lat, p.lon)} ${String(h).replace(".", ",")} m` });
   }
 }
 const have = new Set(LIST.map((s) => s.way));

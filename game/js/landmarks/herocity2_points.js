@@ -6,7 +6,7 @@ import { ALL_SPECS } from './herocity2_specs.js';
 // the achievements and fast travel keep counting the 18 of stad.json. The lines are short Dutch lines in the voice of placelines.js;
 // the names are those of the buildings themselves (real places). Samen spelen: per player, local, like every landmark discovery.
 const LINES = {
-  umcg_de_brug: 'Het UMCG, een stad in de stad: hier lig je als Grunneger gelukkig zelden langer dan nodig.',
+  umcg_de_brug: 'Het UMCG, een stad in de stad: hier blijf je als Grunneger liever niet langer dan nodig.',
   umcg_1965: 'De bedtorens van het UMCG: van boven zie je half Grunn en van onderen kom je nooit meer weg.',
   umcg_zusterhuis: 'Het Zusterhuis van het UMCG: oude baksteen tussen het nieuwe glas.',
   bernoulliborg: 'De Bernoulliborg: een blauw blok vol rekenaars die tot laat licht aan hebben.',
@@ -15,7 +15,7 @@ const LINES = {
   marie_kamphuisborg: 'De Marie Kamphuisborg op Zernike: beton en glas tussen de bomen.',
   smitsborg: 'De Smitsborg: grijze platen en raamstroken, gebouwd om te leren.',
   mercator: 'Het Mercator-gebouw: kaarten, ramen en koffie op Zernike.',
-  kvi: 'Het versnellergebouw op Zernike: hier worden deeltjes harder aangejaagd dan een Grunneger op de fiets.',
+  kvi: 'Een gebouw op Zernike vol slimme hoofden die harder rennen dan een student op de fiets.',
   noorderpoort: 'De Noorderpoort: een rode school uit 1892, nog steeds vol leerlingen.',
   minerva: 'Academie Minerva: kunstenaars onder een groot pannendak.',
   praedinius_oud: 'Het Praedinius: crème gepleisterd en met hoge ramen tussen pilasters.',

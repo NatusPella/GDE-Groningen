@@ -5,6 +5,7 @@
 // bank of a polygon, the cut polygon carrying on over the tile border, and the
 // drop of a tile taking its water away. Always summer: no ice anywhere.
 //   node scripts/tilewater_synth_test.mjs
+import './node3d.mjs';
 import zlib from 'node:zlib';
 
 globalThis.requestAnimationFrame = (f) => setImmediate(f);
