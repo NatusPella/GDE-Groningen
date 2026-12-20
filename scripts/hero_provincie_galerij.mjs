@@ -160,7 +160,7 @@ if (MODELS[0]) show(MODELS[0]);
 </html>
 `;
 if (process.argv.includes('--check')) {
-  const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+  const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') : '';
   const same = cur === html;
   console.log(same ? 'galerij klopt' : 'galerij wijkt af van de modellen');
   process.exit(same ? 0 : 1);
