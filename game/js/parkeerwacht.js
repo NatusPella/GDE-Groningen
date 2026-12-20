@@ -4,12 +4,12 @@
 // Geld: alleen via de betaal-terugroep van offences.js (wallet.js, reden 'parking'); dit bestand rekent niets zelf af.
 // Samen spelen: de bon is per speler (de eigenaar van het voertuig betaalt, #429); de wacht is een lokale figuur in de wereld van wie het spel
 // opende (niet in het snapshot): een gast krijgt zijn bon wel, maar ziet de wacht niet lopen (open punt).
-export const WACHT_SNELHEID = 1.5;     // m/s, rustig wandelen
+const WACHT_SNELHEID = 1.5;     // m/s, rustig wandelen
 export const WACHT_START_M = 22;       // zoveel meter van het voertuig begint de wacht
 export const WACHT_STOP_M = 1.6;       // zo dicht bij het voertuig blijft de wacht staan
 export const WACHT_SCHRIJF_S = 3;      // seconden schrijven
 export const WACHT_MAX = 2;            // zoveel wachten tegelijk (budget)
-export const WACHT_TEKST = {
+const WACHT_TEKST = {
   bon: () => 'De parkeerwacht heeft een bon onder je ruitenwisser gestoken.',
   terug: () => 'De parkeerwacht ziet je terugkomen en loopt door.',
 };

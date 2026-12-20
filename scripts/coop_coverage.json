@@ -86,7 +86,8 @@
     "parkeerbezetting*",
     "parkeerbeleid*",
     "parkeerpaal*",
-    "multiplayerparkeren*"
+    "multiplayerparkeren*",
+    "parkeerwacht*"
    ],
    "eigenaar": "wereld",
    "gast": "De plekken (data) en de bezetting (dag en uur) zijn van de wereld: elke speler leest dezelfde bestanden en wie het spel opende zet de auto's neer die de gast ziet; dezelfde klok, dezelfde plekken, dezelfde auto's. Bon, boete en betaald bedrag zijn per speler (#429): de eigenaar van het voertuig betaalt uit eigen geld, via bericht verkeersboete (nieuwe soorten achteraan). Een gast koopt parkeertijd bij dezelfde Parkeerpaal via een bericht aan de host (parkeerbetaal en parkeerant): de host beoordeelt het voertuig van die gast (een kopie bij de host), de gast betaalt van zijn eigen geld; de naheffing geldt dus voor iedereen.",
@@ -96,6 +97,7 @@
     "scripts/parkeerdata_test.mjs",
     "scripts/parkeerbezetting_test.mjs",
     "scripts/parkeerbeleid_test.mjs",
+    "scripts/parkeerwacht_test.mjs",
     "scripts/coop/parkeren_gast_test.mjs"
    ],
    "regel": {

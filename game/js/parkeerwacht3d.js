@@ -8,8 +8,6 @@ import { devWarn } from './devwarn.js';
 const meshes = new Map(); // wacht-object -> { mesh, prev }
 const LOOK = { variant: 'male', pants: 0x1f2a44, shoes: 0x1a1a1e, hair: 0x3a2b20, hairStyle: 'short', cap: 0x1f2a44, seed: 77 };
 
-export const hasParkeerwachtMeshes = () => meshes.size > 0;
-
 // Elke frame (main.js): maak, verplaats en ruim op volgens world.parkeerwachten.
 export function syncParkeerwachten(world, dt) {
   world.parkeerwachtFiguur = true;
@@ -28,7 +26,7 @@ export function syncParkeerwachten(world, dt) {
     }
     const map = world.map;
     let gz = 0;
-    if (map && map.groundHeightAt) { try { gz = map.groundHeightAt(w.x, w.y, 0); } catch (er) { /* hoogte onbekend: vlak */ } }
+    if (map && map.groundHeightAt) { try { gz = map.groundHeightAt(w.x, w.y, 0); } catch (er) { devWarn('parkeerwacht3d.hoogte', er); /* hoogte onbekend: vlak */ } }
     e.mesh.position.set(w.x, gz, w.y);
     e.mesh.rotation.set(0, -w.angle, 0);
     animatePersonWalk(e.mesh, w.fase === 'schrijf' ? 0 : w.sp, dt);
