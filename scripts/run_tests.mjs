@@ -58,7 +58,9 @@ const jsonOut = opt('json');
 // --fase=statisch (alleen de syntaxcheck en losse poorten), tests (alleen de *_test.mjs) of alles (standaard): zo kan een
 // matrixjob of de gate de twee helften los plannen (#1505).
 const fase = opt('fase') || 'alles';
-if (!['alles', 'statisch', 'tests'].includes(fase)) { console.error('--fase=alles|statisch|tests verwacht'); process.exit(2); }
+// Alleen als eigen script: test_all.mjs importeert dit bestand en heeft een eigen --fase (licht|zwaar|electron|alles).
+const alsScript = !!process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (alsScript && !['alles', 'statisch', 'tests'].includes(fase)) { console.error('--fase=alles|statisch|tests verwacht'); process.exit(2); }
 const [shardIdx, shardTotaal] = (opt('shard') || '1/1').split('/').map(Number);
 if (!(shardTotaal >= 1 && shardIdx >= 1 && shardIdx <= shardTotaal)) { console.error('--shard=<i>/<n> verwacht, bijvoorbeeld --shard=2/4'); process.exit(2); }
 const statisch = shardIdx === 1 && fase !== 'tests';

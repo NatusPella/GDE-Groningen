@@ -201,4 +201,6 @@ const rtSrc = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.u
 assert.match(rtSrc, /foutUittreksel\(res\.out\)/, 'run_tests.mjs toont bij een FAIL de echte foutregels');
 assert.ok(!/tail\(res\.out\)/.test(rtSrc), 'de oude tail(25) is weg uit run_tests.mjs');
 assert.match(taSrc, /R\.foutUittreksel\(res\.out\)/, 'test_all.mjs zet het uittreksel in het rapport');
+// De gate start test_all met --fase=zwaar: run_tests.mjs (geimporteerd) mag dan niet op zijn eigen --fase afkeuren (exit 2 in 0 s)
+assert.match(rtSrc, /alsScript && !\['alles', 'statisch', 'tests'\]/, 'run_tests.mjs keurt --fase alleen af als eigen script');
 console.log('test_all_test: ok');
