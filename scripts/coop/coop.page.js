@@ -283,11 +283,16 @@ async function toLobbyHoofdmenu() {
   log('na-savegame', { spelkeuze, woning, loading: !!document.getElementById('load-screen') });
   let skipping = !CFG.watchOpening;
   (async () => { while (skipping) { if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
-  await until(() => panel() && buttons().length, 480000, 'wachtkamer na het hoofdmenu (body: ' + document.body.className + ')'); // de wachtkamer voert de keuze uit; het paneel mag al achter het tabblad Spelers staan
+  // De wachtkamer voert de keuze uit; het paneel mag al achter het tabblad Spelers staan. Een late aansluiter (de host startte het spel al na de eerste gast)
+  // krijgt geen wachtkamer maar komt midden in het lopende spel: dan opent hij het Samen-paneel zelf, zoals een speler via het pauzemenu.
+  const ses = () => (W() && W().coopNet && W().coopNet.session) || null;
+  await until(() => (panel() && buttons().length) || (CFG.role !== 'host' && ses() && ses().slot >= 1 && ses().status === 'ok' && document.body.classList.contains('game-started') && !W().paused), 480000, 'wachtkamer na het hoofdmenu (body: ' + document.body.className + ')');
   skipping = false;
+  if (!(panel() && buttons().length)) log('late-aansluiter-voor', { slot: ses().slot, status: ses().status, body: document.body.className.slice(0, 120) });
   log('menu-lobby', { titel: title(), knoppen: buttons() });
   shot('lobby-start');
 }
+const lateSessie = () => { const n = W() && W().coopNet && W().coopNet.session; return !!(n && n.slot >= 1 && n.status === 'ok' && document.body.classList.contains('game-started') && !document.querySelector('#voorlobby')); };
 // De wachtkamer voert de keuze van de Serverbrowser zelf uit (lobbyui.js begin): hier alleen kijken en wachten, zoals een speler.
 async function hoofdmenuVerbinden() {
   if (CFG.role === 'host') {
@@ -296,8 +301,14 @@ async function hoofdmenuVerbinden() {
     log('start-alleen', { knop: !!panel().querySelector('[data-act="start-spel"]'), uit: !!(panel().querySelector('[data-act="start-spel"]') || {}).disabled, tekst: panel().innerText.slice(0, 500) });
     await until(() => title() === 'Je speelt samen', CFG.waitS ? CFG.waitS * 1000 : 300000, 'een gast');
   } else {
-    log('gast-wacht', { titel: title(), tekst: panel().innerText.slice(0, 400) }); shot('gast-verbindt');
-    await until(() => title() === 'Je speelt samen', 150000, 'verbinding met de host');
+    log('gast-wacht', { titel: title(), tekst: panel() ? panel().innerText.slice(0, 400) : '' }); shot('gast-verbindt');
+    // Een late aansluiter (de host startte het spel al) komt zonder wachtkamer midden in het lopende spel: de wachtkamer is dan al weg voor hij 'Je speelt samen' toont.
+    await until(() => title() === 'Je speelt samen' || lateSessie(), 150000, 'verbinding met de host');
+    if (title() !== 'Je speelt samen') { // geen wachtkamer meer: de opening van de host loopt al, sla hem over; de pauzemenu-tabs (Spelers) dekken de rest van de suite
+      log('late-aansluiter', { slot: W().coopNet.session.slot, body: document.body.className.slice(0, 120) }); await sleep(1500);
+      for (let i = 0; i < 80 && (W().cameraOverride || W().pendingRespawn || document.getElementById('cine') && document.getElementById('cine').classList.contains('on') || document.body.classList.contains('opening-wacht')); i++) { if (i > 6 && i % 4 === 0) { try { window.__story.skip(true); } catch (e) { /* geen verhaal-API */ } } await holdSkip(); await sleep(300); }
+      return 'laat';
+    }
   }
 }
 
@@ -374,7 +385,7 @@ async function connect() {
   }
   log('start', { role: CFG.role, route: CFG.route, viaMenu: !!CFG.viaMenu, net: netNow() });
   log('scherm', { titel: title(), knoppen: buttons() });
-  if (CFG.hoofdmenu) await hoofdmenuVerbinden();
+  if (CFG.hoofdmenu) { if (await hoofdmenuVerbinden() === 'laat') { log('verbonden', { titel: 'late aansluiter, midden in het lopende spel', slot: W().coopNet.session.slot, net: netNow() }); shot('late-aansluiter'); return; } }
   else if (CFG.role === 'host') {
     if (buttons().includes('kies-host')) await act('kies-host');
     log('scherm', { titel: title(), knoppen: buttons(), tekst: panel().innerText.slice(0, 400) });

@@ -196,4 +196,14 @@ t('mockSamenvatting maakt van een headless gast data', () => {
   assert.ok(K.TESTBANK_SUITES.length >= 14);
 });
 
+t('hoofdmenu (vier spelers, gasten één voor één): geen oud toestemmingsscherm, en de gast blijft zichtbaar als de gasten later vertrekken', () => {
+  const E = basisE();
+  const zonderToestemming = { ...E, host: E.host.filter((e) => !/^toestemming/.test(e.type)).concat([{ type: 'naamkaart', naam: 'Bouwer', vink: true }]), gast: E.gast.filter((e) => !/^toestemming/.test(e.type)) };
+  schoon(K.keurTestbank('basis', zonderToestemming, ctxVan({ hoofdmenu: true })), 'hoofdmenu zonder oud toestemmingsscherm');
+  assert.ok(heeft(K.keurTestbank('basis', zonderToestemming, ctxVan({})), /toestemmingsscherm/), 'zonder hoofdmenu blijft het scherm verplicht');
+  assert.ok(heeft(K.keurTestbank('basis', { ...zonderToestemming, host: zonderToestemming.host.filter((e) => e.type !== 'naamkaart') }, ctxVan({ hoofdmenu: true })), /naamkaart/), 'het hoofdmenu eist de naamkaart');
+  // de host stopt vóór de laatste gast klaar is: zijn laatste samples hebben geen medespeler meer; de keuring neemt de laatste stand mét gast
+  schoon(K.keurTestbank('basis', { ...zonderToestemming, host: [...zonderToestemming.host, smp('host', 20, { roster: [[0, 'tammo', 'ok']], partners: [] })] }, ctxVan({ hoofdmenu: true })), 'host zonder gasten aan het eind');
+});
+
 console.log(`testbank_check_test: ${n}/${n} ok`);
