@@ -49,7 +49,7 @@ function plekContext(v) {
   return { groep: groep || (zone && !terrein ? 'betaald' : null), zone: groep || !terrein ? zone : null, terrein: groep ? null : terrein, terreinZone: terrein ? zone : null };
 }
 
-// Every frame (from updateOffences); pay(slot, v, soort) settles the note: slot 0 is the host himself. Met eleid (de instelling Parkeerbeleid)
+// Every frame (from updateOffences); pay(slot, v, soort) settles the note: slot 0 is the host himself. Met \beleid (de instelling Parkeerbeleid)
 // gelden ook de regels van parkeerbeleid.js: naheffing in een betaalzone, invalide- en laadplekken, vergunninghouders en het uitrijden van een
 // parkeerterrein. Ook voor een gast geldt het: de host beoordeelt het voertuig van die gast (een kopie bij de host) en de gast betaalt de bon zelf; een gast koopt
 // parkeertijd via de host (multiplayerparkeren.js).

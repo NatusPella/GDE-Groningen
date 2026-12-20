@@ -33,7 +33,6 @@ import { thinPath } from './lodstable.js';
 import { TerrainField } from './terrainraster.js';
 import { applyBridgeFix, bridgeFixCount, bridgeFixPlaceCount, bridgeFixGids, loadBridgeFixes } from './bridgefixes.js';
 import { loadFacadeColours, loadFacadeDistricts } from './facadecolour.js';
-import { loadTop5000 } from './top5000.js';
 import { loadGevelkleuren } from './streetviewfacade.js';
 import { setStreetViewIndex } from './buildingprofile.js';
 import { extendElevation, shrinkElevation } from './elevation.js';
@@ -901,7 +900,7 @@ export class TileWorld extends GameMap {
 // hand them to the scene as world.terrainCache, or null when absent/stale.
 export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, ...opts } = {}) {
   await loadBridgeFixes(); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
-  await Promise.all([loadFacadeColours(), loadFacadeDistricts(), loadTop5000(), loadGevelkleuren().then(setStreetViewIndex)]); // game/data/gevelkleuren_*.json: the facade colour of recognisable buildings (facadecolour.js); game/data/top5000.json.gz: the top 5000 recognisable buildings (top5000.js); game/data gevelkleuren from street view (streetviewfacade.js); without the files the estimate stays
+  await Promise.all([loadFacadeColours(), loadFacadeDistricts(), import('./top5000.js').then((m) => m.loadTop5000(), () => 0), loadGevelkleuren().then(setStreetViewIndex)]); // game/data/gevelkleuren_*.json: the facade colour of recognisable buildings (facadecolour.js); game/data/top5000.json.gz: the top 5000 recognisable buildings (top5000.js); game/data gevelkleuren from street view (streetviewfacade.js); without the files the estimate stays
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
   // scripts/world/build_corridor.mjs); a missing one is skipped. All the index files are
