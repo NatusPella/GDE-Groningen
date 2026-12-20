@@ -2,7 +2,7 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, windowWall, windowPane, pinnacle, cornic
 import { outlineFor, simplifyRing, prism, edgeFrame, edgeDistance, churchOn, centreOf } from './herooutline.js';
 
 // Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal
-// apse, tall pointed windows with mullions between stepped buttresses, a copper spirelet (flèche) over the crossing, and the west
+// apse, tall pointed windows with mullions between stepped buttresses, and the west
 // front with a big pointed window. The tower is the Martinitoren next door (not part of this model).
 export const MARTINIKERK = { id: 'martinikerk', realH: 36.2 };
 

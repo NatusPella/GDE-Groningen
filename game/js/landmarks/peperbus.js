@@ -1,9 +1,9 @@
 import { HC, G_PLAIN, G_BRICK, G_METAL, wallFrame, windowPane, pinnacle, courses, louvre } from './herokit.js';
 import { outlineFor, simplifyRing, prism, churchOn } from './herooutline.js';
 
-// Sint-Jozefkathedraal, "de Peperbus": a neo-Romanesque brick cathedral: a high nave with a clerestory of round-arched windows,
-// lower aisles, a transept, a round apse and, at the west end, the round tower that gave it its nickname: a sixteen-sided brick
-// shaft with a ring of arched openings, a stone gallery and a big conical roof. Long axis along x, the tower to the west (-x).
+// Sint-Jozefkathedraal, "de Peperbus": a neo-Gothic brick cathedral: a high nave with a clerestory of round-arched windows,
+// lower aisles, a transept, a round apse and, at the west end, the slender tower that gave it its nickname: a square brick
+// shaft with pointed lancets, a belfry, a stone gallery with pinnacles and a thin dark spire. Long axis along x, the tower to the west (-x).
 export const PEPERBUS = { id: 'peperbus', realH: 66 };
 
 // On the BAG outline of pand 0014100010941689 (docs/MODELGATEN-19-12.md): the cruciform body with its aisles, transept and apse

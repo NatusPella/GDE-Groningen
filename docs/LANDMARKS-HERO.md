@@ -107,3 +107,7 @@ De test `scripts/landmarks_hero_test.mjs` dekt het determinisme; `scripts/coop_c
 4. Het beeld zelf: of de modellen herkenbaar zijn, of 's nachts de ramen branden, of de ramen met diepte schaduw/lichtval goed laten zien. **Niets hiervan is in beeld bekeken**; alleen de silhouetten in de galerij zijn gecontroleerd op getallen.
 5. GPU-geheugen: `census().hero.residentMB` (in de test 8 MB resident met drie heroes; 37 MB als alles tegelijk resident zou zijn).
 6. Kwaliteitsstanden: Laag (geen niveau 0), Midden (80 m), Hoog (160 m), Ultra (180 m) en `?perfoff=herolandmarks` als A/B.
+
+## Vergelijking met straatbeelden (19-12)
+
+De herogebouwen zijn vergeleken met Mapillary-straatbeelden en vrije Commons-foto's; afwijkingen, herstel en wat niet te beoordelen was staan in [HERO-VERGELIJK-19-12.md](HERO-VERGELIJK-19-12.md) en (zonder foto's, met feedbackknoppen) in [hero-vergelijk.html](hero-vergelijk.html); de kerken in [KERKEN-VERGELIJK.md](KERKEN-VERGELIJK.md); de herbruikbare pijplijn in [GEBOUW-BEELDVERGELIJK-19-12.md](GEBOUW-BEELDVERGELIJK-19-12.md). Test: `node scripts/hero_vergelijk_test.mjs`.

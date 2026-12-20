@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { GeoBuilder, composeMatrix } from './pixelart3d.js';
 import { hash2 as hash } from './rng.js';
 import { perfOff } from './devflags.js';
+import { planFromOutline, churchNumbers, rectsFromOutline, endShape } from './churchplan.js';
 import { provParams, provKitParams, provDetail, provKit, isProvKit, replacesMill, wipMill, NEW_KINDS } from './provincekits.js';
 
 // Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building
@@ -74,7 +75,8 @@ export function outlineBox(o) {
 const CATHOLIC = /^(H\.|Sint |St\.? )|Maria|Jozef|Sebastiaan|Martinus|Hemelopneming|Bonifatius|Willibrord/i;
 const POSTWAR = /Gereformeerd|Ontmoeting|Hoeksteen|De Rank|De Bron|Maranatha|Goede Herder|Trefpunt|Anker|Verbinding|Zaaier|^Elim|De Poort|Martyria|Centrumkerk|Doopsgezind|GKV|Triniteit|Gorechtkerk|Kerk der|Levensbron|Pinkster|Baptist|Evangeli|Rehoboth|Bethel|Sion|Immanuel/i;
 export const BRICK = { mop: 0xa5523a, red: 0xae5c42, yellow: 0xc4a066, tuf: 0x9e9888, white: 0xe6e0d4 };
-const ROOF = { tile: 0x8f3f2c, slate: 0x3e4449, reed: 0x6b5d45 };
+// slate is mid grey and tile weathered red-brown (photos of village churches: the earlier near-black slate read as a hole in the roof)
+const ROOF = { tile: 0x9a4a30, slate: 0x5a6068, reed: 0x6b5d45 };
 
 // Hand-tuned icons (by name and spot), over what the rules pick.
 export const LANDMARK_LOOKS = [
@@ -167,14 +169,35 @@ function churchParams(item, t, box, h) {
   const p = { kit: 'church', len, wid, wierde: false, ruin: false, lean: 0, buttress: false };
   if (jewish) Object.assign(p, { tower: 'none', choir: 'flat', brick: 'yellow', roof: 'slate', windows: 'round' });
   else if (postwar) Object.assign(p, { tower: h < 0.55 ? 'free' : 'ridge', choir: 'flat', brick: h < 0.5 ? 'yellow' : 'red', roof: 'slate', windows: 'slot' });
-  else if (catholic) Object.assign(p, { tower: 'spire', choir: 'poly', brick: 'red', roof: 'slate', windows: 'pointed', buttress: true });
+  else if (catholic) Object.assign(p, { tower: 'needle', choir: 'poly', brick: 'red', roof: 'slate', windows: 'pointed', buttress: true });
   else if (medieval) {
     Object.assign(p, {
       tower: len < 17 ? 'ridge' : h < 0.62 ? 'saddle' : h < 0.85 ? 'needle' : 'spire',
-      choir: h < 0.45 ? 'apse' : h < 0.8 ? 'poly' : 'flat', brick: hash(h, 3) < 0.25 ? 'tuf' : 'mop', roof: hash(h, 5) < 0.6 ? 'tile' : 'slate',
-      windows: y && y >= 1250 ? 'pointed' : 'round', wierde: hash(h, 7) < 0.55, buttress: hash(h, 9) < 0.3,
+      choir: h < 0.45 ? 'apse' : h < 0.8 ? 'poly' : 'flat', brick: hash(h, 3) < 0.16 ? 'white' : 'mop', roof: hash(h, 5) < 0.6 ? 'tile' : 'slate',
+      windows: y && y >= 1250 ? 'pointed' : 'round', wierde: hash(h, 7) < 0.55, buttress: hash(h, 9) < 0.12,
     });
   } else Object.assign(p, { tower: len < 18 ? 'ridge' : h < 0.5 ? 'spire' : 'ridge', choir: h < 0.5 ? 'poly' : 'flat', brick: 'red', roof: 'slate', windows: 'round' });
+  // the plan from the outline: tower at the narrower squarish end, nave width, choir length and end (churchplan.js)
+  const plan = !p.ruin && item.o ? planFromOutline(item.o, box) : null;
+  if (plan) {
+    p.plan = plan;
+    p.wid = clamp(plan.nave.w, 6, 24);
+    if (plan.flip && box) p.angle = box.angle + Math.PI;
+    if (plan.tower && !['saddle', 'spire', 'needle'].includes(p.tower)) p.tower = catholic ? 'spire' : (y && y >= 1800) || h > 0.62 ? 'spire' : 'saddle';
+    if (plan.choir && plan.choir.shape !== 'flat' && p.choir === 'flat') p.choir = plan.choir.shape;
+    // the plan as a union of rectangles (churchFromRects): when it covers the outline well the kit builds the real plan, not the minimum rectangle
+    const rr = rectsFromOutline(item.o, box);
+    if (rr && rr.coverage >= 0.8) {
+      const nave = rr.rects.find((r) => r.role === 'nave'), cz = (nave.z0 + nave.z1) / 2;
+      // the kit frame is centred on the nave across (the detail of provincekits.js hangs on z = +-half the nave width)
+      p.rects = rr.rects.map((r) => ({ ...r, z0: r.z0 - cz, z1: r.z1 - cz, area: undefined }));
+      p.x = box.x - cz * Math.sin(box.angle); p.y = box.y + cz * Math.cos(box.angle);
+      p.ends = { lo: null, hi: null };
+      p.ends.lo = endShape(item.o, box, nave, -1); p.ends.hi = endShape(item.o, box, nave, 1);
+      p.angle = box.angle; // the rectangles are in the outline box's frame: no half turn
+      p.wid = clamp(nave.z1 - nave.z0, 6, 24);
+    }
+  }
   // OSM's height is to the top of the crown
   p.total = metres(t.height);
   p.towerH = clamp(len * (p.tower === 'spire' || p.tower === 'needle' ? 1.35 : 1.0), 16, 48);
@@ -295,6 +318,11 @@ function towerBody(B, cx, cz, tw, th, crown, wall, roof, lod) {
     for (let y = th * 0.33; y < th - 4; y += th * 0.33) B.box(cx, y, cz, tw + 0.12, 0.25, tw + 0.12, 0xb8ad98);
   }
   if (crown === 'saddle') saddleRoof(B, cx, hw, th, th + tw * 1.15, roof, wall);
+  else if (crown === 'tent') {
+    // a four-sided pyramid roof (tentdak): photos show it on about half of the village towers, the other half has a saddle roof
+    B.geo(new THREE.ConeGeometry(hw * 1.42, tw * 1.05, 4, 1, true).rotateY(Math.PI / 4), composeMatrix(cx, th + tw * 0.525, cz), roof);
+    if (lod !== LOD_SKY) B.box(cx, th + tw * 1.05 + 0.7, cz, 0.12, 1.4, 0.12, 0xc9a227);
+  }
   else if (crown === 'spire') {
     B.geo(new THREE.ConeGeometry(hw * 1.32, th * 0.75, 8, 1, true).rotateY(Math.PI / 8), composeMatrix(cx, th + th * 0.375, cz), roof);
     if (lod !== LOD_SKY) B.box(cx, th + th * 0.75 + 0.8, cz, 0.12, 1.6, 0.12, 0xc9a227);
@@ -315,19 +343,104 @@ function towerBody(B, cx, cz, tw, th, crown, wall, roof, lod) {
 
 // the shaft height that puts the crown's top at `total`
 function shaftFor(crown, total, tw) {
-  return crown === 'saddle' ? total - tw * 1.15 : crown === 'spire' ? total / 1.75 : crown === 'needle' ? total / 1.6 : crown === 'open' ? total - 7 : total;
+  return crown === 'saddle' ? total - tw * 1.15 : crown === 'tent' ? total - tw * 1.05 : crown === 'spire' ? total / 1.75 : crown === 'needle' ? total / 1.6 : crown === 'open' ? total - 7 : total;
 }
 
 function crownTop(crown, th, tw) {
-  return crown === 'saddle' ? th + tw * 1.15 : crown === 'spire' ? th * 1.75 : crown === 'needle' ? th * 1.6 : crown === 'open' ? th + 7 : th;
+  return crown === 'saddle' ? th + tw * 1.15 : crown === 'tent' ? th + tw * 1.05 : crown === 'spire' ? th * 1.75 : crown === 'needle' ? th * 1.6 : crown === 'open' ? th + 7 : th;
+}
+
+// a ridge along z at the middle of x0..x1 (the roof of a rectangle that is longer across than along)
+function gableRoofZ(B, x0, x1, z0, z1, he, hr, color, wall, o = 0.4) {
+  const xm = (x0 + x1) / 2;
+  B.quadOut([x1 + o, he - 0.15, z0 - 0.3], [x1 + o, he - 0.15, z1 + 0.3], [xm, hr, z1 + 0.3], [xm, hr, z0 - 0.3], [1, 1, 0], color);
+  B.quadOut([x0 - o, he - 0.15, z0 - 0.3], [xm, hr, z0 - 0.3], [xm, hr, z1 + 0.3], [x0 - o, he - 0.15, z1 + 0.3], [-1, 1, 0], color);
+  B.triOut([x0, he, z0], [xm, hr, z0], [x1, he, z0], [0, 0, -1], wall);
+  B.triOut([x0, he, z1], [x1, he, z1], [xm, hr, z1], [0, 0, 1], wall);
+}
+// the same with the ridge along x, anywhere across (gableRoof is centred on z = 0)
+function gableRoofX(B, x0, x1, z0, z1, he, hr, color, wall, ox0 = 0.4, ox1 = 0.4) {
+  const zm = (z0 + z1) / 2, o = 0.4;
+  B.quadOut([x0 - ox0, he - 0.15, z1 + o], [x1 + ox1, he - 0.15, z1 + o], [x1 + ox1, hr, zm], [x0 - ox0, hr, zm], [0, 1, 1], color);
+  B.quadOut([x0 - ox0, he - 0.15, z0 - o], [x0 - ox0, hr, zm], [x1 + ox1, hr, zm], [x1 + ox1, he - 0.15, z0 - o], [0, 1, -1], color);
+  B.triOut([x0, he, z0], [x0, he, z1], [x0, hr, zm], [-1, 0, 0], wall);
+  B.triOut([x1, he, z0], [x1, hr, zm], [x1, he, z1], [1, 0, 0], wall);
+}
+
+// The church on its real plan: every rectangle of p.rects is a box with a gable roof along its long side, the tower rectangle gets the tower
+// body and crown, the ends of the nave get a rounded or three-sided apse when the outline tapers there.
+function churchFromRects(B, p, lod) {
+  const R = p.rects, wall = BRICK[p.brick] || BRICK.red, roof = ROOF[p.roof] || ROOF.tile, frame = 0xd8d0c0;
+  const nave = R.find((r) => r.role === 'nave'), tower = R.find((r) => r.role === 'tower');
+  const W = nave.z1 - nave.z0, hw = W / 2, nl = nave.x1 - nave.x0;
+  const eave = clamp(W * 0.75, 5, 11) * (p.tower === 'free' ? 0.8 : 1);
+  const slope = p.windows === 'slot' ? 0.6 : 1.25;
+  const ridge = eave + Math.min(hw, nl / 2) * slope;
+  let body = ['saddle', 'spire', 'needle'].includes(p.tower) ? p.tower : (p.windows === 'slot' ? 'flat' : p.total && p.total > 30 ? 'spire' : 'saddle');
+  if (body === 'saddle' && hash(p.seed || 0.3, 11) < 0.5) body = 'tent';
+  const tw = tower ? Math.min(tower.x1 - tower.x0, tower.z1 - tower.z0) : 0;
+  // the shaft is capped by what the plan allows: a village tower is at most about 7 times its own width at the crown (the earlier 1.35 x the church length gave 84 m towers on 5 m shafts)
+  const cap = tw ? tw * (body === 'spire' ? 4.2 : body === 'needle' ? 4.5 : body === 'saddle' || body === 'tent' ? 5.5 : 6) : 99;
+  const towerH = Math.max(Math.min(p.total && tw ? shaftFor(body, p.total, tw) : p.towerH || 20, cap), ridge + 4);
+  p.top = ridge;
+  p.leanBox = tower ? [tower.x0 - 0.6, tower.x1 + 0.01, tw / 2 + 0.6] : [0, 0, 0];
+  if (p.wierde && lod !== LOD_SKY) wierde(B, p, lod);
+  const ends = p.ends || {};
+  const nx0 = nave.x0, nx1 = nave.x1;
+  for (const r of R) {
+    if (r.role === 'tower') continue;
+    const w = r.z1 - r.z0, l = r.x1 - r.x0, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+    const e = r === nave ? eave : eave * 0.85, hr = r === nave ? ridge : Math.min(e + Math.min(w, l) / 2 * slope, ridge - 0.3);
+    // an apse on a nave end that the outline tapers to (rounded or three-sided)
+    let x0 = r.x0, x1 = r.x1;
+    const apse = [];
+    if (r === nave && !p.ruin) for (const [dir, key] of [[-1, 'lo'], [1, 'hi']]) if (ends[key] && ends[key] !== 'flat' && w >= 4 && l > w * 0.8) apse.push([dir, ends[key]]);
+    const rr = Math.min(hw * 0.92, w / 2);
+    for (const [dir] of apse) { if (dir < 0) x0 += rr; else x1 -= rr; }
+    if (p.ruin) { B.box(cx, 0.05, cz, l, 0.1, w, 0x6e7a52); continue; }
+    B.box((x0 + x1) / 2, e / 2, cz, x1 - x0, e, w, wall);
+    if (l >= w) gableRoofX(B, x0, x1, r.z0, r.z1, e, hr, roof, wall, apse.some((a) => a[0] < 0) ? 0 : 0.4, apse.some((a) => a[0] > 0) ? 0 : 0.4);
+    else gableRoofZ(B, x0, x1, r.z0, r.z1, e, hr, roof, wall);
+    for (const [dir, shape] of apse) {
+      const ce = e * 0.85, rc = Math.min(ce + rr * 1.15, ridge - 0.5), segs = shape === 'apse' ? 8 : 4, ax = dir < 0 ? x0 : x1;
+      B.geo(new THREE.CylinderGeometry(rr, rr, ce, segs, 1, false, 0, Math.PI), composeMatrix(ax, ce / 2, cz, 0, dir < 0 ? Math.PI : 0, 0), wall);
+      B.geo(new THREE.ConeGeometry(rr + 0.35, rc - ce, segs, 1, true, 0, Math.PI), composeMatrix(ax, ce + (rc - ce) / 2, cz, 0, dir < 0 ? Math.PI : 0, 0), roof);
+    }
+  }
+  if (tower) {
+    const tcx = (tower.x0 + tower.x1) / 2, tcz = (tower.z0 + tower.z1) / 2;
+    towerBody(B, tcx, tcz, tw, towerH, body, wall, roof, lod);
+    p.top = crownTop(body, towerH, tw);
+  } else if (!p.ruin && p.tower === 'free') {
+    const fw = clamp(W * 0.22, 2.2, 3.4), cz = (nave.z0 + nave.z1) / 2;
+    towerBody(B, nx0 - fw * 0.2, nave.z0 - fw * 0.9, fw, Math.max(12, eave * 2.2), 'open', wall, roof, lod);
+    p.top = Math.max(12, eave * 2.2) + 7; void cz;
+  } else if (!p.ruin && p.tower !== 'none') {
+    // no tower on the plan: a ridge turret (dakruiter) near the west end of the nave ridge
+    const cz = (nave.z0 + nave.z1) / 2, rx = nx0 + Math.min(4, nl * 0.15), s = clamp(W * 0.16, 1.2, 2.2);
+    B.box(rx, ridge + s * 0.7, cz, s, s * 1.6, s, 0xe8e2d6);
+    if (lod === LOD_FULL) B.box(rx, ridge + s * 0.9, cz, s + 0.06, s * 0.6, s * 0.55, 0x2a2e30);
+    B.geo(new THREE.ConeGeometry(s * 0.78, s * 2.6, 8).rotateY(Math.PI / 8), composeMatrix(rx, ridge + s * 1.5 + s * 1.3, cz), ROOF.slate);
+    p.top = ridge + s * 4;
+  }
+  if (lod !== LOD_FULL || p.ruin) return;
+  // windows and buttresses on the long walls of the nave
+  if (nl >= W * 0.8) {
+    const cz = (nave.z0 + nave.z1) / 2, n = Math.max(2, Math.floor((nl - 1.5) / 3.6)), step = nl / n;
+    for (const sd of [-1, 1]) for (let i = 0; i < n; i++) {
+      const x = nx0 + step * (i + 0.5);
+      windowAt(B, x, cz + sd * hw, sd, eave * 0.32, Math.min(1.3, step * 0.36), eave * 0.5, p.windows, frame);
+      if (p.buttress && i > 0) B.box(nx0 + step * i, eave * 0.4, cz + sd * (hw + 0.35), 0.7, eave * 0.8, 0.7, wall);
+    }
+  }
 }
 
 function church(B, p, lod) {
+  if (p.rects) return churchFromRects(B, p, lod);
   const L = p.len, W = p.wid, hw = W / 2;
   const wall = BRICK[p.brick] || BRICK.red, roof = ROOF[p.roof] || ROOF.tile, frame = 0xd8d0c0;
   const x0 = -L / 2, x1 = L / 2;
-  const tw = p.tower === 'saddle' || p.tower === 'spire' || p.tower === 'needle' ? clamp(W * 0.62, 4.5, 8.5) : 0;
-  const cw = p.choir === 'flat' ? 0 : Math.min(hw * 0.85, L * 0.18);
+  const N = churchNumbers(p), tw = N.tw, cw = N.cw; // tower side and choir length: from the outline plan when there is one (churchplan.js)
   const nx0 = x0 + tw, nx1 = x1 - cw;
   const eave = clamp(W * 0.75, 5, 11) * (p.kit === 'church' && p.tower === 'free' ? 0.8 : 1);
   const ridge = eave + hw * (p.windows === 'slot' ? 0.6 : 1.25);
@@ -357,14 +470,21 @@ function church(B, p, lod) {
     B.box((nx0 + nx1) / 2, eave / 2, 0, nx1 - nx0, eave, W, wall);
     gableRoof(B, nx0, nx1, hw, eave, ridge, roof, wall, tw ? 0 : 0.4, cw ? 0 : 0.4);
   }
-  // the choir: a round apse, a three-sided end or nothing (flat east wall)
+  // the choir: a chancel (a narrower box with its own roof) and a round or three-sided end, or nothing (flat east wall)
   if (cw) {
-    const r = hw * 0.92, segs = p.choir === 'apse' ? 8 : 4;
-    const ce = eave * (p.choir === 'apse' ? 0.85 : 0.95);
-    // a half cylinder from theta 0 to pi already lies on +x (x = r sin theta): the old extra quarter turn laid it sideways, half inside
-    // the nave and with its open cut face showing east of it (modelgaten-audit, 19-12)
-    B.geo(new THREE.CylinderGeometry(r, r, ce, segs, 1, false, 0, Math.PI), composeMatrix(nx1, ce / 2, 0), wall);
-    B.geo(new THREE.ConeGeometry(r + 0.35, ridge - ce, segs, 1, true, 0, Math.PI), composeMatrix(nx1, ce + (ridge - ce) / 2, 0), roof);
+    const r = N.cr || hw * 0.92, apse = p.choir === 'apse' || p.choir === 'poly', segs = p.choir === 'apse' ? 8 : 4;
+    const ce = eave * (p.choir === 'apse' ? 0.85 : 0.95), rc = Math.min(ce + r * 1.15, ridge - 0.5);
+    const xa = apse ? x1 - r : x1, xc = Math.max(xa, nx1);
+    if (xa > nx1 + 0.3) {
+      B.box((nx1 + xa) / 2, ce / 2, 0, xa - nx1, ce, 2 * r, wall);
+      gableRoof(B, nx1, xa, r, ce, rc, roof, wall, 0, apse ? 0 : 0.4);
+    }
+    if (apse) {
+      // a half cylinder from theta 0 to pi already lies on +x (x = r sin theta): the old extra quarter turn laid it sideways, half inside
+      // the nave and with its open cut face showing east of it (modelgaten-audit, 19-12)
+      B.geo(new THREE.CylinderGeometry(r, r, ce, segs, 1, false, 0, Math.PI), composeMatrix(xc, ce / 2, 0), wall);
+      B.geo(new THREE.ConeGeometry(r + 0.35, rc - ce, segs, 1, true, 0, Math.PI), composeMatrix(xc, ce + (rc - ce) / 2, 0), roof);
+    }
   }
   // the tower
   if (tw) {

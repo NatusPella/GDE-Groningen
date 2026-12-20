@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, column, balustrade, cornice, band, hip, farBlock, lantern, windowPane } from './herokit.js';
+import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, column, pilaster, cornice, band, hip, farBlock, lantern, windowPane, disc } from './herokit.js';
 
 // Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows
 // with pediments, a central portico of six columns with a tympanum and a flight of steps, a balustrade along the roofline, a
@@ -8,40 +8,37 @@ export const STADHUIS = { id: 'stadhuis', realH: 26.9 };
 export function* buildStadhuis(B, P) {
   const hx = P.len / 2, hz = P.wid / 2, k = P.h / 24;
   const eave = 14 * k;
-  const win = { w: 1.3, h: 2.6 * k, sillH: 1.0, kind: 'flat', floors: 3, pitch: 3.0, margin: 1.2, stone: HC.whiteStone, color: HC.whiteStone, group: G_PLAIN };
-  const sides = rectBox(B, -hx, hx, -hz, hz, 0, eave, { N: win, S: win, W: { ...win, cols: 3 }, E: { ...win, cols: 3 } }, { plinth: 1.6, stone: HC.sandstone, color: HC.whiteStone, group: G_PLAIN });
+  const win = { w: 1.3, h: 2.6 * k, sillH: 1.0, kind: 'flat', floors: 2, pitch: 3.0, margin: 1.2, h: 3.1 * k, sillH: 1.1, stone: HC.whiteStone, color: HC.brickRed, group: G_BRICK };
+  const sides = rectBox(B, -hx, hx, -hz, hz, 0, eave, { N: win, S: win, W: { ...win, cols: 3 }, E: { ...win, cols: 3 } }, { plinth: 1.6, stone: HC.sandstone, color: HC.brickRed, group: G_BRICK });
   yield;
   // rustication on the ground floor (horizontal grooves as relief), cornice, balustrade along the whole roofline
   for (const key of ['N', 'S', 'W', 'E']) {
     yield;
     const f = sides[key].F;
-    if (B.hero) for (let y = 1.7; y < eave / 3; y += 0.7) band(B, f, 0, f.len, y, y + 0.1, 0.05, HC.sandstone);
     band(B, f, 0, f.len, eave / 3 - 0.15, eave / 3 + 0.15, 0.18, HC.sandstone);
     band(B, f, 0, f.len, (eave / 3) * 2 - 0.1, (eave / 3) * 2 + 0.1, 0.12, HC.sandstone);
     cornice(B, f, 0, f.len, eave, { h: 1.0, d: 0.9, color: HC.whiteStone, dentil: 0.34 });
-    balustrade(B, f, 0.5, f.len - 0.5, eave + 0.7, { h: 1.0, depth: 0.3, d: 0.5, color: HC.whiteStone });
+    // pale pilasters: both corners and between the bays (every second window on the long faces)
+    const nb = Math.max(2, Math.round(f.len / 6));
+    for (let i = 0; i <= nb; i++) { const a = i === 0 ? 0.55 : i === nb ? f.len - 0.55 : (f.len * i) / nb; if (Math.abs(a - f.len / 2) < (key === 'S' ? 8 : 0) || ((key === 'W' || key === 'E') && (i === 0 || i === nb))) continue; pilaster(B, f, a, 0.8, 1.6, eave - 0.1, 0.3, HC.whiteStone); }
   }
   yield;
   // portico on the south face: six columns, entablature, tympanum, steps
-  const f = sides.S.F, cx = f.len / 2, ph = 10.5 * k;
-  const nC = 6, span = Math.min(14, f.len * 0.5);
+  const f = sides.S.F, cx = f.len / 2, ph = eave - 1.2;
+  const nC = 4, span = Math.min(10.5, f.len * 0.3);
   yield;
   for (let i = 0; i < nC; i++) { const a = cx - span / 2 + (i / (nC - 1)) * span; const px = f.o[0] + f.u[0] * a + f.n[0] * 1.5, pz = f.o[2] + f.u[2] * a + f.n[2] * 1.5; column(B, px, pz, 0.5, 1.6, ph, HC.whiteStone); }
-  B.fbox(f, cx - span / 2 - 0.9, cx + span / 2 + 0.9, ph, ph + 1.1, 0, 2.2, HC.whiteStone, G_PLAIN, 0.03);
-  B.ext([[cx - span / 2 - 1.2, ph + 1.1], [cx + span / 2 + 1.2, ph + 1.1], [cx, ph + 1.1 + 2.8]], f, 0, 2.1, HC.whiteStone, G_PLAIN, 0.03);
+  B.fbox(f, cx - span / 2 - 0.9, cx + span / 2 + 0.9, ph, ph + 1.1, 0.95, 2.2, HC.whiteStone, G_PLAIN, 0.03);
+  B.ext([[cx - span / 2 - 1.2, ph + 1.1], [cx + span / 2 + 1.2, ph + 1.1], [cx, ph + 1.1 + 2.8]], f, 0.95, 2.1, HC.whiteStone, G_PLAIN, 0.03);
   B.ext([[cx - span / 2 + 0.3, ph + 1.4], [cx + span / 2 - 0.3, ph + 1.4], [cx, ph + 1.1 + 2.3]], f, 2.1, 2.2, HC.sandstone, G_PLAIN);
+  disc(B, f, cx, ph + 2.45, 0.7, 2.2, 2.32, HC.white, G_PLAIN, B.sides(20));
   for (let s = 0; s < 6; s++) B.fbox(f, cx - span / 2 - 1 - s * 0.15, cx + span / 2 + 1 + s * 0.15, s * 0.27, (s + 1) * 0.27, 0, 2.9 - s * 0.3, HC.sandstone, G_PLAIN, 0.03);
   yield;
   hip(B, -hx - 0.5, hx + 0.5, -hz - 0.5, hz + 0.5, eave + 0.65, 4.5 * k, HC.slateDark, { group: G_PLAIN });
   yield;
-  // cupola: a drum with a ring of windows, a dome (a stack of rings) and a small lantern
-  const dy = eave + 1.3 + 3.2 * k;
-  B.frus(0, dy, 0, 2.4, 2.4, 2.4, B.sides(16), HC.whiteStone, G_PLAIN);
-  if (B.hero) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.blk(Math.cos(a) * 2.42, dy + 0.5, Math.sin(a) * 2.42, 0.1, 1.3, 0.8, a, HC.glass, i % 3 === 0 ? 5 : 2); }
-  for (let i = 0; i < 6; i++) { const t = i / 6; B.frus(0, dy + 2.4 + i * 0.5, 0, 2.5 * Math.cos(t * 1.2), 2.5 * Math.cos((i + 1) / 6 * 1.2), 0.5, B.sides(16), HC.copper, G_METAL); }
-  B.frus(0, dy + 5.4, 0, 0.8, 0.7, 1.3, 8, HC.whiteStone, G_PLAIN);
-  B.frus(0, dy + 6.7, 0, 0.9, 0, P.h - (dy + 6.7) - 0.7, 8, HC.copper, G_METAL);
-  B.frus(0, P.h - 0.7, 0, 0.12, 0, 0.7, 6, HC.gold, G_METAL);
+  // two chimneys on the roof, a small vane; no cupola (the real roof has none)
+  for (const dx of [-1, 1]) B.blk(dx * hx * 0.62, eave + 1.2, 0, 1.4, 4.2 * k, 1.8, 0, HC.brickDark, G_BRICK, 0.04);
+  B.frus(0, eave + 4.4 * k, 0, 0.12, 0, P.h - eave - 4.4 * k, 6, HC.gold, G_METAL);
   yield;
   for (const dx of [-1, 1]) lantern(B, dx * (span / 2 + 3), f.o[2] * 0 + (hz + 1.2), 3.4);
   yield;

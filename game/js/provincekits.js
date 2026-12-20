@@ -216,6 +216,14 @@ export function wipMill(B, S, p, lod) {
 // --- churches ----------------------------------------------------------------------------------------------------------------
 // The kit's church() builds nave, choir, tower and roof; the same few measures are needed to hang the type's detail on it.
 function churchFrame(p) {
+  if (p.rects) {
+    // the plan as rectangles (churchplan.js, landmarkkit.js churchFromRects): the detail hangs on the nave, without the apse ends
+    const nave = p.rects.find((r) => r.role === 'nave'), W = nave.z1 - nave.z0, hw = W / 2, nl = nave.x1 - nave.x0;
+    const eave = clamp(W * 0.75, 5, 11) * (p.tower === 'free' ? 0.8 : 1), ridge = eave + Math.min(hw, nl / 2) * (p.windows === 'slot' ? 0.6 : 1.25);
+    const rr = Math.min(hw * 0.92, W / 2), e = p.ends || {};
+    const nx0 = nave.x0 + (e.lo && e.lo !== 'flat' ? rr : 0), nx1 = nave.x1 - (e.hi && e.hi !== 'flat' ? rr : 0);
+    return { L: nl, W, hw, tw: 0, cw: 0, x0: nave.x0, x1: nave.x1, nx0, nx1, eave, ridge };
+  }
   const L = p.len, W = p.wid, hw = W / 2;
   const tw = p.tower === 'saddle' || p.tower === 'spire' || p.tower === 'needle' ? clamp(W * 0.62, 4.5, 8.5) : 0;
   const cw = p.choir === 'flat' ? 0 : Math.min(hw * 0.85, L * 0.18);
