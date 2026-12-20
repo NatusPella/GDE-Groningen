@@ -1,3 +1,4 @@
+import { STEDEN_FOOTPRINTS } from './herosteden_footprints.js';
 // Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building
 // outline: landmarkkit.js outlineBox; x, y in map metres, angle in radians, len along the long axis). Taken from game/stad.json
 // (the hand-placed landmarks) and the OSM building layer (Stadhuis, Prinsenhof) with scripts/landmarks_hero_footprints.mjs, which
@@ -25,4 +26,5 @@ export const HERO_FOOTPRINTS = [
   { entry: 'korenbeurs', key: 'Korenbeurs', x: -105.49, y: 311.24, len: 61.5, wid: 25.1, angle: -0.442 },
   { entry: 'stadsschouwburg', key: 'Stadsschouwburg', x: 466.73, y: -157.19, len: 61.4, wid: 29.6, angle: -0.573 },
   { entry: 'peperbus', key: 'Sint-Jozefkathedraal', x: 532.56, y: 504.08, len: 55.6, wid: 32.7, angle: 0.977 },
+  ...STEDEN_FOOTPRINTS, // hero-steden (herosteden_data.js)
 ];

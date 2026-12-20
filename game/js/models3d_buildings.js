@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { HABBO_PALETTE, habboMaterial, vcMaterial, GeoBuilder, createBrickDetailTexture, createRoofTileTexture, composeMatrix } from './pixelart3d.js';
 import { getLandmarkModel, setLandmarkModelNight } from './landmarkmodels.js';
-import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, heroLandmarkObject, isHeroBuilding, LANDMARK_MATERIALS, setLandmarkNight } from './landmarks3d.js';
+import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, heroLandmarkObject, isHeroBuilding, isHeroCovered, LANDMARK_MATERIALS, setLandmarkNight } from './landmarks3d.js';
 import { facadeLook, rankForType } from './winkelkit.js';
 import { shopSpotFor, placePointFor } from './shopspots.js';
 import { capBuilding, ringArea } from './buildingcap.js';
@@ -1867,6 +1867,7 @@ export function buildBuildingMesh(b) {
 
 function buildBuildingMeshRaw(b) {
   capBuilding(b); // heights the footprint and kind can carry (buildingcap.js, issue #179)
+  if (isHeroCovered(b)) return new THREE.Group(); // inside a hero-steden footprint: the hero model is that spot (landmarks/herosteden_registry.js)
   if (isHeroBuilding(b)) { // hero-landmarks (landmarks/, ADR 0077): four levels on the real footprint
     const box = bboxOf(b);
     const hero = heroLandmarkObject(b, sanitizeFootprint(b.pts).pts, box.edges);

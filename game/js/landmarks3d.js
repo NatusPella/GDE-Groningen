@@ -9,6 +9,7 @@ import { kitItemFromBuilding, landmarkParams, landmarkGeometry, LOD_FULL } from 
 import { hash2 } from './rng.js';
 import { heroLodObject, heroEnabled } from './landmarks/herolayer3d.js';
 import { heroEntryFor } from './landmarks/heroregistry.js';
+import { stedenCovers } from './landmarks/herosteden_registry.js';
 import { placePointFor } from './shopspots.js';
 
 // Procedural models for the named Groningen landmarks, one merged
@@ -1845,6 +1846,7 @@ export function landmarkLodStats(b, ring, edges) {
 // or null when it has none or ?perfoff=herolandmarks. ring: the sanitized footprint; the old silhouette (level 2 above) stays
 // as the third level. The building gets the same object every time its mesh is rebuilt.
 export const isHeroBuilding = (b) => !!(heroEnabled() && heroEntryFor(b)); // named heroes by name and place, unnamed erfgoed heroes by place and size (heroregistry.js)
+export const isHeroCovered = (b) => heroEnabled() && stedenCovers(b); // a tile building inside a hero-steden footprint is not drawn
 export function heroLandmarkObject(b, ring, edges) {
   if (!heroEnabled() || !heroEntryFor(b)) return null;
   if (b._heroLod) return b._heroLod;
