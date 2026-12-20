@@ -178,7 +178,8 @@ function churchParams(item, t, box, h) {
     });
   } else Object.assign(p, { tower: len < 18 ? 'ridge' : h < 0.5 ? 'spire' : 'ridge', choir: h < 0.5 ? 'poly' : 'flat', brick: 'red', roof: 'slate', windows: 'round' });
   // the plan from the outline: tower at the narrower squarish end, nave width, choir length and end (churchplan.js)
-  const plan = !p.ruin && item.o ? planFromOutline(item.o, box) : null;
+  // an outline far beyond a church (a bad BAG polygon, 400 x 300 m) has no church plan: the clamped kit stays (landmark_kerk_schaal_test)
+  const plan = !p.ruin && item.o && box && box.len <= 90 && box.wid <= 45 ? planFromOutline(item.o, box) : null;
   if (plan) {
     p.plan = plan;
     p.wid = clamp(plan.nave.w, 6, 24);
