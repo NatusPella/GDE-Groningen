@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+## [0.71.1] - 2026-12-20
+
+- Geen seconden stilstaan meer bij het laden van verkeersborden: het samenvoegen van Mapillary-borden met de geplande borden ging kwadratisch en kostte 2 tot 3 s in één beeld; nu met een raster. Dit zat al in 0.71.0 en is daar niet verholpen; nog niet in beeld bekeken.
+- Intern: de kunstgalerij-test is ongevoelig voor regeleinden op Windows.
+
 ## [0.71.0] - 2026-12-20
 
 - Minder haperingen onderweg: verkeersborden, kruispunten en straatmeubilair worden in kleine porties per beeld uitgerekend (voorheen een halve seconde stilstaan bij een nieuw stuk kaart), voetgangers laten de routegraaf met rust, en op een trage computer zet de kwaliteitsregelaar als eerste noodstap de gloed (bloom) uit; Samen spelen: lokaal per speler, er gaat niets over het net; nog niet in beeld bekeken.
