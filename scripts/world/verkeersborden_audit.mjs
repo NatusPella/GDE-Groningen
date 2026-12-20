@@ -6,10 +6,12 @@
 // - een eenrichtingsbord alleen op een eenrichtingsweg, een zebrabord alleen op een gebiedsontsluitingsweg;
 // - het budget: de borden binnen het bereik van signs3d.js passen in SIGN_CAP.
 import '../node3d.mjs';
-import { roadSignsForMap, onCarriageway } from '../../game/js/roadsigns/placement.js';
+import { roadSignsForMapSteps, onCarriageway } from '../../game/js/roadsigns/placement.js';
 import { SIGN_INDEX, signById } from '../../game/js/roadsigns/catalog.js';
 import { legalLimitKmh } from '../../game/js/speedlimit.js';
 
+const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+const roadSignsForMap = (m) => drain(roadSignsForMapSteps(m));
 const { loadGameWorld } = await import('../worldload.mjs');
 const T = await loadGameWorld().catch(() => null);
 if (!T) { console.log('verkeersborden_audit: geen game/world (zet GAME_WORLD)'); process.exit(0); }

@@ -4,7 +4,7 @@
 // a place on the right of the incoming traffic, none inside a bigger place,
 // one-ways only the way they run, a signpost at a three-way junction pointing
 // to places by bearing, the same items in whichever tile, nothing on a motorway.
-import { placeSignItems, ENTRY, entryOf } from '../game/js/placesigns.js';
+import { placeSignItemsSteps, ENTRY, entryOf } from '../game/js/placesigns.js';
 import { builtUp } from '../game/js/worldplaces.js';
 import { furnitureForTile } from '../game/js/streetfurniture.js';
 import { setWayfinding } from '../game/js/roadsigns/wayfinding.js';
@@ -19,6 +19,8 @@ const towns = [
 ];
 // an east-west road through Oostdorp, two-way
 const rd = { pts: line(3000, 0, 7000, 0), type: 'secondary', cat: 'normal', width: 7 };
+const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+const placeSignItems = (a) => drain(placeSignItemsSteps(a));
 const items = placeSignItems({ roads: [rd], towns });
 const boards = items.filter((i) => i.k === 'placesign' && !i.end);
 const ends = items.filter((i) => i.k === 'placesign' && i.end);

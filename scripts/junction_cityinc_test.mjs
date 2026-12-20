@@ -6,7 +6,8 @@ import './node3d.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { junctionModel, junctionIndex, cityJunctionModel, allSignals } from '../game/js/junctions.js';
+import { junctionModel, junctionIndexSteps, cityJunctionModel, allSignals } from '../game/js/junctions.js';
+const junctionIndex = (m) => { const g = junctionIndexSteps(m); let r = g.next(); while (!r.done) r = g.next(); return r.value; };
 import { SpatialGrid } from '../game/js/spatialgrid.js';
 import { findWorld } from './lib/worldlocator.mjs';
 

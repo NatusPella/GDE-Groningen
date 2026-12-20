@@ -3,7 +3,7 @@
 // streetfurniture.js furnitureForTile calls placeSignItems per tile and the
 // game draws the items (streetfurniture3d.js).
 //
-//   placeSignItems({ roads, towns, inTile, blocked }) -> [{ k, x, y, a, text, ... }]
+//   placeSignItemsSteps({ roads, towns, inTile, blocked }) -> [{ k, x, y, a, text, ... }]
 //
 // towns: [{ n, x, y, kind }] (worldplaces.js worldTownSigns). Items:
 //   placesign: the board where a road enters a place's built-up area, on the
@@ -93,12 +93,6 @@ function* placeBoardsSteps(roads, towns, add, blocked) {
   }
 }
 
-export function placeSignItems(args) {
-  const g = placeSignItemsSteps(args);
-  let r = g.next();
-  while (!r.done) r = g.next();
-  return r.value;
-}
 export function* placeSignItemsSteps({ roads = [], towns = [], boardTowns = towns, inTile = () => true, blocked = null, tile = null }) {
   const out = [];
   if (!towns.length) return out;

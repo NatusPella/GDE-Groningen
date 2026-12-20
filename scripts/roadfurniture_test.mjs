@@ -153,7 +153,7 @@ else {
   const PL = await import('../game/js/roadsigns/placement.js');
   const { SIGN_INDEX } = await import('../game/js/roadsigns/catalog.js');
   const { legalLimitKmh } = await import('../game/js/speedlimit.js');
-  const signs = PL.roadSignsForMap(wmap);
+  const signs = (() => { const g = PL.roadSignsForMapSteps(wmap); let r = g.next(); while (!r.done) r = g.next(); return r.value; })();
   const cnt = {};
   for (const sp of signs) cnt[sp.id] = (cnt[sp.id] || 0) + 1;
   for (const k of ['B1', 'B6', 'C2', 'C3', 'L2', 'D1', 'A1-30-ZB', 'A2-30-ZE']) ok((cnt[k] || 0) > 0, 'de wereld heeft borden ' + k, String(cnt[k] || 0));

@@ -3,7 +3,7 @@
 // Puur: geen DOM, geen echte opslag.
 import './node3d.mjs';
 import { legalLimitKmh, limitKmh, limitSign, cruiseCapMs, setDynamicLimit, setKomSource } from '../game/js/speedlimit.js';
-import { signRecords, readRecord, RECORD_BYTES, roadSignsForMap } from '../game/js/roadsigns/placement.js';
+import { signRecords, readRecord, RECORD_BYTES, roadSignsForMapSteps } from '../game/js/roadsigns/placement.js';
 import { SIGN_INDEX, SIGNS } from '../game/js/roadsigns/catalog.js';
 
 let n = 0, fails = 0;
@@ -52,6 +52,8 @@ ok(a0.clear === 2.2 && a1.clear === 1.5, 'onderrand op de dm');
 
 // 7. de echte wereld (alleen-lezen): deterministisch, het budget van signs3d.js, elke code bekend
 const { loadGameWorld } = await import('./worldload.mjs');
+const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+const roadSignsForMap = (m) => drain(roadSignsForMapSteps(m));
 const T = await loadGameWorld().catch(() => null);
 if (!T) console.log('geen game/world: de echte-wereldstappen zijn overgeslagen');
 else {

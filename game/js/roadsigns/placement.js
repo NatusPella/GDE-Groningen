@@ -1,7 +1,7 @@
 // Waar welk verkeersbord staat, uit het wegennet en de kaartdata (docs/VERKEERSBORDEN.md). Puur: geen THREE, geen DOM; elke
 // speler rekent met dezelfde kaart dezelfde borden uit (Samen spelen: deterministisch, niets over het net).
 //
-//   roadSignsForMap(map)  -> [{ id, x, y, a, clear, road, arm, rule }]  gecachet per kaart (junctionVer)
+//   roadSignsForMapSteps(map) -> (generator)  [{ id, x, y, a, clear, road, arm, rule }]  gecachet per kaart (junctionVer)
 //   signRecords(list)     -> { buf: ArrayBuffer, count }   compact: 12 bytes per bord (de tegelopslag van signs3d.js)
 //   readRecord(view, i)   -> { t, x, y, a, clear }
 //   onCarriageway(map, x, y, margin)   staat een punt op een rijbaan (ook van een kruisende weg)?
@@ -90,15 +90,9 @@ export function priorityBoardSpots(yv) {
 
 const store = new WeakMap();
 // The whole map's signs, as a generator (perf 20-12: one run cost 400 to 800 ms in a frame, every time a streamed tile changed the
-// junctions): a yield when SLICE_MS went by, so signs3d.js spreads the run over frames. roadSignsForMap below drains it in one go
-// (tests, audits); the output is the same.
+// junctions): a yield when SLICE_MS went by, so signs3d.js spreads the run over frames. tests and audits drain it in one go;
+// the output is the same.
 const SLICE_MS = 2;
-export function roadSignsForMap(map) {
-  const g = roadSignsForMapSteps(map);
-  let r = g.next();
-  while (!r.done) r = g.next();
-  return r.value;
-}
 export function* roadSignsForMapSteps(map) {
   const hit = store.get(map);
   const ver = (map.junctionVer || 0) + ':' + (map.signalVer || 0);

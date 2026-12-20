@@ -40,7 +40,7 @@ function store(map) {
 // key -> { key, x, y, arms: [{ road, idx, d, ux, uy, rank, enter }] }
 // ux, uy: unit direction of the arm pointing away from the node;
 // enter: traffic can drive along the arm into the node.
-export function junctionIndex(map) {
+function junctionIndex(map) {
   const g = junctionIndexSteps(map);
   let r = g.next();
   while (!r.done) r = g.next();
