@@ -299,7 +299,7 @@ function buildRoute(ped, world, dest) {
   const nav = ped.nav;
   nav.pending = null;
   const t0 = performance.now();
-  const res = walkPathHook.find(map, ped.x, ped.y, dest.x, dest.y);
+  const res = walkPathHook.find(map, ped.x, ped.y, dest.x, dest.y, true);
   if (!res || res.pts.length < 2) {
     pedNavStats.failed++;
     nav.retryAt = world.time + 1 + Math.random() * 2;

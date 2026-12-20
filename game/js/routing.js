@@ -521,8 +521,10 @@ function astar(fromSnap, toSnap, walkMode, nodesOut = null) {
 
 // Walking path for pedestrians: the polyline plus the road each leg follows
 // (legs[i] is the road between pts[i] and pts[i + 1]).
-export function findWalkPath(map, ax, ay, bx, by) {
-  ensureGraph(map);
+// lazy (walkers, pedroutes.js): an existing graph is used as it is; updateRouting steps its rebuild per frame. Without it a walker's plan
+// started a complete rebuild (~350 ms) in one frame (perf 20-12, hitch 'voetgangersplanning').
+export function findWalkPath(map, ax, ay, bx, by, lazy = false) {
+  if (!(lazy && graph && graph.map === map)) ensureGraph(map);
   const from = snapToRoad(map, ax, ay, false), to = snapToRoad(map, bx, by, false);
   if (!from || !to) return null;
   const nodes = [];
