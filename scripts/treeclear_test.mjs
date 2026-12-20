@@ -29,6 +29,12 @@ assert.equal(treeBesideRoad(map, 0, -3.3), null);
 // een brug of een weg met hoogteprofiel telt niet
 const viaduct = { ...road, z: [5, 5], bridge: true };
 assert.deepEqual(treeBesideRoad({ ...map, roadsNear: () => [viaduct] }, 20, 0.5), [20, 0.5]);
+// een brug zonder profiel ligt op maaiveld: een boom op de rand gaat ernaast of weg (network_drive_test --terrain, Beneluxweg)
+const brugOpMaaiveld = { ...road, bridge: true };
+{
+  const q = treeBesideRoad({ ...map, roadsNear: () => [brugOpMaaiveld] }, 20, 0.5);
+  assert.ok(q === null || Math.abs(q[1]) > 1.5, 'boom op een brug zonder profiel staat niet op de rijbaan');
+}
 // de rij
 const rows = [[10, 3.3, 1, 100, 0], [10, 8, 1, 100, 0], [10, 0.05, 1, 100, 0]];
 const stats = { moved: 0, removed: 0 };

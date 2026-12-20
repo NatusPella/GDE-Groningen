@@ -17,7 +17,9 @@ const SEARCH = 9;
 // gewoon op de rijbaan staan. Nu beslist de hoogte van de weg op de plek van de boom zelf.
 const HOOG_MAAIVELD = 0.5;
 
-const grade = (r) => CARS.has(r.cat) && !r.bridge && !r.tunnel && r.pts && r.pts.length > 1;
+// Een brug zonder hoogteprofiel ligt op maaiveld (de aanloop of een kleine brug: de auto rijdt er op z 0 en botst op een boom
+// langs de rand, Beneluxweg bij 2965,-1035); een brug met profiel telt alleen waar het dek laag ligt (zAt hieronder).
+const grade = (r) => CARS.has(r.cat) && !r.tunnel && r.pts && r.pts.length > 1;
 
 // De hoogte van de weg op het punt dat het dichtst bij de boom ligt (0 als de weg geen profiel heeft).
 function zAt(r, i, t) {
