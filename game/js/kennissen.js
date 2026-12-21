@@ -138,7 +138,7 @@ export function groepsGroet(standen, roll = 0.5) {
 
 // Wie ken je? [[bewoner-id, dagen], ...] voor de bewoners die je al eens zag (hoogstens 80): een gast stuurt dit mee met zijn sorry, want de
 // teller staat op zijn eigen apparaat en de getuige is van de wereld van de host. teller(id) = aantal ontmoetingsdagen.
-export const KENNIS_MAX = 80;
+const KENNIS_MAX = 80;
 export function kennisLijst(roster, teller) {
   const uit = [];
   for (const res of roster || []) {
@@ -156,7 +156,7 @@ export function dagenUitLijst(lijst, id) {
 }
 
 // Wie loopt er met deze voorbijganger mee (binnen GROEP_M, niet vluchtend, neer of aan de telefoon)? De groeter zelf staat voorop.
-export const GROEP_M = 3.5;
+const GROEP_M = 3.5;
 export function groepRond(p, peds, reach = GROEP_M) {
   const uit = [p];
   for (const q of peds || []) {

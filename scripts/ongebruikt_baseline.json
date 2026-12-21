@@ -14,7 +14,6 @@
   "game/js/gebouwregister.js",
   "game/js/haarkleur.js",
   "game/js/hintregistry.js",
-  "game/js/hogeplekken.js",
   "game/js/interiorminimum.js",
   "game/js/lijnbussen.js",
   "game/js/marinas.js",
@@ -121,7 +120,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8824,
+ "exportsAlleenTests": 8826,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],

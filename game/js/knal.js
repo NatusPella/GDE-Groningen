@@ -8,7 +8,7 @@ import { SPECIES } from './dierenplan.js';
 
 export const KNAL_TTL_S = 8;     // zo lang jaagt een knal nog
 export const KNAL_RING = 8;      // hoeveel knallen we onthouden
-export const KNAL_STUUR_S = 0.5;
+const KNAL_STUUR_S = 0.5;
 export const KNAL_FACTOR = 3;    // een schot hoor je 3x zo ver als een stappende speler (ten opzichte van flee in SPECIES)
 
 export function noteKnal(world, x, y, now = world && world.time || 0) {

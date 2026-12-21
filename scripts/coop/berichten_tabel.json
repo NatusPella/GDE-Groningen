@@ -151,6 +151,12 @@
    "coopduelvoertuig.js"
   ]
  },
+ "erbij": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
  "farm": {
   "bewaking": "handler",
   "stuurt": [
@@ -257,6 +263,12 @@
   "bewaking": "gast",
   "stuurt": [
    "net/speelklok.js"
+  ]
+ },
+ "knal": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
   ]
  },
  "laadvoortgang": {
