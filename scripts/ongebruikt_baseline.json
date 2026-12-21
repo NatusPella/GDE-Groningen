@@ -118,7 +118,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8800,
+ "exportsAlleenTests": 8803,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],
