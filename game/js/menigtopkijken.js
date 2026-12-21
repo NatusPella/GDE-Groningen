@@ -5,7 +5,7 @@
 // Puur: platte velden, geen three.js, geen klok (now komt van de beller) en geen toeval (de vertraging is m.delay uit het plan).
 // Samen spelen: elke speler tekent zijn eigen publiek uit spec en seed (crowd.js); de knal komt uit world.knallen van wie het spel opende,
 // dus een gast die schiet laat het publiek van de host-wereld opkijken; een gast ziet zijn eigen publiek kijken zodra hij de knal krijgt
-// (knallen staan niet in de snapshot: voor een gast kijkt het publiek alleen naar zijn eigen schoten, bewust klein gehouden).
+// De gastheer stuurt elke knal als gebeurtenis naar de gasten (knal.js, coopnet.js 'knal'), dus hun publiek kijkt ook naar schoten van anderen.
 export const OPKIJKEN = Object.freeze({ reach: 70, ttl: 6, houd: 3.5, maxGaze: 1.1 });
 
 const fin = Number.isFinite;

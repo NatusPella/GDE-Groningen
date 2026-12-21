@@ -2,11 +2,13 @@
 // Elk schot (combat.js fireGun, voor de host en voor een gast die de host simuleert) schrijft een knal in `world.knallen` (een kleine ring,
 // niet in de save); dieren lezen hem met knalVlucht. Alleen dieren: zonder getoond geweld, geen schade, geen ster hier (dat doet reportGunfire).
 // Samen spelen: de dieren draait wie het spel opende; de knal komt van elke speler en elk dier rent van de dichtstbijzijnde recente knal weg, dus
-// een gast die schiet heeft hetzelfde effect als de host. De gast ziet de dieren via de snapshot.
+// een gast die schiet heeft hetzelfde effect als de host. De gast ziet de dieren via de snapshot
+// en krijgt de knal zelf ook ('knal' in coopnet.js), voor het publiek dat zijn eigen spel tekent (menigtopkijken.js).
 import { SPECIES } from './dierenplan.js';
 
 export const KNAL_TTL_S = 8;     // zo lang jaagt een knal nog
 export const KNAL_RING = 8;      // hoeveel knallen we onthouden
+export const KNAL_STUUR_S = 0.5;
 export const KNAL_FACTOR = 3;    // een schot hoor je 3x zo ver als een stappende speler (ten opzichte van flee in SPECIES)
 
 export function noteKnal(world, x, y, now = world && world.time || 0) {
@@ -14,6 +16,8 @@ export function noteKnal(world, x, y, now = world && world.time || 0) {
   const lijst = world.knallen || (world.knallen = []);
   lijst.push({ x, y, t: now });
   if (lijst.length > KNAL_RING) lijst.splice(0, lijst.length - KNAL_RING);
+  // Samen spelen: de gastheer meldt de knal aan de gasten (coopnet.js zet coopKnal), zodat ook hun eigen publiek opkijkt; hooguit eens per halve seconde.
+  if (typeof world.coopKnal === 'function' && !(now - world.coopKnalT < KNAL_STUUR_S)) { world.coopKnalT = now; world.coopKnal(x, y); }
   return lijst.length;
 }
 
