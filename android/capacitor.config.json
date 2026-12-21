@@ -3,10 +3,10 @@
   "appName": "GDE Groningen",
   "webDir": "www",
   "backgroundColor": "#f3ead3",
+  "loggingBehavior": "debug",
   "android": {
     "allowMixedContent": false,
-    "adjustMarginsForEdgeToEdge": "disable",
-    "webContentsDebuggingEnabled": true
+    "adjustMarginsForEdgeToEdge": "disable"
   },
   "server": {
     "androidScheme": "https"
