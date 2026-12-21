@@ -106,13 +106,16 @@ export const TIME_KEYS = ['frameMs', 'cpuMs', 'gpuMs'];
 // Pure: a measured row against the budget of its level. measured: { drawCalls, triangles, textures, vehicles, peds, frameMs, cpuMs,
 // gpuMs } (a missing key is skipped). busy: the machine was loaded during the run, so the times only count as a remark.
 // -> { ok, over: [{ key, value, limit, hard }], remarks: [...] }
-export function checkBudget(level, measured, { busy = false, tolerance = BUDGET_TOLERANCE } = {}) {
+export function checkBudget(level, measured, { busy = false, tolerance = BUDGET_TOLERANCE, requireCounts = false } = {}) {
   const b = BUDGETS[level];
   if (!b) return { ok: false, over: [{ key: 'level', value: level, limit: null, hard: true }], remarks: [] };
   const over = [], remarks = [];
   for (const k of COUNT_KEYS) {
     const v = measured[k];
-    if (!Number.isFinite(v)) continue;
+    if (!Number.isFinite(v)) {
+      if (requireCounts) over.push({ key: k, value: null, limit: b[k], hard: true, missing: true });
+      continue;
+    }
     if (v > b[k] * tolerance) over.push({ key: k, value: v, limit: b[k], hard: true });
   }
   for (const k of TIME_KEYS) {

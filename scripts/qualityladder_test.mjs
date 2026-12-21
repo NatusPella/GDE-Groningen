@@ -113,6 +113,9 @@ ok(describeChanges('laag', LEVEL_SETTINGS.hoog).includes('straat rustig'), 'wat 
   eq('zelfde tijd op een belaste machine: alleen een opmerking', [belast.ok, belast.over.length, belast.remarks.length], [true, 0, 1]);
   eq('belast telt niet voor aantallen', checkBudget('vlot', { ...binnen, triangles: b.triangles * 2 }, { busy: true }).ok, false);
   eq('een ontbrekend getal wordt overgeslagen', checkBudget('vlot', { drawCalls: 10 }).ok, true);
+  const missing = checkBudget('vlot', { ...binnen, triangles: null }, { requireCounts: true });
+  eq('een ontbrekende telling laat de meetpoort falen', [missing.ok, missing.over[0].key, missing.over[0].missing], [false, 'triangles', true]);
+  eq('volledige tellingen slagen aan de meetpoort', checkBudget('vlot', binnen, { requireCounts: true }).ok, true);
   eq('onbekende stand: fout', checkBudget('zzz', binnen).ok, false);
   ok(checkBudget('steamdeck', {}).remarks.some((r) => /niet gemeten/.test(r)), 'een ongemeten profiel zegt dat het niet gemeten is');
 }
