@@ -197,7 +197,7 @@ zet('foot'); reset();
 pads[0] = null; frame(2);
 ok(!padState().active, 'een losgekoppeld pad zet de hints terug');
 const pad2 = mk('Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)'); pad2.index = 0;
-pads[0] = pad2; frame(2);
+pads[0] = pad2; win.dispatchEvent(new Event('gamepadconnected')); frame(2); // zonder pad pollt het spel 4 Hz; het event wekt de volle poll
 ok(!padState().active, 'een nieuw pad blijft rustig tot de eerste knop');
 pad2.buttons[0].pressed = true; pad2.buttons[0].value = 1; frame(2);
 ok(padState().active && padState().family === 'switch', 'het Switch-pad wordt herkend en actief', padState());

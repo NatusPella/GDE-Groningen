@@ -588,11 +588,16 @@ export function onBenchmarkStop(cb) {
 }
 
 let lastAxes = null;
+const IDLE_POLL_MS = 250;
+let lastIdlePoll = -Infinity, padWake = false;
 function poll(now) {
   requestAnimationFrame(poll);
   const dt = Math.min(0.05, Math.max(0, (now - (lastT || now)) / 1000));
   lastT = now;
   flushUp(now);
+  // zonder verbonden pad hoeft het spel niet elke frame te vragen: 4 Hz (en direct na gamepadconnected)
+  if (padIndex < 0 && !active && !padWake && now - lastIdlePoll < IDLE_POLL_MS) return;
+  lastIdlePoll = now; padWake = false;
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   // coop: speler 1 houdt zijn pad, ook als speler 2 op de andere drukt
   padIndex = pickPad([...pads].filter(Boolean).map((p) => ({ index: p.index, connected: p.connected, active: anyInput(p) })), padIndex, { sticky: !!(world && world.coop) });
@@ -691,6 +696,7 @@ export function initGamepad(inp, w, h = {}) {
   // real keys, clicks, mouse sweeps and touches are noticed by inputdevice.js; they hand the hints back
   onDeviceChange((d) => { if (d !== 'pad' && active) setActive(false); });
   inp.onRealKey = () => noteDevice('kb');
+  window.addEventListener('gamepadconnected', () => { padWake = true; });
   window.addEventListener('gamepaddisconnected', () => {
     if (currentPad()) return;
     const wasActief = active;
