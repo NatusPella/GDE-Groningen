@@ -19,7 +19,7 @@ const mk = () => ({ style: { setProperty: noop, removeProperty: noop }, dataset:
   querySelector: () => mk(), querySelectorAll: () => [], getBoundingClientRect: () => ({ left: 0, top: 0, width: 1, height: 1 }) });
 document.body = mk();
 
-const { countryMachineSpot, countryArriveSpot, countryPlatformRow } = await import('../game/js/stationtravel.js');
+const { countryMachineSpot, countryArriveSpot, countryPlatformRow, stopAlignedS } = await import('../game/js/stationtravel.js');
 const { SpatialGrid } = await import('../game/js/spatialgrid.js');
 const E = await import('../game/js/elevation.js');
 
@@ -170,5 +170,16 @@ if (fs.existsSync(new URL('index-provincie.json', root))) {
 } else {
   console.log('SKIP echte tegels: geen game/world');
 }
+
+t('de halte schuift naar het stationspunt, binnen de buurhaltes (#1745)', () => {
+  const pts = [[0, 0], [1000, 0]], sArr = [0, 1000];
+  const route = { pts, s: sArr, len: 1000, stops: [{ name: 'A', s: 20 }, { name: 'B', s: 500 }, { name: 'C', s: 980 }] };
+  assert.ok(near(stopAlignedS(route, 1, 555, 4), 555, 0.1), 'de halte staat 55 m verder, bij het stationspunt');
+  assert.ok(near(stopAlignedS(route, 1, 900, 4), 620, 0.1), 'nooit verder dan 120 m van de oude plek');
+  assert.ok(stopAlignedS(route, 2, 1500, 0) <= 1000, 'binnen de lijn');
+  assert.ok(stopAlignedS(route, 0, -50, 0) >= 0, 'niet voor het begin');
+  route.stops[1].s = 100;
+  assert.ok(stopAlignedS(route, 1, 30, 0) >= 20 + 80, 'laat ruimte voor het perron van de buurhalte');
+});
 
 console.log(`station_machine_test: ${n}/${n} ok`);

@@ -98,6 +98,30 @@ for (const s of lijst.slice(0, 40)) {
   }
   t.gastWeg = saved;
 }
+// de binnenbocht tussen korte wagens: drie wagens van 5 m op een bocht met straal 9 m overlappen aan de binnenkant; een voertuig daar werd uit de ene wagen
+// in de buurwagen geduwd en bleef erin staan (Bad Nieuweschans). Na de duw staat het in geen enkele wagen meer.
+{
+  const r = routes[0], p = RW.routePoint(r, Math.min(r.len / 2, 4000));
+  const w = mkWorld(p[0] + 30, p[1] + 30); w.clock = 10;
+  RW.updateRailway(1, w);
+  const t = RW.getTrains().find((q) => q.route === r) || RW.getTrains()[0];
+  const oud = t.cars, R = 9, stap = 5 / R;
+  const bocht = [-1, 0, 1].map((i) => ({ ...oud[0], len: 5, off: 0, x: p[0] + R * Math.sin(i * stap), y: p[1] + R * (1 - Math.cos(i * stap)), angle: i * stap, z: 0 }));
+  t.cars = bocht; t.state = 'parked'; t.v = 0;
+  const staatIn = (v) => bocht.some((c) => { const dx = v.x - c.x, dy = v.y - c.y; return Math.abs(dx * Math.cos(c.angle) + dy * Math.sin(c.angle)) < 2.45 && Math.abs(-dx * Math.sin(c.angle) + dy * Math.cos(c.angle)) < 1.4; });
+  let slecht = 0, n = 0;
+  for (const soort of SOORTEN) for (let lx = -4; lx <= 4; lx++) for (const ly of [-1.6, -0.8, 0.4, 0.8, 1.2, 1.6, 2.4]) for (const hoek of [0, 0.7, Math.PI / 2]) {
+    const m = bocht[1];
+    const v = mk(soort, m.x + Math.cos(m.angle) * lx - Math.sin(m.angle) * ly, m.y + Math.sin(m.angle) * lx + Math.cos(m.angle) * ly, 0, m.angle + hoek);
+    w.vehicles = [v]; t.placedAt = t.c; t.placedRoute = t.route;
+    RW.updateRailway(1 / 60, w);
+    n++; checks++;
+    if (staatIn(v)) slecht++;
+  }
+  t.cars = oud; t.placedAt = null;
+  if (slecht) fail(`binnenbocht: ${slecht} van ${n} voertuigen staan na de duw nog in een wagen`);
+  console.log(`binnenbocht: ${n} voertuigen, ${slecht} blijven in een wagen staan`);
+}
 const zmax =Math.max(...zs);
 console.log(`${checks} voertuigen op wagens gezet, wagenhoogte tot ${zmax.toFixed(1)} m`);
 // treinen onderling: geen twee treinen in elkaar, een hele dag per dagsoort (de plekken: het knooppunt)

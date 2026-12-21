@@ -272,7 +272,30 @@ export function countryPlatformPlan(route, s, def, andere = []) {
   return { px, py, tx, ty, nx, ny };
 }
 
+// De halte van een lijn ligt in de data op het eerste spoorpunt binnen 400 m van het station, 40 tot 70 m naast het echte
+// stationspunt (#1745). Dit zoekt op de lijn het punt dat het dichtst bij het stationspunt ligt, binnen maxShift m van de oude
+// plek en tussen de buurhaltes. Puur: geeft de nieuwe s, of de oude als er geen betere plek is.
+export function stopAlignedS(route, idx, x, y, maxShift = 120) {
+  const stops = route.stops, s0 = stops[idx].s;
+  const lo = Math.max(idx > 0 ? stops[idx - 1].s + PLAT_LEN : 0, s0 - maxShift);
+  const hi = Math.min(idx < stops.length - 1 ? stops[idx + 1].s - PLAT_LEN : route.len, s0 + maxShift);
+  if (!(hi > lo) || !route.pts || !route.s) return s0;
+  let best = s0, bd = Infinity;
+  for (let i = 0; i < route.pts.length - 1; i++) {
+    const sa = route.s[i], sb = route.s[i + 1];
+    if (sb < lo || sa > hi) continue;
+    const [ax, ay] = route.pts[i], [bx, by] = route.pts[i + 1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9;
+    let t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2));
+    const at = Math.max(lo, Math.min(hi, sa + (sb - sa) * t));
+    t = (at - sa) / ((sb - sa) || 1);
+    const d = Math.hypot(ax + dx * t - x, ay + dy * t - y);
+    if (d < bd) { bd = d; best = at; }
+  }
+  return Math.abs(best - s0) < 10 ? s0 : Math.round(best * 10) / 10;   // een kleine afwijking laat de halte staan: de perrons van die haltes zijn gemeten
+}
+
 function placeCountryStation(map, def, stops, scene) {
+  for (const q of stops) q.route.stops[q.idx].s = q.s = stopAlignedS(q.route, q.idx, def.x, def.y);   // de halte bij het echte stationspunt (#1745)
   const st = stops[0];
   const andere = [...new Set(getTrains().map((t) => t.route))].filter((r) => r !== st.route);
   const { px, py, tx, ty, nx, ny } = countryPlatformPlan(st.route, st.s, def, andere);
