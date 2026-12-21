@@ -67,9 +67,11 @@ import { tagPleiadenlaan, tagKorenbloemstraat } from './thuis3d.js';
 import { makeFlatPlan, FLAT_WALL_H } from './flatplan.js';
 import { clearCamera } from './interiorcam.js';
 import { growthNow } from './homegrowthlive.js';
-import { inHomePlan, homePlanPrompt, homePlanInteract, homePlanCamera, updateHomePlan, leaveHomePlanNow } from './homeplanlive.js'; // #1372: de binnenkant van hoeve en museum
+import { inHomePlan, homePlanPrompt, homePlanInteract, homePlanCamera, updateHomePlan, leaveHomePlanNow, planCenter } from './homeplanlive.js'; // #1372: de binnenkant van hoeve en museum
 import { chooseSpawn, chooseFlatSpawn, binnenOpslag, readIndoorSave, makeIndoorWait, tickBinnenWacht, binnenPending } from './spawnbinnen.js';
 import { huidigThuisNu } from './thuisstand.js';
+import { HOEVE_THUIS, MUSEUM_THUIS } from './thuiskeuze.js';
+import { homeOf, DEFAULT_HOME } from './homebase.js';
 import { getSettings } from './settings.js';
 import { eierbalPlan } from './eierbal_rules.js';
 import { hungerAte, hungerSlept, isPeckish } from './hungerlive.js'; // G38: eten en slapen zetten de maag op nul
@@ -592,7 +594,7 @@ export function initHome(w) {
   }
   for (const r of home.rack.rails) addStaticCollider('rail', (r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2, 0.06, Math.hypot(r.x2 - r.x1, r.y2 - r.y1) / 2, Math.atan2(r.y2 - r.y1, r.x2 - r.x1));
   w.homeActions = { goHome: () => goHome(w), canGoHome: () => canGoHome(w) === '' };
-  setHomePlace(() => ({ x: home.icon.x, y: home.icon.y, name: 'Thuis' }));
+  setHomePlace(() => ({ ...(thuisPandPlek(w) || home.icon), name: 'Thuis' })); // #1372: kaart, haltes en taxi volgen het gekozen thuis
   // a respawn (or anything else that moves the player off the flat) takes the flat down
   w.onRespawn.push(() => { if (inside) dropFlat(w); if (inHomePlan()) leaveHomePlanNow(w); });
   w.camAdjust = homeCamera;
@@ -1003,6 +1005,10 @@ function buildFlatInside(w) {
 const startBinnen = () => { try { return getSettings().startBinnen !== false; } catch (e) { return true; } };
 // Until Homebase hangs in the game (#1121) the one physical home is the flat in Paddepoel; then this reads activeHome().
 const huidigThuis = () => huidigThuisNu(); // #1372: de flat, tenzij de speler de hoeve of het museum als thuis vastpinde (thuisstand.js)
+// De hoeve en het museum hebben een eigen voordeur (homeplanlive.js) en geen flatbinnenkant: wakker worden en laden blijven in de flat.
+const isPandThuis = (h) => !!h && (h.id === HOEVE_THUIS || h.id === MUSEUM_THUIS);
+const spawnThuis = () => (isPandThuis(huidigThuis()) ? homeOf(DEFAULT_HOME) : huidigThuis());
+const thuisPandPlek = (w) => { const h = huidigThuis(), c = isPandThuis(h) ? planCenter(w, h.interior) : null; return c ? { x: c.x, y: c.y } : null; };
 const coopRol = (w) => (w.coopNet ? (w.coopNet.role === 'client' ? 'gast' : 'host') : 'solo');
 
 function spawnInFlat(w) {
@@ -1183,7 +1189,7 @@ function goHome(w) {
     stockNow(w);
     placeAtLobby(w);
     // spawnbinnen.js: "Naar huis" brings you home, so upstairs; no flat (or it fails): you stay at the lobby door
-    if (chooseSpawn({ situatie: 'naar-huis', instelling: startBinnen(), thuis: huidigThuis(), rol: coopRol(w) }).plek === 'binnen') spawnInFlat(w);
+    if (chooseSpawn({ situatie: 'naar-huis', instelling: startBinnen(), thuis: spawnThuis(), rol: coopRol(w) }).plek === 'binnen') spawnInFlat(w);
   }, 450);
 }
 
@@ -1201,7 +1207,7 @@ export function applyHomeOnLoad(w, d) {
   // gast bij de host en een speler die Start binnen (thuis) uit heeft; dan staat hij bij de lobby.
   let verhaalThuis = false;
   try { verhaalThuis = !!(verhaalThuisBron && verhaalThuisBron()); } catch (e) { /* no story yet */ }
-  const keuze = chooseSpawn({ situatie: 'laden', verhaalThuis, instelling: startBinnen(), thuis: huidigThuis(), rol: coopRol(w), saveCtx: laadtOpOpslagplek(d) ? 'busy' : 'home', binnenSave: readIndoorSave(d) });
+  const keuze = chooseSpawn({ situatie: 'laden', verhaalThuis, instelling: startBinnen(), thuis: spawnThuis(), rol: coopRol(w), saveCtx: laadtOpOpslagplek(d) ? 'busy' : 'home', binnenSave: readIndoorSave(d) });
   if (keuze.plek === 'houd') {
     // a mid-mission save made upstairs: back on the street, not inside the tower
     if (inPoly(TOWER, hoofdspeler(w).x, hoofdspeler(w).y, 1)) placeAtLobby(w);
@@ -1240,7 +1246,7 @@ export function stepOutForCutscene(w) {
 }
 export function backUpAfterCutscene(w) {
   if (!home || inside) return false;
-  if (chooseSpawn({ situatie: 'opening-na-laden', instelling: startBinnen(), thuis: huidigThuis(), rol: coopRol(w) }).plek !== 'binnen') return false;
+  if (chooseSpawn({ situatie: 'opening-na-laden', instelling: startBinnen(), thuis: spawnThuis(), rol: coopRol(w) }).plek !== 'binnen') return false;
   return spawnInFlat(w) === 'klaar';
 }
 

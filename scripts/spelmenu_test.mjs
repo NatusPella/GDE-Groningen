@@ -71,8 +71,8 @@ ok(!/localStorage\.(setItem|getItem)\([^)]*spel/i.test(pm), 'Spel bewaart niets 
 // de tabbladen van Spel, de sectie en alles eromheen
 const sub = (pm.match(/spel: \[((?:\[[^\]]+\],? ?)+)\],/) || [])[1] || '';
 const subIds = [...sub.matchAll(/\['(\w+)', '([^']+)'\]/g)].map((x) => x[1]);
-ok(subIds.join() === 'overzicht,samen,spelers,uitnodigen,sessie,acties', 'Spel heeft één tabrij: Overzicht, Samen spelen (zonder sessie) of Spelers, Uitnodigen en Sessie (in een sessie), en Opslaan en stoppen (ontwerp Samen spelen 24-11)', subIds.join());
-ok(subIds.every((id) => ['overzicht', 'samen', 'spelers', 'uitnodigen', 'sessie'].includes(id) || spelSrc.includes(`tab('${id}'`) || spelSrc.includes(`data-sub="${id}" class="sp-opslaan`)) && spelSrc.includes('data-sub="overzicht" class="pm-ov pm-spelov"'), 'elk tabblad heeft zijn inhoud (Overzicht tekent zich in Spel)');
+ok(subIds.join() === 'overzicht,thuis,samen,spelers,uitnodigen,sessie,acties', 'Spel heeft één tabrij: Overzicht, Thuis (#1372), Samen spelen (zonder sessie) of Spelers, Uitnodigen en Sessie (in een sessie), en Opslaan en stoppen (ontwerp Samen spelen 24-11)', subIds.join());
+ok(subIds.every((id) => ['overzicht', 'thuis', 'samen', 'spelers', 'uitnodigen', 'sessie'].includes(id) || spelSrc.includes(`tab('${id}'`) || spelSrc.includes(`data-sub="${id}" class="sp-opslaan`)) && spelSrc.includes('data-sub="overzicht" class="pm-ov pm-spelov"'), 'elk tabblad heeft zijn inhoud (Overzicht tekent zich in Spel)');
 // #979: de twee verhuisde tabbladen staan nu onder Instellingen, met hun eigen inhoud.
 const setSub = (pm.match(/settings: \[((?:\[[^\]]+\],? ?)+)\],/) || [])[1] || '';
 const setIds = [...setSub.matchAll(/\['(\w+)', '([^']+)'\]/g)].map((x) => x[1]);
