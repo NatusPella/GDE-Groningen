@@ -44,5 +44,13 @@ console.log('#657/#774 meting: 1 leesactie per bestand bij de eerste start; daar
 const src = fs.readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
 ok(/cacheHeaders\(st,/.test(src) && /status: 304/.test(src), 'de app-handler valideert');
 ok(/packagedValidatorCache/.test(src), 'gepackagede app://-handler gebruikt de validatorcache');
+// #1758: gepackagd: code, stijl en lettertypen immutable, media no-store, de rest no-cache; ongepackagd (geen immutableKey) blijft no-cache
+const { cachePolicy, IMMUTABLE_CC } = require('../desktop/httpcache.cjs');
+ok(cachePolicy('js/main.js', true) === IMMUTABLE_CC && cachePolicy('css/a.CSS', true) === IMMUTABLE_CC && cachePolicy('fonts/x.woff2', true) === IMMUTABLE_CC, 'gepackagd: code, css en fonts immutable');
+ok(cachePolicy('audio/a.ogg', true) === 'no-store' && cachePolicy('v/a.mp4', true) === 'no-store', 'gepackagd: media no-store');
+ok(cachePolicy('index.html', true) === 'no-cache' && cachePolicy('world/t.gdt', true) === 'no-cache', 'gepackagd: html en tegels no-cache');
+ok(cachePolicy('js/main.js', false) === 'no-cache', 'ongepackagd: altijd no-cache');
+ok(cacheHeaders(stat, {}, null, { immutableKey: '1:js/a.js', cache: new Map(), file: 'js/a.js' }).cacheControl === IMMUTABLE_CC, 'cacheHeaders geeft immutable voor een gepackagd .js');
+ok(/cache-versie\.txt/.test(src) && /clearCache/.test(src), 'main.js leegt de HTTP-cache bij een versiewissel');
 console.log(`${n - fails}/${n} httpcache`);
 process.exit(fails ? 1 : 0);

@@ -126,7 +126,7 @@ async function serve(request) {
     // In een gepackagede build zijn de gamestatic-bestanden onveranderlijk binnen de sessie:
     // valideer eerst zonder fs.readFile en bij een warme cache-hit ook zonder fs.stat.
     const cacheOpts = !wantedRange && app.isPackaged
-      ? { immutableKey: `${app.getVersion()}:${path.relative(GAME_DIR, file)}`, cache: packagedValidatorCache }
+      ? { immutableKey: `${app.getVersion()}:${path.relative(GAME_DIR, file)}`, cache: packagedValidatorCache, file }
       : null;
     const st = cacheOpts && packagedValidatorCache.has(cacheOpts.immutableKey) ? null : await fs.stat(file);
     const body = wantedRange || cacheOpts ? null : await fs.readFile(file);
@@ -376,7 +376,7 @@ if (!app.requestSingleInstanceLock()) {
     const map = path.join(app.getPath('pictures'), MAP_NAAM);
     try { await fs.mkdir(map, { recursive: true }); return (await shell.openPath(map)) === ''; } catch (er) { return false; }
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     app.setAboutPanelOptions({
       applicationName: APP_NAME,
       applicationVersion: app.getVersion(),
@@ -389,6 +389,15 @@ if (!app.requestSingleInstanceLock()) {
     // geen microfoon, camera, locatie of meldingen voor de pagina: alleen wat het spel zelf nodig heeft (audit 13-12)
     session.defaultSession.setPermissionRequestHandler((wc, recht, geef) => geef(rechtToegestaan(recht)));
     session.defaultSession.setPermissionCheckHandler((wc, recht) => rechtToegestaan(recht));
+    // #1758: code, stijl en lettertypen zijn immutable (httpcache.cjs); bij een andere versie gaat de oude HTTP-cache leeg
+    if (app.isPackaged) {
+      const vFile = path.join(app.getPath('userData'), 'cache-versie.txt');
+      let vorige = '';
+      try { vorige = fsSync.readFileSync(vFile, 'utf8').trim(); } catch (e) { /* eerste start */ }
+      if (vorige !== app.getVersion()) {
+        try { await session.defaultSession.clearCache(); fsSync.writeFileSync(vFile, app.getVersion()); } catch (e) { console.warn('cache leegmaken mislukt', e && e.message); }
+      }
+    }
     buildMenu();
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
