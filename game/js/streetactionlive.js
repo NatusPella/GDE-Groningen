@@ -8,6 +8,8 @@ import { magAaien } from './aaien.js';
 import { handelingKans, antwoordVan, planVervolg, vervolgEchoes, verlopen } from './streetaction.js';
 import { recordStraat } from './reputationlive.js';
 import { devWarn } from './devwarn.js';
+import { storyFlag } from './storyquery.js';
+import { zijdingBezit } from './zijdingen.js';
 
 const dagVan = (w) => (w && w.calendar && Number.isFinite(w.calendar.day) ? w.calendar.day : 0);
 
@@ -39,5 +41,5 @@ export function straatVervolgEchoes(w) {
   if (!w || !Array.isArray(w.straatVervolg)) return [];
   const dag = dagVan(w);
   w.straatVervolg = verlopen(w.straatVervolg, dag);
-  return vervolgEchoes(w.straatVervolg, dag);
+  return vervolgEchoes(w.straatVervolg, dag, (mid) => { try { return zijdingBezit(mid, (v) => storyFlag(v)); } catch (e) { return false; } });
 }
