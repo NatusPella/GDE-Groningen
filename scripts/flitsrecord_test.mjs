@@ -1,7 +1,7 @@
 // Het flitsrecord per flitspaal (game/js/flitsrecord.js): sleutel, nieuw record, teksten en de bedrading in flitspaal.js. Pure test.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { flitsSleutel, flitsRecordUitslag, flitsRecordTekst, flitsVoortgang } from '../game/js/flitsrecord.js';
+import { flitsSleutel, flitsRecordUitslag, flitsRecordTekst, flitsVoortgang, flitsMedaille, FLITS_MEDAILLE_KMH } from '../game/js/flitsrecord.js';
 
 assert.equal(flitsSleutel({ x: 100.4, y: -20.6 }), 'flitspaal-100_-21');
 assert.equal(flitsSleutel(null), '');
@@ -27,4 +27,8 @@ const src = fs.readFileSync('game/js/flitspaal.js', 'utf8');
 assert.match(src, /noteFlitsRecord\(world, cam, speedKmh\)/);
 assert.match(src, /world\.money = Math\.max\(0, world\.money - fine\)/);
 assert.ok(src.indexOf('world.money = Math.max(0, world.money - fine)') < src.lastIndexOf('noteFlitsRecord(world, cam, speedKmh)'), 'record na de boete');
+assert.deepEqual([0, 99.9, 100, 139, 140, 179, 180, 300].map(flitsMedaille), [0, 0, 1, 1, 2, 2, 3, 3], 'medaille uit de snelheid');
+assert.equal(flitsMedaille(NaN), 0);
+assert.equal(FLITS_MEDAILLE_KMH.length, 3);
+assert.match(src, /medal: medaille/);
 console.log('flitsrecord_test ok');

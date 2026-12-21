@@ -28,3 +28,14 @@ export function flitsVoortgang(cams, recordVan) {
   const gehaald = lijst.filter((c) => { const r = recordVan(flitsSleutel(c)); return r && Number.isFinite(r.best) && r.best > 0; }).length;
   return { gehaald, totaal: lijst.length };
 }
+
+// De medaille bij een flitsrecord (#1629): brons vanaf 100 km/u, zilver vanaf 140, goud vanaf 180. 0 is geen medaille. Het record zelf blijft de hoogste snelheid;
+// de medaille volgt die snelheid en wordt nooit teruggezet (recordChallengeResult bewaart de beste).
+export const FLITS_MEDAILLE_KMH = Object.freeze([100, 140, 180]);
+export function flitsMedaille(kmh) {
+  const k = Number(kmh);
+  if (!Number.isFinite(k)) return 0;
+  let m = 0;
+  for (let i = 0; i < FLITS_MEDAILLE_KMH.length; i++) if (k >= FLITS_MEDAILLE_KMH[i]) m = i + 1;
+  return m;
+}
