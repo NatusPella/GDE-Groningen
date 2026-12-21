@@ -100,8 +100,11 @@
   "sim/collide.js:flatRing",
   "sim/collide.js:ringContains",
   "sim/collide.js:ringNearest",
+  "sim/collide.js:segmentHitsPolys",
   "sim/follow.js:F_CHASE_DODGE",
   "sim/follow.js:F_OBSTACLE_SKIP",
+  "sim/follow.js:F_PLAYER",
+  "sim/follow.js:PATH_LEN",
   "sim/follow.js:followOne",
   "sim/height.js:TILE",
   "sim/meshwrite.js:writeInstanceMatrix",
@@ -118,7 +121,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8798,
+ "exportsAlleenTests": 8796,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],
