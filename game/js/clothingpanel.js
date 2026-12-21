@@ -175,7 +175,9 @@ export function wardrobeSections(ctx) {
   }
   // Bewaren: een look die al ergens staat bewaar je niet nog eens, een overschrijving kan met één keuze terug (verfijnronde 22-11)
   const holding = presetHolding(ch);
+  const leeg = presets.findIndex((p) => !p); // alleen de eerste lege plek: acht gelijke regels zeggen niets (21-12)
   const saveItems = presets.map((p, i) => {
+    if (!p && i !== leeg) return null;
     const same = holding >= 0 && holding !== i ? presets[holding] : null;
     const here = holding === i;
     return {
@@ -188,7 +190,7 @@ export function wardrobeSections(ctx) {
         return p ? `${name} overschreven. De vorige zet je hieronder terug` : `Bewaard als ${name}. Wissel onderweg met toets 6`;
       },
     };
-  });
+  }).filter(Boolean);
   // golf4-g2: een bewaarde outfit weer weggooien (clearPreset bestond al, de kast kende hem niet)
   presets.forEach((p, i) => { if (p) saveItems.push({ id: 'cx-' + i, icon: 'kl_outfit', label: `Gooi ${p.name} weg`, desc: 'De stukken blijven in je kast, alleen de bewaarde outfit verdwijnt', price: 0, keepFocus: true, verb: 'Weggooien', preview: ctx.previewOf({ ...p.worn }), buy() { return clearPreset(ch, i) ? `${p.name} weggegooid` : null; } }); });
   if (canUndoPreset(ch)) {
@@ -197,7 +199,6 @@ export function wardrobeSections(ctx) {
       buy() { const r = undoPreset(ch); return r.ok ? `${r.name} staat weer op plek ${r.index + 1}` : null; },
     });
   }
-  sections.push({ title: 'Bewaar', note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de acht outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
   if (!ctx.fitting) sections.push(...kastHaarSecties(ctx));
   if (completeSets.length) sections.push({ title: 'Sets', note: 'Alle stukken erbij? Dan zit er een set in je kast', items: completeSets.map((s) => setWardrobeItem(ctx, s)) });
   for (const g of GROUPS) {
@@ -207,6 +208,7 @@ export function wardrobeSections(ctx) {
     }
     if (items.length) sections.push({ title: g.title, note: `${items.filter((it) => it.tag === 'Aan').length} aan`, items });
   }
+  sections.push({ title: 'Bewaar', note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de acht outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
   // Postuur: de lichaamsvorm (clothinghair.js). Kleding en haar zijn voor iedereen; alleen de pasvorm hangt van het lichaam af.
   sections.push({
     title: 'Postuur', note: 'Alleen de pasvorm: elk kledingstuk en elk kapsel past bij elke vorm',
@@ -355,8 +357,8 @@ export function fittingSections(base) {
   const ch = ctx.ch;
   const out = [];
   const wardrobe = wardrobeSections(ctx);
-  // eerst wat je wilt kiezen en bewaren, dan wat de winkel heeft, dan de rest van de kast
-  const head = wardrobe.filter((s) => s.title === 'Outfits' || s.title === 'Bewaar');
+  // eerst je bewaarde outfits, dan wat de winkel heeft, dan de rest van de kast
+  const head = wardrobe.filter((s) => s.title === 'Outfits');
   const rest = wardrobe.filter((s) => !head.includes(s));
   out.push(...head);
   if (ctx.shopKey) {
