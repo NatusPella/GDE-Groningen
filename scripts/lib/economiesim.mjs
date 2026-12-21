@@ -184,7 +184,7 @@ export function fieldCycle(parcelId, crop, { rented = false } = {}) {
   const haFactor = Math.min(4, Math.max(0.5, p.ha / BOER.HA_REF));   // zoals opbrengstKg
   const kg = g.kgBasis * (1 + BOER.MEST_BONUS) * (rented ? 1 : (1 + BOER.CULT_BONUS) * (1 + BOER.SPUIT_BONUS)) * bodemFactor(p.bodem) * haFactor;
   const revenue = kg * g.prijsKg;
-  const rent = rented ? RENTED_TASKS.reduce((sum, t) => sum + BOER.kosten({ machines: {} }, t, crop).huur, 0) : 0;
+  const rent = rented ? RENTED_TASKS.reduce((sum, t) => sum + BOER.kosten({ machines: {} }, t, crop, { ha: p.ha }).huur, 0) : 0;
   const material = g.zaaigoed + BOER.TAKEN.bemesten.mest + (rented ? 0 : BOER.TAKEN.spuiten.mest) + rent;
   const size = fieldSize(p.ha);
   let workS = 0;

@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import * as S from './lib/economiesim.mjs';
 import { PERCELEN, SCHENK_PERCELEN } from '../game/js/percelen.js';
-import { GEWAS_IDS, GEWASSEN, HA_REF } from '../game/js/boerderij.js';
+import { GEWAS_IDS, GEWASSEN, HA_REF, MACHINES, huurFactor } from '../game/js/boerderij.js';
 import { veldMaat, MAX_RIJEN, RIJEN, RIJ_LEN } from '../game/js/werkgang.js';
 
 export const NORM_ACTIEF_MIN = 1200;   // € per actief uur: geen akker zakt onder het doel per echt uur van twee akkers samen
@@ -81,6 +81,45 @@ t('pacht: met gehuurde machines (huur per taak) blijft elke akker onder €3.600
   for (const p of akkers) for (const g of AKKERGEWAS) {
     const r = S.fieldCycle(p.id, g, { rented: true });
     assert.ok(r.perActiveHour >= S.NORM.bijbaanMin && r.perActiveHour <= 3600, `${p.id} ${g}: €${r.perActiveHour}` /* bekende uitschieter: uien op de grootste percelen met huurmachines zitten boven de €3.150 van de bijbaanlijst (hoge-akker €3.517); de grens van S1 beslist of dat omlaag moet */);
+  }
+});
+// #1648 (besluit eigenaar 21-12): huren is de goedkope instap, een eigen machine verdient zich terug. Per machinetype het venster (actieve uren
+// werk met die machine, per akker en gewas) waarin de aanschaf zich terugverdient uit de bespaarde huur, met de doelwaarde voor De Zonnehoek.
+export const TERUGVERDIEN = {
+  ploeg: { taken: ['ploegen'], venster: [3, 6], doel: 5.6 },
+  zaaimachine: { taken: ['zaaien', 'bemesten'], venster: [3, 6], doel: 5.9 },
+  rooier: { taken: ['oogsten'], venster: [3, 6], doel: 5.6 },
+};
+const terugverdien = (m, r, ha) => MACHINES[m].koop / ((MACHINES[m].huur * TERUGVERDIEN[m].taken.length * huurFactor(null, ha)) / (r.activeMin / 60));
+// de hele set samen verdient zich sneller terug dan elke machine apart gerekend: de bonus van cultiveren en spuiten komt erbij
+const TERUGVERDIEN_SET = [1.5, 6];
+const koopTotaal = Object.values(MACHINES).reduce((x, m) => x + m.koop, 0);
+t('terugverdientijd per machinetype: elke machine verdient zich terug in 3 tot 6 actieve uren werk, op elke akker en voor elk gewas', () => {
+  for (const [m, d] of Object.entries(TERUGVERDIEN)) for (const p of akkers) for (const g of AKKERGEWAS) {
+    const h = terugverdien(m, S.fieldCycle(p.id, g), p.ha);
+    assert.ok(h >= d.venster[0] && h <= d.venster[1], `${m} ${p.id} ${g}: ${h.toFixed(1)} actieve uren`);
+  }
+  const z = terugverdien('ploeg', S.fieldCycle('zonnehoek-akker', 'aardappelen'), 1.2);
+  assert.ok(Math.abs(z - TERUGVERDIEN.ploeg.doel) < 0.3, `doel ploeg op De Zonnehoek: ${z.toFixed(2)}`);
+  for (const m of ['zaaimachine', 'rooier']) { const h = terugverdien(m, S.fieldCycle('zonnehoek-akker', 'aardappelen'), 1.2); assert.ok(Math.abs(h - TERUGVERDIEN[m].doel) < 0.3, `doel ${m} op De Zonnehoek: ${h.toFixed(2)}`); }
+});
+t('huren of kopen: per actief uur verdient een eigen machine meer, bij één ronde wint huren, na de terugverdientijd wint kopen', () => {
+  for (const p of akkers) for (const g of AKKERGEWAS) {
+    const o = S.fieldCycle(p.id, g), h = S.fieldCycle(p.id, g, { rented: true });
+    assert.ok(o.perActiveHour > h.perActiveHour, `${p.id} ${g}: eigen €${o.perActiveHour} tegenover gehuurd €${h.perActiveHour} per actief uur`);
+    const winstPerRonde = o.profit - h.profit;   // bespaarde huur plus de bonus van cultiveren en spuiten
+    assert.ok(winstPerRonde > 0, `${p.id} ${g}: eigen werk levert per ronde meer op`);
+    assert.ok(o.profit - koopTotaal < h.profit, `${p.id} ${g}: de eerste ronde is huren goedkoper dan alles kopen`);
+    const rondes = Math.ceil(koopTotaal / winstPerRonde);
+    assert.ok(rondes * o.profit - koopTotaal >= rondes * h.profit, `${p.id} ${g}: na ${rondes} rondes is kopen beter`);
+    const uren = (koopTotaal / winstPerRonde) * (o.activeMin / 60);
+    assert.ok(uren >= TERUGVERDIEN_SET[0] && uren <= TERUGVERDIEN_SET[1], `${p.id} ${g}: de hele set verdient zich terug na ${uren.toFixed(1)} actieve uren`);
+  }
+});
+t('geen combinatie van huren of kopen gaat boven het loonplafond per actief uur', () => {
+  for (const p of akkers) for (const g of AKKERGEWAS) for (const rented of [false, true]) {
+    const r = S.fieldCycle(p.id, g, { rented });
+    assert.ok(r.perActiveHour <= S.NORM.plafond, `${p.id} ${g} ${rented ? 'gehuurd' : 'eigen'}: €${r.perActiveHour}`);
   }
 });
 t('passief plafond: het deel van het personeel (passiefDeel) ligt onder het actieve plafond, en de norm is ordelijk', () => {

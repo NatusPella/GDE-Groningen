@@ -119,20 +119,20 @@ t('de opbrengst volgt het werk: goed ploegen, zaaien en bemesten loont, slordig 
 
 t('de kosten: huur van de machine, nul voor een eigen machine, zaaigoed en mest', () => {
   const b = B.nieuweBoerderij();
-  assert.deepEqual(B.kosten(b, 'ploegen'), { huur: 15, materiaal: 0, totaal: 15 });
-  assert.deepEqual(B.kosten(b, 'zaaien'), { huur: 10, materiaal: 40, totaal: 50 });
-  assert.deepEqual(B.kosten(b, 'zaaien', 'bieten'), { huur: 10, materiaal: 30, totaal: 40 });
-  assert.deepEqual(B.kosten(b, 'bemesten'), { huur: 10, materiaal: 25, totaal: 35 });
+  assert.deepEqual(B.kosten(b, 'ploegen'), { huur: B.MACHINES.ploeg.huur, materiaal: 0, totaal: B.MACHINES.ploeg.huur });
+  assert.deepEqual(B.kosten(b, 'zaaien'), { huur: B.MACHINES.zaaimachine.huur, materiaal: 40, totaal: 40 + B.MACHINES.zaaimachine.huur });
+  assert.deepEqual(B.kosten(b, 'zaaien', 'bieten'), { huur: B.MACHINES.zaaimachine.huur, materiaal: 30, totaal: 30 + B.MACHINES.zaaimachine.huur });
+  assert.deepEqual(B.kosten(b, 'bemesten'), { huur: B.MACHINES.zaaimachine.huur, materiaal: 25, totaal: 25 + B.MACHINES.zaaimachine.huur });
   assert.deepEqual(B.kosten(b, 'afleveren'), { huur: 0, materiaal: 0, totaal: 0 });
-  assert.equal(B.koop(b, 'ploeg', 500).ok, true);
+  assert.equal(B.koop(b, 'ploeg', B.MACHINES.ploeg.koop).ok, true);
   assert.equal(B.kosten(b, 'ploegen').totaal, 0);
-  assert.equal(B.kosten(b, 'zaaien').huur, 10, 'een andere machine blijft huur');
+  assert.equal(B.kosten(b, 'zaaien').huur, B.MACHINES.zaaimachine.huur, 'een andere machine blijft huur');
 });
 
 t('machines kopen: te weinig geld, al van jou, onbekend', () => {
   const b = B.nieuweBoerderij();
-  assert.equal(B.koop(b, 'rooier', 599).ok, false); assert.equal(b.machines.rooier, 'huur');
-  assert.equal(B.koop(b, 'rooier', 600).ok, true); assert.equal(b.machines.rooier, 'eigen'); assert.equal(b.totaal.uitgaven, 600);
+  const RK = B.MACHINES.rooier.koop; assert.equal(B.koop(b, 'rooier', RK - 1).ok, false); assert.equal(b.machines.rooier, 'huur');
+  assert.equal(B.koop(b, 'rooier', RK).ok, true); assert.equal(b.machines.rooier, 'eigen'); assert.equal(b.totaal.uitgaven, RK);
   assert.equal(B.koop(b, 'rooier', 9999).ok, false);
   assert.equal(B.koop(b, 'bestaatniet', 9999).ok, false);
   assert.equal(B.koop(b, 'ploeg', NaN).ok, false);
@@ -194,7 +194,7 @@ t('de economie: een volle ronde van een perceel levert meer op dan ze kost, en d
     kosten += B.kosten(b, 'oogsten').totaal;
     const o = doe(b, 'oogsten');
     const bedrag = B.lever(b, 1).bedrag;
-    assert.ok(bedrag > kosten * 3, `${gewas}: ${bedrag} tegen ${kosten}`);
+    assert.ok(bedrag > kosten * 2.5, `${gewas}: ${bedrag} tegen ${kosten}`);
     const winst = bedrag - kosten;
     // een ronde werk duurt ruim tien minuten: de winst per uur blijft bij de bijbanen (ongeveer 1500 tot 3000 euro per uur)
     assert.ok(winst * 6 >= 1000 && winst * 6 <= 4000, `${gewas}: winst ${winst} per ronde van tien minuten, ${winst * 6} per uur`);
@@ -344,10 +344,10 @@ t('taken uit het geld: te weinig geld weigert, genoeg betaalt de huur en het zaa
   LL.zetProfielVoorTest(null, nepOpslag());
   const w = nepWereld(100);
   assert.equal(Live.neemTaak(w, 'zaaien').ok, false, 'op braak kan niet gezaaid worden');
-  assert.equal(Live.neemTaak(w, 'ploegen').ok, true); assert.equal(w.money, 85);
+  assert.equal(Live.neemTaak(w, 'ploegen').ok, true); assert.equal(w.money, 100 - B.MACHINES.ploeg.huur);
   Live.rondAf(w, 'ploegen', 1);
-  w.money = 49; const arm = Live.neemTaak(w, 'zaaien'); assert.equal(arm.ok, false); assert.match(arm.reden, /€50/); assert.equal(w.money, 49);
-  w.money = 100; assert.equal(Live.neemTaak(w, 'zaaien').ok, true); assert.equal(w.money, 50);
+  const zk = 40 + B.MACHINES.zaaimachine.huur; w.money = zk - 1; const arm = Live.neemTaak(w, 'zaaien'); assert.equal(arm.ok, false); assert.match(arm.reden, new RegExp('€' + zk)); assert.equal(w.money, zk - 1);
+  w.money = 100; assert.equal(Live.neemTaak(w, 'zaaien').ok, true); assert.equal(w.money, 100 - zk);
   Live.rondAf(w, 'zaaien', 1);
   assert.ok(LL.getProfiel().vakken.landbouw.xp >= 24, 'punten voor de taken');
   assert.ok(LL.getProfiel().vakken.landbouw.uniek.includes('gewas-aardappelen'));
@@ -367,7 +367,7 @@ t('verkopen: met de loonfactor van Landbouw, de gasten krijgen hun deel, en mach
   b.schuur = { gewas: 'bieten', kg: 4000, kwaliteit: 1 }; w.money = 0;
   const samen = Live.leverAf(w, 1, { groepsn: 2 });
   assert.equal(samen.betaald, Math.round(624 * 1.5), 'twee spelers: x1,5'); assert.equal(w.gedeeld[1].i.basis, 720);
-  w.money = 700; assert.equal(Live.koopMachine(w, 'rooier').ok, true); assert.equal(w.money, 100);
+  w.money = B.MACHINES.rooier.koop + 100; assert.equal(Live.koopMachine(w, 'rooier').ok, true); assert.equal(w.money, 100);
   assert.equal(Live.koopMachine(w, 'rooier').ok, false);
   Live.zetBoerderijVoorTest(null, null); LL.zetProfielVoorTest(null, null);
 });

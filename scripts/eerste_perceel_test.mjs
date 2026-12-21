@@ -14,6 +14,7 @@ import { PERCELEN } from '../game/js/percelen.js';
 import { GEWAS_IDS, GEWASSEN } from '../game/js/boerderij.js';
 
 export const DOEL_UUR = [5, 8];
+export const HUUR_MAX_UUR = 10;   // #1648: met gehuurde machines is de huur hoger (huren is de goedkope instap), dus een perceel is iets later terug dan met eigen machines
 const SPELDAG_UUR = 0.4;
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + e.message.split('\n')[0]); } };
@@ -46,13 +47,13 @@ t('de meting kent elk koopperceel en elke soort, en elke cyclus maakt winst', ()
 });
 t('het goedkoopste koopperceel (het eerste dat je kunt kopen) is binnen 8 uur zelf bewerken terug, met eigen en met gehuurde machines', () => {
   const eerste = [...vast].sort((a, b) => a.prijs - b.prijs)[0];
-  assert.ok(eerste.eigen.uur <= DOEL_UUR[1] && eerste.huur.uur <= DOEL_UUR[1], `${eerste.id}: ${eerste.eigen.uur.toFixed(1)} / ${eerste.huur.uur.toFixed(1)} uur`);
+  assert.ok(eerste.eigen.uur <= DOEL_UUR[1] && eerste.huur.uur <= HUUR_MAX_UUR, `${eerste.id}: ${eerste.eigen.uur.toFixed(1)} / ${eerste.huur.uur.toFixed(1)} uur`);
 });
-t('elk koopperceel van percelen.js is met de bijbaan (gehuurde machines) binnen 8 uur terug', () => {
-  for (const r of vast) assert.ok(r.huur.uur <= DOEL_UUR[1], `${r.id} (${r.ha} ha, €${r.prijs}): ${r.huur.uur.toFixed(1)} uur`);
+t('elk koopperceel van percelen.js is met de bijbaan (gehuurde machines) binnen 10 uur terug', () => {
+  for (const r of vast) assert.ok(r.huur.uur <= HUUR_MAX_UUR, `${r.id} (${r.ha} ha, €${r.prijs}): ${r.huur.uur.toFixed(1)} uur`);
 });
-t('een Bezit-perceel van 1 ha of meer is in elke streek binnen 8 uur terug, met eigen en met gehuurde machines', () => {
-  for (const r of raster.filter((x) => x.ha >= 1)) assert.ok(r.eigen.uur <= DOEL_UUR[1] && r.huur.uur <= DOEL_UUR[1], `${r.kind} ${r.streek} ${r.ha} ha €${r.prijs}: ${r.eigen.uur.toFixed(1)} / ${r.huur.uur.toFixed(1)} uur`);
+t('een Bezit-perceel van 1 ha of meer is in elke streek binnen 8 uur terug met eigen machines en binnen 10 uur met gehuurde machines', () => {
+  for (const r of raster.filter((x) => x.ha >= 1)) assert.ok(r.eigen.uur <= DOEL_UUR[1] && r.huur.uur <= HUUR_MAX_UUR, `${r.kind} ${r.streek} ${r.ha} ha €${r.prijs}: ${r.eigen.uur.toFixed(1)} / ${r.huur.uur.toFixed(1)} uur`);
 });
 t('nooit sneller dan een half uur terug (anders is kopen een geldlus): de ondergrens is 2,5 uur', () => {
   for (const r of [...vast, ...raster]) assert.ok(r.eigen.uur >= 2.5, `${r.id || r.kind + ' ' + r.streek} ${r.ha} ha: ${r.eigen.uur.toFixed(1)} uur`);
