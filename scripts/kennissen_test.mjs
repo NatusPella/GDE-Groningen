@@ -1,7 +1,7 @@
 // #1618: standen van kennissen (kennissen.js): een terugkerend gezicht, namen en een reactie op jouw staat, met bekenden.js als teller.
 //   node scripts/kennissen_test.mjs
 import assert from 'node:assert/strict';
-import { standVan, STANDEN, GRENZEN, kenNaam, kennisContext, opvallend, kennisReactie, groetKans, zwaaitTerug } from '../game/js/kennissen.js';
+import { standVan, STANDEN, GRENZEN, kenNaam, kennisContext, opvallend, kennisReactie, groetKans, zwaaitTerug, sorryKorting, groepsGroet, GROEP_LIJNEN, GROEP_ALLEMAAL } from '../game/js/kennissen.js';
 import { KENNEN_VAST, KENNEN_GOED, emptyBekenden, noteMet, metCount } from '../game/js/bekenden.js';
 
 let n = 0;
@@ -82,5 +82,25 @@ t('de teller telt echt drie dagen voor een bekende (bekenden.js) en de stand vol
 t('bedrading: de bewoner reageert via kennisReactie in pedestrians.js', async () => {
   const { readFileSync } = await import('node:fs');
   assert.match(readFileSync(new URL('../game/js/pedestrians.js', import.meta.url), 'utf8'), /kennisReactie\(res, gezien, kennisContext\(world/);
+});
+t('een getuige die je kent vraagt minder bij sorry zeggen, een gezochte speler krijgt geen korting', () => {
+  assert.equal(sorryKorting('onbekend'), 1);
+  let vorige = 1;
+  for (const st of STANDEN) { const k = sorryKorting(st); assert.ok(k <= vorige); vorige = k; }
+  assert.equal(sorryKorting('vriend'), 0.25);
+  assert.equal(sorryKorting('vriend', 2), 1);
+  assert.equal(sorryKorting('bestaatniet'), 1);
+});
+t('een groepje groet samen: de beste kennis bepaalt de regel, een vreemdengroep zwijgt', () => {
+  assert.equal(groepsGroet(['vriend'], 0.2), null);
+  assert.equal(groepsGroet(['onbekend', 'onbekend'], 0.2), null);
+  assert.equal(groepsGroet(['gezicht', 'onbekend', 'onbekend'], 0.2), GROEP_ALLEMAAL);
+  assert.ok(GROEP_LIJNEN.vriend.includes(groepsGroet(['onbekend', 'vriend'], 0.2)));
+  assert.ok(GROEP_LIJNEN.bekende.includes(groepsGroet(['bekende', 'gezicht', 'onbekend'], 0.99)));
+  assert.equal(groepsGroet(null), null);
+});
+t('bedrading: de groetscan weegt groetKans mee', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../game/js/pedestrians.js', import.meta.url), 'utf8'), /kennisGroetMul\(p, world\)/);
 });
 console.log(`kennissen: alle ${n} checks groen`);

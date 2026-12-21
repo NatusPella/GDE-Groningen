@@ -109,3 +109,29 @@ export function zwaaitTerug(stand, roll) {
   const k = { onbekend: 0.15, gezicht: 0.4, bekende: 0.7, 'goede-bekende': 0.9, vriend: 1 }[stand] || 0.15;
   return clamp01(roll) < k;
 }
+
+// Een getuige die je kent laat zich makkelijker ompraten ("Sorry, hier", praatterug.js): het bedrag wordt een deel van de gewone som.
+// Een vreemde vraagt het volle bedrag, een vriend maar een kwart. Een gezochte speler (al sterren) krijgt geen korting: dan is het te laat.
+export function sorryKorting(stand, sterren = 0) {
+  if ((sterren | 0) > 0) return 1;
+  return { onbekend: 1, gezicht: 0.95, bekende: 0.8, 'goede-bekende': 0.5, vriend: 0.25 }[stand] || 1;
+}
+
+// Een groepje passanten groet samen: de regel komt van wie je het best kent, "allemaal" als er meer dan twee zijn. standen: de standen van de groepsleden.
+// Geeft null bij een groep van één (dan geldt de gewone groet) of als niemand je kent.
+export const GROEP_LIJNEN = Object.freeze({
+  gezicht: ['Moi!', 'Moi, hè?'],
+  bekende: ['Moi, daar is hij weer!', 'Moi! Zo ken ik je wel.'],
+  'goede-bekende': ['Hé, moi! Kom er even bij staan!', 'Moi! Mooi dat we je zien.'],
+  vriend: ['Hé, daar is onze vriend! Moi!', 'Moi, maat! Alles goed?'],
+});
+export const GROEP_ALLEMAAL = 'Moi allemaal!';
+export function groepsGroet(standen, roll = 0.5) {
+  if (!Array.isArray(standen) || standen.length < 2) return null;
+  let best = 0;
+  for (const s of standen) best = Math.max(best, STANDEN.indexOf(s));
+  if (best <= 0) return null;
+  if (standen.length > 2 && best <= 1) return GROEP_ALLEMAAL;
+  const lijst = GROEP_LIJNEN[STANDEN[best]];
+  return lijst[Math.min(lijst.length - 1, Math.floor(clamp01(roll) * lijst.length))];
+}
