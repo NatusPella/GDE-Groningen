@@ -244,7 +244,7 @@ function ctxVan(extra = {}) {
 }
 t('winkel: stukken en sets tonen het stuk of de set, niet het personage', () => {
   C.resetClothing();
-  const secs = PANEL.shopSections(ctxVan());
+  const secs = PANEL.shopSections(ctxVan()).filter((s) => s.title !== 'Tabblad');
   const items = secs.flatMap((s) => s.items);
   assert.ok(items.length >= 20);
   for (const it of items) assert.ok(['piece', 'pieceset'].includes(spec(it)), `${it.id} toont ${spec(it)}`);
@@ -261,7 +261,7 @@ t('kast: stukken en complete sets tonen het stuk; outfits, bewaarplekken en post
   assert.ok(bij('Outfits').length >= 1 && bij('Outfits').every((it) => spec(it) === 'person'), 'outfits');
   assert.ok(bij('Bewaar').every((it) => spec(it) === 'person'), 'bewaar');
   assert.ok(bij('Postuur').length >= 3 && bij('Postuur').every((it) => spec(it) === 'person'), 'postuur');
-  const stukken = secs.filter((s) => !['Outfits', 'Bewaar', 'Postuur', 'Sets'].includes(s.title)).flatMap((s) => s.items);
+  const stukken = secs.filter((s) => !['Outfits', 'Bewaar', 'Postuur', 'Sets', 'Tabblad'].includes(s.title)).flatMap((s) => s.items);
   assert.ok(stukken.length >= 3);
   for (const it of stukken) assert.equal(spec(it), 'piece', it.id);
   assert.deepEqual(stukken.map((it) => it.preview.piece).sort(), stukken.map((it) => it.id.slice(2)).sort(), 'elk stuk toont zichzelf');
@@ -307,16 +307,16 @@ const duoLook = (worn) => ({ ...P.TAMMO_APPEARANCE, ...C.outfitToLook(worn, P.TA
 t('winkel met duoOf: elk stuk en elke set staat als paar (stuk links, personage rechts) in de lijst; kast en pashokje blijven zoals ze waren', () => {
   C.resetClothing();
   const duoOf = (what, worn) => ({ kind: 'piecefig', ...what, look: duoLook(worn) });
-  const secs = PANEL.shopSections(ctxVan({ duoOf }));
+  const secs = PANEL.shopSections(ctxVan({ duoOf })).filter((s) => s.title !== 'Tabblad');
   const items = secs.flatMap((s) => s.items);
   assert.ok(items.length >= 20);
   for (const it of items) assert.equal(spec(it), 'piecefig', it.id);
   assert.ok(secs[0].items.every((it) => it.preview.pieces && !it.preview.piece), 'een set toont al zijn stukken');
   assert.ok(secs.slice(1).flatMap((s) => s.items).every((it) => it.preview.piece && it.preview.look), 'een stuk toont zichzelf en de look met het stuk aan');
   C.givePiece('tammo', 'jack.blauw');
-  const kast = PANEL.wardrobeSections(ctxVan({ duoOf })).filter((s) => !['Outfits', 'Bewaar', 'Postuur', 'Sets'].includes(s.title)).flatMap((s) => s.items);
+  const kast = PANEL.wardrobeSections(ctxVan({ duoOf })).filter((s) => !['Outfits', 'Bewaar', 'Postuur', 'Sets', 'Tabblad'].includes(s.title)).flatMap((s) => s.items);
   for (const it of kast) assert.equal(spec(it), 'piece', 'de kast toont alleen het stuk: ' + it.id);
-  for (const it of PANEL.fittingSections(ctxVan({ duoOf })).flatMap((s) => s.items)) assert.equal(spec(it), 'person', 'het pashokje toont het personage: ' + it.id);
+  for (const it of PANEL.fittingSections(ctxVan({ duoOf })).filter((s) => s.title !== 'Tabblad').flatMap((s) => s.items)) assert.equal(spec(it), 'person', 'het pashokje toont het personage: ' + it.id);
 });
 
 t('het paar: stuk links, personage rechts, geen NaN, draaien draait beide', () => {

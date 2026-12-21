@@ -126,31 +126,59 @@ jobs:
       - name: ffmpeg met Opus
         run: ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libopus || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
 
+      # Vaste Android release-sleutel (#1610): als ANDROID_KEYSTORE_BASE64 als secret bestaat, tekent de build een
+      # release-APK zodat updates over de vorige versie heen installeren; anders valt hij terug op debug.
+      - name: Release-keystore voorbereiden
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gde-release.jks"
+            echo "GDE_ANDROID_KEYSTORE=$RUNNER_TEMP/gde-release.jks" >> "$GITHUB_ENV"
+            echo "GDE_ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "GDE_ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "GDE_ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+            echo "NAAM=android" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Geen release-sleutel in de secrets: er komt een debug-APK, die niet over een getekende versie heen installeert."
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+            echo "NAAM=android-debug" >> "$GITHUB_ENV"
+          fi
+
       # git op Windows bewaart de uitvoerbit van gradlew niet altijd
-      - name: Stage en debug-APK
+      - name: Stage en APK
         working-directory: android
         env:
           GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
         run: |
           chmod +x android/gradlew
-          npm run build -- --rebuild
+          if [ "$VARIANT" = release ]; then npm run build -- --release --rebuild; else npm run build -- --rebuild; fi
 
       - name: Controleren
         run: |
-          APK=android/out/gde-groningen-debug.apk
+          APK=android/out/gde-groningen-$VARIANT.apk
           ls -l "$APK"
           unzip -tq "$APK"
           unzip -l "$APK" | grep -E ' AndroidManifest\.xml$'
           unzip -l "$APK" | grep -E ' classes\.dex$'
           AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/36.0.0/aapt2)"
           "$AAPT2" dump badging "$APK" | grep -E "^package: |sdkVersion|launchable-activity"
+          if [ "$VARIANT" = release ]; then
+            # een release mag nooit debugbaar zijn, en moet met de vaste sleutel getekend zijn
+            if "$AAPT2" dump badging "$APK" | grep -q application-debuggable; then echo "Release-APK is debuggable"; exit 1; fi
+            "$(ls -d "$ANDROID_HOME"/build-tools/36.0.0/apksigner)" verify --print-certs "$APK"
+          fi
 
       - name: Naar de release
         if: ${{ !inputs.alleen_artifact }}
         run: |
           VERSION="${TAG#v}"
-          cp android/out/gde-groningen-debug.apk "GDE-Groningen-$VERSION-android-debug.apk"
-          gh release upload "$TAG" "GDE-Groningen-$VERSION-android-debug.apk" --clobber
+          cp android/out/gde-groningen-$VARIANT.apk "GDE-Groningen-$VERSION-$NAAM.apk"
+          gh release upload "$TAG" "GDE-Groningen-$VERSION-$NAAM.apk" --clobber
 
       # als artifact: de naam volgt de versie in desktop/package.json (zoals release.sh), niet de tag
       - name: APK hernoemen (artifact)
@@ -158,7 +186,7 @@ jobs:
         run: |
           VERSION="$(node -p "require('./desktop/package.json').version")"
           mkdir -p uit
-          cp android/out/gde-groningen-debug.apk "uit/GDE-Groningen-$VERSION-android-debug.apk"
+          cp android/out/gde-groningen-$VARIANT.apk "uit/GDE-Groningen-$VERSION-$NAAM.apk"
 
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.alleen_artifact }}

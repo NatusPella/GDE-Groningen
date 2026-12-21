@@ -317,7 +317,7 @@ await t('een vloed unieke verzoeken maakt hoogstens het kamerbudget aan kamers',
   const zender = hub.signaler();
   const onderwerp = await joinTopic(ID);
   for (let i = 0; i < JOIN.maxKamersPerMinuut + 10; i++) {
-    klok += 500; // ruim na minTussen, binnen dezelfde minuut
+    klok += 1700; // ruim na minTussen, binnen dezelfde minuut en traag genoeg voor het postvak (6 antwoorden, 10 s bescherming)
     const nonce = i.toString(16).padStart(16, '0');
     zender.kondig(onderwerp, maakVraag({ id: ID, nonce, pub, nu: klok }));
     await tick(10);

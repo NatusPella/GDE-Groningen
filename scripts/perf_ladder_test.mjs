@@ -33,7 +33,7 @@ const json = (busyPct = 10) => ({
   ok(hoog.budget.over.some((o) => o.key === 'cpuMs' && !o.hard), 'te trage processor op een stille machine: over, zacht');
   eq('niet belast', s.busy, false);
   const t = table(s);
-  ok(t.split('\n').length === 5 && t.includes('| Laag |') && t.includes('OVER: drawCalls') && t.includes('geen vensters'), 'de tabel heeft een regel per stand en noemt wat over is');
+  ok(t.split('\n').length === 5 && t.includes('| Laag |') && t.includes('FOUT: drawCalls') && t.includes('geen vensters'), 'de tabel heeft een regel per stand en noemt wat over is');
   ok(/\| 12 \|/.test(t.split('\n')[2]) && t.includes('1904x993'), 'hoofdthread en pixels staan in de tabel');
 }
 {

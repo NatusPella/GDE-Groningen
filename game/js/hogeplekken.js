@@ -2,7 +2,7 @@
 // hoogtevraag (surfaceAt, een functie (x, y) => meter) een raster af en houdt de plekken over die duidelijk boven hun omgeving uitsteken. De uitkomst
 // voedt de uitkijkpunten van verkenpunten.js; het zoeken zelf gebeurt bij het bouwen van de wereld, niet per beeld. Geen netwerk, niets per speler.
 export const HOOG_MIN_BOVEN = 2.5;   // m: zoveel boven het gemiddelde van de ring eromheen telt als hoge plek
-export const HOOG_RING_M = 120;      // m: de ring waartegen we meten
+const HOOG_RING_M = 120;      // m: de ring waartegen we meten
 export const HOOG_AFSTAND_M = 350;   // m: twee hoge plekken liggen zo ver uit elkaar, de hoogste wint
 
 const RING_HOEKEN = 8;
