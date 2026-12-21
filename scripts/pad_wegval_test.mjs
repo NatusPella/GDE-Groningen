@@ -40,7 +40,7 @@ win.addEventListener('keyup', (e) => seen.push(['up', e.key]));
 let now = 1000;
 const frame = (n = 1) => { for (let i = 0; i < n; i++) { now += 16; rafCb(now); } };
 const mk = () => ({ id: 'Xbox 360 Controller (XInput STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: PAD_BUTTONS.map(() => ({ pressed: false, value: 0 })) });
-let pad = mk(); pads[0] = pad;
+let pad = mk(); pads[0] = pad; win.dispatchEvent(new Event("gamepadconnected"));
 const press = (slot, on = true) => { const b = pad.buttons[PAD_BUTTONS.indexOf(slot)]; b.pressed = on; b.value = on ? 1 : 0; };
 const keyUps = [];
 win.addEventListener('keyup', (e) => keyUps.push(e.key)); // AGENTS.md: elke synthetische keydown krijgt een keyup
@@ -60,7 +60,7 @@ assert.equal(padState().active, false, 'het pad is weg');
 assert.equal(verloren.length, 1, 'P28: de controller was de bediening: het spel pauzeert (padLost) met een uitleg');
 assert.match(verloren[0], /niet meer verbonden/, 'de regel zegt wat er gebeurde');
 assert.ok(seen.some((s) => s[0] === 'up'), 'de ingedrukte knop is losgelaten');
-pad = mk(); pads[0] = pad; seen.length = 0;
+pad = mk(); pads[0] = pad; win.dispatchEvent(new Event("gamepadconnected")); seen.length = 0;
 press('a'); frame(2);
 assert.ok(seen.filter((s) => s[0] === 'down').length >= 1, 'de eerste druk op A na opnieuw aansluiten werkt (niet ingeslikt)');
 press('a', false); frame(2); n++;
@@ -90,7 +90,7 @@ pad.axes = [0, 0, 0, 0]; frame(3); n++;
   assert.equal(verloren.length, 1, 'opnieuw wegvallen pauzeert opnieuw');
   win.dispatchEvent(new Event('gamepaddisconnected')); frame(2);                    // al weg en niet meer actief
   assert.equal(verloren.length, 1, 'een controller die niet de bediening was pauzeert niets');
-  pad = mk(); pads[0] = pad; press('a'); frame(2); press('a', false); frame(2);
+  pad = mk(); pads[0] = pad; win.dispatchEvent(new Event("gamepadconnected")); press('a'); frame(2); press('a', false); frame(2);
   menuStaatOpen = true;
   pads.length = 0; win.dispatchEvent(new Event('gamepaddisconnected')); frame(2);
   assert.equal(verloren.length, 1, 'met een menu open is er niets te pauzeren');

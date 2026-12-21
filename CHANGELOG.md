@@ -13,7 +13,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Prestatiemeting: de CPU-throttle van de 30-fps-norm is 1,32x (de mediane speler-pc is 1,32 keer trager dan de bouwmachine), de GPU-tijd wordt alleen rond de render gemeten, en een nieuwe test (`content_budget_test`) laat de bouw falen als het aantal materialen, programmasleutels, modules of de trapdoelen stijgen boven de baseline.
 - Prestaties: de botsing tegen gebouwen stopt zodra een pass niets meer verplaatst (het resultaat blijft gelijk; een test vergelijkt het met vijf vaste passes), de controller wordt zonder aangesloten pad 4 keer per seconde gepold in plaats van elke frame, en de verkeerslichten zoeken met een getal als celsleutel in plaats van een tekst (#1758). Samen spelen: lokaal per speler, ieders eigen spel doet dit voor zichzelf
 - Desktop: in de geïnstalleerde versie zijn code, stijl en lettertypen onveranderlijk in de cache, grote geluids- en videobestanden komen er niet in, en bij een nieuwe versie wordt de oude cache eenmalig geleegd (#1758)
-- Prestatiemeting: de route te voet (foot) telt nu mee in de 30-fps-norm, naast ring, spoor en a7 (#1758)
+- Prestatiemeting: de route te voet telt nu mee in de 30-fps-norm, naast ring, spoor en a7 (#1758)
 
 ## [0.71.2] - 2026-12-21
 
