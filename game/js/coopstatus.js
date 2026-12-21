@@ -39,7 +39,7 @@ export const START_TEKST = {
 const STAP = {
   goto: WERKT, hold: WERKT, board: WERKT, escape: WERKT, chase: WERKT, scene: WERKT,
   choice: WERKT, timing: WERKT,
-  rit: WERKT, fuse: WERKT, blast: DEELS, plan: WERKT, lock: WERKT, pickpocket: WERKT,
+  rit: WERKT, fuse: WERKT, plan: WERKT, lock: WERKT, pickpocket: WERKT,
   laser: WERKT, crack: WERKT, getaway: WERKT, shot: WERKT, vault: WERKT,
   // De museumrollen (fuse, lock, pickpocket, laser, crack) staan op 'werkt' sinds #525: elke meespeler
   // krijgt een eigen rol (heistrollen.js rolVerdeling) en de rolhouder doet de stap; plan en shot zijn
@@ -64,7 +64,7 @@ const STAP = {
 // als bij de stappen goto en hold. deliver staat op 'werkt' sinds #525: de motor leest teamActor en een gast mag de
 // opdrachtauto nu besturen; fatbike staat op 'werkt' sinds #525 (elke fiets kiest de dichtstbijzijnde
 // meespeler te voet en elke meespeler houdt zijn eigen gezondheid), boat 'nee'.
-const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt: DEELS, boat: DEELS }; // #1565: de rondvaart: een meespeler in de boot is de schipper (rondvaartchase.js), de toeristenshow draait bij de host
+const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT }; // #1565: geen missie heeft nog de soort stunt of boat of de stap blast (hostonly_voertuigstappen_test); een nieuwe soort telt als deels tot hij per speler werkt
 
 // Bijbanen (sidejobs.js, job.id): taxi, bezorger, krantenwijk en vracht (coopbijbaan.js) zijn samen te doen.
 // Kwaliteitsronde 0.70: de buscoöp (buscoop.js, coopbus.js: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus

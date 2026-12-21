@@ -11,6 +11,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - De download van de desktop-app wordt kleiner: het geluid gaat bij het bouwen naar een zuiniger formaat (#1644)
 - In de app voor telefoon en tablet is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)
 - In de browser en op de telefoon staat onder Instellingen, Beeld een schakelaar Volledig scherm; waar dat niet kan helpt het spel op het beginscherm zetten (#1610)
+- Samen spelen: de uitleg over minigames klopt weer, ook een gast volgt zelf de vliegles met een eigen toestel en uitslag (#1565)
+- Pauzemenu, Spel, Thuis: je ziet hoe je thuis met het verhaal meegroeit en kiest zelf of de flat, de hoeve of het museum je thuis is. Kaart, haltes en taxi's volgen je keuze; bij Samen spelen kiest iedereen voor zichzelf (#1372)
 - Thuis onthoudt je keuze: kies je de hoeve of het museum als thuis, dan blijft dat zo na opslaan en laden; een oude opslag leest als de flat (#1372)
 - Instellingen: je kunt zelf aanzetten dat een openbare sessie in de lijst één woord toont over wat jullie doen, zoals Verhaal of Samen op pad (standaard uit, zonder namen en plekken) (#1565)
 - Straten in wijken en dorpen (#1353): klimplanten tegen de gevel, een bankje naast de voordeur en stalen afvalcontainers bij flats en bedrijven. Alles staat buiten de rijbaan en de containers zijn vast; de planten en bankjes loop je zo voorbij.

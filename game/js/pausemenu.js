@@ -61,6 +61,7 @@ import { renderBoerderijPanel, boerderijBegonnen, ruimBoerderijPlaatjes } from '
 import { renderVoetbalPanel } from './voetbalcarriereui.js';
 import { renderBezitPanels } from './bezitui.js';
 import { getBoerderij } from './boerderijlive.js';
+import { renderThuisPanel, thuisKlik } from './thuisscherm.js'; // #1372: Spel > Thuis
 import { unseenAchievementCount } from './achievements.js';
 import { renderGaragePanel, selectGarageVehicle, disposeGarageViewer, garageNaarWinkel, turnGarageViewer } from './garageui.js';
 import { deliverOwnedVehicle, locateOwnedVehicle, getGarageList, verkoopVoertuig, actieBevestiging } from './ownedvehicles.js';
@@ -448,7 +449,7 @@ const SUBTABS = {
   // zijn instellingen: die staan onder Instellingen (#979: Camera en Hints horen daar, niet als
   // losse Spel-tabs).
   // Eén tabrij (ontwerp Samen spelen 24-11): zonder sessie Samen spelen, in een sessie vervangen Spelers, Uitnodigen en Sessie dat ene tabblad (geen tweede tabrij meer).
-  spel: [['overzicht', 'Overzicht'], ['samen', 'Samen spelen'], ['spelers', 'Spelers'], ['uitnodigen', 'Uitnodigen'], ['sessie', 'Sessie'], ['acties', 'Opslaan en stoppen']],
+  spel: [['overzicht', 'Overzicht'], ['thuis', 'Thuis'], ['samen', 'Samen spelen'], ['spelers', 'Spelers'], ['uitnodigen', 'Uitnodigen'], ['sessie', 'Sessie'], ['acties', 'Opslaan en stoppen']],
   // Samen spelen heeft twee eigen tabbladen (#434): uitnodigen en de spelerslijst. De lijst is geen
   // los tabblad van Spel en geen rijknop in de rail; hij hoort bij Samen spelen, en sinds #530 staat
   // er ook je profiel met de schakelaar (dus hij is er ook zonder sessie).
@@ -603,7 +604,7 @@ const CHEV_R = icoon('volgende');
 const plain = (t) => { let o = String(t); let p; do { p = o; o = o.replace(/<[^>]*>/g, ''); } while (o !== p); return o.replace(/&shy;/g, ''); };
 
 // the tabs of a section that are there in the main menu too (Opslaan & stoppen of Spel needs a running game)
-const inGameOnly = (of, id) => of === 'spel' && ['acties', 'overzicht', 'samen', 'spelers', 'uitnodigen', 'sessie'].includes(id);
+const inGameOnly = (of, id) => of === 'spel' && ['acties', 'overzicht', 'thuis', 'samen', 'spelers', 'uitnodigen', 'sessie'].includes(id);
 // Welke tabbladen van Spel er nu zijn: in een echte sessie (geen sessie van één) Spelers, Uitnodigen en Sessie, anders Samen spelen.
 const echteSessieNu = () => isEchteSessie(world);
 const spelTabMag = (id) => (id === 'samen' ? !echteSessieNu() : ['spelers', 'uitnodigen', 'sessie'].includes(id) ? echteSessieNu() : true);
@@ -1027,6 +1028,7 @@ function spelHtml() {
   const tab = (id, rows, side = '') => `<div data-of="spel" data-sub="${id}" class="pm-settab" hidden><div class="m-list pm-slist">${rows}</div>${side}</div>`;
   return `<div class="ds-zeef sp-kop" data-spel-kop></div>${subtabsHtml('spel', 'Onderdeel')}
     <div data-of="spel" data-sub="overzicht" class="pm-ov pm-spelov" hidden></div>
+    <div data-of="spel" data-sub="thuis" class="pm-spelers" hidden></div>
     <div data-of="spel" data-sub="samen" class="pm-samen pm-spelcoop" hidden><div class="pm-samen-inner" data-samen-start></div></div>
     <div data-of="spel" data-sub="spelers" class="pm-spelers pm-samen-spelers" hidden></div>
     <div data-of="spel" data-sub="uitnodigen" class="pm-spelers pm-samen-spelers" hidden></div>
@@ -1268,6 +1270,7 @@ export function initPauseMenu(w) {
       vraagMissieOverslaan();
       return;
     }
+    if (tab === 'spel' && pref.sub.spel === 'thuis' && thuisKlik(e, root.querySelector('[data-of="spel"][data-sub="thuis"]'))) return;
     const panel = activePanel();
     if (panel && tab === 'spullen' && spullenClick(e, world, panel, spullenApi)) return;
     if (tab === 'verhaal' && pref.sub.verhaal === 'personages' && root.querySelector('[data-vh-phone]') && phoneClick(e, world, root.querySelector('[data-vh-phone]'), phoneApi)) return;
@@ -3141,7 +3144,8 @@ function afterSpelSub() {
     // Samen spelen (#434): het uitnodigen en de spelerslijst zijn twee tabbladen van hetzelfde onderdeel
     // (samenpanel.js, coopspelersui.js); elk tekent zich in zijn eigen tabblad.
     syncSpelTabs();
-    if (sub === 'samen') renderSamenPanel(root.querySelector('[data-samen-start]'), world, closePauseMenu);
+    if (sub === 'thuis') renderThuisPanel(root.querySelector('[data-of="spel"][data-sub="thuis"]'));
+    else if (sub === 'samen') renderSamenPanel(root.querySelector('[data-samen-start]'), world, closePauseMenu);
     else if (sub === 'spelers') renderSpelersPanel(root.querySelector('[data-of="spel"][data-sub="spelers"]'), world, closePauseMenu, { openSamen: () => { closePauseMenu(); stopSoloHost(world); requestOpenSamen(); }, startSpel: () => startWachtkamer(world, closePauseMenu) });
     else if (sub === 'uitnodigen') renderUitnodigen(root.querySelector('[data-of="spel"][data-sub="uitnodigen"]'), world);
     else if (sub === 'sessie') renderSessie(root.querySelector('[data-of="spel"][data-sub="sessie"]'), world);
