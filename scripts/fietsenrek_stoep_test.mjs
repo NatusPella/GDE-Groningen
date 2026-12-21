@@ -1,7 +1,8 @@
 // #1329: fietsen in een rek naast een straat met stoep staan helemaal op de stoep en op stoephoogte. Op 1,7 m van de rand stond het rek
 // over de buitenste stoeprand heen op straathoogte (y0 = 0): de onderkant van de wielen zakte in de stoep en de rest leek een zwarte spin.
-// Leest de bron (geen wereld nodig): de maten van de stoep (roadsurface.js), van de fiets (cityprops.js buildOmafiets) en het rek.
+// Importeert de echte maten (geen wereld nodig): de maten van de stoep (roadsurface.js), van de fiets (cityprops.js buildOmafiets) en het rek.
 //   node scripts/fietsenrek_stoep_test.mjs
+import './node3d.mjs';
 import fs from 'node:fs';
 
 let n = 0, fails = 0;
@@ -9,9 +10,11 @@ const ok = (c, m, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${m}
 const lees = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
 const cp = lees('cityprops.js'), rs = lees('roadsurface.js'), sc = lees('streetclutter.js');
 
+const { KERB_TOP, RACK_ON_KERB } = await import('../game/js/cityprops.js');
+const { SIDEWALK_EXTRA, KERB_TOP_LIFT } = await import('../game/js/roadsurface.js');
 const num = (src, re) => { const m = re.exec(src); return m ? Number(m[1]) : NaN; };
-const kerbH = num(rs, /const KERB_H = ([\d.]+);/), breed = num(rs, /export const SIDEWALK_EXTRA = ([\d.]+);/);
-const kerbTop = num(cp, /export const KERB_TOP = ([\d.]+);/), rek = num(cp, /export const RACK_ON_KERB = ([\d.]+);/);
+const kerbH = KERB_TOP_LIFT - 0.005, breed = SIDEWALK_EXTRA; // echte exports (#1298)
+const kerbTop = KERB_TOP, rek = RACK_ON_KERB;
 // de fiets: naven op +-0,52 m, wielstraal 0,33 m (buildOmafiets)
 const naaf = num(cp, /for \(const x of \[-([\d.]+), [\d.]+\]\) \{\s*B\.geo\(new THREE\.TorusGeometry/), straal = num(cp, /const r = ([\d.]+), black = 0x1a1a1a/);
 ok(Number.isFinite(kerbH) && Number.isFinite(breed) && Number.isFinite(kerbTop) && Number.isFinite(rek) && Number.isFinite(naaf) && Number.isFinite(straal), 'alle maten gevonden', [kerbH, breed, kerbTop, rek, naaf, straal].join(' '));
