@@ -114,10 +114,11 @@ if (!B.haveProvince()) {
   const P = await import('./world/pack_tiles.mjs');
   const city = P.build(await P.loadSourcesLaag());
   const cityKeys = new Set(city.blobs.keys());
+  const cityCover = await B.cityCoverOf(); // zoals de echte bouw: een stadstegel die de stad leeg laat (Winschoten: alleen straatmeubilair en POI's) krijgt een overlay met de provinciegegevens
   const t0 = performance.now();
-  const built = B.buildProvince({ cityKeys });
+  const built = B.buildProvince({ cityKeys, cityCover });
   M.buildMs = Math.round(performance.now() - t0);
-  const again = B.buildProvince({ cityKeys });
+  const again = B.buildProvince({ cityKeys, cityCover });
   let same = built.blobs.size === again.blobs.size;
   for (const [k, b] of built.blobs) if (!again.blobs.has(k) || G.hash64(again.blobs.get(k).bytes) !== G.hash64(b.bytes)) same = false;
   if (!same) fail('two builds give different tiles');
@@ -127,7 +128,7 @@ if (!B.haveProvince()) {
   M.oldLayers = [...built.blobs.values()].filter((b) => b.flags & B.FLAG.OLD).length;
   M.streamed = M.built;
   if (M.built < 2500) fail(`only ${M.built} tiles built`);
-  if (M.built + M.city + M.empty + M.noPack !== M.tiles) fail('every tile is built, the city\'s, empty or without a pack');
+  if (M.built - g.overlays.length + M.city + M.empty + M.noPack !== M.tiles) fail('every tile is built, the city\'s, empty or without a pack');
   // decode, rows, portals
   const decoded = new Map();
   const dms = [];
@@ -210,7 +211,7 @@ if (!B.haveProvince()) {
       let off = 0;
       for (const [key, b] of [...blobs].sort((a, c) => (a[0] < c[0] ? -1 : 1))) {
         const z = new Uint8Array(zlib.deflateRawSync(b.bytes, { level: 6 }));
-        index.tiles[key] = { i: b.i, j: b.j, pack, off, len: z.length, raw: b.bytes.length, n: b.n, maxH: b.maxH, flags: b.flags };
+        index.tiles[key] = { i: b.i, j: b.j, pack, off, len: z.length, raw: b.bytes.length, n: b.n, maxH: b.maxH, flags: b.flags, ...(b.ov ? { ov: true } : null) };
         parts.push(z); off += z.length;
       }
       return { index, parts, off };
@@ -293,10 +294,25 @@ if (!B.haveProvince()) {
       const blds = T.world.buildingsNear(wx, wy, 300);
       if (!blds.length) fail('no buildings round Winschoten\'s centre after its tile came in');
       else {
-        const b = blds.find((q) => q.bounds && q.bounds[2] - q.bounds[0] > 6) || blds[0];
-        const cx = (b.bounds[0] + b.bounds[2]) / 2, cy = (b.bounds[1] + b.bounds[3]) / 2;
-        const CE = await import('../game/js/countryedge.js');
-        if (!CE.edgeBlocked(cx, cy, 1)) fail('the countryside props do not keep off a real building');
+        // the prop rule belongs to the province's tiles (Winschoten's own tile is the city's, with an overlay): check it on the tile beside it
+        const cand = Object.values(T.store.index.tiles).filter((t) => t.flags & PW.PFLAG.PROVINCE && t.flags & PW.PFLAG.BUILT && !t.ov && t.n && t.n.buildings > 50 && Math.abs(t.i - ti) <= 3 && Math.abs(t.j - tj) <= 3);
+        let b = null;
+        for (const t of cand) {
+          const [px, py] = G.tileOrigin(t.i, t.j);
+          T.world.follow(px + 500, py + 500, { vx: 0, vy: 0, radius: 800 }, 2); // a province tile comes in through follow, only the city's are pinned
+          await T.store.request(G.tileKey(t.i, t.j), { priority: 0 });
+          for (let k = 0; k < 50 && !T.world.resident.has(`${t.i},${t.j}`); k++) { await source.advance(20); T.world.tileQueue.run(1e9); }
+          const [ox, oy] = G.tileOrigin(t.i, t.j);
+          const near = T.world.buildingsNear(ox + 500, oy + 500, 400);
+          b = near.find((q) => q.bounds && q.bounds[2] - q.bounds[0] > 6 && G.tileKey(...G.tileIndexOf((q.bounds[0] + q.bounds[2]) / 2, (q.bounds[1] + q.bounds[3]) / 2)) === G.tileKey(t.i, t.j)) || null;
+          if (b) break;
+        }
+        if (!b) fail('no buildings in the province tile beside Winschoten');
+        else {
+          const cx = (b.bounds[0] + b.bounds[2]) / 2, cy = (b.bounds[1] + b.bounds[3]) / 2;
+          const CE = await import('../game/js/countryedge.js');
+          if (!CE.edgeBlocked(cx, cy, 1)) fail('the countryside props do not keep off a real building');
+        }
       }
       const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
       const { createFarLOD } = await import('../game/js/farlod.js');
