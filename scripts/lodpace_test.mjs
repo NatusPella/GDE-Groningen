@@ -27,19 +27,20 @@ for (let f = 5; f <= 40; f += 0.5) { const s = paceScale(PACE.hoog, f); ok(s <= 
 ok(paceScale(PACE_NEUTRAL, 5) === 1 && paceScale(null, 5) === 1 && paceScale(PACE.hoog, NaN) === 1, 'neutraal of onbekend: 1');
 
 // het planner-plafond tilt mee, maar nooit in een film en nooit boven de vloer bij een trage frame
-ok(budgetFor(10, { scale: 2 }) === PLAN.capMs * 2, 'scale tilt het plafond');
+ok(budgetFor(10, { scale: 2, pressure: 1 }) === PLAN.pressureMs * 2, 'scale tilt het plafond (bij drukte)');
+ok(budgetFor(10, { scale: 2 }) === PLAN.steadyMs, 'zonder drukte tilt scale het stabiele plafond niet (#1759)');
 ok(budgetFor(10, { scale: 2, cine: true }) === budgetFor(10, { cine: true }), 'een film krijgt geen extra');
-ok(budgetFor(40, { scale: 2 }) === PLAN.floorMs, 'een trage frame blijft op de vloer');
-ok(budgetFor(10, { scale: 0.5 }) === PLAN.capMs, 'scale onder 1 verlaagt niets');
+ok(budgetFor(40, { scale: 2, pressure: 1 }) === PLAN.floorMs, 'een trage frame blijft op de vloer');
+ok(budgetFor(10, { scale: 0.5, pressure: 1 }) === PLAN.pressureMs, 'scale onder 1 verlaagt niets');
 ok(budgetFor(50, { scale: 2, loading: true }) === PLAN.loadingMs, 'de laadsluier is ongewijzigd');
 {
   const pl = createFramePlanner();
-  for (let i = 0; i < 30; i++) pl.openFrame({ frameMs: 8, pace: PACE.hoog });
+  for (let i = 0; i < 30; i++) pl.openFrame({ frameMs: 8, pace: PACE.hoog, pressure: 1 });
   ok(pl.scale === PACE.hoog.budget && pl.pool > PLAN.capMs, 'de planner past het profiel toe bij een snelle frame');
-  for (let i = 0; i < 40; i++) pl.openFrame({ frameMs: 30, pace: PACE.hoog });
+  for (let i = 0; i < 40; i++) pl.openFrame({ frameMs: 30, pace: PACE.hoog, pressure: 1 });
   ok(pl.scale === 1 && pl.pool <= PLAN.capMs, 'en laat het los als de frames traag worden');
   const p2 = createFramePlanner(); p2.openFrame({ frameMs: 8 });
-  ok(p2.scale === 1 && p2.pool === PLAN.capMs, 'zonder profiel verandert er niets');
+  ok(p2.scale === 1 && p2.pool === PLAN.steadyMs, 'zonder profiel verandert er niets');
 }
 
 // de detailring: Ultra wacht korter en groeit sneller, zonder profiel de oude waarden

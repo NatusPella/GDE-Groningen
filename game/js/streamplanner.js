@@ -23,7 +23,9 @@
 import { paceScale } from './lodpace.js';
 
 export const PLAN = {
-  capMs: 4,          // nooit meer streamingwerk dan dit per frame (gemiddeld), buiten een sprong en de laadsluier
+  capMs: 4,          // het plafond als er dichtbij volop werk te laat is (pressure 1), voor het profiel-vermenigvuldigtal; buiten een sprong en de laadsluier
+  steadyMs: 1.5,     // #1759: het harde plafond als er niets dringends wacht (rustig rijden of lopen): 60 fps heeft geen ruimte voor 4 tot 8 ms laadwerk per frame
+  pressureGain: 3,   // #1759: de drukte (wachtende gebouwen / 24) telt zo vaak mee: met 8 wachtende gebouwen is het volle plafond terug, zodat er geen pop-in ontstaat
   pressureMs: 6,     // het plafond als er dichtbij werk te laat is (gebouwen die de speler al ziet, nog zonder detail) en de frames het toelaten
   urgentMs: 6,       // werk dat een nabije speler, een activiteit of een herstel nu nodig heeft: eigen budget, nooit vastgehouden
   cineWarmFrac: 0.7, // een cutscene die de volgende plek vooruit-warmt (cutscenewarm.js): 70 % van het plafond in plaats van 40 %
@@ -67,7 +69,12 @@ export function budgetFor(frameMs, { boost = false, loading = false, covered = f
   if (loading) return covered && Number.isFinite(frameMs) ? Math.max(p.loadingMs, Math.min(p.coveredMaxMs, frameMs * p.coveredFrac)) : p.loadingMs;
   const pr = Math.min(1, Math.max(0, Number.isFinite(pressure) ? pressure : 0));
   // scale (lodpace.js): Hoog en Ultra tillen het plafond zolang de frames ruim zijn; 1 bij een trage frame, een film of een lege emmer
-  const ceiling = (boost ? p.boostMs : p.capMs + (p.pressureMs - p.capMs) * pr) * (cine ? 1 : Math.max(1, scale));
+  const full = (boost ? p.boostMs : p.capMs + (p.pressureMs - p.capMs) * pr) * (cine ? 1 : Math.max(1, scale));
+  // #1759: het volle plafond geldt alleen bij een sprong of als er dichtbij werk te laat is; anders het stabiele plafond van steadyMs.
+  // Het werk blijft in de wachtrij van de aanroepers (gebouwen, tegels) en verdeelt zich over meer frames; urgent werk (grant('urgent')) en
+  // een gebouw binnen NEAR_BUILD_M (lodstable.js nearUrgent) lopen er niet doorheen.
+  const steady = Math.min(p.steadyMs, full);
+  const ceiling = boost || cine ? full : steady + (full - steady) * Math.min(1, pr * p.pressureGain);
   const f = Number.isFinite(frameMs) ? frameMs : p.goodFrameMs;
   let t;
   if (f <= p.goodFrameMs) t = ceiling;
@@ -216,7 +223,10 @@ export function createFramePlanner(opts = {}) {
     return { frame, pool, debt, frameEma, queued: queue.length, frames: { ...frames }, by };
   }
 
-  return { setEnabled(on) { enabled = !!on; }, get enabled() { return enabled; }, openFrame, grant, spend, remaining, submit, runQueue, cancel, stats, queue, get pool() { return pool; }, get scale() { return scale; }, get coverScale() { return coverScale; }, get debt() { return debt; }, get frame() { return frame; }, params: p };
+  // wat er van de pool van deze frame nog over is (ms); zonder planner (?perfoff=planner) onbeperkt. Voor werk dat niet via grant loopt (rebuildgate.js).
+  function headroom() { return enabled ? pool - spentTotal : Infinity; }
+
+  return { headroom, setEnabled(on) { enabled = !!on; }, get enabled() { return enabled; }, openFrame, grant, spend, remaining, submit, runQueue, cancel, stats, queue, get pool() { return pool; }, get scale() { return scale; }, get coverScale() { return coverScale; }, get debt() { return debt; }, get frame() { return frame; }, params: p };
 }
 
 // de planner die het spel deelt (scene3d.js, main.js, grass.js, farlod.js lezen hem); tests maken er eigen

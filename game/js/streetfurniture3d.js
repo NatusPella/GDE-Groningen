@@ -35,6 +35,7 @@ import { applyInteriorCut } from './interiorcut3d.js';
 import { propGeometry } from './propmodels3d.js'; // de gedeelde props (propregister.js)
 import { detailForTile, detailForTileSteps } from './streetdetail.js'; // de detaillaag voor wijken en dorpen (#1353)
 import { streamPlanner } from './streamplanner.js';
+import { createRebuildGate } from './rebuildgate.js';
 import { hitchlog } from './hitchlog.js';
 import { initRoadSigns3D, updateRoadSigns3D } from './roadsigns/signs3d.js';
 import { layoutBoard, drawBoardCanvas, SIGN_FONT } from './roadsigns/draw.js';
@@ -56,6 +57,7 @@ const TILE_REACH = 900;     // tiles whose square comes this near are generated
 const PROP_REACH = 70;      // colliders near the player
 const REBUILD_MOVE = 12;
 const REBUILD_GAP_MS = 150;
+const rebuildGate = createRebuildGate({ threshold: REBUILD_MOVE, cls: 'road', planner: streamPlanner(), initialEstMs: 0.6 }); // #1759: de herbouw om beweging past in de pool of wacht hoogstens 100 ms
 let lastRebuildAt = -1e9;
 // the items that stand on one spot, and so can stand on the asphalt or in a
 // facade: checked against the map's own query before they are drawn (#463)
@@ -565,6 +567,9 @@ export function updateStreetFurniture3D(px, py, force = false, world = null) {
   // een klaar geworden tegel (niet om beweging, niet geforceerd) wacht tot REBUILD_GAP_MS na de vorige.
   const tNow = performance.now();
   if (!force && Math.hypot(px - lastX, py - lastY) < REBUILD_MOVE && tNow - lastRebuildAt < REBUILD_GAP_MS) return;
+  // #1759: een herbouw om beweging alleen (geen tegel, geen lens, niet geforceerd) past in het framebudget of wacht even
+  const moveOnly = !force && !dirty;
+  if (moveOnly && !rebuildGate.allow(Math.hypot(px - lastX, py - lastY), tNow)) return;
   lastRebuildAt = tNow;
   lastX = px; lastY = py; dirty = false;
   for (const m of meshes.values()) m.count = 0;
@@ -619,6 +624,7 @@ export function updateStreetFurniture3D(px, py, force = false, world = null) {
   rebuildBoards(boards.filter(bordHeeftTekst).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, BOARD_COLS * BOARD_ROWS));
   rebuildSigns(gantries.filter(bordHeeftTekst).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, 16));
   const rbEnd = performance.now();
+  rebuildGate.done(rbEnd - tNow);
   if (rbEnd - tNow >= 12) hitchlog.note(`straatmeubilair: herbouw ${(rbT - tNow).toFixed(0)} ms + borden ${(rbEnd - rbT).toFixed(0)} ms`, rbEnd - tNow);
 }
 
