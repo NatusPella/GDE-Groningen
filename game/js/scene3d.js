@@ -658,6 +658,10 @@ const VEH_NEAR = 45, VEH_KEEP_EXTRA = 15;
 const _vehSeen = new Set();
 // perf 20-12: een beeld met al VEH_HEAVY_MS aan bouwwerk (geparkeerde laag, eerdere auto) bouwt geen nieuwe auto voorbij VEH_NEAR en geen bestuurder meer: dat komt het volgende beeld
 const VEH_HEAVY_MS = 30;
+// perf 21-12: kostte het voertuigenblok (bouw, bestuurders, geparkeerde laag) dit beeld al zoveel, dan bouwt het mensenblok er geen verre voetganger bij
+// (die komt het volgende beeld); hoogstens PED_YIELD_MAX beelden achter elkaar, daarna krijgt hij weer zijn eerste bouw. Nabije mensen en een instant-opbouw gaan voor.
+const PED_YIELD_VEH_MS = 40, PED_YIELD_MAX = 3;
+let lastVehMs = 0, pedYieldSkips = 0;
 function syncVehicleMeshes(world, player, spentBefore = 0) {
   _vehSeen.clear();
   const vt0 = performance.now();
@@ -1302,8 +1306,10 @@ function applyRenderSize() {
   const c = renderer.domElement;
   if (wantRatio === renderer.getPixelRatio() && c.width === Math.floor(w * wantRatio) && c.height === Math.floor(h * wantRatio)) return;
   noteGfxEvent(`setSize ${w}x${h}@${wantRatio.toFixed(2)}`);
+  const trs = performance.now();
   renderer.setDrawingBufferSize(w, h, wantRatio);
   postfx.setSize(w, h, wantRatio);
+  slowNote(`schaal ${wantRatio.toFixed(2)} (buffer en postfx)`, trs); // perf 21-12: de 3d:render:pre-uitschieter van ca. 125 ms
 }
 
 
@@ -2811,7 +2817,8 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
   const pedRange = perfOff('persoonsbereik') ? DRAW_DIST : Math.max(Math.min(DRAW_DIST, PED_RANGE_FAST), DRAW_DIST - Math.max(0, focusSpeed - PED_RANGE_FROM) * PED_RANGE_SLOPE);
   lastPedRange = pedRange;
   const seen = _pedSeen; seen.clear(); const pt0 = performance.now(), deadline = pt0 + plan.grant('actors', PED_BUILD_BUDGET_MS);
-  let built = 0;
+  let built = 0, yielded = false;
+  const vehHeavy = lastVehMs >= PED_YIELD_VEH_MS && pedYieldSkips < PED_YIELD_MAX;
   if (!farCrowd && mensenFase(FLAGS.mensen) >= 1) farCrowd = createFarCrowd(scene);
   const farOn = !!(farCrowd && modularReady() && !perfOff('verremenigte') && farCrowd.ready);
   if (farOn) farCrowd.begin();
@@ -2832,8 +2839,8 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
       if (!((oud.userData.lookStamp || 0) !== (p._lookStamp || 0) && !p.pose && !(world.pedView && world.pedView.inView(p.x, p.y)))) continue;
       disposePedMesh(oud); pedMeshes.delete(p);
     }
-    const over = built > 0 && performance.now() > deadline;
-    if (over && (!instant || performance.now() > deadline + PED_INSTANT_EXTRA_MS)) continue;
+    const over = (built > 0 || vehHeavy) && performance.now() > deadline;
+    if (over && (!instant || performance.now() > deadline + PED_INSTANT_EXTRA_MS)) { if (!built) yielded = true; continue; }
     if (modularWaiting()) continue; // #1354: wacht op de rigs, geen tijdelijk model dat voorgoed blijft
     const tpb = performance.now();
     const mesh = buildPedActor(p, world);
@@ -2844,6 +2851,7 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     pedMeshes.set(p, mesh);
     built++;
   }
+  pedYieldSkips = yielded && !built ? pedYieldSkips + 1 : 0;
   plan.spend('actors', performance.now() - pt0);
   slowNote('voetgangers syncen (bouw)', pt0);
   const tfe = performance.now();
@@ -3188,6 +3196,7 @@ export function update3D(dt, world) {
     }
   }
   updateAircraftDebris(animDt, world.map.groundHeightAt ? (x, y) => world.map.groundHeightAt(x, y, 0) : null); // afgebroken onderdelen vallen (vaste pool)
+  lastVehMs = performance.now() - tpk;
   probe.mark('3d:vehicles');
   syncBoatWakes(world);
   updateSwimmers3D(animDt, world, scene, cam);

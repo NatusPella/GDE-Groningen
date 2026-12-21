@@ -1819,10 +1819,12 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
         if (dd > 150 && stapSlaOver('auto', dd, i, frameNoSim)) { v._simDt = (v._simDt || 0) + dt; continue; }
       }
       const vdt = takeDt(v, dt);
+      const tAi = performance.now();
       try {
         updateTrafficAI(v, vdt, map, world, Math.random, { budget: pathBudget });
         resolveVehicleBuildingCollision(v, map, vdt);
       } catch (err) { frameGuard.fail('verkeer-ai', err); } // één auto met een rare waarde stopt het verkeer niet
+      { const dAi = performance.now() - tAi; if (dAi >= 15) hitchlog.note('verkeer: ai van een auto', dAi); } // perf 21-12: welke auto het verkeer-segment lang maakt
     }
     // F2 (#1460): een gewone boot op meer dan 150 m van de dichtstbijzijnde speler denkt om de drie frames, met opgespaarde dt (zelfde afstandsband als
     // de auto's hierboven, simlagen.js; een boot beweegt traag, dus de stap blijft klein). De politie, missieboten en wat het verhaal stuurt blijven elk frame.

@@ -75,8 +75,10 @@ ok(garden.includes('function siteClock()') && garden.includes('performance.now()
   PW.initProvince({ index: T2.index, world: map2 });
   const w2 = { map: map2, time: 1, addMessage() {}, player: { x: 0, y: 0 } };
   BG.initBeppeGarden(w2);
-  const first = BG.beppeMapSpot();
-  ok(!!first && first.kind === 'beppe', 'meteen een kaart-marker, ook voordat de tegels bij de grens er zijn');
+  // perf 21-12: het zoeken naar de grensovergang loopt over een paar beelden (2 tot 3 ms per beeld); de marker komt dus binnen enkele beelden
+  let first = BG.beppeMapSpot();
+  for (let i = 0; i < 400 && !first; i++) first = BG.beppeMapSpot();
+  ok(!!first && first.kind === 'beppe', 'een kaart-marker binnen enkele beelden, ook voordat de tegels bij de grens er zijn');
   const keysAtSite = map2.store.keysAround(X, Y, 320);
   ok(keysAtSite.length > 0 && keysAtSite.some((k) => !map2.store.ready(k)), 'de tegels bij de grens zijn nog niet geladen in de speler-verre wereld');
   for (let i = 0; i < 120; i++) {

@@ -73,11 +73,15 @@ const VAN_K = { TIRE, RIM, CHROME, GLASS, HEADLAMP, TAIL, INDICATOR, PLATE, TRIM
 const VAN_G = { BODY: G_BODY, GLASS: G_GLASS, LAMP: G_LAMP };
 
 // #658: begrensde cache (LRU) i.p.v. een onbegrensde Map
-const geoCache = new LRUCache(180);
+// perf 21-12: 180 was te krap voor de catalogus en de geparkeerde auto's (in een A7-rit 500+ verdringingen in 45 s, elke herbouw 15 tot 30 ms): 520
+const geoCache = new LRUCache(520);
 function cached(key, build) {
   let g = geoCache.get(key);
   if (!g) {
+    const tc = performance.now();
     g = markShared(build());
+    const dc = performance.now() - tc;
+    if (dc >= 8) hitchlog.note(`geocache ${String(key).split('|').slice(0, 2).join('|')} ${geoCache.size}/${geoCache.evictions}`, dc); // perf 21-12: welke gedeelde geometrie wordt in het spel (opnieuw) gebouwd
     g.userData.geoRefs = 0; // #787: hoeveel meshes deze gedeelde geometrie nog tekenen
     geoCache.set(key, g);
   }

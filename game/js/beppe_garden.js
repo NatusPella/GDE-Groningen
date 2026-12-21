@@ -30,6 +30,7 @@
 
 import * as THREE from 'three';
 import { hoofdspeler } from './players.js';
+import { hitchlog } from './hitchlog.js';
 import { getScene } from './scene3d.js';
 import { canvasTex, signBothSides } from './canvastex.js';
 import { showCard } from './hudcards.js';
@@ -88,10 +89,13 @@ function groundAt(map, x, y) {
 // We zoeken de overgang op de weg zelf (een rood/wit punt in de grens tussen Groningen
 // en Friesland) en geven de buitenrichting en de halve wegbreedte mee, zodat
 // chooseTributeSite daar bankje, bord en huis kan neerzetten. De grootste weg wint.
-function westernFrieslandCrossing(rows) {
+// perf 21-12: het zoeken liep over alle wegrijen in één beeld (150 ms op de A7-route); nu een generator, een yield per 400 rijen,
+// en ensureSite geeft hem 3 ms per beeld (westStap).
+function* westernFrieslandCrossingSteps(rows) {
   const rank = (kind) => (kind === 3 ? 0 : kind === 4 ? 1 : kind === 5 ? 2 : kind === 6 ? 3 : 4);
-  let best = null;
+  let best = null, n = 0;
   for (const r of rows) {
+    if ((++n % 400) === 0) yield;
     if (!r || !r.pts || r.pts.length < 2) continue;
     for (let i = 0; i < r.pts.length - 1; i++) {
       const a = r.pts[i], b = r.pts[i + 1];
@@ -114,6 +118,22 @@ function westernFrieslandCrossing(rows) {
     ux: dx / L, uy: dy / L,
     hw: Math.max(3, best.w / 2),
   };
+}
+
+// De uitkomst van het zoeken (undefined: nog bezig of nog niet begonnen; null: geen overgang), voor deze wegrijen.
+let westRows = null, westJob = null, westRes;
+const WEST_STEP_MS = 3;
+function westStap(rows) {
+  if (westRows !== rows) { westRows = rows; westJob = null; westRes = undefined; }
+  if (westRes !== undefined) return true;
+  if (!westJob) westJob = westernFrieslandCrossingSteps(rows);
+  const until = performance.now() + WEST_STEP_MS;
+  let r;
+  do r = westJob.next(); while (!r.done && performance.now() < until);
+  if (!r.done) return false;
+  westJob = null;
+  westRes = r.value;
+  return true;
 }
 
 function computeSite() {
@@ -156,9 +176,12 @@ function computeSite() {
   const regionOf = (x, y) => regionAt(x, y).id;
   // het westelijke punt: bij voorkeur de echte overgang naar Friesland (de weg over de
   // Lauwers bij Visvliet); het wereldeinde is de terugval als die overgang er niet is (#916)
-  const west = westernFrieslandCrossing(rows);
+  if (!westStap(rows)) return null; // ensureSite wacht tot het zoeken klaar is (westKlaar)
+  const west = westRes;
   if (west) {
+    const tw1 = performance.now();
     const place = chooseTributeSite({ border: west, ux: west.ux, uy: west.uy, hw: west.hw, dry, free, road, clear, regionOf });
+    hitchlog.note('beppe: plek kiezen', performance.now() - tw1);
     if (place) return place;
   }
   ensureWorldEnds();
@@ -256,6 +279,8 @@ function ensureSite() {
   const t = siteClock();
   if (!site) {
     if (t < retryAt) return null;
+    const rows = roadNetRows();
+    if (rows && rows.length && !westStap(rows)) return null; // het zoeken naar de grensovergang loopt over een paar beelden, zonder dat dit een mislukte poging telt
     tries++;
     // the world's road data arrives with the first tiles: give it a few tries,
     // then back off instead of scanning every two seconds for nothing.
