@@ -20,8 +20,8 @@ t('het register, de regel en de tekst zeggen over bus en streekbus hetzelfde: el
     assert.ok(!/opener|wie het spel opende/i.test(toelichtingVan('bijbaan', id) || ''), id + ': de toelichting zegt niet dat alleen de opener het kan');
     assert.ok(BIJBAAN_REGELS[id].betaaltZelf, id + ': de baan betaalt elke aan boord zelf');
   }
-  assert.match(BIJBAAN_TEKST.alleenOpener('De boerderij'), /boerderij/i, 'alleen de boerderij houdt de opener-tekst (gastStart false)');
-  assert.equal(gastMagStarten('boerderij'), false);
+  assert.match(BIJBAAN_TEKST.alleenOpener('De boerderij'), /boerderij/i, 'de opener-tekst bestaat nog voor een baan met gastStart false');
+  assert.equal(gastMagStarten('boerderij'), true, 'sinds besluit eigenaar 21-12 (B13) start ook een gast de boerderijbaan');
 });
 
 t('de rol van een gast in de bus: hulpje bij de dienst, geen late instap in een lopende dienst', () => {
