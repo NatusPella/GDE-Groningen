@@ -54,12 +54,12 @@ function series(n, { dt = 16.7, cpu = 8, gpu = 6, boot0 = 60000, extra = {}, loa
   return s;
 }
 const twoMin = (o) => ({ frames: 1, gpuAvg: 6, series: series(Math.round(45000 / 16.7), o) }); // 45 s per route
-const routesOf = (a, b = twoMin(), c = twoMin()) => ({ ring: a, spoor: b, a7: c });
+const routesOf = (a, b = twoMin(), c = twoMin(), d = twoMin()) => ({ ring: a, spoor: b, a7: c, foot: d });
 
 let r = judgeRoute(twoMin(), ref, cfg.norm);
 ok(r.status === STATUS.GREEN && r.measured.slow === 0 && r.extrapolated.p99 < 33.8, 'een schone 60 fps-route is groen', r);
 let p = judgeProfile(routesOf(twoMin()), ref, cfg);
-ok(p.status === STATUS.GREEN && p.minutes > 2, 'drie schone routes: groen, ruim 2 min stabiel', p.minutes);
+ok(p.status === STATUS.GREEN && p.minutes > 2, 'vier schone routes: groen, ruim 2 min stabiel', p.minutes);
 
 // één verklaarde hapering van 50 ms (streaming) in ruim 2 minuten: toegestaan
 p = judgeProfile(routesOf(twoMin({ extra: { 1000: [50, 'streaming'] } })), ref, cfg);
@@ -99,7 +99,7 @@ ok(judgeRoute({ series: series(50) }, ref, cfg.norm).status === STATUS.INCOMPLET
 p = judgeProfile({ ring: twoMin(), spoor: twoMin() }, ref, cfg);
 ok(p.status === STATUS.INCOMPLETE && p.reasons.some((q) => /a7/.test(q)), 'een ontbrekende route: onvolledig', p.reasons);
 p = judgeProfile({ ...routesOf(twoMin()), foot: { series: series(400, { dt: 200 }) } }, ref, cfg);
-ok(p.status === STATUS.GREEN && p.routes.foot && p.routes.foot.informative, 'de koude start (foot) staat erin maar telt niet');
+ok(p.status !== STATUS.GREEN && p.routes.foot && !p.routes.foot.informative, 'foot is blokkerend (#1758): een trage voetroute is niet groen');
 { const s = series(2700); s.gpu = s.gpu.map(() => -1); ok(judgeRoute({ series: s }, ref, cfg.norm).status === STATUS.INCOMPLETE, 'zonder GPU-tijd en GPU-factor > 1: onvolledig, niet groen'); }
 
 // --- kijkafstanden en de standaardstand ---

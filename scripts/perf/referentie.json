@@ -66,12 +66,12 @@
   },
   "meting": {
     "routeDurMs": 45000,
-    "reden": "3 routes van 45 s geven na de opwarming ruim 2 minuten stabiel spel: genoeg om één verklaarde hapering per 2 minuten toe te laten (0,5 per minuut)",
+    "reden": "4 routes van 45 s (ring, spoor, a7 en foot) geven na de opwarming ruim 2 minuten stabiel spel: genoeg om één verklaarde hapering per 2 minuten toe te laten (0,5 per minuut)",
     "venster": "1920x1080",
     "sim": "0"
   },
-  "routes": ["ring", "spoor", "a7"],
-  "informatief": ["foot"],
+  "routes": ["ring", "spoor", "a7", "foot"],
+  "informatief": [],
   "standaardStand": {
     "voorlopig": "vlot",
     "voorlopigReden": "de huidige standaard (Hoog); de eerste stille gate-run bevestigt of verlaagt hem met kiesStandaardStand",
