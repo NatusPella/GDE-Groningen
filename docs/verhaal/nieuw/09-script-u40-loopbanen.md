@@ -115,9 +115,9 @@ ANNEMARIE: Je bent geen haltewachter meer. Je bent invalchauffeur. [NIEUW]
 TESSA: Staat dat ergens? [NIEUW]
 ANNEMARIE: Nu wel. Op het rooster. [NIEUW]
 
-## [h7x-schoolrit] De zomerschool – Westerkwartier, het busstation – bus
-(regie: middag. Annemarie staat met kinderen en rugzakken bij de bus. Het is een zomerschool: kleurige tassen, rode zonnehoedjes, een juf met een megafoon. Gameplay: drie ritten met de schoolbus.)
-ANNEMARIE: Drie ritten met de zomerschool. Alle kinderen mee, geen kind kwijt. [NIEUW]
+## [h7x-schoolrit] De zomercursus – Westerkwartier, het busstation – bus
+(regie: middag. Annemarie staat met kinderen en rugzakken bij de bus. Het is een zomerschool: kleurige tassen, rode zonnehoedjes, een juf met een megafoon. Gameplay: drie ritten met de studentenbus.)
+ANNEMARIE: Drie ritten met de zomercursus. Alle studenten mee, niemand kwijt. [NIEUW]
 TESSA: Hoeveel zijn het? [NIEUW]
 ANNEMARIE: Meer dan je denkt. Minder dan je vreest. [NIEUW]
 TAMMO: Ik draag de rugzakken. [NIEUW]
@@ -125,9 +125,9 @@ ANNEMARIE: Dat zijn er achtentwintig. Veel plezier. [NIEUW]
 TESSA: Rijd rustig, zegt Dries. [NIEUW]
 ANNEMARIE: Dries zegt dat bij alles. Ook bij zijn eigen bus. [NIEUW]
 
-## [h7x-schoolrit.2] De zomerschool: afrekening – Westerkwartier, het busstation – bus
-(regie: de bus leegt zich. Een juf telt de kinderen, Annemarie telt de rugzakken.)
-ANNEMARIE: Achtentwintig kinderen, achtentwintig rugzakken. Eén zonnehoed te veel. [NIEUW]
+## [h7x-schoolrit.2] De zomercursus: afrekening – Westerkwartier, het busstation – bus
+(regie: de bus leegt zich. Een docent telt de studenten, Annemarie telt de rugzakken.)
+ANNEMARIE: Achtentwintig studenten, achtentwintig rugzakken. Eén zonnehoed te veel. [NIEUW]
 TAMMO: Die is van mij. Ik had hem op. [NIEUW]
 ANNEMARIE: Je rijdt stil, je remt zacht. Dat noemen wij lijnchauffeur. [NIEUW]
 TESSA: Dat is een goed woord. [NIEUW]

@@ -88,7 +88,7 @@ TAMMO: Wij keuren niks. [NIEUW]
 WIETSKE: Natuurlijk niet. Ik schrijf op: onpartijdig. [NIEUW]
 
 ## [h7w-carnaval] Zomercarnaval in Grijpskerk – Westerkwartier, Grijpskerk, het dorpsplein – te voet
-(regie: middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Kinderen in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen in een rode cape met een steek en een zonnebril.)
+(regie: middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Studenten in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen in een rode cape met een steek en een zonnebril.)
 GOSSE: Halt! Wie betreedt het rijk van de Zomerprins? [NIEUW]
 TESSA: Tessa. En dit is Tammo. Dries stuurde ons. [NIEUW]
 GOSSE: Gosse Hoiting. Prins Gosse de Eerste, alleen in augustus. Verder doe ik de boekhouding. [NIEUW]
@@ -96,7 +96,7 @@ TAMMO: Carnaval? In augustus? [NIEUW]
 GOSSE: Wij vieren het als het licht is. Dat vonden we logischer. [NIEUW]
 TESSA: En wat doet een adjudant? [NIEUW]
 GOSSE: Naast de prins staan. Knikken. En de sleutel van het dorp omhooghouden als ik zwaai. [NIEUW]
-(regie: Gosse geeft Tessa een grote kartonnen sleutel. Ze houdt hem omhoog. Het plein juicht, de kinderen gooien confetti en een hond blaft mee.)
+(regie: Gosse geeft Tessa een grote kartonnen sleutel. Ze houdt hem omhoog. Het plein juicht, de studenten gooien confetti en een hond blaft mee.)
 TAMMO: En ik? [NIEUW]
 GOSSE: Jij bent de lijfwacht. Jij kijkt streng naar iedereen die naar de adjudant kijkt. [NIEUW]
 TAMMO: Dat lukt wel. [NIEUW]

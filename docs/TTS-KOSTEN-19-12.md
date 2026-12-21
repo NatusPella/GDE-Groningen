@@ -49,3 +49,13 @@ De categorie kind/tiener vervalt (besluit eigenaar 19-12). Deze 23 ingesproken r
 - Story (`script.json`): Tessa over Lieke (nu negentien), de foto van Willemien (twee jonge vrouwen), Rikus (jongeman van het bankje), Tinus (studenten op de trekker), Annemarie (zomercursus, twee regels).
 - Loopbaanbarks (8 regels, elk voor Tammo en Anita): `scripts/tts_loopbaanbarks.json` is bijgewerkt, dus een nieuwe ronde pakt ze op.
 - Radio: nieuwslezeres Maaike (Kardinge, studenten); `scripts/tts_radio_nieuw_29_11.json` bijgewerkt.
+
+## Geen-kinderen opnieuw ingesproken (21-12, `scripts/voice_wacht.json` leeg)
+
+| Batch | Lijst | Regels | Tekens | Kosten ($) | Cumulatief ($) |
+|---|---|---|---|---|---|
+| 5 | wachtlijst van `v077-v-geenkinderen`: 6 verhaalregels (Lieke negentien, Willemien, Rikus, Tinus, Annemarie 2), 16 loopbaanbarks (Tammo en Anita, `tts_loopbaanbarks.json`), 1 radiobericht (Maaike), 18 taxi- en studentenbubbels (~m/~f) die nog op de lijst stonden, 1 Kiezelweek-regel van het verhuisbedrijf (opnieuw, het oude clip zei "KEI-week") | 42 | ca. 2.200 | 0,022 (teller van de gateway: 0,0211 plus 0,0009) | ca. 0,25 |
+
+- Nieuwe clips staan in dezelfde map en met dezelfde naamconventie; de loopbaanclips overschrijven hun oude bestand, de zes verhaalclips en de radioclip hebben een nieuw bestand (hash van de nieuwe tekst) en de oude sleutels en bestanden zijn uit manifest en `tts.json` gehaald.
+- De verhaalbron `docs/verhaal/nieuw/09-script-*.md` liep achter op `script.json` (de vorige commit paste alleen de JSON aan); dezelfde wijzigingen staan nu in de bron, zodat `build_story_data.mjs` ze niet terugdraait.
+- Automatisch gecontroleerd: `voice_coverage --quiet` 5962/5962, `voice_lookup_audit_test`, `cutscenes_voicedur_test`, `voicetiming_test`, `tts_tessa_test`, `tts_tessa_nederlands_test`, `loopbaanbarks_test`, `radio_ttsjobs_test`, `streetbarks_test`, `build_story_data --check`, `spec_check`. De audio is niet beluisterd.

@@ -18,10 +18,10 @@ WILLEMIEN: De kat weet het al. {pause=0.5} [NIEUW]
 WILLEMIEN: Hij zit sinds gisteren onder de bank. [NIEUW]
 
 ## [M27.2] Inpakken: de foto – Eemsdelta, Loppersum, Willemiens huis – te voet
-(regie: in een la, onder een stapel bonnetjes, een zwart-witfoto: twee tieners op een fiets voor een klein station.)
+(regie: in een la, onder een stapel bonnetjes, een zwart-witfoto: twee jonge vrouwen op een fiets voor een klein station.)
 TAMMO: De kat wil niet in de mand. [NIEUW]
 WILLEMIEN: Hij wil nergens in. Hij woont hier. Hij snapt het nog minder dan ik. [NIEUW]
-TESSA: Willemien. Een foto. Twee tieners op een fiets, voor het station. [NIEUW]
+TESSA: Willemien. Een foto. Twee jonge vrouwen op een fiets, voor het station. [NIEUW]
 WILLEMIEN: Mijn moeder. En Trijntje. Negentienhonderddrieënvijftig. Ze fietsten naar Stad, voor de prijs. [NIEUW]
 TAMMO: Dat is een eind fietsen. [NIEUW]
 WILLEMIEN: Tegen de wind in. Dat stond er niet bij, maar zo was het. [NIEUW]
@@ -77,7 +77,7 @@ TAMMO: Die wist de weg. [NIEUW]
 WILLEMIEN: Die wist het al die tijd. [NIEUW]
 
 ## [M29.2] Terug: het feest – Eemsdelta, Loppersum, het erf – te voet
-(regie: avond, lampjes boven het erf, tafels, een barbecue, kinderen. Rikus draait vanaf zijn busje met de antenne. Gameplay: loop rond; vier mensen hebben elk één zin en niemand praat over de schade.)
+(regie: avond, lampjes boven het erf, tafels, een barbecue, studenten. Rikus draait vanaf zijn busje met de antenne. Gameplay: loop rond; vier mensen hebben elk één zin en niemand praat over de schade.)
 RIKUS (radio): Nachtstreek, op tournee. Vanavond vanaf een erf in Loppersum. Iemand is thuis. Dit nummer is voor haar. [NIEUW]
 BUURVROUW: Ik ben de buurvrouw. Ik heb gekookt voor twintig. We zijn met twaalf. Dat is hier normaal. [NIEUW]
 BOER: Ik heb de tafels gebracht. En weer opgehaald. En weer gebracht. Ze wisten niet waar ze moesten. [NIEUW]

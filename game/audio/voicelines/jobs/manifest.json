@@ -199,12 +199,12 @@
 "src": "duo/anita_end_0.mp3",
 "dur": 2.85
 },
-"Verhuisbedrijf Van Kamer naar Kamer|Het is KEI-week: half Nederland zoekt een kamer in de Stad en de andere helft verhuist er net uit.": {
-"src": "verhuizing/intro_0.mp3",
-"dur": 5.44
-},
 "Schipper Lubbert|Moi, ik ben Lubbert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.": {
 "src": "rondvaart/intro_0.mp3",
 "dur": 6.33
+},
+"Verhuisbedrijf Van Kamer naar Kamer|Het is Kiezelweek: half Nederland zoekt een kamer in de Stad en de andere helft verhuist er net uit.": {
+"src": "verhuisbedrijf_van_kamer_naar_kamer/het_is_kei_week_half_nederland_z_9f97c6c7.mp3",
+"dur": 5.54
 }
 }

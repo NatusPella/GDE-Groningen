@@ -524,7 +524,7 @@ TAMMO: Precies. Dat bedoelde ik. [NIEUW]
 ## [B4.2] Autogesprekken akte 4: bezoek aan het Ontzet (pool; kondigt Tessa's ouders en nichtje aan) – Veenkoloniën – Escapade
 TESSA: Mijn moeder belde, Anneke. Ze komt naar het Ontzet, met mijn vader. [NIEUW]
 TAMMO: Nemen ze de koe mee? [NIEUW]
-TESSA: Alleen Lieke, mijn nichtje. Ze is tien en ziet alles. [NIEUW]
+TESSA: Alleen Lieke, mijn nichtje. Ze is negentien en ziet alles. [NIEUW]
 TAMMO: Dan heb ik een probleem. [NIEUW]
 
 ## [A4.1] Appjes akte 4 (stil, geen stem) – alle regio's – telefoon

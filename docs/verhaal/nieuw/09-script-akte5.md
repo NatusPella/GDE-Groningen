@@ -266,7 +266,7 @@ RIKUS (radio): De fietstunnel-update: 2031. Hij is bijna klaar. En ik sta straks
 RIKUS (radio): De peiling staat al twee weken open: zeggen die twee Stadjers ooit wat ze voelen? Drie procent zegt ja. [NIEUW]
 
 ## [M25.6] Het bod viel tegen: het familiediner – Stad, Noorderhaven, Oma's keuken – te voet
-(regie: donderdagnacht, laat. Er wordt gebeld. In Oma's keuken staan Tessa's moeder, haar vader met een mand eieren en een meisje van tien in een gele regenjas. Naamkaart: ANNEKE. Naamkaart: LIEKE. Tessa's vader zegt niets en kijkt naar de pan. Oma en Mem zitten aan tafel met een bord proefeierballen.)
+(regie: donderdagnacht, laat. Er wordt gebeld. In Oma's keuken staan Tessa's moeder, haar vader met een mand eieren en een studente in een gele regenjas. Naamkaart: ANNEKE. Naamkaart: LIEKE. Tessa's vader zegt niets en kijkt naar de pan. Oma en Mem zitten aan tafel met een bord proefeierballen.)
 ANNEKE: We waren in de buurt. Met een mand eieren. [NIEUW]
 TESSA: Mam. Het is half twaalf. [NIEUW]
 ANNEKE: Jij belt nooit. Dan komen wij. [NIEUW]
@@ -467,7 +467,7 @@ MEM: Dat is mijn kleinzoon. {pause=0.6} [NIEUW]
 JELLE: Ja, mem. [NIEUW]
 
 ## [M26.19] Ontzet, net als in 1672: het feest met de bus en de scooter – Stad, Grote Markt – te voet
-(regie: later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, kinderen met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haar scooter met haar breiwerk: een lange sjaal in blauw en wit.)
+(regie: later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, studenten met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haar scooter met haar breiwerk: een lange sjaal in blauw en wit.)
 EDZO: Ik heb de bus op de Markt gezet. Dat mag één keer per jaar, zegt de dienstregeling. [NIEUW]
 TESSA: Staat dat in de dienstregeling? [NIEUW]
 EDZO: Vandaag wel. Ik heb hem zelf geschreven. [NIEUW]
@@ -479,8 +479,8 @@ EDZO: Open of dicht, Tessa? [NIEUW]
 TESSA: Open. [NIEUW]
 
 ## [M26.20] Ontzet, net als in 1672: het feest met de trekker en de duiven – Stad, Grote Markt – te voet
-(regie: bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie kinderen die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een rondje.)
-TINUS: De trekker staat weer. De kinderen willen er niet meer af. [NIEUW]
+(regie: bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie studenten die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een rondje.)
+TINUS: De trekker staat weer. De studenten willen er niet meer af. [NIEUW]
 TAMMO: Dat ken ik. [NIEUW]
 BERT: Ze komen niet terug, jong. Ze vieren feest. [NIEUW]
 TAMMO: Ze hebben een limo stilgezet. [NIEUW]
@@ -552,7 +552,7 @@ RIKUS (radio): De politie sloot de zaak van de twee Stadjers in het zwart. Op de
 RIKUS (radio): Sander Poelman wacht nog op veertig eierballen. Hij noemt het een pre-order. Tessa noemt het: bovenaan de lijst. [NIEUW]
 RIKUS (radio): De loketbediende van Loket B stond vooraan. Ze zei dat Tessa haar bij haar naam had gegroet. Dat doet niemand. [NIEUW]
 RIKUS (radio): Een oude vrouw met een rollator kreeg de eerste eierbal. Tammo had op het perron op haar gewacht. [NIEUW]
-RIKUS (radio): Het jongetje van het bankje stond er ook. Hij deelde zijn snack met een duif. [NIEUW]
+RIKUS (radio): De jongeman van het bankje stond er ook. Hij deelde zijn snack met een duif. [NIEUW]
 RIKUS (radio): Durk en Douwe werken nu voor Jelles oma. Ze sturen een kaartje. [NIEUW]
 RIKUS (radio): Het jurylid met het contract eet nog steeds gratis eierballen. In Ljouwert. [NIEUW]
 RIKUS (radio): En ik heb de tweede friet. Hij heeft betaald, zegt hij. Hij heeft niet betaald. [BEHOUDEN]

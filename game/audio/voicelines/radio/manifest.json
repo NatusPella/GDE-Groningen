@@ -1007,10 +1007,6 @@
 "src": "radio/nieuws/nw_jong_011.mp3",
 "dur": 6.84
 },
-"Nieuwslezeres Maaike|Op Kardinge was het gisteren feest. Honderd kinderen op het strand, vijftig schepjes, en één slimme meeuw met een ijsje.": {
-"src": "radio/nieuws/nw_jong_012.mp3",
-"dur": 7.22
-},
 "Nieuwslezeres Maaike|De streetbasketbalcompetitie is begonnen. De ballen stuiteren, de schoenen piepen en de drankjes zijn koud.": {
 "src": "radio/nieuws/nw_jong_013.mp3",
 "dur": 5.94
@@ -1438,5 +1434,9 @@
 "Omroeper Hayo Prins|En tot slot, van de andere kant van de aarde: het wordt er ook zomer, en ook daar is het te hard gezet.": {
 "src": "radio/nieuws/nw_zwaar_060.mp3",
 "dur": 7.32
+},
+"Nieuwslezeres Maaike|Op Kardinge was het gisteren feest. Honderd studenten op het strand, vijftig schepjes, en één slimme meeuw met een ijsje.": {
+"src": "radio/nieuws/nw_jong_012.mp3",
+"dur": 7.26
 }
 }
