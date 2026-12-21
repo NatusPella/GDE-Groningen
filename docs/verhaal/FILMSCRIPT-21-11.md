@@ -970,7 +970,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h7w-carnaval: Zomercarnaval in Grijpskerk** (activiteit; speler-protagonist Tammo)
 
 - **h7w-carnaval** BUITEN – WESTERKWARTIER, GRIJPSKERK, HET DORPSPLEIN – MIDDAG · Zomercarnaval in Grijpskerk · cutscene of gespeeld in de missie
-  - middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Kinderen in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen in
+  - middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Studenten in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen i
   - praat: Gosse Hoiting, Tessa, Tammo
 
 **Sequentie d7x-wassink: De laatste bus voor mevrouw Wassink** (activiteit; speler-protagonist Tammo)
@@ -1017,11 +1017,11 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie h7x-schoolrit: De zomercursus** (activiteit; speler-protagonist Tammo)
 
-- **h7x-schoolrit** BINNEN – WESTERKWARTIER, HET BUSSTATION – MIDDAG · De zomerschool · cutscene of gespeeld in de missie
-  - middag. Annemarie staat met kinderen en rugzakken bij de bus. Het is een zomerschool: kleurige tassen, rode zonnehoedjes, een juf met een megafoon. Gameplay: drie ritten met de schoolbus.
+- **h7x-schoolrit** BINNEN – WESTERKWARTIER, HET BUSSTATION – MIDDAG · De zomercursus · cutscene of gespeeld in de missie
+  - middag. Annemarie staat met kinderen en rugzakken bij de bus. Het is een zomerschool: kleurige tassen, rode zonnehoedjes, een juf met een megafoon. Gameplay: drie ritten met de studentenbus.
   - praat: Annemarie, Tessa, Tammo
-- **h7x-schoolrit.2** BINNEN – WESTERKWARTIER, HET BUSSTATION – DAG · De zomerschool: afrekening · cutscene of gespeeld in de missie
-  - de bus leegt zich. Een juf telt de kinderen, Annemarie telt de rugzakken.
+- **h7x-schoolrit.2** BINNEN – WESTERKWARTIER, HET BUSSTATION – DAG · De zomercursus: afrekening · cutscene of gespeeld in de missie
+  - de bus leegt zich. Een docent telt de studenten, Annemarie telt de rugzakken.
   - praat: Annemarie, Tammo, Tessa
 
 **Sequentie h7x-nachttaxi: Een taxi in de nacht** (activiteit; speler-protagonist Tammo)
@@ -2023,7 +2023,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **R5.2** BUITEN – STUDIO – DAG · Overgang naar de finale: Nachtstreek · radio
   - praat: Rikus
 - **M25.6** BINNEN – STAD, NOORDERHAVEN, OMA'S KEUKEN – NACHT · Het bod viel tegen: het familiediner · cutscene of gespeeld in de missie
-  - donderdagnacht, laat. Er wordt gebeld. In Oma's keuken staan Tessa's moeder, haar vader met een mand eieren en een meisje van tien in een gele regenjas. Naamkaart: ANNEKE. Naamkaart: LIEKE. Tessa's vader zegt niets en ki
+  - donderdagnacht, laat. Er wordt gebeld. In Oma's keuken staan Tessa's moeder, haar vader met een mand eieren en een studente in een gele regenjas. Naamkaart: ANNEKE. Naamkaart: LIEKE. Tessa's vader zegt niets en kijkt naa
   - praat: Anneke, Tessa, Oma Trijntje, Lieke, Tammo
 
 **Sequentie h16y-school: Alle studenten naar het Ontzet** (activiteit; speler-protagonist Tammo)
@@ -2083,10 +2083,10 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - de uitslag, de hele Markt luistert. Berend leest de jury voor, Oma Trijntje en Mem staan naast elkaar, Jelle houdt zijn zonnebril in zijn hand.
   - praat: Berend Bos, Oma Trijntje, Tessa, Mem Terpstra, Jelle Terpstra
 - **M26.19** BUITEN – STAD, GROTE MARKT – MIDDAG · Ontzet, net als in 1672: het feest met de bus en de scooter · cutscene of gespeeld in de missie
-  - later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, kinderen met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haa
+  - later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, studenten met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op ha
   - praat: Edzo, Tessa, Geesje
 - **M26.20** BUITEN – STAD, GROTE MARKT – DAG · Ontzet, net als in 1672: het feest met de trekker en de duiven · cutscene of gespeeld in de missie
-  - bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie kinderen die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een 
+  - bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie studenten die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een
   - praat: Tinus, Tammo, Duivenmelker Bert
 - **M26.7** BUITEN – STAD, ACHTER DE KRAAM – DAG · Ontzet, net als in 1672: Kus! · cutscene of gespeeld in de missie
   - het lawaai van de markt. Tammo en Tessa achter de frituur, zij met een bakje, hij met een schort. Iemand uit het publiek roept iets.
@@ -2150,7 +2150,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - maandag 14 september, ochtend. Een gewoon huis met steunbalken tegen de zijgevel en een bord: AANNEMER · VERBOUWING. Een stapel nieuwe kozijnen langs de voordeur. Lege dozen in de gang, een keuken waar koffie wordt gezet
   - praat: Willemien, Tessa, Tammo
 - **M27.2** BUITEN – EEMSDELTA, LOPPERSUM, WILLEMIENS HUIS – DAG · Inpakken: de foto · cutscene of gespeeld in de missie
-  - in een la, onder een stapel bonnetjes, een zwart-witfoto: twee tieners op een fiets voor een klein station.
+  - in een la, onder een stapel bonnetjes, een zwart-witfoto: twee jonge vrouwen op een fiets voor een klein station.
   - praat: Tammo, Willemien, Tessa
 - **M27.3** BINNEN – EEMSDELTA, LOPPERSUM, VOOR HET HUIS – DAG · Inpakken: outro · cutscene of gespeeld in de missie
   - de dozen staan in de verhuisbus. De camera blijft binnen en kijkt door het lege raam naar buiten, waar Willemien de deur op slot doet en even met haar hand op het kozijn blijft staan.
@@ -2181,7 +2181,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - donderdag 17 september, late middag. Een strakke, nieuwe gevel zonder balken; de kat zit al op de stoep. Mensen zetten tafels op het erf. Gameplay: breng Willemien en haar spullen terug naar huis; daarna het buurtfeest o
   - praat: Willemien, Tessa, Tammo
 - **M29.2** BINNEN – EEMSDELTA, LOPPERSUM, HET ERF – AVOND · Terug: het feest · cutscene of gespeeld in de missie
-  - avond, lampjes boven het erf, tafels, een barbecue, kinderen. Rikus draait vanaf zijn busje met de antenne. Gameplay: loop rond; vier mensen hebben elk één zin en niemand praat over de schade.
+  - avond, lampjes boven het erf, tafels, een barbecue, studenten. Rikus draait vanaf zijn busje met de antenne. Gameplay: loop rond; vier mensen hebben elk één zin en niemand praat over de schade.
   - praat: Rikus, Buurvrouw, Boer, Tessa, Willemien, Tammo
 - **M29.3** BINNEN – EEMSDELTA, LOPPERSUM, HET ERF – DAG · Terug: outro · cutscene of gespeeld in de missie
   - lampjes boven het erf, een trage kraan omhoog van de tafels naar het dak en de lucht, het busje van Rikus met zijn antenne. Geen grote muziek, alleen het nummer van Rikus.

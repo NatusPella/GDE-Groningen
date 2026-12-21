@@ -112,7 +112,7 @@ S['h7x-schoolrit'] = spec('D1', ['annemarie'], [
     { on: 'Dries zegt dat bij all', actor: 'annemarie', anim: 'hips' },
   ], 'De zomercursus');
 S['h7x-schoolrit.2'] = spec('D1', ['annemarie'], [
-    { on: 'Achtentwintig kinderen', actor: 'annemarie', anim: 'talk' },
+    { on: 'Achtentwintig studenten', actor: 'annemarie', anim: 'talk' },
     { on: 'Je rijdt stil, je remt', actor: 'annemarie', anim: 'nod' },
   ], 'De zomercursus: afrekening');
 S['h7x-nachttaxi'] = spec('D1', ['wassink'], [
