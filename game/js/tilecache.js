@@ -18,6 +18,18 @@ export function dropStaleTiles(cache, log, since, reachM) {
   }
 }
 
+// #1588: de afstand van (px, py) tot de cel met sleutel "i,j" van size m. De hoek wordt per sleutel één keer uit de tekst gelezen:
+// water- en streekplekken lopen elke 20 beelden alle cellen langs, en het splitsen van ruim duizend sleutels was daar het meeste werk.
+const celHoeken = new Map();
+export function cellDistance(key, size, px, py) {
+  let h = celHoeken.get(key);
+  if (!h) celHoeken.set(key, h = key.split(',').map(Number));
+  const x0 = h[0] * size, y0 = h[1] * size;
+  const dx = px < x0 ? x0 - px : px > x0 + size ? px - x0 - size : 0;
+  const dy = py < y0 ? y0 - py : py > y0 + size ? py - y0 - size : 0;
+  return dx || dy ? Math.hypot(dx, dy) : 0;
+}
+
 // #1588: moet een gebouwde cel (vierkant van size m met de hoek op x0,y0) opnieuw omdat er sinds versie since tegels wisselden? Alleen
 // als een gewijzigde tegel binnen reachM van de cel ligt. Geen log, of een log dat niet tot since + 1 teruggaat: opnieuw, zoals
 // voorheen. Puur, zodat scripts/tilecache_test.mjs het narekent.
