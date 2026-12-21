@@ -58,8 +58,10 @@ export function getTrafficControllers() {
   return controllers;
 }
 
+// Numerieke celsleutel (geen string per aanroep): RD blijft ver binnen +-32768 cellen van 64 m.
+const gridKey = (ix, iy) => (ix + 32768) * 65536 + (iy + 32768);
 export function trafficSignalsNear(x, y) {
-  return grid.get(Math.floor(x / GRID) + ',' + Math.floor(y / GRID)) || EMPTY;
+  return grid.get(gridKey(Math.floor(x / GRID), Math.floor(y / GRID))) || EMPTY;
 }
 const EMPTY = [];
 
@@ -551,7 +553,7 @@ function* networkSteps(world) {
     const cx = Math.floor(h.x / GRID), cy = Math.floor(h.y / GRID);
     for (let ix = cx - 1; ix <= cx + 1; ix++) {
       for (let iy = cy - 1; iy <= cy + 1; iy++) {
-        const k = ix + ',' + iy;
+        const k = gridKey(ix, iy);
         let a = g.get(k);
         if (!a) g.set(k, a = []);
         a.push(h);
