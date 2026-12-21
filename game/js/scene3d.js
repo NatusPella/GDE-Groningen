@@ -39,6 +39,7 @@ import { gastheerAvatar, metgezelSleutel, ownAvatarDraw, companionTaken } from '
 import { buildPersonMesh, setModularPlayerLooks, releasePersonGeometry, animatePersonWalk, plantFeet, applyAttackPose, applyHitReaction, setHeldWeapon, seatPose, seatedY, waveOverlay, juichOverlay, carryOverlay, TAMMO_APPEARANCE, ANITA_APPEARANCE, fistOverlay } from './models3d_people.js';
 import { syncDoorsNear, vraagVoorAnim } from './vehicledoors3d.js';
 import { syncCabins } from './cabin3d.js';
+import { spelerEtenUpper } from './spelereten.js';
 import { updateRitCabine, syncTreinKader } from './ritcabine3d.js';
 import { zetVrachtStencilProbe } from './vrachtruimte3d.js';
 import { syncAutoStuur } from './autointerieur.js';
@@ -146,7 +147,7 @@ let viewCtx = 'stad';
 import { glanceAt, shareFeet } from './gait.js';
 import { lifeTier } from './actorlife.js';
 import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js';
-import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper, modularUpper } from './modularpeople.js';
+import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper, modularUpper, modularUpperItem } from './modularpeople.js';
 import { walkingUpper } from './dailyrhythm.js';
 import { encodeUpper, zetHandelingParams } from './animstate.js';
 import { terugInstelling } from './camerarecenter.js'; // #1616
@@ -3520,6 +3521,7 @@ export function update3D(dt, world) {
       const gun = isRangedWeapon(world.weapon) && Number.isFinite(world.ammo[world.weapon]) ? world.weapon : null;
       const aiming = gun && !world.paused && (world.input.mouse.down || world.input.mouse.rightDown) ? gun : null;
       applyAttackPose(playerMesh, getCombatEffect(), world.time, aiming);
+      { const eu = !aiming && playerMesh.userData.qRig ? spelerEtenUpper(player, world.time) : null; if (eu) { modularUpperItem(playerMesh, eu.act, eu.item); modularUpper(playerMesh, eu.act, 0.3); } }   // #1756: eten en drinken na horeca
       player.coopUpper = playerMesh.userData.qSM ? encodeUpper(playerMesh.userData.qSM) : 0;   // de bovenlijfactie gaat mee in het snapshot (coopnet.js spelerRecord)
       applyHitReaction(playerMesh, player.hitReact, world.time, player.angle);
     }
