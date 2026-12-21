@@ -35,6 +35,8 @@ export async function laadStationKaart() {
     for (const r of RW.getRoutes()) { const st = r.stops.find((q) => q.name === d.name && !q.offmap); if (st) { found = { r, st }; break; } }
     if (!found) { landhaltes.push({ naam: d.name, route: null }); continue; }
     const { r, st } = found;
+    st.s = ST.stopAlignedS(r, r.stops.indexOf(st), d.x, d.y);   // zoals placeCountryStation (#1745)
+    
     const andere = RW.getRoutes().filter((q) => q !== r);
     const { px, py, tx, ty, nx, ny } = ST.countryPlatformPlan(r, st.s, d, andere);
     const row = ST.countryPlatformRow(px, py, tx, ty, nx, ny, d.name, r, st.s);
