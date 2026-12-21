@@ -307,5 +307,25 @@ await t('een sessie zonder wachtwoord blijft werken zoals voorheen, en het wacht
   gate.stop();
 });
 
+// ----- #1602 punt 12: kamerbudget tegen een vloed unieke verzoeken
+await t('een vloed unieke verzoeken maakt hoogstens het kamerbudget aan kamers', async () => {
+  const hub = nepBroker(), kamers = [];
+  let klok = 100000;
+  const gate = bedienKamer({ id: ID, hostKeyPair: HOST, maakSignaler: hub.signaler, onKamer: async (room) => { kamers.push(room); }, nu: () => klok });
+  await tick(30);
+  const pub = await sleutelTekst(await maakSleutelpaar());
+  const zender = hub.signaler();
+  const onderwerp = await joinTopic(ID);
+  for (let i = 0; i < JOIN.maxKamersPerMinuut + 10; i++) {
+    klok += 500; // ruim na minTussen, binnen dezelfde minuut
+    const nonce = i.toString(16).padStart(16, '0');
+    zender.kondig(onderwerp, maakVraag({ id: ID, nonce, pub, nu: klok }));
+    await tick(10);
+  }
+  await tick(50);
+  assert.equal(kamers.length, JOIN.maxKamersPerMinuut, 'kamerbudget begrenst de vloed');
+  gate.stop();
+});
+
 console.log(`net_joingate_test: ${n}/${n} ok`);
 process.exit(0);
