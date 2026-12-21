@@ -6,7 +6,7 @@
 // The keys per tab of Instellingen. A key that has no tab here has no row in Instellingen (NO_ROW) or has its own screen (OWN_SCREEN);
 // the audit (scripts/instellingen_audit_test.mjs) keeps this list and the rows in pausemenu.js equal, so there is no hidden and no double option.
 export const TAB_KEYS = {
-  video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'interieurDetail', 'brightness', 'worldColor', 'quality'],
+  video: ['resolution', 'autoResolution', 'bloom', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'interieurDetail', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'subtitleContrast', 'soundCaptions', 'monoGeluid', 'omgevingsgeluid'],
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'levendeVignetten', 'parkeerbeleid', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'winkelsAltijdOpen', 'alleDeurenOpen', 'webTelling', 'updateControle', 'haperlog'],
   besturing: ['polsstokToets', 'zweven', 'mouseSensitivity', 'invertY', 'invertPadY', 'cameraTerug', 'bukMode', 'heliCurve', 'heliDood', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],

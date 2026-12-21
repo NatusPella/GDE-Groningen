@@ -146,6 +146,9 @@ const BASE_DEFAULTS = {
   // frames are slow (gfxprofile.js)
   resolution: 1,
   autoResolution: true,
+  // Gloed (bloom) van Hoog en Ultra: standaard uit (21-12, #1758: ca. 12 van de ca. 15 renders per beeld). Een speler die hem aanzet houdt hem;
+  // de sleutel is nieuw, dus niemand had hier eerder een eigen keuze. Per apparaat, in Samen spelen lokaal.
+  bloom: false,
   // Drukte op straat (qualityladder.js DENSITIES): het aandeel van het verkeer en de voetgangers dat verschijnt; hoort bij de stand
   // (Laag: rustig, Midden: normaal, Hoog en Ultra: druk). Per apparaat; in Samen spelen telt de drukte van wie de wereld simuleert.
   worldDensity: 'druk',

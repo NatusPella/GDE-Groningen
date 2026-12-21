@@ -3,7 +3,7 @@
 // Laag < Midden < Hoog < Ultra vast, zodat een preset niet stil zwaarder wordt.
 import fs from 'node:fs';
 import { GFX_PRESETS, PRESET_ORDER, presetLabel } from '../game/js/gfxprofile.js';
-import { QUALITY_PRESETS } from '../game/js/settings.js';
+import { QUALITY_PRESETS, getSettings } from '../game/js/settings.js';
 import { VIEW_DISTANCES, viewDistanceFor, detailDistanceFor, DETAIL_BASE, DETAIL_AREA_MAX } from '../game/js/viewdist.js';
 import { adaptedShadowLevel, SHADOW_SIZES, shadowTargetMB } from '../game/js/shadowlevel.js';
 import { postSampleCount } from '../game/js/postsamples.js';
@@ -43,6 +43,7 @@ ok(hoog.shadowSize === 4096 && hoog.shadowMB > 60, 'Ultra: 4096');
 ok(vlot.view === VIEW_DISTANCES.normaal && hoog.view === VIEW_DISTANCES.heelver, 'Hoog normaal, Ultra heel ver');
 ok(vlot.view >= middel.view && vlot.view < hoog.view, 'Hoog: zichtafstand minstens die van Midden en korter dan Ultra (duidelijk goedkoper)');
 ok(laag.msaa === 4 && middel.msaa === 2 && vlot.msaa === 2 && hoog.msaa === 2, 'MSAA: Laag 4 (alleen de uitvoerpas), de rest 2 samples');
+ok(getSettings().bloom === false, 'bloom staat standaard uit (21-12, #1758)');
 ok(hoog.bloom && vlot.bloom && !middel.bloom && !laag.bloom, 'bloom op Hoog en Ultra');
 ok(laag.pixelRatioCap < 1 && vlot.pixelRatioCap <= 1.5, 'pixelratio per preset begrensd');
 // de adaptieve trap neemt de zware dingen als eerste weg: heel ver zakt naar ver bij schaal < 0,9, de schaduwkaart naar 2048

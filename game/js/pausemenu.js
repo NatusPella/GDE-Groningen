@@ -779,6 +779,7 @@ function settingsHtml() {
       <div class="m-li pm-row pm-rowfull"><span class="nm" id="pm-l-presetknoppen">Beeldkwaliteit<span class="mut" data-preset-now></span></span>
         <span class="pm-seg" role="group" aria-labelledby="pm-l-presetknoppen">${PRESET_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-preset-btn="${n}" aria-pressed="false" title="${esc(PRESET_HINTS[n] || '')}">${presetLabel(n)}</button>`).join('')}</span>
         <span class="pm-seg-hint mut" data-preset-hint></span></div>
+      ${toggle('bloom', 'Gloed', 'Zachte gloed rond lichte plekken op Hoog en Ultra; kost veel videokaarttijd, daarom standaard uit')}
       ${toggle('zuinig', 'Zuinige modus', '30 beelden per seconde, spaart batterij en warmte')}
       ${DESKTOP ? `<label class="m-li pm-row">${rowName('Volledig scherm', '{F11} of {ALT}+{ENTER}')}<input type="checkbox" class="m-sw" data-desktop="fullscreen"></label>` : ''}
       ${slider('brightness', 'Helderheid', 0.6, 1.6, 0.05)}
