@@ -69,7 +69,7 @@ import { clearCamera } from './interiorcam.js';
 import { growthNow } from './homegrowthlive.js';
 import { inHomePlan, homePlanPrompt, homePlanInteract, homePlanCamera, updateHomePlan, leaveHomePlanNow } from './homeplanlive.js'; // #1372: de binnenkant van hoeve en museum
 import { chooseSpawn, chooseFlatSpawn, binnenOpslag, readIndoorSave, makeIndoorWait, tickBinnenWacht, binnenPending } from './spawnbinnen.js';
-import { homeOf, DEFAULT_HOME } from './homebase.js';
+import { huidigThuisNu } from './thuisstand.js';
 import { getSettings } from './settings.js';
 import { eierbalPlan } from './eierbal_rules.js';
 import { hungerAte, hungerSlept, isPeckish } from './hungerlive.js'; // G38: eten en slapen zetten de maag op nul
@@ -1002,7 +1002,7 @@ function buildFlatInside(w) {
 // door below. 'klaar': he stands upstairs; 'wacht': the scene is not there yet (try again); 'mislukt': building failed, he stays outside.
 const startBinnen = () => { try { return getSettings().startBinnen !== false; } catch (e) { return true; } };
 // Until Homebase hangs in the game (#1121) the one physical home is the flat in Paddepoel; then this reads activeHome().
-const huidigThuis = () => homeOf(DEFAULT_HOME);
+const huidigThuis = () => huidigThuisNu(); // #1372: de flat, tenzij de speler de hoeve of het museum als thuis vastpinde (thuisstand.js)
 const coopRol = (w) => (w.coopNet ? (w.coopNet.role === 'client' ? 'gast' : 'host') : 'solo');
 
 function spawnInFlat(w) {

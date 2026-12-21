@@ -84,6 +84,8 @@ const BASE_DEFAULTS = {
   // Start binnen (thuis) (spawnbinnen.js, 22-11): verschijn je bij je thuis (laden van een save bij het huis, Naar huis), dan sta je binnen in de woning
   // in plaats van voor de deur; uit = zoals voorheen voor de deur. Lokaal per speler. Een oud bestand zonder de sleutel valt op deze standaard terug.
   startBinnen: true,
+  // Sessielijst (#1565, lijstbezig.js): toon in de openbare lijst één woord over wat de sessie doet (Verhaal, Samen op pad, ...). Standaard uit; alleen voor de host van een openbare sessie.
+  lijstActiviteit: false,
   // Openingstijden van winkels, horeca en kantoren (interioropening.js, 19-12): standaard volgen ze de klok; aan = elke zaak is altijd open.
   // Een missie, bijbaan of winkel van het spel staat sowieso altijd open (interioraccess.js); dit is voor wie 's nachts wil rondkijken.
   winkelsAltijdOpen: false,

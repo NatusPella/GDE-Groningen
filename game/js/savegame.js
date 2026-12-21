@@ -26,6 +26,7 @@ import { stopVillageMini } from './dorpsuitjes.js';
 import { quitRunningActivities } from './busy.js';
 import { getGoalSave, applyGoalSave } from './goal.js';
 import { getStartwoningSave, loadStartwoning } from './startwoning.js'; // #1409: welk appartement de speler koos (veld ontbreekt bij een speler die niets koos)
+import { getThuisstandSave, loadThuisstandSave } from './thuisstand.js'; // #1372: de gekozen thuisstand (flat, hoeve of museum); een save zonder veld leest als de flat
 import { syncWoonThuis } from './woonthuis.js';
 import { getMarktSave, loadMarkt } from './woningmarkt.js'; // #1409: huur en koop van woningen per speler (veld ontbreekt bij wie niets deed)
 import { getStadSave, loadStadSave } from './citystate.js'; // #1371: stadsstand en thuisstanden per speler
@@ -386,6 +387,7 @@ function serialize(w) {
     vracht: veilig('vracht', () => getVrachtSave()),
     thuis: veilig('thuis', () => getHomeSave()),
     startwoning: veilig('startwoning', () => getStartwoningSave()),
+    thuisstand: veilig('thuisstand', () => getThuisstandSave()),
     woningmarkt: veilig('woningmarkt', () => getMarktSave()),
     // de aangekondigde en doorgevoerde stadsveranderingen van deze speler (#1371); een save zonder veld start leeg
     stad: veilig('stad', () => getStadSave()),
@@ -924,6 +926,7 @@ function applySaveRaw(w, d) {
     applyGoalSave(d.doel);
     loadStadSave(d.stad);
     loadStartwoning(d.startwoning);
+    loadThuisstandSave(d.thuisstand);
     syncWoonThuis(loadMarkt(d.woningmarkt));   // de hoofdwoning staat weer in het register van homebase
     loadDagenSave(d.dagen);
     applyRadioSave(d.radio);

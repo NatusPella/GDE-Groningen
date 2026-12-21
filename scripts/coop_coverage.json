@@ -4413,6 +4413,14 @@
   {
    "glob": "heroerfgoed_*",
    "reden": "0.77 v077-x: de erfgoed-hero's (kerken, borgen, molens, boerderijen, poorten) zijn statische geometrie uit de omtrek en hoogte in de repo en een hash van het id; elke speler bouwt ze lokaal, er is geen toestand, geen beloning en geen hostrol (docs/LANDMARKS-HERO-ERFGOED.md, issue #1744)."
+  },
+  {
+   "glob": "lijstbezig",
+   "reden": "#1565: alleen het woord voor de openbare sessielijst, door de host zelf aangezet in Instellingen (standaard uit); één woord uit een vaste lijst, geen namen of plekken, geen beloning of voortgang; elke speler kan dit voor zijn eigen sessie kiezen."
+  },
+  {
+   "glob": "thuisstand",
+   "reden": "#1372: de gekozen thuisstand is per speler en lokaal in de eigen save (#429); een medespeler ziet je thuis niet als zijn bed of opslag, en geen thuis geeft geld, voortgang of hostrecht."
   }
  ],
  "opslag": {

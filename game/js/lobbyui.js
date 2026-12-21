@@ -28,6 +28,7 @@ import { MultiSignaler, LijstSignaler } from './net/brokers.js';
 import * as CONFIG from './net/netconfig.js';
 import { makeRoom, formatRoom, topicFor } from './net/sigcrypto.js';
 import { LIJST, Serverlijst, maakAankondiger } from './net/serverlijst.js';
+import { lijstBezigNu } from './lijstbezig.js'; // #1565: één woord over de activiteit, alleen als de host het aanzet
 import { JOIN, bedienKamer, vraagKamer, onthoudBron, bronVan } from './net/joingate.js';
 import { PROTO } from './net/protocol.js';
 import { lijst as rosterLijst, charInfo } from './coopplayers.js';
@@ -426,7 +427,7 @@ export function mountLobby(root, hooks, opts = {}) {
     // De lijst draagt naam, spelers, versie, het sessie-id en de publieke hostsleutel; de kamercode staat er niet
     // in (#583, #795).
     const maak = maakAankondiger({ naam: p.naam, versie: VERSION, proto: PROTO, id: p.id, // niveau: niet in de openbare aankondiging (constitution 4: alleen naam, aantal spelers en versie)
-      hub: () => (hub && hub.publiek ? hub.publiek() : null) });
+      bezig: lijstBezigNu, hub: () => (hub && hub.publiek ? hub.publiek() : null) });
     const topic = await topicFor(LIJST.sleutel);
     if (aankondiger !== sig) return; // intussen weer privé gemaakt: niets plaatsen
     const nog = hub && hub.publiek ? hub.publiek() : null;

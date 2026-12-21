@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Thuis onthoudt je keuze: kies je de hoeve of het museum als thuis, dan blijft dat zo na opslaan en laden; een oude save leest als de flat (#1372)
+- Instellingen: je kunt zelf aanzetten dat een openbare sessie in de lijst één woord toont over wat jullie doen, zoals Verhaal of Samen op pad (standaard uit, geen namen of plekken) (#1565)
 - Straten in wijken en dorpen (#1353): klimplanten tegen de gevel, een bankje naast de voordeur en stalen afvalcontainers bij flats en bedrijven. Alles staat buiten de rijbaan en de containers zijn vast; de planten en bankjes loop je zo voorbij.
 - Fietspaden langs provinciale wegen krijgen een blauw bord voor verplicht fietspad (G11) kort na het begin, rechts van de fietser, op ooghoogte vrij van de rijbaan. Elke speler ziet dezelfde borden op dezelfde plekken, ook bij Samen spelen.
 - Onderdoor rijden onder een brug, viaduct of tunnel geeft geen korte stilstand meer van het beeld: de materialen van de constructie worden bij het laden voorbereid en niet pas als de brug in beeld komt (#1713).

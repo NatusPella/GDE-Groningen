@@ -43,7 +43,6 @@
   "game/js/storymultiplayer.js",
   "game/js/streekaudit.js",
   "game/js/terrainaudit.js",
-  "game/js/thuiskeuze.js",
   "game/js/treeplacement.js",
   "game/js/volumebody.js",
   "game/js/wasm/kernels.js",
@@ -122,7 +121,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8821,
+ "exportsAlleenTests": 8824,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],

@@ -82,6 +82,7 @@ import { saveGame as bewaarNu } from './savehook.js';
 import { coopVanModel } from './vehicleregister.js'; // de stoelen en passagiers per voertuigmodel (#452)
 import { assistFactors } from './assist.js';
 import { getSettings } from './settings.js';
+import { zetLijstBezig } from './lijstbezig.js';
 import { driveButtons, driveExtra, resetDriveButtons } from './multiplayerdrivebuttons.js';
 import { OFFENCE_KINDS, gastVerkeersboete } from './offences.js';
 import { playerBusy } from './busy.js';
@@ -862,6 +863,7 @@ function bouwSpelers(world, n) {
   const opdracht = eigen && (host ? eigen.phase === 'active' : eigen.actief) ? eigen.label || 'opdracht' : null;
   const groepen = groepenVoor(world, mijnSlot); // wie leidt welke groep: de host alle groepen, een gast alleen zijn eigen (#492)
   world.coopSpelers = spelersRijen({ mijnSlot, roster: world.coopRoster || [], partners: world.coopPartners || [], mijn: p ? { x: p.x, y: p.y, inVoertuig: host ? !!p.inVehicle : !!world.coopInVoertuig, rijdt: host ? !!p.inVehicle && world.coopWielSlot == null : !!world.coopWiel } : null, rtt, opdracht, pvp: world.coopPvp, groepen });
+  if (host) zetLijstBezig(world, world.coopSpelers); // #1565: het woord voor de openbare lijst, alleen als de host dat aanzette
 }
 
 // De gastheer stapt in: elke gast die nog naast het voertuig staat leest hoe hij meerijdt (#388, #502).

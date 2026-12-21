@@ -854,6 +854,7 @@ function settingsHtml() {
       ${toggle('luchtverkeersleiding', 'Luchtverkeersleiding', 'In een vliegtuig of heli praat de toren mee: toestemming voor opstijgen en landen, verkeer en weer in de buurt en waarschuwingen. Uit: geen meldingen en geen ondertitels van de toren. Alleen voor jezelf, niemand anders hoort jouw toren')}
       <div class="m-gh"><span>Thuis</span></div>
       ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
+      ${toggle('lijstActiviteit', 'Activiteit tonen in de openbare lijst', 'Als je een sessie openbaar maakt, staat er één woord bij over wat jullie doen, zoals Verhaal of Samen op pad. Geen namen of plekken. Uit: alleen naam, spelers en versie')}
       ${toggle('winkelsAltijdOpen', 'Winkels altijd open', 'Winkels, horeca en kantoren gaan dag en nacht open. Uit: ze volgen hun openingstijden. Een zaak waar een opdracht of bijbaan je heen stuurt, staat altijd open')}
       ${toggle('alleDeurenOpen', 'Alle deuren open', 'Ook de woningen en appartementen van anderen gaan open, zonder aanbellen. Voor wie liever niet zoekt naar een open deur')}
       <div class="m-gh"><span>Haperingen</span></div>
