@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Prestaties: vijf snelle winsten tegen haperingen (#1758). Het spel schakelt tijdens het spelen niet meer van renderschaal (dat gaf beelden van 70 tot 128 ms); de schaal wisselt alleen in de pauze, in een menu of achter een laadscherm, de andere noodstappen blijven gewoon werken. De gloed (bloom) op Hoog en Ultra staat standaard uit en heeft een eigen schakelaar Gloed in Instellingen; wie hem zelf aanzet, houdt hem. Per kwaliteitsstand is er een plafond voor auto's (22, 30, 35, 40) en voetgangers (26, 34, 40, 46) in de buurt van de speler. Samen spelen: lokaal per speler, het plafond en de renderschaal gaan niet over het netwerk.
+- Prestatiemeting: de CPU-throttle van de 30-fps-norm is 1,32x (de mediane Steam-pc is 1,32 keer trager dan de bouwmachine), de GPU-tijd wordt alleen rond de render gemeten, en een nieuwe test (`content_budget_test`) laat de bouw falen als het aantal materialen, programmasleutels, modules of de trapdoelen stijgen boven de baseline.
+
 ## [0.71.2] - 2026-12-21
 
 - Samen spelen: in de serverbrowser stonden de kaarten Hosten en Aansluiten met een code buiten het scherm afgekapt (een oude stijlregel maakte ze 1000 px breed); ze vullen de kolom weer. Dit zat in 0.71.1; nog niet opnieuw in beeld bekeken.
