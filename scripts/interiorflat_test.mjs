@@ -43,6 +43,17 @@ ok(F.flatFloorsOf({ kind: 'woning', sub: null }, 6) === 1 && F.flatFloorsOf({ ki
 ok(F.flatFloorsOf({ kind: 'woning', sub: 'appartement', stairs: {} }, 6) === 1, 'een pand met een eigen trap naar boven niet');
 ok(F.liftTarget(0, 5) === 1 && F.liftTarget(4, 5) === 0 && F.stairTarget(3) === 2 && F.stairTarget(0) === 0, 'de lift gaat omhoog en vanaf boven naar beneden, de trap omlaag');
 ok(F.liftPrompt(4, 5).label === 'Lift naar beneden' && /2e verdieping/.test(F.liftPrompt(1, 5).sub), 'de tekst bij de lift');
+// #1556: liftpaneel per verdieping
+{
+  const knoppen = F.liftPanelFloors(2, 5);
+  ok(knoppen.length === 5 && knoppen[0].floor === 0 && knoppen[4].floor === 4, 'liftpaneel toont alle 5 verdiepingen');
+  ok(knoppen.filter((k) => k.current).length === 1 && knoppen[2].current === true, 'precies één huidige verdieping gemarkeerd');
+  ok(F.liftPanelFloors(99, 40).length === F.FLAT_MAX_FLOORS, 'liftpaneel begrensd op FLAT_MAX_FLOORS');
+  ok(F.liftTargetFloor(0, 5, 3) === 3 && F.liftTargetFloor(4, 5, 1) === 1, 'lift springt direct naar gekozen verdieping');
+  ok(F.liftTargetFloor(0, 5, 'omlaag') === 4 && F.liftTargetFloor(2, 5, 'omlaag') === 1, 'lift omlaag werkt met wrap-around');
+  ok(F.liftTargetFloor(4, 5, 'omhoog') === 0 && F.liftTargetFloor(1, 5, 999) === 2, 'lift omhoog en ongeldige keuze vallen veilig terug');
+  ok(F.liftTargetFloor(0, 1, 3) === 0, 'één laag blijft op begane grond');
+}
 const src = (await import('node:fs')).readFileSync(new URL('../game/js/interiorlayout.js', import.meta.url), 'utf8');
 ok(new RegExp(`p\\.profile\\.lagen >= ${F.FLAT_MIN_LAGEN}`).test(src), 'de portiek en interiorflat.js gebruiken dezelfde ondergrens van lagen');
 

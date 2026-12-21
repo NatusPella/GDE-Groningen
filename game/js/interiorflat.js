@@ -32,6 +32,30 @@ export function flatFloorsOf(plan, lagen) {
 
 // Het nummer van een appartement: verdieping en volgnummer (1101 is de eerste van de elfde, zoals in flatnav.js)
 export const aptNumber = (floor, k) => floor * 100 + k + 1;
+
+// Liftpaneel per verdieping (#1556): geordende knoppenlijst (0 .. floors-1, begrensd op FLAT_MAX_FLOORS) met leesbaar label.
+export function liftPanelFloors(currentFloor, totalFloors) {
+  const n = Math.min(FLAT_MAX_FLOORS, Math.max(1, Math.floor(totalFloors || 1)));
+  const cur = Math.max(0, Math.min(n - 1, Math.floor(currentFloor || 0)));
+  const out = [];
+  for (let floor = 0; floor < n; floor++) {
+    out.push({ floor, label: floorLabel(floor, n), current: floor === cur });
+  }
+  return out;
+}
+
+// Kies de doelverdieping vanuit het liftpaneel (#1556): een concreet nummer, 'omhoog'/'omlaag', of terugval op een laag omhoog (rond).
+export function liftTargetFloor(currentFloor, totalFloors, choice = 'omhoog') {
+  const n = Math.min(FLAT_MAX_FLOORS, Math.max(1, Math.floor(totalFloors || 1)));
+  const cur = Math.max(0, Math.min(n - 1, Math.floor(currentFloor || 0)));
+  if (n <= 1) return 0;
+  if (typeof choice === 'number' && Number.isFinite(choice)) {
+    const f = Math.floor(choice);
+    if (f >= 0 && f < n) return f;
+  }
+  if (choice === 'omlaag') return cur > 0 ? cur - 1 : n - 1;
+  return (cur + 1) % n;
+}
 // De naam op het deurplaatje: verzonnen, vast per pand, verdieping en deur
 export function aptName(seed, floor, k) {
   const rnd = mulberry32(((seed >>> 0) ^ Math.imul(floor + 1, 0x9e3779b1) ^ Math.imul(k + 7, 0x85ebca6b)) >>> 0);
