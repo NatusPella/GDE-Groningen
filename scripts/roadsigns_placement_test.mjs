@@ -3,7 +3,7 @@
 // Puur: geen DOM, geen echte opslag.
 import './node3d.mjs';
 import { legalLimitKmh, limitKmh, limitSign, cruiseCapMs, setDynamicLimit, setKomSource } from '../game/js/speedlimit.js';
-import { signRecords, readRecord, RECORD_BYTES, roadSignsForMapSteps } from '../game/js/roadsigns/placement.js';
+import { signRecords, readRecord, RECORD_BYTES, roadSignsForMapSteps, onCarriageway } from '../game/js/roadsigns/placement.js';
 import { SIGN_INDEX, SIGNS } from '../game/js/roadsigns/catalog.js';
 
 let n = 0, fails = 0;
@@ -76,6 +76,12 @@ else {
     worst = Math.max(worst, sum);
   }
   ok(worst <= SIGN_CAP, 'het drukste stuk past binnen het budget van signs3d.js (3x3 cellen van ' + SIGN_REACH + ' m, een bovengrens)', worst + ' <= ' + SIGN_CAP);
+  // fietspad: G11 3 m na het begin van een vrijliggend fietspad bij een weg van 60 of meer, rechts van de fietser, 2,2 m onderrand
+  const fp = L1.filter((s) => s.rule === 'fietspad');
+  console.log('  fietspadborden (G11): ' + fp.length);
+  ok(fp.every((s) => s.id === 'G11' && s.clear === 2.2 && s.road.cat === 'cycle'), 'G11 staat alleen op een fietspad, met 2,2 m onderrand');
+  ok(fp.every((s) => !onCarriageway(map, s.x, s.y)), 'geen G11 op een rijbaan of fietspad');
+  ok(fp.length <= 400, 'het fietspadbord blijft schaars (hooguit 400 in de provincie)', String(fp.length));
   const types = new Set(L1.map((s) => s.id));
   ok(types.size <= 64, 'hooguit 64 bordsoorten tegelijk (de atlas heeft 128 cellen: voor en achter)', String(types.size));
   console.log(`  (${L1.length} borden, ${types.size} soorten, drukste stuk ${worst})`);
