@@ -213,7 +213,7 @@ await ok('een kapot pak, een netfout of geen pak: de installatie slaagt en alles
 await ok('web.js en build.mjs: de schakelaar staat uit tenzij --pack of GDE_PACK=1; zonder pak blijven de hints', () => {
   const b = fs.readFileSync(path.join(ROOT, 'web/build.mjs'), 'utf8');
   assert.match(b, /process\.argv\.includes\('--pack'\) \|\| process\.env\.GDE_PACK === '1'/);
-  assert.match(b, /packName \? '' : modulePreloadTags/);
+  assert.match(b, /geenHints: !!packName/);
   assert.match(fs.readFileSync(path.join(ROOT, 'web/web.js'), 'utf8'), /'__GDE_PACK__'\.startsWith\('js\/'\)/);
 });
 

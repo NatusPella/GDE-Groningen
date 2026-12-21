@@ -59,7 +59,7 @@ Beoordeeld 19-12 (integratie 0.74, v077-b-workers): `story.js` kreeg een rolcont
 | stap | blast | deels |
 | voertuig | trein | deels |
 
-Code: 123 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (187 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 123 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (188 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 
