@@ -1,18 +1,20 @@
-// The adaptive quality governor: the guarantee "never under 30 fps" (#1460, v077-p-render, ADR 0079; docs/RENDER-STREAMING.md,
+// The adaptive quality governor: the goal "stable 60 fps" with the hard limit "no frame over 100 ms, no dip under 20 fps" (#1460, #1758,
+// ADR 0095 which updates ADR 0079; docs/RENDER-STREAMING.md,
 // laag 7). Pure: no three.js, no DOM, no clock (the caller feeds frame times), so scripts/qualitygovernor_test.mjs plays synthetic
 // frame series through it (convergence, no oscillation, recovery, floors, reaction time).
 //
 // It watches every frame: an EMA of the frame time (frames clipped at 2x the target, so one hitch does not move it much) and the
 // tail of the last TAIL_N frames (the second slowest, ~p98: a single hitch is a hitch, two slow frames in three seconds are load).
-// When the frame comes close to the 33.3 ms line (EMA > EMA_HIGH or tail > TAIL_HIGH) it lowers one knob, the cheapest and least
+// When the frame drifts over the 16.7 ms line (EMA > EMA_HIGH ~ 19 ms, i.e. about 52 fps, or tail > TAIL_HIGH) it lowers one knob, the cheapest and least
 // visible first, and never goes under the floors:
 //   1-6   render scale 100% -> 70% in steps of 5% (helps the GPU only)
-//   7-8   LOD bias 1 -> 0.85 -> 0.7 (lower detail levels sooner; never the view distance or the detail ring of ADR 0079)
-//   9-10  shadows: distance 75%, then the shadow map every other frame and one size smaller
-//   11-12 crowd: traffic, walkers and props 80%, then 60% (simload.js; mission, story and player vehicles are never thinned)
-//   13-14 hero LOD: building facade detail and landmark detail distances 80%, then 65%
-//   15-19 EMERGENCY (bloom off first) (only while the frame is far over: EMA > EMERGENCY_EMA or tail > EMERGENCY_TAIL; owner decision 19-12, "no freezes,
-//         no dips under 20 fps", ADR 0079 addendum): shadow map every 4th frame, render scale 60%, shadow distance 50%, LOD bias 55%, (bloom off comes first, 20-12).
+//   7     bloom off (an early step since ADR 0095: ~12 of the ~15 renders per frame at 'hoog'; the grade pass keeps running)
+//   8-9   LOD bias 1 -> 0.85 -> 0.7 (lower detail levels sooner; never the view distance or the detail ring of ADR 0079)
+//   10-11 shadows: distance 75%, then the shadow map every other frame and one size smaller
+//   12-13 crowd: traffic, walkers and props 80%, then 60% (simload.js; mission, story and player vehicles are never thinned)
+//   14-15 hero LOD: building facade detail and landmark detail distances 80%, then 65%
+//   16-19 EMERGENCY (only while the frame is far over: EMA > EMERGENCY_EMA or tail > EMERGENCY_TAIL; owner decision 19-12, "no freezes,
+//         no dips under 20 fps", ADR 0079 addendum): shadow map every 4th frame, render scale 60%, shadow distance 50%, LOD bias 55%, (bloom is an early step now).
 //         Up to three steps at once, so a weak machine (2x throttle) lands on its floor within half a second. View distance and detail
 //         ring stay out, as before.
 // With a GPU timer, a CPU-bound frame skips the steps that only help the GPU (render scale) and a GPU-bound frame takes them first.
@@ -23,8 +25,12 @@
 // Samen spelen: local per player (every player's own frames and own picture); nothing goes over the net. The crowd knob thins only
 // where this computer simulates (simload.js), exactly like cpuLevel did.
 
-export const TARGET_MS = 1000 / 30;
-export const EMA_HIGH = 26, EMA_LOW = 21, TAIL_HIGH = 30, TAIL_OK = 27;
+export const TARGET_MS = 1000 / 60;
+// Hysteresis: a frame series at or under 16.7 ms stays quiet (EMA_HIGH 19 ms is a vsync frame plus noise, the tail 25 ms), around 20 ms the
+// governor steps down, and a step is undone only when the EMA is under EMA_LOW (17.4 ms, a vsync-locked 60 fps lands at 16.7) with a tail
+// under TAIL_OK (21 ms) for UP_HOLD_MS. The gap between the two (19 against 17.4) is what keeps it from swinging back and forth.
+export const EMA_HIGH = 19, EMA_LOW = 17.4, TAIL_HIGH = 25, TAIL_OK = 21;
+export const HARD_MS = 1000 / 30;        // the old 30 fps line: the emergency EMA (hema) clips at 2x this; the normal EMA clips at 2x TARGET_MS, so one hitch moves it little
 export const EMA_ALPHA = 0.12, TAIL_N = 90;
 export const DOWN_GAP_MS = 120;          // at least this long between two steps down (lets a step show its effect)
 export const UP_HOLD_MS = 2500, UP_WAIT_MS = 4000, UP_WAIT_MAX = 64000, FLAP_MS = 12000;
@@ -39,6 +45,8 @@ export const STEPS = [
   { knob: 'scale', value: 0.8, gpu: true, cpu: false },
   { knob: 'scale', value: 0.75, gpu: true, cpu: false },
   { knob: 'scale', value: 0.7, gpu: true, cpu: false },
+  // 7 (an early step since ADR 0095, was the first emergency step of 20-12): the bloom (UnrealBloomPass) off; the grade pass keeps running (postfx3d.js setBloom)
+  { knob: 'bloom', value: 0, gpu: true, cpu: true },
   { knob: 'lodBias', value: 0.85, gpu: true, cpu: true },
   { knob: 'lodBias', value: 0.7, gpu: true, cpu: true },
   { knob: 'shadowDist', value: 0.75, gpu: true, cpu: true },
@@ -47,8 +55,6 @@ export const STEPS = [
   { knob: 'density', value: 0.6, gpu: false, cpu: true },
   { knob: 'heroLod', value: 0.8, gpu: true, cpu: true },
   { knob: 'heroLod', value: 0.65, gpu: true, cpu: true },
-  // 15 (first of the emergency steps, 20-12): the bloom (UnrealBloomPass: ~12 of the ~15 renders per frame at 'hoog') off; the grade pass keeps running (postfx3d.js setBloom)
-  { knob: 'bloom', value: 0, gpu: true, cpu: true, emergency: true },
   { knob: 'shadowStep', value: 2, gpu: true, cpu: true, emergency: true },
   { knob: 'scale', value: 0.6, gpu: true, cpu: false, emergency: true },
   { knob: 'shadowDist', value: 0.5, gpu: true, cpu: true, emergency: true },
@@ -60,7 +66,7 @@ export const FLOORS = Object.freeze({ scale: 0.6, lodBias: 0.55, shadowDist: 0.5
 
 export function makeGovernor() {
   return {
-    ema: 0, n: 0, tail: new Float32Array(TAIL_N), ti: 0, tn: 0,
+    ema: 0, hema: 0, n: 0, tail: new Float32Array(TAIL_N), ti: 0, tn: 0,
     applied: [], knobs: { ...BASE_KNOBS }, level: 0,
     lastDown: -1e9, lastUp: -1e9, goodSince: -1, upWait: UP_WAIT_MS, now: 0, paused: false,
     deferScale: false, emergency: false, changes: 0, downs: 0, ups: 0, bound: 'onbekend', guessed: true, prev: 0, proof: null, scaleBlockedUntil: 0, scaleBlockMs: SCALE_BLOCK_MS,
@@ -85,7 +91,7 @@ function tailOf(g) {
 export function setPaused(g, on) {
   if (g.paused === !!on) return;
   g.paused = !!on;
-  if (!on) { g.ema = 0; g.n = 0; g.tn = 0; g.ti = 0; g.goodSince = -1; }
+  if (!on) { g.ema = 0; g.hema = 0; g.n = 0; g.tn = 0; g.ti = 0; g.goodSince = -1; }
 }
 
 // One frame: ms (interval), cpuMs (main-thread work, optional), gpuMs (GPU timer, optional). Returns true when the knobs changed.
@@ -93,9 +99,10 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
   if (!(ms > 0)) return false;
   g.now += ms;
   if (g.paused) return false;
-  const clipped = Math.min(ms, 2 * TARGET_MS);
+  const clipped = Math.min(ms, 2 * TARGET_MS), hardClipped = Math.min(ms, 2 * HARD_MS);
   // the first frames of a window are a plain mean (one hitch as the very first frame does not start the EMA high)
   g.ema = g.n < 8 ? (g.ema * g.n + clipped) / (g.n + 1) : g.ema + EMA_ALPHA * (clipped - g.ema);
+  g.hema = g.n < 8 ? (g.hema * g.n + hardClipped) / (g.n + 1) : g.hema + EMA_ALPHA * (hardClipped - g.hema);
   g.n++;
   g.tail[g.ti] = Math.min(ms, g.prev); g.ti = (g.ti + 1) % TAIL_N; if (g.tn < TAIL_N) g.tn++;
   g.prev = ms;
@@ -106,13 +113,13 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
   if (gpuMs > 0 && cpuMs > 0) { g.bound = gpuMs > cpuMs + 3 ? 'gpu' : cpuMs > gpuMs + 3 ? 'cpu' : 'beide'; g.guessed = false; }
   else if (cpuMs > 0) { g.bound = ms - cpuMs > Math.max(6, ms * 0.35) ? 'gpu' : 'cpu'; g.guessed = true; }
   if (g.proof && checkScaleProof(g)) return true;
-  g.emergency = g.ema > EMERGENCY_EMA || tail > EMERGENCY_TAIL;
+  g.emergency = g.hema > EMERGENCY_EMA || tail > EMERGENCY_TAIL;
   const over = g.ema > EMA_HIGH || tail > TAIL_HIGH;
   if (over) {
     g.goodSince = -1;
     if (g.now - g.lastDown < DOWN_GAP_MS) return false;
     // far over: two steps at once
-    const n = g.emergency ? 3 : g.ema > TARGET_MS * 1.25 ? 2 : 1;
+    const n = g.emergency ? 3 : g.ema > TARGET_MS * 1.5 ? 2 : 1;
     let did = 0;
     for (let k = 0; k < n; k++) {
       const next = nextStep(g);

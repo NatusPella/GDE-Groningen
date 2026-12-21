@@ -84,7 +84,7 @@ op het web.
 
 ## Niet-functioneel
 
-- **Prestaties**: nooit onder 30 fps op de mediane Steam-pc (ADR 0079, `scripts/perf/referentie.json`), hoger mag; graphicspresets in `gfxprofile.js`,
+- **Prestaties**: doel stabiel 60 fps op de mediane Steam-pc (ADR 0095), harde grens nooit onder 30 fps (ADR 0079, `scripts/perf/referentie.json`), hoger mag; graphicspresets in `gfxprofile.js`,
   adaptieve kwaliteit en zichtafstand; benchmarks en perfscripts in `desktop/` en
   `scripts/perf/`. Voertuiginterieurs zijn afstandsgelaagd (drie LOD's, één
   gedeelde geometrie per soort en maat, één mesh per voertuig, bouwbudget per

@@ -1,6 +1,6 @@
 # Referentiehardware: de mediane Steam-pc (19-12-2026)
 
-> Bij ADR [0079](../.specs-fire/standards/adr/0079-dertig-fps-op-de-mediane-steam-pc.md): het spel dipt nooit onder 30 fps op deze pc. De getallen
+> Bij ADR [0079](../.specs-fire/standards/adr/0079-dertig-fps-op-de-mediane-steam-pc.md): het spel dipt nooit onder 30 fps op deze pc (harde grens); sinds 21-12 is het doel stabiel 60 fps op dit profiel, zie ADR [0095](../.specs-fire/standards/adr/0095-stabiel-60-fps-doel.md). De getallen
 > staan als data in `scripts/perf/referentie.json`; dit document is de onderbouwing. Alle bronnen zijn openbaar en zonder account gelezen op 19-12-2026.
 
 ## Bronnen

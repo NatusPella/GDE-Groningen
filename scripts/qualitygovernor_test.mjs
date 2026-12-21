@@ -54,7 +54,7 @@ function run(g, secs, load, opts = {}) {
   assert.ok(first && first.t < 1000, `reactie op de piek binnen 1 s (was ${first && first.t.toFixed(0)} ms)`);
   assert.ok(first.knobs.scale < 1, 'GPU-gebonden: eerst de renderschaal');
   const tail = peak.filter((f) => f.t > 20000);
-  const over = tail.filter((f) => f.ms > Q.TARGET_MS).length / tail.length;
+  const over = tail.filter((f) => f.ms > Q.HARD_MS).length / tail.length;
   assert.ok(over < 0.01, `na 20 s minder dan 1% frames boven 33,3 ms (was ${(over * 100).toFixed(1)}%)`);
   const changesLate = peak.filter((f) => f.t > 20000 && f.changed).length;
   assert.ok(changesLate <= 2, `geen oscillatie in de stabiele toestand (${changesLate} wissels na 20 s)`);
@@ -165,3 +165,35 @@ console.log('qualitygovernor_test: OK');
   const k = Q.makeGovernor();
   assert.ok(!Q.settleScale(k), 'zonder deferScale doet settleScale niets');
 }
+
+// 21-12 (ADR 0095, stabiel 60 fps): de regelaar mikt op 16,7 ms met hysterese; een gesimuleerde frametijdreeks
+{
+  assert.ok(Math.abs(Q.TARGET_MS - 1000 / 60) < 1e-9, 'doel: 60 fps');
+  assert.ok(Q.EMA_LOW > Q.TARGET_MS && Q.EMA_HIGH > Q.EMA_LOW && Q.TAIL_HIGH > Q.TAIL_OK, 'hysterese: de herstelgrens ligt onder de ingrijpgrens, boven het doel');
+  assert.ok(Q.STEPS.findIndex((s) => s.knob === 'bloom') < 9 && !Q.STEPS.find((s) => s.knob === 'bloom').emergency, 'bloem is een vroege stap, geen noodstap');
+  const feed = (g, n, f) => { let c = 0; for (let i = 0; i < n; i++) if (Q.governorFrame(g, f(i))) c++; return c; };
+  // onder 16,7 ms (met vsync-ruis tot 16,9): blijft stil, ook bij 5 minuten
+  const a = Q.makeGovernor();
+  assert.equal(feed(a, 18000, (i) => 16.2 + (i % 7) * 0.1), 0, 'rond 16,7 ms: geen enkele stap');
+  // rond 20 ms: stapt omlaag, binnen 1 s
+  const b = Q.makeGovernor();
+  let first = -1, t = 0;
+  for (let i = 0; i < 600 && first < 0; i++) { const ms = 20 + (i % 3) * 0.2; if (Q.governorFrame(b, ms)) first = t; t += ms; }
+  assert.ok(first >= 0 && first < 1000, `rond 20 ms: een stap omlaag binnen 1 s (was ${first.toFixed(0)} ms)`);
+  // pendelwisseling: een reeks die precies op de grens zweeft (18 tot 20 ms) geeft geen heen-en-weer
+  const c = Q.makeGovernor();
+  feed(c, 6000, (i) => 19 + 1.2 * Math.sin(i / 40));
+  const swings = c.ups;
+  assert.ok(swings <= 1, `grensreeks: hoogstens één stap terug (was ${swings})`);
+  // herstel pas na een rustige reeks: na de stap blijft 18 ms (tussen de grenzen) staan; 16,7 ms herstelt na UP_HOLD_MS
+  const d = Q.makeGovernor();
+  feed(d, 200, () => 21);
+  const lvl = d.level;
+  assert.ok(lvl >= 1, 'stap omlaag bij 21 ms');
+  assert.equal(feed(d, 3000, () => 18), 0, 'tussen de grenzen (18 ms): geen herstel');
+  assert.equal(d.level, lvl, 'niveau blijft staan');
+  let upAt = -1; t = 0;
+  for (let i = 0; i < 6000 && upAt < 0; i++) { if (Q.governorFrame(d, 16.7)) upAt = t; t += 16.7; }
+  assert.ok(upAt >= Q.UP_HOLD_MS - 50, `herstel pas na de rustige reeks (na ${upAt.toFixed(0)} ms)`);
+}
+console.log('qualitygovernor_test (60 fps): OK');

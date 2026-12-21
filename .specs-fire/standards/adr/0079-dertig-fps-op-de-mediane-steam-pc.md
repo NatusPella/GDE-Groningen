@@ -1,6 +1,6 @@
 # 0079 - Prestatienorm: nooit onder 30 fps op de mediane Steam-pc, lokaal gemeten en geëxtrapoleerd
 
-- **Status:** besloten (eigenaarsbesluit 19-12-2026); **vervangt [ADR 0074](0074-prestatiedoel-gemiddelde-steam-pc.md) voor het fps-doel**; blokkerend in de perf-fase van de releasegate
+- **Status:** besloten (eigenaarsbesluit 19-12-2026); **het doel is sinds 21-12 stabiel 60 fps, zie [ADR 0095](0095-stabiel-60-fps-doel.md); de harde grens hieronder blijft de poort**; **vervangt [ADR 0074](0074-prestatiedoel-gemiddelde-steam-pc.md) voor het fps-doel**; blokkerend in de perf-fase van de releasegate
 - **Datum:** 19-12-2026
 - **Spec:** [testing-standards.md](../testing-standards.md), [mechanica.md](../mechanica.md) ("Prestaties en kwaliteitsstanden"); verhoudt zich tot [0037](0037-perf-norm-30fps.md), [0072](0072-gate-bewijs-van-eerdere-commits-en-stille-perfmeting.md), [0075](0075-framebudget-per-deelsysteem.md)
 - **Code:** `scripts/perf/referentie.json` (profielen, factoren, norm, kijkafstanden, pop-in), `scripts/perf/norm30_rules.mjs` (puur), `scripts/perf/norm30.mjs` (meting), `scripts/release_gate.mjs` (perf-fase); test `scripts/norm30_test.mjs`
