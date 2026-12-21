@@ -47,6 +47,7 @@ export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = fa
   // several passes: in a tight gap between two buildings one push can land
   // against the other wall
   for (let iter = 0; iter < 5; iter++) {
+    const x0 = x, y0 = y;
     for (const b of nearby) {
       const [minx, miny, maxx, maxy] = b.bounds;
       if (x < minx - radius || x > maxx + radius || y < miny - radius || y > maxy + radius) continue;
@@ -121,6 +122,7 @@ export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = fa
       x = bestX + ox * radius;
       y = bestY + oy * radius;
     }
+    if (x === x0 && y === y0) break; // een pass die niets verplaatst, verplaatst ook in de volgende niets
   }
   // Ommelanden farmsteads, houses, silos, masts and terps (countryplan)
   if (countryWeight(x, y) > 0.5) {
