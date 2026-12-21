@@ -2,3 +2,7 @@ node_modules/
 # de gestagede webversie en de APK's zijn bouwresultaten (npm run stage / build)
 www/
 out/
+# release-sleutel en lokale sleutelconfig (#1610): nooit in de repo
+keystore.properties
+*.keystore
+*.jks
