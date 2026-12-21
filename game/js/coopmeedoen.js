@@ -76,7 +76,7 @@ export const erfHost = (st, id) => { const e = erfVoor(st, id); return e ? e.hos
 // en alles met een klok; ja bij open stukken (lopen, praten, instappen, een scène). De vlag hoort bij de opdracht en bij de stap.
 export const LATE_GRENS = 20; // zoveel seconden na het begin van de opdracht telt een J als late instap (gelijk aan MEEDOEN_WACHT)
 const GEEN_LATE_TYPE = ['checkpoint', 'boat', 'fatbike', 'stunt']; // ringrace, bruggenrace, Jelle-race, rondjes en stunts
-const GEEN_LATE_STAGE = ['laser', 'crack', 'vault', 'lock', 'fuse', 'blast', 'plan', 'chase', 'boatchase', 'getaway', 'escape', 'hold']; // de kluis en wat tegen de klok gaat
+const GEEN_LATE_STAGE = ['laser', 'crack', 'vault', 'lock', 'fuse', 'plan', 'chase', 'boatchase', 'getaway', 'escape', 'hold']; // de kluis en wat tegen de klok gaat
 export function lateInstapVoor({ type = '', stageKind = null, timer = false, race = false } = {}) {
   if (timer || race) return false;
   if (GEEN_LATE_TYPE.includes(type)) return false;

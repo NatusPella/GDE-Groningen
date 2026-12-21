@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Samen spelen: de uitleg over minigames klopt weer, ook een gast volgt zelf de vliegles met een eigen toestel en uitslag (#1565)
 - Pauzemenu, Spel, Thuis: je ziet hoe je thuis met het verhaal meegroeit en kiest zelf of de flat, de hoeve of het museum je thuis is. Kaart, haltes en taxi's volgen je keuze; bij Samen spelen kiest iedereen voor zichzelf (#1372)
 - Thuis onthoudt je keuze: kies je de hoeve of het museum als thuis, dan blijft dat zo na opslaan en laden; een oude opslag leest als de flat (#1372)
 - Instellingen: je kunt zelf aanzetten dat een openbare sessie in de lijst één woord toont over wat jullie doen, zoals Verhaal of Samen op pad (standaard uit, zonder namen en plekken) (#1565)

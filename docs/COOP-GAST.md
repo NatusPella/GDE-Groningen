@@ -1368,7 +1368,8 @@ De reeks van vijf races (`game/js/zomeravondreeks.js`, pure data en regels) is p
 - **Kaartteleport (cheat Overal en nergens, #1563).** Een gast die de cheat aan heeft (groepsakkoord) teleporteert zijn eigen lichaam via hetzelfde verzoek als het reizen (`reisVerzoek`, prijs 0): wie het spel opende zet alleen zijn lichaam neer (geen voertuig, niet neer, niet te vaak), het kost niets en de klok en de anderen blijven staan. Test: `scripts/multiplayer_reis_test.mjs`.
 - **Bus en lijn (#1565).** Een gast start de busdienst zelf bij het bord of de halte (`gastMagStarten`); de oude teksten die dat bij de host hielden zijn rechtgezet.
 - **Pand, jachtwinkel en garagebox, lak (#1560, voorstel #1701).** Een gast koopt en verkoopt in Pand & Poen, de jachtwinkel en de garagebox met zijn eigen geld voor zijn eigen zakken (`WINKELS_GAST`); het pand koopt van hem alleen wapens en vest, nooit de gejatte voertuigen van de wereld van de host (die staan in zijn beeld, niet in zijn bezit). De lak is geen winkel: een gast spuit over in de werkplaats van een garage (R, `hostPaint`) en wist alleen zijn eigen gezocht-niveau, nooit dat van de host of een andere gast (test `scripts/multiplayerwanted_test.mjs`). Eigenaarsbesluit #1701 (ja, eigen geld per speler) staat als voorstel open.
-- **Nog open:** de rondvaartmissie met toeristenshow en de stappen blast en stunt; de trein zelf besturen als er al een machinist is.
+- **Stappen en missiesoorten (#1565, 21-12).** Geen missie heeft nog de stap blast of de soort stunt of boat; die drie regels zijn uit het register gehaald en `scripts/coop/hostonly_voertuigstappen_test.mjs` faalt zodra een missie ze weer gebruikt. De stuntronde van de eerste missie telt de hele groep (`stuntavond.js`). Een scène overslaan geldt voor het eigen scherm.
+- **Nog open:** de trein van een ander zelf besturen (een eigen dienst als machinist start iedereen).
 
 ## Tijd en dag op een leest (#1647)
 
