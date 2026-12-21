@@ -9,6 +9,14 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+## [0.71.2] - 2026-12-21
+
+- Samen spelen: in de serverbrowser stonden de kaarten Hosten en Aansluiten met een code buiten het scherm afgekapt (een oude stijlregel maakte ze 1000 px breed); ze vullen de kolom weer. Dit zat in 0.71.1; nog niet opnieuw in beeld bekeken.
+- Minder haperingen: voertuigen en hun bestuurders worden uit een grotere geheugenbak hergebruikt, de grensovergang van Beppe en het opnieuw opbouwen van het wegennet gaan in kleine stappen per beeld, en het samenvoegen van borden zit in dezelfde plakjes als de plaatsing; de perfnorm (geen beeld boven 100 ms) is hiermee nog niet gehaald. Bestuurders en fietsers hebben iets minder uiterlijkvarianten; Samen spelen: lokaal per speler.
+- Nieuwe stemmen: 41 regels zijn opnieuw ingesproken (Lieke is negentien en student, studentenbubbels, loopbaanbarks, een radiobericht); de audio is niet beluisterd.
+- Verhaal: 'Het jongetje van het bankje' is 'De jongeman van het bankje' en de loopbaanketen over de schoolrit spreekt van studenten.
+- Intern: province_test controleert Winschoten nu met de stadsoverlay zoals de echte bouw.
+
 - Kleding: de riem en de tailleband van een lichte broek of jeans liggen nu onder het shirt of overhemd en schijnen niet meer als zwarte streep door de stof; alleen een kort shirt laat de riem zien.
 - Parkeerwacht: begint op een plek met vrij zicht op je auto en niet meer in een pand of achter een muur (dichterbij als er niets vrij is) en is onzichtbaar zolang hij in een gebouw zou staan; de rits van een jas is breder en op een donkere jas lichtgrijs. Samen spelen: de wacht blijft een lokale figuur van wie het spel opende, de bon blijft per speler.
 - Parkeren: een parkeerwacht in een donkerblauw uniform komt nu te voet aanlopen, schrijft een bon en loopt weer weg, in plaats van dat de boete onzichtbaar valt. Zonder geweld. Staat je auto weer in beweging of kom je op tijd terug, dan loopt hij door zonder bon. De bon wordt van je eigen geld betaald. Nieuw: de blauwe zone (parkeerschijf) buiten de betaaltijden in zones met een maximale parkeertijd, boete 15 euro. Samen spelen: de bon is van de eigenaar van de auto (per speler); de wacht is een figuur in de wereld van wie het spel opende en een gast ziet hem niet. Nog niet in beeld bekeken.
