@@ -102,6 +102,20 @@ export const MISC_INBRAAK = 22;
 export const MISC_KAPOTSLAG = 23;
 // golf13 (#1401): welke buitplekken van een open woning al genomen zijn (multiplayerinbraak.js codeerBuit): wie als tweede in dezelfde woning komt pakt niets dubbel. Nieuwe tag: een oudere gast slaat hem over.
 export const MISC_INBRAAKBUIT = 24;
+// #1628: de platte karren achter een trekker of quad in de wereld van de gastheer (aanhangerkoppel.js), 16 bytes per stuk. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_KARREN = 25;
+export const MAX_KARREN = 4, KAR_BYTES = 16, KAR_RADIUS = 320;
+export function codeerKarren(world, bij) {
+  const l = ((world && world.vehicles) || []).filter((v) => v && v.aanhanger && dichtbij(bij, v.x, v.y) <= KAR_RADIUS).slice(0, MAX_KARREN);
+  const b = new Uint8Array(l.length * KAR_BYTES);
+  l.forEach((v, i) => { const r = codeerAanhanger({ x: v.aanhanger.x, y: v.aanhanger.y, z: v.z || 0, hoek: v.aanhanger.angle }); if (r) b.set(r, i * KAR_BYTES); });
+  return b;
+}
+export function leesKarren(b) {
+  const uit = [];
+  for (let o = 0; b && o + KAR_BYTES <= b.length && uit.length < MAX_KARREN; o += KAR_BYTES) { const k = leesAanhanger(b.subarray(o, o + KAR_BYTES)); if (k) uit.push(k); }
+  return uit;
+}
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -244,6 +258,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   // de woningen waar ingebroken is (#1401): een leeg stukje ruimt bij de gast op (de lijst valt weg)
   const ibk = world.inbraakGeopend instanceof Map ? world.inbraakGeopend : null; st(MISC_INBRAAK, codeerInbraak(ibk), !ibk || !ibk.size);
   const ibb = codeerBuit(world); st(MISC_INBRAAKBUIT, ibb, ibb[0] === 0);
+  const kk = codeerKarren(world, bij); st(MISC_KARREN, kk, !kk.length); // #1628
   // hoe wat net kapotging viel (golf5-h1): een leeg stukje als er niets nieuws is
   st(MISC_KAPOTSLAG, codeerKapotslag(recenteBreuk), !recenteBreuk.length);
   geheugen.n++;
@@ -964,6 +979,12 @@ export function standAanhanger(stand, nu) {
   const m = versStuk(stand, MISC_AANHANGER, nu);
   if (!m) return null;
   return m.aanhanger !== undefined ? m.aanhanger : (m.aanhanger = leesAanhanger(m.data));
+}
+// De platte karren van de gastheer (#1628), of [] als er geen (meer) in de buurt zijn
+export function standKarren(stand, nu) {
+  const m = versStuk(stand, MISC_KARREN, nu);
+  if (!m) return [];
+  return m.karren || (m.karren = leesKarren(m.data));
 }
 // De ballonmanden van de gastheer (G19), of [] als er geen (meer) in de buurt zijn
 export function standBallonnen(stand, nu) {

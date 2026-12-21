@@ -1,6 +1,6 @@
 // De aanhanger in het spel (#1628, B15; regels in aanhangerkoppel.js): X op een trekker of quad buiten het boerenwerk koppelt of ontkoppelt hem, en elk beeld volgt
 // de aanhanger zijn voertuig. Het beeld is een kale platte kar (vlonder, twee wielen, dissel) in één groep per voertuig; geen botsvorm.
-// Samen spelen: lokaal beeld van het voertuig dat jij zelf bestuurt (per speler); een gast ziet hem nog niet (open).
+// Samen spelen: koppelen doet wie het spel opende op zijn eigen voertuig; de kar gaat als stukje (coopextra.js MISC_KARREN) naar de gasten, die hem tekenen.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
 import { hoofdspeler } from './spelersregister.js';
@@ -9,7 +9,7 @@ import { dsWereld } from './worldpalette.js';
 
 const karren = new Map();   // voertuig -> THREE.Group
 
-function bouwKar() {
+export function bouwKar() {
   const g = new THREE.Group();
   const hout = new THREE.MeshStandardMaterial({ color: dsWereld(0x8a6a3b), roughness: 0.9 }), staal = new THREE.MeshStandardMaterial({ color: dsWereld(0x3b4046), roughness: 0.7 });
   const vlonder = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 1.6), hout); vlonder.position.set(-0.1, 0.55, 0); g.add(vlonder);

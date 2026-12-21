@@ -14,7 +14,8 @@ import { buildWildlifeMesh3D, animateWildlifeMesh3D } from './wildlife.js';
 import { buildAnimalModel } from './animalmodels.js';
 import { getTrafficControllers, updateTrafficLights } from './trafficlights.js';
 import { breakPropByKey, restorePropByKey, isPropBroken } from './breakables.js';
-import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, standKapotslag, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger, standBallonnen } from './coopextra.js';
+import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, standKapotslag, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger, standKarren, standBallonnen } from './coopextra.js';
+import { bouwKar } from './aanhangerlive.js';
 import { buildAtmTrailer } from './introkitchen3d.js';
 import { SPIKE_SPAN, SPIKE_DEPTH } from './roadshards.js';
 import { getMovableBridges, BRIDGE_TIMING } from './movablebridges.js';
@@ -512,6 +513,21 @@ function ruimAanhanger() {
   aanhanger = null;
 }
 
+// ----------------------------------------------------------- de platte karren achter trekker en quad (#1628)
+const karren = [];
+function syncGastKarren(world) {
+  const scene = getScene(); if (!scene) return 0;
+  const stand = world.coopExtra, nu = world.time || 0;
+  const lijst = stand && standVers(stand, nu) ? standKarren(stand, nu) : [];
+  while (karren.length > lijst.length) { const m = karren.pop(); m.removeFromParent(); disposeObject(m); }
+  lijst.forEach((k, i) => {
+    if (!karren[i]) { karren[i] = bouwKar(); scene.add(karren[i]); }
+    karren[i].position.set(k.x, k.z, k.y);
+    karren[i].rotation.y = -k.hoek;
+  });
+  return karren.length;
+}
+
 export function clearExtra() {
   const scene = getScene();
   if (scene) { for (const e of pop.values()) verwijder(scene, e.mesh); for (const e of dieren.values()) verwijder(scene, e.mesh); }
@@ -524,6 +540,7 @@ export function clearExtra() {
   ruimRekwisieten();
   ruimDuif();
   ruimAanhanger();
+  while (karren.length) { const m = karren.pop(); m.removeFromParent(); disposeObject(m); }
   for (const key of mijnKapot) restorePropByKey(key);
   mijnKapot.clear();
 }
@@ -546,6 +563,7 @@ export function syncExtra(world, dt) {
   const ns = syncGastStunt(world), np = syncGastPunten(world), nr = syncGastRekwisieten(world);
   const ng = syncGastDuif(world, dt);
   syncGastAanhanger(world, dt);
+  syncGastKarren(world); // #1628
   try { const st = world.coopExtra, nu = world.time || 0, n = world.coopNet; gastBallonnenTik(world, st && standVers(st, nu) ? standBallonnen(st, nu) : [], n && n.session ? n.session.slot : null, dt); } catch (e) { devWarn('coopextra3d', e); } // G19: de manden van de gastheer staan en vliegen ook bij de gast
   let doodDier = 0; for (const e of dieren.values()) if (e.a.dead) doodDier++;
   world.coopExtraDbg = { ligt: r.ligt, wapen: r.wapen, vecht: r.vecht, wereld: nw, sprekers: losSprekers.size, doodDier }; // voor de testbank

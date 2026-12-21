@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Samen spelen: een gast ziet nu de platte kar achter de trekker of quad van wie het spel opende (#1628).
 - Samen spelen: ook bij een gast kijkt het publiek op van een schot van een ander (#1627).
 - Racen: de Hogelandrit zegt in de balk dat Delete vasthouden opnieuw begint, en ook een gast houdt zijn eigen flitsrecord per paal bij (#1629, #1686). Samen spelen: record per speler.
 - Inbreken: de buit gaat eerst in je tas (hoogstens vijf stukken). Pas als je veilig een stuk van het huis weg bent en niet gezocht wordt, is het geld van jou; opgepakt of neer is de tas weg. Een woning die je net leeghaalde, is een tijd op zijn hoede (#1677). Samen spelen: eigen tas en eigen geld per speler.
