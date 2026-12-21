@@ -1022,6 +1022,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | kartstatus.js | 66 | De HUD-stand van de kartbaan (#985): puur, geen DOM en geen THREE (scripts/karthud_test.mjs). |
 | keiroute.js | 10 | KEI-week bike race: one clockwise lap through the binnenstad, taken from the walk/cycle network. |
 | kennissen.js | 112 | Kennissen met standen (#1618, vervolg op bekenden.js en residents.js). |
+| hogeplekken.js | 50 | Pure speurder naar hoge plekken (terp, dijk, duin, heuvel) in het vlakke land uit een hoogtevraag, als voorraad voor uitkijkpunten (#1641). |
 | meldingsdoel.js | 36 | Een ambulancemelding gaat naar een echte plek (busstation, parkeerplaats, pomp, apotheek, huisartsenpraktijk) in plaats van een willekeurig wegpunt (#1684). |
 | kenteken.js | 35 | Verzonnen kentekens met tekens (#1694): een geel bord met een blauwe band en een zescijferig-letterpatroon dat NOOIT een echt kenteken is. |
 | kenteken3d.js | 65 | Kentekenplaten met tekens op auto's (#1694, kenteken.js): een gedeelde atlas van 16 verzonnen platen en twee vlakken per auto (voor en achter, in een mesh) d... |
