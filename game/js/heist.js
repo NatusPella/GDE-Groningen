@@ -19,8 +19,9 @@
 // (museumplan rooms with `shut`) until the stage that opens them, and any
 // stage can be skipped by holding O once it gives trouble.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { getScene, refreshCharacterMeshes } from './scene3d.js';
-import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseSource, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
+import { getScene } from './scene3d.js';
+import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseSource, releasePersonGeometry } from './models3d_people.js';
+import { setStoryOutfit, storyOutfit } from './shops.js';
 import { findWalkPath } from './routing.js';
 import { isInWater, dist, pointInPolygon, boatDryPoints } from './util.js';
 import { inPassage, roomAt } from './passages.js';
@@ -69,7 +70,6 @@ const CODE = [19, 5, 3];
 const GUARD_LOOK = { variant: 'male', pants: 0x1c1f24, shoes: 0x111111, hairStyle: 'short', seed: 2207 };
 const DOZER_SEED = 2208;
 const GUARD_SHIRT = 0x2b3340;
-const OVERALL = { shirt: 0x4e6a72, pants: 0x4e6a72, shoes: 0x23272a, cap: 0x39474d };
 const GETAWAY_BOAT = { ...BOAT_KINDS.rubberboot, maxSpeed: 7.5, accel: 3.2, color: '#1c1f22', cabin: '#d9412b' };
 const CONE_MAT = () => new THREE.MeshBasicMaterial({ color: dsWereld(0xffe3a0), transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
 
@@ -1083,17 +1083,16 @@ function finishPlan(world, approach, modus = null) {
   }
 }
 
+// De kraak-overall is een verhaaloutfit van het kledingsysteem (clothingdata.js STORY_LOOKS): wat je daarvoor aanhad (het zwart incognito)
+// komt terug als de aanpak voorbij is, en de medespelers zien dezelfde overall via de gewone outfitcode.
 function wearOveralls(on) {
   if (on && !H.look) {
-    H.look = { tammo: { ...TAMMO_APPEARANCE }, anita: { ...ANITA_APPEARANCE } };
-    Object.assign(TAMMO_APPEARANCE, OVERALL);
-    Object.assign(ANITA_APPEARANCE, { shirt: OVERALL.shirt, pants: OVERALL.pants, shoes: OVERALL.shoes });
-    refreshCharacterMeshes();
+    H.look = { terug: storyOutfit() };
+    setStoryOutfit('schoonmaakpak');
   } else if (!on && H.look) {
-    Object.assign(TAMMO_APPEARANCE, H.look.tammo);
-    Object.assign(ANITA_APPEARANCE, H.look.anita);
+    const terug = H.look.terug;
     H.look = null;
-    refreshCharacterMeshes();
+    if (storyOutfit() === 'schoonmaakpak') setStoryOutfit(terug || null);
   }
 }
 

@@ -1,4 +1,4 @@
-// Dekking van de Spullen-viewer (#1086): per categorie hoeveel dingen een 3D-model hebben, uit de echte bronnen (WEAPONS, OUTFITS,
+// Dekking van de Spullen-viewer (#1086): per categorie hoeveel dingen een 3D-model hebben, uit de echte bronnen (WEAPONS, SETS,
 // het meubelhuis, de toonbank, de vissoorten, de upgradelijsten, de kaarten). Een ding zonder model of zonder gedocumenteerde terugval
 // laat dit script falen. Elk model wordt ook echt gebouwd (geometrie > 0 driehoeken, binnen het budget) en weer opgeruimd.
 //   node scripts/ui/spullen3d_dekking.mjs [--json]      (heeft de gevendorde three nodig: cd desktop && npm run stage)

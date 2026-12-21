@@ -304,6 +304,13 @@ export const LOOKS = [
 LOOKS.push(...OUTFIT_LOOKS, ...CAT_LOOKS);
 export const LOOK_BY_ID = Object.fromEntries(LOOKS.map((s) => [s.id, s]));
 
+// Verhaaloutfits die niet te koop zijn en niet in je kast komen (forceStoryLook): de kraak-overall van de schoonmakers (#1611 B12), grijs werkpak met
+// pet. Eerst stond dit als losse kleuren in heist.js buiten het kledingsysteem; nu zijn het gewone stukken, dus ook de medespelers zien het.
+export const STORY_LOOKS = [
+  { id: 'schoonmaakpak', label: 'Schoonmaakoverall', desc: 'Grijs werkpak met pet: je loopt zo door de glazen deur', pieces: ['werkjack.grijs', 'werkbroek.grijs', 'veiligheidsschoen.schoenzwart', 'pet.marine'] },
+];
+export const STORY_LOOK_BY_ID = Object.fromEntries(STORY_LOOKS.map((s) => [s.id, s]));
+
 // Winkelregels: hoeveel stukken een winkel tegelijk toont, hoe vaak het aanbod wisselt, welke afdeling in welke soort winkel.
 export const SHOP_STOCK = 14;      // soorten stukken per winkel en dag; elke soort ligt er in al zijn kleuren (zelf combineren)
 export const SHOP_RARE_CHANCE = 0.18; // kans dat een zeldzaam stuk vandaag in de etalage ligt

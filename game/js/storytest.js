@@ -25,7 +25,8 @@ import { getMissionDefs, isMissionActive } from './missions.js';
 import { applySave, saveGame, loadLatestSave } from './savegame.js';
 import { isVillageMiniActive } from './dorpsuitjes.js';
 import { isActivityActive, activitySpots } from './activities.js';
-import { getOwnedEntries, WEAPON_STOCK, CAR_UPGRADES, OUTFITS, replacementFee } from './shops.js';
+import { getOwnedEntries, WEAPON_STOCK, CAR_UPGRADES, replacementFee } from './shops.js';
+import { setKeyFor } from './clothingdata.js';
 import { VEHICLE_STOCK } from './shopdata.js';
 import { repairCost, bustFine, HERO_REPLACE_FEE, SIDEJOB_PAY_MULT } from './economy.js';
 import { getFurnitureSave } from './furniture.js';
@@ -126,7 +127,7 @@ function economyChecks(check, tl) {
   const cheapestCar = Math.min(...cars.map((s) => s.price));
   const cost = (id) => STEP_BY_ID.get(id).cost;
   check('economy: omafiets price = k-fiets', cost('k-fiets') === VEHICLE_STOCK.omafiets.price);
-  check('economy: incognito price = k-kraakspullen', cost('k-kraakspullen') === OUTFITS.tammo.find((o) => o.id === 'incognito').price);
+  check('economy: incognito price = k-kraakspullen', cost('k-kraakspullen') === setKeyFor('tammo', 'incognito').price);
   check('economy: motor tuning price = r-tuning', cost('r-tuning') === CAR_UPGRADES.find((u) => u.id === 'motor').price);
   // the definitive script: only the bike, the heist gear and the boat are story purchases (tuning is recommended)
   // a train fare (or an ice cream, r-trein's other pick) is not a purchase
