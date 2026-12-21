@@ -8,13 +8,14 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Verhaal: nu krijgen alle dertig hoofdmissies na de tweede mislukking een eigen tip van Tessa of Tammo (#1682). Zonder stem, alleen tekst; per speler die de missie speelt.
 - Straatscènes: wat de straat je later nog gaat zeggen blijft bewaard in je opgeslagen spel, en ook een gast krijgt 'Erbij geweest' als hij bij een zeldzame scène staat (#1681).
 - Samen spelen: een gast ziet nu de platte kar achter de trekker of quad van wie het spel opende (#1628).
 - Samen spelen: ook bij een gast kijkt het publiek op van een schot van een ander (#1627).
 - Racen: de Hogelandrit zegt in de balk dat Delete vasthouden opnieuw begint, en ook een gast houdt zijn eigen flitsrecord per paal bij (#1629, #1686). Samen spelen: record per speler.
 - Inbreken: de buit gaat eerst in je tas (hoogstens vijf stukken). Pas als je veilig een stuk van het huis weg bent en niet gezocht wordt, is het geld van jou; opgepakt of neer is de tas weg. Een woning die je net leeghaalde, is een tijd op zijn hoede (#1677). Samen spelen: eigen tas en eigen geld per speler.
 - Sta je te voet op een terp, dijk, duin of heuvel, dan hoor je wat voor plek het is, één keer per plek (#1641). Samen spelen: per speler, ontdekt wie er zelf staat.
-- Word je gezocht en zoekt de politie je, dan toont de minimap nu waar elke wagen en agent kijkt; wie je ziet heeft een rand (#1684). Samen spelen: ieder ziet zijn eigen kaart met de politie die bij hem in beeld is.
+- Word je gezocht en zoekt de politie je, dan toont de minimap nu waar elke wagen en agent kijkt; wie je ziet heeft een rand (#1684). Samen spelen: elke speler ziet op de eigen kaart de politie in de eigen buurt.
 - Een getuige die je kent vraagt minder geld bij 'Sorry, hier', ook bij een gast, en een groepje voorbijgangers met een bekende erbij groet samen (#1618). Samen spelen: de korting en groet komen uit de eigen kennissen van elke speler.
 - De download van de desktop-app wordt kleiner: het geluid gaat bij het bouwen naar een zuiniger formaat (#1644)
 - In de app voor telefoon en tablet is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)

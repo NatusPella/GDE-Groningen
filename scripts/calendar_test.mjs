@@ -146,4 +146,11 @@ ok(!sleepAddsDay(NaN, 7.5, 4) && !sleepAddsDay(8, undefined, 4), 'geen getal: ge
 }
 
 console.log(`${n - fails}/${n} calendar checks passed`);
-process.exit(fails ? 1 : 0);
+if (fails) process.exitCode = 1;
+
+// #1682: de kalender volgt de speelvolgorde: geen stap speelt op een eerdere dag dan een stap ervoor.
+{
+  let prev = 0; const terug = [];
+  for (const s of STEPS) { const d = STEP_DAY.get(s.id); if (d == null) continue; if (d < prev) terug.push(s.id); prev = Math.max(prev, d); }
+  if (terug.length) { console.log('FOUT stappen terug in de tijd', terug); process.exitCode = 1; }
+}
