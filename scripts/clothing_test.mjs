@@ -702,7 +702,7 @@ t('menu\'s: kledingwinkel en kast leveren secties met items in de vorm van shopu
     previewOf: (w) => ({ kind: 'person', worn: w }), apply: () => false,
   };
   const secties = M.shopSections(ctx);
-  assert.ok(secties.length >= 3 && secties[0].items.length === 6, 'sets eerst: ' + secties.map((s) => s.title));
+  assert.ok(secties.length >= 3 && secties[0].title === 'Tabblad' && secties[1].items.length === 6, 'tabblad en sets eerst: ' + secties.map((s) => s.title));
   const items = secties.flatMap((s) => s.items);
   for (const it of items) assert.ok(it.id && it.label && Number.isFinite(it.price) && typeof it.buy === 'function' && it.preview, it.id);
   const koop = items.find((it) => it.id.startsWith('c-') && !it.disabled && it.price > 0);
@@ -805,6 +805,38 @@ t('Samen spelen (ronde 4): de outfit van de ander is zichtbaar met kapsel en pos
   // wegvallen: een speler die weggaat staat niet meer in de lijst, zijn code verdwijnt met hem; de eigen kast blijft ongemoeid
   assert.ok(C.ownsPiece('tammo', 'hoodie.grijs'));
   assert.ok(src('../game/js/coopnet.js').includes("'outfit': (world, body, van, n) =>") && /outfit/.test(src('../game/js/coopplayers.js')), 'het bericht outfit en de avatar-whitelist bestaan');
+});
+
+t('winkelmenu en kast: tabbladen Heren, Dames en Uni sorteren en beperken niets (#1754)', async () => {
+  const M = await import('../game/js/clothingpanel.js');
+  const U = await import('../game/js/uiterlijk.js');
+  const ctx = {
+    ch: 'tammo', name: 'Tammo', shopKey: 'Stoer & Stads|1,2', day: 5, hexCss: (x) => '#' + x.toString(16).padStart(6, '0'),
+    broke: () => '', pay: () => true, previewOf: (w) => ({ kind: 'person', worn: w }), apply: () => false,
+  };
+  const stukken = () => M.shopSections(ctx).flatMap((s) => s.items).filter((it) => it.id.startsWith('c-')).map((it) => it.id.slice(2));
+  M.setKledingTab('alles');
+  const alles = stukken();
+  const tabs = M.shopSections(ctx)[0];
+  assert.equal(tabs.title, 'Tabblad');
+  assert.deepEqual(tabs.items.map((i) => i.id), ['ct-alles', 'ct-heren', 'ct-dames', 'ct-uni']);
+  for (const tab of ['heren', 'dames', 'uni']) {
+    tabs.items.find((i) => i.id === 'ct-' + tab).buy();
+    assert.equal(M.getKledingTab(), tab);
+    const lijst = stukken();
+    assert.ok(lijst.length <= alles.length && lijst.every((p) => U.inTab(D.parsePiece(p).item.id, tab) && alles.includes(p)), tab);
+  }
+  // een jurk of rok staat onder Dames en niet onder Heren; niets verdwijnt onder Alles
+  M.setKledingTab('heren');
+  assert.ok(stukken().every((p) => !['dress', 'skirt'].includes(D.parsePiece(p).item.kind)), 'geen jurken onder Heren');
+  M.setKledingTab('alles');
+  assert.deepEqual(stukken(), alles);
+  // ook in de kast, en een onbekend tabblad valt terug op Alles; de tabkeuze staat niet in de save
+  C.givePiece('tammo', alles[0]);
+  M.setKledingTab('uni');
+  assert.equal(M.wardrobeSections({ ...ctx, ch: 'tammo' })[0].title, 'Tabblad');
+  assert.equal(M.setKledingTab('onzin'), 'alles');
+  assert.ok(!JSON.stringify(C.saveClothing ? C.saveClothing() : {}).includes('ct-'), 'tab niet in de save');
 });
 
 for (const [name, fn] of tests) {
