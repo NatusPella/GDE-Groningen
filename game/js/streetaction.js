@@ -17,19 +17,23 @@ export const HANDELINGEN = Object.freeze({
     vervolg: ['Hé, {naam}! Mijn band houdt het nog steeds. Dank je!', '{naam}! De fietser van laatst, weet je nog? Nog steeds droog.'] },
   portemonnee: { rol: 'zoeker', label: 'Meezoeken', sub: 'Help met zoeken', haak: 'helpPassant',
     antwoord: ['Hij zat in mijn andere jas! Dank je.', 'Samen zoeken helpt, ik zocht op de verkeerde plek.'],
-    vervolg: ['{naam}! Mijn portemonnee was er nog. In mijn andere jas.', 'Hé, {naam}, jij zocht laatst mee! Ik heb alles weer.'] },
+    vervolg: ['{naam}! Mijn portemonnee was er nog. In mijn andere jas.', 'Hé, {naam}, jij zocht laatst mee! Ik heb alles weer.'],
+    zij: 'vismarktkat', zijTip: ['{naam}! Op de Vismarkt zit een kat op een kist makreel. Teun zoekt iemand met geduld.'] },
   toeristen: { rol: 'toerist', label: 'De weg wijzen', sub: 'Wijs de toeristen de weg', haak: 'helpPassant',
     antwoord: ['Dank u! Dan volgen we de toren.', 'Is het echt die kant op? Dan gaan we.'],
-    vervolg: ['{naam}! We hebben de toren gevonden, dankzij jou!', 'Hé, {naam}, de gids van laatst! Het was prachtig.'] },
+    vervolg: ['{naam}! We hebben de toren gevonden, dankzij jou!', 'Hé, {naam}, de gids van laatst! Het was prachtig.'],
+    zij: 'trouwfoto', zijTip: ['{naam}! Een trouwfotograaf zoekt de toren en komt er niet uit. Jij weet de weg, toch?'] },
   hond: { rol: 'baasje', label: 'Helpen vangen', sub: 'Help de hond vangen', haak: 'helpPassant',
     antwoord: ['Bello! Dankjewel, hij luistert nooit naar mij.', 'Gevangen! Ik geef hem een koekje.'],
-    vervolg: ['Hé, {naam}! Bello zit netjes aan de lijn, dankzij jou.', '{naam}! Bello vraagt naar je, geloof ik.'] },
+    vervolg: ['Hé, {naam}! Bello zit netjes aan de lijn, dankzij jou.', '{naam}! Bello vraagt naar je, geloof ik.'],
+    zij: 'picknickgans', zijTip: ['{naam}! Bello durft niet langs de gans bij het picknickkleed. Jij kunt dat vast regelen.'] },
   muzikant: { rol: 'muzikant', label: 'Applaus', sub: 'Klap voor de muziek', haak: 'groetTerug',
     antwoord: ['Dank je wel! Een verzoeknummer?', 'Dat is de beste klant van de dag.'],
     vervolg: ['{naam}! Jij klapte laatst. Ik speel het nog elke dag.', 'Hé, {naam}, wil je weer een nummer?'] },
   parkeerruzie: { rol: 'bestuurder', label: 'Sussen', sub: 'Probeer ze te sussen', haak: 'helpPassant',
     antwoord: ['Je hebt gelijk. Rij jij maar. Ik zoek wel verder.', 'Goed, goed. Het is maar een parkeerplek.'],
-    vervolg: ['{naam}! Wij zijn alweer vrienden, na dat gedoe met de parkeerplek.', 'Hé, {naam}, bedankt voor het sussen van laatst.'] },
+    vervolg: ['{naam}! Wij zijn alweer vrienden, na dat gedoe met de parkeerplek.', 'Hé, {naam}, bedankt voor het sussen van laatst.'],
+    zij: 'snackbaroverlast', zijTip: ['{naam}! Bij de snackbar in de Herenstraat hangt gedoe voor de deur. Jij kunt zo goed sussen.'] },
 });
 export const HANDELING_KINDS = Object.keys(HANDELINGEN);
 
@@ -66,9 +70,15 @@ export function planVervolg(lijst, kind, dag, roll = 0) {
 }
 
 // De echo's die nu gelden (de herkenning van worldecho.js leest { id, roep }); verlopen vervolgen vallen weg.
-export function vervolgEchoes(lijst, dag) {
+// Zijverhaal-start (#1681): een vervolg kan ook een tip naar een zijverhaal roepen (h.zij, h.zijTip), zolang de speler het ding van dat
+// zijverhaal nog niet heeft. gedaan: functie mid => bool (per speler, uit zijdingBezit); zonder gedaan komt de tip altijd mee.
+export function vervolgEchoes(lijst, dag, gedaan = null) {
   if (!Array.isArray(lijst) || !Number.isFinite(dag)) return [];
   return lijst.filter((v) => HANDELINGEN[v.kind] && dag >= v.van && dag <= v.tot)
-    .map((v) => ({ id: 'straat-' + v.kind, roep: HANDELINGEN[v.kind].vervolg }));
+    .map((v) => {
+      const h = HANDELINGEN[v.kind];
+      const tip = h.zij && h.zijTip && !(typeof gedaan === 'function' && gedaan(h.zij));
+      return { id: 'straat-' + v.kind, roep: tip ? [...h.vervolg, ...h.zijTip] : h.vervolg };
+    });
 }
 export const verlopen = (lijst, dag) => (Array.isArray(lijst) ? lijst.filter((v) => v.tot >= dag) : []);

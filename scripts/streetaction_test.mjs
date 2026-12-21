@@ -36,5 +36,18 @@ let many = []; for (const k of kinds) many = A.planVervolg(many, k, 1, 0);
 ok(many.length <= A.VERVOLG_MAX, 'plafond openstaande vervolgen');
 ok(A.planVervolg(null, 'onbekend', 1).length === 0 && A.vervolgEchoes(null, 1).length === 0, 'rommel in, niets uit');
 ok(typeof A.antwoordVan('hond', 0) === 'string' && A.antwoordVan('onbekend') === null, 'antwoord');
+// zijverhaal-start: de tip wijst naar een bestaand zijverhaal en valt weg als het ding al van de speler is
+import { ZIJDINGEN } from '../game/js/zijdingen.js';
+const metZij = kinds.filter((k) => A.HANDELINGEN[k].zij);
+ok(metZij.length >= 3, 'minstens drie scènes wijzen naar een zijverhaal', metZij.length);
+for (const k of metZij) {
+  const h = A.HANDELINGEN[k];
+  ok(ZIJDINGEN[h.zij], 'zijverhaal bestaat', h.zij);
+  ok(h.zijTip.every((t) => t.includes('{naam}')), 'tip noemt de naam', k);
+}
+const lz = A.planVervolg([], metZij[0], 5, 0);
+ok(A.vervolgEchoes(lz, 6)[0].roep.length === A.HANDELINGEN[metZij[0]].vervolg.length + A.HANDELINGEN[metZij[0]].zijTip.length, 'tip erbij zonder gedaan');
+ok(A.vervolgEchoes(lz, 6, () => false)[0].roep.length > A.HANDELINGEN[metZij[0]].vervolg.length, 'tip erbij als het ding ontbreekt');
+ok(A.vervolgEchoes(lz, 6, () => true)[0].roep.length === A.HANDELINGEN[metZij[0]].vervolg.length, 'geen tip als het ding er al is (per speler)');
 console.log(fails ? `${fails} FOUT` : 'streetaction_test OK');
 process.exit(fails ? 1 : 0);
