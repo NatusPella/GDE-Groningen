@@ -101,6 +101,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [ELECTRON-RONDE-20-12.md](<ELECTRON-RONDE-20-12.md>) | Rapport van de Electron-ronde van 20-12: wereldbouw, Samen spelen, rooktest en fps-meting van integratie-0.75. |
 | [PERF-METING-20-12.md](<PERF-METING-20-12.md>) | Prestatiemeting 20-12: hitches, roadsigns-generator, bloom als eerste noodtrede en het voetgangersplan. |
 | [PERF-ANALYSE-21-12.md](<PERF-ANALYSE-21-12.md>) | Analyse 21-12: waarom de 30-fps-norm niet gehaald wordt, de ijking van de throttle (1,32x) en een plan in drie lagen. |
+| [PERF-RENDER-21-12.md](<PERF-RENDER-21-12.md>) | Renderkant voor 60 fps (21-12, #1759): goedkoop Lambert-materiaal voor verre gebouwen op Midden en Laag, wat bewust niet is gebouwd en de punten voor een beeldcheck. |
 | [PERF-WORKER-HAALBAARHEID-17-12.md](<PERF-WORKER-HAALBAARHEID-17-12.md>) | Haalbaarheid van tegelstreaming in een Web Worker (#1460), met de metingen van drop- en rebuildredenen. |
 | [FARMING-AUDIT-20-11.md](<FARMING-AUDIT-20-11.md>) | Werkdocument bij de feedback van de eigenaar: audit van de boerderij (schermen, HUD, kaart, wereld), het ontwerp van de lus en de veldstanden, wat er is gebouwd en wat niet (#985, #980). |
 | [FARMING-SAMEN.md](<FARMING-SAMEN.md>) | Farming samen: audit van wat een speler alleen en samen kan op het erf, de maatschap, samen werken aan één veld per vak, machines delen, een gast die zelf start (B13), zomerkalender en wat in Electron nog bekeken moet worden (#1476, #1005, #1438). |

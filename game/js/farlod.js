@@ -14,6 +14,8 @@ import { LOD_KINDS, buildingFarEdges } from './lodregistry.js';
 import { lodScale } from './lodkit3d.js';
 import { HLOD_MAX_ERR_PX } from './hlodblocks.js';
 import { FAR_WINDOW_GAIN, WINDOW_AREA } from './litpanes.js';
+import { getSettings } from './settings.js';
+import { farBuildingKind, FAR_LAMBERT_LIFT } from './farmaterial.js';
 
 // Far LOD layer: plain extruded buildings and flat ground (green, paths,
 // roads) merged per TILE x TILE metre tile, one draw call per tile and layer.
@@ -116,9 +118,14 @@ const shared = {
   uLitFrac: { value: 0 },
 };
 
-function buildingMaterial() {
+// kind 'standard' (Hoog, Ultra): PBR as before; 'lambert' (Midden, Laag): the same patch on a cheaper lighting model (farmaterial.js)
+// true when the far buildings draw with the cheap lighting model at the current quality
+const cheapBuildings = () => farBuildingKind(getSettings().quality) === 'lambert';
+function buildingMaterial(kind = 'standard') {
   const F = FACADE;
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
+  const cheap = kind === 'lambert';
+  const m = new (cheap ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, flatShading: true });
+  if (!cheap) { m.roughness = 0.88; m.metalness = 0; }
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
     shader.vertexShader = shader.vertexShader
@@ -203,7 +210,8 @@ ${GLSL_FAR_FRAG}`)
     diffuseColor.rgb *= 1.0 - (0.15 + 0.11 * vFarSeed) * plinth - 0.10 * crown - 0.14 * vent;
     diffuseColor.rgb *= mix(1.0, 0.94, wblur);
   }
-}`)
+}
+${cheap ? `diffuseColor.rgb *= ${FAR_LAMBERT_LIFT.toFixed(2)};` : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 if (uNightGlow > 0.0) {
   vec3 wn = normalize(cross(dFdx(vFarW), dFdy(vFarW)));
@@ -296,6 +304,7 @@ export function waterStreamMaterial() {
 // the far road's offset drew grass over the asphalt in the LOD ring).
 const MATS = {
   building: buildingMaterial(),
+  buildingCheap: buildingMaterial('lambert'),
   green: groundMaterial(0.02, false, true),
   path: groundMaterial(0.45),
   road: groundMaterial(0.7),
@@ -579,12 +588,13 @@ export function createFarLOD(scene, map, opts) {
     if (t.oldMeshes) { dropMeshes(t.oldMeshes); t.oldMeshes = null; }
     t.meshes = [];
     t.pooled = !perfOff('pool');
+    t.cheap = cheapBuildings(); // the lighting model of the tile's buildings, fixed at build time (farmaterial.js)
     for (const name of ['building', 'building1', 'building2', 'building3', 'green', 'path', 'road', 'water']) {
       const geo = geometryFromPlain(res[name]);
       if (!geo) continue;
       // de niveaus van de gebouwen (docs/LOD-GEBOUWEN.md): hetzelfde materiaal, dus dezelfde pool en dezelfde multidraw; lvl kiest per tegel welke cellen meedoen
       const lvl = name.startsWith('building') ? +name.slice(8) || 0 : 0;
-      const mat = MATS[t.stream && name === 'green' ? 'greenNear' : t.stream && name === 'water' ? 'waterStream' : lvl ? 'building' : name];
+      const mat = MATS[t.stream && name === 'green' ? 'greenNear' : t.stream && name === 'water' ? 'waterStream' : name.startsWith('building') ? (t.cheap ? 'buildingCheap' : 'building') : name];
       if (t.pooled) {
         // one cell of the multi-draw pool (multidraw3d.js) instead of a mesh of its own; `visible` follows the distance as before
         const handle = drawHub.add(mat, false, geo, false);
@@ -712,7 +722,7 @@ export function createFarLOD(scene, map, opts) {
     if (on !== enabled) { enabled = on; root.visible = on; }
     passFrame++;
     if (lastPass && !queue.length && !baseStale && !baseBuild && !perfOff('verresync') && passFrame - lastPass.frame < FAR_IDLE_FRAMES && Math.abs(px - lastPass.x) < 1 && Math.abs(py - lastPass.y) < 1
-      && lastPass.view === viewDist && lastPass.visible === visibleDist && lastPass.detail === detailR && lastPass.version === tilesVersion) return;
+      && lastPass.view === viewDist && lastPass.visible === visibleDist && lastPass.detail === detailR && lastPass.version === tilesVersion && lastPass.cheap === cheapBuildings()) return;
     lastPass = null;
     stats.tiles = stats.visible = stats.triangles = 0;
     if (!on) {
@@ -757,6 +767,8 @@ export function createFarLOD(scene, map, opts) {
       }
       // switched with ?perfoff=pool (A/B runs): the tile is built again in the other mode
       if (t.meshes && t.pooled === perfOff('pool')) disposeTile(t);
+      // a change of quality (Hoog <-> Midden/Laag) changes the lighting model of the far buildings: the tile is built again, in the stream's budget
+      if (t.meshes && t.cheap !== cheapBuildings()) disposeTile(t);
       const d = rectDist(t, px, py);
       // in de rijrichting begint een tegel eerder te bouwen: het aandachtspunt (focus + lead) telt mee (lodstable.js farBuildDist)
       const dA = lead ? farBuildDist(d, rectDist(t, lead.x, lead.y)) : d;
@@ -806,7 +818,7 @@ export function createFarLOD(scene, map, opts) {
     stats.queued = queue.length;
     stats.lastBuildMs = performance.now() - t0;
     // a pass that built something shows the new meshes with the next one
-    if (!hadQueue && !baseBusy) lastPass = { frame: passFrame, x: px, y: py, view: viewDist, visible: visibleDist, detail: detailR, version: tilesVersion };
+    if (!hadQueue && !baseBusy) lastPass = { frame: passFrame, x: px, y: py, view: viewDist, visible: visibleDist, detail: detailR, version: tilesVersion, cheap: cheapBuildings() };
   }
 
   // A streamed tile (tileworld.js onTiles: the province's and the
