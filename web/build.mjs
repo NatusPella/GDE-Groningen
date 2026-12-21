@@ -278,7 +278,8 @@ async function main() {
 
   // a Content-Security-Policy-Report-Only header for hosts that read a `_headers` file (a meta tag cannot be report-only, and GitHub Pages sends
   // no custom headers); the desktop app sends the same policy itself (desktop/csp.cjs). Audit 13-12.
-  { const { createRequire } = await import('node:module'); const { CSP_REPORT_ONLY } = createRequire(import.meta.url)('../desktop/csp.cjs'); fs.writeFileSync(path.join(OUT, '_headers'), `/*
+  { const { createRequire } = await import('node:module'); const { CSP_AFGEDWONGEN, CSP_REPORT_ONLY } = createRequire(import.meta.url)('../desktop/csp.cjs'); fs.writeFileSync(path.join(OUT, '_headers'), `/*
+  Content-Security-Policy: ${CSP_AFGEDWONGEN}
   Content-Security-Policy-Report-Only: ${CSP_REPORT_ONLY}
 `); }
 

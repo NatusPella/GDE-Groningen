@@ -33,6 +33,7 @@ function saveWindowState(state) {
 
 const SCHEME = 'app';
 const HOST = 'game';
+require('./ipcguard.cjs').guardIpc(ipcMain, (e) => isGameSender(e, SCHEME, HOST)); // #1602: IPC alleen vanuit het spel zelf, vóór elke registratie
 // GDE_GAME_DIR serves another staged copy (perf runs against an older build).
 // Resolved once, so the app:// path check compares real folders (#593).
 const GAME_DIR = path.resolve(app.isPackaged ? path.join(process.resourcesPath, 'game') : process.env.GDE_GAME_DIR || path.join(__dirname, 'build', 'game'));

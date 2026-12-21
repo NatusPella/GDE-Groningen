@@ -46,6 +46,7 @@
       "gpuevents.cjs",
       "servefout.cjs",
       "externurl.cjs",
+      "ipcguard.cjs",
       "httpcache.cjs",
       "guards.cjs",
       "devtools.js",
