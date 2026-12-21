@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const { dedupeVehicles } = await import('../game/js/vehicle.js');
 const { dedupeDue, DEDUPE_MAX_SKIPS } = await import('../game/js/dedupeguard.js');
-const { loadBezitCached } = await import('../game/js/dierenbezit.js');
+const { loadPetOwnershipVersioned, saveBezit } = await import('../game/js/dierenbezit.js');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 
@@ -53,14 +53,34 @@ ok(dedupeDue(g, 9), 'weer groter dan het laagste punt');
 g.len = 9; g.skips = 0; let draaide = 0; for (let i = 0; i < DEDUPE_MAX_SKIPS; i++) if (dedupeDue(g, 9)) draaide++;
 ok(draaide === 1, 'de vaste verversing draait eens per ' + DEDUPE_MAX_SKIPS);
 // cache
-let gets = 0, raw = JSON.stringify({ v: 1, dieren: [] });
-const st = { getItem: () => { gets++; return raw; } };
-const cache = { raw: null, b: null };
-const b1 = loadBezitCached(st, 'k', cache), b2 = loadBezitCached(st, 'k', cache);
-ok(b1 === b2 && gets === 3, 'zelfde tekst: hetzelfde object, wel gelezen');
-raw = JSON.stringify({ v: 1, dieren: [], dag: 5 });
-ok(loadBezitCached(st, 'k', cache) !== b1, 'veranderde tekst: opnieuw ontleed');
-ok(loadBezitCached(null, 'k', { raw: null, b: null }).dieren.length === 0, 'geen opslag: leeg bezit');
+let gets = 0, raw = JSON.stringify({ versie: 1, dieren: [] });
+const st = { getItem: () => { gets++; return raw; }, setItem: (key, value) => { raw = value; } };
+const cache = {};
+const b1 = loadPetOwnershipVersioned(st, 'k', cache), b2 = loadPetOwnershipVersioned(st, 'k', cache);
+ok(b1 === b2 && gets === 1, 'zelfde versie: geen nieuwe opslagopvraag');
+ok(saveBezit(st, 'k', { versie: 1, dieren: [], dag: 5 }), 'opslaan slaagt');
+const b3 = loadPetOwnershipVersioned(st, 'k', cache);
+ok(b3 !== b1 && b3.dag === 5 && gets === 2, 'na opslaan opnieuw gelezen');
+ok(loadPetOwnershipVersioned(null, 'k', cache).dieren.length === 0, 'geen opslag: leeg bezit');
+ok(loadPetOwnershipVersioned(st, 'k', cache).dag === 5, 'andere opslag gebruikt geen oude cache');
+// Een wijziging uit een ander venster komt via storage binnen.
+{
+  let storageEvent;
+  globalThis.window = { addEventListener: (type, fn) => { if (type === 'storage') storageEvent = fn; } };
+  try {
+    const B = await import('../game/js/dierenbezit.js?storage-test');
+    const local = {};
+    const before = B.loadPetOwnershipVersioned(st, 'k', local);
+    raw = JSON.stringify({ versie: 1, dieren: [], dag: 6 });
+    storageEvent({ key: 'ander' });
+    ok(B.loadPetOwnershipVersioned(st, 'k', local) === before, 'andere sleutel laat cache staan');
+    storageEvent({ key: 'k' });
+    ok(B.loadPetOwnershipVersioned(st, 'k', local).dag === 6, 'gewijzigde sleutel vernieuwt cache');
+    raw = null;
+    storageEvent({ key: null });
+    ok(B.loadPetOwnershipVersioned(st, 'k', local).dag === undefined, 'gewiste opslag vernieuwt cache');
+  } finally { delete globalThis.window; }
+}
 const petsSrc = fs.readFileSync(new URL('../game/js/pets.js', import.meta.url), 'utf8');
-ok(/loadBezitCached\(st, KEYS\.dieren, S\.cache\)/.test(petsSrc), 'pets.js gebruikt de cache');
+ok(/loadPetOwnershipVersioned\(st, KEYS\.dieren, S\.cache\)/.test(petsSrc), 'pets.js gebruikt de cache');
 console.log(`perf_kleine_lussen_test: ${n} ok`);

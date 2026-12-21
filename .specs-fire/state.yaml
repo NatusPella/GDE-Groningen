@@ -1,6 +1,3 @@
-# HISTORISCH (7-11-2026): dit is de stand van de FIRE-runs van 25-26 oktober 2026 (repo was toen ~0.34).
-# De FIRE-administratie is geen actuele planning meer: het bord (GitHub-issues) is de enige bron
-# (constitution 7). Zie .specs-fire/intents/README.md en .specs-fire/runs/README.md.
 project:
   name: GDE Groningen - Zomer vol misdaad
   description: Open-wereldkomedie in een low-poly Groningen. Three.js in gewone
@@ -52,7 +49,8 @@ intents:
         run_id: run-gde-groningen-005
         completed_at: 2026-10-25T10:28:32.692Z
       - id: wi-438-rest
-        title: "#438 Openbare sessielijst (historisch: Kluis en lasers per rol; zie #703)"
+        title: "#438 Openbare sessielijst (historisch: Kluis en lasers per rol; zie
+          #703)"
         status: completed
         complexity: medium
         mode: confirm
@@ -544,3 +542,11 @@ runs:
           mode: autopilot
       started: 2026-10-26T07:39:03.613Z
       completed: 2026-10-26T07:45:01.345Z
+    - id: run-gde-blok-b-21-12-001
+      scope: single
+      work_items:
+        - id: wi-b-tellers
+          intent: blok-b-21-12
+          mode: autopilot
+      started: 2026-12-21T17:15:50.603Z
+      completed: 2026-12-21T17:17:02.069Z
