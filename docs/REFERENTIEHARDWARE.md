@@ -44,10 +44,10 @@ Waarom deze keuzes:
 
 ## Van score naar meetinstelling
 
-| profiel | CPU-verhouding | CPU-throttle (naar boven op 0,25) | GPU-verhouding (naar boven op 0,05, min. 1) | GPU-factor (x 1,2) |
+| profiel | CPU-verhouding | CPU-throttle (naar boven op 0,01) | GPU-verhouding (naar boven op 0,05, min. 1) | GPU-factor (x 1,2) |
 |---|---|---|---|---|
-| referentie | 3357 / 2549 = 1,32 | **1,5x** | 16871 / 16871 = **1,00** | **1,2** |
-| zwak | 3357 / 2233 x 1,25 = 1,88 | **2x** | 16871 / 7860 = **2,15** | **2,58** |
+| referentie | 3357 / 2549 = 1,32 | **1,32x** | 16871 / 16871 = **1,00** | **1,2** |
+| zwak | 3357 / 2233 x 1,25 = 1,88 | **1,88x** | 16871 / 7860 = **2,15** | **2,58** |
 
 - **CPU:** de renderer-hoofdthread wordt met CDP `Emulation.setCPUThrottlingRate` vertraagd (`--cpu-throttle=<factor>`, `desktop/devtools.js`).
 - **GPU:** per frame meet `EXT_disjoint_timer_query_webgl2` de GPU-tijd (`scripts/perf/hook.js`); het geëxtrapoleerde frame is

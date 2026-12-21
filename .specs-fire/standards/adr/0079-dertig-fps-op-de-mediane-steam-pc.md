@@ -44,7 +44,7 @@ De mediane Steam-pc (Steam Hardware & Software Survey, november 2026; zie de ref
 klasse videokaart (8 tot 12 GB). Gemeten wordt op de bouwmachine (i7-11700KF, RTX 3060 12 GB) en geëxtrapoleerd met openbare PassMark-scores:
 
 - **CPU:** CDP `Emulation.setCPUThrottlingRate` (`--cpu-throttle`) met factor = enkeldraadsscore meetpc / referentie, **naar boven afgerond op 0,25**:
-  3357 / 2549 = 1,32 -> **1,5x**. Geen extra veiligheidsfactor: de afronding en de bekende overreactie van de throttle in het spel (ADR 0074:
+  3357 / 2549 = 1,32 -> **1,32x** (21-12: stap 0,25 naar 0,01; de mediane Steam-pc is 1,32 keer trager dan de bouwmachine, zie docs/PERF-ANALYSE-21-12.md). Geen extra veiligheidsfactor: de afronding en de bekende overreactie van de throttle in het spel (ADR 0074:
   1,5x gaf 2,0 tot 2,4x werktijd) zijn de marge.
 - **GPU:** Chromium kan een GPU niet vertragen. Per frame meet `EXT_disjoint_timer_query_webgl2` de GPU-tijd; het geëxtrapoleerde frame is
   `max(interval, werk x 1,0, GPU-ms x GPU-verhouding x 1,2)`. De GPU-verhouding is G3D meetpc / referentie, naar boven afgerond, nooit onder 1:

@@ -37,7 +37,7 @@ Sinds ADR [0034](adr/0034-ai-releasegate-met-bewijs.md) bundelt
 |---|---|
 | `static` | `run_tests`, `secrets_scan`, `merkenregister_check` en regels/design op de diff (`release/rules_audit.mjs`) |
 | `world` | `test_all --fase=zwaar`, alleen als wereld, tegels, wegen of water geraakt zijn |
-| `perf` | de 30-fps-norm op de mediane Steam-pc (ADR [0079](adr/0079-dertig-fps-op-de-mediane-steam-pc.md): `perf/norm30.mjs` met CPU-throttle 1,5x, GPU geëxtrapoleerd, kijkafstanden en pop-in; blokkerend) plus de oude norm en de gecommitte baseline als regressiewacht (`release/perf_gate.mjs`) |
+| `perf` | de 30-fps-norm op de mediane Steam-pc (ADR [0079](adr/0079-dertig-fps-op-de-mediane-steam-pc.md): `perf/norm30.mjs` met CPU-throttle 1,32x, GPU geëxtrapoleerd, kijkafstanden en pop-in; blokkerend) plus de oude norm en de gecommitte baseline als regressiewacht (`release/perf_gate.mjs`) |
 | `visual` | de QA-beeldronde, de beeldbaseline en het compacte AI-beeldreviewpakket (`release/visual_gate.mjs`) |
 | `review` | verplichte AI-code-review op de diff sinds de vorige tag, met per aspect een reviewer en de triage in `release/findings.mjs` |
 

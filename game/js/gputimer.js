@@ -20,6 +20,8 @@ function init(renderer) {
 
 // just before the main render (cull3d.js cullOffscreenActors)
 export function beginGpuFrame(renderer) {
+  const ph = globalThis.__perfHook; // measuring run (scripts/perf/hook.js): its timer brackets the render; TIME_ELAPSED queries cannot nest
+  if (ph && ph.ext && ph.renderBegin) { ph.renderBegin(); return; }
   if (!tried) init(renderer);
   if (!ext || open || pending.length >= QUERY_MAX) return;
   const q = spare.pop() || gl.createQuery();
@@ -28,6 +30,8 @@ export function beginGpuFrame(renderer) {
 }
 // just after it (cull3d.js restoreCulledActors); collects what finished earlier
 export function endGpuFrame() {
+  const ph = globalThis.__perfHook;
+  if (ph && ph.ext && ph.renderEnd) { ph.renderEnd(); return; }
   if (!ext) return;
   if (open) { gl.endQuery(ext.TIME_ELAPSED_EXT); pending.push(open); open = null; }
   const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);

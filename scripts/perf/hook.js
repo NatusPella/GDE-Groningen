@@ -41,21 +41,23 @@
       gl.deleteQuery(q);
     }
   };
-  // GPU time: one query around each rAF callback while recording, summed;
-  // gpuAvg is the total over the frames (an upper bound: GPU idle gaps inside
-  // a callback count too)
+  // GPU time: one query around the RENDER only (21-12, docs/PERF-ANALYSE-21-12.md: a query around the whole rAF callback counted CPU
+  // idle gaps as GPU time). The game brackets its main pass with gputimer.js beginGpuFrame/endGpuFrame, which call renderBegin/renderEnd
+  // here while the hook holds the timer extension; summed per frame. gpuAvg is the total over the frames.
+  let rq = null;
+  H.renderBegin = () => {
+    if (!H.ext || !H.recording || rq) return;
+    pollGpu();
+    if (pending.length < 32) { rq = H.gl.createQuery(); H.gl.beginQuery(H.ext.TIME_ELAPSED_EXT, rq); }
+  };
+  H.renderEnd = () => {
+    if (!rq) return;
+    H.gl.endQuery(H.ext.TIME_ELAPSED_EXT); pending.push([rq, H.frames.length]); rq = null;
+  };
   window.requestAnimationFrame = (cb) => raf((ts) => {
     if (ts !== frameTs) flush(ts);
-    let q = null;
-    if (H.ext && H.recording) {
-      pollGpu();
-      if (pending.length < 32) { q = H.gl.createQuery(); H.gl.beginQuery(H.ext.TIME_ELAPSED_EXT, q); }
-    }
     const t0 = performance.now();
-    try { cb(ts); } finally {
-      cpu += performance.now() - t0;
-      if (q) { H.gl.endQuery(H.ext.TIME_ELAPSED_EXT); pending.push([q, H.frames.length]); }
-    }
+    try { cb(ts); } finally { cpu += performance.now() - t0; }
   });
   H.enableGpu = (gl) => {
     if (window.__perfNoGpu) { H.gpuState = 'uit (PERF_NOGPU)'; return H.gpuState; } // prestatiedoel (ADR 0074): de tijdquery rond elke rAF is meetoverhead

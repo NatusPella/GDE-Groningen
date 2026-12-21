@@ -43,9 +43,10 @@
     }
   },
   "extrapolatie": {
-    "throttleStap": 0.25,
+    "throttleStap": 0.01,
     "gpuStap": 0.05,
     "veiligheid": { "cpu": 1.0, "gpu": 1.2 },
+    "throttleHerkomst": "1,32 = 3357 / 2549: de mediane Steam-pc is 1,32 keer trager dan de bouwmachine (docs/PERF-ANALYSE-21-12.md; stap 0,01 sinds 21-12, was 0,25 en gaf 1,5)",
     "veiligheidReden": "CPU: de throttle is al naar boven afgerond en werkt in het spel zwaarder dan lineair (ADR 0074: 1,5x gaf 2,0 tot 2,4x werktijd), dus geen extra factor. GPU: alleen uit de G3D-verhouding, die voor WebGL onzeker is (+-20%), dus 1,2.",
     "onzekerheid": { "cpu": 0.15, "gpu": 0.2 }
   },

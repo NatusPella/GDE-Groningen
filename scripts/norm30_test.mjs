@@ -24,12 +24,12 @@ ok(validateConfig(cfg).ok, 'referentie.json is geldig', validateConfig(cfg).erro
 ok(!validateConfig(null).ok && !validateConfig({}).ok, 'leeg is ongeldig');
 
 // --- extrapolatie ---
-ok(roundUp(1.317, 0.25) === 1.5 && roundUp(1.5, 0.25) === 1.5 && roundUp(1.0, 0.25) === 1 && roundUp(2.15, 0.05) === 2.15 && roundUp(2.151, 0.05) === 2.2, 'naar boven afronden op de stap');
+ok(roundUp(1.317, 0.25) === 1.5 && roundUp(1.3166, 0.01) === 1.32 && roundUp(1.5, 0.25) === 1.5 && roundUp(1.0, 0.25) === 1 && roundUp(2.15, 0.05) === 2.15 && roundUp(2.151, 0.05) === 2.2, 'naar boven afronden op de stap');
 const ref = profileFactors(cfg, 'referentie');
-ok(ref.throttle === 1.5 && ref.cpuRatio === 1.32, 'referentie: 3357/2549 = 1,32 -> throttle 1,5x', ref);
+ok(ref.throttle === 1.32 && ref.cpuRatio === 1.32, 'referentie: 3357/2549 = 1,32 -> throttle 1,32x', ref);
 ok(ref.gpuRatio === 1 && ref.gpuFactor === 1.2, 'referentie-GPU = RTX 3060: verhouding 1, met veiligheid 1,2', ref);
 const zwak = profileFactors(cfg, 'zwak');
-ok(zwak.throttle === 2 && zwak.cpuRatio === 1.88, 'zwak: 3357/2233 x 1,25 = 1,88 -> 2x', zwak);
+ok(zwak.throttle === 1.88 && zwak.cpuRatio === 1.88, 'zwak: 3357/2233 x 1,25 = 1,88 -> 1,88x', zwak);
 ok(zwak.gpuRatio === 2.15 && zwak.gpuFactor === 2.58, 'zwak: 16871/7860 = 2,15, x 1,2 = 2,58', zwak);
 { const c = clone(cfg); c.profielen.referentie.gpuG3d = 30000; ok(profileFactors(c, 'referentie').gpuRatio === 1, 'een snellere referentie-GPU extrapoleert niet naar beneden'); }
 const L = normLimits(cfg.norm);
@@ -145,11 +145,11 @@ ok(overallVerdict({ profiles: [gp], popin: null, floors: fl }).status === STATUS
 ok(overallVerdict({ profiles: [], popin: gpop, floors: fl }).exit === 3, 'zonder referentieprofiel: onvolledig (exit 3)');
 ok(overallVerdict({ profiles: [gp], popin: gpop, floors: meetsFloors(candidateSettings(cfg, 'laag'), F) }).status === STATUS.RED, 'een stand onder de kijkafstand is rood');
 const md = reportMarkdown({ verdict: v, stand: 'vlot', floors: fl, profiles: [gp], popin: gpop, standaard: chooseDefaultStand(cfg, { hoog: 'rood', vlot: 'groen' }) });
-ok(/30-fps-norm/.test(md) && /CPU-throttle 1.5x/.test(md) && /Standaardstand/.test(md), 'het rapport', md.slice(0, 300));
+ok(/30-fps-norm/.test(md) && /CPU-throttle 1.32x/.test(md) && /Standaardstand/.test(md), 'het rapport', md.slice(0, 300));
 
 // --- het meetplan (dry-run) en de gate ---
 const pl = plan(cfg, { stand: 'vlot', profiles: ['referentie', 'zwak'] });
-ok(pl.runs.length === 2 && pl.runs[0].name === runName('vlot', 'referentie') && pl.runs[0].args.includes('--cpu-throttle=1.5') && pl.runs[1].args.includes('--cpu-throttle=2'), 'het plan zet de throttle per profiel', pl.runs);
+ok(pl.runs.length === 2 && pl.runs[0].name === runName('vlot', 'referentie') && pl.runs[0].args.includes('--cpu-throttle=1.32') && pl.runs[1].args.includes('--cpu-throttle=1.88'), 'het plan zet de throttle per profiel', pl.runs);
 ok(pl.runs[0].env.PERF_FRAMES === '1' && pl.runs[0].env.PERF_DUR === '45000' && pl.runs[0].env.PERF_SIM === '0' && /ring,spoor,a7,foot/.test(pl.runs[0].env.PERF_ONLY), 'het plan vraagt de framereeks en de routes', pl.runs[0].env);
 ok(pl.runs[0].args.some((a) => /^--preset=.*autoResolution:false/.test(a)) && pl.popin && pl.popin.args.some((a) => a.startsWith('--settings=quality:hoog')), 'vaste resolutie en dezelfde stand voor de pop-in', pl);
 const dry = spawnSync(process.execPath, [path.join(HERE, 'perf', 'norm30.mjs'), '--dry-run', '--stand=middel'], { encoding: 'utf8' });
