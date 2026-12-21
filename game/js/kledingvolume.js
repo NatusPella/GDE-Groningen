@@ -333,6 +333,7 @@ function bandOn(B, sts, ease, F, y0, y1, color, lift = 0.004, n = null) {
 const SHOULDER_BLEND = 0.1;
 const CAP_F = [0, 0.1];
 const capBump = (f) => 0.01 * Math.sin(Math.PI * clamp(f / 0.34, 0, 1));
+const ZIP_METAL = 0xc9c7c0;
 const HEM_THIN = 0.012, HEM_EASE = 0.0025, HEM_SHADE = 0.88;   // de zoom van een shirt, een mouw of een broekspijp zonder boord: 1,2 cm, 2,5 mm buiten de stof, iets donkerder
 // de rand van een mouwloos stuk om de armopening: een smalle ring om de bovenarm onder de schouder (een omgeslagen rand), in de kleur van de zoom
 function armholes(B, ctx, F, o, p, col, ease) {
@@ -371,7 +372,7 @@ function sleeves(B, ctx, F, o, p, col, ease, cuffColor, stripes = null) {
 }
 
 // ------------------------------------------------------------------------------------------------ kragen en capuchons
-function collar(B, ctx, F, o, kind, col, col2, ease, N) {
+function collar(B, ctx, F, o, kind, col, col2, ease, N, noPoints = false) {
   const n = N.r.length, nb = N.bone, y = N.y;
   // elke ring neemt zijn eigen doorsnede van de hals (de hals staat een tikje voorover): middelpunt en straal op die hoogte
   const mk = (dy, extra, color) => { const st = neckStation(ctx, F, n, y + dy); return { pts: ringPts(st, ease + extra), c: st.c, color, bone: nb }; };
@@ -379,6 +380,16 @@ function collar(B, ctx, F, o, kind, col, col2, ease, N) {
     const h = kind === 'opstaand' ? 0.06 : kind === 'rond' ? 0.02 : 0.045, fl = kind === 'opstaand' ? 0.008 : kind === 'rond' ? 0.004 : 0.028;
     tube(B, [mk(-0.012, 0.004, col2), mk(h * 0.5, fl * 0.7, col2), mk(h, fl, col2)]);
     if (o.level && kind === 'kraag') tube(B, [mk(h, fl, shadeHex(col2, 0.85)), mk(h - 0.008, fl - 0.004, shadeHex(col2, 0.7))], (m, a) => sub(a, m));   // de onderkant van de omslag
+    // kraagpunten (alleen dichtbij): aan weerszijden van de voorkant een puntje dat over de borst valt (twee vierhoeken, in de kleur van de onderkant van de omslag)
+    if (o.level && kind === 'kraag' && !noPoints) {
+      const st = neckStation(ctx, F, n, y + h), top = ringPts(st, ease + fl), pc = shadeHex(col2, 1.05);
+      for (const sg of [1, -1]) {
+        const i1 = sg > 0 ? 1 : n - 1, i2 = sg > 0 ? 2 : n - 2, a0 = top[0], a1 = top[i1], a2 = top[i2], out = (q) => norm(sub(q, st.c));
+        const lo = (q, d, k) => add(add(q, [0, -d, 0]), mul(out(q), k));   // omlaag en een tikje naar buiten (over de borst)
+        const v = (q, c) => B.v(q, c, nb[0], nb[1], nb[2]);
+        B.quad(v(a0, pc), v(a2, pc), v(lo(a2, 0.02, 0.022), shadeHex(col2, 0.95)), v(lo(a1, 0.075, 0.026), shadeHex(col2, 0.95)), out(a1));   // een puntje: van de voorkant naar opzij, de punt hangt naar beneden
+      }
+    }
   } else if (kind === 'rol') {
     tube(B, [mk(-0.015, 0.006, col), mk(0.03, 0.026, col), mk(0.075, 0.03, col), mk(0.1, 0.014, shadeHex(col, 0.85))]);
   } else if (kind === 'v') {
@@ -442,7 +453,7 @@ function torsoGarment(ctx, p, level) {
   // mouwen
   sleeves(B, ctx, F, o, p, col, ease0 * 1.05, p.cuffColor ?? col2, p.stripes);
   // kraag, capuchon, revers
-  if (p.collar && p.collar !== 'geen') collar(B, ctx, F, o, p.collar, col, p.collarColor ?? col2, ease0 * 0.8, N);
+  if (p.collar && p.collar !== 'geen') collar(B, ctx, F, o, p.collar, col, p.collarColor ?? col2, ease0 * 0.8, N, p.collarPoints === false);
   if (p.hood) hood(B, ctx, F, o, col, col2, N, false);
   if (p.lapel && o.level) lapels(B, sts, easeAt, F, N, p.lapelColor ?? shadeHex(col, 0.78), 0.012);
   // reliëf: banden, zakken, buidel, rits, knopen
@@ -452,7 +463,13 @@ function torsoGarment(ctx, p, level) {
       const [y0, y1, t0, t1] = z.box, lift = z.lift ?? 0.008;
       emboss(B, ctx, sts, easeAt, F, { y0: F.at(y0), y1: F.at(y1), t0, t1, rows: z.rows ?? 2, cols: z.cols ?? 1, lift, color: z.color ?? col2, edge: true });
     }
-    if (p.zip) emboss(B, ctx, sts, easeAt, F, { y0: hemY + 0.01, y1: N.y - 0.02, t0: -0.045, t1: 0.045, rows: 4, cols: 1, lift: 0.004, color: p.zipColor ?? DARK });
+    if (p.zip) {
+      emboss(B, ctx, sts, easeAt, F, { y0: hemY + 0.01, y1: N.y - 0.02, t0: -0.045, t1: 0.045, rows: 3, cols: 1, lift: 0.004, color: p.zipColor ?? DARK });
+      // trekker bovenaan en een eindstop onderaan (een lichte metaalkleur), alleen dichtbij
+      if (p.zipPull !== false) for (const [ya, yb, tw, c] of [[N.y - 0.085, N.y - 0.035, 0.026, ZIP_METAL], [hemY + 0.01, hemY + 0.035, 0.04, ZIP_METAL]]) emboss(B, ctx, sts, easeAt, F, { y0: ya, y1: yb, t0: -tw, t1: tw, rows: 1, cols: 1, lift: 0.01, color: c });
+    }
+    // knoopsluiting (een smalle strook onder de kraag tot de laatste knoop) bij overhemd, polo en blouse
+    if (p.buttons && p.collar === 'kraag' && p.placket !== false) emboss(B, ctx, sts, easeAt, F, { y0: F.at(0.2) - 0.01, y1: N.y - 0.03, t0: -0.05, t1: 0.05, rows: 2, cols: 1, lift: 0.003, color: shadeHex(col, 0.93) });
     if (p.buttons) for (let k = 0; k < p.buttons; k++) {
       const y = F.at(0.2) + ((N.y - 0.07 - F.at(0.2)) * k) / Math.max(1, p.buttons - 1);
       emboss(B, ctx, sts, easeAt, F, { y0: y - 0.008, y1: y + 0.008, t0: -0.04, t1: 0.04, rows: 1, cols: 1, lift: 0.006, color: p.buttonColor ?? shadeHex(col, 1.25) });
