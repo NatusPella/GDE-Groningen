@@ -43,7 +43,9 @@ export class SpatialGrid {
   // aanroep en geen dedupe-Set als de beller de cellen niet dubbel heeft).
   queryInto(out, minx, miny, maxx, maxy) {
     out.length = 0;
-    const { cx0, cy0, cx1, cy1 } = this.cellRange(minx, miny, maxx, maxy);
+    // Deze vraag loopt per beeld voor veel voertuigen. Maak geen tijdelijk bereikobject.
+    const cx0 = Math.floor(minx / this.cell), cy0 = Math.floor(miny / this.cell);
+    const cx1 = Math.floor(maxx / this.cell), cy1 = Math.floor(maxy / this.cell);
     if (cx0 === cx1 && cy0 === cy1) {
       const arr = this.map.get(this.key(cx0, cy0));
       if (arr) for (let i = 0; i < arr.length; i++) out.push(arr[i]);

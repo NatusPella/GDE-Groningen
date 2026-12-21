@@ -52,7 +52,7 @@ export function summarise(json, variants) {
       pixels: mine[mine.length - 1].pixels || null, pixelsAll: mine.map((r) => (r.pixels ? r.pixels.join('x') : '-')), dynAll: mine.map((r) => r.dyn || null), viewDist: mine[mine.length - 1].viewDist || null, dyn: mine[mine.length - 1].dyn || null,
       allocKbPerFrame: r1(median(mine.map((r) => (r.alloc ? r.alloc.kbPerFrame : null)))), gcPerSecond: r1(median(mine.map((r) => (r.alloc ? r.alloc.perSecond : null)))),
     };
-    if (BUDGETS[v.name]) m.budget = checkBudget(v.name, m, { busy });
+    if (BUDGETS[v.name]) m.budget = checkBudget(v.name, m, { busy, requireCounts: true });
     out.push(m);
   }
   return { busy, machine: json.machine || null, gl: json.gl ? json.gl.renderer : null, css: json.css || null, levels: out };
@@ -65,7 +65,7 @@ export function table(sum) {
   L.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|');
   for (const m of sum.levels) {
     if (m.error) { L.push(`| ${m.label} | ${m.error} |`); continue; }
-    const b = m.budget ? (m.budget.ok ? 'binnen' : 'OVER: ' + m.budget.over.map((o) => `${o.key} ${o.value} > ${o.limit}`).join(', ')) + (m.budget.remarks.length ? ' (' + m.budget.remarks.join('; ') + ')' : '') : '-';
+    const b = m.budget ? (m.budget.ok ? 'binnen' : 'FOUT: ' + m.budget.over.map((o) => o.missing ? `${o.key} ontbreekt` : `${o.key} ${o.value} > ${o.limit}`).join(', ')) + (m.budget.remarks.length ? ' (' + m.budget.remarks.join('; ') + ')' : '') : '-';
     L.push(`| ${m.label} | ${nl(m.fps)} | ${nl(m.frameMs)} | ${nl(m.p99)} | ${nl(m.low1Fps)} | ${nl(m.cpuMs)} | ${nl(m.mainMs)} | ${nl(m.gpuMs)} | ${nl(m.drawCalls)} | ${nl(m.triangles)} | ${nl(m.textures)} | ${nl(m.texMB)} | ${nl(m.vehicles)} | ${nl(m.peds)} | ${m.pixels ? m.pixels.join('x') : '-'} | ${b} |`);
   }
   return L.join('\n');

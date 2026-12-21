@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUDGETS } from '../game/js/qualityladder.js';
+import { loadBudget } from './perf/frame_budget_rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const JS_DIR = path.join(HERE, '..', 'game', 'js');
@@ -36,6 +37,8 @@ export function contentCounters() {
     beforeCompile += (s.match(/onBeforeCompile/g) || []).length;
   }
   const counters = { jsModules: files.length, jsBytes: bytes, materialSites: materials, shaderMaterialSites: shaderMaterials, programKeySites: programKeys, onBeforeCompileSites: beforeCompile };
+  // De som bewaakt ook groei die over meerdere systemen wordt verdeeld (#1758).
+  counters.frameBudgetAvgTenthsMs = Math.round(Object.values(loadBudget().systems).reduce((sum, s) => sum + s.avgMs, 0) * 10);
   for (const [name, l] of Object.entries(BUDGETS)) {
     for (const k of ['drawCalls', 'triangles', 'textures', 'texMB', 'vehicles', 'peds']) if (Number.isFinite(l[k])) counters[`trap.${name}.${k}`] = l[k];
   }

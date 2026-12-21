@@ -58,17 +58,29 @@ export const volgt = (x) => !!x && HUISDIER_IDS.includes(x.id) && x.verzorgd >= 
 export function loadBezit(store, key) {
   try { const raw = store && store.getItem(key); return raw ? schoon(JSON.parse(raw)) : leegBezit(); } catch { return leegBezit(); }
 }
-// #1591: pets.js leest dit elke seconde; de tekst ontleden we alleen als hij veranderd is (cache = { raw, b }, door de aanroeper bewaard).
-export function loadBezitCached(store, key, cache) {
-  let raw = null;
-  try { raw = store ? store.getItem(key) : null; } catch { raw = null; }
-  if (cache.b && cache.raw === raw) return cache.b;
-  cache.raw = raw;
+// #1591: wijzigingen via de dierenhoek en het aaien maken de wereldcache ongeldig.
+// Een ander venster kan dezelfde opslag wijzigen; het storage-event dekt dat pad.
+const revisions = new Map();
+const revision = (key) => revisions.get(key) || 0;
+const invalidate = (key) => revisions.set(key, revision(key) + 1);
+if (typeof window !== 'undefined') window.addEventListener('storage', (event) => {
+  if (event.key === null) for (const key of revisions.keys()) invalidate(key);
+  else invalidate(event.key);
+});
+
+export function loadPetOwnershipVersioned(store, key, cache) {
+  const version = revision(key);
+  if (cache.b && cache.version === version && cache.store === store && cache.key === key) return cache.b;
   cache.b = loadBezit(store, key);
+  cache.version = version;
+  cache.store = store;
+  cache.key = key;
+  // Ook een lege cache moet bij het wissen van alle opslag worden vernieuwd.
+  if (!revisions.has(key)) revisions.set(key, version);
   return cache.b;
 }
 export function saveBezit(store, key, b) {
-  try { if (store) store.setItem(key, JSON.stringify(schoon(b))); return true; } catch { return false; }
+  try { if (!store) return false; store.setItem(key, JSON.stringify(schoon(b))); invalidate(key); return true; } catch { return false; }
 }
 
 export const aantalOp = (b, plek) => b.dieren.filter((x) => x.plek === plek).length;
