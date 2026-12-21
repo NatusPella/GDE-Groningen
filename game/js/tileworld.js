@@ -14,7 +14,7 @@
 // tile home.
 import { registerMemSource } from './memwatch.js';
 import { perfOff } from './devflags.js';
-import { GameMap, SpatialGrid, loadMap, markDryRoad, dropNeedlessDeck } from './mapdata.js';
+import { GameMap, SpatialGrid, loadMap, markDryRoad, markDryRoadsAround, dropNeedlessDeck } from './mapdata.js';
 import { polygonBounds, pointInPolygon } from './util.js';
 import { promoteMainWaterway, repairRibbonRing } from './waterlevels.js';
 import { dropWaterDuplicates } from './waterdupes.js';
@@ -585,8 +585,7 @@ export class TileWorld extends GameMap {
     for (const w of newWater) {
       if (chunkDue()) { yield; chunkT = performance.now(); }
       if (!w.bounds) continue;
-      const cx = (w.bounds[0] + w.bounds[2]) / 2, cy = (w.bounds[1] + w.bounds[3]) / 2;
-      for (const r of this.roadsNear(cx, cy, Math.hypot(w.bounds[2] - w.bounds[0], w.bounds[3] - w.bounds[1]) / 2)) markDryRoad(this, r);
+      markDryRoadsAround(this, w);
     }
     // een ongenaamd gebouw op een rijbaan of in water is een fout in de kaart (wereldaudit 21-11, #1045): het gaat
     // niet de grids in, zodat het niet getekend wordt en niet blokkeert (propfilter.misplacedBuilding); `dropped` laat
@@ -648,6 +647,10 @@ export class TileWorld extends GameMap {
   flatWaterNear(x, y, r) {
     return this.flatWaterGrid ? this.flatWaterGrid.query(x - r, y - r, x + r, y + r) : [];
   }
+  flatWaterNearInto(out, x, y, r) {
+    if (this.flatWaterGrid) this.flatWaterGrid.queryInto(out, x - r, y - r, x + r, y + r); else out.length = 0;
+    return out;
+  }
 
   // the maps draw the flat water too
   queryView(minx, miny, maxx, maxy, withTrees = true) {
@@ -695,8 +698,7 @@ export class TileWorld extends GameMap {
     // a patch lies over roads the map draws no bridge for (a link over the Eeldersingel, the Damsterdiep):
     // they pass it on a deck like any road over water, or cars sink there (#222, #235)
     for (const w of rows) {
-      const cx = (w.bounds[0] + w.bounds[2]) / 2, cy = (w.bounds[1] + w.bounds[3]) / 2;
-      for (const r of this.roadsNear(cx, cy, Math.hypot(w.bounds[2] - w.bounds[0], w.bounds[3] - w.bounds[1]) / 2 + 2)) markDryRoad(this, r);
+      markDryRoadsAround(this, w, 2);
     }
     this._waterVer = (this._waterVer || 0) + 1;
     return rows.length;
