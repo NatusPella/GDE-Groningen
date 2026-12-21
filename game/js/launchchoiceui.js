@@ -11,6 +11,7 @@ import { getSettings } from './settings.js';
 import { trapTabInCard, bewaarFocus } from './listnav.js';
 import { knopToets } from './dsbutton.js';
 import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen, updateRij } from './hoofdmenu.js';
+import { isAndroidApp } from './platformnaam.js';
 import { updateStand, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // menu-meta 0.70: nieuwe versie ook in het hoofdmenu
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -122,7 +123,7 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
   const heldHtml = held.id === 'doorgaan' && regels
     ? `<button type="button" class="sp-doorgaan" data-hm="doorgaan" data-i="0"><div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop"><span>Doorgaan</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel"><b>${esc(regels.naam)}</b> · ${esc(regels.wie)}</span>${regels.stap ? `<span class="sp-doorgaan__regel">${esc(regels.stap)}</span>` : ''}<span class="sp-doorgaan__regel">${esc(regels.meta)}</span></span></button>`
     : `<button type="button" class="sp-doorgaan sp-doorgaan--groot" data-hm="nieuw" data-i="0"><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop"><span>Nieuw spel</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel">${esc(held.uitleg)}</span></span></button>`;
-  const rij = (x, i) => `<button type="button" class="sp-keuze" data-hm="${x.id}" data-i="${i}">${ic(x.icoon)}<span><b>${esc(x.label)}</b><span>${esc(x.uitleg)}</span></span>${x.meta ? `<span class="sp-hulp">${esc(x.meta)}</span>` : `<span class="sp-keuze__toets" aria-hidden="true">${keyLabelHtml(String(i + 1))}</span>`}</button>`;
+  const rij = (x, i) => `<button type="button" class="sp-keuze" data-hm="${x.id}" data-i="${i}"${x.uit ? ' aria-disabled="true"' : ''}>${ic(x.icoon)}<span><b>${esc(x.label)}</b><span>${esc(x.uitleg)}</span></span>${x.meta ? `<span class="sp-hulp">${esc(x.meta)}</span>` : `<span class="sp-keuze__toets" aria-hidden="true">${keyLabelHtml(String(i + 1))}</span>`}</button>`;
   const rest = items.map((x, i) => [x, i]).filter(([x]) => !x.held && !x.klein);
   const klein = items.map((x, i) => [x, i]).filter(([x]) => x.klein).map(([x, i]) => kleinRijHtml(x, i)).join('');
   return `<div class="gm gm-zeef sp-hm-wrap"><div class="gm-stage ds-zeef"><aside class="sp-menu" role="dialog" aria-modal="true" aria-label="Hoofdmenu">` +
@@ -155,7 +156,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   const web = !DESKTOP_HM && hasDownloadPage();
   const uitnodiging = web && uitnodigingMag();
   const wenk = !DESKTOP_HM ? wenkVoorMenu() : null; // #1610: telefoon in de browser: zet het spel op het beginscherm (schermvullend, de opslag blijft langer)
-  const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal, web, update: updateStand() });
+  const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal, web, update: updateStand(), android: isAndroidApp(typeof window !== 'undefined' ? window : null) });
   const thumb = summary ? readThumb(null, summary.slot) : '';
   const el = backdrop();
   el.classList.add('sp-hm');
@@ -198,6 +199,8 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   const doe = (id) => {
     if (kiestNiveau) return;
     if (id === 'doorgaan') { sluit(uitkomstVan(id)); return; }
+    const dicht = items.find((x) => x.id === id && x.uit);
+    if (dicht) { zegt(dicht.uit); return; } // #1610: grijze rij: alleen de reden
     if (id === 'samen') { sluit('samen'); return; } // de Serverbrowser volgt in askLaunchChoice (launchchoice.js); het savegame pas daarna (kiesSamenSpel)
     if (id === 'nieuw') {
       const plan = nieuwSpelPlan({ heeftSave: metSave || (aantal > 0 && !SG.isFreshStart()), vrijePlek: !!freeSlot(null) });

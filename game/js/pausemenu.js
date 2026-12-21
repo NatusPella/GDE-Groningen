@@ -23,6 +23,7 @@ import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChange
 import { DENSITY_LABELS, BUDGETS, PROFILE_ORDER } from './qualityladder.js';
 import { mountMapView, kaartUitlegSluiten, kaartReisPopupSluiten, kaartPlekkaartSluiten, kaartToets, setMapActive, setMapCloseHandler, setMapView, getDiscoveredRatio, setMapTeleport } from './mapview.js';
 import { mountOnlineInstelling, isOnlineStartOpen } from './onlineconsentui.js';
+import { webSchermvullendKan, isWebSchermvullend, zetWebSchermvullend } from './schermvullend.js';
 import { isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
 import { renderSamenPanel, requestOpenSamen, samenHubTerug, startWachtkamer } from './samenpanel.js';
 import { renderUitnodigen, renderSessie } from './samenkamerui.js';
@@ -781,7 +782,7 @@ function settingsHtml() {
         <span class="pm-seg-hint mut" data-preset-hint></span></div>
       ${toggle('bloom', 'Gloed', 'Zachte gloed rond lichte plekken op Hoog en Ultra; kost veel videokaarttijd, daarom standaard uit')}
       ${toggle('zuinig', 'Zuinige modus', '30 beelden per seconde, spaart batterij en warmte')}
-      ${DESKTOP ? `<label class="m-li pm-row">${rowName('Volledig scherm', '{F11} of {ALT}+{ENTER}')}<input type="checkbox" class="m-sw" data-desktop="fullscreen"></label>` : ''}
+      ${DESKTOP ? `<label class="m-li pm-row">${rowName('Volledig scherm', '{F11} of {ALT}+{ENTER}')}<input type="checkbox" class="m-sw" data-desktop="fullscreen"></label>` : webSchermvullendKan() ? `<label class="m-li pm-row">${rowName('Volledig scherm', 'Vult het hele scherm van je telefoon, tablet of browser')}<input type="checkbox" class="m-sw" data-web-fullscreen></label>` : ''}
       ${slider('brightness', 'Helderheid', 0.6, 1.6, 0.05)}
       ${picker('worldColor', 'Wereldkleur', [['uit', 'Uit'], ['subtiel', 'Subtiel'], ['drukwerk', 'Drukwerk']], 'De kleuren van de wereld sluiten aan op het drukwerk van het spel; gevels, gras en straat na een herstart, licht en korrel meteen')}
       <!-- De benchmark hoort bij de beeldinstellingen, niet verstopt onder "Meer opties": hij
@@ -1314,6 +1315,7 @@ export function initPauseMenu(w) {
       DESKTOP.setFullscreen(e.target.checked);
       return;
     }
+    if (e.target.dataset && 'webFullscreen' in e.target.dataset) { zetWebSchermvullend(e.target.checked); return; } // #1610
     const k = e.target.dataset && e.target.dataset.setting;
     if (!k) return;
     const el = e.target;
@@ -2836,6 +2838,8 @@ function showSubtab(of, name) {
 function syncDesktopControls() {
   const fs = root && root.querySelector('[data-desktop="fullscreen"]');
   if (fs && DESKTOP) fs.checked = !!DESKTOP.isFullscreen();
+  const web = root && root.querySelector('[data-web-fullscreen]');
+  if (web) web.checked = isWebSchermvullend();
 }
 
 // De zenderlijst opnieuw tekenen (een zender gekozen, een geheime erbij) en de focus op de actieve rij of de gekozen rij laten staan.

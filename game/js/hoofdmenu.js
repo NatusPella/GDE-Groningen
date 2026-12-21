@@ -9,10 +9,11 @@ import { MELD_RIJ } from './reportlink.js';
 import { DOWNLOAD_RIJ } from './downloadlink.js';
 import { UPDATE_TEKST } from './updatecheck.js'; // dezelfde uitleg als de knop in Over
 import { euro } from './geldtekst.js';
+import { ANDROID_SAMEN_UITLEG } from './platformnaam.js';
 
 // De rijen. heeftSave: er is een spel om mee door te gaan; desktop: Afsluiten bestaat alleen in de app; web: Downloaden bestaat alleen in de webbouw; aantal: opgeslagen spellen.
 // update: de stand van updatecheck.js (updateStand()) of null.
-export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web = false, update = null } = {}) {
+export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web = false, update = null, android = false } = {}) {
   const items = [];
   if (heeftSave) {
     items.push({ id: 'doorgaan', label: 'Doorgaan', uitleg: 'Je laatste spel', icoon: 'hervat', held: true });
@@ -20,7 +21,8 @@ export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web 
   } else items.push({ id: 'nieuw', label: 'Nieuw spel', uitleg: 'Begin je zomer in Grunn', icoon: 'nieuw', held: true });
   // Opgeslagen spellen staat er zodra er een plek in gebruik is (ook als de actieve plek net nieuw en leeg is)
   if (aantal > 0) items.push({ id: 'laden', label: 'Opgeslagen spellen', uitleg: 'Laden, hernoemen of verwijderen', icoon: 'laden', meta: `${aantal} ${aantal === 1 ? 'spel' : 'spellen'}` });
-  items.push({ id: 'samen', label: 'Samen spelen', uitleg: 'Serverbrowser: hosten of aansluiten', icoon: 'samen' });
+  // #1610: in de Android-app grijs, met de reden
+  items.push(android ? { id: 'samen', label: 'Samen spelen', uitleg: 'Nog niet in de Android-app', icoon: 'samen', uit: ANDROID_SAMEN_UITLEG } : { id: 'samen', label: 'Samen spelen', uitleg: 'Serverbrowser: hosten of aansluiten', icoon: 'samen' });
   items.push({ id: 'instellingen', label: 'Instellingen', uitleg: 'Beeld, geluid, besturing en moeilijkheid', icoon: 'instellingen' });
   if (web) items.push(DOWNLOAD_RIJ); // 29-11: alleen in de webbouw: Downloaden opent de downloadpagina (downloadlink.js)
   if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang' });

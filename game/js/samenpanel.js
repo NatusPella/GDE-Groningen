@@ -3,6 +3,7 @@
 // Nieuw spel of Doorgaan. Dit is lijm tussen lobbyui.js en coopnet.js; niet in beeld bekeken.
 import { releaseCamera } from './camerahouder.js';
 import { mountLobby } from './lobbyui.js';
+import { isAndroidApp, ANDROID_SAMEN_UITLEG } from './platformnaam.js';
 import { startStartMeting, markeerStartStap } from './multiplayerlaunchtiming.js';
 import { startHost, startClient, addGuest, stopCoopNet, handshakeInfo, canJoin, setMaxPlayers, openHek, genoegSpelers, vraagStart, stopIedereenVoorstel } from './coopnet.js';
 import { isSoloHost } from './coopsolo.js';
@@ -105,6 +106,7 @@ export function renderSamenPanel(root, world, sluit = () => {}) {
   volgerWorld = world;
   volgerSluit = sluit;
   volgSessie();
+  if (isAndroidApp(typeof window !== 'undefined' ? window : null)) { root.innerHTML = '<div class="cs-leeg"><h3 class="cs-leeg-kop">Samen spelen</h3><p class="cs-leeg-tekst">' + esc(ANDROID_SAMEN_UITLEG) + '</p></div>'; return; } // #1610
   const nu = samenNet(world);
   if (view && mountedOn === root && boundWorld === world && (!nu || nu === gebonden)) return;
   // Zonder sessie en zonder gekozen rol: eerst (de eerste keer) de kaart met naam en akkoord, daarna de wizard op stap 0.
