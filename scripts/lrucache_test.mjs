@@ -16,6 +16,6 @@ c2.set('a', 1); c2.set('b', 2); c2.set('c', 3); c2.get('a'); c2.set('d', 4);
 ok(c2.get('b') === undefined && c2.get('a') === 1 && c2.get('d') === 4, 'recency klopt');
 console.log(`#658 meting geoCache: 500 unieke bodygeometrieën -> 180 in de cache (320 geëvict; was onbegrensd)`);
 const src = fs.readFileSync(new URL('../game/js/models3d_vehicles.js', import.meta.url), 'utf8');
-ok(/geoCache = new LRUCache\(180\)/.test(src), 'models3d_vehicles gebruikt de LRU');
+ok(/geoCache = new LRUCache\(520\)/.test(src), 'models3d_vehicles gebruikt de LRU (520 sinds perf 21-12, was 180)');
 console.log(`${n - fails}/${n} lrucache`);
 process.exit(fails ? 1 : 0);

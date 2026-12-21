@@ -209,11 +209,13 @@ function graphRoom() {
 // de kaart waarop de AI rijdt: canUseRoad toetst smalle wegen tegen de voetafdrukken (roadfit.js, #1047)
 let fitMap = null;
 // perf 21-12: de bijwerking van de graaf (een wijzigingslijst of een herbouw) komt als eigen regel in de haperingenlog
+let graphWhy = '';
 function roadGraph(map) {
   const t0 = performance.now();
   const g = roadGraphInner(map);
   const ms = performance.now() - t0;
-  if (ms >= 15) hitchlog.note('verkeer: wegennet bijwerken', ms);
+  if (ms >= 15) hitchlog.note(`verkeer: wegennet bijwerken (${graphWhy})`, ms);
+  graphWhy = '';
   return g;
 }
 function roadGraphInner(map) {
@@ -232,6 +234,7 @@ function roadGraphInner(map) {
     const delta = idx.since(g.idxVer);
     if (delta && delta.length <= Math.max(GRAPH_DELTA_MAX, idx.size / 3)) {
       const room = graphRoom();
+      graphWhy = `lijst ${delta.length}`;
       let done = delta.length;
       if (delta.length > GRAPH_CHUNK && room < Infinity) {
         // Perf L (#1460): een tegel met honderden wegen kostte 2 tot 27 ms in één frame (buildPathInto, de eerste auto die het net vroeg); met een levend
@@ -261,6 +264,7 @@ function roadGraphInner(map) {
   // perf 21-12: een volledige herbouw met een oude graaf in handen (80 tot 100 ms in één auto-stap op de ring) gaat in stappen, met hetzelfde
   // meetpunt als de wijzigingslijst hierboven: tot hij klaar is blijft de oude graaf in gebruik. Zonder levend meetpunt (tests) of zonder oude graaf in één keer.
   const room = graphRoom();
+  graphWhy = g ? 'herbouw in stappen' : 'eerste bouw';
   if (g && room < Infinity) {
     if (!rebuildJob || rebuildJob.map !== map) rebuildJob = { map, gen: rebuildSteps(map, ver) };
     if (!(room > 0 || graphSpent === 0)) return g;
@@ -287,10 +291,10 @@ function* rebuildSteps(map, ver) {
   // platte testkaarten zonder raster vallen terug op hun eigen wegenlijst
   const drivable = (map.orderedRoads ? map.orderedRoads() : map['roads'] || []).filter(drivableRoad);
   let n = 0;
-  for (const r of drivable) { nodeOf.register(r); if ((++n & 63) === 0) yield; }
+  for (const r of drivable) { nodeOf.register(r); if ((++n & 15) === 0) yield; }
   nodeOf.expanded = new Set(drivable);
   const g = { nodeOf, nodes, ver, geoVer: map.geoVer, idxVer, stitchOf: new Map(), stitchedTo: new Map() };
-  for (const r of drivable) { stitchEnds(map, g, r); if ((++n & 63) === 0) yield; }
+  for (const r of drivable) { stitchEnds(map, g, r); if ((++n & 15) === 0) yield; }
   return g;
 }
 
