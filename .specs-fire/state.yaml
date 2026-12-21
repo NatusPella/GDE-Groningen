@@ -550,3 +550,11 @@ runs:
           mode: autopilot
       started: 2026-12-21T17:15:50.603Z
       completed: 2026-12-21T17:17:02.069Z
+    - id: run-gde-blok-b-21-12-002
+      scope: single
+      work_items:
+        - id: wi-b-raster
+          intent: blok-b-21-12
+          mode: autopilot
+      started: 2026-12-21T17:20:26.153Z
+      completed: 2026-12-21T17:20:33.220Z

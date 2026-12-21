@@ -16,6 +16,12 @@ assert.deepEqual(g.query(100, 100, 110, 110), []);
 assert.ok(g.queryRadius(-15, -15, 1).includes(c));
 assert.ok(!g.queryRadius(50, 50, 5).includes(a));
 
+const reused = ['oud'];
+for (const bounds of [[0, 0, 9, 9], [-20, -20, -11, -11], [-20, -20, 40, 10], [100, 100, 110, 110]]) {
+  assert.equal(g.queryInto(reused, ...bounds), reused.length);
+  assert.deepEqual(reused, g.query(...bounds));
+}
+
 g.update(a, [1, 1, 2, 2], [51, 51, 52, 52]);
 assert.ok(!g.query(0, 0, 9, 9).includes(a));
 assert.deepEqual(g.query(50, 50, 55, 55), [a]);
