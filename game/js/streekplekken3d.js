@@ -6,7 +6,7 @@ import { roadNetReady, snapRoad } from './roadgraph.js';
 import { edgeDistance } from './countryfield.js';
 import { dropStreekParts, perronKitDubbel } from './propfilter.js';
 import { createCalmGate } from './tilestream.js';
-import { cellNeedsRebuild } from './tilecache.js';
+import { cellNeedsRebuild, cellDistance } from './tilecache.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 
 // Landplekken (#21, #23, #164, #198, scripts/world/streekplekken.mjs -> game/streekplekken.json): perrons,
@@ -98,11 +98,7 @@ export function updateStreekplekken3D(world) {
   if (!scene) return;
   const p = hoofdspeler(world);
   const px = p.inVehicle ? p.inVehicle.x : p.x, py = p.inVehicle ? p.inVehicle.y : p.y;
-  const dist = (k) => {
-    const [i, j] = k.split(',').map(Number);
-    const x0 = i * CEL, y0 = j * CEL;
-    return Math.hypot(Math.max(x0 - px, 0, px - (x0 + CEL)), Math.max(y0 - py, 0, py - (y0 + CEL)));
-  };
+  const dist = (k) => cellDistance(k, CEL, px, py);
   for (const [k, g] of live) {
     if (dist(k) > STREAM_OUT) {
       scene.remove(g);

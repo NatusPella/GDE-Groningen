@@ -1752,6 +1752,7 @@ export const ROAD_GEO_OPEN = 8;
 let roadGeoOpen = 0;
 export const roadGeoRoom = () => roadGeoOpen < ROAD_GEO_OPEN;
 export function roadGeometryReady(r, near = 0) {
+  if (netMap && netMap.elevPending && netMap.elevPending.has(r)) return false; // #1713: de muren van deze weg komen nog (elevation.js)
   if (r._geoRoad && r._geoMarkQ === qualityVersion) return true;
   if (r._geoMain || !roadWorkerReady()) return true;
   if (!r._geoRoad && r._geoPending !== qualityVersion && workerLacksRoad(workerRoadHashes, roadKey(r))) { r._geoMain = true; return true; }

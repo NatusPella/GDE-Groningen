@@ -5,7 +5,7 @@ import { CEL, celVan, partsToWorld } from './waterplekken.js';
 import { hoofdspeler } from './players.js';
 import { dropWaterParts } from './propfilter.js';
 import { createCalmGate } from './tilestream.js';
-import { cellNeedsRebuild } from './tilecache.js';
+import { cellNeedsRebuild, cellDistance } from './tilecache.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 
 // Waterplekken (#23, #7, scripts/world/waterplekken.mjs -> game/waterplekken.json): sluizen,
@@ -27,7 +27,7 @@ const BASE = { box: 0.5, cyl: 0.5, cone: 0.5 };
 
 let cellen = null;          // null: nog niet gevraagd; Map cel -> [plek]
 const live = new Map();     // cel -> group
-let tick = 0;
+let tick = 10; // tien beelden na streekplekken3d, zodat de twee nooit in hetzelfde beeld lopen
 
 function load() {
   if (cellen) return;
@@ -78,11 +78,7 @@ export function updateWaterplekken3D(world) {
   if (!scene) return;
   const p = hoofdspeler(world);
   const px = p.inVehicle ? p.inVehicle.x : p.x, py = p.inVehicle ? p.inVehicle.y : p.y;
-  const dist = (k) => {
-    const [i, j] = k.split(',').map(Number);
-    const x0 = i * CEL, y0 = j * CEL;
-    return Math.hypot(Math.max(x0 - px, 0, px - (x0 + CEL)), Math.max(y0 - py, 0, py - (y0 + CEL)));
-  };
+  const dist = (k) => cellDistance(k, CEL, px, py);
   for (const [k, g] of live) {
     if (dist(k) > STREAM_OUT) {
       scene.remove(g);

@@ -42,5 +42,10 @@ console.log(`tilecache_test: ${n} controles groen`);
   assert.equal(cellNeedsRebuild([5, '4,5'], 4, 5, ox, oy + TILE_M - 20, 512, 60), true, 'cel raakt de randtegel'); n++;
   assert.equal(cellNeedsRebuild([20, '9,9'], 4, 21, ox, oy, 512, 60), true, 'log te kort: opnieuw'); n++;
   assert.equal(cellNeedsRebuild(null, 4, 5, ox, oy, 512, 60), true, 'geen log: opnieuw'); n++;
+  const { cellDistance } = await import('../game/js/tilecache.js');
+  assert.equal(cellDistance('0,0', 512, 100, 100), 0, 'in de cel'); n++;
+  assert.equal(cellDistance('1,0', 512, 500, 100), 12, 'links van de cel'); n++;
+  assert.equal(cellDistance('-1,-1', 512, 3, 4), 5, 'schuin, met negatieve sleutel'); n++;
+  assert.equal(cellDistance('-1,-1', 512, 3, 4), 5, 'een tweede keer uit het geheugen'); n++;
   console.log(`tilecache_test (cellen): ${n} controles groen`);
 }

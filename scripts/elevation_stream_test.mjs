@@ -6,7 +6,9 @@ import './node3d.mjs';
 
 globalThis.requestAnimationFrame = (f) => setImmediate(f);
 const { GameMap } = await import('../game/js/mapdata.js');
-const { extendElevation, shrinkElevation, resolveElevWalls } = await import('../game/js/elevation.js');
+const { beginElevation, shrinkElevation, resolveElevWalls } = await import('../game/js/elevation.js');
+// een tegel in een keer: alle stappen achter elkaar, het aantal segmenten terug
+const extendElevation = (map, roads) => { const run = beginElevation(map, roads); run.finish(); return run.added; };
 
 let n = 0, fails = 0;
 const ok = (cond, name, info = '') => { n++; if (!cond) { fails++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
