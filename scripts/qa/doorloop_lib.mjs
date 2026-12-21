@@ -13,6 +13,7 @@ export const STANDAARD = {
   desyncM: 80, desyncS: 90, // wat een gast van de host ziet wijkt langer dan desyncS meer dan desyncM af van de echte plek van de host
   stapVerschilS: 180,  // twee spelers in dezelfde groep op een andere verhaalstap, langer dan dit
   cutsceneVensterS: 60, // een cutscene van de ene speler hoort binnen dit venster ook bij de anderen te beginnen
+  voortgangPerSpeler: false, // modus samen: elke speler heeft zijn eigen verhaal (#429); stap- en cutscene-vergelijking tussen spelers vervalt
   geldVerschil: 0.5, geldMin: 100,
   zwartTikken: 2, bevrorenTikken: 2, bevrorenDrempel: 0.004, bevrorenMinM: 12,
 };
@@ -88,7 +89,7 @@ export function analyseer(tijdlijn, instanties, opties = {}) {
       if (begin && eind.tijd - begin.tijd >= o.vastS) {
         const s = eind.tijd - begin.tijd;
         voeg({ ernst: s >= 2 * o.vastS ? 'hoog' : 'midden', soort: 'vastloper', instantie: naam, tijd: begin.tijd, duurS: Math.round(s), titel: `${naam} komt ${Math.round(s)} s niet vooruit bij ${begin.stap || '?'}${begin.missie ? ' (' + begin.missie + ')' : ''}`,
-          tekst: `Geen voortgang (zelfde stap, missie en plek, geen scène, gesprek of laadscherm) van ${tijdTekst(begin.tijd)} tot ${tijdTekst(eind.tijd)} op ${naam}. Plek ${JSON.stringify(begin.positie)}.` });
+          tekst: `Geen voortgang (zelfde stap, missie en plek, geen scène, gesprek of laadscherm) van ${tijdTekst(begin.tijd)} tot ${tijdTekst(eind.tijd)} op ${naam}. Plek ${JSON.stringify(begin.positie)}.${o.voortgangPerSpeler && meta[naam].rol !== 'host' && !(begin.blok || []).length ? ' Vermoedelijk een bot-artefact: de gast loopt in een rechte lijn naar de host en staat tegen een muur.' : ''}` });
       }
     };
     for (const t of tikken) {
@@ -148,7 +149,7 @@ export function analyseer(tijdlijn, instanties, opties = {}) {
     }
     sluit();
     // voortgang: dezelfde groep, een andere verhaalstap
-    if ((meta[naam].groep || 'samen') === 'samen' && (meta[host].groep || 'samen') === 'samen') {
+    if (!o.voortgangPerSpeler && (meta[naam].groep || 'samen') === 'samen' && (meta[host].groep || 'samen') === 'samen') {
       let r2 = [];
       const klaar = () => { if (r2.length >= 2 && r2[r2.length - 1].tijd - r2[0].tijd >= o.stapVerschilS) voeg({ ernst: 'midden', soort: 'desync-voortgang', instantie: naam, tijd: r2[0].tijd, titel: `${naam} zit op stap ${r2[0].gast} terwijl ${host} op ${r2[0].host} zit`, tekst: `Dezelfde groep, een andere verhaalstap van ${tijdTekst(r2[0].tijd)} tot ${tijdTekst(r2[r2.length - 1].tijd)}.` }); r2 = []; };
       for (const t of van(naam, 'tik')) {
@@ -169,7 +170,7 @@ export function analyseer(tijdlijn, instanties, opties = {}) {
 
   // 6. cutscenes: wie zag welke, en wie niet
   const scenes = rijen.filter((r) => r.soort === 'gebeurtenis' && r.kind === 'cutscene-begin' && r.instantie !== 'server');
-  const samenNamen = namen.filter((n) => n !== 'server' && (meta[n].groep || 'samen') === 'samen');
+  const samenNamen = o.voortgangPerSpeler ? [] : namen.filter((n) => n !== 'server' && (meta[n].groep || 'samen') === 'samen');
   const matrixScenes = [];
   for (const s of scenes) {
     let m = matrixScenes.find((x) => x.stap === s.stap && Math.abs(x.tijd - s.tijd) <= o.cutsceneVensterS);

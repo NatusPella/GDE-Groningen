@@ -66,6 +66,11 @@ t('cutscene-ontbreekt: gast2 zag de scène niet, en de matrix toont wie wel', ()
   assert.equal(a.matrix.cutscenes.length, 1);
   assert.deepEqual(Object.keys(a.matrix.cutscenes[0].per).sort(), ['gast', 'host']);
 });
+t('voortgangPerSpeler: geen stap- of cutscenevergelijking tussen spelers met een eigen verhaal (#1728)', () => {
+  const a = analyseer(bouwTijdlijn(inst), inst, { voortgangPerSpeler: true });
+  assert.equal(a.problemen.filter((p) => p.soort === 'cutscene-ontbreekt' || p.soort === 'desync-voortgang').length, 0);
+});
+
 t('een eigen groep telt niet mee voor de cutscene of de voortgang', () => {
   const eigen = inst.map((i) => (i.naam === 'gast2' ? { ...i, groep: 'eigen' } : i));
   const a = analyseer(bouwTijdlijn(eigen), eigen);

@@ -43,9 +43,9 @@ export const gewasVoor = (gewas, soort) => (GEWASSEN[gewas] && GEWASSEN[gewas].s
 
 // Eén machine hoort bij een of twee taken. huur: per keer werken; koop: eenmalig (daarna geen huur en een ruimere rij).
 export const MACHINES = {
-  ploeg: { naam: 'Ploeg', taken: ['ploegen'], huur: 15, koop: 300 },
-  zaaimachine: { naam: 'Zaai- en strooimachine', taken: ['zaaien', 'bemesten'], huur: 10, koop: 250 },
-  rooier: { naam: 'Rooier', taken: ['oogsten'], huur: 20, koop: 600 },
+  ploeg: { naam: 'Ploeg', taken: ['ploegen'], huur: 40, koop: 600 },
+  zaaimachine: { naam: 'Zaai- en strooimachine', taken: ['zaaien', 'bemesten'], huur: 16, koop: 500 },
+  rooier: { naam: 'Rooier', taken: ['oogsten'], huur: 60, koop: 900 },
 };
 export const MACHINE_IDS = Object.keys(MACHINES);
 export const machineVoor = (taak) => MACHINE_IDS.find((m) => MACHINES[m].taken.includes(taak)) || null;
@@ -288,12 +288,20 @@ export function volgendeTaak(b) {
   return (o.find((x) => x.verplicht) || o[0] || {}).taak || null;
 }
 
+// De huur per taak volgt de grootte van het perceel, net als de opbrengst en het werk (#1648): een groter veld is een langere huurbeurt.
+// ha mag worden meegegeven (de balanssim); anders uit het actieve perceel van het bedrijf.
+// Een iets steilere schaal dan de opbrengst: de huurbeurt van een groot veld is zwaarder dan de oogst alleen zou zeggen (balans in scripts/akker_balans_test.mjs).
+export const HUUR_SCHAAL = 1.2;
+export function huurFactor(b, ha = null) {
+  const h = ha != null ? ha : (b && b.bedrijf ? actiefPerceel(b.bedrijf).ha : HA_REF);
+  return Math.pow(clamp(h / HA_REF, 0.5, 4), HUUR_SCHAAL);
+}
 // Wat een taak nu kost: huur van de machine (niets als die van jou is of als je met je eigen trekker werkt: vrij), zaaigoed of mest.
-export function kosten(b, taak, gewas = actiefGewas(b), { vrij = false } = {}) {
+export function kosten(b, taak, gewas = actiefGewas(b), { vrij = false, ha = null } = {}) {
   const t = TAKEN[taak];
   if (!t) return { huur: 0, materiaal: 0, totaal: 0 };
   const m = machineVoor(taak);
-  const huur = !vrij && m && b.machines[m] !== 'eigen' ? MACHINES[m].huur : 0;
+  const huur = !vrij && m && b.machines[m] !== 'eigen' ? Math.round(MACHINES[m].huur * huurFactor(b, ha)) : 0;
   const materiaal = taak === 'zaaien' ? (GEWASSEN[gewas] ? GEWASSEN[gewas].zaaigoed : 0) : t.mest;
   return { huur, materiaal, totaal: huur + materiaal };
 }

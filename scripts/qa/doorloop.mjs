@@ -172,7 +172,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const mappen = fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(root, e.name));
     console.log(JSON.stringify(samenvatting(mappen, path.resolve(arg(a, 'uit', root)))));
   } else if (arg(a, 'run', '')) {
-    const r = verwerkRun(path.resolve(arg(a, 'run', '')), { uit: arg(a, 'uit', ''), geenVideo: a.includes('--geen-video'), comprimeer: a.includes('--comprimeer'), vastS: Number(arg(a, 'vast', STANDAARD.vastS)), beeldStap: Number(arg(a, 'beeld-stap', 1)) });
+    const r = verwerkRun(path.resolve(arg(a, 'run', '')), { uit: arg(a, 'uit', ''), geenVideo: a.includes('--geen-video'), comprimeer: a.includes('--comprimeer'), vastS: Number(arg(a, 'vast', STANDAARD.vastS)), opties: { voortgangPerSpeler: a.includes('--per-speler') || /(^|[\\/])run-samen-/.test(path.resolve(arg(a, 'run', ''))) }, beeldStap: Number(arg(a, 'beeld-stap', 1)) });
     console.log(`doorloop ${r.run}: ${r.instanties.join(', ')}; ${r.problemen.length} problemen (${r.hoog} hoog); ${r.issues} issues; ${path.join(r.uit, 'rapport.html')}`);
     process.exit(r.hoog ? 1 : 0);
   } else { console.error('gebruik: --run=<testbank-uitvoer> [--uit=<map>] of --samenvatting=<map met runs>'); process.exit(2); }
