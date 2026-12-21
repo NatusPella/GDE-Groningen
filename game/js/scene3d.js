@@ -1315,7 +1315,6 @@ function applyRenderSize() {
   slowNote(`schaal ${wantRatio.toFixed(2)} (buffer en postfx)`, trs); // perf 21-12: de 3d:render:pre-uitschieter van ca. 125 ms
 }
 
-
 // One shared animated ShaderMaterial for every water polygon (uTime updated
 // once per frame in update3D) instead of a flat MeshLambertMaterial per poly.
 let waterMaterial = null;
