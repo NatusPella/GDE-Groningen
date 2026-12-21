@@ -197,3 +197,90 @@ console.log('qualitygovernor_test: OK');
   assert.ok(upAt >= Q.UP_HOLD_MS - 50, `herstel pas na de rustige reeks (na ${upAt.toFixed(0)} ms)`);
 }
 console.log('qualitygovernor_test (60 fps): OK');
+
+// 21-12 (#1758, productieprotocol van Muse): getrimde pas, simulatie-lange frames, grote stap, vloertest, plafond, onthouden
+{
+  const feed = (g, n, f) => { let c = 0; for (let i = 0; i < n; i++) if (Q.governorFrame(g, f(i))) c++; return c; };
+  // getrimde pas: de langste 10% eruit
+  const arr = Array.from({ length: 60 }, (_, i) => (i % 10 === 9 ? 120 : 16));
+  assert.ok(Math.abs(Q.trimmedPace(arr) - 16) < 1e-9, 'getrimde pas laat de 10% haperingen weg');
+  assert.equal(Q.trimmedPace([16, 16, 16]), 0, 'te weinig frames: geen oordeel');
+  assert.ok(Q.trimmedPace(Array.from({ length: 60 }, () => 25)) === 25, 'gelijkmatige reeks: de pas is het gemiddelde');
+  // een hapering (1 op 40) zonder trage pas: geen stap (de pas blijft 16,5)
+  const a = Q.makeGovernor();
+  assert.equal(feed(a, 9000, (i) => (i % 40 === 39 ? 90 : 16.5)), 0, 'losse haperingen op een goede pas: stil');
+  assert.ok(Q.paceOf(a) <= 17, `pas blijft ${Q.paceOf(a).toFixed(1)}`);
+  // simulatie-lange frames tellen niet mee in de meting
+  const b = Q.makeGovernor();
+  feed(b, 200, () => 16.4);
+  let changed = 0;
+  for (let i = 0; i < 40; i++) { if (Q.governorFrame(b, 60, 58, NaN, 30)) changed++; feed(b, 20, () => 16.4); }
+  assert.equal(changed, 0, 'frames met een lange simulatie veranderen niets');
+  assert.ok(b.simSkips >= 20, 'ze worden geteld als overgeslagen: ' + b.simSkips);
+  // maar een blijvend lange simulatie blindeert de regelaar niet (hoogstens SIM_SKIP_MAX achter elkaar)
+  const c = Q.makeGovernor();
+  feed(c, 200, () => 16.4);
+  for (let i = 0; i < 200; i++) Q.governorFrame(c, 30, 28, NaN, 20);
+  assert.ok(c.level >= 1, 'chronisch trage simulatie: de regelaar grijpt toch in');
+  // grote stap onder 45 fps: drie knoppen in één keer
+  const d = Q.makeGovernor();
+  let maxJump = 0, prevLevel = 0;
+  for (let i = 0; i < 80; i++) { Q.governorFrame(d, 28); maxJump = Math.max(maxJump, d.level - prevLevel); prevLevel = d.level; }
+  assert.equal(maxJump, 3, `onder 45 fps een grote stap van drie (was ${maxJump})`);
+  // vloertest
+  assert.equal(Q.judgeFloorTest(0, 10), null);
+  const f1 = Q.judgeFloorTest(24, 16);
+  assert.ok(f1.pixels && f1.gain > 0.3, 'pixels kosten: de schaal helpt');
+  const f2 = Q.judgeFloorTest(24, 23.2);
+  assert.ok(!f2.pixels, 'pixels kosten niets: CPU-gebonden');
+  const e = Q.makeGovernor(); Object.assign(e, { deferScale: false });
+  Q.setFloorVerdict(e, f2);
+  feed(e, 400, () => 21);
+  assert.ok(e.level >= 2 && !e.applied.some((i) => Q.STEPS[i].knob === 'scale'), 'zonder pixelkosten gaat de renderschaal nooit omlaag');
+  const e2 = Q.makeGovernor(); Object.assign(e2, { deferScale: true });
+  Q.setFloorVerdict(e2, f2);
+  e2.applied = [];
+  assert.ok(!Q.settleScale(e2), 'settleScale doet niets zonder pixelkosten');
+  const e3 = Q.makeGovernor(); feed(e3, 20, () => 21);
+  assert.ok(e3.applied.some((i) => Q.STEPS[i].knob === 'scale'), 'uitgangspunt: zonder oordeel gaat de schaal wel omlaag');
+  Q.setFloorVerdict(e3, f2);
+  assert.ok(!e3.applied.some((i) => Q.STEPS[i].knob === 'scale'), 'het oordeel haalt de schaalstappen weg');
+  // plafond: een klim die terug moet sluit het plafond; daarna geen klim onder dat niveau
+  const h = Q.makeGovernor();
+  feed(h, 300, () => 22);              // omlaag
+  const low = h.level;
+  assert.ok(low >= 1);
+  let tt = 0, climbed = false;
+  for (let i = 0; i < 20000 && !climbed; i++) { if (Q.governorFrame(h, 16.4) && h.level < low) climbed = true; tt += 16.4; }
+  assert.ok(climbed, 'klim na een rustige reeks');
+  feed(h, 120, () => 22);              // direct terug omlaag: de klim mislukte
+  assert.ok(h.ceilLevel >= 1, 'plafond gesloten na de mislukte klim: ' + h.ceilLevel);
+  const levelAfter = h.ceilLevel;
+  let minSeen = 99;
+  for (let i = 0; i < 6000; i++) { Q.governorFrame(h, 16.0); minSeen = Math.min(minSeen, h.level); }
+  assert.ok(minSeen >= levelAfter, `geen klim onder het plafond zolang het dicht is (laagste ${minSeen}, plafond ${levelAfter})`);
+  h.now = Math.min(h.now, h.ceilUntil - 1);
+  let climbed3 = false;
+  h.now = h.ceilUntil + 1;             // het plafond gaat na CEIL_OPEN_MS weer open
+  h.goodSince = -1; h.lastDown = -1e9; h.lastUp = -1e9;
+  for (let i = 0; i < 400; i++) if (Q.governorFrame(h, 16.0) && h.level < levelAfter) climbed3 = true;
+  assert.ok(climbed3, 'plafond gaat na CEIL_OPEN_MS weer open');
+  // onthouden en inzaaien
+  const s = Q.makeGovernor(); feed(s, 400, () => 23); s.applied.push(Q.STEPS.length - 1); // een noodstap hoort niet mee
+  const st = Q.exportGovState(s);
+  assert.ok(st.steps.length && st.steps.every((i) => !Q.STEPS[i].emergency), 'export laat noodstappen weg');
+  const enc = Q.encodeGovState(st), back = Q.parseGovState(enc);
+  assert.deepEqual(back, st, 'codering: heen en terug');
+  assert.equal(Q.parseGovState('rommel'), null);
+  assert.equal(Q.parseGovState(''), null);
+  const n = Q.makeGovernor();
+  assert.ok(Q.seedGovernor(n, { steps: [6, 6, 99, -1, 1.5, Q.STEPS.length - 1, 7], ceil: 0, pixels: -1 }), 'inzaaien lukt');
+  assert.deepEqual(n.applied, [6, 7], 'dubbele, ongeldige en noodstappen vallen af');
+  assert.equal(n.knobs.bloom, 0, 'de knoppen volgen');
+  assert.ok(!Q.seedGovernor(Q.makeGovernor(), null));
+  const n2 = Q.makeGovernor(); Q.seedGovernor(n2, { steps: [0, 6], ceil: 0, pixels: 0 });
+  assert.deepEqual(n2.applied, [6], 'zonder pixelkosten geen schaalstap inzaaien');
+  const snap = Q.governorSnapshot(n2);
+  assert.equal(snap.pixels, false);
+}
+console.log('qualitygovernor_test (protocol Muse): OK');

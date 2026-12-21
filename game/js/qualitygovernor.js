@@ -20,6 +20,11 @@
 // With a GPU timer, a CPU-bound frame skips the steps that only help the GPU (render scale) and a GPU-bound frame takes them first.
 // Back up is slow: the last step is undone only after UP_HOLD_MS of good frames (EMA < EMA_LOW, tail < TAIL_OK) and at least
 // upWait after the last step down; a step up that has to be undone within FLAP_MS doubles upWait (up to UP_WAIT_MAX): no flapping.
+// Production protocol (Muse, #1758; docs/PERF-ANALYSE-21-12.md): the judgement also reads the trimmed pace (the mean of the window without its
+// slowest 10%, so a streaming hitch does not count as load), leaves out a frame in which the simulation alone ran long (simMs: nothing a
+// graphics step can fix), takes a big step at once under 45 fps, remembers a failed climb as a closed ceiling (no more climbing to the level that
+// had to be undone, for CEIL_OPEN_MS), and has a floor test (judgeFloorTest): if the lowest render scale buys nothing, pixels cost nothing and the
+// governor leaves the scale alone and goes for the CPU knobs. exportGovState/seedGovernor carry the end level over to the next start.
 // Paused under a loading screen and in cutscenes (setPaused); the windows start fresh afterwards.
 //
 // Samen spelen: local per player (every player's own frames and own picture); nothing goes over the net. The crowd knob thins only
@@ -36,6 +41,14 @@ export const DOWN_GAP_MS = 120;          // at least this long between two steps
 export const UP_HOLD_MS = 2500, UP_WAIT_MS = 4000, UP_WAIT_MAX = 64000, FLAP_MS = 12000;
 export const SCALE_MIN = 0.7;
 export const EMERGENCY_EMA = 40, EMERGENCY_TAIL = 50;
+// trimmed pace (#1758): PACE_N frames, the slowest PACE_TRIM share left out; under 45 fps (22.2 ms) the governor takes a big step (three at once)
+export const PACE_N = 60, PACE_TRIM = 0.1, BIG_STEP_MS = 1000 / 45, PACE_MIN = 24;
+// a frame whose simulation alone took SIM_LONG_MS and that is an outlier (1.5x the pace) is no measure of the graphics load; at most SIM_SKIP_MAX in a row
+export const SIM_LONG_MS = 14, SIM_SKIP_MAX = 8;
+// a climb that had to be undone within FLAP_MS closes the ceiling for CEIL_OPEN_MS
+export const CEIL_OPEN_MS = 180000;
+// floor test: the floor scale must lower the trimmed pace by this share, otherwise pixels cost nothing
+export const FLOOR_GAIN = 0.1;
 
 // The ladder, cheapest and least visible first. gpu/cpu: whether the step helps a GPU-bound or a CPU-bound frame.
 export const STEPS = [
@@ -70,6 +83,7 @@ export function makeGovernor() {
     applied: [], knobs: { ...BASE_KNOBS }, level: 0,
     lastDown: -1e9, lastUp: -1e9, goodSince: -1, upWait: UP_WAIT_MS, now: 0, paused: false,
     deferScale: false, emergency: false, changes: 0, downs: 0, ups: 0, bound: 'onbekend', guessed: true, prev: 0, proof: null, scaleBlockedUntil: 0, scaleBlockMs: SCALE_BLOCK_MS,
+    pace: new Float32Array(PACE_N), pi: 0, pn: 0, simSkips: 0, simRun: 0, floor: null, ceilLevel: 0, ceilUntil: 0,
   };
 }
 
@@ -88,17 +102,78 @@ function tailOf(g) {
   return b;
 }
 
+// Pure: the mean of the fastest (1 - trim) of the values (the slowest 10% out). `n` values of `arr` count; fewer than PACE_MIN: 0 (no verdict yet).
+export function trimmedPace(arr, n = arr.length, trim = PACE_TRIM) {
+  if (n < PACE_MIN) return 0;
+  const v = Array.prototype.slice.call(arr, 0, n).sort((a, b) => a - b);
+  const keep = Math.max(1, Math.floor(n * (1 - trim)));
+  let sum = 0;
+  for (let i = 0; i < keep; i++) sum += v[i];
+  return sum / keep;
+}
+export const paceOf = (g) => trimmedPace(g.pace, g.pn);
+
+// Pure: the floor test (title screen, where a resize hitch does not matter): the trimmed pace at the full scale against the one at the floor
+// scale. A gain under FLOOR_GAIN means pixels cost nothing: the frame is CPU-bound and the render scale is no knob for this machine.
+export function judgeFloorTest(paceFull, paceFloor, minGain = FLOOR_GAIN) {
+  if (!(paceFull > 0) || !(paceFloor > 0)) return null;
+  const gain = (paceFull - paceFloor) / paceFull;
+  return { gain: +gain.toFixed(3), pixels: gain >= minGain, full: +paceFull.toFixed(1), floor: +paceFloor.toFixed(1) };
+}
+export function setFloorVerdict(g, verdict) {
+  g.floor = verdict && typeof verdict === 'object' ? { gain: verdict.gain, pixels: !!verdict.pixels } : null;
+  if (g.floor && !g.floor.pixels) { // the scale steps that are down go back: they cost image and gain nothing
+    const had = g.applied.length;
+    g.applied = g.applied.filter((i) => STEPS[i].knob !== 'scale');
+    g.proof = null;
+    if (g.applied.length !== had) knobsFrom(g);
+  }
+  return g.floor;
+}
+
+// What the next start keeps (per GPU, see gfxprofile.js): the non-emergency steps that were down, the closed ceiling and the floor verdict.
+export function exportGovState(g) {
+  return { steps: g.applied.filter((i) => !STEPS[i].emergency), ceil: g.ceilLevel > 0 && g.now < g.ceilUntil ? g.ceilLevel : 0, pixels: g.floor ? (g.floor.pixels ? 1 : 0) : -1 };
+}
+// Seeds a fresh governor with a remembered state; invalid or emergency indices are dropped. Returns true when anything was taken over.
+export function seedGovernor(g, st) {
+  if (!st || !Array.isArray(st.steps)) return false;
+  const seen = new Set(), steps = [];
+  for (const i of st.steps) {
+    if (!Number.isInteger(i) || i < 0 || i >= STEPS.length || STEPS[i].emergency || seen.has(i)) continue;
+    seen.add(i); steps.push(i);
+  }
+  if (st.pixels === 0) { g.floor = { gain: 0, pixels: false }; }
+  else if (st.pixels === 1) g.floor = { gain: FLOOR_GAIN, pixels: true };
+  const ok = !(g.floor && !g.floor.pixels);
+  g.applied = steps.filter((i) => ok || STEPS[i].knob !== 'scale');
+  if (st.ceil > 0) { g.ceilLevel = Math.min(st.ceil, STEPS.length); g.ceilUntil = g.now + CEIL_OPEN_MS; }
+  knobsFrom(g);
+  return g.applied.length > 0 || !!g.floor;
+}
+// '<steps comma-separated>;c<ceil>;p<-1|0|1>' (what gfxGov in gde-settings holds behind the key); null for a bad string
+export function encodeGovState(st) { return `${st.steps.join(',')};c${st.ceil | 0};p${st.pixels}`; }
+export function parseGovState(str) {
+  const m = /^([0-9,]*);c(\d+);p(-1|0|1)$/.exec(typeof str === 'string' ? str : '');
+  return m ? { steps: m[1] ? m[1].split(',').map(Number) : [], ceil: Number(m[2]), pixels: Number(m[3]) } : null;
+}
+
 export function setPaused(g, on) {
   if (g.paused === !!on) return;
   g.paused = !!on;
-  if (!on) { g.ema = 0; g.hema = 0; g.n = 0; g.tn = 0; g.ti = 0; g.goodSince = -1; }
+  if (!on) { g.ema = 0; g.hema = 0; g.n = 0; g.tn = 0; g.ti = 0; g.pn = 0; g.pi = 0; g.simRun = 0; g.goodSince = -1; }
 }
 
-// One frame: ms (interval), cpuMs (main-thread work, optional), gpuMs (GPU timer, optional). Returns true when the knobs changed.
-export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
+// One frame: ms (interval), cpuMs (main-thread work, optional), gpuMs (GPU timer, optional), simMs (the simulation part of the main-thread
+// work, optional). Returns true when the knobs changed.
+export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN, simMs = NaN) {
   if (!(ms > 0)) return false;
   g.now += ms;
   if (g.paused) return false;
+  // a frame in which the simulation alone ran long and that stands out is no measure of the graphics load (a spawn burst, a mission step)
+  if (simMs >= SIM_LONG_MS && g.pn >= PACE_MIN && ms > 1.5 * Math.max(paceOf(g), TARGET_MS) && g.simRun < SIM_SKIP_MAX) { g.simRun++; g.simSkips++; g.prev = ms; return false; }
+  g.simRun = 0;
+  g.pace[g.pi] = ms; g.pi = (g.pi + 1) % PACE_N; if (g.pn < PACE_N) g.pn++;
   const clipped = Math.min(ms, 2 * TARGET_MS), hardClipped = Math.min(ms, 2 * HARD_MS);
   // the first frames of a window are a plain mean (one hitch as the very first frame does not start the EMA high)
   g.ema = g.n < 8 ? (g.ema * g.n + clipped) / (g.n + 1) : g.ema + EMA_ALPHA * (clipped - g.ema);
@@ -114,12 +189,14 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
   else if (cpuMs > 0) { g.bound = ms - cpuMs > Math.max(6, ms * 0.35) ? 'gpu' : 'cpu'; g.guessed = true; }
   if (g.proof && checkScaleProof(g)) return true;
   g.emergency = g.hema > EMERGENCY_EMA || tail > EMERGENCY_TAIL;
-  const over = g.ema > EMA_HIGH || tail > TAIL_HIGH;
+  const pace = paceOf(g);
+  const over = g.ema > EMA_HIGH || tail > TAIL_HIGH || pace > EMA_HIGH;
   if (over) {
     g.goodSince = -1;
     if (g.now - g.lastDown < DOWN_GAP_MS) return false;
-    // far over: two steps at once
-    const n = g.emergency ? 3 : g.ema > TARGET_MS * 1.5 ? 2 : 1;
+    // far over: two steps at once; under 45 fps on the trimmed pace (a steady slowness, not a hitch) a big step of three
+    const n = g.emergency || pace > BIG_STEP_MS ? 3 : g.ema > TARGET_MS * 1.5 ? 2 : 1;
+    const before = g.applied.length;
     let did = 0;
     for (let k = 0; k < n; k++) {
       const next = nextStep(g);
@@ -128,7 +205,11 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
       g.applied.push(next); did++;
     }
     if (!did) return false;
-    if (g.now - g.lastUp < FLAP_MS) g.upWait = Math.min(UP_WAIT_MAX, g.upWait * 2);
+    if (g.now - g.lastUp < FLAP_MS) {
+      g.upWait = Math.min(UP_WAIT_MAX, g.upWait * 2);
+      // the climb failed: the level it went back to is the ceiling (no climbing under it for CEIL_OPEN_MS)
+      g.ceilLevel = Math.max(g.ceilLevel, before + 1); g.ceilUntil = g.now + CEIL_OPEN_MS;
+    }
     g.lastDown = g.now; g.downs += did; g.changes++;
     // the tail held the slow frames of before the step: start it again, so one burst is not punished twice
     g.tn = 0; g.ti = 0;
@@ -138,7 +219,9 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
   const good = g.ema < EMA_LOW && tail < TAIL_OK;
   if (!good) { g.goodSince = -1; return false; }
   if (g.goodSince < 0) g.goodSince = g.now;
+  if (g.ceilLevel && g.now >= g.ceilUntil) g.ceilLevel = 0;
   if (!g.applied.length) { g.upWait = Math.max(UP_WAIT_MS, g.upWait * 0.999); return false; }
+  if (g.ceilLevel && g.applied.length <= g.ceilLevel) return false; // a closed ceiling
   if (g.now - g.goodSince < UP_HOLD_MS || g.now - g.lastDown < g.upWait || g.now - g.lastUp < UP_HOLD_MS) return false;
   g.applied.pop();
   g.lastUp = g.now; g.ups++; g.changes++; g.goodSince = g.now;
@@ -156,6 +239,7 @@ function nextStep(g) {
     for (let j = 0; j < i; j++) if (STEPS[j].knob === s.knob && !g.applied.includes(j)) { earlier = true; break; }
     if (earlier) continue;
     if (s.emergency && !g.emergency) continue;
+    if (s.knob === 'scale' && g.floor && !g.floor.pixels) continue; // the floor test said pixels cost nothing: the CPU knobs are the only ones that help
     if (s.knob === 'scale' && (g.deferScale || g.now < g.scaleBlockedUntil)) continue; // deferScale: the scale moves only in settleScale, at a calm moment
     if (g.proof && s.knob !== 'scale') return -1; // a scale step under proof: nothing else moves until it is judged
     if (g.bound === 'cpu' && !s.cpu) continue;
@@ -170,7 +254,7 @@ function nextStep(g) {
 // loading screen). With two or more other steps down and a frame that is not CPU-bound the scale goes one step down (the emergency
 // step only from five other steps); with no other step down it goes one step back up. Returns true when the knobs changed.
 export function settleScale(g) {
-  if (!g.deferScale) return false;
+  if (!g.deferScale || (g.floor && !g.floor.pixels)) return false;
   const scaleSteps = g.applied.filter((i) => STEPS[i].knob === 'scale');
   const other = g.applied.length - scaleSteps.length;
   if (other >= 2 && g.bound !== 'cpu') {
@@ -213,5 +297,5 @@ export function cpuLevelOf(k) {
 
 // for __scene3d.census() and the perf json (watch.quality)
 export function governorSnapshot(g) {
-  return { level: g.level, knobs: { ...g.knobs }, ema: +g.ema.toFixed(1), tail: +tailOf(g).toFixed(1), bound: g.bound, downs: g.downs, ups: g.ups, upWaitMs: Math.round(g.upWait), paused: g.paused, emergency: g.emergency };
+  return { level: g.level, knobs: { ...g.knobs }, ema: +g.ema.toFixed(1), tail: +tailOf(g).toFixed(1), pace: +paceOf(g).toFixed(1), simSkips: g.simSkips, ceil: g.ceilLevel, pixels: g.floor ? g.floor.pixels : null, bound: g.bound, downs: g.downs, ups: g.ups, upWaitMs: Math.round(g.upWait), paused: g.paused, emergency: g.emergency };
 }
