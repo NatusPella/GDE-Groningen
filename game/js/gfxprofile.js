@@ -267,17 +267,19 @@ export function presetFromSample(gpuTier, times, current) {
 // A new player gets the best preset that runs at 60 fps on this computer, without a question. The measurement runs on ULTRA (preset
 // 'hoog'): the frame interval at 60 Hz only shows how much is left over when the heaviest setting is drawn, so measuring the default
 // (Hoog) could never reach Ultra. The steps have a margin: Ultra needs a median under 17.5 ms (60 fps plus vsync jitter) AND a 90th
-// percentile under 22 ms (not too many dropped frames); each lighter preset takes over where the one above misses. The GPU's own tier
+// percentile under 25 ms (the 1% low, not too many dropped frames); each lighter preset takes over where the one above misses. The GPU's own tier
 // caps the pick (a basic iGPU that happened to draw a quiet frame does not get Ultra).
 export const AUTO_GFX_VERSION = 1;
-export const AUTO_GFX = { ultraMedianMs: 17.5, ultraP90Ms: 22, hoogMedianMs: 22, middelMedianMs: 30, minFrames: 10 };
+// 21-12 (ADR 0095, stabiel 60 fps): the pick follows the 1% low (the 99th percentile of the frame time) next to the median: a machine that is
+// fast on average but stutters (p99 over 25 ms = a 1% low under 40 fps) does not get Ultra, one over 35 ms does not get Hoog.
+export const AUTO_GFX = { ultraMedianMs: 17.5, ultraLow1Ms: 25, hoogMedianMs: 22, hoogLow1Ms: 35, middelMedianMs: 30, minFrames: 10 };
 // Pure: frame intervals (ms) measured on Ultra -> the preset to use; null without a measurement (fewer than minFrames frames).
 export function autoPresetFromSample(gpuTier, times, p = AUTO_GFX) {
   const v = Array.isArray(times) ? times.filter((x) => Number.isFinite(x) && x > 0) : [];
   if (v.length < p.minFrames) return v.length ? 'laag' : null; // a visible machine too slow for ten frames gets the lightest preset
   const s = [...v].sort((a, b) => a - b);
-  const median = s[s.length >> 1], p90 = s[Math.min(s.length - 1, Math.floor(s.length * 0.9))];
-  const measured = median <= p.ultraMedianMs && p90 <= p.ultraP90Ms ? 'hoog' : median <= p.hoogMedianMs ? 'vlot' : median <= p.middelMedianMs ? 'middel' : 'laag';
+  const median = s[s.length >> 1], low1 = s[Math.min(s.length - 1, Math.ceil(s.length * 0.99) - 1)];
+  const measured = median <= p.ultraMedianMs && low1 <= p.ultraLow1Ms ? 'hoog' : median <= p.hoogMedianMs && low1 <= p.hoogLow1Ms ? 'vlot' : median <= p.middelMedianMs ? 'middel' : 'laag';
   let pick = lower(gpuTier || 'hoog', measured);
   // a weak GPU that still renders Ultra smoothly here only drops to Midden, not further
   if (measured === 'hoog' && pick === 'laag') pick = 'middel';

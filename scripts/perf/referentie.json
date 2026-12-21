@@ -51,6 +51,7 @@
     "onzekerheid": { "cpu": 0.15, "gpu": 0.2 }
   },
   "norm": {
+    "doel60": { "p50Ms": 16.8, "p99Ms": 20, "besluit": "Eigenaar 21-12 (ADR 0095): het doel is stabiel 60 fps op het referentieprofiel (p50 <= 16,8 ms, 1%-low p99 <= 20 ms). Pass/fail in het rapport naast de harde grens; de harde grens hieronder (30 fps, 100 ms, geen dip onder 20 fps) blijft staan." },
     "fpsMin": 30,
     "frameMs": 33.3,
     "meetmargeMs": 0.5,

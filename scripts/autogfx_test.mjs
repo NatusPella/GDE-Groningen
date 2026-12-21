@@ -19,8 +19,11 @@ eq(autoPresetFromSample('hoog', frames(40)), 'laag', '25 fps op Ultra: Laag');
 // marge: een mediaan op 60 fps met te veel gemiste beelden (p90 boven 22 ms) is geen Ultra
 const schokkerig = [...frames(16.7, 80), ...frames(33.4, 20)];
 eq(autoPresetFromSample('hoog', schokkerig), 'vlot', 'Ultra met 20% gemiste beelden: Hoog');
-const enkeleHik = [...frames(16.7, 95), ...frames(80, 5)];
-eq(autoPresetFromSample('hoog', enkeleHik), 'hoog', 'een paar haperingen (streaming) kosten Ultra niet');
+const enkeleHik = [...frames(16.7, 99), ...frames(80, 1)];
+eq(autoPresetFromSample('hoog', enkeleHik), 'hoog', 'één haperen op honderd beelden (streaming) kost Ultra niet');
+// 21-12: de keuze volgt de 1%-low, niet alleen de mediaan: 3% haperingen van 80 ms op een snelle mediaan geeft geen Ultra en geen Hoog
+const driePct = [...frames(16.7, 97), ...frames(80, 3)];
+eq(autoPresetFromSample('hoog', driePct), 'middel', 'snelle mediaan maar 1%-low onder 30 fps: Midden');
 // de videokaart begrenst
 eq(autoPresetFromSample('middel', frames(16.7)), 'middel', 'basis-iGPU die toevallig soepel tekent: hoogstens Midden');
 eq(autoPresetFromSample('laag', frames(16.7)), 'middel', 'zwakke gpu maar soepel: één stap, Midden');

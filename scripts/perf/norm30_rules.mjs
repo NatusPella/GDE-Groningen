@@ -1,4 +1,4 @@
-// The 30-fps norm (ADR 0079): pure rules, so scripts/perf/norm30_test.mjs can test them and scripts/perf/norm30.mjs (the runner of the
+// The performance norm (ADR 0079: the hard floor of 30 fps; ADR 0095: the goal of a stable 60 fps, a report outcome): pure rules, so scripts/perf/norm30_test.mjs can test them and scripts/perf/norm30.mjs (the runner of the
 // gate's perf phase) applies them to saved perf runs (scripts/perf/run.mjs with PERF_FRAMES=1).
 //
 // Owner's decision 19-12-2026: a stable 30 fps on an average Steam Hardware Survey pc, measured on the build machine and extrapolated;
@@ -52,6 +52,7 @@ export function validateConfig(cfg) {
   if (!isObj(n)) e.push('norm ontbreekt');
   else {
     if (n.fpsMin !== 30 || n.frameMs !== 33.3) e.push('norm: fpsMin 30 en frameMs 33,3 liggen vast (besluit eigenaar 19-12); herijken alleen met een nieuw besluit');
+    if (!n.doel60 || !(n.doel60.p99Ms <= 20) || !(n.doel60.p50Ms <= 16.8)) e.push('norm: doel60 (stabiel 60 fps, ADR 0095) vraagt p50Ms <= 16,8 en p99Ms <= 20; de harde grenzen eronder blijven staan');
     if (!(n.p99Ms <= n.frameMs)) e.push('norm: p99Ms mag niet boven frameMs');
     if (!(n.meetmargeMs >= 0 && n.meetmargeMs <= 1)) e.push('norm: meetmargeMs tussen 0 en 1 ms');
     if (!(n.ruisFactor >= 1 && n.ruisFactor <= 1.25)) e.push('norm: ruisFactor tussen 1 en 1,25');
@@ -114,7 +115,18 @@ export function normLimits(norm) {
     freezeMs: norm.vastloperMs,
     hitchesPerMin: norm.hitchesPerMin,
     ...freezeLimits(norm),
+    ...doel60Limits(norm),
   };
+}
+
+/**
+ * The goal 'stable 60 fps' (ADR 0095, owner decision 21-12; the hard limits above stay): on the measured and the extrapolated frames of the
+ * reference profile the median is at most p50Ms (16.7 plus a margin) and the 1% low (p99) at most p99Ms (20 ms = 50 fps, one dropped vsync
+ * line plus noise). It is a pass/fail outcome in the report, next to the blocking norm and the 'no freeze' outcome; it never lowers them.
+ */
+export function doel60Limits(norm) {
+  const d = (norm && norm.doel60) || {};
+  return { d60P50Ms: d.p50Ms ?? 16.8, d60P99Ms: d.p99Ms ?? 20 };
 }
 
 /**
@@ -124,6 +136,17 @@ export function normLimits(norm) {
 export function freezeLimits(norm) {
   const g = (norm && norm.geenFreeze) || {};
   return { gfFreezeMs: g.vastloperMs ?? 100, gfP999Ms: g.p999Ms ?? 50, gfDipMs: g.dipMs ?? 50, gfDipRun: g.dipReeks ?? 3 };
+}
+
+/** The 'stable 60 fps' outcome of one route (pass/fail, report). m/x: frameVerdictStats of measured and extrapolated frames. */
+export function judgeDoel60({ measured: m, extrapolated: x }, limits) {
+  const reasons = [];
+  for (const [tag, st] of [['gemeten', m], ['geëxtrapoleerd', x]]) {
+    if (!st) continue;
+    if (st.p50 > limits.d60P50Ms) reasons.push(`${tag}: p50 ${r1(st.p50)} ms > ${limits.d60P50Ms} ms`);
+    if (st.p99 > limits.d60P99Ms) reasons.push(`${tag}: 1%-low (p99) ${r1(st.p99)} ms > ${limits.d60P99Ms} ms`);
+  }
+  return { status: reasons.length ? STATUS.RED : STATUS.GREEN, reasons };
 }
 
 /** One frame on the profile: never faster than measured, at least the (scaled) work and the scaled GPU time. */
@@ -211,8 +234,9 @@ export function judgeRoute(route, factors, norm) {
     if (st.unexplainedNoise) reasons.push(`${tag}: ${st.unexplainedNoise} frame(s) > ${limits.noiseMs} ms zonder bekende bron`);
   }
   const freeze = judgeFreeze({ measured: m, extrapolated: x }, limits);
+  const doel60 = judgeDoel60({ measured: m, extrapolated: x }, limits);
   const unknownGpu = gpuKnown === 0 && gpuFallback === null && factors.gpuFactor > 1;
-  return { status: reasons.length ? STATUS.RED : unknownGpu ? STATUS.INCOMPLETE : STATUS.GREEN, reasons: unknownGpu && !reasons.length ? ['GPU-deel niet te extrapoleren (geen GPU-tijd gemeten)'] : reasons, warnings, minutes: r2(minutes), frames: meas.length, measured: m, extrapolated: x, freeze };
+  return { status: reasons.length ? STATUS.RED : unknownGpu ? STATUS.INCOMPLETE : STATUS.GREEN, reasons: unknownGpu && !reasons.length ? ['GPU-deel niet te extrapoleren (geen GPU-tijd gemeten)'] : reasons, warnings, minutes: r2(minutes), frames: meas.length, measured: m, extrapolated: x, freeze, doel60 };
 }
 
 /** The 'no freeze' outcome of one route (pass/fail, apart from the 30-fps norm). m/x: frameVerdictStats of measured and extrapolated frames. */
@@ -253,11 +277,14 @@ export function judgeProfile(routes, factors, cfg) {
   const fz = Object.entries(rows).filter(([, r]) => r.freeze);
   const freezeReasons = fz.flatMap(([n, r]) => r.freeze.reasons.map((q) => `${n}: ${q}`));
   const freeze = { status: freezeReasons.length ? STATUS.RED : fz.length ? STATUS.GREEN : STATUS.INCOMPLETE, reasons: freezeReasons, routes: fz.map(([n]) => n) };
+  const dz = Object.entries(rows).filter(([n, r]) => r.doel60 && !info.has(n));
+  const doel60Reasons = dz.flatMap(([n, r]) => r.doel60.reasons.map((q) => `${n}: ${q}`));
+  const doel60 = { status: doel60Reasons.length ? STATUS.RED : dz.length ? STATUS.GREEN : STATUS.INCOMPLETE, reasons: doel60Reasons, routes: dz.map(([n]) => n) };
   const incomplete = missing.length > 0 || counting.some(([, r]) => r.status === STATUS.INCOMPLETE);
   const status = reasons.length ? STATUS.RED : incomplete ? STATUS.INCOMPLETE : STATUS.GREEN;
   if (missing.length) reasons.push(`route(s) niet gemeten: ${missing.join(', ')}`);
   for (const [n, r] of counting) if (r.status === STATUS.INCOMPLETE) reasons.push(`${n}: ${r.reasons.join('; ')}`);
-  return { profile: factors.profile, role: factors.role, factors, status, reasons, freeze, minutes: r2(minutes), slowMeasured: slowM, slowExtrapolated: slowX, ratePerMin: { measured: rateM === null ? null : r2(rateM), extrapolated: rateX === null ? null : r2(rateX) }, routes: rows };
+  return { profile: factors.profile, role: factors.role, factors, status, reasons, freeze, doel60, minutes: r2(minutes), slowMeasured: slowM, slowExtrapolated: slowX, ratePerMin: { measured: rateM === null ? null : r2(rateM), extrapolated: rateX === null ? null : r2(rateX) }, routes: rows };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -401,13 +428,14 @@ const f1 = (v) => (v === null || v === undefined ? '-' : Number(v).toFixed(1).re
 
 /** Markdown report (Dutch). */
 export function reportMarkdown(rep) {
-  const L = ['# 30-fps-norm (ADR 0079): rapport', ''];
+  const L = ['# Prestatienorm (ADR 0079 harde grens, ADR 0095 doel 60 fps): rapport', ''];
   L.push(`- Uitslag: **${rep.verdict.status.toUpperCase()}** (exit ${rep.verdict.exit})`);
   if (rep.stand) L.push(`- Gemeten stand: ${rep.stand}${rep.floors ? ` (kijkafstanden ${rep.floors.ok ? 'gehaald' : 'NIET gehaald'}: zicht ${rep.floors.distances.zichtM} m, detail ${rep.floors.distances.gebouwDetailM} m, bomen ${rep.floors.distances.bomenM} m)` : ''}`);
   for (const q of rep.verdict.reasons) L.push(`- ${q}`);
   L.push('');
   for (const p of rep.profiles) {
-    if (p.freeze) L.push(`- Geen freeze (${p.profile}, aparte uitkomst naast de 30-fps-norm): **${p.freeze.status.toUpperCase()}**${p.freeze.reasons.length ? ': ' + p.freeze.reasons.join('; ') : ''}`);
+    if (p.doel60) L.push(`- Stabiel 60 fps (${p.profile}, doel van ADR 0095, rapport): **${p.doel60.status.toUpperCase()}**${p.doel60.reasons.length ? ': ' + p.doel60.reasons.join('; ') : ''}`);
+    if (p.freeze) L.push(`- Geen freeze (${p.profile}, aparte uitkomst naast de harde norm): **${p.freeze.status.toUpperCase()}**${p.freeze.reasons.length ? ': ' + p.freeze.reasons.join('; ') : ''}`);
   }
   L.push('');
   for (const p of rep.profiles) {

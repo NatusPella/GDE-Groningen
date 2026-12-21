@@ -1,4 +1,4 @@
-// 30-fps-norm (ADR 0079): extrapolatie, oordeel, config, kijkafstanden, pop-in en het meetplan van de gate.  node scripts/norm30_test.mjs
+// Prestatienorm (ADR 0079: harde grens 30 fps en geen freeze; ADR 0095: doel stabiel 60 fps): extrapolatie, oordeel, config, kijkafstanden, pop-in en het meetplan van de gate.  node scripts/norm30_test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -145,7 +145,7 @@ ok(overallVerdict({ profiles: [gp], popin: null, floors: fl }).status === STATUS
 ok(overallVerdict({ profiles: [], popin: gpop, floors: fl }).exit === 3, 'zonder referentieprofiel: onvolledig (exit 3)');
 ok(overallVerdict({ profiles: [gp], popin: gpop, floors: meetsFloors(candidateSettings(cfg, 'laag'), F) }).status === STATUS.RED, 'een stand onder de kijkafstand is rood');
 const md = reportMarkdown({ verdict: v, stand: 'vlot', floors: fl, profiles: [gp], popin: gpop, standaard: chooseDefaultStand(cfg, { hoog: 'rood', vlot: 'groen' }) });
-ok(/30-fps-norm/.test(md) && /CPU-throttle 1.32x/.test(md) && /Standaardstand/.test(md), 'het rapport', md.slice(0, 300));
+ok(/Prestatienorm/.test(md) && /Stabiel 60 fps/.test(md) && /CPU-throttle 1.32x/.test(md) && /Standaardstand/.test(md), 'het rapport', md.slice(0, 300));
 
 // --- het meetplan (dry-run) en de gate ---
 const pl = plan(cfg, { stand: 'vlot', profiles: ['referentie', 'zwak'] });
@@ -174,6 +174,24 @@ r = judgeRoute({ series: series(2700, { extra: Object.fromEntries([...Array(6).k
 ok(r.freeze.status === STATUS.RED && r.freeze.reasons.some((q) => /p99\.9/.test(q)), 'zes losse frames van 70 ms: p99.9 boven 50', r.freeze);
 p = judgeProfile(routesOf(twoMin({}), twoMin(), { frames: 1, gpuAvg: 6, series: series(2700, { extra: { 1500: [150] } }) }), ref, cfg);
 ok(p.freeze.status === STATUS.RED && p.freeze.reasons.some((q) => /^a7:/.test(q)), 'profiel: freeze op a7 wordt gemeld', p.freeze);
+
+// --- doel stabiel 60 fps (ADR 0095): pass/fail in het rapport, de harde grenzen blijven staan ---
+{
+  const L = normLimits(cfg.norm);
+  ok(L.d60P50Ms === 16.8 && L.d60P99Ms === 20, 'doel 60: p50 16,8 en p99 20 ms', L);
+  r = judgeRoute(twoMin(), ref, cfg.norm);
+  ok(r.doel60 && r.doel60.status === STATUS.GREEN, 'schone 60 fps-route haalt het doel', r.doel60);
+  const dt30 = judgeRoute(twoMin({ dt: 33.3 }), ref, cfg.norm);
+  ok(dt30.status === STATUS.GREEN && dt30.freeze.status === STATUS.GREEN && dt30.doel60.status === STATUS.RED, 'constant 30 fps: harde grens groen, doel 60 rood', dt30.doel60);
+  const hik = judgeRoute(twoMin({ extra: Object.fromEntries([...Array(40).keys()].map((i) => [100 + i * 30, [24]])) }), ref, cfg.norm);
+  ok(hik.doel60.status === STATUS.RED && hik.doel60.reasons.some((q) => /1%-low/.test(q)), 'te veel frames boven 20 ms: 1%-low rood', hik.doel60);
+  p = judgeProfile(routesOf(twoMin()), ref, cfg);
+  ok(p.doel60.status === STATUS.GREEN && p.doel60.routes.length === 4, 'profiel: doel groen over vier routes', p.doel60);
+  p = judgeProfile(routesOf(twoMin({ dt: 33.3 })), ref, cfg);
+  ok(p.doel60.status === STATUS.RED, 'profiel: doel rood op ring', p.doel60);
+  { const c = clone(cfg); c.norm.doel60.p99Ms = 30; ok(!validateConfig(c).ok, 'het doel mag niet verruimd worden voorbij 20 ms'); }
+  { const c = clone(cfg); delete c.norm.doel60; ok(!validateConfig(c).ok, 'doel60 ontbreekt: ongeldig'); }
+}
 
 if (fails) { console.log(`${fails} fout(en)`); process.exit(1); }
 console.log('norm30_test: alles groen');
