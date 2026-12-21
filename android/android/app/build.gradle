@@ -11,6 +11,24 @@ if (versionFile.exists()) {
 def appVersionName = appVersion.getProperty('versionName', '0.0.0-dev')
 def appVersionCode = appVersion.getProperty('versionCode', '1').toInteger()
 
+// Vaste release-sleutel (#1610, besluit eigenaar 21-12): de sleutelgegevens komen
+// nooit uit de repo, maar uit de omgeving (CI-secrets) of uit android/keystore.properties
+// (gitignored, alleen lokaal bij de eigenaar). Ontbreken ze, dan bouwt release ongetekend
+// en weigert android/scripts/build.mjs --release te starten; debug en benchmark werken altijd.
+def sleutelProps = new Properties()
+def sleutelFile = file('../../keystore.properties')
+if (sleutelFile.exists()) {
+    sleutelFile.withInputStream { sleutelProps.load(it) }
+}
+def sleutelWaarde = { String envNaam, String propNaam ->
+    System.getenv(envNaam) ?: sleutelProps.getProperty(propNaam)
+}
+def releaseStoreFile = sleutelWaarde('GDE_ANDROID_KEYSTORE', 'storeFile')
+def releaseStorePassword = sleutelWaarde('GDE_ANDROID_KEYSTORE_PASSWORD', 'storePassword')
+def releaseKeyAlias = sleutelWaarde('GDE_ANDROID_KEY_ALIAS', 'keyAlias')
+def releaseKeyPassword = sleutelWaarde('GDE_ANDROID_KEY_PASSWORD', 'keyPassword')
+def heeftReleaseSleutel = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace = "nl.natuspella.gde.groningen"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -31,10 +49,36 @@ android {
     androidResources {
         noCompress += ['webm', 'pack', 'mp3', 'wav', 'gdp', 'glb', 'png', 'woff2', 'bin']
     }
+    signingConfigs {
+        if (heeftReleaseSleutel) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 aan met de optimize-variant (het kale proguard-android.txt bevat
+            // -dontoptimize). shrinkResources blijft bewust uit: Capacitor verwijst
+            // resources bij naam vanuit JS/config, die ziet de shrinker niet (#1602).
+            minifyEnabled true
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (heeftReleaseSleutel) {
+                signingConfig signingConfigs.release
+            }
+        }
+        // Meetvariant (#1644): release-flags zonder debuggable-overhead, met
+        // <profileable> via src/benchmark/AndroidManifest.xml en debug-handtekening
+        // zodat hij lokaal installeert. Alleen voor meten, nooit voor spelers.
+        benchmark {
+            initWith release
+            debuggable false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
         }
     }
 }
