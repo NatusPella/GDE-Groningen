@@ -35,7 +35,7 @@ import { top5000For, top5000Depth, buildTop5000, registerTop5000, top5000Quality
 // (party walls) get none, so terraces show their fronts and gables instead.
 
 import { LEVEL_HEIGHT } from './worldscale.js';
-import { gootPlan, pijpKant, erkerPlan } from './gevelextras.js';
+import { gootPlan, pijpKant, erkerPlan, wederopbouwPlan, isKopgevel, kolomPlekken } from './gevelextras.js';
 const TOWER_HEIGHT = 95;
 const HOUSEBOAT_MAX_DEPTH = 4.2, HOUSEBOAT_MIN_DEPTH = 2.6;
 // Houseboats are built from y=0 like any building, then the whole group is
@@ -1325,7 +1325,10 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   const maxWindows = Math.min(MAX_WINDOWS_BIG, Math.max(MAX_WINDOWS, Math.ceil(wanted * 1.05)));
   const glassHall = !hist && !top && !industrial && !houseboat && (archetype === 'generic' || archetype === 'retail') && ringArea(b.pts || []) > GLASS_FACADE_AREA;
   const doorWide = archetype === 'apartments' || archetype === 'retail';
+  // wederopbouwflat (gevelextras.js, #1504): blinde kopgevels, kolommen, balustrades en een donkere dakrand; alleen met de stand aan
+  const wo = wederopbouwPlan({ era, archetype, hist: !!hist, floorCount, longest: open.reduce((m, e) => Math.max(m, e.len), 0) });
   for (const e of open) {
+    if (isKopgevel(wo, e.len, e === mainEdge)) continue;
     const glassWall = glassHall && e.len >= GLASS_FACADE_EDGE;
     const bayW = glassWall ? 3.6 : style.bay;
     const n = Math.max(1, Math.floor((e.len - 0.4) / bayW));
@@ -1407,6 +1410,16 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
         if (f === 1 && e === shopEdge && shopTop > floorH - 0.12) continue;
         wallBox(B, e, 0, e.len, f * floorH - 0.08, f * floorH + 0.06, 0, 0.04, shade(wallHex, brick ? 1.35 : 0.88), G_DETAIL, FACE_FRONT | FACE_TOP | FACE_BOTTOM);
       }
+    }
+  }
+
+  if (wo) {
+    for (const e of open) {
+      if (e === shopEdge) continue;
+      const kop = isKopgevel(wo, e.len, e === mainEdge), topY = floorCount * floorH;
+      if (!kop) for (let f = 1; f < floorCount; f++) wallBox(B, e, 0.6, e.len - 0.6, f * floorH + 0.05, f * floorH + 0.05 + wo.balustradeH, 0, wo.balustradeOut, wo.balustradeColor, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
+      for (const c of kolomPlekken(wo, e.len)) wallBox(B, e, c - wo.kolomW / 2, c + wo.kolomW / 2, 0, topY, 0, wo.kolomOut, shade(wallHex, 0.8), G_DETAIL, FACE_FRONT | FACE_SIDES);
+      wallBox(B, e, 0, e.len, topY - wo.dakrandH, topY, 0, wo.dakrandOut, wo.dakrandColor, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_BOTTOM);
     }
   }
 

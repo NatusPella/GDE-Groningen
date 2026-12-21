@@ -2,7 +2,7 @@
 //   node scripts/gevelextras_test.mjs
 import './node3d.mjs';
 import assert from 'node:assert/strict';
-import { gootPlan, pijpKant, erkerPlan } from '../game/js/gevelextras.js';
+import { gootPlan, pijpKant, erkerPlan, wederopbouwPlan, isKopgevel, kolomPlekken, zetWederopbouwGevel, WEDEROPBOUW } from '../game/js/gevelextras.js';
 const { buildBuildingMesh } = await import('../game/js/models3d_buildings.js');
 let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.stack || e.message).split('\n').slice(0, 3).join('\n  ')); } };
@@ -43,6 +43,34 @@ t('de generator: oudere woningen krijgen soms een erker en de drie periodes hebb
   assert.equal(jong.erker, undefined, 'een nieuwbouwwoning krijgt geen erker');
   const a = mk(1200, 1200, 10, 12, { year: 1930 }), c = mk(1200, 1200, 10, 12, { year: 1930 });
   assert.equal(tris(buildBuildingMesh(a)), tris(buildBuildingMesh(c)), 'zelfde pand, zelfde geometrie');
+});
+t('wederopbouwflat: plan alleen met de stand aan, voor era 3 flats vanaf drie lagen; kolommen verdeeld, kopgevels blind', () => {
+  const basis = { era: 3, archetype: 'apartments', floorCount: 4, longest: 40 };
+  zetWederopbouwGevel(false);
+  assert.equal(wederopbouwPlan(basis), null, 'standaard uit: beeldneutraal');
+  zetWederopbouwGevel(true);
+  const p = wederopbouwPlan(basis);
+  assert.ok(p && p.balustradeColor === WEDEROPBOUW.balustradeColor);
+  for (const alt of [{ era: 2 }, { era: 4 }, { archetype: 'house' }, { floorCount: 2 }, { hist: true }, { longest: 6 }]) assert.equal(wederopbouwPlan({ ...basis, ...alt }), null, JSON.stringify(alt));
+  const ks = kolomPlekken(p, 40);
+  assert.equal(ks.length, 3); assert.ok(ks.every((c, i) => c > 1 && c < 39 && (i === 0 || c > ks[i - 1])));
+  assert.deepEqual(kolomPlekken(p, 8), [], 'een korte gevel krijgt geen kolom');
+  assert.ok(isKopgevel(p, 10, false)); assert.ok(!isKopgevel(p, 10, true)); assert.ok(!isKopgevel(p, 30, false)); assert.ok(!isKopgevel(null, 10, false));
+  zetWederopbouwGevel(false);
+});
+t('wederopbouwflat in de generator: met de stand andere geometrie dan zonder (blinde koppen weg, balustrades erbij), zonder de stand gelijk, alles eindig', () => {
+  const flat = (year = 1958) => mk(300, 300, 36, 12, { year, type: 'apartments', h: 14 });
+  zetWederopbouwGevel(false);
+  const uit = tris(buildBuildingMesh(flat()));
+  zetWederopbouwGevel(true);
+  const g = buildBuildingMesh(flat());
+  const aan = tris(g);
+  const nieuw = tris(buildBuildingMesh(flat(2005)));
+  zetWederopbouwGevel(false);
+  assert.ok(aan !== uit, `aan ${aan} uit ${uit}`);
+  g.traverse((o) => { if (o.geometry && o.geometry.attributes.position) for (const v of o.geometry.attributes.position.array) assert.ok(Number.isFinite(v)); });
+  assert.equal(tris(buildBuildingMesh(flat())), uit, 'weer uit: dezelfde geometrie als eerst');
+  assert.equal(nieuw, tris(buildBuildingMesh(flat(2005))), 'nieuwbouw verandert niet met de stand');
 });
 console.log(`gevelextras_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

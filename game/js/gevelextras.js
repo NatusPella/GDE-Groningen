@@ -38,3 +38,36 @@ export function erkerPlan({ era = 0, archetype = 'house', hist = false, n = 1, d
   if (hw < w / 2 + 0.2) return null;
   return { bay, hw, uit: 0.55 };
 }
+
+// --- wederopbouwflats (#1504, #1353; stijl van de jaren 1945-69, eigen uitwerking) --------------------------------------------
+// Een flat uit de wederopbouw (era 3) heeft een rustige, herhaalde gevel: trappenhuiskolommen die het hele pand omhoog lopen, witte
+// balkonbalustrades per verdieping, een donkere dakrand en blinde kopgevels. Het plan is data; models3d_buildings.js tekent het.
+// Beeldneutraal tot een beeldcheck (#1761): zonder de stand (zetWederopbouwGevel(true) of globalThis.__gevelWederopbouw) tekent de
+// generator niets extra.
+export const WEDEROPBOUW = {
+  balustradeColor: 0xf2f1ec, balustradeH: 0.95, balustradeOut: 0.28,
+  kolomEvery: 14, kolomW: 0.5, kolomOut: 0.1,
+  dakrandColor: 0x2f3235, dakrandH: 0.4, dakrandOut: 0.12,
+  kopRatio: 0.6,   // een gevel korter dan dit deel van de langste gevel is een kopgevel: blind
+  minFloors: 3,
+};
+let wederopbouwStand = false;
+export function zetWederopbouwGevel(aan) { wederopbouwStand = !!aan; }
+export function wederopbouwGevelAan() { return wederopbouwStand || (typeof globalThis !== 'undefined' && globalThis.__gevelWederopbouw === true); }
+
+// Het plan voor een flat; null als het pand er niet voor in aanmerking komt. longest: de langste open gevel (m).
+export function wederopbouwPlan({ era = 0, archetype = 'house', floorCount = 1, hist = false, longest = 0 } = {}) {
+  if (!wederopbouwGevelAan()) return null;
+  if (era !== 3 || archetype !== 'apartments' || hist || floorCount < WEDEROPBOUW.minFloors || longest < 10) return null;
+  return { ...WEDEROPBOUW, longest };
+}
+// Een kopgevel: korter dan kopRatio van de langste gevel en niet de gevel met de voordeur.
+export const isKopgevel = (plan, len, isMain) => !!plan && !isMain && len < plan.longest * plan.kopRatio;
+// De plekken (m langs de gevel) van de trappenhuiskolommen: gelijk verdeeld, nooit in de hoeken. Korte gevels krijgen er geen.
+export function kolomPlekken(plan, len) {
+  if (!plan || len < plan.kolomEvery * 0.8) return [];
+  const n = Math.max(1, Math.round(len / plan.kolomEvery));
+  const out = [];
+  for (let i = 0; i < n; i++) out.push((len * (i + 0.5)) / n);
+  return out;
+}
