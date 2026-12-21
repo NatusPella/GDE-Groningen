@@ -55,9 +55,10 @@ Elk bord staat rechts van het verkeer dat het leest, 0,6 m van de rand van de ri
 | doodlopend | L8 bij een woonstraat zonder aansluiting aan het eind |
 | overweg | J10 (slagbomen); buiten de kom 240 m ervoor, met aftelbakens 3-2-1 op 240/160/80 m; het Andreaskruis staat al bij de overweg (railway/overwegen) |
 | verkeerslichten | J32 150 m voor een kruising met lichten buiten de kom (limiet 70 of hoger) |
+| fietspad | G11 3 m na het begin van een vrijliggend fietspad (80 m of langer) bij een weg met limiet 60 of meer; rechts van de fietser, 2,2 m onderrand; op de provinciekaart 343 borden |
 | bebouwde kom | H1/H2 (plaatsnaambord en einde kom): blauw met witte letters, `placesigns.js` |
 
-Nog niet: G11/G13 (fietspad: de wereld kent het fietspad als weg, maar het begin ervan is nog niet afgeleid), E-parkeren buiten de bestaande parkeerborden in `streetclutter.js`, bushalte (L-bord; het bestaande haltebord blijft), en het herhalen van A1 na elke kruising op 80-wegen buiten de kom.
+Nog niet: G13 (onverplicht fietspad; de kaart kent het verschil niet), E-parkeren buiten de bestaande parkeerborden in `streetclutter.js`, bushalte (L-bord; het bestaande haltebord blijft), en het herhalen van A1 na elke kruising op 80-wegen buiten de kom.
 
 ## Interface met de wereldbouw (infra, branch v077-g-echt)
 

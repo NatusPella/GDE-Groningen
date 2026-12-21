@@ -251,6 +251,26 @@ export function* roadSignsForMapSteps(map) {
       push('J32', { x: p.x + p.uy * off, y: p.y - p.ux * off, a: Math.atan2(p.uy, p.ux) }, a.road, a, 'lichten');
     }
   }
+  // 9. fietspad: G11 (verplicht fietspad) 3 m na het begin van een vrijliggend fietspad dat bij een weg met een limiet van 60 of meer begint
+  //    (een fietspad in de kom langs een 50-weg krijgt geen bord: daar is het fietspad de norm); alleen paden van 80 m of langer
+  yield;
+  let ci = 0;
+  for (const r of gridItems(map.roadGrid)) {
+    if (++ci % 200 === 0 && due()) { yield; sT = performance.now(); }
+    if (r.cat !== 'cycle' || r.type !== 'cycleway' || r.pts.length < 2 || roadLength(r) < 80 || r.bridge || r.tunnel) continue;
+    for (const atStart of [true, false]) {
+      const e = atStart ? r.pts[0] : r.pts[r.pts.length - 1], n = atStart ? r.pts[1] : r.pts[r.pts.length - 2];
+      const host = map.roadsNear(e[0], e[1], 5).find((o) => CAR.has(o.cat) && !NO_SIGN_TYPES.has(o.type) && !/motorway|trunk/.test(o.type) && legalLimitKmh(o, e[0], e[1], false) >= 60);
+      if (!host) continue;
+      const dl = Math.hypot(n[0] - e[0], n[1] - e[1]);
+      if (dl < 3) continue;
+      const ux = (n[0] - e[0]) / dl, uy = (n[1] - e[1]) / dl; // de rijrichting van de fietser het pad in
+      const off = (r.width || 2) / 2 + LATERAL;
+      const before = list.length;
+      push('G11', { x: e[0] + ux * 3 - uy * off, y: e[1] + uy * 3 + ux * off, a: Math.atan2(-uy, -ux) }, r, { ux, uy, node: e }, 'fietspad');
+      if (list.length > before) list[list.length - 1].clear = 2.2; // fietsers rijden onder het bord door
+    }
+  }
   store.set(map, { ver, list });
   return list;
 }
