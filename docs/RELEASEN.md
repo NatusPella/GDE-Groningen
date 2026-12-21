@@ -114,6 +114,10 @@ De workflows hebben twee technische sloten (owner-guard en `environment: release
 
 Zonder stap 1 blijft de owner-guard het enige slot; zonder 2 en 3 kan een push-collaborator nog steeds lokaal een release maken of een asset vervangen. Dat is de eigenaarsbeslissing uit #558, geen technische vraag meer.
 
+## Geluid in de desktop-app (#1644)
+
+`desktop/release.sh` en de desktop-workflows zetten `GDE_AUDIO_OPUS=1`: de stage zet in de gestagede kopie elk geluidsbestand om naar Opus (Ogg-houder, zelfde naam), de bronbestanden in `game/audio` blijven zoals ze zijn (`scripts/lib/opusstep.mjs`). Zonder ffmpeg met libopus slaat de stage dit over met een melding en is de download groter. De webversie en de APK houden mp3.
+
 ## Wat er in Actions gebouwd wordt
 
 | Build | Workflow | Runner | Uitvoer |

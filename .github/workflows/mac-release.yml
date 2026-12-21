@@ -107,6 +107,8 @@ jobs:
         working-directory: desktop
         env:
           GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
+          # #1644: geluid in de stage naar Opus; staat er geen ffmpeg op de runner, dan slaat de stage dit over met een melding
+          GDE_AUDIO_OPUS: '1'
         run: |
           npm run stage
           npx electron-builder --mac --universal --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"

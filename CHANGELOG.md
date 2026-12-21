@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- De download van de desktop-app wordt kleiner: het geluid gaat bij het bouwen naar een zuiniger formaat (#1644)
 - In de Android-app is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)
 - In de browser en op de telefoon staat onder Instellingen, Beeld een schakelaar Volledig scherm; op de iPhone helpt het beginscherm (#1610)
 - Thuis onthoudt je keuze: kies je de hoeve of het museum als thuis, dan blijft dat zo na opslaan en laden; een oude opslag leest als de flat (#1372)

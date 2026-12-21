@@ -13,6 +13,7 @@ import { withModulePreload, reachableFromMain } from '../web/preload.mjs';
 import { loadEsbuild, minifyMode, minifyFiles, bundleRequested } from '../scripts/lib/esbuildstep.mjs';
 import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
 import { assertStageOut } from '../scripts/lib/stageout.mjs';
+import { opusDieet } from '../scripts/lib/opusstep.mjs';
 import { loadLock, lockProblem, serializeLock, sha256, LOCK_FILE } from '../scripts/lib/vendorlock.mjs';
 
 // Zet game/wasm/gde-kernels.wasm in de stage. Bron: de gebouwde .wasm van deze checkout (scripts/wasm_build.mjs); de stage bouwt hem als hij
@@ -376,6 +377,8 @@ async function main() {
   const audio = checkAudio(OUT);
   if (!audio.ok) throw new Error('the stage is missing audio:\n' + formatProblems(audio.problems));
   console.log(`audio files present (${audio.files})`);
+  // #1644: het geluid van de desktop-app kleiner, alleen in deze kopie (zonder ffmpeg overgeslagen met een melding)
+  if (process.env.GDE_AUDIO_OPUS === '1' && !RELATIVE) await opusDieet(path.join(OUT, 'audio'));
 
   // 6. nothing may still come from the internet at load time (#593: a failure, not a warning)
   const offline = checkOffline(OUT);
