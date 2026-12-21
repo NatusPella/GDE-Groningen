@@ -282,7 +282,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (window.__hitch) window.__hitch.reset();
   if (window.__hitchlog) window.__hitchlog.clear(); // #1534: de haperingenlog per route
   // PERF_HITCH_MS: leg elk beeld vanaf zoveel ms vast (gap of werk) met de zwaarste onderdelen, niet alleen de 40 laatste haperingen
-  const hitchAll = []; if (window.__hitchlog && window.__perfHitchMs) window.__hitchlog.configure({ threshold: window.__perfHitchMs, onEntry: (e) => { if (hitchAll.length < 20000) hitchAll.push({ gap: e.gap, cpu: e.cpu, top: e.top, programs: e.programs }); } });
+  const hitchAll = []; if (window.__hitchlog && window.__perfHitchMs) window.__hitchlog.configure({ threshold: window.__perfHitchMs, onEntry: (e) => { if (hitchAll.length < 20000) hitchAll.push({ gap: e.gap, cpu: e.cpu, top: e.top, programs: e.programs, recent: (e.recent || []).filter((r) => r.ms >= 15 && r.ago < 1.5) }); } });
   if (window.__workerStats) window.__workerStats.reset();
   if (window.__frameBudget) window.__frameBudget.reset(); // ADR 0075
   if ((window.__perfProfile || '').split(',').includes(name)) console.log('[profile] ' + Math.min(DURR - 2000, 15000));

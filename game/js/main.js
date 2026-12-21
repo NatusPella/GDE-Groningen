@@ -1887,7 +1887,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     probe.mark('peds');
     // #1534: het blok 'wildlife' bevat veel losse systemen; elk stuk van 25 ms of meer komt als eigen regel in de haperingenlog
     let lapT = performance.now();
-    const lap = (naam) => { const t = performance.now(); if (t - lapT >= 25) hitchlog.note('leven: ' + naam, t - lapT); lapT = t; };
+    const lap = (naam) => { const t = performance.now(); if (t - lapT >= 15) hitchlog.note('leven: ' + naam, t - lapT); lapT = t; };
     frameGuard.run('updateWildlife', updateWildlife, dt, world);
     lap('dieren');
     takeAnimalHits(world, damagePlayer);   // a wolf bite on this device's player (provinceanimals.js; a guest queues its own in coopextra3d.js)
@@ -1929,6 +1929,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateFlavour(dt, world);
       frameGuard.run('updateAtc', updateAtc, dt, world);
     } else updateMissions(dt, world);
+    lap('missies en plekken');
     frameGuard.run('updateStory', updateStory, dt, world);
     frameGuard.run('softlock', updateSoftlock, dt, world); // P28 (B5): eigen tik, los van updateStory
     updateGoal(dt, world);
@@ -1936,6 +1937,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateContextHints(dt, world);
     updateRadioHint(dt, world); // de hint voor het radiowiel (30-11)
     tickActivityKinds(dt, world, 'late');
+    lap('verhaal en hints');
     frameGuard.run('updateWeather', updateWeather, dt, world);
     updateWorldEvents(dt, world);
     frameGuard.run('updateStreetEvents', updateStreetEvents, dt, world); // straatgebeurtenissen (#1316): alleen de host, een gast ziet ze via snapshot en rekwisieten
@@ -1943,10 +1945,12 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateMuggings(dt, world);
     updateRoadRage(dt, world);
     updateClearZones(dt, world);
+    lap('weer en gebeurtenissen');
     updateInteriorIsolation(dt, world); // de wereld blijft buiten de binnenruimten (voetgangers, verkeer, props; de vaste lagen snijden zichzelf weg)
     updateDayNight(dt, world);
     boerderijTijd(world); // de gewassen groeien in speltijd (#415)
     try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); updatePets(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
+    lap('bezit');
     frameGuard.run('parcelambience', updateParcelAmbience, world, dt); // landelijkheid op niet-gekochte percelen (#1438)
     frameGuard.run('arenacrowd', updateArenaCrowd, world, dt); // het publiek van de Euroborg: alleen in de buurt actief, plafond per kwaliteit
     updateCalendar(dt, world);
@@ -1959,6 +1963,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateAchievementTracker(dt, world);
     updateRadio(dt, world);
     updateRadioVehicle(world); // de zender van het voertuig bij het instappen, de wereldradio bij het uitstappen (#988)
+    lap('kalender en leven');
     probe.mark('systems');
   }
 
