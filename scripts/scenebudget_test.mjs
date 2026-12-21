@@ -91,6 +91,8 @@ console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehoude
   const goed = sceneCensus(sc);
   ok(goed.kinds.building.groups === 20 && goed.kinds.building.meshes === 40 && goed.walk === 61, 'sceneCensus telt groepen, meshes en wandeling', JSON.stringify(goed));
   ok(checkSceneCensus({ ...goed, held: goed.groups }, limits).length === 0, 'een kleine scène in rust is binnen de grenzen');
+  ok(checkSceneCensus({}, limits).length === 3 && checkSceneCensus(null, limits).length === 1, 'ontbrekende tellingen worden afgekeurd');
+  ok(checkSceneCensus({ ...goed, walk: NaN }, limits).some((s) => s.includes('walk')), 'een ongeldige wandeling wordt afgekeurd');
   const zwaar = { ...goed, meshes: limits.totaal.meshes + 1, walk: limits.totaal.walk + 1, held: 0 };
   ok(checkSceneCensus(zwaar, limits).length === 3, 'te veel meshes, wandeling en geen vastgehouden groepen: drie afkeuringen', checkSceneCensus(zwaar, limits).join('; '));
   const dik = { ...goed, held: goed.groups, kinds: { building: { groups: 1, nodes: 99, meshes: 99, walk: 99, held: 0 } } };

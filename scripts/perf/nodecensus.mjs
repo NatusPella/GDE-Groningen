@@ -21,7 +21,11 @@ export { sceneCensus } from '../../game/js/scene3d/census3d.js';
 // Keurt een telling (de uitvoer van __scene3d.census()) tegen scenebudget_limits.json. Geeft een lijst afwijkingen (leeg = goed).
 export function checkSceneCensus(c, limits) {
   const bad = [];
-  for (const k of ['meshes', 'nodes', 'walk']) if (c[k] > limits.totaal[k]) bad.push(`totaal ${k} ${c[k]} > ${limits.totaal[k]}`);
+  if (!c || typeof c !== 'object') return ['scene-telling ontbreekt'];
+  for (const k of ['meshes', 'nodes', 'walk']) {
+    if (!Number.isFinite(c[k]) || c[k] < 0) bad.push(`totaal ${k} ontbreekt of is ongeldig`);
+    else if (c[k] > limits.totaal[k]) bad.push(`totaal ${k} ${c[k]} > ${limits.totaal[k]}`);
+  }
   for (const [kind, lim] of Object.entries(limits.perSoort || {})) {
     const t = c.kinds && c.kinds[kind];
     if (t && t.groups && t.nodes / t.groups > lim.maxGroepKnopen) bad.push(`${kind}: gemiddeld ${(t.nodes / t.groups).toFixed(1)} knopen per groep > ${lim.maxGroepKnopen}`);
