@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Prestaties (#1594): de gecompileerde spelcode wordt vanaf de eerste start bewaard in plaats van pas na een paar starten, zodat het laden bij een volgende start sneller is.
 - Prestaties: verre gebouwen krijgen op Midden en Laag een eenvoudigere belichting, wat de videokaart ontlast (vooral op een ingebouwde kaart of de Steam Deck); op Hoog en Ultra blijft het beeld gelijk (#1759).
 - Prestaties: de kwaliteitsregelaar oordeelt op het tempo zonder de traagste 10% beelden, laat beelden met een lange simulatie buiten de meting, zet bij minder dan 45 fps drie stappen tegelijk en klimt na een mislukte klim een tijdje niet meer terug naar dat niveau (#1758). Bij de eerste start meet het spel of een lagere renderschaal iets oplevert; zo niet, dan laat de regelaar de schaal met rust. Het eindniveau wordt per grafische kaart onthouden, zodat een volgende start niet opnieuw stap voor stap zakt. De galm van kamers en hallen kost niets meer zolang je buiten staat. Samen spelen: lokaal per speler, er gaat niets over het net.
 - Samen spelen: de boerderijbaan (loonwerk met de trekker) start nu elke speler, ook een gast bij het erf van een ander (B13, besluit eigenaar 21-12). De oogst blijft van de eigenaar van het erf, de werker krijgt loon per strook en zijn eigen Landbouw-punten. Samen-spelen-regel: het erf blijft van wie het bezit; de starter is de gast, de ander doet mee met de J/N-vraag.
