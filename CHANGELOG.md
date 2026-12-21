@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Stemmen eindigen niet meer op ruis: na het laatste woord stond in een deel van de spraakclips nog een tiende seconde sissende ruisvloer die abrupt wegviel. Die staart is in 658 clips weggeknipt met een korte uitdoving; de clips zijn iets korter en de gesproken tekst is niet veranderd. Clips die later opnieuw zijn ingesproken zijn niet aangeraakt. Samen spelen: niets te doen, de clips zijn lokaal per speler.
 
 ## [0.71.2] - 2026-12-21
 
