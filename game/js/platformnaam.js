@@ -2,7 +2,7 @@
 // Alleen grove families (besturingssysteem en browser), geen volledige user-agent; het rapport blijft lokaal tot de speler het zelf kopieert.
 // Pure functie (win is window of een nep): scripts/platformnaam_test.mjs.
 // #1610 (audit2-platforms 13): in de Android-app is Samen spelen niet aangeboden; de knop is grijs en zegt waarom.
-export const ANDROID_SAMEN_UITLEG = 'Samen spelen werkt nog niet in de Android-app. Speel samen op de computer of in de browser.';
+export const ANDROID_SAMEN_UITLEG = 'Samen spelen werkt nog niet in deze app. Speel samen op de computer of in de browser.';
 export const isAndroidApp = (win) => !!(win && (win.gdeAndroid || win.Capacitor));
 
 export function platformNaam(win) {

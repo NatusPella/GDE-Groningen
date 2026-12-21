@@ -2947,6 +2947,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "schermvullend",
+   "reden": "#1610: volledig scherm in de browser: alleen het eigen venster van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
    "glob": "treeplacement",
    "reden": "0.77 #1460: bouw-only (scripts/lib/buildonly.mjs): de plaatsingsregels en de AHN-kronen van de groenhaak van de wereldbouwer; deterministisch uit de positie, dus elke speler laadt dezelfde bomen uit dezelfde tegels, er gaat niets over het net en de host heeft geen aparte rol (docs/BOMEN-REALISME.md)."
   },

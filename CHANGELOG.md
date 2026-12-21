@@ -9,8 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 - De download van de desktop-app wordt kleiner: het geluid gaat bij het bouwen naar een zuiniger formaat (#1644)
-- In de Android-app is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)
-- In de browser en op de telefoon staat onder Instellingen, Beeld een schakelaar Volledig scherm; op de iPhone helpt het beginscherm (#1610)
+- In de app voor telefoon en tablet is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)
+- In de browser en op de telefoon staat onder Instellingen, Beeld een schakelaar Volledig scherm; waar dat niet kan helpt het spel op het beginscherm zetten (#1610)
 - Thuis onthoudt je keuze: kies je de hoeve of het museum als thuis, dan blijft dat zo na opslaan en laden; een oude opslag leest als de flat (#1372)
 - Instellingen: je kunt zelf aanzetten dat een openbare sessie in de lijst één woord toont over wat jullie doen, zoals Verhaal of Samen op pad (standaard uit, zonder namen en plekken) (#1565)
 - Straten in wijken en dorpen (#1353): klimplanten tegen de gevel, een bankje naast de voordeur en stalen afvalcontainers bij flats en bedrijven. Alles staat buiten de rijbaan en de containers zijn vast; de planten en bankjes loop je zo voorbij.
