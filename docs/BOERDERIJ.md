@@ -37,7 +37,7 @@ kopen: dan geen huur en een ruimere rij) en het kasboek.
 Een speldag is 24 minuten (`DAY_LENGTH_S`) en een speluur is een minuut: aardappelen zijn na 1,25 speldag rijp, bieten na twee, graan na
 1,7 en gras na 0,8. De opbrengst is `kgBasis` keer de
 kwaliteit van het ploegen (0,6 tot 1), het zaaien (0,5 tot 1) en het bemesten (+20%), keer de oogstfractie van de rijen; de prijs krijgt de kwaliteit
-van de afleverrit. Machines: ploeg €15 huur of €300 koop, zaai- en strooimachine €10 of €250, rooier €20 of €600. Een volledige ronde levert ongeveer
+van de afleverrit. Machines: ploeg €40 huur of €600 koop, zaai- en strooimachine €16 of €500, rooier €60 of €900 (de huur volgt de maat van het perceel, `huurFactor`; een eigen machine verdient zich terug in 3 tot 6 actieve uren, #1648). Een volledige ronde levert ongeveer
 €300 tot €350 winst op voor tien minuten werk: dat is in de buurt van een bijbaan (`boerderij_test.mjs` bewaakt de verhouding). De verkoop loopt
 via `loopbaanVerdien` met de loonfactor van Landbouw (tot +30%) en het vak krijgt punten per taak.
 

@@ -133,7 +133,7 @@ afleveren.
 `leverVracht` verkoopt daartegen. Elk perceel heeft een eigen teeltplan (`b.plan`); oude opslag
 met alleen `keuze` migreert naar het actieve perceel. Een speldag is 24 minuten (`game/js/daynight.js:15`). Groei telt in
 speluren uit `world.clock` (`game/js/boerderijlive.js:74`). Machines huur je per keer of koop je
-(`:34`); een ronde levert ongeveer €300 tot €350 winst op, en de verkoop loopt via
+(`:34`; ploeg €40 of €600, zaaimachine €16 of €500, rooier €60 of €900, huur schaalt met de perceelmaat via `huurFactor`, #1648); een ronde levert ongeveer €300 tot €350 winst op, en de verkoop loopt via
 `loopbaanVerdien`. Opslag `gde-boerderij-v1` (`storagekeys.js:81`). Samen spelen: een gast werkt op
 zijn eigen akker als lokale minigame (`game/js/boerderijgast.js:1`), zijn gewas en contracten lopen
 met de hostklok mee, maar leveren doet hij in zijn eigen spel. Leveringscontracten

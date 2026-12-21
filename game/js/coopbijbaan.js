@@ -69,7 +69,7 @@ export const BIJBAAN_REGELS = {
   taxinacht: { rol: 'passagier', hulp: 'Stap met {E} in de nachttaxi en rijd mee. Elke rit levert jou ook het volle loon op.', positie: false, actie: false },
   fietssoep: { rol: 'tweede koerier', hulp: 'Pak een fiets en bezorg mee: wie het eerst bij de deur staat, geeft de soep af.', positie: true, actie: false },
   // kwaliteitsronde 0.70, S4b (#1481): de rest van de rijdende en sjouwende banen.
-  // gastStart: false = alleen wie het spel opende start deze baan (alleen de boerderij: het loonwerk is van het erf van wie het spel opende; de bussen zijn sinds #1565
+  // gastStart: false = alleen wie het spel opende start deze baan (geen baan meer: ook de boerderij start elke speler sinds besluit eigenaar 21-12, B13; de bussen zijn sinds #1565
   // voor elke speler te starten, een gast kiest ze bij het bord of de halte); een gast doet mee als de ander begint. alleenBijHulp: een rol te voet die met E iets oppakt, claimt E alleen als de
   // baan zegt dat er nu iets te doen is (view().help), zodat E in de rit gewoon instappen blijft.
   // betaaltZelf: de baan geeft bij complete() zelf mee wie loon krijgt (coopSlots: wie echt aan boord zat); het rondeloon gaat één keer
@@ -77,7 +77,7 @@ export const BIJBAAN_REGELS = {
   // G17 (#1460): lijn 3 heeft nu ook een taak voor de gast: bij een halte helpt hij de reizigers instappen (sidejob_bus.js helperActie).
   bus: { rol: 'hulpje', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Bij een halte help je met {E} de reizigers instappen: de bus is sneller weg en er komt een fooi bij. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: true, betaaltZelf: true },
   lijn: { rol: 'hulpje', hulp: 'Stap in de streekbus voordat hij vertrekt: jij doet de deuren met {O} en de kaartjes met {E}. Per halte en per rit krijg je het volle loon.', positie: false, actie: false, betaaltZelf: true },
-  boerderij: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Op de akker stel je met {E} de machine bij (een ruimere rij), bij het laden laad je met {E} mee. Je krijgt loonwerk per ronde.', positie: false, actie: true, gastStart: false },
+  boerderij: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Op de akker stel je met {E} de machine bij (een ruimere rij), bij het laden laad je met {E} mee. Je krijgt loonwerk per ronde.', positie: false, actie: true },
   suikerbieten: { rol: 'bijrijder', hulp: 'Rijd mee in de bietentruck. Bij de hoop laad je met {E} mee: de kar is twee keer zo snel vol en er gaat een zeil over de bieten.', positie: false, actie: true },
   museumbus: { rol: 'rondleider', hulp: 'Rijd mee in de museumbus. Bij een stop vertel je met {E} over de bus: de foto is sneller klaar en de conservator geeft een fooi.', positie: false, actie: true },
   verhuizing: { rol: 'tweede sjouwer', hulp: 'Sjouw mee: pak met {E} iets bij de oude deur en loop ermee naar het busje; bij het nieuwe adres pak je met {E} iets uit het busje en loop je naar de deur. Onderweg rijd je mee.', positie: true, actie: true, alleenBijHulp: true },

@@ -148,7 +148,8 @@ t('de berichten: onzin geeft null, een doel wordt begrensd en gezuiverd', () => 
   assert.equal(B.leesBijbaan(null), null); assert.equal(B.leesBijbaan({ k: 'bijbaan', f: 'rare' }), null); assert.equal(B.leesBijbaan({ k: 'bijbaan', f: 'uit', id: 5 }), null);
   const d = B.leesBijbaan({ k: 'bijbaan', f: 'doel', id: 'taxi', label: 'A<b>' + 'x'.repeat(200), m: [1, NaN], g: ['Goed', 'Desc'], t: -5, c: 'javascript:' });
   assert.equal(d.marker, null, 'een marker met rommel verdwijnt'); assert.ok(d.label.length <= 60 && !d.label.includes('<')); assert.equal(d.timeLeft, 0); assert.equal(d.color, '#ff9a3c');
-  assert.equal(B.leesGast({ k: 'bijbaangast', a: 'start', id: 'boerderij' }), null, 'een gast kan alleen een gedeelde baan vragen (de boerderij is zijn eigen land)');
+  assert.deepEqual(B.leesGast({ k: 'bijbaangast', a: 'start', id: 'boerderij' }), { a: 'start', id: 'boerderij', halte: null }, 'een gast mag ook de boerderijbaan vragen (B13)');
+  assert.equal(B.leesGast({ k: 'bijbaangast', a: 'start', id: 'proefbaan' }), null, 'een baan zonder regel nooit');
   assert.deepEqual(B.leesGast({ k: 'bijbaangast', a: 'start', id: 'taxi' }), { a: 'start', id: 'taxi', halte: null });
   assert.equal(B.leesGast({ k: 'bijbaangast', a: 'weg' }), null);
 });
@@ -269,11 +270,11 @@ t('een gast kiest bij een halte een busdienst: het verzoek draagt lijn en richti
   assert.equal(lopers.ctx() && lopers.ctx().owner, 1, 'de dienst is van de gast');
   lopers.eind('ok');
 });
-t('S4b: de nieuwe regels hebben een rol en een hulp; de E-banen noemen {E}; alleen de boerderij start alleen de opener (bus en lijn start elke speler)', () => {
+t('S4b: de nieuwe regels hebben een rol en een hulp; de E-banen noemen {E}; ook de boerderij start elke speler (B13, besluit 21-12)', () => {
   for (const id of ['boerderij', 'suikerbieten', 'museumbus', 'verhuizing', 'zeeschipwad', 'zeeschipeems', 'studiestaat', 'energielabel', 'bernard']) {
     assert.equal(B.BIJBAAN_REGELS[id].actie, true, id); assert.ok(B.BIJBAAN_REGELS[id].hulp.includes('{E}'), id);
   }
-  assert.equal(B.gastMagStarten('boerderij'), false); for (const id of ['bus', 'lijn']) assert.equal(B.gastMagStarten(id), true, id);
+  for (const id of ['boerderij', 'bus', 'lijn']) assert.equal(B.gastMagStarten(id), true, id);
   for (const id of ['taxi', 'verhuizing', 'vismarktkoerier', 'museumbus']) assert.equal(B.gastMagStarten(id), true, id);
   assert.equal(B.gastMagStarten('proefbaan'), false, 'zonder regel nooit');
   assert.equal(B.BIJBAAN_REGELS.verhuizing.alleenBijHulp, true, 'de tweede sjouwer houdt E vrij om in te stappen');

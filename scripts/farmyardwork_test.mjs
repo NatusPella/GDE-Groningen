@@ -38,8 +38,8 @@ t('de oogst blijft van de eigenaar, de werker krijgt loon als nieuw geld en zijn
   assert.deepEqual(rowPayout({ ownerSlot: 0, workerSlot: 2 }), { harvestTo: 0, wageTo: 2, wageFromOwner: false, pointsTo: 2 });
   assert.equal(rowPayout({ ownerSlot: 1, workerSlot: 1 }).wageTo, null, 'op je eigen erf geen loon van jezelf');
 });
-t('de boerderijbaan blijft voor een gast niet zelf te starten (de trekker staat in de wereld van de eigenaar); meedoen kan wel', () => {
-  assert.equal(gastMagStarten('boerderij'), false);
+t('de boerderijbaan mag een gast zelf starten (B13, besluit eigenaar 21-12); de oogst blijft van de eigenaar van het erf', () => {
+  assert.equal(gastMagStarten('boerderij'), true);
   assert.equal(BIJBAAN_REGELS.boerderij.actie, true);
 });
 t('coopbijbaan geeft bij het erf de eigen route in plaats van alleen "start wie het spel opende"', () => {
