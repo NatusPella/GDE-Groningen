@@ -130,6 +130,7 @@ export function lookFromAppearance(a, partIds) {
     capVolume: volHas('hoed'),
     wear: a.noWear ? null : cop ? ['basislaag', 'kledingvolume', 'politiepet', 'politieuniform'] : extras.length ? extras : null, kit, wearParams: cop ? { basislaag: wearParams.basislaag, kledingvolume: wearParams.kledingvolume } : wearParams,
     shoes: a.shoes ?? null,   // schoenkleur uit de kleding (clothing.js outfitToLook), op het voetdeel
+    hairStyle: hairStyle || null,
     tail: TAIL_KINDS.has(hairStyle) ? hairStyle : null, cap: CAPS.has(hat) ? hat : null, capColor: hat === 'tammo' ? (a.cap ?? L.capColor ?? 0xc8621e) : (L.hatColor ?? L.capColor ?? 0x2b2f36),
     old: L.age === 'old', child: L.age === 'child', scale: null, body: a.body || null, mood, face: faceScale, warm: !!a.character,   // de leads (Tammo, Tessa) kijken open en vriendelijk: groter oog, hogere brauwen
   };
