@@ -659,7 +659,7 @@ function mutuaFides(B, b, ring, srcEdges) {
     LM.ebox(B, e, e.len / 2, 0, e.len, 0.45, 0.06, stone, g.PLAIN, 0);
     if (e.len > 9) {
       LM.ebox(B, e, e.len * 0.5, 0, 1.6, 2.8, 0.08, frame, g.METAL, 0.02);
-      LM.ebox(B, e, e.len * 0.5, 0.1, 1.3, 2.6, 0.05, 0x2c2a28, g.PLAIN, 0.06);
+      LM.ebox(B, e, e.len * 0.5, 0.1, 1.3, 2.6, 0.05, 0x2c2a28, g.PLAIN, 0.09); // #917: de deurvulling 30 mm voor het kozijn (tot 0,10)
       // an old gevelsteen re-used beside it
       LM.ebox(B, e, e.len * 0.5 + 1.5, 2.2, 0.6, 0.6, 0.05, stone, g.PLAIN, 0.02);
     }
@@ -674,7 +674,7 @@ function mutuaFides(B, b, ring, srcEdges) {
         const wide = h > 0.78 ? 2.6 : 1.5;
         const t = (i + 0.5) * bw + (hash2(i, ei + f) - 0.5) * 0.6;
         LM.ebox(B, e, t, y + 0.3, wide + 0.3, fh - 0.5, 0.06, frame, g.METAL, 0.01);
-        LM.ebox(B, e, t, y + 0.42, wide, fh - 0.74, 0.04, C.glass, g.GLASS, 0.04);
+        LM.ebox(B, e, t, y + 0.42, wide, fh - 0.74, 0.04, C.glass, g.GLASS, 0.06); // #917: het glas 30 mm voor het kozijn (kozijn tot 0,07), niet 10 mm
         LM.ebox(B, e, t, y + 0.2, wide + 0.5, 0.14, 0.2, stone, g.PLAIN, 0);
       }
     }

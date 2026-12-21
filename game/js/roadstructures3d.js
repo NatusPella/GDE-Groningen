@@ -114,6 +114,26 @@ export function disposeStructureGeometries(S) {
 // breakable section (hide: its wall's place in elev.walls and its vertex
 // range) remembers its vertices, w.collapse() hides it when its prop is
 // knocked out (cityprops.js). Null when the walls do not match this map.
+// #1713: de materialen van een dek, viaduct en tunnel (onderkant, liggers, lampen, hekwerk) delen hun programma's met elke brug in
+// de stad. Zonder opwarm linkten ze pas bij het eerste beeld waarin zo'n constructie in de camera kwam (onderdoor rijden): een
+// stilstand van het beeld. Deze groep legt elk materiaal één keer op een stukje driehoek, met dezelfde schaduwinstelling als de echte
+// mesh (queueWarmupObject in scene3d.js, aangeroepen vanuit interiors.js bij het laden).
+export const STRUCTURE_MATERIALS = ['concrete', 'wall', 'soffit', 'girder', 'tunnel', 'grass', 'steel', 'fence', 'lamp'];
+export function buildStructureWarmup() {
+  const g = new THREE.Group();
+  g.name = 'structure-warmup';
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 0.1, 0]), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
+  for (const name of STRUCTURE_MATERIALS) {
+    const mesh = new THREE.Mesh(geo, mat(name));
+    mesh.castShadow = name !== 'lamp' && name !== 'fence';
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+  return g;
+}
+
 export function structureGroup(map, S) {
   if (!S) return null;
   const walls = map.elev.walls;

@@ -15,7 +15,7 @@ const stockOf = (id) => (id && id.startsWith('v-') ? VEHICLE_STOCK[id.slice(2)] 
 
 // A story requirement (missions.js REQUIREMENTS) as something to buy;
 // `prefer` is listed first (what the step's cost and voorschot are sized for).
-const REQ_BUY = {
+export const REQ_BUY = {
   weapon: { shops: ['wapens', 'pand'], what: 'een wapen', prefer: 'w-pistol', ok: (id) => id === 'b-pistol' || (id.startsWith('w-') && GUNS.has(id.slice(2))) },
   bike: { shops: ['fietsen'], what: 'een fiets', prefer: 'v-omafiets', ok: (id) => { const sp = stockOf(id); return !!sp && sp.kind === 'bike' && !sp.unlock; } },
   racecar: { shops: ['tuning', 'auto'], what: 'een snelle auto', act: 'voer de Escapade op of koop een sportwagen', prefer: 'u-motor', ok: (id) => id === 'u-motor' || id === 'u-turbo' || (() => { const sp = stockOf(id); return !!sp && sp.kind === 'car' && (sp.model.name === 'sport' || sp.model.maxSpeed >= 200 / 3.6); })() },

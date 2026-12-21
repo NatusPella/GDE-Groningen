@@ -15,6 +15,7 @@ import { buildingLift } from './terrainlift.js';
 import { devWarn } from './devwarn.js';
 import { hoofdspeler, medespelers } from './players.js';
 import { getScene, addCamTargetSource, disposeObject, queueWarmupObject } from './scene3d.js';
+import { buildStructureWarmup } from './roadstructures3d.js';
 import { registerPortalBoxes, unregisterPortalBoxes, updatePortals } from './portalcut3d.js';
 import { planInterior, planInteriorSteps, doorState, planReady } from './interiorrules.js';
 import { chooseLive } from './interiorplanner.js';
@@ -976,7 +977,7 @@ export function initInteriors(w) {
   if (!S.camSource) {
     S.camSource = true;
     // eis 3: de programma's van de kamers en de deur-cues compileren bij het laden, niet bij de eerste deur
-    try { queueWarmupObject(buildInteriorWarmup); queueWarmupObject(buildDoorCueWarmup); } catch (e) { devWarn('interiors.warmup', e); }
+    try { queueWarmupObject(buildInteriorWarmup); queueWarmupObject(buildDoorCueWarmup); queueWarmupObject(buildStructureWarmup); } catch (e) { devWarn('interiors.warmup', e); }
     // the camera collides with the walls and the ceiling of the room the player is in, so it stays inside
     addCamTargetSource((px, py, list) => { if (S.inside) list.push(camOccluder(S.inside)); });
   }
