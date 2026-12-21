@@ -2,6 +2,7 @@
 // Wat een gast mag: bij het startpunt een opdracht vragen (startReden), niet van ver, niet onder een andere naam, en welke opdracht de
 // wereld alleen voor één speler klaarzet (`solo`: dan zegt het spel dat in gewone woorden). Pure logica, geen netwerk, geen opslag.
 //   node scripts/eerste_uren_gast_test.mjs
+import { readFileSync } from 'node:fs';
 import './node3d.mjs';
 import assert from 'node:assert/strict';
 
@@ -52,5 +53,6 @@ t('de gastheer die zelf in een opdracht zit houdt de wereld bezet (de gast krijg
 t('elke wachtzin voor een gast is Nederlands en kort', () => {
   for (const [k, v] of Object.entries(C.MISSIE_TEKST)) { const s = typeof v === 'function' ? v('Het Loket') : v; assert.ok(s.length > 8 && s.length < 140 && /[a-z]/.test(s), k); }
 });
+t('een gast krijgt zelf de eerste-keer-uitleg (#1615): de gastlus draait updateContextHints', () => assert.match(readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8'), /updateContextHints\(dt, world\)/));
 console.log('opdrachten van de eerste uren die de wereld alleen voor één speler klaarzet: ' + (IDS.filter((id) => byLabel(id).def.solo).join(', ') || 'geen'));
 console.log(`eerste_uren_gast_test: ${n - fails}/${n} ok`);
