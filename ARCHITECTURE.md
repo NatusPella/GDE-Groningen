@@ -815,7 +815,7 @@ trench), and a fixed bridge over a shipping canal (the `MAIN_WATERWAYS` by name)
 `SHIPPING_CLEAR` 5,25 m over the water (`pins`, AANNAME: the map holds no real deck heights; CEMT
 class IV, the barge of the game is 4,2 m). The profiles go in the tile's heights section, cut to
 the tile's piece of each road. `tileworld.js addTile` attaches them (`attachProfiles`) and hands the
-tile's new roads to `elevation.js extendElevation(map, roads)`: the raised segments join `map.elev`
+tile's new roads to `elevation.js beginElevation(map, roads)` (in steps, #1713): the raised segments join `map.elev`
 (grid, embankment pieces, walls, the street-level roads beside them in the flat grid), so
 `surfaceAt`, `groundHeightAt`, the walls and `roadstructures3d.js` (deck, piers, slopes, built on the
 main thread for a road the geometry worker does not know) see them; `dropTile` takes the roads of

@@ -953,7 +953,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   registerMemSource('tiles', () => ({ resident: store.residentKeys.length, bytes: store.residentBytes, loads: store.stats.loads, evictions: store.stats.evictions }));   // technische info (#1004)
   // the overlays of the city's tiles (the rows of build_province.mjs the city's data leaves out, merged into their tile by
   // scripts/world/merge_overlays.mjs): into the grids like a streamed tile, held for good with the city
-  // (in the order of the stumps in the province index, as the overlay tiles came before: extendElevation builds a viaduct over what is
+  // (in the order of the stumps in the province index, as the overlay tiles came before: beginElevation builds a viaduct over what is
   // there, so the order shows in a few walls; a build without the province layer adds them in the order of the pins)
   const byKey = new Map(split.map((x) => [tileKey(x.city.i, x.city.j), x]));
   const order = Object.keys(index.tiles).filter((k) => index.tiles[k].ov && index.tiles[k].in).map((k) => index.tiles[k].in);

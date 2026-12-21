@@ -596,7 +596,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | eggspeed.js | 50 | #824: de eierrit van M09. |
 | eierbal_rules.js | 17 | The eierbal from the flat's fridge (#1344): pure rules, so a test can prove what E does. |
 | eigenslaap.js | 78 | Eigen voertuigen laten inslapen (#1043, punt 47 van #985): een afgeleverd of achtergelaten eigen voertuig dat ver van alle spelers staat en een tijd niet is ... |
-| elevation.js | 1190 | Road heights: the ring and its grade-separated junctions carry a per-vertex height profile (road.z, from scripts/add_elevation.py); everything else is at str... |
+| elevation.js | 1216 | Road heights: the ring and its grade-separated junctions carry a per-vertex height profile (road.z, from scripts/add_elevation.py); everything else is at str... |
 | emergency.js | 149 | Lights and sirens. |
 | endcardimpact.js | 108 | Eindkaart met impact (wens van de eigenaar 21-11): het gele vlak van "Missie geslaagd" slaat in beeld, de losse onderdelen komen gestaffeld binnen, de beloni... |
 | ending.js | 51 | When the game is really over: the story's finale has played, every story mission is passed (a skipped one still counts as open) and every post-game challenge... |
@@ -1780,7 +1780,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadsigns/signs3d.js | 174 | De verkeersborden in 3D (docs/VERKEERSBORDEN.md): de borden van roadsigns/placement.js als instanced meshes. |
 | roadsigns/wayfinding.js | 386 | De bewegwijzering (docs/BEWEGWIJZERING.md): welke plaatsen een wegwijzer noemt, met welke pijl en hoeveel km, gerouteerd over het echte wegennet van de provi... |
 | roadstructures3d.js | 792 | Civil works under and beside the roads that are not at street level (see elevation.js): viaduct decks with piers and abutments, embankment slopes, retaining ... |
-| roadsurface.js | 1863 | Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the shared wet-ground shader, mitred ribbons carrying road-space coordinates, kerbs ... |
+| roadsurface.js | 1864 | Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the shared wet-ground shader, mitred ribbons carrying road-space coordinates, kerbs ... |
 | roadview.js | 27 | Welke wegen tekenen: alleen die binnen de detailring (DRAW_DIST). |
 | roeicoach.js | 67 | De coach op de fiets naast de roeiacht (#28): zodra een acht in de buurt vaart, fietst een coach over de weg langs de kant mee en kijkt waar de boot heen gaat. |
 | romancepace.js | 80 | Het tempo van de romantiek tussen Tammo en Tessa (29-11): elk moment dat meer is dan vriendschap staat hier als data met de vroegste stap waarop het mag (`va... |
@@ -2178,7 +2178,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streekaudit.js | 117 | Streekaudit (#61, #66, #67, #68): telt per streek en per stad wat er is (winkels, padel- en golfbanen, vondsten, evenementen, ontmoetingen, straten) en wat o... |
 | streekfrasen.js | 21 | Een frase per streek (#1641, G6): bij de eerste keer dat een streek op je kaart komt zegt het spel één korte regel over de streek, zodat de streek naast een ... |
 | streekplekken.js | 307 | Herkenbare plekken op het land (#21, #23, #164, #198): perrons bij stations, schoorstenen, zendmasten, monumenten en kruisen, en parken. |
-| streekplekken3d.js | 138 | - |
+| streekplekken3d.js | 134 | - |
 | streekuitdaging.js | 85 | #835: één streekuitdaging op het Hogeland: met een voertuig van Warffum via Usquert naar Uithuizen, over de wierdenpaden. |
 | streekuitdaginglive.js | 210 | #835: de Hogelandrit. |
 | streekverkeer.js | 70 | Verkeerstreken (cheats): what each one does to the traffic, as pure data, and how the traffic dies out instead of vanishing. |
@@ -2250,7 +2250,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tickbudget.js | 11 | Kleine, pure tijdpoort voor werk dat niet elke frame hoeft (politie-scans, Ommeland-solids). |
 | ticketmachines3d.js | 179 | De kaartautomaten van de stations en haltes als één laag (v077, #1460). |
 | tidewater.js | 64 | Het getij in het spel (#1460): de zee (Wad, Eems, Dollard: de 'zee'-rijen van seatiles.js) gaat op en neer met de echte getijcurve van getij.js. |
-| tilecache.js | 36 | Gericht verversen van een cache per kaarttegel (24-11). |
+| tilecache.js | 48 | Gericht verversen van een cache per kaarttegel (24-11). |
 | tilefocus.js | 48 | Where the tile streamer looks (main.js frameBody -> map.follow). |
 | tilegreenery.js | 167 | Bomen en heggen van een tegel die op de rijbaan zouden staan (#508). |
 | tileparts.js | 236 | A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming). |
@@ -2260,7 +2260,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 24 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
-| tileworld.js | 1021 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
+| tileworld.js | 1026 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
 | timewarn.js | 23 | Waarschuwing als de missie- of klustijd bijna op is (#985): een melding en een piep bij 30 en 10 s. |
 | timingassist.js | 65 | #957: de timing-balken (stagetiming.js, heist.js) waren te streng: de groene zone was smal en de naald snel, ook op de ontspannen stand. |
 | todo.js | 919 | "Te doen": one catalogue of everything there is to do, for the pause menu (Overzicht, Te doen), the map's marker card and search. |
@@ -2541,7 +2541,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | waterindex.js | 563 | Spatial index over every water-polygon edge: fast any-polygon point tests (row-bucketed ray cast with per-polygon parity), nearest shore edge and ray distanc... |
 | waterlevels.js | 758 | Water bodies, levels, depths, boat classes and the one water query (docs/PROVINCIE-PLAN.md 2.11, "Water"). |
 | waterplekken.js | 284 | Iconische waterplekken (#23, #7): sluizen en sluisdeuren, de torens en huisjes van beweegbare bruggen, jachthavens, binnenvaarthavens met schepen, vuurtorens... |
-| waterplekken3d.js | 115 | - |
+| waterplekken3d.js | 111 | - |
 | waterski.js | 374 | Waterskibaan Grunopark: a boat tows you along a 480 m stretch of the lake (the long straight of the Kardinge lake) on a 14 m rope. |
 | watertones.js | 93 | The one source for how the water looks (#87, #181): water3d.js (the polygons' mesh near the player, city canals and the tiles' water alike) and the terrain s... |
 | waymarkers3d.js | 151 | In-world markers of the active route that depend on how you travel (docs/PROVINCIE-PLAN.md 2.23): a station sign at the stations of a train trip, air rings w... |

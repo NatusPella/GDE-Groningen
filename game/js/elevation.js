@@ -9,7 +9,7 @@
 //  - the open-cut mask: where the ground is cut away (terrain, grass, green
 //    and the canal bed discard fragments there, see cutmask3d.js).
 // Pure data, built once per map (map.elev); the roads of streamed tiles join it, and leave it with their tile
-// (extendElevation, shrinkElevation: #300).
+// (beginElevation, shrinkElevation: #300).
 import { closestPointOnSegment } from './util.js';
 import { SpatialGrid, gridItems } from './spatialgrid.js';
 import { buildPerrons, perronHitAt, perronWallSide, wallBox } from './perrons.js';
@@ -75,7 +75,7 @@ export function buildElevation(map) {
   const segs = [];
   const grid = new Grid(CELL);
   // (#314 C2b) de wegen uit het wegraster: dezelfde wegen als de array, en een
-  // gestroomde tegel voegt zijn eigen weg toe (extendElevation doet dat al per tegel).
+  // gestroomde tegel voegt zijn eigen weg toe (beginElevation doet dat al per tegel).
   const allRoads = gridItems(map.roadGrid);
   for (const r of allRoads) {
     for (const s of segsOfRoad(r)) {
@@ -150,20 +150,14 @@ function addFlatPiece(elev, r, i, owner = r) {
 }
 const flatPieceAt = (elev, r, i) => { const l = elev.flatOf.get(r); return l ? l.find((f) => f.i === i) : null; };
 
-// Returns the number of raised or sunken segments that came in.
-export function extendElevation(map, roads) {
-  const run = beginElevation(map, roads);
-  run.finish();
-  return run.added;
-}
-
 // #1713: hetzelfde werk in kleine stappen, voor addTileSteps (tileworld.js). De segmenten en de vlakke stukken gaan meteen het
 // model in (goedkoop); het indelen van de taluds en het bouwen van de muren gaat per segment: step() doet er één en geeft true
 // zolang er werk is. Zolang dat loopt staan de wegen in map.elevPending (hun civiele werken worden dan nog niet gebouwd,
 // roadsurface.js roadGeometryReady). Elke volgende verandering van het model maakt eerst het openstaande werk af (finishElevation),
-// dus de uitkomst is dezelfde als in één aanroep. Geeft { added, step(), finish() }.
+// dus de uitkomst is dezelfde als in één aanroep. Geeft { added, step(), finish() };
+// added is het aantal verhoogde of verdiepte segmenten dat erbij kwam.
 const DONE = { added: 0, step: () => false, finish() {} };
-export function finishElevation(map) { if (map._elevRun) map._elevRun.finish(); }
+function finishElevation(map) { if (map._elevRun) map._elevRun.finish(); }
 export function beginElevation(map, roads) {
   finishElevation(map);
   let elev = map.elev;
@@ -224,7 +218,7 @@ export function beginElevation(map, roads) {
   return run;
 }
 
-// The roads of a dropped tile leave the model (the ones extendElevation brought in). Returns the number of segments removed.
+// The roads of a dropped tile leave the model (the ones beginElevation brought in). Returns the number of segments removed.
 export function shrinkElevation(map, roads) {
   finishElevation(map);
   const elev = map.elev;
