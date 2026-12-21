@@ -21,7 +21,7 @@ export function getThuisstandSave() {
 
 // Laden: eerst het register gelijkzetten (readHomeState kent alleen thuizen die erin staan), dan de stand lezen.
 export function loadThuisstandSave(raw, snap = undefined) {
-  try { syncThuisKeuze(snap === undefined ? growthSnapNow() : snap); } catch (e) { /* zonder verhaalbron blijft alleen de flat */ }
+  try { syncThuisKeuze(snap === undefined ? growthSnapNow() : snap); } catch (e) { console.warn('thuiskeuze: verhaalbron ontbreekt, alleen de flat', e); }
   stand = readHomeState(raw);
 }
 
