@@ -5,6 +5,7 @@ import {
   hash01, bewonerVan, isNacht, schopKans, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK, maakBewoner, bewonerTik, bewonerNeer,
   BEL_S, REACTIE_S, buitVan, BUIT_MAX_PER_WONING, vrijePlekken, deurPrompt, INBRAAK_TEKST, LAWAAI, GEZOCHT_BIJ_BELLEN, politieTipOpAdres,
   SCHOON_FACTOR, isLawaaiKlap, isSchoneKlus, buitWaarde,
+  TAS_CAP, maakTas, tasToevoegen, tasVeilig, tasVerloren, naklankUren, inNaklank,
 } from '../game/js/inbraakregels.js';
 
 // determinisme: dezelfde woning heeft altijd dezelfde bewoner en buit
@@ -160,4 +161,32 @@ console.log('inbraak_test: OK');
   const bron2 = fs.readFileSync(new URL('../game/js/inbraak.js', import.meta.url), 'utf8');
   assert.match(bron2, /w\.policeTip = politieTipOpAdres\(/, 'het telefoontje zet de tip op het adres');
   console.log('inbraak_test: politietip ok');
+}
+
+{
+  // #1677: tas, terugweg en naklank
+  const tas = maakTas();
+  assert.equal(tasToevoegen(tas, { id: 'horloge', naam: 'een horloge', waarde: 40 }, true).item.waarde, 60);
+  assert.equal(tasToevoegen(tas, { id: 'camera', naam: 'een camera', waarde: 30 }, false).item.waarde, 30);
+  assert.equal(tas.totaal, 90);
+  for (let i = tas.stukken.length; i < TAS_CAP; i++) assert.equal(tasToevoegen(tas, { id: 'x' + i, naam: 'iets', waarde: 10 }, false).ok, true);
+  assert.deepEqual(tasToevoegen(tas, { id: 'extra', naam: 'te veel', waarde: 10 }, false), { ok: false, reden: 'vol' });
+  const buit = tasVeilig(tas);
+  assert.equal(buit.uitbetaling, 120);
+  assert.equal(buit.aantal, TAS_CAP);
+  assert.equal(buit.schoonAlles, false);
+  assert.equal(tasVeilig(tas).uitbetaling, 0, 'dubbel veiligstellen betaalt niet opnieuw');
+
+  const tas2 = maakTas();
+  tasToevoegen(tas2, { id: 'ketting', naam: 'ketting', waarde: 50 }, true);
+  assert.equal(tasVerloren(tas2), 75);
+  assert.equal(tas2.stukken.length, 0);
+  assert.equal(tas2.totaal, 0);
+
+  assert.equal(naklankUren({ luid: false, gezien: false }), 24);
+  assert.equal(naklankUren({ luid: true, gezien: false }), 48);
+  assert.equal(naklankUren({ luid: false, gezien: true }), 48);
+  assert.equal(inNaklank(48, 24), true);
+  assert.equal(inNaklank(48, 48), false);
+  console.log('inbraak_test: tas, terugweg en naklank ok');
 }

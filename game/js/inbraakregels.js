@@ -196,6 +196,42 @@ export function deurPrompt({ heeftWapen = false, pick = null, gebroken = false }
   return { label: 'Inbreken', sub };
 }
 
+// ---- tas, terugweg en naklank (#1677) -------------------------------------------------------------------------------------------
+// De buit gaat eerst in de tas: pas buiten op het veilige punt (terugweg gehaald) telt hij definitief als verdiend. Wie gepakt wordt of
+// neergaat verliest alleen de nog niet veiliggestelde tas (satire, geen blijvend verlies).
+export const TAS_CAP = 5;
+export function maakTas() {
+  return { stukken: [], totaal: 0, veilig: false };
+}
+export function tasToevoegen(tas, stuk, schoon = false) {
+  if (!tas || tas.veilig || !stuk || tas.stukken.length >= TAS_CAP) return { ok: false, reden: tas && tas.stukken.length >= TAS_CAP ? 'vol' : 'dicht' };
+  const waarde = buitWaarde(stuk.waarde, schoon);
+  const item = { id: stuk.id, naam: stuk.naam, waarde, schoon: !!schoon };
+  tas.stukken.push(item);
+  tas.totaal += waarde;
+  return { ok: true, item, totaal: tas.totaal };
+}
+export function tasVeilig(tas) {
+  if (!tas || tas.veilig) return { uitbetaling: 0, aantal: 0, schoonAlles: false };
+  tas.veilig = true;
+  const schoonAlles = tas.stukken.length > 0 && tas.stukken.every((s) => s.schoon);
+  return { uitbetaling: tas.totaal, aantal: tas.stukken.length, schoonAlles };
+}
+export function tasVerloren(tas) {
+  if (!tas) return 0;
+  const kwijt = tas.totaal;
+  tas.stukken = [];
+  tas.totaal = 0;
+  return kwijt;
+}
+// Naklank per woning: na een klus is de buurt even op zijn hoede (24 speluur bij schoon, 48 bij luid/gezien).
+export function naklankUren({ luid = false, gezien = false } = {}) {
+  return luid || gezien ? 48 : 24;
+}
+export function inNaklank(eindUur, huidigUur) {
+  return Number.isFinite(eindUur) && Number.isFinite(huidigUur) && huidigUur < eindUur;
+}
+
 // Wat een schop, een schot en een bewonersklap aan lawaai en overlast betekenen, in een regel voor de tests en de docs.
 export const INBRAAK_TEKST = {
   slotOpen: 'Het slot geeft mee. Sluip naar binnen.',
