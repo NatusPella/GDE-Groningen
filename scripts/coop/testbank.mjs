@@ -280,7 +280,9 @@ if (ROUTE === 'kamer' && !PUBLIEK) {
 await takeSlots(1 + GASTEN);
 console.log('uitvoer:', OUT);
 let kopl = null;
-const host = DEDICATED ? await startServer() : start('host', { role: 'host', waitS: 300, joinWaitS: 400 }, 11);
+const HOST_WAIT_S = GASTEN > 1 ? 600 : 360; // #1747: geef de gasten op een drukke machine genoeg tijd voordat de host de wachtkamer sluit
+const JOIN_WAIT_S = GASTEN > 1 ? 600 : 400;
+const host = DEDICATED ? await startServer() : start('host', { role: 'host', waitS: HOST_WAIT_S, joinWaitS: JOIN_WAIT_S }, 11);
 const code = await waitFor(host.events, 'code', 240000);
 const problems = [];
 const notes = [];
@@ -297,8 +299,8 @@ else if (ROUTE === 'direct') {
 }
 const guestCode = code ? code.code : '';
 const guestArgs = SUITE === 'touch' || SUITE === 'net' ? ['--url-flags=touch=1'] : []; // de eerste Electron-gast bedient met aanraking
-if (code && GASTEN >= 1) guest = start('gast', { role: 'gast', code: guestCode, joinWaitS: GASTEN > 1 && !TEGELIJK ? 400 : 0 }, 22, guestArgs); // de latere gasten sluiten één voor één aan (elk na het 'verbonden' van de vorige): de eerste wacht langer op de volle lijst
-if (code && GASTEN > 1) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest) await waitFor(guest.events, 'verbonden', 240000); } /* pas als de vorige gast er echt is: op een drukke computer kwam gast2 anders eerder aan en kreeg plek 1 */ guest2 = start('gast2', { role: 'gast', code: guestCode, joinWaitS: GASTEN > 2 && !TEGELIJK ? 400 : 0 }, 33); }
+if (code && GASTEN >= 1) guest = start('gast', { role: 'gast', code: guestCode, joinWaitS: GASTEN > 1 && !TEGELIJK ? JOIN_WAIT_S : 0 }, 22, guestArgs); // de latere gasten sluiten één voor één aan (elk na het 'verbonden' van de vorige): de eerste wacht langer op de volle lijst
+if (code && GASTEN > 1) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest) await waitFor(guest.events, 'verbonden', 240000); } /* pas als de vorige gast er echt is: op een drukke computer kwam gast2 anders eerder aan en kreeg plek 1 */ guest2 = start('gast2', { role: 'gast', code: guestCode, joinWaitS: GASTEN > 2 && !TEGELIJK ? JOIN_WAIT_S : 0 }, 33); }
 if (code && GASTEN > 2) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest2) await waitFor(guest2.events, 'verbonden', 240000); } guest3 = start('gast3', { role: 'gast', code: guestCode }, 44); } // de vierde speler (#983) // pas als de eerste gast er is: zo is de plek voorspelbaar
 
 if (kopl) Promise.all([guest, guest2, guest3].filter(Boolean).map((g) => g.done)).then(() => kopl.klaar());
