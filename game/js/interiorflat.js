@@ -164,7 +164,7 @@ export function coreFloorPlan(plan, floor, floors) {
 }
 
 // Waar de lift heen gaat: een verdieping hoger, en vanaf de bovenste weer naar beneden. De trap gaat een verdieping lager.
-export const liftTarget = (floor, floors) => (floor + 1 < floors ? floor + 1 : 0);
+export const liftTarget = (floor, floors) => liftTargetFloor(floor, floors, 'omhoog');
 export const stairTarget = (floor) => Math.max(0, floor - 1);
 // De tekst bij de knop
 export function liftPrompt(floor, floors) {
