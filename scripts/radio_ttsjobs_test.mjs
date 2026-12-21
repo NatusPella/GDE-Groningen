@@ -1,4 +1,4 @@
-// #1043: de TTS-lijst voor de radiopoelen klopt met het voorstel, past de richtlijn en staat nog niet in de game.
+// #1043: de TTS-lijst voor de radiopoelen klopt met het voorstel, past de richtlijn en staat in de game.
 import { readFileSync } from 'node:fs';
 const lees = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const bron = JSON.parse(lees('../docs/radio-nieuwe-regels.json'));
@@ -12,7 +12,7 @@ for (const j of jobs) {
   ok(regels.includes(j.text), 'job zonder bron: ' + j.text);
   ok(j.text.split(/\s+/).length <= 14, 'langer dan 14 woorden: ' + j.text);
   ok(!/de Grunn/i.test(j.text), 'de Grunn: ' + j.text);
-  ok(!game.includes(j.text), 'staat al in de game zonder stem: ' + j.text);
+  ok(game.includes(j.text) || game.includes(j.text.replace(/'/g, "\\'")), 'ingesproken maar niet in de game: ' + j.text);
   ok(j.voice && j.style && j.file.endsWith('.mp3'), 'veld ontbreekt: ' + j.key);
 }
 console.log(fout ? `radio_ttsjobs_test: ${fout} fout(en)` : 'radio_ttsjobs_test: ok');

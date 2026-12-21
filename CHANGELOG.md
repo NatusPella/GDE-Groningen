@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Radio Proat heeft meer aankondigingen: 21 nieuwe ingesproken regels voor het verkeer, de koeien en het weer (#1043). Samen spelen: de radio speelt bij elke speler zelf.
 - Verhaal: nu krijgen alle dertig hoofdmissies na de tweede mislukking een eigen tip van Tessa of Tammo (#1682). Zonder stem, alleen tekst; per speler die de missie speelt.
 - Straatscènes: wat de straat je later nog gaat zeggen blijft bewaard in je opgeslagen spel, en ook een gast krijgt 'Erbij geweest' als hij bij een zeldzame scène staat (#1681).
 - Samen spelen: een gast ziet nu de platte kar achter de trekker of quad van wie het spel opende (#1628).

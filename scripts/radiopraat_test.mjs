@@ -60,12 +60,12 @@ t('docs/radio-nieuwe-regels.json: klopt met de echte poelen, korte Nederlandse r
   assert.deepEqual(j.pools.map((p) => p.id).sort(), Object.keys(echt).sort());
   const alle = new Set();
   for (const p of j.pools) {
-    assert.equal(p.nu, echt[p.id].length, p.id + ': het huidige aantal klopt met de poel');
-    assert.ok(p.nu + p.nieuw.length >= Math.min(p.doel, p.nu + 2) && p.nieuw.length >= 2, p.id + ': minstens twee nieuwe regels');
+    assert.equal(echt[p.id].length, p.nu + p.nieuw.length, p.id + ': de nieuwe regels staan in de poel');
+    assert.ok(p.nieuw.length >= 2, p.id + ': minstens twee nieuwe regels');
     for (const l of p.nieuw) {
       const tekst = Array.isArray(l) ? l[1] : l;
       assert.ok(tekst.split(/\s+/).length <= 14, 'te lang: ' + tekst);
-      assert.ok(!alle.has(tekst) && !echt[p.id].some((e) => (Array.isArray(e) ? e[1] : e) === tekst), 'dubbel: ' + tekst);
+      assert.ok(!alle.has(tekst) && echt[p.id].filter((e) => (Array.isArray(e) ? e[1] : e) === tekst).length === 1, 'niet precies een keer in de poel: ' + tekst);
       assert.ok(!/de Grunn|winter|sneeuw|ijs/i.test(tekst), 'verboden: ' + tekst);
       alle.add(tekst);
     }
