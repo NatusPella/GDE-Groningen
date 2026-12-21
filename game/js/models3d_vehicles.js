@@ -5,6 +5,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { makeLodObject } from './lodkit3d.js';
 import { applyVehicleLook, applyVehicleWear } from './vehiclelook3d.js'; // epic Autotuning (#1155): v.look komt er na het bouwen op
 import { HABBO_PALETTE, habboMaterial, GeoBuilder, vcMaterial, markShared, composeMatrix, tubeGeometry } from './pixelart3d.js';
+import { riderLookSeed } from './lookseed.js';
 import { buildPersonMesh, seatPose, seatedY, PERSON_RIG, holdPhoneRiding, reachHandFromParent, steerHands } from './models3d_people.js';
 import { boatKind, boatHasCabin } from './boattypes.js';
 import { CANOPY, RAIL } from './boatdeck.js';
@@ -2588,7 +2589,7 @@ export function buildFordEscortMesh(color) {
 
 function riderFor(v, shirtHex) {
   const skins = [0xe8b48a, 0xcaa06f, 0x8a5a3c, 0x5c3d28, 0xf0c9a0];
-  const seed = (v.id || 0) * 3.7 + 1;
+  const seed = riderLookSeed(v.id);
   return buildPersonMesh(shirtHex, skins[Math.floor(hash2(seed, 2.1) * skins.length)], { seed, role: 'voetganger' });
 }
 

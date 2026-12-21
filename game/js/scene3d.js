@@ -45,6 +45,7 @@ import { syncAutoStuur } from './autointerieur.js';
 import { syncVoertuigBediening } from './voertuigbediening.js';
 import { syncHaltefiguren } from './haltefiguren3d.js';
 import { seatedOf } from './occupants.js';
+import { driverLookSeed } from './lookseed.js';
 import { hasAiDriver, driverFigureDist, isOpenVehicle } from './driverrule.js';
 import { needsRiderSync, ensureRiderPosed } from './fatbikerider.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
@@ -725,7 +726,7 @@ function ensureDriverFigure(mesh, v, dist, deadline) {
   if (dist >= DRIVER_FIGURE_DIST && (dist >= DRIVER_PREFETCH_DIST || performance.now() > deadline) && !(isOpenVehicle(v) && dist < DRAW_DIST * 1.5 && performance.now() <= deadline)) return;
   if (modularWaiting()) return; // #1354: de chauffeur wacht op de rigs (geen procedureel model dat later niet wisselt)
   mesh.userData.needsDriver = false;
-  const seed = (v.id || 0) * 5.3 + 11;
+  const seed = driverLookSeed(v.id);
   const tdr = performance.now();
   const driver = buildPersonMesh(v.isPolice ? 0x1f3f8f : 0x5a6470, 0xd9aa82, v.isPolice ? { seed } : { seed, role: v.isAmbulance ? 'ambulance' : v.isBus || v.isTaxi ? 'chauffeur' : 'voetganger' });
   const seat = vehicleSeat(v, true);

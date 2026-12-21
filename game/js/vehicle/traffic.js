@@ -31,6 +31,7 @@ import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 import { offstageTick, OFFSTAGE } from '../offstagerun.js';
 import { instapVast } from '../instapketen.js'; // #1533: wachten op een instappende NPC
 import { simKernelOn, kernelFollow } from '../simkernelbridge.js'; // sim-kern (#1460): de volgafstand op typed arrays, met terugval op het pad hieronder
+import { hitchlog } from '../hitchlog.js';
 import { frameBudget } from '../framebudget.js'; // perf L (#1460): het wegennet verwerkt een grote wijzigingslijst over frames
 // #1048: Math.hypot legt in de hete lus per aanroep een getal op de heap (geen inlining); de wortel van de kwadraten geeft dezelfde afstand zonder afval
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -1312,8 +1313,11 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
     } else if (v._far) v._far = null;
   }
 
+  const tAdv = performance.now();
   advanceAlongRoad(v, map, rng, goal);
+  const tPath = performance.now();
   const path = buildPathInto(v, map, rng, goal);
+  { const tEnd = performance.now(); if (tEnd - tAdv >= 15) hitchlog.note(`verkeer: weg volgen ${(tPath - tAdv).toFixed(0)} pad ${(tEnd - tPath).toFixed(0)} ${v.model ? v.model.name : '?'}${goal ? ' doel' : ''}${chase ? ' jacht' : ''}`, tEnd - tAdv); } // perf 21-12: welke stap een auto lang maakt
   const m = v.model;
   const small = v.isBike || v.isScooter;
 

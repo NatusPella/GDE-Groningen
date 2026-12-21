@@ -1,4 +1,5 @@
 import { probe } from './hitchprobe.js';
+import { driverLookSeed, riderLookSeed } from './lookseed.js';
 import { isInsideBuilding, isOnRoad, CAR_ROAD_CATS, lineOfSight, setPedPose, pushAudioEvent } from './pedgeom.js';
 import { devWarn } from './devwarn.js';
 export { isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent };
@@ -549,7 +550,7 @@ export function ejectDriver(world, ev) {
   // the same person that sat in it (scene3d's driver figure / the bike's
   // built-in rider), not a random passer-by appearing out of nowhere
   const two = v.isBike || v.isScooter;
-  const seed = two ? (v.id || 0) * 3.7 + 1 : (v.id || 0) * 5.3 + 11;
+  const seed = two ? riderLookSeed(v.id) : driverLookSeed(v.id);
   ped._lookSeed = seed;
   if (two) {
     if (v.model.rider) ped.clothing = v.model.rider;
@@ -757,7 +758,7 @@ function throwRider(world, b, u, vx, vy, closing, push, opts = null) {
   }
   const bikeSpeed = Math.abs(b.speed || 0);   // vóór het op nul zetten: de snelheid van de fiets telt mee voor het letsel (#944)
   b.speed = 0;
-  const seed = (b.id || 0) * 3.7 + 1;
+  const seed = riderLookSeed(b.id);
   const ped = new Pedestrian(bx, by, b.angle);
   ped._lookSeed = seed;
   if (b.model.rider) ped.clothing = b.model.rider;

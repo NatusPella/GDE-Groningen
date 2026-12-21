@@ -687,7 +687,7 @@ function wearFor(rig, look, face, id, lod = 0) {
   return w;
 }
 
-const GEO_CACHE_MAX = 120;
+const GEO_CACHE_MAX = 400; // perf 21-12: 120 (bestuurders, rijders en voetgangers deelden dat) liep elke rit vol; 400 houdt ook de varianten van lookseed.js vast
 // perf-r3 (24-11, profiel: geometryFor 73 ms in één beeld na een sprong): een LOD-wissel van een modulaire mens bouwt zijn
 // geometrie pas als die nog niet in de cache staat; per beeld hoogstens GEO_BUILD_MS daarvan. Is het budget op, dan wacht de wissel
 // een beeld (de mens houdt zijn huidige niveau). Een NIEUWE mens (buildModularPerson) bouwt altijd: die moet er staan.
