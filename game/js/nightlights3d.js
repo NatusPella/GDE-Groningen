@@ -14,6 +14,8 @@ import { syncSetLights } from './setlights.js';
 import { stepLightSlots, lampEdgeFade } from './nightrules.js';
 import { monumentFurnitureAllowed } from './heritagearea.js';
 import { applyInteriorCut } from './interiorcut3d.js';
+import { streamPlanner } from './streamplanner.js';
+import { createRebuildGate } from './rebuildgate.js';
 
 // Night lighting: instanced street lamps along road edges with additive
 // light-pool decals, a small pool of real PointLights handed to the lamps
@@ -63,6 +65,7 @@ const lampGrid = new SpatialGrid(LAMP_GRID);
 let visible = [];
 let propLamps = [];
 let lastBuildX = Infinity, lastBuildY = Infinity;
+const lampGate = createRebuildGate({ threshold: 12, cls: 'road', planner: streamPlanner(), initialEstMs: 0.5 }); // #1759: de herbouw om beweging past in het framebudget of wacht hoogstens 100 ms
 let lastNight = -1, lastWet = -1;
 
 const _m = new THREE.Matrix4();
@@ -650,9 +653,12 @@ export function updateNightLights(world, vehicleMeshes, px, py, night, wet, dt =
   if (!poleMesh) return;
   lastDt = dt;
   updateMuzzleLight(dt, night);
-  if (Math.hypot(px - lastBuildX, py - lastBuildY) > 12 || lensVersion() !== lastLensV) {
+  const lensChanged = lensVersion() !== lastLensV, movedFar = Math.hypot(px - lastBuildX, py - lastBuildY) > 12;
+  if (lensChanged || (movedFar && lampGate.allow(Math.hypot(px - lastBuildX, py - lastBuildY), performance.now()))) {
+    const rb0 = performance.now();
     lastBuildX = px; lastBuildY = py; lastLensV = lensVersion();
     rebuildVisible(world, px, py);
+    lampGate.done(performance.now() - rb0);
   }
   if (Math.abs(night - lastNight) > 0.002 || Math.abs(wet - lastWet) > 0.02 || lastNight < 0) {
     lastNight = night;

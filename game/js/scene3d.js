@@ -131,6 +131,7 @@ import { roadBuildAllowed, createHeavyRoadGate, ROAD_BUILD_MAX_PER_FRAME } from 
 import { applyEdgeFade, edgeFadeClone } from './edgefade3d.js';
 import { applyInteriorCut, cutTwinOf } from './interiorcut3d.js';
 import { streamPlanner } from './streamplanner.js';
+import { canSkipPass, bandFor, BAND_M } from './buildsyncband.js';
 import { selectRing, createRingSmoother, hystVisible, facadeBand, facadeSpeedScale, ringSpeedScale, RING_KEEP_MAX, boundsDist, facadeFloor, buildRank, nearUrgent, ringFloor } from './lodstable.js';
 import { glassMaterial } from './interiorglass.js';
 import { detailMaterial } from './models3d_buildings.js';
@@ -1746,19 +1747,20 @@ function ensureTreeCapacity(n) {
 
 // --- per-frame sync ------------------------------------------------------
 
-// A pass that found nothing to build (and no prefetch left) is repeated only after the focus moved a hand's breadth
-// or SYNC_IDLE_FRAMES frames: the pass walks every building within DRAW_DIST twice (~2000 hypots, a Set and
-// two Map lookups each) and asks the grid for them three times. The detail radius is as exact as before to
-// within SYNC_IDLE_MOVE metres, a few frames of walking.
-const SYNC_IDLE_MOVE = 0.15;
-const SYNC_IDLE_FRAMES = 12;
-let syncIdle = null, syncFrame = 0;
+// A pass that found nothing to build (and no prefetch left) is repeated only after the focus moved DRIFT_M or IDLE_FRAMES frames
+// (buildsyncband.js): the pass walks every building within DRAW_DIST twice (~2000 hypots, a Set and two Map lookups each) and asks
+// the grid for them three times. #1759: such a pass also builds and shows the buildings in a band of BAND_M beyond DRAW_DIST, so a
+// building that comes inside the detail radius during the skipped frames already has its mesh (no gap, the far LOD hides at the exact radius).
+const SYNC_IDLE_MOVE = 0.15; // water and roads: the strict threshold
+const SYNC_SIGNS = ['dist', 'view', 'facade', 'hidden', 'meshes', 'landmarks', 'geoVer'];
+const _syncCur = {}; // hergebruikt: geen object per frame
+let syncIdle = null, syncFrame = 0, syncBand = BAND_M;
 function syncBuildings(world, px, py) {
   syncFrame++;
-  if (syncIdle && !perfOff('bouwsync') && syncFrame - syncIdle.frame < SYNC_IDLE_FRAMES && Math.hypot(px - syncIdle.x, py - syncIdle.y) < SYNC_IDLE_MOVE
-    && syncIdle.dist === DRAW_DIST && syncIdle.view === viewDist && syncIdle.facade === facadeDetailDist && syncIdle.hidden === hiddenBuildings.size
-    && syncIdle.meshes === buildingMeshes.size && syncIdle.landmarks === landmarkBuildings.length && syncIdle.geoVer === world.map.geoVer) return;
+  const c = _syncCur; c.x = px; c.y = py; c.frame = syncFrame; c.dist = DRAW_DIST; c.view = viewDist; c.facade = facadeDetailDist; c.hidden = hiddenBuildings.size; c.meshes = buildingMeshes.size; c.landmarks = landmarkBuildings.length; c.geoVer = world.map.geoVer;
+  if (!perfOff('bouwsync') && canSkipPass(syncIdle, c, SYNC_SIGNS)) return;
   syncIdle = null;
+  syncBand = bandFor(!perfOff('bouwband'));
   syncBuildingsPass(world, px, py);
 }
 
@@ -1782,7 +1784,7 @@ const _bSeen = new Set(), _bMissing = [], _bView = []; function syncBuildingsPas
   // teleport or a train arrival would otherwise build a whole district in
   // one frame); until the ring is complete, detailR shrinks to the nearest
   // building still missing and the far LOD covers everything past it.
-  const view = world.map.buildingsNearInto ? world.map.buildingsNearInto(_bView, px, py, DRAW_DIST) : world.map.buildingsNear(px, py, DRAW_DIST); // in een hergebruikte lijst: geen kopie van duizenden gebouwen per beeld
+  const view = world.map.buildingsNearInto ? world.map.buildingsNearInto(_bView, px, py, DRAW_DIST + syncBand) : world.map.buildingsNear(px, py, DRAW_DIST + syncBand); // in een hergebruikte lijst: geen kopie van duizenden gebouwen per beeld
   const seen = _bSeen; seen.clear(); const centreX = (b) => (b.bounds[0] + b.bounds[2]) / 2; const centreY = (b) => (b.bounds[1] + b.bounds[3]) / 2;
   const centreDist = (b) => Math.hypot(centreX(b) - px, centreY(b) - py);
   const missing = _bMissing; missing.length = 0;
@@ -1794,7 +1796,7 @@ const _bSeen = new Set(), _bMissing = [], _bView = []; function syncBuildingsPas
     // [afstand voor de detailring, gebouw, detail?, rang in de rijrichting]
     if (!buildingMeshes.has(b)) { const nd = boundsDist(b.bounds, px, py); missing.push([d, b, lod, buildRank(nd, streamRank(streamAhead, centreX(b), centreY(b))), nd]); }
   };
-  for (const b of view) if (!b.landmark) want(b, DRAW_DIST, true); view.length = 0;
+  for (const b of view) if (!b.landmark) want(b, DRAW_DIST + syncBand, true); view.length = 0;
   for (const b of landmarkBuildings) want(b, isSkyline(b) ? landmarkDist() : Math.max(DRAW_DIST, viewDist), false);
   for (const [b, mesh] of buildingMeshes) {
     if (seen.has(b)) continue;
@@ -1920,7 +1922,7 @@ const _bSeen = new Set(), _bMissing = [], _bView = []; function syncBuildingsPas
   }
   plan.spend('building', performance.now() - pft0);
   if (prefetchDone && missing.length === 0) {
-    syncIdle = { x: px, y: py, frame: syncFrame, dist: DRAW_DIST, view: viewDist, facade: facadeDetailDist, hidden: hiddenBuildings.size, meshes: buildingMeshes.size, landmarks: landmarkBuildings.length, geoVer: world.map.geoVer };
+    syncIdle = { x: px, y: py, frame: syncFrame, band: syncBand, dist: DRAW_DIST, view: viewDist, facade: facadeDetailDist, hidden: hiddenBuildings.size, meshes: buildingMeshes.size, landmarks: landmarkBuildings.length, geoVer: world.map.geoVer };
   }
 }
 
