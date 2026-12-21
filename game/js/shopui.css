@@ -33,7 +33,7 @@
 #shop-menu .sm-story.done { background: var(--ds-c-groen-vlak); color: var(--ds-c-groen-tx); }
 #shop-menu .sm-stage { display: none; position: relative; flex: 1 1 0; min-height: clamp(120px, 17vh, 190px); max-height: 260px; background-image: var(--ds-raster); background-size: var(--ds-raster-maat); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
 #shop-menu .sm-stage.on { display: block; }
-#shop-menu .sm-stage.tall { min-height: clamp(200px, 36vh, 400px); max-height: 520px; }
+#shop-menu .sm-stage.tall { min-height: clamp(180px, 30vh, 400px); max-height: 520px; } /* 30vh: op 720p past de bon van de winkel er nog onder */
 #shop-menu .sm-preview, #shop-menu .sm-scratch { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; opacity: 0; transition: opacity 0.25s; }
 #shop-menu .sm-preview.on { opacity: 1; }
 #shop-menu .sm-preview:active { cursor: grabbing; }
