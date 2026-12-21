@@ -1005,6 +1005,28 @@ function pushOut(car, hl, x, y, r) {
   return { nx: ca * s, ny: sa * s, depth: px };
 }
 
+// In de binnenbocht overlappen twee korte wagens elkaar: een duw uit de ene wagen zette het voertuig in de buurwagen en liet het daar staan (#1558).
+// Blijft het voertuig na de duw in een wagen van dezelfde trein, dan zoeken we de kleinste verplaatsing (langs de assen van elke wagen) waarna het vrij staat.
+function vrijeDuw(t, v, push, off, r) {
+  const fx = Math.cos(v.angle), fy = Math.sin(v.angle);
+  const dichtbij = t.cars.filter((c) => Math.abs(v.x - c.x) < c.len / 2 + 8 + v.halfLen && Math.abs(v.y - c.y) < c.len / 2 + 8 + v.halfLen);
+  const vrij = (dx, dy) => {
+    for (const k of [0, 1, -1]) for (const c of dichtbij) if (pushOut(c, c.len / 2, v.x + dx + fx * off * k, v.y + dy + fy * off * k, r)) return false;
+    return true;
+  };
+  if (vrij(push.nx * push.depth, push.ny * push.depth)) return push;
+  let best = null;
+  for (const c of dichtbij) {
+    const ca = Math.cos(c.angle), sa = Math.sin(c.angle);
+    for (const [nx, ny] of [[-sa, ca], [sa, -ca], [ca, sa], [-ca, -sa]]) {
+      for (let d = 0.25; d <= 7 && (!best || d < best.depth); d += 0.25) {
+        if (vrij(nx * d, ny * d)) { best = { nx, ny, depth: d }; break; }
+      }
+    }
+  }
+  return best || push;
+}
+
 const thrown = [];
 
 function hitVehicle(v, t, car, push, world) {
@@ -1118,7 +1140,7 @@ function resolveContacts(world) {
         const off = Math.max(0, v.halfLen - r);
         for (const k of [0, 1, -1]) {
           const push = pushOut(car, hl, v.x + fx * off * k, v.y + fy * off * k, r);
-          if (push) { hitVehicle(v, t, car, push, world); break; }
+          if (push) { hitVehicle(v, t, car, vrijeDuw(t, v, push, off, r), world); break; }
         }
       }
       if (!p.inVehicle && !world.trainDriving && Math.abs((p.gz || 0) + (p.z || 0) - (car.z || 0)) < 3.5 && Math.abs(p.x - car.x) < reach && Math.abs(p.y - car.y) < reach && !opPerron(world, p.x, p.y, (p.gz || 0) + (p.z || 0))) {
