@@ -31,6 +31,7 @@ const STREET_LEVEL_Z = -0.4;
 // grond eronder telt dan niet mee. Tot 1,5 m is het gewone straatniveau.
 const STREET_LEVEL_TOP = 1.5;
 
+const _nearBuildings = [], _pushPt = { x: 0, y: 0 };
 // Push a circle out of any nearby building polygon it overlaps - including
 // when its centre is already inside, where the nearest-edge vector points
 // outward rather than away from the wall. Inside a passage the circle is
@@ -43,7 +44,8 @@ const STREET_LEVEL_TOP = 1.5;
 // quay) must not bump into the railing above the water (#502, playtest 27-10:
 // "onder een hekje").
 export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = false, z = 0) {
-  const nearby = map.buildingsNear(x, y, radius + 2);
+  // #1759: de lijst in een hergebruikte array (geen nieuwe array en Set per wandelaar per beeld); niets hieronder roept resolveBuildingCollisions opnieuw aan
+  const nearby = map.buildingsNearInto ? map.buildingsNearInto(_nearBuildings, x, y, radius + 2) : map.buildingsNear(x, y, radius + 2);
   // several passes: in a tight gap between two buildings one push can land
   // against the other wall
   for (let iter = 0; iter < 5; iter++) {
@@ -130,7 +132,7 @@ export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = fa
     // het water onder een brug of in een sluis zit, of over een viaduct loopt,
     // hoort daar niet tegenaan te botsen (#502).
     const atStreet = z > STREET_LEVEL_Z && z < STREET_LEVEL_TOP;
-    const o = { x, y };
+    const o = _pushPt; o.x = x; o.y = y;
     if (pushOutOfPlan(o, radius, hop)) { x = o.x; y = o.y; }
     o.x = x; o.y = y;
     if (pushOutOfTrunks(o, radius)) { x = o.x; y = o.y; }
