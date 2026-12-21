@@ -1577,7 +1577,7 @@ function clothingCtx(world, shopKey = null) {
     sound: (key) => clothingSfx(world, key), // clothingsfx.js: ritselen, rits, gordijn (lokaal)
     copy: (text) => { try { if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(text); } catch (e) { /* een kopie is een extraatje */ } },
     // a worn outfit on the player's own figure, for the shop preview and the fitting room (drag turns it)
-    previewOf: (worn) => ({ kind: 'person', look: { ...app(), ...outfitToLook(worn, baseLook ? baseLook[ch] : app()) } }),
+    previewOf: (worn) => ({ kind: 'person', frame: 'vol', front: true, look: { ...app(), ...outfitToLook(worn, baseLook ? baseLook[ch] : app()) } }),
     // een los stuk of een set zonder personage (clothingpreview.js): wat een lijst toont is het stuk zelf, niet Tammo (eigenaar 22-11)
     pieceOf: (piece) => stukSpec(piece),
     setOf: (pieces) => setSpec(pieces),

@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Kleding bij een nieuw spel: het beginscherm is opnieuw opgemaakt met een groot draaibaar voorbeeld van voren, een wissel tussen Tammo en Tessa, de keuzes in groepen en een vaste knoppenbalk die altijd in beeld staat. Je kiest nu een hele outfit of per plek een kledingstuk en kleur, en huid, haar en kleding hebben een kleurstip. Samen spelen: iedereen kiest eigen kleding en de anderen zien die.
+- Kast, winkel en pashokje: je personage staat groot en van voren in beeld, en het menu opent op je kleding (het tabblad om te sorteren staat nu achteraan). Samen spelen: alleen je eigen weergave.
 - Straten in wijken en dorpen (#1353): klimplanten tegen de gevel, een bankje naast de voordeur en stalen afvalcontainers bij flats en bedrijven. Alles staat buiten de rijbaan en de containers zijn vast; de planten en bankjes loop je zo voorbij.
 - Fietspaden langs provinciale wegen krijgen een blauw bord voor verplicht fietspad (G11) kort na het begin, rechts van de fietser, op ooghoogte vrij van de rijbaan. Elke speler ziet dezelfde borden op dezelfde plekken, ook bij Samen spelen.
 - Onderdoor rijden onder een brug, viaduct of tunnel geeft geen korte stilstand meer van het beeld: de materialen van de constructie worden bij het laden voorbereid en niet pas als de brug in beeld komt (#1713).

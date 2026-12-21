@@ -702,7 +702,7 @@ t('menu\'s: kledingwinkel en kast leveren secties met items in de vorm van shopu
     previewOf: (w) => ({ kind: 'person', worn: w }), apply: () => false,
   };
   const secties = M.shopSections(ctx);
-  assert.ok(secties.length >= 3 && secties[0].title === 'Tabblad' && secties[1].items.length === 6, 'tabblad en sets eerst: ' + secties.map((s) => s.title));
+  assert.ok(secties.length >= 3 && secties[0].items.length === 6 && secties.at(-1).title === 'Tabblad', 'sets eerst, tabblad onderaan: ' + secties.map((s) => s.title));
   const items = secties.flatMap((s) => s.items);
   for (const it of items) assert.ok(it.id && it.label && Number.isFinite(it.price) && typeof it.buy === 'function' && it.preview, it.id);
   const koop = items.find((it) => it.id.startsWith('c-') && !it.disabled && it.price > 0);
@@ -817,7 +817,7 @@ t('winkelmenu en kast: tabbladen Heren, Dames en Uni sorteren en beperken niets 
   const stukken = () => M.shopSections(ctx).flatMap((s) => s.items).filter((it) => it.id.startsWith('c-')).map((it) => it.id.slice(2));
   M.setKledingTab('alles');
   const alles = stukken();
-  const tabs = M.shopSections(ctx)[0];
+  const tabs = M.shopSections(ctx).at(-1);
   assert.equal(tabs.title, 'Tabblad');
   assert.deepEqual(tabs.items.map((i) => i.id), ['ct-alles', 'ct-heren', 'ct-dames', 'ct-uni']);
   for (const tab of ['heren', 'dames', 'uni']) {
@@ -834,7 +834,7 @@ t('winkelmenu en kast: tabbladen Heren, Dames en Uni sorteren en beperken niets 
   // ook in de kast, en een onbekend tabblad valt terug op Alles; de tabkeuze staat niet in de save
   C.givePiece('tammo', alles[0]);
   M.setKledingTab('uni');
-  assert.equal(M.wardrobeSections({ ...ctx, ch: 'tammo' })[0].title, 'Tabblad');
+  assert.equal(M.wardrobeSections({ ...ctx, ch: 'tammo' }).at(-1).title, 'Tabblad');
   assert.equal(M.setKledingTab('onzin'), 'alles');
   assert.ok(!JSON.stringify(C.saveClothing ? C.saveClothing() : {}).includes('ct-'), 'tab niet in de save');
 });

@@ -237,7 +237,7 @@ function rowHtml(it, secTitle) {
 // dot goes (the picture shows the colour); the colour bars of a clothing set stay.
 const THUMB_GROUP = 'winkellijst';
 const THUMB_PX = 96; // 2x the 48 px square
-const THUMB_VIEW = { weapon: { angle: 0, zoom: 0.8 } }; // a weapon in profile and closer (it is long and thin); the rest at the preview's three-quarter view
+const THUMB_VIEW = { weapon: { angle: 0, zoom: 0.8 }, person: { angle: -1.55 }, piecefig: { angle: 0 } }; // a weapon in profile and closer (it is long and thin); the rest at the preview's three-quarter view
 function fillThumbs(list, items) {
   for (const ico of list.querySelectorAll('.sm-ico[data-thumb]')) {
     const id = ico.parentElement && ico.parentElement.dataset.id;
@@ -511,6 +511,7 @@ function setPreview(spec) {
   preview.show(spec);
   // een wapen is klein in beeld: dan krijgt de bon de ruimte (een voertuig houdt zijn hero)
   root.querySelector('.sm-stage').classList.toggle('compact', !!(spec && spec.kind === 'weapon'));
+  root.querySelector('.sm-stage').classList.toggle('tall', !!(spec && (spec.front || spec.kind === 'piecefig'))); // kleding: het personage groot
   syncStage();
 }
 
