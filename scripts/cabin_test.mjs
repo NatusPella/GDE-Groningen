@@ -344,5 +344,16 @@ check('wrak: de normale cabine niet', !C.wantsNormalCabin(wrak) && C.wantsWreckC
     check('na eerste persoon: het eenvoudige interieur weer terug', simpel.visible === true);
   }
 }
+// #1548: voorkijk voor naderende voertuigen
+{
+  const C2 = await import('../game/js/cabin3d.js');
+  check('voorkijk: stilstaand verandert niets', C2.cabinVoorkijk(30, 0, true) === 30);
+  check('voorkijk: wegrijdend verandert niets', C2.cabinVoorkijk(30, 20, false) === 30);
+  check('voorkijk: naderend met 10 m/s is 8 m eerder', C2.cabinVoorkijk(30, 10, true) === 22);
+  check('voorkijk: begrensd op CABIN_VOORKIJK_MAX', C2.cabinVoorkijk(30, 90, true) === 30 - C2.CABIN_VOORKIJK_MAX);
+  check('voorkijk: nooit onder nul, NaN blijft NaN', C2.cabinVoorkijk(3, 50, true) === 0 && Number.isNaN(C2.cabinVoorkijk(NaN, 5, true)));
+  check('voorkijk: naderende auto op 20 m met 10 m/s krijgt niveau 0', C2.cabinLodAt(C2.cabinVoorkijk(20, 10, true)) === 0 || C2.cabinLodAt(C2.cabinVoorkijk(20, 10, true)) === 1);
+}
+
 console.log(bad ? `${bad} mislukt` : `cabin_test: ok (${cases.length} voertuigen)`);
 process.exit(bad ? 1 : 0);
