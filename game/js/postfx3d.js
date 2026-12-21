@@ -294,6 +294,7 @@ export function createPostFX(renderer, scene, cam) {
     if (level === 'laag') {
       composer.addPass(new SceneMSAAPass(scene, cam, 4, OutputShader));
       composer.setSize(width, height);
+      timePasses();
       return;
     }
     // One NaN/Inf pixel from any shader would otherwise be smeared by the
@@ -320,9 +321,23 @@ export function createPostFX(renderer, scene, cam) {
     }
     composer.addPass(grade);
     composer.setSize(width, height);
+    timePasses();
+  }
+
+  // #1460 (render-stall): the time of each pass of the last frame (scene, bloom, grade), so a slow hoofdpas names the pass that blocked (scene3d.js hitch note)
+  const passMs = [];
+  function timePasses() {
+    if (!composer) return;
+    composer.passes.forEach((pass, i) => {
+      if (pass.__timed) return;
+      pass.__timed = true;
+      const orig = pass.render.bind(pass);
+      pass.render = (...a) => { const t = performance.now(); orig(...a); passMs[i] = performance.now() - t; };
+    });
   }
 
   return {
+    get passMs() { return passMs; },
     get level() { return level; },
     // where the scene itself is rendered (null: straight to the canvas)
     get sceneTarget() { return composer ? composer.passes[0].target : null; },
