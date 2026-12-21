@@ -19,11 +19,11 @@ import { BODY_IDS, BODY_TYPES } from './clothinghair.js';
 import { KLEDING_TABS, inTab } from './uiterlijk.js'; // #1754: tabbladen Heren, Dames en Uni sorteren, nooit een beperking
 
 const GROUPS = [
-  { title: 'Hoofd en gezicht', slots: ['hat', 'glasses', 'face', 'neck'] },
-  { title: 'Boven', slots: ['top', 'outer'] },
-  { title: 'Onder en voeten', slots: ['bottom', 'shoes'] },
-  { title: 'Tassen en sieraden', slots: ['back', 'jewel', 'wrist', 'hands'] },
-  { title: 'Sport', slots: SLOT_IDS, sport: true }, // voetbalkleding (22-11): alle sportstukken bij elkaar, ook shirt, broek en schoenen
+  { title: 'Hoofd en gezicht', tab: 'Hoofd', slots: ['hat', 'glasses', 'face', 'neck'] },
+  { title: 'Boven', tab: 'Boven', slots: ['top', 'outer'] },
+  { title: 'Onder en voeten', tab: 'Onder', slots: ['bottom', 'shoes'] },
+  { title: 'Tassen en sieraden', tab: 'Tassen', slots: ['back', 'jewel', 'wrist', 'hands'] },
+  { title: 'Sport', tab: 'Sport', slots: SLOT_IDS, sport: true }, // voetbalkleding (22-11): alle sportstukken bij elkaar, ook shirt, broek en schoenen
 ];
 // Sportstukken staan onder Sport en niet nog eens onder hun slot (de andere groepen laten ze weg)
 const inGroup = (g, piece) => SPORT_IDS.has(parsePiece(piece).item.id) === !!g.sport;
@@ -162,7 +162,7 @@ export function wardrobeSections(ctx) {
   const worn = wornPieces(ch);
   if (presets.some(Boolean)) {
     sections.push({
-      title: 'Outfits', keys: true, note: 'Eén druk en je staat er anders bij, ook onderweg met {6}. Bewaar de nieuwe met "Bewaar" hieronder',
+      title: 'Outfits', tab: 'Outfits', keys: true, note: 'Eén druk en je staat er anders bij, ook onderweg met {6}. Bewaar de nieuwe met "Bewaar" hieronder',
       items: presets.map((p, i) => (p ? {
         id: 'cp-' + i, icon: 'kl_outfit', label: p.name, desc: Object.values(p.worn).map((x) => (parsePiece(x) || { item: { label: '' } }).item.label).filter(Boolean).join(', ') + vermomSuffix(disguiseStars(worn, p.worn, { ch, stealth: setBonus(ch).stealth })),
         price: 0, keepFocus: true, verb: 'Aantrekken',
@@ -199,19 +199,19 @@ export function wardrobeSections(ctx) {
       buy() { const r = undoPreset(ch); return r.ok ? `${r.name} staat weer op plek ${r.index + 1}` : null; },
     });
   }
-  if (!ctx.fitting) sections.push(...kastHaarSecties(ctx));
-  if (completeSets.length) sections.push({ title: 'Sets', note: 'Alle stukken erbij? Dan zit er een set in je kast', items: completeSets.map((s) => setWardrobeItem(ctx, s)) });
+  if (!ctx.fitting) sections.push(...kastHaarSecties(ctx).map((s) => ({ ...s, tab: 'Haar' })));
+  if (completeSets.length) sections.push({ title: 'Sets', tab: 'Sets', note: 'Alle stukken erbij? Dan zit er een set in je kast', items: completeSets.map((s) => setWardrobeItem(ctx, s)) });
   for (const g of GROUPS) {
     const items = [];
     for (const slot of g.slots) {
       for (const piece of ownedPieces(ch).filter((p) => parsePiece(p).item.slot === slot && inGroup(g, p) && stukInTab(p)).sort()) items.push(wardrobeItem(ctx, piece));
     }
-    if (items.length) sections.push({ title: g.title, note: `${items.filter((it) => it.tag === 'Aan').length} aan`, items });
+    if (items.length) sections.push({ title: g.title, tab: g.tab, note: `${items.filter((it) => it.tag === 'Aan').length} aan`, items });
   }
-  sections.push({ title: 'Bewaar', note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de acht outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
+  sections.push({ title: 'Bewaar', tab: 'Outfits', note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de acht outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
   // Postuur: de lichaamsvorm (clothinghair.js). Kleding en haar zijn voor iedereen; alleen de pasvorm hangt van het lichaam af.
   sections.push({
-    title: 'Postuur', note: 'Alleen de pasvorm: elk kledingstuk en elk kapsel past bij elke vorm',
+    title: 'Postuur', tab: 'Postuur', note: 'Alleen de pasvorm: elk kledingstuk en elk kapsel past bij elke vorm',
     items: BODY_IDS.map((id) => ({
       id: 'cb-' + id, icon: 'kl_postuur', label: BODY_TYPES[id].label, desc: 'Je lichaamsvorm', price: 0, keepFocus: true, verb: 'Kiezen',
       tag: getBody(ch) === id ? 'Aan' : '', disabled: getBody(ch) === id ? 'Heb je al' : '',
@@ -219,7 +219,6 @@ export function wardrobeSections(ctx) {
       buy() { if (!setBody(ch, id)) return null; ctx.apply(0); return `Postuur: ${BODY_TYPES[id].label.toLowerCase()}`; },
     })),
   });
-  if (!ctx.fitting) sections.push(tabSection(ctx)); // sorteren staat onderaan: het menu opent op je kleding (21-12)
   return sections;
 }
 
@@ -314,16 +313,9 @@ let kledingTabNu = 'alles';
 export const getKledingTab = () => kledingTabNu;
 export function setKledingTab(tab) { kledingTabNu = KLEDING_TABS.some(([id]) => id === tab) ? tab : 'alles'; return kledingTabNu; }
 const stukInTab = (piece) => { const x = parsePiece(piece); return !!x && inTab(x.item.id, kledingTabNu); };
-// De tabbladsectie onderaan een kleding-, kast- of pashokjemenu: elke keuze sorteert de stukken eronder (stukken zonder man/vrouw-soort staan onder Uni).
-export function tabSection(ctx) {
-  return {
-    title: 'Tabblad', note: 'Sorteert alleen: elk stuk is voor ieder personage te dragen',
-    items: KLEDING_TABS.map(([id, label]) => ({
-      id: 'ct-' + id, icon: 'kl_outfit', label, desc: id === 'alles' ? 'Alle stukken' : id === 'uni' ? 'Stukken voor iedereen' : `Stukken die vaak bij ${label.toLowerCase()} horen, plus de stukken voor iedereen`,
-      price: 0, keepFocus: true, verb: 'Tonen', preview: ctx.previewOf(effectiveWorn(ctx.ch)), tag: kledingTabNu === id ? 'Aan' : '', disabled: kledingTabNu === id ? 'Staat al aan' : '',
-      buy() { setKledingTab(id); return `Tabblad ${label}`; },
-    })),
-  };
+// De filterrij boven de lijst van elk kledingmenu (shopui.js): sorteert de losse stukken (stukken zonder man/vrouw-soort staan onder Uni).
+export function kledingFilter() {
+  return { label: 'Losse stukken voor', kies: setKledingTab, opties: () => KLEDING_TABS.map(([id, label]) => ({ id, label, aan: kledingTabNu === id })) };
 }
 
 // De secties van een kledingwinkel. ctx: { ch, name, day, shopKey, hexCss, broke, pay, apply, previewOf, ownedBySlot, ... }.
@@ -334,16 +326,15 @@ export function shopSections(ctx) {
   const sale = saleOn(ctx.day);
   const out = [];
   // sets: de oude vaste sets van dit personage, altijd te koop (een stuk daaruit kan dagelijks wisselen, een set blijft)
-  out.push({ title: `Sets voor ${ctx.name}`, note: 'Alle stukken in één keer. Heb je er al een paar, dan betaal je alleen de rest', items: setsFor(ch).map((s) => shopSetItem(ctx, s)) });
+  out.push({ title: `Sets voor ${ctx.name}`, tab: 'Sets', note: 'Alle stukken in één keer. Heb je er al een paar, dan betaal je alleen de rest', items: setsFor(ch).map((s) => shopSetItem(ctx, s)) });
   const note = (slots) => {
     const lbl = slots.length ? slots.map(slotLabel).join(', ').toLowerCase() : 'voetbal- en trainingskleding';
     return `${lbl}. Deze winkel: ${profs.map((p) => PROFILES[p]).join(' en ')}${sale && profs.includes(sale.profile) ? `. Vandaag uitverkoop op ${PROFILES[sale.profile].toLowerCase()} (${Math.round(sale.discount * 100)} procent)` : ''}`;
   };
   for (const g of GROUPS) {
     const items = stock.filter((p) => g.slots.includes(parsePiece(p).item.slot) && inGroup(g, p) && stukInTab(p)).map((p) => shopItem(ctx, p, ctx.shopKey));
-    if (items.length) out.push({ title: g.title, note: note(g.sport ? [] : g.slots), items });
+    if (items.length) out.push({ title: g.title, tab: g.tab, note: note(g.sport ? [] : g.slots), items });
   }
-  if (!ctx.fitting) out.push(tabSection(ctx)); // sorteren staat onderaan: de winkel opent op de sets (21-12)
   return out;
 }
 
@@ -357,19 +348,19 @@ export function fittingSections(base) {
   const ch = ctx.ch;
   const out = [];
   const wardrobe = wardrobeSections(ctx);
-  // eerst je bewaarde outfits, dan wat de winkel heeft, dan de rest van de kast
+  // eerst je bewaarde outfits, dan wat de winkel heeft, dan de rest van de kast; groep en tab maken de tabbalk (shoplist.js)
   const head = wardrobe.filter((s) => s.title === 'Outfits');
   const rest = wardrobe.filter((s) => !head.includes(s));
-  out.push(...head);
+  const vanJou = (s) => ({ ...s, groep: 'Van jou' });
+  out.push(...head.map(vanJou));
   if (ctx.shopKey) {
     for (const s of shopSections(ctx)) {
-      out.push({ ...s, title: `Winkel: ${s.title}`, items: s.items.map((it) => ({ ...it, id: 'p-' + it.id })) });
+      out.push({ ...s, groep: 'Winkel', items: s.items.map((it) => ({ ...it, id: 'p-' + it.id })) });
     }
   }
-  out.push(...rest.map((s) => ({ ...s, items: s.items.map((it) => ({ ...it, id: it.id.startsWith('c-') ? 'k-' + it.id : it.id })) })));
+  out.push(...rest.map((s) => ({ ...vanJou(s), items: s.items.map((it) => ({ ...it, id: it.id.startsWith('c-') ? 'k-' + it.id : it.id })) })));
   const code = codeSection(ctx);
-  if (code) out.push(code);
-  out.push(tabSection(ctx));
+  if (code) out.push(vanJou({ ...code, tab: 'Outfits' }));
   return out;
 }
 

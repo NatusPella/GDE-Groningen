@@ -702,7 +702,7 @@ t('menu\'s: kledingwinkel en kast leveren secties met items in de vorm van shopu
     previewOf: (w) => ({ kind: 'person', worn: w }), apply: () => false,
   };
   const secties = M.shopSections(ctx);
-  assert.ok(secties.length >= 3 && secties[0].items.length === 6 && secties.at(-1).title === 'Tabblad', 'sets eerst, tabblad onderaan: ' + secties.map((s) => s.title));
+  assert.ok(secties.length >= 3 && secties[0].items.length === 6 && secties.every((s) => s.tab), 'sets eerst, elke sectie met een tabnaam: ' + secties.map((s) => s.title));
   const items = secties.flatMap((s) => s.items);
   for (const it of items) assert.ok(it.id && it.label && Number.isFinite(it.price) && typeof it.buy === 'function' && it.preview, it.id);
   const koop = items.find((it) => it.id.startsWith('c-') && !it.disabled && it.price > 0);
@@ -739,7 +739,7 @@ t('pashokje (ronde 4): passen, kast, outfit bewaren met postuur en kapsel, code 
   M.wardrobeSections(ctx).find((s) => s.title === 'Bewaar').items[0].buy();
   const secties = M.fittingSections(ctx);
   const titels = secties.map((s) => s.title);
-  assert.ok(titels.indexOf('Outfits') < titels.findIndex((t2) => t2.startsWith('Winkel:')) && titels.some((t2) => t2 === 'Boven') && titels.includes('Deel je look'), titels.join('|'));
+  assert.ok(titels.indexOf('Outfits') < secties.findIndex((s) => s.groep === 'Winkel') && secties.every((s) => s.groep && s.tab) && titels.some((t2) => t2 === 'Boven') && titels.includes('Deel je look'), titels.join('|'));
   const alle = secties.flatMap((s) => s.items);
   assert.equal(new Set(alle.map((i) => i.id)).size, alle.length, 'ids botsen niet');
   for (const it of alle) assert.ok(it.preview && typeof it.buy === 'function' && LS.itemIcon(it) in SI.SHOP_ICONS, it.id);
@@ -807,7 +807,7 @@ t('Samen spelen (ronde 4): de outfit van de ander is zichtbaar met kapsel en pos
   assert.ok(src('../game/js/coopnet.js').includes("'outfit': (world, body, van, n) =>") && /outfit/.test(src('../game/js/coopplayers.js')), 'het bericht outfit en de avatar-whitelist bestaan');
 });
 
-t('winkelmenu en kast: tabbladen Heren, Dames en Uni sorteren en beperken niets (#1754)', async () => {
+t('winkelmenu en kast: de filterrij Heren, Dames en Uni sorteren en beperken niets (#1754)', async () => {
   const M = await import('../game/js/clothingpanel.js');
   const U = await import('../game/js/uiterlijk.js');
   const ctx = {
@@ -817,11 +817,12 @@ t('winkelmenu en kast: tabbladen Heren, Dames en Uni sorteren en beperken niets 
   const stukken = () => M.shopSections(ctx).flatMap((s) => s.items).filter((it) => it.id.startsWith('c-')).map((it) => it.id.slice(2));
   M.setKledingTab('alles');
   const alles = stukken();
-  const tabs = M.shopSections(ctx).at(-1);
-  assert.equal(tabs.title, 'Tabblad');
-  assert.deepEqual(tabs.items.map((i) => i.id), ['ct-alles', 'ct-heren', 'ct-dames', 'ct-uni']);
+  const rij = M.kledingFilter();
+  assert.deepEqual(rij.opties().map((o) => o.id), ['alles', 'heren', 'dames', 'uni']);
+  assert.ok(!M.shopSections(ctx).some((s) => s.title === 'Tabblad'), 'het filter is geen afdeling meer');
   for (const tab of ['heren', 'dames', 'uni']) {
-    tabs.items.find((i) => i.id === 'ct-' + tab).buy();
+    rij.kies(tab);
+    assert.deepEqual(rij.opties().filter((o) => o.aan).map((o) => o.id), [tab]);
     assert.equal(M.getKledingTab(), tab);
     const lijst = stukken();
     assert.ok(lijst.length <= alles.length && lijst.every((p) => U.inTab(D.parsePiece(p).item.id, tab) && alles.includes(p)), tab);
@@ -834,7 +835,7 @@ t('winkelmenu en kast: tabbladen Heren, Dames en Uni sorteren en beperken niets 
   // ook in de kast, en een onbekend tabblad valt terug op Alles; de tabkeuze staat niet in de save
   C.givePiece('tammo', alles[0]);
   M.setKledingTab('uni');
-  assert.equal(M.wardrobeSections({ ...ctx, ch: 'tammo' }).at(-1).title, 'Tabblad');
+  assert.ok(M.wardrobeSections({ ...ctx, ch: 'tammo' }).flatMap((s) => s.items).filter((i) => i.id.startsWith('c-')).every((i) => U.inTab(D.parsePiece(i.id.slice(2)).item.id, 'uni')));
   assert.equal(M.setKledingTab('onzin'), 'alles');
   assert.ok(!JSON.stringify(C.saveClothing ? C.saveClothing() : {}).includes('ct-'), 'tab niet in de save');
 });

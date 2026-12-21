@@ -78,7 +78,11 @@ export function initShopUi(w) {
         <div><span class="sm-accent" aria-hidden="true"></span><span class="m-eb sm-tag"></span><h1 class="m-h1" id="shop-title"></h1><img class="sm-icon" alt=""></div>
         <div class="m-hr"><span class="mut">Op zak</span><span class="m-num sm-money" aria-label="Jouw geld"></span></div>
       </header>
-      <nav class="m-tablist sm-tabs" role="tablist" aria-label="Afdeling" hidden></nav>
+      <div class="sm-balk">
+        <div class="m-tablist sm-groepen" role="tablist" aria-label="Winkel of van jou" hidden></div>
+        <nav class="m-tablist sm-tabs" role="tablist" aria-label="Afdeling" hidden></nav>
+        <div class="sm-filter" role="group" hidden></div>
+      </div>
       <div class="sm-story" role="note" hidden><i aria-hidden="true">!</i><b></b><span></span><small></small></div>
       <div class="m-main sm-main">
         <div class="m-list sm-list"></div>
@@ -132,6 +136,7 @@ export function openShopMenu(w, s) {
   root.querySelector('.sm-icon').src = s.icon || shopIconUrl(s.type, 92);
   setStatus('', '');
   root.classList.add('visible');
+  root.classList.toggle('sm-kleding', s.type === 'kleding');
   document.body.classList.add('shop-open');
   render();
   const first = root.querySelector('.sm-item.story-ok') || root.querySelector('.sm-item:not([aria-disabled="true"])') || root.querySelector('.sm-item') || root.querySelector('.sm-close');
@@ -191,6 +196,7 @@ function render() {
   tab = keepTab(tabs, tab);
   const sections = tabSections(view.sections, tab);
   renderTabs(tabs);
+  renderFilter();
   if (view.banner) storyBanner = view.banner;
   renderStory();
   const list = root.querySelector('.sm-list');
@@ -262,8 +268,50 @@ function renderTabs(tabs) {
   const nav = root.querySelector('.sm-tabs');
   const was = nav.hidden;
   nav.hidden = !tabs.length;
-  nav.innerHTML = tabs.map((t) => `<button type="button" class="m-tab sm-tab" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}<small>${t.count}</small></button>`).join('');
+  // twee lagen (pashokje): eerst Winkel of Van jou, daaronder alleen de soorten van die helft
+  const groepen = [...new Set(tabs.map((t) => t.groep || ''))];
+  const nu = (tabs.find((t) => t.id === tab) || {}).groep || '';
+  const boven = root.querySelector('.sm-groepen');
+  boven.hidden = groepen.length < 2;
+  boven.innerHTML = groepen.length < 2 ? '' : groepen.map((g) => `<button type="button" class="m-tab sm-groep" role="tab" data-tab="${esc(tabs.find((t) => t.groep === g).id)}" aria-selected="${g === nu}">${esc(g)}</button>`).join('');
+  nav.innerHTML = tabs.filter((t) => (t.groep || '') === nu).map((t) => `<button type="button" class="m-tab sm-tab" role="tab" data-tab="${esc(t.id)}" aria-selected="${t.id === tab}">${esc(t.label)}<small>${t.count}</small></button>`).join('');
   if (was !== nav.hidden) syncFooter();
+}
+
+// de filterrij van een menu met `filter` (kledingmenu's): zichtbare knoppen boven de lijst, geen tabblad
+function renderFilter() {
+  const el = root.querySelector('.sm-filter');
+  const f = shop.filter;
+  el.hidden = !f;
+  el.setAttribute('aria-label', f ? f.label : 'Filter');
+  el.innerHTML = f ? `<span class="sm-fil-label">${esc(f.label)}</span>` + f.opties().map((o) => `<button type="button" class="sm-fil" data-filter="${esc(o.id)}" aria-pressed="${o.aan}">${esc(o.label)}</button>`).join('') : '';
+}
+
+function kiesFilter(id) {
+  shop.filter.kies(id);
+  armed = null;
+  render();
+  root.querySelector(`.sm-fil[data-filter="${CSS.escape(id)}"]`).focus({ preventScroll: true });
+}
+
+// pijltjes (en het kruis van de controller) binnen de filterrij: links en rechts kiest, omhoog of omlaag gaat terug naar de lijst
+function filterToets(a, k) {
+  const chips = [...root.querySelectorAll('.sm-fil')];
+  const i = chips.indexOf(a);
+  if (k === 'ArrowLeft' || k === 'ArrowRight') chips[(i + (k === 'ArrowLeft' ? -1 : 1) + chips.length) % chips.length].focus({ preventScroll: true });
+  else if (k === 'ArrowDown' || k === 's') focusRij(0);
+  else if (k === 'ArrowUp' || k === 'w') focusRij(-1);
+  else if (k === 'Enter' || k === ' ' || k === 'e' || k === 'f') kiesFilter(a.dataset.filter);
+  else return false;
+  return true;
+}
+
+function focusRij(n) {
+  const el = [...root.querySelectorAll('.sm-item')].at(n);
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: 'nearest' });
+  select(el.dataset.id);
 }
 
 function viewSections() {
@@ -630,7 +678,9 @@ function onClick(e) {
   if (e.target.closest('.sm-close')) { closeShopMenu(); return; }
   const op = e.target.closest('.sm-oplossing');
   if (op) { toonItem(op.dataset.oplossing); return; }
-  const tb = e.target.closest('.sm-tab');
+  const tb = e.target.closest('.sm-tab, .sm-groep');
+  const fi = e.target.closest('.sm-fil');
+  if (fi) { kiesFilter(fi.dataset.filter); return; }
   if (tb) { showTab(tb.dataset.tab); return; }
   if (e.target.closest('.sm-undo') || e.target.closest('.sm-hundo')) { doUndo(); return; }
   if (e.target.closest('.sm-hbuy')) { if (sel) activate(sel); return; }
@@ -665,6 +715,8 @@ function move(dir) {
   if (!items.length) return;
   const cur = document.activeElement && document.activeElement.classList.contains('sm-buy') ? items.find((el) => el.dataset.id === sel) : document.activeElement;
   const i = items.indexOf(cur);
+  // omhoog vanaf de bovenste regel gaat naar de filterrij, als het menu er een heeft
+  if (dir < 0 && i === 0 && shop.filter) { root.querySelector('.sm-fil[aria-pressed="true"]').focus({ preventScroll: true }); return; }
   const next = items[i < 0 ? 0 : (i + dir + items.length) % items.length];
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });
@@ -689,6 +741,8 @@ function onKey(e) {
     return;
   }
   e.preventDefault();
+  const fil = document.activeElement;
+  if (fil && fil.classList.contains('sm-fil') && filterToets(fil, lower)) return;
   if (e.repeat && !k.startsWith('Arrow') && lower !== 'w' && lower !== 's') return;
   if (k === 'Escape' || k === 'Backspace' || lower === 'q') {
     if (escActie(armed) === 'annuleer') { armed = null; setStatus('Niets gedaan', ''); renderDetail(); } else closeShopMenu();

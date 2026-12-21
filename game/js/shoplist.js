@@ -155,9 +155,23 @@ function echteSecties(sections) {
   uit.splice(Math.max(0, kop), 0, wapens);
   return uit;
 }
+// Kledingmenu's geven elke sectie een korte `tab` (en het pashokje een `groep`: Winkel of Van jou): secties met dezelfde naam delen dan een tabblad.
+function gebundeldeTabs(real) {
+  const groepen = [...new Set(real.map((s) => s.groep || ''))].sort((a, b) => (b === 'Winkel') - (a === 'Winkel'));
+  return groepen.flatMap((groep) => {
+    const van = real.filter((s) => (s.groep || '') === groep);
+    const tabs = [...new Set(van.map((s) => s.tab || s.title))].map((label) => {
+      const items = van.filter((s) => (s.tab || s.title) === label).flatMap((s) => s.items);
+      return { id: `g|${groep}|${label}`, label, groep, count: items.length, owned: items.filter((it) => itemStatus(it, 0).id === 'heb').length };
+    });
+    if (tabs.length < 2) return tabs;
+    return [...tabs, { id: `g|${groep}|`, label: 'Alles', groep, count: tabs.reduce((n, t) => n + t.count, 0), owned: tabs.reduce((n, t) => n + t.owned, 0) }];
+  });
+}
 export function shopTabs(sections) {
   const real = echteSecties(sections);
   if (real.length < 2) return [];
+  if (real.some((s) => s.tab)) return gebundeldeTabs(real);
   const tabs = real.map((s, i) => ({ id: 's' + i, label: s.title, count: s.items.length, owned: s.items.filter((it) => itemStatus(it, 0).id === 'heb').length }));
   return [...tabs, { id: 'alles', label: 'Alles', count: tabs.reduce((n, t) => n + t.count, 0), owned: tabs.reduce((n, t) => n + t.owned, 0) }];
 }
@@ -166,6 +180,11 @@ export function shopTabs(sections) {
 export function tabSections(sections, tab) {
   const real = echteSecties(sections);
   if (!tab || tab === 'alles') return real;
+  if (String(tab).startsWith('g|')) {
+    const [, groep, label] = tab.split('|');
+    const uit = real.filter((s) => (s.groep || '') === groep && (!label || (s.tab || s.title) === label));
+    return uit.length ? uit : real;
+  }
   const i = Number(String(tab).slice(1));
   return real[i] ? [real[i]] : real;
 }
