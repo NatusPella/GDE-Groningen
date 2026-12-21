@@ -3809,6 +3809,10 @@
    "reden": "Alleen beeld: de voorwerpen in de hand bij eten, drinken, bellen en loophulpen (#1460); elke speler rekent houding en voorwerp zelf uit het zaad van de figuur en de bovenlijfactie die al meereist; het optionele voorwerp-nummer staat in animstate.js encodeUpper (zie COOP-GAST.md)."
   },
   {
+   "glob": "spelereten",
+   "reden": "Per speler: de eet- of drinkactie na horeca is lokaal en puur; de bovenlijfactie reist al mee in coopUpper (animstate.js), dus medespelers zien het zonder nieuw bericht en zonder hostrecht (#1756)."
+  },
+  {
    "glob": "propgrips",
    "reden": "Alleen beeld: de greeptabel en de eet- en drinkcyclus (#1460), pure data en wiskunde zonder spelstaat; het voorwerp-nummer in het netwerk-id staat in animstate.js (zie COOP-GAST.md)."
   },
