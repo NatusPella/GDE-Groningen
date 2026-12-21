@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Stemmen eindigen niet meer op ruis: na het laatste woord stond in een deel van de spraakclips nog een tiende seconde sissende ruisvloer die abrupt wegviel. Die staart is in 658 clips weggeknipt met een korte uitdoving; de clips zijn iets korter en de gesproken tekst is niet veranderd. Clips die later opnieuw zijn ingesproken zijn niet aangeraakt. Samen spelen: niets te doen, de clips zijn lokaal per speler.
 
 - Een voertuig dat in de binnenbocht tussen twee korte treinwagens staat, wordt door de trein nu helemaal uit de wagens gezet en blijft er niet meer in de buurwagen staan (bijvoorbeeld bij Bad Nieuweschans).
 - Prestaties (#1594): de gecompileerde spelcode wordt vanaf de eerste start bewaard in plaats van pas na een paar starten, zodat het laden bij een volgende start sneller is.

@@ -644,6 +644,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 - [KUNST-LICENTIES.md](KUNST-LICENTIES.md): Licenties van de kunstwerkfoto's (ontwikkeling)
 - [SNELWEGBEBORDING.md](SNELWEGBEBORDING.md): Snelwegbebording, matrixborden en de Ring
 - [TTS-KOSTEN-19-12.md](TTS-KOSTEN-19-12.md): TTS-kosten 19-12 (opdracht eigenaar: "alle TTS gemaakt")
+- [TTS-RUIS-29-11.md](TTS-RUIS-29-11.md): ruisstaart aan het einde van spraakclips (#1434), meting en herstel, niets beluisterd
 - [VERKEERSBORDEN.md](VERKEERSBORDEN.md): Verkeersborden volgens het RVV 1990
 - [VOERTUIG-INTERIEURS.md](VOERTUIG-INTERIEURS.md): Voertuigruiten en interieurs (#1739, #1460)
 - [WEGEN-REALISME.md](WEGEN-REALISME.md): Wegen, markeringen, overwegen en bruggen volgens de echte wereld
