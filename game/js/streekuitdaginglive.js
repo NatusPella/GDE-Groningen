@@ -23,7 +23,7 @@ import { HOGELAND_PRIZE } from './economy.js';
 import { tuneCheck } from './tuningpurpose.js'; // G38: de Hogelandrit vraagt een getunede auto
 import { DIENST_API } from './activitykit.js';
 import { verplaatsStil } from './cheats.js'; // herkansing: de auto terug naar Warffum
-import { ritHerkansing, herkansWacht } from './herkansing.js';
+import { ritHerkansing, herkansWacht, herstartStap, herstartNieuw } from './herkansing.js';
 import { lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): de rit van een gast in zijn eigen auto
 
 let run = null;
@@ -55,6 +55,7 @@ function beginRit(world) {
 // Herkansing met één toets (Enter op de uitslagkaart): staat de auto niet bij de start, dan gaat hij terug naar Warffum en begint de rit zodra
 // de plek er is (hoogstens HERKANS_WACHT_MAX seconden). Lokaal: alleen voor wie zelf reed; een gast start met E bij de start (via de gastheer).
 let herstartWacht = null;
+let herstartHold = herstartNieuw();   // #1629: Delete vasthouden tijdens de rit zet je terug naar de start (zelfde regels als de ringrace)
 function herstart(world) {
   const p = hoofdspeler(world), v = p && p.inVehicle;
   const tune = v ? tuneCheck('hogelandrit', v) : { ok: true, text: '' };
@@ -86,6 +87,8 @@ export function updateStreekuitdaging(world, dt) {
   if (!run || !world) return;
   const p = hoofdspeler(world);
   if (world.input && stopPressed(world.input)) { stopRit(world, 'Hogelandrit gestopt'); return; }
+  const hh = herstartStap(herstartHold, { ingedrukt: !!(world.input && world.input.isDown && world.input.isDown('delete')), dt, lopend: true, gast: world.coopRole === 'client' }); herstartHold = hh.s;
+  if (hh.actie) { run = null; showGhostCar(null); simHudTik(0, null); clearUserWaypoint(); herstart(world); return; }   // dezelfde rit opnieuw: geen record, geen kosten
   if (!p || !p.inVehicle) { stopRit(world, 'Hogelandrit gestopt: je stapte uit.'); return; }
   run.t += Number.isFinite(dt) ? Math.max(0, dt) : 0;
   const sp = spookStap(run.spook, run.t, p.x, p.y, (p.inVehicle || p).angle);
