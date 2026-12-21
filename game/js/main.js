@@ -3,6 +3,7 @@ import './storagekeys.js';
 import './savescopeactivate.js'; // 22-11: de voortgang van de save die opent (prestaties, kaart, gebieden, garage, enz.) komt in de werksleutels, vóór elke andere module
 import { hoofdspeler } from './players.js';
 import { createCadence, SIM_RATES } from './simcadence.js';
+import { createSimKern, createPoseTrack } from './simkern.js';
 import { beginVehicleFrame } from './vehicleindex.js';
 import './oudmigratie.js';
 import { streamTreeProps } from './treeprops.js';
@@ -1367,6 +1368,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   let laatsteFrameMs = 16;
   let soloWachtS = 0;
   let menuDt = 0;
+  const simKern = createSimKern(), kernPeds = createPoseTrack(), kernWild = createPoseTrack(); let kernLive = false; // #1760: voetgangers en dieren op een vaste 30-Hz-stap met interpolatie voor het tekenen (simkern.js); ?perfoff=simkern zet terug op elk beeld
   const simCadence = createCadence(SIM_RATES); // #1760: vaste 60-Hz-klok met eigen cadans per traag systeem; ?perfoff=cadans zet alles terug op elk beeld
   const popStagger = createPopStagger(POP_SLOTS); // #efficiëntie: verkeer en voetgangers op verschillende frames
   const tileFollow = {};
@@ -1410,7 +1412,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     const zuinig = getSettings().zuinig;
     if (zuinig && skipFrame(now - last)) return;
     const frameMs = now - last;
-    if (frameMs > 250) simCadence.reset(); // een tabwissel of lange stilstand haalt niets in
+    if (frameMs > 250) { simCadence.reset(); simKern.reset(); kernPeds.reset(); kernWild.reset(); } // een tabwissel of lange stilstand haalt niets in
     const dt = Math.min(0.05, frameMs / 1000);
     // Het bewuste wachten van de zuinige modus is geen traag beeld (#561): de adaptieve kwaliteit
     // (noteFrame doet dezelfde aftrek) en het tegelbudget mogen de cap niet als GPU-drukte lezen.
@@ -1667,7 +1669,10 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // pas na update3D werd gezet was bij het volgende tekenen al weer weg (audit toestandsmachines 13-12, nr. 7, open punt)
     fg('updatePhotoMode', () => updatePhotoMode(dt, world));
     if (!cover || menuDt >= MENU_FRAME_S[cover]) {
-      frameGuard.run('update3D', update3D, Math.min(0.1, menuDt), world);
+      // #1760: voetgangers en dieren tekenen op de pose tussen de laatste twee stappen; daarna staat de sim-pose er weer (ook voor snapshot, HUD en kaart)
+      const kernAlpha = kernLive && simKern.enabled ? simKern.alpha : -1;
+      if (kernAlpha >= 0) { kernPeds.apply(world.pedestrians, kernAlpha); if (world.wildlife) kernWild.apply(world.wildlife, kernAlpha); }
+      try { frameGuard.run('update3D', update3D, Math.min(0.1, menuDt), world); } finally { kernPeds.restore(); kernWild.restore(); }
       menuDt = 0;
     }
     if (DEV) frameGuard.run('invariants', invariantTick, dt, world, () => ({ ...(world.pausedScreens || {}), pauzemenu: isPauseMenuOpen() || !!(world.pausedScreens && world.pausedScreens.pauzemenu), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: isHoldOpen(), wiel: radialIsOpen() })); // dev-modus: de invarianten van invariants.js, hoogstens één regel per seconde per regel
@@ -1691,9 +1696,12 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   function updateGameplay(dt) {
     world.time += dt;
     simCadence.enabled = !perfOff('cadans');
+    simKern.enabled = !perfOff('simkern');
+    const kdt = simKern.tick(dt); // #1760: de sim-tijd voor voetgangers en dieren (0 = dit beeld geen stap)
     const cd = simCadence.tick(dt); // #1760: de trage systemen op eigen cadans (simcadence.js, docs/SIM-CADANS-21-12.md); een gast tikt niet mee
     // samen spelen (#95): een gast draait de wereld van de host niet zelf; die komt via het net (coopnet.js, coopworld.js)
     if (world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { runLoop('gameplay', 'guest', world, dt, fg); return; } // #1652: a guest runs the registered guest systems (framesystems.js) and not the rest of updateGameplay; the world of the host comes over the net (coopnet.js, coopworld.js)
+    kernLive = true; // #1760: host en alleenspeler tikken de kern; een gast (hierboven) heeft geen pose-track en tekent de snapshot zelf
     // money must stay a number: a NaN from any price or reward is undone
     if (Number.isFinite(world.money)) world._goodMoney = world.money;
     else {
@@ -1893,12 +1901,12 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     }
     updateDrunk(dt, world);
     probe.mark('combat');
-    frameGuard.run('updatePedestrians', updatePedestrians, dt, world);
+    if (kdt) { frameGuard.run('updatePedestrians', updatePedestrians, kdt, world); if (simKern.enabled) kernPeds.afterStep(world.pedestrians); }
     probe.mark('peds');
     // #1534: het blok 'wildlife' bevat veel losse systemen; elk stuk van 25 ms of meer komt als eigen regel in de haperingenlog
     let lapT = performance.now();
     const lap = (naam) => { const t = performance.now(); if (t - lapT >= 15) hitchlog.note('leven: ' + naam, t - lapT); lapT = t; };
-    frameGuard.run('updateWildlife', updateWildlife, dt, world);
+    if (kdt) { frameGuard.run('updateWildlife', updateWildlife, kdt, world); if (simKern.enabled && world.wildlife) kernWild.afterStep(world.wildlife); }
     lap('dieren');
     takeAnimalHits(world, damagePlayer);   // a wolf bite on this device's player (provinceanimals.js; a guest queues its own in coopextra3d.js)
     tickSchaapontvoering(dt, world);
