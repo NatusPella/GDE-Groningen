@@ -26,9 +26,10 @@ import { afterBenchmarkPlan } from './benchmarkreturn.js';
 // trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs
 import { startTheme, stopTheme } from './theme.js';
 import { COW_LOADING } from './flavourlines.js';
-import { MENU_FRAME_S, getRenderer, streamPending } from './scene3d.js';
+import { devWarn } from './devwarn.js';
+import { MENU_FRAME_S, getRenderer, streamPending, refreshRenderScale } from './scene3d.js';
 import { makeMenuGate, GATE } from './menuready.js';
-import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue, refineFirstRunPick, applyDeviceProfile, deviceProfileLabel } from './gfxprofile.js';
+import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue, measureFloorTest, setFloorScale, applyFloorVerdict, refineFirstRunPick, applyDeviceProfile, deviceProfileLabel } from './gfxprofile.js';
 import { isSteamDeck } from './deck.js';
 import { setSetting } from './settings.js';
 import { ABOUT_HTML } from './credits.js';
@@ -521,7 +522,7 @@ function benchmarkFirstRun(opts, done) {
   };
   window.addEventListener('keydown', onKey, true);
   // a hidden or throttled tab must not keep the first start waiting
-  timer = setTimeout(() => { hiddenAbort = document.hidden; ctl.abort(); }, FIRST_RUN_MS + 3500);
+  timer = setTimeout(() => { hiddenAbort = document.hidden; ctl.abort(); }, FIRST_RUN_MS + 7000);
   measureAutoPreset({
     ms: FIRST_RUN_MS,
     signal: ctl.signal,
@@ -529,6 +530,15 @@ function benchmarkFirstRun(opts, done) {
       try { if (opts && opts.tick) opts.tick(0.016); } catch (e) { /* simulatie nog niet klaar */ }
       if (opts && opts.render) opts.render(0.016, 0);
     },
+  }).then((res) => {
+    // #1758: the floor test (does the lowest render scale buy anything? if not, the governor leaves the scale alone); skipped when the player skipped
+    if (!res || skipped || ctl.signal.aborted) return res;
+    const render = () => {
+      try { if (opts && opts.tick) opts.tick(0.016); } catch (e) { devWarn('startscreen', e); }
+      if (opts && opts.render) opts.render(0.016, 0);
+    };
+    return measureFloorTest({ render, signal: ctl.signal, applyScale: (sc) => { setFloorScale(sc); refreshRenderScale(); } })
+      .then((v) => { applyFloorVerdict(v); return res; }, () => res);
   }).then(finish, () => finish(null));
 }
 

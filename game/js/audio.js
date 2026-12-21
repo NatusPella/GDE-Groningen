@@ -223,15 +223,28 @@ function buildReverb() {
   roomGain.gain.value = 0;
   const hallGain = ctx.createGain();
   hallGain.gain.value = 0;
-  send.connect(room).connect(roomGain).connect(worldIn);
-  send.connect(hall).connect(hallGain).connect(worldIn);
+  room.connect(roomGain).connect(worldIn);
+  hall.connect(hallGain).connect(worldIn);
   const canyonGain = ctx.createGain();
   canyonGain.gain.value = 0.3;
   const openGain = ctx.createGain();
   openGain.gain.value = 0.15;
   send.connect(canyon).connect(canyonGain).connect(worldIn);
   send.connect(open).connect(openGain).connect(worldIn);
-  return { send, canyonGain, openGain, roomGain, hallGain };
+  // #1758 graph-bypass: the room and hall convolvers only get the signal while their wet gain is up (outside they sit at 0 and still convolved
+  // every block); `on` is the current state, `idleAt` when the gain was last seen at 0
+  const bypass = { room: { node: room, on: false, idleAt: 0 }, hall: { node: hall, on: false, idleAt: 0 } };
+  return { send, canyonGain, openGain, roomGain, hallGain, bypass };
+}
+const CONVOLVER_IDLE_S = 4; // the wet gain fades with a 0.5 s time constant: after 4 s it is under -50 dB and the feed may go
+function feedConvolver(send, b, wanted, t) {
+  if (wanted > 0.001) {
+    b.idleAt = 0;
+    if (!b.on) { send.connect(b.node); b.on = true; }
+  } else if (b.on) {
+    if (!b.idleAt) b.idleAt = t;
+    else if (t - b.idleAt >= CONVOLVER_IDLE_S) { try { send.disconnect(b.node); } catch (e) { devWarn('audio', e); } b.on = false; b.idleAt = 0; }
+  }
 }
 
 function setReverb(density, openness, closedCabin, inside = null) {
@@ -242,6 +255,7 @@ function setReverb(density, openness, closedCabin, inside = null) {
   reverb.openGain.gain.setTargetAtTime((0.05 + openness * 0.4 + (1 - density) * 0.05) * out, t, 0.5);
   reverb.roomGain.gain.setTargetAtTime(inside ? inside.room : 0, t, 0.5);
   reverb.hallGain.gain.setTargetAtTime(inside ? inside.hall : 0, t, 0.5);
+  if (reverb.bypass) { feedConvolver(reverb.send, reverb.bypass.room, inside ? inside.room : 0, t); feedConvolver(reverb.send, reverb.bypass.hall, inside ? inside.hall : 0, t); }
   reverb.send.gain.setTargetAtTime(closedCabin ? 0.05 : 0.2, t, 0.3);
 }
 

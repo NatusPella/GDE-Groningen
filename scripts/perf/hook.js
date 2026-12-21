@@ -28,7 +28,7 @@
     S.load[i] = document.getElementById('load-screen') ? 1 : 0;
   };
   const flush = (ts) => {
-    if (frameTs >= 0 && H.recording) { H.frames.push([frameTs, cpu]); if (window.__perfFrames) note(H.frames.length - 1, ts); }
+    if (frameTs >= 0 && H.recording) { H.frames.push([frameTs, cpu]); hookProbe(); samplePasses(); if (window.__perfFrames) note(H.frames.length - 1, ts); }
     frameTs = ts; cpu = 0;
   };
   const pollGpu = () => {
@@ -72,7 +72,24 @@
       for (const e of list.getEntries()) H.longTasks.push(Math.round(e.duration));
     }).observe({ type: 'longtask', buffered: false });
   } catch (e) { H.longTaskState = 'unavailable'; }
-  H.start = () => { H.frames = []; H.longTasks = []; H.gpuSum = 0; pending.length = 0; S.gpu = []; S.load = []; S.cause = []; S.progs = -1; H.recording = true; };
+  // per-system and per-render-pass counters (#1758): the game's frame guard times every system it runs (framesafe.js probe) and the post chain
+  // times its passes (postfx3d.js passMs); while recording the hook sums count, total and max per name, read as H.stop().marks. The owner
+  // runs this once; nothing here runs outside a recording.
+  const M = new Map();
+  const mark = (name, ms) => { let m = M.get(name); if (!m) { m = { n: 0, sum: 0, max: 0 }; M.set(name, m); } m.n++; m.sum += ms; if (ms > m.max) m.max = ms; };
+  H.mark = mark;
+  const hookProbe = () => { const fg = window.__frameGuard; if (fg && fg.probe !== mark) fg.probe = mark; return fg; };
+  const samplePasses = () => {
+    const pf = window.__scene3d && window.__scene3d.postfx;
+    if (!pf || !pf.passMs) return;
+    pf.passMs.forEach((ms, i) => { if (ms >= 0) mark('pass:' + i, ms); });
+  };
+  const marksOut = () => {
+    const out = {}, r2 = (x) => Math.round(x * 100) / 100;
+    for (const [k, m] of M) out[k] = { n: m.n, avg: r2(m.sum / m.n), max: r2(m.max), perFrame: H.frames.length ? r2(m.sum / H.frames.length) : 0 };
+    return out;
+  };
+  H.start = () => { M.clear(); hookProbe(); H.frames = []; H.longTasks = []; H.gpuSum = 0; pending.length = 0; S.gpu = []; S.load = []; S.cause = []; S.progs = -1; H.recording = true; };
   // the frame series for the 30-fps norm (scripts/perf/norm30_rules.mjs): frame k is the interval from frame k to k+1, with the work
   // (cpu), GPU ms and load-screen flag of frame k; boot0 = performance.now() of the first frame (the load window counts from the boot)
   const series = (f) => {
@@ -109,6 +126,7 @@
   H.pacing = () => pacingStats(H.frames);
   H.stop = () => {
     H.recording = false;
+    if (window.__frameGuard && window.__frameGuard.probe === mark) window.__frameGuard.probe = null;
     if (H.ext) pollGpu();
     const f = H.frames;
     const dts = [];
@@ -127,6 +145,7 @@
       longTasks: H.longTasks.length, longMax: H.longTasks.length ? Math.max(...H.longTasks) : 0,
       over50: dts.filter((d) => d > 50).length, over100: dts.filter((d) => d > 100).length,
       pacing: pacingStats(f),
+      marks: marksOut(),
       ...(window.__perfFrames ? { series: series(f) } : {}),
     };
   };

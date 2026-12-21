@@ -2,12 +2,13 @@
 // resolution. A preset sets every graphics setting at once; the player can
 // still change each one in Instellingen > Beeld.
 import { icoon } from './icons.js';
+import { devWarn } from './devwarn.js';
 import { getSettings, setSetting } from './settings.js';
 import { DRAW_DISTANCE_LABELS } from './viewdist.js';
 import { KEYS } from './storagekeys.js';
 import { FLAGS, perfOff } from './devflags.js';
 import { frameWorkMs } from './framecap.js';
-import { makeGovernor, governorFrame, settleScale, setPaused as setGovernorPaused, cpuLevelOf, governorSnapshot } from './qualitygovernor.js';
+import { makeGovernor, governorFrame, settleScale, setPaused as setGovernorPaused, cpuLevelOf, governorSnapshot, trimmedPace, judgeFloorTest, setFloorVerdict, exportGovState, seedGovernor, encodeGovState, parseGovState, FLOORS } from './qualitygovernor.js';
 import { setLodBias } from './lodlevels.js';
 import { gpuFrameMs } from './gputimer.js';
 import { escapeHtml } from './htmlescape.js';
@@ -341,6 +342,48 @@ export function measureAutoPreset({ ms = 3500, render = null, signal = null } = 
   });
 }
 
+// --- the governor's memory per GPU and the floor test (#1758, ADR 0095) -----
+// The end level of the governor (and the verdict of the floor test) is kept in gde-settings (gfxGov) behind a key of GPU, preset and
+// window size, so the next start does not walk down the ladder again with a hitch per step. Pure helpers first, then the runtime.
+export const gpuKey = (renderer) => String(renderer || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 'onbekend';
+export const govMemoryKey = (renderer, preset, width, height) =>
+  `${gpuKey(renderer)}|${/^[a-z]+$/.test(preset) ? preset : 'vlot'}|${Math.round((width || 0) / 160) * 160}x${Math.round((height || 0) / 160) * 160}`;
+export const encodeGovMemory = (key, state) => `${key}|${encodeGovState(state)}`;
+// '' / a bad string / another key: null
+export function parseGovMemory(str, key) {
+  if (typeof str !== 'string' || !str.startsWith(key + '|')) return null;
+  return parseGovState(str.slice(key.length + 1));
+}
+export const GOV_MEMORY_RE = /^[a-z0-9-]{1,40}\|[a-z]+\|\d+x\d+\|[0-9,]*;c\d+;p(-1|0|1)$/;
+
+// Measures the trimmed pace of real frames at the full scale and at the floor scale (the title screen: a resize hitch does not matter there)
+// and returns judgeFloorTest's verdict (null when it could not measure). applyScale(s) sets the drawing buffer's scale; render() draws a
+// frame when the caller drives the loop. raf/clock are injectable for the test.
+export function measureFloorTest({ ms = 1500, skipMs = 450, render = null, applyScale, signal = null, raf = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : null), floor = FLOORS.scale } = {}) {
+  if (!raf || typeof applyScale !== 'function') return Promise.resolve(null);
+  const phase = (scale) => new Promise((resolve) => {
+    const times = [];
+    let t0 = 0, last = 0;
+    try { applyScale(scale); } catch (e) { resolve(null); return; }
+    const step = (now) => {
+      if (signal && signal.aborted) { resolve(null); return; }
+      if (!t0) t0 = now;
+      if (last && now - t0 > skipMs) times.push(now - last);
+      last = now;
+      if (render) { try { render(); } catch (e) { devWarn('gfxprofile', e); } }
+      if (now - t0 < ms + skipMs) raf(step); else resolve(times);
+    };
+    raf(step);
+  });
+  return (async () => {
+    const full = await phase(1);
+    const low = full ? await phase(floor) : null;
+    try { applyScale(1); } catch (e) { devWarn('gfxprofile', e); }
+    if (!full || !low) return null;
+    return judgeFloorTest(trimmedPace(full), trimmedPace(low));
+  })();
+}
+
 // --- first-run advice ----------------------------------------------------
 
 const ADVICE_KEY = KEYS.gfxAdvice;
@@ -606,15 +649,61 @@ export const qualitySnapshot = () => ({ ...governorSnapshot(gov), regelaar: govO
 export function settleQualityScale() {
   if (!govOn || perfOff('regelaar') || !getSettings().autoResolution) return false;
   settleScale(gov);
+  rememberGovernor();
   if (dyn.scale === gov.knobs.scale) return false;
   dyn.scale = gov.knobs.scale;
   return true;
 }
-function governedFrame(ms, cpuMs) {
+// the remembered state of the governor (see above): read once the renderer is known, written at a calm moment when it changed
+let memCtx = null, memSeeded = false, memSaved = '', memChanges = -1, pendingSim = NaN;
+function memoryKey() {
+  if (!memCtx) {
+    try {
+      const sc = typeof window !== 'undefined' ? window.__scene3d : null;
+      if (!sc || !sc.renderer) return '';
+      memCtx = readGpu(sc.renderer.getContext()).renderer || 'onbekend';
+    } catch (e) { memCtx = 'onbekend'; }
+  }
+  const w = typeof window !== 'undefined' ? window.innerWidth : 0, h = typeof window !== 'undefined' ? window.innerHeight : 0;
+  return govMemoryKey(memCtx, currentPreset(), w, h);
+}
+function seedFromMemory() {
+  const key = memoryKey();
+  if (!key) return false;
+  memSeeded = true;
+  const st = parseGovMemory(getSettings().gfxGov, key);
+  memSaved = st ? encodeGovMemory(key, st) : '';
+  if (!st || !seedGovernor(gov, st)) return false;
+  memChanges = gov.changes;
+  return true;
+}
+function rememberGovernor() {
+  if (!memSeeded || gov.changes === memChanges) return;
+  memChanges = gov.changes;
+  const key = memoryKey();
+  if (!key) return;
+  const str = encodeGovMemory(key, exportGovState(gov));
+  if (str !== memSaved && GOV_MEMORY_RE.test(str)) { memSaved = str; setSetting('gfxGov', str); }
+}
+// The floor test's verdict (the title screen, startscreen.js): pixels that cost nothing take the render scale off the governor's ladder.
+// the title screen sets the render scale for the floor test (the caller then calls refreshRenderScale)
+export function setFloorScale(sc) { dyn.scale = sc; }
+export function applyFloorVerdict(v) {
+  if (!v) return null;
+  setFloorVerdict(gov, v);
+  gov.changes++;
+  rememberGovernor();
+  return v;
+}
+// any system that knows how long the simulation part of the frame took reports it here before noteFrame (a frame with a long simulation is no
+// measure of the graphics load, qualitygovernor.js)
+export function noteSimTime(ms) { pendingSim = ms; }
+function governedFrame(ms, cpuMs, simMs = NaN) {
   dyn.now += ms;
   if (dyn.grace > 0) { dyn.grace -= ms; setGovernorPaused(gov, true); return false; }
   setGovernorPaused(gov, govPaused);
-  if (!governorFrame(gov, ms, cpuMs, gpuFrameMs())) return false;
+  const seeded = !memSeeded && !govPaused && seedFromMemory();
+  if (!governorFrame(gov, ms, cpuMs, gpuFrameMs(), simMs) && !seeded) return false;
   const k = gov.knobs;
   dyn.probe = null;
   dyn.cpuLevel = cpuLevelOf(k); // dyn.scale follows at a calm moment (settleQualityScale)
@@ -626,7 +715,8 @@ function governedFrame(ms, cpuMs) {
 
 // One rendered in-game frame: interval and main-thread ms. True when
 // something changed.
-export function noteFrame(ms, cpuMs) {
+export function noteFrame(ms, cpuMs, simMs = pendingSim) {
+  pendingSim = NaN;
   if (perfCounterOn()) notePerfFrame(ms, cpuMs);
   const st = getSettings();
   if (!st.autoResolution || FLAGS.dynvast) { // ?dynvast: beeldtools onder last (beeldregressie, hertest, wereldbugs): geen terugval
@@ -642,7 +732,7 @@ export function noteFrame(ms, cpuMs) {
   ms = Math.min(ms, 250); cpuMs = Math.min(cpuMs, 250);
   // Zuinige modus (#96): het bewuste wachten van de frame-cap telt niet als traag beeld (#561).
   const meetMs = frameWorkMs(ms, !!st.zuinig);
-  if (govOn && !perfOff('regelaar')) return governedFrame(meetMs, cpuMs);
+  if (govOn && !perfOff('regelaar')) return governedFrame(meetMs, cpuMs, simMs);
   dyn.now += ms;
   if (dyn.grace > 0) { dyn.grace -= ms; if (ms > GRACE_HITCH_MS) return false; }
   if (dyn.cool > 0) { dyn.cool -= ms; return false; }
