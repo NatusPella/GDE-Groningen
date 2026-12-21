@@ -509,6 +509,8 @@ function bikiniGarment(ctx, p, level) {
 }
 
 // ------------------------------------------------------------------------------------------------ broeken, rokken
+// de riem en tailleband liggen minder dan een millimeter boven de romp van de broek: een strak shirt (ease 0,8 cm) ligt er zo altijd overheen (bij 6 mm stak de zwarte riem door elk shirt)
+const BELT_LIFT = 0.0008;
 const LEG_END = { kort: 0.33, bermuda: 0.5, knie: 0.56, driekwart: 0.78, lang: 1 };
 const LEG_EASE = { skinny: 0.012, recht: 0.02, wijd: 0.045 };
 function bottomGarment(ctx, p, level) {
@@ -529,8 +531,8 @@ function bottomGarment(ctx, p, level) {
   const topS = interpStations(sts, waistY);
   if (o.level || p.belt) {
     const h = p.belt ? 0.035 : 0.025, y0 = waistY - h, ts = [y0, waistY].map((y) => ({ ...interpStations(sts, y), y, a: [0, 1, 0] }));
-    tube(B, ts.map((s) => ({ pts: ringPts(s, trunkEase + 0.006), c: s.c, color: p.belt ? LEATHER : col2, bone: s.bone })));
-    if (p.belt && o.level) emboss(B, ctx, sts, trunkEase + 0.006, F, { y0: y0 + 0.004, y1: waistY - 0.004, t0: -0.07, t1: 0.07, rows: 1, cols: 1, lift: 0.006, color: GOLD, edge: true });
+    tube(B, ts.map((s) => ({ pts: ringPts(s, trunkEase + BELT_LIFT), c: s.c, color: p.belt ? LEATHER : col2, bone: s.bone })));
+    if (p.belt && o.level) emboss(B, ctx, sts, trunkEase + BELT_LIFT, F, { y0: y0 + 0.004, y1: waistY - 0.004, t0: -0.07, t1: 0.07, rows: 1, cols: 1, lift: BELT_LIFT, color: GOLD, edge: true });
   }
   if (o.level) for (const z of p.pockets || []) emboss(B, ctx, sts, trunkEase, F, { y0: z.y0 ?? waistY - 0.13, y1: z.y1 ?? waistY - 0.04, t0: z.t0, t1: z.t1, rows: 2, cols: 1, lift: z.lift ?? 0.007, color: z.color ?? col2, edge: true });
   if (p.rokPanel) { /* een rok heeft geen benen: zie skirtGarment */ }
