@@ -191,6 +191,9 @@ ok('manifest uit bijlagen', () => {
   const m = bouwManifest({ tag: 'v0.69.0', datum: '2026-12-01', assets: ['GDE-Groningen-0.69.0-windows-portable.exe', 'gde-world.tgz', 'SHA256SUMS.txt', 'GDE-Groningen-0.69.0-android-debug.apk'] });
   assert.deepEqual(Object.keys(m.downloads).sort(), ['android', 'windows', 'windows-portable']);
   assert.equal(m.downloads.windows, m.downloads['windows-portable'], 'zonder installer houdt een oude versie een link (de portable)');
+  const metServer = bouwManifest({ tag: 'v0.71.2', datum: '2026-12-21', assets: ['GDE-Groningen-0.71.2-server-windows.zip', 'GDE-Groningen-0.71.2-windows-portable.exe'] });
+  assert.equal(metServer.downloads['windows-zip'], undefined, 'server-windows.zip is geen spelerdownload (#1614)');
+  assert.equal(metServer.downloads.windows, metServer.downloads['windows-portable'], 'standaard windows-link wijst naar de portable exe, niet naar de server-zip');
   assert.equal(leesManifest(JSON.stringify(m)).ok, true, 'het spel leest wat het script schrijft');
   assert.equal(platformVanBijlage('gde-world.tgz'), null);
   assert.throws(() => bouwManifest({ tag: 'latest', datum: 'x' }));

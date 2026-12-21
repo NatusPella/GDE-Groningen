@@ -20,7 +20,7 @@ const REPO = 'NatusPella/GDE-Groningen';
 // en stappen zo over op de installer, die maar één keer uitpakt. De zip en de portable hebben een eigen sleutel.
 export function platformVanBijlage(naam) {
   if (/-windows-setup\.exe$/.test(naam)) return 'windows';
-  if (/-windows\.zip$/.test(naam)) return 'windows-zip';
+  if (/-windows\.zip$/.test(naam) && !/-server-windows\.zip$/.test(naam)) return 'windows-zip'; // #1614: dedicated server zip is geen spelerdownload
   if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';
   if (/-mac\.dmg$/.test(naam)) return 'mac';
   if (/-(?:x86_64|linux)\.AppImage$/.test(naam)) return 'linux'; // -x86_64 sinds 0.70 (AppImage-catalogus), -linux daarvoor
