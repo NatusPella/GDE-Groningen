@@ -208,7 +208,15 @@ function graphRoom() {
 
 // de kaart waarop de AI rijdt: canUseRoad toetst smalle wegen tegen de voetafdrukken (roadfit.js, #1047)
 let fitMap = null;
+// perf 21-12: de bijwerking van de graaf (een wijzigingslijst of een herbouw) komt als eigen regel in de haperingenlog
 function roadGraph(map) {
+  const t0 = performance.now();
+  const g = roadGraphInner(map);
+  const ms = performance.now() - t0;
+  if (ms >= 15) hitchlog.note('verkeer: wegennet bijwerken', ms);
+  return g;
+}
+function roadGraphInner(map) {
   fitMap = map;
   let g = graphCache.get(map);
   // Alleen een wegwijziging hoeft de graaf opnieuw; niet elke tegel-add (geoVer).
@@ -250,16 +258,39 @@ function roadGraph(map) {
   // Een volledige herbouw (alle wegen plus de korte-einden-lus) wacht tot de tegelwachtrij leeg is:
   // geen halve seconde hapering per tegel midden in het spel of de opening (#4).
   if (g && map.tileQueue && map.tileQueue.items && map.tileQueue.items.length) return g;
+  // perf 21-12: een volledige herbouw met een oude graaf in handen (80 tot 100 ms in één auto-stap op de ring) gaat in stappen, met hetzelfde
+  // meetpunt als de wijzigingslijst hierboven: tot hij klaar is blijft de oude graaf in gebruik. Zonder levend meetpunt (tests) of zonder oude graaf in één keer.
+  const room = graphRoom();
+  if (g && room < Infinity) {
+    if (!rebuildJob || rebuildJob.map !== map) rebuildJob = { map, gen: rebuildSteps(map, ver) };
+    if (!(room > 0 || graphSpent === 0)) return g;
+    const t0 = performance.now();
+    let r;
+    do r = rebuildJob.gen.next(); while (!r.done && performance.now() - t0 < Math.max(0.5, room));
+    graphSpent += performance.now() - t0;
+    if (!r.done) return g;
+    rebuildJob = null;
+    graphCache.set(map, r.value);
+    return r.value;
+  }
+  const done = rebuildSteps(map, ver);
+  let r;
+  do r = done.next(); while (!r.done);
+  graphCache.set(map, r.value);
+  return r.value;
+}
+let rebuildJob = null;
+function* rebuildSteps(map, ver) {
   const nodes = new Map();
   const nodeOf = new LazyNodeMap(map, nodes);
   const idxVer = map.roadGrid ? roadIndexOf(map).version : undefined;
   // platte testkaarten zonder raster vallen terug op hun eigen wegenlijst
   const drivable = (map.orderedRoads ? map.orderedRoads() : map['roads'] || []).filter(drivableRoad);
-  for (const r of drivable) nodeOf.register(r);
+  let n = 0;
+  for (const r of drivable) { nodeOf.register(r); if ((++n & 63) === 0) yield; }
   nodeOf.expanded = new Set(drivable);
-  g = { nodeOf, nodes, ver, geoVer: map.geoVer, idxVer, stitchOf: new Map(), stitchedTo: new Map() };
-  for (const r of drivable) stitchEnds(map, g, r);
-  graphCache.set(map, g);
+  const g = { nodeOf, nodes, ver, geoVer: map.geoVer, idxVer, stitchOf: new Map(), stitchedTo: new Map() };
+  for (const r of drivable) { stitchEnds(map, g, r); if ((++n & 63) === 0) yield; }
   return g;
 }
 

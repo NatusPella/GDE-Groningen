@@ -196,5 +196,34 @@ for (const [loose, minRate] of [[0, 1], [0.05, 0.85]]) {
   frameBudget.reset();
 }
 
+// perf 21-12: een volledige herbouw met een oude graaf in handen gaat in stappen (traffic.js rebuildSteps): tot hij klaar is blijft de oude graaf
+// in gebruik, daarna is de nieuwe gelijk aan een verse opbouw. Zonder levend meetpunt gaat het in één keer (hierboven).
+{
+  const { frameBudget } = await import('../game/js/framebudget.js');
+  const pool = roadSet(900, 1, 0, 2200), ids = new Map(pool.map((r, i) => [r, i]));
+  const live = new Set(pool.slice(0, 400));
+  const map = mapOf([...live], 1);
+  roadIndexOf(map);
+  const g0 = trafficRoadGraph(map);
+  frameBudget.reset(); frameBudget.openFrame(); frameBudget.closeFrame();
+  for (const r of pool.slice(400, 700)) live.add(r);
+  map.roadGrid = null; // geen wijzigingslijst meer: de volledige herbouw
+  map.orderedRoads = () => [...live].sort((a, b) => (a._ord ?? 0) - (b._ord ?? 0));
+  map._roadVer++; map.geoVer++;
+  let frames = 0, g = null, oldKept = 0;
+  for (; frames < 5000; frames++) {
+    frameBudget.openFrame();
+    g = trafficRoadGraph(map);
+    if (g === g0) oldKept++;
+    frameBudget.closeFrame();
+    if (g !== g0) break;
+  }
+  ok(g !== g0 && g.ver === map._roadVer, 'de nieuwe graaf is er (de oude bleef zolang gebruikt)', frames + ' frames, oude graaf ' + oldKept + 'x gebruikt');
+  frameBudget.reset();
+  const live2 = [...live].filter((r) => r.cat !== 'foot' && r.pts.length >= 2);
+  ok(graphShape(g, live2, ids) === graphShape(trafficRoadGraph({ ...map, _roadIndex: undefined }), live2, ids), 'de stapsgewijze herbouw is gelijk aan de verse opbouw');
+  console.log('  stapsgewijze herbouw: ' + frames + ' frames, oude graaf ' + oldKept + ' keer gebruikt');
+}
+
 console.log(`roadindex_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);
