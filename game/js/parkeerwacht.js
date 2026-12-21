@@ -36,10 +36,21 @@ function loopNaar(w, x, y, dt, stopM = 0) {
 export const nieuweWachten = () => [];
 
 // Bestel een wacht bij een voertuig. false als het niet kan (al een wacht bij dit voertuig of het budget is op): de aanroeper probeert later opnieuw.
-export function bestelWacht(lijst, auto, slot, soort) {
+// vrij(ax, ay, bx, by) is het pad tussen twee punten vrij van gebouwen (pedgeom.lineOfSight; zonder kaart altijd waar). De wacht begint niet meer
+// blind op een vaste richting: bij een gebouw of muur in de weg (bekeken in beeld, 21-12: hij begon in een pand en liep door de gevel) probeert hij
+// andere richtingen en dichterbij, en komt hij pas als hij een vrij pad heeft.
+const START_AFSTANDEN = [WACHT_START_M, 15, 9, 5];
+const START_HOEKEN = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.5, -2.5, Math.PI];
+export function bestelWacht(lijst, auto, slot, soort, vrij = null) {
   if (!auto || lijst.length >= WACHT_MAX || lijst.some((w) => w.auto === auto)) return false;
-  const a = hoekVan(auto.id);
-  const sx = auto.x + Math.cos(a) * WACHT_START_M, sy = auto.y + Math.sin(a) * WACHT_START_M;
+  const a0 = hoekVan(auto.id);
+  let a = a0, sx = auto.x + Math.cos(a0) * START_AFSTANDEN[START_AFSTANDEN.length - 1], sy = auto.y + Math.sin(a0) * START_AFSTANDEN[START_AFSTANDEN.length - 1];   // geen vrij pad te vinden: dichtbij beginnen (parkeerwacht3d houdt hem onzichtbaar tot hij buiten staat), de bon valt toch
+  if (vrij) {
+    zoek: for (const d of START_AFSTANDEN) for (const da of START_HOEKEN) {
+      const h = a0 + da, x = auto.x + Math.cos(h) * d, y = auto.y + Math.sin(h) * d;
+      if (vrij(x, y, auto.x, auto.y)) { a = h; sx = x; sy = y; break zoek; }
+    }
+  } else { sx = auto.x + Math.cos(a) * WACHT_START_M; sy = auto.y + Math.sin(a) * WACHT_START_M; }
   lijst.push({ auto, slot: slot | 0, soort, sx, sy, x: sx, y: sy, angle: a + Math.PI, sp: 0, fase: 'aan', t: 0 });
   return true;
 }

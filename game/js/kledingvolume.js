@@ -334,6 +334,8 @@ const SHOULDER_BLEND = 0.1;
 const CAP_F = [0, 0.1];
 const capBump = (f) => 0.01 * Math.sin(Math.PI * clamp(f / 0.34, 0, 1));
 const ZIP_METAL = 0xc9c7c0;
+// De ritsband: op een donkere jas bijna zwart zou hij niet te zien zijn (bekeken in beeld, 21-12: de band was een smalle donkere streep van 2 cm), dus daar een lichter grijs en breder (t is een hoek in radialen); op een lichte stof blijft hij donker.
+const zipTape = (c) => ((((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11) < 70 ? 0x6a6f78 : DARK);
 const HEM_THIN = 0.012, HEM_EASE = 0.0025, HEM_SHADE = 0.88;   // de zoom van een shirt, een mouw of een broekspijp zonder boord: 1,2 cm, 2,5 mm buiten de stof, iets donkerder
 // de rand van een mouwloos stuk om de armopening: een smalle ring om de bovenarm onder de schouder (een omgeslagen rand), in de kleur van de zoom
 function armholes(B, ctx, F, o, p, col, ease) {
@@ -464,9 +466,9 @@ function torsoGarment(ctx, p, level) {
       emboss(B, ctx, sts, easeAt, F, { y0: F.at(y0), y1: F.at(y1), t0, t1, rows: z.rows ?? 2, cols: z.cols ?? 1, lift, color: z.color ?? col2, edge: true });
     }
     if (p.zip) {
-      emboss(B, ctx, sts, easeAt, F, { y0: hemY + 0.01, y1: N.y - 0.02, t0: -0.045, t1: 0.045, rows: 3, cols: 1, lift: 0.004, color: p.zipColor ?? DARK });
+      emboss(B, ctx, sts, easeAt, F, { y0: hemY + 0.01, y1: N.y - 0.02, t0: -0.09, t1: 0.09, rows: 3, cols: 1, lift: 0.006, color: p.zipColor ?? zipTape(col) });
       // trekker bovenaan en een eindstop onderaan (een lichte metaalkleur), alleen dichtbij
-      if (p.zipPull !== false) for (const [ya, yb, tw, c] of [[N.y - 0.085, N.y - 0.035, 0.026, ZIP_METAL], [hemY + 0.01, hemY + 0.035, 0.04, ZIP_METAL]]) emboss(B, ctx, sts, easeAt, F, { y0: ya, y1: yb, t0: -tw, t1: tw, rows: 1, cols: 1, lift: 0.01, color: c });
+      if (p.zipPull !== false) for (const [ya, yb, tw, c] of [[N.y - 0.1, N.y - 0.03, 0.06, ZIP_METAL], [hemY + 0.01, hemY + 0.04, 0.08, ZIP_METAL]]) emboss(B, ctx, sts, easeAt, F, { y0: ya, y1: yb, t0: -tw, t1: tw, rows: 1, cols: 1, lift: 0.01, color: c });
     }
     // knoopsluiting (een smalle strook onder de kraag tot de laatste knoop) bij overhemd, polo en blouse
     if (p.buttons && p.collar === 'kraag' && p.placket !== false) emboss(B, ctx, sts, easeAt, F, { y0: F.at(0.2) - 0.01, y1: N.y - 0.03, t0: -0.05, t1: 0.05, rows: 2, cols: 1, lift: 0.003, color: shadeHex(col, 0.93) });

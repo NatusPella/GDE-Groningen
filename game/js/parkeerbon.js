@@ -87,7 +87,7 @@ export function updateParkeerbon(dt, world, pay, beleid = false) {
       else if (!st.klaarP && eigenaarWeg && st.ctx) {
         const c = st.ctx;
         const soort = beoordeel({ groep: c.groep || (c.zone ? 'betaald' : 'geen'), zone: c.zone, jsDag: weekdayOf(world.calendar.day), uur: world.dayNight.hour, minuten: nu - st.sinds, betaaldTot: st.betaaldTot || 0, nu });
-        if (soort && viaWacht(world)) { if (bestelWacht(world.parkeerwachten || (world.parkeerwachten = nieuweWachten()), v, eigenaar, soort)) st.klaarP = true; } // de wacht rekent af als hij de bon schrijft (updateParkeerwachten)
+        if (soort && viaWacht(world)) { if (bestelWacht(world.parkeerwachten || (world.parkeerwachten = nieuweWachten()), v, eigenaar, soort, world.parkeerwachtPad || null)) st.klaarP = true; } // de wacht rekent af als hij de bon schrijft (updateParkeerwachten)
         else if (soort) { st.klaarP = true; pay(eigenaar, v, soort); n++; }
       }
     }

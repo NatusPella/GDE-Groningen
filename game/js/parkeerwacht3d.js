@@ -4,6 +4,7 @@ import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { ruimMeshOp } from './coopruim.js';
 import { devWarn } from './devwarn.js';
+import { isInsideBuilding, lineOfSight } from './pedgeom.js';
 
 const meshes = new Map(); // wacht-object -> { mesh, prev }
 const LOOK = { variant: 'male', pants: 0x1f2a44, shoes: 0x1a1a1e, hair: 0x3a2b20, hairStyle: 'short', cap: 0x1f2a44, seed: 77 };
@@ -11,6 +12,8 @@ const LOOK = { variant: 'male', pants: 0x1f2a44, shoes: 0x1a1a1e, hair: 0x3a2b20
 // Elke frame (main.js): maak, verplaats en ruim op volgens world.parkeerwachten.
 export function syncParkeerwachten(world, dt) {
   world.parkeerwachtFiguur = true;
+  // het pad voor een nieuwe wacht (parkeerwacht.js bestelWacht): begin en lijn vrij van gebouwen; parkeerbon.js blijft zo puur (geen kaart, geen three.js)
+  if (!world.parkeerwachtPad) world.parkeerwachtPad = (ax, ay, bx, by) => { const m = world.map; if (!m) return true; try { return !isInsideBuilding(m, ax, ay) && lineOfSight(m, ax, ay, bx, by); } catch (er) { devWarn('parkeerwacht3d.pad', er); return true; } };
   const scene = getScene();
   if (!scene) return;
   const lijst = world.parkeerwachten || [];
@@ -28,6 +31,9 @@ export function syncParkeerwachten(world, dt) {
     let gz = 0;
     if (map && map.groundHeightAt) { try { gz = map.groundHeightAt(w.x, w.y, 0); } catch (er) { devWarn('parkeerwacht3d.hoogte', er); /* hoogte onbekend: vlak */ } }
     e.mesh.position.set(w.x, gz, w.y);
+    let binnen = false;
+    if (map) { try { binnen = isInsideBuilding(map, w.x, w.y); } catch (er) { devWarn('parkeerwacht3d.gebouw', er); /* onbekend: laten zien */ } }
+    e.mesh.visible = !binnen;   // een wacht die door een obstakel komt is onzichtbaar, geen figuur in een muur
     e.mesh.rotation.set(0, -w.angle, 0);
     animatePersonWalk(e.mesh, w.fase === 'schrijf' ? 0 : w.sp, dt);
   }

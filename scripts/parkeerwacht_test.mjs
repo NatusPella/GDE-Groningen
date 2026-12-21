@@ -60,6 +60,18 @@ for (let i = 0; i < 2000 && wd.parkeerwachten.length; i++) updateParkeerwachten(
 ok(bet2.length === 1 && bet2[0][0] === 2, 'de bon van het voertuig van een gast is van die gast');
 ok(!meld.some((x) => x.startsWith('host:')), 'de host krijgt geen melding over de bon van een gast');
 
+// een gebouw in de weg (bekeken in beeld, 21-12): de wacht begint op een vrij punt met een vrij pad, nooit in een pand, ook als de vaste richting geblokkeerd is
+{
+  const a1 = { id: 21, x: 50, y: 50 }, geblokkeerd = (x, y) => x > 60;   // een pand aan de oostkant
+  const vrij = (ax, ay, bx, by) => !geblokkeerd(ax, ay) && !geblokkeerd(bx, by);
+  const l1 = nieuweWachten(); bestelWacht(l1, a1, 0, 'x', vrij);
+  ok(l1.length === 1 && vrij(l1[0].sx, l1[0].sy, a1.x, a1.y), 'wacht met een obstakel: begint op een vrij punt met een vrij pad');
+  const l2 = nieuweWachten(); bestelWacht(l2, a1, 0, 'x', () => false);
+  ok(l2.length === 1 && Math.hypot(l2[0].sx - a1.x, l2[0].sy - a1.y) <= 5.01, 'niets vrij: de wacht begint vlak bij het voertuig, de bon valt toch');
+  const l3 = nieuweWachten(); bestelWacht(l3, a1, 0, 'x', () => true);
+  ok(Math.abs(Math.hypot(l3[0].sx - a1.x, l3[0].sy - a1.y) - WACHT_START_M) < 1e-6, 'alles vrij: zoals vroeger op afstand');
+}
+
 // de tekenlaag: zonder scène (headless) zet hij alleen de vlag, zodat de bon meteen valt
 const { syncParkeerwachten } = await import('../game/js/parkeerwacht3d.js');
 const w3 = { parkeerwachten: [] };
