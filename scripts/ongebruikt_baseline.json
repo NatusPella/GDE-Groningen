@@ -57,7 +57,6 @@
   "audio/paramwrite.js:PARAM_EPS",
   "homeplanlive.js:enterHomePlanNow",
   "homeplanlive.js:homePlanState",
-  "homeplanlive.js:planCenter",
   "homeplanlive.js:planEntries",
   "landmarks/martinichurch.js:traceryBars",
   "mapmarkers.js:EIGEN_SYMBOOL",
@@ -121,7 +120,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8824,
+ "exportsAlleenTests": 8822,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],
