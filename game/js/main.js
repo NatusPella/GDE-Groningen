@@ -2,6 +2,7 @@
 import './storagekeys.js';
 import './savescopeactivate.js'; // 22-11: de voortgang van de save die opent (prestaties, kaart, gebieden, garage, enz.) komt in de werksleutels, vóór elke andere module
 import { hoofdspeler } from './players.js';
+import { createCadence, SIM_RATES } from './simcadence.js';
 import { beginVehicleFrame } from './vehicleindex.js';
 import './oudmigratie.js';
 import { streamTreeProps } from './treeprops.js';
@@ -1366,6 +1367,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   let laatsteFrameMs = 16;
   let soloWachtS = 0;
   let menuDt = 0;
+  const simCadence = createCadence(SIM_RATES); // #1760: vaste 60-Hz-klok met eigen cadans per traag systeem; ?perfoff=cadans zet alles terug op elk beeld
   const popStagger = createPopStagger(POP_SLOTS); // #efficiëntie: verkeer en voetgangers op verschillende frames
   const tileFollow = {};
   const ritWarm = createRitWarm({ warmRoute: (pts) => world.map.warmRoute && world.map.warmRoute(pts, { token: 'storyrit' }), prewarmAt: prewarmStreamAt }); // ritwarm.js (#1052)
@@ -1408,6 +1410,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     const zuinig = getSettings().zuinig;
     if (zuinig && skipFrame(now - last)) return;
     const frameMs = now - last;
+    if (frameMs > 250) simCadence.reset(); // een tabwissel of lange stilstand haalt niets in
     const dt = Math.min(0.05, frameMs / 1000);
     // Het bewuste wachten van de zuinige modus is geen traag beeld (#561): de adaptieve kwaliteit
     // (noteFrame doet dezelfde aftrek) en het tegelbudget mogen de cap niet als GPU-drukte lezen.
@@ -1687,6 +1690,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
 
   function updateGameplay(dt) {
     world.time += dt;
+    simCadence.enabled = !perfOff('cadans');
+    const cd = simCadence.tick(dt); // #1760: de trage systemen op eigen cadans (simcadence.js, docs/SIM-CADANS-21-12.md); een gast tikt niet mee
     // samen spelen (#95): een gast draait de wereld van de host niet zelf; die komt via het net (coopnet.js, coopworld.js)
     if (world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { runLoop('gameplay', 'guest', world, dt, fg); return; } // #1652: a guest runs the registered guest systems (framesystems.js) and not the rest of updateGameplay; the world of the host comes over the net (coopnet.js, coopworld.js)
     // money must stay a number: a NaN from any price or reward is undone
@@ -1856,7 +1861,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     resolveVehicleVehicleCollisions(world.vehicles, world);
     tickBurningVehicles(world, dt);
     frameGuard.run('updateRailway', updateRailway, dt, world);
-    updateEvenementen(dt, world, calendarToday(world));
+    if (cd.updateEvenementen) updateEvenementen(cd.updateEvenementen, world, calendarToday(world));
     updateWerf(dt, world, calendarToday(world), WERF_ENV); // een zeeschip wordt te water gelaten (#398)
     manageSeaShips(world, dt, WERF_ENV);
     updateGolven(world, dt); // kielzog en zeegang laten kleine vaartuigen wiebelen of omvallen (#417)
@@ -1867,7 +1872,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       setRouteClosures(routeSigDone ? (x, y) => routePenalty(x, y, n, hour) : null, routeSigDone || '');
     }
     updateZeilvaren(dt, world, calendarToday(world));
-    updateStationLife(dt, world, { routes: getRoutes(), point: routePoint, day: calendarToday(world), createBoard: createStationBoard, trains: getTrains(), schaal: (86400 / DAY_LENGTH_S) * paceAt(world.clock), driving: getTrains().some((t) => t.state === 'player'), ...treinBord(world) });
+    if (cd.updateStationLife) updateStationLife(cd.updateStationLife, world, { routes: getRoutes(), point: routePoint, day: calendarToday(world), createBoard: createStationBoard, trains: getTrains(), schaal: (86400 / DAY_LENGTH_S) * paceAt(world.clock), driving: getTrains().some((t) => t.state === 'player'), ...treinBord(world) });
     updateMovableBridges(dt, world);
     updateSluizen(dt, world);
     // a ship against a bridge deck: the crash sound of a car contact, by how hard the deck was hit (audio.js updateContactAudio)
@@ -1915,8 +1920,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     probe.mark('wildlife');
     if (!world.pigeonMode && !world.heliRun && !world.balloonRide) {
       frameGuard.run('updateMissions', updateMissions, dt, world);
-      updateSikkomFeed(dt, world);
-      updatePhoneFeed(dt, world);
+      if (cd.updateSikkomFeed) updateSikkomFeed(cd.updateSikkomFeed, world);
+      if (cd.updatePhoneFeed) updatePhoneFeed(cd.updatePhoneFeed, world);
       frameGuard.run('updateGarages', updateGarages, dt, world);
       updateParkeergarages(dt, world);
       updateHoreca(dt, world);
@@ -1931,41 +1936,41 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       frameGuard.run('updateThermiek3D', updateThermiek3D, world);
       updateStreekplekken3D(world);
       updateFlitspaal(dt, world);
-      updateFlavour(dt, world);
+      if (cd.updateFlavour) updateFlavour(cd.updateFlavour, world);
       frameGuard.run('updateAtc', updateAtc, dt, world);
     } else updateMissions(dt, world);
     lap('missies en plekken');
     frameGuard.run('updateStory', updateStory, dt, world);
     frameGuard.run('softlock', updateSoftlock, dt, world); // P28 (B5): eigen tik, los van updateStory
-    updateGoal(dt, world);
-    updateOnboarding(dt, world);
+    if (cd.updateGoal) updateGoal(cd.updateGoal, world);
+    if (cd.updateOnboarding) updateOnboarding(cd.updateOnboarding, world);
     updateContextHints(dt, world);
     updateRadioHint(dt, world); // de hint voor het radiowiel (30-11)
     tickActivityKinds(dt, world, 'late');
     lap('verhaal en hints');
-    frameGuard.run('updateWeather', updateWeather, dt, world);
-    updateWorldEvents(dt, world);
+    if (cd.updateWeather) frameGuard.run('updateWeather', updateWeather, cd.updateWeather, world);
+    if (cd.updateWorldEvents) updateWorldEvents(cd.updateWorldEvents, world);
     frameGuard.run('updateStreetEvents', updateStreetEvents, dt, world); // straatgebeurtenissen (#1316): alleen de host, een gast ziet ze via snapshot en rekwisieten
     frameGuard.run('updateVignetten', updateVignetten, dt, world); // levende vignetten (vignettenlive.js): plek-gebonden, deterministisch per dag en uur; ?perfoff=vignetten
-    updateMuggings(dt, world);
+    updateMuggings(dt, world); // beweegt de rover naar de speler: blijft elk beeld
     updateRoadRage(dt, world);
-    updateClearZones(dt, world);
+    if (cd.updateClearZones) updateClearZones(cd.updateClearZones, world);
     lap('weer en gebeurtenissen');
     updateInteriorIsolation(dt, world); // de wereld blijft buiten de binnenruimten (voetgangers, verkeer, props; de vaste lagen snijden zichzelf weg)
     updateDayNight(dt, world);
-    boerderijTijd(world); // de gewassen groeien in speltijd (#415)
+    if (cd.boerderijTijd) boerderijTijd(world); // de gewassen groeien in speltijd (#415)
     try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); updatePets(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
     lap('bezit');
-    frameGuard.run('parcelambience', updateParcelAmbience, world, dt); // landelijkheid op niet-gekochte percelen (#1438)
+    if (cd.updateParcelAmbience) frameGuard.run('parcelambience', updateParcelAmbience, world, cd.updateParcelAmbience); // landelijkheid op niet-gekochte percelen (#1438)
     frameGuard.run('arenacrowd', updateArenaCrowd, world, dt); // het publiek van de Euroborg: alleen in de buurt actief, plafond per kwaliteit
-    updateCalendar(dt, world);
-    updateCityDay(dt, world);
+    if (cd.updateCalendar) updateCalendar(cd.updateCalendar, world);
+    if (cd.updateCityDay) updateCityDay(cd.updateCityDay, world);
     updateVoetbalDag(dt, world); // de nachten van de voetbalcarrière (#1110): zelfde signaal als de kalender, eigen teller
     updateVoetbalBeats(dt, world);
     updateCheats(dt, world);
-    updateRegioLeven(dt, world);
-    frameGuard.run('livingworld', updateLivingWorld, dt, world); // G44: voorbijgangers herkennen je, je daden op de radio
-    updateAchievementTracker(dt, world);
+    if (cd.updateRegioLeven) updateRegioLeven(cd.updateRegioLeven, world);
+    if (cd.updateLivingWorld) frameGuard.run('livingworld', updateLivingWorld, cd.updateLivingWorld, world); // G44: voorbijgangers herkennen je, je daden op de radio
+    if (cd.updateAchievementTracker) updateAchievementTracker(cd.updateAchievementTracker, world);
     updateRadio(dt, world);
     updateRadioVehicle(world); // de zender van het voertuig bij het instappen, de wereldradio bij het uitstappen (#988)
     lap('kalender en leven');
