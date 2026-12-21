@@ -144,7 +144,7 @@ const ROWS = [
   ['vervoer', 'h15y-uitnodigingen', K, 'uitnodigingen rondbrengen: bezorgen'],
   ['vervoer', 'h15y-nachttaxi', K, 'terug van het feest: nachttaxi'],
   ['boer', 'h16y-suiker', K, 'de laatste bieten: landbouw'],
-  ['vervoer', 'h16y-school', K, 'alle kinderen naar het Ontzet: schoolrit'],
+  ['vervoer', 'h16y-school', K, 'alle studenten naar het Ontzet: studentenrit'],
   // V1b (kwaliteitsronde 0.70, tempo van het verhaal): de klusjes tussen M01 en M02 en de klus- en verkenstappen tussen M05 en M12 zijn
   // een vrije keuze. De bijbaan, de dienst of de verkenning zelf staat gewoon op de kaart en in Te doen; de verhaalstap eromheen houdt
   // de hoofdlijn niet meer tegen. Een reisscène die alleen de klus aankondigt gaat mee (bakkie, stempelkaart, Wassink). Scènes die het
