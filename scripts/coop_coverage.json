@@ -2969,6 +2969,10 @@
    "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."
   },
   {
+   "glob": "lookseed",
+   "reden": "0.77 perf 21-12: het uiterlijkzaad van de mens in een voertuig is een pure functie van het voertuig-id (een van weinig varianten); elke speler leidt hetzelfde uiterlijk lokaal af, er gaat niets over het net, er is geen toestand of beloning en de host heeft geen aparte rol."
+  },
+  {
    "glob": "homeplanlive",
    "reden": "0.72 #1372: de levende laag van de hoeve- en museumplattegrond; elke speler betreedt zijn eigen woning lokaal, er gaat niets over het net en de host heeft geen aparte rol."
   },
