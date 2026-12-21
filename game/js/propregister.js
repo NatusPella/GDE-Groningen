@@ -306,6 +306,18 @@ export const PROP_REGISTER = {
     nl: 'Wegwijzer (paddenstoel)', bouwer: 'wegwijzer', gebruik: ['buiten'],
     norm: { tris: [100, 260], kleuren: 5, maat: [0.9, 1.9, 0.9], eisen: ['ronde paal met voet', 'platte gewelfde kop als paddenstoel', 'rand in rood en wit', 'verzonnen plaatsnaamvelden zonder merk'] },
   },
+  gevelplant: {
+    nl: 'Klimplant tegen de gevel', bouwer: 'gevelplant', gebruik: ['buiten'],
+    norm: { tris: [100, 400], kleuren: 6, maat: [0.5, 2.1, 0.8], eisen: ['pot', 'latwerk tegen de gevel', 'groen blad in twee lagen', 'een bloem'] },
+  },
+  deurbankje: {
+    nl: 'Bankje naast de voordeur', bouwer: 'deurbankje', gebruik: ['buiten'],
+    norm: { tris: [40, 120], kleuren: 2, maat: [0.5, 0.9, 1.1], eisen: ['houten zitting', 'rugleuning', 'twee poten'] },
+  },
+  afvalcontainer: {
+    nl: 'Afvalcontainer van staal', bouwer: 'afvalcontainer', gebruik: ['buiten'],
+    norm: { tris: [60, 160], kleuren: 6, maat: [1.3, 1.2, 2.1], eisen: ['groene romp met voet', 'deksel in twee delen', 'hijsogen', 'verzonnen nummerplaat'] },
+  },
   huisnummer: {
     nl: 'Huisnummerpaaltje', bouwer: 'huisnummer', gebruik: ['buiten'],
     norm: { tris: [50, 110], kleuren: 3, maat: [0.07, 1.19, 0.26], eisen: ['laag stalen paaltje', 'blauw veld met witte rand', 'twee cijferbalken'] },

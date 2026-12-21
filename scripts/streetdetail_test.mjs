@@ -148,6 +148,17 @@ ok(items.filter((it) => it.k === 'bermpaal' && it.y > 190 && it.y < 215).length 
   const nieuwSig = JSON.stringify(nieuw.map((it) => [it.k, +it.x.toFixed(2), +it.y.toFixed(2)]).sort());
   const again = detailForTile({ x0: 0, y0: 0, size: 1000, roads: [...roads].reverse(), buildings: [...buildings].reverse().map((b) => ({ ...b, bounds: null })), water: [], rails: [] }).filter((it) => ['brievenbus', 'carport', 'pallets', 'speeltoestel'].includes(it.k));
   ok(JSON.stringify(again.map((it) => [it.k, +it.x.toFixed(2), +it.y.toFixed(2)]).sort()) === nieuwSig, 'de nieuwe soorten zijn deterministisch en onafhankelijk van de volgorde');
+  // gevelplant, deurbankje en afvalcontainer (#1353): komen voor, staan nooit op de weg of in een gebouw, zijn deterministisch
+  ok((c.gevelplant || 0) >= 3, 'huizen en flats krijgen gevelbeplanting', JSON.stringify(c));
+  ok((c.deurbankje || 0) >= 1, 'er staat soms een bankje naast een deur', JSON.stringify(c));
+  ok((c.afvalcontainer || 0) >= 1, 'een bedrijf of flat krijgt soms een afvalcontainer', JSON.stringify(c));
+  const extra = d.filter((it) => ['gevelplant', 'deurbankje', 'afvalcontainer'].includes(it.k));
+  ok(extra.filter((it) => roads.some((r) => { for (let i = 0; i < r.pts.length - 1; i++) { const A = r.pts[i], B = r.pts[i + 1]; if (Math.abs(it.y - A[1]) < r.width / 2 - 0.05 && it.x >= A[0] && it.x <= B[0]) return true; } return false; })).length === 0, 'de drie nieuwe soorten staan nooit op de rijbaan');
+  ok(extra.filter((it) => buildings.some((b) => pointInPolygon(it.x, it.y, b.pts))).length === 0, 'en nooit in een gebouw');
+  const sigX = JSON.stringify(extra.map((it) => [it.k, +it.x.toFixed(2), +it.y.toFixed(2)]).sort());
+  const againX = detailForTile({ x0: 0, y0: 0, size: 1000, roads: [...roads].reverse(), buildings: [...buildings].reverse().map((b) => ({ ...b, bounds: null })), water: [], rails: [] }).filter((it) => ['gevelplant', 'deurbankje', 'afvalcontainer'].includes(it.k));
+  ok(JSON.stringify(againX.map((it) => [it.k, +it.x.toFixed(2), +it.y.toFixed(2)]).sort()) === sigX, 'en deterministisch');
+  console.log('  nieuwste soorten:', JSON.stringify({ gevelplant: c.gevelplant || 0, deurbankje: c.deurbankje || 0, afvalcontainer: c.afvalcontainer || 0 }));
   console.log('  nieuwe soorten:', JSON.stringify({ brievenbus: c.brievenbus || 0, carport: c.carport || 0, pallets: c.pallets || 0, speeltoestel: c.speeltoestel || 0 }));
 }
 
@@ -216,7 +227,7 @@ ok(run({ roads: [], buildings: m.buildings, water: [], rails: [] }).filter((it) 
   const SF = await import('../game/js/streetfurniture.js');
   const { KIND_CLASS } = await import('../game/js/impactclasses.js');
   const { DETAIL_KINDS } = await import('../game/js/streetdetail.js');
-  const zonder = new Set(['tuinpad', 'boomspiegel', 'rietpol', 'huisnummer', 'carport', 'hooibaal', 'hedge', 'fence', 'tuinhaag']); // plat, zacht of een eigen regel (heg en hek: edgeclasses.js); carport en hooibaal volgen nog
+  const zonder = new Set(['gevelplant', 'deurbankje', 'tuinpad', 'boomspiegel', 'rietpol', 'huisnummer', 'carport', 'hooibaal', 'hedge', 'fence', 'tuinhaag']); // plat, zacht of een eigen regel (heg en hek: edgeclasses.js); carport en hooibaal volgen nog
   const nep = DETAIL_KINDS.filter((k) => !zonder.has(k)).map((k, i) => ({ k, x: 10 + i * 5, y: 20, a: 0.3, s: 2, key: `${k}@${(10 + i * 5) * 10},200` }));
   const cols = SF.furnitureColliders(nep);
   for (const it of nep) {

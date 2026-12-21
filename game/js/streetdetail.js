@@ -25,13 +25,13 @@ import { PARK, automatenIn } from './parkeerdata.js';
 import { pointInPolygon, polygonBounds } from './util.js';
 import { mulberry32 } from './rng.js';
 
-export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer', 'laadpaal', 'parkeerautomaat', 'wegwijzer', 'bouwhek'];
+export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer', 'laadpaal', 'parkeerautomaat', 'wegwijzer', 'bouwhek', 'gevelplant', 'deurbankje', 'afvalcontainer'];
 export const DETAIL_RULES = {
   houseMin: 25, houseMax: 450, houseLevels: 3, flatMin: 450, yardMin: 180, yardMax: 1500,
   sidewalk: 1.7,            // m tussen het hekje en de rand van de weg
   gardenMax: 6,             // m diepte van een voortuin
   streetReach: 16,          // m van de gevel tot de hartlijn van de straat
-  cabinetEvery: 95, chargerEvery: 120, meterEvery: 90, signEvery: 420, verge: 52, ditchRiet: 11,
+  facadePlant: 0.4, doorBench: 0.16, flatContainer: 0.22, worksContainer: 0.5, cabinetEvery: 95, chargerEvery: 120, meterEvery: 90, signEvery: 420, verge: 52, ditchRiet: 11,
 };
 const KINDS = new Map(DETAIL_KINDS.map((k, i) => [k, i + 1]));
 const STREET_TYPES = new Set(['residential', 'living_street', 'unclassified', 'tertiary', 'secondary', 'primary']);
@@ -329,6 +329,16 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
         if (rowOk(u, 0.55, { house: 0.2 }) && !taken(x, y, 1.2)) { put({ k: FIETS[Math.floor(rnd() * 3)], x, y, a: tAng + (rnd() < 0.5 ? 0 : Math.PI) }); claim(x, y); }
       }
     }
+    // gevelbeplanting en een bankje naast de deur (#1353); eigen rng, zodat de plekken van de oudere props gelijk blijven
+    const rx = mulberry32(seedOf(box.x, box.y, 77));
+    if (halfT >= 2.5 && space >= 1.6 && rx() < R.facadePlant) {
+      const side = rx() < 0.5 ? -1 : 1, u = doorU + side * (2 + rx() * 1.2), [x, y] = at(u, 0.3);
+      if (Math.abs(u) < halfT - 0.5 && rowOk(u, 0.3, { house: 0.1, road: 0.4 }) && !taken(x, y, 0.8)) { put({ k: 'gevelplant', x, y, a: faceA }); claim(x, y); }
+    }
+    if (gd >= 2 && halfT >= 3 && rx() < R.doorBench) {
+      const side = rx() < 0.5 ? -1 : 1, u = doorU + side * 2.6, [x, y] = at(u, 0.5);
+      if (Math.abs(u) < halfT - 0.7 && rowOk(u, 0.5, { house: 0.2, road: 0.4 }) && !taken(x, y, 1.1)) { put({ k: 'deurbankje', x, y, a: faceA }); claim(x, y); }
+    }
   }
 
   function flatDetail(b, box, f, rnd) {
@@ -352,6 +362,21 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
       const u = (rnd() < 0.5 ? -1 : 1) * Math.min(halfT - 1.5, 4 + rnd() * 4), [x, y] = at(u, space - 3.2);
       if (clear(x, y, { house: 1, road: 0.8 }) && !taken(x, y, 2)) { put({ k: 'afvalzuil', x, y, a: Math.atan2(ny, nx) }); claim(x, y); }
     }
+    // gevelbeplanting, een bankje bij de ingang en een afvalcontainer (#1353); eigen rng voor gelijke oudere plekken
+    const rx = mulberry32(seedOf(box.x, box.y, 78));
+    for (let i = 0; i < 2 && space >= 2.4; i++) {
+      if (rx() > R.facadePlant) continue;
+      const u = (rx() - 0.5) * Math.max(0, halfT * 1.6), [x, y] = at(u, 0.3);
+      if (Math.abs(u) < halfT - 0.6 && clear(x, y, { house: 0.1, road: 0.4 }) && !taken(x, y, 1.1)) { put({ k: 'gevelplant', x, y, a: Math.atan2(ny, nx) }); claim(x, y); }
+    }
+    if (space >= 3 && rx() < R.doorBench) {
+      const u = (rx() - 0.5) * Math.max(0, halfT * 1.4), [x, y] = at(u, 0.5);
+      if (Math.abs(u) < halfT - 0.8 && clear(x, y, { house: 0.2, road: 0.4 }) && !taken(x, y, 1.4)) { put({ k: 'deurbankje', x, y, a: Math.atan2(ny, nx) }); claim(x, y); }
+    }
+    if (space >= 7 && rx() < R.flatContainer) {
+      const u = (rx() < 0.5 ? -1 : 1) * Math.min(halfT - 2, 6 + rx() * 4), [x, y] = at(u, space - 4.2);
+      if (clear(x, y, { house: 1.2, road: 1.2 }) && !taken(x, y, 2.4)) { put({ k: 'afvalcontainer', x, y, a: Math.atan2(ny, nx) }); claim(x, y); }
+    }
     // een speeltoestel op het grasveld voor de flat (alleen met ruimte)
     if (space >= 11 && halfT >= 6 && rnd() < 0.3) {
       const u = (rnd() < 0.5 ? -1 : 1) * (2 + rnd() * Math.max(0, halfT - 6)), [x, y] = at(u, 5.2);
@@ -373,6 +398,12 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
       if (Math.abs(u) > halfT - 0.4 || !clear(x, y, { house: 0.7, road: 0.8 }) || taken(x, y, 1.6)) continue;
       put({ k: 'pallets', x, y, a: tAng + (rnd() - 0.5) * 0.3 });
       claim(x, y);
+    }
+    // een afvalcontainer binnen het hek (#1353); eigen rng
+    const rx = mulberry32(seedOf(box.x, box.y, 79));
+    if (rx() < R.worksContainer) {
+      const u = (rx() < 0.5 ? -1 : 1) * (gate + 2.4 + rx() * Math.max(0, halfT - gate - 4.8)), dd = 1.8 + rx() * Math.max(0, d - 3.6), [x, y] = at(u, dd);
+      if (Math.abs(u) < halfT - 1.2 && clear(x, y, { house: 1.2, road: 1.2 }) && !taken(x, y, 2.6)) { put({ k: 'afvalcontainer', x, y, a: Math.atan2(ny, nx) }); claim(x, y); }
     }
     for (const [a0, a1] of [[-halfT - 0.5, -gate], [gate, halfT + 0.5]]) {
       if (a1 - a0 < 3) continue;
