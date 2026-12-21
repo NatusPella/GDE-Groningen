@@ -147,3 +147,21 @@ console.log('qualitygovernor_test: OK');
   run(h, 3, () => [200, 200]);
   assert.ok(h.applied.some((i) => Q.STEPS[i].emergency) && h.emergency, 'ver boven de norm: noodtreden, tot 3 stappen per keer');
 }
+
+// 21-12 (#1758, S3): met deferScale wisselt de renderschaal niet tijdens het spelen, alleen in settleScale (pauze, menu, laadscherm)
+{
+  const g = Q.makeGovernor(); g.deferScale = true;
+  run(g, 30, () => [40, 40]);
+  assert.ok(g.applied.length > 0 && g.knobs.scale === 1 && g.applied.every((i) => Q.STEPS[i].knob !== 'scale'), 'in het spel: de overige knoppen werken, de schaal blijft 1');
+  assert.ok(g.proof === null, 'geen schaalbewijs zonder schaalstap');
+  const before = g.applied.filter((i) => Q.STEPS[i].knob !== 'scale').length;
+  if (before >= 2) {
+    g.bound = 'gpu';
+    assert.ok(Q.settleScale(g) && g.knobs.scale < 1, 'op een rustig moment gaat de schaal een stap omlaag');
+  }
+  const h = Q.makeGovernor(); h.deferScale = true; h.bound = 'cpu';
+  h.applied.push(0, 6, 7); Object.assign(h.knobs, { lodBias: 0.7, scale: 0.95 });
+  assert.ok(!Q.settleScale(h) || h.knobs.scale === 0.95, 'CPU-gebonden: geen schaalstap erbij');
+  const k = Q.makeGovernor();
+  assert.ok(!Q.settleScale(k), 'zonder deferScale doet settleScale niets');
+}

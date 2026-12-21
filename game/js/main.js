@@ -189,7 +189,7 @@ import { catalogPending, setPrewarmBig } from './scene3d/prewarm3d.js';
 import { checkFrame } from './blackframe.js';
 import { setCameraOverride } from './cinematics.js';
 import { setHoldGrass } from './grass.js';
-import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel, setQualityPaused } from './gfxprofile.js';
+import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel, setQualityPaused, settleQualityScale } from './gfxprofile.js';
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
@@ -1426,6 +1426,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     }
     setQualityPaused(isCinematicActive() || !!document.getElementById('load-screen')); // de regelaar oordeelt niet onder een laadscherm of filmpje (#1460)
     if (!world.paused && noteFrame(frameMs, performance.now() - t0)) refreshRenderScale();
+    else if ((world.paused || document.getElementById('load-screen')) && settleQualityScale()) refreshRenderScale(); // renderschaal alleen op een rustig moment (pauze, menu, laadscherm)
     checkFrame(getRenderer(), canvasFrameCount() !== drawnBefore, blackFrameState);
     input.endFrame();
     probe.end(frameMs, document.hidden || performance.now() - hitchHiddenAt < 1500);

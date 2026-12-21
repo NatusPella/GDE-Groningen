@@ -63,7 +63,7 @@ export function makeGovernor() {
     ema: 0, n: 0, tail: new Float32Array(TAIL_N), ti: 0, tn: 0,
     applied: [], knobs: { ...BASE_KNOBS }, level: 0,
     lastDown: -1e9, lastUp: -1e9, goodSince: -1, upWait: UP_WAIT_MS, now: 0, paused: false,
-    emergency: false, changes: 0, downs: 0, ups: 0, bound: 'onbekend', guessed: true, prev: 0, proof: null, scaleBlockedUntil: 0, scaleBlockMs: SCALE_BLOCK_MS,
+    deferScale: false, emergency: false, changes: 0, downs: 0, ups: 0, bound: 'onbekend', guessed: true, prev: 0, proof: null, scaleBlockedUntil: 0, scaleBlockMs: SCALE_BLOCK_MS,
   };
 }
 
@@ -149,13 +149,33 @@ function nextStep(g) {
     for (let j = 0; j < i; j++) if (STEPS[j].knob === s.knob && !g.applied.includes(j)) { earlier = true; break; }
     if (earlier) continue;
     if (s.emergency && !g.emergency) continue;
-    if (s.knob === 'scale' && g.now < g.scaleBlockedUntil) continue;
+    if (s.knob === 'scale' && (g.deferScale || g.now < g.scaleBlockedUntil)) continue; // deferScale: the scale moves only in settleScale, at a calm moment
     if (g.proof && s.knob !== 'scale') return -1; // a scale step under proof: nothing else moves until it is judged
     if (g.bound === 'cpu' && !s.cpu) continue;
     if (g.bound === 'gpu' && !s.gpu) continue;
     return i;
   }
   return -1;
+}
+
+// Render-scale changes resize the drawing buffer (a 70 to 128 ms frame, docs/PERF-ANALYSE-21-12.md), so a game that sets deferScale
+// never steps the scale while playing: the other steps act at once, and the game calls this at a calm moment (pause, menu, settings,
+// loading screen). With two or more other steps down and a frame that is not CPU-bound the scale goes one step down (the emergency
+// step only from five other steps); with no other step down it goes one step back up. Returns true when the knobs changed.
+export function settleScale(g) {
+  if (!g.deferScale) return false;
+  const scaleSteps = g.applied.filter((i) => STEPS[i].knob === 'scale');
+  const other = g.applied.length - scaleSteps.length;
+  if (other >= 2 && g.bound !== 'cpu') {
+    const next = STEPS.findIndex((s, i) => s.knob === 'scale' && !g.applied.includes(i) && (!s.emergency || other >= 5));
+    if (next < 0) return false;
+    g.applied.push(next);
+  } else if (other === 0 && scaleSteps.length) {
+    g.applied.splice(g.applied.lastIndexOf(scaleSteps[scaleSteps.length - 1]), 1);
+  } else return false;
+  g.changes++;
+  knobsFrom(g);
+  return true;
 }
 
 // A guessed GPU bound: did the render-scale steps pay off? PROOF_GAIN lower EMA proves them; three steps (or the floor) and PROOF_MS
