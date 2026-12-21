@@ -26,8 +26,16 @@ export function checkSceneCensus(c, limits) {
     if (!Number.isFinite(c[k]) || c[k] < 0) bad.push(`totaal ${k} ontbreekt of is ongeldig`);
     else if (c[k] > limits.totaal[k]) bad.push(`totaal ${k} ${c[k]} > ${limits.totaal[k]}`);
   }
+  if (!Number.isFinite(c.groups) || c.groups < 0 || !Number.isFinite(c.held) || c.held < 0 || c.held > c.groups) {
+    bad.push('groepsaantallen ontbreken of zijn ongeldig');
+  }
+  if (!c.kinds || typeof c.kinds !== 'object') bad.push('telling per soort ontbreekt');
   for (const [kind, lim] of Object.entries(limits.perSoort || {})) {
     const t = c.kinds && c.kinds[kind];
+    if (t && (!Number.isFinite(t.groups) || t.groups <= 0 || !Number.isFinite(t.nodes) || t.nodes < 0)) {
+      bad.push(`${kind}: ongeldige groepstelling`);
+      continue;
+    }
     if (t && t.groups && t.nodes / t.groups > lim.maxGroepKnopen) bad.push(`${kind}: gemiddeld ${(t.nodes / t.groups).toFixed(1)} knopen per groep > ${lim.maxGroepKnopen}`);
   }
   const v = limits.vastAandeel;
