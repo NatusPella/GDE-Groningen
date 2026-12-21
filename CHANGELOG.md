@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Word je gezocht en zoekt de politie je, dan toont de minimap nu waar elke wagen en agent kijkt; wie je ziet heeft een rand (#1684). Samen spelen: ieder ziet zijn eigen kaart met de politie die bij hem in beeld is.
 - Een getuige die je kent vraagt minder geld bij 'Sorry, hier', ook bij een gast, en een groepje voorbijgangers met een bekende erbij groet samen (#1618). Samen spelen: de korting en groet komen uit de eigen kennissen van elke speler.
 - De download van de desktop-app wordt kleiner: het geluid gaat bij het bouwen naar een zuiniger formaat (#1644)
 - In de app voor telefoon en tablet is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)

@@ -23,6 +23,7 @@ import { getHomeForRender, getHomeGarageForRender, getHomeMooringForRender, getH
 import { minimapShows } from './mapfilters.js';
 import { borderSegments, BORDER_CELL } from './mapborders.js'; // #885: stabiele buurtgrenzen op de minikaart
 import { tekenVeroverdMini, kaartLaag as gebiedenLaag } from './gebiedenkaart.js';
+import { zichtKegels, politieEenheden, tekenKegels } from './police/zichtkegel.js';
 import { drawMinimapFog } from './minimapfog.js'; // playtest 19-12: dezelfde ontdekte kaart als de grote kaart
 import { fogRevealed } from './fogmasklive.js';
 import { fogShown } from './fogmask.js';
@@ -3298,6 +3299,7 @@ function drawMinimap(dt, world) {
   if (search) {
     const [sx, sy] = toScreen(search.x, search.y);
     drawSearchArea(ctx, sx, sy, search.r * mmScale, t);
+    tekenKegels(ctx, zichtKegels(politieEenheden(world), player, { maxAfstand: MM_RADIUS_M * 1.5 }), toScreen, INK.policeBlue); // #1684: waar de politie kijkt in de zoekfase
   }
 
   // 23-11 (minimapstyle.js routeLook): eerst de andere routes, dun en stil, dan de route die je volgt bovenop, dik met een papieren rand

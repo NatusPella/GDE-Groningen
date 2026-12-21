@@ -51,3 +51,27 @@ export function boeteTerPlekke({ misdrijf, sterren = 0, geld = 0, agentAfstand =
   if (!(geld >= bedrag)) return { aanbod: false, bedrag, reden: 'Je hebt te weinig geld bij je voor de boete' };
   return { aanbod: true, bedrag, reden: '', tekst: `De agent schrijft een boete uit: €${bedrag}. Betalen en doorrijden, of weigeren en weglopen.` };
 }
+
+// Wie kijkt er nu uit de wereld: politiewagens (niet gekaapt of kapot, niet door jou bestuurd) en agenten te voet, in de vorm voor zichtKegels.
+export function politieEenheden(world) {
+  const uit = [];
+  for (const v of (world && world.vehicles) || []) if (v && v.isPolice && !v.hijacked && !v.wrecked && !v.disabled && v.driver !== 'player') uit.push({ x: v.x, y: v.y, angle: v.angle, foot: false, sees: !!v._sees });
+  for (const c of (world && world.pedestrians) || []) if (c && c.isCop && c.state !== 'dead') uit.push({ x: c.x, y: c.y, angle: c.angle, foot: true, sees: !!c._sees });
+  return uit;
+}
+
+// De kegels op de minimap: een zachte vlek per eenheid, sterker en omlijnd als hij je ziet (niet alleen kleur). toScreen(x, y) -> [px, py].
+export function tekenKegels(ctx, kegels, toScreen, kleur) {
+  if (!kegels.length) return;
+  ctx.save();
+  for (const k of kegels) {
+    ctx.beginPath();
+    k.punten.forEach(([x, y], i) => { const [sx, sy] = toScreen(x, y); if (i) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy); });
+    ctx.closePath();
+    ctx.globalAlpha = k.ziet ? 0.4 : 0.18;
+    ctx.fillStyle = kleur;
+    ctx.fill();
+    if (k.ziet) { ctx.globalAlpha = 0.9; ctx.lineWidth = 1.5; ctx.strokeStyle = kleur; ctx.stroke(); }
+  }
+  ctx.restore();
+}
