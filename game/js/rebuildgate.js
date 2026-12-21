@@ -8,7 +8,7 @@
 // via spend() naar de planner: de volgende frames houden er rekening mee (schuld) en het laadwerk schuift op in plaats van erbovenop.
 export const MAX_DEFER_MS = 100;
 export const FORCE_FACTOR = 1.5;
-export const FIT = 0.8;        // de herbouw past als de ruimte minstens dit deel van zijn gemeten kosten is
+const FIT = 0.8;        // de herbouw past als de ruimte minstens dit deel van zijn gemeten kosten is
 const EST_K = 0.3;             // het gewicht van een nieuwe meting in de schatting
 
 export function createRebuildGate({ threshold, cls = 'road', planner, initialEstMs = 0.5 }) {
