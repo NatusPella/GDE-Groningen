@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { isAndroidApp, ANDROID_SAMEN_UITLEG } from '../game/js/platformnaam.js';
 import { menuItems } from '../game/js/hoofdmenu.js';
-import { webSchermvullendKan, isWebSchermvullend, zetWebSchermvullend } from '../game/js/schermvullend.js';
+import { canWebFullscreen, isWebFullscreen, setWebFullscreen } from '../game/js/webfullscreen.js';
 
 assert.ok(isAndroidApp({ Capacitor: {} }) && isAndroidApp({ gdeAndroid: {} }) && !isAndroidApp({ navigator: { userAgent: 'Android Chrome' } }), 'alleen de app, niet de browser op Android');
 const samen = (o) => menuItems(o).find((x) => x.id === 'samen');
@@ -11,8 +11,8 @@ assert.equal(samen({ android: true }).uit, ANDROID_SAMEN_UITLEG);
 assert.equal(samen({}).uit, undefined);
 let stand = null;
 const doc = { fullscreenEnabled: true, get fullscreenElement() { return stand; }, documentElement: { requestFullscreen: () => { stand = 'html'; return Promise.resolve(); } }, exitFullscreen: () => { stand = null; return Promise.resolve(); } };
-assert.ok(webSchermvullendKan(doc) && !webSchermvullendKan({ documentElement: {} }) && !webSchermvullendKan(null));
-zetWebSchermvullend(true, doc); assert.ok(isWebSchermvullend(doc));
-zetWebSchermvullend(false, doc); assert.ok(!isWebSchermvullend(doc));
-assert.equal(zetWebSchermvullend(true, {}), false);
+assert.ok(canWebFullscreen(doc) && !canWebFullscreen({ documentElement: {} }) && !canWebFullscreen(null));
+setWebFullscreen(true, doc); assert.ok(isWebFullscreen(doc));
+setWebFullscreen(false, doc); assert.ok(!isWebFullscreen(doc));
+assert.equal(setWebFullscreen(true, {}), false);
 console.log('android_web_levering_test: ok');

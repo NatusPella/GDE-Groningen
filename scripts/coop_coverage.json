@@ -2947,7 +2947,7 @@
  ],
  "nietCoopRelevant": [
   {
-   "glob": "schermvullend",
+   "glob": "webfullscreen",
    "reden": "#1610: volledig scherm in de browser: alleen het eigen venster van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
   },
   {
