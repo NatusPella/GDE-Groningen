@@ -11,6 +11,7 @@ const C = await import('../game/js/clothing.js');
 const P = await import('../game/js/models3d_people.js');
 const A = await import('../game/js/models3d_clothing.js');
 const SH = await import('../game/js/shops.js');
+const { OUDE_OUTFITS } = await import('./fixtures/oude_outfits.mjs');
 const H = await import('../game/js/clothinghair.js');
 const { REWARD_PIECES } = await import('../game/js/collectrewards.js');
 const THREE = await import('three');
@@ -45,11 +46,11 @@ t('geen merken, geen winter, geen echte personen in de tekst van de kleding', ()
   assert.ok(!/canvas|fillText|CanvasTexture/.test(bron), 'tekst op kleding');
 });
 
-t('de twaalf oude sets: dezelfde kleuren, prijs en stealth als OUTFITS van vroeger', () => {
+t('de twaalf oude sets: dezelfde kleuren, prijs en stealth als de oude outfits van vroeger (scripts/fixtures/oude_outfits.mjs)', () => {
   for (const ch of ['tammo', 'anita']) {
     const sets = D.setsFor(ch);
-    assert.equal(sets.length, SH.OUTFITS[ch].length);
-    for (const o of SH.OUTFITS[ch]) {
+    assert.equal(sets.length, OUDE_OUTFITS[ch].length);
+    for (const o of OUDE_OUTFITS[ch]) {
       const s = D.setKeyFor(ch, o.id);
       assert.ok(s, `set ${ch}:${o.id}`);
       assert.equal(s.price, o.price);
@@ -69,7 +70,7 @@ t('de twaalf oude sets: dezelfde kleuren, prijs en stealth als OUTFITS van vroeg
 t('migratie: elke oude set ziet er als stukken precies zo uit als vroeger (geometrie en kleuren)', () => {
   for (const ch of ['tammo', 'anita']) {
     const base = ch === 'tammo' ? P.TAMMO_APPEARANCE : P.ANITA_APPEARANCE;
-    for (const o of SH.OUTFITS[ch]) {
+    for (const o of OUDE_OUTFITS[ch]) {
       const oldApp = { ...base, shirt: o.shirt, pants: o.pants, shoes: o.shoes, ...(o.cap != null ? { cap: o.cap } : {}) };
       const oldMesh = P.buildPersonMesh(oldApp.shirt, oldApp.skin, oldApp);
       C.migrateLegacy({ ownedOutfits: [`${ch}:${o.id}`], outfit: { [ch]: o.id } });

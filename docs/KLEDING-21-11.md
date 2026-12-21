@@ -55,7 +55,7 @@ Wie de wereld heeft (host): niets extra. Gast: draagt zijn eigen outfit. Wegvall
 
 ## 7. Tests
 
-`node scripts/clothing_test.mjs` (24 tests): catalogus, geen merken of winter, oude sets gelijk aan `OUTFITS` en identieke geometrie, kast per personage, aan en uit, jurk, setbonus, outfits, verhaaloutfit, opslag en migratie, outfit-code, NPC-pools en weer, aanbod en uitverkoop, balans, prestaties, drawcalls en driehoeken, NaN per stuk, geheugen, menu's.
+`node scripts/clothing_test.mjs` (24 tests): catalogus, geen merken of winter, oude sets gelijk aan de oude tabel (`scripts/fixtures/oude_outfits.mjs`) en identieke geometrie, kast per personage, aan en uit, jurk, setbonus, outfits, verhaaloutfit, opslag en migratie, outfit-code, NPC-pools en weer, aanbod en uitverkoop, balans, prestaties, drawcalls en driehoeken, NaN per stuk, geheugen, menu's.
 Prestaties: Nieuwe look, Past als gegoten, Hele kast (228 in totaal).
 
 ## 8. Ronde 2: gaten dichtgemaakt
