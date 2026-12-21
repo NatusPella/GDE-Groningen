@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 533,
+ "veldTotaal": 534,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -339,6 +339,7 @@
   "parkeerLaatst": 1,
   "parkeerwachten": 1,
   "parkeerwachtFiguur": 1,
+  "parkeerwachtPad": 1,
   "particles": 14,
   "paused": 1,
   "pausedScreens": 1,
