@@ -12041,23 +12041,6 @@
         }
       ],
       "formaat": "3840x2160"
-    },
-    {
-      "id": "p12-landhalte-winschoten",
-      "titel": "Landhalte Winschoten: perron, trein en stationspunt bij elkaar (#1745)",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "hud": false,
-      "acties": [
-        {
-          "klok": 11
-        },
-        {
-          "eval": "const RW = await import('/js/railway.js');\nconst ST = await import('/js/stationtravel.js');\nlet hit = null;\nfor (const r of RW.getRoutes()) { const i = r.stops.findIndex((q) => q.name === 'Winschoten' && !q.offmap); if (i >= 0) { hit = { r, s: r.stops[i].s }; break; } }\nif (!hit) throw new Error('geen halte Winschoten');\nconst [hx, hy] = RW.routePoint(hit.r, hit.s);\nplacePlayer(hx + 18, hy + 18);\nawait settle({ frames: 90, max: 2400 });\nfor (let k = 0; k < 120; k++) await advance({ capture: false });\ncam({ x: hx + 14, y: hy + 14, z: groundZ(hx, hy) + 6 }, { x: hx, y: hy, z: groundZ(hx, hy) + 1 }, 60);\nfor (let k = 0; k < 20; k++) await advance({ capture: false });"
-        }
-      ]
     }
   ]
 }
