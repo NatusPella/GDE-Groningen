@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { startSpelerEten } from './spelereten.js';
 import { dist, isInWater } from './util.js';
 import { countryFacilities, countryDoor, poiLayerPlaces } from './facilities.js';
 import { recordUnique } from './achievements.js';
@@ -145,6 +146,7 @@ export function tryHorecaInteract(world) {
     return true;
   }
   spot.lastUsed = world.time;
+  startSpelerEten(hoofdspeler(world), world.time, Math.random() < 0.5 ? 'eat' : 'drink');   // #1756: je ziet jezelf eten of drinken
   const amount = Math.min(world.money, MIN_SPEND + Math.floor(Math.random() * (MAX_SPEND - MIN_SPEND + 1)));
   noteMoney('Eten en drinken');
   world.money = Math.max(0, world.money - amount);

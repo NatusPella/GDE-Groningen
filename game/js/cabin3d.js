@@ -34,6 +34,15 @@ const WRECK_GLASS_OPACITY = 0.14;          // het glas van een wrak is gebarsten
 const geoCache = new Map();
 let material = null;
 
+// #1548: een naderend voertuig krijgt zijn detail eerder (voorkijk in meters, hooguit CABIN_VOORKIJK_MAX), zodat de wissel niet pas vlak
+// voor je neus komt. Puur: afstand, snelheid (m/s) en of het voertuig dichterbij komt.
+export const CABIN_VOORKIJK_MAX = 10;
+export function cabinVoorkijk(afstand, speed, nadert) {
+  if (!nadert || !(afstand >= 0)) return afstand;
+  const s = Math.abs(Number(speed) || 0);
+  return Math.max(0, afstand - Math.min(CABIN_VOORKIJK_MAX, s * 0.8));
+}
+
 export function cabinLodAt(afstand) {
   if (!(afstand >= 0)) return -1;           // NaN of oneindig: geen cabine
   if (afstand < CABIN_LOD_R[0]) return 0;
@@ -380,14 +389,17 @@ export const cabinSharedMaterial = () => cabinMaterial();
 // geeft; wie nog niet gebouwd is blijft die ene frame verborgen (#833). Een wrak wisselt naar zijn eigen
 // wrakgeometrie en houdt de normale cabine verborgen (#847).
 export function syncCabins(world, meshes, px, py, daylight = 1) {
-  let budget = CABIN_BUILD_BUDGET;
+  let budget = CABIN_BUILD_BUDGET, warmDone = false;
   for (const v of world.vehicles) {
     const mesh = meshes.get(v.id);
     if (!mesh) continue;
     let cab = mesh.userData.cabin;
     // eerst de afstand (Chebyshev, zonder Math.hypot; Math.max maakt een NaN-positie meteen onzichtbaar)
     const dx = Math.abs(v.x - px), dy = Math.abs(v.y - py);
-    const lod = cabinLodAt(Math.max(dx, dy));
+    const afst = Math.max(dx, dy);
+    const nadert = mesh.userData.cabAfst !== undefined && afst < mesh.userData.cabAfst - 0.001;
+    mesh.userData.cabAfst = afst;
+    const lod = cabinLodAt(cabinVoorkijk(afst, v.speed, nadert));
     if (lod >= 0) syncGlas(mesh, v, daylight);
     const wanted = wantsCabin(v);
     if (lod < 0 || !wanted) {
@@ -418,6 +430,8 @@ export function syncCabins(world, meshes, px, py, daylight = 1) {
       setWreckGlass(mesh, wreck);
     }
     cab.visible = true;
+    // #1548: het volgende, fijnere niveau alvast bouwen met wat het bouwbudget overlaat (hooguit een per aanroep), zodat de wissel een cachehit is
+    if (lod > 0 && budget > 1 && !warmDone) { const n = geoCache.size; geometryFor(v, lod - 1, true); if (geoCache.size > n) { warmDone = true; budget--; } }
   }
   // het eenvoudige interieur in de romp (stoelen, vloer, dashboard achter de echte deuropening, models3d_vehicles.js) wijkt voor de
   // echte cabine zodra die er is, en staat er weer als die verdwijnt; en ook niet zolang het detailinterieur van de speler staat
