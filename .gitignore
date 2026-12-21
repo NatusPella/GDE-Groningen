@@ -104,3 +104,8 @@ data/world/corridor/
 # Rust-rekenkernen (ADR 0076): de gebouwde .wasm en de cargo-doelmap horen niet in git
 game/wasm/
 wasm/target/
+
+# Android release-sleutel (#1610): nooit in de repo
+*.keystore
+*.jks
+android/keystore.properties

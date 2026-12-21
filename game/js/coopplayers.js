@@ -7,6 +7,7 @@ import { cleanOutfitCode } from './clothing.js';
 import { cleanUiterlijkCode } from './uiterlijk.js'; // karaktermaker (19-12): optionele korte code met huid, lengte en ogen; een oude client kent hem niet
 import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
 import { cleanFigure, freeFigure, holderOf, figureBlock, figureOf, dedupeFigures } from './multiplayerfigure.js';
+import { schoonNaam } from './net/serverlijst.js'; // naamfilter bij ontvangst (#1602 punt 15), zelfde filter als sessienamen
 
 export const MIN_MAX = 4;   // de online modus laat minimaal 4 spelers toe
 export const ABS_MAX = 16;  // bovengrens van het protocol (plekken in de codec); in de praktijk bepaalt de verbinding van de host het
@@ -130,9 +131,16 @@ export function verwijder(r, slot) {
 export function zetVerbinding(r, slot, v) { const s = speler(r, slot); if (s) s.verbinding = v; return !!s; }
 
 // Online-avatar per speler (#455): een eigen figuur, naam en kleur, los van de
-// verhaalrol. De speler vult de naam zelf in bij Samen spelen; het filter zelf
-// (verboden woorden, geen echte personen) staat in coopspeler.avatarVan en
-// net/serverlijst.schoonNaam. Hier bewaren we alleen wat veilig door het net kan.
+// verhaalrol. De speler vult de naam zelf in bij Samen spelen. Het filter
+// (verboden woorden, geen echte personen, geen adressen) draait hier bij
+// ontvangst (#1602 punt 15), niet alleen bij de weergave in coopspeler.avatarVan:
+// een aangepaste client of host mag geen rauwe naam in de lijst van anderen zetten.
+// Ongeldig betekent: geen eigen naam, de figuurnaam geldt (geen protocolbreuk).
+export function schoneSpelersNaam(ruw) {
+  if (typeof ruw !== 'string' || !ruw.trim()) return null;
+  const schoon = schoonNaam(ruw.trim().slice(0, 24));
+  return schoon.ok ? schoon.naam : null;
+}
 // G48: het veld `fig` (Tammo, Tessa of de eigen figuur, multiplayerfigure.js). Bij aansluiten (opts.join) krijgt een
 // bezette wens een vrije figuur; later wisselen naar een bezette figuur verandert niets (zetFiguur geeft de reden).
 export function zetAvatar(r, slot, avatar = {}, opts = {}) {
@@ -140,7 +148,7 @@ export function zetAvatar(r, slot, avatar = {}, opts = {}) {
   if (!s || !avatar || typeof avatar !== 'object') return null;
   const c = charInfo(avatar.char);
   const char = c && !MAIN_CHARS.some((m) => m.id === c.id) && !r.spelers.some((x) => x !== s && effChar(x) === c.id) ? c.id : null; // een figuur die een ander al heeft, blijft van hem
-  const naam = typeof avatar.naam === 'string' && avatar.naam.trim() ? avatar.naam.trim().slice(0, 24) : null;
+  const naam = schoneSpelersNaam(avatar.naam);
   const kleur = /^#[0-9a-f]{6}$/i.test(avatar.kleur || '') ? avatar.kleur : null;
   const outfit = cleanOutfitCode(avatar.outfit); // de kleding van de speler (clothing.js encodeOutfit): optioneel, een oude client kent hem niet
   const ui = cleanUiterlijkCode(avatar.ui);
@@ -243,7 +251,7 @@ export function leesLijstEvent(b) {
     if (!s || !Number.isInteger(s.slot) || s.slot < 0 || s.slot >= ABS_MAX || seen.has(s.slot) || !charInfo(s.char)) return null;
     if (s.avatar !== undefined && (!s.avatar || typeof s.avatar !== 'object')) return null;
     const av = s.avatar && typeof s.avatar === 'object' ? s.avatar : null;
-    seen.add(s.slot); out.push({ slot: s.slot, char: s.char, rol: s.rol === 'host' ? 'host' : 'gast', verbinding: ['ok', 'lag', 'lost'].includes(s.verbinding) ? s.verbinding : 'ok', ...(av ? { avatar: { ...(charInfo(av.char) && !MAIN_CHARS.some((m) => m.id === av.char) ? { char: av.char } : {}), ...(typeof av.naam === 'string' ? { naam: av.naam.slice(0, 24) } : {}), ...(/^#[0-9a-f]{6}$/i.test(av.kleur || '') ? { kleur: av.kleur } : {}), ...(cleanOutfitCode(av.outfit) ? { outfit: av.outfit } : {}), ...(cleanUiterlijkCode(av.ui) ? { ui: av.ui } : {}), ...(cleanFigure(av.fig) ? { fig: av.fig } : {}) } } : {}) });
+    seen.add(s.slot); out.push({ slot: s.slot, char: s.char, rol: s.rol === 'host' ? 'host' : 'gast', verbinding: ['ok', 'lag', 'lost'].includes(s.verbinding) ? s.verbinding : 'ok', ...(av ? { avatar: { ...(charInfo(av.char) && !MAIN_CHARS.some((m) => m.id === av.char) ? { char: av.char } : {}), ...(schoneSpelersNaam(av.naam) ? { naam: schoneSpelersNaam(av.naam) } : {}), ...(/^#[0-9a-f]{6}$/i.test(av.kleur || '') ? { kleur: av.kleur } : {}), ...(cleanOutfitCode(av.outfit) ? { outfit: av.outfit } : {}), ...(cleanUiterlijkCode(av.ui) ? { ui: av.ui } : {}), ...(cleanFigure(av.fig) ? { fig: av.fig } : {}) } } : {}) });
   }
   return { max: clampMax(b.max), spelers: dedupeFigures(out) }; // G48: nooit twee keer Tammo of Tessa, ook niet van een oude of kapotte host
 }

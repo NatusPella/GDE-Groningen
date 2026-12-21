@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alleen voor de benchmark-buildType (#1644): trace-toegang zonder
+     debuggable-overhead, zodat metingen de spelersbuild benaderen.
+     Deze variant gaat nooit naar spelers. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <profileable android:shell="true" />
+    </application>
+</manifest>

@@ -71,12 +71,21 @@ export function preloadStats(relFiles, sizeOf = () => 0, opts = null) {
   return { files, bytes };
 }
 
+// Haal bestaande modulepreload-hints weg (#1614 punt 20): de desktop-stage zet ze al in
+// index.html en de webbouw voegde dezelfde set nogmaals toe, zodat elke module twee keer
+// genoemd werd. Wie hints zet, stript eerst de oude.
+export function stripModulePreload(page) {
+  return String(page).replace(/<link rel="modulepreload"[^>]*>\n?/g, '');
+}
+
 // Zet de hints in een gestagede index.html, vlak vóór het module-script van main.js (desktop en web delen dit).
 // `replacement` is wat er voor het main-script in de plaats komt (web: ook web.js); standaard blijft het script staan.
+// opts.geenHints (pack-modus): alleen strippen, niets terugplaatsen.
 export function withModulePreload(page, relFiles, replacement = null, opts = null) {
-  const found = page.match(/<script type="module" src="js\/main\.js"[^>]*><\/script>/); // P28: het script heeft een onerror-attribuut
+  const schoon = stripModulePreload(page);
+  const found = schoon.match(/<script type="module" src="js\/main\.js"[^>]*><\/script>/); // P28: het script heeft een onerror-attribuut
   if (!found) throw new Error('index.html: main.js script tag not found');
   const main = found[0];
-  const tags = modulePreloadTags(relFiles, opts).join('\n');
-  return page.replace(main, () => tags + '\n' + (replacement === null ? main : replacement));
+  const tags = opts && opts.geenHints ? '' : modulePreloadTags(relFiles, opts).join('\n');
+  return schoon.replace(main, () => (tags ? tags + '\n' : '') + (replacement === null ? main : replacement));
 }

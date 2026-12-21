@@ -2,7 +2,7 @@
 
 > **Naslag.** De regels staan in de canonieke spec [`.specs-fire/standards/publicatie.md`](../.specs-fire/standards/publicatie.md); dit document is uitleg en geschiedenis. Bij verschil wint de spec. De APK-versie komt uit `desktop/package.json` via `android/scripts/version.mjs` → `version.properties`; `android/package.json` is de toolpakketversie.
 
-Lokaal bouwbare **debug-APK** van het spel (Capacitor-WebView rond de webversie). Alleen voor testen: niets uploaden, geen Play Console, geen eigen sleutels (constitution 8); ondertekend wordt met de debug-keystore van Gradle.
+Android-versie van het spel (Capacitor-WebView rond de webversie) in drie varianten: **debug** (ontwikkelen en testen, debug-keystore, WebView-debugging aan), **benchmark** (release-flags + profileable, alleen om eerlijk te meten) en **release** (vaste eigen sleutel, besluit eigenaar 21-12, #1610; R8 aan, WebView-debugging uit). Geen Play Console; de release-APK gaat als sideload-bijlage bij de GitHub-release.
 Stand 13 november: de APK bouwt (ca. 226 MB voor v0.60.7), draait op een Android-emulator (Pixel 6, Android 15) en is daar met echte aanrakingen gespeeld. **Nog niet op een echt toestel getest.**
 
 ## Bouwen
@@ -11,14 +11,27 @@ Eenmalig, buiten de repo en alleen uit officiële bronnen: JDK 21, de Android co
 
 ```
 cd android && npm install
-npm run build -- --rebuild   # web-dist (web/build.mjs) -> android/www -> cap sync -> gradlew assembleDebug
-# resultaat: android/out/gde-groningen-debug.apk
-npm run smoke                # emulator/toestel via adb: installeren, starten, controles, screenshot
+npm run build -- --rebuild            # debug:   android/out/gde-groningen-debug.apk
+npm run build:benchmark -- --rebuild  # meten:   android/out/gde-groningen-benchmark.apk
+npm run build:release -- --rebuild    # spelers: android/out/gde-groningen-release.apk (sleutel nodig, zie onder)
+npm run smoke                         # emulator/toestel via adb: installeren, starten, controles, screenshot
 ```
+
+## Release-sleutel (alleen de eigenaar)
+
+De release-APK wordt getekend met een vaste eigen sleutel, zodat een nieuwe versie over de oude heen installeert en saves blijven staan (#1610). De sleutel zelf staat **nooit in de repo**. Eenmalig aanmaken (offline, bewaar keystore én wachtwoorden op twee plekken; verlies betekent nooit meer updaten over bestaande installaties):
+
+```
+keytool -genkeypair -v -keystore gde-release.keystore -alias gde -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Daarna in GitHub (Settings → Secrets and variables → Actions, environment `release`): `ANDROID_KEYSTORE_BASE64` (de keystore als base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. De workflow `.github/workflows/android-release.yml` bouwt dan automatisch de getekende release-APK; ontbreken de secrets, dan valt hij terug op debug met een waarschuwing. Lokaal kan het ook met `android/keystore.properties` (gitignored) met `storeFile`, `storePassword`, `keyAlias`, `keyPassword`, of met de omgevingsvariabelen `GDE_ANDROID_KEYSTORE`, `GDE_ANDROID_KEYSTORE_PASSWORD`, `GDE_ANDROID_KEY_ALIAS`, `GDE_ANDROID_KEY_PASSWORD`.
+
+Let op de eenmalige overstap: de eerste getekende release-APK installeert **niet** over een debug-APK heen (andere handtekening). Spelers moeten de debug-versie eerst verwijderen, wat saves wist; waarschuw daarvoor in de releasenotities en wijs op save-exporteren in het spel.
 
 De eerste `web/build.mjs` bouwt de wereld (ca. 15 min); met een bestaande wereldcache (`desktop/.world-cache`, `game/world`) en Opus-cache (`web/.cache`) duurt de hele build ca. 3 min. Zonder `--rebuild` hergebruikt hij `web-dist/`.
 **Processorarchitectuur:** de APK is universeel. Hij bevat geen native bibliotheken (`lib/` ontbreekt; alleen DEX, de WebView-inhoud en resources), dus er is geen ABI-filter dat arm64-v8a, armeabi-v7a of x86_64 uitsluit; gecontroleerd op de APK uit Actions voor v0.38.1 (`unzip -l`). Wel is alleen de emulator (x86_64) gebruikt, geen arm64-toestel.
-De CI-bouw (`.github/workflows/android-release.yml`, `docs/RELEASEN.md`) levert dezelfde debug-APK als release-bijlage `GDE-Groningen-<versie>-android-debug.apk`.
+De CI-bouw (`.github/workflows/android-release.yml`, `docs/RELEASEN.md`) levert de getekende release-APK als release-bijlage `GDE-Groningen-<versie>-android.apk` zodra de sleutel-secrets klaarstaan; zonder secrets valt hij terug op `GDE-Groningen-<versie>-android-debug.apk` met een waarschuwing in de run.
 
 Installeren op een toestel (USB-foutopsporing): `adb install -r android/out/gde-groningen-debug.apk`; `chrome://inspect` voor de console.
 

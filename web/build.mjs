@@ -16,7 +16,7 @@ import { shellFiles } from './precache.mjs';
 import { stripJs, tokens } from './strip.mjs';
 import { loadEsbuild, minifyMode, minifyFiles, bundleRequested } from '../scripts/lib/esbuildstep.mjs';
 import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
-import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
+import { preloadStats, reachableFromMain, withModulePreload } from './preload.mjs';
 import { packFiles, packList } from '../scripts/lib/modulepack.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
@@ -229,15 +229,13 @@ async function main() {
   fs.writeFileSync(path.join(OUT, 'sw.js'), stamp(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8')));
   // #757: modulepreload-hints voor de gewone modules (dev/QA/trailer niet)
   const reachable = reachableFromMain(files.map(rel), (f) => fs.readFileSync(path.join(OUT, f), 'utf8')); // review 22-11 N1: alleen wat vanaf main.js bereikbaar is
-  const tags = packName ? '' : modulePreloadTags(files.map(rel), { reachable }).join('\n'); // met een pak komen de modules uit de cache: geen 1.800 hints
   const stats = preloadStats(files.map(rel), (f) => fs.statSync(path.join(OUT, f)).size, { reachable });
   console.log('modulepreload: ' + stats.files + ' modules, ' + mb(stats.bytes) + ' in één golf');
   const html = path.join(OUT, 'index.html');
-  let page = fs.readFileSync(html, 'utf8');
-  const found = page.match(/<script type="module" src="js\/main\.js"[^>]*><\/script>/); // P28: het script heeft een onerror-attribuut
-  if (!found) throw new Error('index.html: main.js script tag not found');
-  const main = found[0];
-  page = page.replace(main, tags + '\n<script src="web.js"></script>');
+  // withModulePreload stript eerst de hints die de desktop-stage al zette (#1614 punt 20:
+  // elke module stond twee keer in de pagina). Met een pak komen de modules uit de cache:
+  // geen 1.800 hints, dus alleen strippen.
+  const page = withModulePreload(fs.readFileSync(html, 'utf8'), files.map(rel), '<script src="web.js"></script>', { reachable, geenHints: !!packName });
   fs.writeFileSync(html, page);
 
   // 4. report and the itch.io limits

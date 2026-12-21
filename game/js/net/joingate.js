@@ -40,6 +40,8 @@ export const JOIN = {
   ttl: 90000,          // ms: een antwoord blijft in het postvak staan
   maxAntwoorden: 6,    // postvakgrootte; klein houden, het is één aankondigingstekst
   minTussen: 400,      // ms: de host antwoordt hoogstens zo vaak (tegen een vloed aan verzoeken)
+  maxKamersPerMinuut: 20, // #1602 punt 12: kamerbudget; een vloed unieke verzoeken maakt hoogstens zoveel ICE-kamers per minuut
+  antwoordBeschermMs: 10000, // een jong antwoord wordt niet uit het volle postvak geduwd door nieuwe verzoeken
   scheef: 600000,      // ms: ruime marge (#782): een klokverschil van enkele minuten mag het aansluiten niet
                        // blokkeren; de tijd is alleen een grens tegen zeer oude of herhaalde berichten
   maxBytes: 2400,      // groter is geen verzoek en geen postvak
@@ -126,7 +128,7 @@ export function leesPostvak(tekst, nu) {
 // Geeft { stop(), antwoorden, tekst() } of null als er niets te bedienen valt (zonder hostsleutel geen poort).
 export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () => true, nu = () => Date.now(), rand = null, wachtwoord = () => '' } = {}) {
   if (typeof maakSignaler !== 'function' || !ID_RE.test(String(id)) || !hostKeyPair) return null;
-  const antwoorden = new Map(), gezien = new Map();
+  const antwoorden = new Map(), gezien = new Map(), kamerTijden = [];
   // Rem op het raden van het wachtwoord via deze poort (AI-review 18-12 en 19-12): per aanvrager (de eenmalige publieke sleutel van het verzoek, geen
   // IP-adres: constitution 10), zodat een vreemde alleen zichzelf buitensluit, plus een pacing tegen een gokker die steeds een nieuwe sleutel neemt.
   const rem = maakAanvragerRem(() => nu() / 1000);
@@ -151,8 +153,13 @@ export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () =
     if (ww0 && !rem.toelaten(r.a.pub)) return; // deze aanvrager is geblokkeerd, of de pacing laat nu geen beoordeling toe: ook het goede wachtwoord wacht
     if (antwoorden.size >= JOIN.maxAntwoorden) {
       const oudste = [...antwoorden.entries()].sort((a, b) => a[1].t - b[1].t)[0];
-      if (oudste) antwoorden.delete(oudste[0]); else return;
+      // #1602 punt 12: een jong antwoord (gast haalt het nog op) wordt niet verdrongen
+      // door een vloed nieuwe verzoeken; dan wacht het nieuwe verzoek maar.
+      if (!oudste || nuT - oudste[1].t < JOIN.antwoordBeschermMs) return;
+      antwoorden.delete(oudste[0]);
     }
+    while (kamerTijden.length && nuT - kamerTijden[0] > 60000) kamerTijden.shift();
+    if (kamerTijden.length >= JOIN.maxKamersPerMinuut) return; // kamerbudget op: stil negeren, legitieme gast herhaalt later
     laatste = nuT;
     // #783: meteen onthouden dat dit verzoek in behandeling is. De gast herhaalt zijn verzoek elke 2 s;
     // duurt onKamer (hostRoom met ICE) langer, dan zet het tweede, identieke verzoek anders een tweede
@@ -172,6 +179,7 @@ export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () =
       const room = rand ? makeRoom(rand) : makeRoom(); // een nieuwe, eenmalige kamer per gast
       const blob = await versleutelVoor(sleutel, JSON.stringify({ room, id: String(id) }), nonce);
       if (gestopt) return;
+      kamerTijden.push(nuT);
       if (onKamer) await onKamer(room); // eerst de kamer klaarzetten, dan pas de sleutel geven
       if (gestopt) return;
       antwoorden.set(nonce, { blob, t: nuT });

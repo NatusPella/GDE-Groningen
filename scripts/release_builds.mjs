@@ -34,7 +34,7 @@ export const BUILDS = {
   windows: { workflow: 'windows-release.yml', label: 'Windows (installer, zip, portable)', runner: 'Windows', factor: 2, arm: true, asset: (v) => `GDE-Groningen-${v}-windows-setup.exe` },
   mac: { workflow: 'mac-release.yml', label: 'macOS-dmg', runner: 'macOS', factor: 10, asset: (v) => `GDE-Groningen-${v}-mac.dmg` },
   linux: { workflow: 'linux-release.yml', label: 'Linux', runner: 'Linux', factor: 1, arm: true, asset: (v) => `GDE-Groningen-${v}-x86_64.AppImage` },
-  android: { workflow: 'android-release.yml', label: 'Android-APK', runner: 'Linux', factor: 1, asset: (v) => `GDE-Groningen-${v}-android-debug.apk` },
+  android: { workflow: 'android-release.yml', label: 'Android-APK', runner: 'Linux', factor: 1, asset: (v) => `GDE-Groningen-${v}-android.apk` }, // getekende release (#1610); zonder sleutel-secrets valt de workflow terug op -android-debug.apk
 };
 
 export const BLOCK_START = '<!-- builds-na-release:begin -->';
@@ -47,7 +47,8 @@ export function notesFor(version, assetNames) {
   const dmg = `GDE-Groningen-${version}-mac.dmg`;
   const appimage = `GDE-Groningen-${version}-x86_64.AppImage`;
   const targz = `GDE-Groningen-${version}-linux.tar.gz`;
-  const apk = `GDE-Groningen-${version}-android-debug.apk`;
+  const apk = `GDE-Groningen-${version}-android.apk`;
+  const apkDebug = `GDE-Groningen-${version}-android-debug.apk`;
   const winArm = `GDE-Groningen-${version}-windows-arm64-portable.exe`;
   const linArm = `GDE-Groningen-${version}-aarch64.AppImage`;
   const linArmTar = `GDE-Groningen-${version}-linux-arm64.tar.gz`;
@@ -67,7 +68,14 @@ Pak \`${targz}\` uit en start \`gde-groningen\`.`);
     out.push(`**Een server hosten (Linux, macOS):** ${serverZips.map((z) => `\`${z}\``).join(' en ')}: pak uit en start \`start-server.sh\`. Alleen Node.js 22 of nieuwer is nodig; zie docs/DEDICATED-SERVER.md.`);
   }
   if (has(apk)) {
-    out.push(`**Android (alleen testen):** \`${apk}\` is een debug-versie die je zelf installeert (sideloaden): zet het bestand op je toestel,
+    out.push(`**Android:** \`${apk}\` installeer je zelf (sideloaden): zet het bestand op je toestel,
+sta **installeren uit onbekende bronnen** toe voor de app waarmee je het opent (Chrome, Bestanden) en tik op het bestand.
+Alles zit in de app, dus hij werkt offline; samen spelen (coöp) werkt niet op Android. Getekend met de vaste
+eigen sleutel, dus een volgende versie installeert over deze heen en je spel blijft staan. Had je nog de oude
+debug-versie? Verwijder die eerst en exporteer je spel vooraf in het spel, want verwijderen wist je spel.
+**Nog niet op een echt toestel getest.**`);
+  } else if (has(apkDebug)) {
+    out.push(`**Android (alleen testen):** \`${apkDebug}\` is een debug-versie die je zelf installeert (sideloaden): zet het bestand op je toestel,
 sta **installeren uit onbekende bronnen** toe voor de app waarmee je het opent (Chrome, Bestanden) en tik op het bestand.
 Alles zit in de app, dus hij werkt offline; samen spelen (coöp) werkt niet op Android. Draait liggend op een emulator
 (Android 15) en met aanraking te spelen, maar **nog niet op een echt toestel getest**. Niet ondertekend met een eigen sleutel.`);

@@ -1,7 +1,7 @@
 // #657: de modulepreload-bundel voor de webversie.
 // #757: ontwikkel-, QA- en trailerhulpen staan niet in de lijst.
 import fs from 'node:fs';
-import { modulePreloadTags, preloadStats } from '../web/preload.mjs';
+import { modulePreloadTags, preloadStats, stripModulePreload, withModulePreload } from '../web/preload.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -26,6 +26,13 @@ ok(devStats.files === 1 && devStats.bytes === 1000, 'de meting telt dev-modules 
 console.log(`#657 meting: ${tags.length} modules (${(stats.bytes / 1e6).toFixed(2)} MB in de testopzet) in één parallelle modulepreload-golf i.p.v. 892 losse ontdekkingsstappen`);
 console.log(`#757 meting: ${dev.length} dev/QA/trailer-modules staan niet meer in de preload-lijst`);
 const build = fs.readFileSync(new URL('../web/build.mjs', import.meta.url), 'utf8');
-ok(/modulePreloadTags\(files\.map\(rel\), \{ reachable \}\)/.test(build) && /tags \+ '\\n<script src="web\.js">/.test(build), 'de build zet de hints in index.html');
+ok(/withModulePreload\(fs\.readFileSync\(html, 'utf8'\), files\.map\(rel\), '<script src="web\.js"><\/script>'/.test(build), 'de build zet de hints in index.html via withModulePreload');
+// #1614 punt 20: een pagina die al hints heeft (desktop-stage) mag na de webbouw elke module maar één keer noemen
+const pagina = '<link rel="modulepreload" href="js/main.js">\n<link rel="modulepreload" href="js/m0.js">\n<script type="module" src="js/main.js" onerror="x()"></script>';
+const eenmaal = withModulePreload(pagina, ['js/main.js', 'js/m0.js'], '<script src="web.js"></script>');
+ok((eenmaal.match(/modulepreload/g) || []).length === 2 && eenmaal.includes('<script src="web.js"></script>'), 'dubbele hints worden gestript en eenmaal teruggezet', eenmaal);
+const pack = withModulePreload(pagina, ['js/main.js'], '<script src="web.js"></script>', { geenHints: true });
+ok(!pack.includes('modulepreload') && pack.includes('<script src="web.js"></script>'), 'pack-modus stript hints zonder terugplaatsen');
+ok(stripModulePreload(pagina).includes('js/main.js') && !stripModulePreload(pagina).includes('modulepreload'), 'stripModulePreload laat het script staan');
 console.log(`${n - fails}/${n} webpreload`);
 process.exit(fails ? 1 : 0);

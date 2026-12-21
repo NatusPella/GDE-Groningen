@@ -2,13 +2,15 @@
   "name": "gde-groningen-android",
   "private": true,
   "version": "0.71.2",
-  "description": "Android-testversie (debug-APK) van GDE Groningen: Capacitor-WebView rond de webversie",
+  "description": "Android-versie van GDE Groningen: Capacitor-WebView rond de webversie (debug, benchmark en release met vaste sleutel)",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "stage": "node scripts/stage.mjs",
     "sync": "node scripts/stage.mjs --sync",
     "build": "node scripts/build.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "build:release": "node scripts/build.mjs --release",
+    "build:benchmark": "node scripts/build.mjs --benchmark"
   },
   "dependencies": {
     "@capacitor/android": "8.5.3",
