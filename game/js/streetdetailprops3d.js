@@ -404,6 +404,47 @@ function wegwijzer() {
   return B.build();
 }
 
+// Gevelplant (#1353): een klimplant tegen de gevel naast de deur, op een pot met een latwerk. Een vlak blad van twee lagen groen
+// (doorloopbaar, geen botsing), altijd zomer. Voorkant +x (de gevel zit achter de plant, op -x).
+function gevelplant() {
+  const B = new GeoBuilder(1);
+  const groen = [0x3f7a35, 0x4f8a3c, 0x356b2e];
+  B.geo(new THREE.CylinderGeometry(0.18, 0.14, 0.34, 8), composeMatrix(0.12, 0.17, 0), 0xa65a3a);            // pot
+  B.box(-0.02, 1.1, 0, 0.03, 2.0, 0.7, 0x7d5a3a);                                                              // latwerk
+  for (let i = 0; i < 6; i++) {
+    const y = 0.5 + i * 0.32, z = ((i * 37) % 5 - 2) * 0.1;
+    B.geo(new THREE.IcosahedronGeometry(0.2 - (i % 3) * 0.02, 0), composeMatrix(0.04, y, z), groen[i % 3]);
+    B.geo(new THREE.IcosahedronGeometry(0.13, 0), composeMatrix(0.06, y + 0.12, -z * 0.8 + 0.12), groen[(i + 1) % 3]);
+  }
+  B.geo(new THREE.IcosahedronGeometry(0.04, 0), composeMatrix(0.2, 1.2, 0.1), 0xe9b5c9);                      // een bloem
+  return B.build();
+}
+
+// Deurbankje (#1353): een smal houten bankje naast de voordeur van een woning of flat, twee poten en een rug. Voorkant +x.
+function deurbankje() {
+  const B = new GeoBuilder(1);
+  const hout = 0x8c6842, donker = 0x5d4630;
+  B.box(0, 0.44, 0, 0.42, 0.05, 1.1, hout);                                                                    // zitting
+  B.box(-0.2, 0.72, 0, 0.05, 0.4, 1.1, hout);                                                                  // rug
+  for (const z of [-0.46, 0.46]) B.box(0, 0.21, z, 0.36, 0.42, 0.07, donker);                                  // poten
+  B.box(-0.2, 0.46, 0, 0.05, 0.04, 1.1, donker);                                                               // steun
+  return B.build();
+}
+
+// Afvalcontainer (#1353): een stalen container van enkele kubieke meters achter het hek van een bedrijf of bij een flat; groen
+// met een grijs deksel in twee delen, oren aan de zijkant en een witte nummerplaat (verzonnen, zonder merk). Voorkant +x.
+function afvalcontainer() {
+  const B = new GeoBuilder(1);
+  B.box(0, 0.55, 0, 1.2, 1.0, 2.0, 0x3f6a3a);                                                                  // romp
+  B.box(0, 0.06, 0, 1.3, 0.12, 2.1, 0x2f4f2c);                                                                 // voet
+  B.box(0.04, 1.08, -0.5, 1.2, 0.08, 0.98, 0x6f7378);                                                          // deksel links
+  B.box(0.04, 1.08, 0.5, 1.2, 0.08, 0.98, 0x7a7e82);                                                           // deksel rechts
+  for (const z of [-0.9, 0.9]) B.box(0.62, 0.95, z, 0.06, 0.1, 0.14, DONKER);                                  // hijsogen
+  B.box(0.612, 0.5, 0, 0.012, 0.22, 0.5, 0xe9e6dc);                                                            // nummerplaat
+  B.box(0.616, 0.5, 0, 0.012, 0.04, 0.3, 0x4a4e52);                                                            // cijferstreep
+  return B.build();
+}
+
 export const STREETDETAIL_MAKERS = {
   klikogrijs: () => kliko(0x6f7378, 0x585c61),
   klikogroen: () => kliko(0x3f6a3a, 0x2f5230),
@@ -411,5 +452,5 @@ export const STREETDETAIL_MAKERS = {
   fietszwart: () => fiets(0x25282b, true),
   fietsrood: () => fiets(0x9c2f27, false),
   fietsblauw: () => fiets(0x2c4f7c, false),
-  lattenhek, bouwhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer, laadpaal, parkeerautomaat, wegwijzer,
+  lattenhek, bouwhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer, laadpaal, parkeerautomaat, wegwijzer, gevelplant, deurbankje, afvalcontainer,
 };

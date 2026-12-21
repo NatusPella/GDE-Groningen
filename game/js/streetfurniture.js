@@ -626,6 +626,7 @@ export function furnitureColliders(items) {
       case 'bermpaal': out.push({ kind: 'bermpaal', x: it.x, y: it.y, r: 0.06, key: it.key, pieceGeo: it.k }); break;
       case 'brievenbus': out.push({ kind: 'brievenbus', x: it.x, y: it.y, r: 0.1, key: it.key, pieceGeo: it.k }); break;
       case 'pallets': out.push({ kind: 'pallets', x: it.x, y: it.y, r: 0.5, half: 0.6, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'afvalcontainer': out.push({ kind: 'wall', x: it.x, y: it.y, r: 1.0, key: it.key, static: true, top: 1.2 }); break; // stalen container: vast
       case 'speeltoestel': out.push({ kind: 'wall', x: it.x, y: it.y, r: 0.8, key: it.key, static: true, top: 1.7 }); break; // toren met glijbaan: vast (klasse zwaar)
       case 'shelter': out.push({ kind: 'abri', x: it.x, y: it.y, r: 0.62, half: 1.25, angle: it.a, key: it.key }); break; // net als het bushokje in de stad: glas en schade vanaf 7 m/s
       default: break;

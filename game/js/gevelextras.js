@@ -53,7 +53,7 @@ export const WEDEROPBOUW = {
 };
 let wederopbouwStand = false;
 export function zetWederopbouwGevel(aan) { wederopbouwStand = !!aan; }
-export function wederopbouwGevelAan() { return wederopbouwStand || (typeof globalThis !== 'undefined' && globalThis.__gevelWederopbouw === true); }
+function wederopbouwGevelAan() { return wederopbouwStand || (typeof globalThis !== 'undefined' && globalThis.__gevelWederopbouw === true); }
 
 // Het plan voor een flat; null als het pand er niet voor in aanmerking komt. longest: de langste open gevel (m).
 export function wederopbouwPlan({ era = 0, archetype = 'house', floorCount = 1, hist = false, longest = 0 } = {}) {
