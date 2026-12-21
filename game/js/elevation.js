@@ -152,6 +152,20 @@ const flatPieceAt = (elev, r, i) => { const l = elev.flatOf.get(r); return l ? l
 
 // Returns the number of raised or sunken segments that came in.
 export function extendElevation(map, roads) {
+  const run = beginElevation(map, roads);
+  run.finish();
+  return run.added;
+}
+
+// #1713: hetzelfde werk in kleine stappen, voor addTileSteps (tileworld.js). De segmenten en de vlakke stukken gaan meteen het
+// model in (goedkoop); het indelen van de taluds en het bouwen van de muren gaat per segment: step() doet er één en geeft true
+// zolang er werk is. Zolang dat loopt staan de wegen in map.elevPending (hun civiele werken worden dan nog niet gebouwd,
+// roadsurface.js roadGeometryReady). Elke volgende verandering van het model maakt eerst het openstaande werk af (finishElevation),
+// dus de uitkomst is dezelfde als in één aanroep. Geeft { added, step(), finish() }.
+const DONE = { added: 0, step: () => false, finish() {} };
+export function finishElevation(map) { if (map._elevRun) map._elevRun.finish(); }
+export function beginElevation(map, roads) {
+  finishElevation(map);
   let elev = map.elev;
   if (!elev || !elev.has) elev = map.elev = newElevation(map);
   if (!elev.byRoad) { elev.byRoad = new Map(); elev.flatOf = new Map(); }
@@ -185,16 +199,34 @@ export function extendElevation(map, roads) {
       if (elev.grid.at(a[0], a[1]) || elev.grid.at(b[0], b[1]) || elev.grid.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) addFlatPiece(elev, r, i, r);
     }
   }
-  if (!added.length) return 0;
-  classifyFill(elev, added);
-  buildWalls(elev, map, added);
-  buildCuts(elev, added);
-  elev.version = (elev.version || 0) + 1;
-  return added.length;
+  if (!added.length) return DONE;
+  const pending = map.elevPending || (map.elevPending = new Set());
+  for (const s of added) pending.add(s.r);
+  let k = 0;
+  const one = [null];
+  const run = {
+    added: added.length,
+    step() {
+      if (map._elevRun !== run) return false;
+      // eerst alle segmenten indelen, dan pas muren (een muur vraagt naar de stukken van zijn buren)
+      if (k < added.length) { one[0] = added[k]; classifyFill(elev, one); }
+      else { one[0] = added[k - added.length]; buildWalls(elev, map, one); }
+      if (++k < added.length * 2) return true;
+      buildCuts(elev, added);
+      elev.version = (elev.version || 0) + 1;
+      pending.clear();
+      map._elevRun = null;
+      return false;
+    },
+    finish() { while (run.step()); },
+  };
+  map._elevRun = run;
+  return run;
 }
 
 // The roads of a dropped tile leave the model (the ones extendElevation brought in). Returns the number of segments removed.
 export function shrinkElevation(map, roads) {
+  finishElevation(map);
   const elev = map.elev;
   if (!elev || !elev.byRoad) return 0;
   const gone = new Set();

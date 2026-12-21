@@ -35,7 +35,7 @@ import { applyBridgeFix, bridgeFixCount, bridgeFixPlaceCount, bridgeFixGids, loa
 import { loadFacadeColours, loadFacadeDistricts } from './facadecolour.js';
 import { loadGevelkleuren } from './streetviewfacade.js';
 import { setStreetViewIndex } from './buildingprofile.js';
-import { extendElevation, shrinkElevation } from './elevation.js';
+import { beginElevation, shrinkElevation } from './elevation.js';
 import { joinMeta } from './poisections.js';
 import { hitchlog } from './hitchlog.js';
 import { RULES } from './junctions.js';
@@ -576,7 +576,12 @@ export class TileWorld extends GameMap {
     if (this.streamProfiles !== false) {
       attachProfiles(tile, (gid) => { const e = this._res.roads.get(gid); return e && e.obj; });
       for (const r of newRoads) dropNeedlessDeck(this, r);
-      if (newRoads.length && tile.sections.some((s) => s.type === SECTION.HEIGHTS)) this.elevAdded = (this.elevAdded || 0) + extendElevation(this, newRoads);
+      if (newRoads.length && tile.sections.some((s) => s.type === SECTION.HEIGHTS)) {
+        // #1713: taluds en muren per segment, met een yield zodra de stap zijn tijd op heeft
+        const run = beginElevation(this, newRoads);
+        this.elevAdded = (this.elevAdded || 0) + run.added;
+        while (run.step()) if (slowDue()) { yield; chunkT = performance.now(); }
+      }
     }
     // a road over water without a bridge tag is a culvert or a dry deck (mapdata.js markDryRoad)
     this._addPhase = 'droogmaken';
