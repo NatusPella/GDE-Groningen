@@ -27,7 +27,7 @@ export { SpatialGrid };
 // has real heights, see elevation.js.) A road whose height profile stays at ground level over
 // the water (-1 to 1.5 m: a ramp whose far end is flat, the Thesingerweg) is no aqueduct or
 // viaduct either: that is a missing bridge, so it counts as a crossing too (#917 bruggaten).
-const _segPolys = [];
+const _segPolys = [], _roadPolys = [], _aroundRoads = [];
 const DRY_CATS = new Set(['major', 'normal', 'minor', 'service']);
 export function markDryRoad(map, r) {
   // roads with a height profile pass over/under the water for real (unless it stays at ground level there)
@@ -37,7 +37,9 @@ export function markDryRoad(map, r) {
   // the water near the whole road, got once: most roads have none, the rest test only these
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
-  const polys = map.waterGrid.query(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5);
+  // in een hergebruikte lijst (geen nieuwe array en Set per weg; deze functie loopt niet door zichzelf heen)
+  const grid = map.waterGrid;
+  const polys = grid.queryInto ? (grid.queryInto(_roadPolys, x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5), _roadPolys) : grid.query(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5);
   if (!polys.length) return false;
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
@@ -64,6 +66,30 @@ export function markDryRoad(map, r) {
     }
   }
   return false;
+}
+// De wegen rond een water dat net bij de kaart kwam, op droge kruisingen toetsen (tileworld.js addTileSteps en addWaterPatch). Alleen een weg
+// waarvan de doos de doos van dit water raakt kan er via dit water een droog dek van worden (markDryRoad slaat een stuk over waarvan de doos
+// buiten de doos van een vlak ligt, dezelfde ongelijkheid), de rest was al getoetst toen zijn eigen water of zijn eigen tegel erbij kwam. Voorheen
+// ging elke weg in de cirkel om de doos van het water (bij een kanaal van kilometers duizenden) door de volledige toets: 1,8 % van de
+// hoofdthread bij het laden van tegels langs de A7.
+export function markDryRoadsAround(map, w, extra = 0) {
+  const b = w.bounds;
+  if (!b || !map.waterNear) return;
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const R = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + extra;
+  const roads = map.roadGrid && map.roadGrid.queryInto ? (map.roadGrid.queryInto(_aroundRoads, cx - R, cy - R, cx + R, cy + R), _aroundRoads) : map.roadsNear(cx, cy, R);
+  for (let k = 0; k < roads.length; k++) {
+    const r = roads[k];
+    if (r.bridge || !DRY_CATS.has(r.cat)) continue;
+    const pts = r.pts;
+    let touch = false;
+    for (let i = 0; i + 1 < pts.length && !touch; i++) {
+      const ax = pts[i][0], ay = pts[i][1], bx = pts[i + 1][0], by = pts[i + 1][1];
+      touch = !(Math.max(ax, bx) < b[0] || Math.min(ax, bx) > b[2] || Math.max(ay, by) < b[1] || Math.min(ay, by) > b[3]);
+    }
+    if (touch) markDryRoad(map, r);
+  }
+  _aroundRoads.length = 0;
 }
 // A foot or cycle bridge that climbs high with nothing under it (no water, rail or other road within a few metres) is an
 // earthwork in the map's own data (the ramparts of Vesting Bourtange: paths tagged bridge over a flat terrain, #953):
@@ -579,8 +605,17 @@ export class GameMap {
   roadsNear(x, y, r) {
     return this.roadGrid.query(x - r, y - r, x + r, y + r);
   }
+  // dezelfde vragen in een bestaande array (geen nieuwe array per aanroep: propfilter.js toetst er per boom en per gebouw mee)
+  roadsNearInto(out, x, y, r) {
+    this.roadGrid.queryInto(out, x - r, y - r, x + r, y + r);
+    return out;
+  }
   waterNear(x, y, r) {
     return this.waterGrid.query(x - r, y - r, x + r, y + r);
+  }
+  waterNearInto(out, x, y, r) {
+    this.waterGrid.queryInto(out, x - r, y - r, x + r, y + r);
+    return out;
   }
   greenNear(x, y, r) {
     return this.greenGrid.query(x - r, y - r, x + r, y + r);

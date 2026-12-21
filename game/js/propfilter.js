@@ -321,7 +321,7 @@ function onSegments(S, x, y, margin) {
   }
   return false;
 }
-function areaOnRoad(map, P, step = 1) {
+export function areaOnRoad(map, P, step = 1) {
   const q = polygonBounds(P);
   const roads = roadsAround(map, q);
   if (!roads) return 0;
@@ -336,7 +336,7 @@ function areaOnRoad(map, P, step = 1) {
   }
   return n ? hit / n : 0;
 }
-function outlineOnRoad(map, P) {
+export function outlineOnRoad(map, P) {
   const q = polygonBounds(P);
   const roads = roadsAround(map, q);
   if (!roads) return 0;

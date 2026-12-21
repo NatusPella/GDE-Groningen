@@ -292,6 +292,9 @@ async function run(name, setup, move, teardown, opts = {}) {
   if ((window.__perfProfile || '').split(',').includes(name + ':trace')) console.log('[trace] ' + Math.min(DURR - 2000, 8000)); // perf-k: Chromium-trace (scripts/perf/trace.mjs) van deze route
   if ((window.__perfHeapProf || '').split(',').includes(name)) console.log('[heapprof] ' + Math.min(DURR - 2000, 15000) + (window.__perfHeapAll ? '' : ' live'));
   const canvasFrames0 = SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null;
+  // de tellers van de batchers lopen vanaf het spelbegin: per route het verschil (builds, drops, werk en de redenen van staticbatch3d.js)
+  const batchSnap = () => { const o = {}; if (sc.batches) for (const [k, v] of Object.entries(sc.batches())) if (v && v.ms !== undefined) o[k] = { builds: v.builds, dropped: v.dropped, ms: v.ms, frames: v.frames, why: { ...(v.reasons || {}) } }; return o; };
+  const batch0 = batchSnap(), pool0 = sc.batches && sc.batches().pool ? { ...sc.batches().pool } : null;
   const probe = streamProbe();
   // PERF_DYNLOG: de adaptieve stand (simLevel, renderschaal) elke 3 s, om te zien of een route in het begin nog niet is teruggeschaald
   const dynLog = []; const dynIv = window.__perfDynLog ? setInterval(() => dynLog.push([Math.round((performance.now() - t0) / 1000), window.__simLoad ? window.__simLoad.level() : null, window.__gfxDyn ? window.__gfxDyn.scale : null, r.getPixelRatio()]), 3000) : 0;
@@ -337,7 +340,7 @@ async function run(name, setup, move, teardown, opts = {}) {
     programs: r.info.programs.length, textures: r.info.memory.textures, geometries: r.info.memory.geometries,
     heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null, at: [Math.round((p.inVehicle || p).x), Math.round((p.inVehicle || p).y)],
     ejects: EJECTS, vehicles: w.vehicles.length, peds: w.pedestrians.length, simLevel: window.__simLoad ? window.__simLoad.level() : null, dyn: window.__gfxDyn || null,
-    batches: sc.batches ? sc.batches() : null, geo: GJ ? { ...GJ.geoStats } : null,
+    batches: sc.batches ? sc.batches() : null, poolDelta: pool0 ? { compacted: sc.batches().pool.compacted - pool0.compacted, grown: sc.batches().pool.grown - pool0.grown, mb: sc.batches().pool.mb } : null, batchDelta: (() => { const b1 = batchSnap(), o = {}; for (const k of Object.keys(b1)) { const a = batch0[k] || { builds: 0, dropped: 0, ms: 0, frames: 0, why: {} }, b = b1[k]; const why = {}; for (const q of Object.keys(b.why)) { const d = b.why[q] - (a.why[q] || 0); if (d) why[q] = d; } o[k] = { builds: b.builds - a.builds, dropped: b.dropped - a.dropped, ms: +(b.ms - a.ms).toFixed(0), frames: b.frames - a.frames, why }; } return o; })(), geo: GJ ? { ...GJ.geoStats } : null,
     tiles: map && map.store ? { ...map.store.stats, queue: map.store.queue.length, active: map.store.active, resident: map.store.residentKeys.length, frameQueue: map.tileQueue ? { ...map.tileQueue.stats, size: map.tileQueue.size } : null } : null,
     shots: globalThis.__shotLog || null, pr: r.getPixelRatio(), canvas: [r.domElement.width, r.domElement.height] };
   if (window.__hitch) {

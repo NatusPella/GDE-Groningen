@@ -74,17 +74,21 @@ export class SpatialGrid {
       const arr = this.map.get(this.key(cx0, cy0));
       return arr ? arr.slice() : [];
     }
-    const seen = new Set();
+    // de dedupe-set wordt hergebruikt (query loopt nergens door zichzelf heen): geen nieuwe Set met herhashen per aanroep; de uit-array
+    // blijft nieuw, want de beller bezit hem (sort en splice komen voor)
+    const seen = this._qSeen || (this._qSeen = new Set());
     const out = [];
     for (let cx = cx0; cx <= cx1; cx++) {
       for (let cy = cy0; cy <= cy1; cy++) {
         const arr = this.map.get(this.key(cx, cy));
         if (!arr) continue;
-        for (const item of arr) {
+        for (let i = 0; i < arr.length; i++) {
+          const item = arr[i];
           if (!seen.has(item)) { seen.add(item); out.push(item); }
         }
       }
     }
+    seen.clear();
     return out;
   }
   // Items whose cells overlap the square around (x, y) with half-side r: a

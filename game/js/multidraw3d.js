@@ -124,7 +124,7 @@ class DrawPool extends THREE.BatchedMesh {
       this.index = growTyped(this.index, cap);
       grew = true;
     }
-    if (grew) this.rebuildGeometry();
+    if (grew) { this.grown = (this.grown || 0) + 1; this.rebuildGeometry(); }
   }
 
   add(geo) {
@@ -296,12 +296,13 @@ export function createDrawHub(name) {
       }
     },
     stats() {
-      let cells = 0, verts = 0, idx = 0, mem = 0;
+      let cells = 0, verts = 0, idx = 0, mem = 0, compacted = 0, grown = 0;
       for (const p of pools.values()) {
+        compacted += p.compacted || 0; grown += p.grown || 0;
         cells += p.live; verts += p.vAlloc.used; idx += p.iAlloc.used;
         mem += p.arrays.reduce((a, x) => a + x.byteLength, 0) + p.index.byteLength + p.ids.byteLength;
       }
-      return { pools: pools.size, cells, verts, idx, mb: +(mem / 1e6).toFixed(1) };
+      return { pools: pools.size, cells, verts, idx, mb: +(mem / 1e6).toFixed(1), compacted, grown };
     },
   };
   return hub;
