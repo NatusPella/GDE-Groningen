@@ -72,11 +72,11 @@ export const SORRY_FEE = { shot: 120, boom: 200, hit: 100, theft: 150, bike: 60,
 export function sorryFee(kind) { return SORRY_FEE[kind] || SORRY_FEE.default; }
 export const SORRY_REACH = 4.2;   // m: je moet erbij staan
 // Kan dit? call = { kind, ped } (het lopende telefoontje), speler { x, y }, geld, sterren (al gezocht: te laat).
-export function sorryPlan(call, speler, money, sterren = 0) {
+export function sorryPlan(call, speler, money, sterren = 0, korting = 1) {
   if (!call || !call.ped || !speler) return { ok: false, why: 'geen' };
   if (sterren > 0) return { ok: false, why: 'telaat' };
   if (Math.hypot(call.ped.x - speler.x, call.ped.y - speler.y) > SORRY_REACH) return { ok: false, why: 'ver' };
-  const fee = sorryFee(call.kind);
+  const fee = Math.max(1, Math.round(sorryFee(call.kind) * (korting > 0 && korting < 1 ? korting : 1))); // #1618: een bekende vraagt minder (kennissen.js sorryKorting)
   if (!(money >= fee)) return { ok: false, why: 'arm', fee };
   return { ok: true, fee };
 }

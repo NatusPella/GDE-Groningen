@@ -38,7 +38,7 @@ import { sorryPlan, sorryReply } from './praatterug.js'; // golf4-g2: praten met
 import { noteMoney } from './finance.js';
 import { residentGreeting } from './residents.js'; // golf4-g2: een vaste bewoner groet met zijn naam, en met de jouwe als hij je kent
 import { noteBekend, bekendTeller } from './bekendenlive.js';
-import { kennisReactie, kennisContext, standVan, groetKans } from './kennissen.js'; // #1618
+import { kennisReactie, kennisContext, standVan, groetKans, sorryKorting, dagenUitLijst, groepRond, groepsGroet } from './kennissen.js'; // #1618
 import { wijkRegel } from './wijkstem.js'; // #1671
 import { plekCompliment } from './plekkleding.js'; // #1671
 import { districtAt } from './districtat.js';
@@ -1000,7 +1000,7 @@ export function talkTo(world, ped, line) {
 // terug ({ ok, why, fee }) of null als er niemand belt. Het geld is van de speler zelf; de getuige hoort bij de wereld van wie het spel opende.
 export function witnessSorry(world) {
   if (!activeCall || !activeCall.ped || activeCall.ped.state !== 'call') return null;
-  const plan = sorryPlan(activeCall, hoofdspeler(world), world.money || 0, world.wanted || 0);
+  const plan = sorryPlan(activeCall, hoofdspeler(world), world.money || 0, world.wanted || 0, sorryKorting(standVan(bewonerDagen(activeCall.ped, world)), world.wanted || 0));
   if (!plan.ok) return plan;
   noteMoney('Goedmaken');
   world.money = (world.money || 0) - plan.fee;
@@ -1009,9 +1009,10 @@ export function witnessSorry(world) {
 }
 // #1692: een gast zegt sorry. De getuige is van de wereld van de host, het geld van de gast (hij betaalt zelf zodra de host antwoordt, multiplayersorry.js):
 // hier telt de plek, het geld en het gezocht-niveau van die gast; de host betaalt niets. Geeft het plan of null als er niemand belt.
-export function witnessSorryGast(world, speler, money, sterren) {
+export function witnessSorryGast(world, speler, money, sterren, kennis) {
   if (!activeCall || !activeCall.ped || activeCall.ped.state !== 'call') return null;
-  const plan = sorryPlan(activeCall, speler, money || 0, sterren || 0);
+  const res = residentVan(activeCall.ped, world);
+  const plan = sorryPlan(activeCall, speler, money || 0, sterren || 0, sorryKorting(standVan(res ? dagenUitLijst(kennis, res.id) : 0), sterren || 0));
   if (plan.ok) calmWitness(world);
   return plan;
 }
@@ -1038,6 +1039,16 @@ function residentGreetNow(p, world, pl) {
     line = kennisReactie(res, gezien, kennisContext(world, spelerNaam), Math.random(), residentGreeting(res, '', 0, 0).replace(/^Moi! [^.]*\. ?/, ''));   // #1618: standen en een reactie op jouw staat (kennissen.js)
   } catch (e) { devWarn('g2resident', e); }
   return line;
+}
+
+// #1618: de vaste bewoner achter deze figuur (of null) en op hoeveel dagen deze speler hem al zag.
+function residentVan(p, world) {
+  if (!p || p.resId === undefined || p.resId === null) return null;
+  try { return residentRoster(world.map)[p.resId] || null; } catch (e) { devWarn('g2groet', e); return null; }
+}
+function bewonerDagen(p, world) {
+  const res = residentVan(p, world);
+  return res ? bekendTeller('bewoner', res.id) : 0;
 }
 
 // #1618: hoe vaak deze vaste bewoner je groet ten opzichte van een vreemde (1 voor iedereen zonder naam), uit de eigen teller van deze speler.
@@ -1078,12 +1089,16 @@ function greetWalkingPlayer(world) {
     const o = greetOutcome(world.time, Math.random(), Math.random());
     p.greetUntil = o.until;
     const kleren = worn && outfitSpeaks(Math.random()) ? outfitLine(worn, Math.random(), pl.character) : null;
+    const groep = groepRond(p, world.pedestrians);   // #1618: een groepje groet samen als je er iemand van kent
+    const samen = groep.length > 1 ? groepsGroet(groep.map((q) => standVan(bewonerDagen(q, world))), Math.random()) : null;
+    if (samen) for (const q of groep) q.greetUntil = o.until;
     const naam = residentGreetNow(p, world, pl);
     let wijkLijn = '', plekLijn = '';
     try { const wk = districtAt((world.map && world.map.meta && world.map.meta.neighbourhoodPoints) || [], pl.x, pl.y); wijkLijn = wk ? wijkRegel(wk.name, Math.random(), Math.random()) : ''; plekLijn = wk && worn ? plekCompliment(worn, wk.name, Math.random()) : ''; } catch (e) { devWarn('wijkstem', e); } // #1671: de stem en het kledingcompliment van de wijk
     let burg = '';
     try { burg = burgemeesterGroet({ veroverd: buurtGroetHook.veroverd(pl.x, pl.y), score: reputationScore(), roll: Math.random(), n: Math.floor(world.time) }); } catch (e) { devWarn('g38', e); /* zonder naam: een gewone groet */ }
-    if (naam) say(p, world, naam, 3.4, null);
+    if (samen) say(p, world, samen, 3.4, null);
+    else if (naam) say(p, world, naam, 3.4, null);
     else if (burg) say(p, world, burg, 3.4, null);
     else if (kleren) say(p, world, kleren, 2.8, null);
     else if (plekLijn) say(p, world, plekLijn, 2.8, null);   // #1671: je kleren passen bij de wijk

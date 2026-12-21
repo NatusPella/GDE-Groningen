@@ -608,7 +608,7 @@ export function startClient(world, transport, info, opts = {}) {
   const session = opts.voorSessie || new ClientSession(transport, { ...(opts.voorToken ? { token: String(opts.voorToken) } : null), info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
   world.coopInbraakStuur = (a, s, i) => gastInbraak(world, a, s, i); // #1401
-  world.coopSorryStuur = (geld) => gastSorry(world, geld); // #1692
+  world.coopSorryStuur = (geld, kennis) => gastSorry(world, geld, kennis); // #1692
   world.coopParkeerStuur = (geld) => { const nt = world.coopNet; return !!nt && nt.role === 'client' && !!nt.joined && nt.session.sendEvent(parkeerVraag(geld)) !== false; }; // #1460: een gast koopt parkeertijd; de host beoordeelt
   world.coopUitkijkStuur = (a) => { const n = world.coopNet; return !!n && n.role === 'client' && !!n.joined && n.session.sendEvent({ k: 'uitkijk', a: a === 'af' ? 'af' : 'waar' }) !== false; }; // #1401
   const p = hoofdspeler(world);
@@ -810,9 +810,9 @@ export function uitkijkVerwerk(world, van, body) {
   });
 }
 // #1692: een gast vraagt de host de bellende getuige te sussen ('sorry' met zijn eigen geld); het antwoord 'sorryant' laat hem betalen of gewoon praten.
-export function gastSorry(world, geld) {
+export function gastSorry(world, geld, kennis) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
-  return n.session.sendEvent(sorryEvent(geld)) !== false;
+  return n.session.sendEvent(sorryEvent(geld, kennis)) !== false;
 }
 // De gast vraagt de gastheer om te gaan zitten ('zit') of op te staan ('op'): sitplay.js gastZitKeuze kiest wat E nu betekent (#1400).
 export function gastZit(world, a) {

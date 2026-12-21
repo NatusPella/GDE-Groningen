@@ -5,7 +5,8 @@
 import { hoofdspeler } from './players.js';
 import { talkTo, witnessSorry, witnessSorryGast } from './pedestrians.js';
 import { residentRoster } from './pedroutes.js';
-import { noteBekend } from './bekendenlive.js';
+import { noteBekend, bekendTeller } from './bekendenlive.js';
+import { kennisLijst } from './kennissen.js';
 import { effectiveWorn } from './clothing.js';
 import { displayName } from './speakers.js';
 import { dayState } from './daynight.js';
@@ -42,7 +43,7 @@ function ctxFor(w, pl, res, gezien) {
 
 // #1692: de host laat een gast de bellende getuige sussen (coopnet.js 'sorry'): de getuige is van zijn wereld, het geld van de gast.
 function bindGetuigeSust(world) {
-  if (world.coopGetuigeSust !== witnessSorryGast) world.coopGetuigeSust = (speler, geld, sterren) => witnessSorryGast(world, speler, geld, sterren);
+  if (world.coopGetuigeSust !== witnessSorryGast) world.coopGetuigeSust = (speler, geld, sterren, kennis) => witnessSorryGast(world, speler, geld, sterren, kennis);
 }
 
 // Toets 0 te voet: eerst een bellende getuige sorry zeggen, anders de dichtstbijzijnde voorbijganger aanspreken. true = de toets is gebruikt.
@@ -116,7 +117,7 @@ export function gastPraatTerug(world) {
   if (G.sorryAt != null) { input.consume(TALK_KEY); return true; } // het antwoord van de host komt nog
   if (typeof world.coopSorryStuur === 'function' && world.coopRole === 'client' && guestPeds(world).some((v) => Math.hypot(v.x - pl.x, v.y - pl.y) <= SORRY_REACH)) { // alleen met iemand bij je: geen bericht voor niets
     let gestuurd = false;
-    try { gestuurd = world.coopSorryStuur(world.money || 0) !== false; } catch (e) { devWarn('praatteruglive', e); /* het net mag het praten niet breken */ }
+    try { gestuurd = world.coopSorryStuur(world.money || 0, kennisLijst(residentRoster(world.map), (id) => bekendTeller('bewoner', id))) !== false; } catch (e) { devWarn('praatteruglive', e); /* het net mag het praten niet breken */ }
     if (gestuurd) {
       input.consume(TALK_KEY);
       G.sorryAt = now;
