@@ -224,6 +224,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [REFERENTIEHARDWARE.md](<REFERENTIEHARDWARE.md>) | De mediane Steam-pc en het zwakke profiel (Steam-enquête november 2026, PassMark), de factoren en de onzekerheid (ADR 0079). |
 | [PERF-BUDGETS.md](<PERF-BUDGETS.md>) | Naslag. Framebudgetten per systeem naast het doel van 60 beelden per seconde, gemaakt uit `scripts/perf/frame_budget.json` (#1321). |
 | [PERF-BASISMETING.md](<PERF-BASISMETING.md>) | Draaiboek. Stille basismeting van fps, haperingen, laadtijd en heap: voorwaarden, stappen en wat nog niet gemeten is (#1613). |
+| [HERTEST-STAND-21-12.md](<HERTEST-STAND-21-12.md>) | Gegenereerd. Hertest-stand 21-12: gesloten bugs en onafgevinkte checklistpunten per dekking (test, beeld, commit), uit `scripts/hertest_stand.mjs` (#1595, #1668). |
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0, per werkstroom een eigen kopje. |
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | Besluiten voor release 0.72.0 per werkstroom, met afgewezen alternatieven; elk pakket heeft een eigen kopje. |
 | [LOD-TEMPO-29-11.md](<LOD-TEMPO-29-11.md>) | Waarom het goede detailniveau op Ultra te laat kwam: voorbouwpoort, bouwtempo per stand, kijkrichting; simulatie met voor/na-cijfers en wat niet in het spel is gemeten (#1016, #1354). |
