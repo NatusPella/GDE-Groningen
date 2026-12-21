@@ -9,9 +9,9 @@ const src = fs.readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf
 // standaard aan; alleen de QA-meting zet hem uit met GDE_NO_THROTTLE (aae0ff58d)
 ok(/backgroundThrottling: (true|!process\.env\.GDE_NO_THROTTLE)\b/.test(src), 'backgroundThrottling staat aan (default)');
 ok(!/backgroundThrottling: false/.test(src), 'nergens meer uit');
-// #1594: v8CacheOptions alleen met de ontwikkelschakelaar, nooit standaard voor spelers
-ok(/devtools && process\.env\.GDE_V8_CACHE === 'bypassHeatCheck'\) prefs\.v8CacheOptions = 'bypassHeatCheck'/.test(src), 'v8CacheOptions alleen achter GDE_V8_CACHE in een ontwikkelrun');
-ok((src.replace(/^\s*\/\/.*$/gm, '').match(/v8CacheOptions/g) || []).length === 1, 'v8CacheOptions staat nergens onvoorwaardelijk');
+// #1594: v8CacheOptions bypassHeatCheck standaard (codecache vanaf de eerste start), met GDE_V8_CACHE=standaard als terugval
+ok(/GDE_V8_CACHE !== 'standaard'\) prefs\.v8CacheOptions = 'bypassHeatCheck'/.test(src), 'v8CacheOptions bypassHeatCheck standaard, uit te zetten met GDE_V8_CACHE=standaard');
+ok((src.replace(/^\s*\/\/.*$/gm, '').match(/v8CacheOptions/g) || []).length === 1, 'v8CacheOptions staat op één plek (pageWebPreferences)');
 console.log('#656 meting: achtergrondvenster wordt weer afgeknepen (was backgroundThrottling: false -> volle 60 fps doorrenderen)');
 console.log(`${n - fails}/${n} desktopthrottle`);
 process.exit(fails ? 1 : 0);

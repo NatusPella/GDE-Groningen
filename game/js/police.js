@@ -294,12 +294,14 @@ function despawnFarPolice(world, state) {
   }
 }
 
+// #1759: één hergebruikte lijst voor alle steekproeven van de zichtlijn (geen nieuwe array en Set per steekproef)
+const _losNear = [];
 function hasLineOfSight(map, ax, ay, bx, by) {
   const d = Math.hypot(bx - ax, by - ay);
   const steps = Math.ceil(d / 3);
   for (let k = 1; k < steps; k++) {
     const x = ax + (bx - ax) * k / steps, y = ay + (by - ay) * k / steps;
-    for (const b of map.buildingsNear(x, y, 0.5)) {
+    for (const b of (map.buildingsNearInto ? map.buildingsNearInto(_losNear, x, y, 0.5) : map.buildingsNear(x, y, 0.5))) {
       const [minx, miny, maxx, maxy] = b.bounds;
       if (x < minx || x > maxx || y < miny || y > maxy) continue;
       if (pointInPolygon(x, y, b.pts)) return false;

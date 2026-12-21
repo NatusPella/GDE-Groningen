@@ -176,8 +176,9 @@ function buildMenu() {
 function pageWebPreferences() {
   // #656: een geminimaliseerd/achtergrondvenster niet op volle snelheid laten doorrenderen (GDE_NO_THROTTLE=1: alleen testruns met beeldbewijs)
   const prefs = { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.GDE_NO_THROTTLE && !TEST_VISIBLE, preload: path.join(__dirname, 'preload.js') };
-  // #1594: codecache vanaf de eerste start meten (A/B met scripts/perf/loadcheck.sh); alleen in een ontwikkel- of testrun, standaard Electron-gedrag voor spelers
-  if (devtools && process.env.GDE_V8_CACHE === 'bypassHeatCheck') prefs.v8CacheOptions = 'bypassHeatCheck';
+  // #1594: V8 bewaart de codecache van de spelscripts (gde://, codeCache: true) vanaf de eerste start en niet pas na de hitteteller;
+  // GDE_V8_CACHE=standaard zet het standaard Electron-gedrag terug (voor A/B met scripts/perf/loadcheck.sh)
+  if (process.env.GDE_V8_CACHE !== 'standaard') prefs.v8CacheOptions = 'bypassHeatCheck';
   return prefs;
 }
 
