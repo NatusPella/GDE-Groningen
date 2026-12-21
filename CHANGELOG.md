@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Een schot op een drukke stoep: een test met echt verkeer laat zien dat de voetgangers langs de stoep vluchten en dat er over tien zaden geen voetganger onder een auto komt. Samen spelen: de bron is elke speler, gastheer en gast gelijk; geen nieuw gedrag in het spel. Nog niet in beeld bekeken.
+- Een schot op een drukke stoep: een test met echt verkeer laat zien dat de voetgangers langs de stoep vluchten en dat er over tien zaden geen voetganger onder een auto komt. Samen spelen: de bron is elke speler, voor iedereen gelijk; geen nieuw gedrag in het spel. Nog niet in beeld bekeken.
 - Bewoners die je kennen groeten je vaker (de stand komt uit je eigen teller van bekenden). Klaar voor het spel, nog niet bedraad: een getuige die je kent vraagt minder bij sorry zeggen, en een groepje passanten groet samen. Samen spelen: de stand is per speler; een gast groet nog met gewone kans. Nog niet in beeld bekeken.
 - Een ambulance rijdt naar een echte plek: een melding bij een busstation, een parkeerplaats, een pomp, een apotheek of een huisartsenpraktijk in de buurt, en alleen als er niets ligt naar een willekeurig wegpunt. Samen spelen: het voertuig is van de wereld van wie het spel opende, een gast ziet het in het snapshot. Nog niet in beeld bekeken.
 - Hogelandrit: Delete vasthouden tijdens de rit zet je terug naar de start voor een nieuwe poging, net als bij de ringrace; geen record en geen kosten bij een herstart. Samen spelen: lokaal, een gast herstart niet. Nog niet in beeld bekeken.
