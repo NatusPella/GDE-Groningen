@@ -40,6 +40,7 @@ for (const roof of ['flat', 'gabled', 'hipped', 'mansard', 'shed']) cases.push([
 for (const bk of ['tower', 'slab', 'block', 'row']) cases.push([`vorm-${bk}`, next(12, 40, { type: 'apartments', bk, h: 24, year: 1972 })]);
 for (let i = 0; i < 24; i++) cases.push([`erkerwoning-${i}`, next(14, 10, { type: 'house', year: 1900 + (i % 4) * 10, h: 3 })]); // oudere woningen met erker, goot en regenpijp (#1353)
 cases.push(['monument', next(10, 14, { mon: 1, h: 9, year: 1700 })]);
+cases.push(['markt-mutua-fides', next(26, 34, { name: 'Mutua Fides', type: 'commercial', h: 6, year: 2013 })]); // #917: het glas lag 10 mm voor het kozijn (marktgebouwen.js mutuaFides)
 
 // alle driehoeken van een mesh in wereldcoordinaten, met hun uiterlijk
 function driehoeken(grp, tris) {
@@ -125,4 +126,7 @@ console.log(`zfight_klein: ${cases.length} panden, ${totaal} driehoeken, ${vlakk
 // 20-12 integratieronde: 1400 -> 1650 (gemeten 1604 na de garagedeur-diepten in buildingdetail.js; de rest is de lijst van losse bouwdelen die nu ook
 // na een overschrijding van het driehoekplafond meekomen). De grens mag alleen omlaag.
 const MAX = +(process.env.ZFIGHT_KLEIN_MAX ?? 1650);
-process.exit(bad || vlakken > MAX ? 1 : 0);
+// #917: Mutua Fides had 192 paren (glas 10 mm voor het kozijn); nu hoogstens een handvol kleine delen
+const mutua = (perCase.find(([n]) => n === 'markt-mutua-fides') || [, []])[1].length;
+if (mutua > 8) console.log('FAIL Mutua Fides: ' + mutua + ' coplanaire paren (max 8)');
+process.exit(bad || vlakken > MAX || mutua > 8 ? 1 : 0);
