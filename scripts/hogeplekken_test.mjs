@@ -37,3 +37,13 @@ t('elke soort heeft een Nederlandse zin en de soort volgt de hoogte', () => {
   assert.deepEqual([2.6, 4, 7, 13].map(hogePlekSoort), ['dijk', 'terp', 'duin', 'heuvel']);
 });
 console.log(`hogeplekken_test: ${n} ok`);
+import { hogePlekHier } from '../game/js/hogeplekken.js';
+import { readFileSync as lees1641 } from 'node:fs';
+t('op een terp staan meldt één keer, op vlak land niet', () => {
+  const gezien = new Set();
+  const a = hogePlekHier(land, 0, 0, gezien);
+  assert.ok(a && a.zin);
+  assert.equal(hogePlekHier(land, 0, 0, gezien), null);
+  assert.equal(hogePlekHier(() => 0, 900, 900, gezien), null);
+});
+t('aangesloten op het verkennen', () => assert.match(lees1641(new URL('../game/js/explorationlive.js', import.meta.url), 'utf8'), /hogePlekHier\(/));

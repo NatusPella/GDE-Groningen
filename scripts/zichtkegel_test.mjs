@@ -40,7 +40,7 @@ console.log(`zichtkegel_test: ${n - bad}/${n}`);
 if (bad) process.exitCode = 1;
 
 // #1684: de kegels op de minimap: de eenheden uit de wereld en de tekening.
-import { politieEenheden, tekenKegels } from '../game/js/police/zichtkegel.js';
+import { zichtKegels, politieEenheden, tekenKegels } from '../game/js/police/zichtkegel.js';
 import { readFileSync as lees1684 } from 'node:fs';
 {
   const eis = (c, m) => { if (!c) { console.log('FOUT', m); process.exitCode = 1; } };
