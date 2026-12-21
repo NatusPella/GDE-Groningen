@@ -203,6 +203,8 @@ ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.
   for (const id of ['duik-wrak-lauwersmeer', 'duik-lauwersmeer-onder', 'duik-wadden-onder', 'duik-eems-onder', 'duik-kanaal-onder', 'duik-haven-onder']) {
     ok(/setFirstPerson\(world, true\)/.test(code(id)) && /geen duikwereld in beeld/.test(code(id)) && scene(id).quality === 'hoog', `${id} staat in de eerste persoon onder water, op hoog, met een assert op bodem, planten en vissen`);
   }
+  // #1578: de vissen zijn nu echte modellen (divefx3d.js zet de kegelreeks op 0); de scenecontrole telt die zichtbare modellen mee, anders faalt elke duikscene op vissen 0
+  for (const id of ['duik-wrak-lauwersmeer', 'duik-kanaal-onder', 'duik-haven-onder']) ok(/userData\.fishId && m\.visible/.test(code(id)), `${id} telt de zichtbare vismodellen mee`);
   ok(/waterClearance/.test(code('duik-kanaal-onder')), 'duik-kanaal-onder zoekt open water ver van de kade (waterClearance)');
   ok(/het wrak staat niet in beeld/.test(code('duik-wrak-lauwersmeer')), 'duik-wrak-lauwersmeer toetst dat het wrak in beeld staat');
   // #1115: Euroborg binnen op een thuiswedstrijddag, met de assert dat het stadion gevuld is
