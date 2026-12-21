@@ -29,5 +29,15 @@ ok(/escalate: \{ after: FRAME_ESCALATE_AFTER/.test(main) && /frameGuard\.run\('s
 const story = readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
 const upd = story.slice(story.indexOf('export function updateStory'), story.indexOf('export function updateStory') + 6000);
 ok(!/softlockTick\(dt, w, step\)/.test(upd.slice(0, upd.indexOf('\nexport function ') > 0 ? upd.indexOf('\nexport function ') : 6000)), 'updateStory roept softlockTick zelf niet meer aan');
+// #1758: het meetpunt van de perfhook: zonder probe niets, met probe een tijd per naam, ook bij een fout
+{
+  const g = createFrameGuard();
+  const seen = [];
+  ok(g.probe === null, 'standaard geen probe');
+  g.run('a', () => 1);
+  g.probe = (naam, ms) => seen.push([naam, ms]);
+  g.run('b', () => 2); g.run('c', () => { throw new Error('x'); });
+  ok(seen.length === 2 && seen[0][0] === 'b' && seen[1][0] === 'c' && seen.every((x) => x[1] >= 0), 'probe telt elke run, ook een mislukte', seen);
+}
 console.log(fails ? `${fails} van ${n} controles mislukt` : `ok: ${n} controles`);
 process.exit(fails ? 1 : 0);

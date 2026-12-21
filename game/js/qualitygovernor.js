@@ -42,13 +42,13 @@ export const UP_HOLD_MS = 2500, UP_WAIT_MS = 4000, UP_WAIT_MAX = 64000, FLAP_MS 
 export const SCALE_MIN = 0.7;
 export const EMERGENCY_EMA = 40, EMERGENCY_TAIL = 50;
 // trimmed pace (#1758): PACE_N frames, the slowest PACE_TRIM share left out; under 45 fps (22.2 ms) the governor takes a big step (three at once)
-export const PACE_N = 60, PACE_TRIM = 0.1, BIG_STEP_MS = 1000 / 45, PACE_MIN = 24;
+const PACE_N = 60, PACE_TRIM = 0.1, BIG_STEP_MS = 1000 / 45, PACE_MIN = 24;
 // a frame whose simulation alone took SIM_LONG_MS and that is an outlier (1.5x the pace) is no measure of the graphics load; at most SIM_SKIP_MAX in a row
-export const SIM_LONG_MS = 14, SIM_SKIP_MAX = 8;
+const SIM_LONG_MS = 14, SIM_SKIP_MAX = 8;
 // a climb that had to be undone within FLAP_MS closes the ceiling for CEIL_OPEN_MS
 export const CEIL_OPEN_MS = 180000;
 // floor test: the floor scale must lower the trimmed pace by this share, otherwise pixels cost nothing
-export const FLOOR_GAIN = 0.1;
+const FLOOR_GAIN = 0.1;
 
 // The ladder, cheapest and least visible first. gpu/cpu: whether the step helps a GPU-bound or a CPU-bound frame.
 export const STEPS = [
@@ -111,7 +111,7 @@ export function trimmedPace(arr, n = arr.length, trim = PACE_TRIM) {
   for (let i = 0; i < keep; i++) sum += v[i];
   return sum / keep;
 }
-export const paceOf = (g) => trimmedPace(g.pace, g.pn);
+const paceOf = (g) => trimmedPace(g.pace, g.pn);
 
 // Pure: the floor test (title screen, where a resize hitch does not matter): the trimmed pace at the full scale against the one at the floor
 // scale. A gain under FLOOR_GAIN means pixels cost nothing: the frame is CPU-bound and the render scale is no knob for this machine.

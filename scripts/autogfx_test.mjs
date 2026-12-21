@@ -2,7 +2,7 @@
 // in gde-settings (gfxAuto '<versie>:<stand>') en de regel in Instellingen > Beeld. Puur: geen opslag, geen GPU.
 //   node scripts/autogfx_test.mjs
 import assert from 'node:assert/strict';
-import { autoPresetFromSample, autoGfxValue, parseAutoGfx, autoGfxNote, AUTO_GFX, AUTO_GFX_VERSION, GFX_PRESETS } from '../game/js/gfxprofile.js';
+import { autoPresetFromSample, autoGfxValue, parseAutoGfx, autoGfxNote, AUTO_GFX, AUTO_GFX_VERSION, GFX_PRESETS, gpuKey, govMemoryKey, encodeGovMemory, parseGovMemory, GOV_MEMORY_RE, measureFloorTest } from '../game/js/gfxprofile.js';
 import { isValidSetting } from '../game/js/settings.js';
 
 let n = 0;
@@ -54,5 +54,36 @@ eq(autoGfxNote(st('hoog', autoGfxValue('hoog'))), 'Gekozen op basis van je pc: U
 eq(autoGfxNote(st('vlot', autoGfxValue('vlot'))), 'Gekozen op basis van je pc: Hoog', 'Hoog gekozen');
 eq(autoGfxNote(st('laag', autoGfxValue('hoog'))), '', 'de speler koos daarna zelf iets anders');
 eq(autoGfxNote(st('vlot', '')), '', 'bestaande speler zonder automatische keuze');
+
+// 5. #1758: het geheugen van de regelaar per GPU en de vloertest
+{
+  eq(gpuKey('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)').startsWith('angle-nvidia-nvidia-geforce'), true, 'sleutel: kleine letters en streepjes');
+  assert.ok(gpuKey('x'.repeat(200)).length <= 40); n++;
+  eq(gpuKey(''), 'onbekend', 'zonder naam: onbekend');
+  const key = govMemoryKey('ANGLE (Intel, UHD 620)', 'vlot', 1920, 1080);
+  const st = { steps: [6, 7], ceil: 2, pixels: 0 };
+  const str = encodeGovMemory(key, st);
+  assert.ok(GOV_MEMORY_RE.test(str) && isValidSetting('gfxGov', str), 'geldige instelling: ' + str); n++;
+  eq(parseGovMemory(str, key), st, 'heen en terug');
+  eq(parseGovMemory(str, govMemoryKey('andere gpu', 'vlot', 1920, 1080)), null, 'andere GPU: niets');
+  eq(parseGovMemory('', key), null, 'leeg: niets');
+  assert.ok(isValidSetting('gfxGov', '') && !isValidSetting('gfxGov', 'x;y') && !isValidSetting('gfxGov', 5)); n++;
+}
+{
+  // vloertest met een nagebootste machine: frametijd hangt van de schaal af (GPU-gebonden) of niet (CPU-gebonden)
+  const run = async (frameMs) => {
+    let scale = 1, t = 0;
+    const queue = [];
+    const raf = (cb) => { queue.push(cb); };
+    const p = measureFloorTest({ ms: 800, skipMs: 100, raf, applyScale: (s) => { scale = s; } });
+    for (let i = 0; i < 4000 && queue.length; i++) { t += frameMs(scale); queue.shift()(t); await Promise.resolve(); }
+    return p;
+  };
+  const gpu = await run((s) => 24 * s * s);
+  assert.ok(gpu && gpu.pixels, 'GPU-gebonden: pixels kosten'); n++;
+  const cpu = await run(() => 24);
+  assert.ok(cpu && !cpu.pixels, 'CPU-gebonden: pixels kosten niets'); n++;
+  eq(await measureFloorTest({ ms: 100, raf: null, applyScale() {} }), null, 'zonder rAF: geen oordeel');
+}
 
 console.log(`autogfx_test: ${n} controles groen`);

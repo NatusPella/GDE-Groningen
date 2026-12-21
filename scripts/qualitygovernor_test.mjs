@@ -209,7 +209,7 @@ console.log('qualitygovernor_test (60 fps): OK');
   // een hapering (1 op 40) zonder trage pas: geen stap (de pas blijft 16,5)
   const a = Q.makeGovernor();
   assert.equal(feed(a, 9000, (i) => (i % 40 === 39 ? 90 : 16.5)), 0, 'losse haperingen op een goede pas: stil');
-  assert.ok(Q.paceOf(a) <= 17, `pas blijft ${Q.paceOf(a).toFixed(1)}`);
+  assert.ok(Q.governorSnapshot(a).pace <= 17, `pas blijft ${Q.governorSnapshot(a).pace.toFixed(1)}`);
   // simulatie-lange frames tellen niet mee in de meting
   const b = Q.makeGovernor();
   feed(b, 200, () => 16.4);

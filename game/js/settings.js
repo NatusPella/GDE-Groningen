@@ -142,6 +142,8 @@ const BASE_DEFAULTS = {
   // Automatisch gekozen stand (gfxprofile.js measureAutoPreset, besluit eigenaar 23-11): '<versie>:<preset>' na de meting bij de eerste
   // start of na Opnieuw meten; '' voor wie nooit automatisch gekozen kreeg (bestaande spelers houden zo hun eigen keuze)
   gfxAuto: '',
+  // Wat de regelaar onthoudt per GPU, stand en venstergrootte (gfxprofile.js, #1758): '<sleutel>|<stappen>;c<plafond>;p<pixels>'; '' = niets
+  gfxGov: '',
   // render scale (1 = full); autoResolution lowers it and some detail while
   // frames are slow (gfxprofile.js)
   resolution: 1,
@@ -307,6 +309,7 @@ function load() {
     if (!hasKey(VIEW_DISTANCES, out.drawDistance)) out.drawDistance = DEFAULTS.drawDistance;
     if (!['laag', 'middel', 'hoog'].includes(out.interieurDetail)) out.interieurDetail = DEFAULTS.interieurDetail;
     if (!isValidSetting('gfxAuto', out.gfxAuto)) out.gfxAuto = DEFAULTS.gfxAuto;
+    if (!isValidSetting('gfxGov', out.gfxGov)) out.gfxGov = DEFAULTS.gfxGov;
     if (!(out.resolution >= 0.5 && out.resolution <= 1)) out.resolution = DEFAULTS.resolution;
     // een bestand van vóór de drukte-instelling: de drukte van de stand waar de rest bij hoort, zodat Laag Laag blijft (qualityladder.js)
     out.worldDensity = hasKey(DENSITIES, raw.worldDensity) ? raw.worldDensity : (stored ? legacyDensity(out) : DEFAULTS.worldDensity);
@@ -492,6 +495,7 @@ const RANGES = {
 };
 export function isValidSetting(key, value) {
   if (key === 'helpTime' || key === 'helpDamage' || key === 'helpGates') return cleanHelpSetting(key, value) === value;
+  if (key === 'gfxGov') return typeof value === 'string' && (value === '' || /^[a-z0-9-]{1,40}\|[a-z]+\|\d+x\d+\|[0-9,]*;c\d+;p(-1|0|1)$/.test(value));
   if (key === 'gfxAuto') return typeof value === 'string' && (value === '' || /^\d+:[a-z]+$/.test(value));
   // een instelling met een object als standaard (bijvoorbeeld de toetsenindeling) blijft een gewoon object (22-11)
   if (hasKey(DEFAULTS, key) && DEFAULTS[key] && typeof DEFAULTS[key] === 'object' && !Array.isArray(DEFAULTS[key])) return !!value && typeof value === 'object' && !Array.isArray(value);

@@ -13,14 +13,17 @@ export function createFrameGuard({ onFirst = null, log = null, every = 600, keep
   const by = new Map(); // naam -> { n, last, at }
   let total = 0;
   return {
+    // meetpunt (#1758, scripts/perf/hook.js): zet de hook hier een functie (naam, ms), dan telt elke run zijn eigen tijd; anders kost het niets
+    probe: null,
     // Draait fn; geeft het resultaat terug, of undefined als fn een fout gooide.
     // drie argumenten: main.js geeft de invariantcontrole (dt, world, schermen) mee; met twee viel de derde stil weg en zag de controle nooit het pauzemenu (#1729)
     run(name, fn, a, b, c) {
+      const pr = this.probe, t0 = pr ? performance.now() : 0;
       try {
         const out = fn(a, b, c);
         if (escalate && by.size) { const e = by.get(name); if (e && e.streak) e.streak = 0; }
         return out;
-      } catch (err) { this.fail(name, err); return undefined; }
+      } catch (err) { this.fail(name, err); return undefined; } finally { if (pr) pr(name, performance.now() - t0); }
     },
     // quiet: een geval dat het systeem zelf heeft opgevangen (geen melding in beeld), alleen geteld voor de technische info
     fail(name, err, quiet = false) {
