@@ -42,7 +42,7 @@ function maak({ ruisMs, ruisAmp = 330, pad = 0.04, stilte = 0.12 }) {
 
 // Deel 2: de echte clips. Bekend en bewust niet geknipt (luisteren): twee Berend Bos-regels en een Anneke-regel waar het spraakeinde
 // zelf rond -38 dB uitloopt (knippen zou een woordeinde wegnemen) en een Jochem Luiken-clip met 0,5 procent DC.
-const BEKEND = ['goidag_het_echte_beleg_is_volgen', 'de_snackprijs_gaat_naar_grunn_en_9b747f51', 'een_bank_voor_drie_jullie_gebrui', 'eerst_een_rondje_met_de_conducte'];
+const BEKEND = ['goidag_het_echte_beleg_is_volgen', 'de_snackprijs_gaat_naar_grunn_en_9b747f51', 'een_bank_voor_drie_jullie_gebrui', 'eerst_een_rondje_met_de_conducte', 'id-krolbrug_1_a_470a91'];   // krolbrug: door main vervangen na de fix, hard einde van 1,8 procent; luisteren
 if (spawnSync('ffmpeg', ['-version']).status !== 0) { console.log('ffmpeg ontbreekt: deel 2 overgeslagen'); }
 else {
   const alles = process.argv.includes('--alles');
