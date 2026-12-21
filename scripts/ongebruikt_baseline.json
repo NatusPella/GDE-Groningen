@@ -16,7 +16,6 @@
   "game/js/hintregistry.js",
   "game/js/interiorminimum.js",
   "game/js/lijnbussen.js",
-  "game/js/mapillarysigns.js",
   "game/js/marinas.js",
   "game/js/missioncurve.js",
   "game/js/modelquality.js",
@@ -42,7 +41,6 @@
   "game/js/storyareas.js",
   "game/js/storymultiplayer.js",
   "game/js/streekaudit.js",
-  "game/js/streetviewfacade.js",
   "game/js/terrainaudit.js",
   "game/js/thuiskeuze.js",
   "game/js/treeplacement.js",
@@ -120,7 +118,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8791,
+ "exportsAlleenTests": 8798,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],

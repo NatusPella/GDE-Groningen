@@ -190,7 +190,7 @@ import { catalogPending, setPrewarmBig } from './scene3d/prewarm3d.js';
 import { checkFrame } from './blackframe.js';
 import { setCameraOverride } from './cinematics.js';
 import { setHoldGrass } from './grass.js';
-import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel, setQualityPaused, settleQualityScale } from './gfxprofile.js';
+import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel, setQualityPaused, settleQualityScale, noteSimTime } from './gfxprofile.js';
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
@@ -1523,7 +1523,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     probe.mark('pre:voertuigindex');
     // de radiowielhint wordt in updateGameplay bijgewerkt; met de kaart of een menu open draait die niet en bleef de gele chip over de kaart staan (kw-eerste-uur 09-12)
     if (world.paused) fg('updateRadioHint', () => updateRadioHint(0, world));
-    if (!world.paused) for (let r = 0; r < reps; r++) frameGuard.run('updateGameplay', updateGameplay, gameDt);
+    if (!world.paused) { const simT0 = performance.now(); for (let r = 0; r < reps; r++) frameGuard.run('updateGameplay', updateGameplay, gameDt); noteSimTime(performance.now() - simT0); } // #1758: sim-lange frames tellen niet mee in de regelaar
     else if (doorloop) { // samen spelen (#434): de wereld loopt door achter een menu; alleen jouw eigen invoer staat stil
       const m = input.mouse, bewaard = { down: m.down, rightDown: m.rightDown, middleDown: m.middleDown, dx: m.dx, dy: m.dy, wheel: m.wheel };
       input.blocked = true; m.down = m.rightDown = m.middleDown = false; m.dx = m.dy = m.wheel = 0;
