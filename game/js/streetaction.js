@@ -81,4 +81,7 @@ export function vervolgEchoes(lijst, dag, gedaan = null) {
       return { id: 'straat-' + v.kind, roep: tip ? [...h.vervolg, ...h.zijTip] : h.vervolg };
     });
 }
+// Voor de opslag (#1681): alleen bekende soorten met hele dagen, hoogstens VERVOLG_MAX; een oude of kapotte save geeft een lege lijst.
+export const bewaarVervolg = (lijst) => (Array.isArray(lijst) ? lijst.filter((v) => v && HANDELINGEN[v.kind] && Number.isInteger(v.van) && Number.isInteger(v.tot) && v.tot >= v.van)
+  .map((v) => ({ kind: v.kind, van: v.van, tot: v.tot })).slice(-VERVOLG_MAX) : []);
 export const verlopen = (lijst, dag) => (Array.isArray(lijst) ? lijst.filter((v) => v.tot >= dag) : []);

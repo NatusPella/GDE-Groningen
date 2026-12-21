@@ -33,7 +33,7 @@ console.log(`knal_test: ${n} ok`);
 {
   const { readFileSync } = await import('node:fs');
   const gemeld = [];
-  const w = { time: 10, coopKnal: (x, y) => gemeld.push([x, y]) };
+  const w = { time: 10, coopSchotKnal: (x, y) => gemeld.push([x, y]) };
   noteKnal(w, 1, 2, 10); noteKnal(w, 3, 4, 10.1); noteKnal(w, 5, 6, 10.7);
   if (gemeld.length !== 2) { console.log('FOUT knal melden', gemeld.length); process.exitCode = 1; }
   if (!/'knal': \(world, body/.test(readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8'))) { console.log('FOUT knal niet bij de gast'); process.exitCode = 1; }

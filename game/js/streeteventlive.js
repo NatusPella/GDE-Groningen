@@ -207,7 +207,15 @@ function finish(world, ev, far) {
 function stepActive(world, ev, dt, p) {
   const now = world.time;
   const dPlayer = dist(ev.x, ev.y, p.x, p.y);
-  // #1619: erbij geweest bij een zeldzame scène (de speler van dit apparaat; een gast krijgt het via zijn eigen scherm niet, zie het issue)
+  // #1619: erbij geweest bij een zeldzame scène; wie in Samen spelen lang genoeg bij de scène staat, hoort het via coopErbij (#1681)
+  if (ev.phase === 'speelt' && typeof world.coopErbij === 'function') {
+    for (const f of Object.values(world.coopFigures || {})) {
+      if (!f || !(f.slot >= 1) || !Number.isFinite(f.x)) continue;
+      const g = ev.gasten || (ev.gasten = {}), was = g[f.slot] || 0;
+      g[f.slot] = telErbij(was, dist(ev.x, ev.y, f.x, f.y), dt);
+      if (!erbijGeweest(ev.id, was) && erbijGeweest(ev.id, g[f.slot])) world.coopErbij(f.slot, ev.id);
+    }
+  }
   if (ev.phase === 'speelt' && !ev.erbij) {
     const eigen = hoofdspeler(world);
     ev.nearS = telErbij(ev.nearS, dist(ev.x, ev.y, eigen.x, eigen.y), dt);

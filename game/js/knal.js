@@ -16,8 +16,8 @@ export function noteKnal(world, x, y, now = world && world.time || 0) {
   const lijst = world.knallen || (world.knallen = []);
   lijst.push({ x, y, t: now });
   if (lijst.length > KNAL_RING) lijst.splice(0, lijst.length - KNAL_RING);
-  // Samen spelen: de gastheer meldt de knal aan de gasten (coopnet.js zet coopKnal), zodat ook hun eigen publiek opkijkt; hooguit eens per halve seconde.
-  if (typeof world.coopKnal === 'function' && !(now - world.coopKnalT < KNAL_STUUR_S)) { world.coopKnalT = now; world.coopKnal(x, y); }
+  // Samen spelen: de gastheer meldt de knal aan de gasten (coopnet.js zet coopSchotKnal), zodat ook hun eigen publiek opkijkt; hooguit eens per halve seconde.
+  if (typeof world.coopSchotKnal === 'function' && !(now - world.coopKnalT < KNAL_STUUR_S)) { world.coopKnalT = now; world.coopSchotKnal(x, y); }
   return lijst.length;
 }
 

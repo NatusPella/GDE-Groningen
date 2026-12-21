@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Straatscènes: wat de straat je later nog gaat zeggen blijft bewaard in je opgeslagen spel, en ook een gast krijgt 'Erbij geweest' als hij bij een zeldzame scène staat (#1681).
 - Samen spelen: een gast ziet nu de platte kar achter de trekker of quad van wie het spel opende (#1628).
 - Samen spelen: ook bij een gast kijkt het publiek op van een schot van een ander (#1627).
 - Racen: de Hogelandrit zegt in de balk dat Delete vasthouden opnieuw begint, en ook een gast houdt zijn eigen flitsrecord per paal bij (#1629, #1686). Samen spelen: record per speler.
