@@ -47,6 +47,23 @@ for (const variant of ['male', 'female']) {
   const rits = def('lichte_ritsjas'); ok(rits[1].hood && rits[1].zip, 'de lichte ritsjas heeft een rits en een capuchon');
   ok(tris(vol(ctx, rits)) > tris(vol(ctx, rits, { hood: false })), `${variant}: de capuchon van de ritsjas voegt driehoeken toe`);
   ok(tris(vol(ctx, rits)) > tris(vol(ctx, rits, { zip: false })), `${variant}: de rits voegt driehoeken toe`);
+  // 3b. kragen en ritsen (ronde 6): kraagpunten, knoopsluiting, trekker en eindstop, alleen dichtbij (niveau 1)
+  for (const id of ['overhemd', 'polo', 'trench', 'denim_jasje']) {
+    const d = def(id); ok(d && d[1].collar === 'kraag', `${id} heeft een kraag`);
+    const k = tris(vol(ctx, d)) - tris(vol(ctx, d, { collarPoints: false }));
+    ok(k >= 4 && k <= 8, `${variant} ${id}: de kraagpunten kosten 4 driehoeken (${k})`);
+    ok(tris(vol(ctx, d, {}, 0)) === tris(vol(ctx, d, { collarPoints: false, placket: false }, 0)), `${variant} ${id}: de menigte (niveau 0) krijgt geen kraagpunten of knoopsluiting`);
+  }
+  for (const id of ['overhemd', 'polo']) { const d = def(id); ok(d[1].buttons && tris(vol(ctx, d)) > tris(vol(ctx, d, { placket: false })), `${variant} ${id}: de knoopsluiting voegt een strook toe`); }
+  for (const id of ['gewatteerde_jas', 'leren_jack', 'trackjacket', 'trackjacket_dun', 'lichte_ritsjas']) {
+    const d = def(id); ok(d && d[1].zip, `${id} heeft een rits`);
+    const k = tris(vol(ctx, d)) - tris(vol(ctx, d, { zipPull: false }));
+    ok(k === 4, `${variant} ${id}: trekker en eindstop zijn 4 driehoeken (${k})`);
+    ok(tris(vol(ctx, d, {}, 0)) === tris(vol(ctx, d, { zipPull: false }, 0)), `${variant} ${id}: de menigte krijgt geen trekker`);
+  }
+  // het budget: de zwaarste combinatie (zie kleding_volume_test) blijft onder de 3000
+  const dbl = tris(vol(ctx, def('overhemd'))) + tris(vol(ctx, def('lange_jas')));
+  ok(dbl < 1100 * 2, `${variant}: twee kragen op elkaar blijven binnen het budget (${dbl})`);
   // 4. rok bij rennen: een grotere swing maakt de rok voor en achter wijder (de standaard is 0,095)
   const rok = def('rok') || ['rok', {}];
   const wid = (w) => { let lo = Infinity, hi = -Infinity; for (let i = 0; i < w.pos.length; i += 3) { lo = Math.min(lo, w.pos[i]); hi = Math.max(hi, w.pos[i]); } return hi - lo; };
