@@ -25,6 +25,7 @@ import { getSettings } from './settings.js';
 import { wedGastTik, wedGastE, wedGastBaanTik } from './multiplayerwedstrijd.js';
 import { bijbaanGastE } from './coopbijbaan.js';
 import { missieGastE } from './coopglue.js';
+import { updateContextHints } from './contexthints.js';
 import { updateExploration, tryViewpointInteract } from './explorationlive.js';
 import { updateVerkenningGast } from './achievementtracker.js';
 import { updatePhoneFeed } from './phonefeed.js';
@@ -138,6 +139,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)
   if (!input || world.paused || isShopOpen()) { world.coopAanvalKnop = false; world.coopZichtKnop = false; world.scoped = false; return false; } // geen aanval vanuit een menu of winkel
+  try { updateContextHints(dt, world); } catch (e) { devWarn('coopgastlokaal.hints', e); } // #1615 (C028): de uitleg bij voertuig, wapen en minigame ook voor een gast
   updateExploration(dt, world); // #825: een gast ontdekt op zijn eigen scherm, in zijn eigen profiel
   try { updateAaien(dt, world); } catch (e) { /* aaien is bijzaak */ devWarn('coopgastlokaal', e); } // S15 (#1474): een aai bij een gast loopt op zijn eigen scherm
   try { updateVerkenningGast(dt, world); } catch (e) { /* verkennen is bijzaak: de rest van de gastlus moet doorlopen */ devWarn('coopgastlokaal', e); } // #1464: kaart, wijken, album

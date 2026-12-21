@@ -33,6 +33,13 @@ export function vehicleKind(v) {
   return 'auto';
 }
 
+const GAST_SOORT = Object.freeze({ boot: 'boot', heli: 'heli', fiets: 'fiets', scooter: 'scooter', bus: 'bus', motor: 'motor', vracht: 'vracht' }); // overige soorten: auto
+
+// #1615 (C092): wie weken niet speelde, krijgt de besturing één keer terug. dagen: hoe lang geleden (null = eerste keer).
+export const WEG_DAGEN = 7;
+export const WEER_TERUG = Object.freeze({ title: 'Welkom terug', body: 'Even opfrissen: lopen met {WASD}, instappen met {E}. Het pauzemenu met kaart en uitleg open je met {ESC}.' });
+export const dagenWeg = (laatst, nu) => (Number.isFinite(laatst) && laatst > 0 && nu >= laatst ? (nu - laatst) / 864e5 : null);
+
 export const HINTS = [
   { id: 'v-fiets', kind: 'vehicle', match: 'fiets', title: 'Op de fiets', body: 'Houd {SHIFT} ingedrukt om even flink door te trappen: je ziet de trappers meedraaien en het stuur en voorwiel gaan mee met je bocht. Met {E} stap je weer af.' },
   { id: 'v-fatbike', kind: 'vehicle', match: 'fatbike', title: 'Fatbike', body: 'Dikke banden, hoge snelheid. Houd {SHIFT} ingedrukt om door te trappen; remmen doe je op tijd.' },
@@ -90,11 +97,13 @@ export const widgetNodig = (seen, id) => HINTS.some((h) => h.kind === 'widget' &
 // What is going on now, from the world, as plain data (world-free for tests).
 export function situation(w) {
   const pl = hoofdspeler(w) || {};
+  // #1615: een gast zit in een voertuig van de gastheer: dan telt de soort uit de snapshot (w.coopZit), en het wapen niet
+  const gastSoort = w && w.coopInVoertuig && !pl.inVehicle ? GAST_SOORT[w.coopZit] || 'auto' : null;
   return {
-    vehicle: vehicleKind(pl.inVehicle),
+    vehicle: gastSoort || vehicleKind(pl.inVehicle),
     minigame: (w && w.activityGame) || null,
     // het wapen in de hand, alleen te voet en niet de vuisten: 'ranged' voor elk wapen waar een eerste kaart bij hoort (#1615)
-    weapon: w && w.weapon && w.weapon !== 'fists' && !pl.inVehicle ? 'ranged' : null,
+    weapon: w && w.weapon && w.weapon !== 'fists' && !pl.inVehicle && !gastSoort ? 'ranged' : null,
     wanted: (w && w.wanted) || 0,
     dead: !!(w && (w.health <= 0 || w.pendingRespawn)),
     paused: !!(w && w.paused),

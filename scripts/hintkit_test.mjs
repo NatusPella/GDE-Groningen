@@ -106,4 +106,15 @@ ok(K.HINTS.find((x) => x.id === 'm-penalty').body.includes('{SPACE}') && !/houd 
 ok(!fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8').includes('uitlegBlok(id, { nietMeer: true })'), 'Hulp: naslag zonder Niet meer tonen');
 
 console.log(fails ? `${fails} of ${n} failed` : `hintkit_test: ${n} checks ok`);
-process.exit(fails ? 1 : 0);
+if (fails) process.exitCode = 1;
+
+// #1615: een gast krijgt de voertuighint uit de snapshot, en na een week komt de besturing terug.
+{
+  const { situation, dagenWeg, WEG_DAGEN } = await import('../game/js/hintkit.js');
+  const { readFileSync } = await import('node:fs');
+  const gast = { players: [{ x: 0, y: 0 }], player: { x: 0, y: 0 }, weapon: 'pistol', coopInVoertuig: true, coopZit: 'boot' };
+  const s = situation(gast);
+  if (s.vehicle !== 'boot' || s.weapon !== null) { console.log('FOUT gastvoertuig', s); process.exitCode = 1; }
+  if (!(dagenWeg(1, 1 + 8 * 864e5) >= WEG_DAGEN) || dagenWeg(0, 5) !== null) { console.log('FOUT dagen weg'); process.exitCode = 1; }
+  if (!/updateContextHints\(dt, world\)/.test(readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8'))) { console.log('FOUT hints voor gast niet bedraad'); process.exitCode = 1; }
+}
