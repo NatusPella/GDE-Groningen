@@ -13,8 +13,8 @@ import { beleidBoetekorting } from './beleidswinkel.js';
 import { euro } from './geldtekst.js';
 import { hash3 } from './rng.js';
 import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
-import { getChallengeRecord, recordChallengeResult } from './achievements.js'; // het flitsrecord per paal
-import { flitsSleutel, flitsRecordUitslag, flitsRecordTekst } from './flitsrecord.js';
+import { getChallengeRecord, recordChallengeResult, MEDALS } from './achievements.js'; // het flitsrecord per paal
+import { flitsSleutel, flitsRecordUitslag, flitsRecordTekst, flitsMedaille } from './flitsrecord.js';
 
 const TARGET_COUNT = 12;
 const MIN_COUNT = 8;
@@ -108,8 +108,9 @@ function noteFlitsRecord(world, cam, speedKmh) {
   const oud = getChallengeRecord(sleutel);
   const u = flitsRecordUitslag(oud ? oud.best : null, speedKmh);
   if (!u.nieuw) return;
-  recordChallengeResult(world, sleutel, { value: u.kmh, medal: 0 });
-  const tekst = flitsRecordTekst(u, oud ? oud.best : null);
+  const medaille = flitsMedaille(u.kmh);
+  recordChallengeResult(world, sleutel, { value: u.kmh, medal: medaille });
+  const tekst = flitsRecordTekst(u, oud ? oud.best : null) + (medaille ? ` ${MEDALS[medaille]}medaille.` : '');
   if (tekst && world.addMessage) world.addMessage(tekst, 5);
 }
 

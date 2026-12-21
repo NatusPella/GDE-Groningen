@@ -33,4 +33,7 @@ const ring = fs.readFileSync('game/js/ringrace.js', 'utf8');
 assert.match(ring, /onOpnieuw: \(\) => herkansing\(w\)/);
 const rit = fs.readFileSync('game/js/streekuitdaginglive.js', 'utf8');
 assert.equal((rit.match(/onOpnieuw: \(\) => herstart\(world\)/g) || []).length, 1, 'alleen de uitslag van de host; een gast start via de gastheer');
+// #1629: Delete vasthouden tijdens de Hogelandrit zet je terug naar de start, niet voor een gast
+assert.match(rit, /herstartStap\(herstartHold, \{ ingedrukt: .*gast: world\.coopRole === 'client' \}\)/);
+assert.match(rit, /if \(hh\.actie\) \{ run = null;/);
 console.log('herkansing_test ok');

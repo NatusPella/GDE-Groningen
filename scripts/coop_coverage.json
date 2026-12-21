@@ -4251,6 +4251,14 @@
    "reden": "v077 #1533: pure keten voor een NPC die in of uit een voertuig stapt (de taxiklant); van de wereld van wie de bijbaan startte, een gast ziet de figuur en de deur via de snapshot, geen beloning, geen hostrecht."
   },
   {
+   "glob": "meldingsdoel",
+   "reden": "v077 #1684: pure keuze van een echte plek voor een ambulancemelding; van de wereld van wie het spel opende (het voertuig is van de host, een gast ziet de ambulance in het snapshot), geen beloning, geen hostrecht."
+  },
+  {
+   "glob": "hogeplekken",
+   "reden": "v077 #1641: pure speurder naar hoge plekken in het vlakke land uit een hoogtevraag; draait bij het bouwen van de wereld, voor iedereen gelijk, de ontdekking en beloning van een uitkijkpunt zijn per speler (#429), geen hostrecht."
+  },
+  {
    "glob": "kennissen",
    "reden": "v077 #1618: pure standen en reacties van bewoners op jouw staat; per speler en lokaal (de teller van bekenden.js is van het apparaat, #429), een gast hoort zijn eigen stand, geen hostrecht."
   },

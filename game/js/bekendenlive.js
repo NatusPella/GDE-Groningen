@@ -24,3 +24,5 @@ export function noteBekend(soort, key, day) {
   if (after !== before) { cache = after; cacheFor = store(); saveBekenden(store(), KEYS.bekenden, after); }
   return n;
 }
+// Hoe vaak is deze speler deze bewoner of dit pand tegengekomen (op verschillende dagen)? Zonder te tellen: voor de groetscan.
+export const bekendTeller = bekendCount;

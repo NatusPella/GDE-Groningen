@@ -37,8 +37,8 @@ import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCo
 import { sorryPlan, sorryReply } from './praatterug.js'; // golf4-g2: praten met voorbijgangers en sorry zeggen tegen een bellende getuige
 import { noteMoney } from './finance.js';
 import { residentGreeting } from './residents.js'; // golf4-g2: een vaste bewoner groet met zijn naam, en met de jouwe als hij je kent
-import { noteBekend } from './bekendenlive.js';
-import { kennisReactie, kennisContext } from './kennissen.js'; // #1618
+import { noteBekend, bekendTeller } from './bekendenlive.js';
+import { kennisReactie, kennisContext, standVan, groetKans } from './kennissen.js'; // #1618
 import { wijkRegel } from './wijkstem.js'; // #1671
 import { plekCompliment } from './plekkleding.js'; // #1671
 import { districtAt } from './districtat.js';
@@ -1040,6 +1040,15 @@ function residentGreetNow(p, world, pl) {
   return line;
 }
 
+// #1618: hoe vaak deze vaste bewoner je groet ten opzichte van een vreemde (1 voor iedereen zonder naam), uit de eigen teller van deze speler.
+function kennisGroetMul(p, world) {
+  if (p.resId === undefined || p.resId === null) return 1;
+  try {
+    const res = residentRoster(world.map)[p.resId];
+    return res ? groetKans(standVan(bekendTeller('bewoner', res.id)), kennisContext(world, '')) : 1;
+  } catch (e) { devWarn('g2groet', e); return 1; }
+}
+
 // People walking past a player on foot sometimes wave or say moi (pedgreet.js has the rules; scene3d draws the arm from greetUntil).
 const greetState = makeGreetState();
 function greetWalkingPlayer(world) {
@@ -1057,7 +1066,7 @@ function greetWalkingPlayer(world) {
   try { worn = effectiveWorn(pl.character); rep.stare = Math.max(rep.stare, outfitStare(worn, dayState(world).hour, pl.character)); } catch (e) { devWarn('g2outfit', e); }
   for (const p of world.pedestrians) {
     if (!canGreet(greetState, world.time, p, view, { wanted: world.wanted, armed, roll: 0 })) continue;
-    const kind = greetOrStare(Math.random(), rep);
+    const kind = greetOrStare(Math.random(), { ...rep, greetMul: rep.greetMul * kennisGroetMul(p, world) });   // #1618: een bekende groet vaker (kennissen.js groetKans)
     if (!kind) continue;
     markGreeted(greetState, p, world.time);
     if (kind === 'nakijken') {

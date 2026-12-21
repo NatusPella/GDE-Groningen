@@ -9,7 +9,8 @@ import { toggleHighBeam, HIGH_BEAM_TEXT } from './highbeam.js'; // golf4-g1 (B6,
 
 import { spawnVehicleOnRoad, usableRoadPoint } from './vehicle.js';
 import { carModel, applyFleetFlags } from './trafficfleet.js';
-import { nearestFacility, poiLayerPlace } from './facilities.js';
+import { nearestFacility, poiLayerPlace, FAC } from './facilities.js';
+import { kiesMeldingsdoel } from './meldingsdoel.js'; // #1684: een ambulance rijdt naar een echte plek
 
 const HOSPITAL_NEAR = 300;
 const CALL_CHANCE_PER_S = 1 / 45;
@@ -38,11 +39,18 @@ function canSiren(v) {
 
 export function startEmergencyCall(v, world) { // (export: scripts/aiopts_sim_test.mjs)
   const map = world.map;
+  // #1684: een ambulance gaat naar een echte plek (busstation, pomp, apotheek) als er een in de buurt ligt, anders naar een punt op een weg
+  let doel = null;
+  if (v.isAmbulance && FAC.ready) {
+    const alle = [];
+    for (const kind of ['busstation', 'parking', 'fuel', 'pharmacy', 'doctors']) for (const f of FAC.byKind.get(kind) || []) alle.push(f);
+    doel = kiesMeldingsdoel(alle, v, Math.random());
+  }
   for (let k = 0; k < 6; k++) {
     const a = Math.random() * Math.PI * 2, d = 250 + Math.random() * 400;
     // F3n vervolg (#1460): de melding ligt op een weg die de ambulance zelf mag nemen (traffic.js usableRoadPoint), anders lag het
     // routeeind 50 m van de melding en reed hij er heen en weer langs (Ubbo Emmiusstraat) tot de melding verliep
-    const near = map.nearestRoadPoint(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d, 120, true);
+    const near = doel && k < 3 ? map.nearestRoadPoint(doel.x, doel.y, 120, true) : map.nearestRoadPoint(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d, 120, true);
     const rp = near ? usableRoadPoint(v, map, near.x, near.y, 120) : null;
     if (!rp || rp.road.cat === 'foot' || rp.road.cat === 'cycle' || (map.offStreetLevel && map.offStreetLevel(rp.x, rp.y))) continue;
     v.call = { x: rp.x, y: rp.y, until: world.time + CALL_TIMEOUT };
