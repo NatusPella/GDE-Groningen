@@ -1,7 +1,7 @@
 // Het flitsrecord per flitspaal (golf5-h3-racen): elke paal onthoudt de hoogste snelheid waarmee JIJ erdoor werd geflitst. De boete blijft
 // (flitspaalrules.js, de grap is dat de gemeente je bedankt); het record is de trofee. Puur: geen DOM, geen wereld, geen opslag.
 // Het record staat in de uitdagingsrecords van de speler (achievements.js recordChallengeResult, per apparaat zoals de andere records).
-// Samen spelen: per speler. De gastheer boekt zijn eigen records; een gast krijgt de boete van de gastheer maar nog geen record (vervolgstap).
+// Samen spelen: per speler. De gastheer boekt zijn eigen records; een gast krijgt met de flitsmelding ook de plek van de paal en boekt zijn eigen.
 
 // Een vaste sleutel per paal: de palen staan per wereld op dezelfde plek (flitspaal.js, G29), dus de plek is de naam.
 export const flitsSleutel = (cam) => (cam && Number.isFinite(cam.x) && Number.isFinite(cam.y) ? `flitspaal-${Math.round(cam.x)}_${Math.round(cam.y)}` : '');

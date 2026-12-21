@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Racen: de Hogelandrit zegt in de balk dat Delete vasthouden opnieuw begint, en ook een gast houdt zijn eigen flitsrecord per paal bij (#1629, #1686). Samen spelen: record per speler.
 - Inbreken: de buit gaat eerst in je tas (hoogstens vijf stukken). Pas als je veilig een stuk van het huis weg bent en niet gezocht wordt, is het geld van jou; opgepakt of neer is de tas weg. Een woning die je net leeghaalde, is een tijd op zijn hoede (#1677). Samen spelen: eigen tas en eigen geld per speler.
 - Sta je te voet op een terp, dijk, duin of heuvel, dan hoor je wat voor plek het is, één keer per plek (#1641). Samen spelen: per speler, ontdekt wie er zelf staat.
 - Word je gezocht en zoekt de politie je, dan toont de minimap nu waar elke wagen en agent kijkt; wie je ziet heeft een rand (#1684). Samen spelen: ieder ziet zijn eigen kaart met de politie die bij hem in beeld is.

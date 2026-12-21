@@ -47,7 +47,7 @@ export function flitsGastenTik(world) {
       const g = cam.gasten || (cam.gasten = {}), st = g[slot] || (g[slot] = { warned: false, lastFine: -Infinity });
       if (now - st.lastFine < FINE_COOLDOWN) continue;
       st.lastFine = now;
-      const ev = { slot, soort: st.warned ? 'boete' : 'waarschuwing', kmh: Math.round(kmh), lim: Math.round(lim) };
+      const ev = { slot, soort: st.warned ? 'boete' : 'waarschuwing', kmh: Math.round(kmh), lim: Math.round(lim), x: Math.round(cam.x), y: Math.round(cam.y) }; // x,y: de paal, voor het flitsrecord van de gast
       st.warned = true;
       uit.push(ev);
       if (typeof world.coopFlits === 'function') world.coopFlits(slot, ev);
