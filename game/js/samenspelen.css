@@ -436,6 +436,8 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 @media (min-width: 1500px) { .sb-kolommen { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
 .sb-lijst, .sb-kaart { display: flex; flex-direction: column; gap: var(--ds-s-2); padding: var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
 .sb-rechts { display: flex; flex-direction: column; gap: var(--ds-s-4); }
+/* De oudere .sb-kaart (zeefscherm, hierboven) geeft width 1000px en overflow hidden: in de serverbrowser horen de kaarten de kolom te vullen. */
+.sb-vel .sb-kaart { width: auto; max-width: 100%; overflow: visible; background: transparent; box-shadow: none; color: inherit; padding-bottom: var(--ds-s-3); }
 .sb-lijst h2, .sb-kaart h2 { margin: 0; font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
 .sb-lijstkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
 .sb-rijen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-s-2); max-height: 38vh; overflow: auto; }
