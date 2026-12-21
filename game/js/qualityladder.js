@@ -70,6 +70,12 @@ export function deviceProfileFor({ deck = false, gpuWhy = '' } = {}) {
   return null;
 }
 
+// Ceilings for the street (21-12, #1758, docs/PERF-ANALYSE-21-12.md S5): the most cars and walkers a level lets live near the player, whatever
+// the density setting and the road capacity ask. Per player, local; nothing of it goes into the snapshot (Samen spelen: it clamps
+// what this computer spawns, like simload.js popShare).
+export const ACTOR_CAPS = { laag: { vehicles: 22, peds: 26 }, middel: { vehicles: 30, peds: 34 }, vlot: { vehicles: 35, peds: 40 }, hoog: { vehicles: 40, peds: 46 } };
+export const actorCaps = (st) => ACTOR_CAPS[st.quality === 'laag' ? 'laag' : st.quality === 'middel' ? 'middel' : st.drawDistance === 'heelver' ? 'hoog' : 'vlot'];
+
 // --- budgets --------------------------------------------------------------
 // What a level may cost in the reference scene of scripts/perf/ladder.mjs (the walk through the city centre, 1920x1080 window,
 // clock 14:00). Two kinds of numbers, and `measured` says which were really measured:

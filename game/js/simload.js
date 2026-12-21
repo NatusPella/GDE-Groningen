@@ -1,6 +1,6 @@
 import { cpuLevel } from './gfxprofile.js';
 import { getSettings } from './settings.js';
-import { densityFactor } from './qualityladder.js';
+import { densityFactor, actorCaps } from './qualityladder.js';
 
 // Load-adaptive simulation: while adaptive quality reports CPU-bound frames
 // (gfxprofile.js cpuLevel 1-2) the city thins out: fewer spawned cars,
@@ -26,6 +26,8 @@ export const simLevel = () => (forced !== null ? forced : cpuLevel());
 export const popShare = (level, density) => Math.max(POP[POP.length - 1], POP[level] * density);
 const popScale = () => popShare(simLevel(), densityFactor(getSettings().worldDensity));
 export const scaledTarget = (n) => Math.max(1, Math.round(n * popScale()));
+// the ceiling of the quality level (qualityladder.js ACTOR_CAPS): kind 'vehicles' (cars) or 'peds'
+export const capActorTarget = (kind, n) => Math.min(n, actorCaps(getSettings())[kind]);
 export const farAIDist = () => FAR_AI[simLevel()];
 export const nextSimFrame = () => ++frameNo;
 

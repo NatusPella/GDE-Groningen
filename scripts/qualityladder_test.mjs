@@ -10,7 +10,8 @@ import { setGovernorOn } from '../game/js/gfxprofile.js';
 setGovernorOn(false);
 import { isValidSetting, defaultSettings, QUALITY_PRESETS, withTempSettings } from '../game/js/settings.js';
 import { VIEW_DISTANCES } from '../game/js/viewdist.js';
-import { scaledTarget, popShare } from '../game/js/simload.js';
+import { scaledTarget, popShare, capActorTarget } from '../game/js/simload.js';
+import { ACTOR_CAPS, actorCaps } from '../game/js/qualityladder.js';
 import { TAB_KEYS } from '../game/js/settingsrules.js';
 
 let n = 0, fail = 0;
@@ -194,5 +195,10 @@ function play(secs, frame, warm = 0) {
   resetDynamic();
 }
 
+// --- plafonds voor auto's en voetgangers per stand (21-12, #1758) ---
+ok(LADDER_ORDER.every((l, i) => !i || (ACTOR_CAPS[l].vehicles >= ACTOR_CAPS[LADDER_ORDER[i - 1]].vehicles && ACTOR_CAPS[l].peds >= ACTOR_CAPS[LADDER_ORDER[i - 1]].peds)), 'plafonds lopen op met de stand');
+ok(LADDER_ORDER.every((l) => ACTOR_CAPS[l].vehicles <= BUDGETS[l].vehicles && ACTOR_CAPS[l].peds <= BUDGETS[l].peds), 'plafond past binnen het trapbudget');
+for (const l of LADDER_ORDER) ok(actorCaps(LEVEL_SETTINGS[l]) === ACTOR_CAPS[l], 'plafond van stand ' + l);
+{ const undo = withTempSettings(LEVEL_SETTINGS.vlot); ok(capActorTarget('vehicles', 99) === 35 && capActorTarget('peds', 99) === 40 && capActorTarget('vehicles', 10) === 10, 'Hoog klemt op 35 auto\'s en 40 voetgangers'); undo(); }
 console.log(fail ? `qualityladder_test: ${fail} van ${n} FOUT` : `qualityladder_test: ${n} controles ok`);
 process.exit(fail ? 1 : 0);

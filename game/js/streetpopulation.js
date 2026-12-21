@@ -2,7 +2,7 @@
 // op een trage machine en één zichtbare foutmelding per sessie. Afgesplitst uit main.js (#497), zonder
 // inhoudelijke wijziging: dezelfde namen, dezelfde volgorde, dezelfde commentaren.
 import { spawnPedestriansNear } from './pedestrians.js';
-import { scaledTarget, keepVehicle } from './simload.js';
+import { scaledTarget, keepVehicle, capActorTarget } from './simload.js';
 import { MODS } from './cheatmods.js';
 import { trafficFactor } from './difficulty.js'; // #1169
 import { dist } from './util.js';
@@ -20,7 +20,7 @@ export function thinTraffic(world) {
   const { vehicles } = world;
   const player = hoofdspeler(world);
   const tf = trafficFactor(); // #1169: Verkeersdrukte per save (Standaard: 1)
-  const want = { car: Math.round(scaledTarget(30) * MODS.cars * tf), bike: Math.round(scaledTarget(16) * MODS.bikes * tf), scooter: Math.round(scaledTarget(10) * MODS.scooters * tf) };
+  const want = { car: capActorTarget('vehicles', Math.round(scaledTarget(30) * MODS.cars * tf)), bike: Math.round(scaledTarget(16) * MODS.bikes * tf), scooter: Math.round(scaledTarget(10) * MODS.scooters * tf) };
   const kindOf = (v) => (v.isBike ? 'bike' : v.isScooter ? 'scooter' : v.isBus || v.isBoat || v.parked || v.wrecked ? null : 'car');
   const have = { car: [], bike: [], scooter: [] };
   for (const v of vehicles) {

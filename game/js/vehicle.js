@@ -1,5 +1,6 @@
 import { getekendeMaat } from './propregister.js';
 import { catalogusModel } from './vehicle_catalog.js';
+import { capActorTarget } from './simload.js';
 import { requestRespawn } from './world.js';
 import { dedupeDue } from './dedupeguard.js';
 import { identityModel } from './vehicle_identity.js';
@@ -990,7 +991,7 @@ export function manageTrafficPopulation(world, opts = {}) {
   for (let i = 0; i < candidates.length; i++) { const wgt = roadSpawnWeight(candidates[i], !!opts.inCentre); spawnWeights[i] = wgt; weightSum += wgt; }
   const spawnWeightView = spawnWeights.subarray(0, candidates.length);
   // a hamlet with two short roads takes fewer cars than a city street grid (#265): the target follows the road length in range
-  const target = opts.target !== undefined ? targetOpt : roadCapacityTarget(roadLengthWithin(candidates, player.x, player.y, spawnMax), targetOpt);
+  const target = capActorTarget('vehicles', opts.target !== undefined ? targetOpt : roadCapacityTarget(roadLengthWithin(candidates, player.x, player.y, spawnMax), targetOpt));
   // ambulances, taxis and a cash-transport van are part of the everyday
   // traffic, not one-offs: keep a few of them around
   const have = { ambulance: 0, taxi: 0, cashvan: 0, newsvan: 0 };

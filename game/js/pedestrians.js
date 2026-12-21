@@ -5,7 +5,7 @@ import { devWarn } from './devwarn.js';
 export { isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent };
 import { DEAD_DURATION } from './pedconst.js';
 export { DEAD_DURATION };
-import { scaledTarget, farAIDist, skipFar, takeDt } from './simload.js';
+import { scaledTarget, capActorTarget, farAIDist, skipFar, takeDt } from './simload.js';
 import { aandeel, nietBijFoci } from './coopfoci.js';
 import { hoofdspeler, naasteSpeler } from './spelersregister.js';
 import { inClearZone } from './clearzone.js';
@@ -1286,7 +1286,7 @@ function managePopulation(world, focus = null, n = 1) {
   // simlagen (issue #18): doel per streek en tijd van de dag uit simlagen.js
   // G46: buiten de stad de streek van de plek (streekat.js): een dorp of de polder heeft minder wandelaars dan een woonwijk
   const sa = FLAGS.simlagen ? simStreekAt(world.map, player.x, player.y) : null;
-  const desired = Math.round((perfOff('buurtmix') ? 1 : buurtMix(player.x, player.y).npcFactor) * aandeel(n) * scaledTarget(sa ? voetgangerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, perfOff('levendig') ? null : sa.streek).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
+  const desired = capActorTarget('peds', Math.round((perfOff('buurtmix') ? 1 : buurtMix(player.x, player.y).npcFactor) * aandeel(n) * scaledTarget(sa ? voetgangerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, perfOff('levendig') ? null : sa.streek).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT)));
   spawnBudget = Math.max(0, desired - walkers);
 
   if (walkers > desired + 3) {
