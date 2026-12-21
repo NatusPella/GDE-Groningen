@@ -839,6 +839,19 @@ t('winkelmenu en kast: tabbladen Heren, Dames en Uni sorteren en beperken niets 
   assert.ok(!JSON.stringify(C.saveClothing ? C.saveClothing() : {}).includes('ct-'), 'tab niet in de save');
 });
 
+t('kraak-overall: een verhaaloutfit van het kledingsysteem, niet te koop en niet in de kast (#1611 B12)', () => {
+  for (const sl of D.STORY_LOOKS) for (const p of sl.pieces) assert.ok(D.parsePiece(p), `${sl.id}: ${p}`);
+  const voor = C.ownedPieces('tammo').length;
+  assert.equal(C.forceStoryLook('schoonmaakpak'), true);
+  assert.equal(C.storyLookKey(), 'schoonmaakpak');
+  for (const ch of ['tammo', 'anita']) { const w = C.effectiveWorn(ch); assert.equal(w.outer, 'werkjack.grijs'); assert.equal(w.bottom, 'werkbroek.grijs'); assert.equal(w.hat, 'pet.marine'); }
+  assert.equal(C.ownedPieces('tammo').length, voor, 'niets in de kast erbij');
+  assert.ok(!C.wornPieces('tammo').outer || C.wornPieces('tammo').outer !== 'werkjack.grijs', 'je eigen kleding blijft onaangeraakt');
+  assert.equal(C.forceStoryLook(null), true);
+  assert.notEqual(C.effectiveWorn('tammo').outer, 'werkjack.grijs');
+  assert.ok(!/OVERALL|TAMMO_APPEARANCE/.test(src('../game/js/heist.js')), 'heist.js zet geen kleuren meer op het oude uiterlijk');
+});
+
 for (const [name, fn] of tests) {
   n++;
   try { C.resetClothing(); await fn(); } catch (e) { fails++; console.log('FAIL', name, '|', String(e.stack || e.message).split('\n').slice(0, 3).join(' / ')); }

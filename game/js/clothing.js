@@ -11,7 +11,7 @@
 //  - Het verhaal kan een set tijdelijk opleggen (storyOverlay); wat je zelf aan hebt blijft ongemoeid en komt terug.
 //  - NPC's gebruiken dezelfde stukken en dezelfde compositie (npcOutfit, outfitToLook): deterministisch uit zaad en rol.
 import {
-  SLOT_IDS, REQUIRED_SLOTS, ITEMS, ITEM_BY_ID, ITEM_INDEX, SETS, SET_BY_ID, LOOKS, LOOK_BY_ID, KIND_LOOK, PALETTE_IDS, PALETTE_INDEX,
+  SLOT_IDS, REQUIRED_SLOTS, ITEMS, ITEM_BY_ID, ITEM_INDEX, SETS, SET_BY_ID, LOOKS, LOOK_BY_ID, STORY_LOOK_BY_ID, KIND_LOOK, PALETTE_IDS, PALETTE_INDEX,
   DEFAULT_WORN, ROLE_POOLS, UNIFORM_ROLES, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
   parsePiece, pieceLabel, colorHex, colorName, setsFor, setKeyFor,
 } from './clothingdata.js';
@@ -784,7 +784,7 @@ export function forceStoryLook(spec) {
   for (const c of CHARS) {
     let w = null;
     const s = typeof spec === 'string' ? spec : spec && spec[c];
-    if (typeof s === 'string') { const set = setKeyFor(c, s) || SET_BY_ID[s] || LOOK_BY_ID[s]; if (set) { w = { ...DEFAULT_WORN[c] }; for (const p of set.pieces) w[pieceSlot(p)] = p; } }
+    if (typeof s === 'string') { const set = setKeyFor(c, s) || SET_BY_ID[s] || LOOK_BY_ID[s] || STORY_LOOK_BY_ID[s]; if (set) { w = { ...DEFAULT_WORN[c] }; for (const p of set.pieces) w[pieceSlot(p)] = p; } }
     else if (s && typeof s === 'object') { w = cleanWorn(s); if (!hasTorso(w)) w = { ...W(c).worn, ...w }; } // alleen een kapsel forceren kan ook
     if (w && hasTorso(w)) forced[c] = w;
   }
