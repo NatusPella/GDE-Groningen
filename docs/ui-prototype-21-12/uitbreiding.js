@@ -4,8 +4,8 @@
 const { S, UIT, PAGINA, DIEP, SCHERMEN, SCENES, DOE, INSTEL, TABS, SUBS, ic, btn, tegel, knop, pips, hart, foto, cap, hint, keuzes, kiesNu, regel, medailles, vorm, SPELERS, melding, euro, teken, bk, stage } = PROEF;
 const stil = () => !!S.set['toegangMinder beweging'] || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rond = (a, i, naam, cls = '', st = '') => btn(a, ic(i), 'rondje ' + cls, `aria-label="${naam}" title="${naam}" ${st ? `style="${st}"` : ''}`);
-const diepKop = (t, extra = '') => `<div class="rij sp diepkop" style="margin-bottom:16px"><span class="rij" style="gap:16px">${UIT.via?.() ? '' : rond('terug', 'terug', 'Terug')}<h2>${t}</h2></span><span class="rij">${extra}</span></div>`;
-DOE.terug = () => { if (S.snel) { S.snel = null; S.diep = ''; return DOE.verder(); } S.diep = ''; teken(true); };
+const diepKop = (t, extra = '') => `<div class="rij sp diepkop" style="margin-bottom:16px"><span class="rij" style="gap:16px">${S.diep ? rond('terug', 'terug', 'Terug') : ''}<h2>${t}</h2></span><span class="rij">${extra}</span></div>`;
+DOE.terug = () => { S.diep = ''; teken(true); };
 
 /* ---------- Kleding: per stuk samenstellen ---------- */
 const KL = window.GDE_KLEDING;
@@ -91,7 +91,7 @@ Object.assign(DOE, {
   maker() { S.scherm = 'winkel'; S.winkel = 'maker'; S.plek = 'lijf'; S.vel = ''; teken(true); }, winkeluit() { const m = isMaker(); if (isKapper()) { S.look[S.wie] = { ...S.voorwinkel }; S.scherm = 'spel'; return teken(true); } S.look[S.wie] = m ? S.look[S.wie] : Object.fromEntries(Object.entries(S.look[S.wie]).filter(([, v]) => !STUK[v] || heb(v))); for (const k of ['top', 'bottom', 'shoes']) if (!m && !S.look[S.wie][k]) S.look[S.wie][k] = S.voorwinkel?.[k] || BEGIN[S.wie][k]; S.scherm = m ? 'titel' : 'spel'; S.vel = m ? 'nieuw' : ''; teken(true); },
 });
 SCHERMEN.winkel = () => { S.winkel ||= 'winkel'; S.voorwinkel ||= { ...S.look[S.wie] }; const m = isMaker(); return `<img class="bg vaag" src="img/${m ? 'stad' : 'vismarkt'}.jpg" alt=""><header class="p winkelkop"><span class="rij" style="gap:16px">${ic(m ? 'speler' : isKapper() ? 'schaar' : 'kleding', 44)}<h2>${m ? 'Wie ben je?' : isKapper() ? 'Knip & Kuif' : 'Stoer & Stads'}</h2></span>${m ? '' : `<span class="rij k" style="font-size:28px">${ic('geld', 34)}${euro(PROEF.geld)}</span>`}</header>
-  <main class="p blad"><section class="in">${kledingBlad()}</section></main><div class="voet" style="left:32px;right:32px;bottom:14px">${knop('winkeluit', m ? 'terug' : 'uitgang', m ? 'Terug' : 'Naar buiten', '', 'terug')}${hint([['ok'], 'aantrekken'], [['vorige', 'volgende'], 'plek'], [['subv', 'subn'], 'draaien'])}</div>`; };
+  <main class="p blad"><section class="in" data-blad="${S.winkel}">${kledingBlad()}</section></main><div class="voet" style="left:32px;right:32px;bottom:14px">${knop('winkeluit', m ? 'terug' : 'uitgang', m ? 'Terug' : 'Naar buiten', '', 'terug')}${hint([['ok'], 'aantrekken'], [['vorige', 'volgende'], 'plek'], [['subv', 'subn'], 'draaien'])}</div>`; };
 
 /* ---------- Kaart ---------- */
 const KD = window.GDE_KAART, GR = KD.grunn;
@@ -296,11 +296,10 @@ UIT.terug = () => { if (S.scherm === 'winkel') { DOE.winkeluit(); return true; }
 UIT.toets = (k) => {
   if (S.scherm === 'pauze' && S.tab === 'kaart' && (k === '+' || k === '=' || k === '-')) { DOE.zoom(k === '-' ? 1 : -1); return true; }
   if (S.scherm === 'winkel') { const l = isMaker() ? ['lijf', ...PLEK.map((p) => p[0])] : isKapper() ? ['hair', 'face'] : PLEK.slice(2).map((p) => p[0]); if (k === 'q' || k === 'e') { DOE.plek(l[(l.indexOf(S.plek) + (k === 'e' ? 1 : -1) + l.length) % l.length]); return true; } if (k === '[' || k === ']') { DOE.draai(k === ']' ? 1 : -1); return true; } }
-  if (k === 'p' && S.scherm === 'pauze') { if (UIT.speldStand()) DOE.zetvast(); return true; }
   if (k === '/' && S.scherm === 'pauze') { S.tab === 'kaart' ? DOE.kaartopen('zoek') : DOE.diep('zoeken'); return true; }
   return false;
 };
 PROEF.KLEED = { figuur, kopje, rond, diepKop, kaartVlak, kaartPlek: naarScherm, KAART: K };
-UIT.meting = { DIEP: Object.keys(DIEP).filter((k) => k !== 'over_bericht'), LAAD: Object.keys(LAAD), zetLaad: (v) => { UIT.vast = true; laadV = v; }, afstand: meter(AFST(R1)) };
+UIT.meting = { get DIEP() { return Object.keys(DIEP).filter((k) => k !== 'over_bericht'); }, LAAD: Object.keys(LAAD), zetLaad: (v) => { UIT.vast = true; laadV = v; }, afstand: meter(AFST(R1)) };
 teken();
 }

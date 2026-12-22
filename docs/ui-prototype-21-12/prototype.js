@@ -12,7 +12,7 @@ const S = { scherm: 'titel', vel: '', tab: 'nu', sub: {}, kies: {}, scene: 'lope
 const H = {}; // vluchtige HUD-stand: naam -> eindtijd
 const K = { // toetsen per apparaat: [toetsenbord, letterknoppen, vormknoppen]
   ok: ['↵', 'A', '✕'], terug: ['Esc', 'B', '○'], vorige: ['Q', 'LB', 'L1'], volgende: ['E', 'RB', 'R1'], subv: ['[', 'LT', 'L2'], subn: [']', 'RT', 'R2'],
-  doe: ['E', 'Y', '△'], wiel: ['Tab', 'LB', 'L1'], pan: ['', 'R', 'R'], speld: ['', 'X', '□'], vast: ['P', 'X', '□'], ja: ['J', 'A', '✕'], nee: ['N', 'B', '○'], bel: ['↑', '↑', '↑'], zoek: ['/', 'Y', '△'],
+  doe: ['E', 'Y', '△'], wiel: ['Tab', 'LB', 'L1'], pan: ['', 'R', 'R'], speld: ['', 'X', '□'], ja: ['J', 'A', '✕'], nee: ['N', 'B', '○'], bel: ['↑', '↑', '↑'], zoek: ['/', 'Y', '△'],
 };
 const cap = (k) => S.apparaat === 'touch' ? '' : `<kbd class="cap${S.apparaat !== 'toets' && K[k][1].length < 2 ? ' rond' : ''}">${K[k][{ toets: 0, xbox: 1, ps: 2 }[S.apparaat]]}</kbd>`;
 const metPad = () => S.apparaat === 'xbox' || S.apparaat === 'ps';
@@ -40,15 +40,15 @@ const titelStart = () => `<div class="start">${btn('verder', `${foto('voet', `<s
 const kop = (t, b = 'vel:') => `<div class="rij sp" style="margin-bottom:18px"><h2>${t}</h2>${btn(b, ic('kruis'), 'rondje', 'aria-label="Terug"')}</div>`;
 function titelNieuw() {
   const m = (a) => `<span class="meters">${[['tijd', a[0], 'Tijd'], ['politie', a[1], 'Politie'], ['auto', a[2], 'Verkeer']].map(([i, n, l]) => `<div role="img" aria-label="${l}: ${n} van 3">${ic(i)}<span class="blok">${[0, 1, 2].map((x) => `<i class="${x < n ? 'v' : ''}"></i>`).join('')}</span></div>`).join('')}</span>`;
-  return `<div class="p vel" style="left:290px;right:290px">${kop('Hoe pittig?')}<div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  return `<div class="p vel" data-blad="nieuw" style="left:290px;right:290px">${kop('Hoe pittig?')}<div class="grid" style="grid-template-columns:repeat(3,1fr)">
     ${[['Ontspannen', [1, 1, 1], 'zon'], ['Normaal', [2, 2, 2], 'fiets'], ['Pittig', [3, 3, 3], 'energie']].map(([n, a, i]) => tegel('maker', i, n, { op: n === 'Normaal', extra: m(a), stijl: 'height:270px;font-size:26px;gap:14px', cls: n === 'Normaal' ? 'nu' : '' })).join('')}</div>
     <div class="rij" style="margin-top:16px">${knop('toast:Losse opties open', 'instellingen', 'Zelf instellen')}</div></div>`;
 }
-const titelLaden = () => `<div class="p vel">${kop('Spellen')}<div class="grid" style="grid-template-columns:repeat(4,1fr)">
+const titelLaden = () => `<div class="p vel" data-blad="laden">${kop('Spellen')}<div class="grid" style="grid-template-columns:repeat(4,1fr)">
   ${[['voet', 'Papieren wapens', 'tammo', '6 u 20', '€500'], ['water', 'De lege vitrine', 'tessa', '14 u 05', '€3.120'], ['kermis', 'Moi, Grunn', 'tammo', '48 min', '€90']].map(([b, n, w, u, g], i) => btn('verder', `${foto(b, `<span class="face" style="background-image:url(img/${w}.jpg);position:absolute;right:10px;bottom:8px;width:46px;height:46px"></span>`)}<span class="k" style="margin-bottom:9px">${n}</span><span class="rij fijn" style="font-size:15px">${ic('tijd', 19)}${u}${ic('geld', 19)}${g}</span>`, `t slot ${i ? '' : 'nu'}`)).join('')}
   ${btn('vel:nieuw', `<span class="foto" style="background:var(--raster),var(--papier2)">${ic('plus', 60)}</span><span class="k">Vrije plek</span>`, 't slot')}</div>
   <div class="rij" style="margin-top:18px">${knop('toast:Naam aanpassen', 'pen', 'Hernoemen')}${knop('toast:Kopie gemaakt', 'laden', 'Kopie')}${knop('toast:Spel verwijderd', 'prullenbak', 'Verwijderen', 'rood')}</div></div>`;
-const titelSamen = () => `<div class="p vel">${kop('Samen spelen')}${samenStart()}</div>`;
+const titelSamen = () => `<div class="p vel" data-blad="samen">${kop('Samen spelen')}${samenStart()}</div>`;
 const samenStart = () => `<div class="twee" style="grid-template-columns:520px 1fr;height:auto"><div class="grid" style="grid-template-columns:1fr 1fr">
     ${tegel('samenopen', 'slot_open', 'Spel openen', { stijl: 'height:170px;font-size:24px', cls: 'nu' })}${tegel('toast:Code invoeren', 'sleutel', 'Meedoen met code', { stijl: 'height:170px;font-size:24px' })}
     <span class="rij fijn" style="grid-column:1/3;color:var(--inkt)">${ic('schild', 30)}<span>Medespelers kunnen je IP-adres zien. We bewaren het niet.</span></span></div>
@@ -56,25 +56,26 @@ const samenStart = () => `<div class="twee" style="grid-template-columns:520px 1
     ${[['Bietenbrigade', 2, 'tractor', 0], ['Nachtploeg', 3, 'auto', 1], ['Dobberclub', 1, 'vis', 0]].map(([n, p, i, s]) => btn('samenopen', `${ic(i)}<span>${n}</span><span class="w">${s ? ic('slot', 24) : ''}${pips(p, 4)}</span>`, 'instel')).join('')}</div></div>`;
 
 /* ---------- Escape-menu ---------- */
-const TABS = [['nu', 'thuis', 'Nu'], ['kaart', 'kaart', 'Kaart'], ['doen', 'vlag', 'Doen', 1], ['bezit', 'spullen', 'Bezit'], ['voortgang', 'prestaties', 'Voortgang', 1], ['samen', 'samen', 'Samen'], ['systeem', 'instellingen', 'Systeem']];
+const TABS = [['nu', 'thuis', 'Nu'], ['kaart', 'kaart', 'Kaart'], ['doen', 'vlag', 'Doen', 1], ['bezit', 'spullen', 'Bezit'], ['bedrijven', 'koffer', 'Bedrijven', 1], ['voortgang', 'prestaties', 'Voortgang', 1], ['samen', 'samen', 'Samen'], ['systeem', 'instellingen', 'Systeem']];
 const SUBS = {
-  doen: [['verhaal', 'verhaal', 'Verhaal', 1], ['mensen', 'spelers', 'Mensen'], ['dagboek', 'notitie', 'Dagboek'], ['activiteiten', 'dobbelsteen', 'Activiteiten'], ['loopbanen', 'loopbaan', 'Loopbanen']],
-  bezit: [['spullen', 'spullen', 'Spullen'], ['kleding', 'kleding', 'Kleding'], ['garage', 'auto', 'Garage'], ['land', 'boerderij', 'Bedrijf']],
+  doen: [['verhaal', 'verhaal', 'Verhaal', 1], ['mensen', 'spelers', 'Mensen'], ['dagboek', 'notitie', 'Dagboek'], ['activiteiten', 'dobbelsteen', 'Activiteiten'], ['loopbanen', 'loopbaan', 'Loopbanen'], ['spelers', 'voetbal', 'Voetbal']],
+  bezit: [['spullen', 'spullen', 'Spullen'], ['kleding', 'kleding', 'Kleding'], ['garage', 'auto', 'Garage']],
+  bedrijven: [['boerderij', 'tractor', 'Boerderij', 1], ['burger', 'burger', 'Snackwagen', 1], ['winkel', 'winkel', 'Winkels'], ['gebouw', 'gebouw', 'Woningen'], ['club', 'voetbal', 'Club'], ['bord', 'bord', 'Te koop']],
   voortgang: [['veroverd', 'veroverd', 'Veroverd'], ['prestaties', 'medaille', 'Prestaties', 1], ['fotos', 'fotos', "Foto's"]],
   systeem: [['opslaan', 'opslaan', 'Opslaan'], ['instellingen', 'instellingen', 'Instellingen'], ['besturing', 'spel', 'Besturing'], ['cheats', 'streken', 'Cheats'], ['over', 'info', 'Over']],
 };
-const tabs = () => { const v = UIT.vasteTab?.(); return v ? [...TABS, v] : TABS; }; // achteraan komt wat de speler zelf heeft vastgezet
-const subNu = (t = S.tab) => SUBS[t] ? S.sub[t] || SUBS[t][0][0] : '';
+const subs = (t = S.tab) => SUBS[t]?.filter(([id]) => id !== 'club' || S.club); // de club zie je pas als je er een deel van hebt
+const subNu = (t = S.tab) => { const l = subs(t); return !l ? '' : l.some(([id]) => id === S.sub[t]) ? S.sub[t] : l[0][0]; };
 const kiesNu = (id, d) => S.kies[id] ?? d;
 function pauze() {
-  const sub = subNu(), via = !!UIT.via?.(), vk = UIT.speldStand?.(); // via: je kijkt door je eigen tab
+  const sub = subNu();
   const inhoud = (S.diep && DIEP[S.diep] || PAGINA[sub || S.tab])();
   return `<img class="bg vaag" src="img/${SCENES[S.scene].bg}.jpg" alt="">
-    <nav class="p top" aria-label="Menu">${cap('vorige')}${tabs().map(([id, i, n, d]) => btn('tab:' + id, `${ic(i)}${n}${d ? '<span class="dot"></span>' : ''}`, `tab ${(id === 'vast' ? via : S.tab === id && !via) ? 'op nu' : ''} ${id === 'vast' ? 'eigen' : ''}`, (id === 'vast' ? via : S.tab === id && !via) ? 'aria-current="page"' : '')).join('')}${cap('volgende')}
+    <nav class="p top" aria-label="Menu">${cap('vorige')}${TABS.map(([id, i, n, d]) => btn('tab:' + id, `${ic(i)}${n}${d ? '<span class="dot"></span>' : ''}`, `tab ${S.tab === id ? 'op nu' : ''}`, S.tab === id ? 'aria-current="page"' : '')).join('')}${cap('volgende')}
       <div class="stand"><span>${ic('hart_vol')}${hart(4)}</span><span>${ic('geld')}${euro(geld)}</span><span>${ic('tijd')}13:40</span></div></nav>
-    <main class="p blad">${SUBS[S.tab] && !via ? `<nav class="zij" aria-label="Onderdelen">${SUBS[S.tab].map(([id, i, n, d]) => btn('sub:' + id, `${ic(i)}${n}${d ? '<span class="dot"></span>' : ''}`, sub === id ? 'op' : '', sub === id ? 'aria-current="page"' : '')).join('')}</nav>` : ''}<section class="in">${inhoud}</section></main>
-    <div class="voet" style="left:32px;right:32px;bottom:14px"><div class="rij" style="gap:12px">${knop('verder', 'hervat', 'Verder spelen', '', 'terug')}${btn('diep:zoeken', ic('zoek'), 'rondje', 'aria-label="Zoeken"')}${UIT.speldKnop?.() || ''}</div>
-    ${hint([['ok'], 'kiezen'], ...(vk ? [[['vast'], vk === 'los' ? 'vastzetten' : 'losmaken']] : []), ...(SUBS[S.tab] && !via ? [[['subv', 'subn'], 'onderdeel']] : S.tab === 'kaart' && metPad() ? [[['pan'], 'schuiven'], [['subv', 'subn'], 'zoom'], [['speld'], 'speld']] : []), [['vorige', 'volgende'], 'tabblad'])}</div>`;
+    <main class="p blad">${SUBS[S.tab] ? `<nav class="zij" aria-label="Onderdelen">${subs().map(([id, i, n, d]) => btn('sub:' + id, `${ic(i)}${n}${d ? '<span class="dot"></span>' : ''}`, sub === id ? 'op' : '', sub === id ? 'aria-current="page"' : '')).join('')}</nav>` : ''}<section class="in" data-blad="${S.tab}/${sub}/${S.diep || ''}">${inhoud}</section></main>
+    <div class="voet" style="left:32px;right:32px;bottom:14px"><div class="rij" style="gap:12px">${knop('verder', 'hervat', 'Verder spelen', '', 'terug')}${btn('diep:zoeken', ic('zoek'), 'rondje', 'aria-label="Zoeken"')}</div>
+    ${hint([['ok'], 'kiezen'], ...(SUBS[S.tab] ? [[['subv', 'subn'], 'onderdeel']] : S.tab === 'kaart' && metPad() ? [[['pan'], 'schuiven'], [['subv', 'subn'], 'zoom'], [['speld'], 'speld']] : []), [['vorige', 'volgende'], 'tabblad'])}</div>`;
 }
 const ACTIV = [
   ['Duivenmodus', 'duif', 'spel', 'Hier', 'duif', 1], ['Ballonjacht', 'helikopter', 'spel', '180 m', 'stad', 0], ['Cabaret', 'podium', 'werk', '360 m', 'kermis', 0], ['Carbid schieten', 'raket', 'spel', '1,1 km', 'ring', 2], ['Padel', 'padel', 'spel', '1,4 km', 'vismarkt', 0], ['Taxi', 'taxi', 'werk', '1,6 km', 'politie', 1],
@@ -158,7 +159,6 @@ const PAGINA = {
       <span class="grid" style="grid-template-columns:auto auto;justify-content:start;gap:9px 14px;align-items:center">${[['tempo', 'Snelheid'], ['stuur', 'Besturing'], ['schild', 'Stevigheid']].map(([i, n], x) => `${ic(i, 30)}<span role="img" aria-label="${n}: ${maat[x]} van 5">${hart(maat[x])}</span>`).join('')}</span>
       <span class="rij" style="gap:14px">${s ? knop('toast:' + w[0] + ' gekocht', 'geld', w[3], 'geel') : knop('toast:De Escapade komt eraan', 'auto', 'Laat brengen', 'geel') + knop('winkelin:tuning', 'gereedschap', 'Pimpen')}</span></div></div>`;
   },
-  land: () => `<div class="grid" style="grid-template-columns:repeat(3,1fr);height:100%;gap:16px">${[['boerderij', 'Boerderij', 'Bieten zijn rijp', 'oogst'], ['burger', 'Snackwagen', '€340 in de la', 'geld'], ['gewas', 'Percelen', 'Twee akkers', 0], ['gebouw', 'Woningen', 'Alles verhuurd', 0], ['spelers', 'Club', 'Zaterdag thuis', 0], ['bord', 'Te koop', 'Drie in de buurt', 0]].map(([i, n, u, d]) => tegel('diep:' + i, i, n, { extra: `<small style="font-size:16px">${u}</small>`, dot: d ? ic(d) : 0, stijl: 'font-size:27px' })).join('')}</div>`,
   prestaties: () => { const s = +kiesNu('presta', 1); const g = GEHAALD[s] || []; const st = Array.from({ length: 10 }, (_, i) => g[i] || ''); return `<div class="grid" style="grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:18px">${PRESTA.map(([i, n, v], x) => btn('kies:presta:' + x, ring(i, v, n), '', `style="padding:8px 0;border-radius:10px;${x === s ? 'background:var(--sel);box-shadow:inset 0 0 0 2.5px var(--bord)' : ''}"`)).join('')}</div>
       <div class="grid" style="grid-template-columns:repeat(5,1fr)">${st.map((n, i) => tegel(n ? 'toast:' + n : 'nogniet:' + i, n ? [PRESTA[s][0], 'ster', 'medaille', 'vlag', 'prestaties'][i] : 'slot', n || 'Nog niet', { dicht: !n, stijl: `height:172px;${n ? `background:${i ? 'var(--papier)' : 'var(--geel)'};rotate:${[-1, .8, -.6, 1, -.8][i]}deg` : ''}`, dot: i ? 0 : ic('nieuw') })).join('')}</div>`; },
   fotos: () => `<div class="twee" style="grid-template-columns:1fr 210px"><div class="grid" style="grid-template-columns:repeat(3,1fr);align-content:start">${['water', 'kermis', 'duif', 'vismarkt', 'ring', 'voet'].map((b, i) => btn('toast:Foto groot', foto(b), 't slot', `style="rotate:${[-1, .7, -.5, .8, -.7, .5][i]}deg" aria-label="Foto ${i + 1}"`)).join('')}</div>${tegel('toast:Fotomodus open', 'fotos', 'Maak een foto', { stijl: 'height:200px;font-size:24px;background:var(--geel);box-shadow:4px 4px 0 var(--inkt)' })}</div>`,
@@ -241,7 +241,7 @@ function hud() {
   return `<img class="bg" src="img/${c.bg}.jpg" alt=""><div class="hud">${uit.join('')}</div>`;
 }
 const WIEL = [['kaart', 'Kaart'], ['muziek', 'Radio'], ['kleding', 'Andere kleren'], ['hand', 'Groeten'], ['mes', 'Slaan'], ['camera', 'Filmcamera'], ['route', 'Routepunt'], ['telefoon', 'Telefoon']];
-const vak = (x) => (+x === 0 && UIT.snel?.()) || WIEL[x]; // bovenaan staat wat je hebt vastgezet; de kaart heeft al een eigen knop
+const vak = (x) => (+x === 0 && UIT.zaakNu?.()) || WIEL[x]; // bovenaan staat het bedrijf dat je het laatst opende; de kaart heeft al een eigen knop
 const wiel = () => `<div class="wiel" role="dialog" aria-label="Wiel">${WIEL.map((_, x) => { const [i, n] = vak(x), h = x / WIEL.length * 2 * Math.PI - Math.PI / 2; return btn('wielkies:' + x, ic(i), S.wiel === x ? 'op nu' : '', `aria-label="${n}" style="left:${640 + 220 * Math.cos(h)}px;top:${360 + 220 * Math.sin(h)}px"`); }).join('')}<div class="hart">${vak(S.wiel)[1]}</div></div>`;
 
 /* ---------- Tekenen, handelen, navigeren ---------- */
@@ -252,11 +252,29 @@ const NU = { titel: 'nu-hoofdmenu', nu: 'nu-overzicht', activiteiten: 'nu-activi
 const oudBeeld = () => S.scherm === 'titel' ? (S.vel ? '' : NU.titel) : S.scherm === 'pauze' ? NU[subNu() || S.tab] || '' : SCENES[S.scene].nu || '';
 // de knop die je had is weg (weggehaald, dichtgeklapt): ga verder op de knop die er het dichtst bij ligt
 const naast = (a) => { let best = null, bs = 1e9; for (const el of stage.querySelectorAll('.f')) { if (el.closest('[inert]') || el.getAttribute('aria-disabled') === 'true') continue; const b = el.getBoundingClientRect(), d = b.width ? Math.hypot(a.left - b.left, a.top - b.top) : 1e9; if (d < bs) { bs = d; best = el; } } return best; };
+// Bijwerken in plaats van opnieuw opbouwen: wat gelijk is blijft staan, zodat een klik alleen het deel ververst dat verandert en geen animatie opnieuw begint.
+// Zelfde element = zelfde soort, zelfde knop (data-a), zelfde blad (data-blad) en zelfde eerste stijlnaam. Een ander blad is dus een nieuw element en mag kort inschuiven.
+const soort = (n) => n.nodeType !== 1 ? n.nodeName : [n.nodeName, n.dataset?.a, n.dataset?.blad, (n.getAttribute('class') || '').split(' ')[0]].join('|');
+function werkBij(oud, nieuw) {
+  let o = oud.firstChild; const over = (x) => { while (x?.classList?.contains('melding')) x = x.nextSibling; return x; }; // een melding loopt gewoon door
+  for (const n of [...nieuw.childNodes]) {
+    o = over(o); let g = o; const s = soort(n); while (g && (soort(g) !== s || g.classList?.contains('melding'))) g = g.nextSibling;
+    if (!g) { oud.insertBefore(n, o); continue; }
+    while (o !== g) { const w = o; o = over(o.nextSibling); w.remove(); }
+    o = g.nextSibling; if (g.isEqualNode(n)) continue;
+    if (g.nodeType !== 1) g.nodeValue = n.nodeValue;
+    else if (g.namespaceURI !== stage.namespaceURI) g.replaceWith(n); // iconen en tekeningen in een keer
+    else { for (const { name } of [...g.attributes]) if (!n.hasAttribute(name)) g.removeAttribute(name); for (const { name, value } of n.attributes) if (g.getAttribute(name) !== value) g.setAttribute(name, value); werkBij(g, n); }
+  }
+  while ((o = over(o))) { const w = o; o = o.nextSibling; w.remove(); }
+}
+let getekend = '';
 function teken(focus) {
   const had = focus ? '' : document.activeElement && stage.contains(document.activeElement) ? document.activeElement.dataset.a : '';
-  const m = stage.querySelector('.melding'), waar = had && document.activeElement.getBoundingClientRect();
-  stage.innerHTML = SCHERMEN[S.scherm]() + (S.vraag ? vraagBlad() : '');
-  if (m) stage.append(m);
+  const waar = had && document.activeElement.getBoundingClientRect(), vers = document.createElement('template');
+  vers.innerHTML = SCHERMEN[S.scherm]() + (S.vraag ? vraagBlad() : '');
+  if (getekend !== S.scherm) for (const x of [...stage.children]) if (!x.matches('.melding')) x.remove(); // een ander soort scherm begint leeg
+  getekend = S.scherm; werkBij(stage, document.importNode(vers.content, true));
   if (S.vraag) for (const x of stage.children) if (!x.matches('.vraagdoek, .melding')) x.inert = true; // de rest van het scherm wacht op het antwoord
   if (S.oud && oudBeeld()) stage.insertAdjacentHTML('beforeend', `<div class="oud"><img src="img/${oudBeeld()}.jpg" alt="Het scherm zoals het nu is"><b class="p">Zoals het nu is</b></div>`); else S.oud = false;
   stage.classList.toggle('rustig', !!S.set['toegangRustig drukwerk']); stage.classList.toggle('stil', !!S.set['toegangMinder beweging']);
@@ -266,12 +284,12 @@ function teken(focus) {
 }
 let mt = 0;
 function melding(t, i = 'vinkje') { stage.querySelector('.melding')?.remove(); stage.insertAdjacentHTML('beforeend', `<div class="p melding" role="status">${ic(i)}<span></span></div>`); stage.querySelector('.melding span').textContent = t; clearTimeout(mt); mt = setTimeout(() => stage.querySelector('.melding')?.remove(), 1800); }
-const kiesTab = (t) => { S.snel = null; S.viaVast = false; if (t === 'vast') return UIT.openVast(); S.diep = ''; S.tab = t; };
-const naarTab = (d) => { const l = tabs(), nu = UIT.via?.() ? 'vast' : S.tab, i = l.findIndex(([t]) => t === nu); kiesTab(l[(i + d + l.length) % l.length][0]); teken(true); };
-const naarSub = (d) => { if (UIT.via?.()) return; S.snel = null; S.diep = ''; const l = SUBS[S.tab]; if (!l) return; const i = l.findIndex(([t]) => t === subNu()); S.sub[S.tab] = l[(i + d + l.length) % l.length][0]; teken(true); };
+const kiesTab = (t) => { S.diep = ''; S.tab = t; };
+const naarTab = (d) => { const l = TABS, i = l.findIndex(([t]) => t === S.tab); kiesTab(l[(i + d + l.length) % l.length][0]); teken(true); };
+const naarSub = (d) => { S.diep = ''; const l = subs(); if (!l) return; const i = l.findIndex(([t]) => t === subNu()); S.sub[S.tab] = l[(i + d + l.length) % l.length][0]; teken(true); };
 const DOE = {
   verder() { S.scherm = 'spel'; S.vel = ''; vorige = {}; teken(true); tijdelijk('plek'); },
-  vel(v) { S.vel = v || ''; teken(true); }, tab(t) { kiesTab(t); teken(); }, sub(t) { S.snel = null; S.viaVast = false; S.diep = ''; S.sub[S.tab] = t; teken(); }, diep(d) { S.snel = null; S.diep = d; teken(true); }, vraag(v) { S.vraag = v; teken(true); }, vraagnee() { S.vraag = ''; teken(true); }, vraagja() { const v = S.vraag; S.vraag = ''; if (v === 'sessie') { S.sessie = false; teken(true); melding('Je speelt weer alleen', 'solo'); } else { S.scherm = 'titel'; S.vel = ''; teken(true); if (v === 'stoppen') melding('Opgeslagen. Tot morgen!', 'aan_uit'); } },
+  vel(v) { S.vel = v || ''; teken(true); }, tab(t) { kiesTab(t); teken(); }, sub(t) { S.diep = ''; S.sub[S.tab] = t; teken(); }, diep(d) { S.diep = d; teken(true); }, vraag(v) { S.vraag = v; teken(true); }, vraagnee() { S.vraag = ''; teken(true); }, vraagja() { const v = S.vraag; S.vraag = ''; if (v === 'sessie') { S.sessie = false; teken(true); melding('Je speelt weer alleen', 'solo'); } else { S.scherm = 'titel'; S.vel = ''; teken(true); if (v === 'stoppen') melding('Opgeslagen. Tot morgen!', 'aan_uit'); } },
   kies(k, v) { S.kies[k] = v; teken(); }, activiteit(i) { S.tab = 'doen'; S.sub.doen = 'activiteiten'; S.kies.act = i; S.kies.soort = 'alles'; teken(true); },
   instellingen() { S.scherm = 'pauze'; S.tab = 'systeem'; S.sub.systeem = 'instellingen'; S.vanTitel = true; teken(true); },
   kaartdoel() { S.tab = 'kaart'; S.kies.plek = 'doel'; teken(true); },
@@ -291,8 +309,7 @@ function terug() {
   if (UIT.terug?.()) return;
   if (S.wiel >= 0) { S.wiel = -1; return teken(); }
   if (S.scherm === 'titel') { if (S.vel) DOE.vel(''); return; }
-  if (S.scherm === 'spel') { S.scherm = 'pauze'; S.tab = 'nu'; S.diep = ''; S.viaVast = false; S.vanTitel = false; return teken(true); }
-  if (S.snel || (UIT.via?.() && S.diep)) { S.snel = null; S.diep = ''; return DOE.verder(); } // uit het wiel geopend: meteen terug het spel in
+  if (S.scherm === 'spel') { S.scherm = 'pauze'; S.tab = 'nu'; S.diep = ''; S.vanTitel = false; return teken(true); }
   if (S.diep) { S.diep = ''; return teken(true); }
   if (S.vanTitel) { S.vanTitel = false; return DOE.naartitel(); }
   DOE.verder();
@@ -355,7 +372,7 @@ function padKnop(i) {
   if (S.scherm === 'spel' && i === 4) return toets('Tab');
   if (spel && i === 8) return toets('m');
   if (kaart && (i === 6 || i === 7)) return DOE.zoom(i === 6 ? 1 : -1);
-  if (i === 2) return kaart ? UIT.speld?.() : toets('p');
+  if (i === 2) return kaart ? UIT.speld?.() : undefined;
   if (PADK[i]) toets(PADK[i]);
 }
 function padlus() {
@@ -389,7 +406,7 @@ function buiten() {
 }
 bar?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-b]'); if (!b) return; const [n, v] = b.dataset.b.split(':');
-  if (n === 's') { S.scherm = v; S.vel = ''; S.oud = false; S.wiel = -1; S.vanTitel = false; vorige = {}; teken(); } else if (n === 'c') { S.scene = v; S.oud = false; for (const k in H) delete H[k]; vorige = {}; teken(); } else if (n === 'l') DOE.laad(v); else if (n === 'g') GEBEUR[v][2]();
+  if (n === 's') { S.scherm = v; S.vel = ''; S.oud = false; S.wiel = -1; S.vanTitel = false; vorige = {}; teken(); } else if (n === 'c') { S.scene = v; S.oud = false; for (const k in H) delete H[k]; vorige = {}; teken(); } else if (n === 'l') DOE.laad(v); else if (n === 'g') GEBEUR[v][2](); else if (n === 'eigenclub') { S.club = v === 'ja'; teken(); }
   else if (n === 'h') { S.stand = v; S.set['interfaceHUD'] = ['slim', 'alles', 'minimaal'].indexOf(v); teken(); } else if (n === 'a') { S.apparaat = v; teken(); } else if (n === 'oud') { S.oud = !S.oud; teken(); }
   else if (n === 'r') { S.set['toegangRustig drukwerk'] = !S.set['toegangRustig drukwerk']; teken(); } else if (n === 'm') { S.set['toegangMinder beweging'] = !S.set['toegangMinder beweging']; teken(); }
   else if (n === 'vol') { const p = doos.requestFullscreen?.(); p?.catch?.(() => melding('Volledig scherm kan hier niet', 'info')); }
@@ -397,5 +414,5 @@ bar?.addEventListener('click', (e) => {
 const maat = () => { const r = doos.getBoundingClientRect(); const s = Math.min(r.width / 1280, r.height / 720); stage.style.transform = `translate(${(r.width - 1280 * s) / 2}px,${(r.height - 720 * s) / 2}px) scale(${s})`; };
 const ro = new ResizeObserver(maat); ro.observe(doos); maat();
 for (const b of document.querySelectorAll('[data-toon]')) b.addEventListener('click', () => { const [s, a, c] = b.dataset.toon.split(':'); S.scherm = s; S.vel = ''; S.oud = false; if (s === 'spel') { S.scene = a; for (const k in H) delete H[k]; } if (s === 'pauze') { S.tab = a; if (c) S.sub[a] = c; } teken(true); doos.scrollIntoView({ block: 'center', behavior: S.set['toegangMinder beweging'] ? 'auto' : 'smooth' }); });
-window.PROEF = { ACTIV, ring, toets, metPad, S, H, UIT, teken, doe, TABS, SUBS, SCENES, INSTEL, PAGINA, DIEP, SCHERMEN, DOE, ic, btn, tegel, knop, pips, hart, foto, cap, hint, keuzes, kiesNu, regel, medailles, vorm, SPELERS, MENSEN, melding, euro, bk, kop, zicht, stage, actief, get geld() { return geld; }, set geld(v) { geld = v; } }; // voor uitbreiding.js en de controles
+window.PROEF = { subNu, ACTIV, ring, toets, metPad, S, H, UIT, teken, doe, TABS, SUBS, SCENES, INSTEL, PAGINA, DIEP, SCHERMEN, DOE, ic, btn, tegel, knop, pips, hart, foto, cap, hint, keuzes, kiesNu, regel, medailles, vorm, SPELERS, MENSEN, melding, euro, bk, kop, zicht, stage, actief, get geld() { return geld; }, set geld(v) { geld = v; } }; // voor uitbreiding.js en de controles
 }

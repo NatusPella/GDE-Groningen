@@ -11,25 +11,26 @@ export async function alleStanden(c) {
   for (const s of scenes) standen.push(['hud-' + s, `S.scherm='spel';S.scene='${s}'`]);
   standen.push(['hud-alles', `S.scherm='spel';S.scene='rijden';S.stand='alles'`], ['hud-wiel', `S.stand='slim';S.scene='lopen';S.wiel=0`], ['hud-berichten', `S.wiel=-1;S.scene='gezocht';for(const k of ['tel','radio','geld'])PROEF.H[k]=Date.now()+9e4`]);
   const { diep, laad } = await c.evalJs(`({diep:PROEF.UIT.meting.DIEP,laad:PROEF.UIT.meting.LAAD})`);
-  const thuisbij = { visboek: 'doen', bericht: 'doen', spellen: 'systeem', controller: 'systeem', aanraken: 'systeem', oefenen: 'systeem', nieuws: 'systeem', rol: 'systeem', klembord: 'systeem', melden: 'systeem', uitnodigen: 'samen', thuis: 'nu', zoeken: 'nu' };
+  const thuisbij = { visboek: 'doen', bericht: 'doen', spellen: 'systeem', controller: 'systeem', aanraken: 'systeem', oefenen: 'systeem', nieuws: 'systeem', rol: 'systeem', klembord: 'systeem', melden: 'systeem', uitnodigen: 'samen', spelers: 'systeem', thuis: 'nu', zoeken: 'nu' };
   standen.push(['kaart-gekozen', `S.wiel=-1;S.scherm='pauze';PROEF.DOE.kaartdoel()`], ['kaart-lagen', `S.kaart.sel='';S.kaart.open='vervoer'`], ['kaart-dichtbij', `S.kaart.open='zoek'`], ['kaart-stad', `S.kaart.open='';S.kaart.z=2;delete S.kaart.uit.gebied`], ['kaart-grunn', `PROEF.DOE.zoom(1);PROEF.DOE.zoom(1)`]);
   for (const p of ['outfits', 'top', 'hair', 'hat', 'glasses', 'outer', 'bottom', 'shoes', 'back', 'extra']) standen.push(['kleding-' + p, `S.scherm='pauze';S.tab='bezit';S.sub.bezit='kleding';S.plek='${p}'`]);
   standen.push(['kleding-tessa', `S.wie='tessa';S.plek='top';PROEF.DOE.trek('top','jurk.mint')`], ['kleding-winkel', `S.wie='tammo';S.winkel='winkel';S.scherm='winkel';S.plek='outer';PROEF.DOE.trek('outer','regenjas.mosterd');PROEF.DOE.trek('hat','bucket_hat.zand')`], ['kleding-maker', `S.winkel='maker';S.plek='lijf'`], ['kleding-maker-outfits', `S.plek='outfits'`], ['kleding-tessa-outfits', `S.winkel='winkel';S.scherm='pauze';S.wie='tessa';PROEF.DOE.vast(2)`]);
-  for (const d of diep) standen.push(['diep-' + d, `S.scherm='pauze';S.tab='${thuisbij[d] || 'bezit'}';S.sub.bezit='land';S.sub.doen='mensen';S.sub.systeem='over';S.diep='${d}'`]);
+  for (const d of diep) standen.push(['diep-' + d, `S.scherm='pauze';S.tab='${thuisbij[d] || 'bezit'}';S.sub.doen='mensen';S.sub.systeem='over';S.diep='${d}'`]);
   const winkels = await c.evalJs('PROEF.UIT.meting.WINKEL');
-  for (const t of ['percelen', 'team', 'machines', 'erf', 'kas']) standen.push(['diep-boer-' + t, `S.scherm='pauze';S.tab='bezit';S.diep='boerderij';S.kies.boer='${t}'`]);
+  for (const t of ['percelen', 'team', 'machines', 'erf', 'kas']) standen.push(['diep-boer-' + t, `S.scherm='pauze';S.tab='bedrijven';S.sub.bedrijven='boerderij';S.diep='';S.kies.boer='${t}'`]);
   standen.push(['diep-boer-koop', `S.kies.boer='percelen';S.kies.perceel=6`], ['diep-boer-leeg', `S.kies.perceel=4`], ['diep-boer-velden', `S.kies.perceel=0;S.kies.boer='velden'`]);
-  for (const t of ['stand', 'tenue']) standen.push(['diep-club-' + t, `S.scherm='pauze';S.tab='bezit';S.diep='spelers';S.kies.club='${t}'`]);
+  for (const t of ['stand', 'training']) standen.push(['diep-voetbal-' + t, `S.scherm='pauze';S.tab='doen';S.sub.doen='spelers';S.diep='';S.kies.club='${t}'`]);
+  for (const t of ['deel', 'stadion', 'kopen', 'tenue']) standen.push(['diep-club-' + t, `S.club=true;S.scherm='pauze';S.tab='bedrijven';S.sub.bedrijven='club';S.diep='';S.kies.eigenclub='${t}'`]);
+  standen.push(['diep-club-bieden', `S.kies.eigenclub='deel';S.kies.deel=3`], ['diep-club-geen', `S.club=false;S.sub.bedrijven='bord';S.kies.koopsoort='alles';S.kies.koop=4`], ['diep-club-weer', `S.club=true;S.kies.koop=0;delete S.kies.deel;S.kies.eigenclub='deel'`]);
   for (const w of winkels) standen.push(['winkel-' + w, `S.wie='tammo';PROEF.DOE.winkelin('${w}')`]);
   for (const f of ['stripe', 'rimStyle', 'spoiler', 'glow', 'motor']) standen.push(['winkel-tuning-' + f, `PROEF.DOE.winkelin('tuning');PROEF.DOE.tunevoor(0);S.auto.glow='cyaan';S.motor.turbo=true;PROEF.DOE.tc('${f}')`]);
   standen.push(['winkel-mand', `PROEF.DOE.winkelin('snack');PROEF.DOE.mand('snack','eierbal','1');PROEF.DOE.mand('snack','patat','1')`]);
   for (const l of laad) standen.push(['laden-' + l, `S.diep='';S.scherm='laden';S.laad='${l}';PROEF.UIT.meting.zetLaad(.55)`]);
   standen.push(['vraag', `S.scherm='pauze';S.tab='systeem';S.sub.systeem='opslaan';S.vraag='stoppen'`]);
   standen.push(['pad-kaart', `S.vraag='';S.apparaat='xbox';S.scherm='pauze';S.tab='kaart';S.kaart.z=1;S.kaart.x=0;S.kaart.y=0;S.kaart.sel='';S.kaart.open=''`], ['pad-vraag', `S.apparaat='ps';S.tab='systeem';S.sub.systeem='opslaan';S.vraag='';PROEF.DOE.vraag('stoppen')`]);
-  const dicht = `S.viaVast=false;S.snel=null;S.diep='';S.wiel=-1;S.vraag='';S.scherm='pauze';`;
-  standen.push(['snel-vast', `S.apparaat='toets';${dicht}S.tab='bezit';S.sub.bezit='land';S.vast='';PROEF.DOE.diep('spelers');PROEF.DOE.zetvast()`], ['snel-land', `S.diep=''`], ['snel-tab', `PROEF.DOE.tab('vast')`], ['snel-nu', `PROEF.DOE.tab('nu')`], ['snel-wiel', `S.scherm='spel';S.scene='lopen';S.wiel=0`], ['snel-niets', `${dicht}S.vast='';S.tab='nu'`]);
-  for (const k of ['bezit/land/boerderij', 'bezit/kleding', 'bezit/garage', 'doen/dagboek', 'doen/activiteiten', 'voortgang/prestaties', 'systeem/instellingen']) standen.push(['snel-' + k.split('/').pop(), `${dicht}S.vast='${k}';PROEF.DOE.tab('vast')`]);
-  standen.push(['snel-tip', `${dicht}S.vast='bezit/land/boerderij';S.scherm='spel';S.scene='lopen';for(const k in PROEF.H)delete PROEF.H[k];S.tip='boerderij';PROEF.H.tip=Date.now()+9e4`], ['snel-tip-club', `S.scene='boer';S.tip='spelers'`], ['snel-erf', `S.scene='boer';delete PROEF.H.tip;PROEF.teken();PROEF.toets('Escape')`], ['snel-trekker', `S.scherm='spel';S.scene='trekker';PROEF.teken();PROEF.toets('Escape')`], ['snel-veld', `S.scherm='spel';S.scene='voetbal';PROEF.teken();PROEF.toets('Escape')`], ['snel-verhaal', `S.scherm='spel';S.scene='opdracht';PROEF.teken();PROEF.toets('Escape')`]);
+  const dicht = `S.apparaat='toets';S.diep='';S.wiel=-1;S.vraag='';S.scherm='pauze';`;
+  standen.push(['snel-wiel', `${dicht}S.sub.bedrijven='burger';S.scherm='spel';S.scene='lopen';S.wiel=0`]);
+  standen.push(['snel-tip', `${dicht}S.scherm='spel';S.scene='lopen';for(const k in PROEF.H)delete PROEF.H[k];S.tip='boerderij';PROEF.H.tip=Date.now()+9e4`], ['snel-tip-club', `S.scene='boer';S.tip='spelers'`], ['snel-erf', `S.scene='boer';delete PROEF.H.tip;PROEF.teken();PROEF.toets('Escape')`], ['snel-trekker', `S.scherm='spel';S.scene='trekker';PROEF.teken();PROEF.toets('Escape')`], ['snel-veld', `S.scherm='spel';S.scene='voetbal';PROEF.teken();PROEF.toets('Escape')`], ['snel-verhaal', `S.scherm='spel';S.scene='opdracht';PROEF.teken();PROEF.toets('Escape')`]);
   return standen;
 }
 // een vrije poort voor de eigen Chrome, zodat controles naast elkaar kunnen draaien

@@ -11,7 +11,7 @@ De zeefdruk blijft (ADR 0040). Wat verandert: elke functie krijgt een teken met 
 | Scherm | Woorden nu | Woorden voorstel | Getallen nu | Getallen voorstel |
 |---|---|---|---|---|
 | Hoofdmenu | 41 | 12 | niet geteld | 1 |
-| Overzicht, straks Nu | 179 | 53 | 28 | 5 |
+| Overzicht, straks Nu | 179 | 54 | 28 | 5 |
 | HUD, gezocht | 37 | 3 | niet geteld | 2 |
 
 "Nu" is met de hand geteld op bestaande beelden van versies tot en met 0.70, zonder ondertitels; een deel kan inmiddels rustiger zijn. "Voorstel" is geteld door `controle.mjs`. De beelden tonen niet precies dezelfde spelstand.
@@ -44,8 +44,9 @@ De zeefdruk blijft (ADR 0040). Wat verandert: elke functie krijgt een teken met 
 |---|---|---|
 | Nu | Waar je mee bezig bent (verhaal, boerderij of club), wat er verder loopt, opslaan, naar huis, foto, zit vast | `spel` > `overzicht` |
 | Kaart | Kaart, filters, reiskeuze | `map` |
-| Doen | Verhaal, Mensen, Dagboek, Activiteiten, Loopbanen (met Visboek) | `verhaal`, `todo`, `loopbaan`, `visboek` |
-| Bezit | Spullen, Kleding, Garage, Bedrijf (boerderij met percelen, woningen, bedrijven, snackwagen, Club en voetbal, te koop) | `spullen`, `garage`, `boerderij`, `voetbal` |
+| Doen | Verhaal, Mensen, Dagboek, Activiteiten, Loopbanen (met Visboek), Voetbal | `verhaal`, `todo`, `loopbaan`, `visboek`, `voetbal` |
+| Bezit | Spullen, Kleding, Garage | `spullen`, `garage` |
+| Bedrijven | Boerderij met percelen, Snackwagen, Winkels, Woningen, Club (als je er een deel van hebt), Te koop | `boerderij`, clubbezit |
 | Voortgang | Veroverd, Prestaties, Foto's | `veroverd`, `prestaties`, `fotos` |
 | Samen | Spelers, uitnodigen, code, voorstellen, niet vechten, uit de groep | `spel` > `samen`, `spelers`, `uitnodigen`, `sessie` |
 | Systeem | Opslaan, Instellingen, Besturing, Cheats, Over | `spel` > `acties`, `settings`, `controls`, `streken`, `over` |
@@ -62,11 +63,11 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 - Geld, tijd, buurt, muziek en opslaan verschijnen alleen als ze veranderen. Een korte toets toont alles even.
 - De toets staat bij het ding of de persoon in de wereld.
 
-## Kleding, winkels en bedrijf
+## Kleding, winkels en bedrijven
 
 - **Kledingkast:** per stuk kiezen, met zes standaardoutfits per personage uit `SETS` in `game/js/clothingdata.js` en eigen outfits ernaast. De winkel en Nieuw spel gebruiken hetzelfde blad.
 - **Winkels:** één familie voor alle winkels: naam en geld boven, eigen plaatje en één prijs per ding, bon, één gele knop. Tuning toont elk onderdeel op de auto plus het effect. Weglopen zonder betalen zet alles terug.
-- **Bedrijf:** de boerderij houdt de vijf onderdelen van `boerderijui.js` (velden, team, machines, erf, kasboek) en krijgt Percelen erbij: op de kaart je eigen velden en de grond die te koop is, met één knop naar het veld zelf. Te koop toont al het aanbod op de kaart; woningen, bedrijven, snackwagen en club hebben elk een eigen blad.
+- **Bedrijven:** de boerderij houdt de vijf onderdelen van `boerderijui.js` (velden, team, machines, erf, kasboek) en krijgt Percelen erbij: op de kaart je eigen velden en de grond die te koop is, met één knop naar het veld zelf. Te koop toont al het aanbod op de kaart; woningen, winkels, snackwagen en club hebben elk een eigen blad.
 
 ## Controller
 
@@ -75,15 +76,20 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 - Kaart: rechterstick schuift, LT en RT zoomen, X zet een speld in het midden. HUD: LB is het wiel (de stick wijst aan), View de kaart, A en B stemmen.
 - Bij een vraag blijft de keuze in de vraag. Valt de controller weg, dan opent het menu; in Samen spelen loopt de wereld voor de anderen door.
 
+## Rust bij het klikken
+
+Een klik ververst alleen het deel dat verandert, bijvoorbeeld het paneel rechts. De bovenbalk, de lijst links en de rest blijven staan en geen animatie begint opnieuw. Alleen een ander scherm schuift kort in. In het spel vraagt dat een menu dat bijwerkt in plaats van opnieuw opbouwt.
+
 ## Sneller bij je boerderij of club
 
-Boerderij en voetbal zaten drie stappen diep. Drie dingen lossen dat op:
+Boerderij en voetbal zaten drie stappen diep, onder Bezit. Drie dingen lossen dat op:
 
 - **Nu beweegt mee.** Nu volgt wat je het laatst deed, niet waar je staat. Een boer ziet overal zijn velden (rijp eerst, dan dichtbij) en de markt; een voetballer de volgende wedstrijd, de ranglijst en de ploeg; in het verhaal zie je je missie. Er is geen modus om te kiezen en alleen kijken in het menu verandert niets. Onder Ook bezig staat de rest, één stap weg. Uitgezet toont Nu altijd het verhaal.
-- **Eigen tab.** Met de punaise (P, of X op de controller) krijgt elk menuscherm een eigen tab achter Systeem; vanaf Nu is dat één keer Q of LB. Er past er één; een nieuwe vervangt de oude. Hetzelfde scherm staat bovenaan het wiel (Kaart had daar al een eigen toets). Het is een extraatje: niemand hoort het nodig te hebben, dus er staat niets vast tot je het zelf doet.
+- **Bedrijven is een eigen tab.** Links staat elk bedrijf, zonder tussenscherm. De tab onthoudt waar je was; datzelfde bedrijf staat bovenaan het wiel (Kaart had daar al een eigen toets). Een zelf te kiezen, vastgezette tab is geprobeerd en vervallen: een vaste plek vindt iedereen.
+- **Voetbal is gesplitst.** Spelen staat onder Doen: elftal, training en stand. De club bezitten staat onder Bedrijven: je deel, het stadion, spelers kopen en het tenue met de sponsor. Club verschijnt pas als je een deel hebt; het eerste deel koop je bij Te koop. Delen en tribunes volgen `voetbalclub_bezit.js`: bouwen mag vanaf iets meer dan de helft.
 - **Melding met een toets.** Is er iets te doen (bieten rijp, aftrap), dan brengt pijl omhoog je naar het juiste blad. Dat is dezelfde toets als de telefoon; een berichtje gaat voor.
 
-Vanuit het wiel of de melding gaat terug meteen het spel weer in. Samen spelen: Nu, vastzetten en de uitzetter zijn van iedere speler zelf en veranderen niets voor de groep; ze horen bij de eigen instellingen.
+Vanuit het wiel of de melding gaat terug meteen het spel weer in. Samen spelen: Nu en de uitzetter zijn van iedere speler zelf en veranderen niets voor de groep; ze horen bij de eigen instellingen.
 
 ## Kaart, minimap en laadschermen
 
