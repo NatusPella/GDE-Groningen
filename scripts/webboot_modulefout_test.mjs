@@ -8,7 +8,7 @@ const html = readFileSync(new URL('../game/index.html', import.meta.url), 'utf8'
 const i = html.indexOf('window.__gdeModuleFout');
 const start = html.lastIndexOf('<script>', i), eind = html.indexOf('</script>', i);
 const code = html.slice(start + 8, eind);
-ok(/onerror="window\.__gdeModuleFout\(\)"/.test(html) && /<script type="module" src="js\/main\.js"/.test(html), 'de moduletag meldt een mislukte graaf');
+ok(/<script type="module" src="js\/main\.js"><\/script>/.test(html), 'de moduletag staat er zonder inline handler (CSP, #1602)');
 ok(html.indexOf(code) < html.indexOf('<script type="module" src="js/main.js"'), 'de wachter staat vóór de modules');
 
 function maak() {
@@ -18,9 +18,18 @@ function maak() {
   const document = { querySelector: (s) => (s === '#loading .ld-status' ? st : s === '#loading .bt-load' ? box : null), getElementById: (id) => box.kinderen.find((k) => k.id === id) || null, createElement: () => ({ focus() {} }) };
   const timers = [];
   const win = { __gdeBoot: false };
-  const ctx = vm.createContext({ window: win, document, location: { reload() { ctx.herlaad = true; } }, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: (t) => { if (timers[t - 1]) timers[t - 1].f = null; } });
+  const luisteraars = [];
+  const ctx = vm.createContext({ addEventListener: (naam, fn, vang) => luisteraars.push({ naam, fn, vang }), window: win, document, location: { reload() { ctx.herlaad = true; } }, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: (t) => { if (timers[t - 1]) timers[t - 1].f = null; } });
   vm.runInContext(code, ctx);
-  return { st, box, win, timers, ctx };
+  return { st, box, win, timers, ctx, luisteraars };
+}
+{ const c = maak();
+  const l = c.luisteraars.find((x) => x.naam === 'error');
+  ok(!!l && l.vang === true, 'een error-luisteraar in de vangfase (een mislukte lading bubbelt niet)');
+  l.fn({ target: { tagName: 'IMG', src: 'js/main.js' } }); l.fn({ target: { tagName: 'SCRIPT', src: 'https://x.test/anders.js' } }); l.fn({ target: c.win });
+  ok(c.box.kinderen.length === 0, 'andere fouten doen niets');
+  l.fn({ target: { tagName: 'SCRIPT', src: 'https://x.test/js/main.js' } });
+  ok(c.box.kinderen.length === 1, 'een mislukte main.js geeft de foutregel');
 }
 { const c = maak();
   c.win.__gdeModuleFout();
