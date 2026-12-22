@@ -540,7 +540,14 @@ export function wearContext(rig, look, face) {
   };
   // de punten van het oppervlak van delen van het lijf (voor kledingvolume.js, dat zelf doorsneden neemt): de hoekpunten en een raster van hoogstens 3 cm over elke
   // driehoek (de benen van het pack hebben tussen knie en enkel geen hoekpunten); alleen driehoeken waarvan minstens twee hoekpunten vooral aan een van de botten `only` hangen
+  // #1613: de puntenwolk hangt alleen van de delen en de botten af; per rig bewaard (hij werd per kledingstuk opnieuw uit alle driehoeken gerasterd). Alleen lezen.
   const points = (slots, only = null) => {
+    const ck = slots.map((sl) => look.parts[sl]).join('+') + '|' + (only ? only.join('+') : ''), cache = rig.pointCache || (rig.pointCache = new Map());
+    let hit = cache.get(ck);
+    if (!hit) cache.set(ck, hit = rasterPoints(slots, only));
+    return hit;
+  };
+  const rasterPoints = (slots, only) => {
     const keep = only ? new Set(only.map((nm) => bones.findIndex((b) => b.name === nm))) : null, out = [], pos = rig.pos;
     for (const p of vertsOf(slots)) for (let t = p.iStart; t < p.iStart + p.iCount; t += 3) {
       const v = [p.vStart + rig.idx[t], p.vStart + rig.idx[t + 1], p.vStart + rig.idx[t + 2]];
