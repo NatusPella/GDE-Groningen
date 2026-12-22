@@ -15,3 +15,9 @@
 .ib-mvul { display: block; height: 100%; width: 0; background: var(--ds-c-licht-groen); border-right: 3px solid var(--ds-rand); }
 .ib-meter[data-status='ziet je'] .ib-mvul, .ib-meter[data-status='belt'] .ib-mvul, .ib-meter[data-status='gebeld'] .ib-mvul { background: var(--ds-c-licht-rood, #e8a0a0); }
 @media (max-width: 900px), (pointer: coarse) { .ib-meter { bottom: calc(26% + 120px); } }
+
+/* Het liftpaneel van een flat (#1556, liftpaneel.js): klikbaar; de keuze heeft een dikke rand en een vette letter, niet alleen een kleur. */
+#liftpaneel { pointer-events: auto; max-height: 60vh; overflow-y: auto; }
+.ib-verdieping { display: block; width: 100%; margin-top: 4px; padding: 6px 10px; font: inherit; text-align: left; background: var(--ds-bg-2); color: var(--ds-tx); border: 3px solid transparent; border-radius: 6px; cursor: pointer; }
+.ib-verdieping[aria-selected="true"] { border-color: var(--ds-rand); font-weight: 800; }
+.ib-verdieping:disabled { cursor: default; opacity: 0.6; }

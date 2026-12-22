@@ -122,7 +122,7 @@ for (const c of cases.slice(0, 6)) {
   ok(I.insideInterior() && I.insideInterior().sub === 'appartement', 'de speler staat in de portiek bij de lift');
   const N = c.plan.flatFloors;
   for (let f = 1; f < N; f++) {
-    const [r, ms] = press();
+    press(); const [r, ms] = press(); // het liftpaneel openen, dan rijden
     switchMs.push(ms);
     const ls = I.liveInteriorList();
     ok(r && ls.length === 1 && ls[0].flatFloor === f, `met de lift naar verdieping ${f}`, `${r} ${ls.length} ${ls[0] && ls[0].flatFloor}`);

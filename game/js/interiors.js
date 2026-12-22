@@ -61,7 +61,8 @@ import { closedLine } from './interioropening.js'; // openingstijden (eigenaar 1
 import { roomCode } from './multiplayerroom.js'; // Samen spelen: de verdieping en het appartement van de speler (2 bytes in de snapshot)
 import { alwaysOpenReason, markGoalBuilding, setAlwaysOpenSource, setGameShopSource, setAllDoorsSource, homeAlwaysOpenReason } from './interioraccess.js'; // geen missie, bijbaan of winkel van het spel strandt voor een dichte deur
 import { getSettings } from './settings.js';
-import { flatFloorPlan, liftTarget, stairTarget, liftPrompt, stairPrompt, bellLine, apartmentPlan, aptAccess, aptSeed, ACCESS_LINES } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
+import { liftGebruik, liftTik, sluitLiftPaneel, liftKeuze } from './liftpaneel.js'; // #1556: kiezen welke verdieping
+import { flatFloorPlan, stairTarget, stairPrompt, bellLine, apartmentPlan, aptAccess, aptSeed, ACCESS_LINES } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
 import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
@@ -631,6 +632,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   if (!ls.flatFloor) refreshDoorCue(w, ls, dd, inside, st.open);
   const cueMs = performance.now() - cueT0;
   if (!ls.flatFloor) try { inbraakTik(w, ls, dt, { onFoot, dd, inside, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi }); } catch (e) { console.error('inbreken', e); } // #1401
+  if (S.inside === ls && (ls.plan.flatFloors || 1) > 1) liftTik(w, ls.b, hoofdspeler(w));
   if (ls.flatFloor && S.inside === ls) try { flatInbraak(w, ls, dt, onFoot); } catch (e) { console.error('inbreken', e); } // #1401: ook bij de buren in een flat
   if (cueMs >= 25) hitchlog.note('interieur: deurmarkering', cueMs); // #1534
   // a closed door says so, once per approach
@@ -872,7 +874,10 @@ function flatInbraak(w, ls, dt, onFoot) {
 // de tekst bij de lift, de trap en de bel van een flat (null: de gewone tekst van PROMPT)
 function flatPrompt(hit) {
   const { ls, s } = hit, floors = ls.plan.flatFloors || 1;
-  if (s.id === 'lift' && floors > 1) return liftPrompt(ls.flatFloor || 0, floors);
+  if (s.id === 'lift' && floors > 1) {
+    const k = liftKeuze();
+    return k == null ? { label: 'Lift', sub: 'Kies een verdieping' } : { label: 'Rijden', sub: `Naar ${floorLabel(k, floors).toLowerCase()}. R: andere verdieping` };
+  }
   if (s.id === 'trap' && floors > 1) return stairPrompt(ls.flatFloor || 0, floors);
   if (s.id === 'trapop' && floors > 1) return { label: 'Trap op', sub: `Naar de ${Math.min(floors - 1, (ls.flatFloor || 0) + 1)}e verdieping` };
   if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: `${s.number}, fam. ${s.name}` } : { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}. F: slot openmaken` };
@@ -886,10 +891,17 @@ function useSpot(w, hit) {
   const { ls, s } = hit, plan = ls.plan, seed = plan.seed;
   const n = Math.floor(S.time);
   switch (s.id) {
-    case 'lift': case 'trap': { // #1556: de lift een verdieping hoger (vanaf de bovenste naar beneden), de trap een lager
+    case 'lift': { // #1556: het liftpaneel: eerst openen, dan naar de gekozen verdieping
+      const floors = plan.flatFloors || 1;
+      if (floors < 2) return false;
+      const to = liftGebruik(ls.b, ls.flatFloor || 0, floors, hit.x, hit.y);
+      if (to == null) return true;
+      return switchFlatFloor(w, ls, to, 'lift');
+    }
+    case 'trap': { // #1556: de trap een verdieping lager
       const floor = ls.flatFloor || 0, floors = plan.flatFloors || 1;
       if (floors < 2) return false;
-      return switchFlatFloor(w, ls, s.id === 'lift' ? liftTarget(floor, floors) : stairTarget(floor), s.id);
+      return switchFlatFloor(w, ls, stairTarget(floor), s.id);
     }
     case 'trapop': { // 19-12: de trap ook omhoog (alle verdiepingen onderling bereikbaar met trap en lift)
       const floor = ls.flatFloor || 0, floors = plan.flatFloors || 1;
