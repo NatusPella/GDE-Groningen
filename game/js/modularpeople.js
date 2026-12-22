@@ -23,6 +23,7 @@ import { clusterMesh, dominantBones, blockFigure } from './personlod.js';
 import { handUpperAction, handUpperEnd } from './handprops.js';
 import { variantOf } from './propgrips.js';
 import { dsWereld } from './worldpalette.js'; // kleding door het wereldpalet; huid en haar niet (golf10)
+import { SHELL_STYLES, shellCounts, shellGeometry } from './hairshells.js';
 
 const rigs = new Map();               // 'man' | 'vrouw' -> gedecodeerde rig
 const loading = new Map();
@@ -250,11 +251,14 @@ function colorFor(rig, part, palIdx, look, out) {
     return out.copy(_base.setHex(look.skin)).multiplyScalar(Math.min(1.2, k));
   }
   // #1611 B2: kaal en kortgeknipt delen het hoofd met andere korte kapsels; de haarverf maakt ze toch anders: kaal krijgt de huidkleur, kortgeknipt een stoppellaag
-  if (/hair/i.test(m) && !/eyebrow|moustache|beard/i.test(m) && (look.hairStyle === 'bald' || look.hairStyle === 'buzz')) {
+  // drie hoofden hebben hun haar niet als 'Hair' in het pack (#1611): zonder deze regel pakt de haarverf ze niet
+  const packHair = (part.id === 'Formad_Head' && m === 'Red') || (part.id === 'Worker_Head' && m === 'DarkBrown') || (part.id === 'Punk_Head' && look.hairStyle === 'mohawk' && /^(red|pink)/i.test(m));
+  const isHair = packHair || /hair/i.test(m);
+  if (isHair && !/eyebrow|moustache|beard/i.test(m) && (look.hairStyle === 'bald' || look.hairStyle === 'buzz')) {
     out.copy(_base.setHex(look.hair));
     return look.hairStyle === 'bald' ? out.copy(_base.setHex(look.skin)) : out.lerp(_base.setHex(look.skin), 0.45);
   }
-  if (/hair|eyebrow|moustache|beard/i.test(m)) return out.copy(_base.setHex(look.hair)).multiplyScalar(/eyebrow/i.test(m) ? 0.8 : 1);
+  if (isHair || /eyebrow|moustache|beard/i.test(m)) return out.copy(_base.setHex(look.hair)).multiplyScalar(/eyebrow/i.test(m) ? 0.8 : 1);
   if (part.main === m && part.slot === 'romp' && look.shirt != null) return out.copy(_base.setHex(dsWereld(look.shirt)));
   if (part.main === m && part.slot === 'benen') return out.copy(_base.setHex(dsWereld(look.pants)));
   if (part.main === m && part.slot === 'voeten' && look.shoes != null) return out.copy(_base.setHex(dsWereld(look.shoes)));   // de schoenen van de kleding (eerst bleven ze het rood of paars van het pack)
@@ -711,7 +715,7 @@ const gripOf = (rig, lod, grip) => (lod === 0 && rig.grip && grip ? (grip === 'L
 function geoCached(rig, look, lod, grip) { return !!rig.geoCache.get(geoKey(look, lod, gripOf(rig, lod, grip))); }
 function geoKey(look, lod, grip) {
   const wearIds = wearIdsFor(look, lod);
-  return `${lod}${grip ? 'g' + (grip === true ? '' : grip) : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.hairStyle === 'bald' || look.hairStyle === 'buzz' ? look.hairStyle : ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
+  return `${lod}${grip ? 'g' + (grip === true ? '' : grip) : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.hairStyle === 'bald' || look.hairStyle === 'buzz' || look.hairStyle === 'mohawk' || SHELL_STYLES[look.hairStyle] ? look.hairStyle : ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
 }
 // Niveau 3 (80 tot 200 m): een blokfiguur van 68 driehoeken in de kleuren van de figuur, aan dezelfde botten (personlod.js blockFigure), gebouwd uit het grove niveau 2.
 function blockGeometry(rig, look, key) {
@@ -745,8 +749,9 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   const wear = wearIds && face ? fitWear(wearIds.map((id) => wearFor(rig, look, face, id, lod)).filter(Boolean), WEAR_TRIS[Math.min(lod, 2)], lod === 0) : [];
   const capOn = !!(face && look.cap) && !look.capVolume && !wear.some((w) => w.id === 'politiepet');
   const tails = face && look.tail && look.tail !== 'long' ? (look.tail === 'pigtails' ? 2 : 1) : 0, longOn = !!(face && look.tail === 'long');   // staart, vlecht, staartjes of knot (haar dat het pack niet heeft, #1351)
+  const shells = face ? shellCounts(look.hairStyle, capOn || !!look.cap) : { v: 0, i: 0 };   // krullen, bob, pony en dergelijke (hairshells.js)
   const moodOn = !!(face && lod < 1);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)
-  const FV = (face ? 12 : 0) + (moodOn ? MOOD_V + (look.warm ? WARM_V : 0) : 0) + (capOn ? CAP_V : 0) + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I + (look.warm ? WARM_I : 0) : 0) + (capOn ? CAP_I : 0) + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
+  const FV = (face ? 12 : 0) + (moodOn ? MOOD_V + (look.warm ? WARM_V : 0) : 0) + (capOn ? CAP_V : 0) + shells.v + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I + (look.warm ? WARM_I : 0) : 0) + (capOn ? CAP_I : 0) + shells.i + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
   const nV = parts.reduce((s, p) => s + p.vCount, 0) + FV, nI = parts.reduce((s, p) => s + p.vidx.length, 0) + FI;
   const P = new Float32Array(nV * 3), C = new Float32Array(nV * 3), SI = new Uint8Array(nV * 4), SW = new Uint8Array(nV * 4);
   const I = nV < 65536 ? new Uint16Array(nI) : new Uint32Array(nI);
@@ -803,6 +808,11 @@ function geometryFor(rig, look, lod = 0, grip = false) {
     if (capOn) {
       _base.setHex(look.capColor ?? 0x2b2f36);
       const res = capGeometry(face, look.cap, P, C, SI, SW, I, v0, i0, [_base.r, _base.g, _base.b], rig.man.bones.findIndex((b) => b.name === 'Head'));
+      v0 = res.v; i0 = res.i;
+    }
+    if (shells.v) {
+      _base.setHex(look.hair ?? 0x3b2a1e);
+      const res = shellGeometry(look.hairStyle, capOn || !!look.cap, capFrame(face, look.cap || 'none'), P, C, SI, SW, I, v0, i0, [_base.r, _base.g, _base.b], rig.man.bones.findIndex((b) => b.name === 'Head'));
       v0 = res.v; i0 = res.i;
     }
     if (tails || longOn) {

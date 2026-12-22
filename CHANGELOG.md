@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Kapsels: krullen, volle krullen, bob, pony, opgekamd, kort en pittig en undercut zien er nu elk anders uit, en de haarverf werkt op alle hoofden (#1611).
+- Witte en ecru gympen hebben een grijze zool, zodat het geen lichte klompen meer zijn (#1611).
 - Minder haperingen: torens en andere herkenningspunten worden niet meer telkens opnieuw klaargezet, en ze verdwijnen niet meer door een tekenfout (#1613). Samen spelen: lokaal bij iedereen.
 - Het zijraam van de bakwagen is echt open: je kijkt in de cabine (#1739). Samen spelen: lokaal bij iedereen.
 - Onder Prestaties staat nu de Kunstroute: welke beelden en fonteinen je al vond en hoeveel er nog zijn (#1733). Samen spelen: per speler.
