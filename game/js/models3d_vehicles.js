@@ -40,7 +40,7 @@ import { attachPlates } from './kenteken3d.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel, buildBietenrooierGeo, bietenrooierWheels } from './vehicle_farm.js';
 import { maakRem, remStand } from './remlicht.js'; // #1315
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
-import { GLAS_VARIANTEN, DAMAGED_GLASS_MAX_OPACITY, glasDekking, glasVariant } from './voertuigglas.js';
+import { GLAS_VARIANTEN, DAMAGED_GLASS_MAX_OPACITY, glasDekking, glasVariant, verdonkerVoorruit } from './voertuigglas.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
 import { dsWereld } from './worldpalette.js';
 
@@ -4390,6 +4390,7 @@ export function buildVehicleMesh(v) {
   retainCachedGeometries(group); // #787: welke gedeelde geometrieën dit voertuig tekent
   group.userData.vehicleId = v.id;
   zetGlasVariant(group, v);
+  if (!v.isBoat && !v.isHeli) group.traverse((o) => { if (o.isMesh && Array.isArray(o.material) && o.material[1]?.transparent) verdonkerVoorruit(o.geometry); }); // #1739: donkere voorruit
   group.userData.builtAt = performance.now();
   if (kentekenOpAuto(v)) attachPlates(group, { id: v.id, len: v.model.len }); // #1694: een kenteken met tekens in plaats van een gele balk
   meshRegistry.set(v.id, group);

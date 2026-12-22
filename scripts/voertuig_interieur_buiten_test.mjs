@@ -148,5 +148,31 @@ check('straat: de cabinegeometrie is gedeeld per variant (minder geometrieën da
   check('geparkeerd: een paar meshes voor de hele straat (geen drawcall per auto)', meshesN <= 8, String(meshesN));
 }
 
+// voorruit (#1739): donkerder dan de zijruiten, en bij de bakwagen geen dichte lak achter het glas
+{
+  const driehoeken = (mesh, groep) => {
+    const g = mesh.geometry, pos = g.attributes.position, col = g.attributes.color, uit = [];
+    for (const gr of g.groups) if (gr.materialIndex === groep) for (let i = gr.start; i + 2 < gr.start + gr.count; i += 3) {
+      const t = new THREE.Triangle(...[0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, i + k)));
+      uit.push({ t, n: t.getNormal(new THREE.Vector3()), licht: col.getX(i) + col.getY(i) + col.getZ(i) });
+    }
+    return uit;
+  };
+  for (const [model, len, wid] of [['sedan', 4.3, 1.8], ['truck', 8.5, 2.5]]) {
+    const m = buildVehicleMesh(vv({ name: model, len, wid, color: '#c7c9cc' }));
+    const body = m.userData.body || m.userData.deurBody;
+    const glas = driehoeken(body, 1), voor = glas.filter((d) => d.n.x > 0.4 && d.t.a.x > 0), zij = glas.filter((d) => Math.abs(d.n.z) > 0.9);
+    check(model + ': voorruit donkerder dan de zijruiten', voor.length > 0 && zij.length > 0 && Math.max(...voor.map((d) => d.licht)) < Math.min(...zij.map((d) => d.licht)));
+    if (model !== 'truck') continue;
+    const lak = driehoeken(body, 0).map((d) => d.t), ray = new THREE.Ray(), hit = new THREE.Vector3();
+    const groot = voor.filter((d) => d.t.getArea() > 0.1);
+    const dicht = groot.filter((d) => {
+      ray.origin.copy(d.t.getMidpoint(new THREE.Vector3())).addScaledVector(d.n, -0.003); ray.direction.copy(d.n).negate();
+      return lak.some((l) => ray.intersectTriangle(l.a, l.b, l.c, false, hit) && hit.distanceTo(ray.origin) < 0.12);
+    });
+    check('bakwagen: geen dichte lak achter de voorruit', groot.length > 0 && dicht.length === 0, dicht.length + ' van ' + groot.length);
+  }
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `voertuig_interieur_buiten_test: alles goed (${n} controles)`);
 process.exit(bad ? 1 : 0);

@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- De voorruit van voertuigen is iets donkerder dan de zijruiten, en bij de bakwagen kijk je nu ook door de voorruit de cabine in (#1739). Samen spelen: lokaal bij iedereen.
 - Minder haperingen: torens en andere herkenningspunten worden niet meer telkens opnieuw klaargezet, en ze verdwijnen niet meer door een tekenfout (#1613). Samen spelen: lokaal bij iedereen.
 - Het zijraam van de bakwagen is echt open: je kijkt in de cabine (#1739). Samen spelen: lokaal bij iedereen.
 - Onder Prestaties staat nu de Kunstroute: welke beelden en fonteinen je al vond en hoeveel er nog zijn (#1733). Samen spelen: per speler.
