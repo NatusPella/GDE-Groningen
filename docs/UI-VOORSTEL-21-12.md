@@ -11,7 +11,7 @@ De zeefdruk blijft (ADR 0040). Wat verandert: elke functie krijgt een teken met 
 | Scherm | Woorden nu | Woorden voorstel | Getallen nu | Getallen voorstel |
 |---|---|---|---|---|
 | Hoofdmenu | 41 | 12 | niet geteld | 1 |
-| Overzicht, straks Nu | 179 | 47 | 28 | 5 |
+| Overzicht, straks Nu | 179 | 53 | 28 | 5 |
 | HUD, gezocht | 37 | 3 | niet geteld | 2 |
 
 "Nu" is met de hand geteld op bestaande beelden van versies tot en met 0.70, zonder ondertitels; een deel kan inmiddels rustiger zijn. "Voorstel" is geteld door `controle.mjs`. De beelden tonen niet precies dezelfde spelstand.
