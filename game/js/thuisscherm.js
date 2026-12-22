@@ -3,6 +3,7 @@
 // thuisSchermModel en thuisSchermHtml zijn puur (scripts/thuisscherm_test.mjs); renderThuisPanel en thuisKlik raken alleen het meegegeven element.
 // Bediening: gewone knoppen, dus muis, pijltjes, Enter en de controller lopen via het pauzemenu.
 // Samen spelen: ieder kiest zijn eigen thuis op zijn eigen scherm, met zijn eigen opslag. Geen stemming, geen hostrecht en niets over het net.
+import { escapeHtml as esc } from './htmlescape.js';
 import { homeGrowth } from './homegrowth.js';
 import { thuisKeuzes, HOEVE_THUIS, MUSEUM_THUIS } from './thuiskeuze.js';
 import { huidigThuisNu, kiesThuisNu } from './thuisstand.js';
@@ -30,7 +31,6 @@ export function thuisSchermModel(snap, actiefId = 'paddepoel') {
   ];
 }
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function knop(r) {
   if (r.id === 'opgeknapt') return `<span class="mut">${r.open ? 'Zo ziet je flat er nu uit' : 'Nog op slot'}</span>`;
