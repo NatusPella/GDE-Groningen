@@ -56,3 +56,31 @@ export function zetGlasDaglicht(mat, daylight, schade = 0) {
   mat.opacity = glasDekking(u.glasVariant || 'standaard', stap, s);
   return true;
 }
+
+// De voorruit is donkerder dan de zij- en achterruiten (#1739). De romp heeft één glasgroep en één materiaal, dus dit zit in de vertexkleur:
+// geen extra materiaal of drawcall. Voorruit = een glasdriehoek die vooruit kijkt (+x), niet opzij en niet recht omhoog (schuifdak).
+export const VOORRUIT_TINT = 0.55;
+export const VOORRUIT_MIN_NX = 0.3;
+export const VOORRUIT_MAX_NZ = 0.5;
+
+// Eén keer per (gedeelde) geometrie; geeft het aantal verdonkerde driehoeken. Alleen voor geometrie zonder index, met kleur per hoekpunt.
+export function verdonkerVoorruit(geo, glasGroep = 1) {
+  const pos = geo?.attributes?.position, col = geo?.attributes?.color;
+  if (!pos || !col || geo.index || geo.userData.voorruitDonker) return 0;
+  geo.userData.voorruitDonker = true;
+  let n = 0;
+  for (const g of geo.groups) {
+    if (g.materialIndex !== glasGroep) continue;
+    for (let i = g.start; i + 2 < Math.min(g.start + g.count, pos.count); i += 3) {
+      const ux = pos.getX(i + 1) - pos.getX(i), uy = pos.getY(i + 1) - pos.getY(i), uz = pos.getZ(i + 1) - pos.getZ(i);
+      const wx = pos.getX(i + 2) - pos.getX(i), wy = pos.getY(i + 2) - pos.getY(i), wz = pos.getZ(i + 2) - pos.getZ(i);
+      const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      const len = Math.hypot(nx, ny, nz);
+      if (!len || nx / len < VOORRUIT_MIN_NX || Math.abs(nz) / len > VOORRUIT_MAX_NZ) continue;
+      for (let k = i; k < i + 3; k++) col.setXYZ(k, col.getX(k) * VOORRUIT_TINT, col.getY(k) * VOORRUIT_TINT, col.getZ(k) * VOORRUIT_TINT);
+      n++;
+    }
+  }
+  if (n) col.needsUpdate = true;
+  return n;
+}

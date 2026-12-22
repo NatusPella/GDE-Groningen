@@ -84,9 +84,12 @@ function cabineRaam(D) {
   return { dx, rect: [dx - 0.45, 1.8, dx + 0.45, 2.44] };
 }
 
-// Haalt uit de lakgroep alles binnen de rechthoek op de buitenflanken weg (Sutherland-Hodgman, vier snedes), voor de deuren worden
+// Haalt uit de lakgroep alles binnen de rechthoek weg (Sutherland-Hodgman, vier snedes): standaard op de buitenflanken (rechthoek in x, y), met
+// `vlak` op een ander vlak (assen en welke driehoeken meedoen; de voorruit). Voor de deuren worden
 // uitgeknipt: het deurblad houdt zo vanzelf het gat.
-function knipRaam(B, gi, [x0, y0, x1, y1], minZ) {
+function knipRaam(B, gi, [x0, y0, x1, y1], minZ, vlak = null) {
+  const as = vlak ? vlak.as : 0;   // de horizontale as van de rechthoek (0 = x, 2 = z)
+  const doet = vlak ? vlak.doet : (v) => v.every((q) => Math.abs(q[2]) > minZ);
   const G = B.groups[gi], p = G.p.slice(), c = G.c.slice();
   G.p.length = 0; G.c.length = 0; G.uv.length = 0;
   const knip = (poly, as, grens, binnen) => {
@@ -102,14 +105,21 @@ function knipRaam(B, gi, [x0, y0, x1, y1], minZ) {
   for (let o = 0; o < p.length; o += 9) {
     const v = [[p[o], p[o + 1], p[o + 2]], [p[o + 3], p[o + 4], p[o + 5]], [p[o + 6], p[o + 7], p[o + 8]]], rgb = [c[o], c[o + 1], c[o + 2]];
     const houd = (t) => B._push(gi, t[0], t[1], t[2], rgb, null);
-    const raakt = v.every((q) => Math.abs(q[2]) > minZ) && Math.max(v[0][0], v[1][0], v[2][0]) > x0 && Math.min(v[0][0], v[1][0], v[2][0]) < x1
+    const raakt = doet(v) && Math.max(v[0][as], v[1][as], v[2][as]) > x0 && Math.min(v[0][as], v[1][as], v[2][as]) < x1
       && Math.max(v[0][1], v[1][1], v[2][1]) > y0 && Math.min(v[0][1], v[1][1], v[2][1]) < y1;
     if (!raakt) { houd(v); continue; }
-    const mid = knip(knip(v, 0, x0, gr), 0, x1, kl);
-    for (const poly of [knip(v, 0, x0, kl), knip(v, 0, x1, gr), knip(mid, 1, y0, kl), knip(mid, 1, y1, gr)]) {
+    const mid = knip(knip(v, as, x0, gr), as, x1, kl);
+    for (const poly of [knip(v, as, x0, kl), knip(v, as, x1, gr), knip(mid, 1, y0, kl), knip(mid, 1, y1, gr)]) {
       for (let i = 1; i + 1 < poly.length; i++) houd([poly[0], poly[i], poly[i + 1]]);
     }
   }
+}
+
+// Een driehoek waarvan de voorkant naar +x wijst (het front van de cabine, niet de flank of het dak).
+function kijktVooruit([p, q, r]) {
+  const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], w = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+  return n[0] > 0.3 * Math.hypot(...n);
 }
 
 // De cabine: afgeronde kantelcabine met wielkast, dakspoiler, raked voorraam met stijlen, zonneklep en wissers, het zijraam in de deur,
@@ -125,6 +135,9 @@ function cabine(B, D, c) {
   knipRaam(B, G.BODY, raam, cz - 0.1); // de flank is hier al de enige laklaag: de laadbak ligt achter xc0
   B.geo(h.extrudeProfile(fillet([[hl - 0.5, D.roof], [xc0 + 0.02, 3.38], [xc0 + 0.02, D.roof]], [0, 0.1, 0], 2), W - 0.5, 0.05, 2), null, h.shadeHex(paint, 0.9));
   const a = [hl - 0.05, 1.9], b = [hl - 0.4, D.roof - 0.1], len = Math.hypot(a[0] - b[0], a[1] - b[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  // de voorruit (#1739): ook het front van de cabine wordt echt opengeknipt, anders ligt het glas op de dichte lak
+  const zr = (W - 0.62) / 2 - 0.06;
+  knipRaam(B, G.BODY, [-zr, a[1] + 0.06, zr, b[1] - 0.06], 0, { as: 2, doet: (v) => kijktVooruit(v) && v.every((q) => q[0] > hl - 0.6) });
   B.box((a[0] + b[0]) / 2 + 0.01, (a[1] + b[1]) / 2, 0, len, 0.03, W - 0.62, K.GLASS, G.GLASS, 0, 0, ang);
   B.box(b[0] - 0.02, b[1] + 0.07, 0, 0.18, 0.1, W - 0.4, h.shadeHex(paint, 0.62), 0, 0, 0, ang - 0.4);
   for (const s of [1, -1]) {
@@ -177,7 +190,7 @@ export function buildBakwagen(v, h) {
   const wrecked = !!v.wrecked;
   const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
   const vorm = v.model.vorm || '';
-  const geo = h.cached(`truck4|${L}|${W}|${paint}|${vorm}`, () => {
+  const geo = h.cached(`truck5|${L}|${W}|${paint}|${vorm}`, () => {
     const B = new GeoBuilder(3);
     const I = new GeoBuilder(1);
     const c = { THREE, composeMatrix, h, K, G, L, W, paint, wrecked, I };
