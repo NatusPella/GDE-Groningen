@@ -75,6 +75,16 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 - Kaart: rechterstick schuift, LT en RT zoomen, X zet een speld in het midden. HUD: LB is het wiel (de stick wijst aan), View de kaart, A en B stemmen.
 - Bij een vraag blijft de keuze in de vraag. Valt de controller weg, dan opent het menu; in Samen spelen loopt de wereld voor de anderen door.
 
+## Sneller bij je boerderij of club
+
+Boerderij en voetbal zaten drie stappen diep. Drie dingen lossen dat op:
+
+- **Eigen tab.** Met de punaise (P, of X op de controller) krijgt elk menuscherm een eigen tab achter Systeem; vanaf Nu is dat één keer Q of LB. Er past er één; een nieuwe vervangt de oude. Hetzelfde scherm staat bovenaan het wiel (Kaart had daar al een eigen toets). Je eerste zaak zet zichzelf vast.
+- **Menu past bij de plek.** Op je erf of in het stadion opent Esc meteen Boerderij of Club, met een uitzetter in Instellingen. Overal elders opent het op Nu.
+- **Melding met een toets.** Is er iets te doen (bieten rijp, aftrap), dan brengt pijl omhoog je naar het juiste blad. Dat is dezelfde toets als de telefoon; een berichtje gaat voor.
+
+Vanuit het wiel, de plek of de melding gaat terug meteen het spel weer in. Samen spelen: vastzetten en de uitzetter zijn van iedere speler zelf en veranderen niets voor de groep; ze horen bij de eigen instellingen.
+
 ## Kaart, minimap en laadschermen
 
 - Eén palet voor kaart en minimap (`ZEEF3` in `maak_kaarten.mjs`): blauw water, groen park, steenkleurige huizen, witte straten, oranje hoofdwegen. Geel is alleen route; een rood vlak is gevaar, kerken zijn donkerrood als herkenningspunt. Buiten de provincie zijn zee en land verschillend.

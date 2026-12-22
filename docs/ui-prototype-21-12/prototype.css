@@ -284,3 +284,6 @@
 .prijs.winst { background: var(--bord); color: var(--papier); } .kolom > .knop { align-self: flex-start; } .plekken button { max-height: 58px; } .landt small { margin-bottom: 4px; }
 .kast-onder > .knop { flex: none; } .tekort { font-size: 20px; color: var(--gevaar); white-space: nowrap; } .lakken.smal { gap: 9px; padding: 6px 2px; } .lakken.smal .kleur { width: 44px; height: 44px; font-size: 24px; } .dealer .detail { gap: 7px; } .dealer .detail h2 { font-size: 32px; } .dealer .detail .rij.k { margin-top: 0 !important; } .dealer .detail .knop { flex: none; }
 .vizier { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; translate: -50% -50%; pointer-events: none; background: linear-gradient(var(--inkt) 0 0) 50% / 3px 100% no-repeat, linear-gradient(var(--inkt) 0 0) 50% / 100% 3px no-repeat; mask: radial-gradient(circle, transparent 6px, #000 7px); }
+.rondje.speld.op { background: var(--sel); box-shadow: inset 0 0 0 2.5px var(--bord), 3px 3px 0 var(--bord); } .vastje { position: absolute; left: 10px; top: 10px; font-size: 24px; }
+.tab.eigen { border-left: 2.5px dashed var(--zacht); }
+.tip { cursor: pointer; } .tipi { width: 60px; height: 60px; border-radius: 8px; display: grid; place-items: center; font-size: 40px; background: var(--geel); border: 2.5px solid var(--inkt); }

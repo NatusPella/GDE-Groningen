@@ -25,6 +25,10 @@ export async function alleStanden(c) {
   for (const l of laad) standen.push(['laden-' + l, `S.diep='';S.scherm='laden';S.laad='${l}';PROEF.UIT.meting.zetLaad(.55)`]);
   standen.push(['vraag', `S.scherm='pauze';S.tab='systeem';S.sub.systeem='opslaan';S.vraag='stoppen'`]);
   standen.push(['pad-kaart', `S.vraag='';S.apparaat='xbox';S.scherm='pauze';S.tab='kaart';S.kaart.z=1;S.kaart.x=0;S.kaart.y=0;S.kaart.sel='';S.kaart.open=''`], ['pad-vraag', `S.apparaat='ps';S.tab='systeem';S.sub.systeem='opslaan';S.vraag='';PROEF.DOE.vraag('stoppen')`]);
+  const dicht = `S.viaVast=false;S.snel=null;S.diep='';S.wiel=-1;S.vraag='';S.scherm='pauze';`;
+  standen.push(['snel-vast', `S.apparaat='toets';${dicht}S.tab='bezit';S.sub.bezit='land';S.vast='';PROEF.DOE.diep('spelers');PROEF.DOE.zetvast()`], ['snel-land', `S.diep=''`], ['snel-tab', `PROEF.DOE.tab('vast')`], ['snel-nu', `PROEF.DOE.tab('nu')`], ['snel-wiel', `S.scherm='spel';S.scene='lopen';S.wiel=0`], ['snel-niets', `${dicht}S.vast='';S.tab='nu'`]);
+  for (const k of ['bezit/land/boerderij', 'bezit/kleding', 'bezit/garage', 'doen/dagboek', 'doen/activiteiten', 'voortgang/prestaties', 'systeem/instellingen']) standen.push(['snel-' + k.split('/').pop(), `${dicht}S.vast='${k}';PROEF.DOE.tab('vast')`]);
+  standen.push(['snel-tip', `${dicht}S.vast='bezit/land/boerderij';S.scherm='spel';S.scene='lopen';for(const k in PROEF.H)delete PROEF.H[k];S.tip='boerderij';PROEF.H.tip=Date.now()+9e4`], ['snel-tip-club', `S.scene='boer';S.tip='spelers'`], ['snel-erf', `S.scene='boer';delete PROEF.H.tip;PROEF.toets('Escape')`], ['snel-veld', `S.scherm='spel';S.scene='voetbal';PROEF.toets('Escape')`]);
   return standen;
 }
 // een vrije poort voor de eigen Chrome, zodat controles naast elkaar kunnen draaien

@@ -4,8 +4,8 @@
 const { S, UIT, PAGINA, DIEP, SCHERMEN, SCENES, DOE, INSTEL, TABS, SUBS, ic, btn, tegel, knop, pips, hart, foto, cap, hint, keuzes, kiesNu, regel, medailles, vorm, SPELERS, melding, euro, teken, bk, stage } = PROEF;
 const stil = () => !!S.set['toegangMinder beweging'] || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rond = (a, i, naam, cls = '', st = '') => btn(a, ic(i), 'rondje ' + cls, `aria-label="${naam}" title="${naam}" ${st ? `style="${st}"` : ''}`);
-const diepKop = (t, extra = '') => `<div class="rij sp" style="margin-bottom:16px"><span class="rij" style="gap:16px">${rond('terug', 'terug', 'Terug')}<h2>${t}</h2></span><span class="rij">${extra}</span></div>`;
-DOE.terug = () => { S.diep = ''; teken(true); };
+const diepKop = (t, extra = '') => `<div class="rij sp diepkop" style="margin-bottom:16px"><span class="rij" style="gap:16px">${UIT.via?.() ? '' : rond('terug', 'terug', 'Terug')}<h2>${t}</h2></span><span class="rij">${extra}</span></div>`;
+DOE.terug = () => { if (S.snel) { S.snel = null; S.diep = ''; return DOE.verder(); } S.diep = ''; teken(true); };
 
 /* ---------- Kleding: per stuk samenstellen ---------- */
 const KL = window.GDE_KLEDING;
@@ -296,6 +296,7 @@ UIT.terug = () => { if (S.scherm === 'winkel') { DOE.winkeluit(); return true; }
 UIT.toets = (k) => {
   if (S.scherm === 'pauze' && S.tab === 'kaart' && (k === '+' || k === '=' || k === '-')) { DOE.zoom(k === '-' ? 1 : -1); return true; }
   if (S.scherm === 'winkel') { const l = isMaker() ? ['lijf', ...PLEK.map((p) => p[0])] : isKapper() ? ['hair', 'face'] : PLEK.slice(2).map((p) => p[0]); if (k === 'q' || k === 'e') { DOE.plek(l[(l.indexOf(S.plek) + (k === 'e' ? 1 : -1) + l.length) % l.length]); return true; } if (k === '[' || k === ']') { DOE.draai(k === ']' ? 1 : -1); return true; } }
+  if (k === 'p' && S.scherm === 'pauze') { if (UIT.speldStand()) DOE.zetvast(); return true; }
   if (k === '/' && S.scherm === 'pauze') { S.tab === 'kaart' ? DOE.kaartopen('zoek') : DOE.diep('zoeken'); return true; }
   return false;
 };

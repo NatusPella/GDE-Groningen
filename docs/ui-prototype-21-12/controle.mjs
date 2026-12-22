@@ -25,6 +25,7 @@ try {
         if(eigen&&parseFloat(getComputedStyle(e).fontSize)<13)m.push('klein: '+e.textContent.trim().slice(0,30));
         if(eigen&&(q.left<b.left-1||q.right>b.right+1||q.top<b.top-1||q.bottom>b.bottom+1))m.push('buiten beeld: '+e.textContent.trim().slice(0,30));
         if(e.scrollWidth>e.clientWidth+(e.querySelector('.prijs,.aantal')?11:2)&&!e.matches('.snee')&&e.clientWidth&&!e.closest('.foto,.dot,.knop')&&getComputedStyle(e).display!=='inline'&&!e.querySelector('.dot')&&!e.matches('.stage,.hud,.ring,.vorm,.mm,.maat,.maat *'))m.push('te breed: '+(e.className||e.tagName)+' '+e.textContent.trim().slice(0,30))}
+      for(const e of st.querySelectorAll('.voet > *, .voet .f'))if(e.getBoundingClientRect().height>62)m.push('voet te hoog: '+e.textContent.trim());
       const blad=st.querySelector('.in');if(blad){const w=blad.getBoundingClientRect();for(const e of blad.querySelectorAll('*')){if(e.closest('svg,.kaart,.kaart2,.land,.figuur,.haarkop,.snee')||e.matches('.kaart ~ .kolom'))continue;const q=e.getBoundingClientRect();if(q.bottom>w.bottom-4){m.push('onder het blad: '+(e.className.baseVal??e.className)+' '+Math.round(q.bottom-w.bottom));break}}}
       for(const v of st.querySelectorAll('.f'))if(!v.textContent.trim()&&!v.getAttribute('aria-label')&&!v.querySelector('[aria-label]'))m.push('zonder naam: '+v.dataset.a);
       const t=[];const w=document.createTreeWalker(st,4);while(w.nextNode()){if(!w.currentNode.parentElement.closest('kbd'))t.push(w.currentNode.textContent)}

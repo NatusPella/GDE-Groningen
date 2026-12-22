@@ -1,7 +1,7 @@
 // Derde ronde (22-12): alle winkels en alles onder Bedrijf (boerderij, percelen, woningen, bedrijven, snackwagen, club, te koop).
 // Plaatjes zijn de echte modellen van het spel (maak_winkel.mjs); voorraad, bedragen en standen zijn voorbeeldgegevens. Hangt aan prototype.js en uitbreiding.js.
 {
-const { S, UIT, DIEP, PAGINA, SCHERMEN, DOE, KLEED, ic, btn, tegel, knop, pips, hart, foto, hint, keuzes, kiesNu, melding, euro, teken, bk } = PROEF;
+const { SUBS, SCENES, S, UIT, DIEP, PAGINA, SCHERMEN, DOE, KLEED, ic, btn, tegel, knop, pips, hart, foto, hint, keuzes, kiesNu, melding, euro, teken, bk } = PROEF;
 const { figuur, kopje, rond, diepKop, kaartVlak, kaartPlek, KAART } = KLEED;
 const G = window.GDE_WINKEL, PL = G.plaat;
 const pl = (id, h = 100, b = h * 1.5) => { const p = PL[id]; if (!p) return ''; const m = Math.min(h / p[1], b / p[0]); return `<img class="pl" src="${p[2]}" alt="" style="width:${p[0] * m}px;height:${p[1] * m}px">`; };
@@ -87,7 +87,27 @@ const toetsOud = UIT.toets; UIT.toets = (k) => { if (S.scherm === 'winkel' && (k
 /* ---------- Bezit: garage met echte auto, bedrijf ---------- */
 const shirt = (c, m) => `<svg viewBox="0 0 200 200" class="pl" style="width:${m}px;height:${m}px" role="img" aria-label="Het clubshirt"><path d="M60 20 20 48l18 40 18-10v102h88V78l18 10 18-40-40-28c-8 18-72 18-80 0Z" fill="${c}" stroke="#1d1b17" stroke-width="5" stroke-linejoin="round"/><path d="M56 104h88v26H56z" fill="#f3ead3"/><text x="100" y="172" text-anchor="middle" font-size="40" font-weight="800" fill="#f3ead3" font-family="var(--kop)">10</text></svg>`;
 const LAND = [['boerderij', 'Boerderij', 'Bieten zijn rijp', 'm:trekker-groot', 'oogst'], ['gewas', 'Percelen', 'Twee akkers', 'gewas:graan'], ['winkel', 'Bedrijven', 'Alles draait', 'patat'], ['burger', 'Snackwagen', '€340 in de la', 'snackwagen', 'geld'], ['gebouw', 'Woningen', 'Alles verhuurd', 'bed'], ['spelers', 'Club', 'Zaterdag thuis', ''], ['bord', 'Te koop', 'Drie in de buurt', 'gebouw:schuur']];
-PAGINA.land = () => `<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:16px;height:100%">${LAND.map(([k, n, u, p, d]) => btn('diep:' + k, (p ? pl(p, 112, 200) : shirt(kiesNu('shirt', '#1e9e56'), 112)) + `<span style="font-size:26px">${n}</span><small style="font-size:16px">${u}</small>${d ? `<span class="dot">${ic(d)}</span>` : ''}`, 't landt')).join('')}<div class="kolom weekgeld"><span class="kopje">${ic('geld')}Deze week</span><span class="rij k" style="font-size:36px">€1.240</span>${staafjes([3, 5, 2, 6, 4, 8, 7])}</div></div>`;
+// Vastzetten: elk menuscherm kan een eigen tab krijgen, achter Systeem. Hetzelfde scherm staat bovenaan het wiel.
+// Het blijft een bladwijzer: S.tab, S.sub en S.diep wijzen gewoon naar de echte plek. Je eerste zaak zet zichzelf vast; losmaken kan altijd.
+// Zonder iets vast toont het wiel de zaak die je het laatst opende.
+S.vast = 'bezit/land/boerderij'; S.laatst = 'bezit/land/boerderij'; S.snel = null; S.viaVast = false; S.tip = 'boerderij';
+const zaak = (k) => LAND.find((l) => l[0] === k), OOK = { visboek: ['vis', 'Visboek'], uitnodigen: ['samen', 'Uitnodigen'], thuis: ['thuis', 'Thuis'] };
+const wat = (key) => { const [t, s, d] = (key || '').split('/'); if (d) { const l = zaak(d); return l ? [d === 'spelers' ? 'voetbal' : d, l[1], l[4]] : OOK[d] || null; } const x = (SUBS[t] || []).find((y) => y[0] === s); return x ? x.slice(1) : null; };
+const hier = () => { const s = SUBS[S.tab] ? S.sub[S.tab] || SUBS[S.tab][0][0] : ''; return `${S.tab}/${s}${S.diep ? '/' + S.diep : ''}`; };
+const ga = (key) => { const [t, s, d] = key.split('/'); S.scherm = 'pauze'; S.vanTitel = false; S.wiel = -1; S.tab = t; if (s) S.sub[t] = s; S.diep = d || ''; S.viaVast = key === S.vast; if (zaak(d)) S.laatst = key; };
+UIT.via = () => S.viaVast && !!S.vast && (hier() === S.vast || (!S.vast.split('/')[2] && hier().startsWith(S.vast + '/')));
+UIT.openVast = () => ga(S.vast);
+UIT.snel = () => wat(S.vast || S.laatst);
+UIT.vasteTab = () => { const w = wat(S.vast); return w && ['vast', ...w]; };
+UIT.speldStand = () => !wat(hier()) ? '' : S.vast === hier() ? 'vast' : 'los';
+UIT.speldKnop = () => { const s = UIT.speldStand(), t = s === 'vast' ? 'Losmaken' : 'Vastzetten bovenin'; return s ? btn('zetvast', ic('speld'), `rondje speld ${s === 'vast' ? 'op' : ''}`, `aria-pressed="${s === 'vast'}" aria-label="${t}" title="${t}"`) : ''; };
+UIT.bijPlek = () => { const m = SCENES[S.scene].menu; if (m && S.set['interfaceMenu past bij de plek'] !== false) { ga(m); S.snel = { spel: true }; } }; // sta je op je erf, dan opent het menu daar
+UIT.tip = () => { const l = zaak(S.tip); return `<div class="p tel tip" data-a="tip"><span class="tipi">${ic(wat('bezit/land/' + S.tip)[0])}</span><div style="flex:1"><b>${l[1]}</b><p>${S.tip === 'spelers' ? 'De aftrap is bijna' : l[2]}</p></div>${PROEF.cap('bel')}</div>`; };
+DOE.tip = () => { delete PROEF.H.tip; S.kies[S.tip === 'spelers' ? 'club' : 'boer'] = S.tip === 'spelers' ? 'elf' : 'velden'; ga('bezit/land/' + S.tip); S.snel = { spel: true }; teken(true); };
+const diepOud = DOE.diep; DOE.diep = (d) => { if (zaak(d)) S.laatst = 'bezit/land/' + d; diepOud(d); };
+DOE.zetvast = () => { const k = hier(), w = wat(k); if (!w) return; const los = S.vast === k; S.vast = los ? '' : k; S.viaVast = false; teken(); melding(los ? `${w[1]} losgemaakt` : `${w[1]} staat bovenin`, 'speld'); };
+const wielOud = DOE.wielkies; DOE.wielkies = (x) => { const k = S.vast || S.laatst; if (+x || !wat(k)) return wielOud(x); ga(k); S.snel = { spel: true }; teken(true); };
+PAGINA.land = () => `<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:16px;height:100%">${LAND.map(([k, n, u, p, d]) => btn('diep:' + k, (p ? pl(p, 112, 200) : shirt(kiesNu('shirt', '#1e9e56'), 112)) + `<span style="font-size:26px">${n}</span><small style="font-size:16px">${u}</small>${S.vast === 'bezit/land/' + k ? `<span class="vastje">${ic('speld')}</span>` : ''}${d ? `<span class="dot">${ic(d)}</span>` : ''}`, 't landt')).join('')}<div class="kolom weekgeld"><span class="kopje">${ic('geld')}Deze week</span><span class="rij k" style="font-size:36px">€1.240</span>${staafjes([3, 5, 2, 6, 4, 8, 7])}</div></div>`;
 const staafjes = (l, rood = []) => `<span class="staafjes" role="img" aria-label="Winst per dag, oplopend naar vandaag">${l.map((v, i) => `<span><i style="height:${v * 9}px"></i>${rood[i] ? `<i class="r" style="height:${rood[i] * 9}px"></i>` : ''}<small>${'mdwdvzz'[i]}</small></span>`).join('')}</span>`;
 
 // Boerderij: vijf onderdelen, net als in het spel
