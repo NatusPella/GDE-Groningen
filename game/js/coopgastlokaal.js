@@ -26,7 +26,6 @@ import { getSettings } from './settings.js';
 import { wedGastTik, wedGastE, wedGastBaanTik } from './multiplayerwedstrijd.js';
 import { bijbaanGastE } from './coopbijbaan.js';
 import { missieGastE } from './coopglue.js';
-import { updateContextHints } from './contexthints.js';
 import { updateExploration, tryViewpointInteract } from './explorationlive.js';
 import { updateVerkenningGast } from './achievementtracker.js';
 import { updatePhoneFeed } from './phonefeed.js';
@@ -164,7 +163,6 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if ((inTrein || world.trainWalk) && gastTreinTik(world, dt)) return true; // T: lopen door de trein, E: een kaartje controleren (#492)
   const bezig = updateActivitiesGast(dt, world) || postgameGastBezig(world); // hengelen, pannenkoeken bakken, de beiaard (#429) en een duel van Jelle: op je eigen scherm
   meldBezig(world, bezig);
-  try { updateContextHints(dt, world); } catch (e) { devWarn('coopgastlokaal.hints', e); } // #1615: de eerste-keer-uitleg bij een wapen of minigame ook voor een gast (zijn eigen scherm en gezien-lijst)
   if (bezig) return true;
   if (gesprekActive()) return true; // F4j: een gesprek met Beppe loopt (E, Enter, 1-3: beppe_gesprek.js tickGesprek, uit Beppe's tik); de E hoort bij het gesprek, niet bij instappen
   if (tryUitkijk(world)) return true; // #1401: H bij een inbraak van een medespeler: de bewoner afleiden (Shift: waarschuwen)
