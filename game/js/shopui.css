@@ -143,7 +143,7 @@
 #shop-menu.sm-grid .sm-ico { width: 100%; height: 112px; border: 0; background: transparent; }
 #shop-menu.sm-eten .sm-ico { height: 140px; }
 #shop-menu .sm-ic { width: var(--ds-s-6); height: var(--ds-s-6); }
-#shop-menu .sm-ico.sm-thumb { overflow: hidden; } /* #1254: het eigen plaatje van het ding */
+#shop-menu .sm-ico.sm-thumb { overflow: hidden; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } /* #1254: het eigen plaatje van het ding, passend in het vak (ook het lagere vak bij de dealer) */
 #shop-menu .sm-ico.sm-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 #shop-menu:not(.sm-grid) .sm-item[aria-disabled="true"] .sm-ico { border-style: dashed; }
 #shop-menu .sm-st { flex: none; justify-content: center; }
