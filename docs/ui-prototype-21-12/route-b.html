@@ -60,8 +60,8 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 </head>
 <body>
 <main class="pagina">
-<h1>Route B: eerst spelen, dan beheren</h1>
-<p>Een tweede voorstel naast het eerste. De stijl is gelijk, de indeling niet: zes tabs, één vaste plek per ding, en een klein pauzeblad als je midden in een rit of wedstrijd zit. Zo past er een nieuwe sim bij zonder dat het menu op de schop moet.</p>
+<h1>Route B: alles van één ding bij elkaar</h1>
+<p>Een tweede voorstel naast het eerste. De stijl is gelijk, de indeling niet: zeven tabs, één menu per boerderij, club of trein, en een klein pauzeblad als je midden in een rit of wedstrijd zit. Zo past er een nieuwe sim bij zonder dat het menu op de schop moet.</p>
 
 <div class="doos" id="doos"><div class="stage" id="stage"></div></div>
 <div id="bar"></div>
@@ -76,14 +76,14 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 <section>
 <h2>Wat er anders is</h2>
 <div class="tabel"><table><thead><tr><th></th><th>Eerste voorstel</th><th>Route B</th><th></th></tr></thead><tbody>
-<tr><td>Tabs</td><td>Acht</td><td>Zes: Nu, Kaart, Spelen, Bezit, Samen, Systeem</td><td></td></tr>
+<tr><td>Tabs</td><td>Acht</td><td>Zeven: Nu, Kaart, Spelen, Bedrijven, Spullen, Samen, Systeem</td><td></td></tr>
 <tr><td>Esc tijdens een rit</td><td>Het hele menu</td><td>Een klein blad: verder, besturing, stoppen. Het hele menu is één knop verder</td><td><button class="toon" data-toon="spel:b_trein">Rijd en druk op Esc</button></td></tr>
 <tr><td>Trein, truck, helikopter</td><td>Een tegel bij Loopbanen</td><td>Elk een eigen menu: Verder, Vrij spelen en eigen onderdelen</td><td><button class="toon" data-spel="vracht:beurs">Vrachtbeurs</button></td></tr>
-<tr><td>Voetbal en boerderij</td><td>Verdeeld over Doen en Bedrijven</td><td>Spelen onder Spelen, beheren onder Bezit, met een knop heen en weer</td><td><button class="toon" data-spel="boer:velden">Velden</button></td></tr>
+<tr><td>Voetbal en boerderij</td><td>Verdeeld over Doen en Bedrijven</td><td>Elk één menu, met velden én kasboek, of wedstrijd én club. Je opent het via Spelen of via Bedrijven</td><td><button class="toon" data-spel="boer:velden">Velden</button></td></tr>
 <tr><td>Het verhaal</td><td>Eerste onderdeel van Doen</td><td>Altijd de grote band bovenaan Spelen</td><td><button class="toon" data-toon="pauze:spelen:alles">Bekijk</button></td></tr>
 <tr><td>Wat je nog niet kent</td><td>Een gewone tegel zonder niveau</td><td>Een vage tegel die zegt waar je moet zijn</td><td><button class="toon" data-toon="pauze:spelen:werk">Bekijk</button></td></tr>
 <tr><td>Voortgang</td><td>Eigen tab</td><td>Het Album onder Spelen</td><td><button class="toon" data-toon="pauze:spelen:album">Bekijk</button></td></tr>
-<tr><td>Halverwege stoppen</td><td>Niet uitgewerkt</td><td>Je rit wordt bewaard bij de laatste halte. Verder begint daar</td><td></td></tr>
+<tr><td>Halverwege stoppen</td><td>Niet uitgewerkt</td><td>Trein en bus wachten bij de laatste halte, vracht houdt de lading. Korte klussen en wedstrijden vervallen, en dat staat onder de stopknop</td><td><button class="toon" data-toon="spel:b_boer">Rijd en druk op Esc</button></td></tr>
 </tbody></table></div>
 </section>
 
@@ -95,8 +95,8 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 <section>
 <h2>Regels achter deze indeling</h2>
 <ul class="regels">
-<li><b>Eén vaste plek</b>Doen staat onder Spelen, verdienen onder Bezit. Nu en het wiel zijn alleen snelkoppelingen.</li>
-<li><b>Overal dezelfde volgorde</b>Verder, Vrij spelen, dan de rest. Een kleine bijbaan heeft genoeg aan één blad.</li>
+<li><b>Eén menu, twee deuren</b>Alles over je boerderij zit bij elkaar. Of je via Spelen of via Bedrijven komt, maakt niet uit.</li>
+<li><b>Overal dezelfde volgorde</b>Verder, Vrij spelen, dan de rest. Beheren komt erbij zodra het van jou is. Een kleine bijbaan heeft genoeg aan één blad.</li>
 <li><b>Instappen is niet wisselen</b>Nu verandert pas als je een dienst, wedstrijd of klus begint.</li>
 <li><b>Samen spelen</b>Iedereen heeft een eigen menu, eigen rit en eigen voortgang. De wereld loopt door als jij pauzeert. Een tijdsprong is een voorstel aan de groep, met J of N.</li>
 </ul>
@@ -105,9 +105,9 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 <section>
 <h2>Waar het wringt</h2>
 <ul class="open">
-<li>Bedrijven is geen eigen tab meer. Je zaken staan een laag dieper, onder Bezit.</li>
-<li>Een boer moet leren dat velden onder Spelen staan en het kasboek onder Bezit.</li>
-<li>Bewaren halverwege een rit moet per systeem worden gebouwd. Of dat overal kan, is niet nagekeken.</li>
+<li>Het spel bewaart nu geen trein-, bus- of vrachtrit halverwege. Een bijbaan stopt bij laden of stoppen. Dit moet dus nog worden gebouwd.</li>
+<li>Of een afgebroken competitiewedstrijd vervalt of als verlies telt, is nog een keuze.</li>
+<li>Het boerderijmenu heeft zeven onderdelen. Meer past er niet bij.</li>
 <li>Meteen beginnen slaat de reis door Grunn over. De route is de tweede knop; misschien moet dat andersom.</li>
 <li>Nog geen speler heeft ermee gewerkt. De getallen bij de opdrachten zijn de kortste weg, niet wat mensen echt doen.</li>
 <li>In het spel zelf is niets veranderd.</li>

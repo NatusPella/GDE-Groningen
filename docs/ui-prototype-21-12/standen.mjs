@@ -39,14 +39,17 @@ async function standenB(c) {
   const l = [], p = `S.diep='';S.vraag='';S.wiel=-1;S.apparaat='toets';`, { subs, spel, scenes, zaak } = await c.evalJs(`({subs:Object.fromEntries(Object.entries(PROEF.SUBS).map(([k,v])=>[k,v.map(x=>x[0])])),spel:Object.entries(PROEF.B.SPEL).map(([k,v])=>[k,Object.keys(v.delen||{}),!!v.vrij||k==='voetbal']),scenes:Object.keys(PROEF.SCENES).filter(k=>k.startsWith('b_')),zaak:Object.keys(PROEF.B.ZAAK)})`);
   for (const w of ['nieuw', 'vol', 'half']) {
     l.push([`${w}-nu`, `${p}PROEF.B.zetSpeler('${w}');S.scherm='pauze';S.tab='nu'`]);
-    for (const t of ['spelen', 'bezit']) for (const s of subs[t]) if (w === 'half' || !['kleding', 'garage', 'spullen', 'verhaal', 'album'].includes(s)) l.push([`${w}-${t}-${s}`, `${p}S.scherm='pauze';S.tab='${t}';S.sub['${t}']='${s}'`]);
+    for (const t of ['spelen', 'bezit', 'bedrijven']) for (const s of t === 'bedrijven' ? await c.evalJs(`(PROEF.B.zetSpeler('${w}'),PROEF.SUBS.bedrijven.map(x=>x[0]))`) : subs[t]) if (w === 'half' || !['kleding', 'garage', 'spullen', 'verhaal', 'album'].includes(s)) l.push([`${w}-${t}-${s}`, `${p}S.scherm='pauze';S.tab='${t}';S.sub['${t}']='${s}'`]);
     for (let i = 0; i < 4; i++) l.push([`${w}-velden-${i}`, `${p}S.kies.veldsoort='${i}';PROEF.DOE.spel('boer','velden')`]);
   }
   for (const t of ['prestaties', 'veroverd', 'dagboek', 'fotos']) l.push(['album-' + t, `${p}S.scherm='pauze';S.tab='spelen';S.sub.spelen='album';S.kies.album='${t}'`]);
   for (const [k, delen, vrij] of spel) for (const d of ['verder', ...(vrij ? ['vrij'] : []), ...delen]) l.push([`spel-${k}-${d}`, `${p}PROEF.B.zetSpeler('vol');PROEF.DOE.spel('${k}','${d}')`]);
   l.push(['spel-bewaard', `${p}S.bewaard={trein:'Loppersum'};PROEF.DOE.spel('trein')`], ['nu-bewaard', `${p}S.bezig='trein';S.scherm='pauze';S.tab='nu'`]);
+  l.push(['kort-vraag', `${p}PROEF.B.zetSpeler('vol');S.rit='boer';PROEF.DOE.begin('trein')`], ['zaak-weer', `${p}S.rit=''`]);
   for (const z of [...zaak, 'bord']) l.push(['zaak-' + z, `${p}PROEF.DOE.diep('${z}')`]);
-  for (const t of ['percelen', 'team', 'machines', 'erf', 'kas']) l.push(['zaak-boer-' + t, `${p}S.kies.boerb='${t}';PROEF.DOE.diep('boerderij')`]);
+  for (const t of ['deel', 'stadion', 'kopen', 'tenue']) l.push(['zaak-club-' + t, `${p}S.kies.eigenclub='${t}';S.kies.blad_voetbal='club';PROEF.DOE.diep('club')`]);
+  l.push(['zaak-wagen', `${p}S.kies.blad_horeca='wagen';PROEF.DOE.diep('burger')`], ['zaak-wagens', `${p}S.kies.blad_vracht='wagens';PROEF.DOE.diep('vrachtzaak')`]);
+  for (const t of ['vrij', 'velden', 'percelen', 'team', 'machines', 'erf', 'kas']) l.push(['zaak-boer-' + t, `${p}S.kies.blad_boer='${t}';PROEF.DOE.diep('boerderij')`]);
   l.push(['mensen', `${p}S.tab='spelen';S.sub.spelen='verhaal';S.diep='mensen'`], ['spelletjes', `${p}S.tab='spelen';S.sub.spelen='sport';S.diep='spelletjes'`]);
   for (const s of scenes) l.push(['hud-' + s, `${p}S.scherm='spel';S.scene='${s}'`], ['kort-' + s, `${p}S.scene='${s}';S.rit=PROEF.SCENES['${s}'].kort;S.scherm='kort';S.kies.kort='${s === 'b_klein' ? '' : 'toetsen'}'`]);
   l.push(['wiel', `${p}S.scherm='spel';S.scene='b_trein';S.wiel=0`]);

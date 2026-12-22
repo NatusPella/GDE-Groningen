@@ -80,13 +80,13 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 
 Het spel heeft naast voetbal en de boerderij ook treinen, bussen, vracht en vliegen. Een eigen tab per systeem houdt niet op. Route B (`route-b.html`, ook via de knop bovenaan het prototype) lost dat anders op:
 
-- zes tabs: Nu, Kaart, Spelen, Bezit, Samen en Systeem;
+- zeven tabs: Nu, Kaart, Spelen, Bedrijven, Spullen, Samen en Systeem;
 - tijdens een rit of wedstrijd geeft Esc een klein pauzeblad, met het hele menu één knop verder;
-- elk groot systeem heeft onder Spelen hetzelfde menu: Verder, Vrij spelen en eigen onderdelen;
-- spelen staat onder Spelen, beheren onder Bezit, met een knop heen en weer;
-- wie halverwege stopt, gaat later verder bij de laatste halte.
+- elk groot systeem heeft één menu: Verder, Vrij spelen, eigen onderdelen en, als het van jou is, ook het beheer;
+- dat menu open je via Spelen of via Bedrijven, het is hetzelfde menu;
+- trein en bus wachten bij de laatste halte en vracht houdt de lading; korte klussen, vluchten en wedstrijden vervallen, en dat staat vooraf onder de stopknop.
 
-Samen spelen: iedere speler heeft een eigen menu, rit en voortgang. De wereld loopt door bij pauze. Een tijdsprong is een voorstel aan de groep (J of N). Valt iemand weg, dan blijft diens bewaarde rit van die speler; wie later aansluit, begint gewoon zelf. Bewaren halverwege een rit is per systeem nog te bouwen en hier niet nagekeken in de spelcode.
+Samen spelen: iedere speler heeft een eigen menu, rit en voortgang. De wereld loopt door bij pauze. Een tijdsprong is een voorstel aan de groep (J of N). Valt iemand weg, dan blijft diens bewaarde rit van die speler; wie later aansluit, begint gewoon zelf. Bewaren halverwege bestaat nog niet: `sidejobs.js` beëindigt een dienst bij stoppen en laden, en `savegame.js` schrijft geen treindienst weg.
 
 ## Rust bij het klikken
 

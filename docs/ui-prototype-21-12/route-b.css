@@ -16,3 +16,7 @@
 .bgroep { position: absolute; right: 56px; bottom: 92px; display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
 #taken { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; } #taken li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 16px; } #taken .toon { font-size: 18px; padding: 10px 13px; } #taken .toon[aria-pressed="true"] { background: #0e6b3c; border-color: #0e6b3c; color: #fff; }
 .balbum .foto[style*="height:"]:first-child, .balbum > .twee { max-height: 412px; }
+.bchip { position: absolute; left: 16px; top: 16px; min-height: 44px; padding: 6px 12px; }
+.bclub { display: grid; grid-template-columns: 118px 1fr; gap: 14px; height: 412px; } .bclub > nav { gap: 10px; } .bclub > nav .t { flex: 1; min-height: 0; font-size: 18px; gap: 6px; } .bclub > nav .t svg.i { font-size: 34px; }
+.bslot { font-size: 18px; color: var(--zacht); padding-left: 4px; } .bplek { display: flex; align-items: center; gap: 8px; margin-right: 12px; }
+.btoets .grid { column-gap: 30px; } .bgroep > :not(.k) { zoom: .6; }
