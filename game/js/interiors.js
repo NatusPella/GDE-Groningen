@@ -61,12 +61,12 @@ import { closedLine } from './interioropening.js'; // openingstijden (eigenaar 1
 import { roomCode } from './multiplayerroom.js'; // Samen spelen: de verdieping en het appartement van de speler (2 bytes in de snapshot)
 import { alwaysOpenReason, markGoalBuilding, setAlwaysOpenSource, setGameShopSource, setAllDoorsSource, homeAlwaysOpenReason } from './interioraccess.js'; // geen missie, bijbaan of winkel van het spel strandt voor een dichte deur
 import { getSettings } from './settings.js';
-import { flatFloorPlan, liftTarget, stairTarget, liftPrompt, stairPrompt, bellLine, apartmentPlan, aptAccess, ACCESS_LINES } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
+import { flatFloorPlan, liftTarget, stairTarget, liftPrompt, stairPrompt, bellLine, apartmentPlan, aptAccess, aptSeed, ACCESS_LINES } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
 import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
 import { noteInteriorBuild, interiorCensusOf, setInteriorCensusSource } from './interiorcensus.js';
-import { inbraakOpen, inbraakBewoond, inbraakPrompt, inbraakTik, inbraakBuitSpots, inbraakBuitNeem, inbraakSpotLeeg } from './inbraak.js'; // #1401: inbreken in een woning op slot
+import { inbraakOpen, inbraakBewoond, inbraakPrompt, inbraakTik, inbraakBuitSpots, inbraakBuitNeem, inbraakSpotLeeg, inbraakOpenIn, inbraakGangTik, inbraakAppartement, appartementOpen } from './inbraak.js'; // #1401: inbreken in een woning op slot
 import { tasTik } from './inbraaktas.js';
 import * as combatApi from './combat.js';
 
@@ -429,7 +429,7 @@ function drop(w, ls) {
 function addNpcs(ls) {
   const { plan } = ls, L = plan.layout;
   let all = [...L.npc.map((n) => ({ ...n, level: 1 })), ...(L.upper ? L.upper.npc.map((n) => ({ ...n, level: 2 })) : [])].slice(0, MAX_NPC);
-  if (inbraakBewoond(ls.b)) all = all.filter((n) => !['bewoner', 'oma', 'boer'].includes(n.role)); // #1401: waar ingebroken is, is de bewoner een echte voetganger (inbraak.js)
+  if (ls.plan.flatApt ? inbraakOpenIn(ls) : inbraakBewoond(ls.b)) all = all.filter((n) => !['bewoner', 'oma', 'boer'].includes(n.role)); // #1401: waar ingebroken is, is de bewoner een echte voetganger (inbraak.js)
   if (!ls.grid) { ls.grid = walkGrid(L); ls.reach = reachable(L, ls.grid); ls.stage = makeStage(L, ls.grid, ls.reach); }
   // an own business: the customers of today's turnover (Bezit), on top of the loose ones the layout has
   let want = 0;
@@ -631,6 +631,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   if (!ls.flatFloor) refreshDoorCue(w, ls, dd, inside, st.open);
   const cueMs = performance.now() - cueT0;
   if (!ls.flatFloor) try { inbraakTik(w, ls, dt, { onFoot, dd, inside, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi }); } catch (e) { console.error('inbreken', e); } // #1401
+  if (ls.flatFloor && S.inside === ls) try { flatInbraak(w, ls, dt, onFoot); } catch (e) { console.error('inbreken', e); } // #1401: ook bij de buren in een flat
   if (cueMs >= 25) hitchlog.note('interieur: deurmarkering', cueMs); // #1534
   // a closed door says so, once per approach
   if (!ls.flatFloor && !st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
@@ -738,7 +739,7 @@ function nearSpot(w) {
 function inbraakGrid(ls) {
   if (!ls.grid) { const L = ls.plan.layout; ls.grid = walkGrid(L); ls.reach = reachable(L, ls.grid); }
   // de buit komt in de woning zodra er ingebroken is: als gebruiksplekken naast de rest (een keer)
-  if (inbraakOpen(ls.b) && !ls.buitGezet) { ls.buitGezet = true; ls.plan.layout.use.push(...inbraakBuitSpots(S.world, ls, ls.grid, ls.reach)); }
+  if (inbraakOpenIn(ls) && !ls.buitGezet) { ls.buitGezet = true; ls.plan.layout.use.push(...inbraakBuitSpots(S.world, ls, ls.grid, ls.reach)); }
   return { grid: ls.grid, reach: ls.reach };
 }
 
@@ -843,7 +844,30 @@ function aptOpenFor(ls, s, asked) {
   let own = false;
   try { own = !!S.hooks.owned(ls.b); } catch (e) { own = false; }
   const rang = S.rang && S.rang.b === ls.b && S.rang.number === s.number && S.time - S.rang.t < 30;
-  return aptAccess(seed, ls.flatFloor || 0, s.number, hourNow, { own, always: !!homeAlwaysOpenReason(ls.b), asked: asked || rang });
+  const acc = aptAccess(seed, ls.flatFloor || 0, s.number, hourNow, { own, always: !!homeAlwaysOpenReason(ls.b), asked: asked || rang });
+  if (!acc.open && S.world && appartementOpen(S.world, aptSeed(seed, ls.flatFloor || 0, s.number))) return { open: true, why: 'ingebroken' };
+  return acc;
+}
+// De inbraak op een verdieping (#1401): aan de gang het slot van een dichte voordeur, binnen de bewoner, de buit en de politie.
+function flatInbraak(w, ls, dt, onFoot) {
+  if (ls.plan.flatApt) {
+    if (!appartementOpen(w, ls.plan.seed)) return;
+    inbraakAppartement(w, ls, hourOf(w));
+    inbraakTik(w, ls, dt, { onFoot, dd: 99, inside: true, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi });
+    return;
+  }
+  if (!ls.plan.layout.flat) return;
+  const p = hoofdspeler(w), base = S.plans.get(ls.b);
+  let deur = null, bd = 1.7;
+  for (const s of ls.plan.layout.use) {
+    if (s.id !== 'aanbellen' || !onFoot || !p) continue;
+    const [x, y] = toWorld(ls.plan.frame, s.u, s.v), d = Math.hypot(p.x - x, p.y - y);
+    if (d < bd && !aptOpenFor(ls, s, false).open) { bd = d; deur = { x, y, number: s.number, seed: aptSeed(base && base.plan ? base.plan.seed : ls.plan.seed, ls.flatFloor, s.number) }; }
+  }
+  if (inbraakGangTik(w, deur, dt)) {
+    const door = ls.plan.layout.flat.doors.find((d) => d.number === deur.number);
+    if (door) switchFlatFloor(w, ls, ls.flatFloor, 'gang', door);
+  }
 }
 // de tekst bij de lift, de trap en de bel van een flat (null: de gewone tekst van PROMPT)
 function flatPrompt(hit) {
@@ -851,7 +875,7 @@ function flatPrompt(hit) {
   if (s.id === 'lift' && floors > 1) return liftPrompt(ls.flatFloor || 0, floors);
   if (s.id === 'trap' && floors > 1) return stairPrompt(ls.flatFloor || 0, floors);
   if (s.id === 'trapop' && floors > 1) return { label: 'Trap op', sub: `Naar de ${Math.min(floors - 1, (ls.flatFloor || 0) + 1)}e verdieping` };
-  if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: `${s.number}, fam. ${s.name}` } : { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}` };
+  if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: `${s.number}, fam. ${s.name}` } : { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}. F: slot openmaken` };
   if (s.id === 'gang') return { label: 'Naar de gang', sub: ls.plan.label || '' };
   return null;
 }

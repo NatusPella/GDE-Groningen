@@ -10,3 +10,7 @@ Een woning van een ander die op slot zit, is te openen. Code: `game/js/inbraakre
 - **Buit delen en buren (golf13):** twee inbrekers in één woning pakken niets dubbel (MISC_INBRAAKBUIT); de buren van een buurt herkennen je bij elke ontdekte inbraak en je naam krijgt een diepere deuk (inbraakburen.js, per speler). De uitkijk telt de afstand tot de deur mee.
 - **Samen spelen:** elke speler kan inbreken; de open woning en de neergeslagen bewoner worden gedeeld (EXTRA-bericht), het gezocht-niveau is per speler. Een medespeler buiten kan als uitkijk (H, Shift+H waarschuwt) de bewoner afleiden: inbraakuitkijk.js. Bewoners zijn gewoon, schuchter of buurtapp (inbraakgesprek.js typeVan): ander bedrag, andere regel, andere deuk in je naam. Zie docs/COOP-GAST.md.
 - **Niet bewaard:** na een herstart is de woning weer dicht.
+
+## Flats (#1401)
+
+Aan de gang van een flat: F bij een dichte voordeur start het slot, F drukt de pennen. Binnen gelden dezelfde regels als in een woning (bewoner, buit, politie), met het zaad van het appartement. Het eigen appartement staat altijd open en kent geen inbraak. Samen spelen: de opengemaakte deur is wereldtoestand (dezelfde lijst als bij woningen), buit en buurtgeheugen zijn per speler. Test: `scripts/inbraak_flat_test.mjs`. Beeld: nog niet bekeken.

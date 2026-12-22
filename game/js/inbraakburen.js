@@ -2,7 +2,7 @@
 // pech; wie in dezelfde buurt vaker ontdekt wordt, krijgt een steeds diepere deuk in zijn naam (en dus een kleinere winkelkorting en meer wantrouwen: dat
 // loopt via de ene reputatiescore, reputation.js). Pure regels, getest in scripts/inbraakburen_test.mjs; de glue staat in inbraak.js.
 //
-// Samen spelen: de buurtherinnering is per speler en blijft in het eigen spel (world.inbraakBuren, niet over het net, niet in een save): wat jij
+// Samen spelen: de buurtherinnering is per speler en blijft in het eigen spel (world.inbraakBuren, niet over het net; wel in je eigen save): wat jij
 // in een straat deed weten alleen jouw buren, niet die van een medespeler. Elke speler kan het overkomen; er is geen hostrecht. De deuk gaat
 // naar de eigen reputatie van wie ontdekt werd (reputationlive.js changeReputation), de sterren blijven het gezocht-niveau van die speler.
 import { typeVan } from './inbraakgesprek.js';
@@ -24,6 +24,22 @@ export const BUREN_TEKST = {
 
 export const burenStand = (world) => (world.inbraakBuren instanceof Map ? world.inbraakBuren : (world.inbraakBuren = new Map()));
 export function wisBuren(world) { if (world.inbraakBuren instanceof Map) world.inbraakBuren.clear(); }
+
+// Het geheugen in de save: per buurt [sleutel, aantal, ouderdom in seconden, woningzaden]. Vergeten buurten vallen weg.
+export function burenSave(world) {
+  const nu = Number(world.time) || 0, uit = [];
+  for (const [key, b] of burenStand(world)) if (nu - b.t <= BUREN_GEHEUGEN_S) uit.push([key, b.n, Math.max(0, Math.round(nu - b.t)), [...b.woningen].slice(-BUREN_MAX)]);
+  return uit.slice(-BUREN_MAX);
+}
+export function burenLaad(world, data) {
+  const m = burenStand(world), nu = Number(world.time) || 0;
+  m.clear();
+  if (!Array.isArray(data)) return;
+  for (const r of data.slice(-BUREN_MAX)) {
+    if (!Array.isArray(r) || typeof r[0] !== 'string' || !(r[1] > 0) || !(r[2] >= 0) || r[2] > BUREN_GEHEUGEN_S || !Array.isArray(r[3])) continue;
+    m.set(r[0], { n: Math.floor(r[1]), t: nu - r[2], woningen: new Set(r[3].slice(0, BUREN_MAX).map((s) => Number(s) >>> 0)) });
+  }
+}
 
 // Een ontdekte inbraak (de bewoner belde) in deze buurt. Geeft { n, rep, tekst }: de hoeveelste keer in de geheugenduur, de deuk in je naam (negatief)
 // en de regel voor in beeld. Een woning die al is onthouden telt niet nog eens (dezelfde bewoner belt niet twee keer in één klus).

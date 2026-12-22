@@ -33,16 +33,66 @@ const huizen = new WeakMap(); // pand -> { open, pick, pogingen, bewoner, ped, b
 const REIKWIJDTE = 2.4;       // m van de deur waar de inbreekknoppen werken
 const SCHOT_R = 4.5;          // m: een schot zo dichtbij en op de deur gericht schiet het slot eruit
 
+// Een appartement in een flat (ls.plan.flatApt) is een eigen woning: eigen bewoner, buit en stand, naast die van de begane grond.
+const appartementen = new WeakMap(); // pand -> Map(seed -> sleutel)
+const sleutelVan = (ls) => {
+  if (!ls.plan.flatApt) return ls.b;
+  let m = appartementen.get(ls.b);
+  if (!m) appartementen.set(ls.b, m = new Map());
+  const s = ls.plan.seed >>> 0;
+  if (!m.has(s)) m.set(s, {});
+  return m.get(s);
+};
+const huisVanLs = (ls) => huizen.get(sleutelVan(ls));
 const huisVan = (w, ls, uur) => {
-  let h = huizen.get(ls.b);
+  const k = sleutelVan(ls);
+  let h = huizen.get(k);
   if (h && h.epoch !== (w.inbraakEpoch | 0)) h = null; // een andere save of sessie: deze woning begint opnieuw (wisInbraak)
-  if (!h) { h = { epoch: w.inbraakEpoch | 0, open: false, pick: null, pogingen: 0, bewoner: maakBewoner(ls.plan.seed, uur), ped: null, buit: buitVan(ls.plan.seed), genomen: genomenVan(w, ls.plan.seed), lawaai: 0, kickT: -9, bullets: new WeakSet(), gezien: false }; huizen.set(ls.b, h); }
+  if (!h) { h = { epoch: w.inbraakEpoch | 0, open: false, pick: null, pogingen: 0, bewoner: maakBewoner(ls.plan.seed, uur), ped: null, buit: buitVan(ls.plan.seed), genomen: genomenVan(w, ls.plan.seed), lawaai: 0, kickT: -9, bullets: new WeakSet(), gezien: false }; if (ls.plan.layout && ls.plan.layout.apt && ls.plan.layout.apt.empty) Object.assign(h.bewoner, { thuis: false, fase: 'weg' }); huizen.set(k, h); }
   return h;
 };
 
 export const inbraakOpen = (b) => { const h = huizen.get(b); return !!(h && h.open); };
 // de bewoner van een woning waar ingebroken is is echt (een voetganger): de losse figuranten uit de indeling blijven dan weg (interiors.js addNpcs)
 export const inbraakBewoond = (b) => { const h = huizen.get(b); return !!(h && h.open); };
+export const inbraakOpenIn = (ls) => { const h = huisVanLs(ls); return !!(h && h.open); };
+// Is er in dit appartement ingebroken (door wie dan ook)? Dan staat de voordeur aan de gang open (#1401).
+export const appartementOpen = (w, seed) => (inbraakMap(w).get(seed >>> 0) || 0) >= I_OPEN;
+
+// ---- de voordeur van een appartement aan de gang (#1401): F start het slot, F drukt de pennen ------------------------------------
+const SLOT_R = 1.1; // m van de belplek
+let gangSlot = null; // { seed, pick, kapot }
+// Elke tik op een verdieping met een gang. deur: { seed, x, y, number } van de dichtstbijzijnde dichte voordeur, of null.
+// Geeft true op het moment dat het slot open is; de aanroeper gaat dan naar binnen. Lawaai van een schop is hier niet: stil werk.
+export function inbraakGangTik(w, deur, dt) {
+  const p = hoofdspeler(w);
+  if (!deur || !p || Math.hypot(p.x - deur.x, p.y - deur.y) > SLOT_R + 0.6) { gangSlot = null; toonPick(null); return false; }
+  if (gangSlot && gangSlot.seed !== deur.seed) gangSlot = null;
+  const druk = !!(w.input && w.input.wasPressed('f'));
+  if (gangSlot) pickTik(gangSlot.pick, dt);
+  if (druk) {
+    w.input.consume('f');
+    if (!gangSlot) gangSlot = { seed: deur.seed, pick: maakPick(deur.seed) };
+    else if (!gangSlot.pick.kapot) {
+      const r = pickDruk(gangSlot.pick);
+      geluid(w, r === 'raak' ? 'key_lock_turn' : 'door_wood_close', deur.x, deur.y);
+      if (gangSlot.pick.kapot) meld(w, INBRAAK_TEKST.pickKapot);
+    }
+  }
+  if (!gangSlot) { toonPick(null); return false; }
+  if (gangSlot.pick.klaar) {
+    gangSlot = null; toonPick(null);
+    meld(w, INBRAAK_TEKST.slotOpen);
+    w.stats = w.stats || {}; w.stats.inbraken = (w.stats.inbraken || 0) + 1;
+    deel(w, 'open', deur.seed);
+    return true;
+  }
+  const g = gangSlot.pick, z = pickZone(g);
+  toonPick({ pos: g.pos, zone: [z.midden - z.breed / 2, z.midden + z.breed / 2], pen: g.pen, pennen: PICK.pennen, missers: g.missers, tekst: g.melding || 'Druk F als de tikker in het groen staat' });
+  return false;
+}
+// Binnen in een appartement waar is ingebroken: zet de woning open voor de tik (bewoner, buit, politie).
+export function inbraakAppartement(w, ls, uur) { const h = huisVan(w, ls, uur); h.open = true; }
 
 // Een uitkijk (inbraakuitkijk.js) seint dat de bewoner van deze woning wordt afgeleid of dat de inbreker moet oppassen; de volgende tik past het toe.
 const uitkijkPost = new Map();
@@ -260,7 +310,7 @@ export function toonPick(m) {
 
 // De buit: spots in de woning (alleen als er ingebroken is), op vrije vloer. interiors.js voegt ze toe aan layout.use.
 export function inbraakBuitSpots(w, ls, grid, reach) {
-  const h = huizen.get(ls.b);
+  const h = huisVanLs(ls);
   if (!h || !h.open || !grid) return [];
   if (h.planRef !== ls.plan) { h.planRef = ls.plan; h.spotsGezet = false; } // een ververst plan heeft de buitplekken niet meer (audit 13-12, bevinding 16)
   if (h.spotsGezet) return [];
@@ -270,7 +320,7 @@ export function inbraakBuitSpots(w, ls, grid, reach) {
 }
 
 export function inbraakBuitNeem(w, ls, spot) {
-  const h = huizen.get(ls.b);
+  const h = huisVanLs(ls);
   if (!h || spot.k == null || h.genomen.has(spot.k)) { meld(w, INBRAAK_TEKST.leeg, 2.4); if (spot) spot.leeg = true; return true; } // al weg (ook door een medespeler): de plek is leeg
   const item = h.buit[spot.k];
   if (!item) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
@@ -310,13 +360,13 @@ export function inbraakForceer(w, ls, hoe = 'lockpick') {
 
 // De meter van de bewoner voor de strook (#1677): gezien, belklok en slaapbalk; null als er niets te meten valt. De tekening is beeldwerk (inbraak.css).
 export function meterModel(ls) {
-  const h = ls && huizen.get(ls.b);
+  const h = ls && huisVanLs(ls);
   return h ? inbraakMeter(h.bewoner) : null;
 }
 
 // Het lockpickbalkje (DOM, tekening in inbraak.css): de tikker, de groene zone en de pennen. null zolang er niet gepickt wordt.
 function pickModel(ls) {
-  const h = ls && huizen.get(ls.b);
+  const h = ls && huisVanLs(ls);
   if (!h || !h.pick) return null;
   const z = pickZone(h.pick);
   return { pos: h.pick.pos, zone: [z.midden - z.breed / 2, z.midden + z.breed / 2], pen: h.pick.pen, pennen: PICK.pennen, missers: h.pick.missers, kapot: h.pick.kapot, tekst: h.pick.melding || 'Druk E als de tikker in het groen staat' };

@@ -67,6 +67,7 @@ import { registerSaveGame, registerSaveTimers, registerGastVerhaal, registerGast
 import { karakterVoorSave, clearActivity } from './karakterbonus.js';
 import { hitchlog } from './hitchlog.js';
 import { wisInbraak } from './multiplayerinbraak.js';
+import { burenSave, burenLaad } from './inbraakburen.js';
 import { STEPS, PARTS, stepDone,stepAvailable, nextStoryStep, chapterLineMigrate, electiveMigrate, ARC_ID } from './storyarc.js';
 import { euro as geldEuro } from './geldtekst.js';
 
@@ -364,6 +365,7 @@ function serialize(w) {
     eten: veilig('eten', () => etenSave(w)),
     honger: veilig('honger', () => getHungerSave(w)),
     stats: { ...w.stats },
+    buren: burenSave(w), // #1401: wat de buurt nog weet van je inbraken
     straatVervolg: veilig('straatVervolg', () => bewaarVervolg(w.straatVervolg)), // #1681: wat de straat je nog gaat zeggen
     character: karakterVoorSave(w),   // het eigen personage, ook midden in een activiteit als Tessa (karakterbonus.js)
     pos,
@@ -883,6 +885,7 @@ function applySaveRaw(w, d) {
     w.cameraOverride = null;
     w.minigameUntil = 0;
     wisInbraak(w); // de open woningen en de genomen buit van de vorige stand horen niet bij deze save (audit 13-12)
+    burenLaad(w, d.buren);
     const lost = !(typeof d.money === 'number' && Number.isFinite(d.money)) && ('money' in d);
     w.money = lost ? estimateLostMoney(d) : clamp(num(d.money, 0), 0, MAX_MONEY);
     w._goodMoney = w.money;

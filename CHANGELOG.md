@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Inbreken kan ook bij de buren in een flat: met F maak je een slot aan de gang open. De buurt onthoudt je inbraken nu ook na het opslaan. Samen spelen: een opengemaakt appartement staat voor iedereen open, de buit en de buurt zijn per speler.
 - Winkels houden hetzelfde kenmerk, ongeacht de volgorde waarin de wereld ze plaatst. Samen spelen: host en gast komen op hetzelfde uit.
 - Twee proefstanden onder Instellingen, standaard uit: Verre skyline en Gebakken licht. Samen spelen: per speler, alleen het eigen beeld.
 - Bij het naderen van bruggen, viaducten en tunnels worden taluds en muren in kleine stappen opgebouwd, zodat het beeld minder lang blijft hangen (#1713)
