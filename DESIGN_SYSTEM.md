@@ -411,6 +411,41 @@ Layouts are designed at couch distance and on the Steam Deck: large targets, d-p
 3. **Visual regression per screen:** Electron screenshots of every screen at 1280x800, 1920x1080 and 4K, in both modes, against approved references.
 4. **Migration as one epic:** HUD trial first, then pause and map, phone, shops and offers, minigames, Samen spelen, load and boot screens. No release ships a half-migrated screen.
 
+## Version 2: picture first (22 December, ADR 0096)
+
+> **Status.** This chapter is the target for every menu, HUD, map, shop and load screen. The material (inks, print effects, type) stays the summer screen print above; version 2 changes *how much* a screen says and *where* things live. The clickable reference is [docs/ui-prototype-21-12](docs/ui-prototype-21-12/route-b.html), "Route B". Where a chapter below describes the older menu (a rail with groups, green primary buttons, 125 words), this chapter wins.
+
+**Eight rules you can measure**
+
+1. Every choice is a sign with at most two words. A sign never stands alone, a sentence never explains a button.
+2. A choice screen holds at most 60 words, a reference screen (settings, controls, credits) 270. The HUD holds at most 15, without subtitles.
+3. No percent signs in menus and HUD. A step or level is dots (`dots()`), health or stock is blocks (`blocks()`). An exact number stays where you act on it: distance, price, time, ammo, speed.
+4. Every fact has one owner on the screen.
+5. One yellow button per screen: what you probably want. Green is where you are, red cannot be undone and is held down.
+6. The middle of the screen belongs to the world, except for a question or a big moment.
+7. Colour never stands alone: raster is closed or empty, a tick is done, players also have their own shape.
+8. A click refreshes only the part that changes. Tab bar, list and unchanged parts stay in the page and no animation starts again; only another screen may slide in briefly.
+
+**Seven tabs.** Nu, Kaart, Spelen, Bedrijven, Spullen, Samen, Systeem. The tab bar is on top (`.ds-z-toptabs`), the parts of a tab are on the left (`.ds-z-zij`). The table of what lives where is in [ui-taal.md](.specs-fire/standards/ui-taal.md), "Menu's".
+
+**One menu per thing, two doors.** A farm, a club or a freight firm has one menu with doing and managing together. Spelen and Bedrijven open that same menu. The order is fixed: Verder, Vrij spelen, its own parts, and what you own. Never split one thing over two tabs.
+
+**A small pause sheet.** During a shift, ride or match Esc opens a small sheet: Verder, one button that fits this game, Besturing, Stoppen, and the whole menu one step further. Under Stoppen it says what you keep and what you lose, before you hold it. Do not promise saving that the code does not do.
+
+**Way back.** Esc or Start always closes to the game. B or Backspace goes one step back. LB and RB change tab, LT and RT the part, Y searches. The same slots as before (`PAD_MAPS.menu`).
+
+**HUD.** One goal bar on top (sign, two to four words, direction, distance, dots per step). Wanted is stars, an eye and a red minimap, without loose cards. Health is five blocks and shows on damage. Money, time, area, music and saving show only when they change. A key hint sits at the thing in the world. `decideHud` keeps deciding what may show.
+
+**Map and minimap.** One palette for both: blue water, green parks, stone houses, white streets, orange main roads. Yellow is only the route, a red area only danger.
+
+**Shops.** One family: name and money on top, a picture and one price per thing, a receipt, one yellow button. Leaving without paying puts everything back.
+
+**Loading.** Where you are going, one sentence, a bar without a percentage, and a way out when it takes long or fails.
+
+**Empty and full.** Design every screen for a new player, a player halfway and a player with everything. An empty screen has one way forward; a long list groups on what has to be done.
+
+**Samen spelen.** Every player has their own menu, HUD, shift and progress; nothing here is a host right (ADR 0069). The world goes on while you pause. A time jump is a proposal to the group (J or N). Someone who leaves or joins changes only the number of dots and players.
+
 ## HUD-kaarten: typografische rollen
 
 Every HUD card (tip, music card, phone and news card, achievement toast, activity and wait card, goal, chase and police card) takes its text size from five roles, never from its own pixel value. The same role is the same size on every card kind. Tokens in `ds-tokens.css`, audit and the before-and-after sizes in [docs/HUD-TYPO-21-11.md](docs/HUD-TYPO-21-11.md), enforced by `scripts/hud_typo_test.mjs`.
@@ -552,6 +587,13 @@ Since the UX audit of 23 November there is one component set, the screen print (
 | `.ds-z-status` | status as flat text with an icon and a word: no edge, no shadow, no pill | `__l`, `__w` | `--goed`, `--probleem`, `--zacht`, `--blok` (small label above the value) |
 | `.ds-z-kopband` | head band: subject (crest or icon), title with a sub line, status on the right | `__eb`, `__titel`, `__sub`, `__rechts` | `--compact` |
 | `.ds-z-tabel` | table with real columns, tabular figures, a sticky head and a chosen row | none | `aria-selected` or `aria-current`, `zone-op`, `zone-neer` |
+| `.ds-z-tegel` | tile: a sign, one or two words and at most one extra (dots, blocks or a price); `tile()` in dsvisual.js | `__naam` | `--op` or `[aria-pressed]` (chosen), `--dicht` (raster, dashed, says why), `--laag` |
+| `.ds-z-stip` | dots for a step or a level, `dots()`; at most twelve | none | `.is-vol` done, `.is-nu` now |
+| `.ds-z-blok` | blocks for health, stock or condition, `blocks()`; anything above zero shows at least one | none | `--laag` (one left: red) |
+| `.ds-z-punt` | pink dot: something waits here, `waitDot()`; a number only when you act on it | none | none |
+| `.ds-z-foto` | a picture from the game; text sits on an ink band, never loose on the picture | `__band` | none |
+| `.ds-z-toptabs`, `.ds-z-toptab` | the seven tabs at the top of the menu: a sign with one word | none | `[aria-selected="true"]` is bordgroen |
+| `.ds-z-zij` | the parts of a tab, on the left | `__rij` | `[aria-current="page"]` |
 <!-- ds-componenten:end -->
 
 **Screen-print components (#992).** They live in `ds-components.css`, named `.ds-z-*`, next to the older paper components, so a screen moves one component at a time. They read only the screen-print tokens in `ds-tokens.css` (inks, `--ds-schaduw-hard*`, `--ds-misdruk`, `--ds-schuin`, `--ds-raster`) and one surface, `.ds-zeef`. Rules: a hard shadow and its pressed state use the same offset (`--ds-hard-x`, `--ds-hard-y`); misregistration (`text-shadow: var(--ds-misdruk)`, the only text shadow allowed) sits on titles and HUD changes, never on a sentence or a keycap; the raster is never behind text (a strip or its own block); no animation over 250 ms. **Rustig drukwerk** (`html.rustig-drukwerk`, set by the setting of the same name; `.ds-rustig` scopes it to a gallery panel) zeroes misregistration, tilt, raster and motion through the tokens and swaps the bordgroen and roze inks for darker ones; every text pair is at least 7:1 there, which `ds_tokens_test` computes. An empty or unavailable thing keeps a dashed edge and a word. `ds-galerij.html` shows every component in every state, left in normal print and right in Rustig drukwerk.

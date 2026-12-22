@@ -3519,6 +3519,10 @@
    "reden": "Designsysteem."
   },
   {
+   "glob": "dsvisual",
+   "reden": "Designsysteem, alleen tekenreeksen."
+  },
+  {
    "glob": "minimapheat",
    "reden": "Alleen beeld op de kaart."
   },
