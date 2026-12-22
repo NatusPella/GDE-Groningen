@@ -1,0 +1,16 @@
+/* The Spelen sheet (spelenui.js, ADR 0096): the story as a band, tiles in a grid of four. Tokens only. */
+.sp-sheet { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; min-height: 0; overflow: auto; padding: var(--ds-s-4) var(--ds-s-5); }
+.sp-sheet .ds-z-tussenkop, .sp-title { margin: var(--ds-s-2) 0 0; }
+.sp-title { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); }
+.sp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-s-4); }
+.sp-sheet .sp-tile { min-height: var(--ds-tegel-h-laag); gap: var(--ds-s-2); }
+.sp-sheet .sp-tile > svg { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
+.sp-sheet .sp-tile small { font-size: max(var(--ds-t-hulp), var(--ds-t-label)); }
+.sp-story { flex: none; }
+.sp-story .ds-z-foto__band { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.sp-act { display: inline-flex; align-items: center; gap: var(--ds-s-3); width: 100%; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
+.sp-act > svg { width: var(--ds-s-5); height: var(--ds-s-5); }
+.sp-story__title { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: 1.1; overflow-wrap: anywhere; }
+.sp-story__acts { display: flex; gap: var(--ds-s-4); }
+.sp-story__acts svg { width: var(--ds-s-5); height: var(--ds-s-5); }
+@media (max-width: 900px) { .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
