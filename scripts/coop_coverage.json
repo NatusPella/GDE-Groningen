@@ -3823,7 +3823,7 @@
    "reden": "Netwerkbeveiliging aan de gastkant (#1602): per tijdvak een plafond op beloningen en boetes van de host; per speler op het eigen apparaat, geen nieuw bericht en geen hostrecht. Test coopplafond_test."
   },
   {
-   "glob": "kunst/kunstboekje",
+   "glob": "kunst/artbooklet",
    "reden": "Per speler: het Kunstroute-boekje onder Prestaties leest de eigen set van dit apparaat (#429, #1733); niets over het net."
   },
   {
