@@ -7,6 +7,8 @@ const tap = (k, code) => { key(k, code, 'keydown'); key(k, code, 'keyup'); };
 const laadt = () => !!document.querySelector('#loading:not([hidden]), .ls.on:not(.out)');
 const klaar = () => document.body.classList.contains('game-started') && window.__debug && window.__debug.world && window.__debug.world.map && !laadt();
 const done = [];
+const cine = await imp('cinematics');
+const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 500);
 for (let i = 0; i < 240 && !klaar(); i++) {
   if (!document.body.classList.contains('game-started')) tap('Enter', 'Enter');
   if (window.__debug && window.__debug.world && window.__debug.world.paused) tap(' ', 'Space');
@@ -16,8 +18,7 @@ for (let i = 0; i < 240 && !klaar(); i++) {
 }
 await sleep(3000);
 const D = window.__debug; const w = D.world;
-const cine = await imp('cinematics'); const PM = await imp('pausemenu');
-const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
+const PM = await imp('pausemenu');
 w.devInvuln = true; D.input.canLock = () => false;
 if (document.pointerLockElement) document.exitPointerLock();
 await document.fonts.ready;
@@ -29,10 +30,11 @@ await probeer('kaart', async () => { PM.openPauseMenu('map'); await shot('kaart'
 await probeer('kaart-dicht', async () => { PM.openPauseMenu('map'); await sleep(1500); for (let i = 0; i < 6; i++) { tap('+', 'Equal'); await sleep(200); } await shot('kaart-dicht', 3000); PM.closePauseMenu(); });
 await probeer('hoofdmenu', async () => { const L = await imp('launchchoiceui'); L.openHoofdmenu({ moeilijkheid: null }); await shot('hoofdmenu', 3000); document.getElementById('online-start')?.remove(); });
 const weg = () => document.getElementById('online-start')?.remove();
+await probeer('kaart-open', async () => { PM.openPauseMenu('map'); await sleep(1500); document.querySelector('[data-tegel="4"]').click(); await shot('kaart-open', 3000); for (let i = 0; i < 4; i++) { tap('+', 'Equal'); await sleep(200); } await shot('kaart-open-dicht', 3000); document.querySelector('[data-tegel="4"]').click(); PM.closePauseMenu(); });
 await probeer('plek', async () => { PM.openPauseMenu('map'); await sleep(2000); document.querySelector('[data-act="dichtbij"]').click(); await sleep(300); document.querySelector('[data-bij="0"]').click(); await shot('plek', 2500); PM.closePauseMenu(); });
 await probeer('dichtbij', async () => { PM.openPauseMenu('map'); await sleep(2000); document.querySelector('[data-act="dichtbij"]').click(); await shot('dichtbij', 1000); PM.closePauseMenu(); });
 await probeer('moeilijkheid', async () => { const M = await imp('difficultyui'); M.openDifficultyCard({ overMenu: true }); await shot('moeilijkheid', 2000); tap('Escape', 'Escape'); weg(); });
 await probeer('woning', async () => { const M = await imp('startwoningui'); M.openStartwoningKaart({ overMenu: true }); await shot('woning', 2000); tap('Escape', 'Escape'); weg(); });
-await probeer('laden', async () => { const L = await imp('loadscreen'); L.startLoadScreen(w, { kind: 'travel', name: 'Uithuizen' }); await shot('laden', 600); });
+await probeer('laden', async () => { const L = await imp('loadscreen'); L.startLoadScreen(w, { kind: 'travel', name: 'Uithuizen' }); await shot('laden', 1200); });
 clearInterval(skipper);
 return done;

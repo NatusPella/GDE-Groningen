@@ -187,6 +187,7 @@ html.reduce-motion .dk-rij { transition: none; }
 .dk-knoppen .sk-keuze, .sw-knoppen .sk-keuze { align-items: center; text-align: center; }
 .sw-knoppen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sw-kaart { width: min(1000px, 100%); }
+.sw-kaart .os-uitleg { margin: var(--ds-s-4) 0 0; }
 .dk-knoppen .sk-label, .sw-knoppen .sk-label { padding-right: 0; }
 .sw-knoppen .sk-label { font-size: var(--ds-t-kaart-titel); }
 .sw-knoppen .sk-uitleg { font-size: var(--ds-t-kaart-body); }

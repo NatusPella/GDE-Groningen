@@ -463,16 +463,19 @@ function injectStyles() {
     /* UI versie 2 (ADR 0096): lagen als tegels links, plekkaart rechts met groot teken en één gele knop */
     .mv-tegels, .mv-dichtbij { position: absolute; z-index: 2; pointer-events: auto; display: grid; gap: var(--ds-s-1); padding: var(--ds-s-1); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
     .mv-tegels { left: var(--ds-s-3); top: var(--ds-s-3); grid-template-columns: 1fr; }
-    .mv-dichtbij { right: 4rem; top: var(--ds-s-3); grid-template-columns: repeat(3, 1fr); z-index: 4; padding: var(--ds-s-2); gap: var(--ds-s-2); }
+    .mv-dichtbij { right: 4rem; top: 5rem; grid-template-columns: repeat(3, 1fr); z-index: 4; padding: var(--ds-s-2); gap: var(--ds-s-2); }
     .mv-dichtbij[hidden] { display: none; }
     .mv-tegel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 4.5rem; min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1); background: var(--ds-c-sel-vlak); color: var(--ds-c-ink-inkt); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(13px, var(--menu-min, 13px)); line-height: 1; }
     .mv-tegel svg { width: 1.6rem; height: 1.6rem; }
     .mv-tegel[aria-pressed="false"] { background: var(--ds-c-papier-2); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); color: var(--ds-c-inkt-zacht); }
     .mv-tegel:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-    .mapview-zoom { left: auto; right: var(--ds-s-3); top: var(--ds-s-3); bottom: auto; }
-    .mapview-card { position: absolute; right: 4.5rem; top: var(--ds-s-3); grid-template-columns: minmax(0, 1fr); width: 20rem; max-height: calc(100% - var(--ds-s-7)); overflow-y: auto; align-content: start; }
+    .mapview-zoom { left: auto; right: var(--ds-s-3); top: 5rem; bottom: auto; }
+    @media (min-width: 701px) { .mapview-header .mv-hl { padding-left: 5rem; } }
+    .mapview-card { position: absolute; right: 4.5rem; top: 5rem; grid-template-columns: minmax(0, 1fr); width: 20rem; max-height: calc(100% - 9rem); overflow-y: auto; align-content: start; }
     .mapview-card .mv-ico { width: 100%; height: 6rem; }
     .mapview-card .mv-ico img { width: 4rem; height: 4rem; }
+    /* het pauzemenu verbergt het teken op de ingebedde plekkaart; op een scherm met ruimte hoort het er juist bij */
+    @media (min-width: 701px) and (min-height: 600px) { #pause-menu .mapview-overlay.embedded .mapview-card .mv-ico { display: grid; flex: 0 0 auto; } }
     .mapview-card b { font-size: var(--ds-t-kaart-getal); text-shadow: var(--ds-misdruk); }
     .mapview-card small { font-size: max(16px, var(--menu-min, 16px)); }
     .mapview-card .mv-actie { color: var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); justify-content: center; }
@@ -3663,7 +3666,7 @@ const DICHTBIJ = [
   { label: 'Trein', icoon: 'trein', zoek: () => getStationsForRender().map((h) => ({ ...h, kind: 'station' })) },
   { label: 'Thuis', icoon: 'thuis', zoek: () => getHomeForRender().map((h) => ({ ...h, kind: 'home' })) },
 ];
-const tegelAan = (t) => t.layers.every((k) => layerOn(k));
+const tegelAan = (t) => t.layers.some((k) => layerOn(k));
 function syncLaagTegels() {
   for (const b of state.overlay.querySelectorAll('[data-tegel]')) b.setAttribute('aria-pressed', String(tegelAan(LAAG_TEGELS[Number(b.dataset.tegel)])));
 }
