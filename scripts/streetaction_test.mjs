@@ -61,4 +61,20 @@ console.log(fails ? `${fails} FOUT` : 'streetaction_test OK');
   if (uit.length !== 1 || uit[0].x !== undefined || bewaarVervolg(undefined).length !== 0) { console.log('FOUT vervolg in de opslag', uit); process.exitCode = 1; }
   if (!/straatVervolg/.test(src('savegame.js')) || !/coopErbij\(f\.slot, ev\.id\)/.test(src('streeteventlive.js')) || !/'erbij': \(world, body/.test(src('coopnet.js'))) { console.log('FOUT bedrading erbij/opslag'); process.exitCode = 1; }
 }
+// Samen spelen: de gast krijgt de kans van de gastheer en de figuur antwoordt hem.
+{
+  const ped = { x: 10.04, y: 2 };
+  const scene = { id: 'muzikant', rollen: [{ rol: 'muzikant', ped }] };
+  const kans = A.straatKans(scene);
+  ok(kans && kans.id === 'muzikant' && kans.x === 10, 'kans met soort en plek');
+  ok(A.straatKans({ ...scene, geholpen: true }) === null && A.straatKans(null) === null, 'geen kans na de handeling');
+  const bij = A.leesStraatKans(kans, 100);
+  ok(bij && A.handelingKans(A.kansAlsScene(bij, 101), { x: 10, y: 2 }), 'de gast kan handelen');
+  ok(A.kansAlsScene(bij, 100 + A.KANS_GELDIG_S + 1) === null, 'de kans verloopt');
+  ok(A.leesStraatKans({ id: 'raar', x: 1, y: 1 }, 1) === null && A.leesStraatKans({ id: 'hond', x: 'a', y: 1 }, 1) === null, 'rommel wordt genegeerd');
+  const { readFileSync } = await import('node:fs');
+  const src = (f) => readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+  const net = src('coopnet.js');
+  ok(/'straatkans': /.test(net) && /'straatdeed': /.test(net) && /coopStraatKans\(straatKans\(ev\)\)/.test(src('streeteventlive.js')) && /tryStraatHandeling\(world\)/.test(src('coopgastlokaal.js')), 'bedrading gast');
+}
 if (fails) process.exitCode = 1;

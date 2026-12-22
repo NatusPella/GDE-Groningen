@@ -4,8 +4,8 @@
 // (toeval komt van de aanroeper). streeteventlive.js hangt de handeling aan de scène, livingworld.js leest de vervolgen.
 //
 // Samen spelen: de scène is van de wereld van wie het spel opende (de figuren staan daar); de handeling en de beloning zijn per speler
-// (eigen naam, eigen vervolg, #429). Een gast heeft de scènefiguren alleen in de snapshot: zijn handeling is nog niet bedraad (open, zie
-// het issue). Het vervolg staat alleen in het geheugen van het apparaat (niet in de save) en gaat bij laden verloren.
+// (eigen naam, eigen vervolg, #429). Een gast heeft de scènefiguren alleen in de snapshot: de gastheer stuurt hem de kans (soort en plek,
+// streetactionlive.js), hij doet de handeling in zijn eigen spel en meldt het terug, zodat de figuur antwoordt.
 export const AFSTAND = 2.6;        // m tot de rolfiguur om te kunnen handelen
 export const VERVOLG_MAX = 6;      // hooguit zoveel openstaande vervolgen per speler
 export const VERVOLG_DAGEN = [1, 3];
@@ -53,6 +53,21 @@ export function handelingKans(ev, p) {
   });
   return best;
 }
+
+// De kans die de gastheer aan de gasten stuurt: alleen soort en plek van de rolfiguur. null: niets te doen.
+export function straatKans(ev) {
+  if (!ev || ev.geholpen || !HANDELINGEN[ev.id] || !Array.isArray(ev.rollen)) return null;
+  const a = ev.rollen.find((r) => r && r.rol === HANDELINGEN[ev.id].rol && r.ped && r.ped.state !== 'dead' && !r.ped.ragdoll);
+  return a ? { id: ev.id, x: Math.round(a.ped.x * 10) / 10, y: Math.round(a.ped.y * 10) / 10 } : null;
+}
+// Bij de gast: de ontvangen kans blijft KANS_GELDIG_S gelden (de gastheer herhaalt hem); daarna is de scène voorbij.
+export const KANS_GELDIG_S = 4;
+export function leesStraatKans(body, nu) {
+  if (!body || !HANDELINGEN[body.id] || !Number.isFinite(body.x) || !Number.isFinite(body.y) || !Number.isFinite(nu)) return null;
+  return { id: body.id, x: body.x, y: body.y, tot: nu + KANS_GELDIG_S };
+}
+// De rolfiguur uit een ontvangen kans, als { id, rollen } zodat handelingKans hem gewoon beoordeelt.
+export const kansAlsScene = (kans, nu) => (kans && kans.tot > nu && HANDELINGEN[kans.id] ? { id: kans.id, rollen: [{ rol: HANDELINGEN[kans.id].rol, ped: { x: kans.x, y: kans.y } }] } : null);
 
 const pick = (lijst, roll) => lijst[Math.floor(Math.max(0, Math.min(0.999999, Number(roll) || 0)) * lijst.length)];
 export const antwoordVan = (kind, roll = 0) => (HANDELINGEN[kind] ? pick(HANDELINGEN[kind].antwoord, roll) : null);

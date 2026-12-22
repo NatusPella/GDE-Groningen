@@ -86,6 +86,7 @@ import { zetLijstBezig } from './lijstbezig.js';
 import { driveButtons, driveExtra, resetDriveButtons } from './multiplayerdrivebuttons.js';
 import { OFFENCE_KINDS, gastVerkeersboete } from './offences.js';
 import { gastPlafond } from './coopplafond.js';
+import { ontvangStraatKans, hostStraatDeed } from './streetactionlive.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { gastResetAlles } from './gastreset.js';
@@ -332,7 +333,7 @@ function endCoop(world) {
   if (arenaLoopt(world) && world.addMessage) world.addMessage(ARENA_TEKST.gestopt, 6); // (#1474) niet stil: zeg dat de ronde stopt
   pvpArenaReset(world); // de PvP-minigame stopt met de sessie: geen bord en geen ronde meer (#454)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
-  world.coopInbraakStuur = null; world.coopSchotKnal = null; world.coopErbij = null; world.coopSorryStuur = null; world.coopParkeerStuur = null; world.coopWachtStuur = null; world.parkeerwachtenVer = null; world.coopUitkijkStuur = null; world.coopUitkijkOntvang = null; world.coopSorryPraat = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
+  world.coopInbraakStuur = null; world.coopSchotKnal = null; world.coopErbij = null; world.coopStraatKans = null; world.coopStraatDeed = null; world.coopSorryStuur = null; world.coopParkeerStuur = null; world.coopWachtStuur = null; world.parkeerwachtenVer = null; world.coopUitkijkStuur = null; world.coopUitkijkOntvang = null; world.coopSorryPraat = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
   world.coopVermom = null; world.coopPolitiedruk = null; world.coopDisguiseAt = null; world.coopDrukStand = null; // G45: kleren, lak en politiedruk van een gast (multiplayerwanted.js)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
@@ -485,6 +486,7 @@ export function startHost(world, info, opts = {}) {
   world.coopDeel = (bedrag, info) => deelMetGasten(world, bedrag, info); // missies, bijbanen en prijzen: elke meespelende gast krijgt het volle bedrag (#365, #452)
   world.coopVerkeersboete = (slot, kind) => hub.announce({ k: 'verkeersboete', s: OFFENCE_KINDS.indexOf(kind) }, slot); // golf4-g1 (B2): een agent zag een gast door rood, tegen het verkeer in of te hard rijden (offences.js guestOffences); hij betaalt zelf
   world.coopErbij = (slot, id) => hub.announce({ k: 'erbij', id }, slot); // #1681: deze gast stond erbij
+  let straatGestuurd = -9; world.coopStraatKans = (kans) => { if (kans && (world.time - straatGestuurd >= 1.5 || world.time < straatGestuurd)) { straatGestuurd = world.time; hub.announce({ k: 'straatkans', ...kans }); } }; // #1681: herhaald, dus ook wie laat aansluit ziet hem
   world.coopSchotKnal = (x, y) => hub.announce({ k: 'knal', x: Math.round(x), y: Math.round(y) }); // #1627: het publiek van elke gast kijkt op
   world.coopFlits = (slot, ev) => hub.announce({ k: 'flits', w: ev && ev.soort === 'waarschuwing' ? 1 : 0, kmh: ev.kmh | 0, lim: ev.lim | 0, x: ev.x | 0, y: ev.y | 0 }, slot); // G14: de flitspaal zag een gast (flitspaalrules.js flitsGastenTik); hij betaalt zelf
   world.coopDienstNaar = (slot, body) => hub.announce({ k: 'dienstvan', ...body }, slot); // #1568: de dienst van een gast (vluchtdienst, kadedienst) meldt hem bord, doel en uitslag
@@ -611,6 +613,7 @@ export function startClient(world, transport, info, opts = {}) {
   const session = opts.voorSessie || new ClientSession(transport, { ...(opts.voorToken ? { token: String(opts.voorToken) } : null), info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
   world.coopInbraakStuur = (a, s, i) => gastInbraak(world, a, s, i); // #1401
+  world.coopStraatDeed = (id) => { const nt = world.coopNet; return !!nt && nt.role === 'client' && !!nt.joined && nt.session.sendEvent({ k: 'straatdeed', id }) !== false; }; // #1681
   world.coopSorryStuur = (geld, kennis) => gastSorry(world, geld, kennis); // #1692
   world.coopParkeerStuur = (geld) => { const nt = world.coopNet; return !!nt && nt.role === 'client' && !!nt.joined && nt.session.sendEvent(parkeerVraag(geld)) !== false; }; // #1460: een gast koopt parkeertijd; de host beoordeelt
   world.coopWachtStuur = (body) => { const nt = world.coopNet; return !!nt && nt.role === 'host' && !!nt.hub && nt.hub.announce(body); }; // #1741: de gasten zien de parkeerwacht
@@ -2000,6 +2003,8 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     if (!n || n.role !== 'host' || van < 1) return false;
     return !!sorryHost(world, van, body, { lichaam: figures(world)[van], wantedVan: (w, s) => wantedVan(w, s), sust: typeof world.coopGetuigeSust === 'function' ? world.coopGetuigeSust : null, stuur: (s, b) => { try { n.hub.announce(b, s); } catch (e) { devWarn('coopnet', e); /* gast weg */ } } });
   },
+  'straatkans': (world, body, van, n) => { return !!n && n.role === 'client' && (ontvangStraatKans(world, body), true); }, // #1681
+  'straatdeed': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && hostStraatDeed(world, figures(world)[van], body.id); }, // #1681: de figuur antwoordt de gast
   'uitkijk': (world, body, van, n) => { return !!n && n.role === 'host' && van >= 1 && uitkijkVerwerk(world, van, body) >= 0; }, // #1401: een gast seint als uitkijk; een nieuw bericht, een oude gastheer negeert het
   'uitkijkant': (world, body, van, n) => { // #1401: de host stuurt het seintje van een uitkijk naar de inbreker
     if (!n || n.role !== 'client' || !Number.isFinite(body.s)) return false;

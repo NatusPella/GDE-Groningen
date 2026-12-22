@@ -24,6 +24,7 @@ import { readClock } from './dailyrhythm.js';
 import { EVENT, EVENT_KINDS, mayStart, rollsStart, pickKind, durationOf, layout, endReason, nextLine, gebiedOf, telErbij, erbijGeweest } from './streetevents.js';
 import { recordUnique } from './achievements.js';
 import { streekAt } from './regioleven.js';
+import { straatKans } from './streetaction.js';
 
 const BUSY = ['cinematic', 'respawn', 'heliRun', 'pigeon', 'train', 'padel', 'activityGame', 'race', 'challenge', 'mission'];
 const st = { lastEndAt: -Infinity, active: null, checkAt: 0 };
@@ -208,6 +209,7 @@ function stepActive(world, ev, dt, p) {
   const now = world.time;
   const dPlayer = dist(ev.x, ev.y, p.x, p.y);
   // #1619: erbij geweest bij een zeldzame scène; wie in Samen spelen lang genoeg bij de scène staat, hoort het via coopErbij (#1681)
+  if (ev.phase === 'speelt' && typeof world.coopStraatKans === 'function') world.coopStraatKans(straatKans(ev)); // #1681: ook een gast kan de handeling doen
   if (ev.phase === 'speelt' && typeof world.coopErbij === 'function') {
     for (const f of Object.values(world.coopFigures || {})) {
       if (!f || !(f.slot >= 1) || !Number.isFinite(f.x)) continue;

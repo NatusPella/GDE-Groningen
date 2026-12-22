@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Samen spelen: wie meespeelt kan nu ook zelf de handeling bij een straatscène doen (met E). De figuur antwoordt en de naam en het vervolg zijn van die speler (#1681).
 - Je ziet jezelf nu ook eten en drinken na een aankoop aan de toonbank en als je iets uit je tas opeet (#1756). Samen spelen: per speler, de anderen zien het bij jou.
 - Naar huis in het pauzemenu brengt je nu ook naar de hoeve of het museum als je dat als thuis koos (#1372). Samen spelen: ieder reist naar zijn eigen keuze.
 - Samen spelen: een gast neemt per tijdvak maar een begrensd bedrag aan beloningen en een begrensd aantal boetes van de host aan (#1602).
