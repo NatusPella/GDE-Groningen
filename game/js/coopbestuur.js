@@ -285,6 +285,52 @@ export function bestuurUitstappen(world, slot) {
   return true;
 }
 
+// Samen spelen (#1565): ook als een gast rijdt kan het stuur naar een meerijder (Y). Geen hostrecht: wie rijdt geeft het, wie meerijdt vraagt
+// het. Schade en politie gaan met het stuur mee naar de nieuwe bestuurder (v.coopBestuurder).
+export const STUUR_TEKST = {
+  gevraagd: (naam) => `${naam} vraagt om het stuur. Y om het te geven.`,
+  gekregen: 'Je hebt nu het stuur. Met Y vraagt een ander het terug of geef je het door.',
+  gegeven: (naam) => `${naam} heeft nu het stuur.`,
+  geen: 'Er zit niemand naast je om het stuur aan te geven.',
+};
+export function stuurMeerijders(world, v) {
+  return Object.values(figures(world)).filter((f) => f && f.slot >= 1 && f.inVeh === v && !f.coopBestuurt).sort((a, b) => a.slot - b.slot);
+}
+// Het verzoek van speler `van`: als bestuurder geeft hij het stuur door (aan wie erom vroeg, anders de eerste meerijder), als meerijder van een
+// gast vraagt hij erom. Geeft null als `van` niet in het voertuig van een rijdende gast zit (dan geldt het gewone pad van wie het spel opende).
+export function stuurGebaar(world, van) {
+  const fig = lichaamVan(world, van); if (!fig || !fig.inVeh) return null;
+  const vragen = world.coopStuurVragen || (world.coopStuurVragen = {});
+  const eigen = rijders(world)[van];
+  if (eigen) {
+    const mee = stuurMeerijders(world, eigen.v), v = vragen[van];
+    const doel = (v && (world.time || 0) <= v.tot && mee.find((f) => f.slot === v.slot)) || mee[0];
+    if (!doel) { stoot(world, van, STUUR_TEKST.geen); return false; }
+    return stuurOver(world, van, doel.slot);
+  }
+  const r = Object.values(rijders(world)).find((q) => q.v === fig.inVeh); if (!r) return null;
+  vragen[r.slot] = { slot: van, tot: (world.time || 0) + STUUR_VRAAG_S };
+  stoot(world, r.slot, STUUR_TEKST.gevraagd(gastNaam(world, van)));
+  return true;
+}
+export const STUUR_VRAAG_S = 10;
+function stuurOver(world, van, naar) {
+  const r = rijders(world)[van], oud = lichaamVan(world, van), nieuw = lichaamVan(world, naar);
+  if (!r || !oud || !nieuw) return false;
+  const v = r.v;
+  // een heli of vliegtuig, het voertuig van een eigen dienst, een gezelschapsrol en een niet gedeeld eigen voertuig gaan niet over
+  if (v.isHeli || v.isPlane || Number.isInteger(v.jobOwner) || Number.isInteger(v.crewRoer) || (v.coopBezit && !magGebruiken(v.coopBezit.recht, naar, v.coopBezit.slot))) { stoot(world, van, COMBO_TEKST.nietHier); return false; }
+  delete rijders(world)[van]; delete world.coopStuurVragen[van];
+  r.proxy.coopSlot = naar;
+  rijders(world)[naar] = { slot: naar, v, proxy: r.proxy, buiten: 0, sinds: world.time || 0 };
+  v.coopBestuurder = naar; v.coopHandmatig = false; v.horn = false;
+  oud.coopBestuurt = false; oud.stoel = nieuw.stoel;
+  nieuw.coopBestuurt = true; nieuw.stoel = 0; nieuw.vx = 0; nieuw.vy = 0;
+  stoot(world, naar, STUUR_TEKST.gekregen);
+  stoot(world, van, STUUR_TEKST.gegeven(gastNaam(world, naar)));
+  return true;
+}
+
 // De gast valt weg (verbinding kwijt, weggegaan, eruit gezet): het voertuig staat stil en de stoel is vrij.
 export function bestuurLos(world, slot) {
   ballonLos(world, slot); // zijn plaats in een ballonmand komt vrij (G19)
