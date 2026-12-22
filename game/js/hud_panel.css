@@ -61,8 +61,8 @@ body.hide-minimap #hud .hud-minimap-wrap { display: none; }
 
 #hud .hud-wanted { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 #hud .hud-wanted[hidden] { display: none; }
-/* #1175 (eigenaar 21-11): de sterren staan op de minimap (alleen bij 1 ster of meer); rechtsboven blijft alleen het statusje (Ze zoeken je / Weg uit beeld) met de aftelbalk, zonder eigen sterren */
-#hud .hud-mm-sterren { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; gap: 2px; align-items: center; padding: 3px 7px; line-height: 0; background: var(--hud-plaat); border: var(--hud-rand); border-radius: 10px; }
+/* UI versie 2: de sterren staan naast het oog rechtsboven (alleen bij 1 ster of meer); de minimap houdt alleen de rode rand */
+#hud .hud-mm-sterren { display: flex; gap: 2px; align-items: center; line-height: 0; }
 #hud .hud-mm-sterren[hidden] { display: none; }
 #hud .hud-wanted .hw-status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 #hud .hud-wanted .hw-why { display: inline-flex; margin-right: 0.35em; vertical-align: -0.1em; opacity: 0.9; }
@@ -1035,7 +1035,6 @@ body.plane-flying #hud .hud-obj-dots { display: none; }
 #hud .hw-oog .hw-zoekt, #hud .hud-wanted.searching .hw-oog .hw-ziet { display: none; }
 #hud .hud-wanted.searching .hw-oog { background: var(--hud-plaat); border-style: dashed; }
 #hud .hud-wanted.searching .hw-oog .hw-zoekt { display: block; }
-#hud .hud-wanted .hud-mm-sterren { position: static; padding: 0; border: 0; background: none; }
 #hud .hud-wanted .hud-mm-sterren svg { width: 24px; height: 24px; }
 #hud .hud-wanted .hw-status { flex-direction: row; align-items: center; gap: 6px; }
 #hud .hud-wanted .hw-status:has(.hw-why[hidden]):has(.hud-search[hidden]) { display: none; }
