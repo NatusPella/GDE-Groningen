@@ -27,7 +27,7 @@ const EET_ID = { kroket: 'kroket', frikandel: 'kroket', eierbal: 'kroket', oorlo
 export function etenVanId(id) {
   const k = String(id || '').replace(/^f-/, '');
   if (Object.hasOwn(DRINK_ID, k)) return { kind: 'drink', item: DRINK_ID[k] };
-  if (/ijs/.test(k)) return { kind: 'eat', item: 'ijsje' };
+  if (/ijsje|softijs/.test(k)) return { kind: 'eat', item: 'ijsje' };
   if (/haring/.test(k)) return { kind: 'eat', item: 'haring' };
   if (/pizza/.test(k)) return { kind: 'eat', item: 'pizzapunt' };
   return { kind: 'eat', item: Object.hasOwn(EET_ID, k) ? EET_ID[k] : null };
