@@ -206,8 +206,8 @@ const CONTROL_GROUPS = [
     // speler kon hem dus niet vinden. Hij staat bij de kaart, want hij zet een doel op de kaart.
     [['5'], 'Eigen doel op de kaart'],
     [['ARROWS'], 'In het menu: kiezen, {ENTER}: bevestigen'],
-    [['Q', 'E'], 'Volgend tabblad of onderdeel'],
-    [['[', ']'], 'Zelfde als {Q} en {E}'],
+    [['Q', 'E'], 'Volgend tabblad'],
+    [['[', ']'], 'Volgend onderdeel'],
     [['N'], 'Volgende zender (vasthouden: radiowiel)'],
     [['U'], 'Geluid aan of uit'],
     [['O'], 'Verhaalstap overslaan'],
@@ -503,7 +503,7 @@ const HINTS = {
   verhaal: [[['↑', '↓'], 'kiezen'], [['Enter'], 'kiezen of bellen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
   spullen: [[['↑', '↓', '←', '→'], 'kiezen'], [['Enter'], 'gebruiken'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
   garage: [[['↑', '↓'], 'kiezen'], [['Enter'], 'afleveren of kopen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
-  prestaties: [[['↑', '↓'], 'kiezen'], [['Enter'], 'openen'], [['Q', 'E'], 'weergave'], [['Esc'], BACK, 'back']],
+  prestaties: [[['↑', '↓'], 'kiezen'], [['Enter'], 'openen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
   loopbaan: [[['↑', '↓'], 'kiezen'], [['T'], 'tour of vakken'], [['→'], 'naar de actie'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
   visboek: [[['↑', '↓'], 'kiezen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
   // Veroverd had geen eigen regel en leende die van het Overzicht: Esc stond er als "doorgaan" terwijl hij een stap terug gaat

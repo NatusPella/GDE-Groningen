@@ -1488,7 +1488,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-rail-go .pm-skipscene { flex: none; order: 0; height: 56px; }
 #pause-menu .pm-onder .pm-ic { width: 26px; height: 26px; }
 #pause-menu .pm-onder .ra { display: flex; align-items: center; gap: var(--ds-s-3); height: 56px; padding: 0 var(--ds-s-4); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); cursor: pointer; }
-#pause-menu .pm-back { display: none; }
+#pause-menu .pm-onder .pm-back { display: none; }
 #pause-menu.prestart .pm-onder .pm-back { display: flex; }
 #pause-menu .pm-ver { margin: 0; font-size: var(--ds-t-hulp); line-height: 1.2; color: var(--ds-c-ink-papier); }
 #pause-menu .pm-ver span { display: block; white-space: nowrap; }
@@ -1556,3 +1556,10 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
   #pause-menu.pm-zonder-zij .pm-sheet { top: 136px; }
   #pause-menu .pm-nu { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
 }
+
+/* de tekens in de schil: vaste maat, anders vallen ze weg of worden ze reusachtig */
+#pause-menu .pm-stand__deel > svg { width: 28px; height: 28px; }
+#pause-menu :is(.pm-nu-acties, .pm-nu-chip, .pm-kort__knoppen, .pm-kort__heel) svg { width: 28px; height: 28px; flex: none; }
+#pause-menu .pm-nu-acties { align-items: center; }
+#pause-menu .pm-nu-acties .ds-z-knop { min-height: 64px; }
+#pause-menu .pm-top__toets .pm-k { font-size: var(--ds-t-hulp); }

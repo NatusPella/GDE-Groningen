@@ -5,7 +5,7 @@
 
 /** A tab: a sign with one word. */
 export const TABS = [
-  ['nu', 'Nu', 'thuis'], ['kaart', 'Kaart', 'map'], ['spelen', 'Spelen', 'resume'], ['bedrijven', 'Bedrijven', 'loopbaan'],
+  ['nu', 'Nu', 'home'], ['kaart', 'Kaart', 'map'], ['spelen', 'Spelen', 'resume'], ['bedrijven', 'Bedrijven', 'loopbaan'],
   ['bezit', 'Spullen', 'spullen'], ['samen', 'Samen', 'samen'], ['systeem', 'Systeem', 'settings'],
 ];
 
