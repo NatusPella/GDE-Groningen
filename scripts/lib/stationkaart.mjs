@@ -61,6 +61,7 @@ export async function laadStationKaart() {
   };
   const trackDist = (x, y) => { const q = dichtbij(x, y); return q ? q.d : null; };
   // de spoorvloer onder het dichtstbijzijnde spoor (het profiel kent alleen punten op het spoor zelf)
-  const railZ = (x, y) => { const q = dichtbij(x, y); return q && q.d < 8 ? RW.railZ(q.x, q.y) : null; };
+  // railZ is absoluut (met terrein, #269); de perronvloer is net als een wegprofiel relatief tot de grond, dus die grond gaat eraf (#1745, Haren op de Hondsrug)
+  const railZ = (x, y) => { const q = dichtbij(x, y); return q && q.d < 8 ? RW.railZ(q.x, q.y) - RW.railGroundAt(q.x, q.y) : null; };
   return { map, RW, rows, elev, landhaltes, trackDist, railZ };
 }
