@@ -18,7 +18,7 @@ import { rijAttr, rijPlan, afterFrame, rijenKlaar, staffelDuur, calmState, tikGe
 import { listPlan } from './achievementunlock.js'; // DS3: staffel van de rijen, eenmalige glans, teller en balken (ds-micro.css)
 import { achStilNoot, achPct as pctOf, achNear, achDone, achCategoryOrder, achCategoryPct, achWhen, achFmt, achZoek, achZoekLeeg, achZoekTekst, eerlijkPct } from './menumodels.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { kunstBoekjeModel, kunstBoekjeHtml } from './kunst/kunstboekje.js';
+import { kunstBoekjeModel, kunstBoekjeHtml } from './kunst/artbooklet.js';
 import { lifetimeSnapshot } from './achievements.js';
 import { euro } from './geldtekst.js';
 

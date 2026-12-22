@@ -1,7 +1,7 @@
 // #1733: het Kunstroute-boekje onder Prestaties.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { kunstBoekjeModel, kunstBoekjeHtml, zetKunstRijen } from '../game/js/kunst/kunstboekje.js';
+import { kunstBoekjeModel, kunstBoekjeHtml, zetKunstRijen } from '../game/js/kunst/artbooklet.js';
 import { KUNSTWERKEN } from '../game/js/kunst/artworks.js';
 
 assert.match(kunstBoekjeHtml(kunstBoekjeModel([], KUNSTWERKEN)), /Nog niets ontdekt/);
@@ -14,4 +14,4 @@ assert.equal(kunstBoekjeModel(['kw001']).regels.length, 1);
 const lees = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
 assert.match(lees('achievementsui.js'), /kunstBoekjeHtml\(kunstBoekjeModel\(/);
 assert.match(lees('kunst/kunst3d.js'), /zetKunstRijen\(data\)/);
-console.log('kunstboekje_test: ok');
+console.log('art_booklet_test: ok');

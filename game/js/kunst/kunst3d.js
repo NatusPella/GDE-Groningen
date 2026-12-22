@@ -9,7 +9,7 @@
 // Samen spelen: de plaatsing hangt alleen van de kaart af (deterministisch): iedere speler bouwt dezelfde beelden zelf, ook een gast of wie later aansluit; er gaat niets over het net.
 // De ontdekking (verzamelboekje Kunstroute) is per speler en lokaal (artwalk.js, #429).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { zetKunstRijen } from './kunstboekje.js';
+import { zetKunstRijen } from './artbooklet.js';
 import { vcMaterial, composeMatrix } from '../pixelart3d.js';
 import { hoofdspeler } from '../players.js';
 import { perfOff } from '../devflags.js';
