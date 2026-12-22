@@ -26,7 +26,6 @@ import { dsButtonKey } from './dsbutton.js';
 import { drillFor } from './voetbaltraining.js';
 import { voetbalOpen, voetbalHint } from './voetbalpoort.js';
 import { crestOf, clubBodyHtml, clubAct, clubKeys, kitPhotos, cui } from './clubui.js';
-import { trackTabLine } from './dsmicro.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
 import { euro } from './geldtekst.js';
@@ -70,8 +69,16 @@ function kop(c, ov, env, compact) {
     `<div class="ds-z-kopband__rechts"><div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Plek</span><span class="ds-z-status__w">${ov.rank}<small>van ${n}</small></span></div><div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Vorm</span><span class="ds-z-status__w">${pips(vorm)}</span></div>` +
     `<div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Geld</span><span class="ds-z-status__w">${euro(env.money || 0)}</span></div></div></header>`;
 }
-const tabsFor = () => TABS;
-const tabsHtml = (tab, c, env) => `<nav class="ds-m-tabs vb-tabs" role="tablist" aria-label="Voetbal"><i class="ds-m-tabs__lijn" aria-hidden="true"></i>${tabsFor(c).map(([id, naam]) => `<button type="button" role="tab" class="vb-tab" data-vb="tab:${id}" aria-selected="${id === tab}">${esc(naam)}${id === 'club' && nieuweSponsors(c) ? '<i class="vb-tab__punt" aria-label="nieuw"></i>' : ''}</button>`).join('')}</nav>`;
+// Five parts in one segment; Elftal holds the line-up and tactics, Stand holds the table and the calendar (ADR 0096: one menu per thing).
+const GROUPS = [['overzicht'], ['selectie', 'tactiek'], ['stand', 'kalender'], ['training'], ['club']];
+const tabName = (id) => TABS.find(([t]) => t === id)[1];
+const SUB_NAMES = { selectie: 'Spelers', stand: 'Ranglijst' };
+const tabsHtml = (tab, c) => {
+  const group = GROUPS.find((g) => g.includes(tab)) || GROUPS[0];
+  const main = `<nav class="ds-z-segment vb-tabs" role="tablist" aria-label="Voetbal">${GROUPS.map((g) => `<button type="button" role="tab" class="vb-tab" data-vb="tab:${g[0]}" aria-selected="${g === group}">${esc(tabName(g[0]))}${g[0] === 'club' && nieuweSponsors(c) ? '<i class="vb-tab__punt" aria-label="nieuw"></i>' : ''}</button>`).join('')}</nav>`;
+  const sub = group.length < 2 ? '' : `<div class="ds-z-segment ds-z-segment--klein vb-subtabs" role="radiogroup" aria-label="${esc(tabName(group[0]))}">${group.map((id) => `<button type="button" role="radio" data-vb="tab:${id}" aria-checked="${id === tab}">${esc(SUB_NAMES[id] || tabName(id))}</button>`).join('')}</div>`;
+  return `<div class="vb-tabrij">${main}${sub}</div>`;
+};
 const nieuweSponsors = (c) => !!(c.sponsors && c.sponsors.slots && c.sponsors.slots.some((x) => !x.accepted && !x.paid));
 
 // ---- schermen ----
@@ -275,14 +282,14 @@ export function viewHtml(c, tab, env) {
   if (!C.hasCareer(c)) return `<div class="ds-zeef vb-pane">${viewUitnodiging(c, env)}</div>`;
   const ov = C.summary(c, env.getClub);
   const e = { ...env, ov, match: C.nextMatch(c, env.getClub) };
-  const tabId = tabsFor(c).some(([id]) => id === tab) ? tab : 'overzicht';
+  const tabId = TABS.some(([id]) => id === tab) ? tab : 'overzicht';
   const compact = tabId !== 'overzicht';
   let body, voet = '', vast = false;
   if (tabId === 'tactiek') { const t = viewTactiek(c, e); body = t.body; voet = t.voet; vast = true; }
   else if (tabId === 'selectie') { body = ui.deel === 'transfers' && c.roles && c.roles.manager ? `<div class="vb-selbalk">${segment('Onderdeel', [['deel:selectie', 'Selectie', false], ['deel:transfers', 'Transfers', true]])}</div>${viewTransfers(c, e)}` : viewSelectie(c, e); vast = !(ui.deel === 'transfers' && c.roles && c.roles.manager); }
   else if (tabId === 'club') body = clubBodyHtml({ career: c, money: env.money, getClub: env.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(c, env.getClub) });
   else body = { overzicht: viewOverzicht, stand: viewStand, kalender: viewKalender, training: viewTraining }[tabId](c, e);
-  return `<div class="ds-zeef vb-pane${vast ? ' vb-pane--vast' : ''}">${kop(c, ov, e, compact)}${tabsHtml(tabId, c, e)}<section class="vb-body${vast ? ' vb-body--vast' : ''} ds-m-wissel on" role="tabpanel" data-tab="${tabId}">${body}</section>${voet}</div>`;
+  return `<div class="ds-zeef vb-pane${vast ? ' vb-pane--vast' : ''}">${kop(c, ov, e, compact)}${tabsHtml(tabId, c)}<section class="vb-body${vast ? ' vb-body--vast' : ''} ds-m-wissel on" role="tabpanel" data-tab="${tabId}">${body}</section>${voet}</div>`;
 }
 
 // ---- DOM ----
@@ -313,7 +320,7 @@ export function renderVoetbalPanel(el, w = null, close = null) {
   zetCss();
   const restore = keepFocus(el);
   el.innerHTML = viewHtml(V.getCareer(), tab, envFor(wereld, progressFn()));
-  for (const nav of el.querySelectorAll('.ds-m-tabs')) trackTabLine(nav);
+  
   if (tab === 'club') kitPhotos(el);
   restore();
   if (!el.dataset.vbAan) {
