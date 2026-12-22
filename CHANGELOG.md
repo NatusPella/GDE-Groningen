@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- In de stad staan geen lantaarnpalen, bakken of abri's van de echte plek meer midden op een fietspad of in een fietstunnel (#463)
 - De download van de desktop-app wordt kleiner: het geluid gaat bij het bouwen naar een zuiniger formaat (#1644)
 - In de app voor telefoon en tablet is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)
 - In de browser en op de telefoon staat onder Instellingen, Beeld een schakelaar Volledig scherm; waar dat niet kan helpt het spel op het beginscherm zetten (#1610)

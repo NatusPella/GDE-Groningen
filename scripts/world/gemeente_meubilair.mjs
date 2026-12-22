@@ -170,6 +170,12 @@ const segD = (x, y, a, b) => {
   const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2));
   return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y);
 };
+// ligt de weg bij (x, y) meer dan 3 m boven of onder het maaiveld (viaduct boven de paal)? Zoals de audit in furniture.mjs
+const hoog = (x, y, r, i) => {
+  if (!r.z) return false;
+  const a = r.pts[i], b = r.pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1e-9)));
+  return Math.abs(r.z[i] + (r.z[i + 1] - r.z[i]) * t) > 3;
+};
 const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const CELL = 32;
 function gridOf(list, boundsOf, margin = 0) {
@@ -186,18 +192,24 @@ const bnds = (P) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infini
 
 // roads: [{ pts, width, cat }], buildings: [{ pts }], water: een index met inWater(x, y) (waterindex.js createWaterIndex). Geeft ok(x, y, soort) en reden(x, y, soort).
 // Een auto-weg telt tot de rand van het wegdek (de helft van de breedte minus 1 m verkeersruimte: de OSM-hartlijn en de gedachte breedte zijn niet nauwkeuriger); een voet- of fietspad alleen op zijn hartlijn (0,5 m): een
-// boom of paal naast een pad staat gewoon, en een pad dat de OSM een meter te ver trekt kost geen echte boom.
+// boom naast een pad staat gewoon, en een pad dat de OSM een meter te ver trekt kost geen echte boom. Een paal, bak of bank (soort anders dan 'tree') mag
+// niet op een rijbaan of fietspad staan (#463).
 export function maakPlaatsingsfilter({ roads = [], buildings = [], water = null, marge = 1 }) {
   const rg = gridOf(roads, (r) => bnds(r.pts), 8);
   const bg = gridOf(buildings, (b) => bnds(b.pts), 1);
   const reden = (x, y, soort) => {
     if (water && water.inWater(x, y)) return 'water';
     for (const b of bg.at(x, y)) if (inPoly(x, y, b.pts)) return 'gebouw';
+    // palen, bakken en banken (#463): niets vasts op een rijbaan of fietspad, ook niet op een brugdek; dezelfde maat als de audit (furniture.mjs)
+    const paal = !!soort && soort !== 'tree';
     for (const r of rg.at(x, y)) {
+      const streng = paal && r.cat !== 'foot';
       const pad = r.cat === 'foot' || r.cat === 'cycle' || r.cat === 'track';
-      if (r.bridge || r.tunnel) continue;
-      const hw = pad ? 0.5 : Math.max(0.8, (r.width || 4) / 2 - marge);
-      for (let i = 0; i < r.pts.length - 1; i++) if (segD(x, y, r.pts[i], r.pts[i + 1]) < hw) return 'rijbaan';
+      if ((r.tunnel || r.bridge) && !streng) continue; // een paal in een tunnel of op een brugdek staat in het spel gewoon op het pad
+      const hw = streng ? (r.width || 4) / 2 - 0.1 : pad ? 0.5 : Math.max(0.8, (r.width || 4) / 2 - marge);
+      for (let i = 0; i < r.pts.length - 1; i++) {
+        if (segD(x, y, r.pts[i], r.pts[i + 1]) < hw && !(streng && hoog(x, y, r, i))) return 'rijbaan';
+      }
     }
     return null;
   };

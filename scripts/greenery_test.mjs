@@ -103,7 +103,8 @@ ok(rows[0] >= 0 && rows.slice(0, 6).every((r) => r === rows[0]) && rows[6] === -
 const root = new URL('../game/', import.meta.url);
 const { loadCityData } = await import('./lib/loadworld.mjs');
 const data = await loadCityData({ extras: false });
-ok(data.trees.every((t) => t.length === 5 && GR.SPECIES[t[2]] && t[3] > 30), 'every tree has a species and a height');
+// (#1460: de gemeentedata geeft niet van elke boom een hoogteklasse; 0 = onbekend, treeDims kiest dan de soortregel)
+ok(data.trees.every((t) => t.length === 5 && GR.SPECIES[t[2]] && (t[3] === 0 || t[3] > 30)), 'every tree has a species and a height or 0 = unknown');
 const filled = data.trees.filter((t) => t[4] & GR.TREE_FLAG.fill).length;
 ok(filled > 5000, 'woods filled', filled);
 const { GameMap, applyMapExtras } = await import('../game/js/mapdata.js');
@@ -123,7 +124,9 @@ ok(cl.lines.length >= 15 && !map.trees.some((t) => (t[4] & GR.TREE_FLAG.fill) &&
   const yards = map.green.filter((g) => g.kind === 'cemetery');
   const ha = yards.reduce((s, g) => s + area(g.pts) / 1e4, 0);
   const trees = yards.reduce((s, g) => s + map.trees.filter((t) => inP(t[0], t[1], g.pts)).length, 0);
-  ok(ha > 20 && trees / ha > 15 && trees / ha < 30, 'the cemeteries have trees (old city 22.6 per ha)', (trees / ha).toFixed(1) + '/ha over ' + ha.toFixed(1) + ' ha');
+  // #1460: sinds de echte gemeentebomen staan er op de grote begraafplaatsen veel meer (ca. 70/ha); de bovengrens geldt daarom alleen voor de vulbomen
+  const fill = yards.reduce((s, g) => s + map.trees.filter((t) => (t[4] & GR.TREE_FLAG.fill) && inP(t[0], t[1], g.pts)).length, 0);
+  ok(ha > 20 && trees / ha > 15 && fill / ha < 30, 'the cemeteries have trees (old city 22.6 per ha), the filler does not pile up', (trees / ha).toFixed(1) + '/ha, fill ' + (fill / ha).toFixed(1) + '/ha over ' + ha.toFixed(1) + ' ha');
 }
 // trunk props
 const cherry = map.trees.find((t) => t[2] === S.kers), plane2 = map.trees.find((t) => t[2] === S.plataan && t[3] > 180);
