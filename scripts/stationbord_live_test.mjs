@@ -12,7 +12,7 @@ assert.ok(plekken.length >= 10, 'genoeg haltes met een bord');
 assert.equal(new Set(plekken.map((p) => p.board)).size, plekken.length, 'een bord per halte');
 assert.equal(B.nabijeBorden(1e7, 1e7).length, 0);
 assert.ok(B.nabijeBorden(plekken[0].x, plekken[0].y).includes(plekken[0]));
-assert.ok(B.nabijeBorden(plekken[0].x, plekken[0].y).length <= B.BORD_MAX);
+assert.ok(B.nabijeBorden(plekken[0].x, plekken[0].y).length <= 2);
 const world = { calendar: { day: 1 }, dayNight: { hour: 14 } };
 const met = plekken.filter((p) => B.bordRegels(world, p, data).length > 0).length;
 assert.ok(met >= plekken.length / 2, `de meeste haltes hebben vertrekken (${met} van ${plekken.length})`);

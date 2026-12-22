@@ -11,8 +11,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Bij de bushokjes van stations en P+R staat een vertrekbord met de eerstvolgende bussen op de spelklok. Samen spelen: iedereen leest dezelfde dienstregeling.
 - Samen spelen: gasten zien de parkeerwacht nu ook lopen, en bij een Parkeerpaal in een blauwe zone staat hoe lang je met een parkeerschijf mag blijven.
 - De lift in een flat heeft een paneel: E opent de lijst met verdiepingen, R kiest een andere, nog eens E rijdt erheen. Samen spelen: ieder bedient de lift voor zichzelf.
-- Inbreken kan ook bij de buren in een flat: met F maak je een slot aan de gang open. De buurt onthoudt je inbraken nu ook na het opslaan. Samen spelen: een opengemaakt appartement staat voor iedereen open, de buit en de buurt zijn per speler.
-- Winkels houden hetzelfde kenmerk, ongeacht de volgorde waarin de wereld ze plaatst. Samen spelen: host en gast komen op hetzelfde uit.
+- Inbreken kan ook bij de buren in een flat: met F maak je een slot aan de gang open. De buurt onthoudt je inbraken nu ook na het opslaan. Samen spelen: een opengemaakt appartement staat open voor wie meespeelt, buit en buurtreputatie zijn per speler.
+- Winkels houden hetzelfde kenmerk, ongeacht de volgorde waarin de wereld ze plaatst. Samen spelen: wie het spel opende en wie meespeelt komen op hetzelfde uit.
 - Twee proefstanden onder Instellingen, standaard uit: Verre skyline en Gebakken licht. Samen spelen: per speler, alleen het eigen beeld.
 - Bij het naderen van bruggen, viaducten en tunnels worden taluds en muren in kleine stappen opgebouwd, zodat het beeld minder lang blijft hangen (#1713)
 - Samen spelen: wie meespeelt krijgt nu ook zelf de eerste uitleg bij een wapen of een minigame, op het eigen scherm (#1615)

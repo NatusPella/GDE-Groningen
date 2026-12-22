@@ -78,8 +78,8 @@ export function parkeerAntwoord(world, body) {
 
 // De parkeerwacht is zichtbaar voor de gasten: de host stuurt een paar keer per seconde { k: 'parkeerwacht', l: [[x, y, hoek, schrijft, tempo]] } zolang er een
 // loopt, en een keer een lege lijst als hij weg is. Een oude gast of host kent het bericht niet en negeert het. De bon blijft bij de host.
-export const WACHT_STUUR_S = 0.2;
-export const WACHT_VERLOOP_S = 1.5;  // zonder bericht verdwijnt de figuur bij de gast
+const WACHT_STUUR_S = 0.2;
+const WACHT_VERLOOP_S = 1.5;  // zonder bericht verdwijnt de figuur bij de gast
 const NET_MAX = 2;                   // gelijk aan WACHT_MAX (parkeerwacht.js)
 const r1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
 export function wachtStuurTik(world, dt) {

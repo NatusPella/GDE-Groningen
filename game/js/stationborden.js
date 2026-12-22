@@ -10,7 +10,7 @@
 // (een perronset: de naam van de stationsrij, soort 'trein'). Echte plaatsnamen mogen op een bord; de vervoerder is verzonnen (Noorderspoor voor de trein,
 // de streekbus heeft alleen zijn lijnnummer), de dienstregeling kent geen vervoerder (constitutie 2).
 export const BORD_AANTAL = 3;
-export const BORD_VOLGENDE_DAG = true;   // na de laatste rit van de dag: de eerste van morgen (volgendeDag)
+const BORD_VOLGENDE_DAG = true;   // na de laatste rit van de dag: de eerste van morgen (volgendeDag)
 
 // De namen waaronder de halte in de dienstregeling kan staan: bus "Plaats, Halte", trein alleen de plaats; een station kan "Plaats, Station" zijn.
 export function halteNamen(plek) {

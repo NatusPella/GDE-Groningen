@@ -12,9 +12,9 @@ import { getScene } from './scene3d.js';
 import { perfOff } from './devflags.js';
 import { devWarn } from './devwarn.js';
 
-export const BORD_R = 60;
-export const BORD_MAX = 2;
-export const BORD_TIK_S = 5;
+const BORD_R = 60;
+const BORD_MAX = 2;
+const BORD_TIK_S = 5;
 
 // De plekken met een haltenaam, een per halte (drie abri's op een plein delen een bord).
 let PLEKKEN = null;
