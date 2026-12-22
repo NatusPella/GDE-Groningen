@@ -3823,6 +3823,10 @@
    "reden": "Netwerkbeveiliging aan de gastkant (#1602): per tijdvak een plafond op beloningen en boetes van de host; per speler op het eigen apparaat, geen nieuw bericht en geen hostrecht. Test coopplafond_test."
   },
   {
+   "glob": "kunst/kunstboekje",
+   "reden": "Per speler: het Kunstroute-boekje onder Prestaties leest de eigen set van dit apparaat (#429, #1733); niets over het net."
+  },
+  {
    "glob": "spelereten",
    "reden": "Per speler: de eet- of drinkactie na horeca is lokaal en puur; de bovenlijfactie reist al mee in coopUpper (animstate.js), dus medespelers zien het zonder nieuw bericht en zonder hostrecht (#1756)."
   },

@@ -18,6 +18,8 @@ import { rijAttr, rijPlan, afterFrame, rijenKlaar, staffelDuur, calmState, tikGe
 import { listPlan } from './achievementunlock.js'; // DS3: staffel van de rijen, eenmalige glans, teller en balken (ds-micro.css)
 import { achStilNoot, achPct as pctOf, achNear, achDone, achCategoryOrder, achCategoryPct, achWhen, achFmt, achZoek, achZoekLeeg, achZoekTekst, eerlijkPct } from './menumodels.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { kunstBoekjeModel, kunstBoekjeHtml } from './kunst/kunstboekje.js';
+import { lifetimeSnapshot } from './achievements.js';
 import { euro } from './geldtekst.js';
 
 const CHEV = icoon('volgende');
@@ -318,7 +320,7 @@ export function renderAchievementsPanel(el, { keepFresh = false, animeer } = {})
   // de eerstvolgende over alle categorieën heen, voor het lege detailpaneel
   const nextOverall = nextOf([...near, ...all.filter((a) => !a.unlocked && !a.hidden && !near.includes(a))]);
   const tab = (id, label, n) => `<button type="button" role="tab" class="m-tab" data-achview="${id}" aria-selected="${tabView === id}">${label}${n != null ? `<small>${n}</small>` : ''}</button>`;
-  const extras = [['gebieden', 'Gebieden', 'buurt tot provincie', gebiedenBlock()], ['cijfers', 'Cijfers', 'sinds je eerste spel', figuresBlock(st)], ['medailles', 'Medailles', 'per missie', medalsBlock()], ['records', 'Records', 'per bijbaantje', jobRecordsBlock()]];
+  const extras = [['gebieden', 'Gebieden', 'buurt tot provincie', gebiedenBlock()], ['cijfers', 'Cijfers', 'sinds je eerste spel', figuresBlock(st)], ['medailles', 'Medailles', 'per missie', medalsBlock()], ['records', 'Records', 'per bijbaantje', jobRecordsBlock()], ['kunst', 'Kunstroute', 'beelden die je vond', kunstBoekjeHtml(kunstBoekjeModel((lifetimeSnapshot().sets || {}).kunstwerken))]];
   let list;
   const zoekLeeg = () => `<div class="pa-leeg"><b>Niets gevonden</b><p class="m-note">${esc(achZoekLeeg(zoek, nGeheim))}</p></div>`;
   if (zoekt) {

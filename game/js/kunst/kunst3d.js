@@ -9,6 +9,7 @@
 // Samen spelen: de plaatsing hangt alleen van de kaart af (deterministisch): iedere speler bouwt dezelfde beelden zelf, ook een gast of wie later aansluit; er gaat niets over het net.
 // De ontdekking (verzamelboekje Kunstroute) is per speler en lokaal (artwalk.js, #429).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { zetKunstRijen } from './kunstboekje.js';
 import { vcMaterial, composeMatrix } from '../pixelart3d.js';
 import { hoofdspeler } from '../players.js';
 import { perfOff } from '../devflags.js';
@@ -22,7 +23,7 @@ let zones = [];                 // alle zones (pure gegevens) na het laden
 const actief = new Map();       // zone-id -> { zone, groep, lod: [mesh|null x3], draai: [], stappen, gebouwd, plaatsen, geos }
 let stapQueue = [], wacht = 0, scanT = 0, ontdekT = 0;
 let route = null;               // het ontdekmodule (artwalk.js), lazy
-const gevondenLokaal = new Set();
+const gevondenLokaal = new Set(); // ook de kaartpins
 
 export function initKunst(targetScene) {
   scene = targetScene;
@@ -47,6 +48,7 @@ async function laadAlles() {
   try {
     const [d, m, r] = await Promise.all([import('./artworks.js'), import('./kunstmodels.js'), import('./artwalk.js')]);
     data = d.KUNSTWERKEN; modellen = m; route = r;
+    zetKunstRijen(data); // #1733: het boekje onder Prestaties
     for (const id of r.gevondenIds()) gevondenLokaal.add(id); // wat je al ontdekte, krijgt geen tweede melding
     zones = maakZones(data);
     const heroes = new Set(m.kunstHeroIds(data));
