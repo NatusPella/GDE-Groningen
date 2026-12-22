@@ -23,7 +23,7 @@ import { clusterMesh, dominantBones, blockFigure } from './personlod.js';
 import { handUpperAction, handUpperEnd } from './handprops.js';
 import { variantOf } from './propgrips.js';
 import { dsWereld } from './worldpalette.js'; // kleding door het wereldpalet; huid en haar niet (golf10)
-import { SHELL_STYLES, shellCounts, shellGeometry } from './hairshells.js';
+import { HAIR_SHAPES, shellCounts, shellGeometry } from './hairshells.js';
 
 const rigs = new Map();               // 'man' | 'vrouw' -> gedecodeerde rig
 const loading = new Map();
@@ -715,7 +715,7 @@ const gripOf = (rig, lod, grip) => (lod === 0 && rig.grip && grip ? (grip === 'L
 function geoCached(rig, look, lod, grip) { return !!rig.geoCache.get(geoKey(look, lod, gripOf(rig, lod, grip))); }
 function geoKey(look, lod, grip) {
   const wearIds = wearIdsFor(look, lod);
-  return `${lod}${grip ? 'g' + (grip === true ? '' : grip) : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.hairStyle === 'bald' || look.hairStyle === 'buzz' || look.hairStyle === 'mohawk' || SHELL_STYLES[look.hairStyle] ? look.hairStyle : ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
+  return `${lod}${grip ? 'g' + (grip === true ? '' : grip) : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.hairStyle === 'bald' || look.hairStyle === 'buzz' || look.hairStyle === 'mohawk' || HAIR_SHAPES[look.hairStyle] ? look.hairStyle : ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
 }
 // Niveau 3 (80 tot 200 m): een blokfiguur van 68 driehoeken in de kleuren van de figuur, aan dezelfde botten (personlod.js blockFigure), gebouwd uit het grove niveau 2.
 function blockGeometry(rig, look, key) {

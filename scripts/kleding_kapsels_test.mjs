@@ -36,7 +36,7 @@ console.log(`kleding_kapsels_test: ${n} checks ok (man ${man.size}, vrouw ${vrou
 const HS = await import('../game/js/hairshells.js');
 const face = JSON.parse(fs.readFileSync(new URL('../game/models/mensen/vrouw.json', import.meta.url))).parts.find((p) => p.id === 'Formad_Head').face;
 let door = 0, punten = 0;
-for (const kind of ['cap', 'beanie', 'flatcap']) for (const st of Object.keys(HS.SHELL_STYLES)) {
+for (const kind of ['cap', 'beanie', 'flatcap']) for (const st of Object.keys(HS.HAIR_SHAPES)) {
   const f = M.capFrame(face, kind), c = HS.shellCounts(st, true);
   const P = new Float32Array(c.v * 3), C = new Float32Array(c.v * 3), SI = new Uint8Array(c.v * 4), SW = new Uint8Array(c.v * 4), I = new Uint16Array(c.i);
   const end = HS.shellGeometry(st, true, f, P, C, SI, SW, I, 0, 0, [1, 1, 1], 0);

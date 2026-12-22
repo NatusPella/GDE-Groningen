@@ -22,7 +22,7 @@ const curtain = (bottom, flare, open = 1.15) => ({ nu: 13, nv: 5, tuck: false, c
 // pluk vooraan: van t0 tot t1, tussen de hoogtehoeken e0(u) en e1
 const tuft = (t0, t1, e0, e1, k) => ({ nu: 9, nv: 4, point: (f, u, v) => dome(f, lerp(t0, t1, u), lerp(e0(u), e1, v), k(u, v)) });
 
-export const SHELL_STYLES = {
+export const HAIR_SHAPES = {
   curly: [curls(1.14, 0.09, -0.55)],
   afro: [curls(1.38, 0.07, -0.3)],
   bob: [curtain(-0.125, 1.2), tuft(-1.2, 1.2, () => 0.62, 1.45, () => 1.09)],
@@ -36,7 +36,7 @@ export const SHELL_STYLES = {
   } }],
 };
 
-const parts = (style, capped) => (SHELL_STYLES[style] || []).filter((s) => !capped || s.curtain);
+const parts = (style, capped) => (HAIR_SHAPES[style] || []).filter((s) => !capped || s.curtain);
 export function shellCounts(style, capped) {
   let v = 0, i = 0;
   for (const s of parts(style, capped)) { v += s.nu * s.nv; i += (s.nu - 1) * (s.nv - 1) * 12; }
