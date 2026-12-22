@@ -238,7 +238,7 @@ for (const c of flats.slice(0, 5)) {
   player.x = c.b.entrance.c; player.y = -2; player.gz = 0; player.z = 0;
   I.holdInterior(w, c.b); I.releaseSceneInterior(c.b);
   standAt('lift');
-  press();
+  press(); press(); // het liftpaneel openen, dan rijden
   const ls1 = I.liveInteriorList()[0];
   ok(ls1 && ls1.flatFloor === 1, 'met de lift naar de eerste verdieping');
   for (let k = 0; k < 2; k++) { I.updateInteriors(1 / 60, w); sliceFrame(); }
