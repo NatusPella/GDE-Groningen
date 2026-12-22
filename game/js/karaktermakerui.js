@@ -26,7 +26,7 @@ const CSS = `#online-start.km-overlay{padding:12px}
 .km-binnen{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:18px}
 .km-links{display:flex;flex-direction:column;gap:8px;min-height:0}
 .km-wie{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.km-fig{flex:1;min-height:0;position:relative;border:var(--ds-lijn-zeef,3px) solid var(--ds-c-ink-inkt);border-radius:var(--ds-r);background:var(--ds-c-papier-2);background-image:radial-gradient(ellipse 36% 6% at 50% 93%,color-mix(in srgb,var(--ds-c-ink-inkt) 30%,transparent),transparent 100%)}
+.km-fig{flex:1;min-height:0;position:relative;border:var(--ds-lijn-zeef,3px) solid var(--ds-c-ink-inkt);border-radius:var(--ds-r);background:var(--ds-c-papier-2);background-image:radial-gradient(ellipse 36% 6% at 50% 93%,color-mix(in srgb,var(--ds-c-ink-inkt) 30%,transparent),transparent 100%)} /* ds3-effect: schaduwvlak onder het poppetje */
 .km-fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .km-rechts{min-height:0;overflow-y:auto;padding:2px 6px 4px 3px}
 .km-kolommen{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 18px;align-items:start}
