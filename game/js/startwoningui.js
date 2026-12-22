@@ -3,6 +3,7 @@
 // Escape of Backspace gaat terug (null: er begint niets). De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.
 // Samen spelen: de keuze is van de speler zelf (zijn eigen save); een gast kiest in zijn eigen spel.
 import { keyLabelHtml } from './keycap.js';
+import { icoon } from './icons.js';
 import { trapTabInCard } from './listnav.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keuzeKaarten, kiesStartwoningNu, resetStartwoning, STANDAARD } from './startwoning.js';
@@ -24,6 +25,7 @@ export function startwoningHtml(state) {
   const kaarten = keuzeKaarten(state);
   const knoppen = kaarten.map((k, i) => `<button type="button" class="sk-keuze sw-keuze" data-woning="${esc(k.id)}" data-i="${i}"${k.standaard ? ' data-voorkeur' : ''} aria-describedby="sw-u-${esc(k.id)}">
       <span class="sk-toets">${keyLabelHtml(String(i + 1))}</span>
+      <span class="sk-ic">${icoon('thuis', { cls: 'sk-icoon' })}</span>
       <span class="sk-label">${esc(k.naam)}</span>
       <span class="sk-uitleg" id="sw-u-${esc(k.id)}">${esc(k.regel)}. ${esc(k.sfeer)}</span>
     </button>`).join('');
