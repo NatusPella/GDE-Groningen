@@ -3827,6 +3827,10 @@
    "reden": "Per speler: het Kunstroute-boekje onder Prestaties leest de eigen set van dit apparaat (#429, #1733); niets over het net."
   },
   {
+   "glob": "streetactionnet",
+   "reden": "De netkant van de straathandeling (#1681): de gast krijgt de kans (straatkans) en meldt zijn handeling (straatdeed); naam en vervolg blijven per speler. Test streetaction_test."
+  },
+  {
    "glob": "spelereten",
    "reden": "Per speler: de eet- of drinkactie na horeca is lokaal en puur; de bovenlijfactie reist al mee in coopUpper (animstate.js), dus medespelers zien het zonder nieuw bericht en zonder hostrecht (#1756)."
   },

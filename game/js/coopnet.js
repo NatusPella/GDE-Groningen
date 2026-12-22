@@ -86,7 +86,7 @@ import { zetLijstBezig } from './lijstbezig.js';
 import { driveButtons, driveExtra, resetDriveButtons } from './multiplayerdrivebuttons.js';
 import { OFFENCE_KINDS, gastVerkeersboete } from './offences.js';
 import { gastPlafond } from './coopplafond.js';
-import { ontvangStraatKans, hostStraatDeed } from './streetactionlive.js';
+import { ontvangStraatKans, hostStraatDeed } from './streetactionnet.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { gastResetAlles } from './gastreset.js';

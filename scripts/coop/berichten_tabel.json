@@ -528,6 +528,18 @@
    "coopnet.js"
   ]
  },
+ "straatdeed": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "straatkans": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
  "toeschouwer": {
   "bewaking": "gast",
   "stuurt": [
