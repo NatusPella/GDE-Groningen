@@ -112,3 +112,39 @@ Gemaakt na de shaderfix en voor de twee versnellingen hieronder. Aandeel inclusi
 | 10 | `updateRoadSigns3D` (waarvan `roadSignsForMapSteps` 3,6 %) | 4,7 % |
 
 Aangepakt, zonder zichtbaar verschil: kledingbouw per mens 8,4 naar 3,1 ms in Node (uitvoer bytegelijk; puntenwolk per rig bewaard, afstand als kwadraat) en `onCarriageway` met een rechthoekstoets voor de afstandsberekening. Niet opnieuw in Electron geprofileerd. Volgende kandidaten: `sliceOf` (kledingvolume.js), straatmeubilair, de scene-doorloop.
+
+## Stap 1: tekenaanroepen (22-12, na de basismeting)
+
+Telling per soort object met `node scripts/perf/drawcensus.mjs --game-dir=<stage> --out=<map>` (`--detail` splitst gebouwen uit). Straatmeubilair en wegen bleken al geïnstanced of samengevoegd. De grootste post was **losse gebouwmeshes**: 420 van de 850 aanroepen in de stad.
+
+Twee oorzaken:
+
+- Bij beelden boven 33 ms gaf de streamplanner de batcher vrijwel niets (een taak van 54 stukken stond 121 beelden open). Een lopende taak krijgt nu elk beeld minstens 0,6 ms (`MIN_JOB_MS`).
+- Alleen gebouwen met |y| <= 5 mm deden mee, dus op reliëf bijna niets. Die eis is vervallen; de hoogte zit in de samengevoegde geometrie.
+
+### Tekenaanroepen per beeld, lopend of rijdend (hoofdpas + schaduw)
+
+| scène | voor | na | waarvan gebouwen voor → na |
+|---|---|---|---|
+| stad dag | 871 | 537 | 421 → 90 |
+| stad nacht | 1090 | 641 | 544 → 106 |
+| platteland | 700 | 420 | 340 → 69 |
+| A7 | 393 | 361 | 18 → 7 |
+
+### fps en hoofdthread (fpslaad, mediaan; voor 2 rondes, na 3; andere processen 2 tot 17% CPU)
+
+| scène | fps voor → na | hoofdthread p50 ms voor → na |
+|---|---|---|
+| stad dag | 33,5 → 31,4 | 26,2 → 27,1 |
+| stad nacht | 25,3 → 24,9 | 34,3 → 34,9 |
+| platteland | 28,7 → 29,6 | 27,8 → 26,7 |
+
+**Geen aantoonbare fps-winst**: de verschillen zijn kleiner dan de spreiding tussen rondes van dezelfde build (stad dag na: 29,9 tot 35,0). In de telling daalt de tijd in `renderBufferDirect` met hoogstens enkele tienden van milliseconden op zo'n 4 ms. Het aantal aanroepen is dus niet wat de 60 fps tegenhoudt. De A7 is niet met fpslaad gemeten. Eerdere rondes met andere zware processen op de machine zijn niet meegeteld.
+
+### Beeld
+
+A/B in één sessie (dezelfde plek en camera, met en zonder samenvoegen: stad 2x, Loppersum, Appingedam, Winsum; 137 tot 295 gebouwen samengevoegd): verschillen alleen in voetgangers, de bewegende routepijlen, meldingen en boomkruinen. Niet bekeken: A/B 's nachts, woonboten, een verpakte app.
+
+### Volgende grootste post
+
+De rest van de hoofdthread: van de 25 tot 35 ms per beeld is maar zo'n 4 ms tekenaanroepen. Eerst opnieuw profileren; kandidaten uit het eerdere CPU-profiel zijn voetgangers synchroniseren, mensgeometrie, de scene-doorloop, straatmeubilair-herbouw en streaming.
