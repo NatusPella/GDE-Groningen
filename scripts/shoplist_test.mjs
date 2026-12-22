@@ -176,6 +176,7 @@ ok(SHOP_ICONS.kl_outfit.d !== SHOP_ICONS.kl_shirt.d && SHOP_ICONS.kl_outfit.d !=
   ok(thumbSpec({ kind: 'piecefig', look: {} }) === null, 'een paar zonder stuk heeft geen plaatje');
 }
 
+is(itemStatus({ tag: 'Aan', disabled: 'Zonder shirt of jas loop je niet de straat op' }).label, 'Aan', 'aangetrokken stuk: korte chip');
 // kledingmenu's (21-12): secties met `tab` delen een tabblad, `groep` geeft de twee lagen met Winkel vooraan
 {
   const it = (id) => ({ id, label: id, price: 1 });

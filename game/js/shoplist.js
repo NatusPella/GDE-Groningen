@@ -66,7 +66,8 @@ export function itemStatus(it, money = 0) {
     if (OWNED.test(d) || it.tag === 'Van jou') return { id: 'heb', label: it.tag === 'Van jou' && !OWNED.test(d) ? 'Van jou' : 'Heb ik al', tone: 'mut', buyable: false };
     if (d === 'Te weinig geld') return { id: 'duur', label: 'Te duur', tone: 'no', buyable: false };
     if (/op slot/i.test(d)) return { id: 'slot', label: 'Op slot', tone: 'no', buyable: false };
-    return { id: 'nu', label: d, tone: 'mut', buyable: false };
+    // wat je aan hebt en niet uit kunt doen: de chip zegt alleen "Aan", de reden staat in de kaart (een lange zin duwde de naam uit de rij)
+    return { id: 'nu', label: it.tag === 'Aan' ? 'Aan' : d, tone: 'mut', buyable: false };
   }
   if (it.income > 0) return { id: 'verkoop', label: 'Verkopen', tone: 'ok', buyable: true };
   if (it.price > 0 && it.price > money) return { id: 'duur', label: 'Te duur', tone: 'no', buyable: false };
