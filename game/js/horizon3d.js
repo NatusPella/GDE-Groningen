@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { worldPlaceList, builtUp } from './worldplaces.js';
 import { tileOriginX, tileOriginY, TILE_M } from './gdt.js';
 import { perfOff } from './devflags.js';
+import { getSettings } from './settings.js';
 import { planHorizon, planHorizonTrees, mergeHorizonPlans, HORIZON_NEAR_M, HORIZON_FAR_M, HORIZON_FADE_NEAR_M, HORIZON_FADE_FAR_M } from './horizonplan.js';
 
 // Impostors voor verre bebouwing (#1320): één InstancedBufferGeometry met de blokken van horizonplan.js, tussen 2 en 10 km, in ÉÉN
@@ -76,7 +77,7 @@ function build() {
 
 // Elk beeld: zet de camera, de nevel en het licht. Bouwt de laag bij de eerste keer dat er plaatsen zijn.
 export function updateHorizon(scene, cam, on) {
-  if (!on) { if (mesh) mesh.visible = false; return; }
+  if (!on || getSettings().verreSkyline !== true) { if (mesh) mesh.visible = false; return; }
   if (!mesh) {
     mesh = build();
     if (!mesh) return;

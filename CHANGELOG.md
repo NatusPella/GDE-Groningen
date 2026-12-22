@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Twee proefstanden onder Instellingen, standaard uit: Verre skyline en Gebakken licht. Samen spelen: per speler, alleen het eigen beeld.
 - Bij het naderen van bruggen, viaducten en tunnels worden taluds en muren in kleine stappen opgebouwd, zodat het beeld minder lang blijft hangen (#1713)
 - Samen spelen: wie meespeelt krijgt nu ook zelf de eerste uitleg bij een wapen of een minigame, op het eigen scherm (#1615)
 - Eerste uur: ook een gast krijgt de uitleg bij voertuig, wapen en minigame, en wie een week of langer niet speelde krijgt de besturing één keer terug (#1615). Samen spelen: per speler en per apparaat.

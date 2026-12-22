@@ -7,6 +7,7 @@ import { followWaterQuality } from './water3d.js';
 import { mergeTerrainTiles } from './terrainmerge.js';
 import { perfOff } from './devflags.js';
 import { aoWindow, AO_WINDOW, AO_CELL } from './bakedao.js';
+import { getSettings, onSettingsChange } from './settings.js';
 
 // Replaces the old flat 2-triangle "fallback floor" PlaneGeometry(6000,6000)
 // + single-color MeshLambertMaterial that used to live in scene3d.js's
@@ -96,9 +97,13 @@ AO_TEX.wrapS = AO_TEX.wrapT = THREE.RepeatWrapping; AO_TEX.magFilter = AO_TEX.mi
 export const AO_UNIFORMS = { uAoTex: { value: AO_TEX }, uAoOn: { value: 0 }, uGcOn: { value: 0 }, uGcMix: { value: 0.72 } };
 aoWindow.onChange = (w) => {
   AO_TEX.needsUpdate = true;
-  AO_UNIFORMS.uAoOn.value = w.count > 0 && !perfOff('bakedao') ? 1 : 0;
+  zetBakedAo();
   AO_UNIFORMS.uGcOn.value = w.colorCount > 0 && !perfOff('grondkleur') ? 1 : 0;
 };
+
+// het gebakken licht alleen met de stand aan (standaard uit tot de beeldcheck, #1319)
+function zetBakedAo() { AO_UNIFORMS.uAoOn.value = aoWindow.count > 0 && getSettings().gebakkenLicht === true && !perfOff('bakedao') ? 1 : 0; }
+onSettingsChange(zetBakedAo);
 
 export const WET_UNIFORMS = {
   ...AO_UNIFORMS,

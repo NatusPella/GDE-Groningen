@@ -69,6 +69,9 @@ const BASE_DEFAULTS = {
   liveTreinen: true,
   // Levende vignetten (vignettenlive.js, v077): kleine tafereeltjes op de echte plekken (picknick, terras, markt, concert, wedstrijddag); lokaal per speler. Uit = geen vignetten en geen extra figuranten.
   levendeVignetten: true,
+  // #1320 en #1319: beide standen staan uit tot het beeld is beoordeeld (beeldneutraal: aan of uit verandert niets aan het spel zelf).
+  verreSkyline: false,   // blokken voor verre bebouwing en bos, 2 tot 10 km (horizon3d.js)
+  gebakkenLicht: false,  // het gebakken licht per tegel over de grond (bakedao.js, terrain3d.js)
   // Luchtverkeersleiding (atc.js, 29-11): de toren en de verkeersinformatie praten mee tijdens het vliegen (opstijgen, landen, verkeer, weer, noodmeldingen); lokaal per speler. Uit = geen meldingen, ook geen ondertitel.
   luchtverkeersleiding: true,
   vliegstand: 'volg', // golf 4 g4: het vliegmodel los van de moeilijkheid: volg, ontspannen of pittig (planeassist.js)
@@ -328,6 +331,8 @@ function load() {
     if (typeof out.showSubtitles !== 'boolean') out.showSubtitles = DEFAULTS.showSubtitles;
     if (!['volg', 'ontspannen', 'pittig'].includes(out.vliegstand)) out.vliegstand = DEFAULTS.vliegstand;
     if (typeof out.luchtverkeersleiding !== 'boolean') out.luchtverkeersleiding = DEFAULTS.luchtverkeersleiding;
+    if (typeof out.verreSkyline !== 'boolean') out.verreSkyline = DEFAULTS.verreSkyline;
+    if (typeof out.gebakkenLicht !== 'boolean') out.gebakkenLicht = DEFAULTS.gebakkenLicht;
     if (typeof out.omgevingsgeluid !== 'boolean') out.omgevingsgeluid = DEFAULTS.omgevingsgeluid;
     if (!['slim', 'alles', 'minimaal'].includes(out.hudMode)) out.hudMode = DEFAULTS.hudMode;
     if (raw.showFog === false && typeof raw.heleKaart !== 'boolean') { out.heleKaart = true; out.showFog = true; } // de oude schakelaar heet nu Hele kaart tonen
