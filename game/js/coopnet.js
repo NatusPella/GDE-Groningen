@@ -85,6 +85,7 @@ import { getSettings } from './settings.js';
 import { zetLijstBezig } from './lijstbezig.js';
 import { driveButtons, driveExtra, resetDriveButtons } from './multiplayerdrivebuttons.js';
 import { OFFENCE_KINDS, gastVerkeersboete } from './offences.js';
+import { gastPlafond } from './coopplafond.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { gastResetAlles } from './gastreset.js';
@@ -2092,10 +2093,10 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
   'politiedruk': (world, body, van, n) => { const f = readPressure(body); return !!n && n.role === 'host' && f != null && setGuestPressure(world, van, f); }, // G45: de factor van de reputatie van een gast
   'gepakt': (world, body, van, n) => { // de politie pakte jou in het spel van de host: je betaalt een deel van je geld, in je eigen spel (#434); tijdens een missie niets (G41)
     if (!n || n.role !== 'client') return false;
-    gastGepaktBoete(world, body);
+    if (gastPlafond(world).boete(Date.now())) gastGepaktBoete(world, body); // #1602 punt 11
     return true;
   },
-  'verkeersboete': (world, body, van, n) => { return !!n && n.role === 'client' && (gastVerkeersboete(world, OFFENCE_KINDS[body.s | 0]), true); }, // golf4-g1 (B2): een boete uit je eigen geld, met je eigen boetebeleid
+  'verkeersboete': (world, body, van, n) => { return !!n && n.role === 'client' && (gastPlafond(world).boete(Date.now()) && gastVerkeersboete(world, OFFENCE_KINDS[body.s | 0]), true); }, // golf4-g1 (B2): een boete uit je eigen geld, met je eigen boetebeleid
   'knal': (world, body, van, n) => { // #1627: een schot in het spel van de gastheer; de klok is die van de gast zelf
     if (!n || n.role !== 'client') return false;
     noteKnal(world, Number(body.x), Number(body.y), world.time || 0);
@@ -2267,7 +2268,8 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
       const boek = world.coopBoek || (world.coopBoek = maakBoekhouding());
       if (!boek.claim(body.id.slice(0, 48))) return false;
     }
-    let betaald = Math.min(geld, MAX_REWARD);
+    let betaald = gastPlafond(world).beloning(Math.min(geld, MAX_REWARD), Date.now()); // #1602 punt 11: ook per tijdvak begrensd
+    if (betaald <= 0) return true;
     if (typeof body.vak === 'string' && body.vak) betaald = Math.min(MAX_REWARD, loopbaanGast(world, betaald, body.vak, Number(body.xp))); // eigen loonfactor en eigen punten (#381)
     earnMoney(world, betaald, 'reward', { guestSave: true }); // #1653: ook in world.coopVerdiend, dat savegame.js in de eigen save van de gast zet
     if (typeof body.job === 'string' && body.job && world.sideJobActions && world.sideJobActions.boekGastRonde) { try { world.sideJobActions.boekGastRonde(body.job.slice(0, 24), betaald, { reeks: Number(body.reeks), dienst: Number(body.dienst) }); } catch (e) { console.error(e); } } // baanniveau, rondes en naam komen in de eigen save van de gast (#1609)
