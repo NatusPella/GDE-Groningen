@@ -299,6 +299,7 @@ async function bsMain() {
     const LIM = B.sceneLimiet || 540;
     let limietTimer = null, lijf = null;
     window.__bsStop = false; huidigId = s.id; window.__bsExtra = null;
+    logc('== ' + s.id);   // zo is in electron.log te zien welke scene hangt
     try {
       lijf = (async () => {
       try { if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); } catch (er) { /* niets te slaan */ }
