@@ -52,13 +52,15 @@ table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 16p
 th { text-align: left; font: 800 18px/1.1 var(--kop); } th, td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--lijn); vertical-align: top; }
 td:first-child { font-weight: 700; } .toon { font-size: 15px; padding: 6px 9px; }
 ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li { margin-bottom: 8px; }
+.knoppenrij { display: flex; flex-wrap: wrap; gap: 9px; max-width: none; } .palet { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font: 700 17px/1 var(--kop); } .palet li { display: flex; align-items: center; gap: 8px; } .palet li::before { content: ''; width: 34px; height: 24px; border: 2px solid var(--inkt); border-radius: 5px; background: var(--k); }
+#minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 20px; } #minis figure { margin: 0; } #minis figcaption { font: 700 17px/1.3 var(--kop); margin-top: 6px; }
 @media (max-width: 640px) { .pagina { padding: 20px 14px 60px; } #bar b { width: 100%; } #bar span { display: none; } .naast { grid-template-columns: 1fr; } .paren, .regels { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main class="pagina">
 <h1>Meer beeld, minder woorden</h1>
-<p>De zeefdruk blijft. Het voorstel haalt weg wat dubbel staat, geeft elke functie een eigen teken en laat percentages alleen nog als ring of stipjes zien. Hieronder kun je het hoofdmenu, het escape-menu en de HUD zelf proberen.</p>
+<p>De zeefdruk blijft. Het voorstel haalt weg wat dubbel staat, geeft elke functie een eigen teken en laat percentages alleen nog als ring of stipjes zien. Hieronder probeer je alles zelf: hoofdmenu, escape-menu, HUD, kaart, laadschermen, kledingkast en winkels.</p>
 
 <div class="doos" id="doos"><div class="stage" id="stage"></div></div>
 <div id="bar"></div>
@@ -115,12 +117,37 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 <tr><td>Nu</td><td>Doel, dichtbij, je zomer in ringen, je naam, opslaan, naar huis, zit vast</td><td>Spel, Overzicht</td><td><button class="toon" data-toon="pauze:nu">Bekijk</button></td></tr>
 <tr><td>Kaart</td><td>Kaart, filters met een teken, reizen te voet, met fiets, bus of taxi</td><td>Kaart</td><td><button class="toon" data-toon="pauze:kaart">Bekijk</button></td></tr>
 <tr><td>Doen</td><td>Verhaal, mensen (bellen en berichten), dagboek, activiteiten, loopbanen met visboek</td><td>Verhaal, Activiteiten, Loopbanen</td><td><button class="toon" data-toon="pauze:doen:activiteiten">Bekijk</button></td></tr>
-<tr><td>Bezit</td><td>Spullen, garage, bedrijf (boerderij, percelen, woningen, snackwagen, club met voetbal, te koop)</td><td>Spullen, Garage, Land en bedrijf</td><td><button class="toon" data-toon="pauze:bezit:garage">Bekijk</button></td></tr>
+<tr><td>Bezit</td><td>Spullen, kleding, garage, bedrijf (boerderij, percelen, woningen, bedrijven, snackwagen, club met voetbal, te koop)</td><td>Spullen, Garage, Land en bedrijf</td><td><button class="toon" data-toon="pauze:bezit:garage">Bekijk</button></td></tr>
 <tr><td>Voortgang</td><td>Veroverd, prestaties, foto's</td><td>Hetzelfde</td><td><button class="toon" data-toon="pauze:voortgang:prestaties">Bekijk</button></td></tr>
 <tr><td>Samen</td><td>Spelers, uitnodigen, code, voorstellen aan de groep, niet vechten, uit de groep</td><td>Samen spelen, Spelers, Uitnodigen, Sessie</td><td><button class="toon" data-toon="pauze:samen">Bekijk</button></td></tr>
 <tr><td>Systeem</td><td>Opslaan en stoppen, instellingen, besturing, cheats, over</td><td>Hetzelfde, nu verspreid over Spel en Systeem</td><td><button class="toon" data-toon="pauze:systeem:instellingen">Bekijk</button></td></tr>
 </tbody></table></div>
 <p style="margin-top:16px">Binnen Instellingen gaan Moeilijkheid naar Spelregels en Hints naar Interface. Zoeken blijft, met een eigen knop onderaan. Bij Samen spelen heeft niemand extra rechten: reizen, slapen, laden en iemand verwijderen zijn voorstellen waar de groep over stemt.</p>
+</section>
+
+<section>
+<h2>Kleding per stuk</h2>
+<p>Je kiest per plek: haar, hoofd, bril, shirt, jas, broek, schoenen, tas en extra's. Elk personage heeft daarnaast zes vaste outfits om in een klik aan te trekken en daarna aan te passen. Wat je zelf samenstelt, bewaar je ernaast.</p>
+<p class="knoppenrij"><button class="toon" data-toon="pauze:bezit:kleding">Kledingkast</button> <button class="toon" data-winkel="winkel">Kledingwinkel</button> <button class="toon" data-winkel="kapper">Kapper</button> <button class="toon" data-winkel="maker">Nieuw spel</button></p>
+</section>
+
+<section>
+<h2>Winkels</h2>
+<p>Overal hetzelfde: naam en geld boven, een eigen plaatje per ding, één prijs, en één gele knop. Bij tuning zie je elk onderdeel meteen op de auto en zie je wat het doet met snelheid en grip. Weglopen zonder te betalen verandert niets.</p>
+<p class="knoppenrij"><button class="toon" data-winkel="tuning">Tuning</button> <button class="toon" data-winkel="auto">Autodealer</button> <button class="toon" data-winkel="fietsen">Fietsen</button> <button class="toon" data-winkel="boot">Boten</button> <button class="toon" data-winkel="snack">Snackbar</button> <button class="toon" data-winkel="super">Avondwinkel</button> <button class="toon" data-winkel="tabak">Kiosk</button> <button class="toon" data-winkel="wonen">Woonwinkel</button> <button class="toon" data-winkel="wapens">Wapenwinkel</button></p>
+</section>
+
+<section>
+<h2>Boerderij en bedrijf</h2>
+<p>De boerderij heeft vijf bladen: velden, team, machines, erf en kasboek. Een veld laat in vier stappen zien wat er nog moet gebeuren. Percelen en Te koop staan op de kaart.</p>
+<p class="knoppenrij"><button class="toon" data-diep="boerderij">Boerderij</button> <button class="toon" data-diep="gewas">Percelen</button> <button class="toon" data-diep="gebouw">Woningen</button> <button class="toon" data-diep="winkel">Bedrijven</button> <button class="toon" data-diep="burger">Snackwagen</button> <button class="toon" data-diep="spelers">Club</button> <button class="toon" data-diep="bord">Te koop</button></p>
+</section>
+
+<section>
+<h2>Kaart en minimap</h2>
+<p>Een eigen palet, voor allebei hetzelfde. Geel is alleen voor de route en felrood vlak voor gevaar; kerken zijn donkerrood als herkenningspunt. Buiten de provincie zie je nu wat zee is en wat land.</p>
+<ul class="palet"><li style="--k:#58aecb">Water</li><li style="--k:#a5cf8b">Park</li><li style="--k:#6fae72">Bos</li><li style="--k:#e8c6ad">Huizen</li><li style="--k:#c2453c">Kerken</li><li style="--k:#ffffff">Straten</li><li style="--k:#f4a261">Hoofdwegen</li><li style="--k:#f9c80e">Route</li></ul>
+<div id="minis"></div>
 </section>
 
 <section>
@@ -137,12 +164,20 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 </section>
 
 <section>
+<h2>Laadschermen</h2>
+<p>Elk laadscherm vertelt waar je heen gaat: de bus rijdt over de lijn, de deur gaat open, de nacht schuift voorbij. Eén beeld, één korte zin en een balk zonder percentage. Duurt het lang, dan zegt het scherm dat en krijg je een uitweg.</p>
+<p class="knoppenrij"><button class="toon" data-laad="start">Opstarten</button> <button class="toon" data-laad="spel">Spel laden</button> <button class="toon" data-laad="reis-bus">Bus</button> <button class="toon" data-laad="missie">Missie</button> <button class="toon" data-laad="slapen">Slapen</button> <button class="toon" data-laad="politie">Opgepakt</button> <button class="toon" data-laad="samen">Samen</button> <button class="toon" data-laad="fout">Het lukt niet</button></p>
+</section>
+
+<section>
 <h2>Hoe we dit bouwen</h2>
 <ol class="bouw">
 <li><b>HUD ontdubbelen.</b> Eén doelbalk, sterren met oog, blokjes voor leven. Kleinste ingreep, elke minuut zichtbaar.</li>
 <li><b>Hoofdmenu.</b> Fotokaart Doorgaan en vier tegels.</li>
 <li><b>Escape-menu, schil.</b> Zeven tabbladen boven, subkolom met tekens. De schermen eronder blijven eerst zoals ze zijn.</li>
 <li><b>Escape-menu, bladen.</b> Eerst Nu, Activiteiten en Opslaan, daarna Bezit, Voortgang en Instellingen.</li>
+<li><b>Winkels en kledingkast.</b> Eén winkelblad voor alle winkels, daarna kleding per stuk.</li>
+<li><b>Kaart en laadschermen.</b> Eerst het palet, dan de lagen en de laadschermen.</li>
 <li><b>Bewaken.</b> De woordgrens en de regel voor procenttekens in de bestaande menumeting, zodat het niet terugkruipt.</li>
 </ol>
 <p>Stap 3 wijkt af van de huidige afspraak dat het menu een zijlijst heeft. Daar hoort een ADR bij en aanpassing van de UI-spec en het designsysteem.</p>
@@ -156,11 +191,19 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 <li>De controller is ingebouwd maar niet met een echte controller geprobeerd.</li>
 <li>Nog geen speler heeft ermee gewerkt. Of de tekens zonder woord te raden zijn, blijkt pas in een playtest.</li>
 <li>De meeste mensen hebben hier nog een groen vlak in plaats van een portret. In het spel moeten die uit de personagemodellen komen.</li>
+<li>De poppen, auto's en spullen zijn stilstaande plaatjes van de echte modellen. In het spel staan ze er live; wat dat kost aan beeldsnelheid is niet gemeten.</li>
+<li>De buurtgrenzen op de kaart zijn benaderd en de nieuwe kaartkleuren staan alleen in dit prototype. Kleurenblindheid is niet met een test nagekeken.</li>
+<li>Alle standaardoutfits zijn hier vrij. In het spel moet je de meeste nu kopen; of dat zo blijft is een keuze.</li>
 </ul>
 </section>
 </main>
 <script src="iconen.js"></script>
+<script src="kleding.js"></script>
+<script src="kaartdata.js"></script>
 <script src="prototype.js"></script>
+<script src="winkel.js"></script>
+<script src="uitbreiding.js"></script>
+<script src="winkels.js"></script>
 <script>for (const e of document.querySelectorAll('[data-ic]')) e.outerHTML = `<svg viewBox="0 0 256 256" aria-hidden="true">${window.GDE_ICONS[e.dataset.ic] || ''}</svg>`;</script>
 </body>
 </html>

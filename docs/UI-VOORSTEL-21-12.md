@@ -45,7 +45,7 @@ De zeefdruk blijft (ADR 0040). Wat verandert: elke functie krijgt een teken met 
 | Nu | Doel, dichtbij, ringen, reputatie in vijf treden, opslaan, naar huis, foto, zit vast | `spel` > `overzicht` |
 | Kaart | Kaart, filters, reiskeuze | `map` |
 | Doen | Verhaal, Mensen, Dagboek, Activiteiten, Loopbanen (met Visboek) | `verhaal`, `todo`, `loopbaan`, `visboek` |
-| Bezit | Spullen, Garage, Bedrijf (met Club en voetbal) | `spullen`, `garage`, `boerderij`, `voetbal` |
+| Bezit | Spullen, Kleding, Garage, Bedrijf (boerderij, percelen, woningen, bedrijven, snackwagen, Club en voetbal, te koop) | `spullen`, `garage`, `boerderij`, `voetbal` |
 | Voortgang | Veroverd, Prestaties, Foto's | `veroverd`, `prestaties`, `fotos` |
 | Samen | Spelers, uitnodigen, code, voorstellen, niet vechten, uit de groep | `spel` > `samen`, `spelers`, `uitnodigen`, `sessie` |
 | Systeem | Opslaan, Instellingen, Besturing, Cheats, Over | `spel` > `acties`, `settings`, `controls`, `streken`, `over` |
@@ -62,9 +62,21 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 - Geld, tijd, buurt, muziek en opslaan verschijnen alleen als ze veranderen. Een korte toets toont alles even.
 - De toets staat bij het ding of de persoon in de wereld.
 
+## Kleding, winkels en bedrijf
+
+- **Kledingkast:** per stuk kiezen, met zes standaardoutfits per personage uit `SETS` in `game/js/clothingdata.js` en eigen outfits ernaast. De winkel en Nieuw spel gebruiken hetzelfde blad.
+- **Winkels:** één familie voor alle winkels: naam en geld boven, eigen plaatje en één prijs per ding, bon, één gele knop. Tuning toont elk onderdeel op de auto plus het effect. Weglopen zonder betalen zet alles terug.
+- **Bedrijf:** de boerderij houdt de vijf onderdelen van `boerderijui.js` (velden, team, machines, erf, kasboek). Percelen en Te koop staan op de kaart; woningen, bedrijven, snackwagen en club hebben elk een eigen blad.
+
+## Kaart, minimap en laadschermen
+
+- Eén palet voor kaart en minimap (`ZEEF3` in `maak_kaarten.mjs`): blauw water, groen park, steenkleurige huizen, witte straten, oranje hoofdwegen. Geel is alleen route; een rood vlak is gevaar, kerken zijn donkerrood als herkenningspunt. Buiten de provincie zijn zee en land verschillend.
+- De minimap heeft een stand per moment: lopen, rijden, gezocht, kwijt, klus, samen, binnen en varen.
+- Een laadscherm toont waar je heen gaat, met één zin en een balk zonder percentage, en een uitweg als het lang duurt of misgaat.
+
 ## Samen spelen
 
-Menu en HUD zijn van iedere speler zelf en tonen bij een medespeler precies hetzelfde. Reizen, slapen, een missie, laden en iemand verwijderen zijn voorstellen aan de groep (J of N, met stipjes voor de stemmen); niemand heeft extra rechten (ADR 0069). Valt iemand weg of sluit iemand aan, dan verandert alleen het aantal stipjes en spelers. Er zijn geen nieuwe netwerkberichten nodig. Bij het bouwen dekken `pauzemenu_samen_test` en de testbank dit.
+Menu en HUD zijn van iedere speler zelf en tonen bij een medespeler precies hetzelfde. Reizen, slapen, een missie, laden en iemand verwijderen zijn voorstellen aan de groep (J of N, met stipjes voor de stemmen); niemand heeft extra rechten (ADR 0069). Valt iemand weg of sluit iemand aan, dan verandert alleen het aantal stipjes en spelers. Winkel, kleding en bezit zijn van iedere speler zelf; je nieuwe outfit of auto ziet de groep pas na het kopen. Voor de menu's zijn geen nieuwe netwerkberichten bedacht; bij het bouwen moet dat voor kleding per stuk en tuning worden nagegaan. Bij het bouwen dekken `pauzemenu_samen_test` en de testbank dit.
 
 ## Bouwen, in deze volgorde
 
@@ -72,7 +84,9 @@ Menu en HUD zijn van iedere speler zelf en tonen bij een medespeler precies hetz
 2. **Hoofdmenu** (`hoofdmenu.js`, `launchchoiceui.js`). Fotokaart Doorgaan en vier tegels.
 3. **Schil van het escape-menu** (`pausemenu.js`, `menu.css`). Zeven tabbladen en een subkolom; de schermen eronder blijven eerst staan.
 4. **Bladen.** Eerst Nu, Activiteiten en Opslaan, daarna Bezit, Voortgang en Instellingen.
-5. **Bewaken.** Woordgrens en procentregel in `scripts/ui/menumeting_scenes.js`.
+5. **Winkels en kledingkast.** Eén winkelblad (`shops.js`), daarna kleding per stuk.
+6. **Kaart en laadschermen.** Eerst het palet, dan lagen, minimap en laadschermen.
+7. **Bewaken.** Woordgrens en procentregel in `scripts/ui/menumeting_scenes.js`.
 
 Stap 3 wijkt af van de huidige rail en vraagt een besluit van de eigenaar, een ADR en aanpassing van `ui-taal.md` en `DESIGN_SYSTEM.md`. Tests die de oude vorm vastleggen gaan per stap mee, waaronder de `hud_*`-, `hoofdmenu_*`-, `pauzemenu_*`- en `menu_*`-tests en `spelmenu_test`.
 
@@ -80,6 +94,7 @@ Stap 3 wijkt af van de huidige rail en vraagt een besluit van de eigenaar, een A
 
 - `node docs/ui-prototype-21-12/controle.mjs [uitvoermap]` tekent elke stand en meldt tekst onder 13 px, tekst buiten beeld, overloop en fouten, en telt woorden.
 - `node docs/ui-prototype-21-12/bediening.mjs [uitvoermap]` bedient het met echte toetsen en muis en bekijkt de pagina op 1200 en 360 px.
+- `maak_kleding.mjs`, `maak_winkel.mjs` en `maak_kaarten.mjs <game/world>` tekenen de plaatjes opnieuw uit de modellen en de wereld van het spel. `maak_winkel.mjs` haalt three.js van dezelfde CDN als het spel.
 - `node docs/ui-prototype-21-12/maak_iconen.mjs` maakt `iconen.js` opnieuw uit `game/js/icons.js`.
 
 ## Niet bewezen
@@ -88,4 +103,7 @@ Stap 3 wijkt af van de huidige rail en vraagt een besluit van de eigenaar, een A
 - De achtergronden zijn bestaande stilstaande beelden. Leesbaarheid over een bewegende wereld moet in het spel blijken.
 - De controllerbediening is niet met een echte controller geprobeerd.
 - Er heeft nog geen speler mee gewerkt.
+- Poppen, auto's en spullen zijn stilstaande plaatjes; de kosten van live modellen in het menu zijn niet gemeten.
+- Buurtgrenzen op de kaart zijn benaderd, het palet staat alleen in het prototype en is niet op kleurenblindheid getest.
+- De standaardoutfits zijn hier vrij; in het spel kosten de meeste nu geld.
 - Alle namen, bedragen en standen zijn voorbeeldinhoud; de meeste mensen hebben nog geen portret.

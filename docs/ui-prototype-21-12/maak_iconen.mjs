@@ -2,7 +2,7 @@
 // Draaien: node docs/ui-prototype-21-12/maak_iconen.mjs
 import fs from 'node:fs';
 import { iconInner, iconBekend } from '../../game/js/icons.js';
-const src = fs.readFileSync(new URL('./prototype.js', import.meta.url), 'utf8');
+const src = ['prototype.js', 'uitbreiding.js', 'winkels.js'].map((f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8')).join('\n');
 const names = [...new Set([...src.matchAll(/['"`:]([a-z][a-z_]*[a-z0-9])(?=['"`:,])/g)].map((m) => m[1]))].filter(iconBekend);
 const out = Object.fromEntries(names.sort().map((n) => [n, iconInner(n, true)]));
 out.vraag = iconInner('vraag', true);
