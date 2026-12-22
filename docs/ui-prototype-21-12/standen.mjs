@@ -19,7 +19,7 @@ export async function alleStanden(c) {
   const winkels = await c.evalJs('PROEF.UIT.meting.WINKEL');
   for (const t of ['percelen', 'team', 'machines', 'erf', 'kas']) standen.push(['diep-boer-' + t, `S.scherm='pauze';S.tab='bedrijven';S.sub.bedrijven='boerderij';S.diep='';S.kies.boer='${t}'`]);
   standen.push(['diep-boer-koop', `S.kies.boer='percelen';S.kies.perceel=6`], ['diep-boer-leeg', `S.kies.perceel=4`], ['diep-boer-velden', `S.kies.perceel=0;S.kies.boer='velden'`]);
-  for (const t of ['stand', 'training']) standen.push(['diep-voetbal-' + t, `S.scherm='pauze';S.tab='doen';S.sub.doen='spelers';S.diep='';S.kies.club='${t}'`]);
+  for (const t of ['elf', 'stand', 'training', 'snel']) standen.push(['diep-voetbal-' + t, `S.scherm='pauze';S.tab='doen';S.sub.doen='spelers';S.diep='';S.kies.club='${t}'`]);
   for (const t of ['deel', 'stadion', 'kopen', 'tenue']) standen.push(['diep-club-' + t, `S.club=true;S.scherm='pauze';S.tab='bedrijven';S.sub.bedrijven='club';S.diep='';S.kies.eigenclub='${t}'`]);
   standen.push(['diep-club-bieden', `S.kies.eigenclub='deel';S.kies.deel=3`], ['diep-club-geen', `S.club=false;S.sub.bedrijven='bord';S.kies.koopsoort='alles';S.kies.koop=4`], ['diep-club-weer', `S.club=true;S.kies.koop=0;delete S.kies.deel;S.kies.eigenclub='deel'`]);
   for (const w of winkels) standen.push(['winkel-' + w, `S.wie='tammo';PROEF.DOE.winkelin('${w}')`]);
@@ -33,5 +33,6 @@ export async function alleStanden(c) {
   standen.push(['snel-tip', `${dicht}S.scherm='spel';S.scene='lopen';for(const k in PROEF.H)delete PROEF.H[k];S.tip='boerderij';PROEF.H.tip=Date.now()+9e4`], ['snel-tip-club', `S.scene='boer';S.tip='spelers'`], ['snel-erf', `S.scene='boer';delete PROEF.H.tip;PROEF.teken();PROEF.toets('Escape')`], ['snel-trekker', `S.scherm='spel';S.scene='trekker';PROEF.teken();PROEF.toets('Escape')`], ['snel-veld', `S.scherm='spel';S.scene='voetbal';PROEF.teken();PROEF.toets('Escape')`], ['snel-verhaal', `S.scherm='spel';S.scene='opdracht';PROEF.teken();PROEF.toets('Escape')`]);
   return standen;
 }
-// een vrije poort voor de eigen Chrome, zodat controles naast elkaar kunnen draaien
-export const vrijePoort = () => new Promise((klaar) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => klaar(port)); }); });
+// Een vrije poort voor de eigen Chrome, zodat controles naast elkaar kunnen draaien. Begint bij het procesnummer: vroeg iedereen tegelijk
+// om een willekeurige vrije poort, dan kregen er soms twee dezelfde en sloot de een de Chrome van de ander.
+export const vrijePoort = async () => { for (let p = 20000 + (process.pid % 9000); ; p++) { const vrij = await new Promise((klaar) => { const s = net.createServer().once('error', () => klaar(false)).listen(p, '127.0.0.1', () => s.close(() => klaar(true))); }); if (vrij) return p; } };

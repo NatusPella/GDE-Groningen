@@ -195,6 +195,7 @@ const SCENES = {
   boer: { n: 'Op je erf', i: 'boerderij', bg: 'akker', nu: 0, doel: ['gewas', 'Haal de bieten eraf', '40 m', -30], plek: 'Jouw akker', bezig: 'boer', hp: 5 },
   trekker: { n: 'Op de trekker', i: 'tractor', bg: 'ring', nu: 0, afslag: ['afslag_rechts', '200 m'], doel: ['gewas', 'Naar je veld', '4,4 km'], snel: [38, 3, 74], bezig: 'boer', hp: 5 },
   voetbal: { n: 'Bij het veld', i: 'voetbal', bg: 'stadion', nu: 0, doel: ['voetbal', 'Naar de aftrap', '30 m', 10], plek: 'Stadion', bezig: 'voetbal', hp: 5 },
+  wedstrijd: { n: 'Wedstrijd', i: 'voetbal', bg: 'stadion', nu: 0, doel: ['voetbal', 'Stadjers 0 - 0 Wadlopers', ''], plek: 'Stadion', bezig: 'voetbal', hp: 5 },
   klaar: { n: 'Geslaagd', i: 'prestaties', bg: 'vismarkt', nu: 0, moment: ['Kon minder!', 'Papieren wapens gehaald', 200, 3] },
 };
 let geld = 500;
