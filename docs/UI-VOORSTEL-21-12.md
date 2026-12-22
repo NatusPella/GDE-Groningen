@@ -1,0 +1,91 @@
+# Voorstel: menu's en HUD met meer beeld en minder tekst (21-12)
+
+> Naslag. De regels staan in [.specs-fire/standards/ui-taal.md](../.specs-fire/standards/ui-taal.md) en [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md). Dit is een voorstel en nog geen besluit.
+
+Open [ui-prototype-21-12/index.html](ui-prototype-21-12/index.html) in een browser voor het klikbare prototype en de volledige uitleg met beelden. Dit document bevat de afspraken en wat een bouwer nodig heeft.
+
+## Kern
+
+De zeefdruk blijft (ADR 0040). Wat verandert: elke functie krijgt een teken met één woord, voortgang wordt een ring of stipjes in plaats van een percentage, elk feit staat op één plek en uitleg verschijnt pas bij het onderdeel dat je kiest.
+
+| Scherm | Woorden nu | Woorden voorstel | Getallen nu | Getallen voorstel |
+|---|---|---|---|---|
+| Hoofdmenu | 41 | 12 | niet geteld | 1 |
+| Overzicht, straks Nu | 179 | 47 | 28 | 5 |
+| HUD, gezocht | 37 | 3 | niet geteld | 2 |
+
+"Nu" is met de hand geteld op bestaande beelden van versies tot en met 0.70, zonder ondertitels; een deel kan inmiddels rustiger zijn. "Voorstel" is geteld door `controle.mjs`. De beelden tonen niet precies dezelfde spelstand.
+
+## Wat goede UI is, en wat niet
+
+| Wel | Niet |
+|---|---|
+| Een teken met één woord | Een rij met een zin uitleg, of een los teken zonder woord |
+| Ring, stipjes of blokjes; het precieze getal in het detail | Percentages en "14 van 38" op het overzicht |
+| Eén plek per feit | Dezelfde waarschuwing in vijf vakken |
+| Eén gele knop: dit wil je waarschijnlijk | Drie knoppen die even hard roepen |
+| Een getal waar je iets mee doet: afstand, prijs, tijd, kogels, snelheid | Een score waar je niet op stuurt |
+| Rood ingedrukt houden | Een venster dat vraagt of je het zeker weet |
+
+## Acht toetsbare regels
+
+1. Elke keuze heeft een teken en hooguit twee woorden.
+2. Een keuzescherm heeft hooguit 60 woorden (nu 125). Naslag valt erbuiten. Het drukste scherm in het prototype heeft er 51.
+3. De HUD heeft hooguit 15 woorden, zonder ondertitels. Het drukste moment heeft er 13, mét ondertitel.
+4. Geen procenttekens in menu's en HUD.
+5. Elk feit heeft één eigenaar op het scherm.
+6. Eén gele knop per scherm. Groen is waar je bent, rood is onomkeerbaar.
+7. Het midden van het beeld is van de wereld, op een vraag of een groot moment na.
+8. Nooit alleen kleur: raster is dicht of leeg, een vinkje is klaar, spelers hebben ook een eigen vorm.
+
+## Waar elke functie blijft
+
+| Tabblad | Onderdelen | Nu in `pausemenu.js` |
+|---|---|---|
+| Nu | Doel, dichtbij, ringen, reputatie in vijf treden, opslaan, naar huis, foto, zit vast | `spel` > `overzicht` |
+| Kaart | Kaart, filters, reiskeuze | `map` |
+| Doen | Verhaal, Mensen, Dagboek, Activiteiten, Loopbanen (met Visboek) | `verhaal`, `todo`, `loopbaan`, `visboek` |
+| Bezit | Spullen, Garage, Bedrijf (met Club en voetbal) | `spullen`, `garage`, `boerderij`, `voetbal` |
+| Voortgang | Veroverd, Prestaties, Foto's | `veroverd`, `prestaties`, `fotos` |
+| Samen | Spelers, uitnodigen, code, voorstellen, niet vechten, uit de groep | `spel` > `samen`, `spelers`, `uitnodigen`, `sessie` |
+| Systeem | Opslaan, Instellingen, Besturing, Cheats, Over | `spel` > `acties`, `settings`, `controls`, `streken`, `over` |
+
+Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zoeken blijft, met een eigen knop. De opgeslagen onderdeel-id's blijven gelijk, zodat links en voorkeuren blijven werken.
+
+## HUD
+
+`decideHud` in `game/js/hudrules.js` (prioriteiten, zones, uitfaden, standen) blijft de baas over wat er in beeld mag. Het voorstel verandert vorm en ontdubbeling:
+
+- Eén doelbalk boven: teken, twee tot vier woorden, richting, afstand en stipjes per stap. Tijdens het rijden wordt het tekenvak de afslag.
+- Gezocht: sterren voor hoe erg, een oog voor of ze je zien, een rode minimap voor waar je heen kunt. De losse kaarten vervallen.
+- Leven en pantser zijn vijf blokjes en verschijnen bij schade.
+- Geld, tijd, buurt, muziek en opslaan verschijnen alleen als ze veranderen. Een korte toets toont alles even.
+- De toets staat bij het ding of de persoon in de wereld.
+
+## Samen spelen
+
+Menu en HUD zijn van iedere speler zelf en tonen bij een medespeler precies hetzelfde. Reizen, slapen, een missie, laden en iemand verwijderen zijn voorstellen aan de groep (J of N, met stipjes voor de stemmen); niemand heeft extra rechten (ADR 0069). Valt iemand weg of sluit iemand aan, dan verandert alleen het aantal stipjes en spelers. Er zijn geen nieuwe netwerkberichten nodig. Bij het bouwen dekken `pauzemenu_samen_test` en de testbank dit.
+
+## Bouwen, in deze volgorde
+
+1. **HUD ontdubbelen** (`hud_panel.js` en de HUD-css). Kleinste ingreep en elke minuut zichtbaar.
+2. **Hoofdmenu** (`hoofdmenu.js`, `launchchoiceui.js`). Fotokaart Doorgaan en vier tegels.
+3. **Schil van het escape-menu** (`pausemenu.js`, `menu.css`). Zeven tabbladen en een subkolom; de schermen eronder blijven eerst staan.
+4. **Bladen.** Eerst Nu, Activiteiten en Opslaan, daarna Bezit, Voortgang en Instellingen.
+5. **Bewaken.** Woordgrens en procentregel in `scripts/ui/menumeting_scenes.js`.
+
+Stap 3 wijkt af van de huidige rail en vraagt een besluit van de eigenaar, een ADR en aanpassing van `ui-taal.md` en `DESIGN_SYSTEM.md`. Tests die de oude vorm vastleggen gaan per stap mee, waaronder de `hud_*`-, `hoofdmenu_*`-, `pauzemenu_*`- en `menu_*`-tests en `spelmenu_test`.
+
+## Controle van het prototype
+
+- `node docs/ui-prototype-21-12/controle.mjs [uitvoermap]` tekent elke stand en meldt tekst onder 13 px, tekst buiten beeld, overloop en fouten, en telt woorden.
+- `node docs/ui-prototype-21-12/bediening.mjs [uitvoermap]` bedient het met echte toetsen en muis en bekijkt de pagina op 1200 en 360 px.
+- `node docs/ui-prototype-21-12/maak_iconen.mjs` maakt `iconen.js` opnieuw uit `game/js/icons.js`.
+
+## Niet bewezen
+
+- In het spel is niets veranderd of getest; in Electron is dit nog niet bekeken.
+- De achtergronden zijn bestaande stilstaande beelden. Leesbaarheid over een bewegende wereld moet in het spel blijken.
+- De controllerbediening is niet met een echte controller geprobeerd.
+- Er heeft nog geen speler mee gewerkt.
+- Alle namen, bedragen en standen zijn voorbeeldinhoud; de meeste mensen hebben nog geen portret.
