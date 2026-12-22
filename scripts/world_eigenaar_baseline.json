@@ -261,6 +261,8 @@
   "coopVraag": 1,
   "coopVrij": 1,
   "coopVrijLopen": 1,
+  "coopStuurVragen": 1,
+
   "coopWachtOp": 1,
   "coopWachtStuur": 1,
   "coopWachtVerder": 1,
