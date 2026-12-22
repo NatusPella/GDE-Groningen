@@ -1,8 +1,8 @@
 # Stille basismeting: draaiboek (#1613)
 
 Doel: één keer op een stille machine meten hoe het spel loopt (fps, haperingen, laadtijd, heap en GC), zodat elk prestatiebesluit een nulmeting heeft.
-De cijfers van 13-12 en 20-12 komen van een belaste machine (andere Electron-instanties, 8 tot 17 fps) en zijn daarom alleen bruikbaar als richting.
-**Status: op 22-12 gemeten; laadtijd, geheugen en tellingen zijn bruikbaar, de fps niet (`--in-process-gpu` in het harnas, zie Uitkomsten). Fps, norm30 en ladder moeten over met `GDE_ELECTRON_GPU=apart`.** De meting is exclusief (AGENTS.md).
+De oude cijfers van 13-12 en 20-12 komen van een belaste machine (andere Electron-instanties, 8 tot 17 fps) en zijn daarom alleen bruikbaar als richting.
+**Status: op 22-12 geldig gemeten (met `GDE_ELECTRON_GPU=apart`): stabiel 60 fps wordt alleen binnen gehaald.** De meting is exclusief (AGENTS.md).
 
 ## Voorwaarden (toetsbaar)
 
@@ -31,59 +31,63 @@ Elke stap schrijft naar `<out>`; `meetRecord` in het script legt per stap commit
 
 Alles lokaal per speler; er gaat niets naar buiten (constitution 4).
 
-## Uitkomsten 22-12-2026 (derde poging)
+## Uitkomsten 22-12-2026
 
-Twee eerdere pogingen tellen niet: de RTX 3060 bleef op 210 tot 700 MHz (eerst met het scherm uit, daarna met het scherm aan). Hun cijfers zijn vervangen. Daarna zette de eigenaar in het NVIDIA-configuratiescherm de energiebeheermodus op maximale prestaties; sindsdien staat de klok tijdens alle runs op 1807 MHz.
+Doel (ADR 0095): stabiel 60 fps, dus p50 <= 16,8 ms en p99 <= 20 ms, niets boven 100 ms. **Niet gehaald**, behalve binnen.
 
-**Let op: ook deze fps zijn geen geldige basis**, door de meetopzet zelf (zie de oorzaak hieronder).
-
-### Oorzaak van p50 33,3 ms: `--in-process-gpu` van het harnas (22-12)
-
-Lege pagina (alleen `requestAnimationFrame` en `gl.clear`, zichtbaar, RTX 3060, twee schermen van 1920x1080 op 60 Hz), Electron gestart met `--no-sandbox`:
-
-| start | p50 / p90 ms |
-|---|---|
-| met `--in-process-gpu` (twee keer) | 33,3 / 33,4 en 16,7 / 33,3 |
-| zonder (GPU in een eigen proces, twee keer) | 16,7 / 16,8 en 16,7 / 16,8 |
-| met `--in-process-gpu --disable-gpu-vsync --disable-frame-rate-limit` | 0,2 / 0,3 |
-
-In het spel (fpslaad, een ronde, zichtbaar): `binnen` zonder de vlag 51,8 fps, p50 16,7 ms, p99 33,5 ms; stad dag 20,3 fps, p50 33,5 ms (hoofdthread p50 36 ms, dus daar is het het spel zelf). De controlerun met de vlag was gestoord door ander CPU-werk (95 % na afloop; binnen 5,8 fps) en telt niet; de eerdere drie rondes met de vlag gaven binnen 32,9 fps, p50 33,3 ms.
-
-Gevolg: de grens zit niet in het spel en niet bij de speler (die draait zonder deze vlag), maar in de meetopzet. Alle fps, p50 en p99 hierboven van fpslaad, norm30 en de ladder zijn met de vlag gemeten en te laag of verstoord. Meet voortaan met `GDE_ELECTRON_GPU=apart` (fpslaad volgt die nu ook; run.mjs deed dat al). Zonder de vlag startte Electron in deze sessie gewoon; in de agentomgeving crashte het eerder wel. Waarom de vlag beelden laat overslaan is niet uitgezocht. Over te doen: norm30, ladder en fpslaad, met Chrome dicht.
+Vier eerdere pogingen op dezelfde dag tellen niet en zijn verwijderd: de GPU bleef op lage klok (scherm uit, daarna de energiestand in het NVIDIA-configuratiescherm) en het harnas startte Electron met `--in-process-gpu`, wat beelden laat overslaan (lege pagina met de vlag p50 33,3 of 16,7 / p90 33,3 ms, zonder twee keer 16,7 / 16,8 ms; met vsync uit erbij 0,2 ms). Meet altijd met `GDE_ELECTRON_GPU=apart`; fpslaad en popin volgen die nu, run.mjs en loadcheck deden dat al.
 
 ### Omstandigheden
 
-- Main aa45672a8 (met de G1-shaderfix), verse stage, zichtbaar venster (`GDE_TEST_VISIBLE=1`), canvas 1904x993, scherm 60 Hz aan, Hoge prestaties, i7-11700KF, 17 GB, RTX 3060 (ANGLE, Direct3D11), `--in-process-gpu`.
-- Steam, Discord, een python-proces en de gewone Chrome van de eigenaar draaiden mee. **Chrome nam bij vlagen 4 tot 15 CPU-kernen**, tijdens norm30 (beide pogingen) en de ladder. Die twee zijn daarom vervuild. De heap/GC-run is overgedaan en viel buiten die vlagen. Tijdens fpslaad is de CPU van andere processen niet bemonsterd; de drie rondes liggen dicht bij elkaar.
+- Spelcode van main aa45672a8 (met de G1-shaderfix), verse stage, zichtbaar venster, scherm 60 Hz, `GDE_ELECTRON_GPU=apart` (31 steekproeven van de opdrachtregel: nooit `--in-process-gpu`).
+- i7-11700KF, 17 GB, RTX 3060 op 1807 MHz (p10 en p50), Hoge prestaties, energiebeheer NVIDIA op maximale prestaties. Steam, Discord en een python-proces draaiden mee.
+- CPU van andere processen elke 10 s bemonsterd. **Verstoord:** de eerste fpslaad (Chrome tot 15 kernen in ronde 2 en 3); die is overgedaan en de herhaling is schoon. norm30, ladder, heap/GC en laadcheck: nooit boven 1 kern.
 
-### fpslaad (Hoog, mediaan van 3 rondes van 15 s)
+### fps tegenover het doel (fpslaad, stand Hoog, mediaan van 3 rondes van 15 s)
 
-| scène | fps gem. | p50 ms | p99 ms | langste beeld ms | >50 ms | hoofdthread p50 ms | programma's erbij |
-|---|---|---|---|---|---|---|---|
-| stad dag | 22,7 | 33 | 100 | 234 | 67 | 30 | 10 |
-| stad nacht | 23,8 | 33 | 83 | 83 | 57 | 33 | 2 |
-| platteland (auto) | 24,6 | 33 | 83 | 167 | 43 | 28 | 4 |
-| water (boot) | 25,4 | 33 | 217 | 350 | 46 | 20 | 4 |
-| binnen | 32,9 | 33 | 50 | 50 | 3 | 12 | 0 |
-| voetbalwedstrijd | 26,1 | 33 | 83 | 83 | 18 | 25 | 12 |
+| scène | fps gem. | p50 ms (doel 16,8) | p99 ms (doel 20) | langste ms (doel 100) | >50 ms | hoofdthread p50 ms |
+|---|---|---|---|---|---|---|
+| binnen | 60,0 | 16,7 | 17 | 17 | 0 | 12 |
+| water (boot) | 49,6 | 16,7 | 50 | 83 | 4 | 17 |
+| voetbalwedstrijd | 34,6 | 33,3 | 50 | 200 | 4 | 23 |
+| stad dag | 33,2 | 33,3 | 67 | 100 | 18 | 26 |
+| platteland (auto) | 31,6 | 33,3 | 100 | 183 | 25 | 25 |
+| stad nacht | 29,0 | 33,3 | 67 | 83 | 32 | 29 |
 
-763 tot 775 shaderprogramma's in totaal (voor de G1-fix 2401), geen WebGL-meldingen. De haperingen van 1 tot 3,6 s uit de eerste poging zijn weg.
+- 724 tot 747 shaderprogramma's in totaal (voor de G1-fix 2401), geen consolefouten.
+- Ladder (4 rondes, lopend door het centrum, na opwarmen): Laag 59, Midden 57, Hoog 58, Ultra 55 fps; p99 33 ms, 1%-low 27 tot 30; hoofdthread 14 tot 18 ms, GPU 6 tot 10 ms. Alle standen binnen het tellingenbudget. Ingelopen beeld is dus veel beter dan de eerste seconden na een sprong (fpslaad).
+- Heap/GC-run (zonder throttle, 60 s per route), gem. / p50 / p99 / max ms: te voet 28 / 33 / 50 / 350, ring 21 / 17 / 67 / 367, a7 26 / 17 / 67 / 250.
+- norm30 (referentie 1,32x, regelaar aan): **ROOD**. p50 / p99 / max ms: ring 50 / 133 / 183, spoor 67 / 183 / 700, a7 67 / 167 / 583, te voet 67 / 133 / 267. Dit is 2 tot 3 keer trager dan de run zonder throttle, veel meer dan 1,32; waarom is niet uitgezocht (PERF-ANALYSE-21-12 zag de throttle al zwaarder uitvallen). Pop-in ook rood (a7: 41 % van de gebouwen verschijnt binnen 90 m, max 10 %).
+- Laadtijd tot spel-gestart: met opwarm 43,6 tot 45,6 s, zonder (loadcheck, 6 runs) 15,4 tot 16,0 s.
+- Geheugen: JS-heap 1,3 GB bij de start, 1,6 tot 2,9 GB op de routes (tot 3,8 GB in norm30); alle Electron-processen samen piek 7,3 GB werkset, 8,0 GB privé.
 
-### Overige stappen
+### Top 5 knelpunten (CPU per beeld in ms; heap/GC-run zonder throttle: te voet / ring / a7; budget van een beeld 16,7)
 
-- norm30 (1,32x, regelaar): **ROOD** in beide pogingen, vervuild. Tweede poging, p50 / p99 / langste in ms: ring 67 / 133 / 233, te voet 67 / 150 / 433; spoor en a7 onvolledig (te weinig beelden). Pop-in ook rood.
-- Ladder: alle standen 27 tot 29 fps, cpu 16 tot 20 ms; vervuild en tegen de vermoede grens, dus zegt niets over de standen.
-- Heap/GC-run (zonder throttle), gem. / p99 / langste in ms: te voet 42 / 100 / 400, ring 39 / 83 / 450, a7 44 / 167 / 850.
-- Laadtijd tot spel-gestart met opwarm: 47,8 tot 51,3 s. Zonder opwarm (loadcheck, 6 runs): 16,3 tot 25,3 s; veel spreiding, oorzaak onbekend.
-- Geheugen: JS-heap 1,3 tot 1,5 GB bij de start, 2,1 tot 2,7 GB op de routes; alle Electron-processen samen piek werkset 6,2 GB, privé 8,1 GB.
+| # | knelpunt | CPU-kosten | toelichting |
+|---|---|---|---|
+| 1 | Tekenwerk op de hoofdthread (systeem `render`) | 10,7 / 8,0 / 10,5 (budget 5,5) | hoofdpas met post 5 tot 8 ms, culling 1 ms; 300 tot 460 draw calls, 0,8 tot 1,0 miljoen driehoeken |
+| 2 | Streaming en wereldopbouw (`streaming`) | 6,9 / 4,8 / 5,3 (budget 2,5) | straatmeubilair, kaart volgen, gebouwen, gras |
+| 3 | Pieken (haperingen) | los tot 140 | voertuigen tot 54 (149 keer op de ring), mapfollow tot 136, mapview tot 100, weer en tijd 140, HUD 192 (elk zelden) |
+| 4 | Simulatie (`ai` + `traffic`) | 3,2 / 1,5 / 2,1 (budget 2,1) | loopt elk beeld mee |
+| 5 | Voertuigen, HUD en UI | 2,7 / 3,6 / 3,8 (budget 2,6) | `vehicles` 0,6 / 1,7 / 2,0 |
+
+Het hele werk per beeld was gemiddeld 24,5 / 18,8 / 23,0 ms: er moet 2 tot 8 ms af, en voor een stabiele p99 meer.
+
+### Wat als eerste te bouwen (voorstel)
+
+1. Minder tekenwerk op de hoofdthread: straatmeubilair en wegen samenvoegen of instancen en minder draw calls (grootste vaste post, raakt alle buitenscènes).
+2. Streaming en bouw in kleinere plakken met een harde grens per beeld (mapfollow, mapview, gebouwen, voertuigmodellen): dat pakt p99 en de langste beelden.
+3. Verkeer en AI op een eigen, lagere frequentie (stap 2 van ADR 0095).
+
+Na stap 1 en 2 opnieuw meten; apart uitzoeken waarom norm30 zoveel zwaarder uitvalt, want die is de poort.
 
 ### Niet gemeten
 
-- GC-pauzes (`--trace-gc` komt niet in het log), spawnlus, verhaalstappen, Samen spelen, andere hardware.
+- GC-pauzes (`--trace-gc` komt niet in het log), spawnlus, verhaalstappen, Samen spelen, andere hardware, een verpakte app.
 
 ## Haperingen en CPU in de stad (22-12, na de meting)
 
-De GPU-klok is hier nog steeds onbetrouwbaar: alleen tellingen en CPU-profielen, geen fps-oordeel.
+Gemaakt voor de geldige meting hierboven, met een onbetrouwbare GPU-klok: alleen tellingen en CPU-profielen, geen fps-oordeel.
 
 ### `WebGL: too many errors` en laat compileren (opgelost)
 
