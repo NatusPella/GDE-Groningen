@@ -4,7 +4,7 @@
 // #906: de kop is een hero met de stand, daaronder de eerstvolgende taken als kaarten, de uitleg
 // met de echte aantallen en pas dan de lijst met provincies en gebieden. Kop, stand, taken en
 // uitleg zitten samen in één scrolvlak, zodat de taken altijd in beeld beginnen.
-import { blocks } from './dsvisual.js';
+import { dots } from './dsvisual.js';
 import { icoon } from './icons.js';
 import { keepFocus } from './focusbehoud.js';
 import { gebiedenHtml, kiesGebied, reisNaar, volgendeTaken, soortenStand, GEBIEDEN_CSS } from './gebiedenui.js';
@@ -118,7 +118,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     // #906: de kop zegt waar je staat in gewone taal; de exacte stand staat er als woorden naast,
     // en één zin zegt wat veroveren oplevert.
     const titel = s.totaal && s.klaar >= s.totaal ? 'Heel Grunn is van jou' : s.klaar > 0 ? 'Je bent op weg' : 'Nog niets veroverd';
-    const hero = `<section class="pm-hero vo-hero" aria-label="Veroverd"><div class="pm-hero-h"><span class="m-eb">Veroverd</span>${blocks(s.pct / 100, { label: 'Van Grunn veroverd' })}</div>` +
+    const hero = `<section class="pm-hero vo-hero" aria-label="Veroverd"><div class="pm-hero-h"><span class="m-eb">Veroverd</span>${dots(Math.floor(s.pct / 10), 10, { label: 'Van Grunn veroverd' })}</div>` +
       `<h2 class="pm-hero-t">${esc(titel)}</h2>` +
       `<p class="pm-hero-lead">Doe alles wat er in een gebied te doen is, dan is het van jou: een titel, geld en een vlag op de kaart. Je hoeft niemand kwaad te doen.</p>` +
       // #999 (24-11): "Gebieden: 0 van 72 veroverd" stond hier en in de eerste tegel eronder; met tegels staat het alleen daar
