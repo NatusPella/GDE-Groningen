@@ -106,3 +106,22 @@ Gemaakt na de shaderfix en voor de twee versnellingen hieronder. Aandeel inclusi
 | 10 | `updateRoadSigns3D` (waarvan `roadSignsForMapSteps` 3,6 %) | 4,7 % |
 
 Aangepakt, zonder zichtbaar verschil: kledingbouw per mens 8,4 naar 3,1 ms in Node (uitvoer bytegelijk; puntenwolk per rig bewaard, afstand als kwadraat) en `onCarriageway` met een rechthoekstoets voor de afstandsberekening. Niet opnieuw in Electron geprofileerd. Volgende kandidaten: `sliceOf` (kledingvolume.js), straatmeubilair, de scene-doorloop.
+
+## Tweede poging (22-12, scherm aan): na de eerste run gestopt
+
+Main aa45672a8 (met de G1-shaderfix), verse stage, zichtbaar venster (`GDE_TEST_VISIBLE=1`), `display_active: Enabled`, Hoge prestaties, scherm 60 Hz, voorcontrole stil (CPU 1 %). Een fpslaad-ronde; de rest van het plan is niet gedraaid, omdat de GPU-klok weer laag bleef: in monsters met 30 % of meer GPU-gebruik (22 van 96, elke 2 s) p10/p50/p90 390/592/787 MHz, met korte pieken op 1807 MHz (max van de kaart: 2130). GPU-gebruik p50 14 %, p90 38 %.
+
+Een scherm dat uit staat was dus niet de (enige) oorzaak. Buiten ligt de hoofdthread boven 16,7 ms (p50 21 tot 50 ms), dus daar wacht de GPU op de CPU en is een lage klok verklaarbaar. Binnen is de hoofdthread 10 ms maar het beeld p50 33 ms: dat is niet verklaard (vermoeden, niet gecontroleerd: een framelimiet of energiestand in het NVIDIA-configuratiescherm).
+
+Oud (ac0d6de15, mediaan van 3, scherm uit) tegen nieuw (aa45672a8, 1 ronde, scherm aan); indicatie, geen basis. Tijden in ms.
+
+| scène | fps gem. | p50 | p99 | langste beeld | >50 ms | programma's erbij |
+|---|---|---|---|---|---|---|
+| stad dag | 10,6 / 16,7 | 50 / 67 | 1350 / 150 | 1617 / 267 | 85 / 135 | 299 / 10 |
+| stad nacht | 18,0 / 21,6 | 50 / 50 | 517 / 83 | 1117 / 100 | 67 / 62 | 177 / 0 |
+| platteland | 10,1 / 20,0 | 33 / 33 | 1817 / 133 | 3583 / 867 | 57 / 75 | 158 / 6 |
+| water | 22,8 / 24,7 | 33 / 33 | 200 / 167 | 717 / 233 | 41 / 33 | 9 / 2 |
+| binnen | 27,9 / 27,9 | 33 / 33 | 50 / 50 | 50 / 50 | 5 / 8 | 0 / 0 |
+| voetbalwedstrijd | 27,2 / 24,9 | 33 / 33 | 50 / 117 | 83 / 450 | 10 / 16 | 4 / 2 |
+
+Shaderprogramma's totaal: 2401 naar 771. Geen WebGL-meldingen meer. Tot spel-gestart met opwarm: 52,0 s.
