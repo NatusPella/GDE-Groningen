@@ -110,7 +110,7 @@ import { takeNoticeThread } from './phonefeed.js';
 import { getErrorLog, errorReport, clearErrorLog, onErrorLogChange } from './errorlog.js';
 import { hitchlog, storeHitchSnapshot } from './hitchlog.js';
 import { KEYS } from './storagekeys.js';
-import { TABS, partOf, locate, visibleParts, step } from './menutabs.js';
+import { TABS, PARTS, partOf, locate, visibleParts, step } from './menutabs.js';
 import { topHtml, sideHtml, albumHtml, syncShell, syncStand, syncAlbum } from './menushell.js';
 import { nuModel, nuHtml } from './nutab.js';
 import { sheetHtml, createHold } from './pausesheet.js';
@@ -1448,7 +1448,8 @@ const spelenApi = {
   // Spelen opent hetzelfde menu als Bedrijven; de tab blijft op Spelen staan
   open: (sectionId, subId) => {
     if (subId) pref.sub[sectionId] = subId;
-    held = { tab: place.tab, part: place.part, section: sectionId, sub: subId || null };
+    // Boerderij, winkels en zo staan links onder Bedrijven: daar gaat de tab mee, anders blijft hij op Spelen
+    held = sectionId === 'boerderij' ? null : { tab: place.tab, part: place.part, section: sectionId, sub: subId || null };
     enterSection(sectionId);
   },
   close: () => closePauseMenu(),
@@ -1946,7 +1947,7 @@ function ownedNow() {
 }
 function partsOf(tabId) {
   const list = visibleParts(tabId, { sections: sectionIds(), subShown: subVisible, owned: ownedNow(), coop: echteSessieNu() });
-  if (tabId === place.tab && !list.some((p) => p.id === place.part)) { const hier = partOf(tabId, place.part); if (hier) list.push(hier); } // waar je nu bent staat er altijd
+  if (tabId === place.tab && !list.some((p) => p.id === place.part)) { const hier = partOf(tabId, place.part); if (hier) { list.push(hier); list.sort((a, b) => PARTS[tabId].indexOf(a) - PARTS[tabId].indexOf(b)); } } // waar je nu bent staat er altijd
   return list;
 }
 // de knop Samen spelen van het startscherm: voor het spel begint is Samen een ingang daarheen

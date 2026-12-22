@@ -144,10 +144,9 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .pm-errlog li small { color: var(--mut); }
 #pause-menu .pm-errlog li span { display: block; margin-top: 2px; }
 
-/* the map: no rail, the map is the screen */
-#pause-menu[data-active-tab="map"] .pm-sheet { left: 0; right: 0; top: 0; bottom: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+/* the map fills the sheet inside the shell (ADR 0096) */
+#pause-menu[data-active-tab="map"] .pm-sheet { overflow: hidden; }
 #pause-menu[data-active-tab="map"] .pm-sheet-head, #pause-menu[data-active-tab="map"] .pm-sheet-r { display: none; }
-#pause-menu[data-active-tab="map"].visible:not(.prestart) { background: var(--ds-c-glas-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #pause-menu .pm-map { position: absolute; inset: 0; }
 
 /* the rail has three fixed groups and no Over row (#601). The stage is always laid
@@ -1495,9 +1494,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .m-foot { left: auto; right: 60px; bottom: 28px; }
 #pause-menu .pm-findbtn[hidden] { display: none; }
 #pause-menu .pm-status { margin: 0; }
-/* de kaart: zelfde schil, de kaart vult het blad */
-#pause-menu[data-active-tab="map"] .pm-sheet { overflow: hidden; }
-#pause-menu[data-active-tab="map"] .pm-sheet-head { display: none; }
 #pause-menu .pm-map { position: absolute; inset: 0; }
 #pause-menu .pm-confirm { max-width: 640px; }
 
