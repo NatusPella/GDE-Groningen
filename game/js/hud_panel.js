@@ -116,7 +116,7 @@ import { limitSign, limitRoad, limitCtx, LIMIT_LABEL } from './speedlimit.js'; /
 import { roadUnder, sirenExempt } from './trafficlaw.js';
 import { vehicleMode, travelModeOf, roadAllowed, minimapScale, minimapTopSpeed, northUp, MINIMAP_MODE } from './roadaccess.js';
 import { cellNeedsRebuild } from './tilecache.js';
-import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, LAND_TEGEL_REIK_M, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
+import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, miniStand, standPlekken, standNamen, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, LAND_TEGEL_REIK_M, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
 import { hudDate } from './hudcalendar.js';
 import { fmtTime } from './missionstats.js';
 import { LANDMARK_LINES } from './placelines.js';
@@ -3336,7 +3336,8 @@ function drawMinimap(dt, world) {
     return out;
   };
 
-  if (edgeDistance(player.x, player.y) > -150) drawVillageNames(ctx, player, MM_RADIUS_M, toScreen);
+  const stand = miniStand({ gezocht: Math.max(world.wanted | 0, world.coopHudWanted | 0), binnen: !!world.camInterior, modus: mmMode });
+  if (standNamen(stand) && edgeDistance(player.x, player.y) > -150) drawVillageNames(ctx, player, MM_RADIUS_M, toScreen);
 
   const search = getPoliceSearch(world);
   if (search) {
@@ -3414,7 +3415,7 @@ function drawMinimap(dt, world) {
   if (storyAt) placed.push(storyAt[0], storyAt[1]);
   // a mission layer quiets the places that do not count for it
   // 23-11 (minimapstyle.js): hoe harder je gaat hoe minder plekken, en met een doel stappen ze een tree terug
-  if (!(layer && layer.quiet)) drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, plekBudget(mmSpeed, top), plekAlpha(!!nav.actief));
+  if (!(layer && layer.quiet)) drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, standPlekken(stand, plekBudget(mmSpeed, top)), plekAlpha(!!nav.actief));
   if (layer) {
     drawLayerAreas(ctx, layer, toScreen, mmScale, t);
     drawLayerLines(ctx, layer, toScreen, 3);

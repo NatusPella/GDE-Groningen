@@ -1080,3 +1080,6 @@ body.plane-flying #hud .hud-obj-dots { display: none; }
 #hud .hud-speedo .sp-zender.lit { color: var(--hud-inkt); }
 #hud .hud-speedo.no-rpm .sp-rpm { display: none; }
 #hud .hud-speedo .sp-limiet { left: -44px; bottom: 10px; }
+
+/* de wijzerplaat toont alleen de versnelling waarin je rijdt */
+#hud .hud-speedo .sp-gears > :not(.on):not(.warn) { display: none; }

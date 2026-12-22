@@ -23,11 +23,11 @@ export function goalShort(title, hasWay) {
   return hasWay ? t.replace(/^(?:Bezig|Ga naar|Rij naar|Fiets naar|Vaar naar|Vlieg naar): /, '') : t.replace(/^Bezig: /, '');
 }
 
-/** The second line without what the bar already shows: the yellow route and the distance. */
+/** The second line without what the bar already shows: the yellow route, the distance, the waiting story and how to drop your own goal. */
 export function goalSubShort(sub, hasWay) {
   const s = String(sub || '');
   if (!hasWay) return s;
-  return s.split(' · ').filter((part) => !/^Volg de gele route$/.test(part) && !/^\d+(?:[.,]\d+)? (?:m|km)$/.test(part)).join(' · ');
+  return s.split(' · ').filter((part) => !/^Volg de gele route$/.test(part) && !/^\d+(?:[.,]\d+)? (?:m|km)$/.test(part) && !/^(?:je verhaalmissie wacht|wissen via)/.test(part)).join(' · ');
 }
 
 /** Screen angle in degrees (0 is straight ahead) from the player to a point, rounded to 15 degrees so the DOM is rarely written. */

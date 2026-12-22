@@ -13,6 +13,7 @@ ok(goalStep('Lang', 'stap 3/40').total === 0, 'meer dan twaalf stappen: geen sti
 ok(goalShort('Ga naar: Vismarkt', true) === 'Vismarkt' && goalShort('Ga naar: Vismarkt', false) === 'Ga naar: Vismarkt', 'werkwoord weg alleen met richting');
 ok(goalShort('Bezig: Soep bezorgen', false) === 'Soep bezorgen', 'Bezig valt weg');
 ok(goalSubShort('Volg de gele route · 2,4 km', true) === '', 'route en afstand staan al in de balk');
+ok(goalSubShort('je verhaalmissie wacht: De flat · wissen via Activiteiten of de kaart · 800 m', true) === '', 'wachtend verhaal en de uitleg om te wissen staan niet in de balk');
 ok(goalSubShort('Stap even uit de marker en weer terug', true).startsWith('Stap'), 'een aanwijzing blijft');
 ok(goalBearing({ x: 0, y: 0 }, { x: 10, y: 0 }, { upYaw: 0 }) === 0, 'recht vooruit');
 ok(goalBearing({ x: 0, y: 0 }, { x: 0, y: 10 }, { upYaw: 0 }) === 90, 'rechts op het scherm, zoals de minimap draait');
