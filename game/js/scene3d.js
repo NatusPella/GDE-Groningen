@@ -2256,9 +2256,9 @@ function landmarkDist() {
 
 // Landmarks stay readable on the skyline: their fog is capped at 55% up to
 // fog.far and only fades out completely at 3x fog.far.
-const skylineMats = new Map();
+const skylineMats = new Map(), skylineOwn = new WeakSet(); // #1613: nooit een skylinemateriaal opnieuw omhullen (dubbele uniforms: shader compileert niet)
 function skylineMaterial(m) {
-  let s = skylineMats.get(m);
+  let s = skylineOwn.has(m) ? m : skylineMats.get(m);
   if (!s) {
     s = m.clone();
     s.userData.shared = true;
@@ -2273,7 +2273,7 @@ function skylineMaterial(m) {
 #endif`);
     };
     s.customProgramCacheKey = () => (m.customProgramCacheKey ? m.customProgramCacheKey() : '') + 'skyline';
-    skylineMats.set(m, s);
+    skylineMats.set(m, s); skylineOwn.add(s);
   }
   return s;
 }
