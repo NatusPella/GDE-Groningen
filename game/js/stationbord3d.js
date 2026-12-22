@@ -8,7 +8,7 @@ import { vertrekborden } from './stationborden.js';
 import { getDienstregeling, vertrekkenBijHalte, haltesMetNaam, klokTekst, dagsoortVan } from './echtedienst.js';
 import { weekdayOf } from './calendar.js';
 import { hoofdspeler } from './players.js';
-import { dsWereldCss } from './worldpalette.js';
+import { dsWereld } from './worldpalette.js';
 import { plainBack } from './canvastex.js';
 import { getScene } from './scene3d.js';
 import { perfOff } from './devflags.js';
@@ -17,7 +17,8 @@ import { devWarn } from './devwarn.js';
 const BORD_R = 60;
 const BORD_MAX = 2;
 const BORD_TIK_S = 5;
-const BORD_KLEUR = { vlak: dsWereldCss('#10233f'), kop: dsWereldCss('#ffd23f'), regel: dsWereldCss('#ffffff') };
+const css = (n) => '#' + dsWereld(n).toString(16).padStart(6, '0');
+const BORD_KLEUR = { vlak: css(0x10233f), kop: css(0xffd23f), regel: css(0xffffff) };
 
 // De plekken met een haltenaam, een per halte (drie abri's op een plein delen een bord).
 let PLEKKEN = null;
