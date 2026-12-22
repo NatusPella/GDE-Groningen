@@ -172,6 +172,9 @@ function jijVan(world) {
 // city ground and the endless meadows past it share one colour (countrymap.js)
 // (read live: the palette turns to its night colours, see mapstyle.js)
 const roadColors = (cat) => (cat === 'normal' ? MAP_STYLE.road : MAP_STYLE[cat] || MAP_STYLE.road);
+// de vulling van een straat binnen zijn rand (fietspad en voetpad zijn één lijn); dunner dan CASED_MIN_PX blijft alleen de rand
+const roadFill = (cat) => ({ major: MAP_STYLE.majorFill, normal: MAP_STYLE.roadFill, minor: MAP_STYLE.minorFill })[cat];
+const CASED_MIN_PX = 1.4, CASING_PX = 1.4;
 
 let state = null;
 let woningCache = null; // de kaartlaag Woningen (woningkaart.js): rijen en markers per beeldmidden
@@ -1103,11 +1106,17 @@ function renderTile(L, tx, ty) {
     return tierRoads.includes(r.cat) || (mode === 'lopen' && r.cat === 'foot') || (mode === 'fiets' && r.cat === 'cycle');
   }).sort((a, b) => ROAD_ORDER[a.cat] - ROAD_ORDER[b.cat]);
   c.lineCap = 'round';
-  for (const r of roads) {
-    const wpx = roadWidthPx(r.cat, z, r.width, cssPerM);
+  // UI versie 2 (ADR 0096): een straat is een vulling (wit, hoofdweg oranje) in een donkere rand. Eerst alle randen, dan de vullingen,
+  // zodat kruisingen doorlopen. Ver uitgezoomd of op een smalle weg blijft het één lijn in de randkleur. Alleen bij het maken van een tegel.
+  const fills = [];
+  const trace = (r) => {
     c.beginPath();
     c.moveTo(r.pts[0][0], r.pts[0][1]);
     for (let i = 1; i < r.pts.length; i++) c.lineTo(r.pts[i][0], r.pts[i][1]);
+  };
+  for (const r of roads) {
+    const wpx = roadWidthPx(r.cat, z, r.width, cssPerM);
+    trace(r);
     if (r.bridge && lay.bridgeCasing) {
       c.strokeStyle = EMPHASIS.bridgeCasing;
       c.lineWidth = px(wpx + 2);
@@ -1117,17 +1126,27 @@ function renderTile(L, tx, ty) {
     // the roads for your way of travel stand out; the ones that are not for you step back
     let a = r.cat === 'normal' ? lay.normalRoadAlpha : 1;
     a *= landA;
-    let wpx2 = wpx, col = roadColors(r.cat);
+    let wpx2 = wpx, col = roadColors(r.cat), fill = roadFill(r.cat);
     if (mode === 'lopen' && r.cat === 'foot') { col = EMPHASIS.foot; wpx2 = wpx * 1.4; }
     else if (mode === 'fiets' && r.cat === 'cycle') { col = EMPHASIS.cycle; wpx2 = wpx * 1.6; }
     else if (mode === 'auto' && r.cat === 'major') wpx2 = wpx * 1.2;
     if (allowed === false && r.cat !== 'major') a *= 0.35;
+    const cased = fill && wpx2 >= CASED_MIN_PX;
     c.strokeStyle = col;
     c.globalAlpha = a;
-    c.lineWidth = px(wpx2);
+    c.lineWidth = px(cased ? wpx2 + CASING_PX : wpx2);
     c.stroke();
     c.globalAlpha = 1;
+    if (cased) fills.push([r, fill, wpx2, a]);
   }
+  for (const [r, fill, wpx, a] of fills) {
+    trace(r);
+    c.strokeStyle = fill;
+    c.globalAlpha = a;
+    c.lineWidth = px(wpx);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
   drawCountryDetail(c, wx0, wy0, wx0 + tws, wy0 + tws, cssPerM, MAP_STYLE, { built: builtAt });
   drawRailsOnMap(c, state.map, wx0, wy0, wx0 + tws, wy0 + tws, px(lay.railPx * look.rail));
   // what lies outside the province darker, with its land borders
