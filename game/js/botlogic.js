@@ -230,6 +230,34 @@ export class PathFollower {
   }
 }
 
+// A guest that walks after the host (doorloop 'samen', #1728): straight at the goal until it gets nowhere, then a footpath round whatever
+// stands in the way (gridPath). t in seconds, free(x, y) is the walker's own collision. aim() returns the point to steer at.
+export class FollowWalker {
+  constructor(free, { stuckS = 3, minMove = 2, near = 4, cell = 1.5, pad = 80, goalMoved = 25, maxCells = 600000, margin = 0.6, reach = 0.9 } = {}) {
+    Object.assign(this, { free, stuckS, minMove, near, cell, pad, goalMoved, maxCells, reach });
+    // the footpath keeps a margin from a wall: a walker that rounds a corner a little early would meet it again
+    this.roomy = (x, y) => free(x, y) && free(x + margin, y) && free(x - margin, y) && free(x, y + margin) && free(x, y - margin);
+    this.mark = null; this.follower = null; this.planGoal = null; this.plans = 0; this.noPath = 0;
+  }
+  aim(t, me, goal) {
+    if (!this.mark || distance(this.mark, me) >= this.minMove || distance(me, goal) <= this.near) this.mark = { x: me.x, y: me.y, t };
+    else if (t - this.mark.t >= this.stuckS) {
+      this.mark.t = t;
+      let p = null;
+      for (const f of [this.roomy, this.free]) { p = gridPath({ x: me.x, y: me.y }, { x: goal.x, y: goal.y }, f, { cell: this.cell, pad: this.pad, maxCells: this.maxCells }); if (p) break; }
+      this.follower = p ? new PathFollower(p.pts, { reach: this.reach, cut: false }) : null;
+      this.planGoal = p ? { x: goal.x, y: goal.y } : null;
+      if (p) this.plans++; else this.noPath++;
+    }
+    if (this.follower && distance(this.planGoal, goal) <= this.goalMoved) {
+      const next = this.follower.next(me);
+      if (next) return next;
+    }
+    this.follower = null;
+    return goal;
+  }
+}
+
 // --- on foot: the planned route knows no stall poles, bins or benches (#218) ---------
 // `free(x, y)` says whether a walker fits at the point (the page side asks the game's own collision).
 // segmentFree samples a straight stretch every `step` metres; repairPath replaces every blocked stretch

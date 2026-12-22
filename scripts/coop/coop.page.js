@@ -3590,7 +3590,12 @@ const PHASES = {
   // een gast loopt achter Tammo aan (de metgezel op deze client), zoals een speler die meespeelt
   async volg({ s = 600, tot = 'tijd' }) {
     const B = window.__bot; const end = performance.now() + s * 1000; let n = 0, ver = 0;
-    const L = await imp('botlogic');
+    const L = await imp('botlogic'), Co = await imp('collision');
+    // #1728: niet in een rechte lijn tegen een muur blijven lopen, maar eromheen (de eigen loopbotsing van het spel)
+    const walker = new L.FollowWalker((x, y) => {
+      const w = W();
+      try { const gz = w.map.groundHeightAt ? w.map.groundHeightAt(x, y, 0) || 0 : 0; const p = Co.resolveWalker(x, y, w.player.radius || 0.4, w.map, 0, 0, { byPlayer: true, noWalls: true }, gz, 0); return Math.hypot(p[0] - x, p[1] - y) < 0.04; } catch (e) { return true; }
+    });
     while (performance.now() < end) {
       const w = W();
       if (tot === 'weg' && !net()) break;
@@ -3598,13 +3603,13 @@ const PHASES = {
       if (B && tam && me) {
         const d = Math.hypot(tam.x - me.x, tam.y - me.y);
         if (d > 4 && d < 600 && !w.paused && !w.uiPaused) {
-          const [x, y] = L.footStick(L.headingTo({ x: me.x, y: me.y }, { x: tam.x, y: tam.y }), w.camYaw || 0);
+          const [x, y] = L.footStick(L.headingTo({ x: me.x, y: me.y }, walker.aim(performance.now() / 1000, { x: me.x, y: me.y }, { x: tam.x, y: tam.y })), w.camYaw || 0);
           B.stick(x, y); if (d > 14) B.down('shift'); else B.up('shift');
         } else { B.stick(0, 0); B.up('shift'); }
         ver = Math.max(ver, d);
       }
       if (n % 160 === 159 && (CFG.shotsN = (CFG.shotsN || 0) + 1) <= 14) shot('volg-' + CFG.shotsN); // om de ~40 s: wat ziet de gast?
-      if (++n % 40 === 0) log('volg', { d: tam && me ? Math.round(Math.hypot(tam.x - me.x, tam.y - me.y)) : null, stap: W().coopHostMissie ? W().coopHostMissie.label : null });
+      if (++n % 40 === 0) log('volg', { d: tam && me ? Math.round(Math.hypot(tam.x - me.x, tam.y - me.y)) : null, stap: W().coopHostMissie ? W().coopHostMissie.label : null, omwegen: walker.plans, geenPad: walker.noPath });
       await sleep(250);
     }
     if (B) { B.stick(0, 0); B.up('shift'); }
