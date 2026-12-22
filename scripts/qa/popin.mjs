@@ -32,7 +32,7 @@ const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_mo
 fs.mkdirSync(profile, { recursive: true });
 const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_NO_THROTTLE: '1', TEMP: profile, TMP: profile };
 if (process.env.GDE_GAME_DIR) env.GDE_GAME_DIR = path.resolve(process.env.GDE_GAME_DIR);
-const args = ['.', '--windowed', '--stil', '--in-process-gpu', '--force-device-scale-factor=1', '--window-size=1280x720',
+const args = ['.', '--windowed', '--stil', ...(process.env.GDE_ELECTRON_GPU === 'apart' ? [] : ['--in-process-gpu']), '--force-device-scale-factor=1', '--window-size=1280x720',
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
   ...(arg('flags', '') ? [`--url-flags=${arg('flags', '')}`] : []),
   `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`];

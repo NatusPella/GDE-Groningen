@@ -22,6 +22,10 @@ const MARGIN = 15;
 // a pooled cell costs no mesh of its own, so a cell may hold a single item and merging reaches closer to the edge of the radius
 const POOL_MARGIN = 3;
 const MIN_MEMBERS = 3;
+// #1613: a running merge job always gets this much time per frame, whatever the stream planner grants. Under slow frames the planner
+// granted the batchers next to nothing (one job of 54 pieces stayed open for 121 frames), so the cells stayed loose, hundreds of draw
+// calls, and the frames stayed slow. A cell is 1 to 3 ms of work in all; the time still counts in the planner (ctx.spend).
+export const MIN_JOB_MS = 0.6;
 
 // geometry edited in place (a knocked-out crash barrier) bumps
 // geometry.userData.batchVer, so the cell holding its old copy is redone
@@ -392,7 +396,8 @@ export function createStaticBatcher(opts) {
     }
     if (B.job) {
       const job = B.job;
-      const deadline = performance.now() + (typeof ctx.budgetMs === 'function' ? ctx.budgetMs() : ctx.budgetMs);
+      const granted = typeof ctx.budgetMs === 'function' ? ctx.budgetMs() : ctx.budgetMs;
+      const deadline = performance.now() + Math.max(MIN_JOB_MS, granted);
       while (job.i < job.pieces.length && performance.now() < deadline) addPiece(job, job.pieces[job.i++]);
       if (job.i < job.pieces.length) return;
       const stale = () => job.withDetail !== ctx.withDetail || job.list.some((m) => !memberOk(m, ctx, dist));
@@ -508,24 +513,15 @@ export function mergeAtOnce(list, withDetail = true) {
   return job;
 }
 
-// buildings: never past their detail radius (the far LOD draws them there)
+// buildings: never past their detail radius (the far LOD draws them there). The height of a building does not matter (#1613): the
+// merge bakes its world matrix into the geometry, so a house on relief, the nudge of #917 and a houseboat on its own water all keep
+// their place. (Until #1613 only y near 0 was eligible, so outside the city almost every building drew on its own.)
 export const buildingBatcher = createStaticBatcher({
   name: 'building-batch',
   bake: true,
-  // Een gebouw staat op y=0, op twee uitzonderingen na: een woonboot drijft op zijn eigen
-  // waterhoogte, en sinds #917 krijgt elk pand een nudge van hooguit 8 mm (buildingNudge)
-  // om Z-fighting tegen te gaan. Die nudge mag de batching niet uitsluiten: de batcher bakt
-  // de wereldmatrix in de samengevoegde geometrie, dus de verschuiving blijft kloppen.
-  // Zonder deze marge viel de hele gebouwbatch weg (0 in plaats van 212 cellen, ruim 2x
-  // zoveel draw calls in de stad) en dat kostte meer dan de Z-fighting-fix opleverde.
-  eligible: (b, mesh) => !b.landmark && isNudgedToGround(mesh),
+  eligible: (b) => !b.landmark,
   valid: (b, mesh, ctx, dist) => dist(b) <= ctx.detailR - 1,
 });
-
-// Een gebouw dat op de grond staat, inclusief de millimeter-nudge van #917 (hooguit 8 mm
-// in elke richting, dus |y| <= 0.005 is ruim). Een woonboot staat op zijn waterhoogte en
-// valt hier dus buiten; die tekent zichzelf.
-const isNudgedToGround = (mesh) => Math.abs(mesh.position.y) <= 0.005;
 
 // 'laag' (or a busy CPU) draws facade details only up close: those of the
 // buildings well inside that radius are merged per cell on their own;
@@ -534,7 +530,7 @@ export const facadeBatcher = createStaticBatcher({
   name: 'facade-batch',
   bake: true,
   part: (mesh) => mesh.userData.facadeDetail,
-  eligible: (b, mesh) => !b.landmark && isNudgedToGround(mesh) && !!mesh.userData.facadeDetail,
+  eligible: (b, mesh) => !b.landmark && !!mesh.userData.facadeDetail,
   valid: (b, mesh, ctx, dist) => dist(b) <= ctx.detailR - 1,
 });
 

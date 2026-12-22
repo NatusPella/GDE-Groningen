@@ -97,7 +97,7 @@ import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent,
 import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
-import { zetBestuurHaken, bestuurWissel, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen } from './coopbestuur.js';
+import { zetBestuurHaken, bestuurWissel, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen, stuurGebaar } from './coopbestuur.js';
 import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
 import { gastStartDienst, gastToetsen, ruimRijderOp, ruimAlleRijdersOp, tikRijders, zetDeurWaak } from './treinrijders.js'; // een gast die zelf een trein bestuurt (#1584)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, treinVanSlot, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
@@ -2070,6 +2070,8 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     if (!n || n.role !== 'host' || van < 1) return false;
     const vraag = figures(world)[van];
     if (body.terug) { if (wielLos(world) && world.addMessage) world.addMessage(WIEL_HOST_TEKST.terug(gastNaam(world, van)), 4); return true; } // de bijrijder geeft het stuur terug
+    const onderling = stuurGebaar(world, van); // in het voertuig van een gast die rijdt: het stuur gaat tussen de spelers (#1565)
+    if (onderling !== null) return onderling;
     const p = hoofdspeler(world);
     if (!(p && p.inVehicle && vraag && vraag.inVeh === p.inVehicle)) { if (world.coopMeld) world.coopMeld(van, WIEL_TEKST.geen); return false; }
     world.coopWielVraag = { slot: van, tot: (Number(world.time) || 0) + WIEL_VERZOEK_S };
@@ -2628,7 +2630,7 @@ export function wielGebaar(world) {
   if (n.role === 'client') {
     if (!world.coopInVoertuig) { if (world.addMessage) world.addMessage(WIEL_TEKST.geen, 3); return false; }
     if (world.coopWiel) return n.session.sendEvent({ k: 'wielvraag', terug: true }); // je hebt het stuur: Y geeft het terug
-    if (world.addMessage) world.addMessage(WIEL_TEKST.gevraagd, 3);
+    if (world.addMessage && !world.coopBestuurder) world.addMessage(WIEL_TEKST.gevraagd, 3); // wie zelf rijdt geeft het stuur door (#1565)
     return n.session.sendEvent({ k: 'wielvraag' });
   }
   const p = hoofdspeler(world);

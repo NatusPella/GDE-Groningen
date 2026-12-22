@@ -72,6 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.ref }}
 
       # Een oude tag (bijv. v0.64.0) heeft de Pages-bouwstappen nog niet: de run faalde pas na de lange

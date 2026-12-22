@@ -3975,6 +3975,10 @@
    "reden": "Alleen beeld: de deur en de ramen van het eigen levende interieur als portalen voor de eigen camera (#1460); niets over het net."
   },
   {
+   "glob": "hairshells",
+   "reden": "Alleen beeld: kapselvormen volgen uit de look (kapsel en kleur reizen al mee); elke client bouwt ze zelf."
+  },
+  {
    "glob": "modularwear",
    "reden": "Alleen beeld: kledingdelen (politiepet, uniformdetails) volgen uit de look; elke client bouwt ze zelf."
   },

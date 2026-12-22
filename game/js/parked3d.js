@@ -16,6 +16,9 @@ import { zetGlasDaglicht } from './voertuigglas.js'; // #1460: het glas van de g
 
 const CHUNK = 64;
 const BUILD_BUDGET_MS = 0.9;
+// #1548: een blok dichtbij mag niet achterlopen (de auto's daarin zijn zolang onzichtbaar): een ruimer budget
+export const URGENT_R = 130; // m, tot het midden van het blok
+const URGENT_BUDGET_MS = 3;
 const SLICE = 1500; // vertices written between budget checks
 
 const protos = new Map(); // model object (of een gepimpte auto: een tekstsleutel) -> { parts, shadows, glows }
@@ -162,9 +165,9 @@ function newMesh(buckets, cast) {
 
 // Generator: fills the chunk's new buffers slice by slice, then swaps them in.
 function* bakeJob(chunk, buildActor) {
-  for (const v of chunk.cars) if (v._born === undefined) v._born = PARKED_ALWAYS;
   const body = new Map(), shade = new Map(), glow = new Map();
   for (const v of chunk.cars) {
+    if (v._born === undefined) v._born = PARKED_ALWAYS;
     if (!protos.has(protoKey(v))) yield 'proto';
     const p = protoFor(v, buildActor);
     _car.makeRotationY(-v.angle).setPosition(v.x, 0, v.y);
@@ -173,6 +176,7 @@ function* bakeJob(chunk, buildActor) {
     for (const part of p.shadows) bake(shade, part, _m.multiplyMatrices(_car, part.matrix), v);
     for (const part of p.glows) bake(glow, part, _m.multiplyMatrices(_car, part.matrix), v);
   }
+  chunk.baking = chunk.added; // tot hier verzameld: wat later bijkomt vraagt een volgende bak
   const built = [newMesh(body, true), newMesh(shade, false)].filter(Boolean);
   const ranges = new Map();
   for (const { mesh, runs } of built) {
@@ -256,8 +260,9 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
     const key = v._chunkKey || (v._chunkKey = keyOf(v));
     seen.add(v);
     let c = chunks.get(key);
-    if (!c) chunks.set(key, c = { cars: new Set(), meshes: [], ranges: null, job: null, dirty: true });
-    if (!c.cars.has(v)) { c.cars.add(v); c.dirty = true; c.job = null; }
+    if (!c) chunks.set(key, c = { cars: new Set(), meshes: [], ranges: null, job: null, dirty: true, added: 0, baking: 0 });
+    // #1548: een lopende bak niet opnieuw beginnen; bij een stroom nieuwe auto's kwam het blok anders nooit klaar
+    if (!c.cars.has(v)) { c.cars.add(v); c.added++; c.dirty = true; }
     if (v._born === undefined) v._born = perfOff('parkedfade') ? PARKED_ALWAYS : bornTime(Math.hypot(v.x - player.x, v.y - player.y), nowS, fadeSince); // #1423: nu = laat inzetten
   }
   for (const [key, c] of chunks) {
@@ -277,13 +282,13 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
   const open = [];
   for (const [key, c] of chunks) if (c.dirty) open.push([chunkAfstand(key, player), c]);
   open.sort((a, b) => a[0] - b[0]);
-  const until = performance.now() + bakeBudget(open.length);
+  const until = performance.now() + bakeBudget(open.length, open.length ? open[0][0] : Infinity);
   let protoBuilt = false;
   for (const [, c] of open) {
     if (!c.job) c.job = bakeJob(c, buildActor);
     while (performance.now() < until) {
       const step = c.job.next();
-      if (step.done) { c.job = null; c.dirty = false; break; }
+      if (step.done) { c.job = null; c.dirty = c.baking !== c.added; break; }
       // a fresh model prototype is a full mesh build: at most one per frame
       if (step.value === 'proto') { if (protoBuilt) break; protoBuilt = true; }
     }
@@ -296,6 +301,7 @@ function chunkAfstand(key, player) {
   const i = key.indexOf(',');
   return Math.hypot((Number(key.slice(0, i)) + 0.5) * CHUNK - player.x, (Number(key.slice(i + 1)) + 0.5) * CHUNK - player.y);
 }
-export function bakeBudget(openChunks) {
+export function bakeBudget(openChunks, nearest = Infinity) {
+  if (openChunks && nearest < URGENT_R) return URGENT_BUDGET_MS;
   return BUILD_BUDGET_MS * (1 + Math.min(1, Math.max(0, openChunks - 2) / 4));
 }

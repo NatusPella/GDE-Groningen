@@ -238,19 +238,22 @@ function churchDetail(B, p, lod) {
   if (lod !== LOD_FULL) return;
   const { hw, nx0, nx1, eave, ridge } = f;
   const span0 = nx1 - nx0;
-  const bays = Math.max(3, Math.round(span0 / 3.4));
+  // het raster van de ramen van de kit (landmarkkit.js church): steunberen, lisenen en omlijstingen staan op dezelfde plek, anders
+  // lopen er twee halve delen door elkaar en knippert het (#917). Bij een plattegrond uit rechthoeken telt het hele schip.
+  const [w0, ws] = p.rects ? [f.x0, f.L] : [nx0, span0];
+  const bays = Math.max(2, Math.floor((ws - 1.5) / 3.6));
   if (type === 'romaans') {
     // lesenes (pilaster strips) between the bays, a round-arch frieze under the eaves, a stone base course, a cross on the west gable
     for (const s of [-1, 1]) {
       for (let i = 0; i <= bays; i++) {
-        const x = nx0 + (span0 * i) / bays;
+        const x = w0 + (ws * i) / bays;
         B.box(x, eave / 2, s * (hw + 0.1), 0.42, eave, 0.2, shade(wall, 1.12));
       }
       for (let i = 0; i < bays * 3; i++) {
         const x = nx0 + (span0 * (i + 0.5)) / (bays * 3);
         B.geo(new THREE.CircleGeometry(0.34, 6, 0, Math.PI), composeMatrix(x, eave - 0.55, s * (hw + 0.1), 0, s > 0 ? 0 : Math.PI, 0), shade(wall, 0.72));
       }
-      B.box((nx0 + nx1) / 2, 0.35, s * (hw + 0.14), span0 + 0.6, 0.7, 0.14, 0x8a8478);
+      B.box((nx0 + nx1) / 2, 0.35, s * (hw + 0.18), span0 + 0.6, 0.7, 0.14, 0x8a8478);
       B.box((nx0 + nx1) / 2, eave - 0.12, s * (hw + 0.16), span0 + 0.5, 0.2, 0.28, 0xb4a890);
     }
     B.box(nx1 + 0.1, ridge + 0.9, 0, 0.12, 1.8, 0.12, 0x2a2d30);
@@ -259,15 +262,14 @@ function churchDetail(B, p, lod) {
     // two-step buttresses with pinnacles between the pointed windows, a hood mould over each window, a crest on the ridge
     for (const s of [-1, 1]) {
       for (let i = 0; i <= bays; i++) {
-        const x = nx0 + (span0 * i) / bays;
-        B.box(x, eave * 0.42, s * (hw + 0.4), 0.7, eave * 0.84, 0.8, shade(wall, 1.05));
+        const x = w0 + (ws * i) / bays;
+        B.box(x, eave * 0.42, s * (hw + 0.4), 0.76, eave * 0.84, 0.8, shade(wall, 1.05));
         B.box(x, eave * 0.84 + 0.3, s * (hw + 0.3), 0.55, 0.6, 0.55, shade(wall, 1.1));
         cone(B, 0.42, 1.4, 4, x, eave * 0.84 + 1.3, s * (hw + 0.3), shade(wall, 0.85), G_BODY, false);
       }
       for (let i = 0; i < bays; i++) {
-        const x = nx0 + (span0 * (i + 0.5)) / bays;
-        B.box(x, eave * 0.62, s * (hw + 0.08), 0.1, eave * 0.55, 0.06, 0x2a2e32, G_GLASS);
-        B.box(x, eave * 0.66, s * (hw + 0.1), 1.45, 0.1, 0.06, STONE);
+        const x = w0 + (ws * (i + 0.5)) / bays; // een waterlijst boven het raam van de kit
+        B.box(x, eave * 0.9, s * (hw + 0.1), 1.45, 0.1, 0.1, STONE);
       }
     }
     B.box((nx0 + nx1) / 2, ridge + 0.1, 0, span0, 0.2, 0.3, 0x2a2d30);
@@ -284,21 +286,20 @@ function churchDetail(B, p, lod) {
     B.box(tx, ridge + 5.0, 0, 0.1, 1.2, 0.1, 0xc9a227);
     B.box(tx, ridge + 5.1, 0, 0.1, 0.1, 0.5, 0xc9a227);
     for (const s of [-1, 1]) for (let i = 0; i < bays; i++) {
-      const x = nx0 + (span0 * (i + 0.5)) / bays;
-      B.box(x, eave * 0.55, s * (hw + 0.07), 1.7, eave * 0.62, 0.05, WHITE);
-      B.box(x, eave * 0.55, s * (hw + 0.1), 1.05, eave * 0.52, 0.05, LEAD, G_GLASS);
+      const x = w0 + (ws * (i + 0.5)) / bays; // witte omlijsting achter het glas van de kit
+      B.box(x, eave * 0.55, s * (hw + 0.02), 1.7, eave * 0.62, 0.05, WHITE);
     }
   }
   // common to every type: a stepped, arched south portal with a lit lamp, two downspouts, ridge tiles, graves on the churchyard
   const doorX = nx0 + span0 * 0.55;
   B.box(doorX, 1.45, hw + 0.12, 1.5, 2.9, 0.22, shade(wall, 0.6));
-  B.box(doorX, 1.4, hw + 0.2, 1.1, 2.5, 0.08, 0x2f4a3a);
-  B.geo(new THREE.CircleGeometry(0.55, 8, 0, Math.PI), composeMatrix(doorX, 2.65, hw + 0.25), 0x2f4a3a);
+  B.box(doorX, 1.4, hw + 0.22, 1.1, 2.5, 0.08, 0x2f4a3a);
+  B.geo(new THREE.CircleGeometry(0.55, 8, 0, Math.PI), composeMatrix(doorX, 2.65, hw + 0.28), 0x2f4a3a);
   B.box(doorX, 3.45, hw + 0.2, 1.9, 0.18, 0.36, STONE);
   for (let k = 0; k < 3; k++) B.box(doorX, 0.08 + k * 0.14, hw + 0.45 + (2 - k) * 0.22, 1.9 - k * 0.1, 0.16, 0.5, 0x8a8478);
   B.box(doorX + 1.1, 2.9, hw + 0.2, 0.18, 0.18, 0.18, 0xf2ead4, G_GLOW);
   for (const s2 of [-1, 1]) for (const px of [nx0 + 0.9, nx1 - 0.9]) cyl(B, 0.07, 0.07, eave - 0.3, 5, px, (eave - 0.3) / 2 + 0.15, s2 * (hw + 0.3), 0x4a4e52);
-  for (let i2 = 0; i2 < Math.floor(span0 / 1.2); i2++) B.box(nx0 + 0.6 + i2 * 1.2, ridge + 0.07, 0, 0.9, 0.14, 0.34, shade(0x8f3f2c, 0.85));
+  if (type !== 'gotisch') for (let i2 = 0; i2 < Math.floor(span0 / 1.2); i2++) B.box(nx0 + 0.6 + i2 * 1.2, ridge + 0.07, 0, 0.9, 0.14, 0.34, shade(0x8f3f2c, 0.85));
   if (p.wierde) {
     const gr = Math.max(p.len, p.wid) * 0.62 + 3;
     for (let i2 = 0; i2 < 18; i2++) {

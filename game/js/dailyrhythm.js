@@ -167,6 +167,8 @@ export function walkingUpper(seed, time, hour, role = 'alleen') {
   const win = Math.floor((t + (s % 1) * WALK_WINDOW + s) / WALK_WINDOW);
   const x = Math.sin(s * 12.9898 + win * 78.233) * 43758.5453, r = x - Math.floor(x);
   const part = dayPartOf(hour), meal = part === 'lunch' || part === 'avond';
+  // wie zit (terras, bankje, bank binnen) neemt vaker een slok of een hap, met het kopje of broodje in de hand (#1756)
+  if (role === 'zittend') return r < 0.3 ? 'drink' : r < 0.46 ? 'eat' : r < 0.6 ? 'talk' : null;
   if (role === 'volger') return r < talkChance(hour) * 0.75 ? 'talk' : null;
   if (role === 'groep') return r < 0.5 ? 'talk' : r < 0.8 ? 'drink' : r < 0.85 ? 'phone' : null;
   const drink = meal ? 0.08 : 0.05, eat = part === 'lunch' ? 0.06 : 0.025;

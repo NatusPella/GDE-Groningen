@@ -35,6 +35,8 @@ import { npcLook, yawOfFace } from './interiornpc.js';
 import { crowdAt, phaseOf, presentAt } from './interiorcrowd.js';
 import { sightSpans, seenThrough } from './interiorsight.js';
 import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseSource } from './models3d_people.js';
+import { modularUpper } from './modularpeople.js';
+import { walkingUpper } from './dailyrhythm.js';
 import { FAC } from './facilities.js';
 import { clerkKnowsLine } from './bekenden.js'; // golf4-g2: een winkelier of baliemedewerker kent je na een paar dagen
 import { noteBekend } from './bekendenlive.js';
@@ -697,6 +699,8 @@ function updateLive(w, ls, dt, p, onFoot) {
         o.src.pose = A.pose;
         speed = A.moving ? 1.1 : 0;
       } else o.fig.position.y = o.baseY;
+      // gasten en bewoners die zitten eten en drinken zichtbaar (#1756); personeel niet
+      if (o.src.pose === 'sit' && !STAFF_ROLES.has(o.n.role)) { const up = walkingUpper(o.seed, w.time, hourNow, 'zittend'); if (up) modularUpper(o.fig, up, 0.3); }
       try { animatePersonWalk(o.fig, speed, dt); } catch (e) { /* idles */ }
     }
   }

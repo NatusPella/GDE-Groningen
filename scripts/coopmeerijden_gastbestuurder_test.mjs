@@ -98,4 +98,25 @@ t('een gast in zijn eigen opdracht stapt met E gewoon uit zijn voertuig (de toet
   s.druk(0); s.step(0.6);
   assert.deepEqual(toetsen, ['e'], 'te voet is E voor de opdracht');
 });
+t('het stuur gaat ook tussen gasten: de meerijder vraagt met Y, de gast die rijdt geeft het met Y, en terug (#1565)', () => {
+  const s = sessie(); s.verbind();
+  const f1 = s.hw.coopFigures[1], f2 = s.hw.coopFigures[2];
+  const v = sedan(f1.x + 1.6, f1.y); v.parked = true; s.hw.vehicles.push(v);
+  s.step(0.3); s.druk(0); s.step(KRAAK_S + 0.2); s.druk(0); s.step(0.6);
+  f2.x = v.x + 1.4; f2.y = v.y; s.step(0.3); s.druk(1); s.step(0.6);
+  assert.equal(f2.inVeh, v);
+  const [g1, g2] = s.gasten.map((g) => g.gw);
+  N.wielGebaar(g2); s.step(0.4);
+  assert.ok(g1.messages.some((t) => /vraagt om het stuur/.test(String(t))), 'de rijder hoort de vraag: ' + g1.messages.join(' | '));
+  assert.equal(v.coopBestuurder, 1, 'vragen alleen wisselt niets');
+  N.wielGebaar(g1); s.step(0.6);
+  assert.equal(v.coopBestuurder, 2, 'gast 2 heeft het stuur');
+  assert.equal(f2.coopBestuurt, true); assert.equal(f1.coopBestuurt, false);
+  assert.equal(f2.stoel, 0); assert.ok(f1.stoel >= 1, 'gast 1 zit op de plek van de meerijder');
+  assert.equal(f1.inVeh, v); assert.equal(g2.coopBestuurder, true); assert.equal(g1.coopBestuurder, false);
+  g2.toetsen.add('w'); s.step(2); g2.toetsen.delete('w');
+  assert.ok(Math.abs(v.speed) > 0.5, 'de invoer van gast 2 rijdt de auto: ' + v.speed);
+  N.wielGebaar(g2); s.step(0.6);
+  assert.equal(v.coopBestuurder, 1, 'met Y gaat het weer terug');
+});
 console.log(`coopmeerijden_gastbestuurder_test: ${n} groepen ok`);

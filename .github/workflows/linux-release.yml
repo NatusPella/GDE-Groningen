@@ -134,7 +134,9 @@ jobs:
           VERSION="${TAG#v}"
           APPIMAGE="GDE-Groningen-$VERSION-x86_64.AppImage"
           sudo apt-get install -y -qq zsync
-          curl -fsSL -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          # vaste uitgave met controlesom (#1602): "continuous" verandert zonder dat wij het zien
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  $RUNNER_TEMP/appimagetool" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/appimagetool"
           rm -rf squashfs-root
           chmod +x "$APPIMAGE"

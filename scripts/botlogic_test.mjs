@@ -879,5 +879,23 @@ ok(L.decide({ ...b(), mission: { active: true, stage: 'hold' }, target: { x: 8, 
   ok(av.nearest && av.nearest.k === 'rivaal' && av.nearest.v === 11, 'avoidance: nearest zegt wat er voor staat (voor het log)');
 }
 
+// #1728: de volgende gast loopt om een muur heen in plaats van ertegenaan te blijven duwen
+{
+  const free = (x, y) => !(x > 9 && x < 12 && y > -15 && y < 15); // muur tussen de gast (0,0) en de gastheer (22,0)
+  const w = new L.FollowWalker(free, { stuckS: 1 });
+  const goal = { x: 22, y: 0 }, me = { x: 0, y: 0 };
+  let t = 0, door = false;
+  for (let i = 0; i < 1500 && L.distance(me, goal) > 4; i++) {
+    const aim = w.aim(t, me, goal), h = L.headingTo(me, aim), nx = me.x + Math.cos(h) * 0.4, ny = me.y + Math.sin(h) * 0.4;
+    if (free(nx, ny)) { me.x = nx; me.y = ny; } else door = true;
+    t += 0.1;
+  }
+  ok(door && L.distance(me, goal) <= 4 && w.plans >= 1, 'FollowWalker: eerst tegen de muur, dan eromheen bij de gastheer');
+  const dicht = new L.FollowWalker(() => false, { stuckS: 1 });
+  dicht.aim(0, { x: 0, y: 0 }, goal);
+  const uit = dicht.aim(2, { x: 0, y: 0 }, goal);
+  ok(uit === goal && dicht.noPath === 1, 'FollowWalker: zonder pad blijft hij naar het doel kijken en telt geenPad');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

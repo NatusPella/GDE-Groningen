@@ -1756,7 +1756,10 @@ function kitBuilder(B, b, ring) {
   const src = landmarkGeometry(p, LOD_FULL).geometry;
   const pos = src.attributes.position, col = src.attributes.color, uv = src.attributes.uv;
   const ca = Math.cos(p.angle), sa = Math.sin(p.angle);
-  const at = (i) => { const x = pos.getX(i), z = pos.getZ(i); return [p.x + x * ca - z * sa, pos.getY(i) - 0.05, p.y + x * sa + z * ca]; };
+  // tot 5 cm per gevel naar binnen (#917): een buurpand van de tegels dat het kitgebouw raakt, had zijn ramen 8 mm achter de kitgevel en
+  // die kwamen er op afstand doorheen (glas met polygonOffset); nu liggen ze er stabiel voor. Niet voor kerken: die vervangen het pand.
+  const fx = p.kit === 'church' ? 1 : 1 - 0.1 / (p.len || 20), fz = p.kit === 'church' ? 1 : 1 - 0.1 / (p.wid || 10);
+  const at = (i) => { const x = pos.getX(i) * fx, z = pos.getZ(i) * fz; return [p.x + x * ca - z * sa, pos.getY(i) - 0.05, p.y + x * sa + z * ca]; };
   for (const g of src.groups) {
     for (let i = g.start; i < g.start + g.count; i += 3) {
       const rgb = [col.getX(i), col.getY(i), col.getZ(i)];

@@ -30,11 +30,6 @@ const haalFunctie = (bron, naam) => {
 };
 
 // --- #584: pagehide en beforeunload bewaren synchroon als het spel gestart is ----------------
-ok(() => assert.match(sg, /window\.addEventListener\('pagehide', saveOnLeave\)/), 'pagehide-handler is gekoppeld');
-ok(() => assert.match(sg, /window\.addEventListener\('beforeunload', saveOnLeave\)/), 'beforeunload gebruikt dezelfde handler');
-ok(() => assert.match(sg, /window\.addEventListener\('pageshow', \(\) => \{ leaveSaved = false; \}\)/), 'na terugkeer uit de bfcache mag een volgende keer weer bewaren');
-ok(() => assert.match(sg, /document\.addEventListener\('visibilitychange', \(\) => \{\s*if \(document\.hidden && !closeSaveOff && world/), 'de bestaande verberg-tik blijft en respecteert de uitzondering');
-ok(() => assert.match(sg, /export function preventCloseSave\(\)/), 'preventCloseSave bestaat');
 ok(() => assert.match(pm, /if \(!startNewSlot\(\)\)[\s\S]{0,300}preventCloseSave\(\);[\s\S]{0,300}location\.reload\(\);/, 'pauzemenu: Nieuw spel zet bewaren-bij-sluiten uit vóór de herstart, zodat de oude wereld niet over de nieuwe plek gaat'));
 
 // De handler zelf uit de bron halen en met een nep-venster draaien: pagehide bewaart, maar niet
@@ -249,14 +244,7 @@ ok(() => {
 }, 'na een slotwissel gaat de retry naar de nieuwe plek (#784)');
 
 // --- #590: herstel uit de herstelkopie zegt het en schrijft de slot terug -------------------
-ok(() => {
-  assert.match(sg, /export function readSaveInfo\(n = activeSlot\(\)\)/, 'readSaveInfo geeft de stand van de slot mee');
-  assert.match(sg, /state: m\.state/, 'de state uit readSlot gaat mee naar boven');
-  assert.match(sg, /const HERSTELD_TEKST = 'Je opgeslagen spel was beschadigd\./, 'er is een Nederlandse melding');
-  assert.match(sg, /repairSlot\(null, info\.slot, info\.data\)/, 'de herstelde save gaat meteen terug');
-  assert.match(sg, /if \(info\.state === 'hersteld'\) afterLoad\(w, info\);/, 'loadLatestSave meldt en herstelt');
-  assert.match(sg, /export function loadBootSave\(/, 'de boot heeft een eigen laadpad');
-});
+// het herstel zelf (melding, terugschrijven) en bewaren bij sluiten: savegame_behavior_test.mjs (#1298)
 const startscreen = src('startscreen.js');
 ok(() => {
   assert.match(startscreen, /loadBootSave\(world\)/, 'de boot laadt via loadBootSave');
