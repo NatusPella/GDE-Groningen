@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Geparkeerde auto's staan er eerder als je ze nadert: hun blok wordt niet meer steeds opnieuw begonnen en blokken dichtbij gaan voor (#1548). Samen spelen: lokaal bij iedereen.
 - Minder tekenwerk, ook buiten de stad: gebouwen worden sneller samengevoegd, en huizen op reliëf doen nu ook mee (#1613). Samen spelen: lokaal bij iedereen.
 - Samen spelen: ook als een gast rijdt kan het stuur naar wie meerijdt: de meerijder vraagt het met Y en de bestuurder geeft het met Y (#1565). Samen spelen: tussen alle spelers in het voertuig.
 - De voorruit van voertuigen is iets donkerder dan de zijruiten, en bij de bakwagen kijk je nu ook door de voorruit de cabine in (#1739). Samen spelen: lokaal bij iedereen.
