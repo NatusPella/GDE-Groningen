@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Bij de bushokjes van stations en P+R staat een vertrekbord met de eerstvolgende bussen op de spelklok. Samen spelen: iedereen leest dezelfde dienstregeling.
 - Samen spelen: gasten zien de parkeerwacht nu ook lopen, en bij een Parkeerpaal in een blauwe zone staat hoe lang je met een parkeerschijf mag blijven.
 - De lift in een flat heeft een paneel: E opent de lijst met verdiepingen, R kiest een andere, nog eens E rijdt erheen. Samen spelen: ieder bedient de lift voor zichzelf.
 - Inbreken kan ook bij de buren in een flat: met F maak je een slot aan de gang open. De buurt onthoudt je inbraken nu ook na het opslaan. Samen spelen: een opengemaakt appartement staat voor iedereen open, de buit en de buurt zijn per speler.

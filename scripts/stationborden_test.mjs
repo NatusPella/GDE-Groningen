@@ -1,7 +1,7 @@
-// Stations-hero: de vertrekborden (scripts/hero/stationborden.mjs (nog niet in het spel gekoppeld: het bord op de zuil wacht op de koppeling met echtedienst.js)) tegen een mock van de dienstregeling (de interface van echtedienst.js op
+// Stations-hero: de vertrekborden (game/js/stationborden.js) tegen een mock van de dienstregeling (de interface van echtedienst.js op
 // de branch v077-d-verkeer: vertrekkenBijHalte, haltesMetNaam, klokTekst, dagsoortVan). De pure functie kent zelf geen dienstregeling.
 //   node scripts/stationborden_test.mjs
-import { vertrekborden, halteNamen, BORD_AANTAL } from './hero/stationborden.mjs';
+import { vertrekborden, halteNamen, BORD_AANTAL } from '../game/js/stationborden.js';
 import { STATION_SITES } from '../game/js/landmarks/herostations_sites.js';
 let n = 0, bad = 0;
 const ok = (c, m, i = '') => { n++; if (!c) { bad++; console.log('FAIL', m, i); } };

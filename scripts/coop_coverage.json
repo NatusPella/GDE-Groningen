@@ -1388,6 +1388,8 @@
     "reis*",
     "kaartteleport",
     "stationtravel",
+    "stationborden",
+    "stationbord3d",
     "machinist*",
     "kaartjescontrole",
     "taxistatus",
