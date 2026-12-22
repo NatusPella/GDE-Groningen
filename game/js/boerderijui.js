@@ -37,7 +37,8 @@ const ICOON = { perceel: 'oogst', gewas: 'gewas', machines: 'tractor', percelen:
 // Heeft de speler al op het land gewerkt? Zo nee, heet het rail-item "Begin je boerderij" en toont het eerste scherm hoe je begint (21-11).
 export const boerderijBegonnen = (b) => !!(b && (b.perceel || b.uren > 0));
 // de eerste tab heet Werk: het tabblad Overzicht staat al in de bovenste rij van Land en bedrijf (#1243)
-const ONDERDELEN = [['velden', 'Velden'], ['team', 'Team'], ['machines', 'Machines'], ['erf', 'Erf en opslag'], ['kas', 'Kasboek']];
+// Fixed order (ADR 0096): the work first (fields, parcels), then managing it.
+const ONDERDELEN = [['velden', 'Velden'], ['percelen', 'Percelen'], ['machines', 'Machines'], ['erf', 'Erf en opslag'], ['team', 'Team'], ['kas', 'Kasboek']];
 const icoon = (n, cls = 'pa-ico') => `<span class="${cls}">${fIcoon(ICOON[n])}</span>`;
 
 // De boerderij hoort bij het vak Landbouw en draagt dezelfde sfeerband als Loopbanen (#492, #609).
@@ -392,10 +393,10 @@ const maatschapBlok = () => { try { return partnershipHtml(wereld); } catch (e) 
 const handelBlok = (bd) => { try { return boerHandelHtml(wereld, bd); } catch (e) { return ''; } };
 function detail(b, geld) {
   if (gekozen === 'velden') {
-    // Velden: de kaart en lijst van al je land (bezitvelden.js); wie nog niets heeft ziet het begin van de boerderij. Het land van de Zonnehoek dat te koop of te huur is staat eronder.
-    // #1466: je eigen akker (De Zonnehoek, de percelen van Zeldenrust) blijft bovenaan staan, ook als je via Te koop land bijkocht; die lijst komt eronder.
+    // Velden: de kaart en lijst van al je land (bezitvelden.js); wie nog niets heeft ziet het begin van de boerderij. Het land van de Zonnehoek dat te koop of te huur is staat onder Percelen.
+    // #1466: je eigen akker (De Zonnehoek, de percelen van Zeldenrust) blijft bovenaan staan, ook als je via Te koop land bijkocht.
     const v = veldenView(wereld);
-    return perceel(b, geld) + (v || '') + `<details class="bz-uitklap"><summary class="ds-z-link">Land bij de Zonnehoek te koop of te huur</summary>${percelen(b, geld)}</details>`;
+    return perceel(b, geld) + (v || ''); // land to buy or rent has its own part: Percelen
   }
   if (gekozen === 'team') return teamView(wereld);
   // Elke andere subpagina van de boerderij draagt dezelfde sfeerband (#609).
@@ -497,7 +498,7 @@ export function renderBoerderijPanel(el, world, sluit = null) {
   wereld = world;
   if (sluit) actueelSluit = sluit;
   if (!['velden', 'team', 'machines', 'erf', 'kas', 'perceel', 'percelen', 'gewas', 'bank'].includes(gekozen)) gekozen = 'velden';
-  const actiefSeg = { perceel: 'velden', percelen: 'velden', gewas: 'velden', bank: 'kas' }[gekozen] || gekozen;
+  const actiefSeg = { perceel: 'velden', gewas: 'velden', bank: 'kas' }[gekozen] || gekozen;
   const s = B.samenvatting(b);
   // de onderdelen als tabs in het paneel zelf (panelmodel, DESIGN_SYSTEM.md > Panels): Q en E wisselen, de tab zegt het aantal waar dat helpt
   const tel = { percelen: Object.keys(b.bedrijf.percelen).length, machines: b.bedrijf.machinepark.machines.length + b.bedrijf.machinepark.werktuigen.length };
