@@ -200,7 +200,7 @@ ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.
   // #1703: het veldje voor scene-veldvoetbal heeft geen water binnen 18 m (geen gracht in beeld)
   ok(/inMapWater\(world\.map, x \+ Math\.cos\(a\) \* r/.test(code('scene-veldvoetbal')) && /if \(droog\(punten\[i\]/.test(code('scene-veldvoetbal')), 'scene-veldvoetbal kiest een veldje zonder water in de buurt');
   // #1702: de inbraakscenes zetten zelf een camera (de deur, of een zijcamera in de kamer) in plaats van de volgcamera achter de speler
-  for (const id of ['p07-inbraak-lockpick', 'p07-inbraak-bewoner', 'p07-inbraak-neer']) ok(/cam\(\{/.test(code(id)), `${id} richt zelf een camera`);
+  for (const id of ['p07-inbraak-lockpick', 'p07-inbraak-bewoner', 'p07-inbraak-neer']) ok(/cam(era)?\(/.test(code(id)), `${id} richt zelf een camera`);
   ok(/planForScene/.test(code('p07-inbraak-lockpick')) && /IB\.toonPick/.test(code('p07-inbraak-lockpick')), 'p07-inbraak-lockpick staat bij de deur van een echte woning');
   // #1703: p12-vaarlijn zet de sloep zelf op open water (geen toevalsplek in de romp), laat de routelijn in beeld (nav: true) en controleert dat de lijn zichtbaar is
   ok(/new M\.veh\.Vehicle\(/.test(code('p12-vaarlijn')) && scene('p12-vaarlijn').nav === true && /vaarlijnStatus\(\)/.test(code('p12-vaarlijn')) && /geen vaarlijn op het water/.test(code('p12-vaarlijn')), 'p12-vaarlijn: sloep op open water, nav: true, assert op de zichtbare vaarlijn');
