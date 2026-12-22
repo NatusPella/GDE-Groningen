@@ -2,7 +2,7 @@
 
 Doel: één keer op een stille machine meten hoe het spel loopt (fps, haperingen, laadtijd, heap en GC), zodat elk prestatiebesluit een nulmeting heeft.
 De cijfers van 13-12 en 20-12 komen van een belaste machine (andere Electron-instanties, 8 tot 17 fps) en zijn daarom alleen bruikbaar als richting.
-**Status: op 22-12 een keer gemeten, maar de GPU klokte niet op (zie Uitkomsten): de fps-cijfers zijn geen geldige basis en moeten over.** De meting is exclusief (AGENTS.md).
+**Status: op 22-12 gemeten; laadtijd, geheugen en tellingen zijn bruikbaar, de fps nog niet (vermoede grens rond 30 fps, zie Uitkomsten).** De meting is exclusief (AGENTS.md).
 
 ## Voorwaarden (toetsbaar)
 
@@ -31,53 +31,41 @@ Elke stap schrijft naar `<out>`; `meetRecord` in het script legt per stap commit
 
 Alles lokaal per speler; er gaat niets naar buiten (constitution 4).
 
-## Uitkomsten 22-12-2026
+## Uitkomsten 22-12-2026 (derde poging)
+
+Twee eerdere pogingen tellen niet: de RTX 3060 bleef op 210 tot 700 MHz (eerst met het scherm uit, daarna met het scherm aan). Hun cijfers zijn vervangen. Daarna zette de eigenaar in het NVIDIA-configuratiescherm de energiebeheermodus op maximale prestaties; sindsdien staat de klok tijdens alle runs op 1807 MHz.
+
+**Let op: ook deze fps zijn nog geen geldige basis.** In elke scène is p50 33,3 ms (30 fps), ook als de hoofdthread maar 12 ms nodig heeft, terwijl het GPU-gebruik p50 1 tot 7 % is. Alle standen van de ladder geven 27 tot 29 fps. Ergens in deze opstelling zit dus vermoedelijk een grens rond 30 fps (framelimiet in de driver, of hoe Electron hier beelden toont); niet uitgezocht. Volgende stap: een run met `--disable-gpu-vsync --disable-frame-rate-limit`, en de framelimiet in het NVIDIA-configuratiescherm nakijken.
 
 ### Omstandigheden
 
-- Commit ac0d6de15 (main), verse stage met een vers gebouwde wereld (caches van een andere worktree), alle vijf stappen uit het plan, een Electron tegelijk, wegwerpprofielen. Voorcontrole voor elke stap stil (CPU 1 tot 11 %); een uitzondering: direct voor norm30 19,8 %, waarna norm30 zelf op stilte wachtte (`--stil=20`).
-- i7-11700KF, 17 GB, RTX 3060 (driver 621.47), bureaupc zonder accu, energieschema Hoge prestaties. Open op de achtergrond: onder meer Discord, Steam, ChatGPT en Claude (niet afgesloten).
-- WebGL: `ANGLE (NVIDIA, NVIDIA GeForce RTX 3060, Direct3D11)`, dus geen SwiftShader of geïntegreerde GPU. Canvas 1904x993 (venster 1920x1080), pixelratio 1; fpslaad op vaste stand Hoog zonder automatische resolutie, norm30 op stand Vlot met regelaar (renderschaal zakte tot 0,6).
-- Electron met `--in-process-gpu` en `--no-sandbox` (nodig in de agentomgeving); dat wijkt af van wat een speler draait. Het venster start met `show:false`; of het echt zichtbaar was, is niet in beeld bekeken.
+- Main aa45672a8 (met de G1-shaderfix), verse stage, zichtbaar venster (`GDE_TEST_VISIBLE=1`), canvas 1904x993, scherm 60 Hz aan, Hoge prestaties, i7-11700KF, 17 GB, RTX 3060 (ANGLE, Direct3D11), `--in-process-gpu`.
+- Steam, Discord, een python-proces en de gewone Chrome van de eigenaar draaiden mee. **Chrome nam bij vlagen 4 tot 15 CPU-kernen**, tijdens norm30 (beide pogingen) en de ladder. Die twee zijn daarom vervuild. De heap/GC-run is overgedaan en viel buiten die vlagen. Tijdens fpslaad is de CPU van andere processen niet bemonsterd; de drie rondes liggen dicht bij elkaar.
 
-### Waarom de fps niet klopt
+### fpslaad (Hoog, mediaan van 3 rondes van 15 s)
 
-- Tijdens het spelen bleef de RTX 3060 meestal in P8/P5 op 210 tot 700 MHz en 15 tot 25 W (kort P0, 1807 MHz), met geheugenklok 405 tot 810 MHz. `nvidia-smi` meldt `display_active: Disabled`: waarschijnlijk stond het scherm uit (niet vastgesteld). Gemeten GPU-tijd 26 tot 34 ms, ook op Laag.
-- Herhaling van een fpslaad-ronde met `GDE_TEST_VISIBLE=1` en bemonstering elke 5 s: hetzelfde beeld (tabel). Een zichtbaar venster lost het dus niet op; de oorzaak is niet bewezen.
-- Vergelijk: PERF-STIL-21-11 (stille machine) Hoog 42 tot 48 fps in de benchmark; PERF-60-NORMAAL-22-11 rustige stad 50 tot 56 fps. PERF-ANALYSE-21-12 noemt p50 50 tot 67 ms, maar op 1,5x throttle. De routes verschillen, dus niet een op een.
-- Binnen dit uur ook onderling ongelijk: de heap/GC-run (zonder throttle) deed foot/ring/a7 in 38 tot 44 ms per beeld, norm30 (1,32x) in 64 tot 100 ms.
-
-**Over te doen met het scherm aan en iemand erbij**, met `nvidia-smi` ernaast (klok hoort rond 1,8 GHz te liggen).
-
-### fps en haperingen (indicatie, niet als basis gebruiken)
-
-fpslaad, mediaan van 3 rondes van 15 s per route, stand Hoog; laatste kolom: de zichtbare herhaling (1 ronde).
-
-| route | fps gem. | p5 | p1 | langste beeld | >50 ms | hoofdthread | zichtbaar fps gem. |
+| scène | fps gem. | p50 ms | p99 ms | langste beeld ms | >50 ms | hoofdthread p50 ms | programma's erbij |
 |---|---|---|---|---|---|---|---|
-| stad dag | 10,6 | 7,5 | 0,7 | 1,6 s | 85 | 81 ms | 12,4 |
-| stad nacht | 18,0 | 10 | 1,9 | 1,1 s | 67 | 49 ms | 15,6 |
-| platteland (auto) | 10,1 | 7,5 | 0,6 | 3,6 s | 57 | 90 ms | 14,8 |
-| water (boot) | 22,8 | 15 | 5 | 0,7 s | 41 | 29 ms | 22,2 |
-| binnen | 27,9 | 20 | 20 | 50 ms | 5 | 11 ms | 27,9 |
-| voetbalwedstrijd | 27,2 | 20 | 20 | 83 ms | 10 | 24 ms | 26,6 |
+| stad dag | 22,7 | 33 | 100 | 234 | 67 | 30 | 10 |
+| stad nacht | 23,8 | 33 | 83 | 83 | 57 | 33 | 2 |
+| platteland (auto) | 24,6 | 33 | 83 | 167 | 43 | 28 | 4 |
+| water (boot) | 25,4 | 33 | 217 | 350 | 46 | 20 | 4 |
+| binnen | 32,9 | 33 | 50 | 50 | 3 | 12 | 0 |
+| voetbalwedstrijd | 26,1 | 33 | 83 | 83 | 18 | 25 | 12 |
 
-- norm30 (referentie 1,32x, regelaar aan): **ROOD**, ook "Stabiel 60 fps" en "Geen freeze". p50 / p99 / max in ms: ring 67 / 133 / 183, spoor 100 / 200 / 633, a7 67 / 200 / 650, te voet 67 / 150 / 200. Pop-in ook rood (a7: 46 % van de gebouwen verschijnt binnen 90 m, max 10 %).
-- Ladder (4 rondes, automatisch, te voet door het centrum): alle standen 27 tot 29 fps, 1%-low 20; cpu 15 tot 20 ms, gpu 26 tot 34 ms. De standen verschillen bijna niet: past bij een GPU die niet opklokt.
-- Heap/GC-run (zonder throttle), gem. / p99 / max in ms: te voet 40 / 100 / 317, ring 38 / 83 / 300, a7 44 / 117 / 400.
+763 tot 775 shaderprogramma's in totaal (voor de G1-fix 2401), geen WebGL-meldingen. De haperingen van 1 tot 3,6 s uit de eerste poging zijn weg.
 
-### Laadtijd en geheugen (minder gevoelig voor de GPU-klok, niet daarvan los)
+### Overige stappen
 
-- Tot spel-gestart met de echte opwarm (`?warm`, fpslaad): 47,5 tot 55,4 s (mediaan 48,8; zichtbaar 47,8).
-- Zonder opwarm (loadcheck, 6 runs van dezelfde build): titel 13,8 s, spel-gestart 15,6 tot 15,9 s. Ruisvloer ongeveer 0,3 s.
-- JS-heap: 1,3 GB bij de start, 2,0 tot 3,4 GB op de routes (ring met throttle het hoogst).
-- Alle Electron-processen samen, elke 5 s bemonsterd: piek werkset 7,4 GB, privé 7,9 GB (gedeeld geheugen telt in de werkset dubbel). Voor een pc met 8 GB is dat waarschijnlijk te veel; niet op zo'n pc getest.
+- norm30 (1,32x, regelaar): **ROOD** in beide pogingen, vervuild. Tweede poging, p50 / p99 / langste in ms: ring 67 / 133 / 233, te voet 67 / 150 / 433; spoor en a7 onvolledig (te weinig beelden). Pop-in ook rood.
+- Ladder: alle standen 27 tot 29 fps, cpu 16 tot 20 ms; vervuild en tegen de vermoede grens, dus zegt niets over de standen.
+- Heap/GC-run (zonder throttle), gem. / p99 / langste in ms: te voet 42 / 100 / 400, ring 39 / 83 / 450, a7 44 / 167 / 850.
+- Laadtijd tot spel-gestart met opwarm: 47,8 tot 51,3 s. Zonder opwarm (loadcheck, 6 runs): 16,3 tot 25,3 s; veel spreiding, oorzaak onbekend.
+- Geheugen: JS-heap 1,3 tot 1,5 GB bij de start, 2,1 tot 2,7 GB op de routes; alle Electron-processen samen piek werkset 6,2 GB, privé 8,1 GB.
 
 ### Niet gemeten
 
-- GC-pauzes: `--trace-gc` leverde niets in het log op (`gc.json` is leeg); dit blijft de bekende onbewezen logroute.
-- Spawnlus, tijdmeting per verhaalstap, Samen spelen (ook niet over internet), andere hardware.
-- De oorzaak van `WebGL: too many errors` (in elke fpslaad-run, three.module.js): de eerste fouten staan niet in het log. Apart uitzoeken.
+- GC-pauzes (`--trace-gc` komt niet in het log), spawnlus, verhaalstappen, Samen spelen, andere hardware.
 
 ## Haperingen en CPU in de stad (22-12, na de meting)
 
@@ -106,22 +94,3 @@ Gemaakt na de shaderfix en voor de twee versnellingen hieronder. Aandeel inclusi
 | 10 | `updateRoadSigns3D` (waarvan `roadSignsForMapSteps` 3,6 %) | 4,7 % |
 
 Aangepakt, zonder zichtbaar verschil: kledingbouw per mens 8,4 naar 3,1 ms in Node (uitvoer bytegelijk; puntenwolk per rig bewaard, afstand als kwadraat) en `onCarriageway` met een rechthoekstoets voor de afstandsberekening. Niet opnieuw in Electron geprofileerd. Volgende kandidaten: `sliceOf` (kledingvolume.js), straatmeubilair, de scene-doorloop.
-
-## Tweede poging (22-12, scherm aan): na de eerste run gestopt
-
-Main aa45672a8 (met de G1-shaderfix), verse stage, zichtbaar venster (`GDE_TEST_VISIBLE=1`), `display_active: Enabled`, Hoge prestaties, scherm 60 Hz, voorcontrole stil (CPU 1 %). Een fpslaad-ronde; de rest van het plan is niet gedraaid, omdat de GPU-klok weer laag bleef: in monsters met 30 % of meer GPU-gebruik (22 van 96, elke 2 s) p10/p50/p90 390/592/787 MHz, met korte pieken op 1807 MHz (max van de kaart: 2130). GPU-gebruik p50 14 %, p90 38 %.
-
-Een scherm dat uit staat was dus niet de (enige) oorzaak. Buiten ligt de hoofdthread boven 16,7 ms (p50 21 tot 50 ms), dus daar wacht de GPU op de CPU en is een lage klok verklaarbaar. Binnen is de hoofdthread 10 ms maar het beeld p50 33 ms: dat is niet verklaard (vermoeden, niet gecontroleerd: een framelimiet of energiestand in het NVIDIA-configuratiescherm).
-
-Oud (ac0d6de15, mediaan van 3, scherm uit) tegen nieuw (aa45672a8, 1 ronde, scherm aan); indicatie, geen basis. Tijden in ms.
-
-| scène | fps gem. | p50 | p99 | langste beeld | >50 ms | programma's erbij |
-|---|---|---|---|---|---|---|
-| stad dag | 10,6 / 16,7 | 50 / 67 | 1350 / 150 | 1617 / 267 | 85 / 135 | 299 / 10 |
-| stad nacht | 18,0 / 21,6 | 50 / 50 | 517 / 83 | 1117 / 100 | 67 / 62 | 177 / 0 |
-| platteland | 10,1 / 20,0 | 33 / 33 | 1817 / 133 | 3583 / 867 | 57 / 75 | 158 / 6 |
-| water | 22,8 / 24,7 | 33 / 33 | 200 / 167 | 717 / 233 | 41 / 33 | 9 / 2 |
-| binnen | 27,9 / 27,9 | 33 / 33 | 50 / 50 | 50 / 50 | 5 / 8 | 0 / 0 |
-| voetbalwedstrijd | 27,2 / 24,9 | 33 / 33 | 50 / 117 | 83 / 450 | 10 / 16 | 4 / 2 |
-
-Shaderprogramma's totaal: 2401 naar 771. Geen WebGL-meldingen meer. Tot spel-gestart met opwarm: 52,0 s.
