@@ -11,6 +11,7 @@ import { crestSvg } from './voetbalwapen.js';
 import { knopToets } from './dsbutton.js';
 import { buildRoster } from './footballroster.js';   // dezelfde namen als op het veld: wie Tammo of Tessa speelt heet in de opstelling ook zo (kwaliteitsronde 0.70)
 import { escapeHtml as esc } from './htmlescape.js';
+import { euro as eur } from './geldtekst.js';
 
 // De voorkeur voor de uitzending (de camera-regie en de regels kaarten, blessures, strafschoppen, buitenspel, wissels) staat onder `tv` in de eigen sleutel van de voetbalvoorkeur (alleen dit apparaat);
 // alles wat niet klopt wordt de standaard.
@@ -179,7 +180,6 @@ export const MIN_LEEST = { intro: 0.4, rust: 1.6, eind: 1.6, herhaling: 0.9 };
 export const magOverslaan = (soort, sindsS) => Number.isFinite(sindsS) && sindsS >= (MIN_LEEST[soort] != null ? MIN_LEEST[soort] : 0.5);
 
 // De regels van het uitslagbord na een carrièrewedstrijd: stand, jouw doelpunten, wat het opleverde (contract en bonus), groei en een bekernieuws. Wat je verdiende stond er niet bij: dat was het eerste wat je wilde weten.
-const eur = (n) => `€${Math.round(n).toLocaleString('nl-NL')}`;
 export function carriereBannerRijen(s, { gf = 0, ga = 0, doelpunten = 0, coach = false } = {}) {
   const rijen = coach ? [['Stand', `${gf}-${ga}`], ['Als trainer', 'Je speelde niet mee']] : [['Stand', `${gf}-${ga}`], ['Jouw doelpunten', String(doelpunten | 0)]];
   const verdiend = ((s && s.earn) || []).reduce((a, x) => a + (Number.isFinite(x && x.amount) ? x.amount : 0), 0);

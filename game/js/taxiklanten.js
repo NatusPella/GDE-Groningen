@@ -4,6 +4,7 @@
 //  - de Soepel-teller: hoeveel ritten achter elkaar zonder bult en zonder kots (een foutloze rit, taxistatus.js ritFoutloos).
 // Samen spelen: elke speler rijdt zijn eigen dienst; teller en fooi zijn lokaal en gaan niet over het net.
 import { COMFORT_FOUTLOOS, COMFORT_LAAG } from './taxistatus.js';
+import { euro } from './geldtekst.js';
 
 // Tot hoever een klant "dichtbij" heet, en hoeveel liever zo'n klant wordt gekozen dan een klant ver weg.
 export const DICHTBIJ_M = 450;
@@ -33,7 +34,6 @@ export function fooiBereik(comfort) {
   const c = Number.isFinite(comfort) ? comfort : 0;
   return FOOI_TREDEN.find((t) => c >= t.vanaf) || { vanaf: 0, min: 0, max: 0, label: 'Geen fooi' };
 }
-const euro = (n) => `€${Math.round(n)}`;
 // De waarde van de chip "Fooi" op de strook: "€8 tot €16", of "geen" als de klant te boos is.
 export function fooiWaarde(comfort) {
   const t = fooiBereik(comfort);

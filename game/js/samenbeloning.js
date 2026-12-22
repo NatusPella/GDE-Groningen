@@ -5,8 +5,8 @@
 import { groepsbonus, GROEPSBONUS_PER_SPELER } from './groepsbonus.js';
 import { VORM_TEKEN, veiligeKleur } from './coopspelers.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { euro as eur } from './geldtekst.js';
 
-const eur = (n) => '€ ' + Math.round(n).toLocaleString('nl-NL');
 
 // invoer: { titel, uitslag: [{ slot, naam, kleur, vorm, plek?, tijd? }], kijkers: [naam], mijnSlot, basis (jouw beloning vóór de groepsbonus), aantal (deelnemers), punten (loopbaan), verhaal: 'ongewijzigd'|'stap' }
 export function beloningGegevens({ titel = 'Klaar', uitslag = [], kijkers = [], mijnSlot = 0, basis = 0, aantal = null, punten = 0, verhaal = 'ongewijzigd' } = {}) {

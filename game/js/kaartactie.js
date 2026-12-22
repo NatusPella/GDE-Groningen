@@ -5,6 +5,7 @@
 // Reis erheen gaat alleen over HOE je reist: trein, bus, taxi, boot (21-11, docs/KAART-POPUPS-21-11.md).
 import { MODE_LABEL, OV_MIN_M, WALK_V } from './ovopties.js';
 import { duurTekst } from './reistijd.js';
+import { euro } from './geldtekst.js';
 
 export const ACTIE_IDS = ['waypoint', 'reis', 'info'];
 // een klik zo dicht bij het routepunt telt als een klik op het routepunt zelf
@@ -34,7 +35,7 @@ export const REIS_MODI = Object.freeze([
   { id: 'fiets', icoon: 'fiets', status: 'gepland' },
 ]);
 
-const euro = (n) => (n > 0 ? `€${n}` : 'gratis'); // "€8", zoals de taalregel en de rest van de menu's (#1479)
+const prijs = (n) => (n > 0 ? euro(n) : 'gratis'); // "€8", zoals de taalregel en de rest van de menu's (#1479)
 
 // De aanbevolen meerijden-optie, anders de snelste die je kunt betalen.
 export function besteRit(opts) {
@@ -69,7 +70,7 @@ export function actieModel({ spot, speler, waypoint, opts = [], fmt = (m) => `${
   else acties.push({ id: 'waypoint', icoon: ICONEN.waypoint, label: 'Zet routepunt', sub: waypoint ? 'Zelf gaan · vervangt je huidige routepunt (er is er één)' : `Zelf gaan · een lijn en ${fmt(afstand)} afstand` });
   // geen betaalbaar vervoer: de plekkaart zegt waarom (de popup legt het per vervoerswijze uit), en Zet routepunt blijft de weg
   const geen = rit ? '' : (reisKeuzes(opts, afstand).map((r) => r.disabled).find(Boolean) || '');
-  const reis = { id: 'reis', icoon: ICONEN.reis, label: 'Reis erheen', sub: rit ? `Trein, bus, taxi of boot · ${euro(rit.price)} · ${rit.eta || `± ${duurTekst(rit.etaS)}`}` : (geen || 'Geen vervoer hierheen') };
+  const reis = { id: 'reis', icoon: ICONEN.reis, label: 'Reis erheen', sub: rit ? `Trein, bus, taxi of boot · ${prijs(rit.price)} · ${rit.eta || `± ${duurTekst(rit.etaS)}`}` : (geen || 'Geen vervoer hierheen') };
   if (gast && rit) reis.sub += ` · ${GAST_REIS_KORT}`;               // reizen is geen hostrecht (G4): alleen jij gaat, de anderen blijven waar ze zijn
   acties.push(reis);
   acties.push({ id: 'info', icoon: ICONEN.info, label: 'Info', sub: `${fmt(afstand)} van je vandaan` });
@@ -109,7 +110,7 @@ export function reisKeuzes(opts, afstandM) {
     const basis = { id: m.id, icoon: m.icoon, label: MODE_LABEL[m.id] || m.id, order: i };
     if (!o) return { ...basis, uitleg: '', kosten: '', duur: '', etaS: 0, aanbevolen: false, beschikbaar: false, disabled: geenRoute(m.id, afstandM), geenRoute: true };
     const reden = o.afford ? null : (o.blokkade || 'Te weinig geld');
-    return { ...basis, uitleg: ritUitleg(o), kosten: euro(o.price), duur: o.eta || `± ${duurTekst(o.etaS)}`, etaS: o.etaS, aanbevolen: !!rit && rit.id === o.id, beschikbaar: !reden, disabled: reden, geenRoute: false };
+    return { ...basis, uitleg: ritUitleg(o), kosten: prijs(o.price), duur: o.eta || `± ${duurTekst(o.etaS)}`, etaS: o.etaS, aanbevolen: !!rit && rit.id === o.id, beschikbaar: !reden, disabled: reden, geenRoute: false };
   });
   const rang = (r) => (r.beschikbaar ? (r.aanbevolen ? 0 : 1) : r.geenRoute ? 3 : 2);
   lijst.sort((p, q) => rang(p) - rang(q) || p.etaS - q.etaS || p.order - q.order);

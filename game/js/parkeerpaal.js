@@ -10,10 +10,11 @@ import { koopStap, betaaldNu, blauweZone } from './parkeerbeleid.js';
 import { nuMinuten, isEigen } from './parkeerbon.js';
 import { weekdayOf } from './calendar.js';
 import { PARKEER_TEKST } from './multiplayerparkeren.js';
+import { euroCent } from './geldtekst.js';
 
 const PAAL_R = 2.2;       // m: zo dicht bij de paal werkt E
 const VOERTUIG_R = 80;    // m: je eigen auto moet in de buurt staan
-const euro = (c) => '€' + (c / 100).toFixed(2).replace('.', ',');
+const centen = (c) => euroCent(c / 100);
 
 function eigenVoertuigNabij(world, x, y) {
   let best = null, bd = VOERTUIG_R;
@@ -40,17 +41,17 @@ export function paalPrompt(world) {
   const { a, zone } = h, nu = nuMinuten(world), p = hoofdspeler(world);
   if (isGast(world)) { // een gast koopt via de host: zijn voertuig is daar (multiplayerparkeren.js)
     const gratisG = nu != null && !betaaldNu(zone, weekdayOf(world.calendar.day), world.dayNight.hour);
-    return { id: 'parkeerpaal-' + Math.round(a.x) + ',' + Math.round(a.y), x: a.x, y: a.y, h: 1.4, key: 'E', label: 'Parkeerpaal', sub: gratisG ? 'Nu parkeer je hier gratis' : `30 minuten voor je auto, ${euro(zone.cent / 2)} (${euro(zone.cent)} per uur)`, ring: true, dim: gratisG };
+    return { id: 'parkeerpaal-' + Math.round(a.x) + ',' + Math.round(a.y), x: a.x, y: a.y, h: 1.4, key: 'E', label: 'Parkeerpaal', sub: gratisG ? 'Nu parkeer je hier gratis' : `30 minuten voor je auto, ${centen(zone.cent / 2)} (${centen(zone.cent)} per uur)`, ring: true, dim: gratisG };
   }
   const v = eigenVoertuigNabij(world, p.x, p.y);
   const gratis = nu != null && !betaaldNu(zone, weekdayOf(world.calendar.day), world.dayNight.hour);
   const stap = nu != null && v ? koopStap(zone, nu, (v.bon && v.bon.betaaldTot) || 0) : null;
   let sub;
   if (gratis) sub = blauweZone(zone) ? `Gratis, blauwe zone: hoogstens ${Math.round(zone.maxMin / 6) / 10} uur met parkeerschijf` : 'Nu parkeer je hier gratis';
-  else if (!v) sub = `${euro(zone.cent)} per uur, hoogstens ${Math.round((zone.maxMin >= 1440 ? 1440 : zone.maxMin) / 60 * 10) / 10} uur. Zet je auto in de buurt`;
+  else if (!v) sub = `${centen(zone.cent)} per uur, hoogstens ${Math.round((zone.maxMin >= 1440 ? 1440 : zone.maxMin) / 60 * 10) / 10} uur. Zet je auto in de buurt`;
   else if (!stap) sub = 'Je staat al betaald tot de maximale parkeertijd';
-  else if ((world.money || 0) < stap.cent / 100) sub = `Te weinig geld (${euro(stap.cent)})`;
-  else sub = `${stap.minuten} minuten voor ${euro(stap.cent)} (${euro(zone.cent)} per uur)`;
+  else if ((world.money || 0) < stap.cent / 100) sub = `Te weinig geld (${centen(stap.cent)})`;
+  else sub = `${stap.minuten} minuten voor ${centen(stap.cent)} (${centen(zone.cent)} per uur)`;
   return { id: 'parkeerpaal-' + Math.round(a.x) + ',' + Math.round(a.y), x: a.x, y: a.y, h: 1.4, key: 'E', label: 'Parkeerpaal', sub, ring: true, dim: gratis || !v || !stap };
 }
 
@@ -69,10 +70,10 @@ function usePaal(world) {
   const stap = koopStap(h.zone, nu, st.betaaldTot || 0);
   if (!stap) { world.addMessage(PARKEER_TEKST.max(), 3); return true; }
   const prijs = stap.cent / 100;
-  if ((world.money || 0) < prijs) { world.addMessage(`Parkeerpaal: te weinig geld (${euro(stap.cent)}).`, 3); return true; }
+  if ((world.money || 0) < prijs) { world.addMessage(`Parkeerpaal: te weinig geld (${centen(stap.cent)}).`, 3); return true; }
   chargeMoneyExact(world, prijs, 'parking');
   st.betaaldTot = stap.eind; st.klaarP = false;
-  world.addMessage(`Parkeerpaal: ${stap.minuten} minuten erbij, -${euro(stap.cent)}. Betaald tot ${Math.floor((stap.eind / 60) % 24)}:${String(Math.floor(stap.eind % 60)).padStart(2, '0')}`, 3.5);
+  world.addMessage(`Parkeerpaal: ${stap.minuten} minuten erbij, -${centen(stap.cent)}. Betaald tot ${Math.floor((stap.eind / 60) % 24)}:${String(Math.floor(stap.eind % 60)).padStart(2, '0')}`, 3.5);
   return true;
 }
 

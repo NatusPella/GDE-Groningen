@@ -9,12 +9,12 @@ import { fatigue, fuelFraction, restHint, repairCost } from './vrachtrijden.js';
 import { ASSIST } from './vrachtgedrag.js';
 import { canHandOver, MAX_MEMBERS } from './vrachtkonvooi.js';
 import { ROLES } from './truckcareer.js';
+import { euro } from './geldtekst.js';
 
 export const TABS = Object.freeze([{ id: 'beurs', naam: 'Beurs' }, { id: 'park', naam: 'Wagenpark' }, { id: 'konvooi', naam: 'Konvooi' }]);
 export const ASSIST_NAMES = Object.freeze({ [ASSIST.off]: 'Uit', [ASSIST.hints]: 'Tips', [ASSIST.steer]: 'Stuurhulp' });
 export const TRUCK_PRICE = Object.freeze({ bakwagen: 2600, sjouwer: 2800 });   // the shop prices of shopdata.js (kept equal by vrachtui_test.mjs)
 export const TRUCK_NAME = Object.freeze({ bakwagen: 'Oldambt Bakwagen', sjouwer: 'Eemshaven Sjouwer' });
-const euro = (n) => `€${Math.round(n)}`;
 const min = (s) => `${Math.max(1, Math.ceil(s / 60))} min`;
 
 // --- Beurs -----------------------------------------------------------------------------------------------------------------------------------------

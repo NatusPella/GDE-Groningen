@@ -3,6 +3,7 @@
 // De regels van de worp en het loon staan in krantenrules.js; dit bestand leest ze alleen.
 import { WORP_BEREIK, WORP_LOON } from './krantenrules.js';
 import { IC } from './simicons.js';
+import { euroCent as euro } from './geldtekst.js';
 
 // Icoonpaden voor de chips (24x24, lijn): wijk (huisjes), krant (rol), brievenbus, vinkje.
 const ICOON = {
@@ -29,7 +30,6 @@ export const UITLEG = [
 
 export const SNEL = 4.5; // m/s: sneller dan dit mik je slecht (de spreiding groeit met de snelheid, krantenrules.worpSpreiding)
 
-const euro = (v) => '€' + v.toFixed(2).replace('.', ',');
 
 // g: { fase: 'naarwijk'|'bezorgen'|'klaar', wijk, straat, totaal, gedaan, stapel, worpen: { bus, mat, gemist }, vijver, lui, afstand (m tot de volgende brievenbus),
 //      snelheid (m/s), tijd (s of null), uitleg: bool }
