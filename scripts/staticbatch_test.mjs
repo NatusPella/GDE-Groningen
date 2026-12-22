@@ -120,10 +120,21 @@ ok('nothing merges far outside the radius', batcher.info().merged === 0 && batch
 
 // --- the budget ------------------------------------------------------------
 const slow = makeBatcher('test-budget');
-for (let i = 0; i < 10; i++) slow.update(ctx(10, 0, { budgetMs: 0 }));
-ok('without a budget a cell is started but not finished', slow.info().merged === 0 && !!slow.info().job, JSON.stringify({ merged: slow.info().merged, job: slow.info().job }));
+// #1613: a planner that grants nothing (slow frames) may not starve a merge: every frame does a little (MIN_JOB_MS), not all of it.
+// The clock is stubbed to 0.25 ms per read, so one frame is a few pieces.
+const realNow = performance.now.bind(performance);
+let tick = 0;
+performance.now = () => (tick += 0.25);
+let steps = [];
+for (let i = 0; i < 16; i++) { slow.update(ctx(10, 0, { budgetMs: 0 })); steps.push(slow.info().job); }
+const first = steps.findIndex(Boolean);
+ok('without a budget a merge still moves every frame', first >= 0 && Number(String(steps[first + 1]).split('/')[0]) > Number(steps[first].split('/')[0]), JSON.stringify(steps));
+ok('but not all of it in one frame', slow.info().merged === 0, String(slow.info().merged));
+for (let i = 0; i < 200; i++) slow.update(ctx(10, 0, { budgetMs: 0 }));
+performance.now = realNow;
+ok('and both cells finish without any budget', slow.info().merged === 2, String(slow.info().merged));
 run(slow, 40);
-ok('and it finishes once there is budget', slow.info().merged === 2, String(slow.info().merged));
+ok('and stays merged once there is budget', slow.info().merged === 2, String(slow.info().merged));
 slow.clear();
 ok('clear gives every building back', slow.info().merged === 0 && hiddenParts() === 0, `${slow.info().merged} ${hiddenParts()}`);
 
@@ -154,6 +165,27 @@ ok('clear gives every building back', slow.info().merged === 0 && hiddenParts() 
   for (let i = 0; i < 40; i++) buildingBatcher.update(bCtx);
   const bi = buildingBatcher.info();
   ok('een gebouw met de millimeter-nudge van #917 wordt nog gebatst', bi.merged === 2, `merged ${bi.merged} (0 = de nudge sluit de batch uit, de regressie van de review)`) ;
+  buildingBatcher.clear();
+}
+
+// --- #1613: een pand op reliëf (y ver van 0) gaat ook mee, en blijft op zijn hoogte -----------------------------------------
+{
+  const rScene = new THREE.Scene();
+  const rMeshes = new Map();
+  for (const x of [500, 510]) {
+    const b = { bounds: [x - 3, 497, x + 3, 503] };
+    const mesh = new THREE.Group();
+    mesh.position.set(x, 4.2, 500);
+    mesh.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0x777777 })));
+    rScene.add(mesh);
+    rMeshes.set(b, mesh);
+  }
+  rScene.updateMatrixWorld(true);
+  for (let i = 0; i < 40; i++) buildingBatcher.update({ scene: rScene, meshes: rMeshes, hidden: null, px: 505, py: 500, detailR: 190, drawDist: 900, withDetail: true, budgetMs: 50 });
+  ok('a building on relief is batched', buildingBatcher.info().merged === 1 && buildingBatcher.info().why.merged === 2, JSON.stringify(buildingBatcher.info().why));
+  const pool = [...drawHub.pools.values()].find((p) => p.live > 0);
+  const ys = pool ? pool.handles.filter(Boolean).map((h) => pool.spheres[h.slot * 4 + 1]) : [];
+  ok('and the merged copy sits at its height', ys.length > 0 && ys.every((y) => Math.abs(y - 4.2) < 0.01), JSON.stringify(ys));
   buildingBatcher.clear();
 }
 
