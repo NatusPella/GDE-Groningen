@@ -31,7 +31,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
 import { euro } from './geldtekst.js';
 
-export const TABS = [['overzicht', 'Overzicht'], ['selectie', 'Selectie'], ['tactiek', 'Tactiek'], ['stand', 'Stand'], ['kalender', 'Kalender'], ['training', 'Training'], ['club', 'Club']];
+export const TABS = [['overzicht', 'Wedstrijd'], ['selectie', 'Elftal'], ['tactiek', 'Tactiek'], ['stand', 'Stand'], ['kalender', 'Kalender'], ['training', 'Training'], ['club', 'Club']];
 const rij = (i) => `style="--ds-m-i:${Math.min(8, i)}"`;
 const chip = (tekst, soort = '') => `<span class="ds-z-chip${soort ? ` ds-z-chip--${soort}` : ''}">${esc(tekst)}</span>`;
 const bar = (label, deel, rij = false) => `<span class="ds-z-balk${rij ? ' ds-z-balk--rij' : ''}" style="--ds-z-w:${Math.round(Math.max(0, Math.min(1, deel)) * 100)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${esc(label)}</span></span>`;
