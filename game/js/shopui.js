@@ -139,7 +139,7 @@ export function openShopMenu(w, s) {
   root.querySelector('.sm-tag').hidden = !s.tagline;
   root.querySelector('.sm-icon').src = s.icon || shopIconUrl(s.type, 92);
   root.querySelector('.sm-merk').innerHTML = shopIconSvg(itemIcon({}, s.type), 'sm-merk-ic');
-  root.classList.remove('sm-grid', 'sm-dealer', 'sm-eten'); // render() zet de opmaak opnieuw
+  root.classList.remove('sm-grid', 'sm-dealer', 'sm-eten', 'sm-duo'); // render() zet de opmaak opnieuw
   setStatus('', '');
   root.classList.add('visible');
   root.classList.toggle('sm-kleding', s.type === 'kleding');
@@ -239,7 +239,7 @@ function render() {
     return;
   }
   list.innerHTML = sections.map((sec) => `
-    <div class="m-gh"><span>${esc(sec.kop || sec.title)}</span></div>
+    ${sections.length > 1 || !isGrid() ? `<div class="m-gh"><span>${esc(sec.kop || sec.title)}</span></div>` : ''}
     ${sec.note ? `<p class="sm-note">${sec.keys ? keyTextHtml(esc(sec.note)) : esc(sec.note)}</p>` : ''}
     ${sec.items.map((it) => rowHtml(it, sec.title)).join('')}`).join('');
   fillThumbs(list, flatItems(sections));
@@ -266,7 +266,7 @@ function rowHtml(it, secTitle) {
         <span class="sm-ico"${thumb ? ' data-thumb' : ''}>${shopIconSvg(itemIcon(it, shop.type, secTitle))}</span>
         ${thumb && it.swatch && it.swatch.length < 2 ? '' : swatchHtml(it)}
         <span class="nm"><span class="sm-naam">${esc(it.label)}</span>${perk ? `<span class="mut one">${esc(perk)}</span>` : ''}</span>
-        ${(it.cols || []).map((c) => `<span class="v">${esc(c)}</span>`).join('')}${it.plain ? '' : priceOnly(it)}${vink || rijChip(it, st)}
+        ${(it.cols || []).map((c) => `<span class="v">${esc(c)}</span>`).join('')}${it.plain || heb ? '' : priceOnly(it)}${vink || rijChip(it, st)}
       </button>`;
 }
 
@@ -428,7 +428,8 @@ function renderDetail() {
   const risico = isArmed ? null : risicoVan(it, world.money);
   // de kop van de kaart is de afdeling van het gekozen ding, niet nog eens de winkelnaam (die staat al boven)
   const sec = viewSections().find((x) => (x.items || []).some((y) => y.id === it.id));
-  bar.querySelector('.sm-ceb').textContent = [sec && sec.title, it.tag].filter(Boolean).join(' · ') || shop.name;
+  // in het rooster zegt de gekozen soort de afdeling al: daar alleen wat bijzonder is (uitverkoop, van jou)
+  bar.querySelector('.sm-ceb').textContent = isGrid() ? it.tag || '' : [sec && sec.title, it.tag].filter(Boolean).join(' · ') || shop.name;
   bar.querySelector('.sm-dchips').innerHTML = it.plain ? '' : rijChip(it, st);
   bar.querySelector('.sm-dname').textContent = it.label;
   const dd = bar.querySelector('.sm-ddesc');
@@ -592,6 +593,8 @@ function setPreview(spec) {
   // one small renderer for every shop, reused; its model is freed on close
   if (!preview) preview = createVehiclePreview(canvas, { interactive: true, active: () => open, pixelRatio: () => Math.min(1.5, hudPixelRatio()) });
   preview.show(spec);
+  // in de winkel staat het stuk naast het personage: dat beeld is breed en krijgt een eigen plek (shopui.css sm-duo)
+  if (spec) root.classList.toggle('sm-duo', spec.kind === 'piecefig');
   // een wapen is klein in beeld: dan krijgt de bon de ruimte (een voertuig houdt zijn hero)
   root.querySelector('.sm-stage').classList.toggle('compact', !!(spec && spec.kind === 'weapon'));
   root.querySelector('.sm-stage').classList.toggle('tall', !!(spec && (spec.front || spec.kind === 'piecefig'))); // kleding: het personage groot

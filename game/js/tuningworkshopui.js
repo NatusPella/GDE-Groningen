@@ -46,6 +46,7 @@ function css() {
     if (document.getElementById('style-' + f)) continue;
     const l = document.createElement('link');
     l.id = 'style-' + f; l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href;
+    l.onload = () => { if (open && showroom) showroom.setOffset(freeOffset()); }; // de eerste keer staat de opmaak er pas na het openen
     document.head.appendChild(l);
   }
 }
@@ -242,7 +243,7 @@ function renderCard() {
   const chk = canInstall(draft, installed, ctx, world.money);
   root.querySelector('.tm-ctitle').textContent = summaryText(q);
   root.querySelector('.tm-chips').innerHTML = (() => { const st = sterrenVanLook(draft.look); return `<span class="tm-flash" title="Hoe in het oog springend je uiterlijk is">${icoon('oog', { maat: 's' })}<span>Opvallend</span>${dots(Math.round(showiness(draft) * 5), 5, { label: 'Opvallend' })}<span class="tm-sterren" role="img" aria-label="${esc(sterTekst(st))}">${sterPlaatje(st)}</span></span>`; })();
-  root.querySelector('.tm-lines').innerHTML = q.lines.length ? q.lines.map((l) => `<div class="tm-line${l.locked ? ' locked' : ''}"><span class="nm">${esc(l.label)}</span><span class="v">${l.locked ? esc(l.locked) : l.price > 0 ? euro(l.price) : 'Gratis'}${l.deal ? ' <i class="tm-dealmark">korting</i>' : ''}</span></div>`).join('') : '<p class="tm-empty">Kies links iets. Je ziet het meteen op je voertuig; betalen doe je pas bij Installeren.</p>';
+  root.querySelector('.tm-lines').innerHTML = q.lines.length ? q.lines.map((l) => `<div class="tm-line${l.locked ? ' locked' : ''}"><span class="nm">${esc(l.label)}</span><span class="v">${l.locked ? esc(l.locked) : l.price > 0 ? euro(l.price) : 'Gratis'}${l.deal ? ' <i class="tm-dealmark">korting</i>' : ''}</span></div>`).join('') : '<p class="tm-empty">Kies iets. Je ziet het meteen op je voertuig; betalen doe je pas bij Installeren.</p>';
   const fx = changedEffectRows(installed.parts, draft.parts);
   root.querySelector('.tm-fx').innerHTML = fx.map(effectRij).join('');
   renderBank();

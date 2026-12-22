@@ -221,7 +221,7 @@ export function wardrobeSections(ctx) {
       if (items.length) sections.push({ title: g.title, kop: deel.tab, tab: deel.tab, note: `${items.filter((it) => it.tag === 'Aan').length} aan`, items });
     }
   }
-  sections.push({ title: 'Bewaar', tab: 'Outfits', note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de acht outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
+  sections.push({ title: 'Bewaar', tab: 'Outfits', keys: true, note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de acht outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
   // Postuur: de lichaamsvorm (clothinghair.js). Kleding en haar zijn voor iedereen; alleen de pasvorm hangt van het lichaam af.
   sections.push({
     title: 'Postuur', tab: 'Postuur', note: 'Alleen de pasvorm: elk kledingstuk en elk kapsel past bij elke vorm',
