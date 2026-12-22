@@ -35,7 +35,7 @@ try {
   await c.evalJs(`document.getElementById('doos').style.width='1280px';PROEF.S.set['toegangMinder beweging']=true;PROEF.teken();document.fonts.ready.then(()=>1)`);
   if (keus !== 'tocht') {
     const deel = new RegExp(keus || '.'); let knoppen = 0, a = 0, n = 0;
-    const alle = await alleStanden(c); let voor = ''; // sommige schermen bouwen voort op het vorige; die draaien dus altijd mee
+    const alle = await alleStanden(c); await c.evalJs(`__tik(12);1`); // de eerste druk wisselt de toetstekens; daarna pas scannen. Sommige schermen bouwen voort op het vorige; die draaien dus altijd mee
     for (const [naam, js] of alle) { if (!deel.test(naam) || naam.endsWith('wiel')) { if (/^(kaart|kleding)/.test(naam)) await c.evalJs(`(()=>{const S=PROEF.S;${js}})()`); continue; }
       const r = await c.evalJs(`${SCAN}(${JSON.stringify(js)},true)`); n++; knoppen += r.n; a += r.a; fout += r.m.length; if (r.m.length) console.log(naam.padEnd(26), r.n, 'knoppen |', r.m.join(' | ')); }
     console.log(`${n} schermen, ${knoppen} knoppen langsgegaan, ${a} keer A gedrukt`);

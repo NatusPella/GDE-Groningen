@@ -42,10 +42,10 @@ De zeefdruk blijft (ADR 0040). Wat verandert: elke functie krijgt een teken met 
 
 | Tabblad | Onderdelen | Nu in `pausemenu.js` |
 |---|---|---|
-| Nu | Doel, dichtbij, ringen, reputatie in vijf treden, opslaan, naar huis, foto, zit vast | `spel` > `overzicht` |
+| Nu | Waar je mee bezig bent (verhaal, boerderij of club), wat er verder loopt, opslaan, naar huis, foto, zit vast | `spel` > `overzicht` |
 | Kaart | Kaart, filters, reiskeuze | `map` |
 | Doen | Verhaal, Mensen, Dagboek, Activiteiten, Loopbanen (met Visboek) | `verhaal`, `todo`, `loopbaan`, `visboek` |
-| Bezit | Spullen, Kleding, Garage, Bedrijf (boerderij, percelen, woningen, bedrijven, snackwagen, Club en voetbal, te koop) | `spullen`, `garage`, `boerderij`, `voetbal` |
+| Bezit | Spullen, Kleding, Garage, Bedrijf (boerderij met percelen, woningen, bedrijven, snackwagen, Club en voetbal, te koop) | `spullen`, `garage`, `boerderij`, `voetbal` |
 | Voortgang | Veroverd, Prestaties, Foto's | `veroverd`, `prestaties`, `fotos` |
 | Samen | Spelers, uitnodigen, code, voorstellen, niet vechten, uit de groep | `spel` > `samen`, `spelers`, `uitnodigen`, `sessie` |
 | Systeem | Opslaan, Instellingen, Besturing, Cheats, Over | `spel` > `acties`, `settings`, `controls`, `streken`, `over` |
@@ -66,7 +66,7 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 
 - **Kledingkast:** per stuk kiezen, met zes standaardoutfits per personage uit `SETS` in `game/js/clothingdata.js` en eigen outfits ernaast. De winkel en Nieuw spel gebruiken hetzelfde blad.
 - **Winkels:** één familie voor alle winkels: naam en geld boven, eigen plaatje en één prijs per ding, bon, één gele knop. Tuning toont elk onderdeel op de auto plus het effect. Weglopen zonder betalen zet alles terug.
-- **Bedrijf:** de boerderij houdt de vijf onderdelen van `boerderijui.js` (velden, team, machines, erf, kasboek). Percelen en Te koop staan op de kaart; woningen, bedrijven, snackwagen en club hebben elk een eigen blad.
+- **Bedrijf:** de boerderij houdt de vijf onderdelen van `boerderijui.js` (velden, team, machines, erf, kasboek) en krijgt Percelen erbij: op de kaart je eigen velden en de grond die te koop is, met één knop naar het veld zelf. Te koop toont al het aanbod op de kaart; woningen, bedrijven, snackwagen en club hebben elk een eigen blad.
 
 ## Controller
 
@@ -79,11 +79,11 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 
 Boerderij en voetbal zaten drie stappen diep. Drie dingen lossen dat op:
 
-- **Eigen tab.** Met de punaise (P, of X op de controller) krijgt elk menuscherm een eigen tab achter Systeem; vanaf Nu is dat één keer Q of LB. Er past er één; een nieuwe vervangt de oude. Hetzelfde scherm staat bovenaan het wiel (Kaart had daar al een eigen toets). Je eerste zaak zet zichzelf vast.
-- **Menu past bij de plek.** Op je erf of in het stadion opent Esc meteen Boerderij of Club, met een uitzetter in Instellingen. Overal elders opent het op Nu.
+- **Nu beweegt mee.** Nu volgt wat je het laatst deed, niet waar je staat. Een boer ziet overal zijn velden (rijp eerst, dan dichtbij) en de markt; een voetballer de volgende wedstrijd, de ranglijst en de ploeg; in het verhaal zie je je missie. Er is geen modus om te kiezen en alleen kijken in het menu verandert niets. Onder Ook bezig staat de rest, één stap weg. Uitgezet toont Nu altijd het verhaal.
+- **Eigen tab.** Met de punaise (P, of X op de controller) krijgt elk menuscherm een eigen tab achter Systeem; vanaf Nu is dat één keer Q of LB. Er past er één; een nieuwe vervangt de oude. Hetzelfde scherm staat bovenaan het wiel (Kaart had daar al een eigen toets). Het is een extraatje: niemand hoort het nodig te hebben, dus er staat niets vast tot je het zelf doet.
 - **Melding met een toets.** Is er iets te doen (bieten rijp, aftrap), dan brengt pijl omhoog je naar het juiste blad. Dat is dezelfde toets als de telefoon; een berichtje gaat voor.
 
-Vanuit het wiel, de plek of de melding gaat terug meteen het spel weer in. Samen spelen: vastzetten en de uitzetter zijn van iedere speler zelf en veranderen niets voor de groep; ze horen bij de eigen instellingen.
+Vanuit het wiel of de melding gaat terug meteen het spel weer in. Samen spelen: Nu, vastzetten en de uitzetter zijn van iedere speler zelf en veranderen niets voor de groep; ze horen bij de eigen instellingen.
 
 ## Kaart, minimap en laadschermen
 
