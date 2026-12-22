@@ -18,6 +18,7 @@ import { wgsToWorld } from '../../game/js/rdnew.js';
 import { ringHeights, railItemsFrom } from './ring_elevation.mjs';
 import { cityRail, cutPathsAtRails } from './stad_spoor.mjs';
 import { dropDuplicateBridges } from './bridgededupe.mjs';
+import { wholeWay } from './road_seams.mjs';
 import * as PR from './profile.mjs';
 import * as RP from './railprofile.mjs';
 import { derivePerrons } from './perrons.mjs';
@@ -217,7 +218,9 @@ export function separateRibbons(roads) {
   const cells = (a, b, f) => { for (let gx = Math.floor((Math.min(a[0], b[0]) - 8) / G); gx <= Math.floor((Math.max(a[0], b[0]) + 8) / G); gx++) for (let gy = Math.floor((Math.min(a[1], b[1]) - 8) / G); gy <= Math.floor((Math.max(a[1], b[1]) + 8) / G); gy++) f(gx + ',' + gy); };
   car.forEach((r, ri) => { for (let i = 0; i < r.pts.length - 1; i++) cells(r.pts[i], r.pts[i + 1], (c) => { let l = grid.get(c); if (!l) grid.set(c, l = []); l.push([ri, i]); }); });
   const segDist = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9; const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / L2)); return Math.hypot(a[0] + dx * t - px, a[1] + dy * t - py); };
-  const shares = (ra, rb) => car[ra].pts.some((p) => nodes.get(k(p)).has(rb));
+  // een door road_facades.mjs geknipte weg telt als een geheel (road_seams.mjs): zijn delen smallen elkaar en zijn aansluitingen niet in
+  const way = wholeWay(car), index = new Map(car.map((r, i) => [r, i]));
+  const shares = (ra, rb) => { const A = way(car[ra]), B = way(car[rb]); return (A === B && A.length > 1) || A.some((a) => a.pts.some((p) => B.some((b) => nodes.get(k(p)).has(index.get(b))))); };
   const pairs = new Map();
   for (const bucket of grid.values()) {
     for (let x = 0; x < bucket.length; x++) for (let y = x + 1; y < bucket.length; y++) {
@@ -289,7 +292,8 @@ export function separateRibbons(roads) {
     for (const [A, B] of joints) {
       const [lo, hi] = A.width <= B.width ? [A, B] : [B, A];
       if (hi.width - lo.width <= STEP_MAX || hi.widthSrc === 'tag') continue;
-      const w = Math.max(Math.round((lo.width + STEP_MAX) * 100) / 100, floorWidth(hi, true));
+      // een tot de gevels verbrede steeg of woonstraat (road_streetspace.mjs) heeft geen rijstroken die de stap afdwingen
+      const w = Math.max(Math.round((lo.width + STEP_MAX) * 100) / 100, hi.widthSrc === 'gevels' ? MIN_WIDTH : floorWidth(hi, true));
       if (w < hi.width - 0.005) { hi.width = w; changed++; rep.smoothed++; }
     }
     if (!changed) break;
