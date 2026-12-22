@@ -147,7 +147,7 @@ export function summaryHtml({ bezit, farm, money = 0, day = 0, news = null, chai
 export function kuddeHtml(rows, money = 0) {
   const { rijen, totaal } = kuddeBeheer(rows);
   if (!rijen.length) return '';
-  const regels = rijen.map((k) => `<div class="bd-rij" data-kudde="${esc(k.id)}"><span class="bd-naam"><b>${esc(k.naam)}</b><span class="bd-feiten"><span>${k.n} ${esc(k.soort)}</span><span>${k.zichtbaar} in beeld</span>${k.plek ? `<span>weide ${Math.round(k.vol * 100)}% vol</span>` : ''}<span>waarde ${euro(k.waarde)}</span>${k.ziek ? '<span class="ds-z-status ds-z-status--probleem">Ziek</span>' : ''}</span></span>` +
+  const regels = rijen.map((k) => `<div class="bd-rij" data-kudde="${esc(k.id)}"><span class="bd-naam"><b>${esc(k.naam)}</b><span class="bd-feiten"><span>${k.n} ${esc(k.soort)}</span><span>${k.zichtbaar} in beeld</span>${k.plek ? `<span>${k.vol >= 0.9 ? 'weide vol' : k.vol >= 0.4 ? 'weide half vol' : 'weide met ruimte'}</span>` : ''}<span>waarde ${euro(k.waarde)}</span>${k.ziek ? '<span class="ds-z-status ds-z-status--probleem">Ziek</span>' : ''}</span></span>` +
     `<span class="bd-acties">${k.ziek ? btn('arts-vee', `Dierenarts · ${euro(k.artsKosten)}`, ` data-id="${esc(k.id)}"`, missReason(money, k.artsKosten) || false) : ''}${btn('doel', 'Route', ` data-id="${esc(k.id)}"`)}${askOr('verkoop-vee', k.id, `Verkopen · ${euro(k.waarde)}`, 'Zeker?')}</span></div>`).join('');
   return sectionCard('vee', 'koe', 'Vee', `<p class="mut">${totaal.dieren} ${totaal.dieren === 1 ? 'dier' : 'dieren'} in ${totaal.kuddes} ${totaal.kuddes === 1 ? 'kudde' : 'kuddes'}${totaal.zieke ? ` · ${totaal.zieke} ziek` : ''} · samen ${euro(totaal.waarde)}</p>${regels}`, { count: totaal.kuddes });
 }
@@ -202,11 +202,11 @@ const perKg = (n) => '€' + (Number(n) || 0).toFixed(2).replace('.', ',');
 export function marketHtml(board, products = []) {
   if (!board) return '';
   const TREND = { op: 'stijgt', neer: 'daalt', gelijk: 'gelijk' };
-  const rows = board.rows.map((r, i) => `<tr data-region="${esc(r.region)}"${i === 0 ? ' data-best="1"' : ''}><td>${esc(districtName(r.region))}</td><td>${perKg(r.price)} per kg</td><td>${Math.round(r.factor * 100)}%</td><td>${TREND[r.trend] || ''}</td></tr>`).join('');
+  const rows = board.rows.map((r, i) => `<tr data-region="${esc(r.region)}"${i === 0 ? ' data-best="1"' : ''}><td>${esc(districtName(r.region))}</td><td>${perKg(r.price)} per kg</td><td>${TREND[r.trend] || ''}</td></tr>`).join('');
   const pick = cycleChip('product', 'Product', products.map((p) => [p, p]), board.product);
   const auction = board.auction ? `<p class="mut">${esc(board.auction.text)}</p>` : '';
   const best = board.best ? `<p class="mut">Nu het beste: ${esc(districtName(board.best.region))}.</p>` : '';
-  return sectionCard('prijzen', 'geld', 'Prijzen vandaag per streek', `${pick}${best}${auction}<table class="bz-prijzen"><thead><tr><th>Streek</th><th>Prijs</th><th>Marktfactor</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table>`,
+  return sectionCard('prijzen', 'geld', 'Prijzen vandaag per streek', `${pick}${best}${auction}<table class="bz-prijzen"><thead><tr><th>Streek</th><th>Prijs</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table>`,
     { info: 'Wat je levert drukt de prijs in die streek (3% per 1.000 kg, herstel 25% per dag): spreid je leveringen.' });
 }
 
