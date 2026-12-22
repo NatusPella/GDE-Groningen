@@ -608,7 +608,7 @@ function shoeGarment(ctx, p, level) {
     const thin = (a, max) => { if (a.length / 3 <= max) return a; const st = Math.ceil(a.length / 3 / max), o = []; for (let k = 0; k < a.length; k += 3 * st) o.push(a[k], a[k + 1], a[k + 2]); return o; };
     const fb = ctx.bone('Foot' + L.sd), all = thin(bodyPoints(ctx, ['voeten'], null), 900), mine = thin(bodyPoints(ctx, ['voeten'], ['Foot' + L.sd]), 60), other = thin(bodyPoints(ctx, ['voeten'], ['Foot' + (L.sd === 'L' ? 'R' : 'L')]), 60), fpts = [];
     // de voet van deze kant: elk punt van het voetdeel hoort bij het dichtstbijzijnde punt dat aan een voetbot hangt (het pack deelt de botten niet netjes over de schoen)
-    const nearest = (q, list) => { let d = 9; for (let k = 0; k < list.length; k += 3) d = Math.min(d, Math.hypot(q[0] - list[k], q[1] - list[k + 1], q[2] - list[k + 2])); return d; };
+    const nearest = (q, list) => { let d = 81; for (let k = 0; k < list.length; k += 3) { const x = q[0] - list[k], y = q[1] - list[k + 1], z = q[2] - list[k + 2], s = x * x + y * y + z * z; if (s < d) d = s; } return d; }; // kwadraat: alleen om te vergelijken (#1613)
     // een schoen is laag: de hoge enkel van het pack (boven 10 cm) hoort bij de schacht van een laars, niet bij zool en neus (anders staat er een punt op de hiel)
     const top = type === 'boot' ? 0.12 : 0.105;
     for (let k = 0; k < all.length; k += 3) { const q = [all[k], all[k + 1], all[k + 2]]; if (q[1] <= top && nearest(q, mine) <= nearest(q, other)) fpts.push(...q); }
@@ -1042,7 +1042,7 @@ function baseBody(ctx, p, level) {
   const thin = (a, max) => { if (a.length / 3 <= max) return a; const st = Math.ceil(a.length / 3 / max), r = []; for (let k = 0; k < a.length; k += 3 * st) r.push(a[k], a[k + 1], a[k + 2]); return r; };
   for (const L of F.legs) {
     const fb = ctx.bone('Foot' + L.sd), all2 = thin(bodyPoints(ctx, ['voeten'], null), 900), mine = thin(bodyPoints(ctx, ['voeten'], ['Foot' + L.sd]), 60), other = thin(bodyPoints(ctx, ['voeten'], ['Foot' + (L.sd === 'L' ? 'R' : 'L')]), 60), fpts = [];
-    const nearest = (q, list) => { let d = 9; for (let k = 0; k < list.length; k += 3) d = Math.min(d, Math.hypot(q[0] - list[k], q[1] - list[k + 1], q[2] - list[k + 2])); return d; };
+    const nearest = (q, list) => { let d = 81; for (let k = 0; k < list.length; k += 3) { const x = q[0] - list[k], y = q[1] - list[k + 1], z = q[2] - list[k + 2], s = x * x + y * y + z * z; if (s < d) d = s; } return d; }; // kwadraat: alleen om te vergelijken (#1613)
     for (let k = 0; k < all2.length; k += 3) { const q = [all2[k], all2[k + 1], all2[k + 2]]; if (q[1] <= 0.105 && nearest(q, mine) <= nearest(q, other)) fpts.push(...q); }
     if (fpts.length < 30 || (hide && hide.feet)) continue;   // een schoen bedekt de hele voet
     let cx = 0, cz = 0, m = fpts.length / 3, ymin = 9, ymax = -9;

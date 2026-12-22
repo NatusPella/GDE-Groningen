@@ -42,7 +42,12 @@ export function onCarriageway(map, x, y, margin = 0.3) {
   for (const r of map.roadsNear(x, y, 14)) {
     if (!CAR.has(r.cat) && r.cat !== 'cycle') continue;
     const hw = (r.width || 5) / 2 + margin;
-    for (let i = 0; i < r.pts.length - 1; i++) if (segDist(x, y, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]) < hw) return true;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const a = r.pts[i], b = r.pts[i + 1];
+      // #1613: eerst de omhullende rechthoek; hypot alleen voor stukken die dichtbij genoeg kunnen zijn
+      if ((a[0] < x - hw && b[0] < x - hw) || (a[0] > x + hw && b[0] > x + hw) || (a[1] < y - hw && b[1] < y - hw) || (a[1] > y + hw && b[1] > y + hw)) continue;
+      if (segDist(x, y, a[0], a[1], b[0], b[1]) < hw) return true;
+    }
   }
   return false;
 }
