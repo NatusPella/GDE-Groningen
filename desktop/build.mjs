@@ -7,7 +7,7 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { BUILD_ONLY } from '../scripts/lib/buildonly.mjs';
+import { BUILD_ONLY, DEV_ONLY } from '../scripts/lib/buildonly.mjs';
 import { checkWorld, checkAudio, checkOffline, checkModularRigs, formatProblems } from '../scripts/lib/stagecheck.mjs';
 import { withModulePreload, reachableFromMain } from '../web/preload.mjs';
 import { loadEsbuild, minifyMode, minifyFiles, bundleRequested } from '../scripts/lib/esbuildstep.mjs';
@@ -263,6 +263,9 @@ async function main() {
   // tts.json records how each voice clip was made; the game never reads it
   // build-only modules of game/js (scripts/lib/buildonly.mjs) stay out of the app
   const skipJs = new Set(BUILD_ONLY.map((f) => path.join(SRC, 'js', f)));
+  // #1614: een spelersbouw (release.sh, de webbouw, Actions op een tag) levert de ontwikkelpagina's niet mee
+  const spelersbouw = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '');
+  if (spelersbouw) for (const f of DEV_ONLY) skipJs.add(path.join(SRC, ...f.split('/')));
   fs.cpSync(SRC, OUT, { recursive: true, filter: (p) => path.basename(p) !== 'tts.json' && !skipJs.has(p) });
   // de Rust-rekenkernen (ADR 0076): bouw de .wasm als cargo er is (GDE_WASM=0 slaat over, GDE_WASM=1 eist hem) en zet hem naast het spel;
   // zonder .wasm draait het spel op de JS-terugval (game/js/wasm/loader.js), dus een stage zonder cargo is geen fout
@@ -351,7 +354,7 @@ async function main() {
   // 5. version stamp (shown in the main menu)
   // BUILD_DEV (display only, VERSION stays the release number for saves and Samen spelen): an untagged commit that release.sh did not build is a development build
   const releaseBuild = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '') || spawnSync('git', ['describe', '--tags', '--exact-match', 'HEAD'], { cwd: HERE, stdio: 'ignore' }).status === 0;
-  fs.writeFileSync(path.join(OUT, 'js', 'version.js'), `export const VERSION = '${version}';\nexport const BUILD_DEV = ${!releaseBuild};\n`);
+  fs.writeFileSync(path.join(OUT, 'js', 'version.js'), `export const VERSION = '${version}';\nexport const BUILD_DEV = ${!releaseBuild};\nexport const DEV_PAGES = ${!spelersbouw};\n`);
 
   // 5-bis. optioneel (#1072, ADR 0066): de spelmodules per bestand verkleinen met esbuild (--minify of GDE_MINIFY=1|veilig|namen). Geen
   // bundel: elk bestand blijft een eigen module. Zonder esbuild blijft de stage zoals hij was. web/build.mjs doet dit zelf (GDE_MINIFY=0 hier).

@@ -6,7 +6,7 @@ import { execFileSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { BUILD_ONLY } from './lib/buildonly.mjs';
+import { BUILD_ONLY, DEV_ONLY } from './lib/buildonly.mjs';
 
 // bouw-only volgens de grafiek maar bewust niet uitgesloten
 const KEEP = {
@@ -84,6 +84,12 @@ for (const f of BUILD_ONLY) {
 for (const r of report.filter((x) => x.kind === 'bouw-only')) {
   const f = r.file.replace('game/js/', '');
   ok(BUILD_ONLY.includes(f) || KEEP[f], `${f} is bouw-only maar staat niet in BUILD_ONLY of KEEP`);
+}
+// #1614: wat uit een spelersbouw blijft, bestaat en wordt door niets anders dan die ontwikkelpagina's geladen
+for (const f of DEV_ONLY) ok(fs.existsSync('game/' + f), `${f} bestaat`);
+const devJs = new Set(DEV_ONLY.filter((f) => f.startsWith('js/')).map((f) => f.slice(3)));
+for (const f of fs.readdirSync('game/js', { recursive: true }).map((x) => x.replaceAll('\\', '/')).filter((x) => x.endsWith('.js') && !devJs.has(x))) {
+  for (const m of fs.readFileSync('game/js/' + f, 'utf8').matchAll(/(?:from\s*|import\s*\(\s*|^import\s+)['"]\.{1,2}\/(?:[\w-]+\/)*?([\w-]+\.js)['"]/gm)) ok(!devJs.has(m[1]), `${f} importeert de ontwikkelmodule ${m[1]}`);
 }
 for (const f of Object.keys(KEEP)) ok(byName.has(f), `KEEP-bestand ${f} bestaat nog`);
 console.log(fails ? `buildonly_test: ${fails} fouten` : `buildonly_test: ok (${BUILD_ONLY.length} uitgesloten, ${Object.keys(KEEP).length} bewust meegeleverd)`);

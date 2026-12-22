@@ -1,3 +1,4 @@
+import * as V from './version.js'; // DEV_PAGES: alleen de stage zet hem, een spelersbouw heeft de pagina niet
 import { gridItems } from './spatialgrid.js';
 // Testmenu (?testmenu, loaded by main.js only then). F10 opens it: every URL
 // switch of devflags.js with its Dutch explanation and a toggle (the page
@@ -75,7 +76,7 @@ function render() {
     <div class="tm-sub">F10 sluit. Eigen opslag (gde-dev:): je echte savegame, instellingen en prestaties blijven onaangeroerd. Een schakelaar laadt de pagina opnieuw.</div>
     <div class="tm-note">${esc(note)}</div>
     <h3>Snelkoppelingen</h3>${groups}
-    <h3>Hulpmiddelen</h3><button data-open="cutpreview.html">Cutscene-preview (scènes bekijken, scrubben, valideren)</button>
+    ${V.DEV_PAGES === false ? '' : '<h3>Hulpmiddelen</h3><button data-open="cutpreview.html">Cutscene-preview (scènes bekijken, scrubben, valideren)</button>'}
     <h3>Schakelaars</h3>${flags}
     <div style="margin-top:10px"><button data-clear="1">Alle schakelaars uit</button><button data-close="1">Sluiten</button></div>`;
 }

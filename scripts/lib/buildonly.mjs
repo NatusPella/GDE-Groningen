@@ -16,3 +16,7 @@ export const BUILD_ONLY = [
   'volumebody.js', // het eigen model als lichaam voor de kledingvolume-tests (kleding_volume_test, kleding_supporter_test); niet in het spel
   'entrancecheck.js', // #1554: ingangsregels voor scripts/interior_entrance_audit.mjs en de test; het spel zelf draait ze niet
 ];
+
+// Ontwikkelpagina's en hun modules (#1614 punt 21): in een ontwikkelbouw horen ze erbij (testmenu, beeldtooling), in een
+// spelersbouw niet. Paden relatief aan game/. Geen spelmodule importeert ze (scripts/buildonly_test.mjs).
+export const DEV_ONLY = ['cutpreview.html', 'ds-galerij.html', 'js/cutpreview.js', 'js/cutpreviewui.js', 'js/ds-galerij.js'];
