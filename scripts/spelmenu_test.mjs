@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KEYS } from '../game/js/storagekeys.js';
 import * as LB from '../game/js/loopbaan.js';
+import { PARTS, locate } from '../game/js/menutabs.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -85,7 +86,7 @@ ok(/^\s*spel: \[\[\['↑', '↓'\], 'kiezen'\]/m.test(pm), 'Spel heeft zijn voet
 ok(/ICONS = {[^}]*spel: 'spel'/.test(pm), 'Spel heeft een icoon in de Phosphor-set (icons.js)');
 ok(/data-panel="spel" class="pm-panel pm-col pm-tabbed"/.test(pm) && /\$\{spelHtml\(\)\}/.test(pm), 'het paneel van Spel staat in het blad');
 ok(pm.includes("if (name === 'spel') { showSubtab('spel', pref.sub.spel || subsOf('spel')[0][0]); syncControls(); syncSaveButtons(); afterSpelSub(); }"),'Spel laat zijn tabblad, de waarden van de regelaars en de opslagknoppen zien');
-ok(/tab === 'settings' \|\| tab === 'spel'\) syncControls\(\)/.test(pm), 'Q en E tussen de tabbladen van Spel vullen de regelaars');
+ok(/st\.dataset\.of === 'spel' \|\| st\.dataset\.of === 'samen'\) afterSpelSub\(\)/.test(pm), 'een gekozen tabblad van Spel vult de regelaars');
 ok(/\['besturing', 'Besturing'\]/.test(pm), 'Instellingen heeft het tabblad Besturing (muis, toetsenbord, controller en touch)');
 ok(pm.includes('enterSection(go.dataset.goto)') && read('game/js/todoui.js').includes('data-action="mission-stop"'),'Missie stoppen staat bij de missie in Spel > Overzicht (de knop met de vraag, #390; Spel-UI 24-11)');
 // de spel-acties van de oude rail (Spel opslaan, Opgeslagen spellen, Naar het hoofdmenu, Afsluiten, Opnieuw beginnen, Laatste spel laden, Nieuw spel, Annuleren, Doorgaan) staan nu onder Spel > Opslaan & stoppen, met dezelfde data-action
@@ -131,14 +132,14 @@ ok(/\[data-panel="settings"\] \.pm-inner\.pm-settings > \.m-tabs \.m-tablist \{ 
 // --- #430: Loopbaan met Bezigheden, Besturing bij elkaar, Te doen en Verhaal gesplitst ---------------------------------------------
 const kinderen = (pm.match(/const CHILD = \{([^}]+)\}/) || [])[1] || '';
 ok(/visboek: 'loopbaan'/.test(kinderen) && !/boerderij:/.test(kinderen) && !/controls:/.test(kinderen), 'Visboek hangt onder Loopbaan; Besturing is sinds #1010 (13-12) een eigen rail-item onder Systeem; Boerderij is sinds 21-11 een eigen rail-item');
-const rail = pm.slice(pm.indexOf('const RAIL_GROUPS ='), pm.indexOf('const CHILD ='));
-ok(/'bezit', 'Bezit', \['spullen', 'garage', 'boerderij'\]/.test(rail), 'Boerderij staat als eigen item in de rail, onder Bezit (21-11)');
-ok(!new RegExp("'visboek'").test(rail), 'visboek staat niet los in de rail');
-ok(/'systeem', 'Systeem', \['settings', 'controls', 'streken'\]/.test(rail), 'Besturing staat zichtbaar in de rail, onder Systeem (#1010 punt 7)');
+// ADR 0096: de plek van elk onderdeel staat in menutabs.js (tabs bovenin, onderdelen links)
+ok(PARTS.bedrijven.some((p) => p.section === 'boerderij' && p.sub === 'boerderij') && PARTS.bezit.map((p) => p.section).join() === 'spullen,spullen,garage', 'Boerderij staat onder Bedrijven, Spullen en Garage onder Spullen');
+ok(!Object.values(PARTS).flat().some((p) => p.section === 'visboek'), 'visboek staat niet los in de lijst');
+ok(['settings', 'controls', 'streken'].every((id) => PARTS.systeem.some((p) => p.section === id)), 'Besturing staat zichtbaar onder Systeem (#1010 punt 7)');
 for (const id of ['visboek', 'boerderij', 'controls']) ok(new RegExp("\\['" + id + "', '[^']+', '").test(pm) && new RegExp('data-panel="' + id + '"').test(pm), id + ' bestaat nog als onderdeel met zijn paneel (niets verdwenen)');
-ok(/aria-current', String\(b\.dataset\.goto === \(CHILD\[name\] \|\| name\)\)/.test(pm), 'de rail markeert de ouder van een onderdeel');
+ok(locate('visboek').tab === 'spelen' && locate('visboek').part === 'sport', 'een onderdeel zonder eigen rij markeert het onderdeel waar het onder hangt');
 ok(/if \(CHILD\[tab\] && origin === 'home'\)/.test(pm), 'Esc en Terug gaan van een onderdeel naar zijn ouder');
-ok(/ids = sectionIds\(\)\.filter\(\(id\) => !CHILD\[id\]\)/.test(pm), 'Q en E tussen onderdelen slaan de kinderen over');
+ok(/goTab\(step\(visibleTabs\(\), place\.tab, dir\), false\)/.test(pm) && /else cyclePart\(dir\);/.test(pm), 'Q en E gaan door de tabs, [ en ] door de onderdelen');
 const lb = read('game/js/loopbaanui.js');
 ok(/VAK_LINK = \{[\s\S]*?hengelen: \{ id: 'visboek'[\s\S]*?landbouw: \{ id: 'boerderij'/.test(lb) && lb.includes('bezighedenHtml(id, v, banen)') && !lb.includes('lb-tegel') && !lb.includes('lb-bez-rij'), 'Vissen en Boerderij zijn bezigheden van hun loopbaan, geen aparte tegels (#430)');
 ok(lb.includes('data-todo-goal="job:') && lb.includes('Volgende klus') && !lb.includes('volgendeKlusHtml') && !lb.includes('Naar de volgende klus:') && !lb.includes('data-lbview'), 'elke bezigheid staat er één keer: Volgende klus is een label, geen tweede knop; Veroverd is geen weergave van Loopbaan');
@@ -182,7 +183,7 @@ ok(/data-of="verhaal" data-sub="opdrachten" data-keep/.test(pm) && /renderTodoSt
 ok(/data-todo-view="verhaal"/.test(read('game/js/todoui.js')) && /view === 'verhaal'\) \{ pref\.sub\.verhaal = 'opdrachten'/.test(pm), 'Alle opdrachten in Overzicht leidt naar Verhaal > Opdrachten');
 // elke actie bereikbaar, geen dubbele data-actions of panelen
 const panels = [...pm.matchAll(/data-panel="(\w+)" class/g)].map((x) => x[1]);
-ok(new Set(panels).size === panels.length && panels.length === 17, 'elk paneel staat één keer in het blad', String(panels.length));
+ok(new Set(panels).size === panels.length && panels.length === 18, 'elk paneel staat één keer in het blad', String(panels.length));
 // --- #430 definitief: Spel (met Overzicht), Verhaal (met de telefoon), Loopbanen, Activiteiten, Samen spelen (met Spelers), Instellingen (met Cheats)
 const secties = new Function('return ' + pm.slice(pm.indexOf('const SECTIONS = [') + 'const SECTIONS = '.length, pm.indexOf('];', pm.indexOf('const SECTIONS = [')) + 1))();
 ok(secties.map((x) => x[0]).slice(0, 11).join() === 'spel,verhaal,todo,loopbaan,map,spullen,garage,veroverd,prestaties,fotos,settings', 'de secties staan in de volgorde van de eigenaar (20-11: Spel | Doen | Bezit | Voortgang | Systeem)', secties.map((x) => x[0]).join());
@@ -204,7 +205,7 @@ for (const [oud, nieuw] of [["name === 'overzicht' || name === 'game'", "name = 
 ok(/CHILD = {[^}]*visboek: 'loopbaan'/.test(pm) && !/streken: 'settings'/.test(pm) && !pm.includes("['settings', 'over', 'streken']") && /rowName\('Over GDE'/.test(pm) && !/spelers: 'samen'/.test(pm), 'Over is sinds #601 een rij onder Instellingen; Cheats staat sinds #435 in de rail; Samen spelen en Spelers zijn geen onderdeel of rijknop meer');
 ok(pm.includes("['samen', 'Samen spelen'], ['spelers', 'Spelers'], ['uitnodigen', 'Uitnodigen'], ['sessie', 'Sessie']") && pm.includes('data-of="spel" data-sub="spelers"') && pm.includes('data-of="spel" data-sub="uitnodigen"') && pm.includes('data-of="spel" data-sub="sessie"') && pm.includes('renderSamenPanel(root.querySelector') && pm.includes('renderSpelersPanel(root.querySelector') && pm.includes('renderUitnodigen(') && pm.includes('renderSessie('), 'in een sessie vervangen Spelers, Uitnodigen en Sessie het tabblad Samen spelen in één tabrij (ontwerp Samen spelen 24-11)');
 ok(pm.includes('const spelTabMag') && pm.includes("id === 'samen' ? !echteSessieNu()"), 'Samen spelen is er alleen zonder echte sessie; Spelers, Uitnodigen en Sessie alleen met een sessie');
-ok(pm.includes("name === 'samen' || name === 'samenspelen' || name === 'spelers'") && pm.includes("setN('spel', coopN") && pm.includes('world.coopSpelers.length'), 'de oude namen samen, samenspelen en spelers verwijzen naar Spel > Samen spelen; de rijknop Spel toont het aantal spelers');
+ok(pm.includes("name === 'samen' || name === 'samenspelen' || name === 'spelers'") && pm.includes("setN('samen-tab', coopN") && pm.includes('world.coopSpelers.length'), 'de oude namen samen, samenspelen en spelers verwijzen naar Spel > Samen spelen; de tab Samen toont het aantal spelers');
 ok(read('game/js/main.js').includes("openPauseMenu('samen')"), 'de coöp-melding opent nog openPauseMenu(samen), dat nu naar Spel > Samen spelen gaat');
 ok(!read('scripts/coop/coop.page.js').includes('.ra[data-goto="samen"]') && !read('scripts/coop/coop.page.js').includes('.ra[data-goto="spelers"]'), 'de coöp-QA zoekt geen oude rijknoppen meer');
 ok(!settingsSrc.includes("tab('cheats'") && /\['video', 'Beeld'\], \['sound', 'Geluid & ondertitels'\], \['spel', 'Spelregels'\], \['moeilijkheid', 'Moeilijkheid'\], \['besturing', 'Besturing'\], \['camera', 'Camera'\], \['display', 'Interface'\], \['hints', 'Hints & uitleg'\], \['a11y', 'Toegankelijkheid'\]/.test(pm), 'Instellingen heeft negen echte instellingstabbladen (met Spel sinds #897, Moeilijkheid sinds #1169, Spelregels sinds #985 en Camera/Hints sinds #979); Cheats staat als eigen onderdeel in de rail (#604)');
@@ -234,7 +235,7 @@ const td = read('game/js/todoui.js');
 ok(td.includes('function nextHtml(cur)') && td.includes('return nextHtml(cur) + PART_IDS.map('), 'Verhaal > Opdrachten begint met de volgende stap en een knop naar het doel');
 ok(td.includes("it.group !== 'missies';") && td.includes("g !== 'missies'"), 'Activiteiten bevat geen verhaalmissies meer');
 ok(pm.includes('class="ra pm-exit" data-action="exit"'), 'Afsluiten staat als eigen knop in de rail van het pauzemenu (alleen desktop)');
-ok(pm.includes("icon('spelers', 'pm-ic n-ic')"), 'de teller bij Spel heeft een poppetje-icoon');
+ok(pm.includes("icon('spelers', 'pm-ic n-ic')"), 'de teller bij Samen heeft een poppetje-icoon');
 ok(read('game/js/hudcards.js').includes('menuMelding(text)'), 'meldingen staan direct in beeld als het menu open is');
 ok(pm.includes('Geluid uit of weer aan;'), 'Besturing legt de dempknop uit (in de lange uitleg onder Hulp)');
 
@@ -262,7 +263,7 @@ const ac = read('game/js/achievements.js');
 ok(ac.includes("id: 'kaart_alle'") && ac.includes("stat: 'gebied_provincie'") && read('game/js/achievementtracker.js').includes('syncGebiedStats') && read('game/js/gebieden.js').includes('function kaartVerkend'), 'Prestaties: de hele kaart verkend en de gebiedenvoortgang tellen mee');
 ok(read('game/js/player.js').includes('Even uitpuffen'), 'Shift zonder sprint zegt waarom');
 ok(!vu.includes('function cluesHtml(') && !pm.includes('data-sub="aanwijzingen"'), 'de Aanwijzingen-tab is weg (21-11: hints en clues voegden niets toe)');
-ok(pm.includes("setN('spel', coopN ? String(coopN) : ''") && read('game/js/coopspelers.js').includes('rijen.sort((a, b) => (a.jij'), 'de Spel-teller telt jezelf mee (de lijst begint met jou)');
+ok(pm.includes("setN('samen-tab', coopN ? String(coopN) : ''") && read('game/js/coopspelers.js').includes('rijen.sort((a, b) => (a.jij'), 'de teller van Samen telt jezelf mee (de lijst begint met jou)');
 
 // #445: de kaart, waypoints en reizen
 const mvs = read('game/js/mapview.js');
@@ -277,8 +278,8 @@ ok(/started\(\) && !prestart && world \? saveGame\(world\) : undefined/.test(exi
 ok(!/if \(world\) saveGame\(world\)/.test(exitBranch), 'geen onvoorwaardelijke save meer bij Spel herstarten of Afsluiten');
 const pcss = read('game/js/pausemenu.css').replace(/\r\n/g, '\n');
 ok(pcss.includes('.ra[data-new] .ra-t::after'), 'de nieuw-bolletjes op de rail (Verhaal, Prestaties) hebben een eigen stijl (#435)');
-ok(pcss.includes('.ra.pm-exit::after'), 'Afsluiten staat met een scheidingslijn onder de andere secties');
-ok(pm.includes("setN('todo', '');") && !pm.includes("setN('todo', fresh"), "'nieuw' van een verhaal-aanwijzing staat niet meer op Activiteiten (#435)");
+ok(pcss.includes('.pm-onder'), 'Afsluiten staat onderin, los van de onderdelen');
+ok(!pm.includes("setN('todo', fresh"), "'nieuw' van een verhaal-aanwijzing staat niet meer op Activiteiten (#435)");
 // #435: Beeld > Voorinstelling zijn knoppen, met de stand van nu gemarkeerd
 ok(pm.includes('data-preset-btn="${n}" aria-pressed="false"') && pm.includes("setAttribute('aria-pressed'") && !pm.includes('data-preset-pick'), 'de voorinstellingen zijn knoppen en de oude kiezer is weg');
 ok(pm.includes('[data-preset-now]') && pm.includes("cur ? autoGfxNote(st) : prof ? `Profiel: ${deviceProfileLabel(prof)}` : 'Eigen instellingen'"), 'de huidige stand is zichtbaar, ook als je zelf aan de schuiven zat (en of hij automatisch gekozen is, 23-11)');
@@ -300,26 +301,12 @@ ok(/if \(k === 'Escape' \|\| k === 'Backspace'\) \{ consume\(e\); cancelRebind\(
 ok(pm.includes("if (prev === 'controls' && name !== 'controls') cancelRebind();"), 'een tabwissel weg van Besturing annuleert de rebind');
 ok(exitBranch.includes('cancelRebind(true)'), 'Afsluiten geeft de wachtstand vrij voordat het spel opslaat en sluit');
 
-// #911: drie zichtbare groepen met een kop en een telling, in dezelfde volgorde als de secties
-const railGroepen = (pm.match(/const RAIL_GROUPS = \[([\s\S]*?)\];/) || [])[1] || '';
-const railDelen = [...railGroepen.matchAll(/\['(\w+)', '([^']+)', \[([^\]]+)\]\]/g)].map((m) => [m[1], m[2], [...m[3].matchAll(/'(\w+)'/g)].map((x) => x[1])]);
-ok(railDelen.length === 5 && !railDelen.flatMap((d) => d[2]).includes('over'), 'de rail heeft vijf groepen en geen Over-rij (#601)', JSON.stringify(railDelen.map((d) => d[0])));
-ok(railDelen.map((d) => d[0]).join() === 'spel,doen,bezit,voortgang,systeem' && railDelen.map((d) => d[1]).join() === 'Spel,Doen,Bezit,Voortgang,Systeem', 'de groepen heten Spel, Doen, Bezit, Voortgang en Systeem (#911, 20-11)');
-ok(railDelen[0][2].join() === 'spel' && railDelen[1][2].join() === 'verhaal,todo,loopbaan,map' && railDelen[2][2].join() === 'spullen,garage,boerderij' && railDelen[3][2].join() === 'veroverd,prestaties,fotos' && railDelen[4][2].join() === 'settings,controls,streken', 'de rail: Spel | Verhaal, Activiteiten, Loopbanen, Boerderij, Kaart | Spullen, Garage | Veroverd, Prestaties, Foto’s | Instellingen en Cheats (#430, #435, #601, #676, #911, 20-11)');
-ok(/pm-rail-h/.test(pm) && !/data-gcount/.test(pm) && /function railPosition\(/.test(pm), 'de kop van een groep toont geen aantal en de bladkop zegt waar je bent (#911, 21-11)');
+// ADR 0096: zeven tabs bovenin en de onderdelen links (menutabs.js); de vertaaltabel zelf test menutabs_test.mjs
+ok(!Object.values(PARTS).flat().some((p) => p.tab === 'over') && PARTS.systeem.some((p) => p.section === 'over'), 'Over is een rij onder Systeem (#601)');
+ok(/function railPosition\(/.test(pm), 'de bladkop weet onder welke tab je bent (#911)');
 ok(/'over',\s*'Over'/.test(pm) && /data-goto="over"|data-goto-sub="[a-z]+:over"/.test(pm), 'Over bestaat nog als onderdeel met een ingang (#601)');
 ok(/rowName\('Over GDE'.*?data-goto="over"/.test(pm), 'Instellingen > Interface heeft een rij naar Over (#601)');
-// de rail past op de stage: 48 px per rij op 1080p, 40 px op 1280x720 (QA #911), en nooit
-// meer de oude 56 px of een inklapregel per vensterhoogte
-ok(/--ra-h: 48px/.test(pcss) && !/--ra-h: 56px/.test(pcss) && !/max-height: 1000px/.test(pcss), 'de railrijen zijn 48 px en krimpen niet meer per vensterhoogte (#601, #911)');
-const compactRail = [...pcss.matchAll(/@media \(max-height: 820px\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
-ok(/--ra-h: 40px/.test(compactRail) && /\.pm-rail-h \{/.test(compactRail), 'op 1280x720 krijgt de rail compactere rijen en koppen, zodat alle twaalf onderdelen passen (#911)');
-// Q/E en [ ] doen hetzelfde en pakken de zichtbare (binnenste) tabrij, daarna het onderdeel
-ok(/lower === 'q' \|\| lower === 'e' \|\| k === '\[' \|\| k === '\]'/.test(pm) && /function cycleVisibleTabs/.test(pm) && /lists\[lists\.length - 1\]/.test(pm),
-  'Q/E en [ ] pakken de zichtbare tabrij, de binnenste eerst (#601)');
-ok(/if \(SUBTABS\[tab\] && cycleVisibleTabs\(dir\)\) return;\s*if \(cycleOwnTabs\(dir\)\) return;\s*cycleSection\(dir\);/.test(pm),
-  'Q/E en [ ] vallen terug op het onderdeel als er geen tabbladen zijn (#601)');
-ok(!/spelers-tab/.test(pm), 'er is geen tweede tabrij meer, dus Q/E hoeft op Spel > Samen spelen niets bijzonders te noemen (ontwerp Samen spelen 24-11)');
+ok(/lower === 'q' \|\| lower === 'e' \|\| k === '\[' \|\| k === '\]'/.test(pm), 'Q/E en [ ] worden afgehandeld');
 const hintSecties = ['spullen', 'loopbaan', 'visboek', 'boerderij', 'fotos', 'streken', 'over', 'map'];
 for (const s of hintSecties) ok(new RegExp(`^\\s*${s}: .*\\[\\['Q', 'E'\\], '`, 'm').test(pm), `de voetregel van ${s} noemt Q/E (wat de toets daar doet)`);
 ok(/over: \[\[\['↑', '↓'\], 'kiezen'\], \[\['Enter'\], 'open of dicht'\]/.test(pm), 'Over heeft een eigen voetregel met de vouwen (#601)');

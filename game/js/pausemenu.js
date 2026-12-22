@@ -1,8 +1,9 @@
 // The pause menu: one overlay over the game (the city keeps rendering behind
-// it). A fixed rail on the left (Doorgaan, the sections, Opslaan/Laden,
-// Naar het hoofdmenu) never changes shape; the sheet beside it shows one section.
-// Esc opens on Overzicht; from another section Esc/Backspace go back to it,
-// then close. Sections: Overzicht, Te doen (todoui.js), Verhaal
+// it). Seven tabs on top, the parts of a tab on the left (menutabs.js, ADR 0096);
+// the sheet shows one section. The section ids stayed the same.
+// Esc opens on Nu (during a shift, ride or match first the small pause sheet);
+// Esc closes to the game, B or Backspace goes one step back.
+// Sections: Nu, Te doen (todoui.js), Verhaal
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml, plainKeyText } from './keycap.js';
@@ -102,15 +103,27 @@ import { isPlayAheadOpen } from './todo.js';
 import { renderVerhaal, refreshVerhaalPhone, verhaalClick, verhaalSummary, disposeVerhaalViewer, selectVerhaalCharacter } from './verhaalui.js';
 import { anyFresh } from './characters.js';
 import { maakRegel, zoekRegels, SOORTEN, todoRegels } from './pausesearch.js';
-import { renderSpullen, disposeSpullenViewer, turnSpullenViewer, spullenClick, spullenFocus, spullenEnter, spullenAnnuleer, spullenNavigeer, zetSpullenZoek, DELEN } from './spullen.js';
+import { renderSpullen, disposeSpullenViewer, turnSpullenViewer, spullenClick, spullenFocus, spullenEnter, spullenAnnuleer, spullenNavigeer, zetSpullenZoek, zetSpullenDeel, DELEN } from './spullen.js';
 import { CAT_ICOON, ICOON_TERUGVAL } from './spullenmodel.js';
 import { phoneClick, phoneUnread, characterForSender } from './phone.js';
 import { takeNoticeThread } from './phonefeed.js';
 import { getErrorLog, errorReport, clearErrorLog, onErrorLogChange } from './errorlog.js';
 import { hitchlog, storeHitchSnapshot } from './hitchlog.js';
 import { KEYS } from './storagekeys.js';
+import { TABS, partOf, locate, visibleParts, step } from './menutabs.js';
+import { topHtml, sideHtml, albumHtml, syncShell, syncStand, syncAlbum } from './menushell.js';
+import { nuModel, nuHtml } from './nutab.js';
+import { sheetHtml, createHold } from './pausesheet.js';
+import { activeSession } from './menusession.js';
+import { renderSpelen } from './spelenui.js';
+import { getBezit } from './bezitlive.js';
+import { getMarkt } from './woningmarkt.js';
+import { getCareer } from './voetbalcarrierelive.js';
+import { clubSharesOf } from './voetbalcarriere.js';
+import { quitRunningActivities } from './busy.js';
+import { openerNaam } from './coopplayers.js';
 import { renderFotoPanel, fotoClick, isPhotoMode } from './fotomodusui.js';
-import { kopStatus, verliesSinds, verliesTekst, euro } from './spelstatus.js';
+import { verliesSinds, verliesTekst, euro } from './spelstatus.js';
 import { toonBevestiging, isBevestigOpen } from './spelbevestig.js';
 import { toonRecapNu } from './recapcardrun.js';
 import { isTechInfoOpen } from './gpudiag.js';
@@ -400,7 +413,7 @@ function filterBinds(words) {
 }
 
 // Menu-icoon-id naar betekenisnaam (icons.js, Phosphor, ADR 0041).
-const ICONS = { resume: 'hervat', save: 'opslaan', load: 'laden', restart: 'herstart', help: 'hulp', home: 'thuis', abort: 'stop', bird: 'duif', menu: 'menu', exit: 'uitgang', back: 'terug', next: 'volgende', search: 'zoek', map: 'kaart', overzicht: 'overzicht', todo: 'todo', verhaal: 'verhaal', garage: 'garage', fotos: 'fotos', prestaties: 'prestaties', loopbaan: 'loopbaan', visboek: 'visboek', boerderij: 'boerderij', voetbal: 'spel', streken: 'streken', spel: 'spel', settings: 'instellingen', controls: 'besturing', mute: 'geluid_uit', spullen: 'spullen', telefoon: 'telefoon', solo: 'solo', new: 'nieuw', news: 'nieuws', about: 'over', spelers: 'spelers', veroverd: 'veroverd', samen: 'samen', sorteer: 'lijst' };
+const ICONS = { resume: 'hervat', save: 'opslaan', load: 'laden', restart: 'herstart', help: 'hulp', home: 'thuis', abort: 'stop', bird: 'duif', menu: 'menu', exit: 'uitgang', back: 'terug', next: 'volgende', search: 'zoek', map: 'kaart', overzicht: 'overzicht', todo: 'todo', verhaal: 'verhaal', garage: 'garage', fotos: 'fotos', prestaties: 'prestaties', loopbaan: 'loopbaan', visboek: 'visboek', boerderij: 'boerderij', voetbal: 'spel', streken: 'streken', spel: 'spel', settings: 'instellingen', controls: 'besturing', mute: 'geluid_uit', spullen: 'spullen', telefoon: 'telefoon', solo: 'solo', new: 'nieuw', news: 'nieuws', about: 'over', spelers: 'spelers', veroverd: 'veroverd', samen: 'samen', sorteer: 'lijst', vervoer: 'trein', werk: 'tas', winkel: 'winkel', horeca: 'kookpot', woningen: 'gebouw', tekoop: 'bord', kleding: 'kleding', hart: 'hart', geld: 'geld', tijd: 'tijd', spelen: 'hervat' };
 // An icon of the pause menu's set for the main menu's items, or '' for an unknown name.
 export const menuIcon = (id, cls = 'ss-ic') => (ICONS[id] ? icon(id, cls) : '');
 const icon = (id, cls = 'pm-ic') => icoon(ICONS[id] || 'vraag', { cls });
@@ -421,25 +434,16 @@ const SECTIONS = [
   ['fotos', "Foto's", 'Fotomodus en je galerij'],
   ['settings', 'Instellingen', 'Alles wat je ziet, hoort en bestuurt'],
   ['over', 'Over', 'Nieuws, credits, versie en licenties'],
-  // onderdelen onder een ander onderdeel (CHILD), niet los in de rail
+  // Spelen > Alles, Vervoer, Werk en Sport (spelenui.js)
+  ['spelen', 'Spelen', 'Wat je kunt doen'],
+  // onderdelen onder een ander onderdeel (CHILD), niet los in de lijst
   ['visboek', 'Visboek', 'Alle vis van de provincie, van jou'],
   ['boerderij', 'Land en bedrijf', 'Boerderij, percelen, bedrijven en wat te koop is'],
   ['voetbal', 'Voetbal', 'Je club, selectie, kalender en stand'],
   ['controls', 'Besturing', 'Toetsen en knoppen aanpassen en nalezen'],
   ['streken', 'Cheats', 'Een beetje vals spelen'],
 ];
-// #911: de rail heeft zichtbare groepen met een eigen kop (sinds 20-11: Spel, Doen, Bezit, Voortgang, Systeem)
-// en het aantal onderdelen erachter, zodat je ziet hoeveel er is, waar het staat en waar het bij hoort. Over hangt onder Instellingen (een rij in
-// dat blad), want de rail houdt zijn vaste, scanbare vorm (#601). Cheats staat sinds #435
-// naast Instellingen: het was te verstopt onder Instellingen > Cheats.
-const RAIL_GROUPS = [
-  ['spel', 'Spel', ['spel']],
-  ['doen', 'Doen', ['verhaal', 'todo', 'loopbaan', 'map']],
-  ['bezit', 'Bezit', ['spullen', 'garage', 'boerderij']],
-  ['voortgang', 'Voortgang', ['veroverd', 'prestaties', 'fotos']],
-  ['systeem', 'Systeem', ['settings', 'controls', 'streken']],
-];
-// Onderdelen zonder eigen plek in de rail die onder een ander onderdeel hangen (#430): Vissen en Farmen horen bij Loopbaan
+// Onderdelen zonder eigen plek in de lijst die onder een ander onderdeel hangen (#430): Vissen en Farmen horen bij Loopbaan
 // (de tegels Bezigheden), de toetsen en knoppen bij Instellingen > Besturing. De rail markeert de ouder; Terug gaat naar de ouder.
 const CHILD = { visboek: 'loopbaan', voetbal: 'loopbaan' }; // #1010: Besturing staat sinds 13-12 als eigen onderdeel in de rail (Systeem)
 const SUBTABS = {
@@ -475,20 +479,9 @@ const SUBTABS = {
 // tabblad, dus die oude voorkeur opent nu gewoon Camera.
 const SUB_ALIAS = { settings: { controller: 'besturing' } };
 
-// #911: waar je bent in de rail, voor de rechterkant van de bladkop: "Spelen" (sinds 23-11 zonder teller). Zo zie
-// je hoeveel onderdelen er zijn en waar dit er een van is. Een onderdeel onder een ander
-// (Besturing onder Instellingen) noemt de plek van zijn ouder.
-function railPosition(id) {
-  const ids = sectionIds();
-  const railIds = ids.filter((s) => !CHILD[s]);
-  const want = CHILD[id] || id;
-  for (const [, label, members] of RAIL_GROUPS) {
-    const zichtbaar = members.filter((m) => railIds.includes(m));
-    const i = zichtbaar.indexOf(want);
-    if (i >= 0) return label; // UX-audit 23-11 (S3): alleen de groep; de teller "1 van 2" voegde niets toe
-  }
-  return '';
-}
+// Onder welke tab een onderdeel staat, voor de bladkop (schermlezer) en het zoeken.
+const tabLabel = (id) => { const t = locate(id, (typeof pref !== 'undefined' && pref.sub[id]) || null).tab; return (TABS.find(([x]) => x === t) || ['', ''])[1]; };
+function railPosition(id) { return tabLabel(id); }
 
 // The footer: two to four hints, [keys, label, action]. ' back' is filled in.
 // Every hint names what Q/E (and [ ]) really do on that screen: the visible tab
@@ -506,10 +499,10 @@ function basisUitlegHtml() {
 const HINTS = {
   overzicht: [[['↑', '↓'], 'kiezen'], [['Enter'], 'ok'], [['Q', 'E'], 'tabblad'], [['Esc'], 'doorgaan', 'resume']],
   todo: [[['↑', '↓'], 'kiezen'], [['Enter'], 'zet als doel'], [['Esc'], BACK, 'back']],
-  map: [[['Klik'], 'plek kiezen'], [['Q', 'E'], 'andere pagina'], [['M'], 'sluiten', 'resume'], [['Esc'], BACK, 'back']],
+  map: [[['Klik'], 'plek kiezen'], [['Q', 'E'], 'tabblad'], [['M'], 'sluiten', 'resume'], [['Esc'], BACK, 'back']],
   verhaal: [[['↑', '↓'], 'kiezen'], [['Enter'], 'kiezen of bellen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
-  spullen: [[['↑', '↓', '←', '→'], 'kiezen'], [['Enter'], 'gebruiken'], [['Q', 'E'], 'soort'], [['Esc'], BACK, 'back']],
-  garage: [[['↑', '↓'], 'kiezen'], [['Enter'], 'afleveren of kopen'], [['Q', 'E'], 'soort'], [['Esc'], BACK, 'back']],
+  spullen: [[['↑', '↓', '←', '→'], 'kiezen'], [['Enter'], 'gebruiken'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
+  garage: [[['↑', '↓'], 'kiezen'], [['Enter'], 'afleveren of kopen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
   prestaties: [[['↑', '↓'], 'kiezen'], [['Enter'], 'openen'], [['Q', 'E'], 'weergave'], [['Esc'], BACK, 'back']],
   loopbaan: [[['↑', '↓'], 'kiezen'], [['T'], 'tour of vakken'], [['→'], 'naar de actie'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
   visboek: [[['↑', '↓'], 'kiezen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
@@ -531,10 +524,10 @@ const SHEET_NOTE = {};
 // a fixed controller glyph (the menu's own buttons)
 const pg =(slot) => `<span class="pm-pad-g" data-g-raw>${padGlyphInner(slot)}</span>`;
 // T (Tour of Vakken) en F8 (fotomodus) hebben geen controllerknop: de knoppen zelf staan in het scherm; de hint verdwijnt bij een controller (22-11)
-const PAD_KEYS = { '↑': 'dpad', '↓': null, '←': 'dpad', '→': null, Enter: 'a', Esc: 'b', Q: 'lb', E: 'rb', Klik: 'a', Scroll: 'rt', M: 'view', T: null, F8: null };
+const PAD_KEYS = { '↑': 'dpad', '↓': null, '←': 'dpad', '→': null, Enter: 'a', Esc: 'b', Q: 'lb', E: 'rb', Klik: 'a', Scroll: 'rt', M: 'view', T: null, F8: null, '[': 'lt', ']': 'rt' };
 const PAD_LABEL = { 'zet als doel': 'zet als doel', 'toets wijzigen': 'indelen' };
 
-// HOME is Spel > Overzicht: de plek waar het menu opent en waar Esc naartoe leidt
+// HOME is Nu (Spel > Overzicht): de plek waar het menu opent en waar Backspace naartoe leidt
 const HOME = 'overzicht';
 const atHome = () => tab === 'spel' && !prestart && (pref.sub.spel || 'overzicht') === 'overzicht';
 const OV_SUB = '[data-of="spel"][data-sub="overzicht"]';
@@ -550,6 +543,12 @@ let tab = HOME;
 // to Overzicht) or 'direct' (M, the phone: Esc closes the menu)
 let origin = 'home';
 let prestart = null;
+// waar je staat: de tab en het onderdeel (menutabs.js). held: hoe je er kwam, zodat bv. Voetbal onder Bedrijven daar blijft staan
+let place = { tab: 'nu', part: 'nu' };
+let held = null;
+const lastPart = {};
+let kort = null; // het kleine pauzeblad staat open: { session, controls }
+let hold = null;
 let remeasuring = false; // Opnieuw meten (automatische stand) loopt
 // #563: welk commando (Herstarten of Afsluiten) wacht na een mislukte save op een keuze van de speler
 let closeAction = null;
@@ -564,9 +563,10 @@ function loadPref() {
     // een oud tabblad Spelers (#434): de lijst zit nu onder Samen spelen
     // #979: Camera & richten en Hints & uitleg zaten onder Spel; ze horen nu bij Instellingen.
     if (sub.spel === 'camera' || sub.spel === 'hints') { sub.settings = sub.spel; sub.spel = 'overzicht'; }
-    return { last: typeof p.last === 'string' ? p.last : 'todo', sub };
+    const recent = Array.isArray(p.recent) ? p.recent.filter((x) => typeof x === 'string').slice(0, 3) : [];
+    return { last: typeof p.last === 'string' ? p.last : 'todo', sub, recent };
   } catch (e) {
-    return { last: 'todo', sub: {} };
+    return { last: 'todo', sub: {}, recent: [] };
   }
 }
 function savePref() {
@@ -1128,22 +1128,21 @@ export function initPauseMenu(w) {
   const geelKleur = () => { const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;background:var(--ds-zeef-primair)'; root.appendChild(t); const c = getComputedStyle(t).backgroundColor; t.remove(); return c; };
   const syncRailPrimair = () => { syncGepland = false; const p = root && root.querySelector('.pm-panel:not([hidden])'); let geel = null; root.classList.toggle('pm-eigen-primair', !!(p && [...p.querySelectorAll(PRIMAIR)].some((e) => e.offsetParent !== null && (geel = geel || geelKleur()) === getComputedStyle(e).backgroundColor))); };
   if (typeof MutationObserver === 'function') new MutationObserver(() => { if (!syncGepland) { syncGepland = true; requestAnimationFrame(syncRailPrimair); } }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'class'] });
-  const railBtn = (id) => { const [, label] = sectionOf(id); return `<button type="button" class="ra ds-m-nieuw" data-goto="${id}" aria-current="false">${icon(id, 'pm-ic ra-ic')}<span class="ra-t">${label}</span><span class="n" data-n="${id}"></span></button>`; };
-  // #911: elke groep met een eigen kop en het aantal onderdelen erachter; de telling volgt in
-  // showTab wat er echt in de rail staat (het hoofdmenu toont er maar drie).
-  const railGroup = ([id, label, members]) => `<div class="pm-rail-group" data-group="${id}"><span class="pm-rail-h"><span>${esc(label)}</span></span>` +
-    members.map(railBtn).join('') + '</div>';
+  const toets = (k) => hintCapHtml(k);
+  const menuIc = (id) => icon(id, 'pm-ic');
   root.innerHTML = `
     <div class="pm-fold gm-stage">
       <nav class="pm-rail" aria-label="Pauzemenu">
         <div class="pm-inner pm-game">
-          <div class="pm-q-head">${logoHtml({ sub: false, cls: 'pm-logo', decorative: true })}<b id="pm-title" class="pm-sr">Pauze</b><span class="mut pm-q-info" data-info="when"></span></div>
-          <div class="pm-rail-go"><button type="button" class="m-bp pm-go pm-ingame" data-action="resume" title="Terug naar het spel">${icon('resume', 'pm-ic')}<span>Doorgaan</span></button><button type="button" class="m-bg pm-skipscene" data-action="skip-scene" hidden>Scène overslaan</button><button type="button" class="m-bg pm-findbtn" data-find-open title="Zoek in het menu (/)" aria-label="Zoek in het menu">${icon('search', 'pm-ic')}</button></div>
-          ${RAIL_GROUPS.map(railGroup).join('<span class="pm-rail-sp"></span>')}
-          <span class="pm-rail-gap"></span>
-          ${DESKTOP ? `<button type="button" class="ra pm-exit" data-action="exit" title="Vraagt eerst of je het zeker weet; je voortgang wordt opgeslagen">${icon('exit', 'pm-ic ra-ic')}<span class="ra-t">Afsluiten</span></button>` : ''}
-          <button type="button" class="ra pm-back" data-action="resume">Terug</button>
-          <p class="pm-ver">${versionLines(VERSION, BUILD_DEV).map((l) => `<span>${esc(l)}</span>`).join('')}</p>
+          <div class="pm-q-head">${logoHtml({ sub: false, cls: 'pm-logo', decorative: true })}<b id="pm-title" class="pm-sr">Pauze</b></div>
+          ${topHtml(menuIc, toets)}
+          ${sideHtml(menuIc)}
+          <div class="pm-onder">
+            <div class="pm-rail-go"><button type="button" class="m-bp pm-go pm-ingame" data-action="resume" title="Terug naar het spel">${icon('resume', 'pm-ic')}<span>Verder spelen</span>${hintCapHtml('Esc')}</button><button type="button" class="m-bg pm-findbtn" data-find-open title="Zoek in het menu (/)" aria-label="Zoek in het menu">${icon('search', 'pm-ic')}</button><button type="button" class="m-bg pm-skipscene" data-action="skip-scene" hidden>Scène overslaan</button></div>
+            ${DESKTOP ? `<button type="button" class="ra pm-exit" data-action="exit" title="Vraagt eerst of je het zeker weet; je voortgang wordt opgeslagen">${icon('exit', 'pm-ic ra-ic')}<span class="ra-t">Afsluiten</span></button>` : ''}
+            <button type="button" class="ra pm-back" data-action="resume">Terug</button>
+            <p class="pm-ver">${versionLines(VERSION, BUILD_DEV).map((l) => `<span>${esc(l)}</span>`).join('')}</p>
+          </div>
         </div>
       </nav>
       <section class="pm-sheet m-panel" aria-labelledby="pm-sheet-title">
@@ -1151,7 +1150,9 @@ export function initPauseMenu(w) {
           <div class="pm-sheet-titles"><span class="m-eb pm-sheet-eb" hidden></span><h1 class="m-h1 pm-sheet-title" id="pm-sheet-title"></h1></div>
           <div class="m-hr pm-sheet-r"><span class="mut pm-sheet-pos"></span></div>
         </header>
+        ${albumHtml()}
         <div class="pm-sheet-body">
+          <section data-panel="spelen" class="pm-panel pm-col" hidden><div class="pm-inner pm-spelen-host"></div></section>
           <section data-panel="todo" class="pm-panel pm-col" hidden><div class="pm-inner pm-todo">
             <div class="m-main"><div class="m-list td-list"><div data-of="todo" data-sub="alles"></div></div><aside class="m-pane td-detail" aria-label="Details"></aside></div>
           </div></section>
@@ -1220,6 +1221,7 @@ export function initPauseMenu(w) {
         </div>
       </div>
       <footer class="pm-footer m-foot"></footer>
+      <div class="pm-kort" data-kort-blad hidden></div>
     </div>`;
   document.body.appendChild(root);
   sheet = root.querySelector('.pm-sheet');
@@ -1243,6 +1245,14 @@ export function initPauseMenu(w) {
     if (e.target.matches('[data-find]')) { closeFind(); return; }
     const fr = e.target.closest('[data-find-go]');
     if (fr) { runFind(Number(fr.dataset.findGo)); return; }
+    const kb = e.target.closest('[data-kort]');
+    if (kb) { sheetAction(kb.dataset.kort, e); return; }
+    const tb = e.target.closest('[data-tabblad]');
+    if (tb) { goTab(tb.dataset.tabblad, e.detail > 0); return; }
+    const pt = e.target.closest('[data-part]');
+    if (pt) { const [t, id] = pt.dataset.part.split(':'); goPart(t, partOf(t, id), e.detail > 0); return; }
+    const al = e.target.closest('[data-album]');
+    if (al) { openAlbum(al.dataset.album, al.dataset.albumSub); return; }
     const go = e.target.closest('[data-goto]');
     if (go) return enterSection(go.dataset.goto);
     const hint = e.target.closest('[data-hint]');
@@ -1267,14 +1277,14 @@ export function initPauseMenu(w) {
     const rp = e.target.closest('[data-rebind-pad]');
     if (rp) return startPadRebind(rp);
     const st = e.target.closest('[data-subtab]');
-    if (st) { showSubtab(st.dataset.of, st.dataset.subtab); if (st.dataset.of === 'verhaal') { renderVerhaalPanel(); sfxLinks.uiFx('ui_page_turn'); } if (st.dataset.of === 'boerderij' && st.dataset.subtab !== 'boerderij') { const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`); renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen'), snack: q('snack'), club: q('club') }, world); } if (st.dataset.of === 'controls') renderBinds(); if (st.dataset.of === 'spel' || st.dataset.of === 'samen') afterSpelSub(); return; }
+    if (st) { showSubtab(st.dataset.of, st.dataset.subtab); if (st.dataset.of === 'verhaal') { renderVerhaalPanel(); sfxLinks.uiFx('ui_page_turn'); } if (st.dataset.of === 'boerderij' && st.dataset.subtab !== 'boerderij') { const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`); renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen'), snack: q('snack'), club: q('club') }, world); } if (st.dataset.of === 'controls') renderBinds(); if (st.dataset.of === 'spel' || st.dataset.of === 'samen') afterSpelSub(); syncPlace(); return; }
     if (e.target.closest('[data-story-skip]')) {
       vraagMissieOverslaan();
       return;
     }
     if (tab === 'spel' && pref.sub.spel === 'thuis' && thuisKlik(e, root.querySelector('[data-of="spel"][data-sub="thuis"]'))) return;
     const panel = activePanel();
-    if (panel && tab === 'spullen' && spullenClick(e, world, panel, spullenApi)) return;
+    if (panel && tab === 'spullen' && spullenClick(e, world, panel, spullenApi)) { held = null; syncPlace(); return; }
     if (tab === 'verhaal' && pref.sub.verhaal === 'personages' && root.querySelector('[data-vh-phone]') && phoneClick(e, world, root.querySelector('[data-vh-phone]'), phoneApi)) return;
     if (panel && tab === 'todo' && todoClick(e, world, panel, todoApi)) return;
     if (tab === 'spel' && pref.sub.spel === 'overzicht') {
@@ -1410,6 +1420,13 @@ export function initPauseMenu(w) {
     new ResizeObserver(() => sheet.toggleAttribute('data-narrow', sheet.clientWidth / getUiScale() < 860)).observe(sheet);
   }
 
+  // Stoppen op het pauzeblad: vasthouden (muis en aanraken hier, toetsen en controller in onKey)
+  const stopKnop = (e) => e.target.closest && e.target.closest('[data-kort="stop"]');
+  root.addEventListener('pointerdown', (e) => { const b = stopKnop(e); if (b) { e.preventDefault(); b.focus({ preventScroll: true }); hold.start(b); } });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) root.addEventListener(t, () => hold.stop(), true);
+  window.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') hold.stop(); }, true);
+  hold = createHold(() => stopSession());
+
   // the footer hints follow the last used input
   onPadChange(() => { if (open) syncFooter(); });
   // F11 / the macOS green button also switch modes: keep the checkbox right
@@ -1421,11 +1438,21 @@ export function initPauseMenu(w) {
   if (!FLAGS.stil) {
     window.addEventListener('instellingen-niet-bewaard', (e) => { try { status(String((e && e.detail) || '')); } catch (err) { devWarn('pausemenu', err); /* menu nog niet gebouwd */ } });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && started() && !isShopOpen() && !isSaveSlotsOpen() && !isPhotoMode() && !document.getElementById('load-screen')) setOpen(true, HOME);
+      if (document.hidden && started() && !isShopOpen() && !isSaveSlotsOpen() && !isPhotoMode() && !document.getElementById('load-screen')) openHome();
     });
   }
 }
 
+const spelenApi = {
+  get world() { return world; },
+  // Spelen opent hetzelfde menu als Bedrijven; de tab blijft op Spelen staan
+  open: (sectionId, subId) => {
+    if (subId) pref.sub[sectionId] = subId;
+    held = { tab: place.tab, part: place.part, section: sectionId, sub: subId || null };
+    enterSection(sectionId);
+  },
+  close: () => closePauseMenu(),
+};
 const spullenApi = {
   rerender: (keep) => {
     const sel = keep && keep.dataset && keep.dataset.spul ? `[data-spul="${CSS.escape(keep.dataset.spul)}"]` : '';
@@ -1537,7 +1564,8 @@ function onKey(e) {
       // er lag net een bericht of gesprek: Escape opent de telefoon op dat gesprek (#151)
       const thread = k === 'Escape' ? takeNoticeThread() : '';
       if (thread) { openPauseMenu('telefoon', { thread }); return; }
-      setOpen(true, k === 'Escape' ? HOME : 'map', 'direct');
+      if (k === 'Escape') openHome();
+      else setOpen(true, 'map', 'direct');
     }
     return;
   }
@@ -1551,6 +1579,7 @@ function onKey(e) {
   const t = e.target instanceof Element ? e.target : null;
   // text fields (the searches) have their own keys, Escape included
   if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['range', 'checkbox'].includes(t.type)))) return;
+  if (kort) { onKeyKort(e, k, t); return; }
   // de kaartvensters (de uitleg, de reispopup) en de plekkaart hebben het toetsenpatroon van alle kaartpopups (mapview.js kaartToets, 21-11)
   if (tab === 'map' && kaartToets(e)) return;
   const dir = ARROWS[k];
@@ -1563,7 +1592,14 @@ function onKey(e) {
   }
   const inRail = !!(t && t.closest && t.closest('.pm-rail'));
   if (k === '/' && !e.repeat) { consume(e); openFind(); return; }
-  if (k === 'Escape' || k === 'Backspace') {
+  // Y op de controller zoekt (A kiest); op het toetsenbord blijft de spatie de knop indrukken
+  if (k === ' ' && e.__gde === 'pad' && !(t && t.type === 'checkbox') && !visibleQuestion()) { consume(e); openFind(); return; }
+  if (k === 'Escape' && !(e.__gde === 'pad' && !padStartDown())) {
+    // Esc en Start sluiten altijd naar het spel; een open vraag of het zoekvenster gaat eerst weg
+    consume(e);
+    if (visibleQuestion()) goBack();
+    else setOpen(false);
+  } else if (k === 'Escape' || k === 'Backspace') {
     consume(e);
     goBack();
   } else if (lower === 'm' && !prestart) {
@@ -1573,19 +1609,15 @@ function onKey(e) {
   } else if (lower === 'q' || lower === 'e' || k === '[' || k === ']') {
     consume(e);
     if (e.repeat) return;
+    // Q/E (LB/RB): de tabs bovenin; [ ] (LT/RT): de onderdelen links
     const dir = lower === 'q' || k === '[' ? -1 : 1;
-    // Q/E and [ ] do what the footer says (DESIGN_SYSTEM.md, "Menus"): the visible tab
-    // row first, the innermost one on a screen with a second row (Spel > Samen spelen),
-    // then the section's own tabs, then the previous or next section (#601).
-    if (tab === 'spullen' && cycleSpullenDelen(dir)) return;
-    if (SUBTABS[tab] && cycleVisibleTabs(dir)) return;
-    if (cycleOwnTabs(dir)) return;
-    cycleSection(dir);
+    if (lower === 'q' || lower === 'e') goTab(step(visibleTabs(), place.tab, dir), false);
+    else cyclePart(dir);
   } else if (k === 'Tab') {
     consume(e);
     // controller (#985): L3 (Tab) gaat op de kaart naar de knoppen op de kaart zelf (zoeken, lagen, zoom, de kaartkaart) en weer terug
     if (tab === 'map' && !inRail && e.__gde === 'pad') toggleMapControls(root, t);
-    else if (tab === 'map' && !inRail) cycleSection(e.shiftKey ? -1 : 1);
+    else if (tab === 'map' && !inRail) goTab(step(visibleTabs(), place.tab, e.shiftKey ? -1 : 1), false);
     else tabFocus(e.shiftKey ? -1 : 1);
   } else if (tab === 'loopbaan' && lower === 't' && !e.repeat && loopbaanWissel(activePanel())) {
     consume(e);
@@ -1681,9 +1713,9 @@ const findOpen = () => !!(root && root.querySelector('[data-find]:not([hidden])'
 
 function bouwFindRegels() {
   const regels = [];
-  const plekVan = (id) => { const g = RAIL_GROUPS.find(([, , m]) => m.includes(CHILD[id] || id)); return g ? g[1] : ''; };
+  const plekVan = (id) => tabLabel(CHILD[id] || id);
   if (!prestart) {
-    regels.push(maakRegel({ id: 'a-resume', soort: 'actie', label: 'Doorgaan', plek: 'Terug naar het spel', zoek: 'verder spelen sluiten', ic: 'resume', act: 'resume' }));
+    regels.push(maakRegel({ id: 'a-resume', soort: 'actie', label: 'Verder spelen', plek: 'Terug naar het spel', zoek: 'doorgaan sluiten', ic: 'resume', act: 'resume' }));
     regels.push(maakRegel({ id: 'a-save', soort: 'actie', label: 'Spel opslaan', plek: 'Bewaart je voortgang', zoek: 'bewaren', ic: 'save', act: 'save' }));
     regels.push(maakRegel({ id: 'a-saveslijst', soort: 'actie', label: 'Savegames', plek: 'Laden: automatisch en eigen', zoek: 'laden autosave savegame naam snelle', ic: 'load', act: 'saves-lijst' }));
     regels.push(maakRegel({ id: 'a-saves', soort: 'actie', label: 'Opgeslagen spellen', plek: 'Laden of verwijderen', zoek: 'kiezen hernoemen exporteren savegame', ic: 'load', act: 'saves' }));
@@ -1691,6 +1723,7 @@ function bouwFindRegels() {
   if (!prestart && sectionVisible('boerderij')) regels.push(maakRegel({ id: 'a-farm', soort: 'actie', label: 'Naar mijn boerderij', plek: 'Je akker en gewassen', zoek: 'akker perceel gewas landbouw', ic: 'boerderij', act: 'farm' }));
   if (DESKTOP) regels.push(maakRegel({ id: 'a-exit', soort: 'actie', label: 'Afsluiten', plek: 'Slaat je voortgang op', zoek: 'stoppen sluiten spel verlaten', ic: 'exit', act: 'exit' }));
   for (const id of sectionIds()) {
+    if (id === 'spelen') continue;
     const [, label, hint] = sectionOf(id);
     regels.push(maakRegel({ id: 's-' + id, soort: 'scherm', label, plek: plekVan(id), zoek: hint, ic: id, sec: id }));
   }
@@ -1851,7 +1884,7 @@ function goBack() {
   if (CHILD[tab] && origin === 'home') {
     const from = tab;
     showTab(CHILD[from]);
-    focusEl(root.querySelector(`[data-panel="${CHILD[from]}"] [data-goto="${from}"], [data-panel="${CHILD[from]}"] [data-goto-sub^="${from}:"]`) || root.querySelector(`.pm-game [data-goto="${CHILD[from]}"]`));
+    focusEl(root.querySelector(`[data-panel="${CHILD[from]}"] [data-goto="${from}"], [data-panel="${CHILD[from]}"] [data-goto-sub^="${from}:"]`) || sideButton());
     return;
   }
   if (!prestart && origin === 'home') {
@@ -1879,16 +1912,156 @@ function menuNiveau() {
   const blad = root && root.querySelector('.pm-sheet');
   return focusNiveau({ inSidebar: !!(a && rail && rail.contains(a)), inScherm: !!(a && blad && blad.contains(a)) });
 }
+// het onderdeel links (of de tab bovenin als er geen lijst is)
+function sideButton() {
+  const p = root.querySelector('.pm-zij [aria-current="page"]:not([hidden])');
+  return p || root.querySelector('[data-tabblad][aria-selected="true"]');
+}
 function naarSidebar() {
-  const rail = root.querySelector('.pm-game');
-  const nu = rail.querySelector(`[data-goto="${CHILD[tab] || tab}"]`) || rail.querySelector('[aria-current="true"]');
-  focusEl(nu || visibleFocusables(rail)[0]);
+  focusEl(sideButton() || visibleFocusables(root.querySelector('.pm-game'))[0]);
 }
 
-function cycleSection(dir) {
-  const ids = sectionIds().filter((id) => !CHILD[id]);
-  const i = Math.max(0, ids.indexOf(CHILD[tab] || tab));
-  enterSection(ids[(i + dir + ids.length) % ids.length]);
+const sessionDeps = {
+  stopTrain: (w) => { import('./traindrive.js').then((m) => m.quitTrainDrive(w, true)).catch((e) => devWarn('pausemenu', e)); },
+  stopHeli: () => { import('./helirun.js').then((m) => m.abortHeliRun()).catch((e) => devWarn('pausemenu', e)); },
+  stopPadel: (w) => { import('./padel.js').then((m) => m.quitPadel(w)).catch((e) => devWarn('pausemenu', e)); },
+  stopActivity: (w) => quitRunningActivities(w),
+};
+const sessionNow = () => (world && !prestart ? activeSession(world, sessionDeps) : null);
+// Start op de controller stuurt dezelfde Esc als B; alleen Start sluit meteen
+function padStartDown() {
+  try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].some((p) => p && p.buttons[9] && p.buttons[9].pressed); } catch (e) { return false; }
+}
+
+// Wat van jou is, voor de lijst onder Bedrijven. Een bron die nog niet klaar is telt als niet.
+function ownedNow() {
+  const uit = {};
+  const vraag = (k, fn) => { try { uit[k] = !!fn(); } catch (e) { uit[k] = false; } };
+  vraag('boerderij', () => boerderijBegonnen(getBoerderij()) || Object.keys(getBezit().parcels || {}).length > 0);
+  vraag('winkels', () => getBezit().buildings.size > 0);
+  vraag('snack', () => Object.keys(getBezit().mobile || {}).length > 0);
+  vraag('woningen', () => { const m = getMarkt(); return Object.keys((m && m.koop) || {}).length + Object.keys((m && m.huur) || {}).length > 0; });
+  vraag('club', () => clubSharesOf(getCareer()).length > 0);
+  return uit;
+}
+function partsOf(tabId) {
+  const list = visibleParts(tabId, { sections: sectionIds(), subShown: subVisible, owned: ownedNow(), coop: echteSessieNu() });
+  if (tabId === place.tab && !list.some((p) => p.id === place.part)) { const hier = partOf(tabId, place.part); if (hier) list.push(hier); } // waar je nu bent staat er altijd
+  return list;
+}
+// de knop Samen spelen van het startscherm: voor het spel begint is Samen een ingang daarheen
+const startSamen = () => document.querySelector('[data-act="samen"]');
+const visibleTabs = () => TABS.map(([id]) => id).filter((id) => (prestart ? id === 'systeem' || (id === 'samen' && !!startSamen()) : partsOf(id).length > 0));
+
+function syncPlace() {
+  if (!tab) return;
+  const sub = pref.sub[tab] || null;
+  if (held && !(held.section === tab && (!held.sub || held.sub === sub))) held = null;
+  const deel = (root.querySelector('[data-spul-deel][aria-pressed="true"]') || { dataset: {} }).dataset.spulDeel;
+  place = held ? { tab: held.tab, part: held.part } : locate(tab, sub, { deel });
+  lastPart[place.tab] = place.part;
+  syncShell(root, { tabs: visibleTabs(), tab: place.tab, part: place.part, parts: prestart ? partsOf(place.tab).filter((p) => sectionIds().includes(p.section)) : partsOf(place.tab) });
+  syncAlbum(root, place.part, tab, sub);
+  syncFooter();
+}
+
+// Een tab: terug op het onderdeel waar je daar was, anders het eerste. mouse: de focus blijft op de knop.
+function goTab(tabId, mouse) {
+  if (!tabId) return;
+  if (prestart && tabId === 'samen') { const b = startSamen(); setOpen(false); if (b) b.click(); return; }
+  const list = partsOf(tabId);
+  const p = list.find((x) => x.id === lastPart[tabId]) || list[0];
+  if (p) goPart(tabId, p, mouse);
+}
+function cyclePart(dir) {
+  const list = partsOf(place.tab);
+  if (list.length < 2) return;
+  const id = step(list.map((p) => p.id), place.part, dir);
+  goPart(place.tab, list.find((p) => p.id === id), false);
+}
+function goPart(tabId, p, mouse) {
+  if (!p) return;
+  const vorige = document.activeElement;
+  if (p.sub) pref.sub[p.section] = p.sub;
+  if (p.deel) zetSpullenDeel(p.deel);
+  held = { tab: tabId, part: p.id, section: p.section, sub: p.sub };
+  enterSection(p.section);
+  // #1547 en ADR 0096: met de muis blijft de focus waar hij was; met toetsen of controller gaat hij het scherm in
+  if (mouse && vorige && vorige.isConnected && vorige.getClientRects().length && root.contains(vorige)) vorige.focus({ preventScroll: true });
+  else if (!root.contains(document.activeElement)) naarSidebar();
+}
+function openAlbum(section, sub) {
+  if (sub) pref.sub[section] = sub;
+  held = { tab: 'spelen', part: 'album', section, sub: sub || null };
+  const vorige = document.activeElement;
+  enterSection(section);
+  if (vorige && vorige.isConnected) vorige.focus({ preventScroll: true });
+}
+
+// --- het kleine pauzeblad (pausesheet.js) ----------------------------------------------------------------------------
+function openHome() {
+  setOpen(true, sessionNow() ? 'kort' : HOME);
+}
+function sheetControls(group) {
+  const rows = (CONTROL_GROUPS.find(([id]) => id === group) || CONTROL_GROUPS[0])[2].slice(0, 8);
+  return rows.map(([keys, desc]) => `<div class="pm-kort__rij"><span>${esc(desc)}</span><span class="pm-ckeys">${keys.map(altKeys).join('<span class="pm-k-sep">/</span>')}</span></div>`).join('');
+}
+function renderSheet(showControls = false) {
+  const el = root.querySelector('[data-kort-blad]');
+  const s = kort.session;
+  el.innerHTML = sheetHtml(s, { icon: (n) => icon(n), coop: isEchteSessie(world), controls: sheetControls(s.controls), showControls });
+}
+function showSheet(session) {
+  kort = { session };
+  root.classList.add('pm-kort-open');
+  root.querySelector('[data-kort-blad]').hidden = false;
+  renderSheet();
+  rememberRecent(session.extra.section);
+  focusEl(root.querySelector('[data-kort="verder"]'));
+}
+function hideSheet() {
+  if (hold) hold.stop();
+  kort = null;
+  root.classList.remove('pm-kort-open');
+  const el = root.querySelector('[data-kort-blad]');
+  if (el) { el.hidden = true; el.innerHTML = ''; }
+}
+function stopSession() {
+  const s = sessionNow();
+  if (s && s.canStop) s.stop();
+  setOpen(false);
+}
+function sheetAction(a, e) {
+  if (a === 'verder') setOpen(false);
+  else if (a === 'heel') { hideSheet(); showTab(HOME, 'direct'); focusFirst(); }
+  else if (a === 'extra') { const { section, sub } = kort.session.extra; hideSheet(); if (sub) pref.sub[section] = sub; showTab(section, 'home'); focusSheet(); }
+  else if (a === 'besturing') {
+    const paneel = root.querySelector('[data-kort-toetsen]');
+    paneel.hidden = !paneel.hidden;
+    e.target.closest('[data-kort]').setAttribute('aria-expanded', String(!paneel.hidden));
+  }
+}
+function onKeyKort(e, k, t) {
+  if (k === 'Escape' || k === 'Backspace') { consume(e); setOpen(false); return; }
+  if (lowerIs(k, 'm')) { consume(e); hideSheet(); showTab('map', 'direct'); return; }
+  const dir = ARROWS[k];
+  const list = visibleFocusables(root.querySelector('[data-kort-blad]'));
+  if (dir || k === 'Tab') {
+    consume(e);
+    const i = list.indexOf(document.activeElement), d = dir === 'up' || dir === 'left' || (k === 'Tab' && e.shiftKey) ? -1 : 1;
+    focusEl(list[i < 0 ? 0 : (i + d + list.length) % list.length]);
+  } else if (k === 'Enter' || k === ' ') {
+    if (!t || !root.contains(t)) return;
+    consume(e);
+    if (e.repeat) return;
+    if (t.dataset.kort === 'stop') hold.start(t); else t.click();
+  }
+}
+const lowerIs = (k, c) => k.length === 1 && k.toLowerCase() === c;
+function rememberRecent(section) {
+  if (!section || section === 'map' || pref.recent[0] === section) return;
+  pref.recent = [section, ...pref.recent.filter((x) => x !== section)].slice(0, 3);
+  savePref();
 }
 
 // Opens a section from inside the menu (rail, Q/E, M, a card) and puts the
@@ -1910,45 +2083,6 @@ function visibleFocusables(scope) {
 // Q/E and [ ] switch the visible tab row of the section; Spel > Samen spelen has a
 // second row (Samen spelen, Spelers) inside the tab, and that innermost row wins
 // (#601). One rule, so the key always changes the row the footer points at.
-function cycleVisibleTabs(dir) {
-  const panel = activePanel();
-  if (!panel) return false;
-  const lists = [...panel.querySelectorAll('[role="tablist"]')].filter((l) => l.getClientRects().length && !l.closest('[hidden]'));
-  const list = lists[lists.length - 1];
-  if (!list) return false;
-  const tabs = [...list.querySelectorAll('[role="tab"]')].filter((t) => t.getClientRects().length && !t.disabled);
-  if (tabs.length < 2) return false;
-  const i = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
-  const next = tabs[(i + dir + tabs.length) % tabs.length];
-  next.click();
-  // the sliders of Spel and Instellingen show the values of the tab that is now open
-  if (tab === 'settings' || tab === 'spel') syncControls();
-  const again = activePanel().querySelector(`[data-of="${next.dataset.of}"][data-subtab="${next.dataset.subtab}"]`);
-  focusEl(again || next);
-  return true;
-}
-
-// Spullen: Q en E wisselen tussen de groepen (Alles, Uitrusting, Thuis, Verzamelingen), zoals de footer zegt
-function cycleSpullenDelen(dir) {
-  const chips = [...root.querySelectorAll('[data-panel="spullen"] [data-spul-deel]')];
-  if (!chips.length) return false;
-  const i = Math.max(0, chips.findIndex((c) => c.getAttribute('aria-pressed') === 'true'));
-  chips[(i + dir + chips.length) % chips.length].click();
-  return true;
-}
-
-function cycleOwnTabs(dir) {
-  const p = activePanel();
-  const tabs = p ? [...p.querySelectorAll('[role="tab"]')].filter((t) => t.getClientRects().length) : [];
-  if (tabs.length < 2) return false;
-  const i = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
-  const next = tabs[(i + dir + tabs.length) % tabs.length];
-  next.click();
-  const again = p.querySelector(`[role="tab"][${Object.keys(next.dataset).map((k) => 'data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + '="' + next.dataset[k] + '"').join('][')}]`);
-  if (again) again.focus({ preventScroll: true });
-  return true;
-}
-
 // --- Besturing: rebinding keys and buttons (controls.js) ------------------------
 let rebinding = null;
 let bindMsg = '';
@@ -2176,13 +2310,13 @@ function focusSheet() {
   };
   if (prev && prev.isConnected && panel.contains(prev) && prev.getClientRects().length && !prev.closest('[hidden]')) return zet(prev);
   const list = visibleFocusables(panel).filter((el) => !(el.tagName === 'INPUT' && el.type === 'search'));
-  zet(panel.querySelector('[role="tab"][aria-selected="true"]') || list[0] || root.querySelector(`.pm-game [data-goto="${tab}"]`));
+  zet(panel.querySelector('[role="tab"][aria-selected="true"]:not([data-subtab="overzicht"])') || panel.querySelector('.pm-nu-acties button') || list[0] || sideButton());
 }
 
 // Tab/Shift+Tab stay inside the menu, and inside a question that is open (#915).
 function tabFocus(dir) {
   const vraag = visibleQuestion();
-  const scopes = vraag ? [vraag] : [root.querySelector('.pm-game'), root.querySelector('.pm-sheet-head'), activePanel()];
+  const scopes = vraag ? [vraag] : [root.querySelector('.pm-game'), root.querySelector('.pm-sheet-head'), root.querySelector('.pm-album'), activePanel()];
   const list = scopes.flatMap((s) => visibleFocusables(s));
   if (!list.length) return;
   const i = list.indexOf(document.activeElement);
@@ -2262,9 +2396,10 @@ function moveFocus(dir) {
   const rail = root.querySelector('.pm-game');
   const panel = activePanel();
   const head = root.querySelector('.pm-sheet-head');
+  const album = root.querySelector('.pm-album');
   const cur = root.contains(document.activeElement) ? document.activeElement : null;
   const inRail = !!(cur && rail.contains(cur));
-  const sheetList = panel && tab !== 'map' ? [...visibleFocusables(head), ...visibleFocusables(panel)] : [];
+  const sheetList = panel && tab !== 'map' ? [...visibleFocusables(head), ...visibleFocusables(album), ...visibleFocusables(panel)] : [];
   const railList = visibleFocusables(rail);
   const vert = dir === 'up' || dir === 'down';
   if (!cur) { focusEl(sheetList[0] || railList[0]); return; }
@@ -2305,9 +2440,12 @@ function moveFocus(dir) {
   }
   if (!best && !vert) {
     // een blad zonder eigen rij in de rail (Over, Streken, Visboek) heeft geen aria-current: dan naar de bovenste railknop, anders kwam de D-pad er nooit weg
-    if (dir === 'left' && !inRail) best = rail.querySelector('[aria-current="true"]') || railList[0];
+    if (dir === 'left' && !inRail) best = sideButton() || railList[0];
     if (dir === 'right' && inRail && tab !== 'map') { focusSheet(); return; }
   }
+  // vanaf de tabs omlaag zonder lijst links, of vanaf de bovenkant van het blad omhoog
+  if (!best && dir === 'down' && inRail && root.classList.contains('pm-zonder-zij') && tab !== 'map') { focusSheet(); return; }
+  if (!best && dir === 'up' && !inRail && panel && scrollerOf(cur, panel).scrollTop <= 0) { const t = root.querySelector('[data-tabblad][aria-selected="true"]'); if (t) best = t; }
   if (!best && vert) {
     if (inRail) best = dir === 'down' ? railList[0] : railList[railList.length - 1];
     else if (panel) { const sc = scrollerOf(cur, panel); sc.scrollBy({ top: (dir === 'down' ? 1 : -1) * panel.clientHeight * 0.4, behavior: 'smooth' }); return; }
@@ -2361,6 +2499,7 @@ const formatSpeel = (sec) => { const m = Math.floor((Number(sec) || 0) / 60); re
 function runAction(a) {
   const confirmEl = root.querySelector('[data-restart-confirm]');
   if (a === 'resume') setOpen(false);
+  else if (a === 'open-kort') { const s = sessionNow(); if (s) showSheet(s); }
   else if (a === 'skip-scene') { setOpen(false); skipCinematic(); } // #1530
   else if (a === 'save') {
     if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om op te slaan; je poepscore gaat mee in je savegame.'); return; }
@@ -2731,6 +2870,8 @@ function runAction(a) {
 }
 
 function status(text) {
+  const nuEl = root && root.querySelector('[data-nu-status]');
+  if (nuEl) nuEl.textContent = text;
   root.querySelector('[data-game-status]').textContent = text;
   // vanaf een ander scherm (Overzicht, het zoekvenster) staat de statusregel niet in beeld: dan als melding
   if (text && !(tab === 'spel' && pref.sub.spel === 'acties')) menuMelding(text);
@@ -3038,31 +3179,44 @@ function stopInfo() {
   return { title: (w.mission && w.mission.label) || 'de missie' };
 }
 
-// Spel (ontwerp Spel-UI 24-11): de kopband met je geld, je gezondheid en je zoekniveau, boven de tabs; hij blijft bij elk tabblad van Spel staan.
-const SPEL_TITEL = { overzicht: 'Overzicht', samen: 'Samen spelen', spelers: 'Spelers', uitnodigen: 'Uitnodigen', sessie: 'Sessie', acties: 'Opslaan en stoppen' };
-function renderSpelKop() {
-  const el = root && root.querySelector('[data-spel-kop]');
-  if (!el || !world) return;
-  const k = kopStatus({ money: world.money, health: world.health, wanted: world.wanted });
-  const sub = pref.sub.spel || 'overzicht';
-  let deel = '';
-  try { const sv = getStoryView(); deel = sv && !sv.end ? partName(sv.part) : ''; } catch (e) { deel = ''; }
-  const blok = (l, w, mod = '') => `<div class="ds-z-status ds-z-status--blok${mod ? ' ds-z-status--' + mod : ''}"><span class="ds-z-status__l">${l}</span><span class="ds-z-status__w">${w}</span></div>`;
-  const ic = (n) => icoon(n, { cls: 'sp-ic' });
-  el.innerHTML = `<header class="ds-z-kopband"><div><div class="ds-z-kopband__eb">Spel${sub === 'overzicht' && deel ? ' · ' + esc(deel) : ''}</div><h1 class="ds-z-kopband__titel">${SPEL_TITEL[sub] || 'Spel'}</h1></div><div class="ds-z-kopband__rechts">` +
-    blok('Geld', `${ic('geld')}${esc(k.geld)}`) +
-    blok('Gezondheid', `${ic('hart')}${k.gezond}%${k.gezondLaag ? ' <small>laag</small>' : ''}`, k.gezondLaag ? 'probleem' : '') +
-    blok('Gezocht', `${ic(k.sterren ? 'ster' : 'politie')}${esc(k.gezocht)}`, k.sterren ? 'probleem' : '') + '</div></header>';
-}
-
+// Nu: een grote foto met waar je mee bezig bent (nutab.js), uit de echte stand
 function renderOverviewPanel() {
   const el = root.querySelector(OV_SUB);
-  renderSpelKop();
-  const s = getSaveSummary();
-  const ago = s ? Math.round((Date.now() - s.savedAt) / 60000) : null;
-  let evenement = null;
-  try { const sp = todaySpecial(world); if (sp) evenement = { naam: sp.name, sub: 'Staat in de agenda' }; } catch (e) { evenement = null; }
-  try { renderOverview(el, world, helpButtons(), { play: getPlaySeconds(), stop: stopInfo(), ongelezen: phoneUnread(world), evenement, minutenOpslaan: ago }); } catch (err) { console.error('overzicht', err); }
+  if (!el || !world) return;
+  try {
+    const session = sessionNow();
+    const stop = stopInfo();
+    const sv = getStoryView();
+    todoZoekItems(world); // ververst de lijst waarnaar data-ov-verder verwijst
+    const alle = getStorySteps();
+    const cur = alle.find((s) => s.current);
+    const gast = !!(world.coopNet && !world.coopSolo && world.coopRole === 'client');
+    const vorige = alle.some((s) => s.done && !s.skipped && s.kind === 'mission');
+    const slot = currentSlot();
+    const model = nuModel({
+      session, stop, story: sv, guest: gast ? openerNaam(world.coopRoster) : '', recap: vorige, thumb: slot ? readThumb(null, slot) : '',
+      step: cur ? { title: cur.title, lead: String(cur.lead || '').replace(/^[^:]{1,20}: /, ''), key: cur.kind === 'mission' ? 'm:' + cur.mission : 'st:' + cur.id } : null,
+    });
+    const rows = [{ label: 'Verhaal', sub: cur ? cur.title : sv.title, icon: 'verhaal', attrs: 'data-goto="verhaal"' }];
+    const ongelezen = phoneUnread(world);
+    if (ongelezen) rows.push({ label: 'Berichten', sub: `${ongelezen} nieuw`, icon: 'telefoon', attrs: 'data-goto-sub="verhaal:personages"' });
+    let special = null;
+    try { special = todaySpecial(world); } catch (e) { special = null; }
+    if (special) rows.push({ label: 'Vandaag', sub: special.name, icon: 'todo', attrs: 'data-goto="todo"' });
+    for (const id of pref.recent) if (id !== 'verhaal' && sectionIds().includes(id) && rows.length < 4) rows.push({ label: sectionOf(id)[1], sub: '', icon: id, attrs: `data-goto="${id}"` });
+    const recent = pref.recent.length > 0;
+    for (const [id, l] of [['todo', 'Activiteiten'], ['loopbaan', 'Loopbanen']]) if (rows.length < 3 && sectionIds().includes(id) && !rows.some((r) => r.attrs.includes(`"${id}"`))) rows.push({ label: l, sub: '', icon: id, attrs: `data-goto="${id}"` });
+    const extras = helpButtons().filter(([a]) => a !== 'job-stop' && a !== 'unstuck').map(([a, , l]) => [a, l]);
+    const duif = !!world.pigeonMode;
+    const tiles = [
+      { label: 'Opslaan', icon: 'save', attrs: `data-action="save"${duif ? ' aria-disabled="true"' : ''}` },
+      { label: 'Thuis', icon: 'home', attrs: 'data-goto-sub="spel:thuis"' },
+      { label: 'Foto', icon: 'fotos', attrs: 'data-goto="fotos"' },
+      { label: 'Zit vast', icon: 'help', attrs: 'data-action="unstuck"' },
+    ];
+    const html = nuHtml(model, { rows, extras, tiles, rowsTitle: recent ? 'Laatst gespeeld' : 'Verder kijken', icon: (n) => icon(n) });
+    if (el._html !== html || !el.firstElementChild) { el._html = html; el.innerHTML = html; }
+  } catch (err) { console.error('overzicht', err); }
   syncControls();
 }
 
@@ -3090,16 +3244,16 @@ function rerenderTodo(keep) {
 }
 
 function syncNavBadges() {
-  const nav = root.querySelector('[data-goto="todo"]');
-  if (nav) nav.toggleAttribute('data-new', false);
   const met = anyFresh();
   const vNav = root.querySelector('[data-goto="verhaal"]');
   if (vNav) vNav.toggleAttribute('data-new', met);
   const unreadN = world ? phoneUnread(world) : 0;
   const unread = unreadN > 0;
+  const spelenTab = root.querySelector('[data-tabblad="spelen"]');
+  if (spelenTab) spelenTab.toggleAttribute('data-new', met || unread || unseenAchievementCount() > 0);
   const vPeople = root.querySelector('[data-of="verhaal"][data-subtab="personages"]');
   if (vPeople) vPeople.toggleAttribute('data-new', met || unread);
-  const setN = (id, text, label) => { const n = root.querySelector(`[data-n="${id}"]`); if (n) { if (id === 'spel' && text) n.innerHTML = `${icon('spelers', 'pm-ic n-ic')}${text}`; else n.textContent = text; // het aantal spelers met een poppetje (#435)
+  const setN = (id, text, label) => { const n = root.querySelector(`[data-n="${id}"]`); if (n) { if (id === 'samen-tab' && text) n.innerHTML = `${icon('spelers', 'pm-ic n-ic')}${text}`; else n.textContent = text; // het aantal spelers met een poppetje (#435)
          if (label) n.setAttribute('aria-label', label); else n.removeAttribute('aria-label'); } };
   // unseen achievements: a quiet dot on the rail, never a HUD notice (#168)
   const aNav = root.querySelector('[data-goto="prestaties"]');
@@ -3107,12 +3261,11 @@ function syncNavBadges() {
   // samen spelen is geen rijknop meer: de rail toont bij Spel hoeveel spelers er zijn
   // een sessie van één (#554) is geen samen-sessie: dan blijft de teller leeg, net als zonder sessie
   const coopN = isEchteSessie(world) && world.coopSpelers ? world.coopSpelers.length : 0;
-  setN('spel', coopN ? String(coopN) : '', coopN ? `${coopN} spelers` : '');
+  setN('samen-tab', coopN ? String(coopN) : '', coopN ? `${coopN} spelers` : '');
   // het tabblad Spelers onder Samen spelen zegt hetzelfde als de rail: een poppetje en het aantal spelers (#435)
   const tabN = root.querySelector('[data-panel="spel"] [data-count="spelers"]');
   if (tabN) tabN.innerHTML = coopN ? `${icon('spelers', 'pm-ic n-ic')}${coopN}` : '';
   // geen badge op Activiteiten: 'nieuw' hoort bij Verhaal (personages), niet bij de activiteiten (#435)
-  setN('todo', '');
   // 21-11 (beeldronde): geen getal in de rail; het bolletje (data-new) zegt "nieuw", het aantal ongelezen staat in de hero van Verhaal en voor schermlezers in het label
   setN('verhaal', '', unread ? `${unreadN} ongelezen` : '');
   if (vNav && unread) vNav.toggleAttribute('data-new', true);
@@ -3139,7 +3292,6 @@ function syncSpelTabs() {
 }
 function afterSpelSub() {
   const sub = pref.sub.spel;
-  renderSpelKop();
   if (sub === 'overzicht') renderOverviewPanel();
   else {
     sheetNote('');
@@ -3211,11 +3363,11 @@ function refreshInfo() {
   // De naam in de rail hangt aan het personage van het eigen lichaam; die vraag
   // stellen we aan de leesbare ingang (#500) in plaats van aan de singleton.
   const c = world.pigeonMode ? 'Duif' : hoofdspeler(world).character === 'anita' ? 'Tessa' : 'Tammo';
-  // the rail's time line: only the clock, no date (#1396)
+  // de stand rechtsboven: leven, geld en de klok (zonder datum, #1396)
   const klok = getClockText(world);
   const runs = !prestart && worldRunsBehindMenu(world);
-  const html = prestart ? '' : (klok ? `<b class="pm-q-tijd">${esc(klok)}</b>` : '') + (runs ? '<span class="pm-q-loopt">De wereld loopt door</span>' : '');
-  for (const el of root.querySelectorAll('[data-info="when"]')) if (el.innerHTML !== html) el.innerHTML = html;
+  syncStand(root, (n) => icon(n), prestart ? { health: 100, money: 0 } : { health: world.health, money: world.money, clock: klok || '', runs: runs ? 'De wereld loopt door' : '' });
+  root.querySelector('[data-stand]').hidden = !!prestart;
   const title = root.querySelector('#pm-title');
   if (title) title.textContent = menuTitle(prestart, runs);
   root.dataset.who = c;
@@ -3250,8 +3402,10 @@ function syncFooter() {
   const back = tab === 'map' ? (prestart ? 'terug naar het hoofdmenu' : origin !== 'home' ? 'doorgaan' : 'terug')
     : terugLabel({ niveau: root.dataset.niveau, prestart, direct: !prestart && origin !== 'home' }); // #1547: het B-label volgt het niveau
   let hints = HINTS[atHome() ? 'overzicht' : tab] || HINTS.overzicht;
-  // Spel > Samen spelen has a second tab row: name the outcome of Q/E there (#601)
   if (prestart) hints = hints.map(([k, l, a]) => [k, l, a === 'resume' ? 'back' : a]);
+  // Esc staat al op de knop Verder spelen; met een controller zegt de balk wat B doet
+  if (!pad) hints = hints.filter(([k]) => k[0] !== 'Esc');
+  if (!root.classList.contains('pm-zonder-zij')) { const i = hints.findIndex(([k]) => k[0] === 'Q'); hints = [...hints]; hints.splice(i < 0 ? hints.length : i, 0, [['[', ']'], 'onderdeel']); }
   root.querySelector('.pm-footer').innerHTML = hints.map((h) => hintHtml(h, pad, back)).join('');
   // een andere invoer (toetsen of controller) verandert ook het hintvoorbeeld onder Instellingen > Hints
   if (tab === 'settings') syncNowFacts();
@@ -3266,6 +3420,7 @@ function showTab(name, how) {
   if (name === 'telefoon') { pref.sub.verhaal = 'personages'; name = 'verhaal'; }
   if (name === 'missions') name = 'todo';
   if (name === 'cheats') name = 'streken';
+  if (name === 'kort') return; // het pauzeblad (setOpen)
   if (name === 'streken' && !ids.includes('streken')) { pref.sub.settings = 'spel'; name = 'settings'; } // 22-11: Cheats is uit het menu; de schakelaar staat bij Spelregels
   // #676: Veroverd is een eigen railrij; de oude plek (Verhaal > Veroverd) verwijst door.
   if (name === 'verhaal' && pref.sub.verhaal === 'veroverd') { pref.sub.verhaal = 'opdrachten'; name = 'veroverd'; }
@@ -3292,31 +3447,20 @@ function showTab(name, how) {
   setPauseMenuTabState(name);
   root.dataset.activeTab = name;
   root.dataset.coop = isEchteSessie(world) ? '1' : '0';
-  for (const b of root.querySelectorAll('.pm-game [data-goto]')) {
-    b.setAttribute('aria-current', String(b.dataset.goto === (CHILD[name] || name)));
-    b.hidden = !ids.includes(b.dataset.goto);
-  }
   // 22-11 (featurereveal.js): een tabblad van Land en bedrijf dat het verhaal nog niet opende staat er niet
   for (const tb of root.querySelectorAll('[data-subtab][data-of="boerderij"]')) tb.hidden = !subVisible('boerderij', tb.dataset.subtab);
-  // de rij 'Naar mijn boerderij' in het Spel-overzicht hoort bij dezelfde regel: zolang Land en bedrijf verborgen is, doet hij niets en verklapt hij de naam
+  // de rij 'Naar mijn boerderij' hoort bij dezelfde regel: zolang Land en bedrijf verborgen is, doet hij niets en verklapt hij de naam
   for (const bb of root.querySelectorAll('.pm-row [data-goto="boerderij"]')) { const rij = bb.closest('.pm-row'); if (rij) rij.hidden = !sectionVisible('boerderij'); }
-  // het item heet Land en bedrijf (de kop van het scherm); zonder begonnen akker heet het "Begin je boerderij" (21-11, review 22-11)
-  const bdLabel = root.querySelector('.pm-game [data-goto="boerderij"] .ra-t');
-  if (bdLabel) { let begonnen = true; try { begonnen = boerderijBegonnen(getBoerderij()); } catch (e) { /* boerderij niet klaar */ } bdLabel.textContent = begonnen ? 'Land en bedrijf' : 'Begin je boerderij'; }
-  // #911: de kop van een groep telt wat er in de rail staat; een lege groep (het hoofdmenu
-  // toont alleen Spel, Instellingen en Besturing) verdwijnt met zijn kop.
-  for (const g of root.querySelectorAll('.pm-rail-group')) {
-    const shown = [...g.querySelectorAll('[data-goto]')].filter((b) => !b.hidden).length;
-    g.hidden = shown === 0;
-    g.classList.toggle('pm-rail-solo', shown === 1); // een groep van één onderdeel heeft geen kop: die herhaalde alleen de naam (#911, Spel-UI 24-11)
-  }
+  // zonder begonnen akker heet het onderdeel "Begin je boerderij" (21-11, review 22-11)
+  const bdLabel = root.querySelector('[data-part="bedrijven:boerderij"] .ra-t');
+  if (bdLabel) { let begonnen = true; try { begonnen = boerderijBegonnen(getBoerderij()); } catch (e) { /* boerderij niet klaar */ } bdLabel.textContent = begonnen ? 'Boerderij' : 'Begin je boerderij'; }
   for (const p of root.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== name;
   if (world) setMapActive(world, open && name === 'map');
   if (name !== 'garage') disposeGarageViewer();
   if (name !== 'boerderij') ruimBoerderijPlaatjes();
   if (name !== 'verhaal') disposeVerhaalViewer();
   if (name !== 'spullen') disposeSpullenViewer();
-  syncFooter();
+  syncPlace();
   root.querySelector('#pm-title').textContent = menuTitle(prestart, worldRunsBehindMenu(world));
   syncNavBadges();
   const [, label] = sectionOf(name) || sectionOf('spel');
@@ -3349,7 +3493,8 @@ function showTab(name, how) {
     if (r >= 0.01) sheet.querySelector('.pm-sheet-eb').textContent = `${Math.round(r * 100)}% van Grunn verkend`;
   } else sheet.querySelector('.pm-sheet-eb').hidden = true;
   if (name === 'todo') renderTodoPanel();
-  if (name === 'spullen') renderSpullenPanel();
+  if (name === 'spullen') { renderSpullenPanel(); syncPlace(); }
+  if (name === 'spelen') renderSpelen(root.querySelector('[data-panel="spelen"] .pm-inner'), pref.sub.spelen || 'alles', spelenApi);
   if (name === 'garage') { renderGaragePanel(garageEl(), world); syncSheetSub(); }
   if (name === 'verhaal') { showSubtab('verhaal', pref.sub.verhaal || 'opdrachten'); renderVerhaalPanel(); }
   if (name === 'streken') { if (prev !== 'streken') resetCheatsPanel(); renderCheats(); }
@@ -3369,6 +3514,7 @@ function showTab(name, how) {
   if (prev === 'controls' && name !== 'controls') cancelRebind();
   if (name === 'spel') { showSubtab('spel', pref.sub.spel || subsOf('spel')[0][0]); syncControls(); syncSaveButtons(); afterSpelSub(); }
   if (name === 'spel') syncSpelTabs();
+  syncPlace();
   if (name === 'settings') { showSubtab('settings', pref.sub.settings || 'video'); syncControls(); syncDesktopControls(); mountOnlineInstelling(root.querySelector('[data-online-instelling]'), { world }); }
   if (name === 'over') renderOverPanel(root.querySelector('[data-panel="over"] .pm-inner'));
   // Elke opening van een onderdeel begint bovenaan: het blad zelf (dat bij een lange inhoud
@@ -3393,12 +3539,15 @@ function resetScrolls() {
 // Opens the menu on a section ('overzicht' by default); with { prestart: true }
 // only Instellingen and Besturing (start screen). openPauseMenu('todo', { select })
 // opens Te doen on one item.
-export function openPauseMenu(name = HOME, opts = {}) {
+export function openPauseMenu(name, opts = {}) {
+  // zonder naam (muisvangst weg, controller weg): als tijdens een dienst of wedstrijd eerst het pauzeblad
+  if (name === undefined) { if (!opts.prestart) { openHome(); return; } name = HOME; }
   if (opts.prestart) prestart = { onClose: opts.onClose || null };
   if (name === 'overzicht') { pref.sub.spel = 'overzicht'; name = 'spel'; }
   if (name === 'cheats') name = 'streken';
   if (name === 'samen' || name === 'samenspelen' || name === 'spelers') { pref.sub.spel = echteSessieNu() ? 'spelers' : 'samen'; name = 'spel'; }
-  if (opts.sub && SUBTABS[name]) pref.sub[name] = opts.sub;
+  if (opts.sub && (SUBTABS[name] || name === 'spelen')) pref.sub[name] = opts.sub;
+  held = null;
   if (opts.select) selectTodo(opts.select);
   // de telefoon opent Activiteiten met de Dichtbij-filter (#607): één lijst, geen eigen weergave
   if (opts.view) setTodoFilter(opts.view === 'dichtbij');
@@ -3412,6 +3561,11 @@ export function closePauseMenu() {
 }
 setPauseMenuControls({ openPauseMenu, closePauseMenu });
 setPauseMenuSubGetter(() => pref.sub.verhaal); // #1460: de telefoon in de hand is alleen Verhaal › Personages
+
+function focusFirst() {
+  if (atHome()) { const b = root.querySelector(`${OV_SUB} .pm-nu-acties button`) || root.querySelector('[data-action="resume"]'); if (b) b.focus({ preventScroll: true }); }
+  else focusSheet();
+}
 
 function setOpen(value, name = HOME, how = 'direct') {
   if (!root) return;
@@ -3432,6 +3586,8 @@ function setOpen(value, name = HOME, how = 'direct') {
     for (const box of root.querySelectorAll('[data-exit-confirm], [data-quit-confirm]')) box.hidden = true;
     syncQuestionLayers();
     origin = 'home';
+    hideSheet();
+    held = null;
   }
   open = value;
   delete root.dataset.niveau; // #1547: een nieuwe opening begint zonder niveau; de eerste focus zet het
@@ -3451,9 +3607,14 @@ function setOpen(value, name = HOME, how = 'direct') {
     infoTimer = setInterval(() => { if (open) refreshInfo(); }, 1000); // de klok loopt door in Samen spelen (#1479)
     syncRail();
     for (const b of root.querySelectorAll('[data-action="skip-scene"]')) b.hidden = !(isCinematicActive() && isCinematicSkippable()); // #1530
-    showTab(name, how);
-    if (atHome()) { const home = root.querySelector(`${OV_SUB} [data-action="resume"]`) || root.querySelector('[data-action="resume"]'); if (home) home.focus({ preventScroll: true }); }
-    else focusSheet();
+    const s = name === 'kort' ? sessionNow() : null;
+    if (s) showSheet(s);
+    else {
+      const nu = sessionNow();
+      if (nu) rememberRecent(nu.extra.section);
+      showTab(name === 'kort' ? HOME : name, how);
+      focusFirst();
+    }
   } else {
     noteMenuClosed(menuGate, typeof performance !== 'undefined' ? performance.now() : Date.now()); // #1526
     if (world) setMapActive(world, false);

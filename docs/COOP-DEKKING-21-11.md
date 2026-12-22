@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 82 systemen: 75 OK, 0 gat, 6 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 82 systemen: 75 OK, 0 gat, 6 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -97,7 +97,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Berovingen | wereld (wie het spel opende) | Iedereen wordt lokaal beroofd tegen zijn eigen geld: de host door een dief in de wereld, een gast op zijn eigen scherm met zijn portemonnee op een plek op de kaart (geen lichaam van de dief, geen geweld). | Het geld terug als je de dief of de plek op tijd bereikt; per speler. | Een gast die opener wordt (hostwissel) krijgt zijn portemonnee terug; wie wegvalt verliest niets blijvends. | nee | `muggings_test`, `muggings_gast_test`, `muggings_net_test` | OK |
 | **Spelmenu** | | | | | | | |
 | Telefoon en apps | lokaal per apparaat | De telefoon is lokaal; een gast start een opdracht niet aan de telefoon maar bij het startpunt; delen van een voertuig staat in de telefoon (coopbezit). | Geen. | Niets te herstellen. | nee | `telefoon_berichten_test`, `coopbezit_test` | OK |
-| Spullen, Te doen en spelmenu (wacht op spullen-ui-21-11) | per speler | Je eigen spullen, kast en Te doen staan in je eigen opslag; het spelersmenu is een weergave van de spelerslijst. | Geen. | Niets te herstellen; het menu leest de actuele lijst. | ja: 5 (spelersregister 5) | `spullen_test`, `zijdingen_test`, `missionsdata_zij_gebied2_test`, `todo_ui_test`, `spelmenu_test`, `lobby_test` | OK |
+| Spullen, Te doen en spelmenu (wacht op spullen-ui-21-11) | per speler | Je eigen spullen, kast en Te doen staan in je eigen opslag; het spelersmenu is een weergave van de spelerslijst. | Geen. | Niets te herstellen; het menu leest de actuele lijst. | ja: 7 (menusession 2, spelersregister 5) | `spullen_test`, `zijdingen_test`, `missionsdata_zij_gebied2_test`, `todo_ui_test`, `spelmenu_test`, `lobby_test` | OK |
 | **Verhaal** | | | | | | | |
 | Zijbogen per gebied (Waddenkust, Hogeland en Veenkoloniën) | wereld (wie het spel opende) | Een zijverhaal is een zijmissie van de wereld: de gast ziet het doel op de kaart en doet mee door erbij te zijn; de kennismakingsscènes (kan-stappen) speelt hij lokaal in zijn eigen verhaal. | Per speler via succeed(): beloning, ding en bericht in de eigen save van wie meedeed (#429); de boogvolgorde leest de verhaalvlaggen van het eigen spel. | Wat al is toegekend blijft; een later aansluitende speler begint zijn eigen boog in zijn eigen spel. Niets nieuws over het net. | nee | `sidearcs_test`, `zijdingen_test`, `regie_zijbogen_test` | OK |
 | **Spelmenu** | | | | | | | |
