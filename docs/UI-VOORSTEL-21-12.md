@@ -68,6 +68,13 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 - **Winkels:** één familie voor alle winkels: naam en geld boven, eigen plaatje en één prijs per ding, bon, één gele knop. Tuning toont elk onderdeel op de auto plus het effect. Weglopen zonder betalen zet alles terug.
 - **Bedrijf:** de boerderij houdt de vijf onderdelen van `boerderijui.js` (velden, team, machines, erf, kasboek). Percelen en Te koop staan op de kaart; woningen, bedrijven, snackwagen en club hebben elk een eigen blad.
 
+## Controller
+
+- Pijltjes en linkerstick kiezen de dichtstbijzijnde knop, recht vooruit gaat voor schuin, en vasthouden loopt door. Verdwijnt de gekozen knop, dan gaat de keuze naar de knop ernaast.
+- A kiest, B gaat een stap terug, Start sluit het hele menu, LB en RB wisselen tabblad, LT en RT onderdeel, Y zoekt. Rood is A vasthouden.
+- Kaart: rechterstick schuift, LT en RT zoomen, X zet een speld in het midden. HUD: LB is het wiel (de stick wijst aan), View de kaart, A en B stemmen.
+- Bij een vraag blijft de keuze in de vraag. Valt de controller weg, dan opent het menu; in Samen spelen loopt de wereld voor de anderen door.
+
 ## Kaart, minimap en laadschermen
 
 - Eén palet voor kaart en minimap (`ZEEF3` in `maak_kaarten.mjs`): blauw water, groen park, steenkleurige huizen, witte straten, oranje hoofdwegen. Geel is alleen route; een rood vlak is gevaar, kerken zijn donkerrood als herkenningspunt. Buiten de provincie zijn zee en land verschillend.
@@ -94,6 +101,7 @@ Stap 3 wijkt af van de huidige rail en vraagt een besluit van de eigenaar, een A
 
 - `node docs/ui-prototype-21-12/controle.mjs [uitvoermap]` tekent elke stand en meldt tekst onder 13 px, tekst buiten beeld, overloop en fouten, en telt woorden.
 - `node docs/ui-prototype-21-12/bediening.mjs [uitvoermap]` bedient het met echte toetsen en muis en bekijkt de pagina op 1200 en 360 px.
+- `node docs/ui-prototype-21-12/controller.mjs [regex | tocht]` bedient alles met een nagebootste controller: elke knop bereikbaar, keuze zichtbaar en behouden na A, B leidt eruit, plus een tocht door menu, wiel, kaart, stemmen en winkel.
 - `maak_kleding.mjs`, `maak_winkel.mjs` en `maak_kaarten.mjs <game/world>` tekenen de plaatjes opnieuw uit de modellen en de wereld van het spel. `maak_winkel.mjs` haalt three.js van dezelfde CDN als het spel.
 - `node docs/ui-prototype-21-12/maak_iconen.mjs` maakt `iconen.js` opnieuw uit `game/js/icons.js`.
 
@@ -101,7 +109,7 @@ Stap 3 wijkt af van de huidige rail en vraagt een besluit van de eigenaar, een A
 
 - In het spel is niets veranderd of getest; in Electron is dit nog niet bekeken.
 - De achtergronden zijn bestaande stilstaande beelden. Leesbaarheid over een bewegende wereld moet in het spel blijken.
-- De controllerbediening is niet met een echte controller geprobeerd.
+- De controllerbediening is alleen met een nagebootste controller getest, niet met een echte.
 - Er heeft nog geen speler mee gewerkt.
 - Poppen, auto's en spullen zijn stilstaande plaatjes; de kosten van live modellen in het menu zijn niet gemeten.
 - Buurtgrenzen op de kaart zijn benaderd, het palet staat alleen in het prototype en is niet op kleurenblindheid getest.

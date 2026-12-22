@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchChrome, tmpProfile } from '../../scripts/qa/chrome_page_harness.mjs';
+import { vrijePoort } from './standen.mjs';
 const hier = path.dirname(fileURLToPath(import.meta.url)); const uit = process.argv[2]; if (uit) fs.mkdirSync(uit, { recursive: true });
-const c = await launchChrome({ debugPort: 9700 + Math.floor(Math.random() * 90), profileDir: tmpProfile('gde-uibedien' + process.pid), url: pathToFileURL(path.join(hier, 'index.html')).href, args: ['--window-size=1400,900'] });
+const c = await launchChrome({ debugPort: await vrijePoort(), profileDir: tmpProfile('gde-uibedien' + process.pid), url: pathToFileURL(path.join(hier, 'index.html')).href, args: ['--window-size=1400,900'] });
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms)); let fout = 0;
 const ok = (v, t) => { console.log((v ? 'ok   ' : 'FOUT ') + t); if (!v) fout++; };
 const maat = (w, h, mobile = false) => c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
@@ -45,7 +46,8 @@ try {
   await c.evalJs(`PROEF.S.scherm='pauze';PROEF.S.tab='bezit';PROEF.S.sub.bezit='kleding';PROEF.S.diep='';PROEF.S.plek='outfits';PROEF.teken()`); await klik(op('vast:1')); const v1 = await S('look.tammo.outer'); await klik(op('vast:3')); ok(v1 && v1 !== await S('look.tammo.outer'), 'een standaardoutfit wisselt met een klik');
   await klik(knop('Bedrijf')); await klik(op('diep:boerderij')); await klik(op('kies:boer:erf')); ok(await c.evalJs(`document.querySelectorAll('#stage .erf').length===6`), 'boerderij toont het erf'); await toets('Escape'); ok(!(await c.evalJs('PROEF.S.diep')) && (await st()).s === 'pauze', 'Esc gaat een stap terug');
   await klik(`document.querySelector('[data-toon="pauze:kaart"]')`); ok((await st()).t === 'kaart', 'Bekijk springt naar het scherm');
-  for (const [sel, wil] of [['[data-winkel="tuning"]', 'winkel'], ['[data-laad="slapen"]', 'laden'], ['[data-diep="boerderij"]', 'pauze']]) { await klik(`document.querySelector('${sel}')`); ok((await st()).s === wil, 'knop in de uitleg opent ' + wil); await slaap(700); }
+  await slaap(900); // de pagina schuift nog zacht naar het vorige scherm
+  for (const [sel, wil] of [['[data-winkel="tuning"]', 'winkel'], ['[data-laad="slapen"]', 'laden'], ['[data-diep="boerderij"]', 'pauze']]) { await klik(`document.querySelector('${sel}')`); ok((await st()).s === wil, 'knop in de uitleg opent ' + wil); await slaap(900); }
   await slaap(700);
   for (const [w, kleur] of [[1200, 'light'], [1200, 'dark'], [360, 'light']]) {
     await maat(w, 900, w < 500); await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: kleur }] }); await slaap(300);

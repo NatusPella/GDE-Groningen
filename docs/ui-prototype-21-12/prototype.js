@@ -12,9 +12,10 @@ const S = { scherm: 'titel', vel: '', tab: 'nu', sub: {}, kies: {}, scene: 'lope
 const H = {}; // vluchtige HUD-stand: naam -> eindtijd
 const K = { // toetsen per apparaat: [toetsenbord, letterknoppen, vormknoppen]
   ok: ['↵', 'A', '✕'], terug: ['Esc', 'B', '○'], vorige: ['Q', 'LB', 'L1'], volgende: ['E', 'RB', 'R1'], subv: ['[', 'LT', 'L2'], subn: [']', 'RT', 'R2'],
-  doe: ['E', 'Y', '△'], wiel: ['Tab', '⧉', '⧉'], ja: ['J', 'A', '✕'], nee: ['N', 'B', '○'], bel: ['↑', '↑', '↑'], zoek: ['/', 'Y', '△'],
+  doe: ['E', 'Y', '△'], wiel: ['Tab', 'LB', 'L1'], pan: ['', 'R', 'R'], speld: ['', 'X', '□'], ja: ['J', 'A', '✕'], nee: ['N', 'B', '○'], bel: ['↑', '↑', '↑'], zoek: ['/', 'Y', '△'],
 };
 const cap = (k) => S.apparaat === 'touch' ? '' : `<kbd class="cap${S.apparaat !== 'toets' && K[k][1].length < 2 ? ' rond' : ''}">${K[k][{ toets: 0, xbox: 1, ps: 2 }[S.apparaat]]}</kbd>`;
+const metPad = () => S.apparaat === 'xbox' || S.apparaat === 'ps';
 const euro = (n) => '€' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 const btn = (a, inhoud, cls = '', extra = '') => `<button type="button" class="f ${cls}" data-a="${a}" ${extra}>${inhoud}</button>`;
 const tegel = (a, icon, naam, o = {}) => btn(a, ic(icon) + `<span>${naam}</span>` + (o.extra || '') + (o.dot ? `<span class="dot">${o.dot === true ? '' : o.dot}</span>` : ''), `t ${o.op ? 'op' : ''} ${o.dicht ? 'dicht' : ''} ${o.cls || ''}`, `${o.dicht ? 'aria-disabled="true"' : ''} ${o.label ? `aria-label="${o.label}"` : ''} ${o.stijl ? `style="${o.stijl}"` : ''}`);
@@ -72,7 +73,7 @@ function pauze() {
       <div class="stand"><span>${ic('hart_vol')}${hart(4)}</span><span>${ic('geld')}${euro(geld)}</span><span>${ic('tijd')}13:40</span></div></nav>
     <main class="p blad">${SUBS[S.tab] ? `<nav class="zij" aria-label="Onderdelen">${SUBS[S.tab].map(([id, i, n, d]) => btn('sub:' + id, `${ic(i)}${n}${d ? '<span class="dot"></span>' : ''}`, sub === id ? 'op' : '', sub === id ? 'aria-current="page"' : '')).join('')}</nav>` : ''}<section class="in">${inhoud}</section></main>
     <div class="voet" style="left:32px;right:32px;bottom:14px"><div class="rij" style="gap:12px">${knop('verder', 'hervat', 'Verder spelen', '', 'terug')}${btn('diep:zoeken', ic('zoek'), 'rondje', 'aria-label="Zoeken"')}</div>
-    ${hint([['ok'], 'kiezen'], ...(SUBS[S.tab] ? [[['subv', 'subn'], 'onderdeel']] : []), [['vorige', 'volgende'], 'tabblad'])}</div>`;
+    ${hint([['ok'], 'kiezen'], ...(SUBS[S.tab] ? [[['subv', 'subn'], 'onderdeel']] : S.tab === 'kaart' && metPad() ? [[['pan'], 'schuiven'], [['subv', 'subn'], 'zoom'], [['speld'], 'speld']] : []), [['vorige', 'volgende'], 'tabblad'])}</div>`;
 }
 const TREDEN = [['politie', 'Berucht'], ['oog', 'Omstreden'], ['speler', 'Gewoon'], ['handdruk', 'Gewaardeerd'], ['hart', 'Geliefd']];
 const ACTIV = [
@@ -253,14 +254,17 @@ const VRAAG = { stoppen: ['aan_uit', 'Stoppen met spelen?', 'Stoppen'], hoofdmen
 const vraagBlad = () => { const [i, t, j] = VRAAG[S.vraag]; return `<div class="vraagdoek"><div class="p vraag" role="alertdialog" aria-label="${t}">${ic(i, 76)}<h2>${t}</h2><span class="rij k">${ic('vinkje', 24)}Net opgeslagen</span><span class="rij" style="gap:16px">${knop('vraagja', i, j, 'geel nu')}${knop('vraagnee', 'terug', 'Terug')}</span></div></div>`; };
 const NU = { titel: 'nu-hoofdmenu', nu: 'nu-overzicht', activiteiten: 'nu-activiteiten', opslaan: 'nu-opslaan' };
 const oudBeeld = () => S.scherm === 'titel' ? (S.vel ? '' : NU.titel) : S.scherm === 'pauze' ? NU[subNu() || S.tab] || '' : SCENES[S.scene].nu || '';
+// de knop die je had is weg (weggehaald, dichtgeklapt): ga verder op de knop die er het dichtst bij ligt
+const naast = (a) => { let best = null, bs = 1e9; for (const el of stage.querySelectorAll('.f')) { if (el.closest('[inert]') || el.getAttribute('aria-disabled') === 'true') continue; const b = el.getBoundingClientRect(), d = b.width ? Math.hypot(a.left - b.left, a.top - b.top) : 1e9; if (d < bs) { bs = d; best = el; } } return best; };
 function teken(focus) {
   const had = focus ? '' : document.activeElement && stage.contains(document.activeElement) ? document.activeElement.dataset.a : '';
-  const m = stage.querySelector('.melding');
+  const m = stage.querySelector('.melding'), waar = had && document.activeElement.getBoundingClientRect();
   stage.innerHTML = SCHERMEN[S.scherm]() + (S.vraag ? vraagBlad() : '');
   if (m) stage.append(m);
+  if (S.vraag) for (const x of stage.children) if (!x.matches('.vraagdoek, .melding')) x.inert = true; // de rest van het scherm wacht op het antwoord
   if (S.oud && oudBeeld()) stage.insertAdjacentHTML('beforeend', `<div class="oud"><img src="img/${oudBeeld()}.jpg" alt="Het scherm zoals het nu is"><b class="p">Zoals het nu is</b></div>`); else S.oud = false;
   stage.classList.toggle('rustig', !!S.set['toegangRustig drukwerk']); stage.classList.toggle('stil', !!S.set['toegangMinder beweging']);
-  const el = (had && [...stage.querySelectorAll('.f')].find((x) => x.dataset.a === had)) || (focus && (stage.querySelector('.f.nu') || stage.querySelector('main .geel.f') || stage.querySelector('main .f, .f')));
+  const el = (had && [...stage.querySelectorAll('.f')].find((x) => x.dataset.a === had)) || (waar && naast(waar)) || (S.vraag && stage.querySelector('.vraag .nu')) || (focus && (stage.querySelector('.f.nu') || stage.querySelector('main .geel.f') || stage.querySelector('main .f, .f')));
   if (el) el.focus({ preventScroll: true });
   buiten(); UIT.na?.();
 }
@@ -279,7 +283,7 @@ const DOE = {
   samenopen() { S.sessie = true; S.scherm = 'pauze'; S.tab = 'samen'; S.vel = ''; teken(true); }, sessieuit() { S.sessie = false; teken(true); melding('Je speelt weer alleen', 'solo'); },
   voorstel(n) { melding(`Voorstel verstuurd: ${n.toLowerCase()}. De groep stemt.`, 'spelers'); }, cheat(x) { if (x > 4) return; S.set['cheat' + x] = !S.set['cheat' + x]; teken(); },
   standaard(g) { for (const k of Object.keys(S.set)) if (k.startsWith(g)) delete S.set[k]; teken(); melding('Standaard hersteld', 'herstart'); },
-  zet(g, naam, d = 1) { const r = INSTEL.find((x) => x[0] === g)[3].find((x) => x[0] === naam); const v = waarde(g, r); const n = Array.isArray(r[2]) ? (v + d + r[2].length) % r[2].length : typeof r[2] === 'boolean' ? !v : d > 0 && v >= 10 ? 0 : Math.max(0, v + d); S.set[g + naam] = n; if (r[4] === 'hud') S.stand = ['slim', 'alles', 'minimaal'][n]; teken(); },
+  zet(g, naam, d = 1) { const r = INSTEL.find((x) => x[0] === g)[3].find((x) => x[0] === naam) || [naam, '', false]; const v = waarde(g, r); const n = Array.isArray(r[2]) ? (v + d + r[2].length) % r[2].length : typeof r[2] === 'boolean' ? !v : d > 0 && v >= 10 ? 0 : Math.max(0, v + d); S.set[g + naam] = n; if (r[4] === 'hud') S.stand = ['slim', 'alles', 'minimaal'][n]; teken(); },
   wielkies(x) { const n = WIEL[x]; S.wiel = -1; teken(); if (n[1] === 'Radio') tijdelijk('radio'); else if (n[1] === 'Kaart') { S.scherm = 'pauze'; S.tab = 'kaart'; teken(true); } else melding(n[1], n[0]); },
 };
 const UIT = {}; // haken voor uitbreiding.js
@@ -295,18 +299,23 @@ function terug() {
   if (S.vanTitel) { S.vanTitel = false; return DOE.naartitel(); }
   DOE.verder();
 }
-function loop(dx, dy) { // de dichtstbijzijnde knop in die richting
-  const nu = document.activeElement; if (!stage.contains(nu) || !nu.classList.contains('f')) { stage.querySelector('.nu, .f')?.focus({ preventScroll: true }); return; }
+const bedekt = (el, b) => { const o = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!o && stage.contains(o) && !el.contains(o) && !o.contains(el); };
+function loop(dx, dy, herhaald) { // de dichtstbijzijnde knop in die richting
+  const veld = stage.querySelector('.vraag') || stage, nu = document.activeElement;
+  if (!veld.contains(nu) || !nu.classList.contains('f')) { (veld.querySelector('.f.nu') || veld.querySelector('.f'))?.focus({ preventScroll: true }); return; }
   if (S.wiel >= 0) { S.wiel = (S.wiel + (dx || dy) + WIEL.length) % WIEL.length; return teken(true); }
-  if (dx && nu.classList.contains('instel') && nu.dataset.a.startsWith('zet:')) { const [, g, n] = nu.dataset.a.split(':'); return DOE.zet(g, n, dx); }
-  const a = nu.getBoundingClientRect(); let best = null, bs = 1e9;
-  for (const el of stage.querySelectorAll('.f')) {
-    if (el === nu) continue; const b = el.getBoundingClientRect();
-    const ver = dx ? (dx > 0 ? b.left - a.right : a.left - b.right) : (dy > 0 ? b.top - a.bottom : a.top - b.bottom); if (ver < -6) continue;
-    const scheef = dx ? Math.max(0, a.top - b.bottom, b.top - a.bottom) * 3 + Math.abs((a.top + a.bottom - b.top - b.bottom) / 2) * .4 : Math.max(0, a.left - b.right, b.left - a.right) * 3 + Math.abs((a.left + a.right - b.left - b.right) / 2) * .4;
-    if (ver + scheef < bs) { bs = ver + scheef; best = el; }
+  if (dx && nu.classList.contains('instel') && nu.dataset.a.startsWith('zet:')) { const [, g, n] = nu.dataset.a.split(':'); return herhaald && nu.getAttribute('role') === 'switch' ? undefined : DOE.zet(g, n, dx); }
+  const a = nu.getBoundingClientRect(), mx = (a.left + a.right) / 2, my = (a.top + a.bottom) / 2; let best = null, bs = 1e9, ruim = null, rs = 1e9;
+  for (const el of veld.querySelectorAll('.f')) {
+    if (el === nu) continue; const b = el.getBoundingClientRect(); if (!b.width) continue;
+    const bx = (b.left + b.right) / 2, by = (b.top + b.bottom) / 2, midden = dx ? (bx - mx) * dx : (by - my) * dy; if (midden < 4) continue;
+    const ver = dx ? (dx > 0 ? b.left - a.right : a.left - b.right) : (dy > 0 ? b.top - a.bottom : a.top - b.bottom);
+    const scheef = dx ? Math.max(0, a.top - b.bottom, b.top - a.bottom) * 3 + Math.abs(my - by) * .4 : Math.max(0, a.left - b.right, b.left - a.right) * 3 + Math.abs(mx - bx) * .4;
+    const naastAs = dx ? b.bottom <= a.top || b.top >= a.bottom : b.right <= a.left || b.left >= a.right; // recht vooruit gaat voor schuin
+    const s = ver + scheef + (naastAs ? 400 : 0); if (ver >= -6 ? s >= bs : midden + scheef >= rs) continue; if (bedekt(el, b)) continue;
+    if (ver >= -6) { bs = s; best = el; } else { rs = midden + scheef; ruim = el; }
   }
-  best?.focus({ preventScroll: true });
+  (best || ruim)?.focus({ preventScroll: true });
 }
 let houd = 0;
 const startHoud = (el) => { if (houd) return; el.classList.add('houdt'); houd = setTimeout(() => { houd = 0; el.classList.remove('houdt'); doe(el.dataset.a); }, 900); };
@@ -334,17 +343,39 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') stopHoud(); });
 // Controller: zelfde plekken als PAD_MAPS.menu in controls.js
-let pad = {}; const PADK = { 1: 'Escape', 4: 'q', 5: 'e', 6: '[', 7: ']', 9: 'Escape', 8: 'Tab', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
+// Zelfde plekken als PAD_MAPS.menu in controls.js; in de HUD opent LB het wiel en View de kaart, zoals te voet in het spel.
+let pad = {}, herhaal = 0, padTijd = 0; const PADK = { 4: 'q', 5: 'e', 6: '[', 7: ']', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
+const LOOP = { 12: [0, -1], 13: [0, 1], 14: [-1, 0], 15: [1, 0] };
+function padKnop(i) {
+  const spel = S.scherm === 'spel' && S.wiel < 0, stem = spel && SCENES[S.scene].stem && !H.gestemd, kaart = S.scherm === 'pauze' && S.tab === 'kaart' && !S.diep && !S.vraag;
+  if (i === 0) { if (stem) return toets('j'); const b = document.activeElement; if (b?.hasAttribute?.('data-hold')) startHoud(b); else if (b?.dataset?.a && stage.contains(b)) b.click(); else toets('Enter'); return; }
+  if (i === 1) { if (stem) toets('n'); else if (!spel) terug(); return; }
+  if (i === 9) { if (S.scherm === 'pauze' && !S.vraag && !S.vanTitel) { S.diep = ''; DOE.verder(); } else terug(); return; }
+  if (S.vraag && !LOOP[i]) return;
+  if (i === 3) return toets(spel ? 'Enter' : '/');
+  if (S.scherm === 'spel' && i === 4) return toets('Tab');
+  if (spel && i === 8) return toets('m');
+  if (kaart && (i === 6 || i === 7)) return DOE.zoom(i === 6 ? 1 : -1);
+  if (kaart && i === 2) return UIT.speld?.();
+  if (PADK[i]) toets(PADK[i]);
+}
 function padlus() {
   let g = null; try { g = [...navigator.getGamepads()].find(Boolean); } catch { return; }
   if (g) {
-    const knoppen = {}; g.buttons.forEach((b, i) => { knoppen[i] = b.pressed; }); const [x, y] = g.axes; if (x < -.6) knoppen[14] = 1; if (x > .6) knoppen[15] = 1; if (y < -.6) knoppen[12] = 1; if (y > .6) knoppen[13] = 1;
-    for (const i in knoppen) if (knoppen[i] && !pad[i]) { const fam = /054c|dualsense|playstation/i.test(g.id) ? 'ps' : 'xbox'; if (S.apparaat !== fam) { S.apparaat = fam; teken(); } if (i === '0') { const b = document.activeElement; if (b?.hasAttribute?.('data-hold')) startHoud(b); else if (b?.dataset?.a && stage.contains(b)) b.click(); else toets('Enter'); } else if (PADK[i]) toets(PADK[i]); }
+    const nu = performance.now(), dt = Math.min(50, nu - padTijd); padTijd = nu;
+    const knoppen = {}; g.buttons.forEach((b, i) => { knoppen[i] = b.pressed; }); const [x, y, rx = 0, ry = 0] = g.axes, ver = Math.max(Math.abs(x), Math.abs(y));
+    if (S.scherm === 'spel' && S.wiel >= 0) { if (Math.hypot(x, y) > .6) { const w = (Math.round((Math.atan2(y, x) + Math.PI / 2) / (2 * Math.PI) * WIEL.length) + WIEL.length) % WIEL.length; if (w !== S.wiel) { S.wiel = w; teken(true); } } }
+    else { const r = Math.abs(x) >= Math.abs(y) ? (x < 0 ? 14 : 15) : (y < 0 ? 12 : 13); if (ver > (pad[r] ? .45 : .6)) knoppen[r] = true; } // alleen de sterkste richting, en pas los onder .45
+    if (Math.hypot(rx, ry) > .2) UIT.schuif?.(rx, ry, dt);
+    for (const s in knoppen) { const i = +s; if (!knoppen[i]) continue;
+      if (!pad[i]) { const fam = /054c|dualsense|playstation/i.test(g.id) ? 'ps' : 'xbox'; if (S.apparaat !== fam) { S.apparaat = fam; teken(); } if (LOOP[i]) herhaal = nu + 400; padKnop(i); }
+      else if (LOOP[i] && nu > herhaal && !(S.scherm === 'spel' && S.wiel < 0)) { herhaal = nu + 110; loop(...LOOP[i], true); } }
     if (pad[0] && !knoppen[0]) stopHoud(); pad = knoppen;
   }
   requestAnimationFrame(padlus);
 }
 padlus();
+addEventListener('gamepaddisconnected', () => { pad = {}; if (!metPad()) return; S.apparaat = 'toets'; S.wiel = -1; if (S.scherm === 'spel') { S.scherm = 'pauze'; S.tab = 'nu'; S.vanTitel = false; } teken(true); melding('Controller weg', 'controller'); });
 
 /* ---------- Bediening buiten het spelscherm ---------- */
 const bar = document.getElementById('bar');
@@ -367,5 +398,5 @@ bar?.addEventListener('click', (e) => {
 const maat = () => { const r = doos.getBoundingClientRect(); const s = Math.min(r.width / 1280, r.height / 720); stage.style.transform = `translate(${(r.width - 1280 * s) / 2}px,${(r.height - 720 * s) / 2}px) scale(${s})`; };
 const ro = new ResizeObserver(maat); ro.observe(doos); maat();
 for (const b of document.querySelectorAll('[data-toon]')) b.addEventListener('click', () => { const [s, a, c] = b.dataset.toon.split(':'); S.scherm = s; S.vel = ''; S.oud = false; if (s === 'spel') { S.scene = a; for (const k in H) delete H[k]; } if (s === 'pauze') { S.tab = a; if (c) S.sub[a] = c; } teken(true); doos.scrollIntoView({ block: 'center', behavior: S.set['toegangMinder beweging'] ? 'auto' : 'smooth' }); });
-window.PROEF = { S, H, UIT, teken, doe, TABS, SUBS, SCENES, INSTEL, PAGINA, DIEP, SCHERMEN, DOE, ic, btn, tegel, knop, pips, hart, foto, cap, hint, keuzes, kiesNu, regel, medailles, vorm, SPELERS, MENSEN, melding, euro, bk, kop, zicht, stage, actief, get geld() { return geld; }, set geld(v) { geld = v; } }; // voor uitbreiding.js en de controles
+window.PROEF = { metPad, S, H, UIT, teken, doe, TABS, SUBS, SCENES, INSTEL, PAGINA, DIEP, SCHERMEN, DOE, ic, btn, tegel, knop, pips, hart, foto, cap, hint, keuzes, kiesNu, regel, medailles, vorm, SPELERS, MENSEN, melding, euro, bk, kop, zicht, stage, actief, get geld() { return geld; }, set geld(v) { geld = v; } }; // voor uitbreiding.js en de controles
 }
