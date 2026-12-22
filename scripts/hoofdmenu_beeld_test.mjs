@@ -1,4 +1,4 @@
-// Het hoofdmenu in een echte (headless) Chrome: de paneelbreedte op de formaten, de leesbaarheid van de hints (WCAG AA) en een achtergrond
+// Het hoofdmenu in een echte (headless) Chrome: de plek van de kaarten op de formaten, de leesbaarheid van de hints (WCAG AA) en een achtergrond
 // die nooit zwart is, ook niet als de luchtfoto of de 3D-wereld er niet (meer) is (29-11, melding eigenaar: de rechterhelft was donkergroen).
 //   node scripts/hoofdmenu_beeld_test.mjs [--out=<map>]     (zet GDE_CHROME als Chrome of Edge ergens anders staat; geen Chrome = overgeslagen)
 // Het bouwt de echte markup (hoofdmenuHtml) in index.html met de echte stijlbladen; er is geen spel, geen wereld, geen opslag nodig.
@@ -79,8 +79,12 @@ setTimeout(() => {
   const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
   const kleur = (e) => { const c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number); return c.slice(0, 3); };
   const menu = r('.sp-menu'); const hints = document.querySelector('.sp-menu__hints .hints'); const voet = document.querySelector('.sp-menu__voet span:last-child');
-  const bg = getComputedStyle(document.querySelector('.sp-menu')).backgroundColor.match(/[\\d.]+/g).map(Number).slice(0, 3);
-  document.title = 'M=' + JSON.stringify({ iw: innerWidth, ih: innerHeight, menu: menu && { x: menu.x, y: menu.y, w: menu.width, h: menu.height }, hintPx: parseFloat(getComputedStyle(hints).fontSize), hintCol: kleur(hints), voetPx: parseFloat(getComputedStyle(voet).fontSize), voetCol: kleur(voet), bg });
+  // de eigen grond onder een regel: de eerste voorouder met een dekkende kleur (versie 2: hints en voetregel hebben elk een papieren kaartje)
+  const grond = (e) => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor.match(/[\\d.]+/g).map(Number); if (c.length < 4 || c[3] > 0.5) return c.slice(0, 3); } return [0, 0, 0]; };
+  const bg = grond(hints), voetBg = grond(voet);
+  const bovenkant = Math.min(...[...document.querySelectorAll('.sp-doorgaan, .sp-keuze')].map((e) => e.getBoundingClientRect().top));
+  const buiten = [...document.querySelectorAll('.sp-menu button, .sp-menu__hints, .sp-menu__voet')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1); }).length;
+  document.title = 'M=' + JSON.stringify({ iw: innerWidth, ih: innerHeight, menu: menu && { x: menu.x, y: menu.y, w: menu.width, h: menu.height }, hintPx: parseFloat(getComputedStyle(hints).fontSize), hintCol: kleur(hints), voetPx: parseFloat(getComputedStyle(voet).fontSize), voetCol: kleur(voet), bg, voetBg, bovenkant, buiten });
 }, 1500);
 </script></body>`);
   const file = path.join(out, naam + '.html'); fs.writeFileSync(file, page);
@@ -100,19 +104,19 @@ if (VOOR) { // alleen beelden maken van het oude stijlblad (git show origin/main
   process.exit(0);
 }
 const formaten = [
-  { naam: 'desktop-1920', w: 1920, h: 1080, maxBreed: 0.4 },
-  { naam: 'desktop-1920-dpr2', w: 1920, h: 1080, dpr: 2, maxBreed: 0.4 },
-  { naam: 'laptop-1280', w: 1280, h: 720, maxBreed: 0.42 },
-  { naam: 'laptop-1280-dpr2', w: 1280, h: 720, dpr: 2, maxBreed: 0.42 },
+  { naam: 'desktop-1920', w: 1920, h: 1080 },
+  { naam: 'desktop-1920-dpr2', w: 1920, h: 1080, dpr: 2 },
+  { naam: 'laptop-1280', w: 1280, h: 720 },
+  { naam: 'laptop-1280-dpr2', w: 1280, h: 720, dpr: 2 },
 ];
 for (const f of formaten) {
   const r = run(f);
   ok(!!r.meta && !!r.png, `${f.naam}: de pagina rendert (${r.pad})`);
   if (!r.meta || !r.png) continue;
-  const breed = r.meta.menu.w / r.meta.iw;
-  ok(breed >= 0.25 && breed <= f.maxBreed, `${f.naam}: het paneel is ${(breed * 100).toFixed(0)}% van de breedte (25 tot ${f.maxBreed * 100}%)`);
-  ok(r.meta.menu.h / r.meta.ih <= 0.9, `${f.naam}: het paneel is ${(r.meta.menu.h / r.meta.ih * 100).toFixed(0)}% van de hoogte (hoogstens 90%)`);
-  const cH = contrast(r.meta.hintCol, r.meta.bg), cV = contrast(r.meta.voetCol, r.meta.bg);
+  // UI versie 2 (ADR 0096): geen paneel links meer, maar een rij kaarten onderin; de stad houdt de bovenkant van het beeld
+  ok(r.meta.bovenkant / r.meta.ih >= 0.4, `${f.naam}: de kaarten beginnen op ${(r.meta.bovenkant / r.meta.ih * 100).toFixed(0)}% van de hoogte (de stad blijft erboven in beeld, minstens 40%)`);
+  ok(r.meta.buiten === 0, `${f.naam}: geen knop of regel buiten beeld (${r.meta.buiten})`);
+  const cH = contrast(r.meta.hintCol, r.meta.bg), cV = contrast(r.meta.voetCol, r.meta.voetBg);
   ok(cH >= 4.5, `${f.naam}: de hints hebben contrast ${cH.toFixed(1)}:1 (AA: 4,5)`);
   ok(cV >= 4.5, `${f.naam}: de voetregel heeft contrast ${cV.toFixed(1)}:1 (AA: 4,5)`);
   ok(r.meta.hintPx >= 18 && r.meta.voetPx >= 14, `${f.naam}: hints ${r.meta.hintPx} px, voetregel ${r.meta.voetPx} px`);
