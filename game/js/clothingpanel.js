@@ -30,8 +30,8 @@ const inGroup = (g, piece) => SPORT_IDS.has(parsePiece(piece).item.id) === !!g.s
 const slotLabel = (id) => (SLOTS.find((s) => s.id === id) || {}).label || id;
 const lower = (s) => String(s || '').toLowerCase();
 
-// Wat een lijst toont: het stuk zelf (of de set als compositie), niet het personage. Alleen het pashokje (ctx.fitting) en de samenstellingen
-// (outfits, postuur, codes) tonen het personage: daar is "hoe staat het mij" of "hoe ziet de hele look eruit" de vraag.
+// Wat de winkel toont: het stuk zelf (of de set als compositie). Kast en pashokje tonen altijd het personage met het aan (21-12): daar is
+// "hoe staat het mij" de vraag.
 const viewPiece = (ctx, piece, worn) => (!ctx.fitting && ctx.pieceOf ? ctx.pieceOf(piece) : ctx.previewOf(worn));
 const viewSet = (ctx, s, worn) => (!ctx.fitting && ctx.setOf ? ctx.setOf(s.pieces) : ctx.previewOf(worn));
 // De winkel (eigenaar 22-11): het stuk links en rechts het personage dat het draagt, naast elkaar. Zonder duoOf (oude aanroeper) valt het terug op het stuk.
@@ -89,7 +89,7 @@ function wardrobeItem(ctx, piece) {
     verb: on ? 'Uitdoen' : 'Aantrekken',
     tag: on ? 'Aan' : '',
     swatch: swatchOf(piece, ctx.hexCss),
-    preview: viewPiece(ctx, piece, on ? effectiveWorn(ch) : withPiece(effectiveWorn(ch), piece)),
+    preview: ctx.previewOf(on ? effectiveWorn(ch) : withPiece(effectiveWorn(ch), piece)),
     disabled: on && block ? block : '',
     buy() {
       if (on) {
@@ -122,7 +122,7 @@ function setWardrobeItem(ctx, s) {
     tag: on ? 'Aan' : '',
     effect: bonus,
     swatch: s.pieces.map((p) => parsePiece(p)).filter(Boolean).slice(0, 4).map((x) => ctx.hexCss(x.hex)),
-    preview: viewSet(ctx, s, wornAfterSet(ch, s)),
+    preview: ctx.previewOf(wornAfterSet(ch, s)),
     disabled: on ? 'Heb je al aan' : '',
     buy() {
       const r = wearSet(ch, s);
