@@ -94,7 +94,7 @@ for (let k = 0; k < ROUNDS; k++) {
     fs.writeFileSync(script, `window.__fl = ${JSON.stringify({ dur: DUR, only: ONLY })};\n` + page);
     const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_NO_THROTTLE: '1', GDE_GAME_DIR: v.dir, GDE_SMOKE_WAIT_S: '300', TEMP: profile, TMP: profile };
     delete env.GDE_MENU_TEST;
-    const args = ['.', '--windowed', '--stil', '--in-process-gpu', '--force-device-scale-factor=1', '--window-size=1920x1080',
+    const args = ['.', '--windowed', '--stil', ...(process.env.GDE_ELECTRON_GPU === 'apart' ? [] : ['--in-process-gpu']), '--force-device-scale-factor=1', '--window-size=1920x1080',
       '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
       `--url-flags=${['warm', v.flags].filter(Boolean).join(',')}`, `--preset=${PRESET}`, `--smoke-test=${path.join(dir, 'eind.png')}`, `--bench-eval=${hook}`, `--perf-script=${script}`];
     const before = { electron: electronCount(), cpu: await cpuBusy(), freeGB: +(os.freemem() / 2 ** 30).toFixed(1) };

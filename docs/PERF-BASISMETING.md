@@ -2,7 +2,7 @@
 
 Doel: één keer op een stille machine meten hoe het spel loopt (fps, haperingen, laadtijd, heap en GC), zodat elk prestatiebesluit een nulmeting heeft.
 De cijfers van 13-12 en 20-12 komen van een belaste machine (andere Electron-instanties, 8 tot 17 fps) en zijn daarom alleen bruikbaar als richting.
-**Status: op 22-12 gemeten; laadtijd, geheugen en tellingen zijn bruikbaar, de fps nog niet (vermoede grens rond 30 fps, zie Uitkomsten).** De meting is exclusief (AGENTS.md).
+**Status: op 22-12 gemeten; laadtijd, geheugen en tellingen zijn bruikbaar, de fps niet (`--in-process-gpu` in het harnas, zie Uitkomsten). Fps, norm30 en ladder moeten over met `GDE_ELECTRON_GPU=apart`.** De meting is exclusief (AGENTS.md).
 
 ## Voorwaarden (toetsbaar)
 
@@ -35,7 +35,21 @@ Alles lokaal per speler; er gaat niets naar buiten (constitution 4).
 
 Twee eerdere pogingen tellen niet: de RTX 3060 bleef op 210 tot 700 MHz (eerst met het scherm uit, daarna met het scherm aan). Hun cijfers zijn vervangen. Daarna zette de eigenaar in het NVIDIA-configuratiescherm de energiebeheermodus op maximale prestaties; sindsdien staat de klok tijdens alle runs op 1807 MHz.
 
-**Let op: ook deze fps zijn nog geen geldige basis.** In elke scène is p50 33,3 ms (30 fps), ook als de hoofdthread maar 12 ms nodig heeft, terwijl het GPU-gebruik p50 1 tot 7 % is. Alle standen van de ladder geven 27 tot 29 fps. Ergens in deze opstelling zit dus vermoedelijk een grens rond 30 fps (framelimiet in de driver, of hoe Electron hier beelden toont); niet uitgezocht. Volgende stap: een run met `--disable-gpu-vsync --disable-frame-rate-limit`, en de framelimiet in het NVIDIA-configuratiescherm nakijken.
+**Let op: ook deze fps zijn geen geldige basis**, door de meetopzet zelf (zie de oorzaak hieronder).
+
+### Oorzaak van p50 33,3 ms: `--in-process-gpu` van het harnas (22-12)
+
+Lege pagina (alleen `requestAnimationFrame` en `gl.clear`, zichtbaar, RTX 3060, twee schermen van 1920x1080 op 60 Hz), Electron gestart met `--no-sandbox`:
+
+| start | p50 / p90 ms |
+|---|---|
+| met `--in-process-gpu` (twee keer) | 33,3 / 33,4 en 16,7 / 33,3 |
+| zonder (GPU in een eigen proces, twee keer) | 16,7 / 16,8 en 16,7 / 16,8 |
+| met `--in-process-gpu --disable-gpu-vsync --disable-frame-rate-limit` | 0,2 / 0,3 |
+
+In het spel (fpslaad, een ronde, zichtbaar): `binnen` zonder de vlag 51,8 fps, p50 16,7 ms, p99 33,5 ms; stad dag 20,3 fps, p50 33,5 ms (hoofdthread p50 36 ms, dus daar is het het spel zelf). De controlerun met de vlag was gestoord door ander CPU-werk (95 % na afloop; binnen 5,8 fps) en telt niet; de eerdere drie rondes met de vlag gaven binnen 32,9 fps, p50 33,3 ms.
+
+Gevolg: de grens zit niet in het spel en niet bij de speler (die draait zonder deze vlag), maar in de meetopzet. Alle fps, p50 en p99 hierboven van fpslaad, norm30 en de ladder zijn met de vlag gemeten en te laag of verstoord. Meet voortaan met `GDE_ELECTRON_GPU=apart` (fpslaad volgt die nu ook; run.mjs deed dat al). Zonder de vlag startte Electron in deze sessie gewoon; in de agentomgeving crashte het eerder wel. Waarom de vlag beelden laat overslaan is niet uitgezocht. Over te doen: norm30, ladder en fpslaad, met Chrome dicht.
 
 ### Omstandigheden
 
