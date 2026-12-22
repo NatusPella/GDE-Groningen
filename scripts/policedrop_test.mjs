@@ -127,10 +127,30 @@ ok('Samen spelen: de berichten via handleEvent', () => {});
   n++;
 }
 
+// #1298: de opener raapt echt op met E (weapondrops.js), in plaats van een regex op de brontekst. Zonder three.js: SKIP.
+await import('./node3d.mjs');
+let WD = null;
+try { WD = await import('../game/js/weapondrops.js'); } catch (e) { (await import('./lib/threeskip.mjs')).skipIfThreeMissing('policedrop_test.mjs', e); }
+ok('de opener raapt een politiewapen op: wapen, drop weg, een ster erbij; een bezem kost niets', () => {
+  const toetsen = new Set(['e']), meld = [];
+  const input = { wasPressed: (k) => toetsen.has(k), consume: (k) => toetsen.delete(k) };
+  const w = { time: 5, wanted: 1, ammo: {}, weapon: 'fists', player: { x: 0, y: 0 }, input, addMessage: (t) => meld.push(t),
+    weaponDrops: [{ id: 1, key: 'pistol', x: 0.3, y: 0, police: true }] };
+  assert.equal(WD.weaponDropPrompt(w).id, 'drop-1');
+  assert.equal(WD.tryWeaponDropInteract(w), true);
+  assert.equal(w.ammo.pistol, 12);
+  assert.equal(w.weaponDrops.length, 0);
+  assert.equal(wantedVan(w, 0), P.policePickupWanted(1));
+  assert.ok(P.policePickupWanted(1) > 1, 'een ster erbij');
+  assert.equal(toetsen.size, 0, 'E is verbruikt');
+  toetsen.add('e'); w.weaponDrops.push({ id: 2, key: 'bezem', x: 0, y: 0 });
+  const voor = wantedVan(w, 0);
+  assert.equal(WD.tryWeaponDropInteract(w), true);
+  assert.equal(wantedVan(w, 0), voor, 'een bezem kost niets');
+});
+
 ok('bedrading', () => {
   const wd = lees('weapondrops.js');
-  assert.ok(/if \(isPoliceDrop\(d\)\) \{ zetWantedVan\(world, 0, policePickupWanted\(world\.wanted\)\); noteWantedWhy\(world, POLICE_PICKUP_WHY\); \}/.test(wd), 'de opener: een ster erbij');
-  assert.ok(/const plan = applyPickup\(world, d\.key\);/.test(wd), 'de opener en de gast pakken op met dezelfde regel');
   assert.ok(/if \(world\.coopRole === 'client'\) return guestDropPrompt\(world\);/.test(wd), 'de gast ziet een prompt bij de drops van de host');
   assert.ok(/staat: dropState\(d\)/.test(lees('coopbronnen.js')), 'de soort gaat mee in het rekwisiet');
   const gl = lees('coopgastlokaal.js');
