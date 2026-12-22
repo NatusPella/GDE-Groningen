@@ -78,16 +78,51 @@ function laadbak(B, D, c) {
   B.box(-hl - 0.012, 0.7, 0, 0.012, 0.1, 0.48, K.PLATE);
 }
 
+// Het zijraam van de deur (#1739): de flank van de cabine wordt hier echt opengeknipt, zodat het glas de cabine laat zien.
+function cabineRaam(D) {
+  const dx = D.hl - 1.05; // dx: het midden van de deur (deurtabel: 3,2 m van het midden)
+  return { dx, rect: [dx - 0.45, 1.8, dx + 0.45, 2.44] };
+}
+
+// Haalt uit de lakgroep alles binnen de rechthoek op de buitenflanken weg (Sutherland-Hodgman, vier snedes), voor de deuren worden
+// uitgeknipt: het deurblad houdt zo vanzelf het gat.
+function knipRaam(B, gi, [x0, y0, x1, y1], minZ) {
+  const G = B.groups[gi], p = G.p.slice(), c = G.c.slice();
+  G.p.length = 0; G.c.length = 0; G.uv.length = 0;
+  const knip = (poly, as, grens, binnen) => {
+    const uit = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], ia = binnen(a[as], grens), ib = binnen(b[as], grens);
+      if (ia) uit.push(a);
+      if (ia !== ib) { const t = (grens - a[as]) / (b[as] - a[as]); uit.push(a.map((q, k) => q + (b[k] - q) * t)); }
+    }
+    return uit;
+  };
+  const kl = (v, g) => v <= g, gr = (v, g) => v >= g;
+  for (let o = 0; o < p.length; o += 9) {
+    const v = [[p[o], p[o + 1], p[o + 2]], [p[o + 3], p[o + 4], p[o + 5]], [p[o + 6], p[o + 7], p[o + 8]]], rgb = [c[o], c[o + 1], c[o + 2]];
+    const houd = (t) => B._push(gi, t[0], t[1], t[2], rgb, null);
+    const raakt = v.every((q) => Math.abs(q[2]) > minZ) && Math.max(v[0][0], v[1][0], v[2][0]) > x0 && Math.min(v[0][0], v[1][0], v[2][0]) < x1
+      && Math.max(v[0][1], v[1][1], v[2][1]) > y0 && Math.min(v[0][1], v[1][1], v[2][1]) < y1;
+    if (!raakt) { houd(v); continue; }
+    const mid = knip(knip(v, 0, x0, gr), 0, x1, kl);
+    for (const poly of [knip(v, 0, x0, kl), knip(v, 0, x1, gr), knip(mid, 1, y0, kl), knip(mid, 1, y1, gr)]) {
+      for (let i = 1; i + 1 < poly.length; i++) houd([poly[0], poly[i], poly[i + 1]]);
+    }
+  }
+}
+
 // De cabine: afgeronde kantelcabine met wielkast, dakspoiler, raked voorraam met stijlen, zonneklep en wissers, het zijraam in de deur,
 // deurgreep, treden, handgreep, spiegels, markeringslichten, grille, koplampen, bumper, het interieur en de uitlaat.
 function cabine(B, D, c) {
   const { hw, hl, wr, xc0 } = D, { h, K, G, W, paint } = c;
-  const cz = W / 2 - 0.025, dark = RAIL_DARK, dx = hl - 1.05; // dx: het midden van de deur (deurtabel: 3,2 m van het midden)
+  const cz = W / 2 - 0.025, dark = RAIL_DARK, { dx, rect: raam } = cabineRaam(D);
   const arch = h.archedSill(xc0, hl, D.cabBot, [{ x: D.fwx, r: wr + 0.09, cy: wr }]);
   const top = [[xc0, D.roof, 0.12], [hl - 0.4, D.roof, 0.16], [hl - 0.04, 1.84, 0.1], [hl, 1.78, 0.08], [hl, D.cabBot + 0.02, 0.08]];
   const poly = [...top.map((p) => [p[0], p[1]]), ...arch.slice().reverse(), [xc0, D.cabBot + 0.02]];
   const rad = [...top.map((p) => p[2]), ...arch.map(() => 0), 0];
   B.geo(h.extrudeProfile(fillet(poly, rad, 3), cz * 2, 0.1, 2), null, paint);
+  knipRaam(B, G.BODY, raam, cz - 0.1); // de flank is hier al de enige laklaag: de laadbak ligt achter xc0
   B.geo(h.extrudeProfile(fillet([[hl - 0.5, D.roof], [xc0 + 0.02, 3.38], [xc0 + 0.02, D.roof]], [0, 0.1, 0], 2), W - 0.5, 0.05, 2), null, h.shadeHex(paint, 0.9));
   const a = [hl - 0.05, 1.9], b = [hl - 0.4, D.roof - 0.1], len = Math.hypot(a[0] - b[0], a[1] - b[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   B.box((a[0] + b[0]) / 2 + 0.01, (a[1] + b[1]) / 2, 0, len, 0.03, W - 0.62, K.GLASS, G.GLASS, 0, 0, ang);
@@ -96,7 +131,6 @@ function cabine(B, D, c) {
     bar(B, [a[0] + 0.02, a[1] - 0.02, s * (cz - 0.23)], [b[0] + 0.03, b[1] + 0.02, s * (cz - 0.23)], 0.09, h.shadeHex(paint, 0.82));
     bar(B, [a[0] - 0.02, a[1] + 0.1, s * 0.14], [a[0] - 0.12, a[1] + 0.62, s * 0.62], 0.014, 0x1d1e20);
     const zg = s * (cz + 0.014);
-    B.box(dx, 2.12, s * (cz + 0.004), 0.92, 0.66, 0.012, 0x20272c);
     B.box(dx, 2.12, zg + s * 0.012, 0.92, 0.66, 0.028, K.GLASS, G.GLASS);
     B.box(dx, 2.5, s * (cz + 0.012), 1.0, 0.06, 0.03, 0x1d1e20);
     B.box(dx, 1.76, s * (cz + 0.012), 1.0, 0.06, 0.03, 0x1d1e20);
@@ -121,9 +155,9 @@ function cabine(B, D, c) {
   const I = c.I; // het interieur is een eigen mesh (interieurSimpel): weg op de lagere niveaus en met de echte cabine (cabin3d.js)
   const icx = hl - D.cabL / 2;
   const ix0 = xc0 + 0.07, ix1 = hl - 0.34; // de binnenbak blijft achter het raked voorraam
-  h.binnenDoos(I, (ix0 + ix1) / 2, 1.72, 0, ix1 - ix0, 1.16, W - 0.34, 0x3a3c40); // de vloer ligt op drempelhoogte van de deur, boven de wielkast
+  h.binnenDoos(I, (ix0 + ix1) / 2, 1.8, 0, ix1 - ix0, 1.32, W - 0.34, 0x3a3c40); // de vloer ligt op drempelhoogte van de deur, boven de wielkast
   I.box((ix0 + ix1) / 2, 1.15, 0, ix1 - ix0 - 0.02, 0.02, W - 0.4, 0x45474c);
-  I.box((ix0 + ix1) / 2, 2.27, 0, ix1 - ix0 - 0.02, 0.02, W - 0.4, 0x6f737a); // het plafond van de cabine
+  I.box((ix0 + ix1) / 2, 2.45, 0, ix1 - ix0 - 0.02, 0.02, W - 0.4, 0x6f737a); // het plafond van de cabine
   for (const s of [1, -1]) {
     I.box(hl - 1.05, 1.27, s * 0.5, 0.5, 0.12, 0.5, 0x4d515c); // boven de wielkast (de kast loopt tot 1,13 m)
     I.box(hl - 1.33, 1.62, s * 0.5, 0.1, 0.6, 0.5, 0x4d515c);
