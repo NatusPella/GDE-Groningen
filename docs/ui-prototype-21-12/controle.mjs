@@ -8,7 +8,7 @@ import { alleStanden, vrijePoort } from './standen.mjs';
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const uit = process.argv[2];
 if (uit) fs.mkdirSync(uit, { recursive: true });
-const c = await launchChrome({ debugPort: await vrijePoort(), profileDir: tmpProfile('gde-uiproef-' + process.pid), url: pathToFileURL(path.join(hier, 'index.html')).href, args: ['--window-size=1400,900'] });
+const c = await launchChrome({ debugPort: await vrijePoort(), profileDir: tmpProfile('gde-uiproef-' + process.pid), url: pathToFileURL(path.join(hier, process.env.GDE_UI_PAGINA || 'index.html')).href, args: ['--window-size=1400,900'] });
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 let fouten = 0;
 try {
@@ -20,7 +20,7 @@ try {
   for (const [naam, js] of standen) {
     const r = await c.evalJs(`(async()=>{const S=PROEF.S;${js};PROEF.teken();await new Promise(r=>setTimeout(r,60));
       const st=document.getElementById('stage'),b=st.getBoundingClientRect(),m=[];
-      if(/pauze|winkel|titel/.test(PROEF.S.scherm)&&!PROEF.S.vraag){const v=document.createElement('template');v.innerHTML=PROEF.SCHERMEN[PROEF.S.scherm]();const a=document.createElement('div'),b=document.createElement('div');a.append(...document.importNode(v.content,true).children);for(const x of st.children)if(!x.matches('.melding,.oud'))b.append(x.cloneNode(true));if(!a.isEqualNode(b))m.push('bijgewerkt beeld wijkt af van vers getekend')}
+      if(/pauze|winkel|titel|kort/.test(PROEF.S.scherm)&&!PROEF.S.vraag){const v=document.createElement('template');v.innerHTML=PROEF.SCHERMEN[PROEF.S.scherm]();const a=document.createElement('div'),b=document.createElement('div');a.append(...document.importNode(v.content,true).children);for(const x of st.children)if(!x.matches('.melding,.oud'))b.append(x.cloneNode(true));if(!a.isEqualNode(b))m.push('bijgewerkt beeld wijkt af van vers getekend')}
       for(const e of st.querySelectorAll('*')){if(e.closest('svg,.veld,.kaart,.kaart2,.moment,.land,.mm,.figuur,.haarkop,.missieband'))continue;const q=e.getBoundingClientRect();if(!q.width)continue;
         const eigen=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
         if(eigen&&parseFloat(getComputedStyle(e).fontSize)<13)m.push('klein: '+e.textContent.trim().slice(0,30));

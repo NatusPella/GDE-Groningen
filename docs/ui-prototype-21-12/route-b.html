@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Route B: ander escape-menu</title>
+<meta name="claude:search" content="Tweede voorstel voor het escape-menu van GDE Groningen, los van het eerste: zes tabs, een klein pauzeblad tijdens een rit of wedstrijd, elk systeem (trein, vracht, vliegen, boerderij, voetbal) met een vaste plek onder Spelen. Klikbaar, met drie voorbeeldspelers en vier opdrachten.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="prototype.css">
+<link rel="stylesheet" href="route-b.css">
+<style>
+:root { --vlak: #fbf6e9; --blad: #fffdf6; --t1: #1d1b17; --t2: #575143; --lijn: #cfc4a6; --acc: #0e6b3c; --fout: #b3261e; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vlak: #181713; --blad: #24221c; --t1: #f3ead3; --t2: #bdb49d; --lijn: #4a4538; --acc: #5fcf90; --fout: #ff9288; color-scheme: dark; } }
+:root[data-theme="dark"] { --vlak: #181713; --blad: #24221c; --t1: #f3ead3; --t2: #bdb49d; --lijn: #4a4538; --acc: #5fcf90; --fout: #ff9288; color-scheme: dark; }
+body { margin: 0; background: var(--vlak); color: var(--t1); font: 17px/1.55 var(--tekst); }
+.pagina { max-width: 1120px; margin: 0 auto; padding: 32px 20px 80px; }
+.pagina h1, .pagina > section > h2 { font-family: var(--kop); font-weight: 800; line-height: 1.05; text-wrap: balance; margin: 0; }
+.pagina h1 { font-size: clamp(36px, 6vw, 58px); }
+.pagina > section { margin-top: 64px; }
+.pagina > section > h2 { font-size: 34px; margin-bottom: 10px; }
+.pagina > p, .pagina section p { max-width: 68ch; margin: 0 0 14px; }
+.pagina h1 + p { margin-top: 10px; font-size: 19px; color: var(--t2); }
+.pagina .doos { border-radius: 8px; margin-top: 22px; }
+#bar { display: grid; gap: 8px; margin-top: 12px; }
+#bar > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#bar b { width: 108px; font-size: 15px; color: var(--t2); font-weight: 400; }
+#bar span { flex: 1; }
+#bar button, .toon { font: 600 17px/1 var(--kop); padding: 9px 12px; color: var(--t1); background: var(--blad); border: 1.5px solid var(--lijn); border-radius: 6px; cursor: pointer; }
+#bar button:hover, .toon:hover { border-color: var(--t1); }
+#bar button[aria-pressed="true"] { background: #0e6b3c; border-color: #0e6b3c; color: #fff; }
+#bar button:focus-visible, .toon:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.hoe { font-size: 15px; color: var(--t2); margin-top: 14px !important; }
+.naast { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 30px; }
+.naast img { width: 100%; display: block; border-radius: 6px; aspect-ratio: 16 / 9; object-fit: cover; }
+.naast figure { margin: 0; } .naast figcaption { font-size: 15px; color: var(--t2); margin-top: 6px; }
+.naast p { grid-column: 1 / -1; margin-top: 4px; }
+.naast h3, .paar h3 { font: 800 23px/1.15 var(--kop); margin: 0; } .naast h3 { grid-column: 1 / -1; }
+.paren { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 34px 28px; margin-top: 26px; }
+.paar p { font-size: 16px; margin: 6px 0 0; }
+.proef { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; background: var(--papier); color: var(--inkt); border: 2px solid var(--inkt); border-radius: 8px; overflow: hidden; }
+.proef > div { min-height: 132px; padding: 30px 10px 12px; position: relative; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; font-size: 13px; line-height: 1.3; }
+.proef > div + div { border-left: 2px solid var(--inkt); }
+.proef > div::before { content: 'Niet'; position: absolute; left: 9px; top: 7px; font: 800 15px/1 var(--kop); color: var(--gevaar); }
+.proef > div + div::before { content: 'Wel'; color: var(--bord); }
+.proef svg { width: 34px; height: 34px; fill: currentColor; display: block; }
+.proef .kn { display: flex; align-items: center; gap: 6px; border: 2px solid var(--inkt); border-radius: 6px; padding: 6px 10px; font: 800 16px/1 var(--kop); background: var(--papier); }
+.proef .kn svg { width: 18px; height: 18px; } .proef .kn.g { background: var(--geel); } .proef .kn.r { color: var(--gevaar); border-color: var(--gevaar); background: linear-gradient(90deg, #f0b9b0 60%, var(--papier) 60%); }
+.proef strong { font: 800 17px/1 var(--kop); }
+.proef .rg { width: 62px; height: 62px; border-radius: 50%; display: grid; place-content: center; background: radial-gradient(circle, var(--papier) 60%, transparent 61%), conic-gradient(var(--bord) 37%, #d5cbad 0); }
+.regels { padding: 0; margin: 20px 0 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px 32px; }
+.regels li { border-top: 2px solid var(--t1); padding-top: 10px; font-size: 16px; } .regels b { display: block; font: 800 21px/1.15 var(--kop); }
+.tabel { overflow-x: auto; margin-top: 18px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 16px; line-height: 1.4; }
+th { text-align: left; font: 800 18px/1.1 var(--kop); } th, td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--lijn); vertical-align: top; }
+td:first-child { font-weight: 700; } .toon { font-size: 15px; padding: 6px 9px; }
+ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li { margin-bottom: 8px; }
+.knoppenrij { display: flex; flex-wrap: wrap; gap: 9px; max-width: none; } .palet { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font: 700 17px/1 var(--kop); } .palet li { display: flex; align-items: center; gap: 8px; } .palet li::before { content: ''; width: 34px; height: 24px; border: 2px solid var(--inkt); border-radius: 5px; background: var(--k); }
+#minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 20px; } #minis figure { margin: 0; } #minis figcaption { font: 700 17px/1.3 var(--kop); margin-top: 6px; }
+@media (max-width: 640px) { .pagina { padding: 20px 14px 60px; } #bar b { width: 100%; } #bar span { display: none; } .naast { grid-template-columns: 1fr; } .paren, .regels { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="pagina">
+<h1>Route B: eerst spelen, dan beheren</h1>
+<p>Een tweede voorstel naast het eerste. De stijl is gelijk, de indeling niet: zes tabs, één vaste plek per ding, en een klein pauzeblad als je midden in een rit of wedstrijd zit. Zo past er een nieuwe sim bij zonder dat het menu op de schop moet.</p>
+
+<div class="doos" id="doos"><div class="stage" id="stage"></div></div>
+<div id="bar"></div>
+<p class="hoe">Klik eerst in het beeld. Daarna werken de pijltjes, Enter, Q en E, [ en ]. Esc gaat altijd terug naar het spel, Backspace één stap terug. Rode knoppen houd je ingedrukt. Een controller werkt ook. De inhoud is voorbeeldinhoud.</p>
+
+<section>
+<h2>Probeer het zelf</h2>
+<p>Kies een opdracht. Je begint in het spel; Esc of een klik in het beeld opent het menu. Ook Esc en toetsen tellen mee als klik. Je uitslag blijft op deze pagina.</p>
+<ul id="taken"></ul>
+</section>
+
+<section>
+<h2>Wat er anders is</h2>
+<div class="tabel"><table><thead><tr><th></th><th>Eerste voorstel</th><th>Route B</th><th></th></tr></thead><tbody>
+<tr><td>Tabs</td><td>Acht</td><td>Zes: Nu, Kaart, Spelen, Bezit, Samen, Systeem</td><td></td></tr>
+<tr><td>Esc tijdens een rit</td><td>Het hele menu</td><td>Een klein blad: verder, besturing, stoppen. Het hele menu is één knop verder</td><td><button class="toon" data-toon="spel:b_trein">Rijd en druk op Esc</button></td></tr>
+<tr><td>Trein, truck, helikopter</td><td>Een tegel bij Loopbanen</td><td>Elk een eigen menu: Verder, Vrij spelen en eigen onderdelen</td><td><button class="toon" data-spel="vracht:beurs">Vrachtbeurs</button></td></tr>
+<tr><td>Voetbal en boerderij</td><td>Verdeeld over Doen en Bedrijven</td><td>Spelen onder Spelen, beheren onder Bezit, met een knop heen en weer</td><td><button class="toon" data-spel="boer:velden">Velden</button></td></tr>
+<tr><td>Het verhaal</td><td>Eerste onderdeel van Doen</td><td>Altijd de grote band bovenaan Spelen</td><td><button class="toon" data-toon="pauze:spelen:alles">Bekijk</button></td></tr>
+<tr><td>Wat je nog niet kent</td><td>Een gewone tegel zonder niveau</td><td>Een vage tegel die zegt waar je moet zijn</td><td><button class="toon" data-toon="pauze:spelen:werk">Bekijk</button></td></tr>
+<tr><td>Voortgang</td><td>Eigen tab</td><td>Het Album onder Spelen</td><td><button class="toon" data-toon="pauze:spelen:album">Bekijk</button></td></tr>
+<tr><td>Halverwege stoppen</td><td>Niet uitgewerkt</td><td>Je rit wordt bewaard bij de laatste halte. Verder begint daar</td><td></td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>Drie spelers, niet alleen de mooie</h2>
+<p>Onder het beeld wissel je van speler. Net begonnen heeft geen zaak en bijna geen loopbanen. Alles in bezit heeft veertig velden en elk systeem open. Bij veertig velden staan ze op wat er moet gebeuren, het dichtstbijzijnde eerst, en doet je team ze in één keer.</p>
+</section>
+
+<section>
+<h2>Regels achter deze indeling</h2>
+<ul class="regels">
+<li><b>Eén vaste plek</b>Doen staat onder Spelen, verdienen onder Bezit. Nu en het wiel zijn alleen snelkoppelingen.</li>
+<li><b>Overal dezelfde volgorde</b>Verder, Vrij spelen, dan de rest. Een kleine bijbaan heeft genoeg aan één blad.</li>
+<li><b>Instappen is niet wisselen</b>Nu verandert pas als je een dienst, wedstrijd of klus begint.</li>
+<li><b>Samen spelen</b>Iedereen heeft een eigen menu, eigen rit en eigen voortgang. De wereld loopt door als jij pauzeert. Een tijdsprong is een voorstel aan de groep, met J of N.</li>
+</ul>
+</section>
+
+<section>
+<h2>Waar het wringt</h2>
+<ul class="open">
+<li>Bedrijven is geen eigen tab meer. Je zaken staan een laag dieper, onder Bezit.</li>
+<li>Een boer moet leren dat velden onder Spelen staan en het kasboek onder Bezit.</li>
+<li>Bewaren halverwege een rit moet per systeem worden gebouwd. Of dat overal kan, is niet nagekeken.</li>
+<li>Meteen beginnen slaat de reis door Grunn over. De route is de tweede knop; misschien moet dat andersom.</li>
+<li>Nog geen speler heeft ermee gewerkt. De getallen bij de opdrachten zijn de kortste weg, niet wat mensen echt doen.</li>
+<li>In het spel zelf is niets veranderd.</li>
+</ul>
+</section>
+</main>
+<script src="iconen.js"></script>
+<script src="kleding.js"></script>
+<script src="kaartdata.js"></script>
+<script src="prototype.js"></script>
+<script src="winkel.js"></script>
+<script src="uitbreiding.js"></script>
+<script src="winkels.js"></script>
+<script src="route-b.js"></script>
+<script>for (const b of document.querySelectorAll('[data-spel]')) b.addEventListener('click', () => { PROEF.DOE.spel(...b.dataset.spel.split(':')); document.getElementById('doos').scrollIntoView({ block: 'center' }); });</script>
+</body>
+</html>

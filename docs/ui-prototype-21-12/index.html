@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Voorstel menu's en HUD</title>
-<meta name="claude:search" content="Voorstel met klikbaar prototype voor een rustigere, meer visuele UI van GDE Groningen: hoofdmenu, escape-menu en HUD. Bevat wat goede UI is en wat niet, vergelijking met nu, waar elke functie blijft en de bouwvolgorde.">
+<meta name="claude:search" content="Voorstel met klikbaar prototype voor een rustigere, meer visuele UI van GDE Groningen: hoofdmenu, escape-menu en HUD. Bevat wat goede UI is en wat niet, vergelijking met nu, waar elke functie blijft en de bouwvolgorde. Met een knop bovenaan wissel je naar route B, een tweede indeling met zes tabs en een klein pauzeblad.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="prototype.css">
 <style>
@@ -19,6 +19,7 @@ body { margin: 0; background: var(--vlak); color: var(--t1); font: 17px/1.55 var
 .pagina > p, .pagina section p { max-width: 68ch; margin: 0 0 14px; }
 .pagina h1 + p { margin-top: 10px; font-size: 19px; color: var(--t2); }
 .pagina .doos { border-radius: 8px; margin-top: 22px; }
+.wissel { max-width: 1120px; margin: 0 auto; padding: 18px 20px 0; display: flex; flex-wrap: wrap; gap: 8px; } .wissel button { font: 800 19px/1 var(--kop); min-height: 44px; padding: 0 16px; color: var(--t1); background: var(--blad); border: 2px solid var(--lijn); border-radius: 7px; cursor: pointer; } .wissel button[aria-pressed="true"] { background: #0e6b3c; border-color: #0e6b3c; color: #fff; } .wissel button:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; } #routeb { display: block; width: 100%; height: 2600px; border: 0; } #routeb[hidden] { display: none; }
 #bar { display: grid; gap: 8px; margin-top: 12px; }
 #bar > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 #bar b { width: 108px; font-size: 15px; color: var(--t2); font-weight: 400; }
@@ -58,6 +59,8 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 </style>
 </head>
 <body>
+<nav class="wissel" aria-label="Kies een voorstel"><button type="button" data-route="a" aria-pressed="true">Eerste indeling</button><button type="button" data-route="b" aria-pressed="false">Route B: eerst spelen</button></nav>
+<iframe id="routeb" title="Route B, het tweede voorstel" allow="fullscreen; gamepad" hidden></iframe>
 <main class="pagina">
 <h1>Meer beeld, minder woorden</h1>
 <p>De zeefdruk blijft. Het voorstel haalt weg wat dubbel staat, geeft elke functie een eigen teken en laat percentages alleen nog als ring of stipjes zien. Hieronder probeer je alles zelf: hoofdmenu, escape-menu, HUD, kaart, laadschermen, kledingkast en winkels.</p>
@@ -208,5 +211,17 @@ ol.bouw, ul.open { max-width: 72ch; padding-left: 22px; } ol.bouw li, ul.open li
 <script src="uitbreiding.js"></script>
 <script src="winkels.js"></script>
 <script>for (const e of document.querySelectorAll('[data-ic]')) e.outerHTML = `<svg viewBox="0 0 256 256" aria-hidden="true">${window.GDE_ICONS[e.dataset.ic] || ''}</svg>`;</script>
+<script>
+{ // De twee voorstellen op een pagina: route B is een eigen bestand in een kader, zodat ze elkaar niet in de weg zitten. #route-b opent hem direct.
+const kader = document.getElementById('routeb'), eerste = document.querySelector('main.pagina'), knoppen = [...document.querySelectorAll('[data-route]')];
+const thema = () => kader.contentWindow?.postMessage({ thema: document.documentElement.dataset.theme || '' }, '*');
+const toon = (b) => { if (b && !kader.src) kader.src = 'route-b.html'; kader.hidden = !b; eerste.hidden = b; for (const k of knoppen) k.setAttribute('aria-pressed', String((k.dataset.route === 'b') === b)); };
+for (const k of knoppen) k.addEventListener('click', () => { const b = k.dataset.route === 'b'; toon(b); try { location.hash = b ? 'route-b' : 'eerste'; } catch { /* de pagina werkt ook zonder */ } });
+addEventListener('hashchange', () => toon(location.hash === '#route-b')); kader.addEventListener('load', thema);
+new MutationObserver(thema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+addEventListener('message', (e) => { if (e.source === kader.contentWindow && e.data?.routeB > 0) kader.style.height = Math.min(9000, e.data.routeB) + 'px'; });
+toon(location.hash === '#route-b');
+}
+</script>
 </body>
 </html>

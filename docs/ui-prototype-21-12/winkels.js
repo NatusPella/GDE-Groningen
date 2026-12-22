@@ -201,5 +201,6 @@ PAGINA.spelers = DIEP.spelers; DIEP.spelers = clubOud; // Voetbal onder Doen; on
 for (const [k] of SUBS.bedrijven) if (DIEP[k]) { PAGINA[k] = DIEP[k]; delete DIEP[k]; } // bedrijven zijn gewone onderdelen
 const balkClub = UIT.balk; UIT.balk = () => balkClub() + (S.scherm === 'pauze' ? `<div><b>Speler</b>${bk('eigenclub:ja', 'Met een club', S.club)}${bk('eigenclub:nee', 'Zonder club', !S.club)}</div>` : '');
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-winkel],[data-diep],[data-laad]'); if (!b) return; const q = b.dataset; S.oud = false; S.diep = ''; S.vel = ''; if (q.winkel === 'maker') DOE.maker(); else if (q.winkel) DOE.winkelin(q.winkel); else if (q.laad) DOE.laad(q.laad, false); else { S.scherm = 'pauze'; S.tab = 'bezit'; DOE.diep(q.diep); } document.getElementById('doos').scrollIntoView({ block: 'start', behavior: S.set['toegangMinder beweging'] ? 'auto' : 'smooth' }); });
+PROEF.WINK = { pl, segment, maat }; // voor route-b.js
 teken();
 }

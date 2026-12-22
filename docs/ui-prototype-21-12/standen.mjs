@@ -2,6 +2,7 @@
 import net from 'node:net';
 export async function alleStanden(c) {
   const standen = [];
+  if (await c.evalJs('!!PROEF.B')) return standenB(c); // route-b.html
   for (const v of ['', 'nieuw', 'laden', 'samen']) standen.push(['hoofdmenu-' + (v || 'start'), `S.scherm='titel';S.vel='${v}'`]);
   const { tabs, subs, scenes, instel } = await c.evalJs(`({tabs:PROEF.TABS.map(t=>t[0]),subs:Object.fromEntries(Object.entries(PROEF.SUBS).map(([k,v])=>[k,v.map(x=>x[0])])),scenes:Object.keys(PROEF.SCENES),instel:PROEF.INSTEL.map(x=>x[0])})`);
   for (const t of tabs) for (const s of subs[t] || ['']) {
@@ -32,6 +33,25 @@ export async function alleStanden(c) {
   standen.push(['snel-wiel', `${dicht}S.sub.bedrijven='burger';S.scherm='spel';S.scene='lopen';S.wiel=0`]);
   standen.push(['snel-tip', `${dicht}S.scherm='spel';S.scene='lopen';for(const k in PROEF.H)delete PROEF.H[k];S.tip='boerderij';PROEF.H.tip=Date.now()+9e4`], ['snel-tip-club', `S.scene='boer';S.tip='spelers'`], ['snel-erf', `S.scene='boer';delete PROEF.H.tip;PROEF.teken();PROEF.toets('Escape')`], ['snel-trekker', `S.scherm='spel';S.scene='trekker';PROEF.teken();PROEF.toets('Escape')`], ['snel-veld', `S.scherm='spel';S.scene='voetbal';PROEF.teken();PROEF.toets('Escape')`], ['snel-verhaal', `S.scherm='spel';S.scene='opdracht';PROEF.teken();PROEF.toets('Escape')`]);
   return standen;
+}
+// De schermen van route B, elk met de drie voorbeeldspelers waar dat iets uitmaakt.
+async function standenB(c) {
+  const l = [], p = `S.diep='';S.vraag='';S.wiel=-1;S.apparaat='toets';`, { subs, spel, scenes, zaak } = await c.evalJs(`({subs:Object.fromEntries(Object.entries(PROEF.SUBS).map(([k,v])=>[k,v.map(x=>x[0])])),spel:Object.entries(PROEF.B.SPEL).map(([k,v])=>[k,Object.keys(v.delen||{}),!!v.vrij||k==='voetbal']),scenes:Object.keys(PROEF.SCENES).filter(k=>k.startsWith('b_')),zaak:Object.keys(PROEF.B.ZAAK)})`);
+  for (const w of ['nieuw', 'vol', 'half']) {
+    l.push([`${w}-nu`, `${p}PROEF.B.zetSpeler('${w}');S.scherm='pauze';S.tab='nu'`]);
+    for (const t of ['spelen', 'bezit']) for (const s of subs[t]) if (w === 'half' || !['kleding', 'garage', 'spullen', 'verhaal', 'album'].includes(s)) l.push([`${w}-${t}-${s}`, `${p}S.scherm='pauze';S.tab='${t}';S.sub['${t}']='${s}'`]);
+    for (let i = 0; i < 4; i++) l.push([`${w}-velden-${i}`, `${p}S.kies.veldsoort='${i}';PROEF.DOE.spel('boer','velden')`]);
+  }
+  for (const t of ['prestaties', 'veroverd', 'dagboek', 'fotos']) l.push(['album-' + t, `${p}S.scherm='pauze';S.tab='spelen';S.sub.spelen='album';S.kies.album='${t}'`]);
+  for (const [k, delen, vrij] of spel) for (const d of ['verder', ...(vrij ? ['vrij'] : []), ...delen]) l.push([`spel-${k}-${d}`, `${p}PROEF.B.zetSpeler('vol');PROEF.DOE.spel('${k}','${d}')`]);
+  l.push(['spel-bewaard', `${p}S.bewaard={trein:'Loppersum'};PROEF.DOE.spel('trein')`], ['nu-bewaard', `${p}S.bezig='trein';S.scherm='pauze';S.tab='nu'`]);
+  for (const z of [...zaak, 'bord']) l.push(['zaak-' + z, `${p}PROEF.DOE.diep('${z}')`]);
+  for (const t of ['percelen', 'team', 'machines', 'erf', 'kas']) l.push(['zaak-boer-' + t, `${p}S.kies.boerb='${t}';PROEF.DOE.diep('boerderij')`]);
+  l.push(['mensen', `${p}S.tab='spelen';S.sub.spelen='verhaal';S.diep='mensen'`], ['spelletjes', `${p}S.tab='spelen';S.sub.spelen='sport';S.diep='spelletjes'`]);
+  for (const s of scenes) l.push(['hud-' + s, `${p}S.scherm='spel';S.scene='${s}'`], ['kort-' + s, `${p}S.scene='${s}';S.rit=PROEF.SCENES['${s}'].kort;S.scherm='kort';S.kies.kort='${s === 'b_klein' ? '' : 'toetsen'}'`]);
+  l.push(['wiel', `${p}S.scherm='spel';S.scene='b_trein';S.wiel=0`]);
+  for (const [t, s] of [['samen', ''], ...subs.systeem.map((x) => ['systeem', x]), ['kaart', '']]) l.push([`${t}${s && '-' + s}`, `${p}S.scherm='pauze';S.tab='${t}';S.sub['${t}']='${s}'`]);
+  return l;
 }
 // Een vrije poort voor de eigen Chrome, zodat controles naast elkaar kunnen draaien. Begint bij het procesnummer: vroeg iedereen tegelijk
 // om een willekeurige vrije poort, dan kregen er soms twee dezelfde en sloot de een de Chrome van de ander.

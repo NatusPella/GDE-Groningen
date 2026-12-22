@@ -76,6 +76,18 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 - Kaart: rechterstick schuift, LT en RT zoomen, X zet een speld in het midden. HUD: LB is het wiel (de stick wijst aan), View de kaart, A en B stemmen.
 - Bij een vraag blijft de keuze in de vraag. Valt de controller weg, dan opent het menu; in Samen spelen loopt de wereld voor de anderen door.
 
+## Route B: een tweede indeling
+
+Het spel heeft naast voetbal en de boerderij ook treinen, bussen, vracht en vliegen. Een eigen tab per systeem houdt niet op. Route B (`route-b.html`, ook via de knop bovenaan het prototype) lost dat anders op:
+
+- zes tabs: Nu, Kaart, Spelen, Bezit, Samen en Systeem;
+- tijdens een rit of wedstrijd geeft Esc een klein pauzeblad, met het hele menu één knop verder;
+- elk groot systeem heeft onder Spelen hetzelfde menu: Verder, Vrij spelen en eigen onderdelen;
+- spelen staat onder Spelen, beheren onder Bezit, met een knop heen en weer;
+- wie halverwege stopt, gaat later verder bij de laatste halte.
+
+Samen spelen: iedere speler heeft een eigen menu, rit en voortgang. De wereld loopt door bij pauze. Een tijdsprong is een voorstel aan de groep (J of N). Valt iemand weg, dan blijft diens bewaarde rit van die speler; wie later aansluit, begint gewoon zelf. Bewaren halverwege een rit is per systeem nog te bouwen en hier niet nagekeken in de spelcode.
+
 ## Rust bij het klikken
 
 Een klik ververst alleen het deel dat verandert, bijvoorbeeld het paneel rechts. De bovenbalk, de lijst links en de rest blijven staan en geen animatie begint opnieuw. Alleen een ander scherm schuift kort in. In het spel vraagt dat een menu dat bijwerkt in plaats van opnieuw opbouwt.

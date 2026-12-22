@@ -30,7 +30,7 @@ const SCAN = `(async(js,volgA)=>{const S=PROEF.S,st=document.getElementById('sta
   terug();const begin=S.scherm;let k=0;if(begin!=='spel')for(;k<5&&!(S.scherm==='spel'||S.scherm==='titel'&&!S.vel);k++)__tik(1);if(begin!=='spel'&&k===5)m.add('B komt er niet uit');terug();r.m=[...m];return r})`;
 try {
   await c.send('Page.enable'); await c.send('Emulation.setFocusEmulationEnabled', { enabled: true }); await c.send('Page.addScriptToEvaluateOnNewDocument', { source: NEP }); await c.send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await c.send('Page.navigate', { url: pathToFileURL(path.join(hier, 'index.html')).href });
+  await c.send('Page.navigate', { url: pathToFileURL(path.join(hier, process.env.GDE_UI_PAGINA || 'index.html')).href });
   for (let i = 0; i < 100; i++) { await slaap(150); if (await c.evalJs('!!(window.PROEF&&PROEF.UIT.meting?.WINKEL&&window.__pl)').catch(() => false)) break; }
   await c.evalJs(`document.getElementById('doos').style.width='1280px';PROEF.S.set['toegangMinder beweging']=true;PROEF.teken();document.fonts.ready.then(()=>1)`);
   if (keus !== 'tocht') {
