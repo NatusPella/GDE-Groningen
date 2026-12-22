@@ -2,6 +2,7 @@
 // er te zien en te doen is: de stand van het land en de volgende taak, het teeltplan per perceel (het gewas voor het volgende zaaien), de
 // machines die je huurt of koopt, en wat de boerderij tot nu toe opbracht. De gegevens komen uit boerderijlive.js (en boerderij.js); dit
 // bestand is alleen DOM. Het werk zelf doe je op het land: de bijbaan "Eigen boerderij" bij Hoogkerk. Niet door een mens in beeld bekeken.
+import { blocks } from './dsvisual.js';
 import { icoon as fIcoon } from './icons.js';
 import * as B from './boerderij.js';
 import { getBoerderij, kiesGewas, koopMachine, getBedrijf, koopPerceel, huurPerceel, zegOpPerceel, verkoopPerceel, betaalSchuldPerceel, zetThuis, zetActief, schuurNaarErf, erfNaarSchuur, koopMachineCat, huurMachineCat, verkoopMachineCat, onderhoudMachine, loonwerk, loonwerkAfleveren, leenGeld, losAf, contracten, neemContract, rangSlotVoor, rangStand, hofwinkelStand, verkoopHofwinkel } from './boerderijlive.js';
@@ -221,7 +222,7 @@ function machinepark(b, geld) {
   const eigen = [...bd.machinepark.machines, ...bd.machinepark.werktuigen];
   const rijen = eigen.map((m) => {
     const c = PC.MACHINE_CATALOGUS[m.type], isM = c.soort === 'machine';
-    const staat = `${M.staat(m)} (slijtage ${Math.round(m.slijtage)}%)`;
+    const staat = `${M.staat(m)} ${blocks(1 - m.slijtage / 100, { label: 'Staat' })}`;
     const erfNaam = PC.erfDef(m.erf).naam;
     const bezit = m.bezit === 'gehuurd' ? `gehuurd, ${euro(c.huurDag)} per dag${m.achterstand ? ' · <b>achterstand</b>' : ''}` : 'van jou';
     const ob = M.onderhoudKosten(m);
@@ -229,7 +230,7 @@ function machinepark(b, geld) {
       ob > 0 ? knop('onderhoud', `Onderhoudsbeurt ${euro(ob)}`, { uid: m.uid }, geld < ob) : '',
       m.bezit === 'gehuurd' ? knop('terug', 'Breng terug', { uid: m.uid }) : knop('verkoop', `Verkoop ${euro(M.verkoopWaarde(m))}`, { uid: m.uid }),
     ].filter(Boolean).join(' ');
-    const feiten = [isM ? `diesel ${pct(M.brandstofPct(m))}` : '', staat, bezit, `op ${esc(erfNaam)}`].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
+    const feiten = [isM ? `diesel ${blocks(M.brandstofPct(m), { label: 'Diesel' })}` : '', staat, bezit, `op ${esc(erfNaam)}`].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
     return `<div class="bd-rij bd-pc" data-fp-rij="${fpSleutelCat(m.type)}">${fpHtml(fpSleutelCat(m.type), c.naam, 's')}<span class="bd-naam"><b>${esc(c.naam)}</b><span class="bd-feiten">${feiten}</span></span><span class="bd-acties">${knoppen}</span></div>`;
   }).join('') || leegHtml('m:trekker-klein', 'Nog geen machines of werktuigen: koop of huur ze hieronder.');
   const vrij = PC.vrijePlekken(bd, bd.thuis);

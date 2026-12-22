@@ -3,6 +3,7 @@
 // Vier soorten dingen zien er anders uit: status is platte tekst, navigatie een onderstreping, een keuze een segmentknop met vinkje, een actie een knop (één gele per scherm). De HTML komt uit pure functies (testbaar in node:
 // scripts/voetbal_ui_test.mjs); renderVoetbalPanel zet hem in de DOM en luistert op `data-vb`. Toetsenbord, controller en aanraken doen hetzelfde (gewone knoppen); Esc of B gaat terug (pausemenu).
 // Samen spelen: het Clubhuis is van de speler zelf; een gast ziet Meedoen-uitleg in plaats van Speel de wedstrijd en kan de tactiek en de transfers van de host niet wijzigen (env.samen).
+import { blocks } from './dsvisual.js';
 import { keyTextHtml } from './keycap.js';
 import { hoofdspeler } from './players.js';
 import * as C from './voetbalcarriere.js';
@@ -122,7 +123,7 @@ function spelerKaart(c, env) {
   const sq = C.squadOf(c, c.club, env.getClub).find((q) => q.id === p.id) || p;
   const spons = nieuweSponsors(c) ? `<p class="vb-tip">Er zijn sponsors die op antwoord wachten. ${link('tab:club', 'Naar Club')}</p>` : '';
   return `<section>${tussen('Jouw speler')}<div class="vb-speler-kop"><span class="vb-nr">${sq.num || ''}</span><div><h3>${esc(p.name)}</h3><p>${pos(p.role)}<span>${esc(ROLE_NAMES[p.role])}</span>${c.injury ? `<span class="vb-blessure">${esc(c.injury.text)}</span>` : ''}</p></div><div class="vb-rating"><b>${rating}</b><small>rating</small></div></div>` +
-    `<div class="vb-veldrij"><span class="vb-veldrij__l">Energie</span>${bar(`${O.energy(c.fatigue)}%`, O.energy(c.fatigue) / 100, true)}</div><div class="vb-veldrij"><span class="vb-veldrij__l">Vorm</span><span class="vb-feit">${trend(ov.formArrow)}</span></div>${spons}</section>`;
+    `<div class="vb-veldrij"><span class="vb-veldrij__l">Energie</span>${blocks(O.energy(c.fatigue) / 100, { label: 'Energie' })}</div><div class="vb-veldrij"><span class="vb-veldrij__l">Vorm</span><span class="vb-feit">${trend(ov.formArrow)}</span></div>${spons}</section>`;
 }
 
 // ---- Selectie ----

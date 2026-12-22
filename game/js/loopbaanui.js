@@ -408,7 +408,7 @@ function actieHtml(profiel, id) {
   else if (a.soort === 'doel') knop = `<button type="button" class="m-bp lb-hoofd ds-m-knop" data-todo-goal="job:${esc(a.baan)}">${esc(a.label)}</button>`;
   else if (a.soort === 'activiteiten') knop = `<button type="button" class="m-bp lb-hoofd ds-m-knop" data-goto="todo">${esc(a.label)}</button>`;
   else knop = `<span class="pm-badge" data-tone="ok">${esc(a.label)}</span>`;
-  const balk = d.volgend ? `<div class="lb-voort"><span class="lb-voort__t">Niveau ${d.niveau} van ${L.MAX_NIVEAU}</span><span class="m-bar"><i data-bar="lbd-${esc(id)}" data-w="${e.pct}"></i></span><b class="lb-voort__p">${e.pct}%</b></div>` : '';
+  const balk = d.volgend ? `<div class="lb-voort"><span class="lb-voort__t">Niveau ${d.niveau} van ${L.MAX_NIVEAU}</span><span class="m-bar"><i data-bar="lbd-${esc(id)}" data-w="${e.pct}"></i></span></div>` : '';
   // #1264: bij een vak dat nog niet begon staat de eerste klus al in zijn eigen kader (startHtml): niet ook onder de knop
   const hint = a.soort === 'start' && L.startVan(id) ? '' : a.hint;
   return `<div class="lb-vast" role="group" aria-label="Wat nu"><div class="lb-actie__r">${knop}${hint ? `<p class="lb-actie__hint">${esc(hint)}</p>` : ''}</div></div><section class="lb-actie" aria-label="Voortgang en eisen">${balk}` +

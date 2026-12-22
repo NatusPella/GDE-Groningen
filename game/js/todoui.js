@@ -2,6 +2,7 @@
 // shell, keys and focus; this renders their content and handles their
 // clicks). Data comes from todo.js; the look is menu.css (m-*) and
 // pausemenu.css (ov-*, td-*).
+import { blocks } from './dsvisual.js';
 import { icoon } from './icons.js';
 import { hoofdspeler } from './players.js';
 import { keyTextHtml } from './keycap.js';
@@ -314,10 +315,10 @@ function voortgangBlokHtml(extra) {
   try { info = gameProgress(); } catch (e) { info = null; }
   let blok = '';
   if (info && info.parts.length) {
-    const regel = (p) => (p.id === 'kaart' ? (p.done > 0 ? `${p.pct}%` : 'nog niets') : progressPartText({ ...p, pct: 0 }).replace(/ · 0%$/, ''));
+    const regel = (p) => (p.id === 'kaart' ? (p.done > 0 ? 'bezig' : 'nog niets') : progressPartText({ ...p, pct: 0 }).replace(/ · 0%$/, ''));
     // S12: twee balken, want het verhaal hoort bij dit spel en de rest bij dit apparaat (eerst één "x% van het spel" dat die twee mengde)
     const { verhaal, rest } = splitProgress(info);
-    const balk = (pct, wat) => `<div class="sp-voortgang__pct"><b>${pct}%</b><span>${wat}</span></div><span class="m-bar on"><i style="width:${pct}%"></i></span>`;
+    const balk = (pct, wat) => `<div class="sp-voortgang__pct">${blocks(pct / 100, { total: 10, label: wat })}<span>${wat}</span></div>`;
     blok = `<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3>${verhaal ? balk(verhaal.pct, 'van het verhaal (dit spel)') : ''}${rest ? balk(rest.pct, 'van de rest (op dit apparaat)') : ''}` +
       `<dl class="sp-regels">${info.parts.map((p) => `<dt>${esc(p.label)}</dt><dd>${esc(regel(p))}</dd>`).join('')}</dl></section>`;
   } else blok = '<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3><p class="sp-hulp">Je voortgang verschijnt zodra het spel geladen is.</p></section>';

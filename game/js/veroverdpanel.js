@@ -4,6 +4,7 @@
 // #906: de kop is een hero met de stand, daaronder de eerstvolgende taken als kaarten, de uitleg
 // met de echte aantallen en pas dan de lijst met provincies en gebieden. Kop, stand, taken en
 // uitleg zitten samen in één scrolvlak, zodat de taken altijd in beeld beginnen.
+import { blocks } from './dsvisual.js';
 import { icoon } from './icons.js';
 import { keepFocus } from './focusbehoud.js';
 import { gebiedenHtml, kiesGebied, reisNaar, volgendeTaken, soortenStand, GEBIEDEN_CSS } from './gebiedenui.js';
@@ -117,7 +118,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     // #906: de kop zegt waar je staat in gewone taal; de exacte stand staat er als woorden naast,
     // en één zin zegt wat veroveren oplevert.
     const titel = s.totaal && s.klaar >= s.totaal ? 'Heel Grunn is van jou' : s.klaar > 0 ? 'Je bent op weg' : 'Nog niets veroverd';
-    const hero = `<section class="pm-hero vo-hero" aria-label="Veroverd"><div class="pm-hero-h"><span class="m-eb">Veroverd</span><span class="pm-badge" data-tone="ok">${s.pct}% van Grunn</span></div>` +
+    const hero = `<section class="pm-hero vo-hero" aria-label="Veroverd"><div class="pm-hero-h"><span class="m-eb">Veroverd</span>${blocks(s.pct / 100, { label: 'Van Grunn veroverd' })}</div>` +
       `<h2 class="pm-hero-t">${esc(titel)}</h2>` +
       `<p class="pm-hero-lead">Doe alles wat er in een gebied te doen is, dan is het van jou: een titel, geld en een vlag op de kaart. Je hoeft niemand kwaad te doen.</p>` +
       // #999 (24-11): "Gebieden: 0 van 72 veroverd" stond hier en in de eerste tegel eronder; met tegels staat het alleen daar
@@ -125,7 +126,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     // #1269: zonder gebieden (nog niet geladen) zijn "0 van 0"-tegels leeg gepraat: ze komen er niet
     const stats = `<div class="pm-stats vo-stats">` + (!s.totaal ? '' :
       `<span class="pm-stat" data-tone="accent"><b>${s.klaar}</b><span>van ${s.totaal} gebieden veroverd</span><span class="m-bar${s.klaar ? ' on' : ''}"><i data-bar="vo-gebieden" data-w="${s.pct}"></i></span></span>` +
-      `<span class="pm-stat"><b>${s.kaartGedaan}</b><span>van ${s.kaartTotaal} deelgebieden op de kaart verkend (${s.kaartPct}%)</span><span class="m-bar${s.kaartGedaan ? ' on' : ''}"><i data-bar="vo-kaart" data-w="${s.kaartPct}"></i></span></span>`) +
+      `<span class="pm-stat"><b>${s.kaartGedaan}</b><span>van ${s.kaartTotaal} deelgebieden op de kaart verkend</span><span class="m-bar${s.kaartGedaan ? ' on' : ''}"><i data-bar="vo-kaart" data-w="${s.kaartPct}"></i></span></span>`) +
       (s.totaal || taken.length ? volgendeStats(taken) : '') + `</div>`;
     // #906: de eerstvolgende taken staan direct in beeld als kaarten, met per kaart één actie:
     // een doel op de kaart zetten. De gegevens komen uit volgendeTaken(), dezelfde bron als "Te doen".
