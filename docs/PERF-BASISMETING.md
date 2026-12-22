@@ -2,7 +2,7 @@
 
 Doel: één keer op een stille machine meten hoe het spel loopt (fps, haperingen, laadtijd, heap en GC), zodat elk prestatiebesluit een nulmeting heeft.
 De cijfers van 13-12 en 20-12 komen van een belaste machine (andere Electron-instanties, 8 tot 17 fps) en zijn daarom alleen bruikbaar als richting.
-**Status: scriptopzet en draaiboek staan klaar; er is niets gemeten.** De meting is exclusief en hoort bij de coördinator (AGENTS.md).
+**Status: op 22-12 een keer gemeten, maar de GPU klokte niet op (zie Uitkomsten): de fps-cijfers zijn geen geldige basis en moeten over.** De meting is exclusief (AGENTS.md).
 
 ## Voorwaarden (toetsbaar)
 
@@ -30,3 +30,51 @@ Elke stap schrijft naar `<out>`; `meetRecord` in het script legt per stap commit
 ## Samen spelen
 
 Alles lokaal per speler; er gaat niets naar buiten (constitution 4).
+
+## Uitkomsten 22-12-2026
+
+### Omstandigheden
+
+- Commit ac0d6de15 (main), verse stage met een vers gebouwde wereld (caches van een andere worktree), alle vijf stappen uit het plan, een Electron tegelijk, wegwerpprofielen. Voorcontrole voor elke stap stil (CPU 1 tot 11 %); een uitzondering: direct voor norm30 19,8 %, waarna norm30 zelf op stilte wachtte (`--stil=20`).
+- i7-11700KF, 17 GB, RTX 3060 (driver 621.47), bureaupc zonder accu, energieschema Hoge prestaties. Open op de achtergrond: onder meer Discord, Steam, ChatGPT en Claude (niet afgesloten).
+- WebGL: `ANGLE (NVIDIA, NVIDIA GeForce RTX 3060, Direct3D11)`, dus geen SwiftShader of geïntegreerde GPU. Canvas 1904x993 (venster 1920x1080), pixelratio 1; fpslaad op vaste stand Hoog zonder automatische resolutie, norm30 op stand Vlot met regelaar (renderschaal zakte tot 0,6).
+- Electron met `--in-process-gpu` en `--no-sandbox` (nodig in de agentomgeving); dat wijkt af van wat een speler draait. Het venster start met `show:false`; of het echt zichtbaar was, is niet in beeld bekeken.
+
+### Waarom de fps niet klopt
+
+- Tijdens het spelen bleef de RTX 3060 meestal in P8/P5 op 210 tot 700 MHz en 15 tot 25 W (kort P0, 1807 MHz), met geheugenklok 405 tot 810 MHz. `nvidia-smi` meldt `display_active: Disabled`: waarschijnlijk stond het scherm uit (niet vastgesteld). Gemeten GPU-tijd 26 tot 34 ms, ook op Laag.
+- Herhaling van een fpslaad-ronde met `GDE_TEST_VISIBLE=1` en bemonstering elke 5 s: hetzelfde beeld (tabel). Een zichtbaar venster lost het dus niet op; de oorzaak is niet bewezen.
+- Vergelijk: PERF-STIL-21-11 (stille machine) Hoog 42 tot 48 fps in de benchmark; PERF-60-NORMAAL-22-11 rustige stad 50 tot 56 fps. PERF-ANALYSE-21-12 noemt p50 50 tot 67 ms, maar op 1,5x throttle. De routes verschillen, dus niet een op een.
+- Binnen dit uur ook onderling ongelijk: de heap/GC-run (zonder throttle) deed foot/ring/a7 in 38 tot 44 ms per beeld, norm30 (1,32x) in 64 tot 100 ms.
+
+**Over te doen met het scherm aan en iemand erbij**, met `nvidia-smi` ernaast (klok hoort rond 1,8 GHz te liggen).
+
+### fps en haperingen (indicatie, niet als basis gebruiken)
+
+fpslaad, mediaan van 3 rondes van 15 s per route, stand Hoog; laatste kolom: de zichtbare herhaling (1 ronde).
+
+| route | fps gem. | p5 | p1 | langste beeld | >50 ms | hoofdthread | zichtbaar fps gem. |
+|---|---|---|---|---|---|---|---|
+| stad dag | 10,6 | 7,5 | 0,7 | 1,6 s | 85 | 81 ms | 12,4 |
+| stad nacht | 18,0 | 10 | 1,9 | 1,1 s | 67 | 49 ms | 15,6 |
+| platteland (auto) | 10,1 | 7,5 | 0,6 | 3,6 s | 57 | 90 ms | 14,8 |
+| water (boot) | 22,8 | 15 | 5 | 0,7 s | 41 | 29 ms | 22,2 |
+| binnen | 27,9 | 20 | 20 | 50 ms | 5 | 11 ms | 27,9 |
+| voetbalwedstrijd | 27,2 | 20 | 20 | 83 ms | 10 | 24 ms | 26,6 |
+
+- norm30 (referentie 1,32x, regelaar aan): **ROOD**, ook "Stabiel 60 fps" en "Geen freeze". p50 / p99 / max in ms: ring 67 / 133 / 183, spoor 100 / 200 / 633, a7 67 / 200 / 650, te voet 67 / 150 / 200. Pop-in ook rood (a7: 46 % van de gebouwen verschijnt binnen 90 m, max 10 %).
+- Ladder (4 rondes, automatisch, te voet door het centrum): alle standen 27 tot 29 fps, 1%-low 20; cpu 15 tot 20 ms, gpu 26 tot 34 ms. De standen verschillen bijna niet: past bij een GPU die niet opklokt.
+- Heap/GC-run (zonder throttle), gem. / p99 / max in ms: te voet 40 / 100 / 317, ring 38 / 83 / 300, a7 44 / 117 / 400.
+
+### Laadtijd en geheugen (minder gevoelig voor de GPU-klok, niet daarvan los)
+
+- Tot spel-gestart met de echte opwarm (`?warm`, fpslaad): 47,5 tot 55,4 s (mediaan 48,8; zichtbaar 47,8).
+- Zonder opwarm (loadcheck, 6 runs van dezelfde build): titel 13,8 s, spel-gestart 15,6 tot 15,9 s. Ruisvloer ongeveer 0,3 s.
+- JS-heap: 1,3 GB bij de start, 2,0 tot 3,4 GB op de routes (ring met throttle het hoogst).
+- Alle Electron-processen samen, elke 5 s bemonsterd: piek werkset 7,4 GB, privé 7,9 GB (gedeeld geheugen telt in de werkset dubbel). Voor een pc met 8 GB is dat waarschijnlijk te veel; niet op zo'n pc getest.
+
+### Niet gemeten
+
+- GC-pauzes: `--trace-gc` leverde niets in het log op (`gc.json` is leeg); dit blijft de bekende onbewezen logroute.
+- Spawnlus, tijdmeting per verhaalstap, Samen spelen (ook niet over internet), andere hardware.
+- De oorzaak van `WebGL: too many errors` (in elke fpslaad-run, three.module.js): de eerste fouten staan niet in het log. Apart uitzoeken.
