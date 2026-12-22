@@ -230,3 +230,17 @@ html.reduce-motion .bz-vasthoud::before, html.rustig-drukwerk .bz-vasthoud::befo
 /* Beheer van een winkel (#1102): prijs, voorraad en openingstijd als stappers naast elkaar */
 .bz-knoppen { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); margin-bottom: var(--ds-s-3); }
 .bz-knop { display: flex; flex-direction: column; gap: var(--ds-s-1); }
+
+/* ---- Te koop en Bedrijven: de rijen als tegels links, het gekozen pand of perceel rechts (ADR 0096) ---- */
+#pause-menu .bz-md--koop, #pause-menu .bz-md--bedrijven { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#pause-menu .bz-md--koop .bz-lijst, #pause-menu .bz-md--bedrijven .bz-lijst { border: 0; background: none; }
+#pause-menu .bz-md--koop .bz-lijst__rijen, #pause-menu .bz-md--bedrijven .bz-lijst__rijen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-s-3); max-height: 56vh; padding: var(--ds-s-1); }
+#pause-menu .bz-md--koop .bz-rij, #pause-menu .bz-md--bedrijven .bz-rij { min-height: var(--ds-tegel-h-laag); padding: var(--ds-s-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); }
+#pause-menu .bz-md--koop .bz-rij--sel, #pause-menu .bz-md--bedrijven .bz-rij--sel { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-klein); }
+#pause-menu .bz-md--koop .bz-rij--uit, #pause-menu .bz-md--bedrijven .bz-rij--uit { border-style: dashed; }
+#pause-menu .bz-md--koop .bz-rij__knop, #pause-menu .bz-md--bedrijven .bz-rij__knop { flex-direction: column; justify-content: center; gap: var(--ds-s-2); text-align: center; }
+#pause-menu .bz-md--koop .bz-rij__tekst, #pause-menu .bz-md--bedrijven .bz-rij__tekst { flex: none; align-items: center; width: 100%; }
+#pause-menu .bz-md--koop .bz-rij__tekst b, #pause-menu .bz-md--bedrijven .bz-rij__tekst b { white-space: normal; overflow-wrap: anywhere; }
+#pause-menu .bz-md--koop .bz-rij__tekst small, #pause-menu .bz-md--bedrijven .bz-rij__tekst small { display: none; }
+#pause-menu .bz-md--koop .bz-rij__waarde, #pause-menu .bz-md--bedrijven .bz-rij__waarde { text-align: center; }
+@media (max-width: 900px) { #pause-menu .bz-md--koop, #pause-menu .bz-md--bedrijven { grid-template-columns: minmax(0, 1fr); } }
