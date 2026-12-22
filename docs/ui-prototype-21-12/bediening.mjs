@@ -35,7 +35,7 @@ try {
   await klik(knop('Doen')); await klik(knop('Activiteiten')); await klik(knop('Hengelen')); ok(await c.evalJs(`document.querySelector('#stage h2')?.textContent==='Hengelen'`), 'een tegel vult het detail');
   await klik(knop('Vergelijk met nu')); ok((await st()).oud, 'Vergelijk toont het huidige scherm'); await klik(knop('Terug naar het voorstel'));
   await klik(knop('Bezit')); await klik(knop('Spullen')); const n = `document.querySelectorAll('#stage .grid button').length`; const voor = await c.evalJs(n);
-  await klik(knop('Weggooien')); const kort = await c.evalJs(n); await klik(knop('Weggooien'), 1900); const lang = await c.evalJs(n) ; const mel = await c.evalJs(`document.querySelector('#stage').innerText`);
+  await klik(knop('Weggooien')); const kort = await c.evalJs(n); await klik(knop('Weggooien'), 1200); const [lang, mel] = await c.evalJs(`[${n},document.querySelector('#stage').innerText]`);
   ok(kort === voor, 'kort klikken op rood doet niets'); ok(/Weggegooid/i.test(mel) || lang < voor, 'vasthouden op rood voert uit');
   await klik(knop('Systeem')); await klik(knop('Instellingen')); const rij = `[...document.querySelectorAll('#stage .instel')].find((e)=>e.textContent.includes('Gloed'))`; const sw = rij + '.outerHTML'; const s0 = await c.evalJs(sw); await klik(rij); ok(s0 !== await c.evalJs(sw), 'een schakelaar schakelt');
   await klik(knop('HUD')); await klik(`document.querySelector('[data-b="c:samen"]')`); const stem = await c.evalJs(`document.querySelector('#stage').innerText`); await klik(`document.querySelector('#stage')`); await toets('j'); ok(stem !== await c.evalJs(`document.querySelector('#stage').innerText+document.querySelector('#stage .dots,.stipjes')?.outerHTML`), 'J stemt mee');
