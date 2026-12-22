@@ -78,3 +78,31 @@ fpslaad, mediaan van 3 rondes van 15 s per route, stand Hoog; laatste kolom: de 
 - GC-pauzes: `--trace-gc` leverde niets in het log op (`gc.json` is leeg); dit blijft de bekende onbewezen logroute.
 - Spawnlus, tijdmeting per verhaalstap, Samen spelen (ook niet over internet), andere hardware.
 - De oorzaak van `WebGL: too many errors` (in elke fpslaad-run, three.module.js): de eerste fouten staan niet in het log. Apart uitzoeken.
+
+## Haperingen en CPU in de stad (22-12, na de meting)
+
+De GPU-klok is hier nog steeds onbetrouwbaar: alleen tellingen en CPU-profielen, geen fps-oordeel.
+
+### `WebGL: too many errors` en laat compileren (opgelost)
+
+- Eerste echte fout: een fragmentshader compileerde niet (`'skyCapNear' : redefinition`), daarna 256 keer `useProgram: program not valid`. Oorzaak: `skylineMaterial` (scene3d.js) omhulde een al omhuld materiaal opnieuw; elke laag zette de uniforms er nog eens bij en was een nieuw programma. De betrokken torens werden niet getekend.
+- Fpsroute (dezelfde stage en wereld, voor en na alleen dit): 2270 naar 745 shaderprogramma's in totaal; erbij tijdens stad-dag, stad-nacht, platteland, water, binnen, voetbal: 286, 129, 146, 4, 0, 93 naar 10, 0, 2, 4, 0, 5. Geen WebGL-meldingen meer.
+
+### CPU-profiel stad-dag (26 s te voet, hoofdthread 28,4 s bemonsterd)
+
+Gemaakt na de shaderfix en voor de twee versnellingen hieronder. Aandeel inclusief aanroepen; de posten overlappen.
+
+| # | post | aandeel |
+|---|---|---|
+| 1 | `update3D` (alles van de 3D-kant) | 48,7 % |
+| 2 | `postfx3d` render (scene tekenen) | 17,4 % |
+| 3 | idle | 14,3 % |
+| 4 | `updateGameplay` | 13,0 % |
+| 5 | `program` (native, buiten JS) | 10,4 % |
+| 6 | `syncPedestrianMeshes` | 8,2 % |
+| 7 | modulaire mens: `geometryFor` (vooral `buildVolume`, kleding 7,0 %) | 7,7 % |
+| 8 | `updateStreetFurniture3D` | 7,0 % |
+| 9 | `projectObject` (three: scene-doorloop) | 6,5 % |
+| 10 | `updateRoadSigns3D` (waarvan `roadSignsForMapSteps` 3,6 %) | 4,7 % |
+
+Aangepakt, zonder zichtbaar verschil: kledingbouw per mens 8,4 naar 3,1 ms in Node (uitvoer bytegelijk; puntenwolk per rig bewaard, afstand als kwadraat) en `onCarriageway` met een rechthoekstoets voor de afstandsberekening. Niet opnieuw in Electron geprofileerd. Volgende kandidaten: `sliceOf` (kledingvolume.js), straatmeubilair, de scene-doorloop.
