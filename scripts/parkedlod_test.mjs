@@ -23,4 +23,15 @@ t('de naam komt uit vehiclelod3d.js', () => {
   const src = fs.readFileSync(new URL('../game/js/vehiclelod3d.js', import.meta.url), 'utf8');
   assert.ok(/m\.name = m === m1 \? 'lod1' : 'lod2'/.test(src), 'attachVehicleLods noemt de meshes lod1 en lod2');
 });
+const { bakeBudget, URGENT_R } = await import('../game/js/parked3d.js');
+t('een blok dichtbij krijgt een ruimer budget, ver weg het oude', () => {
+  assert.ok(bakeBudget(1, URGENT_R - 1) > bakeBudget(40, Infinity));
+  assert.equal(bakeBudget(1, URGENT_R + 1), bakeBudget(1));
+  assert.equal(bakeBudget(0, Infinity), bakeBudget(0));
+});
+t('een nieuwe auto breekt een lopende bak niet af', () => {
+  const src = fs.readFileSync(new URL('../game/js/parked3d.js', import.meta.url), 'utf8');
+  assert.ok(!/c\.dirty = true; c\.job = null/.test(src), 'geen herstart per nieuwe auto');
+  assert.ok(/c\.dirty = c\.baking !== c\.added/.test(src), 'wat tijdens de bak bijkwam komt in de volgende');
+});
 console.log(process.exitCode ? 'FAIL' : `parkedlod_test ok (${n} controles)`);
