@@ -190,3 +190,26 @@ console.log('inbraak_test: OK');
   assert.equal(inNaklank(48, 48), false);
   console.log('inbraak_test: tas, terugweg en naklank ok');
 }
+
+// #1677: de tas, de terugweg en de naklank in het spel (inbraaktas.js).
+{
+  const { tasNeem, tasTik, opHoede, TERUG_M } = await import('../game/js/inbraaktas.js');
+  const w = { money: 10, onRespawn: [], clock: 10, calendar: { day: 3 }, addMessage() {} };
+  const huis = { seed: 7, x: 0, y: 0 };
+  assert.ok(tasNeem(w, { id: 'a', naam: 'een klok', waarde: 40 }, false, huis).ok);
+  assert.equal(w.money, 10, 'nog niet betaald');
+  assert.equal(tasTik(w, { x: 5, y: 0 }), 0);
+  w.wanted = 2; assert.equal(tasTik(w, { x: TERUG_M + 1, y: 0 }), 0, 'niet als je gezocht wordt'); w.wanted = 0;
+  assert.equal(tasTik(w, { x: TERUG_M + 1, y: 0 }), 40);
+  assert.equal(w.money, 50);
+  assert.ok(opHoede(w, 7) && !opHoede(w, 8), 'naklank per woning');
+  w.calendar.day = 6; assert.ok(!opHoede(w, 7));
+  tasNeem(w, { id: 'b', naam: 'een lamp', waarde: 30 }, false, huis);
+  for (const f of w.onRespawn) f(w, { busted: true });
+  assert.equal(tasTik(w, { x: 500, y: 0 }), 0, 'opgepakt: de tas is weg');
+  for (let i = 0; i < 5; i++) assert.ok(tasNeem(w, { id: 'c' + i, naam: 'x', waarde: 1 }, false, huis).ok);
+  assert.equal(tasNeem(w, { id: 'z', naam: 'x', waarde: 1 }, false, huis).reden, 'vol');
+  const src = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+  assert.match(src('inbraak.js'), /tasNeem\(w, item/); assert.match(src('interiors.js'), /tasTik\(w, p\)/);
+  console.log('inbraaktas: ok');
+}

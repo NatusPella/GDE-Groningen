@@ -104,3 +104,25 @@ t('bedrading: de groetscan weegt groetKans mee', async () => {
   assert.match(readFileSync(new URL('../game/js/pedestrians.js', import.meta.url), 'utf8'), /kennisGroetMul\(p, world\)/);
 });
 console.log(`kennissen: alle ${n} checks groen`);
+
+// #1618: de bedrading: korting in het sorry-plan (ook voor een gast via zijn lijstje) en de groep.
+import { kennisLijst, dagenUitLijst, groepRond } from '../game/js/kennissen.js';
+import { sorryPlan, sorryFee } from '../game/js/praatterug.js';
+import { sorryEvent, sorryHost } from '../game/js/multiplayersorry.js';
+import { readFileSync } from 'node:fs';
+{
+  const eis = (c, m) => { if (!c) { console.log('FOUT', m); process.exitCode = 1; } };
+  const call = { kind: 'x', ped: { x: 0, y: 0 } };
+  const vol = sorryPlan(call, { x: 0, y: 0 }, 1e6, 0);
+  eis(vol.fee === sorryFee('x'), 'zonder korting het volle bedrag');
+  eis(sorryPlan(call, { x: 0, y: 0 }, 1e6, 0, 0.25).fee === Math.max(1, Math.round(sorryFee('x') * 0.25)), 'vriend betaalt een kwart');
+  const lijst = kennisLijst([{ id: 'a' }, { id: 'b' }], (id) => (id === 'b' ? 16 : 0));
+  eis(lijst.length === 1 && dagenUitLijst(lijst, 'b') === 16 && dagenUitLijst(lijst, 'a') === 0, 'lijstje van kennissen');
+  eis(dagenUitLijst('kapot', 'a') === 0, 'kapot lijstje');
+  let gezien = null;
+  sorryHost({ time: 5 }, 1, sorryEvent(100, lijst), { lichaam: { x: 0, y: 0 }, stuur: () => {}, sust: (sp, g, st, kn) => { gezien = kn; return null; } });
+  eis(gezien && gezien[0][0] === 'b', 'de gast stuurt zijn kennissen mee naar de host');
+  eis(groepRond({ x: 0, y: 0 }, [{ x: 1, y: 0 }, { x: 9, y: 0 }, { x: 1, y: 1, state: 'flee' }]).length === 2, 'groep binnen bereik');
+  const ped = readFileSync(new URL('../game/js/pedestrians.js', import.meta.url), 'utf8');
+  eis(/groepsGroet\(groep/.test(ped) && /sorryKorting\(/.test(ped), 'aangesloten in pedestrians.js');
+}

@@ -3057,7 +3057,7 @@
   },
   {
    "glob": "flitsrecord",
-   "reden": "Golf 5 H3: pure regels voor het flitsrecord per paal; het record staat per speler in de eigen uitdagingsrecords van dit apparaat, niets over het net (een gast boekt nog geen record: vervolgstap)."
+   "reden": "Golf 5 H3: pure regels voor het flitsrecord per paal; het record staat per speler in de eigen uitdagingsrecords van dit apparaat, een gast boekt zijn eigen record uit het flitsbericht (#1629)."
   },
   {
    "glob": "grotegarage",
@@ -4356,8 +4356,16 @@
    "reden": "v077-r #1631: de dienstplanner bij de halte; per speler en lokaal (eigen kijk op de lijn), niets over het net, elke speler start zijn eigen dienst, geen hostrecht."
   },
   {
+   "glob": "flitsrecordlive",
+   "reden": "#1629: het flitsrecord bijwerken in de eigen uitdagingsrecords; host en gast boeken elk hun eigen record, niets in de snapshot, geen hostrecht."
+  },
+  {
+   "glob": "inbraaktas",
+   "reden": "#1677: tas, terugweg en naklank van een inbraak; per speler (eigen tas, eigen geld), de lege buitplek is wereldtoestand via multiplayerinbraak.js, geen hostrecht."
+  },
+  {
    "glob": "aanhangerkoppel",
-   "reden": "v077-r #1628: pure koppelregels van een aanhanger achter trekker of quad; de eigen bestuurder koppelt in zijn eigen voertuigbeeld, geen beloning, niets in de snapshot (open: een gast ziet de kar nog niet), geen hostrecht."
+   "reden": "v077-r #1628: pure koppelregels van een aanhanger achter trekker of quad; de eigen bestuurder koppelt in zijn eigen voertuigbeeld, geen beloning, een gast ziet de kar van wie het spel opende (coopextra.js MISC_KARREN), geen hostrecht."
   },
   {
    "glob": "aanhangerlive",
@@ -4588,6 +4596,14 @@
   "beginschermGezien": {
    "scope": "apparaat",
    "reden": "Vlag dat de beginschermwenk is weggeklikt; geen spelstaat."
+  },
+  "hogePlekken": {
+   "scope": "speler",
+   "reden": "Welke hoge plekken deze speler al vond (#1641)."
+  },
+  "laatstGespeeld": {
+   "scope": "apparaat",
+   "reden": "Wanneer dit apparaat voor het laatst speelde, voor de welkomkaart (#1615); geen spelstaat."
   },
   "menuPlekken": {
    "scope": "apparaat",

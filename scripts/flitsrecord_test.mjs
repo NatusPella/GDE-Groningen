@@ -23,7 +23,7 @@ assert.deepEqual(flitsVoortgang(cams, (k) => (k === 'flitspaal-1_2' ? { best: 12
 assert.deepEqual(flitsVoortgang(null, () => null), { gehaald: 0, totaal: 0 });
 
 // de boete blijft: de record-bedrading zit náást de boete, niet ervoor
-const src = fs.readFileSync('game/js/flitspaal.js', 'utf8');
+const src = fs.readFileSync('game/js/flitspaal.js', 'utf8') + fs.readFileSync('game/js/flitsrecordlive.js', 'utf8');
 assert.match(src, /noteFlitsRecord\(world, cam, speedKmh\)/);
 assert.match(src, /world\.money = Math\.max\(0, world\.money - fine\)/);
 assert.ok(src.indexOf('world.money = Math.max(0, world.money - fine)') < src.lastIndexOf('noteFlitsRecord(world, cam, speedKmh)'), 'record na de boete');
@@ -32,3 +32,11 @@ assert.equal(flitsMedaille(NaN), 0);
 assert.equal(FLITS_MEDAILLE_KMH.length, 3);
 assert.match(src, /medal: medaille/);
 console.log('flitsrecord_test ok');
+
+// #1629: ook een gast boekt zijn flitsrecord: de gastheer stuurt de plek van de paal mee.
+{
+  const { readFileSync } = await import('node:fs');
+  const src = (f) => readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+  if (!/noteFlitsRecord\(world, \{ x: Number\(body\.x\)/.test(src('coopnet.js')) || !/x: Math\.round\(cam\.x\), y: Math\.round\(cam\.y\)/.test(src('flitspaalrules.js'))) { console.log('FOUT flitsrecord voor een gast niet bedraad'); process.exitCode = 1; }
+  if (!/\{DELETE\} vasthouden: opnieuw/.test(src('streekuitdaging.js'))) { console.log('FOUT herstarthint Hogelandrit'); process.exitCode = 1; }
+}

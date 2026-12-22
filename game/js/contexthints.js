@@ -11,7 +11,8 @@ import { physicalKey, keyName, tokenKey } from './controls.js';
 import { glyphHtml } from './prompts.js';
 import { KEYS } from './storagekeys.js';
 import { playerBusy } from './busy.js';
-import { pickHint, pickSamenHint, situation, parseSeen, serializeSeen, widgetNodig } from './hintkit.js';
+import { pickHint, pickSamenHint, situation, parseSeen, serializeSeen, widgetNodig, dagenWeg, WEG_DAGEN, WEER_TERUG } from './hintkit.js';
+import { devWarn } from './devwarn.js';
 import { openerNaam } from './coopplayers.js';
 import { uitlegBlok, zetUitlegGlyph, startUitleg } from './uitleg.js';
 import { HINT_UITLEG, uitlegDef } from './uitlegdata.js';
@@ -56,8 +57,23 @@ export function widgetUitlegKlaar(id) {
   try { localStorage.setItem(KEYS.hintsGezien, serializeSeen(seen)); } catch (e) { /* memory only */ }
 }
 
+// #1615 (C092): na een week of langer niet spelen één keer de besturing terug (per apparaat).
+let terug = null; // null = nog niet gekeken, daarna of de welkomkaart nog moet
+function welkomTerug(w) {
+  if (terug === null) {
+    let laatst = 0; const nu = Date.now();
+    try { laatst = Number(localStorage.getItem(KEYS.laatstGespeeld)) || 0; localStorage.setItem(KEYS.laatstGespeeld, String(nu)); } catch (e) { devWarn('contexthints', e); }
+    terug = dagenWeg(laatst, nu) >= WEG_DAGEN;
+  }
+  if (!terug || getSettings().onboardingTips === false || isCinematicActive() || cardsBusy() || !mayStart('card')) return false;
+  terug = false;
+  showCard(w, { kind: 'tip', kicker: 'Uitleg', title: WEER_TERUG.title, body: plainKeys(WEER_TERUG.body), bodyHtml: htmlKeys(WEER_TERUG.body), key: 'welkom-terug', important: true, voice: false, duration: 10 });
+  return true;
+}
+
 export function updateContextHints(dt, w) {
   if (!document.body.classList.contains('game-started') || w.paused || isPauseMenuOpen()) return;
+  if (welkomTerug(w)) return;
   const st = situation(w);
   playT += dt;
   const now = st.minigame ? 'm:' + st.minigame : st.vehicle ? 'v:' + st.vehicle : st.weapon ? 'w:' + st.weapon : '';

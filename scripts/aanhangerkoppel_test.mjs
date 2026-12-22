@@ -34,3 +34,13 @@ ok('achteruit met een gevouwen aanhanger geeft een tip, niet te vaak, en de hoek
 });
 ok('een gesloopt voertuig verliest de aanhanger', () => { const v = trekker(); wisselAanhanger(v); v.wrecked = true; assert.equal(stapAanhanger(v, 0.016), null); assert.equal(v.aanhanger, null); });
 console.log(n + ' tests ok');
+
+// #1628: een gast ziet de kar: het stukje MISC_KARREN heen en terug.
+{
+  const { codeerKarren, leesKarren } = await import('../game/js/coopextra.js');
+  const { readFileSync } = await import('node:fs');
+  const w = { vehicles: [{ x: 10, y: 20, z: 1, aanhanger: { x: 7, y: 20, angle: 1 } }, { x: 9000, y: 0, aanhanger: { x: 1, y: 1, angle: 0 } }, { x: 1, y: 1 }] };
+  const r = leesKarren(codeerKarren(w, [{ x: 0, y: 0 }]));
+  if (r.length !== 1 || Math.abs(r[0].x - 7) > 0.01 || Math.abs(r[0].hoek - 1) > 0.05) { console.log('FOUT karren over de draad', r); process.exitCode = 1; }
+  if (!/syncGastKarren\(world\)/.test(readFileSync(new URL('../game/js/coopextra3d.js', import.meta.url), 'utf8'))) { console.log('FOUT gast tekent geen kar'); process.exitCode = 1; }
+}

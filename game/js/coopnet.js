@@ -72,7 +72,7 @@ import { noteMoney } from './finance.js';
 import { earnMoney, chargeMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 import { bekendFactor } from './gepaktinzet.js';
 import { hostOutfitShake, hostPaint, guestPaintAnswer, readPressure, setGuestPressure, guestPressureTick, WANTED_GUEST_TEXT } from './multiplayerwanted.js'; import { policeSees } from './crime.js'; import { heatFactorNow } from './reputationlive.js'; // G45: kleren, lak en politiedruk van een gast
-import { gastFlitsBoete, FLITS_TEKST } from './flitspaalrules.js'; import { omverGastGeld, OMVER_GAST_TEKST } from './omverrules.js'; import { beleidBoetekorting } from './beleidswinkel.js'; // flitspaal en omverrijden per speler (G14, #429)
+import { EVENT_KINDS } from './streetevents.js'; import { recordUnique } from './achievements.js'; import { noteKnal } from './knal.js'; import { noteFlitsRecord } from './flitsrecordlive.js'; import { gastFlitsBoete, FLITS_TEKST } from './flitspaalrules.js'; import { omverGastGeld, OMVER_GAST_TEKST } from './omverrules.js'; import { beleidBoetekorting } from './beleidswinkel.js'; // flitspaal en omverrijden per speler (G14, #429)
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js'; // beloningen per gebeurtenis, één keer toegekend (#448)
 import { bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js'; // #685: de groepsbonus zichtbaar splitsen in de beloning
 import { samenWaarschuwing } from './coopstatus.js'; // wat nog niet samen werkt: een melding voor de gast
@@ -331,7 +331,7 @@ function endCoop(world) {
   if (arenaLoopt(world) && world.addMessage) world.addMessage(ARENA_TEKST.gestopt, 6); // (#1474) niet stil: zeg dat de ronde stopt
   pvpArenaReset(world); // de PvP-minigame stopt met de sessie: geen bord en geen ronde meer (#454)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
-  world.coopInbraakStuur = null; world.coopSorryStuur = null; world.coopParkeerStuur = null; world.coopUitkijkStuur = null; world.coopUitkijkOntvang = null; world.coopSorryPraat = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
+  world.coopInbraakStuur = null; world.coopSchotKnal = null; world.coopErbij = null; world.coopSorryStuur = null; world.coopParkeerStuur = null; world.coopUitkijkStuur = null; world.coopUitkijkOntvang = null; world.coopSorryPraat = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
   world.coopVermom = null; world.coopPolitiedruk = null; world.coopDisguiseAt = null; world.coopDrukStand = null; // G45: kleren, lak en politiedruk van een gast (multiplayerwanted.js)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
@@ -483,7 +483,9 @@ export function startHost(world, info, opts = {}) {
   world.coopHuizenStuur = (ev) => { try { return !!hub.announce(ev); } catch (e) { return false; } }; // de huizen van de spelers voor iedereen (coophuizen.js, #1561)
   world.coopDeel = (bedrag, info) => deelMetGasten(world, bedrag, info); // missies, bijbanen en prijzen: elke meespelende gast krijgt het volle bedrag (#365, #452)
   world.coopVerkeersboete = (slot, kind) => hub.announce({ k: 'verkeersboete', s: OFFENCE_KINDS.indexOf(kind) }, slot); // golf4-g1 (B2): een agent zag een gast door rood, tegen het verkeer in of te hard rijden (offences.js guestOffences); hij betaalt zelf
-  world.coopFlits = (slot, ev) => hub.announce({ k: 'flits', w: ev && ev.soort === 'waarschuwing' ? 1 : 0, kmh: ev.kmh | 0, lim: ev.lim | 0 }, slot); // G14: de flitspaal zag een gast (flitspaalrules.js flitsGastenTik); hij betaalt zelf
+  world.coopErbij = (slot, id) => hub.announce({ k: 'erbij', id }, slot); // #1681: deze gast stond erbij
+  world.coopSchotKnal = (x, y) => hub.announce({ k: 'knal', x: Math.round(x), y: Math.round(y) }); // #1627: het publiek van elke gast kijkt op
+  world.coopFlits = (slot, ev) => hub.announce({ k: 'flits', w: ev && ev.soort === 'waarschuwing' ? 1 : 0, kmh: ev.kmh | 0, lim: ev.lim | 0, x: ev.x | 0, y: ev.y | 0 }, slot); // G14: de flitspaal zag een gast (flitspaalrules.js flitsGastenTik); hij betaalt zelf
   world.coopDienstNaar = (slot, body) => hub.announce({ k: 'dienstvan', ...body }, slot); // #1568: de dienst van een gast (vluchtdienst, kadedienst) meldt hem bord, doel en uitslag
   world.coopVliegNaar = (slot, body) => hub.announce({ k: 'vliegvan', ...body }, slot); // #1568: de vliegschool van de gastheer meldt een gast het bord, de baan en de uitslag van zijn les
   // Game feel per speler (13-12, multiplayerfeel.js): de klap van een voertuig gaat naar wie erin zit (schudden, hit-stop en trilling op
@@ -608,7 +610,7 @@ export function startClient(world, transport, info, opts = {}) {
   const session = opts.voorSessie || new ClientSession(transport, { ...(opts.voorToken ? { token: String(opts.voorToken) } : null), info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
   world.coopInbraakStuur = (a, s, i) => gastInbraak(world, a, s, i); // #1401
-  world.coopSorryStuur = (geld) => gastSorry(world, geld); // #1692
+  world.coopSorryStuur = (geld, kennis) => gastSorry(world, geld, kennis); // #1692
   world.coopParkeerStuur = (geld) => { const nt = world.coopNet; return !!nt && nt.role === 'client' && !!nt.joined && nt.session.sendEvent(parkeerVraag(geld)) !== false; }; // #1460: een gast koopt parkeertijd; de host beoordeelt
   world.coopUitkijkStuur = (a) => { const n = world.coopNet; return !!n && n.role === 'client' && !!n.joined && n.session.sendEvent({ k: 'uitkijk', a: a === 'af' ? 'af' : 'waar' }) !== false; }; // #1401
   const p = hoofdspeler(world);
@@ -810,9 +812,9 @@ export function uitkijkVerwerk(world, van, body) {
   });
 }
 // #1692: een gast vraagt de host de bellende getuige te sussen ('sorry' met zijn eigen geld); het antwoord 'sorryant' laat hem betalen of gewoon praten.
-export function gastSorry(world, geld) {
+export function gastSorry(world, geld, kennis) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
-  return n.session.sendEvent(sorryEvent(geld)) !== false;
+  return n.session.sendEvent(sorryEvent(geld, kennis)) !== false;
 }
 // De gast vraagt de gastheer om te gaan zitten ('zit') of op te staan ('op'): sitplay.js gastZitKeuze kiest wat E nu betekent (#1400).
 export function gastZit(world, a) {
@@ -2092,10 +2094,21 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     return true;
   },
   'verkeersboete': (world, body, van, n) => { return !!n && n.role === 'client' && (gastVerkeersboete(world, OFFENCE_KINDS[body.s | 0]), true); }, // golf4-g1 (B2): een boete uit je eigen geld, met je eigen boetebeleid
+  'knal': (world, body, van, n) => { // #1627: een schot in het spel van de gastheer; de klok is die van de gast zelf
+    if (!n || n.role !== 'client') return false;
+    noteKnal(world, Number(body.x), Number(body.y), world.time || 0);
+    return true;
+  },
+  'erbij': (world, body, van, n) => { // #1681: je stond bij een zeldzame straatscène; de telling is van jezelf
+    if (!n || n.role !== 'client' || !Object.prototype.hasOwnProperty.call(EVENT_KINDS, body.id)) return false;
+    recordUnique(world, 'straatscenes', body.id);
+    return true;
+  },
   'flits': (world, body, van, n) => { // G14 (#429): de flitspaal van de gastheer zag jou: een waarschuwing, of een boete uit je eigen geld
     if (!n || n.role !== 'client') return false;
     const uit = gastFlitsBoete({ soort: body.w === 1 ? 'waarschuwing' : 'boete', kmh: Number(body.kmh), lim: Number(body.lim), money: world.money || 0, korting: beleidBoetekorting() });
     if (!uit) return false;
+    noteFlitsRecord(world, { x: Number(body.x), y: Number(body.y) }, Number(body.kmh)); // #1629: ook een gast houdt zijn flitsrecord bij
     if (uit.waarschuwing) { if (world.addMessage) world.addMessage(FLITS_TEKST.waarschuwing(body.kmh, body.lim), 4); return true; }
     if (!(uit.fine > 0)) return true; // geen geld: geen boete van €0 op het scherm (zoals bij de gastheer)
     chargeMoney(world, uit.fine, 'fine'); // #1653: de schrijfpoort (wallet.js)

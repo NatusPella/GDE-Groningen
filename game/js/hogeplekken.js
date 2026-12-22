@@ -46,3 +46,15 @@ export function zoekHogePlekken(hoogte, gebied, { stap = 60, min = HOOG_MIN_BOVE
   }
   return uit;
 }
+
+// Terwijl je loopt (explorationlive.js): sta je op een hoge plek die je nog niet kende, dan hoor je wat voor plek het is. gezien: Set van sleutels
+// (een vak van HOOG_AFSTAND_M); de aanroeper bewaart hem per speler. Negen hoogtevragen, dus goedkoop genoeg voor de gewone controle.
+export function hogePlekHier(hoogte, x, y, gezien) {
+  if (typeof hoogte !== 'function' || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const key = Math.round(x / HOOG_AFSTAND_M) + ':' + Math.round(y / HOOG_AFSTAND_M);
+  if (gezien.has(key)) return null;
+  const boven = bovenOmgeving(hoogte, x, y);
+  if (!(boven >= HOOG_MIN_BOVEN)) return null;
+  gezien.add(key);
+  return { key, soort: hogePlekSoort(boven), zin: HOGE_PLEK_ZIN[hogePlekSoort(boven)] };
+}

@@ -64,7 +64,7 @@ export function hogelandHudModel(run) {
     cijfers: [{ label: 'Etappe', waarde: `${Math.min(run.index + 1, etappes.length)} van ${etappes.length}`, icoon: 'route' }],
     nu: volgende ? `Rij naar ${volgende.naam}: volg de vlag` : 'Finish!',
     slecht: !doel,
-    hulp: '{BACKSPACE} stopt',
+    hulp: '{BACKSPACE} stopt · {DELETE} vasthouden: opnieuw', // #1629
   };
 }
 

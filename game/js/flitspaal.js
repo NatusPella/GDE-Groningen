@@ -13,8 +13,7 @@ import { beleidBoetekorting } from './beleidswinkel.js';
 import { euro } from './geldtekst.js';
 import { hash3 } from './rng.js';
 import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
-import { getChallengeRecord, recordChallengeResult, MEDALS } from './achievements.js'; // het flitsrecord per paal
-import { flitsSleutel, flitsRecordUitslag, flitsRecordTekst, flitsMedaille } from './flitsrecord.js';
+import { noteFlitsRecord } from './flitsrecordlive.js'; // het flitsrecord per paal
 
 const TARGET_COUNT = 12;
 const MIN_COUNT = 8;
@@ -99,19 +98,6 @@ export function initFlitspaal(world) {
     }
     return false;
   });
-}
-
-// Het flitsrecord van deze paal bijwerken en melden bij een nieuw record. De melding volgt op de waarschuwing of de boete.
-function noteFlitsRecord(world, cam, speedKmh) {
-  const sleutel = flitsSleutel(cam);
-  if (!sleutel) return;
-  const oud = getChallengeRecord(sleutel);
-  const u = flitsRecordUitslag(oud ? oud.best : null, speedKmh);
-  if (!u.nieuw) return;
-  const medaille = flitsMedaille(u.kmh);
-  recordChallengeResult(world, sleutel, { value: u.kmh, medal: medaille });
-  const tekst = flitsRecordTekst(u, oud ? oud.best : null) + (medaille ? ` ${MEDALS[medaille]}medaille.` : '');
-  if (tekst && world.addMessage) world.addMessage(tekst, 5);
 }
 
 export function updateFlitspaal(dt, world) {

@@ -37,4 +37,19 @@ ok(/te weinig geld/.test(Z.boeteTerPlekke({ ...basis, geld: 10 }).reden), 'te we
 ok(!Z.boeteTerPlekke({ ...basis, zag: false }).aanbod, 'niemand zag het: geen boete');
 for (const [k, v] of Object.entries(Z.BOETES)) ok(v >= 20 && v <= 150, 'boete in klein bereik', k);
 console.log(`zichtkegel_test: ${n - bad}/${n}`);
-process.exit(bad ? 1 : 0);
+if (bad) process.exitCode = 1;
+
+// #1684: de kegels op de minimap: de eenheden uit de wereld en de tekening.
+import { zichtKegels, politieEenheden, tekenKegels } from '../game/js/police/zichtkegel.js';
+import { readFileSync as lees1684 } from 'node:fs';
+{
+  const eis = (c, m) => { if (!c) { console.log('FOUT', m); process.exitCode = 1; } };
+  const w = { vehicles: [{ isPolice: true, x: 0, y: 0, angle: 0, _sees: true }, { isPolice: true, x: 1, y: 1, wrecked: true }, { x: 2, y: 2 }], pedestrians: [{ isCop: true, x: 5, y: 0, angle: 1, state: 'wander' }, { isCop: true, state: 'dead', x: 1, y: 1 }] };
+  const e = politieEenheden(w);
+  eis(e.length === 2 && e[0].sees && !e[0].foot && e[1].foot, 'alleen wakkere politie');
+  let vullingen = 0, lijnen = 0;
+  const ctx = { save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() { vullingen++; }, stroke() { lijnen++; } };
+  tekenKegels(ctx, zichtKegels(e, { x: 0, y: 0 }), (x, y) => [x, y], 'blauw');
+  eis(vullingen === 2 && lijnen === 1, 'elke kegel gevuld, de ziende ook omlijnd');
+  eis(/tekenKegels\(ctx, zichtKegels/.test(lees1684(new URL('../game/js/hud_panel.js', import.meta.url), 'utf8')), 'aangesloten op de minimap');
+}

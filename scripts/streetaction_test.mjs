@@ -50,4 +50,15 @@ ok(A.vervolgEchoes(lz, 6)[0].roep.length === A.HANDELINGEN[metZij[0]].vervolg.le
 ok(A.vervolgEchoes(lz, 6, () => false)[0].roep.length > A.HANDELINGEN[metZij[0]].vervolg.length, 'tip erbij als het ding ontbreekt');
 ok(A.vervolgEchoes(lz, 6, () => true)[0].roep.length === A.HANDELINGEN[metZij[0]].vervolg.length, 'geen tip als het ding er al is (per speler)');
 console.log(fails ? `${fails} FOUT` : 'streetaction_test OK');
-process.exit(fails ? 1 : 0);
+
+// #1681: het vervolg overleeft de opslag en een gast hoort dat hij erbij stond.
+{
+  const { bewaarVervolg } = await import('../game/js/streetaction.js');
+  const { readFileSync } = await import('node:fs');
+  const src = (f) => readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+  const goed = { kind: 'hond', van: 3, tot: 5, x: 1 };
+  const uit = bewaarVervolg([goed, { kind: 'onzin', van: 1, tot: 2 }, null, { kind: 'hond', van: 5, tot: 1 }]);
+  if (uit.length !== 1 || uit[0].x !== undefined || bewaarVervolg(undefined).length !== 0) { console.log('FOUT vervolg in de opslag', uit); process.exitCode = 1; }
+  if (!/straatVervolg/.test(src('savegame.js')) || !/coopErbij\(f\.slot, ev\.id\)/.test(src('streeteventlive.js')) || !/'erbij': \(world, body/.test(src('coopnet.js'))) { console.log('FOUT bedrading erbij/opslag'); process.exitCode = 1; }
+}
+if (fails) process.exitCode = 1;

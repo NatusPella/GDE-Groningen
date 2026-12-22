@@ -116,9 +116,13 @@ export const COW_FEED = {
   ],
   water: [
     ['Grietje', 'Weer een auto in het Diep. Het Diep vindt het prima.'],
+    ['Aaltje', 'Alweer een auto in het water. Wij zwemmen liever zelf.'],
+    ['Grietje', 'Het Diep slikt alles. Zelfs een auto.'],
   ],
   mission: [
     ['Aaltje', 'Weer een klusje gedaan. Kon minder.'],
+    ['Grietje', 'Een klus klaar. Wij hebben alleen gekauwd.'],
+    ['Aaltje', 'Weer iemand die rent. Wij blijven staan.'],
   ],
   calm: [
     ['Grietje', 'Wij staan hier gewoon. Dat is ook een keuze.'],

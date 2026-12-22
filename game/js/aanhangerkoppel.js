@@ -5,7 +5,7 @@
 //  - gevolgen, klein en veilig: een aanhanger houdt het voertuig onder TOP_FACTOR van zijn topsnelheid (een zware kar), de aanhanger remt mee (geen eigen botsing, geen eigen schade),
 //    en achteruit rijden met een gevouwen aanhanger geeft een tip in plaats van een straf (VOUW_TIP). Bij een te grote vouwhoek begrenst de kinematica de hoek (geen dubbelvouwen).
 // De aanhanger is een kale platte kar zonder botsvorm (hij hindert verkeer en ruimte niet, zoals de pinautomaat-aanhanger) en gaat niet mee in de opslag: stap je uit en loop je ver weg, dan staat hij op de plek waar het voertuig staat.
-// Samen spelen: de aanhanger is een lokaal beeld van het voertuig dat jij zelf bestuurt (per speler); een gast ziet hem nog niet (open: de snapshot), niemand krijgt er iets voor.
+// Samen spelen: de aanhanger hoort bij het voertuig van wie het spel opende; een gast ziet hem (coopextra.js MISC_KARREN), niemand krijgt er iets voor.
 import { startTow, stepTow } from './towkinematics.js';
 
 export const KOPPEL_STIL = 0.6;        // m/s: zo stil sta je om te koppelen

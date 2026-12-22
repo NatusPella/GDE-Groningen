@@ -25,6 +25,7 @@ import {
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
 import { inbraakMeter, deurSignaal } from './inbraakmeter.js';
 import { toonMeter } from './inbraakmeterui.js'; // #1677: wat het spel denkt, en wat de deur vertelt
+import { tasNeem, opHoede, TAS_TEKST } from './inbraaktas.js';
 import { noteOntdekt } from './inbraakburen.js'; // de buren herkennen je: elke ontdekte inbraak in dezelfde buurt weegt zwaarder (per speler)
 import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVoor, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
 
@@ -88,6 +89,7 @@ function openMaken(w, ls, h, hoe) {
   const fr = ls.plan.frame;
   const tekst = hoe === 'schot' ? INBRAAK_TEKST.schotOpen : hoe === 'schop' ? INBRAAK_TEKST.schopOpen : INBRAAK_TEKST.slotOpen;
   meld(w, tekst);
+  if (opHoede(w, ls.plan.seed)) { Object.assign(h.bewoner, { thuis: true, slaapt: false, fase: 'wakker', slaap: 1 }); meld(w, TAS_TEKST.hoede); } // #1677: naklank
   geluid(w, hoe === 'schot' ? 'door_wood_close' : 'key_lock_turn', fr.ox, fr.oy);
   w.stats = w.stats || {}; w.stats.inbraken = (w.stats.inbraken || 0) + 1;
   deel(w, 'open', ls.plan.seed);
@@ -274,14 +276,15 @@ export function inbraakBuitNeem(w, ls, spot) {
   if (!item) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
   if (afgesproken(h.bewoner)) { meld(w, GESPREK_TEKST.afspraak, 3); return true; } // je kocht je los: de buit blijft liggen
   if (!quotumNeem('inbraakbuit', BUIT_PER_DAG)) { meld(w, INBRAAK_TEKST.opHoede, 3); return true; } // #1648: dagquotum per speler; de buit blijft liggen
+  const schoon = isSchoneKlus({ luid: h.luid, fase: h.bewoner.fase, gezien: h.gezien }); // #1625: netjes werken betaalt de helft meer, per speler
+  const fr = ls.plan.frame;
+  const zak = tasNeem(w, item, schoon, { seed: ls.plan.seed, x: fr.ox, y: fr.oy }, h.gezien, h.luid); // #1677: eerst in de tas
+  if (!zak.ok) { meld(w, TAS_TEKST.vol, 3); return true; }
   h.genomen.add(spot.k);
   deel(w, 'buit', ls.plan.seed, spot.k); // de ander ziet deze plek nu leeg (host: via het EXTRA-bericht)
-  try { noteMoney('Inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }
-  const schoon = isSchoneKlus({ luid: h.luid, fase: h.bewoner.fase, gezien: h.gezien }); // #1625: netjes werken betaalt de helft meer, per speler
   const waarde = buitWaarde(item.waarde, schoon);
-  w.money = (w.money || 0) + waarde; h.genomenWaarde = (h.genomenWaarde || 0) + waarde;
+  h.genomenWaarde = (h.genomenWaarde || 0) + waarde; // #1677: het geld komt pas als je met de tas veilig weg bent (inbraaktas.js)
   meld(w, (schoon ? INBRAAK_TEKST.schoon : INBRAAK_TEKST.buit)(item.naam, waarde), 3.6);
-  w.stats = w.stats || {}; w.stats.inbraakBuit = (w.stats.inbraakBuit || 0) + waarde;
   // de zak met buit is weg uit de woning: de plek is leeg
   spot.leeg = true;
   return true;

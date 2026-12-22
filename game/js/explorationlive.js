@@ -18,6 +18,8 @@ import {
 } from './verkenpunten.js';
 import { flushLoadWait } from './loadwait.js';
 import { streekFrase } from './streekfrasen.js';
+import { hogePlekHier } from './hogeplekken.js';
+import { devWarn } from './devwarn.js';
 import { streekAt } from './regioleven.js';
 import { streekEvenementVandaag } from './ommelandpaspoort.js';
 import { loadSeen, markSeen, seenStore } from './evenementen.js';
@@ -178,6 +180,20 @@ export function updateExploration(dt, world) {
   }
   markStreekdag(world, p);
   refreshStamps(world);
+  if (!quiet) checkHogePlek(world, p);
+}
+
+// #1641: een terp, dijk, duin of heuvel waar je te voet op staat: één melding per plek, per speler (opslag KEYS.hogePlekken).
+let hoogGezien = null;
+function checkHogePlek(world, p) {
+  const map = world.map;
+  if (p.inVehicle || !map || !map.surfaceAt || typeof world.addMessage !== 'function') return;
+  if (!hoogGezien) { let l = []; try { l = JSON.parse((storage() && storage().getItem(KEYS.hogePlekken)) || '[]'); } catch (e) { devWarn('hogeplek', e); } hoogGezien = new Set(Array.isArray(l) ? l : []); }
+  const st = { z: 0, ribbon: null };
+  const hit = hogePlekHier((x, y) => { st.z = 0; st.ribbon = null; return map.surfaceAt(x, y, st).z; }, p.x, p.y, hoogGezien);
+  if (!hit) return;
+  try { if (storage()) storage().setItem(KEYS.hogePlekken, JSON.stringify([...hoogGezien].slice(-200))); } catch (e) { devWarn('hogeplek', e); }
+  world.addMessage(hit.zin, 5, { kind: 'tip' });
 }
 
 // #1471: wie op de streekdag (Havendag, Veendag ...) in die streek is, heeft het evenement gezien; het Ommelandpaspoort telt het.

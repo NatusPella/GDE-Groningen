@@ -1,8 +1,8 @@
 {
   "bron": "#1043 (restpunt 32 van #985): de radiopoelen van Radio Proat zijn te klein",
-  "status": "voorstel voor een latere TTS-ronde: deze regels zijn nog niet ingesproken en staan nog niet in de game",
+  "status": "ingesproken (tts_jobs_golf7-wens-8.json) en in de game gezet (#1043)",
   "werkwijze": "Bij de opnameronde: de regels in de genoemde poel zetten (game/js/funlines.js of flavourlines.js), de opnames maken (scripts/voicelines_collect.mjs pakt ze op) en node scripts/voice_coverage.mjs --quiet draaien. Zolang een regel geen stem heeft, hoort hij niet in de poel: voice_coverage eist een stem per regel.",
-  "ondertussen": "Zonder nieuwe opnames komt de aankondiging met één regel (verkeer, koeien, Rikus) nog maar om de andere keer (radiopraat.js kiesAankondiging).",
+  "ondertussen": "De poelen staan in de game.",
   "richtlijn": "Kort (hoogstens 14 woorden), droog, Nederlands, altijd zomer, geen echte merken of personen, 'Grunn' nooit 'de Grunn'.",
   "pools": [
     {
@@ -100,8 +100,14 @@
       "nu": 1,
       "doel": 3,
       "nieuw": [
-        ["Aaltje", "Alweer een auto in het water. Wij zwemmen liever zelf."],
-        ["Grietje", "Het Diep slikt alles. Zelfs een auto."]
+        [
+          "Aaltje",
+          "Alweer een auto in het water. Wij zwemmen liever zelf."
+        ],
+        [
+          "Grietje",
+          "Het Diep slikt alles. Zelfs een auto."
+        ]
       ]
     },
     {
@@ -112,8 +118,14 @@
       "nu": 1,
       "doel": 3,
       "nieuw": [
-        ["Grietje", "Een klus klaar. Wij hebben alleen gekauwd."],
-        ["Aaltje", "Weer iemand die rent. Wij blijven staan."]
+        [
+          "Grietje",
+          "Een klus klaar. Wij hebben alleen gekauwd."
+        ],
+        [
+          "Aaltje",
+          "Weer iemand die rent. Wij blijven staan."
+        ]
       ]
     }
   ]

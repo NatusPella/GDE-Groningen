@@ -67,6 +67,7 @@ import { hitchlog } from './hitchlog.js';
 import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
 import { noteInteriorBuild, interiorCensusOf, setInteriorCensusSource } from './interiorcensus.js';
 import { inbraakOpen, inbraakBewoond, inbraakPrompt, inbraakTik, inbraakBuitSpots, inbraakBuitNeem, inbraakSpotLeeg } from './inbraak.js'; // #1401: inbreken in een woning op slot
+import { tasTik } from './inbraaktas.js';
 import * as combatApi from './combat.js';
 
 // INTERIEUR-PERFORMANCE eis 5 en 6: hooguit twee interieurs (het huidige en het vorige) en zes mensen per interieur (was acht)
@@ -708,6 +709,7 @@ export function updateInteriors(dt, w) {
   p.interiorRoom = S.inside && S.inside.room ? S.inside.room : 0; // Samen spelen: de verdieping/het appartement (multiplayerroom.js), gaat mee in de snapshot
   const onFoot = !p.inVehicle && !p.swimming && !p.dead;
   if ((S.scan -= dt) <= 0) { S.scan = 0.3; const sT0 = performance.now(); scan(w, p); const sMs = performance.now() - sT0; if (sMs >= 25) hitchlog.note('interieur: scan', sMs); } // #1534
+  tasTik(w, p); // #1677: de inbraakbuit is pas van jou als je veilig weg bent
   for (const ls of S.live.values()) { const uT0 = performance.now(); updateLive(w, ls, dt, p, onFoot); const uMs = performance.now() - uT0; if (uMs >= 25) hitchlog.note('interieur: pand bijwerken', uMs); } // #1534
   w.insideBuilding = !!S.inside || !!w.insideExternal; // read by police.js (the walls are the sight lines) and worldevents.js (indoor sound)
   w.insideKind = S.inside ? S.inside.plan.kind : w.insideExternal ? 'woning' : null; // read by sfx/ambience.js and audio.js: the room tone and the muffled music per kind (sfx/binnenklank.js)

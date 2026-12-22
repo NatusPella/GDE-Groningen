@@ -1,7 +1,8 @@
 // Straatscènes aanraakbaar (#1681): E bij de rolfiguur van een straatscène doet de handeling (streetaction.js), geeft een tikje op je naam
 // (reputationlive.js recordStraat) en plant een vervolg dat een tot drie speldagen later door een passant wordt geroepen (livingworld.js).
 // Per speler: de naam en het vervolg zijn van dit apparaat. De scène zelf draait bij wie het spel opende; een gast heeft geen actieve scène
-// (streeteventlive.js st.active), dus voor hem doet dit nog niets (open in #1681).
+// (streeteventlive.js st.active), dus de handeling is voor wie het spel opende. Erbij geweest krijgt een gast wel (coopnet.js 'erbij').
+// Het vervolg staat in de opslag van deze speler (savegame.js straatVervolg).
 import { hoofdspeler } from './players.js';
 import { activeStreetEvent } from './streeteventlive.js';
 import { magAaien } from './aaien.js';

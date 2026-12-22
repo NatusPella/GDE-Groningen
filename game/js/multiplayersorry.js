@@ -13,7 +13,8 @@ export const SORRY_EMMER_S = 0.8;      // de host beantwoordt een gast hoogstens
 const SORRY_MAX_GELD = 1e7;
 const SORRY_WHY = ['ok', 'geen', 'arm', 'telaat', 'ver'];
 
-export const sorryEvent = (geld) => ({ k: 'sorry', g: Math.max(0, Math.min(SORRY_MAX_GELD, Math.floor(Number(geld) || 0))) });
+// kennis: [[bewoner-id, dagen], ...] van de gast zelf (kennissen.js kennisLijst), zodat de host zijn korting bij een bekende getuige rekent (#1618).
+export const sorryEvent = (geld, kennis) => ({ k: 'sorry', g: Math.max(0, Math.min(SORRY_MAX_GELD, Math.floor(Number(geld) || 0))), ...(Array.isArray(kennis) && kennis.length ? { kn: kennis.slice(0, 80) } : null) });
 const antwoord = (w, fee) => ({ k: 'sorryant', w: SORRY_WHY.includes(w) ? w : 'geen', ...(w === 'ok' || w === 'arm' ? { fee: Math.max(0, Math.min(SORRY_MAX_GELD, Math.floor(Number(fee) || 0))) } : null) });
 
 // De host: een gast (plek 1 en hoger) vraagt sorry te mogen zeggen. deps: { lichaam: { x, y } van deze gast, wantedVan(), sust(speler, geld, sterren) -> plan of null
@@ -28,7 +29,7 @@ export function sorryHost(world, van, body, deps = {}) {
   const geld = Math.max(0, Math.min(SORRY_MAX_GELD, Math.floor(Number(body.g) || 0)));
   let plan = null;
   if (lichaam && Number.isFinite(lichaam.x) && Number.isFinite(lichaam.y) && typeof deps.sust === 'function') {
-    plan = deps.sust({ x: lichaam.x, y: lichaam.y }, geld, typeof deps.wantedVan === 'function' ? deps.wantedVan(world, van) : 0);
+    plan = deps.sust({ x: lichaam.x, y: lichaam.y }, geld, typeof deps.wantedVan === 'function' ? deps.wantedVan(world, van) : 0, Array.isArray(body.kn) ? body.kn : null);
   }
   const a = antwoord(plan ? (plan.ok ? 'ok' : plan.why) : 'geen', plan && plan.fee);
   deps.stuur(van, a);

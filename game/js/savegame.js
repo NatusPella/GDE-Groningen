@@ -1,3 +1,4 @@
+import { bewaarVervolg } from './streetaction.js';
 import { icoon } from './icons.js';
 import { hoofdspeler } from './players.js';
 import { guestRetryDue, GUEST_RETRY_MS } from './guestsave.js';
@@ -363,6 +364,7 @@ function serialize(w) {
     eten: veilig('eten', () => etenSave(w)),
     honger: veilig('honger', () => getHungerSave(w)),
     stats: { ...w.stats },
+    straatVervolg: veilig('straatVervolg', () => bewaarVervolg(w.straatVervolg)), // #1681: wat de straat je nog gaat zeggen
     character: karakterVoorSave(w),   // het eigen personage, ook midden in een activiteit als Tessa (karakterbonus.js)
     pos,
     plek,
@@ -900,6 +902,7 @@ function applySaveRaw(w, d) {
     w.weapon = WEAPONS[d.weapon] && (WEAPONS[d.weapon].ammo === Infinity || Number.isFinite(ammo[d.weapon]) || ammo[d.weapon] === Infinity) ? d.weapon : 'fists';
     for (const k of Object.keys(w.stats)) delete w.stats[k];
     Object.assign(w.stats, statsFromSave(d.stats));
+    w.straatVervolg = bewaarVervolg(d.straatVervolg); // #1681
     clearActivity(w);
     if (d.character === 'tammo' || d.character === 'anita') {
       w.player.character = d.character;
