@@ -14,7 +14,7 @@ t('de groepsbonus komt uit groepsbonus.js: 3 spelers is 1,5x (plafond #1648), he
 });
 t('alleen jouw eigen bedrag staat op de kaart, van de anderen alleen plek en naam', () => {
   const h = beloningHtml(beloningGegevens({ titel: 'Race', uitslag: U, mijnSlot: 0, basis: 180, punten: 40 }));
-  assert.match(h, /€.270/); assert.match(h, /Opgeslagen in <b>jouw<\/b> spel/); assert.match(h, /\+ 40 punten/); assert.match(h, /JIJ/);
+  assert.match(h, /€270/); assert.match(h, /Opgeslagen in <b>jouw<\/b> spel/); assert.match(h, /\+ 40 punten/); assert.match(h, /JIJ/);
   assert.equal((h.match(/ds-z-bon__totaal/g) || []).length, 1, 'één bon: die van jou');
 });
 t('wie meekeek staat in één zin en krijgt geen bon', () => {
