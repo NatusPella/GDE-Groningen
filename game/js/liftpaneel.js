@@ -2,6 +2,7 @@
 // Standaard staat de keuze op de volgende verdieping, dus E en nog eens E doet wat de lift altijd deed. Weglopen sluit het paneel.
 // Samen spelen: lokaal per speler; iedereen bedient de lift voor zichzelf.
 import { liftPanelFloors, liftTarget } from './interiorflat.js';
+import { keyTextHtml } from './keycap.js';
 
 const WEG_M = 1.6; // m van de lift: dan gaat het paneel dicht
 let open = null;   // { sleutel, floors, huidig, keuze, x, y }
@@ -44,5 +45,5 @@ function teken() {
     b.addEventListener('click', () => { if (open) { open.keuze = f.floor; teken(); } });
     el.appendChild(b);
   }
-  const hint = document.createElement('div'); hint.className = 'ib-tekst'; hint.textContent = 'R: andere verdieping. E: erheen.'; el.appendChild(hint);
+  const hint = document.createElement('div'); hint.className = 'ib-tekst'; hint.innerHTML = keyTextHtml('{R}: andere verdieping. {E}: erheen.'); el.appendChild(hint);
 }

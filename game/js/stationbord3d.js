@@ -8,6 +8,8 @@ import { vertrekborden } from './stationborden.js';
 import { getDienstregeling, vertrekkenBijHalte, haltesMetNaam, klokTekst, dagsoortVan } from './echtedienst.js';
 import { weekdayOf } from './calendar.js';
 import { hoofdspeler } from './players.js';
+import { dsWereldCss } from './worldpalette.js';
+import { plainBack } from './canvastex.js';
 import { getScene } from './scene3d.js';
 import { perfOff } from './devflags.js';
 import { devWarn } from './devwarn.js';
@@ -15,6 +17,7 @@ import { devWarn } from './devwarn.js';
 const BORD_R = 60;
 const BORD_MAX = 2;
 const BORD_TIK_S = 5;
+const BORD_KLEUR = { vlak: dsWereldCss('#10233f'), kop: dsWereldCss('#ffd23f'), regel: dsWereldCss('#ffffff') };
 
 // De plekken met een haltenaam, een per halte (drie abri's op een plein delen een bord).
 let PLEKKEN = null;
@@ -36,10 +39,10 @@ let tik = 0;
 
 function teken(e, titel, regels) {
   const g = e.canvas.getContext('2d');
-  g.fillStyle = '#10233f'; g.fillRect(0, 0, 512, 256);
-  g.fillStyle = '#ffd23f'; g.font = 'bold 34px system-ui, sans-serif'; g.textBaseline = 'top';
+  g.fillStyle = BORD_KLEUR.vlak; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = BORD_KLEUR.kop; g.font = 'bold 34px system-ui, sans-serif'; g.textBaseline = 'top';
   g.fillText(titel, 18, 14, 476);
-  g.fillStyle = '#ffffff'; g.font = '30px system-ui, sans-serif';
+  g.fillStyle = BORD_KLEUR.regel; g.font = '30px system-ui, sans-serif';
   regels.slice(0, 4).forEach((r, i) => g.fillText(r, 18, 70 + i * 44, 476));
   e.tex.needsUpdate = true;
 }
@@ -59,7 +62,7 @@ export function syncStationborden(world, dt) {
       if (!e) {
         const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 256;
         const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), plainBack(new THREE.MeshBasicMaterial({ map: tex })));
         const z = world.map && world.map.groundHeightAt ? world.map.groundHeightAt(plek.x, plek.y, 0) : 0;
         // naast de abri (aan het eind van de lengte), de voorkant naar de weg
         mesh.position.set(plek.x + Math.cos(plek.angle) * (plek.len / 2 + 1.1), z + 2.3, plek.y + Math.sin(plek.angle) * (plek.len / 2 + 1.1));

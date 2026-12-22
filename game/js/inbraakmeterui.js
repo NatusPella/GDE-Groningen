@@ -4,7 +4,7 @@ let meter = null, cssGeladen = false;
 export function toonMeter(m) {
   if (typeof document === 'undefined' || !document.body || !document.createElement) return;
   if (!m) { if (meter) meter.hidden = true; return; }
-  if (!cssGeladen) { cssGeladen = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./inbraak.css', import.meta.url).href; document.head.appendChild(l); }
+  if (!cssGeladen) { cssGeladen = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'js/inbraak.css'; document.head.appendChild(l); }
   if (!meter) {
     meter = document.createElement('section'); meter.id = 'inbraak-meter'; meter.className = 'ib-meter'; meter.setAttribute('role', 'status');
     meter.innerHTML = '<div class="ib-baan ib-mbaan"><i class="ib-mvul"></i></div><div class="ib-tekst"></div>';

@@ -876,11 +876,11 @@ function flatPrompt(hit) {
   const { ls, s } = hit, floors = ls.plan.flatFloors || 1;
   if (s.id === 'lift' && floors > 1) {
     const k = liftKeuze();
-    return k == null ? { label: 'Lift', sub: 'Kies een verdieping' } : { label: 'Rijden', sub: `Naar ${floorLabel(k, floors).toLowerCase()}. R: andere verdieping` };
+    return k == null ? { label: 'Lift', sub: 'Kies een verdieping' } : { label: 'Rijden', sub: `Naar ${floorLabel(k, floors).toLowerCase()}. {R}: andere verdieping` };
   }
   if (s.id === 'trap' && floors > 1) return stairPrompt(ls.flatFloor || 0, floors);
   if (s.id === 'trapop' && floors > 1) return { label: 'Trap op', sub: `Naar de ${Math.min(floors - 1, (ls.flatFloor || 0) + 1)}e verdieping` };
-  if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: `${s.number}, fam. ${s.name}` } : { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}. F: slot openmaken` };
+  if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: `${s.number}, fam. ${s.name}` } : { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}. {F}: slot openmaken` };
   if (s.id === 'gang') return { label: 'Naar de gang', sub: ls.plan.label || '' };
   return null;
 }
