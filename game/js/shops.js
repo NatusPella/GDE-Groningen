@@ -56,6 +56,7 @@ import { euro } from './geldtekst.js';
 import { winkelMagVoorGast, MELDING_WINKEL } from './coopgast.js';
 import { shopReach, shopSpot, nearStoryShop, makeStoryShopWait, STORY_SHOP_RADIUS } from './shopentry.js'; // marker, deur en toonbank; de terugval van de verhaalwinkel
 import { hoofdspeler } from './spelersregister.js';
+import { startEtenVanId } from './spelereten.js';
 import { revealMapPurchase } from './fogmasklive.js'; // playtest 19-12: een streekkaart zet de omgeving op je eigen kaart
 import {
   effectiveWorn, outfitToLook, getClothingSave, applyClothingSave, forceStoryLook, storyLookKey, ownsAll, ownedPieces, givePiece, setBonus,
@@ -1034,6 +1035,7 @@ function foodItem(world, id, label, desc, price, hp, product, eaten) {
       if (world.health >= 100 && !trek) { voegEtenToe(world, String(id).replace(/^f-/, ''), 1); return `${label} ingepakt, voor straks`; }
       world.health = Math.min(100, world.health + hp);
       hungerAte(world, id);
+      startEtenVanId(hoofdspeler(world), world.time, id); // #1756: je ziet jezelf eten of drinken
       return eaten(label);
     },
   };

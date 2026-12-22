@@ -20,3 +20,16 @@ export function spelerEtenUpper(player, time) {
   if (player.inVehicle || player.carrying || player.ragdoll || player.sofaSeat != null) return null;
   return { act: player.etenAct, item: player.etenItem || null };
 }
+
+// Wat je bij een winkelartikel uit je tas of van de toonbank in je hand hebt (id van shops.js en eten.js, met of zonder 'f-').
+const DRINK_ID = { koffie: 'mok', energie: 'blikje' };
+const EET_ID = { kroket: 'kroket', frikandel: 'kroket', eierbal: 'kroket', oorlog: 'frietzak', kapsalon: 'frietzak', friet: 'frietzak', krentenbol: 'broodje', drop: null };
+export function etenVanId(id) {
+  const k = String(id || '').replace(/^f-/, '');
+  if (Object.hasOwn(DRINK_ID, k)) return { kind: 'drink', item: DRINK_ID[k] };
+  if (/ijs/.test(k)) return { kind: 'eat', item: 'ijsje' };
+  if (/haring/.test(k)) return { kind: 'eat', item: 'haring' };
+  if (/pizza/.test(k)) return { kind: 'eat', item: 'pizzapunt' };
+  return { kind: 'eat', item: Object.hasOwn(EET_ID, k) ? EET_ID[k] : null };
+}
+export function startEtenVanId(player, time, id) { const e = etenVanId(id); return startSpelerEten(player, time, e.kind, e.item); }

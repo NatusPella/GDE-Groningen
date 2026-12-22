@@ -9,6 +9,8 @@
 import { soort as visSoort } from './visdata.js';
 import { gerechtSmaak } from './gerechten.js';
 import { isPeckish, hungerAte } from './hungerlive.js'; // G38: wie trek heeft, eet ook met volle gezondheid
+import { hoofdspeler } from './spelersregister.js';
+import { startEtenVanId } from './spelereten.js';
 
 export const TOONBANK = [
   ['krentenbol', 'Krentenbol', 3, 'Avondwinkel'],
@@ -110,6 +112,6 @@ export function eet(w, id) {
   if (w.health >= 100 && (GEBRUIK.has(id) || !isPeckish(w))) return GEBRUIK.has(id) ? `${waar.label}: je mankeert niks, die bewaar je voor straks.` : `${waar.label}: je zit vol, die bewaar je voor straks.`;
   w.health = Math.min(100, w.health + waar.hp);
   voegEtenToe(w, id, -1);
-  if (!GEBRUIK.has(id)) hungerAte(w, id);
+  if (!GEBRUIK.has(id)) { hungerAte(w, id); startEtenVanId(hoofdspeler(w), w.time, id); } // #1756: ook uit je tas zie je jezelf eten
   return `${waar.label}: ${GEBRUIK.has(id) ? 'netjes verbonden' : gerechtSmaak(id)}! Gezondheid ${Math.round(w.health)}`;
 }

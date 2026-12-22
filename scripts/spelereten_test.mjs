@@ -18,5 +18,12 @@ check('alle voorwerpen kiesbaar', Object.keys(ITEMS).every((k) => ITEMS[k].every
 for (const [k, v] of [['inVehicle', true], ['carrying', {}], ['ragdoll', true], ['sofaSeat', 0]]) { const q = { etenAct: 'eat', etenTot: 99, [k]: v }; check(`geen actie bij ${k}`, spelerEtenUpper(q, 1) === null); }
 const src = fs.readFileSync(new URL('../game/js/horeca.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');
 check('horeca start en scene3d leest', src.includes('startSpelerEten(') && src.includes('spelerEtenUpper(player'));
+// Toonbank en tas: het voorwerp volgt het artikel.
+const { etenVanId } = await import('../game/js/spelereten.js');
+check('koffie is drinken uit een mok', etenVanId('f-koffie').kind === 'drink' && etenVanId('f-koffie').item === 'mok');
+check('patatje oorlog is een frietzak', etenVanId('oorlog').item === 'frietzak');
+check('onbekend eten laat het voorwerp aan het zaad', etenVanId('raar').kind === 'eat' && etenVanId('raar').item === null);
+const lees = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+check('winkel en tas starten de actie', lees('shops.js').includes('startEtenVanId(') && lees('eten.js').includes('startEtenVanId('));
 console.log(bad ? `${bad} mislukt` : 'spelereten_test: ok');
 process.exit(bad ? 1 : 0);
