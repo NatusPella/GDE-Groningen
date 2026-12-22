@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Wie iets uit de snackautomaat haalt, eet het zichtbaar op; wie op een terras, bankje of bank zit, neemt geregeld een slok of hap (#1756). Samen spelen: per speler en per figuur, niets is hostrecht.
+- Bij regen lopen voorbijgangers weer met een paraplu, en wie een hond uitlaat houdt de lijn in de hand (#1756).
 - Kapsels: krullen, volle krullen, bob, pony, opgekamd, kort en pittig en undercut zien er nu elk anders uit, en de haarverf werkt op alle hoofden (#1611).
 - Witte en ecru gympen hebben een grijze zool, zodat het geen lichte klompen meer zijn (#1611).
 - Minder haperingen: torens en andere herkenningspunten worden niet meer telkens opnieuw klaargezet, en ze verdwijnen niet meer door een tekenfout (#1613). Samen spelen: lokaal bij iedereen.

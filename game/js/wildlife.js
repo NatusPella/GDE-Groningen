@@ -2374,7 +2374,7 @@ function updateLeash(mesh, a) {
   leash.visible = true;
   const ca = Math.cos(o.angle), sa = Math.sin(o.angle);
   const hx = o.x + ca * 0.2 + sa * 0.3, hy = o.y + sa * 0.2 - ca * 0.3;
-  const dx = hx - a.x, dz = hy - a.y, dy = 0.78 - mesh.position.y;
+  const dx = hx - a.x, dz = hy - a.y, dy = 0.92 - mesh.position.y;   // de hand van de baas (models3d_people.js LEASH_HAND)
   const c = Math.cos(a.angle), s = Math.sin(a.angle);
   const lx = dx * c + dz * s, lz = -dx * s + dz * c;
   const col = mesh.userData.collar;
