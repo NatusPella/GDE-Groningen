@@ -183,4 +183,40 @@ t('een oude save: het uiterlijk is het huidige standaarduiterlijk en er verander
   assert.equal(U.pasOverlayToe(app, 'tammo'), app); assert.deepEqual(app, { skin: 1, look: { x: 1 } });
   assert.equal(C.wornPieces('tammo').jewel, undefined);
 });
+t('begin: complete outfit en stuk per slot; Klaar trekt precies dat aan; niets kiezen houdt de gewone kleren', () => {
+  let st = M.openMaker('begin');
+  assert.equal(M.outfitNu(st), 'eigen');
+  for (const ch of C.CHARS) {
+    const l = M.outfits(ch);
+    assert.ok(l.length >= 4 && new Set(l.map((o) => o.label)).size === l.length, 'outfits met een eigen naam: ' + ch);
+  }
+  const look = M.outfits('tammo').find((o) => o.worn && o.worn.bottom);
+  st = M.kiesOutfit(st, look.id);
+  assert.equal(M.outfitNu(st), look.id);
+  assert.deepEqual(M.voorbeeld(st).kledingNu.top, look.worn.top, 'het voorbeeld draagt de outfit');
+  st = M.kiesStuk(st, 'hat', 'sportpet'); st = M.kiesKleur(st, 'hat', parsePiece('sportpet.marine').item.colors[1]);
+  assert.equal(M.outfitNu(st), '', 'een eigen mix');
+  assert.equal(M.kiesStuk(st, 'top', ''), st, 'zonder bovenstuk kan niet');
+  assert.equal(M.kiesKleur(st, 'hat', 'bestaatniet'), st);
+  const gekozen = { ...M.kledingVan(st) };
+  st = M.wisselPersonage(st, 'anita');
+  st = M.kiesStuk(st, 'outer', ''); st = M.kiesStuk(st, 'top', 'halter_minijurk');
+  assert.ok(!M.kledingVan(st).bottom, 'onder een jurk geen broek');
+  assert.ok(M.rijenVoor(st).find((r) => r.id === 'stuk:bottom').opties.length === 0);
+  assert.ok(M.klaarBegin(st).ok);
+  for (const [slot, p] of Object.entries(gekozen)) assert.equal(C.wornPieces('tammo')[slot], p, slot);
+  assert.equal(C.wornPieces('anita').top.split('.')[0], 'halter_minijurk');
+  assert.ok(!C.wornPieces('anita').outer, 'wat op Niets staat gaat uit'); // de broek onder een jurk blijft (verplicht slot, de jurk dekt hem)
+  const save = JSON.parse(JSON.stringify(C.getClothingSave()));
+  C.resetClothing(); C.applyClothingSave(save);
+  assert.equal(C.wornPieces('tammo').top, gekozen.top, 'na opslaan en laden');
+});
+t('begin: elke rij stapt door al zijn opties zonder fout, Standaard wist de kledingkeuze', () => {
+  let st = M.openMaker('begin');
+  for (const id of M.rijenVoor(st).map((r) => r.id)) {
+    const rij = M.rijenVoor(st).find((r) => r.id === id);
+    for (let i = 0; i <= rij.opties.length; i++) st = M.stapRij(st, M.rijenVoor(st).find((r) => r.id === id), 1);
+  }
+  assert.equal(M.standaard(st).kleding[st.ch], null);
+});
 console.log(`${n} tests ok`);

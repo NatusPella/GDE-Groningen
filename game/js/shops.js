@@ -68,7 +68,7 @@ import { stukSpec, setSpec, haarSpec } from './spullen3d.js';
 import { hairGroups, cutLine, colorBlock } from './kapperkeuze.js'; // de kapper aan de stoel: groepen en een regel bij het knippen (epic Autotuning ronde 4)
 import { playHair } from './tuningsfx.js';
 import { SETS, setKeyFor, parsePiece } from './clothingdata.js';
-import { shopSections, wardrobeSections, fittingSections, outfitMessageFor } from './clothingpanel.js';
+import { shopSections, wardrobeSections, fittingSections, outfitMessageFor, kledingFilter } from './clothingpanel.js';
 import { clothingSfx } from './clothingsfx.js';
 import { sfxEvent } from './sfx/haken.js';
 import { SCRATCH, LOTTERY, SCRATCH_SMALL } from './gokdata.js'; // #1648: de gokrijen als pure data met een normtest
@@ -940,7 +940,7 @@ function shopMenu(world, s, werf = false) {
   }[s.type];
   const view = () => markStoryItems(world, s.type, metNaamKorting(build(world)));
   return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: (werf ? 'Sneller over het water' : s.tagline) + verkoperRegel(s.type, hourOfWorld(world)) + naamKortingRegel(), // #1671: de verkoper raadt iets aan
-    color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id), refund: (paid) => refundPurchase(world, paid) };
+    color: SHOP_TYPES[s.type].color, filter: s.type === 'kleding' ? kledingFilter() : null, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id), refund: (paid) => refundPurchase(world, paid) };
 }
 
 // The menu of a shop of the game (or of a counter that stands for one, garages.js): tests and the garage dealer ask it here.
@@ -1577,7 +1577,7 @@ function clothingCtx(world, shopKey = null) {
     sound: (key) => clothingSfx(world, key), // clothingsfx.js: ritselen, rits, gordijn (lokaal)
     copy: (text) => { try { if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(text); } catch (e) { /* een kopie is een extraatje */ } },
     // a worn outfit on the player's own figure, for the shop preview and the fitting room (drag turns it)
-    previewOf: (worn) => ({ kind: 'person', look: { ...app(), ...outfitToLook(worn, baseLook ? baseLook[ch] : app()) } }),
+    previewOf: (worn) => ({ kind: 'person', frame: 'vol', front: true, look: { ...app(), ...outfitToLook(worn, baseLook ? baseLook[ch] : app()) } }),
     // een los stuk of een set zonder personage (clothingpreview.js): wat een lijst toont is het stuk zelf, niet Tammo (eigenaar 22-11)
     pieceOf: (piece) => stukSpec(piece),
     setOf: (pieces) => setSpec(pieces),
@@ -1670,7 +1670,7 @@ function clothingShopSections(world, s) {
 export function wardrobeMenu(world) {
   const ch = currentChar(world);
   const name = ch === 'anita' ? 'Tessa' : 'Tammo';
-  return { name: 'Kledingkast', type: 'kleding', tagline: `Kast van ${name}: alles wat je ooit gekocht hebt, netjes op een hangertje`, color: '#2f6fb0', sections: () => wardrobeSections(clothingCtx(world)) };
+  return { name: 'Kledingkast', type: 'kleding', tagline: `Kast van ${name}: alles wat je ooit gekocht hebt, netjes op een hangertje`, color: '#2f6fb0', filter: kledingFilter(), sections: () => wardrobeSections(clothingCtx(world)) };
 }
 
 // The fitting room of a clothing shop (interiors.js, case 'passen'): the stock of this shop and day to try on, your own wardrobe, the five
@@ -1680,7 +1680,7 @@ const shopKeyOf = (k) => (k && typeof k === 'object' ? `${k.name}|${Math.round(k
 export function fittingRoomMenu(world, key) {
   const ch = currentChar(world);
   const name = ch === 'anita' ? 'Tessa' : 'Tammo';
-  return { name: 'Pashokje', type: 'kleding', tagline: `Gordijn dicht, spiegel aan: ${name} past en bewaart`, color: '#2f6fb0', sections: () => fittingSections(clothingCtx(world, key || 'kleding')), refund: (paid) => refundPurchase(world, paid) };
+  return { name: 'Pashokje', type: 'kleding', tagline: `Gordijn dicht, spiegel aan: ${name} past en bewaart`, color: '#2f6fb0', filter: kledingFilter(), sections: () => fittingSections(clothingCtx(world, key || 'kleding')), refund: (paid) => refundPurchase(world, paid) };
 }
 // Opens it from an interior: the curtain sounds, the menu comes up. The police at the door keep you out (like at the counter); a guest of a
 // Samen spelen game has his own wardrobe, so the room is open to him too (nothing here is the host's).
@@ -1698,7 +1698,7 @@ export function openClothingCounter(world, key, name = 'Kledingwinkel') {
   if (!world || isShopOpen() || isCinematicActive()) return false;
   if (policeWatching(world)) { world.addMessage(`${name} gooit de deur op slot. Eerst de politie kwijt!`, 3); return true; }
   prepareStoryShop();
-  openShopMenu(world, { name, type: 'kleding', tagline: 'Losse stukken in elke kleur, passen kan in het pashokje', color: '#2f6fb0', sections: () => shopSections(clothingCtx(world, key)), refund: (paid) => refundPurchase(world, paid) });
+  openShopMenu(world, { name, type: 'kleding', tagline: 'Losse stukken in elke kleur, passen kan in het pashokje', color: '#2f6fb0', filter: kledingFilter(), sections: () => shopSections(clothingCtx(world, key)), refund: (paid) => refundPurchase(world, paid) });
   return true;
 }
 

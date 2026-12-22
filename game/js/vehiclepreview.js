@@ -127,7 +127,8 @@ function buildObject(spec, sphereFit = false) {
     let fit;
     if (spec.kind === 'person') {
       const hs = body.scale.y || 1;
-      fit = spec.frame === 'head' ? { c: new THREE.Vector3(0, 1.62 * hs, 0), r: 0.27 * hs } : { c: new THREE.Vector3(0, 0.95 * hs, 0), r: 0.95 * hs };
+      fit = spec.frame === 'head' ? { c: new THREE.Vector3(0, 1.62 * hs, 0), r: 0.27 * hs } : { c: new THREE.Vector3(0, 0.95 * hs, 0), r: (spec.frame === 'vol' ? 1.08 : 0.95) * hs };
+      if (spec.frame === 'vol') fit.c.y = 0.91 * hs; // iets lager: de voeten blijven in beeld
     } else {
       body.updateMatrixWorld(true);
       const sphere = new THREE.Box3().setFromObject(body).getBoundingSphere(new THREE.Sphere());
@@ -159,9 +160,11 @@ function buildObject(spec, sphereFit = false) {
 function frameCamera(cam, spec, fit, zoom) {
   if (fit) {
     const { c, r } = fit;
-    const d = (r / Math.sin((cam.fov * Math.PI) / 360)) * 0.95 * zoom / Math.min(1, cam.aspect * 0.9);
+    // frame vol (kleding, karaktermaker 21-12): een staande figuur vult een hoog vak op zijn hoogte (hij is smal), bijna van voren gezien
+    const vol = spec.frame === 'vol';
+    const d = (r / Math.sin((cam.fov * Math.PI) / 360)) * 0.95 * zoom / Math.min(1, cam.aspect * (vol ? 1.9 : 0.9));
     // a portrait looks straight at the face, a full figure from a little above
-    cam.position.set(c.x, c.y + d * (spec.frame === 'head' ? 0.08 : 0.28), c.z + d);
+    cam.position.set(c.x, c.y + d * (spec.frame === 'head' ? 0.08 : vol ? 0.1 : 0.28), c.z + d);
     cam.lookAt(c.x, c.y, c.z);
     return;
   }
@@ -204,7 +207,7 @@ export function createVehiclePreview(canvas, { interactive = false, active = () 
     const now = performance.now();
     const dt = Math.min(0.1, (now - (p.last || now)) / 1000);
     p.last = now;
-    if (!p.drag && now > p.idleAt) p.angle += dt * 0.75;
+    if (!p.drag && now > p.idleAt && !p.spec.front) p.angle += dt * 0.75;
     turnPreview(p.mesh, p.angle);
     if (p.live) tickVehicleLook(p.live, now / 1000, 1, true); // de lucht van een snackwagen drijft
     if (p.spec.kind === 'person' || p.spec.kind === 'piecefig') animatePersonWalk(p.body, 0, dt);
@@ -218,6 +221,8 @@ export function createVehiclePreview(canvas, { interactive = false, active = () 
     if (key === p.key && (p.raf || !spec)) return;
     p.key = key;
     if (p.mesh) { p.scene.remove(p.mesh); disposeMesh(p.mesh); p.mesh = null; }
+    // front (kleding): het personage kijkt je aan en draait niet vanzelf; wat je zelf sleepte blijft staan bij het volgende stuk
+    if (spec && spec.front && !(p.spec && p.spec.front)) p.angle = PORTRAIT_ANGLE;
     p.spec = spec;
     if (!spec) {
       canvas.classList.remove('on');

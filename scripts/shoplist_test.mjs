@@ -176,5 +176,24 @@ ok(SHOP_ICONS.kl_outfit.d !== SHOP_ICONS.kl_shirt.d && SHOP_ICONS.kl_outfit.d !=
   ok(thumbSpec({ kind: 'piecefig', look: {} }) === null, 'een paar zonder stuk heeft geen plaatje');
 }
 
+is(itemStatus({ tag: 'Aan', disabled: 'Zonder shirt of jas loop je niet de straat op' }).label, 'Aan', 'aangetrokken stuk: korte chip');
+// kledingmenu's (21-12): secties met `tab` delen een tabblad, `groep` geeft de twee lagen met Winkel vooraan
+{
+  const it = (id) => ({ id, label: id, price: 1 });
+  const k = [
+    { title: 'Outfits', tab: 'Outfits', groep: 'Van jou', items: [it('o')] },
+    { title: 'Boven', tab: 'Boven', groep: 'Winkel', items: [it('w1'), it('w2')] },
+    { title: 'Boven', tab: 'Boven', groep: 'Van jou', items: [it('v')] },
+    { title: 'Bewaar', tab: 'Outfits', groep: 'Van jou', items: [it('b')] },
+  ];
+  const t = shopTabs(k);
+  is(t.map((x) => x.groep + ':' + x.label + ':' + x.count).join(), 'Winkel:Boven:2,Van jou:Outfits:2,Van jou:Boven:1,Van jou:Alles:3', 'gebundelde tabbladen per groep');
+  is(tabSections(k, t[1].id).map((x) => x.title).join(), 'Outfits,Bewaar', 'tabblad bundelt Outfits en Bewaar');
+  is(tabSections(k, t[0].id).flatMap((x) => x.items).map((x) => x.id).join(), 'w1,w2', 'alleen de winkel');
+  is(tabSections(k, t[3].id).flatMap((x) => x.items).length, 3, 'Alles per groep');
+  is(stepTab(t, t[0].id, -1), t[3].id, 'pijlen lopen door beide groepen');
+  is(keepTab(t, 'g|Winkel|Weg'), t[0].id, 'verdwenen tabblad valt op het eerste');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

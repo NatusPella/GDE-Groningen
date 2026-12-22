@@ -10,7 +10,8 @@
 import {
   CHARS, ownsPiece, ownedPieces, givePiece, wearPiece, wornPieces, ownWorn, setBody, setHair, hasTorso, takeOffSlot, shopPrice, shopStock, effectiveWorn,
 } from './clothing.js';
-import { SLOT_IDS, DEFAULT_WORN, ITEM_BY_ID, parsePiece, pieceLabel } from './clothingdata.js';
+import { SLOT_IDS, DEFAULT_WORN, ITEM_BY_ID, parsePiece, pieceLabel, colorName, colorHex } from './clothingdata.js';
+import { startLooks } from './outfitgenerator.js';
 import { BODY_TYPES } from './clothinghair.js';
 import {
   VELDEN, VELD_LABEL, opties, defaultUiterlijk, cleanUiterlijk, zetUiterlijk, getUiterlijk, randomUiterlijk, naarLook, startkleurOpties, startKledingMet,
@@ -43,7 +44,75 @@ export function openMaker(stand, { chars = CHARS, seed = 1 } = {}) {
     const gekozenNu = getUiterlijk(c);
     drafts[c] = kopie(cleanUiterlijk(gekozenNu, c));
   }
-  return { stand, chars: [...chars], ch: chars[0], drafts, veld: 0, anim: 'staan', tab: 'alles', seed, klaar: false, melding: '' };
+  return { stand, chars: [...chars], ch: chars[0], drafts, kleding: {}, veld: 0, anim: 'staan', tab: 'alles', seed, klaar: false, melding: '' };
+}
+
+// ---------------------------------------------------------------- de beginkleding (stukken per slot en complete outfits)
+// st.kleding[ch] is leeg zolang de speler niets aan de kleding doet (dan geldt de beginkleding met de gekozen kleuren, als voorheen). Zodra hij een
+// outfit, stuk of kleur kiest staat daar een kledingmap (slot -> 'stuk.kleur'), zonder het gezichtsstuk (dat volgt het gezichtsveld).
+const STUK_SLOTS = ['hat', 'outer', 'top', 'bottom', 'shoes', 'back'];
+const MAG_LEEG = new Set(['hat', 'outer', 'back']);
+const zonderGezicht = (w) => { const o = { ...w }; delete o.face; return o; };
+export function kledingVan(st, ch = st.ch) { return st.kleding[ch] || zonderGezicht(startKledingMet(ch, st.drafts[ch])); }
+// De complete outfits: de gewone kleren van het personage en de startlooks van de generator (dubbele bovenstuk-onderstuk-combinaties vallen weg).
+const outfitCache = new Map();
+export function outfits(ch) {
+  if (!outfitCache.has(ch)) {
+    const gezien = new Set();
+    const lijst = [{ id: 'eigen', label: 'Gewone kleren', worn: null }];
+    for (const l of startLooks(ch)) {
+      const top = l.worn.top && parsePiece(l.worn.top), onder = l.worn.bottom && parsePiece(l.worn.bottom);
+      const sleutel = `${top && top.item.id}|${onder && onder.item.id}`;
+      if (!top || gezien.has(sleutel)) continue;
+      gezien.add(sleutel);
+      lijst.push({ id: l.id, label: `Look ${lijst.length}: ${top.item.label}`, worn: { ...l.worn } });
+    }
+    outfitCache.set(ch, lijst);
+  }
+  return outfitCache.get(ch);
+}
+const zelfde = (a, b) => STUK_SLOTS.every((s) => (a[s] || '') === (b[s] || ''));
+// Welke outfit nu aan staat ('' = een eigen combinatie).
+export function outfitNu(st, ch = st.ch) {
+  if (!st.kleding[ch]) return 'eigen';
+  const o = outfits(ch).find((x) => x.worn && zelfde(x.worn, st.kleding[ch]));
+  return o ? o.id : '';
+}
+export function kiesOutfit(st, id) {
+  if (st.stand !== 'begin') return st;
+  const o = outfits(st.ch).find((x) => x.id === id);
+  if (!o) return st;
+  return { ...st, kleding: { ...st.kleding, [st.ch]: o.worn ? { ...o.worn } : null } };
+}
+// De stukken die aan het begin per slot te kiezen zijn: wat in de gewone kleren en de outfits van beide personages zit ('' = niets).
+function stukOpties(slot) {
+  const ids = new Set();
+  for (const ch of CHARS) for (const w of [startKledingMet(ch, {}), ...outfits(ch).map((o) => o.worn).filter(Boolean)]) {
+    const x = w[slot] && parsePiece(w[slot]);
+    if (x) ids.add(x.item.id);
+  }
+  return [...(MAG_LEEG.has(slot) ? [''] : []), ...ids];
+}
+export function kiesStuk(st, slot, itemId) {
+  if (st.stand !== 'begin' || !STUK_SLOTS.includes(slot) || !stukOpties(slot).includes(itemId)) return st;
+  const worn = { ...kledingVan(st) };
+  if (!itemId) delete worn[slot];
+  else {
+    const it = ITEM_BY_ID[itemId];
+    const oud = worn[slot] && parsePiece(worn[slot]);
+    worn[slot] = `${itemId}.${oud && it.colors.includes(oud.color) ? oud.color : it.colors[0]}`;
+    if (it.kind === 'dress') delete worn.bottom;
+    else if (slot === 'top' && !worn.bottom) worn.bottom = DEFAULT_WORN[st.ch].bottom;
+  }
+  return { ...st, kleding: { ...st.kleding, [st.ch]: worn } };
+}
+export function kiesKleur(st, slot, kleur) {
+  if (st.stand !== 'begin') return st;
+  const worn = { ...kledingVan(st) };
+  const x = worn[slot] && parsePiece(worn[slot]);
+  if (!x || !x.item.colors.includes(kleur)) return st;
+  worn[slot] = `${x.item.id}.${kleur}`;
+  return { ...st, kleding: { ...st.kleding, [st.ch]: worn } };
 }
 export const wisselPersonage = (st, ch) => (isChar(ch) && st.drafts[ch] ? { ...st, ch } : st);
 export const wisselAnimatie = (st, anim) => (ANIMATIES.some(([id]) => id === anim) ? { ...st, anim } : st);
@@ -80,17 +149,20 @@ export function kiesStartkleur(st, slot, kleur) {
 export function willekeurig(st) {
   if (st.stand !== 'begin') return st;
   const volgende = st.seed + 1;
-  return { ...st, seed: volgende, drafts: { ...st.drafts, [st.ch]: kopie(randomUiterlijk(volgende, st.ch)) } };
+  const lijst = outfits(st.ch);
+  const o = lijst[volgende % lijst.length];
+  return { ...st, seed: volgende, drafts: { ...st.drafts, [st.ch]: kopie(randomUiterlijk(volgende, st.ch)) }, kleding: { ...st.kleding, [st.ch]: o.worn ? { ...o.worn } : null } };
 }
 export function standaard(st) {
   if (st.stand !== 'begin') return st;
-  return { ...st, drafts: { ...st.drafts, [st.ch]: defaultUiterlijk(st.ch) } };
+  return { ...st, drafts: { ...st.drafts, [st.ch]: defaultUiterlijk(st.ch) }, kleding: { ...st.kleding, [st.ch]: null } };
 }
 // Wat het voorbeeld toont: de opties voor de figuurbouwer en de kleding die erbij hoort.
 export function voorbeeld(st, ch = st.ch) {
   const u = st.drafts[ch];
   const n = naarLook(u, ch);
-  const worn = st.stand === 'begin' ? { ...n.kleding, hair: n.worn.hair, body: n.worn.body } : { ...effectiveWorn(ch) };
+  let worn = st.stand === 'begin' ? { ...n.kleding, hair: n.worn.hair, body: n.worn.body } : { ...effectiveWorn(ch) };
+  if (st.stand === 'begin' && st.kleding[ch]) worn = { ...st.kleding[ch], ...(n.worn.face ? { face: n.worn.face } : {}), hair: n.worn.hair, body: n.worn.body };
   return { ...n, kledingNu: worn, naam: CHAR_NAAM[ch], anim: st.anim };
 }
 
@@ -110,8 +182,10 @@ export function klaarBegin(st) {
     // het gezicht: het gezichtsstuk komt in de kast en aan (of het slot gaat leeg bij 'gladgeschoren'); beide personages mogen alles
     const w = ownWorn(ch);
     if (n.worn.face) { givePiece(ch, n.worn.face); wearPiece(ch, n.worn.face); } else if (w.face) takeOffSlot(ch, 'face');
-    // de beginkleding in de gekozen kleuren
-    for (const [slot, p] of Object.entries(startKledingMet(ch, u))) { if (slot === 'face' || !parsePiece(p)) continue; givePiece(ch, p); wearPiece(ch, p); } // het gezicht volgt het gezichtsveld
+    // de beginkleding in de gekozen kleuren, of de gekozen outfit en stukken
+    const gekozenKleding = st.kleding[ch] ? ensureDressed(st.kleding[ch], ch) : null;
+    for (const [slot, p] of Object.entries(gekozenKleding || startKledingMet(ch, u))) { if (slot === 'face' || !parsePiece(p)) continue; givePiece(ch, p); wearPiece(ch, p); } // het gezicht volgt het gezichtsveld
+    if (gekozenKleding) for (const slot of STUK_SLOTS) if (!gekozenKleding[slot] && wornPieces(ch)[slot]) takeOffSlot(ch, slot);
     per[ch] = { uiterlijk: u, gedragen: wornPieces(ch) };
   }
   return { ok: true, per };
@@ -177,35 +251,50 @@ export { VELD_LABEL };
 
 // ---------------------------------------------------------------- de rijen van het beginscherm (voor karaktermakerui.js, puur en getest)
 // Elke rij is een keuze met ‹ waarde › (links en rechts wisselt, ook met de controller); de knoppen onderaan zijn Willekeurig, Standaard, Overslaan en Klaar.
-const SLOT_NAAM = { hat: 'Pet of hoed', outer: 'Jas', top: 'Shirt', bottom: 'Broek', shoes: 'Schoenen' };
+// groep: 'wie' (Tammo of Tessa), 'uiterlijk', 'kleding' (outfit, stuk en kleur per slot) of 'beeld' (draaien en lopen: alleen het voorbeeld).
+const SLOT_NAAM = { hat: 'Pet of hoed', outer: 'Jas', top: 'Shirt', bottom: 'Broek of rok', shoes: 'Schoenen', back: 'Tas' };
 export const DRAAI_STAPPEN = 8;
+const hexVan = (lijst, id) => { const o = lijst.find((x) => x.id === id); return o && o.hex != null ? o.hex : null; };
 export function rijenVoor(st, { alles = false } = {}) {
   const u = st.drafts[st.ch];
   const rijen = [];
-  if (st.chars.length > 1) rijen.push({ id: 'wie', type: 'wie', label: 'Wie pas je aan', opties: st.chars.map((c) => ({ id: c, label: CHAR_NAAM[c] })), waarde: st.ch });
+  if (st.chars.length > 1) rijen.push({ id: 'wie', type: 'wie', groep: 'wie', label: 'Wie pas je aan', opties: st.chars.map((c) => ({ id: c, label: CHAR_NAAM[c] })), waarde: st.ch });
   for (const v of velden(st, { alles })) {
     const o = veldOpties(st, v, { alles });
-    rijen.push({ id: v, type: 'veld', label: VELD_LABEL[v], opties: o, waarde: u[v], tekst: (o.find((x) => x.id === u[v]) || {}).label || '' });
+    const stip = v === 'huid' || v === 'haarkleur' ? hexVan(o, u[v]) : null;
+    rijen.push({ id: v, type: 'veld', groep: 'uiterlijk', label: VELD_LABEL[v], opties: o, waarde: u[v], tekst: (o.find((x) => x.id === u[v]) || {}).label || '', ...(v === 'huid' || v === 'haarkleur' ? { stip } : {}) });
   }
   if (st.stand === 'begin') {
-    for (const [slot, o] of Object.entries(startkleurOpties(st.ch))) {
-      const waarde = u.startkleur[slot] || o.huidig;
-      rijen.push({ id: 'start:' + slot, type: 'startkleur', slot, label: `Kleur van je ${SLOT_NAAM[slot].toLowerCase()}`, opties: o.kleuren.map((k) => ({ id: k, label: k })), waarde, tekst: waarde });
+    const lijst = outfits(st.ch), nu = outfitNu(st);
+    rijen.push({ id: 'outfit', type: 'outfit', groep: 'kleding', label: 'Hele outfit', opties: lijst.map((o) => ({ id: o.id, label: o.label })), waarde: nu, tekst: (lijst.find((o) => o.id === nu) || {}).label || 'Eigen mix' });
+    const worn = kledingVan(st);
+    const jurk = !!(worn.top && parsePiece(worn.top) && parsePiece(worn.top).item.kind === 'dress');
+    for (const slot of STUK_SLOTS) {
+      const x = worn[slot] ? parsePiece(worn[slot]) : null;
+      const onderJurk = slot === 'bottom' && jurk;
+      const opts = onderJurk ? [] : stukOpties(slot).map((id) => ({ id, label: id ? ITEM_BY_ID[id].label : 'Niets' }));
+      rijen.push({ id: 'stuk:' + slot, type: 'stuk', groep: 'kleding', slot, label: SLOT_NAAM[slot], opties: opts, waarde: x ? x.item.id : '', tekst: onderJurk ? 'Onder de jurk' : x ? x.item.label : 'Niets' });
+      const kleuren = x && !onderJurk ? x.item.colors : [];
+      rijen.push({ id: 'kleur:' + slot, type: 'kleur', groep: 'kleding', slot, label: `Kleur van ${SLOT_NAAM[slot].toLowerCase()}`, opties: kleuren.map((k) => ({ id: k, label: colorName(k) })), waarde: x ? x.color : '', tekst: x && !onderJurk ? colorName(x.color) : 'Geen', stip: x && !onderJurk ? colorHex(x.color) : null });
     }
   }
-  rijen.push({ id: 'draai', type: 'draai', label: 'Draaien', opties: Array.from({ length: DRAAI_STAPPEN }, (_, i) => ({ id: i, label: `${Math.round((360 / DRAAI_STAPPEN) * i)} graden` })), waarde: st.draai || 0, tekst: `${Math.round(((st.draai || 0) * 360) / DRAAI_STAPPEN)} graden` });
-  rijen.push({ id: 'beweging', type: 'beweging', label: 'Beweging', opties: ANIMATIES.map(([id, label]) => ({ id, label })), waarde: st.anim, tekst: (ANIMATIES.find(([id]) => id === st.anim) || [])[1] });
+  rijen.push({ id: 'draai', type: 'draai', groep: 'beeld', label: 'Draaien', opties: Array.from({ length: DRAAI_STAPPEN }, (_, i) => ({ id: i, label: `${Math.round((360 / DRAAI_STAPPEN) * i)} graden` })), waarde: st.draai || 0, tekst: `${Math.round(((st.draai || 0) * 360) / DRAAI_STAPPEN)} graden` });
+  const anims = ANIMATIES.filter(([id]) => id !== 'zwaaien'); // het model zwaait nog niet: alleen wat je ziet
+  rijen.push({ id: 'beweging', type: 'beweging', groep: 'beeld', label: 'Beweging', opties: anims.map(([id, label]) => ({ id, label })), waarde: st.anim, tekst: (anims.find(([id]) => id === st.anim) || [])[1] });
   return rijen;
 }
 // Eén stap (+1 of -1) op een rij; loopt rond. Geeft de nieuwe stand.
 export function stapRij(st, rij, richting, opts = {}) {
   const lijst = rij.opties;
   if (!lijst.length) return st;
-  const i = Math.max(0, lijst.findIndex((o) => o.id === rij.waarde));
-  const nieuw = lijst[(i + (richting < 0 ? -1 : 1) + lijst.length) % lijst.length].id;
+  const nu = lijst.findIndex((o) => o.id === rij.waarde);
+  const d = richting < 0 ? -1 : 1;
+  const nieuw = lijst[nu < 0 ? (d > 0 ? 0 : lijst.length - 1) : (nu + d + lijst.length) % lijst.length].id;
   if (rij.type === 'wie') return wisselPersonage(st, nieuw);
   if (rij.type === 'veld') return kies(st, rij.id, nieuw, opts);
-  if (rij.type === 'startkleur') return kiesStartkleur(st, rij.slot, nieuw);
+  if (rij.type === 'outfit') return kiesOutfit(st, nieuw);
+  if (rij.type === 'stuk') return kiesStuk(st, rij.slot, nieuw);
+  if (rij.type === 'kleur') return kiesKleur(st, rij.slot, nieuw);
   if (rij.type === 'draai') return { ...st, draai: nieuw };
   if (rij.type === 'beweging') return wisselAnimatie(st, nieuw);
   return st;

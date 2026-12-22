@@ -33,6 +33,7 @@
 #shop-menu .sm-story.done { background: var(--ds-c-groen-vlak); color: var(--ds-c-groen-tx); }
 #shop-menu .sm-stage { display: none; position: relative; flex: 1 1 0; min-height: clamp(120px, 17vh, 190px); max-height: 260px; background-image: var(--ds-raster); background-size: var(--ds-raster-maat); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
 #shop-menu .sm-stage.on { display: block; }
+#shop-menu .sm-stage.tall { min-height: clamp(180px, 30vh, 400px); max-height: 520px; } /* 30vh: op 720p past de bon van de winkel er nog onder */
 #shop-menu .sm-preview, #shop-menu .sm-scratch { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; opacity: 0; transition: opacity 0.25s; }
 #shop-menu .sm-preview.on { opacity: 1; }
 #shop-menu .sm-preview:active { cursor: grabbing; }
@@ -100,8 +101,19 @@
 #shop-menu .sm-rt { display: block; max-width: 640px; }
 
 /* pictogrammen, statuschips en tabs */
-#shop-menu .sm-tabs { padding: var(--ds-s-4) 40px 0; }
-#shop-menu .sm-tabs[hidden] { display: none; }
+#shop-menu .sm-balk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-5); padding: var(--ds-s-4) 40px 0; flex: none; }
+#shop-menu .sm-balk:not(:has(> :not([hidden]))) { display: none; }
+#shop-menu .sm-tabs { flex: 1 1 0; min-width: 0; }
+#shop-menu .sm-groepen:not([hidden]) ~ .sm-tabs { order: 2; flex-basis: 100%; }
+#shop-menu .sm-tabs[hidden], #shop-menu .sm-groepen[hidden], #shop-menu .sm-filter[hidden] { display: none; }
+/* Winkel of Van jou: twee vakken, het gekozen vak bordgroen */
+#shop-menu .sm-groepen { gap: 0; margin-right: auto; }
+#shop-menu .sm-groep { padding: 0 var(--ds-s-6); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); margin-right: -2px; box-shadow: none; }
+#shop-menu .sm-groep[aria-selected="true"] { background: var(--ds-c-ink-bord); color: var(--ds-zeef-bg); box-shadow: none; }
+#shop-menu .sm-filter { display: flex; align-items: center; gap: var(--ds-s-2); margin-left: auto; font-size: var(--ds-t-hulp); }
+#shop-menu .sm-fil-label { margin-right: var(--ds-s-2); color: var(--ds-c-inkt-zacht); }
+#shop-menu .sm-fil { font: inherit; font-weight: var(--ds-gewicht-vet); color: var(--ds-zeef-tx); background: transparent; border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: 999px; padding: var(--ds-s-1) var(--ds-s-4); cursor: pointer; }
+#shop-menu .sm-fil[aria-pressed="true"] { background: var(--ds-c-ink-geel); box-shadow: var(--ds-schaduw-hard-klein); }
 #shop-menu .sm-list .m-li { gap: var(--ds-s-4); }
 #shop-menu .sm-ico { flex: none; display: grid; place-items: center; width: var(--ds-s-7); height: var(--ds-s-7); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); color: var(--ds-zeef-tx); background: var(--ds-zeef-bg); }
 #shop-menu .sm-ic { width: var(--ds-s-6); height: var(--ds-s-6); }
@@ -127,5 +139,15 @@
   #shop-menu .sm-main { flex-direction: column; overflow-y: auto; gap: 12px; padding-bottom: 72px; } /* ruimte voor de sluitknop onderaan */
   #shop-menu .sm-list { width: auto; max-width: 100%; flex: none; margin-left: 0; padding-right: 0; box-sizing: border-box; }
   #shop-menu .sm-pane { flex: none; width: auto; max-width: 100%; }
-  #shop-menu .sm-tabs { flex-wrap: wrap; }
+  #shop-menu .sm-tabs { flex-wrap: wrap; flex-basis: 100%; }
+  #shop-menu .sm-balk { padding-left: 12px; padding-right: 12px; }
+  #shop-menu .sm-filter { flex-wrap: wrap; margin-left: 0; }
+}
+/* kledingmenu's (winkel, kast, pashokje): het voorbeeld over de volle hoogte, de prijskaart ernaast (21-12) */
+@media (min-width: 761px) and (min-height: 501px) {
+  #shop-menu.sm-kleding .sm-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); grid-template-rows: minmax(0, 1fr) auto auto; column-gap: var(--ds-s-5); row-gap: var(--ds-s-2); overflow: hidden; }
+  #shop-menu.sm-kleding .sm-stage { grid-column: 1; grid-row: 1 / -1; min-height: 0; max-height: none; }
+  #shop-menu.sm-kleding .sm-detail { grid-column: 2; grid-row: 1; align-self: start; max-height: 100%; overflow-y: auto; }
+  #shop-menu.sm-kleding .sm-status { grid-column: 2; grid-row: 2; }
+  #shop-menu.sm-kleding .sm-undorow { grid-column: 2; grid-row: 3; }
 }
