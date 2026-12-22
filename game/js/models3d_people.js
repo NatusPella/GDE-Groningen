@@ -7,6 +7,8 @@ import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
 import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood, modularUpper, modularCarry, modularReachWorld, modularHandOnRod } from './modularpeople.js';
+import { STATE_IDS } from './animstate.js';
+const STATE_SIT = STATE_IDS.indexOf('sit');
 import { mengGewicht } from './animovergangen.js'; // de boog van een houdingswissel (v077)
 import { idlePose } from './idleclips.js';
 import { attachAccessories } from './models3d_clothing.js';
@@ -1253,7 +1255,7 @@ export function buildPersonMesh(shirt, skin, opts = {}) {
   // lengte, bouw en kleding uit het zaad en de rol. Alleen zwemkleding en opts.procedural blijven het eigen model.
   if (modularPlayers && opts && !opts.swim && !opts.procedural && modularReady()) {
     const q = buildModularFromAppearance(modularOptsFor(shirt, skin, opts));
-    if (q) return q;
+    if (q) { modularUmbrella(q, shirt, opts); return q; }
     noteProcedural(opts, 'geen modulaire look');
   } else if (modularPlayers && opts && !opts.swim && !opts.procedural) noteProcedural(opts, 'rigs niet geladen');
   const L = resolveLook(shirt, skin, opts);
@@ -1491,6 +1493,37 @@ export function releasePersonGeometry(mesh) {
   g.userData.personRefs--;
   if (g.userData.personRefs <= 0 && g.userData.personRetired) { g.dispose(); return true; }
   return false;
+}
+
+// Paraplu en hondenlijn op de modulaire mens (#1756): de arm komt met IK op de plek, de paraplu staat in de assen van de mens.
+// Wie bij regen verschijnt krijgt met dezelfde kans als het eigen model een paraplu; een look mag er zelf een opgeven.
+function modularUmbrella(mesh, shirt, opts) {
+  if (opts.character || opts.speler || shirt === COP_BLUE || shirt === COP_CAR_BLUE) return;
+  const seed = mesh.userData.lookSeed || 0, r = (k) => hash2(seed * 1.37 + k * 17.13, seed * 0.71 + k * 5.71);
+  const own = opts.look ? opts.look.umbrella : undefined;
+  const color = own !== undefined ? own : !opts.look && rainLevel > 0.35 && r(27) < 0.4 ? pick(UMBRELLA_COLORS, r(28)) : null;
+  if (color === null || color === undefined) return;
+  const m = new THREE.Mesh(umbrellaGeometry(color), PERSON_MAT);
+  m.visible = false;
+  mesh.add(m);
+  mesh.userData.umbrella = m;
+  mesh.userData.umbrellaOwn = own !== undefined;
+}
+export const UMBRELLA_HAND = [0.2, 1.22, 0.17], LEASH_HAND = [0.2, 0.9, -0.3]; // t.o.v. de voeten: x voor, z naar rechts; de lijn zoals wildlife.js updateLeash
+const _hh = new THREE.Vector3();
+function modularHandheld(mesh, ud, posed) {
+  const busy = posed || ud.qInSeat || ud.qSM && ud.qSM.s === STATE_SIT;
+  const near = !(ud.qLod > 1);
+  if (ud.umbrella) ud.umbrella.visible = !busy && (ud.umbrellaOwn || rainLevel > 0.1);
+  const leash = !busy && leashHolders.has(ud.lookSeed);
+  if (!leash && !(ud.umbrella && ud.umbrella.visible)) return;
+  mesh.updateMatrixWorld(true);
+  if (leash && near) modularReachWorld(mesh, 'L', mesh.localToWorld(_hh.fromArray(LEASH_HAND)));
+  if (ud.umbrella && ud.umbrella.visible) {
+    if (near) modularReachWorld(mesh, 'R', mesh.localToWorld(_hh.fromArray(UMBRELLA_HAND)));
+    mesh.updateMatrixWorld(true);
+    modularPlaceProp(mesh, ud.umbrella, 'WristR', modularHandPoint(mesh, 'R', _hh), [-0.17, 0, 0]);
+  }
 }
 
 const umbrellaGeos = new Map();
@@ -2774,6 +2807,7 @@ export function animatePersonWalk(mesh, speed, dt) {
       animateModular(mesh, speed, dt);
       if ((ud.qFidget || ud.qWaitFid) && (ud.qLod <= 1 && speed < 0.15 || (ud.qFid && ud.qFid.name))) modularFidget(mesh, ud, speed, dt);
     }
+    if (ud.umbrella || leashHolders.has(ud.lookSeed)) modularHandheld(mesh, ud, !!pose);
     return;
   }
   if (!ud || !ud.legL || !ud.legR || !ud.armL || !ud.armR) return;

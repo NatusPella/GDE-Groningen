@@ -11,6 +11,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Minder tekenwerk, ook buiten de stad: gebouwen worden sneller samengevoegd, en huizen op reliëf doen nu ook mee (#1613). Samen spelen: lokaal bij iedereen.
 - Samen spelen: ook als een gast rijdt kan het stuur naar wie meerijdt: de meerijder vraagt het met Y en de bestuurder geeft het met Y (#1565). Samen spelen: tussen alle spelers in het voertuig.
 - De voorruit van voertuigen is iets donkerder dan de zijruiten, en bij de bakwagen kijk je nu ook door de voorruit de cabine in (#1739). Samen spelen: lokaal bij iedereen.
+- Kerken, borgen en stationnetjes in de provincie flikkeren minder: dubbele ramen en dubbele luifels zijn weg en steunberen en omlijstingen staan nu op de plek van de ramen; ramen van een buurpand komen niet meer door een schoolgevel heen (#917).
+- Wie iets uit de snackautomaat haalt, eet het zichtbaar op; wie op een terras, bankje of bank zit, neemt geregeld een slok of hap (#1756). Samen spelen: per speler en per figuur, niets is hostrecht.
+- Bij regen lopen voorbijgangers weer met een paraplu, en wie een hond uitlaat houdt de lijn in de hand (#1756).
+- Kapsels: krullen, volle krullen, bob, pony, opgekamd, kort en pittig en undercut zien er nu elk anders uit, en de haarverf werkt op alle hoofden (#1611).
+- Witte en ecru gympen hebben een grijze zool, zodat het geen lichte klompen meer zijn (#1611).
 - Minder haperingen: torens en andere herkenningspunten worden niet meer telkens opnieuw klaargezet, en ze verdwijnen niet meer door een tekenfout (#1613). Samen spelen: lokaal bij iedereen.
 - Het zijraam van de bakwagen is echt open: je kijkt in de cabine (#1739). Samen spelen: lokaal bij iedereen.
 - Onder Prestaties staat nu de Kunstroute: welke beelden en fonteinen je al vond en hoeveel er nog zijn (#1733). Samen spelen: per speler.

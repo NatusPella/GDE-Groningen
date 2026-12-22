@@ -9,6 +9,7 @@ import { dist } from './util.js';
 import { getScene } from './scene3d.js';
 import { getShopsForRender } from './shops.js';
 import { voegEtenToe } from './eten.js';
+import { startEtenVanId } from './spelereten.js';
 
 export const MACHINE_PRICE = 3;
 export const MACHINE_HEAL = 8;
@@ -88,6 +89,7 @@ export function useMachine(world, rng = Math.random) {
     world.addMessage(`Muurkroket: ${name.toLowerCase()} uit de muur, -€${MACHINE_PRICE}. Je zit vol: ingepakt voor straks.`, 3.2);
     return true;
   }
+  startEtenVanId(hoofdspeler(world), world.time, id);   // zichtbaar in de hand, ook bij medespelers (spelereten.js, #1756)
   world.health = Math.min(100, world.health + MACHINE_HEAL);
   world.addMessage(`Muurkroket: ${name.toLowerCase()} uit de muur, -€${MACHINE_PRICE}. Warm en iets te zout.`, 3.2);
   return true;

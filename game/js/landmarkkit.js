@@ -710,7 +710,7 @@ function borg(B, p, lod) {
       const x = -L / 2 + (L * (i + 0.5)) / n;
       for (const s of [-1, 1]) {
         B.box(x, 1.6 + f * 3.6 + 0.9, s * (W / 2 + 0.05), 1.1, 1.8, 0.08, 0x1c2228, G_GLASS);
-        B.box(x, 1.6 + f * 3.6 + 0.9, s * (W / 2 + 0.07), 1.3, 2.0, 0.04, 0xf2ece0);
+        B.box(x, 1.6 + f * 3.6 + 0.9, s * (W / 2 + 0.05), 1.3, 2.0, 0.04, 0xf2ece0); // achter het glas (#917: beide voorkanten lagen op dezelfde diepte)
       }
     }
   }
@@ -949,7 +949,7 @@ function hall(B, p, lod) {
     for (let i = 0; i < 4; i++) B.box(-L * 0.18 + i * L * 0.12, he / 2, W / 2 + 0.6, 0.7, he, 0.7, 0xe6e0d4);
     B.box(0, he + 0.4, W / 2 + 0.6, L * 0.5, 0.8, 1.2, 0xe6e0d4);
   }
-  if (p.type === 'station' && lod !== LOD_SKY) B.box(0, he - 0.5, W / 2 + 2, L * 0.9, 0.3, 4, 0x4a5258); // platform canopy
+  if (p.type === 'station' && p.stype !== 'streekstation' && lod !== LOD_SKY) B.box(0, he - 0.5, W / 2 + 2, L * 0.9, 0.3, 4, 0x4a5258); // platform canopy
   p.top = top;
   if (lod !== LOD_FULL) return;
   const bays = Math.max(3, Math.floor(L / 3.4));

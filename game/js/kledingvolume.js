@@ -601,7 +601,7 @@ function skirtGarment(ctx, p, level) {
 // type: sneaker | leather | boot | cleat; p.shaft (m) = hoogte van de schacht boven de enkel; p.sole = zoolkleur; p.heel = extra hakhoogte (m)
 function shoeGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x23242a, type = p.type || 'sneaker';
-  const light = ((col >> 16) & 255) + ((col >> 8) & 255) + (col & 255) > 690;   // een witte schoen krijgt een grijze zool: anders is het een witte klomp zonder zool en zonder neus
+  const light = ((col >> 16) & 255) + ((col >> 8) & 255) + (col & 255) > 600;   // een witte of ecru schoen krijgt een grijze zool: anders is het een lichte klomp zonder zool en zonder neus (#1611)
   const soleCol = p.sole ?? (type === 'sneaker' ? (light ? 0xa9adb5 : WHITE) : SOLE), soleH = p.soleH ?? (type === 'sneaker' ? 0.02 : type === 'boot' ? 0.022 : 0.012);
   const heel = p.heel ?? (type === 'leather' ? 0.014 : 0), n = o.level ? 8 : 6;
   for (const L of F.legs) {
