@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Kerken, borgen en stationnetjes in de provincie flikkeren minder: dubbele ramen en dubbele luifels zijn weg en steunberen en omlijstingen staan nu op de plek van de ramen (#917).
 - Wie iets uit de snackautomaat haalt, eet het zichtbaar op; wie op een terras, bankje of bank zit, neemt geregeld een slok of hap (#1756). Samen spelen: per speler en per figuur, niets is hostrecht.
 - Bij regen lopen voorbijgangers weer met een paraplu, en wie een hond uitlaat houdt de lijn in de hand (#1756).
 - Kapsels: krullen, volle krullen, bob, pony, opgekamd, kort en pittig en undercut zien er nu elk anders uit, en de haarverf werkt op alle hoofden (#1611).
