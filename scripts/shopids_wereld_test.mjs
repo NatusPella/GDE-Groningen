@@ -16,11 +16,11 @@ let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
 console.log(`${shops.length} winkels op de kaart`);
 
-t('elke winkel heeft een unieke sid en een legacyId gelijk aan zijn id', () => {
+t('elke winkel heeft een unieke sid en een een id uit de positie', () => {
   assert.ok(shops.length > 50);
   assert.equal(new Set(shops.map((s) => s.sid)).size, shops.length, 'sids zijn uniek');
   assert.equal(new Set(shops.map((s) => s.id)).size, shops.length, 'ids zijn uniek');
-  for (const s of shops) assert.equal(s.legacyId, s.id, s.id);
+  for (const s of shops) assert.match(s.id, /^[a-z]+-s-?[0-9a-z]+_-?[0-9a-z]+(\.\d+)?$/, s.id);
 });
 t('de sid hangt aan de plek: omgekeerde volgorde geeft dezelfde sid per winkel', () => {
   const kopie = shops.map((s) => ({ type: s.type, x: s.x, y: s.y }));

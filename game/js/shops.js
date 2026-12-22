@@ -19,7 +19,7 @@ import { getScene, refreshCharacterMeshes, addNavBadgeHider } from './scene3d.js
 import { voegAnkersToe } from './vehicle/boatspots.js';
 import { spawnVehicleOnRoad, spawnBoatOnWater, HERO_CAR_MODEL, playerTopSpeed, spawnHeroCarNear, Vehicle } from './vehicle.js';
 import { SHOP_TYPES, VEHICLE_STOCK } from './shopdata.js';
-import { assignShopIds } from './shopids.js'; // #1184: stabiele winkel-ids uit de plek
+import { assignShopIds, assignPositionIds } from './shopids.js'; // #1184: stabiele winkel-ids uit de plek
 import * as TUIG from './hengeltuig.js';
 import { getTuig, zetTuig } from './hengeltuiglive.js';
 export { SHOP_TYPES, VEHICLE_STOCK };
@@ -418,13 +418,13 @@ function nameBranches(list) {
       let suffix = b.wijk && count[b.wijk] === 1 ? b.wijk : b.street || b.wijk || String(i + 1);
       if (used.has(suffix)) suffix = `${suffix} ${i + 1}`;
       used.add(suffix);
-      b.id = type + '-' + i;
       b.suffix = suffix;
       b.name = b.fixedName || `${SHOP_TYPES[type].chain} ${suffix}`;
       b.tagline = SHOP_TYPES[type].tagline;
     });
   }
-  assignShopIds(list); // #1184: stabiel id uit de plek naast het oude type-index (b.id blijft ongewijzigd)
+  assignShopIds(list); // #1184: legacyId (oud type-index) en sid (type@x,y) als verwijzing
+  assignPositionIds(list); // #1184: b.id uit de positie, niet uit de volgorde van plaatsing
 }
 
 function wijkAt(map, x, y) {
