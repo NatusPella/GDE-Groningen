@@ -47,5 +47,6 @@ t('het pauzemenu heeft Spel > Thuis en home.js volgt de keuze', () => {
   const pm = lees('pausemenu.js');
   assert.match(pm, /\['thuis', 'Thuis'\]/); assert.match(pm, /renderThuisPanel\(/); assert.match(pm, /thuisKlik\(e,/);
   assert.match(lees('home.js'), /thuisPandPlek\(w\) \|\| home\.icon/);
+  assert.match(lees('home.js'), /if \(pand\) return .*cheatActions\.teleport\(pand\.x, pand\.y, 'Thuis', \{ reis: true \}\)/); // Naar huis volgt de keuze
 });
 console.log(`thuisscherm_test: ${n} controles ok`);

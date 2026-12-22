@@ -1175,6 +1175,9 @@ function canGoHome(w) {
 function goHome(w) {
   const why = canGoHome(w);
   if (why) { w.addMessage(why, 3); return false; }
+  // #1372: hoeve of museum als thuis: de knop volgt die keuze, met de snelreis van de safehouses (laadt de tegels eerst)
+  const pand = thuisPandPlek(w);
+  if (pand) return !!(w.cheatActions && w.cheatActions.teleport(pand.x, pand.y, 'Thuis', { reis: true }));
   if (near(w, 25)) return true;
   return fadeThen(() => {
     const p = hoofdspeler(w);
