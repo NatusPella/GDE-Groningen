@@ -31,8 +31,8 @@ const scenes = new Set(script.scenes.map((s) => s.id));
 const inProvince = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > -30000 && p.x < 48000 && p.y > -32000 && p.y < 14000;
 
 const act3 = STEPS.filter((s) => s.part === 'staart');
-// de verdiepingsstappen (dlx-, h9-, d10x-, h10x-, h13y-; verhaaldiepte sinds 0.67) komen tussen de vaste stappen: de volgorde van de rest is wat telt
-const DIEPTE = /^(dlx|h9y?|d10x|h10x|h13y)-/;
+// de verdiepingsstappen (dlx-, h9-, d10x-, h10x-, h13y-; verhaaldiepte sinds 0.67, en de zijbogen h9g- en h10s-, #1381) komen tussen de vaste stappen: de volgorde van de rest is wat telt
+const DIEPTE = /^(dlx|h9[yg]?|d10x|h10[xs]|h13y)-/;
 ok(act3.map((s) => s.id).filter((id) => !DIEPTE.test(id)).join() === 'M12,M15,L1,L2,J4,N9,h10-lamp,J6,h10-euroborg,h10-bestelling,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2', 'act 3 steps in order (volgorde van H7 tot en met H16: M12 en M15 vooraan, M13 en K3 na het Ontzet-voorspel, T3 en de kermis-tussenstap A2 achteraan)');
 for (const s of act3.filter((q) => q.kind === 'mission' && q.built)) {
   const id = s.mission;

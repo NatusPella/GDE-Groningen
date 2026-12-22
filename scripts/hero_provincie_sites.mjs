@@ -247,6 +247,8 @@ const head = `// Hero-landmarks provincie: de plaatsen en maten van de modellen 
 `;
 const body = `export const HERO_PROV_MODELS = ${JSON.stringify(models.map(({ id, fam, h, len, wid, round, poly }) => ({ id, fam, h, len, wid, round, poly })), null, 0).replace(/\},\{/g, '},\n{')};\n\nexport const HERO_PROV_SITES = ${JSON.stringify(sites.map(({ poly, ...r }) => r), null, 0).replace(/\},\{/g, '},\n{')};\n`;
 if (has('check')) {
+  // zonder punten.json (zendmasten en havenlichten) is de tabel niet na te rekenen: dat is ontbrekende data, geen afwijking
+  if (!PUNTEN) { console.log('hero_provincie_sites: SKIP (geen data/cache/hero-provincie/punten.json, maak die met scripts/hero_provincie_osm.py)'); process.exit(0); }
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   console.log(cur === head + body ? 'hero_provincie_sites: tabel klopt' : 'hero_provincie_sites: tabel wijkt af van de kaartdata');
   process.exit(cur === head + body ? 0 : 1);

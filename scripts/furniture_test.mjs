@@ -193,6 +193,8 @@ const THREE = await import('three');
 const { GameMap, applyMapExtras } = await import('../game/js/mapdata.js');
 applyMapExtras(data, JSON.parse(fs.readFileSync(new URL('mapextras.json', root))));
 const map = new GameMap(data);
+// de matrixborden (roadsigns/msi3d.js) tekenen met Path2D, dat Node niet kent
+globalThis.Path2D ??= class {};
 const F3 = await import('../game/js/streetfurniture3d.js');
 const scene = new THREE.Scene();
 F3.initStreetFurniture3D(scene, map);

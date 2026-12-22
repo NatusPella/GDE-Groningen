@@ -43,6 +43,15 @@ const awayDir = (r, atStart) => {
   return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
 };
 
+// road_facades.mjs knipt een weg in delen (de latere dragen sp): voor overlap telt de hele weg, anders lijkt een stuk los te liggen
+// van wat de weg zelf wel raakt. wholeWay(roads)(r) geeft de delen van de weg van r.
+export function wholeWay(roads) {
+  const cut = new Map();
+  for (const r of roads) if (r.sp && r.osm !== undefined) cut.set(r.osm, []);
+  for (const r of roads) if (cut.has(r.osm)) cut.get(r.osm).push(r);
+  return (r) => cut.get(r.osm) || [r];
+}
+
 export function auditSeams(roads) {
   const car = roads.filter((r) => CAR.has(r.cat) && r.pts.length > 1);
   const found = { laneJump: [], widthJump: [], gap: [], overlap: [], crossNoNode: [] };
@@ -94,7 +103,8 @@ export function auditSeams(roads) {
     }
   }
   // overlap and crossings
-  const shares = (a, b) => a.pts.some((p) => (nodes.get(key(p)) || []).some(([o]) => o === b));
+  const way = wholeWay(roads);
+  const shares = (a, b) => { const B = way(b); return B === way(a) && B.length > 1 ? true : way(a).some((s) => s.pts.some((p) => (nodes.get(key(p)) || []).some(([o]) => B.includes(o)))); };
   const pairs = new Map();
   for (const bucket of grid.values()) {
     for (let x = 0; x < bucket.length; x++) for (let y = x + 1; y < bucket.length; y++) {

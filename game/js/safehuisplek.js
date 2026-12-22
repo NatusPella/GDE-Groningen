@@ -13,7 +13,7 @@ export const ZOEK_RINGEN = [0, 40, 80, 140, 220, 320, 450, 650, 900];
 
 // Safehouse in een bestaand pand (#458): liever een woonhuis of woonflat uit de gebouwenlaag dan een los huisje. Alleen echt woongenbruik
 // (geen schuur, kerk, winkel of kantoor), niet te klein of te groot, geen beschermd pand en niet het huis van een missie (d.verboden).
-export const WOONTYPES = ['house', 'apartments', 'residential', 'dormitory', 'bungalow'];
+export const WOONTYPES = ['house', 'apartments', 'residential', 'dormitory', 'bungalow', 'terrace', 'semidetached_house', 'detached'];
 export const PAND_MIN = 4.5;   // m: de kortste zijde van de footprint
 export const PAND_MAX = 34;    // m: de langste zijde (een flatgebouw mag, een hal niet)
 export const PAND_RINGEN = [45, 90, 150, 220, 320, 450, 650, 900];

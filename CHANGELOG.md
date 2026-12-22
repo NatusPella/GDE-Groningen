@@ -21,6 +21,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Sta je te voet op een terp, dijk, duin of heuvel, dan hoor je wat voor plek het is, één keer per plek (#1641). Samen spelen: per speler, ontdekt wie er zelf staat.
 - Word je gezocht en zoekt de politie je, dan toont de minimap nu waar elke wagen en agent kijkt; wie je ziet heeft een rand (#1684). Samen spelen: elke speler ziet op de eigen kaart de politie in de eigen buurt.
 - Een getuige die je kent vraagt minder geld bij 'Sorry, hier', ook bij een gast, en een groepje voorbijgangers met een bekende erbij groet samen (#1618). Samen spelen: de korting en groet komen uit de eigen kennissen van elke speler.
+- Een safehouse komt ook in een rijtjeswoning, twee-onder-een-kap of vrijstaand huis, zodat meer wijken een bestaand pand krijgen (#458)
+- In de stad zijn twee stoeprandsprongen bij verbrede straatjes weg (#1460)
+- In de stad staan geen lantaarnpalen, bakken of abri's van de echte plek meer midden op een fietspad of in een fietstunnel (#463)
 - De download van de desktop-app wordt kleiner: het geluid gaat bij het bouwen naar een zuiniger formaat (#1644)
 - In de app voor telefoon en tablet is Samen spelen grijs en staat erbij waarom; spelen met anderen kan op de computer en in de browser (#1610)
 - In de browser en op de telefoon staat onder Instellingen, Beeld een schakelaar Volledig scherm; waar dat niet kan helpt het spel op het beginscherm zetten (#1610)
