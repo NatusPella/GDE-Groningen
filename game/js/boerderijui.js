@@ -2,7 +2,10 @@
 // er te zien en te doen is: de stand van het land en de volgende taak, het teeltplan per perceel (het gewas voor het volgende zaaien), de
 // machines die je huurt of koopt, en wat de boerderij tot nu toe opbracht. De gegevens komen uit boerderijlive.js (en boerderij.js); dit
 // bestand is alleen DOM. Het werk zelf doe je op het land: de bijbaan "Eigen boerderij" bij Hoogkerk. Niet door een mens in beeld bekeken.
-import { blocks } from './dsvisual.js';
+import { blocks, dots } from './dsvisual.js';
+import { splitTiles } from './tegelsplit.js';
+import { overzicht } from './farmmodel.js';
+import { LUS, lusKlaar } from './farmstatus.js';
 import { icoon as fIcoon } from './icons.js';
 import * as B from './boerderij.js';
 import { getBoerderij, kiesGewas, koopMachine, getBedrijf, koopPerceel, huurPerceel, zegOpPerceel, verkoopPerceel, betaalSchuldPerceel, zetThuis, zetActief, schuurNaarErf, erfNaarSchuur, koopMachineCat, huurMachineCat, verkoopMachineCat, onderhoudMachine, loonwerk, loonwerkAfleveren, leenGeld, losAf, contracten, neemContract, rangSlotVoor, rangStand, hofwinkelStand, verkoopHofwinkel } from './boerderijlive.js';
@@ -121,6 +124,28 @@ function perceel(b, geld) {
     (gast ? `<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p><p><button type="button" class="m-bt" data-bd-weg="1">Zet de akker op de kaart</button></p>`
       : meerHtml('Werk zelf op het land met je eigen trekker en werktuigen, of start de bijbaan Eigen boerderij bij Hoogkerk voor loonwerk met een gehuurde machine.', 'Hoe werk ik?')) +
     loonwerkBlok(b, geld, gast);
+}
+
+// Velden (ADR 0096): each field a tile with its picture; the chosen one shows the step of the growing cycle as dots, a few facts and one yellow
+// button. Loan work belongs to the active field. The bulk management of bezitvelden.js (veldenView) sits below it, folded.
+let beheerOpen = false;
+function velden(b, geld) {
+  const o = overzicht(b, getBezit());
+  const rows = o.velden.map((k) => {
+    const stap = lusKlaar({ statusId: k.statusId, klaar: k.klaar }, o.schuurKg);
+    const v = k.verwachting;
+    return `<div class="bd-rij bd-veldrij">${k.gewasId ? fpHtml(`gewas:${k.gewasId}`, k.gewasNaam || '', 'l') : ''}<span class="bd-naam"><b>${esc(k.naam)}</b></span>` +
+      `<span class="bd-stap">${dots(stap, LUS.length, { next: 1, label: 'Stap van de teelt' })}<b>${esc(k.klaar ? 'Oogstklaar' : k.volgende)}</b></span>` +
+      `<span class="bd-feiten"><span>${esc(k.gewasNaam || k.planNaam || 'geen gewas')} · ${esc(String(k.ha).replace('.', ','))} ha</span>${v && v.kg > 0 ? `<span>± ${nl(v.kg)} kg · ${euro(v.euro)}</span>` : ''}</span>` +
+      `<span class="bd-acties"><button type="button" class="ds-z-knop" data-bd-naar="${esc(k.id)}" data-bd-sluit="1">Naar veld</button>` +
+      `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-naar="${esc(k.id)}" data-goto="map" aria-label="Markeer ${esc(k.naam)} op kaart">Kaart</button></span>` +
+      `${k.actief ? `<details class="bd-meer"><summary class="ds-z-link">Loonwerker</summary>${loonwerkBlok(b, geld, gast)}</details>` : ''}</div>`;
+  }).join('');
+  const begin = boerderijBegonnen(b) ? '' : `<article class="ds-z-kaart ds-z-kaart--recht bd-begin"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Begin je boerderij</h3></header><footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></footer></article>`;
+  const beheer = veldenView(wereld);
+  return begin + `<div class="bd-veldlijst">${rows}</div>` +
+    (beheer ? `<details class="bz-uitklap bd-beheer"${beheerOpen ? ' open' : ''}><summary class="ds-z-link">Beheer: werk, gewas en verzekering</summary>${beheer}</details>` : '') +
+    (gast ? '<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p>' : '');
 }
 
 // De velden van jou staan als kaarten (farmcards.js). Hieronder wat de loonwerker nu voor je kan doen op het actieve perceel (tegen betaling, met jouw materiaal).
@@ -396,8 +421,7 @@ function detail(b, geld) {
   if (gekozen === 'velden') {
     // Velden: de kaart en lijst van al je land (bezitvelden.js); wie nog niets heeft ziet het begin van de boerderij. Het land van de Zonnehoek dat te koop of te huur is staat onder Percelen.
     // #1466: je eigen akker (De Zonnehoek, de percelen van Zeldenrust) blijft bovenaan staan, ook als je via Te koop land bijkocht.
-    const v = veldenView(wereld);
-    return perceel(b, geld) + (v || ''); // land to buy or rent has its own part: Percelen
+    return velden(b, geld); // land to buy or rent has its own part: Percelen
   }
   if (gekozen === 'team') return teamView(wereld);
   // Elke andere subpagina van de boerderij draagt dezelfde sfeerband (#609).
@@ -490,6 +514,21 @@ function dagKaart() {
 export const ruimBoerderijPlaatjes = ruimPlaatjes;
 
 let actueelSluit = null;
+// The list pages as tiles and detail (tegelsplit.js); the redraw keeps the chosen tile.
+const SPLITS = { velden: '.bd-veldrij', percelen: '.bd-pcrij', erf: '.bd-erfrij', machines: '.bd-pc', gewas: '.bd-gewas' };
+function verdeel(el) {
+  if (!SPLITS[gekozen]) return;
+  splitTiles(el.querySelector && el.querySelector('.bd-pane'), {
+    rows: SPLITS[gekozen], key: 'bd-' + gekozen, sign: ICOON[gekozen] || 'oogst',
+    sub: (row) => {
+      if (row.querySelector('[data-mc="verkoop"], [data-pc="verkoop"]')) return 'van jou';
+      if (row.querySelector('[data-mc="terug"], [data-pc="zegop"]')) return 'gehuurd';
+      const prijs = [...row.querySelectorAll('button')].map((x) => x.textContent.match(/€[\d.]+/)).find(Boolean);
+      return prijs ? prijs[0] : '';
+    },
+  });
+}
+
 export function renderBoerderijPanel(el, world, sluit = null) {
   if (!el) return;
   zetCss();
@@ -515,6 +554,7 @@ export function renderBoerderijPanel(el, world, sluit = null) {
     (['velden', 'team', 'machines', 'erf', 'kas'].includes(gekozen) ? '' : dagKaart()) +
     `<div class="m-main bd-main"><aside class="m-pane pa-pane bd-pane" aria-live="polite">${detail(b, geld)}</aside></div>`;
   fillBars(el, bars);
+  verdeel(el);
   vulPlaatjes(el);
   const liveVak = el.querySelector && el.querySelector('.bd-live');
   if (liveVak && liveVak.dataset) showLive(liveVak, liveVak.dataset.fpStart); else ruimLive();
@@ -575,6 +615,7 @@ export function renderBoerderijPanel(el, world, sluit = null) {
         if (nu && nu.focus) nu.focus({ preventScroll: true });
       }
     });
+    el.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('bd-beheer')) beheerOpen = e.target.open; }, true);
     el.addEventListener('focusin', (e) => {
       const rij = e.target.closest && e.target.closest('[data-fp-rij]');
       const vak = rij && el.querySelector('.bd-live');
@@ -586,6 +627,7 @@ export function renderBoerderijPanel(el, world, sluit = null) {
       el.querySelector('.bd-pane').innerHTML = detail(getBoerderij(), (wereld && wereld.money) || 0);
       el.querySelector('.bd-pane').scrollTop = 0; // ander onderdeel: bovenaan beginnen
       getekendOnderdeel = gekozen;
+      verdeel(el);
       vulPlaatjes(el);
       const liveVak2 = el.querySelector && el.querySelector('.bd-live');
       if (liveVak2 && liveVak2.dataset) showLive(liveVak2, liveVak2.dataset.fpStart); else ruimLive();
