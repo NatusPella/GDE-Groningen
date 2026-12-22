@@ -88,6 +88,8 @@ jobs:
       EVENT: ${{ github.event_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Staat dit onderdeel aan?
         id: aan

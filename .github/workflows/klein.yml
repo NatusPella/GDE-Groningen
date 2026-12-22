@@ -29,6 +29,7 @@ jobs:
       # volledige geschiedenis: de suite zoekt het punt waar de branch van main aftakte
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - uses: actions/setup-node@v4

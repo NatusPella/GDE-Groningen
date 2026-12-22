@@ -27,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.basis }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
