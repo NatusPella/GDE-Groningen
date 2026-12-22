@@ -5,6 +5,7 @@
 // in de opslag: wie midden in de terugweg stopt, is hem kwijt.
 import { maakTas, tasToevoegen, tasVeilig, tasVerloren, naklankUren, inNaklank } from './inbraakregels.js';
 import { noteMoney } from './finance.js';
+import { ontvang } from './economy.js';
 import { devWarn } from './devwarn.js';
 
 export const TERUG_M = 40; // m van de deur: dan ben je weg
@@ -44,7 +45,7 @@ export function tasTik(w, speler) {
   if (w.insideBuilding || (w.wanted | 0) > 0 || w.pendingRespawn || Math.hypot(speler.x - tas.deur.x, speler.y - tas.deur.y) < TERUG_M) return 0;
   const r = tasVeilig(tas);
   try { noteMoney('Inbraak'); } catch (e) { devWarn('inbraaktas', e); /* kasboek is bijzaak */ }
-  w.money = (w.money || 0) + r.uitbetaling;
+  ontvang(w, r.uitbetaling);
   w.stats = w.stats || {}; w.stats.inbraakBuit = (w.stats.inbraakBuit || 0) + r.uitbetaling;
   meld(w, TAS_TEKST.veilig(r.aantal, r.uitbetaling));
   w.inbraakTas = null;
