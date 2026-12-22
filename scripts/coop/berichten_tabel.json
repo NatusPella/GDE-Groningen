@@ -398,6 +398,12 @@
    "multiplayerparkeren.js"
   ]
  },
+ "parkeerwacht": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayerparkeren.js"
+  ]
+ },
  "passief": {
   "bewaking": "host",
   "stuurt": [

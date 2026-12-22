@@ -75,3 +75,29 @@ export function parkeerAntwoord(world, body) {
   if (typeof world.addMessage === 'function') world.addMessage(PARKEER_TEKST[body.w](c, m), 3.5);
   return { gedaan: true };
 }
+
+// De parkeerwacht is zichtbaar voor de gasten: de host stuurt een paar keer per seconde { k: 'parkeerwacht', l: [[x, y, hoek, schrijft, tempo]] } zolang er een
+// loopt, en een keer een lege lijst als hij weg is. Een oude gast of host kent het bericht niet en negeert het. De bon blijft bij de host.
+export const WACHT_STUUR_S = 0.2;
+export const WACHT_VERLOOP_S = 1.5;  // zonder bericht verdwijnt de figuur bij de gast
+const NET_MAX = 2;                   // gelijk aan WACHT_MAX (parkeerwacht.js)
+const r1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
+export function wachtStuurTik(world, dt) {
+  if (typeof world.coopWachtStuur !== 'function') return false;
+  world.wachtStuurT = (world.wachtStuurT || 0) + dt;
+  if (world.wachtStuurT < WACHT_STUUR_S) return false;
+  world.wachtStuurT = 0;
+  const l = (world.parkeerwachten || []).slice(0, NET_MAX).map((w) => [r1(w.x), r1(w.y), r1(w.angle), w.fase === 'schrijf' ? 1 : 0, r1(w.sp)]);
+  if (!l.length && !world.wachtGestuurd) return false;
+  world.wachtGestuurd = l.length > 0;
+  return !!world.coopWachtStuur({ k: 'parkeerwacht', l });
+}
+// De gast: de lijst van de host. De objecten blijven per plek dezelfde, zodat de figuur niet opnieuw wordt gebouwd.
+export function wachtOntvang(world, body) {
+  if (!body || !Array.isArray(body.l)) return false;
+  const oud = world.parkeerwachtenVer || [];
+  world.parkeerwachtenVer = body.l.slice(0, NET_MAX).filter((r) => Array.isArray(r) && Number.isFinite(r[0]) && Number.isFinite(r[1])).map((r, i) => Object.assign(oud[i] || {}, { x: r[0], y: r[1], angle: Number(r[2]) || 0, fase: r[3] ? 'schrijf' : 'aan', sp: Math.max(0, Math.min(3, Number(r[4]) || 0)) }));
+  world.wachtOntvangenT = Number(world.time) || 0;
+  return true;
+}
+export const wachtenVanHost = (world) => ((Number(world.time) || 0) - (world.wachtOntvangenT || 0) <= WACHT_VERLOOP_S ? world.parkeerwachtenVer || [] : []);

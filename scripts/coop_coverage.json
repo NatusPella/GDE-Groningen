@@ -363,6 +363,7 @@
    "groep": "Wereld",
    "modules": [
     "interiorflat",
+    "liftpaneel",
     "interioraccess",
     "multiplayerroom",
     "interioraudit",

@@ -4,6 +4,8 @@ import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { ruimMeshOp } from './coopruim.js';
 import { devWarn } from './devwarn.js';
+import { isGast } from './players.js';
+import { wachtStuurTik, wachtenVanHost } from './multiplayerparkeren.js';
 import { isInsideBuilding, lineOfSight } from './pedgeom.js';
 
 const meshes = new Map(); // wacht-object -> { mesh, prev }
@@ -16,7 +18,9 @@ export function syncParkeerwachten(world, dt) {
   if (!world.parkeerwachtPad) world.parkeerwachtPad = (ax, ay, bx, by) => { const m = world.map; if (!m) return true; try { return !isInsideBuilding(m, ax, ay) && lineOfSight(m, ax, ay, bx, by); } catch (er) { devWarn('parkeerwacht3d.pad', er); return true; } };
   const scene = getScene();
   if (!scene) return;
-  const lijst = world.parkeerwachten || [];
+  const gast = isGast(world);
+  if (!gast) wachtStuurTik(world, dt);
+  const lijst = gast ? wachtenVanHost(world) : world.parkeerwachten || [];
   for (const [w, e] of meshes) if (!lijst.includes(w)) { ruimMeshOp(scene, e.mesh); meshes.delete(w); }
   for (const w of lijst) {
     let e = meshes.get(w);

@@ -6,7 +6,7 @@ import { hoofdspeler, isGast } from './players.js';
 import { chargeMoneyExact } from './wallet.js';
 import { getSettings } from './settings.js';
 import { PARK, automaatNabij } from './parkeerdata.js';
-import { koopStap, betaaldNu } from './parkeerbeleid.js';
+import { koopStap, betaaldNu, blauweZone } from './parkeerbeleid.js';
 import { nuMinuten, isEigen } from './parkeerbon.js';
 import { weekdayOf } from './calendar.js';
 import { PARKEER_TEKST } from './multiplayerparkeren.js';
@@ -46,7 +46,7 @@ export function paalPrompt(world) {
   const gratis = nu != null && !betaaldNu(zone, weekdayOf(world.calendar.day), world.dayNight.hour);
   const stap = nu != null && v ? koopStap(zone, nu, (v.bon && v.bon.betaaldTot) || 0) : null;
   let sub;
-  if (gratis) sub = 'Nu parkeer je hier gratis';
+  if (gratis) sub = blauweZone(zone) ? `Gratis, blauwe zone: hoogstens ${Math.round(zone.maxMin / 6) / 10} uur met parkeerschijf` : 'Nu parkeer je hier gratis';
   else if (!v) sub = `${euro(zone.cent)} per uur, hoogstens ${Math.round((zone.maxMin >= 1440 ? 1440 : zone.maxMin) / 60 * 10) / 10} uur. Zet je auto in de buurt`;
   else if (!stap) sub = 'Je staat al betaald tot de maximale parkeertijd';
   else if ((world.money || 0) < stap.cent / 100) sub = `Te weinig geld (${euro(stap.cent)})`;

@@ -83,3 +83,21 @@ t('de bedrading: coopnet kent de twee berichten, de gast heeft de route in de ke
   assert.ok(keten.includes("mag('parkeerpaal') && tryParkeerpaalInteract(world)"));
 });
 if (!process.exitCode) console.log(`parkeren_gast_test: ${n}/${n} ok`);
+
+// de parkeerwacht van de host bij de gast (#1741)
+{
+  const { wachtStuurTik, wachtOntvang, wachtenVanHost } = await import('../../game/js/multiplayerparkeren.js');
+  const uit = [];
+  const host = { coopWachtStuur: (b) => { uit.push(JSON.parse(JSON.stringify(b))); return true; }, parkeerwachten: [{ x: 1.26, y: 2, angle: 0.5, fase: 'schrijf', sp: 0 }] };
+  wachtStuurTik(host, 0.1); assert.equal(uit.length, 0, 'niet elk beeld');
+  wachtStuurTik(host, 0.15); assert.equal(uit.length, 1);
+  const gast = { time: 10 };
+  wachtOntvang(gast, uit[0]);
+  const eerste = wachtenVanHost(gast)[0];
+  assert.equal(eerste.x, 1.3); assert.equal(eerste.fase, 'schrijf');
+  wachtOntvang(gast, uit[0]); assert.equal(wachtenVanHost(gast)[0], eerste, 'dezelfde figuur blijft');
+  gast.time = 12; assert.equal(wachtenVanHost(gast).length, 0, 'zonder bericht verdwijnt hij');
+  host.parkeerwachten = []; wachtStuurTik(host, 0.3); wachtStuurTik(host, 0.3);
+  assert.equal(uit.length, 2, 'een keer een lege lijst');
+  console.log('parkeren_gast_test: parkeerwacht ok');
+}

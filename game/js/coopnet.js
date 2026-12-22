@@ -29,7 +29,7 @@ import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGa
 import { jnAntwoord } from './jnvraag.js';
 import { inbraakEvent, verwerkInbraak, wisInbraak } from './multiplayerinbraak.js';
 import { uitkijkHost } from './inbraakuitkijk.js'; // #1401: een medespeler als uitkijk bij een inbraak
-import { parkeerVraag, parkeerHost, parkeerAntwoord } from './multiplayerparkeren.js'; // #1460: een gast koopt parkeertijd bij een Parkeerpaal
+import { parkeerVraag, parkeerHost, parkeerAntwoord, wachtOntvang } from './multiplayerparkeren.js'; // #1460: een gast koopt parkeertijd bij een Parkeerpaal
 import { getSettings as parkeerInstelling } from './settings.js';
 import { sorryEvent, sorryHost, sorryAntwoord } from './multiplayersorry.js'; // #1692: een gast zegt sorry tegen een bellende getuige
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
@@ -331,7 +331,7 @@ function endCoop(world) {
   if (arenaLoopt(world) && world.addMessage) world.addMessage(ARENA_TEKST.gestopt, 6); // (#1474) niet stil: zeg dat de ronde stopt
   pvpArenaReset(world); // de PvP-minigame stopt met de sessie: geen bord en geen ronde meer (#454)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
-  world.coopInbraakStuur = null; world.coopSchotKnal = null; world.coopErbij = null; world.coopSorryStuur = null; world.coopParkeerStuur = null; world.coopUitkijkStuur = null; world.coopUitkijkOntvang = null; world.coopSorryPraat = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
+  world.coopInbraakStuur = null; world.coopSchotKnal = null; world.coopErbij = null; world.coopSorryStuur = null; world.coopParkeerStuur = null; world.coopWachtStuur = null; world.parkeerwachtenVer = null; world.coopUitkijkStuur = null; world.coopUitkijkOntvang = null; world.coopSorryPraat = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
   world.coopVermom = null; world.coopPolitiedruk = null; world.coopDisguiseAt = null; world.coopDrukStand = null; // G45: kleren, lak en politiedruk van een gast (multiplayerwanted.js)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
@@ -612,6 +612,7 @@ export function startClient(world, transport, info, opts = {}) {
   world.coopInbraakStuur = (a, s, i) => gastInbraak(world, a, s, i); // #1401
   world.coopSorryStuur = (geld, kennis) => gastSorry(world, geld, kennis); // #1692
   world.coopParkeerStuur = (geld) => { const nt = world.coopNet; return !!nt && nt.role === 'client' && !!nt.joined && nt.session.sendEvent(parkeerVraag(geld)) !== false; }; // #1460: een gast koopt parkeertijd; de host beoordeelt
+  world.coopWachtStuur = (body) => { const nt = world.coopNet; return !!nt && nt.role === 'host' && !!nt.hub && nt.hub.announce(body); }; // #1741: de gasten zien de parkeerwacht
   world.coopUitkijkStuur = (a) => { const n = world.coopNet; return !!n && n.role === 'client' && !!n.joined && n.session.sendEvent({ k: 'uitkijk', a: a === 'af' ? 'af' : 'waar' }) !== false; }; // #1401
   const p = hoofdspeler(world);
   // eigen toestand bewaren: bij vertrek komt de gast hier weer terug
@@ -2008,6 +2009,7 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     if (!n || n.role !== 'host' || van < 1) return false;
     return !!parkeerHost(world, van, body, { lichaam: figures(world)[van], beleid: parkeerInstelling().parkeerbeleid !== false, stuur: (s, b) => { try { n.hub.announce(b, s); } catch (e) { devWarn('coopnet', e); /* gast weg */ } } });
   },
+  'parkeerwacht': (world, body, van, n) => !!n && n.role === 'client' && wachtOntvang(world, body), // #1741: de parkeerwacht van de host, zichtbaar voor de gast
   'parkeerant': (world, body, van, n) => !!n && n.role === 'client' && parkeerAntwoord(world, body).gedaan, // #1460: de host antwoordde: betalen en melden
   'sorryant': (world, body, van, n) => { // #1692: de host antwoordde: betalen en melden, of (geen telefoontje) gewoon praten
     if (!n || n.role !== 'client') return false;

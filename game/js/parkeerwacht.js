@@ -2,8 +2,8 @@
 // het parkeerbeleid verdient (parkeerbeleid.js beoordeel) krijgt die niet meer onzichtbaar: een wacht komt te voet aanlopen, schrijft de bon en loopt
 // weer weg. Zonder geweld, zonder aanraking, met een rustig tempo. Puur: geen three.js, geen kaart; parkeerwacht3d.js tekent de figuur.
 // Geld: alleen via de betaal-terugroep van offences.js (wallet.js, reden 'parking'); dit bestand rekent niets zelf af.
-// Samen spelen: de bon is per speler (de eigenaar van het voertuig betaalt, #429); de wacht is een lokale figuur in de wereld van wie het spel
-// opende (niet in het snapshot): een gast krijgt zijn bon wel, maar ziet de wacht niet lopen (open punt).
+// Samen spelen: de bon is per speler (de eigenaar van het voertuig betaalt, #429); de wacht loopt in de wereld van wie het spel opende, en de
+// gasten zien hem via het bericht 'parkeerwacht' (multiplayerparkeren.js).
 const WACHT_SNELHEID = 1.5;     // m/s, rustig wandelen
 export const WACHT_START_M = 22;       // zoveel meter van het voertuig begint de wacht
 export const WACHT_STOP_M = 1.6;       // zo dicht bij het voertuig blijft de wacht staan
