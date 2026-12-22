@@ -35,6 +35,7 @@ await probeer('plek', async () => { PM.openPauseMenu('map'); await sleep(2000); 
 await probeer('dichtbij', async () => { PM.openPauseMenu('map'); await sleep(2000); document.querySelector('[data-act="dichtbij"]').click(); await shot('dichtbij', 1000); PM.closePauseMenu(); });
 await probeer('moeilijkheid', async () => { const M = await imp('difficultyui'); M.openDifficultyCard({ overMenu: true }); await shot('moeilijkheid', 2000); tap('Escape', 'Escape'); weg(); });
 await probeer('woning', async () => { const M = await imp('startwoningui'); M.openStartwoningKaart({ overMenu: true }); await shot('woning', 2000); tap('Escape', 'Escape'); weg(); });
+await probeer('toestemming', async () => { const M = await imp('onlineconsentui'); M.openOnlineStart({ naam: 'Proefspeler', terug: true }); await shot('toestemming', 2000); tap('Escape', 'Escape'); weg(); });
 await probeer('laden', async () => { const L = await imp('loadscreen'); L.startLoadScreen(w, { kind: 'travel', name: 'Uithuizen' }); await shot('laden', 1200); });
 clearInterval(skipper);
 return done;
