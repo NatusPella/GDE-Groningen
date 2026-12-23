@@ -20,7 +20,7 @@ const feit = (x) => (typeof x === 'number' ? (x > 0 ? `€${x}` : '') : x);
 // de drie knoppen; stap: de actie die nu is uitgeklapt (reis of info)
 export function actiesHtml(model, stap) {
   return '<div class="mv-acties" role="group" aria-label="Wat wil je met deze plek?">' + model.acties.map((a) =>
-    `<button type="button" class="mv-actie${a.id === stap ? ' open' : ''}" data-card="${a.id}"${a.toets ? ` data-key="${esc(a.toets)}" aria-keyshortcuts="${esc(a.toets)}"` : ''}${a.disabled ? ' aria-disabled="true"' : ''}${a.id === 'reis' ? ' aria-haspopup="dialog"' : a.id === 'info' ? ` aria-expanded="${a.id === stap}"` : ''}>` +
+    `<button type="button" class="mv-actie${a.id === stap ? ' open' : ''}" data-card="${a.id}"${a.toets ? ` data-key="${esc(a.toets)}" aria-keyshortcuts="${esc(a.toets)}"` : ''}${a.disabled ? ' aria-disabled="true"' : ''}${a.reden ? ' data-reden' : ''}${a.id === 'reis' ? ' aria-haspopup="dialog"' : a.id === 'info' ? ` aria-expanded="${a.id === stap}"` : ''}>` +
       `${svg(a.icoon)}<span class="mv-at"><span class="mv-al">${esc(a.label)}</span><small>${esc(a.sub)}</small></span>${knopToets(a.toets, { rechts: true })}</button>`).join('') + '</div>';
 }
 

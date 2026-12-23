@@ -483,6 +483,7 @@ function injectStyles() {
     .mapview-card .mv-actie:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
     .mapview-card .mv-actie .mv-al { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
     .mapview-card .mv-actie small { display: none; }
+    .mapview-card .mv-actie:is([aria-disabled], [data-reden]) small { display: block; }
     /* De kaart staat in een vak binnen de menuschil (deel A): alles hangt aan de randen van dat vak, niet van het venster. De canvaslegenda
        (gebiedenkaart.js) staat linksonder tot 88 px boven de rand, de schaalbalk vanaf x 224: de route staat er rechts van. */
     #pause-menu .mapview-overlay.embedded.embedded.embedded { container: kaartvak / size; }
@@ -495,6 +496,7 @@ function injectStyles() {
     #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card { gap: var(--ds-s-2); padding: var(--ds-s-4); }
     #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card > span.mv-ico { display: grid; flex: 0 0 auto; height: 4.5rem; }
     #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card .mv-actie small { display: none; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card .mv-actie:is([aria-disabled], [data-reden]) small { display: block; }
     #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-goal { left: 27rem; bottom: 5rem; max-width: calc(100% - 55rem); }
     #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-osm { left: var(--ds-s-3); bottom: var(--ds-s-3); z-index: var(--ds-laag-drijver); }
     @container kaartvak (max-height: 700px) { #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card > span.mv-ico { display: none; } #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-tegels { grid-template-columns: 1fr 1fr; } #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hl { left: 13rem; } }

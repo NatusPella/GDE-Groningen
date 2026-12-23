@@ -71,6 +71,7 @@ export function actieModel({ spot, speler, waypoint, opts = [], fmt = (m) => `${
   // geen betaalbaar vervoer: de plekkaart zegt waarom (de popup legt het per vervoerswijze uit), en Zet routepunt blijft de weg
   const geen = rit ? '' : (reisKeuzes(opts, afstand).map((r) => r.disabled).find(Boolean) || '');
   const reis = { id: 'reis', icoon: ICONEN.reis, label: 'Reis erheen', sub: rit ? `Trein, bus, taxi of boot · ${prijs(rit.price)} · ${rit.eta || `± ${duurTekst(rit.etaS)}`}` : (geen || 'Geen vervoer hierheen') };
+  if (!rit) reis.reden = true;                                              // UI versie 2: deze regel zegt waarom het niet kan en blijft zichtbaar
   if (gast && rit) reis.sub += ` · ${GAST_REIS_KORT}`;               // reizen is geen hostrecht (G4): alleen jij gaat, de anderen blijven waar ze zijn
   acties.push(reis);
   acties.push({ id: 'info', icoon: ICONEN.info, label: 'Info', sub: `${fmt(afstand)} van je vandaan` });
