@@ -3431,7 +3431,13 @@ export function pauseMenuTab() {
 function syncSheetSub() {
   if (tab === 'garage' || tab === 'prestaties') {
     const s = activePanel().querySelector('.pm-inner');
-    if (s && s.dataset.sub) sheetNote(s.dataset.sub);
+    if (!s || !s.dataset.sub) return;
+    if (tab === 'garage') { sheetNote(s.dataset.sub); return; }
+    // Prestaties staat onder het segment van Album: zijn regel (verborgen, blijven bewaard) hoort bij de lijst zelf, niet erboven
+    sheetNote('');
+    let regel = s.querySelector('[data-ach-note]');
+    if (!regel) { regel = document.createElement('p'); regel.className = 'pm-note'; regel.setAttribute('data-ach-note', ''); s.appendChild(regel); }
+    if (regel.textContent !== s.dataset.sub) regel.textContent = s.dataset.sub;
   }
 }
 
