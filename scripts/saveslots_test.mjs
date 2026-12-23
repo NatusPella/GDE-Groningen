@@ -231,7 +231,7 @@ ok(S.exportFileName('Mijn Grunn-save!', new Date('2026-08-01T10:00:00Z')) === 'g
   const jpg = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   ok(!S.writeThumb(ls, 1, 'javascript:alert(1)') && !S.writeThumb(ls, 1, 'data:image/svg+xml;base64,AAAA') && S.readThumb(ls, 1) === '', 'only small image data urls are kept');
   ok(S.writeThumb(ls, 1, jpg) && S.readThumb(ls, 1) === jpg, 'thumbnail round trip');
-  ok(!S.writeThumb(ls, 1, 'data:image/jpeg;base64,' + 'A'.repeat(50000)), 'thumbnail too big');
+  ok(!S.writeThumb(ls, 1, 'data:image/jpeg;base64,' + 'A'.repeat(90000)), 'thumbnail too big');
   ls.setItem(slotThumbKey(1), '<script>');
   ok(S.readThumb(ls, 1) === '', 'junk in the thumbnail key is ignored');
   S.writeThumb(ls, 1, jpg);

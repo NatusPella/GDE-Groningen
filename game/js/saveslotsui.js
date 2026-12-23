@@ -215,7 +215,7 @@ export function openSaveSlots(opts = {}) {
     const currentBlocked = isCurrent && !(inSessie && world.coopRole !== 'host');
     const label = isCurrent ? 'Huidig spel' : primaryLabel;
     const ago = sm ? S.agoText(sm.savedAt) || dateText(sm.savedAt) : '';
-    const meta = bad ? S.stateText(s.state) : sm ? [S.formatPlaytime(sm.playSeconds), sm.plek, ago].filter(Boolean).join(' · ') : '';
+    const meta = bad ? S.stateText(s.state) : sm ? [S.formatPlaytime(sm.playSeconds), sm.money > 0 ? euro(sm.money) : '', sm.plek, ago].filter(Boolean).join(' · ') : '';
     const open = over && over.n === s.n && over.kind !== 'coop-load' && over.kind !== 'coop-actie' && over.kind !== 'legacy';
     const pic = `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}>${isCurrent ? '<span class="sp-thumb__tag">Huidig</span>' : ''}</div>`;
     const niveau = sm && sm.niveau && !bad ? `<span class="sp-hulp" title="Moeilijkheid van dit spel">${esc(sm.niveau)}</span>` : '';
