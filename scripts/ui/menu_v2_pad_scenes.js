@@ -28,9 +28,9 @@ await walk('velden, tegels', 'boerderij', 'boerderij', 'right down right right d
 await walk('velden, rij', 'boerderij', 'boerderij', 'right right right right right right left left left left left');
 await walk('velden, detail', 'boerderij', 'boerderij', 'right down right right right right down down down');
 await walk('loopbanen', 'loopbaan', '', 'right right right right right down down down down left');
-await walk('loopbanen, detail', 'loopbaan', '', 'right down down down right right right right up up up');
-await walk('loopbanen, A', 'loopbaan', '', 'right right a down down down down');
-await walk('spullen', 'spullen', '', 'down down right right right right right right right a a');
+await walk('loopbanen, detail', 'loopbaan', '', 'right down down down a b a');
+await walk('loopbanen, A', 'loopbaan', '', 'right right a down down a b');
+await walk('spullen', 'spullen', '', 'down down down a');
 await walk('dagboek', 'verhaal', 'dagboek', 'right right left');
 PM.closePauseMenu();
 const pre = document.createElement('pre'); pre.textContent = log.join('\n'); pre.style.cssText = 'position:fixed;inset:0;z-index:99999;margin:0;padding:8px;background:#fff;color:#000;font:13px/1.3 monospace;white-space:pre-wrap'; document.body.appendChild(pre);

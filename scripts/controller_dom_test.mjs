@@ -18,7 +18,7 @@ const UITZONDERINGEN = [
   ['pauze-map', 'button.ds-z-toptab', 'op de kaart pant het D-pad; de tabs zitten op LB en RB (kaartKnoppen hieronder bewijst het)'],
   ['pauze-map', 'button.m-bp.pm-go', 'op de kaart: Start sluit het menu (kaartKnoppen)'],
   ['pauze-map', 'button.m-bg.pm-findbtn', 'op de kaart: Y opent het zoeken (kaartKnoppen)'],
-  ['pauze-loopbaan', 'button.m-bp.lb-hoofd', 'het detail hoort bij het gekozen vak en wisselt mee met de focus; met echte knopdrukken bereikbaar (scripts/ui/menu_v2_pad_scenes.js, 23-12)'],
+  ['pauze-loopbaan', 'button.m-bp.lb-hoofd', 'A op een vak gaat naar deze knop, B terug; de graaf volgt alleen de pijlen (scripts/ui/menu_v2_pad_scenes.js, 23-12)'],
   ['pauze-loopbaan', 'summary.ds-z-link "Eisen', 'zelfde reden: het detail wisselt mee met het gekozen vak'],
   ['pauze-spullen', 'button.m-bp "Naar ', 'A op de kaart gaat naar deze knop (pausemenu.js); de graaf volgt alleen de pijlen'],
   ['pauze-settings-online', 'button.osk-knop', 'dubbel: A op het naamveld ernaast opent hetzelfde schermtoetsenbord'],
