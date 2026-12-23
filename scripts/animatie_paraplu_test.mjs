@@ -32,6 +32,8 @@ P.setPeopleWeather(0);
 P.animatePersonWalk(mesh, 1.2, 1 / 30);
 assert.ok(!mesh.userData.umbrella.visible, 'droog: paraplu weg');
 
+// voorbijgangers komen uit scene3d.js buildPedActor (niet uit buildPersonMesh): daar moet de paraplu ook aan de mens
+assert.match(fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8'), /modularUmbrella\(q, 0, \{ look: p\.look \}\)/, 'voorbijgangers krijgen een paraplu');
 const acts = new Map();
 for (let s = 0; s < 400; s++) { const a = walkingUpper(s * 1.7, 0, 13, 'zittend'); acts.set(a, (acts.get(a) || 0) + 1); }
 assert.ok(acts.get('drink') > 60 && acts.get('eat') > 30 && acts.get(null) > 80, 'wie zit drinkt en eet geregeld, niet altijd');
