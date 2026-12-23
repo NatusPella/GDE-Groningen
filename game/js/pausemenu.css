@@ -733,21 +733,10 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 
 /* Samen spelen (lobbyui.js, #95): kop, tekst, code, invoer en knoppen in de menustijl; ook in het wachtscherm (.coop-hold) */
 #pause-menu .pm-samen { display: flex; flex-direction: column; gap: 12px; max-width: 952px; padding: 32px 64px 40px; overflow: visible; }
-/* the sheet already has the title: the lobby's own one is dropped, and Foto's gets the same inset as the other sections (m-main: 64px) */
+/* the sheet already has the title: the lobby's own one is dropped */
 #pause-menu .pm-samen .coop-title { display: block; margin: 0; font-family: var(--ds-font-kop); font-weight: normal; font-size: 40px; line-height: 1; letter-spacing: 0.03em; color: var(--ink); }
-#pause-menu .pm-fotos { overflow-y: auto; scrollbar-width: none; }
-#pause-menu .pm-fotos .foto-panel { padding: 32px 64px 40px; }
-/* Foto's: de galerij eerst, de telling en de uitleg erachter (#611) */
-#pause-menu .pm-fotos .foto-count { margin: 0; font-size: 18px; }
-/* #910: de lege staat van Foto's is een uitnodiging: icoon, één zin, de drie toetsen en de
-   startknop. Geen kaal "Meer opties"-blok met alleen uitleg. */
 #pause-menu .foto-tips { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 4px; font-size: 16px; color: var(--mut); }
 #pause-menu .foto-tip { display: inline-flex; align-items: center; gap: 6px; }
-#pause-menu .pm-fotos .foto-start { flex: none; }
-#pause-menu .pm-fotos .foto-start-big .m-bp { height: 52px; padding: 0 26px; font-size: 24px; }
-#pause-menu .pm-fotos .foto-panel .m-disc { width: min(760px, 100%); }
-#pause-menu .pm-fotos .foto-panel .m-fold { align-self: stretch; width: min(760px, 100%); }
-#pause-menu .pm-fotos .foto-panel .m-fold .foto-lead { font-size: 18px; }
 .pm-samen, .coop-hold { font-family: var(--ds-font-tekst); color: var(--ink, #f0ede4); }
 .pm-samen .coop-title, .coop-hold .coop-title { margin: 0 0 4px; font-family: var(--ds-font-kop); font-weight: normal; font-size: 40px; letter-spacing: 0.04em; }
 .pm-samen p, .coop-hold p { margin: 0; max-width: 640px; font-size: 22px; line-height: 1.35; }
@@ -772,10 +761,10 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 .coop-meer { margin: 10px 0; }
 
 @media (max-height: 820px) {
-  #pause-menu .pm-samen, #pause-menu .pm-fotos .foto-panel { padding: 24px 56px 32px; }
+  #pause-menu .pm-samen { padding: 24px 56px 32px; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
-  #pause-menu .pm-samen, #pause-menu .pm-fotos .foto-panel { padding: 12px; }
+  #pause-menu .pm-samen { padding: 12px; }
 }
 /* Verhaal > Opdrachten: dezelfde lijst met details als eerst onder Te doen (#430) */
 /* 29-11: Opdrachten is zelf een kolom (anders hing het scrollen van de lijst af van of Personages al eens was geopend: verhaalui.js zet pas dan display: flex op elk .pm-vsub) */
@@ -1476,7 +1465,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-sheet-head .m-eb:empty { display: none; }
 /* de onderdelen staan links: de tabrij van Spel en van Land en bedrijf is dubbel */
 #pause-menu [data-panel="spel"] .m-tabs:has([data-of="spel"]), #pause-menu [data-panel="boerderij"] .m-tabs:has([data-of="boerderij"]) { display: none; }
-#pause-menu .pm-album { align-self: flex-start; margin: var(--ds-s-4) 64px 0; }
 #pause-menu .pm-album[hidden] { display: none; }
 #pause-menu.pm-met-album [data-panel="verhaal"] .m-tabs { display: none; }
 /* onderin: Verder spelen en zoeken links, de toetsen rechts */
@@ -1499,23 +1487,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-confirm { max-width: 640px; }
 
 /* Nu: een grote foto, rechts wat je laatst deed en vier tegels */
-#pause-menu .pm-nu { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: var(--ds-s-5); height: 100%; padding: var(--ds-s-5); box-sizing: border-box; }
-#pause-menu .pm-nu-foto { min-height: 0; }
-#pause-menu .pm-nu-chip { position: absolute; left: var(--ds-s-4); top: var(--ds-s-4); }
-#pause-menu .pm-nu-titel { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 52px; line-height: 1.05; color: var(--ds-c-ink-papier); }
-#pause-menu .pm-nu-zin { margin: 0; font-size: var(--ds-t-body); max-width: 40em; color: var(--ds-c-ink-papier); }
-#pause-menu .pm-nu-acties { display: flex; flex-wrap: wrap; gap: var(--ds-s-4); }
-#pause-menu .pm-nu-stop { color: var(--ds-zeef-tx); background: var(--ds-zeef-bg); }
-#pause-menu .pm-nu-zij { display: flex; flex-direction: column; gap: var(--ds-s-3); min-height: 0; }
-#pause-menu .pm-nu-rijen { display: flex; flex-direction: column; gap: var(--ds-s-3); flex: 1; min-height: 0; overflow-y: auto; }
-#pause-menu .pm-nu-rij { flex: none; display: flex; align-items: center; gap: var(--ds-s-4); min-height: 72px; padding: var(--ds-s-2) var(--ds-s-4); text-align: left; background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); cursor: pointer; font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-body); }
-#pause-menu .pm-nu-rij:hover { background: var(--ds-c-sel-vlak); }
-#pause-menu .pm-nu-rij svg { width: 32px; height: 32px; flex: none; }
-#pause-menu .pm-nu-rij__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-#pause-menu .pm-nu-rij__t b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
-#pause-menu .pm-nu-rij__t small { font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#pause-menu .pm-nu-extra { display: flex; flex-wrap: wrap; gap: var(--ds-s-4); }
-#pause-menu .pm-nu-tegels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-s-3); flex: none; }
 
 /* Spelen: voorloper van playui.js */
 
@@ -1551,14 +1522,11 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
   #pause-menu .pm-zij .ra { flex: none; min-width: max-content; padding: var(--ds-s-2) var(--ds-s-3); }
   #pause-menu .pm-sheet, #pause-menu.pm-zonder-zij .pm-sheet { left: 8px; right: 8px; top: 290px; bottom: 80px; border-radius: var(--ds-r); }
   #pause-menu.pm-zonder-zij .pm-sheet { top: 136px; }
-  #pause-menu .pm-nu { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
 }
 
 /* de tekens in de schil: vaste maat, anders vallen ze weg of worden ze reusachtig */
 #pause-menu .pm-stand__deel > svg { width: 28px; height: 28px; }
-#pause-menu :is(.pm-nu-acties, .pm-nu-chip, .pm-kort__knoppen, .pm-kort__heel) svg { width: 28px; height: 28px; flex: none; }
-#pause-menu .pm-nu-acties { align-items: center; }
-#pause-menu .pm-nu-acties .ds-z-knop { min-height: 64px; }
+#pause-menu :is(.pm-kort__knoppen, .pm-kort__heel) svg { width: 28px; height: 28px; flex: none; }
 
 /* Systeem > Opslaan (ADR 0096): het huidige spel groot met één gele knop, de andere daden als grote knoppen, de plekken als tegels */
 #pause-menu .sp-body.pm-opslaan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ds-s-4); }

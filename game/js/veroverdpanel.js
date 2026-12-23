@@ -7,6 +7,9 @@
 import { dots } from './dsvisual.js';
 import { icoon } from './icons.js';
 import { keepFocus } from './focusbehoud.js';
+import { areasHtml, areaDetailHtml, nearAreas } from './areasoverview.js';
+import { fitPinMap } from './pinmap.js';
+import { getOverzicht } from './gebiedenlive.js';
 import { gebiedenHtml, kiesGebied, reisNaar, volgendeTaken, soortenStand, GEBIEDEN_CSS } from './gebiedenui.js';
 import { bekijkIntocht } from './intochten.js';
 import { fillBars } from './motion.js';
@@ -19,6 +22,13 @@ const bars = new Map();
 let cssAan = false;
 let sluitMenu = null;
 let laatsteTaken = [];
+let full = false; // false: the map with the neighbourhoods near you (areasoverview.js); true: all areas and the policy shop, one step further
+let chosenArea = null;
+export function areasListBack() {
+  if (!full) return false;
+  full = false;
+  return true;
+}
 let tab = 'gebieden'; // het open tabblad: 'gebieden' of 'beleid'
 let gekozenGebied = null; // het gebied waarvan de uitleg rechts staat; een nieuwe tekening zet het paneel terug, dus ook dit
 
@@ -104,7 +114,19 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
   if (sluit) sluitMenu = sluit;
   beleidWereld = world;
   zetCss();
+  const overview = () => {
+    const o = getOverzicht();
+    const at = beleidWereld ? hoofdspeler(beleidWereld) : null;
+    const areas = nearAreas(o, at);
+    // start on what you are working on, else the closest
+    if (!areas.some((r) => r.gebied.id === chosenArea)) chosenArea = (areas.find((r) => r.state === 'bezig') || areas[0] || { gebied: {} }).gebied.id || null;
+    const html = areasHtml(o, areas, chosenArea);
+    if (el._html !== html || !el.firstElementChild) { el._html = html; el.innerHTML = html; fitPinMap(el); }
+    else fitPinMap(el);
+  };
   const teken = () => {
+    if (!full) { overview(); return; }
+    el._html = null;
     const world = beleidWereld;
     // een koop in de Beleidswinkel tekent alles opnieuw: de scrolstand van beide tabbladen blijft staan en de gekozen
     // gebiedskaart wordt weer gelezen als "niets gekozen", anders deed een klik op hetzelfde gebied daarna niets (verfijnronde 22-11)
@@ -118,7 +140,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     // #906: de kop zegt waar je staat in gewone taal; de exacte stand staat er als woorden naast,
     // en één zin zegt wat veroveren oplevert.
     const titel = s.totaal && s.klaar >= s.totaal ? 'Heel Grunn is van jou' : s.klaar > 0 ? 'Je bent op weg' : 'Nog niets veroverd';
-    const hero = `<section class="pm-hero vo-hero" aria-label="Veroverd"><div class="pm-hero-h"><span class="m-eb">Veroverd</span>${dots(Math.floor(s.pct / 10), 10, { label: 'Van Grunn veroverd' })}</div>` +
+    const hero = `<section class="pm-hero vo-hero" aria-label="Buurten"><div class="pm-hero-h"><span class="m-eb">Buurten</span>${dots(Math.floor(s.pct / 10), 10, { label: 'Van Grunn veroverd' })}</div>` +
       `<h2 class="pm-hero-t">${esc(titel)}</h2>` +
       `<p class="pm-hero-lead">Doe alles wat er in een gebied te doen is, dan is het van jou: een titel, geld en een vlag op de kaart. Je hoeft niemand kwaad te doen.</p>` +
       // #999 (24-11): "Gebieden: 0 van 72 veroverd" stond hier en in de eerste tegel eronder; met tegels staat het alleen daar
@@ -156,7 +178,8 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
       ? `<div class="m-main"><div class="m-list pa-list lb-list">${g.lijst}</div><aside class="m-pane pa-pane lb-pane gb-pane" aria-live="polite">${g.pane}</aside></div>`
       : '';
     const restore = keepFocus(el); // een maatregel kopen tekent het paneel opnieuw: de focus blijft op dezelfde knop (22-11)
-    el.innerHTML = `<div class="m-tabs vo-tabs"><nav class="m-tablist" role="tablist" aria-label="Veroverd">${tabKnop('gebieden', 'Gebieden')}${tabKnop('beleid', 'Beleidswinkel', aangenomen ? `<small>${aangenomen} aangenomen</small>` : '')}</nav></div>` +
+    el.innerHTML = '<div class="al-balk"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-area-back>' + icoon('terug') + '<span>Terug</span></button></div>' +
+      `<div class="m-tabs vo-tabs"><nav class="m-tablist" role="tablist" aria-label="Buurten">${tabKnop('gebieden', 'Gebieden')}${tabKnop('beleid', 'Beleidswinkel', aangenomen ? `<small>${aangenomen} aangenomen</small>` : '')}</nav></div>` +
       `<div class="vo-gebieden" data-vo-body="gebieden"${tab === 'gebieden' ? '' : ' hidden'}><div class="vo-top">${hero}${stats}${volgende}${regel}</div>` +
       `${kaartVlak}</div>` +
       `<div class="vo-beleidtab" data-vo-body="beleid"${tab === 'beleid' ? '' : ' hidden'}>${beleidHtml()}</div>`;
@@ -174,8 +197,30 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     el.querySelector('.lb-pane').innerHTML = kiesGebied(id);
     queueMicrotask(() => fillBars(el, bars));
   };
+  // only the pressed pin and the right side change
+  const choose = (id) => {
+    if (!id || id === chosenArea) return;
+    chosenArea = id;
+    for (const b of el.querySelectorAll('[data-area]')) b.setAttribute('aria-pressed', String(b.dataset.area === id));
+    const o = getOverzicht();
+    const row = nearAreas(o, beleidWereld ? hoofdspeler(beleidWereld) : null).find((r) => r.gebied.id === id);
+    const side = el.querySelector('[data-area-detail]');
+    if (side && row) side.innerHTML = areaDetailHtml(o, row);
+    el._html = null;
+  };
   el.addEventListener('click', (e) => {
     const world = beleidWereld;
+    const deeper = e.target.closest('[data-area-full]');
+    if (deeper) { full = true; tab = deeper.dataset.areaFull; teken(); const b = el.querySelector('[data-area-back]'); if (b) b.focus({ preventScroll: true }); return; }
+    if (e.target.closest('[data-area-back]')) { full = false; teken(); const b = el.querySelector('[data-area-full]'); if (b) b.focus({ preventScroll: true }); return; }
+    const pin = e.target.closest('[data-area]');
+    if (pin) { choose(pin.dataset.area); return; }
+    const onMap = e.target.closest('[data-area-map]');
+    if (onMap) {
+      const o = getOverzicht(), g = o && o.ind.gebied.get(onMap.dataset.areaMap);
+      if (g) setUserWaypoint(g.x, g.y, g.naam);
+      return; // data-goto="map" on the same button opens the map (pausemenu.js)
+    }
     const tb = e.target.closest('[data-vo-tab]');
     if (tb) { zetTab(el, tb.dataset.voTab); return; }
     // #492: een maatregel kopen in de Beleidswinkel; daarna tekent het paneel opnieuw.
@@ -208,6 +253,8 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     if (g2) kies(g2.dataset.gebied);
   });
   el.addEventListener('focusin', (e) => {
+    const pin = e.target.closest && e.target.closest('[data-area]');
+    if (pin) choose(pin.dataset.area);
     const g2 = e.target.closest && e.target.closest('[data-gebied]');
     if (g2) kies(g2.dataset.gebied);
   });

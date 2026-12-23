@@ -29,14 +29,14 @@ import { isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
 import { renderSamenPanel, requestOpenSamen, samenHubTerug, startWachtkamer } from './samenpanel.js';
 import { renderUitnodigen, renderSessie } from './samenkamerui.js';
 import { isSoloHost, isEchteSessie, stopSoloHost } from './coopsolo.js';
-import { renderVeroverdPanel } from './veroverdpanel.js';
+import { renderVeroverdPanel, areasListBack } from './veroverdpanel.js';
 import { renderSpelersPanel } from './coopspelersui.js';
 import { renderCheatsPanel, cheatsClick, resetCheatsPanel, cheatsFocus } from './cheatsui.js';
 import { cheatsOpen, anyCheatOn } from './cheats.js';
 import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.js';
 import { partName, STEPS as STORY_STEPS, PARTS as STORY_PARTS, WHY as STORY_WHY } from './storyarc.js';
 import { DOSSIERS } from './characterdossiers.js';
-import { dagboekHtml, DAGBOEK_CSS } from './verhaaldagboek.js';
+import { dagboekHtml, bindDiary } from './verhaaldagboek.js';
 import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason, bewaarStand } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
 import { stopCoopNet, genoegSpelers } from './coopnet.js';
@@ -53,7 +53,7 @@ import { versionLines, ookPlekken } from './menumodels.js';
 import { todaySpecial } from './calendarday.js';
 import { isCinematicActive, isCinematicSkippable, skipCinematic } from './cinematics.js';
 import { menuGate, escapeCounts, noteMenuClosed } from './menugate.js';
-import { renderAchievementsPanel } from './achievementsui.js';
+import { renderAchievementsPanel, achievementsListBack } from './achievementsui.js';
 import { trackTabLine } from './dsmicro.js'; // DS3: de glijdende onderstreping van de tabs (ds-micro.css)
 import { renderLoopbaanPanel } from './loopbaanui.js';
 import { navIndex } from './listnav.js';
@@ -98,7 +98,7 @@ import { getUiScale } from './uiscale.js';
 import { helpHtml } from './helpoverview.js';
 import { legendHtml } from './mapsignals.js'; // 29-11: Kaartsignalen onder Hints & uitleg
 import { DEV, FLAGS } from './devflags.js';
-import { renderOverview, renderTodo, renderTodoStory, todoClick, todoFocus, todoEnter, todoSummary, selectTodo, setTodoFilter, foldNote, todoZoekItems, toonTodo } from './todoui.js';
+import { renderOverview, renderTodo, renderTodoStory, todoClick, todoFocus, todoEnter, todoSummary, selectTodo, setTodoFilter, foldNote, todoZoekItems, toonTodo, storyListBack } from './todoui.js';
 import { isPlayAheadOpen } from './todo.js';
 import { renderVerhaal, refreshVerhaalPhone, verhaalClick, verhaalSummary, disposeVerhaalViewer, selectVerhaalCharacter } from './verhaalui.js';
 import { anyFresh } from './characters.js';
@@ -112,10 +112,12 @@ import { hitchlog, storeHitchSnapshot } from './hitchlog.js';
 import { KEYS } from './storagekeys.js';
 import { TABS, PARTS, partOf, locate, visibleParts, step } from './menutabs.js';
 import { topHtml, sideHtml, albumHtml, syncShell, syncStand, syncAlbum } from './menushell.js';
-import { nuModel, nuHtml } from './nutab.js';
+import { nuModel, nuHtml, nuRows } from './nutab.js';
+import { trackRecent } from './recentplay.js';
+import { opVeranderen as onCareerChange } from './loopbaanlive.js';
 import { sheetHtml, createHold } from './pausesheet.js';
 import { activeSession } from './menusession.js';
-import { renderSpelen } from './playui.js';
+import { renderSpelen, spelenEntries, openEntry } from './playui.js';
 import { getBezit } from './bezitlive.js';
 import { getMarkt } from './woningmarkt.js';
 import { getCareer } from './voetbalcarrierelive.js';
@@ -429,7 +431,7 @@ const SECTIONS = [
   ['map', 'Kaart', 'Kies een doel of zoek een plek'],
   ['spullen', 'Spullen', 'Alles wat je hebt'],
   ['garage', 'Garage', 'Jouw voertuigen'],
-  ['veroverd', 'Veroverd', 'Je gebieden en wat meetelt'],
+  ['veroverd', 'Buurten', 'Je gebieden en wat meetelt'],
   ['prestaties', 'Prestaties', 'Wat je gehaald hebt en nog kunt halen'],
   ['fotos', "Foto's", 'Fotomodus en je galerij'],
   ['settings', 'Instellingen', 'Alles wat je ziet, hoort en bestuurt'],
@@ -563,10 +565,9 @@ function loadPref() {
     // een oud tabblad Spelers (#434): de lijst zit nu onder Samen spelen
     // #979: Camera & richten en Hints & uitleg zaten onder Spel; ze horen nu bij Instellingen.
     if (sub.spel === 'camera' || sub.spel === 'hints') { sub.settings = sub.spel; sub.spel = 'overzicht'; }
-    const recent = Array.isArray(p.recent) ? p.recent.filter((x) => typeof x === 'string').slice(0, 3) : [];
-    return { last: typeof p.last === 'string' ? p.last : 'todo', sub, recent };
+    return { last: typeof p.last === 'string' ? p.last : 'todo', sub };
   } catch (e) {
-    return { last: 'todo', sub: {}, recent: [] };
+    return { last: 'todo', sub: {} };
   }
 }
 function savePref() {
@@ -1280,6 +1281,8 @@ export function initPauseMenu(w) {
     if (tb) { goTab(tb.dataset.tabblad, e.detail > 0); return; }
     const pt = e.target.closest('[data-part]');
     if (pt) { const [t, id] = pt.dataset.part.split(':'); goPart(t, partOf(t, id), e.detail > 0); return; }
+    const np = e.target.closest('[data-nu-play]');
+    if (np) { openEntry(np.dataset.nuPlay, spelenApi); return; }
     const al = e.target.closest('[data-album]');
     if (al) { openAlbum(al.dataset.album, al.dataset.albumSub); return; }
     const go = e.target.closest('[data-goto]');
@@ -1870,6 +1873,11 @@ function goBack() {
   // de oneShote uitleg op de kaart gaat met Escape (en B) eerst weg; de kaart blijft open
   if (tab === 'map' && (kaartUitlegSluiten() || kaartReisPopupSluiten() || kaartPlekkaartSluiten())) return; // daarna de reispopup en de plekkaart (21-11): een laag terug per Esc of B
   if (backToTile()) return;
+  // Album: the full lists are one step deeper than their overview
+  if (tab === 'prestaties' && achievementsListBack()) { renderAchievementsPanel(root.querySelector('[data-panel="prestaties"] .pm-inner')); syncPlace(); focusSheet(); return; }
+  if (tab === 'veroverd' && areasListBack()) { renderVeroverdPanel(root.querySelector('[data-panel="veroverd"] .pm-inner'), closePauseMenu, world); syncPlace(); focusSheet(); return; }
+  // Verhaal (storyline.js): the list of steps and Mensen are one step deeper than the line of stops
+  if (tab === 'verhaal' && (pref.sub.verhaal === 'personages' ? (showSubtab('verhaal', 'opdrachten'), true) : storyListBack())) { renderVerhaalPanel(); syncPlace(); focusSheet(); return; }
   // Spullen (#1013): een openstaande vraag "Weggooien?" gaat eerst weg met Escape
   if (tab === 'spullen' && spullenAnnuleer(activePanel())) return;
   // Samen spelen (#527): de hub met drie stappen gaat eerst zelf een stap terug, zodat Escape de sessie nooit
@@ -2084,7 +2092,6 @@ function showSheet(session) {
   root.classList.add('pm-kort-open');
   root.querySelector('[data-kort-blad]').hidden = false;
   renderSheet();
-  rememberRecent(session.extra.section);
   focusEl(root.querySelector('[data-kort="verder"]'));
 }
 function hideSheet() {
@@ -2126,11 +2133,6 @@ function onKeyKort(e, k, t) {
   }
 }
 const lowerIs = (k, c) => k.length === 1 && k.toLowerCase() === c;
-function rememberRecent(section) {
-  if (!section || section === 'map' || pref.recent[0] === section) return;
-  pref.recent = [section, ...pref.recent.filter((x) => x !== section)].slice(0, 3);
-  savePref();
-}
 
 // Opens a section from inside the menu (rail, Q/E, M, a card) and puts the
 // focus in it; Esc then leads back to Overzicht.
@@ -3257,6 +3259,17 @@ function stopInfo() {
 }
 
 // Nu: een grote foto met waar je mee bezig bent (nutab.js), uit de echte stand
+// What has been played, as marks that only grow or change (recentplay.js)
+function recentMarks(steps, entries) {
+  const marks = { verhaal: steps.filter((s) => s.done).length };
+  const hash = (t) => [...String(t || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 1);
+  for (const e of entries) if (e.known) marks[e.id] = Number.isFinite(e.xp) ? Math.max(1, e.xp) : hash(e.note);
+  return marks;
+}
+
+// the order of "Laatst gespeeld" follows what is earned while playing, not only what is seen when the menu opens
+onCareerChange(() => { try { const entries = spelenEntries(); trackRecent(recentMarks(getStorySteps(), entries)); } catch (e) { /* the world is not ready yet */ } });
+
 function renderOverviewPanel() {
   const el = root.querySelector(OV_SUB);
   if (!el || !world) return;
@@ -3274,16 +3287,13 @@ function renderOverviewPanel() {
       session, stop, story: sv, guest: gast ? openerNaam(world.coopRoster) : '', recap: vorige, thumb: slot ? readThumb(null, slot) : '',
       step: cur ? { title: cur.title, lead: String(cur.lead || '').replace(/^[^:]{1,20}: /, ''), key: cur.kind === 'mission' ? 'm:' + cur.mission : 'st:' + cur.id } : null,
     });
-    // toont de foto het verhaal al (chip Verhaal), dan staat die regel niet ook nog in de lijst
-    const rows = model.chip.goto === 'verhaal' ? [] : [{ label: 'Verhaal', sub: cur ? cur.title : sv.title, icon: 'verhaal', attrs: 'data-goto="verhaal"' }];
     const ongelezen = phoneUnread(world);
-    if (ongelezen) rows.push({ label: 'Berichten', sub: `${ongelezen} nieuw`, icon: 'telefoon', attrs: 'data-goto-sub="verhaal:personages"' });
     let special = null;
     try { special = todaySpecial(world); } catch (e) { special = null; }
-    if (special) rows.push({ label: 'Vandaag', sub: special.name, icon: 'todo', attrs: 'data-goto="todo"' });
-    for (const id of pref.recent) if (id !== 'verhaal' && sectionIds().includes(id) && rows.length < 4) rows.push({ label: sectionOf(id)[1], sub: '', icon: id, attrs: `data-goto="${id}"` });
-    const recent = pref.recent.length > 0;
-    for (const [id, l] of [['todo', 'Activiteiten'], ['loopbaan', 'Loopbanen']]) if (rows.length < 3 && sectionIds().includes(id) && !rows.some((r) => r.attrs.includes(`"${id}"`))) rows.push({ label: l, sub: '', icon: id, attrs: `data-goto="${id}"` });
+    const entries = spelenEntries();
+    const order = trackRecent(recentMarks(alle, entries), session ? session.kind : '');
+    const nearby = todoZoekItems(world).filter((it) => it.activiteit && it.status !== 'klaar' && it.status !== 'slot' && it.status !== 'later');
+    const right = nuRows({ order, entries, story: cur ? cur.title : sv.title, chipGoto: model.chip.goto, unread: ongelezen, today: special ? special.name : '', nearby });
     const VAST = ['unstuck', 'bring-goal', 'skip-story'];
     const stuck = helpButtons().filter(([a]) => VAST.includes(a)).map(([a, , l]) => [a, l]);
     const extras = helpButtons().filter(([a]) => a !== 'job-stop' && !VAST.includes(a)).map(([a, , l]) => [a, l]);
@@ -3294,7 +3304,8 @@ function renderOverviewPanel() {
       { label: 'Foto', icon: 'fotos', attrs: 'data-goto="fotos"' },
       { label: 'Zit vast', icon: 'help', attrs: stuck.length > 1 ? 'data-action="vast-open" aria-expanded="false"' : 'data-action="unstuck"' },
     ];
-    const html = nuHtml(model, { rows, extras, stuck, tiles, rowsTitle: recent ? 'Laatst gespeeld' : 'Verder kijken', icon: (n) => icon(n) });
+    const sign = (n) => (ICONS[n] ? icon(n) : icoon(n, { cls: 'pm-ic' }));
+    const html = nuHtml(model, { rows: right.rows, extras, stuck, tiles, rowsTitle: right.title, rowsIcon: right.icon, icon: sign });
     if (el._html !== html || !el.firstElementChild) { el._html = html; el.innerHTML = html; }
   } catch (err) { console.error('overzicht', err); }
   syncControls();
@@ -3395,8 +3406,9 @@ function renderVerhaalPanel() {
       // S7 (#1479): recap en dagboek uit storyrecap.js, spoilervrij en per speler (docs/STORYRECAP.md)
       disposeVerhaalViewer();
       for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) if (sub.dataset.sub !== 'dagboek') sub.innerHTML = '';
-      if (!document.getElementById('pm-dagboek-css')) { const st = document.createElement('style'); st.id = 'pm-dagboek-css'; st.textContent = DAGBOEK_CSS; document.head.appendChild(st); }
-      panel.querySelector('[data-sub="dagboek"]').innerHTML = dagboekHtml({ steps: STORY_STEPS, stand: getStorySteps(), dossiers: DOSSIERS, parts: STORY_PARTS, why: STORY_WHY });
+      const book = panel.querySelector('[data-sub="dagboek"]');
+      book.innerHTML = dagboekHtml({ steps: STORY_STEPS, stand: getStorySteps(), dossiers: DOSSIERS, parts: STORY_PARTS, why: STORY_WHY });
+      bindDiary(book);
     } else if (view === 'opdrachten') {
       // de lijst met opdrachten is van Te doen (todoui.js); het 3D-model van Personages gaat weg
       disposeVerhaalViewer();
@@ -3404,7 +3416,7 @@ function renderVerhaalPanel() {
       renderTodoStory(panel.querySelector('[data-sub="opdrachten"]'), world);
     } else renderVerhaal(panel, view, world);
     // #1399: de titel van het verhaal staat vooraan boven de kop Verhaal, op elk tabblad
-    if (tab === 'verhaal') sheetNote([STORY_TITLE, view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary()].filter(Boolean).join(' · '));
+    if (tab === 'verhaal') sheetNote([STORY_TITLE, view === 'personages' ? verhaalSummary() : ''].filter(Boolean).join(' · '));
   } catch (err) { console.error('verhaal', err); }
   syncNavBadges();
 }
@@ -3634,6 +3646,7 @@ export function openPauseMenu(name, opts = {}) {
   if (name === 'samen' || name === 'samenspelen' || name === 'spelers') { pref.sub.spel = echteSessieNu() ? 'spelers' : 'samen'; name = 'spel'; }
   if (opts.sub && (SUBTABS[name] || name === 'spelen')) pref.sub[name] = opts.sub;
   held = null;
+  storyListBack(); // Verhaal opens on the line of stops again
   if (opts.select) selectTodo(opts.select);
   // de telefoon opent Activiteiten met de Dichtbij-filter (#607): één lijst, geen eigen weergave
   if (opts.view) setTodoFilter(opts.view === 'dichtbij');
@@ -3696,8 +3709,6 @@ function setOpen(value, name = HOME, how = 'direct') {
     const s = name === 'kort' ? sessionNow() : null;
     if (s) showSheet(s);
     else {
-      const nu = sessionNow();
-      if (nu) rememberRecent(nu.extra.section);
       showTab(name === 'kort' ? HOME : name, how);
       focusFirst();
     }

@@ -59,7 +59,7 @@ const UNDER = {
 };
 
 /** The segment bar of Album: [section, label, sub]. Dagboek is the sub tab of Verhaal. */
-export const ALBUM = [['prestaties', 'Prestaties'], ['veroverd', 'Veroverd'], ['verhaal', 'Dagboek', 'dagboek'], ['fotos', "Foto's"]];
+export const ALBUM = [['prestaties', 'Prestaties'], ['veroverd', 'Buurten'], ['verhaal', 'Dagboek', 'dagboek'], ['fotos', "Foto's"]];
 
 /** Where does (section, sub) live? Returns { tab, part }. deel: the chip of Spullen. */
 export function locate(section, sub = null, { deel = null } = {}) {

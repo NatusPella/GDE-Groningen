@@ -366,131 +366,51 @@ function takeShot(world) {
 
 // --- pauzemenu: sectie Foto's ---------------------------------------------------------------
 
-const CAM = icoon('camera'); // F6: Phosphor via icons.js
+// De stijl van Foto's staat in ds-album.css. Het blad (ADR 0096): de foto's als raster met ernaast een grote gele tegel om er een te
+// maken; wat bij een foto hoort (plek, uur, bestand, Weghalen) komt pas als je hem kiest, met de toetsen en de opslag erbij.
 
-// De stijl van Foto's woont bij deze module, net als bij Prestaties en Veroverd: alleen de
-// bestaande tokens en lettertypen van het menu. Hero bovenaan, de galerij als echte galerij
-// (beeld boven, bijschrift in lagen, Weghalen klein in de hoek) en de uitleg open in een
-// compacte strook in plaats van achter een vouw (#980).
-const FOTO_CSS = `
-#pause-menu .foto-hero { margin: 0 24px 14px; flex: none; }
-#pause-menu .foto-ongedaan { margin: 0 24px 14px; flex: none; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
-#pause-menu .foto-ongedaan .ds-z-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-#pause-menu .foto-hero .ds-z-kaart__tekst { max-width: 640px; }
-#pause-menu .foto-inhoud { display: flex; flex: none; flex-direction: column; gap: 18px; min-width: 0; padding: 0 24px 36px; }
-#pause-menu .foto-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 14px; min-width: 0; }
-#pause-menu .foto-kaart { position: relative; display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 0; overflow: hidden; margin: 0; }
-#pause-menu .foto-kaart:focus-within { border-color: var(--ds-c-ink-bord); outline: var(--ds-lijn-dik) solid var(--ds-c-ink-bord); outline-offset: -1px; }
-#pause-menu .foto-beeld { background: var(--ds-zeef-bg); border-bottom: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
-#pause-menu .foto-beeld img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0; }
-#pause-menu .foto-beeld .foto-leeg { width: 100%; aspect-ratio: 16 / 9; border-radius: 0; color: var(--ds-c-inkt-zacht); }
-#pause-menu .foto-gal figcaption.foto-tekst { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin-top: 0; padding: var(--ds-s-2) var(--ds-s-3) var(--ds-s-3); font-size: inherit; }
-#pause-menu .foto-kop { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-#pause-menu .foto-plek { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); text-transform: uppercase; }
-#pause-menu .foto-weer { flex: none; margin-left: auto; font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); white-space: nowrap; }
-#pause-menu .foto-wanneer { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
-#pause-menu .foto-bestand { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); color: var(--ds-c-inkt-zacht); }
-/* Weghalen is een omlijnde knop onderin de kaart (een lijst met kaarten heeft geen gele knoppen: de ene gele
-   hoofdknop is "Nog een foto maken"). */
-#pause-menu .foto-kaart .foto-acts { padding: 0 var(--ds-s-3) var(--ds-s-3); }
-#pause-menu .foto-kaart .foto-weg { min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1) var(--ds-s-4); font-size: var(--ds-t-label); }
-/* De lege staat is een rustige kaart onder de kop, geen tweede groen paneel. */
-#pause-menu .foto-leegstaat { width: min(760px, 100%); }
-#pause-menu .foto-leegstaat .ds-z-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-#pause-menu .foto-leegstaat .foto-tips { justify-content: center; }
-#pause-menu .foto-leegstaat-ic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-/* De uitleg staat open in een compacte strook: de drie toetsen, één zin over de opslag en de actie. */
-#pause-menu .foto-voet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 16px 15px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-#pause-menu .foto-voet .foto-tips { padding-top: 0; }
-#pause-menu .foto-voet .foto-start { margin-left: auto; }
-#pause-menu .foto-noot { flex: 1 0 100%; margin: 0; font-size: max(15px, var(--menu-min)); line-height: 1.4; color: var(--mut); }
-`;
-let fotoCssAan = false;
-function zetFotoCss() {
-  if (fotoCssAan || typeof document === 'undefined') return;
-  fotoCssAan = true;
-  const stijl = document.createElement('style');
-  stijl.id = 'style-fotos';
-  stijl.textContent = FOTO_CSS;
-  document.head.appendChild(stijl);
-}
-
-// De drie toetsen die je in de fotomodus meteen nodig hebt: in de lege staat en in de strook.
-// #1257: the tips are keycaps, not raw {TOKEN}s.
+// De drie toetsen die je in de fotomodus meteen nodig hebt. #1257: keycaps, geen rauwe {TOKEN}s.
 const FOTO_TIPS = braceKeysHtml('<div class="foto-tips">' +
   '<span class="foto-tip">{F8} fotomodus</span>' +
   '<span class="foto-tip">{ENTER} foto maken</span>' +
   '<span class="foto-tip">{F} filter · {T} weer</span>' +
   '</div>');
 
-// #980: dezelfde hero-taal als de andere schermen: een kop met de stand als badge en één zin
-// die zegt wat je hier doet. Leeg heet de kop "Nog geen foto's"; gevuld "Je galerij".
-function heroHtml(n) {
-  const leeg = !n;
-  const titel = leeg ? 'Nog geen foto\'s' : 'Je galerij';
-  const lead = leeg
-    ? 'Zet de wereld stil, loop met een vrije camera rond, kies een filter en het weer, en maak een foto. Hij komt als bestand op je eigen schijf; er gaat niets het internet op.'
-    : 'Elke foto die je maakte, nieuwste eerst. Weghalen kan per foto en is terug te draaien; het bestand op je eigen schijf blijft staan.';
-  const stand = `<span class="ds-z-chip${leeg ? '' : ' ds-z-chip--succes'}">${icoon('vinkje', { cls: 'ds-z-chip__icoon' })}${n} van ${F.GALLERY.max} foto's</span>`;
-  return '<section class="ds-zeef ds-z-kaart ds-z-kaart--recht foto-hero" aria-label="Foto\'s">' +
-    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">${titel}</span>${stand}</div>` +
-    `<p class="ds-z-kaart__tekst">${lead}</p></section>`;
-}
+const startHtml = () => `<button type="button" class="ds-z-tegel al-maak" data-foto-start>${icoon('camera')}<span class="ds-z-tegel__naam">Maak een foto</span></button>`;
 
-// #910: de lege staat blijft een uitnodiging: het pictogram, de drie toetsen en één duidelijke
-// actie om te beginnen. De uitleg staat in de kop erboven, niet nog eens in de kaart.
-function leegStateHtml() {
-  return '<div class="ds-zeef ds-z-leeg foto-leegstaat">' +
-    `<span class="ds-z-leeg__beeld foto-leegstaat-ic">${CAM}</span>` +
-    '<div class="ds-z-leeg__kop">Maak je eerste foto</div>' +
-    FOTO_TIPS +
-    '<div class="foto-start foto-start-big"><button type="button" class="ds-z-knop" data-foto-start>Maak een foto</button></div>' +
-    '</div>';
-}
-
-// Eén foto in de galerij: beeld boven, het bijschrift in lagen (plek als kop, dag en uur als
-// tweede regel, bestandsnaam klein en stil) en Weghalen als kleine actie in de hoek (#980).
+// Eén foto in de galerij: alleen het beeld; de rest staat bij het kiezen.
 function kaartHtml(s) {
   const plek = s.plaats || 'Groningen';
+  return `<button type="button" class="foto-kaart" data-foto="${esc(s.id)}" aria-pressed="false" aria-label="Foto in ${esc(plek)}${s.uur ? ' om ' + esc(s.uur) : ''}">` +
+    (s.thumb ? `<img src="${s.thumb}" alt="" decoding="async">` : '<span class="foto-leeg">Geen voorbeeld</span>') + '</button>';
+}
+
+// Wat bij de gekozen foto hoort, met één eerlijke zin over waar de foto blijft.
+function voetHtml(s, n) {
+  const plek = s.plaats || 'Groningen';
   const weer = s.weer ? (F.WEER_NAMEN[s.weer] || s.weer) : '';
-  const wanneer = [s.uur].filter(Boolean).join(' · ');
-  return '<figure class="ds-zeef ds-z-kaart foto-kaart">' +
-    '<div class="foto-beeld">' +
-      (s.thumb ? `<img src="${s.thumb}" alt="Foto in ${esc(plek)}${s.uur ? ' om ' + esc(s.uur) : ''}" decoding="async">` : '<div class="foto-leeg">Geen voorbeeld</div>') +
-    '</div>' +
-    '<figcaption class="foto-tekst">' +
-      `<span class="foto-kop"><b class="foto-plek" title="${esc(plek)}">${esc(plek)}</b>${weer ? `<span class="foto-weer">${esc(weer)}</span>` : ''}</span>` +
-      (wanneer ? `<span class="foto-wanneer">${esc(wanneer)}</span>` : '') +
+  return '<figcaption class="foto-tekst">' +
+      `<b class="foto-plek">${esc(plek)}</b>` +
+      `<span class="foto-wanneer">${esc([s.uur, weer].filter(Boolean).join(' · '))}</span>` +
       (s.file ? `<span class="foto-bestand" title="${esc(s.file)}">${esc(s.file)}</span>` : '') +
     '</figcaption>' +
-    `<div class="foto-acts"><button type="button" class="ds-z-knop ds-z-knop--secundair foto-weg" data-foto-del="${esc(s.id)}" aria-label="Foto van ${esc(plek)} weghalen">Weghalen</button></div>` +
-    '</figure>';
+    `<button type="button" class="ds-z-knop ds-z-knop--secundair foto-weg" data-foto-del="${esc(s.id)}" aria-label="Foto van ${esc(plek)} weghalen">Weghalen</button>` +
+    FOTO_TIPS +
+    `<p class="foto-noot">Hooguit ${F.GALLERY.max} foto's, als bestand op je eigen schijf. Weghalen ruimt alleen deze galerij op. Niets gaat het internet op.</p>`;
 }
 
-// De compacte infostrook in plaats van "Meer opties": de drie toetsen, één eerlijke zin over
-// waar de foto blijft, en de actie om er nog een te maken. Niets om open te klikken.
-function voetHtml() {
-  return '<div class="ds-zeef foto-voet">' + FOTO_TIPS +
-    '<div class="foto-start"><button type="button" class="ds-z-knop" data-foto-start>Nog een foto maken</button></div>' +
-    '<p class="foto-noot">De foto zelf staat als bestand op je eigen schijf; Weghalen ruimt alleen deze galerij op. Er gaat niets het internet op.</p>' +
-    '</div>';
-}
-
-// De galerij onder de kop: nieuwste eerst, en de actie blijft in het eerste beeld (#611, #980).
+// De galerij: nieuwste eerst, de gele tegel ernaast (#611, #980).
 let laatsteWeg = null; // de laatst weggehaalde foto, voor Ongedaan maken (alleen zolang het scherm blijft staan)
 export function renderFotoPanel(el, { behoudWeg = false } = {}) {
   if (!el) return;
   if (!behoudWeg) laatsteWeg = null;
-  zetFotoCss();
   const list = F.loadGallery(store());
-  const leeg = !list.length;
-  const voet = leeg ? '' : voetHtml();
-  const ongedaan = laatsteWeg ? '<div class="ds-zeef ds-z-kaart foto-ongedaan" role="status"><span class="ds-z-kaart__tekst">Foto van ' + esc(laatsteWeg.shot.plaats || 'Groningen') + ' weggehaald.</span>' +
+  const ongedaan = laatsteWeg ? '<div class="foto-ongedaan" role="status"><span>Foto van ' + esc(laatsteWeg.shot.plaats || 'Groningen') + ' weggehaald.</span>' +
     '<button type="button" class="ds-z-knop ds-z-knop--secundair" data-foto-undo>Ongedaan maken</button></div>' : '';
   const restore = keepFocus(el);
-  el.innerHTML = (list.length ? heroHtml(list.length) : '') + ongedaan + '<div class="foto-inhoud">' +
-    (leeg ? leegStateHtml() : '<div class="foto-gal">' + list.map(kaartHtml).join('') + '</div>' + voet) +
-    '</div>';
+  el.innerHTML = `<div class="foto-blad${list.length ? '' : ' foto-blad--leeg'}">` + ongedaan +
+    (list.length ? '<div class="foto-gal">' + list.map(kaartHtml).join('') + '</div>' : '') + startHtml() +
+    '<div class="foto-detail" data-foto-detail' + (list.length ? ' hidden' : '') + '>' + (list.length ? '' : FOTO_TIPS) + '</div></div>';
   restore();
 }
 
@@ -499,6 +419,19 @@ export function fotoClick(e, world, el, api = {}) {
   if (e.target.closest('[data-foto-start]')) {
     if (api.close) api.close();
     if (!startPhotoMode(world)) meldStartFout(world);
+    return true;
+  }
+  const kies = e.target.closest('[data-foto]');
+  if (kies) {
+    // alleen de strook eronder verandert
+    const list = F.loadGallery(store());
+    const shot = list.find((x) => String(x.id) === kies.dataset.foto);
+    const onder = el.querySelector('[data-foto-detail]');
+    if (shot && onder) {
+      for (const b of el.querySelectorAll('[data-foto]')) b.setAttribute('aria-pressed', String(b === kies));
+      onder.innerHTML = voetHtml(shot, list.length);
+      onder.hidden = false;
+    }
     return true;
   }
   const del = e.target.closest('[data-foto-del]');
