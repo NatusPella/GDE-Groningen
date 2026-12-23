@@ -1100,3 +1100,9 @@ body.hud-keyhint-on #hud .hud-ctx, body.radio-hint-on #hud .hud-ctx { opacity: 0
 #hud .hud-race .hr-row b { font-size: var(--ds-t-kaart-body); }
 #hud .hud-race .hr-row span { font-size: var(--ds-t-kaart-hulp); letter-spacing: 0; }
 #hud .hud-obj-regel .rw { padding: 0; border: 0; box-shadow: none; } /* geen plaatje in het plaatje van de doelbalk */
+
+/* Keuring rest-UI (23-12): het eigen doel heeft het teken in de kleur van zijn route, de rest zwijgt tot er iets te zeggen is */
+#hud .hud-mission[data-kind="goal"] .hud-obj-sign { background: var(--nav-eigen); }
+#hud .hud-mission[data-kind="police"] .hud-mission-progress { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* de uitleg blijft voor de schermlezer */
+#hud .hud-weapon[data-key="fists"] { display: none; } /* met de blote vuisten is er niets te tonen */
+#hud .hud-wanted .hw-status:has(.hud-search[hidden]) .hw-why { display: none; } /* zonder zoekbalk geen los oogje onder de sterren */
