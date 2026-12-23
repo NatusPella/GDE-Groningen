@@ -28,6 +28,9 @@ export const ALLOWED_COLORS = new Set([
   '#56b4e9', '#009e73', '#f0e442', '#0072b2', '#d55e00', '#cc79a7', '#e69f00', '#ff7f0e',
   // Het grachtwater van DESIGN_SYSTEM.md, de enige kaartkleur zonder token (kaartkleuren.js WATER_BLAUW)
   '#2c7790',
+  // De kaartkleuren van UI versie 2 (kaartkleuren.js ZEEF3, DESIGN_SYSTEM.md 'Map and minimap', ADR 0096)
+  '#a5cf8b', '#6fae72', '#58aecb', '#1f6d8c', '#8d6556', '#e8c6ad', '#e2bba2', '#ecccb2', '#dfbdac', '#e6caa6',
+  '#a08a6c', '#f4a261', '#8a4a1c', '#c8553d', '#b59f7e',
   // Chroom en kaartstijl (mapstyle.js: INK, MAP_PALETTE, MINI_PALETTE, EMPHASIS)
   '#04080c', '#060c09', '#0a130d', '#10261a', '#14b8a6', '#1b1d22', '#1c1408', '#1d3a23',
   '#1f2a3a', '#243528', '#244a2c', '#2a2e28', '#2b4230', '#2d6a86', '#2f4f33', '#2f5c36',
