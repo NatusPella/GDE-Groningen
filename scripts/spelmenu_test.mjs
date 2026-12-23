@@ -154,7 +154,7 @@ ok(lb.includes('lb-k-bar') && lb.includes('bezighedenHtml(id, v, banen)'), 'elke
   ok(LB.BAAN_IDS.every((b) => LB.banenVan(LB.vakVanBaan(b)).includes(b)), 'elke bezigheid is via zijn loopbaan te vinden');
   ok(lb.includes('Bezigheden'), 'de bezigheden hebben een eigen kop in het loopbaanpaneel');
 }
-ok(/Veroverd staat bij Album/.test(read('game/js/todoui.js')) && pm.includes("['veroverd', 'Veroverd',") && /data-panel="veroverd"/.test(pm) && /if \(name === 'veroverd'\) renderVeroverdPanel/.test(pm), 'Veroverd is een eigen railrij met een eigen paneel (#676)');
+ok(/Buurten staat bij Album/.test(read('game/js/todoui.js')) && pm.includes("['veroverd', 'Buurten',") && /data-panel="veroverd"/.test(pm) && /if \(name === 'veroverd'\) renderVeroverdPanel/.test(pm), 'Veroverd is een eigen railrij met een eigen paneel (#676)');
 // Besturing: alles bij elkaar in Instellingen
 const bes = settingsSrc.slice(settingsSrc.indexOf("tab('besturing'"), settingsSrc.indexOf("tab('display'"));
 for (const k of ['mouseSensitivity', 'invertY', 'padLayout', 'padLookSensitivity', 'rumble', 'touchControls']) ok(keysOf(bes).includes(k), 'Besturing heeft ' + k);

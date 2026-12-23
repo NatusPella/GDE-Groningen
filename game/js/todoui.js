@@ -9,6 +9,7 @@ import { keyTextHtml } from './keycap.js';
 import { wasHelped } from './assistlive.js';
 import { getTodoItems, chooseTodo, mapIconUrl, placeName, GROUPS, STATUS_LABEL, buyFjordUpgrade, paspoortOverzicht, beginHierItems, beginHierCount } from './todo.js';
 import { activityTodoItems } from './activities.js';
+import { storyLineHtml, lineStops, storyPicture, firstSentence } from './storyline.js';
 import { getStoryView, getStorySteps, requestCredits, earlyCareerStatus, startEarlyCareer, getCareerChoiceProfile } from './story.js';
 import { EARLY_OFFERS } from './career_early.js';
 import { PARTS, WHY, partName } from './storyarc.js';
@@ -54,7 +55,7 @@ const bewaarFilter = () => {
   try { localStorage.setItem(FILTER_KEY, JSON.stringify({ kind: ui.kind, near: ui.near })); } catch (e) { /* privémodus */ }
 };
 const startFilter = leesFilter();
-const ui = { kind: startFilter.kind, near: startFilter.near, sel: null, open: null, more: new Set(), folds: new Set(['quick', 'voortgang']) };
+const ui = { kind: startFilter.kind, near: startFilter.near, sel: null, open: null, more: new Set(), folds: new Set(['quick', 'voortgang']), list: false, query: '' };
 const bars = new Map();
 const nums = new Map();
 
@@ -496,6 +497,7 @@ export function toonTodo(key) {
   const it = byKey.get(key);
   if (!it) return false;
   ui.sel = key;
+  if (!isActiviteit(it)) ui.list = true; // the search of the menu chose a step: show it in the list
   if (isActiviteit(it)) {
     ui.near = false;
     if (ui.kind !== 'alles' && ui.kind !== it.group) ui.kind = 'alles';
@@ -708,7 +710,7 @@ export function todoSummary(world) {
   const toEnd = end && !end.done ? ` · nog ${end.count} tot het einde` : '';
   return {
     verhaal: '', opdrachten: '', alles: String(items.filter(isActiviteit).length),
-    subTodo: `${items.filter(isActiviteit).length} dingen in en om Grunn · ${telDichtbij(items.filter(isActiviteit))} dichtbij · Veroverd staat bij Album`,
+    subTodo: `${items.filter(isActiviteit).length} dingen in en om Grunn · ${telDichtbij(items.filter(isActiviteit))} dichtbij · Buurten staat bij Album`,
     sub: `${sDone} van ${steps.length} verhaalstappen · ${ms.filter((it) => it.status === 'klaar').length} van ${ms.length} missies${toEnd}`,
   };
 }
@@ -725,6 +727,52 @@ export function baanDoelen(world) {
   return new Set(items.filter((it) => it.key.startsWith('job:')).map((it) => it.key.slice(4)));
 }
 
+// Verhaal > Opdrachten opens on the line of stops (storyline.js); "Alle stappen" shows the whole list with search, one step deeper.
+export const storyListOpen = () => ui.list;
+/** Back to the line; false when it was already there. */
+export function storyListBack() {
+  if (!ui.list) return false;
+  ui.list = false;
+  return true;
+}
+
+function lineModel(world) {
+  const sv = getStoryView();
+  const all = getStorySteps();
+  const cur = all.find((s) => s.current) || volgendeStap(all);
+  const part = cur ? cur.part : sv.part || PART_IDS[PART_IDS.length - 1];
+  const act = Math.max(0, PART_IDS.indexOf(String(part)));
+  const chapter = partName(part) || 'Het verhaal';
+  const base = { chapter, act, acts: PART_IDS.length, stops: lineStops(all.filter((s) => s.part === part && s.available)) };
+  if (sv.end) {
+    return { ...base, title: sv.title, line: 'Het verhaal is uit.', picture: storyPicture(act), main: { label: 'Alles te doen', attrs: 'data-todo-view="alles"' },
+      second: sv.ending && sv.ending.credits ? [{ label: 'Aftiteling', attrs: 'data-story-credits' }] : [] };
+  }
+  const it = cur ? byKey.get(cur.kind === 'mission' ? 'm:' + cur.mission : 'st:' + cur.id) : null;
+  const guest = !!(world.coopNet && !world.coopSolo && world.coopRole === 'client');
+  const facts = [];
+  const reward = cur && cur.kind === 'mission' ? scaleIncome(cur.reward) : cur ? cur.reward : 0;
+  if (reward > 0) facts.push(['geld', `€${Math.round(reward).toLocaleString('nl-NL')}`]);
+  if (it && it.x != null) facts.push(['plek', formatDistance(it.dist != null ? it.dist : Math.hypot(it.x - hoofdspeler(world).x, it.y - hoofdspeler(world).y))]);
+  if (guest) facts.push(['spelers', `Verhaal van ${openerNaam(world.coopRoster)}`]);
+  return {
+    ...base, facts, title: cur ? cur.title : sv.title, line: firstSentence(cur && cur.lead), picture: storyPicture(all.findIndex((s) => cur && s.id === cur.id)),
+    main: { label: guest ? 'Verder spelen' : it && it.goal ? 'Volg de route' : 'Verder spelen', icon: 'afspelen', attrs: `data-ov-verder="${esc(!guest && it && it.goal ? it.key : '')}"` },
+  };
+}
+
+function lineHtml(world) {
+  if (!ui.list) return storyLineHtml(lineModel(world));
+  return '<div class="al-balk"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-verhaal-terug>' + icoon('terug') + '<span>Terug</span></button>' +
+    `<label class="m-inp al-zoek">${icoon('zoek')}<input type="search" data-osk="zoek" data-verhaal-zoek placeholder="Zoek een stap" aria-label="Zoek in de stappen" autocomplete="off" spellcheck="false" maxlength="40" value="${esc(ui.query)}"></label></div>`;
+}
+
+// search only hides rows: the list, the focus and the scroll stay
+function filterSteps(el) {
+  const q = ui.query.trim().toLowerCase();
+  for (const row of el.querySelectorAll('.td-list .m-li')) row.hidden = !!q && !row.textContent.toLowerCase().includes(q);
+}
+
 export function renderTodoStory(el, world) {
   ensureCss();
   refresh(world);
@@ -736,6 +784,19 @@ export function renderTodoStory(el, world) {
   }
   el.querySelector('.td-list').innerHTML = storyHtml();
   el.querySelector('.td-detail').innerHTML = detailHtml(world);
+  let top = el.querySelector('[data-line]');
+  if (!top && el.ownerDocument) {
+    top = el.ownerDocument.createElement('div');
+    top.setAttribute('data-line', '');
+    el.insertBefore(top, el.firstChild);
+    el.addEventListener('input', (e) => { if (e.target.dataset && 'verhaalZoek' in e.target.dataset) { ui.query = e.target.value; filterSteps(el); } });
+  }
+  if (top) {
+    el.classList.toggle('al-overzicht', !ui.list);
+    const html = lineHtml(world);
+    if (top._html !== html || !top.firstElementChild) { top._html = html; top.innerHTML = html; }
+    if (ui.list) filterSteps(el);
+  }
   animateChanges(el);
 }
 
@@ -779,6 +840,7 @@ export function todoEnter(world, key, api) {
 
 export function selectTodo(key) {
   ui.sel = key;
+  if (key) ui.list = true;
 }
 
 // Clicks in Overzicht and Te doen; api: { rerender(), showView(view), showOnMap(x, y) }.
@@ -815,6 +877,8 @@ export function todoClick(e, world, panel, api) {
     }
     return true;
   }
+  if (t.closest('[data-verhaal-alle]')) { ui.list = true; ui.query = ''; api.rerender(); return true; }
+  if (t.closest('[data-verhaal-terug]')) { ui.list = false; api.rerender(); return true; }
   const view = t.closest('[data-todo-view]');
   if (view) { api.showView(view.dataset.todoView); return true; }
   const kind = t.closest('[data-todo-kind]');

@@ -1,12 +1,15 @@
-// Verhaal > Dagboek (S7, #1479; koppelnotitie in docs/STORYRECAP.md punt 2): bovenaan "Tot nu toe" (buildRecap: waar staan we,
-// laatst gedaan, nu, wie is wie), daaronder het dagboek (diaryEntries): per gespeelde stap één alinea in de woorden van Tammo of
-// Tessa, de nieuwste eerst, zonder datum. Alles volgt uit de verhaalstand van deze speler; storyrecap.js houdt het spoilervrij
+// Verhaal > Dagboek (S7, #1479; koppelnotitie in docs/STORYRECAP.md punt 2): per gespeelde stap (diaryEntries) een tegel met beeld,
+// titel en hoofdstuk, de nieuwste eerst, zonder datum; de tekst in de woorden van Tammo of Tessa na kiezen. "Tot nu toe" (buildRecap:
+// waar staan we, laatst gedaan, nu, wie is wie) is een knop eronder. Alles volgt uit de verhaalstand van deze speler; storyrecap.js houdt het spoilervrij
 // (alleen wie je al ontmoet hebt, geen doelregel die een nog onbekend personage noemt).
 //
 // Samen spelen: elke speler ziet zijn eigen dagboek (de eigen gedane stappen uit getStorySteps, per speler #429). Niets wordt
 // verstuurd of bewaard: het dagboek wordt elke keer opnieuw afgeleid, dus het kan de voortgang nooit tegenspreken.
 import { buildRecap, diaryEntries } from './storyrecap.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { icoon } from './icons.js';
+import { partName } from './storyarc.js';
+import { storyPicture } from './storyline.js';
 
 // Pure: de invoer voor storyrecap uit de stappen van het verhaal (STEPS, met lead) en de stand van deze speler
 // (getStorySteps: done, skipped, current). Een overgeslagen stap telt als gedaan voor "waar staan we", niet voor het dagboek.
@@ -21,7 +24,11 @@ export function dagboekInvoer(steps, stand) {
   return { done, gespeeld, current: cur };
 }
 
-// Pure: de HTML van het tabblad. `data` = { steps, stand, dossiers, parts, why }.
+const TILES = 6; // the newest (two rows of three, nothing cut off); older ones come with one button
+const picture = (stepId) => storyPicture([...String(stepId)].reduce((n, c) => n + c.charCodeAt(0), 0));
+
+// Pure: the HTML of the tab (ADR 0096): tiles with a picture, the title and the chapter; the text of one entry only after choosing it
+// (bindDiary). `data` = { steps, stand, dossiers, parts, why }.
 export function dagboekHtml(data) {
   const { steps = [], stand = [], dossiers = [], parts = {}, why = {} } = data || {};
   const { done, gespeeld, current } = dagboekInvoer(steps, stand);
@@ -29,28 +36,38 @@ export function dagboekHtml(data) {
   try { recap = buildRecap({ steps, done, dossiers, parts, why, current: current || undefined }); } catch (e) { recap = null; }
   const items = diaryEntries({ steps, done: gespeeld }).reverse();
   const rows = recap ? recap.rows : [];
-  const tot = rows.length
-    ? `<section class="db-recap ds-zeef ds-z-kaart" aria-labelledby="db-recap-kop"><h2 class="db-kop" id="db-recap-kop">Tot nu toe</h2><dl class="db-rows">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>`
+  const soFar = rows.length
+    ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-db-recap>${icoon('verhaal')}<span>Tot nu toe</span></button>` +
+      `<template data-db-recap-tekst><h3>Tot nu toe</h3><dl class="db-rows">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></template>`
     : '';
-  const lijst = items.length
-    ? `<ol class="db-lijst" aria-label="Dagboek, nieuwste eerst">${items.map((e) => `<li class="db-item" tabindex="0"><span class="db-titel">${esc(e.titel)}</span>${e.door ? `<span class="db-door">${esc(e.door)}</span>` : ''}<p class="db-tekst">${esc(e.tekst)}</p></li>`).join('')}</ol>`
-    : '<p class="db-leeg mut">Nog niets in het dagboek. Na je eerste verhaalstap schrijven Tammo en Tessa hier op wat er gebeurde.</p>';
-  return `<div class="db-wrap">${tot}<section class="db-boek" aria-labelledby="db-boek-kop"><h2 class="db-kop" id="db-boek-kop">Dagboek</h2>${lijst}</section></div>`;
+  const older = items.length > TILES ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-db-older>${icoon('tijd')}<span>Ouder</span></button>` : '';
+  const list = items.length
+    ? `<ol class="db-lijst" aria-label="Dagboek, nieuwste eerst">${items.map((e, i) => `<li${i >= TILES ? ' hidden' : ''}><button type="button" class="db-item" data-db="${esc(e.stepId)}">` +
+      `<img src="${picture(e.stepId)}" alt="" loading="lazy" decoding="async"><span class="db-titel">${esc(e.titel)}</span><span class="db-door">${esc(partName(e.part))}</span>` +
+      `<template><h3>${esc(e.titel)}</h3>${e.door ? `<p class="db-wie">${esc(e.door)}</p>` : ''}<p>${esc(e.tekst)}</p></template></button></li>`).join('')}</ol>`
+    : `<div class="ds-z-leeg db-leeg"><span class="ds-z-leeg__beeld">${icoon('verhaal')}</span><p class="ds-z-leeg__kop">Nog niets in het dagboek</p>` +
+      '<button type="button" class="ds-z-knop" data-goto-sub="verhaal:opdrachten">Naar het verhaal</button></div>';
+  return `<div class="db-wrap"><div class="db-boek">${list}<div class="al-voet">${soFar}${older}</div></div><aside class="db-lees" aria-live="polite" hidden></aside></div>`;
 }
 
-export const DAGBOEK_CSS = `
-#pause-menu .db-wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--ds-s-6); padding-top: 16px; min-height: 0; height: 100%; }
-#pause-menu .db-recap { align-self: start; }
-#pause-menu .db-kop { margin: 0 0 var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); color: var(--ds-c-ink-inkt); }
-#pause-menu .db-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--ds-s-2) var(--ds-s-4); margin: 0; }
-#pause-menu .db-rows dt { font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-bord); }
-#pause-menu .db-rows dd { margin: 0; color: var(--ds-zeef-tx); }
-#pause-menu .db-boek { min-height: 0; overflow-y: auto; padding-right: var(--ds-s-3); }
-#pause-menu .db-lijst { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--ds-s-4); }
-#pause-menu .db-item { padding: var(--ds-s-3) var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); }
-#pause-menu .db-item:focus-visible, html.pad-active #pause-menu .db-item:focus { outline: 3px solid var(--ds-c-ink-bord); outline-offset: 2px; }
-#pause-menu .db-titel { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-#pause-menu .db-door { margin-left: var(--ds-s-3); font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
-#pause-menu .db-tekst { margin: var(--ds-s-1) 0 0; max-width: 64ch; }
-@media (max-width: 1100px) { #pause-menu .db-wrap { grid-template-columns: minmax(0, 1fr); height: auto; } #pause-menu .db-boek { overflow: visible; } }
-`;
+/** Choosing a tile shows its text on the right; only that part changes. */
+export function bindDiary(host) {
+  if (!host || host.dataset.diaryBound) return;
+  host.dataset.diaryBound = '1';
+  host.addEventListener('click', (e) => {
+    const t = e.target.closest && e.target.closest('[data-db], [data-db-recap], [data-db-older]');
+    if (!t) return;
+    if (t.matches('[data-db-older]')) {
+      for (const li of host.querySelectorAll('.db-lijst > li[hidden]')) li.hidden = false;
+      const next = host.querySelectorAll('[data-db]')[TILES];
+      if (next) next.focus();
+      t.remove();
+      return;
+    }
+    const side = host.querySelector('.db-lees');
+    const source = t.matches('[data-db-recap]') ? host.querySelector('[data-db-recap-tekst]') : t.querySelector('template');
+    for (const b of host.querySelectorAll('[data-db]')) b.setAttribute('aria-pressed', String(b === t));
+    side.replaceChildren(source.content.cloneNode(true));
+    side.hidden = false;
+  });
+}

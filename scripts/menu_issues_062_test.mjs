@@ -146,15 +146,13 @@ const html = leesHtml();
   ok(/#pause-menu \.pa-hero/.test(css) && /#pause-menu \.pa-rowbar/.test(css), '#909: de nieuwe onderdelen hebben hun eigen stijl');
 }
 
-// --- #910: de lege staat van Foto's -------------------------------------------------------
+// --- #910: de lege staat van Foto's (ADR 0096: één grote gele tegel met de toetsen) ------
 {
-  const fu = lees('fotomodusui.js');
-  ok(/function leegStateHtml/.test(fu) && /foto-leegstaat/.test(fu), '#910: Foto’s heeft een eigen lege staat');
-  ok(/Nog geen foto/.test(fu), '#910: die zegt wat er nog niet is');
+  const fu = lees('fotomodusui.js'), css = lees('ds-album.css');
+  ok(/foto-blad--leeg/.test(fu) && /\.foto-blad--leeg/.test(css), '#910: Foto’s heeft een eigen lege staat');
   ok(/foto-tips/.test(fu) && /foto-tip/.test(fu), '#910: de drie toetsen staan er meteen bij');
-  ok(/data-foto-start/.test(fu), '#910: er is één duidelijke actie om te beginnen');
-  ok(/\(leeg \? '' : `<button type="button" class="m-disc"/.test(fu) || /leeg \? '' :/.test(fu), '#910: het kale "Meer opties"-blok staat niet meer bij een lege galerij');
-  ok(/#pause-menu \.foto-leegstaat \{/.test(fu), '#910/#980: de lege staat heeft een eigen, uitnodigende stijl (ds-z-leeg, in fotomodusui.js)');
+  ok((fu.match(/data-foto-start>/g) || []).length === 1, '#910: er is één duidelijke actie om te beginnen');
+  ok(!/m-disc|Meer opties/.test(fu.slice(fu.indexOf('export function renderFotoPanel'))), '#910: geen "Meer opties"-blok bij een lege galerij');
 }
 
 // --- #911: de rail vertelt waar je bent ---------------------------------------------------

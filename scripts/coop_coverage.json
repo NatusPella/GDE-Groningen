@@ -2956,6 +2956,14 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "recentplay",
+   "reden": "Wat deze speler het laatst speelde, voor het blad Nu: uit de eigen voortgang, per apparaat bewaard; er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "areasoverview",
+   "reden": "Het blad Album > Buurten: tekent de eigen gebieden van deze speler; er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
    "glob": "webfullscreen",
    "reden": "#1610: volledig scherm in de browser: alleen het eigen venster van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
   },
@@ -4632,6 +4640,10 @@
   "hogePlekken": {
    "scope": "speler",
    "reden": "Welke hoge plekken deze speler al vond (#1641)."
+  },
+  "recent": {
+   "scope": "apparaat",
+   "reden": "Volgorde van wat hier het laatst gespeeld is (Nu); geen spelstaat."
   },
   "laatstGespeeld": {
    "scope": "apparaat",

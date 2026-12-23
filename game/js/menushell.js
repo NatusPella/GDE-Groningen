@@ -2,6 +2,7 @@
 // the top right. Markup and syncing only; which part lives where is menutabs.js. Writes to the DOM only when something changed.
 import { TABS, PARTS, ALBUM } from './menutabs.js';
 import { blocks } from './dsvisual.js';
+import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { euro } from './geldtekst.js';
 
@@ -48,8 +49,9 @@ export function syncStand(root, icon, { health = 100, money = 0, clock = '', run
     (clock ? `<span class="pm-stand__deel">${icon('tijd')}<b class="pm-q-tijd">${esc(clock)}</b></span>` : '') + (runs ? `<span class="pm-q-loopt">${esc(runs)}</span>` : ''));
 }
 
+const ALBUM_SIGNS = { prestaties: 'prestaties', veroverd: 'veroverd', verhaal: 'verhaal', fotos: 'fotos' };
 export function albumHtml() {
-  return `<div class="pm-album ds-z-segment" role="radiogroup" aria-label="Album" hidden>${ALBUM.map(([sec, label, sub]) => `<button type="button" role="radio" data-album="${sec}"${sub ? ` data-album-sub="${sub}"` : ''} aria-checked="false">${esc(label)}</button>`).join('')}</div>`;
+  return `<div class="pm-album ds-z-keuzes" role="radiogroup" aria-label="Album" hidden>${ALBUM.map(([sec, label, sub]) => `<button type="button" class="ds-z-keuze" role="radio" data-album="${sec}"${sub ? ` data-album-sub="${sub}"` : ''} aria-checked="false">${icoon(ALBUM_SIGNS[sec])}<span>${esc(label)}</span></button>`).join('')}</div>`;
 }
 
 export function syncAlbum(root, part, section, sub) {
