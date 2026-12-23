@@ -1089,3 +1089,14 @@ body.plane-flying #hud .hud-obj-dots { display: none; }
 body.hud-in-vehicle #hud .hud-obj-keys, body.hud-in-vehicle #hud .hud-ctx { bottom: calc(var(--hud-edge) + 225px); } /* boven de ronde snelheidsmeter */
 body.plane-flying #hud .hud-obj-keys { bottom: calc(var(--hud-edge) + 305px); }
 body.hud-keyhint-on #hud .hud-ctx, body.radio-hint-on #hud .hud-ctx { opacity: 0; visibility: hidden; }
+
+/* voertuigkaart, racepaneel en de regelwidget in de doelbalk: dezelfde compacte vorm (ADR 0096) */
+#hud .hud-vehname { gap: var(--ds-s-3); }
+#hud .hud-vehname small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#hud .hud-vehname b { font-size: var(--ds-t-kaart-titel); letter-spacing: 0; line-height: 1.1; }
+#hud .hud-vehname .vn-ic { flex-basis: 24px; width: 24px; height: 24px; }
+#hud .hud-race .hr-pos b { font-size: var(--ds-t-subkop); }
+#hud .hud-race .hr-pos span { font-size: var(--ds-t-kaart-hulp); }
+#hud .hud-race .hr-row b { font-size: var(--ds-t-kaart-body); }
+#hud .hud-race .hr-row span { font-size: var(--ds-t-kaart-hulp); letter-spacing: 0; }
+#hud .hud-obj-regel .rw { padding: 0; border: 0; box-shadow: none; } /* geen plaatje in het plaatje van de doelbalk */
