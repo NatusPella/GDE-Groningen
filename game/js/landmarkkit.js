@@ -575,7 +575,7 @@ function tower(B, p, lod) {
     // a timber lookout: four legs, braces, a roofed platform
     const s = 2.2;
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(dx * s, h / 2, dz * s, 0.3, h, 0.3, 0x6a5a44);
-    if (lod !== LOD_SKY) for (let y = 3; y < h - 1; y += 3.2) B.box(0, y, 0, s * 2 + 0.3, 0.18, s * 2 + 0.3, 0x5a4a38);
+    if (lod !== LOD_SKY) for (let y = 3; y < h - 1; y += 3.2) B.box(0, y, 0, s * 2 + 0.38, 0.18, s * 2 + 0.38, 0x5a4a38); // de regels steken 4 cm voor de palen (#917)
     B.box(0, h, 0, s * 2 + 1, 0.3, s * 2 + 1, 0x5a4a38);
     B.geo(new THREE.ConeGeometry(s * 1.9, 2.4, 4, 1, true).rotateY(Math.PI / 4), composeMatrix(0, h + 3, 0), ROOF.slate);
     p.top = h + 4.2;

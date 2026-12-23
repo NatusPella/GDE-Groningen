@@ -242,12 +242,15 @@ function churchDetail(B, p, lod) {
   // lopen er twee halve delen door elkaar en knippert het (#917). Bij een plattegrond uit rechthoeken telt het hele schip.
   const [w0, ws] = p.rects ? [f.x0, f.L] : [nx0, span0];
   const bays = Math.max(2, Math.floor((ws - 1.5) / 3.6));
+  // bij een plattegrond uit rechthoeken staat er soms een dwarsbeuk of aanbouw tegen het schip: daar geen steunbeer, liseen of omlijsting,
+  // die lag in dezelfde diepte als de muur van de aanbouw en knipperde (#917)
+  const vrij = (x, s, half) => !(p.rects || []).some((r) => r.role !== 'nave' && x + half > r.x0 - 0.02 && x - half < r.x1 + 0.02 && (s > 0 ? r.z1 > hw + 0.05 : r.z0 < -hw - 0.05));
   if (type === 'romaans') {
     // lesenes (pilaster strips) between the bays, a round-arch frieze under the eaves, a stone base course, a cross on the west gable
     for (const s of [-1, 1]) {
       for (let i = 0; i <= bays; i++) {
         const x = w0 + (ws * i) / bays;
-        B.box(x, eave / 2, s * (hw + 0.1), 0.42, eave, 0.2, shade(wall, 1.12));
+        if (vrij(x, s, 0.21)) B.box(x, eave / 2, s * (hw + 0.1), 0.42, eave, 0.2, shade(wall, 1.12));
       }
       for (let i = 0; i < bays * 3; i++) {
         const x = nx0 + (span0 * (i + 0.5)) / (bays * 3);
@@ -263,13 +266,14 @@ function churchDetail(B, p, lod) {
     for (const s of [-1, 1]) {
       for (let i = 0; i <= bays; i++) {
         const x = w0 + (ws * i) / bays;
+        if (!vrij(x, s, 0.42)) continue;
         B.box(x, eave * 0.42, s * (hw + 0.4), 0.76, eave * 0.84, 0.8, shade(wall, 1.05));
         B.box(x, eave * 0.84 + 0.3, s * (hw + 0.3), 0.55, 0.6, 0.55, shade(wall, 1.1));
         cone(B, 0.42, 1.4, 4, x, eave * 0.84 + 1.3, s * (hw + 0.3), shade(wall, 0.85), G_BODY, false);
       }
       for (let i = 0; i < bays; i++) {
         const x = w0 + (ws * (i + 0.5)) / bays; // een waterlijst boven het raam van de kit
-        B.box(x, eave * 0.9, s * (hw + 0.1), 1.45, 0.1, 0.1, STONE);
+        if (vrij(x, s, 0.73)) B.box(x, eave * 0.9, s * (hw + 0.1), 1.45, 0.1, 0.1, STONE);
       }
     }
     B.box((nx0 + nx1) / 2, ridge + 0.1, 0, span0, 0.2, 0.3, 0x2a2d30);
@@ -277,17 +281,20 @@ function churchDetail(B, p, lod) {
   } else if (type === 'saalkerk' && p.windows !== 'slot') {
     // a pedimented portico on the west gable, a ridge turret with a cap and cross, white window surrounds
     const px = nx0 - 0.1;
-    for (const s of [-1, 1]) for (const k of [0.45, 1.0]) B.box(px - 0.5, eave * 0.45, s * hw * k * 0.65, 0.5, eave * 0.9, 0.5, WHITE);
-    B.box(px - 0.5, eave * 0.9 + 0.2, 0, 0.8, 0.4, hw * 1.5, WHITE);
-    B.triOut([px - 0.9, eave * 0.9 + 0.4, hw * 0.75], [px - 0.9, eave * 0.9 + 0.4, -hw * 0.75], [px - 0.9, eave * 0.9 + hw * 0.5, 0], [-1, 0, 0], WHITE);
+    // alleen voor een vrije westgevel: met een toren of aanbouw ervoor stak de portiek in dezelfde diepte door de muur heen (#917)
+    if (!f.tw && !(p.rects || []).some((r) => r.role !== 'nave' && r.x0 < nx0 - 0.05)) {
+      for (const s of [-1, 1]) for (const k of [0.45, 1.0]) B.box(px - 0.5, eave * 0.45, s * hw * k * 0.65, 0.5, eave * 0.9, 0.5, WHITE);
+      B.box(px - 0.5, eave * 0.9 + 0.2, 0, 0.8, 0.4, hw * 1.5 + 0.04, WHITE);
+      B.triOut([px - 0.9, eave * 0.9 + 0.4, hw * 0.75], [px - 0.9, eave * 0.9 + 0.4, -hw * 0.75], [px - 0.9, eave * 0.9 + hw * 0.5, 0], [-1, 0, 0], WHITE);
+    }
     const tx = (nx0 + nx1) / 2;
-    B.box(tx, ridge + 1.0, 0, 1.6, 2, 1.6, WHITE);
+    B.box(tx, ridge + 0.9, 0, 1.6, 2.2, 1.6, WHITE); // de voet steekt in de kap: de onderkant lag gelijk met de nokpannen (#917)
     cone(B, 1.5, 2.4, 8, tx, ridge + 3.2, 0, 0x2a2d30, G_BODY, false);
     B.box(tx, ridge + 5.0, 0, 0.1, 1.2, 0.1, 0xc9a227);
     B.box(tx, ridge + 5.1, 0, 0.1, 0.1, 0.5, 0xc9a227);
     for (const s of [-1, 1]) for (let i = 0; i < bays; i++) {
       const x = w0 + (ws * (i + 0.5)) / bays; // witte omlijsting achter het glas van de kit
-      B.box(x, eave * 0.55, s * (hw + 0.02), 1.7, eave * 0.62, 0.05, WHITE);
+      if (vrij(x, s, 0.85)) B.box(x, eave * 0.55, s * (hw + 0.02), 1.7, eave * 0.62, 0.05, WHITE);
     }
   }
   // common to every type: a stepped, arched south portal with a lit lamp, two downspouts, ridge tiles, graves on the churchyard
@@ -299,7 +306,8 @@ function churchDetail(B, p, lod) {
   for (let k = 0; k < 3; k++) B.box(doorX, 0.08 + k * 0.14, hw + 0.45 + (2 - k) * 0.22, 1.9 - k * 0.1, 0.16, 0.5, 0x8a8478);
   B.box(doorX + 1.1, 2.9, hw + 0.2, 0.18, 0.18, 0.18, 0xf2ead4, G_GLOW);
   for (const s2 of [-1, 1]) for (const px of [nx0 + 0.9, nx1 - 0.9]) cyl(B, 0.07, 0.07, eave - 0.3, 5, px, (eave - 0.3) / 2 + 0.15, s2 * (hw + 0.3), 0x4a4e52);
-  if (type !== 'gotisch') for (let i2 = 0; i2 < Math.floor(span0 / 1.2); i2++) B.box(nx0 + 0.6 + i2 * 1.2, ridge + 0.07, 0, 0.9, 0.14, 0.34, shade(0x8f3f2c, 0.85));
+  const torentje = type === 'saalkerk' && p.windows !== 'slot'; // geen nokpannen door het dakruitertje heen
+  if (type !== 'gotisch') for (let i2 = 0; i2 < Math.floor(span0 / 1.2); i2++) if (!torentje || Math.abs(nx0 + 0.6 + i2 * 1.2 - (nx0 + nx1) / 2) > 1.25) B.box(nx0 + 0.6 + i2 * 1.2, ridge + 0.07, 0, 0.9, 0.14, 0.34, shade(0x8f3f2c, 0.85));
   if (p.wierde) {
     const gr = Math.max(p.len, p.wid) * 0.62 + 3;
     for (let i2 = 0; i2 < 18; i2++) {
@@ -553,7 +561,7 @@ function industryDetail(B, p, lod) {
     if (lod === LOD_FULL) {
       for (const s of [-1, 1]) { cyl(B, 3.6, 3.6, 4, 8, L * 0.3, 106, s * W * 0.22, 0xb02a24); cyl(B, 3.55, 3.55, 4, 8, L * 0.3, 92, s * W * 0.22, 0xb02a24); B.box(L * 0.3, 112, s * W * 0.22, 0.2, 0.2, 0.2, 0xf2d24a, G_GLOW); }
       for (let i = 0; i < 12; i++) { B.box(-L * 0.18 - L * 0.1 + i * 2.4 * 0, 3 + i * (bh - 6) / 12, W * 0.4 + 0.1, L * 0.22, 0.4, 0.2, 0x7a7e80); }
-      for (let i = 0; i < 8; i++) B.box(-L * 0.05 + i * 6, 6.25, W * 0.52, 0.8, 12.5, 0.8, 0x8c8a82); // the posts under the pipe racks
+      for (let i = 0; i < 8; i++) B.box(-L * 0.05 + i * 6, 6.2, W * 0.52, 0.8, 12.4, 0.8, 0x8c8a82); // the posts under the pipe racks
       B.box(0, 8, W * 0.52, L * 0.8, 1.0, 1.0, 0x7a6a40); B.box(0, 12, W * 0.52, L * 0.8, 1.0, 1.0, 0x7a6a40); // pipe racks
       B.box(L * 0.1, 29, 0, L * 0.3, 0.8, W * 0.74, 0x6a6e70);
       for (let i = 0; i < 6; i++) B.box(-L * 0.18 + (i - 2.5) * 3.2, bh * 0.55, W * 0.4 + 0.05, 1.2, 4.6, 0.1, 0x1c2228, G_GLASS); // on the boiler house only

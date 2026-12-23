@@ -61,6 +61,18 @@ function nearLine(P, x, y, r) {
   return false;
 }
 
+// (#917) luifels in één lijst waarvan de omtrekken (als vak) over elkaar liggen krijgen elk een eigen trede: de voorkeur uit het
+// volgnummer en de plek, en anders de eerstvolgende vrije. Zonder dit viel een op de acht overlappende paren in hetzelfde vlak.
+function vrijeTrede(genomen, pts, voorkeur) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const vak = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const bezet = new Set(genomen.filter((g) => g.vak[0] < vak[2] && g.vak[2] > vak[0] && g.vak[1] < vak[3] && g.vak[3] > vak[1]).map((g) => g.stap));
+  let stap = voorkeur;
+  for (let i = 0; i < 8 && bezet.has(stap); i++) stap = (stap + 1) % 8;
+  genomen.push({ vak, stap });
+  return stap;
+}
+
 // The level a canopy stands on: platform roofs over a track on an embankment or a viaduct (Groningen Noord: the rails run 5.6 m
 // up) sit on the track's level, not on the street under it, where they hung at the height of a first floor (#323). A roof by
 // the street gets 0. The rail's z at the nearest point within RAIL_REACH of the footprint's vertices and middle.
@@ -123,7 +135,7 @@ function canopyGroup(map, list, props) {
   const posts = [], gridPosts = [];
   const solid = (kind, ...args) => { const p = addStaticCollider(kind, ...args); if (props) props.push(p); return p; };
   let k = -1;
-  const gezien = new Set();
+  const gezien = new Set(), genomen = [];
   for (const c of list) {
     k++;
     if (isPaddepoelRoof(c)) { group.add(buildPaddepoelRoof(map)); continue; }
@@ -134,7 +146,7 @@ function canopyGroup(map, list, props) {
     if (!c.custom && gezien.has(sleutel)) continue;
     gezien.add(sleutel);
     // de verschuiving hangt aan het volgnummer én aan de plek: een tegel telt zijn luifels zelf vanaf 0, dus overlappende luifels in buurtegels kregen dezelfde hoogte
-    const stap = (k + (Math.abs(Math.round(pts[0][0] / 3) * 7 + Math.round(pts[0][1] / 3) * 13)) % 8) % 8;
+    const stap = vrijeTrede(genomen, pts, (k + (Math.abs(Math.round(pts[0][0] / 3) * 7 + Math.round(pts[0][1] / 3) * 13)) % 8) % 8);
     // a canopy with its own model (thuis3d.js: the petrol station) brings its own columns
     if (c.custom) {
       const own = c.custom(map);
@@ -160,7 +172,7 @@ function canopyGroup(map, list, props) {
     if (overPerron(map, pts)) {
       const under = new THREE.ShapeGeometry(shape);
       under.rotateX(Math.PI / 2);
-      under.translate(0, base + CANOPY_Y - 0.03 + stap * CANOPY_STAGGER, 0);
+      under.translate(0, base + CANOPY_Y - 0.035 + stap * CANOPY_STAGGER, 0);
       const underMesh = new THREE.Mesh(under, perronUnderMat);
       underMesh.name = 'perronkap-onder';
       underMesh.receiveShadow = false;
