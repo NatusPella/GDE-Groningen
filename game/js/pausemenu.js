@@ -69,7 +69,7 @@ import { deliverOwnedVehicle, locateOwnedVehicle, getGarageList, verkoopVoertuig
 import { isShopOpen, closeShopMenu } from './shopui.js';
 import { benchmarkViaReload } from './trailerstate.js';
 import { focusNiveau, escapeActie, terugLabel } from './menuniveau.js';
-import { markStay, readThumb } from './saveslots.js';
+import { markStay, readThumb, listSlots, formatPlaytime } from './saveslots.js';
 import { dsButtonKey } from './dsbutton.js';
 import { prepareBenchmarkReload, BENCH_RELOAD_FAIL_TEXT, BENCH_SAVE_FIRST_TEXT, BENCH_COOP_TEXT } from './benchmarkreturn.js'; // de benchmark laat je save en voortgang met rust
 import { radioIsOn, setRadio, channelList, selectChannel, stepChannel, onChannelManifest } from './radio.js';
@@ -1010,15 +1010,27 @@ function saveFactsInner() {
   const pigeon = !!(world && world.pigeonMode);
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
-    '<span class="sp-hulp">Nu opslaan maakt een eigen savegame. Het spel bewaart ook vanzelf; de laatste drie automatische savegames staan bij Savegames.</span>' +
-    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
+    '<span class="sp-hulp">Het spel bewaart ook vanzelf.</span>' +
+    `<div class="sp-actie">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}</div></div>`;
 }
 function saveFactsHtml() {
   return '';
 }
+// De plekken als tegels: beeld, speeltijd en plaats. Kiezen opent Opgeslagen spellen (daar laad je).
+function slotTilesHtml() {
+  const rijen = listSlots().filter((x) => x.summary);
+  if (rijen.length < 2) return '';
+  return '<h3 class="ds-z-tussenkop">Jouw spellen</h3><div class="pm-slots__rij">' + rijen.map((x) => {
+    const thumb = readThumb(null, x.n);
+    const meta = [formatPlaytime(x.summary.playSeconds), x.summary.plek].filter(Boolean).join(' · ');
+    return `<button type="button" class="pm-slot" data-action="slot-spel"><span class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></span><b>${esc(x.name)}</b><small>${esc(meta)}</small></button>`;
+  }).join('') + '</div>';
+}
 function syncSaveFacts() {
   const box = root && root.querySelector('[data-save-now]');
   if (box) box.innerHTML = saveFactsInner();
+  const rij = root && root.querySelector('[data-save-slots]');
+  if (rij) { const html = slotTilesHtml(); if (rij.innerHTML !== html) rij.innerHTML = html; }
   // #1281: "Missie stoppen" staat alleen in de lijst als er een missie is om te stoppen
   const stopRij = root && root.querySelector('[data-stop-rij]');
   if (stopRij) stopRij.hidden = !stopInfo();
@@ -1036,20 +1048,21 @@ function spelHtml() {
     <div data-of="spel" data-sub="uitnodigen" class="pm-spelers pm-samen-spelers" hidden></div>
     <div data-of="spel" data-sub="sessie" class="pm-spelers pm-samen-spelers" hidden></div>
     <div data-of="spel" data-sub="acties" class="sp-opslaan ds-zeef" hidden>
-      <div class="sp-body" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px">
+      <div class="sp-body pm-opslaan">
         <div class="sp-kol">
           <section class="ds-z-kaart sp-spel" data-save-now aria-label="Dit spel"></section>
           <p class="pm-status sp-hulp" data-game-status role="status"></p>
-          <section><h3 class="ds-z-tussenkop">Het spel verlaten</h3>
-            <div class="sp-stop"><b>Naar het hoofdmenu</b><span>Je spel wordt eerst opgeslagen. Daarna kies je een ander spel of Samen spelen.</span><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="menu" title="Opslaan en naar het hoofdmenu">Naar het menu</button></div>
-            ${DESKTOP ? `<div class="sp-stop"><b>Afsluiten</b><span>Slaat je spel op en sluit het spel.</span><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="exit" title="Opslaan en het spel sluiten">Afsluiten</button></div>` : ''}
-          </section>
         </div>
         <div class="sp-kol">
-          <section><h3 class="ds-z-tussenkop">Opnieuw beginnen</h3>
-            <div class="sp-stop"><b>Nieuw spel</b><span data-nieuw-tekst>Begint op een nieuwe plek. Je huidige spel blijft staan.</span><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="nieuw-vraag">Nieuw spel…</button></div>
-            <div class="sp-stop sp-stop--gevaar"><b>Laatste opslag terugzetten</b><span data-terug-tekst>Zet je spel terug naar je laatste opslag. Wat je daarna deed, gaat verloren.</span><button type="button" class="ds-z-knop ds-z-knop--gevaar sp-kleinknop" data-action="terugzetten-vraag">Terugzetten…</button></div>
-          </section>
+          <div class="pm-doe">
+            <div class="pm-doe__tegel">${icoon('lagen', { cls: 'pm-doe__ic' })}<button type="button" data-action="saves-lijst">Savegames</button><small>Van dit spel</small></div>
+            <div class="pm-doe__tegel">${icoon('spel', { cls: 'pm-doe__ic' })}<button type="button" data-action="saves">Opgeslagen spellen</button><small>Laden en kiezen</small></div>
+            <div class="pm-doe__tegel">${icoon('plus', { cls: 'pm-doe__ic' })}<button type="button" data-action="nieuw-vraag">Nieuw spel…</button><small data-nieuw-tekst>Dit spel blijft staan</small></div>
+            <div class="pm-doe__tegel pm-doe--gevaar">${icoon('terug', { cls: 'pm-doe__ic' })}<button type="button" data-action="terugzetten-vraag">Terugzetten…</button><small data-terug-tekst>Wat je daarna deed, gaat verloren</small></div>
+            <div class="pm-doe__tegel">${icoon('thuis', { cls: 'pm-doe__ic' })}<button type="button" data-action="menu" title="Opslaan en naar het hoofdmenu">Naar het menu</button><small>Slaat eerst op</small></div>
+            ${DESKTOP ? `<div class="pm-doe__tegel">${icoon('uitgang', { cls: 'pm-doe__ic' })}<button type="button" data-action="exit" title="Opslaan en het spel sluiten">Afsluiten</button><small>Slaat eerst op</small></div>` : ''}
+            <button type="button" data-action="restart" hidden tabindex="-1">Opnieuw beginnen</button>
+          </div>
           <div class="pm-confirm" data-coop-load-confirm hidden>
             <p data-coop-load-text></p>
             <div class="m-acts"><button type="button" class="m-bp" data-action="coop-load-go">Ja, sessie beëindigen en laden</button><button type="button" class="m-bg" data-action="coop-load-voorstel" data-coop-load-voorstel hidden>Stel voor aan iedereen</button><button type="button" class="m-bt" data-action="coop-load-cancel">Annuleren</button></div>
@@ -1062,10 +1075,10 @@ function spelHtml() {
       </div>
       <!-- de oude herstartvraag blijft (verborgen) in de DOM: de Samen spelen-routes en Escape verwijzen ernaar; de zichtbare weg is nieuw-vraag en terugzetten-vraag -->
       <div>
-        <button type="button" data-action="restart" hidden tabindex="-1">Opnieuw beginnen</button>
         <div class="pm-confirm" data-restart-confirm hidden><button type="button" data-action="load">Laatste spel laden</button><button type="button" data-action="new">Nieuw spel (nieuwe plek)</button><button type="button" data-action="cancel">Annuleren</button></div>
         <div data-stop-rij hidden></div>
       </div>
+      <section class="pm-slots" data-save-slots aria-label="Jouw spellen"></section>
     </div>`;
 }
 // 29-11: Downloaden onder Over, alleen in de webbouw (downloadlink.js): opent de downloadpagina in een nieuw tabblad. In de app en op Android bestaat het blok niet.
@@ -2576,7 +2589,7 @@ function runAction(a) {
     // 11-12: de saves van dit spel: een nieuwe save met een naam, de drie automatische, de snelle en de eigen saves laden
     if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om savegames te gebruiken.'); return; }
     openSaveSlots({ mode: 'game', world, lijstVan: currentSlot(), naamFocus: true, onLoad: () => setOpen(false), onClose: () => { syncSaveButtons(); const b = root.querySelector('[data-panel="spel"] [data-action="saves-lijst"]'); if (b) b.focus(); } });
-  } else if (a === 'saves') {
+  } else if (a === 'saves' || a === 'slot-spel') {
     if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om savegames te gebruiken.'); return; }
     openSaveSlots({ mode: 'game', world, onLoad: () => setOpen(false), onClose: () => { syncSaveButtons(); const b = root.querySelector('[data-panel="spel"] [data-action="saves"]'); if (b) b.focus(); } });
   } else if (a === 'terugzetten-vraag') {
