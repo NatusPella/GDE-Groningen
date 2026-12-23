@@ -1,7 +1,9 @@
 // What the player is doing now (shift, ride, match or game), for the small pause sheet and the Nu tab (ADR 0096).
-// Pure: the stop functions come in through deps, so this adds no rules and no imports. Only things that have an existing
+// Pure: the stop functions come in through deps, so this adds no rules (only the player helper is imported). Only things that have an existing
 // stop function are listed. Co-op: per player; a guest stops only his own job (sideJobActions.stop).
-// Tested in scripts/menusession_test.mjs.
+// Tested in scripts/menutabs_test.mjs.
+
+import { hoofdspeler } from './players.js';
 
 export const TRAIN_EXIT_SPEED = 2; // m/s, the same limit as stepping out with E (traindrive.js EXIT_MAX_SPEED)
 
@@ -17,7 +19,8 @@ const GAMES = {
  */
 export function activeSession(world, deps = {}) {
   if (!world) return null;
-  const riding = !!(world.player && world.player.inVehicle) || !!(deps.vehicle && deps.vehicle(world));
+  const me = hoofdspeler(world);
+  const riding = !!(me && me.inVehicle) || !!(deps.vehicle && deps.vehicle(world));
   const jobs = world.sideJobActions;
   if (jobs && jobs.active()) {
     return {

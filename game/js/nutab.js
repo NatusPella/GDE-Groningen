@@ -1,6 +1,6 @@
 // The Nu tab (ADR 0096): a large picture of what you are doing, one yellow button, what you did last and four small tiles.
 // The buttons carry the attributes the menu already handles (data-action, data-goto, data-ov-verder, data-todo-view,
-// data-ov-recap), so no new rules: pausemenu.js handles the clicks. nuModel is pure and tested in scripts/nutab_test.mjs.
+// data-ov-recap), so no new rules: pausemenu.js handles the clicks. nuModel is pure and tested in scripts/menutabs_test.mjs.
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
