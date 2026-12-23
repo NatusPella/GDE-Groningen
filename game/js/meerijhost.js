@@ -5,7 +5,7 @@ import { kanUitstappen } from './coopgast.js';
 import { coopVanModel } from './vehicleregister.js';
 import { distToVehicleBody } from './vehicle/enter.js';
 
-export const INSTAP_M = 3; // m van de romp: dezelfde zone als voor een gast (coopnet.js MEERIJ_VOORRANG)
+const INSTAP_M = 3; // m van de romp: dezelfde zone als voor een gast (coopnet.js MEERIJ_VOORRANG)
 const VERPLAATST_M = 1;    // iets anders zette hem ergens neer (snelreizen, opstaan, een missie): dan zit hij niet meer in de auto
 
 // Plekken voor extra spelers (naast Tessa) in een voertuig. De waarden komen uit vehicleregister.js (coopVanModel): de bus heeft er
@@ -21,7 +21,7 @@ export function figuurPlekken(v) {
 const meerijders = (world, v) => Object.values(world.coopFigures || {}).filter((f) => f && f.inVeh === v && !f.coopBestuurt);
 
 // Het dichtstbijzijnde voertuig van een rijdende gast met een vrije plek, naast de speler op zijn hoogte (of null).
-export function meerijKandidaat(world, p) {
+function meerijKandidaat(world, p) {
   let best = null, bestD = INSTAP_M;
   for (const r of Object.values(world.coopRijders || {})) {
     const v = r && r.v;
@@ -53,7 +53,7 @@ export function meerijStap(world, p) {
 }
 
 // Uit de auto, naast de romp aan de kant van de stoel; staat daar een muur of water (vrij = false), dan de andere kant, anders bij de auto zelf.
-export function meerijUit(world, p) {
+function meerijUit(world, p) {
   const v = p.inVeh;
   p.inVeh = null; p.stoel = undefined; p.meeX = p.meeY = undefined;
   if (!v) return;
