@@ -1858,6 +1858,14 @@ function goBack() {
     return;
   }
   const confirmEl = root.querySelector('[data-restart-confirm]');
+  // de keuze bij Zit vast (Nu) gaat eerst dicht
+  const vast = root.querySelector('[data-vast-box]');
+  if (vast && !vast.hidden && activePanel().contains(vast)) {
+    vast.hidden = true;
+    const tegel = root.querySelector('[data-action="vast-open"]');
+    if (tegel) { tegel.setAttribute('aria-expanded', 'false'); tegel.focus(); }
+    return;
+  }
   // #492: een lopende co-op vraag (laden of nieuw spel) gaat eerst weg met Escape.
   const coopLoad = root.querySelector('[data-coop-load-confirm]');
   if (coopLoad && !coopLoad.hidden) {
@@ -2724,6 +2732,13 @@ function runAction(a) {
     else status(herstartBlokkade(world) || 'Even wachten, dan kan het opnieuw.');
   } else if (a === 'mission-stop-go') {
     if (world.safetyActions && world.safetyActions.cancelMission()) setOpen(false);
+  } else if (a === 'vast-open' || a === 'vast-dicht') {
+    const box = root.querySelector('[data-vast-box]'), tegel = root.querySelector('[data-action="vast-open"]');
+    if (!box) return;
+    box.hidden = a === 'vast-dicht';
+    if (tegel) tegel.setAttribute('aria-expanded', String(!box.hidden));
+    const doel = box.hidden ? tegel : box.querySelector('button');
+    if (doel) doel.focus({ preventScroll: true });
   } else if (a === 'skip-story') {
     vraagMissieOverslaan();
   } else if (a === 'bring-goal') {
@@ -3228,7 +3243,8 @@ function renderOverviewPanel() {
       session, stop, story: sv, guest: gast ? openerNaam(world.coopRoster) : '', recap: vorige, thumb: slot ? readThumb(null, slot) : '',
       step: cur ? { title: cur.title, lead: String(cur.lead || '').replace(/^[^:]{1,20}: /, ''), key: cur.kind === 'mission' ? 'm:' + cur.mission : 'st:' + cur.id } : null,
     });
-    const rows = [{ label: 'Verhaal', sub: cur ? cur.title : sv.title, icon: 'verhaal', attrs: 'data-goto="verhaal"' }];
+    // toont de foto het verhaal al (chip Verhaal), dan staat die regel niet ook nog in de lijst
+    const rows = model.chip.goto === 'verhaal' ? [] : [{ label: 'Verhaal', sub: cur ? cur.title : sv.title, icon: 'verhaal', attrs: 'data-goto="verhaal"' }];
     const ongelezen = phoneUnread(world);
     if (ongelezen) rows.push({ label: 'Berichten', sub: `${ongelezen} nieuw`, icon: 'telefoon', attrs: 'data-goto-sub="verhaal:personages"' });
     let special = null;
@@ -3237,15 +3253,17 @@ function renderOverviewPanel() {
     for (const id of pref.recent) if (id !== 'verhaal' && sectionIds().includes(id) && rows.length < 4) rows.push({ label: sectionOf(id)[1], sub: '', icon: id, attrs: `data-goto="${id}"` });
     const recent = pref.recent.length > 0;
     for (const [id, l] of [['todo', 'Activiteiten'], ['loopbaan', 'Loopbanen']]) if (rows.length < 3 && sectionIds().includes(id) && !rows.some((r) => r.attrs.includes(`"${id}"`))) rows.push({ label: l, sub: '', icon: id, attrs: `data-goto="${id}"` });
-    const extras = helpButtons().filter(([a]) => a !== 'job-stop' && a !== 'unstuck').map(([a, , l]) => [a, l]);
+    const VAST = ['unstuck', 'bring-goal', 'skip-story'];
+    const stuck = helpButtons().filter(([a]) => VAST.includes(a)).map(([a, , l]) => [a, l]);
+    const extras = helpButtons().filter(([a]) => a !== 'job-stop' && !VAST.includes(a)).map(([a, , l]) => [a, l]);
     const duif = !!world.pigeonMode;
     const tiles = [
       { label: 'Opslaan', icon: 'save', attrs: `data-action="save"${duif ? ' aria-disabled="true"' : ''}` },
       { label: 'Thuis', icon: 'home', attrs: 'data-goto-sub="spel:thuis"' },
       { label: 'Foto', icon: 'fotos', attrs: 'data-goto="fotos"' },
-      { label: 'Zit vast', icon: 'help', attrs: 'data-action="unstuck"' },
+      { label: 'Zit vast', icon: 'help', attrs: stuck.length > 1 ? 'data-action="vast-open" aria-expanded="false"' : 'data-action="unstuck"' },
     ];
-    const html = nuHtml(model, { rows, extras, tiles, rowsTitle: recent ? 'Laatst gespeeld' : 'Verder kijken', icon: (n) => icon(n) });
+    const html = nuHtml(model, { rows, extras, stuck, tiles, rowsTitle: recent ? 'Laatst gespeeld' : 'Verder kijken', icon: (n) => icon(n) });
     if (el._html !== html || !el.firstElementChild) { el._html = html; el.innerHTML = html; }
   } catch (err) { console.error('overzicht', err); }
   syncControls();

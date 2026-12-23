@@ -48,8 +48,14 @@ export function nuModel({ session = null, stop = null, story = null, step = null
 const STOP_BOX = '<div class="pm-confirm pm-nu-stop" data-stop-confirm hidden><p>Missie stoppen?</p><p class="m-note">Geen straf. Wat je in deze poging deed, telt niet mee.</p>' +
   '<div class="m-acts"><button type="button" class="ds-z-knop" data-action="mission-stop-go">Ja, stoppen</button><button type="button" class="ds-z-knop ds-z-knop--secundair" data-action="mission-stop-no">Nee, doorgaan</button></div></div>';
 
-/** rows: [{ label, sub, icon (markup), attrs }]; extras: [[action, label]]; tiles: [{ label, icon, attrs }] */
-export function nuHtml(m, { rows = [], extras = [], tiles = [], rowsTitle = 'Laatst gespeeld', icon = (n) => icoon(n) } = {}) {
+// Eén ingang voor vastzitten: is er meer dan één uitweg (vrij zetten, naar het doel, stap overslaan), dan vraagt de tegel Zit vast welke.
+const VAST_LABEL = { unstuck: 'Zet me vrij', 'bring-goal': 'Breng me bij het doel', 'skip-story': 'Sla deze stap over' };
+export const stuckBox = (choices) => '<div class="pm-confirm pm-nu-vast" data-vast-box hidden><p>Vastgelopen?</p><div class="m-acts">' +
+  choices.map(([a, l]) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-action="${a}">${esc(VAST_LABEL[a] && !/missie/.test(l) ? VAST_LABEL[a] : l.replace(/^Vastgelopen\? /, ''))}</button>`).join('') +
+  '<button type="button" class="ds-z-knop ds-z-knop--ghost" data-action="vast-dicht">Terug</button></div></div>';
+
+/** rows: [{ label, sub, icon (markup), attrs }]; extras: [[action, label]]; tiles: [{ label, icon, attrs }]; stuck: [[action, label]] */
+export function nuHtml(m, { rows = [], extras = [], tiles = [], rowsTitle = 'Laatst gespeeld', stuck = [], icon = (n) => icoon(n) } = {}) {
   const row = (r) => `<button type="button" class="pm-nu-rij" ${r.attrs}>${icon(r.icon)}<span class="pm-nu-rij__t"><b>${esc(r.label)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span>${icon('next')}</button>`;
   return `<div class="pm-nu"><section class="ds-z-foto pm-nu-foto" aria-label="Waar je mee bezig bent" style="background-image:url('${m.picture}')">` +
     `<button type="button" class="ds-z-knop ds-z-knop--secundair pm-nu-chip" data-goto="${m.chip.goto}">${icon(m.chip.icon)}<span>${esc(m.chip.label)}</span></button>` +
@@ -59,6 +65,7 @@ export function nuHtml(m, { rows = [], extras = [], tiles = [], rowsTitle = 'Laa
     (m.stopBox ? STOP_BOX : '') + '</div></section>' +
     `<div class="pm-nu-zij"><h3 class="ds-z-tussenkop">${esc(rowsTitle)}</h3><div class="pm-nu-rijen">${rows.map(row).join('')}</div>` +
     (extras.length ? `<div class="pm-nu-extra">${extras.map(([a, l]) => `<button type="button" class="ds-z-link" data-action="${a}">${esc(l)}</button>`).join('')}</div>` : '') +
+    (stuck.length > 1 ? stuckBox(stuck) : '') +
     '<p class="pm-status pm-nu-status" data-nu-status role="status"></p>' +
     `<div class="pm-nu-tegels">${tiles.map((t) => `<button type="button" class="ds-z-tegel ds-z-tegel--laag" ${t.attrs}>${icon(t.icon)}<span class="ds-z-tegel__naam">${esc(t.label)}</span></button>`).join('')}</div></div></div>`;
 }
