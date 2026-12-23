@@ -252,12 +252,12 @@ export function renderBezitPanels(els, world) {
   if (!L.getIndexNow()) L.ensureIndex().then(() => { if (els.rerender) els.rerender(); }).catch(() => {});
   const view = frameView(world), kader = frameHtml(view);
   if (els.overzicht) els.overzicht.innerHTML = kader + summaryHtml({ bezit, farm, money, day, news: L.newsView(world), chains: L.chainViews(), board: L.priceBoard(ui.product), products: L.marketProducts(), view });
-  if (els.bedrijven) { els.bedrijven.innerHTML = kader + bedrijvenView(world, view); }
+  if (els.bedrijven) { els.bedrijven.innerHTML = bedrijvenView(world, view); }
   const aanbod = nearbyOffers(world);
-  if (els.tekoop) { els.tekoop.innerHTML = kader + tekoopView(world, view); }
-  if (els.woningen) { els.woningen.innerHTML = kader + woningenView(world); }
-  if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); els.snack.insertAdjacentHTML('afterbegin', kader); }
-  if (els.club) { els.club._bzRerender = () => els.rerender && els.rerender(); renderVoetbalPanel(els.club, world, sluitMenu, 'club'); els.club.insertAdjacentHTML('afterbegin', kader); }
+  if (els.tekoop) { els.tekoop.innerHTML = tekoopView(world, view); }
+  if (els.woningen) { els.woningen.innerHTML = woningenView(world); }
+  if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); }
+  if (els.club) { els.club._bzRerender = () => els.rerender && els.rerender(); renderVoetbalPanel(els.club, world, sluitMenu, 'club'); }
   zetTabs(els.overzicht && els.overzicht.closest('[data-panel]'), view, { boerderij: view.rows.length, bedrijven: view.panden.length, tekoop: aanbod.length });
   herstelScroll.forEach((h) => h());
   restore();

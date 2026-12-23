@@ -24,7 +24,6 @@ import { kaartenBlok, zetUitlegGezien } from './farmcards.js';
 import { partnershipHtml, partnershipClick } from './partnershipui.js'; // samen boeren: de maatschap van je medespelers
 import { boerHandelHtml, boerHandelKlik } from './loopbaanhandelboerui.js'; // #1380: opslag aanbieden aan een medespeler
 import { getBezit } from './bezitlive.js';
-import { frameView, frameHtml } from './bezitframe.js';
 import { veldenView, teamView, veldenActie } from './bezitui.js';
 import { fpHtml, leegHtml, meerHtml } from './farmpicshtml.js';
 import { vulPlaatjes, showLive, ruimLive, ruimPlaatjes } from './farmpics.js';
@@ -561,13 +560,11 @@ export function renderBoerderijPanel(el, world, sluit = null) {
   const tel = { percelen: Object.keys(b.bedrijf.percelen).length, machines: b.bedrijf.machinepark.machines.length + b.bedrijf.machinepark.werktuigen.length };
   // #1243: de onderdelen zijn een segmentbalk (ds-z-tabs), niet een tweede onderstreepte tabrij onder die van Land en bedrijf. Q en E werken op role="tab".
   const tabs = ONDERDELEN.map(([id, naam]) => `<button type="button" role="radio" class="${actiefSeg === id ? 'sel' : ''}" data-bd="${id}" aria-checked="${actiefSeg === id}">${esc(naam)}</button>`).join('');
-  // De sfeernaam staat al in de band; hier alleen de chip en het geld.
-  let kader = ''; try { kader = frameHtml(frameView(world)); } catch (e) { /* het kader is een extra; de boerderij werkt ook zonder */ }
   const restore = keepFocus(el);
   const oudPane = el.querySelector && el.querySelector('.bd-pane');
   const herstelScroll = bewaarScroll(oudPane, getekendOnderdeel === gekozen);
   getekendOnderdeel = gekozen;
-  el.innerHTML = kader + `<div class="bd-seg-rij"><nav class="ds-z-segment ds-z-segment--klein" role="radiogroup" aria-label="Boerderij">${tabs}</nav></div>` +
+  el.innerHTML = `<div class="bd-seg-rij"><nav class="ds-z-segment ds-z-segment--klein" role="radiogroup" aria-label="Boerderij">${tabs}</nav></div>` +
     (['velden', 'percelen', 'team', 'machines', 'erf', 'kas'].includes(gekozen) ? '' : dagKaart()) +
     `<div class="m-main bd-main"><aside class="m-pane pa-pane bd-pane" aria-live="polite">${detail(b, geld)}</aside></div>`;
   fillBars(el, bars);
