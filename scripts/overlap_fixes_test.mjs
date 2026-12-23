@@ -81,7 +81,7 @@ ok(/line-clamp: 6/.test(src('game/js/phonefeed.css')) && /overflow-wrap: anywher
 const css985 = src('game/js/hud_panel.css');
 ok(/@media \(max-width: 1100px\) \{[^}]*#hud \.hud-gps \{ flex-wrap: wrap;[^}]*white-space: normal/.test(css985), 'smalle strook: de routekaart breekt om (afstand onder de afslag)');
 ok(/#hud \.hud-mission-progress \{ max-width: 100%; overflow: hidden; text-overflow: ellipsis;/.test(css985), 'de doelregel kapt af met een ellips in plaats van uit de kaart te steken');
-ok(/#hud \.hud-mission \.hud-obj-keys \{ display: none; \}/.test(css985), 'smalle strook: de bedieningsregel van het doel valt weg');
+ok(/#hud \.hud-obj-keys \{ display: none; \}/.test(css985), 'smalle strook: de bedieningsregel van het doel valt weg');
 ok(/--hud-vehname-ctx/.test(src('game/js/hud_panel.js')) && /var\(--hud-vehname-ctx, 0px\)/.test(css985), 'de naamkaart hangt boven de toetshintstapel (--hud-vehname-ctx)');
 ok(/display: none; \/\* #985/.test(src('game/js/minigamekit.js')), 'het watermerk van het minigamebord ligt niet meer achter de laatste regels');
 ok(/columnOpts\(\)/.test(src('game/js/hudcards.js')) && /leftColumnFits\(upA \? upA\.spec : null, q\.spec, columnOpts\(\)\)/.test(src('game/js/hudcards.js')), 'hudcards: een E-kaart telt het venster en de telefoonkaart mee');

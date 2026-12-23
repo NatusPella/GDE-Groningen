@@ -211,7 +211,6 @@ body.pigeon-mode #hud .hud-mission.in-mission:not([hidden]) { display: flex !imp
 /* #824: de altijd zichtbare bedieningsregel, binnen de doellijn (zone G) en nooit als eigen vak.
    Klein, één regel die mag wrappen; de toetskappen blijven de canonieke .hud-key. */
 #hud .hud-obj-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-top: 4px; max-width: 100%; font-family: var(--ds-font-tekst); font-size: var(--hud-min, 13px); letter-spacing: 0.02em; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); }
-#hud .hud-obj-keys[hidden], #hud .hud-mission:not(.obj-fresh) .hud-obj-keys { display: none; } /* #985: de hulpregel alleen de eerste seconden van een nieuw doel (hud_panel.js obj-fresh) */
 #hud .hud-obj-key { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; min-height: var(--ds-kc-floor); line-height: var(--ds-kc-floor); } /* #1075: the glyph has line-height 0 and the 26 px HUD floor; without this height the row stuck up into the goal line above and a wrapped group (E gebruiken) lay over the first row. #1075 (beeld 24-11): the min-height alone left the text line 14 px high at the top of the group, so the 26 px glyph still stuck 10 px up into 'Pak een bak en smeer hem'; with the line as high as the floor the glyph sits inside its group */
 @media (max-width: 900px) { #hud .hud-obj-keys { gap: 1px 6px; } }
 #hud .hud-mission.obj-quiet .hud-mission-progress { display: none; }
@@ -928,7 +927,7 @@ body.bm-eindkaart #story-skip button { max-width: 100%; }
   #hud .hud-gps .gps-sep { display: none; }
   #hud .gps-txt b { font-size: 24px; }
   #hud .gps-dist { flex-direction: row; align-items: baseline; gap: 6px; }
-  #hud .hud-mission .hud-obj-keys { display: none; }
+  #hud .hud-obj-keys { display: none; }
 }
 /* de naamchip staat boven de titelkaart, nooit over de titel */
 #cine.has-card .cine-name { bottom: auto; top: calc(var(--bar) + 4vh); }
@@ -1083,3 +1082,21 @@ body.plane-flying #hud .hud-obj-dots { display: none; }
 
 /* de wijzerplaat toont alleen de versnelling waarin je rijdt */
 #hud .hud-speedo .sp-gears > :not(.on):not(.warn) { display: none; }
+
+/* de hintplek rechtsonder: hooguit een hint tegelijk (toetsuitleg, radiohint of een toetsregel) */
+#hud .hud-obj-keys { position: absolute; right: var(--hud-edge); bottom: var(--hud-edge); max-width: min(46vw, 460px); margin: 0; padding: var(--ds-s-2) var(--ds-s-3); justify-content: flex-end; background: var(--hud-plaat); color: var(--hud-inkt); border: var(--hud-rand); border-radius: var(--ds-r); box-shadow: var(--hud-schaduw); text-shadow: none; }
+#hud .hud-obj-keys[hidden] { display: none; }
+body.hud-in-vehicle #hud .hud-obj-keys, body.hud-in-vehicle #hud .hud-ctx { bottom: calc(var(--hud-edge) + 225px); } /* boven de ronde snelheidsmeter */
+body.plane-flying #hud .hud-obj-keys { bottom: calc(var(--hud-edge) + 305px); }
+body.hud-keyhint-on #hud .hud-ctx, body.radio-hint-on #hud .hud-ctx { opacity: 0; visibility: hidden; }
+
+/* voertuigkaart, racepaneel en de regelwidget in de doelbalk: dezelfde compacte vorm (ADR 0096) */
+#hud .hud-vehname { gap: var(--ds-s-3); }
+#hud .hud-vehname small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#hud .hud-vehname b { font-size: var(--ds-t-kaart-titel); letter-spacing: 0; line-height: 1.1; }
+#hud .hud-vehname .vn-ic { flex-basis: 24px; width: 24px; height: 24px; }
+#hud .hud-race .hr-pos b { font-size: var(--ds-t-subkop); }
+#hud .hud-race .hr-pos span { font-size: var(--ds-t-kaart-hulp); }
+#hud .hud-race .hr-row b { font-size: var(--ds-t-kaart-body); }
+#hud .hud-race .hr-row span { font-size: var(--ds-t-kaart-hulp); letter-spacing: 0; }
+#hud .hud-obj-regel .rw { padding: 0; border: 0; box-shadow: none; } /* geen plaatje in het plaatje van de doelbalk */
