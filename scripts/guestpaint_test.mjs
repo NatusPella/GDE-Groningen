@@ -1,6 +1,5 @@
 // De kleurkeuze van een gast in de werkplaats (#1560): Shift+R kiest, R spuit de gekozen kleur; verzamellakken doen niet mee. Puur.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import * as G from '../game/js/guestpaint.js';
 import { pickPaintColor } from '../game/js/multiplayerwanted.js';
 
@@ -31,9 +30,30 @@ t('zonder lijst: spuiten zonder kleur (de wereld kiest de volgende, zoals voor #
   assert.deepEqual(G.guestPaintKey({}, [], false), { spray: true, kleur: null, tekst: '' });
   assert.deepEqual(G.guestPaintKey({}, null, true), { spray: false, kleur: null, tekst: '' });
 });
-t('bedrading: de gastlus leest Shift bij R in de werkplaats en stuurt de kleur mee', () => {
-  const src = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
-  assert.match(src, /guestPaintKey\(world, PAINTS, !!\(input\.isDown && input\.isDown\('shift'\)\)\)/);
-  assert.match(src, /if \(k\.spray\) gastOverspuit\(world, k\.kleur\)/);
+// #1298: de echte gastlus (coopgastlokaal.js) in een werkplaats, in plaats van een regex op de bron
+await import('./node3d.mjs');
+const { gastWereld } = await import('./lib/gastwereld.mjs');
+const Garages = await import('../game/js/garages.js');
+const { updateGastLokaal } = await import('../game/js/coopgastlokaal.js');
+const { PAINTS: ECHT } = await import('../game/js/shops.js');
+const map = { meta: { garages: [{ x: 0, y: 0 }] }, buildingsNear: () => [], spawnZ: () => 0, surfaceAt: () => ({ z: 0 }), isOpenSpot: () => true, roadAt: () => null, groundHeightAt: () => 0, water: [], roadsNear: () => [{ cat: 'normal', width: 8, pts: [[-40, 10], [40, 10]] }] };
+Garages.initGarages({ map });
+const bay = Garages.getGaragesForRender()[0];
+const inBay = (toetsen) => { const w = gastWereld({ ...toetsen, coopInVoertuig: true, map }); w.player.x = bay.x; w.player.y = bay.y; return w; };
+const overspuit = (w) => w.verstuurd.filter((e) => e.k === 'overspuit');
+const volgende = ECHT.filter((p) => !p.reward)[1];
+t('de gastlus: Shift+R in de werkplaats kiest de volgende kleur en stuurt niets', () => {
+  const w = inBay({ druk: ['r'], vast: ['shift'] });
+  updateGastLokaal(w, 1 / 60);
+  assert.equal(overspuit(w).length, 0);
+  assert.ok(w.messages.some((m) => m.includes(volgende.label)), w.messages.join());
+});
+t('de gastlus: R zonder Shift spuit de gekozen kleur (de host krijgt hem mee)', () => {
+  const eerst = inBay({ druk: ['r'], vast: ['shift'] });
+  updateGastLokaal(eerst, 1 / 60);
+  const w = inBay({ druk: ['r'] });
+  w.coopLakKeuze = eerst.coopLakKeuze;
+  updateGastLokaal(w, 1 / 60);
+  assert.deepEqual(overspuit(w), [{ k: 'overspuit', geld: 500, kleur: volgende.color }]);
 });
 console.log(`guestpaint_test: ${ok}/${ok} ok`);

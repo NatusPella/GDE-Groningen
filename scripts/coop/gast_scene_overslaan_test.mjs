@@ -2,10 +2,9 @@
 // de scène van de host en de andere gasten blijven ongemoeid. Puur, geen DOM.
 //   node scripts/coop/gast_scene_overslaan_test.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { SKIP_HOLD_MS } from '../../game/js/skiphold.js';
 globalThis.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], body: { appendChild() {} } };
-const { sceneWegTik } = await import('../../game/js/coopscene.js');
+const { sceneWegTik, updateHostScene } = await import('../../game/js/coopscene.js');
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
@@ -31,9 +30,21 @@ t('de stand is van de gast zelf en wordt gewist als de scène van de host weg is
   assert.equal(w.coopSceneWeg, false);
   assert.equal(sceneWegTik(w, film, false, 0), false, 'een volgend filmpje van de host wordt weer getoond');
 });
-t('updateHostScene gebruikt de regel', () => {
-  const src = fs.readFileSync(new URL('../../game/js/coopscene.js', import.meta.url), 'utf8');
-  assert.ok(/sceneWegTik\(world, sc, !!\(world && world\.input && world\.input\.isDown\(' '\)\)/.test(src));
+// #1298: de echte updateHostScene met een nep-DOM en een nepklok, in plaats van een regex op de bron
+t('updateHostScene: Spatie vasthouden haalt de laag van de gast weg', () => {
+  const inPagina = new Set();
+  document.createElement = () => ({ style: {}, setAttribute() {}, remove() { inPagina.delete(this); }, innerHTML: '' });
+  document.body.appendChild = (e) => inPagina.add(e);
+  let nu = 1000, vast = false;
+  Object.defineProperty(globalThis, 'performance', { configurable: true, value: { now: () => nu } });
+  const w = { coopScene: { filmpje: true, pauze: false, regel: { wie: 'Tammo', tekst: 'Hoi.' }, keuze: null }, input: { isDown: (k) => k === ' ' && vast } };
+  updateHostScene(w);
+  assert.equal(inPagina.size, 1, 'het filmpje van de host staat in beeld');
+  vast = true; updateHostScene(w);
+  assert.equal(inPagina.size, 1, 'een korte druk is niet genoeg');
+  nu += SKIP_HOLD_MS; updateHostScene(w);
+  assert.equal(inPagina.size, 0, 'vasthouden: de laag is weg');
+  assert.ok(w.coopScene, 'de scène van de host blijft staan');
 });
 console.log(`gast_scene_overslaan_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
