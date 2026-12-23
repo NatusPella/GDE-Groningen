@@ -28,7 +28,8 @@ for (const [id, c] of Object.entries(CONTEXTEN)) {
   ok(!/#[0-9a-fA-F]{3,8}\b/.test(regel), `${id}: geen hex in de regel`);
 }
 // de blokregels: tokens, 13 px-vloer, Rustig drukwerk
-const blok = comp.slice(comp.indexOf('/* ---- Context-identiteit')).replace(/\/\*[\s\S]*?\*\//g, '');
+const blokStart = comp.indexOf('/* ---- Context-identiteit'); const blokEinde = comp.indexOf('/* ----', blokStart + 10);
+const blok = comp.slice(blokStart, blokEinde < 0 ? undefined : blokEinde).replace(/\/\*[\s\S]*?\*\//g, '');
 ok(blok.length > 400 && !/#[0-9a-fA-F]{3,8}\b/.test(blok.replace(/#hud/g, '')), 'het contextblok gebruikt geen hex');
 ok(/font-size: var\(--ds-t-label\)/.test(blok) && /--ds-t-label:\s*(\d+)px/.test(tokens) && Number(tokens.match(/--ds-t-label:\s*(\d+)px/)[1]) >= 13, 'de stempel leest --ds-t-label (minstens 13 px)');
 ok(/rustig-drukwerk[^{]*\[data-ctx\][^{]*\{ transform: none/.test(blok), 'Rustig drukwerk zet de stempel recht');

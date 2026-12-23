@@ -214,6 +214,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | `beginschermBezoeken` | apparaat | Telling van starts in de browser voor de beginschermwenk; geen spelstaat. |
 | `beginschermGezien` | apparaat | Vlag dat de beginschermwenk is weggeklikt; geen spelstaat. |
 | `hogePlekken` | speler | Welke hoge plekken deze speler al vond (#1641). |
+| `recent` | apparaat | Volgorde van wat hier het laatst gespeeld is (Nu); geen spelstaat. |
 | `laatstGespeeld` | apparaat | Wanneer dit apparaat voor het laatst speelde, voor de welkomkaart (#1615); geen spelstaat. |
 | `menuPlekken` | apparaat | Menuachtergronden gezien. |
 | `coopSession` | apparaat | Laatste modus en verbindingscode; geen verhaal. |

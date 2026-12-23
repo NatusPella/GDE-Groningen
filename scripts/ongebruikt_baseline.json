@@ -119,12 +119,12 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8845,
+ "exportsAlleenTests": 8861,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],
  "perfoffDood": [],
  "dataOngebruikt": [],
  "instellingenZonderLezer": [],
- "cssKlassenOngebruikt": 268
+ "cssKlassenOngebruikt": 282
 }
