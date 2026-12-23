@@ -121,6 +121,11 @@ function used(id, n = 1) {
 
 const count = (id) => uses[id] || 0;
 export const hintUses = count;
+// Een uitlegregel van de HUD die maar een keer hoeft (de besturing op de hintplek): dezelfde tellers als de toetshints.
+export const hintLearnedOnce = (id) => mastered(id);
+export function markHintLearned(id) {
+  used(id, MASTER_USES);
+}
 
 // "Uitleg opnieuw tonen" (Hints & uitleg): de toetshints beginnen weer als nieuw, dus de
 // geleerde toetsen en hun tellers gaan weg. De uitlegkaarten en contexthints hebben hun eigen
@@ -320,8 +325,10 @@ function vehiclePrompt(world, p, v) {
   const deurTxt = deur ? deurNaam(v, deur.deur) : '';
   const a = doorAnchor(v, p, deur);
   const learn = learning('enter');
-  let sub = deurTxt ? `Bij de ${deurTxt}` : vehicleName(v);
-  if (learn) sub = verb.steal ? 'Sleur de bestuurder eruit en rij weg' : 'Stap in en rij weg, niemand die het ziet';
+  // bij het ding is het woord met de toets genoeg; de regel eronder alleen als hij iets nieuws zegt: dat er iemand achter het
+  // stuur zit, dat het van jou is, of bij welke deur van een bus, tram of trein je staat
+  let sub = v.isHeroCar || v.playerOwned ? vehicleName(v) : deurTxt && (v.isBus || v.isTram || v.isTrain) ? `Bij de ${deurTxt}` : '';
+  if (learn && verb.steal) sub = 'Sleur de bestuurder eruit en rij weg';
   return { id: 'veh-' + v.id + verb.label + deurTxt, ...a, key: 'E', label: verb.label, sub, deur: deurTxt, learn, ring: true, steal: !!verb.steal, veh: v }; // veh: voor de markering op de grond (entermarker.js)
 }
 
@@ -679,7 +686,7 @@ function renderWorldPrompts(world, primary) {
   const ui = getUiScale();
   const obst = hudObstacles();
   for (const s of wps) {
-    if (!s.el.classList.contains('in')) { if (s.chipTr) { s.chip.style.translate = ''; s.chipTr = ''; } s.el.classList.remove('wp-los'); continue; }
+    if (!s.el.classList.contains('in')) { if (s.chipTr) { s.chip.style.translate = ''; s.chipTr = ''; } if (s.el.classList.contains('wp-los')) s.el.classList.remove('wp-los'); continue; }
     const rel = s.rel[s.flip];
     if (!rel) continue;
     const left = s.fx + rel.l, right = s.fx + rel.r, top = s.fy + rel.t, bottom = s.fy + rel.b;
@@ -851,7 +858,7 @@ function contextRows(world, primary) {
     if (mastered(r.id) && !r.permanent) continue;
     r.fresh = learning(r.id);
     out.push(r);
-    if (out.length >= MAX_ROWS) break;
+    if (out.length >= (getSettings().hudMode === 'alles' ? MAX_ROWS : 1)) break;
   }
   return out;
 }

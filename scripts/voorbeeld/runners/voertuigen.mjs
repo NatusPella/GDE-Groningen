@@ -22,7 +22,7 @@ for (const m of C.MODELLEN) {
   items.push({ naam: `${m.merk} ${m.naam}`, klasse: C.KLASSEN[m.klasse].nl, jaren: `${m.bouw[0]} tot ${m.bouw[1]}`, gens });
   nr++;
 }
-for (const [vorm, titel, kl] of [['vuilnis', 'Afvalhap Klikokramer (vuilniswagen)', '#3f8a5a'], ['brandweer', 'Brandweer Tankautospuit', '#b8201f']]) {
+for (const [vorm, titel, kl] of [['vuilnis', 'Afvalhap Klikokramer (vuilniswagen)', '#3f8a5a'], ['brandweer', 'Brandweer Tankautospuit', '#b8201f'], ['container', 'Stapelkist Zeebonk (containerwagen)', '#a8432f']]) {
   const mesh = buildVehicleMesh({ id: 700 + nr, model: { name: 'truck', vorm, len: vorm === 'vuilnis' ? 8.6 : 8.8, wid: 2.5, color: kl }, health: 100 });
   items.push({ naam: titel, klasse: 'Vrachtwagen op het bakwagen-chassis', jaren: '', gens: [{ naam: 'enige generatie', maat: '8,6 tot 8,8 m', geo: serialiseer(mesh) }] });
   nr++;

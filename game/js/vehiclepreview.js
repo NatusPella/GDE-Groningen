@@ -8,6 +8,7 @@ import { VERSION } from './version.js';
 import { watchContext } from './blackframe.js';
 import { KEYS } from './storagekeys.js';
 import { previewVehicle } from './garagepics.js';
+import { releaseLodObject } from './lodkit3d.js';
 import { logError } from './errorlog.js';
 import { tickVehicleLook } from './vehiclelook3d.js';
 import { farmBody } from './farmmodels3d.js';
@@ -144,6 +145,8 @@ function buildObject(spec, sphereFit = false) {
   if (!meshIsFinite(mesh)) { meldKapotVoorbeeld(spec); disposeMesh(mesh); return null; }
   // spec.tune: de uiterlijk-tuning (vehiclelook.js); het voorbeeld laat de underglow altijd zien (alsof het nacht is)
   if (spec.tune) tickVehicleLook(mesh, 0, 1);
+  // een voorbeeld doet niet mee aan de afstands-LOD: die meet tot de camera van de wereld en zet hier frame en wielen van een fiets uit
+  mesh.traverse((o) => { if (o.userData.lod) releaseLodObject(o); });
   const live = spec.tune ? mesh : null;
   mesh.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(mesh);
@@ -242,11 +245,13 @@ export function createVehiclePreview(canvas, { interactive = false, active = () 
       Object.assign(p, setupScene());
     }
     p.rim.visible = OBJECT_KINDS.has(spec.kind);
-    const o = buildObject(spec, !!(spec.model && spec.model.name === 'tractor'));
+    // tweewielers ook op hun bol: anders valt het hoofd van de berijder buiten beeld
+    const o = buildObject(spec, !!(spec.model && spec.model.name === 'tractor') || spec.kind === 'bike' || spec.kind === 'scooter');
     if (!o) { show(null); return; }
     p.mesh = o.mesh;
     p.body = o.body;
     p.fit = o.fit;
+    if (p.fit && (spec.kind === 'bike' || spec.kind === 'scooter')) p.fit = { c: p.fit.c, r: p.fit.r * 1.18 }; // beide wielen en het hoofd in beeld, onder elke hoek
     p.live = o.live || null;
     p.scene.add(p.mesh);
     p.last = 0;

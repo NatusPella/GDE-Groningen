@@ -82,4 +82,12 @@ ok(!/#[0-9a-fA-F]{6}\b/.test(lees('minimapstyle.js')), 'minimapstyle.js heeft ge
 const mmFns = hp.slice(hp.indexOf('function drawMiniRoute'), hp.indexOf('function drawMiniRoute') + 2400) + hp.slice(hp.indexOf('function drawMiniSpeler'), hp.indexOf('function drawMiniSpeler') + 1600);
 ok(!/#[0-9a-fA-F]{6}\b/.test(mmFns), 'route en speler van de minimap tekenen met de inkt- en tokenkleuren');
 
+// stand per moment (ADR 0096)
+ok(S.miniStand({ gezocht: 2, binnen: true, modus: 'auto' }) === 'gezocht', 'gezocht gaat voor');
+ok(S.miniStand({ binnen: true, modus: 'lopen' }) === 'binnen', 'binnen');
+ok(S.miniStand({ modus: 'boot' }) === 'varen' && S.miniStand({ modus: 'auto' }) === 'rijden' && S.miniStand() === 'lopen', 'varen, rijden en lopen');
+ok(S.standPlekken('binnen', 8) === 0 && S.standPlekken('gezocht', 8) === S.PLEK_MIN && S.standPlekken('varen', 2) === 2 && S.standPlekken('lopen', 8) === 8, 'rustiger kaart per stand');
+ok(S.standNamen('lopen') && S.standNamen('varen') && !S.standNamen('gezocht') && !S.standNamen('binnen'), 'plaatsnamen per stand');
+ok(/standPlekken\(stand, plekBudget\(/.test(mm) && /standNamen\(stand\)/.test(mm), 'de minimap gebruikt de stand');
+
 console.log('minimapstyle_test: ' + n + ' controles ok');

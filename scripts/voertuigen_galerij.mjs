@@ -98,7 +98,7 @@ for (const m of C.MODELLEN) {
   nr++;
 }
 // de vrachtwagenvormen op het bakwagen-chassis (vehicle_truck_variants.js)
-for (const [vorm, titel, kl] of [['vuilnis', 'Afvalhap Klikokramer (vuilniswagen)', '#3f8a5a'], ['brandweer', 'Brandweer Tankautospuit', '#b8201f']]) {
+for (const [vorm, titel, kl] of [['vuilnis', 'Afvalhap Klikokramer (vuilniswagen)', '#3f8a5a'], ['brandweer', 'Brandweer Tankautospuit', '#b8201f'], ['container', 'Stapelkist Zeebonk (containerwagen)', '#a8432f']]) {
   const mesh = buildVehicleMesh({ id: 700 + nr, model: { name: 'truck', vorm, len: vorm === 'vuilnis' ? 8.6 : 8.8, wid: 2.5, color: kl }, health: 100 });
   kaarten.push(`<section><h3>${titel}</h3><p class="k">Vrachtwagen op het bakwagen-chassis, 8,6 tot 8,8 m</p><div class="rij"><figure>${svg(zijaanzicht(mesh))}<figcaption>zijaanzicht</figcaption></figure></div></section>`);
   nr++;

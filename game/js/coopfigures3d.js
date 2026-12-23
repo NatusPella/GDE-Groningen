@@ -107,6 +107,8 @@ export function syncFigures(world, dt) {
   // bij de gastheer: de extra spelers in zijn voertuig zitten op hun stoel in zijn model (bij een gast doet coopentities3d.js dit voor iedereen, #434)
   if (world.coopRole !== 'client') {
     const lijst = Object.values(world.coopFigures || {}).filter((f) => f && f.inVeh && !f.inVeh.isBalloon && f.stoel != null && f.char && !f.coopBestuurt).map((f) => ({ slot: f.slot, char: avatarVan(f, f.slot).char, voertuig: f.inVeh, stoel: f.stoel })).concat(bestuurdersLijst(world)); // plus de gasten die zelf een voertuig besturen (#434)
+    const opener = hoofdspeler(world); // #1565: de opener als passagier bij een gast (meerijhost.js)
+    if (opener && opener.inVeh) lijst.push({ slot: 0, char: opener.character || 'tammo', voertuig: opener.inVeh, stoel: opener.stoel });
     if (lijst.length || hasZitters()) syncZitters(filmpje ? [] : lijst, (v) => { const mesh = getVehicleMesh(v.id); return mesh ? { mesh, v } : null; }, filmpje ? null : world);
   }
 }

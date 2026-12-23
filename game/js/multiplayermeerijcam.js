@@ -4,6 +4,7 @@
 // (testbank samenqa, 09-12: de gast keek in de gastrit en bij het zitten tegen de flank van de ambulance aan).
 // Het voertuig zelf is van de host; de gast kent het alleen uit het snapshot (coopworld.js leesEntiteiten: soort, plek, hoek, maat).
 // Puur: geen THREE, geen DOM. scene3d.js gebruikt het als camVeh. Test: scripts/multiplayermeerijcam_test.mjs.
+import { hoofdspeler } from './players.js';
 import { devWarn } from './devwarn.js';
 
 const KLEIN = new Set(['fiets', 'scooter', 'motor']);
@@ -11,6 +12,8 @@ const KLEIN = new Set(['fiets', 'scooter', 'motor']);
 // Het voertuig waar deze gast in zit, als object met de velden die de volgcamera leest (x, y, angle, z, speed, model, is*), of null.
 // Hergebruikt één object per wereld (geen afval per beeld).
 export function meerijCamVoertuig(world) {
+  const opener = world && world.coopRole !== 'client' ? hoofdspeler(world) : null;
+  if (opener && opener.inVeh) return opener.inVeh; // #1565: de opener rijdt mee bij een gast (meerijhost.js); zijn voertuig is het echte
   if (!world || world.coopRole !== 'client' || !world.coopInVoertuig || !world.coopHost) return null;
   const id = world.coopZitId;
   const v = (world.coopHost.voertuigen || []).find((q) => q && q.id === id);

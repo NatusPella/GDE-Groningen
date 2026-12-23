@@ -34,6 +34,7 @@ import { getSettings as parkeerInstelling } from './settings.js';
 import { sorryEvent, sorryHost, sorryAntwoord } from './multiplayersorry.js'; // #1692: een gast zegt sorry tegen een bellende getuige
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
+import { figuurPlekken } from './meerijhost.js'; export { figuurPlekken };
 import { wapenCode, aanvalCode, volgendeStoel, stapSprong, BUK_TEMPO, KNOP_SPRING } from './coopspeler.js'; import { figureSit, stepSit, sitRecord } from './sitspots.js'; // zitten op stoelen, banken en bankjes (#1400)
 import { getCombatEffect } from './combateffect.js';
 import { wapenVan, wapenVerwerk, wapenWeg, wapenAllesWeg, wapenTick, gastWapenWeg } from './coopwapen.js';
@@ -210,8 +211,8 @@ export function spelerRecord(world, b, slot) {
   if (!b) return b;
   const q = posOf(b), veh = b.inVehicle || b.inVeh;
   const vo = veh && typeof veh === 'object' ? veh : null, inV = !!veh;
-  const r = { slot, x: q.x, y: q.y, z: b.z || 0, angle: q.angle || 0, alive: slot === 0 ? !world.pendingRespawn : true, inVeh: inV, driver: (slot === 0 && inV) || bestuurt(b), run: false, health: gezondheidVan(slot === 0 ? world.health : b.health), down: ligtNeer(b) || !!b.coopDown,
-    vehicle: vo && !vo.isBalloon ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: slot === 0 || bestuurt(b) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0, ub: 0, ...sitRecord(b) }; // sit/sitH: wie op een bankje of stoel zit (#1400)
+  const r = { slot, x: q.x, y: q.y, z: b.z || 0, angle: q.angle || 0, alive: slot === 0 ? !world.pendingRespawn : true, inVeh: inV, driver: (slot === 0 && !!b.inVehicle) || bestuurt(b), run: false, health: gezondheidVan(slot === 0 ? world.health : b.health), down: ligtNeer(b) || !!b.coopDown,
+    vehicle: vo && !vo.isBalloon ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: bestuurt(b) || (slot === 0 && !b.inVeh) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0, ub: 0, ...sitRecord(b) }; // sit/sitH: wie op een bankje of stoel zit (#1400)
   if (!inV && (b.interiorRoom | 0) > 0) r.room = b.interiorRoom & 0xffff; // 19-12 (#1556): de verdieping/het appartement (multiplayerroom.js), gaat mee als kamercode
   if (slot === 0 && !inV && !r.sit && !(b.swimming || b.vault)) r.ub = (b.coopUpper | 0) & 0x7f;   // bovenlijfactie van de gastheer (zwaaien, dragen, ...), zie net/codec.js; wie zit heeft er geen
   if (slot === 0 && !inV && !(b.swimming || b.vault)) { // wat de gastheer in de hand heeft en zijn laatste aanval: de gast tekent het op de figuur van de gastheer
@@ -758,16 +759,6 @@ export function stapMetgezelInPauze(world, dt) {
   return coopStep(c, dt, world, world.coopMove || ((q, d) => { q.x += q.vx * d; q.y += q.vy * d; }));
 }
 
-// Plekken voor extra spelers (naast Tessa) in een voertuig van de gastheer. De waarden komen uit
-// vehicleregister.js (coopVanModel): de bus heeft er zes, een gewone auto drie, een fiets geen.
-// Een onbekend model houdt de oude standaard, zodat een test of oud voertuig blijft werken.
-export function figuurPlekken(v) {
-  if (!v || v.wrecked || v.sinking) return 0;
-  const regel = coopVanModel(v.model);
-  if (regel) return regel.passagiers;
-  if (v.isBike || v.isScooter || v.isHeli || v.isPlane) return 0;
-  return v.isBus ? 6 : 3;
-}
 // #1560: waar een extra speler in mee kan rijden: het voertuig van de gastheer en elk voertuig dat een gast bestuurt (coopbestuur.js,
 // world.coopRijders). Vroeger kende het meerijden alleen het voertuig van de gastheer, dus een tweede gast kon niet bij een gast in de auto
 // en stepFigures zette hem meteen weer buiten. De bestuurder zelf telt niet als meerijder (hij heeft stoel 0).
@@ -777,7 +768,7 @@ export function meerijdVoertuigen(world, behalveSlot = null) {
   for (const r of Object.values((world && world.coopRijders) || {})) if (r && r.v && r.slot !== behalveSlot && !uit.includes(r.v)) uit.push(r.v);
   return uit;
 }
-const meerijders = (world, v) => Object.values(figures(world)).filter((f) => f && f.inVeh === v && !f.coopBestuurt).length;
+const meerijders = (world, v) => Object.values(figures(world)).filter((f) => f && f.inVeh === v && !f.coopBestuurt).length + (hoofdspeler(world)?.inVeh === v ? 1 : 0); // ook de opener als passagier (#1565, meerijhost.js)
 // Het dichtstbijzijnde voertuig waar deze figuur in kan stappen, op afstand van de romp (of null).
 function meerijdDoel(world, fig, maxRomp) {
   let best = null, bestD = Infinity;

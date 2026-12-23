@@ -3,11 +3,7 @@
 // van vóór de optie (vanaf drie sterren). Pittig: al bij twee sterren en vaker. Draait de echte regels (wantedlevels.js, difficulty.js) en
 // controleert de bedrading in police.js.
 //   node scripts/wegversperring_test.mjs
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const D = await import('../game/js/difficulty.js');
 const W = await import('../game/js/wantedlevels.js');
 
@@ -51,12 +47,27 @@ D.setActiveLevel('uitdagend');
 ok(W.cooldownOf(W.levelOf(2)) > W.levelOf(2).cooldown, 'Pittig: een ster blijft langer staan (lastig te ontsnappen)');
 D.setActiveDifficulty({ level: 'standaard', custom: {} });
 
-// --- de bedrading in police.js ---
-const police = fs.readFileSync(path.join(ROOT, 'game/js/police.js'), 'utf8');
-const tr = police.slice(police.indexOf('function tryRoadblock('), police.indexOf('function updateRoadblocks('));
-ok(/const plan = roadblockPlan\(world\.wanted\)/.test(tr) && /if \(!plan \|\|/.test(tr), 'tryRoadblock vraagt het plan van het actieve niveau');
-ok(/until: world\.time \+ plan\.life/.test(tr) && /nextRoadblockAt = world\.time \+ plan\.every/.test(tr), 'levensduur en ritme komen uit het plan');
-ok(!/ROADBLOCK_WANTED/.test(police), 'geen vaste drempel van drie sterren meer');
+// --- de bedrading in police.js: de echte tryRoadblock met een nepwereld (#1298) ---
+await import('./node3d.mjs');
+const { tryRoadblock } = await import('../game/js/police.js');
+const weg = { pts: [[-400, 0], [400, 0]], width: 7, cat: 'normal', type: 'secondary' };
+const probeer = (wanted, speed = 20) => {
+  const auto = { x: 0, y: 0, angle: 0, speed };
+  const world = {
+    wanted, time: 100, vehicles: [], pedestrians: [], police: { seenRecently: true, searching: false, roadblocks: [] },
+    player: { x: 0, y: 0, inVehicle: auto }, map: { nearestRoadPoint: (x, y) => ({ x, y: 0, road: weg }), buildingsNear: () => [], roadsNear: () => [] },
+  };
+  const state = { nextRoadblockAt: 0 };
+  tryRoadblock(world, state);
+  return { world, state, autos: world.vehicles.filter((v) => v._roadblock) };
+};
+D.setActiveDifficulty({ level: 'standaard', custom: {} });
+for (let s = 0; s <= 5; s++) {
+  const plan = W.roadblockPlan(s), r = probeer(s);
+  ok((r.autos.length >= 2) === !!plan, `${s} sterren: wel een versperring als het plan van het niveau er een geeft (${r.autos.length})`);
+  if (plan) ok(r.autos.every((v) => v._roadblock.until === 100 + plan.life) && r.state.nextRoadblockAt === 100 + plan.every, `${s} sterren: levensduur en ritme komen uit het plan`);
+}
+ok(probeer(5, 2).autos.length === 0, 'een kruipende auto krijgt geen versperring');
 
 console.log(fails ? `wegversperring_test: ${fails}/${n} FAIL` : `wegversperring_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

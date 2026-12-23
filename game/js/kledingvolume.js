@@ -165,7 +165,7 @@ function ringPts(st, ease, nOverride = null) {
   return out;
 }
 // een koker door een rij ringen (elke ring: { pts, color, bone: [b, b2, w] }); `open` laat boven- en onderkant open, anders worden ze afgesloten
-function tube(B, rings, want, { capTop = false, capBottom = false, flip = false, skip = null } = {}) {
+function tube(B, rings, want, { capTop = false, capBottom = false, flip = false, skip = null, topDir = [0, 1, 0], bottomDir = [0, -1, 0] } = {}) {
   const n = rings[0].pts.length;
   const ids = rings.map((r) => r.pts.map((p, i) => { const bn = r.boneAt ? r.boneAt(i) : r.bone, id = B.v(p, Array.isArray(r.color) ? r.color[i] : r.color, bn[0], bn[1], bn[2]); if (r.hidden) B.hid[id] = 1; return id; }));
   for (let k = 0; k < rings.length - 1; k++) {
@@ -185,8 +185,8 @@ function tube(B, rings, want, { capTop = false, capBottom = false, flip = false,
     }
   }
   const cap = (ring, ids0, dirv) => { const c = ring.c || mul(ring.pts.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / n), ci = B.v(c, Array.isArray(ring.color) ? ring.color[0] : ring.color, ring.bone[0], ring.bone[1], ring.bone[2]); for (let i = 0; i < n; i++) B.triDir(ids0[i], ids0[(i + 1) % n], ci, dirv); };
-  if (capTop) cap(rings[rings.length - 1], ids[rings.length - 1], [0, 1, 0]);
-  if (capBottom) cap(rings[0], ids[0], [0, -1, 0]);
+  if (capTop) cap(rings[rings.length - 1], ids[rings.length - 1], topDir);
+  if (capBottom) cap(rings[0], ids[0], bottomDir);
   return ids;
 }
 
@@ -645,7 +645,13 @@ function shoeGarment(ctx, p, level) {
     sts.unshift(...roundEnd(sts[0], -1, o.level ? [[0.62, 0.016], [0.88, 0.008]] : [[0.7, 0.01]]).reverse());
     const ringsF = sts.map((st, k) => ({ pts: ringPts(st, eases(st)).map((q) => { const b = bend(q); return [b[0], Math.max(0, b[1]), b[2]]; }), c: bend(st.c), color: cols.map((c, i) => (st.f > 0.8 && down[i] <= 0.45 ? shadeHex(col, 1.18) : c)), bone,
       flat: p.open ? cols.map((c, i) => (down[i] > 0.45 ? c : strap(k / (sts.length - 1)) ? col : skinCol)) : null }));
-    tube(B, ringsF, null, { capTop: true, capBottom: true });
+    const ends = { capTop: true, capBottom: true, topDir: ax, bottomDir: mul(ax, -1) };   // de schoen ligt: de dopjes wijzen langs de lengteas, niet omhoog (anders gaten in neus en hiel)
+    tube(B, ringsF, null, ends);
+    // #1611: de zoolkleur zit alleen onderop en is van opzij niet te zien; een lichte gymp krijgt daarom een grijze rand rondom
+    if (light && o.level && type === 'sneaker' && !p.open) {
+      const lo0 = Math.min(...ringsF.flatMap((r) => r.pts.map((q) => q[1])));
+      tube(B, ringsF.filter((_, i, a) => i % 2 === 0 || i === a.length - 1).map((r) => ({ pts: r.pts.map((q) => [r.c[0] + (q[0] - r.c[0]) * 1.1, Math.min(q[1] - 0.001, lo0 + soleH + 0.012), r.c[2] + (q[2] - r.c[2]) * 1.1]), c: [r.c[0], lo0 + soleH / 2, r.c[2]], color: shadeHex(soleCol, 0.72), bone })), null, ends);
+    }
     if (hak >= 0.02 || plat >= 0.01) {
       const axs = [ax, [0, 1, 0], [-ax[2], 0, ax[0]]], hc = p.hakColor ?? shadeHex(col, 0.8), hw = p.wedge ? (pd - lo) * 0.5 : p.stiletto ? 0.008 : 0.016, wd = p.wedge ? 0.036 : p.stiletto ? 0.008 : 0.024;
       const dh = lo + (p.wedge ? (pd - lo) * 0.5 : 0.026), hy = Math.max(0.004, hak / 2 + 0.002);
