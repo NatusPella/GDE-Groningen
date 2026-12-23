@@ -12,3 +12,12 @@ const css = fs.readFileSync(new URL('../game/js/ds-components.css', import.meta.
 for (const c of ['tegel', 'stip', 'blok', 'punt', 'foto', 'toptabs', 'toptab', 'zij', 'zij__rij']) assert.ok(new RegExp(`\\.ds-z-${c}[ ,]`).test(css), `.ds-z-${c} staat in ds-components.css`);
 for (const h of [dots(1, 3), blocks(0.5), tile({ icon: 'trein', label: 'Trein' })]) assert.ok(!h.includes('%'), 'geen procentteken');
 console.log('dsvisual_test: alles ok');
+// het blad (docs/UI-REVIEW-23-12.md): titel, keuzes, raster, feit, ring en foto
+const { sheet, choices, grid, fact, ring, hero } = await import('../game/js/dsvisual.js');
+const keus = choices([{ id: 'velden', icon: 'gewas', label: 'Velden' }, { id: 'team', icon: 'spelers', label: 'Team', wait: true }], 'team', { attr: 'data-bd' });
+assert.match(keus, /data-bd="velden" aria-pressed="false"/); assert.match(keus, /data-bd="team" aria-pressed="true".*ds-z-punt/);
+const blad = sheet({ title: 'Boer<', tabs: keus, body: grid([tile({ icon: 'trein', label: 'A' })], 3), detail: fact('trein', '4,4 km') });
+assert.match(blad, /ds-z-blad--twee/); assert.match(blad, /Boer&lt;/); assert.match(blad, /--ds-kol:3/); assert.match(blad, /<aside.*4,4 km/); assert.doesNotMatch(sheet({ title: 'A', body: '' }), /<aside|--twee/);
+assert.match(ring('trein', 0.5, 'Spoor'), /Spoor: bezig.*dasharray="50 100"/); assert.match(ring('trein', 7), /vol.*dasharray="100 100"/); assert.match(hero({ picture: "a'b.jpg", title: 'T' }), /ds-z-held/);
+for (const c of ['blad', 'blad__naast', 'keuzes', 'keuze', 'raster', 'feit', 'ring', 'held']) assert.ok(new RegExp(`\\.ds-z-${c}[ ,{]`).test(css), `.ds-z-${c} staat in ds-components.css`);
+console.log('dsvisual_test: blad ok');

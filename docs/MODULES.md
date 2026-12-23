@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2648 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2649 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -582,7 +582,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | dsbutton.js | 47 | Toets in de knop (DS3, 21-11): een knop met een toets of controllerknop toont die als keycap-glyph BINNEN de knop, nooit als losse hint ernaast. |
 | dsmicro.js | 151 | Microanimaties (DS3): de pure helpers achter game/js/ds-micro.css (DESIGN_SYSTEM.md, "Microanimaties (DS3)"). |
 | dsscroll.js | 113 | DS3 scrollaanwijzing: zet .ds-scroll en data-boven/data-onder op elk scrollgebied, zodat ds-scroll.css de rand laat vervagen waar nog inhoud is. |
-| dsvisual.js | 33 | The visual half of the design system (version 2, ADR 0096): a sign with one word instead of a sentence, dots and blocks instead of a percentage. |
+| dsvisual.js | 65 | The visual half of the design system (version 2, ADR 0096): a sign with one word instead of a sentence, dots and blocks instead of a percentage. |
 | duikstatus.js | 65 | Duiken leesbaar (#1637): de adem en de diepte als gegevens voor een meter en als waarschuwing op vaste drempels, zodat de klok van de duik niet onzichtbaar is. |
 | duikvondsten.js | 49 | Duikvondsten (#1578, #1637): onder water een bodemvondst of een opgeduikt wrak oppakken door erover heen te zwemmen. |
 | eatery3d.js | 88 | De horecazaken van de wereld (game/horecazaken.json): uithangbord met de verzonnen naam, luifel, deur, ramen die 's avonds gloeien, menubord en een terras me... |
@@ -1596,6 +1596,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pigeonmode.js | 1941 | - |
 | pigeonmodel.js | 433 | Het ene duivenmodel (22-11): een gladde, afgeronde duif met drie detailniveaus. |
 | pigeonspots.js | 328 | de maat van een duif op de voerplek t.o.v. |
+| pinmap.js | 80 | A small province map with pins as choices (ADR 0096): your neighbourhoods, your fields, what is for sale. |
 | pionnen3d.js | 69 | De pionnen van de afzetting op de A7 (#411, sidejob_tjalke.js): echte rekwisieten (breakables.js), dus een auto tikt ze om met een tik en ze buitelen weg. |
 | pitch.js | 203 | Standplaatsen voor de snackwagen (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md, sectie "Snackwagen en Us Mem Snacks"): de plekken in de provincie waar een ... |
 | pitchcard.js | 40 | Het kaartje van een standplaats op de kaartlaag Standplaatsen (Snackimperium, epic #1095, #1102): naam, plaats, stand, druk, vergunning, wat het kost en de k... |

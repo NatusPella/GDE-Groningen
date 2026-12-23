@@ -596,6 +596,13 @@ Since the UX audit of 23 November there is one component set, the screen print (
 | `.ds-z-blok` | blocks for health, stock or condition, `blocks()`; anything above zero shows at least one | none | `--laag` (one left: red) |
 | `.ds-z-punt` | pink dot: something waits here, `waitDot()`; a number only when you act on it | none | none |
 | `.ds-z-foto` | a picture from the game; text sits on an ink band, never loose on the picture | `__band` | none |
+| `.ds-z-blad` | the fixed shape of a sheet: large title with the choices next to it, content that fills the room, the chosen thing on the right (`sheet()`) | `__kop`, `__titel`, `__hoofd`, `__naast`, `__voet`, `--twee` | none |
+| `.ds-z-keuzes`, `.ds-z-keuze` | the parts of a sheet: a sign with one word (`choices()`) | none | pressed, focus |
+| `.ds-z-raster` | tiles that grow with the room; set `--ds-kol` (`grid()`) | none | none |
+| `.ds-z-held` | the big picture of a sheet with title, one line and buttons (`hero()`) | `__label`, `__band`, `__knoppen` | none |
+| `.ds-z-feit` | one fact next to a sign (`fact()`) | none | none |
+| `.ds-z-ring` | progress per kind around a sign (`ring()`) | `__baan` | none |
+| `.pin-kaart` | province map with pins as buttons, at most 24 (`pinmap.js`) | `__speld`, `__speld--eigen`, `__bron` | pressed, focus |
 | `.ds-z-toptabs`, `.ds-z-toptab` | the seven tabs at the top of the menu: a sign with one word | none | `[aria-selected="true"]` is bordgroen |
 | `.ds-z-zij` | the parts of a tab, on the left | `__rij` | `[aria-current="page"]` |
 <!-- ds-componenten:end -->

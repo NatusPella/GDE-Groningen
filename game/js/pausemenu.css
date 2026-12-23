@@ -1466,6 +1466,8 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .ra-t { text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"], #pause-menu[data-niveau="scherm"] .pm-zij .ra[aria-current="page"] { background: transparent; }
 #pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: -3px; }
+/* leesmaten van versie 2 (docs/UI-REVIEW-23-12.md): het menu staat op 1920 breed, dus op een scherm van 1280 is alles een derde kleiner */
+#pause-menu { --ds-t-body: 24px; --ds-t-label: 22px; --ds-t-hulp: 21px; --ds-t-kop: 48px; --ds-tegel-teken: 72px; --ds-lijn-zeef: 3px; }
 /* het blad */
 #pause-menu .pm-sheet { left: calc(60px + var(--ds-zij-b)); right: 60px; top: 177px; bottom: 112px; border-radius: 0 var(--ds-r) var(--ds-r) 0; }
 #pause-menu.pm-zonder-zij .pm-sheet { left: 60px; border-radius: var(--ds-r); }
