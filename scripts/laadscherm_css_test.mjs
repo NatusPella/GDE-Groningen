@@ -15,7 +15,7 @@ for (const k of ['.ls-brand', '.ls-card', '.ls-bottom', '.ls-left', '.ls-main'])
 }
 ok(/display:\s*grid/.test(rule('#load-screen .ls-main')) && /grid-template-columns/.test(rule('#load-screen .ls-main')), 'het hoofdvak is een grid met twee kolommen');
 ok(/flex-direction:\s*column/.test(rule('#load-screen .ls-stage')) && /gap:\s*var\(--ls-gap\)/.test(rule('#load-screen .ls-stage')), 'de stage is een kolom met een vaste tussenruimte (hoofdvak boven, vaste zone onderaan)');
-ok(/justify-content:\s*space-between/.test(rule('#load-screen .ls-left')) && /gap:\s*var\(--ls-gap\)/.test(rule('#load-screen .ls-left')), 'links: logo boven, bestemming onder, nooit dichter dan --ls-gap');
+ok(/justify-content:\s*space-between/.test(rule('#load-screen .ls-left')) && /gap:\s*var\(--ls-gap\)/.test(rule('#load-screen .ls-left')), 'logo boven, bestemming onder, nooit dichter dan --ls-gap');
 ok(/--ls-gap:\s*clamp\(24px,/.test(rule('#load-screen .ls-stage')), 'de marge tussen logo en bestemming is minimaal 24 px en schaalt mee met de stagehoogte');
 ok(/--ls-h:\s*calc\(100vh \/ var\(--ui, 1\)\)/.test(rule('#load-screen .ls-stage')) && /zoom:\s*var\(--ui, 1\)/.test(rule('#load-screen .ls-stage')), 'de stage is het HUD-vak (venster gedeeld door --ui)');
 ok(/flex:\s*0 0 auto/.test(rule('#load-screen .ls-bottom')) && /min-height:\s*2\.6em/.test(rule('#load-screen .ls-step')), 'balk en statusregel staan in een vaste zone onderaan (ruimte voor twee regels, de zone springt niet)');
@@ -23,7 +23,7 @@ ok(/-webkit-line-clamp:\s*2/.test(rule('#load-screen .ls-step')), 'een lange sta
 
 // 2. "Naar <plaats>" is één bord; de bestemming krimpt en kapt af, nooit over het logo heen
 ok(/border:[^;]*var\(--ds-lijn-zeef\)/.test(rule('#load-screen .ls-card')) && /box-shadow:\s*var\(--ds-schaduw-hard\)/.test(rule('#load-screen .ls-card')), 'de bestemming staat op een bord (zeefdruklijn en harde schaduw)');
-ok(/max-width:\s*100%/.test(rule('#load-screen .ls-card')) && /width:\s*fit-content/.test(rule('#load-screen .ls-card')), 'het bord is zo breed als zijn inhoud, nooit breder dan de kolom');
+ok(/max-width:\s*100%/.test(rule('#load-screen .ls-card')) && /width:\s*100%/.test(rule('#load-screen .ls-card')), 'het bord is het blad onderin: de volle breedte, nooit breder');
 ok(!/position:\s*absolute/.test(rule('#load-screen .ls-kick')) && /background:\s*var\(--ds-c-ink-bord\)/.test(rule('#load-screen .ls-kick')), 'Naar is de groene strook van het bord, geen los label');
 const plaats = rule('#load-screen .ls-place');
 ok(/text-overflow:\s*ellipsis/.test(plaats) && /white-space:\s*nowrap/.test(plaats) && /overflow:\s*hidden/.test(plaats), 'een te lange plaatsnaam eindigt in een ellips');
@@ -31,13 +31,13 @@ ok(/clamp\(2\.5em, min\(calc\(\(100cqw/.test(plaats) && /var\(--n, 8\)/.test(pla
 ok(/container-type:\s*inline-size/.test(rule('#load-screen .ls-left')), 'de linkerkolom is de container voor cqw');
 ok(/--ls-fs:\s*clamp\(14px,/.test(rule('#load-screen .ls-stage')), 'de tekstgrootte van de stage schaalt met de hoogte, niet onder 14 px');
 ok(/font-size:\s*max\(13px, min\(1\.2em, calc\(var\(--ls-h\) \* 0\.03\)\)\)/.test(rule('#load-screen .ls-step')), 'de statusregel blijft op of boven de 13 px-vloer en groeit op een groot scherm tot 1,2 keer de tekst van de stage (hertest #1002)');
-ok(/clamp\(5em, min\(calc\(var\(--ls-h\) \* 0\.2\)/.test(rule('#load-screen .gde-logo')), 'het logo schaalt met de stagehoogte en de kolombreedte');
+ok(/clamp\(3em, calc\(var\(--ls-h\) \* 0\.1\), 5em\)/.test(rule('#load-screen .gde-logo')), 'het logo schaalt met de stagehoogte (klein kaartje linksboven, UI versie 2)');
 
 // 3. gedraaide kaartjes: de rotatie komt uit het token, het plaatje en het logo houden ruimte voor draai en schaduw
-ok(/rotate\(var\(--ds-schuin\)\)/.test(rule('#load-screen .ls-brand')) && /rotate\(calc\(var\(--ds-schuin\) \* -1\)\)/.test(rule('#load-screen .ls-bg')), 'de draai komt uit --ds-schuin (Rustig drukwerk zet hem op 0)');
+ok(/rotate\(var\(--ds-schuin\)\)/.test(rule('#load-screen .ls-brand')), 'de draai komt uit --ds-schuin (Rustig drukwerk zet hem op 0)');
 ok(/margin:\s*0 0 0\.5em/.test(rule('#load-screen .ls-brand')), 'het logo houdt ruimte onder zich voor draai en schaduw');
-ok(/left:\s*14px; top:\s*18px; width:\s*calc\(100% - 38px\); height:\s*calc\(100% - 42px\)/.test(rule('#load-screen .ls-bg')), 'het plaatje houdt in zijn vak ruimte voor draai en harde schaduw');
-ok(/box-shadow:\s*var\(--ds-schaduw-hard-roze\)/.test(rule('#load-screen .ls-bg')), 'het plaatje gebruikt het schaduwtoken');
+ok(/position:\s*absolute; inset:\s*0/.test(rule('#load-screen .ls-pic')) && /inset:\s*0/.test(rule('#load-screen .ls-bg')), 'het beeld vult het scherm (UI versie 2)');
+ok(/box-shadow:\s*var\(--ds-schaduw-hard\)/.test(rule('#load-screen .ls-bottom')), 'het blad onderin gebruikt het schaduwtoken');
 
 // 4. tokens, geen losse kleuren in de laadschermregels; minder beweging en rustig drukwerk
 const kleurloos = css.split('\n').filter((l) => /#load-screen/.test(l)).join('\n');

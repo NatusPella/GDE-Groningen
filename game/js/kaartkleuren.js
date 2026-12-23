@@ -80,7 +80,14 @@ export function gebiedKleuren() {
 // uit geeft meer tint (natuurlijker), drukwerk vlakker en lichter (zeefdruk). De lijnen, het papier en de inkt blijven gelijk, zodat het
 // contrast van wegen en markers bij elke stand klopt (kaart_ds3_test meet alle drie).
 export const WATER_BLAUW = '#2c7790';
-export const KAART_PALET_VERSIE = 'zeef-2';
+export const KAART_PALET_VERSIE = 'zeef-3';
+// UI versie 2 (22-12, ADR 0096), de tabel ZEEF3 van het ontwerp (docs/ui-prototype-21-12/maak_kaarten.mjs): blauw water, groen
+// park, steenkleurige huizen, witte straten en oranje hoofdwegen. Geel blijft van de route en een rood vlak van gevaar, dus de
+// kerk is donkere steen. Waar het ontwerp onder de leesbaarheidsgrens van de kaarttest bleef, is de tint donkerder genomen.
+export const ZEEF3 = {
+  park: '#a5cf8b', bos: '#6fae72', water: '#58aecb', waterrand: '#1f6d8c', kerk: '#8d6556',
+  huis: ['#e8c6ad', '#e2bba2', '#ecccb2', '#dfbdac', '#e6caa6'], wegrand: '#a08a6c', hoofdweg: '#f4a261', hoofdrand: '#8a4a1c', fiets: '#c8553d', voet: '#b59f7e',
+};
 
 // Twee hexen mengen: t = 0 geeft a, t = 1 geeft b.
 export function meng(a, b, t) {
@@ -95,24 +102,25 @@ export function kaartTintSterkte(m = wereldMeng()) {
 }
 
 // Het land van de grote kaart en van de minikaart (overdag; mapstyle.js zet er 's nachts de nachtfactor op).
+// Een straat is een witte vulling in een donkere rand: road, major en minor zijn de rand (die het contrast op het papier draagt,
+// en de hele lijn als de kaart ver uitgezoomd is), roadFill, majorFill en minorFill de vulling.
 export function kaartLand(m = wereldMeng()) {
-  const k = dsKleur, f = kaartTintSterkte(m);
-  const P = k('papier'), P2 = k('papier-2'), I = k('ink-inkt'), IZ = k('inkt-zacht'), B = k('ink-bord'), R = k('ink-roze'), WA = WATER_BLAUW;
+  const k = dsKleur, f = kaartTintSterkte(m), Z = ZEEF3;
+  const P = k('papier'), P2 = k('papier-2'), I = k('ink-inkt'), IZ = k('inkt-zacht'), W = k('wit');
   const tint = (a, b, t) => meng(a, b, Math.min(1, t * f)); // een vlaktint: sterker of zwakker met de Wereldkleur
+  const rand = meng(Z.wegrand, I, 0.45), steen = (c) => meng(c, I, 0.2);
   const kaart = {
-    meadow: meng(P, P2, 0.35), park: tint(P, B, 0.16), forest: tint(P, B, 0.34), tree: tint(P, B, 0.46), allot: tint(P, B, 0.1), sports: tint(P, B, 0.2),
+    meadow: meng(P, P2, 0.35), park: tint(P, Z.park, 0.8), forest: tint(P, Z.bos, 0.8), tree: tint(P, Z.bos, 1), allot: tint(P, Z.park, 0.5), sports: tint(P, Z.park, 0.9),
     village: meng(P2, P, 0.3), business: meng(P2, IZ, 0.16),
-    water: tint(P, WA, 0.55), ditch: tint(P, WA, 0.8), waterEdge: meng(WA, I, 0.15),
-    road: IZ, major: I, minor: meng(IZ, P, 0.3), cycle: meng(R, I, 0.12), foot: meng(IZ, P, 0.35), rail: I, railTie: P, turbine: I,
-    building: hexA(meng(P2, IZ, 0.5), 0.92), church: hexA(meng(R, P2, 0.45), 0.95),
+    water: tint(P, Z.water, 0.85), ditch: tint(P, Z.water, 1), waterEdge: Z.waterrand,
+    road: rand, major: meng(Z.hoofdrand, I, 0.35), minor: meng(Z.wegrand, I, 0.35), cycle: meng(Z.fiets, I, 0.12), foot: meng(Z.voet, I, 0.42), rail: I, railTie: P, turbine: I,
+    roadFill: W, majorFill: Z.hoofdweg, minorFill: W,
+    building: hexA(steen(Z.huis[1]), 0.92), church: hexA(Z.kerk, 0.95),
   };
-  // de minikaart is klein en wordt in één blik gelezen: iets sterkere wegen, gebouwen als gedekte vlakken in vijf tinten.
-  // 23-11 (strakker en mooier): de vijf tinten liggen dicht bij elkaar (grijs papier met een zweem roze, blauw of groen), zodat het
-  // land rustig is en de route en de doelen eruit springen; de kerk houdt zijn eigen kleur als herkenningspunt.
-  const GB = meng(P2, IZ, 0.36);
+  // de minikaart is klein en wordt in één blik gelezen: iets donkerder randen, gebouwen als gedekte steenvlakken in vijf tinten.
   const mini = {
-    ...kaart, meadow: meng(P, P2, 0.2), road: meng(IZ, I, 0.4), minor: meng(IZ, P, 0.2), foot: meng(IZ, P, 0.34),
-    building: meng(P2, IZ, 0.4), buildings: [meng(P2, IZ, 0.38), meng(P2, IZ, 0.44), meng(GB, R, 0.12), meng(GB, WA, 0.12), meng(GB, B, 0.1)], church: meng(R, P2, 0.45),
+    ...kaart, meadow: meng(P, P2, 0.2), road: meng(rand, I, 0.25), minor: meng(Z.wegrand, I, 0.3), foot: meng(Z.voet, I, 0.4),
+    building: steen(Z.huis[1]), buildings: Z.huis.map(steen), church: Z.kerk,
   };
   return { kaart, mini };
 }
@@ -143,8 +151,13 @@ export const PIRAMIDE_ZEEF1 = {
   green: [28, 100, 62], forest: [20, 69, 43], water: [44, 119, 144], waterEdge: [142, 178, 186],
   building: [243, 234, 211], minor: [138, 142, 129], normal: [186, 183, 171], major: [240, 237, 228], cycle: [239, 180, 169], rail: [134, 134, 124],
 };
+// De piramide van 22-11 (palet 'zeef-2', crèmepapier in grijsgroen): bij het laden herkleurd naar 'zeef-3'.
+export const PIRAMIDE_ZEEF2 = {
+  green: [209, 218, 198], forest: [169, 195, 170], water: [137, 175, 181], waterEdge: [42, 105, 126],
+  building: [156, 149, 132], minor: [127, 122, 109], normal: [77, 72, 60], major: [29, 27, 23], cycle: [208, 74, 83], rail: [29, 27, 23],
+};
 // De kleuren waarmee een gebakken piramide is getekend, naar zijn meta.palet (geen palet: de oude van vóór 21-11).
-export const piramideVan = (palet) => (palet === 'zeef-1' ? PIRAMIDE_ZEEF1 : PIRAMIDE_OUD);
+export const piramideVan = (palet) => (palet === 'zeef-2' ? PIRAMIDE_ZEEF2 : palet === 'zeef-1' ? PIRAMIDE_ZEEF1 : PIRAMIDE_OUD);
 const rgbVan = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 export function piramideNieuw() {
   const { kaart } = kaartLand();

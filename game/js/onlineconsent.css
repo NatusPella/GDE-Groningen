@@ -181,3 +181,20 @@ html.reduce-motion .dk-rij { transition: none; }
 .os-wie-uit .os-wie-inl { margin: 6px 0 8px; font-size: 17px; line-height: 1.4; }
 .os-wie-uit[open] table { margin-top: 4px; }
 @media (max-width: 640px) { .os-wie th, .os-wie td { display: block; width: auto; border-bottom: 0; padding: 4px 6px 0; } .os-wie td { padding-bottom: 6px; border-bottom: var(--ds-lijn) solid var(--ds-c-ink-inkt); } .os-kaart h2 { font-size: 36px; } }
+
+/* UI versie 2 (ADR 0096): de kaarten rond een nieuw spel als gelijke tegels met een teken: groot teken, naam, meters; de gekozen tegel
+   krijgt de groene rand (geel blijft voor de ene hoofdknop). */
+.dk-knoppen .sk-keuze, .sw-knoppen .sk-keuze { align-items: center; text-align: center; }
+.sw-knoppen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sw-kaart { width: min(1000px, 100%); }
+.sw-kaart .os-uitleg { margin: var(--ds-s-4) 0 0; }
+.dk-knoppen .sk-label, .sw-knoppen .sk-label { padding-right: 0; }
+.sw-knoppen .sk-label { font-size: var(--ds-t-kaart-titel); }
+.sw-knoppen .sk-uitleg { font-size: var(--ds-t-kaart-body); }
+.dk-keuze .sk-uitleg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dk-keuze .dk-meters { flex-direction: column; align-items: center; }
+.dk-meter svg { width: 24px; height: 24px; }
+.dk-blok i { width: 22px; height: 12px; }
+.dk-knoppen .sk-keuze:focus, .dk-knoppen .sk-keuze:focus-visible, .sw-knoppen .sk-keuze:focus, .sw-knoppen .sk-keuze:focus-visible { background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); outline-color: var(--ds-c-ink-bord); }
+@media (max-width: 900px) { .sw-knoppen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .sw-knoppen { grid-template-columns: 1fr; } }
