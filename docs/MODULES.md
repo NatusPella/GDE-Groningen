@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2644 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2645 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -553,7 +553,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | difficulty.js | 306 | #800/#1169: één bron voor de drie moeilijkheidsstanden, per save bewaard (savegame.js), te kiezen bij een nieuw spel (startscreen.js) en in Instellingen > Mo... |
 | difficultycard.js | 123 | De kaart "Hoe pittig moet het zijn?" (#1169): de pure regels en de Nederlandse tekst. |
 | difficultypanel.js | 121 | Instellingen > Moeilijkheid (#1169): het niveau van deze save en de opties eronder, in het pauzemenu. |
-| difficultyui.js | 174 | De kaart "Hoe pittig moet het zijn?" op het scherm (#1169; difficultycard.js is de regel en de tekst). |
+| difficultyui.js | 178 | De kaart "Hoe pittig moet het zijn?" op het scherm (#1169; difficultycard.js is de regel en de tekst). |
 | difficultyvote.js | 86 | Moeilijkheid bij Samen spelen is een gezamenlijke keuze, geen hostrecht (besluit eigenaar 22-11; #1169, #452). |
 | discgolf.js | 839 | - |
 | discgolfext.js | 53 | Disc golf extensions (minigames batch 3): pure rules on top of discgolfrules.js, no DOM, no THREE; node-tested in scripts/minigames3_test.mjs. |
@@ -901,17 +901,18 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hornreact.js | 118 | How the street answers a human driver: traffic ahead of a honking car makes way (or honks back), walkers in its path hurry aside, and a car that skims past a... |
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
-| hud_panel.js | 4053 | - |
+| hud_panel.js | 4098 | - |
 | hudbus.js | 388 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
 | hudcards.js | 549 | HUD cards: the one place short game messages show up, in the style of the "Nu op G-Music" card (left, under the health bars). |
 | hudgate.js | 17 | #659: het pauzemenu verbergt de HUD (visibility: hidden), maar de minimap, de prestatiekaart en de snelheidsmeter-prefetch bleven 60x/s doorrekenen. |
+| hudgoal.js | 40 | The words and numbers of the goal bar (UI version 2): as few words as possible, a step count as dots and the direction as an angle. |
 | hudgps.js | 77 | The GPS card's next turn (zone B): where the route ahead bends by more than a lane change, and which way. |
 | hudlinks.js | 58 | De locatiekaart naast de minimap (straat + plaats/buurt, "Bisschopskwartier / Grunn", #1079): één bron van waarheid voor hoe hoog hij staat. |
 | hudlook.js | 176 | The HUD's one visual language (#92, round 2). |
 | hudmoney.js | 20 | #661: de geldregel werd elke frame opnieuw geformatteerd (toLocaleString) en de wapen-kind-elementen twee keer per frame opgezocht. |
-| hudrules.js | 370 | The HUD's layout rules (the approved "HUD-regels" design): eight fixed zones, at most one thing per zone, four priorities, and what may show when. |
+| hudrules.js | 371 | The HUD's layout rules (the approved "HUD-regels" design): eight fixed zones, at most one thing per zone, four priorities, and what may show when. |
 | hudstack.js | 169 | Eén compacte verticale stapel voor de kaarten bovenin beeld (AAA, duivenspot en museum): uitleg, spotopdracht, hoogtekaart, ondertitel en naamplaten lagen ov... |
 | hudtext.js | 148 | How much text the HUD may show (#92). |
 | hunger.js | 59 | Licht honger (G38, besluit eigenaar 11-12): na een lange dag zonder eten loop je wat trager, tot je iets eet. |
@@ -1008,7 +1009,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | kaartactieui.js | 172 | De opmaak van de actiebalk, de reiskeuze en de uitleg op de kaart (#445, #602). |
 | kaartjescontrole.js | 162 | Kaartjesknipper (#437): treinloopbaan niveau 3. |
 | kaartkader.js | 29 | Het kader van de grote kaart (#901). |
-| kaartkleuren.js | 213 | Eén kleurmodule voor de kaart en de minikaart (20-11, ds-tokens): de kleuren van alles wat de kaart bovenop het land tekent komen uit het designsysteem (ds-t... |
+| kaartkleuren.js | 226 | Eén kleurmodule voor de kaart en de minikaart (20-11, ds-tokens): de kleuren van alles wat de kaart bovenop het land tekent komen uit het designsysteem (ds-t... |
 | kaartontdekking.js | 64 | Kaartontdekking (#899): de onbezochte gebieden echt uitgrijzen. |
 | kaartonthulling.js | 253 | Kaartonthulling (#990): de pure regels achter het visuele ontdekken van de kaart. |
 | kaartpad.js | 38 | De kaart met een controller (#1545): twee standen, zuiver en zonder DOM. |
@@ -1246,7 +1247,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
 | mapstyle.js | 253 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
 | maptiers.js | 110 | De vijf vaste zoomniveaus van de kaart (playtest 19-12, docs/KAART-ONTWERP.md): provincie, regio, stad, wijk, straat. |
-| mapview.js | 4013 | - |
+| mapview.js | 4138 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 95 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
@@ -1283,7 +1284,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | minigamelines3.js | 45 | Minigames batch 3: the invented lines of the carillonneur (Martinitoren), the snack-bar manager and the pancake-boat cook, all as text bubbles (no recorded v... |
 | minimapcadence.js | 44 | De minimap tekent niet elk frame (de kaart kost 2 tot 14 ms). |
 | minimapfog.js | 61 | De mist op de minikaart (playtest 19-12): hetzelfde ontdekkingsmasker als de grote kaart (fogmasklive.js), als één klein doek rond de speler (een cel per 100... |
-| minimapstyle.js | 123 | De stijl- en laagregels van de minimap (23-11, wens van de eigenaar: "de minimap mag strakker en mooier"). |
+| minimapstyle.js | 139 | De stijl- en laagregels van de minimap (23-11, wens van de eigenaar: "de minimap mag strakker en mooier"). |
 | minimaptap.js | 31 | De minikaart is aanklikbaar (#985): een tik of klik opent de kaart. |
 | missie_snackbar.js | 99 | Overlast bij de snackbar (#400): de regels van een korte bijbaan in de Herenstraat. |
 | missiedecor.js | 470 | #955: a mission can dress its own place. |
@@ -2120,7 +2121,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | startschermen.js | 46 | De keuzeschermen bij de start, als data (#1595 punt 12, #1615): hoogstens twee in plaats van vier. |
 | startscreen.js | 1108 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
 | startwoning.js | 93 | De startwoning (#1409): in het begin kiest de speler welk appartement Tammo en Tessa huren. |
-| startwoningui.js | 69 | De kaart "Waar wonen jullie?" bij een nieuw spel (#1409): vier appartementen in Paddepoel (startwoning.js is de regel). |
+| startwoningui.js | 71 | De kaart "Waar wonen jullie?" bij een nieuw spel (#1409): vier appartementen in Paddepoel (startwoning.js is de regel). |
 | statemachine.js | 140 | A small table-driven state machine (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
 | staticbatch3d.js | 578 | Static batching for city buildings and roads: the meshes of every building (road) in a 48 m cell are merged into one mesh per material, which turns a few hun... |
 | stationbord3d.js | 80 | De vertrekborden bij de stationsplekken (#1740): bij een abri met een haltenaam (herostations_sites.js, veld board) staat een bord met de echte vertrektijden... |
