@@ -37,7 +37,7 @@ t('de bron: eigen rail-item onder Bezit, tabs in het paneel, dynamisch label, ac
   assert.match(pm, /'Begin je boerderij'/);
   assert.match(pm, /begonnen \? 'Boerderij' : 'Begin je boerderij'/, 'de lijst noemt het onderdeel naar de stand van het spel (review 22-11)');
   const ui = lees('game/js/boerderijui.js');
-  assert.match(ui, /role="radio" class="[^"]*" data-bd=/, 'de onderdelen zijn een segmentbalk'); // #1243: een radiogroep in ds-z-segment
+  assert.match(ui, /headChoices\(PARTS, [^)]*attr: 'data-bd'/, 'de onderdelen zijn keuzes met een teken in de kop van het blad'); // ADR 0096
   assert.match(ui, /Begin je boerderij/);
 });
 

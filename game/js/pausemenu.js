@@ -1870,6 +1870,9 @@ function goBack() {
   // de oneShote uitleg op de kaart gaat met Escape (en B) eerst weg; de kaart blijft open
   if (tab === 'map' && (kaartUitlegSluiten() || kaartReisPopupSluiten() || kaartPlekkaartSluiten())) return; // daarna de reispopup en de plekkaart (21-11): een laag terug per Esc of B
   if (backToTile()) return;
+  // Bedrijven: a deeper sheet has its own step back (ADR 0096)
+  const step = activePanel().querySelector('[data-step-back]');
+  if (step && step.getClientRects().length) { step.click(); return; }
   // Spullen (#1013): een openstaande vraag "Weggooien?" gaat eerst weg met Escape
   if (tab === 'spullen' && spullenAnnuleer(activePanel())) return;
   // Samen spelen (#527): de hub met drie stappen gaat eerst zelf een stap terug, zodat Escape de sessie nooit

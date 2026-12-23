@@ -1248,7 +1248,6 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-padkop { padding: 0 var(--ds-s-3) var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-zeef-kop); }
 #pause-menu .pm-bind > .pm-padcap .pm-pad-g, #pause-menu .pm-bind > .pm-padcap .pad-g { margin-left: auto; }
 #pause-menu .bd-dag { margin-left: 40px !important; margin-right: 40px !important; }
-#pause-menu .bd-pane { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); padding-bottom: 32px; }
 #pause-menu .m-list.lb-list { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 
 /* Tekst minstens 13 px op het scherm, ook op 1280x720 waar het menu verkleind staat (--menu-min = 13px / zoom); gemeten met scripts/ui/menucontrast_scenes.js */
@@ -1339,7 +1338,6 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .lb-stand b { font-family: var(--ds-font-kop); font-size: 24px; font-weight: normal; }
 /* Boerderij: de onderdelen zijn tabs, dus het detail heeft de hele breedte */
 #pause-menu .pm-boerderij .bd-main { display: block; padding-top: 12px; }
-#pause-menu .pm-boerderij .bd-main > .bd-pane { width: auto; max-width: none; }
 #pause-menu .bd-begin { margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { #pause-menu .pm-flash { animation: none; background: color-mix(in srgb, var(--g) 30%, transparent); } }
 
