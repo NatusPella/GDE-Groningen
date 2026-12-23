@@ -29,7 +29,7 @@ import { fogRevealed } from './fogmasklive.js';
 import { fogShown } from './fogmask.js';
 import { drawActivityFrame } from './activityshapes.js';
 import { pinBlijftInMist } from './kaartontdekking.js';
-import { GLYPH_LIGHT as GLYPH_CREAM, mapCategory, mapFillColor, FLAT_INK, haloRim, HALO_DARK, HALO_LIGHT, mapPriority, miniIconScale, iconGapPx, badgeShape, badgeGlyphColor, shadeHex, stateLook, BADGE_UNITS, BADGE_GLYPH } from './mapicons.js';
+import { GLYPH_LIGHT as GLYPH_CREAM, mapCategory, mapFillColor, FLAT_INK, haloRim, HALO_DARK, HALO_LIGHT, mapPriority, miniIconScale, iconGapPx, badgeShape, badgeGlyphColor, shadeHex, stateLook, BADGE_UNITS, BADGE_GLYPH, PAPIER_SPELD } from './mapicons.js';
 import { facilitiesOf } from './facilities.js';
 import { getHorecaForRender } from './horeca.js';
 import { getShopsForRender, drawShopMapIcon, drawShopGlyph, storyTargetShop, drawStoryShopRing } from './shops.js';
@@ -2666,7 +2666,7 @@ function flatBlobSprite(kind, s, a, opts) {
       x.putImageData(o, 0, 0);
       return c;
     };
-    const fill = plane(maskA, mapFillColor(kind)), dark = plane(maskA, FLAT_INK), rim = plane(maskA, HALO_LIGHT);
+    const fill = plane(maskA, PAPIER_SPELD), dark = plane(maskA, FLAT_INK), rim = plane(maskA, HALO_LIGHT);
     const out = document.createElement('canvas');
     out.width = out.height = n;
     const oc = out.getContext('2d');
@@ -2703,6 +2703,7 @@ function badgePath(g, shape, w) {
 // De badge zelf (22-11, DS3: een harde buitenlijn, de categoriekleur met een lichte bovenkant en een zachte schaduw): één plek voor de
 // badge met een uitgesneden glyph (flatSprite) en de badge met een Phosphor-glyph (phBadgeSprite).
 function paintBadgeBody(oc, shape, W, fill, s, a) {
+  if (fill === PAPIER_SPELD) { paintPaperBody(oc, shape, W, s, a); return; }
   // soft shadow under the whole badge
   oc.save();
   oc.shadowColor = inkA('black', 0.55); oc.shadowBlur = 2.4 * s * a; oc.shadowOffsetY = 0.7 * s * a;
@@ -2722,12 +2723,24 @@ function paintBadgeBody(oc, shape, W, fill, s, a) {
   oc.restore();
 }
 
+// Het papieren speldje (keuring 23-12): vlak papier, één inktrand, een zachte schaduw. Geen lichte buitenlijn: het papier zelf leest op elke grond.
+function paintPaperBody(oc, shape, W, s, a) {
+  oc.save();
+  oc.shadowColor = inkA('black', 0.4); oc.shadowBlur = 2 * s * a; oc.shadowOffsetY = 0.6 * s * a;
+  badgePath(oc, shape, W);
+  oc.fillStyle = PAPIER_SPELD; oc.fill();
+  oc.restore();
+  badgePath(oc, shape, W);
+  oc.lineWidth = 1.5 * s * a; oc.strokeStyle = HALO_DARK; oc.stroke();
+}
+const speldVul = (kind, look) => (look.gray ? INK.locked : PAPIER_SPELD);
+
 // De badge met zijn Phosphor-glyph (mapmarkers.js): vet, in crème of inkt, optisch gecentreerd per vorm (mapicons.js BADGE_GLYPH).
 function phBadgeSprite(kind, s, a, opts, naam) {
   const paden = phosphorPaden(naam);
   if (!paden) return null;
   const look = stateLook(opts.state);
-  const fill = look.gray ? INK.locked : mapFillColor(kind);
+  const fill = speldVul(kind, look);
   const glyphCol = badgeGlyphColor(fill);
   const half = Math.ceil(13 * s + 6), n = Math.ceil(half * 2 * a);
   const out = document.createElement('canvas');
@@ -2812,7 +2825,7 @@ function flatSprite(kind, s, a, opts) {
     if (!area || light / area > 0.5 || light / area < 0.02 || x1 < x0) sprite = flatBlobSprite(kind, s, a, opts);
     else {
       const look = stateLook(opts.state);
-      const fill = look.gray ? INK.locked : mapFillColor(kind);
+      const fill = speldVul(kind, look);
       const glyphCol = badgeGlyphColor(fill);
       const half = Math.ceil(13 * s + 6), n = Math.ceil(half * 2 * a);
       const out = document.createElement('canvas');

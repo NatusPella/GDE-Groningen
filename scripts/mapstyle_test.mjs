@@ -98,7 +98,7 @@ ok(mapicons.FLAT_FILL === ICON_FILL && mapicons.HALO_DARK === INK.dark && mapico
 ok(mapicons.mapRimColor('hospital') === INK.cream && mapicons.mapRimColor('player') === 'rgba(240, 237, 228, 0.92)', 'rim colour per kind');
 
 // the zoom rule per icon category: from the table, one entry per category mapicons knows
-const MIN_WAS = { player: 0, partner: 0, goal: 0, mission: 0, police: 0, gevaar: 0, rival: 0, halte: 0, subdoel: 0, home: 0, own: 0.6, station: 0, zorg: 0.9, politiebureau: 0.9, garage: 1.1, job: 1.1, fun: 1.6, shop: 2, ommeland: 0.34, companion: 1.6, tip: 4, horeca: 6, flitspaal: 4, other: 2 };
+const MIN_WAS = { player: 0, partner: 0, goal: 0, mission: 0, police: 0, gevaar: 0, rival: 0, halte: 0, subdoel: 0, home: 0, own: 0.6, station: 0, ovhalte: 4, zorg: 0.9, politiebureau: 0.9, garage: 1.1, job: 1.1, fun: 1.6, shop: 2, ommeland: 0.34, companion: 1.6, tip: 4, horeca: 6, flitspaal: 4, other: 2 };
 ok(JSON.stringify(ICON_MIN_ZOOM) === JSON.stringify(MIN_WAS), 'icon categories show from the same zoom as before');
 const SAMPLE_KINDS = ['player', 'partner', 'userWaypoint', 'mm-gevaar', 'mm-rival', 'mm-halte', 'mm-subdoel', 'waypoint', 'cash', 'home', 'own', 'station', 'hospital', 'politiebureau', 'garage', 'sj-x', 'shop-x', 'dorp', 'companion', 'eierbalTip', 'horeca', 'flitspaal', 'pigeon', 'zzz'];
 for (const k of SAMPLE_KINDS) ok(mapicons.mapCategory(k) in ICON_MIN_ZOOM, 'zoom rule for the category of ' + k);
