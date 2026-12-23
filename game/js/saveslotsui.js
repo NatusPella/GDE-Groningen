@@ -264,6 +264,9 @@ export function openSaveSlots(opts = {}) {
       (prog != null ? `<span class="ssl-hero-prog"><span class="m-bar"><i style="width:${prog}%"></i></span><span class="bebas">${prog}% verhaal</span></span>` : '') + '</span></button>';
   };
 
+  // Spellen in the pause menu: a new game starts from here too (the same question as before, pausemenu.js)
+  const nieuwSpelKnop = () => (opts.onNew ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="nieuw-spel">${svg(IC.plus)}<span>Nieuw spel</span></button>` : '');
+
   let intro = true;
   const render = (focus) => {
     if (lijstVan) { renderLijst(focus); return; }
@@ -295,7 +298,7 @@ export function openSaveSlots(opts = {}) {
       ${mode === 'game' ? '<p class="ssl-note">Het spel bewaart vanzelf.</p>' : ''}
       <p class="ssl-msg" role="status">${esc(message)}</p>
       <footer class="ssl-foot"><button type="button" class="ssl-fb" data-grp="foot" data-do="import"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.import)}<span>Spel importeren</span></button>
-        ${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
+        ${nieuwSpelKnop()}${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
         <span class="ssl-fgrow"></span>${noBack ? '' : `<button type="button" class="ssl-fb" data-grp="foot" data-do="close">${svg(IC.back)}<span>Terug</span></button>`}</footer>
       ${coopQuestion()}${legacyAsk()}
     </section>`;
@@ -375,7 +378,7 @@ export function openSaveSlots(opts = {}) {
       <header class="m-head"><div><span class="m-eb">${esc(mode === 'start' ? 'Spel' : 'Pauze')}</span><h1 class="m-h1" id="ssl-title">Savegames van ${esc(spel.name)}</h1><p class="mut ssl-intro">Kies een savegame om vanaf daar verder te spelen.</p></div><div class="m-hr"><span class="mut">${d && !d.geenStore ? (d.auto || []).length + ' automatisch · ' + (d.eigen || []).length + ' eigen' : ''}</span></div></header>
       <div class="ssl-scroll">${nieuw}${body}</div>
       <p class="ssl-msg" role="status">${esc(message)}</p>
-      <footer class="ssl-foot"><span class="ssl-fgrow"></span><button type="button" class="ssl-fb" data-grp="foot" data-do="lijst-terug">${svg(IC.back)}<span>Terug</span></button></footer>
+      <footer class="ssl-foot">${nieuwSpelKnop()}<span class="ssl-fgrow"></span><button type="button" class="ssl-fb" data-grp="foot" data-do="lijst-terug">${svg(IC.back)}<span>${opts.lijstEerst ? 'Alle spellen' : 'Terug'}</span></button></footer>
     </section>`;
     rootEl.insertBefore(stage, file);
     const q = (x) => stage.querySelector(x);
@@ -390,7 +393,7 @@ export function openSaveSlots(opts = {}) {
   const lijstNa = (tekst, focus) => { bezig = false; message = tekst; lijstData = null; lijstFocus = focus || null; render(focus); laadLijst(); };
   const lijstActie = (act, id) => {
     const r = id ? recVan(id) : null;
-    if (act === 'lijst-terug') { if (opts.lijstVan) { close(); return; } const n = lijstVan; lijstVan = 0; lijstData = null; lijstVraag = null; message = ''; render({ slot: n }); return; }
+    if (act === 'lijst-terug') { if (opts.lijstVan && !opts.lijstEerst) { close(); return; } const n = lijstVan; lijstVan = 0; lijstData = null; lijstVraag = null; message = ''; render({ slot: n }); return; }
     if (act === 'rec-vraag-terug') { lijstVraag = null; render({ rec: id }); return; }
     if (bezig) return;
     if (act === 'bewaar-nieuw') {
@@ -469,6 +472,7 @@ export function openSaveSlots(opts = {}) {
   const kort = (sl) => sl.summary ? `${S.formatPlaytime(sl.summary.playSeconds)}${sl.summary.plek ? ' · ' + esc(sl.summary.plek) : ''}<br>${esc(euro(sl.summary.money))} · ${esc(S.agoText(sl.summary.savedAt) || dateText(sl.summary.savedAt))}` : '';
 
   const doAction = (act, want, n, rec = '') => {
+    if (act === 'nieuw-spel') { close(); if (opts.onNew) opts.onNew(); return; }
     if (lijstVan || act === 'lijst') {
       if (act === 'lijst') { const sl = n || sel; if (sl) openLijst(sl); return; }
       lijstActie(act, rec);

@@ -1403,7 +1403,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-spelov { padding: 0; overflow-y: auto; }
 /* QA 29-11: een volle Overzicht (veel loopbanen, Nu al-aanbod) drukte zijn blokken in elkaar en liet ze over elkaar heen vallen; nu scrollt het blad */
 #pause-menu .sp-ov > *, #pause-menu .pm-spelov > * { flex-shrink: 0; }
-#pause-menu .sp-opslaan { padding: 12px 64px 0; overflow-y: auto; min-height: 0; flex: 1; }
 #pause-menu [data-panel="spel"] .pm-inner { display: flex; flex-direction: column; min-height: 0; }
 /* Doorgaan is secundair zodra het paneel zijn eigen gele knop heeft (24-11): omlijnd, zonder geel */
 #pause-menu.pm-eigen-primair .pm-rail-go .pm-go { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); box-shadow: none; }
@@ -1561,29 +1560,6 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
 #pause-menu .pm-nu-acties .ds-z-knop { min-height: 64px; }
 
 /* Systeem > Opslaan (ADR 0096): het huidige spel groot met één gele knop, de andere daden als grote knoppen, de plekken als tegels */
-#pause-menu .sp-body.pm-opslaan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ds-s-4); }
-#pause-menu .sp-opslaan { display: block; }
-#pause-menu .pm-opslaan .ds-z-kaart.sp-spel { grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-3); }
-#pause-menu .pm-opslaan .sp-spel .sp-thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 36vh; }
-#pause-menu .pm-doe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-3); }
-#pause-menu .pm-doe__tegel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-s-1); min-height: var(--ds-tegel-h-laag); padding: var(--ds-s-2); text-align: center; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); }
-#pause-menu .pm-doe__tegel:hover, #pause-menu .pm-doe__tegel:focus-within { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); }
-#pause-menu .pm-doe__ic { width: var(--ds-s-6); height: var(--ds-s-6); }
-#pause-menu .pm-doe__tegel button { border: 0; background: none; padding: 0; color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); cursor: pointer; }
-#pause-menu .pm-doe__tegel button::after { content: ''; position: absolute; inset: 0; }
-#pause-menu .pm-doe__tegel button:focus-visible, html.pad-active #pause-menu .pm-doe__tegel button:focus { outline: none; }
-#pause-menu .pm-doe__tegel button:focus-visible::after, html.pad-active #pause-menu .pm-doe__tegel button:focus::after { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); border-radius: var(--ds-r); }
-#pause-menu .pm-doe__tegel button[aria-disabled="true"] { cursor: not-allowed; color: var(--ds-c-inkt-zacht); }
-#pause-menu .pm-doe__tegel small { font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
-#pause-menu .pm-doe--gevaar button { color: var(--ds-c-rood-tx); }
-#pause-menu .pm-slots__rij { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--ds-s-3); padding-bottom: var(--ds-s-3); }
-#pause-menu .pm-slot { display: flex; flex-direction: column; gap: var(--ds-s-1); padding: var(--ds-s-2); text-align: left; cursor: pointer; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); font: inherit; }
-#pause-menu .pm-slot .sp-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-#pause-menu .pm-slot b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
-#pause-menu .pm-slot small { font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
-#pause-menu .pm-slot:hover { background: var(--ds-c-sel-vlak); }
-#pause-menu .pm-slot:focus-visible, html.pad-active #pause-menu .pm-slot:focus { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-@media (max-width: 900px), (orientation: portrait) { #pause-menu .sp-body.pm-opslaan { grid-template-columns: minmax(0, 1fr) !important; } }
 
 /* Instellingen (ADR 0096): tabbladen als rij tekens, per instelling één regel, de uitleg van de gekozen rij op één vaste plek */
 #pause-menu .m-tabs.pm-tekens .m-tablist { flex-wrap: wrap; gap: var(--ds-s-2); }

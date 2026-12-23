@@ -254,7 +254,7 @@ const next = () => new Promise((r) => setTimeout(r, 0));
   ok(/pas in bij de volgende missie/.test(html) && /kies je samen/.test(html) && /Nooit weg uit het verhaal/.test(html), 'uitleg: later ingaan, de Samen-regel en dat het verhaal nooit blokkeert');
   ok(/Gaat in bij de volgende start/.test(html), 'opties die later ingaan zeggen dat');
   // #1275: geen tekstmuur voor de eerste keuze, één manier om te kiezen, het zijpaneel vergelijkt in plaats van te herhalen
-  ok(html.indexOf('data-setting="difficulty"') < html.indexOf('<p'), 'de kiezer staat boven elke uitlegalinea');
+  ok(html.indexOf('data-setting="difficulty"') < html.search(/<p[\s>]/), 'de kiezer staat boven elke uitlegalinea');
   ok(!/role="listitem"/.test(html) && /pm-diff-een/.test(html), 'de niveaukaarten zijn geen tweede keuzelijst: alleen het gekozen niveau staat eronder');
   ok(/<span class="m-chip">Samen spelen<\/span>/.test(html), 'de Samen-regel is een chip');
   const paneel = M.difficultyPaneHtml();
@@ -272,7 +272,7 @@ const next = () => new Promise((r) => setTimeout(r, 0));
   const pm = read('game/js/pausemenu.js');
   ok(/pk\.dataset\.diffopt\) \{ changeWithGroup\(world, \{ type: 'option'.*stepDifficultyPicker\(pk, dir\)/.test(pm) && /syncDifficultyTab\(root\)/.test(pm) && /handleDifficultyClick\(t\)/.test(pm), 'pausemenu.js bedient de kiezers, de reset en de weergave');
   // #1460: Spelregels had een eigen knop naar Moeilijkheid naast het tabblad zelf (twee ingangen); de tekst wijst nu naar het tabblad
-  ok(!/data-goto-sub="settings:moeilijkheid"/.test(pm) && /staat op het tabblad Moeilijkheid ernaast/.test(pm), 'Instellingen > Spelregels heeft geen tweede ingang naar Moeilijkheid');
+  ok(!/data-goto-sub="settings:moeilijkheid"/.test(pm) && /\['spel', 'dobbelsteen', 'Spel', \['spel', 'moeilijkheid'\]\]/.test(read('game/js/settingsui.js')), 'Instellingen > Spel heeft Moeilijkheid erin, zonder tweede ingang');
 }
 
 // #1227, tekstdieet 29-11: de toetsregel is weg; Esc kiest nog steeds Standaard (de kaart heeft geen stap terug)
