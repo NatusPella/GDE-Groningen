@@ -38,6 +38,22 @@ export function plekBudget(snelheid, topsnelheid) {
   return Math.round(PLEK_MAX - (PLEK_MAX - PLEK_MIN) * k);
 }
 
+// ------------------------------------------------------------------ stand per moment (ADR 0096)
+// Wat je nu doet bepaalt hoe rustig de kaart is. Gezocht gaat voor binnen, binnen voor het vervoer.
+export function miniStand({ gezocht = 0, binnen = false, modus = 'lopen' } = {}) {
+  if (gezocht > 0) return 'gezocht';
+  if (binnen) return 'binnen';
+  if (modus === 'boot') return 'varen';
+  return modus === 'lopen' ? 'lopen' : 'rijden';
+}
+// Gezocht en varen: alleen de belangrijkste plekken (de lijst staat op belangrijkheid). Binnen: geen, je kunt er niet heen.
+export function standPlekken(stand, budget) {
+  if (stand === 'binnen') return 0;
+  return stand === 'gezocht' || stand === 'varen' ? Math.min(budget, PLEK_MIN) : budget;
+}
+// Plaatsnamen leiden af tijdens een achtervolging en zeggen niets binnen.
+export const standNamen = (stand) => stand !== 'gezocht' && stand !== 'binnen';
+
 // ------------------------------------------------------------------ beweging
 // Easing die niet van de framerate afhangt: de minimap tekent op 16 tot 100 ms en dt telt de overgeslagen frames mee.
 export const ease = (dt, rate) => 1 - Math.exp(-Math.max(0, dt || 0) * rate);
