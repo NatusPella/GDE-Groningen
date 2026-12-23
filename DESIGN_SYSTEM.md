@@ -436,7 +436,11 @@ Layouts are designed at couch distance and on the Steam Deck: large targets, d-p
 
 **HUD.** One goal bar on top (sign, two to four words, direction, distance, dots per step). Wanted is stars, an eye and a red minimap, without loose cards. Health is five blocks and shows on damage. Money, time, area, music and saving show only when they change. A key hint sits at the thing in the world. `decideHud` keeps deciding what may show.
 
-**Map and minimap.** One palette for both: blue water, green parks, stone houses, white streets, orange main roads. Yellow is only the route, a red area only danger.
+**Map and minimap.** One palette for both: blue water, green parks, stone houses, white streets, orange main roads. Yellow is the route of the story, dashed purple your own goal (see Routes below), a red area only danger.
+One source, `ZEEF3` in `kaartkleuren.js`: park `#a5cf8b`, wood `#6fae72`, water `#58aecb` with edge `#1f6d8c`, church `#8d6556`,
+houses `#e8c6ad` `#e2bba2` `#ecccb2` `#dfbdac` `#e6caa6`, street edge `#a08a6c`, main road `#f4a261` with edge `#8a4a1c`,
+cycle path `#c8553d`, footpath `#b59f7e`. These colours belong to the map only, never to a panel or a button.
+On a controller the left stick moves the map and the right stick zooms (#1545).
 
 **Shops.** One family: name and money on top, a picture and one price per thing, a receipt, one yellow button. Leaving without paying puts everything back.
 

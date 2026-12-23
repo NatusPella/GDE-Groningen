@@ -13,6 +13,7 @@
 //                LRU memory budget with pins, hysteresis, prefetch by
 //                speed and heading
 //   FrameQueue   work for the main thread, run with a time budget per frame
+import { repackTile } from './tilepack.js';
 import { decodeBlob, tileIndexOf, tileKey, tileOrigin, tileIndexX, tileIndexY, tileOriginX, tileOriginY, TILE_M } from './gdt.js';
 import { serialQueue } from './decodequeue.js'; // eslint-disable-line no-unused-vars -- niet meer gebruikt sinds de workerpool de terugvalrij doet (v077-b-workers-2); opruimen samen met decodequeue.js
 import { hitchlog } from './hitchlog.js';
@@ -623,6 +624,7 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
       intercept: (m, ctl) => {
         ctlOf.set(m.id, ctl);
         if (m.ms !== undefined) { noteWorker('tileDecode', m.ms, 0); if (m.prepMs) noteWorker('tilePrep', m.prepMs); }
+        if (m.tile) m.tile = repackTile(m.tile); // a small tile in one message; parts are packed by createAssembler (#1534)
         if (flow && flow.message(m.id, m)) return true; // a head or a part: the flow settles the job when the tile is whole
         ctlOf.delete(m.id);
         if (m.error) ctl.settle(false, new Error(m.error));

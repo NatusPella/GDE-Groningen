@@ -91,10 +91,10 @@ import { TIPS, createTipTracker } from './policetips.js'; // de uitleg bij de po
 import { areaName } from './verkenpunten.js';
 import { enqueueNotice, runNoticeQueue, registerNoticeHold } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
 import { bindSighting, announceSighting, sightingShowing } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
-import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
+import { ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
-import { initPrompts, updatePrompts, hintCount, measureHudObstacles } from './prompts.js';
+import { initPrompts, updatePrompts, hintCount, measureHudObstacles, hintLearnedOnce, markHintLearned } from './prompts.js';
 import { hudPixelRatio, sizeSquareCanvas, getUiScale, onUiScaleChange } from './uiscale.js';
 import { initCards, updateCards } from './hudcards.js';
 import { markerColors, onPaletteChange } from './a11y.js';
@@ -103,9 +103,9 @@ import { sterTeken } from './a11ylogic.js';
 import { drawMissionGlyph } from './missionicons.js';
 import { drawMapGlyph, phosphorPaden } from './mapglyphs.js';
 import { miniWind, windSterkte, windPijlHoek, windTekst } from './windmini.js';
-import { decideHud, zones, hudNow, cardYields, vehnameBottom, P3, DEFER_MAX, GPS_NEAR, nowPlayingSeconds, storySubLine } from './hudrules.js';
+import { decideHud, zones, hudNow, cardYields, vehnameBottom, P3, DEFER_MAX, GPS_NEAR, nowPlayingSeconds, storySubLine, PLACE_SHOW, PEEK_SHOW } from './hudrules.js';
 import { goalTitle, travelMode } from './goaltext.js';
-import { vehicleKind, speedoLook, meterLevel, hudEdge, distanceOwner, vehicleLabelOwner } from './hudlook.js';
+import { vehicleKind, speedoLook, meterLevel, hudEdge, vehicleLabelOwner } from './hudlook.js';
 import { nextTurn, turnText, etaText, dichtstbijDoel } from './hudgps.js';
 import { airEtaText } from './airguide.js';
 import { airCard, cutTitle } from './airguidecard.js'; // #1038: één kaart in de lucht, plaatsnaam en handeling
@@ -116,7 +116,7 @@ import { limitSign, limitRoad, limitCtx, LIMIT_LABEL } from './speedlimit.js'; /
 import { roadUnder, sirenExempt } from './trafficlaw.js';
 import { vehicleMode, travelModeOf, roadAllowed, minimapScale, minimapTopSpeed, northUp, MINIMAP_MODE } from './roadaccess.js';
 import { cellNeedsRebuild } from './tilecache.js';
-import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, LAND_TEGEL_REIK_M, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
+import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, miniStand, standPlekken, standNamen, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, LAND_TEGEL_REIK_M, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
 import { hudDate } from './hudcalendar.js';
 import { fmtTime } from './missionstats.js';
 import { LANDMARK_LINES } from './placelines.js';
@@ -140,6 +140,8 @@ import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achte
 import { getViewAnchor, easeAnchor, mapUpRotation } from './viewanchor.js'; // wat als jij telt: duif, heli, trein, voertuig of figuur (#1141)
 import { maakWidget, zetAankondiger } from './regelwidget.js'; // #987: regel als icoon en meter (eierrit)
 import { noticeBar } from './melding.js'; // #988: het aflopende balkje op de radiokaart
+import { blocks, dots } from './dsvisual.js'; // UI versie 2 (ADR 0096): blokjes en stippen in plaats van balken en tellers
+import { goalStep, goalShort, goalSubShort, goalBearing } from './hudgoal.js';
 // portraits share the HUD's green (DESIGN_SYSTEM: no blue accents); speaker
 // colours stay in subtitles
 const HUD_ACCENT = INK.greenLight;
@@ -203,7 +205,7 @@ function modeCard(route, mode, me, map) {
   return null;
 }
 // #985 (eigenaar 20-11): the revs are a thin bar inside the speed card, not a separate big arc
-const RPM_ARC = 'M7 7H193';
+const RPM_ARC = 'M33.85 135.28A72 72 0 1 1 144.15 135.28'; // een wijzerplaat van 260 graden (UI versie 2)
 // the red zone starts at this share of the arc
 const RPM_RED_AT = 85;
 
@@ -233,7 +235,7 @@ export function initHud(world) {
   topRight.className = 'hud-top-right';
   topRight.innerHTML =
     '<div class="hud-clock" role="timer" aria-label="Tijd in het spel"><span class="hud-special" hidden></span><span class="hud-date"></span><b class="hud-time"></b></div>' +
-    '<div class="hud-wanted" role="img" hidden><div class="hw-status"><span class="hw-why" hidden></span><b class="hw-tekst"></b><div class="hud-search" hidden><i role="img" aria-label="Zoekgebied"><i></i></i></div></div></div>' +
+    '<div class="hud-wanted" role="img" hidden><span class="hw-oog">' + icoon('oog', { cls: 'hw-ziet' }) + icoon('oog_uit', { cls: 'hw-zoekt' }) + '</span><div class="hw-status"><span class="hw-why" hidden></span><b class="hw-tekst"></b><div class="hud-search" hidden><i role="img" aria-label="Zoekgebied"><i></i></i></div></div></div>' +
     '<div class="hud-moneyrow"><span class="hud-money-delta"></span><span class="hud-money ds-m-tik"></span></div>' +
     '<div class="hud-weapon"></div>';
   root.appendChild(topRight);
@@ -242,7 +244,7 @@ export function initHud(world) {
   const speedo = document.createElement('div');
   speedo.className = 'hud-speedo';
   speedo.innerHTML = '<div class="sp-main"><b class="sp-val">0</b><span class="sp-unit">km/u</span><div class="sp-gears" role="img" aria-label="Versnelling"></div>' +
-    `<svg class="sp-rpm" viewBox="0 0 200 14" preserveAspectRatio="none" role="img" aria-label="Toerental"><path class="rpm-bg" d="${RPM_ARC}"/><path class="rpm-zone" d="${RPM_ARC}" pathLength="100" stroke-dasharray="${100 - RPM_RED_AT} 100" stroke-dashoffset="${-RPM_RED_AT}"/>` + // ds3-uitzondering: toerentalboog, de dash-lengte volgt het toerental (meetgeometrie, geen icoon)
+    `<svg class="sp-rpm" viewBox="0 0 178 178" role="img" aria-label="Toerental"><path class="rpm-bg" d="${RPM_ARC}"/><path class="rpm-zone" d="${RPM_ARC}" pathLength="100" stroke-dasharray="${100 - RPM_RED_AT} 100" stroke-dashoffset="${-RPM_RED_AT}"/>` + // ds3-uitzondering: toerentalboog, de dash-lengte volgt het toerental (meetgeometrie, geen icoon)
     `<path class="rpm-fill" d="${RPM_ARC}" pathLength="100" stroke-dasharray="0 100"/></svg>` +
     '<span class="sp-limiet" hidden role="img"></span>' +
     '<span class="sp-zender" hidden aria-label="Radiozender">' + icoon('muziek', { maat: 14 }) + '<b></b></span></div>'; // #988: de zender van het voertuig, licht kort op bij een wissel
@@ -279,8 +281,10 @@ export function initHud(world) {
   const mission = document.createElement('div');
   mission.className = 'hud-mission';
   mission.setAttribute('aria-live', 'polite'); liveRegions.push(mission);
-  mission.innerHTML = icoon('doel', { cls: 'hud-obj-icon' }) +
-    '<div class="hud-obj-text"><div class="hud-mission-label"></div><div class="hud-mission-progress"></div><div class="hud-obj-keys" aria-label="Besturing" hidden></div><div class="hud-obj-regel" hidden></div></div><span class="hud-obj-dist"></span>';
+  // UI versie 2: een doelbalk met teken (tijdens het rijden de afslag), een paar woorden, stippen per stap, richting, afstand en klok
+  mission.innerHTML = '<span class="hud-obj-sign">' + icoon('doel', { cls: 'hud-obj-icon' }) + '<b class="hud-obj-turn"></b></span>' +
+    '<div class="hud-obj-text"><div class="hud-mission-label"></div><div class="hud-mission-progress"></div><div class="hud-obj-regel" hidden></div></div><span class="hud-obj-dots"></span>' +
+    '<span class="hud-obj-way">' + icoon('pijl_omhoog', { cls: 'hud-obj-arrow' }) + '<span class="hud-obj-dist"></span></span><b class="hud-obj-time"></b>';
   zoneB.insertBefore(mission, gps);
 
   // zone E: the radio station (an achievement goes first, hudcards.js)
@@ -326,12 +330,12 @@ export function initHud(world) {
       try { new ResizeObserver(meet).observe(mmCanvas, { box: 'device-pixel-content-box' }); } catch (e) { new ResizeObserver(meet).observe(mmCanvas); }
     } catch (e) { /* zonder meting: CSS-maat keer verhouding */ }
   }
-  // #1175: de sterren staan op de minimap, alleen bij 1 ster of meer; de schermlezer hoort één regel (de aria-label van de statuskaart)
+  // #1175: de sterren alleen bij 1 ster of meer; de schermlezer hoort één regel (de aria-label van de statuskaart)
   const mmSterren = document.createElement('div');
   mmSterren.className = 'hud-mm-sterren';
   mmSterren.hidden = true;
   mmSterren.setAttribute('aria-hidden', 'true');
-  mmWrap.appendChild(mmSterren);
+  topRight.querySelector('.hud-wanted').insertBefore(mmSterren, topRight.querySelector('.hw-status')); // UI versie 2: sterren naast het oog rechtsboven; de minimap houdt een rode rand
   root.appendChild(mmWrap);
   // #990: een nieuwe streek ontdekt (ook onderweg, kaart dicht): de rand van de minimap gloeit even op, geen beweging nodig
   let ontdekT = 0;
@@ -394,6 +398,12 @@ export function initHud(world) {
   });
   mmWrap.addEventListener('pointerleave', () => { if (!mmPointer) return; mmPointer = null; mmHoverKey = ''; mmPrev = null; setMmTitle(''); });
 
+  // toetsuitleg op de hintplek rechtsonder (niet in de doelbalk), alleen de eerste keer (ADR 0096)
+  const keyHint = document.createElement('div');
+  keyHint.className = 'hud-obj-keys';
+  keyHint.hidden = true;
+  root.appendChild(keyHint);
+
   const fcol = document.createElement('div');
   fcol.className = 'hud-fcol';
   root.appendChild(fcol);
@@ -414,10 +424,10 @@ export function initHud(world) {
           '<span class="hud-chip honger" role="status" hidden>' + icoon('energie') + '<span class="hud-honger-txt"></span></span>' +
           '<button type="button" class="hud-chip hud-mute" tabindex="-1" aria-label="Geluid staat uit" title="Geluid staat uit" hidden>' + icoon('geluid_uit', { maat: 'm' }) + '</button>' +
         '</div></div>' +
-        '<div class="hud-meter hp" role="meter" aria-label="Gezondheid" aria-valuemin="0" aria-valuemax="100">' + icoon('hart_vol', { maat: 16, cls: 'hud-meter-ic' }) + '<div class="hud-bar"><div class="hud-bar-ghost"></div><div class="hud-bar-fill health"></div></div><b></b></div>' +
-        '<div class="hud-meter ar" hidden role="meter" aria-label="Pantser" aria-valuemin="0" aria-valuemax="100">' + icoon('schild', { maat: 16, cls: 'hud-meter-ic' }) + '<div class="hud-bar"><div class="hud-bar-ghost"></div><div class="hud-bar-fill armor"></div></div><b></b></div>' +
-        '<div class="hud-meter st" hidden role="meter" aria-label="Uithoudingsvermogen" aria-valuemin="0" aria-valuemax="100"><span class="hud-meter-ic" aria-hidden="true"></span><div class="hud-bar"><div class="hud-bar-fill stamina"></div></div></div>' +
-        '<div class="hud-meter veh" hidden role="meter" aria-label="Voertuig" aria-valuemin="0" aria-valuemax="100">' + icoon('auto', { maat: 16, cls: 'hud-meter-ic veh-ic' }) + '<span class="veh-name"></span><div class="hud-bar"><div class="hud-bar-ghost"></div><div class="hud-bar-fill vehicle"></div></div></div>' +
+        '<div class="hud-meter hp" role="meter" aria-label="Gezondheid" aria-valuemin="0" aria-valuemax="100">' + icoon('hart_vol', { maat: 16, cls: 'hud-meter-ic' }) + '<span class="hud-blk" aria-hidden="true"></span><b></b></div>' +
+        '<div class="hud-meter ar" hidden role="meter" aria-label="Pantser" aria-valuemin="0" aria-valuemax="100">' + icoon('schild', { maat: 16, cls: 'hud-meter-ic' }) + '<span class="hud-blk" aria-hidden="true"></span><b></b></div>' +
+        '<div class="hud-meter st" hidden role="meter" aria-label="Uithoudingsvermogen" aria-valuemin="0" aria-valuemax="100">' + icoon('energie', { maat: 16, cls: 'hud-meter-ic' }) + '<span class="hud-blk" aria-hidden="true"></span></div>' +
+        '<div class="hud-meter veh" hidden role="meter" aria-label="Voertuig" aria-valuemin="0" aria-valuemax="100">' + icoon('auto', { maat: 16, cls: 'hud-meter-ic veh-ic' }) + '<span class="veh-name"></span><span class="hud-blk" aria-hidden="true"></span></div>' +
       '</div>' +
     '</div>';
   fcol.appendChild(topLeft);
@@ -429,10 +439,10 @@ export function initHud(world) {
     root,
     narration,
     character: topLeft.querySelector('.hud-character'),
-    healthFill: topLeft.querySelector('.health'),
-    armorFill: topLeft.querySelector('.armor'),
-    staminaFill: topLeft.querySelector('.stamina'),
-    vehFill: topLeft.querySelector('.vehicle'),
+    hpBlk: topLeft.querySelector('.hud-meter.hp .hud-blk'),
+    arBlk: topLeft.querySelector('.hud-meter.ar .hud-blk'),
+    stBlk: topLeft.querySelector('.hud-meter.st .hud-blk'),
+    vehBlk: topLeft.querySelector('.hud-meter.veh .hud-blk'),
     hpRow: topLeft.querySelector('.hud-meter.hp'),
     arRow: topLeft.querySelector('.hud-meter.ar'),
     stRow: topLeft.querySelector('.hud-meter.st'),
@@ -485,10 +495,13 @@ export function initHud(world) {
     vehName,
     missionLabel: mission.querySelector('.hud-mission-label'),
     missionProgress: mission.querySelector('.hud-mission-progress'),
-    objKeys: mission.querySelector('.hud-obj-keys'), // #824
+    objKeys: keyHint,
     objRegel: mission.querySelector('.hud-obj-regel'), // #987: regelwidgets onder de doelregel
     rwEgg: null, rwEggen: null, rwA: NaN, rwB: NaN, rwC: NaN, rwD: NaN,
     missionDist: mission.querySelector('.hud-obj-dist'),
+    objSign: mission.querySelector('.hud-obj-sign'), objIcon: mission.querySelector('.hud-obj-icon'), objTurn: mission.querySelector('.hud-obj-turn'),
+    objDots: mission.querySelector('.hud-obj-dots'), objWay: mission.querySelector('.hud-obj-way'), objArrow: mission.querySelector('.hud-obj-arrow'),
+    objTime: mission.querySelector('.hud-obj-time'),
     locationEl: location,
     district: location.querySelector('.hud-district'),
     street: location.querySelector('.hud-street'),
@@ -799,7 +812,7 @@ function updateVehicleName(dt, world) {
   if (vehNameTimer > 0) {
     vehNameTimer -= dt;
     if (vehNameTimer <= 0) els.vehName.classList.remove('on');
-  } else if (!v) els.vehName.classList.remove('on');
+  } else if (!v && els.vehName.classList.contains('on')) els.vehName.classList.remove('on'); // alleen schrijven bij een wijziging
 }
 
 // De dempindicator (#434): alleen zichtbaar als het geluid uit staat. #966: geen
@@ -808,7 +821,7 @@ function updateVehicleName(dt, world) {
 let muteHint = '';
 function updateMute() {
   const demp = isMuted();
-  els.mute.hidden = !demp;
+  if (els.mute.hidden === demp) els.mute.hidden = !demp;
   if (!demp) return;
   const touch = document.documentElement.classList.contains('touch-device');
   const label = dempMelding(true, { touch });
@@ -868,6 +881,7 @@ export function updateHud(dt, world) {
   updateTrainBand(els.root);
   updateMission(dt, world);
   updateGps(dt, world);
+  mergeGoalBar();
   updatePlace(dt, world);
   updateRaceHud(world);
   updateCards(dt, world);
@@ -1005,7 +1019,7 @@ function updateVisibility(dt, world) {
     banner: isBannerUp(),
     busy, dialogue,
     idle: now - S.lastInput,
-    wanted: world.wanted, wantedAgo: now - S.wantedAt, peekAgo: now - S.peekAt,
+    wanted: world.wanted, wantedAgo: now - S.wantedAt, peekAgo: now - S.peekAt, clockAgo: now - (S.clockAt ?? -Infinity),
     moneyAgo: now - S.moneyAt, moneySign: S.moneySign, nearShop: S.nearShop, moneyHeld: S.moneyHeld != null,
     armed: !!world.weapon && world.weapon !== 'fists', fighting: now - S.fightAt < 5, weaponAgo: now - S.weaponAt,
     hpFull: hp >= 99.5 && !(world.armor > 0 && world.armor < 100), hpAgo: now - S.hpAt, hpLow: hp < 30,
@@ -1110,9 +1124,14 @@ function updateLocation(dt, world) {
   // savegame.js's "Opgeslagen" sits in the location block
   if (!els.savedIn) {
     const t = document.querySelector('#hud > .hud-saved');
-    if (t) { els.locationEl.appendChild(t); els.savedIn = true; }
+    if (t) { els.fcol.insertBefore(t, els.fcol.firstChild); els.savedIn = true; } // niet in de buurtkaart: die is meestal weg
   }
   const district = currentDistrict(world);
+  // UI versie 2: de buurtnaam komt alleen als hij verandert (en bij kaart of pauze); Altijd houdt straat en buurt in beeld
+  const nu = nowS();
+  if (district !== els.locDistrict) { els.locDistrict = district; els.locAt = nu; }
+  const fresh = nu - els.locAt < PLACE_SHOW || nu - S.peekAt < PEEK_SHOW;
+  if (fresh !== els.locFresh) { els.locFresh = fresh; els.locationEl.classList.toggle('loc-fresh', fresh); }
   const h = hoofdspeler(world); // de plek van de speler van dit apparaat; de HUD hoort bij wie hier kijkt (#446)
   const area = ommelandArea(h.x, h.y);
   const country = !!area;
@@ -1329,12 +1348,19 @@ function updateMate(world) {
   if (!was) restartClass(els.mate, 'in');
 }
 
+// vijf blokjes (dsvisual.js): alleen herschrijven als het aantal gevulde blokjes verandert
+function setBlocks(el, pct) {
+  const n = pct > 0 ? Math.max(1, Math.round(pct / 20)) : 0;
+  if (el._n === n) return;
+  el._n = n;
+  el.innerHTML = blocks(n / 5);
+}
 const clampPct = (v) => Math.max(0, Math.min(100, Number.isFinite(v) ? v : 0));
 function updateBars(world) {
   const hp = Math.round(clampPct(world.health)), ar = Math.round(clampPct(world.armor));
   if (hp !== els.hpKey) {
     els.hpKey = hp;
-    setGhostBar(els.healthFill, els.healthFill.previousElementSibling, hp);
+    setBlocks(els.hpBlk, hp);
     els.hpNum.textContent = hp;
     els.hpRow.setAttribute('aria-valuenow', hp);
     const lvl = meterLevel(hp / 100);
@@ -1351,7 +1377,7 @@ function updateBars(world) {
   }
   if (ar !== els.arKey) {
     els.arKey = ar;
-    setGhostBar(els.armorFill, els.armorFill.previousElementSibling, ar);
+    setBlocks(els.arBlk, ar);
     els.arNum.textContent = ar;
     els.arRow.setAttribute('aria-valuenow', ar);
     const wasHidden = els.arRow.hidden;
@@ -1364,7 +1390,7 @@ function updateBars(world) {
     els.stKey = stKey;
     S.stAt = nowS();
     els.stRow.hidden = st == null;
-    if (st != null) { els.staminaFill.style.width = stKey + '%'; els.stRow.setAttribute('aria-valuenow', stKey); }
+    if (st != null) { setBlocks(els.stBlk, stKey); els.stRow.setAttribute('aria-valuenow', stKey); }
   }
   // the vehicle's damage under yours, with its name (the train has none)
   const v = hoofdspeler(world).inVehicle;
@@ -1379,7 +1405,7 @@ function updateBars(world) {
     if (vh != null) {
       setText(els.vehLabel, schadeLabel(vNaam, vFase)); // de fase ("Rookt") staat erbij zodra het niet meer heel is (#985)
       if (fresh) S.vehAt = -Infinity; else S.vehAt = nowS();
-      setGhostBar(els.vehFill, els.vehFill.previousElementSibling, vh);
+      setBlocks(els.vehBlk, vh);
       els.vehRow.setAttribute('aria-valuenow', vh);
       els.vehRow.classList.toggle('hurt', vh <= 35);
     }
@@ -1405,8 +1431,11 @@ function updateWanted(world) {
     const k = zoekBalkVulling(d, pol.searchRadius, world.wantedDecayTimer, cooldownOf(levelOf(Math.max(1, world.wanted | 0))));
     const w = Math.round(k * 50) * 2 + '%';
     if (els.searchBar.style.width !== w) els.searchBar.style.width = w;
+    const rest = Math.ceil(zoekStand(world).rest);
+    if (rest !== els.searchRest) { els.searchRest = rest; els.search.firstChild.setAttribute('aria-label', `Zoekgebied, nog ${rest} seconden tot een ster minder`); }
   }
-  els.search.hidden = !(searching && world.wanted > 0);
+  const zoekUit = !(searching && world.wanted > 0);
+  if (els.search.hidden !== zoekUit) els.search.hidden = zoekUit;
   const why = ster > 0 && world.stats ? whyIcoon(world.stats.lastWantedWhy) : null; // #1675: eigen laatste ster, lokaal per speler
   const key = ster + (searching ? 's' : '') + (why ? why.groep : '');
   els.mmWrap.classList.toggle('wanted', ster > 0);
@@ -1448,6 +1477,8 @@ function updateClock(world) {
   const t = getClockText(world);
   els.clock.hidden = !t;
   if (t === clockShown) return;
+  // UI versie 2: de klok verschijnt als er een uur verstrijkt (ook na slapen of snel reizen)
+  if (clockShown && t && t.slice(0, 2) !== clockShown.slice(0, 2)) S.clockAt = nowS();
   clockShown = t;
   els.time.textContent = t;
   // the date and a special day: once a game minute is plenty
@@ -1751,7 +1782,7 @@ function currentObjective(world) {
   if (world.wanted > 0 && !(m && m.phase === 'active')) {
     const searching = !!(world.police && world.police.searching);
     return {
-      kind: 'police', title: searching ? 'Blijf uit het zicht' : 'Ontsnap aan de politie', timer: '',
+      kind: 'police', title: searching ? 'Blijf uit zicht' : 'Schud ze af', timer: '',
       // tijdens de zoektocht zegt de regel hoe ver je van een ster af bent, niet alleen "ze zijn je kwijt":
       // de balk op de minimap is klein en deze regel staat waar je kijkt (decay: buiten de cirkel dubbel zo snel)
       tipId: politieUitleg(world, searching),
@@ -1799,6 +1830,30 @@ let goalHints = 0;
 let storyHints = 0; // UX-audit 23-11 (S6): hoeveel verhaaldoelen er al stonden (de routeregel alleen de eerste keren)
 
 let lastObjective = null;
+
+// Het teken links: de soort van het doel, of tijdens het rijden de eerstvolgende afslag met de afstand ernaartoe.
+const SIGN_ICON = { mission: 'vlag', job: 'pakket', police: 'rennen', goal: 'doel', story: 'verhaal' };
+let signKind = 'goal';
+function setSign(kind) { signKind = kind; }
+// De afslag en de klok gaan op in de doelbalk; de losse routekaart blijft alleen voor trein, boot en lucht (modeCard) of als er geen doel is.
+function mergeGoalBar() {
+  const merged = !els.mission.hidden && els.vis.objective !== false && !gpsState.card;
+  if (merged !== els.merged) { els.merged = merged; els.gps.classList.toggle('is-merged', merged); }
+  const turn = merged && !els.gps.classList.contains('no-turn') ? gpsState.turn : null;
+  const icon = turn ? TURN_ICON[turn.side] : SIGN_ICON[signKind] || 'doel';
+  if (icon !== els.signIcon) { els.signIcon = icon; setIc(els.objIcon, icon); }
+  const near = turn && Number.isFinite(turn.dist) ? formatDistance(turn.dist) : '';
+  setText(els.objTurn, near);
+  const aria = turn ? turnText(turn) : '';
+  if (aria !== els.signAria) {
+    els.signAria = aria;
+    els.objSign.classList.toggle('is-turn', !!turn);
+    if (aria) { els.objSign.setAttribute('role', 'img'); els.objSign.setAttribute('aria-label', aria); }
+    else { els.objSign.removeAttribute('role'); els.objSign.removeAttribute('aria-label'); }
+  }
+  setText(els.objTime, merged ? gpsState.timer : '');
+}
+
 const politieTip = { t: undefined, tracker: createTipTracker() };
 const missionTick = { t: 0 };
 function updateMission(dt, world) {
@@ -1812,7 +1867,7 @@ function updateMission(dt, world) {
   politieTip.tracker.tick(o && o.kind === 'police' && o.tipId ? o.tipId : null, tipDt, world.wanted || 0);
   if (o && o.kind === 'police' && o.tipId) o.sub = politieTip.tracker.tekst(o.tipId, o.sub);
   els.mission.hidden = !o || (!o.title && !o.timer);
-  if (els.mission.hidden) { els.objKey = ''; missionTick.secs = null; els.gps.classList.remove('time-low'); return; }
+  if (els.mission.hidden) { updateObjectiveKeys(world, ''); els.objKey = ''; missionTick.secs = null; els.gps.classList.remove('time-low'); els.mission.classList.remove('time-low'); return; }
   // #985: bij 30 en 10 s een melding, een piep en een rode klok; zonder klok wordt de stand vergeten
   const secs = o.timer && Number.isFinite(o.secs) ? o.secs : null;
   const warn = timeWarning(missionTick.secs, secs);
@@ -1824,6 +1879,7 @@ function updateMission(dt, world) {
     announce(tekst);
   }
   els.gps.classList.toggle('time-low', secs != null && secs <= 10);
+  els.mission.classList.toggle('time-low', secs != null && secs <= 10);
   const key = o.kind + '|' + (o.raw ?? o.title); // de bestemming, niet het werkwoord: instappen laat het doel niet opnieuw verschijnen
   if (key !== els.objKey) { els.objAt = world.time; if (o.kind === 'goal') goalHints++; if (o.kind === 'story') storyHints++; }
   // UX 28-11: zolang de HUD verborgen is (film, opening) loopt de verse-doelklok niet: het eerste doel van een nieuw spel kreeg zijn
@@ -1835,13 +1891,27 @@ function updateMission(dt, world) {
   // the route and the story speak for themselves after a moment: the card shrinks to the goal and the distance
   els.mission.classList.toggle('obj-fresh', world.time - els.objAt < hintTijd); // #985: de hulpregel alleen bij een nieuw doel
   els.mission.classList.toggle('obj-quiet', (o.kind === 'story' || o.kind === 'goal' || o.kind === 'police') && world.time - els.objAt >= Math.max(QUIET_AFTER, hintTijd + 2));
-  if (els.missionLabel.textContent !== o.title) els.missionLabel.textContent = o.title;
-  if (els.missionProgress.textContent !== sub) els.missionProgress.textContent = sub;
   const r = getActiveRoute();
-  // the turn card already carries the distance of the route. Een bijbaan deed hier niet mee en
-  // heeft ook geen eigen GPS-kaart, dus te voet naar een klus toe was er nergens een afstand.
-  const gpsShows = !els.gps.hidden && !els.gps.classList.contains('no-turn') && !els.gps.classList.contains('hv-off');
-  setText(els.missionDist, r && r.remaining > 12 && distanceOwner({ gps: gpsShows, objective: true }) === 'objective' ? formatDistance(r.remaining) : '');
+  // richting en afstand staan altijd in dezelfde balk; de afslagkaart gaat erin op (mergeGoalBar)
+  const at = o.kind === 'story' ? world.storyGuide : o.kind === 'goal' ? world.goal : o.kind === 'police' ? null : r && r.target;
+  const me = hoofdspeler(world);
+  const metres = r && r.remaining > 12 ? r.remaining : at && Number.isFinite(at.x) ? Math.hypot(at.x - me.x, at.y - me.y) : 0;
+  const dist = metres > 12 && o.kind !== 'police' ? formatDistance(metres) : '';
+  const step = goalStep(o.title, sub);
+  const title = goalShort(step.title, !!dist);
+  const line = goalSubShort(step.sub, !!dist);
+  if (els.missionLabel.textContent !== title) els.missionLabel.textContent = title;
+  if (els.missionProgress.textContent !== line) els.missionProgress.textContent = line;
+  setText(els.missionDist, dist);
+  const deg = dist && at && Number.isFinite(at.x) ? goalBearing(me, at, getViewAnchor(world, { body: me })) : null;
+  if (deg !== els.objDeg) {
+    els.objDeg = deg;
+    els.objWay.classList.toggle('no-dir', deg == null);
+    if (deg != null) els.objArrow.style.transform = `rotate(${deg}deg)`;
+  }
+  const stepKey = step.total ? step.done + '/' + step.total + '/' + step.next : '';
+  if (stepKey !== els.objStep) { els.objStep = stepKey; els.objDots.innerHTML = step.total ? dots(step.done, step.total, { next: step.next, label: 'Stap' }) : ''; }
+  setSign(o.kind);
   if (key !== els.objKey) {
     els.objKey = key;
     els.mission.dataset.kind = o.kind;
@@ -1864,11 +1934,10 @@ function updateRegelwidgets(world, kind) {
   const egg = kind === 'mission' && m && m.phase === 'active' && m.eggLimit ? m : null;
   const limo = kind === 'mission' && m && m.phase === 'active' && Number.isFinite(m.limoAfstand) ? m : null;
   updateLimoMeter(limo);
-  const zoek = updateZoekTeller(world, kind);
   const jobRegels = updateJobRegels(world, kind);
   if (!egg) {
     if (els.rwEgg) { els.rwEgg.verberg(); els.rwEggen.verberg(); }
-    if (!limo && !zoek && !jobRegels) els.objRegel.hidden = true;
+    if (!limo && !jobRegels && !els.objRegel.hidden) els.objRegel.hidden = true;
     return;
   }
   const vracht = egg.eggsVracht || { label: 'Eieren', icoon: 'ei' }; // V3c (#1460): M28 rijdt dozen
@@ -1905,26 +1974,7 @@ function updateJobRegels(world, kind) {
     w.ververs();
   }
   for (const [id, w] of wid) if (!nu.has(id)) w.verberg();
-  els.objRegel.hidden = false;
-  return true;
-}
-
-// #989: de zoektocht van de politie als teller: hoe lang nog tot er een ster af gaat. Alleen bij de doelregel Blijf uit
-// het zicht (kind 'police' en zoeken); hele seconden, dus hooguit één schrijfbeurt per seconde.
-function updateZoekTeller(world, kind) {
-  const aan = kind === 'police' && world.wanted > 0 && !!(world.police && world.police.searching);
-  if (!aan) {
-    if (els.rwZoek) els.rwZoek.verberg();
-    els.rwZoekA = undefined;
-    return false;
-  }
-  if (!els.rwZoek) { zetAankondiger(announce); els.rwZoek = maakWidget('teller', els.objRegel, { eenheid: 's', label: 'Tot een ster minder' }); }
-  const z = zoekStand(world), rest = Math.ceil(z.rest);
-  if (rest === els.rwZoekA && z.totaal === els.rwZoekB) return true;
-  els.rwZoekA = rest; els.rwZoekB = z.totaal;
-  els.objRegel.hidden = false;
-  els.rwZoek.inv.rest = rest; els.rwZoek.inv.totaal = z.totaal;
-  els.rwZoek.ververs();
+  if (els.objRegel.hidden) els.objRegel.hidden = false;
   return true;
 }
 
@@ -1959,6 +2009,8 @@ function besturingLabel(token) {
 }
 // per device and per session, never saved: a new session shows the line again until the player has moved
 const practice = createPractice();
+const KEY_HINT_S = 10;
+let keyHintCtx = '', keyHintAt = 0;
 function updateObjectiveKeys(world, kind) {
   if (!els.objKeys) return;
   // "Toetshints uit" hoort ook deze regel te verbergen: hij stond in de doellijn en niet in
@@ -1967,11 +2019,19 @@ function updateObjectiveKeys(world, kind) {
   const speler = hoofdspeler(world);
   // only the first story goal counts as practice: metres covered there make its line step aside (firststeps.js)
   if (kind === 'story' && speler) trackPractice(practice, hintContext(speler), speler.x, speler.y);
-  const hint = hintsOn && (kind === 'mission' || kind === 'job' || kind === 'police' || kind === 'story') ? controlHint(world, speler, { eerstedoel: kind === 'story', practice }) : null;
+  let hint = hintsOn && (kind === 'mission' || kind === 'job' || kind === 'police' || kind === 'story') ? controlHint(world, speler, { eerstedoel: kind === 'story', practice }) : null;
+  // alleen als uitleg de eerste keer: na KEY_HINT_S seconden in beeld is hij geleerd (teller van de toetshints, prompts.js)
+  if (hint && getSettings().hudMode !== 'alles') {
+    const id = 'ctl-' + hint.context;
+    if (keyHintCtx !== id) { keyHintCtx = id; keyHintAt = world.time; }
+    if (hintLearnedOnce(id)) hint = null;
+    else if (world.time - keyHintAt > KEY_HINT_S) { markHintLearned(id); hint = null; }
+  }
   const sig = hint ? hint.context + '|' + hint.groepen.map((g) => g.keys.join('+') + g.werk).join('|') : '';
   if (sig === els.objKeysSig) return;
   els.objKeysSig = sig;
   els.objKeys.hidden = !hint;
+  document.body.classList.toggle('hud-keyhint-on', !!hint); // hooguit een hint tegelijk: de andere wijken
   if (!hint) { els.objKeys.innerHTML = ''; els.objKeys.removeAttribute('aria-label'); return; }
   els.objKeys.innerHTML = hint.groepen.map((g) => '<span class="hud-obj-key">' +
     g.keys.map((k) => glyphHtml(besturingLabel(k))).join('') +
@@ -3293,7 +3353,8 @@ function drawMinimap(dt, world) {
     return out;
   };
 
-  if (edgeDistance(player.x, player.y) > -150) drawVillageNames(ctx, player, MM_RADIUS_M, toScreen);
+  const stand = miniStand({ gezocht: Math.max(world.wanted | 0, world.coopHudWanted | 0), binnen: !!world.camInterior, modus: mmMode });
+  if (standNamen(stand) && edgeDistance(player.x, player.y) > -150) drawVillageNames(ctx, player, MM_RADIUS_M, toScreen);
 
   const search = getPoliceSearch(world);
   if (search) {
@@ -3371,7 +3432,7 @@ function drawMinimap(dt, world) {
   if (storyAt) placed.push(storyAt[0], storyAt[1]);
   // a mission layer quiets the places that do not count for it
   // 23-11 (minimapstyle.js): hoe harder je gaat hoe minder plekken, en met een doel stappen ze een tree terug
-  if (!(layer && layer.quiet)) drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, plekBudget(mmSpeed, top), plekAlpha(!!nav.actief));
+  if (!(layer && layer.quiet)) drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, standPlekken(stand, plekBudget(mmSpeed, top)), plekAlpha(!!nav.actief));
   if (layer) {
     drawLayerAreas(ctx, layer, toScreen, mmScale, t);
     drawLayerLines(ctx, layer, toScreen, 3);

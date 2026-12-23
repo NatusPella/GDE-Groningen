@@ -159,3 +159,57 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
   #tune-menu .tm-card { max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
   #tune-menu .tm-lines { max-height: 8vh; }
 }
+
+/* versie 2 (ADR 0096): boven naam en geld, links het voertuig met wat de keuze doet, rechts de soorten, de keuzes, de bon en de knop.
+   De opmaak hieronder wint van de oude plaatsing van paneel en kaart. */
+#tune-menu .gm-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head head" "facts panel" "foot foot"; gap: var(--ds-s-4); padding: var(--ds-s-5) var(--ds-s-7); }
+#tune-menu .tm-head { grid-area: head; pointer-events: auto; display: flex; align-items: center; gap: var(--ds-s-5); padding: var(--ds-s-3) var(--ds-s-5); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
+#tune-menu .tm-merk { flex: none; width: var(--ds-top-teken); height: var(--ds-top-teken); }
+#tune-menu .tm-titel { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#tune-menu .tm-titel .m-h1 { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: var(--ds-lh-kop); text-shadow: var(--ds-misdruk); }
+#tune-menu .tm-tag { font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
+#tune-menu .tm-geld { display: flex; align-items: center; gap: var(--ds-s-3); }
+#tune-menu .tm-geld svg { width: var(--ds-s-6); height: var(--ds-s-6); }
+#tune-menu .tm-money { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+#tune-menu .tm-panel { grid-area: panel; position: relative; inset: auto; width: auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ds-zeef-bg); }
+#tune-menu .tm-pane { grid-area: facts; position: static; align-self: end; justify-self: start; width: min(520px, 100%); max-height: 100%; padding: 0; border: 0; background: none; overflow: visible; }
+#tune-menu .tm-facts { display: flex; flex-direction: column; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); margin-bottom: var(--ds-s-8); overflow-y: auto; scrollbar-width: thin; }
+#tune-menu .tm-chips { display: flex; }
+#tune-menu .tm-flash { display: flex; align-items: center; gap: var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
+#tune-menu .tm-fx { display: flex; flex-direction: column; gap: var(--ds-s-2); }
+#tune-menu .tm-fxr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
+#tune-menu .tm-fxr > small { min-width: 56px; font-family: var(--ds-font-zeef-tekst); font-weight: 400; text-align: right; }
+#tune-menu .tm-fxr.meer > small { color: var(--ds-c-groen-tx); }
+#tune-menu .tm-fxr.minder > small { color: var(--ds-c-rood-tx); }
+#tune-menu .tm-views { left: var(--ds-s-7); right: auto; bottom: auto; top: calc(var(--ds-s-8) + var(--ds-s-8)); background: var(--ds-zeef-bg); gap: var(--ds-s-1); padding: var(--ds-s-1) var(--ds-s-2); }
+#tune-menu .tm-vw { min-height: var(--ds-s-7); padding: 0 var(--ds-s-2); font-size: var(--ds-t-hulp); }
+#tune-menu.gm .m-tablist.tm-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ds-s-1); padding: var(--ds-s-3) var(--ds-s-4) 0; }
+#tune-menu .tm-tabk { display: none; }
+#tune-menu.gm .m-tablist .tm-tab { position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--ds-s-1); height: auto; min-height: var(--ds-s-8); padding: var(--ds-s-1); border: var(--ds-lijn-dik) solid transparent; border-radius: var(--ds-r); white-space: normal; text-align: center; line-height: var(--ds-lh-kop); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); letter-spacing: 0; box-shadow: none; color: var(--ds-zeef-tx); }
+#tune-menu.gm .m-tablist .tm-tab[aria-selected="true"] { border-color: var(--ds-c-ink-bord); background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-bord); color: var(--ds-zeef-tx); }
+#tune-menu .tm-tab .tm-ti { margin: 0; width: var(--ds-s-6); height: var(--ds-s-6); }
+#tune-menu .tm-tab small { position: absolute; right: var(--ds-s-1); top: 0; margin: 0; }
+#tune-menu .tm-deals { padding: var(--ds-s-2) var(--ds-s-4) 0; }
+#tune-menu .tm-main { flex: 1; min-height: 0; padding: var(--ds-s-3) var(--ds-s-4); }
+#tune-menu .tm-list { padding: var(--ds-s-1); margin: 0; flex: 1; box-sizing: border-box; overflow-y: auto; }
+#tune-menu .tm-card { flex: none; border: 0; border-top: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: 0; box-shadow: none; background: transparent; padding: var(--ds-s-2) var(--ds-s-4); gap: var(--ds-s-2); max-height: none; overflow: visible; }
+#tune-menu .tm-card .ds-z-kaart__kop { flex: none; background: transparent; border: 0; padding: 0; }
+#tune-menu .tm-card, #tune-menu .tm-card .ds-z-knop, #tune-menu .tm-card > * { rotate: none; transform: none; }
+#tune-menu .tm-card .ds-z-kaart__kop { display: none; }
+#tune-menu .tm-card .ds-z-kaart__titel { font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
+#tune-menu .tm-card .ds-z-knop { min-height: var(--ds-s-7); }
+#tune-menu .tm-card .tm-buy { flex-direction: row; justify-content: center; gap: var(--ds-s-3); }
+#tune-menu .tm-status:empty { min-height: 0; }
+#tune-menu .tm-status { background: transparent; flex: none; padding: 0 var(--ds-s-4) var(--ds-s-2); }
+#tune-menu .m-foot { grid-area: foot; position: static; justify-content: flex-end; }
+#tune-menu .m-foot .tm-close { order: -1; margin-right: auto; }
+@media (max-height: 780px) {
+  #tune-menu .tm-lines { max-height: 6vh; }
+  #tune-menu.gm .m-tablist .tm-tab { min-height: var(--ds-s-7); }
+  #tune-menu .tm-deals { max-height: var(--ds-s-7); overflow: hidden; }
+}
+@media (max-width: 760px) {
+  #tune-menu .gm-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "panel" "foot"; padding: var(--ds-s-2); }
+  #tune-menu .tm-pane { display: none; }
+  #tune-menu .tm-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

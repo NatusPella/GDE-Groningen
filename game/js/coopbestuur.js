@@ -50,10 +50,11 @@ export const TREK_TEKST = {
 //  vind(x, y, voertuigen) -> voertuig of null (vehicle.js findEnterableVehicle); vindProp(x, y) -> { prop, dist } of null; rijProp(world, prop, x, y) -> voertuig (de buurfiets als prop niet te claimen is)
 //  enter(lichaam, v, world) en exit(lichaam, map, world) (player.js enterVehicle en exitVehicle op het lichaam van de gast); drive(lichaam, dt, invoer, map, world)
 //  stap(lichaam, v, map, uit) -> true als de gast naast de deur van zijn stoel staat (player.js stapNaastDeur)
+//  deelt(v) -> mag een gast in dit eigen voertuig van wie het spel opende (#1565: het recht uit 'Delen', standaard wel)
 //  misdaad(world, slot, soort) (crime.js reportCrime met de gast als dader)
 //  los(world, slot, x, y) -> { ok, wacht } (coopnet.js losVoor); droog(world, lichaam, hoek) -> true als er droge grond bij het lichaam zelf is (coopnet.js zetDroogBij)
 //  trekUit(world, v, rol) -> passagier of null (pedestrians.js ejectPassenger: de bestaande trek-actie)
-const haken = { misdaad: null, vind: null, vindProp: null, rijProp: null, enter: null, exit: null, drive: null, stap: null, los: null, droog: null, trekUit: null };
+const haken = { deelt: null, misdaad: null, vind: null, vindProp: null, rijProp: null, enter: null, exit: null, drive: null, stap: null, los: null, droog: null, trekUit: null };
 export function zetBestuurHaken(h) { Object.assign(haken, h || {}); }
 
 export const rijders = (world) => world.coopRijders || (world.coopRijders = {});
@@ -91,7 +92,8 @@ export const coopRegelVoor = (v) => coopVanModel(v && v.model) || COOP_STANDAARD
 // Mag een gast dit voertuig besturen? Eerst de regel uit het register: een bus, trein of politieauto
 // staat op 'nee' (sinds besluit 11, 13-12, geldt dat niet meer voor een bus, politieauto of ambulance); een vrije helikopter of vliegtuig mag (#525, de invoer komt van zijn eigen as en knoppen); daarna de toestand van dit exemplaar (bezet, verkeer,
 // opdrachtauto, eigen auto van de host). Een eigen voertuig dat een gast meenam (#449, coopbezit.js)
-// mag wel, als die hem deelt (recht 'ik' is alleen voor de eigenaar). Geeft null als het mag, anders de reden.
+// mag wel, als die hem deelt (recht 'ik' is alleen voor de eigenaar), en sinds #1565 ook een eigen voertuig van wie het spel opende
+// (haak deelt; zonder die haak blijft het dicht). Geeft null als het mag, anders de reden.
 export function weigerReden(v, slot = null) {
   if (!v) return 'geen';
   // Samen spelen (#492): het voertuig van je eigen bijbaan bestuur je zelf, ook al is het een
@@ -104,9 +106,12 @@ export function weigerReden(v, slot = null) {
   if (v.driver || v.passenger || v.wrecked || v.sinking || v.disabled) return 'bezet';
   if (v.road || v.countryDrive) return 'verkeer';
   if (v.coopBezit) return magGebruiken(v.coopBezit.recht, slot, v.coopBezit.slot) ? null : 'gedeeld';
-  if (v.isHeroCar || (v.playerOwned && !v.farm) || v.storyCar || v.scripted || v.racer || v.cineTemp || v.homeStored || v._mount) return 'niet';
+  if (v.storyCar || v.scripted || v.racer || v.cineTemp || v._mount) return 'niet';
+  if (eigenVanOpener(v)) return !haken.deelt ? 'niet' : haken.deelt(v) ? null : 'gedeeld';
+  if (v.homeStored) return 'niet';
   return null;
 }
+const eigenVanOpener = (v) => !v.coopBezit && !!(v.isHeroCar || (v.playerOwned && !v.farm));
 export const magBesturen = (v, slot = null) => weigerReden(v, slot) === null;
 
 function zelfdeNiveau(v, l) { return Math.abs((v.z || 0) - (l.gz || 0)) <= 2; }
@@ -206,7 +211,7 @@ export function bestuurInstappen(world, slot) {
     const vlieg = haken.vind(l.x, l.y, alle.filter((q) => (q.isHeli || q.isPlane) && !q.driver));
     if (vlieg) { stoot(world, slot, BESTUUR_TEKST.vlieg); return { gedaan: true }; }
     // een eigen voertuig van een andere speler dat niet gedeeld is (#449)
-    const gedeeld = haken.vind(l.x, l.y, alle.filter((q) => q.coopBezit && !magGebruiken(q.coopBezit.recht, slot, q.coopBezit.slot)));
+    const gedeeld = haken.vind(l.x, l.y, alle.filter((q) => weigerReden(q, slot) === 'gedeeld'));
     if (gedeeld) { stoot(world, slot, BESTUUR_TEKST.gedeeld); return { gedaan: true }; }
     return { gedaan: false };
   }
@@ -229,10 +234,11 @@ export function bestuurInstappenIn(world, slot, v) {
 
 function stapIn(world, slot, l, v) {
   const proxy = maakProxy(world, slot, l, v);
-  const auto = !v.isBike && !v.isScooter && !v.isBoat && !v.farm && !v.coopBezit && !v.raceCar && !Number.isInteger(v.jobOwner); // een fiets, boot, wedstrijdwagen of het voertuig van een eigen bijbaan meenemen is geen misdaad (#492); een auto van een ander wel; de machines van de boerderij van de host en een gedeeld voertuig van een medespeler zijn voor iedereen (#415, #449, #443)
+  const auto = !v.isBike && !v.isScooter && !v.isBoat && !v.farm && !v.coopBezit && !eigenVanOpener(v) && !v.raceCar && !Number.isInteger(v.jobOwner); // een fiets, boot, wedstrijdwagen of het voertuig van een eigen bijbaan meenemen is geen misdaad (#492); een auto van een ander wel; de machines van de boerderij van de host en een gedeeld voertuig van een medespeler zijn voor iedereen (#415, #449, #443)
   const geparkeerd = !!(v.parked || v.parkSlot); // een auto aan de stoep: de gastheer ziet dat hij meegaat (#434)
   haken.enter(proxy, v, world);
   if (proxy.inVehicle !== v) return { gedaan: true }; // enterVehicle weigerde (er zat al iemand in)
+  v.homeStored = false; // uit de garage of van de oprit gereden (#1565)
   v.coopBestuurder = slot; v.wreckedByGast = null;
   v.speed = Math.abs(v.speed || 0) < 0.5 ? 0 : v.speed;
   l.inVeh = v; l.coopVoertuig = true; l.stoel = 0; // elke gast is een figuur (#502): ook plek 1 zit in inVeh
@@ -394,7 +400,7 @@ export function trekGast(world, slot) {
     return true;
   }
   if (!haken.trekUit || !haken.trekUit(world, v, rol)) return false;
-  const auto = !v.isBike && !v.isScooter && !v.isBoat && !v.farm && !v.coopBezit; // zoals bij instappen: een fiets of boot is geen misdaad (#434)
+  const auto = !v.isBike && !v.isScooter && !v.isBoat && !v.farm && !v.coopBezit && !eigenVanOpener(v); // zoals bij instappen: een fiets of boot is geen misdaad (#434)
   if (auto && haken.misdaad) haken.misdaad(world, slot, 'autoDiefstal');
   openDeurVoor(v, rol, 3); // de deur blijft open voor de uitstapper
   meld(TREK_TEKST.uit);

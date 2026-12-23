@@ -155,7 +155,7 @@ function garageTalk(w) {
       },
     });
   }
-  if (w.coopRole === 'client' && escapade && !escapade.lost) actions.push(deelActie(w, 'hero', 'Escapade'));
+  if (w.coopRole && escapade && !escapade.lost) actions.push(deelActie(w, 'hero', 'Escapade'));
   let n = 0;
   for (const e of lijst) {
     if (e.hero || n >= MAX_DELIVER || ['driving', 'locked', 'forsale'].includes(e.status)) continue;
@@ -164,7 +164,7 @@ function garageTalk(w) {
       label: `Breng de ${e.model || e.label} (${e.feeLabel})`,
       run: () => { const res = deliverOwnedVehicle(w, e.id); if (res.ok) closePauseMenu(); else say(res.text); },
     });
-    if (w.coopRole === 'client') actions.push(deelActie(w, e.id, e.model || e.label));
+    if (w.coopRole) actions.push(deelActie(w, e.id, e.model || e.label));
   }
   return { line, actions };
 }

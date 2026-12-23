@@ -15,6 +15,7 @@ import { planBaleAhead } from './countryplan.js';
 import { countryRailAhead } from './countryrails.js';
 import { waterClearance, pushOutOfWaterObstacles, insideWaterObstacle, swimmerCanLeave } from './waterindex.js';
 import { findEnterableVehicle, lookAngles, ENTER_REACH, findBlockedVehicle, STILL_SPEED, canEnterVehicle, distToVehicleBody, resolveBoomCollisions, resolveVehicleBuildingCollision, drivePlayerBoat, pushCircleOutOfVehicle, reportImpact, tickSinkingVehicles, speedCap, detachLiveBus } from './vehicle.js';
+import { meerijTik, meerijStap } from './meerijhost.js';
 import { hornAt } from './movablebridges.js';
 import { hornSluis } from './sluizen.js';
 import { waterAt, surfaceLiftAt, boatDeck } from './waterlevels.js';
@@ -167,7 +168,7 @@ export class Player {
     if (world.camYaw == null) world.camYaw = this.angle;
     // on foot the mouse orbits the camera (world.camYaw, the horizontal
     // direction it looks in); in a vehicle scene3d.js owns the orbit
-    if (!this.inVehicle && input.lookActive()) {
+    if (!this.inVehicle && !this.inVeh && input.lookActive()) {
       world.camYaw = turnAngle(world.camYaw, lookTurn(input.mouse.dx, MOUSE_TURN_PER_PX, getSettings().mouseSensitivity, world.scoped ? 0.3 : 1)); // #1553: een glitch-delta draait de camera nooit in één frame ver weg
     }
     if (!this.inVehicle && !world.cameraOverride && !world.paused) camJumpLog.track(world.camYaw, { mouseDx: input.mouse.dx, locked: input.mouse.locked, dt }, 'voet'); else camJumpLog.reset(); // #1553: een sprong boven 30 graden per beeld wordt lokaal genoteerd
@@ -183,6 +184,7 @@ export class Player {
       isKnockedDown(this, world);
       if (this.ragdoll) return;
     }
+    if (meerijTik(world, this, input)) return; // Samen spelen (#1565): passagier bij een gast, niets anders te doen dan uitstappen
     if ((input.wasPressed('e') || input.wasPressed('f')) && !this.crack) {
       if (this.water) {
         if (this.water === 'swim' && !this.inVehicle) this.swimInteract(world);
@@ -982,6 +984,7 @@ export class Player {
   interact(world) {
     if (lobbyDoorFirst(world)) return; // de deur van het portiek gaat voor (home.js tryHomeInteract, #1431)
     const v = findEnterableVehicle(this.x, this.y, this.sameLevel(world.vehicles), ENTER_REACH, lookAngles(this, world)); // het voertuig waar je naar kijkt of heen loopt (#1478)
+    if (meerijStap(world, this)) return; // #1565: naast het voertuig van een rijdende gast is E meerijden, ook met een vrije auto vlakbij (net als voor een gast)
     const pr = findRideableProp(this.x, this.y);
     if (pr && (!v || pr.dist < distToVehicleBody(v, this.x, this.y))) {
       if (pr.prop.locked) this.crack = { prop: pr.prop, t: 0 };

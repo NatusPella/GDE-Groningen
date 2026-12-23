@@ -2,7 +2,9 @@
 // Een nieuwe gast op dezelfde plek erft geen Meedoen-antwoord, geen ping-wachttijd en geen zin-ritme van zijn voorganger.
 //   node scripts/verfijn_samen_22_11_wegvallen_test.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import './node3d.mjs';
+import { maakSessie } from './lib/coopsessie.mjs';
+import { stopCoopNet } from '../game/js/coopnet.js';
 import * as M from '../game/js/coopmeedoen.js';
 import { createPings, addPing, vergeetPings } from '../game/js/partnerhud.js';
 import { createPhraseState, allowPhrase, forgetSender } from '../game/js/multiplayerphrases.js';
@@ -63,12 +65,26 @@ t('zinnen: het ritme van een vertrokken speler telt niet voor de volgende', () =
   assert.doesNotThrow(() => { forgetSender(null, 1); forgetSender(s, undefined); });
 });
 
-t('de host roept het vergeten aan als een gast echt weggaat (niet bij tijdelijk wegvallen)', () => {
-  const src = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  const leave = src.slice(src.indexOf('onLeave: (slot, why'), src.indexOf('onLost: (slot)'));
-  for (const deel of ['meedoenVergeet(nn.meedoen, slot)', 'forgetSender(nn.phraseRelay, slot)', 'vergeetPings(nn.pingRelay, slot)']) assert.ok(leave.includes(deel), deel);
-  const lost = src.slice(src.indexOf('onLost: (slot)'), src.indexOf('onEvent: (slot, body)'));
-  assert.doesNotMatch(lost, /meedoenVergeet/, 'wie terugkomt houdt zijn antwoord');
+// Met een echte host en gast (#1298): na "Spel verlaten" is de plek schoon, na wegvallen niet.
+const metStand = () => {
+  const s = maakSessie({ extraHost: { mission: { phase: 'active', index: 1, label: 'Het Loket' } } }); const gast = s.gasten[0], slot = gast.slot, nn = s.host.coopNet;
+  M.begin(nn.meedoen, '1|Het Loket', [slot]); M.antwoord(nn.meedoen, slot, true);
+  const zinnen = nn.phraseRelay || (nn.phraseRelay = createPhraseState()), pings = nn.pingRelay || (nn.pingRelay = createPings());
+  assert.ok(allowPhrase(zinnen, slot, 100)); assert.ok(addPing(pings, { x: 1, y: 1, van: slot }, 100));
+  return { s, gast, slot, nn, zinnen, pings };
+};
+t('de host vergeet Meedoen, zin-ritme en pings van een gast die echt weggaat', () => {
+  const { s, gast, slot, nn, zinnen, pings } = metStand();
+  stopCoopNet(gast.wereld); s.tik();
+  assert.equal(nn.meedoen.keuze[slot], undefined, 'zijn antwoord is weg');
+  assert.equal(zinnen.laatste[String(slot)], undefined);
+  assert.equal(pings.lijst.length, 0);
+});
+t('wie alleen wegvalt houdt zijn antwoord', () => {
+  const { s, gast, slot, nn } = metStand();
+  gast.link.cut(); s.tik(60 * 8);
+  assert.equal(nn.hub.roster.spelers.find((p) => p.slot === slot).verbinding, 'lost', 'hij is weggevallen');
+  assert.equal(nn.meedoen.keuze[slot], 'ja');
 });
 
 console.log(`verfijn_samen_22_11_wegvallen_test: ${n}/${n} ok`);

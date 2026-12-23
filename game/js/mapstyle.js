@@ -179,7 +179,7 @@ export function toRgba(color, alpha = 255) {
 // the phase flips, so the caches that depend on it are flushed once.
 const NIGHT_FACTOR = {
   meadow: 0.58, park: 0.6, ditch: 0.62, water: 0.62, waterEdge: 0.7, forest: 0.6, tree: 0.7, village: 0.65, allot: 0.62, sports: 0.6, business: 0.7,
-  road: 0.78, major: 0.86, minor: 0.78, cycle: 0.82, foot: 0.8, rail: 0.85, railTie: 0.7, turbine: 0.7,
+  road: 0.5, major: 0.6, minor: 0.5, roadFill: 0.8, majorFill: 0.86, minorFill: 0.8, cycle: 0.82, foot: 0.8, rail: 0.85, railTie: 0.7, turbine: 0.7,
   building: 0.75, church: 0.78,
 };
 const NIGHT_BLUE = 1.12;

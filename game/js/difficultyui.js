@@ -20,11 +20,15 @@ function metersHtml(level) {
   return `<span class="dk-meters" role="img" aria-label="${esc(meterWoorden(level))}">${levelMeters(level).map(rij).join('')}</span>`;
 }
 
+// UI versie 2 (ADR 0096): elk niveau een teken boven de naam
+const NIVEAU_TEKEN = { ontspannen: 'zon', standaard: 'fiets', uitdagend: 'energie' };
+
 // De niveau-weergave: drie knoppen met een korte beschrijving en daaronder "Aanpassen".
 export function levelViewHtml(profile) {
   const p = cleanProfile(profile);
   const knoppen = levelCards().map((c, i) => `<button type="button" class="sk-keuze dk-keuze" data-niveau="${c.id}" data-i="${i}"${c.id === p.level ? ' data-voorkeur' : ''} aria-describedby="dk-u-${c.id}" aria-keyshortcuts="${c.toets}">
       <span class="sk-toets">${keyLabelHtml(c.toets)}</span>
+      <span class="sk-ic">${icoon(NIVEAU_TEKEN[c.id] || 'ster', { cls: 'sk-icoon' })}</span>
       <span class="sk-label">${esc(c.label)}</span>
       ${c.aanbevolen ? `<span class="dk-tag">${esc(CARD_TEXT.aanbevolen)}</span>` : ''}
       <span class="sk-uitleg" id="dk-u-${c.id}">${esc(c.kort)}</span>
