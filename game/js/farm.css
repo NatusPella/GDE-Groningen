@@ -201,3 +201,5 @@
 
 .bd-stap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-2); }
 .bd-veldlijst > .tb-split { margin-top: 0; }
+#pause-menu .tb-row .bd-feiten > span { display: flex; align-items: center; gap: var(--ds-s-2); }
+#pause-menu .bd-sign { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; }

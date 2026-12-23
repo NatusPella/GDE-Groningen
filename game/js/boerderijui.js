@@ -121,13 +121,14 @@ function perceel(b, geld) {
     begin + blok +
     `<div>${blok ? '' : `<p>${volgende ? `Volgende bijbaan op het actieve perceel: <b>${esc(volgende)}</b>${k && k.totaal ? ` (kost ${euro(k.totaal)})` : ''}.` : wacht ? 'Nu is er niets te doen: het gewas groeit.' : 'Nu is er niets te doen.'}</p>` + (s.schuurKg ? `<p>In de schuur: ${nl(s.schuurKg)} kg ${esc(B.GEWASSEN[s.schuurGewas].naam.toLowerCase())}, klaar om af te leveren.</p>` : '')}` +
     '</div>' +
-    (gast ? `<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p><p><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></p>`
+    (gast ? `${GUEST_NOTE}<p><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></p>`
       : meerHtml('Werk zelf op het land met je eigen trekker en werktuigen, of start de bijbaan Eigen boerderij bij Hoogkerk voor loonwerk met een gehuurde machine.', 'Hoe werk ik?')) +
     loonwerkBlok(b, geld, gast);
 }
 
 // Velden (ADR 0096): each field a tile with its picture; the chosen one shows the step of the growing cycle as dots, a few facts and one yellow
 // button. Loan work belongs to the active field. The bulk management of bezitvelden.js (veldenView) sits below it, folded.
+const GUEST_NOTE = '<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p>';
 let beheerOpen = false;
 function velden(b, geld) {
   const o = overzicht(b, getBezit());
@@ -145,7 +146,7 @@ function velden(b, geld) {
   const beheer = veldenView(wereld);
   return begin + `<div class="bd-veldlijst">${rows}</div>` +
     (beheer ? `<details class="bz-uitklap bd-beheer"${beheerOpen ? ' open' : ''}><summary class="ds-z-link">Beheer: werk, gewas en verzekering</summary>${beheer}</details>` : '') +
-    (gast ? '<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p>' : '');
+    (gast ? GUEST_NOTE : '');
 }
 
 // De velden van jou staan als kaarten (farmcards.js). Hieronder wat de loonwerker nu voor je kan doen op het actieve perceel (tegen betaling, met jouw materiaal).
@@ -277,7 +278,6 @@ function machinepark(b, geld) {
   }).join('');
   return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('machines', 'pa-ico big')}Machines</h2></div>` +
     rangRegel() + `<p class="mut">Thuis: ${esc(thuis.naam)} · nog ${vrij} plekken vrij</p>${meerHtml('Een versleten machine rijdt trager en gebruikt meer diesel; een onderhoudsbeurt helpt.', 'Uitleg machines')}` +
-    `<div class="bd-live" data-fp-start="${fpSleutelCat(eigen[0] ? eigen[0].type : 'trekker-klein')}" aria-hidden="true"></div>` +
     `<div class="bd-toetsen">${[['E', 'instappen of koppelen'], ['G', 'aftakas'], ['T', 'heffen'], ['X', 'loskoppelen'], ['R', 'tanken']].map(([k, t]) => `<span><span class="m-kc">${k}</span>${t}</span>`).join('')}</div>` +
     `<p class="lb-titel"><b>Je machinepark</b></p>${rijen}` +
     `<p class="lb-titel"><b>Machines</b></p>${cat(PC_MACHINES())}<p class="lb-titel"><b>Werktuigen</b></p>${cat(PC_WERKTUIGEN())}` +
@@ -328,12 +328,14 @@ function acties(s, soort, id, geld, nu) {
   return uit.join(' ');
 }
 
+// Facts as short rows with a sign (ADR 0096); the texts are escaped by the caller.
+const rowsWithSign = (rows) => rows.map(([sign, text]) => `<span>${icoon(sign, { cls: 'bd-sign' })}${text}</span>`).join('');
 function percelen(b, geld) {
   const bd = b.bedrijf;
   const rijen = PC.overzichtPercelen(bd).map((s) => {
     const d = s.def;
     const wat = s.van === 'jou' ? (s.status === 'gehuurd' ? `gehuurd per ${s.betaling}` : 'van jou') : 'van ' + d.eigenaar;
-    const feiten = [d.soort === 'akker' ? 'akker' : 'weiland', `${String(d.ha).replace('.', ',')} ha`, `bodem ${PC.bodemNaam(d.bodem)}`, esc(d.plaats), esc(wat)].map((x) => `<span>${x}</span>`).join('');
+    const feiten = rowsWithSign([['gewas', d.soort === 'akker' ? 'akker' : 'weiland'], ['veld_geploegd', `${String(d.ha).replace('.', ',')} ha`], ['wortel', `bodem ${PC.bodemNaam(d.bodem)}`], ['plek', esc(d.plaats)], ['sleutel', esc(wat)]]);
     return `<div class="bd-rij bd-pc bd-pcrij">${fpHtml(d.soort === 'akker' ? 'gewas:graan' : 'gewas:gras', d.naam, 'm')}<span class="bd-naam"><b>${esc(d.naam)}</b><span class="bd-feiten">${feiten}</span></span><span class="bd-acties">${acties(s, 'perceel', d.id, geld)}</span></div>`;
   }).join('');
   return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('percelen', 'pa-ico big')}Percelen</h2></div>` + bedrijfRegel(bd) +
@@ -368,14 +370,14 @@ function erf(b, geld) {
     const wat = jou ? (s.status === 'gehuurd' ? `gehuurd per ${s.betaling}` : 'van jou') : 'van ' + d.eigenaar;
     const opslag = jou ? Object.entries(bd.opslag[d.id] || {}).map(([g, kg]) => `${nl(kg)} kg ${esc(B.GEWASSEN[g] ? B.GEWASSEN[g].naam.toLowerCase() : g)}`).join(', ') : '';
     const machs = jou ? PC.machinesOp(bd, d.id).length : 0;
-    const feiten = [esc(gebouwen), `${d.machinePlekken} plekken voor machines`, esc(d.plaats), esc(wat)].map((x) => `<span>${x}</span>`).join('');
+    const feiten = rowsWithSign([['thuis', esc(gebouwen)], ['tractor', `${d.machinePlekken} plekken voor machines`], ['plek', esc(d.plaats)], ['sleutel', esc(wat)]]);
     const extra = jou ? `<span class="bd-feiten">Opslag ${nl(PC.opslagGebruikt(bd, d.id))} van ${nl(d.opslagKg)} kg${opslag ? ': ' + opslag : ''} · machineplekken ${machs} van ${d.machinePlekken}</span>` : '';
     const opslagKnoppen = jou ? ' ' + (bd.thuis === d.id && b.schuur.kg > 0 ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="inschuur">Oogst uit de schuur opslaan</button>` : '') + Object.keys(bd.opslag[d.id] || {}).filter((g) => B.GEWASSEN[g]).map((g) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="uitschuur" data-id="${d.id}" data-gewas="${g}">${esc(B.GEWASSEN[g].naam)} naar de schuur</button>`).join(' ') : '';
     return `<div class="bd-rij bd-pc bd-erfrij" data-fp-rij="${d.silo ? 'gebouw:silo' : 'gebouw:schuur'}">${fpHtml(d.silo ? 'gebouw:silo' : 'gebouw:schuur', d.naam, 'm')}<span class="bd-naam"><b>${esc(d.naam)}</b><span class="bd-feiten">${feiten}</span>${extra}</span><span class="bd-acties">${acties(s, 'erf', d.id, geld)}${opslagKnoppen}</span></div>`;
   }).join('');
   return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('erf', 'pa-ico big')}Erf</h2></div>` + bedrijfRegel(bd) +
     `<p class="mut">Je thuis is ${esc(PC.erfDef(bd.thuis).naam)}.</p>${meerHtml('Een erf heeft een huis, een schuur, soms silo\'s en plekken voor machines. De Zonnehoek blijft altijd van jou; de oogst uit de werkschuur kun je op je thuis bewaren.', 'Uitleg erf')}` +
-    `<div class="bd-live" data-fp-start="gebouw:schuur" aria-hidden="true"></div>${rijen}` + hofwinkelBlok() + kuddeBlok() + handelBlok(bd) + maatschapBlok() +
+    rijen + hofwinkelBlok() + kuddeBlok() + handelBlok(bd) + maatschapBlok() +
     '<p class="bd-melding" aria-live="polite">' + esc(melding) + '</p>';
 }
 
