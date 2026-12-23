@@ -25,13 +25,13 @@ export const routeLook = (actief) => (actief ? ROUTE_ACTIEF : ROUTE_ANDER);
 export const CHEVRON_STAP = 26;
 export const CHEVRON_MAAT = 2.6;
 // Met een doel in beeld of aan de rand zijn de plekken stil: ze blijven leesbaar (vorm en kleur), maar stappen een tree terug.
-export const PLEK_STIL = 0.86;
+export const PLEK_STIL = 0.7;
 export const plekAlpha = (heeftDoel) => (heeftDoel ? PLEK_STIL : 1);
 
 // ------------------------------------------------------------------ niet te veel tegelijk
-// Plekken (POI's) op de minimap: lopend acht, en hoe harder je gaat hoe minder (je kijkt korter), tot drie op topsnelheid.
+// Plekken (POI's) op de minimap: lopend vijf, en hoe harder je gaat hoe minder (je kijkt korter), tot drie op topsnelheid.
 // De lijst komt al op belangrijkheid gesorteerd binnen (mapPriority), dus wat afvalt is het minst belangrijke.
-export const PLEK_MAX = 8;
+export const PLEK_MAX = 5;
 export const PLEK_MIN = 3;
 export function plekBudget(snelheid, topsnelheid) {
   const k = topsnelheid > 0 ? Math.min(1, Math.max(0, Math.abs(snelheid || 0) / topsnelheid)) : 0;

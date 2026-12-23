@@ -381,8 +381,8 @@ export function tekenVeroverdMini(ctx, scale, px, py, straal) {
     if (r.niveau.id === kader) { const ks = stijl(r); if (ks.vul && ks.toestand !== 'onzichtbaar') { ctx.globalAlpha = ks.alpha * 0.55; ctx.fillStyle = ks.vul; ctx.fill('evenodd'); } }
     if (r.niveau.id === hoofd) {
       const s = stijl(r);
-      if (s.vul) { ctx.globalAlpha = s.toestand === 'onzichtbaar' ? 0.7 : s.alpha; ctx.fillStyle = s.vul; ctx.fill('evenodd'); } // onzichtbaar: een zware waas, zodat de minikaart er grof uitziet
-      if (s.raster && patroon) { ctx.globalAlpha = 0.8; ctx.fillStyle = patroon; ctx.fill('evenodd'); }
+      if (s.vul) { ctx.globalAlpha = s.toestand === 'onzichtbaar' ? 0.4 : s.alpha; ctx.fillStyle = s.vul; ctx.fill('evenodd'); } // onzichtbaar: een zware waas, zodat de minikaart er grof uitziet
+      if (s.raster && patroon) { ctx.globalAlpha = 0.5; ctx.fillStyle = patroon; ctx.fill('evenodd'); }
       if (s.toestand === 'veroverd') { ctx.setLineDash([]); ctx.globalAlpha = 0.9; ctx.strokeStyle = s.rand; ctx.lineWidth = dikte * (s.breed + 1.2); ctx.stroke(); }
       ctx.setLineDash(s.streep ? [dikte * 4, dikte * 3] : []);
       ctx.globalAlpha = s.lijnAlpha; ctx.strokeStyle = s.lijn; ctx.lineWidth = dikte * s.breed; ctx.stroke();
