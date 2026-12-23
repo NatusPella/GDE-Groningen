@@ -21,6 +21,7 @@ import { districtName } from './bezitnews.js';
 import { renovationCost } from './business.js';
 import { lastReportLine } from './holdingreport.js';
 import { renderSnackPanel } from './snackui.js';
+import { splitTiles } from './tegelsplit.js';
 import { renderVoetbalPanel } from './voetbalcarriereui.js';   // Club under property is the football menu, opened at Club (#1113)
 const sluitMenu = () => import('./pausemenu.js').then((m) => m.closePauseMenu());
 import { icoon } from './icons.js';
@@ -258,6 +259,7 @@ export function renderBezitPanels(els, world) {
   if (els.woningen) { els.woningen.innerHTML = woningenView(world); }
   if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); }
   if (els.club) { els.club._bzRerender = () => els.rerender && els.rerender(); renderVoetbalPanel(els.club, world, sluitMenu, 'club'); }
+  if (els.overzicht) splitTiles(els.overzicht, { rows: '.bz-kaart', key: 'bezit', gather: true, sign: 'gebouw' });
   zetTabs(els.overzicht && els.overzicht.closest('[data-panel]'), view, { boerderij: view.rows.length, bedrijven: view.panden.length, tekoop: aanbod.length });
   herstelScroll.forEach((h) => h());
   restore();

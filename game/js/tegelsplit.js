@@ -7,7 +7,7 @@ import { icoon } from './icons.js';
 const chosen = new Map(); // key -> the name of the chosen row, so a redraw keeps the same one
 const roots = new WeakSet();
 const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
-const defaultName = (row) => text(row.querySelector('.bd-naam > b, .bz-rij__tekst > b, b, h3, h4')) || text(row).slice(0, 28);
+const defaultName = (row) => text(row.querySelector('.bz-kaart-titel, .bd-naam > b, .bz-rij__tekst > b, b, h3, h4')) || text(row).slice(0, 28);
 
 function choose(split, index) {
   const tiles = split.querySelectorAll(':scope > .tb-tiles > [data-tb]'), rows = split.querySelectorAll(':scope > .tb-detail > *');
@@ -44,6 +44,8 @@ export function splitTiles(root, opts) {
   const rows = [...root.querySelectorAll(opts.rows)].filter((r) => !r.closest('.tb-split, details'));
   if (!rows.length) return 0;
   bind(root);
+  // gather: cards that are not neighbours still belong to one list
+  if (opts.gather) rows.slice(1).forEach((row, i) => rows[i].after(row));
   runsOf(rows).forEach((run, n) => {
     const split = document.createElement('div');
     split.className = 'tb-split';
@@ -60,7 +62,7 @@ export function splitTiles(root, opts) {
       tile.className = 'ds-z-tegel tb-tile';
       tile.dataset.tb = String(i);
       tile.dataset.name = name;
-      const picture = row.querySelector('.bd-fp');
+      const picture = row.querySelector('.bd-fp, .bz-kaart-ic');
       if (picture) tile.append(picture.cloneNode(true));
       else tile.insertAdjacentHTML('beforeend', icoon((opts.signOf && opts.signOf(row)) || opts.sign || 'gebouw'));
       const label = document.createElement('span');
@@ -71,8 +73,8 @@ export function splitTiles(root, opts) {
       if (sub) { const s = document.createElement('small'); s.textContent = sub; tile.append(s); }
       tiles.append(tile);
       // every button looks like a button; the first one that works is the one yellow action
-      for (const b of row.querySelectorAll('button')) if (!b.classList.contains('ds-z-knop') && !b.classList.contains('ds-z-link')) b.classList.add('ds-z-knop', 'ds-z-knop--secundair');
-      const main = row.querySelector('button:not([disabled]):not([aria-disabled="true"])');
+      const main = row.querySelector('button.bz-hoofd:not([disabled])') || row.querySelector('button:not([disabled]):not([aria-disabled="true"]):not(.ds-z-link)');
+      for (const b of row.querySelectorAll('button:not(.ds-z-link)')) b.classList.add('ds-z-knop', 'ds-z-knop--secundair');
       if (main) { main.classList.add('tb-main'); main.classList.remove('ds-z-knop--secundair'); }
       row.classList.add('tb-row');
       detail.append(row);

@@ -203,3 +203,5 @@
 .bd-veldlijst > .tb-split { margin-top: 0; }
 #pause-menu .tb-row .bd-feiten > span { display: flex; align-items: center; gap: var(--ds-s-2); }
 #pause-menu .bd-sign { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; }
+#pause-menu .tb-detail > .tb-row.bz-kaart { align-items: stretch; box-shadow: none; transform: none; }
+#pause-menu .tb-tile > svg.bz-kaart-ic { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
