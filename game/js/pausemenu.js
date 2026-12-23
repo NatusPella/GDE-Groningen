@@ -1839,11 +1839,21 @@ function runFind(i) {
 }
 
 // Esc/Backspace: close an open confirm, then back to Overzicht, then close.
+// Tiles with a detail (tegelsplit.js): from the button on the right, B first goes back to the chosen tile on the left.
+function backToTile() {
+  const active = document.activeElement;
+  const detail = active && active.closest && active.closest('#pause-menu .tb-detail');
+  const chosen = detail && detail.parentElement.querySelector(':scope > .tb-tiles > [data-tb][aria-pressed="true"]');
+  if (chosen) chosen.focus();
+  return !!chosen;
+}
+
 function goBack() {
   // het zoekvenster (21-11) gaat voor alles met Escape dicht
   if (findOpen()) { closeFind(); return; }
   // de oneShote uitleg op de kaart gaat met Escape (en B) eerst weg; de kaart blijft open
   if (tab === 'map' && (kaartUitlegSluiten() || kaartReisPopupSluiten() || kaartPlekkaartSluiten())) return; // daarna de reispopup en de plekkaart (21-11): een laag terug per Esc of B
+  if (backToTile()) return;
   // Spullen (#1013): een openstaande vraag "Weggooien?" gaat eerst weg met Escape
   if (tab === 'spullen' && spullenAnnuleer(activePanel())) return;
   // Samen spelen (#527): de hub met drie stappen gaat eerst zelf een stap terug, zodat Escape de sessie nooit

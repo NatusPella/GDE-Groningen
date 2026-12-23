@@ -1588,7 +1588,7 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
 #pause-menu .m-tabs.pm-tekens .m-tab { display: inline-flex; align-items: center; gap: var(--ds-s-2); min-width: var(--ds-doel-aanraken); justify-content: center; }
 #pause-menu .m-tabs.pm-tekens .pm-tab-ic { width: 24px; height: 24px; flex: none; }
 /* een teken staat nooit alleen (DESIGN_SYSTEM.md, versie 2, regel 1): het woord staat eronder */
-#pause-menu .m-tabs.pm-tekens .m-tab { flex-direction: column; gap: var(--ds-s-1); }
+#pause-menu.gm [data-panel="settings"] .m-tabs.pm-tekens .m-tablist .m-tab { flex-direction: column; gap: var(--ds-s-1); height: auto; padding: var(--ds-s-2); line-height: 1.1; }
 #pause-menu [data-of="settings"][data-sub] .pm-row .nm > .mut:not([data-preset-now]):not([data-keys-text]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #pause-menu .pm-uitleg { order: 9; margin: 0; min-height: 2.8em; padding: var(--ds-s-2) var(--ds-s-4); font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
 #pause-menu .pm-uitleg:empty { border-top-color: transparent; }

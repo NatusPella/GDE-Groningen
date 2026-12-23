@@ -55,7 +55,7 @@ function spelenStory() {
   return { title: view.title, act: Math.max(0, parts.indexOf(String(view.part))), acts: parts.length, route: !view.end && !!step };
 }
 
-const spelenModel = () => ({ entries: spelenEntries(), story: spelenStory(), games: true });
+const spelenModel = () => ({ entries: spelenEntries(), story: spelenStory(), games: true, visible: sectionVisible });
 
 // ---- HTML (pure) ----
 const byWeight = (a, b) => b.xp - a.xp;
@@ -71,6 +71,9 @@ function storyBand(s) {
 }
 
 const block = (sign, title, tiles) => (tiles.length ? `<h3 class="ds-z-tussenkop">${icoon(sign)}${esc(title)}</h3><div class="sp-grid">${tiles.join('')}</div>` : '');
+// A new game has no careers yet: what you can already do, so the sheet is never empty (no names of what the story still hides)
+const FIRST_THINGS = [['todo', 'vlag', 'Activiteiten'], ['map', 'kaart', 'Rondkijken'], ['veroverd', 'medaille', 'Veroveren']];
+const firstTiles = (visible) => FIRST_THINGS.filter(([id]) => visible(id)).map(([id, sign, label]) => tile({ icon: sign, label, cls: 'sp-tile', attrs: `data-sp="open" data-sp-id="${id}"` }));
 const gamesTile = () => tile({ icon: 'dobbelsteen', label: 'Spelletjes', cls: 'sp-tile', attrs: 'data-sp="games"' });
 
 export function spelenHtml(model, part = 'alles') {
@@ -78,7 +81,7 @@ export function spelenHtml(model, part = 'alles') {
   if (part === 'alles') {
     const known = all.filter((e) => e.known).sort(byWeight).slice(0, SHOWN_ON_ALL);
     const hidden = all.filter((e) => !e.known).slice(0, SHOWN_ON_ALL);
-    return `<div class="sp-sheet">${storyBand(model.story)}${block('afspelen', 'Jouw spellen', known.map(knownTile))}${block('kompas', 'Nog te ontdekken', hidden.map(hiddenTile))}</div>`;
+    return `<div class="sp-sheet">${storyBand(model.story)}${block('afspelen', 'Jouw spellen', known.map(knownTile))}${block('kompas', 'Nog te ontdekken', hidden.map(hiddenTile))}${all.length ? '' : block('afspelen', 'Dit kan nu al', firstTiles(model.visible || (() => true)))}</div>`;
   }
   const own = all.filter((e) => e.part === part);
   const tiles = [...own.filter((e) => e.known).sort(byWeight).map(knownTile), ...(part === 'sport' && model.games ? [gamesTile()] : []), ...own.filter((e) => !e.known).map(hiddenTile)];
@@ -116,6 +119,7 @@ export function renderSpelen(host, part = 'alles', ctx = {}) {
       else if (el.dataset.sp === 'route') followStory(c);
       else if (el.dataset.sp === 'story') c.open('verhaal', 'opdrachten');
       else if (el.dataset.sp === 'games') c.open('todo');
+      else if (el.dataset.sp === 'open') c.open(el.dataset.spId);
     });
   }
   state.ctx = ctx;
