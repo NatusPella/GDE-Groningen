@@ -1883,6 +1883,9 @@ function goBack() {
   if (tab === 'veroverd' && areasListBack()) { renderVeroverdPanel(root.querySelector('[data-panel="veroverd"] .pm-inner'), closePauseMenu, world); syncPlace(); focusSheet(); return; }
   // Verhaal (storyline.js): the list of steps and Mensen are one step deeper than the line of stops
   if (tab === 'verhaal' && (pref.sub.verhaal === 'personages' ? (showSubtab('verhaal', 'opdrachten'), true) : storyListBack())) { renderVerhaalPanel(); syncPlace(); focusSheet(); return; }
+  // Bedrijven: a deeper sheet has its own step back (ADR 0096)
+  const step = activePanel().querySelector('[data-step-back]');
+  if (step && step.getClientRects().length) { step.click(); return; }
   // Spullen (#1013): een openstaande vraag "Weggooien?" gaat eerst weg met Escape
   if (tab === 'spullen' && spullenAnnuleer(activePanel())) return;
   // Samen spelen (#527): de hub met drie stappen gaat eerst zelf een stap terug, zodat Escape de sessie nooit

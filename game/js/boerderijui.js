@@ -2,8 +2,11 @@
 // er te zien en te doen is: de stand van het land en de volgende taak, het teeltplan per perceel (het gewas voor het volgende zaaien), de
 // machines die je huurt of koopt, en wat de boerderij tot nu toe opbracht. De gegevens komen uit boerderijlive.js (en boerderij.js); dit
 // bestand is alleen DOM. Het werk zelf doe je op het land: de bijbaan "Eigen boerderij" bij Hoogkerk. Niet door een mens in beeld bekeken.
-import { blocks, dots } from './dsvisual.js';
-import { splitTiles } from './tegelsplit.js';
+import { blocks, dots, fact, grid, sheet } from './dsvisual.js';
+import { pinMapHtml, fitPinMap } from './pinmap.js';
+import { picTile, card, headChoices, button, distanceText } from './businesssheet.js';
+import { hoofdspeler } from './players.js';
+import { holdingRows } from './holdingsmodel.js';
 import { overzicht } from './farmmodel.js';
 import { LUS, lusKlaar } from './farmstatus.js';
 import { icoon as fIcoon } from './icons.js';
@@ -17,7 +20,6 @@ import * as WT from './werktuigen.js';
 import { fillBars } from './motion.js';
 import { setUserWaypoint } from './routing.js';
 import { wgsToWorld } from './rdnew.js';
-import { sfeerStijl, sfeerBandHtml, SFEER_BAND_CSS } from './carrieresfeer.js';
 import { dagKeuze, dagKeuzeTekst } from './boerderijdag.js';
 import { koopVraag, tweedeDruk } from './tweedruk.js';
 import { kaartenBlok, zetUitlegGezien } from './farmcards.js';
@@ -25,8 +27,8 @@ import { partnershipHtml, partnershipClick } from './partnershipui.js'; // samen
 import { boerHandelHtml, boerHandelKlik } from './loopbaanhandelboerui.js'; // #1380: opslag aanbieden aan een medespeler
 import { getBezit } from './bezitlive.js';
 import { veldenView, teamView, veldenActie } from './bezitui.js';
-import { fpHtml, leegHtml, meerHtml } from './farmpicshtml.js';
-import { vulPlaatjes, showLive, ruimLive, ruimPlaatjes } from './farmpics.js';
+import { fpHtml, meerHtml, animalKey } from './farmpicshtml.js';
+import { vulPlaatjes, ruimPlaatjes } from './farmpics.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
 import { bewaarScroll, houInBeeld } from './scrollbehoud.js';
@@ -35,75 +37,20 @@ import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 const cent = (n) => `€${n.toFixed(2).replace('.', ',')}`;   // een prijs per kilo: twee decimalen met een komma
 const nl = (n) => Math.round(n).toLocaleString('nl-NL');
 
-// Betekenisnamen (icons.js, Phosphor, ADR 0041).
-const ICOON = { perceel: 'oogst', gewas: 'gewas', machines: 'tractor', percelen: 'rooster', erf: 'boerderij', kas: 'bon', bank: 'bank' };
 // Heeft de speler al op het land gewerkt? Zo nee, heet het rail-item "Begin je boerderij" en toont het eerste scherm hoe je begint (21-11).
 export const boerderijBegonnen = (b) => !!(b && (b.perceel || b.uren > 0));
-// de eerste tab heet Werk: het tabblad Overzicht staat al in de bovenste rij van Land en bedrijf (#1243)
-// Fixed order (ADR 0096): the work first (fields, parcels), then managing it.
-const ONDERDELEN = [['velden', 'Velden'], ['percelen', 'Percelen'], ['machines', 'Machines'], ['erf', 'Erf en opslag'], ['team', 'Team'], ['kas', 'Kasboek']];
-const icoon = (n, cls = 'pa-ico') => `<span class="${cls}">${fIcoon(ICOON[n])}</span>`;
-
-// De boerderij hoort bij het vak Landbouw en draagt dezelfde sfeerband als Loopbanen (#492, #609).
-const SFEER = 'landbouw';
-// De band draagt ook de naam van de boerderij: één kop in plaats van band, eyebrow en paneelkop onder elkaar (#1243). Compact via .bd-pane .lb-sfeer in farm.css.
-const band = () => sfeerBandHtml(SFEER, { icoon: icoon('machines', 'lb-sfeer-ico'), klein: 'Boerderij De Zonnehoek, bij Hoogkerk' });
-
-const CSS = `${SFEER_BAND_CSS}
-.bd-pane .pa-ico svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.m-pane.bd-pane { gap: 12px; }
-.bd-pane p { margin: 4px 0; }
-.bd-voort { display: flex; align-items: center; gap: 14px; margin: 4px 0; }
-.bd-voort .m-bar { flex: 1; max-width: 360px; height: 6px; }
-.bd-rij { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); max-width: 720px; }
-.bd-rij .bd-naam { flex: 1; }
-.bd-rij .mut { font-size: 18px; }
-/* de feiten van een rij in kolommen naast elkaar (#609): geen lange prozaregel meer */
-.bd-feiten { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 2px; font-size: 18px; color: var(--mut); }
-.bd-feiten > span { white-space: nowrap; }
-/* de toetsen van het land naast de handeling, als echte toetsplaatjes (#609) */
-.bd-toetsen { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 8px 0; font-size: 18px; color: var(--mut); }
-.bd-toetsen > span { display: inline-flex; align-items: center; gap: 8px; }
-.bd-keus.aan { box-shadow: inset 0 0 0 2px var(--g, #3fc97a); }
-.bd-kas { display: grid; grid-template-columns: auto auto; gap: 6px 36px; justify-content: start; margin: 4px 0; }
-.bd-kas span:nth-child(odd) { opacity: 0.7; }
-.bd-pc { flex-wrap: wrap; max-width: 960px; }
-.bd-acties { display: flex; flex-wrap: wrap; gap: 8px; }
-.bd-melding { min-height: 1.4em; color: var(--g, #3fc97a); }
-/* 22-11: beeld eerst. Plaatsvakken met een groot icoon tot het 3D-plaatje er is; het plaatje fadet in (<= 250 ms, niet bij Minder beweging) */
-.bd-fp { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2, rgba(255,255,255,0.04)); color: var(--mut); }
-.bd-fp--s { width: 88px; height: 56px; } .bd-fp--m { width: 144px; height: 90px; } .bd-fp--l { width: 240px; height: 150px; }
-.bd-fp__ic .ds-icoon, .bd-fp__ic svg { width: 32px; height: 32px; }
-.bd-fp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.2s ease; }
-.bd-fp.is-klaar img { opacity: 1; }
-.bd-fp.is-klaar .bd-fp__ic { opacity: 0; }
-.reduce-motion .bd-fp img, .reduce-motion .bd-live__doek { transition: none; }
-.bd-live { position: relative; width: 100%; max-width: 420px; height: 180px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 4px 0 8px; }
-.bd-live__doek { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.2s ease; }
-.bd-live__doek.on { opacity: 1; }
-.bd-gewas, .bd-erfrij, .bd-pcrij { gap: 14px; }
-.bd-getal { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
-.bd-getal b { font-size: 24px; line-height: 1; } .bd-getal small { color: var(--mut); font-size: 16px; }
-.bd-getal__ic .ds-icoon, .bd-getal__ic svg { width: 22px; height: 22px; }
-.bd-meer { margin: 6px 0; } .bd-meer summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; } .bd-meer p { max-width: 640px; color: var(--mut); }
-.bd-leeg { display: flex; align-items: center; gap: 14px; }
-.bd-veld__feiten .bd-getal { margin-right: 10px; }
-@media (max-width: 720px) { .bd-fp--l { width: 160px; height: 100px; } .bd-live { height: 140px; } }
-`;
-let cssAan = false;
-function zetCss() {
-  if (cssAan || typeof document === 'undefined') return;
-  cssAan = true;
-  const el = document.createElement('style');
-  el.textContent = CSS;
-  document.head.appendChild(el);
-}
+// The head of the sheet: the five parts with a sign and a word; parcels, crop plan, loan work and management are a step deeper (ADR 0096).
+const PARTS = [['velden', 'Velden', 'rooster'], ['machines', 'Machines', 'tractor'], ['erf', 'Erf', 'boerderij'], ['team', 'Team', 'spelers'], ['kas', 'Kasboek', 'bon']].map(([id, label, icon]) => ({ id, label, icon }));
+const DEEPER = { percelen: 'velden', gewas: 'velden', loon: 'velden', beheer: 'velden', perceel: 'velden', bank: 'kas' };
+const PAGES = [...PARTS.map((p) => p.id), ...Object.keys(DEEPER)];
 
 let gekozen = 'velden';
 let getekendOnderdeel = null; // het onderdeel van de vorige tekenbeurt: zelfde onderdeel houdt de scrollstand, een ander begint bovenaan
 let gast = false; // samen spelen: de klussen op het land (de trekker) doe je in je eigen spel (#429)
 let melding = '';
 const bars = new Map();
+// what the player picked on each sheet; the pictures and the list follow it
+const pick = { group: '', field: '', parcel: '', machine: '', yard: '' };
 
 // De markt (gewasmarkt.js): de prijs van vandaag en of hij stijgt, daalt of gelijk blijft ten opzichte van gisteren.
 const TREND_TEKST = { op: 'prijs stijgt', neer: 'prijs daalt', gelijk: 'prijs gelijk' };
@@ -116,8 +63,7 @@ function perceel(b, geld) {
   const blok = kaartenBlok(b, getBezit()); // de kaart toont al de volgende klus en wat in de schuur ligt (21-11)
   // #985: eerst wat nu te doen valt (kaart met de lus en de velden), daarna de kosten, de schuur en het uitbesteden
   const begin = boerderijBegonnen(b) ? '' : `<article class="ds-z-kaart ds-z-kaart--recht ds-z-kaart--selectie bd-begin"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Begin je boerderij</h3></header><p class="ds-z-kaart__tekst">Je akker ligt bij Hoogkerk. Ga erheen, pak de trekker en ploeg het veld; daarna kies je een gewas en zaai je.</p><footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></footer></article>`; // één gele hoofdknop per scherm: die zit in de kaart Nu (#1243)
-  return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('perceel', 'pa-ico big')}Overzicht</h2></div>` +
-    begin + blok +
+  return begin + blok +
     `<div>${blok ? '' : `<p>${volgende ? `Volgende bijbaan op het actieve perceel: <b>${esc(volgende)}</b>${k && k.totaal ? ` (kost ${euro(k.totaal)})` : ''}.` : wacht ? 'Nu is er niets te doen: het gewas groeit.' : 'Nu is er niets te doen.'}</p>` + (s.schuurKg ? `<p>In de schuur: ${nl(s.schuurKg)} kg ${esc(B.GEWASSEN[s.schuurGewas].naam.toLowerCase())}, klaar om af te leveren.</p>` : '')}` +
     '</div>' +
     (gast ? `${GUEST_NOTE}<p><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></p>`
@@ -125,28 +71,83 @@ function perceel(b, geld) {
     loonwerkBlok(b, geld, gast);
 }
 
-// Velden (ADR 0096): each field a tile with its picture; the chosen one shows the step of the growing cycle as dots, a few facts and one yellow
-// button. Loan work belongs to the active field. The bulk management of bezitvelden.js (veldenView) sits below it, folded.
 const GUEST_NOTE = '<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p>';
-let beheerOpen = false;
-function velden(b, geld) {
-  const o = overzicht(b, getBezit());
-  const rows = o.velden.map((k) => {
-    const stap = lusKlaar({ statusId: k.statusId, klaar: k.klaar }, o.schuurKg);
-    const v = k.verwachting;
-    return `<div class="bd-rij bd-veldrij">${k.gewasId ? fpHtml(`gewas:${k.gewasId}`, k.gewasNaam || '', 'l') : ''}<span class="bd-naam"><b>${esc(k.naam)}</b></span>` +
-      `<span class="bd-stap">${dots(stap, LUS.length, { next: 1, label: 'Stap van de teelt' })}<b>${esc(k.klaar ? 'Oogstklaar' : k.volgende)}</b></span>` +
-      `<span class="bd-feiten"><span>${esc(k.gewasNaam || k.planNaam || 'geen gewas')} · ${esc(String(k.ha).replace('.', ','))} ha</span>${v && v.kg > 0 ? `<span>± ${nl(v.kg)} kg · ${euro(v.euro)}</span>` : ''}</span>` +
-      `<span class="bd-acties"><button type="button" class="ds-z-knop" data-bd-naar="${esc(k.id)}" data-bd-sluit="1">Naar veld</button>` +
-      `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-naar="${esc(k.id)}" data-goto="map" aria-label="Markeer ${esc(k.naam)} op kaart">Kaart</button></span>` +
-      `${k.actief ? `<details class="bd-meer"><summary class="ds-z-link">Loonwerker</summary>${loonwerkBlok(b, geld, gast)}</details>` : ''}</div>`;
-  }).join('');
-  const begin = boerderijBegonnen(b) ? '' : `<article class="ds-z-kaart ds-z-kaart--recht bd-begin"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Begin je boerderij</h3></header><footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></footer></article>`;
-  const beheer = veldenView(wereld);
-  return begin + `<div class="bd-veldlijst">${rows}</div>` +
-    (beheer ? `<details class="bz-uitklap bd-beheer"${beheerOpen ? ' open' : ''}><summary class="ds-z-link">Beheer: werk, gewas en verzekering</summary>${beheer}</details>` : '') +
-    (gast ? GUEST_NOTE : '');
+
+// The page in its sheet: title, choices (with the step back on a deeper page), the content and on the right what you picked.
+function page({ body, detail = '', foot = '' }) {
+  const up = DEEPER[gekozen];
+  return sheet({ title: 'Boerderij', tabs: headChoices(PARTS, up || gekozen, { attr: 'data-bd', label: 'Boerderij', back: up ? `data-bd="${up}"` : '' }), body, detail, foot, cls: `bd-pane biz-sheet bd-blad--${gekozen}` });
 }
+const note = () => `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>`;
+const playerAt = () => { const p = wereld && hoofdspeler(wereld); return p && Number.isFinite(p.x) ? p : null; };
+const fieldPos = (id) => { const d = PC.perceelDef(id); if (!d) return null; const q = wereldPos(d, getBoerderij()); return { x: q[0], y: q[1] }; };
+const distanceTo = (q) => { const p = playerAt(); return p && q ? Math.hypot(q.x - p.x, q.y - p.y) : NaN; };
+
+// Velden: what there is to do, nearest first. A field of your own farm you work yourself; a parcel you bought through Te koop goes through bezitui.
+const GROUPS = [['oogsten', 'Oogsten', 'oogst', 'Zelf oogsten'], ['ploegen', 'Ploegen', 'veld_geploegd', 'Zelf ploegen'], ['zaaien', 'Zaaien', 'blad', 'Zelf zaaien'], ['groeit', 'Groeit nog', 'veld_groeiend', 'Naar het veld']];
+const groupOf = (status, ripe) => (ripe ? 'oogsten' : status === 'braak' || status === 'stoppel' ? 'ploegen' : status === 'geploegd' ? 'zaaien' : 'groeit');
+const cropKey = (id, soort) => (id ? `gewas:${id}` : soort === 'weiland' ? 'gewas:gras' : 'gewas:graan');
+
+function fieldItems(b) {
+  const bezit = getBezit(), o = overzicht(b, bezit);
+  const viaTeKoop = (id) => { const r = bezit && bezit.parcels && bezit.parcels[id]; return !!r && !r.lg; };
+  const own = o.velden.filter((k) => !viaTeKoop(k.id)).map((k) => ({
+    id: k.id, name: k.naam, ha: k.ha, farm: true, active: k.actief, crop: cropKey(k.gewasId, k.soort), cropName: k.gewasNaam || k.planNaam || 'geen gewas',
+    group: groupOf(k.statusId, k.klaar), step: lusKlaar({ statusId: k.statusId, klaar: k.klaar }, o.schuurKg),
+  }));
+  const bought = (bezit && bezit.parcels ? holdingRows(bezit, b, {}) : []).filter((r) => !r.herd && !(bezit.parcels[r.id] || {}).lg && !own.some((f) => f.id === r.id)).map((r) => ({
+    id: r.id, name: String(r.name).replace(/\s*\([A-Za-z]?\d+\)\s*$/, ''), ha: r.ha, farm: false, row: r, crop: cropKey(r.crop || r.plan, r.soort), cropName: (B.GEWASSEN[r.crop || r.plan] || {}).naam || 'geen gewas',
+    group: r.level === 'self' ? groupOf(r.statusId, r.ripe) : 'groeit', step: 0,
+  }));
+  return [...own, ...bought].map((f) => ({ ...f, dist: distanceTo(fieldPos(f.id)) })).sort((x, y) => (Number.isFinite(x.dist) && Number.isFinite(y.dist) ? x.dist - y.dist : 0));
+}
+
+// The groups, the chosen group and its chosen field.
+function fieldState(b) {
+  const items = fieldItems(b);
+  const count = (id) => items.filter((f) => f.group === id).length;
+  const group = count(pick.group) ? pick.group : (GROUPS.find((g) => count(g[0])) || GROUPS[0])[0];
+  const list = items.filter((f) => f.group === group);
+  return { items, count, group, list, field: list.find((f) => f.id === pick.field) || list[0] };
+}
+
+function fieldButton(f, g) {
+  if (f.farm) return button(g[3], `data-bd-naar="${esc(f.id)}" data-bd-sluit="1"`, { primary: true });
+  if (g[0] === 'oogsten' && !gast) return button('Oogsten', `data-vd="oogst" data-id="${esc(f.id)}"`, { primary: true });
+  if (g[0] === 'ploegen' || g[0] === 'zaaien') return button('Zaaien', `data-vd="zaai" data-id="${esc(f.id)}"`, { primary: true });
+  return button('Op de kaart', `data-vd="kaart" data-id="${esc(f.id)}"`, { primary: true });
+}
+
+function fieldDetail(st) {
+  const f = st.field;
+  if (!f) return '';
+  const g = GROUPS.find((x) => x[0] === st.group);
+  const work = st.group === 'oogsten' ? 'oogst' : st.group === 'groeit' ? '' : 'zaai';
+  const team = st.list.filter((x) => !x.farm && x.row.level === 'self');
+  const facts = [Number.isFinite(f.dist) ? fact('plek', distanceText(f.dist)) : '', fact('gewas', f.cropName)].join('');
+  const bezit = getBezit();
+  return fpHtml(f.crop, f.cropName, 'l') + `<h3>${esc(f.name)}</h3><div class="biz-facts">${facts}</div>` + (f.farm ? dots(f.step, LUS.length, { next: 1, label: 'Stap van de teelt' }) : '') + fieldButton(f, g) +
+    (work && team.length > 1 ? button(`Team doet alle ${team.length}`, `data-bd-alle="${work}"`) : '') +
+    button('Percelen', 'data-bd="percelen"') +
+    `<div class="biz-row">${f.farm ? button('Kaart', `data-bd-naar="${esc(f.id)}" data-goto="map" aria-label="Markeer ${esc(f.name)} op kaart"`) : ''}` +
+    button('Teeltplan', 'data-bd="gewas"') + (f.farm && f.active ? button('Loonwerker', 'data-bd="loon"') : '') +
+    (bezit && bezit.parcels && bezit.parcels[f.id] ? button('Beheer', `data-bd="beheer" data-bd-id="${esc(f.id)}"`) : '') + '</div>' + note() + (gast ? GUEST_NOTE : '');
+}
+
+function velden(b) {
+  const st = fieldState(b);
+  if (!boerderijBegonnen(b) && st.items.every((f) => f.farm)) {
+    // an empty start has one way forward
+    return page({ body: `<article class="ds-z-kaart ds-z-kaart--recht bd-begin"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Begin je boerderij</h3></header>${fpHtml('m:trekker-klein', 'trekker', 'l')}<footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></footer></article>`, detail: fieldDetail(st) });
+  }
+  const chips = `<div class="ds-z-keuzes" role="group" aria-label="Wat er te doen is">${GROUPS.filter((g) => st.count(g[0])).map((g) => `<button type="button" class="ds-z-keuze" data-bd-groep="${g[0]}" aria-pressed="${g[0] === st.group}">${fIcoon(g[2])}<span>${g[1]}</span><b class="biz-count">${st.count(g[0])}</b></button>`).join('')}</div>`;
+  const tiles = st.list.map((f) => picTile({ picture: fpHtml(f.crop, f.cropName, 'm'), label: f.name, extra: Number.isFinite(f.dist) ? `<small>${distanceText(f.dist)}</small>` : '', selected: f.id === st.field.id, attrs: `data-bd-veld="${esc(f.id)}" data-row="${esc(f.id)}"` }));
+  return page({ body: chips + grid(tiles, 3), detail: fieldDetail(st) });
+}
+
+// Deeper: the management of bezitvelden.js (multi-select, use, crop, insurance, cattle), with the chosen field picked.
+const beheer = () => page({ body: `<div class="bd-beheer">${veldenView(wereld)}</div>${note()}` });
+const loon = (b, geld) => page({ body: loonwerkBlok(b, geld, gast) });
 
 // De velden van jou staan als kaarten (farmcards.js). Hieronder wat de loonwerker nu voor je kan doen op het actieve perceel (tegen betaling, met jouw materiaal).
 // De plek van een veld: de gevonden rijen als ze er zijn, anders de plek van het perceel op de kaart.
@@ -197,11 +198,11 @@ function gewas(b) {
     const d = PC.perceelDef(v.id), g = B.GEWASSEN[v.plan], m = s.prijzen[v.plan] || { prijs: g.prijsKg };
     return `<div class="bd-rij">${fpHtml(`gewas:${v.plan}`, g.naam, 's')}<span class="bd-naam"><b>${esc(d.naam)}</b>${v.id === b.bedrijf.actief ? ' · werkt hier' : ''}<span class="mut"> · plan: ${esc(g.naam)} · ${cent(m.prijs)} per kg vandaag${d.soort === 'weiland' ? ' · weiland' : ''}</span></span></div>`;
   }).join('');
-  return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('gewas', 'pa-ico big')}Gewas</h2></div>` +
-    meerHtml('Je teeltplan is het gewas dat bij het volgende zaaien de grond in gaat, per perceel. Je verkoopt tegen de dagprijs van de dag dat je aflevert.', 'Uitleg teeltplan') +
-    `<p class="lb-titel"><b>Je teeltplan</b></p>${plannen}` +
-    `<p class="lb-titel"><b>Gewassen</b></p>${rijen}` +
-    contractenBlok();
+  return page({
+    body: dagKaart() + meerHtml('Je teeltplan is het gewas dat bij het volgende zaaien de grond in gaat, per perceel. Je verkoopt tegen de dagprijs van de dag dat je aflevert.', 'Uitleg teeltplan') +
+      `<p class="lb-titel"><b>Je teeltplan</b></p>${plannen}<p class="lb-titel"><b>Gewassen</b></p>${rijen}`,
+    detail: contractenBlok(),
+  });
 }
 
 // De veilingdag (bezitevents.auctionDay, #1373): één product brengt vandaag 25% meer op; zonder veilingdag staat er niets.
@@ -242,51 +243,56 @@ function contractenBlok() {
 const pct = (x) => `${Math.round(x * 100)}%`;
 const knop = (act, tekst, data = {}, uit = false) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-mc="${act}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}${uit ? ' disabled' : ''}>${tekst}</button>`;
 
-function machinepark(b, geld) {
-  const bd = b.bedrijf, thuis = PC.erfDef(bd.thuis);
-  const eigen = [...bd.machinepark.machines, ...bd.machinepark.werktuigen];
-  const rijen = eigen.map((m) => {
-    const c = PC.MACHINE_CATALOGUS[m.type], isM = c.soort === 'machine';
+// Every machine of the catalogue as a tile with its picture: a tick when you own one, else the price. On the right what you can do with it.
+const SIDE_JOB = 'bijbaan';
+function sideJobDetail(b, geld) {
+  const rows = B.MACHINE_IDS.map((k) => {
+    const m = B.MACHINES[k], e = b.machines[k] === 'eigen';
+    const facts = [esc(m.taken.map((t) => B.TAKEN[t].naam.toLowerCase()).join(' en ')), e ? 'van jou: geen huur en een ruimere rij' : `gehuurd, ${euro(m.huur)} per keer`].map((x) => `<span>${x}</span>`).join('');
+    return `<div class="bd-rij"><span class="bd-naam"><b>${esc(m.naam)}</b><span class="bd-feiten">${facts}</span></span>${e ? '<span class="g">Van jou</span>' : button(`Koop ${euro(m.koop)}`, `data-bd-koop="${k}"`, { off: geld < m.koop })}</div>`;
+  }).join('');
+  return `<h3>Voor het loonwerk van de bijbaan</h3><div class="biz-list">${rows}</div>${meerHtml('De bijbaan Eigen boerderij huurt een machine per ronde; koop je hem, dan werk je zonder huur en met meer ruimte in de rij.', 'Uitleg loonwerk')}${note()}`;
+}
+function ownedMachines(b, geld, id) {
+  const c = PC.MACHINE_CATALOGUS[id], bd = b.bedrijf;
+  return [...bd.machinepark.machines, ...bd.machinepark.werktuigen].filter((m) => m.type === id).map((m) => {
     const staat = `${M.staat(m)} ${blocks(1 - m.slijtage / 100, { label: 'Staat' })}`;
-    const erfNaam = PC.erfDef(m.erf).naam;
-    const bezit = m.bezit === 'gehuurd' ? `gehuurd, ${euro(c.huurDag)} per dag${m.achterstand ? ' · <b>achterstand</b>' : ''}` : 'van jou';
+    const owned = m.bezit === 'gehuurd' ? `gehuurd, ${euro(c.huurDag)} per dag${m.achterstand ? ' · <b>achterstand</b>' : ''}` : 'van jou';
     const ob = M.onderhoudKosten(m);
-    const knoppen = [
-      ob > 0 ? knop('onderhoud', `Onderhoudsbeurt ${euro(ob)}`, { uid: m.uid }, geld < ob) : '',
-      m.bezit === 'gehuurd' ? knop('terug', 'Breng terug', { uid: m.uid }) : knop('verkoop', `Verkoop ${euro(M.verkoopWaarde(m))}`, { uid: m.uid }),
-    ].filter(Boolean).join(' ');
-    const feiten = [isM ? `diesel ${blocks(M.brandstofPct(m), { label: 'Diesel' })}` : '', staat, bezit, `op ${esc(erfNaam)}`].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
-    return `<div class="bd-rij bd-pc" data-fp-rij="${fpSleutelCat(m.type)}">${fpHtml(fpSleutelCat(m.type), c.naam, 's')}<span class="bd-naam"><b>${esc(c.naam)}</b><span class="bd-feiten">${feiten}</span></span><span class="bd-acties">${knoppen}</span></div>`;
-  }).join('') || leegHtml('m:trekker-klein', 'Nog geen machines of werktuigen: koop of huur ze hieronder.');
-  const vrij = PC.vrijePlekken(bd, bd.thuis);
-  const cat = (ids) => ids.map((id) => {
-    const c = PC.MACHINE_CATALOGUS[id];
-    const feiten = c.soort === 'machine' ? [`${c.pk} pk`, `tank ${M.SPEC[id].tank} liter`] : (WT.WERKTUIG[c.type].taak ? [`voor ${B.TAKEN[WT.WERKTUIG[c.type].taak].naam.toLowerCase()}`] : ['vervoert de oogst']);
-    const slot = rangSlotVoor('machine', id);   // een machine die pas vanaf een hogere rang te koop is: de reden staat erbij (#1373), nooit een kale knop
-    const k = knop('koop-cat', `Koop ${euro(c.koop)}`, { type: id }, slot || geld < c.koop || vrij <= 0), h = knop('huur-cat', `Huur ${euro(c.huurDag)} per dag`, { type: id }, slot || geld < c.huurDag || vrij <= 0);
-    const reden = slot ? `<span class="mut bd-slot">${esc(slot.tekst)}</span>` : '';
-    return `<div class="bd-rij bd-pc" data-fp-rij="${fpSleutelCat(id)}">${fpHtml(fpSleutelCat(id), c.naam, 's')}<span class="bd-naam"><b>${esc(c.naam)}</b><span class="bd-feiten">${feiten.map((x) => `<span>${x}</span>`).join('')}</span>${reden}</span><span class="bd-acties">${k} ${h}</span></div>`;
+    const facts = [c.soort === 'machine' ? `diesel ${blocks(M.brandstofPct(m), { label: 'Diesel' })}` : '', staat, owned, `op ${esc(PC.erfDef(m.erf).naam)}`].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
+    const acts = [ob > 0 ? knop('onderhoud', `Onderhoudsbeurt ${euro(ob)}`, { uid: m.uid }, geld < ob) : '', m.bezit === 'gehuurd' ? knop('terug', 'Breng terug', { uid: m.uid }) : knop('verkoop', `Verkoop ${euro(M.verkoopWaarde(m))}`, { uid: m.uid })].filter(Boolean).join('');
+    return `<div class="bd-rij bd-pc"><span class="bd-feiten">${facts}</span><span class="biz-row">${acts}</span></div>`;
   }).join('');
-  const ploegen = B.MACHINE_IDS.map((id) => {
-    const m = B.MACHINES[id];
-    const e = b.machines[id] === 'eigen';
-    const taken = m.taken.map((t) => B.TAKEN[t].naam.toLowerCase()).join(' en ');
-    const feiten = [esc(taken), e ? 'van jou: geen huur en een ruimere rij' : `gehuurd, ${euro(m.huur)} per keer`].map((x) => `<span>${x}</span>`).join('');
-    return `<div class="bd-rij"><span class="bd-naam"><b>${esc(m.naam)}</b><span class="bd-feiten">${feiten}</span></span>` +
-      (e ? '<span class="g">Van jou</span>' : `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-koop="${id}"${geld >= m.koop ? '' : ' disabled'}>Koop ${euro(m.koop)}</button>`) + '</div>';
-  }).join('');
-  return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('machines', 'pa-ico big')}Machines</h2></div>` +
-    rangRegel() + `<p class="mut">Thuis: ${esc(thuis.naam)} · nog ${vrij} plekken vrij</p>${meerHtml('Een versleten machine rijdt trager en gebruikt meer diesel; een onderhoudsbeurt helpt.', 'Uitleg machines')}` +
-    `<div class="bd-toetsen">${[['E', 'instappen of koppelen'], ['G', 'aftakas'], ['T', 'heffen'], ['X', 'loskoppelen'], ['R', 'tanken']].map(([k, t]) => `<span><span class="m-kc">${k}</span>${t}</span>`).join('')}</div>` +
-    `<p class="lb-titel"><b>Je machinepark</b></p>${rijen}` +
-    `<p class="lb-titel"><b>Machines</b></p>${cat(PC_MACHINES())}<p class="lb-titel"><b>Werktuigen</b></p>${cat(PC_WERKTUIGEN())}` +
-    `<p class="lb-titel"><b>Voor het loonwerk van de bijbaan</b></p>${meerHtml('De bijbaan Eigen boerderij huurt een machine per ronde; koop je hem, dan werk je zonder huur en met meer ruimte in de rij.', 'Uitleg loonwerk')}${ploegen}` +
-    `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>`;
+}
+function machineDetail(b, geld, id) {
+  if (id === SIDE_JOB) return sideJobDetail(b, geld);
+  const c = PC.MACHINE_CATALOGUS[id], bd = b.bedrijf, room = PC.vrijePlekken(bd, bd.thuis), mine = ownedMachines(b, geld, id);
+  const task = c.soort === 'machine' ? '' : WT.WERKTUIG[c.type].taak;
+  const what = c.soort === 'machine' ? [fact('tempo', `${c.pk} pk`), fact('brandstof', `${M.SPEC[id].tank} liter`)] : [fact('gereedschap', task ? B.TAKEN[task].naam : 'Vervoer')];
+  const slot = rangSlotVoor('machine', id); // a machine that opens at a higher rank says why, never a bare button (#1373)
+  const keys = [['E', 'instappen of koppelen'], ['G', 'aftakas'], ['T', 'heffen'], ['X', 'loskoppelen'], ['R', 'tanken']].map(([k, t]) => `<span><span class="m-kc">${k}</span>${t}</span>`).join('');
+  return fpHtml(fpSleutelCat(id), c.naam, 'l') + `<h3>${esc(c.naam)}</h3><div class="biz-facts">${what.join('')}${fact('thuis', `nog ${room} plekken vrij`)}</div>` +
+    button(`Koop ${euro(c.koop)}`, `data-mc="koop-cat" data-type="${id}"`, { primary: true, off: !!slot || geld < c.koop || room <= 0 }) +
+    button(`Huur ${euro(c.huurDag)} per dag`, `data-mc="huur-cat" data-type="${id}"`, { off: !!slot || geld < c.huurDag || room <= 0 }) +
+    (slot ? `<span class="mut bd-slot">${esc(slot.tekst)}</span>` : '') + (mine ? `<div class="biz-list">${mine}</div>` : '') + note() +
+    `<details class="bd-meer"><summary class="ds-z-link">Toetsen en onderhoud</summary><div class="bd-toetsen">${keys}</div><p>Een versleten machine rijdt trager en gebruikt meer diesel; een onderhoudsbeurt helpt.</p>${rangRegel()}</details>`;
+}
+
+const machineIds = () => [...PC_MACHINES(), ...PC_WERKTUIGEN()];
+function machines(b, geld) {
+  const all = [...b.bedrijf.machinepark.machines, ...b.bedrijf.machinepark.werktuigen];
+  const chosen = pick.machine === SIDE_JOB || machineIds().includes(pick.machine) ? pick.machine : machineIds()[0];
+  const tiles = machineIds().map((id) => {
+    const c = PC.MACHINE_CATALOGUS[id], mine = all.filter((m) => m.type === id);
+    const badge = mine.some((m) => m.bezit !== 'gehuurd') ? `${fIcoon('vinkje')}<span class="ds-alleen-lezer">van jou</span>` : mine.length ? 'gehuurd' : euro(c.koop);
+    return picTile({ picture: fpHtml(fpSleutelCat(id), c.naam, 'm'), label: c.naam, badge, selected: id === chosen, attrs: `data-bd-mach="${id}"` });
+  });
+  tiles.push(picTile({ sign: 'koffer', label: 'Bijbaan', selected: chosen === SIDE_JOB, attrs: `data-bd-mach="${SIDE_JOB}"` }));
+  return page({ body: grid(tiles, 4, 'bd-machines'), detail: machineDetail(b, geld, chosen) });
 }
 const fpSleutelCat = (id) => { const c = PC.MACHINE_CATALOGUS[id]; return c ? (c.soort === 'machine' ? `m:${id}` : `w:${c.type}`) : ''; };
 const PC_MACHINES = () => Object.keys(PC.MACHINE_CATALOGUS).filter((id) => PC.MACHINE_CATALOGUS[id].soort === 'machine' && M.SPEC[id]);
 const PC_WERKTUIGEN = () => WT.WERKTUIG_TYPES;
-const machines = machinepark;
 
 // Percelen en erven (percelen.js): aanbod, kopen, leasen, opzeggen. Eén rij per perceel of erf met de knoppen die nu kunnen.
 const wereldPos = (d, b) => (d.id === PC.START_PERCEEL && b.perceel ? [b.perceel.x, b.perceel.y] : wgsToWorld(d.lat, d.lon));
@@ -302,7 +308,7 @@ function bedrijfRegel(bd) {
   return rangRegel() + `<p class="mut">${PC.totaalHa(bd).toString().replace('.', ',')} ha van jou · huur ${euro(dag)} per speldag${schuld ? ` · <b>achterstand ${euro(schuld)}</b>` : ''}</p>`;
 }
 function acties(s, soort, id, geld, nu) {
-  const d = s.def, bt = (act, tekst, uit = false, extra = '') => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="${act}" data-soort="${soort}" data-id="${id}"${extra}${uit ? ' disabled' : ''}>${tekst}</button>`;
+  const d = s.def, bt = (act, tekst, off = false) => button(tekst, `data-pc="${act}" data-soort="${soort}" data-id="${id}"`, { off, primary: !uit.length && !off });
   const uit = [];
   if (s.van === 'jou') {
     if (s.status === 'gehuurd') {
@@ -324,22 +330,24 @@ function acties(s, soort, id, geld, nu) {
     }
   }
   uit.push(bt('kaart', 'Zet op kaart'));
-  return uit.join(' ');
+  return uit.join('');
 }
 
-// Facts as short rows with a sign (ADR 0096); the texts are escaped by the caller.
-const rowsWithSign = (rows) => rows.map(([sign, text]) => `<span>${icoon(sign, { cls: 'bd-sign' })}${text}</span>`).join('');
+function parcelDetail(b, geld, x) {
+  const d = x.def, bd = b.bedrijf;
+  const what = x.van === 'jou' ? (x.status === 'gehuurd' ? `gehuurd per ${x.betaling}` : 'van jou') : 'van ' + d.eigenaar;
+  const biggest = Math.max(...PC.PERCEEL_IDS.map((id) => PC.perceelDef(id).ha));
+  const rank = (label, n) => `<span class="biz-dots"><span>${label}</span>${dots(Math.max(1, Math.round(n * 5)), 5, { label })}</span>`;
+  const dag = PC.huurPerDag(bd), schuld = PC.openSchuld(bd);
+  return fpHtml(d.soort === 'akker' ? 'gewas:graan' : 'gewas:gras', d.naam, 'l') + `<h3>${esc(d.naam)}</h3><div class="biz-facts">${fact('plek', d.plaats)}${fact('sleutel', what)}</div>` +
+    rank('Grootte', d.ha / biggest) + rank('Bodem', d.bodem) + `<div class="biz-row biz-row--col">${acties(x, 'perceel', d.id, geld)}</div>` + note() +
+    `<details class="bd-meer"><summary class="ds-z-link">Over dit land</summary><p>${d.soort === 'akker' ? 'Akker' : 'Weiland'} · ${String(d.ha).replace('.', ',')} ha · bodem ${PC.bodemNaam(d.bodem)}</p><p>${String(PC.totaalHa(bd)).replace('.', ',')} ha van jou · huur ${euro(dag)} per speldag${schuld ? ` · <b>achterstand ${euro(schuld)}</b>` : ''}</p>${rangRegel()}<p>Betaal je de huur te laat, dan gaat het perceel terug naar de verhuurder.</p></details>`;
+}
 function percelen(b, geld) {
-  const bd = b.bedrijf;
-  const rijen = PC.overzichtPercelen(bd).map((s) => {
-    const d = s.def;
-    const wat = s.van === 'jou' ? (s.status === 'gehuurd' ? `gehuurd per ${s.betaling}` : 'van jou') : 'van ' + d.eigenaar;
-    const feiten = rowsWithSign([['gewas', d.soort === 'akker' ? 'akker' : 'weiland'], ['veld_geploegd', `${String(d.ha).replace('.', ',')} ha`], ['wortel', `bodem ${PC.bodemNaam(d.bodem)}`], ['plek', esc(d.plaats)], ['sleutel', esc(wat)]]);
-    return `<div class="bd-rij bd-pc bd-pcrij">${fpHtml(d.soort === 'akker' ? 'gewas:graan' : 'gewas:gras', d.naam, 'm')}<span class="bd-naam"><b>${esc(d.naam)}</b><span class="bd-feiten">${feiten}</span></span><span class="bd-acties">${acties(s, 'perceel', d.id, geld)}</span></div>`;
-  }).join('');
-  return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('percelen', 'pa-ico big')}Percelen</h2></div>` + bedrijfRegel(bd) +
-    `${meerHtml('Koop of huur akkers en weilanden bij Hoogkerk, Zuidhorn en Winsum. Betaal je de huur te laat, dan gaat het perceel terug naar de verhuurder.', 'Uitleg percelen')}${rijen}` +
-    '<p class="bd-melding" aria-live="polite">' + esc(melding) + '</p>';
+  const all = PC.overzichtPercelen(b.bedrijf);
+  const chosen = all.find((x) => x.def.id === pick.parcel) || all.find((x) => x.van !== 'jou') || all[0];
+  const pins = all.map((x) => { const q = fieldPos(x.def.id); return { id: x.def.id, x: q.x, y: q.y, icon: x.def.soort === 'akker' ? 'oogst' : 'blad', label: x.def.naam, own: x.van === 'jou' }; });
+  return page({ body: pinMapHtml(pins, chosen.def.id, { attr: 'data-bd-plek', label: 'Percelen' }), detail: parcelDetail(b, geld, chosen) });
 }
 
 // De hofwinkel van Hoeve Zeldenrust (farmshop.js, #1373): alleen als de hoeve van jou is; dicht met de reden, nooit een leeg blok.
@@ -360,24 +368,55 @@ function kuddeBlok() {
   const knoppen = dierklusAanbod(k.id).map((a) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="dierklus" data-id="${k.id}" data-klus="${a.id}"${a.gedaan ? ' disabled' : ''}>${a.gedaan ? esc(a.naam) + ': gedaan' : esc(a.naam)}</button>`).join(' ');
   return kop + `<div class="bd-rij"><span class="bd-naam"><span class="mut">Verzorg de kudde zelf: een beetje meer opbrengst en ervaring in Landbouw. Het hoeft niet; de kudde leeft ook zonder.</span></span><span class="bd-acties">${knoppen}</span></div>`;
 }
+// Erf: every building, herd and counter as a card with a picture and at most one button; on the right everything about the chosen card.
+function yardCards(b, geld) {
+  const bd = b.bedrijf, cards = [];
+  const all = PC.overzichtErven(bd);
+  for (const x of all.filter((y) => y.van === 'jou')) {
+    const d = x.def, used = PC.opslagGebruikt(bd, d.id), stored = Object.keys(bd.opslag[d.id] || {}).filter((g) => B.GEWASSEN[g]);
+    const action = bd.thuis === d.id && b.schuur.kg > 0 ? button('Opslaan', 'data-pc="inschuur"') : stored.length ? button('Naar de schuur', `data-pc="uitschuur" data-id="${d.id}" data-gewas="${stored[0]}"`) : '';
+    cards.push({ key: `erf:${d.id}`, picture: d.silo ? 'gebouw:silo' : 'gebouw:schuur', name: d.naam, extra: blocks(d.opslagKg ? used / d.opslagKg : 0, { label: 'Opslag' }), action, detail: () => yardDetail(b, geld, x) });
+  }
+  const herd = hoeveKudde();
+  if (herd) {
+    const todo = dierklusAanbod(herd.id).find((a) => !a.gedaan);
+    cards.push({ key: 'herd', picture: animalKey(herd.sp) || 'dier:koe', name: herd.naam, extra: blocks(herd.n ? 1 - herd.sick / herd.n : 0, { label: 'Gezond' }), action: todo ? button(esc(todo.naam), `data-pc="dierklus" data-id="${herd.id}" data-klus="${todo.id}"`) : '', detail: () => kuddeBlok() + note() });
+  }
+  const bezit = getBezit();
+  for (const r of bezit && bezit.parcels ? holdingRows(bezit, b, {}).filter((y) => y.herd && !(herd && y.id === herd.id)) : []) {
+    const name = String(r.name).replace(/\s*\([A-Za-z]?\d+\)\s*$/, '');
+    cards.push({
+      key: `vee:${r.id}`, picture: animalKey(r.herd.sp) || 'dier:koe', name, extra: blocks(r.herd.n ? 1 - r.herd.sick / r.herd.n : 0, { label: 'Gezond' }),
+      action: r.herd.sick > 0 ? button('Dierenarts', `data-vd="arts" data-id="${esc(r.id)}"`) : '',
+      detail: () => `<h3>${esc(name)}</h3><div class="biz-facts">${fact('koe', `${r.herd.n} dieren`)}${r.herd.sick > 0 ? fact('waarschuwing', `${r.herd.sick} ziek`) : ''}</div>${button('Beheer', `data-bd="beheer" data-bd-id="${esc(r.id)}"`, { primary: true })}${note()}`,
+    });
+  }
+  if (rangStand().hoeve) cards.push({ key: 'shop', sign: 'winkel', name: 'Hofwinkel', action: '', detail: () => hofwinkelBlok() + note() });
+  const forSale = all.filter((y) => y.van !== 'jou');
+  if (forSale.length) cards.push({ key: 'buy', sign: 'plus', name: 'Meer erven', action: '', detail: () => `<h3>Meer erven</h3><div class="biz-list">${forSale.map((x) => yardDetail(b, geld, x, true)).join('')}</div>${note()}` });
+  if (handelBlok(bd) || maatschapBlok()) cards.push({ key: 'trade', sign: 'handdruk', name: 'Samen', action: '', detail: () => handelBlok(bd) + maatschapBlok() + note() });
+  return cards;
+}
+
+function yardDetail(b, geld, x, short = false) {
+  const d = x.def, bd = b.bedrijf, mine = x.van === 'jou';
+  const buildings = ['huis', d.schuur ? 'schuur' : null, d.silo ? 'silo' : null].filter(Boolean).join(', ');
+  const picture = d.silo ? 'gebouw:silo' : 'gebouw:schuur';
+  const stored = mine ? Object.entries(bd.opslag[d.id] || {}).filter(([g]) => B.GEWASSEN[g]) : [];
+  const store = mine ? (bd.thuis === d.id && b.schuur.kg > 0 ? button('Oogst uit de schuur opslaan', 'data-pc="inschuur"') : '') + stored.map(([g]) => button(`${esc(B.GEWASSEN[g].naam)} naar de schuur`, `data-pc="uitschuur" data-id="${d.id}" data-gewas="${g}"`)).join('') : '';
+  const what = mine ? (x.status === 'gehuurd' ? `gehuurd per ${x.betaling}` : 'van jou') : 'van ' + d.eigenaar;
+  const lines = `<p>${esc(buildings)} · ${d.machinePlekken} plekken voor machines</p>` +
+    (mine ? `<p>Opslag ${nl(PC.opslagGebruikt(bd, d.id))} van ${nl(d.opslagKg)} kg${stored.length ? ': ' + stored.map(([g, kg]) => `${nl(kg)} kg ${esc(B.GEWASSEN[g].naam.toLowerCase())}`).join(', ') : ''}</p><p>Machineplekken ${PC.machinesOp(bd, d.id).length} van ${d.machinePlekken}</p>` : '');
+  const more = `<details class="bd-meer"><summary class="ds-z-link">Over dit erf</summary>${lines}<p>Een erf heeft een huis, een schuur, soms silo's en plekken voor machines. De Zonnehoek blijft altijd van jou.</p></details>`;
+  const body = `<h3>${esc(d.naam)}</h3><div class="biz-facts">${fact('plek', d.plaats)}${fact('sleutel', what)}${bd.thuis === d.id ? fact('thuis', `Je thuis is ${d.naam}`) : ''}</div><div class="biz-row biz-row--col">${acties(x, 'erf', d.id, geld)}${store}</div>${more}`;
+  return short ? `<div class="bd-rij">${body}</div>` : fpHtml(picture, d.naam, 'l') + body + note();
+}
+
 function erf(b, geld) {
-  const bd = b.bedrijf;
-  const rijen = PC.overzichtErven(bd).map((s) => {
-    const d = s.def;
-    const jou = s.van === 'jou';
-    const gebouwen = ['huis', d.schuur ? 'schuur' : null, d.silo ? 'silo' : null].filter(Boolean).join(', ');
-    const wat = jou ? (s.status === 'gehuurd' ? `gehuurd per ${s.betaling}` : 'van jou') : 'van ' + d.eigenaar;
-    const opslag = jou ? Object.entries(bd.opslag[d.id] || {}).map(([g, kg]) => `${nl(kg)} kg ${esc(B.GEWASSEN[g] ? B.GEWASSEN[g].naam.toLowerCase() : g)}`).join(', ') : '';
-    const machs = jou ? PC.machinesOp(bd, d.id).length : 0;
-    const feiten = rowsWithSign([['thuis', esc(gebouwen)], ['tractor', `${d.machinePlekken} plekken voor machines`], ['plek', esc(d.plaats)], ['sleutel', esc(wat)]]);
-    const extra = jou ? `<span class="bd-feiten">Opslag ${nl(PC.opslagGebruikt(bd, d.id))} van ${nl(d.opslagKg)} kg${opslag ? ': ' + opslag : ''} · machineplekken ${machs} van ${d.machinePlekken}</span>` : '';
-    const opslagKnoppen = jou ? ' ' + (bd.thuis === d.id && b.schuur.kg > 0 ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="inschuur">Oogst uit de schuur opslaan</button>` : '') + Object.keys(bd.opslag[d.id] || {}).filter((g) => B.GEWASSEN[g]).map((g) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="uitschuur" data-id="${d.id}" data-gewas="${g}">${esc(B.GEWASSEN[g].naam)} naar de schuur</button>`).join(' ') : '';
-    return `<div class="bd-rij bd-pc bd-erfrij" data-fp-rij="${d.silo ? 'gebouw:silo' : 'gebouw:schuur'}">${fpHtml(d.silo ? 'gebouw:silo' : 'gebouw:schuur', d.naam, 'm')}<span class="bd-naam"><b>${esc(d.naam)}</b><span class="bd-feiten">${feiten}</span>${extra}</span><span class="bd-acties">${acties(s, 'erf', d.id, geld)}${opslagKnoppen}</span></div>`;
-  }).join('');
-  return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('erf', 'pa-ico big')}Erf</h2></div>` + bedrijfRegel(bd) +
-    `<p class="mut">Je thuis is ${esc(PC.erfDef(bd.thuis).naam)}.</p>${meerHtml('Een erf heeft een huis, een schuur, soms silo\'s en plekken voor machines. De Zonnehoek blijft altijd van jou; de oogst uit de werkschuur kun je op je thuis bewaren.', 'Uitleg erf')}` +
-    rijen + hofwinkelBlok() + kuddeBlok() + handelBlok(bd) + maatschapBlok() +
-    '<p class="bd-melding" aria-live="polite">' + esc(melding) + '</p>';
+  const cards = yardCards(b, geld);
+  const chosen = cards.find((c) => c.key === pick.yard) || cards[0];
+  const tiles = cards.map((c) => card(picTile({ picture: c.picture ? fpHtml(c.picture, c.name, 'm') : '', sign: c.sign, label: c.name, extra: c.extra || '', selected: c.key === chosen.key, attrs: `data-bd-erf="${esc(c.key)}"` }), c.action));
+  return page({ body: grid(tiles, 3, 'bd-erven'), detail: chosen.detail() });
 }
 
 
@@ -393,12 +432,11 @@ function kas(b) {
     return `<p><b>Boekjaar ${j}${j === B.boekjaar(b) ? ' (loopt)' : ''}</b>: omzet ${euro(r.omzet)}, kosten ${euro(r.kosten)}, resultaat <b class="${r.omzet - r.kosten >= 0 ? 'g' : ''}">${euro(r.omzet - r.kosten)}</b>${r.verkocht > 0 ? `, verkocht (geen omzet) ${euro(r.verkocht)}` : ''}<br><span class="mut">${posten || 'Nog geen kosten.'}</span></p>`;
   }).join('');
   const sb = b.boek.lening.schuld;
-  return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('kas', 'pa-ico big')}Kasboek</h2></div>` +
-    `<div class="bd-kas"><span>Omzet</span><span>${euro(s.omzet)}</span><span>Uitgaven</span><span>${euro(s.uitgaven)}</span><span>Winst</span><span class="${s.winst >= 0 ? 'g' : ''}">${euro(s.winst)}</span>` +
-    `<span>Oogsten</span><span>${nl(s.oogsten)}</span><span>Leveringen</span><span>${nl(s.leveringen)}</span>${sb > 0 ? `<span>Schuld bij de bank</span><span>${euro(sb)}</span>` : ''}</div>` +
-    meerHtml('Uitgaven zijn huur, zaaigoed, mest, machines, diesel en onderhoud. De opbrengst komt bij het afleveren, met de loonfactor van je loopbaan.', 'Uitleg kasboek') +
-    `<p class="lb-titel"><b>Per veld</b> <span class="mut">omzet · kosten · resultaat · geoogst</span></p>${velden ? `<div class="bd-kas">${velden}</div>` : '<p class="mut">Nog geen oogst of kosten per veld.</p>'}` +
-    `<p class="lb-titel"><b>Per boekjaar</b> <span class="mut">een boekjaar is honderd speldagen; aankopen staan erbij als kasstroom</span></p>${jaren || '<p class="mut">Nog niets geboekt.</p>'}`;
+  const big = (sign, label, value) => `<div class="ds-z-tegel biz-tile">${fIcoon(sign)}<span class="ds-z-tegel__naam">${value}</span><small>${label}</small></div>`;
+  return grid([big('pijl_omhoog', 'Omzet', euro(s.omzet)), big('pijl_omlaag', 'Uitgaven', euro(s.uitgaven)), big('geld', 'Winst', euro(s.winst))], 3, 'bd-cijfers') +
+    `<details class="bd-meer"><summary class="ds-z-link">Per veld</summary><p class="mut">Omzet, kosten, resultaat en oogst</p>${velden ? `<div class="bd-kas">${velden}</div>` : '<p class="mut">Nog geen oogst of kosten per veld.</p>'}</details>` +
+    `<details class="bd-meer"><summary class="ds-z-link">Per boekjaar</summary><p class="mut">Een boekjaar is honderd speldagen; aankopen staan erbij als kasstroom.</p>${jaren || '<p class="mut">Nog niets geboekt.</p>'}</details>` +
+    `<details class="bd-meer"><summary class="ds-z-link">Meer cijfers</summary><div class="bd-kas"><span>Oogsten</span><span>${nl(s.oogsten)}</span><span>Leveringen</span><span>${nl(s.leveringen)}</span>${sb > 0 ? `<span>Schuld bij de bank</span><span>${euro(sb)}</span>` : ''}</div><p class="mut">Uitgaven zijn huur, zaaigoed, mest, machines, diesel en onderhoud. De opbrengst komt bij het afleveren, met de loonfactor van je loopbaan.</p></details>`;
 }
 
 // De bank (verzonnen): een kleine lening met een lage rente per speldag.
@@ -406,12 +444,11 @@ function bank(b, geld) {
   const l = b.boek.lening;
   const ruimte = B.leenRuimte(b);
   const stap = [1000, 5000, 10000];
-  return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('bank', 'pa-ico big')}Bank</h2></div>` +
-    `<p class="mut">${esc(B.LENING.bank)} · tot ${euro(B.LENING.max)} · rente ${(B.LENING.renteDag * 100).toFixed(2).replace('.', ',')}% per speldag</p>${meerHtml('De rente komt bij je schuld; een lening is een keuze, geen noodzaak.', 'Uitleg lening')}` +
-    `<div class="bd-kas"><span>Schuld</span><span>${euro(l.schuld)}</span><span>Nog te lenen</span><span>${euro(ruimte)}</span><span>Opgenomen tot nu toe</span><span>${euro(l.opgenomen)}</span><span>Afgelost</span><span>${euro(l.afgelost)}</span><span>Rente betaald</span><span>${euro(l.rente)}</span></div>` +
-    `<p class="lb-titel"><b>Lenen</b></p><div class="bd-acties">${stap.map((x) => knop('leen', `Leen ${euro(x)}`, { bedrag: x }, x > ruimte)).join(' ')}</div>` +
-    `<p class="lb-titel"><b>Aflossen</b></p><div class="bd-acties">${stap.map((x) => knop('los', `Los ${euro(x)} af`, { bedrag: x }, l.schuld <= 0 || geld < Math.min(x, l.schuld))).join(' ')}${l.schuld > 0 ? knop('los', `Los alles af (${euro(l.schuld)})`, { bedrag: l.schuld }, geld < l.schuld) : ''}</div>` +
-    `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>`;
+  const pay = stap.map((x) => knop('los', `Los ${euro(x)} af`, { bedrag: x }, l.schuld <= 0 || geld < Math.min(x, l.schuld))).join('');
+  return `<h3>Bank</h3><div class="biz-facts">${fact('bank', `Schuld ${euro(l.schuld)}`)}${fact('plus', `Te lenen ${euro(ruimte)}`)}</div>` +
+    `<div class="biz-row">${stap.map((x) => knop('leen', `Leen ${euro(x)}`, { bedrag: x }, x > ruimte)).join('')}</div>` +
+    `<div class="biz-row">${pay}${l.schuld > 0 ? knop('los', `Los alles af (${euro(l.schuld)})`, { bedrag: l.schuld }, geld < l.schuld) : ''}</div>${note()}` +
+    `<details class="bd-meer"><summary class="ds-z-link">Uitleg lening</summary><p>${esc(B.LENING.bank)}, tot ${euro(B.LENING.max)}, rente ${(B.LENING.renteDag * 100).toFixed(2).replace('.', ',')}% per speldag. De rente komt bij je schuld; een lening is een keuze, geen noodzaak.</p><div class="bd-kas"><span>Opgenomen tot nu toe</span><span>${euro(l.opgenomen)}</span><span>Afgelost</span><span>${euro(l.afgelost)}</span><span>Rente betaald</span><span>${euro(l.rente)}</span></div></details>`;
 }
 
 let wereld = null;
@@ -419,17 +456,18 @@ let wereld = null;
 const maatschapBlok = () => { try { return partnershipHtml(wereld); } catch (e) { return ''; } };
 const handelBlok = (bd) => { try { return boerHandelHtml(wereld, bd); } catch (e) { return ''; } };
 function detail(b, geld) {
-  if (gekozen === 'velden') {
-    // Velden: de kaart en lijst van al je land (bezitvelden.js); wie nog niets heeft ziet het begin van de boerderij. Het land van de Zonnehoek dat te koop of te huur is staat onder Percelen.
-    // #1466: je eigen akker (De Zonnehoek, de percelen van Zeldenrust) blijft bovenaan staan, ook als je via Te koop land bijkocht.
-    return velden(b, geld); // land to buy or rent has its own part: Percelen
+  switch (gekozen) {
+    case 'percelen': return percelen(b, geld);
+    case 'machines': return machines(b, geld);
+    case 'erf': return erf(b, geld);
+    case 'gewas': return gewas(b);
+    case 'loon': return loon(b, geld);
+    case 'beheer': return beheer();
+    case 'team': return page({ body: teamView(wereld) });
+    case 'kas': case 'bank': return page({ body: kas(b), detail: bank(b, geld) });
+    case 'perceel': return page({ body: perceel(b, geld), detail: dagKaart() });
+    default: return velden(b);
   }
-  if (gekozen === 'team') return teamView(wereld);
-  // Elke andere subpagina van de boerderij draagt dezelfde sfeerband (#609).
-  // De oude pagina's (perceel, percelen, gewas, bank) blijven bereikbaar voor sneltoetsen en tests; het segment toont ze onder Velden en Kasboek.
-  const inhoud = gekozen === 'percelen' ? percelen(b, geld) : gekozen === 'erf' ? erf(b, geld) : gekozen === 'gewas' ? gewas(b) : gekozen === 'machines' ? machines(b, geld) : gekozen === 'kas' ? kas(b) + bank(b, geld) : gekozen === 'bank' ? bank(b, geld) : perceel(b, geld);
-  // De pagina's Machines, Erf en Kasboek (24-11) staan zonder sfeerband in het kader van Land en bedrijf; de oude pagina's perceel, percelen, gewas en bank houden hem.
-  return ['machines', 'erf', 'kas'].includes(gekozen) ? `<div class="bz-pagina">${inhoud}</div>` : band() + inhoud;
 }
 
 // QoL (#985): een aankoop van €1.000 of meer vraagt een tweede druk, zoals de gewone winkel.
@@ -515,67 +553,28 @@ function dagKaart() {
 export const ruimBoerderijPlaatjes = ruimPlaatjes;
 
 let actueelSluit = null;
-// The list pages as tiles and detail (tegelsplit.js); the redraw keeps the chosen tile.
-const SPLITS = { velden: '.bd-veldrij', percelen: '.bd-pcrij', erf: '.bd-erfrij', machines: '.bd-pc', gewas: '.bd-gewas' };
-function verdeel(el) {
-  if (!SPLITS[gekozen]) return;
-  const pane = el.querySelector && el.querySelector('.bd-pane');
-  splitTiles(pane, {
-    rows: SPLITS[gekozen], key: 'bd-' + gekozen, sign: ICOON[gekozen] || 'oogst',
-    sub: (row) => {
-      if (row.querySelector('[data-mc="verkoop"], [data-pc="verkoop"]')) return 'van jou';
-      if (row.querySelector('[data-mc="terug"], [data-pc="zegop"]')) return 'gehuurd';
-      const prijs = [...row.querySelectorAll('button')].map((x) => x.textContent.match(/€[\d.]+/)).find(Boolean);
-      return prijs ? prijs[0] : '';
-    },
-  });
-  if (gekozen !== 'velden') foldIntro(pane);
-}
-// Pictures first (ADR 0096): the page title, rank and explanation move below the tiles, behind one detail.
-function foldIntro(pane) {
-  const first = pane && pane.querySelector && pane.querySelector('.tb-split');
-  if (!first) return;
-  const intro = [...first.parentElement.children];
-  const before = intro.slice(0, intro.indexOf(first)).filter((n) => !n.matches('h3, h4, .ds-z-tussenkop, .bd-live'));
-  if (!before.length) return;
-  const fold = document.createElement('details');
-  fold.className = 'bz-uitklap bd-intro';
-  fold.innerHTML = '<summary class="ds-z-link">Over dit onderdeel</summary>';
-  fold.append(...before);
-  first.parentElement.append(fold);
-}
-
+const scrollBox = (el) => el.querySelector && el.querySelector('.ds-z-blad__hoofd');
+// A tile picks something: the page keeps its scroll position and focus stays on the picked tile.
 export function renderBoerderijPanel(el, world, sluit = null) {
   if (!el) return;
-  zetCss();
   const b = getBoerderij();
   gast = !!(world && world.coopRole === 'client');
   const geld = (world && world.money) || 0;
   wereld = world;
   if (sluit) actueelSluit = sluit;
-  if (!['velden', 'team', 'machines', 'erf', 'kas', 'perceel', 'percelen', 'gewas', 'bank'].includes(gekozen)) gekozen = 'velden';
-  const actiefSeg = { perceel: 'velden', gewas: 'velden', bank: 'kas' }[gekozen] || gekozen;
-  const s = B.samenvatting(b);
-  // de onderdelen als tabs in het paneel zelf (panelmodel, DESIGN_SYSTEM.md > Panels): Q en E wisselen, de tab zegt het aantal waar dat helpt
-  const tel = { percelen: Object.keys(b.bedrijf.percelen).length, machines: b.bedrijf.machinepark.machines.length + b.bedrijf.machinepark.werktuigen.length };
-  // #1243: de onderdelen zijn een segmentbalk (ds-z-tabs), niet een tweede onderstreepte tabrij onder die van Land en bedrijf. Q en E werken op role="tab".
-  const tabs = ONDERDELEN.map(([id, naam]) => `<button type="button" role="radio" class="${actiefSeg === id ? 'sel' : ''}" data-bd="${id}" aria-checked="${actiefSeg === id}">${esc(naam)}</button>`).join('');
+  if (!PAGES.includes(gekozen)) gekozen = 'velden';
   const restore = keepFocus(el);
-  const oudPane = el.querySelector && el.querySelector('.bd-pane');
+  const oudPane = scrollBox(el);
   const herstelScroll = bewaarScroll(oudPane, getekendOnderdeel === gekozen);
   getekendOnderdeel = gekozen;
-  el.innerHTML = `<div class="bd-seg-rij"><nav class="ds-z-segment ds-z-segment--klein" role="radiogroup" aria-label="Boerderij">${tabs}</nav></div>` +
-    (['velden', 'percelen', 'team', 'machines', 'erf', 'kas'].includes(gekozen) ? '' : dagKaart()) +
-    `<div class="m-main bd-main"><aside class="m-pane pa-pane bd-pane" aria-live="polite">${detail(b, geld)}</aside></div>`;
+  el.innerHTML = detail(b, geld);
   fillBars(el, bars);
-  verdeel(el);
+  fitPinMap(el);
   vulPlaatjes(el);
-  const liveVak = el.querySelector && el.querySelector('.bd-live');
-  if (liveVak && liveVak.dataset) showLive(liveVak, liveVak.dataset.fpStart); else ruimLive();
-  const nieuwPane = el.querySelector && el.querySelector('.bd-pane');
+  const nieuwPane = scrollBox(el);
   herstelScroll(nieuwPane);
   restore();
-  // de selectie blijft in beeld: een focus die op een buur terechtkwam, scrolt alleen het paneel, nooit het menublad
+  // de selectie blijft in beeld: een focus die op een buur terechtkwam, scrolt alleen het blad, nooit het menublad
   if (nieuwPane && typeof document !== 'undefined' && document.activeElement && nieuwPane.contains(document.activeElement)) houInBeeld(nieuwPane, document.activeElement);
   if (!el.dataset.bound) {
     el.dataset.bound = '1';
@@ -593,9 +592,26 @@ export function renderBoerderijPanel(el, world, sluit = null) {
       const vd = e.target.closest('[data-vd]');
       const bh = e.target.closest('[data-bh]');
       const ms = e.target.closest('[data-ms]');
+      const tegel = e.target.closest('[data-bd-groep], [data-bd-veld], [data-bd-mach], [data-bd-erf], [data-bd-plek]');
+      const alle = e.target.closest('[data-bd-alle]');
+      // what you just bought, hired or rented stays on screen
+      if (mc && mc.dataset.type) pick.machine = mc.dataset.type;
+      if (pc && pc.dataset.soort === 'perceel') pick.parcel = pc.dataset.id;
+      if (pc && pc.dataset.soort === 'erf') pick.yard = `erf:${pc.dataset.id}`;
+      if (tegel) {
+        const [attr, key] = [['bdGroep', 'group'], ['bdVeld', 'field'], ['bdMach', 'machine'], ['bdErf', 'yard'], ['bdPlek', 'parcel']].find(([a]) => tegel.dataset[a] !== undefined);
+        pick[key] = tegel.dataset[attr]; melding = ''; opnieuw();
+        const nu = el.querySelector(`[data-${attr.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}="${tegel.dataset[attr]}"]`);
+        if (nu && nu.focus) nu.focus({ preventScroll: true });
+        return;
+      }
+      if (alle) { teamWork(cur, alle.dataset); opnieuw(); return; }
       if (ms && !ms.disabled) { const r = partnershipClick(cur, ms.dataset); melding = r.text || ''; opnieuw(); const nu = el.querySelector(`[data-bd="${gekozen}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); }
       else if (bh && !bh.disabled) { const r = boerHandelKlik(cur, bh.dataset, getBedrijf()); melding = r.text || ''; opnieuw(); const nu = el.querySelector(`[data-bd="${gekozen}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); return; }
-      if (vd) { veldenActie(cur, vd.dataset); opnieuw(); const nu = el.querySelector(`[data-vd="${vd.dataset.vd}"][data-id="${vd.dataset.id}"]`) || el.querySelector(`[data-vd="${vd.dataset.vd}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); }
+      if (vd) {
+        // the sheet picks the field first: bezitui works on what it has picked
+        if (vd.dataset.id && (vd.dataset.vd === 'oogst' || vd.dataset.vd === 'zaai')) veldenActie(cur, { vd: 'kies', id: vd.dataset.id });
+        veldenActie(cur, vd.dataset); melding = bezitUi.msg || ''; opnieuw(); const nu = el.querySelector(`[data-vd="${vd.dataset.vd}"][data-id="${vd.dataset.id}"]`) || el.querySelector(`[data-vd="${vd.dataset.vd}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); }
       else if (mc && !tweedeDrukStap(mc.dataset)) {
         const mcSel = `[data-mc="${mc.dataset.mc}"]${mc.dataset.id ? `[data-id="${mc.dataset.id}"]` : mc.dataset.type ? `[data-type="${mc.dataset.type}"]` : ''}`;
         opnieuw();
@@ -613,7 +629,11 @@ export function renderBoerderijPanel(el, world, sluit = null) {
       else if (uitleg) { zetUitlegGezien(); opnieuw(); }
       else if (naar) { const q = veldPlek(naar.dataset.bdNaar); setUserWaypoint(q.x, q.y, PC.perceelDef(naar.dataset.bdNaar).naam); if (cur && cur.addMessage) cur.addMessage(naar.dataset.bdSluit ? "Op weg naar je veld. Het doel staat op je kaart." : "Het veld staat op je kaart.", 3); if (naar.dataset.bdSluit && typeof curSluit === "function") curSluit(); }
       else if (w) { const q = getBoerderij().perceel || (([x, y]) => ({ x, y }))(wgsToWorld(53.2336, 6.4977)); setUserWaypoint(q.x, q.y, 'Eigen akker'); if (cur && cur.addMessage) cur.addMessage('De akker staat op je kaart.', 3); }
-      else if (o) { gekozen = o.dataset.bd; melding = ''; opnieuw(); const nu = el.querySelector(`[data-bd="${gekozen}"]`); if (nu) nu.focus({ preventScroll: true }); }
+      else if (o) {
+        gekozen = o.dataset.bd; melding = '';
+        if (o.dataset.bdId) veldenActie(cur, { vd: 'kies', id: o.dataset.bdId });
+        opnieuw(); const nu = el.querySelector(`[data-bd="${gekozen}"]`) || el.querySelector('[data-step-back]'); if (nu) nu.focus({ preventScroll: true });
+      }
       else if (g) { kiesGewas(g.dataset.bdGewas); opnieuw(); const nu = el.querySelector(`[data-bd-gewas="${g.dataset.bdGewas}"]`); if (nu) nu.focus({ preventScroll: true }); }
       else if (k && !tweedeDrukStap(k.dataset)) {
         const kId = k.dataset.bdKoop;
@@ -629,23 +649,18 @@ export function renderBoerderijPanel(el, world, sluit = null) {
         if (nu && nu.focus) nu.focus({ preventScroll: true });
       }
     });
-    el.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('bd-beheer')) beheerOpen = e.target.open; }, true);
-    el.addEventListener('focusin', (e) => {
-      const rij = e.target.closest && e.target.closest('[data-fp-rij]');
-      const vak = rij && el.querySelector('.bd-live');
-      if (vak && rij.dataset.fpRij && vak.dataset.fpLive !== rij.dataset.fpRij) showLive(vak, rij.dataset.fpRij);
-      const o = e.target.closest && e.target.closest('[data-bd]');
-      if (!o || o.dataset.bd === gekozen) return;
-      gekozen = o.dataset.bd; melding = '';
-      for (const bt of el.querySelectorAll('[data-bd]')) { const aan = bt.dataset.bd === gekozen; bt.classList.toggle('sel', aan); bt.setAttribute('aria-checked', String(aan)); }
-      el.querySelector('.bd-pane').innerHTML = detail(getBoerderij(), (wereld && wereld.money) || 0);
-      el.querySelector('.bd-pane').scrollTop = 0; // ander onderdeel: bovenaan beginnen
-      getekendOnderdeel = gekozen;
-      verdeel(el);
-      vulPlaatjes(el);
-      const liveVak2 = el.querySelector && el.querySelector('.bd-live');
-      if (liveVak2 && liveVak2.dataset) showLive(liveVak2, liveVak2.dataset.fpStart); else ruimLive();
-      queueMicrotask(() => fillBars(el, bars));
-    });
   }
+}
+
+// Team does every parcel of the group in one go: it costs seed and loan work, so it takes a second press.
+function teamWork(world, data) {
+  const ids = fieldState(getBoerderij()).list.filter((x) => !x.farm && x.row.level === 'self').map((x) => x.id);
+  const stap = tweedeDruk(geWapend, `alle:${data.bdAlle}:${ids.join()}`, `Team ${data.bdAlle === 'oogst' ? 'oogst' : 'zaait'} ${ids.length} velden. Zeker? Druk nog een keer.`, Date.now());
+  geWapend = stap.armed;
+  if (!stap.uitvoeren) { melding = `Team ${data.bdAlle === 'oogst' ? 'oogst' : 'zaait'} ${ids.length} velden. Zeker? Druk nog een keer.`; return; }
+  bezitUi.sel.clear();
+  for (const id of ids) bezitUi.sel.add(id);
+  veldenActie(world, { vd: data.bdAlle });
+  bezitUi.sel.clear();
+  melding = bezitUi.msg || '';
 }
