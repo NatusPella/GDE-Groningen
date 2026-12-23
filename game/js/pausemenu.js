@@ -30,7 +30,7 @@ import { renderSamenPanel, requestOpenSamen, samenHubTerug, startWachtkamer } fr
 import { renderUitnodigen, renderSessie } from './samenkamerui.js';
 import { isSoloHost, isEchteSessie, stopSoloHost } from './coopsolo.js';
 import { renderVeroverdPanel } from './veroverdpanel.js';
-import { renderSpelersPanel } from './coopspelersui.js';
+import { spelersTerug, renderSpelersPanel } from './coopspelersui.js';
 import { renderCheatsPanel, cheatsClick, resetCheatsPanel, cheatsFocus } from './cheatsui.js';
 import { cheatsOpen, anyCheatOn } from './cheats.js';
 import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.js';
@@ -59,7 +59,7 @@ import { renderLoopbaanPanel } from './loopbaanui.js';
 import { navIndex } from './listnav.js';
 import { renderVisboekPanel } from './visboekui.js';
 import { renderBoerderijPanel, boerderijBegonnen, ruimBoerderijPlaatjes } from './boerderijui.js';
-import { renderVoetbalPanel } from './voetbalcarriereui.js';
+import { renderVoetbalPanel, voetbalBack } from './voetbalcarriereui.js';
 import { renderBezitPanels } from './bezitui.js';
 import { getBoerderij } from './boerderijlive.js';
 import { renderThuisPanel, thuisKlik } from './thuisscherm.js'; // #1372: Spel > Thuis
@@ -1945,6 +1945,9 @@ function goBack() {
     root.querySelector('[data-action="bench"]').focus();
     return;
   }
+  // Voetbal: een stap dieper in het blad gaat eerst terug naar het blad zelf
+  if ((tab === 'voetbal' || tab === 'boerderij') && voetbalBack(root.querySelector(`[data-panel="${tab}"]`))) return;
+  if (tab === 'spel' && pref.sub.spel === 'spelers' && spelersTerug(root.querySelector('[data-of="spel"][data-sub="spelers"]'))) return;
   // een onderdeel onder een ander (Visboek, Boerderij, toetsen en knoppen): Terug gaat naar het onderdeel erboven, met de focus op de knop die erheen leidde
   if (CHILD[tab] && origin === 'home') {
     const from = tab;

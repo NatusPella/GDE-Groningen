@@ -6,7 +6,7 @@ import { tabRegel, versieRegel, hintStand, hintTekst, volgHint } from './players
 import { esc } from './samenspelers.js';
 // de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging)
 const CARD_KEYS = { gedempt: 'M', geblokkeerd: 'B', eruit: 'X' };
-const leegKop = '<div class="cs-kop cs-kop-leeg"><b class="cs-kop-t">Je speelt nu alleen</b><p class="cs-kop-regel">Nodig iemand uit op het tabblad Uitnodigen.</p></div>';
+const leegKop = '<div class="cs-kop cs-kop-leeg"><b class="cs-kop-t">Je speelt nu alleen</b><button type="button" class="ds-z-knop" data-goto-sub="spel:samen">Samen spelen</button></div>';
 import { gateOn } from './coopgate.js';
 import { VERSION } from './version.js';
 import { keyTextHtml } from './keycap.js';
@@ -33,7 +33,11 @@ import { getSettings, setSetting } from './settings.js';
 import { PROFIEL_KLEUREN, ONLINE_NAAM_MAX, profielNaam, profielKleur, profielTekst } from './lobby.js';
 import { meedoenSchakelaarHtml } from './onlineconsentui.js';
 import { oskKnop } from './oskview.js';
-import { signaalHtml, vormHtml, detailHtml, jijStrookHtml, aandachtRegels, aandachtHtml, wachtkamerVoetHtml } from './samenspelers.js';
+import { signaalHtml, spelersBladHtml, roepHtml, terugHtml, wachtkamerVoetHtml } from './samenspelers.js';
+import { updateDom } from './domupdate.js';
+import { readSession } from './coopsave.js';
+import { groepAkkoord } from './coopgroep.js';
+import { stopCoopNet } from './coopnet.js';
 import { toonBevestiging } from './spelbevestig.js';
 import { startKnop, magStarten } from './playerstatus.js';
 
@@ -253,7 +257,7 @@ function overzichtHtml(world, rijen) {
   const opener = rijen.find((r) => r.slot === 0);
   const keuzes = groepsKeuzes({ rijen, registry: reg, mijSlot: jij ? jij.slot : null }); // Samen met ... en Mijn eigen verhaal (#1708)
   const knoppen = keuzes.length ? '<div class="cs-groepkeuze" role="group" aria-label="Samen spelen of je eigen verhaal">' + keuzes.map((k) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" ${k.soort === 'samen' ? `data-samen="${k.slot}"` : 'data-eigen="1"'}>${esc(k.tekst)}</button>`).join('') + '</div>' : '';
-  return '<section class="cs-overzicht" aria-label="Wie speelt wat"><h3>Wie speelt wat</h3><ul>' + bord.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' + knoppen + (opener ? '<small>' + esc(opener.naam) + ' opende de sessie.</small>' : '') + '</section>';
+  return '<section class="cs-overzicht" aria-label="Wie speelt wat"><ul>' + bord.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' + knoppen + (opener ? '<small>' + esc(opener.naam) + ' opende de sessie.</small>' : '') + '</section>';
 }
 
 export function updateSpelersOverlay(world) {
@@ -285,23 +289,17 @@ export function updateSpelersOverlay(world) {
 export const spelersOverlayZichtbaar = () => !!overlay && overlay.style.display !== 'none';
 
 // ---- het onderdeel Spelers in het pauzemenu
-// Spelers als kaarten (ADR 0096): de eigen kleur en vorm van iedere speler groot, met wat hij doet, waar hij is en de verbinding.
-// data-kies en data-slot als in de oude tabel; kiezen toont rechts het detail. De laatste tegel gaat naar Uitnodigen.
-function spelerKaartenHtml(rijen, { sel = null, wachtkamer = false } = {}) {
-  const kaart = (r) => {
-    const n = r.niveau || (r.verbinding === 'lost' ? 'weg' : r.verbinding === 'lag' ? 'slecht' : 'goed'), weg = n === 'weg';
-    const waar = !r.jij && r.afstandTekst ? `${r.afstandTekst}${r.richting ? ` ${r.richting.pijl} ${r.richting.woord}` : ''}` : (weg ? 'laatst gezien' : '');
-    const stand = wachtkamer ? (weg ? 'Weg' : 'Klaar') : [r.doet, waar].filter(Boolean).join(' · ');
-    const passief = !wachtkamer && typeof r.passief === 'boolean' ? `<span class="ss-stand ss-stand--${r.passief ? 'passief' : 'actief'}">${r.passief ? 'Passief' : 'Actief'}</span>` : '';
-    return `<div class="ss-kaart${weg ? ' is-weg' : ''}" role="button" tabindex="0" data-kies="${r.slot}" data-slot="${r.slot}" aria-pressed="${r.slot === sel}">` +
-      `${vormHtml(r, 'ss-vorm--groot')}<b class="ss-kaart-naam">${esc(r.naam)}${r.jij ? ' <span class="ss-jij">JIJ</span>' : ''}</b>` +
-      `${r.slot === 0 ? '<small>Opende het spel</small>' : ''}<small>${esc(stand)}</small>${r.groep ? `<small class="ss-groep">${esc(r.groep)}</small>` : ''}` +
-      `<span class="ss-kaart-voet">${signaalHtml(n)}${passief}</span></div>`;
-  };
-  return `<div class="ss-kaarten" role="group" aria-label="Spelers">${rijen.map(kaart).join('')}` +
-    `<button type="button" class="ds-z-tegel ss-kaart-nodig" data-goto-sub="spel:uitnodigen">${icoon('plus')}<span class="ds-z-tegel__naam">Uitnodigen</span></button></div>`;
-}
 let timer = null, bevestig = null, profielFout = '', gekozen = null, startGevraagd = false, startBezig = false; // gekozen: het slot waarvan het detail staat
+let view = 'blad'; // 'blad' or a step deeper: 'roep', 'profiel', 'groepen'
+const redrawers = new WeakMap();
+/** B and Escape: one step back from a deeper view. True when it used the key. */
+export function spelersTerug(root) {
+  if (!root || view === 'blad') return false;
+  view = 'blad';
+  const f = redrawers.get(root); if (f) f();
+  return true;
+}
+const sessionCode = () => { try { return readSession(localStorage).laatsteCode || ''; } catch (e) { return ''; } };
 // Je online-avatar (#455): de naam en kleur die anderen van je zien. Bewaard in de
 // gewone instellingen (settings.js), dus per apparaat; de volgende keer dat je
 // meedoet gaan ze mee in de kennismaking en ziet iedereen ze bij je figuur.
@@ -319,7 +317,7 @@ function figuurKeuzeHtml(world, s) {
 function profielHtml(world) {
   const s = getSettings();
   const kleur = profielKleur(s.onlineKleur);
-  return `<div class="cs-profiel"><h4>Je online-avatar</h4><p>${esc(profielTekst({ naam: s.onlineNaam, kleur }))}</p>` +
+  return `<div class="cs-profiel"><p>${esc(profielTekst({ naam: s.onlineNaam, kleur }))}</p>` +
     `<label class="cs-profiel-label">Online naam <input type="text" class="cs-profiel-naam" data-osk="naam" data-osk-check="online-naam" data-osk-label="Online naam" maxlength="${ONLINE_NAAM_MAX}" spellcheck="false" autocomplete="off" placeholder="Je figuur" value="${esc(s.onlineNaam)}">${oskKnop('online naam')}</label>` +
     `<div class="cs-kleuren" role="group" aria-label="Kleur">${PROFIEL_KLEUREN.map((c) => `<button type="button" data-kleur="${c.hex}" aria-pressed="${c.hex === kleur}"><span style="color:${c.hex}" aria-hidden="true">●</span> ${esc(c.naam)}</button>`).join('')}</div>` +
     figuurKeuzeHtml(world, s) +
@@ -342,32 +340,37 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
     }
     const rijen = (echteSessie(world) && world.coopSpelers) || [];
     const schermNaam = root.querySelector('.cs-profiel-naam');
-    const zittend = root.contains(document.activeElement) && document.activeElement.matches('button, input');
+    const typing = root.contains(document.activeElement) && document.activeElement.matches('input');
     const rol = echteSessie(world) && world.coopNet.role;
     const prof = getSettings();
-    const ctx0 = { wachtkamer: gateOn() };
-    const key = JSON.stringify([bevestig, kanPassiefKiezen(world), passiefStandVan(world), prof.onlineNaam, prof.onlineKleur, prof.onlineFiguur, (world.coopRoster || []).map((x) => x && x.avatar && x.avatar.fig), prof.onlineMeedoen, profielFout, ctx0.wachtkamer, ...rijen.map((r) => [r.slot, r.doet, r.verbinding, r.ms, r.afstandTekst, r.richting && r.richting.woord, r.passief, r.pvpInSpel, r.groep, r.leidt])]);
+    const hub = rol === 'host' ? world.coopNet.hub : null;
+    const code = rijen.length && !(hub && hub.openbaar) ? sessionCode() : '';
+    const ctx = { wachtkamer: gateOn() };
+    const key = JSON.stringify([view, gekozen, code, bevestig, kanPassiefKiezen(world), passiefStandVan(world), prof.onlineNaam, prof.onlineKleur, prof.onlineFiguur, (world.coopRoster || []).map((x) => x && x.avatar && x.avatar.fig), prof.onlineMeedoen, profielFout, ctx.wachtkamer, ...rijen.map((r) => [r.slot, r.doet, r.verbinding, r.ms, r.afstandTekst, r.richting && r.richting.woord, r.passief, r.pvpInSpel, r.groep, r.leidt, playerMuteState(world, r.slot)])]);
     if (root.dataset.key === key && root.dataset.klaar) return;
-    if (zittend && root.dataset.klaar) return; // de focus op een knop of in het naamveld blijft staan
+    if (typing && root.dataset.klaar) return; // wat je typt blijft staan
     const naamInvoer = schermNaam && document.activeElement === schermNaam ? schermNaam.value : prof.onlineNaam;
     root.dataset.key = key; root.dataset.klaar = '1';
-    const ctx = { wachtkamer: gateOn() };
     const opener = (rijen.find((r) => r.slot === 0) || {}).naam || 'De ander';
-    const kop = leegKop;
     const restore = keepFocus(root); // dempen, blokkeren en de rest tekenen de lijst opnieuw: de focus blijft op dezelfde knop (22-11)
     if (!rijen.some((r) => r.slot === gekozen)) gekozen = (rijen.find((r) => !r.jij) || rijen[0] || {}).slot ?? null; // standaard de eerste andere speler
-    const gekozenRij = rijen.find((r) => r.slot === gekozen) || null;
     const muteStaat = (slot) => (muteWorld ? playerMuteState(muteWorld, slot) : 'gewoon');
-    root.innerHTML = (rijen.length
-      ? aandachtHtml(aandachtRegels(rijen)) +
-        `<div class="ss-md"><div class="ss-kol">${spelerKaartenHtml(rijen, { sel: gekozen, wachtkamer: ctx.wachtkamer })}${jijStrookHtml({ passief: passiefStandVan(world), kan: kanPassiefKiezen(world), tekstUitleg: PVP_TEKST.uitleg, roep: PING_TOETSEN })}</div>${detailHtml(gekozenRij, { rol, muteStaat, openerNaam: opener })}</div>`
-      : kop) +
-      (ctx.wachtkamer && rijen.length ? wachtkamerVoetHtml(startKnop({ rol: rol === 'host' ? 'host' : 'gast', spelers: rijen.map((r) => ({ naam: r.naam, verbinding: r.verbinding })), bezig: startBezig, gevraagd: startGevraagd, opener })) : '') +
-      overzichtHtml(world, rijen) +
-      profielHtml(world);
+    let html;
+    if (!rijen.length) html = leegKop + profielHtml(world);
+    else if (view === 'roep') html = terugHtml('Roepen') + roepHtml(PING_TOETSEN);
+    else if (view === 'profiel') html = terugHtml('Jouw figuur') + profielHtml(world);
+    else if (view === 'groepen') html = terugHtml('Groepen') + overzichtHtml(world, rijen);
+    else {
+      const voet = ctx.wachtkamer ? wachtkamerVoetHtml(startKnop({ rol: rol === 'host' ? 'host' : 'gast', spelers: rijen.map((r) => ({ naam: r.naam, verbinding: r.verbinding })), bezig: startBezig, gevraagd: startGevraagd, opener })) : '';
+      const groepen = rijen.length > 1 && !!(world.verhaalGroepen || groepenVoor(world, ownSlot(world)).length);
+      html = spelersBladHtml({ rijen, sel: gekozen, wachtkamer: ctx.wachtkamer, rol: rol === 'host' ? 'host' : 'gast', muteStaat, code, passief: passiefStandVan(world), kanPassief: kanPassiefKiezen(world), uitleg: PVP_TEKST.uitleg, groepen, voet });
+    }
+    updateDom(root, html);
     const veld = root.querySelector('.cs-profiel-naam'); if (veld && veld.value !== naamInvoer) veld.value = naamInvoer;
     restore();
   };
+  redrawers.set(root, () => { root.dataset.klaar = ''; teken(); const d = root.querySelector('[data-view], [data-kies]'); if (d) d.focus(); });
+  view = 'blad';
   if (!root.dataset.gebonden) {
     root.dataset.gebonden = '1';
     root.addEventListener('change', (e) => { // het naamveld: pas bij verlaten filteren en bewaren
@@ -379,14 +382,34 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
       }
     });
     root.addEventListener('keydown', (e) => { // #1011: met de focus op een kaartje: M dempt, B blokkeert, X zet eruit (met bevestiging)
-      const rij = e.target && e.target.closest ? e.target.closest('.cs-rij[data-slot]') : null;
+      const rij = e.target && e.target.closest ? e.target.closest('[data-kies]') : null;
       if (!rij || e.ctrlKey || e.metaKey || e.altKey || (e.target.matches && e.target.matches('input, textarea, select'))) return;
       const k = String(e.key || '').toUpperCase();
       const sel = k === CARD_KEYS.gedempt ? '[data-stand="gedempt"]' : k === CARD_KEYS.geblokkeerd ? '[data-stand="geblokkeerd"]' : k === CARD_KEYS.eruit ? '[data-kick]' : '';
-      const knop = sel ? rij.querySelector(sel) : null;
-      if (knop) { e.preventDefault(); knop.click(); }
+      if (!sel) return;
+      e.preventDefault(); gekozen = +rij.getAttribute('data-kies'); root.dataset.klaar = ''; teken();
+      const knop = root.querySelector(`.ss-detail ${sel}`);
+      if (knop) knop.click();
     });
     root.addEventListener('click', (e) => {
+      const deeper = e.target.closest('[data-view]');
+      if (deeper) { view = deeper.getAttribute('data-view'); root.dataset.klaar = ''; teken(); const first = root.querySelector('[data-terug]'); if (first) first.focus(); return; }
+      if (e.target.closest('[data-terug]')) { spelersTerug(root); return; }
+      const copy = e.target.closest('[data-kopieer]');
+      if (copy) {
+        const c = copy.getAttribute('data-kopieer'), done = (text) => { if (world.addMessage) world.addMessage(text, 3); };
+        try { navigator.clipboard.writeText(c).then(() => done('Code gekopieerd.'), () => done('Kopiëren is niet gelukt.')); } catch (er) { done('Kopiëren is niet gelukt.'); }
+        return;
+      }
+      if (e.target.closest('[data-stop-voorstel]')) { groepAkkoord(world, 'stoppen', null, () => stopCoopNet(world)); return; } // iedereen kan het voorstellen; de groep stemt
+      if (e.target.closest('[data-verlaat]')) {
+        toonBevestiging({
+          titel: 'Uit de groep?', tekst: 'Je speelt weer in je eigen spel.',
+          verlies: [{ soort: 'blijft', label: 'Blijft', tekst: 'je geld, je voortgang en je eigen spel.' }],
+          acties: [{ label: 'Nee, blijf', soort: 'veilig' }, { label: 'Uit de groep', soort: 'gevaar' }],
+        }).then((i) => { if (i === 1) stopCoopNet(world); });
+        return;
+      }
       const fk = e.target.closest('[data-figuur]');
       if (fk && !fk.disabled) { // G48: een andere figuur; in een sessie beslist wie het spel opende (een bezette figuur kan niet)
         const fig = fk.getAttribute('data-figuur'), r = requestFigure(world, fig);
@@ -398,7 +421,7 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
       const p = e.target.closest('[data-ping]');
       if (p && hoofdspeler(world)) { if (pingGebaar(world, p.getAttribute('data-ping'))) sluit(); return; }
       const kies = e.target.closest('[data-kies]');
-      if (kies && !e.target.closest('button, a, input')) { gekozen = +kies.getAttribute('data-kies'); bevestig = null; root.dataset.klaar = ''; teken(); return; }
+      if (kies) { gekozen = +kies.getAttribute('data-kies'); bevestig = null; root.dataset.klaar = ''; teken(); return; }
       const sk = e.target.closest('[data-stand]');
       if (sk) { // segment Gewoon | Gedempt | Geblokkeerd: de keuze zelf, niet een wissel (#1159)
         const slot = +sk.getAttribute('data-slot'), doel = sk.getAttribute('data-stand'), nu = playerMuteState(world, slot);
