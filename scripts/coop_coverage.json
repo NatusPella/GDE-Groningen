@@ -376,6 +376,7 @@
    "test": [
     "scripts/multiplayerroom_test.mjs",
     "scripts/interiorappartement_test.mjs",
+    "scripts/interiorhotel_test.mjs",
     "scripts/interior_coop_test.mjs",
     "scripts/interieur_loopbaar_test.mjs",
     "scripts/interieur_dressing_test.mjs"
@@ -1657,7 +1658,8 @@
     "scripts/farmesh_test.mjs",
     "scripts/dspbank_pool_test.mjs",
     "scripts/vehicle_catalog_test.mjs",
-    "scripts/fleet_distribution_test.mjs"
+    "scripts/fleet_distribution_test.mjs",
+    "scripts/voertuig_1723_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

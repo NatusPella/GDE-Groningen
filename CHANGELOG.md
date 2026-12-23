@@ -8,6 +8,9 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Hotels hebben nu echte kamers: een gang met kamernummers, een lift en een kamer met bed, bureau en badkamer. Sommige kamers mag je in voor de schoonmaak, andere zijn bezet of open. Grotere winkels hebben woningen erboven (#1556). Samen spelen: de indeling volgt uit het pand en is voor iedereen gelijk; wie binnenloopt doet dat in zijn eigen spel.
+- Nieuw op de weg: een streekbus van 12 meter, een trekker met oplegger op bedrijventerreinen, een herenfiets en namen op bussen en vrachtwagens (#1723). Samen spelen: het model gaat mee in de snapshot, dus iedereen ziet hetzelfde voertuig.
+- Vier tussenfilmpjes zijn opnieuw in beeld gezet: je ziet vaker twee figuren tegelijk, een totaalbeeld van de plek, en in één scène stapt Tammo dichter naar Tessa toe (#1659). Samen spelen: wie meekijkt ziet dezelfde beelden.
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
 - In tussenfilmpjes doen de gezichten vaker mee: wie spijt betuigt, boos, verbaasd of blij praat, kijkt ook zo (#1659). Samen spelen: lokaal bij iedereen, uit dezelfde tekst dus voor iedereen gelijk.
 - Samen spelen: wie het spel opende kan nu met E als passagier meerijden in het voertuig dat een gast bestuurt (#1565). Samen spelen: elke speler kan bij elke andere meerijden.

@@ -129,7 +129,7 @@ const BIKE_MODELS = [
   { name: 'bike', len: 1.75, wid: 0.5, maxSpeed: 6.8, accel: 3.4, brake: 6, turnRate: 4.8, color: '#333', rider: '#3f6b3f' },
   { name: 'bike', len: 1.9, wid: 0.55, maxSpeed: 5.6, accel: 2.8, brake: 5.5, turnRate: 4.2, color: '#444', rider: '#c9a227' },
   // de herenfiets (#1723): hoger frame met een rechte bovenbuis
-  { name: 'bike', stijl: 'heren', len: 1.85, wid: 0.5, maxSpeed: 6.6, accel: 3.0, brake: 6, turnRate: 4.4, color: '#1b2a22', rider: '#3a3f4a' },
+  { name: 'bike', stijl: 'heren', len: 1.85, wid: 0.5, maxSpeed: 6.6, accel: 3.0, brake: 6, turnRate: 4.4, color: '#17301f', rider: '#4d483c' },
   // e-fatbike: chunky tyres and a motor, so it pulls away from the regular
   // bikes - seen around town year-round in Groningen, rarer than normal bikes
   { name: 'bike', fat: true, len: 1.95, wid: 0.62, maxSpeed: 7.8, accel: 4.2, brake: 6, turnRate: 3.8, color: '#20221f', rider: '#8a3a1f' },
@@ -182,7 +182,7 @@ const BUS_MODELS = [
   { name: 'bus', len: 11.2, wid: 2.55, trailer: BUS_TRAILER, maxSpeed: 20, accel: 4.5, brake: 12, turnRate: 1.1, color: '#132a44', stripe: '#3fc6d4', accent: '#e8e6de' },
   { name: 'bus', len: 11.2, wid: 2.55, trailer: BUS_TRAILER, maxSpeed: 20, accel: 4.5, brake: 12, turnRate: 1.1, color: '#0f3a4a', stripe: '#3fc6d4', accent: '#e8e6de' },
   // de starre 12 m-streekbus (#1723), verzonnen vervoerder Ommelandlijn
-  { name: 'bus', solo: true, len: 12, wid: 2.55, maxSpeed: 22, accel: 4.6, brake: 12, turnRate: 1.05, color: '#1f3b63', stripe: '#3fc6d4', accent: '#e8e6de' },
+  { name: 'bus', solo: true, len: 12, wid: 2.55, maxSpeed: 22, accel: 4.6, brake: 12, turnRate: 1.05, color: '#1f2a3a', stripe: '#4fd6c4', accent: '#e8e4d8' },
 ];
 
 let nextId = 1;

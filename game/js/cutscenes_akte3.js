@@ -41,6 +41,12 @@ S['M12.intro'] = {
 
 // AAA akte 3: de heli staat op het helidek van de Eemshaven (de koeien zitten alleen in Dijkstra's verhaal) en de camera komt van hoog naar beneden (de landing)
 S['M12.outro'] = {
+    // #1659, in beeld beoordeeld: Tammo mee in beeld bij de plakjes, hij stapt bij "Samen" naar Tessa toe, en het telefoonbericht als totaalshot
+    recepten: [
+      { soort: 'samen', on: 'Elk plakje', met: 'tammo', dt: 3.4 },
+      { soort: 'stap', on: 'Dan weten we waar', wie: 'tammo', naar: [0.15, 0.2], dt: 0.6 },
+      { soort: 'totaal', on: 'Jelle is geland', from: [-5.4, 5.2, 3.4], to: [-4.6, 4.4, 3.2], look: 'mid:tammo,dijkstra@1.1' },
+    ],
   // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
   coverage: 'ots',
   cast: { dijkstra: { key: 'dijkstra', at: [3.4, -0.6], face: 175, anim: 'idle', gest: ['talk', 'shrug', 'hips'] } },
@@ -245,6 +251,11 @@ S['M15.outro'] = {
 
 // --- M16 Nog eentje dan: Geert at the kermis tent; Durk, Douwe, the bumper cars and the near-kiss (no kiss: bible 5.3) ---
 S['M16.intro'] = {
+    // #1659, in beeld beoordeeld: Tammo mee in beeld bij de jaloezie en de drie tenten als totaalshot
+    recepten: [
+      { soort: 'samen', on: 'O ja?', met: 'tammo' },
+      { soort: 'totaal', on: 'Drie tenten', from: [-5.6, 4.8, 3.4], to: [-4.8, 4.2, 3.2], look: 'mid:tammo,geert@1.1' },
+    ],
   // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
   coverage: 'ots',
   cast: {
