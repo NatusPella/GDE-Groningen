@@ -524,7 +524,7 @@ function paspoortHtml() {
   const p = paspoortOverzicht(worldNow);
   const hint = p.hint.length ? `<p class="m-note">${p.hint.map((h) => esc(h)).join(' · ')}</p>` : '';
   return `<section class="td-passport"><div class="m-gh"><span>Ommeland-paspoort</span><span>${p.klaar} van ${p.totaal} dorpen · ${p.onderdelenKlaar} van ${p.onderdelenTotaal} onderdelen</span></div>` +
-    `<div class="td-passport-row"><span class="m-num">${p.pct}%</span><span class="m-bar on"><i data-bar="om-paspoort" data-w="${p.pct}"></i></span><span class="mut">vier dingen per dorp</span></div>${hint}</section>`;
+    `<div class="td-passport-row"><span class="m-bar on" role="img" aria-label="Ommeland-paspoort"><i data-bar="om-paspoort" data-w="${p.pct}"></i></span><span class="mut">vier dingen per dorp</span></div>${hint}</section>`;
 }
 
 // #813: bovenaan Te doen de telling en de drie dichtstbijzijnde dingen. De

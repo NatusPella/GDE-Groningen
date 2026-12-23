@@ -46,8 +46,8 @@ export const DAGBOEK_CSS = `
 #pause-menu .db-rows dt { font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-bord); }
 #pause-menu .db-rows dd { margin: 0; color: var(--ds-zeef-tx); }
 #pause-menu .db-boek { min-height: 0; overflow-y: auto; padding-right: var(--ds-s-3); }
-#pause-menu .db-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ds-s-4); }
-#pause-menu .db-item { padding: var(--ds-s-3) var(--ds-s-4); border-left: var(--ds-status-rand) solid var(--ds-c-ink-bord); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); }
+#pause-menu .db-lijst { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--ds-s-4); }
+#pause-menu .db-item { padding: var(--ds-s-3) var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); }
 #pause-menu .db-item:focus-visible, html.pad-active #pause-menu .db-item:focus { outline: 3px solid var(--ds-c-ink-bord); outline-offset: 2px; }
 #pause-menu .db-titel { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 #pause-menu .db-door { margin-left: var(--ds-s-3); font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
