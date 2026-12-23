@@ -121,7 +121,7 @@ function perceel(b, geld) {
     begin + blok +
     `<div>${blok ? '' : `<p>${volgende ? `Volgende bijbaan op het actieve perceel: <b>${esc(volgende)}</b>${k && k.totaal ? ` (kost ${euro(k.totaal)})` : ''}.` : wacht ? 'Nu is er niets te doen: het gewas groeit.' : 'Nu is er niets te doen.'}</p>` + (s.schuurKg ? `<p>In de schuur: ${nl(s.schuurKg)} kg ${esc(B.GEWASSEN[s.schuurGewas].naam.toLowerCase())}, klaar om af te leveren.</p>` : '')}` +
     '</div>' +
-    (gast ? `<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p><p><button type="button" class="m-bt" data-bd-weg="1">Zet de akker op de kaart</button></p>`
+    (gast ? `<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p><p><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></p>`
       : meerHtml('Werk zelf op het land met je eigen trekker en werktuigen, of start de bijbaan Eigen boerderij bij Hoogkerk voor loonwerk met een gehuurde machine.', 'Hoe werk ik?')) +
     loonwerkBlok(b, geld, gast);
 }
@@ -164,9 +164,9 @@ function loonwerkBlok(b, geld, gast) {
   const knoppen = taken.map((o) => {
     const k = B.kosten(b, o.taak, B.actiefGewas(b), { vrij: true });
     const loon = M.loonwerkKosten(o.taak, ha);
-    return `<button type="button" class="m-bt" data-mc="loon" data-taak="${o.taak}"${geld >= loon + k.totaal ? '' : ' disabled'}>${esc(B.TAKEN[o.taak].naam)} ${euro(loon + k.totaal)}</button>`;
+    return `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-mc="loon" data-taak="${o.taak}"${geld >= loon + k.totaal ? '' : ' disabled'}>${esc(B.TAKEN[o.taak].naam)} ${euro(loon + k.totaal)}</button>`;
   });
-  if (b.schuur.kg > 0 && !gast) knoppen.push(`<button type="button" class="m-bt" data-mc="loon-lever">Oogst laten afleveren (${Math.round(M.LOONWERK_AFLEVEREN * 100)}% voor de loonwerker)</button>`);
+  if (b.schuur.kg > 0 && !gast) knoppen.push(`<button type="button" class="ds-z-knop ds-z-knop--secundair" data-mc="loon-lever">Oogst laten afleveren (${Math.round(M.LOONWERK_AFLEVEREN * 100)}% voor de loonwerker)</button>`);
   const gastLever = gast && b.schuur.kg > 0 ? '<p class="mut">Je oogst lever je in je eigen spel af; hier kan dat niet.</p>' : '';
   return `<div><p class="lb-titel"><b>Loonwerker</b></p><p class="mut">${esc(M.LOONWERKER.naam)} · ${Math.round(M.LOONWERKER.kwaliteit * 100)}%</p>${meerHtml(`${M.LOONWERKER.naam} doet een bijbaan op ${PC.actiefPerceel(b.bedrijf).naam} voor je, met zijn eigen trekker. Het zaaigoed en de mest betaal jij.`, 'Hoe werkt loonwerk?')}${gastLever}` +
     (knoppen.length ? `<div class="bd-acties">${knoppen.join(' ')}</div>` : '<p class="mut">Nu valt er niets uit te besteden.</p>') + `<p class="bd-melding" aria-live="polite">${esc(melding)}</p></div>`;
@@ -190,7 +190,7 @@ function gewas(b) {
       g.soort === 'weiland' ? 'alleen op weiland' : 'op akkers',
     ].map((x) => `<span>${x}</span>`).join('');
     return `<div class="bd-rij bd-gewas">${fpHtml(`gewas:${id}`, g.naam, 'm')}<span class="bd-naam"><b>${esc(g.naam)}</b><span class="bd-feiten">${feiten}</span></span>` +
-      `<button type="button" class="m-bt bd-keus${aan ? ' aan' : ''}" data-bd-gewas="${id}" aria-pressed="${aan}">${aan ? 'Gekozen' : 'Kies'}</button></div>`;
+      `<button type="button" class="ds-z-knop ds-z-knop--secundair bd-keus${aan ? ' aan' : ''}" data-bd-gewas="${id}" aria-pressed="${aan}">${aan ? 'Gekozen' : 'Kies'}</button></div>`;
   }).join('');
   // Het plan per perceel: welk gewas er bij het volgende zaaien in de grond gaat en wat het vandaag per kilo opbrengt.
   const plannen = B.veldenOverzicht(b).map((v) => {
@@ -240,7 +240,7 @@ function contractenBlok() {
 
 // Machines (machines.js, werktuigen.js): je machinepark op je thuis, de catalogus om te kopen of per dag te huren, en de machines voor het loonwerk van de bijbaan.
 const pct = (x) => `${Math.round(x * 100)}%`;
-const knop = (act, tekst, data = {}, uit = false) => `<button type="button" class="m-bt" data-mc="${act}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}${uit ? ' disabled' : ''}>${tekst}</button>`;
+const knop = (act, tekst, data = {}, uit = false) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-mc="${act}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}${uit ? ' disabled' : ''}>${tekst}</button>`;
 
 function machinepark(b, geld) {
   const bd = b.bedrijf, thuis = PC.erfDef(bd.thuis);
@@ -273,7 +273,7 @@ function machinepark(b, geld) {
     const taken = m.taken.map((t) => B.TAKEN[t].naam.toLowerCase()).join(' en ');
     const feiten = [esc(taken), e ? 'van jou: geen huur en een ruimere rij' : `gehuurd, ${euro(m.huur)} per keer`].map((x) => `<span>${x}</span>`).join('');
     return `<div class="bd-rij"><span class="bd-naam"><b>${esc(m.naam)}</b><span class="bd-feiten">${feiten}</span></span>` +
-      (e ? '<span class="g">Van jou</span>' : `<button type="button" class="m-bt" data-bd-koop="${id}"${geld >= m.koop ? '' : ' disabled'}>Koop ${euro(m.koop)}</button>`) + '</div>';
+      (e ? '<span class="g">Van jou</span>' : `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-koop="${id}"${geld >= m.koop ? '' : ' disabled'}>Koop ${euro(m.koop)}</button>`) + '</div>';
   }).join('');
   return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('machines', 'pa-ico big')}Machines</h2></div>` +
     rangRegel() + `<p class="mut">Thuis: ${esc(thuis.naam)} · nog ${vrij} plekken vrij</p>${meerHtml('Een versleten machine rijdt trager en gebruikt meer diesel; een onderhoudsbeurt helpt.', 'Uitleg machines')}` +
@@ -303,7 +303,7 @@ function bedrijfRegel(bd) {
   return rangRegel() + `<p class="mut">${PC.totaalHa(bd).toString().replace('.', ',')} ha van jou · huur ${euro(dag)} per speldag${schuld ? ` · <b>achterstand ${euro(schuld)}</b>` : ''}</p>`;
 }
 function acties(s, soort, id, geld, nu) {
-  const d = s.def, bt = (act, tekst, uit = false, extra = '') => `<button type="button" class="m-bt" data-pc="${act}" data-soort="${soort}" data-id="${id}"${extra}${uit ? ' disabled' : ''}>${tekst}</button>`;
+  const d = s.def, bt = (act, tekst, uit = false, extra = '') => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="${act}" data-soort="${soort}" data-id="${id}"${extra}${uit ? ' disabled' : ''}>${tekst}</button>`;
   const uit = [];
   if (s.van === 'jou') {
     if (s.status === 'gehuurd') {
@@ -348,7 +348,7 @@ function hofwinkelBlok() {
   const kop = `<p class="lb-titel"><b>Hofwinkel ${esc(h.merk)}</b> <span class="mut">· klanten nemen vandaag nog ${nl(h.over)} van ${nl(h.dagKg)} kg</span></p>`;
   if (!h.open) return kop + `<p class="mut">${esc(h.reden)}</p>`;
   const rijen = h.rijen.map((r) => `<div class="bd-rij"><span class="bd-naam"><b>${esc(r.naam)}</b><span class="mut"> · ${nl(r.kg)} kg op het erf · ${cent(r.prijsKg)} per kg</span></span>` +
-    `<span class="bd-acties"><button type="button" class="m-bt" data-pc="hofwinkel" data-gewas="${r.gewas}" data-kg="${Math.min(50, r.max) || 50}"${r.max > 0 ? '' : ' disabled'}>Verkoop ${nl(Math.min(50, r.max) || 50)} kg</button></span></div>`).join('');
+    `<span class="bd-acties"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="hofwinkel" data-gewas="${r.gewas}" data-kg="${Math.min(50, r.max) || 50}"${r.max > 0 ? '' : ' disabled'}>Verkoop ${nl(Math.min(50, r.max) || 50)} kg</button></span></div>`).join('');
   return kop + `<p class="mut">Wat op het erf van de hoeve ligt, verkoop je hier tegen een betere prijs dan de markt. Bewaar je oogst op Zeldenrust: maak de hoeve thuis.</p>` + rijen;
 }
 // De kudde van de hoeve en haar verzorging (herdchores.js, #1373): een klus per soort per speldag, een kleine bonus en ervaring, nooit een plicht.
@@ -356,7 +356,7 @@ function kuddeBlok() {
   const k = hoeveKudde();
   if (!k) return '';
   const kop = `<p class="lb-titel"><b>Kudde van de hoeve</b> <span class="mut">· ${nl(k.n)} ${esc(k.naam.toLowerCase())} op Weide Zeldenrust${k.sick > 0 ? ' · ziek: bel de dierenarts in Bezit' : ''}</span></p>`;
-  const knoppen = dierklusAanbod(k.id).map((a) => `<button type="button" class="m-bt" data-pc="dierklus" data-id="${k.id}" data-klus="${a.id}"${a.gedaan ? ' disabled' : ''}>${a.gedaan ? esc(a.naam) + ': gedaan' : esc(a.naam)}</button>`).join(' ');
+  const knoppen = dierklusAanbod(k.id).map((a) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="dierklus" data-id="${k.id}" data-klus="${a.id}"${a.gedaan ? ' disabled' : ''}>${a.gedaan ? esc(a.naam) + ': gedaan' : esc(a.naam)}</button>`).join(' ');
   return kop + `<div class="bd-rij"><span class="bd-naam"><span class="mut">Verzorg de kudde zelf: een beetje meer opbrengst en ervaring in Landbouw. Het hoeft niet; de kudde leeft ook zonder.</span></span><span class="bd-acties">${knoppen}</span></div>`;
 }
 function erf(b, geld) {
@@ -370,7 +370,7 @@ function erf(b, geld) {
     const machs = jou ? PC.machinesOp(bd, d.id).length : 0;
     const feiten = [esc(gebouwen), `${d.machinePlekken} plekken voor machines`, esc(d.plaats), esc(wat)].map((x) => `<span>${x}</span>`).join('');
     const extra = jou ? `<span class="bd-feiten">Opslag ${nl(PC.opslagGebruikt(bd, d.id))} van ${nl(d.opslagKg)} kg${opslag ? ': ' + opslag : ''} · machineplekken ${machs} van ${d.machinePlekken}</span>` : '';
-    const opslagKnoppen = jou ? ' ' + (bd.thuis === d.id && b.schuur.kg > 0 ? `<button type="button" class="m-bt" data-pc="inschuur">Oogst uit de schuur opslaan</button>` : '') + Object.keys(bd.opslag[d.id] || {}).filter((g) => B.GEWASSEN[g]).map((g) => `<button type="button" class="m-bt" data-pc="uitschuur" data-id="${d.id}" data-gewas="${g}">${esc(B.GEWASSEN[g].naam)} naar de schuur</button>`).join(' ') : '';
+    const opslagKnoppen = jou ? ' ' + (bd.thuis === d.id && b.schuur.kg > 0 ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="inschuur">Oogst uit de schuur opslaan</button>` : '') + Object.keys(bd.opslag[d.id] || {}).filter((g) => B.GEWASSEN[g]).map((g) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-pc="uitschuur" data-id="${d.id}" data-gewas="${g}">${esc(B.GEWASSEN[g].naam)} naar de schuur</button>`).join(' ') : '';
     return `<div class="bd-rij bd-pc bd-erfrij" data-fp-rij="${d.silo ? 'gebouw:silo' : 'gebouw:schuur'}">${fpHtml(d.silo ? 'gebouw:silo' : 'gebouw:schuur', d.naam, 'm')}<span class="bd-naam"><b>${esc(d.naam)}</b><span class="bd-feiten">${feiten}</span>${extra}</span><span class="bd-acties">${acties(s, 'erf', d.id, geld)}${opslagKnoppen}</span></div>`;
   }).join('');
   return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('erf', 'pa-ico big')}Erf</h2></div>` + bedrijfRegel(bd) +

@@ -70,8 +70,10 @@ export function splitTiles(root, opts) {
       const sub = opts.sub && opts.sub(row);
       if (sub) { const s = document.createElement('small'); s.textContent = sub; tile.append(s); }
       tiles.append(tile);
+      // every button looks like a button; the first one that works is the one yellow action
+      for (const b of row.querySelectorAll('button')) if (!b.classList.contains('ds-z-knop') && !b.classList.contains('ds-z-link')) b.classList.add('ds-z-knop', 'ds-z-knop--secundair');
       const main = row.querySelector('button:not([disabled]):not([aria-disabled="true"])');
-      if (main) main.classList.add('tb-main');
+      if (main) { main.classList.add('tb-main'); main.classList.remove('ds-z-knop--secundair'); }
       row.classList.add('tb-row');
       detail.append(row);
     });

@@ -196,7 +196,7 @@
 #pause-menu .tb-row .bd-naam { flex: none; }
 #pause-menu .tb-row .bd-feiten { flex-direction: column; }
 #pause-menu .tb-row button { min-height: var(--ds-doel-aanraken); }
-#pause-menu .tb-row button.tb-main { background: var(--ds-c-ink-geel); color: var(--ds-c-ink-inkt); }
+#pause-menu .tb-row .bd-acties { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
 @media (max-width: 900px) { .tb-split { grid-template-columns: minmax(0, 1fr); } .tb-detail { position: static; border-left: 0; padding-left: 0; } }
 
 .bd-stap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-2); }
