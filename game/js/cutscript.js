@@ -28,6 +28,7 @@
 // below must equal its ANIMS (scripts/cutscript_test.mjs checks that).
 
 export const ACTOR_ANIMS = ['idle', 'walk', 'run', 'talk', 'wave', 'point', 'shrug', 'nod', 'shake', 'laugh', 'carry', 'lean', 'hips', 'phone', 'cheer', 'clap', 'look', 'ride', 'zwem', 'klim', 'sprong'];
+import { moodEvents } from './cutface.js';
 import { propKindIssue, propFoot, CARRY_LOW } from './cutscenemodels.js';
 import { CUTSCENE_PROPS } from './propregister.js';
 import { calmShots } from './cineshots.js';
@@ -281,6 +282,11 @@ export function compileScene(def, opts = {}) {
   // wie de spreker aanspreekt (23-11): de vorige andere spreker, anders de volgende. Een spreker met gaze 'speaker' kijkt naar
   // hem (de luisteraars kijken al naar de spreker); zo praat niemand met zijn hoofd van zijn gesprekspartner af.
   const lineActors = lines.map((l) => actorOfSpeaker(l.speaker));
+  // gezichten uit de tekst (#1659): alleen voor wie de scène zelf geen stemming zet
+  for (const [id, a] of Object.entries(actors)) {
+    if (a.mood || cues.some((c) => c.actor === id && c.mood !== undefined)) continue;
+    track[id].moods.push(...moodEvents(lines.filter((l, n) => lineActors[n] === id)));
+  }
   const addressee = (t, me) => {
     let li = -1;
     for (let i = 0; i < lines.length; i++) if (lines[i].at <= t) li = i;
