@@ -49,7 +49,7 @@ function describe(piece) {
   const x = parsePiece(piece);
   if (!x) return '';
   const r = RARITY[x.item.rarity];
-  return `${x.item.desc}. ${slotLabel(x.item.slot)}${r && x.item.rarity !== 'g' ? ' · ' + r.label : ''}`;
+  return `${x.item.desc}.${r && x.item.rarity !== 'g' ? ' ' + r.label + '.' : ''}`; // de plek staat al op het tabblad
 }
 
 // Vergelijken in de winkel (verfijnronde 22-11): wat gaat eruit als je dit aantrekt, en bij uitverkoop de gewone prijs. Eén korte regel erachter.
@@ -341,8 +341,9 @@ export function shopSections(ctx) {
   // sets: de oude vaste sets van dit personage, altijd te koop (een stuk daaruit kan dagelijks wisselen, een set blijft)
   out.push({ title: `Sets voor ${ctx.name}`, tab: 'Sets', note: 'Alle stukken in één keer. Heb je er al een paar, dan betaal je alleen de rest', items: setsFor(ch).map((s) => shopSetItem(ctx, s)) });
   const note = (slots) => {
-    const lbl = slots.length ? slots.map(slotLabel).join(', ').toLowerCase() : 'voetbal- en trainingskleding';
-    return `${lbl}. Deze winkel: ${profs.map((p) => PROFILES[p]).join(' en ')}${sale && profs.includes(sale.profile) ? `. Vandaag uitverkoop op ${PROFILES[sale.profile].toLowerCase()} (${Math.round(sale.discount * 100)} procent)` : ''}`;
+    const stijlen = profs.map((p) => PROFILES[p].toLowerCase()).join(' en ');
+    const zin = `${slots.length ? 'Deze winkel' : 'Voetbal- en trainingskleding. Deze winkel'} verkoopt vooral ${profs.length > 1 ? 'de stijlen' : 'de stijl'} ${stijlen}.`;
+    return sale && profs.includes(sale.profile) ? `${zin} Vandaag is ${PROFILES[sale.profile].toLowerCase()} ${Math.round(sale.discount * 100)} procent goedkoper.` : zin;
   };
   for (const g of GROUPS) {
     for (const deel of delen(g)) {

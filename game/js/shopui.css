@@ -30,6 +30,8 @@
 #shop-menu .sm-item { padding-right: 30px; } /* QA 29-11: het vinkje van de gekozen rij viel over het bedrag (EUR 1 en EUR 25) */
 #shop-menu .sm-item .v.free { color: var(--ds-c-groen-tx); }
 #shop-menu .sm-item .t.no { color: var(--ds-c-inkt-zacht); }
+#shop-menu .sm-staal { display: block; width: var(--ds-s-8); height: var(--ds-s-8); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); }
+#shop-menu .sm-plek { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; margin-right: var(--ds-s-2); }
 #shop-menu .sm-sw { display: inline-flex; gap: var(--ds-s-1); flex: none; }
 #shop-menu .sm-sw i { width: var(--ds-s-3); height: var(--ds-s-5); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
 #shop-menu .sm-sw i:only-child { width: var(--ds-s-5); border-radius: var(--ds-r-pil); }
@@ -168,6 +170,18 @@
 #shop-menu.sm-dealer .sm-list .sm-item { min-height: 0; }
 #shop-menu.sm-dealer .sm-status:empty { min-height: 0; }
 #shop-menu.sm-dealer .sm-list { border-top: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); padding-top: var(--ds-s-3); }
+
+/* weinig voorraad (tot acht): drie of vier per rij met een hoger beeld */
+#shop-menu.sm-grid.sm-weinig .sm-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+#shop-menu.sm-grid.sm-weinig .sm-list .sm-item { min-height: 280px; }
+#shop-menu.sm-grid.sm-weinig .sm-ico { height: 220px; }
+#shop-menu.sm-grid.sm-weinig .sm-ico .sm-ic { width: calc(2 * var(--ds-s-8)); height: calc(2 * var(--ds-s-8)); }
+#shop-menu.sm-grid.sm-weinig .sm-staal { width: calc(2 * var(--ds-s-8)); height: calc(2 * var(--ds-s-8)); }
+@media (max-height: 500px), (max-width: 760px) {
+  #shop-menu.sm-grid.sm-weinig .sm-list { grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); }
+  #shop-menu.sm-grid.sm-weinig .sm-list .sm-item { min-height: 184px; }
+  #shop-menu.sm-grid.sm-weinig .sm-ico { height: 112px; }
+}
 
 /* kleding (winkel, kast, pashokje): het personage links, de plek in het midden, de stukken rechts en onderaan de knop */
 @media (min-width: 761px) and (min-height: 501px) {

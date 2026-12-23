@@ -48,4 +48,6 @@ await probeer('tuning', async () => {
   tap('Escape', 'Escape'); tap('Escape', 'Escape'); await sleep(400);
 });
 clearInterval(skipper);
+const kap = winkel('kapper');
+if (kap) await open('winkel-kapper-later', () => SH.shopMenuFor(w, kap), () => sleep(20000)); // komen alle haarminiaturen nog?
 return done;
