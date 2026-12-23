@@ -38,7 +38,7 @@ body.hide-hints #radio-hint { display: none; }
 let el = null, lastKey = '', strongLeft = 0, wasVeh = null, footShown = false, playT = 0, placeT = 0, placeOk = true;
 
 // De HUD-vlakken onderin waar de chip niet over mag (locatie en id, snelheid, toetsenrij, ondertitel, de overslaanknop).
-const OBSTACLES = '#hud .hud-fcol, #hud .hud-speedo.visible, #hud .hud-vehname.on, #hud .hud-minimap-wrap, .ds-sub:not(:empty), #story-skip:not([hidden]), #story-stuck:not([hidden])';
+const OBSTACLES = '#hud .hud-fcol, #hud .hud-speedo.visible, #hud .hud-speedo.visible .sp-zender:not([hidden]), #hud .hud-vehname.on, #hud .hud-minimap-wrap, .ds-sub:not(:empty), #story-skip:not([hidden]), #story-stuck:not([hidden])';
 function place(node) {
   const r = node.getBoundingClientRect();
   if (!r.width) return true;

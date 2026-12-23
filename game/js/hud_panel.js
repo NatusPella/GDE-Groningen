@@ -1867,7 +1867,7 @@ function updateMission(dt, world) {
   politieTip.tracker.tick(o && o.kind === 'police' && o.tipId ? o.tipId : null, tipDt, world.wanted || 0);
   if (o && o.kind === 'police' && o.tipId) o.sub = politieTip.tracker.tekst(o.tipId, o.sub);
   els.mission.hidden = !o || (!o.title && !o.timer);
-  if (els.mission.hidden) { els.objKey = ''; missionTick.secs = null; els.gps.classList.remove('time-low'); els.mission.classList.remove('time-low'); return; }
+  if (els.mission.hidden) { updateObjectiveKeys(world, ''); els.objKey = ''; missionTick.secs = null; els.gps.classList.remove('time-low'); els.mission.classList.remove('time-low'); return; }
   // #985: bij 30 en 10 s een melding, een piep en een rode klok; zonder klok wordt de stand vergeten
   const secs = o.timer && Number.isFinite(o.secs) ? o.secs : null;
   const warn = timeWarning(missionTick.secs, secs);
