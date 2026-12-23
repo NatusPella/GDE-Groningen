@@ -85,9 +85,9 @@ t('de selectielijst toont iedereen (tot 22) met het echte aantal, ook als je spe
 t('een tab die er niet meer is (manager of trainer weg) valt terug op Overzicht, met een gekozen tab in de balk', () => {
   const c = C.advanceDays(start(), 3, getClub).career;
   const h = vh(c, 'trainer', env);
-  assert.ok(h.includes('data-vb="tab:overzicht" aria-selected="true"'));
-  assert.equal((h.match(/aria-selected="true"/g) || []).length, 1);
-  assert.ok(vh(c, 'bestaatniet', env).includes('data-vb="tab:overzicht" aria-selected="true"'));
+  assert.ok(h.includes('data-vb="tab:overzicht" aria-pressed="true"'));
+  assert.equal((h.match(/aria-pressed="true"/g) || []).length, 1);
+  assert.ok(vh(c, 'bestaatniet', env).includes('data-vb="tab:overzicht" aria-pressed="true"'));
 });
 
 t('geld weggeven of een speler laten gaan vraagt een tweede druk: de knop zegt Zeker', () => {
@@ -230,7 +230,7 @@ t('het uitslagbord noemt wat het opleverde; de markt staat gesorteerd; training 
   const ratings = [...markt.matchAll(/rating (\d+)/g)].map((x) => +x[1]);
   assert.ok(ratings.length >= 5, 'er staan spelers op de markt');
   for (let i = 1; i < ratings.length; i++) assert.ok(ratings[i] <= ratings[i - 1], 'de beste staat bovenaan');
-  assert.match(viewHtml(C.advanceDays(start(), 3, getClub).career, 'training', env), /Energie nu<[/]small><span class="ds-z-blok/);
+  assert.match(viewHtml(C.advanceDays(start(), 3, getClub).career, 'training', env), /Fit<[/]span><[/]span><span class="ds-z-blok/);
 });
 
 console.log(`voetbal_verfijn_test ok: ${n} testen`);
