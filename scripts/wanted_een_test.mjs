@@ -21,7 +21,8 @@ for (const mode of ['minimaal', 'slim', 'alles']) {
 }
 
 // de kaart "Weg uit beeld / Vrij": kort statuskaartje zonder eigen sterren
-for (const [a, b] of [[0, 2], [3, 0], [3, 1]]) {
+ok(momentVanWanted(0, 2) === null && momentVanWanted(3, 1) === null, 'tijdens gezocht geen losse kaart naast de sterren');
+for (const [a, b] of [[2, 0], [3, 0]]) {
   const m = bouwMoment(momentVanWanted(a, b));
   ok(m.sterren === null && !/sterren/.test(m.aria), `tag ${a}->${b} heeft geen sterren`);
 }
