@@ -27,6 +27,7 @@ import { getUiScale, onUiScaleChange } from './uiscale.js';
 import { isPhoneOpen, isPauseMenuOpen } from './pausestate.js';
 import { lineOfSight } from './pedgeom.js';
 import { pigeonSpotPrompt, pigeonSpotSecondary } from './pigeonspots.js';
+import { sightingShowing } from './sightingnotice.js'; // de plaatsnaam bovenin beeld: de knop in de wereld wacht tot hij weg is
 import { sideJobPrompt, sideJobSecondary } from './sidejobs.js';
 import { stationPrompt, stationSecondary } from './stationtravel.js';
 import { bushaltePrompt } from './bushalte.js';
@@ -226,7 +227,7 @@ export function updatePrompts(dt, world) {
     secondaryTimer = SECONDARY_INTERVAL;
     secondary = findSecondary(world, primary);
   }
-  renderWorldPrompts(world, primary);
+  renderWorldPrompts(world, primary, sightingShowing());
   renderRows(world, primary, dt);
 }
 
@@ -662,8 +663,9 @@ let heldPrimary = null;
 let heldAt = 0;
 
 let markerAt = 0;
-function renderWorldPrompts(world, primary) {
+function renderWorldPrompts(world, primary, placeNameOn = false) {
   const now = performance.now();
+  if (placeNameOn) { primary = null; heldPrimary = null; } // knop in de wereld pas als de plaatsnaam weg is
   if (hoofdspeler(world).inVehicle) heldPrimary = null;
   if (primary) { heldPrimary = primary; heldAt = now; }
   else if (heldPrimary && now - heldAt < 150) primary = heldPrimary;
@@ -679,7 +681,7 @@ function renderWorldPrompts(world, primary) {
   updateEnterMarker(mv ? getScene() : null, mv, Math.min(0.1, (now - (markerAt || now)) / 1000));
   markerAt = now;
   // only the nearest interaction: no place labels next to an E prompt
-  const sec = primary ? [] : secondary;
+  const sec = primary || placeNameOn ? [] : secondary;
   for (let i = 0; i < MAX_SECONDARY; i++) placeWp(wps[i + 1], sec[i] || null, false);
   // #826: laatste vangnet: schuif de chip met de CSS-translate binnen het scherm. De modelmatige marge in placeWp kent niet elke
   // ui-schaal/labelcombinatie. De rechthoek komt uit de onthouden maat (placeWp), dus zonder layoutberekening.

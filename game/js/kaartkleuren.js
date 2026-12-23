@@ -208,7 +208,7 @@ export function markerRollen() {
 // Welke rol bij welke categorie hoort (mapstyle.js ICON_FILL en ICON_RIM lezen dit).
 export const MARKER_ROL = {
   zorg: 'bord', politiebureau: 'rood', garage: 'blauw', station: 'blauw', job: 'bord', shop: 'bord', fun: 'creme', horeca: 'bord', ommeland: 'blauw',
-  flitspaal: 'rood', tip: 'creme', other: 'creme',
+  flitspaal: 'rood', tip: 'creme', other: 'creme', ovhalte: 'creme',
   // alleen een rand (missie- en gebiedsvlakken, rijtjes): gevaar en rivaal rood, doelen geel
   gevaar: 'rood', rival: 'rood', halte: 'geel', subdoel: 'geel', own: 'geel',
 };

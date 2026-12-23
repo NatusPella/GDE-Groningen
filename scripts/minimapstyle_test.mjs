@@ -26,7 +26,7 @@ ok(S.plekAlpha(true) < 1 && S.plekAlpha(true) >= 0.6 && S.plekAlpha(false) === 1
 ok(a.width + a.casing + 2 * a.halo <= 14, 'de actieve route blijft binnen 14 px (hij bedekt de straatnamen niet)');
 
 // 3. niet te veel tegelijk
-ok(S.plekBudget(0, 6) === S.PLEK_MAX && S.plekBudget(6, 6) === S.PLEK_MIN && S.plekBudget(99, 6) === S.PLEK_MIN, 'lopend acht plekken, op topsnelheid drie');
+ok(S.plekBudget(0, 6) === S.PLEK_MAX && S.plekBudget(6, 6) === S.PLEK_MIN && S.plekBudget(99, 6) === S.PLEK_MIN, 'lopend vijf plekken, op topsnelheid drie');
 let vorige = Infinity;
 for (const v of [0, 2, 5, 10, 20, 28, 40]) { const k = S.plekBudget(v, 28); ok(k <= vorige && k >= S.PLEK_MIN, 'sneller is nooit meer plekken (' + v + ')'); vorige = k; }
 ok(S.plekBudget(NaN, 0) === S.PLEK_MAX, 'zonder topsnelheid of snelheid het volle budget');
