@@ -27,7 +27,7 @@
 #load-screen .ls-main { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 #load-screen .ls-left { position: relative; z-index: 1; min-width: 0; min-height: 0; container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between; gap: var(--ls-gap); box-sizing: border-box; }
 /* the logo lockup: tilted, its tilt and shadow get margin below so the box round it touches nothing */
-#load-screen .ls-brand { flex: 0 0 auto; align-self: flex-start; margin: 0 0 0.5em; padding: 0.6em 1em; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); transform: rotate(var(--ds-schuin)); transform-origin: left top; }
+#load-screen .ls-brand { flex: 0 0 auto; align-self: flex-start; margin: 0 0 0.5em; transform: rotate(var(--ds-schuin)); transform-origin: left top; }
 #load-screen .gde-logo { font-size: clamp(3em, calc(var(--ls-h) * 0.1), 5em); align-items: flex-start; font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-inkt); }
 #load-screen .gde-logo .gde-mark { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ds-c-ink-inkt); filter: none; text-shadow: var(--ds-misdruk); }
 #load-screen .gde-logo .gde-sign { font-size: max(13px, 0.32em); align-self: flex-start; font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-papier); background: var(--ds-c-ink-bord); border-radius: 0; box-shadow: var(--ds-schaduw-hard); }
@@ -60,7 +60,6 @@
 @media (max-width: 900px) {
   /* narrow windows (a phone): the render goes, one column, never the status line (#600) */
   #load-screen .ls-pic { display: none; }
-  #load-screen .ls-brand { padding: 0.4em 0.6em; }
   #load-screen .ls-main { grid-template-columns: minmax(0, 1fr); }
   #load-screen .ls-stage { --ls-px: 28px; }
 }
