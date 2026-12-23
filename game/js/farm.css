@@ -190,7 +190,7 @@
 #pause-menu .tb-tile > svg { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
 .tb-tile .bd-fp { border: 0; background: none; }
 .tb-detail { position: sticky; top: 0; min-width: 0; padding-left: var(--ds-s-4); border-left: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
-#pause-menu .tb-detail > [hidden] { display: none; }
+#pause-menu .tb-detail > .tb-row[hidden] { display: none; }
 #pause-menu .tb-detail > .tb-row { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-3); max-width: none; margin: 0; padding: 0; border: 0; }
 #pause-menu .tb-row .bd-fp { width: 100%; height: 150px; }
 #pause-menu .tb-row .bd-naam { flex: none; }
