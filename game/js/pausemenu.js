@@ -612,10 +612,13 @@ const spelTabMag = (id) => (id === 'samen' ? !echteSessieNu() : ['spelers', 'uit
 // met de schakelaar Meedoen met andere spelers, dus het tabblad is er ook zonder sessie: anders is
 // "Alleen spelen" bij de eerste start een doodlopende weg (ADR 0022: later alsnog kunnen meedoen).
 const subsOf = (of) => SUBTABS[of].filter(([id]) => !(prestart && inGameOnly(of, id)) && subVisible(of, id) && (of !== 'spel' || spelTabMag(id)));
+// Instellingen: de tabbladen zijn een rij tekens; alleen het gekozen tabblad toont zijn naam (de naam blijft in de knop staan, ADR 0096).
+const SETTING_ICONS = { video: 'camera', sound: 'geluid', spel: 'dobbelsteen', moeilijkheid: 'schild', besturing: 'besturing', camera: 'oog', display: 'lagen', hints: 'vraag', a11y: 'hulp', online: 'samen' };
+const tabTeken = (of, id) => (of === 'settings' && SETTING_ICONS[id] ? icoon(SETTING_ICONS[id], { cls: 'pm-tab-ic' }) : '');
 function subtabsHtml(of, label) {
   // DS3 (ds-micro.css): de nav draagt .ds-m-tabs en de glijdende streep; de stip op een tab met [data-new] poppen met .ds-m-nieuw
-  return `<div class="m-tabs"><nav class="m-tablist ds-m-tabs" role="tablist" aria-label="${label}">` + SUBTABS[of].map(([id, text]) =>
-    `<button type="button" role="tab" class="m-tab ds-m-nieuw${inGameOnly(of, id) ? ' pm-ingame' : ''}" data-of="${of}" data-subtab="${id}" aria-selected="false">${esc(text)}<small data-count="${id}"></small></button>`).join('') + '<span class="ds-m-tabs__lijn" aria-hidden="true"></span></nav>' +
+  return `<div class="m-tabs${of === 'settings' ? ' pm-tekens' : ''}"><nav class="m-tablist ds-m-tabs" role="tablist" aria-label="${label}">` + SUBTABS[of].map(([id, text]) =>
+    `<button type="button" role="tab" class="m-tab ds-m-nieuw${inGameOnly(of, id) ? ' pm-ingame' : ''}" data-of="${of}" data-subtab="${id}" aria-selected="false"${of === 'settings' ? ` title="${esc(text)}"` : ''}>${tabTeken(of, id)}<span class="pm-tab-naam">${esc(text)}</span><small data-count="${id}"></small></button>`).join('') + '<span class="ds-m-tabs__lijn" aria-hidden="true"></span></nav>' +
     (of === 'controls' ? '<span class="m-grow"></span><button type="button" class="m-bt" data-goto-sub="settings:besturing">Terug naar Instellingen</button>' : '') + '</div>';
 }
 
@@ -722,6 +725,18 @@ function hintsNowHtml() {
     '<span class="pm-hintprev-row" data-hintprev-row aria-live="polite"><span class="m-kc is-kbg">' + glyphHtml('E') + '</span><span>Instappen</span></span></div>';
 }
 
+// Per instelling één regel; de uitleg van de gekozen rij (focus of aanwijzer) staat op één vaste plek. De tekst zelf blijft ook in de rij
+// staan (alleen uit beeld), zodat schermlezers en het zoeken hem houden.
+function toonUitleg(e) {
+  const rij = e.target && e.target.closest ? e.target.closest('[data-of="settings"][data-sub] .pm-row') : null;
+  const vak = root && root.querySelector('[data-set-uitleg]');
+  if (!vak) return;
+  if (!rij) { if (e.type === 'focusin') vak.textContent = ''; return; }
+  const bron = rij.querySelector('.nm > .mut:not([data-preset-now]):not([data-keys-text])');
+  const tekst = bron ? bron.textContent : '';
+  if (vak.textContent !== tekst) vak.textContent = tekst;
+}
+
 // De feiten bovenaan Camera en het hintvoorbeeld onder Hints volgen elke wijziging meteen (#980).
 function syncNowFacts(st = getSettings()) {
   if (!root) return;
@@ -767,6 +782,7 @@ function settingsHtml() {
   const qualities = Object.keys(QUALITY_PRESETS).map((q) => [q, q[0].toUpperCase() + q.slice(1)]);
   const tab = (id, rows, side = '') => `<div data-of="settings" data-sub="${id}" class="pm-settab" hidden><div class="m-list pm-slist">${rows}</div>${side}</div>`;
   return `${subtabsHtml('settings', 'Onderdeel')}
+    <p class="pm-uitleg" data-set-uitleg aria-hidden="true"></p>
     <div class="pm-confirm pm-resetbox" data-reset-confirm hidden>
       <p><b>Alles terug naar de standaard?</b> Beeld, geluid, camera, hints, ondertitels, beweging, tekstgrootte en de hulpinstellingen gaan terug naar hoe het spel begon. Je toetsen en knoppen, je naam en de keuze voor Samen spelen blijven staan.</p>
       <p class="mut" data-reset-count></p>
@@ -782,8 +798,8 @@ function settingsHtml() {
         <span class="pm-seg" role="group" aria-labelledby="pm-l-presetknoppen">${PRESET_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-preset-btn="${n}" aria-pressed="false" title="${esc(PRESET_HINTS[n] || '')}">${presetLabel(n)}</button>`).join('')}</span>
         <span class="pm-seg-hint mut" data-preset-hint></span></div>
       ${toggle('bloom', 'Gloed', 'Zachte gloed rond lichte plekken op Hoog en Ultra; kost veel videokaarttijd, daarom standaard uit')}
-      ${toggle('verreSkyline', 'Verre skyline (proef)', 'Eenvoudige blokken voor gebouwen en bos in de verte, tussen 2 en 10 kilometer. Alleen bij de grotere kijkafstanden. Nog niet in beeld beoordeeld, daarom standaard uit.')}
-      ${toggle('gebakkenLicht', 'Gebakken licht (proef)', 'Zachte schaduw tussen gebouwen in de grond, vooraf berekend bij het bouwen van de wereld. Nog niet in beeld beoordeeld, daarom standaard uit.')}
+      ${toggle('verreSkyline', 'Verre skyline (proef)', 'Eenvoudige blokken voor gebouwen en bos in de verte, tussen 2 en 10 kilometer. Alleen bij de grotere kijkafstanden. Een proef: standaard uit.')}
+      ${toggle('gebakkenLicht', 'Gebakken licht (proef)', 'Zachte schaduw tussen gebouwen in de grond, vooraf berekend bij het bouwen van de wereld. Een proef: standaard uit.')}
       ${toggle('zuinig', 'Zuinige modus', '30 beelden per seconde, spaart batterij en warmte')}
       ${DESKTOP ? `<label class="m-li pm-row">${rowName('Volledig scherm', '{F11} of {ALT}+{ENTER}')}<input type="checkbox" class="m-sw" data-desktop="fullscreen"></label>` : canWebFullscreen() ? `<label class="m-li pm-row">${rowName('Volledig scherm', 'Vult het hele scherm van je telefoon, tablet of browser')}<input type="checkbox" class="m-sw" data-web-fullscreen></label>` : ''}
       ${slider('brightness', 'Helderheid', 0.6, 1.6, 0.05)}
@@ -1370,6 +1386,7 @@ export function initPauseMenu(w) {
   // the garage rebuilds its toolbar and the prestaties their category row on
   // a click: keep the sheet title in step
   root.addEventListener('click', () => { if (tab === 'garage' || tab === 'prestaties') syncSheetSub(); });
+  for (const t of ['focusin', 'pointerover']) root.addEventListener(t, toonUitleg);
   root.addEventListener('focusin', (e) => {
     // #915: de vraag is echt modaal; de focus kan niet naar de rail of het blad erachter
     const vraag = visibleQuestion();
