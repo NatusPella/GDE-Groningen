@@ -708,7 +708,7 @@ export function todoSummary(world) {
   const toEnd = end && !end.done ? ` · nog ${end.count} tot het einde` : '';
   return {
     verhaal: '', opdrachten: '', alles: String(items.filter(isActiviteit).length),
-    subTodo: `${items.filter(isActiviteit).length} dingen in en om Grunn · ${telDichtbij(items.filter(isActiviteit))} dichtbij · Veroverd staat in de rail`,
+    subTodo: `${items.filter(isActiviteit).length} dingen in en om Grunn · ${telDichtbij(items.filter(isActiviteit))} dichtbij`,
     sub: `${sDone} van ${steps.length} verhaalstappen · ${ms.filter((it) => it.status === 'klaar').length} van ${ms.length} missies${toEnd}`,
   };
 }

@@ -173,6 +173,10 @@
 .tb-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--ds-s-4); align-items: start; margin: var(--ds-s-3) 0; min-width: 0; }
 .tb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-s-3); min-width: 0; }
 #pause-menu .tb-tile { min-height: var(--ds-tegel-h-laag); gap: var(--ds-s-2); font-size: var(--ds-t-body); overflow-wrap: anywhere; }
+/* six tiles or fewer: larger, so the sheet is not mostly empty */
+.tb-tiles:not(:has(> :nth-child(7))) { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+#pause-menu .tb-tiles:not(:has(> :nth-child(7))) > .tb-tile { min-height: var(--ds-tegel-h); font-size: var(--ds-t-subkop); }
+#pause-menu .tb-tiles:not(:has(> :nth-child(7))) > .tb-tile > svg { width: var(--ds-tegel-teken); height: var(--ds-tegel-teken); }
 #pause-menu .tb-tile small { font-size: var(--ds-t-hulp); }
 #pause-menu .tb-tile > svg { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
 .tb-tile .bd-fp { border: 0; background: none; }

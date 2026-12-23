@@ -8,6 +8,14 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Nieuw menu: beeld eerst, met de tabs Nu, Kaart, Spelen, Bedrijven, Spullen, Samen en Systeem. Bedrijven verschijnt zodra het verhaal zover is. Een klik ververst alleen het deel dat verandert. Samen spelen: iedere speler heeft een eigen menu, niets is hostrecht.
+- Nu laat zien waar je mee bezig bent, met één knop om verder te gaan. Samen spelen: per speler.
+- Spelen zet verhaal, vervoer, werk en sport als tegels bij elkaar; wat je nog niet kent blijft geheim. Samen spelen: per speler.
+- Boerderij, voetbalclub, snackwagen en Te koop werken met tegels links en de keuze rechts. Met B ga je van de knop terug naar de tegel. Samen spelen: per speler.
+- Rustiger beeld tijdens het spelen: één doelbalk, blokjes in plaats van percentages en hints rechtsonder. Samen spelen: per speler.
+- De kaart en de minimap hebben nieuwe kleuren; op de kaart kies je lagen met tegels. Samen spelen: de kaartkeuzes zijn per speler.
+- Winkels, kleding, kapper en werkplaats hebben een nieuwe indeling, en bij de fietsenwinkel zie je de hele fiets. Samen spelen: per speler.
+- Hoofdmenu, laadscherm, Opslaan en Instellingen zijn opnieuw ingedeeld, met een teken en een woord bij elk onderdeel. Samen spelen: lokaal bij iedereen.
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
 - In tussenfilmpjes doen de gezichten vaker mee: wie spijt betuigt, boos, verbaasd of blij praat, kijkt ook zo (#1659). Samen spelen: lokaal bij iedereen, uit dezelfde tekst dus voor iedereen gelijk.
 - Samen spelen: wie het spel opende kan nu met E als passagier meerijden in het voertuig dat een gast bestuurt (#1565). Samen spelen: elke speler kan bij elke andere meerijden.
