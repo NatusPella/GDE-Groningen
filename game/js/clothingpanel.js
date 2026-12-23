@@ -35,13 +35,12 @@ const inGroup = (g, piece) => SPORT_IDS.has(parsePiece(piece).item.id) === !!g.s
 const slotLabel = (id) => (SLOTS.find((s) => s.id === id) || {}).label || id;
 const lower = (s) => String(s || '').toLowerCase();
 
-// Wat de winkel toont: het stuk zelf (of de set als compositie). Kast en pashokje tonen altijd het personage met het aan (21-12): daar is
-// "hoe staat het mij" de vraag.
-const viewPiece = (ctx, piece, worn) => (!ctx.fitting && ctx.pieceOf ? ctx.pieceOf(piece) : ctx.previewOf(worn));
-const viewSet = (ctx, s, worn) => (!ctx.fitting && ctx.setOf ? ctx.setOf(s.pieces) : ctx.previewOf(worn));
-// De winkel (eigenaar 22-11): het stuk links en rechts het personage dat het draagt, naast elkaar. Zonder duoOf (oude aanroeper) valt het terug op het stuk.
-const shopViewPiece = (ctx, piece, worn) => (!ctx.fitting && ctx.duoOf ? ctx.duoOf({ piece }, worn) : viewPiece(ctx, piece, worn));
-const shopViewSet = (ctx, s, worn) => (!ctx.fitting && ctx.duoOf ? ctx.duoOf({ pieces: s.pieces }, worn) : viewSet(ctx, s, worn));
+// Kast, pashokje en winkel tonen allemaal hetzelfde: het personage met het aan, groot (keuring 23-12: "hoe staat het mij" is de vraag, ook in de
+// winkel). Bij een bril, hoed of gezichtsstuk zoomt het voorbeeld in op het hoofd; de lijst toont het stuk zelf als plaatje (thumb).
+const HOOFD = new Set(['hat', 'glasses', 'face']);
+const zichtOp = (ctx, slot, worn) => ctx.previewOf(worn, HOOFD.has(slot) ? 'head' : 'vol');
+const thumbStuk = (ctx, piece) => (ctx.pieceOf ? { thumb: ctx.pieceOf(piece) } : {});
+const thumbSet = (ctx, s) => (ctx.setOf ? { thumb: ctx.setOf(s.pieces) } : {});
 const withPiece = (worn, piece) => { const x = parsePiece(piece); return x ? { ...worn, [x.item.slot]: piece } : worn; };
 const withoutSlot = (worn, slot) => { const o = { ...worn }; delete o[slot]; return o; };
 
@@ -95,7 +94,7 @@ function wardrobeItem(ctx, piece) {
     ...(ctx.pieceOf ? { thumb: ctx.pieceOf(piece) } : {}), // de tegel toont het stuk zelf, het grote voorbeeld toont het op jou
     tag: on ? 'Aan' : '',
     swatch: swatchOf(piece, ctx.hexCss),
-    preview: ctx.previewOf(on ? effectiveWorn(ch) : withPiece(effectiveWorn(ch), piece)),
+    preview: zichtOp(ctx, x.item.slot, on ? effectiveWorn(ch) : withPiece(effectiveWorn(ch), piece)),
     disabled: on && block ? block : '',
     buy() {
       if (on) {
@@ -261,7 +260,8 @@ function shopItem(ctx, piece, shopKey) {
     verb: owned && !on ? 'Aantrekken' : undefined,
     tag: on ? 'Aan' : owned ? 'In je kast' : inSale ? 'Uitverkoop' : '',
     swatch: swatchOf(piece, ctx.hexCss),
-    preview: shopViewPiece(ctx, piece, withPiece(effectiveWorn(ch), piece)),
+    ...thumbStuk(ctx, piece),
+    preview: zichtOp(ctx, x.item.slot, withPiece(effectiveWorn(ch), piece)),
     disabled: on ? 'Heb je al aan' : owned ? '' : ctx.broke(price),
     ...(t && !owned ? { undoMs: ctx.undoMs, undo: () => t.undo(), settle: () => t.settle() } : {}),
     buy() {
@@ -302,7 +302,8 @@ function shopSetItem(ctx, s) {
     tag: on ? 'Aan' : !miss.length ? 'In je kast' : '',
     effect: bonus,
     swatch: s.pieces.map((p) => parsePiece(p)).filter(Boolean).slice(0, 4).map((x) => ctx.hexCss(x.hex)),
-    preview: shopViewSet(ctx, s, wornAfterSet(ch, { pieces: s.pieces })),
+    ...thumbSet(ctx, s),
+    preview: ctx.previewOf(wornAfterSet(ch, { pieces: s.pieces })),
     disabled: on ? 'Heb je al aan' : miss.length ? ctx.broke(price) : '',
     ...(t && miss.length ? { undoMs: ctx.undoMs, undo: () => t.undo(), settle: () => t.settle() } : {}),
     buy() {

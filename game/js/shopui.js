@@ -91,7 +91,8 @@ export function initShopUi(w) {
         </div>
         <div class="m-list sm-list"></div>
         <aside class="m-pane sm-pane">
-          <div class="sm-stage"><canvas class="sm-preview" aria-hidden="true"></canvas><canvas class="sm-scratch" aria-hidden="true"></canvas></div>
+          <div class="sm-stage"><canvas class="sm-preview" aria-hidden="true"></canvas><canvas class="sm-scratch" aria-hidden="true"></canvas>
+            <div class="sm-draai" role="group" aria-label="Draaien"><button type="button" class="sm-draai-b" data-draai="-1" aria-label="Draai naar links">${icoon('pijl_links', { maat: 'm' })}</button><button type="button" class="sm-draai-b" data-draai="1" aria-label="Draai naar rechts">${icoon('pijl_rechts', { maat: 'm' })}</button></div></div>
           <div class="sm-detail ds-zeef ds-z-kaart " hidden>
             <div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel sm-ceb"></span><span class="sm-dchips"></span></div>
             <h2 class="sm-dname"></h2>
@@ -139,7 +140,7 @@ export function openShopMenu(w, s) {
   root.querySelector('.sm-tag').hidden = !s.tagline;
   root.querySelector('.sm-icon').src = s.icon || shopIconUrl(s.type, 92);
   root.querySelector('.sm-merk').innerHTML = s.type === 'kapper' ? icoon('schaar', { cls: 'sm-merk-ic' }) : shopIconSvg(itemIcon({}, s.type), 'sm-merk-ic');
-  root.classList.remove('sm-grid', 'sm-dealer', 'sm-eten', 'sm-duo', 'sm-weinig'); // render() zet de opmaak opnieuw
+  root.classList.remove('sm-grid', 'sm-dealer', 'sm-eten', 'sm-weinig'); // render() zet de opmaak opnieuw
   setStatus('', '');
   root.classList.add('visible');
   root.classList.toggle('sm-kleding', s.type === 'kleding');
@@ -227,6 +228,7 @@ function setLayout(items, zichtbaar, afdelingen) {
 }
 
 function swatchHtml(it) {
+  if (shop.type === 'kleding' && it.swatch && it.swatch.length > 1) return ''; // keuring 23-12: geen kleurstaafjes bij een set, het figuur zegt genoeg
   return it.swatch && it.swatch.length ? `<span class="sm-sw">${it.swatch.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</span>` : '';
 }
 
@@ -240,7 +242,7 @@ function render() {
   const sections = tabSections(view.sections, tab);
   setLayout(flatItems(view.sections), flatItems(sections).length, sections.length);
   renderTabs(tabs);
-  renderFilter();
+  renderFilter(tabs);
   if (view.banner) storyBanner = view.banner;
   renderStory();
   const list = root.querySelector('.sm-list');
@@ -275,11 +277,12 @@ function rowHtml(it, secTitle) {
   // een voertuig heeft zijn omschrijving in het detail (met balken): de regel houdt ruimte voor de volledige naam (#1232)
   const perk = !isGrid() && it.desc && !(it.stats && it.stats.length) ? plainKeyText(shortPerk({ desc: it.desc }, 70)) : '';
   const thumb = !!thumbOf(it);
+  const fig = it.preview && it.preview.kind === 'person' && it.thumb == null; // een figuur in de tegel (set of outfit): hoge tegel
   const heb = isGrid() && (st.id === 'heb' || it.tag === 'Aan' || it.tag === 'In je kast');
   const vink = heb ? `<span class="sm-vink">${icoon('vinkje', { maat: 's' })}<span class="sm-sr">${esc(it.tag === 'Aan' ? 'Aan' : st.id === 'heb' ? st.label : 'In je kast')}</span></span>` : '';
   return `
-      <button type="button" class="m-li sm-item st-${st.id}${it.story ? ' story-' + it.story : ''}" data-id="${esc(it.id)}" aria-disabled="${it.disabled ? 'true' : 'false'}">
-        <span class="sm-ico"${thumb ? ' data-thumb' : ''}>${shop.type === 'kapper' && it.swatch && it.swatch.length === 1 ? `<span class="sm-staal" style="background:${esc(it.swatch[0])}" aria-hidden="true"></span>` : shopIconSvg(itemIcon(it, shop.type, secTitle))}</span>
+      <button type="button" class="m-li sm-item st-${st.id}${fig || (it.thumb && it.thumb.kind === 'pieceset') ? ' sm-fig' : ''}${it.story ? ' story-' + it.story : ''}" data-id="${esc(it.id)}" aria-disabled="${it.disabled ? 'true' : 'false'}">
+        <span class="sm-ico${thumb ? ' sm-wacht' : ''}"${thumb ? ' data-thumb' : ''}>${thumb ? '' : shop.type === 'kapper' && it.swatch && it.swatch.length === 1 ? `<span class="sm-staal" style="background:${esc(it.swatch[0])}" aria-hidden="true"></span>` : shopIconSvg(itemIcon(it, shop.type, secTitle))}</span>
         ${thumb && it.swatch && it.swatch.length < 2 ? '' : swatchHtml(it)}
         <span class="nm"><span class="sm-naam">${esc(it.label)}</span>${perk ? `<span class="mut one">${esc(perk)}</span>` : ''}</span>
         ${(it.cols || []).map((c) => `<span class="v">${esc(c)}</span>`).join('')}${it.plain || heb ? '' : priceOnly(it)}${vink || rijChip(it, st)}
@@ -293,17 +296,22 @@ const THUMB_GROUP = 'winkellijst';
 const THUMB_PX = 192; // scherp op een tegel van 112 px, ook op 1080p
 const THUMB_VIEW = { weapon: { angle: 0, zoom: 0.8 }, person: { angle: -1.55 }, piecefig: { angle: 0 } }; // a weapon in profile and closer (it is long and thin); the rest at the preview's three-quarter view
 function fillThumbs(list, items) {
-  for (const ico of list.querySelectorAll('.sm-ico[data-thumb]')) {
+  // keuring 23-12: tot het plaatje er is staat er een leeg papieren vak (geen zwart noodteken); wat in beeld staat komt eerst aan de beurt
+  const kader = list.getBoundingClientRect();
+  const zichtbaar = (el) => { const r = el.getBoundingClientRect(); return r.bottom > kader.top && r.top < kader.bottom; };
+  const icos = [...list.querySelectorAll('.sm-ico[data-thumb]')].sort((x, y) => zichtbaar(y) - zichtbaar(x));
+  for (const ico of icos) {
     const id = ico.parentElement && ico.parentElement.dataset.id;
     const it = items.find((x) => x.id === id);
     const spec = it && thumbOf(it);
     if (!spec) continue;
-    const icon = ico.innerHTML;
     renderSnapshot(spec, THUMB_PX, THUMB_PX, (url) => {
       if (!url || !ico.isConnected) return;
       ico.innerHTML = `<img alt="" draggable="false" src="${esc(url)}">`;
       ico.classList.add('sm-thumb');
-      whenThumbBlank(url, () => { if (ico.isConnected) { ico.innerHTML = icon; ico.classList.remove('sm-thumb'); } });
+      ico.classList.remove('sm-wacht');
+      // een leeg plaatje blijft een leeg vak, nooit een zwart teken
+      whenThumbBlank(url, () => { if (ico.isConnected) { ico.innerHTML = ''; ico.classList.remove('sm-thumb'); ico.classList.add('sm-wacht'); } });
     }, { group: THUMB_GROUP, angle: 0.6, ...THUMB_VIEW[spec.kind] });
   }
 }
@@ -319,6 +327,9 @@ const PLEK_TEKEN = {
 };
 const plekTeken = (label) => (shop.type !== 'kleding' ? '' : label === 'Haar' ? icoon('schaar', { cls: 'sm-plek' }) : PLEK_TEKEN[label] ? shopIconSvg(PLEK_TEKEN[label], 'sm-plek') : '');
 
+// de soort van een winkel: een teken en hooguit twee woorden ("Huren"); de hele naam blijft de tooltip en voor de schermlezer
+const kort = (label) => String(label).split(/\s+/).slice(0, 2).join(' ');
+const soortTeken = (label) => (shop.type === 'kleding' ? '' : shopIconSvg(itemIcon({}, shop.type, label), 'sm-plek'));
 function renderTabs(tabs) {
   const nav = root.querySelector('.sm-tabs');
   const was = nav.hidden;
@@ -329,17 +340,20 @@ function renderTabs(tabs) {
   const boven = root.querySelector('.sm-groepen');
   boven.hidden = groepen.length < 2;
   boven.innerHTML = groepen.length < 2 ? '' : groepen.map((g) => `<button type="button" class="m-tab sm-groep" role="tab" data-tab="${esc(tabs.find((t) => t.groep === g).id)}" aria-selected="${g === nu}">${esc(g)}</button>`).join('');
-  nav.innerHTML = tabs.filter((t) => (t.groep || '') === nu).map((t) => `<button type="button" class="m-tab sm-tab" role="tab" data-tab="${esc(t.id)}" aria-selected="${t.id === tab}">${plekTeken(t.label)}${esc(t.label)}<small>${t.count}</small></button>`).join('');
+  nav.innerHTML = tabs.filter((t) => (t.groep || '') === nu).map((t) => `<button type="button" class="m-tab sm-tab" role="tab" aria-label="${esc(t.label)}" title="${esc(t.label)}" data-tab="${esc(t.id)}" aria-selected="${t.id === tab}">${plekTeken(t.label) || soortTeken(t.label)}<span class="sm-tl">${esc(kort(t.label))}</span><small>${t.count}</small></button>`).join('');
   if (was !== nav.hidden) syncFooter();
 }
 
 // de filterrij van een menu met `filter` (kledingmenu's): zichtbare knoppen boven de lijst, geen tabblad
-function renderFilter() {
+// Heren, Dames en Uni sorteren alleen losse stukken: bij Outfits en Sets staan ze er niet (keuring 23-12)
+const SOORT_ZONDER_FILTER = new Set(['Outfits', 'Sets']);
+function renderFilter(tabs = []) {
   const el = root.querySelector('.sm-filter');
   const f = shop.filter;
-  el.hidden = !f;
+  const nu = tabs.find((t) => t.id === tab);
+  el.hidden = !f || !!(nu && SOORT_ZONDER_FILTER.has(nu.label));
   el.setAttribute('aria-label', f ? f.label : 'Filter');
-  el.innerHTML = f ? `<span class="sm-fil-label">${esc(f.label)}</span>` + f.opties().map((o) => `<button type="button" class="sm-fil" data-filter="${esc(o.id)}" aria-pressed="${o.aan}">${esc(o.label)}</button>`).join('') : '';
+  el.innerHTML = f ? f.opties().map((o) => `<button type="button" class="sm-fil" data-filter="${esc(o.id)}" aria-pressed="${o.aan}">${esc(o.label)}</button>`).join('') : '';
 }
 
 function kiesFilter(id) {
@@ -421,12 +435,9 @@ const toetsHint = () => (isPadActive() ? PG('a') : isTouchUi() ? '' : keyTextHtm
 // De bon: prijs, wat je op zak hebt en wat er na afloop overblijft, vóór je kiest.
 function bonHtml(it) {
   const b = bonRegels(it, world.money);
-  if (!b) return '';
-  const koop = b.soort === 'koop';
-  // de prijs staat al in de rij en op de knop en wat je op zak hebt staat bovenin: de bon toont alleen wat er overblijft (#1252)
-  return b.mist > 0
-    ? `<div class="ds-z-bon__totaal sm-bon-mist"><span>Je mist</span><span class="ds-z-bon__stippen"></span><b>${euroHeel(b.mist)}</b></div>`
-    : `<div class="ds-z-bon__totaal"><span>${koop ? (/^Huren/.test(it.verb || '') ? 'Na huur' : 'Na aankoop') : 'Na verkoop'}</span><span class="ds-z-bon__stippen"></span><b>${euroHeel(b.na)}</b></div>`;
+  // keuring 23-12: de prijs staat in de rij en op de knop, wat je op zak hebt bovenin; de bon zegt alleen wat er ontbreekt
+  if (!b || !(b.mist > 0)) return '';
+  return `<div class="ds-z-bon__totaal sm-bon-mist"><span>Je mist</span><span class="ds-z-bon__stippen"></span><b>${euroHeel(b.mist)}</b></div>`;
 }
 
 // Het probleem met de oplossing eronder: waarom het niet kan, en wat je wel kunt doen.
@@ -617,8 +628,6 @@ function setPreview(spec) {
   // one small renderer for every shop, reused; its model is freed on close
   if (!preview) preview = createVehiclePreview(canvas, { interactive: true, active: () => open, pixelRatio: () => Math.min(1.5, hudPixelRatio()) });
   preview.show(spec);
-  // in de winkel staat het stuk naast het personage: dat beeld is breed en krijgt een eigen plek (shopui.css sm-duo)
-  if (spec) root.classList.toggle('sm-duo', spec.kind === 'piecefig');
   // een wapen is klein in beeld: dan krijgt de bon de ruimte (een voertuig houdt zijn hero)
   root.querySelector('.sm-stage').classList.toggle('compact', !!(spec && spec.kind === 'weapon'));
   root.querySelector('.sm-stage').classList.toggle('tall', !!(spec && (spec.front || spec.kind === 'piecefig'))); // kleding: het personage groot
@@ -744,6 +753,8 @@ function onClick(e) {
   const fi = e.target.closest('.sm-fil');
   if (fi) { kiesFilter(fi.dataset.filter); return; }
   if (tb) { showTab(tb.dataset.tab); return; }
+  const dr = e.target.closest('.sm-draai-b');
+  if (dr) { if (preview) preview.turn(Number(dr.dataset.draai) * 0.6); return; }
   if (e.target.closest('.sm-undo') || e.target.closest('.sm-hundo')) { doUndo(); return; }
   if (e.target.closest('.sm-hbuy')) { if (sel) activate(sel); return; }
   if (e.target.closest('.sm-buy')) { if (sel) activate(sel); return; }
@@ -804,7 +815,7 @@ function move(dir) {
   const cur = document.activeElement && document.activeElement.classList.contains('sm-buy') ? items.find((el) => el.dataset.id === sel) : document.activeElement;
   const i = items.indexOf(cur);
   // omhoog vanaf de bovenste regel gaat naar de filterrij, als het menu er een heeft
-  if (dir < 0 && i === 0 && shop.filter) { root.querySelector('.sm-fil[aria-pressed="true"]').focus({ preventScroll: true }); return; }
+  if (dir < 0 && i === 0 && shop.filter && !root.querySelector('.sm-filter').hidden) { root.querySelector('.sm-fil[aria-pressed="true"]').focus({ preventScroll: true }); return; }
   const next = items[i < 0 ? 0 : (i + dir + items.length) % items.length];
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });

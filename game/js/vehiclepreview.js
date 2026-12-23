@@ -266,6 +266,8 @@ export function createVehiclePreview(canvas, { interactive = false, active = () 
     clear() { show(null); },
     // resume after active() was false for a while
     wake() { if (p.mesh && !p.raf && !p.dead) p.raf = requestAnimationFrame(tick); },
+    // turn the model by hand (the round turn buttons of the clothing shop)
+    turn(da) { p.angle += da; p.idleAt = performance.now() + 2500; },
     dispose() {
       p.dead = true;
       cancelAnimationFrame(p.raf);

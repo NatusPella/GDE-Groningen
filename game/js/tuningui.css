@@ -4,17 +4,11 @@
    ds-components.css (.ds-z-*). Beweging: alleen opacity, translate en vullingen, op de tokenduur; "Beweging beperken" zet ze op 0. */
 #tune-menu { position: fixed; inset: 0; z-index: 41; display: none; }
 #tune-menu.visible { display: block; animation: m-fade var(--ds-m-lang) var(--ds-ease); }
-#tune-menu .tm-accent { display: block; width: var(--ds-s-8); height: var(--ds-s-2); background: var(--ds-c-ink-bord); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); margin-bottom: var(--ds-s-3); }
 #tune-menu .tm-money { color: var(--ds-zeef-tx); white-space: nowrap; }
 #tune-menu .tm-money.pay { animation: tm-pay var(--ds-m-max) var(--ds-ease); }
 @keyframes tm-pay { 0% { color: var(--ds-c-rood-tx); translate: 0 -2px; } 100% { color: var(--ds-zeef-tx); translate: 0 0; } }
 #tune-menu .tm-tabs { padding: var(--ds-s-4) 40px 0; flex-wrap: wrap; }
 #tune-menu .tm-tab small { margin-left: var(--ds-s-2); }
-#tune-menu .tm-deals { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-3); padding: var(--ds-s-3) 40px 0; font-size: var(--ds-t-hulp); }
-#tune-menu .tm-deals:empty { display: none; }
-#tune-menu .tm-deal-k { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-zeef-tx); }
-#tune-menu .tm-deal b { font-weight: var(--ds-gewicht-vet); }
-#tune-menu .tm-deal s { color: var(--ds-c-inkt-zacht); }
 #tune-menu .tm-main { padding-top: var(--ds-s-4); }
 #tune-menu .tm-note { padding: 0 var(--ds-s-2); color: var(--ds-zeef-tx); font-size: var(--ds-t-body); }
 /* een rij: kop met naam, gekozen waarde en prijs, daaronder de keuzes; de gefocuste rij krijgt de bordgroene rand en een vinkje-vlak */
@@ -53,7 +47,6 @@
 #tune-menu .tm-bact { min-width: 120px; }
 /* rechts: het voorbeeld en de kaart */
 #tune-menu .tm-card { flex: none; gap: var(--ds-s-3); }
-#tune-menu .tm-chips { display: inline-flex; gap: var(--ds-s-2); }
 #tune-menu .tm-lines { display: flex; flex-direction: column; gap: var(--ds-s-1); max-height: 10vh; overflow: auto; scrollbar-width: thin; }
 #tune-menu .tm-line { display: flex; justify-content: space-between; gap: var(--ds-s-4); font-size: var(--ds-t-hulp); }
 #tune-menu .tm-line .v { font-variant-numeric: tabular-nums; font-weight: var(--ds-gewicht-vet); text-align: right; }
@@ -69,10 +62,6 @@
 #tune-menu .tm-bank-k { margin: 0; font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
 #tune-menu .tm-bank-r.beter > small { font-weight: 700; }
 #tune-menu .tm-bank-r.slechter > small { opacity: .75; }
-#tune-menu .tm-bar { grid-column: 1 / -1; position: relative; display: block; height: var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); background-color: var(--ds-zeef-bg); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); }
-#tune-menu .tm-bar b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ds-c-ink-bord); }
-#tune-menu .tm-bar em { position: absolute; top: 0; bottom: 0; background: var(--ds-c-ink-geel); border-left: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-right: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
-#tune-menu .tm-bar em.down { background: var(--ds-c-rood-vlak); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); }
 #tune-menu .tm-buyrow { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-5); }
 #tune-menu .tm-total { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: var(--ds-lh-kop); font-variant-numeric: tabular-nums; }
 #tune-menu .tm-buy { flex: 1 1 auto; max-width: 360px; flex-direction: column; }
@@ -95,7 +84,7 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
    zijn doorzichtige papierkaarten er overheen. Alleen var(--ds-...), geen hex; beweging op de tokenduur. */
 #tune-menu.gm { background: none; }
 #tune-menu .gm-stage { pointer-events: none; }
-#tune-menu .tm-panel, #tune-menu .tm-pane, #tune-menu .m-foot, #tune-menu .tm-views { pointer-events: auto; }
+#tune-menu .tm-panel, #tune-menu .tm-pane, #tune-menu .m-foot { pointer-events: auto; }
 #tune-menu .tm-stage { position: fixed; inset: 0; background: var(--ds-c-glas); }
 #tune-menu .tm-preview { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 #tune-menu .tm-preview:active { cursor: grabbing; }
@@ -107,18 +96,13 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
 #tune-menu .tm-panel { left: var(--ds-s-6); top: var(--mt); bottom: var(--mb); right: auto; width: min(660px, 47vw); background: color-mix(in srgb, var(--ds-zeef-bg) 90%, transparent); }
 #tune-menu .tm-main { padding-top: var(--ds-s-3); padding-right: var(--ds-s-4); padding-left: var(--ds-s-4); }
 #tune-menu .tm-list { width: 100%; scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); display: flex; flex-direction: column; gap: var(--ds-s-3); }
-#tune-menu .m-head, #tune-menu .tm-tabs, #tune-menu .tm-deals { padding-left: var(--ds-s-4); padding-right: var(--ds-s-4); }
+#tune-menu .m-head, #tune-menu .tm-tabs { padding-left: var(--ds-s-4); padding-right: var(--ds-s-4); }
 #tune-menu .tm-pane { position: fixed; right: var(--ds-s-6); bottom: 100px; width: min(460px, 32vw); max-height: 60vh; border: none; padding: 0; background: none; }
 #tune-menu .tm-card { background: color-mix(in srgb, var(--ds-zeef-bg) 90%, transparent); }
 #tune-menu .tm-status { background: color-mix(in srgb, var(--ds-zeef-bg) 90%, transparent); padding: 0 var(--ds-s-3); }
 #tune-menu .tm-ti { margin-right: var(--ds-s-2); vertical-align: -3px; }
 #tune-menu .tm-ri { flex: none; align-self: center; }
 /* de camerastanden: een balk onderaan het beeld */
-#tune-menu .tm-views { position: fixed; left: calc(min(660px, 47vw) + var(--ds-s-8)); bottom: 112px; display: flex; align-items: center; gap: var(--ds-s-2); padding: var(--ds-s-2) var(--ds-s-3); background: color-mix(in srgb, var(--ds-zeef-bg) 90%, transparent); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
-#tune-menu .tm-vw { min-height: var(--ds-doel-aanraken); padding: 0 var(--ds-s-3); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); background: var(--ds-c-toets-vlak); color: var(--ds-c-ink-inkt); border-radius: var(--ds-r); font: inherit; font-size: var(--ds-t-label); cursor: pointer; transition: translate var(--ds-m-kort) var(--ds-m-uit), background-color var(--ds-m-midden) var(--ds-m-uit); }
-#tune-menu .tm-vw:hover { translate: 0 -1px; }
-#tune-menu .tm-vw[aria-pressed="true"] { background: var(--ds-c-ink-bord); color: var(--ds-c-wit); }
-#tune-menu .tm-vk { margin-left: var(--ds-s-2); }
 /* keuzetegels: een groot voorbeeld, de naam en de prijs; gekozen = ring, vinkje en een lichte pop; vergrendeld = gestreepte rand en een slot */
 #tune-menu .tm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--ds-s-3); }
 #tune-menu .tm-tile { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--ds-s-1); min-height: 0; padding: var(--ds-s-2); text-align: center; }
@@ -141,17 +125,9 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
 @media (max-height: 820px) { #tune-menu .tm-total { font-size: var(--ds-t-subkop); } #tune-menu .tm-rl { font-size: var(--ds-t-body); } #tune-menu .tm-pane { bottom: 90px; max-height: 56vh; } }
 @media (max-width: 1100px), (pointer: coarse) { #tune-menu .tm-tab { height: var(--ds-doel-aanraken); } #tune-menu .tm-panel { width: min(560px, 54vw); } }
 /* categoriekop (ronde 4): groot icoon, naam en een zin uitleg boven de keuzes */
-#tune-menu .tm-cat { display: flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-4); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-ink-geel); color: var(--ds-c-ink-inkt); }
-#tune-menu .tm-cat-i { flex: none; }
-#tune-menu .tm-cat-t { display: flex; flex-direction: column; gap: var(--ds-s-1); min-width: 0; flex: 1; }
-#tune-menu .tm-cat-n { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); text-transform: uppercase; }
-#tune-menu .tm-cat-b { font-size: var(--ds-t-hulp); line-height: var(--ds-lh-kop); }
-#tune-menu .tm-cat-c { flex: none; }
 /* toetsen in de knoppen en bij de tabbladen */
 #tune-menu .tm-sub .ds-z-knop { display: flex; align-items: center; justify-content: center; gap: var(--ds-s-2); }
-#tune-menu .tm-bk { display: inline-flex; align-items: center; gap: var(--ds-s-1); }
 #tune-menu .tm-tabk { display: inline-flex; align-items: center; align-self: center; padding: 0 var(--ds-s-1); opacity: 0.8; }
-@media (prefers-reduced-motion: reduce) { #tune-menu .tm-cat { transition: none; } }
 /* lage schermen (1280x720, #1686): de rollenbank in twee kolommen en de kaart scrolt in plaats van af te kappen, zodat het paneel de camerakeuze niet overlapt */
 @media (max-height: 780px) {
   #tune-menu .tm-bank { grid-template-columns: 1fr 1fr; gap: var(--ds-s-1) var(--ds-s-4); }
@@ -174,22 +150,18 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
 #tune-menu .tm-panel { grid-area: panel; position: relative; inset: auto; width: auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ds-zeef-bg); }
 #tune-menu .tm-pane { grid-area: facts; position: static; align-self: end; justify-self: start; width: min(520px, 100%); max-height: 100%; padding: 0; border: 0; background: none; overflow: visible; }
 #tune-menu .tm-facts { display: flex; flex-direction: column; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); margin-bottom: var(--ds-s-8); overflow-y: auto; scrollbar-width: thin; }
-#tune-menu .tm-chips { display: flex; }
 #tune-menu .tm-flash { display: flex; align-items: center; gap: var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
 #tune-menu .tm-fx { display: flex; flex-direction: column; gap: var(--ds-s-2); }
 #tune-menu .tm-fxr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
 #tune-menu .tm-fxr > small { min-width: 56px; font-family: var(--ds-font-zeef-tekst); font-weight: 400; text-align: right; }
 #tune-menu .tm-fxr.meer > small { color: var(--ds-c-groen-tx); }
 #tune-menu .tm-fxr.minder > small { color: var(--ds-c-rood-tx); }
-#tune-menu .tm-views { left: var(--ds-s-7); right: auto; bottom: auto; top: calc(var(--ds-s-8) + var(--ds-s-8)); background: var(--ds-zeef-bg); gap: var(--ds-s-1); padding: var(--ds-s-1) var(--ds-s-2); }
-#tune-menu .tm-vw { min-height: var(--ds-s-7); padding: 0 var(--ds-s-2); font-size: var(--ds-t-hulp); }
 #tune-menu.gm .m-tablist.tm-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ds-s-1); padding: var(--ds-s-3) var(--ds-s-4) 0; }
 #tune-menu .tm-tabk { display: none; }
 #tune-menu.gm .m-tablist .tm-tab { position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--ds-s-1); height: auto; min-height: var(--ds-s-8); padding: var(--ds-s-1); border: var(--ds-lijn-dik) solid transparent; border-radius: var(--ds-r); white-space: normal; text-align: center; line-height: var(--ds-lh-kop); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); letter-spacing: 0; box-shadow: none; color: var(--ds-zeef-tx); }
 #tune-menu.gm .m-tablist .tm-tab[aria-selected="true"] { border-color: var(--ds-c-ink-bord); background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-bord); color: var(--ds-zeef-tx); }
 #tune-menu .tm-tab .tm-ti { margin: 0; width: var(--ds-s-6); height: var(--ds-s-6); }
 #tune-menu .tm-tab small { position: absolute; right: var(--ds-s-1); top: 0; margin: 0; }
-#tune-menu .tm-deals { padding: var(--ds-s-2) var(--ds-s-4) 0; }
 #tune-menu .tm-main { flex: 1; min-height: 0; padding: var(--ds-s-3) var(--ds-s-4); }
 #tune-menu .tm-list { padding: var(--ds-s-1); margin: 0; flex: 1; box-sizing: border-box; overflow-y: auto; }
 #tune-menu .tm-card { flex: none; border: 0; border-top: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: 0; box-shadow: none; background: transparent; padding: var(--ds-s-2) var(--ds-s-4); gap: var(--ds-s-2); max-height: none; overflow: visible; }
@@ -206,10 +178,26 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
 @media (max-height: 780px) {
   #tune-menu .tm-lines { max-height: 6vh; }
   #tune-menu.gm .m-tablist .tm-tab { min-height: var(--ds-s-7); }
-  #tune-menu .tm-deals { max-height: var(--ds-s-7); overflow: hidden; }
 }
 @media (max-width: 760px) {
   #tune-menu .gm-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "panel" "foot"; padding: var(--ds-s-2); }
   #tune-menu .tm-pane { display: none; }
   #tune-menu .tm-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* keuring 23-12: dezelfde leesmaten als #pause-menu (het blad staat op 1920 breed en zoomt mee) */
+#tune-menu { --ds-t-body: 24px; --ds-t-label: 22px; --ds-t-hulp: 21px; --ds-t-kop: 48px; --ds-tegel-teken: 72px; --ds-lijn-zeef: 3px; }
+#tune-menu .tm-card[hidden] { display: none; }
+/* twee ronde draaiknoppen onder het voertuig, en Terugdraaien en Voor en na als ronde tekens */
+#tune-menu .tm-draai { position: fixed; left: var(--ds-s-7); bottom: calc(var(--ds-s-8) * 3); display: flex; gap: var(--ds-s-5); pointer-events: auto; }
+#tune-menu :is(.tm-draai-b, .tm-ronde) { display: grid; place-items: center; width: var(--ds-s-8); height: var(--ds-s-8); min-height: 0; padding: 0; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-zeef-bg); color: var(--ds-c-ink-inkt); cursor: pointer; flex: none; }
+#tune-menu .tm-card .tm-ronde { min-height: 0; flex: none; }
+#tune-menu :is(.tm-draai-b, .tm-ronde):hover:not(:disabled), #tune-menu :is(.tm-draai-b, .tm-ronde):focus-visible { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); }
+#tune-menu .tm-ronde:disabled { opacity: 0.45; cursor: default; }
+#tune-menu .tm-compare[aria-pressed="true"] { background: var(--ds-c-ink-geel); }
+#tune-menu .tm-card .tm-buyrow { gap: var(--ds-s-4); }
+#tune-menu .tm-card .tm-sub { flex: none; }
+/* de aanbieding is alleen een prijslabel op de tegel */
+#tune-menu .tm-tile .tm-p.deal { display: inline-flex; justify-content: center; gap: var(--ds-s-2); padding: 0 var(--ds-s-2); border-radius: var(--ds-r-pil); background: var(--ds-c-groen-vlak); color: var(--ds-c-groen-tx); }
+#tune-menu .tm-bank { margin: 0 0 var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-s-1) var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); }
+#tune-menu .tm-bank .tm-bank-k { grid-column: 1 / -1; }
