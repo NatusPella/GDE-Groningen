@@ -87,3 +87,13 @@ html.reduce-motion #load-screen .ls-stage, html.rustig-drukwerk #load-screen .ls
 html.rustig-drukwerk #load-screen { background-image: none; }
 html.rustig-drukwerk #load-screen::before { display: none; }
 html.rustig-drukwerk #load-screen .ls-bar { background-image: none; }
+
+/* A journey: where you left, the vehicle on the line (--p, 0 to 1) and the flag at the end; above the bar, only for kind 'travel' */
+#load-screen .ls-route { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
+#load-screen .ls-route svg { width: 1.6em; height: 1.6em; flex: none; }
+#load-screen .ls-route__van { display: inline-flex; align-items: center; gap: 0.35em; max-width: 30%; min-width: 0; font: 800 1em/1.2 var(--ds-font-zeef-kop); }
+#load-screen .ls-route__van b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#load-screen .ls-route__lijn { position: relative; flex: 1 1 auto; height: 1.8em; border-bottom: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
+#load-screen .ls-route__voertuig { position: absolute; bottom: 0; left: calc(var(--p, 0) * (100% - 1.8em)); display: inline-flex; padding: 0.1em 0.2em; background: var(--ds-c-ink-geel); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-toets); }
+#load-screen .ls-route__voertuig svg { width: 1.2em; height: 1.2em; }
+#load-screen .ls-route__naar { color: var(--ds-c-ink-bord); }
