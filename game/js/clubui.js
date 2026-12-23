@@ -17,7 +17,6 @@ import * as KIT from './footballkit.js';
 import { icoon } from './icons.js';
 import { crestSvg, hexOf } from './voetbalwapen.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { keepFocus } from './focusbehoud.js';
 
 export const cui = { msg: '', confirm: null };
 const knop = (act, text, extra = '', { uit = false, primair = false } = {}) => `<button type="button" class="ds-z-knop${primair ? '' : ' ds-z-knop--secundair'}" data-cl="${act}"${extra}${uit ? ' disabled' : ''}>${text}</button>`;
@@ -160,7 +159,6 @@ export function clubHtml(view) {
   return top() + clubBodyHtml(view);
 }
 
-const refs = new WeakMap();
 // De spelers die je aan een medespeler kunt aanbieden: de reserves (niet de hoofdpersoon), de laagste rating eerst, hooguit drie, met een eerlijke prijs.
 function reserveSpelers(c) {
   if (!C.hasCareer(c)) return [];
@@ -169,34 +167,6 @@ function reserveSpelers(c) {
   return sq.map((q) => ({ id: q.id, naam: q.name, rating: playerRating(q), prijs: Math.min(50000, Math.max(50, T.priceOf(q))) })).sort((a, b) => a.rating - b.rating || (a.id < b.id ? -1 : 1)).slice(0, 3);
 }
 export const clubView = (world, extra = {}) => ({ career: V.getCareer(), money: world && world.money, getClub: V.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(V.getCareer(), V.getClub), wereld: world, mede: medespelers(world), open: openVoorstellen(world), eigen: reserveSpelers(V.getCareer()), ...extra });
-export function renderClubPanel(el, world, rerender = null) {
-  if (!el) return;
-  const had = refs.has(el);
-  refs.set(el, { world, rerender });
-  const draw = () => {
-    const cur = refs.get(el) || { world, rerender };
-    const restore = keepFocus(el);
-    el.innerHTML = clubHtml(clubView(cur.world));
-    kitPhotos(el);
-    restore();
-  };
-  draw();
-  if (had) return;
-  el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-cl]');
-    if (!b) return;
-    const cur = refs.get(el) || { world, rerender };
-    clubAct(cur.world, b.dataset);
-    const rr = cur.rerender || el._bzRerender;
-    if (rr) rr();
-    else draw();
-  });
-  // het tenue met het toetsenbord (en de knoppen voor een controller): 1, 2 en 3 kiezen thuis, uit of derde; - en + het rugnummer. Alleen als de focus in het paneel staat.
-  el.addEventListener('keydown', (e) => {
-    const cur = refs.get(el) || { world, rerender };
-    if (clubKeys(e, cur.world, el)) { const rr = cur.rerender || el._bzRerender; if (rr) rr(); else draw(); }
-  });
-}
 // De toetsen van het tenue; geeft true als er iets veranderde (de aanroeper tekent opnieuw).
 export function clubKeys(e, world, el) {
   if (e.ctrlKey || e.altKey || e.metaKey || !el.querySelector('[data-cl="kitvar"]')) return false;

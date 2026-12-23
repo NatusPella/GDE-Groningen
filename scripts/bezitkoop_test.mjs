@@ -95,7 +95,7 @@ t('veiling (S12): een perceel met veilingkorting zegt dat in de lijst; zonder ve
     for (const k of ['pr', 'st', 'hr']) assert.match(h, new RegExp(`data-bkk="${k}"[^>]*data-dir="-1"`));
     assert.match(h, /data-bkf="k77"/, 'de vaste kassier kan weg');
     assert.equal((h.match(/data-bkh=/g) || []).length, 3, 'drie sollicitanten van vandaag');
-    assert.match(h, /Personeel · \d+% van wat nodig is/);
+    assert.match(h, /Personeel <span class="ds-z-stip/);
     assert.equal(BD.beheerHtml({ osm: 9, biz: { cls: 'rent', type: 'woning', p: 1, cfg: {} } }), '');
     const c2 = BD.knopStap(biz.cfg, 'pr', 1); assert.ok(c2.pr > biz.cfg.pr && c2.pr <= BZ.KNOBS.pr.hi);
     const c3 = BD.knopStap({ ...biz.cfg, hr: 0 }, 'hr', -1); assert.equal(c3.hr, 0, 'ingeklemd');
@@ -122,7 +122,7 @@ t('bedrijven (#1102): klanten in beeld, klantenpot, verzadiging, personeel en lo
   assert.match(h, /data-klanten="1"/); assert.match(h, /Klanten in beeld/); assert.match(h, /De hele klantenpot/); assert.match(h, /data-bedrijventotaal="1"/); assert.match(h, /1 winkel ·/);
   const tweede = BD.klantenCijfers({ ...m, sameType: 1 }, 3, 2);
   assert.equal(tweede.verzadiging, 0.5, 'de tweede winkel van het soort krijgt de helft van de pot');
-  assert.match(BD.klantenHtml({ ...m, sameType: 1 }, 3, 2), /50% van de klantenpot \(je hebt 1 andere winkel/);
+  assert.match(BD.klantenHtml({ ...m, sameType: 1 }, 3, 2), /5 van de 10 klanten uit de pot \(je hebt 1 andere winkel/);
   const dicht = BD.klantenCijfers({ ...m, biz: biz({ cfg: { hr: 0 } }) }, 3, 1);
   assert.equal(dicht.open, false); assert.equal(dicht.klanten, 0); assert.match(BD.klantenHtml({ ...m, biz: biz({ cfg: { hr: 0 } }) }), /Gesloten: niemand/);
   assert.equal(BD.klantenCijfers({ biz: { cls: 'rent', type: 'woning', p: 1 } }), null); assert.equal(BD.klantenHtml({ osm: 5, biz: { cls: 'rent', type: 'woning', p: 1 } }), '');

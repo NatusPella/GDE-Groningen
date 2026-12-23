@@ -21,6 +21,7 @@ import { districtName } from './bezitnews.js';
 import { renovationCost } from './business.js';
 import { lastReportLine } from './holdingreport.js';
 import { renderSnackPanel } from './snackui.js';
+import { splitTiles } from './tegelsplit.js';
 import { renderVoetbalPanel } from './voetbalcarriereui.js';   // Club under property is the football menu, opened at Club (#1113)
 const sluitMenu = () => import('./pausemenu.js').then((m) => m.closePauseMenu());
 import { icoon } from './icons.js';
@@ -252,12 +253,13 @@ export function renderBezitPanels(els, world) {
   if (!L.getIndexNow()) L.ensureIndex().then(() => { if (els.rerender) els.rerender(); }).catch(() => {});
   const view = frameView(world), kader = frameHtml(view);
   if (els.overzicht) els.overzicht.innerHTML = kader + summaryHtml({ bezit, farm, money, day, news: L.newsView(world), chains: L.chainViews(), board: L.priceBoard(ui.product), products: L.marketProducts(), view });
-  if (els.bedrijven) { els.bedrijven.innerHTML = kader + bedrijvenView(world, view); }
+  if (els.bedrijven) { els.bedrijven.innerHTML = bedrijvenView(world, view); }
   const aanbod = nearbyOffers(world);
-  if (els.tekoop) { els.tekoop.innerHTML = kader + tekoopView(world, view); }
-  if (els.woningen) { els.woningen.innerHTML = kader + woningenView(world); }
-  if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); els.snack.insertAdjacentHTML('afterbegin', kader); }
-  if (els.club) { els.club._bzRerender = () => els.rerender && els.rerender(); renderVoetbalPanel(els.club, world, sluitMenu, 'club'); els.club.insertAdjacentHTML('afterbegin', kader); }
+  if (els.tekoop) { els.tekoop.innerHTML = tekoopView(world, view); }
+  if (els.woningen) { els.woningen.innerHTML = woningenView(world); }
+  if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); }
+  if (els.club) { els.club._bzRerender = () => els.rerender && els.rerender(); renderVoetbalPanel(els.club, world, sluitMenu, 'club'); }
+  if (els.overzicht) splitTiles(els.overzicht, { rows: '.bz-kaart', key: 'bezit', gather: true, sign: 'gebouw' });
   zetTabs(els.overzicht && els.overzicht.closest('[data-panel]'), view, { boerderij: view.rows.length, bedrijven: view.panden.length, tekoop: aanbod.length });
   herstelScroll.forEach((h) => h());
   restore();

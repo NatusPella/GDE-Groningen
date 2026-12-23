@@ -5,6 +5,7 @@
 // figures, medals per mission and the job records fold at the bottom.
 import { aangepastTag } from './difficulty.js'; // G16: een record met eigen aanpassingen staat als aangepast
 import { icoon } from './icons.js';
+import { dots } from './dsvisual.js';
 import { dualHtml } from './subtitles.js';
 import {
   getAchievementView, getAchievementSummary, getLifetimeStats, getMissionRecord, formatMissionTime,
@@ -152,7 +153,7 @@ function catTile(c) {
       `<span class="pa-tile-next">${nextLine}</span>` +
       `<span class="pa-tile-end"><span class="pa-tile-chev" aria-hidden="true">${CHEV}</span></span>` +
     `</button>` +
-    streep(pct, `${c.done} van ${c.items.length}`, false, `c-${c.cat}`) + `</div>` +
+    `<p class="pa-tile-stand">${dots(c.items.length ? Math.floor((c.done / c.items.length) * 10) : 0, 10, { label: c.label })}<span>${c.done} van ${c.items.length}</span></p></div>` +
     `<div class="m-fold" ${open ? '' : 'hidden'}>${items.map((a, i) => row(a, c.label, i)).join('')}</div></div>`;
 }
 
@@ -265,9 +266,9 @@ function heroHtml(sum, near, verborgen) {
     : 'Prestaties blijven bewaard, ook bij een nieuw spel.';
   const cijfer = (n, woord) => `<span class="ds-z-waarde"><span class="ds-z-waarde__getal">${n}</span><span class="ds-z-waarde__eenheid">${woord}</span></span>`;
   return '<section class="ds-zeef ds-z-kaart ds-z-kaart--recht pa-hero" aria-label="Prestaties">' +
-    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">Je stand</span>${chip(klaar ? 'succes' : 'selectie', klaar ? 'ok' : 'ster', `${sum.done} van ${sum.total}`)}</div>` +
+    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">Je stand</span>${klaar ? chip('succes', 'ok', 'Alles gehaald') : ''}</div>` +
     '<div class="pa-hero-rij">' + `<p class="ds-z-kaart__tekst">${esc(lead)}</p>` +
-    '<div class="pa-hero-cijfers">' + cijfer(sum.done, 'behaald') + cijfer(teGaan, 'nog te gaan') + cijfer(near.length, 'bijna binnen') + cijfer(verborgen, 'nog geheim') + '</div></div>' +
+    '<div class="pa-hero-cijfers">' + cijfer(teGaan, 'nog te gaan') + cijfer(near.length, 'bijna binnen') + cijfer(verborgen, 'nog geheim') + '</div></div>' +
     '</section>'; // #999: geen tweede balk "0 van 238 behaald": die staat al bovenaan naast de tabbladen
 }
 

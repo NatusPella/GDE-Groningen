@@ -7,7 +7,7 @@ import { icoon } from './icons.js';
 const chosen = new Map(); // key -> the name of the chosen row, so a redraw keeps the same one
 const roots = new WeakSet();
 const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
-const defaultName = (row) => text(row.querySelector('.bd-naam > b, .bz-rij__tekst > b, b, h3, h4')) || text(row).slice(0, 28);
+const defaultName = (row) => text(row.querySelector('.bz-kaart-titel, .bd-naam > b, .bz-rij__tekst > b, b, h3, h4')) || text(row).slice(0, 28);
 
 function choose(split, index) {
   const tiles = split.querySelectorAll(':scope > .tb-tiles > [data-tb]'), rows = split.querySelectorAll(':scope > .tb-detail > *');
@@ -23,12 +23,18 @@ function bind(root) {
     const t = e.target.closest && e.target.closest('[data-tb]');
     if (t) choose(t.closest('.tb-split'), Number(t.dataset.tb));
   };
-  root.addEventListener('click', pick);
+  // Enter or A on a tile (a click without a mouse) goes on to the yellow button on the right
+  root.addEventListener('click', (e) => {
+    pick(e);
+    const t = e.detail === 0 && e.target.closest && e.target.closest('[data-tb]');
+    const main = t && t.closest('.tb-split').querySelector(':scope > .tb-detail > :not([hidden]) .tb-main');
+    if (main && document.activeElement === t) main.focus({ preventScroll: true });
+  });
   root.addEventListener('focusin', pick);
 }
 
 // Runs of rows that are neighbours under one parent; each run becomes one split.
-export function runsOf(rows) {
+function runsOf(rows) {
   const runs = [];
   for (const row of rows) {
     const run = runs[runs.length - 1];
@@ -44,6 +50,8 @@ export function splitTiles(root, opts) {
   const rows = [...root.querySelectorAll(opts.rows)].filter((r) => !r.closest('.tb-split, details'));
   if (!rows.length) return 0;
   bind(root);
+  // gather: cards that are not neighbours still belong to one list
+  if (opts.gather) rows.slice(1).forEach((row, i) => rows[i].after(row));
   runsOf(rows).forEach((run, n) => {
     const split = document.createElement('div');
     split.className = 'tb-split';
@@ -60,7 +68,7 @@ export function splitTiles(root, opts) {
       tile.className = 'ds-z-tegel tb-tile';
       tile.dataset.tb = String(i);
       tile.dataset.name = name;
-      const picture = row.querySelector('.bd-fp');
+      const picture = row.querySelector('.bd-fp, .bz-kaart-ic');
       if (picture) tile.append(picture.cloneNode(true));
       else tile.insertAdjacentHTML('beforeend', icoon((opts.signOf && opts.signOf(row)) || opts.sign || 'gebouw'));
       const label = document.createElement('span');
@@ -70,8 +78,11 @@ export function splitTiles(root, opts) {
       const sub = opts.sub && opts.sub(row);
       if (sub) { const s = document.createElement('small'); s.textContent = sub; tile.append(s); }
       tiles.append(tile);
-      const main = row.querySelector('button:not([disabled]):not([aria-disabled="true"])');
-      if (main) main.classList.add('tb-main');
+      // every button looks like a button; the first one that works is the one yellow action
+      // selling or handing back is never the yellow action: Enter on a tile would land on it
+      const main = row.querySelector('button.bz-hoofd:not([disabled])') || row.querySelector('button:not([disabled]):not([aria-disabled="true"]):not(.ds-z-link):not([data-mc="verkoop"]):not([data-mc="terug"]):not([data-pc="verkoop"])');
+      for (const b of row.querySelectorAll('button:not(.ds-z-link)')) b.classList.add('ds-z-knop', 'ds-z-knop--secundair');
+      if (main) { main.classList.add('tb-main'); main.classList.remove('ds-z-knop--secundair'); }
       row.classList.add('tb-row');
       detail.append(row);
     });

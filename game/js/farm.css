@@ -30,7 +30,6 @@
 /* de menutekst (.m-pane p) is licht voor donkere vlakken; op een papieren kaart moet de tekst donker blijven (twee klassen winnen ervan) */
 .bd-pane .ds-z-kaart p, .bd-pane .ds-z-kaart li { color: var(--ds-tx); max-width: none; }
 .bd-pane .ds-z-kaart .ds-t-hulp, .bd-pane .ds-z-kaart .ds-z-kaart__voet { color: var(--ds-tx-zacht); }
-.bd-pane .ds-z-kaart .bd-veld__nu { color: var(--ds-tx); }
 .bd-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--ds-s-8) * 5), 1fr)); gap: var(--ds-s-3); }
 /* #1243 (hertest 24-11): foto, naam en standchip in een kop van 280 px; de naam werd afgekapt ('Akker De Zonnehoe') en de chip viel
    buiten de kaart. De kop mag nu omslaan: de naam krijgt de ruimte naast het kleine gewasplaatje, de chip gaat zo nodig eronder. */
@@ -41,7 +40,6 @@
 .bd-veld[data-status="braak"], .bd-veld[data-status="stoppel"] { border-left-color: var(--ds-rand); }
 .bd-veld[data-status="zaailing"], .bd-veld[data-status="groeiend"], .bd-veld[data-status="bijna"] { border-left-color: var(--ds-primair); }
 .bd-veld[data-status="geploegd"] { border-left-color: var(--ds-waarschuwing); }
-.bd-veld__nu { margin: 0; }
 .bd-lus { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); list-style: none; margin: 0; padding: 0; }
 .bd-lus > li { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
 .bd-lus > li[data-stand="klaar"] .ds-z-chip { background: var(--ds-succes-vlak); color: var(--ds-succes-tx); }
@@ -53,13 +51,6 @@
 
 /* Velden als compacte regels (panelmodel, DESIGN_SYSTEM.md > Panels) */
 .bd-veldlijst { max-width: none; }
-.bd-veldregel { grid-template-columns: var(--ds-s-5) minmax(0, 1fr) auto auto; }
-.bd-veldregel__ic .ds-icoon { width: var(--ds-s-5); height: var(--ds-s-5); }
-.bd-veldregel__t { display: flex; flex-direction: column; min-width: 0; }
-.bd-veldregel__t > b { font-weight: normal; font-size: var(--ds-t-body); }
-.bd-veldregel__t > span { color: var(--ds-tx-zacht); }
-.bd-veldregel__w { font-family: var(--ds-font-kop); font-size: var(--ds-t-label); white-space: nowrap; }
-.bd-pane .bd-veldregel { color: var(--ds-tx); }
 
 /* Overzicht als kaarten (menu-ronde 21-11, #1013): veldkaarten met feiten en twee knoppen, machines met status, meer land */
 .bd-veld__feiten { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-5); }
@@ -88,7 +79,6 @@
 .bz-leeg-ic, .bz-leeg .bz-leeg-beeld > svg { width: var(--ds-s-6); height: var(--ds-s-6); max-width: var(--ds-s-6); max-height: var(--ds-s-6); flex: none; }
 .bz-leeg .ds-z-knop { align-self: center; }
 .bz-filters, .bz-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-3); margin: var(--ds-s-3) 0; }
-.bz-sel { display: inline-flex; flex-direction: column; gap: var(--ds-s-1); color: var(--ds-tx-zacht); font-family: var(--ds-font-tekst); }
 .bz-lijst { margin: var(--ds-s-2) 0; padding-left: var(--ds-s-5); color: var(--ds-tx); }
 .bz-chk { display: inline-flex; align-items: center; padding-right: var(--ds-s-2); }
 .bd-zeker { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
@@ -135,9 +125,6 @@
 /* de tussenkoppen van Land en bedrijf in de DS3-kopletter, niet in de lichte standaardletter (#1246) */
 #pause-menu [data-panel="boerderij"] .m-h3 { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); margin: var(--ds-s-5) 0 var(--ds-s-2); color: var(--ds-zeef-tx); }
 /* #1243: de onderdelen van de boerderij als segmentbalk onder de tabrij van Land en bedrijf, en een lage sfeerband met de naam: de hoofdactie staat hoger */
-#pause-menu .bd-seg-rij { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-4); margin: var(--ds-s-2) 0 var(--ds-s-3); }
-#pause-menu .bd-seg { gap: var(--ds-s-1); }
-#pause-menu .bd-seg-tab small { margin-left: var(--ds-s-1); font-family: var(--ds-font-zeef-tekst); }
 #pause-menu .bd-pane .lb-sfeer { min-height: var(--ds-s-8); display: flex; flex-direction: column; justify-content: center; gap: var(--ds-s-1); padding: var(--ds-s-2) var(--ds-s-4); box-sizing: border-box; }
 /* #1243 (hertest 24-11): in de lage band lagen de kleine regel (naam van de boerderij, top 9 px) en de sfeernaam (40 px rond het midden)
    over elkaar. Hier staan ze in de stroom onder elkaar: eerst de naam, dan de sfeernaam, iets kleiner. */
@@ -196,8 +183,14 @@
 #pause-menu .tb-row .bd-naam { flex: none; }
 #pause-menu .tb-row .bd-feiten { flex-direction: column; }
 #pause-menu .tb-row button { min-height: var(--ds-doel-aanraken); }
-#pause-menu .tb-row button.tb-main { background: var(--ds-c-ink-geel); color: var(--ds-c-ink-inkt); }
+#pause-menu .tb-row .bd-acties { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
 @media (max-width: 900px) { .tb-split { grid-template-columns: minmax(0, 1fr); } .tb-detail { position: static; border-left: 0; padding-left: 0; } }
 
 .bd-stap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-2); }
 .bd-veldlijst > .tb-split { margin-top: 0; }
+#pause-menu .tb-row .bd-feiten > span { display: flex; align-items: center; gap: var(--ds-s-2); }
+#pause-menu .bd-sign { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; }
+#pause-menu .tb-detail > .tb-row.bz-kaart { align-items: stretch; box-shadow: none; transform: none; }
+/* the detail has no card padding, so the card head must not pull itself outwards (it was cut off at the top) */
+#pause-menu .tb-detail > .tb-row.bz-kaart > .ds-z-kaart__kop { margin: 0; flex: none; }
+#pause-menu .tb-tile > svg.bz-kaart-ic { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
