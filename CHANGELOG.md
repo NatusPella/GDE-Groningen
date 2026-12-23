@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Voorbijgangers steken bij regen ook echt een paraplu op (#1756). Samen spelen: lokaal bij iedereen.
 - Schoenen hebben geen gaten meer in neus en hiel, en lichte gympen hebben een grijze zoolrand die je van opzij ziet (#1611). Samen spelen: lokaal bij iedereen.
 - De gedownloade en de webversie bevatten geen ontwikkelpagina's meer (#1614). Samen spelen: lokaal bij iedereen.
 - Veiligheid: de inline scripts van het spel zijn vastgelegd met een controlegetal, als voorbereiding op een streng inhoudsbeleid; een mislukte start wordt nog steeds gemeld (#1602). Samen spelen: lokaal bij iedereen.

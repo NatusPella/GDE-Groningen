@@ -1497,7 +1497,7 @@ export function releasePersonGeometry(mesh) {
 
 // Paraplu en hondenlijn op de modulaire mens (#1756): de arm komt met IK op de plek, de paraplu staat in de assen van de mens.
 // Wie bij regen verschijnt krijgt met dezelfde kans als het eigen model een paraplu; een look mag er zelf een opgeven.
-function modularUmbrella(mesh, shirt, opts) {
+export function modularUmbrella(mesh, shirt, opts) {
   if (opts.character || opts.speler || shirt === COP_BLUE || shirt === COP_CAR_BLUE) return;
   const seed = mesh.userData.lookSeed || 0, r = (k) => hash2(seed * 1.37 + k * 17.13, seed * 0.71 + k * 5.71);
   const own = opts.look ? opts.look.umbrella : undefined;
