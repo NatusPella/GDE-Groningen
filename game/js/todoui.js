@@ -414,7 +414,7 @@ function nextHtml(cur) {
   return `<section class="td-next" aria-label="Volgende stap"><div class="td-next-top"><span class="m-eb">Waar je nu bent · ${esc(partName(cur.part))}</span>${chip('selectie', 'kan', 'Nu', true)}</div>` +
     // #999 (24-11): de zin over de missie staat alleen hier als het detail rechts een ander item toont; anders stond hij twee keer in beeld
     `<b class="td-next-t">${esc(cur.title)}</b>${cur.lead && (!it || ui.sel !== it.key) ? `<p class="td-next-lead">${esc(cur.lead)}</p>` : ''}` +
-    `<div class="td-next-prog"><span class="m-bar on"><i data-bar="next-${cur.part}" data-w="${pct}"></i></span><span class="mut">${done} van ${list.length} in dit hoofdstuk</span></div>` +
+    `<div class="td-next-prog">${dots(Math.floor(pct / 10), 10, { label: 'Hoofdstuk' })}<span class="mut">${done} van ${list.length} in dit hoofdstuk</span></div>` +
     (it ? `<div class="m-acts td-next-acts ds-zeef"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-goal="${esc(it.key)}">${svg(ICON.flag)}${goal ? 'Terug naar het verhaal' : 'Zet als doel'}</button></div>` : '') + '</section>';
 }
 
@@ -460,6 +460,7 @@ function storyHtml() {
     if (first >= 0 && !ui.more.has(part) && !af) {
       const m = list.findIndex((s, k) => k >= first && s.kind === 'mission' && !s.current);
       if (m >= 0) cut = m;
+      cut = Math.min(cut, first + 3); // only the next few steps; "Nog n stappen" opens the rest
     }
     const rest = list.length - 1 - cut;
     const body = list.slice(0, cut + 1).map((s) => {
