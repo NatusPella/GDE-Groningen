@@ -431,8 +431,8 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .cs-leeg-tekst { margin: 0; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
 .cs-leeg-hulp[hidden] { display: none; }
 /* Samen zonder sessie (ADR 0096): grote tegels, daaronder de kleine knoppen en de uitleg achter een knop */
-.cs-start { display: flex; flex-direction: column; gap: var(--ds-s-4); width: 100%; max-width: 980px; margin: var(--ds-s-4) auto; }
-.cs-tegels { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--ds-s-3); }
+.cs-start { display: flex; flex-direction: column; gap: var(--ds-s-4); width: 100%; max-width: 1400px; margin: var(--ds-s-4) auto; }
+.cs-tegels { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--ds-s-4); }
 .cs-tegels .cs-tegel { min-height: var(--ds-tegel-h); }
 .cs-start-voet { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ds-s-3); }
 .cs-leeg-hulp { align-self: stretch; margin-top: var(--ds-s-4); padding-top: var(--ds-s-4); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); text-align: left; }
