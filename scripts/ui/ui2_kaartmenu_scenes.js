@@ -37,6 +37,18 @@ await probeer('dichtbij', async () => { PM.openPauseMenu('map'); await sleep(200
 await probeer('moeilijkheid', async () => { const M = await imp('difficultyui'); M.openDifficultyCard({ overMenu: true }); await shot('moeilijkheid', 2000); tap('Escape', 'Escape'); weg(); });
 await probeer('woning', async () => { const M = await imp('startwoningui'); M.openStartwoningKaart({ overMenu: true }); await shot('woning', 2000); tap('Escape', 'Escape'); weg(); });
 await probeer('toestemming', async () => { const M = await imp('onlineconsentui'); M.openOnlineStart({ naam: 'Proefspeler', terug: true }); await shot('toestemming', 2000); tap('Escape', 'Escape'); weg(); });
+// X op een nagebootste controller (standaardindeling, knop 2): zet en haalt de speld in het midden van de kaart, door de echte gamepadlaag
+await probeer('xspeld', async () => {
+  const G = await imp('goal'); const knoppen = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+  const pad = { index: 0, id: 'proefpad', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: knoppen, timestamp: 0 };
+  const eigen = navigator.getGamepads; navigator.getGamepads = () => [pad]; window.dispatchEvent(new Event('gamepadconnected'));
+  const druk = async (i) => { knoppen[i] = { pressed: true, value: 1 }; pad.timestamp++; await sleep(600); knoppen[i] = { pressed: false, value: 0 }; pad.timestamp++; await sleep(900); };
+  PM.openPauseMenu('map'); await sleep(2000); G.clearUserWaypoint && G.clearUserWaypoint();
+  const voor = !!G.getUserWaypoint(); await druk(2); const na = !!G.getUserWaypoint(); await shot('xspeld', 800); await druk(2); const weer = !!G.getUserWaypoint();
+  console.log('[scene] error-check xspeld: voor ' + voor + ', na X ' + na + ', na nog eens X ' + weer); done.push('xspeld ' + voor + ' ' + na + ' ' + weer);
+  navigator.getGamepads = eigen; PM.closePauseMenu();
+});
+await probeer('sessies', async () => { const M = await imp('serverbrowserui'); M.openServerbrowser({ naam: 'Proefspeler' }); await shot('sessies', 1500); tap('Escape', 'Escape'); });
 await probeer('laden', async () => { const L = await imp('loadscreen'); L.startLoadScreen(w, { kind: 'travel', name: 'Uithuizen' }); await shot('laden', 1200); });
 clearInterval(skipper);
 return done;
