@@ -809,7 +809,7 @@ function updateSearch(dt, world, state, escalated) {
 
 // --- roadblocks (3+ stars) -------------------------------------------------
 
-function tryRoadblock(world, state) {
+export function tryRoadblock(world, state) { // geexporteerd voor scripts/wegversperring_test.mjs
   const pol = world.police;
   const p = hoofdspeler(world);
   const pv = p.inVehicle;
