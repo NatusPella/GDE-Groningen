@@ -518,7 +518,8 @@ let actueelSluit = null;
 const SPLITS = { velden: '.bd-veldrij', percelen: '.bd-pcrij', erf: '.bd-erfrij', machines: '.bd-pc', gewas: '.bd-gewas' };
 function verdeel(el) {
   if (!SPLITS[gekozen]) return;
-  splitTiles(el.querySelector && el.querySelector('.bd-pane'), {
+  const pane = el.querySelector && el.querySelector('.bd-pane');
+  splitTiles(pane, {
     rows: SPLITS[gekozen], key: 'bd-' + gekozen, sign: ICOON[gekozen] || 'oogst',
     sub: (row) => {
       if (row.querySelector('[data-mc="verkoop"], [data-pc="verkoop"]')) return 'van jou';
@@ -527,6 +528,20 @@ function verdeel(el) {
       return prijs ? prijs[0] : '';
     },
   });
+  if (gekozen !== 'velden') foldIntro(pane);
+}
+// Pictures first (ADR 0096): the page title, rank and explanation move below the tiles, behind one detail.
+function foldIntro(pane) {
+  const first = pane && pane.querySelector && pane.querySelector('.tb-split');
+  if (!first) return;
+  const intro = [...first.parentElement.children];
+  const before = intro.slice(0, intro.indexOf(first)).filter((n) => !n.matches('h3, h4, .ds-z-tussenkop, .bd-live'));
+  if (!before.length) return;
+  const fold = document.createElement('details');
+  fold.className = 'bz-uitklap bd-intro';
+  fold.innerHTML = '<summary class="ds-z-link">Over dit onderdeel</summary>';
+  fold.append(...before);
+  first.parentElement.append(fold);
 }
 
 export function renderBoerderijPanel(el, world, sluit = null) {
@@ -551,7 +566,7 @@ export function renderBoerderijPanel(el, world, sluit = null) {
   const herstelScroll = bewaarScroll(oudPane, getekendOnderdeel === gekozen);
   getekendOnderdeel = gekozen;
   el.innerHTML = kader + `<div class="bd-seg-rij"><nav class="ds-z-segment ds-z-segment--klein" role="radiogroup" aria-label="Boerderij">${tabs}</nav></div>` +
-    (['velden', 'team', 'machines', 'erf', 'kas'].includes(gekozen) ? '' : dagKaart()) +
+    (['velden', 'percelen', 'team', 'machines', 'erf', 'kas'].includes(gekozen) ? '' : dagKaart()) +
     `<div class="m-main bd-main"><aside class="m-pane pa-pane bd-pane" aria-live="polite">${detail(b, geld)}</aside></div>`;
   fillBars(el, bars);
   verdeel(el);
