@@ -467,7 +467,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | countryfield.js | 562 | Endless Groningen countryside past the edge of the real map data: one deterministic field layout (parcels, ditches, polder roads, feathered blend into the ma... |
 | countryglow.js | 70 | Night light in the Ommelanden without lights: additive decals of a soft radial glow (pools on the ground under village lamps and on farmyards, headlight beam... |
 | countrylife.js | 783 | Life in the Ommelanden: a few slow road users on the polder roads (a tractor, a cyclist, the odd car), boats puttering along the maaren, and birds: lapwing a... |
-| countrymap.js | 379 | - |
+| countrymap.js | 383 | - |
 | countrymodels.js | 776 | Flat-shaded, vertex-coloured geometry for the Ommelanden: vegetation, farmsteads and their yard machinery, village houses and church, turbines, mills, pylons... |
 | countryplan.js | 607 | - |
 | countryrails.js | 64 | #1092: de leuningen van de polderbruggen over een maar zijn weg: de maaren waren een verzonnen slotenrooster, geen kaartdata, en er staat dus geen brug meer. |
@@ -1006,7 +1006,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | jnvraag.js | 34 | Eén J/N-druk beantwoordt hoogstens één vraag (audit 13-12, bevinding 5). |
 | jobregels.js | 22 | Regelwidgets voor bijbanen (#989): een klus geeft in `view(c)` een lijst `regels` ({ id, type, opt, inv }) en de HUD tekent ze met de regelwidget (hud_panel.... |
 | junctions.js | 448 | Junction analysis shared by the traffic lights, road markings, traffic signs and the traffic AI, so what the player sees painted on the road is what the AI a... |
-| kaartactie.js | 153 | De actiebalk bij een klik op de kaart (#445). |
+| kaartactie.js | 154 | De actiebalk bij een klik op de kaart (#445). |
 | kaartactieui.js | 172 | De opmaak van de actiebalk, de reiskeuze en de uitleg op de kaart (#445, #602). |
 | kaartjescontrole.js | 162 | Kaartjesknipper (#437): treinloopbaan niveau 3. |
 | kaartkader.js | 29 | Het kader van de grote kaart (#901). |
@@ -1248,7 +1248,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
 | mapstyle.js | 253 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
 | maptiers.js | 110 | De vijf vaste zoomniveaus van de kaart (playtest 19-12, docs/KAART-ONTWERP.md): provincie, regio, stad, wijk, straat. |
-| mapview.js | 4138 | - |
+| mapview.js | 4140 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 95 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
@@ -1883,7 +1883,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | semitrailer.js | 101 | Vrachtwagen met oplegger: pure logica (geen THREE, geen DOM). |
 | serverbrowser.js | 155 | Samen spelen: de Serverbrowser (docs/COOP-LOBBY-FLOW.md). |
 | serverbrowserbron.js | 57 | De bron van de Serverbrowser: luistert op de openbare lijst-onderwerpen (dezelfde brokers als de lobby, alleen LEZEN, constitution 4) en geeft elke REFRESH_M... |
-| serverbrowserui.js | 127 | Samen spelen: het scherm Serverbrowser (docs/COOP-LOBBY-FLOW.md, regels in serverbrowser.js). |
+| serverbrowserui.js | 130 | Samen spelen: het scherm Serverbrowser (docs/COOP-LOBBY-FLOW.md, regels in serverbrowser.js). |
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
 | sessionboard.js | 89 | Samen spelen (#1565, #1638, #1690): the session board per activity. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |
