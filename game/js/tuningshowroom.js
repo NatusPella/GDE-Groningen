@@ -234,6 +234,8 @@ export function createShowroom(canvas, { active = () => true, pixelRatio = () =>
   return {
     show, effect, setEnv: applyEnv, setView, view: () => viewId,
     nextView: (dir = 1) => { setView(nextView(viewId, dir)); return viewId; },
+    // twee ronde draaiknoppen: een stap om het voertuig, zonder de stand te wisselen
+    turn(da) { goal.az += da; idle = 0; },
     setOffset(px) { offsetX = px; },
     wake: kick, clear() { if (S.renderer) { clearMeshes(); stop(); } },
     isSplit: () => !!split,

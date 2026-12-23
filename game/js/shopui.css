@@ -70,7 +70,6 @@
 /* het voorbeeld en de gekozen regel */
 #shop-menu .sm-stage { display: none; position: relative; flex: 1 1 0; min-height: clamp(120px, 17vh, 190px); max-height: 300px; background-color: var(--ds-c-papier-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
 #shop-menu .sm-stage.on { display: block; }
-#shop-menu.sm-duo .sm-stage { min-height: 0; max-height: none; flex: none; aspect-ratio: 5 / 3; height: auto; }
 #shop-menu .sm-stage.tall { min-height: clamp(180px, 30vh, 400px); max-height: 520px; } /* 30vh: op 720p past de bon van de winkel er nog onder */
 #shop-menu .sm-preview, #shop-menu .sm-scratch { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; opacity: 0; transition: opacity 0.25s; }
 #shop-menu .sm-preview.on { opacity: 1; }
@@ -137,7 +136,6 @@
 #shop-menu.gm .m-tablist :is(.sm-tab, .sm-groep)[aria-selected="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-bord); }
 #shop-menu .sm-tab small { display: none; }
 #shop-menu .sm-filter { display: flex; align-items: center; gap: var(--ds-s-2); margin-left: auto; font-size: var(--ds-t-hulp); }
-#shop-menu .sm-fil-label { margin-right: var(--ds-s-2); color: var(--ds-c-inkt-zacht); }
 #shop-menu .sm-fil { font: inherit; font-weight: var(--ds-gewicht-vet); color: var(--ds-zeef-tx); background: transparent; border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); padding: var(--ds-s-1) var(--ds-s-4); cursor: pointer; }
 #shop-menu .sm-fil[aria-pressed="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-klein); }
 #shop-menu .sm-list .m-li { gap: var(--ds-s-4); }
@@ -204,11 +202,6 @@
   #shop-menu.sm-kleding .sm-bon { grid-row: 1; border: 0; padding: 0; margin: 0; }
   #shop-menu.sm-kleding .sm-bon .ds-z-bon__totaal { border: 0; padding: 0; margin: 0; font-size: var(--ds-t-label); }
   #shop-menu.sm-kleding .sm-buyrow { grid-row: 2 / span 2; position: static; margin: 0; padding: 0; }
-  /* de winkel toont het stuk naast het personage (#1237) en dat beeld is breed: rechtsboven, met de bon eronder */
-  #shop-menu.sm-kleding.sm-duo .sm-main { grid-template-columns: 188px minmax(0, 1fr) minmax(0, 660px); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "balk groep stage" "balk filter stage" "balk list stage" "balk list detail" "balk list status" "balk list undo"; column-gap: var(--ds-s-4); }
-  #shop-menu.sm-kleding.sm-duo .sm-stage { grid-area: stage; align-self: start; width: 100%; }
-  #shop-menu.sm-kleding.sm-duo .sm-detail { grid-template-columns: minmax(0, 1fr); }
-  #shop-menu.sm-kleding.sm-duo .sm-detail > :is(.sm-bon, .sm-buyrow, .sm-risico) { grid-column: 1; grid-row: auto; }
 }
 
 @media (max-width: 1100px), (pointer: coarse) {
@@ -230,3 +223,28 @@
   #shop-menu .sm-tabs { flex-wrap: wrap; flex-basis: 100%; }
   #shop-menu .sm-filter { flex-wrap: wrap; margin-left: 0; }
 }
+
+/* keuring 23-12: dezelfde leesmaten als #pause-menu (het blad staat op 1920 breed en zoomt mee; zie pausemenu.css) */
+#shop-menu { --ds-t-body: 24px; --ds-t-label: 22px; --ds-t-hulp: 21px; --ds-t-kop: 48px; --ds-tegel-teken: 72px; --ds-lijn-zeef: 3px; }
+/* de zin onder de winkelnaam staat niet in beeld, alleen voor de schermlezer */
+#shop-menu .sm-tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* een plaatje dat er nog niet is: een leeg papieren vak, nooit een zwart noodteken */
+#shop-menu .sm-ico.sm-wacht { background: var(--ds-c-papier-2); border-radius: var(--ds-r); }
+#shop-menu.sm-grid .sm-ico.sm-wacht { border: var(--ds-lijn) solid var(--ds-c-sel-vlak); }
+/* soorten: teken en hooguit twee woorden */
+#shop-menu .sm-tab .sm-plek { width: var(--ds-s-6); height: var(--ds-s-6); margin-right: 0; }
+#shop-menu .sm-tl { white-space: nowrap; }
+
+/* kleding: kast, pashokje en winkel hebben dezelfde indeling: de pop groot links met twee ronde draaiknoppen eronder (keuring 23-12) */
+#shop-menu .sm-draai { display: none; }
+#shop-menu.sm-kleding .sm-stage.on .sm-draai { display: flex; position: absolute; left: 0; right: 0; bottom: var(--ds-s-3); justify-content: center; gap: var(--ds-s-5); pointer-events: none; }
+#shop-menu .sm-draai-b { pointer-events: auto; display: grid; place-items: center; width: var(--ds-s-8); height: var(--ds-s-8); padding: 0; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-zeef-bg); color: var(--ds-c-ink-inkt); cursor: pointer; }
+#shop-menu .sm-draai-b:hover, #shop-menu .sm-draai-b:focus-visible { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-klein); }
+#shop-menu.sm-kleding .sm-note { display: none; }
+#shop-menu.sm-kleding .sm-plek { width: 32px; height: 32px; }
+/* een set of outfit als tegel: ca. 150 x 210 met het figuur op driekwart van de hoogte */
+#shop-menu.sm-grid .sm-list .sm-item.sm-fig { min-height: 210px; }
+#shop-menu.sm-grid .sm-item.sm-fig .sm-ico { height: 158px; }
+#shop-menu.sm-grid.sm-weinig .sm-list .sm-item.sm-fig { min-height: 210px; }
+#shop-menu.sm-grid.sm-weinig .sm-item.sm-fig .sm-ico { height: 158px; }
+#shop-menu.sm-kleding.sm-grid .sm-list, #shop-menu.sm-kleding.sm-grid.sm-weinig .sm-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
