@@ -473,6 +473,16 @@ function injectStyles() {
     .mapview-card { position: absolute; right: 5.5rem; bottom: var(--ds-s-3); grid-template-columns: minmax(0, 1fr); width: 20rem; max-height: calc(100% - 6rem); overflow-y: auto; align-content: start; }
     .mapview-card .mv-ico { width: 100%; height: 6rem; }
     .mapview-card .mv-ico img { width: 4rem; height: 4rem; }
+    .mapview-card b { font-size: var(--ds-t-kaart-getal); text-shadow: var(--ds-misdruk); }
+    .mapview-card small { font-size: max(16px, var(--menu-min, 16px)); }
+    .mapview-card .mv-actie { color: var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); justify-content: center; }
+    .mapview-card .mv-actie:first-child { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); }
+    .mapview-card .mv-actie svg, .mapview-card .mv-actie[data-card="haalweg"] svg { color: inherit; }
+    .mapview-card .mv-actie:hover, .mapview-card .mv-actie.open { background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-klein); }
+    .mapview-card .mv-actie:first-child:hover { background: var(--ds-c-geel-hover); }
+    .mapview-card .mv-actie:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
+    .mapview-card .mv-actie .mv-al { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+    .mapview-card .mv-actie small { display: none; }
     /* De kaart staat in een vak binnen de menuschil (deel A): alles hangt aan de randen van dat vak, niet van het venster. De canvaslegenda
        (gebiedenkaart.js) staat linksonder tot 88 px boven de rand, de schaalbalk vanaf x 224: de route staat er rechts van. */
     #pause-menu .mapview-overlay.embedded.embedded.embedded { container: kaartvak / size; }
