@@ -463,29 +463,31 @@ function injectStyles() {
     /* UI versie 2 (ADR 0096): lagen als tegels links, plekkaart rechts met groot teken en één gele knop */
     .mv-tegels, .mv-dichtbij { position: absolute; z-index: 2; pointer-events: auto; display: grid; gap: var(--ds-s-1); padding: var(--ds-s-1); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
     .mv-tegels { left: var(--ds-s-3); top: var(--ds-s-3); grid-template-columns: 1fr; }
-    .mv-dichtbij { right: 9rem; top: 7.5rem; grid-template-columns: repeat(3, 1fr); z-index: 4; padding: var(--ds-s-2); gap: var(--ds-s-2); }
+    .mv-dichtbij { right: 5.5rem; bottom: var(--ds-s-3); grid-template-columns: repeat(3, 1fr); z-index: 4; padding: var(--ds-s-2); gap: var(--ds-s-2); }
     .mv-dichtbij[hidden] { display: none; }
     .mv-tegel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 4.5rem; min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1); background: var(--ds-c-sel-vlak); color: var(--ds-c-ink-inkt); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(13px, var(--menu-min, 13px)); line-height: 1; }
     .mv-tegel svg { width: 1.6rem; height: 1.6rem; }
     .mv-tegel[aria-pressed="false"] { background: var(--ds-c-papier-2); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); color: var(--ds-c-inkt-zacht); }
     .mv-tegel:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-    .mapview-zoom { left: auto; right: var(--ds-s-3); top: 7.5rem; bottom: auto; }
-    @media (min-width: 701px) { .mapview-header .mv-hl { padding-left: 5rem; } }
-    .mapview-card { position: absolute; right: 4.5rem; top: 7.5rem; grid-template-columns: minmax(0, 1fr); width: 20rem; max-height: calc(100% - 9rem); overflow-y: auto; align-content: start; }
+    .mapview-zoom { left: auto; right: var(--ds-s-3); top: auto; bottom: var(--ds-s-3); }
+    .mapview-card { position: absolute; right: 5.5rem; bottom: var(--ds-s-3); grid-template-columns: minmax(0, 1fr); width: 20rem; max-height: calc(100% - 6rem); overflow-y: auto; align-content: start; }
     .mapview-card .mv-ico { width: 100%; height: 6rem; }
     .mapview-card .mv-ico img { width: 4rem; height: 4rem; }
-    /* het pauzemenu verbergt het teken op de ingebedde plekkaart; op een scherm met ruimte hoort het er juist bij */
-    @media (min-width: 701px) and (min-height: 600px) { #pause-menu .mapview-overlay.embedded .mapview-card > span.mv-ico { display: grid; flex: 0 0 auto; } }
-    .mapview-card b { font-size: var(--ds-t-kaart-getal); text-shadow: var(--ds-misdruk); }
-    .mapview-card small { font-size: max(16px, var(--menu-min, 16px)); }
-    .mapview-card .mv-actie { color: var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); justify-content: center; }
-    .mapview-card .mv-actie:first-child { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); }
-    .mapview-card .mv-actie svg, .mapview-card .mv-actie[data-card="haalweg"] svg { color: inherit; }
-    .mapview-card .mv-actie:hover, .mapview-card .mv-actie.open { background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-klein); }
-    .mapview-card .mv-actie:first-child:hover { background: var(--ds-c-geel-hover); }
-    .mapview-card .mv-actie:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-    .mapview-card .mv-actie .mv-al { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mapview-card .mv-actie small { display: none; }
+    /* De kaart staat in een vak binnen de menuschil (deel A): alles hangt aan de randen van dat vak, niet van het venster. De canvaslegenda
+       (gebiedenkaart.js) staat linksonder tot 88 px boven de rand, de schaalbalk vanaf x 224: de route staat er rechts van. */
+    #pause-menu .mapview-overlay.embedded.embedded.embedded { container: kaartvak / size; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hl { left: 7.5rem; top: var(--ds-s-3); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hl .mapview-title { display: none; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hr { top: var(--ds-s-3); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-legend { top: 6rem; max-height: calc(100% - 7rem); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-zoom { right: var(--ds-s-3); bottom: var(--ds-s-3); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card { right: 5.5rem; bottom: var(--ds-s-3); max-height: calc(100% - 6rem); width: 22rem; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card { gap: var(--ds-s-2); padding: var(--ds-s-4); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card > span.mv-ico { display: grid; flex: 0 0 auto; height: 4.5rem; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card .mv-actie small { display: none; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-goal { left: 27rem; bottom: 5rem; max-width: calc(100% - 55rem); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-osm { left: var(--ds-s-3); bottom: var(--ds-s-3); z-index: var(--ds-laag-drijver); }
+    @container kaartvak (max-height: 700px) { #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card > span.mv-ico { display: none; } #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-tegels { grid-template-columns: 1fr 1fr; } #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hl { left: 13rem; } }
     @media (max-width: 700px) { .mv-tegels { display: none; } .mapview-card { left: var(--ds-s-2); right: var(--ds-s-2); width: auto; top: auto; bottom: var(--ds-s-2); max-height: 60%; } .mapview-card .mv-ico { display: none; } .mapview-legend { display: none; } .mapview-title { display: none; } }
   `);
   document.head.appendChild(style);
