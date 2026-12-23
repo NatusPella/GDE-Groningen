@@ -535,7 +535,7 @@ function setLayer(key, on) {
 let discovery = null; // { ind, seen, byId, unseen, canvas, edge, ctx, w, h, minx, miny, res, reveal, base, owners, streekRand, centers, levels }
 const discoveryHiddenCache = new Map();
 const DISCOVERY_CACHE_MAX = 5000; // zonder grens groeit de cache met elke rondgetoonde plek
-const MIST_RGB = [0x1b, 0x24, 0x20]; // de kleur van de mist; de dekking staat per cel in het masker
+const MIST_RGB = [0xf5, 0xf0, 0xe6]; // de kleur van de mist: papier (keuring 23-12, was bijna zwart); de dekking staat per cel in het masker
 
 function discoveryBounds(world) {
   const o = getOverzicht();
@@ -721,7 +721,7 @@ function drawDiscovery(c, now) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   // #990 (besluit eigenaar 11-12): eerst de waas (onscherp en zonder kleur), dan een lichtere mistkleur erover
   const waas = drawWaas(c, d, x, y, w, h);
-  c.globalAlpha = waas ? FOG_TINT : 1; // playtest 19-12: onbekend is echt donker (FOG_TINT), niet een lichte waas
+  c.globalAlpha = waas ? FOG_TINT : 1; // playtest 19-12: onbekend is papier (FOG_TINT, keuring 23-12), met de waas eronder
   c.drawImage(d.edge, x, y, w, h);
   c.globalAlpha = 1;
   const levend = [];

@@ -216,9 +216,9 @@ export function seedLegacy(src = {}, box = FOG_BOX, res = FOG_RES) {
 // rand komt van de blur van het kaartmasker. Alle getallen 0 tot 255. grid: { w, h, minx, miny, res }; streekLevel(i): het niveau
 // zonder ontdekking (bijv. applyStreekMist); out: Uint8Array van w * h.
 export const FOG_LEVEL = Object.freeze({ gezien: 0, overzien: 150, onbekend: 228 });
-// De dekking van de mistkleur boven de kleurloze, onscherpe waas (mapview.js drawDiscovery): hoog, zodat onbekend gebied een rustig,
-// donker vlak is zonder grenzen of details.
-export const FOG_TINT = 0.86;
+// De dekking van de mistkleur boven de kleurloze, onscherpe waas (mapview.js drawDiscovery). Keuring 23-12 (draait het besluit van 19-12
+// "onbekend is echt donker" terug): onbekend gebied is papier met een licht raster, geen zwart vlak; water en hoofdwegen blijven als vorm zichtbaar.
+export const FOG_TINT = 0.35;
 // Staat de mist aan? De instelling "Hele kaart tonen" (heleKaart) zet hem uit; een oude instelling showFog: false ook.
 export const fogShown = (settings) => !!settings && settings.showFog !== false && !settings.heleKaart;
 export function fogLevels(m, grid, streekLevel, out = new Uint8Array(grid.w * grid.h)) {

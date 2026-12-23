@@ -138,7 +138,7 @@ function rasterPatroon(ctx) {
     rasterTegel = document.createElement('canvas');
     rasterTegel.width = rasterTegel.height = 6;
     const t = rasterTegel.getContext('2d');
-    t.fillStyle = hexA(dsKleur('ink-inkt'), 0.95);
+    t.fillStyle = hexA(dsKleur('ink-inkt'), 0.35);
     t.beginPath(); t.arc(3, 3, 1.45, 0, Math.PI * 2); t.fill();
   }
   const p = ctx.createPattern(rasterTegel, 'repeat');
