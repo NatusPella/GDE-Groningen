@@ -198,3 +198,9 @@ html.reduce-motion .dk-rij { transition: none; }
 .dk-knoppen .sk-keuze:focus, .dk-knoppen .sk-keuze:focus-visible, .sw-knoppen .sk-keuze:focus, .sw-knoppen .sk-keuze:focus-visible { background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); outline-color: var(--ds-c-ink-bord); }
 @media (max-width: 900px) { .sw-knoppen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .sw-knoppen { grid-template-columns: 1fr; } }
+
+/* the words of the three meters, once, under the cards; while the question is open the HUD stays out of the picture */
+.dk-legenda { display: flex; justify-content: center; gap: var(--ds-s-5); margin: var(--ds-s-3) 0 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
+.dk-legenda__rij { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
+.dk-legenda svg { width: var(--ds-s-5); height: var(--ds-s-5); }
+body.dk-open #hud { visibility: hidden; }

@@ -1457,7 +1457,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-tabn { position: absolute; left: var(--ds-s-2); top: var(--ds-s-1); display: flex; align-items: center; font-size: var(--ds-t-hulp); }
 #pause-menu .pm-tabn:empty { display: none; }
 #pause-menu .pm-tabn .n-ic { width: 1em; height: 1em; }
-#pause-menu .ds-z-toptab[data-new]::after, #pause-menu .ra[data-new] .ra-t::after { content: ''; position: absolute; right: var(--ds-s-4); top: var(--ds-s-2); width: var(--ds-punt-klein); height: var(--ds-punt-klein); border-radius: var(--ds-r-pil); background: var(--ds-c-rood); }
+#pause-menu .ds-z-toptab[data-new]::after, #pause-menu .ra[data-new] .ra-t::after { content: ''; position: absolute; right: var(--ds-s-2); top: var(--ds-s-1); width: var(--ds-punt-klein); height: var(--ds-punt-klein); border-radius: var(--ds-r-pil); background: var(--ds-c-rood); }
 #pause-menu .pm-zij { position: absolute; left: 60px; top: 177px; bottom: 112px; z-index: var(--ds-laag-inhoud); overflow-y: auto; scrollbar-width: thin; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r) 0 0 var(--ds-r); }
 #pause-menu .pm-game [hidden], #pause-menu .pm-zij .ra[hidden], #pause-menu.pm-zonder-zij .pm-zij { display: none; }
 #pause-menu .pm-zij .ra .n { position: absolute; left: var(--ds-s-2); top: var(--ds-s-1); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); }

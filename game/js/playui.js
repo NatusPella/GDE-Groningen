@@ -3,7 +3,7 @@
 // careers (loopbaan.js), the farm and football; a hidden world (featurereveal.js, the story gate) stays hidden. A tile opens the section that
 // already existed: ctx = { world, open(sectionId, subId), close() }. Look: play.css.
 // Samen spelen: everything is read per player (own career profile, own farm, own football); a guest sees and chooses only for itself.
-import { tile, dots } from './dsvisual.js';
+import { tile, dots, grid } from './dsvisual.js';
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import * as L from './loopbaan.js';
@@ -61,16 +61,18 @@ const spelenModel = () => ({ entries: spelenEntries(), story: spelenStory(), gam
 const byWeight = (a, b) => b.xp - a.xp;
 
 const knownTile = (e) => tile({ icon: e.sign, label: e.name, cls: 'sp-tile', extra: e.level ? dots(e.level, L.MAX_NIVEAU, { label: e.name }) : e.note ? `<small>${esc(e.note)}</small>` : '', attrs: `data-sp="play" data-sp-id="${esc(e.id)}"` });
-const hiddenTile = (e) => `<button type="button" class="ds-z-tegel ds-z-tegel--dicht sp-tile" data-sp="play" data-sp-id="${esc(e.id)}" aria-label="Onbekend, ga kijken: ${esc(e.where || 'onderweg')}">${icoon('vraag')}<span class="ds-z-tegel__naam">Onbekend</span><small>${esc(e.where)}</small></button>`;
+// An unknown game: the place is the word (with a question mark), no 'Onbekend' text; it opens like a known one
+const hiddenTile = (e) => `<button type="button" class="ds-z-tegel ds-z-tegel--dicht sp-tile sp-tile--dicht" data-sp="play" data-sp-id="${esc(e.id)}" aria-label="Nog niet ontdekt, ga kijken: ${esc(e.where || 'onderweg')}">${icoon('vraag')}<span class="ds-z-tegel__naam">${esc(e.where || 'Onderweg')}?</span></button>`;
+const STORY_PICTURE = 'img/laad/vismarkt.jpg';
 
 function storyBand(s) {
   if (!s) return '';
-  return `<section class="ds-z-foto sp-story" aria-label="Verhaal"><div class="ds-z-foto__band"><span class="sp-act">${icoon('verhaal')}Akte ${dots(s.act, Math.min(12, s.acts), { next: 1, label: 'Akte' })}</span><h2 class="sp-story__title">${esc(s.title)}</h2><span class="sp-story__acts">` +
-    (s.route ? '<button type="button" class="ds-z-knop" data-sp="route">Volg de route</button>' : '') +
+  return `<section class="ds-z-foto sp-story" aria-label="Verhaal" style="background-image:url('${STORY_PICTURE}')"><div class="ds-z-foto__band"><span class="sp-act">${icoon('verhaal')}Akte ${dots(s.act, Math.min(12, s.acts), { next: 1, label: 'Akte' })}</span><h2 class="sp-story__title">${esc(s.title)}</h2><span class="sp-story__acts">` +
+    (s.route ? `<button type="button" class="ds-z-knop" data-sp="route">${icoon('route')}Volg de route</button>` : '') +
     `<button type="button" class="ds-z-knop${s.route ? ' ds-z-knop--secundair' : ''}" data-sp="story">${icoon('verhaal')}Missies</button></span></div></section>`;
 }
 
-const block = (sign, title, tiles) => (tiles.length ? `<h3 class="ds-z-tussenkop">${icoon(sign)}${esc(title)}</h3><div class="sp-grid">${tiles.join('')}</div>` : '');
+const block = (sign, title, tiles) => (tiles.length ? `<h3 class="ds-z-tussenkop">${icoon(sign)}${esc(title)}</h3>${grid(tiles, 4, 'sp-grid')}` : '');
 // A new game has no careers yet: what you can already do, so the sheet is never empty (no names of what the story still hides)
 const FIRST_THINGS = [['todo', 'vlag', 'Activiteiten'], ['map', 'kaart', 'Rondkijken'], ['veroverd', 'medaille', 'Veroveren']];
 const firstTiles = (visible) => FIRST_THINGS.filter(([id]) => visible(id)).map(([id, sign, label]) => tile({ icon: sign, label, cls: 'sp-tile', attrs: `data-sp="open" data-sp-id="${id}"` }));
@@ -85,7 +87,7 @@ export function spelenHtml(model, part = 'alles') {
   }
   const own = all.filter((e) => e.part === part);
   const tiles = [...own.filter((e) => e.known).sort(byWeight).map(knownTile), ...(part === 'sport' && model.games ? [gamesTile()] : []), ...own.filter((e) => !e.known).map(hiddenTile)];
-  return `<div class="sp-sheet"><h2 class="sp-title">${esc(PART_TITLES[part] || '')}</h2>${tiles.length ? `<div class="sp-grid">${tiles.join('')}</div>` : `<div class="ds-z-leeg"><h3 class="ds-z-leeg__kop">Nog niets hier</h3><button type="button" class="ds-z-knop" data-sp="story">Verder in het verhaal</button></div>`}</div>`;
+  return `<div class="sp-sheet"><h2 class="sp-title">${esc(PART_TITLES[part] || '')}</h2>${tiles.length ? grid(tiles, 4, 'sp-grid') : `<div class="ds-z-leeg"><h3 class="ds-z-leeg__kop">Nog niets hier</h3><button type="button" class="ds-z-knop" data-sp="story">Verder in het verhaal</button></div>`}</div>`;
 }
 
 // ---- actions ----

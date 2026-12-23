@@ -20,6 +20,9 @@ function metersHtml(level) {
   return `<span class="dk-meters" role="img" aria-label="${esc(meterWoorden(level))}">${levelMeters(level).map(rij).join('')}</span>`;
 }
 
+// UI versie 2: de woorden Tijd, Politie en Verkeer staan één keer bij de blokjes (een legenda onder de kaarten), niet op elke kaart
+const legendaHtml = () => `<p class="dk-legenda" aria-hidden="true">${levelMeters('standaard').map((m) => `<span class="dk-legenda__rij">${icoon(m.icoon)}${esc(m.label)}</span>`).join('')}</p>`;
+
 // UI versie 2 (ADR 0096): elk niveau een teken boven de naam
 const NIVEAU_TEKEN = { ontspannen: 'zon', standaard: 'fiets', uitdagend: 'energie' };
 
@@ -38,6 +41,7 @@ export function levelViewHtml(profile) {
     <p class="os-eb">${esc(CARD_TEXT.eyebrow)}</p>
     <h2 id="dk-titel">${esc(CARD_TEXT.titel)}</h2>
     <div class="sk-knoppen dk-knoppen" role="group" aria-label="${esc(CARD_TEXT.aria)}">${knoppen}</div>
+    ${legendaHtml()}
     <div class="os-knoppen dk-onder"><button type="button" class="os-knop os-alleen dk-aanpassen" data-aanpassen data-i="3" aria-keyshortcuts="4">${esc(CARD_TEXT.aanpassen)} <span class="sk-toets-in">${keyLabelHtml('4')}</span></button></div>
   </section>`;
 }
@@ -74,6 +78,7 @@ function backdrop(overMenu = false) {
   el.id = 'online-start';
   el.className = overMenu ? 'os-overlay dk-over-menu' : 'os-overlay';
   document.body.appendChild(el);
+  document.body.classList.add('dk-open');
   return el;
 }
 
@@ -101,6 +106,7 @@ export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, ov
     window.removeEventListener('keydown', onKey, true);
     open = null;
     try { el.remove(); } catch (e) { /* al weg */ }
+    document.body.classList.remove('dk-open');
     klaar(p === null ? null : cleanProfile(p));
   };
   const pickLevel = (level) => { draft = draftLevel(draft, level); sluit(draft); };

@@ -451,7 +451,7 @@ export function deleteSlot(ls, n) {
 // --- thumbnails, copies, time words ------------------------------------------------------
 
 // A thumbnail is a small 'data:image/jpeg' text; anything else is not kept.
-const THUMB_MAX = 40_000;
+const THUMB_MAX = 80_000;
 const isThumb = (t) => typeof t === 'string' && t.length > 64 && t.length <= THUMB_MAX && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);
 
 export function readThumb(ls, n) {
