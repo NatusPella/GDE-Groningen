@@ -23,12 +23,18 @@ function bind(root) {
     const t = e.target.closest && e.target.closest('[data-tb]');
     if (t) choose(t.closest('.tb-split'), Number(t.dataset.tb));
   };
-  root.addEventListener('click', pick);
+  // Enter or A on a tile (a click without a mouse) goes on to the yellow button on the right
+  root.addEventListener('click', (e) => {
+    pick(e);
+    const t = e.detail === 0 && e.target.closest && e.target.closest('[data-tb]');
+    const main = t && t.closest('.tb-split').querySelector(':scope > .tb-detail > :not([hidden]) .tb-main');
+    if (main && document.activeElement === t) main.focus({ preventScroll: true });
+  });
   root.addEventListener('focusin', pick);
 }
 
 // Runs of rows that are neighbours under one parent; each run becomes one split.
-export function runsOf(rows) {
+function runsOf(rows) {
   const runs = [];
   for (const row of rows) {
     const run = runs[runs.length - 1];
