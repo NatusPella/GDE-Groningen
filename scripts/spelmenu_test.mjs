@@ -91,22 +91,23 @@ ok(/\['besturing', 'Besturing'\]/.test(pm), 'Instellingen heeft het tabblad Best
 ok(pm.includes('enterSection(go.dataset.goto)') && read('game/js/todoui.js').includes('data-action="mission-stop"'),'Missie stoppen staat bij de missie in Spel > Overzicht (de knop met de vraag, #390; Spel-UI 24-11)');
 // de spel-acties van de oude rail (Spel opslaan, Opgeslagen spellen, Naar het hoofdmenu, Afsluiten, Opnieuw beginnen, Laatste spel laden, Nieuw spel, Annuleren, Doorgaan) staan nu onder Spel > Opslaan & stoppen, met dezelfde data-action
 // Spel-UI 24-11: Doorgaan staat alleen nog in de rail; Opslaan en stoppen heeft de kaart Dit spel (save, saves), het verlaten (menu, exit) en de vragen (nieuw-vraag, terugzetten-vraag) en houdt de oude herstartvraag verborgen in de DOM (restart, load, new, cancel)
-const ACTIES = ['save', 'saves', 'menu', 'exit', 'nieuw-vraag', 'terugzetten-vraag', 'restart', 'load', 'new', 'cancel'];
+const ACTIES = ['save', 'spellen', 'menu', 'exit', 'terugzetten-vraag', 'restart', 'load', 'new', 'cancel'];
 const actiesTab = spelSrc.slice(spelSrc.indexOf('data-sub="acties"')) + pm.slice(pm.indexOf('function saveFactsInner'), pm.indexOf('function syncSaveFacts'));
 for (const a of ACTIES) ok(new RegExp('data-action="' + a + '"').test(actiesTab), 'Spel > Opslaan & stoppen heeft data-action="' + a + '"');
 ok(!/pm-rail-acts|pm-rail-foot/.test(pm.slice(pm.indexOf('<nav class="pm-rail"'), pm.indexOf('</nav>', pm.indexOf('<nav class="pm-rail"')))), 'de rail heeft geen spel-acties meer');
 ok(/data-restart-confirm/.test(actiesTab) && /Laatste spel laden/.test(actiesTab) && /Nieuw spel \(nieuwe plek\)/.test(actiesTab) && /Annuleren/.test(actiesTab), 'de vraag bij Opnieuw beginnen staat er met haar drie knoppen');
-ok(/Nu opslaan/.test(actiesTab) && /Naar het menu<\/button>/.test(actiesTab) && /Opgeslagen spellen<\/button>/.test(actiesTab) && /Terugzetten…<\/button>/.test(actiesTab) && /Afsluiten<\/button>/.test(actiesTab), 'de knoppen houden hun tekst (de tests en harnassen zoeken erop)');
+ok(/Nu opslaan/.test(actiesTab) && />Hoofdmenu</.test(actiesTab) && />Spellen</.test(actiesTab) && />Terug naar vorige</.test(actiesTab) && />Afsluiten</.test(actiesTab), 'de knoppen houden hun tekst (de tests en harnassen zoeken erop)');
+ok(/a === 'spellen'[\s\S]{0,400}lijstVan: currentSlot\(\), lijstEerst: true[^\n]*onNew: \(\) => runAction\('nieuw-vraag'\)/.test(pm) && /data-do="nieuw-spel"/.test(read('game/js/saveslotsui.js')), 'Spellen opent de savegames van dit spel, met alle spellen en Nieuw spel erin (ADR 0096)');
 ok(!/querySelector\('\.pm-game \.pm-confirm'\)|querySelector\('\.pm-status'\)|\.pm-rail-acts/.test(pm), 'de code zoekt de vraag, de statusregel en de knoppen niet meer in de rail');
 ok(/data-game-status/.test(actiesTab) && /\[data-game-status\]/.test(pm), 'de statusregel van opslaan en laden staat onder de knoppen');
-ok(/pm-ingame/.test(pm.slice(pm.indexOf('function subtabsHtml'), pm.indexOf('function subtabsHtml') + 500)) && /const subsOf = /.test(pm), 'het tabblad Opslaan & stoppen is er in het hoofdmenu (voor de start) niet');
+ok(/pm-ingame/.test(pm.slice(pm.indexOf('function subtabsHtml'), pm.indexOf('function subtabsHtml') + 1600)) && /const subsOf = /.test(pm), 'het tabblad Opslaan & stoppen is er in het hoofdmenu (voor de start) niet');
 ok(/#pause-menu \[data-panel="spel"\] \[data-action\]/.test(read('desktop/devtools.js')), 'de smoke-test van Electron meldt ook de acties onder Spel (pauseButtons)');
-ok(/data-action="menu"[^>]*>Naar het menu</.test(pm), 'het pauzemenu heeft Naar het hoofdmenu (alleenspelen_test)');
+ok(/data-action="menu"[^\n]*>Hoofdmenu</.test(pm), 'het pauzemenu heeft Naar het hoofdmenu (alleenspelen_test)');
 // Standaard herstellen blijft bij Instellingen (het zet alles terug, ook Spel)
 ok(/\[data-action="reset"\]'\)\.hidden = name !== 'settings'/.test(pm), 'Standaard herstellen blijft bij Instellingen');
 // oude opgeslagen keuzes (pref.sub) breken niets: een onbekend tabblad valt terug op het eerste
 ok(/if \(!subs\.some\(\(\[id\]\) => id === name\)\) name = subs\[0\]\[0\]/.test(pm), 'een onbekend of oud tabblad valt terug op het eerste');
-ok(/SUB_ALIAS = \{ settings: \{ controller: 'besturing' \} \}/.test(pm), 'de oude naam controller werkt nog; camera is sinds #979 een eigen tabblad');
+ok(/SUB_ALIAS = \{ settings: \{ controller: 'besturing', moeilijkheid: 'spel', hints: 'display' \} \}/.test(pm), 'de oude naam controller werkt nog; camera is sinds #979 een eigen tabblad');
 
 // het woordbudget: de nieuwe titels en tabnamen zijn kort
 for (const t of ['Spel', 'Spelen', 'Camera & richten', 'Hints & uitleg', 'Muis & controller']) ok(t.split(/\s+/).filter((w) => w !== '&').length <= 3, `'${t}' is kort`);
@@ -116,7 +117,7 @@ ok(/sub\.spel === 'camera' \|\| sub\.spel === 'hints'/.test(pm) && /sub\.setting
 
 // #980: de twee verhuisde schermen beginnen met wat er nu staat: Camera met stand, beeldhoek en
 // richten; Hints met een voorbeeld. De waarden volgen de regelaars meteen (syncNowFacts).
-ok(/camNowHtml\(\)/.test(settingsSrc) && /data-cam-stand/.test(pm) && /data-cam-fov/.test(pm) && /data-cam-aim/.test(pm), 'Camera toont de camerastand van nu bovenaan');
+ok(!/data-cam-stand|camNowHtml/.test(pm) && /toggle\('firstPersoon'/.test(settingsSrc) && /slider\('fov'/.test(settingsSrc), 'Camera zegt elke stand een keer, in zijn eigen rij (ADR 0096: elk feit een eigenaar)');
 ok(/hintsNowHtml\(\)/.test(settingsSrc) && /data-hintprev/.test(pm) && /Hints staan uit/.test(pm), 'Hints toont een voorbeeld en zegt het als hints uit staan');
 ok(/function syncNowFacts/.test(pm) && /syncNowFacts\(st\)/.test(pm) && /syncNowFacts\(\)/.test(pm), 'de samenvatting volgt elke wijziging en de invoerwissel');
 ok(/afstand\.disabled = !!st\.firstPersoon/.test(pm), 'in eerste persoon is de camera-afstand niet meer bedienbaar');
@@ -174,7 +175,7 @@ for (const [gid, titel, rijen] of groepen) {
   }
   ok(new Set(rijen.map(([k]) => k.join('+'))).size === rijen.length, `elke toets staat één keer in ${titel}`, rijen.map(([k]) => k.join('+')).join(' '));
 }
-ok(/data-goto-sub="settings:besturing"/.test(pm.slice(pm.indexOf('function subtabsHtml'), pm.indexOf('function subtabsHtml') + 1200)), 'toetsen en knoppen hebben een knop terug naar Instellingen');
+ok(/data-goto-sub="controls:tegels"/.test(pm.slice(pm.indexOf('function subtabsHtml'), pm.indexOf('function subtabsHtml') + 1800)), 'toetsen en knoppen hebben een knop terug naar de tegels');
 // Te doen: losse activiteiten; Verhaal: de opdrachten
 // Te doen: losse activiteiten in één lijst, met Dichtbij als filter (#607, was een eigen weergave)
 ok(/data-todo-near/.test(read('game/js/todoui.js')) && /setTodoFilter/.test(pm) && !/data-sub="dichtbij"/.test(pm) && !/data-todo-sort/.test(pm), 'Activiteiten heeft één lijst met een Dichtbij-filter in plaats van twee weergaven');
