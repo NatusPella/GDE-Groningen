@@ -77,7 +77,8 @@ ok(keyTextHtml('Loop erheen, dan E.').includes('hud-key'), '"dan E" wordt een to
 ok(!keyTextHtml('Mooier dan G-Music.').includes('hud-key'), '"dan G-Music" blijft tekst');
 ok(keyLabelHtml('Klik').includes('hud-mouse'), 'keyLabelHtml: Klik is een muisicoon');
 ok(keyLabelHtml('F8').includes('pad-key'), 'keyLabelHtml: F8 is een toetsglyph');
-ok(/hud-key/.test(keyLabelHtml('[')) && !keyLabelHtml('[').includes('pad-key'), 'keyLabelHtml: een toets zonder glyph is een nette tekstkeycap');
+ok(/hud-key/.test(keyLabelHtml('F13')) && !keyLabelHtml('F13').includes('pad-key'), 'keyLabelHtml: een toets zonder glyph is een nette tekstkeycap');
+ok(keyLabelHtml('[').includes('pad-key') && keyLabelHtml(']').includes('pad-key'), 'keyLabelHtml: de haakjes hebben een toetsglyph');
 ok(plainKeyText('{ARROWLEFT} en {F8}').includes('pijl links'), 'plainKeyText: pijl links bij {ARROWLEFT}');
 
 console.log(failed ? `key_literals_test: ${failed} mislukt` : 'key_literals_test: ok');
