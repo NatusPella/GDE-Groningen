@@ -112,7 +112,7 @@ function dropHeld(f) {
 }
 
 function yieldFight(w, f) {
-  const ped = f.ped;
+  const ped = f.ped, gewapend = !!f.weapon; // vóór dropHeld: daarna is zijn hand leeg
   dropHeld(f);
   ped.attackFx = null;
   if (ped.state !== 'dead' && !ped.ragdoll) {
@@ -120,7 +120,7 @@ function yieldFight(w, f) {
     // G16: hij betaalt je bumper (roadragerules.js schadevergoeding), hoogstens een paar keer per speldag; het geld is van wie het spel opende
     // (de verkeersruzie draait alleen daar)
     if (quotumNeem('ruzie-schade', SCHADE_PER_DAG)) {
-      const euro = schadevergoeding({ gewapend: !!f.weapon });
+      const euro = schadevergoeding({ gewapend });
       noteMoney('Overig inkomsten');
       w.money = (w.money || 0) + euro;
       w.addMessage(schadeTekst(euro), 5, { key: 'ruzie-schade' });

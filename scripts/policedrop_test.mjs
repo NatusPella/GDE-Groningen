@@ -153,9 +153,30 @@ ok('bedrading', () => {
   const wd = lees('weapondrops.js');
   assert.ok(/if \(world\.coopRole === 'client'\) return guestDropPrompt\(world\);/.test(wd), 'de gast ziet een prompt bij de drops van de host');
   assert.ok(/staat: dropState\(d\)/.test(lees('coopbronnen.js')), 'de soort gaat mee in het rekwisiet');
-  const gl = lees('coopgastlokaal.js');
-  assert.ok(/if \(mag\('drop'\) && gastDropE\(world\)\)/.test(gl) && gl.indexOf('gastDropE(world))') < gl.indexOf('if (zitIn && mag('), 'E bij een drop vóór de andere E van de gast');
-  assert.ok(/if \(!plan\.ok\) \{/.test(gl.slice(gl.indexOf('function gastDropE'))), 'de gast kijkt eerst zijn eigen spel na');
 });
+
+// #1298: E van een gast bij een drop, door de echte gastlus (coopgastlokaal.js) in plaats van een regex op de brontekst
+if (WD) {
+  const E = await import('../game/js/coopextra.js');
+  const { updateGastLokaal } = await import('../game/js/coopgastlokaal.js');
+  const { gastWereld } = await import('./lib/gastwereld.mjs');
+  const bijDrop = (key, ammo) => {
+    const stand = E.nieuweStand(); stand.at = 1;
+    const data = E.codeerRekwisieten([{ id: 1, soort: E.REKW_SOORTEN.indexOf('wapendrop'), x: 0.3, y: 0, z: 0, hoek: 0, staat: P.dropState({ id: 1, key, police: true }) }])[0];
+    stand.misc.set(E.MISC_REKWISIETEN, { at: 1, data });
+    const w = gastWereld({ druk: ['e'], coopExtra: stand, ammo });
+    updateGastLokaal(w, 1 / 60);
+    return w;
+  };
+  ok('de gast vraagt de host om de drop (en niet om in te stappen)', () => {
+    const w = bijDrop('pistol', {});
+    assert.deepEqual(w.verstuurd.filter((e) => e.k === 'oppak' || e.k === 'trek'), [{ k: 'oppak' }]);
+  });
+  ok('een volle voorraad: de gast leest de melding en stuurt niets', () => {
+    const w = bijDrop('pistol', { pistol: 250 });
+    assert.equal(w.verstuurd.filter((e) => e.k === 'oppak' || e.k === 'trek').length, 0);
+    assert.ok(w.messages.length > 0);
+  });
+}
 
 console.log(`policedrop_test: ${n} blokken groen`);

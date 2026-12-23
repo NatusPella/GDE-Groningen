@@ -2,9 +2,7 @@
 // (input.stil): geen stick, geen sprong, geen rennen en geen bukken, terwijl Spatie en de letters voor de minigame wel aankomen (wasPressed).
 import assert from 'node:assert/strict';
 
-globalThis.window = globalThis.window || { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
-globalThis.document = globalThis.document || { addEventListener() {}, activeElement: null };
-globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {} };
+await import('./node3d.mjs');
 const { Input } = await import('../game/js/input.js');
 
 let n = 0;
@@ -34,27 +32,26 @@ t('stil telt per beeld af: gaat de gast uit de activiteit of stopt het spel, dan
   i.endFrame(); assert.equal(i.stil, 0); assert.notDeepEqual(i.axis(), [0, 0]);
   i.endFrame(); assert.equal(i.stil, 0, 'nooit negatief');
 });
-// #1465: coopgastlokaal.js laadt three van een CDN en is hier niet te importeren; de test leest de bron.
-{
-  const fs = await import('node:fs');
-  const bron = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
-  const m = bron.match(/export function gastZonderOpeningWacht\([^)]*\) \{[\s\S]*?\n\}/);
-  const f = m && new Function(m[0].replace(/^export /, '') + '\nreturn gastZonderOpeningWacht;')();
-  const maakDoc = (...klassen) => { const s = new Set(klassen); return { body: { classList: { contains: (k) => s.has(k), remove: (k) => s.delete(k), has: (k) => s.has(k) } } }; };
-  t('#1465: een gast die meedoet houdt geen opening-wacht van zijn eigen (verlaten) opening: de HUD komt terug', () => {
-    assert.ok(f, 'gastZonderOpeningWacht ontbreekt');
-    const d = maakDoc('game-started', 'opening-wacht');
-    assert.equal(f(d), true);
-    assert.equal(d.body.classList.has('opening-wacht'), false);
-    assert.equal(d.body.classList.has('game-started'), true, 'de rest van de body blijft');
-    assert.equal(f(d), false, 'daarna is er niets meer te doen');
-    assert.equal(f(null), false, 'zonder document geen fout');
-  });
-  t('#1465: updateGastLokaal haalt de klasse elke beeld weg, vóór de vroege returns (wedstrijd, menu, winkel)', () => {
-    const body = bron.slice(bron.indexOf('export function updateGastLokaal'));
-    assert.match(body.split('\n')[1], /gastZonderOpeningWacht\(\)/);
-  });
-}
+// #1298: de echte functies en de echte gastlus in plaats van new Function op de brontekst
+const { gastWereld } = await import('./lib/gastwereld.mjs');
+const { gastZonderOpeningWacht, gastTelefoonMeldingen, updateGastLokaal } = await import('../game/js/coopgastlokaal.js');
+const maakDoc = (...klassen) => { const s = new Set(klassen); return { body: { classList: { contains: (k) => s.has(k), add: (k) => s.add(k), remove: (k) => s.delete(k), toggle() {} } } }; };
+t('#1465: een gast die meedoet houdt geen opening-wacht van zijn eigen (verlaten) opening: de HUD komt terug', () => {
+  const d = maakDoc('game-started', 'opening-wacht');
+  assert.equal(gastZonderOpeningWacht(d), true);
+  assert.equal(d.body.classList.contains('opening-wacht'), false);
+  assert.equal(d.body.classList.contains('game-started'), true, 'de rest van de body blijft');
+  assert.equal(gastZonderOpeningWacht(d), false, 'daarna is er niets meer te doen');
+  assert.equal(gastZonderOpeningWacht(null), false, 'zonder document geen fout');
+});
+t('#1465 en #1473: de gastlus haalt de klasse en de verhaalberichten elk beeld weg, ook gepauzeerd (vóór de vroege returns)', () => {
+  globalThis.document.body = maakDoc('game-started', 'opening-wacht').body;
+  const w = gastWereld({ paused: true, phoneNotifications: [{ text: 'bijbaan' }, { text: 'verhaal', story: true }] });
+  updateGastLokaal(w, 1 / 60);
+  assert.equal(document.body.classList.contains('opening-wacht'), false);
+  assert.ok(!w.phoneNotifications.some((m) => m.story), JSON.stringify(w.phoneNotifications));
+  globalThis.document.body = null;
+});
 // #1464: een gast verkent op zijn eigen scherm (kaart, wijken, landmarks, album); zijn checkpoint bewaart het.
 {
   const fs = await import('node:fs');
@@ -80,21 +77,12 @@ t('stil telt per beeld af: gaat de gast uit de activiteit of stopt het spel, dan
 }
 // #1473: de telefoon en Kiekdoar van een gast lopen in zijn eigen lus; verhaalberichten van wie het spel opende vallen eruit.
 {
-  const fs = await import('node:fs');
-  const bron = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
-  const m = bron.match(/export function gastTelefoonMeldingen\([^)]*\) \{[\s\S]*?\n\}/);
-  const f = m && new Function(m[0].replace(/^export /, '') + '\nreturn gastTelefoonMeldingen;')();
+  const f = gastTelefoonMeldingen;
   t('#1473: een verhaalbericht valt uit de meldingen van een gast, zijn eigen meldingen blijven in volgorde', () => {
-    assert.ok(f, 'gastTelefoonMeldingen ontbreekt');
     const w = { phoneNotifications: [{ text: 'bijbaan' }, { text: 'verhaal', story: true }, { text: 'loopbaan' }, { text: 'nog een', story: true }] };
     assert.equal(f(w), 2);
     assert.deepEqual(w.phoneNotifications.map((n) => n.text), ['bijbaan', 'loopbaan']);
     assert.equal(f({}), 0); assert.equal(f(null), 0);
-  });
-  t('#1473: updateGastLokaal draait de telefoon en Kiekdoar elk beeld, vóór de vroege returns', () => {
-    const body = bron.slice(bron.indexOf('export function updateGastLokaal'));
-    const kop = body.slice(0, body.indexOf('const input'));
-    for (const a of ['gastTelefoonMeldingen(world)', 'updateSikkomFeed(dt, world)', 'updatePhoneFeed(dt, world)']) assert.ok(kop.includes(a), a);
   });
 }
 console.log(`coopgastlokaal_test: ${n}/${n} ok`);

@@ -2,6 +2,7 @@
 // hoe klein de klappen zijn, wat iemand bij zich kan hebben en wat oppakken doet.
 // Geen bloed of leed in de tekst.
 //   node scripts/roadrage_test.mjs
+import assert from 'node:assert/strict';
 import * as R from '../game/js/roadragerules.js';
 
 let bad = 0, n = 0;
@@ -46,21 +47,39 @@ check('tekst is gevuld', texts.every((t) => typeof t === 'string' && t.length > 
 check('geen bloed of leed in de tekst', texts.every((t) => !/bloed|dood|doden|steek|steken|\bschiet|schoot|pijn|gewond|\blijk/i.test(t)));
 check('geen echte merken of de Grunn', texts.every((t) => !/de Grunn/.test(t)));
 
-// #1460: een gewonnen ruzie geeft de prestatie Zelfverdediging, alleen als de ruziemaker nog leeft. Besluit eigenaar 11-12: een
-// neergeslagen agent laat zijn dienstpistool vallen (combat.js copWeaponFalls, policedrop.js); verder laat niemand iets vallen
+// #1460 en G16: de echte verkeersruzie (roadrage.js) op een nepwereld: uitstappen, opgeven, prestatie, vergoeding, wapen op de grond
 {
-  const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../game/js/roadrage.js', import.meta.url), 'utf8');
-  const yf = src.slice(src.indexOf('function yieldFight'), src.indexOf('function copNearby'));
-  check('de prestatie Zelfverdediging zit in de tak waar de ruziemaker nog leeft', /if \(ped\.state !== 'dead' && !ped\.ragdoll\) \{\s*unlockAchievement\(w, 'zelfverdediging'\)/.test(yf));
-  const ach = readFileSync(new URL('../game/js/achievements.js', import.meta.url), 'utf8');
-  check('de prestatie bestaat', /id: 'zelfverdediging'/.test(ach));
-  const drops = [];
-  for (const f of ['police.js', 'combat.js', 'pedestrians.js', 'roadrage.js']) { const t = readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8'); if (/dropWeapon\(/.test(t)) drops.push(f); }
-  check('de ruziemaker en (via combat.js) de agent laten iets vallen, verder niemand', drops.join() === 'combat.js,roadrage.js', drops.join());
-  const cb = readFileSync(new URL('../game/js/combat.js', import.meta.url), 'utf8');
-  check('combat.js laat alleen het dienstpistool van een agent vallen', (cb.match(/dropWeapon\(/g) || []).length === 1 && /dropWeapon\(world, POLICE_WEAPON, ped\.x, ped\.y, ped\.gz \|\| 0, \{ police: true \}\)/.test(cb));
-  check('na een klap en na het uitschakelen kijkt combat.js of de agent zijn wapen verliest', (cb.match(/copWeaponFalls\(world, ped, byPlayer\);/g) || []).length === 2);
+  await import('./node3d.mjs');
+  const { Vehicle } = await import('../game/js/vehicle.js');
+  const RR = await import('../game/js/roadrage.js');
+  const A = await import('../game/js/achievements.js');
+  const map = { roadsNear: () => [], buildingsNear: () => [], wallsNear: () => [], isOpenSpot: () => true, spawnZ: () => 0, surfaceAt: () => ({ z: 0 }), isOnBridge: () => false, roadAt: () => null, groundHeightAt: () => 0, water: [], escapeBuilding: (x, y) => [x, y] };
+  document.body = document.body || { classList: { contains: () => false, add() {}, remove() {} }, appendChild() {} };
+  const ruzie = (dood) => {
+    const meld = [];
+    const v = new Vehicle(10, 0, 0, { name: 'auto', len: 4.2, wid: 1.8, maxSpeed: 14, accel: 6, brake: 12, turnRate: 2 });
+    v.id = 3; v.road = { pts: [[0, 0], [20, 0]] }; v.speed = 0;
+    const w = { time: 0, money: 100, wanted: 0, health: 100, map, vehicles: [v], pedestrians: [], weaponDrops: [], player: { x: 0, y: 0, angle: 0, z: 0, gz: 0, inVehicle: null }, addMessage: (t) => meld.push(t) };
+    RR.initRoadRage(w);
+    assert.ok(globalThis.__roadrage.start('klomp'), 'de ruzie begint');
+    RR.updateRoadRage(0.1, w);
+    const ped = w.pedestrians[0];
+    assert.ok(ped && ped.rager, 'de bestuurder stapt uit');
+    if (dood) ped.state = 'dead';
+    ped.health = 5;
+    RR.updateRoadRage(0.1, w);
+    return { w, meld, ped };
+  };
+  const kreeg = () => A.isUnlocked('zelfverdediging');
+  const dood = ruzie(true);
+  check('een ruziemaker die niet meer leeft: geen prestatie en geen vergoeding', !kreeg() && dood.w.money === 100, `${dood.w.money}`);
+  const levend = ruzie(false);
+  check('de prestatie Zelfverdediging voor wie de ruziemaker laat opgeven', kreeg());
+  check('de ruziemaker betaalt je bumper, met iets in de hand 20 euro meer', levend.w.money >= 140 && levend.w.money <= 160, `${levend.w.money}`);
+  check('hij laat vallen wat hij droeg, en alleen dat', levend.w.weaponDrops.length === 1 && levend.w.weaponDrops[0].key === 'klomp' && !levend.w.weaponDrops[0].police, JSON.stringify(levend.w.weaponDrops));
+  let betaald = 1;
+  for (let i = 0; i < R.SCHADE_PER_DAG + 2; i++) if (ruzie(false).w.money > 100) betaald++;
+  check('vergoeding: hooguit SCHADE_PER_DAG keer per speldag', betaald === R.SCHADE_PER_DAG, `${betaald}`);
 }
 
 // G5 (#1460): de auto van een opgepakte ruziemaker blijft staan, leeg. Na de arrestatie zet roadrage.js releaseCar(f, false) de auto zonder weg
@@ -85,12 +104,6 @@ check('geen echte merken of de Grunn', texts.every((t) => !/de Grunn/.test(t)));
   check('schadevergoeding: met iets in de hand 20 euro meer', RR.schadevergoeding({ gewapend: true, rng: () => 0 }) === 40);
   check('schadevergoeding: een tekst met het bedrag, zonder leed', /€35/.test(RR.schadeTekst(35)) && !/bloed|pijn|gewond/i.test(RR.schadeTekst(35)));
   check('schadevergoeding: een klein dagplafond', RR.SCHADE_PER_DAG >= 1 && RR.SCHADE_PER_DAG <= 5);
-  const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../game/js/roadrage.js', import.meta.url), 'utf8');
-  const yf = src.slice(src.indexOf('function yieldFight'), src.indexOf('function copNearby'));
-  const levend = yf.slice(yf.indexOf("if (ped.state !== 'dead' && !ped.ragdoll) {"), yf.indexOf('releaseCar('));
-  check('schadevergoeding: alleen als de ruziemaker nog leeft, met dagplafond en een post in het kasboek',
-    /if \(quotumNeem\('ruzie-schade', SCHADE_PER_DAG\)\)/.test(levend) && /noteMoney\('Overig inkomsten'\);\s*w\.money = \(w\.money \|\| 0\) \+ euro;/.test(levend));
 }
 
 console.log(bad ? `${bad} van ${n} mislukt` : `ok: ${n} controles`);
