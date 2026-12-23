@@ -3483,7 +3483,7 @@ export function update3D(dt, world) {
     }
   } else {
     playerMeshPlaced = true;
-    playerMesh.visible = !hideFigure && scopeBlend < 0.6 && !world.coopInVoertuig && !(world.trainCam && world.trainCam.eye); // een gast die meerijdt zit in het blok (#372); binnen in de trein kijk je door je eigen ogen (F4e)
+    playerMesh.visible = !hideFigure && scopeBlend < 0.6 && !world.coopInVoertuig && !player.inVeh && !(world.trainCam && world.trainCam.eye); // een gast die meerijdt zit in het blok (#372); binnen in de trein kijk je door je eigen ogen (F4e)
     if (!driveRagdoll(player, playerMesh, world, animDt)) {
       playerMesh.userData.shadow.visible = !firstPersonView && !player.swimming;
       playerMesh.rotation.x = 0;

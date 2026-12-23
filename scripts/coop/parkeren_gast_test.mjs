@@ -5,6 +5,7 @@ import '../node3d.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import assert from 'node:assert/strict';
+const { maakSessie } = await import('../lib/coopsessie.mjs');
 const lees = (p) => JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(p, import.meta.url))).toString('utf8'));
 const D = await import('../../game/js/parkeerdata.js');
 const { parkeerVraag, parkeerHost, parkeerAntwoord, PARKEER_EMMER_S } = await import('../../game/js/multiplayerparkeren.js');
@@ -72,11 +73,17 @@ t('een gast kan niet spammen: hoogstens een antwoord per emmer', () => {
   world.time += PARKEER_EMMER_S + 0.1;
   assert.ok(parkeerHost(world, 2, parkeerVraag(50), { lichaam: { x: paal.x, y: paal.y }, stuur: stuur(log) }));
 });
-t('de bedrading: coopnet kent de twee berichten, de gast heeft de route in de keten en de tabel kent ze', () => {
-  const net = fs.readFileSync(new URL('../../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.match(net, /'parkeerbetaal': \(world, body, van, n\) =>[\s\S]{0,400}n\.role !== 'host'/);
-  assert.match(net, /'parkeerant': \(world, body, van, n\) => !!n && n\.role === 'client'/);
-  assert.match(net, /world\.coopParkeerStuur = /);
+t('de bedrading: een echte gast koopt parkeertijd bij een echte host en betaalt zelf (#1298)', () => {
+  const s = maakSessie({ extraHost: { calendar: { day: woDag }, dayNight: { hour: 14 }, vehicles: [] } });
+  const gast = s.gasten[0], slot = gast.slot;
+  const auto = { id: 7, playerOwned: true, x: paal.x + 3, y: paal.y, speed: 0, driver: null, coopBezit: { slot }, model: {} };
+  s.host.vehicles.push(auto);
+  const fig = s.host.coopFigures[slot]; fig.x = paal.x; fig.y = paal.y; fig.wacht = false; fig.input = null;
+  assert.equal(gast.wereld.coopParkeerStuur(50), true);
+  s.tik(20);
+  assert.ok(auto.bon && auto.bon.betaaldTot > 0, 'de host zet het betaalde stuk op zijn voertuig');
+  assert.ok(gast.wereld.money < 100, 'de gast betaalt: ' + gast.wereld.money);
+  assert.equal(s.host.money, 500, 'wie het spel opende betaalt niets');
   const tab = JSON.parse(fs.readFileSync(new URL('./berichten_tabel.json', import.meta.url), 'utf8'));
   assert.equal(tab.parkeerbetaal.bewaking, 'host'); assert.equal(tab.parkeerant.bewaking, 'gast');
   const keten = fs.readFileSync(new URL('../../game/js/coopgastlokaal.js', import.meta.url), 'utf8');

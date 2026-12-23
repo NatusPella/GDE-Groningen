@@ -10,6 +10,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
 - In tussenfilmpjes doen de gezichten vaker mee: wie spijt betuigt, boos, verbaasd of blij praat, kijkt ook zo (#1659). Samen spelen: lokaal bij iedereen, uit dezelfde tekst dus voor iedereen gelijk.
+- Samen spelen: wie het spel opende kan nu met E als passagier meerijden in het voertuig dat een gast bestuurt (#1565). Samen spelen: elke speler kan bij elke andere meerijden.
+- Samen spelen: gasten kunnen nu ook in de eigen auto's, fietsen en boten rijden van wie het spel opende. Met 'Delen: alleen ik' (telefoon, bij Ome Harm) houd je er een voor jezelf (#1565). Samen spelen: per voertuig te kiezen.
 - De gedownloade en de webversie bevatten geen ontwikkelpagina's meer (#1614). Samen spelen: lokaal bij iedereen.
 - Veiligheid: de inline scripts van het spel zijn vastgelegd met een controlegetal, als voorbereiding op een streng inhoudsbeleid; een mislukte start wordt nog steeds gemeld (#1602). Samen spelen: lokaal bij iedereen.
 - Geparkeerde auto's staan er eerder als je ze nadert: hun blok wordt niet meer steeds opnieuw begonnen en blokken dichtbij gaan voor (#1548). Samen spelen: lokaal bij iedereen.
