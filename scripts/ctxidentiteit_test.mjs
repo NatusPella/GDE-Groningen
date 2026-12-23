@@ -32,7 +32,7 @@ const blok = comp.slice(comp.indexOf('/* ---- Context-identiteit')).replace(/\/\
 ok(blok.length > 400 && !/#[0-9a-fA-F]{3,8}\b/.test(blok.replace(/#hud/g, '')), 'het contextblok gebruikt geen hex');
 ok(/font-size: var\(--ds-t-label\)/.test(blok) && /--ds-t-label:\s*(\d+)px/.test(tokens) && Number(tokens.match(/--ds-t-label:\s*(\d+)px/)[1]) >= 13, 'de stempel leest --ds-t-label (minstens 13 px)');
 ok(/rustig-drukwerk[^{]*\[data-ctx\][^{]*\{ transform: none/.test(blok), 'Rustig drukwerk zet de stempel recht');
-ok(!/text-shadow:\s*var\(--ds-misdruk\)/.test(blok) && /\[data-ctx="farming"\] \.ds-z-kaart__titel \{ text-shadow: none/.test(blok), 'geen misdruk op de gele band');
+ok(!/text-shadow:\s*var\(--ds-misdruk\)/.test(blok) && /\.ds-z-kaart\[data-ctx="farming"\] \.ds-z-kaart__titel \{ text-shadow: none/.test(blok), 'geen misdruk op de gele band');
 
 // het motief in de kopband (#1004): de slechtste pixel is de band met het motief erdoor; daar moet de tekst nog 4,5:1 halen
 const meng = (a, b, pct) => `#${hexToRgb(a).map((v, i) => Math.round(v * (1 - pct / 100) + hexToRgb(b)[i] * (pct / 100)).toString(16).padStart(2, '0')).join('')}`;

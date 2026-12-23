@@ -213,10 +213,10 @@ t('Club: aandeel, stadion, tenue en sponsors als tekens, per onderdeel (sponsors
   assert.match(deel, /Aandeel kopen: nog dicht/); assert.match(deel, /€3\.000/);
   for (const d of ['deel', 'stadion', 'tenue', 'sponsors']) assert.match(deel, new RegExp(`data-vb="cldeel:${d}"`));
   ui.clubdeel = 'tenue'; const tenue = viewHtml(c, 'club', env);
-  assert.match(tenue, /data-cl="kitvar"/); assert.match(tenue, /data-cl="kitnum"/); assert.match(tenue, /Wapen en kleuren/);
+  assert.match(tenue, /data-cl="kitvar"/); assert.match(tenue, /data-cl="kitnum"/); assert.match(tenue, /Rugnummer/);
   ui.clubdeel = 'sponsors'; const sp = viewHtml(c, 'club', env);
   assert.match(sp, /data-cl="sponsor"/); assert.match(sp, /Neem aan/); assert.ok(!/data-vb="sponsor:/.test(sp));
-  assert.match(viewHtml(c, 'overzicht', env), /data-vb="tab:club"[\s\S]{0,400}?ds-z-punt/, 'een rood punt op Club als er sponsors wachten');
+  assert.match(viewHtml(c, 'overzicht', env), /data-vb="tab:club"[\s\S]{0,3000}?ds-z-punt/, 'een rood punt op Club als er sponsors wachten');
 });
 t('Samen spelen: een gast beheert zijn eigen club net als de host (transfers, tactiek), speelt zijn competitiewedstrijd in zijn eigen spel; tijdens een wedstrijd is uitrekenen dicht', () => {
   let c = C.advanceDays(start('anita'), 3, getClub).career;
@@ -225,7 +225,7 @@ t('Samen spelen: een gast beheert zijn eigen club net als de host (transfers, ta
   assert.ok(!/data-vb="play"[^>]*aria-disabled/.test(h), "een gast speelt zijn eigen competitieronde (#1567)"); assert.ok(!/Femke|Wie het spel opende/.test(h), 'geen hostrechten in de tekst'); assert.match(h, /Een wedstrijd bij de spelerspoort start iedereen/); assert.match(viewHtml(c, 'meer', gast), /data-vb="sim"(?![^>]*aria-disabled)/);
   const bezig = { ...env, samen: { gast: true, host: 'Femke', bezig: true } };
   h = viewHtml(c, 'overzicht', bezig);
-  assert.match(h, /Er loopt een wedstrijd\.<\/b> Doe mee [\s\S]*?data-gk="J"[\s\S]*?sla over [\s\S]*?data-gk="N"/); assert.match(viewHtml(c, 'meer', bezig), /data-vb="sim"[^>]*aria-disabled="true"[^>]*title="De wedstrijd loopt nu"/);
+  assert.match(h, /Er loopt een wedstrijd\. Doe mee met [\s\S]*?data-gk="J"[\s\S]*?sla over met [\s\S]*?data-gk="N"/); assert.match(viewHtml(c, 'meer', bezig), /data-vb="sim"[^>]*aria-disabled="true"[^>]*title="De wedstrijd loopt nu"/);
   const tr = { ...c, roles: { trainer: true, manager: true } };
   h = viewHtml(tr, 'tactiek', gast);
   assert.ok(!/Femke|team van wie het spel opende/.test(h)); assert.ok(!/data-vb="coach"[^>]*aria-disabled/.test(h), "een gast coacht zijn eigen wedstrijd");

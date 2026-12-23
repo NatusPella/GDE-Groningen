@@ -15,7 +15,7 @@ t('braceKeysHtml: toetsen als glyph, geen accolades, [E] en (E) blijven tekst', 
 });
 t('de rijbouwers van het menu en de fototips sturen tekst door braceKeysHtml', () => {
   const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-  assert.match(pm, /const rowName = \(label, note\) => `<span class="nm">\$\{braceKeysHtml\(label\)\}/);
+  assert.match(pm, /const rowName = \(label, note, key = ''\) => `[^`]*<span class="nm">\$\{braceKeysHtml\(label\)\}/);
   assert.match(pm, /<b>\$\{braceKeysHtml\(title\)\}<\/b><span class="mut">\$\{braceKeysHtml\(hint\)\}/);
   assert.match(pm, /<p>\$\{braceKeysHtml\(note\)\}<\/p>/);
   const fm = fs.readFileSync(new URL('../game/js/fotomodusui.js', import.meta.url), 'utf8');
@@ -36,7 +36,7 @@ t('#1263: de brede kopkaarten (Prestaties, Voetbal) staan recht en schuiven niet
 });
 t('#1276: de omschrijving past bij de schakelaar of waarde (bloed: beide standen, kaartrichting: standaard in de lucht)', () => {
   const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-  assert.match(pm, /toggle\('gore', 'Geweld en bloed tonen', 'Aan: [^']*Uit: /);
+  assert.match(pm, /toggle\('gore', 'Bloed tonen', 'Aan: [^']*Uit: /);
   assert.ok(!/Standaard draait de kaart mee/.test(pm));
   assert.match(pm, /Op de grond draait de kaart mee/);
 });
@@ -50,7 +50,7 @@ t('#1277: Geluid uit is één schakelaar met de toets in de uitleg, en het onder
   const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
   const rij = pm.split('\n').find((r) => r.includes('data-mute-switch>'));
   assert.ok(rij && rij.includes('ook met {U}') && !/m-kc|pm-mutehint|icon\('mute'\)/.test(rij), 'geen luidspreker en losse toetsletter naast de schakelaar');
-  const img = pm.match(/class="pm-subprev-img" src="(img\/laad\/[a-z]+\.jpg)"/);
+  const img = pm.includes('class="pm-subprev-img" src="${GROUP_PICTURES.sound}"') ? fs.readFileSync(new URL('../game/js/settingsui.js', import.meta.url), 'utf8').match(/GROUP_PICTURES = \{[\s\S]*?sound: '([^']+)'/) : null;
   assert.ok(img && fs.existsSync(new URL(`../game/${img[1]}`, import.meta.url)), 'het voorbeeldplaatje bestaat');
 });
 t('#1275: de uitleg bij Moeilijkheid staat op dezelfde linkerrand als de rijen', () => {

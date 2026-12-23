@@ -43,7 +43,7 @@ export function dagboekHtml(data) {
   const older = items.length > TILES ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-db-older>${icoon('tijd')}<span>Ouder</span></button>` : '';
   const list = items.length
     ? `<ol class="db-lijst" aria-label="Dagboek, nieuwste eerst">${items.map((e, i) => `<li${i >= TILES ? ' hidden' : ''}><button type="button" class="db-item" data-db="${esc(e.stepId)}">` +
-      `<img src="${picture(e.stepId)}" alt="" loading="lazy" decoding="async"><span class="db-titel">${esc(e.titel)}</span><span class="db-door">${esc(partName(e.part))}</span>` +
+      `<img src="${picture(e.stepId)}" alt="" decoding="async"><span class="db-titel">${esc(e.titel)}</span><span class="db-door">${esc(partName(e.part))}</span>` +
       `<template><h3>${esc(e.titel)}</h3>${e.door ? `<p class="db-wie">${esc(e.door)}</p>` : ''}<p>${esc(e.tekst)}</p></template></button></li>`).join('')}</ol>`
     : `<div class="ds-z-leeg db-leeg"><span class="ds-z-leeg__beeld">${icoon('verhaal')}</span><p class="ds-z-leeg__kop">Nog niets in het dagboek</p>` +
       '<button type="button" class="ds-z-knop" data-goto-sub="verhaal:opdrachten">Naar het verhaal</button></div>';
