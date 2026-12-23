@@ -94,7 +94,7 @@ import { bindSighting, announceSighting, sightingShowing } from './sightingnotic
 import { ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
-import { initPrompts, updatePrompts, hintCount, measureHudObstacles } from './prompts.js';
+import { initPrompts, updatePrompts, hintCount, measureHudObstacles, hintLearnedOnce, markHintLearned } from './prompts.js';
 import { hudPixelRatio, sizeSquareCanvas, getUiScale, onUiScaleChange } from './uiscale.js';
 import { initCards, updateCards } from './hudcards.js';
 import { markerColors, onPaletteChange } from './a11y.js';
@@ -283,7 +283,7 @@ export function initHud(world) {
   mission.setAttribute('aria-live', 'polite'); liveRegions.push(mission);
   // UI versie 2: een doelbalk met teken (tijdens het rijden de afslag), een paar woorden, stippen per stap, richting, afstand en klok
   mission.innerHTML = '<span class="hud-obj-sign">' + icoon('doel', { cls: 'hud-obj-icon' }) + '<b class="hud-obj-turn"></b></span>' +
-    '<div class="hud-obj-text"><div class="hud-mission-label"></div><div class="hud-mission-progress"></div><div class="hud-obj-keys" aria-label="Besturing" hidden></div><div class="hud-obj-regel" hidden></div></div><span class="hud-obj-dots"></span>' +
+    '<div class="hud-obj-text"><div class="hud-mission-label"></div><div class="hud-mission-progress"></div><div class="hud-obj-regel" hidden></div></div><span class="hud-obj-dots"></span>' +
     '<span class="hud-obj-way">' + icoon('pijl_omhoog', { cls: 'hud-obj-arrow' }) + '<span class="hud-obj-dist"></span></span><b class="hud-obj-time"></b>';
   zoneB.insertBefore(mission, gps);
 
@@ -398,6 +398,12 @@ export function initHud(world) {
   });
   mmWrap.addEventListener('pointerleave', () => { if (!mmPointer) return; mmPointer = null; mmHoverKey = ''; mmPrev = null; setMmTitle(''); });
 
+  // toetsuitleg op de hintplek rechtsonder (niet in de doelbalk), alleen de eerste keer (ADR 0096)
+  const keyHint = document.createElement('div');
+  keyHint.className = 'hud-obj-keys';
+  keyHint.hidden = true;
+  root.appendChild(keyHint);
+
   const fcol = document.createElement('div');
   fcol.className = 'hud-fcol';
   root.appendChild(fcol);
@@ -489,7 +495,7 @@ export function initHud(world) {
     vehName,
     missionLabel: mission.querySelector('.hud-mission-label'),
     missionProgress: mission.querySelector('.hud-mission-progress'),
-    objKeys: mission.querySelector('.hud-obj-keys'), // #824
+    objKeys: keyHint,
     objRegel: mission.querySelector('.hud-obj-regel'), // #987: regelwidgets onder de doelregel
     rwEgg: null, rwEggen: null, rwA: NaN, rwB: NaN, rwC: NaN, rwD: NaN,
     missionDist: mission.querySelector('.hud-obj-dist'),
@@ -2003,6 +2009,8 @@ function besturingLabel(token) {
 }
 // per device and per session, never saved: a new session shows the line again until the player has moved
 const practice = createPractice();
+const KEY_HINT_S = 10;
+let keyHintCtx = '', keyHintAt = 0;
 function updateObjectiveKeys(world, kind) {
   if (!els.objKeys) return;
   // "Toetshints uit" hoort ook deze regel te verbergen: hij stond in de doellijn en niet in
@@ -2011,11 +2019,19 @@ function updateObjectiveKeys(world, kind) {
   const speler = hoofdspeler(world);
   // only the first story goal counts as practice: metres covered there make its line step aside (firststeps.js)
   if (kind === 'story' && speler) trackPractice(practice, hintContext(speler), speler.x, speler.y);
-  const hint = hintsOn && (kind === 'mission' || kind === 'job' || kind === 'police' || kind === 'story') ? controlHint(world, speler, { eerstedoel: kind === 'story', practice }) : null;
+  let hint = hintsOn && (kind === 'mission' || kind === 'job' || kind === 'police' || kind === 'story') ? controlHint(world, speler, { eerstedoel: kind === 'story', practice }) : null;
+  // alleen als uitleg de eerste keer: na KEY_HINT_S seconden in beeld is hij geleerd (teller van de toetshints, prompts.js)
+  if (hint && getSettings().hudMode !== 'alles') {
+    const id = 'ctl-' + hint.context;
+    if (keyHintCtx !== id) { keyHintCtx = id; keyHintAt = world.time; }
+    if (hintLearnedOnce(id)) hint = null;
+    else if (world.time - keyHintAt > KEY_HINT_S) { markHintLearned(id); hint = null; }
+  }
   const sig = hint ? hint.context + '|' + hint.groepen.map((g) => g.keys.join('+') + g.werk).join('|') : '';
   if (sig === els.objKeysSig) return;
   els.objKeysSig = sig;
   els.objKeys.hidden = !hint;
+  document.body.classList.toggle('hud-keyhint-on', !!hint); // hooguit een hint tegelijk: de andere wijken
   if (!hint) { els.objKeys.innerHTML = ''; els.objKeys.removeAttribute('aria-label'); return; }
   els.objKeys.innerHTML = hint.groepen.map((g) => '<span class="hud-obj-key">' +
     g.keys.map((k) => glyphHtml(besturingLabel(k))).join('') +

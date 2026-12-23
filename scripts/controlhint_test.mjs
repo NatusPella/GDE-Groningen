@@ -1,6 +1,6 @@
 // #824: de compacte, altijd zichtbare bedieningsregel tijdens een missie (de eierrit is een
-// gewone missie met een voertuigstap). De regel is puur te berekenen; de HUD zet hem in de
-// bestaande doellijn (zone G), dus hij maakt geen eigen vak en kan de rest niet overlappen.
+// gewone missie met een voertuigstap). De regel is puur te berekenen; de HUD zet hem op de
+// hintplek rechtsonder, waar hooguit een hint tegelijk staat (ADR 0096).
 //   node scripts/controlhint_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -65,19 +65,17 @@ t('de eierrit is een missie met een voertuigstap: de rijregel komt daar ook', ()
   assert.ok(sleep.groepen.some((g) => g.werk === 'uitstappen'), 'uitstappen staat erbij');
 });
 
-t('de HUD zet de regel in de bestaande doellijn, zonder eigen vak of absolute positie', () => {
+t('de HUD zet de regel op de hintplek, buiten de doelbalk, en alleen de eerste keer', () => {
   const hud = lees('game/js/hud_panel.js');
-  assert.match(hud, /<div class="hud-obj-text">.*hud-obj-keys.*<\/div>/s, 'de regel zit in de doellijn (zone G)');
-  assert.match(hud, /objKeys: mission\.querySelector\('\.hud-obj-keys'\)/, 'de HUD heeft een verwijzing naar de regel');
+  assert.ok(!/hud-obj-text">[^\n]*hud-obj-keys/.test(hud), 'niet in de doelbalk');
+  assert.match(hud, /keyHint\.className = 'hud-obj-keys'/, 'een eigen vakje op de hintplek');
+  assert.match(hud, /hintLearnedOnce\(id\)/, 'alleen de eerste keer');
+  assert.match(hud, /objKeys: keyHint/, 'de HUD heeft een verwijzing naar de regel');
   assert.match(hud, /updateObjectiveKeys\(world, o\.kind\)/, 'de doellijn werkt de regel bij');
   assert.match(hud, /kind === 'mission' \|\| kind === 'job' \|\| kind === 'police'/, 'alleen bij missie, bijbaan of achtervolging');
   assert.match(hud, /physicalKey\(getSettings\(\)\.keyBinds/, 'de toetsen volgen de toetsenbordbinding');
   const css = lees('game/js/hud_panel.css');
-  // de eigen regel begint bij de selector, niet bij een voorwaarde als `body.hide-hints ...`:
-  // sinds de QoL-ronde verbergt die de regel ook als de speler de hints uitzet
-  const blok = /(?:^|\n)#hud \.hud-obj-keys \{([^}]*)\}/.exec(css);
-  assert.ok(blok, 'de CSS voor de regel bestaat');
-  assert.doesNotMatch(blok[1], /position:\s*absolute/, 'de regel is geen eigen vak op het scherm');
+  assert.match(css, /\n#hud \.hud-obj-keys \{ position: absolute; right: var\(--hud-edge\);/, 'de regel staat rechtsonder op de hintplek');
   assert.match(blok[1], /flex-wrap:\s*wrap/, 'hij wrapt binnen de doellijn');
   assert.match(blok[1], /font-size:\s*var\(--hud-min, 13px\)/, 'hij houdt de leesbare 13 px-vloer');
   assert.match(fs.readFileSync(new URL('../game/js/ds-keycap.css', import.meta.url), 'utf8'), /#hud \.hud-obj-key \{ --ds-kc-floor: 26px/, 'de toetskappen in de regel krijgen hun maat uit ds-keycap.css (hintrij, vloer 26 px, #985)');
