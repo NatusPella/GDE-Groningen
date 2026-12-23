@@ -1,7 +1,8 @@
 // Samen spelen: het scherm Serverbrowser (docs/COOP-LOBBY-FLOW.md, regels in serverbrowser.js). Eén scherm vanuit het hoofdmenu: links de lijst
 // met openbare sessies (ververst vanzelf, met Vernieuwen), rechts Hosten (standaard privé) en Aansluiten met een code. Resolvet met een keuze
 // { soort: 'host' | 'code' | 'lijst', ... } of null (Terug). Daarna volgt pas Kies savegame. Toetsenbord, muis en controller (de pijlen en A/B komen
-// als toetsen binnen, zoals bij de rest van het menu). Ontwerpsysteem: ds-z-knop en de .sb-regels in samenspelen.css.
+// als toetsen binnen, zoals bij de rest van het menu). Ontwerpsysteem: ds-z-knop en de .sb-regels in samenspelen.css; de vorm van versie 2
+// (blad onderin, Hosten en Code als tegels met een teken, de lijst rechts) staat in startscreen.css.
 import { createBrowser, reduceBrowser, zichtbaar, browserToets, TEKST } from './serverbrowser.js';
 import { startLijstBron } from './serverbrowserbron.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -9,6 +10,7 @@ import { leeftijdTekst, wereldTekst } from './net/serverlijst.js';
 import { MIN_MAX, ABS_MAX } from './coopplayers.js';
 import { VERSION } from './version.js';
 import { devWarn } from './devwarn.js';
+import { icoon } from './icons.js';
 
 let rootEl = null;
 // #1709: een melding die de Serverbrowser bij het volgende openen toont (de host viel weg of stopte tijdens het laden: je komt hier terug)
@@ -33,20 +35,21 @@ export function openServerbrowser(env = {}) {
     rootEl.innerHTML = `<section class="sb-vel">` +
       `<header class="sb-kop"><span class="sb-eyebrow">${esc(TEKST.eyebrow)}</span><h1 id="sb-titel">${esc(TEKST.titel)}</h1><p>${esc(TEKST.uitleg)}</p></header>` +
       `<div class="sb-kolommen">` +
-      `<section class="sb-lijst" aria-label="${esc(TEKST.lijstKop)}"><div class="sb-lijstkop"><h2>${esc(TEKST.lijstKop)}</h2>` +
-      `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-klein" data-act="ververs">${esc(TEKST.vernieuw)}</button></div>` +
-      `<input type="search" class="sb-veld" data-veld="zoek" data-osk="zoek" aria-label="${esc(TEKST.zoekLabel)}" placeholder="${esc(TEKST.zoekLabel)}" autocomplete="off" maxlength="40">` +
-      `<p class="sb-status" role="status" data-sb-status></p><ul class="sb-rijen" data-sb-rijen></ul><p class="sb-melding" role="alert" data-sb-fout></p></section>` +
       `<div class="sb-rechts">` +
-      `<section class="sb-kaart" aria-label="${esc(TEKST.hostenKop)}"><h2>${esc(TEKST.hostenKop)}</h2><p class="sb-hulp">${esc(TEKST.hostenUitleg)}</p>` +
+      `<section class="sb-kaart" aria-label="${esc(TEKST.hostenKop)}"><span class="sb-teken">${icoon('slot_open')}</span><h2>${esc(TEKST.hostenKop)}</h2><p class="sb-hulp">${esc(TEKST.hostenUitleg)}</p>` +
       `<label class="sb-label">${esc(TEKST.naamLabel)}<input type="text" class="sb-veld" data-veld="host-naam" data-osk="naam" maxlength="24" autocomplete="off" value="${esc(s.host.naam)}"></label>` +
       `<label class="sb-vink"><input type="checkbox" data-veld="host-openbaar"> <span>${esc(TEKST.openbaarLabel)}</span></label><p class="sb-hulp">${esc(TEKST.openbaarHulp)}</p>` +
       `<label class="sb-label">${esc(TEKST.limietLabel)}<select class="sb-veld" data-veld="host-max">${opties.map((n) => `<option value="${n}"${n === s.host.max ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
       `<p class="sb-melding" role="alert" data-sb-hostfout></p><button type="button" class="ds-z-knop" data-act="host">${esc(TEKST.hostenKnop)}</button></section>` +
-      `<section class="sb-kaart" aria-label="${esc(TEKST.codeKop)}"><h2>${esc(TEKST.codeKop)}</h2>` +
+      `<section class="sb-kaart" aria-label="${esc(TEKST.codeKop)}"><span class="sb-teken">${icoon('sleutel')}</span><h2>${esc(TEKST.codeKop)}</h2>` +
       `<label class="sb-label">${esc(TEKST.codeLabel)}<input type="text" class="sb-veld" data-veld="code" data-osk="tekst" placeholder="${esc(TEKST.codePlaats)}" autocomplete="off" spellcheck="false" maxlength="80"></label>` +
       `<p class="sb-melding" role="alert" data-sb-codefout></p><button type="button" class="ds-z-knop" data-act="code">${esc(TEKST.codeKnop)}</button></section>` +
-      `</div></div>` +
+      `</div>` +
+      `<section class="sb-lijst" aria-label="${esc(TEKST.lijstKop)}"><div class="sb-lijstkop"><h2>${esc(TEKST.lijstKop)}</h2>` +
+      `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-klein" data-act="ververs">${esc(TEKST.vernieuw)}</button></div>` +
+      `<input type="search" class="sb-veld" data-veld="zoek" data-osk="zoek" aria-label="${esc(TEKST.zoekLabel)}" placeholder="${esc(TEKST.zoekLabel)}" autocomplete="off" maxlength="40">` +
+      `<p class="sb-status" role="status" data-sb-status></p><ul class="sb-rijen" data-sb-rijen></ul><p class="sb-melding" role="alert" data-sb-fout></p></section>` +
+      `</div>` +
       `<footer class="sb-voet"><button type="button" class="ds-z-knop ds-z-knop--ghost" data-act="terug">${esc(TEKST.terug)}</button><span class="sb-vernieuwd" data-sb-vernieuwd></span></footer></section>`;
     document.body.appendChild(rootEl);
     const q = (sel) => rootEl.querySelector(sel);

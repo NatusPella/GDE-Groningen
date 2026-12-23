@@ -216,3 +216,14 @@ html.reduce-motion #start-screen, html.reduce-motion #start-screen * { animation
   #online-start.sp-hm .sp-menu__hints { grid-area: hints; margin: 0; padding: var(--ds-s-1) var(--ds-s-3); background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
   body.hm-3d-klaar #online-start.sp-hm::before { mask-image: linear-gradient(0deg, black 0, black 20%, transparent 55%); -webkit-mask-image: linear-gradient(0deg, black 0, black 20%, transparent 55%); }
 }
+
+/* UI versie 2 (ADR 0096): de sessielijst als blad onderin, met Hosten en Code als tegels met een teken en de lijst rechts */
+#serverbrowser .sb-teken { align-self: center; display: inline-flex; }
+#serverbrowser .sb-teken svg { width: 48px; height: 48px; }
+@media (min-width: 1000px) {
+  #serverbrowser.sb-wrap { align-items: flex-end; padding-bottom: var(--ds-s-4); }
+  #serverbrowser .sb-vel { width: min(1180px, 96vw); max-height: 94vh; gap: var(--ds-s-3); }
+  #serverbrowser .sb-kolommen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--ds-s-3); align-items: stretch; }
+  #serverbrowser .sb-rechts { display: contents; }
+  #serverbrowser .sb-kaart > h2 { text-align: center; }
+}
