@@ -21,3 +21,4 @@
 #pause-menu .td-next { padding: var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-klein); }
 #pause-menu .td-next-t { font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
 #pause-menu .td-next-prog { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+#pause-menu .pa-tile-stand { display: flex; align-items: center; gap: var(--ds-s-3); margin: 0; padding: var(--ds-s-2) var(--ds-s-3); }
