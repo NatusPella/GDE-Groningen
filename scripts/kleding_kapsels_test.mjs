@@ -3,6 +3,7 @@
 // verschijnen. Zonder GPU, zonder Electron; niet in beeld bekeken.
 //   node scripts/kleding_kapsels_test.mjs
 import './node3d.mjs';
+const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const M = await import('../game/js/modularpeople.js');
@@ -49,3 +50,22 @@ for (const kind of ['cap', 'beanie', 'flatcap']) for (const st of Object.keys(HS
 }
 assert.equal(door, 0, `${door} van ${punten} punten steken door de pet`);
 console.log(`kleding_kapsels_test: ${punten} punten onder pet of muts, niets steekt erdoor`);
+
+// #1611: kaal en kortgeknipt mogen geen opgestoken kapsel laten staan: op de vrouw steekt geen haarpunt buiten de schedel.
+{
+  const style = 'buzz';
+  const m = M.buildModularFromAppearance({ variant: 'female', hairStyle: style, hair: 0x123456, skin: 0xd9a47a, character: 'anita' });
+  const hoofd = m.userData.qLook.parts.hoofd;
+  const rigMan = JSON.parse(fs.readFileSync(new URL('../game/models/mensen/vrouw.json', import.meta.url)));
+  const hf = rigMan.parts.find((p) => p.id === hoofd).face, f = M.capFrame(hf, 'none');
+  const a = m.userData.body.geometry.attributes, kleur = a.color.array, P = a.position.array;
+  const ref = new THREE.Color(0x123456).lerp(new THREE.Color(0xd9a47a), 0.45);
+  let haar = 0, buiten = 0;
+  for (let v = 0; v < a.position.count; v++) {
+    if (Math.abs(kleur[v * 3] - ref.r) > 0.002 || Math.abs(kleur[v * 3 + 1] - ref.g) > 0.002 || Math.abs(kleur[v * 3 + 2] - ref.b) > 0.002) continue;
+    haar++;
+    if (Math.hypot((P[v * 3] - f.cx) / f.rx, (P[v * 3 + 1] - f.cy) / f.ry, (P[v * 3 + 2] - f.zc) / f.rz) > M.SKULL_FIT.buzz + 0.02) buiten++;
+  }
+  assert.ok(haar > 20 && buiten === 0, `kortgeknipt: ${buiten} van ${haar} haarpunten buiten de schedel`);
+  console.log(`kleding_kapsels_test: ${haar} stoppelpunten liggen op de schedel`);
+}

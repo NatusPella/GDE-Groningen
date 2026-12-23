@@ -251,10 +251,8 @@ function colorFor(rig, part, palIdx, look, out) {
     return out.copy(_base.setHex(look.skin)).multiplyScalar(Math.min(1.2, k));
   }
   // #1611 B2: kaal en kortgeknipt delen het hoofd met andere korte kapsels; de haarverf maakt ze toch anders: kaal krijgt de huidkleur, kortgeknipt een stoppellaag
-  // drie hoofden hebben hun haar niet als 'Hair' in het pack (#1611): zonder deze regel pakt de haarverf ze niet
-  const packHair = (part.id === 'Formad_Head' && m === 'Red') || (part.id === 'Worker_Head' && m === 'DarkBrown') || (part.id === 'Punk_Head' && look.hairStyle === 'mohawk' && /^(red|pink)/i.test(m));
-  const isHair = packHair || /hair/i.test(m);
-  if (isHair && !/eyebrow|moustache|beard/i.test(m) && (look.hairStyle === 'bald' || look.hairStyle === 'buzz')) {
+  const isHair = hairMat(part, m, look.hairStyle);
+  if (isHair && (look.hairStyle === 'bald' || look.hairStyle === 'buzz')) {
     out.copy(_base.setHex(look.hair));
     return look.hairStyle === 'bald' ? out.copy(_base.setHex(look.skin)) : out.lerp(_base.setHex(look.skin), 0.45);
   }
@@ -328,6 +326,24 @@ export const capRimDy = (f, dx, dz) => { const h = Math.hypot(dx / f.rx, dz / f.
 export const CAP_INNER = 0.88;
 // waar een punt ligt t.o.v. de stof (1 = op de koepel of de zoom): boven cy de ellips, eronder de horizontale ellips
 export const capDomeR = (f, dx, dy, dz) => Math.hypot(dx / f.rx, Math.max(0, dy) / f.ry, dz / f.rz);
+// het haarmateriaal van een hoofd; drie hoofden hebben hun haar niet als 'Hair' in het pack (#1611): zonder deze uitzondering pakt de haarverf ze niet
+function hairMat(part, m, style) {
+  if (/eyebrow|moustache|beard/i.test(m)) return false;
+  return /hair/i.test(m) || (part.id === 'Formad_Head' && m === 'Red') || (part.id === 'Worker_Head' && m === 'DarkBrown') || (part.id === 'Punk_Head' && style === 'mohawk' && /^(red|pink)/i.test(m));
+}
+// Kaal en kortgeknipt (#1611): alleen verven liet een opgestoken kapsel in huidkleur staan (de knot en lokken van het vrouwenhoofd). Al het haar
+// dat buiten de schedel steekt gaat erop (kaal iets erbinnen), ook wat in de nek hangt.
+export const SKULL_FIT = { bald: 0.86, buzz: 0.92 };
+function shaveHair(rig, p, P, v0, face, style) {
+  const f = capFrame(face, 'none'), max = SKULL_FIT[style], pal = rig.man.palette;
+  for (let v = 0; v < p.vCount; v++) {
+    if (!hairMat(p, pal[p.vcol[v]].mat, style)) continue;
+    const o = (v0 + v) * 3, dx = P[o] - f.cx, dy = P[o + 1] - f.cy, dz = P[o + 2] - f.zc;
+    const r = Math.hypot(dx / f.rx, dy / f.ry, dz / f.rz);
+    const lim = dy < (dx > -0.03 ? -0.02 : -0.07) ? 0.55 : max;   // lokken onder de ogen (opzij) of in de nek gaan in het hoofd: anders een baard van stoppels
+    if (r > lim) { const k = lim / r; P[o] = f.cx + dx * k; P[o + 1] = f.cy + dy * k; P[o + 2] = f.zc + dz * k; }
+  }
+}
 function squashHair(rig, p, P, v0, face, kind) {
   const f = capFrame(face, kind), pal = rig.man.palette;
   for (let v = 0; v < p.vCount; v++) {
@@ -764,6 +780,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
     SW.set(p.vsw, v0 * 4);
     // onder een pet of muts: het haar boven de rand gaat binnen de koepel (geen plukken door de stof)
     if (p.slot === 'hoofd' && face && look.cap) squashHair(rig, p, P, v0, face, look.cap);
+    if (p.slot === 'hoofd' && face && SKULL_FIT[look.hairStyle]) shaveHair(rig, p, P, v0, face, look.hairStyle);
     // grijphand: de vertices van de vingers op hun gekrulde plek (om een stang van ~3,5 cm)
     if (grip && p.gCount) for (let k = p.gStart; k < p.gStart + p.gCount; k++) {
       if (grip !== true && rig.grip.side[k] !== grip) continue;   // alleen de gevraagde hand
