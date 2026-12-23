@@ -79,7 +79,8 @@ export function splitTiles(root, opts) {
       if (sub) { const s = document.createElement('small'); s.textContent = sub; tile.append(s); }
       tiles.append(tile);
       // every button looks like a button; the first one that works is the one yellow action
-      const main = row.querySelector('button.bz-hoofd:not([disabled])') || row.querySelector('button:not([disabled]):not([aria-disabled="true"]):not(.ds-z-link)');
+      // selling or handing back is never the yellow action: Enter on a tile would land on it
+      const main = row.querySelector('button.bz-hoofd:not([disabled])') || row.querySelector('button:not([disabled]):not([aria-disabled="true"]):not(.ds-z-link):not([data-mc="verkoop"]):not([data-mc="terug"]):not([data-pc="verkoop"])');
       for (const b of row.querySelectorAll('button:not(.ds-z-link)')) b.classList.add('ds-z-knop', 'ds-z-knop--secundair');
       if (main) { main.classList.add('tb-main'); main.classList.remove('ds-z-knop--secundair'); }
       row.classList.add('tb-row');
