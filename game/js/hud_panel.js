@@ -806,7 +806,7 @@ function updateVehicleName(dt, world) {
   if (vehNameTimer > 0) {
     vehNameTimer -= dt;
     if (vehNameTimer <= 0) els.vehName.classList.remove('on');
-  } else if (!v) els.vehName.classList.remove('on');
+  } else if (!v && els.vehName.classList.contains('on')) els.vehName.classList.remove('on'); // alleen schrijven bij een wijziging
 }
 
 // De dempindicator (#434): alleen zichtbaar als het geluid uit staat. #966: geen
@@ -815,7 +815,7 @@ function updateVehicleName(dt, world) {
 let muteHint = '';
 function updateMute() {
   const demp = isMuted();
-  els.mute.hidden = !demp;
+  if (els.mute.hidden === demp) els.mute.hidden = !demp;
   if (!demp) return;
   const touch = document.documentElement.classList.contains('touch-device');
   const label = dempMelding(true, { touch });
@@ -1428,7 +1428,8 @@ function updateWanted(world) {
     const rest = Math.ceil(zoekStand(world).rest);
     if (rest !== els.searchRest) { els.searchRest = rest; els.search.firstChild.setAttribute('aria-label', `Zoekgebied, nog ${rest} seconden tot een ster minder`); }
   }
-  els.search.hidden = !(searching && world.wanted > 0);
+  const zoekUit = !(searching && world.wanted > 0);
+  if (els.search.hidden !== zoekUit) els.search.hidden = zoekUit;
   const why = ster > 0 && world.stats ? whyIcoon(world.stats.lastWantedWhy) : null; // #1675: eigen laatste ster, lokaal per speler
   const key = ster + (searching ? 's' : '') + (why ? why.groep : '');
   els.mmWrap.classList.toggle('wanted', ster > 0);
@@ -1930,7 +1931,7 @@ function updateRegelwidgets(world, kind) {
   const jobRegels = updateJobRegels(world, kind);
   if (!egg) {
     if (els.rwEgg) { els.rwEgg.verberg(); els.rwEggen.verberg(); }
-    if (!limo && !jobRegels) els.objRegel.hidden = true;
+    if (!limo && !jobRegels && !els.objRegel.hidden) els.objRegel.hidden = true;
     return;
   }
   const vracht = egg.eggsVracht || { label: 'Eieren', icoon: 'ei' }; // V3c (#1460): M28 rijdt dozen
@@ -1967,7 +1968,7 @@ function updateJobRegels(world, kind) {
     w.ververs();
   }
   for (const [id, w] of wid) if (!nu.has(id)) w.verberg();
-  els.objRegel.hidden = false;
+  if (els.objRegel.hidden) els.objRegel.hidden = false;
   return true;
 }
 

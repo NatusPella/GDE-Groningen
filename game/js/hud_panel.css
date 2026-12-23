@@ -1057,7 +1057,7 @@ body.plane-flying #hud .hud-obj-dots { display: none; }
 /* opgeslagen: alleen het teken; een kapotte opslag houdt zijn woorden */
 #hud .hud-saved:not(.hud-saved-broken) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #hud .hud-saved:not(.hud-saved-broken) svg { width: 22px; height: 22px; }
-#hud .hud-saved { align-self: flex-start; }
+#hud .hud-fcol > .hud-saved { left: 0; bottom: calc(100% + 6px); }
 
 /* radio: teken, titel en artiest; de zendernaam staat al bij de snelheidsmeter */
 #hud .hud-nowplaying small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1071,7 +1071,7 @@ body.plane-flying #hud .hud-obj-dots { display: none; }
 #hud .hud-speedo .sp-main { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 170px; height: 170px; min-width: 0; padding: 0; border-radius: var(--ds-r-pil); }
 #hud .hud-speedo .sp-val { font-size: var(--ds-t-display); line-height: 0.9; text-align: center; }
 #hud .hud-speedo .sp-unit { line-height: 1; }
-#hud .hud-speedo .sp-gears { position: absolute; bottom: 20px; left: 0; right: 0; justify-content: center; }
+#hud .hud-speedo .sp-gears { position: absolute; bottom: 20px; left: 0; right: 0; justify-content: center; justify-self: center; }
 #hud .hud-speedo .sp-rpm { position: absolute; inset: 4px; width: auto; height: auto; }
 #hud .hud-speedo .sp-rpm path { stroke-width: 11; stroke-linecap: round; }
 #hud .hud-speedo .rpm-bg { stroke: var(--ds-c-ink-papier); filter: brightness(0.92); }
