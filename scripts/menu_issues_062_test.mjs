@@ -159,10 +159,9 @@ const html = leesHtml();
 
 // --- #911: de rail vertelt waar je bent ---------------------------------------------------
 {
-  ok(/pm-rail-h/.test(pm) && /pm-rail-group/.test(pm), '#911: de rail heeft groepen met een kop');
+  ok(/topHtml\(/.test(pm) && /sideHtml\(/.test(pm), '#911: het menu heeft tabs bovenin en de onderdelen links (ADR 0096)');
   ok(/function railPosition/.test(pm) && /pm-sheet-pos/.test(pm), '#911: de bladkop zegt in welke groep en op welke plek je bent');
   ok(!/data-gcount/.test(pm) && !/class="cnt"/.test(pm), 'de groepskoppen tonen geen aantallen (eigenaar 21-11): getallen zijn voor meldingen');
-  ok(/#pause-menu \.pm-rail-h \{/.test(css), '#911: de groepskop is klein en stil');
   ok(/pm-sheet-pos:empty/.test(css), '#911: zonder plek (het hoofdmenu) blijft de regel weg');
   // elke sectie heeft één korte zin, en die zegt wat je er doet
   const secties = new Function('return ' + pm.slice(pm.indexOf('const SECTIONS = [') + 'const SECTIONS = '.length, pm.indexOf('];', pm.indexOf('const SECTIONS = [')) + 1))();
@@ -220,9 +219,8 @@ const html = leesHtml();
 // --- review 0.62: de railkoppen en de positieaanduiding halen 4,5:1 -------------------
 {
   const kleur = (re) => { const m = css.match(re); return m ? m[1].trim() : ''; };
-  const railH = kleur(/#pause-menu \.pm-rail-h \{[^}]*color: ([^;]+);/);
   const pos = kleur(/#pause-menu \.pm-sheet-pos \{[^}]*color: ([^;]+);/);
-  ok(railH === 'var(--mut)' && pos === 'var(--mut)', 'review: de navigatielabels gebruiken de leesbare mut-token', `${railH}|${pos}`);
+  ok(pos === 'var(--mut)', 'review: de navigatielabels gebruiken de leesbare mut-token', pos);
   // de token echt doorrekenen op de donkerste en de lichtste menukaart
   let m = menuCss.match(/--mut: rgba\(([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\)/);
   // sinds 21-11 een token: color-mix(in srgb, var(--ds-c-creme) 68%, transparent); crème is 240,237,228

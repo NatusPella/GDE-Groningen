@@ -230,7 +230,7 @@ t('het uitslagbord noemt wat het opleverde; de markt staat gesorteerd; training 
   const ratings = [...markt.matchAll(/rating (\d+)/g)].map((x) => +x[1]);
   assert.ok(ratings.length >= 5, 'er staan spelers op de markt');
   for (let i = 1; i < ratings.length; i++) assert.ok(ratings[i] <= ratings[i - 1], 'de beste staat bovenaan');
-  assert.match(viewHtml(C.advanceDays(start(), 3, getClub).career, 'training', env), /Energie nu<[/]small><b>\d+%/);
+  assert.match(viewHtml(C.advanceDays(start(), 3, getClub).career, 'training', env), /Energie nu<[/]small><span class="ds-z-blok/);
 });
 
 console.log(`voetbal_verfijn_test ok: ${n} testen`);

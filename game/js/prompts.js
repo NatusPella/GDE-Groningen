@@ -679,7 +679,7 @@ function renderWorldPrompts(world, primary) {
   const ui = getUiScale();
   const obst = hudObstacles();
   for (const s of wps) {
-    if (!s.el.classList.contains('in')) { if (s.chipTr) { s.chip.style.translate = ''; s.chipTr = ''; } s.el.classList.remove('wp-los'); continue; }
+    if (!s.el.classList.contains('in')) { if (s.chipTr) { s.chip.style.translate = ''; s.chipTr = ''; } if (s.el.classList.contains('wp-los')) s.el.classList.remove('wp-los'); continue; }
     const rel = s.rel[s.flip];
     if (!rel) continue;
     const left = s.fx + rel.l, right = s.fx + rel.r, top = s.fy + rel.t, bottom = s.fy + rel.b;

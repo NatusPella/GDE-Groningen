@@ -38,8 +38,8 @@ t('kopen en huren: geld, plek, melding en de rij in het machinepark; verkopen en
   klik({ mc: 'koop-cat', type: 'trekker-klein' });
   assert.match(el.innerHTML, /Wierdetrekker W60 gekocht voor €9\.000/);
   assert.equal(world.money, 91000);
-  assert.match(el.innerHTML, /diesel 100%/);
-  assert.match(el.innerHTML, /goed \(slijtage 0%\)/);
+  assert.match(el.innerHTML, /diesel <span class="ds-z-blok" role="img" aria-label="Diesel: 5 van 5"/);
+  assert.match(el.innerHTML, /goed <span class="ds-z-blok" role="img" aria-label="Staat: 5 van 5"/);
   assert.match(el.innerHTML, /van jou/);
   assert.match(el.innerHTML, /op Boerderij De Zonnehoek/);
   klik({ mc: 'huur-cat', type: 'ploeg-3' });

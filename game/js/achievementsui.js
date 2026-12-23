@@ -16,7 +16,7 @@ import { iconSvg, ICON_PATHS } from './achievementicons.js';
 import { fillBars, countTo } from './motion.js';
 import { rijAttr, rijPlan, afterFrame, rijenKlaar, staffelDuur, calmState, tikGetal } from './dsmicro.js';
 import { listPlan } from './achievementunlock.js'; // DS3: staffel van de rijen, eenmalige glans, teller en balken (ds-micro.css)
-import { achStilNoot, achPct as pctOf, achNear, achDone, achCategoryOrder, achCategoryPct, achWhen, achFmt, achZoek, achZoekLeeg, achZoekTekst, eerlijkPct } from './menumodels.js';
+import { achStilNoot, achPct as pctOf, achNear, achDone, achCategoryOrder, achCategoryPct, achWhen, achFmt, achZoek, achZoekLeeg, achZoekTekst } from './menumodels.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { kunstBoekjeModel, kunstBoekjeHtml } from './kunst/artbooklet.js';
 import { lifetimeSnapshot } from './achievements.js';
@@ -111,7 +111,7 @@ function row(it, catLabel, i = 0) {
   let end = '';
   if (it.unlocked) end = freshIds.has(it.id) ? '<span class="t g">nieuw</span>' + CHECK : CHECK;
   else if (it.hidden) end = LOCK;
-  else if (bijna) end = `<span class="pa-row-end"><span class="v">${fmtAmount(it.progress.cur, it.progress.unit)}/${fmtAmount(it.progress.goal, it.progress.unit)}</span><span class="pa-row-pct">${eerlijkPct(pctOf(it) / 100)}%</span></span>`;
+  else if (bijna) end = `<span class="pa-row-end"><span class="v">${fmtAmount(it.progress.cur, it.progress.unit)}/${fmtAmount(it.progress.goal, it.progress.unit)}</span></span>`;
   const ra = rijAttr(i, glansIds.has(it.id) ? 'ds-m-glans ds-m-glanst' : '', { rustig: !staffelAan || calmState() }); // DS3: gestaffeld binnenkomen, een net-ontgrendelde rij glanst één keer
   return `<button type="button"${it.hidden ? ' aria-label="Geheime prestatie"' : ''} class="m-li${it.unlocked ? '' : ' off'}${bijna ? ' near' : ''}${sel === it.id ? ' sel' : ''}${ra.klasse ? ' ' + ra.klasse : ''}"${ra.stijl ? ` style="${ra.stijl}"` : ''} data-ach="${esc(it.id)}" data-cat-label="${esc(catLabel)}"${sel === it.id ? ' aria-current="true"' : ''}>` +
     `<span class="pa-ico">${iconSvg(it)}</span><span class="nm"><span class="one">${title}</span>${it.unlocked && it.at ? `<span class="mut one">${whenText(it.at)}</span>` : ''}${rowbar}</span>${end}</button>`;
@@ -150,7 +150,7 @@ function catTile(c) {
       `<span class="pa-tile-ico" aria-hidden="true">${iconSvg({ id: '', cat: c.cat, hidden: false })}</span>` +
       `<span class="pa-tile-h"><b>${esc(c.label)}</b>${note}</span>` +
       `<span class="pa-tile-next">${nextLine}</span>` +
-      `<span class="pa-tile-end"><span class="pa-tile-pct">${pct}%</span><span class="pa-tile-chev" aria-hidden="true">${CHEV}</span></span>` +
+      `<span class="pa-tile-end"><span class="pa-tile-chev" aria-hidden="true">${CHEV}</span></span>` +
     `</button>` +
     streep(pct, `${c.done} van ${c.items.length}`, false, `c-${c.cat}`) + `</div>` +
     `<div class="m-fold" ${open ? '' : 'hidden'}>${items.map((a, i) => row(a, c.label, i)).join('')}</div></div>`;
@@ -256,7 +256,7 @@ function nogNietTekst(catLabel) {
 // de tabrij en de vier getallen die er iets betekenen. Geen nieuwe definities: alles komt uit
 // getAchievementSummary en dezelfde view als de lijst eronder.
 function heroHtml(sum, near, verborgen) {
-  const pctTekst = eerlijkPct(sum.total ? sum.done / sum.total : 0, sum.total > 0 && sum.done >= sum.total);
+  
   const teGaan = Math.max(0, sum.total - sum.done);
   const klaar = sum.total > 0 && sum.done >= sum.total;
   const lead = klaar
@@ -265,7 +265,7 @@ function heroHtml(sum, near, verborgen) {
     : 'Prestaties blijven bewaard, ook bij een nieuw spel.';
   const cijfer = (n, woord) => `<span class="ds-z-waarde"><span class="ds-z-waarde__getal">${n}</span><span class="ds-z-waarde__eenheid">${woord}</span></span>`;
   return '<section class="ds-zeef ds-z-kaart ds-z-kaart--recht pa-hero" aria-label="Prestaties">' +
-    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">Je stand</span>${chip(klaar ? 'succes' : 'selectie', klaar ? 'ok' : 'ster', `${pctTekst}%`)}</div>` +
+    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">Je stand</span>${chip(klaar ? 'succes' : 'selectie', klaar ? 'ok' : 'ster', `${sum.done} van ${sum.total}`)}</div>` +
     '<div class="pa-hero-rij">' + `<p class="ds-z-kaart__tekst">${esc(lead)}</p>` +
     '<div class="pa-hero-cijfers">' + cijfer(sum.done, 'behaald') + cijfer(teGaan, 'nog te gaan') + cijfer(near.length, 'bijna binnen') + cijfer(verborgen, 'nog geheim') + '</div></div>' +
     '</section>'; // #999: geen tweede balk "0 van 238 behaald": die staat al bovenaan naast de tabbladen
