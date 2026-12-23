@@ -973,7 +973,6 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 
 /* #605: het tabblad Aanraken toont de knoppen op het scherm in dezelfde capstijl als de rest;
    de lange uitleg in Hulp zet de korte actie vooraan, zodat elke regel te scannen blijft. */
-#pause-menu .pm-touchcap { min-width: 44px; height: 30px; padding: 0 10px; font-size: 16px; }
 /* #1279: Aanraken als schets van het scherm (16:9), knoppen als de ronde knoppen van de touchbalk */
 #pause-menu .pm-tscherm { position: relative; aspect-ratio: 16 / 9; max-width: 480px; margin-top: var(--ds-s-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); overflow: hidden; }
 #pause-menu .pm-tknop { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 30px; padding: 0 var(--ds-s-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-family: var(--ds-font-kop); font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
@@ -1086,7 +1085,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm :is(.bebas, .m-bebas, .m-eb, .m-h1, .m-h2, .m-num, .m-tab, .m-val, .m-gh, .ra, .m-bp, .m-bg, .m-bt, .cp-btn, .cp-title, .m-pk output) { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 #pause-menu.gm :is(.m-h1, .m-h2) { text-shadow: var(--ds-misdruk); color: var(--ds-c-ink-inkt); }
 #pause-menu.gm .m-eb { color: var(--ds-zeef-kop); }
-#pause-menu.gm .m-tab small, #pause-menu.gm .ra .n, #pause-menu.gm .pm-rail-h { font-family: var(--ds-font-zeef-tekst); }
+#pause-menu.gm .m-tab small, #pause-menu.gm .ra .n { font-family: var(--ds-font-zeef-tekst); }
 /* de rail: een papieren plaatje */
 /* het blad */
 #pause-menu.gm .m-panel { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
@@ -1255,7 +1254,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 /* Tekst minstens 13 px op het scherm, ook op 1280x720 waar het menu verkleind staat (--menu-min = 13px / zoom); gemeten met scripts/ui/menucontrast_scenes.js */
 #pause-menu.gm .mut.pm-sheet-pos { font-size: max(13px, var(--menu-min)); }
 #pause-menu.gm .lb-loon, #pause-menu.gm .m-note.td-begin-lead, #pause-menu.gm .mut.gar-meme, #pause-menu.gm .pm-hub-teller.mut, #pause-menu.gm .pm-ver, #pause-menu.gm .vh-hint { font-size: max(14px, var(--menu-min)); }
-#pause-menu.gm .mut.pm-q-info, #pause-menu.gm .pm-badge { font-size: max(15px, var(--menu-min)); }
+#pause-menu.gm .pm-badge { font-size: max(15px, var(--menu-min)); }
 #pause-menu.gm .foto-tip, #pause-menu.gm .m-eb, #pause-menu.gm .m-tab, #pause-menu.gm .mut.one.pm-ook, #pause-menu.gm .pa-tile-fig, #pause-menu.gm .pm-k-sep, #pause-menu.gm .pm-seg-hint.mut, #pause-menu.gm .sp-cat-n, #pause-menu.gm .td-acthero-lead { font-size: max(16px, var(--menu-min)); }
 #pause-menu.gm .ov-tl.mut, #pause-menu.gm .pm-cdesc { font-size: max(17px, var(--menu-min)); }
 #pause-menu.gm .m-chip, #pause-menu.gm .m-note.pm-hline, #pause-menu.gm .mut.sp-leeg.sp-empty, #pause-menu.gm .pm-errsum, #pause-menu.gm .pm-hero-lead, #pause-menu.gm .pm-note, #pause-menu.gm .vh-party { font-size: max(18px, var(--menu-min)); }
@@ -1517,7 +1516,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-nu-tegels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-s-3); flex: none; }
 
 /* Spelen: voorloper van spelenui.js */
-#pause-menu .pm-spelen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-4); padding: var(--ds-s-5); }
 
 /* Het kleine pauzeblad */
 #pause-menu .pm-kort[hidden] { display: none; }
@@ -1559,7 +1557,6 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
 #pause-menu :is(.pm-nu-acties, .pm-nu-chip, .pm-kort__knoppen, .pm-kort__heel) svg { width: 28px; height: 28px; flex: none; }
 #pause-menu .pm-nu-acties { align-items: center; }
 #pause-menu .pm-nu-acties .ds-z-knop { min-height: 64px; }
-#pause-menu .pm-top__toets .pm-k { font-size: var(--ds-t-hulp); }
 
 /* Systeem > Opslaan (ADR 0096): het huidige spel groot met één gele knop, de andere daden als grote knoppen, de plekken als tegels */
 #pause-menu .sp-body.pm-opslaan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ds-s-4); }

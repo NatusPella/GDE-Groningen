@@ -4,7 +4,7 @@
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
-export const HOLD_MS = 600;
+const HOLD_MS = 600;
 
 export function sheetHtml(s, { icon = (n) => icoon(n), coop = false, controls = '', showControls = false } = {}) {
   return `<main class="pm-kort__blad ds-z-kaart ds-z-kaart--recht" aria-label="Pauze">` +

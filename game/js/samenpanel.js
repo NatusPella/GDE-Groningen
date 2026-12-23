@@ -48,7 +48,7 @@ function uitlegHtml() {
 }
 
 // Na naam en akkoord: grote tegels. De data-act's zijn die van de wizard (lobbyui.js), zodat testbank en beeldscènes dezelfde knoppen vinden.
-export function samenTegelsHtml({ rtc = true, toegestemd = false } = {}) {
+function samenTegelsHtml({ rtc = true, toegestemd = false } = {}) {
   const tegel = (icon, label, extra, attrs) => tile({ icon, label, cls: 'cs-tegel', attrs, extra: `<small>${esc(extra)}</small>` });
   return '<div class="cs-start"><div class="cs-tegels" role="group" aria-label="Wat wil je doen">' +
     tegel('plus', 'Open je spel', 'Anderen doen mee', 'data-act="kies-host"') +

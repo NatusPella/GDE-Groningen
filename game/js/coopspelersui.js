@@ -287,7 +287,7 @@ export const spelersOverlayZichtbaar = () => !!overlay && overlay.style.display 
 // ---- het onderdeel Spelers in het pauzemenu
 // Spelers als kaarten (ADR 0096): de eigen kleur en vorm van iedere speler groot, met wat hij doet, waar hij is en de verbinding.
 // data-kies en data-slot als in de oude tabel; kiezen toont rechts het detail. De laatste tegel gaat naar Uitnodigen.
-export function spelerKaartenHtml(rijen, { sel = null, wachtkamer = false } = {}) {
+function spelerKaartenHtml(rijen, { sel = null, wachtkamer = false } = {}) {
   const kaart = (r) => {
     const n = r.niveau || (r.verbinding === 'lost' ? 'weg' : r.verbinding === 'lag' ? 'slecht' : 'goed'), weg = n === 'weg';
     const waar = !r.jij && r.afstandTekst ? `${r.afstandTekst}${r.richting ? ` ${r.richting.pijl} ${r.richting.woord}` : ''}` : (weg ? 'laatst gezien' : '');

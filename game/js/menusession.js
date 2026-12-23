@@ -5,7 +5,7 @@
 
 import { hoofdspeler } from './players.js';
 
-export const TRAIN_EXIT_SPEED = 2; // m/s, the same limit as stepping out with E (traindrive.js EXIT_MAX_SPEED)
+const TRAIN_EXIT_SPEED = 2; // m/s, the same limit as stepping out with E (traindrive.js EXIT_MAX_SPEED)
 
 const GAMES = {
   voetbal: ['Wedstrijd', 'voetbal'], penalty: ['Penalty\'s', 'voetbal'], voetbaltraining: ['Training', 'voetbal'], discgolf: ['Discgolf', 'doel'], pitchputt: ['Pitch en putt', 'doel'],

@@ -50,7 +50,7 @@ const STOP_BOX = '<div class="pm-confirm pm-nu-stop" data-stop-confirm hidden><p
 
 // Eén ingang voor vastzitten: is er meer dan één uitweg (vrij zetten, naar het doel, stap overslaan), dan vraagt de tegel Zit vast welke.
 const VAST_LABEL = { unstuck: 'Zet me vrij', 'bring-goal': 'Breng me bij het doel', 'skip-story': 'Sla deze stap over' };
-export const stuckBox = (choices) => '<div class="pm-confirm pm-nu-vast" data-vast-box hidden><p>Vastgelopen?</p><div class="m-acts">' +
+const stuckBox = (choices) => '<div class="pm-confirm pm-nu-vast" data-vast-box hidden><p>Vastgelopen?</p><div class="m-acts">' +
   choices.map(([a, l]) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-action="${a}">${esc(VAST_LABEL[a] && !/missie/.test(l) ? VAST_LABEL[a] : l.replace(/^Vastgelopen\? /, ''))}</button>`).join('') +
   '<button type="button" class="ds-z-knop ds-z-knop--ghost" data-action="vast-dicht">Terug</button></div></div>';
 
