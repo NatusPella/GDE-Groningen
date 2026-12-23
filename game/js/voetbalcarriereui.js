@@ -314,10 +314,14 @@ let trainer = null;
 export function registerTrainer(fn) { trainer = typeof fn === 'function' ? fn : null; }
 export function registerCoachLauncher(fn) { coachLauncher = fn; }
 
-export function renderVoetbalPanel(el, w = null, close = null) {
+// The same menu has a second entry: Club under property (bezitui.js) passes start = 'club' and keeps its own chosen part on the element.
+const redraw = (el) => (el._bzRerender ? el._bzRerender() : renderVoetbalPanel(el));
+export function renderVoetbalPanel(el, w = null, close = null, start = null) {
   if (!el) return;
   host = el; if (w) wereld = w; if (close) sluit = close;
   zetCss();
+  if (start && el.dataset && !el.dataset.vbTab) el.dataset.vbTab = start;
+  if (el.dataset && el.dataset.vbTab) tab = el.dataset.vbTab;
   const restore = keepFocus(el);
   el.innerHTML = viewHtml(V.getCareer(), tab, envFor(wereld, progressFn()));
   
@@ -326,8 +330,9 @@ export function renderVoetbalPanel(el, w = null, close = null) {
   if (!el.dataset.vbAan) {
     el.dataset.vbAan = '1';
     el.addEventListener('click', (e) => {
+      host = el; if (el.dataset.vbTab) tab = el.dataset.vbTab;
       const cl = e.target.closest && e.target.closest('[data-cl]');
-      if (cl) { clubAct(wereld, cl.dataset); renderVoetbalPanel(host); return; }
+      if (cl) { clubAct(wereld, cl.dataset); redraw(el); return; }
       const b = e.target.closest && e.target.closest('[data-vb]');
       if (!b) return;
       const reden = uitReden(b);
@@ -335,7 +340,7 @@ export function renderVoetbalPanel(el, w = null, close = null) {
       act(b.dataset.vb, b);
     });
     // het tenue op het tabblad Club: 1, 2, 3 en min en plus
-    el.addEventListener('keydown', (e) => { if (tab === 'club' && clubKeys(e, wereld, el)) renderVoetbalPanel(host); });
+    el.addEventListener('keydown', (e) => { if (tab === 'club' && clubKeys(e, wereld, el)) redraw(el); });
   }
 }
 // Een uitgeschakelde knop (aria-disabled, met de reden in title) doet niets: de reden is de melding.
@@ -357,7 +362,7 @@ function melding(a, r) { const t = actieBericht(a, r); if (t && wereld && wereld
 function act(a) {
   const c = V.getCareer();
   if (vraagtBevestiging(a)) {
-    if (ui.vraag !== a) { ui.vraag = a; renderVoetbalPanel(host); return; }     // de eerste druk vraagt, de tweede doet het
+    if (ui.vraag !== a) { ui.vraag = a; redraw(host); return; }     // de eerste druk vraagt, de tweede doet het
     ui.vraag = null;
   } else ui.vraag = null;
   if (a.startsWith('tab:')) { tab = TABS.some(([id]) => id === a.slice(4)) ? a.slice(4) : 'overzicht'; }
@@ -388,7 +393,8 @@ function act(a) {
   else if (a === 'academy') { const r = C.managerAcademy(c, V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a === 'play') { if (launcher && launcher(wereld)) { if (sluit) sluit(); return; } melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
   else if (a === 'coach') { if (coachLauncher && coachLauncher(wereld)) { if (sluit) sluit(); return; } melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
-  renderVoetbalPanel(host);
+  if (host.dataset && host.dataset.vbTab) host.dataset.vbTab = tab;
+  redraw(host);
 }
 export const cardInfo = (c, getClub) => {
   if (!C.hasCareer(c)) return { gestart: false, stand: 'Nog niet begonnen', niveau: 'Talent' };
