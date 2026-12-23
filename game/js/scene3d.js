@@ -3,7 +3,7 @@ import { zetZoekcirkel } from './police/zoekcirkel3d.js'; // #1624: de zoekcirke
 import { pedLeeftijd } from './pedcat.js'; import { leeftijdLook, farSchaal } from './pedlook.js'; import { npcLookVoorLeeftijd } from './leeftijdkleding.js'; // de leeftijdscategorie van een voetganger (#1460)
 import { kledingweer } from './outfitgenerator.js';
 import { createWaterBatcher } from './scene/waterbatch.js'; import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
-import { coveredDrawDue } from './loadlogic.js';
+import { coveredDrawDue, sluitWarmPlek } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
 import { updatePlaneGear } from './planegear.js';
@@ -2120,7 +2120,8 @@ function stepPrewarm(world) {
     }
     // keep the spot until it expires: nearPrewarm protects these prefetched
     // buildings until the camera is there
-    s.done = true;
+    const m = world.map; // #1299: de plek blijft open zolang haar tegels nog komen (korte hop)
+    sluitWarmPlek(s, (m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(s.x, s.y, s.r)).length : 0) + (m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, s, s.r) : 0));
   }
 }
 

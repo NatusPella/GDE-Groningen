@@ -26,6 +26,14 @@ export function warmPlan(kind) {
   return kind === 'snel' ? { secs: 12, radius: 70 } : { secs: 30, radius: undefined };
 }
 
+// #1299 (#1292 punt 5): bij een hop zijn de tegels van de bestemming vaak nog onderweg als de lijst wordt gemaakt. Dan is de plek niet klaar:
+// wachten tot ze er zijn en de lijst opnieuw maken. s = { list, done, deels }, mist = tegels rond de plek die nog niet in de kaart zitten.
+export function sluitWarmPlek(s, mist) {
+  if (mist > 0) s.deels = true;
+  else if (s.deels) { s.deels = false; s.list = null; }
+  else s.done = true;
+}
+
 // Everything the world still has to build or load before the first seconds are
 // smooth: the buildings and roads of scene3d, the tiles still in the queue and
 // the prewarm of the place you are going to. The load screen waited only on the

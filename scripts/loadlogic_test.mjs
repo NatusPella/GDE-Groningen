@@ -228,5 +228,20 @@ ok(LOAD_STEPS.every((s, i) => s.label.length > 8 && (i === 0 || s.from > LOAD_ST
   const mn = fs.readFileSync(new URL("../game/js/main.js", import.meta.url), "utf8");
   ok(/setMissionHooks\(\{ areaNear: \(w\) => readyCounts\(w\)\.near/.test(mn), 'main.js geeft de buurt-teller door');
 }
+// #1299: een hop waarvan de tegels nog onderweg zijn mag de prewarm niet meteen afsluiten
+{
+  const { sluitWarmPlek } = await import('../game/js/loadlogic.js');
+  const s = { list: [], done: false };
+  sluitWarmPlek(s, 3);
+  ok(!s.done && s.list, 'tegels onderweg: de plek blijft open');
+  sluitWarmPlek(s, 0);
+  ok(!s.done && s.list === null, 'tegels binnen: de lijst wordt opnieuw gemaakt');
+  s.list = [];
+  sluitWarmPlek(s, 0);
+  ok(s.done, 'daarna is de plek klaar');
+  const t = { list: [], done: false };
+  sluitWarmPlek(t, 0);
+  ok(t.done, 'was alles er al: meteen klaar');
+}
 console.log(`${n - fails}/${n} loadlogic`);
 process.exit(fails ? 1 : 0);
