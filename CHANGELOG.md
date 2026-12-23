@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Het spel gebruikt minder werkgeheugen voor de gestreamde kaart (ruim een vijfde minder voor de kaartgegevens), waardoor het opruimen van geheugen korter duurt (#1534). Samen spelen: lokaal bij iedereen.
 - De gedownloade en de webversie bevatten geen ontwikkelpagina's meer (#1614). Samen spelen: lokaal bij iedereen.
 - Veiligheid: de inline scripts van het spel zijn vastgelegd met een controlegetal, als voorbereiding op een streng inhoudsbeleid; een mislukte start wordt nog steeds gemeld (#1602). Samen spelen: lokaal bij iedereen.
 - Geparkeerde auto's staan er eerder als je ze nadert: hun blok wordt niet meer steeds opnieuw begonnen en blokken dichtbij gaan voor (#1548). Samen spelen: lokaal bij iedereen.
