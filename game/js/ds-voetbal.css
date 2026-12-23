@@ -27,15 +27,10 @@
 
 /* ---- Kopband van het Clubhuis: wapen, naam, klasse en plek links; statusblokken rechts (platte tekst, geen pillen) ---- */
 
-/* ---- Tabs als echte tabs: een rij met een onderstreping (de glijdende lijn van ds-micro: .ds-m-tabs__lijn), geen pillen ---- */
-.vb-tabs { position: relative; display: flex; align-items: flex-end; gap: var(--ds-s-6); margin: 0; padding: 0 var(--ds-s-1); border-bottom: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
-.vb-tab { position: relative; display: inline-flex; align-items: center; gap: var(--ds-s-2); height: var(--ds-hoogte-knop); margin-bottom: calc(var(--ds-lijn-zeef) * -1); padding: 0 var(--ds-s-1); border: 0; background: none; cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: calc(var(--ds-t-subkop) * 0.86); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-c-inkt-zacht); border-bottom: var(--ds-status-rand) solid transparent; }
-.vb-tab:hover { color: var(--ds-c-ink-inkt); border-bottom-color: var(--ds-c-ink-inkt); }
-.vb-tab[aria-selected="true"] { color: var(--ds-c-ink-inkt); border-bottom-color: var(--ds-c-ink-bord); }
-.vb-tab:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-.vb-tab__punt { width: var(--ds-s-2); height: var(--ds-s-2); border-radius: 50%; background: var(--ds-c-ink-roze); }
-.vb-tabs .ds-z-toets { align-self: center; }
-.vb-tabs__rest { margin-left: auto; display: flex; align-items: center; gap: var(--ds-s-2); }
+/* ---- Vijf onderdelen als segment; Elftal en Stand hebben er een klein segment naast (ADR 0096) ---- */
+.vb-tabrij { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
+.vb-tabs > button[aria-selected="true"] { background: var(--ds-c-ink-bord); color: var(--ds-c-wit); }
+.vb-tabs > button { min-width: 120px; }
 
 /* ---- Statusregel: platte tekst met icoon of letter; nooit een pil, nooit een rand (status is niet klikbaar) ---- */
 .vb-feit { display: inline-flex; align-items: center; gap: var(--ds-s-2); font-size: var(--ds-t-body); }
@@ -264,9 +259,6 @@
 .vb-wapen__rand { fill: none; stroke: var(--ds-c-ink-inkt); stroke-width: 6; stroke-linejoin: round; }
 .vb-wapen__teken { fill: var(--ds-c-ink-papier); stroke: var(--ds-c-ink-inkt); stroke-width: 4; stroke-linejoin: round; }
 /* ---- Tabs: de glijdende lijn van ds-micro neemt de onderstreping over zodra hij gemeten is ---- */
-.vb-tabs { --ds-m-lijn-h: var(--ds-status-rand); --ds-m-lijn-kleur: var(--ds-c-ink-bord); }
-.vb-tabs.ds-m-tabs--aan > .vb-tab[aria-selected="true"] { border-bottom-color: transparent; }
-.vb-tabs > .ds-m-tabs__lijn { bottom: 0; }
 .vb-pane { display: flex; flex-direction: column; gap: var(--ds-s-3); min-height: 0; }
 .vb-body { display: block; }
 .vb-body > .ds-z-kaart { transform: none; }
@@ -280,7 +272,7 @@
 .vb-pane--vast { height: 100%; min-height: 0; }
 .vb-body--vast { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .vb-pane--vast > .vb-actiebalk { margin: 0 calc(var(--ds-s-6) * -1) calc(var(--ds-s-5) * -1); }
-.vb-pane > .ds-z-kopband, .vb-pane > .vb-tabs { flex: none; }
+.vb-pane > .ds-z-kopband, .vb-pane > .vb-tabrij { flex: none; }
 .vb-selkolom { display: flex; flex-direction: column; gap: var(--ds-s-3); min-height: 0; height: 100%; }
 .vb-selbalk { display: flex; align-items: center; gap: var(--ds-s-4); flex: none; margin-bottom: var(--ds-s-3); }
 .vb-selkolom > .vb-selbalk { margin-bottom: 0; }

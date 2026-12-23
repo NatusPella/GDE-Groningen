@@ -181,3 +181,23 @@
 /* beeld 13-12 (menu-boerderij-snack): elk .pm-vsub is een flexkolom (verhaalui.js), dus een sectiekaart (overflow: hidden) kromp op Snackwagen tot een
    groene balk met een afgeknipte kop, net als #1274 bij Boerderij. De blokken houden hun eigen hoogte; het blad scrolt. */
 #pause-menu .pm-vsub.pm-bezit-sub > * { flex-shrink: 0; }
+
+/* Tiles on the left, the chosen row on the right (tegelsplit.js, ADR 0096). */
+.tb-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--ds-s-4); align-items: start; margin: var(--ds-s-3) 0; min-width: 0; }
+.tb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-s-3); min-width: 0; }
+#pause-menu .tb-tile { min-height: var(--ds-tegel-h-laag); gap: var(--ds-s-2); font-size: var(--ds-t-body); overflow-wrap: anywhere; }
+#pause-menu .tb-tile small { font-size: var(--ds-t-hulp); }
+#pause-menu .tb-tile > svg { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
+.tb-tile .bd-fp { border: 0; background: none; }
+.tb-detail { position: sticky; top: 0; min-width: 0; padding-left: var(--ds-s-4); border-left: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
+#pause-menu .tb-detail > .tb-row[hidden] { display: none; }
+#pause-menu .tb-detail > .tb-row { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-3); max-width: none; margin: 0; padding: 0; border: 0; }
+#pause-menu .tb-row .bd-fp { width: 100%; height: 150px; }
+#pause-menu .tb-row .bd-naam { flex: none; }
+#pause-menu .tb-row .bd-feiten { flex-direction: column; }
+#pause-menu .tb-row button { min-height: var(--ds-doel-aanraken); }
+#pause-menu .tb-row button.tb-main { background: var(--ds-c-ink-geel); color: var(--ds-c-ink-inkt); }
+@media (max-width: 900px) { .tb-split { grid-template-columns: minmax(0, 1fr); } .tb-detail { position: static; border-left: 0; padding-left: 0; } }
+
+.bd-stap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-2); }
+.bd-veldlijst > .tb-split { margin-top: 0; }

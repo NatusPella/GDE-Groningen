@@ -35,13 +35,15 @@ t('niet begonnen en open: de uitnodiging met precies een primaire knop', () => {
   const h2 = viewHtml(C.newCareer(), 'overzicht', { ...env, char: 'tammo' });
   assert.match(h2, /Tessa/); assert.match(h2, /speel(t)? je als Tammo|Je speelt als Tammo/);
 });
-t('de zeven tabs zijn echte tabs met een onderstreping: geen pillen, geen Trainer- of Managertab', () => {
+t('zeven onderdelen in vijf tabs van een segment (Elftal en Stand hebben er twee): geen Trainer- of Managertab', () => {
   assert.deepEqual(TABS.map(([id]) => id), ['overzicht', 'selectie', 'tactiek', 'stand', 'kalender', 'training', 'club']);
   const h = viewHtml(start(), 'overzicht', env);
-  assert.match(h, /class="ds-m-tabs vb-tabs" role="tablist"/); assert.match(h, /ds-m-tabs__lijn/);
-  assert.equal((h.match(/role="tab"/g) || []).length, 7);
+  assert.match(h, /class="ds-z-segment vb-tabs" role="tablist"/);
+  assert.equal((h.match(/role="tab"/g) || []).length, 5);
   assert.ok(!/ds-z-tab\b/.test(h), 'geen tabpillen'); assert.ok(!/data-vb="tab:(trainer|manager|vandaag)"/.test(h));
   assert.equal((h.match(/aria-selected="true"/g) || []).length, 1);
+  assert.match(viewHtml(start(), 'selectie', env), /data-vb="tab:tactiek" aria-checked="false"/);
+  assert.match(viewHtml(start(), 'kalender', env), /data-vb="tab:stand" aria-checked="false"/);
 });
 t('elk scherm bestaat, heeft tabs, en gebruikt alleen DS3-klassen en geen losse kleur', () => {
   const c = C.advanceDays(start('anita'), 3, getClub).career;
@@ -52,7 +54,7 @@ t('elk scherm bestaat, heeft tabs, en gebruikt alleen DS3-klassen en geen losse 
     assert.match(h, /class="vb-body( vb-body--vast)? ds-m-wissel on"/, `${id}: de inhoud staat op opacity 0 (ds-m-wissel zonder on)`);
     assert.ok(!/#[0-9a-f]{3,8}\b/i.test(zonderData(h).replace(/&#\d+;/g, '')), `${id}: losse kleur`);
     assert.ok(!/style="[^"]*(color|background)/.test(h), `${id}: inline kleur`);
-    assert.match(h, /role="tablist"/); assert.match(h, new RegExp(`data-vb="tab:${id}" aria-selected="true"`));
+    assert.match(h, /role="tablist"/); assert.match(h, new RegExp(`data-vb="tab:${id}" aria-(selected|checked)="true"`));
     assert.ok(!/de Grunn/i.test(h) && !/undefined|NaN|\[object/.test(h), id);
     assert.ok(!/(winter|sneeuw|jeugd|kindertijd)/i.test(h));
   }
@@ -182,7 +184,7 @@ t('Manager: het segment Transfers staat er alleen met de rol, en alleen met wat 
   assert.ok(!/data-vb="deel:transfers"/.test(viewHtml(c, 'selectie', env)));
   const mg = { ...c, roles: { trainer: true, manager: true }, market: { ...c.market, pool: [] } };
   let h = viewHtml(mg, 'selectie', env);
-  assert.match(h, /data-vb="deel:transfers"/); assert.equal((h.match(/role="tab"/g) || []).length, 7);
+  assert.match(h, /data-vb="deel:transfers"/); assert.equal((h.match(/role="tab"/g) || []).length, 5);
   ui.deel = 'transfers'; h = viewHtml(mg, 'selectie', env);
   assert.match(h, /Clubkas<[/]small><b>€/); assert.match(h, /ds-z-leeg/); assert.match(h, /data-vb="sell:/); assert.match(h, /title="Alleen in de pauze/);
   assert.match(h, /Budget en jeugdacademie/); assert.match(h, /Omzet per seizoen/); assert.match(h, /data-vb="academy"/, 'de academie en het budget bestaan sinds #1111');
@@ -215,13 +217,13 @@ t('Samen spelen: een gast beheert zijn eigen club net als de host (transfers, ta
   const solo = viewHtml(c, 'overzicht', { ...env, samen: { gast: false, host: '', bezig: false } });
   assert.ok(!/Doe mee |start de wedstrijden/.test(solo), 'de host zelf ziet gewoon Speel de wedstrijd');
 });
-t('de css van het scherm: kop en tabs vast, de inhoud scrolt; geen hex; de tabs gebruiken de lijn van ds-micro', () => {
+t('de css van het scherm: kop en tabs vast, de inhoud scrolt; geen hex; de tabs zijn een segment', () => {
   const css = fs.readFileSync(new URL('../game/js/ds-voetbal.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(css) && !/rgba?\(/.test(css), 'ds-voetbal.css heeft geen hex of rgb');
   assert.match(css, /\.vb-body > \.ds-z-kaart \{ transform: none; \}/); assert.match(css, /\.pm-voetbal \{ overflow: auto; \}/);
-  assert.match(css, /\.vb-tabs\.ds-m-tabs--aan/);
+  assert.match(css, /\.vb-tabs > button\[aria-selected="true"\]/);
   assert.ok(fs.readFileSync(new URL('../game/index.html', import.meta.url), 'utf8').includes('href="js/ds-voetbal.css"'), 'index.html laadt ds-voetbal.css');
   const src = fs.readFileSync(new URL('../game/js/voetbalcarriereui.js', import.meta.url), 'utf8');
-  assert.match(src, /trackTabLine\(nav\)/); assert.ok(!/ds-z-tabs/.test(src), 'de oude tabpillen zijn weg');
+  assert.ok(!/trackTabLine/.test(src), "een segment heeft geen glijdende lijn"); assert.ok(!/ds-z-tabs/.test(src), 'de oude tabpillen zijn weg');
 });
 console.log(`voetbal_ui_test ok (${n} groepen)`);
