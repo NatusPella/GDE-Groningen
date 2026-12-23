@@ -5,6 +5,7 @@
 // on it, or it has keyboard or controller focus, or (touch) it was tapped.
 // Stills, turntable and viewer all come from vehiclepreview.js's one shared
 // renderer, so the garage never opens a WebGL context of its own.
+import { dots } from './dsvisual.js';
 import { plaatHtml, kopRij } from './bezitplaat.js';
 import { icoon } from './icons.js';
 import { glyphHtml, plainKeyText } from './keycap.js';
@@ -84,7 +85,7 @@ const CSS = `
 #pause-menu .gar-blok { display: flex; flex-direction: column; gap: var(--ds-s-1); }
 #pause-menu .gar-bon .gar-where, #pause-menu .gar-bon .gar-look { color: var(--ds-zeef-tx); font-size: var(--ds-t-body); }
 #pause-menu .gar-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-5); }
-#pause-menu .gar-stats .ds-z-balk { flex: 1 1 200px; }
+#pause-menu .gar-kracht { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
 #pause-menu .gar-bon .gar-dot { box-shadow: 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); }
 #pause-menu .gar-acts { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-3); padding: var(--ds-s-3) 0 0; border-top: var(--ds-lijn-dik) dashed var(--ds-c-inkt-zacht); }
 #pause-menu .gar-acts .ds-z-knop { min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1) var(--ds-s-4); font-size: var(--ds-t-body); }
@@ -189,8 +190,8 @@ function secHtml(title, note, inner) {
 function statsHtml(e) {
   const kracht = Math.max(0, Math.min(10, Number(e.accelScore) || 0));
   return '<div class="gar-stats">' +
-    `<span class="ds-z-waarde"><span class="ds-z-waarde__getal">${e.topSpeed}</span><span class="ds-z-waarde__eenheid">km/u topsnelheid</span></span>` +
-    `<span class="ds-z-balk" style="--ds-z-w:${kracht * 10}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">trekkracht ${kracht} / 10</span></span></div>`;
+    `<span class="ds-z-waarde"><span class="ds-z-waarde__getal">${e.topSpeed}</span><span class="ds-z-waarde__eenheid">km/u</span></span>` +
+    `<span class="gar-kracht">trekkracht ${dots(kracht, 10, { label: 'Trekkracht' })}</span></div>`;
 }
 
 // De korte status naast de titel: thuis, in de buurt, te koop, op slot. De kaart
