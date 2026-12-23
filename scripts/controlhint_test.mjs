@@ -76,7 +76,8 @@ t('de HUD zet de regel op de hintplek, buiten de doelbalk, en alleen de eerste k
   assert.match(hud, /physicalKey\(getSettings\(\)\.keyBinds/, 'de toetsen volgen de toetsenbordbinding');
   const css = lees('game/js/hud_panel.css');
   assert.match(css, /\n#hud \.hud-obj-keys \{ position: absolute; right: var\(--hud-edge\);/, 'de regel staat rechtsonder op de hintplek');
-  assert.match(blok[1], /flex-wrap:\s*wrap/, 'hij wrapt binnen de doellijn');
+  const blok = /(?:^|\n)#hud \.hud-obj-keys \{([^}]*)\}/.exec(css);
+  assert.match(blok[1], /flex-wrap:\s*wrap/, 'een lange regel wrapt in zijn vak');
   assert.match(blok[1], /font-size:\s*var\(--hud-min, 13px\)/, 'hij houdt de leesbare 13 px-vloer');
   assert.match(fs.readFileSync(new URL('../game/js/ds-keycap.css', import.meta.url), 'utf8'), /#hud \.hud-obj-key \{ --ds-kc-floor: 26px/, 'de toetskappen in de regel krijgen hun maat uit ds-keycap.css (hintrij, vloer 26 px, #985)');
   // "Toetshints uit" hoort deze regel net zo goed te verbergen als .hud-prompts
