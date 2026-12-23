@@ -126,7 +126,7 @@ function* planKind(b, ks, opts) {
   const floors = en.floors || 1, floorH = en.floorH || 3;
   // 19-12 (eigenaar: "gebouwen met meer verdiepingen kun je ook in"): een kantoor of publiek gebouw van drie lagen en meer krijgt een kern
   // met lift en trappenhuis (interiorlayout.js liftCoreOf) en verdiepingen om op te gaan (interiorflat.js coreFloorPlan), in plaats van een etage
-  const liftCore = opts.upper !== false && !openPlan && hasCoreFloors(ks.kind, ks.sub) && Math.floor(profile.lagen || floors) >= FLAT_MIN_LAGEN && floorH >= MIN_FLOOR_H && liftCoreOf(hall, door) ? { up: true, down: false } : null;
+  const liftCore = opts.upper !== false && !openPlan && hasCoreFloors(ks.kind, ks.sub, profile.oppervlak) && Math.floor(profile.lagen || floors) >= FLAT_MIN_LAGEN && floorH >= MIN_FLOOR_H && liftCoreOf(hall, door) ? { up: true, down: false } : null;
   if (!liftCore && opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
     stairs = makeStairs(hall, door, mulberry32(seed ^ 0x2545f491), floorH);
     if (stairs) {
