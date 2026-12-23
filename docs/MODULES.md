@@ -902,7 +902,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hornreact.js | 118 | How the street answers a human driver: traffic ahead of a honking car makes way (or honks back), walkers in its path hurry aside, and a car that skims past a... |
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
-| hud_panel.js | 4114 | - |
+| hud_panel.js | 4129 | - |
 | hudbus.js | 388 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
@@ -1246,7 +1246,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapmarkers.js | 58 | Welk Phosphor-icoon bij welke marker hoort (22-11, #1009; ADR 0041, DS3): één tabel voor de kaart, de minikaart en de legenda. |
 | mapopenview.js | 45 | Where the map opens (UI-scorekaart 0.70 punt 4, S7 #1479): with the player AND the goal in view, outside the bands the map UI covers (the header with the sea... |
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
-| mapstyle.js | 253 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
+| mapstyle.js | 262 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
 | maptiers.js | 110 | De vijf vaste zoomniveaus van de kaart (playtest 19-12, docs/KAART-ONTWERP.md): provincie, regio, stad, wijk, straat. |
 | mapview.js | 4140 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
@@ -1461,7 +1461,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | onehandpresets.js | 43 | Voorinstellingen voor spelen met één hand (#1656): twee indelingen voor de herbindlijst (controls.js). |
 | onlineconsent.js | 131 | Samen spelen (#530, ADR 0022): the first-start question and the switch in the players panel, as pure rules and Dutch texts. |
 | onlineconsentui.js | 210 | Samen spelen (#530, ADR 0022): the one screen at the first start (only a name, 21-11: the online agreement comes with Samen spelen, launchchoiceui.js) and th... |
-| onscreenkeyboard.js | 251 | Het schermtoetsenbord voor een controllerspeler (#1011, #495): één bedrading voor ALLE tekstvelden. |
+| onscreenkeyboard.js | 254 | Het schermtoetsenbord voor een controllerspeler (#1011, #495): één bedrading voor ALLE tekstvelden. |
 | openair.js | 135 | Inside or outside, per place and per level (bug 28-11 "delen van het Groninger Museum zijn binnen die eigenlijk buiten zijn"). |
 | openingfilm.js | 263 | The opening of a fresh game as FILM DATA (docs/verhaal/OPENING-FILMSCRIPT-21-11.md is the script, this is its machine form). |
 | openinghours.js | 216 | De openingstijden van OSM (de tag opening_hours) als pure module: parser, controle "open op dag en uur" en de melding bij een dichte deur. |
@@ -1883,7 +1883,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | semitrailer.js | 101 | Vrachtwagen met oplegger: pure logica (geen THREE, geen DOM). |
 | serverbrowser.js | 155 | Samen spelen: de Serverbrowser (docs/COOP-LOBBY-FLOW.md). |
 | serverbrowserbron.js | 57 | De bron van de Serverbrowser: luistert op de openbare lijst-onderwerpen (dezelfde brokers als de lobby, alleen LEZEN, constitution 4) en geeft elke REFRESH_M... |
-| serverbrowserui.js | 130 | Samen spelen: het scherm Serverbrowser (docs/COOP-LOBBY-FLOW.md, regels in serverbrowser.js). |
+| serverbrowserui.js | 133 | Samen spelen: het scherm Serverbrowser (docs/COOP-LOBBY-FLOW.md, regels in serverbrowser.js). |
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
 | sessionboard.js | 89 | Samen spelen (#1565, #1638, #1690): the session board per activity. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |

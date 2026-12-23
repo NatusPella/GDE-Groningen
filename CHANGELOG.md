@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Met een controller springt het schermtoetsenbord niet meer vanzelf over de lijst met openbare sessies, en B sluit die lijst niet meer terwijl je typt. Samen spelen: lokaal bij iedereen.
 - De plekkaart zegt weer waarom je ergens niet heen kunt reizen. Samen spelen: per speler.
 - De lijst met openbare sessies heeft een nieuwe indeling, met Hosten en Code naast elkaar. Samen spelen: lokaal bij iedereen, aan de sessies zelf verandert niets.
 - Nieuw menu: beeld eerst, met de tabs Nu, Kaart, Spelen, Bedrijven, Spullen, Samen en Systeem. Bedrijven verschijnt zodra het verhaal zover is. Een klik ververst alleen het deel dat verandert. Samen spelen: iedere speler heeft een eigen menu, niets is hostrecht.

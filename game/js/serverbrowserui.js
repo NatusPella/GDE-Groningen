@@ -11,6 +11,7 @@ import { MIN_MAX, ABS_MAX } from './coopplayers.js';
 import { VERSION } from './version.js';
 import { devWarn } from './devwarn.js';
 import { icoon } from './icons.js';
+import { isOskOpen } from './onscreenkeyboard.js';
 
 let rootEl = null;
 // #1709: een melding die de Serverbrowser bij het volgende openen toont (de host viel weg of stopte tijdens het laden: je komt hier terug)
@@ -43,7 +44,7 @@ export function openServerbrowser(env = {}) {
       `<p class="sb-melding" role="alert" data-sb-hostfout></p><button type="button" class="ds-z-knop" data-act="host">${esc(TEKST.hostenKnop)}</button></section>` +
       `<section class="sb-kaart" aria-label="${esc(TEKST.codeKop)}"><span class="sb-teken">${icoon('sleutel')}</span><h2>${esc(TEKST.codeKop)}</h2>` +
       `<label class="sb-label">${esc(TEKST.codeLabel)}<input type="text" class="sb-veld" data-veld="code" data-osk="tekst" placeholder="${esc(TEKST.codePlaats)}" autocomplete="off" spellcheck="false" maxlength="80"></label>` +
-      `<p class="sb-melding" role="alert" data-sb-codefout></p><button type="button" class="ds-z-knop" data-act="code">${esc(TEKST.codeKnop)}</button></section>` +
+      `<p class="sb-melding" role="alert" data-sb-codefout></p><button type="button" class="ds-z-knop ds-z-knop--secundair" data-act="code">${esc(TEKST.codeKnop)}</button></section>` +
       `</div>` +
       `<section class="sb-lijst" aria-label="${esc(TEKST.lijstKop)}"><div class="sb-lijstkop"><h2>${esc(TEKST.lijstKop)}</h2>` +
       `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-klein" data-act="ververs">${esc(TEKST.vernieuw)}</button></div>` +
@@ -103,6 +104,7 @@ export function openServerbrowser(env = {}) {
     const ring = () => [...rootEl.querySelectorAll('[data-veld="zoek"], [data-act="ververs"], .sb-rij, [data-veld="host-naam"], [data-veld="host-openbaar"], [data-veld="host-max"], [data-act="host"], [data-veld="code"], [data-act="code"], [data-act="terug"]')];
     function onKey(e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.__gde && isOskOpen()) return; // B erases a letter on the on-screen keyboard and must not close the list under it
       const veld = e.target && e.target.tagName && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox';
       const t = browserToets(e.key, { inVeld: !!veld });
       if (t && t.terug) { e.preventDefault(); e.stopPropagation(); doe({ t: 'terug' }); return; }
@@ -123,7 +125,8 @@ export function openServerbrowser(env = {}) {
     }
     window.addEventListener('keydown', onKey, true);
     teken();
-    (q('.sb-rij') || q('[data-veld="zoek"]')).focus();
+    // not the search field: on a controller that would open the on-screen keyboard over the page at once
+    (q('.sb-rij') || q('[data-act="ververs"]')).focus();
   });
 }
 
