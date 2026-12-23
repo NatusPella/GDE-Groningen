@@ -503,7 +503,7 @@ function vrachtBlok(niveau) {
 
 let wereld = null;
 let doelen = new Set(); // de bijbanen die nu te kiezen zijn (todoui.js) // pausemenu.js: sluit het menu na een snelreis
-// The Spelen sheet (spelenui.js) picks a career before the panel opens.
+// The Spelen sheet (playui.js) picks a career before the panel opens.
 export function kiesVak(id) {
   if (!L.vakInfo(id)) return;
   gekozen = id;

@@ -1,8 +1,8 @@
-// The Spelen sheet (spelenui.js, ADR 0096): empty, half and full game, no spoilers, one yellow button, the right section per tile.
-//   node scripts/spelenui_test.mjs
+// The Spelen sheet (playui.js, ADR 0096): empty, half and full game, no spoilers, one yellow button, the right section per tile.
+//   node scripts/playui_test.mjs
 import assert from 'node:assert/strict';
 import './node3d.mjs';
-const { spelenHtml, spelenEntries, openEntry } = await import('../game/js/spelenui.js');
+const { spelenHtml, spelenEntries, openEntry } = await import('../game/js/playui.js');
 const { setRevealSource, resetRevealSource } = await import('../game/js/featurereveal.js');
 
 const entry = (id, part, known, level = 1) => ({ id, part, name: 'Naam-' + id, sign: 'bus', known, level, xp: known ? level * 50 : 0, where: 'Plek ' + id });
@@ -43,4 +43,4 @@ const calls = [];
 const ctx = { open: (s, sub) => calls.push([s, sub]), close: () => {} };
 openEntry('voetbal', ctx); openEntry('landbouw', ctx); openEntry('bus', ctx);
 assert.deepEqual(calls, [['voetbal', undefined], ['boerderij', 'boerderij'], ['loopbaan', 'bus']]);
-console.log('spelenui_test ok');
+console.log('playui_test ok');

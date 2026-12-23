@@ -115,7 +115,7 @@ import { topHtml, sideHtml, albumHtml, syncShell, syncStand, syncAlbum } from '.
 import { nuModel, nuHtml } from './nutab.js';
 import { sheetHtml, createHold } from './pausesheet.js';
 import { activeSession } from './menusession.js';
-import { renderSpelen } from './spelenui.js';
+import { renderSpelen } from './playui.js';
 import { getBezit } from './bezitlive.js';
 import { getMarkt } from './woningmarkt.js';
 import { getCareer } from './voetbalcarrierelive.js';
@@ -434,7 +434,7 @@ const SECTIONS = [
   ['fotos', "Foto's", 'Fotomodus en je galerij'],
   ['settings', 'Instellingen', 'Alles wat je ziet, hoort en bestuurt'],
   ['over', 'Over', 'Nieuws, credits, versie en licenties'],
-  // Spelen > Alles, Vervoer, Werk en Sport (spelenui.js)
+  // Spelen > Alles, Vervoer, Werk en Sport (playui.js)
   ['spelen', 'Spelen', 'Wat je kunt doen'],
   // onderdelen onder een ander onderdeel (CHILD), niet los in de lijst
   ['visboek', 'Visboek', 'Alle vis van de provincie, van jou'],

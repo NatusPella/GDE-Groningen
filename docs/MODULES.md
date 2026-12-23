@@ -1548,7 +1548,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pathgraphbuild.js | 199 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
 | pathlane.js | 106 | De baan van de 3D-routelijn voor een auto: rechts houden. |
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
-| pausemenu.js | 3698 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
+| pausemenu.js | 3708 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausesheet.js | 45 | The small pause sheet (ADR 0096): during a shift, ride or match Esc first shows Verder, one button that fits this game, Besturing, Stoppen (held) and the who... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
@@ -1625,6 +1625,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | playerreach.js | 43 | Props en toetsing rond elke speler (golf5-h1, Samen spelen): een prop bestaat zolang íémand van de sessie erbij in de buurt is, niet alleen de speler van dit... |
 | players.js | 50 | The readable entry point for "the player" (#500). |
 | playerstatus.js | 137 | Samen spelen: de regels achter het spelersmenu (docs/SPELERSMENU-UX-21-11.md). |
+| playui.js | 131 | The Spelen sheet (ADR 0096): everything you can play as tiles with a sign, one word and dots. |
 | plekkleding.js | 65 | Kleding per plek (#1671): elke wijk heeft een stijl, en wat een winkel er verkoopt en wat een passant van je kleren zegt volgt die stijl. |
 | poisections.js | 120 | The city's places as tile rows (#314, B6-B8): the lists of map.meta that are points (shops, horeca, garages, neighbourhood points, landmarks, traffic lights,... |
 | police.js | 1116 | search area, cooldown and roadblock timing per star: wantedlevels.js de bereiken staan in police/zichtkegel.js: de minimap tekent dezelfde kegels (#1684) |
@@ -2091,7 +2092,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | speellijstenlive.js | 17 | Zomerprogramma (#1672): koppelt de speellijsten (speellijsten.js) aan de prestaties. |
 | speeltijd.js | 18 | Speeltijd (#1647): hoeveel speluren zijn er echt gespeeld tussen twee metingen van de klok? Slapen, de trein en een cheat zetten de klok in een keer vooruit;... |
 | spelbevestig.js | 122 | De bevestigingskaart van het Spel-menu (ontwerp Spel-UI 24-11): zegt wat er verandert, wat verloren gaat en wat blijft. |
-| spelenui.js | 127 | The Spelen sheet (ADR 0096): everything you can play as tiles with a sign, one word and dots. |
 | spelereten.js | 36 | De speler eet of drinkt zichtbaar na een hapje of drankje (horeca.js, snackautomaat): een bovenlijflaag met een voorwerp uit propgrips.js. |
 | spelerneer.js | 9 | Is de speler neer (dood, of wachtend op de terugkeer na een dood)? #1605 bevinding 36: p.dead werd op tien plekken gelezen en nergens op de speler gezet; de ... |
 | spelersregister.js | 167 | Multiplayer-architectuur (#446): het register world.players. |

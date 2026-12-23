@@ -1,7 +1,7 @@
 // The Spelen sheet (ADR 0096): everything you can play as tiles with a sign, one word and dots. 'alles' has the story on top, what you already do
 // and what is still to be found (only where to be, never a name); 'vervoer', 'werk' and 'sport' show one group. The list comes from the real
 // careers (loopbaan.js), the farm and football; a hidden world (featurereveal.js, the story gate) stays hidden. A tile opens the section that
-// already existed: ctx = { world, open(sectionId, subId), close() }. Look: spelen.css.
+// already existed: ctx = { world, open(sectionId, subId), close() }. Look: play.css.
 // Samen spelen: everything is read per player (own career profile, own farm, own football); a guest sees and chooses only for itself.
 import { tile, dots } from './dsvisual.js';
 import { icoon } from './icons.js';

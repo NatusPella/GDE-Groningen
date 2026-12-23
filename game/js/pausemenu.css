@@ -1515,7 +1515,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-nu-extra { display: flex; flex-wrap: wrap; gap: var(--ds-s-4); }
 #pause-menu .pm-nu-tegels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-s-3); flex: none; }
 
-/* Spelen: voorloper van spelenui.js */
+/* Spelen: voorloper van playui.js */
 
 /* Het kleine pauzeblad */
 #pause-menu .pm-kort[hidden] { display: none; }

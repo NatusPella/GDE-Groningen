@@ -1,4 +1,4 @@
-/* The Spelen sheet (spelenui.js, ADR 0096): the story as a band, tiles in a grid of four. Tokens only. */
+/* The Spelen sheet (playui.js, ADR 0096): the story as a band, tiles in a grid of four. Tokens only. */
 .sp-sheet { display: flex; flex-direction: column; gap: var(--ds-s-2); min-width: 0; min-height: 0; overflow: auto; padding: var(--ds-s-3) var(--ds-s-5); }
 .sp-sheet .ds-z-tussenkop, .sp-title { margin: 0; white-space: nowrap; }
 .sp-sheet > * { flex: none; }
