@@ -1672,7 +1672,7 @@ function clothingShopSections(world, s) {
 export function wardrobeMenu(world) {
   const ch = currentChar(world);
   const name = ch === 'anita' ? 'Tessa' : 'Tammo';
-  return { name: 'Kledingkast', type: 'kleding', tagline: `Kast van ${name}: alles wat je ooit gekocht hebt, netjes op een hangertje`, color: '#2f6fb0', filter: kledingFilter(), sections: () => wardrobeSections(clothingCtx(world)) };
+  return { name: 'Kledingkast', type: 'kleding', kast: true, tagline: `Kast van ${name}: alles wat je ooit gekocht hebt, netjes op een hangertje`, color: '#2f6fb0', filter: kledingFilter(), sections: () => wardrobeSections(clothingCtx(world)) };
 }
 
 // The fitting room of a clothing shop (interiors.js, case 'passen'): the stock of this shop and day to try on, your own wardrobe, the five
