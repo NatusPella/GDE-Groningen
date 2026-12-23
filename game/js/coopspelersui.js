@@ -33,7 +33,7 @@ import { getSettings, setSetting } from './settings.js';
 import { PROFIEL_KLEUREN, ONLINE_NAAM_MAX, profielNaam, profielKleur, profielTekst } from './lobby.js';
 import { meedoenSchakelaarHtml } from './onlineconsentui.js';
 import { oskKnop } from './oskview.js';
-import { signaalHtml, tabelHtml, detailHtml, jijStrookHtml, aandachtRegels, aandachtHtml, wachtkamerVoetHtml } from './samenspelers.js';
+import { signaalHtml, vormHtml, detailHtml, jijStrookHtml, aandachtRegels, aandachtHtml, wachtkamerVoetHtml } from './samenspelers.js';
 import { toonBevestiging } from './spelbevestig.js';
 import { startKnop, magStarten } from './playerstatus.js';
 
@@ -285,6 +285,22 @@ export function updateSpelersOverlay(world) {
 export const spelersOverlayZichtbaar = () => !!overlay && overlay.style.display !== 'none';
 
 // ---- het onderdeel Spelers in het pauzemenu
+// Spelers als kaarten (ADR 0096): de eigen kleur en vorm van iedere speler groot, met wat hij doet, waar hij is en de verbinding.
+// data-kies en data-slot als in de oude tabel; kiezen toont rechts het detail. De laatste tegel gaat naar Uitnodigen.
+export function spelerKaartenHtml(rijen, { sel = null, wachtkamer = false } = {}) {
+  const kaart = (r) => {
+    const n = r.niveau || (r.verbinding === 'lost' ? 'weg' : r.verbinding === 'lag' ? 'slecht' : 'goed'), weg = n === 'weg';
+    const waar = !r.jij && r.afstandTekst ? `${r.afstandTekst}${r.richting ? ` ${r.richting.pijl} ${r.richting.woord}` : ''}` : (weg ? 'laatst gezien' : '');
+    const stand = wachtkamer ? (weg ? 'Weg' : 'Klaar') : [r.doet, waar].filter(Boolean).join(' · ');
+    const passief = !wachtkamer && typeof r.passief === 'boolean' ? `<span class="ss-stand ss-stand--${r.passief ? 'passief' : 'actief'}">${r.passief ? 'Passief' : 'Actief'}</span>` : '';
+    return `<div class="ss-kaart${weg ? ' is-weg' : ''}" role="button" tabindex="0" data-kies="${r.slot}" data-slot="${r.slot}" aria-pressed="${r.slot === sel}">` +
+      `${vormHtml(r, 'ss-vorm--groot')}<b class="ss-kaart-naam">${esc(r.naam)}${r.jij ? ' <span class="ss-jij">JIJ</span>' : ''}</b>` +
+      `${r.slot === 0 ? '<small>Opende het spel</small>' : ''}<small>${esc(stand)}</small>${r.groep ? `<small class="ss-groep">${esc(r.groep)}</small>` : ''}` +
+      `<span class="ss-kaart-voet">${signaalHtml(n)}${passief}</span></div>`;
+  };
+  return `<div class="ss-kaarten" role="group" aria-label="Spelers">${rijen.map(kaart).join('')}` +
+    `<button type="button" class="ds-z-tegel ss-kaart-nodig" data-goto-sub="spel:uitnodigen">${icoon('plus')}<span class="ds-z-tegel__naam">Uitnodigen</span></button></div>`;
+}
 let timer = null, bevestig = null, profielFout = '', gekozen = null, startGevraagd = false, startBezig = false; // gekozen: het slot waarvan het detail staat
 // Je online-avatar (#455): de naam en kleur die anderen van je zien. Bewaard in de
 // gewone instellingen (settings.js), dus per apparaat; de volgende keer dat je
@@ -344,7 +360,7 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
     const muteStaat = (slot) => (muteWorld ? playerMuteState(muteWorld, slot) : 'gewoon');
     root.innerHTML = (rijen.length
       ? aandachtHtml(aandachtRegels(rijen)) +
-        `<div class="ss-md"><div class="ss-kol">${tabelHtml(rijen, { sel: gekozen, wachtkamer: ctx.wachtkamer })}${jijStrookHtml({ passief: passiefStandVan(world), kan: kanPassiefKiezen(world), tekstUitleg: PVP_TEKST.uitleg, roep: PING_TOETSEN })}</div>${detailHtml(gekozenRij, { rol, muteStaat, openerNaam: opener })}</div>`
+        `<div class="ss-md"><div class="ss-kol">${spelerKaartenHtml(rijen, { sel: gekozen, wachtkamer: ctx.wachtkamer })}${jijStrookHtml({ passief: passiefStandVan(world), kan: kanPassiefKiezen(world), tekstUitleg: PVP_TEKST.uitleg, roep: PING_TOETSEN })}</div>${detailHtml(gekozenRij, { rol, muteStaat, openerNaam: opener })}</div>`
       : kop) +
       (ctx.wachtkamer && rijen.length ? wachtkamerVoetHtml(startKnop({ rol: rol === 'host' ? 'host' : 'gast', spelers: rijen.map((r) => ({ naam: r.naam, verbinding: r.verbinding })), bezig: startBezig, gevraagd: startGevraagd, opener })) : '') +
       overzichtHtml(world, rijen) +
