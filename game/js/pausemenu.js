@@ -1701,7 +1701,18 @@ function onKey(e) {
         // de kaart kan weg zijn (het laatste stuk eten op): de focus gaat naar de lijst
         const paneel = activePanel();
         if (!paneel.contains(document.activeElement)) focusEl(paneel.querySelector('[data-spul]'));
-      } else t.click();
+      } else {
+        // no action of its own: A goes on to the button in the detail (Naar Te doen, Naar Garage), out of reach of the D-pad otherwise
+        t.click();
+        const go = [...activePanel().querySelectorAll('.m-bp[data-goto]')].find((b) => b.getClientRects().length);
+        if (go) focusEl(go);
+      }
+    } else if (tab === 'loopbaan' && t.dataset && t.dataset.vak) {
+      // A or Enter on a career goes on to its button (Nu starten); on the timeline the arrows only ever walked along the stops
+      consume(e);
+      t.click();
+      const go = [...activePanel().querySelectorAll('.lb-hoofd')].find((b) => b.getClientRects().length && !b.disabled);
+      if (go) focusEl(go);
     } else if (t.tagName === 'BUTTON' || t.tagName === 'SUMMARY') {
       // input.js cancels Space (no page scroll), which also cancels the
       // button's own click: both keys click here, once
@@ -1842,6 +1853,11 @@ function runFind(i) {
 // Tiles with a detail (tegelsplit.js): from the button on the right, B first goes back to the chosen tile on the left.
 function backToTile() {
   const active = document.activeElement;
+  if (tab === 'loopbaan' && active && active.matches && active.matches('.lb-hoofd')) {
+    const vak = [...activePanel().querySelectorAll('[data-vak][aria-current="true"]')].find((b) => b.getClientRects().length);
+    if (vak) focusEl(vak);
+    return !!vak;
+  }
   const detail = active && active.closest && active.closest('#pause-menu .tb-detail');
   const chosen = detail && detail.parentElement.querySelector(':scope > .tb-tiles > [data-tb][aria-pressed="true"]');
   if (chosen) chosen.focus();
@@ -2364,7 +2380,7 @@ function focusSheet() {
   const list = visibleFocusables(panel).filter((el) => !(el.tagName === 'INPUT' && el.type === 'search'));
   const gekozenTab = panel.querySelector('[role="tab"][aria-selected="true"]:not([data-subtab="overzicht"])');
   const zichtbaar = (el) => (el && el.getClientRects().length ? el : null); // een verborgen knop neemt geen focus aan
-  zet(zichtbaar(gekozenTab) || zichtbaar(panel.querySelector('.pm-nu-acties button')) || list[0] || sideButton());
+  zet(zichtbaar(gekozenTab) || zichtbaar(panel.querySelector('.pm-nu-acties button')) || list[0] || zichtbaar(root.querySelector('.pm-album [aria-checked="true"]')) || sideButton()); // an empty Dagboek has only the Album row
 }
 
 // Tab/Shift+Tab stay inside the menu, and inside a question that is open (#915).

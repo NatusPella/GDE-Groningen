@@ -26,6 +26,13 @@ for (let i = 0; i < 90 && !document.body.classList.contains('game-started'); i++
   await sleep(1200);
 }
 stap('gestart');
+// the character maker (19-12) opens after the difficulty and covers every screen: close it as a player does, or nothing below is measured
+for (let i = 0; i < 40; i++) {
+  const maker = document.querySelector('.km-overlay [data-knop="overslaan"]');
+  if (maker && maker.getClientRects().length) { maker.click(); await sleep(1500); }
+  else if (document.body.classList.contains('game-started')) break;
+  await sleep(500);
+}
 uit.gestart = document.body.classList.contains('game-started');
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 for (let i = 0; i < 20 && w.paused; i++) { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space', bubbles: true })); } await sleep(500); }
@@ -47,7 +54,12 @@ if (window.__only === 'debug') { // eenmalige diagnose van de naamkaart (zie con
 w.devInvuln = true;
 window.__debug.input.canLock = () => false;
 // 3. het pauzemenu: alle onderdelen en alle tabbladen
+// own farm, businesses and club, or Bedrijven falls back to Nu and is never measured
+(await import('/js/storyquery.js')).registerStoryQueries({ storyWorldOpen: () => true });
+(await import('/js/bezitgate.js')).setUnlockGate(() => true);
+try { (await import('/js/bezitlive.js')).schenkHoeveCompleet(); } catch (e) { uit.fouten.push('hoeve: ' + e.message); }
 const PLAN = [
+  ['spelen', ['alles', 'vervoer', 'werk', 'sport']],
   ['spel', ['overzicht', 'acties']], ['verhaal', ['opdrachten', 'personages', 'dagboek']], ['todo', [null]], ['loopbaan', [null]], ['map', [null]],
   ['spullen', [null]], ['garage', [null]], ['boerderij', ['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'snack', 'club']], ['veroverd', [null]], ['prestaties', [null]], ['fotos', [null]],
   ['settings', ['video', 'sound', 'spel', 'moeilijkheid', 'besturing', 'camera', 'display', 'hints', 'a11y', 'online']],
@@ -59,6 +71,15 @@ for (const [tab, subs] of PLAN) for (const sub of subs) {
   if (!want(id)) continue;
   await scherm(id, async () => { PM.closePauseMenu(); await sleep(250); PM.openPauseMenu(tab, sub ? { sub } : {}); }, { scopeSel: '#pause-menu' });
   await shot(id);
+}
+// 4. on the map the D-pad pans, so the tabs and the search must answer to their own buttons
+if (want('pauze-map')) {
+  const tabNu = () => { const t = document.querySelector('[data-tabblad][aria-selected="true"]'); return t && t.dataset.tabblad; };
+  const openMap = async () => { PM.closePauseMenu(); await sleep(250); PM.openPauseMenu('map'); await sleep(1200); };
+  await openMap(); const van = tabNu(); await press('rb'); await sleep(500); const naar = tabNu();
+  await openMap(); await press('y'); await sleep(500); const zoek = document.querySelector('#pause-menu [data-find]'); const zoekt = !!(zoek && zoek.getClientRects().length);
+  await press('b'); await openMap(); await press('start'); await sleep(500); const dicht = !PM.isPauseMenuOpen();
+  uit.kaartKnoppen = { van, naar, zoekt, dicht };
 }
 clearInterval(skipper);
 return 'ok';
