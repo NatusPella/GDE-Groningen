@@ -19,7 +19,7 @@ import { cardInfo } from './voetbalcarriereui.js';
 import { getBoerderij } from './boerderijlive.js';
 import { boerderijBegonnen } from './boerderijui.js';
 
-export const PART_TITLES = { vervoer: 'Vervoer', werk: 'Werk', sport: 'Sport' };
+const PART_TITLES = { vervoer: 'Vervoer', werk: 'Werk', sport: 'Sport' };
 const GROUP_PART = { vervoer: 'vervoer', werk: 'werk', spel: 'sport' };
 const SIGNS = { trein: 'trein', bus: 'bus', taxi: 'taxi', bezorg: 'pakket', vracht: 'vrachtwagen', water: 'boot', lucht: 'helikopter', handhaving: 'schild', kantoor: 'koffer', podium: 'podium', horeca: 'kookpot', kermis: 'reuzenrad', landbouw: 'tractor', klus: 'hamer', padel: 'padel', golf: 'golf', hengelen: 'vis', race: 'kart', buiten: 'boom' };
 const NAMES = { trein: 'Trein', landbouw: 'Boerderij', vracht: 'Vracht' };
@@ -47,7 +47,7 @@ export function spelenEntries(profile = safe(getProfiel, { vakken: {} })) {
   return out;
 }
 
-export function spelenStory() {
+function spelenStory() {
   const view = safe(getStoryView, null);
   if (!view) return null;
   const parts = Object.keys(PARTS);
@@ -55,7 +55,7 @@ export function spelenStory() {
   return { title: view.title, act: Math.max(0, parts.indexOf(String(view.part))), acts: parts.length, route: !view.end && !!step };
 }
 
-export const spelenModel = () => ({ entries: spelenEntries(), story: spelenStory(), games: true });
+const spelenModel = () => ({ entries: spelenEntries(), story: spelenStory(), games: true });
 
 // ---- HTML (pure) ----
 const byWeight = (a, b) => b.xp - a.xp;
@@ -93,7 +93,7 @@ export function openEntry(id, ctx) {
   return ctx.open('loopbaan', id);
 }
 
-export function followStory(ctx) {
+function followStory(ctx) {
   const items = getTodoItems(ctx.world);
   const item = items.find((it) => it.goal === 'story') || items.find((it) => it.group === 'missies' && it.status === 'nu');
   if (!item || !item.goal) return ctx.open('verhaal', 'opdrachten');
