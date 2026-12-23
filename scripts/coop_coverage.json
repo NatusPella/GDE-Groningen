@@ -2964,6 +2964,10 @@
    "reden": "Het blad Album > Buurten: tekent de eigen gebieden van deze speler; er gaat niets over het net en de host heeft geen aparte rol."
   },
   {
+   "glob": "domupdate",
+   "reden": "Menu versie 2 (ADR 0096): werkt alleen de DOM van het eigen menu bij; er gaat niets over het net en de host heeft geen rol."
+  },
+  {
    "glob": "webfullscreen",
    "reden": "#1610: volledig scherm in de browser: alleen het eigen venster van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
   },

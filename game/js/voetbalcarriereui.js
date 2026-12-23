@@ -1,9 +1,9 @@
-// Het kindscherm Voetbal onder Loopbanen (#1110, epic #1106, docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 9) in DS3, vernieuwd volgens docs/ontwerp/CLUB-UI-24-11.md: een kopband met wapen en status, echte tabs met een onderstreping
-// (Overzicht, Selectie, Tactiek, Stand, Kalender, Training, Club), een held-kaart voor de volgende wedstrijd, een selectietabel met zijpaneel, een formatieveld, een stand met kolommen en zones en de Club-kaarten (clubui.js).
-// Vier soorten dingen zien er anders uit: status is platte tekst, navigatie een onderstreping, een keuze een segmentknop met vinkje, een actie een knop (één gele per scherm). De HTML komt uit pure functies (testbaar in node:
-// scripts/voetbal_ui_test.mjs); renderVoetbalPanel zet hem in de DOM en luistert op `data-vb`. Toetsenbord, controller en aanraken doen hetzelfde (gewone knoppen); Esc of B gaat terug (pausemenu).
-// Samen spelen: het Clubhuis is van de speler zelf; een gast ziet Meedoen-uitleg in plaats van Speel de wedstrijd en kan de tactiek en de transfers van de host niet wijzigen (env.samen).
-import { blocks } from './dsvisual.js';
+// The football menu (#1110, epic #1106), version 2 (ADR 0096): one sheet "Voetbal" with the choices Verder, Vrij spelen, Elftal, Training, Stand and Club (Club only when it is yours),
+// pictures first; everything else one step further behind a button with a sign (uitrekenen, tactiek, spelers and transfers, cijfers, kalender, sportdag). B or Esc goes one step back (voetbalBack).
+// De HTML komt uit pure functies (testbaar in node: scripts/voetbal_ui_test.mjs); renderVoetbalPanel werkt alleen het veranderde deel van de DOM bij (domupdate.js) en luistert op `data-vb`.
+// Samen spelen: het menu is van de speler zelf; een gast doet alles met zijn eigen profiel, geen hostrechten (#1567, ADR 0069).
+import { blocks, dots, choices, grid, tile, hero, fact, waitDot, sheet } from './dsvisual.js';
+import { icoon } from './icons.js';
 import { keyTextHtml } from './keycap.js';
 import { hoofdspeler } from './players.js';
 import * as C from './voetbalcarriere.js';
@@ -28,20 +28,27 @@ import { voetbalOpen, voetbalHint } from './voetbalpoort.js';
 import { crestOf, clubBodyHtml, clubAct, clubKeys, kitPhotos, cui } from './clubui.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
+import { updateDom } from './domupdate.js';
 import { euro } from './geldtekst.js';
 
-export const TABS = [['overzicht', 'Wedstrijd'], ['selectie', 'Elftal'], ['tactiek', 'Tactiek'], ['stand', 'Stand'], ['kalender', 'Kalender'], ['training', 'Training'], ['club', 'Club']];
+export const TABS = [['overzicht', 'Verder'], ['vrij', 'Vrij spelen'], ['selectie', 'Elftal'], ['training', 'Training'], ['stand', 'Stand'], ['club', 'Club']];
+// Views one step deeper, with the view B goes back to.
+export const DEEP = { meer: 'overzicht', bod: 'overzicht', tactiek: 'selectie', spelers: 'selectie', cijfers: 'stand', kalender: 'stand', trainmeer: 'training' };
+const TAB_ICONS = { overzicht: 'hervat', vrij: 'dobbelsteen', selectie: 'spelers', training: 'rennen', stand: 'prestaties', club: 'kroon' };
 const rij = (i) => `style="--ds-m-i:${Math.min(8, i)}"`;
-const chip = (tekst, soort = '') => `<span class="ds-z-chip${soort ? ` ds-z-chip--${soort}` : ''}">${esc(tekst)}</span>`;
-const bar = (label, deel, rij = false) => `<span class="ds-z-balk${rij ? ' ds-z-balk--rij' : ''}" style="--ds-z-w:${Math.round(Math.max(0, Math.min(1, deel)) * 100)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${esc(label)}</span></span>`;
-// Geld weggeven of een speler laten gaan vraagt een tweede druk (zoals het tabblad Club): de eerste druk zet `ui.vraag`, de knop zegt dan "Zeker?".
-// `sel` is de gekozen speler in Selectie, `slot` de gekozen plek op het veld, `filter` de positie in de tabel, `liga` de klasse in de stand, `deel` het segment Selectie of Transfers.
-export const ui = { vraag: null, sel: null, slot: null, filter: 'alle', liga: null, deel: 'selectie' };
+// Geld weggeven of een speler laten gaan vraagt een tweede druk (zoals de clubkaarten): de eerste druk zet `ui.vraag`, de knop zegt dan "Zeker?".
+// `sel` is de gekozen speler in de tabel, `slot` de gekozen plek op het veld, `filter` de positie in de tabel, `liga` de klasse in de stand, `deel` het segment Selectie of Transfers.
+export const ui = { vraag: null, sel: null, slot: null, filter: 'alle', liga: null, deel: 'selectie', clubdeel: 'deel' };
 export const BEVESTIG = ['share:buy:', 'share:sell:', 'sell:', 'seizoen'];
 export const vraagtBevestiging = (a) => BEVESTIG.some((p) => String(a).startsWith(p));
 const knop = (act, tekst, { primair = false, ghost = false, uit = '' } = {}) => `<button type="button" class="ds-z-knop ds-m-knop${primair ? '' : ghost ? ' ds-z-knop--ghost' : ' ds-z-knop--secundair'}" data-vb="${act}"${uit ? ` aria-disabled="true" title="${esc(uit)}"` : ''}>${esc(ui.vraag === act && !uit ? `Zeker? ${tekst}` : tekst)}</button>`;
+// A button on a sheet: a sign and a word. Yellow is the one thing you probably want.
+const doe = (act, icon, tekst, { geel = false, uit = '', wait = 0, extra = '' } = {}) => `<button type="button" class="ds-z-knop${geel ? '' : ' ds-z-knop--secundair'} vb-doe" data-vb="${act}"${uit ? ` aria-disabled="true" title="${esc(uit)}"` : ''}>${icoon(icon)}<span>${esc(ui.vraag === act && !uit ? `Zeker? ${tekst}` : tekst)}</span>${extra}${wait ? waitDot() : ''}</button>`;
 const link = (act, tekst, uit = '') => `<button type="button" class="ds-z-link" data-vb="${act}"${uit ? ` aria-disabled="true" title="${esc(uit)}"` : ''}>${esc(tekst)}</button>`;
 const tussen = (t, rest = '') => `<h3 class="ds-z-tussenkop">${t}${rest}</h3>`;
+const info = (inhoud) => `<details class="vb-info"><summary aria-label="Uitleg">${icoon('info')}</summary><div>${inhoud}</div></details>`;
+const kicker = (icon, tekst) => `<span class="vb-kicker">${icoon(icon)}<span>${esc(tekst)}</span></span>`;
+const regel = (icon, tekst, rechts = '') => `<span class="vb-maat">${fact(icon, tekst)}${rechts}</span>`;
 // Een segmentknop: een keuze uit weinig; de gekozen staat heeft een vinkje (CSS) en aria-checked, een dichte keuze zegt waarom.
 const segment = (naam, items, { uit = '', klasse = '' } = {}) => `<div class="ds-z-segment${klasse ? ` ${klasse}` : ''}" role="radiogroup" aria-label="${esc(naam)}">${items.map(([act, tekst, aan, inhoud]) => `<button type="button" role="radio" data-vb="${act}" aria-checked="${!!aan}"${uit ? ` aria-disabled="true" title="${esc(uit)}"` : ''}>${inhoud || esc(tekst)}</button>`).join('')}</div>`;
 const DIV = DIVISION_NAMES;
@@ -56,81 +63,155 @@ const delta = (n) => `<span class="vb-delta vb-delta--${n > 0 ? 'op' : n < 0 ? '
 const feit = (n, l) => `<div class="ds-z-feit"><span class="ds-z-feit__n">${n}</span><span class="ds-z-feit__l">${l}</span></div>`;
 
 const DAGEN_NL = (d) => A.dayText(d);
+const hoofdletter = (t) => String(t).replace(/^./, (x) => x.toUpperCase());
 const KIND = { league: 'Competitie', cup: 'Dijkbeker', europe: 'Waddenbeker' };
 const matchTitle = (m) => `${KIND[m.kind]} ${m.kind === 'league' ? `ronde ${m.n}` : m.n}`;
 const crest = (c, env, id, maat) => crestOf(c, env.getClub, id, maat);
 const leagueOf = (c, id) => { const d = S.divisionOf(c.world, id); return d && c.leagues[d] ? c.leagues[d] : null; };
-
-// De kopband met wapen, clubnaam, klasse en plek; rechts de status (plek, vorm, geld). Groot op Overzicht, compact op de andere tabs.
-function kop(c, ov, env, compact) {
-  const lg = c.leagues[ov.division], n = lg ? lg.clubs.length : 8, vorm = S.formOf(lg, c.club);
-  return `<header class="ds-z-kopband${compact ? ' ds-z-kopband--compact' : ''} ds-m-binnen on">${crest(c, env, c.club, compact ? 'm' : 'l')}<div><h2 class="ds-z-kopband__titel">${esc(ov.club)}</h2>` +
-    `<p class="ds-z-kopband__sub"><b>${esc(ov.divisionName)}</b><span>plek ${ov.rank} van ${n}</span><span>·</span><span>ronde ${Math.min(ov.round + 1, ROUNDS)} van ${ROUNDS}</span></p></div>` +
-    `<div class="ds-z-kopband__rechts"><div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Plek</span><span class="ds-z-status__w">${ov.rank}<small>van ${n}</small></span></div><div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Vorm</span><span class="ds-z-status__w">${pips(vorm)}</span></div>` +
-    `<div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Geld</span><span class="ds-z-status__w">${euro(env.money || 0)}</span></div></div></header>`;
-}
-// Five parts in one segment; Elftal holds the line-up and tactics, Stand holds the table and the calendar (ADR 0096: one menu per thing).
-const GROUPS = [['overzicht'], ['selectie', 'tactiek'], ['stand', 'kalender'], ['training'], ['club']];
-const tabName = (id) => TABS.find(([t]) => t === id)[1];
-const SUB_NAMES = { selectie: 'Spelers', stand: 'Ranglijst' };
-const tabsHtml = (tab, c) => {
-  const group = GROUPS.find((g) => g.includes(tab)) || GROUPS[0];
-  const main = `<nav class="ds-z-segment vb-tabs" role="tablist" aria-label="Voetbal">${GROUPS.map((g) => `<button type="button" role="tab" class="vb-tab" data-vb="tab:${g[0]}" aria-selected="${g === group}">${esc(tabName(g[0]))}${g[0] === 'club' && nieuweSponsors(c) ? '<i class="vb-tab__punt" aria-label="nieuw"></i>' : ''}</button>`).join('')}</nav>`;
-  const sub = group.length < 2 ? '' : `<div class="ds-z-segment ds-z-segment--klein vb-subtabs" role="radiogroup" aria-label="${esc(tabName(group[0]))}">${group.map((id) => `<button type="button" role="radio" data-vb="tab:${id}" aria-checked="${id === tab}">${esc(SUB_NAMES[id] || tabName(id))}</button>`).join('')}</div>`;
-  return `<div class="vb-tabrij">${main}${sub}</div>`;
-};
-const nieuweSponsors = (c) => !!(c.sponsors && c.sponsors.slots && c.sponsors.slots.some((x) => !x.accepted && !x.paid));
-
-// ---- schermen ----
-const samenUit = () => '';   // een gast speelt zijn eigen competitieronde net zo goed als wie het spel opende (#1567): de wedstrijd is van zijn eigen profiel, zijn eigen sim
-function viewOverzicht(c, env) {
-  const m = env.match, ov = env.ov, samen = env.samen || {};
-  const voorstel = proposal(c, m);
-  let card;
-  if (!m) card = `<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Seizoen ${c.seasonNr} loopt ten einde</p><p class="ds-z-leeg__tekst">Na de pauze begint het volgende seizoen. Train nog een keer.</p><button type="button" class="ds-z-knop" data-vb="tab:training">Naar training</button></div>`;
-  else {
-    const wanneer = m.status === 'open' ? 'Nu te spelen' : m.status === 'missed' ? 'Voorbij: de club rekent hem uit' : DAGEN_NL(m.in).replace(/^./, (x) => x.toUpperCase());
-    const pay = C.payOverview(ov.division, m.kind), look = C.matchOutlook(c, env.getClub, m);
-    const plaats = m.stadium ? (m.stadium === 'euroborg' ? 'Euroborg' : String(m.stadium)) : m.parkPlaats ? `Sportpark ${m.parkPlaats}` : '';
-    const lgMy = leagueOf(c, c.club), lgOpp = leagueOf(c, m.opponent);
-    const rankMy = lgMy ? S.rankOf(lgMy, c.club) : 0, rankOpp = lgOpp && lgOpp === lgMy ? S.rankOf(lgOpp, m.opponent) : 0;
-    const team = (id, naam, thuis, rank, vorm, uit) => `<div class="vb-team${uit ? ' vb-team--uit' : ''}">${crest(c, env, id, 'l')}<div><h3 class="vb-team__naam">${esc(kort(env, id, naam))}</h3><p class="vb-team__vol">${esc(naam)}</p><p class="vb-team__sub"><span class="vb-thuisuit">${thuis ? 'Thuis' : 'Uit'}</span>${rank ? `<span>plek ${rank}</span>` : ''}${pips(vorm)}</p></div></div>`;
-    const mijn = team(c.club, ov.club, m.isHome, rankMy, S.formOf(lgMy, c.club), !m.isHome), tegen = team(m.opponent, m.opponentName, !m.isHome, rankOpp, S.formOf(lgOpp, m.opponent), m.isHome);
-    const speelTekst = m.kind === 'league'
-      ? `Winst levert ${euro(pay.winst)}, gelijk ${euro(pay.gelijk)}, verlies ${euro(pay.verlies)}.` : `Winst levert ${euro(pay.winst)}, gelijk ${euro(pay.gelijk)}, verlies ${euro(pay.verlies)}; alleen meedoen levert ${euro(pay.verlies)}.`;
-    const speel = m.status === 'open' && m.canPlay && !samen.bezig;
-    const reden = c.injury ? c.injury.text : m.status === 'soon' ? 'Nog niet aan de beurt' : !m ? 'Er is geen wedstrijd' : '';
-    const playUit = speel ? '' : samenUit(env) || (samen.bezig ? 'De wedstrijd loopt nu' : reden);
-    const simUit = samen.bezig ? 'De wedstrijd loopt nu' : m && (m.status === 'open' || m.status === 'missed') ? '' : reden || 'Nog niet aan de beurt';
-    const hoofd = dsButtonKey({ label: 'Speel de wedstrijd', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="play"${playUit ? ` aria-disabled="true" title="${esc(playUit)}"` : ''}` });
-    const links = `<div class="vb-keuze vb-keuze--groot">${hoofd}<ul class="vb-uitleg"><li><b>Je speelt zelf mee.</b> Wat je doet telt als training van vandaag.</li><li>${esc(speelTekst)}</li></ul></div>`;
-    const rechts = `<div class="vb-keuze">${knop('sim', 'Laat uitrekenen', { uit: simUit })}<ul class="vb-uitleg"><li>De club speelt zonder jou.</li><li class="kost">${pay.uitrekenen ? `Levert ${euro(pay.uitrekenen)} vergoeding, geen bonus.` : 'Levert niets op.'}</li></ul><span>${link('tab:training', 'Eerst trainen')}</span><span>${knop('seizoen', 'Rest van het seizoen uitrekenen', { ghost: true, uit: simUit })}</span></div>`;
-    const gastRegel = samen.gast || samen.bezig ? keyTextHtml(`<div class="vb-notitie">${samen.bezig ? '<b>Er loopt een wedstrijd.</b> Doe mee met {J}, sla over met {N}.' : '<b>Samen spelen.</b> Je club, je competitieronde, transfers en training regel je zelf, op je eigen scherm. Een wedstrijd bij de spelerspoort start iedereen; de anderen krijgen Meedoen ({J} of {N}).'}</div>`) : '';
-    card = `${gastRegel}<article class="ds-z-kaart ds-z-kaart--recht vb-hero ds-m-binnen on"><div class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Volgende wedstrijd</h3><span>${esc(matchTitle(m))}${m.travelDays > 1 ? ' · verre rit: twee speldagen' : ''}</span></div>` +
-      `<div class="vb-hero__teams">${m.isHome ? mijn : tegen}<div class="vb-hero__mid"><span class="vb-tegen">Tegen</span><b>${esc(wanneer)}</b>${plaats ? `<small>${esc(plaats)}</small>` : ''}</div>${m.isHome ? tegen : mijn}</div>` +
-      `<div class="vb-vergelijk"><span><b>${m.isHome ? look.mine : look.theirs}</b> sterkte</span><span class="vb-vergelijk__l">${esc(look.zin)}${m.isHome ? '' : ' · uit spelen is een korte reis'}</span><span style="text-align:right"><b>${m.isHome ? look.theirs : look.mine}</b> sterkte</span></div>` +
-      `<div class="vb-hero__keuze">${links}${rechts}</div></article>`;
-  }
-  const reg = voorstel ? `<div class="vb-notitie"><b>${esc(voorstel.wie)}:</b> <span>${esc(voorstel.tekst)}</span> ${link('tab:training', 'Training')}</div>` : '';
-  const bodGesprek = (cc) => { const sc = bodScene(cc); return sc ? `<ul class="vb-tip">${sc.regels.map(([wie, tekst]) => `<li><b>${esc(wie)}:</b> ${esc(tekst)}</li>`).join('')}</ul>` : ''; };
-  const bod = c.offer ? `<article class="ds-z-kaart ds-z-kaart--bord ds-z-kaart--recht ds-m-binnen on"><h3 class="ds-z-kaart__titel">Een club biedt</h3><p class="ds-z-kaart__tekst"><strong>${esc(C.nameOf(env.getClub, c.offer.club))}</strong> biedt een contract van ${c.offer.seasons} seizoen${c.offer.seasons === 1 ? '' : 'en'}. Jij kiest, geen druk.</p>${bodGesprek(c)}<p class="vb-acties">${knop('offer:accept', 'Bod aannemen', { uit: c.evDone === 0 ? '' : 'Alleen aan het begin van een seizoen' })} ${knop('offer:decline', 'Blijven', { ghost: true })}</p></article>` : '';
-  return `${bod}<div class="vb-raster"><div class="vb-kolom">${card}${reg}</div><div class="vb-kolom">${standKlein(c, env)}${spelerKaart(c, env)}</div></div>`;
-}
 // Een korte clubnaam voor een kop: de clubdata heeft `kort`; een naam zonder data blijft de volle naam.
 const kort = (env, id, naam) => { const k = env.getClub(id); return (k && k.kort) || naam; };
-function standKlein(c, env) {
-  const st = C.leagueTable(c), n = st.rows.length;
-  const m = env.match, opp = m && m.opponent;
-  const show = st.rows.filter((r) => r.plek <= 3 || r.id === c.club || r.id === opp).slice(0, 5);
-  const rows = show.map((r) => { const mijn = r.id === c.club; return `<tr class="${mijn ? 'jij' : ''}"><td class="nr">${r.plek}</td><td class="naam"><span>${crest(c, env, r.id, 'xs')}<span>${esc(kort(env, r.id, C.nameOf(env.getClub, r.id)))}</span>${mijn ? '<b class="vb-jij">JIJ</b>' : r.id === opp ? '<b class="vb-jij">TEGEN</b>' : ''}</span></td><td>${r.g}</td><td class="pt">${r.p}</td></tr>`; }).join('');
-  return `<section>${tussen('Stand', link('tab:stand', 'Alles'))}<div class="vb-tabel-vak"><table class="ds-z-tabel vb-mini"><thead><tr><th>#</th><th class="l">Club</th><th>Gesp.</th><th>Ptn</th></tr></thead><tbody>${rows}</tbody></table></div><p class="vb-tip">${esc(DIV[st.division])} · ${n} clubs</p></section>`;
+const nieuweSponsors = (c) => !!(c.sponsors && c.sponsors.slots && c.sponsors.slots.some((x) => !x.accepted && !x.paid));
+// Club is a choice of its own only when (part of) it is yours; otherwise it is a button on Verder.
+export const clubIsMine = (c) => C.hasCareer(c) && (C.clubSharesOf(c).length > 0 || !!(c.roles && c.roles.manager));
+const PICTURE = 'img/voetbal-stadion.jpg';
+
+// What can be done about the next match: the same rules as ever (only an open match can be played).
+function matchState(c, env) {
+  const m = env.match, samen = env.samen || {};
+  if (!m) return { m: null, speel: false, playUit: 'Er is geen wedstrijd', simUit: 'Er is geen wedstrijd', wanneer: 'Seizoen voorbij' };
+  const speel = m.status === 'open' && m.canPlay && !samen.bezig;
+  const reden = c.injury ? c.injury.text : m.status === 'soon' ? 'Nog niet aan de beurt' : 'Voorbij: de club rekent hem uit';
+  const playUit = speel ? '' : samen.bezig ? 'De wedstrijd loopt nu' : reden;
+  const simUit = samen.bezig ? 'De wedstrijd loopt nu' : m.status === 'open' || m.status === 'missed' ? '' : reden;
+  const wanneer = m.status === 'open' ? 'Nu te spelen' : m.status === 'missed' ? 'Voorbij' : hoofdletter(DAGEN_NL(m.in));
+  return { m, speel, playUit, simUit, wanneer };
 }
-function spelerKaart(c, env) {
-  const p = c.me, rating = playerRating(p), ov = env.ov;
-  const sq = C.squadOf(c, c.club, env.getClub).find((q) => q.id === p.id) || p;
-  const spons = nieuweSponsors(c) ? `<p class="vb-tip">Er zijn sponsors die op antwoord wachten. ${link('tab:club', 'Naar Club')}</p>` : '';
-  return `<section>${tussen('Jouw speler')}<div class="vb-speler-kop"><span class="vb-nr">${sq.num || ''}</span><div><h3>${esc(p.name)}</h3><p>${pos(p.role)}<span>${esc(ROLE_NAMES[p.role])}</span>${c.injury ? `<span class="vb-blessure">${esc(c.injury.text)}</span>` : ''}</p></div><div class="vb-rating"><b>${rating}</b><small>rating</small></div></div>` +
-    `<div class="vb-veldrij"><span class="vb-veldrij__l">Energie</span>${blocks(O.energy(c.fatigue) / 100, { label: 'Energie' })}</div><div class="vb-veldrij"><span class="vb-veldrij__l">Vorm</span><span class="vb-feit">${trend(ov.formArrow)}</span></div>${spons}</section>`;
+const plaatsVan = (m) => (m.stadium ? (m.stadium === 'euroborg' ? 'Euroborg' : String(m.stadium)) : m.parkPlaats ? `Sportpark ${m.parkPlaats}` : '');
+// Play now when it is open; otherwise the training is what you probably want, and the match stays visible, closed, with its reason.
+const speelKnoppen = (st) => (st.speel ? doe('play', 'afspelen', 'Nu spelen', { geel: true }) : doe('tab:training', 'rennen', 'Trainen', { geel: true }) + (st.m ? doe('play', 'afspelen', 'Nu spelen', { uit: st.playUit }) : ''));
+const gastRegel = (env) => {
+  const samen = env.samen || {};
+  if (samen.bezig) return keyTextHtml('<p class="vb-notitie">Er loopt een wedstrijd. Doe mee met {J}, sla over met {N}.</p>');
+  return samen.gast ? info(keyTextHtml('<p>Samen spelen: je club, transfers en training regel je zelf. Een wedstrijd bij de spelerspoort start iedereen; de anderen krijgen Meedoen ({J} of {N}).</p>')) : '';
+};
+
+// ---- Verder ----
+function viewOverzicht(c, env) {
+  const st = matchState(c, env), m = st.m, ov = env.ov;
+  const lvl = Math.max(0, C.LEVELS.findIndex((l) => l.id === ov.level.id));
+  const titel = m ? `${m.isHome ? 'Thuis' : 'Uit'} tegen ${kort(env, m.opponent, m.opponentName)}` : `Seizoen ${c.seasonNr} voorbij`;
+  const line = m ? [st.wanneer, plaatsVan(m), m.kind === 'league' ? '' : KIND[m.kind]].filter(Boolean).join(' · ') : 'Na de pauze begint een nieuw seizoen.';
+  const pay = m ? C.payOverview(ov.division, m.kind) : null;
+  const eigen = clubIsMine(c);
+  const detail = kicker('tempo', ov.level.naam) + dots(lvl + 1, C.LEVELS.length, { label: 'Niveau' }) +
+    fact('plek', ov.divisionName) + (pay ? fact('geld', `${euro(pay.winst)} bij winst`) : '') +
+    regel('energie', 'Fit', blocks(O.energy(c.fatigue) / 100, { label: 'Fit' })) + (c.injury ? fact('ehbo', `${c.injury.days} dagen rust`) : '') +
+    (c.offer ? doe('tab:bod', 'handdruk', 'Een bod', { wait: 1 }) : '') + doe('tab:meer', 'lijst', 'Meer') +
+    (eigen ? '' : doe('tab:club', 'kleding', 'Club en tenue', { wait: nieuweSponsors(c) ? 1 : 0 })) + gastRegel(env);
+  return { body: hero({ picture: PICTURE, title: titel, line, actions: speelKnoppen(st) }), detail };
+}
+function viewMeer(c, env) {
+  const st = matchState(c, env), m = st.m, ov = env.ov;
+  const pay = m ? C.payOverview(ov.division, m.kind) : null;
+  const voorstel = proposal(c, m);
+  const tiles = [
+    tile({ icon: 'klembord', label: 'Uitrekenen', extra: pay && pay.uitrekenen ? `<small>${euro(pay.uitrekenen)}</small>` : '', attrs: `data-vb="sim"${st.simUit ? ` aria-disabled="true" title="${esc(st.simUit)}"` : ''}` }),
+    tile({ icon: 'vooruit', label: ui.vraag === 'seizoen' ? 'Zeker?' : 'Rest seizoen', attrs: `data-vb="seizoen"${st.simUit ? ` aria-disabled="true" title="${esc(st.simUit)}"` : ''}` }),
+    tile({ icon: 'rennen', label: 'Trainen', attrs: 'data-vb="tab:training"' }),
+  ];
+  const detail = (pay ? kicker('geld', 'Zelf spelen') + fact('medaille', `Winst ${euro(pay.winst)}`) + fact('handdruk', `Gelijk ${euro(pay.gelijk)}`) + fact('kruis', `Verlies ${euro(pay.verlies)}`) : '') +
+    (voorstel ? `<p class="vb-raad"><b>${esc(voorstel.wie)}:</b> ${esc(voorstel.tekst)}</p>` : '') +
+    info(`<p>Uitrekenen: de club speelt zonder jou. ${pay && pay.uitrekenen ? `Dat levert ${euro(pay.uitrekenen)} vergoeding, geen bonus.` : 'Dat levert niets op.'}</p>`);
+  return { body: grid(tiles, 3, 'vb-tegels'), detail };
+}
+function viewBod(c, env) {
+  if (!c.offer) return viewOverzicht(c, env);
+  const sc = bodScene(c), n = c.offer.seasons;
+  const regels = sc ? `<ul class="vb-tip">${sc.regels.map(([wie, tekst]) => `<li><b>${esc(wie)}:</b> ${esc(tekst)}</li>`).join('')}</ul>` : '';
+  const detail = `<h3>${esc(C.nameOf(env.getClub, c.offer.club))}</h3>` + fact('datum', `${n} seizoen${n === 1 ? '' : 'en'}`) + doe('offer:accept', 'vinkje', 'Bod aannemen', { geel: true, uit: c.evDone === 0 ? '' : 'Alleen aan het begin van een seizoen' }) + doe('offer:decline', 'kruis', 'Blijven');
+  return { body: `<p class="vb-raad">Een club biedt. Jij kiest, geen druk.</p>${regels}`, detail };
+}
+
+// ---- Vrij spelen: a loose match or the small competition in the Euroborg, from anywhere (voetbal.js registers it) ----
+const shirt = (kleur, nr) => `<svg class="vb-trui" viewBox="0 0 200 220" aria-hidden="true"><path d="M60 20 L84 8 Q100 26 116 8 L140 20 L190 52 L168 92 L148 82 L148 205 Q100 214 52 205 L52 82 L32 92 L10 52 Z" fill="#${(kleur >>> 0).toString(16).padStart(6, '0')}"/><text x="100" y="140" text-anchor="middle">${nr}</text></svg>`;
+function viewVrij(c, env) {
+  const f = env.free;
+  if (!f) return { body: '<p class="vb-raad">Vrij spelen kan in de Euroborg.</p>', detail: '' };
+  const kant = (wie, t, kies) => `<div class="vb-kant">${kicker(wie === 'Jij' ? 'speler' : 'spelers', wie)}${shirt(t.shirt, 10)}<b>${esc(t.kort)}</b>${kies ? `<span class="vb-pijlen"><button type="button" class="ds-z-keuze" data-vb="vrij:tegen:-1" aria-label="Vorige tegenstander">${icoon('pijl_links')}</button><button type="button" class="ds-z-keuze" data-vb="vrij:tegen:1" aria-label="Volgende tegenstander">${icoon('pijl_rechts')}</button></span>` : ''}</div>`;
+  const keus = (icon, naam, sleutel, items, nu) => `<div class="vb-keus">${kicker(icon, naam)}${choices(items.map(([id, label]) => ({ id: `vrij:${sleutel}:${id}`, label })), `vrij:${sleutel}:${nu}`, { attr: 'data-vb', label: naam })}</div>`;
+  const body = `<div class="vb-duel">${kant('Jij', f.jij, false)}<span class="vb-tegenwoord">tegen</span>${kant('Tegen', f.tegen, f.soort !== 'competitie')}</div>`;
+  const detail = keus('tijd', 'Duur', 'duur', [['kort', 'Kort'], ['normaal', 'Normaal']], f.duur) +
+    keus('voetbal', 'Veld', 'veld', [['klein', 'Klein'], ['groot', 'Groot']], f.veld) +
+    keus('prestaties', 'Soort', 'soort', [['los', 'Los'], ['competitie', 'Competitie']], f.soort) +
+    doe('vrij:start', 'afspelen', 'Aftrappen', { geel: true }) + doe('vrij:meer', 'instellingen', 'Meer keuzes');
+  return { body, detail };
+}
+
+// ---- Elftal: the eleven on the pitch; pick a spot, then a player from the bench to swap ----
+const achternaam = (n) => String(n).split(' ').slice(1).join(' ') || String(n);
+function formOfTeam(c) {
+  const lg = c.leagues[C.divisionOfMyClub(c) || 'talent'], f = S.formOf(lg, c.club);
+  return f ? [...f].reduce((s, x) => s + (x === 'W' ? 1 : x === 'G' ? 0.5 : 0), 0) / f.length : 0.5;
+}
+function viewSelectie(c, env) {
+  const trainer = !!(c.roles && c.roles.trainer), st = matchState(c, env);
+  const formatie = formationList('groot', c.tactic.formation);
+  const lu = C.lineupOf(c, env.getClub, formatie.map((x) => x.rol));
+  const sel = Number.isInteger(ui.slot) && lu.basis[ui.slot] ? ui.slot : -1, gekozen = sel >= 0 ? lu.basis[sel] : null;
+  const fit = O.energy(c.fatigue) / 100;
+  const spots = formatie.map((f, i) => {
+    const q = lu.basis[i]; if (!q) return '';
+    const jij = q.id === c.me.id, streep = jij ? `<i class="vb-streep${c.injury ? ' is-laag' : fit < 0.5 ? ' is-half' : ''}" style="--fit:${Math.round((c.injury ? 0.3 : fit) * 100)}%"></i>` : '';
+    return `<button type="button" class="vb-man${jij ? ' vb-man--jij' : ''}" style="--x:${(6 + f.d * 84).toFixed(1)}%;--y:${(50 + f.u * 42).toFixed(1)}%" data-vb="slot:${i}" aria-pressed="${i === sel}" aria-label="${esc(ROLE_NAMES[q.role])} ${esc(q.name)}, rating ${playerRating(q)}"><span>${q.num || ''}</span>${streep}</button>`;
+  }).join('');
+  const veld = `<div class="vb-grasmat" role="group" aria-label="Opstelling ${esc(c.tactic.formation)}"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V60"/><ellipse cx="50" cy="30" rx="8" ry="11"/></svg>${spots}</div>`;
+  const vorm = `<div class="ds-z-keuzes" role="group" aria-label="Vorming">${C.TACTICS.formations.map((f) => `<button type="button" class="ds-z-keuze" data-vb="tactic:formation:${f}" aria-pressed="${c.tactic.formation === f}"${trainer ? '' : ' aria-disabled="true" title="Opstelling en tactiek zijn van de trainer"'}>${f}</button>`).join('')}</div>`;
+  let midden;
+  if (gekozen) {
+    const eigen = gekozen.id === c.me.id || gekozen.id === c.mate.id;
+    const kand = trainer && !eigen ? lu.bank.filter((q) => q.role === gekozen.role).slice(0, 3) : [];
+    midden = `<p class="vb-gekozen">${pos(gekozen.role)}<b>${esc(achternaam(gekozen.name))}</b><span>${playerRating(gekozen)}</span></p>` +
+      (kand.length ? kicker('herstart', 'Wissel met') + `<div class="vb-wissels">${kand.map((q) => `<button type="button" class="ds-z-keuze" data-vb="swap:${esc(gekozen.id)}:${esc(q.id)}" aria-label="${esc(q.name)}, rating ${playerRating(q)}"><span>${q.num || ''} ${esc(achternaam(q.name))}</span></button>`).join('')}</div>` : '') +
+      doe(`kijk:${gekozen.id}`, 'oog', 'Bekijken');
+  } else {
+    midden = regel('energie', 'Fit', blocks(fit, { label: 'Fit' })) + regel('hart', 'Vorm', blocks(formOfTeam(c), { label: 'Vorm van de ploeg' })) + `<p class="vb-tip">Kies een speler</p>`;
+  }
+  const detail = `<h3>${esc(kort(env, c.club, env.ov.club))}</h3>${vorm}${midden}` +
+    `<div class="vb-knoppen">${speelKnoppen(st).replace(/<button[^>]*data-vb="play"[^>]*aria-disabled[\s\S]*?<\/button>/, '')}${st.speel ? doe('tab:training', 'rennen', 'Trainen') : ''}${doe('tab:tactiek', 'route', 'Tactiek')}${doe('tab:spelers', 'lijst', 'Spelers')}</div>`;
+  return { body: veld, detail };
+}
+
+// ---- Training ----
+const OEFENING = { pace: ['rennen', 'Tempo'], shot: ['doel', 'Schot'], pass: ['voetbal', 'Pass'], stamina: ['lopen', 'Conditie'], defend: ['schild', 'Dekken'] };
+const niveau = (c, k) => Math.max(1, Math.round((c.me.attrs[k] / attrCap(c.me, k)) * 5));
+const trainReden = (c) => (c.injury ? c.injury.text : !O.canTrain(c, c.day - c.seasonStart) ? 'Vandaag al getraind of gespeeld' : '');
+function viewTraining(c) {
+  const tiles = ATTRS.map((k) => tile({ icon: OEFENING[k][0], label: OEFENING[k][1], selected: c.focus === k, extra: dots(niveau(c, k), 5, { label: 'Niveau' }), attrs: `data-vb="focus:${k}"` }));
+  const reden = trainReden(c), dr = drillFor(c.focus);
+  const trainKnop = dsButtonKey({ label: 'Trainen', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="train"${reden ? ` aria-disabled="true" title="${esc(reden)}"` : ''}` });
+  const detail = `<h3>${OEFENING[c.focus][1]}</h3>` + regel(OEFENING[c.focus][0], 'Niveau', dots(niveau(c, c.focus), 5, { next: 1, label: 'Niveau' })) + regel('energie', 'Fit', blocks(O.energy(c.fatigue) / 100, { label: 'Fit' })) +
+    trainKnop + (reden ? fact('info', c.injury ? 'Eerst rusten' : 'Morgen weer') : '') + doe('tab:trainmeer', 'lijst', 'Meer') +
+    info(`${dr ? `<p>Oefening: ${esc(dr.naam)}. ${esc(dr.kort)}</p>` : ''}<p>Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat.</p>`);
+  return { body: grid(tiles, 3, 'vb-tegels'), detail };
+}
+function viewTrainmeer(c) {
+  const reden = trainReden(c), sd = SD.canPlay(c, c.day - c.seasonStart).reason || '', aan = !(c.settings && c.settings.injuries === false);
+  const tiles = [
+    tile({ icon: 'vooruit', label: 'Snel trainen', attrs: `data-vb="train:snel"${reden ? ` aria-disabled="true" title="${esc(reden)}"` : ''}` }),
+    tile({ icon: 'medaille', label: 'Sportdag', attrs: `data-vb="sportdag"${sd ? ` aria-disabled="true" title="${esc(sd)}"` : ''}` }),
+    tile({ icon: 'ehbo', label: 'Blessures', extra: `<small>${aan ? 'Aan' : 'Uit'}</small>`, attrs: `data-vb="blessures" aria-pressed="${aan}" aria-label="${aan ? 'Blessures zijn aan: zet uit' : 'Blessures zijn uit: zet aan'}"` }),
+  ];
+  return { body: grid(tiles, 3, 'vb-tegels'), detail: `<h3>Meer</h3>${info('<p>Snel trainen geeft minder groei dan een goede oefening. Blessures duren hooguit drie speldagen, nooit blijvend.</p>')}` };
+}
+
+// ---- Stand: a quiet ranking ----
+function viewStandRust(c, env) {
+  const tabel = C.leagueTable(c), st = matchState(c, env), m = st.m;
+  const top = Math.max(1, ...tabel.rows.map((r) => r.p));
+  const rows = tabel.rows.map((r) => { const mijn = r.id === c.club; return `<li class="vb-rang${mijn ? ' is-jij' : ''}"${mijn ? ' aria-current="true"' : ''}><b>${r.plek}</b><span>${esc(kort(env, r.id, C.nameOf(env.getClub, r.id)))}</span><i style="--deel:${Math.round((r.p / top) * 100)}%"></i><b>${r.p}</b></li>`; }).join('');
+  const detail = (m ? kicker('volgende', 'Volgende wedstrijd') + `<h3>${esc(kort(env, m.opponent, m.opponentName))}</h3>` + fact(m.isHome ? 'thuis' : 'route', m.isHome ? 'Thuis' : 'Uit') + fact('datum', st.wanneer) : `<h3>Seizoen voorbij</h3>`) +
+    speelKnoppen(st) + doe('tab:cijfers', 'lijst', 'Cijfers') + doe('tab:kalender', 'datum', 'Kalender');
+  return { body: `<ol class="vb-ranglijst" aria-label="${esc(DIV[tabel.division])}">${rows}</ol>`, detail };
 }
 
 // ---- Selectie ----
@@ -138,7 +219,8 @@ const FILTERS = [['alle', 'Alle'], ['keeper', 'K'], ['verdediger', 'V'], ['midde
 function statRij(naam, v, team, cap, d) {
   return `<div class="vb-stat" style="--team:${Math.round(team)}%;--cap:${Math.min(100, cap)}%"><span class="vb-stat__naam">${esc(naam)}</span><span class="vb-stat__spoor"><span class="ds-z-balk" style="--ds-z-w:${v}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span></span><i class="vb-stat__team"></i><i class="vb-stat__cap"></i></span><span class="vb-stat__w">${v}</span>${delta(d)}</div>`;
 }
-function viewSelectie(c, env) {
+
+function viewSpelers(c, env) {
   const squad = C.squadOf(c, c.club, env.getClub).slice().sort((a, b) => (a.num | 0) - (b.num | 0));
   const gekozen = squad.find((q) => q.id === ui.sel) || squad.find((q) => q.id === c.me.id) || squad[0];
   const lijst = squad.filter((q) => ui.filter === 'alle' || q.role === ui.filter);
@@ -166,7 +248,6 @@ function viewSelectie(c, env) {
   return `<div class="vb-twee">${links}${zij}</div>`;
 }
 
-// ---- Stand ----
 function viewStand(c, env) {
   const div = ui.liga && c.leagues[ui.liga] ? ui.liga : C.divisionOfMyClub(c) || 'talent';
   const mijnKlasse = C.divisionOfMyClub(c) || 'talent';
@@ -205,28 +286,12 @@ function viewKalender(c, env) {
   const res = c.result ? `<div class="vb-notitie"><span>Vorig seizoen (${c.result.nr}): ${esc(DIV[c.result.division])} plek ${c.result.rank}, ${esc(c.result.outcome.replace('-', ' en '))}.</span></div>` : '';
   return `${tussen(`Seizoen ${c.seasonNr}`)}<ol class="vb-kalender on">${items}</ol>${res}<p class="vb-tip">Een ronde elke 3 speldagen. Pauze tussen de seizoenen: ${A.BREAK_DAYS} speldagen.</p>`;
 }
-function viewTraining(c) {
-  const done = !O.canTrain(c, c.day - c.seasonStart);
-  const focusCards = ATTRS.map((k, i) => {
-    const v = c.me.attrs[k], cap = attrCap(c.me, k), sel = c.focus === k;
-    return `<button type="button" class="ds-z-kaart ds-z-kaart--klik ds-m-rij vb-focus${sel ? ' ds-z-kaart--selectie' : ''}" ${rij(i)} data-vb="focus:${k}" aria-pressed="${sel}"><span class="ds-z-kaart__titel">${esc(O.FOCUS_NAMES[k])}</span><span class="ds-z-kaart__tekst">${esc(ATTR_NAMES[k])}</span>${bar(`${v} van ${cap}`, v / cap)}</button>`;
-  }).join('');
-  const reden = c.injury ? c.injury.text : done ? 'Vandaag al getraind of gespeeld' : '';
-  const dr = drillFor(c.focus);
-  const oef = dr ? `<p class="ds-z-kaart__tekst">Oefening: ${esc(dr.naam)}. ${esc(dr.kort)}</p>` : '';
-  const hoofd = dsButtonKey({ label: `Train: ${dr ? dr.naam : O.FOCUS_NAMES[c.focus]}`, toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="train"${reden ? ` aria-disabled="true" title="${esc(reden)}"` : ''}` });
-  return `<p class="vb-feiten-regel"><span class="vb-feit"><small>Per speldag</small><b>1 training</b></span><span class="vb-feit"><small>Kost</small><b>15% energie</b></span><span class="vb-feit"><small>Energie nu</small>${blocks(O.energy(c.fatigue) / 100, { label: 'Energie' })}</span></p>${tussen('Kies je focus')}<div class="vb-foci on">${focusCards}</div>${oef}<p class="vb-acties">${hoofd} ${knop('train:snel', 'Snel trainen (zonder oefening)', { ghost: true, uit: reden })}</p>` +
-    `<p class="vb-tip">Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat. Een goede oefening geeft meer groei dan snel trainen.</p>` +
-    `${tussen('Sportdag')}<p class="vb-acties">${knop('sportdag', 'Doe mee aan de sportdag', { ghost: true, uit: SD.canPlay(c, c.day - c.seasonStart).reason || '' })}</p>` +
-    `${tussen('Blessures')}<p class="vb-acties">${knop('blessures', c.settings && c.settings.injuries === false ? 'Blessures zijn uit: zet aan' : 'Blessures zijn aan: zet uit', { ghost: true })}</p><p class="vb-tip">Hoogstens drie speldagen rust, nooit blijvend.</p>`;
-}
 
 // ---- Tactiek: het formatieveld, de vorming en de speelstijl als segment, de bank met kandidaten ----
 const miniVorming = (f) => { const l = formationList('groot', f); return `<svg class="vb-vorming__mini" viewBox="0 0 60 48" aria-hidden="true"><rect x="1" y="1" width="58" height="46" rx="3" class="vb-mini__rand"/>${l.map((x) => `<circle cx="${30 + x.u * 25}" cy="${42 - x.d * 38}" r="3.2" class="vb-mini__punt"/>`).join('')}</svg>`; };
 const veldLijnen = () => '<svg class="vb-veld__lijnen" viewBox="0 0 68 80" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="64" height="76"/><path d="M2 40H66"/><circle cx="34" cy="40" r="8"/><rect x="14" y="62" width="40" height="16"/><rect x="14" y="2" width="40" height="16"/><rect x="25" y="72" width="18" height="6"/><rect x="25" y="2" width="18" height="6"/></svg>';
 const STIJL_UITLEG = { verdedigend: 'Verdedigend: de lijnen staan diep en één speler zet druk.', evenwichtig: 'Evenwichtig: de lijnen staan in het midden en twee spelers zetten druk.', aanvallend: 'Aanvallend: de lijnen staan hoog en drie spelers zetten druk.' };
 const VORM_UITLEG = { '4-4-2': 'Vier achter, vier op het middenveld, twee voor. Stevig en gebalanceerd.', '4-3-3': 'Vier achter, drie op het middenveld, drie voor. Veel druk op de flanken.', '3-5-2': 'Drie achter, vijf op het middenveld, twee voor. Sterk in het midden.' };
-const achternaam = (n) => String(n).split(' ').slice(1).join(' ') || String(n);
 function viewTactiek(c, env) {
   const samen = env.samen || {}, trainer = !!(c.roles && c.roles.trainer);
   const dicht = !trainer ? 'Opstelling en tactiek zijn van de trainer; je krijgt ze als je Trainer wordt' : '';
@@ -270,41 +335,59 @@ function viewTransfers(c, env) {
     `${tussen('Jouw selectie')}<ul class="vb-selectie on">${eigen}</ul><p class="vb-tip">Verkopen levert hooguit 80% min 10% belasting op: een koop en verkoop kost altijd geld.</p>`;
 }
 
-// De uitnodiging of de dichte staat: voor wie de carrière nog niet begon.
+
+// De uitnodiging of de dichte staat: voor wie de carrière nog niet begon. Vrij spelen kan altijd.
 function viewUitnodiging(c, env) {
-  if (!env.unlocked) return `<div class="ds-z-leeg"><p class="ds-z-leeg__kop">De voetbalcarrière komt later</p><p class="ds-z-leeg__tekst">${esc(env.hint || 'Dit komt later in het verhaal.')} De Euroborg en de penaltyserie kun je nu al spelen.</p></div>`;
+  if (!env.unlocked) {
+    return { body: hero({ picture: PICTURE, title: 'Carrière komt later', line: env.hint || 'Dit komt later in het verhaal.', actions: doe('tab:vrij', 'dobbelsteen', 'Vrij spelen', { geel: true }) }), detail: fact('voetbal', 'Euroborg') };
+  }
   const b = inviteBeat(c, { unlocked: true, busy: false, day: -1 }, env.char || 'anita');
-  const t = b ? `<strong>${esc(b.wie)}</strong>: ${esc(b.tekst)}` : 'De club hier in de buurt zoekt spelers.';
-  return `<article class="ds-z-kaart ds-z-kaart--bord ds-z-kaart--recht ds-m-binnen on"><h3 class="ds-z-kaart__titel">Een avondje trainen</h3><p class="ds-z-kaart__tekst">${t}</p><p>${chip('Talentenklasse')} ${chip('Begin klein')} ${chip('Blessures uit te zetten')}</p></article>` +
-    `<p class="vb-acties">${knop('start', 'Aannemen', { primair: true })}</p><p class="vb-tip">Je speelt als ${env.char === 'tammo' ? 'Tammo' : 'Tessa'}; de ander regelt de papieren en speelt mee.</p>`;
+  const line = b ? `${b.wie}: ${b.tekst}` : 'De club hier in de buurt zoekt spelers.';
+  const detail = fact('plek', 'Talentenklasse') + fact('speler', `Je speelt als ${env.char === 'tammo' ? 'Tammo' : 'Tessa'}`) + info(`<p>${env.char === 'tammo' ? 'Tessa' : 'Tammo'} regelt de papieren en speelt mee. Blessures kun je uitzetten.</p>`);
+  return { body: hero({ picture: PICTURE, title: 'Een avondje trainen', line, actions: doe('start', 'vinkje', 'Aannemen', { geel: true }) }), detail };
+}
+
+const VIEWS = { overzicht: viewOverzicht, meer: viewMeer, bod: viewBod, vrij: viewVrij, selectie: viewSelectie, training: viewTraining, trainmeer: viewTrainmeer, stand: viewStandRust };
+const known = (id) => TABS.some(([t]) => t === id) || !!DEEP[id];
+function blad(c, tabId, env, inhoud) {
+  const started = C.hasCareer(c);
+  const items = TABS.filter(([id]) => (started ? id !== 'club' || clubIsMine(c) : id === 'overzicht' || id === 'vrij'))
+    .map(([id, label]) => ({ id: `tab:${id}`, label, icon: TAB_ICONS[id], wait: started && id === 'club' && nieuweSponsors(c) }));
+  const root = DEEP[tabId] || tabId;
+  let h = sheet({ title: 'Voetbal', tabs: choices(items, `tab:${root}`, { attr: 'data-vb', label: 'Voetbal', cls: 'vb-tabs' }), body: inhoud.body, detail: inhoud.detail || '', cls: `vb-blad vb-blad--${tabId}` });
+  const terug = DEEP[tabId] || (tabId === 'club' && started && !clubIsMine(c)) ? `<button type="button" class="ds-z-keuze vb-terug" data-vb="terug" aria-label="Terug">${icoon('pijl_links')}</button>` : '';
+  if (terug) h = h.replace('<h2 class="ds-z-blad__titel">', `${terug}<h2 class="ds-z-blad__titel">`);
+  return `<div class="ds-zeef vb-pane" data-tab="${tabId}">${h}</div>`;
 }
 export function viewHtml(c, tab, env) {
-  if (!C.hasCareer(c)) return `<div class="ds-zeef vb-pane">${viewUitnodiging(c, env)}</div>`;
+  const started = C.hasCareer(c);
+  let tabId = known(tab) ? tab : 'overzicht';
+  if (!started) { if (tabId !== 'vrij') tabId = 'overzicht'; return blad(c, tabId, env, tabId === 'vrij' ? viewVrij(c, env) : viewUitnodiging(c, env)); }
   const ov = C.summary(c, env.getClub);
   const e = { ...env, ov, match: C.nextMatch(c, env.getClub) };
-  const tabId = TABS.some(([id]) => id === tab) ? tab : 'overzicht';
-  const compact = tabId !== 'overzicht';
-  let body, voet = '', vast = false;
-  if (tabId === 'tactiek') { const t = viewTactiek(c, e); body = t.body; voet = t.voet; vast = true; }
-  else if (tabId === 'selectie') { body = ui.deel === 'transfers' && c.roles && c.roles.manager ? `<div class="vb-selbalk">${segment('Onderdeel', [['deel:selectie', 'Selectie', false], ['deel:transfers', 'Transfers', true]])}</div>${viewTransfers(c, e)}` : viewSelectie(c, e); vast = !(ui.deel === 'transfers' && c.roles && c.roles.manager); }
-  else if (tabId === 'club') body = clubBodyHtml({ career: c, money: env.money, getClub: env.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(c, env.getClub) });
-  else body = { overzicht: viewOverzicht, stand: viewStand, kalender: viewKalender, training: viewTraining }[tabId](c, e);
-  return `<div class="ds-zeef vb-pane${vast ? ' vb-pane--vast' : ''}">${kop(c, ov, e, compact)}${tabsHtml(tabId, c)}<section class="vb-body${vast ? ' vb-body--vast' : ''} ds-m-wissel on" role="tabpanel" data-tab="${tabId}">${body}</section>${voet}</div>`;
+  let inhoud;
+  if (tabId === 'club') inhoud = { body: clubBodyHtml({ career: c, money: env.money, getClub: env.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(c, env.getClub), deel: ui.clubdeel }) };
+  else if (tabId === 'tactiek') { const t = viewTactiek(c, e); inhoud = { body: `${t.body}${t.voet}` }; }
+  else if (tabId === 'spelers') {
+    const manager = !!(c.roles && c.roles.manager);
+    inhoud = { body: ui.deel === 'transfers' && manager ? `<div class="vb-selbalk">${segment('Onderdeel', [['deel:selectie', 'Selectie', false], ['deel:transfers', 'Transfers', true]])}</div>${viewTransfers(c, e)}` : viewSpelers(c, e) };
+  } else if (tabId === 'cijfers') inhoud = { body: viewStand(c, e) };
+  else if (tabId === 'kalender') inhoud = { body: viewKalender(c, e) };
+  else inhoud = VIEWS[tabId](c, e);
+  return blad(c, tabId, e, inhoud);
 }
 
 // ---- DOM ----
 let tab = 'overzicht', host = null, wereld = null, sluit = null;
-let cssLoaded = false;
-const zetCss = () => { cssLoaded = true; };
 const samenVan = (w) => {
   const n = w && w.coopNet;
   if (!n) return null;
-  const spelers = (n.hub && n.hub.roster && n.hub.roster.spelers) || (n.roster && n.roster.spelers) || [];
-  const hostSpeler = spelers.find((s) => s.slot === 0);
   const W = n.wed || null;
-  return { gast: n.role === 'client', host: hostSpeler && (hostSpeler.naam || '') ? String(hostSpeler.naam).slice(0, 24) : '', bezig: !!(W && (W.r || W.sc || W.lv)) };
+  return { gast: n.role === 'client', bezig: !!(W && (W.r || W.sc || W.lv)) };
 };
-const envFor = (w, progress = {}) => ({ money: w ? w.money || 0 : 0, getClub: V.getClub, unlocked: voetbalOpen(progress), hint: voetbalHint(progress), char: ((w && hoofdspeler(w)) || {}).character === 'tammo' ? 'tammo' : 'anita', samen: samenVan(w) });
+let freePlay = null;
+export function registerFreePlay(api) { freePlay = api || null; }
+const envFor = (w, progress = {}) => ({ money: w ? w.money || 0 : 0, getClub: V.getClub, unlocked: voetbalOpen(progress), hint: voetbalHint(progress), char: ((w && hoofdspeler(w)) || {}).character === 'tammo' ? 'tammo' : 'anita', samen: samenVan(w), free: freePlay && w ? freePlay.info(w) : null });
 let progressFn = () => ({});
 export function useProgress(fn) { progressFn = typeof fn === 'function' ? fn : () => ({}); }
 let launcher = null, coachLauncher = null;
@@ -319,12 +402,10 @@ const redraw = (el) => (el._bzRerender ? el._bzRerender() : renderVoetbalPanel(e
 export function renderVoetbalPanel(el, w = null, close = null, start = null) {
   if (!el) return;
   host = el; if (w) wereld = w; if (close) sluit = close;
-  zetCss();
   if (start && el.dataset && !el.dataset.vbTab) el.dataset.vbTab = start;
   if (el.dataset && el.dataset.vbTab) tab = el.dataset.vbTab;
   const restore = keepFocus(el);
-  el.innerHTML = viewHtml(V.getCareer(), tab, envFor(wereld, progressFn()));
-  
+  updateDom(el, viewHtml(V.getCareer(), tab, envFor(wereld, progressFn())));
   if (tab === 'club') kitPhotos(el);
   restore();
   if (!el.dataset.vbAan) {
@@ -339,9 +420,19 @@ export function renderVoetbalPanel(el, w = null, close = null, start = null) {
       if (reden) { if (wereld && wereld.addMessage) wereld.addMessage(reden, 2.5); return; }   // een grijze knop doet niets en zegt waarom
       act(b.dataset.vb, b);
     });
-    // het tenue op het tabblad Club: 1, 2, 3 en min en plus
+    // het tenue bij Club: 1, 2, 3 en min en plus
     el.addEventListener('keydown', (e) => { if (tab === 'club' && clubKeys(e, wereld, el)) redraw(el); });
   }
+}
+// B or Esc one step back inside the sheet (pausemenu.js): true when a deeper view was left. Only for the football element that is on screen.
+export function voetbalBack(scope) {
+  const el = host;
+  if (!el || !el.dataset || (scope && !scope.contains(el)) || (el.getClientRects && !el.getClientRects().length)) return false;
+  const nu = el.dataset.vbTab || tab, c = V.getCareer();
+  const up = DEEP[nu] || (nu === 'club' && !clubIsMine(c) && !el._bzRerender ? 'overzicht' : null);
+  if (!up) return false;
+  act(`tab:${up}`);
+  return true;
 }
 // Een uitgeschakelde knop (aria-disabled, met de reden in title) doet niets: de reden is de melding.
 export function uitReden(b) { return b && b.getAttribute && b.getAttribute('aria-disabled') === 'true' ? (b.getAttribute('title') || 'Dat kan nu niet') : null; }
@@ -359,18 +450,29 @@ export function actieBericht(a, r) {
   return null;
 }
 function melding(a, r) { const t = actieBericht(a, r); if (t && wereld && wereld.addMessage) wereld.addMessage(t, 3); }
+
 function act(a) {
   const c = V.getCareer();
   if (vraagtBevestiging(a)) {
     if (ui.vraag !== a) { ui.vraag = a; redraw(host); return; }     // de eerste druk vraagt, de tweede doet het
     ui.vraag = null;
   } else ui.vraag = null;
-  if (a.startsWith('tab:')) { tab = TABS.some(([id]) => id === a.slice(4)) ? a.slice(4) : 'overzicht'; }
+  if (a.startsWith('tab:')) { tab = known(a.slice(4)) ? a.slice(4) : 'overzicht'; }
+  else if (a === 'terug') tab = DEEP[tab] || 'overzicht';
   else if (a === 'start') V.createNew(wereld, envFor(wereld, progressFn()).char);
+  else if (a.startsWith('vrij:')) {
+    const [, wat, waarde] = a.split(':');
+    if (!freePlay) return;
+    if (wat === 'start' || wat === 'meer') { const ok = wat === 'start' ? freePlay.start(wereld) : freePlay.more(wereld); if (ok && sluit) sluit(); if (ok) return; melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
+    else freePlay.choose(wat, waarde);
+  }
+  else if (a.startsWith('cldeel:')) ui.clubdeel = a.slice(7);
   else if (a.startsWith('focus:')) V.applyFocus(a.slice(6));
   else if (a.startsWith('trainfocus:')) { V.applyFocus(a.slice(11)); tab = 'training'; }
   else if (a.startsWith('sel:')) ui.sel = a.slice(4);
-  else if (a.startsWith('slot:')) ui.slot = Number(a.slice(5));
+  else if (a.startsWith('kijk:')) { ui.sel = a.slice(5); ui.filter = 'alle'; ui.deel = 'selectie'; tab = 'spelers'; }
+  else if (a.startsWith('slot:')) ui.slot = Number(a.slice(5)) === ui.slot ? null : Number(a.slice(5));
+  else if (a.startsWith('swap:')) { const [, uit, erin] = a.split(':'); swap(c, uit, erin); ui.slot = null; }
   else if (a.startsWith('filter:')) ui.filter = a.slice(7);
   else if (a.startsWith('liga:')) ui.liga = a.slice(5);
   else if (a.startsWith('deel:')) ui.deel = a.slice(5) === 'transfers' ? 'transfers' : 'selectie';
@@ -385,8 +487,8 @@ function act(a) {
   else if (a.startsWith('pin:')) { const [, where, ...rest] = a.split(':'); if (where === 'all') V.replaceCareer(C.clearLineupPins(c)); else { const r = C.setLineupPin(c, rest.join(':'), where, V.getClub); if (r.ok) V.replaceCareer(r.career); else melding(a, r); } }
   else if (a.startsWith('share:buy:')) { const [, , club, share] = a.split(':'); V.buyShare(wereld, club, Number(share)); }
   else if (a.startsWith('share:sell:')) V.sellShare(wereld, a.slice(11));
-  else if (a === 'offer:accept') { const r = C.acceptOffer(c); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
-  else if (a === 'offer:decline') { const r = kiesBod(c, 'blijf'); V.replaceCareer(r.ok ? r.career : C.declineOffer(c)); }
+  else if (a === 'offer:accept') { const r = C.acceptOffer(c); if (r.ok) { V.replaceCareer(r.career); tab = 'overzicht'; } melding(a, r); }
+  else if (a === 'offer:decline') { const r = kiesBod(c, 'blijf'); V.replaceCareer(r.ok ? r.career : C.declineOffer(c)); tab = 'overzicht'; }
   else if (a.startsWith('buy:')) { const r = C.managerBuy(c, a.slice(4), V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a.startsWith('renew:')) { const r = C.managerRenew(c, a.slice(6), V.getClub, 1); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a.startsWith('sell:')) { const r = C.managerSell(c, a.slice(5), V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
@@ -395,6 +497,13 @@ function act(a) {
   else if (a === 'coach') { if (coachLauncher && coachLauncher(wereld)) { if (sluit) sluit(); return; } melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
   if (host.dataset && host.dataset.vbTab) host.dataset.vbTab = tab;
   redraw(host);
+}
+// Swap a starter for a bench player with the two existing pins (the starter to the bench, the other one into the starting eleven).
+function swap(c, uit, erin) {
+  const a = C.setLineupPin(c, uit, 'bench', V.getClub);
+  if (!a.ok) { melding('swap', a); return; }
+  const b = C.setLineupPin(a.career, erin, 'start', V.getClub);
+  if (b.ok) V.replaceCareer(b.career); else melding('swap', b);
 }
 export const cardInfo = (c, getClub) => {
   if (!C.hasCareer(c)) return { gestart: false, stand: 'Nog niet begonnen', niveau: 'Talent' };

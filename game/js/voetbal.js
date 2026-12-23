@@ -21,7 +21,7 @@ import * as CL from './voetbalcarrierelive.js';
 import { matchSetup, commentaryContext, nextMatch, divisionOfMyClub } from './voetbalcarriere.js';
 import { pitchPlacement } from './voetbalparken.js';
 import { voetbalveldenLijst, zetVeldUitsluiting } from './soccerfield3d.js';
-import { registerLauncher, registerCoachLauncher } from './voetbalcarriereui.js';
+import { registerLauncher, registerCoachLauncher, registerFreePlay } from './voetbalcarriereui.js';
 import { coachSetup, makeCoachMatch, coachTactic, coachMelding, coachResult } from './voetbalcoach.js';
 import { KIJK_CAMERA, kijkToetsActie, kijkPromptRegel, kijkOverzicht, kijkBlok, kijkDoel, kijkTik, kijkAfgelopen, kijkTotVolgende, makeKijkMatch, tijdTekst, balkVan, balkVoeg, balkTik, balkHtml, makeBalken, kijkKop } from './voetbalkijken.js';
 import { formationList } from './voetbalrules.js';
@@ -46,7 +46,7 @@ import {
 } from './voetbalmatch.js';
 import { voetbalHudModel, voetbalBoard, popVan, UITLEG_ID, UITLEG, toetsGroepenHtml } from './voetbalstatus.js';
 import { maakStartUi, makeCountdown } from './footballkickoffui.js';   // de start als korte stappenflow (29-11): kaart, aanpassen, uitleg, opstelling, aftellen
-import { startStand, springNaar } from './footballkickoffflow.js';
+import { startStand, springNaar, pasKeuzeToe } from './footballkickoffflow.js';
 import { makeCommentaar, commentaarVoor, tikCommentaar, commentMvp, derbyVan } from './voetbalcommentaar.js';
 import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling } from './voetbalregie.js';
 import { nextView, VIEW_NAMES, cleanCuts, makeCamState, makeLead, leadStep, stepCam, boxPose, stadiumBox, forwardOf, stickToField, replaySegment, replayRate } from './footballcam.js';   // de uitzendcamera (29-11): footballcam.js
@@ -328,7 +328,7 @@ function startContext(v) {
   const kant = (t) => ({ naam: t.naam, kleur: hex(t.shirt) });
   return { thuis: kant(TEAMS[0]), uit: kant(uit), ronde: comp && !comp.klaar ? { nr: comp.ronde + 1, van: 5 } : null, moeilijkheid: footballLevel(), record: recText(), tessa: tessaUitleg(), uitzending: kijkOverzicht(Date.now()) };
 }
-function openPanel(w) {
+function openPanel(w, begin = () => launch(w, { force: true, viaKaart: true })) {
   panel = {
     t0: w.time,
     ui: maakStartUi({
@@ -336,7 +336,7 @@ function openPanel(w) {
       schrijf: (v, tv) => { v.vorming = cleanFormation(v.modus === 'competitie' ? 'groot' : v.formaat, v.vorming); schrijfOpslag(v, { camera: tv.camera, view: tv.view, regels: tv.regels }); },
       context: startContext, uitleg: UITLEG,
       uitlegGezien: () => uitlegGezien(UITLEG_ID), zetUitlegGezien: () => zetUitlegGezien(UITLEG_ID),
-      start: () => { panel = null; launch(w, { force: true, viaKaart: true }); },
+      start: () => { panel = null; begin(); },
       kijk: () => { panel = null; launchKijkMatch(w); },
       sluit: () => { panel = null; },
     }),
@@ -353,6 +353,40 @@ function panelTick(w, dt = 0.016) {
   panel.ui.tik(w.input, dt);
 }
 
+// --- Vrij spelen in the football menu: the same solo match as at the gate, from anywhere. Choices are the saved ones of the start card; you come back where you stood.
+let freeOpponent = null;   // the chosen opponent for a loose match; null = the next one in turn
+const freeTg = () => (freeOpponent == null ? (runs + 1) % OPPONENTS.length : freeOpponent);
+function startFree(w, tg = freeOpponent) {
+  if (game) return false;
+  const why = activityBlock(w);
+  if (why) { w.addMessage(why, 3); return false; }
+  if (nearGate(w)) { const uit = wedNodigUit(w, 'voetbal'); if (uit.ok) { if (uit.reden === 'wacht') wedNuStarten(w); return true; } }   // met anderen bij de poort: een uitnodiging, zoals bij E
+  const p = hoofdspeler(w);
+  if (p.inVehicle && p.exitVehicle) p.exitVehicle(w.map, w);
+  const terug = { x: p.x, y: p.y };
+  p.x = GATE.x; p.y = GATE.y;
+  const ok = launch(w, { force: true, tg, terug });
+  if (!ok) { p.x = terug.x; p.y = terug.y; }
+  return ok;
+}
+registerFreePlay({
+  info: () => {
+    const v = leesOpslag(), comp = v.modus === 'competitie' ? leesCompetitie(v.comp) : null;
+    const next = comp && !comp.klaar ? OPPONENTS.find((t) => t.id === nextOpponent(comp)) : null;
+    return { jij: TEAMS[0], tegen: next || OPPONENTS[freeTg()], duur: v.duur === 'kort' ? 'kort' : 'normaal', veld: v.modus === 'competitie' || v.formaat === 'groot' ? 'groot' : 'klein', soort: v.modus === 'competitie' ? 'competitie' : 'los' };
+  },
+  choose: (wat, waarde) => {
+    if (wat === 'tegen') { freeOpponent = (freeTg() + Number(waarde) + OPPONENTS.length) % OPPONENTS.length; return; }
+    const v = leesOpslag();
+    const stap = wat === 'duur' ? ['duur', waarde] : wat === 'veld' ? ['soort', waarde] : wat === 'soort' ? ['soort', waarde === 'competitie' ? 'competitie' : v.formaat === 'klein' ? 'klein' : 'groot'] : null;
+    if (!stap) return;
+    const nv = pasKeuzeToe(stap[0], stap[1], v, leesTv()).v;
+    schrijfOpslag(nv);
+  },
+  start: (w) => startFree(w),
+  more: (w) => { openPanel(w, () => startFree(w, null)); return true; },
+});
+
 function freshOptions(v = leesOpslag()) {
   const level = footballLevel();
   let comp = null, tg = runs % OPPONENTS.length, formaat = v.formaat;
@@ -367,13 +401,14 @@ function freshOptions(v = leesOpslag()) {
 }
 
 // start: solo (sim = null), de host van een Samen-wedstrijd (online 'host', sim van het kader) of een gast (online 'gast', sim = de spiegel).
-function launch(w, { force = false, online = null, sim = null, career = null, viaKaart = false, kijk = null } = {}) {
+function launch(w, { force = false, online = null, sim = null, career = null, viaKaart = false, kijk = null, tg = null, terug = null } = {}) {
   if (game) return false;
   if (!force && !online && activityBlock(w)) return false;
   const p = hoofdspeler(w);
   if (p.inVehicle && p.exitVehicle) p.exitVehicle(w.map, w);
   runs++;
   let opt = online === 'gast' ? null : (uitnodiging && online ? uitnodiging : freshOptions());
+  if (tg != null && opt && !opt.comp) opt.tg = tg;
   if (career) { const v = leesOpslag(); opt = { duur: 'normaal', stand: footballLevel(), tg: 0, formaat: 'groot', vorming: cleanFormation('groot', v.vorming), stijl: cleanStijl(v.stijl), comp: null, seed: ((Date.now() / 1000) | 0) + runs * 7919 }; }
   if (kijk) opt = { duur: 'normaal', stand: footballLevel(), tg: 0, formaat: 'klein', vorming: null, stijl: 'evenwichtig', comp: null, seed: sim.seed };   // de uitzending: eigen sim, geen competitie, geen opslag
   if (career) { site = career.site || { x: CX, y: CY, a: 0 }; }
@@ -412,7 +447,7 @@ function launch(w, { force = false, online = null, sim = null, career = null, vi
   try { const cs = career ? CL.getCareer() : null; if (cs && cs.started) { const mine = kitChoice(cs).number, mate = ((cs.mate && cs.mate.num) | 0) || 11; numbers = cs.char === 'anita' ? { anita: mine, tammo: mate } : { tammo: mine, anita: mate }; } } catch (e) { /* neutrale nummers */ devWarn('voetbal', e); }
   const own = sim.mensen.find((x) => (online === 'gast' ? x.slot === sim.mijnSlot : x.slot === 0)) || sim.mensen[0];
   const vis = createVisuals({ scene: getScene(), sim, kc, toWorld, ground: () => ground, siteA: () => site.a, fld, mijnTeam: own && own.team === 1 ? 1 : 0, F: FORMATEN[sim.formaat], PITCH, numbers, settings: { quality: getSettings().quality, reduced: reducedMotion() } });
-  game = { kijk, online, sim, vis, cctx: career ? career.cctx || null : null, t: 0, dt: 0, cam: null, actors: vis.actors, marks: makeMarkings(), mode, said: 0, lastFase: sim.fase, laadG: { schot: 0, lang: 0 }, bon, exitX: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).x : GATE.x, exitY: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).y : GATE.y, career, gemeld: false, comp: online || !opt ? null : opt.comp };
+  game = { kijk, online, sim, vis, cctx: career ? career.cctx || null : null, t: 0, dt: 0, cam: null, actors: vis.actors, marks: makeMarkings(), mode, said: 0, lastFase: sim.fase, laadG: { schot: 0, lang: 0 }, bon, exitX: terug ? terug.x : career && career.site ? toWorld((PITCH.B / 2) + 4, 0).x : GATE.x, exitY: terug ? terug.y : career && career.site ? toWorld((PITCH.B / 2) + 4, 0).y : GATE.y, career, gemeld: false, comp: online || !opt ? null : opt.comp };
   tvInit(w, game);
   const fl = fld();
   fl.root.visible = true; fl.bord.visible = !parkBuilt;
