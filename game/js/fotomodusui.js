@@ -444,7 +444,7 @@ function leegStateHtml() {
     `<span class="ds-z-leeg__beeld foto-leegstaat-ic">${CAM}</span>` +
     '<div class="ds-z-leeg__kop">Maak je eerste foto</div>' +
     FOTO_TIPS +
-    '<div class="foto-start foto-start-big"><button type="button" class="ds-z-knop" data-foto-start>Fotomodus starten</button></div>' +
+    '<div class="foto-start foto-start-big"><button type="button" class="ds-z-knop" data-foto-start>Maak een foto</button></div>' +
     '</div>';
 }
 
@@ -488,7 +488,7 @@ export function renderFotoPanel(el, { behoudWeg = false } = {}) {
   const ongedaan = laatsteWeg ? '<div class="ds-zeef ds-z-kaart foto-ongedaan" role="status"><span class="ds-z-kaart__tekst">Foto van ' + esc(laatsteWeg.shot.plaats || 'Groningen') + ' weggehaald.</span>' +
     '<button type="button" class="ds-z-knop ds-z-knop--secundair" data-foto-undo>Ongedaan maken</button></div>' : '';
   const restore = keepFocus(el);
-  el.innerHTML = heroHtml(list.length) + ongedaan + '<div class="foto-inhoud">' +
+  el.innerHTML = (list.length ? heroHtml(list.length) : '') + ongedaan + '<div class="foto-inhoud">' +
     (leeg ? leegStateHtml() : '<div class="foto-gal">' + list.map(kaartHtml).join('') + '</div>' + voet) +
     '</div>';
   restore();

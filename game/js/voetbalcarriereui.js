@@ -3,6 +3,7 @@
 // Vier soorten dingen zien er anders uit: status is platte tekst, navigatie een onderstreping, een keuze een segmentknop met vinkje, een actie een knop (één gele per scherm). De HTML komt uit pure functies (testbaar in node:
 // scripts/voetbal_ui_test.mjs); renderVoetbalPanel zet hem in de DOM en luistert op `data-vb`. Toetsenbord, controller en aanraken doen hetzelfde (gewone knoppen); Esc of B gaat terug (pausemenu).
 // Samen spelen: het Clubhuis is van de speler zelf; een gast ziet Meedoen-uitleg in plaats van Speel de wedstrijd en kan de tactiek en de transfers van de host niet wijzigen (env.samen).
+import { blocks } from './dsvisual.js';
 import { keyTextHtml } from './keycap.js';
 import { hoofdspeler } from './players.js';
 import * as C from './voetbalcarriere.js';
@@ -25,12 +26,11 @@ import { dsButtonKey } from './dsbutton.js';
 import { drillFor } from './voetbaltraining.js';
 import { voetbalOpen, voetbalHint } from './voetbalpoort.js';
 import { crestOf, clubBodyHtml, clubAct, clubKeys, kitPhotos, cui } from './clubui.js';
-import { trackTabLine } from './dsmicro.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
 import { euro } from './geldtekst.js';
 
-export const TABS = [['overzicht', 'Overzicht'], ['selectie', 'Selectie'], ['tactiek', 'Tactiek'], ['stand', 'Stand'], ['kalender', 'Kalender'], ['training', 'Training'], ['club', 'Club']];
+export const TABS = [['overzicht', 'Wedstrijd'], ['selectie', 'Elftal'], ['tactiek', 'Tactiek'], ['stand', 'Stand'], ['kalender', 'Kalender'], ['training', 'Training'], ['club', 'Club']];
 const rij = (i) => `style="--ds-m-i:${Math.min(8, i)}"`;
 const chip = (tekst, soort = '') => `<span class="ds-z-chip${soort ? ` ds-z-chip--${soort}` : ''}">${esc(tekst)}</span>`;
 const bar = (label, deel, rij = false) => `<span class="ds-z-balk${rij ? ' ds-z-balk--rij' : ''}" style="--ds-z-w:${Math.round(Math.max(0, Math.min(1, deel)) * 100)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${esc(label)}</span></span>`;
@@ -69,8 +69,16 @@ function kop(c, ov, env, compact) {
     `<div class="ds-z-kopband__rechts"><div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Plek</span><span class="ds-z-status__w">${ov.rank}<small>van ${n}</small></span></div><div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Vorm</span><span class="ds-z-status__w">${pips(vorm)}</span></div>` +
     `<div class="ds-z-status ds-z-status--blok"><span class="ds-z-status__l">Geld</span><span class="ds-z-status__w">${euro(env.money || 0)}</span></div></div></header>`;
 }
-const tabsFor = () => TABS;
-const tabsHtml = (tab, c, env) => `<nav class="ds-m-tabs vb-tabs" role="tablist" aria-label="Voetbal"><i class="ds-m-tabs__lijn" aria-hidden="true"></i>${tabsFor(c).map(([id, naam]) => `<button type="button" role="tab" class="vb-tab" data-vb="tab:${id}" aria-selected="${id === tab}">${esc(naam)}${id === 'club' && nieuweSponsors(c) ? '<i class="vb-tab__punt" aria-label="nieuw"></i>' : ''}</button>`).join('')}</nav>`;
+// Five parts in one segment; Elftal holds the line-up and tactics, Stand holds the table and the calendar (ADR 0096: one menu per thing).
+const GROUPS = [['overzicht'], ['selectie', 'tactiek'], ['stand', 'kalender'], ['training'], ['club']];
+const tabName = (id) => TABS.find(([t]) => t === id)[1];
+const SUB_NAMES = { selectie: 'Spelers', stand: 'Ranglijst' };
+const tabsHtml = (tab, c) => {
+  const group = GROUPS.find((g) => g.includes(tab)) || GROUPS[0];
+  const main = `<nav class="ds-z-segment vb-tabs" role="tablist" aria-label="Voetbal">${GROUPS.map((g) => `<button type="button" role="tab" class="vb-tab" data-vb="tab:${g[0]}" aria-selected="${g === group}">${esc(tabName(g[0]))}${g[0] === 'club' && nieuweSponsors(c) ? '<i class="vb-tab__punt" aria-label="nieuw"></i>' : ''}</button>`).join('')}</nav>`;
+  const sub = group.length < 2 ? '' : `<div class="ds-z-segment ds-z-segment--klein vb-subtabs" role="radiogroup" aria-label="${esc(tabName(group[0]))}">${group.map((id) => `<button type="button" role="radio" data-vb="tab:${id}" aria-checked="${id === tab}">${esc(SUB_NAMES[id] || tabName(id))}</button>`).join('')}</div>`;
+  return `<div class="vb-tabrij">${main}${sub}</div>`;
+};
 const nieuweSponsors = (c) => !!(c.sponsors && c.sponsors.slots && c.sponsors.slots.some((x) => !x.accepted && !x.paid));
 
 // ---- schermen ----
@@ -122,7 +130,7 @@ function spelerKaart(c, env) {
   const sq = C.squadOf(c, c.club, env.getClub).find((q) => q.id === p.id) || p;
   const spons = nieuweSponsors(c) ? `<p class="vb-tip">Er zijn sponsors die op antwoord wachten. ${link('tab:club', 'Naar Club')}</p>` : '';
   return `<section>${tussen('Jouw speler')}<div class="vb-speler-kop"><span class="vb-nr">${sq.num || ''}</span><div><h3>${esc(p.name)}</h3><p>${pos(p.role)}<span>${esc(ROLE_NAMES[p.role])}</span>${c.injury ? `<span class="vb-blessure">${esc(c.injury.text)}</span>` : ''}</p></div><div class="vb-rating"><b>${rating}</b><small>rating</small></div></div>` +
-    `<div class="vb-veldrij"><span class="vb-veldrij__l">Energie</span>${bar(`${O.energy(c.fatigue)}%`, O.energy(c.fatigue) / 100, true)}</div><div class="vb-veldrij"><span class="vb-veldrij__l">Vorm</span><span class="vb-feit">${trend(ov.formArrow)}</span></div>${spons}</section>`;
+    `<div class="vb-veldrij"><span class="vb-veldrij__l">Energie</span>${blocks(O.energy(c.fatigue) / 100, { label: 'Energie' })}</div><div class="vb-veldrij"><span class="vb-veldrij__l">Vorm</span><span class="vb-feit">${trend(ov.formArrow)}</span></div>${spons}</section>`;
 }
 
 // ---- Selectie ----
@@ -207,7 +215,7 @@ function viewTraining(c) {
   const dr = drillFor(c.focus);
   const oef = dr ? `<p class="ds-z-kaart__tekst">Oefening: ${esc(dr.naam)}. ${esc(dr.kort)}</p>` : '';
   const hoofd = dsButtonKey({ label: `Train: ${dr ? dr.naam : O.FOCUS_NAMES[c.focus]}`, toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="train"${reden ? ` aria-disabled="true" title="${esc(reden)}"` : ''}` });
-  return `<p class="vb-feiten-regel"><span class="vb-feit"><small>Per speldag</small><b>1 training</b></span><span class="vb-feit"><small>Kost</small><b>15% energie</b></span><span class="vb-feit"><small>Energie nu</small><b>${O.energy(c.fatigue)}%</b></span></p>${tussen('Kies je focus')}<div class="vb-foci on">${focusCards}</div>${oef}<p class="vb-acties">${hoofd} ${knop('train:snel', 'Snel trainen (zonder oefening)', { ghost: true, uit: reden })}</p>` +
+  return `<p class="vb-feiten-regel"><span class="vb-feit"><small>Per speldag</small><b>1 training</b></span><span class="vb-feit"><small>Kost</small><b>15% energie</b></span><span class="vb-feit"><small>Energie nu</small>${blocks(O.energy(c.fatigue) / 100, { label: 'Energie' })}</span></p>${tussen('Kies je focus')}<div class="vb-foci on">${focusCards}</div>${oef}<p class="vb-acties">${hoofd} ${knop('train:snel', 'Snel trainen (zonder oefening)', { ghost: true, uit: reden })}</p>` +
     `<p class="vb-tip">Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat. Een goede oefening geeft meer groei dan snel trainen.</p>` +
     `${tussen('Sportdag')}<p class="vb-acties">${knop('sportdag', 'Doe mee aan de sportdag', { ghost: true, uit: SD.canPlay(c, c.day - c.seasonStart).reason || '' })}</p>` +
     `${tussen('Blessures')}<p class="vb-acties">${knop('blessures', c.settings && c.settings.injuries === false ? 'Blessures zijn uit: zet aan' : 'Blessures zijn aan: zet uit', { ghost: true })}</p><p class="vb-tip">Hoogstens drie speldagen rust, nooit blijvend.</p>`;
@@ -274,14 +282,14 @@ export function viewHtml(c, tab, env) {
   if (!C.hasCareer(c)) return `<div class="ds-zeef vb-pane">${viewUitnodiging(c, env)}</div>`;
   const ov = C.summary(c, env.getClub);
   const e = { ...env, ov, match: C.nextMatch(c, env.getClub) };
-  const tabId = tabsFor(c).some(([id]) => id === tab) ? tab : 'overzicht';
+  const tabId = TABS.some(([id]) => id === tab) ? tab : 'overzicht';
   const compact = tabId !== 'overzicht';
   let body, voet = '', vast = false;
   if (tabId === 'tactiek') { const t = viewTactiek(c, e); body = t.body; voet = t.voet; vast = true; }
   else if (tabId === 'selectie') { body = ui.deel === 'transfers' && c.roles && c.roles.manager ? `<div class="vb-selbalk">${segment('Onderdeel', [['deel:selectie', 'Selectie', false], ['deel:transfers', 'Transfers', true]])}</div>${viewTransfers(c, e)}` : viewSelectie(c, e); vast = !(ui.deel === 'transfers' && c.roles && c.roles.manager); }
   else if (tabId === 'club') body = clubBodyHtml({ career: c, money: env.money, getClub: env.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(c, env.getClub) });
   else body = { overzicht: viewOverzicht, stand: viewStand, kalender: viewKalender, training: viewTraining }[tabId](c, e);
-  return `<div class="ds-zeef vb-pane${vast ? ' vb-pane--vast' : ''}">${kop(c, ov, e, compact)}${tabsHtml(tabId, c, e)}<section class="vb-body${vast ? ' vb-body--vast' : ''} ds-m-wissel on" role="tabpanel" data-tab="${tabId}">${body}</section>${voet}</div>`;
+  return `<div class="ds-zeef vb-pane${vast ? ' vb-pane--vast' : ''}">${kop(c, ov, e, compact)}${tabsHtml(tabId, c)}<section class="vb-body${vast ? ' vb-body--vast' : ''} ds-m-wissel on" role="tabpanel" data-tab="${tabId}">${body}</section>${voet}</div>`;
 }
 
 // ---- DOM ----
@@ -306,20 +314,25 @@ let trainer = null;
 export function registerTrainer(fn) { trainer = typeof fn === 'function' ? fn : null; }
 export function registerCoachLauncher(fn) { coachLauncher = fn; }
 
-export function renderVoetbalPanel(el, w = null, close = null) {
+// The same menu has a second entry: Club under property (bezitui.js) passes start = 'club' and keeps its own chosen part on the element.
+const redraw = (el) => (el._bzRerender ? el._bzRerender() : renderVoetbalPanel(el));
+export function renderVoetbalPanel(el, w = null, close = null, start = null) {
   if (!el) return;
   host = el; if (w) wereld = w; if (close) sluit = close;
   zetCss();
+  if (start && el.dataset && !el.dataset.vbTab) el.dataset.vbTab = start;
+  if (el.dataset && el.dataset.vbTab) tab = el.dataset.vbTab;
   const restore = keepFocus(el);
   el.innerHTML = viewHtml(V.getCareer(), tab, envFor(wereld, progressFn()));
-  for (const nav of el.querySelectorAll('.ds-m-tabs')) trackTabLine(nav);
+  
   if (tab === 'club') kitPhotos(el);
   restore();
   if (!el.dataset.vbAan) {
     el.dataset.vbAan = '1';
     el.addEventListener('click', (e) => {
+      host = el; if (el.dataset.vbTab) tab = el.dataset.vbTab;
       const cl = e.target.closest && e.target.closest('[data-cl]');
-      if (cl) { clubAct(wereld, cl.dataset); renderVoetbalPanel(host); return; }
+      if (cl) { clubAct(wereld, cl.dataset); redraw(el); return; }
       const b = e.target.closest && e.target.closest('[data-vb]');
       if (!b) return;
       const reden = uitReden(b);
@@ -327,7 +340,7 @@ export function renderVoetbalPanel(el, w = null, close = null) {
       act(b.dataset.vb, b);
     });
     // het tenue op het tabblad Club: 1, 2, 3 en min en plus
-    el.addEventListener('keydown', (e) => { if (tab === 'club' && clubKeys(e, wereld, el)) renderVoetbalPanel(host); });
+    el.addEventListener('keydown', (e) => { if (tab === 'club' && clubKeys(e, wereld, el)) redraw(el); });
   }
 }
 // Een uitgeschakelde knop (aria-disabled, met de reden in title) doet niets: de reden is de melding.
@@ -349,7 +362,7 @@ function melding(a, r) { const t = actieBericht(a, r); if (t && wereld && wereld
 function act(a) {
   const c = V.getCareer();
   if (vraagtBevestiging(a)) {
-    if (ui.vraag !== a) { ui.vraag = a; renderVoetbalPanel(host); return; }     // de eerste druk vraagt, de tweede doet het
+    if (ui.vraag !== a) { ui.vraag = a; redraw(host); return; }     // de eerste druk vraagt, de tweede doet het
     ui.vraag = null;
   } else ui.vraag = null;
   if (a.startsWith('tab:')) { tab = TABS.some(([id]) => id === a.slice(4)) ? a.slice(4) : 'overzicht'; }
@@ -380,7 +393,8 @@ function act(a) {
   else if (a === 'academy') { const r = C.managerAcademy(c, V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a === 'play') { if (launcher && launcher(wereld)) { if (sluit) sluit(); return; } melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
   else if (a === 'coach') { if (coachLauncher && coachLauncher(wereld)) { if (sluit) sluit(); return; } melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
-  renderVoetbalPanel(host);
+  if (host.dataset && host.dataset.vbTab) host.dataset.vbTab = tab;
+  redraw(host);
 }
 export const cardInfo = (c, getClub) => {
   if (!C.hasCareer(c)) return { gestart: false, stand: 'Nog niet begonnen', niveau: 'Talent' };
