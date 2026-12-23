@@ -328,7 +328,7 @@
    "host": 0
   },
   "multiplayermeerijcam.js": {
-   "rol": 1,
+   "rol": 2,
    "zin": 0,
    "host": 0
   },
@@ -419,11 +419,6 @@
   },
   "pg_skutsje.js": {
    "rol": 3,
-   "zin": 0,
-   "host": 0
-  },
-  "phone.js": {
-   "rol": 2,
    "zin": 0,
    "host": 0
   },

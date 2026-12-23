@@ -6,7 +6,27 @@
 import { fillet, cyl, ridge } from './vehicle_kit.js';
 
 
+// De containerwagen (#1723): een geribbelde zeecontainer met hoekbeslag en deurstangen, los op het chassis. Geen opschrift of logo.
+function containerBak(B, D, c) {
+  const { hw, hl, boxX0, boxX1 } = D, { K, W } = c;
+  const bc = c.paint, dark = 0x2a2b2d, staal = c.wrecked ? c.paint : 0xb9bec2;
+  const bx = (boxX0 + boxX1) / 2, bl = boxX1 - boxX0, y0 = D.boxY0 + 0.3, y1 = y0 + 2.5;
+  B.box(bx, D.boxY0 + 0.2, 0, bl, 0.2, W - 0.5, dark); // het frame waar de kist op rust
+  B.box(bx, (y0 + y1) / 2, 0, bl, y1 - y0, W - 0.14, bc);
+  const ribben = Math.floor((bl - 0.5) / 0.32);
+  for (const s of [1, -1]) {
+    for (let i = 0; i < ribben; i++) B.box(boxX0 + 0.35 + i * 0.32, (y0 + y1) / 2, s * (hw - 0.05), 0.13, y1 - y0 - 0.3, 0.06, bc);
+    for (const y of [y0 + 0.07, y1 - 0.07]) B.box(bx, y, s * (hw - 0.04), bl, 0.14, 0.09, dark);
+    for (const x of [boxX0 + 0.08, boxX1 - 0.08]) B.box(x, (y0 + y1) / 2, s * (hw - 0.04), 0.16, y1 - y0, 0.09, dark);
+    for (const q of [0.22, 0.6]) B.box(boxX0 - 0.03, (y0 + y1) / 2, s * q, 0.04, y1 - y0 - 0.2, 0.04, staal); // deurstangen
+  }
+  for (const s of [1, -1]) c.taillight(B, -hl - 0.006, 1.05, s * (hw - 0.14), 0.5, K, 0.2);
+  B.box(-hl + 0.12, 0.5, 0, 0.12, 0.13, W - 0.2, dark);
+  B.box(-hl - 0.012, 0.7, 0, 0.012, 0.1, 0.48, K.PLATE);
+}
+
 export function vormBak(B, D, c, vorm) {
+  if (vorm === 'container') return containerBak(B, D, c);
   const { hw, hl, wr, boxX0, boxX1 } = D, { h, K, G, W } = c;
   const bc = c.paint, alu = c.wrecked ? c.paint : 0xa7adb3, dark = 0x2a2b2d;
   const bx = (boxX0 + boxX1) / 2, bl = boxX1 - boxX0;
@@ -60,6 +80,7 @@ export function vormBak(B, D, c, vorm) {
 
 // Op de cabine: een dakbalk met blauwe lampen (brandweer) of oranje zwaailampen (vuilnis); de lampen zijn vast, geen politieflits
 export function vormCabine(B, D, c, vorm) {
+  if (vorm === 'container') return; // een gewone trekkende cabine, zonder dakbalk
   const { hl, xc0 } = D, { K, G, W } = c;
   const x = xc0 + 0.7;
   if (vorm === 'brandweer') {

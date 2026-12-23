@@ -96,6 +96,6 @@ verkeerskeuze), een gast ziet hetzelfde model en dezelfde kleur, er is geen per-
 
 ## Open punten
 
-Een 12 m-streekbus, een treinstel met een eigen operator (intercity en sprinter), een ambulance-bus in een tweede maat, een containerwagen en een trekker-oplegger ontbreken als model; elk is een nieuwe bouwer of variant met register-, winkel- of spawnregels, een coöp-regel (`vehicleregister.js`) en een eigen issue. De brandweer en de vuilniswagen hebben geen eigen register- of winkelregel (ze rijden alleen mee in het verkeer; je kunt ze jatten als elke auto). De bestelbus heeft nog één hoogte (de bouwer kent
+Een 12 m-streekbus, een treinstel met een eigen operator (intercity en sprinter), een ambulance-bus in een tweede maat, een trekker-oplegger ontbreken als model; elk is een nieuwe bouwer of variant met register-, winkel- of spawnregels, een coöp-regel (`vehicleregister.js`) en een eigen issue. De brandweer en de vuilniswagen hebben geen eigen register- of winkelregel (ze rijden alleen mee in het verkeer; je kunt ze jatten als elke auto). De bestelbus heeft nog één hoogte (de bouwer kent
 een dakhoogte); de pick-up en de trekkers hebben nog geen eigen varianten. Nog niet bekeken: de modellen in het echte spel (alleen
 geometrie en SVG-zijaanzichten; geen Electron, afspraak van deze ronde).

@@ -1,3 +1,5 @@
+import { packValue } from './tilepack.js';
+
 // A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming).
 // Pure: no DOM, no Worker, no timers of its own (the caller passes post, now and the timer functions), so
 // scripts/tileparts_test.mjs checks every rule without a browser.
@@ -95,7 +97,7 @@ export function createAssembler(head) {
       const s = sections[part.s];
       if (!s || !Array.isArray(s.rows)) throw new Error('tegeldeel voor een onbekende sectie ' + part.s);
       if (part.bnd && s.bnd) s.bnd.set(part.bnd, 4 * s.rows.length);
-      for (let i = 0; i < part.rows.length; i++) s.rows.push(part.rows[i]);
+      for (let i = 0; i < part.rows.length; i++) s.rows.push(packValue(part.rows[i]));
       if (part.gids) { if (!s.gids) s.gids = []; for (let i = 0; i < part.gids.length; i++) s.gids.push(part.gids[i]); }
     },
     tile() { return { ...head, sections }; },

@@ -121,7 +121,7 @@ for (const m of C.MODELLEN.filter((x) => x.basis)) {
 }
 
 // --- 3b. de vrachtwagenvormen: vuilniswagen en brandweer-tankwagen op het bakwagen-chassis ---
-for (const [vorm, color] of [['vuilnis', '#3f8a5a'], ['brandweer', '#b8201f']]) {
+for (const [vorm, color] of [['vuilnis', '#3f8a5a'], ['brandweer', '#b8201f'], ['container', '#a8432f']]) {
   const gewoon = buildVehicleMesh({ id: 90, model: { name: 'truck', len: 8.6, wid: 2.5, color: '#e8e6e0' }, health: 100 });
   const mesh = buildVehicleMesh({ id: 91, model: { name: 'truck', vorm, len: 8.6, wid: 2.5, color }, health: 100 });
   const c = census(mesh), U = mesh.userData;
@@ -137,7 +137,7 @@ for (const [vorm, color] of [['vuilnis', '#3f8a5a'], ['brandweer', '#b8201f']]) 
 ok(vehicleDisplayName({ id: 1, model: { name: 'truck', vorm: 'vuilnis' } }).make === 'Afvalhap' && vehicleDisplayName({ id: 1, model: { name: 'truck', vorm: 'brandweer' } }).model === 'Tankautospuit', 'de weergavenamen van de vrachtwagenvormen');
 
 // --- 4. samen spelen: de modelcode gaat mee in het uiterlijkrecord van de snapshot ---
-for (const vorm of ['vuilnis', 'brandweer']) {
+for (const vorm of ['vuilnis', 'brandweer', 'container']) {
   const rec = voertuigUiterlijk({ id: 5, model: { name: 'truck', vorm, len: 8.6, wid: 2.5, color: '#3f8a5a' }, health: 100 }, 5);
   const snap = decodeSnapshot(encodeSnapshot(1, 1, 0, { players: [], shared: {}, mission: {}, entities: [], looks: [rec] }));
   ok(uiterlijkSpec(snap.looks[0]).model.vorm === vorm, `${vorm}: de gast tekent dezelfde vrachtwagenvorm`);
