@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- De plekkaart zegt weer waarom je ergens niet heen kunt reizen. Samen spelen: per speler.
+- De lijst met openbare sessies heeft een nieuwe indeling, met Hosten en Code naast elkaar. Samen spelen: lokaal bij iedereen, aan de sessies zelf verandert niets.
 - Nieuw menu: beeld eerst, met de tabs Nu, Kaart, Spelen, Bedrijven, Spullen, Samen en Systeem. Bedrijven verschijnt zodra het verhaal zover is. Een klik ververst alleen het deel dat verandert. Samen spelen: iedere speler heeft een eigen menu, niets is hostrecht.
 - Nu laat zien waar je mee bezig bent, met één knop om verder te gaan. Samen spelen: per speler.
 - Spelen zet verhaal, vervoer, werk en sport als tegels bij elkaar; wat je nog niet kent blijft geheim. Samen spelen: per speler.
