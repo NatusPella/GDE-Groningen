@@ -4,9 +4,10 @@
 // cabine (deuren, interieur, wielen) komen van vehicle_truck.js, dus lading, zitplekken, deuren en botsmaat blijven gelijk.
 // model.vorm: 'vuilnis' | 'brandweer'. Dezelfde gereedschapskist h als vehicle_truck.js (models3d_vehicles.js truckKit).
 import { fillet, cyl, ridge } from './vehicle_kit.js';
+import { letterSide } from './vehicle_lettering.js'; // de belettering (#1723): verzonnen namen en gewone woorden
 
 
-// De containerwagen (#1723): een geribbelde zeecontainer met hoekbeslag en deurstangen, los op het chassis. Geen opschrift of logo.
+// De containerwagen (#1723): een geribbelde zeecontainer met hoekbeslag en deurstangen, los op het chassis, met de verzonnen naam Stapelkist.
 function containerBak(B, D, c) {
   const { hw, hl, boxX0, boxX1 } = D, { K, W } = c;
   const bc = c.paint, dark = 0x2a2b2d, staal = c.wrecked ? c.paint : 0xb9bec2;
@@ -19,6 +20,7 @@ function containerBak(B, D, c) {
     for (const y of [y0 + 0.07, y1 - 0.07]) B.box(bx, y, s * (hw - 0.04), bl, 0.14, 0.09, dark);
     for (const x of [boxX0 + 0.08, boxX1 - 0.08]) B.box(x, (y0 + y1) / 2, s * (hw - 0.04), 0.16, y1 - y0, 0.09, dark);
     for (const q of [0.22, 0.6]) B.box(boxX0 - 0.03, (y0 + y1) / 2, s * q, 0.04, y1 - y0 - 0.2, 0.04, staal); // deurstangen
+    letterSide(B, 'STAPELKIST', { cx: bx, cy: (y0 + y1) / 2 + 0.25, z: s * (hw - 0.015), s, h: 0.62, color: 0xf2f0e6, maxW: bl - 0.7 });
   }
   for (const s of [1, -1]) c.taillight(B, -hl - 0.006, 1.05, s * (hw - 0.14), 0.5, K, 0.2);
   B.box(-hl + 0.12, 0.5, 0, 0.12, 0.13, W - 0.2, dark);
@@ -47,7 +49,10 @@ export function vormBak(B, D, c, vorm) {
   }
   if (vorm === 'vuilnis') {
     // een lichte strook langs de flank (het eigen kleurvlak van de afvaldienst) en de achterlifter met kamrooster
-    for (const s of [1, -1]) ridge(B, bx - 0.4, 1.9, s * hw, bl * 0.7, 0.34, 0.025, 0xeeeee8, s);
+    for (const s of [1, -1]) {
+      ridge(B, bx - 0.4, 1.9, s * hw, bl * 0.7, 0.34, 0.025, 0xeeeee8, s);
+      letterSide(B, 'AFVALHAP', { cx: bx - 0.4, cy: 1.9, z: s * (hw + 0.028), s, h: 0.26, color: 0x23282d, maxW: bl * 0.65 });
+    }
     B.box(-hl + 0.08, 1.55, 0, 0.5, 1.0, W - 0.3, dark); // de vulbak: een zwarte bak onder de klep
     B.box(-hl - 0.07, 1.2, 0, 0.12, 0.5, W - 0.4, 0x3a3c3f);
     for (let i = -2; i <= 2; i++) B.box(-hl - 0.14, 1.65, i * 0.4, 0.05, 0.14, 0.05, alu); // het kamrooster van de lifter
@@ -64,6 +69,7 @@ export function vormBak(B, D, c, vorm) {
         ridge(B, x, 2.82, s * hw, w, 0.06, 0.04, 0xe8e6e0, s);
       }
       ridge(B, bx, 3.0, s * hw, bl - 0.2, 0.05, 0.035, 0xf2d21c, s); // de fluorstrook bovenin
+      letterSide(B, 'BRANDWEER', { cx: bx + 0.2, cy: 2.45, z: s * (hw + 0.05), s, h: 0.34, color: 0xf7f5ee, maxW: bl - 1.6 });
     }
     // dakladder: twee liggers met sporten; dakbalk met pomp en blauwe lampen op de cabine zit in vormCabine
     for (const s of [1, -1]) B.box(bx, top + 0.14, s * 0.28, bl - 0.6, 0.05, 0.05, 0xc9ced3);
@@ -80,7 +86,7 @@ export function vormBak(B, D, c, vorm) {
 
 // Op de cabine: een dakbalk met blauwe lampen (brandweer) of oranje zwaailampen (vuilnis); de lampen zijn vast, geen politieflits
 export function vormCabine(B, D, c, vorm) {
-  if (vorm === 'container') return; // een gewone trekkende cabine, zonder dakbalk
+  if (vorm === 'container' || vorm === 'oplegger') return; // een gewone trekkende cabine, zonder dakbalk
   const { hl, xc0 } = D, { K, G, W } = c;
   const x = xc0 + 0.7;
   if (vorm === 'brandweer') {

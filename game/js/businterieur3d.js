@@ -16,7 +16,7 @@ import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, markShared } from './pixelart3d.js';
 import { getVehicleMesh } from './models3d_vehicles.js';
-import { busInterieur, midibusInterieur, bezetting, verdeelReizigers, ruimteReizigers, coopBezet, GANG } from './businterieur.js';
+import { interieurVan, bezetting, verdeelReizigers, ruimteReizigers, coopBezet, GANG } from './businterieur.js';
 
 // Afstandstrap (#833): Chebyshev-afstand tot de speler (max |dx|, |dy|), dezelfde maat als cabin3d.js.
 // 0 = dichtbij (volle inrichting + reizigers), 1 = midden (stoelen, stangen en handrail + reizigers),
@@ -54,10 +54,8 @@ function mat() {
   return material;
 }
 
-const key = (v) => `${v.model.name}|${v.model.len}|${v.model.wid}|${v.model.trailer || 0}${v.wrecked ? '|w' : ''}`;
-const layoutOf = (v) => (v.model.name === 'midibus'
-  ? midibusInterieur(v.model.len, v.model.wid)
-  : busInterieur(v.model.len, v.model.wid, { trailer: v.model.trailer || 0 }));
+const key = (v) => `${v.model.name}|${v.model.len}|${v.model.wid}|${v.model.trailer || 0}${v.model.solo ? '|s' : ''}${v.wrecked ? '|w' : ''}`;
+const layoutOf = (v) => interieurVan(v.model);
 
 // De binnenhuid van een eenheid (#833, #847): de buscarrosserie is enkelzijdig, dus van binnen keek je door de
 // achterkanten van de vloer, het dak en de zijwanden heen de straat en de lucht in. Dit is één enkelzijdige huid die

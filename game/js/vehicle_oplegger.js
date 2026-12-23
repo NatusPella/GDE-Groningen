@@ -1,0 +1,49 @@
+// De trekker-oplegger (#1723): een trekkende cabine met koppelschotel op het bakwagenchassis en een gesloten oplegger van 11,9 m die aan
+// de achterkant scharniert, net als de gelede bus (model.trailer: vehicle/trailer.js sleept hem, scene3d.js draait userData.busRear).
+// Verzonnen vervoerder Terpvracht (docs/MERKENREGISTER.md). Puur geometrie op de gereedschapskist van vehicle_truck.js.
+// Samen spelen: de vorm gaat als index mee in het uiterlijkrecord (TRUCK_VORMEN), de gast krijgt dezelfde oplegger.
+import { cyl, taillight, ridge } from './vehicle_kit.js';
+import { letterSide } from './vehicle_lettering.js';
+
+export const OPLEGGER_VOOR = 2.4; // zoveel steekt de oplegger voor het draaipunt uit, boven de koppelschotel
+const DARK = 0x2a2b2d, ALU = 0xa7adb3;
+
+// Op de trekker: de koppelschotel boven de achteras en de spatbordjes; geen laadbak
+export function koppelschotel(B, D, c) {
+  const { hw, rwx, wr } = D;
+  B.box(rwx + 0.1, 1.08, 0, 1.3, 0.1, 1.3, DARK);
+  B.geo(new c.THREE.CylinderGeometry(0.5, 0.55, 0.08, 12), c.composeMatrix(rwx + 0.1, 1.15, 0), 0x3a3c3f);
+  for (const s of [1, -1]) {
+    B.box(rwx, wr * 2 + 0.06, s * (hw - 0.28), wr * 2.3, 0.07, 0.5, DARK);
+    B.box(rwx - wr - 0.15, 0.55, s * (hw - 0.3), 0.04, 0.55, 0.45, 0x151516);
+    B.box(rwx - wr - 0.35, 1.0, s * (hw - 0.3), 0.05, 0.14, 0.3, 0xc8202a);
+  }
+}
+
+// De assen van de oplegger, in de coördinaten van de scharniergroep (x = 0 is het draaipunt, negatief is naar achteren)
+export const opleggerAssen = (len) => [-len + 1.5, -len + 2.9];
+
+// De oplegger zelf in de scharniergroep. c: { h, K, G, W, paint, wrecked }. simple: het verre niveau.
+export function opleggerBak(B, c, len, simple = false) {
+  const { h, K, G, W, wrecked, paint } = c;
+  const hw = W / 2, x0 = -len, x1 = OPLEGGER_VOOR, l = x1 - x0, mx = (x0 + x1) / 2;
+  const bc = wrecked ? paint : 0xeeeee8, band = wrecked ? paint : h.toHex('#1f5f8a', 0x1f5f8a), y0 = 1.24, y1 = 3.75;
+  B.box(mx, (y0 + y1) / 2, 0, l, y1 - y0, W - 0.06, bc);
+  B.box(mx, y0 - 0.08, 0, l, 0.16, W - 0.3, DARK);
+  if (simple) return;
+  for (const s of [1, -1]) {
+    B.box(mx, y0 + 0.34, s * (hw - 0.02), l - 0.04, 0.42, 0.012, band);
+    B.box(mx, y1 - 0.06, s * (hw - 0.015), l, 0.1, 0.02, ALU);
+    B.box(mx, y0 + 0.04, s * (hw - 0.015), l, 0.09, 0.02, ALU);
+    for (const x of [x0 + 0.05, x1 - 0.05]) B.box(x, (y0 + y1) / 2, s * (hw - 0.015), 0.1, y1 - y0, 0.02, ALU);
+    letterSide(B, 'TERPVRACHT', { cx: mx + 0.3, cy: 2.65, z: s * (hw - 0.02), s, h: 0.75, color: band, maxW: l - 2 });
+    for (let x = x0 + 0.8; x < x1 - 0.5; x += 2.4) ridge(B, x, y0 - 0.04, s * (hw - 0.04), 0.14, 0.06, 0.022, K.INDICATOR, s, G.LAMP);
+    B.box(x0 + 4.8, 0.72, s * (hw - 0.08), 2.6, 0.3, 0.04, ALU); // de zijafscherming
+    B.box(-0.55, 0.78, s * (hw - 0.4), 0.14, 0.8, 0.14, DARK); // de steunpoten
+    B.box(-0.55, 0.38, s * (hw - 0.4), 0.3, 0.05, 0.3, DARK);
+    taillight(B, x0 - 0.006, 1.02, s * (hw - 0.16), 0.5, K, 0.2);
+  }
+  for (const s of [1, -1]) for (const z of [0.2, 0.75]) cyl(B, x0 - 0.035, (y0 + y1) / 2, s * z, 0.018, 0.018, y1 - y0 - 0.1, 'y', ALU, 6);
+  B.box(x0 + 0.12, 0.55, 0, 0.12, 0.13, W - 0.2, DARK);
+  B.box(x0 - 0.012, 0.8, 0, 0.012, 0.1, 0.48, K.PLATE);
+}

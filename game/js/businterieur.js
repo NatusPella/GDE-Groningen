@@ -89,6 +89,13 @@ export function busInterieur(len, wid, {
   return { len, wid, ...voor, jointX, trailer, huid: { x0: xFront, x1: xRear }, rear };
 }
 
+// De binnenruimte van elke bus naar zijn model: de midibus, de starre 12 m-streekbus (#1723) of de gelede bus.
+export function interieurVan(model) {
+  if (model.name === 'midibus') return midibusInterieur(model.len, model.wid);
+  if (model.solo) return busInterieur(model.len, model.wid, { xRear: -model.len / 2 + 0.9 });
+  return busInterieur(model.len, model.wid, { trailer: model.trailer || 0 });
+}
+
 // De midibus (buurtbus, #442): één ruimte van de voordeur tot de achterwand, met de twee
 // deuropeningen die het model al heeft (midibusDeurXs). Korter dan de gelede bus, dus minder
 // rijen en een kleiner loopvlak; de maten (vloer, gangpad, stahoogte) blijven gelijk.
