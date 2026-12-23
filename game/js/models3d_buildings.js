@@ -622,7 +622,7 @@ function addDoor(B, e, c, w, S, opts = {}) {
   if (w > 1.3) wallQuad(B, e, c - 0.025, c + 0.025, 0.15, h, 0.08, shade(S.door, 0.7));
   if (transom) wallQuad(B, e, c - w / 2, c + w / 2, h + 0.08, h + 0.5, 0.065, GLASS_TONES[1], G_GLASS);
   wallBox(B, e, c - w / 2 - 0.2, c + w / 2 + 0.2, 0, 0.15, 0, 0.4, STONE, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
-  if (opts.canopy) wallBox(B, e, c - w / 2 - 0.35, c + w / 2 + 0.35, h + 0.62, h + 0.74, 0, 0.9, TRIM_DARK);
+  if (opts.canopy) wallBox(B, e, c - w / 2 - 0.35, c + w / 2 + 0.35, h + 0.6, h + 0.7, 0, 0.9, TRIM_DARK); // de bovenkant 2 cm onder die van de deurlijst en 4 cm onder de verdiepingslijst (#917)
 }
 
 // What stands outside the door of each shop type (winkelkit.js, STIJL.buiten): small blocks

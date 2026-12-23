@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- De luifel boven een voordeur valt niet meer in hetzelfde vlak als de verdiepingslijst, dat knipperde bij flats (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
 - Minder flikkerende vlakken op gebouwen: kerken met een dwarsbeuk of aanbouw, dakruitertjes, de portiek bij een toren, houten uitkijktorens en overlappende perronluifels (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
 - In tussenfilmpjes doen de gezichten vaker mee: wie spijt betuigt, boos, verbaasd of blij praat, kijkt ook zo (#1659). Samen spelen: lokaal bij iedereen, uit dezelfde tekst dus voor iedereen gelijk.
