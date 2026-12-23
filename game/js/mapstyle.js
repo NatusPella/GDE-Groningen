@@ -239,6 +239,15 @@ const MINI_ROAD_MIN_PX = { major: 2.4, normal: 1.8, minor: 1.4, cycle: 1.3, foot
 // scale (px a metre) under which cycleways and footpaths fade out
 const MINI_SMALL_FADE = { from: 1.0, to: 0.6 };
 
+// A street on the minimap is a light fill inside a dark edge, as on the full map: the fill's
+// width in metres, 0 when the street is too thin at this scale to show both.
+const MINI_EDGE_PX = 1, MINI_FILL_MIN_PX = 1.2;
+export function miniFillWidth(cat, widthM, scale) {
+  if (cat === 'foot' || cat === 'cycle') return 0;
+  const px = widthM * scale - 2 * MINI_EDGE_PX;
+  return px >= MINI_FILL_MIN_PX ? px / scale : 0;
+}
+
 // { widthM, alpha } of a road on the minimap at a scale (px a metre)
 export function miniRoadStyle(cat, widthM, scale) {
   const minPx = MINI_ROAD_MIN_PX[cat] || MINI_ROAD_MIN_PX.normal;

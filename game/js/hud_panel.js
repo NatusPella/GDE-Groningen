@@ -61,7 +61,7 @@ import { gearboxReadout } from './gearbox.js';
 import { drawRailsOnMap, drawTrainsOnMap } from './railway.js';
 import { drawCountryMinimap, villageLabels, syncMapPhase, miniTilesPending } from './countrymap.js';
 import { markerIcoon } from './mapmarkers.js';
-import { MINI_PALETTE as MINI_STYLE, EMPHASIS, INK, inkA, seaStyle, miniRoadStyle, MINI_RANGE_M, kaartTekst, labelHalo } from './mapstyle.js';
+import { MINI_PALETTE as MINI_STYLE, EMPHASIS, INK, inkA, seaStyle, miniRoadStyle, miniFillWidth, MINI_RANGE_M, kaartTekst, labelHalo } from './mapstyle.js';
 import { drawSea, drawOutside, regionLabels, regionEdgeLabels, areaNameAt, REGIONS } from './regions.js';
 import { borderPlaceLabels } from './borderplaces.js';
 import { worldPlaceLabels, worldPlacesReady, worldPlaceAt } from './worldplaces.js';
@@ -3715,6 +3715,7 @@ function* drawMiniLand(ctx, world, x, y, R, scale, mode) {
   const emph = mode.emph;
   const landAlpha = 1 - mode.dimLand;
   let roadN = 0;
+  const fills = []; // the light fills go over all edges, so junctions stay open
   for (const r of view.roads) {
     if ((++roadN & 127) === 0) yield;
     if (r.pts.length < 2) continue;
@@ -3735,6 +3736,20 @@ function* drawMiniLand(ctx, world, x, y, R, scale, mode) {
     ctx.globalAlpha = a;
     ctx.strokeStyle = color;
     ctx.lineWidth = w;
+    ctx.stroke();
+    const fillW = miniFillWidth(r.cat, w, scale);
+    if (fillW) fills.push([r, fillW, a]);
+  }
+  yield;
+  fills.sort((p, q) => (p[0].cat === 'major') - (q[0].cat === 'major'));
+  for (const [r, fillW, a] of fills) {
+    if ((++roadN & 127) === 0) yield;
+    ctx.beginPath();
+    ctx.moveTo(r.pts[0][0], r.pts[0][1]);
+    for (let i = 1; i < r.pts.length; i++) ctx.lineTo(r.pts[i][0], r.pts[i][1]);
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = r.cat === 'major' ? MINI_STYLE.majorFill : r.cat === 'minor' ? MINI_STYLE.minorFill : MINI_STYLE.roadFill;
+    ctx.lineWidth = fillW;
     ctx.stroke();
   }
   ctx.globalAlpha = landAlpha;
