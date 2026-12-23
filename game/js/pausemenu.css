@@ -1545,10 +1545,11 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
 }
 @media (max-width: 760px) and (orientation: portrait) {
   #pause-menu .pm-top { left: 8px; right: 8px; top: 8px; overflow-x: auto; }
-  #pause-menu .pm-top__toets, #pause-menu .pm-top__stand, #pause-menu .pm-onder { display: none; }
+  #pause-menu .pm-top__toets, #pause-menu .pm-top__stand, #pause-menu .pm-onder :is(.pm-exit, .pm-ver) { display: none; }
+  #pause-menu .pm-onder { left: 8px; bottom: 8px; } /* Verder spelen blijft: op een aanraakscherm is dit de weg terug naar het spel */
   #pause-menu .pm-zij { left: 8px; right: 8px; top: 136px; bottom: auto; width: auto; flex-direction: row; overflow-x: auto; border-radius: var(--ds-r); }
-  #pause-menu .pm-zij .ra { flex: none; }
-  #pause-menu .pm-sheet, #pause-menu.pm-zonder-zij .pm-sheet { left: 8px; right: 8px; top: 290px; bottom: 8px; border-radius: var(--ds-r); }
+  #pause-menu .pm-zij .ra { flex: none; min-width: max-content; padding: var(--ds-s-2) var(--ds-s-3); }
+  #pause-menu .pm-sheet, #pause-menu.pm-zonder-zij .pm-sheet { left: 8px; right: 8px; top: 290px; bottom: 80px; border-radius: var(--ds-r); }
   #pause-menu.pm-zonder-zij .pm-sheet { top: 136px; }
   #pause-menu .pm-nu { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
 }
@@ -1594,3 +1595,4 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
 #pause-menu .pm-uitleg { order: 9; margin: 0; min-height: 2.8em; padding: var(--ds-s-2) var(--ds-s-4); font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
 #pause-menu .pm-uitleg:empty { border-top-color: transparent; }
 #pause-menu .pm-nu-vast .m-acts { flex-wrap: wrap; gap: var(--ds-s-2); }
+#pause-menu [data-of="settings"][data-sub] .pm-row { min-height: var(--ds-hoogte-rij); }

@@ -613,7 +613,7 @@ const spelTabMag = (id) => (id === 'samen' ? !echteSessieNu() : ['spelers', 'uit
 // "Alleen spelen" bij de eerste start een doodlopende weg (ADR 0022: later alsnog kunnen meedoen).
 const subsOf = (of) => SUBTABS[of].filter(([id]) => !(prestart && inGameOnly(of, id)) && subVisible(of, id) && (of !== 'spel' || spelTabMag(id)));
 // Instellingen: de tabbladen zijn een rij tekens; alleen het gekozen tabblad toont zijn naam (de naam blijft in de knop staan, ADR 0096).
-const SETTING_ICONS = { video: 'camera', sound: 'geluid', spel: 'dobbelsteen', moeilijkheid: 'schild', besturing: 'besturing', camera: 'oog', display: 'lagen', hints: 'vraag', a11y: 'hulp', online: 'samen' };
+const SETTING_ICONS = { video: 'camera', sound: 'geluid', spel: 'dobbelsteen', moeilijkheid: 'schild', besturing: 'besturing', camera: 'oog', display: 'lagen', hints: 'vraag', a11y: 'speler', online: 'samen' };
 const tabTeken = (of, id) => (of === 'settings' && SETTING_ICONS[id] ? icoon(SETTING_ICONS[id], { cls: 'pm-tab-ic' }) : '');
 function subtabsHtml(of, label) {
   // DS3 (ds-micro.css): de nav draagt .ds-m-tabs en de glijdende streep; de stip op een tab met [data-new] poppen met .ds-m-nieuw
@@ -2027,7 +2027,10 @@ function goPart(tabId, p, mouse) {
   enterSection(p.section);
   // #1547 en ADR 0096: met de muis blijft de focus waar hij was; met toetsen of controller gaat hij het scherm in
   if (mouse && vorige && vorige.isConnected && vorige.getClientRects().length && root.contains(vorige)) vorige.focus({ preventScroll: true });
-  else if (!root.contains(document.activeElement)) naarSidebar();
+  else { // ook een verborgen knop van het vorige onderdeel of een knop in de bovenbalk: de focus gaat het scherm in
+    const f = document.activeElement, kant = sideButton();
+    if (!root.contains(f) || !f.getClientRects().length || f.closest('.pm-top')) { if (kant && kant.closest('.pm-zij') && kant.getClientRects().length) naarSidebar(); else focusSheet(); }
+  }
 }
 function openAlbum(section, sub) {
   if (sub) pref.sub[section] = sub;
@@ -2349,7 +2352,9 @@ function focusSheet() {
   };
   if (prev && prev.isConnected && panel.contains(prev) && prev.getClientRects().length && !prev.closest('[hidden]')) return zet(prev);
   const list = visibleFocusables(panel).filter((el) => !(el.tagName === 'INPUT' && el.type === 'search'));
-  zet(panel.querySelector('[role="tab"][aria-selected="true"]:not([data-subtab="overzicht"])') || panel.querySelector('.pm-nu-acties button') || list[0] || sideButton());
+  const gekozenTab = panel.querySelector('[role="tab"][aria-selected="true"]:not([data-subtab="overzicht"])');
+  const zichtbaar = (el) => (el && el.getClientRects().length ? el : null); // een verborgen knop neemt geen focus aan
+  zet(zichtbaar(gekozenTab) || zichtbaar(panel.querySelector('.pm-nu-acties button')) || list[0] || sideButton());
 }
 
 // Tab/Shift+Tab stay inside the menu, and inside a question that is open (#915).
