@@ -13,6 +13,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Samen spelen: wie het spel opende kan nu met E als passagier meerijden in het voertuig dat een gast bestuurt (#1565). Samen spelen: elke speler kan bij elke andere meerijden.
 - Samen spelen: gasten kunnen nu ook in de eigen auto's, fietsen en boten rijden van wie het spel opende. Met 'Delen: alleen ik' (telefoon, bij Ome Harm) houd je er een voor jezelf (#1565). Samen spelen: per voertuig te kiezen.
 - Voorbijgangers steken bij regen ook echt een paraplu op (#1756). Samen spelen: lokaal bij iedereen.
+- Terrasgasten nemen nu zichtbaar een hap of slok; voorheen zaten ze er stil bij (#1756). Samen spelen: lokaal bij iedereen.
 - Kaal en kortgeknipt haar laten bij vrouwen geen opgestoken kapsel meer zien: het haar ligt nu strak op het hoofd (#1611). Samen spelen: lokaal bij iedereen.
 - Schoenen hebben geen gaten meer in neus en hiel, en lichte gympen hebben een grijze zoolrand die je van opzij ziet (#1611). Samen spelen: lokaal bij iedereen.
 - Het spel gebruikt minder werkgeheugen voor de gestreamde kaart (ruim een vijfde minder voor de kaartgegevens), waardoor het opruimen van geheugen korter duurt (#1534). Samen spelen: lokaal bij iedereen.
