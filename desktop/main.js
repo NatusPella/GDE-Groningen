@@ -15,6 +15,7 @@ const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
 const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
+const { INVITE_SCHEME, parseInviteUri, extractInviteFromArgv } = require('./deeplink.cjs');
 const { devtoolsShortcut, insideDir, rechtToegestaan } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
 const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST, HANG_TEKST, hangKeuze } = require('./servefout.cjs');
@@ -206,6 +207,34 @@ function guardPage(contents) {
   contents.on('did-create-window', (child) => guardPage(child.webContents));
 }
 
+let mainWindow = null;
+let rendererReady = false;
+let pendingInvite = extractInviteFromArgv(process.argv);
+
+function forwardInviteCode(code) {
+  if (!code) return;
+  const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : BrowserWindow.getAllWindows()[0];
+  if (win && !win.isDestroyed()) {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+    if (rendererReady) {
+      win.webContents.send('gde:invite', code);
+      return;
+    }
+  }
+  pendingInvite = code;
+}
+
+function registerInviteProtocol() {
+  try {
+    if (process.defaultApp && process.argv.length >= 2) {
+      app.setAsDefaultProtocolClient(INVITE_SCHEME, process.execPath, [path.resolve(process.argv[1])]);
+    } else {
+      app.setAsDefaultProtocolClient(INVITE_SCHEME);
+    }
+  } catch (e) { /* ignore protocol registration failures in restricted environments */ }
+}
+
 function createWindow() {
   // --trailer=3840x2160: that many device pixels of page, whatever the screen
   // --window-size=1280x720: a test run's window in CSS px (HUD layout checks with --smoke-test)
@@ -309,17 +338,40 @@ function createWindow() {
     }
   });
   // debug harness (test switches, benchmark, smoke/story test): not in a packaged install
-  const query = [...(devtools ? devtools.queryParts() : [])].filter(Boolean).join('&');
+  const initialInvite = pendingInvite;
+  pendingInvite = null;
+  const query = [
+    ...(devtools ? devtools.queryParts() : []),
+    ...(initialInvite ? [`kamer=${encodeURIComponent(initialInvite)}`] : []),
+  ].filter(Boolean).join('&');
   if (devtools) devtools.attach(win, { gameDir: GAME_DIR });
+  mainWindow = win;
+  rendererReady = false;
+  win.on('closed', () => { if (mainWindow === win) { mainWindow = null; rendererReady = false; } });
+  win.webContents.on('did-finish-load', () => {
+    rendererReady = true;
+    if (pendingInvite && !win.isDestroyed()) {
+      const code = pendingInvite;
+      pendingInvite = null;
+      win.webContents.send('gde:invite', code);
+    }
+  });
   win.loadURL(`${SCHEME}://${HOST}/index.html${query ? '?' + query : ''}`);
 }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('open-url', (event, url) => {
+    event.preventDefault();
+    const code = parseInviteUri(url);
+    if (code) forwardInviteCode(code);
+  });
+  app.on('second-instance', (event, commandLine) => {
     const [win] = BrowserWindow.getAllWindows();
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    const code = extractInviteFromArgv(commandLine);
+    if (code) forwardInviteCode(code);
   });
   ipcMain.on('gde:is-fullscreen', (e) => {
     const w = BrowserWindow.fromWebContents(e.sender);
@@ -401,6 +453,7 @@ if (!app.requestSingleInstanceLock()) {
       }
     }
     buildMenu();
+    registerInviteProtocol();
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });

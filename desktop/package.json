@@ -25,6 +25,14 @@
   "build": {
     "appId": "nl.natuspella.gde-groningen",
     "productName": "GDE Groningen",
+    "protocols": [
+      {
+        "name": "GDE Groningen",
+        "schemes": [
+          "gde"
+        ]
+      }
+    ],
     "directories": {
       "output": "dist",
       "buildResources": "resources"
@@ -46,6 +54,7 @@
       "gpuevents.cjs",
       "servefout.cjs",
       "externurl.cjs",
+      "deeplink.cjs",
       "ipcguard.cjs",
       "httpcache.cjs",
       "guards.cjs",
