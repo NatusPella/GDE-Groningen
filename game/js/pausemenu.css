@@ -1338,8 +1338,6 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .m-chip, #pause-menu.gm .m-note.pm-hline, #pause-menu.gm .mut.sp-leeg.sp-empty, #pause-menu.gm .pm-errsum, #pause-menu.gm .pm-hero-lead, #pause-menu.gm .pm-note, #pause-menu.gm .vh-party { font-size: max(18px, var(--menu-min)); }
 #pause-menu.gm .m-kc:not(.dark) { font-size: max(15px, var(--menu-min)); }
 #pause-menu.gm .m-kc.dark { font-size: max(19px, var(--menu-min)); }
-/* een tab die niet gekozen is toont geen vaste focusrand: de ring hoort bij de gekozen tab (oogtest 20-11) */
-#pause-menu.gm .m-tab:not([aria-selected="true"]):focus-visible { outline: none; }
 /* de lettertokens met een vloer op het scherm: een var() op :root wordt daar al ingevuld, dus op de menuwortel opnieuw gezet */
 #pause-menu.gm { --ds-t-label: max(16px, var(--menu-min)); --ds-t-hulp: max(14px, var(--menu-min)); }
 /* de rail met vijf groepen past ook op 1080p: dezelfde compacte rijen als op 720p (oogtest 20-11) */
@@ -1528,7 +1526,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu.gm .m-tab { padding: 0 8px; }
 #pause-menu.gm .m-tablist { column-gap: 24px; }
 #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 8px; }
-#pause-menu.gm .m-tablist .m-tab:focus-visible, html.pad-active #pause-menu.gm .m-tablist .m-tab:focus { outline-offset: 2px; border-radius: 4px; }
+#pause-menu.gm .m-tablist .m-tab:focus-visible, html.pad-active #pause-menu.gm .m-tablist .m-tab:focus { outline: var(--ds-focus-dikte, 2px) solid var(--ds-focus, var(--ds-c-ink-inkt)); outline-offset: 2px; border-radius: 4px; }
 @media (min-width: 1600px) and (min-height: 900px) { #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 12px; } }
 /* #1547: twee focusniveaus. In het scherm is de markering van de sidebar gedempt (zichtbaar, niet actief); in de sidebar is het gekozen onderdeel gevuld. */
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"] { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-c-ink-bord) 75%, transparent); }
