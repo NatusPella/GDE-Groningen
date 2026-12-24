@@ -24,7 +24,7 @@ ok(/return menu \? runMenuScreen\(world, opts, pending\) : runBootScreen\(world,
 // --- de benchmark draait vanuit de boot, op dezelfde wereld als vroeger ---
 ok(/function runBootScreen\(world, opts, pending = null\)/.test(ss), 'de boot krijgt de openstaande intro mee');
 ok(/pending\.mode === 'benchmark'/.test(ss) && /runBenchmarkSuite\(world, env\)/.test(ss), 'de benchmark draait vanuit de boot');
-ok(/if \(firstRunBench\) benchmarkFirstRun\(opts, \(\) => startNew\(\)\);[\s\S]{0,120}else \{ applyFastStartGfx\(\); if \(save\) continueGame\(\); else startNew\(\); \}/.test(ss), 'na de benchmark of op de eerste start met vlot-preset start het spel direct');
+ok(/if \(save\) continueGame\(\); else startNew\(\);/.test(ss) && /if \(firstRun\) scheduleFirstRunMeasure\(/.test(ss), 'de eerste start blokkeert niet meer op de beeldmeting maar plant hem op de achtergrond');
 
 // --- de QA-harnassen die het scherm zelf bedienen vragen het met GDE_MENU_TEST (devtools → ?menutest) ---
 const dt = read('desktop/devtools.js');

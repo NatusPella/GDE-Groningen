@@ -13,6 +13,7 @@ import { requestOpenSamen } from './samenpanel.js';
 import { ensureSamenProfile, isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
 import { isOnlineStartOpen } from './onlineconsentui.js';
 import { askNewGameDifficulty } from './difficultyui.js';
+import { askNewGameLook } from './karaktermakerui.js'; // karaktermaker (19-12): het uiterlijk van Tammo en Tessa aan het begin van een nieuw spel
 import { difficultyPlan } from './difficultycard.js';
 import { openServerbrowser, isServerbrowserOpen } from './serverbrowserui.js';
 import { echteSignaler, verborgenIds } from './serverbrowserbron.js';
@@ -26,11 +27,10 @@ import { afterBenchmarkPlan } from './benchmarkreturn.js';
 import { startTheme, stopTheme } from './theme.js';
 import { COW_LOADING } from './flavourlines.js';
 import { devWarn } from './devwarn.js';
-import { MENU_FRAME_S, getRenderer, streamPending, refreshRenderScale } from './scene3d.js';
+import { MENU_FRAME_S, getRenderer, streamPending } from './scene3d.js';
 import { makeMenuGate, GATE } from './menuready.js';
-import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue, measureFloorTest, setFloorScale, applyFloorVerdict, refineFirstRunPick, applyDeviceProfile, deviceProfileLabel } from './gfxprofile.js';
+import { isAdvisorSampling, startGfxAdvisor, isDefaultGfx, firstRunMeasureDue, readAdvice, scheduleFirstRunMeasure } from './gfxprofile.js';
 import { isSteamDeck } from './deck.js';
-import { setSetting } from './settings.js';
 import { ABOUT_HTML } from './credits.js';
 import { startLoadScreen } from './loadscreen.js';
 import { stepDurations, bootPlan, bootProgress, bootPhaseAt, bootCreepCap, BOOT_DONE_LABEL, easeBar } from './loadlogic.js';
@@ -205,14 +205,20 @@ function legacyCardFirst(doorgaan, nieuw) {
   if (!askLegacyCard({ onDoorgaan: af(doorgaan), onNieuw: af(nieuw) })) doorgaan();
 }
 
-// #1169: een nieuw spel gebruikt direct Standaard (of een vooraf gekozen aanpassing uit het hoofdmenu / ?moeilijkheid=).
-// Alleen ?moeilijkheid=vraag opent de kaart expliciet voor tests en beelden.
+// #1169: een NIEUW spel (een verse plek of de allereerste start) vraagt eerst "Hoe pittig moet het zijn?", na de keuzekaart Alleen of Samen en
+// vóór het spel begint. Een testrun (dezelfde vlaggen als de startkeuze) slaat de kaart over en speelt op Standaard; ?moeilijkheid=vraag toont hem toch.
+// Taak 5b (#1484): hetzelfde plan vraagt de kaart al in het hoofdmenu (main.js geeft het aan openHoofdmenu); een keuze daar gaat hier voor.
 export const newGameDifficultyPlan = () => difficultyPlan({ testmodus: !!(AUTO || FLAGS.autoplay || FLAGS.menutest), vlag: FLAGS.moeilijkheid });
 async function chooseDifficulty() {
   try {
-    const p = newGameDifficultyPlan();
-    await askNewGameDifficulty({ plan: { ...p, ask: FLAGS.moeilijkheid === 'vraag' }, fresh: true });
+    await askNewGameDifficulty({ plan: newGameDifficultyPlan(), fresh: true });
   } catch (e) { console.warn('moeilijkheid kiezen', e); }
+}
+
+// Karaktermaker (19-12): na de moeilijkheid, vóór de opening, kiest de speler het uiterlijk van Tammo en Tessa (overslaan = standaard). Een testrun slaat de kaart over.
+// De keuze wacht in karaktermaker.js tot het nieuwe spel er is (shops.js past hem toe), zodat een reset van de kast hem niet wist.
+async function chooseLook() {
+  await askNewGameLook({ testmodus: !!(AUTO || FLAGS.autoplay || FLAGS.menutest || FLAGS.moeilijkheid) });
 }
 
 // #749: een late, alsnog geslaagde boot ruimt de foutstand van de boot-wachter op (de rode
@@ -483,58 +489,6 @@ export function runStartScreen(world, opts) {
 
 const FIRST_RUN_MS = 3500;
 
-// The first start on a fresh profile: measure a few seconds of real frames on the boot screen
-// and pick the best preset that still runs smoothly. Skipped with Esc/Space; stored so it runs
-// once. The full benchmark in Instellingen > Beeld stays available for a deeper measurement.
-function benchmarkFirstRun(opts, done) {
-  bootStatusLocked = true;
-  const status = document.querySelector('#loading .ld-status');
-  if (status) status.textContent = 'Beeld instellen…';
-  // 23-11 (besluit eigenaar): de meting loopt op Ultra en kiest automatisch de beste stand die hier 60 fps haalt (gfxprofile.js
-  // measureAutoPreset, autoPresetFromSample); tot nu toe werd op de standaard (Hoog) gemeten en kon een sterke pc nooit Ultra krijgen
-  const ctl = new AbortController();
-  let finished = false, timer = 0, skipped = false, hiddenAbort = false;
-  const finish = (res) => {
-    if (finished) return;
-    finished = true;
-    window.removeEventListener('keydown', onKey, true);
-    clearTimeout(timer);
-    let pick = res ? res.pick : null;
-    // te traag voor tien beelden binnen de tijd (geen afbreken door de speler, geen verborgen venster): de lichtste stand, niet de standaard
-    if (!res && !skipped && !hiddenAbort) { pick = 'laag'; applyPreset(pick); setSetting('gfxAuto', autoGfxValue(pick)); }
-    // 13-12: een herkend apparaat (Steam Deck) krijgt zijn profiel in plaats van de gemeten stand, nooit zwaarder dan die meting toeliet
-    const profiel = pick && !skipped ? refineFirstRunPick(pick, { deck: isSteamDeck() }) : pick;
-    const metProfiel = profiel !== pick && applyDeviceProfile(profiel);
-    // een verborgen venster is geen keuze: de deur voor een latere meting blijft open
-    if (!hiddenAbort) writeAdvice(skipped ? 'eerste-start:overgeslagen' : 'eerste-start:' + (pick || 'vlot'));
-    if (status) status.textContent = skipped || !pick ? 'Klaar, Grunn staat te wachten' : metProfiel ? `Beeld: profiel ${deviceProfileLabel(profiel)}` : `Beeld: ${presetLabel(pick)} (gekozen op basis van je pc)`;
-    done();
-  };
-  const onKey = (e) => {
-    if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); skipped = true; ctl.abort(); }
-  };
-  window.addEventListener('keydown', onKey, true);
-  // a hidden or throttled tab must not keep the first start waiting
-  timer = setTimeout(() => { hiddenAbort = document.hidden; ctl.abort(); }, FIRST_RUN_MS + 7000);
-  measureAutoPreset({
-    ms: FIRST_RUN_MS,
-    signal: ctl.signal,
-    render: () => {
-      try { if (opts && opts.tick) opts.tick(0.016); } catch (e) { /* simulatie nog niet klaar */ }
-      if (opts && opts.render) opts.render(0.016, 0);
-    },
-  }).then((res) => {
-    // #1758: the floor test (does the lowest render scale buy anything? if not, the governor leaves the scale alone); skipped when the player skipped
-    if (!res || skipped || ctl.signal.aborted) return res;
-    const render = () => {
-      try { if (opts && opts.tick) opts.tick(0.016); } catch (e) { devWarn('startscreen', e); }
-      if (opts && opts.render) opts.render(0.016, 0);
-    };
-    return measureFloorTest({ render, signal: ctl.signal, applyScale: (sc) => { setFloorScale(sc); refreshRenderScale(); } })
-      .then((v) => { applyFloorVerdict(v); return res; }, () => res);
-  }).then(finish, () => finish(null));
-}
-
 // #581: the benchmark (--benchmark and the one from Instellingen > Beeld, which reloads into it)
 // runs after the boot, on the same fresh world the menu route measured; only the menu around it is
 // gone. Returns after the results card; the caller then starts the game as usual.
@@ -583,6 +537,10 @@ function runBootScreen(world, opts, pending = null) {
     const screen = el('start-screen');
     if (screen) { screen.classList.remove('visible'); screen.style.display = 'none'; }
     const save = !fresh && hasSave() ? getSaveSummary() : null;
+    // #1833: on a fresh profile, start immediately without making the player wait on the boot screen;
+    // the graphics measurement runs in the background once gameplay is calm (local per player).
+    // --gfx-advice (FLAGS.gfxadvies): also run in a testrun (disposable profile) to verify it in Electron.
+    const firstRun = (!AUTO || FLAGS.gfxadvies) && !FLAGS.autoplay && !document.hidden && firstRunMeasureDue({ hasSave: !!save, isDefault: isDefaultGfx(), advice: readAdvice() });
     let done = false;
     const finish = () => {
       if (done) return;
@@ -598,12 +556,14 @@ function runBootScreen(world, opts, pending = null) {
         await finishLoading();
         dismissLoading();
         resolve('game');
+        if (firstRun) scheduleFirstRunMeasure({ ms: FIRST_RUN_MS, force: !!FLAGS.gfxadvies, deck: isSteamDeck(), isMenuOpen: isPauseMenuOpen });
       });
     };
     const startNew = async () => {
       startTheme();
       reseedAutoplay();
-      await chooseDifficulty(); // #1169: de moeilijkheid van dit nieuwe spel (standaard of via Aanpassen), vóór de eerste save
+      await chooseDifficulty(); // #1169: de moeilijkheid van dit nieuwe spel, vóór de eerste save
+      await chooseLook(); // karaktermaker: het uiterlijk, vóór de opening
       // #562: stond de verse plek al klaar (na "Nieuw spel" en de herlaad), dan begint het spel daar en
       // hoeft er geen tweede lege plek bij te komen.
       if (fresh) finishFreshStart(); else startNewSlot();
@@ -622,18 +582,11 @@ function runBootScreen(world, opts, pending = null) {
     // "Nieuw verhaal" en geen moeilijkheidskaart; de speler zat al in dit spel
     const afterBench = pending && pending.mode === 'benchmark' ? afterBenchmarkPlan({ fromGame: !!pending.fromGame, hasSave: !!save }) : null;
     const continueGame = () => (afterBench && !afterBench.legacyCard ? continueNow() : legacyCardFirst(continueNow, startNew));
-    // Fast-start: de eerste start gebruikt direct de standaardstand (GFX_PRESETS.vlot, met de adaptieve kwaliteitsregelaar aan)
-    // in plaats van de blokkerende meting van 3,5 s. De volledige benchmark blijft in Instellingen > Beeld en bij ?gfxadvies.
-    const firstRunDue = !FLAGS.autoplay && !document.hidden && firstRunMeasureDue({ hasSave: !!save, isDefault: isDefaultGfx(), advice: readAdvice() });
-    const firstRunBench = !!FLAGS.gfxadvies && firstRunDue;
-    const applyFastStartGfx = () => {
-      if (!firstRunDue || firstRunBench) return;
-      if (isSteamDeck()) { applyDeviceProfile('steamdeck'); writeAdvice('eerste-start:steamdeck'); }
-      else { applyPreset('vlot'); writeAdvice('eerste-start:vlot'); }
-    };
+    // #581 / #1833: testruns and players start straight on to the world without waiting on a blocking
+    // graphics measurement; a fresh profile measures in the background once gameplay is calm. A benchmark
+    // that was asked for (--benchmark, or Instellingen > Beeld via a reload) still runs first, on this same world.
     const begin = () => {
-      if (firstRunBench) benchmarkFirstRun(opts, () => startNew());
-      else { applyFastStartGfx(); if (save) continueGame(); else startNew(); }
+      if (save) continueGame(); else startNew();
     };
     if (pending && pending.mode === 'benchmark') benchmarkFromBoot(world, opts).then(begin, (e) => { console.error('benchmark', e); begin(); });
     else begin();
@@ -669,6 +622,7 @@ function runBootSaveScreen(world, opts) {
       startTheme();
       reseedAutoplay();
       await chooseDifficulty(); // #1169
+      await chooseLook(); // karaktermaker
       warmBeforeFinish(opts, finish);
     };
     const continueNow = () => {

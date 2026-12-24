@@ -123,8 +123,6 @@ body:has(#online-start.dk-over-menu) #online-start.sp-hm .sp-hm-wrap { visibilit
 .dk-keuze { min-height: 150px; padding-inline: 16px; }
 .dk-keuze .sk-label { font-size: 30px; padding-right: 34px; }
 .dk-keuze .sk-uitleg { font-size: 16px; }
-.ap-kaart { width: min(860px, 100%); }
-.ap-keuze .sk-label { font-size: 24px; padding-right: 0; }
 /* #1227: drie meters per niveau: icoon, woord en blokjes (gevuld = pittiger) */
 /* Tekstdieet 29-11: de meters zijn alleen icoon en blokjes (geen woorden); drie naast elkaar, onderaan de kaart */
 .dk-meters { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: auto; padding-top: 10px; }

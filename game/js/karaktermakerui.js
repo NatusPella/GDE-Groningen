@@ -16,8 +16,8 @@ const MAKER_TEKST = {
   eyebrow: 'Voor je begint', titel: 'Hoe zien Tammo en Tessa eruit?',
   uitleg: 'Niets kiezen mag ook. Later wissel je thuis in de kast of in de winkel.',
   uiterlijk: 'Uiterlijk', kleding: 'Kleding', wie: 'Wie pas je aan',
-  willekeurig: 'Willekeurig', standaard: 'Standaard', overslaan: 'Overslaan', terug: 'Terug', klaar: 'Klaar',
-  hulp: ['{ARROWS} kiezen en wijzigen', '{ESC} terug'],
+  willekeurig: 'Willekeurig', standaard: 'Standaard', overslaan: 'Overslaan', klaar: 'Klaar',
+  hulp: ['{ARROWS} kiezen en wijzigen', '{ESC} overslaan'],
 };
 const STIJL_ID = 'km-stijl';
 const CSS = `#online-start.km-overlay{padding:12px}
@@ -54,7 +54,7 @@ function rijHtml(r, eigenHaar) {
   return `<button type="button" class="dk-rij" data-k="${esc(r.id)}" data-rij="${esc(r.id)}"${uit}><span class="dk-rij-naam">${esc(r.label)}</span><span class="dk-rij-waarde">${chev('terug')}${stipHtml(r)}<output>${esc(String(r.tekst))}</output>${chev('volgende')}</span></button>`;
 }
 const knopHtml = (id, tekst, extra = '', attr = '') => `<button type="button" class="os-knop ${extra}" data-k="${id}" data-knop="${id}"${attr}>${esc(tekst)}</button>`;
-function kaartHtml(st, rijen, eigenHaar, { overMenu = false } = {}) {
+function kaartHtml(st, rijen, eigenHaar) {
   const van = (g) => rijen.filter((r) => r.groep === g);
   const kleding = van('kleding');
   const paren = [];
@@ -72,7 +72,7 @@ function kaartHtml(st, rijen, eigenHaar, { overMenu = false } = {}) {
         <div class="km-groep" role="group" aria-label="${MAKER_TEKST.kleding}"><h3>${MAKER_TEKST.kleding}</h3>${paren.join('')}</div>
       </div></div>
     </div>
-    <div class="km-voet">${knopHtml('willekeurig', MAKER_TEKST.willekeurig)}${knopHtml('standaard', MAKER_TEKST.standaard)}${knopHtml('overslaan', overMenu ? MAKER_TEKST.terug : MAKER_TEKST.overslaan)}${knopHtml('klaar', MAKER_TEKST.klaar, 'os-doorgaan dk-klaar')}
+    <div class="km-voet">${knopHtml('willekeurig', MAKER_TEKST.willekeurig)}${knopHtml('standaard', MAKER_TEKST.standaard)}${knopHtml('overslaan', MAKER_TEKST.overslaan)}${knopHtml('klaar', MAKER_TEKST.klaar, 'os-doorgaan dk-klaar')}
       <p class="sk-hulp">${MAKER_TEKST.hulp.map((h) => `<span>${keyTextHtml(esc(h))}</span>`).join('')}</p></div>
   </section>`;
 }
@@ -87,13 +87,13 @@ function figuurSpec(st, M) {
 }
 
 let open = null;
-// Resolvet met { geannuleerd }, { overgeslagen } of { gekozen }; de keuze wacht in karaktermaker.js (zetWachtend) tot het nieuwe spel er is.
-export function openCharacterMaker({ overMenu = false } = {}) {
+// Resolvet met { overgeslagen } of { gekozen }; de keuze wacht in karaktermaker.js (zetWachtend) tot het nieuwe spel er is.
+function openCharacterMaker() {
   if (open) return open.promise;
-  if (typeof document === 'undefined' || !document.body) return Promise.resolve(overMenu ? { geannuleerd: true } : { overgeslagen: true });
+  if (typeof document === 'undefined' || !document.body) return Promise.resolve({ overgeslagen: true });
   let st = openMaker('begin');
   const el = document.createElement('div');
-  el.id = 'online-start'; el.className = overMenu ? 'os-overlay km-overlay dk-over-menu' : 'os-overlay km-overlay';
+  el.id = 'online-start'; el.className = 'os-overlay km-overlay';
   if (!document.getElementById(STIJL_ID)) { const s = document.createElement('style'); s.id = STIJL_ID; s.textContent = CSS; document.head.appendChild(s); }
   document.body.appendChild(el);
   let klaar = () => {};
@@ -116,7 +116,7 @@ export function openCharacterMaker({ overMenu = false } = {}) {
     const scroll = el.querySelector('.km-rechts');
     const top = scroll ? scroll.scrollTop : 0;
     const app = M && (st.ch === 'anita' ? M.people.ANITA_APPEARANCE : M.people.TAMMO_APPEARANCE);
-    el.innerHTML = kaartHtml(st, rijenVoor(st), app ? app.hair : null, { overMenu });
+    el.innerHTML = kaartHtml(st, rijenVoor(st), app ? app.hair : null);
     el.querySelector('.km-rechts').scrollTop = top;
     if (focus != null) zet(focus);
     teken3d();
@@ -132,7 +132,7 @@ export function openCharacterMaker({ overMenu = false } = {}) {
     if (id.startsWith('wie-')) { st = wisselPersonage(st, id.slice(4)); toon(id); }
     else if (id === 'willekeurig') { st = willekeurig(st); toon(id); }
     else if (id === 'standaard') { st = standaard(st); toon(id); }
-    else if (id === 'overslaan') sluit(overMenu ? { geannuleerd: true } : { overgeslagen: true });
+    else if (id === 'overslaan') sluit({ overgeslagen: true });
     else if (id === 'klaar') { zetWachtend(st); sluit({ gekozen: true }); }
   };
   const stap = (id, d) => {
@@ -156,7 +156,7 @@ export function openCharacterMaker({ overMenu = false } = {}) {
     else if (e.key === 'ArrowLeft') opzij(-1);
     else if (e.key === 'ArrowRight') opzij(1);
     else if (e.key === 'Enter' || e.key === ' ') { if (b.dataset.knop) doeKnop(b.dataset.knop); else stap(b.dataset.rij, 1); }
-    else if (e.key === 'Escape' || e.key === 'Backspace') sluit(overMenu ? { geannuleerd: true } : { overgeslagen: true });
+    else if (e.key === 'Escape') sluit({ overgeslagen: true });
     else handled = false;
     if (handled) { e.preventDefault(); e.stopPropagation(); }
   }

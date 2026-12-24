@@ -61,13 +61,9 @@ t('de keuzekaart: vier knoppen, toetsen 1 tot 4, pijlen, Enter en Escape', () =>
   assert.deepEqual(K.kaartToets('ArrowDown', 3, 4), { focus: 0 }); assert.deepEqual(K.kaartToets('ArrowUp', 0, 4), { focus: 3 });
   assert.deepEqual(K.kaartToets('Enter', 1, 4), { kies: 1 }); assert.deepEqual(K.kaartToets('Escape', 1, 4), { annuleer: true });
 });
-t('de kaart hangt aan de optionele aanpassingsroute van het hoofdmenu en Escape behoudt een eerdere keuze', () => {
+t('de kaart hangt aan het nieuwe-spelpad van het hoofdmenu', () => {
   const src = fs.readFileSync(new URL('../game/js/launchchoiceui.js', import.meta.url), 'utf8');
   assert.match(src, /startwoningui\.js/);
-  assert.deepEqual(K.kaartToets('Backspace', 1, 4), { annuleer: true });
-  S.resetStartwoning();
-  S.kiesStartwoningNu('hoek');
-  assert.equal(S.getStartwoning().id, 'hoek');
 });
 
 console.log(`startwoning_test: ${n - fails}/${n} ok`);

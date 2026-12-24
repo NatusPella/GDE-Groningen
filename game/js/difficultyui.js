@@ -140,8 +140,7 @@ export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, ov
   });
   el.addEventListener('mouseover', (e) => { const t = e.target && e.target.closest ? e.target.closest('[data-i]') : null; if (t && document.activeElement !== t) t.focus(); }); // de muis volgt de focus
   open = { promise, el };
-  const startIdx = Math.max(0, levelCards().findIndex((c) => c.id === draft.level));
-  toon('niveau', startIdx); // voorselectie: het gekozen niveau (standaard: Standaard)
+  toon('niveau', 1); // voorselectie: Standaard
   return promise;
 }
 
@@ -166,10 +165,9 @@ let menuKeuze = null;
 export async function askDifficultyInMenu({ plan, open: openCard = openDifficultyCard } = {}) {
   const p = plan || difficultyPlan();
   if (!p.ask) return null; // een testrun of ?moeilijkheid=<niveau>: de boot zet het niveau zonder kaart
-  const keuze = await openCard({ profile: menuKeuze || { level: p.level }, overMenu: true });
-  if (keuze === null) return false;
+  const keuze = await openCard({ profile: { level: p.level }, overMenu: true });
+  if (keuze === null) { menuKeuze = null; return false; }
   menuKeuze = cleanProfile(keuze);
   return menuKeuze;
 }
-export function peekMenuDifficulty() { return menuKeuze; }
 export function takeMenuDifficulty() { const p = menuKeuze; menuKeuze = null; return p; }
