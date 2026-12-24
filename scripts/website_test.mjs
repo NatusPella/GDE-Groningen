@@ -234,8 +234,22 @@ const ids = new Set([...gebouwd.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 const dodeAnkers = [...gebouwd.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => !ids.has(id));
 ok(dodeAnkers.length === 0, 'alle interne ankers (#...) bestaan', dodeAnkers.join(', '));
 
-const zonderAlt = [...gebouwd.matchAll(/<img\b[^>]*>/gi)].filter((m) => !/\balt\s*=\s*"[^"]+"/i.test(m[0]));
-ok(zonderAlt.length === 0, 'elke afbeelding heeft een gevulde alt-tekst', zonderAlt.map((m) => m[0].slice(0, 60)).join('; '));
+const zonderAltAttribuut = [...gebouwd.matchAll(/<img\b[^>]*>/gi)].filter((m) => !/\balt\s*=\s*"[^"]*"/i.test(m[0]));
+ok(zonderAltAttribuut.length === 0, 'elke afbeelding heeft een alt-attribuut', zonderAltAttribuut.map((m) => m[0].slice(0, 60)).join('; '));
+const zonderAlt = [...gebouwd.replace(/<button\b[^>]*class="video-play"[\s\S]*?<\/button>/i, '').matchAll(/<img\b[^>]*>/gi)].filter((m) => !/\balt\s*=\s*"[^"]+"/i.test(m[0]));
+ok(zonderAlt.length === 0, 'elke inhoudelijke afbeelding heeft een gevulde alt-tekst', zonderAlt.map((m) => m[0].slice(0, 60)).join('; '));
+const videoKnop = (gebouwd.match(/<button\b[^>]*class="video-play"[\s\S]*?<\/button>/i) || [])[0] || '';
+ok(videoKnop && !/\baria-label=/i.test(videoKnop), 'de trailerknop overschrijft zijn zichtbare tekst niet met aria-label');
+ok(/\baria-describedby="trailer-note"/i.test(videoKnop) && /<p\s+id="trailer-note"[^>]*>[\s\S]*nocookie/i.test(gebouwd), 'de trailerknop koppelt de YouTube-privacynotitie via aria-describedby');
+ok(/<img\b[^>]*\balt=""/i.test(videoKnop), 'de decoratieve poster in de trailerknop heeft een lege alt');
+const brandLanding = (gebouwd.match(/<a\b[^>]*class="brand"[\s\S]*?<\/a>/i) || [])[0] || '';
+ok(brandLanding && !/\baria-label=/i.test(brandLanding) && !/aria-hidden="true"/.test(brandLanding) && /class="sr-only"/.test(brandLanding), 'het merk-logo op de landingspagina gebruikt zichtbare tekst met sr-only bestemming');
+for (const page of HELP_PAGES) {
+  const bestand = page.slug === 'index' ? 'index.html' : `${page.slug}.html`;
+  const tekst = fs.readFileSync(path.join(HELP_DIR, bestand), 'utf8');
+  const brandHelp = (tekst.match(/<a\b[^>]*class="brand"[\s\S]*?<\/a>/i) || [])[0] || '';
+  ok(brandHelp && !/\baria-label=/i.test(brandHelp) && !/aria-hidden="true"/.test(brandHelp) && /class="sr-only"/.test(brandHelp), `${bestand}: merk-logo gebruikt zichtbare tekst met sr-only bestemming`);
+}
 ok(!/\bautoplay\b/i.test(gebouwd), 'geen autoplay');
 ok(/\bprefers-reduced-motion\b/.test(css), 'style.css respecteert prefers-reduced-motion');
 
