@@ -54,7 +54,7 @@ import { roadPriority, junctionArm } from './junctions.js';
 import { pickTrafficCar, carModel, applyFleetFlags, pickBikeVariant, wijkProfileAt, roadCapacityTarget, roadLengthWithin } from './trafficfleet.js';
 import { newsVanWanted, distToCentre, hourOf } from './streetlifedata.js';
 import { vehicleHooks } from './vehiclehooks.js';
-import { beginVehicleFrame, vehiclesNear } from './vehicleindex.js';
+import { vehicleSweepList } from './vehicleindex.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { MODS } from './cheatmods.js';
 import { vehicleDamageFactor } from './difficulty.js'; // #1169
@@ -1420,15 +1420,12 @@ export function vehicleHitBody(v, x, y, keep, dmg, world) {
   if (dmg > 0) applyImpactDamage(v, dmg, false, world);
 }
 
-const _nearVehicles = []; // reusable scratch array for spatial grid queries
 // Also the single place that flags v.hitThisFrame/hitX/hitY/hitImpactSpeed
 // for the 3D spark effect (reset per call, read by scene3d's render pass),
 // including hits queued by resolveVehicleBuildingCollision earlier this frame.
 export function resolveVehicleVehicleCollisions(vehicles, world = null) {
-  if (world) { const before = world.vehicles ? world.vehicles.length : 0; vehicleHooks.tickParkedCars(world); if (world.vehicles && world.vehicles.length !== before) beginVehicleFrame(world); }
-  let maxHalfLen = 0;
+  if (world) vehicleHooks.tickParkedCars(world);
   for (const v of vehicles) {
-    if (v.halfLen > maxHalfLen) maxHalfLen = v.halfLen;
     v.hitThisFrame = false;
     const p = v.pendingImpact;
     if (!p) continue;
@@ -1436,15 +1433,16 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
     reportImpact(world, p.x, p.y, p.speed, v.driver === 'player', null, v);
     if (p.speed > HARD_HIT_CLOSING_SPEED) { v.hitThisFrame = true; v.hitX = p.x; v.hitY = p.y; v.hitImpactSpeed = p.speed; }
   }
-  const useGrid = !!(world && vehicles === world.vehicles);
-  for (let i = 0; i < vehicles.length; i++) {
-    const a = vehicles[i];
+  const useSweep = vehicles.length > 24;
+  const list = useSweep ? vehicleSweepList(vehicles) : vehicles;
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
     if (a.sinking) continue;
     let capA = null; // #985: pas bij de eerste buur binnen bereik (cos/sin en een object per voertuig per frame scheelt)
-    const near = useGrid ? vehiclesNear(world, a.x, a.y, a.halfLen + maxHalfLen + 4.2, _nearVehicles) : vehicles;
-    for (let j = useGrid ? 0 : i + 1; j < near.length; j++) {
-      const b = near[j];
-      if (useGrid && b._vi <= i) continue;
+    let limit = useSweep ? a.x + a.halfLen + 1.0 : Infinity;
+    for (let j = i + 1; j < list.length; j++) {
+      const b = list[j];
+      if (useSweep && b._minX > limit) break;
       // de goedkoopste afwijzing eerst (geen bijwerkingen in de toetsen hieronder): de meeste paren liggen ver uit elkaar
       const reach = a.halfLen + b.halfLen + 0.2;
       const cdx = b.x - a.x, cdy = b.y - a.y;
@@ -1477,6 +1475,7 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
       const shareA = mB / (mA + mB);
       a.x -= nx * corr * shareA; a.y -= ny * corr * shareA;
       b.x += nx * corr * (1 - shareA); b.y += ny * corr * (1 - shareA);
+      if (useSweep) limit = Math.max(limit, a.x + a.halfLen + 1.0);
 
       const hx = (p1x + p2x) / 2, hy = (p1y + p2y) / 2;
       const slide = tangentialSpeed(a, b, nx, ny);
@@ -1497,21 +1496,22 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
       }
     }
   }
-  for (const a of vehicles) if (a.model.trailer && !a.sinking) resolveTrailerContacts(a, vehicles, world, maxHalfLen);
+  for (const a of list) if (a.model.trailer && !a.sinking) resolveTrailerContacts(a, list, world, useSweep);
   if (world) resolvePropCollisions(vehicles, world);
 }
 
 // The gelede bus's rear unit against the other vehicles: as heavy as a wall
 // to them (it is dragged by its front unit, not pushed about itself).
-function resolveTrailerContacts(a, vehicles, world, maxHalfLen = 0) {
+function resolveTrailerContacts(a, vehicles, world, useSweep = false) {
   const t = busTrailerPose(a);
   const cap = t.cap;
   const mx = (cap.ax + cap.bx) / 2, my = (cap.ay + cap.by) / 2, reach0 = Math.hypot(cap.bx - cap.ax, cap.by - cap.ay) / 2 + cap.r;
   // the trailer rides along with its bus: the closing speed is the speed relative to the bus, not
   // to a wall that stands still (a tap on the tail of a moving bus was a head-on crash at road speed)
   const [tvx, tvy] = velocityOf(a);
-  const near = world && vehicles === world.vehicles ? vehiclesNear(world, mx, my, reach0 + maxHalfLen + 4.2, _nearVehicles) : vehicles;
-  for (const b of near) {
+  const limit = mx + reach0 + 1.5;
+  for (const b of vehicles) {
+    if (useSweep && b._minX > limit) break;
     if (b === a || b.sinking || b.isBoat || (b.isHeli && !b.onGround) || Math.abs((a.z || 0) - (b.z || 0)) > 2.5) continue;
     const reach = reach0 + b.halfLen + 0.2;
     if ((b.x - mx) * (b.x - mx) + (b.y - my) * (b.y - my) > reach * reach) continue;

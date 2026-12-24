@@ -2,7 +2,7 @@
 // veel minder checks. node scripts/vehicleindex_test.mjs  (puur)
 import './node3d.mjs';
 import fs from 'node:fs';
-import { beginVehicleFrame, vehiclesNear, vehicleIndexStats } from '../game/js/vehicleindex.js';
+import { beginVehicleFrame, vehiclesNear, vehicleSweepList, vehicleIndexStats } from '../game/js/vehicleindex.js';
 import { vehicleHooks } from '../game/js/vehiclehooks.js';
 const { Vehicle, resolveVehicleVehicleCollisions, vehicleContacts } = await import('../game/js/vehicle.js');
 const { knockOffRiders } = await import('../game/js/pedestrians.js');
@@ -65,17 +65,18 @@ for (const [file, loop] of [['game/js/vehicle/traffic.js', /vehiclesNear\(world,
   ok(/beginVehicleFrame\(world\)/.test(ug), 'main.js updateGameplay ververst de index ook bij extra reps-stappen');
 }
 
-// Collision, trailer contact, and rider knock-off parity: grid queries vs full scans
+// Collision, trailer contact, and rider knock-off parity: sweep-and-prune & hybrid grid vs full scans
 {
   const vehicleSrc = fs.readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8');
   const pedSrc = fs.readFileSync(new URL('../game/js/pedestrians.js', import.meta.url), 'utf8');
-  ok(/vehicleindex\.js/.test(vehicleSrc) && /vehiclesNear\(world, a\.x, a\.y, a\.halfLen \+ maxHalfLen \+ 4\.2/.test(vehicleSrc), 'vehicle.js gebruikt vehiclesNear voor voertuigbotsingen');
-  ok(/vehiclesNear\(world, mx, my, reach0 \+ maxHalfLen \+ 4\.2/.test(vehicleSrc), 'vehicle.js gebruikt vehiclesNear voor aanhangercontacten');
-  ok(/vehiclesNear\(world, b\.x, b\.y, FAR_REACH \+ 2, _nearVeh\)/.test(pedSrc), 'pedestrians.js knockOffRiders gebruikt vehiclesNear');
+  ok(/vehicleindex\.js/.test(vehicleSrc) && /vehicleSweepList\(vehicles\)/.test(vehicleSrc), 'vehicle.js gebruikt vehicleSweepList voor voertuigbotsingen');
+  ok(/useSweep && b\._minX > limit/.test(vehicleSrc), 'vehicle.js stopt vroeg op de gesorteerde x-grens bij botsingen en aanhangers');
+  ok(/world\.vehicles\.length > 48 \? vehiclesNear\(world, b\.x, b\.y, FAR_REACH \+ 2, _nearVeh\) : world\.vehicles/.test(pedSrc), 'pedestrians.js knockOffRiders gebruikt vehiclesNear bij grotere aantallen');
 
   const carModel = { name: 'hatch', len: 4.3, wid: 1.8, maxSpeed: 50, accel: 10, brake: 24, turnRate: 2.6 };
   const busModel = { name: 'bus', len: 11.2, wid: 2.55, trailer: 6.8, maxSpeed: 20, accel: 4.5, brake: 12, turnRate: 1.1 };
   const bargeModel = { name: 'barge', len: 20, wid: 4.5, maxSpeed: 10, accel: 2, brake: 4, turnRate: 0.6 };
+  const shipModel = { name: 'ship60', len: 60, wid: 8, maxSpeed: 8, accel: 1, brake: 2, turnRate: 0.3 };
   const bikeModel = { name: 'bike', len: 1.8, wid: 0.6, maxSpeed: 14, accel: 6, brake: 12, turnRate: 3.5, rider: '#e0473c' };
 
   function makeWorld(list) {
@@ -87,8 +88,8 @@ for (const [file, loop] of [['game/js/vehicle/traffic.js', /vehiclesNear\(world,
     };
   }
 
-  function makeCollisionScene() {
-    // Mix of standard cars, large articulated bus, large barges, and distant filler vehicles
+  function makeCollisionScene(fillerCount = 40) {
+    // Mix of standard cars, large articulated bus, large barges, a 60 m ship, and distant filler vehicles
     const list = [
       Object.assign(new Vehicle(14.5, 16.0, 0, carModel), { id: 1, speed: 12 }),
       Object.assign(new Vehicle(18.0, 16.0, Math.PI, carModel), { id: 2, speed: 12 }),
@@ -98,9 +99,12 @@ for (const [file, loop] of [['game/js/vehicle/traffic.js', /vehiclesNear\(world,
       // Large barges colliding across a cell boundary
       Object.assign(new Vehicle(96.0, 32.0, 0, bargeModel), { id: 5, isBoat: true, speed: 5 }),
       Object.assign(new Vehicle(114.5, 32.0, Math.PI, bargeModel), { id: 6, isBoat: true, speed: 5 }),
+      // 60 m ship colliding with a smaller boat at its bow
+      Object.assign(new Vehicle(260.0, 80.0, 0, shipModel), { id: 7, isBoat: true, speed: 4 }),
+      Object.assign(new Vehicle(298.5, 80.0, Math.PI, bargeModel), { id: 8, isBoat: true, speed: 4 }),
     ];
-    for (let k = 0; k < 40; k++) {
-      list.push(Object.assign(new Vehicle(200 + (k * 37) % 600, 200 + (k * 53) % 600, 0, carModel), { id: 100 + k, speed: 0 }));
+    for (let k = 0; k < fillerCount; k++) {
+      list.push(Object.assign(new Vehicle(400 + (k * 37) % 600, 200 + (k * 53) % 600, 0, carModel), { id: 100 + k, speed: 0 }));
     }
     return list;
   }
@@ -119,48 +123,73 @@ for (const [file, loop] of [['game/js/vehicle/traffic.js', /vehiclesNear\(world,
     }));
   }
 
-  // 1. Vehicle-vehicle & trailer parity including 3.2 m cross-cell motion after beginVehicleFrame
-  const gridList = makeCollisionScene();
-  const scanList = makeCollisionScene();
-  const gridWorld = makeWorld(gridList);
-  const scanWorld = makeWorld([]); // scanList !== scanWorld.vehicles forces direct full-scan fallback
+  // 1. Vehicle-vehicle & trailer parity (sweep-and-prune > 24 vehicles vs direct <= 24 vehicles)
+  const sweepList = makeCollisionScene(40); // 48 vehicles (> 24 -> sweep-and-prune)
+  const directList = makeCollisionScene(0); // 8 vehicles (<= 24 -> direct O(N^2) loop)
+  const sweepWorld = makeWorld(sweepList);
+  const directWorld = makeWorld(directList);
 
-  // Index built before vehicles move across the 16 m cell boundary
-  beginVehicleFrame(gridWorld);
-  vehiclesNear(gridWorld, 0, 0, 1, []); // force build at pre-motion positions
-  for (const list of [gridList, scanList]) {
-    // Move fast cars across cell boundary (x = 16) by 3.0 m into overlap
+  // Prime the coherent sweep cache, then move vehicles across cell boundaries before resolving
+  vehicleSweepList(sweepList);
+  for (const list of [sweepList, directList]) {
     list[0].x += 1.6;
     list[1].x -= 1.6;
-    // Move bus and trailing car across cell boundary (x = 48)
     list[2].x += 1.5;
     list[3].x += 1.5;
-    // Move barges closer across cell boundary
     list[4].x += 1.2;
     list[5].x -= 1.2;
   }
 
-  function readContacts(head0) {
+  function readContactKeys(head0) {
     const out = [];
     for (let h = head0; h < vehicleContacts.head; h++) {
       const c = vehicleContacts.list[h % vehicleContacts.cap];
-      out.push([c.a && c.a.id, c.b && c.b.id, +c.impact.toFixed(4)]);
+      const aId = c.a ? c.a.id : -1, bId = c.b ? c.b.id : -1;
+      out.push(`${Math.min(aId, bId)}-${Math.max(aId, bId)}:${c.impact.toFixed(4)}`);
     }
-    return out;
+    return out.sort();
   }
 
   let head0 = vehicleContacts.head;
-  resolveVehicleVehicleCollisions(gridList, gridWorld);
-  const gridContacts = readContacts(head0);
+  resolveVehicleVehicleCollisions(sweepList, sweepWorld);
+  const sweepContacts = readContactKeys(head0);
 
   head0 = vehicleContacts.head;
-  resolveVehicleVehicleCollisions(scanList, scanWorld);
-  const scanContacts = readContacts(head0);
+  resolveVehicleVehicleCollisions(directList, directWorld);
+  const directContacts = readContactKeys(head0);
 
-  ok(JSON.stringify(snapshot(gridList)) === JSON.stringify(snapshot(scanList)), 'grid-botsingen geven exact dezelfde uitkomst als volledige scan (incl. grote voertuigen, aanhanger en celgrens)');
-  ok(JSON.stringify(gridContacts) === JSON.stringify(scanContacts) && gridContacts.length >= 3, 'grid-botsingen geven exact dezelfde contactparen en volgorde', `${gridContacts.length} vs ${scanContacts.length}`);
+  ok(JSON.stringify(snapshot(sweepList.slice(0, 8))) === JSON.stringify(snapshot(directList)), 'sweep-botsingen geven exact dezelfde uitkomst als directe scan (incl. 60 m schip, binnenvaart, aanhanger)');
+  ok(JSON.stringify(sweepContacts) === JSON.stringify(directContacts) && sweepContacts.length >= 4, 'sweep-botsingen geven exact dezelfde contactparen', `${sweepContacts.length} vs ${directContacts.length}`);
 
-  // 2. Null world fallback (standalone callers without world)
+  // 2. Same-frame vehicle removal & swap never causes self-collision or stale-vehicle collision (#1832)
+  {
+    const remList = [];
+    for (let k = 0; k < 32; k++) {
+      remList.push(Object.assign(new Vehicle(k * 20, 10, 0, carModel), { id: 200 + k, speed: 8 }));
+    }
+    const remWorld = makeWorld(remList);
+    beginVehicleFrame(remWorld);
+    vehiclesNear(remWorld, 0, 0, 50, []); // build spatial grid
+    resolveVehicleVehicleCollisions(remList, remWorld); // prime coherent sweep list
+
+    // Remove the first vehicle within the same frame (without calling beginVehicleFrame)
+    const removed = remList.shift();
+    const beforeSnap = JSON.stringify(snapshot(remList));
+    head0 = vehicleContacts.head;
+    resolveVehicleVehicleCollisions(remList, remWorld);
+    const remContacts = readContactKeys(head0);
+    ok(remContacts.length === 0 && JSON.stringify(snapshot(remList)) === beforeSnap, 'verwijderen van een voertuig binnen hetzelfde beeld veroorzaakt geen zelfbotsing (#1832)', `${remContacts.length} contacten`);
+    ok(!vehiclesNear(remWorld, removed.x, removed.y, 10, []).includes(removed), 'vehiclesNear geeft een binnen hetzelfde beeld verwijderd voertuig niet terug');
+
+    // Swap a vehicle in-place (same array length!) and ensure sweep list detects the replacement
+    const replacement = Object.assign(new Vehicle(remList[0].x + 2.0, 10, Math.PI, carModel), { id: 299, speed: 12 });
+    const oldX0 = remList[0].x;
+    remList[remList.length - 1] = replacement;
+    resolveVehicleVehicleCollisions(remList, remWorld);
+    ok(remList[0].x < oldX0 && replacement.x > oldX0 + 2.0, 'vervangen van een voertuig bij gelijke lengte ververst de sweep-lijst direct');
+  }
+
+  // 3. Null world fallback (standalone callers without world)
   const nullList = [
     Object.assign(new Vehicle(10, 10, 0, carModel), { id: 11, speed: 12 }),
     Object.assign(new Vehicle(13.5, 10, Math.PI, carModel), { id: 12, speed: 12 }),
@@ -170,33 +199,38 @@ for (const [file, loop] of [['game/js/vehicle/traffic.js', /vehiclesNear\(world,
   resolveVehicleVehicleCollisions(nullList, null);
   ok(nullList[0].x < 10 && nullList[1].x > 13.5 && nullList[3].speed < 2, 'null-world fallback lost voertuig- en aanhangerbotsingen op');
 
-  // 3. Parked car spawn during tickParkedCars refreshes spatial grid when length changes
+  // 4. Parked car spawn during tickParkedCars is immediately reflected in collisions
   const origTickParked = vehicleHooks.tickParkedCars;
   try {
     const mover = Object.assign(new Vehicle(30, 30, 0, carModel), { id: 21, speed: 12 });
     const parked = Object.assign(new Vehicle(33.2, 30, 0, carModel), { id: 22, speed: 0, parked: true });
-    const pWorld = makeWorld([mover]);
-    beginVehicleFrame(pWorld);
-    vehiclesNear(pWorld, 30, 30, 1, []); // build before parked car is added
+    const pList = [mover];
+    for (let k = 0; k < 28; k++) pList.push(Object.assign(new Vehicle(200 + k * 20, 200, 0, carModel), { id: 300 + k, speed: 0 }));
+    const pWorld = makeWorld(pList);
+    vehicleSweepList(pList); // prime sweep cache before parked car spawns
     vehicleHooks.tickParkedCars = (w) => { w.vehicles.push(parked); };
     resolveVehicleVehicleCollisions(pWorld.vehicles, pWorld);
-    ok(mover.x < 30 && parked.x > 33.2, 'nieuw gespawnde geparkeerde auto ververst de ruimtelijke index');
+    ok(mover.x < 30 && parked.x > 33.2, 'nieuw gespawnde geparkeerde auto wordt direct meegenomen in botsingen');
   } finally {
     vehicleHooks.tickParkedCars = origTickParked;
   }
 
-  // 4. Rider knock-off parity (knockOffRiders) across large bus and cross-cell motion
-  function makeRiderScene() {
+  // 5. Rider knock-off parity (knockOffRiders) above the grid threshold (> 48 vehicles), across large bus and cross-cell motion
+  function makeRiderScene(fillerCount = 50) {
     const bike1 = Object.assign(new Vehicle(14.8, 16.0, 0, bikeModel), { id: 31, isBike: true, speed: 0, road: {}, riderOff: false, _riderAway: false });
     const car1 = Object.assign(new Vehicle(20.2, 16.0, Math.PI, carModel), { id: 32, speed: 12 });
     const bike2 = Object.assign(new Vehicle(60.0, 16.0, 0, bikeModel), { id: 33, isScooter: true, speed: 0, road: {}, riderOff: false, _riderAway: false });
     const bus1 = Object.assign(new Vehicle(67.2, 16.0, Math.PI, busModel), { id: 34, isBus: true, speed: 10 });
     const bikeFar = Object.assign(new Vehicle(200.0, 200.0, 0, bikeModel), { id: 35, isBike: true, speed: 4, road: {}, riderOff: false, _riderAway: false });
-    return [bike1, car1, bike2, bus1, bikeFar];
+    const list = [bike1, car1, bike2, bus1, bikeFar];
+    for (let k = 0; k < fillerCount; k++) {
+      list.push(Object.assign(new Vehicle(400 + (k * 29) % 500, 400 + (k * 41) % 500, 0, carModel), { id: 400 + k, speed: 0 }));
+    }
+    return list;
   }
 
-  const rGridList = makeRiderScene();
-  const rRefList = makeRiderScene();
+  const rGridList = makeRiderScene(50); // 55 vehicles (> 48 -> vehiclesNear)
+  const rRefList = makeRiderScene(0);   // 5 vehicles (<= 48 -> direct scan)
   const rGridWorld = makeWorld(rGridList);
   const rRefWorld = makeWorld(rRefList);
 
@@ -211,7 +245,6 @@ for (const [file, loop] of [['game/js/vehicle/traffic.js', /vehiclesNear\(world,
   }
 
   knockOffRiders(rGridWorld);
-  rRefWorld._vehStamp = 0; // force exact post-motion rebuild for reference comparison
   knockOffRiders(rRefWorld);
 
   const riderState = (list, w) => ({
