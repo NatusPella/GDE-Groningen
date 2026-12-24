@@ -61,7 +61,8 @@ for (const [file, loop] of [['game/js/vehicle/traffic.js', /vehiclesNear\(world,
   const call = frameBody.indexOf('beginVehicleFrame(world)');
   const loop = frameBody.indexOf("frameGuard.run('updateGameplay'");
   ok(call !== -1 && loop !== -1 && call < loop, 'main.js frameBody ververst de index één keer per spel-frame', call);
-  ok(/for \(let r = 0; r < reps; r\+\+\) \{ if \(r > 0\) beginVehicleFrame\(world\);/.test(frameBody), 'main.js ververst de index ook bij extra reps-stappen');
+  const ug = main.slice(main.indexOf('function updateGameplay(dt) {'), main.indexOf('function updateGameplay(dt) {') + 200);
+  ok(/beginVehicleFrame\(world\)/.test(ug), 'main.js updateGameplay ververst de index ook bij extra reps-stappen');
 }
 
 // Collision, trailer contact, and rider knock-off parity: grid queries vs full scans

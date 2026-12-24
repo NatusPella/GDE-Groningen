@@ -1421,16 +1421,11 @@ export function vehicleHitBody(v, x, y, keep, dmg, world) {
 }
 
 const _nearVehicles = []; // reusable scratch array for spatial grid queries
-
 // Also the single place that flags v.hitThisFrame/hitX/hitY/hitImpactSpeed
 // for the 3D spark effect (reset per call, read by scene3d's render pass),
 // including hits queued by resolveVehicleBuildingCollision earlier this frame.
 export function resolveVehicleVehicleCollisions(vehicles, world = null) {
-  if (world) {
-    const before = world.vehicles ? world.vehicles.length : 0;
-    vehicleHooks.tickParkedCars(world);
-    if (world.vehicles && world.vehicles.length !== before) beginVehicleFrame(world);
-  }
+  if (world) { const before = world.vehicles ? world.vehicles.length : 0; vehicleHooks.tickParkedCars(world); if (world.vehicles && world.vehicles.length !== before) beginVehicleFrame(world); }
   let maxHalfLen = 0;
   for (const v of vehicles) {
     if (v.halfLen > maxHalfLen) maxHalfLen = v.halfLen;
@@ -1439,19 +1434,15 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
     if (!p) continue;
     v.pendingImpact = null;
     reportImpact(world, p.x, p.y, p.speed, v.driver === 'player', null, v);
-    if (p.speed > HARD_HIT_CLOSING_SPEED) {
-      v.hitThisFrame = true; v.hitX = p.x; v.hitY = p.y; v.hitImpactSpeed = p.speed;
-    }
+    if (p.speed > HARD_HIT_CLOSING_SPEED) { v.hitThisFrame = true; v.hitX = p.x; v.hitY = p.y; v.hitImpactSpeed = p.speed; }
   }
-
   const useGrid = !!(world && vehicles === world.vehicles);
   for (let i = 0; i < vehicles.length; i++) {
     const a = vehicles[i];
     if (a.sinking) continue;
     let capA = null; // #985: pas bij de eerste buur binnen bereik (cos/sin en een object per voertuig per frame scheelt)
     const near = useGrid ? vehiclesNear(world, a.x, a.y, a.halfLen + maxHalfLen + 4.2, _nearVehicles) : vehicles;
-    const start = useGrid ? 0 : i + 1;
-    for (let j = start; j < near.length; j++) {
+    for (let j = useGrid ? 0 : i + 1; j < near.length; j++) {
       const b = near[j];
       if (useGrid && b._vi <= i) continue;
       // de goedkoopste afwijzing eerst (geen bijwerkingen in de toetsen hieronder): de meeste paren liggen ver uit elkaar
@@ -1479,14 +1470,8 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
       const minDist = capA.r + capB.r;
       if (dist >= minDist) continue;
       let nx, ny;
-      if (dist < 1e-4) {
-        dist = 1e-4;
-        const ccLen = Math.hypot(cdx, cdy);
-        if (ccLen > 1e-4) { nx = cdx / ccLen; ny = cdy / ccLen; }
-        else { nx = 1; ny = 0; }
-      } else {
-        nx = (p2x - p1x) / dist; ny = (p2y - p1y) / dist;
-      }
+      if (dist < 1e-4) { dist = 1e-4; const ccLen = Math.hypot(cdx, cdy); if (ccLen > 1e-4) { nx = cdx / ccLen; ny = cdy / ccLen; } else { nx = 1; ny = 0; } }
+      else { nx = (p2x - p1x) / dist; ny = (p2y - p1y) / dist; }
       const mA = vehicleMass(a) * (a.wrecked ? 3 : 1), mB = vehicleMass(b) * (b.wrecked ? 3 : 1);
       const corr = Math.max(0, minDist - dist - 0.01);
       const shareA = mB / (mA + mB);
@@ -1525,9 +1510,7 @@ function resolveTrailerContacts(a, vehicles, world, maxHalfLen = 0) {
   // the trailer rides along with its bus: the closing speed is the speed relative to the bus, not
   // to a wall that stands still (a tap on the tail of a moving bus was a head-on crash at road speed)
   const [tvx, tvy] = velocityOf(a);
-  const near = world && vehicles === world.vehicles
-    ? vehiclesNear(world, mx, my, reach0 + maxHalfLen + 4.2, _nearVehicles)
-    : vehicles;
+  const near = world && vehicles === world.vehicles ? vehiclesNear(world, mx, my, reach0 + maxHalfLen + 4.2, _nearVehicles) : vehicles;
   for (const b of near) {
     if (b === a || b.sinking || b.isBoat || (b.isHeli && !b.onGround) || Math.abs((a.z || 0) - (b.z || 0)) > 2.5) continue;
     const reach = reach0 + b.halfLen + 0.2;
