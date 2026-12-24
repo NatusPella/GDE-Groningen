@@ -29,8 +29,9 @@ const html = leesHtml();
   ok(/\.gm \{[^}]*user-select: none/.test(menuCss), '#889: menu.css doet hetzelfde voor elk menublad');
   ok(/\.gm :is\(input, textarea, select, \[contenteditable="true"\]\) \{[^}]*user-select: text/.test(menuCss), '#889: ook daar blijft het invoerveld selecteerbaar');
   ok(/\.pm-samen \.coop-code[^}]*user-select: all/.test(css), '#889: de code die je moet overschrijven blijft selecteerbaar');
-  // het kopiëren van het foutrapport gaat via een tekstvak: dat moet selecteerbaar blijven
-  ok(/document\.execCommand\('copy'\)/.test(pm), '#889: kopiëren via een tijdelijk tekstvak bestaat nog');
+  // het kopiëren van het foutrapport gaat via writeClipboardText (met tekstvak-terugval in clipwrite.js): dat moet selecteerbaar blijven
+  const cw = lees('clipwrite.js');
+  ok(/writeClipboardText\(errorReport\(\)\)/.test(pm) && /doc\.execCommand\('copy'\)/.test(cw), '#889: kopiëren via een tijdelijk tekstvak bestaat nog');
 }
 
 // --- #890: de camerastand is één voorkeur van de speler -----------------------------------
