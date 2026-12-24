@@ -790,7 +790,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
 | gevelextras.js | 74 | Gevel- en dakdetails per bouwjaar en soort (#1353, de BAG-velden van #1504): de dakgoot met regenpijp en de erker. |
 | gewasmarkt.js | 74 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
-| gfxprofile.js | 806 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
+| gfxprofile.js | 949 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glider.js | 94 | Het zweefvliegtuig (#1693, #1635): een toestel zonder motor dat op de bestaande vliegtuigcode (arcadeplane.js stepPlane) draait, met een eigen toestelspec, e... |
@@ -1240,7 +1240,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machineshare.js | 98 | Machines delen en overdragen (Farming: maatschap en samen werken aan één veld). |
 | machinist.js | 314 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 541 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 2062 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 2063 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 1028 | - |
@@ -1250,14 +1250,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapglyphs.js | 254 | Bold map glyphs (node-safe, no DOM) for the places whose own little drawing did not read on the map. |
 | mapgoal.js | 46 | Waar een kaartklik echt heen gaat (taxi, snelreizen, routepunt): één plek voor de vertaling van "wat de speler aanklikte" naar een bestemming en een afzetpunt. |
 | mapiconhit.js | 101 | Hit-test en magneet voor kaarticonen (kaart en minikaart): welk icoon is "onder" de muis, de vinger of het kruis van de controller, en waar ligt het icoonmid... |
-| mapicons.js | 237 | How map icons are sized and thinned: shared by the full map and the minimap (node-safe, no DOM). |
+| mapicons.js | 280 | How map icons are sized and thinned: shared by the full map and the minimap (node-safe, no DOM). |
 | mapillarysigns.js | 174 | Echte posities van verkeersborden en straatmeubilair uit straatbeeld (Mapillary-bijdragers, CC BY-SA 4.0), docs/ECHTE-DATA-STRAATBEELD.md. |
 | mapmarkers.js | 65 | Welk Phosphor-icoon bij welke marker hoort (22-11, #1009; ADR 0041, DS3): één tabel voor de kaart, de minikaart en de legenda. |
 | mapopenview.js | 45 | Where the map opens (UI-scorekaart 0.70 punt 4, S7 #1479): with the player AND the goal in view, outside the bands the map UI covers (the header with the sea... |
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
 | mapstyle.js | 262 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
 | maptiers.js | 110 | De vijf vaste zoomniveaus van de kaart (playtest 19-12, docs/KAART-ONTWERP.md): provincie, regio, stad, wijk, straat. |
-| mapview.js | 4158 | - |
+| mapview.js | 4634 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 96 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
@@ -1565,7 +1565,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
 | pedcat.js | 22 | De leeftijdscategorie van een voetganger (#1460, leeftijd.js): student, volwassen of bejaard. |
 | pedconst.js | 4 | Leaf: constants about pedestrians that other systems (combat, railway, scene3d) read, kept out of pedestrians.js so they do not import it (#108). |
-| pedestrians.js | 1922 | - |
+| pedestrians.js | 1923 | - |
 | pedfade.js | 22 | Fade steps of the pedestrian meshes (#1331). |
 | pedgeom.js | 56 | Leaf: small geometry/pose helpers about pedestrians that many systems use (isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent). |
 | pedgreet.js | 65 | Passanten groeten de speler te voet (22-11, beleving): wie rustig langs loopt krijgt af en toe een zwaai of een "Moi!". |
@@ -2133,7 +2133,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | startkaart.js | 326 | Eén standaard startkaart voor alle activiteiten (#678): doel, medaille-eisen, beloning, samen-status en je record. |
 | startlock.js | 15 | Het gezamenlijke aftellen van een wedstrijd houdt alleen de wagens van de deelnemers stil (audit-samenspelen K4). |
 | startschermen.js | 46 | De keuzeschermen bij de start, als data (#1595 punt 12, #1615): hoogstens twee in plaats van vier. |
-| startscreen.js | 1120 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
+| startscreen.js | 1071 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
 | startwoning.js | 93 | De startwoning (#1409): in het begin kiest de speler welk appartement Tammo en Tessa huren. |
 | statemachine.js | 140 | A small table-driven state machine (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
 | staticbatch3d.js | 578 | Static batching for city buildings and roads: the meshes of every building (road) in a 48 m cell are merged into one mesh per material, which turns a few hun... |
@@ -2410,7 +2410,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_truck.js | 253 | De bakwagen (24-11, voertuigen-weg), opnieuw gebouwd in de vormtaal van het Quaternius-autopakket: een afgeronde kantelcabine met een raked voorraam, echte w... |
 | vehicle_van.js | 270 | De bestelbus, de ambulance en (onder de opbouw) de foodtruck, opnieuw gebouwd in de vormtaal van het Quaternius-autopakket (24-11, voertuigen-weg): een afger... |
 | vehicle_wagon.js | 34 | De stationwagen (24-11, voertuigen-weg): de Quaternius-romp van de SUV (CC0, qcars.js), op wagenhoogte geschaald (hybridKey 'wagon' in models3d_vehicles.js),... |
-| vehicle.js | 2519 | - |
+| vehicle.js | 2518 | - |
 | vehicle/boatspots.js | 345 | Waar mag een boot staan of varen? (#boot-spawn 21-11) Eén centrale regel voor ALLE bootspawns: een boot hoort aan een kade, steiger of haven, of op echt beva... |
 | vehicle/boatwater.js | 496 | De boten: spawnen op het water, varen (wandel, vaarnet, voorrang) en aanleggen (#497). |
 | vehicle/buspop.js | 194 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |
@@ -2438,7 +2438,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehiclehit.js | 104 | A vehicle hits a pedestrian: how hard the body is thrown, how long it lies there and what is shown. |
 | vehiclehooks.js | 11 | Haken die vehicle.js aanroept maar die in modules wonen die zelf vehicle.js nodig hebben (railway.js, parkedcars.js): zo blijft vehicle.js een bladmodule voo... |
 | vehicleimpact.js | 49 | Botsmeldingen en het contactlogboek van voertuigen: leaf-module, zodat breakables.js geen cyclus met vehicle.js vormt (#108). |
-| vehicleindex.js | 75 | #653: één ruimtelijke index voor de acteurs (voertuigen), zodat de verkeers-AI, de voetgangers en de dieren niet elke frame de hele world.vehicles-lijst lang... |
+| vehicleindex.js | 119 | #653: één ruimtelijke index voor de acteurs (voertuigen), zodat de verkeers-AI, de voetgangers en de dieren niet elke frame de hele world.vehicles-lijst lang... |
 | vehiclelod3d.js | 236 | LOD's voor voertuigmodellen (eis eigenaar 23-11), aangesloten op het centrale LOD-systeem (docs/LOD-SYSTEEM-23-11.md): de opgave is die van de soort 'vehicle... |
 | vehiclelook.js | 442 | De uiterlijk-tuning van een voertuig (epic Autotuning, #1155): lak-afwerking, strepen, stickers, velgen, spoiler, kit, dakdrager, verlichting, underglow, rui... |
 | vehiclelook3d.js | 694 | Het beeld van de uiterlijk-tuning (epic Autotuning, #1155): vehiclelook.js zegt wat er op zit, dit bouwt het op een gebouwd voertuigmodel (models3d_vehicles.... |
