@@ -31,13 +31,13 @@ import { gateWhy } from './playergate.js';
 import { devWarn } from './devwarn.js';
 import { heliRingInteract, heliRingTik, zetHeliRingSolo } from './heliringwedstrijd.js';
 import { dsWereld } from './worldpalette.js';
-const downKey = () => keyWord(getSettings().keyBinds, 'control');
+const downKey = () => keyWord(getSettings().keyBinds, 'control', 'aircraft');
 // De hulp onder de heli-HUD met glyphs (#151, ui-taal.md:77: nooit een toets als tekst). Een
 // keycap met data-gk laat glyphs.js de knop van de controller zien zodra die in de hand ligt;
 // de tokens zijn de namen die controls.js kent, de situatie blijft heli (PAD_MAPS).
 const TOKEN = { ' ': 'SPATIE', control: 'CTRL', shift: 'SHIFT', backspace: 'BACKSPACE' };
 const key = (k) => {
-  const label = k === 'backspace' ? '⌫' : keyName(physicalKey(getSettings().keyBinds, k));
+  const label = k === 'backspace' ? '⌫' : keyName(physicalKey(getSettings().keyBinds, k, 'aircraft'));
   return `<span class="hud-key" data-gk="${TOKEN[k] || k.toUpperCase()}">${label}</span>`;
 };
 const helpHtml = () => `${key('w')}${key('s')}${key('a')}${key('d')} vliegen · ${key('shift')} sneller · ${key(' ')} omhoog · ${key('control')} omlaag · ${key('backspace')} stoppen`;

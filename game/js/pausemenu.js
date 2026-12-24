@@ -78,7 +78,7 @@ import { glyphHtml, resetHintUses } from './prompts.js';
 import { sfxLinks } from './latehooks.js'; // #1651
 import { MUIS_ACTIES, muisBron, bronNaam, bindMuis, knopBron, toetsBron, normalizeMuisBinds, alleenToetsenbord } from './muisbinds.js'; // #1656
 import { ONE_HAND_PRESETS, ONE_HAND_ORDER, applyOneHandPreset } from './onehandpresets.js';
-import { KEY_ACTIONS, KEY_GROUPS, PAD_REMAPPABLE, PAD_SLOT_NAMES, bindKey, bindButton, physicalKey, defaultKey, physicalButton, isBindableKey, keyName, slotUses, slotUseParts } from './controls.js';
+import { KEY_ACTIONS, KEY_GROUPS, PAD_REMAPPABLE, PAD_SLOT_NAMES, BIND_CONTEXTS, BIND_CONTEXT_TABS, contextKeyActions, migrateKeyBinds, migratePadBinds, normalizeKeyBinds, normalizePadBinds, bindKey, bindButton, physicalKey, defaultKey, physicalButton, isBindableKey, keyName, slotUses, slotUseParts, slotUseInContext } from './controls.js';
 import { capturePadButton, isPadActive, onPadChange } from './gamepad.js';
 import { mapControlList, stepMapControls, toggleMapControls } from './padmapnav.js';
 import { padGlyphInner } from './glyphs.js';
@@ -655,8 +655,11 @@ const pane = (eyebrow, title, inner = '') => `<aside class="m-pane"><div class="
 // zetten. Zo zie je meteen of je iets veranderd hebt zonder alle rijen langs te lopen.
 function bindChangeText() {
   const st = getSettings();
-  const keys = KEY_ACTIONS.filter(([k]) => physicalKey(st.keyBinds, k) !== defaultKey(k)).length;
-  const pads = PAD_REMAPPABLE.filter((slot) => physicalButton(st.padBinds, slot) !== slot).length;
+  let keys = 0, pads = 0;
+  for (const ctx of BIND_CONTEXTS) {
+    keys += contextKeyActions(ctx).filter(([k]) => physicalKey(st.keyBinds, k, ctx) !== defaultKey(k)).length;
+    pads += PAD_REMAPPABLE.filter((slot) => physicalButton(st.padBinds, slot, ctx) !== slot).length;
+  }
   return keys || pads
     ? `${keys} ${keys === 1 ? 'toets' : 'toetsen'} en ${pads} ${pads === 1 ? 'knop' : 'knoppen'} anders dan de standaard`
     : 'Alles staat op de standaard';
@@ -1260,6 +1263,15 @@ export function initPauseMenu(w) {
     if (e.target.closest('[data-shake-proef]')) { proefSchudden(); return; }
     const gsub = e.target.closest('[data-goto-sub]');
     if (gsub) { const [sec, sub] = gsub.dataset.gotoSub.split(':'); pref.sub[sec] = sub; enterSection(sec); return; }
+    const bc = e.target.closest('[data-bind-ctx]');
+    if (bc) {
+      cancelRebind(true);
+      if (bc.dataset.bindCtxKind === 'pad') padBindCtx = bc.dataset.bindCtx;
+      else keyBindCtx = bc.dataset.bindCtx;
+      setBindMsg('');
+      renderBinds();
+      return;
+    }
     const rk = e.target.closest('[data-rebind-key]');
     if (rk) return startKeyRebind(rk);
     const rm = e.target.closest('[data-rebind-muis]');
@@ -1952,6 +1964,9 @@ function cycleOwnTabs(dir) {
 // --- Besturing: rebinding keys and buttons (controls.js) ------------------------
 let rebinding = null;
 let bindMsg = '';
+let keyBindCtx = 'foot';
+let padBindCtx = 'foot';
+const ctxTabLabel = (ctx) => (BIND_CONTEXT_TABS.find(([id]) => id === ctx) || [ctx, ctx])[1];
 // #604: "Standaard herstellen" vraagt eerst en kan daarna ongedaan gemaakt worden; deze
 // momentopname houdt de stand van vlak voor het herstellen vast (niets wordt bewaard als
 // de speler niets doet).
@@ -1962,12 +1977,26 @@ function onehandRow() {
   return `<div class="m-acts td-acts pm-onehand"><button type="button" class="m-bg" data-action="binds-preset-toets" title="Schieten, achterom kijken en richten op toetsen in plaats van op de muis">Alleen toetsenbord</button>${ONE_HAND_ORDER.map((n) => `<button type="button" class="m-bg" data-action="binds-preset-${n}" title="${esc(plainKeyText(ONE_HAND_PRESETS[n].uitleg))}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
 }
 
+function bindCtxTabs(kind, activeCtx) {
+  const st = getSettings();
+  const countFor = (ctx) => (kind === 'keys'
+    ? contextKeyActions(ctx).filter(([k]) => physicalKey(st.keyBinds, k, ctx) !== defaultKey(k)).length
+    : PAD_REMAPPABLE.filter((slot) => physicalButton(st.padBinds, slot, ctx) !== slot).length);
+  return `<div class="m-tabs pm-bind-ctx-tabs"><nav class="m-tablist" role="tablist" aria-label="Besturingscontext">` +
+    BIND_CONTEXT_TABS.map(([id, label]) => {
+      const n = countFor(id);
+      return `<button type="button" role="tab" class="m-tab" data-bind-ctx-kind="${kind}" data-bind-ctx="${id}" aria-selected="${id === activeCtx}">${esc(label)}${n ? `<small>${n}</small>` : ''}</button>`;
+    }).join('') + '</nav></div>';
+}
+
 function bindPane(kind, note, extra = '') {
   const titel = kind === 'keys' ? 'Toets wijzigen' : 'Knop wijzigen';
   const kop = kind === 'keys' ? 'Toetsenbord en muis' : 'Controller';
-  return `<aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">${kop}</span><h2 class="m-h2 td-h2">${titel}</h2></div>` +
+  const ctx = kind === 'keys' ? keyBindCtx : padBindCtx;
+  const ctxNaam = ctxTabLabel(ctx);
+  return `<aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">${kop} · ${esc(ctxNaam)}</span><h2 class="m-h2 td-h2">${titel}</h2></div>` +
     `<p>${braceKeysHtml(note)}</p>${kind === 'keys' ? '<div class="pm-bind-ook" data-bind-ook hidden><b class="pm-bind-ook-kop"></b><ul></ul></div>' : ''}<p class="pm-status pm-bindmsg g" role="status">${braceKeysHtml(esc(bindMsg))}</p><span class="m-grow"></span>` +
-    `${kind === 'keys' ? onehandRow() : ''}<div class="m-acts td-acts"><button type="button" class="m-bg" data-action="binds-reset-${kind === 'keys' ? 'keys' : 'pad'}">${icon('restart')}Standaard herstellen</button></div>${extra}</aside>`;
+    `${kind === 'keys' ? onehandRow() : ''}<div class="m-acts td-acts"><button type="button" class="m-bg" data-action="binds-reset-${kind}-ctx">${icon('restart')}${esc(ctxNaam)} herstellen</button><button type="button" class="m-bg" data-action="binds-reset-${kind}">${icon('restart')}Alles herstellen</button></div>${extra}</aside>`;
 }
 
 // Een actie heeft vaak een hoofdgedaante en daarna varianten per voertuig of minigame
@@ -2000,45 +2029,51 @@ function splitAction(desc) {
 
 function bindRowsKeys() {
   const binds = getSettings().keyBinds;
-  let groups = KEY_GROUPS.map(([g, title]) => `<div class="m-gh"><span>${esc(title)}</span></div>` + KEY_ACTIONS.filter(([, , gr]) => gr === g).map(([k, desc]) => {
-    const phys = physicalKey(binds, k);
-    const changed = phys !== defaultKey(k);
-    const { hoofd, varianten } = splitAction(desc);
-    // #1279: in de rij alleen wáár de toets nog meer werkt (één korte regel); wat hij daar doet staat rechts bij de gekozen rij
-    const ook = varianten.length ? `<span class="mut one pm-ook">Ook in ${esc(ookPlekken(varianten))}</span>` : '';
-    return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}"${varianten.length ? ` data-ook="${esc(varianten.join('\n'))}"` : ''} aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
-      `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(keyName(phys))}</span></button>`;
-  }).join('')).join('');
-  const mb = getSettings().muisBinds;
-  groups += `<div class="m-gh"><span>Muis</span></div>` + MUIS_ACTIES.map(([a, desc, std]) => {
-    const bron = muisBron(mb, a);
-    const changed = bron !== std;
-    return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-muis="${esc(a)}" aria-label="${esc(desc)}: ${esc(bronNaam(bron))}. Kies om te wijzigen">` +
-      `<span class="nm"><span class="one">${esc(desc)}</span>${changed ? `<span class="mut">Standaard: ${esc(bronNaam(std))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(bronNaam(bron))}</span></button>`;
+  const actions = contextKeyActions(keyBindCtx);
+  let groups = KEY_GROUPS.map(([g, title]) => {
+    const items = actions.filter(([, , gr]) => gr === g);
+    if (!items.length) return '';
+    return `<div class="m-gh"><span>${esc(title)}</span></div>` + items.map(([k, desc]) => {
+      const phys = physicalKey(binds, k, keyBindCtx);
+      const changed = phys !== defaultKey(k);
+      const { hoofd, varianten } = splitAction(desc);
+      // #1279: in de rij alleen wáár de toets nog meer werkt (één korte regel); wat hij daar doet staat rechts bij de gekozen rij
+      const ook = varianten.length ? `<span class="mut one pm-ook">Ook in ${esc(ookPlekken(varianten))}</span>` : '';
+      return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}" data-rebind-ctx="${esc(keyBindCtx)}"${varianten.length ? ` data-ook="${esc(varianten.join('\n'))}"` : ''} aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
+        `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(keyName(phys))}</span></button>`;
+    }).join('');
   }).join('');
-  const note = `Kies een actie en druk op de nieuwe toets. Zit die toets al op iets anders, dan ruilen ze. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
-  return `<p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="m-list pm-slist">${groups}</div>${bindPane('keys', note)}`;
+  if (keyBindCtx === 'foot') {
+    const mb = getSettings().muisBinds;
+    groups += `<div class="m-gh"><span>Muis</span></div>` + MUIS_ACTIES.map(([a, desc, std]) => {
+      const bron = muisBron(mb, a);
+      const changed = bron !== std;
+      return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-muis="${esc(a)}" aria-label="${esc(desc)}: ${esc(bronNaam(bron))}. Kies om te wijzigen">` +
+        `<span class="nm"><span class="one">${esc(desc)}</span>${changed ? `<span class="mut">Standaard: ${esc(bronNaam(std))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(bronNaam(bron))}</span></button>`;
+    }).join('');
+  }
+  const note = `Kies een actie in ${ctxTabLabel(keyBindCtx)} en druk op de nieuwe toets. Zit die toets in deze context al op iets anders, dan ruilen ze — andere tabbladen blijven ongemoeid. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
+  return `<div class="pm-bind-col">${bindCtxTabs('keys', keyBindCtx)}<p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="m-list pm-slist">${groups}</div></div>${bindPane('keys', note)}`;
 }
 
 function bindRowsPad() {
   const binds = getSettings().padBinds;
+  const ctxNaam = ctxTabLabel(padBindCtx);
   const rows = PAD_REMAPPABLE.map((slot) => {
-    const phys = physicalButton(binds, slot);
+    const phys = physicalButton(binds, slot, padBindCtx);
     const changed = phys !== slot;
-    // UX-audit 23-11 (S10): per context een kolom (Te voet, Rijden, Menu) in plaats van drie contexten in één regel met puntjes
-    const u = slotUseParts(slot);
-    const cel = (ctx, t) => `<span class="pm-ctx" data-ctx="${ctx}">${t ? esc(t) : '<span class="mut" aria-hidden="true">–</span>'}</span>`;
-    return `<button type="button" class="m-li pm-bind pm-bind-pad${changed ? ' pm-changed' : ''}" data-rebind-pad="${slot}" aria-label="${esc(PAD_SLOT_NAMES[slot])}: ${esc(slotUses(slot) || PAD_SLOT_NAMES[slot])}. Kies om te wijzigen">` +
-      `<span class="nm"><span class="one">${esc(PAD_SLOT_NAMES[slot])}${changed ? ' · aangepast' : ''}</span></span>${cel('voet', u.voet)}${cel('rijden', u.rijden)}${cel('menu', u.menu)}<span class="pm-padcap">${pg(phys)}</span></button>`;
+    const use = slotUseInContext(slot, padBindCtx);
+    return `<button type="button" class="m-li pm-bind pm-bind-pad${changed ? ' pm-changed' : ''}" data-rebind-pad="${slot}" data-rebind-ctx="${esc(padBindCtx)}" aria-label="${esc(PAD_SLOT_NAMES[slot])}: ${esc(use || PAD_SLOT_NAMES[slot])}. Kies om te wijzigen">` +
+      `<span class="nm"><span class="one">${esc(PAD_SLOT_NAMES[slot])}${changed ? ' · aangepast' : ''}</span></span><span class="pm-ctx" data-ctx="${esc(padBindCtx)}">${use ? esc(use) : '<span class="mut" aria-hidden="true">–</span>'}</span><span class="pm-padcap">${pg(phys)}</span></button>`;
   }).join('');
-  const kop = '<div class="pm-bind-pad pm-padkop" aria-hidden="true"><span class="nm">Knop</span><span class="pm-ctx">Te voet</span><span class="pm-ctx">Rijden</span><span class="pm-ctx">Menu</span><span class="pm-padcap"></span></div>';
-  return `<p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="m-list pm-slist">${kop}${rows}</div>${bindPane('pad', 'Kies een rij en druk op de controller de knop die het voortaan moet doen. Ze ruilen van plek. Menu/Start opent altijd het pauzemenu; de sticks liggen vast.')}`;
+  const kop = `<div class="pm-bind-pad pm-padkop" aria-hidden="true"><span class="nm">Knop</span><span class="pm-ctx">${esc(ctxNaam)}</span><span class="pm-padcap"></span></div>`;
+  return `<div class="pm-bind-col">${bindCtxTabs('pad', padBindCtx)}<p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="m-list pm-slist">${kop}${rows}</div></div>${bindPane('pad', `Kies een rij in ${ctxNaam} en druk op de controller de nieuwe knop. Alleen knoppen binnen ${ctxNaam} ruilen van plek. Menu/Start opent altijd het pauzemenu; de sticks liggen vast.`)}`;
 }
 
 function renderBinds() {
   if (!root) return;
   const a = document.activeElement;
-  const keep = a && root.contains(a) && a.dataset ? (a.dataset.rebindKey || a.dataset.rebindMuis || a.dataset.rebindPad || a.dataset.action) : null;
+  const keep = a && root.contains(a) && a.dataset ? (a.dataset.bindCtx ? `ctx:${a.dataset.bindCtxKind}:${a.dataset.bindCtx}` : (a.dataset.rebindKey || a.dataset.rebindMuis || a.dataset.rebindPad || a.dataset.action)) : null;
   const k = root.querySelector('[data-of="controls"][data-sub="toetsen"]');
   const p = root.querySelector('[data-of="controls"][data-sub="knoppen"]');
   // ook als het tabblad dicht is: een reset op de Besturing-tab moet de lijst verversen
@@ -2049,7 +2084,13 @@ function renderBinds() {
   if (zoek && zoek.value) filterControls(zoek.value);
   syncKeyChanged();
   if (keep) {
-    const el = root.querySelector(`[data-rebind-key="${CSS.escape(keep)}"], [data-rebind-muis="${CSS.escape(keep)}"], [data-rebind-pad="${CSS.escape(keep)}"], [data-action="${CSS.escape(keep)}"]`);
+    let el = null;
+    if (keep.startsWith('ctx:')) {
+      const [, kind, ctx] = keep.split(':');
+      el = root.querySelector(`[data-bind-ctx-kind="${CSS.escape(kind)}"][data-bind-ctx="${CSS.escape(ctx)}"]`);
+    } else {
+      el = root.querySelector(`[data-rebind-key="${CSS.escape(keep)}"], [data-rebind-muis="${CSS.escape(keep)}"], [data-rebind-pad="${CSS.escape(keep)}"], [data-action="${CSS.escape(keep)}"]`);
+    }
     if (el) el.focus({ preventScroll: true });
   }
 }
@@ -2059,26 +2100,34 @@ function setBindMsg(text) {
   for (const el of root.querySelectorAll('.pm-bindmsg')) el.innerHTML = braceKeysHtml(esc(text));
 }
 
-const actionWords = (c) => (KEY_ACTIONS.find(([k]) => k === c) || [c, c])[1];
+const actionWords = (c, ctx) => {
+  if (ctx) {
+    const hit = contextKeyActions(ctx).find(([k]) => k === c);
+    if (hit) return hit[1];
+  }
+  return (KEY_ACTIONS.find(([k]) => k === c) || [c, c])[1];
+};
 
 function startKeyRebind(btn) {
   cancelRebind(true);
   const canon = btn.dataset.rebindKey;
+  const ctx = btn.dataset.rebindCtx || keyBindCtx;
+  const ctxNaam = ctxTabLabel(ctx);
   // #605: de wachtstand houdt de actienaam in beeld, zodat je weet wat je aan het indelen bent
   btn.classList.add('pm-waiting');
-  btn.innerHTML = `<span class="nm"><span class="one">${esc(actionWords(canon))}</span><span class="mut">Druk op een toets…</span></span><span class="m-kc">…</span>`;
-  setBindMsg('Druk op de nieuwe toets. {ESC} annuleert.');
-  rebinding = { kind: 'key', canon };
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(actionWords(canon, ctx) || actionWords(canon))}</span><span class="mut">Druk op een toets…</span></span><span class="m-kc">…</span>`;
+  setBindMsg(`Druk op de nieuwe toets voor ${ctxNaam}. {ESC} annuleert.`);
+  rebinding = { kind: 'key', canon, ctx };
   input.captureKey = (raw) => {
     rebinding = null;
     if (raw === 'escape') { setBindMsg('Niets veranderd.'); renderBinds(); return; }
     if (!isBindableKey(raw)) { setBindMsg(`${keyName(raw)} kan niet, die ligt vast.`); renderBinds(); return; }
-    const res = bindKey(getSettings().keyBinds, canon, raw);
+    const res = bindKey(getSettings().keyBinds, canon, raw, ctx);
     setSetting('keyBinds', res.binds);
     setSetting('muisBinds', normalizeMuisBinds(getSettings().muisBinds, res.binds)); // #1656: een toets met een toetsactie kan geen muishandeling blijven
     setBindMsg(res.swapped
-      ? `${keyName(raw)} deed eerst "${actionWords(res.swapped)}"; dat zit nu op ${keyName(physicalKey(res.binds, res.swapped))}.`
-      : `"${actionWords(canon)}" zit nu op ${keyName(raw)}.`);
+      ? `In ${ctxNaam}: ${keyName(raw)} deed eerst "${actionWords(res.swapped, ctx)}"; dat zit nu op ${keyName(physicalKey(res.binds, res.swapped, ctx))}.`
+      : `In ${ctxNaam}: "${actionWords(canon, ctx)}" zit nu op ${keyName(raw)}.`);
     renderBinds();
   };
 }
@@ -2112,17 +2161,19 @@ function startMuisRebind(btn) {
 function startPadRebind(btn) {
   cancelRebind(true);
   const slot = btn.dataset.rebindPad;
+  const ctx = btn.dataset.rebindCtx || padBindCtx;
+  const ctxNaam = ctxTabLabel(ctx);
   // #605: ook hier blijft de actienaam staan terwijl je op een knop wacht
   btn.classList.add('pm-waiting');
-  btn.innerHTML = `<span class="nm"><span class="one">${esc(slotUses(slot) || PAD_SLOT_NAMES[slot])}</span><span class="mut">Druk op een knop…</span></span><span class="pm-padcap">…</span>`;
-  setBindMsg('Druk op de controller de nieuwe knop. Menu/Start of {ESC} annuleert.');
-  rebinding = { kind: 'pad', slot };
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(slotUseInContext(slot, ctx) || (slotUses(slot) || PAD_SLOT_NAMES[slot]))}</span><span class="mut">Druk op een knop…</span></span><span class="pm-padcap">…</span>`;
+  setBindMsg(`Druk op de controller de nieuwe knop voor ${ctxNaam}. Menu/Start of {ESC} annuleert.`);
+  rebinding = { kind: 'pad', slot, ctx };
   rebinding.cancel = capturePadButton((phys) => {
     rebinding = null;
     if (phys === 'start') { setBindMsg('Niets veranderd.'); renderBinds(); return; }
-    const res = bindButton(getSettings().padBinds, slot, phys);
+    const res = bindButton(getSettings().padBinds, slot, phys, ctx);
     setSetting('padBinds', res.binds);
-    setBindMsg(res.swapped ? `Geruild met: ${PAD_SLOT_NAMES[res.swapped].toLowerCase()}.` : 'Opgeslagen.');
+    setBindMsg(res.swapped ? `In ${ctxNaam}: geruild met ${PAD_SLOT_NAMES[res.swapped].toLowerCase()}.` : `In ${ctxNaam}: opgeslagen.`);
     renderBinds();
   });
 }
@@ -2711,9 +2762,23 @@ function runAction(a) {
     renderBinds();
   } else if (a.startsWith('binds-preset-') && ONE_HAND_PRESETS[a.slice('binds-preset-'.length)]) {
     const naam = a.slice('binds-preset-'.length);
-    setSetting('keyBinds', applyOneHandPreset(getSettings().keyBinds, naam));
+    setSetting('keyBinds', applyOneHandPreset(getSettings().keyBinds, naam, 'all'));
     setSetting('muisBinds', normalizeMuisBinds(getSettings().muisBinds, getSettings().keyBinds));
     setBindMsg(`${ONE_HAND_PRESETS[naam].label}: ${ONE_HAND_PRESETS[naam].uitleg}`);
+    renderBinds();
+  } else if (a === 'binds-reset-keys-ctx') {
+    const next = migrateKeyBinds(getSettings().keyBinds);
+    delete next[keyBindCtx];
+    setSetting('keyBinds', normalizeKeyBinds(next));
+    if (keyBindCtx === 'foot') setSetting('muisBinds', {});
+    else setSetting('muisBinds', normalizeMuisBinds(getSettings().muisBinds, getSettings().keyBinds));
+    setBindMsg(`In ${ctxTabLabel(keyBindCtx)} staan alle toetsen weer op de standaard.`);
+    renderBinds();
+  } else if (a === 'binds-reset-pad-ctx') {
+    const next = migratePadBinds(getSettings().padBinds);
+    delete next[padBindCtx];
+    setSetting('padBinds', normalizePadBinds(next));
+    setBindMsg(`In ${ctxTabLabel(padBindCtx)} staan alle knoppen weer op de standaard.`);
     renderBinds();
   } else if (a === 'binds-reset-keys' || a === 'binds-reset-pad') {
     setSetting(a === 'binds-reset-keys' ? 'keyBinds' : 'padBinds', {});

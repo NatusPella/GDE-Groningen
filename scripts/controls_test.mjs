@@ -155,5 +155,69 @@ ok(new Set(C.KEY_ACTIONS.map(([k]) => C.physicalKey({}, k))).size === C.KEY_ACTI
 ok(BELL_KEYS.every((k) => Object.values(C.PAD_MAPS.klokken).includes(k)), 'klokken: every bell key has a button');
 ok(new Set(BELL_KEYS.map((k) => C.padSlotFor(k, 'klokken'))).size === BELL_KEYS.length, 'klokken: each bell is its own button');
 
+// --- context-scoped keyboard & gamepad bindings ---
+{
+  // situation -> remapping context mapping
+  for (const s of ['plane', 'heli', 'pigeon']) ok(C.bindContextFor(s) === 'aircraft', `bindContextFor(${s}) === aircraft`);
+  for (const s of ['vehicle', 'vehicleManual', 'bus', 'skutsje', 'trekker', 'train']) ok(C.bindContextFor(s) === 'vehicle', `bindContextFor(${s}) === vehicle`);
+  for (const s of ['menu', 'osk', 'film', 'vliegschool']) ok(C.bindContextFor(s) === 'menu', `bindContextFor(${s}) === menu`);
+  for (const s of ['foot', 'minigame', 'zit', 'coopvraag', 'zinnenwiel', 'hengelen', 'klokken', 'pannenkoek', 'klimtoren', 'voetbal', 'foodtruck']) ok(C.bindContextFor(s) === 'foot', `bindContextFor(${s}) === foot`);
+
+  // every KEY_ACTIONS key appears in at least one context, and no context has duplicate defaults
+  const covered = new Set(C.BIND_CONTEXTS.flatMap((c) => C.contextKeyActions(c).map(([k]) => k)));
+  ok(C.KEY_ACTIONS.every(([k]) => covered.has(k)), 'every KEY_ACTIONS key is covered in KEY_ACTIONS_BY_CONTEXT');
+  for (const platform of ['desktop', 'browser']) {
+    C.setKeyPlatform(platform);
+    for (const c of C.BIND_CONTEXTS) {
+      const defaults = C.contextKeyActions(c).map(([k]) => C.physicalKey({}, k, c));
+      ok(new Set(defaults).size === defaults.length, `${platform}/${c}: no duplicate default keys`);
+    }
+  }
+  C.setKeyPlatform('desktop');
+
+  // rebinding E in aircraft changes plane rudder right without affecting foot or vehicle
+  let kb = C.bindKey({}, 'e', 'b', 'aircraft');
+  ok(C.physicalKey(kb.binds, 'e', 'aircraft') === 'b' && !kb.swapped, 'aircraft: e -> b', kb);
+  ok(C.physicalKey(kb.binds, 'e', 'foot') === 'e' && C.physicalKey(kb.binds, 'e', 'vehicle') === 'e', 'foot and vehicle e stay unchanged');
+  // cross-context reuse: bind physical B to Q in vehicle as well
+  kb = C.bindKey(kb.binds, 'q', 'b', 'vehicle');
+  ok(C.physicalKey(kb.binds, 'q', 'vehicle') === 'b' && C.physicalKey(kb.binds, 'e', 'aircraft') === 'b', 'same physical key B reused in aircraft and vehicle');
+  // swap inside aircraft only: bind Q in aircraft to B -> swaps with E in aircraft, vehicle unaffected
+  kb = C.bindKey(kb.binds, 'q', 'b', 'aircraft');
+  ok(kb.swapped === 'e' && C.physicalKey(kb.binds, 'q', 'aircraft') === 'b' && C.physicalKey(kb.binds, 'e', 'aircraft') === 'q', 'aircraft swap stays inside aircraft', kb);
+  ok(C.physicalKey(kb.binds, 'q', 'vehicle') === 'b' && C.physicalKey(kb.binds, 'e', 'foot') === 'e', 'other contexts untouched after aircraft swap');
+  // active context default for physicalKey & keyWord
+  C.setActiveBindContext('aircraft');
+  ok(C.physicalKey(kb.binds, 'q') === 'b' && C.keyWord(kb.binds, 'q') === 'B', 'physicalKey/keyWord default to active context');
+  C.setActiveBindContext('foot');
+  ok(C.physicalKey(kb.binds, 'q') === 'q', 'switching active context back to foot restores foot lookup');
+
+  // browser defaults protect Ctrl+W in every context
+  C.setKeyPlatform('browser');
+  for (const c of C.BIND_CONTEXTS) {
+    const tr = C.keyTranslation({}, c);
+    ok(tr.get('control') === null, `browser/${c}: Ctrl is disabled to protect Ctrl+W`);
+  }
+  C.setKeyPlatform('desktop');
+
+  // per-context gamepad swapping
+  let pb = C.bindButton({}, 'a', 'b', 'vehicle');
+  ok(pb.swapped === 'b' && C.physicalButton(pb.binds, 'a', 'vehicle') === 'b' && C.physicalButton(pb.binds, 'b', 'vehicle') === 'a', 'vehicle: A and B swapped', pb);
+  ok(C.physicalButton(pb.binds, 'a', 'foot') === 'a' && C.physicalButton(pb.binds, 'a', 'aircraft') === 'a' && C.physicalButton(pb.binds, 'a', 'menu') === 'a', 'foot, aircraft, menu pad buttons unaffected');
+  ok(C.buttonSlots(pb.binds, 'xbox', 'vehicle').b === 'a' && C.buttonSlots(pb.binds, 'xbox', 'menu').a === 'a', 'buttonSlots resolves per context');
+  ok(Object.keys(C.bindButton({}, 'start', 'a', 'vehicle').binds).length === 0, 'start remains non-remappable in scoped mode');
+
+  // legacy flat keyBinds & padBinds migration
+  const migK = C.migrateKeyBinds({ e: 'b', q: 'z', z: 'q' });
+  ok(C.isScopedBinds(migK), 'migrateKeyBinds produces scoped object');
+  ok(C.physicalKey(migK, 'e', 'foot') === 'b' && C.physicalKey(migK, 'e', 'vehicle') === 'b' && C.physicalKey(migK, 'e', 'aircraft') === 'b', 'legacy e->b preserved across contexts', migK);
+  ok(C.physicalKey(migK, 'q', 'vehicle') === 'z' && C.physicalKey(migK, 'z', 'vehicle') === 'q', 'legacy q/z swap preserved in vehicle');
+  ok(C.physicalKey(migK, 'q', 'aircraft') === 'z', 'legacy q->z preserved in aircraft');
+  const migP = C.migratePadBinds({ a: 'b', b: 'a' });
+  ok(C.isScopedBinds(migP) && C.BIND_CONTEXTS.every((c) => C.physicalButton(migP, 'a', c) === 'b' && C.physicalButton(migP, 'b', c) === 'a'), 'legacy padBinds preserved across all contexts');
+  ok(JSON.stringify(C.migrateKeyBinds(migK)) === JSON.stringify(migK), 'migrating already-scoped keyBinds is idempotent');
+  ok(JSON.stringify(C.migratePadBinds(migP)) === JSON.stringify(migP), 'migrating already-scoped padBinds is idempotent');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

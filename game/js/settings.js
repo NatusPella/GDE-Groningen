@@ -1,4 +1,4 @@
-import { normalizeKeyBinds, normalizePadBinds } from './controls.js';
+import { migrateKeyBinds, migratePadBinds } from './controls.js';
 import { migrateSettings, SETTINGS_VERSION } from './savemigrate.js';
 import { VIEW_DISTANCES } from './viewdist.js';
 import { devWarn } from './devwarn.js';
@@ -318,9 +318,9 @@ function load() {
     if (!(out.resolution >= 0.5 && out.resolution <= 1)) out.resolution = DEFAULTS.resolution;
     // een bestand van vóór de drukte-instelling: de drukte van de stand waar de rest bij hoort, zodat Laag Laag blijft (qualityladder.js)
     out.worldDensity = hasKey(DENSITIES, raw.worldDensity) ? raw.worldDensity : (stored ? legacyDensity(out) : DEFAULTS.worldDensity);
-    out.keyBinds = normalizeKeyBinds(out.keyBinds);
+    out.keyBinds = migrateKeyBinds(out.keyBinds);
     out.muisBinds = normalizeMuisBinds(out.muisBinds, out.keyBinds);
-    out.padBinds = normalizePadBinds(out.padBinds);
+    out.padBinds = migratePadBinds(out.padBinds);
     if (!SUBTITLE_CONTRASTS.includes(out.subtitleContrast)) out.subtitleContrast = DEFAULTS.subtitleContrast;
     if (!HUD_MARGE_KEUZES.includes(out.hudMarge)) out.hudMarge = DEFAULTS.hudMarge;
     if (!hasKey(TEXT_SIZES, out.textSize)) out.textSize = DEFAULTS.textSize;

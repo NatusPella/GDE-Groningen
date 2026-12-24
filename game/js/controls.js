@@ -62,6 +62,203 @@ const CANON = new Set(KEY_ACTIONS.map(([k]) => k));
 // keys that can never be bound: they open menus, confirm or are the fixed alternatives
 const FIXED = new Set(['escape', 'enter', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'meta', 'alt', 'altgraph', 'capslock', 'contextmenu', 'dead', 'unidentified', 'process', 'f11', 'f12']);
 
+// Four user-facing remapping contexts: keys and controller buttons are scoped per context
+// so flight, vehicle, on-foot and menu bindings never collide across mutually exclusive modes.
+export const BIND_CONTEXTS = ['foot', 'vehicle', 'aircraft', 'menu'];
+export const BIND_CONTEXT_TABS = [
+  ['foot', 'Te voet'],
+  ['vehicle', 'Voertuigen'],
+  ['aircraft', 'Lucht'],
+  ['menu', 'Menu'],
+];
+const BIND_CONTEXT_SET = new Set(BIND_CONTEXTS);
+
+// Maps every live gameplay situation (gamepad.js context() / PAD_MAPS) to one remapping context.
+const SITUATION_TO_CONTEXT = {
+  aircraft: 'aircraft',
+  plane: 'aircraft',
+  heli: 'aircraft',
+  pigeon: 'aircraft',
+  vehicle: 'vehicle',
+  vehicleManual: 'vehicle',
+  bus: 'vehicle',
+  skutsje: 'vehicle',
+  trekker: 'vehicle',
+  train: 'vehicle',
+  menu: 'menu',
+  osk: 'menu',
+  film: 'menu',
+  vliegschool: 'menu',
+  foot: 'foot',
+  minigame: 'foot',
+  zit: 'foot',
+  coopvraag: 'foot',
+  zinnenwiel: 'foot',
+  hengelen: 'foot',
+  klokken: 'foot',
+  pannenkoek: 'foot',
+  klimtoren: 'foot',
+  voetbal: 'foot',
+  foodtruck: 'foot',
+};
+
+export function bindContextFor(situation) {
+  if (typeof situation !== 'string' || !situation) return 'foot';
+  return SITUATION_TO_CONTEXT[situation] || 'foot';
+}
+
+let activeBindContext = 'foot';
+let contextProvider = null;
+export function setActiveBindContext(ctx) { activeBindContext = bindContextFor(ctx); }
+export function setContextProvider(fn) { contextProvider = typeof fn === 'function' ? fn : null; }
+export function getActiveBindContext() { return contextProvider ? bindContextFor(contextProvider()) : activeBindContext; }
+
+// Keyboard action metadata split by remapping context so multi-mode keys (e, q, control, space)
+// appear as distinct actions in each relevant context instead of bundled rows.
+export const KEY_ACTIONS_BY_CONTEXT = {
+  foot: [
+    ['w', 'Vooruit lopen', 'beweging'],
+    ['s', 'Achteruit lopen', 'beweging'],
+    ['a', 'Links lopen', 'beweging'],
+    ['d', 'Rechts lopen', 'beweging'],
+    [' ', 'Springen, over hek of auto klimmen, uit het water klimmen', 'beweging'],
+    ['shift', 'Rennen, duiken', 'beweging'],
+    ['control', 'Bukken', 'beweging'],
+    ['e', 'Instappen (ook vanuit het water in een boot), praten, gebruiken, gaan zitten en weer opstaan', 'actie'],
+    ['f', 'Instappen, gebruiken (tweede toets)', 'actie'],
+    ['k', 'Kusje', 'actie'],
+    ['0', 'Iemand groeten of aanspreken; bij een bellende getuige: sorry zeggen en het goedmaken met geld', 'actie'],
+    ['6', 'Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5)', 'actie'],
+    ['i', 'Hengelen aan de waterkant', 'actie'],
+    ['7', 'Samen spelen: roepen "Kom hier" (een baken voor iedereen)', 'actie'],
+    ['8', 'Samen spelen: roepen "Help!"', 'actie'],
+    ['9', 'Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)', 'actie'],
+    ['t', 'Samen spelen: wiel met snelle zinnen, emotes en doel delen; zittend: tijd sneller', 'actie'],
+    ['q', 'Voetbal: van speler wisselen', 'actie'],
+    ['h', 'Samen spelen bij inbraak: bewoner afleiden (met Shift: inbreker waarschuwen)', 'actie'],
+    ['v', 'Filmcamera', 'actie'],
+    ['r', 'Lak of garagemenu', 'actie'],
+    ['c', 'Eerste persoon aan of uit (in de browser {G})', 'actie'],
+    ['x', 'Polsstok (vasthouden laadt, loslaten springt)', 'actie'],
+    ['tab', 'Volgend doelwit tijdens het richten; in een sessie: spelerslijst', 'wapens'],
+    ['1', 'Slaan', 'wapens'],
+    ['2', 'Pistool', 'wapens'],
+    ['3', 'Geweer', 'wapens'],
+    ['4', 'Gooien: carbidbus, vuurwerk', 'wapens'],
+    ['5', 'Routepunt naar je eigen doel (nog eens: weg)', 'menu'],
+    ['m', 'Kaart', 'menu'],
+    ['o', 'Verhaalstap overslaan', 'menu'],
+    ['n', 'Volgende zender; vasthouden: zenderwiel; met Shift: radio aan of uit; met Alt: vorige zender', 'menu'],
+    ['u', 'Geluid aan of uit', 'menu'],
+    ['backspace', 'Minigame stoppen', 'menu'],
+  ],
+  vehicle: [
+    ['w', 'Gas geven; trein: gas', 'beweging'],
+    ['s', 'Remmen, achteruit; trein: rem', 'beweging'],
+    ['a', 'Links sturen', 'beweging'],
+    ['d', 'Rechts sturen', 'beweging'],
+    [' ', 'Handrem; trein: noodrem', 'beweging'],
+    ['shift', 'Sneller, wheelie op de motor', 'beweging'],
+    ['control', 'Fiets: voorwieltruc', 'beweging'],
+    ['.', 'Handmatig schakelen: een versnelling hoger', 'beweging'],
+    [',', 'Handmatig schakelen: een versnelling lager', 'beweging'],
+    ['j', 'Handmatig met koppeling: koppeling indrukken', 'beweging'],
+    ['e', 'Uitstappen', 'actie'],
+    ['f', 'Uitstappen (tweede toets)', 'actie'],
+    ['k', 'Bus: knielen; trein: deuren openen of sluiten', 'actie'],
+    ['6', 'Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5)', 'actie'],
+    ['i', 'Hengelen in een stilliggende boot', 'actie'],
+    ['y', 'Samen spelen: het stuur aan je bijrijder geven, terugnemen of erom vragen', 'actie'],
+    ['7', 'Samen spelen: roepen "Kom hier" (een baken voor iedereen)', 'actie'],
+    ['8', 'Samen spelen: roepen "Help!"', 'actie'],
+    ['9', 'Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)', 'actie'],
+    ['t', 'Trekker: hef omhoog of omlaag; trein: door de trein lopen; Samen spelen: snelle zinnen', 'actie'],
+    ['q', 'Achterom kijken; skûtsje: zeil aanhalen', 'actie'],
+    ['z', 'Skûtsje: zeil vieren', 'actie'],
+    ['-', 'Snelheid vasthouden aan of uit (trekker en truck)', 'actie'],
+    ['h', 'Toeteren; trein: fluit', 'actie'],
+    ['l', 'Zwaailicht en sirene', 'actie'],
+    ['[', 'Richtingaanwijzer links (nog eens: uit)', 'actie'],
+    [']', 'Richtingaanwijzer rechts (nog eens: uit)', 'actie'],
+    ['p', 'Alarmlichten aan of uit', 'actie'],
+    ['v', 'Filmcamera', 'actie'],
+    ['r', 'Lak of garagemenu; trekker: tanken', 'actie'],
+    ['c', 'Eerste persoon of cabinecamera aan of uit (in de browser {G})', 'actie'],
+    ['x', 'Trekker of quad: werktuig of aanhanger koppelen of ontkoppelen (stilstaand)', 'actie'],
+    ['g', 'Bus: dienst overnemen; rondvaartboot: kadedienst; trein: dienst beginnen; trekker: aftakas', 'actie'],
+    ['tab', 'In een sessie: spelerslijst', 'actie'],
+    ['5', 'Routepunt naar je eigen doel (nog eens: weg)', 'menu'],
+    ['m', 'Kaart', 'menu'],
+    ['o', 'Bus: deuren; verhaalstap overslaan', 'menu'],
+    ['n', 'Volgende zender; vasthouden: zenderwiel; met Shift: radio aan of uit; met Alt: vorige zender', 'menu'],
+    ['u', 'Geluid aan of uit', 'menu'],
+    ['backspace', 'Dienst of minigame stoppen', 'menu'],
+  ],
+  aircraft: [
+    ['w', 'Heli: vooruit; vliegtuig: gas; duif: vooruit', 'beweging'],
+    ['s', 'Heli: remmen, achteruit; vliegtuig: gas terug; duif: afremmen', 'beweging'],
+    ['a', 'Heli: links draaien; vliegtuig: links rollen; duif: links', 'beweging'],
+    ['d', 'Heli: rechts draaien; vliegtuig: rechts rollen; duif: rechts', 'beweging'],
+    [' ', 'Heli: omhoog; vliegtuig: neus omhoog (ook pijltje omhoog); duif: klapwieken', 'beweging'],
+    ['shift', 'Heli: sneller; vliegtuig: remmen op de baan; duif: sneller', 'beweging'],
+    ['control', 'Heli: omlaag; vliegtuig: neus omlaag (ook pijltje omlaag); duif: pikken en landen', 'beweging'],
+    ['e', 'Vliegtuig: roer rechts; heli: uitstappen; duif: pikken', 'actie'],
+    ['f', 'Vliegtuig: uitstappen (stilstaand); duif: poepen', 'actie'],
+    ['k', 'Vliegtuig: kleppen', 'actie'],
+    ['q', 'Vliegtuig: roer links; duif: rondkijken', 'actie'],
+    ['g', 'Vliegtuig: landingsgestel in of uit', 'actie'],
+    ['l', 'Landingslicht aan of uit', 'actie'],
+    ['c', 'Eerste persoon aan of uit (in de browser {G}); duif: koeren', 'actie'],
+    ['x', 'Duif: weer mens worden', 'actie'],
+    ['v', 'Heli: filmcamera', 'actie'],
+    ['7', 'Samen spelen: roepen "Kom hier" (een baken voor iedereen)', 'actie'],
+    ['8', 'Samen spelen: roepen "Help!"', 'actie'],
+    ['9', 'Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)', 'actie'],
+    ['t', 'Samen spelen: wiel met snelle zinnen, emotes en doel delen', 'actie'],
+    ['tab', 'In een sessie: spelerslijst', 'actie'],
+    ['5', 'Routepunt naar je eigen doel (nog eens: weg)', 'menu'],
+    ['m', 'Kaart', 'menu'],
+    ['o', 'Verhaalstap overslaan', 'menu'],
+    ['n', 'Volgende zender; vasthouden: zenderwiel; met Shift: radio aan of uit; met Alt: vorige zender', 'menu'],
+    ['u', 'Geluid aan of uit', 'menu'],
+    ['backspace', 'Vluchtdienst of les stoppen', 'menu'],
+  ],
+  menu: [
+    [' ', 'Kaart: naar jezelf springen; filmpje overslaan', 'menu'],
+    ['q', 'Vorig tabblad of onderdeel', 'menu'],
+    ['e', 'Volgend tabblad of onderdeel', 'menu'],
+    ['[', 'Vorig tabblad, uitzoomen op de kaart', 'menu'],
+    [']', 'Volgend tabblad, inzoomen op de kaart', 'menu'],
+    ['tab', 'Volgend veld of onderdeel', 'menu'],
+    ['m', 'Kaart openen of sluiten', 'menu'],
+    ['u', 'Geluid aan of uit', 'menu'],
+    ['backspace', 'Terug', 'menu'],
+  ],
+};
+
+export function contextKeyActions(ctx = getActiveBindContext()) {
+  return KEY_ACTIONS_BY_CONTEXT[bindContextFor(ctx)] || KEY_ACTIONS_BY_CONTEXT.foot;
+}
+
+// Detects whether a binds object uses the scoped schema ({ foot?: {...}, ... })
+// rather than a flat legacy { canonical: physical } map.
+export function isScopedBinds(binds) {
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return false;
+  let hasContextObj = false;
+  for (const k of Object.keys(binds)) {
+    const v = binds[k];
+    if (BIND_CONTEXT_SET.has(k) && v && typeof v === 'object' && !Array.isArray(v)) hasContextObj = true;
+    else return false;
+  }
+  return hasContextObj;
+}
+
+function flatKeyMap(binds, ctx) {
+  if (!binds || typeof binds !== 'object') return null;
+  if (isScopedBinds(binds)) return binds[bindContextFor(ctx)] || null;
+  return binds;
+}
+
 export function isBindableKey(k) {
   if (typeof k !== 'string' || !k || FIXED.has(k)) return false;
   if (/^f\d+$/.test(k)) return false;
@@ -78,17 +275,66 @@ let platformKeys = typeof window !== 'undefined' && !inDesktopApp() ? BROWSER_KE
 export function setKeyPlatform(kind) { platformKeys = kind === 'browser' ? BROWSER_KEYS : {}; }
 export function defaultKey(canon) { return platformKeys[canon] || canon; }
 
-// binds: { canonical: physical } holding only the keys changed from the
-// platform's defaults.
-export function physicalKey(binds, canon) {
-  const p = binds && binds[canon];
+// binds: scoped { foot?: { canon: phys }, ... } or flat legacy { canon: phys }.
+export function physicalKey(binds, canon, ctx = getActiveBindContext()) {
+  const m = flatKeyMap(binds, ctx);
+  const p = m && m[canon];
   return typeof p === 'string' && p ? p : defaultKey(canon);
 }
 
-// Binds `canon` to the physical key `phys`. A key already in use by another
-// action swaps over to the old key of `canon`, so no key ever does two things.
-// Returns the new binds and the action that moved (or null).
-export function bindKey(binds, canon, phys) {
+function normalizeFlatKeyMap(binds, actions) {
+  const out = {};
+  if (!binds || typeof binds !== 'object') return out;
+  const actionKeys = new Set(actions.map(([c]) => c));
+  for (const [c] of actions) {
+    const p = binds[c];
+    if (typeof p !== 'string' || !isBindableKey(p) || p === defaultKey(c)) continue;
+    out[c] = p;
+  }
+  // Een actie die er later bij kwam (G, 11-12) en waarvan de standaardtoets al door een eerdere keuze van de speler bezet is: die
+  // ruilt naar de vrijgekomen toets van die keuze (zoals bindKey ruilt), zodat een bewaarde indeling nooit verdwijnt.
+  for (const c of LATER_ACTIONS) {
+    if (!actionKeys.has(c) || out[c] !== undefined) continue;
+    const holder = actions.find(([o]) => o !== c && out[o] === defaultKey(c));
+    if (!holder) continue;
+    const free = defaultKey(holder[0]);
+    if (actions.every(([o]) => (out[o] || defaultKey(o)) !== free)) out[c] = free;
+  }
+  const seen = new Set();
+  for (const [c] of actions) {
+    const p = out[c] || defaultKey(c);
+    if (seen.has(p)) delete out[c];
+    seen.add(out[c] || defaultKey(c));
+  }
+  // a reset entry can collide again; fall back to the defaults then
+  const all = actions.map(([c]) => out[c] || defaultKey(c));
+  if (new Set(all).size !== all.length) return {};
+  return out;
+}
+
+// Binds `canon` to the physical key `phys`. When `ctx` is given (or `binds` is scoped),
+// conflict checks and swaps stay inside that single context so keys can be reused across
+// mutually exclusive contexts. Returns the new binds and the action that moved (or null).
+export function bindKey(binds, canon, phys, ctx) {
+  if (ctx !== undefined || isScopedBinds(binds)) {
+    const c = bindContextFor(ctx !== undefined ? ctx : getActiveBindContext());
+    const actions = contextKeyActions(c);
+    const valid = actions.some(([k]) => k === canon);
+    const scoped = migrateKeyBinds(binds);
+    if (!valid || !isBindableKey(phys)) return { binds: scoped, swapped: null };
+    const cur = { ...(scoped[c] || {}) };
+    const old = cur[canon] || defaultKey(canon);
+    let swapped = null;
+    for (const [a] of actions) {
+      if (a !== canon && (cur[a] || defaultKey(a)) === phys) { cur[a] = old; swapped = a; }
+    }
+    cur[canon] = phys;
+    const clean = normalizeFlatKeyMap(cur, actions);
+    const next = { ...scoped };
+    if (Object.keys(clean).length) next[c] = clean;
+    else delete next[c];
+    return { binds: next, swapped };
+  }
   const out = { ...(binds || {}) };
   if (!CANON.has(canon) || !isBindableKey(phys)) return { binds: out, swapped: null };
   const old = physicalKey(out, canon);
@@ -101,45 +347,70 @@ export function bindKey(binds, canon, phys) {
 }
 
 // Drops unknown, identity and duplicate entries (a damaged save) so the
-// result is always a clean one-key-per-action table.
-export function normalizeKeyBinds(binds) {
+// result is always a clean one-key-per-action table (per context when scoped).
+export function normalizeKeyBinds(binds, ctx) {
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
+  if (ctx !== undefined) {
+    const m = isScopedBinds(binds) ? binds[bindContextFor(ctx)] : binds;
+    return normalizeFlatKeyMap(m, contextKeyActions(ctx));
+  }
+  if (isScopedBinds(binds)) {
+    const out = {};
+    for (const c of BIND_CONTEXTS) {
+      if (!binds[c] || typeof binds[c] !== 'object') continue;
+      const clean = normalizeFlatKeyMap(binds[c], contextKeyActions(c));
+      if (Object.keys(clean).length) out[c] = clean;
+    }
+    return out;
+  }
+  return normalizeFlatKeyMap(binds, KEY_ACTIONS);
+}
+
+// Migrates a flat legacy keyBinds object into the scoped per-context schema by applying
+// legacy entries across every relevant context, or normalizes an already-scoped object.
+export function migrateKeyBinds(binds) {
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
+  if (isScopedBinds(binds)) return normalizeKeyBinds(binds);
+  const flat = normalizeFlatKeyMap(binds, KEY_ACTIONS);
+  if (!Object.keys(flat).length) return {};
   const out = {};
-  if (!binds || typeof binds !== 'object') return out;
-  const used = new Map();
-  for (const [c] of KEY_ACTIONS) used.set(c, c);
-  for (const [c] of KEY_ACTIONS) {
-    const p = binds[c];
-    if (typeof p !== 'string' || !isBindableKey(p) || p === defaultKey(c)) continue;
-    out[c] = p;
+  for (const c of BIND_CONTEXTS) {
+    const actions = contextKeyActions(c);
+    const sub = {};
+    for (const [k] of actions) if (flat[k] !== undefined) sub[k] = flat[k];
+    const clean = normalizeFlatKeyMap(sub, actions);
+    if (Object.keys(clean).length) out[c] = clean;
   }
-  // Een actie die er later bij kwam (G, 11-12) en waarvan de standaardtoets al door een eerdere keuze van de speler bezet is: die
-  // ruilt naar de vrijgekomen toets van die keuze (zoals bindKey ruilt), zodat een bewaarde indeling nooit verdwijnt.
-  for (const c of LATER_ACTIONS) {
-    if (out[c] !== undefined) continue;
-    const holder = KEY_ACTIONS.find(([o]) => o !== c && out[o] === defaultKey(c));
-    if (!holder) continue;
-    const free = defaultKey(holder[0]);
-    if (KEY_ACTIONS.every(([o]) => physicalKey(out, o) !== free)) out[c] = free;
-  }
-  const seen = new Set();
-  for (const [c] of KEY_ACTIONS) {
-    const p = physicalKey(out, c);
-    if (seen.has(p)) delete out[c];
-    seen.add(physicalKey(out, c));
-  }
-  // a reset entry can collide again; fall back to the defaults then
-  const all = KEY_ACTIONS.map(([c]) => physicalKey(out, c));
-  if (new Set(all).size !== all.length) return {};
   return out;
 }
 
 // physical key -> canonical key; a canonical key that was bound away maps to
 // null (it does nothing now). Keys not in the table pass through unchanged.
-export function keyTranslation(binds) {
+export function keyTranslation(binds, ctx) {
+  const scoped = ctx !== undefined || isScopedBinds(binds);
+  const c = bindContextFor(ctx !== undefined ? ctx : getActiveBindContext());
+  const actions = scoped ? contextKeyActions(c) : KEY_ACTIONS;
   const map = new Map();
-  for (const [c] of KEY_ACTIONS) if (physicalKey(binds, c) !== c) map.set(c, null);
-  for (const [c] of KEY_ACTIONS) { const p = physicalKey(binds, c); if (p !== c) map.set(p, c); }
+  // Browser-safe defaults (Ctrl+W protection) apply in every context for keys in platformKeys.
+  for (const [k] of Object.entries(platformKeys)) {
+    if (!actions.some(([a]) => a === k)) map.set(k, null);
+  }
+  for (const [a] of actions) {
+    const p = physicalKey(binds, a, c);
+    if (p !== a) map.set(a, null);
+  }
+  for (const [a] of actions) {
+    const p = physicalKey(binds, a, c);
+    if (p !== a) map.set(p, a);
+  }
   return map;
+}
+
+// Builds a translation Map for each of the four remapping contexts.
+export function keyTranslations(binds) {
+  const out = {};
+  for (const c of BIND_CONTEXTS) out[c] = keyTranslation(binds, c);
+  return out;
 }
 
 const KEY_NAMES = { ' ': 'SPATIE', shift: 'SHIFT', control: 'CTRL', tab: 'TAB', backspace: 'BACKSPACE', escape: 'ESC', enter: 'Enter', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', delete: 'DEL' };
@@ -147,8 +418,8 @@ export function keyName(k) {
   return KEY_NAMES[k] || String(k).toUpperCase();
 }
 // The key an action is on now, for running text: 'Ctrl', 'Spatie', 'C'.
-export function keyWord(binds, canon) {
-  const n = keyName(physicalKey(binds, canon));
+export function keyWord(binds, canon, ctx = getActiveBindContext()) {
+  const n = keyName(physicalKey(binds, canon, ctx));
   return n.length > 1 && /^[A-Z]+$/.test(n) ? n[0] + n.slice(1).toLowerCase() : n;
 }
 
@@ -167,13 +438,37 @@ export const PAD_BUTTONS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 
 // buttons the player may move around (Start always opens the pause menu)
 export const PAD_REMAPPABLE = PAD_BUTTONS.filter((b) => b !== 'start');
 
-// binds: { slot: physical button } - a permutation, only changed entries.
-export function physicalButton(binds, slot) {
-  const p = binds && binds[slot];
+// binds: scoped { foot?: { slot: phys }, ... } or flat legacy { slot: phys }.
+export function physicalButton(binds, slot, ctx = getActiveBindContext()) {
+  const m = flatKeyMap(binds, ctx);
+  const p = m && m[slot];
   return PAD_REMAPPABLE.includes(p) ? p : slot;
 }
 
-export function bindButton(binds, slot, phys) {
+function normalizeFlatPadMap(binds) {
+  const out = {};
+  if (!binds || typeof binds !== 'object') return out;
+  for (const s of PAD_REMAPPABLE) if (PAD_REMAPPABLE.includes(binds[s]) && binds[s] !== s) out[s] = binds[s];
+  const all = PAD_REMAPPABLE.map((s) => out[s] || s);
+  return new Set(all).size === all.length ? out : {};
+}
+
+export function bindButton(binds, slot, phys, ctx) {
+  if (ctx !== undefined || isScopedBinds(binds)) {
+    const c = bindContextFor(ctx !== undefined ? ctx : getActiveBindContext());
+    const scoped = migratePadBinds(binds);
+    if (!PAD_REMAPPABLE.includes(slot) || !PAD_REMAPPABLE.includes(phys)) return { binds: scoped, swapped: null };
+    const cur = { ...(scoped[c] || {}) };
+    const old = cur[slot] || slot;
+    let swapped = null;
+    for (const s of PAD_REMAPPABLE) if (s !== slot && (cur[s] || s) === phys) { cur[s] = old; swapped = s; }
+    cur[slot] = phys;
+    const clean = normalizeFlatPadMap(cur);
+    const next = { ...scoped };
+    if (Object.keys(clean).length) next[c] = clean;
+    else delete next[c];
+    return { binds: next, swapped };
+  }
   const out = { ...(binds || {}) };
   if (!PAD_REMAPPABLE.includes(slot) || !PAD_REMAPPABLE.includes(phys)) return { binds: out, swapped: null };
   const old = physicalButton(out, slot);
@@ -183,18 +478,40 @@ export function bindButton(binds, slot, phys) {
   return { binds: normalizePadBinds(out), swapped };
 }
 
-export function normalizePadBinds(binds) {
-  const out = {};
-  if (!binds || typeof binds !== 'object') return out;
-  for (const s of PAD_REMAPPABLE) if (PAD_REMAPPABLE.includes(binds[s]) && binds[s] !== s) out[s] = binds[s];
-  const all = PAD_REMAPPABLE.map((s) => physicalButton(out, s));
-  return new Set(all).size === all.length ? out : {};
+export function normalizePadBinds(binds, ctx) {
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
+  if (ctx !== undefined) {
+    const m = isScopedBinds(binds) ? binds[bindContextFor(ctx)] : binds;
+    return normalizeFlatPadMap(m);
+  }
+  if (isScopedBinds(binds)) {
+    const out = {};
+    for (const c of BIND_CONTEXTS) {
+      if (!binds[c] || typeof binds[c] !== 'object') continue;
+      const clean = normalizeFlatPadMap(binds[c]);
+      if (Object.keys(clean).length) out[c] = clean;
+    }
+    return out;
+  }
+  return normalizeFlatPadMap(binds);
 }
 
-// physical button -> the slot it plays
-export function buttonSlots(binds, layout) {
+// Migrates a flat legacy padBinds object into the scoped per-context schema by applying
+// the legacy permutation across all four contexts, or normalizes an already-scoped object.
+export function migratePadBinds(binds) {
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
+  if (isScopedBinds(binds)) return normalizePadBinds(binds);
+  const flat = normalizeFlatPadMap(binds);
+  if (!Object.keys(flat).length) return {};
+  const out = {};
+  for (const c of BIND_CONTEXTS) out[c] = { ...flat };
+  return out;
+}
+
+// physical button -> the slot it plays (for the active context)
+export function buttonSlots(binds, layout, ctx = getActiveBindContext()) {
   const m = {};
-  for (const s of PAD_BUTTONS) m[nintendoSwap(physicalButton(binds, s), layout)] = s;
+  for (const s of PAD_BUTTONS) m[nintendoSwap(physicalButton(binds, s, ctx), layout)] = s;
   return m;
 }
 
@@ -441,6 +758,31 @@ export function padInfo(id, mapping = '') {
   if (!id) note = 'Geen controller gevonden. Druk op een knop.';
   else if (!standard) note = 'Dit pad meldt geen standaardindeling: de knoppen kunnen verkeerd liggen. Zet de controller in de standaardmodus (letterknoppen), of kies bij Controllerindeling de juiste indeling.';
   return { family, name: id ? name : '', standard, note };
+}
+
+// What a button does in a specific remapping context ('foot', 'vehicle', 'aircraft', 'menu'),
+// for the tabbed controller remap list.
+export function slotUseInContext(slot, ctx = 'foot') {
+  const c = bindContextFor(ctx);
+  if (c === 'menu') {
+    const m = PAD_MAPS.menu[slot];
+    return m && MENU_WORDS[m] ? MENU_WORDS[m][0].toUpperCase() + MENU_WORDS[m].slice(1) : (m ? describe(m) : '');
+  }
+  if (c === 'aircraft') {
+    const parts = [];
+    const add = (mapName, prefix) => {
+      const v = PAD_MAPS[mapName] && PAD_MAPS[mapName][slot];
+      if (!v) return;
+      const d = describe(v);
+      if (d && !parts.some((p) => p.toLowerCase().endsWith(d.toLowerCase()))) parts.push(`${prefix}: ${d}`);
+    };
+    add('heli', 'Heli');
+    add('plane', 'Vliegtuig');
+    add('pigeon', 'Duif');
+    return parts.join(' · ');
+  }
+  const v = PAD_MAPS[c] && PAD_MAPS[c][slot];
+  return v ? describe(v) || '' : '';
 }
 
 // UX-audit 23-11 (S10): wat een knop doet per context, voor de kolommen Te voet, Rijden en Menu in Besturing. Rijden is leeg

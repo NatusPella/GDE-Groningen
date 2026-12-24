@@ -210,7 +210,7 @@ function showCard(mine, w, dt = 0) {
   }
   if (!mine) return;
   if (assistVoor(mine)) {
-    if (!cockpit) cockpit = maakCockpit(undefined, { naam: (k) => keyName(physicalKey(getSettings().keyBinds || {}, tokenKey(k))) });
+    if (!cockpit) cockpit = maakCockpit(undefined, { naam: (k) => keyName(physicalKey(getSettings().keyBinds || {}, tokenKey(k), 'aircraft')) });
     if (!cockpit) return;
     const p = mine.plane;
     if (p.bump) bumpAt = w.time || 0;

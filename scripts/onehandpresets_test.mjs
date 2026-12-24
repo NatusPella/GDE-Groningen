@@ -37,5 +37,10 @@ console.log('onehandpresets_test pausemenu OK');
   assert.equal(physicalKey(az, 'a'), 'q', 'azerty: links op Q');
   assert.equal(physicalKey(az, 'z'), 'w', 'azerty: de oude Z-actie staat op W');
   assert.equal(physicalKey(az, 'q'), 'a', 'azerty: achterom kijken staat op A');
+  const azScoped = applyOneHandPreset({}, 'azerty', 'all');
+  assert.equal(physicalKey(azScoped, 'w', 'foot'), 'z', 'scoped azerty: foot W -> Z');
+  assert.equal(physicalKey(azScoped, 'w', 'aircraft'), 'z', 'scoped azerty: aircraft W -> Z');
+  assert.equal(physicalKey(azScoped, 'z', 'vehicle'), 'w', 'scoped azerty: vehicle Z -> W');
+  assert.ok(onHandPresetApplied(azScoped, 'azerty', 'all'), 'scoped azerty applied check');
   console.log('onehandpresets_test azerty OK');
 }

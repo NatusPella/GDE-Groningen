@@ -23,8 +23,9 @@ const KEY_LABELS = { ' ': 'SPATIE', SPACE: 'SPATIE', ENTER: 'Enter', SHIFT: 'SHI
 export function glyphHtml(token, opts = {}) {
   let inner;
   const gk = esc(token);
+  const ctx = opts.ctx;
   if (token === 'WASD') {
-    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'w'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'a'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 's'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'd'))}</span></span>`;
+    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'w', ctx))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'a', ctx))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 's', ctx))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'd', ctx))}</span></span>`;
   } else if (token === 'ARROWS') {
     inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner('arrowup')}</span><span class="hud-key is-kbg">${keyInner('arrowleft')}</span><span class="hud-key is-kbg">${keyInner('arrowdown')}</span><span class="hud-key is-kbg">${keyInner('arrowright')}</span></span>`;
   } else if (MOUSE_TOKENS.includes(token)) {
@@ -33,7 +34,7 @@ export function glyphHtml(token, opts = {}) {
     inner = `<span class="hud-mouse-g" data-gk="${gk}">` + (mg ? `<span class="pad-g pad-kn pad-key pad-mouse" data-set="keys"${inkAttr('keys', mg.char)} role="img" aria-label="${mg.word}">${mg.char}</span>` : MOUSE_SVG({ LMB: 'l', RMB: 'r', MOUSE: 'move', WHEEL: 'w', MMB: 'w', DRAG: 'move' }[token])) + '</span>';
   } else {
     const canon = tokenKey(token);
-    const phys = physicalKey(getSettings().keyBinds, canon);
+    const phys = physicalKey(getSettings().keyBinds, canon, ctx);
     const gi = keyGlyphInner(phys);
     const label = phys !== canon ? keyName(phys) : (KEY_LABELS[token] || token);
     inner = `<span class="hud-key${gi ? ' is-kbg' : ''}" data-gk="${gk}">` + (gi || esc(label)) + '</span>';
@@ -46,15 +47,15 @@ export function glyphHtml(token, opts = {}) {
 // De tekst van een toets op een minigamebord (minigamekit.js key): de toets waar de actie nu op staat (besluit eigenaar 11-12:
 // toetsen overal aanpasbaar, ook in minigames en voertuigen). Een woord dat geen aanpasbare toets is ('Muis', '&larr;') blijft staan.
 // binds: de toetsindeling (getSettings().keyBinds).
-export function boundKeyText(token, binds = getSettings().keyBinds) {
+export function boundKeyText(token, binds = getSettings().keyBinds, ctx) {
   const t = String(token ?? '');
   const canon = tokenKey(t === 'Spatie' ? 'SPACE' : t);
-  const phys = physicalKey(binds, canon);
+  const phys = physicalKey(binds, canon, ctx);
   return phys !== canon ? keyName(phys) : t;
 }
 
-function keyCap(k) {
-  return esc(keyName(physicalKey(getSettings().keyBinds, k)));
+function keyCap(k, ctx) {
+  return esc(keyName(physicalKey(getSettings().keyBinds, k, ctx)));
 }
 
 // A keyboard key as an icon of the Kenney Input Prompts set (game/fonts/input, CC0): the glyph draws its own key
@@ -152,6 +153,6 @@ export function spokenKeyTokens(text) {
     .replace(SP_WORD, (m, w) => `{${SP_TOKEN[w]}}`);
 }
 
-export function plainKeyText(text) {
-  return String(text).replace(BRACE_KEY_RE, (m, k) => PLAIN_NAMES[k] || keyName(physicalKey(getSettings().keyBinds || {}, tokenKey(k))));
+export function plainKeyText(text, ctx) {
+  return String(text).replace(BRACE_KEY_RE, (m, k) => PLAIN_NAMES[k] || keyName(physicalKey(getSettings().keyBinds || {}, tokenKey(k), ctx)));
 }

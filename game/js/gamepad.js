@@ -11,7 +11,7 @@ import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achte
 // which glyphs the hints show: `pad-active` on <html> plus `data-pad` with
 // the controller family; any real key or mouse use switches back.
 import { comboVoor, maakHerhaal, COMBO_TEKST } from './padcombo.js'; // besluit 14: LT + A herhaalt je laatste actie, LT + Y wisselt van voertuig
-import { padOverride, PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwap, padFamily, coopVraag, vraagOverlay, vraagInloopKlaar, HENGEL_HINT, isSamenSessie, WHEEL_CTX, WHEEL_HOLD_MS } from './controls.js';
+import { padOverride, PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, physicalButton, bindContextFor, setContextProvider, nintendoSwap, padFamily, coopVraag, vraagOverlay, vraagInloopKlaar, HENGEL_HINT, isSamenSessie, WHEEL_CTX, WHEEL_HOLD_MS } from './controls.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
@@ -106,13 +106,17 @@ function layoutFor(id) {
   return pref && pref !== 'auto' ? pref : padFamily(id);
 }
 
+function refreshSlotMap() {
+  slotMap = buttonSlots(padBinds, family, ctx);
+}
+
 function setActive(on, id) {
   const fam = on ? layoutFor(id) : family;
   if (on === active && fam === family) return;
   active = on;
   if (on) noteDevice('pad');
   family = fam;
-  slotMap = buttonSlots(padBinds, family);
+  refreshSlotMap();
   if (input) input.padLook = on;
   const html = document.documentElement;
   html.classList.toggle('pad-active', on);
@@ -507,8 +511,7 @@ function trig(pad, slot) {
 
 let padBinds = {};
 function physicalOf(slot) {
-  const p = padBinds[slot];
-  return p || slot;
+  return physicalButton(padBinds, slot, ctx);
 }
 
 function readSlots(pad) {
@@ -616,6 +619,7 @@ function poll(now) {
     releaseAll();
     closeRadial();
     ctx = nctx;
+    refreshSlotMap();
     mapHandmatig = false; delete document.documentElement.dataset.mapPad; // #1545: een nieuwe situatie begint weer in de pannenstand
     document.documentElement.dataset.padCtx = ctx;
     emit();
@@ -688,10 +692,13 @@ export function initGamepad(inp, w, h = {}) {
   inp.padReset = () => { if (active) releaseAll(); }; // input.reset() laat ook de toetsherhaling en heldAction van de controller los
   world = w;
   hooks = h;
+  const activeCtx = () => bindContextFor(context());
+  if (!inp.getContext) inp.getContext = activeCtx;
+  setContextProvider(activeCtx);
   onSettingsChange((st, key) => {
-    if (!key || key === 'padBinds') { padBinds = { ...st.padBinds }; slotMap = buttonSlots(padBinds, family); }
-    if (key === 'hintSource') { family = layoutFor(currentPad() && currentPad().id); slotMap = buttonSlots(padBinds, family); document.documentElement.dataset.pad = family; emit(); }
-    if (key === 'padLayout' && active) { family = layoutFor(currentPad() && currentPad().id); slotMap = buttonSlots(padBinds, family); document.documentElement.dataset.pad = family; emit(); }
+    if (!key || key === 'padBinds') { padBinds = { ...st.padBinds }; refreshSlotMap(); }
+    if (key === 'hintSource') { family = layoutFor(currentPad() && currentPad().id); refreshSlotMap(); document.documentElement.dataset.pad = family; emit(); }
+    if (key === 'padLayout' && active) { family = layoutFor(currentPad() && currentPad().id); refreshSlotMap(); document.documentElement.dataset.pad = family; emit(); }
   });
   // real keys, clicks, mouse sweeps and touches are noticed by inputdevice.js; they hand the hints back
   onDeviceChange((d) => { if (d !== 'pad' && active) setActive(false); });

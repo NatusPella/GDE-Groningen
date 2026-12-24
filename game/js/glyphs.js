@@ -34,11 +34,11 @@ const SLOT_WORDS = { a: 'onderste knop', b: 'rechter knop', x: 'linker knop', y:
 // De knop die nu op een plek zit (#151): dezelfde herbinding (controls.js physicalButton)
 // en dezelfde Nintendo-wissel als gamepad.js, zodat een hint of een scherm dat zelf een
 // knop leest precies de knop aanwijst die de speler indrukt.
-export function padButton(slot, family = padState().family, binds = getSettings().padBinds) {
-  return nintendoSwap(physicalButton(binds, slot), family);
+export function padButton(slot, family = padState().family, binds = getSettings().padBinds, ctx = padState().ctx) {
+  return nintendoSwap(physicalButton(binds, slot, ctx), family);
 }
 // De plek van die knop in Gamepad.buttons (de W3C-standaardvolgorde).
-export const padButtonIndex = (slot, family, binds) => PAD_BUTTONS.indexOf(padButton(slot, family, binds));
+export const padButtonIndex = (slot, family, binds, ctx) => PAD_BUTTONS.indexOf(padButton(slot, family, binds, ctx));
 
 // De pad van speler 1 (gamepad.js kiest hem, ook met twee spelers). Voor de weinige
 // schermen die zelf een knop lezen omdat de padlaag er geen toets voor stuurt: het
@@ -114,20 +114,21 @@ function render(el) {
     slot = (pad.vraag && !el.closest('[data-pad-ctx]') && vraagSlotFor(token, ctx)) || padSlotFor(token, ctx) || '';
     // de knop die de speler moet indrukken: na het omwisselen van A en B ligt de actie
     // van 'a' op de andere knop, en de hint wijst die aan (#151)
-    if (slot) html = padGlyphInner(physicalButton(getSettings().padBinds, slot), pad.family);
+    if (slot) html = padGlyphInner(physicalButton(getSettings().padBinds, slot, ctx), pad.family);
     else if (padWheelFor(token, ctx)) {
       // geen eigen knop in deze situatie, wel een plek in het acties-wiel: de glyph van Overzicht met "houd" erbij (ds-keycap.css .is-wiel)
       slot = 'view'; wheel = true;
-      html = padGlyphInner(physicalButton(getSettings().padBinds, 'view'), pad.family);
+      html = padGlyphInner(physicalButton(getSettings().padBinds, 'view', ctx), pad.family);
     } else hide = true;
     // driving: WASD is the triggers plus the stick
-    if (token === 'WASD' && PAD_MAPS[ctx] && PAD_MAPS[ctx].stick === 'steer') html = ['rt', 'lt', 'lstick'].map((s) => padGlyphInner(physicalButton(getSettings().padBinds, s), pad.family)).join('');
+    if (token === 'WASD' && PAD_MAPS[ctx] && PAD_MAPS[ctx].stick === 'steer') html = ['rt', 'lt', 'lstick'].map((s) => padGlyphInner(physicalButton(getSettings().padBinds, s, ctx), pad.family)).join('');
   } else if (token) {
     // keyboard: a rebound key shows the key it is on now; a plain text label ('Esc', 'Klik', '←') becomes its icon
+    const ctx = ctxOf(el);
     let label = null;
     if (!el.dataset.gk) {
       const canon = tokenKey(token);
-      const phys = physicalKey(getSettings().keyBinds, canon);
+      const phys = physicalKey(getSettings().keyBinds, canon, ctx);
       if (phys !== canon) { label = keyName(phys); html = label; }
     }
     if (!/</.test(base)) {
@@ -240,5 +241,5 @@ export function initGlyphs() {
   if (document.title) document.title = plainKeyText(document.title);
   onPadChange(() => refreshGlyphs());
   onDeviceChange(() => refreshGlyphs());
-  onSettingsChange((s, key) => { if (key === 'keyBinds') refreshGlyphs(); });
+  onSettingsChange((s, key) => { if (key === 'keyBinds' || key === 'padBinds') refreshGlyphs(); });
 }

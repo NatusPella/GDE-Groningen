@@ -1,7 +1,7 @@
 // Voorinstellingen voor spelen met één hand (#1656): twee indelingen voor de herbindlijst (controls.js). Pure functies,
 // geen DOM. De rest van de indeling blijft zoals de speler hem had; wat een toets verliest gaat via bindKey naar de
 // vrijgekomen toets (nooit twee acties op één toets). Per speler en lokaal (setting keyBinds), niets in de snapshot.
-import { bindKey, normalizeKeyBinds, physicalKey } from './controls.js';
+import { BIND_CONTEXTS, bindKey, contextKeyActions, isScopedBinds, migrateKeyBinds, normalizeKeyBinds, physicalKey } from './controls.js';
 
 // [actie, toets]. Spatie, Shift en Control blijven op hun plek: die bedient de duim of pink van dezelfde hand.
 export const ONE_HAND_PRESETS = {
@@ -27,8 +27,20 @@ export const ONE_HAND_PRESETS = {
 export const ONE_HAND_ORDER = ['rechts', 'links', 'azerty'];
 
 // Zet de voorinstelling op een bestaande indeling. Een onbekende naam laat de indeling zoals hij is.
-export function applyOneHandPreset(binds, name) {
+export function applyOneHandPreset(binds, name, ctx) {
   const p = ONE_HAND_PRESETS[name];
+  if (ctx !== undefined || isScopedBinds(binds)) {
+    let out = migrateKeyBinds(binds);
+    if (!p) return out;
+    const targets = ctx && ctx !== 'all' ? [ctx] : BIND_CONTEXTS;
+    for (const c of targets) {
+      const actions = contextKeyActions(c);
+      for (const [canon, phys] of p.keys) {
+        if (actions.some(([k]) => k === canon)) out = bindKey(out, canon, phys, c).binds;
+      }
+    }
+    return out;
+  }
   let out = normalizeKeyBinds(binds);
   if (!p) return out;
   for (const [canon, phys] of p.keys) out = bindKey(out, canon, phys).binds;
@@ -36,7 +48,15 @@ export function applyOneHandPreset(binds, name) {
 }
 
 // De toetsen van de voorinstelling die in een indeling echt op hun plek staan (voor de melding na het kiezen).
-export function onHandPresetApplied(binds, name) {
+export function onHandPresetApplied(binds, name, ctx) {
   const p = ONE_HAND_PRESETS[name];
-  return !!p && p.keys.every(([canon, phys]) => physicalKey(binds, canon) === phys);
+  if (!p) return false;
+  if (ctx !== undefined || isScopedBinds(binds)) {
+    const targets = ctx && ctx !== 'all' ? [ctx] : BIND_CONTEXTS;
+    return targets.every((c) => {
+      const actions = contextKeyActions(c);
+      return p.keys.every(([canon, phys]) => !actions.some(([k]) => k === canon) || physicalKey(binds, canon, c) === phys);
+    });
+  }
+  return p.keys.every(([canon, phys]) => physicalKey(binds, canon) === phys);
 }

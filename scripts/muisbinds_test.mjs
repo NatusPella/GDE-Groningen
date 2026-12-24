@@ -34,5 +34,8 @@ ok([...tab.toets.keys()].every((k) => !toetsBezet({}, k)), 'en geen toets met ee
 ok(new Set(tab.toets.values()).size === 3, 'alle drie de handelingen bereikbaar');
 const bezet = alleenToetsenbord({ a: 'b' });
 ok(![...muisTabel(bezet).toets.keys()].includes('b'), 'een door de speler gebruikte toets wordt overgeslagen');
+const scopedBezet = alleenToetsenbord({ aircraft: { e: 'b' } });
+ok(![...muisTabel(scopedBezet).toets.keys()].includes('b') && muisTabel(scopedBezet).toets.size === 3, 'scoped keyBinds: bezette toets in aircraft wordt overgeslagen');
+ok(toetsBezet({ aircraft: { e: 'b' } }, 'b') === 'e', 'toetsBezet herkent scoped aircraft binding');
 ok(bronNaam('knop3') === 'Zijknop terug' && bronNaam('toets:b') === 'B', 'namen');
 console.log(`muisbinds_test: ${n} controles ok`);

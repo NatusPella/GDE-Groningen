@@ -104,5 +104,37 @@ function fresh() {
   key('keyup', 't', 'KeyT', { metaKey: true });
 }
 
+// 7. Context-scoped translation and keyup release after switching contexts mid-hold
+{
+  const { bindKey } = await import('../game/js/controls.js');
+  const inp = new Input(window);
+  let mode = 'aircraft';
+  inp.getContext = () => mode;
+  // In aircraft, rudder right ('e') is bound to ';' (free on both desktop and browser); foot keeps defaults.
+  inp.setKeyBinds(bindKey({}, 'e', ';', 'aircraft').binds);
+
+  // Hold ';' in aircraft -> translates to 'e', then switch to foot before releasing ';'
+  key('keydown', ';', 'Semicolon');
+  ok(inp.keys.has('e') && !inp.keys.has(';'), 'aircraft: ; sends E', [...inp.keys].join(','));
+  mode = 'foot';
+  key('keyup', ';', 'Semicolon');
+  ok(inp.keys.size === 0, 'releasing ; after switching aircraft -> foot releases E with no stuck keys', [...inp.keys].join(','));
+
+  // Hold unremapped 'e' in foot, switch to aircraft (where 'e' -> null), then release 'e'
+  mode = 'foot';
+  key('keydown', 'e', 'KeyE');
+  ok(inp.keys.has('e'), 'foot: E sends E');
+  mode = 'aircraft';
+  key('keyup', 'e', 'KeyE');
+  ok(inp.keys.size === 0, 'releasing E after switching foot -> aircraft releases E cleanly', [...inp.keys].join(','));
+
+  // In foot, ';' is not remapped
+  mode = 'foot';
+  key('keydown', ';', 'Semicolon');
+  ok(inp.keys.has(';') && !inp.keys.has('e'), 'foot: ; stays ;', [...inp.keys].join(','));
+  key('keyup', ';', 'Semicolon');
+  ok(inp.keys.size === 0, 'foot: releasing ; clears keys');
+}
+
 console.log(fails ? `\n${fails} FOUT` : '\nremap_modifier_test: alles goed');
 process.exit(fails ? 1 : 0);
