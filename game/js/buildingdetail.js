@@ -300,7 +300,7 @@ const PART = {
   // balconies with railings on the street wall of a block of flats
   balkon(c) {
     const { rec, X } = c, e = rec.mainEdge;
-    if (!e || e.len < 4 || rec.floorCount < 2) return;
+    if (!e || e.len < 4 || rec.floorCount < 2 || rec.wo) return; // een wederopbouwflat heeft al balustrades (#1504)
     const n = Math.max(1, Math.floor((e.len - 0.4) / rec.bay)), bw = e.len / n;
     const step = n >= 4 ? 2 : 1;
     let made = 0;

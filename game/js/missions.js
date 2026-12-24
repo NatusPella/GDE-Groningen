@@ -8,6 +8,7 @@ import { assistTime } from './assistlive.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, scaleTarget, scaleTimeLimit, scaleIncome, storyModeOn } from './difficulty.js'; // #800: de stand schaalt missietijden en vensters
 import { missionStats, fmtTime, failureStats } from './missionstats.js';
+import { showEggCrates, removeEggCrates } from './eggcrates3d.js'; // #955: de eieren achter de trekker
 import { eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText, eggVracht } from './eggspeed.js';
 import { createMissionLanes } from './missionlanes.js';
 import { createMissionGates } from './missiongates.js';
@@ -3002,6 +3003,7 @@ function disposeEindAankleding() {
 
 function disposeStageDressing(keepSet = false) {
   disposeEindAankleding();
+  chainState().eggKrat = removeEggCrates(chainState().eggKrat);
   const S = chainState().stage;
   if (S && S.aaa34) beatStop(S);
   if (S && S.wait) { disposeWaitDressing(S.wait); S.wait = null; }
@@ -3398,7 +3400,9 @@ function eggText(def) {
 
 function updateEggs(dt, world, def) {
   const v = hoofdspeler(world).inVehicle;
-  if (!v || chainState().eggs == null || !dt) { chainState().eggVeh = null; return; }
+  if (!v || chainState().eggs == null || !dt) { chainState().eggVeh = null; if (!v) chainState().eggKrat = removeEggCrates(chainState().eggKrat); return; }
+  // #955: alleen de eieren (M09) staan in kratten achterop; M28 heeft eigen dozen
+  if (!def.eggs.vracht) chainState().eggKrat = showEggCrates(chainState().eggKrat, v, v.z || (world.map.groundHeightAt ? world.map.groundHeightAt(v.x, v.y, 0) || 0 : 0));
   const sp = Math.abs(v.speed);
   if (chainState().eggVeh === v) {
     const decel = (chainState().eggPrev - sp) / dt;

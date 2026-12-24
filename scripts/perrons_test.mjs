@@ -146,6 +146,19 @@ const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     grp2.traverse((o) => { if (o.name === 'perronkap-onder') under2.push(o); });
     ok(under2.length === 1, 'een lange kap met het zwaartepunt naast het perron krijgt toch een lichte onderkant', String(under2.length));
   }
+  // (#917) overlappende luifels: geen twee platen op dezelfde hoogte, en geen lichte onderkant in het vlak van een buurplaat
+  {
+    const veel = Array.from({ length: 8 }, (_, i) => ({ pts: ring(i * 0.5, 5 + i * 0.1) }));
+    const grp3 = C.buildCanopies({ perrons: [row], canopies: veel, rails: [], roads: [], roadsNear: () => [], railNear: () => [] });
+    const onder = [], boven = [];
+    grp3.traverse((o) => {
+      if (o.name !== 'kap-plaat' && o.name !== 'perronkap-onder') return;
+      o.geometry.computeBoundingBox();
+      (o.name === 'kap-plaat' ? boven : onder).push(o.geometry.boundingBox.min.y);
+    });
+    ok(new Set(boven.map((y) => y.toFixed(3))).size === boven.length, 'acht overlappende luifels hangen elk op een eigen hoogte', boven.map((y) => y.toFixed(3)).join(' '));
+    ok(onder.length === 8 && onder.every((u) => boven.every((y) => Math.abs(u - y) > 0.004)), 'geen lichte onderkant valt in het vlak van een buurplaat');
+  }
   if (under[0]) {
     const c = under[0].material.color;
     ok(c.r > 0.5 && c.g > 0.5 && c.b > 0.5, 'de onderkant van de perronkap is licht', `${c.r.toFixed(2)},${c.g.toFixed(2)},${c.b.toFixed(2)}`);

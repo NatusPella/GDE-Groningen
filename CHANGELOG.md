@@ -12,6 +12,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.
 - Het spel gebruikt ongeveer 75 MB minder werkgeheugen en videogeheugen (#1534). Samen spelen: lokaal bij iedereen, ook als gast.
+- Tijdens de eierrit zie je de kratten met eieren achter op de trekker (#955). Samen spelen: lokaal bij wie de missie rijdt.
+- Flats uit de wederopbouw (1945-1969) hebben nu witte balkonbalustrades, trappenhuiskolommen, een donkere dakrand en blinde kopgevels (#1504). Samen spelen: alleen beeld, bij iedereen gelijk.
+- De luifel boven een voordeur valt niet meer in hetzelfde vlak als de verdiepingslijst, dat knipperde bij flats (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
+- Minder flikkerende vlakken op gebouwen: kerken met een dwarsbeuk of aanbouw, dakruitertjes, de portiek bij een toren, houten uitkijktorens en overlappende perronluifels (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
 - In tussenfilmpjes doen de gezichten vaker mee: wie spijt betuigt, boos, verbaasd of blij praat, kijkt ook zo (#1659). Samen spelen: lokaal bij iedereen, uit dezelfde tekst dus voor iedereen gelijk.
 - Samen spelen: wie het spel opende kan nu met E als passagier meerijden in het voertuig dat een gast bestuurt (#1565). Samen spelen: elke speler kan bij elke andere meerijden.
