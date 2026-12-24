@@ -36,7 +36,7 @@ Gegenereerd met `node scripts/controller_ingame_doc.mjs --schrijf` uit `game/js/
 | D-pad ← | Verhaalstap overslaan | O | Roepen: Kom hier (7) |
 | D-pad → | Lak of garagemenu | R | Wijzen: Kijk daar (9) |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (N vasthouden), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K), Groeten of aanspreken (0).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (=), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K), Groeten of aanspreken (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Wapens: Slaan (1), Pistool (2), Geweer (3), Gooien (4).
 
@@ -62,7 +62,7 @@ Wiel, Wapens: Slaan (1), Pistool (2), Geweer (3), Gooien (4).
 | D-pad ← | Verhaalstap overslaan | O | Roepen: Kom hier (7) |
 | D-pad → | Lak of garagemenu | R | Wijzen: Kijk daar (9) |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (N vasthouden), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K), Groeten of aanspreken (0).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (=), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K), Groeten of aanspreken (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Wapens: Slaan (1), Pistool (2), Geweer (3), Gooien (4).
 Wiel, Samen spelen: Snelle zinnen (T, alleen Samen spelen).
@@ -89,7 +89,7 @@ Wiel, Samen spelen: Snelle zinnen (T, alleen Samen spelen).
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (N vasthouden), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (-).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (=), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen).
 
@@ -115,7 +115,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (N vasthouden), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (-).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (=), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -141,7 +141,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (N vasthouden), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Busdienst overnemen (G), Snelheid vasthouden (-).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (=), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Busdienst overnemen (G), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -167,7 +167,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Verhaalstap overslaan | O |  |
 | D-pad → | Lak of garagemenu | R |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (N vasthouden), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (=), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -193,7 +193,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (N vasthouden), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Snelheid vasthouden (-).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eten & EHBO (=), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen).
 
@@ -216,7 +216,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Verhaalstap overslaan | O |  |
 | D-pad → | Minigame of vluchtdienst stoppen | BACKSPACE |  |
 
-Wiel, Spelen: Kaart (M), Eten & EHBO (N vasthouden), Eerste persoon (C), Routepunt naar je doel (5).
+Wiel, Spelen: Kaart (M), Eten & EHBO (=), Eerste persoon (C), Routepunt naar je doel (5).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -242,7 +242,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Vliegtuig: roer links | Q |  |
 | D-pad → | Vliegtuig: roer rechts | E |  |
 
-Wiel, Spelen: Kaart (M), Eten & EHBO (N vasthouden), Eerste persoon (C), Routepunt naar je doel (5).
+Wiel, Spelen: Kaart (M), Eten & EHBO (=), Eerste persoon (C), Routepunt naar je doel (5).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 

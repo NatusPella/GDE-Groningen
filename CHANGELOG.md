@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Eten, vis of een EHBO-doos gebruik je nu tijdens het spelen: met = (aanpasbaar), via Eten & EHBO in het acties-wiel, of op een aanraakscherm via Meer > Eten (PR 1778). Samen spelen: per speler, uit je eigen voorraad, ook als gast.
 - Downloadpagina: de knoppen werken ook voor pre-releases, met korte installatiehulp per apparaat (PR 1777). Samen spelen: niet van toepassing, dit is de website.
 - Downloadpagina: beter te bedienen met toetsenbord en schermlezer, en de kaart voor jouw apparaat staat echt vooraan (PR 1802). Samen spelen: niet van toepassing, dit is de website.
 - Export, kopie en import van een opgeslagen spel nemen nu ook de voortgang mee die bij dat spel hoort, zoals prestaties, verkende streken, bezit, garage, boerderij en loopbaan (PR 1776). Samen spelen: per speler, op het eigen apparaat.
