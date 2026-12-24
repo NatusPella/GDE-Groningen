@@ -75,7 +75,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Herkomstbewijs (build provenance)
         # alleen voor een wereld die in deze run is gebouwd
-        if: ${{ inputs.wereld_run == '' }}
+        if: ${{ vars.GDE_ATTEST == 'true' && (inputs.wereld_run == '') }}
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: uit/gde-world.tgz

@@ -409,13 +409,15 @@ jobs:
           path: pakket
 
       - name: Herkomstbewijs (build provenance)
+        # openbaar logboek buiten de repo: pas aan na akkoord van de eigenaar (constitutie 8)
+        if: ${{ vars.GDE_ATTEST == 'true' }}
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: pakket/GDE-Groningen-*
 
       # alleen als deze run de wereld zelf bouwde; een overgenomen wereld is hier niet gemaakt
       - name: Herkomstbewijs van de wereld
-        if: ${{ needs.plan.outputs.wereld_bron == 'bouwen' }}
+        if: ${{ vars.GDE_ATTEST == 'true' && (needs.plan.outputs.wereld_bron == 'bouwen') }}
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: pakket/gde-world.tgz

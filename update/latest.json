@@ -6,11 +6,7 @@
   "voorlopig": true,
   "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.71.2",
   "downloads": {
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.2/GDE-Groningen-0.71.2-android-debug.apk",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.2/GDE-Groningen-0.71.2-mac.dmg",
     "windows-portable": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.2/GDE-Groningen-0.71.2-windows-portable.exe",
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.2/GDE-Groningen-0.71.2-windows-setup.exe",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.2/GDE-Groningen-0.71.2-windows.zip",
-    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.2/GDE-Groningen-0.71.2-x86_64.AppImage"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.71.2/GDE-Groningen-0.71.2-windows-portable.exe"
   }
 }
