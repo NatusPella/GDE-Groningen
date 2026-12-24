@@ -1359,6 +1359,13 @@ h2 {
   color: var(--ink-bright);
 }
 
+.help-content tbody th {
+  font-weight: 700;
+  text-align: left;
+  background: var(--papier);
+  color: var(--ink-bright);
+}
+
 .help-content code {
   padding: 0.08rem 0.35rem;
   border-radius: 4px;
