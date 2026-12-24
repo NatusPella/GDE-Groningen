@@ -1743,6 +1743,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   }
 
   function updateGameplay(dt) {
+    beginVehicleFrame(world);
     world.time += dt;
     simCadence.enabled = !perfOff('cadans');
     simKern.enabled = !perfOff('simkern');
