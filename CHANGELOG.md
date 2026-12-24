@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Export, kopie en import van een opgeslagen spel nemen nu ook de voortgang mee die bij dat spel hoort, zoals prestaties, verkende streken, bezit, garage, boerderij en loopbaan (PR 1776). Samen spelen: per speler, op het eigen apparaat.
+- Dedicated server: het bewaren van de wereldstand houdt het spel niet meer op (PR 1774). Samen spelen: alleen voor wie zelf een server draait; spelers merken niets anders.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.

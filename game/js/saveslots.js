@@ -482,6 +482,7 @@ export function copySlot(ls, n) {
   const to = freeSlot(ls);
   if (!to) return { ok: false, why: 'vol' };
   if (!writeSlot(ls, to, { ...r.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
+  dropScope(ls0(ls), to); // een lege plek kan nog eigenaar van de werksleutels zijn (nieuw spel zonder save): de kopie erft die niet
   if (!copyScope(ls0(ls), n, to)) {
     cleanupFailedSlot(ls, to);
     return { ok: false, why: 'opslaan' };
@@ -565,6 +566,7 @@ export function importAsNewSlot(ls, text) {
   const n = freeSlot(ls);
   if (!n) return { ok: false, why: 'vol' };
   if (!writeSlot(ls, n, { ...p.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
+  dropScope(ls0(ls), n); // anders wint bij het openen wat er in de werksleutels staat van de meegebrachte voortgang
   if (!writeScope(ls0(ls), n, p.scope)) {
     cleanupFailedSlot(ls, n);
     return { ok: false, why: 'opslaan' };

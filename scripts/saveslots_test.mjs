@@ -425,5 +425,28 @@ ok(S.exportFileName('Mijn Grunn-save!', new Date('2026-08-01T10:00:00Z')) === 'g
     ok(S.listSlots(q).length === 1 && readOwner(q) === 1 && q.getItem(KEYS.exploration) === '{"e":2}', 'copySlot rollback leaves original slot and owner intact');
   }
 }
+// een lege plek die nog eigenaar van de werksleutels is (boot van een nieuw spel zonder save): import en kopie erven niets en verliezen niets
+{
+  const bron = new Mem();
+  S.writeSlot(bron, 1, save(5));
+  activateScope(bron, 1, 1);
+  bron.setItem(KEYS.boerderij, '{"uit":"bestand"}');
+  const tekst = S.exportSlot(bron, 1).text;
+  const vers = new Mem();
+  activateScope(vers, 1, 1);
+  vers.setItem(KEYS.boerderij, '{"uit":"leeg spel"}');
+  const im = S.importAsNewSlot(vers, tekst);
+  activateScope(vers, im.n, 0);
+  ok(im.ok && im.n === 1 && vers.getItem(KEYS.boerderij) === '{"uit":"bestand"}', 'import in een lege eigen plek laadt de voortgang uit het bestand');
+
+  const cp = new Mem();
+  S.writeSlot(cp, 1, save(6));
+  activateScope(cp, 2, 0);
+  cp.setItem(KEYS.boerderij, '{"uit":"leeg spel"}');
+  cp.setItem(`gde-scope-1:${KEYS.boerderij}`, '{"uit":"plek 1"}');
+  const k = S.copySlot(cp, 1);
+  activateScope(cp, k.n, 0);
+  ok(k.ok && k.n === 2 && cp.getItem(KEYS.boerderij) === '{"uit":"plek 1"}', 'kopie naar een lege eigen plek krijgt de voortgang van de bron');
+}
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
