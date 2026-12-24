@@ -198,7 +198,7 @@ const CONTROL_GROUPS = [
     [['N'], 'Volgende zender (vasthouden: radiowiel)'],
     [['U'], 'Geluid aan of uit'],
     [['O'], 'Verhaalstap overslaan'],
-    [['C'], 'Taxi of trein: andere camera ({Y})'],
+    [['C'], 'Taxi of trein: andere camera'],
     [['BACKSPACE'], 'Minigame of dienst stoppen'],
     ...(DESKTOP ? [[['F11'], 'Volledig scherm (ook {ALT}+{ENTER})']] : []),
   ]],
