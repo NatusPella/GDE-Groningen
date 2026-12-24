@@ -1386,6 +1386,7 @@
     "departuretimeline*",
     "livetrains",
     "livebussen",
+    "gtfsfetch",
     "multiplayerbussen",
     "reis*",
     "kaartteleport",
