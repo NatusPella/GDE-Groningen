@@ -8,11 +8,11 @@
 // into the player's own (rebound) key or the controller button.
 import { hoofdspeler } from './players.js';
 
-// seconds (playT) after the start of play in which hints keep a slightly longer gap (GAP_CALM); first-interaction hints appear immediately once the HUD is not busy
+// seconds (playT) after the start of play in which hints keep a longer gap (GAP_CALM); in the first 120 s vehicles and weapons stay quiet while self-started minigames explain themselves right away
 export const CALM_UNTIL = 600;
-// seconds between two hints, so they never pile up (slightly longer in the first ten minutes)
+// seconds between two hints, so they never pile up (longer in the first ten minutes)
 export const GAP = 40;
-export const GAP_CALM = 45;
+export const GAP_CALM = 90;
 // a hint only starts when the player has been in it this long (a stray tap on E does not count)
 export const SETTLE = 1.2;
 
@@ -120,11 +120,14 @@ export function pickHint(st, seen, clock, opts = {}) {
   if (clock.inT < SETTLE) return null;
   const calm = clock.playT < CALM_UNTIL;
   if (clock.playT - clock.lastAt < (calm ? GAP_CALM : GAP)) return null;
+  // in the first minutes only the lessons of onboarding.js; vehicles and weapons wait until the first goal had its turn,
+  // while a self-started minigame gets its explanation right away (#201, #1615)
+  const quiet = calm && clock.playT < 120;
   for (const h of HINTS) {
     if (seen.has(h.id)) continue;
-    if (h.kind === 'vehicle' && st.vehicle === h.match) return h;
+    if (!quiet && h.kind === 'vehicle' && st.vehicle === h.match) return h;
     if (h.kind === 'minigame' && st.minigame === h.match) return h;
-    if (h.kind === 'wapen' && st.weapon === h.match && !st.minigame && !st.vehicle) return h;
+    if (!quiet && h.kind === 'wapen' && st.weapon === h.match && !st.minigame && !st.vehicle) return h;
   }
   return null;
 }
