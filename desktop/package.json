@@ -20,7 +20,10 @@
     "web:zip": "node ../web/build.mjs --zip",
     "web:serve": "node ../web/serve.mjs",
     "android:stage": "npm --prefix ../android run stage",
-    "android:build": "npm --prefix ../android run build"
+    "android:build": "npm --prefix ../android run build",
+    "lint": "cd .. && biome check .",
+    "lint:changed": "cd .. && biome check --changed --no-errors-on-unmatched .",
+    "format": "cd .. && biome format --write ."
   },
   "build": {
     "appId": "nl.natuspella.gde-groningen",
@@ -166,6 +169,7 @@
     "afterPack": "scripts/adhoc-sign.cjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "electron": "45.8.2",
     "electron-builder": "^26.18.1",
     "rimraf": "file:./shims/rimraf-fs"

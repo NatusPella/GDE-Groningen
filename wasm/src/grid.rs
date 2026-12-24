@@ -30,21 +30,37 @@ fn cellof(v: f64, cell: f64) -> i32 {
 /// bounds: n x [minx, miny, maxx, maxy]. Geeft een handvat (pointer) of 0 als het raster te groot wordt of het geheugen op is.
 #[no_mangle]
 pub unsafe extern "C" fn gde_grid_build(bounds: *const f64, n: u32, cell: f64) -> *mut Grid {
-    if !(cell > 0.0) {
+    if cell.is_nan() || cell <= 0.0 {
         return core::ptr::null_mut();
     }
     let n = n as usize;
     let (mut mincx, mut mincy, mut maxcx, mut maxcy) = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
     for i in 0..n {
         let b = bounds.add(4 * i);
-        let (a, bb, c, d) = (cellof(*b, cell), cellof(*b.add(1), cell), cellof(*b.add(2), cell), cellof(*b.add(3), cell));
-        if a < mincx { mincx = a; }
-        if bb < mincy { mincy = bb; }
-        if c > maxcx { maxcx = c; }
-        if d > maxcy { maxcy = d; }
+        let (a, bb, c, d) = (
+            cellof(*b, cell),
+            cellof(*b.add(1), cell),
+            cellof(*b.add(2), cell),
+            cellof(*b.add(3), cell),
+        );
+        if a < mincx {
+            mincx = a;
+        }
+        if bb < mincy {
+            mincy = bb;
+        }
+        if c > maxcx {
+            maxcx = c;
+        }
+        if d > maxcy {
+            maxcy = d;
+        }
     }
     if n == 0 {
-        mincx = 0; mincy = 0; maxcx = 0; maxcy = 0;
+        mincx = 0;
+        mincy = 0;
+        maxcx = 0;
+        maxcy = 0;
     }
     let w = (maxcx as i64 - mincx as i64 + 1).max(1) as u64;
     let h = (maxcy as i64 - mincy as i64 + 1).max(1) as u64;
@@ -56,7 +72,12 @@ pub unsafe extern "C" fn gde_grid_build(bounds: *const f64, n: u32, cell: f64) -
     let mut refs: u64 = 0;
     for i in 0..n {
         let b = bounds.add(4 * i);
-        let (a, bb, c, d) = (cellof(*b, cell), cellof(*b.add(1), cell), cellof(*b.add(2), cell), cellof(*b.add(3), cell));
+        let (a, bb, c, d) = (
+            cellof(*b, cell),
+            cellof(*b.add(1), cell),
+            cellof(*b.add(2), cell),
+            cellof(*b.add(3), cell),
+        );
         if c >= a && d >= bb {
             refs += (c as i64 - a as i64 + 1) as u64 * (d as i64 - bb as i64 + 1) as u64;
         }
@@ -72,7 +93,13 @@ pub unsafe extern "C" fn gde_grid_build(bounds: *const f64, n: u32, cell: f64) -
     let stamp = mem::alloc(4 * n.max(1)) as *mut u32;
     let m1 = mem::mark();
     let fill = mem::alloc(4 * cells.max(1)) as *mut u32;
-    if g.is_null() || bcopy.is_null() || offs.is_null() || items.is_null() || stamp.is_null() || fill.is_null() {
+    if g.is_null()
+        || bcopy.is_null()
+        || offs.is_null()
+        || items.is_null()
+        || stamp.is_null()
+        || fill.is_null()
+    {
         mem::release(m0);
         return core::ptr::null_mut();
     }
@@ -82,7 +109,12 @@ pub unsafe extern "C" fn gde_grid_build(bounds: *const f64, n: u32, cell: f64) -
     }
     for i in 0..n {
         let b = bounds.add(4 * i);
-        let (a, bb, c, d) = (cellof(*b, cell), cellof(*b.add(1), cell), cellof(*b.add(2), cell), cellof(*b.add(3), cell));
+        let (a, bb, c, d) = (
+            cellof(*b, cell),
+            cellof(*b.add(1), cell),
+            cellof(*b.add(2), cell),
+            cellof(*b.add(3), cell),
+        );
         for cx in a..=c {
             for cy in bb..=d {
                 let k = (cx - mincx) as usize * h as usize + (cy - mincy) as usize;
@@ -96,7 +128,12 @@ pub unsafe extern "C" fn gde_grid_build(bounds: *const f64, n: u32, cell: f64) -
     }
     for i in 0..n {
         let b = bounds.add(4 * i);
-        let (a, bb, c, d) = (cellof(*b, cell), cellof(*b.add(1), cell), cellof(*b.add(2), cell), cellof(*b.add(3), cell));
+        let (a, bb, c, d) = (
+            cellof(*b, cell),
+            cellof(*b.add(1), cell),
+            cellof(*b.add(2), cell),
+            cellof(*b.add(3), cell),
+        );
         for cx in a..=c {
             for cy in bb..=d {
                 let k = (cx - mincx) as usize * h as usize + (cy - mincy) as usize;
@@ -110,17 +147,45 @@ pub unsafe extern "C" fn gde_grid_build(bounds: *const f64, n: u32, cell: f64) -
     for i in 0..n {
         *stamp.add(i) = 0;
     }
-    *g = Grid { cell, cx0: mincx, cy0: mincy, w: w as u32, h: h as u32, n: n as u32, gen: 0, _pad: 0, offs, items, bounds: bcopy, stamp };
+    *g = Grid {
+        cell,
+        cx0: mincx,
+        cy0: mincy,
+        w: w as u32,
+        h: h as u32,
+        n: n as u32,
+        gen: 0,
+        _pad: 0,
+        offs,
+        items,
+        bounds: bcopy,
+        stamp,
+    };
     g
 }
 
 /// Items waarvan een cel de querydoos raakt (exact = 1: alleen items waarvan de eigen doos de querydoos raakt).
 /// Schrijft naar out (cap plaatsen) en geeft het aantal terug, of -1 als cap te klein is.
 #[no_mangle]
-pub unsafe extern "C" fn gde_grid_query(g: *mut Grid, minx: f64, miny: f64, maxx: f64, maxy: f64, exact: u32, out: *mut u32, cap: u32) -> i32 {
+pub unsafe extern "C" fn gde_grid_query(
+    g: *mut Grid,
+    minx: f64,
+    miny: f64,
+    maxx: f64,
+    maxy: f64,
+    exact: u32,
+    out: *mut u32,
+    cap: u32,
+) -> i32 {
     let g = &mut *g;
-    let (cxa, cxb) = (cellof(minx, g.cell) as i64 - g.cx0 as i64, cellof(maxx, g.cell) as i64 - g.cx0 as i64);
-    let (cya, cyb) = (cellof(miny, g.cell) as i64 - g.cy0 as i64, cellof(maxy, g.cell) as i64 - g.cy0 as i64);
+    let (cxa, cxb) = (
+        cellof(minx, g.cell) as i64 - g.cx0 as i64,
+        cellof(maxx, g.cell) as i64 - g.cx0 as i64,
+    );
+    let (cya, cyb) = (
+        cellof(miny, g.cell) as i64 - g.cy0 as i64,
+        cellof(maxy, g.cell) as i64 - g.cy0 as i64,
+    );
     let (cxa, cxb) = (cxa.max(0), cxb.min(g.w as i64 - 1));
     let (cya, cyb) = (cya.max(0), cyb.min(g.h as i64 - 1));
     if cxa > cxb || cya > cyb {
@@ -146,7 +211,8 @@ pub unsafe extern "C" fn gde_grid_query(g: *mut Grid, minx: f64, miny: f64, maxx
                 *g.stamp.add(it) = g.gen;
                 if exact != 0 {
                     let b = g.bounds.add(4 * it);
-                    if !(minx <= *b.add(2) && maxx >= *b && miny <= *b.add(3) && maxy >= *b.add(1)) {
+                    if !(minx <= *b.add(2) && maxx >= *b && miny <= *b.add(3) && maxy >= *b.add(1))
+                    {
                         continue;
                     }
                 }

@@ -5,8 +5,8 @@
 #![allow(clippy::too_many_arguments)]
 
 mod fdlibm;
-mod geom;
 mod gdt;
+mod geom;
 mod grid;
 mod mem;
 mod path;

@@ -60,15 +60,36 @@ impl PGrid {
     #[inline]
     fn cx(&self, x: f64) -> i32 {
         let c = ((x - self.ox) * self.inv).floor();
-        if !(c >= 0.0) { 0 } else if c >= self.nx as f64 { self.nx - 1 } else { c as i32 }
+        if c.is_nan() || c < 0.0 {
+            0
+        } else if c >= self.nx as f64 {
+            self.nx - 1
+        } else {
+            c as i32
+        }
     }
     #[inline]
     fn cy(&self, y: f64) -> i32 {
         let c = ((y - self.oy) * self.inv).floor();
-        if !(c >= 0.0) { 0 } else if c >= self.ny as f64 { self.ny - 1 } else { c as i32 }
+        if c.is_nan() || c < 0.0 {
+            0
+        } else if c >= self.ny as f64 {
+            self.ny - 1
+        } else {
+            c as i32
+        }
     }
     /// Zoals PointGrid.build: telsortering, per cel oplopend op index. None bij te weinig geheugen.
-    unsafe fn build(cell: f64, nx: u32, ny: u32, ox: f64, oy: f64, xs: *const f64, ys: *const f64, n: usize) -> Option<PGrid> {
+    unsafe fn build(
+        cell: f64,
+        nx: u32,
+        ny: u32,
+        ox: f64,
+        oy: f64,
+        xs: *const f64,
+        ys: *const f64,
+        n: usize,
+    ) -> Option<PGrid> {
         let cells = nx as usize * ny as usize;
         let cell_start = mem::alloc(4 * (cells + 1)) as *mut i32;
         let items = mem::alloc(4 * n.max(1)) as *mut i32;
@@ -77,7 +98,15 @@ impl PGrid {
         if cell_start.is_null() || items.is_null() || cell_of.is_null() || cur.is_null() {
             return None;
         }
-        let g = PGrid { cell_start, items, nx: nx as i32, ny: ny as i32, inv: 1.0 / cell, ox, oy };
+        let g = PGrid {
+            cell_start,
+            items,
+            nx: nx as i32,
+            ny: ny as i32,
+            inv: 1.0 / cell,
+            ox,
+            oy,
+        };
         for c in 0..=cells {
             *cell_start.add(c) = 0;
         }
@@ -102,7 +131,12 @@ impl PGrid {
     /// queryRadius: de cellen die het vierkant raken, in `out` (cap plaatsen).
     #[inline]
     unsafe fn query(&self, out: *mut i32, cap: usize, x: f64, y: f64, r: f64) -> usize {
-        let (cx0, cx1, cy0, cy1) = (self.cx(x - r), self.cx(x + r), self.cy(y - r), self.cy(y + r));
+        let (cx0, cx1, cy0, cy1) = (
+            self.cx(x - r),
+            self.cx(x + r),
+            self.cy(y - r),
+            self.cy(y + r),
+        );
         let mut k = 0usize;
         for cy in cy0..=cy1 {
             let row = cy * self.nx;
@@ -186,8 +220,12 @@ unsafe fn project(io: &FollowIO, i: usize, qx: f64, qy: f64) -> Option<Proj> {
         let abx = *io.path_x.add(k) - ax;
         let aby = *io.path_y.add(k) - ay;
         let l2 = abx * abx + aby * aby;
-        let mut t = if l2 > 1e-9 { ((qx - ax) * abx + (qy - ay) * aby) / l2 } else { 0.0 };
-        t = if t <= 0.0 { 0.0 } else if t >= 1.0 { 1.0 } else { t };
+        let mut t = if l2 > 1e-9 {
+            ((qx - ax) * abx + (qy - ay) * aby) / l2
+        } else {
+            0.0
+        };
+        t = t.clamp(0.0, 1.0);
         let cx = ax + abx * t;
         let cy = ay + aby * t;
         let d2 = (qx - cx) * (qx - cx) + (qy - cy) * (qy - cy);
@@ -212,7 +250,16 @@ unsafe fn project(io: &FollowIO, i: usize, qx: f64, qy: f64) -> Option<Proj> {
 /// fillPathS + PointGrid.build + stepFollow voor n auto's. grid: cell, nx, ny, ox, oy; near_cap: de capaciteit van de werkruimte (512).
 /// Geeft 0, of -3 bij te weinig geheugen.
 #[no_mangle]
-pub unsafe extern "C" fn gde_sim_follow(io: *const FollowIO, n: u32, cell: f64, nx: u32, ny: u32, ox: f64, oy: f64, near_cap: u32) -> i32 {
+pub unsafe extern "C" fn gde_sim_follow(
+    io: *const FollowIO,
+    n: u32,
+    cell: f64,
+    nx: u32,
+    ny: u32,
+    ox: f64,
+    oy: f64,
+    near_cap: u32,
+) -> i32 {
     let io = &*io;
     let n = n as usize;
     for i in 0..n {
@@ -223,12 +270,20 @@ pub unsafe extern "C" fn gde_sim_follow(io: *const FollowIO, n: u32, cell: f64, 
         }
         *io.path_s.add(a) = 0.0;
         for k in a + 1..b {
-            *io.path_s.add(k) = *io.path_s.add(k - 1) + hypot2(*io.path_x.add(k) - *io.path_x.add(k - 1), *io.path_y.add(k) - *io.path_y.add(k - 1));
+            *io.path_s.add(k) = *io.path_s.add(k - 1)
+                + hypot2(
+                    *io.path_x.add(k) - *io.path_x.add(k - 1),
+                    *io.path_y.add(k) - *io.path_y.add(k - 1),
+                );
         }
     }
     let m0 = mem::mark();
     let near = mem::alloc(4 * near_cap.max(1) as usize) as *mut i32;
-    let grid = if near.is_null() { None } else { PGrid::build(cell, nx, ny, ox, oy, io.x, io.y, n) };
+    let grid = if near.is_null() {
+        None
+    } else {
+        PGrid::build(cell, nx, ny, ox, oy, io.x, io.y, n)
+    };
     let grid = match grid {
         Some(g) => g,
         None => {
@@ -254,9 +309,20 @@ pub unsafe extern "C" fn gde_sim_follow(io: *const FollowIO, n: u32, cell: f64, 
         let creeping = fl & F_CREEPING != 0;
         let (vx, vy, vz, va) = (*io.x.add(i), *io.y.add(i), *io.z.add(i), *io.angle.add(i));
         let (fx, fy) = (va.fcos(), va.fsin());
-        let stop_gap = if chase { 1.0 } else if fl & F_SLOW_VEHICLE != 0 { 0.8 } else { 1.8 };
+        let stop_gap = if chase {
+            1.0
+        } else if fl & F_SLOW_VEHICLE != 0 {
+            0.8
+        } else {
+            1.8
+        };
         let time_gap = if chase { 0.35 } else { 0.9 };
-        let (v_hl, v_hw, v_speed, decel) = (*io.half_len.add(i), *io.half_wid.add(i), *io.speed.add(i), *io.decel.add(i));
+        let (v_hl, v_hw, v_speed, decel) = (
+            *io.half_len.add(i),
+            *io.half_wid.add(i),
+            *io.speed.add(i),
+            *io.decel.add(i),
+        );
         let corridor = v_hl + 3.0 + v_speed.abs() * 0.8;
         let ignoring = *io.ignore_id.add(i);
         let pass_id = *io.pass_id.add(i);
@@ -265,7 +331,11 @@ pub unsafe extern "C" fn gde_sim_follow(io: *const FollowIO, n: u32, cell: f64, 
         for ni in 0..nn {
             let o = *near.add(ni) as usize;
             let ofl = *io.flags.add(o);
-            if o == i || ofl & F_OBSTACLE_SKIP != 0 || *io.id.add(o) == ignoring || (*io.z.add(o) - vz).abs() > 3.0 {
+            if o == i
+                || ofl & F_OBSTACLE_SKIP != 0
+                || *io.id.add(o) == ignoring
+                || (*io.z.add(o) - vz).abs() > 3.0
+            {
                 continue;
             }
             let (o_hl, o_hw) = (*io.half_len.add(o), *io.half_wid.add(o));
@@ -308,7 +378,12 @@ pub unsafe extern "C" fn gde_sim_follow(io: *const FollowIO, n: u32, cell: f64, 
                     }
                 }
                 let side = ((qy - vy) * fx - (qx - vx) * fy).abs();
-                if !passing && !beside_path && fwd < corridor && side < reach - 0.2 && (!hit || fwd < hs) {
+                if !passing
+                    && !beside_path
+                    && fwd < corridor
+                    && side < reach - 0.2
+                    && (!hit || fwd < hs)
+                {
                     hit = true;
                     hs = fwd;
                     htx = fx;
@@ -318,10 +393,11 @@ pub unsafe extern "C" fn gde_sim_follow(io: *const FollowIO, n: u32, cell: f64, 
             if !hit {
                 continue;
             }
-            let mut along = (ofx * *io.speed.add(o) + *io.drift_x.add(o)) * htx + (ofy * *io.speed.add(o) + *io.drift_y.add(o)) * hty;
+            let mut along = (ofx * *io.speed.add(o) + *io.drift_x.add(o)) * htx
+                + (ofy * *io.speed.add(o) + *io.drift_y.add(o)) * hty;
             if along < -1.0 {
                 match project(io, i, *io.x.add(o), *io.y.add(o)) {
-                    Some(p) if !(p.lat > v_hw + o_hw - 0.1) => {}
+                    Some(p) if p.lat.is_nan() || p.lat <= v_hw + o_hw - 0.1 => {}
                     _ => continue,
                 }
                 along = 0.0;
@@ -329,7 +405,11 @@ pub unsafe extern "C" fn gde_sim_follow(io: *const FollowIO, n: u32, cell: f64, 
             let lead = if along > 0.0 { along } else { 0.0 };
             let gap = hs - v_hl - if o_hw > o_hl * 0.2 { o_hw } else { o_hl * 0.2 };
             let room = if chase { 1.0 } else { *io.room.add(o) };
-            let a1 = lead + 0.5 * (gap - stop_gap * room - time_gap * room * if v_speed > 0.0 { v_speed } else { 0.0 });
+            let a1 = lead
+                + 0.5
+                    * (gap
+                        - stop_gap * room
+                        - time_gap * room * if v_speed > 0.0 { v_speed } else { 0.0 });
             let a2 = (2.0 * decel * (gap - stop_gap * room)).max(0.0).sqrt() + lead * 0.7;
             let vf = a1.min(a2).max(0.0);
             if vf < vmax {
@@ -389,7 +469,22 @@ pub unsafe extern "C" fn gde_poly_new(
     if h.is_null() {
         return h;
     }
-    *h = PolyH { np, nx, ny, q: 0, cell, ox, oy, poly_start, px, py, bbox, cell_start, cell_items, stamp };
+    *h = PolyH {
+        np,
+        nx,
+        ny,
+        q: 0,
+        cell,
+        ox,
+        oy,
+        poly_start,
+        px,
+        py,
+        bbox,
+        cell_start,
+        cell_items,
+        stamp,
+    };
     h
 }
 
@@ -449,7 +544,12 @@ impl PolyH {
         }
         let mut j = b - 1;
         for i in a..b {
-            let (xi, yi, xj, yj) = (*self.px.add(i), *self.py.add(i), *self.px.add(j), *self.py.add(j));
+            let (xi, yi, xj, yj) = (
+                *self.px.add(i),
+                *self.py.add(i),
+                *self.px.add(j),
+                *self.py.add(j),
+            );
             if ((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
                 inside = !inside;
             }
@@ -458,12 +558,23 @@ impl PolyH {
         inside
     }
     /// pushOutOfPolys: duwt de cirkel uit de kandidaten (indexen in cand[0..nc]).
-    unsafe fn push_out(&self, cand: *const i32, nc: usize, mut x: f64, mut y: f64, radius: f64) -> (f64, f64) {
+    unsafe fn push_out(
+        &self,
+        cand: *const i32,
+        nc: usize,
+        mut x: f64,
+        mut y: f64,
+        radius: f64,
+    ) -> (f64, f64) {
         for _ in 0..5 {
             for ci in 0..nc {
                 let p = *cand.add(ci) as usize;
                 let bb = self.bbox.add(4 * p);
-                if x < *bb - radius || x > *bb.add(2) + radius || y < *bb.add(1) - radius || y > *bb.add(3) + radius {
+                if x < *bb - radius
+                    || x > *bb.add(2) + radius
+                    || y < *bb.add(1) - radius
+                    || y > *bb.add(3) + radius
+                {
                     continue;
                 }
                 let a = *self.poly_start.add(p) as usize;
@@ -475,8 +586,12 @@ impl PolyH {
                     let abx = *self.px.add(i + 1) - ax;
                     let aby = *self.py.add(i + 1) - ay;
                     let l2 = abx * abx + aby * aby;
-                    let mut t = if l2 > 1e-9 { ((x - ax) * abx + (y - ay) * aby) / l2 } else { 0.0 };
-                    t = if t <= 0.0 { 0.0 } else if t >= 1.0 { 1.0 } else { t };
+                    let mut t = if l2 > 1e-9 {
+                        ((x - ax) * abx + (y - ay) * aby) / l2
+                    } else {
+                        0.0
+                    };
+                    t = t.clamp(0.0, 1.0);
                     let cx = ax + abx * t;
                     let cy = ay + aby * t;
                     let d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
@@ -524,7 +639,15 @@ impl PolyH {
 
 /// resolveCircles: duwt n cirkels (xs, ys in en uit) uit de gebouwen; moved[i] (mag null zijn) = 1 bij een verschuiving. Geeft het aantal verschoven cirkels.
 #[no_mangle]
-pub unsafe extern "C" fn gde_resolve_circles(store: *mut PolyH, xs: *mut f64, ys: *mut f64, radii: *const f64, n: u32, moved: *mut u8, cand_cap: u32) -> i32 {
+pub unsafe extern "C" fn gde_resolve_circles(
+    store: *mut PolyH,
+    xs: *mut f64,
+    ys: *mut f64,
+    radii: *const f64,
+    n: u32,
+    moved: *mut u8,
+    cand_cap: u32,
+) -> i32 {
     let m0 = mem::mark();
     let cand = mem::alloc(4 * cand_cap.max(1) as usize) as *mut i32;
     if cand.is_null() {
@@ -611,7 +734,11 @@ pub unsafe extern "C" fn gde_sim_walkers(
     let m0 = mem::mark();
     let near = mem::alloc(4 * near_cap.max(1) as usize) as *mut i32;
     let cand = mem::alloc(4 * cand_cap.max(1) as usize) as *mut i32;
-    let grid = if near.is_null() || cand.is_null() { None } else { PGrid::build(cell, nx, ny, ox, oy, io.x, io.y, n) };
+    let grid = if near.is_null() || cand.is_null() {
+        None
+    } else {
+        PGrid::build(cell, nx, ny, ox, oy, io.x, io.y, n)
+    };
     let grid = match grid {
         Some(g) => g,
         None => {
@@ -641,7 +768,13 @@ pub unsafe extern "C" fn gde_sim_walkers(
                 let want = dy.atan2(dx);
                 let mut da = wrap_pi(want - a);
                 let max_turn = *io.turn.add(i) * dt;
-                da = if da > max_turn { max_turn } else if da < -max_turn { -max_turn } else { da };
+                da = if da > max_turn {
+                    max_turn
+                } else if da < -max_turn {
+                    -max_turn
+                } else {
+                    da
+                };
                 a = wrap_pi(a + da);
                 let sp = (*io.speed.add(i)).min(d / dt.max(1e-6));
                 vx = a.fcos() * sp;
@@ -683,7 +816,11 @@ pub unsafe extern "C" fn gde_sim_walkers(
                 let lat = dy * fx - dx * fy;
                 let sp_v = *v.speed.add(k);
                 let reach = *v.half_len.add(k) + 2.5 + (if sp_v > 0.0 { sp_v } else { 0.0 }) * 1.1;
-                if fwd < 0.0 || fwd > reach || lat.abs() > *v.half_wid.add(k) + 1.2 || sp_v.abs() < 0.5 {
+                if fwd < 0.0
+                    || fwd > reach
+                    || lat.abs() > *v.half_wid.add(k) + 1.2
+                    || sp_v.abs() < 0.5
+                {
                     continue;
                 }
                 let side = if lat >= 0.0 { 1.0 } else { -1.0 };
@@ -762,7 +899,13 @@ unsafe fn steer(io: &AnimIO, i: usize, tx: f64, ty: f64, turn: f64, dt: f64) {
     let want = (ty - *io.y.add(i)).atan2(tx - *io.x.add(i));
     let mut da = wrap_pi(want - *io.angle.add(i));
     let m = turn * dt;
-    da = if da > m { m } else if da < -m { -m } else { da };
+    da = if da > m {
+        m
+    } else if da < -m {
+        -m
+    } else {
+        da
+    };
     *io.angle.add(i) = wrap_pi(*io.angle.add(i) + da);
 }
 
@@ -895,7 +1038,21 @@ pub unsafe extern "C" fn gde_height_new(
 ) -> *mut HeightH {
     let h = mem::alloc(core::mem::size_of::<HeightH>()) as *mut HeightH;
     if !h.is_null() {
-        *h = HeightH { tw, th, nr, nothers, tile_grid, z, rw, rh, rcell, rx0, ry0, roff, others };
+        *h = HeightH {
+            tw,
+            th,
+            nr,
+            nothers,
+            tile_grid,
+            z,
+            rw,
+            rh,
+            rcell,
+            rx0,
+            ry0,
+            roff,
+            others,
+        };
     }
     h
 }
@@ -913,8 +1070,8 @@ impl HeightH {
         }
         let i = (wf - 2.0).min(u.floor()).max(0.0) as i32;
         let j = (hf - 2.0).min(v.floor()).max(0.0) as i32;
-        let fu = (u - i as f64).min(1.0).max(0.0);
-        let fv = (v - j as f64).min(1.0).max(0.0);
+        let fu = (u - i as f64).clamp(0.0, 1.0);
+        let fv = (v - j as f64).clamp(0.0, 1.0);
         let o = (*self.roff.add(k) + j * w + i) as usize;
         let a = *self.z.add(o) as f64;
         let b = *self.z.add(o + 1) as f64;
@@ -927,10 +1084,12 @@ impl HeightH {
         let ty = ((y - GRID_Y0) / TILE).floor();
         let mut t: i32 = -1;
         if tx >= 0.0 && ty >= 0.0 && tx < self.tw as f64 && ty < self.th as f64 {
-            t = *self.tile_grid.add(ty as usize * self.tw as usize + tx as usize);
+            t = *self
+                .tile_grid
+                .add(ty as usize * self.tw as usize + tx as usize);
             if t >= 0 {
                 let z = self.sample_in(t as usize, x, y);
-                if z == z {
+                if !z.is_nan() {
                     return z;
                 }
             }
@@ -943,11 +1102,15 @@ impl HeightH {
             let ku = k as usize;
             let w = *self.rw.add(ku) as f64 * *self.rcell.add(ku);
             let h = *self.rh.add(ku) as f64 * *self.rcell.add(ku);
-            if x < *self.rx0.add(ku) || y < *self.ry0.add(ku) || x > *self.rx0.add(ku) + w || y > *self.ry0.add(ku) + h {
+            if x < *self.rx0.add(ku)
+                || y < *self.ry0.add(ku)
+                || x > *self.rx0.add(ku) + w
+                || y > *self.ry0.add(ku) + h
+            {
                 continue;
             }
             let z = self.sample_in(ku, x, y);
-            if z == z {
+            if !z.is_nan() {
                 return z;
             }
         }
@@ -956,7 +1119,13 @@ impl HeightH {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn gde_height_at_many(h: *const HeightH, xs: *const f64, ys: *const f64, n: u32, out: *mut f64) {
+pub unsafe extern "C" fn gde_height_at_many(
+    h: *const HeightH,
+    xs: *const f64,
+    ys: *const f64,
+    n: u32,
+    out: *mut f64,
+) {
     let h = &*h;
     for i in 0..n as usize {
         *out.add(i) = h.at(*xs.add(i), *ys.add(i));
@@ -989,7 +1158,11 @@ pub unsafe extern "C" fn gde_write_matrices(
         }
         let a = *angles.add(i);
         let (c, s) = (a.fcos(), a.fsin());
-        let k = if scales.is_null() { scale_one } else { *scales.add(i) };
+        let k = if scales.is_null() {
+            scale_one
+        } else {
+            *scales.add(i)
+        };
         *o = (c * k) as f32;
         *o.add(1) = 0.0;
         *o.add(2) = (s * k) as f32;

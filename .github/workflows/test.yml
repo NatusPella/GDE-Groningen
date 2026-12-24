@@ -98,6 +98,32 @@ jobs:
         if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
         run: node scripts/secrets_scan.mjs --require-history
 
+      - name: Biome-controle (gewijzigde JS en CSS)
+        if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
+        env:
+          GDE_RULES_BASE: ${{ inputs.rules_base || github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
+        shell: bash
+        run: |
+          BASE="${GDE_RULES_BASE:-}"
+          if [ -z "$BASE" ] && git rev-parse --verify origin/main >/dev/null 2>&1; then
+            BASE="$(git merge-base HEAD origin/main)"
+          elif [ -z "$BASE" ] && git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            BASE="HEAD~1"
+          fi
+          if [ -n "$BASE" ]; then
+            ./desktop/node_modules/.bin/biome check --changed --since="$BASE" --no-errors-on-unmatched .
+          else
+            ./desktop/node_modules/.bin/biome check --no-errors-on-unmatched .
+          fi
+
+      - name: Rust-lint (cargo fmt en clippy)
+        if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --manifest-path wasm/Cargo.toml --check
+          cargo clippy --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown -- -D warnings
+
       - name: Python-tests
         if: ${{ !cancelled() && matrix.shard == 1 }}
         shell: bash

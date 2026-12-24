@@ -63,10 +63,17 @@ impl Heap {
 /// Geeft het aantal behandelde heapitems terug, of -1 bij te weinig geheugen.
 #[no_mangle]
 pub unsafe extern "C" fn gde_dijkstra(
-    n: u32, start: *const i32, to: *const i32, len: *const f32,
-    seeds_n: u32, seed_node: *const i32, seed_d: *const f64,
-    need_n: u32, need: *const i32,
-    dist: *mut f64, prev: *mut i32,
+    n: u32,
+    start: *const i32,
+    to: *const i32,
+    len: *const f32,
+    seeds_n: u32,
+    seed_node: *const i32,
+    seed_d: *const f64,
+    need_n: u32,
+    need: *const i32,
+    dist: *mut f64,
+    prev: *mut i32,
 ) -> i32 {
     let n = n as usize;
     for i in 0..n {
@@ -144,8 +151,18 @@ unsafe fn hfn(xs: *const f64, ys: *const f64, v: usize, gx: f64, gy: f64, hs: f6
 /// Geeft het aantal knopen terug, -1 als er geen pad is, -2 als cap te klein is, -3 bij te weinig geheugen.
 #[no_mangle]
 pub unsafe extern "C" fn gde_astar(
-    n: u32, start: *const i32, to: *const i32, len: *const f32, xs: *const f64, ys: *const f64,
-    src: i32, goal: i32, hs: f64, out_path: *mut i32, cap: u32, out_cost: *mut f64,
+    n: u32,
+    start: *const i32,
+    to: *const i32,
+    len: *const f32,
+    xs: *const f64,
+    ys: *const f64,
+    src: i32,
+    goal: i32,
+    hs: f64,
+    out_path: *mut i32,
+    cap: u32,
+    out_cost: *mut f64,
 ) -> i32 {
     let n = n as usize;
     let m = *start.add(n) as usize;
@@ -248,7 +265,14 @@ pub unsafe extern "C" fn gde_work_new(n: u32) -> *mut Work {
     let prev = mem::alloc(4 * n) as *mut i32;
     let gstamp = mem::alloc(4 * n) as *mut i32;
     let gextra = mem::alloc(8 * n) as *mut f64;
-    if w.is_null() || seen.is_null() || done.is_null() || g.is_null() || prev.is_null() || gstamp.is_null() || gextra.is_null() {
+    if w.is_null()
+        || seen.is_null()
+        || done.is_null()
+        || g.is_null()
+        || prev.is_null()
+        || gstamp.is_null()
+        || gextra.is_null()
+    {
         return core::ptr::null_mut();
     }
     for i in 0..n {
@@ -256,7 +280,16 @@ pub unsafe extern "C" fn gde_work_new(n: u32) -> *mut Work {
         *done.add(i) = 0;
         *gstamp.add(i) = 0;
     }
-    *w = Work { n: n as u32, stamp: 0, seen, done, g, prev, gstamp, gextra };
+    *w = Work {
+        n: n as u32,
+        stamp: 0,
+        seen,
+        done,
+        g,
+        prev,
+        gstamp,
+        gextra,
+    };
     w
 }
 
@@ -266,14 +299,31 @@ pub unsafe extern "C" fn gde_work_new(n: u32) -> *mut Work {
 /// Geeft het aantal knopen in het pad, -1 niets gevonden, -2 out_path te klein, -3 geen geheugen, 0 als init_best won (info[0] = init_best).
 #[no_mangle]
 pub unsafe extern "C" fn gde_astar_csr(
-    w: *mut Work, n: u32, start: *const i32, to: *const i32, len: *const f32, xs: *const f64, ys: *const f64, node_extra: *const f32,
-    seeds_n: u32, seed_node: *const i32, seed_cost: *const f64,
-    goals_n: u32, goal_node: *const i32, goal_extra: *const f64,
-    gx: f64, gy: f64, slack: f64, slack2: f64, init_best: f64,
-    out_path: *mut i32, cap: u32, info: *mut f64,
+    w: *mut Work,
+    n: u32,
+    start: *const i32,
+    to: *const i32,
+    len: *const f32,
+    xs: *const f64,
+    ys: *const f64,
+    node_extra: *const f32,
+    seeds_n: u32,
+    seed_node: *const i32,
+    seed_cost: *const f64,
+    goals_n: u32,
+    goal_node: *const i32,
+    goal_extra: *const f64,
+    gx: f64,
+    gy: f64,
+    slack: f64,
+    slack2: f64,
+    init_best: f64,
+    out_path: *mut i32,
+    cap: u32,
+    info: *mut f64,
 ) -> i32 {
     let w = &mut *w;
-    if (n as u32) > w.n {
+    if n > w.n {
         return -3;
     }
     w.stamp += 1;
@@ -296,7 +346,11 @@ pub unsafe extern "C" fn gde_astar_csr(
     }
     let hf = |nd: usize| -> f64 {
         let d = crate::sim::hypot2(*xs.add(nd) - gx, *ys.add(nd) - gy) - slack - slack2;
-        if d > 0.0 { d } else { 0.0 }
+        if d > 0.0 {
+            d
+        } else {
+            0.0
+        }
     };
     for i in 0..seeds_n as usize {
         let nd = *seed_node.add(i) as usize;
@@ -333,7 +387,11 @@ pub unsafe extern "C" fn gde_astar_csr(
             if *w.done.add(mm) == stamp {
                 continue;
             }
-            let extra = if node_extra.is_null() { 0.0 } else { *node_extra.add(mm) as f64 };
+            let extra = if node_extra.is_null() {
+                0.0
+            } else {
+                *node_extra.add(mm) as f64
+            };
             let c = gn + *len.add(e) as f64 + extra;
             if *w.seen.add(mm) == stamp && *w.g.add(mm) <= c {
                 continue;
@@ -380,10 +438,24 @@ pub unsafe extern "C" fn gde_astar_csr(
 /// Geeft het aantal knopen, -1 geen eindpunt, -2 out_path te klein, -3 geen geheugen.
 #[no_mangle]
 pub unsafe extern "C" fn gde_astar_near(
-    w: *mut Work, n: u32, start: *const i32, to: *const i32, len: *const f32, xs: *const f64, ys: *const f64,
-    seeds_n: u32, seed_node: *const i32, seed_cost: *const f64,
-    tx: f64, ty: f64, end_a: i32, end_b: i32, max_nodes: u32,
-    out_path: *mut i32, cap: u32, info: *mut f64,
+    w: *mut Work,
+    n: u32,
+    start: *const i32,
+    to: *const i32,
+    len: *const f32,
+    xs: *const f64,
+    ys: *const f64,
+    seeds_n: u32,
+    seed_node: *const i32,
+    seed_cost: *const f64,
+    tx: f64,
+    ty: f64,
+    end_a: i32,
+    end_b: i32,
+    max_nodes: u32,
+    out_path: *mut i32,
+    cap: u32,
+    info: *mut f64,
 ) -> i32 {
     let w = &mut *w;
     if n > w.n {
