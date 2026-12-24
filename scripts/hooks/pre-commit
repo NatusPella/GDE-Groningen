@@ -10,7 +10,11 @@
 # alleen als je zeker weet dat de treffer geen geheim is. Losse schijfscan: `node scripts/secrets_scan.mjs --tree`.
 #
 # Installeren: node scripts/install_hooks.mjs
-command -v node >/dev/null 2>&1 || { echo "pre-commit: node niet gevonden, geheimenscan overgeslagen"; exit 0; }
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node niet gevonden in PATH; commit tegengehouden omdat de geheimenscan niet kan draaien." >&2
+  echo "Voeg node toe aan PATH, of gebruik alleen \`git commit --no-verify\` als je zeker weet dat er geen geheimen in staan." >&2
+  exit 1
+fi
 if ! node scripts/secrets_scan.mjs --staged; then
   echo ""
   echo "Deze commit is tegengehouden: er staat een geheim in de bestanden die je wilt committen."
