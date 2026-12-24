@@ -1010,6 +1010,16 @@ h2 {
   color: var(--ink-bright);
 }
 
+.slider-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.slider-btn:disabled:hover {
+  background: var(--bg-glow);
+  color: var(--ink);
+}
+
 .slider-dots {
   display: flex;
   flex-wrap: wrap;
@@ -1047,11 +1057,11 @@ h2 {
 
 @media (max-width: 34rem) {
   .slide-caption {
+    position: static;
+    inset: auto;
     padding: 0.9rem 0.95rem 1rem;
-  }
-
-  .slide-caption span:last-child {
-    display: none;
+    border-top: 2px solid var(--inkt);
+    background: var(--papier);
   }
 
   .slider-btn {
@@ -1583,8 +1593,19 @@ h2 {
 }
 
 @media (max-width: 26rem) {
+  .brand {
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
   .brand-text small {
-    display: none;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
   }
 }
 

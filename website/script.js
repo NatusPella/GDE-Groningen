@@ -11,6 +11,9 @@
     const track = slider.querySelector('[data-slider-track]');
     const controls = slider.querySelector('[data-slider-controls]');
     const dotsBox = slider.querySelector('[data-slider-dots]');
+    const prevBtn = slider.querySelector('[data-slider-prev]');
+    const nextBtn = slider.querySelector('[data-slider-next]');
+    const statusBox = slider.querySelector('[data-slider-status]');
     if (!viewport || !track || !dotsBox) continue;
     const slides = [...track.children];
     if (slides.length < 2) continue;
@@ -30,17 +33,34 @@
     if (controls) controls.hidden = false;
 
     function ga(i) {
-      index = Math.max(0, Math.min(slides.length - 1, i));
+      const nieuw = Math.max(0, Math.min(slides.length - 1, i));
+      const gewijzigd = nieuw !== index;
+      index = nieuw;
       const first = slides[0].offsetLeft;
       viewport.scrollTo({ left: slides[index].offsetLeft - first, behavior: reduce.matches ? 'auto' : 'smooth' });
-      zetActief();
+      zetActief(gewijzigd);
     }
 
-    function zetActief() {
+    function zetActief(meld = false) {
       dots.forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
+      slides.forEach((slide, i) => {
+        const actief = i === index;
+        slide.inert = !actief;
+        if (actief) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+      });
+      if (prevBtn) prevBtn.disabled = index === 0;
+      if (nextBtn) nextBtn.disabled = index === slides.length - 1;
+      if (meld && statusBox) {
+        const titel = slides[index].querySelector('.slide-caption strong')?.textContent?.trim() || '';
+        statusBox.textContent = titel
+          ? `${index + 1} van ${slides.length}: ${titel}`
+          : `${index + 1} van ${slides.length}`;
+      }
     }
 
     function uitScroll() {
+      if (!viewport.clientWidth) return;
       const first = slides[0].offsetLeft;
       let dichtst = 0;
       let kleinste = Infinity;
@@ -48,8 +68,9 @@
         const afstand = Math.abs(slide.offsetLeft - first - viewport.scrollLeft);
         if (afstand < kleinste) { kleinste = afstand; dichtst = i; }
       });
+      if (dichtst === index) return;
       index = dichtst;
-      zetActief();
+      zetActief(true);
     }
 
     viewport.addEventListener('scroll', () => {
@@ -59,12 +80,14 @@
 
     viewport.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowLeft') { event.preventDefault(); ga(index - 1); }
-      if (event.key === 'ArrowRight') { event.preventDefault(); ga(index + 1); }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); ga(index + 1); }
+      else if (event.key === 'Home') { event.preventDefault(); ga(0); }
+      else if (event.key === 'End') { event.preventDefault(); ga(slides.length - 1); }
     });
 
-    slider.querySelector('[data-slider-prev]')?.addEventListener('click', () => ga(index - 1));
-    slider.querySelector('[data-slider-next]')?.addEventListener('click', () => ga(index + 1));
-    zetActief();
+    prevBtn?.addEventListener('click', () => ga(index - 1));
+    nextBtn?.addEventListener('click', () => ga(index + 1));
+    zetActief(false);
   }
 
   // ------------------------------------------------------- mobiel menu
