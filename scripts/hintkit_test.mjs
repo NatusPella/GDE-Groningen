@@ -36,12 +36,15 @@ ok(K.pickHint(car, new Set(), { ...late, inT: 1 }) === null, 'not before you hav
 ok(K.pickHint(car, new Set(), late, { enabled: false }) === null, 'off by the setting');
 ok(K.pickHint(car, new Set(), late, { busy: true }) === null, 'not while something else has the player');
 ok(K.pickHint({ ...car, wanted: 2 }, new Set(), late) === null && K.pickHint({ ...car, dead: true }, new Set(), late) === null && K.pickHint({ ...car, paused: true }, new Set(), late) === null, 'not while wanted, dead or paused');
-// calm first ten minutes: nothing in the first two minutes, then a longer gap
-ok(K.pickHint(car, new Set(), { playT: 60, lastAt: -Infinity, inT: 5 }) === null, 'first two minutes are quiet');
+// calm first ten minutes: first-interaction hints appear immediately, then a slightly longer gap
+ok(K.pickHint(car, new Set(), { playT: 10, lastAt: -Infinity, inT: 5 }).id === 'v-auto', 'first vehicle hint appears immediately within first two minutes');
+ok(K.pickHint({ ...car, vehicle: null, minigame: 'kartbaan' }, new Set(), { playT: 15, lastAt: -Infinity, inT: 5 }).id === 'm-kartbaan', 'first minigame hint appears immediately within first two minutes');
+ok(K.pickHint({ ...car, vehicle: null, weapon: 'ranged' }, new Set(), { playT: 20, lastAt: -Infinity, inT: 5 }).id === 'wp-eerste', 'first weapon hint appears immediately within first two minutes');
 ok(K.pickHint(car, new Set(), { playT: 200, lastAt: -Infinity, inT: 5 }) !== null, 'after two minutes a hint may come');
-ok(K.pickHint(car, new Set(), { playT: 200, lastAt: 150, inT: 5 }) === null, 'calm gap between hints is long');
+ok(K.pickHint(car, new Set(), { playT: 200, lastAt: 170, inT: 5 }) === null, 'calm gap between hints is respected');
+ok(K.pickHint(car, new Set(), { playT: 200, lastAt: 150, inT: 5 }) !== null, 'shortened calm gap allows follow-up hint after GAP_CALM');
 ok(K.pickHint(car, new Set(), { playT: 2000, lastAt: 1980, inT: 5 }) === null && K.pickHint(car, new Set(), { playT: 2000, lastAt: 1950, inT: 5 }) !== null, 'normal gap is shorter');
-ok(K.GAP_CALM > K.GAP && K.CALM_UNTIL === 600, 'calm numbers');
+ok(K.GAP_CALM > K.GAP && K.GAP_CALM < 90 && K.CALM_UNTIL === 600, 'calm numbers');
 // one at a time: after showing one, the same hint never repeats and the next kind can follow later
 {
   const seen = new Set();

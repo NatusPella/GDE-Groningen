@@ -39,6 +39,7 @@ import { padGlyphInner } from './glyphs.js';
 import { onDeviceChange, getDevice } from './inputdevice.js';
 import { MENU_PLEKKEN, stadPlek, leesVerleden, bewaarVerleden, kiesVolgende, noteer, maakBeeld } from './menuplekken.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { keyTextHtml } from './keycap.js';
 import { euro } from './geldtekst.js';
 
 // the footer hints (static HTML in index.html) show the controller buttons when a controller was used last
@@ -496,7 +497,7 @@ const FIRST_RUN_MS = 3500;
 function benchmarkFirstRun(opts, done) {
   bootStatusLocked = true;
   const status = document.querySelector('#loading .ld-status');
-  if (status) status.textContent = 'Beeld instellen…';
+  if (status) status.innerHTML = keyTextHtml(esc('Beeld instellen… · {ESC} of {SPACE} om over te slaan'));
   // 23-11 (besluit eigenaar): de meting loopt op Ultra en kiest automatisch de beste stand die hier 60 fps haalt (gfxprofile.js
   // measureAutoPreset, autoPresetFromSample); tot nu toe werd op de standaard (Hoog) gemeten en kon een sterke pc nooit Ultra krijgen
   const ctl = new AbortController();

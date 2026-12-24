@@ -352,7 +352,7 @@ export const SURFACES = {
   diagnose: { files: ['gpudiag.js'], zone: 'B', p: P1, own: 'het venster Technische info (Instellingen > Beeld): de speler opent het zelf en sluit het weer' },
   invoer: { files: ['input.js', 'touch.js', 'aimassist.js'], own: 'invoer en richtkruis; vragen de aandacht niet' },
   dev: { files: ['storydev.js', 'storytest.js', 'testmenu.js', 'padtest.js', 'trailer.js', 'invariantpanel.js'], own: 'ontwikkel- en promohulpen; niet voor de speler' },
-  karaktermaker: { files: ['karaktermakerui.js'], own: 'het beginscherm van de karaktermaker (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning'},
+  karaktermaker: { files: ['karaktermakerui.js', 'newgamesetupui.js'], own: 'het beginscherm van de karaktermaker en het nieuwe-spel-instelscherm (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning'},
   effect: { files: ['postfx3d.js', 'drunk.js', 'gpuherstel.js'], own: 'schermeffect zonder tekst (flits, kleur); geen informatie; gpuherstel.js is de donkere sluier als de beeldkaart even wegvalt' },
 };
 
