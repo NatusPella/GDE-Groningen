@@ -31,3 +31,16 @@ export function jnAntwoord(w, id, nu = Date.now(), voorrang = 5, inloop = inloop
 }
 // Een vraag die zelf sluit (antwoord met de muis, een bericht van de ander) meldt zich af, zodat de volgende meteen aan de beurt is.
 export function jnKlaar(w, id) { const m = w && rijen.get(w); if (m) m.delete(id); }
+
+// Deterministic priority order for bottom-center multiplayer prompt cards (.cp-meedoen):
+// disconnect wait and group votes outrank mission join prompts and story group invites.
+export const COOP_PROMPT_PRIORITY = Object.freeze(['wacht', 'stem', 'meedoen', 'nodig']);
+
+export function activeCoopPrompt(world) {
+  if (!world) return null;
+  if (world.coopWachtOp) return 'wacht';
+  if (world.coopStem) return 'stem';
+  if (world.coopUitnodiging) return 'meedoen';
+  if (world.verhaalNodig) return 'nodig';
+  return null;
+}

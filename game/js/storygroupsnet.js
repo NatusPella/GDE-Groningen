@@ -12,6 +12,7 @@
 // net: { roster: [{ slot, verbinding }], announce(body, slot?), nameOf(slot) }  (hub.roster.spelers en hub.announce)
 import { createRegistry, join, groups, groupOf, invite, answer, goOwn, followMissionGroups, prune, tickInvites, registryEvent, readRegistryEvent, setAway, restore, renumber, setHub, INVITE_SEC, OWN_LABEL } from './storygroups.js';
 import { expireScenes } from './groupscene.js';
+import { jnKlaar } from './jnvraag.js';
 
 export const NODIG_TEKST = {
   vraag: (naam) => `${naam} wil samen met je spelen. {J} = ja, {N} = nee (geen antwoord is nee).`,
@@ -145,6 +146,7 @@ export function antwoordUitnodiging(world, ja) {
   const v = world.verhaalNodig, n = world.coopNet, mij = ownSlot(world);
   if (!v || !n || mij == null) return false;
   world.verhaalNodig = null;
+  jnKlaar(world, 'vgnodig');
   if (n.role === 'host') return hostMessage(world, netVan(world), { k: 'vgvraag', a: 'antwoord', ja: !!ja, van: v.van }, 0, nowOf(world));
   return n.session.sendEvent({ k: 'vgvraag', a: 'antwoord', ja: !!ja, van: v.van }) !== false;
 }

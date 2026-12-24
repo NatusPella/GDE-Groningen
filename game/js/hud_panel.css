@@ -995,3 +995,20 @@ body.bm-eindkaart #story-skip button { max-width: 100%; }
 #hud .sp-limiet[hidden] { display: none; }
 #hud .sp-limiet[data-state="over"] { border-color: var(--mk-mission, #ffd23f); }
 #hud .sp-limiet[data-state="boete"] { background: var(--ds-c-rood-glas); color: var(--hud-redtx); }
+
+/* Vrachtritkaartje (vrachtschermen.js): gebruikt HUD-margetokens en het lagenregister in plaats van losse pixels */
+.vracht-kaartje {
+  position: fixed;
+  top: var(--hud-tr-bottom, calc(var(--hud-top, var(--ds-rand-hud)) + var(--ds-s-8)));
+  right: var(--hud-edge, var(--ds-rand-hud));
+  z-index: var(--ds-laag-balk);
+  max-width: 300px;
+  gap: var(--ds-s-1);
+  pointer-events: none;
+}
+#hud .vracht-kaartje {
+  position: absolute;
+  top: var(--hud-tr-bottom, calc(var(--hud-top) + var(--ds-s-8)));
+  right: var(--hud-edge);
+}
+.vracht-kaartje-l { opacity: 0.7; margin-right: var(--ds-s-2); }

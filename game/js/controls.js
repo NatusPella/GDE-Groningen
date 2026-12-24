@@ -329,6 +329,7 @@ export function coopVraag(w) {
   if (w.coopGastVraag) return true;                                     // de gastheer: doet hij mee met de opdracht van een gast?
   if (w.coopStem) return true;                                          // een stemming over een tijdsprong
   if (w.coopUitnodiging) return true;                                   // Meedoen met deze opdracht?
+  if (w.verhaalNodig) return true;                                      // Samen spelen?: uitnodiging voor een verhaalgroep
   if (w.coopDoelVraag) return true;                                     // een gedeeld doel volgen? (multiplayergoal.js, J of N)
   if (w.coopWisselUi && w.coopWisselUi.vraag) return true;              // het spel overnemen
   const n = w.coopNet;

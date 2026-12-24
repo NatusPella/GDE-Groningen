@@ -366,7 +366,7 @@ html.touch-device :is(#pause-menu .pm-samen, .coop-hold, .cp-overlay, #voorlobby
 html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 
 /* De beloningskaart (samenbeloning.js, ontwerp 24-11) */
-.sb-scherm { position: fixed; inset: 0; z-index: 7100; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
+.sb-scherm { position: fixed; inset: 0; z-index: var(--ds-laag-melding); display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
 .sb-kaart { width: min(1000px, 94vw); background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); overflow: hidden; display: flex; flex-direction: column; gap: var(--ds-s-3); padding-bottom: var(--ds-s-4); }
 .sb-kop { padding: var(--ds-s-2) var(--ds-s-5); background: var(--ds-c-ink-bord); color: var(--ds-c-wit); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop-klein, 28px); letter-spacing: var(--ds-ls-label); text-transform: uppercase; }
 .sb-md { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--ds-s-5); margin: 0 var(--ds-s-5); }
