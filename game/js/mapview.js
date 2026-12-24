@@ -526,8 +526,12 @@ function normalize(s) {
   return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
+let layerRev = 0;
+let discoveryRev = 0;
+
 function setLayer(key, on) {
   storeLayer(key, on);
+  layerRev++;
   if (key === 'buildings') clearTiles();
   state.dirty = true;
 }
@@ -629,6 +633,7 @@ function blurEdge(d, x = 0, y = 0, w = d.w, h = d.h) {
 }
 
 function buildDiscoveryMask() {
+  discoveryRev++;
   const d = discovery;
   if (!d) return;
   if (!d.base || d.base.length !== d.w * d.h) d.base = new Uint8Array(d.w * d.h);
@@ -1928,7 +1933,10 @@ function drawOverlayCached(c, wasDirty, now) {
   oc.clearRect(0, 0, ov.canvas.width, ov.canvas.height);
   oc.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
   state.pinsGebruikt = state.pinsSleutel || '';
-  state.pinsPositieGebruikt = state.pinsPosities || '';
+  const srcCoords = state.pinsCoords || [];
+  const dstCoords = state.pinsCoordsUsed || (state.pinsCoordsUsed = []);
+  dstCoords.length = srcCoords.length;
+  for (let i = 0; i < srcCoords.length; i++) dstCoords[i] = srcCoords[i];
   drawStaticOverlay(oc);
   ov.view = saveView(ov.view); ov.base = state.baseScale; ov.valid = true;
   const keep = c.getTransform();
@@ -2041,58 +2049,549 @@ function drawDeelsMarkering(ctx, x, y, sc) {
   ctx.restore();
 }
 
+// Hoisted constants, reusable buffers, and helpers for drawDynamicMarkers.
+const ACT_PLAY = {
+  carbid: ['carbid', 'Carbid schieten', 'mg:carbid'],
+  kermis: ['kermis', "Botsauto's", 'mg:botsauto'],
+  drift: ['drift', 'Driftzone', 'mg:drift'],
+  discgolf: ['discgolf', 'Discgolf', 'mg:discgolf'],
+  pitchputt: ['pitchputt', 'Pitch & putt', 'mg:pitchputt'],
+  skatepark: ['skatepark', 'Skatepark', 'mg:skatepark'],
+  penalty: ['penalty', 'Penaltyserie Euroborg', 'mg:penalty'],
+  voetbal: ['voetbal', 'Voetbal Euroborg', 'mg:voetbal'],
+  kartbaan: ['kartbaan', 'Karten in Ulrum', 'mg:kartbaan'],
+  zwembad: ['zwembad', 'Zwembad', 'mg:zwembad'],
+  klimtoren: ['klimtoren', 'Klimtoren Zernike', 'mg:klimtoren'],
+  waterski: ['waterski', 'Waterskiën', 'mg:waterski'],
+  vliegschool: ['vliegschool', 'Vliegschool', 'mg:vliegschool'],
+};
+const EMPTY_OPTS = Object.freeze({});
+const DEFAULT_VELD_STIJL = Object.freeze({ vul: 'greenLight', rand: 'greenLight', dash: [], letter: '' });
+// #834: van een onbekende streek ook de bijbanen, vondsten en overige spots verbergen.
+const onbekend = (x, y) => isAreaHidden(x, y);
+const playPick = (id, name, sub, x, y, todo) => ({ goal: { kind: 'play', id, name, sub, x, y }, todo });
+const isEigenPin = (q) => q.kind.startsWith('perceel-eigen');
+const cmpEigenPin = (a, b) => isEigenPin(a) - isEigenPin(b);
+const markStateDirty = () => { if (state) state.dirty = true; };
+const noop = () => {};
+const projectInto = (x, y, o) => { o[0] = x * state.scale + state.ox; o[1] = y * state.scale + state.oy; };
+const _pt2 = [0, 0];
+const _outlineView = { x: 0, y: 0, r: 0, scale: 1 };
+const _outlineStyle = { width: 2.4, own: '', claimed: '' };
+const _typeVisOpts = { alleenBelangrijk: false, tier: 0, isGoal: false };
+const _frameOpts = { actief: false, gedaan: false };
+const _iconDrawOpts = { t: 0, alpha: 1, angle: undefined, vkind: undefined, color: undefined, kleur: undefined, vorm: undefined };
+let _grijsCtx = null, _grijsKind = '', _grijsSx = 0, _grijsSy = 0, _grijsSc = 1;
+const _grijsDraw = () => drawMapIcon(_grijsCtx, _grijsKind, _grijsSx, _grijsSy, _grijsSc, _iconDrawOpts);
+
+const _queueBuf = [];
+const _queuePool = [];
+const _staticPoiBuf = [];
+const _staticPoiPool = [];
+let _staticPoiLen = 0;
+const _visibleQueue = [];
+const _placedBuf = [];
+const _hoverBuf = [];
+const _hoverPool = [];
+const _routePtsBuf = [];
+const _routePtsPool = [];
+const _navTargetsBuf = [];
+const _navTargetsPool = [];
+const _navDrawOpts = { s: 1, t: 0, beweging: true };
+const _navSpeler = { x: 0, y: 0 };
+const _navZorg = { x: 0, y: 0, name: '' };
+let _navWorld = null;
+function stageNavCurrent(pt) { return stageNavPoint(pt, _navWorld); }
+const _navSnapOpts = {
+  speler: _navSpeler, modus: 'auto', busyGame: false, goal: null,
+  stage: stageNavCurrent, missieOpKaart: false, heli: null, zorg: null,
+};
+
+const _dmCtx = {
+  vx0: 0, vy0: 0, vx1: 0, vy1: 0, z: 1, tierIdx: 0, alleenBelangrijk: true,
+  targetBuf: _queueBuf, targetPool: _queuePool, targetLen: 0,
+};
+
+const _staticCache = {
+  valid: false, scale: 0, ox: 0, oy: 0, cw: 0, ch: 0, z: 0, tierIdx: -1,
+  layerRev: -1, discoveryRev: -1, mIdx: -2, mPhase: '', showMission: false,
+  jobId: null, coopRole: '', coopN: -1, percelenVis: false, voetbalVis: false, builtAt: 0,
+};
+
+function invalidateStaticPoiCache() {
+  _staticCache.valid = false;
+}
+
+function getWoningCache() {
+  if (!woningCache) {
+    woningCache = woningKaartCache({
+      st: () => getMarkt(),
+      wijkVan: (map) => (x, y) => {
+        const b = districtAt((map.meta && map.meta.neighbourhoodPoints) || [], x, y);
+        return (b && b.name) || '';
+      },
+    });
+  }
+  return woningCache;
+}
+
+function findMissionSamen(index) {
+  const list = getMissionList();
+  for (let i = 0; i < list.length; i++) if (list[i].index === index) return list[i].samen;
+  return undefined;
+}
+
+function hostName(world) {
+  const roster = world.coopRoster;
+  if (roster) {
+    for (let i = 0; i < roster.length; i++) if (roster[i].slot === 0) return roster[i].naam || 'de ander';
+  }
+  return 'de ander';
+}
+
+function projectRoutePoints(first, rest, appendLast) {
+  let len = 0;
+  const pushPt = (w) => {
+    let pt = _routePtsPool[len];
+    if (!pt) { pt = [0, 0]; _routePtsPool[len] = pt; }
+    pt[0] = w.x * state.scale + state.ox;
+    pt[1] = w.y * state.scale + state.oy;
+    _routePtsBuf[len++] = pt;
+  };
+  if (first) pushPt(first);
+  if (rest) for (let i = 0; i < rest.length; i++) pushPt(rest[i]);
+  if (appendLast) pushPt(appendLast);
+  _routePtsBuf.length = len;
+  return _routePtsBuf;
+}
+
+function icon(layer, kind, x, y, name, opts, sub, pick, samen = null) {
+  const c = _dmCtx;
+  if (!(x >= c.vx0 && x <= c.vx1 && y >= c.vy0 && y <= c.vy1)) return; // pre-cull out-of-view and non-finite coordinates
+  if (layer && !layerOn(layer)) return;
+  if (!mapKindVisible(kind, c.z)) return;
+  // playtest 19-12: elke soort pas vanaf het niveau waar hij bruikbaar is; "Alleen belangrijk" (standaard aan) houdt de kleine soorten tot de wijk weg
+  const act = activityOf(kind);
+  if (act) {
+    _typeVisOpts.alleenBelangrijk = c.alleenBelangrijk;
+    _typeVisOpts.tier = c.tierIdx;
+    _typeVisOpts.isGoal = !!(pick && (pick.isGoal || pick.self));
+    if (!typeVisible(act, _typeVisOpts)) return;
+  }
+  if (!pinBlijftInMist(kind, pick) && discoveryHidden(x, y)) return; // 20-11: in nog onbezocht gebied geen pins, alleen de bewust getoonde doelen
+  const sx = x * state.scale + state.ox;
+  const sy = y * state.scale + state.oy;
+  if (sx < -20 || sy < -20 || sx > state.cw + 20 || sy > state.ch + 20) return;
+  const idx = c.targetLen++;
+  let slot = c.targetPool[idx];
+  if (!slot) {
+    slot = { kind: '', sx: 0, sy: 0, opts: null, name: '', sub: '', x: 0, y: 0, pick: null, samen: null, pri: 0 };
+    c.targetPool[idx] = slot;
+  }
+  slot.kind = kind;
+  slot.sx = sx;
+  slot.sy = sy;
+  slot.opts = opts || null;
+  slot.name = name || '';
+  slot.sub = sub || '';
+  slot.x = x;
+  slot.y = y;
+  slot.pick = pick || null;
+  slot.samen = samen || null;
+  slot.pri = 0;
+  c.targetBuf[idx] = slot;
+}
+
+function onCashTarget(x, y, loot) {
+  icon(null, 'cash', x, y, loot ? 'Geldbuit' : 'Geldwagen');
+}
+
+function onPoliceUnit(x, y, kind) {
+  icon(null, kind, x, y, kind === 'policeHorse' ? 'Bereden politie' : kind === 'policeBike' ? 'Politie op de fiets' : 'Politie');
+}
+
+function copyStaticPoisToQueue() {
+  const n = _staticPoiLen;
+  for (let i = 0; i < n; i++) {
+    const src = _staticPoiBuf[i];
+    const idx = _dmCtx.targetLen++;
+    let slot = _queuePool[idx];
+    if (!slot) {
+      slot = { kind: '', sx: 0, sy: 0, opts: null, name: '', sub: '', x: 0, y: 0, pick: null, samen: null, pri: 0 };
+      _queuePool[idx] = slot;
+    }
+    slot.kind = src.kind;
+    slot.sx = src.sx;
+    slot.sy = src.sy;
+    slot.opts = src.opts;
+    slot.name = src.name;
+    slot.sub = src.sub;
+    slot.x = src.x;
+    slot.y = src.y;
+    slot.pick = src.pick;
+    slot.samen = src.samen;
+    slot.pri = 0;
+    _queueBuf[idx] = slot;
+  }
+}
+
+function collectStaticPois(world, vx0, vy0, vx1, vy1, z, m, job, showMission) {
+  _dmCtx.targetBuf = _staticPoiBuf;
+  _dmCtx.targetPool = _staticPoiPool;
+  _dmCtx.targetLen = 0;
+
+  for (const g of getGaragesForRender()) {
+    if (g.x < vx0 || g.x > vx1 || g.y < vy0 || g.y > vy1) continue;
+    icon('garage', 'garage', g.x, g.y, g.name || 'Garage');
+  }
+  for (const f of facilitiesOf(['hospital', 'gppost'])) {
+    if (f.x < vx0 || f.x > vx1 || f.y < vy0 || f.y > vy1) continue;
+    icon('zorg', 'hospital', f.x, f.y, f.name, EMPTY_OPTS, f.kind === 'hospital' ? 'Ziekenhuis' : 'Huisartsenpost');
+  }
+  for (const f of facilitiesOf('police')) {
+    if (f.x < vx0 || f.x > vx1 || f.y < vy0 || f.y > vy1) continue;
+    icon('politiebureau', 'politiebureau', f.x, f.y, f.name, EMPTY_OPTS, 'Politiebureau');
+  }
+  for (const h of getHomeForRender()) {
+    if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
+    icon('home', 'home', h.x, h.y, h.name, EMPTY_OPTS, h.sub);
+  }
+  for (const h of getHomeGarageForRender()) {
+    if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
+    icon('homeGarage', 'home', h.x, h.y, h.name, EMPTY_OPTS, h.sub);
+  }
+  for (const h of getHomeMooringForRender(world)) {
+    if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
+    icon('home', 'homeMooring', h.x, h.y, h.name, EMPTY_OPTS, h.sub);
+  }
+  for (const h of getHomeHelipadForRender()) {
+    if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
+    icon('home', 'homeHelipad', h.x, h.y, h.name, EMPTY_OPTS, h.sub);
+  }
+
+  if (layerOn('klussen') && !job) {
+    for (const k of getMissionList()) {
+      if (!k.done || (showMission && k.index === m.index) || k.status === 'actief') continue;
+      if (k.start.x < vx0 || k.start.x > vx1 || k.start.y < vy0 || k.start.y > vy1) continue;
+      icon(null, missionMapKind(k.index, false), k.start.x, k.start.y, k.label, { alpha: 0.5 }, `Bijbaan · opnieuw spelen: €${k.klusloon}`, { todo: 'm:' + k.index }, samenWaarschuwing(world, 'missie', k.index, k.samen));
+    }
+  }
+
+  for (const sh of getShopsDecluttered(z >= NEAR_ZOOM ? 1 : 26 / state.scale)) {
+    if (sh.x < vx0 || sh.x > vx1 || sh.y < vy0 || sh.y > vy1) continue;
+    if (onbekend(sh.x, sh.y)) continue;
+    icon(SHOP_TYPES[sh.type].group, 'shop-' + sh.type, sh.x, sh.y, sh.name, EMPTY_OPTS, SHOP_TYPES[sh.type].label);
+  }
+  // horeca (21-11): per zoom gegroepeerd en begrensd (mapdeclutter.js); een groep toont het aantal en zoomt in bij een klik
+  if (layerOn('horeca') && mapKindVisible('horeca', z)) {
+    const wx0 = -state.ox / state.scale, wy0 = -state.oy / state.scale;
+    const wx1 = (state.cw - state.ox) / state.scale, wy1 = (state.ch - state.oy) / state.scale;
+    const fade = fadeIn(z, ICON_MIN_ZOOM.horeca);
+    const fadeOpts = { alpha: fade };
+    for (const h of horecaPlan(getHorecaForRender(), { zoom: z, scale: state.scale, x0: Math.min(wx0, wx1), x1: Math.max(wx0, wx1), y0: Math.min(wy0, wy1), y1: Math.max(wy0, wy1) })) {
+      if (h.n > 1) icon('horeca', 'horeca', h.x, h.y, `${h.n} horecaplekken`, fadeOpts, 'Klik om in te zoomen', { clusterN: h.n });
+      else icon('horeca', 'horeca', h.x, h.y, h.first.name || 'Horeca', fadeOpts, 'Horeca');
+    }
+  }
+
+  for (const ps of getPigeonSpotsForRender()) {
+    if (ps.x < vx0 || ps.x > vx1 || ps.y < vy0 || ps.y > vy1) continue;
+    if (onbekend(ps.x, ps.y)) continue;
+    icon('duif', 'pigeon', ps.x, ps.y, ps.name, EMPTY_OPTS, 'Word een duif', { goal: { kind: 'play', id: 'duif', name: 'Duivenmodus', sub: ps.name, x: ps.x, y: ps.y }, todo: 'mg:duif' }, samenWaarschuwing(world, 'minigame', 'duif'));
+  }
+  for (const hs of getHeliSpotsForRender()) {
+    if (hs.x < vx0 || hs.x > vx1 || hs.y < vy0 || hs.y > vy1) continue;
+    if (onbekend(hs.x, hs.y)) continue;
+    icon('heli', 'heli', hs.x, hs.y, hs.name, EMPTY_OPTS, 'Ballonjacht met de heli', playPick('heli', 'Ballonjacht', hs.name, hs.x, hs.y, 'mg:heli'), samenWaarschuwing(world, 'minigame', 'heli'));
+  }
+  for (const bs of balloonSpotsForRender(world)) {
+    if (bs.x < vx0 || bs.x > vx1 || bs.y < vy0 || bs.y > vy1) continue;
+    if (onbekend(bs.x, bs.y)) continue;
+    icon('heli', 'ballon', bs.x, bs.y, bs.name, EMPTY_OPTS, 'Stap in de mand en stijg op', { goal: { kind: 'place', id: 'ballon', name: 'Ballonvaart', sub: bs.name, x: bs.x, y: bs.y }, todo: 'mg:ballon' });
+  }
+  for (const ps of getPadelSpotsForRender()) {
+    if (ps.x < vx0 || ps.x > vx1 || ps.y < vy0 || ps.y > vy1) continue;
+    if (onbekend(ps.x, ps.y)) continue;
+    icon('padel', 'padel', ps.x, ps.y, ps.name, EMPTY_OPTS, world.time < ps.nextAt ? 'Baan even bezet' : 'Potje padel: volle gezondheid', playPick('padel', 'Padel', ps.name, ps.x, ps.y, 'mg:padel'), samenWaarschuwing(world, 'minigame', 'padel'));
+  }
+  for (const a of activityMapIcons(world)) {
+    if (a.x < vx0 || a.x > vx1 || a.y < vy0 || a.y > vy1) continue;
+    // #825: een streek die deze speler nog niet kent toont geen activiteiten-iconen; de wereld, de
+    // wegen en de missies blijven wel staan (alleen de kaart verbergt ze, niets is onbereikbaar).
+    if (isAreaHidden(a.x, a.y)) continue;
+    const ap = ACT_PLAY[a.layer];
+    icon(a.layer, a.kind, a.x, a.y, a.name, EMPTY_OPTS, a.sub, ap ? playPick(ap[0], ap[1], a.name, a.x, a.y, ap[2]) : null, samenWaarschuwing(world, 'activiteit', a.id));
+  }
+  for (const q of getPostgameSpotsForRender()) {
+    if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
+    if (onbekend(q.x, q.y)) continue;
+    icon('postgame', 'pg-' + q.kind, q.x, q.y, q.name, EMPTY_OPTS, q.busy ? `Nu: ${q.busy.label}` : q.sub, q.id ? { goal: { kind: 'challenge', id: q.id, name: q.name, x: q.x, y: q.y }, todo: 'pg:' + q.id } : null, samenWaarschuwing(world, 'minigame', 'pg_' + q.id));
+  }
+  for (const q of getOnderdeelSpotsForRender()) { if (onbekend(q.x, q.y) || q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
+    icon('onderdeel', 'onderdeel-' + q.id, q.x, q.y, q.naam, EMPTY_OPTS, q.plek, { goal: { kind: 'place', name: q.naam, sub: q.plek, x: q.x, y: q.y } });
+  }
+  for (const q of getWrakduikSpotsForRender()) { if (q.gedoken || onbekend(q.x, q.y) || q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
+    icon('wrakduik', 'wrakduik-' + q.id, q.x, q.y, q.naam, EMPTY_OPTS, `Duiken naar ${q.wrak.naam}`, { goal: { kind: 'place', name: q.naam, sub: q.water, x: q.x, y: q.y } }, samenWaarschuwing(world, 'activiteit', 'wrakduik'));
+  }
+  for (const q of getStreekuitdagingSpotsForRender()) { if (onbekend(q.x, q.y) || q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
+    icon('streekuitdaging', 'hogelandrit', q.x, q.y, q.naam, EMPTY_OPTS, 'Met een voertuig vanaf Warffum', { goal: { kind: 'place', name: q.naam, x: q.x, y: q.y } }, samenWaarschuwing(world, 'activiteit', 'hogelandrit'));
+  }
+  for (const sj of getSideJobSpotsForRender()) {
+    if (sj.x < vx0 || sj.x > vx1 || sj.y < vy0 || sj.y > vy1) continue;
+    if (onbekend(sj.x, sj.y)) continue;
+    const dicht = sideJobGateHint(sj.job.id); // #1131: nog dicht in het verhaal: gedimd, met de zin van het personage
+    icon(sj.job.layer || 'bijbaan', 'sj-' + sj.job.id, sj.x, sj.y, sj.job.name, dicht ? { alpha: 0.4 } : EMPTY_OPTS, dicht || `${sj.job.kicker || 'Bijbaantje'}: ${sj.job.blurb.toLowerCase()}`, { goal: { kind: 'job', id: sj.job.id, name: sj.job.name, sub: 'Bijbaantje', x: sj.x, y: sj.y }, todo: 'job:' + sj.job.id }, samenWaarschuwing(world, 'bijbaan', sj.job.id));
+  }
+  const machinist = plainKeyText('Machinist: pak een stilstaande trein ({E}), dan {G}'); // the map text is plain: the bound keys by name
+  for (const st of getStationsForRender()) {
+    if (st.x < vx0 || st.x > vx1 || st.y < vy0 || st.y > vy1) continue;
+    icon('trein', 'station', st.x, st.y, st.name, EMPTY_OPTS, VILLAGES[st.name] ? `Reizen met de trein · ${VILLAGES[st.name].teaser}. ${machinist}` : `Reizen met de trein. ${machinist}`);
+  }
+  for (const k of kunstKaartPins()) {
+    if (k.x < vx0 || k.x > vx1 || k.y < vy0 || k.y > vy1) continue;
+    icon(null, 'monument', k.x, k.y, k.naam, EMPTY_OPTS, 'Kunstroute'); // de ontdekte kunstwerken (kunst/kunst3d.js): alleen na ontdekking, per speler
+  }
+  for (const q of ommelandMapSpots()) {
+    if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
+    if (onbekend(q.x, q.y)) continue;
+    icon('ommeland', q.kind, q.x, q.y, q.name, EMPTY_OPTS, q.sub);
+  }
+  // het eerbetoonbankje (#832): een eigen icoon, altijd zichtbaar zodat de plek
+  // aan de westgrens te vinden is (ook voordat je er geweest bent)
+  const beppe = beppeMapSpot();
+  if (beppe && beppe.x >= vx0 && beppe.x <= vx1 && beppe.y >= vy0 && beppe.y <= vy1) {
+    icon(null, beppe.kind, beppe.x, beppe.y, beppe.name, EMPTY_OPTS, beppe.sub, { goal: beppe.goal, todo: beppe.todo });
+  }
+  if (markerVisible('percelen')) {
+    for (const q of perceelMapSpots()) {
+      if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
+      if (onbekend(q.x, q.y) && !q.kind.startsWith('perceel-eigen')) continue;
+      icon('percelen', q.kind, q.x, q.y, q.name, EMPTY_OPTS, q.sub, { goal: q.goal });
+    }
+  }
+  // de kaartlaag Voetbal (#1117): de sportparken uit de kaart met hun verzonnen club, gedimd naast de eigen club en de volgende tegenstander (die komen van de activiteit)
+  if (markerVisible('voetbalclub')) {
+    for (const q of voetbalParkSpots()) {
+      if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
+      if (onbekend(q.x, q.y)) continue;
+      icon('voetbal', 'act-voetbal', q.x, q.y, q.name, { alpha: 0.55 }, q.sub, { goal: q.goal });
+    }
+  }
+  for (const e of getEierbalTips()) {
+    if (e.x < vx0 || e.x > vx1 || e.y < vy0 || e.y > vy1) continue;
+    if (onbekend(e.x, e.y)) continue;
+    icon(null, 'eierbalTip', e.x, e.y, 'Eierbal-tip', EMPTY_OPTS, 'Uit de Buukenkaas: hier ligt er eentje verstopt');
+  }
+
+  _staticPoiLen = _dmCtx.targetLen;
+  _staticPoiBuf.length = _staticPoiLen;
+}
+
+function copyPinCoords(placed, dst) {
+  dst.length = placed.length * 2;
+  for (let i = 0; i < placed.length; i++) {
+    dst[i * 2] = Math.round(placed[i].x * 10);
+    dst[i * 2 + 1] = Math.round(placed[i].y * 10);
+  }
+}
+
+function pinsMoved(placed, used) {
+  const n = placed.length * 2;
+  if (!used || used.length !== n) return true;
+  for (let i = 0; i < placed.length; i++) {
+    if (Math.round(placed[i].x * 10) !== used[i * 2] || Math.round(placed[i].y * 10) !== used[i * 2 + 1]) return true;
+  }
+  return false;
+}
+
+function renderPlacedMarker(ctx, q, scBasis, z, t) {
+  const sc = isEigenPin(q) && z < 2 ? scBasis * 1.65 : scBasis;
+  // de vorm van de soort achter het icoon (activityshapes.js): ruit verhaal, rond bijbaan, zeshoek minigame, vierkant winkel ...
+  _frameOpts.actief = q.kind.startsWith('ma-') || !!(q.pick && q.pick.isGoal);
+  _frameOpts.gedaan = q.kind === 'dorpKlaar';
+  drawActivityFrame(ctx, q.kind, q.sx, q.sy, sc, _frameOpts);
+  drawMapIconHalo(ctx, q.kind, q.sx, q.sy, sc);
+  const qo = q.opts;
+  _iconDrawOpts.t = t;
+  _iconDrawOpts.angle = qo ? qo.angle : undefined;
+  _iconDrawOpts.vkind = qo ? qo.vkind : undefined;
+  _iconDrawOpts.color = qo ? qo.color : undefined;
+  _iconDrawOpts.kleur = qo ? qo.kleur : undefined;
+  _iconDrawOpts.vorm = qo ? qo.vorm : undefined;
+  if (q.samen && q.samen.grijs) {
+    _iconDrawOpts.alpha = ((qo && qo.alpha) ?? mapIconAlpha(q.kind, z)) * 0.6;
+    _grijsCtx = ctx; _grijsKind = q.kind; _grijsSx = q.sx; _grijsSy = q.sy; _grijsSc = sc;
+    drawGrijs(ctx, _grijsDraw); // samen spelen: dit werkt nog niet samen (uitgegrijsd)
+  } else {
+    _iconDrawOpts.alpha = (qo && qo.alpha !== undefined) ? qo.alpha : mapIconAlpha(q.kind, z);
+    drawMapIcon(ctx, q.kind, q.sx, q.sy, sc, _iconDrawOpts);
+  }
+  if (q.pick && q.pick.clusterN >= CLUSTER_MIN) drawClusterTelling(ctx, q.sx + 8 * sc, q.sy - 8 * sc, q.pick.clusterN); // een getal alleen als het iets zegt (maptiers.js)
+  if (q.samen && q.samen.deels) drawDeelsMarkering(ctx, q.sx + 7 * sc, q.sy - 7 * sc, sc);
+}
+
+function pushHoverSlot(q, hoverIdx) {
+  const hover = _hoverBuf;
+  const cardH = state.card && state.card.h;
+  let h = _hoverPool[hoverIdx];
+  const pk = q.pick;
+  const tipSub = q.samen ? q.samen.tekst + (q.sub ? ' · ' + q.sub : '') : undefined;
+  const samen = q.samen || (pk ? pk.samen : undefined);
+  if (!h || h === cardH) {
+    hover.push({ sx: q.sx, sy: q.sy, name: q.name, sub: q.sub, tipSub, x: q.x, y: q.y, kind: q.kind,
+      goal: pk ? pk.goal : undefined, todo: pk ? pk.todo : undefined, story: pk ? pk.story : undefined,
+      clusterN: pk ? pk.clusterN : undefined, isGoal: pk ? pk.isGoal : undefined,
+      self: pk ? pk.self : undefined, hier: pk ? pk.hier : undefined, samen });
+    _hoverPool[hoverIdx] = hover[hoverIdx];
+    return;
+  }
+  h.sx = q.sx;
+  h.sy = q.sy;
+  h.name = q.name;
+  h.sub = q.sub;
+  h.tipSub = tipSub;
+  h.x = q.x;
+  h.y = q.y;
+  h.kind = q.kind;
+  h.goal = pk ? pk.goal : undefined;
+  h.todo = pk ? pk.todo : undefined;
+  h.story = pk ? pk.story : undefined;
+  h.clusterN = pk ? pk.clusterN : undefined;
+  h.isGoal = pk ? pk.isGoal : undefined;
+  h.self = pk ? pk.self : undefined;
+  h.hier = pk ? pk.hier : undefined;
+  h.samen = samen;
+  hover[hoverIdx] = h;
+}
+
+function renderNavTargets(ctx, world, ik, scBasis, t) {
+  const careRoute = getCareRoute();
+  _navWorld = world;
+  _navSpeler.x = ik.x;
+  _navSpeler.y = ik.y;
+  _navSnapOpts.busyGame = gameBusy(world);
+  _navSnapOpts.goal = getGoal();
+  _navSnapOpts.missieOpKaart = missionOnMap(world);
+  _navSnapOpts.heli = world.heliRunTarget || null;
+  if (careRoute && careRoute.target) {
+    _navZorg.x = careRoute.target.x;
+    _navZorg.y = careRoute.target.y;
+    _navZorg.name = careRoute.target.name;
+    _navSnapOpts.zorg = _navZorg;
+  } else {
+    _navSnapOpts.zorg = null;
+  }
+  const nav = resolveNavTargets(snapshotFromWorld(world, _navSnapOpts));
+  const palet = markerColors(), actieveRoute = getActiveRoute();
+  const cwMax = state.cw + 30, chMax = state.ch + 30;
+  let len = 0;
+  for (let i = 0; i < nav.alle.length; i++) {
+    const d = nav.alle[i];
+    const sx = d.x * state.scale + state.ox;
+    const sy = d.y * state.scale + state.oy;
+    if (sx <= -30 || sy <= -30 || sx >= cwMax || sy >= chMax) continue;
+    const actief = d.rol === 'actief';
+    const zonderSchijf = d.type === 'eigen';
+    // een wachtend eigen doel heeft al zijn pin: geen tweede icoon eroverheen
+    if (!actief && zonderSchijf) continue;
+    let slot = _navTargetsPool[len];
+    if (!slot) {
+      slot = { sx: 0, sy: 0, kleur: '', icoon: null, actief: false, tekst: '', zonderSchijf: false };
+      _navTargetsPool[len] = slot;
+    }
+    slot.sx = sx;
+    slot.sy = sy;
+    slot.kleur = navColor(d, palet);
+    slot.icoon = GLYPH[d.glyph] || GLYPH.punt;
+    slot.actief = actief;
+    slot.tekst = actief ? compactDistance(distanceFor(d, actieveRoute)) : '';
+    slot.zonderSchijf = zonderSchijf;
+    _navTargetsBuf[len++] = slot;
+  }
+  _navTargetsBuf.length = len;
+  _navDrawOpts.s = Math.max(0.8, Math.min(1.25, scBasis / ICON));
+  _navDrawOpts.t = t;
+  _navDrawOpts.beweging = !reducedMotion();
+  drawMapTargets(ctx, _navTargetsBuf, _navDrawOpts);
+}
+
+function drawHeliRunOverlay(ctx, hm) {
+  ctx.save();
+  for (let i = 0; i < hm.rings.length; i++) {
+    const r = hm.rings[i];
+    if (r.state === 'done' || r.state === 'miss') continue;
+    const sx = r.x * state.scale + state.ox;
+    const sy = r.y * state.scale + state.oy;
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.max(5, 11 * state.scale), 0, Math.PI * 2);
+    ctx.lineWidth = r.state === 'next' ? 3 : 2;
+    ctx.strokeStyle = r.state === 'next' ? INK.ringNext : inkA('ringLater', 0.8);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 2; i++) {
+    const q = i === 0 ? hm.pad : hm.balloon;
+    if (!q) continue;
+    const sx = q.x * state.scale + state.ox;
+    const sy = q.y * state.scale + state.oy;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = i === 0 ? INK.green : INK.balloon;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = INK.cream;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawDynamicMarkers(ctx, world) {
-  const t = performance.now() / 1000;
-  const hover = [];
+  const nowMs = performance.now();
+  const t = nowMs / 1000;
   const z = state.zoom;
-  // pick: what a click on the marker offers ({ goal, todo }, see markerCard)
-  // the icons are queued, then thinned by priority and drawn (mapicons.js)
-  const queue = [];
   const sc = mapIconScale(z);
   const tierIdx = tierIndex(z);
-  // samen spelen: met twee of meer spelers is een onderdeel dat nog niet samen werkt grijs ('nee') of heeft een markering ('deels'), met de melding bij hover en klik
-  const samenVan = (soort, id, status) => samenWaarschuwing(world, soort, id, status);
-  const icon = (layer, kind, x, y, name, opts, sub, pick, samen = null) => {
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return; // een laag zonder echte plek mag geen pin of toFixed-crash geven
-    if (layer && !layerOn(layer)) return;
-    if (!mapKindVisible(kind, z)) return;
-    // playtest 19-12: elke soort pas vanaf het niveau waar hij bruikbaar is; "Alleen belangrijk" (standaard aan) houdt de kleine soorten tot de wijk weg
-    const act = activityOf(kind);
-    if (act && !typeVisible(act, { alleenBelangrijk: layerOn('alleenBelangrijk'), tier: tierIdx, isGoal: !!(pick && (pick.isGoal || pick.self)) })) return;
-    if (!pinBlijftInMist(kind, pick) && discoveryHidden(x, y)) return; // 20-11: in nog onbezocht gebied geen pins, alleen de bewust getoonde doelen
-    const [sx, sy] = toScreen(x, y);
-    if (sx < -20 || sy < -20 || sx > state.cw + 20 || sy > state.ch + 20) return;
-    if (samen) pick = { ...pick, samen };
-    queue.push({ kind, sx, sy, opts, name, sub, x, y, pick, samen });
-  };
+  const vr = viewRect(20);
+  const vx0 = vr[0], vy0 = vr[1], vx1 = vr[2], vy1 = vr[3];
+  _dmCtx.vx0 = vx0; _dmCtx.vy0 = vy0; _dmCtx.vx1 = vx1; _dmCtx.vy1 = vy1;
+  _dmCtx.z = z; _dmCtx.tierIdx = tierIdx;
+  _dmCtx.alleenBelangrijk = layerOn('alleenBelangrijk');
 
   for (const r of getRoutes()) drawFullRoute(ctx, world, t, r);
   // #972 en #1092: je eigen akkers en weilanden als label met statusicoon op het veld, zonder getekend vlak: de catalogusvelden hebben geen
   // echte perceelvorm (kaartdata), en een verzonnen rechthoek als perceelrand hoort niet op de kaart.
-  const eigenVelden = layerOn('percelen') && markerVisible('percelen') ? eigenPerceelVlakken() : [];
+  const percelenAan = layerOn('percelen') && markerVisible('percelen');
+  const eigenVelden = percelenAan ? eigenPerceelVlakken() : [];
   state.eigenVelden = eigenVelden;
   // percelen-29-11: de randen van je percelen en de claims van medespelers, onder de labels; het detail volgt de zoom, een klein perceel blijft als vierkantje staan
-  if (layerOn('percelen') && markerVisible('percelen')) {
+  if (percelenAan) {
     const randen = perceelRanden(world);
-    if (randen.outlines.length) drawOutlines(ctx, outlineSegments(randen.outlines, { x: state.cx, y: state.cy, r: Math.hypot(state.cw, state.ch) / 2 / state.scale, scale: state.scale }), (x, y, o) => { o[0] = x * state.scale + state.ox; o[1] = y * state.scale + state.oy; }, { width: 2.4, own: randen.ownColor || INK.laagEigen, claimed: INK.laagMedespeler });
+    if (randen.outlines.length) {
+      _outlineView.x = state.cx; _outlineView.y = state.cy;
+      _outlineView.r = Math.hypot(state.cw, state.ch) / 2 / state.scale;
+      _outlineView.scale = state.scale;
+      _outlineStyle.own = randen.ownColor || INK.laagEigen;
+      _outlineStyle.claimed = INK.laagMedespeler;
+      drawOutlines(ctx, outlineSegments(randen.outlines, _outlineView), projectInto, _outlineStyle);
+    }
   }
   for (const v of eigenVelden) {
-    const st = v.stijl || { vul: 'greenLight', rand: 'greenLight', dash: [], letter: '' };
+    const st = v.stijl || DEFAULT_VELD_STIJL;
     if (!st.letter) continue;
-    const p = toScreen(v.x, v.y);
+    _pt2[0] = v.x * state.scale + state.ox;
+    _pt2[1] = v.y * state.scale + state.oy;
     ctx.save();
-    tekenVeldLabel(ctx, v, st, p, p, toScreen);
+    tekenVeldLabel(ctx, v, st, _pt2, _pt2, toScreen);
     ctx.restore();
   }
   // epic Bezit (#1098): de kaartlaag Te koop (forsalemap.js): vlakken met prijs, van jou, van een medespeler, niet te koop
   const koopView = layerOn('tekoop') && bezitOpen('land') ? forSaleView(viewRect(), state.scale) : null;
   state.koopVelden = koopView && koopView.mode === 'shapes' ? koopView.shapes : [];
-  if (koopView && koopView.loading) ensureIndex().then(() => { state.dirty = true; }).catch(() => {});
+  if (koopView && koopView.loading) ensureIndex().then(markStateDirty).catch(noop);
   if (koopView) drawForSale(ctx, koopView, toScreen, state.zoom, state.hoverKoopId, state.card && state.card.h && state.card.h.bezit);
   // Woningen (#1409): de kaartlaag Woningen (woningkaart.js): te koop (K), te huur (H) en van jou (W); alleen uit de eigen markt en de kaart zelf, per speler
   if (layerOn('woningen') && markerVisible('woningen')) {
-    woningCache = woningCache || woningKaartCache({ st: () => getMarkt(), wijkVan: (map) => (x, y) => { const b = districtAt((map.meta && map.meta.neighbourhoodPoints) || [], x, y); return (b && b.name) || ''; } });
-    drawWoningen(ctx, woningKaartView(woningCache.get(viewRect(), world.map), viewRect(), state.scale), toScreen, state.zoom);
+    const vr0 = viewRect();
+    drawWoningen(ctx, woningKaartView(getWoningCache().get(vr0, world.map), vr0, state.scale), toScreen, state.zoom);
   }
   // Snackimperium (#1102): de kaartlaag Standplaatsen (pitchmap.js): vrij, van jou, van Us Mem Snacks, van een medespeler
   const standView = layerOn('standplaats') && snackOpen() ? pitchMarkerView(spotRows(), viewRect(), state.scale) : null;
@@ -2101,42 +2600,65 @@ function drawDynamicMarkers(ctx, world) {
   // de OV-lijnen van de bestemming waar de kaartkaart open voor staat (#97)
   if (state.reis) tekenLijnen(ctx, state.reis.lagen, toScreen, 1);
 
-  for (const g of getGaragesForRender()) icon('garage', 'garage', g.x, g.y, g.name || 'Garage');
-  for (const f of facilitiesOf(['hospital', 'gppost'])) icon('zorg', 'hospital', f.x, f.y, f.name, {}, f.kind === 'hospital' ? 'Ziekenhuis' : 'Huisartsenpost');
-  for (const f of facilitiesOf('police')) icon('politiebureau', 'politiebureau', f.x, f.y, f.name, {}, 'Politiebureau');
-  for (const h of getHomeForRender()) icon('home', 'home', h.x, h.y, h.name, {}, h.sub);
-  for (const h of getHomeGarageForRender()) icon('homeGarage', 'home', h.x, h.y, h.name, {}, h.sub);
-  for (const h of getHomeMooringForRender(world)) icon('home', 'homeMooring', h.x, h.y, h.name, {}, h.sub);
-  for (const h of getHomeHelipadForRender()) icon('home', 'homeHelipad', h.x, h.y, h.name, {}, h.sub);
-
   const m = world.mission;
   const job = world.sideJob && world.sideJob.active ? world.sideJob : null;
-  if (job) {
-    for (const d of job.dots) icon(null, 'sj-dot', d.x, d.y, d.label || job.label);
-    if (job.marker) icon(null, 'sj-target', job.marker.x, job.marker.y, job.label, {}, job.goal ? job.goal.label : 'Bijbaan');
-  }
   // map rule: a mission shows only while it runs, as the story's step or as the goal
   const showMission = !!(m && missionOnMap(world) && !job);
-  if (layerOn('klussen') && !job) {
-    for (const k of getMissionList()) {
-      if (!k.done || (showMission && k.index === m.index) || k.status === 'actief') continue;
-      icon(null, missionMapKind(k.index, false), k.start.x, k.start.y, k.label, { alpha: 0.5 }, `Bijbaan · opnieuw spelen: €${k.klusloon}`, { todo: 'm:' + k.index }, samenVan('missie', k.index, k.samen));
-    }
+  const mIdx = m ? m.index : -1;
+  const mPhase = m ? (m.phase || '') : '';
+  const jobId = job ? (job.id || job.label || 1) : 0;
+  const coopRole = world.coopRole || '';
+  const coopN = world.coopRoster ? world.coopRoster.length : 0;
+  const percelenVis = markerVisible('percelen');
+  const voetbalVis = markerVisible('voetbalclub');
+  const scCache = _staticCache;
+  const cacheHit = scCache.valid &&
+    scCache.scale === state.scale && scCache.ox === state.ox && scCache.oy === state.oy &&
+    scCache.cw === state.cw && scCache.ch === state.ch && scCache.z === z && scCache.tierIdx === tierIdx &&
+    scCache.layerRev === layerRev && scCache.discoveryRev === discoveryRev &&
+    scCache.mIdx === mIdx && scCache.mPhase === mPhase && scCache.showMission === showMission &&
+    scCache.jobId === jobId && scCache.coopRole === coopRole && scCache.coopN === coopN &&
+    scCache.percelenVis === percelenVis && scCache.voetbalVis === voetbalVis &&
+    nowMs - scCache.builtAt < 1000;
+
+  if (!cacheHit) {
+    collectStaticPois(world, vx0, vy0, vx1, vy1, z, m, job, showMission);
+    scCache.valid = true;
+    scCache.scale = state.scale; scCache.ox = state.ox; scCache.oy = state.oy;
+    scCache.cw = state.cw; scCache.ch = state.ch; scCache.z = z; scCache.tierIdx = tierIdx;
+    scCache.layerRev = layerRev; scCache.discoveryRev = discoveryRev;
+    scCache.mIdx = mIdx; scCache.mPhase = mPhase; scCache.showMission = showMission;
+    scCache.jobId = jobId; scCache.coopRole = coopRole; scCache.coopN = coopN;
+    scCache.percelenVis = percelenVis; scCache.voetbalVis = voetbalVis; scCache.builtAt = nowMs;
+  }
+
+  _dmCtx.targetBuf = _queueBuf;
+  _dmCtx.targetPool = _queuePool;
+  _dmCtx.targetLen = 0;
+  copyStaticPoisToQueue();
+
+  // Dynamic and moving markers updated each frame.
+  if (job) {
+    for (const d of job.dots) icon(null, 'sj-dot', d.x, d.y, d.label || job.label);
+    if (job.marker) icon(null, 'sj-target', job.marker.x, job.marker.y, job.label, EMPTY_OPTS, job.goal ? job.goal.label : 'Bijbaan');
   }
   if (showMission) {
     const wps = m.phase === 'active' ? m.remainingWaypoints || [] : [];
     if (wps.length) {
-      drawRoute(ctx, [m.marker, ...wps].map((w) => toScreen(w.x, w.y)), ICON);
+      drawRoute(ctx, projectRoutePoints(m.marker, wps, null), ICON);
       for (const w of wps) icon(null, 'waypoint', w.x, w.y, 'Controlepunt');
     }
     icon(null, missionMapKind(m.index, m.phase === 'active'), m.marker.x, m.marker.y,
-      m.label || 'Missie', {}, m.phase === 'active' ? 'Missiedoel' : 'Missie starten', m.phase === 'active' ? null : { todo: 'm:' + m.index }, samenVan('missie', m.index, (getMissionList().find((q) => q.index === m.index) || {}).samen));
+      m.label || 'Missie', EMPTY_OPTS, m.phase === 'active' ? 'Missiedoel' : 'Missie starten', m.phase === 'active' ? null : { todo: 'm:' + m.index }, samenWaarschuwing(world, 'missie', m.index, findMissionSamen(m.index)));
   }
   // samen spelen: het doel van de opdracht van de gastheer staat ook op de kaart van een gast (#368)
-  const gastDoelLijst = world.coopRole === 'client' && !showMission ? gastDoelen(world) : []; // alle doelen van jouw groep, niet alleen het eerste (#452)
-  const gastDoel = gastDoelLijst[0];
+  const gastDoelLijst = world.coopRole === 'client' && !showMission ? gastDoelen(world) : null; // alle doelen van jouw groep, niet alleen het eerste (#452)
+  const gastDoel = gastDoelLijst && gastDoelLijst[0];
   const gastMissie = world.coopMissie || world.coopHostMissie; // de opdracht van deze gast, niet die van een andere groep (#452)
-  for (const gd of gastDoelLijst) icon(null, gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y, gd.soort === 'controle' ? 'Controlepunt' : gd.label || (gastMissie && gastMissie.label) || 'Opdracht', {}, 'Missiedoel van ' + (((world.coopRoster || []).find((r) => r.slot === 0) || {}).naam || 'de ander'));
+  if (gastDoelLijst && gastDoelLijst.length) {
+    const hNaam = hostName(world);
+    for (const gd of gastDoelLijst) icon(null, gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y, gd.soort === 'controle' ? 'Controlepunt' : gd.label || (gastMissie && gastMissie.label) || 'Opdracht', EMPTY_OPTS, 'Missiedoel van ' + hNaam);
+  }
   // samen spelen (#492): op de gastheer de groepen uit het register. De eigen groep komt vooraan en bovenop (eigen: true); de andere
   // groepen mogen gedempt mee, maar overschrijven de eigen markering niet. Loopt de eigen opdracht al op de kaart, dan is die marker
   // genoeg. Een gast kent alleen zijn eigen groep: die staat hierboven al (gastDoelen).
@@ -2144,116 +2666,62 @@ function drawDynamicMarkers(ctx, world) {
     if (gd.eigen && showMission) continue;
     icon(null, gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y,
       gd.soort === 'controle' ? 'Controlepunt' : gd.label || gd.groep || 'Opdracht',
-      gd.eigen ? {} : { alpha: KAART_ANDER_ALPHA },
+      gd.eigen ? EMPTY_OPTS : { alpha: KAART_ANDER_ALPHA },
       gd.eigen ? 'Doel van jouw groep' : `Missiedoel van ${gd.groep || 'een andere groep'}`);
   }
   const gastStart = world.coopRole === 'client' && !showMission && !gastDoel && world.coopHost && world.coopHost.starts && world.coopHost.starts[0]; // (#434)
-  if (gastStart) icon(null, missionMapKind(gastStart.index, false), gastStart.x, gastStart.y, 'Opdracht', {}, 'Begint zodra ' + (((world.coopRoster || []).find((r) => r.slot === 0) || {}).naam || 'de ander') + ' bij de marker staat');
+  if (gastStart) icon(null, missionMapKind(gastStart.index, false), gastStart.x, gastStart.y, 'Opdracht', EMPTY_OPTS, 'Begint zodra ' + hostName(world) + ' bij de marker staat');
   // the story's step stays on the map while a goal of your own waits it out
   const sg = world.storyGuide;
   if (sg && !world.storyFreePlay && !(showMission && Math.hypot(m.marker.x - sg.x, m.marker.y - sg.y) < 4) && !(sg.buy && storyTargetShop(world))) {
-    icon(null, 'missionIdle', sg.x, sg.y, sg.name, {}, 'Verhaal', { story: true });
+    icon(null, 'missionIdle', sg.x, sg.y, sg.name, EMPTY_OPTS, 'Verhaal', { story: true });
   }
   // a story step with a choice (Even onderduiken): the other options too
-  for (const c of world.storyChoices || []) {
-    if (sg && Math.hypot(c.x - sg.x, c.y - sg.y) < 4) continue;
-    icon(null, 'missionIdle', c.x, c.y, c.name, {}, 'Verhaal: of dit', { story: true });
+  if (world.storyChoices) {
+    for (const c of world.storyChoices) {
+      if (sg && Math.hypot(c.x - sg.x, c.y - sg.y) < 4) continue;
+      icon(null, 'missionIdle', c.x, c.y, c.name, EMPTY_OPTS, 'Verhaal: of dit', { story: true });
+    }
   }
 
-  // #834: van een onbekende streek ook de bijbanen, vondsten en overige spots verbergen.
-  const onbekend = (x, y) => isAreaHidden(x, y);
-  for (const o of getOwnedVehiclesForMap(world)) icon('car', 'own', o.x, o.y, 'Jouw ' + o.label, { vkind: o.kind, color: o.color });
-  for (const sh of getShopsDecluttered(z >= NEAR_ZOOM ? 1 : 26 / state.scale)) { if (onbekend(sh.x, sh.y)) continue; icon(SHOP_TYPES[sh.type].group, 'shop-' + sh.type, sh.x, sh.y, sh.name, {}, SHOP_TYPES[sh.type].label); }
-  // horeca (21-11): per zoom gegroepeerd en begrensd (mapdeclutter.js); een groep toont het aantal en zoomt in bij een klik
-  if (layerOn('horeca') && mapKindVisible('horeca', z)) {
-    const [wx0, wy0] = toWorld(0, 0), [wx1, wy1] = toWorld(state.cw, state.ch);
-    const fade = fadeIn(z, ICON_MIN_ZOOM.horeca);
-    for (const h of horecaPlan(getHorecaForRender(), { zoom: z, scale: state.scale, x0: Math.min(wx0, wx1), x1: Math.max(wx0, wx1), y0: Math.min(wy0, wy1), y1: Math.max(wy0, wy1) })) {
-      if (h.n > 1) icon('horeca', 'horeca', h.x, h.y, `${h.n} horecaplekken`, { alpha: fade }, 'Klik om in te zoomen', { clusterN: h.n });
-      else icon('horeca', 'horeca', h.x, h.y, h.first.name || 'Horeca', { alpha: fade }, 'Horeca');
-    }
+  for (const o of getOwnedVehiclesForMap(world)) {
+    if (o.x < vx0 || o.x > vx1 || o.y < vy0 || o.y > vy1) continue;
+    icon('car', 'own', o.x, o.y, 'Jouw ' + o.label, { vkind: o.kind, color: o.color });
   }
   const storyShop = storyTargetShop(world);
   if (storyShop) {
-    const [sx, sy] = toScreen(storyShop.x, storyShop.y);
+    const sx = storyShop.x * state.scale + state.ox;
+    const sy = storyShop.y * state.scale + state.oy;
     drawStoryShopRing(ctx, sx, sy, 13, t);
-    icon(null, 'shop-' + storyShop.type, storyShop.x, storyShop.y, storyShop.name, {}, 'Voor het verhaal: ' + world.storyGuide.name.replace(/^Eerst: /, ''));
+    icon(null, 'shop-' + storyShop.type, storyShop.x, storyShop.y, storyShop.name, EMPTY_OPTS, 'Voor het verhaal: ' + world.storyGuide.name.replace(/^Eerst: /, ''));
   }
-  for (const ps of getPigeonSpotsForRender()) { if (onbekend(ps.x, ps.y)) continue; icon('duif', 'pigeon', ps.x, ps.y, ps.name, {}, 'Word een duif', { goal: { kind: 'play', id: 'duif', name: 'Duivenmodus', sub: ps.name, x: ps.x, y: ps.y }, todo: 'mg:duif' }, samenVan('minigame', 'duif')); }
-  const play = (id, name, sub, x, y, todo) => ({ goal: { kind: 'play', id, name, sub, x, y }, todo });
-  for (const hs of getHeliSpotsForRender()) { if (onbekend(hs.x, hs.y)) continue; icon('heli', 'heli', hs.x, hs.y, hs.name, {}, 'Ballonjacht met de heli', play('heli', 'Ballonjacht', hs.name, hs.x, hs.y, 'mg:heli'), samenVan('minigame', 'heli')); }
-  for (const bs of balloonSpotsForRender(world)) { if (onbekend(bs.x, bs.y)) continue; icon('heli', 'ballon', bs.x, bs.y, bs.name, {}, 'Stap in de mand en stijg op', { goal: { kind: 'place', id: 'ballon', name: 'Ballonvaart', sub: bs.name, x: bs.x, y: bs.y }, todo: 'mg:ballon' }); }
   // a heli run: its rings where they hang, the H to land on and the balloon
   const hm = getHeliRunMarks();
-  if (hm) {
-    ctx.save();
-    for (const r of hm.rings) {
-      if (r.state === 'done' || r.state === 'miss') continue;
-      const [sx, sy] = toScreen(r.x, r.y);
-      ctx.beginPath();
-      ctx.arc(sx, sy, Math.max(5, 11 * state.scale), 0, Math.PI * 2);
-      ctx.lineWidth = r.state === 'next' ? 3 : 2;
-      ctx.strokeStyle = r.state === 'next' ? INK.ringNext : inkA('ringLater', 0.8);
-      ctx.stroke();
-    }
-    for (const [q, col] of [[hm.pad, INK.green], [hm.balloon, INK.balloon]]) {
-      if (!q) continue;
-      const [sx, sy] = toScreen(q.x, q.y);
-      ctx.beginPath();
-      ctx.arc(sx, sy, 7, 0, Math.PI * 2);
-      ctx.fillStyle = col;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = INK.cream;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  for (const ps of getPadelSpotsForRender()) { if (onbekend(ps.x, ps.y)) continue; icon('padel', 'padel', ps.x, ps.y, ps.name, {}, world.time < ps.nextAt ? 'Baan even bezet' : 'Potje padel: volle gezondheid', play('padel', 'Padel', ps.name, ps.x, ps.y, 'mg:padel'), samenVan('minigame', 'padel')); }
-  const ACT_PLAY = { carbid: ['carbid', 'Carbid schieten', 'mg:carbid'], kermis: ['kermis', "Botsauto's", 'mg:botsauto'], drift: ['drift', 'Driftzone', 'mg:drift'], discgolf: ['discgolf', 'Discgolf', 'mg:discgolf'], pitchputt: ['pitchputt', 'Pitch & putt', 'mg:pitchputt'], skatepark: ['skatepark', 'Skatepark', 'mg:skatepark'], penalty: ['penalty', 'Penaltyserie Euroborg', 'mg:penalty'], voetbal: ['voetbal', 'Voetbal Euroborg', 'mg:voetbal'], kartbaan: ['kartbaan', 'Karten in Ulrum', 'mg:kartbaan'], zwembad: ['zwembad', 'Zwembad', 'mg:zwembad'], klimtoren: ['klimtoren', 'Klimtoren Zernike', 'mg:klimtoren'], waterski: ['waterski', 'Waterskiën', 'mg:waterski'], vliegschool: ['vliegschool', 'Vliegschool', 'mg:vliegschool'] };
-  for (const a of activityMapIcons(world)) {
-    // #825: een streek die deze speler nog niet kent toont geen activiteiten-iconen; de wereld, de
-    // wegen en de missies blijven wel staan (alleen de kaart verbergt ze, niets is onbereikbaar).
-    if (isAreaHidden(a.x, a.y)) continue;
-    const ap = ACT_PLAY[a.layer];
-    icon(a.layer, a.kind, a.x, a.y, a.name, {}, a.sub, ap ? play(ap[0], ap[1], a.name, a.x, a.y, ap[2]) : null, samenVan('activiteit', a.id));
-  }
-  for (const q of getPostgameSpotsForRender()) { if (onbekend(q.x, q.y)) continue; icon('postgame', 'pg-' + q.kind, q.x, q.y, q.name, {}, q.busy ? `Nu: ${q.busy.label}` : q.sub, q.id ? { goal: { kind: 'challenge', id: q.id, name: q.name, x: q.x, y: q.y }, todo: 'pg:' + q.id } : null, samenVan('minigame', 'pg_' + q.id)); }
-  for (const q of getOnderdeelSpotsForRender()) { if (onbekend(q.x, q.y)) continue; icon('onderdeel', 'onderdeel-' + q.id, q.x, q.y, q.naam, {}, q.plek, { goal: { kind: 'place', name: q.naam, sub: q.plek, x: q.x, y: q.y } }); }
-  for (const q of getWrakduikSpotsForRender()) { if (q.gedoken || onbekend(q.x, q.y)) continue; icon('wrakduik', 'wrakduik-' + q.id, q.x, q.y, q.naam, {}, `Duiken naar ${q.wrak.naam}`, { goal: { kind: 'place', name: q.naam, sub: q.water, x: q.x, y: q.y } }, samenVan('activiteit', 'wrakduik')); }
-  for (const q of getStreekuitdagingSpotsForRender()) { if (onbekend(q.x, q.y)) continue; icon('streekuitdaging', 'hogelandrit', q.x, q.y, q.naam, {}, 'Met een voertuig vanaf Warffum', { goal: { kind: 'place', name: q.naam, x: q.x, y: q.y } }, samenVan('activiteit', 'hogelandrit')); }
+  if (hm) drawHeliRunOverlay(ctx, hm);
   const ct = !job && world.challengeTarget;
   if (ct) {
-    if (ct.path.length) drawRoute(ctx, [...ct.path, ct].map((w) => toScreen(w.x, w.y)), ICON);
-    icon(null, 'sj-target', ct.x, ct.y, 'Controlepunt', {}, 'Uitdaging');
+    if (ct.path.length) drawRoute(ctx, projectRoutePoints(null, ct.path, ct), ICON);
+    icon(null, 'sj-target', ct.x, ct.y, 'Controlepunt', EMPTY_OPTS, 'Uitdaging');
   }
-  for (const sj of getSideJobSpotsForRender()) { if (onbekend(sj.x, sj.y)) continue; const dicht = sideJobGateHint(sj.job.id); /* #1131: nog dicht in het verhaal: gedimd, met de zin van het personage */ icon(sj.job.layer || 'bijbaan', 'sj-' + sj.job.id, sj.x, sj.y, sj.job.name, dicht ? { alpha: 0.4 } : {}, dicht || `${sj.job.kicker || 'Bijbaantje'}: ${sj.job.blurb.toLowerCase()}`, { goal: { kind: 'job', id: sj.job.id, name: sj.job.name, sub: 'Bijbaantje', x: sj.x, y: sj.y }, todo: 'job:' + sj.job.id }, samenVan('bijbaan', sj.job.id)); }
-  const machinist = plainKeyText('Machinist: pak een stilstaande trein ({E}), dan {G}'); // the map text is plain: the bound keys by name
-  for (const st of getStationsForRender()) icon('trein', 'station', st.x, st.y, st.name, {}, VILLAGES[st.name] ? `Reizen met de trein · ${VILLAGES[st.name].teaser}. ${machinist}` : `Reizen met de trein. ${machinist}`);
+  const hoofd = hoofdspeler(world);
   // de bushaltes rond de speler (ovmissie.js): bij elke halte kan een busdienst beginnen; zelfde filter als de stations
-  for (const h of haltesVoorKaart(hoofdspeler(world))) icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, {}, 'Een busdienst starten: loop erheen en druk E');
+  for (const h of haltesVoorKaart(hoofd)) {
+    if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
+    icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, EMPTY_OPTS, 'Een busdienst starten: loop erheen en druk E');
+  }
   // #922: de live bussen van vandaag, met hun lijn en dienst als label
-  for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, {}, b.sub); // een gast: de bussen van de host
-  for (const k of kunstKaartPins()) icon(null, 'monument', k.x, k.y, k.naam, {}, 'Kunstroute'); // de ontdekte kunstwerken (kunst/kunst3d.js): alleen na ontdekking, per speler
+  for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, EMPTY_OPTS, b.sub); // een gast: de bussen van de host
   // de terugval als er geen live gegevens zijn: de bussen van het spel, duidelijk als Rooster gemarkeerd (busbron.js)
-  for (const b of roosterBusMarks(world, 3)) icon(null, 'roosterbus', b.x, b.y, b.label, {}, b.sub);
-  for (const b of gekaapteBusMarks(world, 4)) icon(null, 'kaapbus', b.x, b.y, b.label, {}, b.sub); // een gekaapte live bus (#1493)
-  for (const q of ommelandMapSpots()) { if (onbekend(q.x, q.y)) continue; icon('ommeland', q.kind, q.x, q.y, q.name, {}, q.sub); }
-  // het eerbetoonbankje (#832): een eigen icoon, altijd zichtbaar zodat de plek
-  // aan de westgrens te vinden is (ook voordat je er geweest bent)
-  const beppe = beppeMapSpot();
-  if (beppe) icon(null, beppe.kind, beppe.x, beppe.y, beppe.name, {}, beppe.sub, { goal: beppe.goal, todo: beppe.todo });
-  if (markerVisible('percelen')) for (const q of perceelMapSpots()) { if (onbekend(q.x, q.y) && !q.kind.startsWith('perceel-eigen')) continue; icon('percelen', q.kind, q.x, q.y, q.name, {}, q.sub, { goal: q.goal }); }
-  // de kaartlaag Voetbal (#1117): de sportparken uit de kaart met hun verzonnen club, gedimd naast de eigen club en de volgende tegenstander (die komen van de activiteit)
-  if (markerVisible('voetbalclub')) for (const q of voetbalParkSpots()) { if (onbekend(q.x, q.y)) continue; icon('voetbal', 'act-voetbal', q.x, q.y, q.name, { alpha: 0.55 }, q.sub, { goal: q.goal }); }
-  for (const e of getEierbalTips()) { if (onbekend(e.x, e.y)) continue; icon(null, 'eierbalTip', e.x, e.y, 'Eierbal-tip', {}, 'Uit de Buukenkaas: hier ligt er eentje verstopt'); }
+  for (const b of roosterBusMarks(world, 3)) icon(null, 'roosterbus', b.x, b.y, b.label, EMPTY_OPTS, b.sub);
+  for (const b of gekaapteBusMarks(world, 4)) icon(null, 'kaapbus', b.x, b.y, b.label, EMPTY_OPTS, b.sub); // een gekaapte live bus (#1493)
 
-  const c = world.companion;
-  if (c && c.state !== 'dead' && !c.inVehicle) icon('companion', 'companion', c.x, c.y, c.character === 'tammo' ? 'Tammo' : 'Tessa', {}, 'Maat');
+  const comp = world.companion;
+  if (comp && comp.state !== 'dead' && !comp.inVehicle) icon('companion', 'companion', comp.x, comp.y, comp.character === 'tammo' ? 'Tammo' : 'Tessa', EMPTY_OPTS, 'Maat');
 
   const search = getPoliceSearch(world);
   if (search) {
-    const [sx, sy] = toScreen(search.x, search.y);
+    const sx = search.x * state.scale + state.ox;
+    const sy = search.y * state.scale + state.oy;
     drawSearchArea(ctx, sx, sy, search.r * state.scale, t);
   }
   // the running mission's own layer: area, lines and what counts for it (missionmap.js)
@@ -2262,12 +2730,12 @@ function drawDynamicMarkers(ctx, world) {
   if (layer) {
     drawLayerAreas(ctx, layer, toScreen, state.scale, t);
     drawLayerLines(ctx, layer, toScreen, Math.max(3, Math.min(6, 2 + z * 0.5)));
-    if (layer.kind !== 'heli') for (const it of selectMapItems(layer, z, { skipDrawn: true })) icon(null, it.kind, it.x, it.y, it.label, {}, it.sub);
+    if (layer.kind !== 'heli') for (const it of selectMapItems(layer, z, { skipDrawn: true })) icon(null, it.kind, it.x, it.y, it.label, EMPTY_OPTS, it.sub);
     const cap = layerCaption(layer);
     if (cap) layerCap = `${layer.title ? layer.title + ': ' : ''}${cap}`;
   }
-  forEachCashTarget(world, (x, y, loot) => icon(null, 'cash', x, y, loot ? 'Geldbuit' : 'Geldwagen'));
-  forEachPoliceUnit(world, (x, y, kind) => icon(null, kind, x, y, kind === 'policeHorse' ? 'Bereden politie' : kind === 'policeBike' ? 'Politie op de fiets' : 'Politie'));
+  forEachCashTarget(world, onCashTarget);
+  forEachPoliceUnit(world, onPoliceUnit);
 
   const wp = getUserWaypoint();
   if (wp) {
@@ -2276,14 +2744,15 @@ function drawDynamicMarkers(ctx, world) {
     if (g !== state.ringGoal) { state.ringGoal = g; state.ringAt = t; }
     const k = (t - state.ringAt) / 0.7;
     if (k < 1 && !document.documentElement.classList.contains('reduce-motion')) {
-      const [sx, sy] = toScreen(wp.x, wp.y);
+      const sx = wp.x * state.scale + state.ox;
+      const sy = wp.y * state.scale + state.oy;
       ctx.beginPath();
       ctx.arc(sx, sy - 8 * ICON, 6 + k * 18, 0, Math.PI * 2);
       ctx.strokeStyle = inkA('greenLight', (0.6 * (1 - k)).toFixed(3));
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
-    icon(null, 'userWaypoint', wp.x, wp.y, `Waypoint: ${wp.name}`, {}, '{LMB} voor Haal weg · {RMB} of {DELETE} om te wissen', { isGoal: true });
+    icon(null, 'userWaypoint', wp.x, wp.y, `Waypoint: ${wp.name}`, EMPTY_OPTS, '{LMB} voor Haal weg · {RMB} of {DELETE} om te wissen', { isGoal: true });
   }
 
   // de hint bij je eigen plek (#445): waar je staat, ook als je even niet weet waar je bent. #674: met de
@@ -2294,15 +2763,34 @@ function drawDynamicMarkers(ctx, world) {
   const mijnTitel = teken ? ` · ${teken.titel}` : '';
   icon(null, 'player', ik.x, ik.y, 'Jij', { angle: ik.angle }, hier ? `Je staat hier · ${hier}${mijnTitel}` : `Je staat hier${mijnTitel}`, { self: true, hier });
   // medespelers (samen spelen, #95): eigen kleur en vorm, naam en status bij de aanwijzer
-  for (const p of world.coopPartners || []) if (p.zichtbaar) icon(null, 'partner', p.x, p.y, p.naam, { angle: p.heading, kleur: grijsBijPassief(world.coopPvp, p.slot) ? INK.passiefGrijs : p.kleur, vorm: p.vorm }, partnerSub(world, p)); // passief is grijs zodra er PvP in het spel is (#447)
-  for (const m of world.coopPingMarks || []) icon(null, 'partner', m.x, m.y, m.naam ? `${m.naam}: ${m.tekst}` : m.tekst, { angle: 0, kleur: m.kleur, vorm: m.vorm }, 'roep');
+  if (world.coopPartners) {
+    for (const p of world.coopPartners) if (p.zichtbaar) icon(null, 'partner', p.x, p.y, p.naam, { angle: p.heading, kleur: grijsBijPassief(world.coopPvp, p.slot) ? INK.passiefGrijs : p.kleur, vorm: p.vorm }, partnerSub(world, p)); // passief is grijs zodra er PvP in het spel is (#447)
+  }
+  if (world.coopPingMarks) {
+    for (const pm of world.coopPingMarks) icon(null, 'partner', pm.x, pm.y, pm.naam ? `${pm.naam}: ${pm.tekst}` : pm.tekst, { angle: 0, kleur: pm.kleur, vorm: pm.vorm }, 'roep');
+  }
+  _queueBuf.length = _dmCtx.targetLen;
+
   // de voortgangsstrook rechtsboven is van de chip (#463): een pin die daaronder
   // valt is onleesbaar en niet aanwijsbaar en wijkt dus; de belangrijke pins
   // (missie, doel, speler) houden hun plek en liggen boven de strook
   const strook = state.strook;
-  const zichtbaar = strook ? queue.filter((q) => !pinWijktVoorStrook(q.sx, q.sy, mapPriority(q.kind), strook)) : queue;
-  const geplaatst = capPins(placeIcons(zichtbaar, iconGapPx(sc)), Math.min(poiRules(z).maxPins, tierFor(z).pins));
-  state.pinsTelt = geplaatst.reduce((n, q) => n + (isKeptKind(q.kind) ? 0 : 1), 0); // gaat af van het budget van de namen
+  let zichtbaar;
+  if (strook) {
+    let visLen = 0;
+    for (let i = 0; i < _queueBuf.length; i++) {
+      const q = _queueBuf[i];
+      if (!pinWijktVoorStrook(q.sx, q.sy, mapPriority(q.kind), strook)) _visibleQueue[visLen++] = q;
+    }
+    _visibleQueue.length = visLen;
+    zichtbaar = _visibleQueue;
+  } else {
+    zichtbaar = _queueBuf;
+  }
+  const geplaatst = capPins(placeIcons(zichtbaar, iconGapPx(sc), _placedBuf), Math.min(poiRules(z).maxPins, tierFor(z).pins));
+  let pinsTelt = 0;
+  for (let i = 0; i < geplaatst.length; i++) if (!isKeptKind(geplaatst[i].kind)) pinsTelt++;
+  state.pinsTelt = pinsTelt; // gaat af van het budget van de namen
   const scBasis = sc;
   // onthoud waar de pins staan (wereldcoördinaten, zodat de vaste laag ze bij elke
   // zoom opnieuw naar schermpunten kan omrekenen). #759: alleen de set pins (soort en
@@ -2311,40 +2799,24 @@ function drawDynamicMarkers(ctx, world) {
   // elke frame laten terugkomen. Beweegt een pin binnen dezelfde set, dan volgt hooguit
   // 4×/s een herschil, zodat een label niet lang naast een pin blijft staan.
   state.pins = geplaatst.map((q) => [q.x, q.y]);
-  state.pinsPosities = geplaatst.map((q) => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(';');
+  copyPinCoords(geplaatst, state.pinsCoords);
   state.pinsSleutel = pinSetKey(geplaatst);
   if (state.pinsGebruikt !== state.pinsSleutel) { state.dirty = true; state.pinsDirtyAt = t * 1000; }
-  else if (state.pinsPositieGebruikt !== state.pinsPosities && t * 1000 - state.pinsDirtyAt >= PIN_RECOMPOSE_MS) {
+  else if (pinsMoved(geplaatst, state.pinsCoordsUsed) && t * 1000 - state.pinsDirtyAt >= PIN_RECOMPOSE_MS) {
     state.dirty = true; state.pinsDirtyAt = t * 1000;
   }
   // je eigen velden liggen bovenop alle andere pins en zijn ver uitgezoomd groter (circa 34 px), zodat je boerderij op de provinciekaart te vinden is (20-11)
-  const eigenPin = (q) => q.kind.startsWith('perceel-eigen');
-  geplaatst.sort((a, b) => eigenPin(a) - eigenPin(b));
-  for (const q of geplaatst) {
-    const sc = eigenPin(q) && z < 2 ? scBasis * 1.65 : scBasis;
-    // de vorm van de soort achter het icoon (activityshapes.js): ruit verhaal, rond bijbaan, zeshoek minigame, vierkant winkel ...
-    drawActivityFrame(ctx, q.kind, q.sx, q.sy, sc, { actief: q.kind.startsWith('ma-') || !!(q.pick && q.pick.isGoal), gedaan: q.kind === 'dorpKlaar' });
-    drawMapIconHalo(ctx, q.kind, q.sx, q.sy, sc);
-    if (q.samen && q.samen.grijs) drawGrijs(ctx, () => drawMapIcon(ctx, q.kind, q.sx, q.sy, sc, { t, ...q.opts, alpha: ((q.opts && q.opts.alpha) ?? mapIconAlpha(q.kind, z)) * 0.6 })); // samen spelen: dit werkt nog niet samen (uitgegrijsd)
-    else drawMapIcon(ctx, q.kind, q.sx, q.sy, sc, { t, alpha: mapIconAlpha(q.kind, z), ...q.opts });
-    if (q.pick && q.pick.clusterN >= CLUSTER_MIN) drawClusterTelling(ctx, q.sx + 8 * sc, q.sy - 8 * sc, q.pick.clusterN); // een getal alleen als het iets zegt (maptiers.js)
-    if (q.samen && q.samen.deels) drawDeelsMarkering(ctx, q.sx + 7 * sc, q.sy - 7 * sc, sc);
-    if (q.name) hover.push({ sx: q.sx, sy: q.sy, name: q.name, sub: q.sub, tipSub: q.samen ? q.samen.tekst + (q.sub ? ' · ' + q.sub : '') : undefined, x: q.x, y: q.y, kind: q.kind, ...q.pick });
+  geplaatst.sort(cmpEigenPin);
+  _hoverBuf.length = 0;
+  let hoverLen = 0;
+  for (let i = 0; i < geplaatst.length; i++) {
+    const q = geplaatst[i];
+    renderPlacedMarker(ctx, q, scBasis, z, t);
+    if (q.name) pushHoverSlot(q, hoverLen++);
   }
   // #1078 navtarget.js: dezelfde taal als de minikaart. Het doel dat je volgt is een rond icoon met de afstand, wachtende doelen zijn kleine iconen;
   // jouw eigen doel houdt zijn paarse pin en krijgt alleen de afstand. Een klik werkt op de pin eronder (hover blijft bij de pins).
-  {
-    const careRoute = getCareRoute();
-    const nav = resolveNavTargets(snapshotFromWorld(world, { speler: { x: ik.x, y: ik.y }, modus: 'auto', busyGame: gameBusy(world), goal: getGoal(), stage: (pt) => stageNavPoint(pt, world), missieOpKaart: missionOnMap(world), heli: world.heliRunTarget || null, zorg: careRoute && careRoute.target ? { x: careRoute.target.x, y: careRoute.target.y, name: careRoute.target.name } : null }));
-    const palet = markerColors(), actieveRoute = getActiveRoute();
-    const lijst = nav.alle.map((d) => {
-      const [sx, sy] = toScreen(d.x, d.y);
-      const actief = d.rol === 'actief';
-      return { sx, sy, kleur: navColor(d, palet), icoon: GLYPH[d.glyph] || GLYPH.punt, actief, tekst: actief ? compactDistance(distanceFor(d, actieveRoute)) : '', zonderSchijf: d.type === 'eigen' };
-    }).filter((q) => q.sx > -30 && q.sy > -30 && q.sx < state.cw + 30 && q.sy < state.ch + 30);
-    // een wachtend eigen doel heeft al zijn pin: geen tweede icoon eroverheen
-    drawMapTargets(ctx, lijst.filter((q) => q.actief || !q.zonderSchijf), { s: Math.max(0.8, Math.min(1.25, scBasis / ICON)), t, beweging: !reducedMotion() });
-  }
+  renderNavTargets(ctx, world, ik, scBasis, t);
   // het bijschrift van de laag (bv. Treinrit: afstand en richting) boven alle pictogrammen, op een donkere band: de pictogrammen worden hierboven in een rij getekend en lagen er eerst overheen
   if (layerCap) {
     ctx.save();
@@ -2355,7 +2827,7 @@ function drawDynamicMarkers(ctx, world) {
     drawLabel(ctx, layerCap, state.cw / 2, 56, INK.cream, 'center', true);
     ctx.restore();
   }
-  state.dynHover = hover;
+  state.dynHover = _hoverBuf;
 }
 
 // A GPS line over the whole route, thick enough to read at every
@@ -3236,6 +3708,7 @@ function bezitActie(world, c, act) {
   const r = act === 'bezit-ok' ? koopPerceel(world, id) : verkoopPerceel(world, id);
   c.bezitStap = null; c.bezitMelding = r.text || '';
   if (r.ok && world.addMessage) world.addMessage(r.text, 3);
+  if (r.ok) invalidateStaticPoiCache();
   state.dirty = true;
   showCard(world, c.h);
 }
@@ -3248,6 +3721,7 @@ function standActie(world, c, act) {
   const r = act === 'sp-zet' ? placeVan(id) : row && row.status === 'usmem' ? acquireRivalSpot(world, id) : koopVergunning(world, id);
   c.bezitStap = null; c.bezitMelding = r.text || '';
   if (r.ok && world.addMessage) world.addMessage(r.text, 3);
+  if (r.ok) invalidateStaticPoiCache();
   state.dirty = true;
   showCard(world, c.h);
 }
@@ -3552,6 +4026,7 @@ function openMap(world) {
   preloadProvinceMap(); // #1191: de grovere lagen staan klaar als invaller, geen mozaïek van 160 m
   ensureLevel0();
   state.dirty = true;
+  invalidateStaticPoiCache();
   syncKaartUitleg(world);
   const c = world.companion;
   if (state.legendMaat) state.legendMaat.textContent = c ? `Maat (${c.character === 'tammo' ? 'Tammo' : 'Tessa'})` : 'Maat';
@@ -3810,8 +4285,8 @@ export function initMapView(world) {
     pinsSleutel: '',
     pinsGebruikt: '',
     strook: null,
-    pinsPosities: '',        // #759: positie-sleutel van de pins, om bewegen te herkennen
-    pinsPositieGebruikt: '', // de positie-sleutel waarmee de vaste laag is opgebouwd
+    pinsCoords: [],          // #759: numeric pin coordinates (0.1m units) to detect movement without stringification
+    pinsCoordsUsed: [],      // numeric pin coordinates used to compose the static overlay
     pinsDirtyAt: 0,          // ms: wanneer de pins voor het laatst een herschil vroegen
     drag: null,
     reveals: [],            // #990: ontdekte streken waarvan de onthulling nog moet spelen
@@ -3859,11 +4334,12 @@ export function initMapView(world) {
   state.modeNote.className = 'hint mv-modenote';
   overlay.querySelector('.mapview-legend').prepend(state.modeNote);
   setMode('lopen');
-  onSettingsChange((s, key) => { if (key === 'showFog' || key === 'heleKaart') state.dirty = true; });
+  onSettingsChange((s, key) => { if (key === 'showFog' || key === 'heleKaart') { discoveryRev++; state.dirty = true; } });
   // de ontdekte kaart groeit (ook terwijl de kaart open is, bij Samen spelen loopt de wereld door): hooguit eens per seconde opnieuw
-  onFogChange(() => { if (state && state.open) state.fogDirty = true; });
+  onFogChange(() => { discoveryRev++; if (state && state.open) state.fogDirty = true; });
   // #825: een streek of stempel erbij vraagt meteen een nieuw beeld van de vaste laag
   onExplorationChange(() => { if (state) state.dirty = true; });
+  onExplorationChange(() => { discoveryRev++; });
   // #990: een nieuwe streek komt in de wachtrij van de onthulling (speelt zodra de kaart open is)
   onStreekOntdekt((ev) => queueDiscovery(ev));
 
