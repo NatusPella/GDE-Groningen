@@ -712,7 +712,8 @@ export function knockOffRiders(world) {
     const byPlayerBike = b.driver === 'player';
     if (!byPlayerBike && !b.road) continue;
     const bvx = Math.cos(b.angle) * b.speed, bvy = Math.sin(b.angle) * b.speed;
-    for (const u of world.vehicles) {
+    const near = world.vehicles.length > 48 ? vehiclesNear(world, b.x, b.y, FAR_REACH + 2, _nearVeh) : world.vehicles;
+    for (const u of near) {
       // no vehicle is longer than 2 * (FAR_REACH - 1.5): most pairs end here
       if (Math.abs(u.x - b.x) > FAR_REACH || Math.abs(u.y - b.y) > FAR_REACH) continue;
       if (u === b || u.isBoat || u.sinking || (u.isHeli && !u.onGround)) continue;
