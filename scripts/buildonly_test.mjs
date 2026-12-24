@@ -25,6 +25,7 @@ const KEEP = {
   'flatnav.js': 'woontorens (#1556): trap, lift, bezoeken en de eigen woning als pure logica; de koppeling met home.js, de opening en de interieurbouw volgt (docs/FLATS-ONTWERP.md)',
   'samenhub.js': 'oude Samen-hub (stappen en overzicht): de nieuwe wizard (multiplayerwizard.js, samen-flow-ux 22-11) neemt zijn plaats in; opruimen volgt zodra de hub nergens meer naar verwijst',
   'samenhubui.js': 'oude Samen-hub (scherm): zie samenhub.js; opruimen volgt met de wizard',
+  'startwoningui.js': 'losse startwoningkaart (#1409): vervangen door het verenigde nieuw-spel-instelscherm (newgamesetupui.js); blijft voor scripts/startwoning_test.mjs en scripts/beeld/ui_scenes.mjs',
   'storymultiplayer.js': 'Samen-regels per verhaaltussenstap (samen-verdiepen, #1159): data voor docs en tests; de koppeling met het Meedoen-venster volgt',
   'storysteps.js': 'verhaalbijbel 28-11 (#1359, #1360): het doorlopende stappenplan H1 tot H16 als gegevens met pure lezers; het levende verhaal (storyarc_nieuw.js) draait er nog niet op, alleen de tests en de docs lezen het',
   'storyareas.js': 'verhaalbijbel 28-11 (#1361): de vier verhaalgebieden als gegevens en pure regels; de koppeling met kaart en poort volgt',

@@ -37,6 +37,7 @@
   "game/js/sim/workerhost.js",
   "game/js/sportplekken.js",
   "game/js/startschermen.js",
+  "game/js/startwoningui.js",
   "game/js/stoplichtsprint.js",
   "game/js/storyareas.js",
   "game/js/storymultiplayer.js",
@@ -119,7 +120,7 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 8857,
+ "exportsAlleenTests": 8862,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],
