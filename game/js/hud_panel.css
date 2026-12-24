@@ -1107,3 +1107,20 @@ body.hud-keyhint-on #hud .hud-ctx, body.radio-hint-on #hud .hud-ctx { opacity: 0
 #hud .hud-mission[data-kind="police"] .hud-mission-progress { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* de uitleg blijft voor de schermlezer */
 #hud .hud-weapon[data-key="fists"] { display: none; } /* met de blote vuisten is er niets te tonen */
 #hud .hud-wanted .hw-status:has(.hud-search[hidden]) .hw-why { display: none; } /* zonder zoekbalk geen los oogje onder de sterren */
+
+/* Vrachtritkaartje (vrachtschermen.js): gebruikt HUD-margetokens en het lagenregister in plaats van losse pixels */
+.vracht-kaartje {
+  position: fixed;
+  top: var(--hud-tr-bottom, calc(var(--hud-top, var(--ds-rand-hud)) + var(--ds-s-8)));
+  right: var(--hud-edge, var(--ds-rand-hud));
+  z-index: var(--ds-laag-balk);
+  max-width: 300px;
+  gap: var(--ds-s-1);
+  pointer-events: none;
+}
+#hud .vracht-kaartje {
+  position: absolute;
+  top: var(--hud-tr-bottom, calc(var(--hud-top) + var(--ds-s-8)));
+  right: var(--hud-edge);
+}
+.vracht-kaartje-l { opacity: 0.7; margin-right: var(--ds-s-2); }
