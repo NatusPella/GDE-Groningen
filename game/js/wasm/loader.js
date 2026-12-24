@@ -101,7 +101,7 @@ export function scratch(fn) {
 // Blijvende, hergebruikte ruimte per naam (een graaf, de gebouwen, het hoogteveld): groeit geometrisch, de oude plek blijft liggen tot een reset.
 // Nooit binnen scratch() aanroepen: de arena geeft die ruimte aan het einde van de scratch weer vrij.
 const SLOTS = new Map();
-export function slotPtr(name, bytes) {
+function slotPtr(name, bytes) {
   const ex = wasmEx();
   if (!ex) throw new Error('wasm niet beschikbaar');
   if (depth > 0) throw new Error('slotPtr binnen scratch');

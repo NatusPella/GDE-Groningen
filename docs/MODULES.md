@@ -871,7 +871,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | herkenningsalbum.js | 99 | #820: het herkenningspunten-album, puur: de dichtstbijzijnde punten binnen een straal, de stand per soort (kerken, molens, borgen, ...) en het dichtstbijzijn... |
 | herkenningspunten.js | 583 | #820: de herkenningspunten van de provincie, gegenereerd uit game/landmarkkits.json. |
 | highbeam.js | 22 | The high beam (golf4-g1, audit voertuigen B6 + B14). |
-| hintkit.js | 177 | Contextual hints (#201), the pure part: a short text card the first time you get into a vehicle kind or start a minigame, each once per device, and never in ... |
+| hintkit.js | 178 | Contextual hints (#201), the pure part: a short text card the first time you get into a vehicle kind or start a minigame, each once per device, and never in ... |
 | hintregistry.js | 114 | De hintregistratie (29-11, melding eigenaar: "sommige controllerhints worden niet getoond"): per scherm welke acties er zijn, met een prioriteit, en wat de s... |
 | hitchlog.js | 110 | Lokale haperingenlog (#1534, epic #1543): elk beeld dat 250 ms of langer duurt komt met tijdstempel, plek, geheugen, de zwaarste onderdelen van dat beeld en ... |
 | hitchprobe.js | 243 | Opt-in frame-time probe for hunting hitches: load with ?hitch (or set window.__hitchOn = true before boot). |
@@ -1331,7 +1331,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionvehicleguard.js | 84 | Het missievoertuig is altijd instapbaar zolang de missie loopt (29-11, melding Jonathan: het vliegtuig van Roelfien was na een paar keer doodgaan niet meer i... |
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
 | modelquality.js | 22 | Minimumnorm voor modellen dichtbij (29-11, eigenaarsmelding: "dieren veel te low poly", "props op de Grote Markt veel te low poly"). |
-| models/qcars.js | 8 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
+| models/qcars.js | 7 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
 | models3d_buildings.js | 2105 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
@@ -1408,7 +1408,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/interp.js | 57 | Coöp (#434): vloeiend bewegen bij een gast. |
 | net/ipctransport.js | 35 | Samen spelen (#95): transport met de vorm van memtransport (send, onmessage, isOpen, close) bovenop de IPC-brug van Electron (window.gdeDesktop.coop, preload... |
 | net/joingate.js | 273 | Samen spelen (#583): deelnemen via de openbare lijst zonder de kamercode te publiceren. |
-| net/koploos.js | 50 | Samen spelen (#450): de gastheer zonder lokale speler. |
+| net/koploos.js | 47 | Samen spelen (#450): de gastheer zonder lokale speler. |
 | net/memtransport.js | 44 | Coöp fase 4 (#95): transport in het geheugen voor tests (en voor lokale coöp zonder netwerk). |
 | net/netconfig.js | 40 | Samen spelen (#95): alle openbare servers die de kamercode-route kan gebruiken, in één bestand. |
 | net/pairing.js | 84 | Coöp online (#95): de koppelcode voor TCP/UPnP en het framen van berichten. |
@@ -1433,7 +1433,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | notifydirector.js | 137 | The notification director (eigenaarsmelding 29-11: "soms heel veel meldingen na elkaar en dan een hele tijd niks"). |
 | notifyqueue.js | 411 | De ene meldingenwachtrij (eigenaarsbesluit 22-11, voortgebouwd op de meldingenpoort van #990/#1069): alle meldingen van het spel (kaarten, prestaties, telefo... |
 | npcinstap.js | 117 | NPC's stappen zichtbaar in en uit (#1533, vervolg op instapketen.js). |
-| occlusionraster.js | 379 | Occlusion culling without a GPU read-back (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
+| occlusionraster.js | 377 | Occlusion culling without a GPU read-back (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | occupants.js | 173 | Wie zit er in welke auto (#49). |
 | ochtendkaart.js | 37 | De ochtendkaart (#1623): elke ochtend een kaartje met hooguit vier regels uit gegevens die er al zijn: de dag, wat er vandaag is, wat er komt en eventueel re... |
 | offences.js | 204 | Traffic offences an agent can see (#43, step 2): running a red light, driving against the one-way, speeding. |
@@ -1783,7 +1783,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadshards.js | 62 | Glas en spijkers op de weg (#41): een auto die total loss gaat laat een strooiveld glasscherven achter; rijd je erdoorheen, dan kan een band lek gaan (v.flat... |
 | roadsigns/catalog.js | 444 | De catalogus van de Nederlandse verkeerstekens (RVV 1990, bijlage 1) plus de bewegwijzering, de onderborden, de spoorwegtekens en de snelwegtekens die het sp... |
 | roadsigns/draw.js | 217 | Tekent een bord uit de catalogus (catalog.js): het kader van de vorm, het pictogram en de eigen tekst van het bord (plaatsnaam, wegnummer, wegwijzerregels). |
-| roadsigns/msi.js | 134 | De matrixsignaalgevers (MSI) boven de snelweg en de Ring (docs/SNELWEGBEBORDING.md): de portalen op de echte plekken (game/data/msi_groningen.json, uit de op... |
+| roadsigns/msi.js | 131 | De matrixsignaalgevers (MSI) boven de snelweg en de Ring (docs/SNELWEGBEBORDING.md): de portalen op de echte plekken (game/data/msi_groningen.json, uit de op... |
 | roadsigns/msi3d.js | 180 | De matrixportalen in 3D (docs/SNELWEGBEBORDING.md): de portalen van roadsigns/msi.js op de echte plekken boven de rijbaan, met per strook een LED-beeld uit d... |
 | roadsigns/placement.js | 321 | Waar welk verkeersbord staat, uit het wegennet en de kaartdata (docs/VERKEERSBORDEN.md). |
 | roadsigns/signfont.js | 13 | Gegenereerd door node scripts/roadsigns_font.mjs uit game/fonts/BarlowCondensed-SemiBold.ttf (SIL OFL 1.1, game/fonts/LICENSE.md). |
@@ -1848,7 +1848,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
 | scene3d/cull3d.js | 462 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
 | scene3d/kissheart3d.js | 97 | Het kushartje: een camerawijzende sprite uit een canvas. |
-| scene3d/occlusion3d.js | 130 | The game side of occlusion culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
+| scene3d/occlusion3d.js | 127 | The game side of occlusion culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | scene3d/pedfade3d.js | 48 | Voetgangers verdwijnen en verschijnen met een schermdeur-dither: per materiaal een kloon met een uFade-uniform in 16 stappen, die hetzelfde programma delen. |
 | scene3d/prewarm3d.js | 483 | Licht-variant-warmup: elk lit materiaal heeft twee programmavarianten (met en zonder het nachtlichtrig); hier staan de stand-ins en de scan die ze vooraf com... |
 | scene3d/routeribbon3d.js | 324 | Route-ribbon en wegwijzer-beacon: het chevronlint op de weg voor de actieve route en het paaltje van het eigen waypoint. |
@@ -1892,7 +1892,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sfx/audiocredits.js | 2393 | Gegenereerd door scripts/audio/licenties_bouw.mjs uit game/audio/sfx/manifest.json: niet met de hand aanpassen. |
 | sfx/binnenklank.js | 88 | De kamertoon van een pand (epic Interieurs, #1164): wat je binnen hoort per soort pand, als data. |
 | sfx/cutmix.js | 167 | De muziekmix van cutscenes (aaa30, eigenaar 28-11: "als er spraak is leidt muziek soms enorm af"): één pure plek met de regels, zonder Web Audio en zonder DO... |
-| sfx/cutmusic.js | 55 | De muziek onder een cutscene, runtime (aaa30): de regels staan in sfx/cutmix.js (puur). |
+| sfx/cutmusic.js | 53 | De muziek onder een cutscene, runtime (aaa30): de regels staan in sfx/cutmix.js (puur). |
 | sfx/cutmuziek.js | 12 | Per scène de stand van de muziek (muziek: 'vol' / 'laag' / 'uit'), voor de regie (aaa30). |
 | sfx/cutstil.js | 28 | Voertuiggeluid tijdens een cutscene (eigenaar 29-11: "soms blijft het motorgeluid tijdens een cutscene spelen"). |
 | sfx/dsp.js | 885 | Procedural sample bank: every buffer is synthesized in plain JS (noise, oscillators, RBJ biquads, envelopes) the first time it is needed, then cached per Aud... |
@@ -1999,9 +1999,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | signalement.js | 70 | Signalement (#43, steps 4 and 5): what the police are told about you. |
 | sikkomfeed.js | 81 | - |
 | sim/animals.js | 105 | Sim-kern (#1460, v077-b): dieren op typed arrays: schrikken (fleeFrom uit dierenplan.js), vluchten en dwalen rond een thuispunt. |
-| sim/collide.js | 198 | Sim-kern (#1460, v077-b): botsingsqueries op platte typed arrays. |
+| sim/collide.js | 179 | Sim-kern (#1460, v077-b): botsingsqueries op platte typed arrays. |
 | sim/follow.js | 151 | Sim-kern (#1460, v077-b): volgafstand van het verkeer (de kern van followSpeedLimit in vehicle/traffic.js) als stap over alle auto's op typed arrays. |
-| sim/graph.js | 92 | Sim-kern (#1460, v077-b): A* op een CSR-graaf met typed arrays. |
+| sim/graph.js | 81 | Sim-kern (#1460, v077-b): A* op een CSR-graaf met typed arrays. |
 | sim/grid.js | 68 | Sim-kern (#1460, v077-b): ruimtelijke hash als dicht raster op typed arrays (counting sort), per stap of per frame opnieuw gebouwd. |
 | sim/heap.js | 48 | Sim-kern (#1460, v077-b): binaire min-heap op typed arrays (prioriteit f, waarde n). |
 | sim/height.js | 117 | Sim-kern (#1460, v077-b): de terreinhoogte (terrainraster.js sampleRaster/TerrainField.at) als dichte typed arrays, voor bulkvragen (honderden auto's, voetga... |
@@ -2115,7 +2115,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | startkaart.js | 326 | Eén standaard startkaart voor alle activiteiten (#678): doel, medaille-eisen, beloning, samen-status en je record. |
 | startlock.js | 15 | Het gezamenlijke aftellen van een wedstrijd houdt alleen de wagens van de deelnemers stil (audit-samenspelen K4). |
 | startschermen.js | 46 | De keuzeschermen bij de start, als data (#1595 punt 12, #1615): hoogstens twee in plaats van vier. |
-| startscreen.js | 1109 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
+| startscreen.js | 1120 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
 | startwoning.js | 93 | De startwoning (#1409): in het begin kiest de speler welk appartement Tammo en Tessa huren. |
 | statemachine.js | 140 | A small table-driven state machine (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
 | staticbatch3d.js | 578 | Static batching for city buildings and roads: the meshes of every building (road) in a 48 m cell are merged into one mesh per material, which turns a few hun... |
@@ -2545,8 +2545,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | wantedwhyicon.js | 56 | Het waarom van een ster als icoon naast de kaart (#1675, vervolg op #989): zonder tekst te lezen zie je of je een voetganger raakte, of een getuige belde, of... |
 | wasm/graphwasm.js | 80 | A* over wegennetten in WASM (kern b, ADR 0076) voor routing.js (astar) en roadgraph.js (roadPathNear). |
 | wasm/loader.js | 126 | Laadt de Rust-rekenkernen (wasm/, ADR 0076): feature-detectie, een synchroon opvraagbare stand en een belofte om op te wachten. |
-| wasm/ref/path.js | 169 | JS-terugval en referentie van de padkernen (wasm/src/path.rs, ADR 0076). |
-| wasm/simwasm.js | 186 | De WASM-kant van de sim-kern (kern d, ADR 0076, docs/SIM-KERN-API.md): dezelfde stap als sim/kernel.js stepSim, maar in Rust. |
+| wasm/ref/path.js | 72 | JS-referentie voor de padkern (wasm/src/path.rs, ADR 0076), gebruikt door scripts/wasm_sim_test.mjs. |
+| wasm/simwasm.js | 184 | De WASM-kant van de sim-kern (kern d, ADR 0076, docs/SIM-KERN-API.md): dezelfde stap als sim/kernel.js stepSim, maar in Rust. |
 | water3d.js | 488 | #865: gebouwen die in het water staan (werelddata: de waterpolygoon ligt over de gebouwvoet). |
 | waterdupes.js | 63 | The same water mapped twice (#231): OSM often has a lake both as a multipolygon and as natural=water (Hoeksmeer: two rows of 141 and 136 ha over each other),... |
 | wateredge.js | 57 | #936/#949: de rand van het water. |

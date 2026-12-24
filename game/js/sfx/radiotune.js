@@ -7,8 +7,8 @@ import { devWarn } from '../devwarn.js';
 export const TUNE_S = 0.22;        // length of the sweep
 // peak level on the music bus. F4i measured the sweep on the real output: at 0.16 it sat only 2 to 4 dB under the music (RMS against the
 // usual music level of a run, scripts/qa/radiogeluid_analyse.mjs); at 0.1 it is 6 to 8 dB under it: heard, never louder than a record
-export const TUNE_GAIN = 0.1;
-export const TUNE_MIN_GAP_S = 0.09; // two taps closer together share one sweep
+const TUNE_GAIN = 0.1;
+const TUNE_MIN_GAP_S = 0.09; // two taps closer together share one sweep
 
 // One sweep, varied a little per tap: the filter goes up or down through the band and the whistle follows. rng: () => 0..1.
 export function tuneParams(rng = Math.random) {

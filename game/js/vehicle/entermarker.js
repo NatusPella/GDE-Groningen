@@ -12,7 +12,7 @@ const LIFT = 0.05;   // m boven de grond, tegen z-fighting
 const MARGIN = 0.25; // m buiten de romp
 
 // De acht balkjes van de haken in het vlak van het voertuig (x langs, z dwars): [cx, cz, breedte langs, breedte dwars].
-export function markerBars(v) {
+function markerBars(v) {
   const hl = (v.halfLen || 1) + MARGIN, hw = (v.halfWid || 0.5) + MARGIN;
   const armL = Math.min(1.2, hl * 0.45), armW = Math.min(0.9, hw * 0.6);
   const out = [];
@@ -24,7 +24,7 @@ export function markerBars(v) {
 }
 
 // De hoogte van de grond onder het voertuig in de scène (zelfde regel als de voertuigmesh in scene3d.js).
-export function markerY(v) {
+function markerY(v) {
   return (v.isBoat ? WATER_Y + (v._lift || 0) + 0.35 : (v.z || 0)) + LIFT;
 }
 
