@@ -5,6 +5,7 @@ import { gridItems } from './spatialgrid.js';
 // vehicle, customers that wait or walk, and small carryable props.
 
 import { ensureBoatValid } from './vehicle/boatspots.js';
+import { ensureVaarnetLoaded } from './vaarload.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { Vehicle, spawnVehicleOnRoad } from './vehicle.js';
 import { Pedestrian } from './pedestrians.js';
@@ -215,6 +216,7 @@ function boatPoseClear(map, boat, x, y, a) {
 }
 
 export function spawnJobBoat(world, x, y, heading, model) {
+  ensureVaarnetLoaded();
   const boat = new Vehicle(x, y, heading, model);
   boat.isBoat = true;
   boat.missionCar = true;

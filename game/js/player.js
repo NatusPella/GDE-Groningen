@@ -18,6 +18,7 @@ import { findEnterableVehicle, lookAngles, ENTER_REACH, findBlockedVehicle, STIL
 import { meerijTik, meerijStap } from './meerijhost.js';
 import { hornAt } from './movablebridges.js';
 import { hornSluis } from './sluizen.js';
+import { ensureVaarnetLoaded } from './vaarload.js';
 import { waterAt, surfaceLiftAt, boatDeck } from './waterlevels.js';
 import { MOPED_LEGAL_SPEED } from './motomodels.js';
 import { findRideableProp, rideFirstFree } from './rideprops.js';
@@ -708,6 +709,8 @@ export class Player {
         const keepZ = this.z;
         this.enterSwim(top);
         this.z = keepZ;
+        const wq = waterAt(map, this.x, this.y);
+        if (wq && wq.navigable) ensureVaarnetLoaded();
       }
       this.canClimbOut = false;
       return;
@@ -1131,6 +1134,7 @@ export class Player {
       if (v.model.name === 'police') v.model = { ...v.model, maxSpeed: Math.max(v.model.maxSpeed, 55), accel: Math.max(v.model.accel, 11) };
     }
     this.inVehicle = v;
+    if (v.isBoat) ensureVaarnetLoaded();
     noteSeated(v, world, this);
     pushVehicleAudio(world, v, 'door_open', 'engine_start');
     if (world && stolen && !v.isBike && !v.isScooter && !v.isBoat) playAutoGejatLine(world);
