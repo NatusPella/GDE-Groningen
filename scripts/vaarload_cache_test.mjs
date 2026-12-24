@@ -4,11 +4,11 @@
 import './node3d.mjs';
 import fs from 'node:fs';
 
-const { fetchJsonCached, clearJsonCache } = await import('../game/js/jsoncache.js');
+const { fetchJsonCached } = await import('../game/js/jsoncache.js');
 const V = await import('../game/js/vaarnet.js');
 const { configureBoatSource, configureBoatSourceAsync, dichtstbijNet, dichtstbijKade } = await import('../game/js/vehicle/boatspots.js');
 const { getVaarNet } = await import('../game/js/vehicle/boatwater.js');
-const { loadVaarnet, ensureVaarnetLoaded, vaarPrefetch, resetVaarnetLoadForTest } = await import('../game/js/vaarload.js');
+const { loadVaarnet, ensureVaarnetLoaded, vaarPrefetch } = await import('../game/js/vaarload.js');
 const { getSluizen } = await import('../game/js/sluizen.js');
 
 let checks = 0, fails = 0;
@@ -25,7 +25,7 @@ const origLocation = globalThis.location;
 globalThis.location = { href: 'http://localhost:8080/game/index.html' };
 
 {
-  clearJsonCache();
+  fetchJsonCached.clear();
   const counts = new Map();
   let parseCount = 0;
   let releasePending;
@@ -149,8 +149,8 @@ const syncNet = V.createVaarNet(rawVaarnet);
 // ---------------------------------------------------------------- 4. Boot vs deferred loadVaarnet / ensureVaarnetLoaded
 
 {
-  clearJsonCache();
-  resetVaarnetLoadForTest();
+  fetchJsonCached.clear();
+  ensureVaarnetLoaded.reset();
   const requested = [];
   const fixesData = JSON.parse(fs.readFileSync(new URL('../game/vaarnet_fixes.json', import.meta.url), 'utf8'));
   const sluizenData = JSON.parse(fs.readFileSync(new URL('../game/sluizen.json', import.meta.url), 'utf8'));
@@ -206,8 +206,8 @@ const syncNet = V.createVaarNet(rawVaarnet);
   ok(marinasFetches === 1 && plekkenFetches === 1, 'waterplekken.json and marinas.json each fetched at most once', `marinas=${marinasFetches}, plekken=${plekkenFetches}`);
 
   // vaarPrefetch triggers ensureVaarnetLoaded when net is null
-  resetVaarnetLoadForTest();
-  clearJsonCache();
+  ensureVaarnetLoaded.reset();
+  fetchJsonCached.clear();
   const opts = { vx: 5, vy: 0 };
   const out = vaarPrefetch(opts, 100, 0);
   ok(out === opts, 'vaarPrefetch returns original opts while deferred net loads');
@@ -232,17 +232,17 @@ const syncNet = V.createVaarNet(rawVaarnet);
 
   // Missing url
   await mockSelf.onmessage({ data: {} });
-  ok(posted.length === 1 && posted[0].msg.ok === false && posted[0].msg.error === 'missing url', 'vaarnetworker rejects missing url');
+  ok(posted.length === 1 && posted[0].msg.ok === false && posted[0].msg.error === 'MISSING_URL', 'vaarnetworker rejects missing url');
 
   // HTTP error
   globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => null });
   await mockSelf.onmessage({ data: { url: 'http://localhost:8080/game/vaarnet.json' } });
-  ok(posted.length === 2 && posted[1].msg.ok === false && posted[1].msg.error === 'http error', 'vaarnetworker reports http error');
+  ok(posted.length === 2 && posted[1].msg.ok === false && posted[1].msg.error === 'HTTP_STATUS', 'vaarnetworker reports http error');
 
   // Invalid JSON payload
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ nope: true }) });
   await mockSelf.onmessage({ data: { url: 'http://localhost:8080/game/vaarnet.json' } });
-  ok(posted.length === 3 && posted[2].msg.ok === false && posted[2].msg.error === 'invalid vaarnet json', 'vaarnetworker reports invalid vaarnet json');
+  ok(posted.length === 3 && posted[2].msg.ok === false && posted[2].msg.error === 'INVALID_VAARNET', 'vaarnetworker reports invalid vaarnet json');
 
   // Valid payload packed with 5 transferable ArrayBuffers
   const miniNet = {

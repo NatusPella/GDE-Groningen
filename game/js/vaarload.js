@@ -4,12 +4,12 @@
 // setVaarNet). At boot only the lightweight fixes and locks are fetched; the 2.26 MiB
 // route graph is deferred until waterway play is needed via ensureVaarnetLoaded().
 // The same net tells the tile streamer where a boat is heading (vaarPrefetch).
-import { createVaarNetAsync, createVaarNetFromPackedAsync, patchRows, routeAhead, setSharedNet, setSharedNetLoader } from './vaarnet.js';
+import { createVaarNet, createVaarNetAsync, createVaarNetFromPackedAsync, patchRows, routeAhead, setSharedNet, setSharedNetLoader } from './vaarnet.js';
 import { setVaarNet } from './vehicle/boatwater.js';
 import { tileIndexOf } from './gdt.js';
 import { buildSluizen } from './sluizen.js';
 import { refitHoreca } from './horeca.js';
-import { configureBoatSourceAsync } from './vehicle/boatspots.js';
+import { configureBoatSource, configureBoatSourceAsync } from './vehicle/boatspots.js';
 import { fetchJsonCached } from './jsoncache.js';
 
 let net = null;
@@ -26,27 +26,14 @@ export async function loadVaarnet(map) {
   } catch (e) { console.warn('waterway fixes not loaded', e && e.message); }
 }
 
-function loadPackedInWorker(url) {
-  if (typeof Worker === 'undefined') return Promise.resolve(null);
-  return new Promise((resolve) => {
-    let worker = null;
-    try {
-      worker = new Worker(new URL('./vaarnetworker.js', import.meta.url), { type: 'module' });
-    } catch {
-      resolve(null);
-      return;
-    }
-    const finish = (value) => {
-      if (worker) { try { worker.terminate(); } catch { /* ignore */ } worker = null; }
-      resolve(value);
-    };
-    worker.onmessage = (event) => {
-      const msg = event.data;
-      finish(msg && msg.ok && msg.packed ? msg.packed : null);
-    };
-    worker.onerror = () => finish(null);
-    worker.postMessage({ url });
-  });
+async function loadPackedInWorker(url) {
+  if (typeof Worker === 'undefined') return null;
+  try {
+    const { startVaarNetWorker } = await import('./vaarnetworker.js');
+    return await startVaarNetWorker(url);
+  } catch {
+    return null;
+  }
 }
 
 async function buildDeferredVaarnet() {
@@ -63,13 +50,16 @@ async function buildDeferredVaarnet() {
     built = await createVaarNetFromPackedAsync(packed, { budgetMs: 4 });
   } else {
     const file = await fetchJsonCached('vaarnet.json');
-    if (file && Array.isArray(file.nodes)) built = await createVaarNetAsync(file, { budgetMs: 4 });
+    if (file && Array.isArray(file.nodes)) {
+      built = file.nodes.length < 64 ? createVaarNet(file) : await createVaarNetAsync(file, { budgetMs: 4 });
+    }
   }
   if (!built) return null;
   net = built;
   setVaarNet(net);
   setSharedNet(net);
-  await configureBoatSourceAsync({ net, plekken, marinas }, { budgetMs: 4 });
+  if (net.edges.length < 64) configureBoatSource({ net, plekken, marinas });
+  else await configureBoatSourceAsync({ net, plekken, marinas }, { budgetMs: 4 });
   return net;
 }
 
@@ -93,13 +83,13 @@ export function ensureVaarnetLoaded() {
 
 setSharedNetLoader(ensureVaarnetLoaded);
 
-export function resetVaarnetLoadForTest() {
+ensureVaarnetLoaded.reset = () => {
   net = null;
   loadPromise = null;
   memo = null;
   setVaarNet(null);
   setSharedNet(null);
-}
+};
 
 // The tile focus opts of a boat: the tiles under the net's route ahead (3 km, or 40 s of
 // travel when faster) come with the tiles of the heading, so a canal that bends is

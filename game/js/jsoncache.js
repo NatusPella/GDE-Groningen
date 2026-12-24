@@ -29,6 +29,6 @@ export function fetchJsonCached(path) {
   return promise;
 }
 
-export function clearJsonCache() {
+fetchJsonCached.clear = () => {
   cache.clear();
-}
+};
