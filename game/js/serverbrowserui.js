@@ -2,7 +2,7 @@
 // met openbare sessies (ververst vanzelf, met Vernieuwen), rechts Hosten (standaard privé) en Aansluiten met een code. Resolvet met een keuze
 // { soort: 'host' | 'code' | 'lijst', ... } of null (Terug). Daarna volgt pas Kies savegame. Toetsenbord, muis en controller (de pijlen en A/B komen
 // als toetsen binnen, zoals bij de rest van het menu). Ontwerpsysteem: ds-z-knop en de .sb-regels in samenspelen.css.
-import { createBrowser, reduceBrowser, lijstOverzicht, browserToets, TEKST } from './serverbrowser.js';
+import { createBrowser, reduceBrowser, zichtbaar, lijstOverzicht, browserToets, TEKST } from './serverbrowser.js';
 import { startLijstBron } from './serverbrowserbron.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { icoon } from './icons.js';
@@ -58,8 +58,8 @@ export function openServerbrowser(env = {}) {
     if (wachtMelding) { q('[data-sb-fout]').textContent = wachtMelding; wachtMelding = ''; }
     let vorigeLeeg = '', vorigeWaarschuwing = '';
     const teken = () => {
-      const ov = lijstOverzicht(s);
-      const lijst = ov.rijen;
+      const lijst = zichtbaar(s);
+      const ov = lijstOverzicht(s, lijst);
       const telling = q('[data-sb-telling]');
       if (ov.filterActief && ov.totaal > 0) {
         telling.textContent = TEKST.aantalTreffers(ov.aantal, ov.totaal);

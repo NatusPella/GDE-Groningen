@@ -112,8 +112,7 @@ export function leesHost(host) {
 export const zichtbaar = (s) => filterEnSorteer(s.lijst, { zoek: s.zoek, aantal: 50 }).rijen || [];
 
 // Samenvatting voor het scherm: zichtbare rijen, aantallen, filterstatus, herverbind- en verouderd-vlag.
-export function lijstOverzicht(s) {
-  const rijen = zichtbaar(s);
+export function lijstOverzicht(s, rijen = zichtbaar(s)) {
   const totaal = Array.isArray(s.lijst) ? s.lijst.length : 0;
   const aantal = rijen.length;
   const filterActief = String(s.zoek || '').trim().length > 0;
