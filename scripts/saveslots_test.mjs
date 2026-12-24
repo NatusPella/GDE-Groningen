@@ -4,6 +4,7 @@ import { slotKey, slotRecoveryKey, slotThumbKey, KEYS, MAX_SLOTS } from '../game
 import { SAVE_VERSION } from '../game/js/savemigrate.js';
 import { ARC_ID } from '../game/js/storyarc.js';
 import * as S from '../game/js/saveslots.js';
+import { SCOPED_KEYS, activateScope, readOwner, readScope } from '../game/js/savescope.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
@@ -286,6 +287,143 @@ ok(S.exportFileName('Mijn Grunn-save!', new Date('2026-08-01T10:00:00Z')) === 'g
   let threw = false;
   try { S.listSlots(blocked); S.readSlot(blocked, 1); S.writeSlot(blocked, 1, save(1)); S.activeSlot(blocked); S.createSlot(blocked, 'a'); S.deleteSlot(blocked, 1); } catch (e) { threw = true; console.log(e); }
   ok(!threw, 'blocked storage does not throw');
+}
+// bundled scoped keys: v2 export-import round trip, v1/bare compatibility, copySlot isolation, sanitization, quota rollback
+{
+  // v2 export-import round trip across all 19 SCOPED_KEYS (active slot and inactive slot)
+  const a = new Mem();
+  S.writeSlot(a, 1, save(100));
+  S.renameSlot(a, 1, 'Actief');
+  activateScope(a, 1, 1);
+  for (const k of SCOPED_KEYS) a.setItem(KEYS[k], JSON.stringify({ src: 1, key: k }));
+  S.writeSlot(a, 2, save(200));
+  S.renameSlot(a, 2, 'Inactief');
+  a.setItem(`gde-scope-2:${KEYS.boerderij}`, '{"graan":12}');
+  a.setItem(`gde-scope-2:${KEYS.tuning}`, '{"auto":"golf"}');
+
+  const ex1 = S.exportSlot(a, 1, new Date('2026-08-01T10:00:00Z'));
+  ok(ex1.ok, 'v2 export active slot succeeds');
+  const env1 = JSON.parse(ex1.text);
+  ok(env1.v === 2 && SCOPED_KEYS.every((k) => env1.scope[k] === JSON.stringify({ src: 1, key: k })), 'v2 export bundles all 19 SCOPED_KEYS');
+
+  const b = new Mem();
+  S.writeSlot(b, 1, save(50));
+  activateScope(b, 1, 1);
+  b.setItem(KEYS.exploration, '{"eigen":1}');
+  const im1 = S.importAsNewSlot(b, ex1.text);
+  ok(im1.ok && im1.n === 2 && readOwner(b) === 1, 'v2 import keeps existing owner unchanged');
+  ok(b.getItem(KEYS.exploration) === '{"eigen":1}', 'v2 import does not touch active work keys');
+  const importedScope = readScope(b, 2);
+  ok(SCOPED_KEYS.every((k) => importedScope[k] === JSON.stringify({ src: 1, key: k })), 'v2 import restores all 19 SCOPED_KEYS into new slot stash');
+  activateScope(b, 2, 1);
+  ok(SCOPED_KEYS.every((k) => b.getItem(KEYS[k]) === JSON.stringify({ src: 1, key: k })), 'activating imported slot loads all 19 SCOPED_KEYS');
+
+  // inactive slot export-import round trip
+  const ex2 = S.exportSlot(a, 2, new Date('2026-08-01T10:00:00Z'));
+  const env2 = JSON.parse(ex2.text);
+  ok(ex2.ok && env2.v === 2 && env2.scope.boerderij === '{"graan":12}' && env2.scope.tuning === '{"auto":"golf"}' && Object.keys(env2.scope).length === 2, 'v2 export of inactive slot reads only its stashed scope');
+  const im2 = S.importAsNewSlot(b, ex2.text);
+  ok(im2.ok && im2.n === 3 && readScope(b, 3).boerderij === '{"graan":12}' && readScope(b, 3).tuning === '{"auto":"golf"}', 'v2 import of inactive slot restores its stashed scope');
+
+  // v1 envelope (without scope) and bare save import compatibility
+  const c = new Mem();
+  S.writeSlot(c, 1, save(10));
+  activateScope(c, 1, 1);
+  c.setItem(KEYS.bezit, '{"huis":1}');
+  c.setItem(`gde-scope-2:${KEYS.bezit}`, '{"stale":9}');
+  const v1Text = JSON.stringify({ kind: S.FILE_KIND, v: 1, name: 'V1Save', save: save(15) });
+  const pV1 = S.parseImport(v1Text);
+  ok(pV1.ok && Object.keys(pV1.scope).length === 0, 'v1 envelope parses with empty scope');
+  const imV1 = S.importAsNewSlot(c, v1Text);
+  ok(imV1.ok && imV1.n === 2 && readOwner(c) === 1 && c.getItem(KEYS.bezit) === '{"huis":1}' && Object.keys(readScope(c, 2)).length === 0, 'v1 import succeeds and clears stale stash');
+  const pBare = S.parseImport(JSON.stringify(save(16)));
+  ok(pBare.ok && Object.keys(pBare.scope).length === 0, 'bare save parses with empty scope');
+  const imBare = S.importAsNewSlot(c, JSON.stringify(save(16)));
+  ok(imBare.ok && imBare.n === 3 && Object.keys(readScope(c, 3)).length === 0, 'bare save imports cleanly');
+
+  // unknown-key and non-string-value stripping in parseImport
+  const hostileScopeText = JSON.stringify({
+    kind: S.FILE_KIND,
+    v: 2,
+    name: 'Hostile',
+    save: save(25),
+    scope: {
+      exploration: '{"ok":true}',
+      settings: '{"evil":1}',
+      save: '{"overwrite":1}',
+      evilKey: 'bad',
+      boerderij: 42,
+      bezit: null,
+      tuning: { x: 1 },
+      dieren: ['koe'],
+      help: true,
+    },
+  });
+  const pHostile = S.parseImport(hostileScopeText);
+  ok(pHostile.ok && Object.keys(pHostile.scope).length === 1 && pHostile.scope.exploration === '{"ok":true}', 'parseImport strips unknown keys and non-string values from scope');
+  const d = new Mem();
+  const imHostile = S.importAsNewSlot(d, hostileScopeText);
+  ok(imHostile.ok && d.getItem(KEYS.settings) === null && d.getItem(`gde-scope-${imHostile.n}:${KEYS.settings}`) === null && d.getItem(`gde-scope-${imHostile.n}:evilKey`) === null, 'importAsNewSlot never writes stripped keys');
+
+  // copySlot isolation (active and inactive slots)
+  const cpMem = new Mem();
+  S.writeSlot(cpMem, 1, save(300));
+  activateScope(cpMem, 1, 1);
+  for (const k of SCOPED_KEYS) cpMem.setItem(KEYS[k], JSON.stringify({ v: 1, k }));
+  const cp1 = S.copySlot(cpMem, 1);
+  ok(cp1.ok && cp1.n === 2 && readOwner(cpMem) === 1, 'copySlot of active slot keeps readOwner unchanged');
+  ok(SCOPED_KEYS.every((k) => readScope(cpMem, 2)[k] === JSON.stringify({ v: 1, k })), 'copySlot copies all 19 SCOPED_KEYS');
+  cpMem.setItem(KEYS.boerderij, '{"mutated":true}');
+  ok(readScope(cpMem, 2).boerderij === JSON.stringify({ v: 1, k: 'boerderij' }), 'copySlot isolates copied slot from later mutations on active slot');
+  const cp2 = S.copySlot(cpMem, 2);
+  ok(cp2.ok && cp2.n === 3 && readOwner(cpMem) === 1 && readScope(cpMem, 3).boerderij === JSON.stringify({ v: 1, k: 'boerderij' }), 'copySlot of inactive slot copies its stashed scope');
+  activateScope(cpMem, 2, 1);
+  ok(cpMem.getItem(KEYS.boerderij) === JSON.stringify({ v: 1, k: 'boerderij' }), 'activating copied slot restores snapshot from copy time');
+
+  // quota failure rollback in importAsNewSlot
+  {
+    const q = new Mem();
+    S.writeSlot(q, 1, save(10));
+    activateScope(q, 1, 1);
+    q.setItem(KEYS.exploration, '{"orig":1}');
+    const origSet = q.setItem.bind(q);
+    let scopeWrites = 0;
+    q.setItem = (k, v) => {
+      if (k.startsWith('gde-scope-2:')) {
+        scopeWrites++;
+        if (scopeWrites === 2) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; }
+      }
+      origSet(k, v);
+    };
+    const r = S.importAsNewSlot(q, ex1.text);
+    ok(!r.ok && r.why === 'opslaan', 'importAsNewSlot returns opslaan on scope quota failure');
+    ok(q.getItem(slotKey(2)) === null && q.getItem(slotRecoveryKey(2)) === null, 'importAsNewSlot removes new slot key on scope quota failure');
+    ok(SCOPED_KEYS.every((k) => q.getItem(`gde-scope-2:${KEYS[k]}`) === null), 'importAsNewSlot removes partial stash keys on quota failure');
+    ok(S.listSlots(q).length === 1 && readOwner(q) === 1 && q.getItem(KEYS.exploration) === '{"orig":1}', 'importAsNewSlot rollback leaves existing slot and owner intact');
+  }
+
+  // quota failure rollback in copySlot
+  {
+    const q = new Mem();
+    S.writeSlot(q, 1, save(10));
+    activateScope(q, 1, 1);
+    q.setItem(KEYS.achievements, '{"a":1}');
+    q.setItem(KEYS.exploration, '{"e":2}');
+    const origSet = q.setItem.bind(q);
+    let scopeWrites = 0;
+    q.setItem = (k, v) => {
+      if (k.startsWith('gde-scope-2:')) {
+        scopeWrites++;
+        if (scopeWrites === 2) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; }
+      }
+      origSet(k, v);
+    };
+    const r = S.copySlot(q, 1);
+    ok(!r.ok && r.why === 'opslaan', 'copySlot returns opslaan on scope quota failure');
+    ok(q.getItem(slotKey(2)) === null && q.getItem(slotRecoveryKey(2)) === null, 'copySlot removes new slot key on scope quota failure');
+    ok(SCOPED_KEYS.every((k) => q.getItem(`gde-scope-2:${KEYS[k]}`) === null), 'copySlot removes partial stash keys on quota failure');
+    ok(S.listSlots(q).length === 1 && readOwner(q) === 1 && q.getItem(KEYS.exploration) === '{"e":2}', 'copySlot rollback leaves original slot and owner intact');
+  }
 }
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
