@@ -99,6 +99,8 @@ export const NETWERK_LOKAAL = {
   'game/js/mapillarysigns.js': { reden: 'de uit Mapillary afgeleide bordenlijst (data/mapillary_*.json.gz, gebouwd tijdens de ontwikkeling) lezen uit de eigen spelmap via location.href; geen webadres, het spel haalt niets van Mapillary op' },
   'game/js/streetviewfacade.js': { reden: 'de afgeleide gevelkleuren (data/gevelkleuren_straatbeeld.json.gz, gebouwd tijdens de ontwikkeling) lezen uit de eigen spelmap via location.href; geen webadres, het spel haalt niets van een straatbeeldbron op' },
   'game/js/animalmodels.js': { reden: 'de omgezette diermodellen (game/models/dieren/*.json, Quaternius CC0, ADR 0050/0053) laden uit de eigen spelmap; geen webadres' },
+  'game/js/jsoncache.js': { reden: 'gedeelde belofte-cache voor statische spelbestanden (waterplekken.json, marinas.json, sluizen.json, vliegplekken.json, vaarnet_fixes.json) uit de eigen spelmap via location.href; geen webadres, geen spelergegevens' },
+  'game/js/vaarnetworker.js': { reden: 'achtergrond-worker voor het lui laden van game/vaarnet.json uit de eigen spelmap (zelfde herkomst); geen webadres, geen spelergegevens' },
 };
 const THREE_CDN = /from\s+(['"])https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\w.]+\/build\/three\.module\.js\1/;
 const urlHosts = (tekst) => [...String(tekst).matchAll(/\bhttps?:\/\/([^\s'"`)/:]+)/gi)].map((m) => m[1].toLowerCase());
