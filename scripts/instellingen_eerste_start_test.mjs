@@ -194,4 +194,25 @@ function nepKlok() {
   globalThis.requestAnimationFrame = prevRaf;
 }
 
+// 7g. de vloertest (#1758) draait na een geslaagde meting, met de regelaar stil; niet na een time-out
+for (const geslaagd of [true, false]) {
+  const k = nepKlok();
+  let gedaan = 0, stil = false, advice = null, outcome = null;
+  scheduleFirstRunMeasure({
+    ms: 3500, settleMs: 0, pollMs: 250,
+    isReady: () => true, isDue: () => true,
+    getAdvice: () => advice, saveAdvice: (v) => { advice = v; },
+    apply: () => {}, setAuto: () => {}, refine: (p) => p,
+    measure: () => Promise.resolve(geslaagd ? { pick: 'hoog' } : null),
+    floorTest: async () => { gedaan++; stil = isAutoMeasuring(); },
+    onDone: (o) => { outcome = o; },
+    ...k,
+  });
+  await flush(); await flush();
+  eq(gedaan, geslaagd ? 1 : 0, 'vloertest alleen na een geslaagde meting');
+  if (geslaagd) eq(stil, true, 'de regelaar staat stil tijdens de vloertest');
+  eq(isAutoMeasuring(), false, 'de regelaar draait weer');
+  eq(outcome.status, 'measured', 'de meting is afgerond');
+}
+
 console.log(`instellingen_eerste_start_test: ${n} controles groen`);
