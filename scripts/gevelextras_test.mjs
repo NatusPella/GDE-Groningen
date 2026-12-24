@@ -47,7 +47,7 @@ t('de generator: oudere woningen krijgen soms een erker en de drie periodes hebb
 t('wederopbouwflat: plan alleen met de stand aan, voor era 3 flats vanaf drie lagen; kolommen verdeeld, kopgevels blind', () => {
   const basis = { era: 3, archetype: 'apartments', floorCount: 4, longest: 40 };
   zetWederopbouwGevel(false);
-  assert.equal(wederopbouwPlan(basis), null, 'standaard uit: beeldneutraal');
+  assert.equal(wederopbouwPlan(basis), null, 'uit: beeldneutraal');
   zetWederopbouwGevel(true);
   const p = wederopbouwPlan(basis);
   assert.ok(p && p.balustradeColor === WEDEROPBOUW.balustradeColor);

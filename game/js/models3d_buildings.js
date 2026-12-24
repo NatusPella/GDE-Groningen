@@ -1327,6 +1327,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   const doorWide = archetype === 'apartments' || archetype === 'retail';
   // wederopbouwflat (gevelextras.js, #1504): blinde kopgevels, kolommen, balustrades en een donkere dakrand; alleen met de stand aan
   const wo = wederopbouwPlan({ era, archetype, hist: !!hist, floorCount, longest: open.reduce((m, e) => Math.max(m, e.len), 0) });
+  if (rec && wo) rec.wo = true;
   for (const e of open) {
     if (isKopgevel(wo, e.len, e === mainEdge)) continue;
     const glassWall = glassHall && e.len >= GLASS_FACADE_EDGE;

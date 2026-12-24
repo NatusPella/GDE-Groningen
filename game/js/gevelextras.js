@@ -42,7 +42,7 @@ export function erkerPlan({ era = 0, archetype = 'house', hist = false, n = 1, d
 // --- wederopbouwflats (#1504, #1353; stijl van de jaren 1945-69, eigen uitwerking) --------------------------------------------
 // Een flat uit de wederopbouw (era 3) heeft een rustige, herhaalde gevel: trappenhuiskolommen die het hele pand omhoog lopen, witte
 // balkonbalustrades per verdieping, een donkere dakrand en blinde kopgevels. Het plan is data; models3d_buildings.js tekent het.
-// Beeldneutraal tot een beeldcheck (#1761): zonder de stand (zetWederopbouwGevel(true) of globalThis.__gevelWederopbouw) tekent de
+// Staat aan sinds de beeldcheck van 24-12 (#1761); zetWederopbouwGevel(false) zet hem uit, dan tekent de
 // generator niets extra.
 export const WEDEROPBOUW = {
   balustradeColor: 0xf2f1ec, balustradeH: 0.95, balustradeOut: 0.28,
@@ -51,7 +51,7 @@ export const WEDEROPBOUW = {
   kopRatio: 0.6,   // een gevel korter dan dit deel van de langste gevel is een kopgevel: blind
   minFloors: 3,
 };
-let wederopbouwStand = false;
+let wederopbouwStand = true;
 export function zetWederopbouwGevel(aan) { wederopbouwStand = !!aan; }
 function wederopbouwGevelAan() { return wederopbouwStand || (typeof globalThis !== 'undefined' && globalThis.__gevelWederopbouw === true); }
 
