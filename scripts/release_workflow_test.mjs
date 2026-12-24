@@ -160,6 +160,8 @@ for (const f of ['windows', 'mac', 'linux', 'android']) {
 const wpub = jobBlockOf(wp, 'publiceren');
 ok(/id-token: write/.test(wpub) && /attestations: write/.test(wpub) && /uses: actions\/attest-build-provenance@(?:v\d+|[0-9a-f]{40})\b/.test(wpub), 'world-publish.yml maakt build provenance voor gde-world.tgz');
 ok(/if: \$\{\{ needs\.plan\.outputs\.wereld_bron == 'bouwen' \}\}\n        uses: actions\/attest-build-provenance/.test(jobBlock('publiceren')), 'release.yml: alleen een zelf gebouwde wereld krijgt een herkomstbewijs');
+// de push van het updatebestand: referenties alleen in die stap, en een geweigerde push is zichtbaar
+ok(/GIT_CONFIG_KEY_0: credential\.helper/.test(jobBlock('publiceren')) && /::warning::\$MELDING/.test(jobBlock('publiceren')), 'het updatebestand kan pushen zonder opgeslagen referenties en meldt een mislukte push');
 const za = read('.github/workflows/zware-audits.yml');
 ok(/branches: \[main,/.test(za), 'zware audits draaien bij een push naar main');
 ok(/continue-on-error: true/.test(jobBlockOf(za, 'audits')) && /continue-on-error: true/.test(jobBlockOf(za, 'verhaaltest')), 'zware audits en verhaaltest zijn niet-blokkerend');

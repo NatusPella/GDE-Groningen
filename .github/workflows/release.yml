@@ -450,14 +450,24 @@ jobs:
         with:
           node-version: lts/*
 
+      # De checkout bewaart geen referenties; git krijgt het token alleen in deze stap, uit de omgeving (niets op schijf).
+      # De regelset op main laat alleen de eigenaar schrijven: wordt de push geweigerd, dan zegt de stap wat er nog moet.
       - name: Updatebestand bijwerken
         if: ${{ needs.plan.outputs.soort == 'echt' }}
         working-directory: main-kopie
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: '!f() { test "$1" = get && echo username=x-access-token && echo "password=$GH_TOKEN"; }; f'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          node scripts/update_manifest.mjs "v$VERSIE" --push \
-            || echo "update/latest.json bijwerken mislukt (beschermde main?); draai later: node scripts/update_manifest.mjs v$VERSIE --push"
+          if ! node scripts/update_manifest.mjs "v$VERSIE" --push; then
+            MELDING="update/latest.json is niet bijgewerkt; draai lokaal: node scripts/update_manifest.mjs v$VERSIE --push"
+            echo "::warning::$MELDING"
+            echo "**$MELDING**" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # De comment op het vaste issue meldt de testers; alleen daar staan de @-vermeldingen.
       - name: Playtesters melden op #116
