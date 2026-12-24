@@ -136,6 +136,8 @@ async function main() {
     if (!fs.existsSync(out)) { await ffmpeg(f, out + '.tmp', args); fs.renameSync(out + '.tmp', out); }
     opusOf.set(f, { file: out, stereo });
   });
+  // measured before packing: an Ogg is its own "Opus" file and the originals are removed once packed
+  const opusBytes = [...opusOf.values()].reduce((a, o) => a + fs.statSync(o.file).size, 0);
 
   // 2. music stays one file per track (<audio> plays it); eager SFX clips go
   // into one dedicated eager pack (audio/packs/eager-<hash>.pack) and the rest
@@ -202,7 +204,6 @@ async function main() {
   // 4. report and the itch.io limits
   const after = walk(OUT);
   const afterBytes = sizeOf(after);
-  const opusBytes = [...opusOf.values()].reduce((a, o) => a + fs.statSync(o.file).size, 0);
   const biggest = after.reduce((a, f) => Math.max(a, fs.statSync(f).size), 0);
   console.log(`audio: ${audio.length} clips, ${mb(audioBytes)} as mp3/wav -> ${mb(opusBytes)} as Opus`);
   console.log(`web-dist: ${after.length} files, ${mb(afterBytes)} on disk (staging was ${before.length} files, ${mb(beforeBytes)})`);
