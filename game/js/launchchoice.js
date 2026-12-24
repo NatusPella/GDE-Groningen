@@ -14,6 +14,9 @@
 import { moetNaamVragen, moetToestemmingVragen, CONSENT_ZIN, GERUST } from './onlineconsent.js';
 import { CONSENT_TEXT } from './lobby.js';
 import { getSettings, setSetting } from './settings.js';
+import { parseRoom, formatRoom } from './net/sigcrypto.js';
+
+export const INVITE_INVALID_TEXT = 'Deze uitnodigingslink is ongeldig of onvolledig. Voer een kamercode in of kies een sessie.';
 
 export const KEUZES = Object.freeze([
   { id: 'alleen', label: 'Alleen spelen', uitleg: 'Jouw verhaal, jouw tempo.', icoon: 'solo', toets: '1' },
@@ -60,10 +63,18 @@ export const isKeuze = (v) => v === 'alleen' || v === 'samen';
 
 // Wat de start vraagt. `testmodus`: een geautomatiseerde run (main.js telt de vlaggen); `vlag`: ?startkeuze=
 //   'alleen' slaat de kaart over en speelt alleen (geen netwerk); 'vraag' toont de kaart ook in een testrun (beeld en tests).
-export function launchPlan(settings = getSettings(), { testmodus = false, vlag = null, benchmark = false } = {}) {
+// `invite`: een kamercode uit ?kamer= of een desktop-deeplink (gde://join?kamer=...). Test- en benchmarkruns negeren invite.
+export function launchPlan(settings = getSettings(), { testmodus = false, vlag = null, benchmark = false, invite = null } = {}) {
   if (benchmark) return { naam: false, keuze: false, modus: 'alleen', reden: 'benchmark' }; // altijd solo, altijd meteen, niets bewaard
   if (vlag === 'alleen') return { naam: false, keuze: false, modus: 'alleen', reden: 'vlag' };
   if (testmodus && vlag !== 'vraag') return { naam: false, keuze: false, modus: null, reden: 'testmodus' };
+  if (typeof invite === 'string' && invite.trim()) {
+    const parsed = parseRoom(invite);
+    if (parsed.ok) {
+      return { naam: false, keuze: true, modus: 'samen', reden: 'invite', invite: { ok: true, room: parsed.room, code: formatRoom(parsed.room) } };
+    }
+    return { naam: false, keuze: true, modus: 'samen', reden: 'invite-invalid', invite: { ok: false, reason: INVITE_INVALID_TEXT } };
+  }
   return { naam: false, keuze: true, modus: null, reden: '' }; // geen naamscherm bij de start: de naam komt bij Samen spelen
 }
 
@@ -123,24 +134,37 @@ export const getLaunchMode = () => launchMode;
 export async function askLaunchChoice(deps) {
   const plan = deps.plan;
   if (!plan.keuze) return plan.modus;
+  let pendingInvite = plan.invite || null;
   for (;;) {
-    const modus = await deps.keuze(voorselectie(deps.settings()));
+    const fromInvite = pendingInvite;
+    const modus = fromInvite ? 'samen' : await deps.keuze(voorselectie(deps.settings()));
     let nextStep = naKeuze(modus, deps.settings());
     if (nextStep === 'naam') {
-      if (!(await deps.naam())) continue; // Terug: naar de keuzekaart, Alleen blijft kunnen
+      if (!(await deps.naam())) { pendingInvite = null; continue; } // Terug: naar de keuzekaart, Alleen blijft kunnen
       nextStep = naKeuze(modus, deps.settings());
     }
     if (nextStep === 'toestemming') {
-      if (!(await deps.toestemming())) continue;
+      if (!(await deps.toestemming())) { pendingInvite = null; continue; }
       nextStep = naKeuze(modus, deps.settings());
-      if (nextStep === 'toestemming') continue; // het akkoord is niet bewaard: nooit doorgaan op een gok
+      if (nextStep === 'toestemming') { pendingInvite = null; continue; } // het akkoord is niet bewaard: nooit doorgaan op een gok
     }
     if (nextStep === 'sessie') {
       // De Serverbrowser (serverbrowser.js) geeft een keuze { soort, ... }; een oude aanroeper of test geeft alleen het woord 'host' | 'gast' | 'lijst'.
       let keuze = null, rol = null;
+      let directInvite = pendingInvite;
+      pendingInvite = null;
+      if (directInvite && !directInvite.ok) {
+        if (deps.onInviteError) deps.onInviteError(directInvite.reason || INVITE_INVALID_TEXT);
+        directInvite = null;
+      }
       for (;;) {
-        keuze = await deps.sessie(rolVoorkeur(deps.settings()));
-        if (!keuze) break; // Terug uit de Serverbrowser: naar de keuzekaart
+        if (directInvite && directInvite.ok) {
+          keuze = { soort: 'code', invoer: { ok: true, route: 'kamer', room: directInvite.room } };
+          directInvite = null;
+        } else {
+          keuze = await deps.sessie(rolVoorkeur(deps.settings()));
+          if (!keuze) break; // Terug uit de Serverbrowser: naar de keuzekaart
+        }
         rol = typeof keuze === 'string' ? keuze : rolVanKeuze(keuze);
         // Pas NA het kiezen van host of join komt het savegame; Terug daar brengt je naar de Serverbrowser, niet naar het hoofdmenu.
         if (deps.opslag && !(await deps.opslag(rol, keuze))) continue;

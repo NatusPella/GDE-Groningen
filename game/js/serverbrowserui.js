@@ -44,7 +44,7 @@ export function openServerbrowser(env = {}) {
       `<label class="sb-label">${esc(TEKST.limietLabel)}<select class="sb-veld" data-veld="host-max">${opties.map((n) => `<option value="${n}"${n === s.host.max ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
       `<p class="sb-melding" role="alert" data-sb-hostfout></p><button type="button" class="ds-z-knop" data-act="host">${esc(TEKST.hostenKnop)}</button></section>` +
       `<section class="sb-kaart" aria-label="${esc(TEKST.codeKop)}"><h2>${esc(TEKST.codeKop)}</h2>` +
-      `<label class="sb-label">${esc(TEKST.codeLabel)}<input type="text" class="sb-veld" data-veld="code" data-osk="tekst" placeholder="${esc(TEKST.codePlaats)}" autocomplete="off" spellcheck="false" maxlength="80"></label>` +
+      `<label class="sb-label">${esc(TEKST.codeLabel)}<input type="text" class="sb-veld" data-veld="code" data-osk="tekst" placeholder="${esc(TEKST.codePlaats)}" autocomplete="off" spellcheck="false" maxlength="200"></label>` +
       `<p class="sb-melding" role="alert" data-sb-codefout></p><button type="button" class="ds-z-knop" data-act="code">${esc(TEKST.codeKnop)}</button></section>` +
       `</div></div>` +
       `<footer class="sb-voet"><button type="button" class="ds-z-knop ds-z-knop--ghost" data-act="terug">${esc(TEKST.terug)}</button><span class="sb-vernieuwd" data-sb-vernieuwd></span></footer></section>`;

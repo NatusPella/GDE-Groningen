@@ -16,7 +16,7 @@ import { setErrorContext, addReportExtra } from './errorlog.js';
 import { saveDiagLines } from './savediag.js';
 import { readSlot } from './saveslots.js';
 import { initGpuHerstelInfo } from './gpuherstelinfo.js';
-import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
+import { DEV, STORY_TEST, FLAGS, perfOff, clearKamerParam } from './devflags.js';
 import { bindCoop } from './coopglue.js';
 import { startSoloHost, stopSoloHost } from './coopsolo.js';
 import { setWorldTiles } from './net/protocol.js';
@@ -891,30 +891,50 @@ let tileWorldStats = null;
 // zonder netwerk; Samen vraagt de eerste keer de kaart met naam en akkoord (of alleen het akkoord als dat is ingetrokken) en
 // daarna Een spel openen of Meedoen. Een testrun (vlaggen hieronder) en ?startkeuze=alleen slaan de kaart over.
 let onlineVraag = null;
+let liveInviteBusy = false;
+function launchChoiceDeps(plan) {
+  return {
+    plan,
+    settings: () => getSettings(),
+    naam: () => openOnlineStart({ terug: true }),
+    keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
+    toestemming: () => openToestemming(),
+    // Samen spelen (docs/COOP-LOBBY-FLOW.md): eerst de Serverbrowser (lijst, Hosten, Join met code), dan pas het savegame, dan de wachtkamer.
+    sessie: () => openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }),
+    opslag: (rol, keuze) => kiesSamenSpel(rol, keuze, { moeilijkheid: newGameDifficultyPlan() }),
+    // #1709: met een keuze van de Serverbrowser opent de wachtkamer vóór het laden (de wereld laadt intussen door); zonder keuze (oude aanroep) de wachtkamer in het spel
+    samen: (rol, keuze) => {
+      if (keuze && typeof keuze === 'object' && keuze.soort) return openVoorLobby(keuze, { onTerug: (melding) => { if (melding) zetServerbrowserMelding(melding); } });
+      requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze });
+      return true;
+    },
+    onInviteError: (melding) => { if (melding) zetServerbrowserMelding(melding); },
+    bewaar: (modus) => bewaarKeuze(modus),
+    bewaarRol: (rol) => bewaarRol(rol),
+  };
+}
 function beginOnlineStartQuestion() {
   if (!onlineVraag) {
     const testmodus = launchKind(FLAGS) !== 'player';
-    const plan = launchPlan(getSettings(), { testmodus, vlag: FLAGS.startkeuze, benchmark: launchKind(FLAGS, { benchmarkPending: benchmarkPending() }) === 'benchmark' });
-    onlineVraag = askLaunchChoice({
-      plan,
-      settings: () => getSettings(),
-      naam: () => openOnlineStart({ terug: true }),
-      keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
-      toestemming: () => openToestemming(),
-      // Samen spelen (docs/COOP-LOBBY-FLOW.md): eerst de Serverbrowser (lijst, Hosten, Join met code), dan pas het savegame, dan de wachtkamer.
-      sessie: () => openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }),
-      opslag: (rol, keuze) => kiesSamenSpel(rol, keuze, { moeilijkheid: newGameDifficultyPlan() }),
-      // #1709: met een keuze van de Serverbrowser opent de wachtkamer vóór het laden (de wereld laadt intussen door); zonder keuze (oude aanroep) de wachtkamer in het spel
-      samen: (rol, keuze) => {
-        if (keuze && typeof keuze === 'object' && keuze.soort) return openVoorLobby(keuze, { onTerug: (melding) => { if (melding) zetServerbrowserMelding(melding); } });
-        requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze });
-        return true;
-      },
-      bewaar: (modus) => bewaarKeuze(modus),
-      bewaarRol: (rol) => bewaarRol(rol),
-    }).then((modus) => { applyLaunchMode(modus); return modus; });
+    const invite = testmodus ? null : FLAGS.kamer;
+    if (invite) clearKamerParam();
+    const plan = launchPlan(getSettings(), { testmodus, vlag: FLAGS.startkeuze, benchmark: launchKind(FLAGS, { benchmarkPending: benchmarkPending() }) === 'benchmark', invite });
+    onlineVraag = askLaunchChoice(launchChoiceDeps(plan)).then((modus) => { applyLaunchMode(modus); return modus; });
   }
   return onlineVraag;
+}
+// Desktop deep link (gde://join?kamer=XXXXX-XXXXX) received while the app is already running.
+if (typeof window !== 'undefined' && window.gdeDesktop && typeof window.gdeDesktop.onInvite === 'function') {
+  window.gdeDesktop.onInvite((roomCode) => {
+    if (launchKind(FLAGS) !== 'player' || liveInviteBusy || voorActief()) return;
+    if (typeof roomCode !== 'string' || !roomCode.trim()) return;
+    liveInviteBusy = true;
+    const plan = launchPlan(getSettings(), { invite: roomCode });
+    askLaunchChoice(launchChoiceDeps(plan))
+      .then((modus) => { applyLaunchMode(modus); })
+      .catch((e) => devWarn('main', e))
+      .finally(() => { liveInviteBusy = false; });
+  });
 }
 
 // #749: de boot als geheel heeft een uiterste grens. Tijdens de boot zijn de tegel-grenzen
