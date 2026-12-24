@@ -215,6 +215,56 @@ const syncNet = V.createVaarNet(rawVaarnet);
   ok(V.getSharedNet() !== null, 'vaarPrefetch kicked off ensureVaarnetLoaded');
 }
 
+// ---------------------------------------------------------------- 5. Off-thread worker (vaarnetworker.js)
+
+{
+  const origSelf = globalThis.self;
+  const posted = [];
+  const mockSelf = {
+    onmessage: null,
+    postMessage(msg, transfers) {
+      posted.push({ msg, transfers });
+    },
+  };
+  globalThis.self = mockSelf;
+  await import('../game/js/vaarnetworker.js');
+  ok(typeof mockSelf.onmessage === 'function', 'vaarnetworker registers self.onmessage handler');
+
+  // Missing url
+  await mockSelf.onmessage({ data: {} });
+  ok(posted.length === 1 && posted[0].msg.ok === false && posted[0].msg.error === 'missing url', 'vaarnetworker rejects missing url');
+
+  // HTTP error
+  globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => null });
+  await mockSelf.onmessage({ data: { url: 'http://localhost:8080/game/vaarnet.json' } });
+  ok(posted.length === 2 && posted[1].msg.ok === false && posted[1].msg.error === 'http error', 'vaarnetworker reports http error');
+
+  // Invalid JSON payload
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ nope: true }) });
+  await mockSelf.onmessage({ data: { url: 'http://localhost:8080/game/vaarnet.json' } });
+  ok(posted.length === 3 && posted[2].msg.ok === false && posted[2].msg.error === 'invalid vaarnet json', 'vaarnetworker reports invalid vaarnet json');
+
+  // Valid payload packed with 5 transferable ArrayBuffers
+  const miniNet = {
+    nodes: [[0, 0, 'haven', 'A'], [1000, 0, 'haven', 'B']],
+    edges: [[0, 1, 1000, 4, -1, [0, 0, 10000, 0]]],
+    hubs: { A: 0, B: 1 },
+  };
+  globalThis.fetch = async () => ({ ok: true, json: async () => miniNet });
+  await mockSelf.onmessage({ data: { url: 'http://localhost:8080/game/vaarnet.json' } });
+  const last = posted[3];
+  ok(last && last.msg.ok === true && last.msg.packed && last.msg.packed.nodeCount === 2 && last.msg.packed.edgeCount === 1, 'vaarnetworker packs valid vaarnet json');
+  ok(Array.isArray(last.transfers) && last.transfers.length === 5 && last.transfers.every((b) => b instanceof ArrayBuffer), 'vaarnetworker passes 5 transferable ArrayBuffers');
+
+  const rebuilt = await V.createVaarNetFromPackedAsync(last.msg.packed, {
+    budgetMs: 4,
+    yieldFrame: () => Promise.resolve(),
+  });
+  ok(rebuilt.nodes.length === 2 && rebuilt.edges.length === 1 && rebuilt.hubs.A === 0 && rebuilt.hubs.B === 1, 'worker-packed vaarnet rebuilds cleanly via createVaarNetFromPackedAsync');
+
+  globalThis.self = origSelf;
+}
+
 globalThis.fetch = origFetch;
 globalThis.location = origLocation;
 
