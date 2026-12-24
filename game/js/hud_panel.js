@@ -2995,23 +2995,25 @@ const SHOP_GROUPS = ['shopsWapens', 'shops', 'shopsVoertuigen'];
 
 const _nearestOut = [];
 const _shopTypes = new Set();
-const isPoiAreaVisible = (q) => !isAreaHidden(q.x, q.y);
-const isNormalSideJob = (sj) => !sj.job.layer && !isAreaHidden(sj.x, sj.y);
-const isTourSideJob = (sj) => sj.job.layer === 'rondvaarttour' && !isAreaHidden(sj.x, sj.y);
-const isWrakduikVisible = (q) => !q.gedoken && !isAreaHidden(q.x, q.y);
+const sichtbaar = (x, y) => !isAreaHidden(x, y);
+const isPoiAreaVisible = (q) => sichtbaar(q.x, q.y);
+const isNormalSideJob = (sj) => !sj.job.layer;
+const isTourSideJob = (sj) => sj.job.layer === 'rondvaarttour';
+const isWrakduikVisible = (q) => !q.gedoken && sichtbaar(q.x, q.y);
 const sideJobKind = (sj) => 'sj-' + sj.job.id;
 const spotKind = (q) => q.kind;
 const postgameKind = (q) => 'pg-' + q.kind;
 const onderdeelKind = (q) => 'onderdeel-' + q.id;
 const wrakduikKind = (q) => 'wrakduik-' + q.id;
+let _poiOut = null, _poiPx = 0, _poiPy = 0;
 
-function addMinimapPoiGroup(pois, px, py, layer, list, kind, max, r = MM_POI_NEAR_M, predicate = null, indexed = true) {
+function add(layer, list, kind, max, r = MM_POI_NEAR_M, predicate = null, indexed = true) {
   if (!minimapShows(layer)) return;
-  nearestWithinInto(list, px, py, r, max, _nearestOut, predicate, indexed);
+  nearestWithinInto(list, _poiPx, _poiPy, r, max, _nearestOut, predicate, indexed);
   const kindIsFn = typeof kind === 'function';
   for (let i = 0; i < _nearestOut.length; i++) {
     const it = _nearestOut[i];
-    pois.push(kindIsFn ? kind(it) : kind, it.x, it.y);
+    _poiOut.push(kindIsFn ? kind(it) : kind, it.x, it.y);
   }
 }
 
@@ -3042,13 +3044,14 @@ function collectMinimapPois(world, job, player, pois = []) {
   const px = player.x, py = player.y;
   const inVehicle = !!player.inVehicle;
   pois.length = 0;
-  addMinimapPoiGroup(pois, px, py, 'home', getHomeForRender(), 'home', 1, MM_POI_FAR_M * 2, null, false);
-  addMinimapPoiGroup(pois, px, py, 'home', getHomeGarageForRender(), 'homeGarage', 1, MM_POI_FAR_M * 2, null, false);
-  addMinimapPoiGroup(pois, px, py, 'home', getHomeMooringForRender(world), 'homeMooring', 1, MM_POI_FAR_M * 2, null, false);
-  addMinimapPoiGroup(pois, px, py, 'home', getHomeHelipadForRender(), 'homeHelipad', 1, MM_POI_FAR_M * 2, null, false);
-  addMinimapPoiGroup(pois, px, py, 'garage', getGaragesForRender(), 'garage', 1, MM_POI_FAR_M);
-  addMinimapPoiGroup(pois, px, py, 'zorg', facilitiesOf(['hospital', 'gppost']), 'hospital', 1, MM_POI_FAR_M * 2, null, false);
-  addMinimapPoiGroup(pois, px, py, 'politiebureau', facilitiesOf('police'), 'politiebureau', 1, MM_POI_FAR_M * 2);
+  _poiOut = pois; _poiPx = px; _poiPy = py;
+  add('home', getHomeForRender(), 'home', 1, MM_POI_FAR_M * 2, null, false);
+  add('home', getHomeGarageForRender(), 'homeGarage', 1, MM_POI_FAR_M * 2, null, false);
+  add('home', getHomeMooringForRender(world), 'homeMooring', 1, MM_POI_FAR_M * 2, null, false);
+  add('home', getHomeHelipadForRender(), 'homeHelipad', 1, MM_POI_FAR_M * 2, null, false);
+  add('garage', getGaragesForRender(), 'garage', 1, MM_POI_FAR_M);
+  add('zorg', facilitiesOf(['hospital', 'gppost']), 'hospital', 1, MM_POI_FAR_M * 2, null, false);
+  add('politiebureau', facilitiesOf('police'), 'politiebureau', 1, MM_POI_FAR_M * 2);
   // #834: een onbekende streek toont ook op de minikaart geen bijbanen, vondsten en overige spots.
   const shops = nearestWithinInto(getShopsForRender(), px, py, MM_POI_NEAR_M, 24, _nearestOut);
   for (let g = 0; g < SHOP_GROUPS.length; g++) {
@@ -3058,7 +3061,7 @@ function collectMinimapPois(world, job, player, pois = []) {
     for (let i = 0; i < shops.length; i++) {
       if (_shopTypes.size >= 2) break;
       const sh = shops[i];
-      if (isAreaHidden(sh.x, sh.y)) continue; // #834
+      if (!sichtbaar(sh.x, sh.y)) continue; // #834
       const info = SHOP_TYPES[sh.type];
       if (!info || info.group !== group || _shopTypes.has(sh.type)) continue;
       _shopTypes.add(sh.type);
@@ -3067,37 +3070,38 @@ function collectMinimapPois(world, job, player, pois = []) {
   }
   // #834: een onbekende streek toont ook op de minikaart geen bijbanen, vondsten en overige spots.
   if (!job) {
-    const sjs = getSideJobSpotsForRender();
-    addMinimapPoiGroup(pois, px, py, 'bijbaan', sjs, sideJobKind, 2, MM_POI_FAR_M, isNormalSideJob);
-    addMinimapPoiGroup(pois, px, py, 'rondvaarttour', sjs, sideJobKind, 1, MM_POI_FAR_M, isTourSideJob);
+    const sjs = getSideJobSpotsForRender().filter((sj) => sichtbaar(sj.x, sj.y));
+    add('bijbaan', sjs, sideJobKind, 2, MM_POI_FAR_M, isNormalSideJob, false);
+    add('rondvaarttour', sjs, sideJobKind, 1, MM_POI_FAR_M, isTourSideJob, false);
   }
-  addMinimapPoiGroup(pois, px, py, 'trein', getStationsForRender(), 'station', 1, MM_POI_FAR_M);
+  add('trein', getStationsForRender(), 'station', 1, MM_POI_FAR_M);
   // #922: de live bussen met hun eigen icoon; dichterbij dan de POI-grens
-  addMinimapPoiGroup(pois, px, py, null, liveBusMarks(player, 3, undefined, world), 'livebus', 3, MM_POI_FAR_M, null, false); // een gast: de bussen van de host (busmap.js)
-  addMinimapPoiGroup(pois, px, py, null, roosterBusMarks(world, 2), 'roosterbus', 2, MM_POI_FAR_M, null, false); // de terugval, alleen zonder live gegevens (busbron.js)
-  addMinimapPoiGroup(pois, px, py, null, gekaapteBusMarks(world, 2), 'kaapbus', 2, MM_POI_FAR_M, null, false); // een gekaapte live bus blijft met zijn lijn op de kaart (#1493)
-  addMinimapPoiGroup(pois, px, py, 'ommeland', ommelandMapSpots(), spotKind, 2, MM_POI_FAR_M, isPoiAreaVisible);
+  add(null, liveBusMarks(player, 3, undefined, world), 'livebus', 3, MM_POI_FAR_M, null, false); // een gast: de bussen van de host (busmap.js)
+  add(null, roosterBusMarks(world, 2), 'roosterbus', 2, MM_POI_FAR_M, null, false); // de terugval, alleen zonder live gegevens (busbron.js)
+  add(null, gekaapteBusMarks(world, 2), 'kaapbus', 2, MM_POI_FAR_M, null, false); // een gekaapte live bus blijft met zijn lijn op de kaart (#1493)
+  add('ommeland', ommelandMapSpots(), spotKind, 2, MM_POI_FAR_M, isPoiAreaVisible);
   // het eerbetoonbankje (#832): een eigen icoon, ook zichtbaar voordat je er geweest bent
   const beppe = beppeMapSpot();
   if (beppe) addSingleMinimapPoi(pois, px, py, 'ommeland', beppe, beppe.kind, MM_POI_FAR_M);
-  addMinimapPoiGroup(pois, px, py, 'percelen', perceelMapSpots(), spotKind, 3, MM_POI_FAR_M, isPoiAreaVisible);
-  if (inVehicle) addMinimapPoiGroup(pois, px, py, 'flitspaal', world.flitspaalen, 'flitspaal', 2);
-  if (!inVehicle) addMinimapPoiGroup(pois, px, py, 'duif', getPigeonSpotsForRender(), 'pigeon', 1, MM_POI_NEAR_M, isPoiAreaVisible);
-  addMinimapPoiGroup(pois, px, py, 'heli', getHeliSpotsForRender(), 'heli', 1, MM_POI_FAR_M, isPoiAreaVisible);
-  addMinimapPoiGroup(pois, px, py, 'padel', getPadelSpotsForRender(), 'padel', 1, MM_POI_FAR_M, isPoiAreaVisible);
+  add('percelen', perceelMapSpots(), spotKind, 3, MM_POI_FAR_M, isPoiAreaVisible);
+  if (inVehicle) add('flitspaal', world.flitspaalen, 'flitspaal', 2);
+  if (!inVehicle) add('duif', getPigeonSpotsForRender(), 'pigeon', 1, MM_POI_NEAR_M, isPoiAreaVisible);
+  add('heli', getHeliSpotsForRender(), 'heli', 1, MM_POI_FAR_M, isPoiAreaVisible);
+  add('padel', getPadelSpotsForRender(), 'padel', 1, MM_POI_FAR_M, isPoiAreaVisible);
   const acts = activityMapIcons(world);
   for (let i = 0; i < acts.length; i++) {
     const a = acts[i];
-    if (!isAreaHidden(a.x, a.y)) addSingleMinimapPoi(pois, px, py, a.layer, a, a.kind, MM_POI_FAR_M);
+    if (sichtbaar(a.x, a.y)) addSingleMinimapPoi(pois, px, py, a.layer, a, a.kind, MM_POI_FAR_M);
   }
-  addMinimapPoiGroup(pois, px, py, 'postgame', getPostgameSpotsForRender(), postgameKind, 2, MM_POI_FAR_M, isPoiAreaVisible);
-  addMinimapPoiGroup(pois, px, py, 'onderdeel', getOnderdeelSpotsForRender(), onderdeelKind, 1, MM_POI_FAR_M, isPoiAreaVisible);
-  addMinimapPoiGroup(pois, px, py, 'wrakduik', getWrakduikSpotsForRender(), wrakduikKind, 1, MM_POI_FAR_M, isWrakduikVisible);
-  addMinimapPoiGroup(pois, px, py, 'streekuitdaging', getStreekuitdagingSpotsForRender(), 'hogelandrit', 1, MM_POI_FAR_M, isPoiAreaVisible);
-  addMinimapPoiGroup(pois, px, py, 'horeca', getHorecaForRender(), 'horeca', 1, MM_POI_NEAR_M, isPoiAreaVisible);
-  addMinimapPoiGroup(pois, px, py, 'landmark', world.map.meta.landmarks, 'landmark', 2, MM_POI_NEAR_M, isPoiAreaVisible);
-  addMinimapPoiGroup(pois, px, py, 'uitkijkpunt', world.map.meta.uitkijkpunten, 'uitkijkpunt', 2, MM_POI_FAR_M);
-  addMinimapPoiGroup(pois, px, py, 'ommeland', world.map.meta.monumenten, 'monument', 2, MM_POI_FAR_M); // monumentgebieden (heritagearea.js)
+  add('postgame', getPostgameSpotsForRender(), postgameKind, 2, MM_POI_FAR_M, isPoiAreaVisible);
+  add('onderdeel', getOnderdeelSpotsForRender(), onderdeelKind, 1, MM_POI_FAR_M, isPoiAreaVisible);
+  add('wrakduik', getWrakduikSpotsForRender(), wrakduikKind, 1, MM_POI_FAR_M, isWrakduikVisible);
+  add('streekuitdaging', getStreekuitdagingSpotsForRender(), 'hogelandrit', 1, MM_POI_FAR_M, isPoiAreaVisible);
+  add('horeca', getHorecaForRender(), 'horeca', 1, MM_POI_NEAR_M, isPoiAreaVisible);
+  add('landmark', world.map.meta.landmarks, 'landmark', 2, MM_POI_NEAR_M, isPoiAreaVisible);
+  add('uitkijkpunt', world.map.meta.uitkijkpunten, 'uitkijkpunt', 2, MM_POI_FAR_M);
+  add('ommeland', world.map.meta.monumenten, 'monument', 2, MM_POI_FAR_M); // monumentgebieden (heritagearea.js)
+  _poiOut = null;
 
   // the most important place wins where two would touch
   return sortFlatPoisByPriority(pois, mapPriority);
@@ -3231,7 +3235,6 @@ const SAME_PLACE_RE = /^zelfde plek/;
 const MM_EMPTY_ARR = [];
 const _mmOccGrid = new PoiOccupancyGrid(MINIMAP_SIZE, MM_POI_GAP_PX);
 const _mmPlayerView = { x: 0, y: 0, angle: 0, inVehicle: null };
-const _mmAnchorOpts = { body: null };
 const _mmLocalOpts = { dt: 0, dpr: 1, maat: MINIMAP_SIZE, beperkt: false, eigen: null };
 const _mmFrame = { px: 0, py: 0, cx: MINIMAP_SIZE / 2, cy: MINIMAP_SIZE / 2, cosR: 1, sinR: 0, scale: 1, rot: 0, range2: 0, t: 0, ctx: null, iconCount: 0, cashN: 0, world: null };
 const _mmXY = [0, 0];
@@ -3347,8 +3350,7 @@ function drawMinimap(dt, world) {
   // "jij" is de bestuurde entiteit (viewanchor.js): plek, richting en kijkhoek komen van de duif, de heli, het voertuig of de trein;
   // het lichaam leent de rest (inVehicle enz.)
   const body = hoofdspeler(world);
-  _mmAnchorOpts.body = body;
-  const anchor = easeAnchor(mmEase, getViewAnchor(world, _mmAnchorOpts), dt);
+  const anchor = easeAnchor(mmEase, getViewAnchor(world, { body }), dt);
   const player = _mmPlayerView;
   player.x = anchor.x;
   player.y = anchor.y;
