@@ -6,18 +6,18 @@ import { packVaarNetJson } from './vaarnet.js';
 self.onmessage = async (event) => {
   const { url } = event.data || {};
   if (!url) {
-    self.postMessage({ ok: false, error: 'missing url' });
+    self.postMessage({ ok: false, error: 'geen-adres' });
     return;
   }
   try {
     const response = await fetch(url);
     if (!response || !response.ok) {
-      self.postMessage({ ok: false, error: 'http error' });
+      self.postMessage({ ok: false, error: 'ophalen-mislukt' });
       return;
     }
     const json = await response.json();
     if (!json || !Array.isArray(json.nodes)) {
-      self.postMessage({ ok: false, error: 'invalid vaarnet json' });
+      self.postMessage({ ok: false, error: 'vaarnet-ongeldig' });
       return;
     }
     const packed = packVaarNetJson(json);

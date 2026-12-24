@@ -86,14 +86,12 @@ function zetCss() {
 let tabView = 'alles';
 let full = false;                    // false: rings and stickers (achievementsoverview.js); true: the whole list, one step further
 let ringCat = null;                  // the kind whose stickers are shown
-export const achievementsListOpen = () => full;
 export function achievementsListBack() {
   if (!full) return false;
   full = false;
   return true;
 }
 /** For a way in that asks for one achievement or the list itself. */
-export function openAchievementsList() { full = true; }
 let zoek = '';                       // de zoekopdracht (verfijnronde 22-11); leeg = geen filter
 let sel = null;
 const openCats = new Set();
