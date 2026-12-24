@@ -15,7 +15,7 @@
 
 // Het vaste regime per wegdeel (wegnummer + km-bereik): de Ring Zuid (N7) en het Julianaplein (A28) sinds 1-9-2024 80 km/h, altijd
 // aan; de N370 en N46 binnen de stad 70. Bron: NDW-momentopname van de matrixbeelden (docs/SNELWEGBEBORDING.md).
-export const REGIME = [
+const REGIME = [
   { weg: 'N7', km0: 195.2, km1: 201.0, kmh: 80, altijd: true },
   { weg: 'A28', km0: 199.0, km1: 200.5, kmh: 80, altijd: true, banen: 'LR' },
   { weg: 'A28', km0: 199.0, km1: 200.6, kmh: 50, altijd: true, banen: 'btdehj' }, // de verbindingswegen
@@ -89,13 +89,10 @@ export async function loadMsi(base) {
 // de toestand: per portaal cond (zie msiShow), opnieuw bij elke msiTick; condFn(p) levert hem (signs3d.js)
 let condFn = () => ({});
 export function setMsiConditions(fn) { condFn = typeof fn === 'function' ? fn : () => ({}); }
-let ver = 0;
 export function msiTick() {
   for (const p of PORTALS) p.show = msiShow(p, condFn(p));
-  ver++;
   limitCache.clear();
 }
-export const msiVersion = () => ver;
 
 // De limiet die geldt op (x, y) van een snelweg of autoweg: het beeld van het laatste portaal dat je passeerde (in je rijrichting,
 // hooguit 900 m terug; daarna geldt het weer het bord langs de weg). Een matrixbord is altijd bindend (RVV art. 63a, A3).

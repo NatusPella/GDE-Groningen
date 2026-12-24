@@ -219,8 +219,6 @@ function occludedScratch(buf) {
   return true;
 }
 
-// a sphere as its box
-export const sphereOccluded = (buf, x, y, z, r, grow = 0) => boxOccluded(buf, x - r, y - r, z - r, x + r, y + r, z + r, grow);
 // The same for a box or sphere stored in a typed array at offset o (box: min x, y, z, max x, y, z; sphere: x, y, z, r): callers in a
 // hot loop pass (array, offset) so no doubles are boxed for the call (scripts/renderstream_alloc_test.mjs).
 export function boxOccludedAt(buf, A, o, grow = 0) {

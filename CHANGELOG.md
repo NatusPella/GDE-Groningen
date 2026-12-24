@@ -18,6 +18,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - In de webversie komen de geluiden die het spel meteen nodig heeft (menu, deuren, voetstappen, winkels) in een keer binnen en worden ze bij het opstarten zonder tussenpauze klaargezet (#1769). Samen spelen: lokaal bij iedereen.
 - Live treinen: de app houdt van de landelijke feed alleen de ritten over die een station uit het spel aandoen, en de borden verwerken die met minder werk (#1770, #1790). Samen spelen: elke speler haalt de eigen stand op.
 - Overwegen worden pas opgebouwd als je in de buurt komt en na verloop van tijd weer opgeruimd, met minder losse onderdelen per overweg (#1772). Samen spelen: alleen beeld, lokaal bij iedereen.
+
+- Schermlezers horen nu de laadstatus en een laadfout, en het startmenu volgt de Tab-toets goed. Samen spelen: lokaal bij ieder.
+- Start je in de eerste twee minuten een minispel, dan krijg je de uitleg nu meteen. Samen spelen: lokaal bij ieder die het minispel speelt.
+- Een nieuw spel stel je nu in op één scherm: moeilijkheid, startwoning en het uiterlijk en de kleding van Tammo en Tessa, met een voorbeeld. Alles staat al op standaard, dus met Spel starten begin je meteen. Bij het instellen van het beeld zie je nu ook hoe je dat overslaat. Samen spelen: ieder die een nieuw spel begint, kiest dit voor het eigen spel.
+- Na een mislukte verhaalmissie staan Opnieuw proberen, Missie overslaan en Lichte hulp samen op de faalkaart. Overslaan vraagt om een tweede druk op de toets en noemt wat je mist; de losse meldingen achteraf zijn weg. Op controller en aanraakscherm blijft de vraag om hulp een apart scherm. Samen spelen: ieder ziet dit alleen voor het eigen verhaal, overslaan in een groep vraagt eerst akkoord.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.

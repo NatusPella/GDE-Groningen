@@ -223,5 +223,18 @@ ok(/\.bm-band > \.bm-klein \{ margin-bottom: var\(--ds-s-2\); \}/.test(css), 'he
   const show = bm.slice(bm.indexOf('export function showBigMoment'), bm.indexOf('export function showBigMoment') + 1400);
   ok(LAAD_WACHT_MS > 0 && show.includes('if (laadschermOpen() && !opts.__laadVanaf)') && show.indexOf('laadschermOpen()') < show.indexOf('bouwMoment(opts)'), 'een moment wacht tot het laadscherm weg is, voor het gebouwd wordt');
 }
+// ---- herstelacties op de faalkaart (Opnieuw proberen, Missie overslaan, Lichte hulp) ----
+{
+  const { MISLUKT_ACTIES_MS } = await import('../game/js/bigmoment.js');
+  const alleenOpnieuw = bouwMoment({ soort: 'mislukt', opnieuwToets: '<kbd>Enter</kbd>' });
+  const metOverslaan = bouwMoment({ soort: 'mislukt', opnieuwToets: '<kbd>Enter</kbd>', overslaanToets: '<kbd>O</kbd>' });
+  const metHulpUit = bouwMoment({ soort: 'mislukt', opnieuwToets: '<kbd>Enter</kbd>', overslaanToets: '<kbd>O</kbd>', hulpToets: '<kbd>H</kbd>', hulpAan: false });
+  const metHulpAan = bouwMoment({ soort: 'mislukt', opnieuwToets: '<kbd>Enter</kbd>', overslaanToets: '<kbd>O</kbd>', hulpToets: '<kbd>H</kbd>', hulpAan: true });
+  const geslaagd = bouwMoment({ soort: 'geslaagd', opnieuwToets: 'x', overslaanToets: 'y', hulpToets: 'z', hulpAan: true });
+  ok(alleenOpnieuw.ms === STANDAARD.mislukt.ms && metOverslaan.ms === MISLUKT_ACTIES_MS && metHulpUit.ms === MISLUKT_ACTIES_MS && MISLUKT_ACTIES_MS > STANDAARD.mislukt.ms, 'faalkaart krijgt extra tijd wanneer Overslaan of Lichte hulp zichtbaar is');
+  ok(metOverslaan.overslaan === '<kbd>O</kbd>' && metHulpUit.hulp === '<kbd>H</kbd>' && !metHulpUit.hulpAan && metHulpAan.hulpAan, 'overslaanToets en hulpToets komen door bij mislukt');
+  ok(!geslaagd.opnieuw && !geslaagd.overslaan && !geslaagd.hulp && !geslaagd.hulpAan, 'geslaagd toont nooit herstelacties');
+  ok(/Missie overslaan/.test(metOverslaan.aria) && /Lichte hulp aanzetten/.test(metHulpUit.aria) && /Lichte hulp staat aan/.test(metHulpAan.aria), 'aria noemt de beschikbare herstelacties en de hulpstand');
+}
 console.log(`${n - fails}/${n} bigmoment`);
 process.exit(fails ? 1 : 0);

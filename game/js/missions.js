@@ -518,13 +518,13 @@ export function failActiveMission(world, reason, bannerReason, coopReden = '') {
   if (!chainState() || chainState().phase !== 'active') return false;
   const def = chainState().defs[chainState().index];
   const mee = gastStartMee(world); // keek de gastheer toe bij de opdracht van een gast, dan is dit niet zijn mislukking (#452)
-  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: failureStats(runStats(world, def)) }, false);
   const i = chainState().index;
+  if (mee) hooks.failed(world, i);
+  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: failureStats(runStats(world, def)), opnieuw: true, herstel: true, missie: def.label }, false);
   if (world.coopUitslag) world.coopUitslag(false, def.label, coopReden || String(bannerReason || reason || '').toLowerCase()); // samen spelen (#371): ook knock-out, arrestatie en afbreken horen de gasten
   endInFailure(world, reason);
   sluitGastStart(world, mee);
   syncPub(world);
-  if (mee) hooks.failed(world, i);
   return true;
 }
 
@@ -1401,11 +1401,11 @@ function fail(world, def, reason) {
   const pretty = reason ? reason[0].toUpperCase() + reason.slice(1) : def.label;
   const i = chainState().index;
   const mee = gastStartMee(world); // een opdracht van een gast die de gastheer niet meespeelt: geen verhaalgevolg voor hem (#452)
+  if (mee) hooks.failed(world, i);
   if (mee) playStoryFail(world, i, { reason: pretty, stats: failureStats(runStats(world, def)), missie: def.label });
   if (world.coopUitslag) world.coopUitslag(false, def.label, pretty); // samen spelen (#371): de gasten horen het
   endInFailure(world, `${def.label} mislukt${reason ? ': ' + reason : ''}`);
   sluitGastStart(world, mee);
-  if (mee) hooks.failed(world, i);
 }
 
 function endInFailure(world, text) {

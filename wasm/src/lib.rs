@@ -14,7 +14,6 @@
 )]
 
 mod fdlibm;
-mod gdt;
 mod geom;
 mod grid;
 mod mem;

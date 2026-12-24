@@ -11,12 +11,12 @@
 // achteruitrijden, uit te wijken of de wachtende te laten gaan.
 
 export const STUCK_S = 25;
-export const DEAD_ENDS = 2;
-export const WAIT_S = 45;
-export const FAR_M = 70;
-export const NEAR_M = 40;
+const DEAD_ENDS = 2;
+const WAIT_S = 45;
+const FAR_M = 70;
+const NEAR_M = 40;
 export const HARD_S = 90;       // zelfs in beeld ruimt een auto op na zo lang vast (en niet naast de speler)
-export const HARD_WAIT_S = 150;
+const HARD_WAIT_S = 150;
 
 export function stuckClearable(world, v, dist) {
   if (v.wrecked) return false;

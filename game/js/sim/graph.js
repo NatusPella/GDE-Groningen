@@ -78,14 +78,3 @@ export function astarCsr(G, W, seeds, goals, gx, gy, slack, pathOut, initBest = 
   for (let i = 0, j = k - 1; i < j; i++, j--) { const t = pathOut[i]; pathOut[i] = pathOut[j]; pathOut[j] = t; }
   return { found: true, cost: best, endNode: bestEnd, startNode, pathLen: k, settled };
 }
-
-/** Bouwt een CSR uit een lijst bogen (from, to, len); voor tests en voor tools die geen CSR hebben. */
-export function buildCsr(n, xs, ys, edgesFrom, edgesTo, edgesLen) {
-  const m = edgesFrom.length;
-  const start = new Int32Array(n + 1);
-  for (let i = 0; i < m; i++) start[edgesFrom[i] + 1]++;
-  for (let i = 0; i < n; i++) start[i + 1] += start[i];
-  const cur = start.slice(0, n), to = new Int32Array(m), len = new Float32Array(m);
-  for (let i = 0; i < m; i++) { const k = cur[edgesFrom[i]]++; to[k] = edgesTo[i]; len[k] = edgesLen[i]; }
-  return { n, x: Float64Array.from(xs), y: Float64Array.from(ys), start, to, len, nodeExtra: null };
-}

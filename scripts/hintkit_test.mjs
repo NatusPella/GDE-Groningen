@@ -38,6 +38,7 @@ ok(K.pickHint(car, new Set(), late, { busy: true }) === null, 'not while somethi
 ok(K.pickHint({ ...car, wanted: 2 }, new Set(), late) === null && K.pickHint({ ...car, dead: true }, new Set(), late) === null && K.pickHint({ ...car, paused: true }, new Set(), late) === null, 'not while wanted, dead or paused');
 // calm first ten minutes: nothing in the first two minutes, then a longer gap
 ok(K.pickHint(car, new Set(), { playT: 60, lastAt: -Infinity, inT: 5 }) === null, 'first two minutes are quiet');
+ok(K.pickHint({ ...car, vehicle: null, minigame: 'kartbaan' }, new Set(), { playT: 15, lastAt: -Infinity, inT: 5 }).id === 'm-kartbaan', 'a minigame the player started gets its card at once');
 ok(K.pickHint(car, new Set(), { playT: 200, lastAt: -Infinity, inT: 5 }) !== null, 'after two minutes a hint may come');
 ok(K.pickHint(car, new Set(), { playT: 200, lastAt: 150, inT: 5 }) === null, 'calm gap between hints is long');
 ok(K.pickHint(car, new Set(), { playT: 2000, lastAt: 1980, inT: 5 }) === null && K.pickHint(car, new Set(), { playT: 2000, lastAt: 1950, inT: 5 }) !== null, 'normal gap is shorter');

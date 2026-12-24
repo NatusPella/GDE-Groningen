@@ -39,6 +39,7 @@ import { padGlyphInner } from './glyphs.js';
 import { onDeviceChange, getDevice } from './inputdevice.js';
 import { MENU_PLEKKEN, stadPlek, leesVerleden, bewaarVerleden, kiesVolgende, noteer, maakBeeld } from './menuplekken.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { keyTextHtml } from './keycap.js';
 import { euro } from './geldtekst.js';
 
 // the footer hints (static HTML in index.html) show the controller buttons when a controller was used last
@@ -229,7 +230,10 @@ function clearBootError() {
   const l = el('loading');
   if (!l) return;
   const status = l.querySelector('.ld-status');
-  if (status) status.classList.remove('error');
+  if (status) {
+    status.classList.remove('error');
+    if (status.setAttribute) { status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); }
+  }
   const knop = l.querySelector('#boot-reload');
   if (knop && knop.parentNode) knop.parentNode.removeChild(knop);
 }
@@ -293,6 +297,7 @@ export function showLoadError(msg) {
   document.querySelector('#loading .ld-status') && document.querySelector('#loading .ld-status').classList.remove('swap');
   const status = document.querySelector('#loading .ld-status');
   if (status) {
+    if (status.setAttribute) { status.setAttribute('role', 'alert'); status.setAttribute('aria-live', 'assertive'); }
     status.textContent = loadErrorLine(msg);
     status.classList.add('error');
   } else if (el('loading')) el('loading').textContent = loadErrorLine(msg);
@@ -496,7 +501,7 @@ const FIRST_RUN_MS = 3500;
 function benchmarkFirstRun(opts, done) {
   bootStatusLocked = true;
   const status = document.querySelector('#loading .ld-status');
-  if (status) status.textContent = 'Beeld instellen…';
+  if (status) status.innerHTML = keyTextHtml(esc('Beeld instellen… · {ESC} of {SPACE} om over te slaan'));
   // 23-11 (besluit eigenaar): de meting loopt op Ultra en kiest automatisch de beste stand die hier 60 fps haalt (gfxprofile.js
   // measureAutoPreset, autoPresetFromSample); tot nu toe werd op de standaard (Hoog) gemeten en kon een sterke pc nooit Ultra krijgen
   const ctl = new AbortController();
@@ -711,9 +716,9 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
     const st = save && save.story;
     const itemHtml = (it, i) => {
       if (it.act === 'solo' || it.act === 'samen') {
-        return `<button type="button" role="menuitem" class="ss-item ss-hero" data-act="${it.act}" data-i="${i}" aria-label="${it.label}" title="${it.label}"><span class="ss-label">${menuIcon(it.act, 'ss-ic big')}${it.label}</span></button>`;
+        return `<button type="button" class="ss-item ss-hero" data-act="${it.act}" data-i="${i}" aria-label="${it.label}" title="${it.label}"><span class="ss-label">${menuIcon(it.act, 'ss-ic big')}${it.label}</span></button>`;
       }
-      return `<button type="button" role="menuitem" class="ss-item" data-act="${it.act}" data-i="${i}">${menuIcon(it.act)}<span class="ss-label">${it.label}</span></button>`;
+      return `<button type="button" class="ss-item" data-act="${it.act}" data-i="${i}">${menuIcon(it.act)}<span class="ss-label">${it.label}</span></button>`;
     };
     menu.innerHTML = items.map(itemHtml).join('');
     // where the save picks up, right of the menu
@@ -937,6 +942,13 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
       e.preventDefault();
       e.stopPropagation();
     };
+    menu.addEventListener('focusin', (e) => {
+      const b = e.target.closest('.ss-item');
+      if (b && Number(b.dataset.i) !== sel) {
+        sel = Number(b.dataset.i);
+        buttons.forEach((btn, j) => btn.classList.toggle('sel', j === sel));
+      }
+    });
     menu.addEventListener('mousemove', (e) => {
       const b = e.target.closest('.ss-item');
       if (b && Number(b.dataset.i) !== sel) focus(Number(b.dataset.i));

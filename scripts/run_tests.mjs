@@ -216,44 +216,42 @@ function tail(s, n = 25) {
   return s.split(/\r?\n/).filter(Boolean).slice(-n).join('\n');
 }
 
-// De dode-code-drempel (#646): wees-modules en ongebruikte exports mogen niet groeien.
+// De dode-code-drempel (#646): wees-modules en ongebruikte exports (ook in submappen) mogen niet groeien.
 // De vaste drempel staat in scripts/dead_code_budget.json; een volgende sessie mag hem
-// alleen verlagen. -> { wees, ongebruikt, mag, fout }
-export function deadCodeGate(lijst, budget) {
+// alleen verlagen. -> { wees, ongebruikt, subOngebruikt, mag, fout }
+export function deadCodeGate(lijst, budget, subLijst = []) {
   const wees = lijst.filter((m) => m.kind === 'wees').length;
   const ongebruikt = lijst.reduce((s, m) => s + (m.unused ? m.unused.length : 0), 0);
-  const mag = { wees: Number(budget.wees) || 0, ongebruikt: Number(budget.ongebruikt) || 0 };
-  const fout =
-    wees > mag.wees || ongebruikt > mag.ongebruikt
-      ? `dode code is gegroeid: ${wees} wees-modules en ${ongebruikt} ongebruikte exports (drempel ${mag.wees} en ${mag.ongebruikt})`
-      : '';
-  return { wees, ongebruikt, mag, fout };
+  const subOngebruikt = subLijst.reduce((s, m) => s + (m.unused ? m.unused.length : 0), 0);
+  const mag = {
+    wees: Number(budget.wees) || 0,
+    ongebruikt: Number(budget.ongebruikt) || 0,
+    subOngebruikt: Number(budget.subOngebruikt) || 0,
+  };
+  const subDetail = subOngebruikt > mag.subOngebruikt
+    ? ' (' + subLijst.filter((m) => m.unused && m.unused.length).map((m) => `${m.file}: ${m.unused.join(', ')}`).join('; ') + ')'
+    : '';
+  const fout = wees > mag.wees || ongebruikt > mag.ongebruikt || subOngebruikt > mag.subOngebruikt
+    ? `dode code is gegroeid: ${wees} wees-modules, ${ongebruikt} ongebruikte exports en ${subOngebruikt} in submappen (drempel ${mag.wees}, ${mag.ongebruikt} en ${mag.subOngebruikt})${subDetail}`
+    : '';
+  return { wees, ongebruikt, subOngebruikt, mag, fout };
 }
 
 // Draait dead_code met een bestand in plaats van een pijp (#140) en vergelijkt met de drempel.
 export function deadCodeRun() {
   const os = requireOs();
   const tmp = join(os.tmpdir(), `gde-deadcode-${process.pid}.json`);
-  const r = run(process.execPath, ['scripts/dead_code.mjs', '--json=' + tmp], timeoutMs);
-  let lijst = null;
-  try {
-    lijst = JSON.parse(requireFs().readFileSync(tmp, 'utf8'));
-  } catch {
-    /* geen JSON */
-  }
-  try {
-    requireFs().rmSync(tmp, { force: true });
-  } catch {
-    /* al weg */
-  }
-  if (!Array.isArray(lijst)) return { ...r, code: 1, out: r.out + '\ngeen bruikbaar dead_code-rapport' };
+  const subTmp = join(os.tmpdir(), `gde-deadcode-sub-${process.pid}.json`);
+  const r = run(process.execPath, ['scripts/dead_code.mjs', '--json=' + tmp, '--sub-json=' + subTmp], timeoutMs);
+  let lijst = null, subLijst = null;
+  try { lijst = JSON.parse(requireFs().readFileSync(tmp, 'utf8')); } catch { /* geen JSON */ }
+  try { subLijst = JSON.parse(requireFs().readFileSync(subTmp, 'utf8')); } catch { /* geen JSON */ }
+  try { requireFs().rmSync(tmp, { force: true }); } catch { /* al weg */ }
+  try { requireFs().rmSync(subTmp, { force: true }); } catch { /* al weg */ }
+  if (!Array.isArray(lijst) || !Array.isArray(subLijst)) return { ...r, code: 1, out: r.out + '\ngeen bruikbaar dead_code-rapport' };
   const budget = JSON.parse(requireFs().readFileSync(join(ROOT, 'scripts', 'dead_code_budget.json'), 'utf8'));
-  const g = deadCodeGate(lijst, budget);
-  return {
-    ...r,
-    code: g.fout ? 1 : 0,
-    out: `${g.wees} wees-modules, ${g.ongebruikt} ongebruikte exports (drempel ${g.mag.wees} en ${g.mag.ongebruikt})${g.fout ? ': ' + g.fout : ''}`,
-  };
+  const g = deadCodeGate(lijst, budget, subLijst);
+  return { ...r, code: g.fout ? 1 : 0, out: `${g.wees} wees-modules, ${g.ongebruikt} ongebruikte exports, ${g.subOngebruikt} in submappen (drempel ${g.mag.wees}, ${g.mag.ongebruikt} en ${g.mag.subOngebruikt})${g.fout ? ': ' + g.fout : ''}` };
 }
 
 // require in een ESM-bestand zonder extra import in de test te hoeven doen
