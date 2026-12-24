@@ -2625,6 +2625,7 @@ export function wielGebaar(world) {
     return n.session.sendEvent({ k: 'wielvraag' });
   }
   const p = hoofdspeler(world);
+  if (p && p.inVeh) return !!stuurGebaar(world, 0); // #1565: meerijder bij een gast: om het stuur vragen
   if (!(p && p.inVehicle && !p.inVehicle.isHeli && !p.inVehicle.isPlane)) return false;
   const inWagen = Object.values(figures(world)).filter((f) => f && f.inVeh === p.inVehicle && !f.coopBestuurt);
   const vraag = world.coopWielVraag && inWagen.find((f) => f.slot === world.coopWielVraag.slot);

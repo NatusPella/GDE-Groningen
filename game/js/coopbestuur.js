@@ -115,7 +115,7 @@ const eigenVanOpener = (v) => !v.coopBezit && !!(v.isHeroCar || (v.playerOwned &
 export const magBesturen = (v, slot = null) => weigerReden(v, slot) === null;
 
 function zelfdeNiveau(v, l) { return Math.abs((v.z || 0) - (l.gz || 0)) <= 2; }
-function stoot(world, slot, tekst) { if (world.coopMeld) world.coopMeld(slot, tekst); }
+function stoot(world, slot, tekst) { if (slot === 0) { if (world.addMessage) world.addMessage(tekst, 4); } else if (world.coopMeld) world.coopMeld(slot, tekst); }
 // De naam van een gast voor een melding aan de gastheer (dezelfde volgorde als coopnet.js: avatar, naam, figuur).
 function gastNaam(world, slot) {
   const p = (world.coopRoster || []).find((x) => x && x.slot === slot);
@@ -299,20 +299,24 @@ export const STUUR_TEKST = {
   gegeven: (naam) => `${naam} heeft nu het stuur.`,
   geen: 'Er zit niemand naast je om het stuur aan te geven.',
 };
+// Plek 0 is wie het spel opende: als passagier (meerijhost.js) vraagt en krijgt hij het stuur als ieder ander.
+const stuurLijf = (world, slot) => (slot === 0 ? hoofdspeler(world) || null : lichaamVan(world, slot));
 export function stuurMeerijders(world, v) {
-  return Object.values(figures(world)).filter((f) => f && f.slot >= 1 && f.inVeh === v && !f.coopBestuurt).sort((a, b) => a.slot - b.slot);
+  const uit = Object.values(figures(world)).filter((f) => f && f.slot >= 1 && f.inVeh === v && !f.coopBestuurt).map((f) => f.slot).sort((a, b) => a - b);
+  if (hoofdspeler(world)?.inVeh === v) uit.unshift(0);
+  return uit;
 }
 // Het verzoek van speler `van`: als bestuurder geeft hij het stuur door (aan wie erom vroeg, anders de eerste meerijder), als meerijder van een
 // gast vraagt hij erom. Geeft null als `van` niet in het voertuig van een rijdende gast zit (dan geldt het gewone pad van wie het spel opende).
 export function stuurGebaar(world, van) {
-  const fig = lichaamVan(world, van); if (!fig || !fig.inVeh) return null;
+  const fig = stuurLijf(world, van); if (!fig || !fig.inVeh) return null;
   const vragen = world.coopStuurVragen || (world.coopStuurVragen = {});
   const eigen = rijders(world)[van];
   if (eigen) {
     const mee = stuurMeerijders(world, eigen.v), v = vragen[van];
-    const doel = (v && (world.time || 0) <= v.tot && mee.find((f) => f.slot === v.slot)) || mee[0];
-    if (!doel) { stoot(world, van, STUUR_TEKST.geen); return false; }
-    return stuurOver(world, van, doel.slot);
+    const doel = v && (world.time || 0) <= v.tot && mee.includes(v.slot) ? v.slot : mee[0];
+    if (doel === undefined) { stoot(world, van, STUUR_TEKST.geen); return false; }
+    return stuurOver(world, van, doel);
   }
   const r = Object.values(rijders(world)).find((q) => q.v === fig.inVeh); if (!r) return null;
   vragen[r.slot] = { slot: van, tot: (world.time || 0) + STUUR_VRAAG_S };
@@ -321,17 +325,24 @@ export function stuurGebaar(world, van) {
 }
 export const STUUR_VRAAG_S = 10;
 function stuurOver(world, van, naar) {
-  const r = rijders(world)[van], oud = lichaamVan(world, van), nieuw = lichaamVan(world, naar);
+  const r = rijders(world)[van], oud = lichaamVan(world, van), nieuw = stuurLijf(world, naar);
   if (!r || !oud || !nieuw) return false;
   const v = r.v;
   // een heli of vliegtuig, het voertuig van een eigen dienst, een gezelschapsrol en een niet gedeeld eigen voertuig gaan niet over
   if (v.isHeli || v.isPlane || Number.isInteger(v.jobOwner) || Number.isInteger(v.crewRoer) || (v.coopBezit && !magGebruiken(v.coopBezit.recht, naar, v.coopBezit.slot))) { stoot(world, van, COMBO_TEKST.nietHier); return false; }
   delete rijders(world)[van]; delete world.coopStuurVragen[van];
-  r.proxy.coopSlot = naar;
-  rijders(world)[naar] = { slot: naar, v, proxy: r.proxy, buiten: 0, sinds: world.time || 0 };
-  v.coopBestuurder = naar; v.coopHandmatig = false; v.horn = false;
+  v.coopHandmatig = false; v.horn = false;
   oud.coopBestuurt = false; oud.stoel = nieuw.stoel;
-  nieuw.coopBestuurt = true; nieuw.stoel = 0; nieuw.vx = 0; nieuw.vy = 0;
+  if (naar === 0) { // wie het spel opende wordt de echte bestuurder van het voertuig
+    v.coopBestuurder = null; v.driver = 'player';
+    nieuw.inVehicle = v; nieuw.inVeh = null; nieuw.stoel = undefined;
+  } else {
+    r.proxy.coopSlot = naar;
+    rijders(world)[naar] = { slot: naar, v, proxy: r.proxy, buiten: 0, sinds: world.time || 0 };
+    v.coopBestuurder = naar;
+    nieuw.coopBestuurt = true; nieuw.stoel = 0;
+  }
+  nieuw.vx = 0; nieuw.vy = 0;
   stoot(world, naar, STUUR_TEKST.gekregen);
   stoot(world, van, STUUR_TEKST.gegeven(gastNaam(world, naar)));
   return true;

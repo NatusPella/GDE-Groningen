@@ -50,6 +50,7 @@ function maakCtx(w, slot) {
   const ctx = { slot, laatst: 0, hudSig: '', hudT: 0, toets: new Set(), druk: new Set(), dienst: null, cab: { cab: h.newCab(), insideCam: false, hornAt: -Infinity }, wereld: null };
   const schaduw = Object.create(w);
   schaduw.sideJobOwner = slot;
+  schaduw.hoofdWereld = w; // de echte wereld: het loon van wie het spel opende als meerijder (#1565, machinist.js)
   schaduw.player = spelerBeeld(lichaamVan(w, slot)); schaduw.lokaalLichaam = schaduw.player; // hoofdspeler(world) is in deze stap de gast
   schaduw.input = maakInvoer(ctx);
   schaduw.addMessage = (t, s = 3) => meldAan(w, slot, t, s);
