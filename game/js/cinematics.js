@@ -48,7 +48,7 @@ import { onReset } from './lifecycle.js';
 import { districtAt } from './districtat.js';
 import { keyTextHtml } from './keycap.js';
 import { NEER_TITEL } from './economy.js'; // de titel bij neergaan: flauwgevallen, niet dood (constitutie 6)
-import { setEindkaartGeluid, showBigMoment, momentVanBanner, momentVanWanted, momentVanOpgepakt, rijdendVan } from './bigmoment.js';
+import { setEindkaartGeluid, showBigMoment, momentVanBanner, momentVanWanted, momentVanOpgepakt, rijdendVan, MISLUKT_ACTIES_MS } from './bigmoment.js';
 import { announceSighting } from './sightingnotice.js'; // the one discovery notice at the top of the screen (#1415)
 import { LANDMARK_LINES } from './placelines.js';
 import { STAD2_POINTS } from './landmarks/herocity2_points.js';
@@ -76,7 +76,7 @@ const LANDMARK_RADIUS = 55;
 const CRASH_COOLDOWN_MS = 20000;
 const BANNER_TIME = 3.8;
 const FAIL_BANNER_TIME = 2.8;
-const FAIL_ACTIONS_BANNER_TIME = 7.5;
+const FAIL_ACTIONS_BANNER_TIME = MISLUKT_ACTIES_MS / 1000;
 // after this long, playing on (moving, a click, a key) takes the banner away
 const BANNER_GRACE = 0.9;
 const CAM_MODES = ['', 'BUMPER', 'ZIJKANT', 'HELIKOPTER', 'TELELENS', 'BINNENIN'];
@@ -855,7 +855,7 @@ export function updateCinematics(dt, w) {
         banner.hulp.aan = aan;
         banner.t = 0;
         if (banner.moment) {
-          if (!banner.gepauzeerd) banner.moment.verleng(FAIL_ACTIONS_BANNER_TIME * 1000);
+          if (!banner.gepauzeerd) banner.moment.verleng(MISLUKT_ACTIES_MS);
           banner.moment.bijwerk({ hulpAan: aan });
         }
       } catch (e) { /* hulp schakelen mag de scène nooit breken */ }
