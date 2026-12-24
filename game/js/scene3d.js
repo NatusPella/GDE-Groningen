@@ -879,15 +879,22 @@ const MODULAR_WAIT_MAX_MS = 30000;
 let modularSettled = false, modularT0 = 0;
 const modularWaiting = () => modularLoad !== null && !modularSettled && !modularReady() && !perfOff('mensenwacht') && performance.now() - modularT0 < MODULAR_WAIT_MAX_MS;
 
-export function init3D(map) {
-  liftMap = map;
-  preloadLandmarkModels();
-  if (mensenFase(FLAGS.mensen) >= 3) setModularPlayerLooks(true);   // ook alle figuren die niet de speler zijn (models3d_people.js buildPersonMesh)
-  if (mensenFase(FLAGS.mensen) >= 1) { // fase 1 van ADR 0050: voorbijgangers als modulaire mensen (alleen met ?mensen=q)
+// Start loading modular people rigs once when enabled; shared between boot() and init3D() to avoid delaying or double-fetching.
+export function preloadModularPeople() {
+  if (mensenFase(FLAGS.mensen) < 1) return null;
+  if (!modularLoad) {
     modularT0 = performance.now();
     modularLoad = loadModularPeople();
     modularLoad.then(() => { modularSettled = true; }, () => { modularSettled = true; });
   }
+  return modularLoad;
+}
+
+export function init3D(map) {
+  liftMap = map;
+  preloadLandmarkModels();
+  if (mensenFase(FLAGS.mensen) >= 3) setModularPlayerLooks(true);   // ook alle figuren die niet de speler zijn (models3d_people.js buildPersonMesh)
+  preloadModularPeople(); // fase 1 van ADR 0050: voorbijgangers als modulaire mensen (alleen met ?mensen=q)
   setBuildingMap(map);
   canvas3 = document.getElementById('game3d');
   // laptops with two GPUs: the fast one
