@@ -10,9 +10,7 @@ import { glyphHtml } from './keycap.js';
 import { updateSamenHints } from './contexthints.js';
 import { KICK_TEKST } from './multiplayerkick.js';
 import { uitnodigingKaart } from './samenoverzicht.js';
-import { activeCoopPrompt, COOP_PROMPT_PRIORITY } from './jnvraag.js';
-
-export { activeCoopPrompt, COOP_PROMPT_PRIORITY };
+import { activeCoopPrompt } from './jnvraag.js';
 
 let fadeEl = null;
 
