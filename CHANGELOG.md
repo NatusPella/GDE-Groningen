@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Bedrijven heeft geen tussenscherm Overzicht meer: je opent meteen je eigen bedrijf. Samen spelen: per speler.
 - Te koop is een kaart met spelden: kies Land, Panden of Woningen, tik een speld aan en koop met de gele knop bovenaan. Geen lijst en geen 'x van y' meer. Samen spelen: per speler, je ziet je eigen aanbod en er gaat niets over het netwerk.
 - In Bedrijven heeft de boerderij een trekker als teken in plaats van een schuur, de snackwagen een burger, en staat de club onder die naam. Samen spelen: per speler, lokaal bij iedereen.
+- Spullen en Garage hebben dezelfde indeling als de rest van het menu: tegels met een groot plaatje, de keuze rechts met één gele knop, en een rode knop voor weggooien en verkopen. Zoeken, sorteren en filteren zijn weg; per voertuig zie je snelheid, optrekken en besturing als blokjes, en Pimpen brengt je naar de tuning. Samen spelen: per speler, lokaal bij iedereen, zonder nieuwe berichten.
 - Winkels, kledingkast en tuning hebben dezelfde stijl: grote plaatjes, korte namen, één gele knop. Samen spelen: per speler.
 - Instellingen zijn korter gelabeld en staan onder Systeem, met een voorbeeldplaatje bij elke groep. Samen spelen: per speler, lokaal bij iedereen.
 - De kaart heeft nieuwe pictogrammen en helderdere straten op de minimap. Samen spelen: per speler.

@@ -285,7 +285,8 @@ t('bronnen: Spullen, winkel en kapper kiezen het stuk; de gedeelde renderer kent
 t('de tegel en het detail krijgen de tint van het stuk', () => {
   const sp = src('../game/js/spullen.js');
   assert.ok(sp.includes('tint: x.color === \'natuur\' ? \'\' : tintVoor(x.hex)'));
-  assert.ok(sp.includes('sp-pw.sp-tint') && sp.includes('sp-stage.sp-tint') && sp.includes('--sp-tint'));
+  const bezitCss = src('../game/js/ds-bezit.css');
+  assert.ok(bezitCss.includes('.sp-pw.sp-tint') && bezitCss.includes('.sp-stage.sp-tint') && bezitCss.includes('--sp-tint') && sp.includes('--sp-tint'));
 });
 
 // ---------------------------------------------------------------------------------------------------------------- winkel: stuk en personage naast elkaar (22-11)

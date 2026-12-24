@@ -45,7 +45,7 @@ t('Spullen: Phosphor-pictogrammen, Enter-hint op de hoofdactie en de delen links
   const sp = lees('game/js/spullen.js');
   assert.ok(sp.includes("import { icoon } from './icons.js'"));
   assert.doesNotMatch(sp, /<svg class="pm-ic"/);
-  assert.match(sp, /\$\{glyphHtml\('ENTER'\)\}/); // de Enter-hint is een toetsplaatje (keycap.js, key_literals_test)
+  assert.match(sp, /toets: 'ENTER'/); // de Enter-hint is een toetsplaatje (dsButtonKey, keycap.js, key_literals_test)
   assert.deepEqual(PARTS.bezit.filter((x) => x.deel).map((x) => x.deel), ['alles', 'kleding'], '[ en ] wisselt tussen de delen van Spullen');
 });
 

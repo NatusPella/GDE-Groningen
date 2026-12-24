@@ -28,11 +28,11 @@ t('de kaart kleurt niet rood voor een statuslabel', () => {
   assert.ok(!/status === 'lost' \? ' ds-z-kaart--probleem'/.test(ui));
 });
 t('een categorietab zonder eigen voertuig toont geen 0', () => {
-  assert.ok(/t\.owned \? `<small>\$\{t\.owned\}<\/small>` : ''/.test(ui));
+  assert.ok(!/<small>\$\{t\.owned\}<\/small>/.test(ui), 'geen aantallen op de keuzeknoppen (ADR 0096)');
 });
-t('Toon en Sorteren zijn chips', () => {
-  assert.ok(/data-garage-filter/.test(ui) && /ds-z-chip ds-z-chip--selectie gar-chip" data-garage-filter/.test(ui));
-  assert.ok(!/class="m-bt" data-garage-(filter|sort)/.test(ui));
+t('de soort is een keuze met teken en woord; Toon en Sorteren zijn weg (ADR 0096)', () => {
+  assert.ok(/attr: 'data-garage-cat'/.test(ui));
+  assert.ok(!/data-garage-(filter|sort)/.test(ui));
 });
 console.log(`garage_naam_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

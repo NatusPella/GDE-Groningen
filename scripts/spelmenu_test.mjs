@@ -251,7 +251,7 @@ ok(pm.includes("[data-garage-koop]") && pm.includes('garageNaarWinkel(world, gw.
 ok(gu.includes('gar-stage') && gu.includes('gar-still') && gu.includes('showStageFallback'), 'het 3D-voorbeeld heeft een stilstaand beeld en een silhouet als terugval, zodat het paneel nooit leeg is');
 // review 0.62: de knoppenrij van de garage schoof over de laatste regel van WAAR; ze is nu
 // een eigen blok onder de gegevens en de vraag "WAAR" verschijnt alleen met inhoud
-ok(gu.includes('m-acts td-acts gar-acts') && /const waarHtml = waar && waar\.trim\(\) \? secHtml\('Waar'/.test(gu), 'de garageknoppen staan in een eigen rij onder de gegevens, met WAAR alleen als er iets staat');
+ok(gu.includes('ga-acts gar-acts') && /\(feiten \? `<div class="ga-feiten">/.test(gu), 'de garageknoppen staan in een eigen rij onder de gegevens, met de feiten alleen als er iets staat');
 ok(/#pause-menu \.gar-viewer > \.m-acts\.td-acts \{[^}]*position: static/.test(read('game/js/pausemenu.css')), 'de garageknoppen zijn niet plakkerig: geen overlap met de gegevens');
 ok(gu.includes('viewerCanvas !== c') && gu.includes('onFirstFrame'), 'het voorbeeld wordt hergebruikt: een andere keuze wisselt alleen het model, geen nieuwe renderer of canvas');
 ok(vp.includes('GL_RETRY_MS') && vp.includes('glRetryAt') && !vp.includes('if (url || glFailed)'), 'een mislukte of verloren voorbeeldcontext wordt na een korte pauze opnieuw geprobeerd en een leeg plaatje wordt niet bewaard');
@@ -259,7 +259,7 @@ ok(pm.includes('if (isPhotoMode()) return;'), 'het pauzemenu opent niet over de 
 ok(fu.includes('BAR_HTML') && fu.includes("KEYBTN('W A S D', 'Lopen')") && fu.includes('data-foto-stop'), 'de fotomodus heeft een knoppenbalk met sleutelhints en Terug');
 ok(fu.includes("inProvinceData(p.cam.x, p.cam.y) === false"), 'de vrije camera van de fotomodus blijft binnen de wereld');
 ok(read('game/js/gebiedenkaart.js').includes('landBorders()') && read('game/js/regions.js').includes('export const landBorders'), 'de kaart tekent de landgrenzen in de kleur van het buurgebied');
-ok(sp.includes('LEEG[deel]') && sp.includes('itemIcoon(') && sp.includes('class="sp-raster"'), 'Spullen: pictogrammen en een uitleg bij een lege categorie');
+ok(sp.includes('LEEG[deel]') && sp.includes('itemIcoon(') && sp.includes('class="sp-raster ds-z-raster"'), 'Spullen: pictogrammen en een uitleg bij een lege categorie');
 const ac = read('game/js/achievements.js');
 ok(ac.includes("id: 'kaart_alle'") && ac.includes("stat: 'gebied_provincie'") && read('game/js/achievementtracker.js').includes('syncGebiedStats') && read('game/js/gebieden.js').includes('function kaartVerkend'), 'Prestaties: de hele kaart verkend en de gebiedenvoortgang tellen mee');
 ok(read('game/js/player.js').includes('Even uitpuffen'), 'Shift zonder sprint zegt waarom');
