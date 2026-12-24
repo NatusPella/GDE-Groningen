@@ -208,7 +208,7 @@ function renderAttrs(el) {
   }
   if (!Object.keys(map).length) { origAttrs.delete(el); el.removeAttribute('data-g-attr'); }
 }
-export function sweepTokens(root) {
+function sweepTokens(root) {
   if (typeof document === 'undefined' || !root || root.nodeType === undefined) return 0;
   let n = 0;
   const base = root.nodeType === 1 ? root : root.parentElement;
