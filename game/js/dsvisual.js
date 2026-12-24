@@ -31,10 +31,10 @@ export function tile({ icon, label, extra = '', wait = 0, selected = false, lock
   return `<button type="button" class="${c}"${attrs ? ' ' + attrs : ''}${selected ? ' aria-pressed="true"' : ''}${locked ? ' aria-disabled="true"' : ''}>${icoon(icon)}<span class="ds-z-tegel__naam">${esc(label)}</span>${locked ? `<small>${esc(locked)}</small>` : extra}${wait ? waitDot(wait === true ? 0 : wait) : ''}</button>`;
 }
 
-/** Progress per kind as a ring around a sign (fraction 0 to 1), for example the achievements per kind. */
+/** Progress per kind as a sign with a flat bar under it (fraction 0 to 1), for example the achievements per kind. */
 export function ring(icon, fraction, label = '') {
   const f = Math.max(0, Math.min(1, Number(fraction) || 0));
-  return `<span class="ds-z-ring" role="img" aria-label="${esc(label ? label + ': ' : '')}${f >= 1 ? 'vol' : f > 0 ? 'bezig' : 'nog leeg'}"><svg class="ds-z-ring__baan" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${Math.round(f * 100)} 100" transform="rotate(-90 50 50)"/></svg>${icoon(icon)}</span>`;
+  return `<span class="ds-z-ring" role="img" aria-label="${esc(label ? label + ': ' : '')}${f >= 1 ? 'vol' : f > 0 ? 'bezig' : 'nog leeg'}">${icoon(icon)}<span class="ds-z-ring__balk" aria-hidden="true"><i style="--ds-z-w:${Math.round(f * 100)}%"></i></span></span>`;
 }
 
 /** The choices of a sheet as buttons with a sign and a word. items: [{ id, icon, label, wait }]; attr: the data attribute your own handler reads. */

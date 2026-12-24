@@ -327,7 +327,7 @@
 .vb-tegels > .ds-z-tegel > svg { width: calc(var(--ds-tegel-teken) * 1.2); height: calc(var(--ds-tegel-teken) * 1.2); }
 
 /* Vrij spelen: two shirts on a pitch */
-.vb-duel { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-evenly; gap: var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: linear-gradient(var(--ds-c-papier-2) 62%, var(--ds-c-groen-vlak) 62%); }
+.vb-duel { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-evenly; gap: var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-papier-2); box-shadow: inset 0 calc(var(--ds-s-8) * -1) 0 var(--ds-c-groen-vlak); }
 .vb-kant { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
 .vb-kant > b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: 1; text-shadow: var(--ds-misdruk); }
 .vb-trui { width: calc(var(--ds-tegel-h) * 1.4); height: calc(var(--ds-tegel-h) * 1.5); }
@@ -346,9 +346,10 @@
 .vb-man--jij > span { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); }
 .vb-man[aria-pressed="true"] > span { background: var(--ds-c-ink-geel); }
 .vb-man:focus-visible > span, html.pad-active .vb-man:focus > span { outline: var(--ds-tegel-focus) solid var(--ds-c-ink-geel); outline-offset: var(--ds-lijn); box-shadow: 0 0 0 calc(var(--ds-tegel-focus) + var(--ds-lijn-dik) * 2) var(--ds-c-ink-inkt); }
-.vb-streep { display: block; width: var(--ds-keuze-h); height: calc(var(--ds-lijn-zeef) * 3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); background: linear-gradient(90deg, var(--ds-c-ink-bord) var(--fit), var(--ds-zeef-bg) var(--fit)); }
-.vb-streep.is-half { background: linear-gradient(90deg, var(--ds-c-ink-geel) var(--fit), var(--ds-zeef-bg) var(--fit)); }
-.vb-streep.is-laag { background: linear-gradient(90deg, var(--ds-c-rood) var(--fit), var(--ds-zeef-bg) var(--fit)); }
+.vb-streep { position: relative; display: block; width: var(--ds-keuze-h); height: calc(var(--ds-lijn-zeef) * 3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); overflow: hidden; }
+.vb-streep::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--fit); background: var(--ds-c-ink-bord); }
+.vb-streep.is-half::before { background: var(--ds-c-ink-geel); }
+.vb-streep.is-laag::before { background: var(--ds-c-rood); }
 .vb-gekozen { display: flex; align-items: center; gap: var(--ds-s-3); margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 .vb-wissels { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
 

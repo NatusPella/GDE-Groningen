@@ -12,7 +12,7 @@ t('de kaarten: één per speler met vorm en kleur, jij heet Jij, alleen wat afwi
   const h = kaartenHtml(RIJEN, { sel: 2 });
   assert.equal((h.match(/data-kies=/g) || []).length, 5);
   assert.match(h, /data-kies="2" data-slot="2" aria-pressed="true"/); assert.match(h, />Jij</);
-  assert.equal((h.match(/fill:#4fb3ff/g) || []).length, 5, 'iedere speler in zijn eigen kleur');
+  assert.equal((h.match(/background:#4fb3ff/g) || []).length, 5, 'iedere speler in zijn eigen kleur');
   for (const w of ['Matig', 'Weg', 'Actief']) assert.match(h, new RegExp(w));
   assert.doesNotMatch(h, />Goed</); assert.match(h, /data-goto-sub="spel:uitnodigen"/);
 });

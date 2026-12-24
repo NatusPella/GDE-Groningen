@@ -491,10 +491,10 @@ html.rustig-drukwerk .ds-z-punt { color: var(--ds-c-ink-papier); }
 .ds-z-raster > .ds-z-tegel > :is(img, canvas, picture) { flex: 1 1 0; min-height: 0; max-width: 100%; object-fit: contain; }
 .ds-z-feit { display: inline-flex; align-items: center; gap: var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: 1.1; }
 .ds-z-feit > svg { width: var(--ds-keuze-teken); height: var(--ds-keuze-teken); flex: none; }
-.ds-z-ring { position: relative; display: inline-grid; place-items: center; width: var(--ds-ring-maat); height: var(--ds-ring-maat); }
-.ds-z-ring > .ic { width: 45%; height: 45%; }
-.ds-z-ring__baan { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--ds-c-papier-2); stroke-width: 9; }
-.ds-z-ring__baan > :last-child { stroke: var(--ds-c-ink-bord); }
+.ds-z-ring { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-s-2); width: var(--ds-ring-maat); }
+.ds-z-ring > .ic { width: calc(var(--ds-ring-maat) * 0.45); height: calc(var(--ds-ring-maat) * 0.45); }
+.ds-z-ring__balk { position: relative; display: block; width: 100%; height: var(--ds-s-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); background: var(--ds-c-papier-2); overflow: hidden; }
+.ds-z-ring__balk > i { position: absolute; inset: 0 auto 0 0; width: var(--ds-z-w); background: var(--ds-c-ink-bord); }
 .ds-z-held { min-height: calc(var(--ds-tegel-h) * 2); }
 .ds-z-held__label { position: absolute; left: var(--ds-s-5); top: var(--ds-s-5); display: inline-flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-keuze); }
 .ds-z-held__label > svg { width: var(--ds-keuze-teken); height: var(--ds-keuze-teken); }

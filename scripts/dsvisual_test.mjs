@@ -18,6 +18,6 @@ const keus = choices([{ id: 'velden', icon: 'gewas', label: 'Velden' }, { id: 't
 assert.match(keus, /data-bd="velden" aria-pressed="false"/); assert.match(keus, /data-bd="team" aria-pressed="true".*ds-z-punt/);
 const blad = sheet({ title: 'Boer<', tabs: keus, body: grid([tile({ icon: 'trein', label: 'A' })], 3), detail: fact('trein', '4,4 km') });
 assert.match(blad, /ds-z-blad--twee/); assert.match(blad, /Boer&lt;/); assert.match(blad, /--ds-kol:3/); assert.match(blad, /<aside.*4,4 km/); assert.doesNotMatch(sheet({ title: 'A', body: '' }), /<aside|--twee/);
-assert.match(ring('trein', 0.5, 'Spoor'), /Spoor: bezig.*dasharray="50 100"/); assert.match(ring('trein', 7), /vol.*dasharray="100 100"/); assert.match(hero({ picture: "a'b.jpg", title: 'T' }), /ds-z-held/);
+assert.match(ring('trein', 0.5, 'Spoor'), /Spoor: bezig.*--ds-z-w:50%/); assert.match(ring('trein', 7), /vol.*--ds-z-w:100%/); assert.match(hero({ picture: "a'b.jpg", title: 'T' }), /ds-z-held/);
 for (const c of ['blad', 'blad__naast', 'keuzes', 'keuze', 'raster', 'feit', 'ring', 'held']) assert.ok(new RegExp(`\\.ds-z-${c}[ ,{]`).test(css), `.ds-z-${c} staat in ds-components.css`);
 console.log('dsvisual_test: blad ok');

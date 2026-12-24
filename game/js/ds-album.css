@@ -4,7 +4,7 @@
 #pause-menu .pm-nu { display: grid; grid-template-columns: minmax(0, 1fr) 600px; gap: var(--ds-s-6); height: 100%; padding: var(--ds-s-6); box-sizing: border-box; color: var(--ds-zeef-tx); }
 #pause-menu .pm-nu-foto { min-height: 0; }
 #pause-menu .pm-nu-chip { position: absolute; left: var(--ds-s-5); top: var(--ds-s-5); }
-#pause-menu .pm-nu-band { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-4); padding: var(--ds-s-8) var(--ds-s-6) var(--ds-s-6); background: linear-gradient(transparent, color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent) 45%); color: var(--ds-c-ink-papier); }
+#pause-menu .pm-nu-band { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-4); padding: var(--ds-s-5) var(--ds-s-6) var(--ds-s-6); background: color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent); color: var(--ds-c-ink-papier); }
 #pause-menu .pm-nu-titel { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-display); line-height: 1.05; color: var(--ds-c-ink-papier); text-shadow: var(--ds-misdruk); }
 #pause-menu .pm-nu-zin { margin: 0; font-size: var(--ds-t-subkop); max-width: 40em; color: var(--ds-c-ink-papier); }
 #pause-menu .pm-nu-acties { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-4); }

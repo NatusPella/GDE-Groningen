@@ -18,15 +18,12 @@ export const signaalHtml = (niveau) => `<span class="ss-sig ss-sig--${niveau}"><
 const afstand = (r) => (!r.jij && r.afstandTekst ? `${esc(r.afstandTekst)}${r.richting ? ` ${esc(r.richting.pijl)} ${esc(r.richting.woord)}` : ''}` : '');
 
 // The shape of a player, filled with the player's own colour: colour is never the only cue, every player has another shape.
-const SHAPES = Object.freeze({
-  cirkel: '<circle cx="50" cy="50" r="46"/>', vierkant: '<rect x="8" y="8" width="84" height="84" rx="12"/>', ruit: '<path d="M50 3 97 50 50 97 3 50Z"/>',
-  driehoek: '<path d="M50 4 97 92H3Z"/>', vijfhoek: '<path d="M50 4 97 39 79 95H21L3 39Z"/>', ster: '<path d="m50 3 13 31 34 3-26 22 8 34-29-18-29 18 8-34L3 37l34-3Z"/>',
-  plus: '<path d="M34 4h32v30h30v32H66v30H34V66H4V34h30Z"/>', hart: '<path d="M50 92 10 52C-6 34 6 10 28 10c10 0 18 5 22 13 4-8 12-13 22-13 22 0 34 24 18 42Z"/>',
-});
+// The shapes are drawn in samenspelen.css (clip-path, flat colour with an ink edge); no own svg.
+const SHAPES = new Set(['cirkel', 'vierkant', 'ruit', 'driehoek', 'vijfhoek', 'ster', 'plus', 'hart']);
 const carIcon = (doet) => (/voertuig|stuur|rijdt|auto/i.test(doet || '') ? 'auto' : 'speler');
 export function tekenHtml(r) {
-  const shape = SHAPES[r.vorm];
-  return `<span class="sm-teken${shape ? '' : ' sm-teken--rest'}${niveauVan(r) === 'weg' ? ' sm-teken--weg' : ''}" aria-hidden="true"><svg viewBox="0 0 100 100" style="fill:${esc(veiligeKleur(r.kleur))}">${shape || SHAPES.cirkel}</svg>${shape ? icoon(carIcon(r.doet)) : `<span>${VORM_TEKEN[r.vorm] || '●'}</span>`}</span>`;
+  const shape = SHAPES.has(r.vorm);
+  return `<span class="sm-teken${shape ? '' : ' sm-teken--rest'}${niveauVan(r) === 'weg' ? ' sm-teken--weg' : ''}" aria-hidden="true"><span class="sm-vorm sm-vorm--${shape ? esc(r.vorm) : 'cirkel'}" style="background:${esc(veiligeKleur(r.kleur))}"></span>${shape ? icoon(carIcon(r.doet)) : `<span>${VORM_TEKEN[r.vorm] || '●'}</span>`}</span>`;
 }
 
 // The player cards: shape and colour, name, and only what differs from normal (connection, PvP, distance). The last tile invites.

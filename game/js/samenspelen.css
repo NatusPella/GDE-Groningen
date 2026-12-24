@@ -432,7 +432,15 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .sm-kaart--nodig { border-style: dashed; }
 .sm-teken { position: relative; display: inline-grid; place-items: center; width: var(--ds-tegel-teken); height: var(--ds-tegel-teken); flex: none; aspect-ratio: 1; }
 .sm-kaart .sm-teken { width: calc(var(--ds-tegel-teken) * 1.5); height: calc(var(--ds-tegel-teken) * 1.5); }
-.sm-teken > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--ds-c-ink-inkt); stroke-width: 4; }
+.sm-vorm { position: absolute; inset: 0; filter: drop-shadow(2px 0 0 var(--ds-c-ink-inkt)) drop-shadow(-2px 0 0 var(--ds-c-ink-inkt)) drop-shadow(0 2px 0 var(--ds-c-ink-inkt)) drop-shadow(0 -2px 0 var(--ds-c-ink-inkt)); }
+.sm-vorm--cirkel { border-radius: 50%; }
+.sm-vorm--vierkant { border-radius: 14%; }
+.sm-vorm--ruit { clip-path: polygon(50% 3%, 97% 50%, 50% 97%, 3% 50%); }
+.sm-vorm--driehoek { clip-path: polygon(50% 4%, 97% 92%, 3% 92%); }
+.sm-vorm--vijfhoek { clip-path: polygon(50% 4%, 97% 39%, 79% 95%, 21% 95%, 3% 39%); }
+.sm-vorm--ster { clip-path: polygon(50% 3%, 63% 34%, 97% 37%, 71% 59%, 79% 93%, 50% 75%, 21% 93%, 29% 59%, 3% 37%, 37% 34%); }
+.sm-vorm--plus { clip-path: polygon(34% 4%, 66% 4%, 66% 34%, 96% 34%, 96% 66%, 66% 66%, 66% 96%, 34% 96%, 34% 66%, 4% 66%, 4% 34%, 34% 34%); }
+.sm-vorm--hart { clip-path: polygon(50% 92%, 10% 52%, 4% 38%, 6% 22%, 16% 12%, 28% 10%, 40% 14%, 50% 23%, 60% 14%, 72% 10%, 84% 12%, 94% 22%, 96% 38%, 90% 52%); }
 .sm-teken > :last-child { position: relative; width: 46%; height: 46%; display: grid; place-items: center; color: var(--ds-c-ink-inkt); }
 .sm-teken--weg { opacity: .5; }
 .sm-kopje { display: flex; align-items: center; gap: var(--ds-s-2); margin: var(--ds-s-2) 0 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); color: var(--ds-c-groen-tx); }

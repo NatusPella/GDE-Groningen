@@ -164,7 +164,7 @@ t('spelerskleuren (#592): alleen #rrggbb komt in de lijst en in het style-attrib
   assert.ok(rijen.every((r) => /^#[0-9a-f]{6}$/i.test(r.kleur)), JSON.stringify(rijen.map((r) => r.kleur)));
   assert.equal(rijen.find((r) => r.slot === 0).kleur, '#4fb3ff', 'de kleur van het personage is de terugval');
   assert.equal(rijen.find((r) => r.slot === 1).naam, 'Piet', 'de naam zelf blijft');
-  assert.ok(tekenHtml(rijen[0]).includes('style="fill:#4fb3ff"') && !/url\(|;background/.test(tekenHtml({ kleur: 'red;background-image:url(https://fout)', vorm: 'ruit' })), 'ook bij het tekenen gaat de kleur door de controle');
+  assert.ok(tekenHtml(rijen[0]).includes('style="background:#4fb3ff"') && !/url\(|;background/.test(tekenHtml({ kleur: 'red;background-image:url(https://fout)', vorm: 'ruit' })), 'ook bij het tekenen gaat de kleur door de controle');
   const net = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
   assert.match(net, /leesWelkomstLijst\(s\.welcome\)/, 'het welkomstbericht wordt gevalideerd voordat het de spelerslijst wordt');
   assert.doesNotMatch(net, /world\.coopRoster = s\.welcome\.lijst/, 'de ruwe welkomstlijst komt nergens meer binnen');
