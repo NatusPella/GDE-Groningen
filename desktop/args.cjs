@@ -33,4 +33,9 @@ function readArgFile(file, what, root, fs = require('fs'), warn = (m) => console
   return null;
 }
 
-module.exports = { argValue, hasFlag, findArg, readArgFile };
+// returns a shallow copy of the argument list (default process.argv)
+function getArgv(argv = process.argv) {
+  return Array.isArray(argv) ? argv.slice() : [];
+}
+
+module.exports = { argValue, hasFlag, findArg, readArgFile, getArgv };

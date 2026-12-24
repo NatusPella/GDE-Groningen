@@ -10,7 +10,7 @@ const { haalLiveTreinen } = require('./livetrains.cjs');
 const path = require('path');
 const fs = require('fs/promises');
 const fsSync = require('fs');
-const { argValue, hasFlag } = require('./args.cjs');
+const { argValue, hasFlag, getArgv } = require('./args.cjs');
 const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
 const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
@@ -209,7 +209,7 @@ function guardPage(contents) {
 
 let mainWindow = null;
 let rendererReady = false;
-let pendingInvite = extractInviteFromArgv(process.argv);
+let pendingInvite = extractInviteFromArgv(getArgv());
 
 function forwardInviteCode(code) {
   if (!code) return;
@@ -227,8 +227,9 @@ function forwardInviteCode(code) {
 
 function registerInviteProtocol() {
   try {
-    if (process.defaultApp && process.argv.length >= 2) {
-      app.setAsDefaultProtocolClient(INVITE_SCHEME, process.execPath, [path.resolve(process.argv[1])]);
+    const argv = getArgv();
+    if (process.defaultApp && argv.length >= 2) {
+      app.setAsDefaultProtocolClient(INVITE_SCHEME, process.execPath, [path.resolve(argv[1])]);
     } else {
       app.setAsDefaultProtocolClient(INVITE_SCHEME);
     }
