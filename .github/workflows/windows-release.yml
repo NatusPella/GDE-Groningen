@@ -48,7 +48,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: windows-release-${{ inputs.tag }}
@@ -65,6 +65,10 @@ jobs:
     environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
     runs-on: windows-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     defaults:
       run:
         shell: bash
@@ -171,23 +175,35 @@ jobs:
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe" --clobber
           fi
 
+      - name: Build provenance (SLSA)
+        if: ${{ !inputs.alleen_artifact }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            desktop/dist/GDE-Groningen-*-windows-setup.exe
+            desktop/dist/GDE-Groningen-*-windows.zip
+            desktop/dist/GDE-Groningen-*-windows-portable.exe
+            desktop/dist/GDE-Groningen-*-server-windows.zip
+            desktop/dist/GDE-Groningen-*-windows-arm64-portable.exe
+
       # De lokale SHA256SUMS hoort bij de lokaal gebouwde Windows-bestanden; deze workflow vervangt ze
-      # (--clobber), dus de hash moet opnieuw (#576). De regel van gde-world.tgz blijft staan.
+      # (--clobber), dus de hashes worden per exacte bestandsnaam bijgewerkt (#576). Overige regels blijven staan.
       - name: SHA256SUMS opnieuw na de upload
         if: ${{ !inputs.alleen_artifact }}
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
           gh release download "$TAG" -p SHA256SUMS.txt -D dist --clobber || true
-          FILES="dist/GDE-Groningen-$VERSION-windows-setup.exe dist/GDE-Groningen-$VERSION-windows.zip dist/GDE-Groningen-$VERSION-windows-portable.exe dist/GDE-Groningen-$VERSION-server-windows.zip"
-          if [ "${{ inputs.arm64 }}" = "true" ]; then FILES="$FILES dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"; fi
-          if [ -f dist/SHA256SUMS.txt ]; then
-            grep -v -E 'GDE-Groningen-.*windows.*(portable\.exe|setup\.exe|windows\.zip)$' dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
-          else
-            : > dist/SHA256SUMS.new
+          FILES=(
+            "dist/GDE-Groningen-$VERSION-windows-setup.exe"
+            "dist/GDE-Groningen-$VERSION-windows.zip"
+            "dist/GDE-Groningen-$VERSION-windows-portable.exe"
+            "dist/GDE-Groningen-$VERSION-server-windows.zip"
+          )
+          if [ "${{ inputs.arm64 }}" = "true" ]; then
+            FILES+=("dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe")
           fi
-          for f in $FILES; do node ../scripts/release_hashes.mjs "$f" >> dist/SHA256SUMS.new; done
-          mv dist/SHA256SUMS.new dist/SHA256SUMS.txt
+          node ../scripts/release/update_sha256sums.mjs --sums=dist/SHA256SUMS.txt "${FILES[@]}"
           gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
 
       - uses: actions/upload-artifact@v4

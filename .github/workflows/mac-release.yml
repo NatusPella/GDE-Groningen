@@ -40,7 +40,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mac-release-${{ inputs.tag }}
@@ -57,6 +57,10 @@ jobs:
     environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
     runs-on: macos-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
@@ -130,6 +134,25 @@ jobs:
           DMG="dist/GDE-Groningen-$VERSION-mac.dmg"
           test -f "$DMG"
           gh release upload "$TAG" "$DMG" "dist/GDE-Groningen-$VERSION-server-macos.zip" --clobber
+
+      - name: Build provenance (SLSA)
+        if: ${{ !inputs.alleen_artifact }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            desktop/dist/GDE-Groningen-*-mac.dmg
+            desktop/dist/GDE-Groningen-*-server-macos.zip
+
+      - name: SHA256SUMS bijwerken
+        if: ${{ !inputs.alleen_artifact }}
+        working-directory: desktop
+        run: |
+          VERSION="${TAG#v}"
+          gh release download "$TAG" -p SHA256SUMS.txt -D dist --clobber || true
+          node ../scripts/release/update_sha256sums.mjs --sums=dist/SHA256SUMS.txt \
+            "dist/GDE-Groningen-$VERSION-mac.dmg" \
+            "dist/GDE-Groningen-$VERSION-server-macos.zip"
+          gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
 
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.alleen_artifact }}

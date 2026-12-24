@@ -46,7 +46,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: linux-release-${{ inputs.tag }}
@@ -63,6 +63,10 @@ jobs:
     environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
@@ -182,6 +186,39 @@ jobs:
             test -s "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz"
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-aarch64.AppImage" "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz" --clobber
           fi
+
+      - name: Build provenance (SLSA)
+        if: ${{ !inputs.alleen_artifact }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            desktop/dist/GDE-Groningen-*-x86_64.AppImage
+            desktop/dist/GDE-Groningen-*-x86_64.AppImage.zsync
+            desktop/dist/GDE-Groningen-*-linux.tar.gz
+            desktop/dist/GDE-Groningen-*-server-linux.zip
+            desktop/dist/GDE-Groningen-*-aarch64.AppImage
+            desktop/dist/GDE-Groningen-*-linux-arm64.tar.gz
+
+      - name: SHA256SUMS bijwerken
+        if: ${{ !inputs.alleen_artifact }}
+        working-directory: desktop
+        run: |
+          VERSION="${TAG#v}"
+          gh release download "$TAG" -p SHA256SUMS.txt -D dist --clobber || true
+          FILES=(
+            "dist/GDE-Groningen-$VERSION-x86_64.AppImage"
+            "dist/GDE-Groningen-$VERSION-x86_64.AppImage.zsync"
+            "dist/GDE-Groningen-$VERSION-linux.tar.gz"
+            "dist/GDE-Groningen-$VERSION-server-linux.zip"
+          )
+          if [ "${{ inputs.arm64 }}" = "true" ]; then
+            FILES+=(
+              "dist/GDE-Groningen-$VERSION-aarch64.AppImage"
+              "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz"
+            )
+          fi
+          node ../scripts/release/update_sha256sums.mjs --sums=dist/SHA256SUMS.txt "${FILES[@]}"
+          gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
 
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.alleen_artifact }}

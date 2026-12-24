@@ -336,6 +336,8 @@ jobs:
     environment: release
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       PUBLICEER_TAG: ${{ inputs.publiceer_tag }}
@@ -344,5 +346,9 @@ jobs:
         with:
           name: gde-world
           path: uit
+      - name: Build provenance (SLSA)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: uit/gde-world.tgz
       - name: Uploaden
         run: gh release upload "$PUBLICEER_TAG" uit/gde-world.tgz uit/SHA256SUMS-wereld.txt --clobber --repo "$GITHUB_REPOSITORY"

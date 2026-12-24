@@ -225,6 +225,8 @@ jobs:
       wereld_run: ${{ inputs.wereld_run }}
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
   wereld:
     name: Wereld klaarzetten
@@ -282,6 +284,8 @@ jobs:
       wereld_artifact: release-wereld
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
   mac:
     name: macOS-dmg
@@ -296,6 +300,8 @@ jobs:
       wereld_artifact: release-wereld
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
   linux:
     name: Linux-builds
@@ -310,6 +316,8 @@ jobs:
       wereld_artifact: release-wereld
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
   android:
     name: Android-APK
@@ -324,6 +332,8 @@ jobs:
       wereld_artifact: release-wereld
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
   # alles bij elkaar: notities, controlesommen, de volledige log als bijlage
   notities:
@@ -397,6 +407,8 @@ jobs:
     permissions:
       contents: write
       issues: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.plan.outputs.volledige_tag }}
@@ -407,6 +419,13 @@ jobs:
         with:
           name: releasepakket
           path: pakket
+
+      - name: Build provenance (SLSA)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            pakket/GDE-Groningen-*
+            pakket/gde-world.tgz
 
       - name: Pre-release maken (of bijwerken bij een herhaling)
         run: |

@@ -156,7 +156,7 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     '**Niet getest of niet bewezen:**', ...NIET_GETEST.map((x) => `- ${x}`), '',
     '## Downloads en controlesommen', '',
     ...hash, '',
-    'Controleer met `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`).', '',
+    `Controleer met \`sha256sum -c SHA256SUMS.txt\` (macOS: \`shasum -a 256 -c SHA256SUMS.txt\`). Herkomst van Actions-builds controleren: \`gh attestation verify <bestand> -R ${repo || 'NatusPella/GDE-Groningen'}\`.`, '',
   ];
   const logKop = '## Wijzigingen in deze versie (volledige log)';
   const rest = voor.join('\n').length + logKop.length + 400;

@@ -37,7 +37,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-release-${{ inputs.tag }}
@@ -54,6 +54,10 @@ jobs:
     environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
@@ -179,6 +183,20 @@ jobs:
           VERSION="${TAG#v}"
           cp android/out/gde-groningen-$VARIANT.apk "GDE-Groningen-$VERSION-$NAAM.apk"
           gh release upload "$TAG" "GDE-Groningen-$VERSION-$NAAM.apk" --clobber
+
+      - name: Build provenance (SLSA)
+        if: ${{ !inputs.alleen_artifact }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: GDE-Groningen-*.apk
+
+      - name: SHA256SUMS bijwerken
+        if: ${{ !inputs.alleen_artifact }}
+        run: |
+          VERSION="${TAG#v}"
+          gh release download "$TAG" -p SHA256SUMS.txt -D . --clobber || true
+          node scripts/release/update_sha256sums.mjs --sums=SHA256SUMS.txt "GDE-Groningen-$VERSION-$NAAM.apk"
+          gh release upload "$TAG" SHA256SUMS.txt --clobber
 
       # als artifact: de naam volgt de versie in desktop/package.json (zoals release.sh), niet de tag
       - name: APK hernoemen (artifact)

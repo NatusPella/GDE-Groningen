@@ -30,6 +30,7 @@ ok(jobNames.length >= 12, `taken aanwezig (${jobNames.length})`);
 for (const j of jobNames) ok(new RegExp('^    if: github\\.actor == github\\.repository_owner', 'm').test(jobBlock(j)), `owner-guard op taak ${j}`);
 ok(/environment: \$\{\{ needs\.plan\.outputs\.soort == 'echt' && 'release' \|\| 'build' \}\}/.test(jobBlock('publiceren')), 'een echte release hangt aan environment release, een proef niet');
 ok(/contents: write\n      issues: write/.test(jobBlock('publiceren')) && !/contents: write/.test(jobBlock('plan') + jobBlock('bewijs') + jobBlock('notities') + jobBlock('wereld')), 'schrijfrechten alleen waar nodig (publiceren)');
+ok(/id-token: write/.test(jobBlock('publiceren')) && /attestations: write/.test(jobBlock('publiceren')) && /uses: actions\/attest-build-provenance@v2/.test(jobBlock('publiceren')), 'publiceren in release.yml maakt SLSA build provenance met id-token en attestations');
 ok(/pages: write\n      id-token: write/.test(jobBlock('pages')), 'pages-taak met pages en id-token');
 ok(/needs: \[plan, publiceren\]/.test(jobBlock('pages')) && /soort == 'echt'/.test(jobBlock('pages')), 'Pages pas na een geslaagde echte release');
 ok(/needs: \[plan, bewijs, tests, wereld, windows, mac, linux, android\]/.test(jobBlock('notities')), 'notities wachten op bewijs, tests en alle builds');
@@ -86,6 +87,7 @@ const r = buildNotes({ tag: 'v1.2.3', version: '1.2.3', section: changelogSectio
 ok(r.notes.includes('- Eerste punt van de log.') && r.notes.includes('- Tweede punt van de log.'), 'de notities bevatten de volledige changelogsectie');
 ok(!r.ingekort, 'een kleine sectie wordt niet ingekort');
 ok(r.notes.includes('a'.repeat(64)) && r.notes.includes('GDE-Groningen-1.2.3-mac.dmg'), 'de notities noemen de bijlagen met sha256');
+ok(r.notes.includes('sha256sum -c SHA256SUMS.txt') && r.notes.includes('gh attestation verify'), 'de notities noemen zowel sha256sum als gh attestation verify');
 ok(/## Wat is getest en wat niet/.test(r.notes) && /Niet getest of niet bewezen/.test(r.notes) && /niet ondertekend/.test(r.notes), 'de notities zeggen wat wel en niet getest is');
 ok(/Releasegate: \*\*groen\*\*/.test(r.notes) && /perf: SKIP/.test(r.notes), 'de gate-stand staat erin, ook wat niet groen is');
 ok(!/(^|[^A-Za-z0-9_`])@[A-Za-z0-9]/.test(r.notes), 'geen @-vermeldingen in de notities');
@@ -124,9 +126,14 @@ for (const f of ['windows', 'mac', 'linux', 'android']) {
   ok(/persist-credentials: false/.test(t), `${f}-release.yml: geen opgeslagen git-referenties`);
   ok(/name: build-/.test(t) && /upload-artifact@v4/.test(t), `${f}-release.yml zet het resultaat als artifact`);
   ok(/if: \$\{\{ !inputs\.alleen_artifact \}\}/.test(t), `${f}-release.yml uploadt alleen naar de release als het geen artifactmodus is`);
+  ok(/id-token: write/.test(t) && /attestations: write/.test(t) && /uses: actions\/attest-build-provenance@v2/.test(t), `${f}-release.yml maakt SLSA build provenance bij een losse upload`);
+  ok(/scripts\/release\/update_sha256sums\.mjs/.test(t), `${f}-release.yml werkt SHA256SUMS.txt bij via de gedeelde helper`);
 }
+ok(!/grep -v -E 'GDE-Groningen-/.test(read('.github/workflows/windows-release.yml')), 'windows-release.yml gebruikt de kapotte grep -v -E-regex niet meer');
 ok(/workflow_call:/.test(read('.github/workflows/test.yml')) && /rules_base/.test(read('.github/workflows/test.yml')), 'test.yml is aanroepbaar met rules_base');
-ok(/workflow_call:/.test(read('.github/workflows/world-build.yml')), 'world-build.yml is aanroepbaar');
+const wb = read('.github/workflows/world-build.yml');
+ok(/workflow_call:/.test(wb), 'world-build.yml is aanroepbaar');
+ok(/id-token: write/.test(jobBlockOf(wb, 'publiceren')) && /attestations: write/.test(jobBlockOf(wb, 'publiceren')) && /uses: actions\/attest-build-provenance@v2/.test(jobBlockOf(wb, 'publiceren')), 'world-build.yml maakt SLSA build provenance voor gde-world.tgz');
 ok(/workflow_call:/.test(read('.github/workflows/pages-deploy.yml')), 'pages-deploy.yml is aanroepbaar');
 const za = read('.github/workflows/zware-audits.yml');
 ok(/branches: \[main,/.test(za), 'zware audits draaien bij een push naar main');
