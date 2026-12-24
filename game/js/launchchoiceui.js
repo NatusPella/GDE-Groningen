@@ -278,7 +278,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null, loadPauseM
   };
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (kiestNiveau || opentInstellingen || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
+    if (kiestNiveau || isPauseMenuOpen() || opentInstellingen || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
     if (e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();
