@@ -11,6 +11,7 @@ import { magOnline } from './settings.js';
 import { bewaarFocus } from './listnav.js';
 import { keyTextHtml } from './keycap.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { openModal } from './modaldialog.js';
 
 
 // De kaart "Je naam voor Samen spelen": een verplichte naam en het akkoord (vinkje met de IP-melding), één knop "Doorgaan".
@@ -149,15 +150,24 @@ export function openOnlineStart({ naam = getSettings().onlineNaam, terug = false
     const v = el.querySelector('.os-naam');
     if (v && v.focus && /^(Arrow|Enter|Tab| )/.test(e.key)) { e.preventDefault(); e.stopPropagation(); v.focus(); }
   };
+  let modal = null;
   document.addEventListener('keydown', vang, true);
   const sluit = (res) => {
     document.removeEventListener('keydown', vang, true);
+    if (modal) { const m = modal; modal = null; m.close({ restoreFocus: false }); }
     if (bezig && bezig.el === el) bezig = null;
     try { el.remove(); } catch (e) { if (el.parentNode) el.parentNode.removeChild(el); }
     terugFocus();
     klaar(res);
   };
   mountOnlineStart(el, { naam, onKies: sluit, onTerug: terug ? () => sluit(null) : null });
+  modal = openModal(el, {
+    role: 'dialog',
+    dismissible: !!terug,
+    onDismiss: terug ? () => sluit(null) : null,
+    initialFocus: false,
+    restoreFocus: false,
+  });
   bezig = { promise, el, sluit };
   return promise;
 }

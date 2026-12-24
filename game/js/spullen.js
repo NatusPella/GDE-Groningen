@@ -28,6 +28,26 @@ import { icoon } from './icons.js';
 import { deviceText } from './touchui.js';
 import { glyphHtml } from './keycap.js';
 import { createSharedPreview, renderSnapshot, cancelSnapshots, releaseSnapshots } from './vehiclepreview.js';
+import { openModal } from './modaldialog.js';
+
+let discardModal = null;
+function syncDiscardModal(panel) {
+  const wegEl = panel && panel.querySelector ? panel.querySelector('.sp-weg[role="alertdialog"]') : null;
+  if (discardModal && discardModal.element !== wegEl) {
+    const prev = discardModal;
+    discardModal = null;
+    prev.close({ restoreFocus: false });
+  }
+  if (wegEl && !discardModal) {
+    discardModal = openModal(wegEl, {
+      role: 'alertdialog',
+      dismissible: true,
+      onDismiss: () => spullenAnnuleer(panel),
+      initialFocus: '[data-spul-weg-nee]',
+      restoreFocus: false,
+    });
+  }
+}
 import { ownedPieces, wornPieces, takeOffBlock, ownsAll, wornMatches, wearSet } from './clothing.js';
 import { SLOTS, SLOT_IDS, LOOKS, setsFor, parsePiece, pieceLabel } from './clothingdata.js';
 import { reducedMotion } from './motion.js';
@@ -396,7 +416,7 @@ function actiesHtml(it) {
     const n = it.weg.aantal;
     if (weggooiVraag && weggooiVraag.key === it.key) {
       const wat = weggooiVraag.alles && n > 1 ? `alle ${n} stuks ${it.title}` : `één stuk ${it.title}`;
-      weg = `<div class="sp-weg" role="alertdialog" aria-label="Weggooien bevestigen" aria-describedby="sp-weg-t"><p id="sp-weg-t"><b>${WEGGOOI_VRAAG}</b> ${esc(wat.charAt(0).toUpperCase() + wat.slice(1))} gaat weg.</p>` +
+      weg = `<div class="sp-weg" role="alertdialog" aria-modal="true" aria-label="Weggooien bevestigen" aria-describedby="sp-weg-t"><p id="sp-weg-t"><b>${WEGGOOI_VRAAG}</b> ${esc(wat.charAt(0).toUpperCase() + wat.slice(1))} gaat weg.</p>` +
         `<div class="sp-acts-weg"><button type="button" class="m-bg" data-spul-weg-nee="${esc(it.key)}">Nee, houden</button><button type="button" class="m-bg sp-weg-ja" data-spul-weg-ja="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>Ja, weggooien</span></button></div></div>`;
     } else {
       weg = `<div class="sp-acts-weg"><button type="button" class="m-bg" data-spul-weg="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>${n > 1 ? 'Eén weggooien' : 'Weggooien'}</span></button>` +
@@ -640,6 +660,7 @@ export function spullenAnnuleer(panel) {
   weggooiVraag = weggooiStap(weggooiVraag, 'annuleer', key).state;
   if (panel) {
     zetDetail(panel);
+    syncDiscardModal(panel);
     const terug = panel.querySelector('[data-spul-weg]');
     if (terug && terug.focus) terug.focus({ preventScroll: true });
   }
@@ -648,13 +669,14 @@ export function spullenAnnuleer(panel) {
 
 export function spullenClick(e, w, panel, a) {
   const chip = e.target.closest('[data-spul-deel]');
-  if (chip) { zetSpullenDeel(chip.dataset.spulDeel); weggooiVraag = null; a.rerender(); return true; }
+  if (chip) { zetSpullenDeel(chip.dataset.spulDeel); weggooiVraag = null; syncDiscardModal(panel); a.rerender(); return true; }
   if (e.target.closest('[data-spul-sort]')) { sortering = cycleSort(sortering); a.rerender(); return true; }
   if (e.target.closest('[data-spul-reset]')) { if (viewer) viewer.reset(); return true; }
   const weg = e.target.closest('[data-spul-weg]');
   if (weg) {
     weggooiVraag = weggooiStap(null, 'vraag', weg.dataset.spulWeg, !!weg.dataset.alles).state;
     zetDetail(panel);
+    syncDiscardModal(panel);
     const veilig = panel.querySelector('[data-spul-weg-nee]'); // de veilige keuze krijgt de focus
     if (veilig && veilig.focus) veilig.focus({ preventScroll: true });
     return true;
@@ -667,6 +689,7 @@ export function spullenClick(e, w, panel, a) {
     const r = weggooiStap(weggooiVraag, 'bevestig', key);
     const it = byKey.get(key);
     weggooiVraag = r.state;
+    syncDiscardModal(panel);
     if (r.doe && it) {
       const sleutels = [...panel.querySelectorAll('[data-spul]')].map((b) => b.dataset.spul);
       note = weggooi(w, it, r.alles);

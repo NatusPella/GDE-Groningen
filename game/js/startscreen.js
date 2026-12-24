@@ -40,6 +40,7 @@ import { onDeviceChange, getDevice } from './inputdevice.js';
 import { MENU_PLEKKEN, stadPlek, leesVerleden, bewaarVerleden, kiesVolgende, noteer, maakBeeld } from './menuplekken.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { euro } from './geldtekst.js';
+import { openModal } from './modaldialog.js';
 
 // the footer hints (static HTML in index.html) show the controller buttons when a controller was used last
 let footKb = null;
@@ -897,20 +898,29 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
     const news = screen.querySelector('.ss-news');
     const newsBody = news.querySelector('.ss-news-body');
     const newsTitle = news.querySelector('h2');
+    let newsModal = null;
+    const closeNews = () => {
+      if (news.hidden) return;
+      news.hidden = true;
+      if (newsModal) { const m = newsModal; newsModal = null; m.close(); }
+      focus(sel);
+    };
     const showPanel = (title) => {
       newsTitle.textContent = title;
       news.setAttribute('aria-label', title);
       news.hidden = false;
       newsBody.scrollTop = 0;
-      newsBody.focus({ preventScroll: true });
+      if (newsModal) newsModal.close({ restoreFocus: false });
+      newsModal = openModal(news, {
+        role: 'dialog',
+        dismissible: true,
+        onDismiss: closeNews,
+        initialFocus: newsBody,
+      });
     };
     const openAbout = () => {
-      showPanel('Over GDE');
       newsBody.innerHTML = ABOUT_HTML;
-    };
-    const closeNews = () => {
-      news.hidden = true;
-      focus(sel);
+      showPanel('Over GDE');
     };
     news.querySelector('.ss-news-close').addEventListener('click', closeNews);
     const onKey = (e) => {
@@ -920,7 +930,12 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
       const k = e.key;
       if (!news.hidden) {
         const page = newsBody.clientHeight * 0.85;
-        if (k === 'Escape' || k === 'Backspace' || k === 'Enter') closeNews();
+        if (k === 'Escape' || k === 'Backspace') closeNews();
+        else if (k === 'Enter') {
+          const active = document.activeElement;
+          if (active && active.closest && active.closest('a[href], button, summary, input, select, textarea')) return;
+          closeNews();
+        }
         else if (k === 'ArrowDown' || k === 's' || k === 'S') newsBody.scrollBy({ top: 60 });
         else if (k === 'ArrowUp' || k === 'w' || k === 'W') newsBody.scrollBy({ top: -60 });
         else if (k === 'PageDown' || k === ' ') newsBody.scrollBy({ top: page });

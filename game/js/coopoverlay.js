@@ -4,6 +4,7 @@
 // titel, de tekst en de knoppen. De HTML-functie is puur (testbaar zonder DOM).
 import { knopToets, shortcutName } from './dsbutton.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { openModal } from './modaldialog.js';
 
 // #1220: de actienaam is `action`; een knop met alleen `id` werd stil weggelaten (een vraag zonder knoppen). Nu geldt `id` als terugval.
 const actieVan = (b) => (b && (b.action || b.id)) || '';
@@ -24,7 +25,7 @@ export function overlayHtml({ title = '', text = '', buttons = [], label = '' } 
 
 // Hangt de overlay aan de pagina (of aan `target`) en geeft hem terug. set() tekent
 // opnieuw met dezelfde knoppen en dezelfde actieafhandeling; close() ruimt alles op.
-export function mountOverlay({ title = '', text = '', buttons = [], label = '', onAction = null, target = null } = {}) {
+export function mountOverlay({ title = '', text = '', buttons = [], label = '', onAction = null, onDismiss = null, dismissible = true, target = null } = {}) {
   if (typeof document === 'undefined') return null;
   const host = document.createElement('div');
   host.innerHTML = overlayHtml({ title, text, buttons, label });
@@ -39,7 +40,28 @@ export function mountOverlay({ title = '', text = '', buttons = [], label = '', 
   };
   el.addEventListener('click', klik);
   const focus = () => { const b = el.querySelector('.cp-primary') || el.querySelector('button'); if (b && b.focus) b.focus({ preventScroll: true }); };
-  focus();
+  let closed = false;
+  let modal = null;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    if (modal) { const m = modal; modal = null; m.close(); }
+    try { el.removeEventListener('click', klik); el.remove(); } catch (e) { /* al weg */ }
+  };
+  const handleDismiss = () => {
+    if (typeof onDismiss === 'function') { onDismiss(); return; }
+    if (onAction) {
+      const cancelBtn = el.querySelector('[data-cp-action="nee"], [data-cp-action="stop"], [data-cp-action="close"], [data-cp-action="cancel"]');
+      if (cancelBtn) { onAction(cancelBtn.getAttribute('data-cp-action')); return; }
+    }
+    close();
+  };
+  modal = openModal(el, {
+    role: 'dialog',
+    dismissible: dismissible !== false,
+    onDismiss: handleDismiss,
+    initialFocus: () => el.querySelector('.cp-primary') || el.querySelector('button'),
+  });
   return {
     el, pane,
     // Tekent dezelfde surface opnieuw (andere titel/tekst/knoppen); de klikafhandeling blijft.
@@ -60,7 +82,7 @@ export function mountOverlay({ title = '', text = '', buttons = [], label = '', 
       if (terug && terug.focus) terug.focus({ preventScroll: true });
       else focus();
     },
-    close() { try { el.removeEventListener('click', klik); el.remove(); } catch (e) { /* al weg */ } },
+    close,
     focus,
   };
 }

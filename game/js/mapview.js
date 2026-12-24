@@ -43,6 +43,10 @@ import { reisOptiesVoor, tekenLijnen, lijnLagen } from './reiskaart.js';
 import { kaartRijen } from './ovkaart.js';
 import { pingGoal } from './coopnet.js'; // een ping op een gekozen kaartpunt (#1159)
 import { actieModel, reisKeuzes, infoRegels, GAST_REIS_MELDING, UITLEG_ID, klikActie } from './kaartactie.js';
+import { openModal } from './modaldialog.js';
+
+let travelPopupModal = null;
+let helpDialogModal = null;
 import { navIndex, PAGE_SWITCH_KEYS, rijCijfer } from './listnav.js';
 import { keepFocus } from './focusbehoud.js';
 import { actiesHtml, reisPopupHtml, infoHtml, uitlegHtml, hierHtml, legendaHintHtml, sluitHtml, KAART_ACTIE_CSS } from './kaartactieui.js';
@@ -2856,14 +2860,26 @@ function syncReisPopup(popup) {
   const body = state.overlay && state.overlay.querySelector('.mapview-body');
   if (!body) return;
   const oud = body.querySelector('.mv-reispop');
-  if (!popup) { if (oud) oud.remove(); return; }
+  if (!popup) {
+    if (travelPopupModal) { const m = travelPopupModal; travelPopupModal = null; m.close({ restoreFocus: false }); }
+    if (oud) oud.remove();
+    return;
+  }
   const fc = oud && oud.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.card : null;
   const naarOk = state.reisFocusOk; state.reisFocusOk = false;
+  if (travelPopupModal) { const m = travelPopupModal; travelPopupModal = null; m.close({ restoreFocus: false }); }
   if (oud) oud.remove();
   body.insertAdjacentHTML('beforeend', reisPopupHtml(popup));
   const pop = body.querySelector('.mv-reispop');
   // bij een andere keuze komt het venster niet opnieuw binnen schuiven
   if (oud) pop.style.animation = 'none', pop.firstElementChild.style.animation = 'none';
+  travelPopupModal = openModal(pop, {
+    role: 'dialog',
+    dismissible: true,
+    onDismiss: () => kaartReisPopupSluiten(),
+    initialFocus: false,
+    restoreFocus: false,
+  });
   const ok = pop.querySelector('.mv-reispop-ok:not(:disabled)');
   const wens = (naarOk && ok) || (fc && [...pop.querySelectorAll('[data-card]')].find((b) => b.dataset.card === fc && !b.disabled)) || ok || pop.querySelector('.mv-keuze.sel') || pop.querySelector('.mv-reispop-terug');
   if (wens) wens.focus({ preventScroll: true });
@@ -2998,8 +3014,17 @@ function syncKaartUitleg(world, opnieuw = false) {
   } else if (opnieuw) {
     // de popup over de kaart (alleen via de Hulp-knop); hij neemt zelf de focus, dus de kaart eronder is even rustig
     body.insertAdjacentHTML('beforeend', uitlegHtml({ gast }));
-    const knop = state.overlay.querySelector('.mv-help .mv-help-ok');
-    if (knop) knop.focus({ preventScroll: true });
+    const helpEl = state.overlay.querySelector('.mv-help');
+    if (helpDialogModal) { const m = helpDialogModal; helpDialogModal = null; m.close({ restoreFocus: false }); }
+    if (helpEl) {
+      helpDialogModal = openModal(helpEl, {
+        role: 'dialog',
+        dismissible: true,
+        onDismiss: () => kaartUitlegSluiten(),
+        initialFocus: '.mv-help-ok',
+        restoreFocus: false,
+      });
+    }
     // de eerste keer is alles rustig (21-11): Lagen dicht, de kaart gedimd; rij 2 wijst naar de knop Lagen
     toggleLegend(false);
     plaatsWijzers();
@@ -3065,6 +3090,7 @@ export function kaartUitlegSluiten() {
 }
 function sluitKaartUitleg(btn) {
   uitlegGezien = true;
+  if (helpDialogModal) { const m = helpDialogModal; helpDialogModal = null; m.close({ restoreFocus: false }); }
   const box = btn && btn.closest ? btn.closest('.mv-help') : state.overlay && state.overlay.querySelector('.mv-help');
   if (box) box.remove();
   // de focus gaat terug: naar de Hulp-knop als de uitleg daarvan kwam, anders naar het doek (anders valt hij op het niets)

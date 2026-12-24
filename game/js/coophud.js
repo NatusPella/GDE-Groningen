@@ -10,6 +10,7 @@ import { glyphHtml } from './keycap.js';
 import { updateSamenHints } from './contexthints.js';
 import { KICK_TEKST } from './multiplayerkick.js';
 import { uitnodigingKaart } from './samenoverzicht.js';
+import { openModal } from './modaldialog.js';
 
 let fadeEl = null;
 
@@ -208,17 +209,24 @@ export function toonHervatKaart({ seconden = 0, naam = 'de ander' } = {}) {
   hervatEl = el;
   el.className = 'sb-scherm';
   el.innerHTML = `<section class="sb-kaart" role="dialog" aria-modal="true" aria-label="Je bent weer verbonden"><div class="sb-kop">Je bent weer verbonden</div><div class="sb-kol" style="margin:0 var(--ds-s-5)"><h3 class="ds-z-tussenkop">Welkom terug in het spel van ${naam.replace(/[<>&"]/g, '')}</h3><p>Je was ${duur} weg. Je eigen spel is niet veranderd: je geld en je voortgang zijn bewaard. Wat de anderen deden, heb je gemist; waar je niet bij hoefde te zijn, kostte je niets.</p></div><div class="sb-acties"><button type="button" class="ds-z-knop" data-hervat-door>Verder spelen</button></div></section>`;
+  let modal = null;
   const toets = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sluit(); } };
   const sluit = () => {
     if (hervatEl !== el) return;
     clearTimeout(hervatTimer); hervatTimer = null;
+    if (modal) { const m = modal; modal = null; m.close(); }
     el.remove(); hervatEl = null; hervatSluit = null;
     document.removeEventListener('keydown', toets, true);
   };
   el.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-hervat-door]')) sluit(); });
   document.addEventListener('keydown', toets, true);
   document.body.appendChild(el);
-  const b = el.querySelector('[data-hervat-door]'); if (b && b.focus) b.focus({ preventScroll: true });
+  modal = openModal(el, {
+    role: 'dialog',
+    dismissible: true,
+    onDismiss: sluit,
+    initialFocus: '[data-hervat-door]',
+  });
   hervatSluit = sluit;
   hervatTimer = setTimeout(sluit, 15000);
   return true;

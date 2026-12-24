@@ -13,6 +13,7 @@ import { getUserWaypoint, setUserWaypoint } from './routing.js';
 import { buttonSlots, isSamenSessie, padFamily } from './controls.js';
 import { hoofdspeler } from './players.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { openModal } from './modaldialog.js';
 
 
 const CSS = `
@@ -28,7 +29,7 @@ const CSS = `
 #coop-wiel :is(button):focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
 `;
 
-let worldRef = null, el = null, styled = false, open = false, pagina = 'zinnen', chosen = null, lastHtml = '', padPrev = { a: false, b: false, lb: false, rb: false };
+let worldRef = null, el = null, styled = false, open = false, pagina = 'zinnen', chosen = null, lastHtml = '', padPrev = { a: false, b: false, lb: false, rb: false }, modalHandle = null;
 
 // T is in de trein (door de trein lopen, traindrive.js) en op de trekker (de hef, boerderijwereld.js) al van het voertuig: daar opent het wiel niet (controller-review 22-11)
 const opTrekker = (w) => { const v = hoofdspeler(w) && hoofdspeler(w).inVehicle; return !!(v && v.farm); };
@@ -53,10 +54,14 @@ function html() {
 
 function draw() {
   if (typeof document === 'undefined') return;
-  if (!open) { if (el) el.style.display = 'none'; return; }
+  if (!open) {
+    if (modalHandle) { const m = modalHandle; modalHandle = null; m.close(); }
+    if (el) el.style.display = 'none';
+    return;
+  }
   ensureStyle();
   if (!el) {
-    el = document.createElement('div'); el.id = 'coop-wiel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Snelle zinnen'); document.body.appendChild(el);
+    el = document.createElement('div'); el.id = 'coop-wiel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Snelle zinnen'); document.body.appendChild(el);
     el.addEventListener('click', (e) => {
       const enable = e.target.closest('[data-aan]'); if (enable) { setSetting('samenZinnen', true); lastHtml = ''; draw(); return; }
       const z = e.target.closest('[data-zin]'); if (z) choose(z.getAttribute('data-zin'));
@@ -64,6 +69,14 @@ function draw() {
   }
   el.style.display = 'block';
   const h = html(); if (h !== lastHtml) { el.innerHTML = h; lastHtml = h; }
+  if (!modalHandle) {
+    modalHandle = openModal(el, {
+      role: 'dialog',
+      dismissible: true,
+      onDismiss: close,
+      initialFocus: 'button',
+    });
+  }
 }
 
 function close() { open = false; if (worldRef) worldRef.zinnenwielOpen = false; chosen = null; lastHtml = ''; padPrev = { a: false, b: false, lb: false, rb: false }; draw(); }

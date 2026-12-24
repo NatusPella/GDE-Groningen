@@ -7,6 +7,7 @@ import { VASTHOUD_MS } from './spelstatus.js';
 import { icoon } from './icons.js';
 import { dsButtonKey } from './dsbutton.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { openModal } from './modaldialog.js';
 
 let open = null;
 export const isBevestigOpen = () => !!open;
@@ -41,18 +42,18 @@ export function toonBevestiging(opts, host = document.querySelector('.gm-stage')
   const acties = opts.acties || [];
   const knoppen = [...el.querySelectorAll('[data-bv]')];
   let hold = null; // { i, t0, raf, knop }
-  const vorigeFocus = document.activeElement;
   return new Promise((resolve) => {
     let klaar = false;
+    let modal = null;
     const sluit = (i) => {
       if (klaar) return;
       klaar = true;
       stopHold();
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('keyup', onKeyUp, true);
+      if (modal) { const m = modal; modal = null; m.close(); }
       el.remove();
       open = null;
-      try { if (vorigeFocus && vorigeFocus.focus) vorigeFocus.focus({ preventScroll: true }); } catch (e) { /* weg */ }
       if (i >= 0 && acties[i] && acties[i].kies) { try { acties[i].kies(); } catch (e) { console.error('bevestiging', e); } }
       resolve(i);
     };
@@ -116,6 +117,11 @@ export function toonBevestiging(opts, host = document.querySelector('.gm-stage')
     }
     open = { sluit };
     const eerste = knoppen.find((k) => acties[Number(k.dataset.bv)] && acties[Number(k.dataset.bv)].soort === 'veilig') || knoppen[0];
-    if (eerste) eerste.focus({ preventScroll: true });
+    modal = openModal(el, {
+      role: 'alertdialog',
+      dismissible: true,
+      onDismiss: () => sluit(-1),
+      initialFocus: eerste || false,
+    });
   });
 }

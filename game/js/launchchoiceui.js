@@ -9,6 +9,7 @@ import { geefToestemming, moetNaamVragen, moetToestemmingVragen } from './online
 import { openOnlineStart, meerInfoHtml, wieZietWatHtml, bindWieUitklap } from './onlineconsentui.js';
 import { getSettings } from './settings.js';
 import { trapTabInCard, bewaarFocus } from './listnav.js';
+import { openModal } from './modaldialog.js';
 import { knopToets } from './dsbutton.js';
 import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen, updateRij } from './hoofdmenu.js';
 import { isAndroidApp } from './platformnaam.js';
@@ -77,8 +78,10 @@ export function openLaunchChoice({ index = 0 } = {}) {
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });
   const zet = (i) => { nu = i; knoppen[i].focus(); };
+  let modal = null;
   const sluit = (modus) => {
     window.removeEventListener('keydown', onKey, true);
+    if (modal) { const m = modal; modal = null; m.close(); }
     open = null;
     try { el.remove(); } catch (e) { /* al weg */ }
     klaar(modus);
@@ -105,6 +108,11 @@ export function openLaunchChoice({ index = 0 } = {}) {
   });
   knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => zet(i))); // de muis volgt de focus: de knop onder de muis is de gekozen knop
   open = { promise, el, kind: 'keuze' };
+  modal = openModal(el, {
+    role: 'dialog',
+    dismissible: false,
+    initialFocus: false,
+  });
   zet(nu);
   return promise;
 }
@@ -177,8 +185,10 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   }
   const wenkEl = el.querySelector('[data-hm-wenk]');
   if (wenkEl) wenkEl.querySelector('[data-wenk-sluit]').addEventListener('click', () => { wenkGezien(); wenkEl.remove(); zet(nu); });
+  let modal = null;
   const sluit = (modus) => {
     window.removeEventListener('keydown', onKey, true);
+    if (modal) { const m = modal; modal = null; m.close(); }
     open = null;
     try { el.remove(); } catch (e) { /* al weg */ }
     klaar(modus);
@@ -269,6 +279,11 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     if (u || !open || open.el !== el || ++updateTik >= 30) clearInterval(updatePoll);
   }, 1000);
   open = { promise, el };
+  modal = openModal(el, {
+    role: 'dialog',
+    dismissible: false,
+    initialFocus: false,
+  });
   zet(Math.min(Math.max(nu, 0), knoppen.length - 1));
   return promise;
 }
@@ -283,8 +298,10 @@ export function openToestemming({ zet = undefined } = {}) {
   bindWieUitklap(el);
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });
+  let modal = null;
   const sluit = (ok) => {
     window.removeEventListener('keydown', onKey, true);
+    if (modal) { const m = modal; modal = null; m.close({ restoreFocus: false }); }
     open = null;
     try { el.remove(); } catch (e) { /* al weg */ }
     terugFocus();
@@ -322,7 +339,13 @@ export function openToestemming({ zet = undefined } = {}) {
     if (t.hasAttribute('data-terug')) sluit(false); else geef();
   });
   open = { promise, el, kind: 'toestemming' };
-  vink.focus();
+  modal = openModal(el, {
+    role: 'dialog',
+    dismissible: true,
+    onDismiss: () => sluit(false),
+    initialFocus: vink,
+    restoreFocus: false,
+  });
   return promise;
 }
 

@@ -8,6 +8,7 @@
 import { vakInfo } from './loopbaan.js';
 import { careerChoiceOptions } from './career_choice.js';
 import { recordChoice, saveCareerChoiceProfile } from './career_choice_save.js';
+import { openModal, closeModal } from './modaldialog.js';
 
 // Maak de keuzekaart-HTML
 function buildCareerChoiceCard(moment, options = {}) {
@@ -139,7 +140,9 @@ function getDeeperExplanation(moment, info) {
 }
 
 function closeCareerChoiceCard(container) {
-  if (!container || !container.parentNode) return;
+  if (!container) return;
+  closeModal(container);
+  if (!container.parentNode) return;
 
   // Fade-out animatie (optioneel, kan later toegevoegd)
   container.style.opacity = '0';
@@ -161,9 +164,15 @@ export function showCareerChoiceCard(moment, options = {}) {
   // Voeg toe aan body
   document.body.appendChild(card);
 
-  // Focus op de eerste knop
-  const firstBtn = card.querySelector('.career-choice-btn');
-  if (firstBtn) firstBtn.focus();
+  openModal(card, {
+    role: 'dialog',
+    dismissible: true,
+    onDismiss: () => {
+      if (options.onChoice) options.onChoice(moment, 'later');
+      closeCareerChoiceCard(card);
+    },
+    initialFocus: '.career-choice-btn',
+  });
 
   return card;
 }

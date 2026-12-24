@@ -17,8 +17,9 @@ import { eigenFilmpjeOverslaan } from './samenpanel.js';
 import { bootVoortgang, zetVoortgangHaak } from './startscreen.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { devWarn } from './devwarn.js';
+import { openModal } from './modaldialog.js';
 
-let stroom = null, view = null, rootEl = null, balkEl = null, ticker = null, herstelTimer = null, laatsteTik = 0, verlorenGemeld = false;
+let stroom = null, view = null, rootEl = null, balkEl = null, ticker = null, herstelTimer = null, laatsteTik = 0, verlorenGemeld = false, modalHandle = null;
 const HERSTEL_MS = 8000; // zo vaak zet de host een nieuw aanbod klaar zolang een gast weg is
 export const voorActief = () => !!(stroom && stroom.actief());
 
@@ -26,6 +27,7 @@ function ruim() {
   if (ticker) { clearInterval(ticker); ticker = null; }
   if (herstelTimer) { clearInterval(herstelTimer); herstelTimer = null; }
   zetVoortgangHaak(null);
+  if (modalHandle) { const m = modalHandle; modalHandle = null; m.close(); }
   if (view) { try { view.close(); } catch (e) { devWarn('multiplayerprelobbyui', e); } view = null; }
   if (rootEl) { rootEl.remove(); rootEl = null; }
   if (balkEl) { balkEl.remove(); balkEl = null; }
@@ -56,6 +58,12 @@ export function openVoorLobby(keuze, { naam = '', onTerug = null } = {}) {
   rootEl.setAttribute('role', 'dialog'); rootEl.setAttribute('aria-modal', 'true'); rootEl.setAttribute('aria-label', 'Wachtkamer Samen spelen');
   rootEl.innerHTML = '<section class="sb-vel vl-vel"><div data-vl-lobby></div></section>';
   document.body.appendChild(rootEl);
+  modalHandle = openModal(rootEl, {
+    role: 'dialog',
+    dismissible: true,
+    onDismiss: () => { if (stroom) stroom.stop(); },
+    initialFocus: false,
+  });
   balkEl = document.createElement('div');
   balkEl.className = 'vl-balk';
   balkEl.innerHTML = '<label class="vl-vink"><input type="checkbox" data-vl-oo> <span>Opening overslaan (alleen voor jou)</span></label><p class="vl-status" role="status" data-vl-status></p>';
@@ -65,7 +73,11 @@ export function openVoorLobby(keuze, { naam = '', onTerug = null } = {}) {
   stroom.st.onChange = () => {
     tekenBalk();
     const s = stroom.staat();
-    if (s.fase === FASE.LADEN || s.fase === FASE.SPELEN) { if (rootEl) rootEl.style.display = 'none'; if (balkEl && rootEl) { document.body.appendChild(balkEl); balkEl.classList.add('vl-balk--vast'); } }
+    if (s.fase === FASE.LADEN || s.fase === FASE.SPELEN) {
+      if (modalHandle) { const m = modalHandle; modalHandle = null; m.close({ restoreFocus: false }); }
+      if (rootEl) rootEl.style.display = 'none';
+      if (balkEl && rootEl) { document.body.appendChild(balkEl); balkEl.classList.add('vl-balk--vast'); }
+    }
   };
   // het laadscherm meldt zijn voortgang; de eerste keer meteen met wat er al is
   zetVoortgangHaak((p) => { if (stroom) stroom.meldVoortgang(p); });

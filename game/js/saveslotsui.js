@@ -33,6 +33,7 @@ import { saveProgress } from './progress.js';
 import { stopCoopNet } from './coopnet.js';
 import { groepAkkoord, meerSpelers } from './coopgroep.js';
 import { coopLoadTekst, coopActieTekst, COOP_LOAD_FAIL, COOP_ACTIE_FAIL, runCoopLoad, runCoopStop } from './cooploadrules.js';
+import { openModal } from './modaldialog.js';
 import { getPlaySeconds } from './savegame.js';
 import { getMissionDefs, isMissionCompleted } from './missions.js';
 import { hoofdspeler } from './players.js';
@@ -118,6 +119,28 @@ export function openSaveSlots(opts = {}) {
   file.hidden = true;
   rootEl.appendChild(file);
 
+  let nestedModal = null;
+  const syncNestedModal = () => {
+    const sub = rootEl && rootEl.querySelector('.ssl-over[role="alertdialog"], .ssl-over[role="dialog"], .ssl-over[role="group"], .ssl-over[role="menu"]');
+    if (nestedModal && nestedModal.element !== sub) {
+      const prev = nestedModal;
+      nestedModal = null;
+      prev.close({ restoreFocus: false });
+    }
+    if (sub && !nestedModal) {
+      nestedModal = openModal(sub, {
+        role: sub.getAttribute('role') === 'alertdialog' ? 'alertdialog' : 'dialog',
+        dismissible: true,
+        onDismiss: () => {
+          if (lijstVan && lijstVraag) { const id = lijstVraag.id; lijstVraag = null; render({ rec: id }); }
+          else if (over) doAction('back');
+        },
+        initialFocus: false,
+        restoreFocus: false,
+      });
+    }
+  };
+
   // a picture arrives after the frame that follows a save: put it on its card
   onThumbKept((n) => {
     const pic = rootEl && rootEl.querySelector(`.ssl-card[data-slot="${n}"] .sp-thumb`);
@@ -127,12 +150,14 @@ export function openSaveSlots(opts = {}) {
     pic.style.backgroundImage = `url('${url}')`;
   });
 
+  let modalHandle = null;
   const close = (afterClose) => {
     onThumbKept(null);
     window.removeEventListener('keydown', onKey, true);
+    if (nestedModal) { const nm = nestedModal; nestedModal = null; nm.close({ restoreFocus: false }); }
+    if (modalHandle) { const mh = modalHandle; modalHandle = null; mh.close(); }
     rootEl.remove();
     rootEl = null;
-    try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (e) { /* gone */ }
     if (afterClose) afterClose();
     else if (opts.onClose) opts.onClose();
   };
@@ -143,6 +168,17 @@ export function openSaveSlots(opts = {}) {
   // #606: de boot opent dit scherm als de laatste save niet automatisch te laden viel; er is dan geen
   // titelscherm om naar terug te gaan, dus Terug valt weg.
   const noBack = !!opts.noBack;
+  modalHandle = openModal(rootEl, {
+    role: 'dialog',
+    dismissible: !noBack,
+    onDismiss: noBack ? null : () => {
+      if (lijstVan && lijstVraag) { const id = lijstVraag.id; lijstVraag = null; render({ rec: id }); }
+      else if (lijstVan) doAction('lijst-terug');
+      else if (over) doAction('back');
+      else if (!noBack) close();
+    },
+    initialFocus: false,
+  });
   const primaryLabel = opts.loadLabel || (opts.pick ? 'Kiezen' : mode === 'start' && !solo ? 'Doorgaan' : 'Laden');
   // #564: de plek waaraan deze sessie gebonden is (currentSlot) is het spel dat nu loopt; verwijderen zou
   // niets opleveren, want de autosave schrijft hem meteen weer.
@@ -164,11 +200,11 @@ export function openSaveSlots(opts = {}) {
         '<div class="ssl-qacts"><button type="button" class="m-bt" data-grp="menu" data-do="back">Annuleren</button><button type="button" class="m-bp" data-grp="menu" data-do="rename-ok">Bewaren</button></div></div>';
     }
     if (over.kind === 'delete') {
-      return '<div class="ssl-over ssl-q" role="alertdialog" aria-label="Verwijderen"><p>Dit opgeslagen spel verwijderen? Ook de herstelkopie gaat weg. Dat kan niet ongedaan worden gemaakt.</p>' +
+      return '<div class="ssl-over ssl-q" role="alertdialog" aria-modal="true" aria-label="Verwijderen"><p>Dit opgeslagen spel verwijderen? Ook de herstelkopie gaat weg. Dat kan niet ongedaan worden gemaakt.</p>' +
         '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee, bewaren</button><button type="button" class="m-bg danger" data-grp="menu" data-do="delete-ok">Ja, verwijderen</button></div></div>';
     }
     if (over.kind === 'overwrite') {
-      return '<div class="ssl-over ssl-q" role="alertdialog" aria-label="Overschrijven"><p>Je huidige spel komt over dit opgeslagen spel heen. Weet je het zeker?</p>' +
+      return '<div class="ssl-over ssl-q" role="alertdialog" aria-modal="true" aria-label="Overschrijven"><p>Je huidige spel komt over dit opgeslagen spel heen. Weet je het zeker?</p>' +
         '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee</button><button type="button" class="m-bg danger" data-grp="menu" data-do="overwrite-ok">Ja, overschrijven</button></div></div>';
     }
     const full = S.freeSlot(null) === 0;
@@ -189,7 +225,7 @@ export function openSaveSlots(opts = {}) {
     const okDo = over.kind === 'coop-load' ? 'coop-load-ok' : 'coop-actie-ok';
     const voorstel = over.kind === 'coop-load' && world.coopRole === 'client' && meerSpelers(world) ? '<button type="button" class="m-bg" data-grp="menu" data-do="coop-load-voorstel">Stel voor aan iedereen</button>' : ''; // #1566: ook een gast kan het laden voorstellen
     const okLabel = over.kind === 'coop-load' ? 'Ja, sessie beëindigen en laden' : over.act === 'new' ? 'Ja, sessie beëindigen en nieuw spel' : 'Ja, sessie beëindigen en verwijderen';
-    return `<div class="ssl-over ssl-modal" role="alertdialog" aria-label="Sessie beëindigen"><div class="ssl-box"><p>${esc(tekst)}</p>` +
+    return `<div class="ssl-over ssl-modal" role="alertdialog" aria-modal="true" aria-label="Sessie beëindigen"><div class="ssl-box"><p>${esc(tekst)}</p>` +
       `<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee</button><button type="button" class="m-bg danger" data-grp="menu" data-do="${okDo}">${esc(okLabel)}</button>${voorstel}</div></div></div>`;
   };
 
@@ -198,7 +234,7 @@ export function openSaveSlots(opts = {}) {
   const legacyAsk = () => {
     if (!over || over.kind !== 'legacy') return '';
     const tweede = mode === 'start' ? `<button type="button" class="m-bg" data-grp="menu" data-do="legacy-new">${esc(LEGACY_CARD.nieuw)}</button>` : `<button type="button" class="m-bg" data-grp="menu" data-do="back">Terug</button>`;
-    return `<div class="ssl-over ssl-modal" role="alertdialog" aria-labelledby="ssl-legacy-title" aria-describedby="ssl-legacy-text"><div class="ssl-box"><h2 class="m-h2" id="ssl-legacy-title">${esc(LEGACY_CARD.titel)}</h2><p id="ssl-legacy-text">${esc(LEGACY_CARD.tekst)} ${esc(LEGACY_CARD.gevolg)}</p>` +
+    return `<div class="ssl-over ssl-modal" role="alertdialog" aria-modal="true" aria-labelledby="ssl-legacy-title" aria-describedby="ssl-legacy-text"><div class="ssl-box"><h2 class="m-h2" id="ssl-legacy-title">${esc(LEGACY_CARD.titel)}</h2><p id="ssl-legacy-text">${esc(LEGACY_CARD.tekst)} ${esc(LEGACY_CARD.gevolg)}</p>` +
       `<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="legacy-continue">${esc(LEGACY_CARD.doorgaan)} <span class="sk-toets-in">${keyLabelHtml(CONFIRM_KEY)}</span></button>${tweede}</div></div></div>`;
   };
   // de kaart is voor deze plek afgehandeld (ook als het bewaren van de vlag mislukte: dan vraagt hij niet nog eens in deze opening)
@@ -241,7 +277,7 @@ export function openSaveSlots(opts = {}) {
     const ask = over && over.kind === 'newfull';
     // #780: de vraag belooft niets wat deleteSlot niet doet: sinds #562 gaat ook de herstelkopie weg,
     // anders blijft de oude save als "herstel" opduiken en kan de boot hem alsnog laden.
-    const q = ask ? `<div class="ssl-over ssl-q" role="alertdialog" aria-label="Nieuw spel"><p>Alle ${MAX_SLOTS} plekken zijn in gebruik. Je nieuwe spel komt op de plek van "${esc(active ? active.name : '')}". Dat spel wordt gewist, inclusief de herstelkopie. Ook zijn savegames gaan weg. Dat kan niet ongedaan worden gemaakt.</p>` +
+    const q = ask ? `<div class="ssl-over ssl-q" role="alertdialog" aria-modal="true" aria-label="Nieuw spel"><p>Alle ${MAX_SLOTS} plekken zijn in gebruik. Je nieuwe spel komt op de plek van "${esc(active ? active.name : '')}". Dat spel wordt gewist, inclusief de herstelkopie. Ook zijn savegames gaan weg. Dat kan niet ongedaan worden gemaakt.</p>` +
       '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee, terug</button><button type="button" class="m-bg danger" data-grp="menu" data-do="newfull-ok">Ja, nieuw spel</button></div></div>' : '';
     return `<div class="ssl-card sp-slot sp-slot--leeg ssl-new${ask ? ' open' : ''}" role="listitem" data-slot="0"><span class="sp-ikoon">${svg(IC.plus, 'ssl-ic')}</span><b class="sp-getal" style="font-size:22px">Nieuw spel</b>` +
       `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-slot="0" data-do="${n ? 'new' : 'new-ask'}" data-want="${n}" aria-label="Nieuw spel">Beginnen</button>${q}</div>`;
@@ -300,6 +336,7 @@ export function openSaveSlots(opts = {}) {
       ${coopQuestion()}${legacyAsk()}
     </section>`;
     rootEl.insertBefore(stage, file);
+    syncNestedModal();
     const q = (s) => stage.querySelector(s);
     let el = null;
     if (over) {
@@ -378,6 +415,7 @@ export function openSaveSlots(opts = {}) {
       <footer class="ssl-foot"><span class="ssl-fgrow"></span><button type="button" class="ssl-fb" data-grp="foot" data-do="lijst-terug">${svg(IC.back)}<span>Terug</span></button></footer>
     </section>`;
     rootEl.insertBefore(stage, file);
+    syncNestedModal();
     const q = (x) => stage.querySelector(x);
     let el = null;
     if (lijstVraag) el = q('.ssl-over [data-input]');
@@ -828,7 +866,6 @@ export function openSaveSlots(opts = {}) {
     }
     // the menu key / M open the '…' of the chosen card
     if ((k === 'ContextMenu' || k === 'm' || k === 'M') && !over && !lijstVan) { e.preventDefault(); e.stopPropagation(); doAction('more', 0, sel); return; }
-    if (k === 'Tab') { e.stopPropagation(); return; }
     // Enter / Space click the focused button natively; keep the keys from the menus below
     e.stopPropagation();
   };

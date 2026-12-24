@@ -117,6 +117,7 @@ import { isTechInfoOpen } from './gpudiag.js';
 import { woordenVan, past } from './zoektekst.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { devWarn } from './devwarn.js';
+import { openModal, hasModalAbove } from './modaldialog.js';
 // Running inside the desktop app (desktop/preload.js): window mode + quit.
 const DESKTOP = typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? window.gdeDesktop : null;
 
@@ -1519,6 +1520,7 @@ function consume(e) {
 
 function onKey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (root && hasModalAbove(root) && !visibleQuestion()) return;
   // the play-ahead question (todo.js) has its own keys
   if (isPlayAheadOpen() || isSaveSlotsOpen() || isHelpOfferOpen() || isRecapOpen() || isBevestigOpen() || isOnlineStartOpen() || keuzekaartBlokkeertMenu(isLaunchChoiceOpen(), !!prestart) || isToestemmingOpen() || isPadTestOpen() || isTechInfoOpen()) return;
   const k = e.key;
@@ -1656,14 +1658,32 @@ function visibleQuestion() {
   return root.querySelector('[data-quit-confirm]:not([hidden])') || root.querySelector('[data-exit-confirm]:not([hidden])') || root.querySelector('[data-find]:not([hidden])');
 }
 
+let pauseModal = null;
+let questionModal = null;
+
 function syncQuestionLayers() {
   if (!root) return;
-  const on = !!visibleQuestion();
+  const q = visibleQuestion();
+  const on = !!q;
   const fold = root.querySelector('.pm-fold');
   // Alleen het menu achter de vraag wordt inert; de vraag zelf staat in de fold en
   // moet juist focusbaar en klikbaar blijven (#915).
   if (fold) for (const el of fold.querySelectorAll('.pm-rail, .pm-sheet')) el.inert = on;
   root.classList.toggle('pm-question', on);
+  if (questionModal && questionModal.element !== q) {
+    const prev = questionModal;
+    questionModal = null;
+    prev.close({ restoreFocus: !on });
+  }
+  if (q && !questionModal) {
+    const isAlert = q.getAttribute && q.getAttribute('role') === 'alertdialog';
+    questionModal = openModal(q, {
+      role: isAlert ? 'alertdialog' : 'dialog',
+      dismissible: true,
+      onDismiss: () => goBack(),
+      initialFocus: false,
+    });
+  }
 }
 
 function showQuestion(box, on) {
@@ -3445,6 +3465,13 @@ function setOpen(value, name = HOME, how = 'direct') {
   if (input) input.reset();
   if (infoTimer) { clearInterval(infoTimer); infoTimer = null; }
   if (open) {
+    pauseModal = openModal(root, {
+      role: 'dialog',
+      dismissible: false,
+      shouldTrapTab: (e) => !(tab === 'map' && e.__gde === 'pad'),
+      initialFocus: false,
+      fallbackFocus: () => document.getElementById('game3d'),
+    });
     tab = null;
     setPauseMenuTabState(null);
     refreshInfo();
@@ -3461,7 +3488,8 @@ function setOpen(value, name = HOME, how = 'direct') {
     ruimBoerderijPlaatjes();
     disposeVerhaalViewer();
     disposeSpullenViewer();
-    if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
+    if (questionModal) { const qm = questionModal; questionModal = null; qm.close({ restoreFocus: false }); }
+    if (pauseModal) { const pm = pauseModal; pauseModal = null; pm.close(); }
     const p = prestart;
     prestart = null;
     root.classList.remove('prestart');

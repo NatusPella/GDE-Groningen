@@ -37,6 +37,9 @@ import { woningenSectie, woningActie, kaartRijen } from './bezitwoningen.js';
 import { getMarkt, setMarkt } from './woningmarkt.js';
 import { syncWoonThuis } from './woonthuis.js';
 import { districtAt } from './districtat.js';
+import { openModal } from './modaldialog.js';
+
+let koopConfirmModal = null;
 
 const ha = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 export const SORT_NAME = { ripe: 'Rijp eerst', name: 'Naam', ha: 'Grootte', income: 'Opbrengst', region: 'Streek' };
@@ -253,7 +256,26 @@ export function renderBezitPanels(els, world) {
   if (els.overzicht) els.overzicht.innerHTML = kader + summaryHtml({ bezit, farm, money, day, news: L.newsView(world), chains: L.chainViews(), board: L.priceBoard(ui.product), products: L.marketProducts(), view });
   if (els.bedrijven) { els.bedrijven.innerHTML = kader + bedrijvenView(world, view); }
   const aanbod = nearbyOffers(world);
-  if (els.tekoop) { els.tekoop.innerHTML = kader + tekoopView(world, view); }
+  if (els.tekoop) {
+    els.tekoop.innerHTML = kader + tekoopView(world, view);
+    const scherm = els.tekoop.querySelector('.bz-scherm');
+    if (koopConfirmModal && koopConfirmModal.element !== scherm) {
+      const prev = koopConfirmModal;
+      koopConfirmModal = null;
+      prev.close({ restoreFocus: !scherm });
+    }
+    if (scherm && !koopConfirmModal) {
+      koopConfirmModal = openModal(scherm, {
+        role: 'dialog',
+        dismissible: true,
+        onDismiss: () => {
+          koopActie(curWorld, { kp: 'terug' });
+          if (curEls && curEls.rerender) curEls.rerender();
+        },
+        initialFocus: 'button',
+      });
+    }
+  }
   if (els.woningen) { els.woningen.innerHTML = kader + woningenView(world); }
   if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); els.snack.insertAdjacentHTML('afterbegin', kader); }
   if (els.club) { renderClubPanel(els.club, world); els.club.insertAdjacentHTML('afterbegin', kader); els.club._bzRerender = () => els.rerender && els.rerender(); }

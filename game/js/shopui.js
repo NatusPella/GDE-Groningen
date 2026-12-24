@@ -19,8 +19,10 @@ import {
   flatItems, keepItem, shortPerk, toonStatus, bevestigRegel, escActie, bevestigGeldig, thumbSpec,
 } from './shoplist.js';
 import { createUndo, undoValid, undoLabel, runUndo, settleUndo, UNDO_MS } from './purchaseundo.js';
+import { openModal, hasModalAbove } from './modaldialog.js';
 
 let root = null;
+let shopModal = null;
 let world = null;
 let shop = null;
 let open = false;
@@ -138,6 +140,12 @@ export function openShopMenu(w, s) {
   root.classList.add('visible');
   root.classList.toggle('sm-kleding', s.type === 'kleding');
   document.body.classList.add('shop-open');
+  shopModal = openModal(root, {
+    role: 'dialog',
+    dismissible: false,
+    initialFocus: false,
+    fallbackFocus: () => document.getElementById('game3d'),
+  });
   render();
   const first = root.querySelector('.sm-item.story-ok') || root.querySelector('.sm-item:not([aria-disabled="true"])') || root.querySelector('.sm-item') || root.querySelector('.sm-close');
   if (first) first.focus({ preventScroll: true });
@@ -159,7 +167,7 @@ export function closeShopMenu({ save = true } = {}) {
   if (world && world.input) world.input.reset();
   if (save && bought && world) saveGame(world);
   toonUitgesteld(world); // UX 01-12: de eerste-keer-melding van deze winkel, nu de HUD weer zichtbaar is
-  if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
+  if (shopModal) { const m = shopModal; shopModal = null; m.close(); }
 }
 
 function currentItems() {
@@ -725,21 +733,12 @@ function move(dir) {
 
 function onKey(e) {
   if (!open) return;
+  if (root && hasModalAbove(root)) return;
   if (e.metaKey || e.ctrlKey) return;
+  if (e.key === 'Tab') return;
   e.stopImmediatePropagation();
   const k = e.key;
   const lower = k.length === 1 ? k.toLowerCase() : k;
-  if (k === 'Tab') {
-    const list = [...root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
-      .filter((el) => el.getClientRects().length && !el.closest('[hidden]'));
-    if (list.length) {
-      e.preventDefault();
-      const i = list.indexOf(document.activeElement);
-      const next = i < 0 ? (e.shiftKey ? list[list.length - 1] : list[0]) : list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length];
-      next.focus({ preventScroll: true });
-    }
-    return;
-  }
   e.preventDefault();
   const fil = document.activeElement;
   if (fil && fil.classList.contains('sm-fil') && filterToets(fil, lower)) return;

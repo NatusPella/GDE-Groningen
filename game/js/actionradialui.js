@@ -7,6 +7,7 @@ import { wheelHtml, wheelCenterHtml } from './radiowielview.js';
 import { MOUSE_DEAD, wheelPointerStep } from './radiowiel.js';
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { openModal } from './modaldialog.js';
 
 
 const CSS = `
@@ -69,7 +70,7 @@ html.reduce-motion #radio-wiel .rw-speelt rect { animation: none; }
 #radio-wiel .rw-voet { padding: var(--ds-s-2) var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-size: var(--ds-t-hulp); display: flex; flex-wrap: wrap; gap: var(--ds-s-3); justify-content: center; align-items: center; }
 `;
 
-let el = null, styled = false;
+let el = null, styled = false, padModal = null, wheelModal = null;
 
 function ensureStyle() {
   if (styled) return;
@@ -116,7 +117,7 @@ function drawWheel(m) {
   ensureStyle();
   if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
   if (!wheelEl) {
-    wheelEl = document.createElement('div'); wheelEl.id = 'radio-wiel'; wheelEl.setAttribute('role', 'dialog'); wheelEl.setAttribute('aria-label', 'Radiowiel');
+    wheelEl = document.createElement('div'); wheelEl.id = 'radio-wiel'; wheelEl.setAttribute('role', 'dialog'); wheelEl.setAttribute('aria-modal', 'true'); wheelEl.setAttribute('aria-label', 'Radiowiel');
     wheelEl.dataset.padCtx = 'menu';
     document.body.appendChild(wheelEl);
     wheelEl.addEventListener('pointerdown', () => { pressedHere = true; });
@@ -126,6 +127,14 @@ function drawWheel(m) {
       const b = e.target.closest && e.target.closest('[data-pw]');
       if (b) radialPick(Number(b.getAttribute('data-pw')));
       else if (!(e.target.closest && e.target.closest('.rw-wrap, .rw-voet'))) closeRadial(); // een tik naast het wiel sluit het
+    });
+  }
+  if (!wheelModal) {
+    wheelModal = openModal(wheelEl, {
+      role: 'dialog',
+      dismissible: true,
+      onDismiss: closeRadial,
+      initialFocus: false,
     });
   }
   const open = wheelEl.style.display !== 'none' && wheelEl.classList.contains('rw-open');
@@ -155,6 +164,7 @@ function drawWheel(m) {
 }
 function hideWheel() {
   if (wheelTimer) { clearInterval(wheelTimer); wheelTimer = 0; }
+  if (wheelModal) { const m = wheelModal; wheelModal = null; m.close(); }
   if (!wheelEl || wheelEl.style.display === 'none' || closeTimer) return;
   // F3q: het wiel vervaagt kort weg (de --ds-m-lang van het design system; bij Beweging beperken meteen)
   wheelEl.classList.remove('rw-open');
@@ -182,12 +192,21 @@ function onMouseMove(e) {
 
 function draw(m) {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
-  if (m.open && m.layout === 'wiel') { if (el) el.style.display = 'none'; drawWheel(m); return; }
+  if (m.open && m.layout === 'wiel') {
+    if (padModal) { const pm = padModal; padModal = null; pm.close({ restoreFocus: false }); }
+    if (el) el.style.display = 'none';
+    drawWheel(m);
+    return;
+  }
   hideWheel();
-  if (!m.open) { if (el) el.style.display = 'none'; return; }
+  if (!m.open) {
+    if (padModal) { const pm = padModal; padModal = null; pm.close(); }
+    if (el) el.style.display = 'none';
+    return;
+  }
   ensureStyle();
   if (!el) {
-    el = document.createElement('div'); el.id = 'pad-wiel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Acties-wiel');
+    el = document.createElement('div'); el.id = 'pad-wiel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Acties-wiel');
     // de voetknoppen lezen de menu-indeling: A is Enter, B is Esc, LB en RB zijn Q en E
     el.dataset.padCtx = 'menu';
     document.body.appendChild(el);
@@ -195,6 +214,14 @@ function draw(m) {
   }
   el.style.display = '';
   el.innerHTML = radialHtml(m);
+  if (!padModal) {
+    padModal = openModal(el, {
+      role: 'dialog',
+      dismissible: true,
+      onDismiss: closeRadial,
+      initialFocus: false,
+    });
+  }
 }
 
 // Het toetsenbord: pijlen kiezen, Enter bevestigt, Escape sluit (het zenderwiel na N vasthouden). Een toets van de controller (__gde 'pad') hoort

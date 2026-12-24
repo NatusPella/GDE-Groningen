@@ -13,6 +13,7 @@ import { setLodBias } from './lodlevels.js';
 import { gpuFrameMs } from './gputimer.js';
 import { escapeHtml } from './htmlescape.js';
 import { LEVEL_SETTINGS, LADDER_ORDER, LEVEL_LABELS, DENSITY_LABELS, DEVICE_PROFILES, deviceProfileFor, profileOf } from './qualityladder.js';
+import { openModal } from './modaldialog.js';
 
 // 13-12: de standen staan in qualityladder.js (met hun budget en de apparaatprofielen); dit is dezelfde tabel onder de oude naam.
 //   laag: schaduwen uit, 150 m, 75% resolutie, rustige straat      middel: schaduwen aan, 350 m, normale drukte
@@ -415,6 +416,7 @@ const CSS = `
 `;
 
 let card = null;
+let adviceModal = null;
 
 function showAdvice(pick) {
   const style = document.createElement('style');
@@ -424,6 +426,7 @@ function showAdvice(pick) {
   card.id = 'gfx-advice';
   card.className = 'gfx-advice';
   card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-labelledby', 'gfx-adv-title');
   card.innerHTML = `<h3 id="gfx-adv-title">${GEAR_SVG}Soepeler spelen?</h3>
     <p>Je computer heeft het zwaar met deze stand. Met ${escapeHtml(presetLabel(pick))} loopt Grunn een stuk vloeiender. Je kunt het altijd terugzetten bij Instellingen › Beeld.</p>
@@ -443,9 +446,19 @@ function showAdvice(pick) {
     }
   });
   document.body.appendChild(card);
+  adviceModal = openModal(card, {
+    role: 'dialog',
+    dismissible: true,
+    onDismiss: () => {
+      writeAdvice('nee');
+      hideAdvice();
+    },
+    initialFocus: 'button.primary',
+  });
 }
 
 export function hideAdvice() {
+  if (adviceModal) { const m = adviceModal; adviceModal = null; m.close(); }
   if (card) { card.remove(); card = null; }
 }
 

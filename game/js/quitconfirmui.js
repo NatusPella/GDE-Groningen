@@ -4,6 +4,7 @@
 // verdwaalde Enter niets sluit. Geen opslag, geen netwerk. Samen spelen: lokaal, het sluit alleen dit venster.
 import { keyLabelHtml } from './keycap.js';
 import { sfxLinks } from './latehooks.js';
+import { openModal } from './modaldialog.js';
 
 export const QUIT_TEXT = {
   eyebrow: 'Afsluiten',
@@ -21,7 +22,6 @@ export function isQuitConfirmOpen() { return !!open; }
 // onYes wordt aangeroepen bij Ja; onNo bij Annuleren, Escape of Backspace. Geeft false als er al een vraag staat of geen DOM is.
 export function askQuitConfirm({ onYes = () => {}, onNo = () => {} } = {}) {
   if (open || typeof document === 'undefined' || !document.body) return false;
-  const prevFocus = document.activeElement;
   const el = document.createElement('div');
   el.id = 'quit-confirm';
   el.className = 'os-overlay';
@@ -33,12 +33,13 @@ export function askQuitConfirm({ onYes = () => {}, onNo = () => {} } = {}) {
   </section>`;
   document.body.appendChild(el);
   sfxLinks.uiFx('ui_popup_open'); // #1651: het venster gaat open
+  let modal = null;
   const klaar = (ja) => {
     if (open !== el) return; // een tweede klik of toets op dezelfde vraag doet niets meer
     window.removeEventListener('keydown', onKey, true);
     open = null;
+    if (modal) { const m = modal; modal = null; m.close({ restoreFocus: !ja }); }
     try { el.remove(); } catch (e) { /* al weg */ }
-    if (!ja) { try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { /* weg */ } }
     (ja ? onYes : onNo)();
   };
   function onKey(e) {
@@ -48,11 +49,6 @@ export function askQuitConfirm({ onYes = () => {}, onNo = () => {} } = {}) {
     if (e.key === 'j' || e.key === 'J') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) klaar(true); return; }
     const knoppen = [...el.querySelectorAll('[data-qc]')];
     const i = knoppen.indexOf(document.activeElement);
-    if (e.key === 'Tab') {
-      e.preventDefault(); e.stopPropagation();
-      if (knoppen.length) knoppen[i < 0 ? (e.shiftKey ? knoppen.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + knoppen.length) % knoppen.length].focus();
-      return;
-    }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault(); e.stopPropagation();
       knoppen[(Math.max(i, 0) + 1) % knoppen.length].focus();
@@ -64,13 +60,18 @@ export function askQuitConfirm({ onYes = () => {}, onNo = () => {} } = {}) {
       e.stopPropagation();
     }
   }
+  modal = openModal(el, {
+    role: 'alertdialog',
+    dismissible: true,
+    onDismiss: () => klaar(false),
+    initialFocus: '[data-qc="nee"]',
+    getFocusables: (host) => [...host.querySelectorAll('[data-qc]')],
+  });
   window.addEventListener('keydown', onKey, true);
   el.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('[data-qc]') : null;
     if (t) klaar(t.dataset.qc === 'ja');
   });
   open = el;
-  const eerste = el.querySelector('[data-qc="nee"]');
-  if (eerste) eerste.focus();
   return true;
 }
