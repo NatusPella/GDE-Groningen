@@ -49,8 +49,9 @@ import { TITLE, SEQUENCE, NAME_CARDS, FILM_VOICES, SFX_KOPPELING, engineLines, t
 
 // Recorded montage dialogue: the story manifest ("<speaker>|<text>"), then the
 // lines manifest (linevoice.js) for the newer lines.
-const VOICE_DIR = openBank('story').dir;
-const voices = openBank('story').entries;
+const storyBank = openBank('story');
+const VOICE_DIR = storyBank.dir;
+const voices = storyBank.entries;
 
 // Opening of a fresh game, cut to the theme's beat (docs/verhaal/nieuw/09-script-akte1.md,
 // "Trailer" and "Opening"): first a game-trailer parody (sun on d'Olle
@@ -1596,6 +1597,7 @@ function buildShots(w, film = false) {
 const WHO = { T: 'Tammo', A: 'Anita', V: NARRATOR };
 
 function voiceOf(who, text) {
+  if (!storyBank.ready) storyBank.load();
   const v = voices[who + '|' + text];
   if (v) return { src: VOICE_DIR + v.src, dur: v.dur };
   if (FILM_VOICES[who + '|' + text]) return FILM_VOICES[who + '|' + text];

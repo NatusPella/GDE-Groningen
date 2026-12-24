@@ -337,8 +337,9 @@ const BUMP_RAM = [
 
 // --- voice (optional recordings, keyed "<speaker>|<text>" like the story) ----------
 
-const VOICE_DIR = openBank('story').dir;
-const voices = openBank('story').entries;
+const storyBank = openBank('story');
+const VOICE_DIR = storyBank.dir;
+const voices = storyBank.entries;
 
 // --- subtitles -------------------------------------------------------------------
 
@@ -588,6 +589,7 @@ const LINE_GAP = 0.35;
 const STALE_AFTER = 140; // m past its stop an exchange that never started is dropped
 
 function voiceOf(speaker, text) {
+  if (!storyBank.ready) storyBank.load();
   const v = voices[speaker + '|' + text];
   if (v) return { src: VOICE_DIR + v.src, dur: v.dur };
   return lineVoiceFor(speaker, text);

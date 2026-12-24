@@ -20,11 +20,23 @@ import { voiceSpeaker, withEllipsisAliases } from '../../game/js/voicebank.js';
 const VL = path.join(REPO, 'game', 'audio', 'voicelines');
 const JS = path.join(REPO, 'game', 'js');
 
-// --- manifesten: alle banken, met de alias van de bank
+// --- manifesten: alle banken, met de alias van de bank (leest shards.json als die er is)
 export const BANKS = {};
 for (const d of fs.readdirSync(VL)) {
-  const p = path.join(VL, d, 'manifest.json');
-  if (fs.existsSync(p)) BANKS[d] = withEllipsisAliases(JSON.parse(fs.readFileSync(p, 'utf8')));
+  const dir = path.join(VL, d);
+  const shardsFile = path.join(dir, 'shards.json');
+  if (fs.existsSync(shardsFile)) {
+    const idx = JSON.parse(fs.readFileSync(shardsFile, 'utf8'));
+    const merged = {};
+    for (const s of idx.shards || []) {
+      const sp = path.join(dir, s);
+      if (fs.existsSync(sp)) Object.assign(merged, JSON.parse(fs.readFileSync(sp, 'utf8')));
+    }
+    BANKS[d] = merged;
+  } else {
+    const p = path.join(dir, 'manifest.json');
+    if (fs.existsSync(p)) BANKS[d] = withEllipsisAliases(JSON.parse(fs.readFileSync(p, 'utf8')));
+  }
 }
 const ALL_KEYS = new Set(Object.values(BANKS).flatMap((m) => Object.keys(m)));
 
@@ -91,9 +103,20 @@ export function buildRegistry() {
     rows.push({ ...r, status });
   };
 
-  // 1. script.json
-  const script = JSON.parse(fs.readFileSync(path.join(REPO, 'game', 'storydata', 'script.json'), 'utf8'));
-  for (const sc of script.scenes) {
+  // 1. storydata shards (index.json + act-*.json), falling back to script.json
+  const storyDir = path.join(REPO, 'game', 'storydata');
+  const indexFile = path.join(storyDir, 'index.json');
+  let storyScenes = [];
+  if (fs.existsSync(indexFile)) {
+    const idx = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
+    for (const act of idx.acts || []) {
+      const bundle = JSON.parse(fs.readFileSync(path.join(storyDir, `act-${act}.json`), 'utf8'));
+      storyScenes.push(...(bundle.scenes || []));
+    }
+  } else {
+    storyScenes = JSON.parse(fs.readFileSync(path.join(storyDir, 'script.json'), 'utf8')).scenes;
+  }
+  for (const sc of storyScenes) {
     for (const l of sc.lines) {
       const speaker = l.voice || l.speaker;
       const stilWhy = l.channel === 'app-stil' ? 'stil appje: wordt nooit voorgelezen (storytext.appsAt: "Never read aloud")' : l.textOnly ? 'textOnly in het script' : STIL.get(l.text);

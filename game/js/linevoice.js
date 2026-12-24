@@ -21,6 +21,23 @@ export const EXTRA_LINE_BANKS = ['atc', 'radio'];
 const extraBanks = EXTRA_LINE_BANKS.map((d) => [d, openBank(d)]);
 export const extraSrc = (dir, src) => (src.startsWith(dir + '/') ? src.slice(dir.length + 1) : src);
 
+// Lazy shard loaders for the sharded lines manifest (built by scripts/build_voice_shards.mjs).
+export const ensureLineShard = (file) => bank.loadShard(file);
+export const ensureBubbleVoices = () => bank.loadShard('bubbles.json');
+export const ensureStoryFallbackVoices = () => bank.loadShard('story-fallback.json');
+export const ensureActivityVoices = () => bank.loadShard('activities.json');
+export const ensureCareerBarkVoices = () => bank.loadShard('career-barks.json');
+export const ensureExtraLineBanks = () => Promise.all(extraBanks.map(([, b]) => b.load()));
+
+export function ensureActVoiceShard(act) {
+  const n = Number(act);
+  if (!Number.isInteger(n) || n < 1) return Promise.resolve(false);
+  return Promise.all([
+    bank.loadShard(`story-act-${n}.json`),
+    bank.loadShard('story-fallback.json'),
+  ]).then((res) => res[0]);
+}
+
 export function lineVoiceFor(speaker, text) {
   const who = speaker || NARRATOR;
   const hit = bank.lookup(who, text);
@@ -29,6 +46,9 @@ export function lineVoiceFor(speaker, text) {
     const e = b.entry(who, text);
     if (e) return { src: b.dir + extraSrc(d, e.src), dur: e.dur };
   }
+  // Lazily load activity and extra banks when a non-story line is requested.
+  if (!bank.hasShard('activities.json')) ensureActivityVoices();
+  for (const [, b] of extraBanks) if (!b.ready) b.load();
   return null;
 }
 
@@ -42,11 +62,13 @@ export const lineVoicesRetry = () => bank.retry();
 // Same entry with src relative to audio/voicelines/story/, for the story
 // cutscenes that resolve recordings against that folder.
 export function storyLineVoice(speaker, text) {
+  if (!bank.hasShard('story-fallback.json')) ensureStoryFallbackVoices();
   const v = voices[speaker + '|' + text];
   return v ? { src: '../lines/' + v.src, dur: v.dur } : null;
 }
 
 function bubbleEntry(text, female) {
+  if (!bank.hasShard('bubbles.json')) ensureBubbleVoices();
   const a = voices[(female ? '~f|' : '~m|') + text], b = voices[(female ? '~m|' : '~f|') + text];
   return a || b || null;
 }

@@ -267,6 +267,23 @@ async function main() {
   const spelersbouw = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '');
   if (spelersbouw) for (const f of DEV_ONLY) skipJs.add(path.join(SRC, ...f.split('/')));
   fs.cpSync(SRC, OUT, { recursive: true, filter: (p) => path.basename(p) !== 'tts.json' && !skipJs.has(p) });
+  // Verify sharded story bundles and voice manifest shards are present in the staged build (tts.json stays excluded).
+  {
+    const storyIdxPath = path.join(OUT, 'storydata', 'index.json');
+    if (!fs.existsSync(storyIdxPath)) throw new Error('missing storydata/index.json in stage: run node scripts/build_story_data.mjs');
+    const storyIdx = JSON.parse(fs.readFileSync(storyIdxPath, 'utf8'));
+    for (const act of storyIdx.acts || []) {
+      const f = path.join(OUT, 'storydata', `act-${act}.json`);
+      if (!fs.existsSync(f)) throw new Error(`missing storydata/act-${act}.json in stage: run node scripts/build_story_data.mjs`);
+    }
+    const voiceIdxPath = path.join(OUT, 'audio', 'voicelines', 'lines', 'shards.json');
+    if (!fs.existsSync(voiceIdxPath)) throw new Error('missing audio/voicelines/lines/shards.json in stage: run node scripts/build_voice_shards.mjs');
+    const voiceIdx = JSON.parse(fs.readFileSync(voiceIdxPath, 'utf8'));
+    for (const shard of voiceIdx.shards || []) {
+      const f = path.join(OUT, 'audio', 'voicelines', 'lines', shard);
+      if (!fs.existsSync(f)) throw new Error(`missing audio/voicelines/lines/${shard} in stage: run node scripts/build_voice_shards.mjs`);
+    }
+  }
   // de Rust-rekenkernen (ADR 0076): bouw de .wasm als cargo er is (GDE_WASM=0 slaat over, GDE_WASM=1 eist hem) en zet hem naast het spel;
   // zonder .wasm draait het spel op de JS-terugval (game/js/wasm/loader.js), dus een stage zonder cargo is geen fout
   stageWasm(OUT);

@@ -214,7 +214,12 @@ function barkNaKlusMelden(w, vak) {
   w.addMessage(`${anita ? 'Tessa' : 'Tammo'}: ${tekst}`, 3.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-bark' });
   // de eerste zes zinnen per set hebben een opname in de lines-manifest ("Tammo|<zin>", "Anita|<zin>"); zonder opname blijft het de ondertitel
   if (isGesproken(vak, niveau, tekst)) {
-    Promise.all([import('./linevoice.js'), import('./audio.js')]).then(([lv, au]) => spreekBark({ anita, vak, niveau, tekst, lookup: lv.lineVoiceFor, speel: au.playLineVoice })).catch(() => {});
+    Promise.all([import('./linevoice.js'), import('./audio.js')])
+      .then(async ([lv, au]) => {
+        if (lv.ensureCareerBarkVoices) await lv.ensureCareerBarkVoices();
+        spreekBark({ anita, vak, niveau, tekst, lookup: lv.lineVoiceFor, speel: au.playLineVoice });
+      })
+      .catch(() => {});
   }
 }
 

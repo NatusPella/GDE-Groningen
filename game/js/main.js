@@ -104,7 +104,8 @@ import { updateAanhangers } from './aanhangerlive.js'; // #1628 (B15): een aanha
 import { initMissions, updateMissions, cancelActiveMission, setMissionHooks } from './missions.js';
 import { frameEscalatieTekst, FRAME_ESCALATE_AFTER } from './framesafetekst.js';
 import { SOFTLOCK_TEXT } from './softlock.js';
-import { initStory, updateStory, updateSoftlock, currentStep, storyBridgeView, storyGateProgress } from './story.js';
+import { initStory, updateStory, updateSoftlock, currentStep, storyBridgeView, storyGateProgress, ensureStoryReadyForCurrentStep } from './story.js';
+import { ensureBubbleVoices } from './linevoice.js';
 import { updateStoryBridge } from './storybridgerun.js';
 import { updateCareerDebuts } from './careerdebutrun.js';
 import { updateRankMoments } from './rankmomentsrun.js';
@@ -1352,6 +1353,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   // save het laadscherm boven een wachtende plaatsing: update3D draaide nog niet,
   // dus streamPending() kon niet dalen en de balk stond stil tot de 12 s-noodgreep.
   document.body.classList.add('game-started');
+  ensureStoryReadyForCurrentStep();
+  ensureBubbleVoices();
   markLoad('gameStart');
   // De montage ruimt de vooraf gepinde tegels zelf op; loopt hij niet (of is hij
   // al klaar), dan mogen ze hier alsnog vrij.

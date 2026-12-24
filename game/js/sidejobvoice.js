@@ -9,6 +9,7 @@ import { openBank } from './voicebank.js';
 const bank = openBank('jobs');
 
 export function jobVoiceFor(speaker, text) {
+  if (!bank.ready) bank.load();
   return bank.lookup(speaker, text);
 }
 

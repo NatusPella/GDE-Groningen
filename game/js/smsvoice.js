@@ -83,6 +83,7 @@ const hintBank = openBank('hints');
 export const cardSpoken = (text) => String(text || '').trim().replace(/\s*\([^()]*\d[^()]*\)$/, '').trim();
 
 export function hintVoiceFor(speaker, text) {
+  if (!hintBank.ready) hintBank.load();
   return hintBank.lookup(speaker, text);
 }
 
@@ -92,6 +93,7 @@ export function smsVoiceFor(n, lineVoice = null) {
   const speaker = smsSpeaker(n.from || (/^KIEKDOAR/i.test(n.text || '') ? 'Kiekdoar' : n.from));
   const text = n.say || smsSpoken(n.text);
   if (!text) return null;
+  if (!smsBank.ready) smsBank.load();
   const v = smsBank.lookup(speaker, text);
   if (v) return { speaker, text, src: v.src, dur: v.dur };
   const l = lineVoice && lineVoice(speaker, text);

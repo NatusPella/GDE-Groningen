@@ -95,7 +95,7 @@ import { THIRD_PARTY_CARDS } from './credits.js';
 import { REMEMBRANCE } from './beppe_texts.js';
 import { SERIES, GAME_TITLE, STORY_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
-import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes } from './storytext.js';
+import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes, ensureStoryAct, ensureStoryForStep, hasUnloadedRadioContacts } from './storytext.js';
 import { openingRaaktWereld, openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate, openingGroepOverslaan } from './openingstart.js';
 import { updateStoryTalk, stopTalk, playTalk, talkActive } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
@@ -188,11 +188,27 @@ function phone(from, text, duration = 6, say = undefined, silent = false) {
   if (world && world.phoneNotifications) world.phoneNotifications.push(withValidity({ from, text, duration, say, story: true, ...(silent ? { silent: true } : {}) }, STORY_VALID));
 }
 
+// Map story PARTS keys to numeric act bundles (storydata/act-1.json .. act-6.json).
+const PART_ACT = { kop: 1, romp: 2, staart: 3, zuid: 4, ontzet: 5, nazomer: 6 };
+
+function ensureStepActLoaded(step) {
+  if (!step) return ensureStoryAct(1);
+  if (step.end) return ensureStoryAct(PART_ACT[step.end] || 5);
+  const fallbackAct = PART_ACT[step.part] || 1;
+  return ensureStoryForStep(step.id, { fallbackAct });
+}
+
+// Trigger loading of the story index, active act bundle, and voice shards for the current step.
+export function ensureStoryReadyForCurrentStep() {
+  return ensureStepActLoaded(rt.cur || currentStep());
+}
+
 // The new arc (storyarc_nieuw.js, storytext.js): the Nachtstreek fragments and the silent app texts of the
 // script that hang on a step, at its start or after it. App texts show as a phone card and are never read
 // aloud. Sent once per save (a flag), so loading mid-step does not repeat them.
 function sendScript(step, at) {
   if (!storyDataReady()) return;
+  if (hasUnloadedRadioContacts(step.id, at)) { ensureStepActLoaded(step); return; }
   const key = `script:${step.id}:${at}`;
   if (state.flags.has(key)) return;
   state.flags.add(key);
@@ -479,6 +495,7 @@ const GOALS = {
 
 function enter(step) {
   rt.cur = step;
+  ensureStepActLoaded(step);
   rt.enteredAt = world.time;
   document.body.classList.toggle('opening-wacht', !!step && step.id === 'M00'); // de HUD blijft weg tot de openingsfilm begint (hieronder in GOALS.opening)
   rt.reminded = false;
@@ -2140,6 +2157,7 @@ export function applyStorySave(d) {
   rt.bases = basesFromSave(d.bases, (id) => STEP_BY_ID.get(id), (id) => state.done.has(id));   // a dienst or side-job step goes on where the save left it (storybase.js)
   // no frame with the old save's kisses (player.js runs before updateStory)
   if (world) world.kissUnlocked = kissUnlockedNow();
+  ensureStepActLoaded(currentStep());
 }
 
 // Who Tammo and Tessa have met (name cards, namecard.js): a 'met:<key>' flag each.

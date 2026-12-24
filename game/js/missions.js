@@ -76,7 +76,7 @@ import { startStunt, updateStunt, stopStunt, stuntStatus } from './stuntavond.js
 import { armStuntHud } from './stunthud.js';
 import { registerNoticeHold, MISSIE_HOLD } from './notifyqueue.js';
 import { startHierarchie } from './missiestart.js'; // 23-11: de visuele hiërarchie bij elke missiestart (klok en panelen pas na het instappen)
-import { storyLines, talkLines, storyDataReady, readingTime } from './storytext.js';
+import { storyLines, talkLines, storyDataReady, readingTime, ensureStoryForScene } from './storytext.js';
 import { playTalk, stopTalk } from './storytalk.js';
 import { cueStoryRadio } from './storyradio.js';
 import { dropStoryCards } from './phonefeed.js';
@@ -1670,6 +1670,10 @@ function startMission(world, def) {
   aaaStart(world, def); // aankleding en regelkaart van een missie zonder stappen (lokaal beeld)
   const i = chainState().index;
   const code = missionCode(i);
+  // Ensure the act bundle for this mission's script/talk scenes is loaded (e.g. when playing ahead or joining in multiplayer).
+  const firstSceneId = (def.talk && def.talk.ids && def.talk.ids[0])
+    || (def.stages && def.stages.map((s) => (s.script && s.script.ids && s.script.ids[0]) || (s.talk && s.talk.ids && s.talk.ids[0])).find(Boolean));
+  if (firstSceneId) ensureStoryForScene(firstSceneId);
   const kicker = def.side ? 'Zijmissie' : 'Missie';
   const title = def.label;
   const objective = chainState().vehicle || def.dest || (def.waypoints && def.waypoints[0]) || def.start;
