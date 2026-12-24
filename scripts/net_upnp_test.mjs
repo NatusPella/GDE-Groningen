@@ -66,6 +66,10 @@ await t('apparaatbeschrijving: WAN-service en absolute control-URL', () => {
   assert.deepEqual(d, { serviceType: SERVICE, controlUrl: 'http://192.168.1.1:5000/ctl/IPConn' });
   assert.equal(U.parseDeviceXml('<root/>', 'http://x/'), null);
   assert.equal(U.parseDeviceXml(DEVICE_XML.replace('<URLBase>http://192.168.1.1:5000</URLBase>', ''), 'http://10.0.0.1:80/d.xml').controlUrl, 'http://10.0.0.1:80/ctl/IPConn');
+  // Een controlURL zonder schuine streep en een URLBase met een pad blijven samengesteld zoals voorheen (gewone routers)
+  const rel = `<device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>ctl/IPConn</controlURL></service></serviceList></device>`;
+  assert.equal(U.parseDeviceXml(`<root>${rel}</root>`, 'http://192.168.1.1:5000/desc/root.xml').controlUrl, 'http://192.168.1.1:5000/ctl/IPConn');
+  assert.equal(U.parseDeviceXml(`<root><URLBase>http://192.168.1.1:5000/igd/</URLBase>${rel}</root>`, 'http://192.168.1.1:5000/root.xml').controlUrl, 'http://192.168.1.1:5000/igd/ctl/IPConn');
   // Andere poort op dezelfde router-host blijft toegestaan (multi-port IGD)
   const multiPort = U.parseDeviceXml(
     `<root><device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>http://192.168.1.1:49152/ctl/IPConn</controlURL></service></serviceList></device></root>`,

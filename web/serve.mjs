@@ -49,8 +49,7 @@ function pipeFile(file, opts, res) {
     return;
   }
   stream.on('error', () => {
-    if (!res.headersSent) res.writeHead(500);
-    res.end();
+    if (!res.headersSent) { res.writeHead(500); res.end(); } else res.destroy();   // a short body must not look complete
   });
   stream.pipe(res);
 }

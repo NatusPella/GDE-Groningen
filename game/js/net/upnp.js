@@ -70,24 +70,23 @@ export function parseDeviceXml(xml, location) {
   found.sort((a, b) => a.rank - b.rank);
   return found.length ? { serviceType: found[0].serviceType, controlUrl: found[0].controlUrl } : null;
 }
+// The control URL is put together as it always was (controlURL behind URLBase, or behind the root of LOCATION, as miniupnpc does: routers count on
+// that, not on RFC 3986 relative to the folder of the XML). After that it must still point at the host of LOCATION, over plain http.
 function absolute(ctl, xml, location) {
-  let locUrl;
-  try { locUrl = new URL(location); } catch (e) { return null; }
-  if (locUrl.protocol !== 'http:' || locUrl.username || locUrl.password) return null;
-  const rawBase = tag(xml, 'URLBase');
-  let baseUrl = locUrl;
-  if (rawBase) {
-    try { baseUrl = new URL(rawBase); } catch (e) { return null; }
-    if (baseUrl.protocol !== 'http:' || baseUrl.username || baseUrl.password || baseUrl.hostname !== locUrl.hostname) return null;
-  }
-  let resolved;
-  try { resolved = new URL(ctl, baseUrl); } catch (e) { return null; }
-  if (resolved.protocol !== 'http:' || resolved.username || resolved.password || resolved.hostname !== locUrl.hostname) return null;
-  const source = /^[a-z][a-z0-9+.-]*:/i.test(ctl) ? ctl : (rawBase || location);
-  if (!resolved.port && /^http:\/\/[^/?#@]+:80(?:[/?#]|$)/i.test(source)) {
-    return `${resolved.protocol}//${resolved.hostname}:80${resolved.pathname}${resolved.search}${resolved.hash}`;
-  }
-  return resolved.href;
+  const check = (s) => {
+    let u;
+    try { u = new URL(s); } catch (e) { return null; }
+    return u.protocol === 'http:' && !u.username && !u.password ? u : null;
+  };
+  const loc = check(location);
+  if (!loc || ctl.startsWith('//')) return null;
+  const same = (s) => { const u = check(s); return !!u && u.hostname === loc.hostname; };
+  if (/^[a-z][a-z0-9+.-]*:/i.test(ctl)) return same(ctl) ? ctl : null;
+  const urlBase = (tag(xml, 'URLBase') || '').replace(/\/$/, '');
+  if (urlBase && !same(urlBase)) return null;
+  const root = /^(http:\/\/[^/?#]+)/i.exec(location);
+  const url = (urlBase || (root ? root[1] : loc.origin)) + (ctl.startsWith('/') ? ctl : '/' + ctl);
+  return same(url) ? url : null;
 }
 
 // ---------------------------------------------------------------- SOAP

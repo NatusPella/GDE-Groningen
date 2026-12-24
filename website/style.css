@@ -1243,13 +1243,6 @@ h2 {
   color: var(--inkt);
 }
 
-.share-kopieer:hover,
-.share-kopieer:focus-visible {
-  border-color: var(--inkt);
-  background: var(--papier);
-  color: var(--inkt);
-}
-
 /* ---------- FAQ ---------- */
 
 .faq {

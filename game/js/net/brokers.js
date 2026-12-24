@@ -263,7 +263,7 @@ export class MultiSignaler {
   }
   host(topic, offerBlob, onAnswer) {
     // Only close after onAnswer accepts the answer (returns anything other than false): invalid blobs from a public broker must not tear down the host or erase the retained offer.
-    const MAX_PENDING_ANSWERS = 16;
+    const MAX_PENDING_ANSWERS = 256; // ruim: een vol rijtje rommel mag het echte antwoord niet laten vallen (de gast stuurt het maar een keer); 256 x 64 kB blijft begrensd
     const queue = [];
     let busy = false;
     const drain = () => {
@@ -348,9 +348,12 @@ export class LijstSignaler extends MultiSignaler {
     this.backends = [];
   }
   _startBackends() {
+    // dezelfde afzender-id's als voor het herstel: zo overschrijft (en wist close()) de nieuwe verbinding de vastgehouden aankondiging van de oude
+    const ids = this.backends.map((b) => [b.clientId, b.peerId]);
     this._closeBackends();
     if (this._closed || !this._mode || !this._args) return;
     this.backends = this._make();
+    ids.forEach(([clientId, peerId], i) => { const b = this.backends[i]; if (clientId) b.clientId = clientId; if (peerId) b.peerId = peerId; });
     const [topic, fn] = this._args;
     if (this._mode === 'kondig') {
       this.hosting = true;

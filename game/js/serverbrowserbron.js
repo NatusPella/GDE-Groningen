@@ -61,6 +61,8 @@ export function startLijstBron(env, onStand) {
   };
   const herverbind = () => {
     if (gestopt) return;
+    // Alleen als er niets antwoordt en er geen poging loopt: Vernieuwen mag een werkende verbinding niet afbreken en de brokers niet bestoken.
+    if (sig && ((sig.bereikbaar && sig.bereikbaar()) || (sig.herverbindend && sig.herverbindend()))) { stand(); return; }
     t0 = nu();
     herverbinden = true;
     if (sig && typeof sig.herverbind === 'function') {
@@ -68,12 +70,9 @@ export function startLijstBron(env, onStand) {
       stand();
       return;
     }
-    const isOk = !!(sig && sig.bereikbaar && sig.bereikbaar());
-    if (!isOk) {
-      if (sig) { try { sig.onstatus = null; sig.close(); } catch (e) { devWarn('serverbrowserbron', e); } sig = null; }
-      if (topic) koppel(topic);
-      else start();
-    }
+    if (sig) { try { sig.onstatus = null; sig.close(); } catch (e) { devWarn('serverbrowserbron', e); } sig = null; }
+    if (topic) koppel(topic);
+    else start();
     stand();
   };
   const onOnline = () => { herverbind(); };
