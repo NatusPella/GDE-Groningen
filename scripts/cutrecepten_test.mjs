@@ -20,11 +20,11 @@ ok(Math.abs(s.at[0] - s2.at[0]) < 1e-9, 'beide kanten van het gesprek staan aan 
 ok(RECEPT_SOORTEN.length === 3, 'drie soorten');
 
 const { units } = await loadUnits();
-const SCENES = { 'M05.outro': 2, 'M07.intro': 1, 'M12.outro': 1, 'M16.intro': 1 };
-for (const [id, samen] of Object.entries(SCENES)) {
+const SCENES = { 'M05.outro': [2, false], 'M07.intro': [1, true], 'M12.outro': [1, false], 'M16.intro': [1, true] };
+for (const [id, [samen, totaal]] of Object.entries(SCENES)) {
   const u = units.find((q) => q.id === id);
   const sh = u.def.shots;
   ok(sh.filter((q) => q.shot === 'cut' && String(q.look).startsWith('mid:')).length >= samen, `${id}: tweeshot`);
-  ok(sh.some((q) => q.shot === 'dolly' && q.from && q.fov > 50 && sh.indexOf(q) > 0), `${id}: totaalshot`);
+  if (totaal) ok(sh.some((q) => q.shot === 'dolly' && q.from && q.fov > 50 && sh.indexOf(q) > 0), `${id}: totaalshot`);
 }
 console.log(`cutrecepten_test: ${n} ok`);

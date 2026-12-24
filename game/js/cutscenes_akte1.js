@@ -520,11 +520,10 @@ Object.assign(SPECS, SPECS_AKTE2);
     passer('ober', 'snackbar', [6, -6], [-3, -5.5], 1, 1.2, 'carry'),
   );
   SPECS['M05.outro'] = {
-    // #1659, in beeld beoordeeld: Tessa mee in beeld bij het geheim van Sjoerd en bij Tammo's grap, en het terras als totaalshot
+    // #1659, in beeld beoordeeld: Tessa mee in beeld bij het geheim van Sjoerd en bij Tammo's grap
     recepten: [
       { soort: 'samen', on: 'Om twaalf uur', met: 'tessa', dt: 4.2 },
       { soort: 'samen', on: 'Ik heb in drie', met: 'tessa' },
-      { soort: 'totaal', on: 'Drie minuten zonder', from: [-4.8, 5.0, 3.4], to: [-4.2, 4.4, 3.2], look: 'mid:tessa,sjoerd@1.1' },
     ],
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',

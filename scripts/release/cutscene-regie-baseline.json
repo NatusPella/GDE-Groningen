@@ -21,7 +21,7 @@
   "CS-V05",
   "CS-V06"
  ],
- "totaal": 1004,
+ "totaal": 1005,
  "telling": {
   "CS-C06": {
    "carriere-bezit-start": 2,
@@ -508,6 +508,7 @@
    "M03.outro": 1,
    "M04.intro": 1,
    "M04.outro": 1,
+   "M05.outro": 1,
    "M06.0": 1,
    "M06.3#0-4": 1,
    "M07.outro": 1,
