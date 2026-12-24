@@ -305,7 +305,7 @@ function prompt(w) {
 function secondary(w) {
   if (game || hoofdspeler(w).inVehicle) return [];
   if (Math.hypot(hoofdspeler(w).x - GATE.x, hoofdspeler(w).y - GATE.y) > 160) return [];
-  return [{ id: 'voetbal-2', x: GATE.x, y: GATE.y, h: 2.2, label: 'Wedstrijd spelen in de Euroborg', sub: 'Loop naar de spelerspoort en druk E', kind: 'place' }];
+  return [{ id: 'voetbal-2', x: GATE.x, y: GATE.y, h: 2.2, label: 'Wedstrijd spelen in de Euroborg', sub: 'Loop naar de spelerspoort en druk {E}', kind: 'place' }];
 }
 function interact(w) {
   if (!nearGate(w)) return false;
@@ -1132,7 +1132,7 @@ export const VOETBAL = {
   ubbo(w) {
     const d = Math.hypot(GATE.x - hoofdspeler(w).x, GATE.y - hoofdspeler(w).y);
     const rec = getChallengeRecord(recSleutel());
-    return { name: 'Voetbal Euroborg', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'vijf tegen vijf, gratis', dist: d, x: GATE.x, y: GATE.y, play: 'voetbal', where: 'de spelerspoort van de Euroborg', hint: 'loop naar de poort en druk E' };
+    return { name: 'Voetbal Euroborg', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'vijf tegen vijf, gratis', dist: d, x: GATE.x, y: GATE.y, play: 'voetbal', where: 'de spelerspoort van de Euroborg', hint: 'loop naar de poort en druk {E}' };
   },
   runs: () => runs,
 };

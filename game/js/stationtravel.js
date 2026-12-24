@@ -572,7 +572,7 @@ export function stationSecondary(w) {
   const out = [];
   for (const s of stations) {
     if (Math.abs(s.x - x) > 22 || Math.abs(s.y - y) > 22) continue;
-    out.push({ id: 'trein2-' + s.short, x: s.x, y: s.y, h: 2.3, label: 'Kaartautomaat', sub: 'Reizen met de trein: loop erheen en druk E', kind: 'place' });
+    out.push({ id: 'trein2-' + s.short, x: s.x, y: s.y, h: 2.3, label: 'Kaartautomaat', sub: 'Reizen met de trein: loop erheen en druk {E}', kind: 'place' });
   }
   return out;
 }

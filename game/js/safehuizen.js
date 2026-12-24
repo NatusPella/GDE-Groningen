@@ -314,7 +314,7 @@ function binnen(w, h, bezoek = null) {
     kamer = k;
     setBuildingHidden(h.pand, true);
     zetBinnen(w, k, k.spots.binnen.x, k.spots.binnen.z);
-    toonUitje(w, 'safehuis', { regel: bezoek ? `Op bezoek bij ${bezoek}` : `Binnen bij ${h.naam}`, hint: bezoek ? '[E] bij de deur om weer naar buiten te gaan' : '[E] bij het bed, de kast of de deur', secs: 5 });
+    toonUitje(w, 'safehuis', { regel: bezoek ? `Op bezoek bij ${bezoek}` : `Binnen bij ${h.naam}`, hint: bezoek ? '{E} bij de deur om weer naar buiten te gaan' : '{E} bij het bed, de kast of de deur', secs: 5 });
   });
 }
 

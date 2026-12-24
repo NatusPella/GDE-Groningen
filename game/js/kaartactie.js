@@ -127,8 +127,8 @@ export function infoRegels({ spot, sub = '', afstand, fmt = (m) => `${Math.round
 
 // Eerste keer bij de kaart: korte uitleg, te sluiten en terug te vinden met de Hulp-knop op de kaart (21-11) en bij Besturing, Hulp (helpoverview.js).
 export const KAART_UITLEG = [
-  'Klik op een plek of een icoon en kies: Zet routepunt, Reis erheen of Info.',
-  'Er is één routepunt tegelijk. Klik er nog eens op, of kies Haal weg, om het te wissen.',
+  'Kies een plek of een icoon en kies: Zet routepunt, Reis erheen of Info.',
+  'Er is één routepunt tegelijk. Kies het nog eens, of kies Haal weg, om het te wissen.',
   'Reis erheen laat je met de trein, de bus, de taxi of de boot reizen: dat kost tijd en geld. Zet routepunt is zelf gaan: een lijn op de kaart en een baken in de wereld.',
   'De legenda achter Lagen legt elk icoon en elke lijn uit; zet lagen daar aan of uit.',
   'Op de minikaart staat het doel dat je volgt als rond icoon tegen de rand, met de afstand erbij: geel is de route van het verhaal, paars is jouw eigen doel. Een klein rond icoon wacht even.',
@@ -139,8 +139,8 @@ export const GAST_UITLEG = 'In Samen spelen reis je alleen zelf: de anderen blij
 // De legenda bovenaan het luik Lagen (#445): wat een klik doet, en dat er één
 // waypoint met een lijn en de afstand is. Een gast leest erbij wat wel kan.
 export const LEGENDA_UITLEG = [
-  'Klik op een icoon of een plek: Zet routepunt, Reis erheen (met kosten en duur) of Info.',
-  'Eén routepunt tegelijk, met een lijn en de afstand; nog een klik erop haalt het weg.',
+  'Kies een icoon of een plek: Zet routepunt, Reis erheen (met kosten en duur) of Info.',
+  'Eén routepunt tegelijk, met een lijn en de afstand; nog eens kiezen haalt het weg.',
 ];
 export const GAST_LEGENDA = 'Als gast reis je alleen zelf; de anderen blijven waar ze zijn.';
 export function legendaRegels({ gast = false } = {}) {

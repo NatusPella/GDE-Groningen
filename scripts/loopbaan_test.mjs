@@ -343,7 +343,7 @@ t('vaardigheden: een niveau geeft een handeling, niet alleen een titel (#437)', 
   assert.equal(L.vaardigheidVan('trein', 2).titel, 'Vaste reiziger', 'niveau 2: korting op het kaartje');
   const knip = L.vaardigheidVan('trein', 3);
   assert.equal(knip.titel, 'Kaartjesknipper', 'niveau 3: kaartjes knippen');
-  assert.match(knip.wat, /perron/); assert.match(knip.wat, /druk E/);
+  assert.match(knip.wat, /perron/); assert.match(knip.wat, /druk \{E\}/);
   assert.equal(L.vaardigheidVan('trein', 6).titel, 'Kaartjesknipper', 'de hoogste blijft daarna gelden');
   assert.equal(L.vaardigheidVan('padel', 6), null, 'een vak zonder eigen handeling geeft null');
   assert.equal(L.vaardigheidVan('onbekend', 3), null, 'een onbekend vak geeft null');
@@ -372,7 +372,7 @@ t('een niveau met een handeling zegt wat je nu kunt (#437)', () => {
 t('de volledige dienst als machinist hoort bij Spoor, met de stand als hij loopt (#437)', () => {
   const leeg = L.dienstTekst(null);
   assert.match(leeg, /Dienst als machinist/);
-  assert.match(leeg, /druk dan G/);
+  assert.match(leeg, /druk dan \{G\}/);
   assert.match(leeg, /telt mee voor Spoor/);
   const stops = [{ name: 'Haren', done: true }, { name: 'Zuidhorn', done: false, next: true }, { name: 'Grijpskerk', done: false }];
   assert.equal(L.dienstTekst({ stops }), 'Dienst als machinist: 1 van 3 halten klaar, volgende Zuidhorn.');
@@ -380,7 +380,7 @@ t('de volledige dienst als machinist hoort bij Spoor, met de stand als hij loopt
   assert.match(L.dienstTekst({ stops: [] }), /stap bij de cabine/, 'een lege dienst valt terug op de uitleg');
   assert.match(L.dienstTekst({ stops: 'kapot' }), /stap bij de cabine/, 'onzin valt terug op de uitleg');
   assert.match(L.startVan('trein').klus, /machinist/);
-  assert.match(L.startVan('trein').klus, /druk E en dan G/);
+  assert.match(L.startVan('trein').klus, /druk \{E\} en dan \{G\}/);
 });
 
 t('elke loopbaan heeft een weg naar de volgende klus (#435)', () => {

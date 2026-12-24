@@ -226,7 +226,7 @@ export function pigeonSpotSecondary(w) {
   const out = [];
   for (const s of spots) {
     if (Math.abs(s.x - x) > 18 || Math.abs(s.y - y) > 18) continue;
-    out.push({ id: 'duif2-' + s.id, x: s.x, y: s.y, h: 2.2, label: 'Duiven', sub: 'Loop erheen en druk E', kind: 'place' });
+    out.push({ id: 'duif2-' + s.id, x: s.x, y: s.y, h: 2.2, label: 'Duiven', sub: 'Loop erheen en druk {E}', kind: 'place' });
   }
   return out;
 }

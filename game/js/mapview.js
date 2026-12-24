@@ -2160,7 +2160,7 @@ function drawDynamicMarkers(ctx, world) {
   const machinist = plainKeyText('Machinist: pak een stilstaande trein ({E}), dan {G}'); // the map text is plain: the bound keys by name
   for (const st of getStationsForRender()) icon('trein', 'station', st.x, st.y, st.name, {}, VILLAGES[st.name] ? `Reizen met de trein · ${VILLAGES[st.name].teaser}. ${machinist}` : `Reizen met de trein. ${machinist}`);
   // de bushaltes rond de speler (ovmissie.js): bij elke halte kan een busdienst beginnen; zelfde filter als de stations
-  for (const h of haltesVoorKaart(hoofdspeler(world))) icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, {}, 'Een busdienst starten: loop erheen en druk E');
+  for (const h of haltesVoorKaart(hoofdspeler(world))) icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, {}, 'Een busdienst starten: loop erheen en druk {E}');
   // #922: de live bussen van vandaag, met hun lijn en dienst als label
   for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, {}, b.sub); // een gast: de bussen van de host
   for (const k of kunstKaartPins()) icon(null, 'monument', k.x, k.y, k.naam, {}, 'Kunstroute'); // de ontdekte kunstwerken (kunst/kunst3d.js): alleen na ontdekking, per speler

@@ -488,7 +488,7 @@ export const paneelTekst = (paneel) => {
   const toetsen = (paneel && paneel.toetsen) || [];
   if (!toetsen.length) return '';
   if (paneel.stap === 'bake') return "Druk mee in Oma's volgorde: 1 ei, 2 zout, 3 meel, 4 vet, 5 mosterd, 6 bloem.";
-  if (paneel.stap === 'vault') return 'Druk E om de koffer te pakken.';
+  if (paneel.stap === 'vault') return 'Druk {E} om de koffer te pakken.';
   const naam = toetsen.map((k) => TOETS_NAAM[k] || k).join(' of ');
   // #686: bij een keuze stemt de gast mee; de gastheer telt de stemmen en de meerderheid wint.
   return paneel.stap === 'timing' ? `Druk mee: ${naam}.` : paneel.stap === 'choice' ? `Stem mee: ${naam}.` : `Jouw antwoord telt mee: ${naam}.`;

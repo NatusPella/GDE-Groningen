@@ -3,6 +3,7 @@
 // museum for the plan scene with the choice of approach, the card on the
 // empty cushion, the alarm vignette and the "hold O to skip" chip.
 import { dualHtml } from './subtitles.js';
+import { braceKeysHtml } from './keycap.js';
 import { maakWidget } from './regelwidget.js';
 import { gezienInvoer } from './heistzicht.js';
 
@@ -133,7 +134,7 @@ export function crackPanel(C) {
     d.classList.toggle('done', i < C.cur);
     d.classList.toggle('cur', i === C.cur);
   });
-  el.querySelector('[data-d]').textContent = C.cur < C.code.length ? (C.cur % 2 ? 'Nu naar links (A)' : 'Naar rechts (D)') : '';
+  el.querySelector('[data-d]').innerHTML = C.cur < C.code.length ? braceKeysHtml(esc(C.cur % 2 ? 'Nu naar links ({A})' : 'Naar rechts ({D})')) : '';
   const hm = el.querySelector('[data-h]');
   if (C.showMark && C.cur < C.code.length) {
     const t = C.code[C.cur];
@@ -167,7 +168,7 @@ export function showPlan(data) {
       <button type="button" class="hx-card" data-pick="sluip"><b>${key('A')}${pad()} Achterdeur</b><span>Sluipen: slotje openpeuteren, langs de bewaker in zaal 1.</span><em>Spannend en stil.</em></button>
       <button type="button" class="hx-card" data-pick="vermomd"><b>${key('S')}${pad()} Schoonmakers</b><span>Vermomd in een overall: pasje rollen, gewoon door de glazen deur.</span><em>De bewakers zien je pas van dichtbij.</em></button>
     </div>
-    <div class="hx-choice-note">Kies met {A} of {S} (of klik) &middot; {ESC} of {B}: terug naar de tekening. Allebei eindigen ze in zaal 3.</div>`;
+    <div class="hx-choice-note">${braceKeysHtml('Kies met {A} of {S} &middot; {ESC} of {B}: terug naar de tekening. Allebei eindigen ze in zaal 3.')}</div>`;
   root.appendChild(el);
   const cv = el.querySelector('canvas');
   plan = { el, cv, g: cv.getContext('2d'), data, focus: 'island', since: performance.now(), raf: 0, sel: null, onPick: null, seen: new Set(['island']) };
@@ -369,7 +370,7 @@ export function roleChip(text) {
     root.appendChild(roleEl);
   }
   const s = roleEl.querySelector('[data-r]');
-  if (s) s.textContent = text;
+  if (s) s.innerHTML = braceKeysHtml(esc(text));
   roleEl.style.opacity = '1';
   roleEl.classList.add('on');
 }

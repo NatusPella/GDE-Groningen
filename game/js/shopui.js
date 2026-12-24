@@ -340,7 +340,7 @@ function renderStory() {
   el.classList.toggle('done', storyDone);
   el.querySelector('i').textContent = storyDone ? '✓' : '!';
   el.querySelector('b').textContent = storyDone ? 'Gelukt! Terug naar het verhaal' : storyBanner.title;
-  el.querySelector('span').textContent = storyDone ? deviceText('Druk Esc en volg de route naar de volgende stap.', 'Tik op Sluiten en volg de route naar de volgende stap.') : [storyBanner.why, storyBanner.lead].filter(Boolean).join(' ');
+  el.querySelector('span').innerHTML = storyDone ? keyTextHtml(esc(deviceText('Druk {ESC} en volg de route naar de volgende stap.', 'Tik op Sluiten en volg de route naar de volgende stap.'))) : esc([storyBanner.why, storyBanner.lead].filter(Boolean).join(' '));
   el.querySelector('small').textContent = storyDone ? '' : storyBanner.voorschot || '';
 }
 

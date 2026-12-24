@@ -167,7 +167,7 @@ function startBaan(w, sc, near, baan, plas, rondes, snelheid) {
       boot.waterPoly = waterPolyAt(w.map, q.x, q.y);
       w.vehicles.push(boot);
       const inBoot = bestuurInstappenIn(w, p.slot, boot); // de gast zit meteen in zijn boot en stuurt met zijn stick (#434)
-      if (!inBoot.gedaan && w.coopMeld) w.coopMeld(p.slot, 'Stap in je boot en druk op E: bij het aftellen gaat iedereen samen weg.');
+      if (!inBoot.gedaan && w.coopMeld) w.coopMeld(p.slot, 'Stap in je boot en druk op {E}: bij het aftellen gaat iedereen samen weg.');
     }
     p.boot = boot; p.klaar = false;
     p.reg = createRegatta(baan.tonnen, { rondes, richttijd });
@@ -367,7 +367,7 @@ export const REGATTA_GAME = {
   secondary(w) {
     if (run || isZeil(hoofdspeler(w).inVehicle)) return [];
     const near = nearestMarina(w);
-    return near ? [{ id: 'regatta-2', x: near.m.x, y: near.m.y, h: 3, label: near.m.plas ? PLAS.naam : NAAM, sub: 'Vaar hier in een zeilboot en druk E', kind: 'place' }] : [];
+    return near ? [{ id: 'regatta-2', x: near.m.x, y: near.m.y, h: 3, label: near.m.plas ? PLAS.naam : NAAM, sub: 'Vaar hier in een zeilboot en druk {E}', kind: 'place' }] : [];
   },
   interact(w) {
     if (run || !isZeil(hoofdspeler(w).inVehicle) || !nearestMarina(w)) return false;

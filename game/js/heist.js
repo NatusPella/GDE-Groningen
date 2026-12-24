@@ -1049,7 +1049,7 @@ export function updatePlanStage(dt, world, st, S, def) {
     if (!S.modusVraag) {
       S.modusVraag = true;
       UI.planChoosing(false);
-      UI.showNote(`${MODI.samen.naam} (A) · ${MODI.tegen.naam} (S)`, 'Samen of tegen elkaar');
+      UI.showNote(`${MODI.samen.naam} ({A}) · ${MODI.tegen.naam} ({S})`, 'Samen of tegen elkaar');
     }
     const inp = world.input;
     if (inp.wasPressed('a') || inp.wasPressed('arrowleft')) S.modus = 'samen';
