@@ -67,6 +67,40 @@ ok(() => {
   const t = fs.readFileSync(p, 'utf8'); fs.rmSync(d, { recursive: true });
   assert.ok(/\[adres\]/.test(t) && !/10\.1\.2\.3|GDE2-/.test(t), t);
 }, 'het logbestand krijgt dezelfde schone regels');
+ok(() => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-log-rij-')); const p = path.join(d, 'l.txt');
+  const l = maakLog({ bestand: p, uit: () => {}, maxRij: 3 });
+  for (let i = 1; i <= 5; i++) l.info(`regel-${i} 10.0.0.${i}`);
+  l.sluit();
+  const regels = fs.readFileSync(p, 'utf8').trim().split('\n'); fs.rmSync(d, { recursive: true });
+  assert.equal(regels.length, 3, 'de wachtrij is begrensd op maxRij');
+  assert.ok(/regel-3/.test(regels[0]) && /regel-5/.test(regels[2]) && !/10\.0\.0\./.test(regels.join('\n')), regels.join(' | '));
+}, 'de logwachtrij blijft begrensd en bewaart de nieuwste schone regels');
+ok(() => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-log-fout-')); const p = path.join(d, 'bestaat-niet', 'l.txt');
+  const l = maakLog({ bestand: p, uit: () => {} }); l.info('test'); l.sluit();
+  fs.rmSync(d, { recursive: true });
+}, 'een onschrijfbaar logpad laat de server niet crashen');
+
+const okAsync = async (f, m) => { n++; try { await f(); } catch (e) { console.log('FAIL ' + m + ': ' + e.message); process.exitCode = 1; } };
+await okAsync(async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-log-async-')); const p = path.join(d, 'l.txt');
+  const l = maakLog({ bestand: p, uit: () => {} });
+  try {
+    l.info('eerste 192.168.1.1'); l.fout('tweede GDE2-1.2.3.4:5-abc');
+    const einde = Date.now() + 2000;
+    let tekst = '';
+    while (Date.now() < einde) {
+      if (fs.existsSync(p)) {
+        tekst = fs.readFileSync(p, 'utf8');
+        if (tekst.includes('eerste') && tekst.includes('tweede')) break;
+      }
+      await new Promise((r) => setTimeout(r, 15));
+    }
+    assert.ok(tekst.includes('eerste [adres]') && tekst.includes('tweede [koppelcode]'), tekst);
+    assert.ok(!/192\.168\.1\.1|GDE2-/.test(tekst), tekst);
+  } finally { l.sluit(); fs.rmSync(d, { recursive: true, force: true }); }
+}, 'de log schrijft asynchroon weg zonder sluit() af te wachten');
 
 // de beheerhulpjes
 ok(() => { assert.equal(plekUitLabel('speler-3'), 3); assert.equal(plekUitLabel('3'), 3); assert.equal(plekUitLabel('0'), 0); assert.equal(plekUitLabel('speler-'), 0); assert.equal(plekUitLabel('1.2.3.4'), 0); assert.equal(plekUitLabel(''), 0); }, 'blokkeren gaat op het anonieme label; adressen en plek 0 bestaan niet');

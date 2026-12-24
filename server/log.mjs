@@ -13,19 +13,55 @@ export function schoon(tekst) {
 
 const RANG = { stil: 0, fout: 1, info: 2, debug: 3 };
 
+const MAX_WACHTRIJ = 1000;
+
 // uit(regel) schrijft naar de console; bestand (optioneel) krijgt dezelfde schone regels. De klok is los gezet voor de test.
-export function maakLog({ niveau = 'info', bestand = '', uit = (r) => console.log(r), klok = () => new Date() } = {}) {
+export function maakLog({ niveau = 'info', bestand = '', uit = (r) => console.log(r), klok = () => new Date(), maxRij = MAX_WACHTRIJ } = {}) {
   const rang = RANG[niveau] ?? RANG.info;
-  let fd = null;
-  if (bestand) { try { fd = fs.openSync(bestand, 'a'); } catch (e) { uit(`Het logbestand kan niet worden geopend: ${schoon(e.message)}`); } }
+  const limiet = Math.max(1, Number(maxRij) || MAX_WACHTRIJ);
+  let pad = bestand || '';
+  const wachtrij = [];
+  let gepland = null;
+  let bezig = false;
+  let gesloten = false;
+  const plan = () => {
+    if (gesloten || gepland || bezig || !pad || !wachtrij.length) return;
+    gepland = setImmediate(spoel);
+    if (gepland.unref) gepland.unref();
+  };
+  const spoel = () => {
+    gepland = null;
+    if (gesloten || bezig || !pad || !wachtrij.length) return;
+    bezig = true;
+    const blok = wachtrij.splice(0, wachtrij.length).join('');
+    fs.promises.appendFile(pad, blok)
+      .catch(() => { /* een volle schijf mag de server niet stoppen */ })
+      .finally(() => {
+        bezig = false;
+        if (!gesloten && wachtrij.length) plan();
+      });
+  };
   const schrijf = (soort, tekst) => {
     if ((RANG[soort] ?? 9) > rang) return;
     const regel = `${klok().toISOString()} ${soort.padEnd(5)} ${schoon(tekst)}`;
     uit(regel);
-    if (fd != null) { try { fs.writeSync(fd, regel + '\n'); } catch (e) { /* een vol schijf mag de server niet stoppen */ } }
+    if (pad && !gesloten) {
+      if (wachtrij.length >= limiet) wachtrij.shift();
+      wachtrij.push(regel + '\n');
+      plan();
+    }
   };
   return {
     fout: (t) => schrijf('fout', t), info: (t) => schrijf('info', t), debug: (t) => schrijf('debug', t),
-    sluit: () => { if (fd != null) { try { fs.closeSync(fd); } catch (e) { /* al dicht */ } fd = null; } },
+    sluit: () => {
+      if (gesloten) return;
+      gesloten = true;
+      if (gepland) { clearImmediate(gepland); gepland = null; }
+      if (pad && wachtrij.length) {
+        const blok = wachtrij.splice(0, wachtrij.length).join('');
+        try { fs.appendFileSync(pad, blok); } catch (e) { /* een volle schijf mag de server niet stoppen */ }
+      }
+      pad = '';
+    },
   };
 }
