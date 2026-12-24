@@ -1,10 +1,8 @@
-# De Android-debug-APK van een bestaande release bouwen op een Linux-runner (Capacitor-project in
+# De Android-APK van een bestaande release bouwen op een Linux-runner (Capacitor-project in
 # android/, zie docs/ANDROID.md). Alleen met de hand te starten (workflow_dispatch).
 #
-# De wereld komt uit het release-asset gde-world.tgz (GDE_PREBUILT_WORLD), net als bij de dmg en de
-# Linux-builds; android/scripts/build.mjs stagt de webversie (web/build.mjs, dat ffmpeg voor Opus
-# gebruikt) en roept gradlew assembleDebug aan. Alleen de debug-keystore van Gradle: geen eigen
-# sleutels, geen geheimen, geen Play Console. Het resultaat gaat met GITHUB_TOKEN naar dezelfde release.
+# Het bouwen draait in android-build.yml met alleen leesrechten (environment: build); pas na afloop
+# uploadt een aparte taak de geverifieerde APK met contents: write onder environment: release.
 name: Android-APK
 
 on:
@@ -15,185 +13,77 @@ on:
         required: true
         type: string
 
-  # Aanroep vanuit release.yml (#1505): bouwt uit de run en zet het resultaat als artifact in plaats van op een release.
-  # `tag` is dan de versietag (vX.Y.Z, voor de bestandsnamen), `ref` de echte ref (ook een proeftag of branch).
-  workflow_call:
-    inputs:
-      tag:
-        required: true
-        type: string
-      ref:
-        required: false
-        default: ''
-        type: string
-      alleen_artifact:
-        required: false
-        default: false
-        type: boolean
-      wereld_artifact:
-        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
-        required: false
-        default: ''
-        type: string
-
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
-  apk:
+  build:
+    if: github.actor == github.repository_owner
+    uses: ./.github/workflows/android-build.yml
+    with:
+      tag: ${{ inputs.tag }}
+      artifact_name: build-android-${{ github.run_id }}
+      # een losse start heeft het artifact alleen nodig tot de publicatietaak klaar is (grote bestanden)
+      bewaar_dagen: 1
+      # de release-sleutel staat in het environment release (docs/ANDROID.md)
+      gebruik_release_env: true
+    secrets: inherit
+    permissions:
+      contents: read
+
+  publiceren:
     # Publicatieregel (constitutie 8, #558): alleen de eigenaar publiceert. Een collaborator met push
     # kan deze workflow starten, maar de taak slaat over en er komt niets op de release. Het
     # environment 'release' hoort daarnaast een verplichte beoordelaar (de eigenaar) te hebben; dat is
     # een eenmalige instelling in GitHub (docs/RELEASEN.md).
-    if: github.actor == github.repository_owner
-    # losse aanroep: environment release (verplichte beoordelaar); vanuit release.yml bouwt hij alleen een artifact en publiceert hij niets
-    environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
+    needs: build
+    if: github.actor == github.repository_owner && github.event_name == 'workflow_dispatch'
+    environment: release
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
     steps:
+      # de scripts komen van de ref waarop de workflow is gestart (main), niet uit de tag: oude tags hebben ze niet,
+      # en in deze taak met schrijfrechten draait geen code uit de tag
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || inputs.tag }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: |
-            desktop/package-lock.json
-            android/package-lock.json
 
-      # Capacitor 8 vraagt JDK 21 (docs/ANDROID.md)
-      - uses: actions/setup-java@v4
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: '21'
+          name: build-android-${{ github.run_id }}
+          path: dist
 
-      - name: Android-SDK (platform 36, build-tools 36.0.0)
-        run: |
-          test -n "$ANDROID_HOME"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
-          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
-
-      - uses: actions/cache@v4
+      - name: Herkomstbewijs (build provenance)
+        # openbaar logboek buiten de repo: pas aan na akkoord van de eigenaar (constitutie 8)
+        if: ${{ vars.GDE_ATTEST == 'true' }}
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
-          path: ~/.gradle/caches
-          key: gradle-${{ hashFiles('android/android/**/*.gradle', 'android/android/gradle/wrapper/gradle-wrapper.properties', 'android/package-lock.json') }}
-
-      - uses: actions/cache@v4
-        with:
-          path: web/.cache/opus
-          key: opus-${{ inputs.tag }}
-          restore-keys: opus-
-
-      - name: De gestagede wereld van de release
-        if: ${{ inputs.wereld_artifact == '' }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/gde-world"
-          gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
-            || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
-          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
-          test -f "$RUNNER_TEMP/gde-world/world/index.json"
-
-      - name: De gestagede wereld van de run
-        if: ${{ inputs.wereld_artifact != '' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.wereld_artifact }}
-          path: ${{ runner.temp }}/gde-world
-
-      - name: Wereld uitpakken (uit de run)
-        if: ${{ inputs.wereld_artifact != '' }}
-        run: |
-          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
-          test -f "$RUNNER_TEMP/gde-world/world/index.json"
-
-      # --ignore-scripts: de Electron-binary is hier niet nodig (zoals in test.yml)
-      - name: npm ci (desktop en android)
-        run: |
-          npm ci --prefix desktop --ignore-scripts
-          npm ci --prefix android
-
-      - name: ffmpeg met Opus
-        run: ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libopus || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
-
-      # Vaste Android release-sleutel (#1610): als ANDROID_KEYSTORE_BASE64 als secret bestaat, tekent de build een
-      # release-APK zodat updates over de vorige versie heen installeren; anders valt hij terug op debug.
-      - name: Release-keystore voorbereiden
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gde-release.jks"
-            echo "GDE_ANDROID_KEYSTORE=$RUNNER_TEMP/gde-release.jks" >> "$GITHUB_ENV"
-            echo "GDE_ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "GDE_ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "GDE_ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
-            echo "VARIANT=release" >> "$GITHUB_ENV"
-            echo "NAAM=android" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Geen release-sleutel in de secrets: er komt een debug-APK, die niet over een getekende versie heen installeert."
-            echo "VARIANT=debug" >> "$GITHUB_ENV"
-            echo "NAAM=android-debug" >> "$GITHUB_ENV"
-          fi
-
-      # git op Windows bewaart de uitvoerbit van gradlew niet altijd
-      - name: Stage en APK
-        working-directory: android
-        env:
-          GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
-        run: |
-          chmod +x android/gradlew
-          if [ "$VARIANT" = release ]; then npm run build -- --release --rebuild; else npm run build -- --rebuild; fi
-
-      - name: Controleren
-        run: |
-          APK=android/out/gde-groningen-$VARIANT.apk
-          ls -l "$APK"
-          unzip -tq "$APK"
-          unzip -l "$APK" | grep -E ' AndroidManifest\.xml$'
-          unzip -l "$APK" | grep -E ' classes\.dex$'
-          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/36.0.0/aapt2)"
-          "$AAPT2" dump badging "$APK" | grep -E "^package: |sdkVersion|launchable-activity"
-          if [ "$VARIANT" = release ]; then
-            # een release mag nooit debugbaar zijn, en moet met de vaste sleutel getekend zijn
-            if "$AAPT2" dump badging "$APK" | grep -q application-debuggable; then echo "Release-APK is debuggable"; exit 1; fi
-            "$(ls -d "$ANDROID_HOME"/build-tools/36.0.0/apksigner)" verify --print-certs "$APK"
-          fi
+          subject-path: dist/GDE-Groningen-*
 
       - name: Naar de release
-        if: ${{ !inputs.alleen_artifact }}
         run: |
-          VERSION="${TAG#v}"
-          cp android/out/gde-groningen-$VARIANT.apk "GDE-Groningen-$VERSION-$NAAM.apk"
-          gh release upload "$TAG" "GDE-Groningen-$VERSION-$NAAM.apk" --clobber
+          set -euo pipefail
+          shopt -s nullglob
+          APKS=(dist/GDE-Groningen-*.apk)
+          test "${#APKS[@]}" -gt 0 || { echo "Geen APK gevonden in artifact"; exit 1; }
+          gh release upload "$TAG" "${APKS[@]}" --clobber
 
-      # als artifact: de naam volgt de versie in desktop/package.json (zoals release.sh), niet de tag
-      - name: APK hernoemen (artifact)
-        if: ${{ inputs.alleen_artifact }}
-        run: |
-          VERSION="$(node -p "require('./desktop/package.json').version")"
-          mkdir -p uit
-          cp android/out/gde-groningen-$VARIANT.apk "uit/GDE-Groningen-$VERSION-$NAAM.apk"
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ inputs.alleen_artifact }}
-        with:
-          name: build-android
-          path: |
-            uit/*.apk
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
+      # per exacte bestandsnaam bijwerken; de vier losse workflows kunnen tegelijk klaar zijn, daarom leest het script terug (#576)
+      - name: SHA256SUMS bijwerken
+        run: node scripts/release/update_sha256sums.mjs --release="$TAG" dist/GDE-Groningen-*

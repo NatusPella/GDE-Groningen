@@ -59,7 +59,7 @@ function keyCap(k) {
 
 // A keyboard key as an icon of the Kenney Input Prompts set (game/fonts/input, CC0): the glyph draws its own key
 // (arrow, Enter, Esc, space bar, letter), so the plate around it steps back (.is-kbg in a11y.css). A key without a glyph keeps its word.
-const KEY_LABEL = { ' ': 'Spatie', shift: 'Shift', control: 'Ctrl', tab: 'Tab', backspace: 'Backspace', escape: 'Esc', enter: 'Enter', arrowup: 'Pijl omhoog', arrowdown: 'Pijl omlaag', arrowleft: 'Pijl links', arrowright: 'Pijl rechts' };
+const KEY_LABEL = { ' ': 'Spatie', shift: 'Shift', control: 'Ctrl', tab: 'Tab', backspace: 'Backspace', escape: 'Esc', enter: 'Enter', arrowup: 'Pijl omhoog', arrowdown: 'Pijl omlaag', arrowleft: 'Pijl links', arrowright: 'Pijl rechts', '[': 'Haakje open', ']': 'Haakje sluiten' };
 function keyGlyphInner(phys) {
   const k = String(phys);
   const g = keyGlyph(k === ' ' ? 'space' : k === 'control' ? 'ctrl' : k);
@@ -67,7 +67,7 @@ function keyGlyphInner(phys) {
   return '<span class="pad-g pad-kn pad-key" data-set="keys"' + inkAttr('keys', g.char) + ' role="img" aria-label="' + esc(KEY_LABEL[k] || k.toUpperCase()) + '">' + g.char + '</span>';
 }
 // A key as it is written on a hint label ('Enter', 'Esc', 'Spatie', 'Tab', 'Q', '↑', 'F8'): its glyph, or null (a word like 'Muis' keeps its text).
-const LABEL_KEYS = { enter: 'enter', esc: 'escape', spatie: ' ', tab: 'tab', shift: 'shift', ctrl: 'control', alt: 'alt', backspace: 'backspace', del: 'delete', delete: 'delete', '↑': 'arrowup', '↓': 'arrowdown', '←': 'arrowleft', '→': 'arrowright' };
+const LABEL_KEYS = { '[': '[', ']': ']', enter: 'enter', esc: 'escape', spatie: ' ', tab: 'tab', shift: 'shift', ctrl: 'control', alt: 'alt', backspace: 'backspace', del: 'delete', delete: 'delete', '↑': 'arrowup', '↓': 'arrowdown', '←': 'arrowleft', '→': 'arrowright' };
 export function keyLabelGlyph(label) {
   const l = String(label).trim();
   const k = (Object.prototype.hasOwnProperty.call(LABEL_KEYS, l.toLowerCase()) && LABEL_KEYS[l.toLowerCase()]) || (/^[A-Za-z0-9]$/.test(l) || /^F([1-9]|1[0-2])$/i.test(l) ? l.toLowerCase() : null);

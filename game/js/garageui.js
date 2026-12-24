@@ -5,14 +5,14 @@
 // on it, or it has keyboard or controller focus, or (touch) it was tapped.
 // Stills, turntable and viewer all come from vehiclepreview.js's one shared
 // renderer, so the garage never opens a WebGL context of its own.
-import { plaatHtml, kopRij } from './bezitplaat.js';
+import { blocks, choices } from './dsvisual.js';
 import { icoon } from './icons.js';
 import { glyphHtml, plainKeyText } from './keycap.js';
 import { getGarageCatalog, whereText, actieBevestiging } from './ownedvehicles.js';
-import { garageToestand, statusToon, vraagSoort, chipHtml, TOESTAND_ICOON } from './garagetoestand.js';
+import { statusToon, vraagSoort, chipHtml, TOESTAND_ICOON } from './garagetoestand.js';
 import { createSharedPreview, renderSnapshot, cancelSnapshots } from './vehiclepreview.js';
 import { reducedMotion } from './motion.js';
-import { visibleList, knownCount, knownText } from './garageknown.js'; // alleen wat je kent (22-11)
+import { visibleList, knownCount } from './garageknown.js'; // alleen wat je kent (22-11)
 import { getShopsForRender, SHOP_TYPES, getOwnedEntries } from './shops.js';
 import { setUserWaypoint } from './routing.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
@@ -22,8 +22,8 @@ import {
   garagePreviewSpec as previewSpec, garageCardLook, garageSaleShop, turntableTarget, stageSilhouetteStyle,
 } from './garagepics.js';
 import {
-  GARAGE_FILTERS as FILTERS, GARAGE_SORTS as SORTS, garageGroup as groupOf, garagePrice as priceOf,
-  garageShown, garageSections, garageTabCounts, cycleOption, keepSelection,
+  garageGroup as groupOf, garagePrice as priceOf,
+  garageShown, garageTabCounts, garageCategory, keepSelection,
 } from './menumodels.js';
 
 
@@ -42,91 +42,12 @@ function vehicleGlyph(kind, color) {
 }
 
 
-// The garage's own rules. The shared menu chrome lives in pausemenu.css; these
-// fix the grid and the detail pane here, next to the markup they describe (the
-// same pattern as verhaalui.js). Injected once, after the menu's stylesheets,
-// so an equal-specificity rule here wins.
-const CSS = `
-/* Elke kaart is even hoog en nooit afgeknipt: een vaste minimumhoogte per kaart
-   in plaats van grid-auto-rows: min-content, dat de rij op de kleinste inhoud zette
-   terwijl de kaart zelf hoger werd (de onderste regel viel buiten de rij). */
-#pause-menu .m-main > .m-list.gar-list { grid-auto-rows: auto; align-items: stretch; overflow-x: hidden; }
-#pause-menu .gar-card { justify-content: flex-start; min-height: 192px; }
-#pause-menu .gar-card .gar-ph { flex: 0 0 104px; }
-#pause-menu .gar-card .nm { flex: 0 0 auto; min-width: 0; gap: 4px; }
-/* een lange modelnaam stopt met een … in plaats van onder de buurkaart te lopen */
-#pause-menu .gar-card .nm .one { max-width: 100%; }
-#pause-menu .gar-card .gar-st { flex-wrap: nowrap; min-width: 0; }
-#pause-menu .gar-card .gar-st .t { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* 1280x720: dezelfde kaart, compacter, zodat er meer rijen volledig in beeld staan */
-@media (max-height: 820px) {
-  #pause-menu .gar-card { min-height: 178px; }
-  #pause-menu .gar-card .gar-ph { flex-basis: 86px; height: 86px; }
-}
-/* Het detailpaneel (designsysteem, #980): de draaiende auto is de hero, eronder een papieren kaart met
-   titel en status, de toestand als chips, de feiten en pas dan de actie. Kleuren en maten komen uit
-   ds-tokens.css; de glazen lijst links blijft zoals hij was. */
-#pause-menu .gar-viewer { gap: var(--ds-s-3); }
-#pause-menu .gar-stage { height: clamp(260px, 45vh, 340px); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-klein); }
-#pause-menu .gar-stage .gar-hint, #pause-menu .gar-stage:hover .gar-hint, #pause-menu .gar-stage:focus-within .gar-hint { color: var(--ds-zeef-tx); }
-#pause-menu .gar-stage .gar-hint { padding-left: var(--ds-s-3); }
-#pause-menu .gar-bon { flex: none; gap: var(--ds-s-3); padding-top: var(--ds-s-4); }
-#pause-menu .gar-bon .ds-z-kaart__kop { padding-top: var(--ds-s-2); padding-bottom: var(--ds-s-2); }
-#pause-menu .gar-bon .ds-z-kaart__titel { font-size: max(var(--ds-t-subkop), var(--menu-min, 13px)); text-shadow: none; }
-/* koppen van een blok (Cijfers, Uitvoering): links, boven hun eigen blok, met een inktstreep; .ds-z-kaart__voet zet ze anders rechts */
-#pause-menu .gar-blok > h3 { justify-content: flex-start; align-items: baseline; margin: 0; padding-bottom: var(--ds-s-1); border-bottom: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(var(--ds-t-label), var(--menu-min, 13px)); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-zeef-kop); }
-#pause-menu .gar-blok > h3 > span { font-family: var(--ds-font-zeef-tekst); font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--ds-tx-zacht); }
-#pause-menu .gar-naam { overflow-wrap: anywhere; }
-#pause-menu .gar-bon .mut, #pause-menu .gar-meme { color: var(--ds-c-inkt-zacht); font-size: var(--ds-t-hulp); }
-#pause-menu .gar-bon .gar-state { flex: none; }
-#pause-menu .gar-chips { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
-#pause-menu .gar-chips:empty { display: none; }
-#pause-menu .gar-blok { display: flex; flex-direction: column; gap: var(--ds-s-1); }
-#pause-menu .gar-bon .gar-where, #pause-menu .gar-bon .gar-look { color: var(--ds-zeef-tx); font-size: var(--ds-t-body); }
-#pause-menu .gar-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-5); }
-#pause-menu .gar-stats .ds-z-balk { flex: 1 1 200px; }
-#pause-menu .gar-bon .gar-dot { box-shadow: 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); }
-#pause-menu .gar-acts { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-3); padding: var(--ds-s-3) 0 0; border-top: var(--ds-lijn-dik) dashed var(--ds-c-inkt-zacht); }
-#pause-menu .gar-acts .ds-z-knop { min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1) var(--ds-s-4); font-size: var(--ds-t-body); }
-#pause-menu .gar-acts .ds-z-knop { flex-direction: row; gap: var(--ds-s-2); }
-#pause-menu .gar-acts .ds-z-knop svg { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .gar-msg { margin: 0; min-height: 0; font-size: var(--ds-t-body); }
-#pause-menu .gar-msg:empty { display: none; }
-#pause-menu .gar-msg:not(.gar-vraag) { color: var(--ds-c-groen-tx); font-weight: var(--ds-gewicht-vet); }
-#pause-menu .gar-vraag-kop { display: flex; align-items: center; gap: var(--ds-s-2); }
-#pause-menu .gar-naam { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); }
-#pause-menu .gar-leeg { margin: var(--ds-s-3) 0 0 var(--ds-s-5); }
-/* #999 (24-11): "nog te ontdekken" is een lege tegel in het raster (stippelrand = nog niet van jou), even groot als een kaart, niet een losse regel ernaast */
-#pause-menu .gar-meer { display: flex; flex-direction: column; justify-content: center; gap: var(--ds-s-1); min-height: 192px; padding: var(--ds-s-4); border: var(--ds-lijn-zeef) dashed var(--ds-c-ink-inkt); color: var(--ds-c-inkt-zacht); font-size: var(--ds-t-hulp); line-height: 1.35; text-align: center; }
-#pause-menu .gar-meer b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); color: var(--ds-c-ink-inkt); }
-#pause-menu .gar-meer br { display: none; }
-#pause-menu .gar-leeg .ds-z-leeg__tekst { color: var(--ds-zeef-tx); }
-#pause-menu .gar-leeg .gar-ic { width: var(--ds-s-6); height: var(--ds-s-6); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* De draaihint staat als eigen strook onder het model (nooit erover) en licht op
-   zodra de muis of de focus op de draaitafel staat, zodat hij leesbaar blijft.
-   Het silhouet en de stilstaande foto houden die strook vrij, zodat ook zij de
-   hint niet afdekken. */
-#pause-menu .gar-stage > svg { bottom: 34px; }
-#pause-menu .gar-stage .gar-still { inset: 0 0 34px; height: auto; }
-#pause-menu .gar-stage .gar-hint { flex-wrap: wrap; row-gap: 2px; min-height: 32px; font-size: max(18px, var(--menu-min, 18px)); white-space: normal; }
-#pause-menu .gar-stage:hover .gar-hint, #pause-menu .gar-stage:focus-within .gar-hint { color: var(--ink); }
-`;
+// De opmaak van de garage staat in ds-bezit.css (blad met tegels links en het gekozen voertuig rechts, ADR 0096). phone.js roept dit nog aan.
+export function initGarageStyles() {}
 
-let styled = false;
-export function initGarageStyles() {
-  if (styled || typeof document === 'undefined') return;
-  styled = true;
-  const st = document.createElement('style');
-  st.id = 'style-garage';
-  st.textContent = CSS;
-  document.head.appendChild(st);
-}
 
-const LOCK = icoon('slot', { maat: 'm' });
-const PIN = icoon('plek', { maat: 'm' });
-
-const GROUP_LABEL = { owned: 'van jou', sale: 'te koop', locked: 'op slot' };
-const GROUP_HEAD = { owned: 'Van jou', sale: 'Te koop', locked: 'Op slot' };
+// het teken van elke soort voertuig, op de keuzeknop
+const CAT_ICOON = { autos: 'auto', bussen: 'bus', fietsen: 'fiets', scooters: 'scooter', boten: 'boot', luchtvaart: 'helikopter', speciaal: 'ster', all: 'rooster' };
 // De standaardtab is Alles (in het begin heb je weinig voertuigen); kiest de speler zelf een tab (eigen), dan blijft die staan zolang het spel draait.
 const view = { cat: 'all', eigen: false, filter: 'all', sort: 'naam' };
 
@@ -143,23 +64,23 @@ const TURN_STEP = 0.4;
 import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 const shownList = (list) => garageShown(list, view);
 
-// the card's status line: where it is, its price, or the lock
+// De regel onder de naam van een tegel: een teken en één woord of een prijs. Waar hij staat, kost of hoe je hem vrijspeelt, staat in het detail.
 function endHtml(e) {
-  if (e.locked) return `${LOCK}<span class="t">${esc(e.unlockShort || 'Op slot')}</span>`;
-  if (!e.owned && e.spec && e.spec.unlock) return '<span class="t g">Vrijgespeeld</span>';
-  if (!e.owned) return `<span class="v">${euro(priceOf(e))}</span>`;
-  if (e.status === 'lost') return '<span class="t" style="color:var(--redtx)">Afgeschreven</span>';
-  const label = e.status === 'garage' ? 'Thuis' : e.status === 'driving' ? 'Je zit erin' : 'Van jou';
-  return `<span class="t${e.status === 'driving' ? ' g' : ''}">${label}</span>`;
+  if (e.locked) return `${icoon('slot')}<span class="t">Op slot</span>`;
+  if (!e.owned && e.spec && e.spec.unlock) return `${icoon('vinkje')}<span class="t">Vrij</span>`;
+  if (!e.owned) return `${icoon('geld')}<span class="v">${euro(priceOf(e))}</span>`;
+  if (e.status === 'lost') return `${icoon('waarschuwing')}<span class="t">Afgeschreven</span>`;
+  if (e.status === 'driving') return `${icoon('stuur')}<span class="t">Je zit erin</span>`;
+  return `${icoon('vinkje')}<span class="t">${e.status === 'garage' ? 'Thuis' : 'Van jou'}</span>`;
 }
 
 // a card of the grid: its picture (filled in by fillPics), name, status. The
 // silhouette stands in from the first paint, so a card is never a blank block
-// while its snapshot is still being drawn (#610).
+// while its snapshot is still being drawn (#610). Locked: a dashed card (ds-z-tegel--dicht).
 function row(e) {
-  return `<button type="button" class="m-li gar-card${e.locked ? ' off' : ''}${e.id === selected ? ' sel' : ''}" data-garage-select="${esc(e.id)}" data-group="${groupOf(e)}"${e.id === selected ? ' aria-current="true"' : ''}>` +
+  return `<button type="button" class="gar-card ds-z-tegel${e.locked ? ' ds-z-tegel--dicht off' : ''}${e.id === selected ? ' sel' : ''}" data-garage-select="${esc(e.id)}" data-group="${groupOf(e)}"${e.id === selected ? ' aria-current="true"' : ''}>` +
     `<span class="gar-ph" data-look="${garageCardLook(e)}" aria-hidden="true">${vehicleGlyph(e.kind, e.locked ? 'var(--ds-c-inkt-zacht)' : e.color)}</span>` +
-    `<span class="nm"><span class="one">${esc(e.model)}</span><span class="gar-st">${endHtml(e)}</span></span></button>`;
+    `<span class="nm"><span class="one ds-z-tegel__naam">${esc(e.model)}</span><span class="gar-st">${endHtml(e)}</span></span></button>`;
 }
 
 // The stage with the turning model. The silhouette and a still from the
@@ -173,28 +94,28 @@ function stageHtml(e) {
   // over "Sleep of draai met ← →" heen, waardoor de hint onleesbaar werd.
   return `<div class="gar-stage">${vehicleGlyph(e.kind, e.locked ? 'var(--ds-c-inkt-zacht)' : e.color)}` +
     '<img class="gar-still" alt="" draggable="false" hidden>' +
-    `<canvas tabindex="0" role="img" aria-label="3D-model van ${model}: ${plainKeyText('sleep of gebruik {ARROWS} om te draaien')}"></canvas>` +
-    '<span class="gar-hint">Sleep of gebruik ' + glyphHtml('ARROWLEFT') + glyphHtml('ARROWRIGHT') + '</span></div>';
+    `<canvas tabindex="0" role="img" aria-label="3D-model van ${model}: ${plainKeyText('sleep of gebruik {ARROWS} om te draaien')}${e.meme ? '. ' + esc(e.meme) : ''}"></canvas>` +
+    '<span class="gar-hint">' + glyphHtml('ARROWLEFT') + glyphHtml('ARROWRIGHT') + '</span></div>';
 }
 
-// Everything beside the stage: name, facts, the message and the buttons.
-// #892: de tekst rechtsonder had geen hiërarchie (een rij feiten, een losse melding en de
-// knoppen door elkaar). Nu drie rustige blokken met een eigen kop — waar hij staat, de cijfers
-// en de uitvoering — en de knoppen onderaan op één regel.
-function secHtml(title, note, inner) {
-  return `<div class="gar-blok"><h3 class="ds-z-kaart__voet">${esc(title)}${note ? ` <span>${note}</span>` : ''}</h3>${inner}</div>`;
-}
+// Everything beside the stage (ADR 0096): de naam, hoe het ervoor staat in blokjes, waar hij is of wat hij kost, en de knoppen. De ene gele
+// knop is wat je waarschijnlijk wilt (brengen, kopen); verkopen is rood en nooit geel.
+const heel = (v) => Math.max(0, Math.min(100, Math.round(Number(v)))); // gezondheid van een voertuig, 0 tot 100
 
-// De cijfers: topsnelheid als getal met eenheid, trekkracht als streep met altijd het getal erbij.
+// Snelheid, optrekken en besturing als blokjes, met alleen de snelheid ook als getal. Schade staat als chip naast de naam (alleen als er is).
 function statsHtml(e) {
-  const kracht = Math.max(0, Math.min(10, Number(e.accelScore) || 0));
-  return '<div class="gar-stats">' +
-    `<span class="ds-z-waarde"><span class="ds-z-waarde__getal">${e.topSpeed}</span><span class="ds-z-waarde__eenheid">km/u topsnelheid</span></span>` +
-    `<span class="ds-z-balk" style="--ds-z-w:${kracht * 10}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">trekkracht ${kracht} / 10</span></span></div>`;
+  const zelfde = lastList.filter((x) => garageCategory(x) === garageCategory(e));
+  const rel = (get) => { const m = Math.max(1, ...zelfde.map(get).map(Number).filter(Number.isFinite)); return (Number(get(e)) || 0) / m; };
+  const draai = (x) => (x.spec && x.spec.model && x.spec.model.turnRate) || 0;
+  const rijen = [
+    ['tempo', 'Snelheid', rel((x) => x.topSpeed), `<b class="ga-getal">${e.topSpeed}</b> km/u`],
+    ['raket', 'Optrekken', (Number(e.accelScore) || 0) / 10, ''],
+    ['stuur', 'Besturing', rel(draai), ''],
+  ];
+  return '<div class="ga-stats">' + rijen.map(([ic, naam, f, extra]) => `${icoon(ic, { label: naam })}${blocks(f, { label: naam })}<span class="ga-extra">${extra}</span>`).join('') + '</div>';
 }
 
-// De korte status naast de titel: thuis, in de buurt, te koop, op slot. De kaart
-// toont dezelfde woorden, zodat lijst en paneel hetzelfde zeggen.
+// De korte status naast de naam: thuis, in de buurt, te koop, op slot. De tegel toont dezelfde woorden, zodat lijst en paneel hetzelfde zeggen.
 function statusText(e) {
   if (e.locked) return 'Op slot';
   if (!e.owned) return e.spec && e.spec.unlock ? 'Vrijgespeeld' : 'Te koop';
@@ -203,51 +124,42 @@ function statusText(e) {
   return e.statusLabel || 'Van jou';
 }
 
+// Waar hij tuned wordt: auto's bij Knal & Kolder, fietsen en scooters bij Spaak & Band (de route naar die winkel komt op de kaart).
+// het teken bij Laten brengen volgt het voertuig
+const KIND_ICOON = { bike: 'fiets', scooter: 'scooter', boat: 'boot', heli: 'helikopter', bus: 'bus', truck: 'vrachtwagen' };
+const tuneWinkel = (e) => (e.kind === 'boat' || e.kind === 'heli' ? '' : e.kind === 'bike' || e.kind === 'scooter' ? 'fietsenmaker' : 'tuning');
+
 function detailsHtml(e, msg) {
   const status = statusText(e);
   const vraag = vraagSoort(msg, { verkoop: actieBevestiging(e, 'verkoop'), aflever: actieBevestiging(e, 'aflever') });
-  // WAAR gaat over de plek. De korte status staat al naast de titel; hier komt de
-  // volledige plek (straat en afstand, of de winkel waar hij te koop staat). Zegt
-  // die niets meer dan de titel, dan valt het blok weg in plaats van het te herhalen.
-  let waar = '';
-  if (e.owned) waar = e.status !== 'lost' ? esc(whereText(e)) : '';
-  else if (e.locked) waar = '';
-  else if (e.spec && e.spec.unlock) waar = esc(e.statusLabel || '');
-  else waar = `${euro(priceOf(e))}${e.shop ? ` bij ${esc(e.shop)}` : ''} · na het kopen staat hij thuis`;
-  // Op slot: geen plek maar de weg ernaartoe, onder een eigen kop in plaats van
-  // de status nog eens als feit te herhalen.
-  const slotHtml = e.locked ? secHtml('Vrijspelen', '', `<div class="gar-where">${esc(e.unlockText || 'Via het verhaal of een prestatie')}</div>`) : '';
-  const uitvoering = `<div class="gar-look"><span class="gar-dot" style="background:${esc(e.color)}"></span>${esc(e.paint)}` +
-    (e.owned && e.kind !== 'boat' && e.kind !== 'heli'
-      ? `<span class="mut">${e.upgrades.length ? esc(e.upgrades.join(', ')) : `Nog niks: ${e.kind === 'bike' || e.kind === 'scooter' ? 'Spaak & Band' : 'Knal & Kolder Tuning'} helpt je graag`}</span>`
-      : '') + '</div>';
+  const entry = getOwnedEntries().find((o) => o.key === e.key);
+  const knop = (label, ic, attrs, klasse = '') => `<button type="button" class="ds-z-knop${klasse}" ${attrs}>${ic ? icoon(ic) : ''}<span>${label}</span></button>`;
+  const feit = (ic, tekst) => (tekst ? `<span class="ds-z-feit">${icoon(ic)}<span>${esc(tekst)}</span></span>` : '');
+  // waar hij staat (van jou), wat hij kost en waar je hem koopt (te koop), of hoe je hem vrijspeelt (op slot, één eerlijke zin)
+  let feiten = '';
+  if (e.owned) feiten = e.status !== 'lost' ? feit('plek', whereText(e)) : '';
+  else if (e.locked) feiten = `<p class="ga-slot">${esc(e.unlockText || 'Via het verhaal of een prestatie')}</p>`;
+  else if (e.spec && e.spec.unlock) feiten = feit('vinkje', e.statusLabel || '');
+  else feiten = feit('geld', euro(priceOf(e))) + feit('winkel', e.shop || '');
   // te koop: "Kopen" zet een routepunt naar de winkel waar hij staat (#435)
   const koop = garageSaleShop(e);
-  // De knoppenrij is een eigen blok onder de gegevens (gar-acts), geen plakkerige voetregel:
-  // anders schoof hij over de laatste regel van WAAR (review 0.62). Eén gele hoofdknop; wat je niet
-  // terugdraait (verkopen, slopen) en wat nu om een tweede druk vraagt staat omlijnd.
-  const acts = koop ? `<div class="m-acts td-acts gar-acts"><button type="button" class="ds-z-knop" data-garage-koop="${esc(koop)}">${PIN}Kopen</button></div>` : !e.owned ? '' : '<div class="m-acts td-acts gar-acts">' +
-    (e.status !== 'driving' ? `<button type="button" class="ds-z-knop${vraag === 'aflever' ? ' ds-z-knop--gevaar' : ''} gar-go" data-garage-deliver="${esc(e.id)}">Laten afleveren${e.fee ? ` · ${esc(e.feeLabel)}` : ''}</button>` : '') +
-    (e.status === 'near' || e.status === 'far' ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-garage-find="${esc(e.id)}">${PIN}Waar staat hij?</button>` : '') +
-    (e.canSell ? `<button type="button" class="ds-z-knop ds-z-knop--${vraag === 'verkoop' ? 'gevaar' : 'secundair'}" data-garage-sell="${esc(e.id)}">${esc(e.sellLabel)}</button>` : '') + '</div>';
-  const waarHtml = waar && waar.trim() ? secHtml('Waar', '', `<div class="gar-where">${waar}</div>`) : '';
-  // Eerst wie en wat (titel, status, sfeerregel), dan de feiten (waar, cijfers,
-  // uitvoering) en pas daarna de actie: de knop hoort bij het besluit dat de
-  // feiten boven hem onderbouwen, niet andersom.
-  const toestand = garageToestand(e, { entry: getOwnedEntries().find((o) => o.key === e.key) });
-  const kaartToon = e.locked ? ' ds-z-kaart--uit' : e.status === 'lost' ? '' : e.status === 'driving' ? ' ds-z-kaart--selectie' : '';
-  const stoon = statusToon(e);
+  const pimp = e.owned && e.status !== 'lost' ? tuneWinkel(e) : '';
+  const acts = koop ? knop('Kopen', 'plek', `data-garage-koop="${esc(koop)}"`)
+    : !e.owned ? ''
+      : (e.status !== 'driving' ? knop(`Laten brengen${e.fee ? ` · ${esc(e.feeLabel)}` : ''}`, KIND_ICOON[e.kind] || 'auto', `data-garage-deliver="${esc(e.id)}"`, `${vraag === 'aflever' ? ' ds-z-knop--gevaar' : ''} gar-go`) : '') +
+        (e.status === 'near' || e.status === 'far' ? knop('Waar staat hij?', 'plek', `data-garage-find="${esc(e.id)}"`, ' ds-z-knop--secundair') : '') +
+        (pimp ? knop('Pimpen', 'gereedschap', `data-garage-koop="${pimp}"`, ' ds-z-knop--secundair') : '') +
+        (e.canSell ? knop(esc(e.sellLabel), 'geldhand', `data-garage-sell="${esc(e.id)}"`, ` ds-z-knop--gevaar${vraag === 'verkoop' ? ' ga-vraagt' : ''}`) : '');
   const vraagHtml = vraag
     ? `<div class="gar-msg gar-vraag ds-z-kaart ds-z-kaart--probleem ds-z-kaart--recht" role="status"><div class="ds-z-kaart__tekst gar-vraag-kop">${TOESTAND_ICOON.warn}<b>Even checken</b></div><div class="ds-z-kaart__tekst">${esc(msg)}</div></div>`
     : `<div class="gar-msg" role="status">${esc(msg || '')}</div>`;
-  return `<div class="gar-bon ds-zeef ds-z-kaart ${kaartToon}">` +
-    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">${esc([e.make, GROUP_LABEL[groupOf(e)]].filter(Boolean).join(' · '))}</span>` +
-    chipHtml(stoon, status, ' gar-state') + '</div>' +
-    `<h2 class="gar-naam">${esc(e.model)}</h2>` +
-    (e.meme ? `<div class="mut gar-meme">${esc(e.meme)}</div>` : '') +
-    `<div class="gar-chips" aria-label="Toestand">${toestand.map((t) => chipHtml(t.tone, t.label)).join('')}</div>` +
-    waarHtml + slotHtml + secHtml('Cijfers', '', statsHtml(e)) + secHtml('Uitvoering', '', uitvoering) +
-    acts + vraagHtml + '</div>';
+  const bron = e.v || entry || {};
+  const h = Number.isFinite(bron.health) ? heel(bron.health) : 100;
+  const zorg = e.owned && e.status !== 'lost' ? (h < 60 ? chipHtml('no', 'Zware schade') : h < 90 ? chipHtml('warn', 'Schade') : '') + (bron.flat === true ? chipHtml('no', 'Lekke band') : '') : '';
+  return `<div class="ga-detail">` +
+    `<div class="ga-kop"><h3 class="gar-naam">${esc(e.model)}</h3>${chipHtml(statusToon(e), status, ' gar-state')}${zorg}</div>` +
+    statsHtml(e) + (feiten ? `<div class="ga-feiten">${feiten}</div>` : '') +
+    (acts ? `<div class="ga-acts gar-acts">${acts}</div>` : '') + vraagHtml + '</div>';
 }
 
 function viewerHtml(e, msg) {
@@ -466,30 +378,24 @@ function bindTurntable(el) {
   el.addEventListener('focusout', () => setTimeout(() => syncTurn(el), 0));
 }
 
+// De keuze van de soort bovenaan: een teken met één woord per soort (Alles alleen bij meer dan één soort).
 function tabsHtml(list) {
-  const sort = (SORTS.find(([id]) => id === view.sort) || SORTS[0])[1];
-  const filt = (FILTERS.find(([id]) => id === view.filter) || FILTERS[0])[1];
-  return '<nav class="m-tablist" role="tablist" aria-label="Soort voertuig">' +
-    garageTabCounts(list).map((t) => `<button type="button" role="tab" class="m-tab${t.owned ? '' : ' is-leeg'}" data-garage-cat="${t.id}" aria-selected="${view.cat === t.id}"${t.owned ? '' : ` aria-label="${esc(t.label)}, ${t.total} te koop of op slot"`}>${esc(t.label)}${t.owned ? `<small>${t.owned}</small>` : ''}</button>`).join('') + '</nav><span class="m-grow"></span>' +
-    `<button type="button" class="ds-z-chip ds-z-chip--selectie gar-chip" data-garage-filter>Toon: ${filt}</button>` +
-    `<button type="button" class="ds-z-chip ds-z-chip--selectie gar-chip" data-garage-sort>${sort}</button>`;
+  return choices(garageTabCounts(list).map((t) => ({ id: t.id, icon: CAT_ICOON[t.id] || 'auto', label: t.label })), view.cat, { attr: 'data-garage-cat', label: 'Soort voertuig' });
 }
 
-// Onderaan de lijst: hoeveel er nog te ontdekken zijn, zonder te verklappen welke.
+// Onderaan het raster: hoeveel er nog te ontdekken zijn, zonder te verklappen welke (een stippeltegel, geen zin).
 function meerHtml() {
-  return lastVerborgen > 0 ? `<div class="gar-meer"><b>Nog ${lastVerborgen} te ontdekken</b><br>Stap in een voertuig of koop er een.</div>` : '';
+  return lastVerborgen > 0 ? `<div class="ds-z-tegel ds-z-tegel--dicht ds-z-tegel--laag gar-meer">${icoon('vraag')}<span class="ds-z-tegel__naam">Nog ${lastVerborgen}</span><small>te ontdekken</small></div>` : '';
 }
 
 function listHtml(list) {
   const shown = shownList(list);
   if (!shown.length) {
-    return '<div class="gar-leeg ds-z-leeg ds-zeef"><span class="ds-z-leeg__beeld">' + icoon('zoek', { cls: 'gar-ic' }) + '</span>' +
-      '<h3 class="ds-z-leeg__kop">Niks in deze selectie</h3><div class="ds-z-leeg__tekst">Kies een andere soort of toon alles.</div>' +
+    return '<div class="gar-leeg ds-z-leeg"><span class="ds-z-leeg__beeld">' + icoon('zoek', { cls: 'gar-ic' }) + '</span>' +
+      '<h3 class="ds-z-leeg__kop">Niks hier</h3>' +
       '<button type="button" class="ds-z-knop ds-z-knop--secundair" data-garage-cat="all">Alle soorten</button></div>';
   }
-  let out = '';
-  for (const { group, items } of garageSections(shown)) out += `<div class="m-gh"><span>${GROUP_HEAD[group]}</span><span>${items.length}</span></div>${items.map(row).join('')}`;
-  return out + meerHtml();
+  return `<div class="ds-z-raster ga-raster" style="--ds-kol:3">${shown.map(row).join('')}${meerHtml()}</div>`;
 }
 
 function pickShown(el) {
@@ -499,7 +405,7 @@ function pickShown(el) {
 }
 
 function refreshList(el) {
-  const tools = el.querySelector('.m-tabs');
+  const tools = el.querySelector('.ga-keuze');
   if (!tools || !el.querySelector('.gar-list')) return;
   stopTurn();
   cancelSnapshots(PIC_GROUP);
@@ -524,14 +430,10 @@ function bindToolbar(el) {
   }, true);
   el.addEventListener('click', (ev) => {
     const c = ev.target.closest('[data-garage-cat]');
-    const s = ev.target.closest('[data-garage-sort]');
-    const f = ev.target.closest('[data-garage-filter]');
-    if (!c && !s && !f) return;
-    if (c) { view.cat = c.dataset.garageCat; view.eigen = true; }
-    if (s) view.sort = cycleOption(SORTS, view.sort);
-    if (f) view.filter = cycleOption(FILTERS, view.filter);
+    if (!c) return;
+    view.cat = c.dataset.garageCat; view.eigen = true;
     refreshList(el);
-    const again = el.querySelector(c ? `[data-garage-cat="${view.cat}"]` : s ? '[data-garage-sort]' : '[data-garage-filter]');
+    const again = el.querySelector(`[data-garage-cat="${view.cat}"]`);
     if (again) again.focus({ preventScroll: true });
   });
 }
@@ -546,13 +448,18 @@ export function renderGaragePanel(el, world, msg = '') {
   if (tabsNu.length && (!view.eigen || !tabsNu.some((t) => t.id === view.cat))) view.cat = tabsNu.some((t) => t.id === 'all') && !view.eigen ? 'all' : tabsNu.some((t) => t.id === view.cat) ? view.cat : tabsNu[0].id;
   lastList = list;
   lastVerborgen = telling.verborgen;
-  el.dataset.sub = '';   // de aantallen staan in de waardeplaatjes van de kop (24-11)
-  el.innerHTML = kopRij(plaatHtml('auto', String(list.length), 'voertuigen') + (telling.verborgen ? plaatHtml('vraag', String(telling.verborgen), 'nog te ontdekken') : '')) + `<div class="m-tabs">${tabsHtml(list)}</div>` +
-    '<div class="m-main"><div class="m-list gar-list"></div><aside class="m-pane gar-viewer" aria-live="polite" aria-label="Details"></aside></div>';
-  aim.hover = null;
-  disposeGarageViewer();
-  el.querySelector('.gar-list').innerHTML = listHtml(list);
-  fillPics(el);
-  pickShown(el);
+  el.dataset.sub = ''; // geen aantallen in het menu (ADR 0096): de tegels zeggen wat je hebt
+  if (el.querySelector('.ga-blad')) {
+    // het blad staat er al (een melding na een actie, of het tabblad weer open): alleen de keuze, de lijst en het detail verversen
+    refreshList(el);
+  } else {
+    el.innerHTML = '<div class="ds-z-blad ds-z-blad--twee ga-blad"><header class="ds-z-blad__kop ga-keuze">' + tabsHtml(list) + '</header>' +
+      '<div class="ds-z-blad__hoofd gar-list"></div><aside class="ds-z-blad__naast gar-viewer" aria-live="polite" aria-label="Details"></aside></div>';
+    aim.hover = null;
+    disposeGarageViewer();
+    el.querySelector('.gar-list').innerHTML = listHtml(list);
+    fillPics(el);
+    pickShown(el);
+  }
   if (msg && selected) selectGarageVehicle(el, selected, msg);
 }

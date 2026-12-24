@@ -890,6 +890,7 @@
     "snackrules",
     "snackautomaat",
     "eten",
+    "quickconsume",
     "hunger*",
     "horeca",
     "marktgebouwen",
@@ -1927,6 +1928,10 @@
     "pausemenu",
     "pausesearch",
     "menu*",
+    "nutab",
+    "pausesheet",
+    "tegelsplit",
+    "playui",
     "spelersregister",
     "playerstatus",
     "samen*",
@@ -2223,7 +2228,6 @@
     "lobby*",
     "multiplayerwizard*",
     "playercards",
-    "samenhub*",
     "multiplayerprelobby",
     "multiplayerloadsync",
     "multiplayerprelobbyflow",
@@ -2625,7 +2629,7 @@
    "groep": "Wereld",
    "modules": [
     "startwoning",
-    "startwoningui",
+    "newgamesetupui",
     "woonpalet"
    ],
    "eigenaar": "speler",
@@ -2953,6 +2957,30 @@
   }
  ],
  "nietCoopRelevant": [
+  {
+   "glob": "gtfsfetch",
+   "reden": "Leest openbare dienstregeling- en positiegegevens voor de eigen speler (begrensde ophaalhulp voor treinen en bussen); er gaat niets over het net tussen spelers en de host heeft geen rol."
+  },
+  {
+   "glob": "controlstiles",
+   "reden": "Besturing in bladvorm (menu versie 2, ADR 0096): toont de eigen toetsen en knoppen van deze speler; er gaat niets over het net en de host heeft geen rol."
+  },
+  {
+   "glob": "settingsui",
+   "reden": "Instellingen in bladvorm (menu versie 2, ADR 0096): groepeert de eigen instellingen van deze speler; er gaat niets over het net en de host heeft geen rol."
+  },
+  {
+   "glob": "recentplay",
+   "reden": "Wat deze speler het laatst speelde, voor het blad Nu: uit de eigen voortgang, per apparaat bewaard; er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "areasoverview",
+   "reden": "Het blad Album > Buurten: tekent de eigen gebieden van deze speler; er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "domupdate",
+   "reden": "Menu versie 2 (ADR 0096): werkt alleen de DOM van het eigen menu bij; er gaat niets over het net en de host heeft geen rol."
+  },
   {
    "glob": "webfullscreen",
    "reden": "#1610: volledig scherm in de browser: alleen het eigen venster van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
@@ -3520,6 +3548,14 @@
   {
    "glob": "dsbutton",
    "reden": "Designsysteem."
+  },
+  {
+   "glob": "dsvisual",
+   "reden": "Designsysteem, alleen tekenreeksen."
+  },
+  {
+   "glob": "pinmap",
+   "reden": "Een kaartje met spelden in het eigen menu: alleen eigen gegevens lezen, geen netwerk."
   },
   {
    "glob": "minimapheat",
@@ -4622,6 +4658,10 @@
   "hogePlekken": {
    "scope": "speler",
    "reden": "Welke hoge plekken deze speler al vond (#1641)."
+  },
+  "recent": {
+   "scope": "apparaat",
+   "reden": "Volgorde van wat hier het laatst gespeeld is (Nu); geen spelstaat."
   },
   "laatstGespeeld": {
    "scope": "apparaat",

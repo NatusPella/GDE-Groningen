@@ -21,9 +21,10 @@ const page = read('web/start/index.html');
 ok('Nederlandse pagina', /<html lang="nl">/.test(page));
 for (const [naam, bestand] of [['Windows', 'windows-setup.exe'], ['macOS', 'mac.dmg'], ['Linux', 'x86_64.AppImage'], ['Android', 'android-debug.apk']]) {
   const knop = new RegExp(`<a class="dl-knop" href="([^"]+)"[^>]*>${naam}</a>`).exec(page);
-  ok(`knop ${naam} wijst naar de nieuwste release`, !!knop && knop[1] === RELEASES_LATEST);
+  ok(`knop ${naam} wijst standaard naar alle releases (geen /releases/latest voor pre-releases)`, !!knop && knop[1] === RELEASES_ALL);
   ok(`bestandsnaam ${bestand} staat erbij`, page.includes(bestand));
 }
+ok('geen /releases/latest in de keuzepagina (GitHub slaat pre-releases daar over)', !page.includes(RELEASES_LATEST));
 ok('Windows: ook de zip zonder installatie (ADR 0061)', page.includes('windows.zip') && !page.includes('windows-portable.exe'));
 ok('Alle versies en wijzigingen wijst naar de releasepagina', new RegExp(`href="${RELEASES_ALL}"[^>]*>Alle versies en wijzigingen`).test(page));
 ok('twee grote knoppen: Speel nu in je browser (play/) en Download de volledige versie', /<a class="dl-knop" href="play\/">Speel nu in je browser<\/a>/.test(page) && /<a class="dl-knop" href="#kies">Kies je apparaat<\/a>/.test(page) && /<h2 id="h-app">Download de volledige versie/.test(page));
@@ -32,6 +33,7 @@ ok('ontwerp en fonts uit play/, afbeelding van de root', page.includes('href="pl
 ok('link naar de issues-pagina', page.includes('GDE-Groningen/issues/new/choose'));
 ok('browser versus volledige versie, eerlijk uitgelegd', /Speel in je browser/.test(page) && /Download de volledige versie/.test(page) && /werkt offline/i.test(page) && /Samen spelen/.test(page) && /Opus/.test(page));
 ok('pre-release en niet ondertekend, met de waarschuwing van Windows en macOS', /pre-release/.test(page) && /niet ondertekend/.test(page) && /Windows en macOS/.test(page));
+ok('inline installatiehulp voor niet-ondertekende builds (Windows, macOS, Linux, Android)', /<details\b[^>]*>[\s\S]*?<summary>[\s\S]*?Meer info[\s\S]*?Toch uitvoeren[\s\S]*?Open toch[\s\S]*?chmod \+x[\s\S]*?onbekende bronnen[\s\S]*?<\/details>/.test(page));
 ok('systeemeisen', /Systeemeisen/.test(page));
 ok('geen winter in tekst of beeld', !/winter|sneeuw|kerst/i.test(page));
 const stripComments = (s) => { let prev; do { prev = s; s = s.replace(/<!--[\s\S]*?--!?>/g, ''); } while (s !== prev); return s; };
@@ -66,6 +68,34 @@ ok('met alleen een tweede plek ook', draai({ 'gde-save-slot-2-nieuw': '{}' }).zi
 ok('geblokkeerde opslag: geen knop en geen fout', draai('kapot').zichtbaar === false);
 ok('het script leest alleen sleutels van het spel (gde-save)', draai({}).reads.every((k) => /^gde-save/.test(k)));
 ok('platform: Windows, macOS, Android, Linux', draai({}).platform === 'windows' && draai({}, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)').platform === 'macos' && draai({}, 'Mozilla/5.0 (Linux; Android 14)').platform === 'android' && draai({}, 'Mozilla/5.0 (X11; Linux x86_64)').platform === 'linux');
+ok('toegankelijkheid: skip-link voor header naar main#inhoud, footer buiten main, geen CSS order:-1 en contrastrijke kopfocus',
+  /<body>\s*<a class="dl-skip" href="#inhoud">Direct naar de inhoud<\/a>\s*<header class="dl-kop">/.test(page) &&
+  /<main id="inhoud" tabindex="-1">/.test(page) &&
+  /<\/main>\s*<footer class="dl-voet">/.test(page) &&
+  !/order\s*:\s*-1/.test(page) &&
+  /\.dl-kop a:focus-visible\s*\{[^}]*outline-color:\s*var\(--ds-c-(wit|geel)/.test(page));
+{
+  const draaiDom = (ua) => {
+    const order = ['pf-windows', 'pf-macos', 'pf-linux', 'pf-android'];
+    const list = {
+      querySelector: (sel) => { const cls = sel.replace(/^\./, ''); return order.includes(cls) ? cls : null; },
+      prepend: (cls) => { const idx = order.indexOf(cls); if (idx >= 0) { order.splice(idx, 1); order.unshift(cls); } },
+    };
+    const root = { setAttribute() {} };
+    const ls = { getItem: () => null };
+    vm.runInNewContext(code, {
+      navigator: { userAgent: ua, maxTouchPoints: 0 },
+      localStorage: ls,
+      document: { documentElement: root, getElementById: () => ({ hidden: true }), querySelector: (sel) => (sel === '.dl-platforms' ? list : null) },
+    });
+    return order[0];
+  };
+  ok('platformkaart wordt in de DOM vooraan gezet via prepend',
+    draaiDom('Mozilla/5.0 (Windows NT 10.0) Chrome/130') === 'pf-windows' &&
+    draaiDom('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)') === 'pf-macos' &&
+    draaiDom('Mozilla/5.0 (X11; Linux x86_64)') === 'pf-linux' &&
+    draaiDom('Mozilla/5.0 (Linux; Android 14)') === 'pf-android');
+}
 
 // 2. vindbaarheid
 const g = headTags({ path: 'play/', ...GAME_PAGE });
@@ -103,8 +133,8 @@ ok('de indeling komt na de bouw en vóór de zip, en vóór niets dat de cachena
     ok('na de indeling: de root heeft alleen de keuzepagina, afbeelding, sitemap, robots, de headers (CSP), de opruim-worker en play/', JSON.stringify(root) === JSON.stringify(['_headers', 'index.html', 'og-image.jpg', 'play', 'robots.txt', 'sitemap.xml', 'sw.js']), root.join(','));
     ok('het spel staat onder play/ (index, loader, worker, wereld, modules)', ['index.html', 'web.js', 'sw.js', 'js/main.js', 'world/index.json'].every((f) => fs.existsSync(path.join(OUT, 'play', f))) && fs.readFileSync(path.join(OUT, 'play', 'sw.js'), 'utf8') === 'game-sw');
     const idx = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
-    // met een manifest dat alle platforms direct linkt (na de Actions-bouw) staat RELEASES_LATEST er niet meer; een directe downloadlink of de nieuwste-uitgave-link telt allebei
-    ok('root/index.html is de keuzepagina met SEO-tags, Speel nu naar play/ en geen loader', idx.includes('rel="canonical"') && !idx.includes('GDE_SEO') && idx.includes('href="play/"') && !idx.includes('web.js') && (idx.includes(RELEASES_LATEST) || idx.includes('https://github.com/NatusPella/GDE-Groningen/releases/download/')));
+    // geen /releases/latest (slaat pre-releases over); elke knop heeft een directe downloadlink, een tag-releasepagina of RELEASES_ALL
+    ok('root/index.html is de keuzepagina met SEO-tags, Speel nu naar play/ en geen loader', idx.includes('rel="canonical"') && !idx.includes('GDE_SEO') && idx.includes('href="play/"') && !idx.includes('web.js') && !idx.includes(RELEASES_LATEST) && (idx.includes('https://github.com/NatusPella/GDE-Groningen/releases/download/') || idx.includes(RELEASES_ALL)));
     ok('root/sw.js is de opruim-worker: geen fetch-handler, schrijft niets in een cache', !/addEventListener\(\s*['"]fetch['"]/.test(fs.readFileSync(path.join(OUT, 'sw.js'), 'utf8')) && /unregister\(\)/.test(fs.readFileSync(path.join(OUT, 'sw.js'), 'utf8')) && !/caches\./.test(fs.readFileSync(path.join(OUT, 'sw.js'), 'utf8').replace(/^\/\/.*$/gm, '')));
     ok('root/sitemap.xml bevat beide pagina\'s', fs.readFileSync(path.join(OUT, 'sitemap.xml'), 'utf8').includes(`${SITE_URL}play/`));
   } finally { fs.rmSync(OUT, { recursive: true, force: true }); }

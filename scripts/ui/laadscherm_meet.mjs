@@ -178,9 +178,9 @@ export function analyseer(run) {
   const paren = s.kind === 'boot'
     ? [['logo', 'bar', 24], ['logo', 'status', 24], ['bar', 'status', 4], ['logo', 'leeftijd', 12], ['status', 'leeftijd', 12], ['status', 'versie', 12], ['bar', 'leeftijd', 12], ['leeftijd', 'versie', 12]]
     : s.kind === 'snel'
-      ? [['card', 'bar', GAP_ZONES], ['bar', 'status', 4]]
-      : [['logo', 'card', lh >= 640 ? GAP_LOGO_KAART : GAP_LOGO_KAART_LAAG], ['tagline', 'kick', GAP_LOGO_KAART_LAAG], ['logo', 'place', GAP_LOGO_KAART_LAAG], ['logo', 'tag', GAP_LOGO_KAART_LAAG], ['logo', 'bg', GAP_ZONES], ['card', 'bg', GAP_ZONES], ['bg', 'bar', GAP_ZONES],
-        ['card', 'bar', GAP_ZONES], ['logo', 'bar', GAP_ZONES], ['logo', 'status', GAP_ZONES], ['bg', 'status', GAP_ZONES], ['card', 'status', GAP_ZONES], ['bar', 'status', 4], ['kick', 'place', 0], ['place', 'tag', 0]];
+      ? [['card', 'bar', 4], ['bar', 'status', 4]]
+      : [['logo', 'card', lh >= 640 ? GAP_LOGO_KAART : GAP_LOGO_KAART_LAAG], ['tagline', 'kick', GAP_LOGO_KAART_LAAG], ['logo', 'place', GAP_LOGO_KAART_LAAG], ['logo', 'tag', GAP_LOGO_KAART_LAAG],
+        ['card', 'bar', 4], ['logo', 'bar', GAP_ZONES], ['logo', 'status', GAP_ZONES], ['card', 'status', 4], ['bar', 'status', 4], ['kick', 'place', 0], ['place', 'tag', 0]];
   const gaps = [], fouten = [];
   for (const [x, y, min] of paren) {
     if (!b[x] || !b[y]) continue;
@@ -190,7 +190,7 @@ export function analyseer(run) {
   }
   // alles binnen het scherm, met een rand van minstens 12 logische px (de harde schaduw hoort erbij)
   for (const [k, r] of Object.entries(b)) {
-    if (k === 'bg' && s.kind === 'snel') continue;
+    if (k === 'bg' && s.kind !== 'boot') continue; // UI versie 2 (ADR 0096): het beeld van een laadscherm vult het scherm, daarop ligt het blad
     const rand = Math.min(r.l, r.t, lw - r.r, lh - r.b);
     if (rand < 12 - 0.5) fouten.push(`${k} ligt te dicht op de schermrand (${rand.toFixed(1)} px)`);
   }

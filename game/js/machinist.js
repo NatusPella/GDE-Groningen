@@ -9,7 +9,7 @@ import { dienstVoor, instapHalte, dienstTekst } from './dienstregeling.js'; // h
 import { dienstVanLeg } from './trainservice.js'; // #1085: de dienst van de trein van het bord (echt rooster)
 import { loopbaanVerdien, loopbaanDeel } from './loopbaanlive.js';
 import { metGroepsbonus } from './groepsbonus.js';
-import { splitReward } from './treincoop.js'; // de crew van de trein en de beloning per lid (#492)
+import { splitReward, roleOf } from './treincoop.js'; // de crew van de trein en de beloning per lid (#492)
 import { registerMusicProbe } from './scenariomusic.js';
 import { pushAudioEvent } from './pedgeom.js';
 import {
@@ -190,7 +190,9 @@ export function dienstBeloning(world, pay, xp = 0) {
     const slot = world.sideJobOwner | 0;
     const crew = world.trainDriving && world.trainDriving.crew;
     const slots = [...new Set([slot, ...(crew ? Object.keys(splitReward(crew, pay)).map(Number).filter((q) => q > 0) : [])])]; // de gast en zijn meerijders
-    const bonus = metGroepsbonus(pay, slots.length);
+    const opener = !!(crew && roleOf(crew, 0)); // wie het spel opende rijdt mee: hij krijgt hetzelfde bedrag in zijn eigen geld (#1565)
+    const bonus = metGroepsbonus(pay, slots.length + (opener ? 1 : 0));
+    if (opener && bonus > 0 && world.hoofdWereld) loopbaanVerdien(world.hoofdWereld, 'trein', bonus, { xp, n: 0, uniek: null, deel: false });
     if (!(bonus > 0) || !world.coopDeel) return 0;
     world.coopDeel(bonus, { ...loopbaanDeel('trein', bonus, xp), slots });
     return bonus;

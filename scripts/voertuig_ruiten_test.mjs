@@ -91,5 +91,33 @@ check('scene3d geeft lightBase.daylight aan syncCabins', /syncCabins\(world, veh
 check('parked3d: de gedeelde glasmaterialen volgen de dag', /zetGlasDaglicht\(g, dag, 0\)/.test(src('parked3d.js')));
 check('het glas is op de romp vastgelegd: geen eigen programma (geen ShaderMaterial in voertuigglas.js)', !/ShaderMaterial|onBeforeCompile/.test(src('voertuigglas.js')));
 
+// 5. achter de ruit zit geen dichte plaat (#1739): een straal door een achterruit komt pas in de laadruimte iets tegen, en achter
+// het zijglas van de bussen zit hooguit een enkele stoel of stijl (de binnenplaat van het deurblad dekte eerder 25 tot 46 % af)
+const THREE = await import('three');
+const straal = new THREE.Raycaster();
+const geraakt = (mesh, van, richting) => { straal.set(new THREE.Vector3(...van), new THREE.Vector3(...richting)); return straal.intersectObject(mesh, true).filter((h) => h.object.visible && !h.object.name.startsWith('lod')); };
+for (const [naam, model, fl] of [['bestelbus', { name: 'van', len: 5, wid: 2, color: '#d9d9d9' }, {}], ['geldwagen', { name: 'cashvan', len: 5.2, wid: 2, color: '#e8e6e0' }, {}], ['snackwagen', { name: 'foodtruck', len: 5.4, wid: 2.1, color: '#2f6fb0' }, {}]]) {
+  const mesh = buildVehicleMesh(vv(model, fl));
+  mesh.updateMatrixWorld(true);
+  for (const s of [1, -1]) for (const dy of [-0.15, 0, 0.15]) {
+    const hits = geraakt(mesh, [-model.len / 2 - 2, 1.68 + dy, s * model.wid / 4], [1, 0, 0]);
+    const glas = hits.find((h) => h.face.materialIndex === 1), dicht = hits.find((h) => h.face.materialIndex !== 1);
+    check(`${naam}: achterruit ${s} (${dy}) heeft glas met ruimte erachter`, !!glas && !!dicht && dicht.point.x > glas.point.x + 1, dicht ? dicht.point.x.toFixed(2) : 'niets');
+  }
+}
+for (const [naam, model] of [['midibus', { name: 'midibus', len: 8, wid: 2.4, color: '#132a44' }], ['streekbus', { name: 'bus', solo: true, len: 12, wid: 2.55, color: '#132a44' }]]) {
+  const mesh = buildVehicleMesh(vv(model, { isBus: true }));
+  mesh.updateMatrixWorld(true);
+  let glas = 0, dicht = 0;
+  for (let x = -model.len / 2 + 0.3; x < model.len / 2 - 0.3; x += 0.1) for (let y = 1.2; y < 2.5; y += 0.1) {
+    const hits = geraakt(mesh, [x, y, 4], [0, 0, -1]);
+    if (!hits[0] || hits[0].face.materialIndex !== 1) continue;
+    glas++;
+    const achter = hits.find((h) => h.face.materialIndex !== 1);
+    if (achter && achter.point.z > -(model.wid / 2 - 0.2)) dicht++;
+  }
+  check(`${naam}: achter het zijglas hooguit 8 % iets dichts`, glas > 200 && dicht / glas < 0.08, `${dicht}/${glas}`);
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `voertuig_ruiten_test: alles goed (${n} controles)`);
 process.exit(bad ? 1 : 0);

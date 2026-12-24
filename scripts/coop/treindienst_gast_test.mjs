@@ -152,6 +152,31 @@ if (t1.crew && t1.crew.conducteur === 3) CT.treinGebruik(host, 3);
 const bron = fs.readFileSync(new URL('../../game/js/treinrijders.js', import.meta.url), 'utf8');
 ok(!/shopui|cinematics|isShopOpen|isCinematicActive/.test(bron), 'treinrijders.js leest geen winkel- of filmstatus van de host');
 
+// 4f. wie het spel opende rijdt als ieder ander mee in de trein van een gast (#1565): E, meebewegen, deuren, loon en uitstappen
+const MH = await import('../../game/js/meerijhost.js');
+const toets = (...k) => ({ wasPressed: (x) => k.includes(x) });
+const p = host.player, w6 = t1.cars[t1.cars.length >> 1];
+t1.v = 0; Object.assign(p, { x: w6.x + 3, y: w6.y + 3 });
+ok(MH.meerijStap(host, p), 'de opener drukt E naast de trein van gast 1');
+ok(p.meeTrein === t1 && p.coopTrein === true && t1.crew.machinist === 1 && CT.treinVanSlot(host, 0) === t1, 'hij zit in de crew van gast 1');
+ok(MH.meerijTik(host, p, toets()) && host.trainCam && host.trainCam.car >= 0, 'zijn camera volgt de trein');
+for (const car of t1.cars) car.x += 30; t1.v = 12;
+ok(MH.meerijTik(host, p, toets()) && Math.hypot(p.x - t1.cars[host.trainCam.car].x, p.y - t1.cars[host.trainCam.car].y) < 12, 'hij beweegt met de trein mee');
+ok(MH.meerijTik(host, p, toets('e')) && p.coopTrein, 'rijdend stap je niet uit');
+if (t1.crew.conducteur === 0) { R.rijderVan(host, 1).wereld.coopTreinDeur = false; MH.meerijTik(host, p, toets('o')); ok(R.rijderVan(host, 1).wereld.coopTreinDeur === true, 'O van de opener als conducteur gaat naar de machinist'); }
+delen.length = 0;
+const geld6 = host.money;
+const betaald6 = M.dienstBeloning(R.rijderVan(host, 1).wereld, 40, 10);
+ok(betaald6 > 0 && host.money - geld6 === betaald6 && delen[0].info.slots.join() === '1', `de opener krijgt hetzelfde loon in zijn eigen geld (${host.money - geld6} om ${betaald6})`);
+t1.v = 0;
+ok(MH.meerijTik(host, p, toets('e')) && !p.coopTrein && !p.meeTrein && host.trainCam === null, 'bij stilstand stapt hij uit');
+ok(!t1.crew || !(t1.crew.conducteur === 0 || t1.crew.passagiers.includes(0)), 'en is uit de crew');
+// de machinist stopt terwijl de opener nog aan boord is
+ok(MH.meerijStap(host, p), 'weer aan boord');
+CT.treinStop(host, t1);
+ok(MH.meerijTik(host, p, toets()) === false && !p.coopTrein && host.trainCam === null, 'de machinist stopt: de opener staat naast de wagen');
+host.money = geld6;
+
 // 5. de beloning is van de gast die reed, niet van de host
 const geldVoor = host.money;
 const w1 = R.rijderVan(host, 1).wereld;

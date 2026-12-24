@@ -388,13 +388,11 @@ const blokVan = (naam) => naam.split('__')[0].split('--')[0];
     const tabRule = pauseCss.match(/#pause-menu \.m-tab\.is-leeg:not\(\[aria-selected="true"\]\)\s*\{([^}]*)\}/);
     ok(tabRule && !/opacity\s*:/.test(tabRule[1]) && /dashed/.test(tabRule[1]), 'pausemenu.css: lege tab gebruikt geen opacity-verlaging en markeert leeg met een gestreepte onderstreping');
   }
-  // 6. #pause-menu[data-niveau="scherm"] .ra[aria-current="true"]: 75% --ds-c-ink-bord over --ds-c-ink-papier (>= 3,0:1)
+  // 6. de actieve rij van de rail (.ds-z-zij__rij, aria-current="page"): rand --ds-c-ink-bord op --ds-c-ink-papier (>= 3,0:1)
   {
-    const railMatch = pauseCss.match(/#pause-menu\[data-niveau="scherm"\] \.ra\[aria-current="true"\]\s*\{[^}]*(color-mix\([^;]+\))/);
-    const papier = resolveToken(tokens, '--ds-c-ink-papier');
-    const mixed = railMatch ? resolveColorMix(railMatch[1], papier) : null;
-    const r = mixed ? contrastRatio(mixed, papier) : null;
-    ok(r !== null && r >= 3, `Pauzemenu actieve railrand (scherm): ${railMatch && railMatch[1]} (${mixed}) op ${papier} is ${r && r.toFixed(2)}:1, norm 3`);
+    const rail = fs.readFileSync(path.join(ROOT, COMPONENTS), 'utf8').match(/\.ds-z-zij__rij:is\([^)]*aria-current="page"[^)]*\)\s*\{[^}]*box-shadow:[^;}]*var\(--ds-c-ink-bord\)/);
+    const r = contrastRatio(resolveToken(tokens, '--ds-c-ink-bord'), resolveToken(tokens, '--ds-c-ink-papier'));
+    ok(!!rail && r !== null && r >= 3, `Actieve railrij: --ds-c-ink-bord op --ds-c-ink-papier is ${r && r.toFixed(2)}:1, norm 3`);
   }
   // 7. --ds-glas-rand: 45% --ds-c-creme over --ds-c-glas (>= 3,0:1) en toegepast op .m-sw, .m-sl en .m-inp
   {

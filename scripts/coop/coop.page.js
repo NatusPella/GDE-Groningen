@@ -270,13 +270,13 @@ async function toLobbyHoofdmenu() {
     veld.value = (CFG.route === 'kamer' ? 'Kamercode: ' : '') + CFG.code; veld.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300);
     sb.querySelector('[data-act="code"]').click();
   }
-  // Kies savegame: bij een leeg profiel valt er niets te kiezen; anders het scherm Opgeslagen spellen. Daarna de startwoningkaart van een nieuw spel.
+  // Kies savegame: bij een leeg profiel valt er niets te kiezen; anders het scherm Opgeslagen spellen. Daarna het instelscherm van een nieuw spel.
   const eind = Date.now() + 90000; let nieuw = false, woning = false, spelkeuze = false;
   while (Date.now() < eind) {
     const nw = document.querySelector('#saveslots .ssl-card.empty [data-do="new"]');
     if (nw && !spelkeuze) { spelkeuze = true; log('spelkeuze', { titel: (document.querySelector('#ssl-title') || {}).textContent, hint: (document.querySelector('#saveslots .ssl-intro') || {}).textContent }); await sleep(1200); shot('spelkeuze'); nw.click(); nieuw = true; await sleep(800); continue; }
-    const w = document.querySelector('#online-start .sw-keuze');
-    if (w && !woning) { woning = true; log('startwoning', { tekst: (document.querySelector('#online-start') || {}).innerText.slice(0, 160) }); await sleep(600); (document.querySelector('#online-start .sw-keuze[data-voorkeur]') || w).click(); await sleep(600); continue; }
+    const w = document.querySelector('#online-start [data-ng-act="start"]');
+    if (w && !woning) { woning = true; log('instelscherm', { tekst: (document.querySelector('#online-start') || {}).innerText.slice(0, 160) }); await sleep(600); w.click(); await sleep(600); continue; }
     if (document.body.classList.contains('game-started') || (panel() && !panel().closest('[hidden]'))) break;
     if (Math.round((Date.now() - eind + 90000) / 1000) % 10 === 0) log('wacht-na-hoofdmenu', { body: document.body.className.slice(0, 160), overlays: ['#serverbrowser', '#saveslots', '#online-start', '.sp-hm-wrap', '#load-screen', '#start-screen.visible'].filter((s) => document.querySelector(s)).join(','), openSamen: !!W().openSamenOnStart });
     await sleep(900);
@@ -613,7 +613,7 @@ const PHASES = {
     const p = document.querySelector('#pause-menu [data-of="spel"][data-sub="spelers"]');
     const rail = document.querySelector('#pause-menu .pm-rail .pm-game'), opsl = document.querySelector('#pause-menu [data-action="save"]');
     const first = document.querySelector('#pause-menu .pm-game .ra'), second = document.querySelectorAll('#pause-menu .pm-game .ra')[1];
-    log('spelersmenu', { zichtbaar: !!p && !p.hidden, rijen: p ? p.querySelectorAll('.ss-tabel tbody tr').length : 0, roep: p ? p.querySelectorAll('[data-ping]').length : 0,
+    log('spelersmenu', { zichtbaar: !!p && !p.hidden, rijen: p ? p.querySelectorAll('.ss-kaarten [data-kies]').length : 0, roep: p ? p.querySelectorAll('[data-ping]').length : 0,
       rail: rail ? [rail.scrollHeight, rail.clientHeight] : null, opslaan: opsl ? Math.round(opsl.getBoundingClientRect().bottom) : null, venster: [innerWidth, innerHeight], raHoogte: first && second ? Math.round(second.getBoundingClientRect().top - first.getBoundingClientRect().top) : null, coop: document.getElementById('pause-menu').dataset.coop,
       css: first ? { hoogte: getComputedStyle(first).height, raH: getComputedStyle(document.querySelector('#pause-menu .pm-rail')).getPropertyValue('--ra-h'), lettergrootte: getComputedStyle(first).fontSize, zoom: getComputedStyle(document.getElementById('pause-menu')).zoom, spHoogte: getComputedStyle(document.querySelector('#pause-menu .pm-rail-sp')).height, mt: getComputedStyle(document.getElementById('pause-menu')).getPropertyValue('--mt') } : null });
     shot(name); await sleep(500); await closeMenu();
@@ -3590,7 +3590,8 @@ const PHASES = {
   // een gast loopt achter Tammo aan (de metgezel op deze client), zoals een speler die meespeelt
   async volg({ s = 600, tot = 'tijd' }) {
     const B = window.__bot; const end = performance.now() + s * 1000; let n = 0, ver = 0;
-    const L = await imp('botlogic'), Co = await imp('collision');
+    const L = await imp('botlogic'), Co = await imp('collision'), R = await imp('multiplayerreis');
+    let gereisd = 0, reisT = 0;
     // #1728: niet in een rechte lijn tegen een muur blijven lopen, maar eromheen (de eigen loopbotsing van het spel)
     const walker = new L.FollowWalker((x, y) => {
       const w = W();
@@ -3606,10 +3607,12 @@ const PHASES = {
           const [x, y] = L.footStick(L.headingTo({ x: me.x, y: me.y }, walker.aim(performance.now() / 1000, { x: me.x, y: me.y }, { x: tam.x, y: tam.y })), w.camYaw || 0);
           B.stick(x, y); if (d > 14) B.down('shift'); else B.up('shift');
         } else { B.stick(0, 0); B.up('shift'); }
+        // #1728: te ver om te lopen (de gastheer reed of warpte weg): reizen zoals een speler via de kaart, anders staat de volggast minutenlang stil
+        if (d >= 600 && !w.paused && !w.uiPaused && net() && performance.now() - reisT > 30000) { reisT = performance.now(); if (R.reisVerzoek(w, { x: tam.x + 3, y: tam.y + 3 }, 0)) gereisd++; }
         ver = Math.max(ver, d);
       }
       if (n % 160 === 159 && (CFG.shotsN = (CFG.shotsN || 0) + 1) <= 14) shot('volg-' + CFG.shotsN); // om de ~40 s: wat ziet de gast?
-      if (++n % 40 === 0) log('volg', { d: tam && me ? Math.round(Math.hypot(tam.x - me.x, tam.y - me.y)) : null, stap: W().coopHostMissie ? W().coopHostMissie.label : null, omwegen: walker.plans, geenPad: walker.noPath });
+      if (++n % 40 === 0) log('volg', { d: tam && me ? Math.round(Math.hypot(tam.x - me.x, tam.y - me.y)) : null, stap: W().coopHostMissie ? W().coopHostMissie.label : null, omwegen: walker.plans, geenPad: walker.noPath, gereisd });
       await sleep(250);
     }
     if (B) { B.stick(0, 0); B.up('shift'); }

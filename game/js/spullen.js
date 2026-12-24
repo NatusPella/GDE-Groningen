@@ -11,7 +11,8 @@
 // WebGL-context); welk model staat in spullen3d.js, de nieuwe modellen in models3d_spullen.js.
 // Zonder model of zonder WebGL blijft het icoon staan. The in-world TV overlay in
 // furniture.js is HUD, not this screen (#610).
-import { plaatHtml, kopRij } from './bezitplaat.js';
+import { choices } from './dsvisual.js';
+import { dsButtonKey } from './dsbutton.js';
 import { WEAPONS, hasWeapon, isMeleeWeapon } from './combat.js';
 import { WEAPON_STOCK, weaponShopChain, wearClothing, takeOffClothing, CAR_UPGRADES, BIKE_UPGRADES, MOTO_UPGRADES, inventoryShopState, upgradeListForStock } from './shops.js';
 import { VEHICLE_STOCK } from './shopdata.js';
@@ -25,17 +26,16 @@ import { SECRETS_TOTAL } from './geheimen.js';
 import { getLedger, summary } from './finance.js';
 import { woordenVan, past } from './zoektekst.js';
 import { icoon } from './icons.js';
-import { deviceText } from './touchui.js';
 import { glyphHtml } from './keycap.js';
 import { createSharedPreview, renderSnapshot, cancelSnapshots, releaseSnapshots } from './vehiclepreview.js';
 import { ownedPieces, wornPieces, takeOffBlock, ownsAll, wornMatches, wearSet } from './clothing.js';
 import { SLOTS, SLOT_IDS, LOOKS, setsFor, parsePiece, pieceLabel } from './clothingdata.js';
 import { reducedMotion } from './motion.js';
-import { rasterMaat, kolommenUitTops, focusStep, TEGEL_MIN } from './spullenraster.js';
+import { kolommenUitTops, focusStep } from './spullenraster.js';
 import { createThumbs } from './spullenthumbs.js';
 import { hoofdspeler } from './players.js';
 import { moneySpec, wapenSpec, stukSpec, setSpec, tintVoor, etenSpec, meubelSpec, cardSpec, upgradeSpec, modelLabel } from './spullen3d.js';
-import { CATS, itemIcoon, catVan, LEEG, cycleSort, sortLabel, sorteer, badgeTekst, tegelNaam, kanWeggooien, weggooiStap, weggooi, naWeggooien, WEGGOOI_VRAAG } from './spullenmodel.js';
+import { CATS, CAT_ICOON, ICOON_TERUGVAL, itemIcoon, catVan, LEEG, cycleSort, sortLabel, sorteer, badgeTekst, tegelNaam, kanWeggooien, weggooiStap, weggooi, naWeggooien, WEGGOOI_VRAAG } from './spullenmodel.js';
 
 const SECTIONS = [
   ['geld', 'Geld'],
@@ -120,95 +120,7 @@ function moneyLedgerHtml() {
     '</div></div>';
 }
 
-// De vaste opmaak van Spullen (#1013). Eigen <style> in dit bestand: links een galerij van tegels (3D-plaatje, naam, stand, een aantal-badge),
-// rechts het detail met de acties. Kleuren komen uit de tokens van het menu (--ink, --mut, --line, --g) en uit ds-tokens.css; de
-// tekst is overal minstens 13 px en een tegel mag zijn naam over drie regels zetten, zodat niets midden in een woord wordt afgekapt.
-// De stijl staat bij de lijst, die elke tekening opnieuw wordt gevuld: precies één keer in het paneel.
-const SP_CSS = `<style data-spul-css>
-#pause-menu [data-panel="spullen"] .td-list{flex:1 1 auto;width:auto;min-width:0;padding-right:20px}
-#pause-menu [data-panel="spullen"] .m-pane{flex:0 0 var(--sp-detail,380px);width:var(--sp-detail,380px);min-width:0;box-sizing:border-box;padding-left:24px}
-@media (max-width:760px){#pause-menu [data-panel="spullen"] .td-list{max-width:100%;padding-right:0}#pause-menu [data-panel="spullen"] .m-pane{flex:none;width:auto;padding-left:0}}
-#pause-menu .sp-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--sp-min,152px),1fr));gap:12px;padding:6px 6px 20px}
-#pause-menu .sp-tile{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:6px 6px 8px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ink) 28%,transparent);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform var(--ds-m-midden,150ms) var(--ds-m-uit,ease-out)}
-#pause-menu .sp-tile::before,#pause-menu .sp-tile::after{content:"";position:absolute;pointer-events:none;border-radius:10px;opacity:0;transition:opacity var(--ds-m-midden,150ms) var(--ds-m-uit,ease-out)}
-#pause-menu .sp-tile::before{inset:0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-#pause-menu .sp-tile::after{inset:-2px;border-radius:12px;border:2px solid var(--g);box-shadow:inset 0 0 0 1px var(--g)}
-#pause-menu .sp-tile:hover{transform:translateY(-2px)}
-#pause-menu .sp-tile:hover::before,#pause-menu .sp-tile:focus-visible::before{opacity:1}
-#pause-menu .sp-tile:active{transform:scale(.98)}
-#pause-menu .sp-tile[aria-current="true"]::before{opacity:1;background:var(--ds-c-sel-vlak)}
-#pause-menu .sp-tile[aria-current="true"]::after{opacity:1}
-#pause-menu .sp-tile:focus-visible{outline:3px solid var(--ds-focus,var(--ink));outline-offset:3px}
-#pause-menu .sp-tile > *{position:relative}
-#pause-menu .sp-pw{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
-#pause-menu .sp-pw.sp-tint{background:var(--sp-tint)}
-#pause-menu .sp-stage.sp-tint{background:var(--sp-tint)}
-#pause-menu .sp-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--g)}
-#pause-menu .sp-ph img{width:100%;height:100%;object-fit:contain;transition:transform var(--ds-m-lang,250ms) var(--ds-m-uit,ease-out);animation:sp-in var(--ds-m-midden,150ms) var(--ds-m-uit,ease-out) both}
-#pause-menu .sp-tile:hover .sp-ph img,#pause-menu .sp-tile:focus-visible .sp-ph img{transform:scale(1.07)}
-#pause-menu .sp-ph[data-state="laden"] svg{opacity:.4}
-#pause-menu .sp-stage[data-state="laden"]:not([data-still])::before{content:"";position:absolute;inset:18% 22%;border-radius:12px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-#pause-menu .sp-ph svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#pause-menu .sp-tile__t{font-size:15px;line-height:1.2;max-width:100%;overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
-#pause-menu .sp-tile__s{font-size:13px;line-height:1.2;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pause-menu .sp-badge{position:absolute;top:5px;right:5px;min-width:26px;height:24px;padding:0 7px;display:inline-grid;place-items:center;border-radius:12px;background:var(--ink);color:var(--ds-zeef-bg,#fff);font-size:14px;font-weight:700;letter-spacing:.02em}
-#pause-menu .sp-pip{position:absolute;top:5px;left:5px;max-width:calc(100% - 52px);padding:1px 7px;border-radius:10px;background:var(--ds-zeef-bg,#fff);border:1.5px solid var(--g);color:var(--g);font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pause-menu .sp-pip--ic{padding:1px var(--ds-s-1);display:inline-flex}
-#pause-menu .sp-pip--ic svg{width:1em;height:1em}
-#pause-menu .sp-soort{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);padding:0 7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 80%,transparent);color:var(--ds-zeef-bg,#fff);font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pause-menu .pm-spulchips .m-chip .pm-ic{width:1.1em;height:1.1em;margin-right:6px;vertical-align:-0.18em;flex:none}
-#pause-menu .sp-leeg{padding:var(--ds-s-4,16px) 8px;max-width:420px;font-size:max(16px,var(--menu-min));color:var(--mut)}
-#pause-menu .sp-sort{margin-left:auto}
-#pause-menu .sp-weg{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:12px;border:2px solid var(--redtx);background:color-mix(in srgb,var(--redtx) 8%,transparent);animation:sp-in 160ms ease-out}
-#pause-menu .sp-weg p{margin:0;font-size:max(18px,var(--menu-min))}
-#pause-menu .sp-weg b{font-weight:700}
-#pause-menu .sp-weg .sp-weg-ja{color:var(--redtx);border-color:var(--redtx)}
-#pause-menu .sp-acts-weg{display:flex;flex-wrap:wrap;gap:8px}
-#pause-menu .sp-dhead{display:flex;align-items:center;gap:18px;min-width:0;animation:sp-in 160ms ease-out}
-@keyframes sp-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#pause-menu .sp-tile,#pause-menu .sp-tile::before,#pause-menu .sp-tile::after,#pause-menu .sp-ph img,#pause-menu .sp-weg,#pause-menu .sp-dhead{transition:none;animation:none}#pause-menu .sp-tile:hover,#pause-menu .sp-tile:hover .sp-ph img{transform:none}}
-html.reduce-motion #pause-menu .sp-tile,html.reduce-motion #pause-menu .sp-tile::before,html.reduce-motion #pause-menu .sp-tile::after,html.reduce-motion #pause-menu .sp-ph img{transition:none;animation:none}html.reduce-motion #pause-menu .sp-tile:hover,html.reduce-motion #pause-menu .sp-tile:hover .sp-ph img{transform:none}
-#pause-menu .sp-big{width:76px;height:76px;flex:none;display:grid;place-items:center;border-radius:18px;background:color-mix(in srgb,var(--g) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 30%,transparent);color:var(--g)}
-#pause-menu .sp-big svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#pause-menu .sp-dmeta{display:flex;flex-direction:column;gap:6px;min-width:0}
-#pause-menu .sp-dmeta .td-h2{margin:0;overflow-wrap:break-word;font-size:clamp(26px,2.2vw,34px);line-height:1.1}
-#pause-menu .sp-desc{margin:0;max-width:640px;font-size:17px;line-height:1.4;color:var(--ink)}
-#pause-menu .sp-eerlijk{margin:0;max-width:640px;font-size:max(18px,var(--menu-min));line-height:1.45;color:var(--mut)}
-#pause-menu .sp-facts{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 0 0;border-top:1px solid var(--line)}
-#pause-menu .sp-fact{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
-#pause-menu .sp-fact > span:first-child{flex:none;font-size:max(13px,var(--menu-min));letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
-#pause-menu .sp-fact > span:last-child{font-size:max(16px,var(--menu-min));line-height:1.3;color:var(--ink);text-align:right;overflow-wrap:anywhere}
-#pause-menu .sp-ledger{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:12px;background:color-mix(in srgb, var(--ds-c-glas) 55%, transparent);box-shadow:inset 0 0 0 1px var(--line2)}
-#pause-menu .sp-lhead{font-family:var(--ds-font-kop);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-#pause-menu .sp-days{display:flex;align-items:flex-end;gap:6px;height:56px}
-#pause-menu .sp-day{flex:1;display:flex;align-items:flex-end;height:100%}
-#pause-menu .sp-day i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--g);opacity:.85}
-#pause-menu .sp-day.uit i{background:var(--redtx)}
-#pause-menu .sp-lleg{margin:0;font-size:max(14px,var(--menu-min));color:var(--mut)}
-#pause-menu .sp-lrows{display:flex;flex-direction:column;gap:6px}
-#pause-menu .sp-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:20px;font-size:max(17px,var(--menu-min));line-height:1.35}
-#pause-menu .sp-lrow > span:first-child{color:var(--mut);flex:none}
-#pause-menu .sp-lv{color:var(--ink);text-align:right;overflow-wrap:anywhere}
-#pause-menu .sp-model{display:flex;flex-direction:column;gap:var(--ds-s-2,8px);min-width:0;animation:sp-in 160ms ease-out}
-#pause-menu .sp-stage{position:relative;height:clamp(140px,24vh,200px);overflow:hidden;border:var(--ds-lijn-zeef,2px) solid var(--ds-c-ink-inkt,var(--ink));background:var(--ds-zeef-bg,transparent);color:var(--ds-zeef-tx,var(--ink));box-shadow:var(--ds-schaduw-hard-klein,none)}
-#pause-menu .sp-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:grab;touch-action:none;transition:opacity 160ms ease-out}
-#pause-menu .sp-stage canvas.on{opacity:1}
-#pause-menu .sp-stage canvas:active{cursor:grabbing}
-#pause-menu .sp-stage canvas:focus-visible{outline:3px solid var(--ds-focus,var(--ink));outline-offset:-5px}
-#pause-menu .sp-stage .sp-ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--g);transition:opacity 160ms ease-out;pointer-events:none}
-#pause-menu .sp-stage .sp-ic svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#pause-menu .sp-stage .sp-ic{opacity:0}
-#pause-menu .sp-stage[data-state="terugval"] .sp-ic{opacity:1}
-#pause-menu .sp-stage .sp-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity 160ms ease-out}
-#pause-menu .sp-stage[data-state="klaar"] .sp-still,#pause-menu .sp-stage[data-state="terugval"] .sp-still{opacity:0}
-#pause-menu .sp-stage-voet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:32px;font-size:max(14px,var(--menu-min,14px));color:var(--mut)}
-#pause-menu .sp-stage-voet .sp-melding{flex:1 1 auto;min-width:0}
-#pause-menu .sp-stage-voet [data-spul-reset]{margin-left:auto;min-height:32px;padding:2px 12px;font-size:max(15px,var(--menu-min,15px));letter-spacing:.02em;text-shadow:none}
-#pause-menu [data-panel="spullen"] .m-pane > .m-acts.td-acts{position:static;padding:0;margin:0}
-#pause-menu .sp-stage-voet [hidden]{display:none}
-@media (prefers-reduced-motion:reduce){#pause-menu .sp-model,#pause-menu .sp-stage canvas,#pause-menu .sp-stage .sp-ic{transition:none;animation:none}}
-html.reduce-motion #pause-menu .sp-model,html.reduce-motion #pause-menu .sp-stage canvas,html.reduce-motion #pause-menu .sp-stage .sp-ic,html.reduce-motion #pause-menu .sp-stage[data-state="laden"] .sp-ic{transition:none;animation:none}
-</style>`;
+// De opmaak van Spullen staat in ds-bezit.css (blad met tegels links en het gekozen ding rechts, ADR 0096); hier alleen de opbouw.
 
 // Items: { key, cat, icon, title, sub, side, desc, how, perk, rows, act: { label, run }, link, ledger }
 // `sub` is wat de kaart links al zegt (stand, aantal, munitie); het detail herhaalt dat nooit.
@@ -330,40 +242,34 @@ function homeRoute(what) {
   return `Route naar huis (${what})`;
 }
 
-// Een tegel van de galerij (spullen-ui 21-11): een 3D-plaatje van het ding (geen icoon: dat staat er alleen als het model ontbreekt of WebGL
-// faalt), met links boven de toestand (In de hand, Aan), rechts boven het aantal en onderaan de soort (alleen op het tabblad Alles).
-// Het plaatje komt lui binnen (spullenthumbs.js); tot dan staat het icoon er gedimd in (#1479: geen lege vakken). De naam voor een schermlezer bevat het
-// aantal en de toestand (tegelNaam), want de badges zelf zijn alleen voor het oog.
-const catLabel = (it) => (CATS.find(([id]) => id === catVan(it)) || [, ''])[1];
+// Een tegel van de galerij (ADR 0096): het plaatje van het ding (het icoon alleen als het model ontbreekt of WebGL faalt), de naam en, als het
+// er meer dan één is, het aantal. Wat het ding nu is (in de hand, aan) is een teken in de hoek, geen woord; de soort staat al op het
+// gekozen tabblad. Het plaatje komt lui binnen (spullenthumbs.js); tot dan staat het icoon er gedimd in (#1479: geen lege vakken). De naam voor
+// een schermlezer bevat het aantal en de toestand (tegelNaam), want de badges zelf zijn alleen voor het oog.
 function tegel(it, i) {
   const badge = badgeTekst(it);
-  const soort = deel === 'alles' && it.cat !== 'geld' ? catLabel(it) : '';
   // ook tijdens het laden staat het icoon er (gedimd), zodat een tegel nooit een leeg grijs vlak is (UI-scorekaart 0.70, #1479)
   const ph = it.viewer ? `<span class="sp-ph" data-state="laden">${svg(it)}</span>` : `<span class="sp-ph" data-state="icoon">${svg(it)}</span>`;
-  return `<button type="button" class="sp-tile" data-spul="${esc(it.key)}" data-i="${i}" data-cat="${catVan(it)}" aria-label="${esc(tegelNaam(it))}" title="${esc(it.title)}"${sel === it.key ? ' aria-current="true"' : ''}>` +
-    `<span class="sp-pw${it.tint ? ' sp-tint' : ''}"${it.tint ? ` style="--sp-tint:${it.tint}"` : ''}>${ph}${it.side ? (it.side === 'Aan' ? `<span class="sp-pip sp-pip--ic" title="Aan">${icoon('vinkje')}</span>` : `<span class="sp-pip">${esc(it.side)}</span>`) : ''}${badge ? `<span class="sp-badge" aria-hidden="true">${badge}</span>` : ''}${soort ? `<span class="sp-soort" aria-hidden="true">${esc(soort)}</span>` : ''}</span>` +
-    `<span class="sp-tile__t">${esc(it.title)}</span><span class="sp-tile__s">${esc(it.sub || '')}</span></button>`;
+  const pip = it.side ? `<span class="sp-pip" title="${esc(it.side)}">${icoon(it.side === 'Aan' ? 'vinkje' : 'hand')}</span>` : '';
+  return `<button type="button" class="sp-tile ds-z-tegel" data-spul="${esc(it.key)}" data-i="${i}" data-cat="${catVan(it)}" aria-label="${esc(tegelNaam(it))}" title="${esc(it.title)}"${sel === it.key ? ' aria-current="true"' : ''}>` +
+    `<span class="sp-pw${it.tint ? ' sp-tint' : ''}"${it.tint ? ` style="--sp-tint:${it.tint}"` : ''}>${ph}${pip}${badge ? `<span class="sp-badge" aria-hidden="true">${badge}</span>` : ''}</span>` +
+    `<span class="sp-tile__t ds-z-tegel__naam">${esc(it.title)}</span></button>`;
 }
 
-// De maten van de galerij: het detail hooguit 30% van de breedte, de rest voor de tegels (spullenraster.rasterMaat). Gemeten aan het
-// gebied met raster en detail (dus na de ui-schaal); staat het paneel verborgen, dan blijven de standaardmaten staan.
+// De maat van de plaatjes: gemeten aan de eerste tegel (dus na de ui-schaal); staat het paneel verborgen, dan blijven de standaardmaten staan.
 let thumbs = null;
 let thumbPaneel = null;
 let thumbItems = [];
 const STANDAARD_MAAT = { thumbW: 192, thumbH: 144 };
 function meetMaat() {
   const p = thumbPaneel;
-  const main = p && p.querySelector ? p.querySelector('.m-main') : null;
-  let breedte = main && main.clientWidth ? main.clientWidth : 0;
-  if (breedte && typeof getComputedStyle === 'function') { const cs = getComputedStyle(main); breedte -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); }
-  if (!breedte) return STANDAARD_MAAT;
+  const pw = p && p.querySelector ? p.querySelector('.sp-pw') : null;
+  const b = pw && pw.clientWidth ? pw.clientWidth : 0;
+  if (!b) return STANDAARD_MAAT;
+  // het plaatje is iets groter dan de tegel (scherp bij ui-schaal 1,5 en scherpe schermen), in stappen van 32 px en nooit meer dan 256 px breed
   const dpr = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
-  const m = rasterMaat({ breedte, dpr });
-  if (!m.smal && p.style && p.style.setProperty) {
-    p.style.setProperty('--sp-detail', m.detailB + 'px');
-    p.style.setProperty('--sp-min', (breedte < 1100 ? TEGEL_MIN.krap : TEGEL_MIN.ruim) + 'px');
-  }
-  return m;
+  const thumbW = Math.max(128, Math.min(256, Math.ceil(b * Math.max(1, Math.min(1.5, dpr)) / 32) * 32));
+  return { thumbW, thumbH: Math.round(thumbW * 0.75) };
 }
 
 function stopThumbs(geef) {
@@ -385,25 +291,29 @@ function startThumbs(panel, lijst, zichtbaar) {
   });
 }
 
-// De acties onder het detail: de eigen actie van het ding (Opeten, In de hand nemen), de weg naar een ander scherm, en bij eten het
-// weggooien met een bevestiging die zegt dat het niet terug kan. De bevestiging staat IN het detail, niet in een venster erbovenop.
+// Het teken bij de gele knop: wat er gebeurt, in één plaatje.
+const ACT_ICOON = [[/opeten|eet/i, 'eten'], [/aantrekken|uitdoen|draag/i, 'kleding'], [/hand/i, 'hand'], [/thuis|route/i, 'thuis']];
+const actIcoon = (label) => (ACT_ICOON.find(([re]) => re.test(label)) || [, 'hand'])[1];
+
+// De acties onder het detail: de eigen actie van het ding (Opeten, In de hand nemen) als de ene gele knop, de weg naar een ander scherm, en bij eten
+// het weggooien (rood) met een bevestiging die zegt dat het niet terug kan. De bevestiging staat IN het detail, niet in een venster erbovenop.
 function actiesHtml(it) {
   let btns = '';
-  if (it.act) btns += deviceText(`<button type="button" class="m-bp" data-spul-act="${esc(it.key)}">${esc(it.act.label)} ${glyphHtml('ENTER')}</button>`, `<button type="button" class="m-bp" data-spul-act="${esc(it.key)}">${esc(it.act.label)}</button>`);
-  if (it.link) btns += `<button type="button" class="${it.act ? 'm-bg' : 'm-bp'}" data-goto="${it.link[0]}">${esc(it.link[1])}</button>`;
+  if (it.act) btns += dsButtonKey({ label: it.act.label, toets: 'ENTER', klasse: 'ds-z-knop', attrs: `data-spul-act="${esc(it.key)}"` }).replace('<span class="ds-z-knop__label">', icoon(actIcoon(it.act.label)) + '<span class="ds-z-knop__label">');
+  if (it.link) btns += `<button type="button" class="ds-z-knop${it.act ? ' ds-z-knop--secundair' : ''}" data-goto="${it.link[0]}">${esc(it.link[1])}</button>`;
   let weg = '';
   if (kanWeggooien(it)) {
     const n = it.weg.aantal;
     if (weggooiVraag && weggooiVraag.key === it.key) {
       const wat = weggooiVraag.alles && n > 1 ? `alle ${n} stuks ${it.title}` : `één stuk ${it.title}`;
-      weg = `<div class="sp-weg" role="alertdialog" aria-label="Weggooien bevestigen" aria-describedby="sp-weg-t"><p id="sp-weg-t"><b>${WEGGOOI_VRAAG}</b> ${esc(wat.charAt(0).toUpperCase() + wat.slice(1))} gaat weg.</p>` +
-        `<div class="sp-acts-weg"><button type="button" class="m-bg" data-spul-weg-nee="${esc(it.key)}">Nee, houden</button><button type="button" class="m-bg sp-weg-ja" data-spul-weg-ja="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>Ja, weggooien</span></button></div></div>`;
+      weg = `<div class="sp-weg ds-z-kaart ds-z-kaart--probleem ds-z-kaart--recht" role="alertdialog" aria-label="Weggooien bevestigen" aria-describedby="sp-weg-t"><p id="sp-weg-t" class="ds-z-kaart__tekst"><b>${WEGGOOI_VRAAG}</b> ${esc(wat.charAt(0).toUpperCase() + wat.slice(1))} gaat weg.</p>` +
+        `<div class="sp-acts-weg"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-spul-weg-nee="${esc(it.key)}">Nee, houden</button><button type="button" class="ds-z-knop ds-z-knop--gevaar sp-weg-ja" data-spul-weg-ja="${esc(it.key)}">${icoon('prullenbak')}<span>Ja, weggooien</span></button></div></div>`;
     } else {
-      weg = `<div class="sp-acts-weg"><button type="button" class="m-bg" data-spul-weg="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>${n > 1 ? 'Eén weggooien' : 'Weggooien'}</span></button>` +
-        (n > 1 ? `<button type="button" class="m-bg" data-spul-weg="${esc(it.key)}" data-alles="1"><span>Alles weggooien (${n})</span></button>` : '') + '</div>';
+      weg = `<div class="sp-acts-weg"><button type="button" class="ds-z-knop ds-z-knop--gevaar" data-spul-weg="${esc(it.key)}">${icoon('prullenbak')}<span>${n > 1 ? 'Eén weggooien' : 'Weggooien'}</span></button>` +
+        (n > 1 ? `<button type="button" class="ds-z-knop ds-z-knop--gevaar" data-spul-weg="${esc(it.key)}" data-alles="1"><span>Alles weggooien (${n})</span></button>` : '') + '</div>';
     }
   }
-  return (btns ? `<div class="m-acts td-acts">${btns}</div>` : '') + weg;
+  return (btns ? `<div class="sp-acties">${btns}</div>` : '') + weg;
 }
 
 // --- het 3D-model in het detail (#1086) ---------------------------------------------------------------------------------------
@@ -421,8 +331,8 @@ function stageHtml(it) {
   return `<div class="sp-model"><div class="sp-stage${it.tint ? ' sp-tint' : ''}"${it.tint ? ` style="--sp-tint:${it.tint}"` : ''} data-spul-stage data-key="${esc(stageKey(it))}" data-state="laden">` +
     `<span class="sp-ic" aria-hidden="true">${svg(it)}</span><img class="sp-still" alt="" draggable="false" hidden>` +
     `<canvas tabindex="0" role="img" aria-label="${label}: sleep of gebruik de pijltjestoetsen om te draaien"></canvas></div>` +
-    `<div class="sp-stage-voet"><span class="sp-melding" data-spul-hint>Sleep of gebruik ${glyphHtml('ARROWLEFT')}${glyphHtml('ARROWRIGHT')} om te draaien</span>` +
-    `<button type="button" class="ds-z-knop ds-z-knop--ghost" data-spul-reset aria-label="Model terugzetten naar de voorkant">Terugzetten</button></div></div>`;
+    `<div class="sp-stage-voet"><span class="sp-melding" data-spul-hint>${glyphHtml('ARROWLEFT')}${glyphHtml('ARROWRIGHT')}</span>` +
+    `<button type="button" class="ds-z-knop ds-z-knop--ghost" data-spul-reset aria-label="Model terugzetten naar de voorkant">${icoon('omdraaien')}<span>Terug</span></button></div></div>`;
 }
 
 let viewerTimer = 0;
@@ -436,7 +346,7 @@ function stopViewer() {
 // Zet het detailpaneel neer en koppelt het model. Dezelfde stage (zelfde model) blijft staan; een ander model krijgt een nieuwe
 // preview op het nieuwe canvas (de gedeelde renderer blijft). Valt WebGL weg of is er geen model, dan blijft het icoon staan.
 function zetDetail(panel, traag = false) {
-  const detail = panel.querySelector('.td-detail');
+  const detail = panel.querySelector('.sp-detail');
   const it = byKey.get(sel);
   const nieuwKey = stageKey(it);
   const oud = viewer && viewerKey === nieuwKey ? detail.querySelector('[data-spul-stage]') : null;
@@ -507,26 +417,27 @@ export function turnSpullenViewer(dir) {
 // stand al; hier staat nooit dezelfde regel nog eens, en is er niets te zeggen dan zegt het paneel dat in één eerlijke zin.
 function detailHtml() {
   const it = byKey.get(sel);
-  if (!it) return '<div class="ds-leeg sp-leeg"><p>Kies een tegel; hier lees je wat het is, waar het vandaan komt en wat je ermee kunt.</p></div>';
-  const facts = [
+  if (!it) return ''; // niets gekozen (de lijst is leeg): het detail blijft leeg, de lijst zegt het
+  // wat het ding is: de eerste zin (het hele verhaal staat achter Meer), waar het vandaan komt en wat het doet staan achter Meer
+  const desc = it.desc ? (it.desc.match(/^.*?[.!?](?=\s|$)/) || [it.desc])[0] : '';
+  const meer = [
     it.how ? ['Herkomst', it.how] : null,
     it.perk ? ['Effect', it.perk] : null,
     ...(it.rows || []),
   ].filter(Boolean);
-  if (it.aantal > 0) facts.unshift(['Bij je', `${it.aantal} ${it.eenheid || (it.aantal === 1 ? 'stuk' : 'stuks')}`]);
-  else if (it.leeg) facts.unshift(['Bij je', `geen ${it.eenheid || 'patronen'} meer`]);
-  const factHtml = facts.length
-    ? `<div class="sp-facts">${facts.map(([k, v]) => `<div class="sp-fact"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>`
+  const rest = it.desc && it.desc.length > desc.length ? ['Over', it.desc.slice(desc.length).trim()] : null;
+  if (rest && rest[1]) meer.unshift(rest);
+  const aantal = it.aantal > 0 ? `${it.aantal} ${it.eenheid || (it.aantal === 1 ? 'stuk' : 'stuks')} bij je` : it.leeg ? `geen ${it.eenheid || 'patronen'} meer` : '';
+  const meerHtml = meer.length
+    ? `<details class="sp-meer"><summary class="ds-z-knop ds-z-knop--ghost">${icoon('info')}<span>Meer</span></summary><div class="sp-facts">${meer.map(([k, v]) => `<div class="sp-fact"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div></details>`
     : '';
   const ledger = it.ledger ? moneyLedgerHtml() : '';
-  const cat = (SECTIONS.find(([c]) => c === it.cat) || [, ''])[1];
   const kop = it.cat === 'geld' ? 'Geld' : it.title;
-  return (it.viewer ? stageHtml(it) : '') + `<div class="sp-dhead">${it.viewer ? '' : `<span class="sp-big">${svg(it)}</span>`}<div class="sp-dmeta">` +
-    `${cat && cat !== kop ? `<span class="m-eb sp-detail-cat">${esc(cat)}</span>` : ''}<h2 class="m-h2 td-h2">${esc(kop)}</h2></div></div>` +
-    `${it.desc ? `<p class="sp-desc">${esc(it.desc)}</p>` : ''}` +
-    // de acties staan direct onder de omschrijving (compact detail: nooit onder een scrollrand), de cijfers en het kasboek daarna
-    `${note ? `<p class="m-note" data-spul-melding role="status">${esc(note)}</p>` : ''}${actiesHtml(it)}` +
-    (ledger || factHtml ? (ledger || '') + factHtml : (!it.desc ? '<p class="sp-eerlijk">Verder valt hier niets over te zeggen.</p>' : ''));
+  return (it.viewer ? stageHtml(it) : `<span class="sp-big">${svg(it)}</span>`) + `<h3 class="sp-naam">${esc(kop)}</h3>` +
+    (aantal ? `<span class="ds-z-feit sp-aantal">${icoon('pakket')}<span>${esc(aantal)}</span></span>` : '') +
+    (desc ? `<p class="sp-desc">${esc(desc)}</p>` : '') +
+    // de acties staan direct onder de omschrijving (compact detail: nooit onder een scrollrand), de rest daarna
+    `${note ? `<p class="sp-melding-tekst" data-spul-melding role="status">${esc(note)}</p>` : ''}${actiesHtml(it)}` + ledger + meerHtml;
 }
 
 // Het <style>-blok staat één keer boven de lijst. De lijst wordt bij elke tekening
@@ -544,6 +455,15 @@ export function upgradeTotaal(shop, fjordOffers = []) {
   return totaal;
 }
 
+// Het blad: de keuze van het deel bovenaan, de tegels links en het gekozen ding rechts. Eén keer neergezet; een tekening vult alleen
+// de lijst en het detail, zodat de keuzeknoppen (en hun focus) blijven staan.
+function scaffold(panel) {
+  const inner = panel.querySelector('.pm-spullen') || panel;
+  if (inner.querySelector('.sp-blad')) return;
+  inner.innerHTML = `<div class="ds-z-blad ds-z-blad--twee sp-blad"><header class="ds-z-blad__kop">${choices(DELEN.map(([id, label]) => ({ id, icon: CAT_ICOON[id] || ICOON_TERUGVAL, label })), deel, { attr: 'data-spul-deel', label: 'Deel van je spullen' })}</header>` +
+    '<div class="ds-z-blad__hoofd sp-lijst"></div><aside class="ds-z-blad__naast sp-detail" aria-label="Details"></aside></div>';
+}
+
 export function renderSpullen(panel, w) {
   const { items } = collect(w);
   byKey = new Map(items.map((it) => [it.key, it]));
@@ -558,28 +478,18 @@ export function renderSpullen(panel, w) {
   if (!sel || !zichtbaarKeys.has(sel)) sel = zichtbaar[0] ? zichtbaar[0].key : null;
   laatsteVolgorde = zichtbaar.map((it) => it.key);
   if (weggooiVraag && (weggooiVraag.key !== sel || !kanWeggooien(byKey.get(sel)))) weggooiVraag = null;
-  const list = panel.querySelector('.td-list');
+  scaffold(panel);
+  const list = panel.querySelector('.sp-lijst');
   const zoekt = zoek.trim();
   const raster = zichtbaar.length
-    ? `<div class="sp-raster" role="group" aria-label="Je spullen">${zichtbaar.map((it, i) => tegel(it, i)).join('')}</div>`
-    : `<div class="ds-leeg sp-leeg" data-spul-leeg><p>${zoekt ? `Niks gevonden voor "${esc(zoekt)}". ${deel === 'alles' ? 'Probeer een ander woord.' : 'Kies Alles om overal te zoeken.'}` : esc(LEEG[deel] || LEEG.alles)}</p></div>`;
-  // De stijl hoort bij de lijst, die elke tekening opnieuw wordt gevuld: zo staat hij er precies één keer en niet in het detail.
-  list.innerHTML = SP_CSS + raster;
+    ? `<div class="sp-raster ds-z-raster" role="group" aria-label="Je spullen" style="--ds-kol:4">${zichtbaar.map((it, i) => tegel(it, i)).join('')}</div>`
+    : `<div class="ds-z-leeg sp-leeg" data-spul-leeg><span class="ds-z-leeg__beeld">${icoon(CAT_ICOON[deel] || ICOON_TERUGVAL)}</span><p class="ds-z-leeg__tekst">${zoekt ? `Niks gevonden voor "${esc(zoekt)}".` : esc(LEEG[deel] || LEEG.alles)}</p></div>`;
+  list.innerHTML = raster;
   // de knoppen boven de lijst tonen de stand (#435)
   for (const b of panel.querySelectorAll('[data-spul-deel]')) b.setAttribute('aria-pressed', String(b.dataset.spulDeel === deel));
-  const sortKnop = panel.querySelector('[data-spul-sort]');
-  if (sortKnop) { const t = sortKnop.querySelector('span'); if (t) t.textContent = 'Sorteren: ' + sortLabel(sortering).toLowerCase(); }
-  const zoekveld = panel.querySelector('[data-spul-search]');
-  if (zoekveld && zoekveld.value !== zoek) zoekveld.value = zoek;
   startThumbs(panel, list, zichtbaar);
   zetDetail(panel);
-  const owned = items.filter((it) => it.cat !== 'geld' && it.cat !== 'kaart').length;
-  const kop = zichtbaar.length === items.length ? '' : `${zichtbaar.length} van ${items.length} · `;
-  // de kop van Bezit (24-11): de aantallen staan in waardeplaatjes boven de lijst, niet meer in de eyebrow
-  const plaatjes = kopRij(plaatHtml('tas', String(owned), 'dingen') + plaatHtml('geld', euro(Math.max(0, Math.floor(w.money))), 'contant'));
-  const huidig = panel.querySelector(':scope > .bz-kop');
-  if (huidig) huidig.outerHTML = plaatjes; else if (panel.insertAdjacentHTML) panel.insertAdjacentHTML('afterbegin', plaatjes);
-  return kop ? kop.replace(/ · $/, '') : '';
+  return ''; // geen 'x van y' in het menu (ADR 0096): de aantallen staan op de tegels
 }
 
 // De zoekopdracht en het gekozen deel komen uit het paneel (pausemenu.js) en

@@ -98,7 +98,8 @@ export function getMissionLayer(world) {
   return layer;
 }
 
-// De uitleg op de politiekaart ("Blijf uit het rode zoekgebied") één keer per speler; daarna blijft de titel (de status) over.
+// De politiekaart is alleen uitleg: één keer per speler per fase. Daarna komt er geen kaart meer, want de sterren met oog,
+// de doelbalk en het gebied op de kaart zeggen het al (ADR 0096).
 function wantedBody(c) {
   if (!/^mm-wanted-/.test(c.key || '')) return c.body;
   return tipOnce(/^mm-wanted-zoeken/.test(c.key) ? TIPS.kaartZoek : TIPS.kaartAchter, c.body);
@@ -108,6 +109,9 @@ function wantedBody(c) {
 export function updateMissionNotices(world, layer) {
   const id = world.mission && world.mission.phase === 'active' ? world.mission.index : null;
   if (id !== seenMission) { seenMission = id; seen = new Set(); }
-  for (const c of layerNotices(prevLayer, layer, hoofdspeler(world), seen)) showCard(world, { kind: c.kind, title: c.title, body: wantedBody(c), key: c.key, voice: false });
+  for (const c of layerNotices(prevLayer, layer, hoofdspeler(world), seen)) {
+    const body = wantedBody(c);
+    if (body || !/^mm-wanted-/.test(c.key || '')) showCard(world, { kind: c.kind, title: c.title, body, key: c.key, voice: false });
+  }
   prevLayer = layer;
 }

@@ -7,7 +7,7 @@ import { fogShown } from './fogmask.js';
 import { getSettings } from './settings.js';
 import { dsKleur } from './kaartkleuren.js';
 
-const MINI_FOG_ALPHA = 0.72; // iets lichter dan de grote kaart: de minikaart moet de weg vooruit nog laten zien
+const MINI_FOG_ALPHA = 0.4; // iets lichter dan de grote kaart: de minikaart moet de weg vooruit nog laten zien
 
 // Het venster in cellen rond (x, y) met straal r meter: { i0, j0, n } (n x n cellen), op het raster van het masker. Puur.
 function fogWindow(m, x, y, r) {

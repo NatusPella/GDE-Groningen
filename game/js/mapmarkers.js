@@ -34,6 +34,13 @@ export function markerIcoon(kind) {
   if (PH_GLYPHS[kind]) return PH_GLYPHS[kind];
   if (PH_KIND[kind]) return PH_KIND[kind];
   if (PH_ACT_EXTRA[kind]) return PH_ACT_EXTRA[kind];
+  // de soorten met een id erachter (onderdeel-3, wrakduik-2) en de laatste die nog een eigen getekend glyph hadden (23-12)
+  if (kind.startsWith('onderdeel-')) return PH_GLYPHS.onderdeel;
+  if (kind.startsWith('wrakduik-')) return PH_GLYPHS.wrakduik;
+  if (kind === 'hogelandrit') return PH_GLYPHS.streekuitdaging;
+  if (kind === 'ballon') return 'parachute';
+  if (kind === 'monument') return 'schilderij';
+  if (kind.startsWith('pg-')) return 'ster_vol';
   for (const [voor, f] of PREFIX) if (kind.startsWith(voor)) return f(kind) || null;
   return null;
 }

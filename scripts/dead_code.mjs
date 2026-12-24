@@ -1,7 +1,9 @@
 // Dode-code-rapport voor game/js, uit de import-grafiek (issue #103):
 //   node scripts/dead_code.mjs            samenvatting
 //   node scripts/dead_code.mjs --list     alle ongebruikte exports per module
-//   node scripts/dead_code.mjs --json     machineleesbaar
+//   node scripts/dead_code.mjs --json     machineleesbaar (top-level modules)
+//   node scripts/dead_code.mjs --sub      ongebruikte exports in submappen van game/js
+//   node scripts/dead_code.mjs --sub-json machineleesbaar (submappen van game/js)
 // Tel mee als gebruiker: game/js, game/index.html, scripts/, desktop/ (zonder
 // node_modules en vendor-cache), web/. Statische en dynamische imports, en
 // `new URL('./x.js', import.meta.url)`. Een namespace-import (`* as ns`) of een
@@ -30,7 +32,7 @@ function walk(dir, out = []) {
   return out;
 }
 
-const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+const strip = (s) => s.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`\\])\/\/.*$/gm, (_, p = '') => p);
 const rel = (p) => path.relative(REPO, p).split(path.sep).join('/');
 
 const gameFiles = fs.readdirSync(GAMEJS).filter((f) => f.endsWith('.js')).map((f) => path.join(GAMEJS, f));
@@ -47,7 +49,7 @@ const edges = new Map(); // consumer -> Set(game modules) (alle soorten)
 // tellen wel mee in de grafiek: anders is een module die alleen via vehicle/traffic.js in het spel komt
 // (offstagerun.js, busstop.js) ten onrechte 'bouw-only' en valt hij uit de build.
 const gameSubFiles = new Set(walk(GAMEJS).filter((f) => f.endsWith('.js') && !gameSet.has(f)));
-// #1654: ook de submodules houden bij wie welke export gebruikt, voor `--sub` (alleen een rapport; de drempel telt alleen de modules in game/js zelf)
+// #1654: ook de submodules houden bij wie welke export gebruikt, voor `--sub` en `--sub-json` (bewaakt via scripts/dead_code_budget.json)
 const subUses = new Map([...gameSubFiles].map((f) => [f, new Map()]));
 function note(consumer, target, names) {
   if (target === consumer) return;
@@ -158,7 +160,7 @@ for (const f of gameFiles) {
   report.push({ file: rel(f), kind, users: external.map(rel).sort(), exports: ex.length, unused, namespaceUsed: star });
 }
 
-// --sub: dezelfde meting voor de submodules (vehicle/, audio/, scene3d/, ...): ongebruikte exports per submodule, alleen ter info.
+// --sub: dezelfde meting voor de submodules (vehicle/, audio/, scene3d/, ...): ongebruikte exports per submodule.
 const subReport = [...gameSubFiles].map((f) => {
   const cons = subUses.get(f);
   const src = srcOf.get(f) || fs.readFileSync(f, 'utf8');
@@ -170,22 +172,33 @@ const subReport = [...gameSubFiles].map((f) => {
   return { file: rel(f), exports: ex.length, users: [...cons.keys()].length, unused };
 }).filter((r) => r.unused.length).sort((a, b) => b.unused.length - a.unused.length);
 if (process.argv.includes('--sub')) {
-  console.log(`game/js submodules: ${gameSubFiles.size} modules, ${subReport.reduce((a, r) => a + r.unused.length, 0)} ongebruikte exports in ${subReport.length} modules (alleen ter info, telt niet mee voor de drempel)`);
+  console.log(`game/js submodules: ${gameSubFiles.size} modules, ${subReport.reduce((a, r) => a + r.unused.length, 0)} ongebruikte exports in ${subReport.length} modules`);
   for (const r of subReport) console.log(`  ${String(r.unused.length).padStart(3)}  ${r.file}: ${r.unused.join(', ')}`);
   process.exit(0);
 }
 
-// --json=<pad> schrijft het rapport naar een bestand in plaats van naar stdout. Nodig voor de CI:
+// --json=<pad> en --sub-json=<pad> schrijven het rapport naar een bestand in plaats van naar stdout. Nodig voor de CI:
 // op de Linux-runner kwam `--json` via een pijp verminkt terug (Unterminated string, #140), terwijl
 // dezelfde code op Windows wel goed ging. Een bestand omzeilt de pijp en de codering daarvan.
 const jsonArg = process.argv.find((a) => a.startsWith('--json'));
-if (jsonArg) {
-  const tekst = JSON.stringify(report, null, 1);
-  const doel = jsonArg.includes('=') ? jsonArg.slice(jsonArg.indexOf('=') + 1) : '';
-  if (doel) {
-    fs.writeFileSync(doel, tekst);
-    console.log(`dead_code: ${report.length} modules naar ${doel}`);
-  } else process.stdout.write(tekst + '\n');
+const subJsonArg = process.argv.find((a) => a.startsWith('--sub-json'));
+if (jsonArg || subJsonArg) {
+  if (jsonArg) {
+    const tekst = JSON.stringify(report, null, 1);
+    const doel = jsonArg.includes('=') ? jsonArg.slice(jsonArg.indexOf('=') + 1) : '';
+    if (doel) {
+      fs.writeFileSync(doel, tekst);
+      console.log(`dead_code: ${report.length} modules naar ${doel}`);
+    } else process.stdout.write(tekst + '\n');
+  }
+  if (subJsonArg) {
+    const tekst = JSON.stringify(subReport, null, 1);
+    const doel = subJsonArg.includes('=') ? subJsonArg.slice(subJsonArg.indexOf('=') + 1) : '';
+    if (doel) {
+      fs.writeFileSync(doel, tekst);
+      console.log(`dead_code: ${subReport.length} submodules naar ${doel}`);
+    } else process.stdout.write(tekst + '\n');
+  }
   process.exit(0);
 }
 

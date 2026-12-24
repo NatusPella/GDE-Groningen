@@ -56,7 +56,7 @@ export const LEGENDA = [
 // Markers die dezelfde vorm, kleur en glyph delen omdat het één dienst in varianten is: de variant staat in de tooltip en de naam. Alles wat
 // hier niet in staat moet een eigen combinatie van vorm, kleur en glyph hebben (kaart_ds3_test).
 export const FAMILIES = [
-  ['livebus', 'roosterbus', 'kaapbus'], ['sj-taxi', 'sj-taxinacht'], ['sj-bus', 'sj-lijn', 'sj-schoolrit', 'sj-museumbus'],
+  ['livebus', 'roosterbus', 'kaapbus', 'ov-halte'], ['sj-taxi', 'sj-taxinacht'], ['sj-bus', 'sj-lijn', 'sj-schoolrit', 'sj-museumbus'],
   ['sj-rondvaart', 'sj-rondvaarttour', 'sj-tjalke', 'sj-veerdienst', 'sj-zeeschipwad', 'sj-zeeschipeems', 'sj-binnenvaart'],
   ['sj-helix', 'sj-niemeyer', 'sj-vandermeden'], ['sj-bernard', 'sj-berging', 'sj-bernardrit'], ['sj-suikerbieten', 'sj-bietenoogst'],
   // G42 (#1460): de nachtvariant en de landklussen horen bij hun dagbaan of rit, net als taxi en nachttaxi

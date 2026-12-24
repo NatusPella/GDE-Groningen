@@ -24,7 +24,7 @@ export const ICON_MAP = {
   kompas: 'compass', navigatie: 'navigation-arrow', route: 'path', bord: 'signpost',
   // Voertuigen
   auto: 'car', bus: 'bus', trein: 'train', tram: 'tram', boot: 'boat', zeilboot: 'sailboat',
-  vliegtuig: 'airplane', fiets: 'bicycle', scooter: 'moped', motor: 'motorcycle', tractor: 'tractor',
+  vliegtuig: 'airplane', fiets: 'bicycle', scooter: 'moped', motor: 'motorcycle', tractor: 'tractor', koffer: 'briefcase', voetbal: 'soccer-ball',
   vrachtwagen: 'truck', taxi: 'taxi', politieauto: 'police-car', brandweer: 'fire-truck',
   helikopter: 'drone', afslag_rechts: 'arrow-bend-up-right', afslag_links: 'arrow-bend-up-left', omdraaien: 'arrow-counter-clockwise',
   ambulance: 'ambulance', parachute: 'parachute', stuur: 'steering-wheel', toerental: 'gauge',

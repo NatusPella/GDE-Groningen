@@ -51,8 +51,8 @@ ok(/minimapRoute: true,/.test(settings) && /routeArrows: true,/.test(settings), 
 ok(TAB_KEYS.display.includes('minimapRoute') && TAB_KEYS.display.includes('routeArrows'), 'op het tabblad Interface');
 ok(SYNONYMS.routeArrows && SYNONYMS.minimapRoute, 'vindbaar met zoekwoorden');
 ok(dependency('minimapRoute', { showMinimap: false }) && !dependency('minimapRoute', { showMinimap: true }), 'de routelijn hangt aan de minimap');
-const pm = read('pausemenu.js');
-ok(/toggle\('minimapRoute', 'Routelijn op de minimap'/.test(pm) && /toggle\('routeArrows', 'Routepijlen bij afslagen'/.test(pm), 'twee rijen in Instellingen');
+const pm = read('pausemenu.js') + read('settingsui.js');
+ok(/toggle\('minimapRoute', 'Routelijn'/.test(pm) && /toggle\('routeArrows', 'Routepijlen'/.test(pm), 'twee rijen in Instellingen');
 ok(/getSettings\(\)\.minimapRoute !== false\) for \(let pass = 0; pass < 2; pass\+\+\) for \(const route of getRoutes\(\)\)/.test(read('hud_panel.js')), 'de minimap tekent de lijn alleen als hij aanstaat');
 
 // bedrading en prestaties van de 3D-kant

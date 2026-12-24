@@ -5,7 +5,7 @@
 //
 // Privacy (constitution 4 en 10): een sessie is standaard privé; openbaar maken is een bewuste keuze van de speler die hoost, met een
 // naam die door het filter komt (net/serverlijst.js schoonNaam). Er staat nooit een IP-adres of wachtwoord in een regel of melding.
-import { classifyInput } from './lobby.js';
+import { classifyInput, INVOER_MAX } from './lobby.js';
 import { schoonNaam, filterEnSorteer, STANDAARD_NAAM } from './net/serverlijst.js';
 import { DEFAULT_MAX, MIN_MAX, ABS_MAX } from './coopplayers.js';
 
@@ -16,13 +16,13 @@ export const NAAM_MAX = 24;
 export const TEKST = {
   eyebrow: 'Samen spelen',
   titel: 'Serverbrowser',
-  uitleg: 'Kies een openbare sessie, open zelf een sessie met Hosten of sluit aan met een code. Pas daarna kies je je savegame.',
+  uitleg: 'Kies een sessie, open er zelf een of sluit aan met een code.',
   lijstKop: 'Openbare sessies',
   laden: 'Zoeken naar openbare sessies…',
   herverbinden: 'Opnieuw verbinden met de openbare servers…',
-  leeg: 'Er zijn nu geen openbare sessies. Open er zelf een met Hosten, of sluit aan met de code van een vriend.',
+  leeg: 'Er zijn nu geen openbare sessies. Open er zelf een.',
   offlineKop: 'Openbare servers niet bereikbaar',
-  offline: 'De openbare servers zijn niet bereikbaar. Controleer je internet. Hosten en aansluiten met een code kan nog wel.',
+  offline: 'De openbare servers zijn niet bereikbaar. Hosten en een code werken nog.',
   opnieuw: 'Opnieuw proberen',
   verouderd: 'De openbare servers zijn nu niet bereikbaar. Deze lijst wordt even niet bijgewerkt.',
   verouderdHerverbinden: 'Opnieuw verbinden met de openbare servers… De lijst wordt zo weer bijgewerkt.',
@@ -37,7 +37,7 @@ export const TEKST = {
   hostenUitleg: 'Jij opent de wereld; de anderen spelen mee met hun eigen voortgang.',
   naamLabel: 'Naam van de sessie',
   openbaarLabel: 'Openbaar in de lijst',
-  openbaarHulp: 'Standaard is een sessie privé: alleen wie je code heeft kan aansluiten. Openbaar zet de naam, het aantal spelers en de versie in de lijst, zonder IP-adres.',
+  openbaarHulp: 'Privé is standaard. Openbaar toont naam, spelers en versie, zonder IP-adres.',
   limietLabel: 'Hoeveel spelers',
   hostenKnop: 'Hosten',
   codeKop: 'Aansluiten met een code',
@@ -150,7 +150,7 @@ export function reduceBrowser(s, ev) {
       n.verouderd = ov.verouderd;
       return n;
     }
-    case 'code-typ': n.code = String(ev.tekst ?? '').slice(0, 80); n.codeFout = ''; return n;
+    case 'code-typ': n.code = String(ev.tekst ?? '').slice(0, INVOER_MAX); n.codeFout = ''; return n;
     case 'code-ga': {
       const r = leesCode(s.code, s.caps);
       if (!r.ok) return { ...n, codeFout: r.reason };

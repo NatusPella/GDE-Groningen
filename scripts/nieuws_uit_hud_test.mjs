@@ -25,7 +25,7 @@ ok(/if \(n && getSettings\(\)\.nieuwsInBeeld\) showCard\(/.test(rl) && /else if 
 
 const st = src('settings.js');
 ok(/\n  nieuwsInBeeld: false,/.test(st), 'standaard uit');
-ok(/toggle\('nieuwsInBeeld', 'Nieuws in beeld'/.test(src('pausemenu.js')), 'de schakelaar staat in Instellingen > Interface');
+ok(/toggle\('nieuwsInBeeld', 'Nieuws'/.test(src('pausemenu.js')), 'de schakelaar staat in Instellingen > Interface');
 ok(/display: \['hudMode', 'nieuwsInBeeld'/.test(src('settingsrules.js')), 'en hoort bij dat tabblad');
 
 console.log(`nieuws_uit_hud_test: ${n - fails}/${n}`);
