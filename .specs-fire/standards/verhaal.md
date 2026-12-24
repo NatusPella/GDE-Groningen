@@ -33,7 +33,7 @@ zomer en in de stem van de vaste cast; tekst is data (canon, script, build, spel
 
 De data: 465 scènes, 3.866 regels in act 1 tot en met 6; 64 zijn stille appjes en 64 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
 1.390 andere gesproken regels hebben een opname, stand 21-11). Een regel zonder opname toont
-het spel als ondertitel met leestijd (`game/js/storytext.js:53`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
+het spel als ondertitel met leestijd (`game/js/storytext.js:197`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
 letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 0019,
 #462); wat nog geen opname heeft blijft ondertitel (`docs/verhaal/nieuw/07-TTS-RAMING.md:3`).
 
@@ -113,7 +113,7 @@ blijft als keeper en vriendin van Tessa in akte 4 (besluit coördinator 23-11).
    `card`-optie op die regel, anders verschijnt er niets.
 6. **Een stem of een ondertitel**: elke uiting is `stem`, `radio`, `telefoon` of
    bewust stil (`app-stil`); zonder opname volgt de tekst met leestijd
-   (`game/js/storytext.js:53`).
+   (`game/js/storytext.js:197`).
 7. **Eén functie per missie** met een oorzaak-gevolg-beat, anders wordt het een
    zijmissie of reisbeat (`docs/verhaal/nieuw/00-OVERZICHT.md:142`).
 8. **Samen spelen en film**: elke scène met een scènebeschrijving (`playScript`) gaat als data naar de gasten en speelt een gast lokaal na; alle andere momenten (`playCinematic`: wijkflyover, landmerk, crash, wanted5, missie-intro's, intocht, thuiskomst, dood, aftiteling) spelen **per speler, lokaal** (niets alleen de host, ADR 0069) en hebben minstens één regel voor de gastkaart (#712, `COOP-GAST.md`). Eén regel per missie of scène — doet een gast mee (J of N), wat
