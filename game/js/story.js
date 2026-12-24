@@ -68,8 +68,8 @@ import { getGaragesForRender } from './garages.js';
 import { inHomeFlat, getHomeForRender, flatStage, homeSpawnPoint, setVerhaalThuisBron, stepOutForCutscene, backUpAfterCutscene } from './home.js';
 import { stepPlaysAtHome } from './spawnbinnen.js';
 import { isShopOpen } from './shopui.js';
-import { maybeOfferHelp, noteStepCleared } from './assistlive.js';
-import { playCinematic, isCinematicActive, skipCinematic, sinceCinematic, isBannerUp, setOpeningDueProbe } from './cinematics.js';
+import { assistActive, canOfferBannerHelp, toggleLightAssist, noteStepCleared } from './assistlive.js';
+import { playCinematic, isCinematicActive, skipCinematic, sinceCinematic, isBannerUp, setOpeningDueProbe, setOverslaanHaak, setHulpHaak } from './cinematics.js';
 import { playScript } from './cutscenehost.js';
 import { roofAt } from './camerapath.js';
 import { isInWater } from './util.js';
@@ -1480,14 +1480,17 @@ function skipEarned(step) {
 }
 
 // Wat een overslag altijd tegenhoudt (storyskip.js): een stap met noSkip, een film, een gast in de missie van de gastheer.
-const skipBlocked = (step) => skipBlockers(step, { cinematic: isCinematicActive(), clientInHostMission: world.coopRole === 'client' && isMissionActive() });
+const skipBlocked = (step, { allowCinematic = false, clientInHostMission = null } = {}) => skipBlockers(step, {
+  cinematic: !allowCinematic && isCinematicActive(),
+  clientInHostMission: clientInHostMission == null ? (world.coopRole === 'client' && isMissionActive()) : !!clientInHostMission,
+});
 
-export function canSkipCurrent({ force = false } = {}) {
+export function canSkipCurrent({ force = false, allowCinematic = false, clientInHostMission = null } = {}) {
   const step = rt.cur;
   if (!step || step.end) return false;
   if (skipBlockers(step, {}).length) return false;   // noSkip geldt ook voor de ontwikkelaarsknop
   if (isMissionActive() && !(step.kind === 'mission' && activeMissionIndex() === missionIdx(step))) return false;
-  if (!force && skipBlocked(step).length) return false;
+  if (!force && skipBlocked(step, { allowCinematic, clientInHostMission }).length) return false;
   return force || skipEarned(step);
 }
 
@@ -1498,13 +1501,40 @@ function skipOffered() {
 }
 
 // De bevestiging voor het menu en het scherm (storyskip.js skipExplain): wat je mist. null als er niets over te slaan valt.
-export function getSkipPlan() {
+export function getSkipPlan({ allowCinematic = false, clientInHostMission = null } = {}) {
   const step = rt.cur;
-  if (!step || step.end || !canSkipCurrent()) return null;
+  if (!step || step.end || !canSkipCurrent({ allowCinematic, clientInHostMission })) return null;
   const def = step.kind === 'mission' ? getMissionDefs()[missionIdx(step)] : null;
   const won = step.kind === 'mission' && isMissionCompleted(missionIdx(step)) && !state.skipped.has(step.id);
   const pay = step.kind === 'mission' ? scaleIncome(skipPay((def && def.reward) || step.reward || 0, won)) : 0;
   return { id: step.id, kind: step.kind, pay, ...skipExplain(step, { pay }) };
+}
+
+// Herstelacties op de faalkaart (cinematics.js setOverslaanHaak / setHulpHaak): direct naast Opnieuw proberen, zonder losse pop-ups achteraf.
+function bannerSkipAction({ gezamenlijk = false } = {}) {
+  if (!world) return null;
+  const step = rt.cur;
+  if (!step || step.end || step.kind !== 'mission') return null;
+  const plan = getSkipPlan({ allowCinematic: true, clientInHostMission: world.coopRole === 'client' && (isMissionActive() || !!gezamenlijk) });
+  if (!plan) return null;
+  const noot = plan.mist && plan.mist[0] ? plan.mist[0] : 'Geen volle beloning';
+  const vraag = `${noot}. Druk nog eens op {O} om over te slaan.`;
+  return {
+    bevestigHtml: braceKeysHtml(vraag),
+    bevestigTekst: vraag.replace('{O}', 'O'),
+    voerUit: () => {
+      if (isCinematicActive()) skipCinematic();
+      groepAkkoord(world, 'verhaalstap', null, () => skipCurrent({ confirmed: true }), null);
+    },
+  };
+}
+
+function bannerHelpAction() {
+  if (!world) return null;
+  const step = rt.cur;
+  if (!step || step.end || step.kind !== 'mission') return null;
+  if (!canOfferBannerHelp(step.id, state.fails[step.id] || 0)) return null;
+  return { aan: assistActive(), schakel: () => toggleLightAssist() };
 }
 
 // force: de ontwikkelaarsknop en de verhaaltest (geen bevestiging). Anders vraagt de speler het zelf, na een bevestiging in de
@@ -1646,15 +1676,10 @@ function onFailed(w, i) {
   const step = rt.cur;
   if (!step || step.end || step.kind !== 'mission' || missionIdx(step) !== i) return;
   state.fails[step.id] = (state.fails[step.id] || 0) + 1;
-  rt.skipUntil = w.time + SKIP_OFFER_S;
-  // vastgelopen? na de tweede mislukking wijst een melding de weg naar de overslag (Overzicht, Vastgelopen?)
   if (state.fails[step.id] === 2) {
-    const tip = stepTip(step.id);   // #1682: stap-eigen tip eerst, de overslag erachteraan
+    const tip = stepTip(step.id);   // #1682: stap-eigen tip bij herhaald falen
     if (tip) w.addMessage(tip, 7);
-    w.addMessage('Zit je vast? Menu, Spel, Overzicht, Vastgelopen: daar sla je de missie over.', 6);
   }
-  // hulp aanbieden na twee mislukkingen (#215): even na het mislukscherm
-  rt.helpOffer = { at: w.time + 4, id: step.id };
 }
 
 function onGated() {
@@ -1694,6 +1719,8 @@ export function initStory(w) {
   zetVariantHaak(() => (rt.cur && !rt.cur.end && rt.cur.goal && rt.cur.goal.type === 'dienst' && rt.base && rt.base.phase === 'werk' ? variantVanDoel(rt.cur.goal) : null));
   initStoryEikea(w, () => (rt.cur && !rt.cur.end && rt.cur.goal && rt.cur.goal.type === 'eikea' ? rt.base : null));
   initSkipUi();
+  setOverslaanHaak(bannerSkipAction);
+  setHulpHaak(bannerHelpAction);
   // kwaliteitsronde 0.70 (S6): de meldingenwachtrij ruimt bij de start van een andere missie de meldingen van de vorige op
   setNoticeScopeSource(() => activeMissionIndex());
   registerNarrative('say', { active: () => (!!world && (rt.sayUntil || 0) > world.time) || bridgeActive() });
@@ -1771,11 +1798,6 @@ export function updateStory(dt, w) {
   rt.runT = step && !step.end && step.kind === 'mission' && activeMissionIndex() === missionIdx(step) ? (rt.runT || 0) + dt : 0;
   updateSkipUi();
   // P28 (B5): het softlockvangnet draait los van updateStory (updateSoftlock, door main.js in een eigen frameGuard): een fout hierboven zet het niet stil
-  if (rt.helpOffer && w.time > rt.helpOffer.at && !isCinematicActive() && !isBannerUp() && !w.paused) {
-    const o = rt.helpOffer;
-    rt.helpOffer = null;
-    maybeOfferHelp(w, o.id, state.fails[o.id] || 0);
-  }
   updateCharacter(w);
   if (w.input && w.input.wasPressed && w.input.wasPressed(FREE_SWAP_KEY) && !inSamenSessie(w)) tryFreeSwap(w);
   updateStoryTalk(dt, w);

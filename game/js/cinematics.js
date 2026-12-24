@@ -76,6 +76,7 @@ const LANDMARK_RADIUS = 55;
 const CRASH_COOLDOWN_MS = 20000;
 const BANNER_TIME = 3.8;
 const FAIL_BANNER_TIME = 2.8;
+const FAIL_ACTIONS_BANNER_TIME = 7.5;
 // after this long, playing on (moving, a click, a key) takes the banner away
 const BANNER_GRACE = 0.9;
 const CAM_MODES = ['', 'BUMPER', 'ZIJKANT', 'HELIKOPTER', 'TELELENS', 'BINNENIN'];
@@ -117,6 +118,10 @@ let banner = null;
 // doet (de nieuwe poging); de kaart en het filmpje gaan dan meteen weg.
 let opnieuwHaak = null;
 export function setOpnieuwHaak(fn) { opnieuwHaak = typeof fn === 'function' ? fn : null; }
+let overslaanHaak = null;
+export function setOverslaanHaak(fn) { overslaanHaak = typeof fn === 'function' ? fn : null; }
+let hulpHaak = null;
+export function setHulpHaak(fn) { hulpHaak = typeof fn === 'function' ? fn : null; }
 let prevWanted = 0;
 let lastImpactSeen = null;
 let lastCrashAt = -Infinity;
@@ -820,7 +825,40 @@ export function updateCinematics(dt, w) {
     if (banner && banner.opnieuw && (banner.onOpnieuw ? banner.out < 0 : opnieuwHaak) && w && w.input && w.input.wasPressed('enter')) {
       w.input.consume('enter');
       const eigen = banner.onOpnieuw;
+      if (banner.moment && banner.moment.sluit) banner.moment.sluit();
       try { if (eigen) { eigen(); if (banner && banner.out < 0) { banner.out = banner.t; els.banner.classList.add('out'); } } else opnieuwHaak(); } catch (e) { /* een nieuwe poging mag de scène nooit breken */ }
+    }
+    if (banner && banner.overslaan && banner.out < 0 && w && w.input && w.input.wasPressed('o')) {
+      w.input.consume('o');
+      if (!banner.overslaanBevestig) {
+        banner.overslaanBevestig = true;
+        banner.gepauzeerd = true;
+        banner.t = 0;
+        if (banner.moment) {
+          banner.moment.houdVast();
+          banner.moment.bijwerk({ overslaanVraag: banner.overslaan.bevestigHtml, overslaanVraagTekst: banner.overslaan.bevestigTekst });
+        }
+      } else {
+        banner.overslaanBevestig = false;
+        banner.gepauzeerd = false;
+        const voerUit = banner.overslaan.voerUit;
+        banner.out = banner.t;
+        els.banner.classList.add('out');
+        if (banner.moment && banner.moment.sluit) banner.moment.sluit();
+        try { if (voerUit) voerUit(); } catch (e) { /* een overslag mag de scène nooit breken */ }
+      }
+    }
+    if (banner && banner.hulp && banner.out < 0 && w && w.input && w.input.wasPressed('h')) {
+      w.input.consume('h');
+      try {
+        const aan = !!banner.hulp.schakel();
+        banner.hulp.aan = aan;
+        banner.t = 0;
+        if (banner.moment) {
+          if (!banner.gepauzeerd) banner.moment.verleng(FAIL_ACTIONS_BANNER_TIME * 1000);
+          banner.moment.bijwerk({ hulpAan: aan });
+        }
+      } catch (e) { /* hulp schakelen mag de scène nooit breken */ }
     }
     if (chipTimer > 0 && (chipTimer -= dt) <= 0) els.chip.classList.remove('visible');
   } else if (gastKopie && !hold && menuOpen) {
@@ -1631,7 +1669,21 @@ export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stat
   // herkansing met één toets: een mislukte missie gebruikt de gedeelde haak, een activiteit geeft zijn eigen onOpnieuw mee (ook na een medaille: nog een keer)
   const eigenOpnieuw = typeof onOpnieuw === 'function' ? onOpnieuw : null;
   const magOpnieuw = !!eigenOpnieuw || (!!opnieuw && kind === 'fail');
-  const moment = showBigMoment({ ...momentVanBanner({ kind, title, reason, reward, missie, dienst }), ...(klein ? { klein } : null), gast: isGast(world), eigen: eigen && !gezamenlijk, gezamenlijk, deelnemer, opnieuwToets: magOpnieuw ? keyTextHtml('{ENTER}') : '' });
+  const herstelToegestaan = kind === 'fail' && !dienst && !eigenOpnieuw;
+  const overslaanActie = herstelToegestaan && overslaanHaak ? overslaanHaak({ gezamenlijk }) : null;
+  const hulpActie = herstelToegestaan && hulpHaak ? hulpHaak() : null;
+  const moment = showBigMoment({
+    ...momentVanBanner({ kind, title, reason, reward, missie, dienst }),
+    ...(klein ? { klein } : null),
+    gast: isGast(world),
+    eigen: eigen && !gezamenlijk,
+    gezamenlijk,
+    deelnemer,
+    opnieuwToets: magOpnieuw ? keyTextHtml('{ENTER}') : '',
+    overslaanToets: overslaanActie ? keyTextHtml('{O}') : '',
+    hulpToets: hulpActie ? keyTextHtml('{H}') : '',
+    hulpAan: !!(hulpActie && hulpActie.aan),
+  });
   b.classList.toggle('bm-vervangen', !!moment);
   b.classList.toggle('bm-geen-cijfers', !!moment && !(stats && stats.length));
   b.dataset.kind = kind;
@@ -1649,7 +1701,8 @@ export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stat
   void b.offsetWidth;
   b.classList.add('in');
   // one banner at a time: a new one replaces whatever was up
-  banner = { t: 0, time: kind === 'fail' ? FAIL_BANNER_TIME : BANNER_TIME, out: -1, rewardDoel, rewardGetoond: 0, opnieuw: magOpnieuw, onOpnieuw: eigenOpnieuw };
+  const bannerTijd = kind === 'fail' ? (overslaanActie || hulpActie ? FAIL_ACTIONS_BANNER_TIME : FAIL_BANNER_TIME) : BANNER_TIME;
+  banner = { t: 0, time: bannerTijd, out: -1, rewardDoel, rewardGetoond: 0, opnieuw: magOpnieuw, onOpnieuw: eigenOpnieuw, moment, overslaan: overslaanActie, overslaanBevestig: false, hulp: hulpActie, gepauzeerd: false };
 }
 
 const MOVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
@@ -1673,9 +1726,11 @@ function updateBanner(dt) {
       els.bReward.textContent = `+ ${euro(waarde)}`;
     }
   }
-  if (banner.out < 0 && (banner.t > banner.time || (banner.t > BANNER_GRACE && !active && playingOn()))) {
+  const verlopen = !banner.gepauzeerd && banner.t > banner.time;
+  if (banner.out < 0 && (verlopen || (banner.t > BANNER_GRACE && !active && playingOn()))) {
     banner.out = banner.t;
     els.banner.classList.add('out');
+    if (banner.moment && banner.moment.sluit) banner.moment.sluit();
   }
   if (banner.out >= 0 && banner.t > banner.out + 0.55) {
     els.banner.hidden = true;
