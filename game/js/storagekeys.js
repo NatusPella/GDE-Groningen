@@ -130,8 +130,10 @@ export const BASE_KEYS = {
   exploration: 'gde-verkenning-v1',
   // which save the kept progress belongs to (savescope.js, 22-11): per player and per device, never part of a savegame, no network message
   saveScope: 'gde-save-scope',
-  // the IndexedDB database with per-game saves and dynamic top-level save slots (savestoreidb.js, slotstore.js)
+  // the IndexedDB database with per-game saves (savestoreidb.js, stays at v1 so downgrades keep working)
   saveStore: 'gde-saves',
+  // separate IndexedDB database for dynamic top-level save slots (slotstore.js, v1)
+  slotStore: 'gde-save-slots-db',
   // synchronous beforeunload/pagehide autosave safety buffer replayed into IndexedDB on next boot (slotstore.js)
   saveUnloadBuffer: 'gde-save-unload',
   // one-time marker set only after localStorage -> IndexedDB slot migration commits and verifies read-back

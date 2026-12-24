@@ -9,7 +9,7 @@
 // - Pure (no DOM, no three.js): the storage is passed in, scripts/saveslots_test.mjs runs it.
 //   savegame.js does the world <-> save part.
 import { KEYS, LEGACY_SLOT_SCAN_MAX, slotKey, slotRecoveryKey, slotThumbKey } from './storagekeys.js';
-import { getActiveSlotStorage, flushSlotWrites, isIdbSlotMode, getFallbackStatusText } from './slotstore.js';
+import { getActiveSlotStorage, flushSlotWrites, isIdbSlotMode, isSlotStoreUnavailable, getFallbackStatusText, getUnavailableStatusText } from './slotstore.js';
 import { migrateSave, savedArc, SAVE_VERSION } from './savemigrate.js';
 import { ARC_ID } from './storyarc.js';
 import { cleanProfile, difficultySummary } from './difficulty.js'; // #1169: het niveau van een save als klein label
@@ -286,7 +286,7 @@ export function listSlots(ls) {
 // Allocates the lowest unused dynamic slot ID >= 1 (no 8-slot ceiling). Returns 0 only if storage is unavailable.
 export function freeSlot(ls) {
   const s = ls0(ls);
-  if (!s) return 0;
+  if (!s || s._isUnavailable) return 0;
   for (let n = 1; n <= 100000; n++) {
     if (getRaw(s, slotKey(n)) == null && getRaw(s, slotRecoveryKey(n)) == null) return n;
   }
@@ -398,9 +398,15 @@ export function lastWrittenText(ls, n) {
 const RECOVERY_EVERY_MS = 120000;
 const VERIFY_EVERY = 5;
 const lightState = new Map(); // slotKey -> { recoveryAt, sinceVerify }
+export function clearLastWritten(n) {
+  if (validSlot(n)) {
+    lastWritten.delete(slotKey(n));
+    dropSlotCache(n);
+  }
+}
 export function writeSlotRaw(ls, n, text, opts = {}) {
   const s = ls0(ls);
-  if (!s) return false;
+  if (!s || s._isUnavailable) return false;
   const key = slotKey(n);
   const known0 = lastWrittenText(ls, n);
   const now = Date.now();
@@ -415,7 +421,8 @@ export function writeSlotRaw(ls, n, text, opts = {}) {
   }
   const verify = !st || ++st.sinceVerify >= VERIFY_EVERY;
   const put = () => {
-    s.setItem(key, text);
+    if (s._isIdbAdapter && opts.force) s.setItem(key, text, { force: true });
+    else s.setItem(key, text);
     if (verify && s.getItem(key) !== text) { const e = new Error('read-back differs'); e.torn = true; throw e; }
     if (st && verify) st.sinceVerify = 0;
   };
@@ -454,6 +461,8 @@ export function takenNames(ls) {
 // #985: de reden van een mislukte save in gewone taal. De technische tekst (Engels) gaat naar het
 // Foutrapport; de speler leest wat er aan de hand is.
 export function saveFailText(e) {
+  if (e && (e.conflict || e.name === 'SlotConflictError')) return 'dit opgeslagen spel is in een ander venster gewijzigd';
+  if (e && (e.unavailable || e.name === 'SlotUnavailableError')) return 'de opslagdatabase is tijdelijk niet beschikbaar';
   const naam = e && e.name ? String(e.name) : '';
   const tekst = e && e.message ? String(e.message) : String(e || '');
   if (/quota|full|ruimte/i.test(naam + ' ' + tekst)) return 'de opslag van je browser is vol';
@@ -655,6 +664,20 @@ export async function writeSlotAsync(ls, n, save) {
 }
 
 export async function createSlotAsync(ls, name, want = 0, fresh = false) {
+  const s = ls0(ls);
+  if (!s || s._isUnavailable) return 0;
+  if (s._isIdbAdapter && typeof s.allocateSlot === 'function') {
+    try {
+      const res = await s.allocateSlot({ want, name: cleanName(name), fresh, defaultNameFn: defaultName });
+      if (!res || !res.n) return 0;
+      dropScope(s, res.n);
+      if (!ls && typeof localStorage !== 'undefined' && s !== localStorage) dropScope(localStorage, res.n, s);
+      await commitIfIdb(ls);
+      return res.n;
+    } catch (e) {
+      return 0;
+    }
+  }
   const n = createSlot(ls, name, want, fresh);
   if (n) { try { await commitIfIdb(ls); } catch (e) { return 0; } }
   return n;
@@ -673,12 +696,45 @@ export async function renameSlotAsync(ls, n, name) {
 }
 
 export async function copySlotAsync(ls, n) {
+  const s = ls0(ls);
+  if (!s || s._isUnavailable) return { ok: false, why: 'opslaan' };
+  if (s._isIdbAdapter && typeof s.allocateSlot === 'function') {
+    const r = readSlot(ls, n);
+    if (!r.data) return { ok: false, why: 'leeg' };
+    const name = cleanName(`${nameOf(ls, n).slice(0, NAME_MAX - 8)} (kopie)`);
+    let alloc;
+    try { alloc = await s.allocateSlot({ want: 0, name, fresh: false, defaultNameFn: defaultName }); } catch (e) { return { ok: false, why: 'opslaan' }; }
+    if (!alloc || !alloc.n) return { ok: false, why: 'vol' };
+    const to = alloc.n;
+    if (!(await writeSlotAsync(ls, to, { ...r.data, spelId: nieuwSpelId() }))) {
+      await deleteSlotAsync(ls, to).catch(() => {});
+      return { ok: false, why: 'opslaan' };
+    }
+    const th = readThumb(ls, n);
+    if (th) await writeThumbAsync(ls, to, th).catch(() => {});
+    return { ok: true, n: to, name };
+  }
   const res = copySlot(ls, n);
   if (res.ok) { try { await commitIfIdb(ls); } catch (e) { return { ok: false, why: 'opslaan' }; } }
   return res;
 }
 
 export async function importAsNewSlotAsync(ls, text) {
+  const s = ls0(ls);
+  if (!s || s._isUnavailable) return { ok: false, why: 'opslaan' };
+  if (s._isIdbAdapter && typeof s.allocateSlot === 'function') {
+    const p = parseImport(text);
+    if (!p.ok) return p;
+    let alloc;
+    try { alloc = await s.allocateSlot({ want: 0, name: p.name, fresh: false, defaultNameFn: defaultName }); } catch (e) { return { ok: false, why: 'opslaan' }; }
+    if (!alloc || !alloc.n) return { ok: false, why: 'vol' };
+    const to = alloc.n;
+    if (!(await writeSlotAsync(ls, to, { ...p.data, spelId: nieuwSpelId() }))) {
+      await deleteSlotAsync(ls, to).catch(() => {});
+      return { ok: false, why: 'opslaan' };
+    }
+    return { ok: true, n: to, name: p.name || defaultName(to) };
+  }
   const res = importAsNewSlot(ls, text);
   if (res.ok) { try { await commitIfIdb(ls); } catch (e) { return { ok: false, why: 'opslaan' }; } }
   return res;
@@ -708,4 +764,4 @@ export async function writeThumbAsync(ls, n, url) {
   return ok;
 }
 
-export { flushSlotWrites, isIdbSlotMode, getFallbackStatusText };
+export { flushSlotWrites, isIdbSlotMode, isSlotStoreUnavailable, getFallbackStatusText, getUnavailableStatusText };

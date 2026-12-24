@@ -248,6 +248,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | `bezit` | speler | Percelen en panden van deze speler (#1097); per speler (#429), nooit in een savegame. |
 | `garageOntdekt` | speler | Welke voertuigen deze speler kent voor de garage (22-11); per speler (#429), nooit in een savegame, niet gedeeld. |
 | `saveStore` | wereld | De drie automatische, de snelle en de eigen savegames per spel (IndexedDB, savestore.js): van het spel van wie het opende, zoals de savegame zelf; een gast maakt er in een sessie geen (hij bewaart alleen zijn verdiensten) en laden kan niet tijdens Samen spelen. |
+| `slotStore` | speler | Aparte IndexedDB-database (v1) voor dynamische opgeslagen spelplekken, herstelkopieën, miniaturen en voortgang per spel (slotstore.js); per speler/apparaat, nooit over het net. |
 | `saveScope` | speler | Welke save de bewaarde voortgang (prestaties, kaart, gebieden, garage, bezit) nu hoort; per speler en per apparaat, nooit over het net (savescope.js). |
 
 <!-- MATRIX:END -->

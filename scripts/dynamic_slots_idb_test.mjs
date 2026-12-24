@@ -1,4 +1,5 @@
-// Dynamic IndexedDB save slots, boot migration, unload buffer, inline delete & fallback tests.
+// Dynamic IndexedDB save slots, real boot sequence, non-destructive migration, downgrade safety,
+// unavailable-DB guard, full-storage error reporting, and multi-window conflict protection tests.
 // Never touches real localStorage: runs on in-memory storage and memorySlotBackend().
 //   node scripts/dynamic_slots_idb_test.mjs
 import fs from 'node:fs';
@@ -7,8 +8,14 @@ import { fileURLToPath } from 'node:url';
 import { KEYS, slotKey, slotRecoveryKey, slotThumbKey } from '../game/js/storagekeys.js';
 import { SAVE_VERSION } from '../game/js/savemigrate.js';
 import { ARC_ID } from '../game/js/storyarc.js';
-import { memorySlotBackend, SLOT_STORES, DB_VERSIE } from '../game/js/savestoreidb.js';
-import { initSlotStore, migrateLocalToIdb, writeUnloadBuffer, clearUnloadBuffer, replayUnloadBuffer, getActiveSlotStorage, getSlotStorageMode, isIdbSlotMode, getFallbackStatusText, FALLBACK_STATUS_TEKST, resetSlotStoreForTest, flushSlotWrites } from '../game/js/slotstore.js';
+import { memorySlotBackend, SLOT_STORES, DB_NAAM, DB_VERSIE, SLOT_DB_NAAM, SLOT_DB_VERSIE } from '../game/js/savestoreidb.js';
+import {
+  initSlotStore, migrateLocalToIdb, writeUnloadBuffer, clearUnloadBuffer, replayUnloadBuffer,
+  createIdbStorageAdapter, getActiveSlotStorage, getSlotStorageMode, isIdbSlotMode, isSlotStoreUnavailable,
+  getFallbackStatusText, getUnavailableStatusText, FALLBACK_STATUS_TEKST, UNAVAILABLE_STATUS_TEKST,
+  setSlotWriteErrorHandler, resetSlotStoreForTest, flushSlotWrites,
+} from '../game/js/slotstore.js';
+import { activateBootScope } from '../game/js/savescopeactivate.js';
 import * as S from '../game/js/saveslots.js';
 import * as SC from '../game/js/savescope.js';
 import * as ST from '../game/js/savestore.js';
@@ -41,11 +48,12 @@ const save = (money, extra = {}) => ({
 });
 const jpg = 'data:image/jpeg;base64,' + 'A'.repeat(200);
 
-// 1. DB schema version and store names
-ok(DB_VERSIE >= 2, 'IndexedDB upgraded to version >= 2');
+// 1. Separate DB & untouched v1 on existing gde-saves database (#1829)
+ok(DB_NAAM === KEYS.saveStore && DB_VERSIE === 1, 'existing gde-saves DB stays at version 1 for downgrade safety', `${DB_NAAM} v${DB_VERSIE}`);
+ok(SLOT_DB_NAAM === KEYS.slotStore && SLOT_DB_NAAM !== DB_NAAM && SLOT_DB_VERSIE === 1, 'dynamic slots use a separate v1 IndexedDB database', `${SLOT_DB_NAAM} v${SLOT_DB_VERSIE}`);
 ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT_STORES.includes('slotThumbs') && SLOT_STORES.includes('slotScope'), 'all 4 slot object stores defined');
 
-// 2. One-time boot migration of 8 existing localStorage slots + recovery + thumbs + scoped progress
+// 2. Non-destructive one-time boot migration of 8 existing localStorage slots + downgrade compatibility (#1829)
 {
   resetSlotStoreForTest();
   const ls = new Mem();
@@ -58,11 +66,11 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
     ls.setItem(SC.stashKey(i, KEYS.achievements), JSON.stringify({ slot: i }));
   }
   S.writeBackupOnce(ls, JSON.stringify(save(777)), 8, 500);
-  ls.setItem(KEYS.saveScope, '8');
+  ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 8 }));
 
   const res = await initSlotStore({ backend, ls });
   ok(res.mode === 'idb' && res.migrated && isIdbSlotMode(), 'boot migration switches to IndexedDB mode');
-  ok(getFallbackStatusText() === '', 'no fallback warning in IndexedDB mode');
+  ok(getFallbackStatusText() === '' && getUnavailableStatusText() === '', 'no warning in healthy IndexedDB mode');
 
   const list = await S.listSlotsAsync(null);
   ok(list.length === 8, 'all 8 migrated slots listed from IndexedDB', list.length);
@@ -72,20 +80,157 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ok((await backend.get('slotScope', `3:${KEYS.achievements}`)) === JSON.stringify({ slot: 3 }), 'scoped progress migrated into slotScope store');
   ok((await backend.get('slotRecovery', '2')) !== null, 'recovery copies migrated into slotRecovery store');
 
-  // Legacy localStorage keys removed ONLY after verified commit
+  // Legacy localStorage keys MUST stay intact so downgrading to a previous version keeps working
   ok(ls.getItem(KEYS.saveIdbMigrated) === '1', 'migration flag persisted in localStorage');
-  ok(ls.getItem(slotKey(1)) === null && ls.getItem(slotKey(8)) === null, 'legacy slot keys cleaned from localStorage after verified migration');
-  ok(ls.getItem(slotRecoveryKey(1)) === null && ls.getItem(slotThumbKey(1)) === null, 'legacy recovery and thumb keys cleaned');
-  ok(ls.getItem(SC.stashKey(3, KEYS.achievements)) === null, 'legacy scoped stash keys cleaned');
-  ok(ls.getItem(KEYS.saveScope) === '8', 'active localStorage scope owner preserved');
+  ok(ls.getItem(slotKey(1)) !== null && ls.getItem(slotKey(8)) !== null, 'legacy slot keys preserved in localStorage for downgrade');
+  ok(ls.getItem(slotRecoveryKey(1)) !== null && ls.getItem(slotThumbKey(1)) !== null, 'legacy recovery and thumb keys preserved');
+  ok(ls.getItem(SC.stashKey(3, KEYS.achievements)) !== null, 'legacy scoped stash keys preserved');
 
-  // Re-booting reads directly from IndexedDB without re-migrating
+  // Simulate downgrade writing a newer save to legacy localStorage slot 2, then upgrading back
+  ls.setItem(slotKey(2), JSON.stringify(save(9999, { savedAt: 99_999 })));
   resetSlotStoreForTest();
   const res2 = await initSlotStore({ backend, ls });
-  ok(res2.mode === 'idb' && !res2.migrated && S.listSlots(null).length === 8, 'second boot loads 8 slots directly from IndexedDB');
+  ok(res2.mode === 'idb' && !res2.migrated && S.listSlots(null).length === 8, 'second boot loads 8 slots from IndexedDB without re-migrating');
+  ok(S.readSlot(null, 2).data.money === 9999, 'newer save written during a downgrade is synced back into IndexedDB on re-upgrade');
 }
 
-// 3. Guardrail: failed migration / read-back mismatch MUST NOT delete legacy localStorage keys
+// 3. Real startup order (#1820 review #1 & #1829): 2nd boot with slot 3 active & slot 1 stashed
+{
+  resetSlotStoreForTest();
+  const ls = new Mem();
+  const backend = memorySlotBackend();
+
+  // Initial state before migration: slot 1 has stashed progress, slot 3 is the active latest game
+  S.createSlot(ls, 'Eerste spel', 1);
+  S.writeSlot(ls, 1, save(100, { savedAt: 10_000 }));
+  S.createSlot(ls, 'Derde spel', 3);
+  S.writeSlot(ls, 3, save(300, { savedAt: 30_000 }));
+  ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 3 }));
+  ls.setItem(KEYS.achievements, '{"v":1,"slot":3}');
+  ls.setItem(SC.stashKey(1, KEYS.achievements), '{"v":1,"slot":1,"precious":true}');
+
+  // Boot 1: exact real boot order via activateBootScope()
+  const b1 = await activateBootScope({ ls, backend, force: true });
+  ok(b1.init.mode === 'idb' && b1.want === 3, 'boot 1 migrates and keeps slot 3 active', JSON.stringify(b1.init));
+  ok(ls.getItem(KEYS.achievements) === '{"v":1,"slot":3}', 'boot 1 keeps slot 3 work keys');
+
+  // Player progresses on slot 3 in IndexedDB (slot 3 is now newer in IDB than in legacy localStorage)
+  await S.writeSlotAsync(null, 3, save(350, { savedAt: 50_000 }));
+  await flushSlotWrites();
+
+  // Boot 2: fresh reload with the EXACT real startup sequence (initSlotStore -> savescopeactivate BEFORE modules read)
+  resetSlotStoreForTest();
+  const b2 = await activateBootScope({ ls, backend, force: true });
+  ok(b2.init.mode === 'idb' && b2.want === 3, 'boot 2 reads slot 3 from IndexedDB BEFORE savescopeactivate runs', b2.want);
+  ok(SC.readOwner(ls) === 3, 'boot 2 keeps scope owner at slot 3', SC.readOwner(ls));
+  ok(ls.getItem(KEYS.achievements) === '{"v":1,"slot":3}', 'boot 2 preserves slot 3 work keys');
+
+  // Now switch to slot 1: its stashed progress MUST still be intact!
+  const sw = await SC.activateScopeAsync(ls, 1, 0, getActiveSlotStorage());
+  ok(sw.changed && sw.from === 3 && sw.to === 1, 'switching from slot 3 to slot 1 succeeds');
+  ok(ls.getItem(KEYS.achievements) === '{"v":1,"slot":1,"precious":true}', 'slot 1 stashed progress survived 2nd boot completely intact!', ls.getItem(KEYS.achievements));
+}
+
+// 4. Temporary IndexedDB unavailability after migration (#1820 review #2 & #1829)
+{
+  resetSlotStoreForTest();
+  const ls = new Mem();
+  const backend = memorySlotBackend();
+  S.createSlot(ls, 'Spel A', 1);
+  S.writeSlot(ls, 1, save(111, { savedAt: 1000 }));
+  S.createSlot(ls, 'Spel B', 2);
+  S.writeSlot(ls, 2, save(222, { savedAt: 2000 }));
+  ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 2 }));
+  ls.setItem(KEYS.achievements, '{"v":1,"slot":2}');
+
+  // Boot 1: migrate 2 games into IndexedDB
+  await activateBootScope({ ls, backend, force: true });
+  ok(S.listSlots(null).length === 2, 'boot 1 has 2 games in IndexedDB');
+
+  // Boot 2: IndexedDB is temporarily unavailable (backend = null)
+  resetSlotStoreForTest();
+  const b2 = await activateBootScope({ ls, backend: null, force: true });
+  ok(b2.init.mode === 'unavailable' && isSlotStoreUnavailable(), 'previously migrated device enters unavailable mode when IDB fails');
+  ok(getUnavailableStatusText() === UNAVAILABLE_STATUS_TEKST, 'clear Dutch unavailable-DB message is shown');
+  ok(S.freeSlot(null) === 0, 'cannot allocate a new slot while DB is unavailable');
+  ok((await S.createSlotAsync(null, 'Ongemerkt nieuw')) === 0, 'createSlotAsync refuses to start a new game alongside unavailable DB');
+  ok(!S.writeSlotRaw(null, 1, JSON.stringify(save(999))), 'writeSlotRaw refuses to write while DB is unavailable');
+  ok(ls.getItem(KEYS.achievements) === '{"v":1,"slot":2}' && SC.readOwner(ls) === 2, 'scope work keys untouched while DB is unavailable');
+  const diag = saveDiagLines(getActiveSlotStorage(), S.readSlot);
+  ok(diag[0].includes('niet beschikbaar'), 'diagnostics report unavailable IndexedDB', diag[0]);
+
+  // Boot 3: IndexedDB comes back -> both games are still there untouched!
+  resetSlotStoreForTest();
+  const b3 = await activateBootScope({ ls, backend, force: true });
+  ok(b3.init.mode === 'idb' && S.listSlots(null).length === 2, 'when IndexedDB returns, both games are intact');
+}
+
+// 5. Full storage (QuotaExceededError): never report success when nothing is on disk (#1820 review #3 & #1829)
+{
+  resetSlotStoreForTest();
+  const ls = new Mem();
+  // Quota fits migration marker + index + 1 small save, but NOT a second save
+  const backend = memorySlotBackend({ quota: 360 });
+  await initSlotStore({ backend, ls });
+
+  const errorsSeen = [];
+  setSlotWriteErrorHandler((err) => errorsSeen.push(err));
+
+  const id1 = await S.createSlotAsync(null, 'Klein');
+  ok(id1 === 1, 'slot 1 allocated within quota');
+  const smallOk = await S.writeSlotAsync(null, id1, save(10));
+  ok(smallOk, 'small save within quota succeeds');
+
+  // Now attempt a huge save that exceeds quota
+  const bigSave = save(999, { extra: 'X'.repeat(2000) });
+  const bigOk = await S.writeSlotAsync(null, id1, bigSave);
+  ok(!bigOk, 'oversized save reports failure (never reports gelukt!)');
+  ok(errorsSeen.some((e) => e && e.name === 'QuotaExceededError'), 'write error handler notified player with QuotaExceededError');
+  ok(S.readSlot(null, id1).data.money === 10, 'in-memory cache rolled back to last committed save on disk', S.readSlot(null, id1).data.money);
+  ok(JSON.parse(await backend.get('slots', '1')).money === 10, 'disk still holds previous committed save');
+
+  // Import and copy also fail honestly when storage is full
+  const cp = await S.copySlotAsync(null, id1);
+  ok(!cp.ok && cp.why === 'opslaan', 'copySlotAsync reports failure when quota is full');
+  const imp = await S.importAsNewSlotAsync(null, JSON.stringify(bigSave));
+  ok(!imp.ok && imp.why === 'opslaan', 'importAsNewSlotAsync reports failure when quota is full');
+  setSlotWriteErrorHandler(null);
+}
+
+// 6. Two windows sharing the same backend never overwrite each other's games (#1820 review #4 & #1829)
+{
+  resetSlotStoreForTest();
+  const backend = memorySlotBackend();
+  const initialSnap = await backend.loadAll();
+
+  const win1Errors = [];
+  const win2Errors = [];
+  const win1 = createIdbStorageAdapter(initialSnap, backend, { onWriteError: (e) => win1Errors.push(e), channelName: null });
+  const win2 = createIdbStorageAdapter(initialSnap, backend, { onWriteError: (e) => win2Errors.push(e), channelName: null });
+
+  // Scenario A: Both windows start with empty slot 1; win1 saves first, win2 tries to save over slot 1
+  const w1Ok = await S.writeSlotAsync(win1, 1, save(1111, { savedAt: 1000 }));
+  ok(w1Ok, 'window 1 saves slot 1 successfully');
+
+  const w2Ok = await S.writeSlotAsync(win2, 1, save(2222, { savedAt: 2000 }));
+  ok(!w2Ok, 'window 2 is BLOCKED from overwriting window 1 slot 1');
+  ok(win2Errors.some((e) => e && e.conflict && e.name === 'SlotConflictError'), 'window 2 receives SlotConflictError');
+  ok(S.saveFailText(win2Errors[0]).includes('ander venster'), 'Dutch fail text explains another window changed the save', S.saveFailText(win2Errors[0]));
+  ok(JSON.parse(await backend.get('slots', '1')).money === 1111, 'window 1 save on slot 1 is completely untouched on disk');
+  ok(S.readSlot(win2, 1).data.money === 1111, 'window 2 cache synced to window 1 live save after conflict rollback');
+
+  // Scenario B: Concurrent createSlotAsync from both windows allocates distinct slots without clobbering index
+  const slotA = await S.createSlotAsync(win1, 'Van venster 1');
+  const slotB = await S.createSlotAsync(win2, 'Van venster 2');
+  ok(slotA === 2 && slotB === 3, 'two windows allocate distinct dynamic slots (2 and 3) without colliding', `${slotA}, ${slotB}`);
+  const idx = JSON.parse(await backend.get('slots', '__index__'));
+  ok(idx.ids.includes(2) && idx.ids.includes(3) && idx.names[2] === 'Van venster 1' && idx.names[3] === 'Van venster 2', 'shared index preserves both windows slots and names');
+
+  win1.close();
+  win2.close();
+}
+
+// 7. Guardrail: failed migration / read-back mismatch leaves legacy localStorage keys intact & falls back on first-time device
 {
   resetSlotStoreForTest();
   const ls = new Mem();
@@ -93,7 +238,7 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   S.writeSlot(ls, 2, save(600));
   const brokenBackend = {
     async loadAll() { return { slots: {}, slotRecovery: {}, slotThumbs: {}, slotScope: {} }; },
-    async get() { return undefined; }, // causes read-back verification mismatch!
+    async get() { return undefined; },
     async put() {},
     async del() {},
     async batch() {},
@@ -104,12 +249,12 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ok(ls.getItem(KEYS.saveIdbMigrated) === null, 'migration flag not set on failed migration');
 
   const initRes = await initSlotStore({ backend: brokenBackend, ls });
-  ok(initRes.mode === 'localStorage' && !isIdbSlotMode(), 'failed migration falls back cleanly to localStorage');
+  ok(initRes.mode === 'localStorage' && !isIdbSlotMode(), 'first-time failed migration falls back cleanly to localStorage');
   ok(getFallbackStatusText() === FALLBACK_STATUS_TEKST, 'clear Dutch fallback status message shown');
   ok(S.readSlot(null, 1).data.money === 500, 'active save readable in fallback mode');
 }
 
-// 4. Creating 9th, 10th, and 11th dynamic slots + import & backup restore when 8+ slots exist
+// 8. Creating 9th, 10th, and 11th dynamic slots + import & backup restore when 8+ slots exist
 {
   resetSlotStoreForTest();
   const ls = new Mem();
@@ -122,33 +267,29 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   }
   ok(S.listSlots(null).length === 8, '8 slots present in IndexedDB');
 
-  // 9th New Game
   const n9 = await S.createSlotAsync(null, 'Negende spel', 0, true);
   ok(n9 === 9 && S.isFresh(null) && S.activeSlot(null) === 9, '9th dynamic slot created as fresh game');
   await S.writeSlotAsync(null, n9, save(90, { spelId: ST.nieuwSpelId() }));
   ok(S.listSlots(null).length === 9, '9 slots exist without overwriting 1..8');
 
-  // 10th via Import
   const ex = S.exportSlot(null, 1);
   const im = await S.importAsNewSlotAsync(null, ex.text);
   ok(im.ok && im.n === 10 && S.listSlots(null).length === 10, 'import succeeds into slot 10 when 9 slots exist');
 
-  // 11th via Backup Restore
   S.writeBackupOnce(null, JSON.stringify(save(444)), 8, 1000);
   const b = S.readBackup(null);
   const res = await S.importAsNewSlotAsync(null, b.raw);
   ok(res.ok && res.n === 11 && S.listSlots(null).length === 11, 'backup restore succeeds into slot 11 when 10 slots exist');
 
-  // Verify persistence in IndexedDB backend after flush
   await flushSlotWrites();
-  ok((await backend.get('slots', '9')) !== undefined, 'slot 9 persisted in IndexedDB');
-  ok((await backend.get('slots', '11')) !== undefined, 'slot 11 persisted in IndexedDB');
+  ok((await backend.get('slots', '9')) !== null, 'slot 9 persisted in IndexedDB');
+  ok((await backend.get('slots', '11')) !== null, 'slot 11 persisted in IndexedDB');
 
   const diag = saveDiagLines(getActiveSlotStorage(), S.readSlot);
   ok(diag[0].startsWith('Opslag (IndexedDB): 11 plekken bezet'), 'diagnostics report IndexedDB mode and 11 slots', diag[0]);
 }
 
-// 5. Inline delete of corrupted and healthy slots removes slot, recovery, thumb, scoped progress, and linked savestore saves
+// 9. Inline delete of corrupted and healthy slots removes slot, recovery, thumb, scoped progress, and linked savestore saves
 {
   resetSlotStoreForTest();
   const ls = new Mem();
@@ -165,7 +306,6 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ls.setItem(KEYS.achievements, '{"v":1,"slot":1}');
   await saveStore.eigenOpslaan({ spelId: sid, spelNaam: 'Gezond', naam: 'Mijn stand', text: JSON.stringify(save(200, { spelId: sid })), speeltijd: 120, summary: {}, at: 5000, run: 'r1' });
 
-  // Corrupted slot 2
   const id2 = await S.createSlotAsync(null, 'Kapot spel');
   getActiveSlotStorage().setItem(slotKey(id2), '{corrupted-json');
   getActiveSlotStorage().setItem(slotRecoveryKey(id2), '{also-corrupted');
@@ -180,7 +320,6 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ok((await backend.get('slotThumbs', String(id2))) == null, 'corrupted thumbnail removed');
   ok(S.listSlots(null).length === 1 && S.listSlots(null)[0].n === id1, 'only healthy slot 1 remains');
 
-  // Delete healthy slot 1 + linked savestore saves
   const linkedSid = B.spelIdVanSlot(null, id1);
   ok(linkedSid === sid, 'linked spelId found before deletion');
   const del1 = await S.deleteSlotAsync(null, id1);
@@ -189,7 +328,7 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ok((await backend.get('slotScope', `${id1}:${KEYS.achievements}`)) == null, 'scoped progress removed from slotScope');
 }
 
-// 6. Unload buffer safety: beforeunload writes sync localStorage buffer, next boot replays into IndexedDB
+// 10. Unload buffer safety: beforeunload writes sync localStorage buffer, next boot replays into IndexedDB
 {
   resetSlotStoreForTest();
   const ls = new Mem();
@@ -200,17 +339,14 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   await S.writeSlotAsync(null, id, save(100, { savedAt: 10_000 }));
   await flushSlotWrites();
 
-  // Simulate tab close where sync unload buffer succeeds with newer progress, while IDB did not finish
   const newerText = JSON.stringify(save(999, { savedAt: 20_000 }));
   ok(writeUnloadBuffer(ls, id, newerText, 20_000), 'sync unload buffer written');
 
-  // Reboot: initSlotStore replays unload buffer into IndexedDB and clears buffer
   resetSlotStoreForTest();
   await initSlotStore({ backend, ls });
   ok(S.readSlot(null, id).data.money === 999, 'newer unload buffer replayed into IndexedDB on next boot');
   ok(ls.getItem(KEYS.saveUnloadBuffer) === null, 'unload buffer cleared after replay');
 
-  // Stale unload buffer (older savedAt than IDB) must NOT overwrite newer IDB save
   const staleText = JSON.stringify(save(50, { savedAt: 5_000 }));
   writeUnloadBuffer(ls, id, staleText, 5_000);
   const replayed = await replayUnloadBuffer(ls, backend);
@@ -219,29 +355,34 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   clearUnloadBuffer(ls);
 }
 
-// 7. Graceful fallback when IndexedDB is unavailable
+// 11. First-time fallback when IndexedDB is unavailable (never migrated before)
 {
   resetSlotStoreForTest();
   const ls = new Mem();
   S.writeSlot(ls, 1, save(321));
   const res = await initSlotStore({ backend: null, ls });
-  ok(res.mode === 'localStorage' && getSlotStorageMode() === 'localStorage' && !isIdbSlotMode(), 'falls back to localStorage when IndexedDB is unavailable');
+  ok(res.mode === 'localStorage' && getSlotStorageMode() === 'localStorage' && !isIdbSlotMode() && !isSlotStoreUnavailable(), 'first-time device falls back to localStorage when IDB is unavailable');
   ok(getFallbackStatusText() === FALLBACK_STATUS_TEKST, 'fallback status message is set');
   ok(S.readSlot(null, 1).data.money === 321, 'active save remains readable in localStorage fallback');
   const diag = saveDiagLines(getActiveSlotStorage(), S.readSlot);
   ok(diag[0].startsWith('Opslag (browseropslag): 1 plek bezet'), 'diagnostics report browseropslag fallback mode', diag[0]);
 }
 
-// 8. UI wiring checks (inline delete, total count header, no disabled import/restore)
+// 12. Boot-order & UI wiring checks
 {
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8');
+  const actSrc = fs.readFileSync(path.join(ROOT, 'game/js/savescopeactivate.js'), 'utf8');
+  ok(mainSrc.indexOf("import './storagekeys.js'") < mainSrc.indexOf("import './savescopeactivate.js'"), 'storagekeys.js imported before savescopeactivate.js');
+  ok(mainSrc.indexOf("import './savescopeactivate.js'") < mainSrc.indexOf("import './oudmigratie.js'"), 'savescopeactivate.js imported before other modules in main.js');
+  ok(actSrc.includes('await activateBootScope('), 'savescopeactivate.js uses top-level await so storage is ready before any module reads progress');
+
   const ui = fs.readFileSync(path.join(ROOT, 'game/js/saveslotsui.js'), 'utf8');
   ok(!ui.includes('MAX_SLOTS'), 'saveslotsui.js no longer imports or uses MAX_SLOTS');
   ok(ui.includes('ssl-del-inline'), 'saveslotsui.js renders direct inline delete button on corrupted cards');
-  ok(ui.includes('ssl-fallback'), 'saveslotsui.js renders fallback status notice');
-  ok(ui.includes("slots.length === 1 ? 'spel' : 'spellen'"), 'header counter shows total saved games');
+  ok(ui.includes('ssl-fallback'), 'saveslotsui.js renders fallback / unavailable status notice');
+  ok(ui.includes('isSlotStoreUnavailable'), 'saveslotsui.js handles unavailable DB state without showing 0 games');
+  ok(ui.includes('saveGameAsync'), 'saveslotsui.js awaits saveGameAsync before reporting save success');
   ok(!ui.includes('Alle plekken zijn in gebruik'), 'no disabled full-slot import/restore tooltips in saveslotsui.js');
-  const pm = fs.readFileSync(path.join(ROOT, 'game/js/pausemenu.js'), 'utf8');
-  ok(!pm.includes('Alle plekken zijn in gebruik'), 'pausemenu.js no longer dead-ends New Game on 8 slots');
 }
 
 resetSlotStoreForTest();

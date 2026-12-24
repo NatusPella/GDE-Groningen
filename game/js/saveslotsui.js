@@ -19,7 +19,7 @@
 import * as S from './saveslots.js';
 import { icoon } from './icons.js';
 import { oskKnop } from './oskview.js';
-import { saveFailReason, saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen, bewaarEigen, laadBewaard, wachtOpAutosaves, forkSpelId, herstelSpelId } from './savegame.js';
+import { saveFailReason, saveGame, saveGameAsync, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen, bewaarEigen, laadBewaard, wachtOpAutosaves, forkSpelId, herstelSpelId } from './savegame.js';
 import { getSaveStore } from './savestoreidb.js'; // 11-12: de automatische en eigen saves van een spel
 import { spelIdVanSlot, verwijderSpelSaves, bewaardFoutTekst } from './savebewaard.js';
 import { voorgesteldeNaam, NAAM_MAX as SAVE_NAAM_MAX, SOORT_LABEL } from './savestore.js';
@@ -259,34 +259,36 @@ export function openSaveSlots(opts = {}) {
   let intro = true;
   const render = (focus) => {
     if (lijstVan) { renderLijst(focus); return; }
-    const slots = S.listSlots();
+    const unavailable = S.isSlotStoreUnavailable();
+    const slots = unavailable ? [] : S.listSlots();
     if (!slots.some((s) => s.n === sel)) sel = slots.length ? (slots.find((s) => s.active) || slots[0]).n : 0;
-    const nextFree = S.freeSlot(null);
+    const nextFree = unavailable ? 0 : S.freeSlot(null);
     const tiles = [];
     // the games there are, then one empty card: the other empty places stay out of sight (calm)
     // #565: een gast ziet geen lege kaart: die kan hij niet vullen.
-    let emptyShown = solo || nieuwEerst || gastInSessie();
-    if (solo || nieuwEerst) tiles.push(newCard(nextFree));
+    // Bij een tijdelijk onbereikbare database tonen we geen Nieuw spel / Lege plek zodat er niet ongemerkt naast begonnen wordt.
+    let emptyShown = unavailable || solo || nieuwEerst || gastInSessie();
+    if (!unavailable && (solo || nieuwEerst)) tiles.push(newCard(nextFree));
     for (const s of slots) tiles.push(card(s));
     if (!emptyShown) tiles.push(emptyCard(nextFree));
-    const last = solo ? lastPlayed(slots) : null;
+    const last = solo && !unavailable ? lastPlayed(slots) : null;
     // #590: the pre-migration backup (saveslots.js readBackup) is the last resort when a save is
     // broken. It goes into a free place and never over an existing save.
-    const backup = slots.some((s) => s.state === 'kapot') ? S.readBackup(null) : null;
-    const fallbackNote = S.getFallbackStatusText();
-    const countLabel = `${slots.length} ${slots.length === 1 ? 'spel' : 'spellen'}`;
+    const backup = !unavailable && slots.some((s) => s.state === 'kapot') ? S.readBackup(null) : null;
+    const fallbackNote = unavailable ? S.getUnavailableStatusText() : S.getFallbackStatusText();
+    const countLabel = unavailable ? 'Opslag niet beschikbaar' : `${slots.length} ${slots.length === 1 ? 'spel' : 'spellen'}`;
     rootEl.querySelector('.gm-stage')?.remove();
     const stage = document.createElement('div');
     stage.className = 'gm-stage';
     // #1229: met een of twee kaarten krimpt het paneel om zijn inhoud in plaats van voor 80% leeg te staan
     stage.innerHTML = `<section class="m-panel ssl-panel${tiles.length <= 2 ? ' ssl-weinig' : ''}">
       <header class="m-head"><div><span class="m-eb">${esc(opts.eyebrow || (mode === 'start' ? 'Spel' : 'Pauze'))}</span><h1 class="m-h1" id="ssl-title">${esc(opts.titel || 'Opgeslagen spellen')}</h1>${opts.hint ? `<p class="mut ssl-intro">${esc(opts.hint)}</p>` : ''}</div><div class="m-hr"><span class="mut">${countLabel}</span></div></header>
-      ${fallbackNote ? `<p class="ssl-fallback" role="note">${esc(fallbackNote)}</p>` : ''}
+      ${fallbackNote ? `<p class="ssl-fallback" role="${unavailable ? 'alert' : 'note'}">${esc(fallbackNote)}</p>` : ''}
       ${last ? `<div class="ssl-hero-wrap">${heroHtml(last)}</div>` : ''}
       <div class="ssl-scroll"><div class="ssl-grid sp-slots" role="list" aria-label="Opgeslagen spellen">${tiles.join('')}</div></div>
       ${mode === 'game' ? '<p class="ssl-note">Het spel bewaart vanzelf.</p>' : ''}
       <p class="ssl-msg" role="status">${esc(message)}</p>
-      <footer class="ssl-foot"><button type="button" class="ssl-fb" data-grp="foot" data-do="import">${svg(IC.import)}<span>Spel importeren</span></button>
+      <footer class="ssl-foot"><button type="button" class="ssl-fb" data-grp="foot" data-do="import"${unavailable ? ' disabled' : ''}>${svg(IC.import)}<span>Spel importeren</span></button>
         ${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup">${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
         <span class="ssl-fgrow"></span>${noBack ? '' : `<button type="button" class="ssl-fb" data-grp="foot" data-do="close">${svg(IC.back)}<span>Terug</span></button>`}</footer>
       ${coopQuestion()}${legacyAsk()}
@@ -471,37 +473,48 @@ export function openSaveSlots(opts = {}) {
     if (act === 'close') { close(); return; }
     if (act === 'back') { const m = over && over.n; over = null; render({ more: m }); return; }
     if (act === 'new') {
+      if (S.isSlotStoreUnavailable()) { say(S.getUnavailableStatusText()); return; }
       if (mode === 'start') { close(() => { if (opts.onNew) opts.onNew(); }); return; }
       if (world && world.pigeonMode) { say(bewaardFoutTekst('duif')); return; }
       // #565: een gast bewaart alleen in een bestaand opgeslagen spel; een lege plek wordt een dode
       // schrijfplek omdat zijn eigen save al bestaat.
       if (gastInSessie()) { say(GAST_LEGE_PLEK_TEKST); return; }
+      if (bezig) return;
+      bezig = true;
       const was = S.activeSlot();
-      const m = S.createSlot(null, S.newSlotName(S.takenNames(null)), want);
-      if (!m) { say(S.opslaanMisluktTekst(saveFailReason())); return; }
-      bindSlot();
-      const oudSpel = forkSpelId(); // 11-12: het nieuwe spel krijgt eigen automatische en eigen saves
-      if (!saveGame(world, { toast: false, manual: true })) {
-        // de nieuwe plek gaat weer weg en de oude actieve plek (en de schrijfplek) komt terug
-        herstelSpelId(oudSpel);
-        S.deleteSlot(null, m);
-        S.setActive(null, was);
-        bindSlot();
-        say(S.opslaanMisluktTekst(saveFailReason()));
-        render();
-        return;
-      }
-      forkScopeAsync(localStorage, m); // 22-11: pas na het opslaan: het lopende spel gaat verder als de nieuwe save en erft de voortgang
-      sel = m; message = 'Opgeslagen.'; render({ slot: m });
+      S.createSlotAsync(null, S.newSlotName(S.takenNames(null)), want).then(async (m) => {
+        if (!m) { bezig = false; say(S.opslaanMisluktTekst(saveFailReason())); return; }
+        bindSlot(m);
+        const oudSpel = forkSpelId(); // 11-12: het nieuwe spel krijgt eigen automatische en eigen saves
+        const ok = await saveGameAsync(world, { toast: false, manual: true });
+        if (!ok) {
+          herstelSpelId(oudSpel);
+          await S.deleteSlotAsync(null, m).catch(() => {});
+          await S.setActiveAsync(null, was).catch(() => {});
+          bindSlot(was);
+          bezig = false;
+          say(S.opslaanMisluktTekst(saveFailReason()));
+          if (rootEl) render();
+          return;
+        }
+        await forkScopeAsync(localStorage, m).catch(() => {}); // 22-11: pas na het opslaan: het lopende spel gaat verder als de nieuwe save en erft de voortgang
+        bezig = false;
+        sel = m; message = 'Opgeslagen.';
+        if (rootEl) render({ slot: m });
+      }, () => { bezig = false; say(S.opslaanMisluktTekst(saveFailReason())); });
       return;
     }
     if (act === 'import') { file.value = ''; file.click(); return; }
     if (act === 'restore-backup') {
       const b = S.readBackup(null);
       if (!b) { say('Er is geen reservekopie meer.'); render(); return; }
-      const r = S.importAsNewSlot(null, b.raw);
-      if (!r.ok) { message = S.importErrorText(r.why); render(); return; }
-      sel = r.n; message = `Reservekopie hersteld in "${r.name}".`; render({ slot: r.n });
+      if (bezig) return;
+      bezig = true;
+      S.importAsNewSlotAsync(null, b.raw).then((r) => {
+        bezig = false;
+        if (!r.ok) { message = S.importErrorText(r.why); if (rootEl) render(); return; }
+        sel = r.n; message = `Reservekopie hersteld in "${r.name}".`; if (rootEl) render({ slot: r.n });
+      }, () => { bezig = false; message = S.importErrorText('opslaan'); if (rootEl) render(); });
       return;
     }
     if (act === 'load' && cur) {
@@ -561,10 +574,14 @@ export function openSaveSlots(opts = {}) {
     }
     if (act === 'more' && cur) { sel = cur.n; over = { n: cur.n, kind: 'menu' }; message = ''; render(); return; }
     if (act === 'copy' && cur) {
-      const r = S.copySlot(null, cur.n);
+      if (bezig) return;
+      bezig = true;
       over = null;
-      if (!r.ok) { message = r.why === 'vol' ? S.importErrorText('vol') : 'Kopiëren mislukt.'; render({ more: cur.n }); return; }
-      sel = r.n; message = `Gekopieerd als "${r.name}".`; render({ slot: r.n });
+      S.copySlotAsync(null, cur.n).then((r) => {
+        bezig = false;
+        if (!r.ok) { message = r.why === 'vol' ? S.importErrorText('vol') : 'Kopiëren mislukt.'; if (rootEl) render({ more: cur.n }); return; }
+        sel = r.n; message = `Gekopieerd als "${r.name}".`; if (rootEl) render({ slot: r.n });
+      }, () => { bezig = false; message = 'Kopiëren mislukt.'; if (rootEl) render({ more: cur.n }); });
       return;
     }
     if (act === 'save-here' && cur) {
@@ -585,19 +602,29 @@ export function openSaveSlots(opts = {}) {
         }, stageHost());
         return;
       }
+      if (bezig) return;
+      bezig = true;
       S.setActive(null, cur.n);
-      bindSlot();
+      bindSlot(cur.n);
       over = null;
-      message = saveMelding(saveGame(world, { toast: false, manual: true }), 'Opgeslagen.');
-      render({ slot: cur.n });
+      saveGameAsync(world, { toast: false, manual: true }).then((ok) => {
+        bezig = false;
+        message = saveMelding(ok, 'Opgeslagen.');
+        if (rootEl) render({ slot: cur.n });
+      }, () => { bezig = false; message = saveMelding(false, 'Opgeslagen.'); if (rootEl) render({ slot: cur.n }); });
       return;
     }
     if (act === 'overwrite-ok' && cur) {
+      if (bezig) return;
+      bezig = true;
       S.setActive(null, cur.n);
-      bindSlot();
+      bindSlot(cur.n);
       over = null;
-      message = saveMelding(saveGame(world, { toast: false, manual: true }), 'Overschreven.');
-      render({ slot: cur.n });
+      saveGameAsync(world, { toast: false, manual: true, force: true }).then((ok) => {
+        bezig = false;
+        message = saveMelding(ok, 'Overschreven.');
+        if (rootEl) render({ slot: cur.n });
+      }, () => { bezig = false; message = saveMelding(false, 'Overschreven.'); if (rootEl) render({ slot: cur.n }); });
       return;
     }
     if (act === 'coop-load-ok' && cur) {
@@ -628,8 +655,15 @@ export function openSaveSlots(opts = {}) {
     }
     if (act === 'rename' && cur) { over = { n: cur.n, kind: 'rename' }; render(); return; }
     if (act === 'rename-ok' && cur) {
-      S.renameSlot(null, cur.n, rootEl.querySelector('[data-input]').value);
-      over = null; message = 'Naam bewaard.'; render({ slot: cur.n });
+      const val = rootEl.querySelector('[data-input]').value;
+      over = null;
+      if (bezig) return;
+      bezig = true;
+      S.renameSlotAsync(null, cur.n, val).then((ok) => {
+        bezig = false;
+        message = ok ? 'Naam bewaard.' : 'Hernoemen mislukt.';
+        if (rootEl) render({ slot: cur.n });
+      }, () => { bezig = false; message = 'Hernoemen mislukt.'; if (rootEl) render({ slot: cur.n }); });
       return;
     }
     if (act === 'export' && cur) {
@@ -658,11 +692,15 @@ export function openSaveSlots(opts = {}) {
       over = null;
       if (spelDatNuLoopt(cur)) { message = NU_SPEL_NIET_WEG; render(); return; }
       if (cur.active && coopSessieLoopt(world)) { over = { n: cur.n, kind: 'coop-actie', act: 'delete', wat: 'Dit opgeslagen spel verwijderen' }; render(); return; }
+      if (bezig) return;
+      bezig = true;
       const sid = spelIdVanSlot(null, cur.n); // 11-12: de saves van dit spel gaan mee
-      const weg = S.deleteSlot(null, cur.n);
-      if (weg) verwijderSpelSaves(getSaveStore(), sid);
-      message = weg ? 'Opgeslagen spel verwijderd.' : 'Verwijderen mislukt.';
-      render();
+      S.deleteSlotAsync(null, cur.n).then((weg) => {
+        bezig = false;
+        if (weg) verwijderSpelSaves(getSaveStore(), sid);
+        message = weg ? 'Opgeslagen spel verwijderd.' : 'Verwijderen mislukt.';
+        if (rootEl) render();
+      }, () => { bezig = false; message = 'Verwijderen mislukt.'; if (rootEl) render(); });
     }
     if (act === 'coop-actie-ok' && over) {
       const doel = over;
@@ -696,9 +734,13 @@ export function openSaveSlots(opts = {}) {
     const rd = new FileReader();
     rd.onerror = () => { say(S.importErrorText('kapot')); };
     rd.onload = () => {
-      const r = S.importAsNewSlot(null, String(rd.result || ''));
-      if (r.ok) { sel = r.n; message = `Geïmporteerd als "${r.name}".`; } else message = S.importErrorText(r.why);
-      if (rootEl) render(r.ok ? { slot: r.n } : undefined);
+      if (bezig) return;
+      bezig = true;
+      S.importAsNewSlotAsync(null, String(rd.result || '')).then((r) => {
+        bezig = false;
+        if (r.ok) { sel = r.n; message = `Geïmporteerd als "${r.name}".`; } else message = S.importErrorText(r.why);
+        if (rootEl) render(r.ok ? { slot: r.n } : undefined);
+      }, () => { bezig = false; message = S.importErrorText('opslaan'); if (rootEl) render(); });
     };
     rd.readAsText(f);
   });

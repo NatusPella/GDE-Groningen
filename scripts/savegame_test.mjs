@@ -266,11 +266,11 @@ ok(() => {
   assert.equal(thumbDue(false, 50000 + 45000), true, 'na 45 s mag de autosave weer');
 }, 'de 45-seconden-throttle is echt');
 ok(() => {
-  assert.match(sg, /export function saveGame\(w = world, \{ toast = true, manual = false, autoPunt = false, unload = false \} = \{\}\)/, 'saveGame kent een manual-vlag');
+  assert.match(sg, /export function saveGame\(w = world, \{ toast = true, manual = false, autoPunt = false, unload = false, force = false \} = \{\}\)/, 'saveGame kent een manual-vlag');
   assert.match(sg, /keepThumb\(saveTarget\(\), manual\)/, 'de thumbnail forceert alleen bij een handmatige save');
   assert.match(src('pausemenu.js'), /saveGame\(world, \{ manual: true \}\)/, 'Spel opslaan is handmatig');
   const ui = src('saveslotsui.js');
-  assert.equal((ui.match(/saveGame\(world, \{ toast: false, manual: true \}\)/g) || []).length, 3, 'opslaan/overschrijven in het opslagscherm is handmatig');
+  assert.equal((ui.match(/saveGameAsync\(world, \{ toast: false, manual: true(?:, force: true)? \}\)/g) || []).length, 3, 'opslaan/overschrijven in het opslagscherm is handmatig');
 }, 'handmatige saves vragen een plaatje, de autosave niet');
 
 // --- #562: "Nieuw spel" begint echt een nieuw spel en wist niets bij een volle opslag ---------------
@@ -281,7 +281,7 @@ const startNewSlot = (scope) => new Function('scope', `with (scope) {
 
 ok(() => {
   const calls = [];
-  const scope = { newSlotName: () => 'Spel van 19 nov', takenNames: () => [], createSlot: (ls, name, want, fresh) => { calls.push(['create', ls, want, fresh]); return 4; }, bindSlot: () => calls.push(['bind']), clearSafe: () => calls.push(['clear']), liftBootBlock: () => {}, legacyCardSeen: false, spelId: '', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
+  const scope = { isSlotStoreUnavailable: () => false, newSlotName: () => 'Spel van 19 nov', takenNames: () => [], createSlot: (ls, name, want, fresh) => { calls.push(['create', ls, want, fresh]); return 4; }, bindSlot: () => calls.push(['bind']), clearSafe: () => calls.push(['clear']), liftBootBlock: () => {}, legacyCardSeen: false, spelId: '', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
   assert.equal(startNewSlot(scope)(), true);
   assert.deepEqual(calls, [['create', null, 0, true], ['clear'], ['bind']], 'een nieuw spel maakt een lege plek, leegt laatsteGoed en bindt die');
   assert.equal(scope.spelId, 'sp-nieuw01', '11-12: een nieuw spel krijgt een eigen spel-id (eigen automatische en eigen saves)');
@@ -289,7 +289,7 @@ ok(() => {
 
 ok(() => {
   const calls = [];
-  const scope = { newSlotName: () => 'x', takenNames: () => [], createSlot: () => { calls.push('create'); return 0; }, bindSlot: () => calls.push('bind'), clearSafe: () => {}, legacyCardSeen: false, spelId: 'sp-oud0001', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
+  const scope = { isSlotStoreUnavailable: () => false, newSlotName: () => 'x', takenNames: () => [], createSlot: () => { calls.push('create'); return 0; }, bindSlot: () => calls.push('bind'), clearSafe: () => {}, legacyCardSeen: false, spelId: 'sp-oud0001', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
   assert.equal(startNewSlot(scope)(), false);
   assert.deepEqual(calls, ['create'], 'zonder vrije plek wordt er niets gewist en niets gebonden');
   assert.equal(scope.spelId, 'sp-oud0001', 'zonder vrije plek blijft het spel-id van het lopende spel');
@@ -408,7 +408,7 @@ ok(() => {
 // de herlaadtoets van de browser, dus die moet worden tegengehouden.
 ok(() => {
   assert.match(sg, /e\.key !== 'F5'/, 'de snelopslag luistert naar F5');
-  assert.match(sg, /e\.preventDefault\(\);[\s\S]{0,200}saveGame\(world, \{ toast: true, manual: true \}\)/, 'F5 houdt de browserherlaad tegen en slaat op');
+  assert.match(sg, /e\.preventDefault\(\);[\s\S]{0,200}saveGameAsync\(world, \{ toast: true, manual: true \}\)/, 'F5 houdt de browserherlaad tegen en slaat op');
   assert.match(sg, /game-started/, 'alleen in een lopend spel');
   assert.match(sg, /input, textarea, \[contenteditable/, 'niet terwijl je typt');
   assert.match(pm, /\['F5'\], 'Snel opslaan'/, 'het staat in het Toetsenoverzicht');

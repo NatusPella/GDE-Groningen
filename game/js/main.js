@@ -14,9 +14,8 @@ import { addPropStreamer, brokenKeysNear } from './breakables.js';
 import './geokernels.js'; // registers the geometry kernels with geojobs.js
 import { setErrorContext, addReportExtra } from './errorlog.js';
 import { saveDiagLines } from './savediag.js';
-import { readSlot, pickLatest, listSlots } from './saveslots.js';
+import { readSlot } from './saveslots.js';
 import { initSlotStore, getActiveSlotStorage } from './slotstore.js';
-import { activateScopeAsync, readOwner as readScopeOwner } from './savescope.js';
 import { initGpuHerstelInfo } from './gpuherstelinfo.js';
 import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
 import { bindCoop } from './coopglue.js';
@@ -1014,24 +1013,9 @@ async function boot() {
   window.__gdeBoot = true; // P28: de wachter in index.html ziet dat de modules geladen zijn
   if (typeof window.__gdeBootGezien === 'function') window.__gdeBootGezien();
   markLoad('boot');
-  // Initialize IndexedDB save-slot store (migrating legacy localStorage slots once and replaying any unload buffer)
-  try {
-    await initSlotStore();
-    if (typeof localStorage !== 'undefined') {
-      const want = pickLatest(null);
-      if (want >= 1) {
-        const owner = readScopeOwner(localStorage);
-        if (owner !== want) {
-          let legacy = 0;
-          if (owner == null) {
-            const best = listSlots(null).filter((x) => x.summary).sort((a, b) => b.summary.savedAt - a.summary.savedAt)[0];
-            legacy = best ? best.n : want;
-          }
-          await activateScopeAsync(localStorage, want, legacy);
-        }
-      }
-    }
-  } catch (e) { console.warn('slot-opslag starten mislukt', e); }
+  // Slot store was already initialized by savescopeactivate.js (top-level await before module reads);
+  // awaiting here ensures readiness even if a test invokes boot() directly.
+  try { await initSlotStore(); } catch (e) { console.warn('slot-opslag starten mislukt', e); }
   // opdracht 21-11: the bar knows every step of the start from the first moment; it is full only when the last one is done
   setBootPlan({ warm: BOOT_WARM_ROUTE, openings: !!FLAGS.warmfilm, geluid: !(FLAGS.stil && !FLAGS.audiograf) });
   setBootStep('kaart', 0);

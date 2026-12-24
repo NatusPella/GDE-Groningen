@@ -1,19 +1,27 @@
-// Dynamic IndexedDB slot storage, one-time localStorage migration, and beforeunload safety buffer.
+// Dynamic IndexedDB slot storage, non-destructive one-time localStorage migration, multi-window
+// conflict protection, unavailable-DB guard, and beforeunload safety buffer.
 //
 // Primary mode ('idb'): top-level slots, recovery copies, thumbnails, and stashed per-slot scoped
-// progress live in IndexedDB (KEYS.saveStore v2: 'slots', 'slotRecovery', 'slotThumbs', 'slotScope')
-// with an in-memory write-through mirror for synchronous game reads and a serialized async write queue.
+// progress live in separate IndexedDB database KEYS.slotStore (v1: 'slots',
+// 'slotRecovery', 'slotThumbs', 'slotScope') with an in-memory write-through mirror, atomic
+// compare-and-swap (putIfMatch) to prevent two windows from overwriting each other, cache rollback
+// on write failure, and a serialized async write queue.
 //
-// Fallback mode ('localStorage'): when IndexedDB is unavailable, blocked, or fails migration, all
-// operations degrade cleanly to localStorage with a clear Dutch status message.
+// Unavailable mode ('unavailable'): when this device previously migrated to IndexedDB
+// (KEYS.saveIdbMigrated === '1') and IndexedDB is temporarily unavailable, we DO NOT silently fall
+// back to localStorage with 0/stale games; instead we lock writes and show a clear Dutch notice
+// that the player's games are not gone.
 //
-// Unload safety: because IndexedDB writes are asynchronous and cannot block beforeunload/pagehide,
-// leave-time autosaves also write synchronously to KEYS.saveUnloadBuffer in localStorage and are
-// replayed into IndexedDB on the next boot.
+// Fallback mode ('localStorage'): only when IndexedDB has never been used on this device (e.g.
+// strict private mode from first launch).
+//
+// Downgrade safety: legacy localStorage keys are NEVER deleted during migration, and KEYS.saveStore
+// stays at version 1, so downgrading to an older version keeps working.
 import { KEYS, LEGACY_SLOT_SCAN_MAX, slotKey, slotRecoveryKey, slotThumbKey } from './storagekeys.js';
 import { getSlotIdbBackend } from './savestoreidb.js';
 
 export const FALLBACK_STATUS_TEKST = 'Beperkte opslagmodus (zonder IndexedDB): opgeslagen spellen staan in de browseropslag.';
+export const UNAVAILABLE_STATUS_TEKST = 'De opslagdatabase is tijdelijk niet beschikbaar. Je opgeslagen spellen zijn niet weg, maar kunnen nu niet worden geladen. Sluit andere vensters van het spel en laad de pagina opnieuw.';
 
 const INDEX_KEY = '__index__';
 const BACKUP_KEY = '__backup__';
@@ -24,9 +32,15 @@ const SLOT_RE = /^gde-save-slot-(\d+)-nieuw$/;
 const RECOVERY_RE = /^gde-save-slot-(\d+)-herstel-nieuw$/;
 const THUMB_RE = /^gde-save-thumb-(\d+)-nieuw$/;
 const SCOPE_STASH_RE = /^gde-scope-(\d+):(.+)$/;
+const NUMERIC_KEY_RE = /^\d+$/;
 
 function defaultLocalStorage() {
   try { return typeof window !== 'undefined' ? window.localStorage : null; } catch (e) { return null; }
+}
+
+function safeGet(ls, k) {
+  if (!ls) return null;
+  try { return ls.getItem(k); } catch (e) { return null; }
 }
 
 // Maps a logical storage key (used by saveslots.js / savescope.js) to its IndexedDB { store, key }.
@@ -79,11 +93,11 @@ function collectLegacyKeys(ls) {
   const found = new Set();
   if (!ls) return found;
   for (const k of [KEYS.saveSlots, KEYS.saveBackup, KEYS.saveScope]) {
-    try { if (ls.getItem(k) !== null) found.add(k); } catch (e) { /* ignore */ }
+    if (safeGet(ls, k) !== null) found.add(k);
   }
   for (let n = 1; n <= LEGACY_SLOT_SCAN_MAX; n++) {
     for (const k of [slotKey(n), slotRecoveryKey(n), slotThumbKey(n)]) {
-      try { if (ls.getItem(k) !== null) found.add(k); } catch (e) { /* ignore */ }
+      if (safeGet(ls, k) !== null) found.add(k);
     }
   }
   // Scan all enumerable keys for higher dynamic slots and gde-scope-* stashed keys
@@ -98,14 +112,50 @@ function collectLegacyKeys(ls) {
   return found;
 }
 
-// One-time migration from localStorage to IndexedDB.
-// Legacy localStorage keys are NEVER deleted until the IndexedDB batch transaction commits AND
-// full read-back verification confirms every migrated record matches.
+function savedAtOf(raw) {
+  if (typeof raw !== 'string' || !raw) return 0;
+  try {
+    const d = JSON.parse(raw);
+    return d && typeof d === 'object' && Number.isFinite(d.savedAt) ? d.savedAt : 0;
+  } catch (e) { return 0; }
+}
+
+// After migration, if a player downgraded to an older version that wrote a newer save into legacy
+// localStorage (slots 1..8), copy that provably newer save into IndexedDB. Only when BOTH keys
+// exist (so a deleted slot is never revived), matching storagekeys.js copyNewerLegacy().
+async function syncNewerLegacyToIdb(ls, backend) {
+  if (!ls || !backend) return 0;
+  const ops = [];
+  for (let n = 1; n <= LEGACY_SLOT_SCAN_MAX; n++) {
+    const lsRaw = safeGet(ls, slotKey(n));
+    if (!lsRaw) continue;
+    let idbRaw = null;
+    try { idbRaw = await backend.get('slots', String(n)); } catch (e) { continue; }
+    if (typeof idbRaw !== 'string' || !idbRaw || idbRaw === lsRaw) continue;
+    const lsAt = savedAtOf(lsRaw);
+    const idbAt = savedAtOf(idbRaw);
+    if (lsAt > 0 && idbAt > 0 && lsAt > idbAt) {
+      ops.push({ type: 'put', store: 'slotRecovery', key: String(n), value: idbRaw });
+      ops.push({ type: 'put', store: 'slots', key: String(n), value: lsRaw });
+    }
+  }
+  if (!ops.length) return 0;
+  try { await backend.batch(ops); return ops.length / 2; } catch (e) { return 0; }
+}
+
+// One-time non-destructive migration from localStorage to the dedicated slot IndexedDB database.
+// Legacy localStorage keys are NEVER deleted, so downgrading to a previous game version keeps working.
 export async function migrateLocalToIdb(ls, backend) {
   if (!backend) return { ok: false, migrated: false, verified: false, count: 0 };
   try {
     const already = await backend.get('slots', MIGRATED_KEY);
-    if (already === true) return { ok: true, migrated: false, verified: true, count: 0 };
+    if (already === true) {
+      await syncNewerLegacyToIdb(ls, backend);
+      if (ls && safeGet(ls, KEYS.saveIdbMigrated) !== '1') {
+        try { ls.setItem(KEYS.saveIdbMigrated, '1'); } catch (e) { /* best effort */ }
+      }
+      return { ok: true, migrated: false, verified: true, count: 0 };
+    }
   } catch (e) {
     return { ok: false, migrated: false, verified: false, count: 0 };
   }
@@ -120,17 +170,12 @@ export async function migrateLocalToIdb(ls, backend) {
 
   const keys = collectLegacyKeys(ls);
   const ops = [];
-  const removable = [];
   for (const k of keys) {
-    let val;
-    try { val = ls.getItem(k); } catch (e) { continue; }
+    const val = safeGet(ls, k);
     if (val === null) continue;
     const mapped = mapKeyToIdb(k);
     if (!mapped) continue;
     ops.push({ type: 'put', store: mapped.store, key: mapped.key, value: val });
-    // Keep KEYS.saveScope in localStorage so synchronous boot readers still see the active owner;
-    // all slot texts, recovery copies, thumbnails, backups, and stashed scope keys can be cleaned up.
-    if (k !== KEYS.saveScope) removable.push(k);
   }
   ops.push({ type: 'put', store: 'slots', key: MIGRATED_KEY, value: true });
 
@@ -141,7 +186,7 @@ export async function migrateLocalToIdb(ls, backend) {
     return { ok: false, migrated: false, verified: false, count: 0 };
   }
 
-  // Step 2: Verify read-back of every written record before deleting any localStorage key
+  // Step 2: Verify read-back of every written record before setting migration marker
   let snap;
   try {
     snap = await backend.loadAll();
@@ -155,23 +200,12 @@ export async function migrateLocalToIdb(ls, backend) {
     }
   }
 
-  // Step 3: Verification passed — mark migrated and remove legacy localStorage keys
+  // Step 3: Verification passed — mark migrated in localStorage, keeping all legacy keys intact
   try { ls.setItem(KEYS.saveIdbMigrated, '1'); } catch (e) { /* best effort */ }
-  for (const k of removable) {
-    try { ls.removeItem(k); } catch (e) { /* best effort */ }
-  }
   return { ok: true, migrated: true, verified: true, count: ops.length - 1 };
 }
 
 // --- beforeunload / pagehide synchronous safety buffer ----------------------------------------
-
-function savedAtOf(raw) {
-  if (typeof raw !== 'string' || !raw) return 0;
-  try {
-    const d = JSON.parse(raw);
-    return d && typeof d === 'object' && Number.isFinite(d.savedAt) ? d.savedAt : 0;
-  } catch (e) { return 0; }
-}
 
 export function writeUnloadBuffer(ls, n, text, savedAt = Date.now()) {
   const s = ls || defaultLocalStorage();
@@ -191,8 +225,7 @@ export function clearUnloadBuffer(ls) {
 export async function replayUnloadBuffer(ls, backend) {
   const s = ls || defaultLocalStorage();
   if (!s || !backend) return { replayed: false };
-  let raw = null;
-  try { raw = s.getItem(KEYS.saveUnloadBuffer); } catch (e) { return { replayed: false }; }
+  const raw = safeGet(s, KEYS.saveUnloadBuffer);
   if (!raw) return { replayed: false };
   let buf = null;
   try { buf = JSON.parse(raw); } catch (e) { clearUnloadBuffer(s); return { replayed: false }; }
@@ -231,40 +264,117 @@ export async function replayUnloadBuffer(ls, backend) {
   return { replayed: false };
 }
 
+// --- Unavailable-DB guard adapter -------------------------------------------------------------
+
+function makeUnavailableError() {
+  const e = new Error('opslagdatabase tijdelijk niet beschikbaar');
+  e.name = 'SlotUnavailableError';
+  e.unavailable = true;
+  return e;
+}
+
+export function createUnavailableStorageAdapter() {
+  return {
+    _isUnavailable: true,
+    getItem() { return null; },
+    setItem() { throw makeUnavailableError(); },
+    removeItem() { throw makeUnavailableError(); },
+    key() { return null; },
+    get length() { return 0; },
+    flush() { return Promise.reject(makeUnavailableError()); },
+    lastWritePromise() { return Promise.reject(makeUnavailableError()); },
+  };
+}
+
 // --- In-memory write-through storage adapter backed by IndexedDB ------------------------------
 
-export function createIdbStorageAdapter(snap, backend, { mirrorLs = null } = {}) {
+let globalWriteErrorHandler = null;
+export function setSlotWriteErrorHandler(fn) {
+  globalWriteErrorHandler = typeof fn === 'function' ? fn : null;
+}
+
+export function createIdbStorageAdapter(snap, backend, { mirrorLs = null, onWriteError = null, channelName = KEYS.slotStore } = {}) {
   const cache = new Map();
-  if (snap && typeof snap === 'object') {
-    for (const [storeName, entries] of Object.entries(snap)) {
+  const knownRemote = new Map(); // `${store}:${key}` -> last confirmed string in backend, or null
+  const gen = new Map(); // logicalKey -> monotonic write generation
+
+  const remoteId = (store, key) => `${store}:${String(key)}`;
+
+  const hydrateFromSnap = (s, { skipDirty = false } = {}) => {
+    if (!s || typeof s !== 'object') return;
+    const seenLogical = new Set();
+    for (const [storeName, entries] of Object.entries(s)) {
       if (!entries || typeof entries !== 'object') continue;
       for (const [key, val] of Object.entries(entries)) {
         const logical = mapIdbToKey(storeName, key);
-        if (logical && typeof val === 'string') cache.set(logical, val);
+        if (!logical || typeof val !== 'string') continue;
+        seenLogical.add(logical);
+        if (skipDirty && pendingKeys.has(logical)) continue;
+        cache.set(logical, val);
+        knownRemote.set(remoteId(storeName, key), val);
       }
     }
-  }
+    if (skipDirty) {
+      for (const logical of [...cache.keys()]) {
+        if (!seenLogical.has(logical) && !pendingKeys.has(logical)) {
+          cache.delete(logical);
+          const mapped = mapKeyToIdb(logical);
+          if (mapped) knownRemote.set(remoteId(mapped.store, mapped.key), null);
+        }
+      }
+    }
+  };
+
+  const pendingKeys = new Set();
+  hydrateFromSnap(snap, { skipDirty: false });
 
   let writeQueue = Promise.resolve();
+  let lastWriteP = Promise.resolve(true);
   let lastWriteError = null;
+
+  const notifyError = (err, info) => {
+    lastWriteError = err;
+    try { if (onWriteError) onWriteError(err, info); } catch (e) { /* ignore */ }
+    try { if (globalWriteErrorHandler) globalWriteErrorHandler(err, info); } catch (e) { /* ignore */ }
+  };
+
+  // Optional cross-tab BroadcastChannel so open windows refresh their cache on remote writes
+  const tabId = Math.random().toString(36).slice(2);
+  let bc = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined' && channelName) {
+      bc = new BroadcastChannel(channelName);
+      bc.onmessage = (ev) => {
+        if (!ev || !ev.data || ev.data.tabId === tabId) return;
+        adapter.refresh().catch(() => {});
+      };
+    }
+  } catch (e) { bc = null; }
+
+  const broadcastChange = (logicalKey) => {
+    if (!bc) return;
+    try { bc.postMessage({ tabId, key: logicalKey }); } catch (e) { /* ignore */ }
+  };
+
   const enqueue = (fn) => {
     const p = writeQueue.then(fn, fn);
-    writeQueue = p.catch((e) => { lastWriteError = e; });
+    lastWriteP = p;
+    writeQueue = p.catch(() => {});
     return p;
   };
 
-  return {
+  const adapter = {
     _isIdbAdapter: true,
+    _backend: backend,
     getItem(k) {
       const key = String(k);
       if (cache.has(key)) return cache.get(key);
-      // Unmapped keys (e.g. non-slot keys) fall through to mirrorLs if provided
       if (!mapKeyToIdb(key) && mirrorLs) {
         try { return mirrorLs.getItem(key); } catch (e) { return null; }
       }
       return null;
     },
-    setItem(k, v) {
+    setItem(k, v, { force = false } = {}) {
       const key = String(k);
       const val = String(v);
       const mapped = mapKeyToIdb(key);
@@ -272,16 +382,52 @@ export function createIdbStorageAdapter(snap, backend, { mirrorLs = null } = {})
         if (mirrorLs) mirrorLs.setItem(key, val);
         return;
       }
+      const rk = remoteId(mapped.store, mapped.key);
+      const prevVal = cache.has(key) ? cache.get(key) : undefined;
+      const myGen = (gen.get(key) || 0) + 1;
+      gen.set(key, myGen);
       cache.set(key, val);
-      // Keep KEYS.saveScope mirrored in localStorage so synchronous boot reads stay in sync
+      pendingKeys.add(key);
+
+      // Keep KEYS.saveScope mirrored in localStorage so any reader sees the active owner
       if (key === KEYS.saveScope && mirrorLs) {
         try { mirrorLs.setItem(key, val); } catch (e) { /* best effort */ }
       }
+
+      const isSlotRecord = mapped.store === 'slots' && NUMERIC_KEY_RE.test(mapped.key);
       enqueue(async () => {
-        await backend.put(mapped.store, mapped.key, val);
-        // Once a slot write commits to IndexedDB, any pending unload buffer is superseded
-        if (mapped.store === 'slots' && mapped.key !== INDEX_KEY && mapped.key !== BACKUP_KEY) {
-          clearUnloadBuffer(mirrorLs);
+        try {
+          if (isSlotRecord && !force && typeof backend.putIfMatch === 'function') {
+            const expectedPrev = knownRemote.has(rk) ? knownRemote.get(rk) : null;
+            await backend.putIfMatch(mapped.store, mapped.key, val, expectedPrev);
+          } else {
+            await backend.put(mapped.store, mapped.key, val);
+          }
+          knownRemote.set(rk, val);
+          if (isSlotRecord) clearUnloadBuffer(mirrorLs);
+          broadcastChange(key);
+          return true;
+        } catch (err) {
+          // Roll back in-memory cache if no newer write has superseded this key
+          if (gen.get(key) === myGen) {
+            if (err && err.conflict) {
+              if (typeof err.current === 'string') {
+                cache.set(key, err.current);
+                knownRemote.set(rk, err.current);
+              } else {
+                cache.delete(key);
+                knownRemote.set(rk, null);
+              }
+            } else if (prevVal === undefined) {
+              cache.delete(key);
+            } else {
+              cache.set(key, prevVal);
+            }
+          }
+          notifyError(err, { store: mapped.store, key: mapped.key, logicalKey: key });
+          throw err;
+        } finally {
+          if (gen.get(key) === myGen) pendingKeys.delete(key);
         }
       });
     },
@@ -292,11 +438,55 @@ export function createIdbStorageAdapter(snap, backend, { mirrorLs = null } = {})
         if (mirrorLs) mirrorLs.removeItem(key);
         return;
       }
+      const rk = remoteId(mapped.store, mapped.key);
+      const prevVal = cache.has(key) ? cache.get(key) : undefined;
+      const myGen = (gen.get(key) || 0) + 1;
+      gen.set(key, myGen);
       cache.delete(key);
+      pendingKeys.add(key);
+
       if (key === KEYS.saveScope && mirrorLs) {
         try { mirrorLs.removeItem(key); } catch (e) { /* best effort */ }
       }
-      enqueue(() => backend.del(mapped.store, mapped.key));
+      enqueue(async () => {
+        try {
+          await backend.del(mapped.store, mapped.key);
+          knownRemote.set(rk, null);
+          broadcastChange(key);
+          return true;
+        } catch (err) {
+          if (gen.get(key) === myGen && prevVal !== undefined) cache.set(key, prevVal);
+          notifyError(err, { store: mapped.store, key: mapped.key, logicalKey: key });
+          throw err;
+        } finally {
+          if (gen.get(key) === myGen) pendingKeys.delete(key);
+        }
+      });
+    },
+    // Atomic multi-window slot allocation directly against the live backend
+    allocateSlot(opts = {}) {
+      if (typeof backend.allocateSlot !== 'function') return Promise.resolve({ n: 0, indexJson: null });
+      return enqueue(async () => {
+        try {
+          const res = await backend.allocateSlot(opts);
+          if (res && res.n > 0 && typeof res.indexJson === 'string') {
+            cache.set(KEYS.saveSlots, res.indexJson);
+            knownRemote.set(remoteId('slots', INDEX_KEY), res.indexJson);
+            // Newly allocated slot is known to be absent in backend until first write
+            knownRemote.set(remoteId('slots', String(res.n)), null);
+            broadcastChange(KEYS.saveSlots);
+          }
+          return res;
+        } catch (err) {
+          notifyError(err, { store: 'slots', key: INDEX_KEY, logicalKey: KEYS.saveSlots });
+          throw err;
+        }
+      });
+    },
+    async refresh() {
+      const fresh = await backend.loadAll();
+      hydrateFromSnap(fresh, { skipDirty: true });
+      return true;
     },
     key(i) {
       const keys = [...cache.keys()];
@@ -304,6 +494,9 @@ export function createIdbStorageAdapter(snap, backend, { mirrorLs = null } = {})
     },
     get length() {
       return cache.size;
+    },
+    lastWritePromise() {
+      return lastWriteP;
     },
     flush() {
       return writeQueue.then(() => {
@@ -316,23 +509,31 @@ export function createIdbStorageAdapter(snap, backend, { mirrorLs = null } = {})
     lastError() {
       return lastWriteError;
     },
+    close() {
+      try { if (bc) bc.close(); } catch (e) { /* ignore */ }
+      bc = null;
+    },
   };
+  return adapter;
 }
 
 // --- Singleton runtime state for the browser window ------------------------------------------
 
-let storeMode = 'localStorage'; // 'idb' | 'localStorage'
+let storeMode = 'localStorage'; // 'idb' | 'localStorage' | 'unavailable'
 let activeAdapter = null;
 let fallbackLs = null;
 let initPromise = null;
 let fallbackNotice = '';
+let unavailableNotice = '';
 
 export const getSlotStorageMode = () => storeMode;
 export const isIdbSlotMode = () => storeMode === 'idb' && !!activeAdapter;
+export const isSlotStoreUnavailable = () => storeMode === 'unavailable';
 export const getFallbackStatusText = () => (storeMode === 'localStorage' ? fallbackNotice : '');
+export const getUnavailableStatusText = () => (storeMode === 'unavailable' ? unavailableNotice : '');
 
 // Returns the active storage for default (null) callers in saveslots.js:
-// IndexedDB write-through adapter when initialized in IDB mode, otherwise localStorage.
+// IndexedDB adapter in 'idb' mode, guard adapter in 'unavailable' mode, otherwise localStorage.
 export function getActiveSlotStorage() {
   return activeAdapter || fallbackLs || defaultLocalStorage();
 }
@@ -345,38 +546,51 @@ export async function flushSlotWrites() {
   return true;
 }
 
-// Initializes IndexedDB slot storage, runs one-time migration & unload buffer replay, and hydrates
-// the in-memory mirror. Safe to call multiple times (returns the same promise).
+// Returns the promise of the most recently enqueued IndexedDB slot write.
+export function getLastSlotWritePromise() {
+  if (activeAdapter && typeof activeAdapter.lastWritePromise === 'function') {
+    return activeAdapter.lastWritePromise();
+  }
+  return Promise.resolve(true);
+}
+
+// Initializes IndexedDB slot storage, runs non-destructive one-time migration & unload buffer
+// replay, and hydrates the in-memory mirror. Safe to call multiple times (returns the same promise).
 export function initSlotStore({ ls = defaultLocalStorage(), backend = undefined, force = false } = {}) {
   if (initPromise && !force) return initPromise;
+  if (activeAdapter && typeof activeAdapter.close === 'function') activeAdapter.close();
   fallbackLs = ls || null;
   initPromise = (async () => {
-    const idb = backend !== undefined ? backend : getSlotIdbBackend();
-    if (!idb) {
+    const hadIdb = safeGet(ls, KEYS.saveIdbMigrated) === '1';
+    const failInit = () => {
+      if (hadIdb) {
+        storeMode = 'unavailable';
+        activeAdapter = createUnavailableStorageAdapter();
+        fallbackNotice = '';
+        unavailableNotice = UNAVAILABLE_STATUS_TEKST;
+        return { mode: 'unavailable', migrated: false, replayed: false, fallback: false, unavailable: true };
+      }
       storeMode = 'localStorage';
       activeAdapter = null;
       fallbackNotice = FALLBACK_STATUS_TEKST;
-      return { mode: 'localStorage', migrated: false, replayed: false, fallback: true };
-    }
+      unavailableNotice = '';
+      return { mode: 'localStorage', migrated: false, replayed: false, fallback: true, unavailable: false };
+    };
+
+    const idb = backend !== undefined ? backend : getSlotIdbBackend();
+    if (!idb) return failInit();
     try {
       const mig = await migrateLocalToIdb(ls, idb);
-      if (!mig.ok) {
-        storeMode = 'localStorage';
-        activeAdapter = null;
-        fallbackNotice = FALLBACK_STATUS_TEKST;
-        return { mode: 'localStorage', migrated: false, replayed: false, fallback: true };
-      }
+      if (!mig.ok) return failInit();
       const rep = await replayUnloadBuffer(ls, idb);
       const snap = await idb.loadAll();
       activeAdapter = createIdbStorageAdapter(snap, idb, { mirrorLs: ls });
       storeMode = 'idb';
       fallbackNotice = '';
-      return { mode: 'idb', migrated: mig.migrated, replayed: !!rep.replayed, fallback: false };
+      unavailableNotice = '';
+      return { mode: 'idb', migrated: mig.migrated, replayed: !!rep.replayed, fallback: false, unavailable: false };
     } catch (e) {
-      storeMode = 'localStorage';
-      activeAdapter = null;
-      fallbackNotice = FALLBACK_STATUS_TEKST;
-      return { mode: 'localStorage', migrated: false, replayed: false, fallback: true };
+      return failInit();
     }
   })();
   return initPromise;
@@ -384,9 +598,12 @@ export function initSlotStore({ ls = defaultLocalStorage(), backend = undefined,
 
 // For pure unit tests only: resets singleton state between isolated test cases.
 export function resetSlotStoreForTest() {
+  if (activeAdapter && typeof activeAdapter.close === 'function') activeAdapter.close();
   storeMode = 'localStorage';
   activeAdapter = null;
   fallbackLs = null;
   initPromise = null;
   fallbackNotice = '';
+  unavailableNotice = '';
+  globalWriteErrorHandler = null;
 }

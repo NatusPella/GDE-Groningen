@@ -4760,6 +4760,10 @@
    "scope": "wereld",
    "reden": "De drie automatische, de snelle en de eigen savegames per spel (IndexedDB, savestore.js): van het spel van wie het opende, zoals de savegame zelf; een gast maakt er in een sessie geen (hij bewaart alleen zijn verdiensten) en laden kan niet tijdens Samen spelen."
   },
+  "slotStore": {
+   "scope": "speler",
+   "reden": "Aparte IndexedDB-database (v1) voor dynamische opgeslagen spelplekken, herstelkopieën, miniaturen en voortgang per spel (slotstore.js); per speler/apparaat, nooit over het net."
+  },
   "saveScope": {
    "scope": "speler",
    "reden": "Welke save de bewaarde voortgang (prestaties, kaart, gebieden, garage, bezit) nu hoort; per speler en per apparaat, nooit over het net (savescope.js)."

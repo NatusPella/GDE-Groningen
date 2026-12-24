@@ -24,8 +24,12 @@ export function saveDiagLines(ls, readSlot, { failText = '', mode = '' } = {}) {
       per[st] = (per[st] || 0) + 1;
     }
     const backendMode = mode || getSlotStorageMode();
-    const modeLabel = backendMode === 'idb' ? 'IndexedDB' : 'browseropslag';
-    lines.push(`Opslag (${modeLabel}): ${bezet} ${bezet === 1 ? 'plek' : 'plekken'} bezet${bezet ? ' (' + Object.entries(per).map(([k, v]) => `${v} ${k}`).join(', ') + ')' : ''}`);
+    if (backendMode === 'unavailable') {
+      lines.push('Opslag (IndexedDB niet beschikbaar): database tijdelijk onbereikbaar');
+    } else {
+      const modeLabel = backendMode === 'idb' ? 'IndexedDB' : 'browseropslag';
+      lines.push(`Opslag (${modeLabel}): ${bezet} ${bezet === 1 ? 'plek' : 'plekken'} bezet${bezet ? ' (' + Object.entries(per).map(([k, v]) => `${v} ${k}`).join(', ') + ')' : ''}`);
+    }
     let tekens = 0;
     try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.startsWith('gde-')) tekens += k.length + String(ls.getItem(k) || '').length; } } catch (e) { tekens = -1; }
     if (tekens >= 0) lines.push(`Spelopslag: ongeveer ${Math.round((tekens * 2) / 1024)} kB van de ca. 5000 kB die een browser toestaat`);

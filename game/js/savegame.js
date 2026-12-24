@@ -56,8 +56,8 @@ import { areaNameAt } from './regions.js';
 import { getSaveStore, vraagBlijvendeOpslag } from './savestoreidb.js'; // 11-12: 3 automatische saves en eigen saves per spel
 import { nieuwSpelId, geldigSpelId, voorgesteldeNaam, THUMB_W, THUMB_H } from './savestore.js';
 import { plaatsBewaard } from './savebewaard.js';
-import { summarize, saveFailText, newSlotName, takenNames, readSlot, writeSlotRaw, lastWrittenText, writeThumb, activeSlot, setActive, createSlot, deleteSlot, nameOf, pickActive, pickLatest, repairSlot, writeBackupOnce, isFresh, clearFresh, newerVersionOf, markLegacyCardSeen as markSlotLegacyCardSeen, markStay, clearStay, flushSlotWrites } from './saveslots.js';
-import { getActiveSlotStorage, writeUnloadBuffer, clearUnloadBuffer } from './slotstore.js';
+import { summarize, saveFailText, newSlotName, takenNames, readSlot, writeSlotRaw, clearLastWritten, lastWrittenText, writeThumb, activeSlot, setActive, createSlot, createSlotAsync, deleteSlot, nameOf, pickActive, pickLatest, repairSlot, writeBackupOnce, isFresh, clearFresh, newerVersionOf, markLegacyCardSeen as markSlotLegacyCardSeen, markStay, clearStay, flushSlotWrites, isIdbSlotMode, isSlotStoreUnavailable } from './saveslots.js';
+import { getActiveSlotStorage, getLastSlotWritePromise, setSlotWriteErrorHandler, writeUnloadBuffer, clearUnloadBuffer, UNAVAILABLE_STATUS_TEKST } from './slotstore.js';
 import { readOwner as readScopeOwner, activateScopeAsync } from './savescope.js'; // 22-11: voortgang per save
 import { isLegacyStorySave, legacyCardNeeded } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { logError } from './errorlog.js';
@@ -253,6 +253,7 @@ export function markLegacyCardSeen(n = activeSlot()) {
 // boot respecteert die keuze (#562, saveslots.js isFresh). Zijn alle plekken in gebruik, dan gebeurt er
 // niets en zegt de aanroeper het: de save van het spel dat je speelt wordt niet stil gewist.
 export function startNewSlot(name) {
+  if (isSlotStoreUnavailable()) return false;
   if (!createSlot(null, name || newSlotName(takenNames(null)), 0, true)) return false;
   // #1295: de laatste goede velden horen bij het vorige spel; een struikelend onderdeel mag die niet in dit spel zetten
   clearSafe();
@@ -265,12 +266,19 @@ export function startNewSlot(name) {
   return true;
 }
 export async function startNewSlotAsync(name) {
-  if (!startNewSlot(name)) return false;
-  const n = saveTarget();
+  if (isSlotStoreUnavailable()) return false;
+  const n = await createSlotAsync(null, name || newSlotName(takenNames(null)), 0, true);
+  if (!n) return false;
+  clearSafe();
+  legacyCardSeen = false;
+  spelId = nieuwSpelId();
+  speelbeurt = nieuwSpelId();
+  bindSlot(n);
+  liftBootBlock();
   try {
     if (typeof localStorage !== 'undefined') await activateScopeAsync(localStorage, n);
   } catch (e) { /* ignore */ }
-  try { await flushSlotWrites(); } catch (e) { /* ignore */ }
+  try { await flushSlotWrites(); } catch (e) { return false; }
   return true;
 }
 function liftBootBlock() { if (bewarenUit && bewarenUitTekst === BOOT_LADEN_MISLUKT_TEKST) { bewarenUit = false; bewarenUitTekst = BEWAREN_UIT_TEKST; } }
@@ -436,9 +444,14 @@ export function saveGameEchtBewaard(w = world) {
   return !!saveGame(w, { toast: false });
 }
 
-export function saveGame(w = world, { toast = true, manual = false, autoPunt = false, unload = false } = {}) {
+export function saveGame(w = world, { toast = true, manual = false, autoPunt = false, unload = false, force = false } = {}) {
   if (!w) return false;
   laatsteSave = null;
+  if (isSlotStoreUnavailable()) {
+    markSaveBroken(saveFailText({ unavailable: true }));
+    if (manual && w.addMessage) w.addMessage(UNAVAILABLE_STATUS_TEKST, 8, { key: 'save-broken', exact: true });
+    return false;
+  }
   // #1073: na een mislukte lading met een kapotte terugval bewaart niets; de vorige slot blijft heel
   if (bewarenUit) {
     if (manual && w.addMessage) w.addMessage(bewarenUitTekst, 8, { key: 'laden-mislukt' });
@@ -457,15 +470,18 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   // retry opgeven wanneer een andere tab de plek intussen heeft gewist (retryGiveUp).
   const activeLs = getActiveSlotStorage();
   const hadSave = lastWrittenText(null, target) != null || slotHasSave(activeLs, target);
+  const idbMode = isIdbSlotMode();
+  let savedEntry = null;
   try {
     const data = serialize(w);
     const text = JSON.stringify(data);
     // On pagehide/beforeunload, also write a synchronous localStorage unload buffer so progress
     // survives if the browser kills the tab before the async IndexedDB transaction finishes.
     if (unload && typeof localStorage !== 'undefined') writeUnloadBuffer(localStorage, target, text, data.savedAt);
-    if (!writeSlotRaw(null, target, text, { light: !manual })) throw new Error('write failed');
-    if (!unload && typeof localStorage !== 'undefined') clearUnloadBuffer(localStorage);
-    laatsteSave = { data, text, n: target };
+    if (!writeSlotRaw(null, target, text, { light: !manual, force })) throw new Error('write failed');
+    if (!idbMode && !unload && typeof localStorage !== 'undefined') clearUnloadBuffer(localStorage);
+    savedEntry = { data, text, n: target };
+    laatsteSave = savedEntry;
   } catch (e) {
     // #590: log it (Foutrapport) and try the same state again later; without the retry the pending
     // autosave was dropped while the state really was not on disk.
@@ -483,10 +499,44 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   retrySlot = 0;
   retryHadSave = false;
   lastSig = basisSigs(STATE_SECTIONS, w, lastSig);
+  if (idbMode) {
+    // Never claim "Opgeslagen" before the IndexedDB transaction actually commits to disk.
+    const commitP = getLastSlotWritePromise();
+    commitP.then(() => {
+      if (!unload && typeof localStorage !== 'undefined') clearUnloadBuffer(localStorage);
+      keepThumb(target, manual);
+      if (!manual && savedEntry) ringPunt(savedEntry, !!autoPunt);
+      if (toast) showToast(manual);
+    }, (err) => {
+      if (laatsteSave === savedEntry) laatsteSave = null;
+      clearLastWritten(target);
+      const reden = (err && err.message) || String(err || 'onbekend');
+      logError('warn', 'Opslaan mislukt: ' + reden);
+      noteSaveFailed(hadSave);
+      markSaveBroken(saveFailText(err));
+    });
+    return true;
+  }
   keepThumb(saveTarget(), manual);
   // 11-12: elke automatische save houdt ook de rollende drie bij (savestore.js); een eigen save doet dat via bewaarStand
   if (!manual && laatsteSave) ringPunt(laatsteSave, !!autoPunt);
   if (toast) showToast(manual);
+  return true;
+}
+
+// Async save: resolves true ONLY after the IndexedDB transaction has durably committed.
+export async function saveGameAsync(w = world, opts = {}) {
+  const ok = saveGame(w, opts);
+  if (!ok) return false;
+  if (isIdbSlotMode()) {
+    try {
+      await flushSlotWrites();
+      return true;
+    } catch (e) {
+      lastFailText = saveFailText(e);
+      return false;
+    }
+  }
   return true;
 }
 
@@ -534,7 +584,7 @@ export async function bewaarEigen(w = world, opts = {}) {
   if (w.coopRole === 'client') { saveGame(w, { toast: false, manual: true }); return { ok: false, why: 'gast' }; }
   if (w.pigeonMode) return { ok: false, why: 'duif' };
   if (w.ritBezig) return { ok: false, why: 'rit' };
-  if (!saveGame(w, { toast: false, manual: true })) return { ok: false, why: 'opslag' };
+  if (!(await saveGameAsync(w, { toast: false, manual: true }))) return { ok: false, why: 'opslag' };
   return bewaarStand(w, opts);
 }
 
@@ -1059,6 +1109,7 @@ const BROKEN_SVG = icoon('waarschuwing', { maat: 18 }); // F6: Phosphor via icon
 export function initSaveGame(w) {
   world = w;
   lastMissionsDone = w.stats.missionsDone;
+  setSlotWriteErrorHandler((err) => { markSaveBroken(saveFailText(err)); });
   const hud = document.getElementById('hud');
   if (hud && !toastEl) {
     toastEl = document.createElement('div');
@@ -1080,10 +1131,11 @@ export function initSaveGame(w) {
       if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
       e.preventDefault();
       e.stopPropagation();
-      const gelukt = saveGame(world, { toast: true, manual: true });
-      if (gelukt && world.addMessage) world.addMessage('Snel opgeslagen', 2, { key: 'snelopslaan' });
-      // 11-12: de snelle save staat ook bij Laden (één per spel, elke F5 overschrijft hem); een gast bewaart alleen zijn verdiensten
-      if (gelukt && world.coopRole !== 'client') bewaarStand(world, { snel: true }).then((r) => { if (!r.ok && r.why !== 'geen-store') logError('warn', 'Snelle savegame niet bewaard: ' + r.why); });
+      saveGameAsync(world, { toast: true, manual: true }).then((gelukt) => {
+        if (gelukt && world.addMessage) world.addMessage('Snel opgeslagen', 2, { key: 'snelopslaan' });
+        // 11-12: de snelle save staat ook bij Laden (één per spel, elke F5 overschrijft hem); een gast bewaart alleen zijn verdiensten
+        if (gelukt && world.coopRole !== 'client') bewaarStand(world, { snel: true }).then((r) => { if (!r.ok && r.why !== 'geen-store') logError('warn', 'Snelle savegame niet bewaard: ' + r.why); });
+      });
     });
   }
   // a phone kills a backgrounded app without warning: save when the page goes to the background (#227)
