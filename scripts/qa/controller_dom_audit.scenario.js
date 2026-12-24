@@ -72,6 +72,19 @@ for (const [tab, subs] of PLAN) for (const sub of subs) {
   await scherm(id, async () => { PM.closePauseMenu(); await sleep(250); PM.openPauseMenu(tab, sub ? { sub } : {}); }, { scopeSel: '#pause-menu' });
   await shot(id);
 }
+// 3b. de onderdelen van Boerderij en de stappen dieper (UI versie 2): het hoofd kiest er een, een knop in het blad opent de volgende
+for (const [deel, via] of [['machines', ''], ['erf', ''], ['team', ''], ['kas', ''], ['percelen', 'velden'], ['gewas', 'velden'], ['loon', 'velden'], ['bank', 'kas']]) {
+  const id = 'pauze-boerderij-deel-' + deel;
+  if (!want(id)) continue;
+  await scherm(id, async () => {
+    PM.closePauseMenu(); await sleep(250); PM.openPauseMenu('boerderij', { sub: 'boerderij' }); await sleep(900);
+    const klik = (d) => { const b = document.querySelector('#pause-menu [data-bd="' + d + '"]'); if (b) { b.click(); return true; } return false; };
+    if (via) { klik(via); await sleep(500); }
+    klik(deel);
+    await sleep(700);
+  }, { scopeSel: '#pause-menu' });
+  await shot(id);
+}
 // 4. on the map the D-pad pans, so the tabs and the search must answer to their own buttons
 if (want('pauze-map')) {
   const tabNu = () => { const t = document.querySelector('[data-tabblad][aria-selected="true"]'); return t && t.dataset.tabblad; };

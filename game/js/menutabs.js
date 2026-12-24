@@ -25,11 +25,11 @@ export const PARTS = {
   ],
   bedrijven: [
     part('overzicht', 'Overzicht', 'overzicht', 'boerderij', 'overzicht', { own: 'iets' }),
-    part('boerderij', 'Boerderij', 'boerderij', 'boerderij', 'boerderij', { own: 'boerderij' }),
+    part('boerderij', 'Boerderij', 'tractor', 'boerderij', 'boerderij', { own: 'boerderij' }),
+    part('horeca', 'Snackwagen', 'burger', 'boerderij', 'snack', { own: 'snack' }),
     part('winkels', 'Winkels', 'winkel', 'boerderij', 'bedrijven', { own: 'winkels' }),
-    part('horeca', 'Snackwagen', 'horeca', 'boerderij', 'snack', { own: 'snack' }),
     part('woningen', 'Woningen', 'woningen', 'boerderij', 'woningen', { own: 'woningen' }),
-    part('club', 'Voetbal', 'voetbal', 'boerderij', 'club', { own: 'club' }),
+    part('club', 'Club', 'voetbal', 'boerderij', 'club', { own: 'club' }),
     part('tekoop', 'Te koop', 'tekoop', 'boerderij', 'tekoop'),
   ],
   bezit: [

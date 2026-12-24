@@ -35,12 +35,12 @@ t('filters en sorteren: soort, snelst terug, goedkoopst, dichtbij', () => {
   const terug = K.sorteer(K.filter(i, 'land'), 'terug');
   assert.ok(terug[0].rend.terug <= terug[1].rend.terug);
 });
-t('lijst en detail: stappers (geen chips), een kaart, twee bonnen en de gele Kopen; je mist wat je niet kunt betalen', () => {
+t('kaart en detail (UI versie 2): soort als keuze, spelden op de kaart, twee bonnen en de gele Kopen; geen "x van y"', () => {
   const h = K.koopHtml({ items: items(), sel: 'p:11', soort: 'alles', sort: 'prijs', money: 18450, totaal: 12 });
-  assert.match(h, /ds-z-stapper/); assert.match(h, /data-kp="soort"/); assert.match(h, /data-kp="sort"/); assert.ok(!/ds-z-chip/.test(h));
-  assert.match(h, /bz-kaartvlak/); assert.match(h, /<button type="button" class="ds-z-knop" data-kp="koop" data-key="p:11">Kopen<\/button>/);
+  assert.match(h, /ds-z-keuzes/); assert.match(h, /data-kp="soort" data-soort="woningen"/); assert.ok(!/ds-z-stapper/.test(h)); assert.ok(!/ds-z-chip/.test(h));
+  assert.match(h, /class="pin-kaart"/); assert.match(h, /data-kp="kies" data-key="p:11"[^>]*data-wx=/); assert.match(h, /aria-pressed="true"/); assert.match(h, /<button type="button" class="ds-z-knop" data-kp="koop" data-key="p:11">Kopen €\d+\.\d+<\/button>/);
   assert.match(h, /Je geld erna/); assert.match(h, /€15\.750/); assert.match(h, /Terugverdiend in \(±\)/); assert.match(h, /\d+ speldagen, ± \d+ uur spelen/); assert.match(h, /Een speldag is 24 minuten spelen/);
-  assert.match(h, /je mist €20\.050/); assert.match(h, /4 van 12/); assert.match(h, /nog te duur/);
+  assert.ok(!/\d van \d/.test(h) && !/nog te duur/.test(h), 'geen telwoorden');
   assert.equal((h.match(/class="ds-z-knop" data-kp="koop"/g) || []).length, 1, 'één gele knop');
 });
 t('kopen zonder geld: de knop is uit met de reden', () => {
@@ -60,7 +60,7 @@ t('bevestiging: boven €1.000 vasthouden (met uitleg voor toets en controller),
 });
 t('lege staten: niets in de buurt heeft een knop naar de kaart, een lege filter vraagt een andere soort', () => {
   assert.match(K.koopHtml({ items: [], money: 1 }), /Niets te koop in de buurt[\s\S]*data-goto="map"/);
-  assert.match(K.koopHtml({ items: items(), soort: 'woningen', money: 1 }).replace(/b:9/g, ''), /bz-md|Niets bij deze filter/);
+  assert.match(K.koopHtml({ items: items(), soort: 'woningen', money: 1 }).replace(/b:9/g, ''), /bz-koopblad/);
   assert.match(K.leegHtml(true), /Niets bij deze filter/); assert.ok(!/data-goto/.test(K.leegHtml(true)));
 });
 
@@ -105,12 +105,13 @@ t('veiling (S12): een perceel met veilingkorting zegt dat in de lijst; zonder ve
   });
 }
 
-t('kaartminiatuur (#1098): zoomt in op het gekozen perceel; een perceel kilometers verderop telt niet mee, een echte omtrek wel', () => {
-  const sq = (x, y, d = 40) => [[x, y], [x + d, y], [x + d, y + d], [x, y + d]];
-  const i = K.koopItems({ offers: [perceel('1', 2000, 10, { parcel: { x: 0, y: 0 }, shape: sq(0, 0) }), perceel('2', 2100, 200, { parcel: { x: 300, y: 100 }, shape: sq(300, 100) }), perceel('3', 2200, 4000, { parcel: { x: 4000, y: 0 }, shape: sq(4000, 0) })], money: 1e6 });
-  const h = K.koopHtml({ items: i, sel: 'p:1', money: 1e6 });
-  assert.match(h, /data-veld="p:1"/); assert.match(h, /data-veld="p:2"/); assert.ok(!/data-veld="p:3"/.test(h), 'ver weg valt weg');
-  assert.match(h, /<polygon points="[^"]+" class="bzk-vlak bzk-geel bzk-sel"/, 'de gekozen omtrek is gemarkeerd');
+t('spelden op de kaart: hoogstens PINS_MAX, het gekozen perceel staat er altijd bij, zonder plek geen speld', () => {
+  const offers = Array.from({ length: 30 }, (_, n) => perceel(String(n), 2000 + n, 10 + n, { parcel: { x: n * 100, y: 0 } }));
+  const i = K.koopItems({ offers, money: 1e6 });
+  const h = K.koopHtml({ items: i, sel: 'p:29', money: 1e6, sort: 'prijs' });
+  assert.equal((h.match(/class="pin-kaart__speld/g) || []).length, 24); assert.match(h, /data-key="p:29"/);
+  const zonder = K.koopItems({ offers: [perceel('1', 2000, 10, { parcel: undefined })], money: 1e6 });
+  assert.ok(!/pin-kaart__speld/.test(K.koopHtml({ items: zonder, sel: 'p:1', money: 1e6 })));
 });
 
 // Klanten en personeel in Bedrijven (#1102): de dag rekent het al, het scherm toont het (hoogstens 6, verzadiging, personeel, loon)
