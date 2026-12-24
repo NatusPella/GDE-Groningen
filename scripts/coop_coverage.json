@@ -2982,6 +2982,18 @@
    "reden": "Menu versie 2 (ADR 0096): werkt alleen de DOM van het eigen menu bij; er gaat niets over het net en de host heeft geen rol."
   },
   {
+   "glob": "approot",
+   "reden": "Vaste adressen van de eigen spelmap en de werkers; lokaal bij elke speler, er gaat niets over het net."
+  },
+  {
+   "glob": "jsoncache",
+   "reden": "Gedeelde lokale beloftecache voor statische JSON-bestanden; elke speler laadt dezelfde onveranderlijke speldata lokaal, er gaat niets over het net, geen spelstaat of opslag en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "vaarnetworker",
+   "reden": "Lokale Web Worker die statische vaarnet.json buiten de hoofdthread ophaalt, parst en in TypedArrays inpakt; elke speler bouwt lokaal dezelfde vaarnetgraaf, er gaat niets over het net, geen spelstaat of opslag en de host heeft geen aparte rol."
+  },
+  {
    "glob": "webfullscreen",
    "reden": "#1610: volledig scherm in de browser: alleen het eigen venster van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
   },

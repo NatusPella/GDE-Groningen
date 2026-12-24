@@ -57,6 +57,7 @@ import { KADEDIENST_NAAM, KADEDIENST_TOETS, isRondvaartboot, kadedienstLoon } fr
 import { spawnJobBoat } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { pickTrip, getSharedNet } from './vaarnet.js';
+import { fetchJsonCached } from './jsoncache.js';
 import { isShopOpen } from './shopui.js';
 import { GAST_ACTIVITEITEN, LICHAAM_LOKAAL, MELDING_ALLEEN_OPENER } from './coopgast.js';
 import { waarschuwVoorStart, samenWaarschuwing, samenStatus } from './coopstatus.js';
@@ -91,7 +92,7 @@ let havens = null;
 function laadHavens() {
   if (havens || typeof fetch === 'undefined' || typeof location === 'undefined') return;
   havens = [];
-  fetch(new URL('marinas.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.marinas)) havens = j.marinas; }).catch(() => {});
+  fetchJsonCached('marinas.json').then((j) => { if (j && Array.isArray(j.marinas)) havens = j.marinas; }).catch(() => {});
 }
 
 // The nearest marina within the jetties (as the regatta does, regattaplas.js kiesPlek).

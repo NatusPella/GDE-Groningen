@@ -22,6 +22,7 @@ import { canvasTex } from './canvastex.js';
 import * as R from './vliegschoolrules.js';
 import { registreerGastReset } from './gastreset.js';
 import { bestuurInstappenIn, bestuurLos, lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): een gast krijgt zijn eigen lesvliegtuig
+import { fetchJsonCached } from './jsoncache.js';
 
 // Vliegschool De Windwijzer bij Groningen Airport Eelde (#397), naast Rotor Roelf: twintig korte lessen met het
 // vliegtuig (Kist Kees) en de helikopter (de Wieken Wubbo), met een medaille en een beloning per les, en punten in het
@@ -50,7 +51,7 @@ let menu = { kist: null, cursor: 0 };
 // --- de gemeten plekken -----------------------------------------------------------------------------------------
 function laadPlekken() {
   if (plekken || typeof fetch === 'undefined' || typeof location === 'undefined') return;
-  fetch(new URL('vliegplekken.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.v === 1) plekken = j; }).catch(() => {});
+  fetchJsonCached('vliegplekken.json').then((j) => { if (j && j.v === 1) plekken = j; }).catch(() => {});
 }
 
 // --- de plek van de school ---------------------------------------------------------------------------------------

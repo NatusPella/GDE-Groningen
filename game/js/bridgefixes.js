@@ -9,6 +9,7 @@
 // Which way (#1184, #1712): `id`, a stable id from the place (positieid.js positieId('brug', ...) of the middle between the way's
 // two ends), so an entry keeps finding its way when a rebuild hands out other gids. An old entry with only a `gid` still works
 // by gid (scripts/world/bridge_fixes_migrate.mjs adds the id from a world on which the gids are right).
+import { APP_ROOT } from './approot.js';
 import { segmentStructures, gradeOrder } from './roadprofile.js';
 import { positieId, positieVanId } from './positieid.js';
 
@@ -53,11 +54,11 @@ export function bridgeFixAt(r) {
   return best;
 }
 
-// Loads game/bridge_fixes.json next to the page (web and Electron); a build or a test without it runs on the baked profiles.
-export async function loadBridgeFixes() {
-  if (typeof fetch !== 'function' || typeof location === 'undefined') return false;
+// Loads game/bridge_fixes.json from the app root (web, worker and Electron); a build or a test without it runs on the baked profiles.
+export async function loadBridgeFixes(base) {
+  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return false;
   try {
-    const r = await fetch(new URL('bridge_fixes.json', location.href).href);
+    const r = await fetch(new URL('bridge_fixes.json', base || APP_ROOT).href);
     if (!r.ok) return false;
     setBridgeFixes(await r.json());
     return true;
