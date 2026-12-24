@@ -1934,7 +1934,7 @@ function drawOverlayCached(c, wasDirty, now) {
   oc.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
   state.pinsGebruikt = state.pinsSleutel || '';
   const srcCoords = state.pinsCoords || [];
-  const dstCoords = state.pinsCoordsUsed || (state.pinsCoordsUsed = []);
+  const dstCoords = state.pinsCoordsUsed;
   dstCoords.length = srcCoords.length;
   for (let i = 0; i < srcCoords.length; i++) dstCoords[i] = srcCoords[i];
   drawStaticOverlay(oc);
