@@ -929,6 +929,7 @@ function beginOnlineStartQuestion() {
 const BOOT_WATCHDOG_MS = 180000;
 const MAP_LOAD_MS = 150000;
 const TERRAIN_READY_MS = 60000;
+const FACADES_WAIT_MS = 20000; // gevelgegevens zijn optioneel: blijft een bestand hangen, dan start het spel met de schatting
 let bootWatchdog = 0;
 let bootWatchdogCleanup = null;
 let bootFinished = false;
@@ -1042,7 +1043,7 @@ async function boot() {
   // tegel-time-outs staan tijdens de boot uit (#582), dus deze stap krijgt zijn eigen grens.
   // the baked ground comes with the tiles (world/terrain.bin); without that file
   // the geometry worker builds it as before
-  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
+  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrainCache: true, deferFacades: true }), MAP_LOAD_MS, 'tegels laden');
   if (wereldOntbreekt({ tiles, version: SPEL_VERSIE })) throw new Error(WERELD_ONTBREEKT_TEKST); // P28 (B11): een verpakte bouw start niet stil met de ontwikkelkaart
   const corridor = !!tiles;
   if (tiles) setWorldTiles(tiles.world.tilesId); // #269: Samen spelen refuses a guest with another world build (also another relief)
@@ -1088,7 +1089,7 @@ async function boot() {
   planMenuStart(map); // the menu's first viewpoint and its tiles load next to the rest of the boot (#380)
   setBootStep('wereld', 0.3);
   await yieldToPaint();
-  await (tiles ? tiles.facadesReady : facadeDataReady());
+  await withDeadline(tiles ? tiles.facadesReady : facadeDataReady(), FACADES_WAIT_MS, 'gevelgegevens', () => {});
   markLoad('prepared');
   init3D(map);
   await Promise.race([modularPeopleLoaded(), new Promise((r) => setTimeout(r, 8000))]);   // de nieuwe mensen zijn er voordat de wereld mensen bouwt

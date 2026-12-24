@@ -57,7 +57,7 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
     read() { throw new Error('not needed'); },
   };
 
-  const p = loadTileWorld('world/', { source, pool: false, extra: [{ name: 'index-provincie.json' }, { name: 'index-corridor.json' }] });
+  const p = loadTileWorld('world/', { source, pool: false, deferFacades: true, extra: [{ name: 'index-provincie.json' }, { name: 'index-corridor.json' }] });
   await tick();
 
   // index.json and extra indices must ALREADY be requested even while bridge_fixes & facade fetches are still pending!
@@ -124,7 +124,7 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   };
 
   let worldDone = false;
-  const p = loadTileWorld('world/', { source, pool: false }).then((r) => { worldDone = true; return r; });
+  const p = loadTileWorld('world/', { source, pool: false, deferFacades: true }).then((r) => { worldDone = true; return r; });
   await tick();
 
   // Tiles are already downloaded, but bridge_fixes.json is still pending -> loadTileWorld must wait before fromTiles!
@@ -161,6 +161,19 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   assert.equal(unhandled.length, 0, 'still no unhandled rejections');
 }
 
+// --- 2b. Without deferFacades (geometry worker, audits) the returned world already has the facade data ---
+{
+  setFacadeColours(null);
+  pendingFetches.clear();
+  let done = false;
+  const source = { readAll: () => Promise.reject(new Error('404')) };
+  const p = loadTileWorld('world/', { source, pool: false }).then(() => { done = true; });
+  await tick();
+  assert.equal(done, false, 'without deferFacades loadTileWorld waits for the facade datasets');
+  for (const f of ['bridge_fixes.json', 'gevelkleuren_', 'top5000']) releaseFetch(f, { ok: false, status: 404 });
+  await p;
+}
+
 // --- 3. Boot DAG wiring in main.js and scene3d.js ---
 {
   const mainSrc = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
@@ -185,8 +198,9 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 
   // Verify scene3d.js preloadModularPeople guards on mensenFase(FLAGS.mensen) < 1 and deduplicates loadModularPeople().
   assert.ok(/export function preloadModularPeople\(\)/.test(sceneSrc), 'scene3d.js exports preloadModularPeople()');
-  assert.ok(/if \(mensenFase\(FLAGS\.mensen\) < 1\) return null;/.test(sceneSrc), 'preloadModularPeople skips when ?mensen=oud');
-  assert.ok(/if \(!modularLoad\)/.test(sceneSrc), 'preloadModularPeople deduplicates loadModularPeople()');
+  assert.ok(/if \(!modularLoad && mensenFase\(FLAGS\.mensen\) >= 1\)/.test(sceneSrc), 'preloadModularPeople loads once, and not with ?mensen=oud');
+  assert.ok(bootSrc.includes('deferFacades: true'), 'boot() does not wait for the facade data inside loadTileWorld');
+  assert.ok(bootSrc.includes('withDeadline(tiles ? tiles.facadesReady : facadeDataReady(), FACADES_WAIT_MS'), 'the facade wait has its own deadline (#749)');
   assert.equal((sceneSrc.match(/\bloadModularPeople\(\)/g) || []).length, 1, 'loadModularPeople() is only invoked in preloadModularPeople()');
 }
 

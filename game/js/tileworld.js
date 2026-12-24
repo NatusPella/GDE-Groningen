@@ -918,7 +918,7 @@ function worldDataBase(base) {
   return typeof location !== 'undefined' ? new URL('../', import.meta.url).href : undefined;
 }
 
-export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, ...opts } = {}) {
+export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, deferFacades = false, ...opts } = {}) {
   const dataBase = worldDataBase(base);
   const bridgeFixesReady = loadBridgeFixes(dataBase).catch(() => false); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
   const facadesReady = Promise.all([
@@ -928,13 +928,15 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
     loadGevelkleuren(dataBase).then(setStreetViewIndex).catch(() => null),
   ]).catch(() => null); // game/data/gevelkleuren_*.json (facadecolour.js), game/data/top5000.json.gz (top5000.js), streetviewfacade.js; without the files the estimate stays
   lastFacadesReady = facadesReady;
+  // wie niet zelf op facadesReady wacht (de geometriewerker, de audits) krijgt een wereld met de gevelgegevens er al in
+  const facadesDone = () => (deferFacades ? null : facadesReady);
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
   // scripts/world/build_corridor.mjs); a missing one is skipped. All the index files are
   // read in parallel (one round trip instead of one after the other), merged in order.
   const extras = extra.map((x) => (typeof x === 'string' ? { name: x } : x));
   const extraReads = extras.map(({ name }) => Promise.resolve().then(() => source.readAll(name)).catch(() => null));
-  try { index = JSON.parse(new TextDecoder().decode(await source.readAll('index.json'))); } catch (e) { await Promise.all(extraReads); return null; }
+  try { index = JSON.parse(new TextDecoder().decode(await source.readAll('index.json'))); } catch (e) { await Promise.all(extraReads); await facadesDone(); return null; }
   for (const [k, bytes] of (await Promise.all(extraReads)).entries()) {
     if (!bytes) continue;
     try { mergeIndex(index, JSON.parse(new TextDecoder().decode(bytes)), { only: extras[k].only || null }); } catch (e) { /* not in this build */ }
@@ -996,6 +998,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   // the baked ground belongs to exactly this world; when it does not fit the
   // game builds it itself (never half or wrong ground under the city)
   if (bakedRead) world.terrainCache = await readBakedTerrain(bakedRead, world);
+  await facadesDone();
   return { world, store, index, global: globalBlob, source, facadesReady };
 }
 
