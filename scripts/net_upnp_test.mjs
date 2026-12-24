@@ -54,6 +54,10 @@ function fakeRouter({ externalIp = '84.12.34.56', busy = [], upnp = true, deny =
 await t('SSDP: zoekbericht en antwoord', () => {
   assert.match(U.ssdpSearch(U.SEARCH_TARGETS[0]), /MAN: "ssdp:discover"/);
   assert.deepEqual(U.parseSsdp('HTTP/1.1 200 OK\r\nLocation: http://192.168.1.1:5000/d.xml\r\nST: x\r\n\r\n'), { location: 'http://192.168.1.1:5000/d.xml', st: 'x' });
+  assert.deepEqual(U.parseSsdp({ text: 'HTTP/1.1 200 OK\r\nLocation: http://192.168.1.1:5000/d.xml\r\nST: x\r\n\r\n', from: '192.168.1.1' }), { location: 'http://192.168.1.1:5000/d.xml', st: 'x' });
+  assert.equal(U.parseSsdp({ text: 'HTTP/1.1 200 OK\r\nLOCATION: http://10.0.0.50:8080/d.xml\r\nST: x\r\n\r\n', from: '192.168.1.1' }), null, 'LOCATION-host moet overeenkomen met SSDP-afzender');
+  assert.equal(U.parseSsdp({ text: 'HTTP/1.1 200 OK\r\nLOCATION: http://169.254.169.254/latest/meta-data/\r\nST: x\r\n\r\n', from: '192.168.1.1' }), null, 'link-local LOCATION van andere afzender geweigerd');
+  assert.equal(U.parseSsdp('HTTP/1.1 200 OK\r\nLOCATION: http://user:pass@192.168.1.1:5000/d.xml\r\n\r\n'), null, 'geen inloggegevens in LOCATION');
   assert.equal(U.parseSsdp('HTTP/1.1 200 OK\r\nLOCATION: https://evil.example/x\r\n\r\n'), null, 'alleen http');
   assert.equal(U.parseSsdp('rommel'), null);
 });
@@ -62,13 +66,74 @@ await t('apparaatbeschrijving: WAN-service en absolute control-URL', () => {
   assert.deepEqual(d, { serviceType: SERVICE, controlUrl: 'http://192.168.1.1:5000/ctl/IPConn' });
   assert.equal(U.parseDeviceXml('<root/>', 'http://x/'), null);
   assert.equal(U.parseDeviceXml(DEVICE_XML.replace('<URLBase>http://192.168.1.1:5000</URLBase>', ''), 'http://10.0.0.1:80/d.xml').controlUrl, 'http://10.0.0.1:80/ctl/IPConn');
+  // Andere poort op dezelfde router-host blijft toegestaan (multi-port IGD)
+  const multiPort = U.parseDeviceXml(
+    `<root><device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>http://192.168.1.1:49152/ctl/IPConn</controlURL></service></serviceList></device></root>`,
+    'http://192.168.1.1:5000/rootDesc.xml'
+  );
+  assert.deepEqual(multiPort, { serviceType: SERVICE, controlUrl: 'http://192.168.1.1:49152/ctl/IPConn' });
+  // Off-origin controlURL geweigerd
+  assert.equal(U.parseDeviceXml(
+    `<root><device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>http://10.0.0.50:8080/ssrf-marker</controlURL></service></serviceList></device></root>`,
+    'http://192.168.1.1:5000/rootDesc.xml'
+  ), null, 'off-origin controlURL geweigerd');
+  // Protocol-relatieve off-origin controlURL geweigerd
+  assert.equal(U.parseDeviceXml(
+    `<root><device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>//10.0.0.50/ssrf</controlURL></service></serviceList></device></root>`,
+    'http://192.168.1.1:5000/rootDesc.xml'
+  ), null, 'protocol-relatieve off-origin controlURL geweigerd');
+  // Off-origin link-local URLBase geweigerd
+  assert.equal(U.parseDeviceXml(
+    `<root><URLBase>http://169.254.169.254</URLBase><device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>/latest/meta-data/</controlURL></service></serviceList></device></root>`,
+    'http://192.168.1.1:5000/rootDesc.xml'
+  ), null, 'off-origin link-local URLBase geweigerd');
+  // Niet-http of inloggegevens in controlURL geweigerd
+  assert.equal(U.parseDeviceXml(
+    `<root><device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>https://192.168.1.1:5000/ctl</controlURL></service></serviceList></device></root>`,
+    'http://192.168.1.1:5000/rootDesc.xml'
+  ), null, 'https controlURL geweigerd');
+  assert.equal(U.parseDeviceXml(
+    `<root><device><serviceList><service><serviceType>${SERVICE}</serviceType><controlURL>http://u:p@192.168.1.1:5000/ctl</controlURL></service></serviceList></device></root>`,
+    'http://192.168.1.1:5000/rootDesc.xml'
+  ), null, 'controlURL met inloggegevens geweigerd');
+  // Vervalst serviceType dat alleen op WANIPConnection:1 eindigt geweigerd
+  assert.equal(U.parseDeviceXml(
+    '<root><device><serviceList><service><serviceType>evil" xmlns:x="y:WANIPConnection:1</serviceType><controlURL>/ctl/IPConn</controlURL></service></serviceList></device></root>',
+    'http://192.168.1.1:5000/rootDesc.xml'
+  ), null, 'serviceType moet exact op de allowlist staan');
 });
-await t('SOAP: bericht en foutcode', () => {
+await t('SOAP: bericht, foutcode en validatie van serviceType', () => {
   const m = U.addPortMapping(SERVICE, { extPort: 41000, intPort: 41000, intIp: '192.168.1.20' });
   assert.equal(m.headers.SOAPAction, `"${SERVICE}#AddPortMapping"`);
   assert.match(m.body, /<NewExternalPort>41000<\/NewExternalPort>/);
   assert.deepEqual(U.parseSoapResponse('<x><errorCode>718</errorCode><errorDescription>bezet</errorDescription></x>', 500), { ok: false, code: 718, desc: 'bezet' });
   assert.equal(U.parseSoapResponse('<NewExternalIPAddress>1.2.3.4</NewExternalIPAddress>').values.NewExternalIPAddress, '1.2.3.4');
+  for (const bad of [
+    'urn:evil:WANIPConnection:1',
+    `${SERVICE}\r\nX-Injected: 1`,
+    `${SERVICE}"`,
+    `<evil>${SERVICE}`,
+    '',
+  ]) {
+    assert.throws(() => U.soap(bad, 'GetExternalIPAddress'), /serviceType/);
+  }
+  assert.throws(() => U.soap(SERVICE, 'GetExternalIPAddress\r\nX: 1'), /action/);
+});
+await t('UPnP: SSDP-antwoord met afwijkende LOCATION-host wordt overgeslagen', async () => {
+  const gets = [];
+  const res = await U.openPort({
+    localIp: () => '192.168.1.20',
+    gateway: () => '192.168.1.1',
+    async ssdp() {
+      return [{ text: 'HTTP/1.1 200 OK\r\nLOCATION: http://10.0.0.50:8080/rootDesc.xml\r\nST: urn:schemas-upnp-org:service:WANIPConnection:1\r\n\r\n', from: '192.168.1.1' }];
+    },
+    async httpGet(url) { gets.push(url); return { status: 200, body: DEVICE_XML }; },
+    async httpPost() { throw new Error('mag niet aangeroepen worden'); },
+    async pmp() { return null; },
+  }, { port: 41000 });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, 'geen-router');
+  assert.deepEqual(gets, []);
 });
 await t('adressen: openbaar of niet', () => {
   for (const a of ['84.12.34.56', '8.8.8.8']) assert.equal(U.reachableFromOutside(a), true, a);
