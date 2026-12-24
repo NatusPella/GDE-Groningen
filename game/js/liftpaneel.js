@@ -34,14 +34,14 @@ function teken() {
   if (typeof document === 'undefined' || !document.body || !document.createElement) return;
   if (!open) { if (el) el.hidden = true; return; }
   if (!cssGeladen) { cssGeladen = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./inbraak.css', import.meta.url).href; document.head.appendChild(l); }
-  if (!el) { el = document.createElement('section'); el.id = 'liftpaneel'; el.className = 'ib-pick'; el.setAttribute('role', 'listbox'); document.body.appendChild(el); }
+  if (!el) { el = document.createElement('section'); el.id = 'liftpaneel'; el.className = 'ib-pick'; el.setAttribute('role', 'region'); el.setAttribute('aria-labelledby', 'liftpaneel-kop'); document.body.appendChild(el); }
   el.hidden = false;
   el.textContent = '';
-  const kop = document.createElement('div'); kop.className = 'ib-kop'; kop.textContent = 'Lift'; el.appendChild(kop);
+  const kop = document.createElement('div'); kop.id = 'liftpaneel-kop'; kop.className = 'ib-kop'; kop.textContent = 'Lift'; el.appendChild(kop);
   for (const f of liftPanelFloors(open.huidig, open.floors)) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ib-verdieping'; b.textContent = f.label + (f.current ? ' (hier)' : ''); b.disabled = f.current;
-    b.setAttribute('aria-selected', String(f.floor === open.keuze));
+    b.setAttribute('aria-pressed', String(f.floor === open.keuze));
     b.addEventListener('click', () => { if (open) { open.keuze = f.floor; teken(); } });
     el.appendChild(b);
   }

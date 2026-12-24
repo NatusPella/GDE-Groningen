@@ -138,7 +138,7 @@ function viewSelectie(c, env) {
   const teamRating = Math.round(squad.reduce((s, q) => s + playerRating(q), 0) / squad.length);
   const rows = lijst.map((q, i) => {
     const jij = q.id === c.me.id, mate = q.id === c.mate.id, kies = q.id === gekozen.id;
-    return `<tr class="ds-m-rij${kies ? ' gekozen' : ''}" ${rij(i)}${kies ? ' aria-selected="true"' : ''}><td class="nr">${q.num || ''}</td><td class="naam"><button type="button" class="vb-celknop" data-vb="sel:${esc(q.id)}" aria-pressed="${kies}"><span>${esc(q.name)}${jij ? '<b class="vb-jij">JIJ</b>' : mate ? '<b class="vb-jij vb-jij--stil">TEAMGENOOT</b>' : ''}</span></button></td><td class="c">${pos(q.role)}</td><td class="pt">${playerRating(q)}</td></tr>`;
+    return `<tr class="ds-m-rij${kies ? ' gekozen' : ''}" ${rij(i)}${kies ? ' aria-current="true"' : ''}><td class="nr">${q.num || ''}</td><td class="naam"><button type="button" class="vb-celknop" data-vb="sel:${esc(q.id)}" aria-pressed="${kies}"><span>${esc(q.name)}${jij ? '<b class="vb-jij">JIJ</b>' : mate ? '<b class="vb-jij vb-jij--stil">TEAMGENOOT</b>' : ''}</span></button></td><td class="c">${pos(q.role)}</td><td class="pt">${playerRating(q)}</td></tr>`;
   }).join('');
   const jijIs = gekozen.id === c.me.id, mateIs = gekozen.id === c.mate.id;
   const fase = jijIs ? c.phase : mateIs ? c.mphase : null;

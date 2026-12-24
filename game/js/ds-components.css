@@ -147,9 +147,9 @@ html.pad-active :is(.ds-z-knop, .ds-z-kaart, .ds-z-tab, .ds-z-rij):focus { outli
   cursor: pointer; transition: background-color var(--ds-m-snel) var(--ds-ease), translate var(--ds-m-snel) var(--ds-ease), scale var(--ds-m-snel) var(--ds-ease);
 }
 .ds-z-tab:hover { background: var(--ds-c-sel-vlak); }
-@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion, .rustig-drukwerk) .ds-z-tab:is(:hover, :focus-visible):not(:active, :disabled, [aria-disabled="true"], [aria-selected="true"]) { translate: 0 -1px; } }
+@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion, .rustig-drukwerk) .ds-z-tab:is(:hover, :focus-visible):not(:active, :disabled, [aria-disabled="true"], [aria-selected="true"], [aria-pressed="true"]) { translate: 0 -1px; } }
 @media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion, .rustig-drukwerk) .ds-z-tab:active:not(:disabled, [aria-disabled="true"]) { scale: 0.96; } }
-.ds-z-tab[aria-selected="true"], .ds-z-tab--actief { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); box-shadow: var(--ds-schaduw-hard-klein); }
+.ds-z-tab[aria-selected="true"], .ds-z-tab[aria-pressed="true"], .ds-z-tab--actief { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); box-shadow: var(--ds-schaduw-hard-klein); }
 .ds-z-tab:disabled, .ds-z-tab[aria-disabled="true"] { border-style: dashed; cursor: not-allowed; background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); }
 
 /* ---- Rij: icoon, naam met regel eronder, waarde, actie ---- */
@@ -177,7 +177,7 @@ html.pad-active :is(.ds-z-knop, .ds-z-kaart, .ds-z-tab, .ds-z-rij):focus { outli
   font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); line-height: var(--ds-lh-kop);
   box-shadow: var(--ds-schaduw-hard-klein); transition: transform var(--ds-m-snel) var(--ds-ease), box-shadow var(--ds-m-snel) var(--ds-ease);
 }
-.ds-z-toets--druk, .ds-z-toets[aria-pressed="true"] { transform: translate(var(--ds-hard-klein), var(--ds-hard-klein)); box-shadow: none; background: var(--ds-zeef-primair); }
+.ds-z-toets--druk { transform: translate(var(--ds-hard-klein), var(--ds-hard-klein)); box-shadow: none; background: var(--ds-zeef-primair); }
 
 /* ---- Stempel: een grote, kantelde afdruk met een rand ---- */
 .ds-z-stempel {
@@ -424,7 +424,7 @@ html.reduce-motion .ds-uitleg .ds-uitleg__stap[data-anim] *, html.rustig-drukwer
 .ds-z-kopband--compact .ds-z-kopband__sub { display: none; }
 .ds-z-kopband--compact .ds-z-status__w { font-size: var(--ds-t-label); min-height: 0; }
 .ds-z-kopband--compact .ds-z-status--blok { gap: 0; }
-/* Tabel: echte kolommen met tabelcijfers, een kop die blijft staan en een gekozen rij (aria-selected of aria-current); een zone krijgt een gekleurde linkerrand (zone-op, zone-neer, met een woord in de legenda). */
+/* Tabel: echte kolommen met tabelcijfers, een kop die blijft staan en een gekozen rij (aria-current); een zone krijgt een gekleurde linkerrand (zone-op, zone-neer, met een woord in de legenda). */
 .ds-z-tabel { width: 100%; border-collapse: collapse; font-size: var(--ds-t-body); font-variant-numeric: tabular-nums; }
 .ds-z-tabel th { position: sticky; top: 0; z-index: 1; padding: var(--ds-s-2) var(--ds-s-3); background: var(--ds-zeef-bg); border-bottom: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); letter-spacing: 0.1em; text-transform: uppercase; text-align: right; white-space: nowrap; color: var(--ds-c-inkt-zacht); }
 .ds-z-tabel th.l, .ds-z-tabel td.l { text-align: left; }
@@ -433,7 +433,7 @@ html.reduce-motion .ds-uitleg .ds-uitleg__stap[data-anim] *, html.rustig-drukwer
 .ds-z-tabel tbody tr { height: var(--ds-hoogte-rij); }
 .ds-z-tabel tbody tr:hover { background: var(--ds-c-sel-vlak); }
 .ds-z-tabel td:first-child { border-left: var(--ds-status-rand) solid transparent; }
-.ds-z-tabel tr[aria-selected="true"], .ds-z-tabel tr[aria-current="true"] { background: var(--ds-c-sel-vlak); }
-.ds-z-tabel tr[aria-selected="true"] td:first-child, .ds-z-tabel tr[aria-current="true"] td:first-child { border-left-color: var(--ds-c-ink-bord); }
+.ds-z-tabel tr[aria-current="true"] { background: var(--ds-c-sel-vlak); }
+.ds-z-tabel tr[aria-current="true"] td:first-child { border-left-color: var(--ds-c-ink-bord); }
 .ds-z-tabel tr.zone-op td:first-child { border-left-color: var(--ds-c-ink-bord); }
 .ds-z-tabel tr.zone-neer td:first-child { border-left-color: var(--ds-c-rood); }
