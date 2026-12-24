@@ -277,7 +277,6 @@ jobs:
     uses: ./.github/workflows/windows-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
-      ref: ${{ github.sha }}
       wereld_artifact: release-wereld
     permissions:
       contents: read
@@ -290,7 +289,6 @@ jobs:
     uses: ./.github/workflows/mac-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
-      ref: ${{ github.sha }}
       wereld_artifact: release-wereld
     permissions:
       contents: read
@@ -303,7 +301,6 @@ jobs:
     uses: ./.github/workflows/linux-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
-      ref: ${{ github.sha }}
       wereld_artifact: release-wereld
     permissions:
       contents: read
@@ -316,7 +313,6 @@ jobs:
     uses: ./.github/workflows/android-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
-      ref: ${{ github.sha }}
       wereld_artifact: release-wereld
     permissions:
       contents: read

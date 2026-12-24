@@ -9,10 +9,11 @@ on:
       tag:
         required: true
         type: string
-      ref:
+      checkout_tag:
+        description: 'Check de release-tag (refs/tags/<tag>) uit in plaats van github.sha'
         required: false
-        default: ''
-        type: string
+        default: false
+        type: boolean
       wereld_artifact:
         description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
         required: false
@@ -44,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || inputs.tag }}
+          ref: ${{ inputs.checkout_tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4

@@ -26,6 +26,7 @@ jobs:
     uses: ./.github/workflows/mac-build.yml
     with:
       tag: ${{ inputs.tag }}
+      checkout_tag: true
       artifact_name: build-mac-${{ github.run_id }}
     permissions:
       contents: read

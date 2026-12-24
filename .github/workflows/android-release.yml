@@ -26,6 +26,7 @@ jobs:
     uses: ./.github/workflows/android-build.yml
     with:
       tag: ${{ inputs.tag }}
+      checkout_tag: true
       artifact_name: build-android-${{ github.run_id }}
     secrets: inherit
     permissions:

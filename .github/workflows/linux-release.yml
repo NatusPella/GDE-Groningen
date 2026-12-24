@@ -31,6 +31,7 @@ jobs:
     uses: ./.github/workflows/linux-build.yml
     with:
       tag: ${{ inputs.tag }}
+      checkout_tag: true
       arm64: ${{ inputs.arm64 }}
       artifact_name: build-linux-${{ github.run_id }}
     permissions:
