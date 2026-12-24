@@ -35,7 +35,7 @@ check('flavour3d gebruikt buildPersonMesh en seatPose voor de picknickers', /bui
 check('flavour3d tekent geen torso/hoofd-blokken meer', !/const torso = instanced/.test(src) && !/const head = instanced/.test(src));
 
 console.log(bad ? `${bad} van ${n} mislukt` : `picnicpeople_test ok (${n} checks)`);
-process.exit(bad ? 1 : 0);
+if (bad) process.exit(1);
 
 // #1756: de zitclip is een stoelhouding; op de picknickdeken moeten de voeten op het gras staan en niet eronder.
 {
