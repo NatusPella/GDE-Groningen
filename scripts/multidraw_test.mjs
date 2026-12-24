@@ -90,7 +90,7 @@ void far;
 {
   const hs = [];
   for (let i = 0; i < 40; i++) hs.push([hub.add(mat, true, piece(100 + i * 3, 300)), 100 + i * 3]);
-  ok('the buffer grew', pool.vAlloc.capacity > 32768, String(pool.vAlloc.capacity));
+  ok('the buffer grew', pool.vAlloc.capacity > 4096, String(pool.vAlloc.capacity)); // #1534: de beginmaat is 4096 hoekpunten
   ok('every piece reads back after growing', hs.every(([h, x]) => { const r = readBack(h); return r && r.x0 === x && r.quads === 300; }));
   ok('the older pieces too', readBack(a).x0 === 0 && readBack(pool.handles.find((h) => h && h.nV === 8 && readBack(h).x0 === 5000)).x0 === 5000);
 
