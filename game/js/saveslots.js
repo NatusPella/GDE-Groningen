@@ -13,7 +13,7 @@ import { migrateSave, savedArc, SAVE_VERSION } from './savemigrate.js';
 import { ARC_ID } from './storyarc.js';
 import { cleanProfile, difficultySummary } from './difficulty.js'; // #1169: het niveau van een save als klein label
 import { isLegacyStorySave, legacyCardNeeded, textWithCardSeen } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
-import { dropScope } from './savescope.js';
+import { SCOPED_KEYS, dropScope, readScope, writeScope, copyScope } from './savescope.js';
 import { nieuwSpelId } from './savestore.js'; // 11-12: een kopie of een import is een eigen spel, met eigen bewaarde saves // 22-11: de voortgang per save gaat mee met het wissen van een plek
 
 export const NAME_MAX = 28;
@@ -464,6 +464,16 @@ export function writeThumb(ls, n, url) {
   try { ls0(ls).setItem(slotThumbKey(n), url); return true; } catch (e) { return false; } // full: no thumbnail, the savegame is what counts
 }
 
+function cleanupFailedSlot(ls, n) {
+  const s = ls0(ls);
+  if (s) {
+    try { s.removeItem(slotKey(n)); s.removeItem(slotRecoveryKey(n)); } catch (e) { /* ignore */ }
+    dropScope(s, n);
+  }
+  lastWritten.delete(slotKey(n));
+  dropSlotCache(n);
+}
+
 // A copy of a slot in the first free place: the same save, the name + ' (kopie)', the thumbnail.
 // Returns { ok, n, name } or { ok: false, why: 'leeg' | 'vol' | 'opslaan' }. Never changes the original.
 export function copySlot(ls, n) {
@@ -472,6 +482,11 @@ export function copySlot(ls, n) {
   const to = freeSlot(ls);
   if (!to) return { ok: false, why: 'vol' };
   if (!writeSlot(ls, to, { ...r.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
+  dropScope(ls0(ls), to); // een lege plek kan nog eigenaar van de werksleutels zijn (nieuw spel zonder save): de kopie erft die niet
+  if (!copyScope(ls0(ls), n, to)) {
+    cleanupFailedSlot(ls, to);
+    return { ok: false, why: 'opslaan' };
+  }
   const name = cleanName(`${nameOf(ls, n).slice(0, NAME_MAX - 8)} (kopie)`);
   const idx = readIndex(ls);
   idx.names[to] = name;
@@ -510,11 +525,12 @@ export function exportSlot(ls, n, now = new Date()) {
   const r = readSlot(ls, n);
   if (!r.data) return { ok: false, why: r.state };
   const name = nameOf(ls, n);
-  const env = { kind: FILE_KIND, v: 1, name, exportedAt: now.toISOString(), save: r.data };
+  const scope = readScope(ls0(ls), n);
+  const env = { kind: FILE_KIND, v: 2, name, exportedAt: now.toISOString(), save: r.data, scope };
   return { ok: true, filename: exportFileName(name, now), text: JSON.stringify(env) };
 }
 
-// Checks the text of a file: { ok, name, data, from } or { ok: false, why } with why
+// Checks the text of a file: { ok, name, data, from, scope } or { ok: false, why } with why
 // 'groot' | 'kapot' | 'geen-save' | 'nieuwer' | 'ander-verhaal'. A bare save (the
 // content of the localStorage key) is accepted as well.
 export function parseImport(text) {
@@ -524,17 +540,23 @@ export function parseImport(text) {
   try { d = JSON.parse(text); } catch (e) { return { ok: false, why: 'kapot' }; }
   if (!isObj(d)) return { ok: false, why: 'geen-save' };
   let save = d, name = '';
+  const scope = {};
   if (d.kind === FILE_KIND) {
     if (!isObj(d.save)) return { ok: false, why: 'geen-save' };
     save = d.save;
     name = cleanName(d.name);
+    if (isObj(d.scope)) {
+      for (const k of SCOPED_KEYS) {
+        if (Object.hasOwn(d.scope, k) && typeof d.scope[k] === 'string') scope[k] = d.scope[k];
+      }
+    }
   } else if (!Number.isInteger(d.v) || !('money' in d || 'missions' in d || 'story' in d)) {
     return { ok: false, why: 'geen-save' };
   }
   let r;
   try { r = inspectRaw(JSON.stringify(save)); } catch (e) { return { ok: false, why: 'kapot' }; }
   if (!r.ok) return { ok: false, why: r.why === 'leeg' ? 'kapot' : r.why };
-  return { ok: true, name, data: r.data, from: r.from };
+  return { ok: true, name, data: r.data, from: r.from, scope };
 }
 
 // Puts an imported save in a new slot (never over an existing one). Returns { ok, n } or { ok: false, why }.
@@ -544,6 +566,11 @@ export function importAsNewSlot(ls, text) {
   const n = freeSlot(ls);
   if (!n) return { ok: false, why: 'vol' };
   if (!writeSlot(ls, n, { ...p.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
+  dropScope(ls0(ls), n); // anders wint bij het openen wat er in de werksleutels staat van de meegebrachte voortgang
+  if (!writeScope(ls0(ls), n, p.scope)) {
+    cleanupFailedSlot(ls, n);
+    return { ok: false, why: 'opslaan' };
+  }
   const idx = readIndex(ls);
   if (p.name && p.name !== defaultName(n)) idx.names[n] = p.name;
   writeIndex(ls, idx);

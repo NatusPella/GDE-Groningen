@@ -36,6 +36,9 @@ ok(!/http-equiv="refresh"/.test(wf.replace(/^#.*$/gm, '')), 'geen doorverwijzing
 ok(/mkdir -p "\$RUNNER_TEMP\/site"/.test(wf) && !/site\/play"/.test(wf), 'de site wordt uit web-dist samengesteld zonder eigen play-map');
 ok(/timeout-minutes:/.test(jobBlock('build')) && /timeout-minutes:/.test(jobBlock('deploy')), 'time-outs');
 
+ok(/git show FETCH_HEAD:update\/latest\.json/.test(wf), 'het updatebestand voor de downloadknoppen komt van main, de code van ref');
+ok(/ref: \$\{\{ github\.sha \}\}/.test(read('.github/workflows/release.yml').split(/^  pages:\n/m)[1] || ''), 'de release publiceert Pages van de uitgebrachte commit, niet van main');
+
 // pages_site_check op een kleine nepmap
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-pagestest-'));
 const put = (p, s) => { fs.mkdirSync(path.dirname(path.join(tmp, p)), { recursive: true }); fs.writeFileSync(path.join(tmp, p), s); };
@@ -61,7 +64,7 @@ try {
   try {
     fs.cpSync(tmp, path.join(site, 'play'), { recursive: true });
     const root = (p, s) => fs.writeFileSync(path.join(site, p), s);
-    root('index.html', '<a href="play/">Speel nu</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">Windows</a>');
+    root('index.html', '<a href="play/">Speel nu</a><a href="https://github.com/NatusPella/GDE-Groningen/releases">Windows</a>');
     root('og-image.jpg', 'x'); root('robots.txt', 'x'); root('sw.js', 'self.addEventListener("install", () => {});');
     root('sitemap.xml', '<loc>https://x/</loc><loc>https://x/play/</loc>');
     fs.writeFileSync(path.join(site, 'play', 'sw.js'), "const CACHE = 'gde-1';");
@@ -70,10 +73,13 @@ try {
     ok(checkSite(site, { opusOnly: true }).problems.length === 0, 'goede samengestelde site: geen problemen ' + checkSite(site, { opusOnly: true }).problems.join('; '));
     root('index.html', '<script src="web.js"></script>');
     ok(checkSite(site).problems.some((p) => /keuzepagina/.test(p)), 'een root met het spel erop (zonder keuzepagina) wordt afgekeurd');
-    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">x</a>');
+    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases">x</a>');
     root('sitemap.xml', '<loc>https://x/</loc>');
     ok(checkSite(site).problems.some((p) => /sitemap/.test(p)), 'een sitemap zonder het spel wordt afgekeurd');
     root('sitemap.xml', '<loc>https://x/</loc><loc>https://x/play/</loc>');
+    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">x</a>');
+    ok(checkSite(site).problems.some((p) => /releases\/latest/.test(p)), 'een keuzepagina met releases/latest wordt afgekeurd');
+    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases">x</a>');
     root('sw.js', 'self.addEventListener("fetch", () => {});');
     ok(checkSite(site).problems.some((p) => /root\/sw\.js/.test(p)), 'een root-worker die nog cachet wordt afgekeurd');
     root('sw.js', 'x'); fs.rmSync(path.join(site, 'robots.txt'));

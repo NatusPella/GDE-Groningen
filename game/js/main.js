@@ -131,6 +131,7 @@ import { tryStreekuitdaging, updateStreekuitdaging } from './streekuitdaginglive
 import { updateStreetLife, tryStreetLifeInteract } from './streetlife.js';
 import { tryUitkijk } from './inbraakuitkijklive.js'; // #1401: H bij een inbraak van een medespeler: de bewoner afleiden
 import { tryPraatTerug, maybeTalkTip } from './praatteruglive.js'; // golf4-g2: toets 0 groet of spreekt een voorbijganger aan
+import { initQuickConsume, tryQuickConsume } from './quickconsume.js';
 import { bikeBoost, hourOf } from './streetlifedata.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { carTargetFactor, bikeTargetFactor, pedTargetFactor, CENTRE_BIKE_EXTRA } from './trafficrhythm.js'; // G44: verkeer waar het hoort, 's nachts rustig
@@ -1190,6 +1191,7 @@ async function boot() {
   setRadioFound(() => getSaveSet('geheimen'));
   setRadioGroup({ bron: (open) => groupTune(world, open), deel: (id) => shareTune(world, id) }); // de zender in een gedeeld voertuig (Samen spelen, radiogroup.js)
   initRadio(world);
+  initQuickConsume(world);
   initActivityKinds(world, 'late');
   setBootStep('systemen', 0.5);
   initStory(world);
@@ -1787,6 +1789,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     else {
       tryVehicleFocus(world, player); // 29-11: vlak naast een voertuig wint instappen van praten, oppakken en de winkel
       tryQuickWaypoint(world);
+      tryQuickConsume(world);
       tryOnderdeelInteract(world);
       updateOnderdelen(world);
       tryWrakduikInteract(world);

@@ -127,7 +127,7 @@ ok(lobby.includes("contains('coop-lijst-zoek') && state.lijstZoek)"),'lobbyui.js
 const pm = lees('game/js/pausemenu.js');
 ok(/T: null, F8: null/.test(pm), 'pausemenu.js: de hints T en F8 tonen geen toetsenbordplaatje bij een controller');
 ok(hintsZonderPadToets(pm).length === 0, 'elke footerhint van het pauzemenu heeft een controllerknop of verdwijnt bij een controller', hintsZonderPadToets(pm));
-for (const f of ['bezitui.js', 'coopspelersui.js', 'samenhubui.js', 'veroverdpanel.js']) ok(/keepFocus\(/.test(lees('game/js/' + f)) && /restore\(\)/.test(lees('game/js/' + f)), `${f}: tekent de lijst opnieuw met focusbehoud`);
+for (const f of ['bezitui.js', 'coopspelersui.js', 'veroverdpanel.js']) ok(/keepFocus\(/.test(lees('game/js/' + f)) && /restore\(\)/.test(lees('game/js/' + f)), `${f}: tekent de lijst opnieuw met focusbehoud`);
 // Bezit heeft geen keuzelijst meer: ook de koppeling per schakel (data-bz-bind) is sinds #1272 een chip die met A doorschuift
 ok(selectElementen(lees('game/js/bezitui.js'), 'bezitui.js').length === 0, 'Bezit heeft geen native keuzelijst meer (filter, sorteren, product en koppeling per schakel zijn chips, #1272)');
 
