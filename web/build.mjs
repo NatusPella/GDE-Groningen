@@ -212,6 +212,9 @@ async function main() {
     console.log(`modulepak: ${list.length} modules in ${packName} (${mb(buf.length)})`);
   }
 
+  // #1602: het volle beleid als meta in de spelpagina (GitHub Pages stuurt geen eigen koppen); vóór de cachehash, na de laatste wijziging aan de inline scripts
+  { const { createRequire } = await import('node:module'); const { metVolleMeta } = createRequire(import.meta.url)('../desktop/csp.cjs'); const spel = path.join(OUT, 'index.html'); fs.writeFileSync(spel, metVolleMeta(fs.readFileSync(spel, 'utf8'))); }
+
   // 3. loader + service worker, stamped with the version and a content hash
   // (the cache name) so every build replaces the previous cache
   const files = walk(OUT).sort();
@@ -276,8 +279,8 @@ async function main() {
     console.log(`pages layout: choice page on the root, the game under ${PLAY}/`);
   }
 
-  // a Content-Security-Policy-Report-Only header for hosts that read a `_headers` file (a meta tag cannot be report-only, and GitHub Pages sends
-  // no custom headers); the desktop app sends the same policy itself (desktop/csp.cjs). Audit 13-12.
+  // for hosts that read a `_headers` file: the few enforced rules for every page, the full policy report-only for the pages other than the
+  // game (the game page enforces it through its meta, above). GitHub Pages sends no custom headers.
   { const { createRequire } = await import('node:module'); const { CSP_AFGEDWONGEN, volBeleid } = createRequire(import.meta.url)('../desktop/csp.cjs'); const paginas = walk(OUT).filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(f, 'utf8')); fs.writeFileSync(path.join(OUT, '_headers'), `/*
   Content-Security-Policy: ${CSP_AFGEDWONGEN}
   Content-Security-Policy-Report-Only: ${volBeleid(...paginas)}

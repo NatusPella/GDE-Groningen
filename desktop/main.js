@@ -149,7 +149,7 @@ async function serve(request) {
       }
     }
     const payload = body || await fs.readFile(file);
-    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, ...cspHeaders(type, payload, { vol: process.env.GDE_CSP === 'vol' }), 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
+    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, ...cspHeaders(type, payload), 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
   } catch (e) {
     const status = serveStatusVoor(e);
     if (status !== 404) { try { fsSync.appendFileSync(path.join(app.getPath('userData'), 'gpu-events.log'), `${new Date().toISOString()} ${serveLogRegel(file, e)}

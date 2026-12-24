@@ -9,6 +9,7 @@
 // Wat eruit gaat: sw.js (de APK is zelf de offline-cache), de mp3-muziek en de
 // originele geluidspacks (de Android-WebView speelt Opus/WebM), cutpreview.html.
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { ANDROID, ROOT, WWW, WEB_DIST, HERE, mb, walk, sizeOf, toolEnv } from './common.mjs';
@@ -40,6 +41,13 @@ for (const [mp3, webm] of Object.entries(idx.music)) {
 }
 // overgebleven losse mp3/wav zou de loader toch via de index zoeken: weg ermee
 for (const f of walk(WWW)) if (/\.(mp3|wav)$/i.test(f)) fs.rmSync(f);
+
+// #1602: de APK houdt de beperkte CSP-meta; de volle is in de Android-WebView (Capacitor spuit daar zelf script in) niet gemeten
+{
+  const { CSP_AFGEDWONGEN } = createRequire(import.meta.url)('../../desktop/csp.cjs');
+  const spel = path.join(WWW, 'index.html');
+  fs.writeFileSync(spel, fs.readFileSync(spel, 'utf8').replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)/, (m, a, z) => a + CSP_AFGEDWONGEN + z));
+}
 
 // 2. geen service worker in de APK
 fs.rmSync(path.join(WWW, 'sw.js'), { force: true });
