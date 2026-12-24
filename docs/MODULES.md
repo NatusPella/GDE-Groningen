@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2639 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2638 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -2371,7 +2371,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_balloon.js | 162 | De ballon als voertuig (#1377, L3b): de wereldkant van balloonflight.js, zonder THREE. |
 | vehicle_bike.js | 474 | De fiets in de stijl van de andere hoofdvoertuigen (24-11): achtkantige buizen, een echt frame met kettingkast, spatborden en bagagedrager, wielen met spaken... |
 | vehicle_boat.js | 257 | De kleine boten in de stijl van de andere hoofdvoertuigen (24-11): een romp met echte lijnen (dichtere stations, een bolle kimming met planken in twee tinten... |
-| vehicle_bus.js | 391 | Stadsbus en midibus in de stijl van de Quaternius-voertuigen (24-11): afgeronde neus met een gebogen voorruit, een koepeldak met rondlopende rand, echte wiel... |
+| vehicle_bus.js | 364 | Stadsbus en midibus in de stijl van de Quaternius-voertuigen (24-11): afgeronde neus met een gebogen voorruit, een koepeldak met rondlopende rand, echte wiel... |
 | vehicle_catalog.js | 159 | De voertuigcatalogus (#1460, 19-12): per echte voertuigklasse een eigen verzonnen model met een eigen merk- en modelnaam, in de GTA-aanpak: de silhouetverhou... |
 | vehicle_farm.js | 234 | De Korenwolf M3 (maaidorser) en de Laadkabouter L45 (wiellader) opnieuw gebouwd (24-11) in de stijl van de Quaternius-voertuigen: geëxtrudeerde profielen met... |
 | vehicle_fleet.js | 131 | De vloot (#1460, 19-12): welke auto rijdt of staat waar, volgens de verdeling in fleetdata.js (docs/VLOOT-VERDELING.md): de klasse per wijkprofiel, de kleur ... |
@@ -2382,8 +2382,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_lettering.js | 44 | Belettering op voertuigen (#1723): een blokletter van 5 pixels hoog als platte dozen op de flank, in de geometrie van het voertuig zelf (geen textuur, geen e... |
 | vehicle_oplegger.js | 50 | De trekker-oplegger (#1723): een trekkende cabine met koppelschotel op het bakwagenchassis en een gesloten oplegger van 11,9 m die aan de achterkant scharnie... |
 | vehicle_scooter.js | 186 | De step en de snorscooter in de stijl van de andere hoofdvoertuigen (24-11): afgeronde panelen (extrusies met afschuining), een beenschild dat om de benen va... |
-| vehicle_shapes.js | 83 | Gedeelde bouwstenen voor de grote voertuigen (24-11, Quaternius-stijl: afgeronde grote vlakken met vaste facetten, egale kleuren): een afgeschuinde doos, een... |
-| vehicle_train.js | 272 | Het rijtuig van de passagierstreinen (stoptrein, intercity en de tussenmodule) in de stijl van de Quaternius-voertuigen (24-11): een afgeronde cabine met sch... |
+| vehicle_shapes.js | 104 | Gedeelde bouwstenen voor de grote voertuigen (24-11, Quaternius-stijl: afgeronde grote vlakken met vaste facetten, egale kleuren): een afgeschuinde doos, een... |
+| vehicle_train.js | 242 | Het rijtuig van de passagierstreinen (stoptrein, intercity en de tussenmodule) in de stijl van de Quaternius-voertuigen (24-11): een afgeronde cabine met sch... |
 | vehicle_traits.js | 54 | De herkenbare onderdelen per catalogusmodel (vehicle_catalog.js `trek`): dakreling, uitlaten, koplamprand, ledstrip achter, bumperlip, spiegelkappen en kente... |
 | vehicle_truck_variants.js | 100 | De vrachtwagenvormen op het bakwagen-chassis (#1460, 19-12): een vuilniswagen (achterlader met perskast, kiepbare vulbak en achterlifter, een verzonnen afval... |
 | vehicle_truck.js | 253 | De bakwagen (24-11, voertuigen-weg), opnieuw gebouwd in de vormtaal van het Quaternius-autopakket: een afgeronde kantelcabine met een raked voorraam, echte w... |
