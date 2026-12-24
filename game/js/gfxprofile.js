@@ -410,8 +410,10 @@ const CSS = `
 #gfx-advice button { font: 19px var(--ds-font-kop); letter-spacing: 1.5px; padding: 7px 16px; border-radius: 4px; cursor: pointer;
   background: transparent; color: var(--ds-c-creme); border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 60%, transparent); }
 #gfx-advice button.primary { background: var(--ds-c-licht-groen); color: var(--ds-c-glas); border-color: var(--ds-c-licht-groen); }
-#gfx-advice button:hover, #gfx-advice button:focus-visible { border-color: var(--ds-c-licht-groen); color: var(--ds-c-licht-groen); outline: none; }
-#gfx-advice button.primary:hover, #gfx-advice button.primary:focus-visible { background: var(--ds-c-licht-groen); border-color: var(--ds-c-licht-groen); color: var(--ds-c-glas); box-shadow: 0 0 0 2px var(--ds-c-creme); }
+#gfx-advice button:hover { border-color: var(--ds-c-licht-groen); color: var(--ds-c-licht-groen); }
+#gfx-advice button:focus-visible { border-color: var(--ds-c-licht-groen); color: var(--ds-c-licht-groen); outline: 2px solid var(--ds-c-creme); outline-offset: 2px; }
+#gfx-advice button.primary:hover { background: var(--ds-c-licht-groen); border-color: var(--ds-c-licht-groen); color: var(--ds-c-glas); box-shadow: 0 0 0 2px var(--ds-c-creme); }
+#gfx-advice button.primary:focus-visible { background: var(--ds-c-licht-groen); border-color: var(--ds-c-licht-groen); color: var(--ds-c-glas); outline: 2px solid var(--ds-c-creme); outline-offset: 2px; }
 `;
 
 let card = null;
