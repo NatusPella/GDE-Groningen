@@ -54,8 +54,8 @@ export function boundKeyText(token, binds = getSettings().keyBinds, ctx) {
   return phys !== canon ? keyName(phys) : t;
 }
 
-function keyCap(k, ctx) {
-  return esc(keyName(physicalKey(getSettings().keyBinds, k, ctx)));
+function keyCap(k) {
+  return esc(keyName(physicalKey(getSettings().keyBinds, k)));
 }
 
 // A keyboard key as an icon of the Kenney Input Prompts set (game/fonts/input, CC0): the glyph draws its own key

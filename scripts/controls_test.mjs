@@ -236,6 +236,10 @@ ok(new Set(BELL_KEYS.map((k) => C.padSlotFor(k, 'klokken'))).size === BELL_KEYS.
   ok(JSON.stringify(C.normalizePadBinds(pb.binds)) === JSON.stringify(pb.binds), 'normalizePadBinds is idempotent');
   const damagedCtx = C.normalizeKeyBinds({ w: 'z', z: 'w', aircraft: { e: 'f' } });
   ok(damagedCtx.w === 'z' && damagedCtx.z === 'w' && !damagedCtx.aircraft, 'damaged context override falls back to flat base without losing flat base', damagedCtx);
+
+  // BIND_CONTEXT_TABS and slotUseInContext cover all four situations
+  ok(C.BIND_CONTEXT_TABS.length === 4 && C.BIND_CONTEXT_TABS.map(([id]) => id).join(',') === 'foot,vehicle,aircraft,menu', 'BIND_CONTEXT_TABS lists all 4 situations');
+  ok(Boolean(C.slotUseInContext('a', 'foot')) && Boolean(C.slotUseInContext('lb', 'vehicle')) && Boolean(C.slotUseInContext('a', 'aircraft')) && Boolean(C.slotUseInContext('a', 'menu')), 'slotUseInContext returns descriptions across all 4 situations');
 }
 
 console.log(`${n - fails}/${n} ok`);

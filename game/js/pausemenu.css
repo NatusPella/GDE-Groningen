@@ -1321,7 +1321,12 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-bind > .m-kc { justify-content: center; }
 #pause-menu .pm-reset-voet { flex: none; justify-content: flex-end; padding: var(--ds-s-3) var(--pm-pad-x, var(--ds-s-6)) var(--pm-pad-y, var(--ds-s-4)); } /* UX-audit 23-11: Standaard herstellen onderaan Instellingen; #1279: binnen de rand van het blad (stond tegen en over de rechterrand) */
 /* UX-audit 23-11 (S10): Besturing > Controller in kolommen per context: knop, te voet, rijden, menu, glyph. Alleen tokens. */
+#pause-menu .pm-bind-col { display: flex; flex-direction: column; min-height: 0; width: 720px; flex: none; }
+#pause-menu .pm-bind-col > .m-list.pm-slist { flex: 1; min-height: 0; width: 100%; }
+#pause-menu .pm-bind-ctx-tabs { padding: 0 0 var(--ds-s-3); margin: 0 0 var(--ds-s-2); border-bottom: 1px solid color-mix(in srgb, var(--ds-c-ink-inkt) 14%, transparent); flex: none; }
+#pause-menu .pm-bind-ctx-tabs .m-tablist { gap: var(--ds-s-2); }
 #pause-menu .pm-bind-pad { display: grid; grid-template-columns: minmax(8em, 1fr) repeat(3, minmax(0, 1.4fr)) 112px; align-items: center; gap: var(--ds-s-3); text-align: left; }
+#pause-menu .pm-bind-pad.pm-bind-pad-ctx { grid-template-columns: minmax(10em, 1fr) minmax(0, 2fr) 112px; }
 #pause-menu .pm-bind-pad > .pm-ctx { font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); overflow-wrap: break-word; }
 #pause-menu .pm-padkop { padding: 0 var(--ds-s-3) var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-zeef-kop); }
 #pause-menu .pm-bind > .pm-padcap .pm-pad-g, #pause-menu .pm-bind > .pm-padcap .pad-g { margin-left: auto; }
