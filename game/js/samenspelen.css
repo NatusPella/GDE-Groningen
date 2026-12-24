@@ -427,11 +427,11 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 /* ---- Spelers, Uitnodigen and Sessie, picture first (ADR 0096) ---- */
 #pause-menu .pm-samen-spelers { max-width: none; box-sizing: border-box; padding: var(--ds-s-4) var(--ds-s-5); gap: var(--ds-s-3); overflow: auto; }
 #pause-menu .pm-samen-spelers .sm-blad { flex: 1 0 auto; }
-.sm-kaarten { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--ds-tegel-h) * 1.15), 1fr)); gap: var(--ds-s-3); flex: 1 1 auto; grid-auto-rows: minmax(var(--ds-tegel-h), 1fr); max-height: calc(var(--ds-tegel-h) * 2.4); }
+.sm-kaarten { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--ds-tegel-h) * 1.15), 1fr)); gap: var(--ds-s-3); flex: 1 1 auto; grid-auto-rows: minmax(calc(var(--ds-tegel-h) * 1.3), auto); align-content: start; }
 .sm-kaart.is-weg { border-style: dashed; }
 .sm-kaart--nodig { border-style: dashed; }
 .sm-teken { position: relative; display: inline-grid; place-items: center; width: var(--ds-tegel-teken); height: var(--ds-tegel-teken); flex: none; aspect-ratio: 1; }
-.sm-kaart .sm-teken { width: calc(var(--ds-tegel-teken) * 1.8); height: calc(var(--ds-tegel-teken) * 1.8); }
+.sm-kaart .sm-teken { width: calc(var(--ds-tegel-teken) * 1.5); height: calc(var(--ds-tegel-teken) * 1.5); }
 .sm-teken > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--ds-c-ink-inkt); stroke-width: 4; }
 .sm-teken > :last-child { position: relative; width: 46%; height: 46%; display: grid; place-items: center; color: var(--ds-c-ink-inkt); }
 .sm-teken--weg { opacity: .5; }

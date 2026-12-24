@@ -239,7 +239,7 @@ function viewSpelers(c, env) {
   const zwakste = ATTRS.map((k) => [k, gekozen.attrs[k] / attrCap(gekozen, k)]).sort((a, b) => a[1] - b[1])[0][0];
   const zij = `<aside class="vb-zij ds-m-binnen on" aria-label="Geselecteerde speler"><div class="vb-speler-kop"><span class="vb-nr">${gekozen.num || ''}</span><div><h3>${esc(gekozen.name)}${jijIs ? ' <b class="vb-jij">JIJ</b>' : ''}</h3><p>${pos(gekozen.role)}<span>${esc(ROLE_NAMES[gekozen.role])}</span>${jijIs ? trend(env.ov.formArrow) : ''}${jijIs && c.injury ? `<span class="vb-blessure">${esc(c.injury.text)}</span>` : ''}</p></div><div class="vb-rating"><b>${playerRating(gekozen)}</b><small>team ${teamRating}</small></div></div>` +
     `${tussen('Vaardigheden')}${stats}<div class="vb-sleutel"><span><i class="tick"></i>teamgemiddelde</span><span><i class="cap"></i>plafond</span></div>` +
-    (fase ? `${tussen('Groei deze fase')}<div class="vb-groei"><div><span>Punten erbij</span><b>+${som}</b></div><div><span>Meeste groei</span><b>${beste ? `${esc(ATTR_NAMES[beste[0]])} +${beste[1]}` : '–'}</b></div><div><span>Per vaardigheid hooguit</span><b>${O.PHASE_CAP}</b></div></div>` : '') +
+    (fase ? `${tussen('Groei deze fase')}<div class="vb-groei"><div><span>Erbij</span><b>+${som}</b></div><div><span>Meest</span><b>${beste ? `${esc(ATTR_NAMES[beste[0]])} +${beste[1]}` : '–'}</b></div><div><span>Plafond</span><b>${O.PHASE_CAP}</b></div></div>` : '') +
     (talenten.length ? `${tussen('Talent')}<ul class="vb-uitleg">${talenten.map((t) => `<li><b>${esc(TALENTS[t].naam)}:</b> ${esc(TALENTS[t].uitleg)}</li>`).join('')}</ul>` : '') +
     (jijIs ? `<div class="vb-acties">${link(`trainfocus:${zwakste}`, `Train ${ATTR_NAMES[zwakste]}`)}</div>` : '') + `</aside>`;
   const filter = segment('Positie', FILTERS.map(([id, t]) => [`filter:${id}`, t, ui.filter === id]));
@@ -264,9 +264,9 @@ function viewStand(c, env) {
   if (c.cup) bekers.push(`<p class="vb-feit">${c.cup.done ? (c.cup.winner === c.club ? '<span class="vb-ja">✓ Gewonnen</span>' : '<span class="vb-nee">Afgelopen</span>') : c.cup.alive.includes(c.club) ? '<span class="vb-ja">✓ Nog in de race</span>' : '<span class="vb-nee">Uitgeschakeld</span>'}<span>Dijkbeker</span></p>`);
   if (c.europe) bekers.push(`<p class="vb-feit">${c.europe.winner === c.club ? '<span class="vb-ja">✓ Gewonnen</span>' : c.europe.alive.includes(c.club) ? '<span class="vb-ja">✓ Nog in de race</span>' : '<span class="vb-nee">Uitgeschakeld</span>'}<span>Waddenbeker</span></p>`);
   const res = c.result ? `<section>${tussen('Vorig seizoen')}<p class="vb-tip vb-groot">${esc(DIV[c.result.division])}, plek ${c.result.rank}: ${esc(c.result.outcome.replace('-', ' en '))}.</p></section>` : '';
-  const zij = `<div class="vb-kolom"><section>${tussen('Jouw seizoen')}<div class="vb-feiten">${feit(`${S.rankOf(c.leagues[mijnKlasse], c.club)}<small>e</small>`, `plek van ${c.leagues[mijnKlasse].clubs.length}`)}${feit(`${Math.min(c.leagues[mijnKlasse].round, ROUNDS)}<small>/${ROUNDS}</small>`, 'rondes gespeeld')}</div></section>${bekers.length ? `<section>${tussen('Bekers')}${bekers.join('')}</section>` : ''}${res}</div>`;
+  const zij = `<div class="vb-kolom"><section>${tussen('Jouw seizoen')}<div class="vb-feiten">${feit(`${S.rankOf(c.leagues[mijnKlasse], c.club)}<small>e</small>`, 'plek')}${feit(dots(Math.min(c.leagues[mijnKlasse].round, ROUNDS), ROUNDS, { label: 'Rondes gespeeld' }), 'rondes')}</div></section>${bekers.length ? `<section>${tussen('Bekers')}${bekers.join('')}</section>` : ''}${res}</div>`;
   const kies = segment('Klasse', ['kroon', 'terp', 'talent'].filter((d) => c.leagues[d]).map((d) => [`liga:${d}`, DIV[d] + (d === mijnKlasse ? ' · jouw klasse' : ''), d === div]));
-  return `<div class="vb-selbalk">${kies}<span class="vb-tip">Ronde ${Math.min(st.round, ROUNDS)} van ${ROUNDS} gespeeld</span></div><div class="vb-standraster">${tabel}${zij}</div>`;
+  return `<div class="vb-selbalk">${kies}${dots(Math.min(st.round, ROUNDS), ROUNDS, { label: `Ronde ${Math.min(st.round, ROUNDS)} gespeeld` })}</div><div class="vb-standraster">${tabel}${zij}</div>`;
 }
 
 function viewKalender(c, env) {
@@ -280,11 +280,11 @@ function viewKalender(c, env) {
     if (isDone && ev.kind === 'league') { const d = mijn[ev.n - 1]; if (d) tekst = `${C.nameOf(env.getClub, d[0])} ${d[2]}-${d[3]} ${C.nameOf(env.getClub, d[1])}`; }
     else if (isDone) tekst = (c.last && c.last.kind === ev.kind) ? c.last.text : 'Gespeeld';
     else if (i === c.evDone && env.match) tekst = `${env.match.opponentName} (${env.match.isHome ? 'thuis' : 'uit'})`;
-    else tekst = 'Nog niet bekend';
+    else tekst = '–';
     return `<li class="ds-z-rij ds-m-rij${i === c.evDone ? ' ds-z-rij--selectie' : ''}" ${rij(i)}><span class="ds-z-rij__naam">${esc(KIND[ev.kind])} ${ev.kind === 'league' ? `ronde ${ev.n}` : ev.n}</span><span class="ds-z-rij__sub">${esc(sub)} · ${isDone ? 'gespeeld' : i === c.evDone ? 'volgende' : 'komt'}</span><span class="ds-z-rij__waarde">${esc(tekst)}</span></li>`;
   }).join('');
   const res = c.result ? `<div class="vb-notitie"><span>Vorig seizoen (${c.result.nr}): ${esc(DIV[c.result.division])} plek ${c.result.rank}, ${esc(c.result.outcome.replace('-', ' en '))}.</span></div>` : '';
-  return `${tussen(`Seizoen ${c.seasonNr}`)}<ol class="vb-kalender on">${items}</ol>${res}<p class="vb-tip">Een ronde elke 3 speldagen. Pauze tussen de seizoenen: ${A.BREAK_DAYS} speldagen.</p>`;
+  return `${tussen(`Seizoen ${c.seasonNr}`)}<ol class="vb-kalender on">${items}</ol>${res}<p class="vb-tip">Elke 3 dagen een ronde. Pauze: ${A.BREAK_DAYS} dagen.</p>`;
 }
 
 // ---- Tactiek: het formatieveld, de vorming en de speelstijl als segment, de bank met kandidaten ----
@@ -292,6 +292,7 @@ const miniVorming = (f) => { const l = formationList('groot', f); return `<svg c
 const veldLijnen = () => '<svg class="vb-veld__lijnen" viewBox="0 0 68 80" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="64" height="76"/><path d="M2 40H66"/><circle cx="34" cy="40" r="8"/><rect x="14" y="62" width="40" height="16"/><rect x="14" y="2" width="40" height="16"/><rect x="25" y="72" width="18" height="6"/><rect x="25" y="2" width="18" height="6"/></svg>';
 const STIJL_UITLEG = { verdedigend: 'Verdedigend: de lijnen staan diep en één speler zet druk.', evenwichtig: 'Evenwichtig: de lijnen staan in het midden en twee spelers zetten druk.', aanvallend: 'Aanvallend: de lijnen staan hoog en drie spelers zetten druk.' };
 const VORM_UITLEG = { '4-4-2': 'Vier achter, vier op het middenveld, twee voor. Stevig en gebalanceerd.', '4-3-3': 'Vier achter, drie op het middenveld, drie voor. Veel druk op de flanken.', '3-5-2': 'Drie achter, vijf op het middenveld, twee voor. Sterk in het midden.' };
+const COACH_UITLEG = 'Je kijkt toe en past onderweg de speelstijl (toets 1) en vorming (toets 2) aan, om de 40 seconden. Alleen computerspelers voetballen; jij speelt dan niet mee.';
 function viewTactiek(c, env) {
   const samen = env.samen || {}, trainer = !!(c.roles && c.roles.trainer);
   const dicht = !trainer ? 'Opstelling en tactiek zijn van de trainer; je krijgt ze als je Trainer wordt' : '';
@@ -300,7 +301,7 @@ function viewTactiek(c, env) {
   const sel = Number.isInteger(ui.slot) && lu.basis[ui.slot] ? ui.slot : Math.max(0, lu.basis.findIndex((q) => q.id === c.me.id));
   const gekozen = lu.basis[sel];
   const spots = formatie.map((f, i) => { const q = lu.basis[i]; if (!q) return ''; const jij = q.id === c.me.id, aan = i === sel; return `<button type="button" class="vb-spot${jij ? ' vb-spot--jij' : ''}" style="--spot-x:${(50 + f.u * 47).toFixed(1)}%;--spot-y:${(9 + f.d * 92).toFixed(1)}%" data-vb="slot:${i}" aria-pressed="${aan}" aria-label="${esc(ROLE_NAMES[q.role])} ${esc(q.name)}, rating ${playerRating(q)}"><span class="vb-spot__nr">${q.num || ''}</span><span class="vb-spot__naam">${esc(achternaam(q.name))}</span></button>`; }).join('');
-  const veld = `<div class="vb-tactiek__veld"><div class="vb-veld" role="group" aria-label="Opstelling ${esc(c.tactic.formation)}">${veldLijnen()}<span class="vb-veld__kop">${esc(c.tactic.formation)} · ${esc(c.tactic.style)}</span><span class="vb-richting">↑ aanvallen</span>${spots}</div></div>`;
+  const veld = `<div class="vb-tactiek__veld"><div class="vb-veld" role="group" aria-label="Opstelling ${esc(c.tactic.formation)}">${veldLijnen()}<span class="vb-veld__kop">${esc(c.tactic.formation)}</span><span class="vb-richting">↑ aanvallen</span>${spots}</div></div>`;
   const bank = lu.bank.slice().sort((a, b) => (b.role === gekozen.role) - (a.role === gekozen.role) || playerRating(b) - playerRating(a));
   const bankRijen = bank.map((q) => {
     const kand = q.role === gekozen.role, d = playerRating(q) - playerRating(gekozen), vast = pins.start.includes(q.id), bnk = pins.bench.includes(q.id);
@@ -310,11 +311,11 @@ function viewTactiek(c, env) {
   const stijlSeg = segment('Speelstijl', C.TACTICS.styles.map((f) => [`tactic:style:${f}`, f[0].toUpperCase() + f.slice(1), c.tactic.style === f]), { uit: dicht, klasse: 'ds-z-segment--blok' });
   const nogAuto = pins.start.length || pins.bench.length ? link('pin:all', 'Beste elf', dicht) : '';
   const naarBank = gekozen && gekozen.id !== c.me.id && gekozen.id !== c.mate.id ? link(`pin:bench:${esc(gekozen.id)}`, 'Naar de bank', dicht) : '';
-  const rechts = `<div class="vb-tactiek__rechts"><section class="vb-keuzeblok">${tussen('Vorming')}${vormSeg}<p class="vb-uitlegzin">${esc(VORM_UITLEG[c.tactic.formation] || '')}</p></section><section class="vb-keuzeblok">${tussen('Speelstijl')}${stijlSeg}<p class="vb-uitlegzin">${esc(STIJL_UITLEG[c.tactic.style] || '')}</p></section>` +
-    `<section>${tussen('Bank', `<small>kies een plek op het veld, dan een speler</small>${naarBank}${nogAuto}`)}<ul class="vb-bank" aria-label="Bank">${bankRijen}</ul><p class="vb-tip">Gekozen plek: <b>${esc(ROLE_NAMES[gekozen.role])}, ${esc(gekozen.name)} (${playerRating(gekozen)})</b>. Het verschil is tegen zijn rating.${dicht ? ` ${esc(dicht)}.` : ''}</p></section></div>`;
+  const rechts = `<div class="vb-tactiek__rechts"><section class="vb-keuzeblok" title="${esc(VORM_UITLEG[c.tactic.formation] || '')}">${tussen('Vorming')}${vormSeg}</section><section class="vb-keuzeblok" title="${esc(STIJL_UITLEG[c.tactic.style] || '')}">${tussen('Speelstijl')}${stijlSeg}</section>` +
+    `<section>${tussen('Bank', `<small>kies eerst een plek</small>${naarBank}${nogAuto}`)}<ul class="vb-bank" aria-label="Bank">${bankRijen}</ul>${dicht ? '<p class="vb-tip">Alleen als Trainer</p>' : ''}</section></div>`;
   const m = C.nextMatch(c, env.getClub), kan = trainer && !samen.bezig && m && m.status === 'open', reden = !trainer ? 'Alleen als Trainer' : samen.bezig ? 'De wedstrijd loopt nu' : !m ? 'Er is geen wedstrijd' : m.status === 'soon' ? 'Nog niet aan de beurt' : '';
   const coach = dsButtonKey({ label: 'Coach de wedstrijd', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="coach"${kan ? '' : ` aria-disabled="true" title="${esc(reden)}"`}` });
-  const voet = `<div class="vb-actiebalk"><p><b>Coach de wedstrijd:</b> je kijkt toe en past onderweg de speelstijl (toets 1) en vorming (toets 2) aan, om de 40 seconden. Alleen computerspelers voetballen; jij speelt dan niet mee.</p>${coach}</div>`;
+  const voet = `<div class="vb-actiebalk"><p title="${esc(COACH_UITLEG)}"><b>Coach:</b> kijk toe en stuur bij.</p>${coach}</div>`;
   return { body: `<div class="vb-tactiek">${veld}${rechts}</div>`, voet };
 }
 

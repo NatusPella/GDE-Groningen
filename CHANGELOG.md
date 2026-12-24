@@ -8,6 +8,10 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Samen spelen: de spelerskaarten zijn niet meer afgesneden, een speler die weg is krijgt één korte zin en bij Uitnodigen staat de echte code groot met een gele knop Kopieer code. Samen spelen: per speler, geen nieuwe berichten.
+- Voetbal: de Stand en de Tactiek hebben geen 'x van y' of lange uitleg meer maar stipjes en korte woorden; de kalender toont een streepje voor wat nog niet bekend is, en bij Club staat het stadion met een foto. Samen spelen: lokaal bij iedereen.
+- De lijst met openbare sessies heeft stipjes voor het aantal spelers en minder tekst. Samen spelen: lokaal bij iedereen, aan de sessies zelf verandert niets.
+- Het foutscherm bij een mislukte start heeft Opnieuw laden en Kopieer fout naast elkaar, zonder halve balk. Samen spelen: lokaal bij iedereen.
 - Winkels, kledingkast en tuning hebben dezelfde stijl: grote plaatjes, korte namen, één gele knop. Samen spelen: per speler.
 - Instellingen zijn korter gelabeld en staan onder Systeem, met een voorbeeldplaatje bij elke groep. Samen spelen: per speler, lokaal bij iedereen.
 - De kaart heeft nieuwe pictogrammen en helderdere straten op de minimap. Samen spelen: per speler.

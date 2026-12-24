@@ -321,9 +321,8 @@ function profielHtml(world) {
     `<label class="cs-profiel-label">Online naam <input type="text" class="cs-profiel-naam" data-osk="naam" data-osk-check="online-naam" data-osk-label="Online naam" maxlength="${ONLINE_NAAM_MAX}" spellcheck="false" autocomplete="off" placeholder="Je figuur" value="${esc(s.onlineNaam)}">${oskKnop('online naam')}</label>` +
     `<div class="cs-kleuren" role="group" aria-label="Kleur">${PROFIEL_KLEUREN.map((c) => `<button type="button" data-kleur="${c.hex}" aria-pressed="${c.hex === kleur}"><span style="color:${c.hex}" aria-hidden="true">●</span> ${esc(c.naam)}</button>`).join('')}</div>` +
     figuurKeuzeHtml(world, s) +
-    meedoenSchakelaarHtml(s) +
     (profielFout ? `<p class="cs-profiel-fout" role="alert">${esc(profielFout)}</p>` : '') +
-    `<details class="cs-info"><summary>Meer info</summary><p>Je kiest zelf wie je bent: Tammo, Tessa of je eigen figuur. Iedere figuur staat maar één keer in beeld. Tijdens een missie wissel je niet.</p><p class="cs-profiel-hint">Je staat standaard op passief: medespelers kunnen je geen schade doen, en alleen als jij en de ander die stand allebei uitzetten, kunnen jullie elkaar raken. ${echteSessie(world) ? 'Je nieuwe naam en kleur gelden zodra je opnieuw meedoet.' : 'Het spel bewaart je naam en kleur op dit apparaat.'}</p></details></div>`;
+    `<details class="cs-info"><summary>Meer info</summary>${meedoenSchakelaarHtml(s)}<p>Je kiest zelf wie je bent: Tammo, Tessa of je eigen figuur. Iedere figuur staat maar één keer in beeld. Tijdens een missie wissel je niet.</p><p class="cs-profiel-hint">Je staat standaard op passief: medespelers kunnen je geen schade doen, en alleen als jij en de ander die stand allebei uitzetten, kunnen jullie elkaar raken. ${echteSessie(world) ? 'Je nieuwe naam en kleur gelden zodra je opnieuw meedoet.' : 'Het spel bewaart je naam en kleur op dit apparaat.'}</p></details></div>`;
 }
 export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
   if (!root) return;

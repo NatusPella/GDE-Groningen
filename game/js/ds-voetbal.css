@@ -369,3 +369,9 @@
 .vb-aandeel[disabled] { border-style: dashed; cursor: not-allowed; }
 /* dsvisual's fact() shares its class with the older boxed "Feit" of ds-components.css: here a fact is one line next to a sign. */
 .vb-blad .ds-z-feit { flex-direction: row; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Stand: acht rijen passen op het blad zonder scrollen; Stadion: een foto bij de feiten (UI versie 2) */
+.vb-standtabel tbody tr { height: calc(var(--ds-hoogte-rij) * 0.8); }
+.vb-standtabel :is(td, th) { padding-top: var(--ds-s-1); padding-bottom: var(--ds-s-1); }
+.vb-standraster .vb-feiten { grid-template-columns: minmax(0, 1fr); }
+.vb-standraster .ds-z-feit { flex-direction: column; align-items: flex-start; }
+.vb-stadionfoto { display: block; width: 100%; height: calc(var(--ds-tegel-h) * 1.1); background: var(--ds-c-papier-2) url("../img/voetbal-stadion.jpg") center / cover no-repeat; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); margin-bottom: var(--ds-s-3); }
