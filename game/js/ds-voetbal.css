@@ -4,13 +4,6 @@
    (voetbalclubs.js: shirt, accent, patroon) en komen als inline stijl uit het gegeven, niet uit dit bestand. */
 
 
-/* ---- Schermkader: dezelfde stage-zoom als het pausemenu (menu.css, uiscale.js: --mz = min(h/1080, w/1920)) ---- */
-  position: absolute; left: 0; top: 0; width: calc(100vw / var(--mz)); height: calc(100vh / var(--mz)); zoom: var(--mz);
-  --menu-min: calc(13px / var(--mz));
-  --ds-t-label: max(16px, var(--menu-min)); --ds-t-hulp: max(14px, var(--menu-min));
-  background: var(--ds-c-glas-2);
-}
-
 /* ---- Toetsregel in groepen (pausemenu-voet en HUD): groepen gescheiden door een streep, nooit twee regels met elf toetsen ---- */
 .vb-hint { display: inline-flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-2) var(--ds-s-4); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-size: var(--ds-t-hulp); white-space: nowrap; color: var(--ds-c-ink-inkt); }
 .vb-hint__groep { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
