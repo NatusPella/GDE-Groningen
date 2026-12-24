@@ -186,13 +186,29 @@ export function* roadSignsForMapSteps(map) {
     for (const b of priorityBoardSpots(yv)) push('B1', { x: b.x, y: b.y, a: b.angle }, b.road, b.arm, 'voorrang');
   }
   // 5. zebra (L2): waar een voetpad een gebiedsontsluitingsweg midden in de weg kruist (dezelfde regel als de zebrastrepen)
+  // #1613: alleen een punt midden in een gewone of grote weg kan een zebrabord geven, dus alleen die sleutels verzamelen; de rest van de
+  // wegpunten (het grootste deel van de kaart) kreeg eerder een tekstsleutel en een lijst voor niets (ca. 40% van de hele bordenplaatsing).
+  // De volgorde in byNode blijft de eerste keer in het raster, dus de uitkomst is dezelfde.
   const byNode = new Map();
-  const nk = (p) => Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10);
+  const nk = (p) => Math.round(p[0] * 10) * 16777216 + Math.round(p[1] * 10);
+  const kan = new Set();
   let gi = 0;
   for (const r of gridItems(map.roadGrid)) {
     if (++gi % 200 === 0 && due()) { yield; sT = performance.now(); }
+    if ((r.cat !== 'normal' && r.cat !== 'major') || NO_SIGN_TYPES.has(r.type)) continue;
+    for (let i = 1; i < r.pts.length - 1; i++) kan.add(nk(r.pts[i]));
+  }
+  gi = 0;
+  for (const r of gridItems(map.roadGrid)) {
+    if (++gi % 200 === 0 && due()) { yield; sT = performance.now(); }
     if (r.pts.length < 2 || (r.cat !== 'foot' && r.cat !== 'normal' && r.cat !== 'major' && r.cat !== 'cycle')) continue;
-    r.pts.forEach((p, i) => { const k = nk(p); let l = byNode.get(k); if (!l) byNode.set(k, l = []); l.push(r, i); });
+    for (let i = 0; i < r.pts.length; i++) {
+      const k = nk(r.pts[i]);
+      if (!kan.has(k)) continue;
+      let l = byNode.get(k);
+      if (!l) byNode.set(k, l = []);
+      l.push(r, i);
+    }
   }
   for (const lst of byNode.values()) {
     if (due()) { yield; sT = performance.now(); }
