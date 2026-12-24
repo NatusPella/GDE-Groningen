@@ -26,7 +26,7 @@ import { kaartenBlok, zetUitlegGezien } from './farmcards.js';
 import { partnershipHtml, partnershipClick } from './partnershipui.js'; // samen boeren: de maatschap van je medespelers
 import { boerHandelHtml, boerHandelKlik } from './loopbaanhandelboerui.js'; // #1380: opslag aanbieden aan een medespeler
 import { getBezit } from './bezitlive.js';
-import { veldenView, teamView, veldenActie } from './bezitui.js';
+import { veldenView, teamView, veldenActie, ui as bezitUi } from './bezitui.js';
 import { fpHtml, meerHtml, animalKey } from './farmpicshtml.js';
 import { vulPlaatjes, ruimPlaatjes } from './farmpics.js';
 import { escapeHtml as esc } from './htmlescape.js';

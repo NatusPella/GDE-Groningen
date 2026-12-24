@@ -74,7 +74,7 @@ const ok = (c, name) => { n++; if (!c) { bad++; console.log('FAIL ' + name); } }
 // --- Garage: kaarten heel, feiten voor de actie ------------------------------------------
 {
   const ga = read('garageui.js');
-  ok(/grid-auto-rows: auto/.test(ga) || /min-height: 192px/.test(ga), 'Garage: de kaarten hebben een vaste hoogte');
+  ok(/gar-card ds-z-tegel/.test(ga), 'Garage: de kaarten zijn vaste tegels van het ontwerpsysteem (UI versie 2)');
   ok(/gar-state/.test(ga), 'Garage: de status staat als chip bij de titel');
 }
 
