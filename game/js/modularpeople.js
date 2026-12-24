@@ -865,6 +865,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   markShared(g);
   g.userData.partInfo = parts.map((p) => ({ slot: p.slot, vCount: p.vCount, vcol: p.vcol }));   // per deel van het pack: slot, aantal punten en palette-index per punt (maten, tests)
   g.userData.wearVerts = wear.reduce((a, w) => a + w.pos.length / 3, 0);   // de kledingdelen staan achteraan: staart en lang haar staan er direct voor
+  g.userData.wearRanges = wear.map((w) => [w.id, w.pos.length / 3]);   // per kledingdeel het aantal punten, in volgorde (clippingaudit, tests)
   g.userData.personRefs = 0;
   rig.geoCache.set(key, g);
   if (rig.geoCache.size > GEO_CACHE_MAX) {
