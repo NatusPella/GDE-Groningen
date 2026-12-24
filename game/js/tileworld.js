@@ -905,9 +905,17 @@ export class TileWorld extends GameMap {
 // terrainCache: the build may have baked the terrain arrays next to the tiles
 // (scripts/world/bake_terrain.mjs); read them alongside the city tiles and
 // hand them to the scene as world.terrainCache, or null when absent/stale.
+function worldDataBase(base) {
+  if (typeof base === 'string' && /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(base)) {
+    try { return new URL('../', base.endsWith('/') ? base : base + '/').href; } catch (e) { /* fall through */ }
+  }
+  return typeof location !== 'undefined' ? new URL('../', import.meta.url).href : undefined;
+}
+
 export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, ...opts } = {}) {
-  await loadBridgeFixes(); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
-  await Promise.all([loadFacadeColours(), loadFacadeDistricts(), import('./top5000.js').then((m) => m.loadTop5000(), () => 0), loadGevelkleuren().then(setStreetViewIndex)]); // game/data/gevelkleuren_*.json: the facade colour of recognisable buildings (facadecolour.js); game/data/top5000.json.gz: the top 5000 recognisable buildings (top5000.js); game/data gevelkleuren from street view (streetviewfacade.js); without the files the estimate stays
+  const dataBase = worldDataBase(base);
+  await loadBridgeFixes(dataBase); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
+  await Promise.all([loadFacadeColours(dataBase), loadFacadeDistricts(dataBase), import('./top5000.js').then((m) => m.loadTop5000(dataBase), () => 0), loadGevelkleuren(dataBase).then(setStreetViewIndex)]); // game/data/gevelkleuren_*.json: the facade colour of recognisable buildings (facadecolour.js); game/data/top5000.json.gz: the top 5000 recognisable buildings (top5000.js); game/data gevelkleuren from street view (streetviewfacade.js); without the files the estimate stays
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
   // scripts/world/build_corridor.mjs); a missing one is skipped. All the index files are

@@ -66,7 +66,7 @@ export function landmarkColour(x, y, radius = MATCH_RADIUS) {
 export async function loadFacadeColours(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0; // node: de tests zetten de data zelf (setFacadeColours)
   try {
-    const res = await fetch(new URL('data/gevelkleuren_landmarks.json', base || location.href).href);
+    const res = await fetch(new URL('data/gevelkleuren_landmarks.json', base || new URL('../', import.meta.url).href).href);
     if (!res.ok) return 0;
     return setFacadeColours(await res.json());
   } catch (e) { return 0; }
@@ -90,7 +90,7 @@ export function districtPrior(x, y) {
 export async function loadFacadeDistricts(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
   try {
-    const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || location.href).href);
+    const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || new URL('../', import.meta.url).href).href);
     if (!res.ok) return 0;
     return setFacadeDistricts(await res.json());
   } catch (e) { return 0; }
