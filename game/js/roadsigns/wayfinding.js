@@ -17,7 +17,7 @@
 
 // reistijd per wegsoort (km/h) voor de routering; 1 snelweg .. 7 woonstraat (roadgraph.js KIND_OF_TYPE)
 const KMH = [0, 100, 60, 80, 70, 60, 45, 30];
-export const WAYFIND = {
+const WAYFIND = {
   near: 12000,      // m: een dorp staat op een wegwijzer tot zo ver (hemelsbreed)
   town: 40000,      // m: een kern
   city: 90000,      // m: de stad

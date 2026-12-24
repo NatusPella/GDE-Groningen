@@ -21,7 +21,7 @@ export function breezeDayFactor(hour) {
   return BREEZE_DAY_MIN + (BREEZE_DAY_MAX - BREEZE_DAY_MIN) * c;
 }
 export const BREEZE_BED_MAX = 0.36;       // the bed never gets louder than this, whatever adds up
-export const BREEZE_GAIN = 0.1;     // what a full breeze (weather.windStrength 1) adds on open land
+const BREEZE_GAIN = 0.1;     // what a full breeze (weather.windStrength 1) adds on open land
 // f: { open, green, coast (0..1 sea nearby), sea (bool), rain (0..1), breeze (weather.windStrength 0..1), hour, closed, paused (0..1) }
 // out: { level, lp } - the target of the wind bed (same unit as the beds of ambience.js) and its low-pass in Hz.
 export function breezeTargets(f, out = {}) {
@@ -63,7 +63,7 @@ export function speechDuckStep(state, talking, dt) {
 const DRY_ALWAYS = new Set(['gras', 'wet', 'binnen']);
 // loose ground swallows half of the splash
 const LOOSE = new Set(['zand', 'grind']);
-export const WET_RAIN_FROM = 0.35, WET_GROUND_FROM = 0.3;
+const WET_RAIN_FROM = 0.35, WET_GROUND_FROM = 0.3;
 // The level of the splash layer under a step (a factor on the gain of the step, 0 = none).
 // rain: weather.intensity now; wet: weather.wet (the ground: wet in ~6 s, dry in ~40 s), so puddles outlast the shower.
 export function wetStepLevel(rain, wet, surface) {

@@ -5,7 +5,7 @@
 import { isStaticHeld, isStillRoot } from './statichold3d.js';
 
 // De soort van een groep bovenin de scène: de naam (building, road, water ...), anders het type, anders 'los'.
-export function kindOf(o) {
+function kindOf(o) {
   if (o.name) return o.name;
   if (o.isInstancedMesh) return 'instanced';
   if (o.isMesh) return 'mesh';

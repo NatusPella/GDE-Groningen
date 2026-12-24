@@ -1,7 +1,7 @@
 // JS-terugval en referentie van het CSR-raster (wasm/src/grid.rs, ADR 0076). Dezelfde celindeling, dezelfde limieten en dezelfde
 // volgorde van een query (cel voor cel, cx buiten, per cel oplopende itemindex, elk item eenmaal).
-export const MAX_CELLS = 4194304;
-export const MAX_REFS = 33554432;
+const MAX_CELLS = 4194304;
+const MAX_REFS = 33554432;
 const cellOf = (v, cell) => Math.floor(v / cell);
 
 export class RefGrid {
