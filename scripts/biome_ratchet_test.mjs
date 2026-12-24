@@ -31,7 +31,7 @@ const git = (...a) => execFileSync('git', a, { cwd: map, stdio: 'pipe' });
 try {
   git('init', '-q');
   git('config', 'user.name', 'test');
-  git('config', 'user.email', 'test@example.invalid');
+  git('config', 'user.email', 'test@localhost');
   git('config', 'core.autocrlf', 'false');
   fs.writeFileSync(path.join(map, 'oud.mjs'), 'export const f = (a) => a == 1;\n');
   git('add', '.');
