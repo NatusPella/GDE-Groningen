@@ -60,7 +60,7 @@ impl PGrid {
     #[inline]
     fn cx(&self, x: f64) -> i32 {
         let c = ((x - self.ox) * self.inv).floor();
-        if c.is_nan() || c < 0.0 {
+        if !(c >= 0.0) {
             0
         } else if c >= self.nx as f64 {
             self.nx - 1
@@ -71,7 +71,7 @@ impl PGrid {
     #[inline]
     fn cy(&self, y: f64) -> i32 {
         let c = ((y - self.oy) * self.inv).floor();
-        if c.is_nan() || c < 0.0 {
+        if !(c >= 0.0) {
             0
         } else if c >= self.ny as f64 {
             self.ny - 1
@@ -225,7 +225,13 @@ unsafe fn project(io: &FollowIO, i: usize, qx: f64, qy: f64) -> Option<Proj> {
         } else {
             0.0
         };
-        t = t.clamp(0.0, 1.0);
+        t = if t <= 0.0 {
+            0.0
+        } else if t >= 1.0 {
+            1.0
+        } else {
+            t
+        };
         let cx = ax + abx * t;
         let cy = ay + aby * t;
         let d2 = (qx - cx) * (qx - cx) + (qy - cy) * (qy - cy);
@@ -397,7 +403,7 @@ pub unsafe extern "C" fn gde_sim_follow(
                 + (ofy * *io.speed.add(o) + *io.drift_y.add(o)) * hty;
             if along < -1.0 {
                 match project(io, i, *io.x.add(o), *io.y.add(o)) {
-                    Some(p) if p.lat.is_nan() || p.lat <= v_hw + o_hw - 0.1 => {}
+                    Some(p) if !(p.lat > v_hw + o_hw - 0.1) => {}
                     _ => continue,
                 }
                 along = 0.0;
@@ -591,7 +597,13 @@ impl PolyH {
                     } else {
                         0.0
                     };
-                    t = t.clamp(0.0, 1.0);
+                    t = if t <= 0.0 {
+                        0.0
+                    } else if t >= 1.0 {
+                        1.0
+                    } else {
+                        t
+                    };
                     let cx = ax + abx * t;
                     let cy = ay + aby * t;
                     let d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
@@ -1070,8 +1082,8 @@ impl HeightH {
         }
         let i = (wf - 2.0).min(u.floor()).max(0.0) as i32;
         let j = (hf - 2.0).min(v.floor()).max(0.0) as i32;
-        let fu = (u - i as f64).clamp(0.0, 1.0);
-        let fv = (v - j as f64).clamp(0.0, 1.0);
+        let fu = (u - i as f64).min(1.0).max(0.0);
+        let fv = (v - j as f64).min(1.0).max(0.0);
         let o = (*self.roff.add(k) + j * w + i) as usize;
         let a = *self.z.add(o) as f64;
         let b = *self.z.add(o + 1) as f64;
@@ -1089,7 +1101,7 @@ impl HeightH {
                 .add(ty as usize * self.tw as usize + tx as usize);
             if t >= 0 {
                 let z = self.sample_in(t as usize, x, y);
-                if !z.is_nan() {
+                if z == z {
                     return z;
                 }
             }
@@ -1110,7 +1122,7 @@ impl HeightH {
                 continue;
             }
             let z = self.sample_in(ku, x, y);
-            if !z.is_nan() {
+            if z == z {
                 return z;
             }
         }

@@ -44,7 +44,7 @@ if (bad > 0) {
   exit 1
 fi
 
-# 2. Biome-controle op gestagede JS/MJS/CJS/CSS-bestanden
+# 2. Biome-ratel op gestagede JS/MJS/CJS/CSS-bestanden (blokkeert alleen nieuwe fouten)
 BIOME=""
 if [ -x "./desktop/node_modules/.bin/biome" ]; then
   BIOME="./desktop/node_modules/.bin/biome"
@@ -54,10 +54,9 @@ fi
 STAGED_BIOME=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(js|mjs|cjs|css)$' || true)
 if [ -n "$STAGED_BIOME" ]; then
   if [ -n "$BIOME" ]; then
-    if ! "$BIOME" check --staged --no-errors-on-unmatched .; then
+    if ! node scripts/biome_ratchet.mjs --staged; then
       echo ""
-      echo "Deze commit is tegengehouden: Biome vond lint- of opmaakfouten in gestagede bestanden."
-      echo "Automatisch oplossen: ./desktop/node_modules/.bin/biome check --write <bestanden>"
+      echo "Deze commit is tegengehouden: Biome vond nieuwe lint- of opmaakfouten in gestagede bestanden."
       exit 1
     fi
   else

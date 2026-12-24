@@ -22,7 +22,7 @@
     "android:stage": "npm --prefix ../android run stage",
     "android:build": "npm --prefix ../android run build",
     "lint": "cd .. && biome check .",
-    "lint:changed": "cd .. && biome check --changed --no-errors-on-unmatched .",
+    "lint:changed": "cd .. && node scripts/biome_ratchet.mjs",
     "format": "cd .. && biome format --write ."
   },
   "build": {

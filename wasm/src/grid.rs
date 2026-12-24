@@ -30,7 +30,7 @@ fn cellof(v: f64, cell: f64) -> i32 {
 /// bounds: n x [minx, miny, maxx, maxy]. Geeft een handvat (pointer) of 0 als het raster te groot wordt of het geheugen op is.
 #[no_mangle]
 pub unsafe extern "C" fn gde_grid_build(bounds: *const f64, n: u32, cell: f64) -> *mut Grid {
-    if cell.is_nan() || cell <= 0.0 {
+    if !(cell > 0.0) {
         return core::ptr::null_mut();
     }
     let n = n as usize;

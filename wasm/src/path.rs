@@ -323,7 +323,7 @@ pub unsafe extern "C" fn gde_astar_csr(
     info: *mut f64,
 ) -> i32 {
     let w = &mut *w;
-    if n > w.n {
+    if (n as u32) > w.n {
         return -3;
     }
     w.stamp += 1;

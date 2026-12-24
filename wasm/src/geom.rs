@@ -57,7 +57,13 @@ fn closest(px: f64, py: f64, ax: f64, ay: f64, bx: f64, by: f64) -> (f64, f64, f
     } else {
         0.0
     };
-    t = t.clamp(0.0, 1.0);
+    t = if t <= 0.0 {
+        0.0
+    } else if t >= 1.0 {
+        1.0
+    } else {
+        t
+    };
     let cx = ax + abx * t;
     let cy = ay + aby * t;
     let dx = px - cx;

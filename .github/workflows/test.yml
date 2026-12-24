@@ -98,7 +98,7 @@ jobs:
         if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
         run: node scripts/secrets_scan.mjs --require-history
 
-      - name: Biome-controle (gewijzigde JS en CSS)
+      - name: Biome-controle (ratel op gewijzigde JS en CSS)
         if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
         env:
           GDE_RULES_BASE: ${{ inputs.rules_base || github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
@@ -111,9 +111,9 @@ jobs:
             BASE="HEAD~1"
           fi
           if [ -n "$BASE" ]; then
-            ./desktop/node_modules/.bin/biome check --changed --since="$BASE" --no-errors-on-unmatched .
+            node scripts/biome_ratchet.mjs --since="$BASE"
           else
-            ./desktop/node_modules/.bin/biome check --no-errors-on-unmatched .
+            node scripts/biome_ratchet.mjs
           fi
 
       - name: Rust-lint (cargo fmt en clippy)

@@ -35,7 +35,7 @@ pub unsafe fn alloc(size: usize) -> *mut u8 {
     };
     let have = core::arch::wasm32::memory_size(0) * 65536;
     if end > have {
-        let pages = (end - have).div_ceil(65536);
+        let pages = (end - have + 65535) / 65536;
         if core::arch::wasm32::memory_grow(0, pages) == usize::MAX {
             return core::ptr::null_mut();
         }
