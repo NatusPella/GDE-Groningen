@@ -1,0 +1,68 @@
+# gde-world.tgz en SHA256SUMS-wereld.txt aan een bestaande release hangen.
+# Alleen met de hand te starten (workflow_dispatch) door de eigenaar; het bouwen gebeurt met contents: read
+# via world-build.yml en alleen de publicatietaak krijgt contents: write achter environment release.
+name: world-publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      publiceer_tag:
+        description: 'Tag van een bestaande release waaraan gde-world.tgz en SHA256SUMS-wereld.txt komen'
+        required: true
+        type: string
+      ruwe_sleutel:
+        description: 'Sleutel van de ruwe-data-cache (alleen als wereld_run leeg is)'
+        required: false
+        default: 'v1'
+        type: string
+      ruwe_release:
+        description: 'Tag van een release met gde-province-cache.tgz (alleen als wereld_run leeg is)'
+        required: false
+        default: ''
+        type: string
+      wereld_run:
+        description: 'Run-ID van een eerdere world-build-run (leeg = eerst nieuw bouwen via world-build.yml)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-publish-${{ inputs.publiceer_tag }}
+  cancel-in-progress: false
+
+jobs:
+  bouwen:
+    if: github.actor == github.repository_owner && inputs.wereld_run == ''
+    uses: ./.github/workflows/world-build.yml
+    with:
+      ruwe_sleutel: ${{ inputs.ruwe_sleutel }}
+      ruwe_release: ${{ inputs.ruwe_release }}
+      testen: false
+    permissions:
+      contents: read
+
+  # Alleen de eigenaar publiceert (constitutie 8): hetzelfde environment als de release-workflows.
+  publiceren:
+    name: gde-world.tgz aan een release hangen
+    needs: [bouwen]
+    if: github.actor == github.repository_owner && github.event_name == 'workflow_dispatch' && !cancelled() && contains(fromJSON('["success","skipped"]'), needs.bouwen.result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PUBLICEER_TAG: ${{ inputs.publiceer_tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gde-world
+          path: uit
+          run-id: ${{ inputs.wereld_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Uploaden
+        run: gh release upload "$PUBLICEER_TAG" uit/gde-world.tgz uit/SHA256SUMS-wereld.txt --clobber --repo "$GITHUB_REPOSITORY"

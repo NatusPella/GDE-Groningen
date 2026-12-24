@@ -41,11 +41,6 @@ on:
         required: false
         default: ''
         type: string
-      publiceer_tag:
-        description: 'Alleen de eigenaar: tag van een bestaande release waaraan gde-world.tgz en SHA256SUMS-wereld.txt komen (leeg = niet publiceren)'
-        required: false
-        default: ''
-        type: string
   # aangeroepen door release.yml en zware-audits.yml (#1505): dezelfde invoer; wat leeg is, is zoals bij de standaard
   workflow_call:
     inputs:
@@ -325,24 +320,3 @@ jobs:
           name: wereldrapport-${{ strategy.job-index }}
           path: rapport/*.json
           retention-days: 7
-
-  # Alleen de eigenaar publiceert (constitutie 8): hetzelfde environment als de release-workflows.
-  publiceren:
-    name: gde-world.tgz aan een release hangen
-    needs: [bouwen]
-    if: github.actor == github.repository_owner && inputs.publiceer_tag != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: release
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      PUBLICEER_TAG: ${{ inputs.publiceer_tag }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: gde-world
-          path: uit
-      - name: Uploaden
-        run: gh release upload "$PUBLICEER_TAG" uit/gde-world.tgz uit/SHA256SUMS-wereld.txt --clobber --repo "$GITHUB_REPOSITORY"
