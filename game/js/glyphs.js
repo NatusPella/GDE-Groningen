@@ -6,7 +6,7 @@
 // so modules that write hints need to know nothing about this. Inside an
 // element with `data-pad-ctx` (the Besturing table) that situation is used
 // instead of the current one; `data-g-raw` opts a keycap out.
-import { PAD_BUTTONS, PAD_LAYOUTS, PAD_MAPS, glyphFaceSlot, padSlotFor, vraagSlotFor, padWheelFor, physicalKey, physicalButton, nintendoSwap, tokenKey, keyName } from './controls.js';
+import { PAD_BUTTONS, PAD_LAYOUTS, PAD_MAPS, glyphFaceSlot, padSlotFor, vraagSlotFor, padWheelFor, physicalKey, physicalButton, withBindContext, nintendoSwap, tokenKey, keyName } from './controls.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { onPadChange, padState, activePadIndex } from './gamepad.js';
 import { escapeHtml } from './htmlescape.js';
@@ -114,7 +114,7 @@ function render(el) {
     slot = (pad.vraag && !el.closest('[data-pad-ctx]') && vraagSlotFor(token, ctx)) || padSlotFor(token, ctx) || '';
     // de knop die de speler moet indrukken: na het omwisselen van A en B ligt de actie
     // van 'a' op de andere knop, en de hint wijst die aan (#151)
-    if (slot) html = padGlyphInner(physicalButton(getSettings().padBinds, slot, ctx), pad.family);
+    if (slot) html = withBindContext(ctx, () => padGlyphInner(physicalButton(getSettings().padBinds, slot), pad.family));
     else if (padWheelFor(token, ctx)) {
       // geen eigen knop in deze situatie, wel een plek in het acties-wiel: de glyph van Overzicht met "houd" erbij (ds-keycap.css .is-wiel)
       slot = 'view'; wheel = true;
