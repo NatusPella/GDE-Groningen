@@ -545,7 +545,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | departuretimelineui.js | 182 | De tijdlijn op het vertrekbord tekenen (#1085, 21-11). |
 | derive.js | 269 | What the map works out from raw footprints, roads, water and rails before it draws or collides with them: doubled footprints, roof steps, platform roofs (can... |
 | deurplaat3d.js | 66 | Door plates and the bell panel, drawn (#1306, #1402): the plates of the neighbours' doors in the hall of the home flat and the bell panel of the portiek (eve... |
-| devflags.js | 185 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
+| devflags.js | 208 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
 | devwarn.js | 30 | Dev-only diagnostic warnings for recovered errors (coding-standards.md). |
 | dialogueform.js | 87 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
 | dienstrang.js | 14 | Het rangmoment aan het eind van een dienst (story.js, GOALS.dienst; H6, H7, H8, H10): de scene speelt precies één keer, en alleen als het kalm is. |
@@ -911,7 +911,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
 | hud_panel.js | 4142 | - |
-| hudbus.js | 388 | The one planner for everything that asks for the player's eyes (#104). |
+| hudbus.js | 389 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
 | hudcards.js | 549 | HUD cards: the one place short game messages show up, in the style of the "Nu op G-Music" card (left, under the health bars). |
@@ -1164,8 +1164,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | lanes.js | 35 | Lanes across a road's carriageway (docs/PROVINCIE-PLAN.md 2.12), shared by the markings (roadsurface.js) and the traffic AI (vehicle.js). |
 | lanetaper.js | 80 | Lane lines at a through joint where the number of lanes changes (#130). |
 | latehooks.js | 21 | Leaf: late-bound links between modules that must not import each other (import cycles, #108). |
-| launchchoice.js | 158 | De startkeuze: bij elke start vraagt het spel of je Alleen of Samen speelt (eigenaarsbesluit 21-11, hij komt terug op "direct spelen"). |
-| launchchoiceui.js | 382 | De startkeuze op het scherm (launchchoice.js is de regel en de tekst): de kaart "Hoe wil je spelen?" met twee grote knoppen, en de toestemmingskaart voor Sam... |
+| launchchoice.js | 202 | De startkeuze: bij elke start vraagt het spel of je Alleen of Samen speelt (eigenaarsbesluit 21-11, hij komt terug op "direct spelen"). |
+| launchchoiceui.js | 490 | De startkeuze op het scherm (launchchoice.js is de regel en de tekst): de kaart "Hoe wil je spelen?" met twee grote knoppen, en de toestemmingskaart voor Sam... |
 | launchcompile.js | 91 | Voorcompileren van de scène in porties (#1046). |
 | leakwatch.js | 147 | Lekbewaking (#1065) voor de technische info (Ctrl+Shift+G): goedkope tellers voor wat bij een lek blijft stijgen, met een alarm als een teller na het opwarme... |
 | leeftijd.js | 172 | De drie leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM: student 18 tot 27 jaar (ook Tammo en Tessa, 24:... |
@@ -1199,8 +1199,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | loadscreen.js | 201 | The load screen (the approved "Laadscherm"): a slow Ken Burns picture of the place you are going to, the logo, a "Je gaat verder in" card and a real progress... |
 | loadwait.js | 38 | Ontdekkingsmeldingen (nieuw gebied, nieuwe streek, streekstempel) wachten tot het laadscherm weg is (eigenaar 22-11: "een nieuw gebied ontdekken mag pas na h... |
 | lobby_door.js | 14 | E bij de lobbydeur van het flatgebouw (#1431): deur of voertuig? Puur, zonder wereld; scripts/lobby_door_test.mjs. |
-| lobby.js | 700 | Samen spelen (#95): het uitnodigscherm als toestandsmachine, in de stijl van Watch Dogs 2: je kunt op elk moment iemand uitnodigen (intern de host) of aanslu... |
-| lobbyui.js | 1024 | Samen spelen (#95): het uitnodigscherm voor N spelers, getekend in de menustijl. |
+| lobby.js | 750 | Samen spelen (#95): het uitnodigscherm als toestandsmachine, in de stijl van Watch Dogs 2: je kunt op elk moment iemand uitnodigen (intern de host) of aanslu... |
+| lobbyui.js | 1039 | Samen spelen (#95): het uitnodigscherm voor N spelers, getekend in de menustijl. |
 | localmap.js | 98 | De lokale kaart van de minimap (24-11, wens van de eigenaar: "binnen een voetbalwedstrijd toont de minimap het veld, bij padel de baan, bij karten alleen het... |
 | localmapdraw.js | 62 | Het tekenen van de lokale kaart op de minimap-canvas (24-11, localmap.js): de vaste laag één keer op een eigen canvas, per beeld alleen die laag neerleggen e... |
 | localmapvelden.js | 171 | De lokale kaarten van het veld (voetbal), de baan (padel) en het circuit (kartbaan) voor de minimap (24-11, localmap.js). |
@@ -1238,7 +1238,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machineshare.js | 98 | Machines delen en overdragen (Farming: maatschap en samen werken aan één veld). |
 | machinist.js | 312 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 541 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 2032 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 2058 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 1028 | - |
@@ -1399,7 +1399,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerwanted.js | 156 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
 | multiplayerwedstrijd.js | 959 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
-| multiplayerwizardui.js | 160 | Samen spelen (#1011): de wizard in beeld, als HTML-tekst. |
+| multiplayerwizardui.js | 161 | Samen spelen (#1011): de wizard in beeld, als HTML-tekst. |
 | museum3d.js | 274 | The Groninger Museum's ground floor (museumplan.js) as one merged, vertex-coloured mesh: floors, walls with their doorways, ceilings with light panels, the a... |
 | museumplan.js | 128 | The walkable ground floor of the Groninger Museum (world coordinates, no three.js: mapdata.js attaches it to the museum footprint at load). |
 | musicpick.js | 158 | Which record the radio plays next (audio.js). |
@@ -1556,7 +1556,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pathgraphbuild.js | 199 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
 | pathlane.js | 106 | De baan van de 3D-routelijn voor een auto: rechts houden. |
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
-| pausemenu.js | 3767 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
+| pausemenu.js | 3752 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausesheet.js | 45 | The small pause sheet (ADR 0096): during a shift, ride or match Esc first shows Verder, one button that fits this game, Besturing, Stoppen (held) and the who... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
