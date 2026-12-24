@@ -65,12 +65,6 @@ const FIXED = new Set(['escape', 'enter', 'arrowup', 'arrowdown', 'arrowleft', '
 // Four user-facing remapping contexts: keys and controller buttons are scoped per context
 // so flight, vehicle, on-foot and menu bindings never collide across mutually exclusive modes.
 export const BIND_CONTEXTS = ['foot', 'vehicle', 'aircraft', 'menu'];
-export const BIND_CONTEXT_TABS = [
-  ['foot', 'Te voet'],
-  ['vehicle', 'Voertuigen'],
-  ['aircraft', 'Lucht'],
-  ['menu', 'Menu'],
-];
 
 // Maps every live gameplay situation (gamepad.js context() / PAD_MAPS) to one remapping context.
 const SITUATION_TO_CONTEXT = {
@@ -106,14 +100,12 @@ export function bindContextFor(situation) {
   return SITUATION_TO_CONTEXT[situation] || 'foot';
 }
 
-let activeBindContext = 'foot';
 let contextProvider = null;
 let contextOverride = null;
-export function setActiveBindContext(ctx) { activeBindContext = bindContextFor(ctx); }
 export function setContextProvider(fn) { contextProvider = typeof fn === 'function' ? fn : null; }
 export function getActiveBindContext() {
   if (contextOverride) return contextOverride;
-  return contextProvider ? bindContextFor(contextProvider()) : activeBindContext;
+  return contextProvider ? bindContextFor(contextProvider()) : 'foot';
 }
 export function withBindContext(ctx, fn) {
   const prev = contextOverride;
@@ -259,13 +251,6 @@ export function keyTranslation(binds, ctx = getActiveBindContext()) {
     if (p !== a) map.set(p, a);
   }
   return map;
-}
-
-// Builds a translation Map for each of the four remapping contexts.
-export function keyTranslations(binds) {
-  const out = {};
-  for (const c of BIND_CONTEXTS) out[c] = keyTranslation(binds, c);
-  return out;
 }
 
 const KEY_NAMES = { ' ': 'SPATIE', shift: 'SHIFT', control: 'CTRL', tab: 'TAB', backspace: 'BACKSPACE', escape: 'ESC', enter: 'Enter', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', delete: 'DEL' };
@@ -616,31 +601,6 @@ export function padInfo(id, mapping = '') {
   if (!id) note = 'Geen controller gevonden. Druk op een knop.';
   else if (!standard) note = 'Dit pad meldt geen standaardindeling: de knoppen kunnen verkeerd liggen. Zet de controller in de standaardmodus (letterknoppen), of kies bij Controllerindeling de juiste indeling.';
   return { family, name: id ? name : '', standard, note };
-}
-
-// What a button does in a specific remapping context ('foot', 'vehicle', 'aircraft', 'menu'),
-// for the tabbed controller remap list.
-export function slotUseInContext(slot, ctx = 'foot') {
-  const c = bindContextFor(ctx);
-  if (c === 'menu') {
-    const m = PAD_MAPS.menu[slot];
-    return m && MENU_WORDS[m] ? MENU_WORDS[m][0].toUpperCase() + MENU_WORDS[m].slice(1) : (m ? describe(m) : '');
-  }
-  if (c === 'aircraft') {
-    const parts = [];
-    const add = (mapName, prefix) => {
-      const v = PAD_MAPS[mapName] && PAD_MAPS[mapName][slot];
-      if (!v) return;
-      const d = describe(v);
-      if (d && !parts.some((p) => p.toLowerCase().endsWith(d.toLowerCase()))) parts.push(`${prefix}: ${d}`);
-    };
-    add('heli', 'Heli');
-    add('plane', 'Vliegtuig');
-    add('pigeon', 'Duif');
-    return parts.join(' · ');
-  }
-  const v = PAD_MAPS[c] && PAD_MAPS[c][slot];
-  return v ? describe(v) || '' : '';
 }
 
 // UX-audit 23-11 (S10): wat een knop doet per context, voor de kolommen Te voet, Rijden en Menu in Besturing. Rijden is leeg

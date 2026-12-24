@@ -206,9 +206,9 @@ ok(new Set(BELL_KEYS.map((k) => C.padSlotFor(k, 'klokken'))).size === BELL_KEYS.
   ok(C.physicalKey(wBack, 'w', 'aircraft') === 'w' && C.physicalKey(wBack, 'z', 'aircraft') === 'z', 'aircraft can override flat AZERTY W back to W', wBack);
   ok(C.physicalKey(wBack, 'w', 'foot') === 'z' && C.physicalKey(wBack, 'w', 'menu') === 'z', 'foot and menu keep flat AZERTY W -> Z');
   // active context default for physicalKey & keyWord
-  C.setActiveBindContext('aircraft');
+  C.setContextProvider(() => 'aircraft');
   ok(C.physicalKey(kb.binds, 'q') === 'b' && C.keyWord(kb.binds, 'q') === 'B', 'physicalKey/keyWord default to active context');
-  C.setActiveBindContext('foot');
+  C.setContextProvider(null);
   ok(C.physicalKey(kb.binds, 'q') === 'a', 'switching active context back to foot restores foot (AZERTY Q->A)');
   ok(C.physicalKey(kb.binds, 'e', 'all') === 'e' && C.physicalKey(kb.binds, 'w', 'all') === 'z', 'ctx="all" reads flat base directly');
 

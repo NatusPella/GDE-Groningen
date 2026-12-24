@@ -87,7 +87,7 @@ for (const [id, lijst] of Object.entries(sims)) {
   const C = await import('../game/js/controls.js');
   const { glyphHtml } = await import('../game/js/keycap.js');
   const { setSetting } = await import('../game/js/settings.js');
-  C.setActiveBindContext('menu');
+  C.setContextProvider(() => 'menu');
   const azM = U.uitlegModel({ stappen: [{ toets: 'W', tekst: 'Vooruit' }], controller: 'foot' }, { binds: { w: 'z', z: 'w', a: 'q', q: 'a' } });
   ok(azM.stappen[0].varianten[0].toetsenbord === 'Z', 'uitleg met menu open toont Z bij AZERTY', JSON.stringify(azM.stappen[0].varianten));
   const voetM = U.uitlegModel({ stappen: [{ toets: 'E', tekst: 'Gebruiken' }], controller: 'foot' }, { binds: { foot: { e: 'b' } } });
@@ -100,7 +100,7 @@ for (const [id, lijst] of Object.entries(sims)) {
   ok(voetHtml.includes('data-pad-ctx="foot"') && voetHtml.includes('aria-label="B"') && !voetHtml.includes('aria-label="E"'), 'uitlegHtml toont situatie-afwijking ondanks open menu en 1-arg glyph-callback', voetHtml);
   setSetting('keyBinds', {});
   U.zetUitlegGlyph(defaultGlyph);
-  C.setActiveBindContext('foot');
+  C.setContextProvider(null);
 }
 
 // ---- de markup

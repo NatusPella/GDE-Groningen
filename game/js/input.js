@@ -1,5 +1,5 @@
 import { blurForGameKey } from './spacegate.js';
-import { bindContextFor, getActiveBindContext, keyTranslations } from './controls.js';
+import { BIND_CONTEXTS, bindContextFor, getActiveBindContext, keyTranslation } from './controls.js';
 import { muisTabel } from './muisbinds.js';
 import { onSettingsChange } from './settings.js';
 import { probe } from './hitchprobe.js';
@@ -68,7 +68,7 @@ export class Input {
     this.padAxis = [0, 0];
     this.padLook = false;
     // rebound keys (Instellingen > Besturing): physical key -> canonical key, per context
-    this._remaps = keyTranslations({});
+    this._remaps = Object.fromEntries(BIND_CONTEXTS.map((c) => [c, keyTranslation({}, c)]));
     this._remap = this._remaps.foot;
     this._remapByCode = new Map();
     this.getContext = null; // gamepad.js/main.js: returns the active remapping context ('foot' | 'vehicle' | 'aircraft' | 'menu')
@@ -194,7 +194,7 @@ export class Input {
   }
 
   setKeyBinds(binds) {
-    this._remaps = keyTranslations(binds);
+    this._remaps = Object.fromEntries(BIND_CONTEXTS.map((c) => [c, keyTranslation(binds, c)]));
     this._remap = this._remaps.foot;
   }
 
