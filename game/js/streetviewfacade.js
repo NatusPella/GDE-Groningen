@@ -59,7 +59,7 @@ export function applyStreetViewWall(profile, rec, nearestWall) {
 export async function loadGevelkleuren(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return null;
   try {
-    const res = await fetch(new URL('data/gevelkleuren_straatbeeld.json.gz', base || new URL('../', import.meta.url).href).href);
+    const res = await fetch(new URL('data/gevelkleuren_straatbeeld.json.gz', base || location.href.replace(/\/js\/(?:[^/]+\/)*[^/]+\.m?js(?:[?#].*)?$/, '/')).href);
     if (!res.ok || typeof DecompressionStream === 'undefined') return null;
     return buildGevelIndex(JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()));
   } catch { return null; }

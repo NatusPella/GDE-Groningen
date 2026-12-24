@@ -105,7 +105,7 @@ export function top5000At(x, y, r = 4) {
 export async function loadTop5000(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
   try {
-    const root = base || new URL('../', import.meta.url).href;
+    const root = base || location.href.replace(/\/js\/(?:[^/]+\/)*[^/]+\.m?js(?:[?#].*)?$/, '/');
     // de straatbeeldtabel is klein en los: zonder die tabel tekent de tier gewoon de typologie
     fetch(new URL('data/top5000_straatbeeld.json', root).href).then((r) => (r.ok ? r.json() : null)).then(setTop5000Street, () => {});
     const res = await fetch(new URL('data/top5000.json.gz', root).href);

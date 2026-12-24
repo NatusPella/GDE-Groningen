@@ -116,9 +116,10 @@ ok('no gid twice', new Set(file.fixes.map((f) => f.gid)).size === file.fixes.len
     const fd = await loadFacadeDistricts();
     const sv = await loadGevelkleuren();
     const t5 = top5000 ? await top5000.loadTop5000() : 0;
+    const wantWorkerRoot = 'http://127.0.0.1:8000/gde/';
     ok('worker direct loaders resolve to app root (never /js/)',
       loaded === true && !!bridgeFixFor(999) && fc === 0 && fd === 0 && sv === null && t5 === 0
-      && expectedFiles.every((f) => seen.includes(appRoot + f))
+      && expectedFiles.every((f) => seen.includes(wantWorkerRoot + f))
       && seen.every((u) => !u.includes('/js/')),
       JSON.stringify(seen));
 

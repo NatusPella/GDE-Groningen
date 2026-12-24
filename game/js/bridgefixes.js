@@ -57,7 +57,7 @@ export function bridgeFixAt(r) {
 export async function loadBridgeFixes(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return false;
   try {
-    const r = await fetch(new URL('bridge_fixes.json', base || new URL('../', import.meta.url).href).href);
+    const r = await fetch(new URL('bridge_fixes.json', base || location.href.replace(/\/js\/(?:[^/]+\/)*[^/]+\.m?js(?:[?#].*)?$/, '/')).href);
     if (!r.ok) return false;
     setBridgeFixes(await r.json());
     return true;

@@ -152,7 +152,7 @@ try {
   const seenUrls = [];
   globalThis.fetch = async (u) => { seenUrls.push(String(u)); return new Response(zlib.gzipSync(Buffer.from(JSON.stringify(tbl))), { status: 200 }); };
   const lgWorker = await loadGevelkleuren();
-  const expectedUrl = new URL('../game/data/gevelkleuren_straatbeeld.json.gz', import.meta.url).href;
+  const expectedUrl = 'http://127.0.0.1:8000/gde/data/gevelkleuren_straatbeeld.json.gz';
   ok(lgWorker && lgWorker.n === 2 && seenUrls.length === 1 && seenUrls[0] === expectedUrl && !seenUrls[0].includes('/js/'),
     'loadGevelkleuren: worker-context laadt vanaf app-root, niet /js/ (' + JSON.stringify(seenUrls) + ')');
 } finally {

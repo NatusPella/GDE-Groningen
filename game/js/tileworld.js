@@ -906,10 +906,11 @@ export class TileWorld extends GameMap {
 // (scripts/world/bake_terrain.mjs); read them alongside the city tiles and
 // hand them to the scene as world.terrainCache, or null when absent/stale.
 function worldDataBase(base) {
+  const fallback = typeof location !== 'undefined' ? new URL('../', import.meta.url).href : undefined;
   if (typeof base === 'string' && /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(base)) {
-    try { return new URL('../', base.endsWith('/') ? base : base + '/').href; } catch (e) { /* fall through */ }
+    try { return new URL('../', base.endsWith('/') ? base : base + '/').href; } catch { return fallback; }
   }
-  return typeof location !== 'undefined' ? new URL('../', import.meta.url).href : undefined;
+  return fallback;
 }
 
 export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, ...opts } = {}) {
