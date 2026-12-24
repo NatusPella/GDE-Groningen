@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Start je in de eerste twee minuten een minispel, dan krijg je de uitleg nu meteen. Samen spelen: lokaal bij ieder die het minispel speelt.
 - Een nieuw spel stel je nu in op één scherm: moeilijkheid, startwoning en het uiterlijk en de kleding van Tammo en Tessa, met een voorbeeld. Alles staat al op standaard, dus met Spel starten begin je meteen. Bij het instellen van het beeld zie je nu ook hoe je dat overslaat. Samen spelen: ieder die een nieuw spel begint, kiest dit voor het eigen spel.
 - Na een mislukte verhaalmissie staan Opnieuw proberen, Missie overslaan en Lichte hulp samen op de faalkaart. Overslaan vraagt om een tweede druk op de toets en noemt wat je mist; de losse meldingen achteraf zijn weg. Op controller en aanraakscherm blijft de vraag om hulp een apart scherm. Samen spelen: ieder ziet dit alleen voor het eigen verhaal, overslaan in een groep vraagt eerst akkoord.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
