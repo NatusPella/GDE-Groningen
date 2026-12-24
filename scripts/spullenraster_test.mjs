@@ -256,21 +256,20 @@ t('opruimen: sluiten en een ander tabblad geven plaatjes en model terug', () => 
   assert.match(pm, /spullenNavigeer\(activePanel\(\), t, dir\)/, 'pijltjes en D-pad lopen over het raster');
 });
 t('de stijl: DS3-beweging (transform en opacity, geen loop), beperkte beweging, tekst vanaf 13 px', () => {
-  const s = src('spullen.js');
-  const css = s.slice(s.indexOf('<style data-spul-css>'), s.indexOf('</style>`;'));
-  assert.match(css, /\.sp-tile\{[^}]*transition:transform var\(--ds-m-midden/, 'de tegel beweegt met transform');
+  const s = src('ds-bezit.css');
+  const css = s.slice(s.indexOf('/* ---- Spullen (spullen.js)'), s.indexOf('/* Garage: de tegels */'));
+  assert.match(css, /\.sp-tile \{[^}]*transition: transform var\(--ds-m-midden/, 'de tegel beweegt met transform');
   assert.ok(!/transition:[^;}]*(background|border-color|box-shadow|width|height|all)/.test(css), 'geen paint- of layoutovergangen');
   assert.ok(!/infinite/.test(css), 'geen lus');
-  assert.match(css, /prefers-reduced-motion:reduce\)\{#pause-menu \.sp-tile/);
-  assert.match(css, /html\.reduce-motion #pause-menu \.sp-tile/);
-  assert.match(css, /\.sp-tile:focus-visible\{outline:3px solid var\(--ds-focus/, 'de focusring van DS3');
-  for (const m of css.matchAll(/font-size:(\d+)px/g)) assert.ok(Number(m[1]) >= 13, `tekst onder 13 px: ${m[0]}`);
-  assert.match(css, /\.m-pane\{flex:0 0 var\(--sp-detail/, 'het detail heeft zijn eigen maat');
-  assert.match(css, /clamp\(140px,24vh,200px\)/, 'het model in het detail is compact');
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ #pause-menu \.sp-tile/);
+  assert.match(css, /html\.reduce-motion #pause-menu :is\(\.sp-tile/);
+  assert.match(css, /\.sp-tile:focus-visible \{ outline: var\(--ds-tegel-focus\)/, 'de focusring van DS3');
+  for (const m of css.matchAll(/font-size: (\d+)px/g)) assert.ok(Number(m[1]) >= 13, `tekst onder 13 px: ${m[0]}`);
+  assert.match(css, /\.sp-stage \{[^}]*height: var\(--ds-tegel-h-max\)/, 'het model in het detail is compact');
 });
 t('het detail blijft: draaien, terugzetten, acties met toets in de knop', () => {
   const s = src('spullen.js');
-  for (const x of ['data-spul-reset', 'data-spul-act', 'data-spul-weg', "glyphHtml('ENTER')", 'turnSpullenViewer', 'createSharedPreview(c, {']) assert.ok(s.includes(x), x);
+  for (const x of ['data-spul-reset', 'data-spul-act', 'data-spul-weg', "toets: 'ENTER'", 'turnSpullenViewer', 'createSharedPreview(c, {']) assert.ok(s.includes(x), x);
   assert.match(s, /traag/, 'een toets door het raster bouwt niet bij elke tegel een model');
 });
 

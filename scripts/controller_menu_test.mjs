@@ -28,7 +28,7 @@ const UITZONDERINGEN = [
   ['overig', 'herrender-zonder-focus', 'visboekui.js', 'alleen het detailvlak wordt vervangen; de lijstknoppen blijven staan en houden de focus (kies() zet alleen klassen)'],
 ];
 const audit = auditMenu();
-ok(audit.length === 14 && audit.length === SCHERMEN.length, 'de audit dekt alle 14 schermen', audit.length);
+ok(audit.length === 15 && audit.length === SCHERMEN.length, 'de audit dekt alle 15 schermen', audit.length);
 const gebruikt = new Set();
 for (const r of audit) {
   for (const b of r.bevindingen) {

@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Spullen en Garage hebben dezelfde indeling als de rest van het menu: tegels met een groot plaatje, de keuze rechts met één gele knop, en een rode knop voor weggooien en verkopen. Zoeken, sorteren en filteren zijn weg; per voertuig zie je snelheid, optrekken en besturing als blokjes, en Pimpen brengt je naar de tuning. Samen spelen: per speler, lokaal bij iedereen, zonder nieuwe berichten.
 - Winkels, kledingkast en tuning hebben dezelfde stijl: grote plaatjes, korte namen, één gele knop. Samen spelen: per speler.
 - Instellingen zijn korter gelabeld en staan onder Systeem, met een voorbeeldplaatje bij elke groep. Samen spelen: per speler, lokaal bij iedereen.
 - De kaart heeft nieuwe pictogrammen en helderdere straten op de minimap. Samen spelen: per speler.
