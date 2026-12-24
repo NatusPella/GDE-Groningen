@@ -27,8 +27,6 @@
   "game/js/padscreens.js",
   "game/js/randaudit.js",
   "game/js/recordsbord.js",
-  "game/js/samenhub.js",
-  "game/js/samenhubui.js",
   "game/js/scheduledline.js",
   "game/js/sim/graph.js",
   "game/js/sim/heap.js",
@@ -126,5 +124,5 @@
  "perfoffDood": [],
  "dataOngebruikt": [],
  "instellingenZonderLezer": [],
- "cssKlassenOngebruikt": 268
+ "cssKlassenOngebruikt": 290
 }
