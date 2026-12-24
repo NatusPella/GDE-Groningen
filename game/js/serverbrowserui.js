@@ -2,9 +2,10 @@
 // met openbare sessies (ververst vanzelf, met Vernieuwen), rechts Hosten (standaard privé) en Aansluiten met een code. Resolvet met een keuze
 // { soort: 'host' | 'code' | 'lijst', ... } of null (Terug). Daarna volgt pas Kies savegame. Toetsenbord, muis en controller (de pijlen en A/B komen
 // als toetsen binnen, zoals bij de rest van het menu). Ontwerpsysteem: ds-z-knop en de .sb-regels in samenspelen.css.
-import { createBrowser, reduceBrowser, zichtbaar, browserToets, TEKST } from './serverbrowser.js';
+import { createBrowser, reduceBrowser, lijstOverzicht, browserToets, TEKST } from './serverbrowser.js';
 import { startLijstBron } from './serverbrowserbron.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { icoon } from './icons.js';
 import { leeftijdTekst, wereldTekst } from './net/serverlijst.js';
 import { MIN_MAX, ABS_MAX } from './coopplayers.js';
 import { VERSION } from './version.js';
@@ -36,7 +37,11 @@ export function openServerbrowser(env = {}) {
       `<section class="sb-lijst" aria-label="${esc(TEKST.lijstKop)}"><div class="sb-lijstkop"><h2>${esc(TEKST.lijstKop)}</h2>` +
       `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-klein" data-act="ververs">${esc(TEKST.vernieuw)}</button></div>` +
       `<input type="search" class="sb-veld" data-veld="zoek" data-osk="zoek" aria-label="${esc(TEKST.zoekLabel)}" placeholder="${esc(TEKST.zoekLabel)}" autocomplete="off" maxlength="40">` +
-      `<p class="sb-status" role="status" data-sb-status></p><ul class="sb-rijen" data-sb-rijen></ul><p class="sb-melding" role="alert" data-sb-fout></p></section>` +
+      `<p class="sb-telling" data-sb-telling hidden></p>` +
+      `<div class="sb-waarschuwing" role="status" data-sb-waarschuwing hidden></div>` +
+      `<p class="sb-status" role="status" data-sb-status></p>` +
+      `<div class="sb-leeg" role="status" data-sb-leeg hidden></div>` +
+      `<ul class="sb-rijen" data-sb-rijen></ul><p class="sb-melding" role="alert" data-sb-fout></p></section>` +
       `<div class="sb-rechts">` +
       `<section class="sb-kaart" aria-label="${esc(TEKST.hostenKop)}"><h2>${esc(TEKST.hostenKop)}</h2><p class="sb-hulp">${esc(TEKST.hostenUitleg)}</p>` +
       `<label class="sb-label">${esc(TEKST.naamLabel)}<input type="text" class="sb-veld" data-veld="host-naam" data-osk="naam" maxlength="24" autocomplete="off" value="${esc(s.host.naam)}"></label>` +
@@ -51,12 +56,56 @@ export function openServerbrowser(env = {}) {
     document.body.appendChild(rootEl);
     const q = (sel) => rootEl.querySelector(sel);
     if (wachtMelding) { q('[data-sb-fout]').textContent = wachtMelding; wachtMelding = ''; }
+    let vorigeLeeg = '', vorigeWaarschuwing = '';
     const teken = () => {
-      const lijst = zichtbaar(s);
+      const ov = lijstOverzicht(s);
+      const lijst = ov.rijen;
+      const telling = q('[data-sb-telling]');
+      if (ov.filterActief && ov.totaal > 0) {
+        telling.textContent = TEKST.aantalTreffers(ov.aantal, ov.totaal);
+        telling.hidden = false;
+      } else {
+        telling.textContent = '';
+        telling.hidden = true;
+      }
+      const waarschuwing = q('[data-sb-waarschuwing]');
+      const wKey = ov.verouderd ? 'verouderd' : (ov.totaal > 0 && ov.herverbinden ? 'herverbinden' : '');
+      if (wKey !== vorigeWaarschuwing) {
+        vorigeWaarschuwing = wKey;
+        if (wKey === 'verouderd') {
+          waarschuwing.innerHTML = `<p class="sb-waarschuwing__tekst">${esc(TEKST.verouderd)}</p>` +
+            `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-klein" data-act="opnieuw">${esc(TEKST.opnieuw)}</button>`;
+        } else if (wKey === 'herverbinden') {
+          waarschuwing.innerHTML = `<p class="sb-waarschuwing__tekst">${esc(TEKST.verouderdHerverbinden)}</p>`;
+        } else {
+          waarschuwing.innerHTML = '';
+        }
+      }
+      waarschuwing.hidden = !wKey;
       const status = q('[data-sb-status]');
-      status.textContent = s.status === 'laden' ? TEKST.laden : s.status === 'offline' ? TEKST.offline : s.status === 'leeg' ? TEKST.leeg : '';
+      status.textContent = ov.status === 'laden' ? TEKST.laden : ov.status === 'herverbinden' ? TEKST.herverbinden : ov.status === 'leeg' ? TEKST.leeg : '';
       status.hidden = !status.textContent;
+      const leeg = q('[data-sb-leeg]');
+      const lKey = ov.status === 'geen-treffers' ? `geen-treffers:${ov.totaal}` : ov.status === 'offline' ? 'offline' : '';
+      if (lKey !== vorigeLeeg) {
+        vorigeLeeg = lKey;
+        if (ov.status === 'geen-treffers') {
+          leeg.innerHTML = `<span class="sb-leeg__ic">${icoon('zoek', { maat: 'xl' })}</span>` +
+            `<h3 class="sb-leeg__kop">${esc(TEKST.geenTreffersKop)}</h3>` +
+            `<p class="sb-leeg__tekst">${esc(TEKST.geenTreffers(ov.totaal))}</p>` +
+            `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-leeg__knop" data-act="zoek-wis">${esc(TEKST.filterWissen)}</button>`;
+        } else if (ov.status === 'offline') {
+          leeg.innerHTML = `<span class="sb-leeg__ic">${icoon('wifi_uit', { maat: 'xl' })}</span>` +
+            `<h3 class="sb-leeg__kop">${esc(TEKST.offlineKop)}</h3>` +
+            `<p class="sb-leeg__tekst">${esc(TEKST.offline)}</p>` +
+            `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-leeg__knop" data-act="opnieuw">${esc(TEKST.opnieuw)}</button>`;
+        } else {
+          leeg.innerHTML = '';
+        }
+      }
+      leeg.hidden = !lKey;
       const ul = q('[data-sb-rijen]'), heeftFocus = ul.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+      ul.hidden = lijst.length === 0;
       ul.innerHTML = lijst.map((r) => {
         const wereld = wereldTekst(r.niveau);
         const dim = !r.kan, tag = r.vol ? TEKST.vol : r.anders ? TEKST.anders : TEKST.sluitAan;
@@ -79,7 +128,8 @@ export function openServerbrowser(env = {}) {
     };
     const doe = (ev) => { s = reduceBrowser(s, ev); teken(); if (s.keuze) sluit(s.keuze); else if (s.terug) sluit(null); };
     const act = (a, el) => {
-      if (a === 'ververs') { if (bron) bron.ververs(); }
+      if (a === 'ververs' || a === 'opnieuw') { if (bron) bron.ververs(); }
+      else if (a === 'zoek-wis') { const z = q('[data-veld="zoek"]'); if (z) z.value = ''; doe({ t: 'zoek-wis' }); if (z) z.focus(); }
       else if (a === 'host') doe({ t: 'host-ga' });
       else if (a === 'code') doe({ t: 'code-ga' });
       else if (a === 'terug') doe({ t: 'terug' });
@@ -97,7 +147,7 @@ export function openServerbrowser(env = {}) {
       if (v === 'host-openbaar') s = reduceBrowser(s, { t: 'host-openbaar', aan: !!e.target.checked });
       else if (v === 'host-max') s = reduceBrowser(s, { t: 'host-max', n: Number(e.target.value) });
     });
-    const ring = () => [...rootEl.querySelectorAll('[data-veld="zoek"], [data-act="ververs"], .sb-rij, [data-veld="host-naam"], [data-veld="host-openbaar"], [data-veld="host-max"], [data-act="host"], [data-veld="code"], [data-act="code"], [data-act="terug"]')];
+    const ring = () => [...rootEl.querySelectorAll('[data-veld="zoek"], [data-act="ververs"], [data-act="opnieuw"], [data-act="zoek-wis"], .sb-rij, [data-veld="host-naam"], [data-veld="host-openbaar"], [data-veld="host-max"], [data-act="host"], [data-veld="code"], [data-act="code"], [data-act="terug"]')].filter((el) => !el.closest('[hidden]'));
     function onKey(e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const veld = e.target && e.target.tagName && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox';
