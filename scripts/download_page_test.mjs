@@ -68,6 +68,34 @@ ok('met alleen een tweede plek ook', draai({ 'gde-save-slot-2-nieuw': '{}' }).zi
 ok('geblokkeerde opslag: geen knop en geen fout', draai('kapot').zichtbaar === false);
 ok('het script leest alleen sleutels van het spel (gde-save)', draai({}).reads.every((k) => /^gde-save/.test(k)));
 ok('platform: Windows, macOS, Android, Linux', draai({}).platform === 'windows' && draai({}, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)').platform === 'macos' && draai({}, 'Mozilla/5.0 (Linux; Android 14)').platform === 'android' && draai({}, 'Mozilla/5.0 (X11; Linux x86_64)').platform === 'linux');
+ok('toegankelijkheid: skip-link voor header naar main#inhoud, footer buiten main, geen CSS order:-1 en contrastrijke kopfocus',
+  /<body>\s*<a class="dl-skip" href="#inhoud">Direct naar de inhoud<\/a>\s*<header class="dl-kop">/.test(page) &&
+  /<main id="inhoud" tabindex="-1">/.test(page) &&
+  /<\/main>\s*<footer class="dl-voet">/.test(page) &&
+  !/order\s*:\s*-1/.test(page) &&
+  /\.dl-kop a:focus-visible\s*\{[^}]*outline-color:\s*var\(--ds-c-(wit|geel)/.test(page));
+{
+  const draaiDom = (ua) => {
+    const order = ['pf-windows', 'pf-macos', 'pf-linux', 'pf-android'];
+    const list = {
+      querySelector: (sel) => { const cls = sel.replace(/^\./, ''); return order.includes(cls) ? cls : null; },
+      prepend: (cls) => { const idx = order.indexOf(cls); if (idx >= 0) { order.splice(idx, 1); order.unshift(cls); } },
+    };
+    const root = { setAttribute() {} };
+    const ls = { getItem: () => null };
+    vm.runInNewContext(code, {
+      navigator: { userAgent: ua, maxTouchPoints: 0 },
+      localStorage: ls,
+      document: { documentElement: root, getElementById: () => ({ hidden: true }), querySelector: (sel) => (sel === '.dl-platforms' ? list : null) },
+    });
+    return order[0];
+  };
+  ok('platformkaart wordt in de DOM vooraan gezet via prepend',
+    draaiDom('Mozilla/5.0 (Windows NT 10.0) Chrome/130') === 'pf-windows' &&
+    draaiDom('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)') === 'pf-macos' &&
+    draaiDom('Mozilla/5.0 (X11; Linux x86_64)') === 'pf-linux' &&
+    draaiDom('Mozilla/5.0 (Linux; Android 14)') === 'pf-android');
+}
 
 // 2. vindbaarheid
 const g = headTags({ path: 'play/', ...GAME_PAGE });
