@@ -13,6 +13,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Veiliger poorten openen bij Samen spelen met een IP-adres: het spel praat alleen nog met het apparaat dat zelf antwoordde in je thuisnetwerk (#1807). Samen spelen: alleen op het apparaat van wie de sessie opende.
 - Beter leesbaar: de radiozender op de snelheidsmeter, het bord voor de maximumsnelheid bij te hard rijden, waarschuwingslabels, lege tabbladen en schakelaars in de menu's hebben meer contrast (#1808). Samen spelen: lokaal bij iedereen.
 - Knoppen, schakelaars en schuiven in de menu's blijven ook op een klein scherm groot genoeg om aan te klikken of aan te tikken (#1818). Samen spelen: lokaal bij iedereen.
+- Met toetsenbord of controller zie je weer een duidelijke rand om elk gekozen tabblad in het pauzemenu en om de knoppen van het beeldadvies (#1821). Samen spelen: lokaal bij iedereen.
 - Schermlezers horen nu goed welke knop of rij gekozen is, onder meer in de lift, de spelerslijst en de voetbalselectie (#1792). Samen spelen: lokaal bij iedereen.
 - Website: de knop om de link te kopiëren blijft leesbaar als je hem aanwijst of kiest (#1797). Samen spelen: niet van toepassing.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
