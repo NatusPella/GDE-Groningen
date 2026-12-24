@@ -29,7 +29,7 @@ for (let i = 1; i < delen.length; i += 2) {
   rijen[tab] = rijen[tab] || [];
   for (const m of delen[i + 1].matchAll(/\$\{(toggle|picker|slider)\('(\w+)'([^\n]*)/g)) rijen[tab].push({ soort: m[1], key: m[2], regel: m[0] });
 }
-ok(Object.keys(rijen).length >= 8, 'alle tabbladen van Instellingen gevonden');
+ok(Object.keys(rijen).length === 6, 'alle zes tabbladen van Instellingen gevonden');
 
 // 1. geen dubbele opties: een sleutel heeft hoogstens een rij in Instellingen
 {

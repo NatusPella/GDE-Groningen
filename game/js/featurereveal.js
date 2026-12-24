@@ -29,9 +29,9 @@ export function revealOpen(world) {
   try { return !!source.open(world); } catch (e) { return true; }
 }
 
-// Onderdelen van Land en bedrijf (de menusectie 'boerderij') en welke wereld ze opent. Overzicht staat zodra een van de vijf open is.
-const PROPERTY_SUBS = { boerderij: 'land', bedrijven: 'panden', tekoop: 'panden', woningen: 'panden', snack: 'snack', club: 'voetbal' };
-const propertyAny = () => Object.values(PROPERTY_SUBS).some((k) => revealOpen(WORLD[k]));
+// Onderdelen van Land en bedrijf (de menusectie 'boerderij') en welke wereld ze opent. Overzicht staat zodra een van de delen open is.
+const PROPERTY_SUBS = { boerderij: ['land'], bedrijven: ['panden', 'snack'], tekoop: ['panden'], woningen: ['panden'] };
+const propertyAny = () => Object.values(PROPERTY_SUBS).some((ks) => ks.some((k) => revealOpen(WORLD[k])));
 
 // De secties van het menu die niet altijd staan. Alles wat hier niet staat staat altijd.
 const SECTION_RULE = {
@@ -45,8 +45,8 @@ export const sectionVisible = (id) => (SECTION_RULE[id] ? SECTION_RULE[id]() : t
 export function subVisible(section, sub) {
   if (section !== 'boerderij') return true;
   if (sub === 'overzicht') return propertyAny();
-  const key = PROPERTY_SUBS[sub];
-  return key ? revealOpen(WORLD[key]) : true;
+  const keys = PROPERTY_SUBS[sub];
+  return keys ? keys.some((k) => revealOpen(WORLD[k])) : false;
 }
 
 // Kaartlagen en plekken (mapview.js): welke kaartsoorten wachten op het verhaal.

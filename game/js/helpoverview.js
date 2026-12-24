@@ -8,7 +8,7 @@ export const HELP_TOPICS = [
   { id: 'doel', title: 'Waar moet ik heen?', lines: [
     'Bovenin, in het midden, staat je doel. Volg de gele route op de minimap tot in de gele marker.',
     'Open de kaart met {M}, kies een plek of missie en de route gaat erheen. Het verhaal wacht zolang.',
-    'Liever meteen op een plek staan? Zet bij {ESC} › Instellingen › Spel "Verplaatsen met de kaart" aan: dan zet {SHIFT} + {LMB} je daar neer (niet tijdens een missie, met de politie achter je aan of in Samen spelen).',
+    'Liever meteen op een plek staan? Zet bij {ESC} › Instellingen › Spelregels "Verplaatsen met de kaart" aan: dan zet {SHIFT} + {LMB} je daar neer (niet tijdens een missie, met de politie achter je aan of in Samen spelen).',
   ] },
   { id: 'kaart', title: 'De kaart: routepunt en reizen', lines: [
     'Klik op een plek of een icoon op de kaart en kies uit drie dingen: Zet routepunt, Reis erheen (met de kosten en de duur) of Info. Met een controller kies je een plek met {ENTER} onder het kruisje.',
@@ -20,7 +20,7 @@ export const HELP_TOPICS = [
   { id: 'kaartsignalen', title: 'Rand, pling en pijlen rond de kaart', lines: [
     'Gele rand om de minikaart met een zacht pling: je hebt een nieuwe streek ontdekt. De naam staat er even bij en komt op je kaart.',
     'Roze rand: de politie zoekt je. Rode rand die klopt: ze zitten achter je aan. Een gele lijn is je route.',
-    'Alles staat met uitleg onder {ESC} › Instellingen › Hints & uitleg › Kaartsignalen.',
+    'Alles staat met uitleg onder {ESC} › Instellingen › Interface & hints › Kaartsignalen.',
   ] },
   { id: 'eerstedag', title: 'Je eerste dag in Grunn', lines: [
     'Bovenin staat je eerste bijbaan; volg de gele route. Daarna kun je zelf kiezen wat je doet.',
@@ -60,14 +60,14 @@ export const HELP_TOPICS = [
     'Alles over Samen spelen (een spel openen, meedoen met een kamercode, Verbinding testen) staat onder {ESC} › Spel › Samen spelen.',
   ] },
   { id: 'toetsen', title: 'Toetsen en controller', lines: [
-    'Alles staat bij elkaar onder Instellingen › Besturing: muis en toetsenbord, controller en aanraken. Het Toetsenoverzicht zet de besturing per situatie bij elkaar: te voet, vervoer, vechten, duif, samen spelen en het menu.',
-    'Toetsen en knoppen kun je zelf anders zetten, voor toetsenbord en controller.',
-    'Zet de uitleg uit onder Instellingen › Hints & uitleg.',
+    'Alles staat bij elkaar onder Besturing: muis en toetsenbord, controller en aanraken. Het Toetsenoverzicht zet de besturing per situatie bij elkaar: te voet, vervoer, vechten, duif, samen spelen en het menu.',
+    'Toetsen en knoppen kun je zelf anders zetten, voor toetsenbord en controller. Gevoeligheid en camera staan onder Instellingen › Camera & besturing.',
+    'Zet de uitleg uit onder Instellingen › Interface & hints.',
   ] },
   { id: 'geluid', title: 'Geluid uit of weer aan', lines: [
     'Staat het geluid uit, dan staat linksboven in beeld een luidspreker met een streep erdoor, met de toets erbij. Druk op {U} om het weer aan te zetten.',
-    'Zie je dat teken en hoor je niets, dan is er niets kapot: het geluid staat gewoon uit. Onder {ESC} › Instellingen › Geluid & ondertitels staan de volumeschuiven.',
-    'Tik op {N} voor de volgende zender en houd {N} vast voor het radiowiel; met {SHIFT} erbij gaat de radio aan of uit. Het volume van muziek, effecten en stemmen stel je in onder {ESC} › Instellingen › Geluid & ondertitels.',
+    'Zie je dat teken en hoor je niets, dan is er niets kapot: het geluid staat gewoon uit. Onder {ESC} › Instellingen › Geluid staan de volumeschuiven.',
+    'Tik op {N} voor de volgende zender en houd {N} vast voor het radiowiel; met {SHIFT} erbij gaat de radio aan of uit. Het volume van muziek, effecten en stemmen stel je in onder {ESC} › Instellingen › Geluid.',
     'Met een controller is de D-pad omhoog te voet de volgende zender (vasthouden: het radiowiel); in een voertuig staat de radio in het acties-wiel (houd Overzicht ingedrukt). Op een aanraakscherm staan Radio en Zenders achter Meer: in het zenderwiel tik je een zender of Uit.',
   ] },
 ];

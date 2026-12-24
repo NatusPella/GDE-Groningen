@@ -91,11 +91,11 @@ t('het stadion (#1113): zonder meerderheid staat de reden erbij, met 51% een bou
   const vh = U.clubHtml({ career: vr, money: 1e8, getClub }); assert.ok(vh.includes("Vriendencompetitie") && vh.includes("3 punten uit 1, doelsaldo +1"));
 });
 
-t('de menuregels: het tabblad staat in het pausemenu en de bezit-koppeling kent els.club', () => {
+t('de menuregels: het tabblad Club staat onder Loopbanen > Voetbal en niet dubbel onder Land en bedrijf', () => {
   const menu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-  assert.ok(menu.includes("['club', 'Club']") && menu.includes('data-of="boerderij" data-sub="club"'));
-  assert.equal((menu.match(/club: q\('club'\)/g) || []).length, 2, 'beide renderplekken geven het paneel mee');
-  assert.ok(fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8').includes('if (els.club) { renderClubPanel(els.club, world)'));
+  const vb = fs.readFileSync(new URL('../game/js/voetbalcarriereui.js', import.meta.url), 'utf8');
+  assert.ok(vb.includes("['club', 'Club']") && vb.includes('clubBodyHtml'));
+  assert.ok(!menu.includes('data-of="boerderij" data-sub="club"'));
 });
 
 

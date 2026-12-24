@@ -21,7 +21,6 @@ import { districtName } from './bezitnews.js';
 import { renovationCost } from './business.js';
 import { lastReportLine } from './holdingreport.js';
 import { renderSnackPanel } from './snackui.js';
-import { renderClubPanel } from './clubui.js';   // het tabblad Club: clubaandelen en sponsors van de voetbalcarrière (#1113)
 import { icoon } from './icons.js';
 import { setLayer } from './mapfilters.js';
 import { sectionCard, missReason, holdingButton, statusChip } from './holdingcards.js';
@@ -240,9 +239,9 @@ export function renderBezitPanels(els, world) {
   if (!els) return;
   curWorld = world; curEls = els;
   // elke klik tekent de panelen opnieuw; zonder dit viel de focus naar body en begon de D-pad weer bovenaan (22-11)
-  const restore = keepFocus([els.overzicht, els.bedrijven, els.tekoop, els.woningen, els.snack, els.club].find((p) => p && p.contains && document.activeElement && p.contains(document.activeElement)));
+  const restore = keepFocus([els.overzicht, els.bedrijven, els.tekoop, els.woningen].find((p) => p && p.contains && document.activeElement && p.contains(document.activeElement)));
   // elk blad scrolt zelf (farm.css): de stand blijft staan als de lijst opnieuw getekend wordt (29-11)
-  const subs = [els.overzicht, els.bedrijven, els.tekoop, els.woningen, els.snack, els.club].filter(Boolean);
+  const subs = [els.overzicht, els.bedrijven, els.tekoop, els.woningen].filter(Boolean);
   const herstelScroll = subs.map((p) => bewaarScroll(p));
   const bezit = L.getBezit(), farm = getBoerderij();
   const money = (world && world.money) || 0, day = Math.floor(farm.uren / 24);
@@ -251,13 +250,17 @@ export function renderBezitPanels(els, world) {
   if (!L.getIndexNow()) L.ensureIndex().then(() => { if (els.rerender) els.rerender(); }).catch(() => {});
   const view = frameView(world), kader = frameHtml(view);
   if (els.overzicht) els.overzicht.innerHTML = kader + summaryHtml({ bezit, farm, money, day, news: L.newsView(world), chains: L.chainViews(), board: L.priceBoard(ui.product), products: L.marketProducts(), view });
-  if (els.bedrijven) { els.bedrijven.innerHTML = kader + bedrijvenView(world, view); }
+  if (els.bedrijven) {
+    const snackOpen = branchOpen('snack'), bizOpen = branchOpen('business');
+    els.bedrijven.innerHTML = kader + (bizOpen ? bedrijvenView(world, view) : (!snackOpen ? locked('business') : '')) +
+      (snackOpen ? '<div class="bz-bedrijven-snack" data-bz-snack></div>' : '');
+    const snEl = snackOpen && els.bedrijven.querySelector && els.bedrijven.querySelector('[data-bz-snack]');
+    if (snEl) renderSnackPanel(snEl, world, () => els.rerender && els.rerender());
+  }
   const aanbod = nearbyOffers(world);
   if (els.tekoop) { els.tekoop.innerHTML = kader + tekoopView(world, view); }
   if (els.woningen) { els.woningen.innerHTML = kader + woningenView(world); }
-  if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); els.snack.insertAdjacentHTML('afterbegin', kader); }
-  if (els.club) { renderClubPanel(els.club, world); els.club.insertAdjacentHTML('afterbegin', kader); els.club._bzRerender = () => els.rerender && els.rerender(); }
-  zetTabs(els.overzicht && els.overzicht.closest('[data-panel]'), view, { boerderij: view.rows.length, bedrijven: view.panden.length, tekoop: aanbod.length });
+  zetTabs(els.overzicht && els.overzicht.closest('[data-panel]'), view, { boerderij: view.rows.length, bedrijven: view.panden.length + view.wagens.length, tekoop: aanbod.length });
   herstelScroll.forEach((h) => h());
   restore();
   const actief = typeof document !== 'undefined' ? document.activeElement : null;

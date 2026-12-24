@@ -225,7 +225,7 @@ const texts = (m) => m.shown.map((s) => s.text);
   ok(/category: card\.spec\.category/.test(read('game/js/hudcards.js')), 'de kaartlaag geeft de categorie van de bron door');
   ok(/data-missed-notices/.test(read('game/js/pausemenu.js')) && /missedNotices\(\)/.test(read('game/js/pausemenu.js')), 'het menu toont de gemiste meldingen');
   ok(defaultSettings().notifyLevel === 'normaal', 'de instelling Meldingen staat standaard op Normaal');
-  ok(TAB_KEYS.hints.includes('notifyLevel') && /picker\('notifyLevel'/.test(read('game/js/pausemenu.js')), 'de instelling heeft een rij onder Hints & uitleg');
+  ok(TAB_KEYS.display.includes('notifyLevel') && /picker\('notifyLevel'/.test(read('game/js/pausemenu.js')), 'de instelling heeft een rij onder Interface & hints');
   ok(isValidSetting('notifyLevel', 'weinig') && !isValidSetting('notifyLevel', 'heel veel'), 'de instelling kent vier standen');
   ok(noticeDirector.level === 'normaal' && read('game/js/hudcards.js').includes('setNoticeLevelSource(() => getSettings().notifyLevel)'), 'de globale director leest de instelling (hudcards.js zet de bron)');
 }

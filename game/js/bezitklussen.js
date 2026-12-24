@@ -28,7 +28,7 @@ export function klusUitPunt(p) {
 export function klusVergunning(v) {
   if (!v || !Number.isFinite(v.dagen) || v.dagen > 5) return null;
   const kosten = Number.isFinite(v.kosten) ? ` · verlengen €${Math.round(v.kosten).toLocaleString('nl-NL')}` : '';
-  return { code: 'vergunning', urg: v.dagen <= 1 ? 'nu' : 'vandaag', tab: 'snack', icoon: 'plek', kop: `Vergunning ${v.plek || 'standplaats'}`, sub: `Nog ${v.dagen} ${v.dagen === 1 ? 'dag' : 'dagen'}${kosten}`, count: 1 };
+  return { code: 'vergunning', urg: v.dagen <= 1 ? 'nu' : 'vandaag', tab: 'bedrijven', icoon: 'plek', kop: `Vergunning ${v.plek || 'standplaats'}`, sub: `Nog ${v.dagen} ${v.dagen === 1 ? 'dag' : 'dagen'}${kosten}`, count: 1 };
 }
 
 // De lijst, belangrijkste eerst: dringendheid, dan de volgorde van de aandachtspunten (prio), dan de code.

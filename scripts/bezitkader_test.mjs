@@ -136,7 +136,8 @@ t('kader: de tabs krijgen hun getal en de ruit', () => {
 t('portfolio: kaarten per soort bezit, de hele kaart opent zijn tab, geen verzonnen verloop', () => {
   const v = view({ rows: [{ id: 'a', ha: 2, incomeDay: 95, level: 'staff', statusId: 'rijp' }], punten: [{ code: 'rijp', count: 1 }, { code: 'zieke-kudde', count: 1 }], panden: [{ p: 84000, perDay: 190 }], wagens: [{ p: 5600, perDay: 74 }] });
   const h = O.portfolioHtml(v, { vlakken: [{ id: 'a', x: 1, y: 1, statusId: 'rijp', level: 'staff', naam: 'A' }] });
-  for (const tab of ['boerderij', 'bedrijven', 'snack']) assert.ok(h.includes(`data-pkaart="${tab}"`) && h.includes(`data-goto-sub="boerderij:${tab}"`), tab);
+  for (const tab of ['boerderij', 'bedrijven']) assert.ok(h.includes(`data-pkaart="${tab}"`) && h.includes(`data-goto-sub="boerderij:${tab}"`), tab);
+  assert.ok(h.includes('Snackwagen'), 'snackwagenkaart staat in het portfolio');
   assert.match(h, /1 oogstklaar/); assert.match(h, /Zieke kudde/);
   assert.match(h, /Volgende stap/); assert.ok(!/<polyline|bz-spark/.test(h), 'geen verloop zonder gegevens');
   assert.match(O.portfolioHtml(view({ alle: [] })), /Niets dringends/);

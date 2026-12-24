@@ -42,7 +42,7 @@ const gelijk = (a, b, naam) => { n++; assert.deepEqual(a, b, naam); };
   const vlak = Object.fromEntries(Object.values(TAB_KEYS).flat().map((k) => [k, 0]));
   ok(Object.values(changedPerTab(vlak, vlak)).every((v) => v === 0), 'geen afwijking, geen teller');
   const anders = { ...vlak, fov: 1 };
-  gelijk(changedPerTab(anders, vlak).camera, 1, 'een afwijking telt op het juiste tabblad');
+  gelijk(changedPerTab(anders, vlak).besturing, 1, 'een afwijking telt op het juiste tabblad');
 }
 
 // 3. de melding na herstellen
@@ -87,7 +87,7 @@ gelijk(resetMessage(3), '3 instellingen teruggezet naar de standaard.', 'meervou
 
 // 7. zoeksynoniemen horen bij een echte sleutel, in gewone taal
 {
-  const alle = new Set(Object.values(TAB_KEYS).flat());
+  const alle = new Set([...Object.values(TAB_KEYS).flat(), ...OWN_SCREEN]);
   for (const k of Object.keys(SYNONYMS)) ok(alle.has(k), `synoniem voor een bestaande instelling: ${k}`);
   ok(synonymsFor('reduceFlash').includes('epilepsie'), 'flitsen vindt je ook met epilepsie');
   gelijk(synonymsFor('bestaatniet'), '', 'onbekend geeft leeg');
@@ -174,7 +174,7 @@ for (let ronde = 0; ronde < 150; ronde++) {
   gelijk(oud.brightness, 1.3, 'de oude waarde komt terug');
   gelijk([s.brightness, s.fov, s.masterVolume], [1, 80, 0.2], 'andere tabbladen blijven staan');
   gelijk(JSON.parse(opslag.get(KEY)).brightness, 1, 'direct bewaard');
-  const geen = S.resetSettingsKeys(TAB_KEYS.camera.concat(['onlineNaam', 'keyBinds', 'difficulty']));
+  const geen = S.resetSettingsKeys(TAB_KEYS.besturing.concat(['onlineNaam', 'keyBinds', 'difficulty']));
   gelijk(Object.keys(geen), ['fov'], 'naam, binds en moeilijkheid worden nooit meegenomen');
   gelijk([s.onlineNaam, s.onlineMeedoen, JSON.stringify(s.keyBinds)], ['Klaas', true, bindsVoor], 'identiteit, toestemming en toetsen blijven');
   for (const [k, v] of Object.entries(oud)) S.setSetting(k, v);

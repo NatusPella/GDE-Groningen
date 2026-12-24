@@ -112,6 +112,6 @@ t('bronscan: Woningen is een eigen tabblad (pausemenu, bezitui, featurereveal) e
   assert.ok(ui.includes('[els.overzicht, els.bedrijven, els.tekoop, els.woningen]'));
   assert.ok(pm.includes("['woningen', 'Woningen']") && pm.includes('data-sub="woningen"'));
   assert.equal(pm.split("woningen: q('woningen')").length - 1, 2);
-  assert.ok(fs.readFileSync(new URL('../game/js/featurereveal.js', import.meta.url), 'utf8').includes("woningen: 'panden', snack"));
+  assert.ok(fs.readFileSync(new URL('../game/js/featurereveal.js', import.meta.url), 'utf8').includes("woningen: ['panden']"));
 });
 console.log(`${n} tests`);

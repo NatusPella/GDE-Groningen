@@ -26,7 +26,7 @@ ok(sectionVisible('boerderij') && sectionVisible('voetbal') && subVisible('boerd
 bron(stapKop);
 ok(!sectionVisible('boerderij'), 'M01: Land en bedrijf is er niet');
 ok(!sectionVisible('voetbal') && !sectionVisible('visboek'), 'M01: voetbal en visboek zijn er niet');
-ok(['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'woningen', 'snack', 'club'].every((s) => !subVisible('boerderij', s)), 'M01: geen tabblad van Land en bedrijf');
+ok(['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'woningen'].every((s) => !subVisible('boerderij', s)), 'M01: geen tabblad van Land en bedrijf');
 ok(!markerVisible('percelen') && !markerVisible('tekoop') && !markerVisible('standplaats'), 'M01: geen percelen, te koop of standplaatsen op de kaart');
 ok(!activityVisible('voetbaltraining') && !activityVisible('snackketen'), 'M01: geen voetbaltraining of snackketen in de lijst');
 ok(activityVisible('carbid') && activityVisible('discgolf') && !activityVisible('hengelen') && sectionVisible('spel') && sectionVisible('garage') && sectionVisible('settings'), 'wat niets met het verhaal te maken heeft staat er altijd');
@@ -40,22 +40,24 @@ const stapRomp = eerste('romp'), stapStaart = eerste('staart'), stapZuid = eerst
 ok(stapRomp && stapStaart && stapZuid && stapOntzet, 'elke akte heeft een eerste stap', [stapRomp, stapStaart, stapZuid, stapOntzet].join());
 bron(stapRomp);
 ok(sectionVisible('boerderij') && subVisible('boerderij', 'boerderij') && subVisible('boerderij', 'overzicht'), 'akte 2: Land en bedrijf met het tabblad Boerderij');
-ok(!subVisible('boerderij', 'bedrijven') && !subVisible('boerderij', 'tekoop') && !subVisible('boerderij', 'snack'), 'akte 2: bedrijven, te koop en snackwagen nog niet');
-ok(sectionVisible('voetbal') && subVisible('boerderij', 'club') && activityVisible('voetbaltraining'), 'akte 2: voetbal met het tabblad Club (de voetbalpoort opent in H6)');
+ok(!subVisible('boerderij', 'bedrijven') && !subVisible('boerderij', 'tekoop') && !subVisible('boerderij', 'woningen'), 'akte 2: bedrijven, te koop en woningen nog niet');
+ok(sectionVisible('voetbal') && !subVisible('boerderij', 'club') && activityVisible('voetbaltraining'), 'akte 2: voetbal staat onder Loopbanen (club is geen los tabblad van Land en bedrijf)');
 ok(markerVisible('percelen') && !markerVisible('standplaats'), 'akte 2: percelen op de kaart, standplaatsen niet');
 bron(stapStaart);
-ok(subVisible('boerderij', 'bedrijven') && subVisible('boerderij', 'tekoop') && subVisible('boerderij', 'club'), 'akte 3: panden en ondernemen, de club blijft open');
+ok(subVisible('boerderij', 'bedrijven') && subVisible('boerderij', 'tekoop') && subVisible('boerderij', 'woningen'), 'akte 3: panden en ondernemen open');
 bron(stapZuid);
-ok(sectionVisible('voetbal') && subVisible('boerderij', 'club') && activityVisible('voetbaltraining'), 'akte 4: voetbal blijft open');
-ok(!subVisible('boerderij', 'snack') && !activityVisible('snackketen'), 'akte 4: de snackwagen nog niet');
+ok(sectionVisible('voetbal') && activityVisible('voetbaltraining'), 'akte 4: voetbal blijft open');
+ok(!activityVisible('snackketen') && !markerVisible('standplaats'), 'akte 4: de snackwagen nog niet');
 bron(stapOntzet);
-ok(subVisible('boerderij', 'snack') && activityVisible('snackketen') && markerVisible('standplaats'), 'akte 5: de snackwagen');
+ok(subVisible('boerderij', 'bedrijven') && activityVisible('snackketen') && markerVisible('standplaats'), 'akte 5: de snackwagen valt onder Bedrijven');
 
 // wie er al iets van heeft ziet het meteen, ook in een nieuw spel zonder de akte (de begincutscene zet de vlag, een perceel is gekocht)
 bron(stapKop, { has: ['farm'] });
-ok(sectionVisible('boerderij') && subVisible('boerderij', 'boerderij') && !subVisible('boerderij', 'club'), 'een eigen akker toont Land en bedrijf, de rest niet');
+ok(sectionVisible('boerderij') && subVisible('boerderij', 'boerderij') && !subVisible('boerderij', 'bedrijven'), 'een eigen akker toont Land en bedrijf, de rest niet');
+bron(stapKop, { has: ['snackwagen'] });
+ok(sectionVisible('boerderij') && subVisible('boerderij', 'bedrijven'), 'een eigen snackwagen opent Bedrijven');
 bron(stapKop, { has: ['voetbal'] });
-ok(sectionVisible('voetbal') && subVisible('boerderij', 'club') && sectionVisible('boerderij'), 'een gestarte club toont Voetbal en het tabblad Club');
+ok(sectionVisible('voetbal') && !sectionVisible('boerderij'), 'een gestarte club toont Voetbal onder Loopbanen');
 // een kapotte bron sluit niets (liever te veel dan een kapot menu)
 setRevealSource({ open: () => { throw new Error('nog niet klaar'); }, owns: () => { throw new Error('nog niet klaar'); } });
 ok(sectionVisible('boerderij') && revealOpen('farm'), 'een falende bron laat alles open');
@@ -89,9 +91,9 @@ ok(r.told.length === ITEMS.length, 'alles tegelijk: alles geteld als gemeld');
 
 // Samen spelen: twee spelers, elk hun eigen stand (#429); de gast ziet wat hij zelf ontgrendelde
 bron(stapRomp);
-const host = [sectionVisible('boerderij'), subVisible('boerderij', 'club')];
+const host = [sectionVisible('boerderij'), sectionVisible('voetbal')];
 bron(stapKop);
-const gast = [sectionVisible('boerderij'), subVisible('boerderij', 'club')];
+const gast = [sectionVisible('boerderij'), sectionVisible('voetbal')];
 ok(host[0] && !gast[0] && host[1] && !gast[1], 'twee spelers hebben elk hun eigen menu');
 
 // de tabel en de tekst

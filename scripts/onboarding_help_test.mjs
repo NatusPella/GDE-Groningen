@@ -41,9 +41,9 @@ ok(/Je doel staat bovenin/.test(bodies[0]), 'de eerste kaart wijst naar de doelk
 // De Hulp-pagina noemt de echte paden van de menu's van nu.
 const text = HELP_TOPICS.map((t) => [t.title, ...t.lines].join(' ')).join(' ');
 ok(!/hoofdmenu/i.test(text), 'help noemt geen hoofdmenu dat de gewone start niet heeft');
-ok(/Instellingen › Spel/.test(text), 'help noemt Instellingen › Spel voor shift+klik');
-ok(/Instellingen › Hints & uitleg/.test(text), 'help noemt Instellingen › Hints & uitleg voor de uitleg');
-ok(/Instellingen › Geluid & ondertitels/.test(text), 'help noemt Instellingen › Geluid & ondertitels voor de volumes');
+ok(/Instellingen › Spelregels/.test(text), 'help noemt Instellingen › Spelregels voor shift+klik');
+ok(/Instellingen › Interface & hints/.test(text), 'help noemt Instellingen › Interface & hints voor de uitleg');
+ok(/Instellingen › Geluid/.test(text), 'help noemt Instellingen › Geluid voor de volumes');
 ok(/Spel › Samen spelen/.test(text), 'help noemt Spel › Samen spelen');
 const doel = HELP_TOPICS.find((t) => t.id === 'doel');
 ok(doel && /^Bovenin/.test(doel.lines[0]), 'de hulplijn over het doel begint met Bovenin (het doel hangt in zone B, bovenin; 22-11)');

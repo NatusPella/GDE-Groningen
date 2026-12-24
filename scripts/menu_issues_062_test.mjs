@@ -67,7 +67,7 @@ const html = leesHtml();
 // --- #891, #1169: de moeilijkheid heeft een eigen tabblad in Instellingen (difficultypanel.js) -------------------------------
 {
   const dm = fs.readFileSync(new URL('../game/js/difficultypanel.js', import.meta.url), 'utf8');  const df = fs.readFileSync(new URL('../game/js/difficulty.js', import.meta.url), 'utf8');
-  ok(/\['moeilijkheid', 'Moeilijkheid'\]/.test(pm) && /tab\('moeilijkheid', difficultyTabHtml\(\)/.test(pm), '#891: de moeilijkheid staat op een eigen tabblad van Instellingen');
+  ok(/tab\('spel',[\s\S]*?difficultyTabHtml\(\)/.test(pm), '#891: de moeilijkheid staat bovenaan Instellingen > Spelregels');
   ok(/data-setting="difficulty" data-options/.test(dm), '#891: het niveau is de gewone kiezer van de instellingen');
   ok(/function levelRows\(\)/.test(dm) && /DIFFICULTY_MODES\.map\(rij\)/.test(dm), '#891: de drie niveaus worden uit difficulty.js opgehaald');
   okRegex(df, /Meer tijd|minder tijd|Minder tijd/, '#891: de uitleg noemt de tijd');
@@ -91,14 +91,14 @@ const html = leesHtml();
   ok(/#pause-menu \.pm-segbtn\[aria-pressed="true"\]/.test(css), '#893: het gekozen stuk is zichtbaar anders');
 }
 
-// --- #894: Instellingen > Besturing is gegroepeerd ----------------------------------------
+// --- #894: Instellingen > Camera & besturing is gegroepeerd ---------------------------------
 {
-  const besturing = pm.slice(pm.indexOf("tab('besturing'"), pm.indexOf("tab('camera'"));
+  const besturing = pm.slice(pm.indexOf("tab('besturing'"), pm.indexOf("tab('display'"));
   const koppen = [...besturing.matchAll(/m-gh"><span>([^<]+)<\/span>/g)].map((m) => m[1]);
-  ok(koppen.join('|') === 'Muis|Toetsenbord|Controller|Aanraken|In het spel', '#894: vijf koppen in een vaste, leesbare volgorde', koppen.join('|'));
+  ok(koppen.join('|') === 'Camera|Muis en controller', '#894: koppen Camera en Muis en controller in vaste volgorde', koppen.join('|'));
   ok(/\$\{keyChangedRow\(\)\}/.test(besturing) && /function keyChangedRow/.test(pm), '#894: één rij zegt hoeveel er aangepast is, met één knop terug');
   ok(/binds-reset-all/.test(pm) && /setSetting\('keyBinds', \{\}\)/.test(pm) && /setSetting\('padBinds', \{\}\)/.test(pm), '#894: die knop zet toetsen én knoppen terug');
-  ok(/function fixedKeysHtml/.test(pm) && /{ESC}, {ENTER}, {ARROWS}/.test(besturing), '#894: de vaste toetsen staan er met hun uitleg');
+  ok(/function fixedKeysHtml/.test(pm) && /fixedKeysHtml\(\)/.test(besturing), '#894: de vaste toetsen staan er met hun uitleg');
   ok(/function keyReuseHtml/.test(pm) && /Dezelfde toets, meer taken/.test(pm), '#894: toetsen met meer taken staan op één rij');
   ok(/keyReuseHtml\(\)/.test(besturing), '#894: dat blok staat naast de besturing');
   ok(/zit een toets al op iets anders, dan ruilen ze/.test(besturing), '#894: de ruilregel staat bij de knop zelf');

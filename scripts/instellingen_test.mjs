@@ -12,15 +12,15 @@ const css = lees('pausemenu.css');
 let n = 0;
 const t = (naam, f) => { f(); n++; };
 
-t('Instellingen heeft negen echte instellingstabbladen; Cheats en Foutrapport zijn er geen tabblad meer', () => {
+t('Instellingen heeft zes geconsolideerde tabbladen; Cheats, Foutrapport en Over zijn er geen tabblad of ingang meer', () => {
   const m = pm.match(/settings: \[(\['video'[\s\S]*?)\],\n/);
   assert.ok(m, 'de settings-tabs staan in pausemenu.js');
   const tabs = [...m[1].matchAll(/\['(\w+)',/g)].map((x) => x[1]);
-  assert.deepEqual(tabs, ['video', 'sound', 'spel', 'moeilijkheid', 'besturing', 'camera', 'display', 'hints', 'a11y', 'online'], 'Beeld, Geluid, Spel, Moeilijkheid, Besturing, Camera, Interface, Hints en Toegankelijkheid (#897, #979, #1169)');
+  assert.deepEqual(tabs, ['video', 'sound', 'spel', 'besturing', 'display', 'a11y'], 'Beeld, Geluid, Spelregels, Camera & besturing, Interface & hints en Toegankelijkheid');
   assert.ok(!pm.includes("tab('cheats'"), 'Cheats is geen tabblad van Instellingen meer');
   assert.ok(!pm.includes('data-sub="fouten"'), 'Foutrapport is geen tabblad van Instellingen meer');
-  assert.match(pm, /RAIL_GROUPS = \[[\s\S]*?\['systeem', 'Systeem', \['settings', 'controls', 'streken'\]\]/, 'Cheats (streken) staat als eigen onderdeel in de rail, naast Instellingen en Besturing (#1010)');
-  assert.match(pm, /rowName\('Over GDE'[\s\S]*?data-goto="over"/, 'Over heeft een ingang via Instellingen > Interface (#601)');
+  assert.match(pm, /RAIL_GROUPS = \[[\s\S]*?\['systeem', 'Systeem', \['settings', 'controls', 'over', 'streken'\]\]/, 'Over en Cheats (streken) staan als eigen onderdeel in de rail, onder Systeem');
+  assert.ok(!/rowName\('Over GDE'/.test(pm), 'Over staat niet meer dubbel verstopt onder Instellingen > Interface');
 });
 
 t('Standaard herstellen vraagt eerst en noemt wat teruggezet wordt', () => {

@@ -8,17 +8,15 @@
 export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'bloom', 'verreSkyline', 'gebakkenLicht', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'interieurDetail', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'subtitleContrast', 'soundCaptions', 'monoGeluid', 'omgevingsgeluid'],
-  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'levendeVignetten', 'parkeerbeleid', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'lijstActiviteit', 'winkelsAltijdOpen', 'alleDeurenOpen', 'webTelling', 'updateControle', 'haperlog'],
-  besturing: ['polsstokToets', 'zweven', 'mouseSensitivity', 'invertY', 'invertPadY', 'cameraTerug', 'bukMode', 'heliCurve', 'heliDood', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
-  camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
-  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'heleKaart'],
-  hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
+  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'levendeVignetten', 'parkeerbeleid', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'winkelsAltijdOpen', 'alleDeurenOpen', 'webTelling', 'updateControle'],
+  besturing: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts', 'polsstokToets', 'zweven', 'mouseSensitivity', 'invertY', 'invertPadY', 'cameraTerug', 'bukMode', 'heliCurve', 'heliDood', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
+  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'heleKaart', 'showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
   a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'hudAutoBreed', 'textSize', 'reduceMotion', 'screenShake', 'cameraDeinen', 'middenstip', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
 
 // Own screens: the difficulty is part of the save (#1169), the binds have their own reset on Besturing, the online identity and the consent for
-// Samen spelen are never reset (#528), and the Samen spelen tab draws its own panel.
-export const OWN_SCREEN = ['difficulty', 'keyBinds', 'muisBinds', 'padBinds', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'onlineMeedoen', 'samenZinnen', 'multiplayerConsentRemembered'];
+// Samen spelen are never reset (#528), lijstActiviteit lives in Spel > Samen spelen, and haperlog lives in Over > Problemen.
+export const OWN_SCREEN = ['difficulty', 'keyBinds', 'muisBinds', 'padBinds', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'onlineMeedoen', 'samenZinnen', 'multiplayerConsentRemembered', 'lijstActiviteit', 'haperlog'];
 // Settings that are set elsewhere than as a row of Instellingen (a key in the game, the start card, an old file, the measurement at the first start).
 export const NO_ROW = ['ritCamera', 'startKeuze', 'samenRol', 'gfxAuto', 'gfxGov', 'showFog']; // showFog: de oude schakelaar, vervangen door heleKaart (settings.js zet een oude keuze over)
 

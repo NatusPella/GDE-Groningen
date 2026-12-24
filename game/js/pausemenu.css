@@ -983,9 +983,6 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 /* #604: "Standaard herstellen" vraagt eerst (met een lijst van wat teruggaat) en kan daarna ongedaan
    gemaakt worden; de twee stroken staan boven de tabbladen van Instellingen. */
 #pause-menu .pm-inner.pm-settings > .pm-confirm { margin: 0 64px 12px; flex: none; max-width: 720px; }
-/* #979/#980: Instellingen heeft sinds Camera en Hints acht tabbladen. Een iets krappere tussenruimte
-   houdt ze op 1920 en 1440 op één scanbare rij, in plaats van twee rijen die de lijst naar beneden duwen. */
-#pause-menu [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { gap: 0 28px; }
 /* #604: het foutrapport onder Over: één Nederlandse samenvatting, de Engelse meldingen achter de vouw */
 #pause-menu .pm-errsum { padding: 0 24px 12px; font-size: 18px; line-height: 1.4; color: var(--ink); max-width: 860px; }
 #pause-menu .pm-errsum:empty { display: none; }
@@ -1477,7 +1474,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 /* #1200 (hertest 24-11): de tien tabbladen van Instellingen stonden krap en klein (16 px) op een regel. Op een breed scherm is er ruimte:
    groter en met meer lucht ertussen; op een smaller scherm blijft de compacte rij. */
 @media (min-width: 1600px) and (min-height: 900px) {
-  #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { gap: 0 22px; }
   #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab { height: 50px; font-size: max(18px, var(--menu-min)); }
 }
 
@@ -1527,9 +1523,8 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
    raakt (Instellingen, Besturing, Opslaan en stoppen); de tussenruimte van de rij is daarvoor even veel kleiner. */
 #pause-menu.gm .m-tab { padding: 0 8px; }
 #pause-menu.gm .m-tablist { column-gap: 24px; }
-#pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 8px; }
 #pause-menu.gm .m-tablist .m-tab:focus-visible, html.pad-active #pause-menu.gm .m-tablist .m-tab:focus { outline-offset: 2px; border-radius: 4px; }
-@media (min-width: 1600px) and (min-height: 900px) { #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 12px; } }
+#pause-menu .pm-samen-inst { padding: 0 64px 16px; flex-shrink: 0; }
 /* #1547: twee focusniveaus. In het scherm is de markering van de sidebar gedempt (zichtbaar, niet actief); in de sidebar is het gekozen onderdeel gevuld. */
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"] { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-c-ink-bord) 45%, transparent); }
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"]::before { opacity: 0.45; }

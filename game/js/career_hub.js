@@ -97,7 +97,7 @@ export function buildCareerOverview({ loopbaanProfiel = null, choice = null, bez
       bedrijven.push({ id: 'boerderij', naam: 'Boerderij en land', icoon: 'boerderij', status: rijp ? `${rijp.count} oogstklaar` : `${rijen.length} ${rijen.length === 1 ? 'veld' : 'velden'}`, omzet: plus(dag), goto: 'boerderij:boerderij' });
     }
     if ((bezit.panden || []).length) bedrijven.push({ id: 'bedrijven', naam: 'Bedrijven', icoon: 'winkel', status: `${bezit.panden.length} ${bezit.panden.length === 1 ? 'pand' : 'panden'}`, omzet: plus(bezit.panden.reduce((s, b) => s + (b.perDay || 0), 0)), goto: 'boerderij:bedrijven' });
-    if ((bezit.wagens || []).length) bedrijven.push({ id: 'snack', naam: 'Snackwagen', icoon: 'burger', status: `${bezit.wagens.length} ${bezit.wagens.length === 1 ? 'wagen' : 'wagens'}`, omzet: plus(bezit.wagens.reduce((s, b) => s + (b.perDay || 0), 0)), goto: 'boerderij:snack' });
+    if ((bezit.wagens || []).length) bedrijven.push({ id: 'snack', naam: 'Snackwagen', icoon: 'burger', status: `${bezit.wagens.length} ${bezit.wagens.length === 1 ? 'wagen' : 'wagens'}`, omzet: plus(bezit.wagens.reduce((s, b) => s + (b.perDay || 0), 0)), goto: 'boerderij:bedrijven' });
   }
 
   const bezig = [];

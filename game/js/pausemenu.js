@@ -437,7 +437,7 @@ const RAIL_GROUPS = [
   ['doen', 'Doen', ['verhaal', 'todo', 'loopbaan', 'map']],
   ['bezit', 'Bezit', ['spullen', 'garage', 'boerderij']],
   ['voortgang', 'Voortgang', ['veroverd', 'prestaties', 'fotos']],
-  ['systeem', 'Systeem', ['settings', 'controls', 'streken']],
+  ['systeem', 'Systeem', ['settings', 'controls', 'over', 'streken']],
 ];
 // Onderdelen zonder eigen plek in de rail die onder een ander onderdeel hangen (#430): Vissen en Farmen horen bij Loopbaan
 // (de tegels Bezigheden), de toetsen en knoppen bij Instellingen > Besturing. De rail markeert de ouder; Terug gaat naar de ouder.
@@ -463,17 +463,17 @@ const SUBTABS = {
   // #985 punt 7: dit tabblad heette ook "Spel", net als het rail-onderdeel waar je je save beheert.
   // Twee dingen met dezelfde naam in hetzelfde menu is een raadsel; "Spelregels" zegt wat erin staat
   // (moeilijkheid, verkeer, geweld, rijden) en botst nergens meer mee.
-  settings: [['video', 'Beeld'], ['sound', 'Geluid & ondertitels'], ['spel', 'Spelregels'], ['moeilijkheid', 'Moeilijkheid'], ['besturing', 'Besturing'], ['camera', 'Camera'], ['display', 'Interface'], ['hints', 'Hints & uitleg'], ['a11y', 'Toegankelijkheid'], ['online', 'Samen spelen']],
-  // Bezit (epic #1095, #1099): Land en bedrijf is de oude Boerderij met drie onderdelen erbij; de id blijft 'boerderij' (zoekregel, hints, data-goto),
-  // 'bezit' wijst ernaar door. Zonder voorkeur opent het op Boerderij: voor wie al boert verandert er niets.
-  boerderij: [['overzicht', 'Overzicht'], ['boerderij', 'Boerderij'], ['bedrijven', 'Bedrijven'], ['tekoop', 'Te koop'], ['woningen', 'Woningen'], ['snack', 'Snackwagen'], ['club', 'Club']],
+  settings: [['video', 'Beeld'], ['sound', 'Geluid'], ['spel', 'Spelregels'], ['besturing', 'Camera & besturing'], ['display', 'Interface & hints'], ['a11y', 'Toegankelijkheid']],
+  // Bezit (epic #1095, #1099): Land en bedrijf is de oude Boerderij met onderdelen erbij; de id blijft 'boerderij' (zoekregel, hints, data-goto),
+  // 'bezit' wijst ernaar door. Snackwagen hoort onder Bedrijven; Club staat onder Loopbanen > Voetbal.
+  boerderij: [['overzicht', 'Overzicht'], ['boerderij', 'Boerderij'], ['bedrijven', 'Bedrijven'], ['tekoop', 'Te koop'], ['woningen', 'Woningen']],
   controls: [['toetsen', 'Toetsenbord en muis'], ['knoppen', 'Controller'], ['overzicht', 'Toetsenoverzicht'], ['aanraken', 'Aanraken'], ['hulp', 'Hulp']],
 };
 // old tab names (saved preferences, other modules)
-// de oude plekken: de telefoon is nu Verhaal > Contacten en Berichten, Overzicht is Spel > Overzicht (#430).
-// 'camera' onder Instellingen was vroeger een verwijzing naar Besturing; sinds #979 is het een eigen
-// tabblad, dus die oude voorkeur opent nu gewoon Camera.
-const SUB_ALIAS = { settings: { controller: 'besturing' } };
+const SUB_ALIAS = {
+  settings: { controller: 'besturing', moeilijkheid: 'spel', camera: 'besturing', hints: 'display', online: 'spel' },
+  boerderij: { snack: 'bedrijven' },
+};
 
 // #911: waar je bent in de rail, voor de rechterkant van de bladkop: "Spelen" (sinds 23-11 zonder teller). Zo zie
 // je hoeveel onderdelen er zijn en waar dit er een van is. Een onderdeel onder een ander
@@ -562,8 +562,15 @@ function loadPref() {
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
     const sub = p.sub && typeof p.sub === 'object' ? p.sub : {};
     // een oud tabblad Spelers (#434): de lijst zit nu onder Samen spelen
-    // #979: Camera & richten en Hints & uitleg zaten onder Spel; ze horen nu bij Instellingen.
-    if (sub.spel === 'camera' || sub.spel === 'hints') { sub.settings = sub.spel; sub.spel = 'overzicht'; }
+    // #979 en consolidatie: oude subtab-voorkeuren openen op hun nieuwe samengevoegde tabblad.
+    if (sub.spel === 'camera') { sub.settings = 'besturing'; sub.spel = 'overzicht'; }
+    if (sub.spel === 'hints') { sub.settings = 'display'; sub.spel = 'overzicht'; }
+    if (sub.settings === 'moeilijkheid') sub.settings = 'spel';
+    if (sub.settings === 'camera') sub.settings = 'besturing';
+    if (sub.settings === 'hints') sub.settings = 'display';
+    if (sub.settings === 'online') { sub.spel = 'samen'; sub.settings = 'video'; }
+    if (sub.boerderij === 'snack') sub.boerderij = 'bedrijven';
+    if (sub.boerderij === 'club') sub.boerderij = 'overzicht';
     return { last: typeof p.last === 'string' ? p.last : 'todo', sub };
   } catch (e) {
     return { last: 'todo', sub: {} };
@@ -615,8 +622,7 @@ const subsOf = (of) => SUBTABS[of].filter(([id]) => !(prestart && inGameOnly(of,
 function subtabsHtml(of, label) {
   // DS3 (ds-micro.css): de nav draagt .ds-m-tabs en de glijdende streep; de stip op een tab met [data-new] poppen met .ds-m-nieuw
   return `<div class="m-tabs"><nav class="m-tablist ds-m-tabs" role="tablist" aria-label="${label}">` + SUBTABS[of].map(([id, text]) =>
-    `<button type="button" role="tab" class="m-tab ds-m-nieuw${inGameOnly(of, id) ? ' pm-ingame' : ''}" data-of="${of}" data-subtab="${id}" aria-selected="false">${esc(text)}<small data-count="${id}"></small></button>`).join('') + '<span class="ds-m-tabs__lijn" aria-hidden="true"></span></nav>' +
-    (of === 'controls' ? '<span class="m-grow"></span><button type="button" class="m-bt" data-goto-sub="settings:besturing">Terug naar Instellingen</button>' : '') + '</div>';
+    `<button type="button" role="tab" class="m-tab ds-m-nieuw${inGameOnly(of, id) ? ' pm-ingame' : ''}" data-of="${of}" data-subtab="${id}" aria-selected="false">${esc(text)}<small data-count="${id}"></small></button>`).join('') + '<span class="ds-m-tabs__lijn" aria-hidden="true"></span></nav></div>';
 }
 
 // #1257: a label or note may carry {TOKEN}s ({N}, {SHIFT}+{N}); they are keycaps here, never raw braces.
@@ -782,8 +788,6 @@ function settingsHtml() {
         <span class="pm-seg" role="group" aria-labelledby="pm-l-presetknoppen">${PRESET_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-preset-btn="${n}" aria-pressed="false" title="${esc(PRESET_HINTS[n] || '')}">${presetLabel(n)}</button>`).join('')}</span>
         <span class="pm-seg-hint mut" data-preset-hint></span></div>
       ${toggle('bloom', 'Gloed', 'Zachte gloed rond lichte plekken op Hoog en Ultra; kost veel videokaarttijd, daarom standaard uit')}
-      ${toggle('verreSkyline', 'Verre skyline (proef)', 'Eenvoudige blokken voor gebouwen en bos in de verte, tussen 2 en 10 kilometer. Alleen bij de grotere kijkafstanden. Nog niet in beeld beoordeeld, daarom standaard uit.')}
-      ${toggle('gebakkenLicht', 'Gebakken licht (proef)', 'Zachte schaduw tussen gebouwen in de grond, vooraf berekend bij het bouwen van de wereld. Nog niet in beeld beoordeeld, daarom standaard uit.')}
       ${toggle('zuinig', 'Zuinige modus', '30 beelden per seconde, spaart batterij en warmte')}
       ${DESKTOP ? `<label class="m-li pm-row">${rowName('Volledig scherm', '{F11} of {ALT}+{ENTER}')}<input type="checkbox" class="m-sw" data-desktop="fullscreen"></label>` : canWebFullscreen() ? `<label class="m-li pm-row">${rowName('Volledig scherm', 'Vult het hele scherm van je telefoon, tablet of browser')}<input type="checkbox" class="m-sw" data-web-fullscreen></label>` : ''}
       ${slider('brightness', 'Helderheid', 0.6, 1.6, 0.05)}
@@ -803,7 +807,7 @@ function settingsHtml() {
         <div class="m-acts"><button type="button" class="m-bt" data-action="gpu-help">Uitleg</button></div>
       </div>
       <!-- 13-12: één keuze (Beeldkwaliteit) zet alles; wie zelf wil stellen vindt de losse knoppen hier bij elkaar. -->
-      ${disclosure('video', 'Geavanceerd', 'Resolutie, schaduwen, zichtafstand en drukte los instellen', `
+      ${disclosure('video', 'Geavanceerd', 'Resolutie, schaduwen, zichtafstand, drukte en proefstanden los instellen', `
         ${picker('resolution', 'Resolutie', [['1', '100%'], ['0.85', '85%'], ['0.75', '75%'], ['0.6', '60%']])}
         ${toggle('autoResolution', 'Adaptieve kwaliteit', 'Bij haperen gaan eerst de resolutie (tot 70%), dan het detail, de schaduwafstand en de drukte stap voor stap omlaag en daarna langzaam weer omhoog; de kijkafstand blijft')}
         ${toggle('shadows', 'Schaduwen', 'Schaduwen geven de wereld diepte; uit is soepeler op een lichte computer')}
@@ -812,7 +816,10 @@ function settingsHtml() {
         ${picker('interieurDetail', 'Interieurdetail', [['laag', 'Laag'], ['middel', 'Middel'], ['hoog', 'Hoog']], 'Hoeveel kleine dingen er binnen staan: borden, kussens, pannen, planten in de vensterbank. Laag is lichter voor een zwakke computer; geldt bij het volgende pand dat je binnengaat')}
         ${picker('quality', 'Licht en gloed', qualities, 'Licht en kleur')}
         <div class="m-li pm-row pm-rowfull"><span class="nm" id="pm-l-profielknoppen">Apparaatprofiel<span class="mut">Een stand voor één soort apparaat: zet alles hierboven in één keer</span></span>
-          <span class="pm-seg" role="group" aria-labelledby="pm-l-profielknoppen">${PROFILE_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-profile-btn="${n}" aria-pressed="false" title="${esc(BUDGETS[n].machine)}">${esc(deviceProfileLabel(n))}</button>`).join('')}</span></div>`)}`, `
+          <span class="pm-seg" role="group" aria-labelledby="pm-l-profielknoppen">${PROFILE_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-profile-btn="${n}" aria-pressed="false" title="${esc(BUDGETS[n].machine)}">${esc(deviceProfileLabel(n))}</button>`).join('')}</span></div>
+        <div class="m-gh"><span>Proefstanden</span></div>
+        ${toggle('verreSkyline', 'Verre skyline (proef)', 'Eenvoudige blokken voor gebouwen en bos in de verte, tussen 2 en 10 kilometer. Alleen bij de grotere kijkafstanden. Nog niet in beeld beoordeeld, daarom standaard uit.')}
+        ${toggle('gebakkenLicht', 'Gebakken licht (proef)', 'Zachte schaduw tussen gebouwen in de grond, vooraf berekend bij het bouwen van de wereld. Nog niet in beeld beoordeeld, daarom standaard uit.')}`)}`, `
       <aside class="m-pane" data-preset-pane><div class="pm-pane-top"><span class="m-eb">Beeldkwaliteit</span><h2 class="m-h2" data-preset-name></h2></div>
         <p data-preset-desc></p>
         <p class="mut" data-preset-for></p>
@@ -840,113 +847,91 @@ function settingsHtml() {
         <div class="pm-subprev" data-sub-preview><img class="pm-subprev-img" src="img/laad/vismarkt.jpg" alt="" decoding="async"><span class="pm-subtxt"><b>Tammo:</b> Rustig an, rustig an.</span></div>
         <p class="mut">Muziek is de radio (G-Music, 's nachts Nachtstreek) en de titelsong, stemmen zijn Tammo, Tessa, de politie, de mensen op straat en de praatjes op de radio. Kleurenblind, interfacegrootte en minder beweging vind je onder Toegankelijkheid.</p></aside>`)}
     ${tab('spel', `
+      <div class="m-gh"><span>Moeilijkheid</span></div>
+      ${difficultyTabHtml()}
       <div class="m-gh"><span>Verkeer en geweld</span></div>
       ${picker('ruzie', 'Verkeersruzie', [['uit', 'Uit'], ['weinig', 'Weinig'], ['normaal', 'Normaal'], ['veel', 'Veel']], 'Hoe vaak een boze bestuurder uitstapt na een botsing of getoeter. Zonder bloed; sommigen hebben iets in de hand')}
       ${picker('drunkFx', 'Dronken effecten', [['aan', 'Aan'], ['mild', 'Mild'], ['uit', 'Uit']], 'Het wiebelende beeld en de dubbele tong als je gedronken hebt')}
       ${toggle('gore', 'Geweld en bloed tonen', 'Aan: aangereden mensen laten bloed en rondvliegende ledematen zien, naar snelheid (nooit bij kinderen). Uit: aangereden mensen vallen cartoonachtig om (met sterretjes en stof), zonder bloed of rondvliegende ledematen. Het spel is 18+')}
-      <div class="m-gh"><span>Rijden</span></div>
-      ${picker('shiftMode', 'Schakelen', [['auto', 'Automaat'], ['manual', 'Handmatig'], ['clutch', 'Handmatig + koppeling']], 'Automaat is de standaard; handmatig schakel je met . en , (of de bumpers), met koppeling houd je ook {J} ingedrukt')}
-      ${toggle('speedFeel', 'Snelheidsgevoel', 'Beeld wordt wijder bij hoge snelheid en een zware klap vertraagt even; uit is rustiger')}
-      ${toggle('driftAssist', 'Driften met hulp', 'Helpt tegensturen en houdt een slip beheersbaar; uit is realistischer')}
-      ${toggle('bikeAssist', 'Motor met hulp', 'Houdt een motor of brommer rechtop in bochten; uit is realistischer')}
-      ${toggle('truckRealistic', 'Vrachtwagen realistischer', 'Aan: in de vrachtwagenbaan rij je twee keer zo lang door voor een pauze verplicht is en de rijdag is twee keer zo lang, dichter bij de echte rij- en rusttijden. Uit: de snelle spelversie. Alleen voor jezelf')}
+      <div class="m-gh"><span>Openbare gegevens en privacy</span></div>
       ${toggle('liveBussen', 'Live bussen', 'Bussen rijden waar ze in het echt rijden. Het spel haalt alleen publieke buslocaties op; er gaat geen account, naam of speelgegeven mee; de bron ziet alleen dat er een verzoek komt, zoals bij elke website. Uit, of als de bron niet bereikbaar is: de bussen rijden het rooster van het spel, op de kaart gemarkeerd als Rooster')}
       ${toggle('liveTreinen', 'Live treinen', 'De vertrekborden tonen de vertragingen van de echte treinen. Het spel haalt eens per minuut alleen openbare gegevens op (ongeveer 1 MB); er gaat geen account, naam of speelgegeven mee; de bron ziet alleen dat er een verzoek komt, zoals bij elke website. Uit, of als de bron niet bereikbaar is: het bord toont het rooster zonder vertraging, met het woord Rooster')}
-      ${toggle('levendeVignetten', 'Wereld leeft', 'Kleine tafereeltjes op de echte plekken: een picknick in het Noorderplantsoen, een terras, een marktkraam, een band met publiek en supporters op een wedstrijddag. Uit: een rustiger straatbeeld.')}
-      ${toggle('parkeerbeleid', 'Parkeerbeleid', 'Betaald parkeren zoals in Groningen: een tarief per zone, een maximale parkeertijd en een naheffing of boete als je er niet betaalt, op een plek voor pashouders of te lang op een laadplek staat. Uit: je parkeert overal gratis en zonder bon')}
-      ${picker('vliegstand', 'Vliegen', [['volg', 'Volgt de moeilijkheid'], ['ontspannen', 'Ontspannen'], ['pittig', 'Pittig']], 'Het vliegtuig met hulp (Ontspannen: gedempt sturen, kleppen en gestel vanzelf) of zonder (Pittig: kleppen, gestel en overtrek zelf). Los van de moeilijkheid van de rest van het spel. Alleen voor jezelf; in de vliegschool volgen de eerste vijf lessen een gekozen Ontspannen')}
-      ${toggle('luchtverkeersleiding', 'Luchtverkeersleiding', 'In een vliegtuig of heli praat de toren mee: toestemming voor opstijgen en landen, verkeer en weer in de buurt en waarschuwingen. Uit: geen meldingen en geen ondertitels van de toren. Alleen voor jezelf, niemand anders hoort jouw toren')}
-      <div class="m-gh"><span>Thuis</span></div>
-      ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
-      ${toggle('lijstActiviteit', 'Activiteit tonen in de openbare lijst', 'Als je een sessie openbaar maakt, staat er één woord bij over wat jullie doen, zoals Verhaal of Samen op pad. Geen namen of plekken. Uit: alleen naam en aantal spelers (plus de versie)')}
-      ${toggle('winkelsAltijdOpen', 'Winkels altijd open', 'Winkels, horeca en kantoren gaan dag en nacht open. Uit: ze volgen hun openingstijden. Een zaak waar een opdracht of bijbaan je heen stuurt, staat altijd open')}
-      ${toggle('alleDeurenOpen', 'Alle deuren open', 'Ook de woningen en appartementen van anderen gaan open, zonder aanbellen. Voor wie liever niet zoekt naar een open deur')}
-      <div class="m-gh"><span>Haperingen</span></div>
-      ${toggle('haperlog', 'Haperingen vastleggen', 'Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Er wordt niets verstuurd. Onder Over > Problemen bewaar je de laatste metingen met Hapering melden')}
-      <div class="m-gh"><span>Privacy</span></div>
       ${toggle('webTelling', 'Anoniem tellen', 'Telt alleen dat de webpagina is geopend of de app is gestart (één keer per start) en via welk kanaal: web, Windows, macOS, Linux of Android. Geen cookies, geen naam, geen versie, geen speelgegeven; je IP-adres wordt niet opgeslagen.')}
-      ${toggle('updateControle', 'Nieuwe versie melden', 'Kijkt bij het starten op GitHub of er een nieuwere versie is en meldt dat. Er gaat niets van jou mee: geen naam, versie of speelgegeven; GitHub ziet alleen dat er een verzoek komt, zoals bij elke website. Alleen in de app, niet in de webversie.')}`,
-      `${pane('Spelregels', 'Zo speelt het', '<p>Hoe het verkeer en het geweld zich gedragen en hoe het rijden aanvoelt. Alles wordt meteen bewaard. Hoe moeilijk het is, staat op het tabblad Moeilijkheid ernaast.</p><p class="mut">Beeld, geluid, besturing en toegankelijkheid staan op de andere tabbladen. Camera-afstand, beeldhoek en eerste persoon staan onder Instellingen &gt; Camera; toetshints en uitleg onder Instellingen &gt; Hints &amp; uitleg.</p>')}`)}
-    ${tab('moeilijkheid', difficultyTabHtml(), pane('Moeilijkheid', 'Hoe pittig', difficultyPaneHtml()))}
+      ${toggle('updateControle', 'Nieuwe versie melden', 'Kijkt bij het starten op GitHub of er een nieuwere versie is en meldt dat. Er gaat niets van jou mee: geen naam, versie of speelgegeven; GitHub ziet alleen dat er een verzoek komt, zoals bij elke website. Alleen in de app, niet in de webversie.')}
+      ${disclosure('spel-rijden', 'Rijden en vliegen', 'Schakelen, hulpsystemen, vrachtwagen en vliegen', `
+        ${picker('shiftMode', 'Schakelen', [['auto', 'Automaat'], ['manual', 'Handmatig'], ['clutch', 'Handmatig + koppeling']], 'Automaat is de standaard; handmatig schakel je met . en , (of de bumpers), met koppeling houd je ook {J} ingedrukt')}
+        ${toggle('speedFeel', 'Snelheidsgevoel', 'Beeld wordt wijder bij hoge snelheid en een zware klap vertraagt even; uit is rustiger')}
+        ${toggle('driftAssist', 'Driften met hulp', 'Helpt tegensturen en houdt een slip beheersbaar; uit is realistischer')}
+        ${toggle('bikeAssist', 'Motor met hulp', 'Houdt een motor of brommer rechtop in bochten; uit is realistischer')}
+        ${toggle('truckRealistic', 'Vrachtwagen realistischer', 'Aan: in de vrachtwagenbaan rij je twee keer zo lang door voor een pauze verplicht is en de rijdag is twee keer zo lang, dichter bij de echte rij- en rusttijden. Uit: de snelle spelversie. Alleen voor jezelf')}
+        ${picker('vliegstand', 'Vliegen', [['volg', 'Volgt de moeilijkheid'], ['ontspannen', 'Ontspannen'], ['pittig', 'Pittig']], 'Het vliegtuig met hulp (Ontspannen: gedempt sturen, kleppen en gestel vanzelf) of zonder (Pittig: kleppen, gestel en overtrek zelf). Los van de moeilijkheid van de rest van het spel. Alleen voor jezelf; in de vliegschool volgen de eerste vijf lessen een gekozen Ontspannen')}
+        ${toggle('luchtverkeersleiding', 'Luchtverkeersleiding', 'In een vliegtuig of heli praat de toren mee: toestemming voor opstijgen en landen, verkeer en weer in de buurt en waarschuwingen. Uit: geen meldingen en geen ondertitels van de toren. Alleen voor jezelf, niemand anders hoort jouw toren')}`)}
+      ${disclosure('spel-wereld', 'Wereld en thuis', 'Straatbeeld, parkeren, openingstijden en deuren', `
+        ${toggle('levendeVignetten', 'Wereld leeft', 'Kleine tafereeltjes op de echte plekken: een picknick in het Noorderplantsoen, een terras, een marktkraam, een band met publiek en supporters op een wedstrijddag. Uit: een rustiger straatbeeld.')}
+        ${toggle('parkeerbeleid', 'Parkeerbeleid', 'Betaald parkeren zoals in Groningen: een tarief per zone, een maximale parkeertijd en een naheffing of boete als je er niet betaalt, op een plek voor pashouders of te lang op een laadplek staat. Uit: je parkeert overal gratis en zonder bon')}
+        ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
+        ${toggle('winkelsAltijdOpen', 'Winkels altijd open', 'Winkels, horeca en kantoren gaan dag en nacht open. Uit: ze volgen hun openingstijden. Een zaak waar een opdracht of bijbaan je heen stuurt, staat altijd open')}
+        ${toggle('alleDeurenOpen', 'Alle deuren open', 'Ook de woningen en appartementen van anderen gaan open, zonder aanbellen. Voor wie liever niet zoekt naar een open deur')}`)}`,
+      `${pane('Spelregels', 'Zo speelt het', `${difficultyPaneHtml()}<p class="mut">Beeld, geluid, camera, interface en toegankelijkheid staan op de andere tabbladen.</p>`)}`)}
     ${tab('besturing', `
-      <div class="m-gh"><span>Muis</span></div>
-      ${slider('mouseSensitivity', 'Muisgevoeligheid', 0.3, 2.5, 0.05, 'Hoe snel de camera draait als je de muis beweegt', 'keer')}
-      ${toggle('invertY', 'Omhoog en omlaag omkeren', 'Geldt voor de muis en de rechterstick')}
-      ${picker('cameraTerug', 'Camera terugdraaien (voertuig)', [['normaal', 'Normaal'], ['snel', 'Snel'], ['traag', 'Traag'], ['uit', 'Uit: de blik blijft']], 'Hoe snel de camera na het rondkijken weer achter je voertuig komt; Uit laat de blik staan tot je zelf terugdraait')}
-      ${picker('heliCurve', 'Helikopter: gevoel van de stick', [['zacht', 'Zacht: fijn in het midden'], ['lineair', 'Lineair'], ['scherp', 'Scherp: reageert eerder']], 'Hoe de linkerstick van de controller de helikopter stuurt; zacht is fijn bij kleine bewegingen en flink aan de rand')}
-      ${picker('heliDood', 'Helikopter: dode zone van de stick', [['klein', 'Klein'], ['normaal', 'Normaal'], ['groot', 'Groot']], 'Hoeveel de stick moet bewegen voor de helikopter reageert; groot als je stick doordrijft')}
-      ${picker('bukMode', 'Bukken', [['houd', 'Vasthouden'], ['tik', 'Tikken: aan en uit'], ['beide', 'Beide: tik zet vast, vasthouden bukt even']], 'Met een tik blijf je gebukt tot je nog eens tikt of springt of sprint')}
-      ${toggle('invertPadY', 'Rechterstick andersom dan de muis', 'Draait alleen de stick nog eens om, los van de muis')}
-      <div class="m-gh"><span>Toetsenbord</span></div>
-      <div class="m-li pm-row">${rowName('Toetsen aanpassen', 'Elke toets een andere functie geven; zit een toets al op iets anders, dan ruilen ze')}<button type="button" class="m-bg" data-goto-sub="controls:toetsen">Aanpassen</button></div>
-      ${keyChangedRow()}
-      <div class="m-li pm-row">${rowName('Toetsenoverzicht', 'Alle toetsen per situatie, om na te lezen')}<button type="button" class="m-bg" data-goto-sub="controls:overzicht">Bekijken</button></div>
-      ${disclosure('keys-fixed', 'Deze toetsen liggen vast', '{ESC}, {ENTER}, {ARROWS} en de functietoetsen', fixedKeysHtml())}
-      <div class="m-gh"><span>Controller</span></div>
-      ${picker('padLayout', 'Controllerindeling', [['auto', 'Automatisch'], ['xbox', 'Onderste knop bevestigt (A B X Y)'], ['switch', 'Rechterknop bevestigt (A en B, X en Y omgewisseld)'], ['ps', 'Vormknoppen'], ['deck', 'Draagbare spelcomputer']], 'Automatisch kiest wat er aangesloten is. Meldt je controller zich anders dan hij is (bijvoorbeeld via een koppelprogramma), kies dan zelf; knoppen en hints volgen je keuze')}
-      ${slider('padLookSensitivity', 'Camera met de rechterstick', 0.3, 2.5, 0.05, '', 'keer')}
-      ${slider('padDeadzone', 'Dode zone van de sticks', 0.05, 0.35, 0.01, 'Hoeveel een stick moet bewegen voor hij iets doet; hoger tegen een stick die zelf drift')}
-      ${slider('padSteerCurve', 'Stuurcurve van de stick', 0, 1, 0.05, 'Links is de uitslag evenredig, rechts stuurt een kleine uitslag fijner')}
-      ${toggle('rumble', 'Trillen', 'Bij klappen, schoten en botsingen, als je controller dat kan')}
-      ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Minder beweging', 'keer')}
-      <div class="m-li pm-row">${rowName('Knoppen indelen', 'Elke knop een andere functie geven')}<button type="button" class="m-bg" data-goto-sub="controls:knoppen">Indelen</button></div>
-      <div class="m-li pm-row">${rowName('Controller testen', 'Welk pad wordt herkend en welke knop doet wat')}<button type="button" class="m-bg" data-pad-test>Testen</button></div>
-      <div class="m-gh"><span>Aanraken</span></div>
-      ${picker('touchControls', 'Aanraakbediening', [['auto', 'Automatisch'], ['aan', 'Aan'], ['uit', 'Uit']], 'Knoppen op het scherm voor telefoon en tablet; wisselen werkt na een herstart')}
-      ${picker('touchGrootte', 'Grootte van de knoppen', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extra', 'Extra groot']], 'Grotere knoppen voor wie moeilijk raakt')}
-      ${picker('touchDoorzicht', 'Doorzichtigheid van de knoppen', [['normaal', 'Dicht'], ['helder', 'Licht doorzichtig'], ['zacht', 'Sterk doorzichtig']], 'Doorzichtige knoppen houden meer van het beeld vrij')}
-      <div class="m-gh"><span>In het spel</span></div>
-      ${slider('steerSensitivity', 'Stuurgevoeligheid', 0.5, 1.5, 0.05, 'Hoe fel een voertuig op links en rechts reageert')}
-      ${picker('polsstokToets', 'Toets voor de polsstok', [['x', 'X'], ['u', 'U'], ['j', 'J'], ['i', 'I'], ['uit', 'Uit']], 'Houd de toets vast om de polsstok te laden en laat los om over een sloot of kade te springen')}
-      ${toggle('zweven', 'Zweven na een hoge val', 'Houd Spatie vast in de lucht na een val van minstens 4 m: je zweeft zacht naar beneden, zonder valschade')}
-      ${picker('voetbalIndeling', 'Toetsen in de wedstrijd', [['standaard', 'Standaard'], ['klassiek', 'Klassiek (J K L)']], 'Standaard: {F} pass, {E} lang, {SPATIE} schot. Klassiek: J pass, L lang, K schot, U tackle, I wissel. Alleen voor jezelf, ook in Samen spelen')}
-      <div class="m-li pm-row">${rowName('Toetshints in beeld', 'Aan of uit, en voor toetsenbord of controller')}<button type="button" class="m-bg" data-goto-sub="settings:hints">Hints</button></div>
-      <div class="m-li pm-row">${rowName('Hulp en oefenronde', 'Uitleg over de besturing en een rustige oefenronde')}<button type="button" class="m-bg" data-goto-sub="controls:hulp">Openen</button></div>`,
-      `${pane('Besturing', 'Hoe je speelt', `<p>Alles staat per apparaat bij elkaar: de muis, het toetsenbord, de controller en het scherm. Een toets die je wijzigt ruilt met de toets die er al zat, dus twee dingen op één toets kan niet.</p>
-<p>De hints in beeld wisselen vanzelf tussen toetsen en knoppen, naar wat je het laatst gebruikte.</p>
-${keyReuseHtml()}
-<p class="mut">Camera-afstand, beeldhoek en eerste persoon staan onder Instellingen &gt; Camera.</p>`)}`)}
-    ${tab('camera', `
       ${camNowHtml()}
-      <div class="m-gh"><span>Kijken</span></div>
+      <div class="m-gh"><span>Camera</span></div>
       ${toggle('firstPersoon', 'Eerste persoon', 'Camera op de ogen van je figuur, met een vrije blik. Geldt overal en blijft na in- en uitstappen staan. {C} (in de browser {G}) doet hetzelfde')}
       ${slider('fov', 'Beeldhoek', 50, 90, 1, 'Hoger laat meer zien, maar maakt alles kleiner')}
       ${slider('cameraDistance', 'Camera-afstand', 0.8, 1.6, 0.05, 'Hoe ver de camera achter je staat; in eerste persoon maakt dit niet uit', 'keer')}
-      <div class="m-gh"><span>Richten</span></div>
       ${toggle('autoAim', 'Automatisch richten', '{RMB} zoekt zelf het beste doelwit')}
-      <div class="m-gh"><span>Voetbal</span></div>
-      ${picker('footballCameraCuts', 'Camerawisselingen', [['uit', 'Uit'], ['dodebal', 'Bij dode bal'], ['uitzending', 'Tv-uitzending']], 'In de voetbalwedstrijd: de camera wisselt nooit, alleen bij een dode bal (aftrap, doelpunt, strafschop, hoekschop) of als een tv-uitzending. De camera zelf kies je met {3}')}
-      <div class="m-gh"><span>Sfeer</span></div>
-      ${toggle('cinematicMoments', 'Filmische momenten', 'Bij bezienswaardigheden, crashes en vijf sterren; intro’s, missies en de filmcamera ({V}) staan altijd aan')}
-      ${toggle('terugkeerScene', 'Terugkeerscène', 'Een terugblik (Waar waren we?) en een korte scène in de flat als je een opgeslagen spel laadt')}`, `${pane('Camera & richten', 'Zicht', '<p>Te voet en in elk voertuig. Eerste persoon zet de camera op de ogen van je figuur; je lichaam en zijn schaduw zie je dan niet.</p>')}`)}
+      <div class="m-gh"><span>Muis en controller</span></div>
+      ${slider('mouseSensitivity', 'Muisgevoeligheid', 0.3, 2.5, 0.05, 'Hoe snel de camera draait als je de muis beweegt', 'keer')}
+      ${toggle('invertY', 'Omhoog en omlaag omkeren', 'Geldt voor de muis en de rechterstick')}
+      ${picker('padLayout', 'Controllerindeling', [['auto', 'Automatisch'], ['xbox', 'Onderste knop bevestigt (A B X Y)'], ['switch', 'Rechterknop bevestigt (A en B, X en Y omgewisseld)'], ['ps', 'Vormknoppen'], ['deck', 'Draagbare spelcomputer']], 'Automatisch kiest wat er aangesloten is. Meldt je controller zich anders dan hij is (bijvoorbeeld via een koppelprogramma), kies dan zelf; knoppen en hints volgen je keuze')}
+      ${slider('padLookSensitivity', 'Camera met de rechterstick', 0.3, 2.5, 0.05, '', 'keer')}
+      ${toggle('rumble', 'Trillen', 'Bij klappen, schoten en botsingen, als je controller dat kan')}
+      <div class="m-li pm-row">${rowName('Controller testen', 'Welk pad wordt herkend en welke knop doet wat')}<button type="button" class="m-bg" data-pad-test>Testen</button></div>
+      ${disclosure('besturing-fijn', 'Meer besturing en camera', 'Sticks, sturen, aanraken, voetbal en filmcamera', `
+        ${slider('steerSensitivity', 'Stuurgevoeligheid', 0.5, 1.5, 0.05, 'Hoe fel een voertuig op links en rechts reageert')}
+        ${picker('cameraTerug', 'Camera terugdraaien (voertuig)', [['normaal', 'Normaal'], ['snel', 'Snel'], ['traag', 'Traag'], ['uit', 'Uit: de blik blijft']], 'Hoe snel de camera na het rondkijken weer achter je voertuig komt; Uit laat de blik staan tot je zelf terugdraait')}
+        ${toggle('invertPadY', 'Rechterstick andersom dan de muis', 'Draait alleen de stick nog eens om, los van de muis')}
+        ${slider('padDeadzone', 'Dode zone van de sticks', 0.05, 0.35, 0.01, 'Hoeveel een stick moet bewegen voor hij iets doet; hoger tegen een stick die zelf drift')}
+        ${slider('padSteerCurve', 'Stuurcurve van de stick', 0, 1, 0.05, 'Links is de uitslag evenredig, rechts stuurt een kleine uitslag fijner')}
+        ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Minder beweging', 'keer')}
+        ${picker('heliCurve', 'Helikopter: gevoel van de stick', [['zacht', 'Zacht: fijn in het midden'], ['lineair', 'Lineair'], ['scherp', 'Scherp: reageert eerder']], 'Hoe de linkerstick van de controller de helikopter stuurt; zacht is fijn bij kleine bewegingen en flink aan de rand')}
+        ${picker('heliDood', 'Helikopter: dode zone van de stick', [['klein', 'Klein'], ['normaal', 'Normaal'], ['groot', 'Groot']], 'Hoeveel de stick moet bewegen voor de helikopter reageert; groot als je stick doordrijft')}
+        ${picker('bukMode', 'Bukken', [['houd', 'Vasthouden'], ['tik', 'Tikken: aan en uit'], ['beide', 'Beide: tik zet vast, vasthouden bukt even']], 'Met een tik blijf je gebukt tot je nog eens tikt of springt of sprint')}
+        ${picker('polsstokToets', 'Toets voor de polsstok', [['x', 'X'], ['u', 'U'], ['j', 'J'], ['i', 'I'], ['uit', 'Uit']], 'Houd de toets vast om de polsstok te laden en laat los om over een sloot of kade te springen')}
+        ${toggle('zweven', 'Zweven na een hoge val', 'Houd {SPATIE} vast in de lucht na een val van minstens 4 m: je zweeft zacht naar beneden, zonder valschade')}
+        ${picker('voetbalIndeling', 'Toetsen in de wedstrijd', [['standaard', 'Standaard'], ['klassiek', 'Klassiek (J K L)']], 'Standaard: {F} pass, {E} lang, {SPATIE} schot. Klassiek: J pass, L lang, K schot, U tackle, I wissel. Alleen voor jezelf, ook in Samen spelen')}
+        ${picker('footballCameraCuts', 'Camerawisselingen', [['uit', 'Uit'], ['dodebal', 'Bij dode bal'], ['uitzending', 'Tv-uitzending']], 'In de voetbalwedstrijd: de camera wisselt nooit, alleen bij een dode bal (aftrap, doelpunt, strafschop, hoekschop) of als een tv-uitzending. De camera zelf kies je met {3}')}
+        ${toggle('cinematicMoments', 'Filmische momenten', 'Bij bezienswaardigheden, crashes en vijf sterren; intro’s, missies en de filmcamera ({V}) staan altijd aan')}
+        ${toggle('terugkeerScene', 'Terugkeerscène', 'Een terugblik (Waar waren we?) en een korte scène in de flat als je een opgeslagen spel laadt')}
+        ${picker('touchControls', 'Aanraakbediening', [['auto', 'Automatisch'], ['aan', 'Aan'], ['uit', 'Uit']], 'Knoppen op het scherm voor telefoon en tablet; wisselen werkt na een herstart')}
+        ${picker('touchGrootte', 'Grootte van de knoppen', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extra', 'Extra groot']], 'Grotere knoppen voor wie moeilijk raakt')}
+        ${picker('touchDoorzicht', 'Doorzichtigheid van de knoppen', [['normaal', 'Dicht'], ['helder', 'Licht doorzichtig'], ['zacht', 'Sterk doorzichtig']], 'Doorzichtige knoppen houden meer van het beeld vrij')}
+        ${keyChangedRow()}`)}`,
+      `${pane('Camera & besturing', 'Zicht en gevoel', `<p>Te voet en in elk voertuig: beeldhoek, eerste persoon, muis en controller op één plek.</p><p class="mut">Toetsen en controllerknoppen aanpassen en nalezen doe je onder Systeem › Besturing in de zijbalk (zit een toets al op iets anders, dan ruilen ze).</p>${fixedKeysHtml()}${keyReuseHtml()}`)}`)}
     ${tab('display', `
-      ${picker('hudMode', 'HUD', [['slim', 'Bij behoefte'], ['alles', 'Altijd'], ['minimaal', 'Minimaal']], 'Bij behoefte: geld en sterren komen alleen bij een verandering en even als je de kaart of dit menu opent; de minimap blijft')}
-      ${toggle('nieuwsInBeeld', 'Nieuws in beeld', 'Kiekdoar-koppen als kaartje in beeld. Uit: je hoort het nieuws op de radio en leest het in Telefoon, Berichten')}
-      ${toggle('showMinimap', 'Minimap')}
-      ${slider('minimapZoom', 'Inzoomen op het kaartje', 0.6, 1.6, 0.05)}
-      ${toggle('minimapRoute', 'Routelijn op de minimap', 'De weg naar je doel als lijn op het kaartje')}
-      ${toggle('routeArrows', 'Routepijlen bij afslagen', 'Kleine pijlen in de wereld bij de volgende afslag van je route')}
-      ${picker('minimapNorth', 'Minimap met noord boven', [['nooit', 'Nooit'], ['lucht', 'In de lucht'], ['altijd', 'Altijd']], 'Op de grond draait de kaart mee. Bij "In de lucht" staat noord boven in een vliegtuig of helikopter')}
-      ${toggle('heleKaart', 'Hele kaart tonen', 'Ook wat je nog niet ontdekte: namen en plekken, ook de grenzen. Uit: de kaart vult zich waar je komt')}
-      <div class="m-gh"><span>Over het spel</span></div>
-      <div class="m-li pm-row">${rowName('Over GDE', 'Versie, wat er nieuw is, credits en licenties')}<button type="button" class="m-bg" data-goto="over">Openen</button></div>`, `${pane('Interface', 'Wat je ziet', '<p>Bij behoefte toont alleen wat nu telt; Altijd houdt alles in beeld; Minimaal laat alleen sterren, doel, ondertitels, de kaart en de snelheidsmeter over.</p><p class="mut">Over GDE met de versie, de wijzigingen en de credits staat onderaan dit tabblad.</p>')}`)}
-    ${tab('hints', `
       ${hintsNowHtml()}
-      <div class="m-gh"><span>In beeld</span></div>
+      <div class="m-gh"><span>Scherm en kaart</span></div>
+      ${picker('hudMode', 'HUD', [['slim', 'Bij behoefte'], ['alles', 'Altijd'], ['minimaal', 'Minimaal']], 'Bij behoefte: geld en sterren komen alleen bij een verandering en even als je de kaart of dit menu opent; de minimap blijft')}
+      ${toggle('showMinimap', 'Minimap')}
+      ${toggle('heleKaart', 'Hele kaart tonen', 'Ook wat je nog niet ontdekte: namen en plekken, ook de grenzen. Uit: de kaart vult zich waar je komt')}
+      <div class="m-gh"><span>Hints en meldingen</span></div>
       ${toggle('showHints', 'Toetshints', 'De toetsen onderin beeld bij wat je nu kunt doen')}
       ${picker('hintSource', 'Hints tonen voor', [['auto', 'Automatisch'], ['keys', 'Toetsenbord'], ['pad', 'Controller']], 'Automatisch volgt wat je het laatst gebruikte')}
-      <div class="m-gh"><span>Uitleg</span></div>
       ${toggle('onboardingTips', 'Uitleg voor nieuwe spelers', 'Korte tips, elk één keer: je eerste bijbaan, geld en winkels, de kaart en Activiteiten')}
-      ${toggle('uitlegIconen', 'Uitleg met iconen en animatie', 'Korte stappen met een toets of icoon en een kleine animatie in plaats van een lap tekst; uit is de oude tekstuitleg')}
-      ${picker('qteStand', 'Quicktime-events', [['makkelijk', 'Makkelijk'], ['normaal', 'Normaal'], ['overslaan', 'Overslaan']], 'Makkelijk: langere tijd, minder drukken en een poging extra. Overslaan: het verhaal gaat meteen door. Per speler')}
-      ${picker('readingTime', 'Leestijd van uitleg', [['normaal', 'Normaal'], ['ruim', 'Ruim'], ['geen', 'Geen timer']], 'Hoe lang tip- en uitlegkaarten blijven staan; bij "geen timer" wacht een uitlegkaart op een klik of {ENTER}, en een regel in een scène zonder stem op {ENTER} of een tik (niet bij Samen spelen)')}
       ${picker('notifyLevel', 'Meldingen', [['veel', 'Veel'], ['normaal', 'Normaal'], ['weinig', 'Weinig'], ['belangrijk', 'Alleen belangrijk']], 'Hoeveel meldingen er tijdens het spelen in beeld komen; ze komen gespreid. Gevaar en politie komen altijd. Wat je mist staat in het logboek')}
-      <div class="m-gh"><span>Terugkijken</span></div>
-      <div class="m-li pm-row">${rowName('Tekstlog', 'De laatste uitleg en tips opnieuw lezen')}<button type="button" class="m-bg" data-card-log>Openen</button></div>
-      <details class="pm-errfold" data-missed-fold><summary>Gemiste meldingen <span class="mut" data-missed-count></span></summary><ol class="pm-errlog" data-missed-notices></ol></details>
-      <details class="pm-errfold" data-kaartsignalen><summary>Kaartsignalen: wat betekenen de rand en het pling?</summary>${legendHtml((n) => icoon(n, { maat: 'm' }))}</details>
-      <div class="m-li pm-row">${rowName('Uitleg opnieuw tonen', 'Alle uitlegkaarten, contexthints en geleerde toetshints beginnen weer als nieuw')}<button type="button" class="m-bg" data-hints-reset>Opnieuw</button></div>`, `${pane('Hints & uitleg', 'Hulp in beeld', '<p>Toetshints en korte tips voor nieuwe spelers. Je kunt ze altijd uitzetten.</p>')}`)}
-    ${tab('online', `<div class="pm-online" data-online-instelling></div>`, `${pane('Samen spelen', 'Je naam en je akkoord', '<p>Alleen bij Samen spelen gaat er iets naar buiten. Hier pas je je naam aan (andere spelers zien hem) of trek je je akkoord in; bij Samen spelen vraagt het spel er dan opnieuw om.</p>')}`)}
+      ${disclosure('display-meer', 'Meer kaart, uitleg en logboek', 'Minimap-opties, nieuws, quicktime-events, leestijd en gemiste meldingen', `
+        ${toggle('nieuwsInBeeld', 'Nieuws in beeld', 'Kiekdoar-koppen als kaartje in beeld. Uit: je hoort het nieuws op de radio en leest het in Telefoon, Berichten')}
+        ${slider('minimapZoom', 'Inzoomen op het kaartje', 0.6, 1.6, 0.05)}
+        ${toggle('minimapRoute', 'Routelijn op de minimap', 'De weg naar je doel als lijn op het kaartje')}
+        ${toggle('routeArrows', 'Routepijlen bij afslagen', 'Kleine pijlen in de wereld bij de volgende afslag van je route')}
+        ${picker('minimapNorth', 'Minimap met noord boven', [['nooit', 'Nooit'], ['lucht', 'In de lucht'], ['altijd', 'Altijd']], 'Op de grond draait de kaart mee. Bij "In de lucht" staat noord boven in een vliegtuig of helikopter')}
+        ${toggle('uitlegIconen', 'Uitleg met iconen en animatie', 'Korte stappen met een toets of icoon en een kleine animatie in plaats van een lap tekst; uit is de oude tekstuitleg')}
+        ${picker('qteStand', 'Quicktime-events', [['makkelijk', 'Makkelijk'], ['normaal', 'Normaal'], ['overslaan', 'Overslaan']], 'Makkelijk: langere tijd, minder drukken en een poging extra. Overslaan: het verhaal gaat meteen door. Per speler')}
+        ${picker('readingTime', 'Leestijd van uitleg', [['normaal', 'Normaal'], ['ruim', 'Ruim'], ['geen', 'Geen timer']], 'Hoe lang tip- en uitlegkaarten blijven staan; bij "geen timer" wacht een uitlegkaart op een klik of {ENTER}, en een regel in een scène zonder stem op {ENTER} of een tik (niet bij Samen spelen)')}
+        <div class="m-li pm-row">${rowName('Tekstlog', 'De laatste uitleg en tips opnieuw lezen')}<button type="button" class="m-bg" data-card-log>Openen</button></div>
+        <details class="pm-errfold" data-missed-fold><summary>Gemiste meldingen <span class="mut" data-missed-count></span></summary><ol class="pm-errlog" data-missed-notices></ol></details>
+        <details class="pm-errfold" data-kaartsignalen><summary>Kaartsignalen: wat betekenen de rand en het pling?</summary>${legendHtml((n) => icoon(n, { maat: 'm' }))}</details>
+        <div class="m-li pm-row">${rowName('Uitleg opnieuw tonen', 'Alle uitlegkaarten, contexthints en geleerde toetshints beginnen weer als nieuw')}<button type="button" class="m-bg" data-hints-reset>Opnieuw</button></div>`)}`, `${pane('Interface & hints', 'Wat je ziet', '<p>Bij behoefte toont alleen wat nu telt; Altijd houdt alles in beeld; Minimaal laat alleen sterren, doel, ondertitels, de kaart en de snelheidsmeter over.</p><p class="mut">Toetshints en korte tips voor nieuwe spelers zet je hier aan of uit.</p>')}`)}
     ${tab('a11y', `
       ${picker('colorBlind', 'Kleurenblind', [['uit', 'Uit'], ['deuteranopie', COLOR_BLIND_LABELS.deuteranopie], ['protanopie', COLOR_BLIND_LABELS.protanopie], ['tritanopie', COLOR_BLIND_LABELS.tritanopie]], 'Andere kleuren voor markers, routes, kaart en HUD; rechts zie je meteen hoe ze eruitzien')}
       ${toggle('markerVormen', 'Vormen bij kleur', 'Gezocht-sterren met een cijfer en een zwaardere rand, ook zonder kleurenstand; doelen hebben altijd hun eigen vorm')}
@@ -964,7 +949,7 @@ ${keyReuseHtml()}
       ${toggle('screenNarration', 'Schermnarratie', 'Leest statuswijzigingen voor via de schermlezer: doel, gezondheid, politie en plaatsnaam')}
       <div class="m-gh"><span>Hulp</span></div>
       ${picker('tikStand', 'Tikken in plaats van ingedrukt houden', [['uit', 'Uit'], ['rennen', 'Rennen'], ['richten', 'Richten'], ['beide', 'Rennen en richten'], ['bewegen', 'Lopen'], ['alles', 'Alles']], 'Eén tik zet het aan, een tweede tik uit; alleen te voet. Lopen houdt een looprichting vast (een tik op de tegenovergestelde toets stopt), Alles ook rennen, richten en sluipen. Rennen komt ook los als je stilstaat')}
-      ${picker('helpTime', 'Meer tijd', [['uit', 'Uit'], ['ruimer', '+25%'], ['ruim', '+50%'], ['heel ruim', 'Dubbel']], 'Langere tijdslimieten en vensters in missies en timingspelletjes; Quicktime-events stel je in onder Hints & uitleg')}
+      ${picker('helpTime', 'Meer tijd', [['uit', 'Uit'], ['ruimer', '+25%'], ['ruim', '+50%'], ['heel ruim', 'Dubbel']], 'Langere tijdslimieten en vensters in missies en timingspelletjes; Quicktime-events stel je in onder Interface & hints')}
       ${picker('helpDamage', 'Minder schade', [['normaal', 'Normaal'], ['minder', 'Minder'], ['veel minder', 'Veel minder']], 'Je eigen voertuig houdt meer over na een klap')}
       ${picker('helpGates', 'Ruimere vliegpoorten', [['normaal', 'Normaal'], ['ruimer', 'Ruimer'], ['ruim', 'Ruim']], 'Grotere ringen en een bredere hoogteband')}
       ${toggle('helpOffer', 'Hulp aanbieden', 'Na twee keer mislukken van dezelfde stap vraagt het spel of je hulp wilt')}
@@ -975,7 +960,7 @@ ${keyReuseHtml()}
   <div class="pm-a11y-shake"><button type="button" class="m-bg" data-shake-proef>Proef het schudden</button><span class="pm-shake-box" data-shake-box aria-hidden="true">klap</span><span class="mut" data-shake-msg role="status"></span></div>
   <div class="pm-a11y-text"><span class="pm-a11y-13">13 px: een bericht op het scherm</span><span class="pm-a11y-20">20 px: een regel in het menu</span></div>
 </div>
-<p class="mut">Zo zie je de kleuren, lijnen en letters nu. Ondertitels stel je in onder Geluid &amp; ondertitels.</p>`)}`)}
+<p class="mut">Zo zie je de kleuren, lijnen en letters nu. Ondertitels stel je in onder Geluid.</p>`)}`)}
     <div class="m-acts pm-reset-voet"><button type="button" class="m-bg" data-action="reset" hidden>Standaard herstellen</button></div>`; // UX-audit 23-11: herstellen onderaan, niet op de koplijn naast de titel
 }
 // #980: Opslaan & stoppen opent met de stand van deze speelsessie: hoelang je speelt, wanneer het
@@ -1010,8 +995,8 @@ function saveFactsInner() {
   const pigeon = !!(world && world.pigeonMode);
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
-    '<span class="sp-hulp">Nu opslaan maakt een eigen savegame. Het spel bewaart ook vanzelf; de laatste drie automatische savegames staan bij Savegames.</span>' +
-    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
+    '<span class="sp-hulp">Nu opslaan maakt een eigen opslagmoment. Het spel bewaart ook vanzelf; de laatste drie automatische momenten staan bij Opgeslagen momenten.</span>' +
+    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Opgeslagen momenten</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Andere spellen</button></div></div>`;
 }
 function saveFactsHtml() {
   return '';
@@ -1035,6 +1020,11 @@ function spelHtml() {
     <div data-of="spel" data-sub="spelers" class="pm-spelers pm-samen-spelers" hidden></div>
     <div data-of="spel" data-sub="uitnodigen" class="pm-spelers pm-samen-spelers" hidden></div>
     <div data-of="spel" data-sub="sessie" class="pm-spelers pm-samen-spelers" hidden></div>
+    <div class="pm-samen-inst" data-samen-inst hidden>
+      ${disclosure('samen-inst', 'Instellingen voor Samen spelen', 'Je naam, je akkoord en wat de openbare lijst toont', `
+        <div class="pm-online" data-online-instelling></div>
+        ${toggle('lijstActiviteit', 'Activiteit tonen in de openbare lijst', 'Als je een sessie openbaar maakt, staat er één woord bij over wat jullie doen, zoals Verhaal of Samen op pad. Geen namen of plekken. Uit: alleen naam en aantal spelers (plus de versie)')}`)}
+    </div>
     <div data-of="spel" data-sub="acties" class="sp-opslaan ds-zeef" hidden>
       <div class="sp-body" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px">
         <div class="sp-kol">
@@ -1083,6 +1073,7 @@ function problemsHtml() {
   return `<div class="pm-problems">
       <div class="m-gh"><span>Problemen</span></div>
       <p class="pm-note">Gaat er iets mis, dan schrijft het spel dat hier op. Alleen op dit apparaat: er wordt niets verstuurd. Kopieer het rapport en stuur het zelf mee met je melding. Er staat niets persoonlijks in: de melding, waar in de code, de versie, je verhaalstap, een paar instellingen en het soort videokaart.</p>
+      ${toggle('haperlog', 'Haperingen vastleggen', 'Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Er wordt niets verstuurd. Met Hapering melden bewaar je de laatste metingen')}
       <p class="pm-errsum" data-errsum role="status"></p>
       <div class="m-acts pm-errlog-actions">
         <button type="button" class="m-bg" data-action="errlog-copy">Kopieer het rapport</button>
@@ -1171,7 +1162,7 @@ export function initPauseMenu(w) {
           <section data-panel="veroverd" class="pm-panel pm-col" hidden><div class="pm-inner pm-ach pm-veroverd"></div></section>
           <section data-panel="visboek" class="pm-panel pm-col" hidden><div class="pm-inner pm-ach pm-loopbaan pm-visboek"></div></section>
           <section data-panel="boerderij" class="pm-panel pm-col pm-tabbed" hidden><div class="pm-inner pm-ach pm-bezit">${subtabsHtml('boerderij', 'Land en bedrijf')}
-            <div class="m-main pm-vbody"><div data-of="boerderij" data-sub="overzicht" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="boerderij" class="pm-vsub pm-ach pm-boerderij"></div><div data-of="boerderij" data-sub="bedrijven" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="tekoop" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="woningen" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="snack" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="club" class="pm-vsub pm-bezit-sub"></div></div>
+            <div class="m-main pm-vbody"><div data-of="boerderij" data-sub="overzicht" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="boerderij" class="pm-vsub pm-ach pm-boerderij"></div><div data-of="boerderij" data-sub="bedrijven" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="tekoop" class="pm-vsub pm-bezit-sub"></div><div data-of="boerderij" data-sub="woningen" class="pm-vsub pm-bezit-sub"></div></div>
           </div></section>
           <section data-panel="voetbal" class="pm-panel pm-col" hidden><div class="pm-inner pm-ach pm-voetbal"></div></section>
           <section data-panel="fotos" class="pm-panel pm-col" hidden><div class="pm-inner pm-fotos"></div></section>
@@ -1259,7 +1250,14 @@ export function initPauseMenu(w) {
     if (e.target.closest('[data-pad-test]')) { openPadTest(); return; }
     if (e.target.closest('[data-shake-proef]')) { proefSchudden(); return; }
     const gsub = e.target.closest('[data-goto-sub]');
-    if (gsub) { const [sec, sub] = gsub.dataset.gotoSub.split(':'); pref.sub[sec] = sub; enterSection(sec); return; }
+    if (gsub) {
+      const [sec, sub] = gsub.dataset.gotoSub.split(':');
+      if (sec === 'boerderij' && sub === 'club') { enterSection('voetbal'); return; }
+      if (sec === 'settings' && sub === 'online' && !prestart) { pref.sub.spel = echteSessieNu() ? 'sessie' : 'samen'; enterSection('spel'); return; }
+      pref.sub[sec] = (SUB_ALIAS[sec] && SUB_ALIAS[sec][sub]) || sub;
+      enterSection(sec);
+      return;
+    }
     const rk = e.target.closest('[data-rebind-key]');
     if (rk) return startKeyRebind(rk);
     const rm = e.target.closest('[data-rebind-muis]');
@@ -1267,7 +1265,7 @@ export function initPauseMenu(w) {
     const rp = e.target.closest('[data-rebind-pad]');
     if (rp) return startPadRebind(rp);
     const st = e.target.closest('[data-subtab]');
-    if (st) { showSubtab(st.dataset.of, st.dataset.subtab); if (st.dataset.of === 'verhaal') { renderVerhaalPanel(); sfxLinks.uiFx('ui_page_turn'); } if (st.dataset.of === 'boerderij' && st.dataset.subtab !== 'boerderij') { const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`); renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen'), snack: q('snack'), club: q('club') }, world); } if (st.dataset.of === 'controls') renderBinds(); if (st.dataset.of === 'spel' || st.dataset.of === 'samen') afterSpelSub(); return; }
+    if (st) { showSubtab(st.dataset.of, st.dataset.subtab); if (st.dataset.of === 'verhaal') { renderVerhaalPanel(); sfxLinks.uiFx('ui_page_turn'); } if (st.dataset.of === 'boerderij' && st.dataset.subtab !== 'boerderij') { const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`); renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen') }, world); } if (st.dataset.of === 'controls') renderBinds(); if (st.dataset.of === 'spel' || st.dataset.of === 'samen') afterSpelSub(); return; }
     if (e.target.closest('[data-story-skip]')) {
       vraagMissieOverslaan();
       return;
@@ -1485,6 +1483,7 @@ function renderOverPanel(el) {
     ${problemsHtml()}
   </div></div>`;
   renderErrorLog();
+  syncControls();
   const box = el.querySelector('.pm-over-news');
   loadChangelogVersions().then((versions) => {
     if (!box || !box.isConnected) return;
@@ -1685,8 +1684,8 @@ function bouwFindRegels() {
   if (!prestart) {
     regels.push(maakRegel({ id: 'a-resume', soort: 'actie', label: 'Doorgaan', plek: 'Terug naar het spel', zoek: 'verder spelen sluiten', ic: 'resume', act: 'resume' }));
     regels.push(maakRegel({ id: 'a-save', soort: 'actie', label: 'Spel opslaan', plek: 'Bewaart je voortgang', zoek: 'bewaren', ic: 'save', act: 'save' }));
-    regels.push(maakRegel({ id: 'a-saveslijst', soort: 'actie', label: 'Savegames', plek: 'Laden: automatisch en eigen', zoek: 'laden autosave savegame naam snelle', ic: 'load', act: 'saves-lijst' }));
-    regels.push(maakRegel({ id: 'a-saves', soort: 'actie', label: 'Opgeslagen spellen', plek: 'Laden of verwijderen', zoek: 'kiezen hernoemen exporteren savegame', ic: 'load', act: 'saves' }));
+    regels.push(maakRegel({ id: 'a-saveslijst', soort: 'actie', label: 'Opgeslagen momenten', plek: 'Laden: automatisch en eigen', zoek: 'laden autosave savegame naam snelle momenten', ic: 'load', act: 'saves-lijst' }));
+    regels.push(maakRegel({ id: 'a-saves', soort: 'actie', label: 'Andere spellen', plek: 'Wisselen, laden of verwijderen', zoek: 'opgeslagen spellen kiezen hernoemen exporteren savegame', ic: 'load', act: 'saves' }));
   }
   if (!prestart && sectionVisible('boerderij')) regels.push(maakRegel({ id: 'a-farm', soort: 'actie', label: 'Naar mijn boerderij', plek: 'Je akker en gewassen', zoek: 'akker perceel gewas landbouw', ic: 'boerderij', act: 'farm' }));
   if (DESKTOP) regels.push(maakRegel({ id: 'a-exit', soort: 'actie', label: 'Afsluiten', plek: 'Slaat je voortgang op', zoek: 'stoppen sluiten spel verlaten', ic: 'exit', act: 'exit' }));
@@ -2372,7 +2371,7 @@ function runAction(a) {
     else status(`Opgeslagen om ${nu()}`);
     if (ok) syncSaveFacts();
     // 11-12: Nu opslaan is ook een eigen save (naam: de plek en het uur, te hernoemen bij Saves); een gast bewaart alleen zijn verdiensten
-    if (ok && world && world.coopRole !== 'client' && !inBoot(world)) bewaarStand(world).then((r) => { if (r.ok) status(`Opgeslagen om ${nu()} · staat bij Savegames`); });
+    if (ok && world && world.coopRole !== 'client' && !inBoot(world)) bewaarStand(world).then((r) => { if (r.ok) status(`Opgeslagen om ${nu()} · staat bij Opgeslagen momenten`); });
   }
   else if (a === 'load') {
     if (coopSessieLoopt(world)) {
@@ -3140,6 +3139,8 @@ function syncSpelTabs() {
 function afterSpelSub() {
   const sub = pref.sub.spel;
   renderSpelKop();
+  const samenInst = root && root.querySelector('[data-samen-inst]');
+  if (samenInst) samenInst.hidden = !(sub === 'samen' || sub === 'sessie');
   if (sub === 'overzicht') renderOverviewPanel();
   else {
     sheetNote('');
@@ -3147,10 +3148,10 @@ function afterSpelSub() {
     // (samenpanel.js, coopspelersui.js); elk tekent zich in zijn eigen tabblad.
     syncSpelTabs();
     if (sub === 'thuis') renderThuisPanel(root.querySelector('[data-of="spel"][data-sub="thuis"]'));
-    else if (sub === 'samen') renderSamenPanel(root.querySelector('[data-samen-start]'), world, closePauseMenu);
+    else if (sub === 'samen') { renderSamenPanel(root.querySelector('[data-samen-start]'), world, closePauseMenu); mountOnlineInstelling(root.querySelector('[data-online-instelling]'), { world }); }
     else if (sub === 'spelers') renderSpelersPanel(root.querySelector('[data-of="spel"][data-sub="spelers"]'), world, closePauseMenu, { openSamen: () => { closePauseMenu(); stopSoloHost(world); requestOpenSamen(); }, startSpel: () => startWachtkamer(world, closePauseMenu) });
     else if (sub === 'uitnodigen') renderUitnodigen(root.querySelector('[data-of="spel"][data-sub="uitnodigen"]'), world);
-    else if (sub === 'sessie') renderSessie(root.querySelector('[data-of="spel"][data-sub="sessie"]'), world);
+    else if (sub === 'sessie') { renderSessie(root.querySelector('[data-of="spel"][data-sub="sessie"]'), world); mountOnlineInstelling(root.querySelector('[data-online-instelling]'), { world }); }
   }
   syncFooter();
 }
@@ -3274,7 +3275,7 @@ function showTab(name, how) {
   // #979: Camera & richten en Hints & uitleg zaten onder Spel. Een opgeslagen keuze opent ze nu
   // onder Instellingen, waar ze staan; Spel zelf begint weer bij Overzicht.
   if (name === 'spel' && (pref.sub.spel === 'camera' || pref.sub.spel === 'hints')) {
-    pref.sub.settings = pref.sub.spel;
+    pref.sub.settings = pref.sub.spel === 'camera' ? 'besturing' : 'display';
     pref.sub.spel = 'overzicht';
     name = 'settings';
     savePref();
@@ -3362,14 +3363,14 @@ function showTab(name, how) {
     const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`);
     showSubtab('boerderij', pref.sub.boerderij || 'boerderij');
     renderBoerderijPanel(q('boerderij'), world, closePauseMenu);
-    renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen'), snack: q('snack'), club: q('club') }, world);
+    renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen') }, world);
   }
   if (name === 'voetbal') renderVoetbalPanel(root.querySelector('[data-panel="voetbal"] .pm-inner'), world, closePauseMenu);
   if (name === 'controls') { const q = root.querySelector('[data-controls-search]'); q.value = ''; filterControls(''); showSubtab('controls', pref.sub.controls || defaultControlsSubtab(document.documentElement.classList.contains('touch-device'))); bindMsg = ''; renderBinds(); }
   if (prev === 'controls' && name !== 'controls') cancelRebind();
   if (name === 'spel') { showSubtab('spel', pref.sub.spel || subsOf('spel')[0][0]); syncControls(); syncSaveButtons(); afterSpelSub(); }
   if (name === 'spel') syncSpelTabs();
-  if (name === 'settings') { showSubtab('settings', pref.sub.settings || 'video'); syncControls(); syncDesktopControls(); mountOnlineInstelling(root.querySelector('[data-online-instelling]'), { world }); }
+  if (name === 'settings') { showSubtab('settings', pref.sub.settings || 'video'); syncControls(); syncDesktopControls(); }
   if (name === 'over') renderOverPanel(root.querySelector('[data-panel="over"] .pm-inner'));
   // Elke opening van een onderdeel begint bovenaan: het blad zelf (dat bij een lange inhoud
   // door focus kan zijn meegescrold), de paneelinhoud en de lijst/het detail erin (#906).
