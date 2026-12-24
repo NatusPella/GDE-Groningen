@@ -130,20 +130,44 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true' && inputs.ruwe_release == ''
         run: |
           mkdir -p data/cache
-          python3 -m venv data/cache/venv
-          data/cache/venv/bin/pip install --quiet osmium
           UA='GDE-Groningen-mapbuilder/1.0'
-          curl -fL --retry 3 -A "$UA" -o data/cache/groningen-latest.osm.pbf https://download.geofabrik.de/europe/netherlands/groningen-latest.osm.pbf
-          curl -fL --retry 3 -A "$UA" -o data/cache/drenthe-latest.osm.pbf https://download.geofabrik.de/europe/netherlands/drenthe-latest.osm.pbf
-          sha256sum data/cache/*.osm.pbf | tee "$RUNNER_TEMP/pbf-sha256.txt"
-          ls -l data/cache/*.osm.pbf
-          time data/cache/venv/bin/python scripts/world/extract_province.py
-          # de rand van Drenthe tegen het gat bij de provinciegrens (docs/PROVINCIE-PLAN.md)
-          time data/cache/venv/bin/python scripts/world/extract_province.py \
-            --pbf data/cache/drenthe-latest.osm.pbf --bbox 53.100,6.440,53.170,6.620 \
-            --out data/cache/province-drenthe
-          # de ruwe extracten blijven buiten de cache: alleen de afgeleide pakketten tellen
-          rm -f data/cache/*.osm.pbf
+          CURL_OPTS=(-fL --retry 5 --retry-delay 5 --retry-connrefused --retry-all-errors --connect-timeout 30 -A "$UA")
+          if curl "${CURL_OPTS[@]}" -o data/cache/groningen-latest.osm.pbf https://download.geofabrik.de/europe/netherlands/groningen-latest.osm.pbf \
+            && curl "${CURL_OPTS[@]}" -o data/cache/drenthe-latest.osm.pbf https://download.geofabrik.de/europe/netherlands/drenthe-latest.osm.pbf; then
+            python3 -m venv data/cache/venv
+            data/cache/venv/bin/pip install --quiet osmium
+            sha256sum data/cache/*.osm.pbf | tee "$RUNNER_TEMP/pbf-sha256.txt"
+            ls -l data/cache/*.osm.pbf
+            time data/cache/venv/bin/python scripts/world/extract_province.py
+            # de rand van Drenthe tegen het gat bij de provinciegrens (docs/PROVINCIE-PLAN.md)
+            time data/cache/venv/bin/python scripts/world/extract_province.py \
+              --pbf data/cache/drenthe-latest.osm.pbf --bbox 53.100,6.440,53.170,6.620 \
+              --out data/cache/province-drenthe
+            # de ruwe extracten blijven buiten de cache: alleen de afgeleide pakketten tellen
+            rm -f data/cache/*.osm.pbf
+          else
+            rm -f data/cache/*.osm.pbf
+            echo "::warning::Geofabrik-download mislukt na herpogingen; zoek nieuwste release met gde-province-cache.tgz"
+            FALLBACK_TAG=""
+            TAGS="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 30 --json tagName -q '.[].tagName' || true)"
+            for tag in $TAGS; do
+              if [ -n "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[] | select(.name == "gde-province-cache.tgz") | .name' 2>/dev/null || true)" ]; then
+                FALLBACK_TAG="$tag"
+                break
+              fi
+            done
+            if [ -z "$FALLBACK_TAG" ]; then
+              echo "::error::Geofabrik-download mislukt en geen GitHub-release gevonden met gde-province-cache.tgz" >&2
+              exit 1
+            fi
+            echo "Terugval op release-asset gde-province-cache.tgz uit release $FALLBACK_TAG"
+            gh release download "$FALLBACK_TAG" --repo "$GITHUB_REPOSITORY" --pattern gde-province-cache.tgz --dir "$RUNNER_TEMP"
+            tar xzf "$RUNNER_TEMP/gde-province-cache.tgz" -C data/cache
+            {
+              echo "Terugval: ruwe data uit release \`$FALLBACK_TAG\` (\`gde-province-cache.tgz\`, Geofabrik onbereikbaar)"
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Samenvatting van de ruwe data
         run: |
