@@ -11,6 +11,7 @@ globalThis.localStorage = {
   removeItem: (k) => mem.delete(k),
 };
 
+const QUICK_CONSUME_KEY = '=';
 const Q = await import('../game/js/quickconsume.js');
 const E = await import('../game/js/eten.js');
 const C = await import('../game/js/controls.js');
@@ -59,22 +60,22 @@ function makeWorld({ health = 100, time = 10, honger = { h: 0, b: 0 }, eten = {}
 
 // 1. Controls, keybind migration, glyph, and action radial wheel items
 test('controls: quick-consume keybind is in KEY_ACTIONS, LATER_ACTIONS, and WHEEL_ITEMS', () => {
-  assert.ok(C.KEY_ACTIONS.some(([k, , g]) => k === Q.QUICK_CONSUME_KEY && g === 'actie'));
-  assert.ok(keyGlyph(Q.QUICK_CONSUME_KEY), 'quick-consume key has a keyboard glyph');
+  assert.ok(C.KEY_ACTIONS.some(([k, , g]) => k === QUICK_CONSUME_KEY && g === 'actie'));
+  assert.ok(keyGlyph(QUICK_CONSUME_KEY), 'quick-consume key has a keyboard glyph');
 
   // Migration: an existing save binding another action to '=' swaps cleanly without conflict.
-  const migrated = C.normalizeKeyBinds({ e: Q.QUICK_CONSUME_KEY });
-  assert.equal(migrated.e, Q.QUICK_CONSUME_KEY);
-  assert.equal(migrated[Q.QUICK_CONSUME_KEY], 'e');
+  const migrated = C.normalizeKeyBinds({ e: QUICK_CONSUME_KEY });
+  assert.equal(migrated.e, QUICK_CONSUME_KEY);
+  assert.equal(migrated[QUICK_CONSUME_KEY], 'e');
 
   // Rebinding works via bindKey.
-  const rebound = C.bindKey({}, Q.QUICK_CONSUME_KEY, 'k');
-  assert.equal(rebound.binds[Q.QUICK_CONSUME_KEY], 'k');
+  const rebound = C.bindKey({}, QUICK_CONSUME_KEY, 'k');
+  assert.equal(rebound.binds[QUICK_CONSUME_KEY], 'k');
   assert.equal(rebound.swapped, 'k');
 
   // Action radial entry exists in WV, WRIJ, and WLUCHT contexts.
   const item = C.WHEEL_ITEMS.find((it) => it.id === 'eten');
-  assert.ok(item && item.action === 'etenwiel' && item.key === Q.QUICK_CONSUME_KEY);
+  assert.ok(item && item.action === 'etenwiel' && item.key === QUICK_CONSUME_KEY);
   for (const ctx of ['foot', 'hengelen', 'vehicle', 'vehicleManual', 'bus', 'skutsje', 'trekker', 'heli', 'plane']) {
     const pages = C.wheelItemsFor(ctx);
     assert.ok(pages.some((p) => p.items.some((it) => it.id === 'eten')), `${ctx} includes consumables in wheel`);
@@ -85,31 +86,25 @@ test('controls: quick-consume keybind is in KEY_ACTIONS, LATER_ACTIONS, and WHEE
 
 // 2. Smart selection logic
 test('smart selection: prioritizes EHBO at low health and food at moderate health or when hungry', () => {
-  const low = makeWorld({ health: 40, eten: { ehbo: 1, kapsalon: 1, kroket: 2 } });
-  assert.equal(Q.pickBestConsumable(low).id, 'ehbo', 'low health picks EHBO');
+  const consumedId = (opts) => {
+    const before = { ...opts.eten };
+    const w = makeWorld({ ...opts, pressed: QUICK_CONSUME_KEY });
+    assert.equal(Q.tryQuickConsume(w), true);
+    return Object.keys(before).find((k) => (w.eten[k] || 0) < before[k]) || null;
+  };
 
-  const lowNoEhbo = makeWorld({ health: 40, eten: { krentenbol: 2, kapsalon: 1, kroket: 1 } });
-  assert.equal(Q.pickBestConsumable(lowNoEhbo).id, 'kapsalon', 'low health without EHBO picks highest-HP food');
-
-  const moderate = makeWorld({ health: 88, eten: { ehbo: 1, kapsalon: 1, kroket: 1, eierbal: 1, krentenbol: 1 } });
-  assert.equal(Q.pickBestConsumable(moderate).id, 'eierbal', 'moderate health picks smallest food covering missing HP (12)');
-
-  const moderateOnlyEhbo = makeWorld({ health: 75, eten: { ehbo: 1 } });
-  assert.equal(Q.pickBestConsumable(moderateOnlyEhbo).id, 'ehbo', 'falls back to EHBO when no food is carried');
-
-  const hungryFull = makeWorld({ health: 100, honger: { h: 12, b: 0 }, eten: { ehbo: 1, kapsalon: 1, krentenbol: 1 } });
-  assert.equal(Q.pickBestConsumable(hungryFull).id, 'krentenbol', 'full health + peckish picks lowest-HP food');
-
-  const fishOnly = makeWorld({ health: 80, eten: { 'vis:karper': 2 } });
-  assert.equal(Q.pickBestConsumable(fishOnly).id, 'vis:karper', 'caught fish is selectable');
-
-  const empty = makeWorld({ health: 50, eten: {} });
-  assert.equal(Q.pickBestConsumable(empty), null, 'empty inventory returns null');
+  assert.equal(consumedId({ health: 40, eten: { ehbo: 1, kapsalon: 1, kroket: 2 } }), 'ehbo', 'low health picks EHBO');
+  assert.equal(consumedId({ health: 40, eten: { krentenbol: 2, kapsalon: 1, kroket: 1 } }), 'kapsalon', 'low health without EHBO picks highest-HP food');
+  assert.equal(consumedId({ health: 88, eten: { ehbo: 1, kapsalon: 1, kroket: 1, eierbal: 1, krentenbol: 1 } }), 'eierbal', 'moderate health picks smallest food covering missing HP (12)');
+  assert.equal(consumedId({ health: 75, eten: { ehbo: 1 } }), 'ehbo', 'falls back to EHBO when no food is carried');
+  assert.equal(consumedId({ health: 100, honger: { h: 12, b: 0 }, eten: { ehbo: 1, kapsalon: 1, krentenbol: 1 } }), 'krentenbol', 'full health + peckish picks lowest-HP food');
+  assert.equal(consumedId({ health: 80, eten: { 'vis:karper': 2 } }), 'vis:karper', 'caught fish is selectable');
+  assert.equal(consumedId({ health: 50, eten: {} }), null, 'empty inventory consumes nothing');
 });
 
 // 3. Hotkey consumption, sound effects, animation, and toast messages
 test('hotkey: consumes EHBO at low health with shop_bag_rustle sound and HUD toast', () => {
-  const w = makeWorld({ health: 40, time: 20, eten: { ehbo: 2, kroket: 1 }, pressed: Q.QUICK_CONSUME_KEY });
+  const w = makeWorld({ health: 40, time: 20, eten: { ehbo: 2, kroket: 1 }, pressed: QUICK_CONSUME_KEY });
   assert.equal(Q.tryQuickConsume(w), true);
   assert.equal(w.health, 85);
   assert.equal(w.eten.ehbo, 1);
@@ -122,7 +117,7 @@ test('hotkey: consumes EHBO at low health with shop_bag_rustle sound and HUD toa
 });
 
 test('hotkey: consumes snack when hungry at full health with snack_wrap sound and eating animation', () => {
-  const w = makeWorld({ health: 100, time: 30, honger: { h: 12, b: 0 }, eten: { ehbo: 1, kroket: 2 }, pressed: Q.QUICK_CONSUME_KEY });
+  const w = makeWorld({ health: 100, time: 30, honger: { h: 12, b: 0 }, eten: { ehbo: 1, kroket: 2 }, pressed: QUICK_CONSUME_KEY });
   assert.equal(Q.tryQuickConsume(w), true);
   assert.equal(w.health, 100);
   assert.equal(w.eten.kroket, 1);
@@ -137,14 +132,14 @@ test('hotkey: consumes snack when hungry at full health with snack_wrap sound an
 });
 
 test('hotkey: full health with no hunger or empty inventory leaves inventory unchanged and shows eet() message', () => {
-  const full = makeWorld({ health: 100, time: 40, honger: { h: 0, b: 0 }, eten: { kroket: 2 }, pressed: Q.QUICK_CONSUME_KEY });
+  const full = makeWorld({ health: 100, time: 40, honger: { h: 0, b: 0 }, eten: { kroket: 2 }, pressed: QUICK_CONSUME_KEY });
   assert.equal(Q.tryQuickConsume(full), true);
   assert.equal(full.eten.kroket, 2);
   assert.equal(full.audioEvents.length, 0, 'no sfx when nothing is consumed');
   assert.equal(full.messages.length, 1);
   assert.match(full.messages[0].text, /je zit vol/);
 
-  const empty = makeWorld({ health: 60, time: 40, eten: {}, pressed: Q.QUICK_CONSUME_KEY });
+  const empty = makeWorld({ health: 60, time: 40, eten: {}, pressed: QUICK_CONSUME_KEY });
   assert.equal(Q.tryQuickConsume(empty), true);
   assert.deepEqual(empty.eten, {});
   assert.equal(empty.audioEvents.length, 0);
@@ -154,7 +149,7 @@ test('hotkey: full health with no hunger or empty inventory leaves inventory unc
 
 // 4. Double-consumption prevention (cooldown + eating animation)
 test('double consumption guard: respects cooldown and active eating animation', () => {
-  const w = makeWorld({ health: 50, time: 100, eten: { kroket: 3, ehbo: 2 }, pressed: Q.QUICK_CONSUME_KEY });
+  const w = makeWorld({ health: 50, time: 100, eten: { kroket: 3, ehbo: 2 }, pressed: QUICK_CONSUME_KEY });
   assert.equal(Q.tryQuickConsume(w), true);
   assert.equal(w.eten.ehbo, 1, 'first press uses EHBO (health 50 -> 95)');
 
@@ -184,23 +179,23 @@ test('double consumption guard: respects cooldown and active eating animation', 
 
 // 5. Blocking during pause, cutscenes, and incompatible minigames
 test('guards: blocks quick consumption when paused, in cutscenes, or in minigames', () => {
-  const paused = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: Q.QUICK_CONSUME_KEY });
+  const paused = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: QUICK_CONSUME_KEY });
   paused.paused = true;
   assert.equal(Q.tryQuickConsume(paused), false);
   assert.equal(paused.eten.ehbo, 1);
 
-  const minigame = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: Q.QUICK_CONSUME_KEY });
+  const minigame = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: QUICK_CONSUME_KEY });
   minigame.activityGame = 'carillon';
   assert.equal(Q.tryQuickConsume(minigame), false);
   assert.equal(minigame.eten.ehbo, 1);
 
-  const pigeon = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: Q.QUICK_CONSUME_KEY });
+  const pigeon = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: QUICK_CONSUME_KEY });
   pigeon.pigeonMode = true;
   assert.equal(Q.tryQuickConsume(pigeon), false);
 
   let cine = true;
   registerBusyProbe('cinematic', () => cine);
-  const cut = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: Q.QUICK_CONSUME_KEY });
+  const cut = makeWorld({ health: 40, eten: { ehbo: 1 }, pressed: QUICK_CONSUME_KEY });
   assert.equal(Q.tryQuickConsume(cut), false, 'blocked during cinematic');
   cine = false;
   assert.equal(Q.tryQuickConsume(cut), true, 'allowed once cinematic ends');

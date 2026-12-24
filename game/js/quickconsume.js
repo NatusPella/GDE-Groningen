@@ -8,9 +8,9 @@ import { openRadialPages, setRadialAction, radialIsOpen } from './actionradial.j
 import { sfxEvent } from './sfx/haken.js';
 import { playerBusy } from './busy.js';
 
-export const QUICK_CONSUME_KEY = '=';
-export const LOW_HEALTH_THRESHOLD = 55;
-export const CONSUME_COOLDOWN_S = 1.2;
+const QUICK_CONSUME_KEY = '=';
+const LOW_HEALTH_THRESHOLD = 55;
+const CONSUME_COOLDOWN_S = 1.2;
 
 const BLOCKED_BUSY_REASONS = ['cinematic', 'activityGame', 'sideJob', 'padel', 'heliRun'];
 const lastConsumeByWorld = new WeakMap();
@@ -31,7 +31,7 @@ function isEatingActive(world, now) {
  * Returns whether in-world consumption is currently allowed (blocks pause menu,
  * cutscenes, ragdoll/respawn states, and incompatible minigames/modes).
  */
-export function canQuickConsume(world, opts = {}) {
+function canQuickConsume(world, opts = {}) {
   if (!world) return false;
   if (world.paused || world.uiPaused || world.coopHold) return false;
   if (world.pigeonMode || world.heliRun || world.balloonRide || world.padelGame) return false;
@@ -51,7 +51,7 @@ export function canQuickConsume(world, opts = {}) {
  * - Falls back to EHBO if no food/fish is carried.
  * - Returns null when inventory is empty.
  */
-export function pickBestConsumable(world, stock = eetVoorraad(world)) {
+function pickBestConsumable(world, stock = eetVoorraad(world)) {
   if (!Array.isArray(stock) || !stock.length) return null;
   const rawHealth = Number(world && world.health);
   const health = Number.isFinite(rawHealth) ? rawHealth : 100;
@@ -83,7 +83,7 @@ export function pickBestConsumable(world, stock = eetVoorraad(world)) {
 }
 
 /** Builds the list page for openRadialPages() from eetVoorraad(world). */
-export function consumableRadialPages(world, stock = eetVoorraad(world)) {
+function consumableRadialPages(world, stock = eetVoorraad(world)) {
   const items = (Array.isArray(stock) ? stock : []).map((item) => ({
     id: item.id,
     label: item.label,
@@ -98,7 +98,7 @@ export function consumableRadialPages(world, stock = eetVoorraad(world)) {
  * Plays shop_bag_rustle for EHBO or snack_wrap for food when quantity decreases,
  * and forwards the eet() message to world.addMessage().
  */
-export function consumeItem(world, id, opts = {}) {
+function consumeItem(world, id, opts = {}) {
   if (!world) return { consumed: false, blocked: true, message: '', id: id || '' };
   const now = worldTime(world, opts.now);
   const lastAt = lastConsumeByWorld.get(world);
@@ -134,7 +134,7 @@ export function tryQuickConsume(world, opts = {}) {
 }
 
 /** Opens the dynamic consumables list in the action radial without pausing gameplay. */
-export function openConsumableRadial(world, opts = {}) {
+function openConsumableRadial(world, opts = {}) {
   if (!canQuickConsume(world, opts)) return false;
   const stock = eetVoorraad(world);
   if (!stock.length) {
