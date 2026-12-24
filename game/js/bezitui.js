@@ -31,6 +31,7 @@ import { frameView, frameHtml, zetTabs } from './bezitframe.js';
 import { portfolioHtml, leegHtml } from './bezitoverzicht.js';
 import { kaartSvg } from './bezitkaart.js';
 import { veldenHtml, teamHtml } from './bezitvelden.js';
+import { fitPinMap } from './pinmap.js';
 import { koopItems, koopHtml, SOORTEN, SORTEN, HOUD_MS } from './bezitkoop.js';
 import { bedrijvenHtml, knopStap } from './bezitbedrijven.js';
 import { kuddeBeheer } from './herdview.js';
@@ -255,7 +256,7 @@ export function renderBezitPanels(els, world) {
   if (els.overzicht) els.overzicht.innerHTML = kader + summaryHtml({ bezit, farm, money, day, news: L.newsView(world), chains: L.chainViews(), board: L.priceBoard(ui.product), products: L.marketProducts(), view });
   if (els.bedrijven) { els.bedrijven.innerHTML = bedrijvenView(world, view); }
   const aanbod = nearbyOffers(world);
-  if (els.tekoop) { els.tekoop.innerHTML = tekoopView(world, view); }
+  if (els.tekoop) { els.tekoop.innerHTML = tekoopView(world, view); fitPinMap(els.tekoop); }
   if (els.woningen) { els.woningen.innerHTML = woningenView(world); }
   if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); }
   if (els.club) { els.club._bzRerender = () => els.rerender && els.rerender(); renderVoetbalPanel(els.club, world, sluitMenu, 'club'); }
@@ -450,9 +451,7 @@ export function tekoopView(world, view) {
   const alle = L.buildingsNear(p.x, p.y, 600, 20);
   const items = koopItems({ offers: nearbyOffers(world, 30), panden: alle.filter((o) => o.kind && o.kind.type !== 'woning'), woningen: L.homesNear(p.x, p.y, 8), money, owned });
   koopLaatst = items;
-  const rows = view ? view.rows : [];
-  const vlakken = rows.map((r) => { const o = L.parcelOffer(r.id); return o && o.parcel ? { id: r.id, shape: o.shape, x: o.parcel.x, y: o.parcel.y, statusId: 'eigen', level: 'self', naam: r.name } : null; }).filter(Boolean);
-  return koopHtml({ items, sel: ui.koop.sel, soort: ui.koop.soort, sort: ui.koop.sort, money, bevestig: ui.koop.bevestig, dagNu: view ? view.w.perDag : null, vlakken }) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
+  return koopHtml({ items, sel: ui.koop.sel, soort: ui.koop.soort, sort: ui.koop.sort, money, bevestig: ui.koop.bevestig, dagNu: view ? view.w.perDag : null }) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
 }
 // Het tabblad Woningen (golf 13, #1409): het woningbord had een sectie onder Te koop en heeft nu een eigen tabblad naast Bedrijven en Te koop.
 export function woningenView(world) {
@@ -463,7 +462,7 @@ export function koopActie(world, d) {
   const k = ui.koop, a = d.kp;
   const wissel = (lijst, nu, dir) => lijst[(lijst.indexOf(nu) + (Number(dir) || 1) + lijst.length) % lijst.length];
   if (a === 'kies') { k.sel = d.key; k.bevestig = false; ui.msg = ''; }
-  else if (a === 'soort') { k.soort = wissel(SOORTEN, k.soort, d.dir); k.bevestig = false; }
+  else if (a === 'soort') { k.soort = SOORTEN.includes(d.soort) ? d.soort : wissel(SOORTEN, k.soort, d.dir); k.bevestig = false; k.sel = null; }
   else if (a === 'sort') k.sort = wissel(SORTEN, k.sort, d.dir);
   else if (a === 'koop') k.bevestig = true;
   else if (a === 'terug') k.bevestig = false;
