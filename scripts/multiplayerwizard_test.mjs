@@ -3,6 +3,7 @@
 // de echte reducers van beide. De DOM-kant (geen overlap, geen scrollbalk, tekstlengte per stap) meet scripts/ui/multiplayerflow_meet.mjs.
 //   node scripts/multiplayerwizard_test.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createLobby, reduce, view, ROLES } from '../game/js/lobby.js';
 import {
   WSTEP, createWizard, reduceWizard, wizStep, indicator, wizTerug, kanVerder, magOpenbaar, codeForField, bevatIp, kort, splitHint,
@@ -326,6 +327,49 @@ t('F3z: alleen jij in de wachtkamer: de grijze Spel starten zegt waarom (regel b
   lob(m, { t: 'spelers', lijst: [{ slot: 0, naam: 'Sem' }, { slot: 1, naam: 'Iris' }], max: 4 });
   const k2 = (render(m).match(/<button[^>]*data-act="start-spel"[^>]*>/) || [''])[0];
   assert.ok(k2 && !/disabled/.test(k2) && !/title=/.test(k2), k2);
+});
+
+// ---- bedrading in het pauzemenu, samenpanel en lobbyui
+const lees = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+
+t('het pauzemenu geeft Escape eerst aan de hub, vóór de gewone stap terug', () => {
+  const pm = lees('pausemenu.js');
+  const goBack = pm.slice(pm.indexOf('function goBack()'), pm.indexOf('function goBack()') + 1600);
+  assert.match(goBack, /samenHubTerug\(\)/, 'goBack delegeert naar de hub');
+  assert.ok(goBack.indexOf('samenHubTerug()') < goBack.indexOf('data-restart-confirm'), 'en doet dat vóór het sluiten van het menu');
+  assert.match(goBack, /pref\.sub\.spel === 'samen' && samenHubTerug\(\)/, 'maar alleen op het tabblad Samen spelen (zonder sessie), waar de hub staat');
+  assert.match(pm, /import \{[^}]*samenHubTerug[^}]*\} from '\.\/samenpanel\.js'/, 'de hub komt via samenpanel.js binnen');
+});
+
+t('Samen spelen opent de wizard van de lobby zolang er geen sessie is (#1011); de bestaande routes blijven bestaan', () => {
+  // #1011: de oude hub (#527) is vervangen door de wizard in de lobby zelf (multiplayerwizard.js).
+  const sp = lees('samenpanel.js');
+  assert.doesNotMatch(sp, /mountHub|mountSamenHub|samenhubui/, 'het paneel tekent de hub niet meer');
+  assert.match(sp, /if \(!nu && !startOpts\.rol && !startOpts\.lijst && !view\)/, 'alleen zonder sessie, zonder gekozen rol: eerst de eerste-keer-kaart (naam en akkoord)');
+  assert.match(sp, /\{ wizard: true, keuze, startGate: gate, spelNaam, lijst/, 'de lobby krijgt de wizard mee');
+});
+
+t('Escape en B gaan via de wizard een stap terug (view.wizTerug), nooit de sessie uit', () => {
+  const sp = lees('samenpanel.js');
+  assert.match(sp, /export function samenHubTerug\(\) \{\s*return !!\(view && view\.wizTerug && view\.wizTerug\(\)\);\s*\}/, 'samenHubTerug vraagt de wizard');
+  const ui = lees('lobbyui.js');
+  assert.match(ui, /wizTerug: \(\) => \{[\s\S]*?WSTEP.CONNECT\) return false;/, 'wachten en verbinden (stap 3) laten het menu sluiten zoals altijd');
+});
+
+t('een sessie van één (#554) wordt niet geadopteerd: geen kamercode en geen wachtrij', () => {
+  // Alleen spelen is een gastheer-sessie van één (#554, coopsolo.js). Zo'n hub heeft geen transport en dus
+  // geen kamer waarin iemand kan binnenkomen: het paneel moet hem negeren en het gewone "nog geen sessie"-
+  // scherm tonen. De markering zelf is getest in coopsolo_test.mjs; hier gaat het om de bedrading.
+  const sp = lees('samenpanel.js');
+  assert.match(sp, /import \{ isSoloHost \} from '\.\/coopsolo\.js';/, 'de solo-markering komt uit coopsolo.js');
+  assert.match(sp, /const samenNet = \(world\) => \{\s*const n = world && world\.coopNet;\s*return n && !isSoloHost\(world\) \? n : null;\s*\};/,
+    'een solo-hub telt voor dit paneel niet als sessie');
+  const hs = sp.slice(sp.indexOf('function huidigeSessie'), sp.indexOf('function huidigeSessie') + 500);
+  assert.match(hs, /const n = samenNet\(world\);/, 'huidigeSessie leest via samenNet: een solo-hub geeft null (dus geen rol, route of code)');
+  assert.match(sp, /const nu = samenNet\(world\);/, 'ook renderSamenPanel negeert de solo-hub en opent "nog geen sessie"');
+  assert.match(sp, /\.\.\.\(loopt \? \{ adopt: \{ code: loopt\.code, route: loopt\.route \}/,
+    'de lobby krijgt alleen bij een echte sessie een kamercode/route (adopt) mee; zonder loopt blijft die weg');
+  assert.doesNotMatch(sp, /Wacht op een medespeler/, 'dit paneel schrijft zelf geen wachtrijtekst');
 });
 
 console.log(`multiplayerwizard_test: ${n} controles ok`);

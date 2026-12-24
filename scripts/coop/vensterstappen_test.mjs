@@ -109,7 +109,6 @@ check('startPigeonMode, isPigeonActive en stopPigeonMode worden geexporteerd', /
 check('getPigeonSpotsForRender bestaat en de gids heeft id pigeon-guide', /export function getPigeonSpotsForRender/.test(game('pigeonspots.js')) && /root\.id = 'pigeon-guide'/.test(game('pigeonguide.js')));
 check('biedOver weigert met de filmpje-tekst', /export function biedOver/.test(game('coophostwisselnet.js')) && /Wacht tot het filmpje voorbij is/.test(game('coophostwisselnet.js')));
 check('breakPropByKey, propsInRadius en isPropBroken bestaan', ['breakPropByKey', 'propsInRadius', 'isPropBroken'].every((x) => new RegExp(`export function ${x}`).test(game('breakables.js'))));
-check('de hub heeft de keuzekaarten waar de stap op selecteert', /pm-hub-keuze/.test(game('samenhubui.js')) && /pm-hub-kt/.test(game('samenhubui.js')) && /data-keuze="\$\{k\.act\}"/.test(game('samenhubui.js')));
 check('de ontweek-regel van het HUD bestaat zoals de stap hem leest', /Ontweken: \$\{p\.dodged\} · Geraakt \$\{p\.hits\}\/\$\{DODGE\.hitLimit\}/.test(game('fatbikedodge.js')) && page.includes('Ontweken: (\\d+)[\\s\\S]{0,60}?Geraakt (\\d+)\\/(\\d+)'));
 check('de stappen schrijven niet naar echte opslag', !/localStorage\.setItem/.test(page.slice(page.indexOf('async fatbikes('), page.indexOf('async opslagcheck('))));
 

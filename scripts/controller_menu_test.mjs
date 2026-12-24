@@ -25,7 +25,7 @@ const UITZONDERINGEN = [
   ['tuning', 'tekstveld-type', 'tuningworkshopui.js', 'type=color: de OS-kleurkiezer is niet met een controller te bedienen; de palet-knoppen in dezelfde rij doen hetzelfde'],
   ['tuning', 'geen-focus-terug', 'tuningworkshopui.js', 'de werkplaats is een eigen volledig scherm uit de winkel of garage; bij sluiten gaat hij terug naar het spel (geen menu eronder), de focus wordt gewist'],
   ['samen', 'onbereikbaar-sjabloon', 'coopspelersui.js', 'tabRijHtml (Tab-lijst in het spel, 22-11): een leesregel; data-slot is alleen het adres voor de dempknop erin, de rij zelf is niet klikbaar'],
-  ['samen', 'herrender-zonder-focus', 'samenpanel.js', 'samenpanel.js tekent alleen de eenmalige profielkaart; de herrenders van de hub en de spelerslijst gebruiken keepFocus (samenhubui.js, coopspelersui.js)'],
+  ['samen', 'herrender-zonder-focus', 'samenpanel.js', 'samenpanel.js tekent alleen de eenmalige profielkaart; de herrenders van de spelerslijst gebruiken keepFocus (coopspelersui.js)'],
   ['uitleg', 'onbereikbaar-js', 'recapcardrun.js', 'de recap is een kaart die alleen sluit: Enter, spatie, Escape en Backspace (dus A en B) sluiten hem via een venster-keydown; een focusbaar element is niet nodig'],
   ['overig', 'herrender-zonder-focus', 'visboekui.js', 'alleen het detailvlak wordt vervangen; de lijstknoppen blijven staan en houden de focus (kies() zet alleen klassen)'],
 ];
@@ -129,7 +129,7 @@ ok(lobby.includes("contains('coop-lijst-zoek') && state.lijstZoek)"),'lobbyui.js
 const pm = lees('game/js/pausemenu.js');
 ok(/T: null, F8: null/.test(pm), 'pausemenu.js: de hints T en F8 tonen geen toetsenbordplaatje bij een controller');
 ok(hintsZonderPadToets(pm).length === 0, 'elke footerhint van het pauzemenu heeft een controllerknop of verdwijnt bij een controller', hintsZonderPadToets(pm));
-for (const f of ['bezitui.js', 'coopspelersui.js', 'samenhubui.js', 'veroverdpanel.js']) ok(/keepFocus\(/.test(lees('game/js/' + f)) && /restore\(\)/.test(lees('game/js/' + f)), `${f}: tekent de lijst opnieuw met focusbehoud`);
+for (const f of ['bezitui.js', 'coopspelersui.js', 'veroverdpanel.js']) ok(/keepFocus\(/.test(lees('game/js/' + f)) && /restore\(\)/.test(lees('game/js/' + f)), `${f}: tekent de lijst opnieuw met focusbehoud`);
 // Bezit heeft geen keuzelijst meer: ook de koppeling per schakel (data-bz-bind) is sinds #1272 een chip die met A doorschuift
 ok(selectElementen(lees('game/js/bezitui.js'), 'bezitui.js').length === 0, 'Bezit heeft geen native keuzelijst meer (filter, sorteren, product en koppeling per schakel zijn chips, #1272)');
 
