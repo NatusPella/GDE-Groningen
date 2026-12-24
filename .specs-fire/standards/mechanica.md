@@ -280,9 +280,9 @@ apparaatprofielen (Steam Deck en ingebouwde videokaart, `:34`) en per stand een 
 `scripts/perf/ladder.mjs` op de echte videokaart toetst; `gfxprofile.js` bouwt zijn voorinstellingen
 daaruit. Drukte op straat (`worldDensity`, `:14`) hoort bij de stand en vermenigvuldigt de doelen van
 verkeer en voetgangers (`game/js/simload.js:25`). De oude regelaar (nu alleen met `?perfoff=regelaar`) beoordeelt elke seconde op de
-mediaan, traag boven 27 ms (`game/js/gfxprofile.js:449`), schaalt de resolutie tot 50% (`:448`) en kent
-cpuniveau 0 tot 3 (`:451`); `simload.js` volgt dat niveau. Een reeks schaalstappen die het beeld niet
-soepeler maakt gaat terug en zet de schaal tijdelijk op slot (`:455`). Het bewuste
+mediaan, traag boven 27 ms (`game/js/gfxprofile.js:496`), schaalt de resolutie tot 50% (`:495`) en kent
+cpuniveau 0 tot 3 (`:498`); `simload.js` volgt dat niveau. Een reeks schaalstappen die het beeld niet
+soepeler maakt gaat terug en zet de schaal tijdelijk op slot (`:516`). Het bewuste
 wachten van de zuinige modus telt daarbij niet mee (`capIdleMs` in `game/js/framecap.js`, #561), zodat
 30 fps op een snelle machine geen resolutieverlies oplevert.
 
