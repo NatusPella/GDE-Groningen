@@ -4,24 +4,31 @@
 // Opmaak: tekst met textContent (geen innerHTML); de rand knippert niet maar ademt traag, en bij 'beweging beperken' staat hij stil (motion.js).
 import { reducedMotion } from './motion.js';
 import { moeBeeld } from './freighthud.js';
+import { mayShowSurface } from './hudbus.js';
+import { isOverlayHeld, activeOverlays } from './overlayhold.js';
+import { narrativeView } from './narrative.js';
 
 const KAART_ZICHTBAAR_S = 9;
 const RAND_MAX = 0.85;
-let kaart = null, kaartT = 0, rand = null;
+let kaart = null, kaartT = 0, rand = null, wachtKaart = null;
 
 const doc = () => (typeof document !== 'undefined' && document.body ? document : null); // zonder body (tests met een nep-document) tekent het niets
 
-// kaartje: { rijen: [{ l, n }] } uit ritKaartje. Toont het kaartje KAART_ZICHTBAAR_S seconden (tikVrachtKaart telt af).
-export function toonRitkaartje(k, titel = 'Ritkaartje') {
-  const d = doc();
-  if (!d || !k || !Array.isArray(k.rijen) || !k.rijen.length) return false;
+function mayShowRitkaartje() {
+  if (isOverlayHeld('vrachtkaart')) return false;
+  return mayShowSurface('vrachtschermen', {
+    narrative: { view: narrativeView(), urgent: true },
+    overlay: { active: activeOverlays() },
+  });
+}
+
+function renderRitkaartje(d, k, titel) {
   if (!kaart) {
     kaart = d.createElement('div');
     kaart.className = 'vracht-kaartje ds-z-kaart';
     kaart.setAttribute('role', 'status');
-    // de kaart, de kleuren en de letter komen uit het designsysteem (.ds-z-kaart); hier alleen de plek op het scherm
-    kaart.style.cssText = 'position:fixed;top:92px;right:16px;z-index:20;max-width:300px;gap:var(--ds-s-1);pointer-events:none;';
-    d.body.appendChild(kaart);
+    const parent = (typeof d.getElementById === 'function' && d.getElementById('hud')) || d.body;
+    parent.appendChild(kaart);
   }
   kaart.textContent = '';
   const kop = d.createElement('div');
@@ -30,14 +37,29 @@ export function toonRitkaartje(k, titel = 'Ritkaartje') {
   kaart.appendChild(kop);
   for (const r of k.rijen) {
     const regel = d.createElement('div');
-    const l = d.createElement('span'); l.style.cssText = 'opacity:.7;margin-right:6px;'; l.textContent = r.l + ':';
+    const l = d.createElement('span'); l.className = 'vracht-kaartje-l'; l.textContent = r.l + ':';
     const n = d.createElement('span'); n.textContent = r.n;
     regel.appendChild(l); regel.appendChild(n);
     kaart.appendChild(regel);
   }
+  kaart.className = 'vracht-kaartje ds-z-kaart on';
   kaart.style.opacity = '1';
   kaart.style.display = '';
   kaartT = KAART_ZICHTBAAR_S;
+}
+
+// kaartje: { rijen: [{ l, n }] } uit ritKaartje. Toont het kaartje KAART_ZICHTBAAR_S seconden (tikVrachtKaart telt af),
+// of houdt hem vast zolang een filmpje, menu of hogere overlay open staat.
+export function toonRitkaartje(k, titel = 'Ritkaartje') {
+  const d = doc();
+  if (!d || !k || !Array.isArray(k.rijen) || !k.rijen.length) return false;
+  if (!mayShowRitkaartje()) {
+    wachtKaart = { k, titel };
+    if (kaart) { kaart.className = 'vracht-kaartje ds-z-kaart'; kaart.style.opacity = '0'; kaart.style.display = 'none'; }
+    return false;
+  }
+  wachtKaart = null;
+  renderRitkaartje(d, k, titel);
   return true;
 }
 
@@ -45,9 +67,25 @@ export function toonRitkaartje(k, titel = 'Ritkaartje') {
 export function tikVrachtschermen(dt, f, t = 0) {
   const d = doc();
   if (!d) return;
-  if (kaart && kaartT > 0) {
-    kaartT -= dt;
-    if (kaartT <= 0) { kaart.style.opacity = '0'; kaart.style.display = 'none'; }
+  const mag = mayShowRitkaartje();
+  if (wachtKaart && mag) {
+    const pending = wachtKaart;
+    wachtKaart = null;
+    renderRitkaartje(d, pending.k, pending.titel);
+  } else if (kaart && kaartT > 0) {
+    if (!mag) {
+      kaart.className = 'vracht-kaartje ds-z-kaart';
+      kaart.style.opacity = '0';
+      kaart.style.display = 'none';
+    } else {
+      if (kaart.style.display === 'none') {
+        kaart.className = 'vracht-kaartje ds-z-kaart on';
+        kaart.style.opacity = '1';
+        kaart.style.display = '';
+      }
+      kaartT -= dt;
+      if (kaartT <= 0) { kaart.className = 'vracht-kaartje ds-z-kaart'; kaart.style.opacity = '0'; kaart.style.display = 'none'; }
+    }
   }
   const b = moeBeeld(f, t, reducedMotion());
   if (!rand) {
@@ -69,4 +107,5 @@ export function ruimVrachtschermen() {
   if (kaart) { kaart.remove(); kaart = null; }
   if (rand) { rand.remove(); rand = null; }
   kaartT = 0;
+  wachtKaart = null;
 }
