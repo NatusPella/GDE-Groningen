@@ -69,7 +69,7 @@ ok(/\bpng\(s\.id\)/.test(read('scripts/beeld/scenes.page.js')), 'elke scene eind
 const wf = read('.github/workflows/beeld.yml');
 ok(/workflow_dispatch:/.test(wf) && wf.includes('ci/beeld-*'), 'workflow start met de hand en op ci/beeld-* en ci/integratie');
 ok(/xvfb-run/.test(wf) && /GDE_DEV: '1'/.test(wf), 'Electron onder Xvfb met GDE_DEV=1');
-ok(/upload-artifact@v4[\s\S]*name: beeld\b/.test(wf), 'artifact beeld');
+ok(/actions\/upload-artifact@(?:v\d+|[0-9a-f]{40})\b[\s\S]*name: beeld\b/.test(wf), 'artifact beeld');
 ok(!/gh release (create|upload)|contents:\s*write/.test(wf), 'de workflow publiceert niets');
 ok(/permissions:\s*\n\s+contents: read/.test(wf), 'alleen leesrechten');
 ok(/\$\{\{ inputs\.scenes/.test(wf) && !/run:[^\n]*\$\{\{ inputs\./.test(wf), 'invoer gaat via env, niet in een shellregel');
