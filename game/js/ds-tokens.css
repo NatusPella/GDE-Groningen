@@ -88,6 +88,7 @@
   --ds-tab-actief-tx: var(--ds-c-papier);
   --ds-toets-bg: var(--ds-c-inkt);
   --ds-toets-tx: var(--ds-c-papier);
+  --ds-glas-rand: color-mix(in srgb, var(--ds-c-creme) 45%, var(--ds-c-glas));
 
   /* ---- Typografie: rollen, geen losse px. Ontwerpmaat 1080p (stage, zoom --mz) ---- */
   --ds-font-kop: 'Bebas Neue', 'Arial Narrow', Arial, sans-serif;
