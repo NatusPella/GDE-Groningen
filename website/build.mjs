@@ -142,9 +142,10 @@ function helpPagina(page) {
   <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../" aria-label="GDE Groningen – naar de marketingpagina">
-        <span class="brand-mark" aria-hidden="true">GDE</span>
+      <a class="brand" href="../">
+        <span class="brand-mark">GDE</span>
         <span class="brand-text">Groningen <small>Zomer vol misdaad</small></span>
+        <span class="sr-only"> – naar de marketingpagina</span>
       </a>
       <nav class="site-nav" aria-label="Hoofdnavigatie">
         <ul>
