@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Op een telefoon in liggende stand ligt de knop Rennen niet meer over de minimap, ook niet op een breed scherm. Samen spelen: lokaal bij iedereen.
+- Tijdens het rijden is het teken in de doelbalk weer de groene afslag, ook bij je eigen doel. Samen spelen: per speler.
 - De plekkaart toont Reis erheen als rij tegels met teken, duur en prijs, met een kruisje om te sluiten; kan er geen vervoer heen, dan blijft de reden zichtbaar. Samen spelen: per speler.
 - Dichtstbij heeft een kop en acht tegels, nu ook met Dokter en Bus. Samen spelen: per speler.
 - Op de kaart staan stipjes voor de streken in plaats van "x van y", Lagen heeft geen teller meer, de legenda is korter en de donkere rand is zachter. Samen spelen: per speler.
