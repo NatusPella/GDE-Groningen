@@ -31,6 +31,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Website: de tabellen op de hulppagina's zijn beter voor schermlezers en passen op een smal scherm. Samen spelen: n.v.t. (alleen de website).
 - Website: op een telefoon staan de beschrijvingen nu onder de beelden en blijft de ondertitel in de kop staan; de beeldenreeks meldt aan schermlezers waar je bent. Samen spelen: n.v.t. (alleen de website).
 - De tweede keer dat je het spel opstart, sta je ongeveer een seconde eerder bij het titelscherm (#1594). Samen spelen: lokaal bij iedereen.
+- Samen spelen: wie het spel opende kan nu ook meerijden in de trein van een gast, met hetzelfde loon, en als meerijder om het stuur vragen of het krijgen (#1565). Samen spelen: elke speler kan hetzelfde.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.

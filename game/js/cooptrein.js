@@ -72,7 +72,7 @@ export function lichaamPlek(world, slot) {
 }
 
 function plekOpTrein(t, slot) {
-  const sta = staPlek(t, slot);
+  const sta = staPlek(t, slot === 0 ? 8 : slot); // plek 0 krijgt een eigen rij, niet die van de eerste gast
   if (!sta) return null;
   const car = t.cars[sta.car];
   const p = carPoint(car, sta.lx, sta.lz);
@@ -116,7 +116,10 @@ export function staPlekIn(t, i, rij = 0) {
 
 // F4n (#1460): rijdt deze gast mee in de trein van de gastheer? Dan hoort het vertrekbord van het perron (stationlife.js) niet
 // over zijn beeld, net als bij de machinist (main.js: driving). Het bord lag over de buitencamera (C) van de gast.
-export const gastRijdtMee = (world) => !!(world && world.coopTrein && world.coopTrein.aan);
+export const gastRijdtMee = (world) => !!(world && ((world.coopTrein && world.coopTrein.aan) || hoofdspeler(world)?.coopTrein)); // ook de opener als meerijder (#1565)
+
+// Het lichaam van een speler bij wie het spel opende: plek 0 is hij zelf, elke andere plek een figuur (#1565).
+const lijfVan = (world, slot) => (slot === 0 ? hoofdspeler(world) : lichaamVan(world, slot));
 
 // --- de conducteur loopt zelf door de trein (#492) ------------------------------------------------------
 // Een gast heeft geen world.trainDriving (dat is de trein van de gastheer); zijn trein komt uit de snapshot van de
@@ -379,6 +382,11 @@ export function gastTreinCam(world, t, input = null, dt = 1 / 60) {
 }
 const normHoek = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
+// De camera van wie het spel opende als meerijder in de trein van een gast (#1565, meerijhost.js): altijd de volgcamera om de trein.
+export function meerijCamTrein(world, t, q = null) {
+  world.trainCam = t && q ? { angle: q.angle, speed: Number(t.v) || 0, z: q.z, model: { len: 9, wid: 3 }, car: q.car, inside: false, eye: null } : null;
+}
+
 // De looppositie naar de gastheer (world.coopTreinWalkMeld, coopnet.js): geen nieuw bericht, alleen het bestaande
 // trein-bericht met a:'walk'. Een paar keer per seconde is genoeg; de gastheer zet het lichaam soepel op de wagen.
 function zendGastWalk(world, walk, dt) {
@@ -473,7 +481,7 @@ function nabijeTrein(world, l) {
 }
 
 // De afstand van een lichaam tot de zijkant van de dichtstbijzijnde wagen (0 = ernaast).
-function afstandTotTrein(t, l) {
+export function afstandTotTrein(t, l) {
   let best = Infinity;
   for (const car of t.cars || []) {
     if (!Number.isFinite(car.x) || !Number.isFinite(car.y)) continue;
@@ -488,7 +496,7 @@ function afstandTotTrein(t, l) {
 
 function stoot(world, slot, tekst) {
   if (!world) return;
-  if (world.coopMeld) { world.coopMeld(slot, tekst); return; }
+  if (world.coopMeld && slot !== 0) { world.coopMeld(slot, tekst); return; }
   if (world.addMessage) world.addMessage(tekst, 3); // de gast zelf (een gast heeft geen coopMeld-haak)
 }
 // Het bericht naar de gast: { k: 'trein', aan, rol } (coopnet.js). Alleen voor zijn eigen contact-check en de rol.
@@ -510,8 +518,8 @@ function zetOpWagen(l, plek) {
 // gastheer, of uitstappen bij bijna stilstand. Geeft { gedaan, rol? }: gedaan false betekent "niets van de trein", dan mag
 // de aanroeper het gewone in- of uitstappen proberen.
 export function treinGebruik(world, slot) {
-  if (!(slot > 0)) return { gedaan: false };
-  const l = lichaamVan(world, slot);
+  if (!(slot >= 0) || (slot === 0 && world.trainDriving)) return { gedaan: false }; // #1565: ook de opener rijdt mee in de trein van een gast
+  const l = lijfVan(world, slot);
   if (!l) return { gedaan: false };
   const eigenTrein = treinVanSlot(world, slot);
   const t = eigenTrein || nabijeTrein(world, l);
@@ -547,23 +555,27 @@ export function treinGebruik(world, slot) {
 // De gast stapt uit (of valt weg): uit de crew en met zijn lichaam naast de wagen op een droge, vrije plek.
 export function treinUit(world, slot, t = treinVanSlot(world, slot) || treinVan(world)) {
   const crew = t && t.crew;
-  if (!crew || !(slot > 0) || !roleOf(crew, slot)) return false;
+  if (!crew || !(slot >= 0) || !roleOf(crew, slot)) return false;
   const plek = plekOpTrein(t, slot);
   leave(crew, slot);
   treinLoopWeg(world, slot); // de looppositie van de conducteur hoort niet meer bij de crew (#492)
-  const l = lichaamVan(world, slot);
-  if (l && plek) {
-    const q = uitstapplek(world, plek);
-    l.x = q.x; l.y = q.y;
-    l.angle = plek.angle;
-    l.vx = 0; l.vy = 0;
-    l.z = 0; l.vz = 0;
-    l.gz = plek.z;
-    l.coopTrein = false;
-  }
+  naastDeWagen(world, lijfVan(world, slot), plek);
   meld(world, slot, false, null);
   return true;
 }
+
+function naastDeWagen(world, l, plek) {
+  if (!l || !plek) return;
+  const q = uitstapplek(world, plek);
+  l.x = q.x; l.y = q.y;
+  l.angle = plek.angle;
+  l.vx = 0; l.vy = 0;
+  l.z = 0; l.vz = 0;
+  l.gz = plek.z;
+  l.coopTrein = false;
+}
+// Uit een trein waarvan de crew al weg is (de machinist stopte): naast de wagen van je plek (#1565, meerijhost.js).
+export const stapNaastTrein = (world, t, slot) => naastDeWagen(world, lijfVan(world, slot), plekOpTrein(t, slot));
 
 // Elke frame bij de gastheer (coopnet.js host-tick, na bestuurTick): het lichaam van elke gast op zijn wagen, zodat het
 // met de trein meebeweegt. De gastheer zelf zit al in de cabine (traindrive.js syncRider). Geeft het aantal meerijders.
@@ -577,8 +589,8 @@ function treinTickVan(world, t) {
   if (!crew) return 0;
   let n = 0;
   for (const slot of members(crew)) {
-    if (slot === 0 || slot === crew.machinist) continue; // de machinist: traindrive.js zet zijn lichaam
-    const l = lichaamVan(world, slot);
+    if (slot === crew.machinist) continue; // de machinist: traindrive.js zet zijn lichaam
+    const l = lijfVan(world, slot);
     const plek = l ? (loopPlek(world, t, slot) || plekOpTrein(t, slot)) : null;
     if (!plek) continue; // zijn lichaam is er even niet (nog niet aangemeld): niets aan de hand, onLeave ruimt hem op
     zetOpWagen(l, plek);
