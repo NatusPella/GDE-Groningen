@@ -108,9 +108,18 @@ export function bindContextFor(situation) {
 
 let activeBindContext = 'foot';
 let contextProvider = null;
+let contextOverride = null;
 export function setActiveBindContext(ctx) { activeBindContext = bindContextFor(ctx); }
 export function setContextProvider(fn) { contextProvider = typeof fn === 'function' ? fn : null; }
-export function getActiveBindContext() { return contextProvider ? bindContextFor(contextProvider()) : activeBindContext; }
+export function getActiveBindContext() {
+  if (contextOverride) return contextOverride;
+  return contextProvider ? bindContextFor(contextProvider()) : activeBindContext;
+}
+export function withBindContext(ctx, fn) {
+  const prev = contextOverride;
+  contextOverride = ctx ? bindContextFor(ctx) : null;
+  try { return fn(); } finally { contextOverride = prev; }
+}
 
 // Binds use a flat base map `{ canonical: physical }` at top level (directly readable by older
 // versions) plus optional per-context diff maps (`{ foot?, vehicle?, aircraft?, menu? }`).

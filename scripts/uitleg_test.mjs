@@ -85,11 +85,21 @@ for (const [id, lijst] of Object.entries(sims)) {
   ok(her.stappen[0].varianten[0].toetsenbord === 'F', 'een herbonden toets toont de nieuwe toets', JSON.stringify(her.stappen[0].varianten));
   // #1828: ook met het menu open (actieve context 'menu') toont Uitleg de toets die de speler echt gebruikt
   const C = await import('../game/js/controls.js');
+  const { glyphHtml } = await import('../game/js/keycap.js');
+  const { setSetting } = await import('../game/js/settings.js');
   C.setActiveBindContext('menu');
   const azM = U.uitlegModel({ stappen: [{ toets: 'W', tekst: 'Vooruit' }], controller: 'foot' }, { binds: { w: 'z', z: 'w', a: 'q', q: 'a' } });
   ok(azM.stappen[0].varianten[0].toetsenbord === 'Z', 'uitleg met menu open toont Z bij AZERTY', JSON.stringify(azM.stappen[0].varianten));
   const voetM = U.uitlegModel({ stappen: [{ toets: 'E', tekst: 'Gebruiken' }], controller: 'foot' }, { binds: { foot: { e: 'b' } } });
   ok(voetM.stappen[0].varianten[0].toetsenbord === 'B', 'uitleg met menu open gebruikt de situatiecontext van de uitleg (te voet)', JSON.stringify(voetM.stappen[0].varianten));
+  // Ook via een 1-argument glyph-callback (zoals pausemenu.js zonder aanpassing) gebruikt uitlegHtml de situatiecontext
+  const defaultGlyph = (token) => `<span class="hud-key" data-gk="${token}">${token}</span>`;
+  U.zetUitlegGlyph((t) => glyphHtml(t));
+  setSetting('keyBinds', { foot: { e: 'b', b: 'e' } });
+  const voetHtml = U.uitlegHtml(U.uitlegModel({ stappen: [{ toets: 'E', tekst: 'Druk {E}' }], controller: 'foot' }));
+  ok(voetHtml.includes('data-pad-ctx="foot"') && voetHtml.includes('aria-label="B"') && !voetHtml.includes('aria-label="E"'), 'uitlegHtml toont situatie-afwijking ondanks open menu en 1-arg glyph-callback', voetHtml);
+  setSetting('keyBinds', {});
+  U.zetUitlegGlyph(defaultGlyph);
   C.setActiveBindContext('foot');
 }
 
