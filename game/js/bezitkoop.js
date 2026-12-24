@@ -86,9 +86,10 @@ export function koopHtml({ items, sel = null, soort = 'alles', sort = 'terug', m
   const r = huidig.rend;
   const opbrengst = r ? bon([[r.bron === 'verpacht' ? 'Verpacht levert (±)' : r.bron === 'huur' ? 'Huur (±)' : 'Per dag (±)', `${perDagTekst(r, euro).replace('± ', '').replace(' per dag', '')} per dag`, 'plus'], ['Terugverdiend in (±)', terugDetail(r)]]) + `<span class="bz-hulp">Een speldag is 24 minuten spelen.${r.bron === 'verpacht' ? ' Zelf bewerken levert meer op dan verpachten.' : ''}</span>` : '<p class="bz-hulp">Wat dit oplevert hangt van jou af; er is geen vaste schatting.</p>';
   const reden = missReason(money, huidig.price);
+  const actie = `<div class="bz-actie"><button type="button" class="ds-z-knop" data-kp="koop" data-key="${esc(huidig.key)}"${reden ? ' disabled' : ''}>Kopen ${euro(huidig.price)}</button><span class="bz-hulp">${reden ? esc(reden) : 'Je bevestigt het op de volgende stap.'}</span></div>`;
   const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(huidig.naam)}</h3><span class="bz-hulp">${esc(huidig.sub)}</span></div></div>` +
-    `<section class="bz-hero">${tussen('Wat kost het en wat levert het')}<div class="bz-raster2">${bon([['Prijs', euro(huidig.price)], ['Je geld nu', euro(money)], ['Je geld erna', euro(Math.max(0, money - huidig.price))]])}${opbrengst}</div>` +
-    `<div class="bz-actie"><button type="button" class="ds-z-knop" data-kp="koop" data-key="${esc(huidig.key)}"${reden ? ' disabled' : ''}>Kopen</button><span class="bz-hulp">${reden ? esc(reden) : 'Je bevestigt het op de volgende stap.'}</span></div></section></div>`;
+    `<section class="bz-hero">${actie}${tussen('Wat kost het en wat levert het')}<div class="bz-raster2">${bon([['Prijs', euro(huidig.price)], ['Je geld nu', euro(money)], ['Je geld erna', euro(Math.max(0, money - huidig.price))]])}${opbrengst}</div>` +
+    `</section></div>`;
   return `<div class="ds-z-blad ds-z-blad--twee biz-sheet bz-koopblad">${kop}<div class="ds-z-blad__hoofd">${kaart}</div><aside class="ds-z-blad__naast">${detail}</aside></div>${bevestig ? bevestigHtml(huidig, { money, dagNu }) : ''}`;
 }
 

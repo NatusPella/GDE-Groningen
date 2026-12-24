@@ -38,7 +38,7 @@ t('filters en sorteren: soort, snelst terug, goedkoopst, dichtbij', () => {
 t('kaart en detail (UI versie 2): soort als keuze, spelden op de kaart, twee bonnen en de gele Kopen; geen "x van y"', () => {
   const h = K.koopHtml({ items: items(), sel: 'p:11', soort: 'alles', sort: 'prijs', money: 18450, totaal: 12 });
   assert.match(h, /ds-z-keuzes/); assert.match(h, /data-kp="soort" data-soort="woningen"/); assert.ok(!/ds-z-stapper/.test(h)); assert.ok(!/ds-z-chip/.test(h));
-  assert.match(h, /class="pin-kaart"/); assert.match(h, /data-kp="kies" data-key="p:11"[^>]*data-wx=/); assert.match(h, /aria-pressed="true"/); assert.match(h, /<button type="button" class="ds-z-knop" data-kp="koop" data-key="p:11">Kopen<\/button>/);
+  assert.match(h, /class="pin-kaart"/); assert.match(h, /data-kp="kies" data-key="p:11"[^>]*data-wx=/); assert.match(h, /aria-pressed="true"/); assert.match(h, /<button type="button" class="ds-z-knop" data-kp="koop" data-key="p:11">Kopen €\d+\.\d+<\/button>/);
   assert.match(h, /Je geld erna/); assert.match(h, /€15\.750/); assert.match(h, /Terugverdiend in \(±\)/); assert.match(h, /\d+ speldagen, ± \d+ uur spelen/); assert.match(h, /Een speldag is 24 minuten spelen/);
   assert.ok(!/\d van \d/.test(h) && !/nog te duur/.test(h), 'geen telwoorden');
   assert.equal((h.match(/class="ds-z-knop" data-kp="koop"/g) || []).length, 1, 'één gele knop');

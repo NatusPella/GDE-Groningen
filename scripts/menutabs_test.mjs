@@ -36,7 +36,7 @@ t('Bedrijven: alleen wat je bezit, plus Te koop', () => {
   const ids = (owned) => visibleParts('bedrijven', { sections: secties, owned }).map((p) => p.id);
   assert.deepEqual(ids({}), ['tekoop']);
   assert.deepEqual(ids({ woningen: true }), ['overzicht', 'woningen', 'tekoop']);
-  assert.deepEqual(ids({ boerderij: true, winkels: true, snack: true, woningen: true, club: true }), ['overzicht', 'boerderij', 'winkels', 'horeca', 'woningen', 'club', 'tekoop']);
+  assert.deepEqual(ids({ boerderij: true, winkels: true, snack: true, woningen: true, club: true }), ['overzicht', 'boerderij', 'horeca', 'winkels', 'woningen', 'club', 'tekoop']);
   assert.deepEqual(visibleParts('bedrijven', { sections: secties.filter((s) => s !== 'boerderij'), owned: { club: true } }), [], 'verborgen door het verhaal');
 });
 t('Samen: zonder sessie de uitnodiging, in een sessie de drie onderdelen', () => {
