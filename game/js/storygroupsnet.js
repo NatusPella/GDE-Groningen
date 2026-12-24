@@ -15,6 +15,7 @@ import { expireScenes } from './groupscene.js';
 import { jnKlaar } from './jnvraag.js';
 
 export const NODIG_TEKST = {
+  verlopen: (naam) => `De uitnodiging van ${naam || 'een medespeler'} is verlopen.`,
   vraag: (naam) => `${naam} wil samen met je spelen. {J} = ja, {N} = nee (geen antwoord is nee).`,
   ja: (naam) => `${naam} speelt nu samen met je.`,
   nee: (naam) => `${naam} wil liever zijn eigen verhaal volgen.`,
@@ -166,7 +167,10 @@ export function uitnodigingTik(world, dt, jn) {
   const v = world.verhaalNodig;
   if (!v) return false;
   v.rest = (Number.isFinite(v.rest) ? v.rest : v.sec) - dt;
-  if (v.rest <= 0) { antwoordUitnodiging(world, false); return true; }
+  if (v.rest <= 0) { // ook achter een andere vraag telt hij af: verlopen wordt gezegd, niet stil weggehaald
+    if (world.addMessage) world.addMessage(NODIG_TEKST.verlopen(v.naam), 4);
+    antwoordUitnodiging(world, false); return true;
+  }
   const a = typeof jn === 'function' ? jn('vgnodig') : null;
   if (a) { antwoordUitnodiging(world, a === 'j'); return true; }
   return false;

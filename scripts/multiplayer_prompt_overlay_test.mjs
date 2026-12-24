@@ -13,6 +13,7 @@ import { setPauseMenuOpen } from '../game/js/pausestate.js';
 import { ritKaartje } from '../game/js/freighthud.js';
 import { toonRitkaartje, tikVrachtschermen, ruimVrachtschermen } from '../game/js/vrachtschermen.js';
 import { tickCoopNet } from '../game/js/coopnet.js';
+import { uitnodigingTik } from '../game/js/storygroupsnet.js';
 
 // Stub sibling UI modules imported by coophud.js so this unit test runs standalone without 3D/DOM world setup.
 registerHooks({
@@ -115,22 +116,22 @@ function makeDom() {
   return doc;
 }
 
-test('activeCoopPrompt follows deterministic priority: wacht > stem > meedoen > nodig', () => {
-  assert.deepEqual(COOP_PROMPT_PRIORITY, ['wacht', 'stem', 'meedoen', 'nodig']);
+test('activeCoopPrompt: wat verloopt gaat voor, stem > nodig > wacht > meedoen', () => {
+  assert.deepEqual(COOP_PROMPT_PRIORITY, ['stem', 'nodig', 'wacht', 'meedoen']);
   const w = {
     coopWachtOp: { slot: 1, naam: 'Rik' },
     coopStem: { id: 1, soort: 'slaap', tekst: 'Slapen?', rest: 10 },
     coopUitnodiging: { label: 'Bezorgen', rest: 15 },
     verhaalNodig: { van: 2, naam: 'Sanne', sec: 20, rest: 15 },
   };
-  assert.equal(activeCoopPrompt(w), 'wacht');
-  w.coopWachtOp = null;
   assert.equal(activeCoopPrompt(w), 'stem');
   w.coopStem = null;
-  assert.equal(activeCoopPrompt(w), 'meedoen');
-  w.coopUitnodiging = null;
   assert.equal(activeCoopPrompt(w), 'nodig');
   w.verhaalNodig = null;
+  assert.equal(activeCoopPrompt(w), 'wacht');
+  w.coopWachtOp = null;
+  assert.equal(activeCoopPrompt(w), 'meedoen');
+  w.coopUitnodiging = null;
   assert.equal(activeCoopPrompt(w), null);
 });
 
@@ -146,29 +147,28 @@ test('coophud renders at most one visible .cp-meedoen card in priority order', (
   updatePartnerChip(w);
   const cards = doc.querySelectorAll('.cp-meedoen');
   assert.equal(cards.length, 1, 'only one .cp-meedoen node exists in DOM');
-  assert.equal(cards[0].style.display, '');
-  assert.equal(cards[0].dataset.prompt, 'wacht');
-  assert.match(cards[0].textContent, /Wachten op Rik/);
-
-  w.coopWachtOp = null;
-  updatePartnerChip(w);
-  assert.equal(doc.querySelectorAll('.cp-meedoen').length, 1);
   assert.equal(cards[0].dataset.prompt, 'stem');
   assert.match(cards[0].textContent, /Rik wil slapen/);
-
-  w.coopStem = null;
-  updatePartnerChip(w);
-  assert.equal(cards[0].dataset.prompt, 'meedoen');
-  assert.match(cards[0].textContent, /Meedoen met Bezorgen\?/);
-
-  w.coopUitnodiging = null;
-  updatePartnerChip(w);
+  w.coopStem = null; updatePartnerChip(w);
   assert.equal(cards[0].dataset.prompt, 'nodig');
   assert.match(cards[0].textContent, /Sanne wil samen met je spelen/);
-
-  w.verhaalNodig = null;
-  updatePartnerChip(w);
+  w.verhaalNodig = null; updatePartnerChip(w);
+  assert.equal(cards[0].dataset.prompt, 'wacht');
+  assert.match(cards[0].textContent, /Wachten op Rik/);
+  w.coopWachtOp = null; updatePartnerChip(w);
+  assert.equal(cards[0].dataset.prompt, 'meedoen');
+  assert.match(cards[0].textContent, /Meedoen met Bezorgen\?/);
+  assert.equal(doc.querySelectorAll('.cp-meedoen').length, 1);
+  w.coopUitnodiging = null; updatePartnerChip(w);
   assert.equal(cards[0].style.display, 'none');
+});
+
+test('een uitnodiging die achter een andere vraag verloopt wordt gemeld (niet stil weg)', () => {
+  const gezegd = [];
+  const w = { verhaalNodig: { van: 2, naam: 'Sanne', sec: 20, rest: 0.01 }, addMessage: (t) => gezegd.push(t), coopNet: { role: 'client', joined: true, session: { slot: 1, sendEvent: () => true } } };
+  uitnodigingTik(w, 1, null);
+  assert.equal(w.verhaalNodig, null);
+  assert.ok(gezegd.some((t) => /Sanne is verlopen/.test(t)), JSON.stringify(gezegd));
 });
 
 test('coopnet binds J/N input exclusively to the active prompt and leaves queued prompts untouched', () => {
@@ -211,37 +211,33 @@ test('coopnet binds J/N input exclusively to the active prompt and leaves queued
 
   const promptEvents = () => sent.filter((e) => e && ['stemantwoord', 'meedoenantwoord', 'vgvraag'].includes(e.k));
 
-  // While disconnect wait is active, J must not answer stem, meedoen, or nodig
+  // Eén J beantwoordt alleen de stemming, ook terwijl er iemand weg is
   pressed = new Set(['j']);
   tickCoopNet(world, 1 / 60);
-  assert.ok(world.coopStem && world.coopUitnodiging && world.verhaalNodig, 'queued J/N prompts stay untouched while wacht is active');
-  assert.equal(promptEvents().length, 0);
-
-  // Clear wacht -> stem is active; one J resolves ONLY stem
-  world.coopWachtOp = null;
-  pressed = new Set(['j']);
-  tickCoopNet(world, 1 / 60);
-  assert.equal(world.coopStem, null, 'active stem resolved');
-  assert.ok(world.coopUitnodiging, 'meedoen still queued');
-  assert.ok(world.verhaalNodig, 'verhaalNodig still queued');
+  assert.equal(world.coopStem, null);
+  assert.ok(world.coopUitnodiging && world.verhaalNodig);
   assert.equal(promptEvents().length, 1);
   assert.equal(promptEvents()[0].k, 'stemantwoord');
 
-  // Next J resolves ONLY meedoen
-  pressed = new Set(['j']);
-  tickCoopNet(world, 1 / 60);
-  assert.equal(world.coopUitnodiging, null, 'active meedoen resolved');
-  assert.ok(world.verhaalNodig, 'verhaalNodig still queued');
-  assert.equal(promptEvents().length, 2);
-  assert.equal(promptEvents()[1].k, 'meedoenantwoord');
-
-  // Next N resolves verhaalNodig
+  // N: alleen de verhaalgroep-uitnodiging
   pressed = new Set(['n']);
   tickCoopNet(world, 1 / 60);
-  assert.equal(world.verhaalNodig, null, 'active verhaalNodig resolved');
-  assert.equal(promptEvents().length, 3);
-  assert.equal(promptEvents()[2].k, 'vgvraag');
-  assert.equal(promptEvents()[2].ja, false);
+  assert.equal(world.verhaalNodig, null);
+  assert.ok(world.coopUitnodiging);
+  assert.equal(promptEvents()[1].k, 'vgvraag');
+  assert.equal(promptEvents()[1].ja, false);
+
+  // De wachtkaart heeft geen J/N: Meedoen? blijft staan
+  pressed = new Set(['j']);
+  tickCoopNet(world, 1 / 60);
+  assert.ok(world.coopUitnodiging);
+  assert.equal(promptEvents().length, 2);
+
+  world.coopWachtOp = null;
+  pressed = new Set(['j']);
+  tickCoopNet(world, 1 / 60);
+  assert.equal(world.coopUitnodiging, null);
+  assert.equal(promptEvents()[2].k, 'meedoenantwoord');
 });
 
 test('coopVraag(w) detects world.verhaalNodig and preserves VRAAG_INLOOP_MS and vehicle overlay', () => {
