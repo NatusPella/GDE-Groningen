@@ -451,7 +451,15 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .sb-label { display: grid; gap: var(--ds-s-1); font-size: var(--ds-t-hulp); }
 .sb-vink { display: flex; align-items: center; gap: var(--ds-s-2); }
 .sb-status, .sb-melding { margin: 0; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
-.sb-melding:empty, .sb-status[hidden] { display: none; }
+.sb-melding:empty, .sb-status[hidden], .sb-telling[hidden], .sb-waarschuwing[hidden], .sb-leeg[hidden], .sb-rijen[hidden] { display: none; }
+.sb-telling { margin: 0; font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); color: var(--ds-tx-zacht); font-variant-numeric: tabular-nums; }
+.sb-waarschuwing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-2) var(--ds-s-3); padding: var(--ds-s-2) var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-waarschuwing); border-left: var(--ds-status-rand) solid var(--ds-waarschuwing); border-radius: var(--ds-r); background: var(--ds-waarschuwing-vlak); color: var(--ds-waarschuwing-tx); }
+.sb-waarschuwing__tekst { margin: 0; flex: 1 1 16em; font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); }
+.sb-leeg { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--ds-s-2); min-height: 200px; padding: var(--ds-s-5) var(--ds-s-4); border: var(--ds-lijn-zeef) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); }
+.sb-leeg__ic { display: inline-flex; color: var(--ds-tx-zacht); }
+.sb-leeg__kop { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); color: var(--ds-zeef-tx); }
+.sb-leeg__tekst { margin: 0; max-width: 38ch; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); color: var(--ds-tx-zacht); }
+.sb-leeg__knop { margin-top: var(--ds-s-2); }
 .sb-voet { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
 .sb-vernieuwd { font-size: var(--ds-t-hulp); }
 .sb-klein { min-height: var(--ds-hoogte-tab); padding: 0 var(--ds-s-3); font-size: var(--ds-t-label); }

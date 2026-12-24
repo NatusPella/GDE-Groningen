@@ -292,12 +292,92 @@ export class MultiSignaler {
 // ------------------------------------------------------------------ de openbare sessielijst (#438)
 // Dezelfde brokers, geen PeerJS-terugval (daar is geen onderwerp voor iedereen). kondig(topic, tekst()) voor een host,
 // luister(topic, onTekst(tekst)) voor wie de lijst bekijkt. Alles wat binnenkomt is van iedereen: net/serverlijst.js controleert het.
+const LIJST_HERSTEL_MAX = 5, LIJST_HERSTEL_BASIS = 2000, LIJST_HERSTEL_PLAFOND = 30000;
+
 export class LijstSignaler extends MultiSignaler {
-  constructor(cfg, env, { brokerTimeout = 6000, interval = 15000 } = {}) { super(cfg, env, { fallbackAfter: 0, brokerTimeout }); this.interval = interval; }
-  _check() { /* geen terugval */ }
-  kondig(topic, tekst) { this.backends = this._make(); this.hosting = true; for (const b of this.backends) b.kondig(topic, tekst, this.brokerTimeout, this.interval); }
-  luister(topic, onTekst) { this.backends = this._make(); for (const b of this.backends) b.luister(topic, onTekst, this.brokerTimeout, 10000); }
+  constructor(cfg, env, { brokerTimeout = 6000, interval = 15000, retryBaseMs = LIJST_HERSTEL_BASIS, retryMaxMs = LIJST_HERSTEL_PLAFOND, maxRetries = LIJST_HERSTEL_MAX } = {}) {
+    super(cfg, env, { fallbackAfter: 0, brokerTimeout });
+    this.interval = interval;
+    this.retryBaseMs = retryBaseMs;
+    this.retryMaxMs = retryMaxMs;
+    this.maxRetries = maxRetries;
+    this._mode = null;
+    this._args = null;
+    this._retryTimer = null;
+    this._retries = 0;
+    this._reconnecting = false;
+    this._closed = false;
+  }
+  _clearRetry() {
+    if (this._retryTimer != null) { this.timers.clearTimeout(this._retryTimer); this._retryTimer = null; }
+  }
+  _closeBackends() {
+    for (const b of this.backends) { b.onstatus = null; b.close(); }
+    this.backends = [];
+  }
+  _startBackends() {
+    this._closeBackends();
+    if (this._closed || !this._mode || !this._args) return;
+    this.backends = this._make();
+    const [topic, fn] = this._args;
+    if (this._mode === 'kondig') {
+      this.hosting = true;
+      for (const b of this.backends) b.kondig(topic, fn, this.brokerTimeout, this.interval);
+    } else {
+      for (const b of this.backends) b.luister(topic, fn, this.brokerTimeout, 10000);
+    }
+  }
+  _check() {
+    if (this._closed || !this._mode) return;
+    if (this.bereikbaar()) {
+      this._retries = 0;
+      this._reconnecting = false;
+      this._clearRetry();
+      return;
+    }
+    if (this.alleFout()) {
+      this._reconnecting = false;
+      if (this._retryTimer == null && this._retries < this.maxRetries) {
+        const delay = Math.min(this.retryMaxMs, this.retryBaseMs * (2 ** this._retries));
+        this._retries++;
+        this._retryTimer = this.timers.setTimeout(() => {
+          this._retryTimer = null;
+          if (this._closed) return;
+          this._reconnecting = true;
+          this._startBackends();
+          if (this.onstatus) this.onstatus('lijst', 'bezig');
+        }, delay);
+      }
+    }
+  }
+  kondig(topic, tekst) {
+    this._closed = false; this._mode = 'kondig'; this._args = [topic, tekst];
+    this._retries = 0; this._reconnecting = false; this._clearRetry();
+    this._startBackends();
+  }
+  luister(topic, onTekst) {
+    this._closed = false; this._mode = 'luister'; this._args = [topic, onTekst];
+    this._retries = 0; this._reconnecting = false; this._clearRetry();
+    this._startBackends();
+  }
+  // Handmatig of na herstel van netwerk direct opnieuw proberen met een verse pogingenteller.
+  herverbind() {
+    if (this._closed || !this._mode) return false;
+    this._clearRetry();
+    this._retries = 0;
+    this._reconnecting = true;
+    this._startBackends();
+    return true;
+  }
   // true zodra minstens één broker antwoordt
   bereikbaar() { return this.backends.some((b) => b.status === 'ok'); }
   alleFout() { return this.backends.length > 0 && this.backends.every((b) => b.status === 'fout'); }
+  herverbindend() { return !this._closed && !this.bereikbaar() && !this.alleFout() && (this._reconnecting || this._retries > 0); }
+  close() {
+    this._closed = true;
+    this._reconnecting = false;
+    this._clearRetry();
+    this._closeBackends();
+    super.close();
+  }
 }
