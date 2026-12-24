@@ -77,6 +77,15 @@ jobs:
 
       # Een oude tag (bijv. v0.64.0) heeft de Pages-bouwstappen nog niet: de run faalde pas na de lange
       # audiobouw op 'Cannot find module scripts/pages_site_check.mjs'. Daarom hier meteen, met een duidelijke melding.
+      # De downloadknoppen komen uit update/latest.json, en dat bestand wordt na de release op main bijgewerkt. Alleen dat ene
+      # gegevensbestand komt van main; de code blijft die van ref. Lukt het ophalen niet, dan telt het bestand van ref.
+      - name: Actueel updatebestand van main
+        continue-on-error: true
+        run: |
+          git fetch --depth 1 origin main
+          git show FETCH_HEAD:update/latest.json > "$RUNNER_TEMP/latest.json"
+          mkdir -p update && cp "$RUNNER_TEMP/latest.json" update/latest.json
+
       - name: Ref bevat de Pages-bouw
         env:
           REF: ${{ inputs.ref }}

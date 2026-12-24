@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Downloadpagina: de knoppen werken ook voor pre-releases, met korte installatiehulp per apparaat (PR 1777). Samen spelen: niet van toepassing, dit is de website.
+- Downloadpagina: beter te bedienen met toetsenbord en schermlezer, en de kaart voor jouw apparaat staat echt vooraan (PR 1802). Samen spelen: niet van toepassing, dit is de website.
 - Export, kopie en import van een opgeslagen spel nemen nu ook de voortgang mee die bij dat spel hoort, zoals prestaties, verkende streken, bezit, garage, boerderij en loopbaan (PR 1776). Samen spelen: per speler, op het eigen apparaat.
 - Dedicated server: het bewaren van de wereldstand houdt het spel niet meer op (PR 1774). Samen spelen: alleen voor wie zelf een server draait; spelers merken niets anders.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
