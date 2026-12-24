@@ -10,6 +10,11 @@
 // definitief mislukte bank één keer gemeld in plaats van stil te blijven.
 // Een geslaagde bank laadt maar één keer; een mislukte bank kan een aanroeper
 // met retry() nog één keer laten proberen (bv. bij een nieuwe scène).
+//
+// Alle banken laden via hetzelfde luie pad: openBank(dir) doet bij module-import
+// geen enkele fetch; pas bij de eerste opzoeking (entries/entry/lookup) of via
+// load()/loadShard()/whenReady() start het ophalen. Ontbreekt een shard (404,
+// bv. buiten de gebouwde stage), dan valt de bank terug op manifest.json.
 
 const ROOT = new URL('../audio/voicelines/', import.meta.url).href;
 const banks = new Map();
@@ -48,7 +53,12 @@ function maakBank(dir) {
   const shardMaps = [];
   const loadedShards = new Map();
 
+  const ensureStarted = () => {
+    if (loadedShards.size === 0 && isBrowser()) b.load();
+  };
+
   const lookupRaw = (key) => {
+    ensureStarted();
     for (let i = 0; i < shardMaps.length; i++) {
       const v = shardMaps[i][key];
       if (v !== undefined) return v;
@@ -97,7 +107,7 @@ function maakBank(dir) {
         v = lookupRaw(voiceKey(vs, text));
         if (v) return v;
       }
-      // O(1) fallback for unbaked test manifests (#326); production shards pre-bake all ellipsis aliases at build time.
+      // O(1) fallback for unbaked manifests/test mocks (#326); production shards pre-bake all ellipsis aliases at build time.
       v = lookupRaw(speaker + '|…' + text) || lookupRaw(speaker + '|… ' + text);
       if (v) return v;
       if (vs !== speaker) return lookupRaw(vs + '|…' + text) || lookupRaw(vs + '|… ' + text) || null;
@@ -113,7 +123,10 @@ function maakBank(dir) {
       for (let i = 0; i < shardMaps.length; i++) total += Object.keys(shardMaps[i]).length;
       return total;
     },
-    hasShard: (file) => !!(loadedShards.get(file) && loadedShards.get(file).ready),
+    hasShard: (file) => !!(
+      (loadedShards.get(file) && loadedShards.get(file).ready)
+      || (loadedShards.get('manifest.json') && loadedShards.get('manifest.json').ready)
+    ),
   };
 
   function fetchFile(file, existing = null) {
@@ -154,6 +167,13 @@ function maakBank(dir) {
             resolve(true);
           })
           .catch((err) => {
+            // Un-staged dev checkout without generated shards: fall back directly to manifest.json on 404.
+            if (file !== 'manifest.json' && err && err.status === 404) {
+              slot.ready = false;
+              slot.failed = false;
+              b.load().then((ok) => { slot.ready = ok; resolve(ok); });
+              return;
+            }
             b.fout = err && err.message ? err.message : String(err);
             const wait = RETRY_WACHT[n];
             if (wait != null) {
@@ -175,6 +195,8 @@ function maakBank(dir) {
   }
 
   b.loadShard = (file) => {
+    const full = loadedShards.get('manifest.json');
+    if (full && full.ready) return Promise.resolve(true);
     const slot = loadedShards.get(file);
     if (slot) return slot.promise;
     return fetchFile(file);
@@ -204,7 +226,7 @@ function maakBank(dir) {
 }
 
 // dir: mapnaam onder audio/voicelines ('lines', 'jobs', 'story', ...).
-// Lazy by default: opening a bank performs zero network fetches until load(), loadShard(), or whenReady() is called.
+// Lazy by default: opening a bank performs zero network fetches until first lookup or load()/loadShard()/whenReady().
 export function openBank(dir) {
   let b = banks.get(dir);
   if (b) return b;

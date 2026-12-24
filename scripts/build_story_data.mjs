@@ -439,6 +439,17 @@ export function buildShards(data) {
   return { index, bundles };
 }
 
+// Write index.json and act-<N>.json into a build output directory (generated at build time, never committed to git).
+export function writeStoryShards(outDir, data) {
+  const { index, bundles } = buildShards(data);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index));
+  for (const [name, obj] of Object.entries(bundles)) {
+    fs.writeFileSync(path.join(outDir, name), JSON.stringify(obj));
+  }
+  return { index, bundles };
+}
+
 function summary(data) {
   const lines = data.scenes.flatMap((s) => s.lines);
   const textOnly = lines.filter((l) => l.textOnly).length;
@@ -488,28 +499,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   const json = JSON.stringify(data, null, 1) + '\n';
-  const { index, bundles } = buildShards(data);
-  const outDir = path.dirname(OUT);
-  const shardOutputs = [
-    [path.join(outDir, 'index.json'), JSON.stringify(index)],
-    ...Object.entries(bundles).map(([name, obj]) => [path.join(outDir, name), JSON.stringify(obj)]),
-  ];
   const zonderCrlf = (tekst) => tekst.replace(/\r\n/g, '\n'); // een Windows-checkout heeft CRLF; de inhoud telt (#647)
   if (process.argv.includes('--check')) {
     if (!fs.existsSync(OUT) || zonderCrlf(fs.readFileSync(OUT, 'utf8')) !== json) { console.log('game/storydata/script.json is stale: run node scripts/build_story_data.mjs'); process.exit(1); }
-    for (const [file, content] of shardOutputs) {
-      if (!fs.existsSync(file) || zonderCrlf(fs.readFileSync(file, 'utf8')) !== content) {
-        console.log(`${path.relative(REPO, file)} is stale: run node scripts/build_story_data.mjs`);
-        process.exit(1);
-      }
-    }
   } else {
-    fs.mkdirSync(outDir, { recursive: true });
+    fs.mkdirSync(path.dirname(OUT), { recursive: true });
     fs.writeFileSync(OUT, json);
-    for (const [file, content] of shardOutputs) fs.writeFileSync(file, content);
   }
   const s = summary(data);
-  console.log(`script.json + ${Object.keys(bundles).length} act shards: ${s.scenes} scenes, ${s.lines} lines (${s.recorded} met opname, ${s.textOnly} alleen tekst, waarvan ${s.silentApps} stille appjes)`);
+  console.log(`script.json: ${s.scenes} scenes, ${s.lines} lines (${s.recorded} met opname, ${s.textOnly} alleen tekst, waarvan ${s.silentApps} stille appjes)`);
   if (behoudenMissing.length) {
     console.log(`[BEHOUDEN] zonder opname (nu alleen tekst): ${behoudenMissing.length}, vrijgesteld in scripts/story_behouden_allow.json`);
     for (const l of behoudenMissing) {

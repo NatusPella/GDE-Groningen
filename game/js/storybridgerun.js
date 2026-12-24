@@ -7,7 +7,7 @@
 // zonder paneel en zetten alleen hun eigen `bridge:<id>`. Oude `romantiek:*`-vlaggen laat story.js bij het laden vallen.
 import { isCinematicActive, sinceCinematic } from './cinematics.js';
 import { mayStart } from './narrative.js';
-import { storyDataReady, scene, talkLines } from './storytext.js';
+import { storyDataReady, scene, talkLines, scenesReady } from './storytext.js';
 import { cueStoryRadio } from './storyradio.js';
 import { playTalk, stopTalk, talkHeld } from './storytalk.js';
 import { hoofdspeler } from './players.js';
@@ -76,6 +76,7 @@ function bindKeys() {
 }
 
 function launchBridgeRun(w, view, b) {
+  if (!scenesReady(b.scene)) return;
   const sc = scene(b.scene);
   const lines = sc ? talkLines(b.scene) : [];
   if (!lines.length) { view.flags.add(bridgeFlag(b.id)); return; }

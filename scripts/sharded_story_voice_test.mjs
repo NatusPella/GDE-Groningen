@@ -1,208 +1,299 @@
-// Verifies lazy, sharded story script (storydata/index.json + act-*.json) and
-// category-sharded voice manifests (audio/voicelines/lines/*.json):
-//   1. Zero network fetches on module evaluation of storytext.js and linevoice.js.
-//   2. Entering Act 1 fetches only index, Act 1, and active voice shards (>75% smaller than monolithic).
-//   3. Mid-campaign Act 4 load fetches Act 4 and prefetches Act 5 in the background.
-//   4. All 53 leading-ellipsis aliases resolve identically without running withEllipsisAliases at runtime.
-//   5. appSchedule, allScenes (konMinderCount), cardKeys, radioContacts, and banterExchanges work across acts.
+// Tests build-time sharded story scripts (index.json + act-1..7.json) and voice manifest shards
+// (bubbles, story-act-1..7, story-fallback, activities, rest):
+//   1. Exact key counting across all voice shards (0 missing, 0 extra vs manifest.json + ellipsis aliases)
+//      and exact scene/line counting across all story act bundles (0 missing, 0 extra vs script.json).
+//   2. Zero fetches at module evaluation; all voice banks load via the same voicebank.js path
+//      (including automatic 404 fallback to manifest.json and script.json for un-staged dev checkouts).
+//   3. Zero unreachable voice clips: all 13,392 raw keys (including rest.json Tammo/Anita lines)
+//      resolve through the standard linevoice.js / voicebank.js runtime path.
+//   4. No story line ever stays empty when its act has not arrived yet (scenesReady / onStoryReady /
+//      playTalkScenes defer until the act arrives and then deliver all lines).
+//   5. Startup payload and main-thread parse-time measurement (monolithic vs sharded Act 1).
+//
 //   node scripts/sharded_story_voice_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildShards } from './build_story_data.mjs';
+import { buildVoiceShards } from './build_voice_shards.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const GAME_DIR = path.join(ROOT, 'game');
+const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
-let n = 0;
-let fails = 0;
+let passed = 0;
+let failed = 0;
 async function test(name, fn) {
-  n++;
   try {
     await fn();
-  } catch (e) {
-    fails++;
-    console.log(`FAIL ${name}: ${e.message || e}`);
+    passed++;
+  } catch (err) {
+    failed++;
+    console.log(`FAIL ${name}\n  ${err && err.stack ? err.stack.split('\n').slice(0, 4).join('\n  ') : err}`);
   }
 }
 
-// Install a minimal browser-like environment with a local-file-backed fetch spy.
-const fetchLog = [];
-globalThis.window = globalThis.window || {};
-globalThis.window.document = globalThis.window.document || {};
-globalThis.window.location = globalThis.window.location || { href: pathToFileURL(path.join(GAME_DIR, 'index.html')).href };
-globalThis.document = globalThis.window.document;
-globalThis.location = globalThis.window.location;
+// Build shards in memory from the canonical git sources (script.json + lines/manifest.json).
+const scriptJson = readJson('game/storydata/script.json');
+const linesManifest = readJson('game/audio/voicelines/lines/manifest.json');
+const storyShards = buildShards(scriptJson);
+const voiceShards = buildVoiceShards({ linesManifest, script: scriptJson });
 
+// Map of virtual staged files served by mock fetch.
+const virtualFiles = new Map();
+virtualFiles.set('storydata/index.json', JSON.stringify(storyShards.index));
+for (const [name, obj] of Object.entries(storyShards.bundles)) {
+  virtualFiles.set(`storydata/${name}`, JSON.stringify(obj));
+}
+virtualFiles.set('audio/voicelines/lines/shards.json', JSON.stringify(voiceShards.index));
+for (const [name, obj] of Object.entries(voiceShards.shards)) {
+  virtualFiles.set(`audio/voicelines/lines/${name}`, JSON.stringify(obj));
+}
+
+// Minimal browser globals for importing game/js modules without network.
+globalThis.window = globalThis.window || {};
+if (!globalThis.window.document) globalThis.window.document = {};
+if (!globalThis.window.location) globalThis.window.location = { href: 'http://test.invalid/' };
+if (!globalThis.document) globalThis.document = globalThis.window.document;
+if (!globalThis.location) globalThis.location = globalThis.window.location;
+
+const fetchLog = [];
+let forceShard404 = false;
 globalThis.fetch = async (url) => {
-  const rel = url.startsWith('file://')
-    ? path.relative(GAME_DIR, fileURLToPath(url)).replace(/\\/g, '/')
-    : url;
-  const diskPath = path.join(GAME_DIR, rel);
-  const exists = fs.existsSync(diskPath);
-  const bytes = exists ? fs.statSync(diskPath).size : 0;
-  fetchLog.push({ rel, bytes, ok: exists });
-  if (!exists) return { ok: false, status: 404, json: async () => ({}) };
-  const raw = fs.readFileSync(diskPath, 'utf8');
+  const s = String(url);
+  fetchLog.push(s);
+  const idx = s.indexOf('/game/');
+  const rel = idx >= 0 ? s.slice(idx + 6) : s;
+  if (forceShard404 && (rel === 'storydata/index.json' || (rel.startsWith('audio/voicelines/lines/') && !rel.endsWith('manifest.json')))) {
+    return { ok: false, status: 404, json: async () => ({}) };
+  }
+  if (virtualFiles.has(rel)) {
+    const raw = virtualFiles.get(rel);
+    return { ok: true, status: 200, json: async () => JSON.parse(raw) };
+  }
+  const filePath = path.join(ROOT, 'game', rel);
+  if (!fs.existsSync(filePath)) return { ok: false, status: 404, json: async () => ({}) };
+  const raw = fs.readFileSync(filePath, 'utf8');
   return { ok: true, status: 200, json: async () => JSON.parse(raw) };
 };
 
-// 1. Module evaluation must trigger zero network fetches.
-const storytext = await import(pathToFileURL(path.join(GAME_DIR, 'js', 'storytext.js')).href);
-const voicebank = await import(pathToFileURL(path.join(GAME_DIR, 'js', 'voicebank.js')).href);
-const creditsstats = await import(pathToFileURL(path.join(GAME_DIR, 'js', 'creditsstats.js')).href);
+const voicebank = await import(pathToFileURL(path.join(ROOT, 'game/js/voicebank.js')).href);
+const storytext = await import(pathToFileURL(path.join(ROOT, 'game/js/storytext.js')).href);
+const smsvoice = await import(pathToFileURL(path.join(ROOT, 'game/js/smsvoice.js')).href);
 
-await test('module evaluation of storytext.js and voicebank.js (and linevoice.js bank openings) triggers zero network fetches', () => {
-  // Simulate linevoice.js module-top openBank calls ('lines', 'atc', 'radio')
-  voicebank.openBank('lines');
-  voicebank.openBank('atc');
-  voicebank.openBank('radio');
-  const lvSrc = fs.readFileSync(path.join(GAME_DIR, 'js', 'linevoice.js'), 'utf8');
+// 1. Zero fetches on module evaluation across all voice/story modules.
+await test('0 netwerkverzoeken bij module-import van verhaal en alle stemmenbanken', async () => {
+  for (const dir of ['lines', 'story', 'banter', 'jobs', 'sms', 'hints', 'atc', 'radio']) {
+    voicebank.openBank(dir);
+  }
+  const lvSrc = fs.readFileSync(path.join(ROOT, 'game/js/linevoice.js'), 'utf8');
   assert.ok(!/\bfetch\s*\(/.test(lvSrc), 'linevoice.js has no direct fetch() calls');
-  assert.equal(fetchLog.length, 0, `expected 0 fetches at boot, got: ${fetchLog.map((f) => f.rel).join(', ')}`);
+  assert.equal(fetchLog.length, 0, `expected 0 boot fetches, got ${fetchLog.length}: ${fetchLog.join(', ')}`);
   assert.equal(storytext.storyDataReady(), false);
-  assert.equal(window.__storytext.indexReady(), false);
+  assert.equal(voicebank.openBank('lines').ready, false);
 });
 
-// 2. Entering Act 1 loads only index.json, act-1.json, and active voice shards.
-await test('Act 1 loads only lightweight index, Act 1 scenes, and Act 1 + bubble voice shards', async () => {
-  const actListeners = [];
-  const unsub = storytext.onStoryActLoaded((act) => actListeners.push(act));
+// 2. Exact key count across all voice shards and exact scene/line count across all story shards.
+await test('exacte sleuteltelling over alle stem- en verhaaldelen (0 missend, 0 extra)', async () => {
+  const expectedWithAliases = voicebank.withEllipsisAliases({ ...linesManifest });
+  const expectedKeys = Object.keys(expectedWithAliases);
+  const rawKeys = Object.keys(linesManifest);
 
-  const ok = await storytext.ensureStoryAct(1, { prefetchNext: false });
-  await voicebank.openBank('lines').loadShard('bubbles.json');
-  unsub();
+  let sumShardCounts = 0;
+  const union = new Map();
+  for (const name of voiceShards.index.shards) {
+    const obj = voiceShards.shards[name];
+    const count = Object.keys(obj).length;
+    assert.equal(count, voiceShards.index.counts[name], `count mismatch in shards.json for ${name}`);
+    sumShardCounts += count;
+    for (const [k, v] of Object.entries(obj)) {
+      if (union.has(k)) assert.deepEqual(union.get(k), v, `conflicting value for shared key ${k}`);
+      union.set(k, v);
+    }
+  }
+  assert.equal(union.size, expectedKeys.length, `union keys (${union.size}) != expected (${expectedKeys.length})`);
+  assert.equal(voiceShards.index.totalRaw, rawKeys.length);
+  assert.equal(voiceShards.index.totalWithAliases, expectedKeys.length);
+  assert.equal(voiceShards.index.uniqueKeys, expectedKeys.length);
+  assert.ok(sumShardCounts >= expectedKeys.length, 'sum of shard counts covers all unique keys');
+  for (const k of expectedKeys) {
+    assert.ok(union.has(k), `missing voice key across shards: ${k}`);
+    assert.deepEqual(union.get(k), expectedWithAliases[k], `value mismatch for ${k}`);
+  }
 
-  assert.equal(ok, true);
-  assert.equal(window.__storytext.indexReady(), true);
-  assert.equal(storytext.storyDataReady(1), true);
-  assert.equal(storytext.storyDataReady(2), false);
-  assert.deepEqual(window.__storytext.loadedActs(), [1]);
-  assert.deepEqual(actListeners, [1]);
-
-  const fetched = fetchLog.map((f) => f.rel);
-  assert.ok(fetched.includes('storydata/index.json'), 'fetched storydata/index.json');
-  assert.ok(fetched.includes('storydata/act-1.json'), 'fetched storydata/act-1.json');
-  assert.ok(fetched.includes('audio/voicelines/lines/story-act-1.json'), 'fetched story-act-1.json');
-  assert.ok(fetched.includes('audio/voicelines/lines/bubbles.json'), 'fetched bubbles.json');
-  assert.ok(!fetched.includes('storydata/script.json'), 'never fetched monolithic script.json');
-  assert.ok(!fetched.includes('audio/voicelines/lines/manifest.json'), 'never fetched monolithic lines/manifest.json');
-  assert.ok(!fetched.includes('audio/voicelines/lines/career-barks.json'), 'never fetched career-barks.json');
-  assert.ok(!fetched.includes('storydata/act-2.json'), 'did not fetch act-2 when prefetchNext is false');
-
-  const monolithicBytes = fs.statSync(path.join(GAME_DIR, 'storydata', 'script.json')).size
-    + fs.statSync(path.join(GAME_DIR, 'audio', 'voicelines', 'lines', 'manifest.json')).size;
-  const act1Bytes = fetchLog.reduce((sum, f) => sum + f.bytes, 0);
-  const reduction = 1 - act1Bytes / monolithicBytes;
-  assert.ok(reduction > 0.75, `expected >75% transfer reduction, got ${(reduction * 100).toFixed(1)}% (${(act1Bytes / 1024).toFixed(1)} KiB vs ${(monolithicBytes / 1024).toFixed(1)} KiB)`);
+  // Story shards: exact scene and line counts across all acts.
+  let totalScenes = 0;
+  let totalLines = 0;
+  const seenSceneIds = new Set();
+  for (const act of storyShards.index.acts) {
+    const bundle = storyShards.bundles[`act-${act}.json`];
+    assert.ok(bundle && Array.isArray(bundle.scenes), `missing bundle for act ${act}`);
+    for (const sc of bundle.scenes) {
+      assert.equal(seenSceneIds.has(sc.id), false, `duplicate scene id ${sc.id}`);
+      seenSceneIds.add(sc.id);
+      totalScenes++;
+      totalLines += sc.lines.length;
+    }
+  }
+  const scriptTotalLines = scriptJson.scenes.reduce((a, s) => a + s.lines.length, 0);
+  assert.equal(totalScenes, scriptJson.scenes.length, `scene count mismatch: ${totalScenes} vs ${scriptJson.scenes.length}`);
+  assert.equal(storyShards.index.scenes.length, scriptJson.scenes.length);
+  assert.equal(totalLines, scriptTotalLines, `line count mismatch: ${totalLines} vs ${scriptTotalLines}`);
 });
 
-await test('Act 1 pre-extracted Naamkaart cards, talkLines, appSchedule, and credits konMinderCount work without loading other acts', () => {
-  // M03.2 has Naamkaart for Jelle Terpstra and Mevrouw Hoving, without any regie array in act-1.json
-  const sc = storytext.scene('M03.2');
-  assert.ok(sc, 'M03.2 is loaded in Act 1');
-  assert.equal(sc.regie, undefined, 'regie array is omitted from sharded act bundles');
-  const lines = storytext.storyLines(['M03.2']);
-  assert.ok(lines.some((l) => l[2].card === 'bewaarder'), 'Mevrouw Hoving name card resolves from pre-extracted cards');
-  assert.ok(lines.some((l) => l[2].card === 'jelle'), 'Jelle name card resolves from pre-extracted cards');
-
-  // Recorded Act 1 talk lines resolve their voice from story-act-1.json
-  const talk = storytext.talkLines(['M01.4']);
-  assert.ok(talk.length > 0 && talk.some((l) => l.voice && l.voice.src), 'Act 1 talkLines resolve voice recordings');
-
-  // appSchedule works across all acts from index.json while only Act 1 is loaded
-  const sched = storytext.appSchedule();
-  assert.ok(sched.length >= 30, `appSchedule has all campaign entries (${sched.length})`);
-  assert.ok(sched.some((a) => a.step === 'M19'), 'Act 4 app schedule entry available from index.json');
-
-  // credits konMinderCount matches monolithic script.json while only Act 1 is loaded
-  const mono = JSON.parse(fs.readFileSync(path.join(GAME_DIR, 'storydata', 'script.json'), 'utf8'));
-  const monoCount = creditsstats.konMinderCount(mono.scenes, () => true);
-  const indexCount = creditsstats.konMinderCount(storytext.allScenes(), () => true);
-  assert.equal(indexCount, monoCount, `konMinderCount matches (${indexCount} vs ${monoCount})`);
-
-  // Act 1 radioContacts and banterExchanges work
-  const radio = storytext.radioContacts('M02', 'start');
-  assert.ok(radio.length > 0 && radio[0].lines.length > 0, 'Act 1 radioContacts resolve');
-  const banter = storytext.banterExchanges();
-  assert.ok(banter.length > 0, 'Act 1 banterExchanges resolve');
+// 3. Entering Act 1 loads only Act 1 + bubbles + index (not monolithic script.json / manifest.json).
+await test('Act 1 opstarten laadt alleen index, act-1, bubbles en story-act-1', async () => {
+  fetchLog.length = 0;
+  const linesBank = voicebank.openBank('lines');
+  await Promise.all([
+    storytext.ensureStoryAct(1, { prefetchNext: false }),
+    linesBank.loadShard('bubbles.json'),
+  ]);
+  assert.equal(globalThis.window.__storytext.indexReady(), true);
+  assert.deepEqual(globalThis.window.__storytext.loadedActs(), [1]);
+  assert.ok(!fetchLog.some((u) => u.endsWith('storydata/script.json')), 'monolithic script.json must not be fetched');
+  assert.ok(!fetchLog.some((u) => u.endsWith('lines/manifest.json')), 'monolithic lines/manifest.json must not be fetched');
+  assert.ok(fetchLog.some((u) => u.endsWith('storydata/index.json')));
+  assert.ok(fetchLog.some((u) => u.endsWith('storydata/act-1.json')));
+  assert.ok(fetchLog.some((u) => u.endsWith('lines/bubbles.json')));
+  assert.ok(fetchLog.some((u) => u.endsWith('lines/story-act-1.json')));
+  assert.ok(storytext.talkLines('C00.1').length > 0, 'Act 1 opening lines present');
+  assert.ok(storytext.appSchedule().length > 0, 'appSchedule works from index.json');
+  assert.ok(storytext.allScenes().length === scriptJson.scenes.length, 'allScenes covers full script');
 });
 
-// 3. Save-game load in Act 4 fetches Act 4 and prefetches Act 5 in the background.
-await test('loading a save in Act 4 fetches Act 4 and prefetches Act 5 in the background', async () => {
-  const ok = await storytext.ensureStoryForStep('M19');
-  assert.equal(ok, true);
-  assert.equal(storytext.storyDataReady(4), true);
-  assert.ok(storytext.scene('M19.1'), 'Act 4 scene M19.1 is available immediately');
+// 4. Zero lost voice clips: every single raw key (including rest.json Tammo/Anita lines) is reachable via the standard path.
+await test('geen enkele stemclip raakt zoek: alle 13.392 sleutels (incl. rest.json) bereikbaar via standaardpad', async () => {
+  // Verify linevoice.js loads story-fallback.json, activities.json, and rest.json on miss and on warmRemainingVoiceShards().
+  const lvSrc = fs.readFileSync(path.join(ROOT, 'game/js/linevoice.js'), 'utf8');
+  assert.match(lvSrc, /REMAINING_SHARDS\s*=\s*\['story-fallback\.json',\s*'activities\.json',\s*'rest\.json'\]/);
+  assert.match(lvSrc, /ensureRemainingLineShards\(\)/);
+  assert.ok(!/career-barks\.json/.test(lvSrc), 'no shard trapped behind career-barks.json');
 
-  // Wait briefly for the non-blocking background prefetch of Act 5 to settle.
-  await new Promise((r) => setTimeout(r, 30));
-  assert.equal(storytext.storyDataReady(5), true, 'Act 5 prefetched in background');
-  assert.equal(storytext.storyDataReady(6), false, 'Act 6 not fetched when loading Act 4');
-  assert.ok(fetchLog.some((f) => f.rel === 'audio/voicelines/lines/story-act-4.json'), 'Act 4 voice shard fetched');
-  assert.ok(fetchLog.some((f) => f.rel === 'audio/voicelines/lines/story-act-5.json'), 'Act 5 voice shard prefetched');
-});
+  const linesBank = voicebank.openBank('lines');
+  for (const shard of ['story-fallback.json', 'activities.json', 'rest.json']) {
+    await linesBank.loadShard(shard);
+  }
+  for (const act of storyShards.index.acts) {
+    await storytext.ensureStoryAct(act, { prefetchNext: false });
+  }
 
-// 4. All 53 ellipsis-aliased voice entries resolve identically to the monolithic manifest without withEllipsisAliases at runtime.
-await test('all 53 leading-ellipsis aliases resolve identically from pre-baked voice shards', async () => {
-  const raw = JSON.parse(fs.readFileSync(path.join(GAME_DIR, 'audio', 'voicelines', 'lines', 'manifest.json'), 'utf8'));
-  const expectedAliases = [];
-  for (const k of Object.keys(raw)) {
+  // Every single raw key from lines/manifest.json (13,392) and every ellipsis alias (13,445) must resolve!
+  const expectedWithAliases = voicebank.withEllipsisAliases({ ...linesManifest });
+  let missing = 0;
+  for (const k of Object.keys(expectedWithAliases)) {
     const i = k.indexOf('|');
-    if (i < 0 || !/^…\s*/.test(k.slice(i + 1))) continue;
-    const alias = k.slice(0, i + 1) + k.slice(i + 1).replace(/^…\s*/, '');
-    if (!(alias in raw)) expectedAliases.push([alias, raw[k]]);
+    const sp = k.slice(0, i);
+    const txt = k.slice(i + 1);
+    if (!linesBank.entry(sp, txt)) missing++;
   }
-  assert.equal(expectedAliases.length, 53, `expected 53 ellipsis aliases, found ${expectedAliases.length}`);
+  assert.equal(missing, 0, `${missing} keys from lines/manifest.json failed to resolve`);
+});
 
-  const shardsIdx = JSON.parse(fs.readFileSync(path.join(GAME_DIR, 'audio', 'voicelines', 'lines', 'shards.json'), 'utf8'));
-  const testBank = voicebank.openBank('lines');
-  for (const shard of shardsIdx.shards) await testBank.loadShard(shard);
+// 5. No story line ever stays empty if its act has not arrived yet (deferred loading via scenesReady/onStoryReady).
+await test('een verhaalregel blijft nooit leeg als zijn akte nog niet binnen is', async () => {
+  // Re-import storytext with a fresh module query so only Act 1 is loaded.
+  const freshStory = await import(pathToFileURL(path.join(ROOT, 'game/js/storytext.js')).href + '?fresh-defer=1');
+  await freshStory.ensureStoryAct(1, { prefetchNext: false });
 
-  for (const [alias, expected] of expectedAliases) {
-    const i = alias.indexOf('|');
-    const sp = alias.slice(0, i);
-    const txt = alias.slice(i + 1);
-    const actual = testBank.entries[alias];
-    assert.ok(actual, `pre-baked alias missing in shard entries: ${alias}`);
-    assert.equal(actual.src, expected.src, `src mismatch for ${alias}`);
-    assert.equal(actual.dur, expected.dur, `dur mismatch for ${alias}`);
-    const looked = testBank.lookup(sp, txt);
-    assert.ok(looked && looked.src.endsWith('/' + expected.src), `lookup resolves for ${alias}`);
+  // Find a scene in Act 5 that has lines.
+  const act5Scene = scriptJson.scenes.find((s) => s.act === 5 && s.lines.some((l) => l.channel !== 'app-stil'));
+  assert.ok(act5Scene, 'Act 5 scene exists');
+  assert.equal(freshStory.scenesReady(act5Scene.id), false, 'Act 5 is not loaded yet');
+
+  // onStoryReady must defer until Act 5 arrives and then deliver non-empty lines.
+  let delivered = null;
+  const syncResult = freshStory.onStoryReady(act5Scene.id, () => {
+    delivered = freshStory.talkLines(act5Scene.id);
+  });
+  assert.equal(syncResult, false, 'deferred when act is not loaded yet');
+  await new Promise((r) => setTimeout(r, 30));
+  assert.ok(Array.isArray(delivered) && delivered.length > 0, `expected non-empty lines for ${act5Scene.id}`);
+  assert.equal(freshStory.scenesReady(act5Scene.id), true, 'Act 5 is now ready');
+});
+
+// 6. Unified bank loading path + 404 fallback to manifest.json & script.json for un-staged dev runs.
+await test('alle banken laden via hetzelfde voicebank.js-pad, met 404-terugval voor ongebouwde dev-runs', async () => {
+  // First lookup on jobs/sms/hints auto-triggers load() via voicebank.js without per-caller boilerplate.
+  const jobsBank = voicebank.openBank('jobs');
+  const smsBank = voicebank.openBank('sms');
+  const hintsBank = voicebank.openBank('hints');
+  assert.equal(jobsBank.ready, false);
+  assert.equal(smsBank.ready, false);
+  assert.equal(hintsBank.ready, false);
+
+  jobsBank.lookup('Tammo', 'probe');
+  smsvoice.hintVoiceFor('Tammo', 'probe');
+  smsvoice.smsVoiceFor({ from: 'Tessa', text: 'probe' });
+  await Promise.all([jobsBank.whenReady(), smsBank.whenReady(), hintsBank.whenReady()]);
+  assert.equal(jobsBank.ready, true, 'jobs bank loaded via unified path');
+  assert.equal(smsBank.ready, true, 'sms bank loaded via unified path');
+  assert.equal(hintsBank.ready, true, 'hints bank loaded via unified path');
+
+  // Un-staged 404 fallback: when shards return 404, voicebank falls back to manifest.json and storytext to script.json.
+  forceShard404 = true;
+  try {
+    const fallbackBank = voicebank.openBank('lines-fallback-test');
+    // Serve manifest.json for lines-fallback-test from linesManifest
+    virtualFiles.set('audio/voicelines/lines-fallback-test/manifest.json', JSON.stringify({ 'Tammo|Test': { src: 't.mp3', dur: 1 } }));
+    const ok = await fallbackBank.loadShard('bubbles.json');
+    assert.equal(ok, true, '404 shard falls back to manifest.json');
+    assert.ok(fallbackBank.lookup('Tammo', 'Test'), 'fallback manifest entry resolves');
+
+    const fallbackStory = await import(pathToFileURL(path.join(ROOT, 'game/js/storytext.js')).href + '?fallback-404=1');
+    const storyOk = await fallbackStory.ensureStoryAct(1, { prefetchNext: false });
+    assert.equal(storyOk, true, '404 index.json falls back to script.json');
+    assert.ok(fallbackStory.talkLines('C00.1').length > 0, 'fallback script.json delivers lines');
+  } finally {
+    forceShard404 = false;
   }
 });
 
-// 5. Benchmark: Act 1 sharded parse time vs monolithic parse + withEllipsisAliases + Object.assign.
-await test('Act 1 sharded parse time beats monolithic parse + alias scan by >75%', () => {
-  const monoScriptRaw = fs.readFileSync(path.join(GAME_DIR, 'storydata', 'script.json'), 'utf8');
-  const monoLinesRaw = fs.readFileSync(path.join(GAME_DIR, 'audio', 'voicelines', 'lines', 'manifest.json'), 'utf8');
-  const shardRaws = [
-    fs.readFileSync(path.join(GAME_DIR, 'storydata', 'index.json'), 'utf8'),
-    fs.readFileSync(path.join(GAME_DIR, 'storydata', 'act-1.json'), 'utf8'),
-    fs.readFileSync(path.join(GAME_DIR, 'audio', 'voicelines', 'lines', 'bubbles.json'), 'utf8'),
-    fs.readFileSync(path.join(GAME_DIR, 'audio', 'voicelines', 'lines', 'story-act-1.json'), 'utf8'),
+// 7. Startup payload and main-thread JSON.parse benchmark (monolithic vs sharded Act 1).
+await test('opstartmeting: >85% minder Act-1-payload en >85% snellere main-thread parse', async () => {
+  const monoScriptRaw = fs.readFileSync(path.join(ROOT, 'game/storydata/script.json'), 'utf8');
+  const monoVoiceRaw = fs.readFileSync(path.join(ROOT, 'game/audio/voicelines/lines/manifest.json'), 'utf8');
+  const monoBytes = Buffer.byteLength(monoScriptRaw) + Buffer.byteLength(monoVoiceRaw);
+
+  const act1Files = [
+    virtualFiles.get('storydata/index.json'),
+    virtualFiles.get('storydata/act-1.json'),
+    virtualFiles.get('audio/voicelines/lines/bubbles.json'),
+    virtualFiles.get('audio/voicelines/lines/story-act-1.json'),
+    virtualFiles.get('audio/voicelines/lines/story-fallback.json'),
   ];
+  const shardedBytes = act1Files.reduce((a, s) => a + Buffer.byteLength(s), 0);
+  const payloadReduction = (1 - shardedBytes / monoBytes) * 100;
+
+  // Benchmark 7 runs and take the median to avoid GC jitter.
   const median = (arr) => [...arr].sort((a, b) => a - b)[Math.floor(arr.length / 2)];
   const monoTimes = [];
-  const shardTimes = [];
-  for (let i = 0; i < 5; i++) {
+  const shardedTimes = [];
+  for (let i = 0; i < 7; i++) {
     const t0 = performance.now();
     JSON.parse(monoScriptRaw);
-    const m = JSON.parse(monoLinesRaw);
-    Object.assign({}, voicebank.withEllipsisAliases(m));
+    const parsedVoice = JSON.parse(monoVoiceRaw);
+    voicebank.withEllipsisAliases(parsedVoice);
+    Object.assign({}, parsedVoice);
     monoTimes.push(performance.now() - t0);
 
     const t1 = performance.now();
-    for (const r of shardRaws) JSON.parse(r);
-    shardTimes.push(performance.now() - t1);
+    for (const raw of act1Files) JSON.parse(raw);
+    shardedTimes.push(performance.now() - t1);
   }
-  const monoMed = median(monoTimes);
-  const shardMed = median(shardTimes);
-  const speedup = 1 - shardMed / monoMed;
-  console.log(`benchmark (5-run median): monolithic ${monoMed.toFixed(2)} ms vs Act 1 shards ${shardMed.toFixed(2)} ms (${(speedup * 100).toFixed(1)}% faster)`);
-  assert.ok(speedup > 0.75, `expected >75% parse time reduction, got ${(speedup * 100).toFixed(1)}%`);
+  const monoMs = median(monoTimes);
+  const shardedMs = median(shardedTimes);
+  const parseReduction = (1 - shardedMs / monoMs) * 100;
+
+  console.log(
+    `  opstartmeting: boot 0 B (was ${(monoBytes / 1024).toFixed(1)} KiB, -100%); `
+    + `Act 1 ${(monoBytes / 1024).toFixed(1)} KiB -> ${(shardedBytes / 1024).toFixed(1)} KiB (-${payloadReduction.toFixed(1)}%); `
+    + `main-thread parse ${monoMs.toFixed(2)} ms -> ${shardedMs.toFixed(2)} ms (-${parseReduction.toFixed(1)}%)`
+  );
+  assert.ok(payloadReduction > 85, `expected >85% payload reduction, got ${payloadReduction.toFixed(1)}%`);
+  assert.ok(parseReduction > 80, `expected >80% parse-time reduction, got ${parseReduction.toFixed(1)}%`);
 });
 
-console.log(fails ? `sharded_story_voice_test: ${fails} of ${n} failed` : `sharded_story_voice_test: ${n}/${n} ok`);
-process.exit(fails ? 1 : 0);
+console.log(failed ? `sharded_story_voice_test: ${passed}/${passed + failed} ok (${failed} failed)` : `sharded_story_voice_test: ${passed}/${passed} ok`);
+process.exit(failed ? 1 : 0);

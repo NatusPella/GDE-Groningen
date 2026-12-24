@@ -105,7 +105,7 @@ import { initMissions, updateMissions, cancelActiveMission, setMissionHooks } fr
 import { frameEscalatieTekst, FRAME_ESCALATE_AFTER } from './framesafetekst.js';
 import { SOFTLOCK_TEXT } from './softlock.js';
 import { initStory, updateStory, updateSoftlock, currentStep, storyBridgeView, storyGateProgress, ensureStoryReadyForCurrentStep } from './story.js';
-import { ensureBubbleVoices } from './linevoice.js';
+import { ensureBubbleVoices, warmRemainingVoiceShards } from './linevoice.js';
 import { updateStoryBridge } from './storybridgerun.js';
 import { updateCareerDebuts } from './careerdebutrun.js';
 import { updateRankMoments } from './rankmomentsrun.js';
@@ -1355,6 +1355,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   document.body.classList.add('game-started');
   ensureStoryReadyForCurrentStep();
   ensureBubbleVoices();
+  warmRemainingVoiceShards();
   markLoad('gameStart');
   // De montage ruimt de vooraf gepinde tegels zelf op; loopt hij niet (of is hij
   // al klaar), dan mogen ze hier alsnog vrij.

@@ -21,34 +21,41 @@ export const EXTRA_LINE_BANKS = ['atc', 'radio'];
 const extraBanks = EXTRA_LINE_BANKS.map((d) => [d, openBank(d)]);
 export const extraSrc = (dir, src) => (src.startsWith(dir + '/') ? src.slice(dir.length + 1) : src);
 
-// Lazy shard loaders for the sharded lines manifest (built by scripts/build_voice_shards.mjs).
-export const ensureLineShard = (file) => bank.loadShard(file);
-export const ensureBubbleVoices = () => bank.loadShard('bubbles.json');
-export const ensureStoryFallbackVoices = () => bank.loadShard('story-fallback.json');
-export const ensureActivityVoices = () => bank.loadShard('activities.json');
-export const ensureCareerBarkVoices = () => bank.loadShard('career-barks.json');
-export const ensureExtraLineBanks = () => Promise.all(extraBanks.map(([, b]) => b.load()));
+// Sharded lines manifest (generated at build time by desktop/build.mjs via scripts/build_voice_shards.mjs).
+const REMAINING_SHARDS = ['story-fallback.json', 'activities.json', 'rest.json'];
+let warmScheduled = false;
 
-export function ensureActVoiceShard(act) {
-  const n = Number(act);
-  if (!Number.isInteger(n) || n < 1) return Promise.resolve(false);
-  return Promise.all([
-    bank.loadShard(`story-act-${n}.json`),
-    bank.loadShard('story-fallback.json'),
-  ]).then((res) => res[0]);
+export const ensureBubbleVoices = () => bank.loadShard('bubbles.json');
+
+function ensureRemainingLineShards() {
+  const tasks = REMAINING_SHARDS.map((f) => bank.loadShard(f));
+  for (const [, b] of extraBanks) tasks.push(b.load());
+  return Promise.all(tasks);
+}
+
+// Schedule background loading of all remaining non-act voice shards after gameplay starts,
+// so boot stays fast while guaranteeing zero clips are ever unreachable.
+export function warmRemainingVoiceShards() {
+  if (warmScheduled) return;
+  warmScheduled = true;
+  const run = () => { ensureRemainingLineShards(); };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1500 });
+  else if (typeof setTimeout === 'function') setTimeout(run, 800);
+  else run();
 }
 
 export function lineVoiceFor(speaker, text) {
   const who = speaker || NARRATOR;
-  const hit = bank.lookup(who, text);
-  if (hit) return hit;
+  if (bank.ready) {
+    const hit = bank.lookup(who, text);
+    if (hit) return hit;
+  }
   for (const [d, b] of extraBanks) {
     const e = b.entry(who, text);
     if (e) return { src: b.dir + extraSrc(d, e.src), dur: e.dur };
   }
-  // Lazily load activity and extra banks when a non-story line is requested.
-  if (!bank.hasShard('activities.json')) ensureActivityVoices();
-  for (const [, b] of extraBanks) if (!b.ready) b.load();
+  // Ensure all non-act shards (story-fallback, activities, rest) and extra banks are loading on any miss.
+  ensureRemainingLineShards();
   return null;
 }
 
@@ -62,9 +69,11 @@ export const lineVoicesRetry = () => bank.retry();
 // Same entry with src relative to audio/voicelines/story/, for the story
 // cutscenes that resolve recordings against that folder.
 export function storyLineVoice(speaker, text) {
-  if (!bank.hasShard('story-fallback.json')) ensureStoryFallbackVoices();
+  if (!bank.hasShard('story-fallback.json')) bank.loadShard('story-fallback.json');
   const v = voices[speaker + '|' + text];
-  return v ? { src: '../lines/' + v.src, dur: v.dur } : null;
+  if (v) return { src: '../lines/' + v.src, dur: v.dur };
+  ensureRemainingLineShards();
+  return null;
 }
 
 function bubbleEntry(text, female) {

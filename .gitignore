@@ -109,3 +109,15 @@ wasm/target/
 *.keystore
 *.jks
 android/keystore.properties
+
+# verhaal- en stemmenshards (gegenereerd bij het bouwen door desktop/build.mjs, niet in git)
+game/storydata/index.json
+game/storydata/act-*.json
+game/audio/voicelines/lines/shards.json
+game/audio/voicelines/lines/bubbles.json
+game/audio/voicelines/lines/story-act-*.json
+game/audio/voicelines/lines/story-fallback.json
+game/audio/voicelines/lines/activities.json
+game/audio/voicelines/lines/rest.json
+game/audio/voicelines/lines/career-barks.json
+

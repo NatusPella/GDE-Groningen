@@ -95,7 +95,7 @@ import { THIRD_PARTY_CARDS } from './credits.js';
 import { REMEMBRANCE } from './beppe_texts.js';
 import { SERIES, GAME_TITLE, STORY_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
-import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes, ensureStoryAct, ensureStoryForStep, hasUnloadedRadioContacts } from './storytext.js';
+import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes, ensureStoryAct, ensureStoryForStep, hasUnloadedRadioContacts, scenesReady, onStoryReady } from './storytext.js';
 import { openingRaaktWereld, openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate, openingGroepOverslaan } from './openingstart.js';
 import { updateStoryTalk, stopTalk, playTalk, talkActive } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
@@ -207,8 +207,7 @@ export function ensureStoryReadyForCurrentStep() {
 // script that hang on a step, at its start or after it. App texts show as a phone card and are never read
 // aloud. Sent once per save (a flag), so loading mid-step does not repeat them.
 function sendScript(step, at) {
-  if (!storyDataReady()) return;
-  if (hasUnloadedRadioContacts(step.id, at)) { ensureStepActLoaded(step); return; }
+  if (!storyDataReady(step.id) || hasUnloadedRadioContacts(step.id, at)) { ensureStepActLoaded(step); return; }
   const key = `script:${step.id}:${at}`;
   if (state.flags.has(key)) return;
   state.flags.add(key);
@@ -222,7 +221,7 @@ function sendScript(step, at) {
 function homeSceneOf(step) {
   const h = step.homeScene;
   if (!h || !h.id) return h || null;
-  if (!storyDataReady()) return { ...h, lines: [] };
+  if (!scenesReady(h.id)) return { ...h, lines: [] };
   return { ...h, lines: storyLines(h.id).map(([k, text, o]) => [k === 'V' ? 'rikus' : k, text, { tag: o.tag }]) };
 }
 
@@ -324,7 +323,12 @@ function stapTelling(st) {
   if (t === 'padel') return getPadelMatchCount();
   return NaN;
 }
-function dienstScene(id) { if (playStepScene(world, id, storyLines(id, {}))) return; playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 }); }
+function dienstScene(id) {
+  onStoryReady(id, () => {
+    if (playStepScene(world, id, storyLines(id, {}))) return;
+    playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 });
+  });
+}
 const landmarksIn = (st) => {
   const [cx, cy] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
   return HERKENNINGSPUNTEN.filter((p) => Math.hypot(p.x - cx, p.y - cy) <= st.goal.r);
@@ -421,7 +425,7 @@ const GOALS = {
       const wachtOp = b.phase === 'wait' ? openingBlockers({ laden: !!(lb && lb.blockers.length),
         started: gestart, client: world.coopRole === 'client', gate: gateOn(), groep: groepInSpel(world, { startSamen: startSamenAan() }),
         missionActive: isMissionActive(), cinematicActive: isCinematicActive(), startActive: isCinematicActive('start'), sinceCinematicS: sinceCinematic(),
-        narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn, dataReady: storyDataReady(),
+        narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn, dataReady: scenesReady(['C00.1', 'C00.2', 'C00.3']),
       }) : [];
       document.body.classList.toggle('opening-wacht', openingCover({ phase: b.phase, sinceStartS: b.startAt == null ? null : (performance.now() - b.startAt) / 1000,
         sincePlayS: b.playAt == null ? null : (performance.now() - b.playAt) / 1000, filmOn: isCinematicActive(), blockers: wachtOp }));
@@ -470,7 +474,7 @@ const GOALS = {
       if (b.phase === 'klaar') return true;
       if (b.phase === 'speelt') return false;
       const calm = !isMissionActive() && !isCinematicActive() && sinceCinematic() > 1 && !narrativeBusy() && !world.pigeonMode && !world.pendingRespawn;
-      if (!calm || !storyDataReady()) return false;
+      if (!calm || !storyDataReady(st.goal && st.goal.scene ? st.goal.scene : null)) return false;
       if (playAfscheid(st, b)) b.phase = 'speelt';
       else if (world.time - rt.enteredAt > 600) b.phase = 'klaar'; // the scene can never block the story: after ten minutes of trying, the step passes
       return false;
@@ -940,7 +944,7 @@ export function replayOpening(vooraf) { // vooraf: draait pas als de opening kan
     started: document.body.classList.contains('game-started'), client: world.coopRole === 'client', session: !!(world.coopNet && !world.coopSolo),
     openingDue: !!st && !st.end && !!st.goal && st.goal.type === 'opening',
     missionActive: isMissionActive(), cinematicActive: isCinematicActive(), narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn,
-    inVehicle: !!(p && p.inVehicle), dataReady: storyDataReady(),
+    inVehicle: !!(p && p.inVehicle), dataReady: scenesReady(['C00.1', 'C00.2', 'C00.3']),
   });
   const reden = openingReplayGate(!p && !blockers.length ? ['geen speler'] : blockers, vooraf);
   if (reden) return reden;
@@ -1698,7 +1702,17 @@ export function initStory(w) {
   setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: (cw, i) => { const ok = swapDone(cw, i); if (ok) anchorEarly(cw, i); return ok; } });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
-  Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({ getWorld: () => world, busy: busyNow, talking: talkActive, playLines: (id, from) => { if (playStepScene(world, from ? `${id}@${from}` : id, storyLines(id, { from }))) return; playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 }); } }));
+  Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({
+    getWorld: () => world,
+    busy: busyNow,
+    talking: talkActive,
+    playLines: (id, from) => {
+      onStoryReady(id, () => {
+        if (playStepScene(world, from ? `${id}@${from}` : id, storyLines(id, { from }))) return;
+        playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 });
+      });
+    },
+  }));
   setMeetHook(meet);
   applySwitchHook({ mag: (x) => !(isCinematicActive() || isMissionActive() || x.pigeonMode || x.pendingRespawn || hoofdspeler(x).ragdoll), toon: (x, tekst) => { flash(); x.addMessage(tekst, 3); } });
   // #986: is de opening de eerstvolgende film, dan slaat de spelstart zijn vlucht-in over (cinematics.js)

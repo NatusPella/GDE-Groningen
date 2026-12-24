@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Partitions game/audio/voicelines/lines/manifest.json into minified category shards with
 // leading-ellipsis aliases pre-baked at build time, eliminating the runtime key scan and
-// monolithic download on startup.
-//   node scripts/build_voice_shards.mjs          writes shards under game/audio/voicelines/lines/
-//   node scripts/build_voice_shards.mjs --check  fails when any committed shard is stale
+// monolithic download on startup. Shards are generated at build time (desktop/build.mjs),
+// never committed to git.
+//   node scripts/build_voice_shards.mjs --out=<dir>  writes shards into <dir>
+//   node scripts/build_voice_shards.mjs --check      verifies 100% key parity in memory
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,15 +26,15 @@ function addWithAlias(target, key, val, fullManifest) {
   }
 }
 
-export function buildVoiceShards() {
-  const rawManifest = JSON.parse(fs.readFileSync(LINES_MANIFEST, 'utf8'));
+export function buildVoiceShards({ linesManifest = null, script = null } = {}) {
+  const rawManifest = linesManifest || JSON.parse(fs.readFileSync(LINES_MANIFEST, 'utf8'));
   const fullWithAliases = withEllipsisAliases({ ...rawManifest });
-  const script = JSON.parse(fs.readFileSync(SCRIPT_FILE, 'utf8'));
+  const storyScript = script || JSON.parse(fs.readFileSync(SCRIPT_FILE, 'utf8'));
 
   // 1. Identify story lines per act (keys in lines manifest referenced by script.json scenes).
   const storyActs = new Map();
   const allStoryKeys = new Set();
-  for (const sc of script.scenes) {
+  for (const sc of storyScript.scenes) {
     for (const l of sc.lines) {
       if (l.rec !== 'lines') continue;
       const k = (l.voice || l.speaker) + '|' + l.text;
@@ -70,7 +71,7 @@ export function buildVoiceShards() {
   for (const act of actNums) shards[`story-act-${act}.json`] = {};
   shards['story-fallback.json'] = {};
   shards['activities.json'] = {};
-  shards['career-barks.json'] = {};
+  shards['rest.json'] = {};
 
   const assigned = new Set();
 
@@ -106,18 +107,21 @@ export function buildVoiceShards() {
     assigned.add(k);
   }
 
-  // Remaining entries (career barks and any uncollected lines)
+  // Remaining entries (career beats, extra Tammo/Tessa/NPC lines, nav, DJs — loaded via linevoice.js standard path)
   for (const [k, v] of Object.entries(rawManifest)) {
     if (assigned.has(k)) continue;
-    addWithAlias(shards['career-barks.json'], k, v, rawManifest);
+    addWithAlias(shards['rest.json'], k, v, rawManifest);
     assigned.add(k);
   }
 
-  // Verify completeness: union of all shard keys must match fullWithAliases exactly.
+  // Verify completeness: union of all shard keys must match fullWithAliases exactly (no missing, no extra).
   const unionKeys = new Set();
   for (const obj of Object.values(shards)) for (const k of Object.keys(obj)) unionKeys.add(k);
   for (const k of Object.keys(fullWithAliases)) {
     if (!unionKeys.has(k)) throw new Error(`missing key in voice shards: ${k}`);
+  }
+  if (unionKeys.size !== Object.keys(fullWithAliases).length) {
+    throw new Error(`voice shard key count mismatch: union=${unionKeys.size}, expected=${Object.keys(fullWithAliases).length}`);
   }
 
   const index = {
@@ -126,29 +130,32 @@ export function buildVoiceShards() {
     counts: Object.fromEntries(Object.entries(shards).map(([name, obj]) => [name, Object.keys(obj).length])),
     totalRaw: Object.keys(rawManifest).length,
     totalWithAliases: Object.keys(fullWithAliases).length,
+    uniqueKeys: unionKeys.size,
   };
 
   return { index, shards };
 }
 
+// Write shards.json and all shard files into a build output directory (generated at build time, never committed to git).
+export function writeVoiceShards(outDir, opts = {}) {
+  const { index, shards } = buildVoiceShards(opts);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'shards.json'), JSON.stringify(index));
+  for (const [name, obj] of Object.entries(shards)) {
+    fs.writeFileSync(path.join(outDir, name), JSON.stringify(obj));
+  }
+  return { index, shards };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { index, shards } = buildVoiceShards();
-  const outputs = [
-    [path.join(LINES_DIR, 'shards.json'), JSON.stringify(index)],
-    ...Object.entries(shards).map(([name, obj]) => [path.join(LINES_DIR, name), JSON.stringify(obj)]),
-  ];
-  const normalize = (t) => t.replace(/\r\n/g, '\n');
+  const outArg = process.argv.find((a) => a.startsWith('--out='));
   if (process.argv.includes('--check')) {
-    for (const [file, content] of outputs) {
-      if (!fs.existsSync(file) || normalize(fs.readFileSync(file, 'utf8')) !== content) {
-        console.log(`${path.relative(REPO, file)} is stale: run node scripts/build_voice_shards.mjs`);
-        process.exit(1);
-      }
-    }
+    const { index } = buildVoiceShards();
     console.log(`voice shards ok: ${index.shards.length} shards (${index.totalRaw} raw, ${index.totalWithAliases} with pre-baked ellipsis aliases)`);
   } else {
-    for (const [file, content] of outputs) fs.writeFileSync(file, content);
-    console.log(`wrote ${index.shards.length} voice shards (${index.totalRaw} raw, ${index.totalWithAliases} with pre-baked ellipsis aliases):`);
+    const outDir = outArg ? path.resolve(outArg.slice(6)) : LINES_DIR;
+    const { index, shards } = writeVoiceShards(outDir);
+    console.log(`wrote ${index.shards.length} voice shards to ${path.relative(REPO, outDir)} (${index.totalRaw} raw, ${index.totalWithAliases} with pre-baked ellipsis aliases):`);
     for (const name of index.shards) {
       const kb = (Buffer.byteLength(JSON.stringify(shards[name])) / 1024).toFixed(1);
       console.log(`  ${name.padEnd(22)} ${String(index.counts[name]).padStart(5)} keys  ${kb.padStart(6)} KiB`);

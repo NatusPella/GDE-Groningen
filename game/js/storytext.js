@@ -1,5 +1,5 @@
 // The new story's text (game/storydata/script.json, built from docs/verhaal/nieuw/09-script-akte*.md
-// by scripts/build_story_data.mjs) as the game plays it.
+// by scripts/build_story_data.mjs; sharded into index.json + act-*.json at build time by desktop/build.mjs).
 //
 // A line is `textOnly` when no recording exists for its exact text: it is shown (subtitle, talk
 // line, phone card, radio card) with the speaker's name and colour for a readable time and
@@ -20,7 +20,6 @@ import { openBank } from './voicebank.js';
 const BASE = typeof document !== 'undefined' || typeof location !== 'undefined' ? new URL('../', import.meta.url).href : '';
 const BANKS = { story: openBank('story'), lines: openBank('lines'), banter: openBank('banter') };
 const DIRS = { story: BANKS.story.dir, lines: BANKS.lines.dir, banter: BANKS.banter.dir };
-const ACT_BUNDLE = { 1: 'act-1.json', 2: 'act-2.json', 3: 'act-3.json', 4: 'act-4.json', 5: 'act-5.json', 6: 'act-6.json', 7: 'act-7.json' };
 
 let syntheticData = null;
 let indexData = null;
@@ -52,16 +51,54 @@ function notifyActLoaded(act) {
   }
 }
 
+function populateFromFullScript(d) {
+  if (!d || !Array.isArray(d.scenes)) return null;
+  const acts = [...new Set(d.scenes.map((s) => s.act))].sort((a, b) => a - b);
+  indexData = {
+    acts,
+    speakers: d.speakers || {},
+    scenes: d.scenes.map((s) => ({
+      id: s.id, act: s.act, step: s.step, kind: s.kind, lines: s.lines.length,
+      ...(s.anchor ? { anchor: s.anchor } : {}),
+      ...(s.pool ? { pool: s.pool } : {}),
+    })),
+    apps: computeAppSchedule(d.scenes),
+  };
+  indexMetaById = new Map(indexData.scenes.map((s) => [s.id, s]));
+  stepToAct = new Map();
+  for (const s of indexData.scenes) {
+    if (s.step && !stepToAct.has(s.step)) stepToAct.set(s.step, s.act);
+  }
+  for (const act of acts) {
+    const actScenes = d.scenes.filter((s) => s.act === act);
+    loadedActs.set(act, actScenes);
+    actPromises.set(act, Promise.resolve(true));
+    for (const sc of actScenes) byId.set(sc.id, sc);
+  }
+  for (const act of acts) notifyActLoaded(act);
+  return indexData;
+}
+
 // Lazily load the lightweight storydata/index.json metadata index (deduplicated).
+// Falls back to storydata/script.json on 404 (e.g. un-staged dev checkout without build shards).
 function loadStoryIndex() {
   if (syntheticData) return Promise.resolve(syntheticData);
   if (indexData) return Promise.resolve(indexData);
   if (indexPromise) return indexPromise;
   if (typeof fetch !== 'function' || !BASE) return Promise.resolve(null);
   indexPromise = fetch(BASE + 'storydata/index.json')
-    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => {
+      if (r.ok) return r.json();
+      if (r.status === 404) {
+        return fetch(BASE + 'storydata/script.json')
+          .then((r2) => (r2.ok ? r2.json() : null))
+          .then((d) => (d ? populateFromFullScript(d) : null));
+      }
+      return null;
+    })
     .then((idx) => {
       if (!idx) { indexPromise = null; return null; }
+      if (indexData) return indexData; // already populated by script.json fallback
       indexData = idx;
       indexMetaById = new Map((idx.scenes || []).map((s) => [s.id, s]));
       stepToAct = new Map();
@@ -92,7 +129,7 @@ export async function ensureStoryAct(act, { prefetchNext = true } = {}) {
 
   let p = actPromises.get(n);
   if (!p) {
-    p = fetch(BASE + 'storydata/' + (ACT_BUNDLE[n] || `act-${n}.json`))
+    p = fetch(BASE + `storydata/act-${n}.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((bundle) => {
         if (!bundle || !Array.isArray(bundle.scenes)) { actPromises.delete(n); return false; }
@@ -121,14 +158,44 @@ export async function ensureStoryForStep(stepId, opts = {}) {
   return ensureStoryAct(act, opts);
 }
 
-// Resolve the act number for a scene ID from the index and ensure its bundle is loaded.
-export async function ensureStoryForScene(sceneId, opts = {}) {
+// Ensure every act bundle needed for one or more scene IDs is loaded.
+export async function ensureStoryForScenes(ids, opts = {}) {
   if (syntheticData) return true;
   const idx = await loadStoryIndex();
   if (!idx) return false;
-  const meta = sceneId ? indexMetaById.get(sceneId) : null;
-  const act = meta ? meta.act : (opts.fallbackAct || 1);
-  return ensureStoryAct(act, opts);
+  const acts = new Set();
+  for (const id of [].concat(ids || [])) {
+    const meta = id ? indexMetaById.get(id) : null;
+    if (meta) acts.add(meta.act);
+  }
+  if (!acts.size) acts.add(opts.fallbackAct || 1);
+  const res = await Promise.all([...acts].map((a) => ensureStoryAct(a, opts)));
+  return res.every(Boolean);
+}
+
+// Synchronous readiness check for one or more scene IDs; triggers loading if any act is not yet present.
+export function scenesReady(ids) {
+  if (syntheticData) return true;
+  const list = [].concat(ids || []).filter(Boolean);
+  if (!list.length) return loadedActs.size > 0;
+  if (!indexData) { loadStoryIndex(); return false; }
+  let allReady = true;
+  for (const id of list) {
+    if (byId.has(id)) continue;
+    const meta = indexMetaById.get(id);
+    if (meta) {
+      allReady = false;
+      ensureStoryAct(meta.act).catch(() => {});
+    }
+  }
+  return allReady;
+}
+
+// Run fn immediately if the requested scenes are loaded; otherwise load their act(s) first and then run fn.
+export function onStoryReady(ids, fn) {
+  if (scenesReady(ids)) { fn(); return true; }
+  ensureStoryForScenes(ids).then((ok) => { if (ok) fn(); }).catch(() => {});
+  return false;
 }
 
 const storyIndexReady = () => !!(syntheticData || indexData);
@@ -145,11 +212,14 @@ export function banterLineVoice(l) {
   return v ? { src: DIRS[rec] + v.src, dur: v.dur } : null;
 }
 
-export function storyDataReady(actOrStep = null) {
+export function storyDataReady(actOrStepOrIds = null) {
   if (syntheticData) return true;
-  if (actOrStep != null) {
-    if (typeof actOrStep === 'number') return loadedActs.has(actOrStep);
-    const act = stepToAct.get(actOrStep);
+  if (actOrStepOrIds != null) {
+    if (Array.isArray(actOrStepOrIds)) return scenesReady(actOrStepOrIds);
+    if (typeof actOrStepOrIds === 'number') return loadedActs.has(actOrStepOrIds);
+    if (!indexData) { loadStoryIndex(); return false; }
+    if (indexMetaById.has(actOrStepOrIds)) return scenesReady(actOrStepOrIds);
+    const act = stepToAct.get(actOrStepOrIds);
     return act != null ? loadedActs.has(act) : loadedActs.size > 0;
   }
   return loadedActs.size > 0;
@@ -178,6 +248,7 @@ if (typeof window !== 'undefined') {
     indexReady: () => storyIndexReady(),
     loadedActs: () => loadedStoryActs(),
     ensureAct: (act, opts) => ensureStoryAct(act, opts),
+    ensureScenes: (ids, opts) => ensureStoryForScenes(ids, opts),
     counts: () => {
       if (syntheticData) return { scenes: syntheticData.scenes.length, lines: syntheticData.scenes.reduce((a, s) => a + s.lines.length, 0) };
       if (indexData) return { scenes: indexData.scenes.length, lines: indexData.scenes.reduce((a, s) => a + (s.lines || 0), 0) };
@@ -206,7 +277,6 @@ function lineVoice(l) {
   const v = manifests[l.rec] && manifests[l.rec][(l.voice || l.speaker) + '|' + l.text];
   return v ? { src: DIRS[l.rec] + v.src, dur: v.dur } : null;
 }
-
 
 // The banter manifest's recording of "<speaker>|<text>" with its src relative to the story voice folder
 // (audio/voicelines/story/), for a cutscene that only knows story and lines.
@@ -244,7 +314,10 @@ export function storyLines(ids, { npc = null, from = 0, to = Infinity, channels 
   const out = [];
   for (const id of [].concat(ids)) {
     const sc = scene(id);
-    if (!sc) continue;
+    if (!sc) {
+      if (!syntheticData) ensureStoryForScenes(id).catch(() => {});
+      continue;
+    }
     const cards = cardKeys(sc);
     const carded = new Set();
     for (const l of sc.lines) {
@@ -268,7 +341,10 @@ export function talkLines(ids, { from = 0, to = Infinity } = {}) {
   const out = [];
   for (const id of [].concat(ids)) {
     const sc = scene(id);
-    if (!sc) continue;
+    if (!sc) {
+      if (!syntheticData) ensureStoryForScenes(id).catch(() => {});
+      continue;
+    }
     for (const l of sc.lines) {
       if (l.channel === 'app-stil') continue;
       out.push({ speaker: l.voice || l.speaker, text: l.text, voice: lineVoice(l), channel: l.channel, textOnly: !!l.textOnly, ...(l.form ? { form: l.form } : {}) });
@@ -279,7 +355,8 @@ export function talkLines(ids, { from = 0, to = Infinity } = {}) {
 
 // Check whether any radio contact anchored at (step, at) belongs to an act bundle not yet loaded.
 export function hasUnloadedRadioContacts(step, at) {
-  if (syntheticData || !indexData) return false;
+  if (syntheticData) return false;
+  if (!indexData) { loadStoryIndex(); return true; }
   return indexData.scenes.some((s) => s.kind === 'radio' && s.anchor && s.anchor.step === step && s.anchor.at === at && !byId.has(s.id));
 }
 
@@ -327,26 +404,28 @@ const APP_SCHEDULE = {
 };
 const NAMES = { FEMKE: 'Femke', TESSA: 'Tessa', TAMMO: 'Tammo', MEM: 'Mem', RIKUS: 'Rikus', JELLE: 'Jelle', SJOERD: 'Sjoerd', SJABBE: 'Sjabbe', HENK: 'Henk', BEREND: 'Berend' };
 
+function computeAppSchedule(scenes) {
+  const out = [];
+  const embedded = new Set();
+  for (const s of scenes) {
+    if (s.kind === 'app') continue;
+    for (const l of s.lines) if (l.channel === 'app-stil' && s.step) { embedded.add(l.text); out.push({ step: s.step, at: EMBEDDED_AT[s.id] || 'after', from: NAMES[l.from] || l.from, text: l.text }); }
+  }
+  for (const s of scenes) {
+    if (s.kind !== 'app') continue;
+    s.lines.filter((l) => l.channel === 'app-stil').forEach((l, k) => {
+      if (embedded.has(l.text)) return;
+      const sched = APP_SCHEDULE[s.id];
+      const [st, when] = sched ? sched[k] || [] : [s.anchor && s.anchor.step, s.anchor && s.anchor.at];
+      if (st && when) out.push({ step: st, at: when, from: NAMES[l.from] || l.from, text: l.text });
+    });
+  }
+  return out;
+}
+
 // Every silent app text of the script with the step and moment it is due: [{ step, at, from, text }]
 export function appSchedule() {
-  if (syntheticData) {
-    const out = [];
-    const embedded = new Set();
-    for (const s of syntheticData.scenes) {
-      if (s.kind === 'app') continue;
-      for (const l of s.lines) if (l.channel === 'app-stil' && s.step) { embedded.add(l.text); out.push({ step: s.step, at: EMBEDDED_AT[s.id] || 'after', from: NAMES[l.from] || l.from, text: l.text }); }
-    }
-    for (const s of syntheticData.scenes) {
-      if (s.kind !== 'app') continue;
-      s.lines.filter((l) => l.channel === 'app-stil').forEach((l, k) => {
-        if (embedded.has(l.text)) return;
-        const sched = APP_SCHEDULE[s.id];
-        const [st, when] = sched ? sched[k] || [] : [s.anchor && s.anchor.step, s.anchor && s.anchor.at];
-        if (st && when) out.push({ step: st, at: when, from: NAMES[l.from] || l.from, text: l.text });
-      });
-    }
-    return out;
-  }
+  if (syntheticData) return computeAppSchedule(syntheticData.scenes);
   return indexData && Array.isArray(indexData.apps) ? indexData.apps : [];
 }
 

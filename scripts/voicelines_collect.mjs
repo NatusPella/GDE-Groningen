@@ -78,20 +78,8 @@ export function manifest(name) {
     return Object.fromEntries(fs.readdirSync(dir).filter((f) => f.endsWith('_v0.ogg')).map((f) => [f.slice(0, -7), true]));
   }
   if (!manifests[name]) {
-    const dir = path.join(VL, name);
-    const shardsFile = path.join(dir, 'shards.json');
-    if (fs.existsSync(shardsFile)) {
-      const idx = JSON.parse(fs.readFileSync(shardsFile, 'utf8'));
-      const merged = {};
-      for (const s of idx.shards || []) {
-        const sp = path.join(dir, s);
-        if (fs.existsSync(sp)) Object.assign(merged, JSON.parse(fs.readFileSync(sp, 'utf8')));
-      }
-      manifests[name] = merged;
-    } else {
-      const p = path.join(dir, 'manifest.json');
-      manifests[name] = fs.existsSync(p) ? withEllipsisAliases(JSON.parse(fs.readFileSync(p, 'utf8'))) : {};
-    }
+    const p = path.join(VL, name, 'manifest.json');
+    manifests[name] = fs.existsSync(p) ? withEllipsisAliases(JSON.parse(fs.readFileSync(p, 'utf8'))) : {};
   }
   return manifests[name];
 }
