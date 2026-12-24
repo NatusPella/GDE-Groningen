@@ -93,8 +93,8 @@ function attach(win, { gameDir }) {
   // logs a line "[run-samenvatting] <json>" whenever something new went wrong and when it closes, the last one wins
   const runSummary = argValue('--run-summary');
   if (runSummary) {
-    win.webContents.on('console-message', (e, legacyLevel, legacyMessage) => {
-      const message = String(e.message !== undefined ? e.message : legacyMessage);
+    win.webContents.on('console-message', (e) => {
+      const message = String(e.message ?? '');
       if (!message.startsWith('[run-samenvatting] ')) return;
       try {
         fsSync.writeFileSync(runSummary, message.slice(19));
@@ -113,8 +113,8 @@ function attach(win, { gameDir }) {
   // --benchmark --profile: a CPU profile of 30 s of the first run
   if (BENCH && hasFlag('--profile')) win.webContents.once('did-finish-load', () => setTimeout(() => runProfile(win, Number(process.env.GDE_PROFILE_MS) || 30000), Number(process.env.GDE_PROFILE_AT) || 25000));
   if (BENCH || TRAILER || argValue('--bench-eval')) {
-    win.webContents.on('console-message', (e, legacyLevel, legacyMessage) => {
-      const message = String(e.message !== undefined ? e.message : legacyMessage);
+    win.webContents.on('console-message', (e) => {
+      const message = String(e.message ?? '');
       if (message.startsWith('[trailer]') || message.startsWith('[mem]') || message.startsWith('[load]')) console.log(message);
     });
   }
@@ -135,8 +135,8 @@ function attach(win, { gameDir }) {
   const bootCap = argValue('--boot-capture');
   if (bootCap) {
     fsSync.mkdirSync(bootCap, { recursive: true });
-    win.webContents.on('console-message', async (e, legacyLevel, legacyMessage) => {
-      const message = String(e.message !== undefined ? e.message : legacyMessage);
+    win.webContents.on('console-message', async (e) => {
+      const message = String(e.message ?? '');
       if (!message.startsWith('[bootcap] ')) return;
       const img = await win.webContents.capturePage();
       fsSync.writeFileSync(path.join(bootCap, `boot-${message.slice(10).trim()}.png`), img.toPNG());
@@ -149,8 +149,8 @@ function attach(win, { gameDir }) {
     const clipDir = path.resolve(CLIP.includes('=') ? CLIP.slice(CLIP.indexOf('=') + 1) : 'clips');
     clipv.setupClips({ ipcMain, win, dir: clipDir, ffmpeg });
     if (hasFlag('--clip-repl')) clipv.setupRepl({ win, dir: clipDir, app });
-    win.webContents.on('console-message', (e, legacyLevel, legacyMessage) => {
-      const message = String(e.message !== undefined ? e.message : legacyMessage);
+    win.webContents.on('console-message', (e) => {
+      const message = String(e.message ?? '');
       if (message.startsWith('[clip]')) console.log(message);
     });
   }
@@ -185,10 +185,9 @@ function attach(win, { gameDir }) {
   if (process.env.GDE_BOOT_PROFILE) win.webContents.once('dom-ready', () => runProfile(win, Number(process.env.GDE_BOOT_PROFILE)).catch((err) => console.log('[profile]', err.message)));
   if (storyTest) runStoryTest(win, storyTest.includes('=') ? storyTest.slice(storyTest.indexOf('=') + 1) : path.join(require('os').tmpdir(), 'gde-story-test'));
   if (smoke !== null) {
-    win.webContents.on('console-message', function (e, legacyLevel, legacyMessage) {
-      const level = e.level !== undefined ? e.level : legacyLevel;
-      const message = e.message !== undefined ? e.message : legacyMessage;
-      if (level === 'error' || level === 3 || /error|fail/i.test(String(message))) console.log('[renderer]', message, e.sourceId ? `(${String(e.sourceId).split('/').slice(-2).join('/')}:${e.lineNumber})` : '');
+    win.webContents.on('console-message', (e) => {
+      const message = String(e.message ?? '');
+      if (e.level === 'error' || /error|fail/i.test(message)) console.log('[renderer]', message, e.sourceId ? `(${String(e.sourceId).split('/').slice(-2).join('/')}:${e.lineNumber})` : '');
     });
     win.webContents.on('did-fail-load', (e, code, desc, url) => console.log('[load failed]', code, desc, url));
     setTimeout(async () => {
@@ -227,13 +226,12 @@ function attach(win, { gameDir }) {
         if (scriptBody !== null) {
           // console.log('[capture] name') from the script saves a screenshot
           // next to the smoke-test png: <smoke>-<name>.png
-          win.webContents.on('console-message', async (e, legacyLevel, legacyMessage) => {
-            const message = String(e.message !== undefined ? e.message : legacyMessage);
+          win.webContents.on('console-message', async (e) => {
+            const message = String(e.message ?? '');
             // Spelbot (#186): console.log('[bot-log] <json>') lines and the page's warnings and errors go to the run's events file
             if (botEvents) {
-              const lvl = e.level !== undefined ? e.level : legacyLevel;
               if (message.startsWith('[bot-log] ')) fsSync.appendFileSync(botEvents, message.slice(10) + '\n');
-              else if (lvl === 'warning' || lvl === 'error' || lvl === 2 || lvl === 3) fsSync.appendFileSync(botEvents, JSON.stringify({ type: 'console', level: lvl === 2 ? 'warning' : lvl === 3 ? 'error' : lvl, msg: message.slice(0, 600), wall: Date.now() }) + '\n');
+              else if (e.level === 'warning' || e.level === 'error') fsSync.appendFileSync(botEvents, JSON.stringify({ type: 'console', level: e.level, msg: message.slice(0, 600), wall: Date.now() }) + '\n');
             }
             // console.log('[profile] 8000') from the script: a CPU profile of that many ms
             if (message.startsWith('[profile] ')) { runProfile(win, Number(message.slice(10)) || 6000).catch((err) => console.log('[profile]', err.message)); return; }
@@ -512,9 +510,8 @@ function runStoryTest(win, dir) {
   fsSync.mkdirSync(dir, { recursive: true });
   const done = (code) => setTimeout(() => app.exit(code), 300);
   let nanWarnings = 0;
-  win.webContents.on('console-message', async (e, legacyLevel, legacyMessage) => {
-    const level = e.level !== undefined ? e.level : legacyLevel;
-    const message = String(e.message !== undefined ? e.message : legacyMessage);
+  win.webContents.on('console-message', async (e) => {
+    const message = String(e.message ?? '');
     if (/Computed radius is NaN/.test(message)) nanWarnings++;
     if (message.startsWith('[storytest-capture] ')) {
       const name = message.slice(20).trim().replace(/[^\w.-]/g, '_');
@@ -531,7 +528,7 @@ function runStoryTest(win, dir) {
       // three.js logs this once per geometry with a NaN position (a generator bug)
       if (nanWarnings) console.log(`[story-test] FAIL ${nanWarnings} NaN geometry warnings (computeBoundingSphere)`);
       done(report.result === 'PASS' && !nanWarnings ? 0 : 1);
-    } else if (level === 'error' || level === 3) console.log('[renderer]', message);
+    } else if (e.level === 'error') console.log('[renderer]', message);
   });
   setTimeout(() => { console.log('[story-test] timeout'); done(2); }, (+process.env.GDE_STORY_TIMEOUT_MIN || 15) * 60 * 1000);
 }
