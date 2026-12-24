@@ -117,6 +117,7 @@ import { roadUnder, sirenExempt } from './trafficlaw.js';
 import { vehicleMode, travelModeOf, roadAllowed, minimapScale, minimapTopSpeed, northUp, MINIMAP_MODE } from './roadaccess.js';
 import { cellNeedsRebuild } from './tilecache.js';
 import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, LAND_TEGEL_REIK_M, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
+import { nearestWithinInto, sortFlatPoisByPriority, PoiOccupancyGrid, pushTopPolice } from './minimappoi.js';
 import { hudDate } from './hudcalendar.js';
 import { fmtTime } from './missionstats.js';
 import { LANDMARK_LINES } from './placelines.js';
@@ -2992,16 +2993,33 @@ const MM_POI_NEAR_M = MINI_RANGE_M.near; // how far the minimap looks for places
 const MM_POI_FAR_M = MINI_RANGE_M.far;
 const SHOP_GROUPS = ['shopsWapens', 'shops', 'shopsVoertuigen'];
 
-function nearestWithin(list, x, y, r, max) {
-  const hits = [];
-  for (const it of list) {
-    const dx = it.x - x, dy = it.y - y;
-    if (Math.abs(dx) > r || Math.abs(dy) > r) continue;
-    const d2 = dx * dx + dy * dy;
-    if (d2 <= r * r) hits.push([d2, it]);
+const _nearestOut = [];
+const _shopTypes = new Set();
+const isPoiAreaVisible = (q) => !isAreaHidden(q.x, q.y);
+const isNormalSideJob = (sj) => !sj.job.layer && !isAreaHidden(sj.x, sj.y);
+const isTourSideJob = (sj) => sj.job.layer === 'rondvaarttour' && !isAreaHidden(sj.x, sj.y);
+const isWrakduikVisible = (q) => !q.gedoken && !isAreaHidden(q.x, q.y);
+const sideJobKind = (sj) => 'sj-' + sj.job.id;
+const spotKind = (q) => q.kind;
+const postgameKind = (q) => 'pg-' + q.kind;
+const onderdeelKind = (q) => 'onderdeel-' + q.id;
+const wrakduikKind = (q) => 'wrakduik-' + q.id;
+
+function addMinimapPoiGroup(pois, px, py, layer, list, kind, max, r = MM_POI_NEAR_M, predicate = null, indexed = true) {
+  if (!minimapShows(layer)) return;
+  nearestWithinInto(list, px, py, r, max, _nearestOut, predicate, indexed);
+  const kindIsFn = typeof kind === 'function';
+  for (let i = 0; i < _nearestOut.length; i++) {
+    const it = _nearestOut[i];
+    pois.push(kindIsFn ? kind(it) : kind, it.x, it.y);
   }
-  hits.sort((a, b) => a[0] - b[0]);
-  return hits.slice(0, max).map((h) => h[1]);
+}
+
+function addSingleMinimapPoi(pois, px, py, layer, item, kind, r = MM_POI_FAR_M) {
+  if (!item || !minimapShows(layer)) return;
+  const dx = item.x - px, dy = item.y - py;
+  if (Math.abs(dx) > r || Math.abs(dy) > r || dx * dx + dy * dy > r * r) return;
+  pois.push(kind, item.x, item.y);
 }
 
 // #1008: de keuze van de POI's (ca. 25 lijstscans met filters, closures en arrays) is van beeld tot beeld dezelfde. Hij wordt twee keer
@@ -3016,92 +3034,91 @@ function minimapPoiList(world, job, player) {
   const dx = player.x - c.x, dy = player.y - c.y;
   if (c.world === world && c.job === !!job && c.veh === !!player.inVehicle && now - c.at < MM_POI_CACHE_MS && dx * dx + dy * dy < MM_POI_CACHE_M * MM_POI_CACHE_M) return c.list;
   c.at = now; c.x = player.x; c.y = player.y; c.world = world; c.job = !!job; c.veh = !!player.inVehicle;
-  return (c.list = collectMinimapPois(world, job, player));
+  return collectMinimapPois(world, job, player, c.list);
 }
 
-// De POI's rond de speler als [soort, x, y], het belangrijkste eerst.
-function collectMinimapPois(world, job, player) {
+// Flat [kind, x, y, ...] POI list around the player, highest priority first.
+function collectMinimapPois(world, job, player, pois = []) {
   const px = player.x, py = player.y;
   const inVehicle = !!player.inVehicle;
-  const pois = [];
-  const add = (layer, list, kind, max, r = MM_POI_NEAR_M) => {
-    if (!minimapShows(layer)) return;
-    for (const it of nearestWithin(list, px, py, r, max)) pois.push([typeof kind === 'function' ? kind(it) : kind, it.x, it.y]);
-  };
-  add('home', getHomeForRender(), 'home', 1, MM_POI_FAR_M * 2);
-  add('home', getHomeGarageForRender(), 'homeGarage', 1, MM_POI_FAR_M * 2);
-  add('home', getHomeMooringForRender(world), 'homeMooring', 1, MM_POI_FAR_M * 2);
-  add('home', getHomeHelipadForRender(), 'homeHelipad', 1, MM_POI_FAR_M * 2);
-  add('garage', getGaragesForRender(), 'garage', 1, MM_POI_FAR_M);
-  add('zorg', facilitiesOf(['hospital', 'gppost']), 'hospital', 1, MM_POI_FAR_M * 2);
-  add('politiebureau', facilitiesOf('police'), 'politiebureau', 1, MM_POI_FAR_M * 2);
+  pois.length = 0;
+  addMinimapPoiGroup(pois, px, py, 'home', getHomeForRender(), 'home', 1, MM_POI_FAR_M * 2, null, false);
+  addMinimapPoiGroup(pois, px, py, 'home', getHomeGarageForRender(), 'homeGarage', 1, MM_POI_FAR_M * 2, null, false);
+  addMinimapPoiGroup(pois, px, py, 'home', getHomeMooringForRender(world), 'homeMooring', 1, MM_POI_FAR_M * 2, null, false);
+  addMinimapPoiGroup(pois, px, py, 'home', getHomeHelipadForRender(), 'homeHelipad', 1, MM_POI_FAR_M * 2, null, false);
+  addMinimapPoiGroup(pois, px, py, 'garage', getGaragesForRender(), 'garage', 1, MM_POI_FAR_M);
+  addMinimapPoiGroup(pois, px, py, 'zorg', facilitiesOf(['hospital', 'gppost']), 'hospital', 1, MM_POI_FAR_M * 2, null, false);
+  addMinimapPoiGroup(pois, px, py, 'politiebureau', facilitiesOf('police'), 'politiebureau', 1, MM_POI_FAR_M * 2);
   // #834: een onbekende streek toont ook op de minikaart geen bijbanen, vondsten en overige spots.
-  const sichtbaar = (x, y) => !isAreaHidden(x, y);
-  const shops = nearestWithin(getShopsForRender(), px, py, MM_POI_NEAR_M, 24);
-  for (const group of SHOP_GROUPS) {
+  const shops = nearestWithinInto(getShopsForRender(), px, py, MM_POI_NEAR_M, 24, _nearestOut);
+  for (let g = 0; g < SHOP_GROUPS.length; g++) {
+    const group = SHOP_GROUPS[g];
     if (!minimapShows(group)) continue;
-    const types = new Set();
-    for (const sh of shops) {
-      if (types.size >= 2) break;
-      if (!sichtbaar(sh.x, sh.y)) continue; // #834
-      if ((SHOP_TYPES[sh.type] || {}).group !== group || types.has(sh.type)) continue;
-      types.add(sh.type);
-      pois.push(['shop-' + sh.type, sh.x, sh.y]);
+    _shopTypes.clear();
+    for (let i = 0; i < shops.length; i++) {
+      if (_shopTypes.size >= 2) break;
+      const sh = shops[i];
+      if (isAreaHidden(sh.x, sh.y)) continue; // #834
+      const info = SHOP_TYPES[sh.type];
+      if (!info || info.group !== group || _shopTypes.has(sh.type)) continue;
+      _shopTypes.add(sh.type);
+      pois.push('shop-' + sh.type, sh.x, sh.y);
     }
   }
   // #834: een onbekende streek toont ook op de minikaart geen bijbanen, vondsten en overige spots.
   if (!job) {
-    const sjs = getSideJobSpotsForRender().filter((sj) => sichtbaar(sj.x, sj.y));
-    add('bijbaan', sjs.filter((sj) => !sj.job.layer), (sj) => 'sj-' + sj.job.id, 2, MM_POI_FAR_M);
-    add('rondvaarttour', sjs.filter((sj) => sj.job.layer === 'rondvaarttour'), (sj) => 'sj-' + sj.job.id, 1, MM_POI_FAR_M);
+    const sjs = getSideJobSpotsForRender();
+    addMinimapPoiGroup(pois, px, py, 'bijbaan', sjs, sideJobKind, 2, MM_POI_FAR_M, isNormalSideJob);
+    addMinimapPoiGroup(pois, px, py, 'rondvaarttour', sjs, sideJobKind, 1, MM_POI_FAR_M, isTourSideJob);
   }
-  add('trein', getStationsForRender(), 'station', 1, MM_POI_FAR_M);
+  addMinimapPoiGroup(pois, px, py, 'trein', getStationsForRender(), 'station', 1, MM_POI_FAR_M);
   // #922: de live bussen met hun eigen icoon; dichterbij dan de POI-grens
-  add(null, liveBusMarks(player, 3, undefined, world), 'livebus', 3, MM_POI_FAR_M); // een gast: de bussen van de host (busmap.js)
-  add(null, roosterBusMarks(world, 2), 'roosterbus', 2, MM_POI_FAR_M); // de terugval, alleen zonder live gegevens (busbron.js)
-  add(null, gekaapteBusMarks(world, 2), 'kaapbus', 2, MM_POI_FAR_M); // een gekaapte live bus blijft met zijn lijn op de kaart (#1493)
-  add('ommeland', ommelandMapSpots().filter((q) => sichtbaar(q.x, q.y)), (q) => q.kind, 2, MM_POI_FAR_M);
+  addMinimapPoiGroup(pois, px, py, null, liveBusMarks(player, 3, undefined, world), 'livebus', 3, MM_POI_FAR_M, null, false); // een gast: de bussen van de host (busmap.js)
+  addMinimapPoiGroup(pois, px, py, null, roosterBusMarks(world, 2), 'roosterbus', 2, MM_POI_FAR_M, null, false); // de terugval, alleen zonder live gegevens (busbron.js)
+  addMinimapPoiGroup(pois, px, py, null, gekaapteBusMarks(world, 2), 'kaapbus', 2, MM_POI_FAR_M, null, false); // een gekaapte live bus blijft met zijn lijn op de kaart (#1493)
+  addMinimapPoiGroup(pois, px, py, 'ommeland', ommelandMapSpots(), spotKind, 2, MM_POI_FAR_M, isPoiAreaVisible);
   // het eerbetoonbankje (#832): een eigen icoon, ook zichtbaar voordat je er geweest bent
   const beppe = beppeMapSpot();
-  if (beppe) add('ommeland', [beppe], beppe.kind, 1, MM_POI_FAR_M);
-  add('percelen', perceelMapSpots().filter((q) => sichtbaar(q.x, q.y)), (q) => q.kind, 3, MM_POI_FAR_M);
-  if (inVehicle) add('flitspaal', world.flitspaalen || [], 'flitspaal', 2);
-  if (!inVehicle) add('duif', getPigeonSpotsForRender().filter((q) => sichtbaar(q.x, q.y)), 'pigeon', 1);
-  add('heli', getHeliSpotsForRender().filter((q) => sichtbaar(q.x, q.y)), 'heli', 1, MM_POI_FAR_M);
-  add('padel', getPadelSpotsForRender().filter((q) => sichtbaar(q.x, q.y)), 'padel', 1, MM_POI_FAR_M);
-  for (const a of activityMapIcons(world)) if (sichtbaar(a.x, a.y)) add(a.layer, [a], a.kind, 1, MM_POI_FAR_M);
-  add('postgame', getPostgameSpotsForRender().filter((q) => sichtbaar(q.x, q.y)), (q) => 'pg-' + q.kind, 2, MM_POI_FAR_M);
-  add('onderdeel', getOnderdeelSpotsForRender().filter((q) => sichtbaar(q.x, q.y)), (q) => 'onderdeel-' + q.id, 1, MM_POI_FAR_M);
-  add('wrakduik', getWrakduikSpotsForRender().filter((q) => !q.gedoken && sichtbaar(q.x, q.y)), (q) => 'wrakduik-' + q.id, 1, MM_POI_FAR_M);
-  add('streekuitdaging', getStreekuitdagingSpotsForRender().filter((q) => sichtbaar(q.x, q.y)), () => 'hogelandrit', 1, MM_POI_FAR_M);
-  add('horeca', getHorecaForRender().filter((q) => sichtbaar(q.x, q.y)), 'horeca', 1);
-  add('landmark', (world.map.meta.landmarks || []).filter((q) => sichtbaar(q.x, q.y)), 'landmark', 2);
-  add('uitkijkpunt', world.map.meta.uitkijkpunten || [], 'uitkijkpunt', 2, MM_POI_FAR_M);
-  add('ommeland', world.map.meta.monumenten || [], 'monument', 2, MM_POI_FAR_M); // monumentgebieden (heritagearea.js)
+  if (beppe) addSingleMinimapPoi(pois, px, py, 'ommeland', beppe, beppe.kind, MM_POI_FAR_M);
+  addMinimapPoiGroup(pois, px, py, 'percelen', perceelMapSpots(), spotKind, 3, MM_POI_FAR_M, isPoiAreaVisible);
+  if (inVehicle) addMinimapPoiGroup(pois, px, py, 'flitspaal', world.flitspaalen, 'flitspaal', 2);
+  if (!inVehicle) addMinimapPoiGroup(pois, px, py, 'duif', getPigeonSpotsForRender(), 'pigeon', 1, MM_POI_NEAR_M, isPoiAreaVisible);
+  addMinimapPoiGroup(pois, px, py, 'heli', getHeliSpotsForRender(), 'heli', 1, MM_POI_FAR_M, isPoiAreaVisible);
+  addMinimapPoiGroup(pois, px, py, 'padel', getPadelSpotsForRender(), 'padel', 1, MM_POI_FAR_M, isPoiAreaVisible);
+  const acts = activityMapIcons(world);
+  for (let i = 0; i < acts.length; i++) {
+    const a = acts[i];
+    if (!isAreaHidden(a.x, a.y)) addSingleMinimapPoi(pois, px, py, a.layer, a, a.kind, MM_POI_FAR_M);
+  }
+  addMinimapPoiGroup(pois, px, py, 'postgame', getPostgameSpotsForRender(), postgameKind, 2, MM_POI_FAR_M, isPoiAreaVisible);
+  addMinimapPoiGroup(pois, px, py, 'onderdeel', getOnderdeelSpotsForRender(), onderdeelKind, 1, MM_POI_FAR_M, isPoiAreaVisible);
+  addMinimapPoiGroup(pois, px, py, 'wrakduik', getWrakduikSpotsForRender(), wrakduikKind, 1, MM_POI_FAR_M, isWrakduikVisible);
+  addMinimapPoiGroup(pois, px, py, 'streekuitdaging', getStreekuitdagingSpotsForRender(), 'hogelandrit', 1, MM_POI_FAR_M, isPoiAreaVisible);
+  addMinimapPoiGroup(pois, px, py, 'horeca', getHorecaForRender(), 'horeca', 1, MM_POI_NEAR_M, isPoiAreaVisible);
+  addMinimapPoiGroup(pois, px, py, 'landmark', world.map.meta.landmarks, 'landmark', 2, MM_POI_NEAR_M, isPoiAreaVisible);
+  addMinimapPoiGroup(pois, px, py, 'uitkijkpunt', world.map.meta.uitkijkpunten, 'uitkijkpunt', 2, MM_POI_FAR_M);
+  addMinimapPoiGroup(pois, px, py, 'ommeland', world.map.meta.monumenten, 'monument', 2, MM_POI_FAR_M); // monumentgebieden (heritagearea.js)
 
   // the most important place wins where two would touch
-  pois.sort((a, b) => mapPriority(b[0]) - mapPriority(a[0]));
-  return pois;
+  return sortFlatPoisByPriority(pois, mapPriority);
 }
 
 // max: hoeveel plekken hooguit (minimapstyle.js plekBudget: minder naarmate je harder gaat); alpha: stil als er een doel is (plekAlpha)
-function drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, max = Infinity, alpha = 1) {
+function drawMinimapPois(ctx, world, job, occGrid, inRange, toScreen, t, max = Infinity, alpha = 1) {
   const pois = minimapPoiList(world, job, hoofdspeler(world));
   const gap2 = MM_POI_GAP_PX * MM_POI_GAP_PX;
   const drawn = _poiDrawn; // vlak: soort, sx, sy per icoon (geen array per icoon)
   drawn.length = 0;
   const xy = _poiXY;
   const mist = fogShown(getSettings()); // 20-11: in nog onbezocht gebied geen pins op de minikaart (zoals op de grote kaart); playtest 19-12: het ontdekte raster
-  for (let k = 0; k < pois.length && drawn.length < max * 3; k++) {
-    const p = pois[k], kind = p[0], x = p[1], y = p[2];
+  for (let k = 0; k < pois.length && drawn.length < max * 3; k += 3) {
+    const kind = pois[k], x = pois[k + 1], y = pois[k + 2];
     if (!inRange(x, y)) continue;
     if (mist && !pinBlijftInMist(kind, null) && !fogRevealed(x, y)) continue;
     toScreen.into(x, y, xy);
     const sx = xy[0], sy = xy[1];
-    let blocked = false;
-    for (let i = 0; i < placed.length && !blocked; i += 2) blocked = (placed[i] - sx) ** 2 + (placed[i + 1] - sy) ** 2 < gap2;
-    if (blocked) continue;
-    placed.push(sx, sy);
+    if (occGrid.isBlocked(sx, sy, gap2)) continue;
+    occGrid.add(sx, sy);
     drawn.push(kind, sx, sy);
   }
   const opts = _poiOpts;
@@ -3209,6 +3226,117 @@ function drawVillageNames(ctx, player, radius, toScreen) {
 const MAX_POLITIE_ICONEN = 3;
 let mmLastAt = 0, mmCostMs = 0, mmPrev = null, mmSettling = true, mmLokaal = false;
 
+// Module-scoped frame state, hoisted helpers, and reusable scratch buffers for drawMinimap.
+const SAME_PLACE_RE = /^zelfde plek/;
+const MM_EMPTY_ARR = [];
+const _mmOccGrid = new PoiOccupancyGrid(MINIMAP_SIZE, MM_POI_GAP_PX);
+const _mmPlayerView = { x: 0, y: 0, angle: 0, inVehicle: null };
+const _mmAnchorOpts = { body: null };
+const _mmLocalOpts = { dt: 0, dpr: 1, maat: MINIMAP_SIZE, beperkt: false, eigen: null };
+const _mmFrame = { px: 0, py: 0, cx: MINIMAP_SIZE / 2, cy: MINIMAP_SIZE / 2, cosR: 1, sinR: 0, scale: 1, rot: 0, range2: 0, t: 0, ctx: null, iconCount: 0, cashN: 0, world: null };
+const _mmXY = [0, 0];
+const _mmStoryXY = [0, 0];
+const _mmPlainOpts = { t: 0 };
+const _mmAlphaOpts = { t: 0, alpha: KAART_ANDER_ALPHA };
+const _mmOwnOpts = { t: 0, vkind: '', color: '' };
+const _mmPartnerOpts = { t: 0, kleur: '', vorm: '', angle: 0 };
+const _mmOutlineQ = { x: 0, y: 0, r: 0, scale: 1 };
+const _mmOutlineStyle = { width: 1.8, own: '', claimed: '' };
+const _mmConeOpts = { maxAfstand: 0 };
+const _mmLayerSkipOpts = { skipDrawn: true };
+const _mmNavSpeler = { x: 0, y: 0 };
+const _mmNavZorg = { x: 0, y: 0, name: '' };
+const _mmNavGroep = [];
+const _mmEigenGroep = [];
+const _mmNavSnapOpts = { speler: _mmNavSpeler, modus: 'lopen', busyGame: false, goal: null, missieOpKaart: false, vorig: null, stage: mmStageNavPoint, heli: null, groep: _mmNavGroep, zorg: null };
+const _mmOwnEdges = [];
+const _mmPartnerEdges = [];
+const _mmPartnerEdgePool = [];
+const _mmPolities = [];
+const _mmPolicePool = [];
+const _mmAnderen = [];
+const _mmAnderenPool = [];
+const _mmKompas = [];
+const _mmKompasPool = [];
+const _mmObsNorth = { a: 0, nodig: 31, r: 13, inset: 17 };
+const _mmObsWind = { a: 0, nodig: 34, r: 24, x: 0, y: 0 };
+const _mmObstakels = [];
+const _mmKompasOpts = { t: 0, beweging: true, obstakels: _mmObstakels };
+const _mmRoutePts = [];
+const _mmRoutePtPool = [];
+
+function mmToScreen(x, y) {
+  const dx = x - _mmFrame.px, dy = y - _mmFrame.py;
+  return [_mmFrame.cx + (dx * _mmFrame.cosR - dy * _mmFrame.sinR) * _mmFrame.scale, _mmFrame.cy + (dx * _mmFrame.sinR + dy * _mmFrame.cosR) * _mmFrame.scale];
+}
+mmToScreen.into = function mmToScreenInto(x, y, out) {
+  const dx = x - _mmFrame.px, dy = y - _mmFrame.py;
+  out[0] = _mmFrame.cx + (dx * _mmFrame.cosR - dy * _mmFrame.sinR) * _mmFrame.scale;
+  out[1] = _mmFrame.cy + (dx * _mmFrame.sinR + dy * _mmFrame.cosR) * _mmFrame.scale;
+  return out;
+};
+function mmInRange(x, y) {
+  const dx = x - _mmFrame.px, dy = y - _mmFrame.py;
+  return dx * dx + dy * dy <= _mmFrame.range2;
+}
+function mmOutOfRange(x, y) { return !mmInRange(x, y); }
+function mmEdgeAngle(x, y) { return Math.atan2(y - _mmFrame.py, x - _mmFrame.px) + _mmFrame.rot; }
+function mmReserve(x, y) {
+  if (!mmInRange(x, y)) return;
+  mmToScreen.into(x, y, _mmXY);
+  _mmOccGrid.add(_mmXY[0], _mmXY[1]);
+}
+function mmIcon(kind, x, y, opts) {
+  if (_mmFrame.iconCount >= MM_ICON_BUDGET || !mmInRange(x, y)) return false;
+  mmToScreen.into(x, y, _mmXY);
+  const sx = _mmXY[0], sy = _mmXY[1];
+  const o = opts || _mmPlainOpts;
+  o.t = _mmFrame.t;
+  drawMapIcon(_mmFrame.ctx, kind, sx, sy, MM_ICON, o);
+  _mmOccGrid.add(sx, sy);
+  _mmFrame.iconCount++;
+  return true;
+}
+function mmSamen(nav, id) {
+  const verborgen = nav.verborgen;
+  for (let i = 0; i < verborgen.length; i++) {
+    if (verborgen[i].id === id && SAME_PLACE_RE.test(verborgen[i].reden)) return true;
+  }
+  return false;
+}
+function mmStageNavPoint(pt) { return stageNavPoint(pt, _mmFrame.world); }
+function mmCollectPolice(x, y, kind, angle) {
+  const dx = x - _mmFrame.px, dy = y - _mmFrame.py;
+  pushTopPolice(_mmPolities, _mmPolicePool, MAX_POLITIE_ICONEN, x, y, kind, angle, dx * dx + dy * dy);
+}
+function mmCollectCash(x, y) {
+  if (_mmFrame.cashN < 3 && mmIcon('cash', x, y)) _mmFrame.cashN++;
+}
+function mmPushPartnerEdge(angle, kleur) {
+  const idx = _mmPartnerEdges.length;
+  const entry = _mmPartnerEdgePool[idx] || (_mmPartnerEdgePool[idx] = { a: 0, kleur: '' });
+  entry.a = angle; entry.kleur = kleur;
+  _mmPartnerEdges.push(entry);
+}
+function mmPushAnder(angle, kleur, icoon) {
+  const idx = _mmAnderen.length;
+  const entry = _mmAnderenPool[idx] || (_mmAnderenPool[idx] = { a: 0, kleur: '', icoon: '' });
+  entry.a = angle; entry.kleur = kleur; entry.icoon = icoon;
+  _mmAnderen.push(entry);
+}
+function mmPushKompasNav(angle, kleur, icoon, actief, tekst) {
+  const idx = _mmKompas.length;
+  const entry = _mmKompasPool[idx] || (_mmKompasPool[idx] = { a: 0, kleur: '', icoon: '', actief: false, tekst: '' });
+  entry.a = angle; entry.kleur = kleur; entry.icoon = icoon; entry.actief = actief; entry.tekst = tekst;
+  _mmKompas.push(entry);
+}
+function mmPushRoutePt(x, y) {
+  const idx = _mmRoutePts.length;
+  const pt = _mmRoutePtPool[idx] || (_mmRoutePtPool[idx] = [0, 0]);
+  mmToScreen.into(x, y, pt);
+  _mmRoutePts.push(pt);
+}
+
 function drawMinimap(dt, world) {
   syncMapPhase(world);
   const ctx = els.mmCtx;
@@ -3219,8 +3347,13 @@ function drawMinimap(dt, world) {
   // "jij" is de bestuurde entiteit (viewanchor.js): plek, richting en kijkhoek komen van de duif, de heli, het voertuig of de trein;
   // het lichaam leent de rest (inVehicle enz.)
   const body = hoofdspeler(world);
-  const anchor = easeAnchor(mmEase, getViewAnchor(world, { body }), dt);
-  const player = Object.assign(Object.create(body), { x: anchor.x, y: anchor.y, angle: anchor.heading });
+  _mmAnchorOpts.body = body;
+  const anchor = easeAnchor(mmEase, getViewAnchor(world, _mmAnchorOpts), dt);
+  const player = _mmPlayerView;
+  player.x = anchor.x;
+  player.y = anchor.y;
+  player.angle = anchor.heading;
+  player.inVehicle = body.inVehicle;
   const t = performance.now() / 1000;
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -3231,7 +3364,8 @@ function drawMinimap(dt, world) {
   const lokaal = activeLocalMap(world);
   if (lokaal) {
     mmSettling = true; // de stippen bewegen: de lichte cadans
-    drawLocalMap(ctx, lokaal, { dt, dpr, maat: MINIMAP_SIZE, beperkt: reducedMotion(), eigen: (c, x, y, h) => drawMiniSpeler(c, x, y, h) });
+    _mmLocalOpts.dt = dt; _mmLocalOpts.dpr = dpr; _mmLocalOpts.beperkt = reducedMotion(); _mmLocalOpts.eigen = drawMiniSpeler;
+    drawLocalMap(ctx, lokaal, _mmLocalOpts);
     mmLokaal = true;
     return;
   }
@@ -3281,25 +3415,29 @@ function drawMinimap(dt, world) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const iconRangeM = (MINIMAP_SIZE / 2 - 8) / mmScale;
-  const toScreen = (x, y) => {
-    const dx = x - player.x, dy = y - player.y;
-    return [cx + (dx * cosR - dy * sinR) * mmScale, cy + (dx * sinR + dy * cosR) * mmScale];
-  };
-  // dezelfde afbeelding zonder array per punt (de POI-lus, #1008)
-  toScreen.into = (x, y, out) => {
-    const dx = x - player.x, dy = y - player.y;
-    out[0] = cx + (dx * cosR - dy * sinR) * mmScale;
-    out[1] = cy + (dx * sinR + dy * cosR) * mmScale;
-    return out;
-  };
+  _mmFrame.px = player.x;
+  _mmFrame.py = player.y;
+  _mmFrame.cx = cx;
+  _mmFrame.cy = cy;
+  _mmFrame.cosR = cosR;
+  _mmFrame.sinR = sinR;
+  _mmFrame.scale = mmScale;
+  _mmFrame.rot = mapRotation;
+  _mmFrame.range2 = iconRangeM * iconRangeM;
+  _mmFrame.t = t;
+  _mmFrame.ctx = ctx;
+  _mmFrame.iconCount = 0;
+  _mmFrame.cashN = 0;
+  _mmFrame.world = world;
 
-  if (edgeDistance(player.x, player.y) > -150) drawVillageNames(ctx, player, MM_RADIUS_M, toScreen);
+  if (edgeDistance(player.x, player.y) > -150) drawVillageNames(ctx, player, MM_RADIUS_M, mmToScreen);
 
   const search = getPoliceSearch(world);
   if (search) {
-    const [sx, sy] = toScreen(search.x, search.y);
-    drawSearchArea(ctx, sx, sy, search.r * mmScale, t);
-    tekenKegels(ctx, zichtKegels(politieEenheden(world), player, { maxAfstand: MM_RADIUS_M * 1.5 }), toScreen, INK.policeBlue); // #1684: waar de politie kijkt in de zoekfase
+    mmToScreen.into(search.x, search.y, _mmXY);
+    drawSearchArea(ctx, _mmXY[0], _mmXY[1], search.r * mmScale, t);
+    _mmConeOpts.maxAfstand = MM_RADIUS_M * 1.5;
+    tekenKegels(ctx, zichtKegels(politieEenheden(world), player, _mmConeOpts), mmToScreen, INK.policeBlue); // #1684: waar de politie kijkt in de zoekfase
   }
 
   // 23-11 (minimapstyle.js routeLook): eerst de andere routes, dun en stil, dan de route die je volgt bovenop, dik met een papieren rand
@@ -3307,167 +3445,225 @@ function drawMinimap(dt, world) {
   // G41: de routelijn op de minimap is uit te zetten (Instellingen > Interface); de grote kaart toont hem altijd
   if (getSettings().minimapRoute !== false) for (let pass = 0; pass < 2; pass++) for (const route of getRoutes()) {
     if ((route === volgRoute) !== (pass === 1)) continue;
-    if (route.fly || (route.noRoute && route.mode === 'boat')) { drawCrowLine(ctx, toScreen(player.x, player.y), toScreen(route.target.x, route.target.y), ROUTE_COLORS[route.kind] || ROUTE_COLORS.user); continue; }
+    if (route.fly || (route.noRoute && route.mode === 'boat')) { drawCrowLine(ctx, mmToScreen(player.x, player.y), mmToScreen(route.target.x, route.target.y), ROUTE_COLORS[route.kind] || ROUTE_COLORS.user); continue; }
     const ahead = getRouteAhead(MM_RADIUS_M * 2.5, route);
-    if (ahead && ahead.length > 1) drawMiniRoute(ctx, player, ahead, toScreen, ROUTE_COLORS[route.kind] || ROUTE_COLORS.user, route.kind, route === volgRoute);
+    if (ahead && ahead.length > 1) drawMiniRoute(ctx, player, ahead, mmToScreen, ROUTE_COLORS[route.kind] || ROUTE_COLORS.user, route.kind, route === volgRoute);
   }
   // percelen-29-11: de randen van je percelen (en de claims van medespelers) onder de pictogrammen; alleen wat in beeld is, het detail volgt de zoom
   if (minimapShows('percelen')) {
     const randen = perceelRanden(world);
-    if (randen.outlines.length) drawOutlines(ctx, outlineSegments(randen.outlines, { x: player.x, y: player.y, r: MM_RADIUS_M, scale: mmScale }), toScreen.into, { width: 1.8, own: randen.ownColor || INK.laagEigen, claimed: INK.laagMedespeler });
+    if (randen.outlines.length) {
+      _mmOutlineQ.x = player.x; _mmOutlineQ.y = player.y; _mmOutlineQ.r = MM_RADIUS_M; _mmOutlineQ.scale = mmScale;
+      _mmOutlineStyle.own = randen.ownColor || INK.laagEigen; _mmOutlineStyle.claimed = INK.laagMedespeler;
+      drawOutlines(ctx, outlineSegments(randen.outlines, _mmOutlineQ), mmToScreen.into, _mmOutlineStyle);
+    }
   }
-  const inRange = (x, y) => (x - player.x) ** 2 + (y - player.y) ** 2 <= iconRangeM * iconRangeM;
   const heliMarks = getHeliRunMarks();
-  if (heliMarks) drawHeliRunMarks(ctx, heliMarks, toScreen, inRange, mmScale, t);
+  if (heliMarks) drawHeliRunMarks(ctx, heliMarks, mmToScreen, mmInRange, mmScale, t);
   // a minigame on the spot (padel, carbid, the kermis) or a heli run: no other mission or story marks
   const busyGame = gameBusy(world);
-  const placed = [];
-  // #638: de minimap heeft een totaalbudget; de straten zijn waar hij voor bestaat, dus losse
-  // iconen (politie, cash, doelen) mogen hem niet volzetten.
-  let iconCount = 0;
-  const icon = (kind, x, y, opts) => {
-    if (iconCount >= MM_ICON_BUDGET || !inRange(x, y)) return false;
-    const [sx, sy] = toScreen(x, y);
-    drawMapIcon(ctx, kind, sx, sy, MM_ICON, { t, ...opts });
-    placed.push(sx, sy);
-    iconCount++;
-    return true;
-  };
-  const edgeAngle = (x, y) => Math.atan2(y - player.y, x - player.x) + mapRotation;
+  _mmOccGrid.clear();
 
   const m = world.mission;
   const job = world.sideJob && world.sideJob.active ? world.sideJob : null;
   const wp = getUserWaypoint();
   const owned = getOwnedVehiclesForMap(world);
-  const reserve = (x, y) => { if (inRange(x, y)) placed.push(...toScreen(x, y)); };
-  if (job && job.marker) reserve(job.marker.x, job.marker.y);
+  if (job && job.marker) mmReserve(job.marker.x, job.marker.y);
   // map rule (goal.js): the story's mission, the goal's or the one that runs
   const showMission = !!(m && missionOnMap(world) && !job && !busyGame);
   // samen spelen: de doelen van de groep (#368, #452, #492); een gast ziet die van de gastheer, de gastheer die van de groepen
-  const gastDoelLijst = world.coopRole === 'client' && !showMission && !job ? gastDoelen(world) : [];
+  const gastDoelLijst = world.coopRole === 'client' && !showMission && !job ? gastDoelen(world) : MM_EMPTY_ARR;
   const groepDoelen = kaartDoelen(world);
-  const eigenGroepDoelen = showMission || job ? [] : groepDoelen.filter((gd) => gd.eigen);
+  _mmEigenGroep.length = 0;
+  if (!showMission && !job) {
+    for (let i = 0; i < groepDoelen.length; i++) if (groepDoelen[i].eigen) _mmEigenGroep.push(groepDoelen[i]);
+  }
   const gastStart = world.coopRole === 'client' && !showMission && !job && !gastDoelLijst[0] && world.coopHost && world.coopHost.starts && world.coopHost.starts[0]; // het beginpunt van de volgende opdracht van de gastheer (#434)
   // #1078 navtarget.js: welk doel de pijl volgt (gevuld), welke wachten (hol) en welke doelen dezelfde plek zijn
   const careRoute = getCareRoute();
   const lekGarage = lekkeBandGarage(player.inVehicle, player.x, player.y);
   const goalNu = getGoal();
-  const nav = resolveNavTargets(snapshotFromWorld(world, {
-    speler: { x: player.x, y: player.y }, modus: mmMode, busyGame, goal: goalNu, missieOpKaart: missionOnMap(world), vorig: navVorig, stage: (pt) => stageNavPoint(pt, world),
-    heli: heliMarks && heliMarks.target ? heliMarks.target : null,
-    groep: [dichtstbijDoel(gastDoelLijst, player.x, player.y), dichtstbijDoel(eigenGroepDoelen, player.x, player.y)].filter(Boolean).map((r) => r.doel).concat(gastStart ? [gastStart] : []),
-    zorg: lekGarage ? { x: lekGarage.x, y: lekGarage.y, name: 'Garage' } : careRoute && careRoute.target ? { x: careRoute.target.x, y: careRoute.target.y, name: careRoute.target.name } : null,
-  }));
+  _mmNavGroep.length = 0;
+  const nearGast = dichtstbijDoel(gastDoelLijst, player.x, player.y);
+  if (nearGast) _mmNavGroep.push(nearGast.doel);
+  const nearEigen = dichtstbijDoel(_mmEigenGroep, player.x, player.y);
+  if (nearEigen) _mmNavGroep.push(nearEigen.doel);
+  if (gastStart) _mmNavGroep.push(gastStart);
+  _mmNavSpeler.x = player.x; _mmNavSpeler.y = player.y;
+  let navZorg = null;
+  if (lekGarage) { _mmNavZorg.x = lekGarage.x; _mmNavZorg.y = lekGarage.y; _mmNavZorg.name = 'Garage'; navZorg = _mmNavZorg; }
+  else if (careRoute && careRoute.target) { _mmNavZorg.x = careRoute.target.x; _mmNavZorg.y = careRoute.target.y; _mmNavZorg.name = careRoute.target.name; navZorg = _mmNavZorg; }
+  _mmNavSnapOpts.modus = mmMode;
+  _mmNavSnapOpts.busyGame = busyGame;
+  _mmNavSnapOpts.goal = goalNu;
+  _mmNavSnapOpts.missieOpKaart = missionOnMap(world);
+  _mmNavSnapOpts.vorig = navVorig;
+  _mmNavSnapOpts.heli = heliMarks && heliMarks.target ? heliMarks.target : null;
+  _mmNavSnapOpts.zorg = navZorg;
+  const nav = resolveNavTargets(snapshotFromWorld(world, _mmNavSnapOpts));
   navVorig = nav.actief ? { type: nav.actief.type, id: nav.actief.id } : null;
   // twee doelen op dezelfde plek zijn één doel: het lagere krijgt geen eigen markering (de speler zag eerst een paarse pin onder een gele ring)
-  const samen = (id) => nav.verborgen.some((v) => v.id === id && /^zelfde plek/.test(v.reden));
-  const missieMarker = showMission && !samen('missie');
-  if (showMission) reserve(m.marker.x, m.marker.y);
-  if (wp) reserve(wp.x, wp.y);
+  const missieMarker = showMission && !mmSamen(nav, 'missie');
+  if (showMission) mmReserve(m.marker.x, m.marker.y);
+  if (wp) mmReserve(wp.x, wp.y);
   const showOwn = minimapShows('car');
-  if (showOwn) for (const o of owned) reserve(o.x, o.y);
+  if (showOwn) for (let i = 0; i < owned.length; i++) mmReserve(owned[i].x, owned[i].y);
   const storyShop = busyGame ? null : storyTargetShop(world);
-  const storyAt = storyShop && inRange(storyShop.x, storyShop.y) ? toScreen(storyShop.x, storyShop.y) : null;
-  if (storyAt) placed.push(storyAt[0], storyAt[1]);
+  const hasStoryShop = !!(storyShop && mmInRange(storyShop.x, storyShop.y));
+  if (hasStoryShop) {
+    mmToScreen.into(storyShop.x, storyShop.y, _mmStoryXY);
+    _mmOccGrid.add(_mmStoryXY[0], _mmStoryXY[1]);
+  }
   // a mission layer quiets the places that do not count for it
   // 23-11 (minimapstyle.js): hoe harder je gaat hoe minder plekken, en met een doel stappen ze een tree terug
-  if (!(layer && layer.quiet)) drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, plekBudget(mmSpeed, top), plekAlpha(!!nav.actief));
+  if (!(layer && layer.quiet)) drawMinimapPois(ctx, world, job, _mmOccGrid, mmInRange, mmToScreen, t, plekBudget(mmSpeed, top), plekAlpha(!!nav.actief));
   if (layer) {
-    drawLayerAreas(ctx, layer, toScreen, mmScale, t);
-    drawLayerLines(ctx, layer, toScreen, 3);
-    if (layer.kind !== 'heli') for (const it of selectMiniItems(layer, player, undefined, { skipDrawn: true })) {
-      if (!inRange(it.x, it.y)) continue;
-      const [sx, sy] = toScreen(it.x, it.y);
-      drawMapIconHalo(ctx, it.kind, sx, sy, MM_ICON);
-      drawMapIcon(ctx, it.kind, sx, sy, MM_ICON, { t });
-      placed.push(sx, sy);
+    drawLayerAreas(ctx, layer, mmToScreen, mmScale, t);
+    drawLayerLines(ctx, layer, mmToScreen, 3);
+    if (layer.kind !== 'heli') {
+      const layerItems = selectMiniItems(layer, player, undefined, _mmLayerSkipOpts);
+      for (let i = 0; i < layerItems.length; i++) {
+        const it = layerItems[i];
+        if (!mmInRange(it.x, it.y)) continue;
+        mmToScreen.into(it.x, it.y, _mmXY);
+        const sx = _mmXY[0], sy = _mmXY[1];
+        drawMapIconHalo(ctx, it.kind, sx, sy, MM_ICON);
+        _mmPlainOpts.t = t;
+        drawMapIcon(ctx, it.kind, sx, sy, MM_ICON, _mmPlainOpts);
+        _mmOccGrid.add(sx, sy);
+      }
     }
   }
-  if (storyAt) {
-    drawStoryShopRing(ctx, storyAt[0], storyAt[1], 11, t);
-    drawMapIcon(ctx, 'shop-' + storyShop.type, storyAt[0], storyAt[1], MM_ICON, { t });
+  if (hasStoryShop) {
+    drawStoryShopRing(ctx, _mmStoryXY[0], _mmStoryXY[1], 11, t);
+    _mmPlainOpts.t = t;
+    drawMapIcon(ctx, 'shop-' + storyShop.type, _mmStoryXY[0], _mmStoryXY[1], MM_ICON, _mmPlainOpts);
   }
 
 
   if (job) {
-    for (const d of job.dots) icon('sj-dot', d.x, d.y);
-    if (job.marker) icon('sj-target', job.marker.x, job.marker.y);
+    for (let i = 0; i < job.dots.length; i++) mmIcon('sj-dot', job.dots[i].x, job.dots[i].y);
+    if (job.marker) mmIcon('sj-target', job.marker.x, job.marker.y);
   }
   // a post-game challenge's next checkpoint (postgame.js)
   const ct = !job && world.challengeTarget;
   if (ct) {
-    if (ct.path.length) drawRoute(ctx, [...ct.path, ct].map((w) => toScreen(w.x, w.y)), MM_ICON);
-    icon('sj-target', ct.x, ct.y);
+    if (ct.path.length) {
+      _mmRoutePts.length = 0;
+      for (let i = 0; i < ct.path.length; i++) mmPushRoutePt(ct.path[i].x, ct.path[i].y);
+      mmPushRoutePt(ct.x, ct.y);
+      drawRoute(ctx, _mmRoutePts, MM_ICON);
+    }
+    mmIcon('sj-target', ct.x, ct.y);
   }
   if (showMission) {
-    const wps = m.phase === 'active' ? m.remainingWaypoints || [] : [];
+    const wps = m.phase === 'active' ? m.remainingWaypoints || MM_EMPTY_ARR : MM_EMPTY_ARR;
     if (wps.length) {
-      drawRoute(ctx, [m.marker, ...wps].map((w) => toScreen(w.x, w.y)), MM_ICON);
-      for (const w of wps) icon('waypoint', w.x, w.y);
+      _mmRoutePts.length = 0;
+      mmPushRoutePt(m.marker.x, m.marker.y);
+      for (let i = 0; i < wps.length; i++) mmPushRoutePt(wps[i].x, wps[i].y);
+      drawRoute(ctx, _mmRoutePts, MM_ICON);
+      for (let i = 0; i < wps.length; i++) mmIcon('waypoint', wps[i].x, wps[i].y);
     }
     const kind = missionMapKind(m.index, m.phase === 'active');
-    if (missieMarker) icon(kind, m.marker.x, m.marker.y);
+    if (missieMarker) mmIcon(kind, m.marker.x, m.marker.y);
   }
   // samen spelen: het doel van de opdracht van de gastheer staat ook op de minimap van een gast (#368)
   // (de lijsten staan hierboven bij navdoel; de pijl naar het dichtstbijzijnde doel komt uit nav, #452)
-  for (const gd of gastDoelLijst) icon(gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y);
+  for (let i = 0; i < gastDoelLijst.length; i++) {
+    const gd = gastDoelLijst[i];
+    mmIcon(gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y);
+  }
   // samen spelen (#492): op de gastheer de groepen uit het register. De eigen groep staat vol en bovenop; de andere groepen mogen
   // gedempt mee en overschrijven de eigen markering niet. Loopt de eigen opdracht al op de kaart, dan is die marker genoeg.
-  if (!busyGame) for (const gd of groepDoelen) if (!gd.eigen) icon(gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y, { alpha: KAART_ANDER_ALPHA });
-  for (const gd of eigenGroepDoelen) icon(gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y);
-  if (gastStart) icon(missionMapKind(gastStart.index, false), gastStart.x, gastStart.y);
+  if (!busyGame) {
+    _mmAlphaOpts.alpha = KAART_ANDER_ALPHA;
+    for (let i = 0; i < groepDoelen.length; i++) {
+      const gd = groepDoelen[i];
+      if (!gd.eigen) mmIcon(gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y, _mmAlphaOpts);
+    }
+  }
+  for (let i = 0; i < _mmEigenGroep.length; i++) {
+    const gd = _mmEigenGroep[i];
+    mmIcon(gd.soort === 'controle' ? 'waypoint' : missionMapKind(-1, true), gd.x, gd.y);
+  }
+  if (gastStart) mmIcon(missionMapKind(gastStart.index, false), gastStart.x, gastStart.y);
 
-  if (wp && !busyGame && !samen('eigen')) icon('userWaypoint', wp.x, wp.y);
+  if (wp && !busyGame && !mmSamen(nav, 'eigen')) mmIcon('userWaypoint', wp.x, wp.y);
 
   // eigen voertuigen: op de minimap als ze erin vallen, anders een pijl aan de rand (de Escapade en de dichtstbijzijnde andere)
-  const ownEdges = [];
+  _mmOwnEdges.length = 0;
   if (showOwn) {
-    for (const o of owned) icon('own', o.x, o.y, { vkind: o.kind, color: o.color });
-    for (const o of eigenRandMarkers(owned, player.x, player.y, (x, y) => !inRange(x, y))) ownEdges.push(edgeAngle(o.x, o.y));
+    for (let i = 0; i < owned.length; i++) {
+      const o = owned[i];
+      _mmOwnOpts.vkind = o.kind; _mmOwnOpts.color = o.color;
+      mmIcon('own', o.x, o.y, _mmOwnOpts);
+    }
+    const ownRand = eigenRandMarkers(owned, player.x, player.y, mmOutOfRange);
+    for (let i = 0; i < ownRand.length; i++) _mmOwnEdges.push(mmEdgeAngle(ownRand[i].x, ownRand[i].y));
   }
 
   // lekke band (#985): de dichtstbijzijnde garage gloeit op de minimap, buiten beeld als pijl aan de rand
-  if (lekGarage) {
-    if (inRange(lekGarage.x, lekGarage.y)) {
-      const [sx, sy] = toScreen(lekGarage.x, lekGarage.y);
-      ctx.save();
-      ctx.globalAlpha = 0.5 + 0.4 * pulseAt(t);
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = ROUTE_COLORS.care;
-      ctx.beginPath(); ctx.arc(sx, sy, 8 + 2.5 * pulseAt(t), 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-      drawMapIconHalo(ctx, 'garage', sx, sy, MM_ICON);
-      drawMapIcon(ctx, 'garage', sx, sy, MM_ICON, { t });
-    }
+  if (lekGarage && mmInRange(lekGarage.x, lekGarage.y)) {
+    mmToScreen.into(lekGarage.x, lekGarage.y, _mmXY);
+    const sx = _mmXY[0], sy = _mmXY[1];
+    ctx.save();
+    ctx.globalAlpha = 0.5 + 0.4 * pulseAt(t);
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = ROUTE_COLORS.care;
+    ctx.beginPath(); ctx.arc(sx, sy, 8 + 2.5 * pulseAt(t), 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    drawMapIconHalo(ctx, 'garage', sx, sy, MM_ICON);
+    _mmPlainOpts.t = t;
+    drawMapIcon(ctx, 'garage', sx, sy, MM_ICON, _mmPlainOpts);
   }
 
   const c = world.companion;
-  if (c && c.state !== 'dead' && !c.inVehicle && minimapShows('companion')) icon('companion', c.x, c.y);
+  if (c && c.state !== 'dead' && !c.inVehicle && minimapShows('companion')) mmIcon('companion', c.x, c.y);
   // medespelers (samen spelen, #95): buiten beeld blijven ze als gekleurde pijl aan de rand staan
-  const partnerEdges = [];
-  for (const p of world.coopPartners || []) if (p.zichtbaar && !icon('partner', p.x, p.y, { kleur: p.kleur, vorm: p.vorm, angle: p.heading + mapRotation })) partnerEdges.push({ a: edgeAngle(p.x, p.y), kleur: p.kleur });
+  _mmPartnerEdges.length = 0;
+  const coopPartners = world.coopPartners;
+  if (coopPartners) {
+    for (let i = 0; i < coopPartners.length; i++) {
+      const p = coopPartners[i];
+      if (!p.zichtbaar) continue;
+      _mmPartnerOpts.kleur = p.kleur; _mmPartnerOpts.vorm = p.vorm; _mmPartnerOpts.angle = p.heading + mapRotation;
+      if (!mmIcon('partner', p.x, p.y, _mmPartnerOpts)) mmPushPartnerEdge(mmEdgeAngle(p.x, p.y), p.kleur);
+    }
+  }
 
   // roepjes van de medespelers (samen spelen, #367): een ster of kruis in de kleur van wie riep
-  for (const m of world.coopPingMarks || []) if (!icon('partner', m.x, m.y, { kleur: m.kleur, vorm: m.vorm, angle: 0 })) partnerEdges.push({ a: edgeAngle(m.x, m.y), kleur: m.kleur });
+  const coopPings = world.coopPingMarks;
+  if (coopPings) {
+    for (let i = 0; i < coopPings.length; i++) {
+      const pm = coopPings[i];
+      _mmPartnerOpts.kleur = pm.kleur; _mmPartnerOpts.vorm = pm.vorm; _mmPartnerOpts.angle = 0;
+      if (!mmIcon('partner', pm.x, pm.y, _mmPartnerOpts)) mmPushPartnerEdge(mmEdgeAngle(pm.x, pm.y), pm.kleur);
+    }
+  }
 
   // #638: bij vijf sterren stonden er tien schilden over de straten, dus hoogstens de MAX_POLITIE_ICONEN dichtstbijzijnde.
   // #1080: geen ring, stippen of chip meer: de sterren staan op één plek (rechtsboven); de minimap toont alleen waar de politie staat.
-  const polities = [];
-  forEachPoliceUnit(world, (x, y, kind, angle) => polities.push({ x, y, kind, angle, d: (x - player.x) ** 2 + (y - player.y) ** 2 }));
-  if (polities.length > 1) polities.sort((a, b) => a.d - b.d);
+  const polities = _mmPolities;
+  polities.length = 0;
+  forEachPoliceUnit(world, mmCollectPolice);
   // golf4-g1 (C3): in de zoekfase een waaier in de kijkrichting van de dichtstbijzijnde eenheden, onder hun iconen
-  for (const kg of kegelsVoor(polities.slice(0, MAX_POLITIE_ICONEN), wantedPhase(world))) {
+  const cones = kegelsVoor(polities, wantedPhase(world));
+  for (let ci = 0; ci < cones.length; ci++) {
+    const pts = cones[ci].punten;
     ctx.save();
     ctx.beginPath();
-    kg.punten.forEach(([wx, wy], i) => { const [px, py] = toScreen(wx, wy); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+    for (let i = 0; i < pts.length; i++) {
+      mmToScreen.into(pts[i][0], pts[i][1], _mmXY);
+      if (i) ctx.lineTo(_mmXY[0], _mmXY[1]); else ctx.moveTo(_mmXY[0], _mmXY[1]);
+    }
     ctx.closePath();
     ctx.fillStyle = inkA('red', 0.16); ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = inkA('red', 0.45); ctx.stroke();
     ctx.restore();
   }
-  for (let i = 0; i < polities.length && i < MAX_POLITIE_ICONEN; i++) icon(polities[i].kind, polities[i].x, polities[i].y);
-  let cashN = 0;
-  forEachCashTarget(world, (x, y) => { if (cashN < 3 && icon('cash', x, y)) cashN++; });
+  for (let i = 0; i < polities.length; i++) mmIcon(polities[i].kind, polities[i].x, polities[i].y);
+  forEachCashTarget(world, mmCollectCash);
 
   drawMiniSpeler(ctx, cx, cy, player.angle + mapRotation);
 
@@ -3478,20 +3674,42 @@ function drawMinimap(dt, world) {
   // de kompasboog (navpijl.js, ontwerp C): het doel dat je volgt als boog met icoon en afstand, wachtende doelen, medespelers en voertuigen als punten
   const palet = markerColors();
   const actieveRoute = getActiveRoute();
-  const kompas = [];
-  const anderen = [...ownEdges.map((a) => ({ a, kleur: C.greenLight, icoon: GLYPH.auto })), ...partnerEdges.filter((e) => e.a != null).map((e) => ({ a: e.a, kleur: e.kleur, icoon: GLYPH.speler }))];
+  _mmKompas.length = 0;
+  _mmAnderen.length = 0;
+  for (let i = 0; i < _mmOwnEdges.length; i++) mmPushAnder(_mmOwnEdges[i], C.greenLight, GLYPH.auto);
+  for (let i = 0; i < _mmPartnerEdges.length; i++) {
+    const e = _mmPartnerEdges[i];
+    if (e.a != null) mmPushAnder(e.a, e.kleur, GLYPH.speler);
+  }
   // #1005: een oogstklaar veld buiten de kaart: één pijl aan de rand, met het gewasicoon (geen kleur alleen); laatste in de rij, na medespelers en voertuigen
-  for (const o of oogstRandMarkers(oogstklaarSpots(t), player.x, player.y, (x, y) => !inRange(x, y))) anderen.push({ a: edgeAngle(o.x, o.y), kleur: INK.laagEigen, icoon: 'gewas' });
-  kompas.push(...anderen.slice(0, MAX_ANDEREN));
-  for (const d of [...nav.secundair, ...(nav.actief ? [nav.actief] : [])]) {
-    if (inRange(d.x, d.y)) continue; // in beeld staat zijn marker; de markering aan de rand is voor wat buiten de kaart ligt
-    const actief = d.rol === 'actief';
-    kompas.push({ a: edgeAngle(d.x, d.y), kleur: navColor(d, palet), icoon: GLYPH[d.glyph] || GLYPH.punt, actief, tekst: actief ? compactDistance(distanceFor(d, actieveRoute)) : '' });
+  const oogstRand = oogstRandMarkers(oogstklaarSpots(t), player.x, player.y, mmOutOfRange);
+  for (let i = 0; i < oogstRand.length; i++) mmPushAnder(mmEdgeAngle(oogstRand[i].x, oogstRand[i].y), INK.laagEigen, 'gewas');
+  const maxAnderen = _mmAnderen.length < MAX_ANDEREN ? _mmAnderen.length : MAX_ANDEREN;
+  for (let i = 0; i < maxAnderen; i++) _mmKompas.push(_mmAnderen[i]);
+  for (let i = 0; i < nav.secundair.length; i++) {
+    const d = nav.secundair[i];
+    if (mmInRange(d.x, d.y)) continue; // in beeld staat zijn marker; de markering aan de rand is voor wat buiten de kaart ligt
+    mmPushKompasNav(mmEdgeAngle(d.x, d.y), navColor(d, palet), GLYPH[d.glyph] || GLYPH.punt, false, '');
+  }
+  if (nav.actief && !mmInRange(nav.actief.x, nav.actief.y)) {
+    const d = nav.actief;
+    mmPushKompasNav(mmEdgeAngle(d.x, d.y), navColor(d, palet), GLYPH[d.glyph] || GLYPH.punt, true, compactDistance(distanceFor(d, actieveRoute)));
   }
   // obstakels op of bij de rand waar de markers omheen schuiven: de N-badge en het windschijfje (de hitte-chip is er niet meer, #1141)
-  const obstakels = [{ a: mapRotation - Math.PI / 2, nodig: 31, r: 13, inset: 17 }];
-  if (wind) obstakels.push({ a: Math.atan2(MINIMAP_SIZE - WIND_Y - cy, WIND_X - cx), nodig: 34, r: 24, x: WIND_X, y: MINIMAP_SIZE - WIND_Y });
-  drawKompasRand(ctx, MINIMAP_SIZE, kompas, { t, beweging: !reducedMotion(), obstakels });
+  _mmObstakels.length = 0;
+  _mmObsNorth.a = mapRotation - Math.PI / 2;
+  _mmObstakels.push(_mmObsNorth);
+  if (wind) {
+    if (!_mmObsWind.x) {
+      _mmObsWind.a = Math.atan2(MINIMAP_SIZE - WIND_Y - cy, WIND_X - cx);
+      _mmObsWind.x = WIND_X;
+      _mmObsWind.y = MINIMAP_SIZE - WIND_Y;
+    }
+    _mmObstakels.push(_mmObsWind);
+  }
+  _mmKompasOpts.t = t;
+  _mmKompasOpts.beweging = !beperkt;
+  drawKompasRand(ctx, MINIMAP_SIZE, _mmKompas, _mmKompasOpts);
 }
 
 // De kleuren van route en speler op de minimap, uit de tokens (inkt en papier van het drukwerk), één keer gemaakt.
