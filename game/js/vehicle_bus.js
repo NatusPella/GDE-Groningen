@@ -8,6 +8,7 @@
 // Puur geometrie: geen spelstaat, geen eigen materialen (groep 0 lak, 1 glas, 2 lampen: vehicleMaterials in models3d_vehicles.js).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix } from './pixelart3d.js';
+import { chamfBox, chamfRect, freeSpans } from './vehicle_shapes.js';
 
 const BUS_SILL = 0.34;
 const BUS_WHEEL_R = 0.5;
@@ -69,34 +70,6 @@ function strip(B, A, C, i0, i1, color, group = 0, up = 0) {
     const tx = A[j][0] - A[i][0], tz = A[j][2] - A[i][2], l = Math.hypot(tx, tz) || 1;
     B.quadOut(A[i], A[j], C[j], C[i], [-tz / l, up, tx / l], color, group);
   }
-}
-
-function chamfBox(B, cx, cy, cz, sx, sy, sz, c, color, group = 0) {
-  const hx = sx / 2, hy = sy / 2;
-  const s = new THREE.Shape();
-  s.moveTo(-hx + c, -hy); s.lineTo(hx - c, -hy); s.lineTo(hx, -hy + c); s.lineTo(hx, hy - c);
-  s.lineTo(hx - c, hy); s.lineTo(-hx + c, hy); s.lineTo(-hx, hy - c); s.lineTo(-hx, -hy + c);
-  B.geo(new THREE.ExtrudeGeometry(s, { depth: sz, bevelEnabled: false, curveSegments: 1 }).translate(cx, cy, cz - sz / 2), null, color, group);
-}
-
-// Een veelhoek met afgeschuinde hoeken (voor een raam of een deuropening).
-function chamfRect(x0, y0, x1, y1, c) {
-  return [[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]];
-}
-
-// Vrije stukken van [a, b] zonder de verboden stukken.
-function freeSpans(a, b, banned) {
-  let spans = [[a, b]];
-  for (const [p, q] of banned) {
-    const next = [];
-    for (const [s, e] of spans) {
-      if (q <= s || p >= e) { next.push([s, e]); continue; }
-      if (p > s) next.push([s, p]);
-      if (q < e) next.push([q, e]);
-    }
-    spans = next;
-  }
-  return spans.filter(([s, e]) => e - s > 0.05);
 }
 
 function archPts(x, R, cy, n = 9) {
@@ -185,7 +158,7 @@ function archFlare(B, a, hw) {
 // De sectie zelf. opts: { front, rear, wheelXs, doors: [{ x, id }] (id null = blad blijft in de romp), leafOut } (leafOut vult per id de bladen).
 export function busSection(B, x0, x1, W, opts) {
   const { front = false, rear = false, wheelXs = [], doors = [], leafOut = null, simple = false } = opts; // simple: het eenvoudige niveau 1 van de lodkit (vehiclelod3d.js userData.lodRomp)
-  const rectOf = (x0_, y0_, x1_, y1_, c) => (simple ? [[x0_, y0_], [x1_, y0_], [x1_, y1_], [x0_, y1_]] : chamfRect(x0_, y0_, x1_, y1_, c));
+  const rectOf = (x0_, y0_, x1_, y1_, c) => chamfRect(x0_, y0_, x1_, y1_, c, simple);
   const hw = W / 2;
   const S = { x0, x1, hw, rF: front ? 0.2 : 0.08, rR: rear ? 0.5 : 0.08, bF: front ? 0.2 : 0, bR: rear ? 0.06 : 0 };
   S.ft = simple ? (front ? FRONT_S : FLAT_S) : front ? FRONT_LV : FLAT_LV; S.rt = simple ? (rear ? REAR_S : FLAT_S) : rear ? REAR_LV : FLAT_LV;
