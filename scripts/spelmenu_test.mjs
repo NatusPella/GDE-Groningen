@@ -268,7 +268,7 @@ ok(pm.includes("setN('samen-tab', coopN ? String(coopN) : ''") && read('game/js/
 
 // #445: de kaart, waypoints en reizen
 const mvs = read('game/js/mapview.js');
-ok(mvs.includes("from './kaartactie.js'") && mvs.includes('actiesHtml(model, stap)'), 'Kaart: een klik toont de actiebalk Zet waypoint, Reis erheen en Info (kaartactie.js)');
+ok(mvs.includes("from './kaartactie.js'") && mvs.includes('actiesHtml(model, stap'), 'Kaart: een klik toont de actiebalk Zet waypoint, Reis erheen en Info (kaartactie.js)');
 ok(mvs.includes('initKaartUitleg(overlay)') && mvs.includes('uitleg-sluit') && mvs.includes('UITLEG_ID'), 'Kaart: de eerste keer een uitleg, te sluiten, onthouden onder gde-hud-gezien');
 ok(read('game/js/helpoverview.js').includes("id: 'kaart'"), 'Besturing, Hulp: de uitleg over de kaart is terug te vinden');
 

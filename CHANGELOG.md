@@ -16,6 +16,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Voetbal: de Stand en de Tactiek hebben geen 'x van y' of lange uitleg meer maar stipjes en korte woorden; de kalender toont een streepje voor wat nog niet bekend is, en bij Club staat het stadion met een foto. Samen spelen: lokaal bij iedereen.
 - De lijst met openbare sessies heeft stipjes voor het aantal spelers en minder tekst. Samen spelen: lokaal bij iedereen, aan de sessies zelf verandert niets.
 - Het foutscherm bij een mislukte start heeft Opnieuw laden en Kopieer fout naast elkaar, zonder halve balk. Samen spelen: lokaal bij iedereen.
+- Op een telefoon in liggende stand ligt de knop Rennen niet meer over de minimap, ook niet op een breed scherm. Samen spelen: lokaal bij iedereen.
+- Tijdens het rijden is het teken in de doelbalk weer de groene afslag, ook bij je eigen doel. Samen spelen: per speler.
+- De plekkaart toont Reis erheen als rij tegels met teken, duur en prijs, met een kruisje om te sluiten; kan er geen vervoer heen, dan blijft de reden zichtbaar. Samen spelen: per speler.
+- Dichtstbij heeft een kop en acht tegels, nu ook met Dokter en Bus. Samen spelen: per speler.
+- Op de kaart staan stipjes voor de streken in plaats van "x van y", Lagen heeft geen teller meer, de legenda is korter en de donkere rand is zachter. Samen spelen: per speler.
 - Winkels, kledingkast en tuning hebben dezelfde stijl: grote plaatjes, korte namen, één gele knop. Samen spelen: per speler.
 - Instellingen zijn korter gelabeld en staan onder Systeem, met een voorbeeldplaatje bij elke groep. Samen spelen: per speler, lokaal bij iedereen.
 - De kaart heeft nieuwe pictogrammen en helderdere straten op de minimap. Samen spelen: per speler.
