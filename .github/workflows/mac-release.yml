@@ -1,13 +1,8 @@
 # De macOS-dmg van een bestaande release bouwen op een Mac-runner (de release.sh op Windows maakt
 # alleen de exe). Alleen met de hand te starten (workflow_dispatch); niets start hem vanzelf.
 #
-# De provinciekaart (de tegels in game/world) wordt gebouwd uit data/cache, en die staat niet in git
-# en niet op een runner. Daarom bouwt deze workflow de wereld niet zelf: hij haalt de gestagede
-# tegels op uit de release, als asset gde-world.tgz (de release maakt die met
-# `npm run release -- ... --world`, of los: `tar czf gde-world.tgz -C desktop/build/game world` en
-# `gh release upload <tag> gde-world.tgz`). desktop/build.mjs neemt die map over via
-# GDE_PREBUILT_WORLD. three.js en de lettertypen haalt de stage-stap zelf op, zoals elke build.
-# De dmg is niet ondertekend (zie de releasenotities) en gaat met GITHUB_TOKEN naar dezelfde release.
+# Het bouwen draait in mac-build.yml met alleen leesrechten (environment: build); pas na afloop
+# uploadt een aparte taak de geverifieerde bijlagen met contents: write onder environment: release.
 name: macOS-dmg
 
 on:
@@ -18,126 +13,72 @@ on:
         required: true
         type: string
 
-  # Aanroep vanuit release.yml (#1505): bouwt uit de run en zet het resultaat als artifact in plaats van op een release.
-  # `tag` is dan de versietag (vX.Y.Z, voor de bestandsnamen), `ref` de echte ref (ook een proeftag of branch).
-  workflow_call:
-    inputs:
-      tag:
-        required: true
-        type: string
-      ref:
-        required: false
-        default: ''
-        type: string
-      alleen_artifact:
-        required: false
-        default: false
-        type: boolean
-      wereld_artifact:
-        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
-        required: false
-        default: ''
-        type: string
-
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mac-release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
-  dmg:
+  build:
+    if: github.actor == github.repository_owner
+    uses: ./.github/workflows/mac-build.yml
+    with:
+      tag: ${{ inputs.tag }}
+      artifact_name: build-mac-${{ github.run_id }}
+      # een losse start heeft het artifact alleen nodig tot de publicatietaak klaar is (grote bestanden)
+      bewaar_dagen: 1
+    permissions:
+      contents: read
+
+  publiceren:
     # Publicatieregel (constitutie 8, #558): alleen de eigenaar publiceert. Een collaborator met push
     # kan deze workflow starten, maar de taak slaat over en er komt niets op de release. Het
     # environment 'release' hoort daarnaast een verplichte beoordelaar (de eigenaar) te hebben; dat is
     # een eenmalige instelling in GitHub (docs/RELEASEN.md).
-    if: github.actor == github.repository_owner
-    # losse aanroep: environment release (verplichte beoordelaar); vanuit release.yml bouwt hij alleen een artifact en publiceert hij niets
-    environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
-    runs-on: macos-latest
-    timeout-minutes: 20
+    needs: build
+    if: github.actor == github.repository_owner && github.event_name == 'workflow_dispatch'
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
     steps:
+      # de scripts komen van de ref waarop de workflow is gestart (main), niet uit de tag: oude tags hebben ze niet,
+      # en in deze taak met schrijfrechten draait geen code uit de tag
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || inputs.tag }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
 
-      - name: De gestagede wereld van de release
-        if: ${{ inputs.wereld_artifact == '' }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/gde-world"
-          gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
-            || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
-          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
-          test -f "$RUNNER_TEMP/gde-world/world/index.json"
-
-      - name: De gestagede wereld van de run
-        if: ${{ inputs.wereld_artifact != '' }}
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.wereld_artifact }}
-          path: ${{ runner.temp }}/gde-world
+          name: build-mac-${{ github.run_id }}
+          path: dist
 
-      - name: Wereld uitpakken (uit de run)
-        if: ${{ inputs.wereld_artifact != '' }}
-        run: |
-          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
-          test -f "$RUNNER_TEMP/gde-world/world/index.json"
-
-      - name: npm ci
-        working-directory: desktop
-        run: npm ci
-
-      # De Rust-rekenkernen (ADR 0076): de stage bouwt game/wasm/gde-kernels.wasm als de target er is; zonder target (of bij een fout) draait het spel op de JS-terugval.
-      - name: Rust-rekenkernen (wasm32-target)
-        continue-on-error: true
-        run: rustup target add wasm32-unknown-unknown
-
-      - name: Stage en dmg
-        working-directory: desktop
-        env:
-          GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
-          # #1644: geluid in de stage naar Opus; staat er geen ffmpeg op de runner, dan slaat de stage dit over met een melding
-          GDE_AUDIO_OPUS: '1'
-        run: |
-          npm run stage
-          npx electron-builder --mac --universal --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
-
-      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld. De inhoud is gewone
-      # JavaScript; hij komt hier uit dezelfde bron als de Windows-zip van desktop/release.sh (--server). Eerst de rooktest op deze runner.
-      - name: Serverpakket (macOS)
-        run: |
-          VERSION="${TAG#v}"
-          node scripts/server_pakket_test.mjs
-          node scripts/server_pakket.mjs --platform=macos --versie="$VERSION" --uit=desktop/dist
-          test -s "desktop/dist/GDE-Groningen-$VERSION-server-macos.zip"
+      - name: Herkomstbewijs (build provenance)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: dist/GDE-Groningen-*
 
       - name: Naar de release
-        if: ${{ !inputs.alleen_artifact }}
-        working-directory: desktop
         run: |
+          set -euo pipefail
           VERSION="${TAG#v}"
           DMG="dist/GDE-Groningen-$VERSION-mac.dmg"
           test -f "$DMG"
           gh release upload "$TAG" "$DMG" "dist/GDE-Groningen-$VERSION-server-macos.zip" --clobber
 
-      - uses: actions/upload-artifact@v4
-        if: ${{ inputs.alleen_artifact }}
-        with:
-          name: build-mac
-          path: |
-            desktop/dist/GDE-Groningen-*-mac.dmg
-            desktop/dist/GDE-Groningen-*-server-macos.zip
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
+      # per exacte bestandsnaam bijwerken; de vier losse workflows kunnen tegelijk klaar zijn, daarom leest het script terug (#576)
+      - name: SHA256SUMS bijwerken
+        run: node scripts/release/update_sha256sums.mjs --release="$TAG" dist/GDE-Groningen-*

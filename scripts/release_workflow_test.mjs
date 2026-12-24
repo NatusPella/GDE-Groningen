@@ -29,14 +29,15 @@ ok(!/pull_request/.test(code) && !/schedule:/.test(code), 'geen pull_request of 
 ok(jobNames.length >= 12, `taken aanwezig (${jobNames.length})`);
 for (const j of jobNames) ok(new RegExp('^    if: github\\.actor == github\\.repository_owner', 'm').test(jobBlock(j)), `owner-guard op taak ${j}`);
 ok(/environment: \$\{\{ needs\.plan\.outputs\.soort == 'echt' && 'release' \|\| 'build' \}\}/.test(jobBlock('publiceren')), 'een echte release hangt aan environment release, een proef niet');
-ok(/contents: write\n      issues: write/.test(jobBlock('publiceren')) && !/contents: write/.test(jobBlock('plan') + jobBlock('bewijs') + jobBlock('notities') + jobBlock('wereld')), 'schrijfrechten alleen waar nodig (publiceren)');
+ok(/contents: write\n      issues: write/.test(jobBlock('publiceren')) && !/contents: write/.test(jobBlock('plan') + jobBlock('bewijs') + jobBlock('notities') + jobBlock('wereld') + jobBlock('wereld-bouwen') + jobBlock('windows') + jobBlock('mac') + jobBlock('linux') + jobBlock('android')), 'schrijfrechten alleen waar nodig (publiceren)');
 ok(/pages: write\n      id-token: write/.test(jobBlock('pages')), 'pages-taak met pages en id-token');
 ok(/needs: \[plan, publiceren\]/.test(jobBlock('pages')) && /soort == 'echt'/.test(jobBlock('pages')), 'Pages pas na een geslaagde echte release');
 ok(/needs: \[plan, bewijs, tests, wereld, windows, mac, linux, android\]/.test(jobBlock('notities')), 'notities wachten op bewijs, tests en alle builds');
 ok(/needs: \[plan, notities\]/.test(jobBlock('publiceren')), 'publiceren wacht op de notities');
-for (const j of ['windows', 'mac', 'linux', 'android']) ok(new RegExp(`uses: \\./\\.github/workflows/${j}-release\\.yml`).test(jobBlock(j)) && /alleen_artifact: true/.test(jobBlock(j)), `bouwtaak ${j} bouwt alleen een artifact`);
+for (const j of ['windows', 'mac', 'linux', 'android']) ok(new RegExp(`uses: \\./\\.github/workflows/${j}-build\\.yml`).test(jobBlock(j)) && /contents: read/.test(jobBlock(j)) && !/contents: write/.test(jobBlock(j)), `bouwtaak ${j} roept alleen-lezen ${j}-build.yml aan`);
+ok(/^\s*secrets: inherit\s*$/m.test(jobBlock('android')) && /gebruik_release_env: \$\{\{ needs\.plan\.outputs\.soort == 'echt' \}\}/.test(jobBlock('android')), 'android-bouwtaak geeft secrets: inherit en gebruik_release_env door voor echte releases');
 ok(/uses: \.\/\.github\/workflows\/test\.yml/.test(jobBlock('tests')), 'tests hergebruiken test.yml');
-ok(/uses: \.\/\.github\/workflows\/world-build\.yml/.test(jobBlock('wereld-bouwen')) && /!= 'vorige'/.test(jobBlock('wereld-bouwen')), 'wereld alleen opnieuw bouwen als de bron niet de vorige release is');
+ok(/uses: \.\/\.github\/workflows\/world-build\.yml/.test(jobBlock('wereld-bouwen')) && /!= 'vorige'/.test(jobBlock('wereld-bouwen')) && /contents: read/.test(jobBlock('wereld-bouwen')) && !/contents: write/.test(jobBlock('wereld-bouwen')), 'wereld alleen opnieuw bouwen als de bron niet de vorige release is, met contents: read');
 ok(/uses: \.\/\.github\/workflows\/pages-deploy\.yml/.test(jobBlock('pages')), 'Pages via pages-deploy.yml');
 
 // ---- gate-bewijs en poorten
@@ -57,7 +58,7 @@ const runLines = [];
   }
 }
 ok(!runLines.some((l) => /\$\{\{\s*(github\.event\.|github\.head_ref|inputs\.)/.test(l)), 'geen github.event, head_ref of inputs in een run-script');
-ok([...wf.matchAll(/uses: ([\w./-]+)@(\S+)/g)].every((m) => /^v\d+$/.test(m[2])), 'externe acties staan op een hoofdversie');
+ok([...wf.matchAll(/uses: ([\w./-]+)@(\S+)/g)].every((m) => /^(?:v\d+|[0-9a-f]{40})$/.test(m[2])), 'externe acties staan op een hoofdversie of commit-SHA');
 ok(!/actions\/cache@/.test(wf), 'release.yml schrijft zelf geen cache (geen cache-poisoning)');
 
 // ---- notities
@@ -86,6 +87,7 @@ const r = buildNotes({ tag: 'v1.2.3', version: '1.2.3', section: changelogSectio
 ok(r.notes.includes('- Eerste punt van de log.') && r.notes.includes('- Tweede punt van de log.'), 'de notities bevatten de volledige changelogsectie');
 ok(!r.ingekort, 'een kleine sectie wordt niet ingekort');
 ok(r.notes.includes('a'.repeat(64)) && r.notes.includes('GDE-Groningen-1.2.3-mac.dmg'), 'de notities noemen de bijlagen met sha256');
+ok(r.notes.includes('sha256sum -c SHA256SUMS.txt') && r.notes.includes('gh attestation verify'), 'de notities noemen zowel sha256sum als gh attestation verify');
 ok(/## Wat is getest en wat niet/.test(r.notes) && /Niet getest of niet bewezen/.test(r.notes) && /niet ondertekend/.test(r.notes), 'de notities zeggen wat wel en niet getest is');
 ok(/Releasegate: \*\*groen\*\*/.test(r.notes) && /perf: SKIP/.test(r.notes), 'de gate-stand staat erin, ook wat niet groen is');
 ok(!/(^|[^A-Za-z0-9_`])@[A-Za-z0-9]/.test(r.notes), 'geen @-vermeldingen in de notities');
@@ -117,17 +119,49 @@ ok(checkRelease({ ...goed, android: { version: '0.70.0' } }).some((x) => /androi
 ok(nextVersion('0.70.0', 'minor') === '0.71.0' && nextVersion('0.70.3', 'patch') === '0.70.4' && nextVersion('0.70.3', '0.72.0') === '0.72.0', 'bump_version rekent goed');
 
 // ---- de aanroepbare bouwworkflows en de rest
+ok(/environment: \$\{\{ inputs\.gebruik_release_env && 'release' \|\| 'build' \}\}/.test(read('.github/workflows/android-build.yml')) && /gebruik_release_env: true/.test(jobBlockOf(read('.github/workflows/android-release.yml'), 'build')), 'android: een losse start bouwt in environment release (release-sleutel), een proef in build');
+const topPerms = (t) => (t.split(/^jobs:\n/m)[0] || '').match(/^permissions:\n(?:  .*\n)*/m)?.[0] || '';
 for (const f of ['windows', 'mac', 'linux', 'android']) {
+  const b = read(`.github/workflows/${f}-build.yml`);
+  ok(/^permissions:\n  contents: read\n$/m.test(topPerms(b)) && !/contents: write/.test(strip(b)), `${f}-build.yml is volledig alleen-lezen`);
+  ok(/workflow_call:/.test(b) && /wereld_artifact:/.test(b) && /artifact_name:/.test(b), `${f}-build.yml is aanroepbaar met wereld_artifact en artifact_name`);
+  ok(/if: github\.actor == github\.repository_owner/.test(b) && (f === 'android' || /environment: build/.test(b)), `${f}-build.yml: owner-guard en environment build`);
+  ok(/persist-credentials: false/.test(b), `${f}-build.yml: geen opgeslagen git-referenties`);
+  ok(new RegExp(`default: 'build-${f}'`).test(b) && /actions\/upload-artifact@(?:v\d+|[0-9a-f]{40})\b/.test(b) && /retention-days:/.test(b), `${f}-build.yml zet het resultaat als artifact met retention-days`);
+
   const t = read(`.github/workflows/${f}-release.yml`);
-  ok(/workflow_call:/.test(t) && /alleen_artifact:/.test(t) && /wereld_artifact:/.test(t), `${f}-release.yml is aanroepbaar met alleen_artifact en wereld_artifact`);
-  ok(/if: github\.actor == github\.repository_owner/.test(t) && /environment: \$\{\{ inputs\.alleen_artifact && 'build' \|\| 'release' \}\}/.test(t), `${f}-release.yml: owner-guard en environment release bij een losse start`);
-  ok(/persist-credentials: false/.test(t), `${f}-release.yml: geen opgeslagen git-referenties`);
-  ok(/name: build-/.test(t) && /upload-artifact@v4/.test(t), `${f}-release.yml zet het resultaat als artifact`);
-  ok(/if: \$\{\{ !inputs\.alleen_artifact \}\}/.test(t), `${f}-release.yml uploadt alleen naar de release als het geen artifactmodus is`);
+  ok(/^permissions:\n  contents: read\n$/m.test(topPerms(t)), `${f}-release.yml: rechten op topniveau alleen lezen`);
+  const buildJob = jobBlockOf(t, 'build');
+  const pubJob = jobBlockOf(t, 'publiceren');
+  ok(new RegExp(`uses: \\./\\.github/workflows/${f}-build\\.yml`).test(buildJob) && /contents: read/.test(buildJob) && !/contents: write/.test(buildJob), `${f}-release.yml: build-taak roept ${f}-build.yml aan met contents: read`);
+  ok(/if: github\.actor == github\.repository_owner/.test(buildJob) && new RegExp(`artifact_name: build-${f}-\\$\\{\\{ github\\.run_id \\}\\}`).test(buildJob), `${f}-release.yml: build-taak heeft owner-guard en unieke artifactnaam`);
+  ok(/if: github\.actor == github\.repository_owner && github\.event_name == 'workflow_dispatch'/.test(pubJob) && /environment: release/.test(pubJob) && /contents: write/.test(pubJob), `${f}-release.yml: publiceren alleen bij workflow_dispatch met environment release en contents: write`);
+  ok(/gh release upload/.test(pubJob), `${f}-release.yml: publiceren uploadt naar de release`);
 }
 ok(/workflow_call:/.test(read('.github/workflows/test.yml')) && /rules_base/.test(read('.github/workflows/test.yml')), 'test.yml is aanroepbaar met rules_base');
-ok(/workflow_call:/.test(read('.github/workflows/world-build.yml')), 'world-build.yml is aanroepbaar');
-ok(/workflow_call:/.test(read('.github/workflows/pages-deploy.yml')), 'pages-deploy.yml is aanroepbaar');
+const wb = read('.github/workflows/world-build.yml');
+ok(/workflow_call:/.test(wb) && /^permissions:\n  contents: read\n$/m.test(topPerms(wb)) && !/contents: write/.test(strip(wb)), 'world-build.yml is aanroepbaar en volledig alleen-lezen');
+const wp = read('.github/workflows/world-publish.yml');
+ok(/^permissions:\n  contents: read\n$/m.test(topPerms(wp)) && /uses: \.\/\.github\/workflows\/world-build\.yml/.test(jobBlockOf(wp, 'bouwen')) && /environment: release/.test(jobBlockOf(wp, 'publiceren')) && /contents: write/.test(jobBlockOf(wp, 'publiceren')), 'world-publish.yml scheidt bouwen (read) en publiceren (release, write)');
+const pd = read('.github/workflows/pages-deploy.yml');
+ok(/workflow_call:/.test(pd) && /^permissions:\n  contents: read\n$/m.test(topPerms(pd)) && /pages: write\n      id-token: write/.test(jobBlockOf(pd, 'deploy')), 'pages-deploy.yml is aanroepbaar met alleen-lezen topniveau en schrijfrechten op deploy');
+// terugval voor de ruwe data (#1817): alleen een bestand van de eigenaar, gecontroleerd, en niet in de vaste cache
+ok(/\.uploader\.login == env\.GITHUB_REPOSITORY_OWNER/.test(wb) && /sha256sum -c -/.test(wb), 'world-build.yml: terugval alleen op een asset van de eigenaar met controlesom');
+ok(!/uses: actions\/cache@/.test(jobBlockOf(wb, 'ruwe-data')) && /env\.RUWE_TERUGVAL == ''/.test(jobBlockOf(wb, 'ruwe-data')), 'world-build.yml: terugvaldata wordt niet in de cache bewaard');
+// een publicatietaak zonder checkout heeft GH_REPO nodig, anders faalt gh release upload
+for (const f of ['windows', 'mac', 'linux', 'android']) ok(/GH_REPO: \$\{\{ github\.repository \}\}/.test(jobBlockOf(read(`.github/workflows/${f}-release.yml`), 'publiceren')), `${f}-release.yml: gh weet de repo zonder checkout`);
+// herkomstbewijs en checksums (#1819): alleen de publicatietaken krijgen id-token en attestations
+for (const f of ['windows', 'mac', 'linux', 'android']) {
+  const t = read(`.github/workflows/${f}-release.yml`), pub = jobBlockOf(t, 'publiceren');
+  ok(/id-token: write/.test(pub) && /attestations: write/.test(pub) && /uses: actions\/attest-build-provenance@(?:v\d+|[0-9a-f]{40})\b/.test(pub), `${f}-release.yml maakt build provenance in de publicatietaak`);
+  ok(/update_sha256sums\.mjs --release="\$TAG"/.test(pub), `${f}-release.yml werkt SHA256SUMS.txt bij via de gedeelde helper`);
+  ok(!/id-token|attestations/.test(jobBlockOf(t, 'build') + read(`.github/workflows/${f}-build.yml`) + jobBlock(f)), `${f}: de bouwtaken krijgen geen id-token of attestations`);
+}
+const wpub = jobBlockOf(wp, 'publiceren');
+ok(/id-token: write/.test(wpub) && /attestations: write/.test(wpub) && /uses: actions\/attest-build-provenance@(?:v\d+|[0-9a-f]{40})\b/.test(wpub), 'world-publish.yml maakt build provenance voor gde-world.tgz');
+ok(/if: \$\{\{ needs\.plan\.outputs\.wereld_bron == 'bouwen' \}\}\n        uses: actions\/attest-build-provenance/.test(jobBlock('publiceren')), 'release.yml: alleen een zelf gebouwde wereld krijgt een herkomstbewijs');
+// de push van het updatebestand: referenties alleen in die stap, en een geweigerde push is zichtbaar
+ok(/GIT_CONFIG_KEY_0: credential\.helper/.test(jobBlock('publiceren')) && /::warning::\$MELDING/.test(jobBlock('publiceren')), 'het updatebestand kan pushen zonder opgeslagen referenties en meldt een mislukte push');
 const za = read('.github/workflows/zware-audits.yml');
 ok(/branches: \[main,/.test(za), 'zware audits draaien bij een push naar main');
 ok(/continue-on-error: true/.test(jobBlockOf(za, 'audits')) && /continue-on-error: true/.test(jobBlockOf(za, 'verhaaltest')), 'zware audits en verhaaltest zijn niet-blokkerend');

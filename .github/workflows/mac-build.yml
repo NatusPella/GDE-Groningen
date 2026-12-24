@@ -1,0 +1,123 @@
+# Herbruikbare alleen-lezen macOS-bouwworkflow (dmg en serverpakket).
+# Aangeroepen door release.yml en mac-release.yml: bouwt alleen een artifact met contents: read
+# en publiceert zelf niets (publicatie gebeurt in een aparte taak met environment release).
+name: macOS-build
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      ref:
+        required: false
+        default: ''
+        type: string
+      wereld_artifact:
+        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
+        required: false
+        default: ''
+        type: string
+      artifact_name:
+        description: 'Naam van het bouwartifact'
+        required: false
+        default: 'build-mac'
+        type: string
+      bewaar_dagen:
+        description: 'Bewaartermijn van het bouwartifact in dagen'
+        required: false
+        default: 14
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    # Publicatieregel (constitutie 8, #558): alleen de eigenaar bouwt releaseartifacts.
+    if: github.actor == github.repository_owner
+    environment: build
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || inputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: De gestagede wereld van de release
+        if: ${{ inputs.wereld_artifact == '' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
+            || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+
+      - name: De gestagede wereld van de run
+        if: ${{ inputs.wereld_artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.wereld_artifact }}
+          path: ${{ runner.temp }}/gde-world
+
+      - name: Wereld uitpakken (uit de run)
+        if: ${{ inputs.wereld_artifact != '' }}
+        run: |
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci
+
+      # De Rust-rekenkernen (ADR 0076): de stage bouwt game/wasm/gde-kernels.wasm als de target er is; zonder target (of bij een fout) draait het spel op de JS-terugval.
+      - name: Rust-rekenkernen (wasm32-target)
+        continue-on-error: true
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Stage en dmg
+        working-directory: desktop
+        env:
+          GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
+          # #1644: geluid in de stage naar Opus; staat er geen ffmpeg op de runner, dan slaat de stage dit over met een melding
+          GDE_AUDIO_OPUS: '1'
+        run: |
+          npm run stage
+          npx electron-builder --mac --universal --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
+
+      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld. De inhoud is gewone
+      # JavaScript; hij komt hier uit dezelfde bron als de Windows-zip van desktop/release.sh (--server). Eerst de rooktest op deze runner.
+      - name: Serverpakket (macOS)
+        run: |
+          VERSION="${TAG#v}"
+          node scripts/server_pakket_test.mjs
+          node scripts/server_pakket.mjs --platform=macos --versie="$VERSION" --uit=desktop/dist
+          test -s "desktop/dist/GDE-Groningen-$VERSION-server-macos.zip"
+
+      - name: Controleren
+        working-directory: desktop
+        run: |
+          VERSION="${TAG#v}"
+          test -f "dist/GDE-Groningen-$VERSION-mac.dmg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: |
+            desktop/dist/GDE-Groningen-*-mac.dmg
+            desktop/dist/GDE-Groningen-*-server-macos.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ inputs.bewaar_dagen }}
+          # een herhaling van alle taken mag het artifact van de vorige poging vervangen
+          overwrite: true
