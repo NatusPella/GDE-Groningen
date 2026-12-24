@@ -36,3 +36,27 @@ check('flavour3d tekent geen torso/hoofd-blokken meer', !/const torso = instance
 
 console.log(bad ? `${bad} van ${n} mislukt` : `picnicpeople_test ok (${n} checks)`);
 process.exit(bad ? 1 : 0);
+
+// #1756: de zitclip is een stoelhouding; op de picknickdeken moeten de voeten op het gras staan en niet eronder.
+{
+  await import('./node3d.mjs');
+  const fs = await import('node:fs');
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const M = await import('../game/js/modularpeople.js');
+  const P = await import('../game/js/models3d_people.js');
+  const { SIT_GROUND, SEAT_TOP } = await import('../game/js/picnicpeople.js');
+  for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
+  for (const spec of SIT_GROUND) {
+    const m = M.buildModularFromAppearance({ variant: 'male', shirt: 0x336699, pants: 0x222222, skin: 0xd9a47a });
+    P.seatPose(m, spec);
+    m.position.y = P.seatedY(m, SEAT_TOP);
+    M.modularGroundLegs(m, spec.footX, spec.footY);
+    m.updateMatrixWorld(true);
+    const body = m.userData.body, pos = body.geometry.attributes.position, v = new THREE.Vector3();
+    body.skeleton.update();
+    let min = 9;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); body.applyBoneTransform(i, v); v.applyMatrix4(body.matrixWorld); min = Math.min(min, v.y); }
+    if (!(min > -0.05)) throw new Error(`picknicker zakt ${(-min * 100).toFixed(0)} cm door het gras`);
+  }
+  console.log('picnicpeople_test: voeten op het gras');
+}

@@ -1322,6 +1322,30 @@ function kneeOut(mesh, up, lo, footWorld, side) {
 // Werkt op de pose die de clip net gaf; alleen dichtbij nodig.
 const _sv = new THREE.Vector3(), _sw = new THREE.Vector3(), _sg = { x: 0, y: 0, z: 0 };
 const SPINE = ['Abdomen', 'Torso', 'Chest', 'Neck', 'Head'];
+// Op de grond zitten (picknick, #1756): de zitclip is een stoelhouding, de benen zouden door het gras zakken. Na de clip gaan de enkels naar
+// voren op de grond (footX en footY in meters ten opzichte van het heupgewricht, zoals seatPose van het eigen model), met de knieën omhoog.
+const _gh = new THREE.Vector3(), _gf = new THREE.Vector3(), _gt = new THREE.Vector3();
+export function modularGroundLegs(mesh, footX, footY) {
+  const ud = mesh && mesh.userData, I = ud && ud.qIdx;
+  if (!I) return false;
+  const B = ud.qBones;
+  mesh.updateMatrixWorld(true);
+  for (let k = 0; k < 2; k++) {
+    const up = B[k ? I.upR : I.upL], lo = B[k ? I.loR : I.loL], foot = B[k ? I.footR : I.footL];
+    mesh.worldToLocal(up.getWorldPosition(_gh));
+    foot.getWorldPosition(_gf);
+    mesh.worldToLocal(_gt.copy(_gf));
+    _gt.set(_gh.x + footX / mesh.scale.x, _gh.y + footY / mesh.scale.y, _gt.z);
+    mesh.localToWorld(_gt);
+    ikTo(up, lo, _gf, _gt);
+    poleTo(mesh, up, lo, _gt, 0, 1, 0);
+    foot.parent.worldToLocal(_gf.copy(_gt));
+    foot.position.copy(_gf);
+    foot.updateMatrixWorld(true);
+  }
+  mesh.updateMatrixWorld(true);
+  return true;
+}
 // Zet alleen de genoemde botten op hun stand in een clip (tijd u 0..1), zonder menging: de rug rechtop uit de staande idle.
 function poseBonesFromClip(ud, rig, clipName, u, names) {
   const c = rig.clips[clipName];

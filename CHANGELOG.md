@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- De picknickers in het Noorderplantsoen zitten nu echt op het gras, met de benen boven de grond, en eten, drinken en praten met iets in de hand (#1756). Samen spelen: lokaal bij iedereen, uit dezelfde plek en tijd.
 - Kaal en kortgeknipt haar hebben geen hoekige gaten en randen meer bij het oor en in de nek: het hoofd is nu een gladde schedel met een rustige haarlijn (#1611). Samen spelen: lokaal bij iedereen.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
