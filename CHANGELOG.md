@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Website: de trailerknop en het logo heten voor schermlezers en spraakbediening nu zoals de tekst die je ziet. Samen spelen: n.v.t. (alleen de website).
 - Instellingen openen vanuit het hoofdmenu laat nu zien dat het laadt, en een tweede klik of toets doet intussen niets; de voet van het laadscherm schijnt niet meer door de startkaarten heen. Samen spelen: lokaal bij iedereen.
 - Het foutrapport en de lijst met haperingen kopiëren nu op dezelfde betrouwbare manier als de rest van het spel, ook in de desktopversie. Samen spelen: lokaal bij iedereen.
 - Website: de tabellen op de hulppagina's zijn beter voor schermlezers en passen op een smal scherm. Samen spelen: n.v.t. (alleen de website).
