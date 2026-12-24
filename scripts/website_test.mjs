@@ -294,7 +294,16 @@ ok(volgorde.every((m, i) => i === 0 || html.indexOf(volgorde[i - 1]) < html.inde
 ok((html.match(/<ol class="steps">/g) || []).length === 1 && (html.match(/<h3>Pak een build<\/h3>|<h3>Speel de playtest<\/h3>|<h3>Laat het weten<\/h3>/g) || []).length === 3, 'de "zo speel je mee"-sectie heeft drie stappen');
 ok(/\.slide-tag\s*\{[^}]*color:\s*var\(--bg\)/.test(css), 'slide-labels hebben voldoende contrast');
 ok(/\.slider-dot\s*\{[^}]*width:\s*1\.5rem[^}]*height:\s*1\.5rem/.test(css), 'de slider-dots hebben een klikdoel van 24px');
-ok(/<caption class="sr-only">/.test(fs.readFileSync(path.join(HELP_DIR, 'spelen.html'), 'utf8')) && /<th scope="col">/.test(fs.readFileSync(path.join(HELP_DIR, 'spelen.html'), 'utf8')), 'de besturingstabel heeft caption en scoped kolomkoppen');
+const spelenHtml = fs.readFileSync(path.join(HELP_DIR, 'spelen.html'), 'utf8');
+const systeemeisenHtml = fs.readFileSync(path.join(HELP_DIR, 'systeemeisen.html'), 'utf8');
+ok(/<caption class="sr-only">/.test(spelenHtml) && /<th scope="col">/.test(spelenHtml), 'de besturingstabel heeft caption en scoped kolomkoppen');
+ok((spelenHtml.match(/<th scope="row">/g) || []).length === 11, 'de besturingstabel heeft 11 scoped rijkoppen');
+ok((systeemeisenHtml.match(/class="table-wrap"/g) || []).length === 3, 'alle drie systeemeisentabellen hebben een scroll-container');
+ok((systeemeisenHtml.match(/<caption class="sr-only">/g) || []).length === 3, 'alle drie systeemeisentabellen hebben een caption');
+ok(!/<th\b[^>]*>\s*<\/th>/i.test(systeemeisenHtml), 'systeemeisen.html heeft geen lege th-cellen');
+ok((systeemeisenHtml.match(/<th scope="col">Onderdeel<\/th>/g) || []).length === 3, 'alle drie systeemeisentabellen labelen de eerste kolom als Onderdeel');
+ok((systeemeisenHtml.match(/<th scope="col">/g) || []).length === 9, 'alle drie systeemeisentabellen hebben scoped kolomkoppen');
+ok((systeemeisenHtml.match(/<th scope="row">/g) || []).length === 15, 'alle drie systeemeisentabellen hebben 15 scoped rijkoppen');
 ok(/audience/.test(gebouwd) && /suggestedMinAge/.test(gebouwd), 'de structured data noemt de minimumleeftijd');
 
 // ------------------------------------------------------------------ 7. build, gitignore en workflow
