@@ -27,7 +27,7 @@ const LOCK = process.env.GDE_SCR_LOCK || path.join(mainRoot, '.scr-electron.lock
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 for (;;) {
   try { fs.writeFileSync(LOCK, `onderdoor_rit pid ${process.pid} ${new Date().toISOString()}\n`, { flag: 'wx' }); break; }
-  catch (e) { if (e.code !== 'EEXIST') throw e; console.log('wacht op slot', LOCK); await sleep(4000); }
+  catch (e) { if (e.code !== 'EEXIST') throw e; console.log('wacht op slot', LOCK); await sleep(500); }
 }
 process.on('exit', () => { try { if (fs.readFileSync(LOCK, 'utf8').includes(`pid ${process.pid} `)) fs.rmSync(LOCK); } catch (e) { /* al weg */ } });
 process.on('SIGINT', () => process.exit(130));
@@ -36,7 +36,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 const profile = path.join(OUT, 'profiel');
 fs.mkdirSync(profile, { recursive: true });
 const script = path.join(OUT, '_page.js');
-fs.writeFileSync(script, fs.readFileSync(path.join(HERE, 'onderdoor_rit.page.js'), 'utf8') + '\nwhile (!window.__gedaan) await new Promise((r) => setTimeout(r, 500));\nreturn "{}";\n');
+fs.writeFileSync(script, fs.readFileSync(path.join(HERE, 'onderdoor_rit.page.js'), 'utf8') + '\n// klaar, of het meetscript is weg (vier minuten geen rit meer): dan sluit de app zelf\nwhile (!window.__gedaan && Date.now() - (window.__ping || Date.now()) < 240000) await new Promise((r) => setTimeout(r, 500));\nreturn "{}";\n');
 const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_TEST_VISIBLE: '1', GDE_NO_THROTTLE: '1', GDE_ELECTRON_GPU: 'apart', GDE_GAME_DIR: GAME, GDE_SMOKE_WAIT_S: '3000', TEMP: profile, TMP: profile };
 delete env.GDE_MENU_TEST;
 const args = ['.', '--windowed', '--stil', `--remote-debugging-port=${PORT}`, '--force-device-scale-factor=1', '--window-size=1920x1080',
@@ -106,12 +106,20 @@ try {
   await cdp('Profiler.setSamplingInterval', { interval: 1000 });
   // --alloc: ook de toewijzingen (ook wat meteen weer opgeruimd wordt), per functie, over alle ritten samen (#1591)
   const ALLOC = process.argv.includes('--alloc');
-  if (ALLOC) await cdp('HeapProfiler.startSampling', { samplingInterval: 16384, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+  const per = new Map();
+  let totaal = 0;
+  const tel = (n) => {
+    const f = n.callFrame, k = `${f.functionName || '(anoniem)'} ${f.url.split('/').pop()}:${f.lineNumber + 1}`;
+    per.set(k, (per.get(k) || 0) + n.selfSize); totaal += n.selfSize;
+    for (const c of n.children || []) tel(c);
+  };
   for (const u of list) {
+    if (ALLOC) await cdp('HeapProfiler.startSampling', { samplingInterval: 32768, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
     await cdp('Profiler.start');
     const before = await evaluate('performance.now()');
     const r = await evaluate(`window.__rit.passage(${JSON.stringify(u)}, ${JSON.stringify(opt)})`);
     const { profile: prof } = await cdp('Profiler.stop');
+    if (ALLOC) tel((await cdp('HeapProfiler.stopSampling')).profile.head);
     const rec = { name: u.name, x: u.x, y: u.y, ...r };
     if (r.ergste >= GRENS) {
       // performance.now() -> profieltijd: het profiel begon vlak voor `before`
@@ -126,14 +134,6 @@ try {
     if (rec.profiel) console.log('   self: ' + rec.profiel.self.slice(0, 6).join(' | '));
   }
   if (ALLOC) {
-    const { profile: heap } = await cdp('HeapProfiler.stopSampling');
-    const per = new Map();
-    let totaal = 0;
-    (function walk(n) {
-      const f = n.callFrame, k = `${f.functionName || '(anoniem)'} ${f.url.split('/').pop()}:${f.lineNumber + 1}`;
-      per.set(k, (per.get(k) || 0) + n.selfSize); totaal += n.selfSize;
-      for (const c of n.children || []) walk(c);
-    })(heap.head);
     const top = [...per].sort((a, b) => b[1] - a[1]);
     const regel = ([k, v]) => `  ${(v / 1048576).toFixed(1)} MB (${(100 * v / totaal).toFixed(1)}%) ${k}`;
     const main = top.filter(([k]) => / main\.js:/.test(k));

@@ -28,6 +28,7 @@ window.__ritKlaar = (async () => {
 
   // u: { x, y, path } uit de lijst van het meetscript; o: { speed, clock, wacht }
   async function passage(u, o) {
+    window.__ping = Date.now();
     leave();
     const path = u.path;
     w.clock = o.clock; try { DN.refreshDayNight(w); } catch (e) { /* oud */ }

@@ -85,7 +85,7 @@ if (process.platform === 'win32') app.setAppUserModelId('nl.natuspella.gde-groni
 try { require('electron').crashReporter.start({ uploadToServer: false, submitURL: '', compress: true, productName: 'GDE Groningen' }); } catch (e) { /* zonder crashrapport spelen is beter dan niet starten */ }
 
 // codeCache: V8-codecache voor de ~1000 modules ook op het eigen schema (standaard alleen http(s); Electron 45, map 'Code Cache' in userData).
-// Winst nog niet gemeten: vergelijk de tijd tot het titelscherm bij een tweede start.
+// Gemeten: zie bij pageWebPreferences (v8CacheOptions) hieronder.
 protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true } },
 ]);
@@ -178,7 +178,8 @@ function pageWebPreferences() {
   // #656: een geminimaliseerd/achtergrondvenster niet op volle snelheid laten doorrenderen (GDE_NO_THROTTLE=1: alleen testruns met beeldbewijs)
   const prefs = { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.GDE_NO_THROTTLE && !TEST_VISIBLE, preload: path.join(__dirname, 'preload.js') };
   // #1594: V8 bewaart de codecache van de spelscripts (gde://, codeCache: true) vanaf de eerste start en niet pas na de hitteteller;
-  // GDE_V8_CACHE=standaard zet het standaard Electron-gedrag terug (voor A/B met scripts/perf/loadcheck.sh)
+  // GDE_V8_CACHE=standaard zet het standaard Electron-gedrag terug (A/B: scripts/perf/v8cache_ab.mjs; gemeten 24-12: tweede start ca. 1,0 s
+  // eerder bij het titelscherm, eerste start 0,1 tot 0,3 s later, derde start gelijk).
   if (process.env.GDE_V8_CACHE !== 'standaard') prefs.v8CacheOptions = 'bypassHeatCheck';
   return prefs;
 }
