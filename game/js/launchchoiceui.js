@@ -352,7 +352,7 @@ export async function kiesSamenSpel(rol, keuze = null, { moeilijkheid = null } =
     const g = samenGekozen(k, { heeftSave: heeft, vrijePlek: !!freeSlot(null) });
     if (g.actie === 'vol') { menuMelding(g.tekst); return false; }
     if (g.soort === 'nieuw' && !(await nieuwSpelKaarten(moeilijkheid))) return false;
-    if (g.actie === 'nieuwe-plek' && !(await SG.startNewSlotAsync())) { menuMelding('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return false; }
+    if (g.actie === 'nieuwe-plek' && !SG.startNewSlot()) { menuMelding('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return false; }
     if (g.soort === 'plek') { S.clearFresh(null); markStay(null, g.n); } // een bestaand spel blijft de plek
     return g.soort !== 'geen';
   };

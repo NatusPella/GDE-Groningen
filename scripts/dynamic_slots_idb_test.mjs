@@ -13,7 +13,7 @@ import {
   initSlotStore, migrateLocalToIdb, writeUnloadBuffer, clearUnloadBuffer, replayUnloadBuffer,
   createIdbStorageAdapter, getActiveSlotStorage, getSlotStorageMode, isIdbSlotMode, isSlotStoreUnavailable,
   getFallbackStatusText, getUnavailableStatusText, FALLBACK_STATUS_TEKST, UNAVAILABLE_STATUS_TEKST,
-  setSlotWriteErrorHandler, resetSlotStoreForTest, flushSlotWrites,
+  setSlotWriteErrorHandler, resetSlotStoreForTest, flushSlotWrites, trackSlotWrites,
 } from '../game/js/slotstore.js';
 import { activateBootScope } from '../game/js/savescopeactivate.js';
 import * as S from '../game/js/saveslots.js';
@@ -372,17 +372,43 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
 {
   const mainSrc = fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8');
   const actSrc = fs.readFileSync(path.join(ROOT, 'game/js/savescopeactivate.js'), 'utf8');
+  const achSrc = fs.readFileSync(path.join(ROOT, 'game/js/achievements.js'), 'utf8');
   ok(mainSrc.indexOf("import './storagekeys.js'") < mainSrc.indexOf("import './savescopeactivate.js'"), 'storagekeys.js imported before savescopeactivate.js');
   ok(mainSrc.indexOf("import './savescopeactivate.js'") < mainSrc.indexOf("import './oudmigratie.js'"), 'savescopeactivate.js imported before other modules in main.js');
   ok(actSrc.includes('await activateBootScope('), 'savescopeactivate.js uses top-level await so storage is ready before any module reads progress');
+  ok(achSrc.includes("import './savescopeactivate.js'"), 'achievements.js awaits savescopeactivate.js before top-level loadLife() reads progress');
 
   const ui = fs.readFileSync(path.join(ROOT, 'game/js/saveslotsui.js'), 'utf8');
   ok(!ui.includes('MAX_SLOTS'), 'saveslotsui.js no longer imports or uses MAX_SLOTS');
-  ok(ui.includes('ssl-del-inline'), 'saveslotsui.js renders direct inline delete button on corrupted cards');
+  ok(!ui.includes('ssl-del-inline'), 'already-merged inline delete button is not duplicated in saveslotsui.js');
   ok(ui.includes('ssl-fallback'), 'saveslotsui.js renders fallback / unavailable status notice');
   ok(ui.includes('isSlotStoreUnavailable'), 'saveslotsui.js handles unavailable DB state without showing 0 games');
   ok(ui.includes('saveGameAsync'), 'saveslotsui.js awaits saveGameAsync before reporting save success');
   ok(!ui.includes('Alle plekken zijn in gebruik'), 'no disabled full-slot import/restore tooltips in saveslotsui.js');
+}
+
+// 13. trackSlotWrites catches a failed slot > 8 write even when the subsequent index write succeeds
+{
+  resetSlotStoreForTest();
+  const base = memorySlotBackend();
+  const selectiveFailBackend = {
+    ...base,
+    async putIfMatch(store, key, val, expectedPrev) {
+      if (store === 'slots' && key === '9') {
+        const err = new Error('QuotaExceededError: disk full');
+        err.name = 'QuotaExceededError';
+        throw err;
+      }
+      return base.putIfMatch(store, key, val, expectedPrev);
+    },
+  };
+  const ls = new Mem();
+  await initSlotStore({ backend: selectiveFailBackend, ls });
+  const tracked = trackSlotWrites(() => S.writeSlotRaw(null, 9, JSON.stringify(save(900))));
+  let rejected = false;
+  try { await tracked.promise; } catch (e) { rejected = e && e.name === 'QuotaExceededError'; }
+  ok(rejected, 'trackSlotWrites rejects when slot 9 write fails even though index write succeeds');
+  ok((await base.get('slots', '9')) == null, 'failed slot 9 write left nothing on disk');
 }
 
 resetSlotStoreForTest();

@@ -223,12 +223,11 @@ export function openSaveSlots(opts = {}) {
     const kapot = bad ? '<span class="ds-z-status ds-z-status--probleem">Kan niet laden</span>' : '';
     const primair = mode === 'start' && !solo && !opts.pick;
     const laadKnop = `<button type="button" class="ds-z-knop${primair && !bad ? '' : ' ds-z-knop--secundair'} sp-kleinknop ssl-main" data-grp="list" data-slot="${s.n}" data-do="load"${bad || !sm || currentBlocked ? ' disabled' : ''} aria-label="${esc(s.name)}: ${label}">${esc(label)}</button>`;
-    const verwijderInline = bad && !isCurrent ? `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-z-knop--gevaar sp-kleinknop ssl-del-inline" data-grp="list" data-slot="${s.n}" data-do="delete" aria-label="${esc(s.name)} verwijderen">Verwijderen</button>` : '';
     const hierOpslaan = mode === 'game' && !opts.pick && !bad && !gastInSessie() ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="save-here" aria-label="Hier opslaan: ${esc(s.name)}">Hier opslaan</button>` : '';
     const savesKnop = !opts.pick && !bad && sm ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="lijst" aria-label="Savegames van ${esc(s.name)}">Savegames</button>` : '';
     return `<div class="ssl-card sp-slot${s.n === sel ? ' sel' : ''}${bad ? ' sp-slot--kapot bad' : ''}${open ? ' open' : ''}" role="listitem" data-slot="${s.n}"${isCurrent ? ' aria-current="true"' : ''}>${pic}` +
       `<div class="sp-slot__naam"><span>${esc(s.name)}</span>${niveau}</div><div class="sp-slot__meta">${esc(meta)}${[vanzelf, hersteld, kapot, oud].filter(Boolean).length ? '<br>' + [vanzelf, hersteld, kapot, oud].filter(Boolean).join(' ') : ''}</div>` +
-      `<div class="sp-slot__acties">${laadKnop}${verwijderInline}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
+      `<div class="sp-slot__acties">${laadKnop}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
       (open ? overHtml(s) : '') + '</div>';
   };
 
@@ -303,7 +302,7 @@ export function openSaveSlots(opts = {}) {
     } else if (focus && focus.more) el = q(`[data-more="${focus.more}"]`);
     else if (focus && focus.newcard) el = q('.ssl-new .ssl-main');
     else if (intro && !focus && q('.ssl-hero')) el = q('.ssl-hero');
-    else el = q(`.ssl-main[data-slot="${(focus && focus.slot) || sel}"]:not(:disabled)`) || q(`.ssl-del-inline[data-slot="${(focus && focus.slot) || sel}"]:not(:disabled)`) || q(`.ssl-more[data-more="${sel}"]`) || q('[data-grp="list"]:not(:disabled)');
+    else el = q(`.ssl-main[data-slot="${(focus && focus.slot) || sel}"]:not(:disabled)`) || q(`.ssl-more[data-more="${sel}"]`) || q('[data-grp="list"]:not(:disabled)');
     intro = false;
     if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
   };

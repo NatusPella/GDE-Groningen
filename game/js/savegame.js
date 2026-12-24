@@ -57,7 +57,7 @@ import { getSaveStore, vraagBlijvendeOpslag } from './savestoreidb.js'; // 11-12
 import { nieuwSpelId, geldigSpelId, voorgesteldeNaam, THUMB_W, THUMB_H } from './savestore.js';
 import { plaatsBewaard } from './savebewaard.js';
 import { summarize, saveFailText, newSlotName, takenNames, readSlot, writeSlotRaw, clearLastWritten, lastWrittenText, writeThumb, activeSlot, setActive, createSlot, createSlotAsync, deleteSlot, nameOf, pickActive, pickLatest, repairSlot, writeBackupOnce, isFresh, clearFresh, newerVersionOf, markLegacyCardSeen as markSlotLegacyCardSeen, markStay, clearStay, flushSlotWrites, isIdbSlotMode, isSlotStoreUnavailable } from './saveslots.js';
-import { getActiveSlotStorage, getLastSlotWritePromise, setSlotWriteErrorHandler, writeUnloadBuffer, clearUnloadBuffer, UNAVAILABLE_STATUS_TEKST } from './slotstore.js';
+import { getActiveSlotStorage, getLastSlotWritePromise, trackSlotWrites, setSlotWriteErrorHandler, writeUnloadBuffer, clearUnloadBuffer, UNAVAILABLE_STATUS_TEKST } from './slotstore.js';
 import { readOwner as readScopeOwner, activateScopeAsync } from './savescope.js'; // 22-11: voortgang per save
 import { isLegacyStorySave, legacyCardNeeded } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { logError } from './errorlog.js';
@@ -472,13 +472,15 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   const hadSave = lastWrittenText(null, target) != null || slotHasSave(activeLs, target);
   const idbMode = isIdbSlotMode();
   let savedEntry = null;
+  let tracked = null;
   try {
     const data = serialize(w);
     const text = JSON.stringify(data);
     // On pagehide/beforeunload, also write a synchronous localStorage unload buffer so progress
     // survives if the browser kills the tab before the async IndexedDB transaction finishes.
     if (unload && typeof localStorage !== 'undefined') writeUnloadBuffer(localStorage, target, text, data.savedAt);
-    if (!writeSlotRaw(null, target, text, { light: !manual, force })) throw new Error('write failed');
+    tracked = trackSlotWrites(() => writeSlotRaw(null, target, text, { light: !manual, force }));
+    if (!tracked.ret) throw new Error('write failed');
     if (!idbMode && !unload && typeof localStorage !== 'undefined') clearUnloadBuffer(localStorage);
     savedEntry = { data, text, n: target };
     laatsteSave = savedEntry;
@@ -500,8 +502,9 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   retryHadSave = false;
   lastSig = basisSigs(STATE_SECTIONS, w, lastSig);
   if (idbMode) {
-    // Never claim "Opgeslagen" before the IndexedDB transaction actually commits to disk.
-    const commitP = getLastSlotWritePromise();
+    // Never claim "Opgeslagen" before EVERY IndexedDB write from this save actually commits to disk.
+    const commitP = tracked ? tracked.promise : getLastSlotWritePromise();
+    lastSaveCommitP = commitP;
     commitP.then(() => {
       if (!unload && typeof localStorage !== 'undefined') clearUnloadBuffer(localStorage);
       keepThumb(target, manual);
@@ -524,13 +527,15 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   return true;
 }
 
-// Async save: resolves true ONLY after the IndexedDB transaction has durably committed.
+let lastSaveCommitP = null;
+// Async save: resolves true ONLY after every IndexedDB write from this save has durably committed.
 export async function saveGameAsync(w = world, opts = {}) {
+  lastSaveCommitP = null;
   const ok = saveGame(w, opts);
   if (!ok) return false;
-  if (isIdbSlotMode()) {
+  if (isIdbSlotMode() && lastSaveCommitP) {
     try {
-      await flushSlotWrites();
+      await lastSaveCommitP;
       return true;
     } catch (e) {
       lastFailText = saveFailText(e);

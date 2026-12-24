@@ -36,7 +36,7 @@ import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.j
 import { partName, STEPS as STORY_STEPS, PARTS as STORY_PARTS, WHY as STORY_WHY } from './storyarc.js';
 import { DOSSIERS } from './characterdossiers.js';
 import { dagboekHtml, DAGBOEK_CSS } from './verhaaldagboek.js';
-import { saveGame, hasSave, loadLatestSave, startNewSlot, startNewSlotAsync, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason, bewaarStand } from './savegame.js';
+import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason, bewaarStand } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
 import { stopCoopNet, genoegSpelers } from './coopnet.js';
 import { groepAkkoord, meerSpelers } from './coopgroep.js';
@@ -2426,11 +2426,9 @@ function runAction(a) {
       stop: stopCoopNet,
       save: () => saveGameEchtBewaard(world),
       go: () => {
-        startNewSlotAsync().then((ok) => {
-          if (!ok) { status('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return; }
-          preventCloseSave(); // #584: this reload starts a new game, so the old world must not be saved over the fresh slot
-          location.reload();
-        });
+        if (!startNewSlot()) { status('Alle plekken zijn in gebruik. Verwijder eerst een opgeslagen spel om opnieuw te beginnen.'); return; }
+        preventCloseSave(); // #584: this reload starts a new game, so the old world must not be saved over the fresh slot
+        location.reload();
       },
     });
     if (!res.ok) status(COOP_ACTIE_FAIL[res.reason] || 'Er is niets begonnen.');
@@ -2579,12 +2577,10 @@ function runAction(a) {
       box.querySelector('[data-action="coop-new-cancel"]').focus();
       return;
     }
-    // #562: eerst de plek echt maken; lukt opslaan niet, dan blijft de huidige save staan
-    startNewSlotAsync().then((ok) => {
-      if (!ok) { status('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return; }
-      preventCloseSave(); // #584: this reload starts a new game, so the old world must not be saved over the fresh slot
-      location.reload();
-    });
+    // #562: eerst de plek echt maken; zonder vrije plek gebeurt er niets en blijft de huidige save staan
+    if (!startNewSlot()) { status('Alle plekken zijn in gebruik. Verwijder eerst een opgeslagen spel om opnieuw te beginnen.'); return; }
+    preventCloseSave(); // #584: this reload starts a new game, so the old world must not be saved over the fresh slot
+    location.reload();
   } else if (a === 'gfx-remeasure') {
     // 23-11: het menu gaat even dicht (het menu over de wereld is geen maat), de wereld draait 3,5 s op Ultra en de beste stand die hier
     // 60 fps haalt wordt gekozen; daarna gaat Instellingen > Beeld weer open met de uitkomst. Alleen voor dit spel, niets gedeeld.

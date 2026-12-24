@@ -331,6 +331,7 @@ export function createIdbStorageAdapter(snap, backend, { mirrorLs = null, onWrit
   let writeQueue = Promise.resolve();
   let lastWriteP = Promise.resolve(true);
   let lastWriteError = null;
+  let activeTracker = null;
 
   const notifyError = (err, info) => {
     lastWriteError = err;
@@ -359,6 +360,7 @@ export function createIdbStorageAdapter(snap, backend, { mirrorLs = null, onWrit
   const enqueue = (fn) => {
     const p = writeQueue.then(fn, fn);
     lastWriteP = p;
+    if (activeTracker) activeTracker.push(p);
     writeQueue = p.catch(() => {});
     return p;
   };
@@ -498,6 +500,15 @@ export function createIdbStorageAdapter(snap, backend, { mirrorLs = null, onWrit
     lastWritePromise() {
       return lastWriteP;
     },
+    track(fn) {
+      const ops = [];
+      const prev = activeTracker;
+      activeTracker = ops;
+      let ret;
+      try { ret = fn(); } finally { activeTracker = prev; }
+      const promise = ops.length ? Promise.all(ops).then(() => true) : Promise.resolve(true);
+      return { ret, promise };
+    },
     flush() {
       return writeQueue.then(() => {
         const err = lastWriteError;
@@ -552,6 +563,15 @@ export function getLastSlotWritePromise() {
     return activeAdapter.lastWritePromise();
   }
   return Promise.resolve(true);
+}
+
+// Tracks all IndexedDB writes enqueued synchronously during fn() and returns { ret, promise }
+// where promise resolves true ONLY when every enqueued write in that batch commits to disk.
+export function trackSlotWrites(fn) {
+  if (activeAdapter && typeof activeAdapter.track === 'function') {
+    return activeAdapter.track(fn);
+  }
+  return { ret: fn(), promise: Promise.resolve(true) };
 }
 
 // Initializes IndexedDB slot storage, runs non-destructive one-time migration & unload buffer

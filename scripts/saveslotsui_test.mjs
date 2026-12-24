@@ -43,7 +43,6 @@ ok(() => {
   const nieuw = ui.slice(ui.indexOf('const newCard = (n)'), ui.indexOf('// the game played last'));
   assert.match(nieuw, /data-do="new"/, 'nieuw spel maakt altijd een eigen dynamische plek zonder overschrijven');
   assert.doesNotMatch(ui, /alleen de herstelkopie blijft bewaard/, 'de oude, onjuiste belofte staat er niet meer');
-  assert.match(ui, /ssl-del-inline/, 'kapotte kaarten hebben een directe knop om te verwijderen');
   // het gedrag waar de tekst bij hoort: deleteSlot wist de hoofdsleutel én de herstelkopie
   const sl = src('saveslots.js');
   assert.match(sl, /removeItem\(slotKey\(n\)\); s\.removeItem\(slotRecoveryKey\(n\)\)/, 'deleteSlot wist de herstelkopie ook');
