@@ -16,6 +16,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Met toetsenbord of controller zie je weer een duidelijke rand om elk gekozen tabblad in het pauzemenu en om de knoppen van het beeldadvies (#1821). Samen spelen: lokaal bij iedereen.
 - Schermlezers horen nu goed welke knop of rij gekozen is, onder meer in de lift, de spelerslijst en de voetbalselectie (#1792). Samen spelen: lokaal bij iedereen.
 - Website: de knop om de link te kopiëren blijft leesbaar als je hem aanwijst of kiest (#1797). Samen spelen: niet van toepassing.
+- Bij de eerste start wacht je niet meer op de beeldmeting: het spel begint meteen en meet op de achtergrond welke beeldstand bij je computer past. Samen spelen: voor ieder in zijn eigen spel.
 - Geparkeerde auto's in de verte verschijnen nu geleidelijk, ook als het even duurt voor ze klaarstaan; voorheen ploften ze er dan alsnog in (#1548). Samen spelen: lokaal bij iedereen.
 - De achterruitjes van de bestelbus, de geldwagen en de snackwagen zijn echte ramen: je kijkt de laadruimte in. Bij de midibus en de streekbus zit er geen donkere plaat meer achter het glas van de deuren (#1739). Samen spelen: alleen beeld, bij iedereen gelijk.
 - Eten, vis of een EHBO-doos gebruik je nu tijdens het spelen: met = (aanpasbaar), via Eten & EHBO in het acties-wiel, of op een aanraakscherm via Meer > Eten (PR 1778). Samen spelen: per speler, uit je eigen voorraad, ook als gast.

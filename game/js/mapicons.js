@@ -114,30 +114,73 @@ export function mapRimColor(kind) {
   return ICON_RIM[mapCategory(kind)] || inkA('cream', 0.92);
 }
 
+// Reusable scratch buffers for placeIcons to avoid per-frame allocations.
+const _placePool = [];
+const _placeOrder = [];
+const _placeGrid = new Map();
+const _placeBucketPool = [];
+const _placeUsedKeys = [];
+const cmpPlaceOrder = (a, b) => b.pri - a.pri || a.i - b.i;
+
 // Icons that have to be drawn, in any order: [{ kind, sx, sy }]. Returns the
 // ones that fit: the highest priority first, an icon whose centre lies closer
 // than `gap` px to one already placed is dropped (unless its category is kept).
-export function placeIcons(items, gap) {
-  const order = items.map((it, i) => ({ it, i, pri: mapPriority(it.kind) })).sort((a, b) => b.pri - a.pri || a.i - b.i);
+export function placeIcons(items, gap, out = []) {
+  const n = items.length;
+  out.length = 0;
+  if (!n) return out;
+  _placeOrder.length = n;
+  for (let i = 0; i < n; i++) {
+    let slot = _placePool[i];
+    if (!slot) { slot = { it: null, i: 0, pri: 0 }; _placePool[i] = slot; }
+    const it = items[i];
+    slot.it = it;
+    slot.i = i;
+    slot.pri = mapPriority(it.kind);
+    _placeOrder[i] = slot;
+  }
+  _placeOrder.sort(cmpPlaceOrder);
   const cell = Math.max(1, gap);
-  const grid = new Map();
-  const out = [];
-  for (const { it, pri } of order) {
+  const gap2 = gap * gap;
+  for (let idx = 0; idx < n; idx++) {
+    const slot = _placeOrder[idx];
+    const it = slot.it;
+    const pri = slot.pri;
     const gx = Math.floor(it.sx / cell), gy = Math.floor(it.sy / cell);
     let clash = false;
     for (let dx = -1; dx <= 1 && !clash; dx++) {
+      const base = (gx + dx) * 65537;
       for (let dy = -1; dy <= 1 && !clash; dy++) {
-        const row = grid.get((gx + dx) * 65537 + gy + dy);
+        const row = _placeGrid.get(base + gy + dy);
         if (!row) continue;
-        for (const o of row) if ((o.sx - it.sx) ** 2 + (o.sy - it.sy) ** 2 < gap * gap) { clash = true; break; }
+        for (let k = 0; k < row.length; k++) {
+          const o = row[k];
+          const ox = o.sx - it.sx, oy = o.sy - it.sy;
+          if (ox * ox + oy * oy < gap2) { clash = true; break; }
+        }
       }
     }
     if (clash && !CATS[mapCategory(it.kind)].keep && !it.kind.startsWith('perceel-eigen')) continue;   // je eigen velden worden nooit weggedrukt (20-11)
     const key = gx * 65537 + gy;
-    if (!grid.has(key)) grid.set(key, []);
-    grid.get(key).push(it);
-    out.push({ ...it, pri });
+    let bucket = _placeGrid.get(key);
+    if (!bucket) {
+      bucket = _placeBucketPool.length ? _placeBucketPool.pop() : [];
+      _placeGrid.set(key, bucket);
+      _placeUsedKeys.push(key);
+    }
+    bucket.push(it);
+    it.pri = pri;
+    out.push(it);
   }
+  for (let i = 0; i < _placeUsedKeys.length; i++) {
+    const bucket = _placeGrid.get(_placeUsedKeys[i]);
+    bucket.length = 0;
+    _placeBucketPool.push(bucket);
+  }
+  _placeGrid.clear();
+  _placeUsedKeys.length = 0;
+  for (let i = 0; i < n; i++) _placeOrder[i].it = null;
+  _placeOrder.length = 0;
   // drawn lowest first, so the important ones lie on top
   return out.reverse();
 }

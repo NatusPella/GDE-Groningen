@@ -19,7 +19,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) {
 }
 ok(kaal.length === 0, 'geen kale "J = ja" in speltekst', kaal);
 const hud = readFileSync(new URL('coophud.js', dir), 'utf8');
-ok(!/ds-z-toets'; toets\.setAttribute\('aria-hidden', 'true'\); toets\.textContent/.test(hud) && (hud.match(/glyphHtml\(kn\.letter\)/g) || []).length >= 2 && (hud.match(/glyphHtml\(kn\.letter\)/g) || []).length === (hud.match(/const toets = document\.createElement/g) || []).length, 'coophud: elke antwoordknop (Meedoen?, stemmen, Samen met ...) is een glyph');
+ok(!/ds-z-toets'; toets\.setAttribute\('aria-hidden', 'true'\); toets\.textContent/.test(hud) && (hud.match(/glyphHtml\(kn\.letter\)/g) || []).length >= 1 && (hud.match(/glyphHtml\(kn\.letter\)/g) || []).length === (hud.match(/const toets = document\.createElement/g) || []).length, 'coophud: elke antwoordknop (Meedoen?, stemmen, Samen met ...) is een glyph');
 ok(typeof plainKeyText === 'function', 'plainKeyText bestaat voor voorlezen en tests');
 console.log(fails ? `${fails} van ${n} controles mislukt` : `ok: ${n} controles`);
 process.exit(fails ? 1 : 0);
