@@ -519,7 +519,7 @@ for (const g of [POST_GEO, LAMP_GEO, BACK_GEO, CROSS_GEO, MOTOR_GEO, HOOD_GEO, B
 }
 const boomGeos = new Map();
 function cachedBoomGeo(boomLen) {
-  const q = Math.max(0.5, Math.round(boomLen * 4) / 4);
+  const q = Math.max(0.5, Math.round(boomLen * 100) / 100); // per centimeter: de boom is precies zo lang als voorheen
   let g = boomGeos.get(q);
   if (g) return g;
   g = new THREE.BoxGeometry(q, 0.09, 0.07);
