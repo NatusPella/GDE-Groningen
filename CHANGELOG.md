@@ -8,6 +8,9 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- In de webversie komen de geluiden die het spel meteen nodig heeft (menu, deuren, voetstappen, winkels) in een keer binnen en worden ze bij het opstarten zonder tussenpauze klaargezet (#1769). Samen spelen: lokaal bij iedereen.
+- Live treinen: de app houdt van de landelijke feed alleen de ritten over die een station uit het spel aandoen, en de borden verwerken die met minder werk (#1770, #1790). Samen spelen: elke speler haalt de eigen stand op.
+- Overwegen worden pas opgebouwd als je in de buurt komt en na verloop van tijd weer opgeruimd, met minder losse onderdelen per overweg (#1772). Samen spelen: alleen beeld, lokaal bij iedereen.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.
