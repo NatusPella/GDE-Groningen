@@ -302,12 +302,16 @@ export function autoGfxNote(st = getSettings()) {
 
 // Measures `ms` of real frames on Ultra and applies the pick. render(): draws a frame when the caller drives the loop itself (the boot
 // screen); in a running game the game loop draws and this only listens to the frame times. Resolves with { pick, median, frames } or null
-// (aborted: the old settings are back). The first FIRST_SKIP_MS (shaders, the first stream burst of the longer view) are not counted.
+// (aborted: the old settings are back unless restoreOnAbort returns false). The first AUTO_SKIP_MS (shaders, the first stream burst of
+// the longer view) are not counted.
 const AUTO_SKIP_MS = 500;
-export function measureAutoPreset({ ms = 3500, render = null, signal = null } = {}) {
+let autoMeasuring = false;
+export const isAutoMeasuring = () => autoMeasuring;
+export function measureAutoPreset({ ms = 3500, render = null, signal = null, restoreOnAbort = true } = {}) {
   const before = { ...getSettings() };
   let gpu = { tier: 'hoog' };
   try { gpu = classifyGpu(readGpu(window.__scene3d && window.__scene3d.renderer ? window.__scene3d.renderer.getContext() : null)); } catch (e) { /* geen WebGL: standaard */ }
+  autoMeasuring = true;
   applyPreset('hoog');
   return new Promise((resolve) => {
     const times = [];
@@ -315,8 +319,10 @@ export function measureAutoPreset({ ms = 3500, render = null, signal = null } = 
     const finish = (aborted) => {
       if (done) return;
       done = true;
+      autoMeasuring = false;
       if (aborted) {
-        for (const k of Object.keys(GFX_PRESETS.hoog)) setSetting(k, before[k]);
+        const restore = typeof restoreOnAbort === 'function' ? restoreOnAbort() : restoreOnAbort;
+        if (restore) for (const k of Object.keys(GFX_PRESETS.hoog)) setSetting(k, before[k]);
         resolve(null);
         return;
       }
@@ -340,6 +346,142 @@ export function measureAutoPreset({ ms = 3500, render = null, signal = null } = 
     if (signal) signal.onabort = () => finish(true);
     requestAnimationFrame(step);
   });
+}
+
+// Non-blocking first-run graphics measurement (#1833): waits for a calm gameplay moment after the game starts,
+// samples real frames via measureAutoPreset, refines for known devices (Steam Deck), and writes the advice marker.
+// Local per player (Samen spelen: nothing goes over the net). Never overwrites an explicit player graphics choice.
+export const FIRST_RUN_BG_SETTLE_MS = 1500;
+let activeFirstRunCancel = null;
+
+function defaultFirstRunReady(isMenuOpen) {
+  if (typeof document === 'undefined' || !document.body) return false;
+  if (document.hidden || !document.body.classList.contains('game-started')) return false;
+  if (document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud')) return false;
+  if (document.getElementById('load-screen')) return false;
+  if (typeof isMenuOpen === 'function' && isMenuOpen()) return false;
+  return true;
+}
+
+export function scheduleFirstRunMeasure({
+  ms = 3500,
+  settleMs = FIRST_RUN_BG_SETTLE_MS,
+  pollMs = 250,
+  timeoutExtraMs = 7000,
+  force = false,
+  deck = false,
+  isMenuOpen = null,
+  isReady = () => defaultFirstRunReady(isMenuOpen),
+  isDue = () => firstRunMeasureDue({ hasSave: false, isDefault: isDefaultGfx(), advice: readAdvice() }),
+  measure = measureAutoPreset,
+  apply = applyPreset,
+  applyProfile = applyDeviceProfile,
+  refine = refineFirstRunPick,
+  setAuto = (pick) => setSetting('gfxAuto', autoGfxValue(pick)),
+  getAdvice = readAdvice,
+  saveAdvice = writeAdvice,
+  setTimer = setTimeout,
+  clearTimer = clearTimeout,
+  setIntervalFn = setInterval,
+  clearIntervalFn = clearInterval,
+  now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()),
+  floorTest = null,
+  onDone = null,
+} = {}) {
+  if (activeFirstRunCancel) activeFirstRunCancel();
+  let phase = 'wait';
+  let calmSince = 0;
+  let pollId = 0;
+  let timeoutId = 0;
+  let ctl = null;
+  let abortReason = '';
+  let adviceBefore = null;
+
+  const cleanup = () => {
+    if (pollId) { clearIntervalFn(pollId); pollId = 0; }
+    if (timeoutId) { clearTimer(timeoutId); timeoutId = 0; }
+    if (activeFirstRunCancel === cancel) activeFirstRunCancel = null;
+  };
+  const finish = (outcome) => {
+    if (phase === 'done') return;
+    phase = 'done';
+    cleanup();
+    if (typeof onDone === 'function') onDone(outcome);
+  };
+  const cancel = () => {
+    if (phase === 'done') return;
+    abortReason = abortReason || 'cancelled';
+    if (ctl) ctl.abort();
+    finish({ status: abortReason, pick: null, profile: null });
+  };
+  activeFirstRunCancel = cancel;
+
+  const startMeasure = () => {
+    if (phase !== 'wait') return;
+    if (!force && !isDue()) { finish({ status: 'player-choice', pick: null, profile: null }); return; }
+    phase = 'measure';
+    adviceBefore = getAdvice();
+    ctl = new AbortController();
+    timeoutId = setTimer(() => {
+      if (phase !== 'measure') return;
+      abortReason = isReady() ? 'timeout' : 'interrupted';
+      ctl.abort();
+    }, ms + timeoutExtraMs);
+    Promise.resolve(measure({
+      ms,
+      signal: ctl.signal,
+      restoreOnAbort: () => abortReason !== 'player-choice',
+    })).then(async (res) => {
+      // #1758: the floor test runs at the chosen preset; the governor stays still meanwhile
+      if (res && floorTest && phase !== 'done' && !ctl.signal.aborted) {
+        autoMeasuring = true;
+        try { await floorTest(ctl.signal); } catch (e) { devWarn('gfxprofile', e); } finally { autoMeasuring = false; }
+      }
+      if (phase === 'done') return;
+      const playerChose = abortReason === 'player-choice' || (!force && getAdvice() !== adviceBefore);
+      if (playerChose) { finish({ status: 'player-choice', pick: null, profile: null }); return; }
+      if (abortReason === 'interrupted' && !res) { finish({ status: 'interrupted', pick: null, profile: null }); return; }
+      let pick = res ? res.pick : null;
+      if (!pick) { pick = 'laag'; apply(pick); setAuto(pick); }
+      const profile = refine(pick, { deck });
+      const appliedProfile = profile && profile !== pick ? !!applyProfile(profile) : false;
+      saveAdvice('eerste-start:' + (pick || 'vlot'));
+      finish({ status: 'measured', pick, profile: appliedProfile ? profile : null });
+    }, () => {
+      if (phase === 'done') return;
+      if (abortReason === 'player-choice' || abortReason === 'interrupted') {
+        finish({ status: abortReason, pick: null, profile: null });
+        return;
+      }
+      apply('laag');
+      setAuto('laag');
+      saveAdvice('eerste-start:laag');
+      finish({ status: 'measured', pick: 'laag', profile: null });
+    });
+  };
+
+  const tick = () => {
+    if (phase === 'done') return;
+    if (phase === 'wait') {
+      if (!force && !isDue()) { finish({ status: 'player-choice', pick: null, profile: null }); return; }
+      if (isReady()) {
+        const t = now();
+        if (!calmSince) calmSince = t;
+        if (t - calmSince >= settleMs) startMeasure();
+      } else {
+        calmSince = 0;
+      }
+      return;
+    }
+    if (phase === 'measure') {
+      if (!force && getAdvice() !== adviceBefore) { abortReason = 'player-choice'; ctl.abort(); }
+      else if (!isReady()) { abortReason = 'interrupted'; ctl.abort(); }
+    }
+  };
+
+  pollId = setIntervalFn(tick, pollMs);
+  tick();
+  return cancel;
 }
 
 // --- the governor's memory per GPU and the floor test (#1758, ADR 0095) -----
@@ -718,6 +860,7 @@ function governedFrame(ms, cpuMs, simMs = NaN) {
 export function noteFrame(ms, cpuMs, simMs = pendingSim) {
   pendingSim = NaN;
   if (perfCounterOn()) notePerfFrame(ms, cpuMs);
+  if (autoMeasuring) return false;
   const st = getSettings();
   if (!st.autoResolution || FLAGS.dynvast) { // ?dynvast: beeldtools onder last (beeldregressie, hertest, wereldbugs): geen terugval
     dyn.probe = null;
