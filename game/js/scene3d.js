@@ -2120,8 +2120,7 @@ function stepPrewarm(world) {
     }
     // keep the spot until it expires: nearPrewarm protects these prefetched
     // buildings until the camera is there
-    const m = world.map; // #1299: de plek blijft open zolang haar tegels nog komen (korte hop)
-    sluitWarmPlek(s, (m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(s.x, s.y, s.r)).length : 0) + (m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, s, s.r) : 0));
+    const m = world.map; sluitWarmPlek(s, (m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(s.x, s.y, s.r)).length : 0) + (m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, s, s.r) : 0)); // #1299: open zolang de tegels van de plek nog komen
   }
 }
 
