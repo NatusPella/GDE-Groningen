@@ -56,5 +56,12 @@ ok(hotels > 20 && kamers > 50, 'genoeg hotels', `${hotels} hotels, ${kamers} kam
 ok(winkels > 10 && vloeren > 20, 'genoeg bovenwinkels', `${winkels} winkels, ${vloeren} vloeren`);
 const open = Array.from({ length: 200 }, (_, k) => F.hotelAccess(5, 2, 200 + k)).filter((a) => a.open).length;
 ok(open > 30 && open < 100, 'een deel van de kamers staat open', String(open));
+// de camera gaat niet door een tussenwand (#1556)
+{
+  const C = await import('../game/js/interiorcam.js');
+  const boxes = C.wallBoxes([{ u0: -3, u1: 3, v0: 1, v1: 1.12, h: 2.6 }], (u, v) => [u, v], 0);
+  const cam = C.clearCamera([0, 1.6, 0], [0, 2.2, 3], boxes, { maxY: 2.5 });
+  ok(cam[2] < 1, 'camera voor de wand', String(cam));
+}
 console.log(`interiorhotel: ${hotels} hotels, ${kamers} kamers, ${winkels} winkels, ${vloeren} winkelvloeren; ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

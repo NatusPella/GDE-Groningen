@@ -111,6 +111,15 @@ export function guardInterior(ci, eye, cam) {
   return ci.guard ? ci.guard(eye, cam) : clearCamera(eye, cam, ci.boxes, { maxY: ci.maxY, minY: ci.minY });
 }
 
+/** De tussenwanden van een indeling (`walls` met u0, u1, v0, v1, h) als camerakist (#1556): in de gang en de kamers van een verdieping. */
+export function wallBoxes(walls, toWorld, ground = 0) {
+  return (walls || []).map((r) => {
+    const pts = [toWorld(r.u0, r.v0), toWorld(r.u1, r.v0), toWorld(r.u0, r.v1), toWorld(r.u1, r.v1)];
+    const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), y0: ground, y1: ground + (r.h || 2.4) };
+  });
+}
+
 /** De dozen van de meubels van een indeling (`items` met u, v, w, d, h, y0, solid), in wereldassen: toWorld(u, v) -> [x, z]. */
 export function furnitureBoxes(items, rectOfItem, toWorld, ground = 0, lift = 0) {
   const out = [];

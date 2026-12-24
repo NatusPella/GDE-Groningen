@@ -27,7 +27,7 @@ import { buildInteriorGeometrySteps, buildLeafGeometry, buildInteriorWarmup, sol
 import { makeWalk } from './interiorwalk.js';
 import { makeStage, makeActor, stepActor, STAFF_ROLES } from './interioractivity.js';
 import { walkGrid, reachable, rectOf } from './interiorlayout.js';
-import { furnitureBoxes, INTERIOR_ARM } from './interiorcam.js';
+import { furnitureBoxes, wallBoxes, INTERIOR_ARM } from './interiorcam.js';
 import { mulberry32 } from './rng.js';
 import { missingCustomers, extraCustomers, combineHooks } from './interiorcustomers.js';
 import { toWorld, toLocal, frameOf } from './interiorframe.js';
@@ -403,6 +403,7 @@ function camInteriorOf(ls, level = 0) {
   const up = multi && level > 0;
   const src = up ? (layout && layout.upper && layout.upper.items) : (layout && layout.items);
   const boxes = src ? furnitureBoxes(src, rectOf, at, ls.ground, up ? (plan.floorH || 0) : 0) : [];
+  if (layout && (layout.flat || layout.apt)) boxes.push(...wallBoxes(layout.walls, at, ls.ground)); // #1556: ook niet door een tussenwand
   const top = multi ? plan.topY : plan.height;
   const floorTop = multi && !up && Number.isFinite(plan.floorH) ? ls.ground + plan.floorH - 0.35 : Infinity;
   const roof = Number.isFinite(top) ? ls.ground + top - 0.35 : Infinity;
