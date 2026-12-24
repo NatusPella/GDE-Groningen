@@ -138,12 +138,12 @@ export const KAART_UITLEG = [
 export const GAST_UITLEG = 'In Samen spelen reis je alleen zelf: de anderen blijven waar ze zijn en de klok springt niet.';
 
 // De legenda bovenaan het luik Lagen (#445): wat een klik doet, en dat er één
-// waypoint met een lijn en de afstand is. Een gast leest erbij wat wel kan.
+// waypoint is. UI versie 2: twee korte regels (de uitleg staat achter de vraagknop). Een gast leest erbij wat wel kan.
 export const LEGENDA_UITLEG = [
-  'Klik op een icoon of een plek: Zet routepunt, Reis erheen (met kosten en duur) of Info.',
-  'Eén routepunt tegelijk, met een lijn en de afstand; nog een klik erop haalt het weg.',
+  'Kies een plek: routepunt, reis of info.',
+  'Eén routepunt tegelijk.',
 ];
-export const GAST_LEGENDA = 'Als gast reis je alleen zelf; de anderen blijven waar ze zijn.';
+export const GAST_LEGENDA = 'Als gast reis je alleen zelf.';
 export function legendaRegels({ gast = false } = {}) {
   return gast ? [...LEGENDA_UITLEG, GAST_LEGENDA] : LEGENDA_UITLEG.slice();
 }

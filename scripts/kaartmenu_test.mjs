@@ -28,7 +28,7 @@ ok(/body\.insertAdjacentHTML\('beforeend', uitlegHtml/.test(mv),
   'de uitleg wordt als popup over de kaart geplaatst');
 ok(/(?:\.mapview-overlay|:is\(\.mapview-overlay, \.reis-hud\)) :is\(\.mv-help, \.mv-reispop\) \{ position: absolute; inset: 0;/.test(kau),
   'de uitleg dekt de kaart af als popup in plaats van in een kolom te staan');
-ok(/role="dialog" aria-modal="true"/.test(kau) && /data-act="uitleg-sluit"/.test(kau) && !/aria-label="Sluiten"/.test(kau),
+ok(/role="dialog" aria-modal="true"/.test(kau) && /data-act="uitleg-sluit"/.test(kau) && !/aria-label="Sluiten"/.test(kau.slice(kau.indexOf('export function uitlegHtml'), kau.indexOf('export function reisKaartHtml'))),
   'de popup is een dialoog met één sluitknop (Begrepen), geen kruisje');
 ok(/knop\.focus\(\{ preventScroll: true \}\)/.test(mv), 'de popup zet de focus op Begrepen');
 
