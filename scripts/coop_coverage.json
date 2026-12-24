@@ -2954,6 +2954,14 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "jsoncache",
+   "reden": "Gedeelde lokale beloftecache voor statische JSON-bestanden; elke speler laadt dezelfde onveranderlijke speldata lokaal, er gaat niets over het net, geen spelstaat of opslag en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "vaarnetworker",
+   "reden": "Lokale Web Worker die statische vaarnet.json buiten de hoofdthread ophaalt, parst en in TypedArrays inpakt; elke speler bouwt lokaal dezelfde vaarnetgraaf, er gaat niets over het net, geen spelstaat of opslag en de host heeft geen aparte rol."
+  },
+  {
    "glob": "webfullscreen",
    "reden": "#1610: volledig scherm in de browser: alleen het eigen venster van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
   },
