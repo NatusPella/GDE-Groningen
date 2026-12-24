@@ -204,7 +204,7 @@ import { aandeel, tegelFoci, nietBijFoci, afstandTotDichtstbij } from './coopfoc
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
 import { benchmarkPending } from './trailerstate.js';
 import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
-import { openHoofdmenu, openToestemming, kiesSamenSpel } from './launchchoiceui.js';
+import { openHoofdmenu, openToestemming, kiesSamenSpel, openUitnodiging, meldUitnodiging } from './launchchoiceui.js';
 import { startMenuAchtergrond } from './menuachtergrond.js';
 import { openOnlineStart } from './onlineconsentui.js';
 import { openServerbrowser, zetServerbrowserMelding } from './serverbrowserui.js';
@@ -891,7 +891,6 @@ let tileWorldStats = null;
 // zonder netwerk; Samen vraagt de eerste keer de kaart met naam en akkoord (of alleen het akkoord als dat is ingetrokken) en
 // daarna Een spel openen of Meedoen. Een testrun (vlaggen hieronder) en ?startkeuze=alleen slaan de kaart over.
 let onlineVraag = null;
-let liveInviteBusy = false;
 function launchChoiceDeps(plan) {
   return {
     plan,
@@ -908,7 +907,7 @@ function launchChoiceDeps(plan) {
       requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze });
       return true;
     },
-    onInviteError: (melding) => { if (melding) zetServerbrowserMelding(melding); },
+    uitnodiging: (invite) => openUitnodiging(invite),
     bewaar: (modus) => bewaarKeuze(modus),
     bewaarRol: (rol) => bewaarRol(rol),
   };
@@ -923,17 +922,13 @@ function beginOnlineStartQuestion() {
   }
   return onlineVraag;
 }
-// Desktop deep link (gde://join?kamer=XXXXX-XXXXX) received while the app is already running.
+// Desktop-deeplink (gde://join?kamer=XXXXX-XXXXX) terwijl het spel al draait: nooit zelf verbinden of het startmenu over een
+// lopend spel zetten, alleen de code tonen. De link bij een koude start loopt via ?kamer= en de vraagkaart hierboven.
 if (typeof window !== 'undefined' && window.gdeDesktop && typeof window.gdeDesktop.onInvite === 'function') {
-  window.gdeDesktop.onInvite((roomCode) => {
-    if (launchKind(FLAGS) !== 'player' || liveInviteBusy || voorActief()) return;
-    if (typeof roomCode !== 'string' || !roomCode.trim()) return;
-    liveInviteBusy = true;
-    const plan = launchPlan(getSettings(), { invite: roomCode });
-    askLaunchChoice(launchChoiceDeps(plan))
-      .then((modus) => { applyLaunchMode(modus); })
-      .catch((e) => devWarn('main', e))
-      .finally(() => { liveInviteBusy = false; });
+  window.gdeDesktop.onInvite((code) => {
+    if (launchKind(FLAGS) !== 'player' || voorActief()) return;
+    const plan = launchPlan(getSettings(), { invite: code });
+    if (plan.invite && plan.invite.ok) meldUitnodiging(plan.invite.code);
   });
 }
 

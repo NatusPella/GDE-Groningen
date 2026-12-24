@@ -10,12 +10,12 @@ const { haalLiveTreinen } = require('./livetrains.cjs');
 const path = require('path');
 const fs = require('fs/promises');
 const fsSync = require('fs');
-const { argValue, hasFlag } = require('./args.cjs');
+const { argValue, hasFlag, allArgs } = require('./args.cjs');
 const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
 const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
-const { INVITE_SCHEME, parseInviteUri, extractInviteFromArgv } = require('./deeplink.cjs');
+const { INVITE_SCHEME, parseInviteUri, extractInviteFromArgv, mayRegisterProtocol } = require('./deeplink.cjs');
 const { devtoolsShortcut, insideDir, rechtToegestaan } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
 const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST, HANG_TEKST, hangKeuze } = require('./servefout.cjs');
@@ -209,7 +209,7 @@ function guardPage(contents) {
 
 let mainWindow = null;
 let rendererReady = false;
-let pendingInvite = extractInviteFromArgv(process.argv);
+let pendingInvite = extractInviteFromArgv(allArgs());
 
 function forwardInviteCode(code) {
   if (!code) return;
@@ -226,12 +226,10 @@ function forwardInviteCode(code) {
 }
 
 function registerInviteProtocol() {
+  if (!mayRegisterProtocol({ packaged: app.isPackaged, devtools: !!devtools, distro: windowsDistro({ packaged: app.isPackaged }) })) return;
   try {
-    if (process.defaultApp && process.argv.length >= 2) {
-      app.setAsDefaultProtocolClient(INVITE_SCHEME, process.execPath, [path.resolve(process.argv[1])]);
-    } else {
-      app.setAsDefaultProtocolClient(INVITE_SCHEME);
-    }
+    // '--' na het schema: wat er in de URL staat kan nooit als opdrachtregelschakelaar gelezen worden
+    app.setAsDefaultProtocolClient(INVITE_SCHEME, process.execPath, ['--']);
   } catch (e) { /* ignore protocol registration failures in restricted environments */ }
 }
 

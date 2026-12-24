@@ -20,6 +20,7 @@ import { keyTextHtml } from './keycap.js';
 import { KOPIEER, magStarten, startKnop } from './playerstatus.js';
 import { createLobby, reduce, view, profielNaam, buildInviteLink, ROLES, ROUTES, PROFIEL_KLEUREN, VERBIND_TIK_MS, FIGUUR_WENSEN } from './lobby.js';
 import { consentOnthoudenHtml } from './onlineconsentui.js';
+import { writeClipboardText } from './clipwrite.js';
 import { getSettings, setSetting } from './settings.js';
 import { getDifficultyLevel } from './difficulty.js';
 import { ipcTransport, listenForGuests, onlineSupported } from './net/ipctransport.js';
@@ -864,20 +865,7 @@ export function mountLobby(root, hooks, opts = {}) {
             pathname: typeof location !== 'undefined' ? location.pathname : '/',
           }) : '')
           : (a === 'kopieer-lan' ? state.lanCode : state.code);
-        try {
-          if (tekst && typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(tekst);
-            gelukt = true;
-          } else if (tekst && typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.clipboard && window.gdeDesktop.clipboard.writeText) {
-            gelukt = !!(await window.gdeDesktop.clipboard.writeText(tekst));
-          }
-        } catch (e) {
-          if (tekst && typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.clipboard && window.gdeDesktop.clipboard.writeText) {
-            try { gelukt = !!(await window.gdeDesktop.clipboard.writeText(tekst)); } catch (e2) { devWarn('lobbyui', e2); }
-          } else {
-            devWarn('lobbyui', e);
-          }
-        }
+        try { if (tekst) gelukt = await writeClipboardText(tekst); } catch (e) { devWarn('lobbyui', e); }
         const kb = root.querySelector && root.querySelector(`[data-act="${a}"] .ss-label`);
         const label = kb ? kb.textContent : '';
         if (kb) {

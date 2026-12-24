@@ -73,8 +73,10 @@ await t('clearKamerParam verwijdert ?kamer= uit de geschiedenis en behoudt overi
 await t('buildInviteLink maakt web-URL en desktop gde://-URI, maar weigert GDE2 en IP-adressen', () => {
   assert.equal(
     buildInviteLink('K3J9D8F2MN', { isDesktop: false, origin: 'https://natuspella.github.io', pathname: '/GDE-Groningen/' }),
-    'https://natuspella.github.io/GDE-Groningen/?kamer=K3J9D-8F2MN',
+    'https://natuspella.github.io/GDE-Groningen/#kamer=K3J9D-8F2MN',
   );
+  for (const origin of ['http://192.168.1.5:8080', 'http://localhost:8080', 'http://[::1]:80']) assert.equal(buildInviteLink('K3J9D-8F2MN', { origin }), '');
+  assert.equal(classifyInput('https://natuspella.github.io/GDE-Groningen/#kamer=K3J9D-8F2MN').room, 'K3J9D8F2MN');
   assert.equal(
     buildInviteLink('K3J9D-8F2MN', { isDesktop: true }),
     'gde://join?kamer=K3J9D-8F2MN',
@@ -170,11 +172,11 @@ function maakStroom(plan, opts = {}) {
     settings: () => S.getSettings(),
     naam: async () => { gevraagd.push('naam'); if (a.naamTerug && a.naamTerug.shift()) return false; C.kiesNaam(a.naam || 'Bouwer'); return true; },
     keuze: async (index) => { gevraagd.push(`keuze:${index}`); return a.keuzes.shift(); },
+    uitnodiging: async (inv) => { gevraagd.push('uitnodiging'); inviteErrors.push(inv.reason || ''); return a.ja !== false; },
     toestemming: async () => { gevraagd.push('toestemming'); const ja = a.toestemming.shift(); if (ja) C.geefToestemming(); return ja; },
     sessie: async () => { gevraagd.push('sessie'); return a.sessie.shift(); },
     opslag: async (rol, keuze) => { gevraagd.push('opslag'); opslagCalls.push({ rol, keuze }); return a.opslag.length ? a.opslag.shift() : true; },
     samen: async (rol, keuze) => { gevraagd.push('samen'); samenCalls.push({ rol, keuze }); return a.samen.length ? a.samen.shift() : true; },
-    onInviteError: (msg) => { gevraagd.push('invite-error'); inviteErrors.push(msg); },
     bewaar: (m) => K.bewaarKeuze(m),
     bewaarRol: (r) => K.bewaarRol(r),
   };
@@ -191,7 +193,7 @@ await t('invite bypass: terugkerende gast met naam en toestemming slaat keuze en
   const st = maakStroom(plan);
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['uitnodiging', 'opslag', 'samen']);
   assert.deepEqual(st.opslagCalls[0], { rol: 'gast', keuze: { soort: 'code', invoer: { ok: true, route: 'kamer', room: 'K3J9D8F2MN' } } });
   assert.deepEqual(st.samenCalls[0], { rol: 'gast', keuze: { soort: 'code', invoer: { ok: true, route: 'kamer', room: 'K3J9D8F2MN' } } });
 });
@@ -202,7 +204,7 @@ await t('invite bypass: nieuwe gast zonder naam moet eerst naam en akkoord geven
   const st = maakStroom(plan);
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['naam', 'opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['uitnodiging', 'naam', 'opslag', 'samen']);
   assert.deepEqual([netLog.ws, netLog.pc, netLog.fetch], [0, 0, 0]);
 });
 
@@ -212,7 +214,7 @@ await t('invite bypass: gast met naam maar zonder toestemming krijgt eerst toest
   const st = maakStroom(plan, { toestemming: [true] });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['toestemming', 'opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['uitnodiging', 'toestemming', 'opslag', 'samen']);
   assert.equal(S.getSettings().onlineMeedoen, true);
 });
 
@@ -222,20 +224,31 @@ await t('invite bypass: toestemming weigeren valt terug op keuzekaart zonder net
   const st = maakStroom(plan, { toestemming: [false], keuzes: ['alleen'] });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'alleen');
-  assert.deepEqual(st.gevraagd, ['toestemming', 'keuze:0']);
+  assert.deepEqual(st.gevraagd, ['uitnodiging', 'toestemming', 'keuze:0']);
   assert.deepEqual(st.samenCalls, []);
   assert.deepEqual([netLog.ws, netLog.pc, netLog.fetch], [0, 0, 0]);
 });
 
-await t('ongeldige invite-link valt terug op Serverbrowser met Nederlandse foutmelding', async () => {
+await t('een link verbindt nooit zonder ja: nee, geen vraagfunctie of een vreemd antwoord geeft de gewone keuzekaart', async () => {
+  for (const [ja, vraag] of [[false, true], [true, false]]) {
+    zetProfiel('Bouwer', true, null);
+    const st = maakStroom(K.launchPlan(S.getSettings(), { invite: 'K3J9D-8F2MN' }), { ja, keuzes: ['alleen'] });
+    if (!vraag) delete st.deps.uitnodiging;
+    assert.equal(await K.askLaunchChoice(st.deps), 'alleen');
+    assert.deepEqual([st.samenCalls.length, st.opslagCalls.length], [0, 0]);
+    assert.ok(st.gevraagd.includes('keuze:0'));
+  }
+  assert.deepEqual([netLog.ws, netLog.pc, netLog.fetch], [0, 0, 0]);
+});
+
+await t('ongeldige invite-link meldt het en geeft de gewone keuzekaart, zonder netwerk', async () => {
   zetProfiel('Bouwer', true, null);
   const plan = K.launchPlan(S.getSettings(), { invite: 'NIET-GELDIG' });
   assert.equal(plan.reden, 'invite-invalid');
   assert.equal(plan.invite.ok, false);
-  const st = maakStroom(plan, { sessie: [{ soort: 'code', invoer: { ok: true, route: 'kamer', room: 'K3J9D8F2MN' } }] });
-  const modus = await K.askLaunchChoice(st.deps);
-  assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['invite-error', 'sessie', 'opslag', 'samen']);
+  const st = maakStroom(plan, { keuzes: ['alleen'] });
+  assert.equal(await K.askLaunchChoice(st.deps), 'alleen');
+  assert.deepEqual(st.gevraagd, ['uitnodiging', 'keuze:0']);
   assert.match(st.inviteErrors[0], /uitnodigingslink/i);
 });
 
@@ -248,7 +261,7 @@ await t('verlopen kamer (voorlobby geeft false) valt terug op Serverbrowser', as
   });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['opslag', 'samen', 'sessie', 'opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['uitnodiging', 'opslag', 'samen', 'sessie', 'opslag', 'samen']);
 });
 
 await t('testmodus en benchmark blijven onaangetast door invite', () => {
@@ -290,7 +303,7 @@ await t('lobbyui kopieer-link kopieert web-URL op web en gde://-link op desktop'
     globalThis.gdeDesktop = undefined;
     let ui = mountLobby(rootEl, {}, { adopt: { code: 'K3J9D-8F2MN', route: ROUTES.KAMER }, rol: ROLES.HOST, hub: { roster: { max: 8, spelers: [] } } });
     await click('kopieer-link');
-    assert.equal(copied.at(-1), 'https://natuspella.github.io/GDE-Groningen/?kamer=K3J9D-8F2MN');
+    assert.equal(copied.at(-1), 'https://natuspella.github.io/GDE-Groningen/#kamer=K3J9D-8F2MN');
     assert.equal(labelMap['kopieer-link'].textContent, 'Link gekopieerd');
     await click('kopieer');
     assert.equal(copied.at(-1), 'K3J9D-8F2MN');
@@ -308,6 +321,20 @@ await t('lobbyui kopieer-link kopieert web-URL op web en gde://-link op desktop'
     if (origNav) Object.defineProperty(globalThis, 'navigator', origNav);
     globalThis.gdeDesktop = origDesktop;
   }
+});
+
+// --- 6b. de vraagkaart --------------------------------------------------------
+const UI = await import('../game/js/launchchoiceui.js');
+await t('de vraagkaart noemt de code en het IP-adres; bij een ongeldige link is er geen Meedoen', () => {
+  const goed = UI.uitnodigingHtml({ ok: true, code: 'K3J9D-8F2MN' });
+  assert.match(goed, /K3J9D-8F2MN/);
+  assert.match(goed, /IP-adres/);
+  assert.match(goed, /data-ja/);
+  assert.match(goed, /data-nee/);
+  assert.doesNotMatch(UI.uitnodigingHtml({ ok: false, reason: 'fout' }), /data-ja/);
+  const main = fs.readFileSync(path.join(root, 'game/js/main.js'), 'utf8');
+  const live = main.slice(main.indexOf('window.gdeDesktop.onInvite('), main.indexOf('// #749'));
+  assert.doesNotMatch(live, /askLaunchChoice|openVoorLobby|requestOpenSamen/, 'een live link verbindt niet');
 });
 
 // --- 7. desktop/deeplink.cjs strict URI validation ---------------------------
@@ -344,6 +371,10 @@ await t('desktop/deeplink.cjs valideert gde:// URI strikt op host, pad en sigcry
   assert.equal(deeplink.extractInviteFromArgv(['electron', '.', '--windowed', 'gde://join?kamer=K3J9D-8F2MN']), 'K3J9D-8F2MN');
   assert.equal(deeplink.extractInviteFromArgv(['electron', '.', 'gde://evil?kamer=K3J9D-8F2MN']), null);
   assert.equal(deeplink.extractInviteFromArgv([]), null);
+  assert.equal(deeplink.extractInviteFromArgv(['GDE.exe', '--', 'gde://join?kamer=K3J9D-8F2MN']), 'K3J9D-8F2MN');
+  const m = deeplink.mayRegisterProtocol;
+  assert.equal(m({ packaged: true, platform: 'win32', distro: 'setup' }), true);
+  for (const g of [{ packaged: false }, { packaged: true, devtools: true, distro: 'setup' }, { packaged: true, platform: 'win32', distro: 'zip' }, { packaged: true, platform: 'win32', distro: 'portable' }]) assert.equal(m(g), false, JSON.stringify(g));
 });
 
 await t('desktop/package.json registreert gde-protocol en preload.js biedt alleen-lezen onInvite', () => {

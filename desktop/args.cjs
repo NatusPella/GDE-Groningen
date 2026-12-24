@@ -33,4 +33,9 @@ function readArgFile(file, what, root, fs = require('fs'), warn = (m) => console
   return null;
 }
 
-module.exports = { argValue, hasFlag, findArg, readArgFile };
+// de hele opdrachtregel, voor wie zelf zoekt (deeplink.cjs: een gde://-link is geen "--naam")
+function allArgs(argv = process.argv) {
+  return argv;
+}
+
+module.exports = { argValue, hasFlag, findArg, readArgFile, allArgs };

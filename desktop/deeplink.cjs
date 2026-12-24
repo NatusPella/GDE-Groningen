@@ -48,4 +48,11 @@ function extractInviteFromArgv(argv) {
   return null;
 }
 
-module.exports = { INVITE_SCHEME, INVITE_HOST, ROOM_ALPHABET, parseInviteUri, extractInviteFromArgv };
+// Wie mag gde:// aan zich koppelen? Alleen een verpakte build zonder testharnas; op Windows alleen de met het installatieprogramma
+// geïnstalleerde app (niet portable, zip, win-unpacked of een ontwikkelrun: die zouden de koppeling van de geïnstalleerde app kapen).
+function mayRegisterProtocol({ packaged = false, devtools = false, platform = process.platform, distro = null } = {}) {
+  if (!packaged || devtools) return false;
+  return platform !== 'win32' || distro === 'setup';
+}
+
+module.exports = { INVITE_SCHEME, INVITE_HOST, ROOM_ALPHABET, parseInviteUri, extractInviteFromArgv, mayRegisterProtocol };

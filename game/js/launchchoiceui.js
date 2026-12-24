@@ -17,6 +17,7 @@ import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { devWarn } from './devwarn.js';
 import { menuMelding } from './menumelding.js';
+import { CONSENT_TEXT } from './lobby.js';
 import { savegameHint } from './serverbrowser.js';
 import { openMelding } from './reportlink.js';
 import { wenkVoorMenu, wenkGezien } from './beginschermwenk.js';
@@ -53,6 +54,36 @@ export function toestemmingHtml() {
       <button type="button" class="os-knop os-alleen" data-terug aria-keyshortcuts="Escape">${esc(T.terug)} <span class="sk-toets-in">${keyTextHtml('{ESC}')}</span></button>
     </div>
   </section>`;
+}
+
+// De vraag bij een uitnodigingslink (?kamer= of gde://): zonder ja wordt er niet verbonden.
+const UITNODIGING_TEKST = Object.freeze({ eyebrow: 'Samen spelen', titel: 'Je bent uitgenodigd', ja: 'Meedoen', nee: 'Niet nu', verder: 'Verder' });
+export function uitnodigingHtml(invite) {
+  const T = UITNODIGING_TEKST;
+  const ok = !!(invite && invite.ok);
+  const tekst = ok ? `Meedoen met kamer ${invite.code}? Doe dit alleen als je weet van wie de link komt. ${CONSENT_TEXT}` : String((invite && invite.reason) || '');
+  return `<section class="os-kaart sk-kaart" role="dialog" aria-modal="true" aria-labelledby="su-titel" aria-describedby="su-tekst">
+    <p class="os-eb">${esc(T.eyebrow)}</p>
+    <h2 id="su-titel">${esc(T.titel)}</h2>
+    <p class="os-gerust" id="su-tekst">${esc(tekst)}</p>
+    <div class="os-knoppen">
+      ${ok ? `<button type="button" class="os-knop os-doorgaan" data-ja>${esc(T.ja)}</button>` : ''}
+      <button type="button" class="os-knop os-alleen" data-nee aria-keyshortcuts="Escape">${esc(ok ? T.nee : T.verder)} <span class="sk-toets-in">${keyTextHtml('{ESC}')}</span></button>
+    </div>
+  </section>`;
+}
+
+// Een uitnodiging die binnenkomt terwijl het spel al draait verbindt nooit; de speler krijgt alleen de code te zien (12 s).
+export function meldUitnodiging(code) {
+  if (typeof document === 'undefined' || !document.body) return;
+  const d = document.createElement('div');
+  d.className = 'uitnodiging-melding';
+  d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:var(--ds-laag-menumelding);max-width:min(720px,90vw);padding:10px 18px;border-radius:var(--ds-r,8px);background:var(--ds-zeef-bg,#f3ead2);color:var(--ds-zeef-tx,#1d1b17);border:var(--ds-lijn-zeef,3px) solid var(--ds-c-ink-inkt,#1d1b17);font:800 var(--ds-t-hulp,18px) var(--ds-font-zeef-kop,"Arial Narrow"),Arial,sans-serif;pointer-events:none';
+  d.textContent = `Uitnodiging ontvangen. Wil je meedoen? Open Samen spelen, kies meedoen met een code en vul ${code} in.`;
+  document.body.appendChild(d);
+  const t = setTimeout(() => d.remove(), 12000);
+  if (t.unref) t.unref();
 }
 
 let open = null; // één kaart tegelijk
@@ -278,7 +309,8 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null, loadPauseM
   };
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (kiestNiveau || opentInstellingen || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
+    if (opentInstellingen) return; // Instellingen laadt nog
+    if (kiestNiveau || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
     if (e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();
@@ -369,6 +401,36 @@ export function openToestemming({ zet = undefined } = {}) {
   });
   open = { promise, el, kind: 'toestemming' };
   vink.focus();
+  return promise;
+}
+
+export function openUitnodiging(invite) {
+  if (open || typeof document === 'undefined' || !document.body) return Promise.resolve(false);
+  const el = backdrop();
+  el.innerHTML = uitnodigingHtml(invite);
+  const knoppen = [...el.querySelectorAll('[data-ja], [data-nee]')];
+  let klaar = () => {};
+  const promise = new Promise((r) => { klaar = r; });
+  const sluit = (ja) => {
+    window.removeEventListener('keydown', onKey, true);
+    open = null;
+    try { el.remove(); } catch (e) { /* al weg */ }
+    klaar(ja);
+  };
+  function onKey(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Tab') { // aria-modal: Tab blijft op de kaart
+      const v = trapTabInCard(knoppen, document.activeElement, e.shiftKey);
+      if (v) { e.preventDefault(); e.stopPropagation(); v.focus(); }
+    } else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); sluit(false); }
+  }
+  window.addEventListener('keydown', onKey, true);
+  el.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-ja], [data-nee]') : null;
+    if (b) sluit(b.hasAttribute('data-ja'));
+  });
+  open = { promise, el, kind: 'uitnodiging' };
+  knoppen[knoppen.length - 1].focus(); // de focus staat op nee: een Enter die nog onderweg was verbindt niet
   return promise;
 }
 

@@ -16,7 +16,7 @@ import { CONSENT_TEXT } from './lobby.js';
 import { getSettings, setSetting } from './settings.js';
 import { parseRoom, formatRoom } from './net/sigcrypto.js';
 
-export const INVITE_INVALID_TEXT = 'Deze uitnodigingslink is ongeldig of onvolledig. Voer een kamercode in of kies een sessie.';
+const INVITE_INVALID_TEXT = 'Deze uitnodigingslink is ongeldig of onvolledig. Voer een kamercode in of kies een sessie.';
 
 export const KEUZES = Object.freeze([
   { id: 'alleen', label: 'Alleen spelen', uitleg: 'Jouw verhaal, jouw tempo.', icoon: 'solo', toets: '1' },
@@ -134,7 +134,13 @@ export const getLaunchMode = () => launchMode;
 export async function askLaunchChoice(deps) {
   const plan = deps.plan;
   if (!plan.keuze) return plan.modus;
+  // Een link komt van buiten: zonder uitdrukkelijk ja van de speler, elke keer opnieuw, gebeurt er niets (constitution 4 en 10).
+  // Fail-closed: zonder deps.uitnodiging, bij nee of bij een ongeldige link volgt de gewone keuzekaart.
   let pendingInvite = plan.invite || null;
+  if (pendingInvite) {
+    const ja = deps.uitnodiging ? await deps.uitnodiging(pendingInvite) : false;
+    if (!(pendingInvite.ok && ja === true)) pendingInvite = null;
+  }
   for (;;) {
     const fromInvite = pendingInvite;
     const modus = fromInvite ? 'samen' : await deps.keuze(voorselectie(deps.settings()));
@@ -153,12 +159,8 @@ export async function askLaunchChoice(deps) {
       let keuze = null, rol = null;
       let directInvite = pendingInvite;
       pendingInvite = null;
-      if (directInvite && !directInvite.ok) {
-        if (deps.onInviteError) deps.onInviteError(directInvite.reason || INVITE_INVALID_TEXT);
-        directInvite = null;
-      }
       for (;;) {
-        if (directInvite && directInvite.ok) {
+        if (directInvite) {
           keuze = { soort: 'code', invoer: { ok: true, route: 'kamer', room: directInvite.room } };
           directInvite = null;
         } else {

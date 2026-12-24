@@ -149,9 +149,10 @@ export function buildInviteLink(code, { isDesktop = false, origin = '', pathname
   if (!origin || !/^https?:\/\//i.test(origin)) return '';
   try {
     const url = new URL(pathname || '/', origin);
+    // constitution 10: ook de webpagina zelf mag geen IP-adres (of een adres dat alleen lokaal werkt) in een gedeelde link zetten
+    if (/^(\d{1,3}(\.\d{1,3}){3}|\[.*\]|localhost)$/i.test(url.hostname)) return '';
     url.search = '';
-    url.hash = '';
-    url.searchParams.set('kamer', formatted);
+    url.hash = `kamer=${formatted}`; // na het hekje: de kamercode (de sleutel van de signalering) gaat niet naar de webserver
     return url.toString();
   } catch (e) {
     return '';
@@ -168,8 +169,9 @@ function extractKamerFromUrl(text) {
     if (url.protocol === 'gde:' && url.hostname.toLowerCase() !== 'join') {
       return { ok: false, reason: 'Deze uitnodigingslink is ongeldig. Vraag een nieuwe kamercode.' };
     }
-    if (!url.searchParams.has('kamer')) return null;
-    const param = url.searchParams.get('kamer');
+    const frag = new URLSearchParams(url.hash.slice(1));
+    const param = url.searchParams.get('kamer') ?? frag.get('kamer');
+    if (param === null) return null;
     const r = parseRoom(param);
     return r.ok ? r : { ok: false, reason: 'Deze uitnodigingslink bevat geen geldige kamercode.' };
   } catch (e) {
