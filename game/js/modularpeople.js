@@ -23,7 +23,7 @@ import { clusterMesh, dominantBones, blockFigure } from './personlod.js';
 import { handUpperAction, handUpperEnd } from './handprops.js';
 import { variantOf } from './propgrips.js';
 import { dsWereld } from './worldpalette.js'; // kleding door het wereldpalet; huid en haar niet (golf10)
-import { HAIR_SHAPES, shellCounts, shellGeometry } from './hairshells.js';
+import { HAIR_SHAPES, shellCounts, shellGeometry, hairline } from './hairshells.js';
 
 const rigs = new Map();               // 'man' | 'vrouw' -> gedecodeerde rig
 const loading = new Map();
@@ -331,17 +331,16 @@ function hairMat(part, m, style) {
   if (/eyebrow|moustache|beard/i.test(m)) return false;
   return /hair/i.test(m) || (part.id === 'Formad_Head' && m === 'Red') || (part.id === 'Worker_Head' && m === 'DarkBrown') || (part.id === 'Punk_Head' && style === 'mohawk' && /^(red|pink)/i.test(m));
 }
-// Kaal en kortgeknipt (#1611): alleen verven liet een opgestoken kapsel in huidkleur staan (de knot en lokken van het vrouwenhoofd). Al het haar
-// dat buiten de schedel steekt gaat erop (kaal iets erbinnen), ook wat in de nek hangt.
-export const SKULL_FIT = { bald: 0.86, buzz: 0.92 };
+// Kaal en kortgeknipt (#1611): alleen verven liet een opgestoken kapsel in huidkleur staan, en het haar op de schedel drukken gaf hoekige gaten en
+// randen bij het oor en in de nek. Al het pack-haar gaat daarom in het hoofd. Het mannenhoofd heeft daaronder een hele schedel: kortgeknipt is daar
+// een stoppeltint op de huid boven de haarlijn. Het vrouwenhoofd heeft geen vlakken onder het haar: dat krijgt de gladde schedel uit hairshells.js.
+export const SKULL_FIT = { bald: 0.86, buzz: 0.92 };   // de straal van die schedel (in koepelmaten van de pet)
 function shaveHair(rig, p, P, v0, face, style) {
-  const f = capFrame(face, 'none'), max = SKULL_FIT[style], pal = rig.man.palette;
+  const f = capFrame(face, 'none'), pal = rig.man.palette;
   for (let v = 0; v < p.vCount; v++) {
     if (!hairMat(p, pal[p.vcol[v]].mat, style)) continue;
-    const o = (v0 + v) * 3, dx = P[o] - f.cx, dy = P[o + 1] - f.cy, dz = P[o + 2] - f.zc;
-    const r = Math.hypot(dx / f.rx, dy / f.ry, dz / f.rz);
-    const lim = dy < (dx > -0.03 ? -0.02 : -0.07) ? 0.55 : max;   // lokken onder de ogen (opzij) of in de nek gaan in het hoofd: anders een baard van stoppels
-    if (r > lim) { const k = lim / r; P[o] = f.cx + dx * k; P[o + 1] = f.cy + dy * k; P[o + 2] = f.zc + dz * k; }
+    const o = (v0 + v) * 3;
+    P[o] = f.cx; P[o + 1] = f.cy; P[o + 2] = f.zc;
   }
 }
 function squashHair(rig, p, P, v0, face, kind) {
@@ -765,7 +764,8 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   const wear = wearIds && face ? fitWear(wearIds.map((id) => wearFor(rig, look, face, id, lod)).filter(Boolean), WEAR_TRIS[Math.min(lod, 2)], lod === 0) : [];
   const capOn = !!(face && look.cap) && !look.capVolume && !wear.some((w) => w.id === 'politiepet');
   const tails = face && look.tail && look.tail !== 'long' ? (look.tail === 'pigtails' ? 2 : 1) : 0, longOn = !!(face && look.tail === 'long');   // staart, vlecht, staartjes of knot (haar dat het pack niet heeft, #1351)
-  const shells = face ? shellCounts(look.hairStyle, capOn || !!look.cap) : { v: 0, i: 0 };   // krullen, bob, pony en dergelijke (hairshells.js)
+  const shellStyle = SKULL_FIT[look.hairStyle] && rig.name !== 'vrouw' ? null : look.hairStyle;   // de schedelschaal is alleen voor het vrouwenhoofd
+  const shells = face ? shellCounts(shellStyle, capOn || !!look.cap) : { v: 0, i: 0 };   // krullen, bob, pony en dergelijke (hairshells.js)
   const moodOn = !!(face && lod < 1);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)
   const FV = (face ? 12 : 0) + (moodOn ? MOOD_V + (look.warm ? WARM_V : 0) : 0) + (capOn ? CAP_V : 0) + shells.v + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I + (look.warm ? WARM_I : 0) : 0) + (capOn ? CAP_I : 0) + shells.i + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
   const nV = parts.reduce((s, p) => s + p.vCount, 0) + FV, nI = parts.reduce((s, p) => s + p.vidx.length, 0) + FI;
@@ -792,6 +792,10 @@ function geometryFor(rig, look, lod = 0, grip = false) {
       let c = palColor.get(ck);
       if (!c) { colorFor(rig, p, pi, look, _c); c = [_c.r, _c.g, _c.b]; palColor.set(ck, c); }
       C[(v0 + v) * 3] = c[0]; C[(v0 + v) * 3 + 1] = c[1]; C[(v0 + v) * 3 + 2] = c[2];
+      if (look.hairStyle === 'buzz' && rig.name === 'man' && p.slot === 'hoofd' && face && rig.man.palette[pi].mat === 'Skin') {
+        const f = capFrame(face, 'none'), o = (v0 + v) * 3, dx = P[o] - f.cx, dz = P[o + 2] - f.zc;
+        if (P[o + 1] - f.cy > hairline(Math.atan2(dz / f.rz, dx / f.rx) * 180 / Math.PI) - 0.012) { _base.setHex(look.hair ?? 0x3b2a1e).lerp(new THREE.Color(look.skin), 0.45); C[o] = _base.r; C[o + 1] = _base.g; C[o + 2] = _base.b; }
+      }
       if (browLift && p.slot === 'hoofd' && /hair|eyebrow/i.test(rig.man.palette[pi].mat)) liftBrow(P, (v0 + v) * 3, face, browLift);
     }
     const pi = p.vidx;
@@ -829,7 +833,9 @@ function geometryFor(rig, look, lod = 0, grip = false) {
     }
     if (shells.v) {
       _base.setHex(look.hair ?? 0x3b2a1e);
-      const res = shellGeometry(look.hairStyle, capOn || !!look.cap, capFrame(face, look.cap || 'none'), P, C, SI, SW, I, v0, i0, [_base.r, _base.g, _base.b], rig.man.bones.findIndex((b) => b.name === 'Head'));
+      if (look.hairStyle === 'bald') _base.setHex(look.skin); else if (look.hairStyle === 'buzz') _base.lerp(new THREE.Color(look.skin), 0.45);
+      const fit = SKULL_FIT[look.hairStyle] && look.cap ? 0.86 : SKULL_FIT[look.hairStyle];   // onder een pet blijft de schedel binnen de koepel
+      const res = shellGeometry(shellStyle, capOn || !!look.cap, capFrame(face, look.cap || 'none'), P, C, SI, SW, I, v0, i0, [_base.r, _base.g, _base.b], rig.man.bones.findIndex((b) => b.name === 'Head'), skin.map((x) => x / 0.93), fit);
       v0 = res.v; i0 = res.i;
     }
     if (tails || longOn) {
