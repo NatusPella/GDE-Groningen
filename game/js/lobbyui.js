@@ -18,8 +18,9 @@ import { icoon } from './icons.js';
 import { oskKnop } from './oskview.js';
 import { keyTextHtml } from './keycap.js';
 import { KOPIEER, magStarten, startKnop } from './playerstatus.js';
-import { createLobby, reduce, view, profielNaam, ROLES, ROUTES, PROFIEL_KLEUREN, VERBIND_TIK_MS, FIGUUR_WENSEN } from './lobby.js';
+import { createLobby, reduce, view, profielNaam, buildInviteLink, ROLES, ROUTES, PROFIEL_KLEUREN, VERBIND_TIK_MS, FIGUUR_WENSEN } from './lobby.js';
 import { consentOnthoudenHtml } from './onlineconsentui.js';
+import { writeClipboardText } from './clipwrite.js';
 import { getSettings, setSetting } from './settings.js';
 import { getDifficultyLevel } from './difficulty.js';
 import { ipcTransport, listenForGuests, onlineSupported } from './net/ipctransport.js';
@@ -853,13 +854,27 @@ export function mountLobby(root, hooks, opts = {}) {
         bewaarToestemming(); // (#526) "Niet meer vragen" geldt pas nu echt; zonder vinkje één keer per sessie
         if (state.step === 'host-maakt-code') await hostStart();
         else if (state.step === 'verbinden') await guestStart();
-      } else if (a === 'kopieer' || a === 'kopieer-lan') { // de echte code naar het klembord; op het scherm staat een koppelcode met IP-adres nooit (lobby.js codeOpScherm)
+      } else if (a === 'kopieer' || a === 'kopieer-lan' || a === 'kopieer-link') { // de echte code of uitnodigingslink naar het klembord; op het scherm staat een koppelcode met IP-adres nooit (lobby.js codeOpScherm)
         let gelukt = false;
-        const tekst = a === 'kopieer-lan' ? state.lanCode : state.code;
-        try { if (tekst && navigator.clipboard) { await navigator.clipboard.writeText(tekst); gelukt = true; } } catch (e) { devWarn('lobbyui', e); }
+        const isLink = a === 'kopieer-link';
+        const isDesktop = !!(typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop);
+        const tekst = isLink
+          ? (state.route === ROUTES.KAMER ? buildInviteLink(state.code, {
+            isDesktop,
+            origin: typeof location !== 'undefined' ? location.origin : '',
+            pathname: typeof location !== 'undefined' ? location.pathname : '/',
+          }) : '')
+          : (a === 'kopieer-lan' ? state.lanCode : state.code);
+        try { if (tekst) gelukt = await writeClipboardText(tekst); } catch (e) { devWarn('lobbyui', e); }
         const kb = root.querySelector && root.querySelector(`[data-act="${a}"] .ss-label`);
         const label = kb ? kb.textContent : '';
-        if (kb) { kb.textContent = gelukt ? KOPIEER.klaar : (/^GDE2/i.test(tekst || '') ? KOPIEER.misluktDirect : KOPIEER.mislukt); setTimeout(() => { if (kb.isConnected) kb.textContent = label || KOPIEER.knop; }, 2500); }
+        if (kb) {
+          const klaarTekst = isLink ? KOPIEER.linkKlaar : KOPIEER.klaar;
+          const foutTekst = isLink ? KOPIEER.linkMislukt : (/^GDE2/i.test(tekst || '') ? KOPIEER.misluktDirect : KOPIEER.mislukt);
+          const standaard = isLink ? KOPIEER.linkKnop : KOPIEER.knop;
+          kb.textContent = gelukt ? klaarTekst : foutTekst;
+          setTimeout(() => { if (kb.isConnected) kb.textContent = label || standaard; }, 2500);
+        }
       } else if (a === 'overdragen') {
         set({ t: 'overdragen' }); // wie het spel opende kiest een speler (#439)
       } else if (a === 'overdragen-terug') {

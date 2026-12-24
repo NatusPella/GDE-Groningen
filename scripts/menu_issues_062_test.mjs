@@ -30,7 +30,7 @@ const html = leesHtml();
   ok(/\.gm :is\(input, textarea, select, \[contenteditable="true"\]\) \{[^}]*user-select: text/.test(menuCss), '#889: ook daar blijft het invoerveld selecteerbaar');
   ok(/\.pm-samen \.coop-code[^}]*user-select: all/.test(css), '#889: de code die je moet overschrijven blijft selecteerbaar');
   // het kopiëren van het foutrapport gaat via een tekstvak: dat moet selecteerbaar blijven
-  ok(/document\.execCommand\('copy'\)/.test(pm), '#889: kopiëren via een tijdelijk tekstvak bestaat nog');
+  ok(/writeClipboardText\(errorReport\(\)\)/.test(pm) && /execCommand\('copy'\)/.test(fs.readFileSync(new URL('../game/js/clipwrite.js', import.meta.url), 'utf8')), '#889: kopiëren via een tijdelijk tekstvak bestaat nog (clipwrite.js)');
 }
 
 // --- #890: de camerastand is één voorkeur van de speler -----------------------------------

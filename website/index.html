@@ -52,9 +52,10 @@
 
   <header class="site-header" id="top">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="GDE Groningen – Zomer vol misdaad, naar boven">
-        <span class="brand-mark" aria-hidden="true">GDE</span>
+      <a class="brand" href="#top">
+        <span class="brand-mark">GDE</span>
         <span class="brand-text">Groningen <small>Zomer vol misdaad</small></span>
+        <span class="sr-only"> – naar boven</span>
       </a>
       <a class="nav-cta nav-cta-mobiel" href="https://github.com/NatusPella/GDE-Groningen/releases">Download</a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
@@ -106,11 +107,12 @@
         <h2 id="trailer-titel">Anderhalve minuut Grunn</h2>
         <p class="section-lead">De Vismarkt, de kermis, het Ommeland en een tankwagen vol frituurvet. Opgenomen in het spel zelf.</p>
         <div class="video-embed" data-video="jh6L9dd-YeE" data-video-title="GDE Groningen gameplaytrailer (7 november 2026)">
-          <button type="button" class="video-play" data-video-play aria-label="Speel de gameplaytrailer af op YouTube">
-            <img src="img/trailer-960.webp" srcset="img/trailer-640.webp 640w, img/trailer-960.webp 960w" sizes="(max-width: 700px) 92vw, 960px" alt="Still uit de gameplaytrailer: de Vismarkt in Groningen met de Martinitoren." width="1280" height="720" loading="lazy" decoding="async">
+          <button type="button" class="video-play" data-video-play aria-describedby="trailer-note">
+            <img src="img/trailer-960.webp" srcset="img/trailer-640.webp 640w, img/trailer-960.webp 960w" sizes="(max-width: 700px) 92vw, 960px" alt="" width="1280" height="720" loading="lazy" decoding="async">
             <span class="video-play-btn" aria-hidden="true">▶</span>
-            <span class="video-note">Klik om te spelen · pas dan laadt YouTube (nocookie)</span>
+            <span class="video-label">Speel de gameplaytrailer af</span>
           </button>
+          <p id="trailer-note" class="video-note">Pas bij een klik laadt YouTube (nocookie).</p>
         </div>
         <p class="fineprint">Liever op YouTube? <a href="https://youtu.be/jh6L9dd-YeE">Bekijk de trailer daar</a>. De video laadt pas als je op de knop klikt.</p>
       </div>

@@ -79,10 +79,17 @@ function catBatch(shas, repo = REPO) {
 /** Leest de blobs die de index noemt (stage 0) en scant die (#593). */
 export async function scanIndex(repo = REPO) {
   const entries = parseIndexEntries(gitIn(repo, 'ls-files', '-s', '-z').stdout);
-  const blobs = new Map(); // sha -> pad
-  for (const e of entries) if (e.stage === 0 && !blobs.has(e.sha)) blobs.set(e.sha, e.path);
-  const todo = [...blobs].filter(([, p]) => !neverOpen(p) && !SELF.test(p) && TEXT_EXT.test(p));
   const findings = [];
+  const blobs = new Map(); // sha -> pad
+  for (const e of entries) {
+    if (e.stage !== 0) continue;
+    if (neverOpen(e.path)) {
+      findings.push({ level: 'FAIL', rule: 'private-only bestand gestaged', file: e.path, line: 0 });
+      continue;
+    }
+    if (!blobs.has(e.sha)) blobs.set(e.sha, e.path);
+  }
+  const todo = [...blobs].filter(([, p]) => !neverOpen(p) && !SELF.test(p) && TEXT_EXT.test(p));
   let scanned = 0, skippedBig = 0;
   for (let i = 0; i < todo.length; i += 2000) {
     const part = todo.slice(i, i + 2000);

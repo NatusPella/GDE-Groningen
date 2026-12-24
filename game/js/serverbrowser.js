@@ -5,7 +5,7 @@
 //
 // Privacy (constitution 4 en 10): een sessie is standaard privé; openbaar maken is een bewuste keuze van de speler die hoost, met een
 // naam die door het filter komt (net/serverlijst.js schoonNaam). Er staat nooit een IP-adres of wachtwoord in een regel of melding.
-import { classifyInput } from './lobby.js';
+import { classifyInput, INVOER_MAX } from './lobby.js';
 import { schoonNaam, filterEnSorteer, STANDAARD_NAAM } from './net/serverlijst.js';
 import { DEFAULT_MAX, MIN_MAX, ABS_MAX } from './coopplayers.js';
 
@@ -103,7 +103,7 @@ export function reduceBrowser(s, ev) {
       n.vernieuwdOp = ev.nu ?? s.vernieuwdOp;
       return n;
     case 'zoek': n.zoek = String(ev.tekst ?? '').slice(0, 40); return n;
-    case 'code-typ': n.code = String(ev.tekst ?? '').slice(0, 80); n.codeFout = ''; return n;
+    case 'code-typ': n.code = String(ev.tekst ?? '').slice(0, INVOER_MAX); n.codeFout = ''; return n;
     case 'code-ga': {
       const r = leesCode(s.code, s.caps);
       if (!r.ok) return { ...n, codeFout: r.reason };
