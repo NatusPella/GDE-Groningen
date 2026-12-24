@@ -3590,7 +3590,8 @@ const PHASES = {
   // een gast loopt achter Tammo aan (de metgezel op deze client), zoals een speler die meespeelt
   async volg({ s = 600, tot = 'tijd' }) {
     const B = window.__bot; const end = performance.now() + s * 1000; let n = 0, ver = 0;
-    const L = await imp('botlogic'), Co = await imp('collision');
+    const L = await imp('botlogic'), Co = await imp('collision'), R = await imp('multiplayerreis');
+    let gereisd = 0, reisT = 0;
     // #1728: niet in een rechte lijn tegen een muur blijven lopen, maar eromheen (de eigen loopbotsing van het spel)
     const walker = new L.FollowWalker((x, y) => {
       const w = W();
@@ -3606,10 +3607,12 @@ const PHASES = {
           const [x, y] = L.footStick(L.headingTo({ x: me.x, y: me.y }, walker.aim(performance.now() / 1000, { x: me.x, y: me.y }, { x: tam.x, y: tam.y })), w.camYaw || 0);
           B.stick(x, y); if (d > 14) B.down('shift'); else B.up('shift');
         } else { B.stick(0, 0); B.up('shift'); }
+        // #1728: te ver om te lopen (de gastheer reed of warpte weg): reizen zoals een speler via de kaart, anders staat de volggast minutenlang stil
+        if (d >= 600 && !w.paused && !w.uiPaused && net() && performance.now() - reisT > 30000) { reisT = performance.now(); if (R.reisVerzoek(w, { x: tam.x + 3, y: tam.y + 3 }, 0)) gereisd++; }
         ver = Math.max(ver, d);
       }
       if (n % 160 === 159 && (CFG.shotsN = (CFG.shotsN || 0) + 1) <= 14) shot('volg-' + CFG.shotsN); // om de ~40 s: wat ziet de gast?
-      if (++n % 40 === 0) log('volg', { d: tam && me ? Math.round(Math.hypot(tam.x - me.x, tam.y - me.y)) : null, stap: W().coopHostMissie ? W().coopHostMissie.label : null, omwegen: walker.plans, geenPad: walker.noPath });
+      if (++n % 40 === 0) log('volg', { d: tam && me ? Math.round(Math.hypot(tam.x - me.x, tam.y - me.y)) : null, stap: W().coopHostMissie ? W().coopHostMissie.label : null, omwegen: walker.plans, geenPad: walker.noPath, gereisd });
       await sleep(250);
     }
     if (B) { B.stick(0, 0); B.up('shift'); }
