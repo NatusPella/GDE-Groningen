@@ -33,6 +33,7 @@ const canon = new Map();
 const glasCanon = []; // de gedeelde glasmaterialen (een per variant en dekking), voor de dag-nachtwissel
 const fadeNow = { value: 0 }; // uParkedNow (s): de klok van de intrede
 let fadeSince = -1; // s van de eerste synchronisatie
+let viewX = 0, viewY = 0; // de kijker van de laatste synchronisatie (voor de intrede bij het plaatsen van een blok)
 function canonical(m) {
   const key = [m.type, m.color && m.color.getHex(), m.emissive && m.emissive.getHex(), m.roughness, m.metalness,
     m.vertexColors, m.map ? m.map.uuid : '', m.transparent, m.opacity, m.side].join('|');
@@ -167,7 +168,6 @@ function newMesh(buckets, cast) {
 function* bakeJob(chunk, buildActor) {
   const body = new Map(), shade = new Map(), glow = new Map();
   for (const v of chunk.cars) {
-    if (v._born === undefined) v._born = PARKED_ALWAYS;
     if (!protos.has(protoKey(v))) yield 'proto';
     const p = protoFor(v, buildActor);
     _car.makeRotationY(-v.angle).setPosition(v.x, 0, v.y);
@@ -185,7 +185,6 @@ function* bakeJob(chunk, buildActor) {
       for (let k = 0; k < run[3]; k += SLICE) {
         const sub = [run[0], run[1], run[2] + k, Math.min(SLICE, run[3] - k)];
         writeRun(sub, at + k, a.position.array, a.normal.array, a.color.array, a.uv.array);
-        a.aBorn.array.fill(run[4]._born, at + k, at + k + sub[3]);
         yield 'slice';
       }
       const car = run[4];
@@ -197,6 +196,13 @@ function* bakeJob(chunk, buildActor) {
   if (built[1]) built[1].mesh.renderOrder = 1;
   const glowBuilt = newMesh(glow, false);
   if (glowBuilt) { glowBuilt.mesh.renderOrder = 2; glowBuilt.mesh.name = 'parked-glow'; glowBuilt.mesh.visible = glowNight; built.push(glowBuilt); }
+  // #1548: de intrede begint als het blok in beeld komt, niet bij het verzamelen: een bak van meer dan PARKED_FADE_S liet de auto
+  // anders alsnog hard verschijnen. Wie al eerder in beeld stond houdt zijn geboortetijd.
+  const nowS = performance.now() / 1000;
+  for (const [car, list] of ranges) {
+    if (car._born === undefined) car._born = bornTime(Math.hypot(car.x - viewX, car.y - viewY), nowS, fadeSince);
+    for (const [mesh, at, count] of list) mesh.geometry.attributes.aBorn.array.fill(car._born, at, at + count);
+  }
   for (const m of chunk.meshes) { root.remove(m); m.geometry.dispose(); }
   chunk.meshes = built.map((b) => b.mesh);
   for (const m of chunk.meshes) root.add(m);
@@ -252,6 +258,7 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
   const nowS = performance.now() / 1000;
   fadeNow.value = nowS; // elk beeld, ook als de lus hieronder wordt overgeslagen: de dither loopt op deze klok
   if (fadeSince < 0) fadeSince = nowS;
+  viewX = player.x; viewY = player.y;
   if (!parkedSyncNeeded(lastSync, { x: player.x, y: player.y, size: sleeping.size, open: parkedPending() })) { lastSync.frames++; return; }
   lastSync = { x: player.x, y: player.y, size: sleeping.size, frames: 0 };
   const seen = seenCars; seen.clear();
@@ -263,13 +270,14 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
     if (!c) chunks.set(key, c = { cars: new Set(), meshes: [], ranges: null, job: null, dirty: true, added: 0, baking: 0 });
     // #1548: een lopende bak niet opnieuw beginnen; bij een stroom nieuwe auto's kwam het blok anders nooit klaar
     if (!c.cars.has(v)) { c.cars.add(v); c.added++; c.dirty = true; }
-    if (v._born === undefined) v._born = perfOff('parkedfade') ? PARKED_ALWAYS : bornTime(Math.hypot(v.x - player.x, v.y - player.y), nowS, fadeSince); // #1423: nu = laat inzetten
+    if (perfOff('parkedfade')) v._born = PARKED_ALWAYS; // #1423: anders krijgt de auto zijn geboortetijd als het blok geplaatst wordt
   }
   for (const [key, c] of chunks) {
     for (const v of c.cars) {
       if (seen.has(v)) continue;
       c.cars.delete(v);
       v._chunkKey = null;
+      if (sleeping.has(v)) v._born = undefined; // buiten de tekenafstand: bij terugkeer zet hij opnieuw in (een gewekte auto niet)
       collapse(c, v);
     }
     if (!c.cars.size) {
