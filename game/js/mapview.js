@@ -2256,19 +2256,13 @@ function collectStaticPois(world, vx0, vy0, vx1, vy1, z, m, job, showMission) {
     if (onbekend(q.x, q.y)) continue;
     icon('postgame', 'pg-' + q.kind, q.x, q.y, q.name, EMPTY_OPTS, q.busy ? `Nu: ${q.busy.label}` : q.sub, q.id ? { goal: { kind: 'challenge', id: q.id, name: q.name, x: q.x, y: q.y }, todo: 'pg:' + q.id } : null, samenWaarschuwing(world, 'minigame', 'pg_' + q.id));
   }
-  for (const q of getOnderdeelSpotsForRender()) {
-    if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
-    if (onbekend(q.x, q.y)) continue;
+  for (const q of getOnderdeelSpotsForRender()) { if (onbekend(q.x, q.y) || q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
     icon('onderdeel', 'onderdeel-' + q.id, q.x, q.y, q.naam, EMPTY_OPTS, q.plek, { goal: { kind: 'place', name: q.naam, sub: q.plek, x: q.x, y: q.y } });
   }
-  for (const q of getWrakduikSpotsForRender()) {
-    if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
-    if (q.gedoken || onbekend(q.x, q.y)) continue;
+  for (const q of getWrakduikSpotsForRender()) { if (q.gedoken || onbekend(q.x, q.y) || q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
     icon('wrakduik', 'wrakduik-' + q.id, q.x, q.y, q.naam, EMPTY_OPTS, `Duiken naar ${q.wrak.naam}`, { goal: { kind: 'place', name: q.naam, sub: q.water, x: q.x, y: q.y } }, samenWaarschuwing(world, 'activiteit', 'wrakduik'));
   }
-  for (const q of getStreekuitdagingSpotsForRender()) {
-    if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
-    if (onbekend(q.x, q.y)) continue;
+  for (const q of getStreekuitdagingSpotsForRender()) { if (onbekend(q.x, q.y) || q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue;
     icon('streekuitdaging', 'hogelandrit', q.x, q.y, q.naam, EMPTY_OPTS, 'Met een voertuig vanaf Warffum', { goal: { kind: 'place', name: q.naam, x: q.x, y: q.y } }, samenWaarschuwing(world, 'activiteit', 'hogelandrit'));
   }
   for (const sj of getSideJobSpotsForRender()) {
@@ -2366,22 +2360,25 @@ function renderPlacedMarker(ctx, q, scBasis, z, t) {
 }
 
 function pushHoverSlot(q, hoverIdx) {
+  const hover = _hoverBuf;
   const cardH = state.card && state.card.h;
   let h = _hoverPool[hoverIdx];
-  if (!h || h === cardH) {
-    h = {
-      sx: 0, sy: 0, name: '', sub: '', tipSub: undefined, x: 0, y: 0, kind: '',
-      goal: undefined, todo: undefined, story: undefined, clusterN: undefined,
-      isGoal: undefined, self: undefined, hier: undefined, samen: undefined,
-    };
-    _hoverPool[hoverIdx] = h;
-  }
   const pk = q.pick;
+  const tipSub = q.samen ? q.samen.tekst + (q.sub ? ' · ' + q.sub : '') : undefined;
+  const samen = q.samen || (pk ? pk.samen : undefined);
+  if (!h || h === cardH) {
+    hover.push({ sx: q.sx, sy: q.sy, name: q.name, sub: q.sub, tipSub, x: q.x, y: q.y, kind: q.kind,
+      goal: pk ? pk.goal : undefined, todo: pk ? pk.todo : undefined, story: pk ? pk.story : undefined,
+      clusterN: pk ? pk.clusterN : undefined, isGoal: pk ? pk.isGoal : undefined,
+      self: pk ? pk.self : undefined, hier: pk ? pk.hier : undefined, samen });
+    _hoverPool[hoverIdx] = hover[hoverIdx];
+    return;
+  }
   h.sx = q.sx;
   h.sy = q.sy;
   h.name = q.name;
   h.sub = q.sub;
-  h.tipSub = q.samen ? q.samen.tekst + (q.sub ? ' · ' + q.sub : '') : undefined;
+  h.tipSub = tipSub;
   h.x = q.x;
   h.y = q.y;
   h.kind = q.kind;
@@ -2392,8 +2389,8 @@ function pushHoverSlot(q, hoverIdx) {
   h.isGoal = pk ? pk.isGoal : undefined;
   h.self = pk ? pk.self : undefined;
   h.hier = pk ? pk.hier : undefined;
-  h.samen = q.samen || (pk ? pk.samen : undefined);
-  _hoverBuf[hoverIdx] = h;
+  h.samen = samen;
+  hover[hoverIdx] = h;
 }
 
 function renderNavTargets(ctx, world, ik, scBasis, t) {
@@ -2642,7 +2639,7 @@ function drawDynamicMarkers(ctx, world) {
     icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, EMPTY_OPTS, 'Een busdienst starten: loop erheen en druk E');
   }
   // #922: de live bussen van vandaag, met hun lijn en dienst als label
-  for (const b of liveBusMarks(hoofd, 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, EMPTY_OPTS, b.sub); // een gast: de bussen van de host
+  for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, EMPTY_OPTS, b.sub); // een gast: de bussen van de host
   // de terugval als er geen live gegevens zijn: de bussen van het spel, duidelijk als Rooster gemarkeerd (busbron.js)
   for (const b of roosterBusMarks(world, 3)) icon(null, 'roosterbus', b.x, b.y, b.label, EMPTY_OPTS, b.sub);
   for (const b of gekaapteBusMarks(world, 4)) icon(null, 'kaapbus', b.x, b.y, b.label, EMPTY_OPTS, b.sub); // een gekaapte live bus (#1493)
@@ -2739,13 +2736,13 @@ function drawDynamicMarkers(ctx, world) {
   }
   // je eigen velden liggen bovenop alle andere pins en zijn ver uitgezoomd groter (circa 34 px), zodat je boerderij op de provinciekaart te vinden is (20-11)
   geplaatst.sort(cmpEigenPin);
+  _hoverBuf.length = 0;
   let hoverLen = 0;
   for (let i = 0; i < geplaatst.length; i++) {
     const q = geplaatst[i];
     renderPlacedMarker(ctx, q, scBasis, z, t);
     if (q.name) pushHoverSlot(q, hoverLen++);
   }
-  _hoverBuf.length = hoverLen;
   // #1078 navtarget.js: dezelfde taal als de minikaart. Het doel dat je volgt is een rond icoon met de afstand, wachtende doelen zijn kleine iconen;
   // jouw eigen doel houdt zijn paarse pin en krijgt alleen de afstand. Een klik werkt op de pin eronder (hover blijft bij de pins).
   renderNavTargets(ctx, world, ik, scBasis, t);
