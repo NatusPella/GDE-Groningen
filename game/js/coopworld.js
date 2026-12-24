@@ -147,6 +147,7 @@ export function verzamelEntiteiten(world, bij, { radius = RADIUS, max = MAX_ENTI
 export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine', 'pickup', 'glider', 'bietenrooier']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
 export const BOOT_SOORTEN = Object.keys(BOAT_KINDS); // idem: de volgorde in boattypes.js is de code
 const UV = { police: 1, bus: 2, bike: 4, scooter: 8, boat: 16, heli: 32, plane: 64, ambulance: 128, taxi: 256, hero: 512, fat: 1024, moped: 2048, rusty: 4096, electric: 8192, tokkie: 16384, tank: 32768 };
+const HERENFIETS = 16; // het extra-veld van een herenfiets (#1723)
 const MOTOR_VARIANTEN = ['', 'sport', 'naked', 'old', 'enduro', 'toer']; // alleen aan het eind aanvullen: de index gaat over het net (#1420)
 const hexGetal = (c, terug) => {
   if (typeof c === 'number' && Number.isFinite(c)) return c & 0xffffff;
@@ -193,6 +194,8 @@ export function voertuigUiterlijk(v, id) {
     const k = BOOT_SOORTEN.findIndex((key) => { const b = BOAT_KINDS[key]; return b.kind === m.kind && (b.soort || '') === (m.soort || '') && !!b.zeil === !!m.zeil; });
     extra = Math.max(0, k);
   } else if (m.motorbike) extra = Math.max(1, MOTOR_VARIANTEN.indexOf(m.motorbike));
+  else if (v.isBus && m.solo) extra = 1; // de starre 12 m-streekbus (#1723)
+  else if (v.isBike && m.stijl === 'heren') extra = HERENFIETS; // boven de motorvarianten, een ouder spel negeert hem
   else if (m.name === 'truck' && m.vorm) extra = TRUCK_VORMEN.indexOf(m.vorm) + 1; // 0: de gewone bakwagen
   const terug = v.isHeli ? 0xc23b2e : v.isBoat ? 0xe8e6e0 : 0x9aa3ad;
   const kleur2 = v.isBoat ? m.cabin : v.isBus ? m.stripe : (v.isBike || v.isScooter) ? m.rider : null;
@@ -258,7 +261,9 @@ export function uiterlijkSpec(look) {
   if (f & UV.tokkie) model.tokkie = true;
   if (f & UV.tank) model.tank = true;
   if (naam === 'truck' && look.extra > 0 && TRUCK_VORMEN[look.extra - 1]) model.vorm = TRUCK_VORMEN[look.extra - 1];
-  if (pv.isBus) { model.stripe = hexTekst(look.color2); if (naam === 'bus') model.trailer = 6.8; }
+  if (pv.isBus) { model.stripe = hexTekst(look.color2); if (naam === 'bus') { if (look.extra === 1) model.solo = true; else model.trailer = 6.8; } }
+  if (pv.isBike && look.extra === HERENFIETS) model.stijl = 'heren';
+  if (model.vorm === 'oplegger') model.trailer = 9.5;
   if (pv.isBike || pv.isScooter) { model.rider = hexTekst(look.color2); if (look.extra > 0 && look.extra < MOTOR_VARIANTEN.length) model.motorbike = MOTOR_VARIANTEN[look.extra]; }
   const cat = look.mk ? modelUitCode(look.mk, look.mkv) : null; // een onbekende versie of code: gewoon het gokmodel van de soort
   if (cat) {

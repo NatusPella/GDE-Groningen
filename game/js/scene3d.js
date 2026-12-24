@@ -637,7 +637,7 @@ function buildVehicleActor(v) {
   const { len, wid } = v.model;
   if (v.isBoat) {
     mesh.rotation.order = 'YXZ';
-  } else if (v.isBus && mesh.userData.busSections) {
+  } else if (mesh.userData.busSections) {
     const sec = mesh.userData.busSections;
     addBlobShadow(mesh, sec.frontLen * 1.08, wid * 1.3, sec.frontX);
     addBlobShadow(mesh.userData.busRear, sec.rearLen * 1.08, wid * 1.3, sec.rearX);
@@ -3132,7 +3132,7 @@ export function update3D(dt, world) {
         animateBoat(mesh, v, world, animDt);
         crewCtx.dist = Math.hypot(v.x - player.x, v.y - player.y);
         syncBoatCrew(mesh, v, crewCtx);
-      } else if (v.isBus) setBusRearAngle(mesh, v.angle, v.model.trailer ? busTrailerPose(v).angle : sampleBusTrail(v, v.model.len * 0.3).angle);
+      } else if (v.isBus || v.model.trailer) setBusRearAngle(mesh, v.angle, v.model.trailer ? busTrailerPose(v).angle : sampleBusTrail(v, v.model.len * 0.3).angle);
       if (v.sinking) { mesh.rotation.order = 'YZX'; mesh.position.y = v.sinking.z; mesh.rotation.z = v.sinking.pitch; mesh.rotation.x = v.sinking.roll; }
       if ((mesh.userData.roofN || 0) !== (v.roofBoxes || 0)) setRoofBoxes(mesh, v);
       if (v.indicator || mesh.userData.indLamps) updateIndicatorLamps(mesh, v, world.time); updateBrakeLamps(mesh, v, animDt);   // #1315: remlichten

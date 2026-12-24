@@ -27,7 +27,7 @@ import { buildInteriorGeometrySteps, buildLeafGeometry, buildInteriorWarmup, sol
 import { makeWalk } from './interiorwalk.js';
 import { makeStage, makeActor, stepActor, STAFF_ROLES } from './interioractivity.js';
 import { walkGrid, reachable, rectOf } from './interiorlayout.js';
-import { furnitureBoxes, INTERIOR_ARM } from './interiorcam.js';
+import { furnitureBoxes, wallBoxes, INTERIOR_ARM } from './interiorcam.js';
 import { mulberry32 } from './rng.js';
 import { missingCustomers, extraCustomers, combineHooks } from './interiorcustomers.js';
 import { toWorld, toLocal, frameOf } from './interiorframe.js';
@@ -64,7 +64,7 @@ import { roomCode } from './multiplayerroom.js'; // Samen spelen: de verdieping 
 import { alwaysOpenReason, markGoalBuilding, setAlwaysOpenSource, setGameShopSource, setAllDoorsSource, homeAlwaysOpenReason } from './interioraccess.js'; // geen missie, bijbaan of winkel van het spel strandt voor een dichte deur
 import { getSettings } from './settings.js';
 import { liftGebruik, liftTik, sluitLiftPaneel, liftKeuze } from './liftpaneel.js'; // #1556: kiezen welke verdieping
-import { flatFloorPlan, stairTarget, stairPrompt, bellLine, apartmentPlan, aptAccess, aptSeed, ACCESS_LINES } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
+import { flatFloorPlan, stairTarget, stairPrompt, bellLine, apartmentPlan, aptAccess, aptSeed, ACCESS_LINES, hotelAccess, deurTekst } from './interiorflat.js'; // de verdiepingen van een flat (#1556)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
 import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
@@ -403,6 +403,7 @@ function camInteriorOf(ls, level = 0) {
   const up = multi && level > 0;
   const src = up ? (layout && layout.upper && layout.upper.items) : (layout && layout.items);
   const boxes = src ? furnitureBoxes(src, rectOf, at, ls.ground, up ? (plan.floorH || 0) : 0) : [];
+  if (layout && (layout.flat || layout.apt)) boxes.push(...wallBoxes(layout.walls, at, ls.ground)); // #1556: ook niet door een tussenwand
   const top = multi ? plan.topY : plan.height;
   const floorTop = multi && !up && Number.isFinite(plan.floorH) ? ls.ground + plan.floorH - 0.35 : Infinity;
   const roof = Number.isFinite(top) ? ls.ground + top - 0.35 : Infinity;
@@ -838,7 +839,7 @@ function switchFlatFloor(w, ls, to, via, apt = null, number = 0) {
   }
   const ms = performance.now() - t0;
   if (ms >= HITCH_MS) hitchlog.note('interieur: verdieping wisselen', ms);
-  w.interiorFloorLabel = apt ? `${apt.number}, fam. ${apt.name}` : floorLabel(to, floors);
+  w.interiorFloorLabel = apt ? deurTekst(apt) : floorLabel(to, floors);
   nls.room = roomCode(to, apt ? apt.number : 0); // Samen spelen: de kamer-/verdiepingscode van de snapshot (multiplayerroom.js)
   if (w.audioEvents && w.audioEvents.length < 64) w.audioEvents.push({ kind: 'fx', name: via === 'lift' ? 'elevator_ding' : via === 'trap' || via === 'trapop' ? 'stairs_steps' : 'door_open', x: p ? p.x : 0, y: p ? p.y : 0 });
   return true;
@@ -850,7 +851,8 @@ function aptOpenFor(ls, s, asked) {
   let own = false;
   try { own = !!S.hooks.owned(ls.b); } catch (e) { own = false; }
   const rang = S.rang && S.rang.b === ls.b && S.rang.number === s.number && S.time - S.rang.t < 30;
-  const acc = aptAccess(seed, ls.flatFloor || 0, s.number, hourNow, { own, always: !!homeAlwaysOpenReason(ls.b), asked: asked || rang });
+  const always = !!homeAlwaysOpenReason(ls.b);
+  const acc = ls.plan.layout.flat && ls.plan.layout.flat.hotel ? hotelAccess(seed, ls.flatFloor || 0, s.number, { always: always || own }) : aptAccess(seed, ls.flatFloor || 0, s.number, hourNow, { own, always, asked: asked || rang });
   if (!acc.open && S.world && appartementOpen(S.world, aptSeed(seed, ls.flatFloor || 0, s.number))) return { open: true, why: 'ingebroken' };
   return acc;
 }
@@ -884,7 +886,7 @@ function flatPrompt(hit) {
   }
   if (s.id === 'trap' && floors > 1) return stairPrompt(ls.flatFloor || 0, floors);
   if (s.id === 'trapop' && floors > 1) return { label: 'Trap op', sub: `Naar de ${Math.min(floors - 1, (ls.flatFloor || 0) + 1)}e verdieping` };
-  if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: `${s.number}, fam. ${s.name}` } : { label: 'Aanbellen', sub: `${s.number}, fam. ${s.name}. {F}: slot openmaken` };
+  if (s.id === 'aanbellen') return aptOpenFor(ls, s, false).open ? { label: 'Naar binnen', sub: deurTekst(s) } : { label: s.name ? 'Aanbellen' : 'Kloppen', sub: `${deurTekst(s)}. {F}: slot openmaken` };
   if (s.id === 'gang') return { label: 'Naar de gang', sub: ls.plan.label || '' };
   return null;
 }
@@ -919,7 +921,7 @@ function useSpot(w, hit) {
       sfxEvent(w, 'door_bell_ring', hit.x, hit.y);
       S.rang = { b: ls.b, number: s.number, t: S.time };
       const asked = aptOpenFor(ls, s, true);
-      say(w, `${s.number}, fam. ${s.name}. ${asked.why === 'binnen' || asked.why === 'leeg' || asked.why === 'nacht' ? ACCESS_LINES[asked.why] : bellLine(seed, s.number, n)}`);
+      say(w, `${deurTekst(s)}. ${['binnen', 'leeg', 'nacht', 'bezet', 'schoonmaak'].includes(asked.why) ? ACCESS_LINES[asked.why] : bellLine(seed, s.number, n)}`);
       return true;
     }
     case 'gang': { // 19-12: uit het appartement terug naar de gang, voor de eigen voordeur

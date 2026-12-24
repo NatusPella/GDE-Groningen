@@ -33,6 +33,8 @@ const CAR = {
   brandweer: { name: 'truck', vorm: 'brandweer', len: 8.8, wid: 2.5, maxSpeed: 24, accel: 5, brake: 15, turnRate: 1.5 },
   // de containerwagen (#1723): een zeecontainer op hetzelfde chassis
   container: { name: 'truck', vorm: 'container', len: 8.8, wid: 2.5, maxSpeed: 21, accel: 4, brake: 13, turnRate: 1.4 },
+  // de trekker-oplegger (#1723): len is de trekker (de fysica), trailer de oplegger achter het draaipunt
+  oplegger: { name: 'truck', vorm: 'oplegger', len: 6.4, wid: 2.5, trailer: 9.5, maxSpeed: 21, accel: 3.4, brake: 12, turnRate: 1.4 },
   newsvan: { name: 'van', livery: 'nieuws', len: 5.0, wid: 2.0, maxSpeed: 27, accel: 7, brake: 19, turnRate: 2.0 },
   ambulance: { name: 'ambulance', len: 6.0, wid: 2.0, maxSpeed: 30, accel: 8, brake: 18, turnRate: 2.6 },
 };
@@ -71,7 +73,7 @@ export function hourFactor(kind, hour) {
     case 'delivery': return between(h, 17, 21) ? 2.2 : between(h, 9, 17) ? 1.2 : between(h, 23, 6) ? 0.2 : 1;
     case 'taxi': return between(h, 22, 5) ? 3 : between(h, 6, 9) ? 1.3 : between(h, 10, 16) ? 0.8 : 1;
     case 'vuilnis': return between(h, 6, 12) ? 3 : between(h, 12, 16) ? 0.6 : 0.05; // de ophaalronde is 's ochtends
-    case 'van': case 'truck': case 'container': return between(h, 6, 17) ? 1.6 : between(h, 22, 5) ? 0.25 : 0.8;
+    case 'van': case 'truck': case 'container': case 'oplegger': return between(h, 6, 17) ? 1.6 : between(h, 22, 5) ? 0.25 : 0.8;
     case 'tokkie': return between(h, 20, 3) ? 2.5 : between(h, 5, 12) ? 0.4 : 1;
     case 'sport': return between(h, 18, 24) ? 1.5 : 1;
     case 'cashvan': return between(h, 8, 16) ? 1 : 0.1;
@@ -156,6 +158,7 @@ export function carModel(kind, rng = Math.random, colors = GREYS) {
   else if (kind === 'newsvan') color = '#f2f0ea';
   else if (kind === 'ambulance') color = '#f1d21c';
   else if (kind === 'truck') color = VAN_COLORS[Math.floor(rng() * VAN_COLORS.length)];
+  else if (kind === 'oplegger') color = VAN_COLORS[Math.floor(rng() * VAN_COLORS.length)];
   else if (kind === 'vuilnis') color = rng() < 0.6 ? '#3f8a5a' : '#c9541e';
   else if (kind === 'brandweer') color = '#b8201f';
   else if (kind === 'container') color = CONTAINER_KLEUREN[Math.floor(rng() * CONTAINER_KLEUREN.length)];

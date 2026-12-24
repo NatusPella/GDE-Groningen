@@ -48,6 +48,7 @@ import { placeTemplate, expandTemplate, applyShotFix } from './cineshots.js';
 import { directDialogue } from './cutdirector.js';
 import { autoClip } from './cuegestures.js';
 import { isHoldClip } from './poseclips.js';
+import { pasRecepten } from './cutrecepten.js'; // camerarecepten per scène (#1659)
 
 const DUO = {
   tammo: { look: 'tammo', at: [0, 0.6], face: 0, anim: 'idle', speaker: 'Tammo', gaze: 'speaker' },
@@ -519,6 +520,11 @@ Object.assign(SPECS, SPECS_AKTE2);
     passer('ober', 'snackbar', [6, -6], [-3, -5.5], 1, 1.2, 'carry'),
   );
   SPECS['M05.outro'] = {
+    // #1659, in beeld beoordeeld: Tessa mee in beeld bij het geheim van Sjoerd en bij Tammo's grap
+    recepten: [
+      { soort: 'samen', on: 'Om twaalf uur', met: 'tessa', dt: 4.2 },
+      { soort: 'samen', on: 'Ik heb in drie', met: 'tessa' },
+    ],
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
     cast: { sjoerd: { key: 'sjoerd', at: [2.3, 0.3], face: 185, anim: 'cheer', gest: ['talk', 'hips', 'point', 'cheer'] }, ...cafe.cast },
@@ -903,6 +909,10 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + (spec.closeGap ?? 1.25) - lastLine.at) * 100) / 100)), ...wend });
   }
   if (spec.cuts && spec.cuts.length) { const tn = (t) => { if (typeof t === 'number') return t; const m = /^L(\d+)([+-][\d.]+)?$/.exec(t); return m && lines[+m[1]] ? lines[+m[1]].at + (m[2] ? +m[2] : 0) : 0; }; shots.sort((x, y) => tn(x.t) - tn(y.t)); for (let i = shots.length - 1; i > 0; i--) if (tn(shots[i].t) - tn(shots[i - 1].t) < 0.05) shots.splice(i - 1, 1); }
+  if (spec.recepten) {
+    const tijd = (t) => { if (typeof t === 'number') return t; const m = /^L(\d+)([+-][\d.]+)?$/.exec(t); return m && lines[+m[1]] ? lines[+m[1]].at + (m[2] ? +m[2] : 0) : 0; };
+    pasRecepten(spec.recepten, shots, cues, { lines, tspec, tijd, resolveOn: (on) => resolveOn(on, lines), speakerActor, actors });
+  }
   splitLongShots(shots, lines, endT, (i, near) => {
     const me = speakerActor(lines[i].speaker);
     const pos = (q) => (q && (q.at || q.from)) || null;

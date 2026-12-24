@@ -18,6 +18,9 @@ const NAMES = {
   foodtruck: [['Fjord', 'Frituur']],
   truck: [['Oldambt', 'Bakwagen'], ['Eemshaven', 'Sjouwer']],
   container: [['Stapelkist', 'Zeebonk']], // de verzonnen containerwagen (#1723)
+  oplegger: [['Terpvracht', 'Dijktrekker']], // de verzonnen vervoerder van de trekker-oplegger (#1723)
+  streekbus: [['Ommelandlijn', 'Streekbus']],
+  herenfiets: [['Herenfiets', 'Stangfiets']],
   vuilnis: [['Afvalhap', 'Klikokramer']], // de verzonnen afvaldienst (#1460)
   brandweer: [['Brandweer', 'Tankautospuit']],
   ambulance: [['Ambulance', 'Spoedrit']],
@@ -83,6 +86,9 @@ export function vehicleDisplayName(v) {
     return { make, model };
   }
   if (name === 'hatch' && v.model.rusty) return { make: 'Dollard', model: 'Roestbak' };
+  if (name === 'truck' && v.model.vorm === 'oplegger') return { make: NAMES.oplegger[0][0], model: NAMES.oplegger[0][1] };
+  if (name === 'bus' && v.model.solo) return { make: NAMES.streekbus[0][0], model: NAMES.streekbus[0][1] };
+  if (name === 'bike' && v.model.stijl === 'heren') return { make: NAMES.herenfiets[0][0], model: NAMES.herenfiets[0][1] };
   if (name === 'truck' && v.model.vorm === 'container') return { make: NAMES.container[0][0], model: NAMES.container[0][1] };
   if (name === 'truck' && v.model.vorm === 'vuilnis') return { make: NAMES.vuilnis[0][0], model: NAMES.vuilnis[0][1] };
   if (name === 'truck' && v.model.vorm === 'brandweer') return { make: NAMES.brandweer[0][0], model: NAMES.brandweer[0][1] };

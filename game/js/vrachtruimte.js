@@ -148,7 +148,7 @@ export function vrachtruimteSoort(v) {
   if (v.isAmbulance || n === 'ambulance') return 'ambulance';
   if (n === 'cashvan') return 'cashvan';
   if (n === 'foodtruck') return 'foodtruck';
-  if (n === 'truck') return 'vrachtwagen';
+  if (n === 'truck') return v.model.vorm === 'oplegger' ? null : 'vrachtwagen'; // (de trekker van een oplegger heeft geen eigen laadbak)
   if (n === 'oplegger') return 'oplegger';
   if (n === 'van') return 'bestelbus';
   if (n === 'hatch' || n === 'sedan' || n === 'taxi' || n === 'wagon' || n === 'suv' ||

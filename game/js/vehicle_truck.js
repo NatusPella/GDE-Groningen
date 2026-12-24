@@ -8,6 +8,7 @@
 import { fillet, planExtrude, cyl, bar, mirror, handle, grille, taillight, ridge } from './vehicle_kit.js';
 import { REVERSE_LENS } from './vehicle_van.js';
 import { vormBak, vormCabine } from './vehicle_truck_variants.js'; // de vuilniswagen en de brandweer-tankwagen (#1460)
+import { koppelschotel, opleggerBak, opleggerAssen, OPLEGGER_VOOR } from './vehicle_oplegger.js'; // de trekker-oplegger (#1723)
 
 const RAIL_DARK = 0x2a2b2d;
 
@@ -190,16 +191,17 @@ export function buildBakwagen(v, h) {
   const wrecked = !!v.wrecked;
   const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
   const vorm = v.model.vorm || '';
+  const deurSoort = vorm === 'oplegger' ? 'trekkerkop' : 'truck'; // de korte trekker heeft de deur op een ander deel van zijn lengte
   const geo = h.cached(`truck5|${L}|${W}|${paint}|${vorm}`, () => {
     const B = new GeoBuilder(3);
     const I = new GeoBuilder(1);
     const c = { THREE, composeMatrix, h, K, G, L, W, paint, wrecked, I };
     chassis(B, D, c);
-    if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
+    if (vorm === 'oplegger') koppelschotel(B, D, c); else if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
     cabine(B, D, c);
     if (vorm) vormCabine(B, D, c, vorm);
-    h.addDoorCuts(B, 'truck', L, hw, paint, K.CHROME, true);
-    const k = h.knipDeurgaten(B, 'truck', L, W);
+    h.addDoorCuts(B, deurSoort, L, hw, paint, K.CHROME, true);
+    const k = h.knipDeurgaten(B, deurSoort, L, W);
     const g = B.build();
     g.userData.interieurGeo = I.build();
     g.userData.knip = { ...h.deurSchillen(k, L), rects: k.rects, zs: k.zs };
@@ -223,5 +225,28 @@ export function buildBakwagen(v, h) {
   group.userData.wheels = wheels;
   group.userData.frontWheels = front;
   group.userData.wheelRadius = wr;
+  const trailer = vorm === 'oplegger' ? v.model.trailer || 0 : 0;
+  if (trailer) oplegger(v, h, group, { paint, wrecked, L, W, hw, wr, trailer, wheels, wRear, D });
   return group;
+}
+
+// De oplegger hangt in een eigen groep aan de achterkant van de trekker (userData.busRear, zoals de gelede bus).
+function oplegger(v, h, group, o) {
+  const { THREE, GeoBuilder, composeMatrix, K, G } = h, { paint, wrecked, W, hw, wr, trailer, wheels, wRear, D } = o;
+  const c = { THREE, composeMatrix, h, K, G, W, paint, wrecked };
+  const rear = new THREE.Group();
+  rear.position.x = -D.hl;
+  group.add(rear);
+  const make = (simple) => h.cached(`oplegger|${trailer}|${W}|${wrecked ? paint : 0}|${simple ? 's' : 'f'}`, () => { const B = new GeoBuilder(3); opleggerBak(B, c, trailer, simple); return B.build(); });
+  const mats = h.vehicleMaterials(wrecked);
+  rear.add(new THREE.Mesh(make(false), mats));
+  rear.userData.lodRomp = make(true);
+  rear.userData.lodDoel = 0;
+  const own = [];
+  for (const x of opleggerAssen(trailer)) for (const s of [1, -1]) h.addWheel(rear, wRear, mats[0], x, wr, s * (hw - 0.3), own);
+  rear.userData.wheels = own;
+  wheels.push(...own);
+  group.userData.busRear = rear;
+  h.attachVehicleLods(rear, 'busrear');
+  group.userData.busSections = { frontLen: o.L, frontX: 0, rearLen: trailer + OPLEGGER_VOOR, rearX: (OPLEGGER_VOOR - trailer) / 2 };
 }

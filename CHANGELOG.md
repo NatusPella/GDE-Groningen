@@ -16,6 +16,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Flats uit de wederopbouw (1945-1969) hebben nu witte balkonbalustrades, trappenhuiskolommen, een donkere dakrand en blinde kopgevels (#1504). Samen spelen: alleen beeld, bij iedereen gelijk.
 - De luifel boven een voordeur valt niet meer in hetzelfde vlak als de verdiepingslijst, dat knipperde bij flats (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
 - Minder flikkerende vlakken op gebouwen: kerken met een dwarsbeuk of aanbouw, dakruitertjes, de portiek bij een toren, houten uitkijktorens en overlappende perronluifels (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
+- Hotels hebben nu echte kamers: een gang met kamernummers, een lift en een kamer met bed, bureau en badkamer. Sommige kamers mag je in voor de schoonmaak, andere zijn bezet of open. Grotere winkels hebben woningen erboven (#1556). Samen spelen: de indeling volgt uit het pand en is voor iedereen gelijk; wie binnenloopt doet dat in zijn eigen spel.
+- Op hotel- en flatverdiepingen en in appartementen gaat de camera niet meer door tussenwanden (#1556). Samen spelen: lokaal bij iedereen.
+- Nieuw op de weg: een streekbus van 12 meter, een trekker met oplegger op bedrijventerreinen, een herenfiets en namen op bussen en vrachtwagens (#1723). Samen spelen: het model gaat mee in de snapshot, dus iedereen ziet hetzelfde voertuig.
+- Vier tussenfilmpjes zijn opnieuw in beeld gezet: je ziet vaker twee figuren tegelijk, in twee ervan een totaalbeeld van de plek, en in één scène stapt Tammo dichter naar Tessa toe (#1659). Samen spelen: wie meekijkt ziet dezelfde beelden.
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
 - In tussenfilmpjes doen de gezichten vaker mee: wie spijt betuigt, boos, verbaasd of blij praat, kijkt ook zo (#1659). Samen spelen: lokaal bij iedereen, uit dezelfde tekst dus voor iedereen gelijk.
 - Samen spelen: wie het spel opende kan nu met E als passagier meerijden in het voertuig dat een gast bestuurt (#1565). Samen spelen: elke speler kan bij elke andere meerijden.

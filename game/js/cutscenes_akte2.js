@@ -30,6 +30,11 @@ export const SPECS_AKTE2 = {};
 {
   // behind the wall: the tanker between two guard cars, a queue of the town with empty pans on the street
   SPECS_AKTE2['M07.intro'] = {
+    // #1659, in beeld beoordeeld: Tammo mee in beeld bij de bal onder het doek en de straat met de pannen als totaalshot
+    recepten: [
+      { soort: 'samen', on: 'Die staat onder', met: 'tammo' },
+      { soort: 'totaal', on: 'Banden stuk', from: [-6.4, 3.8, 5.8], to: [-5.2, 3.2, 5.4], look: 'mid:tammo,tessa@1.1' },
+    ],
     // regieronde #1325: de sprekers van voren over de schouder van de ander (geen achterhoofd, geen as-sprong); het wereldlicht
     coverage: 'ots',
     duo: { tammo: { at: [0, 0.8], face: 0, anim: 'idle' }, tessa: { at: [0.2, -0.7], face: 10, anim: 'idle' } },

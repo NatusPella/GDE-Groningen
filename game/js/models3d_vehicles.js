@@ -9,7 +9,7 @@ import { riderLookSeed } from './lookseed.js';
 import { buildPersonMesh, seatPose, seatedY, PERSON_RIG, holdPhoneRiding, reachHandFromParent, steerHands } from './models3d_people.js';
 import { boatKind, boatHasCabin } from './boattypes.js';
 import { CANOPY, RAIL } from './boatdeck.js';
-import { midibusDeurXs } from './businterieur.js';
+import { midibusDeurXs, deurXs } from './businterieur.js';
 import { ZEESCHIP_SHAPE, SLEPER_SHAPE, zeeschipFit, sleperFit } from './zeeschip3d.js';
 import { buildHeliMesh } from './heli3d.js';
 import { buildPlaneMesh } from './plane3d.js';
@@ -42,6 +42,7 @@ import { maakRem, remStand } from './remlicht.js'; // #1315
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
 import { GLAS_VARIANTEN, DAMAGED_GLASS_MAX_OPACITY, glasDekking, glasVariant, verdonkerVoorruit } from './voertuigglas.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
+import { letterSide } from './vehicle_lettering.js';
 import { dsWereld } from './worldpalette.js';
 
 // Low-poly vehicles. Group origin = vehicle centre at ground level (y=0),
@@ -1709,7 +1710,7 @@ function koppelDeurgaten(group, body, geo) {
 
 // Bakwagen (24-11: vehicle_truck.js): cab-over front with a box body. De tankwagen (model.tank) heeft een eigen opbouw en cabine.
 function truckKit() {
-  return { THREE, GeoBuilder, composeMatrix, K: VAN_K, G: VAN_G, WRECKED_COLOR, toHex, cached, extrudeProfile, shadeHex, binnenDoos, archedSill, addDoorCuts, knipDeurgaten, deurSchillen, koppelDeurgaten, vehicleMaterials, addWheel, richWheelGeometry, voegInterieurToe };
+  return { THREE, GeoBuilder, composeMatrix, K: VAN_K, G: VAN_G, WRECKED_COLOR, toHex, cached, extrudeProfile, shadeHex, binnenDoos, archedSill, addDoorCuts, knipDeurgaten, deurSchillen, koppelDeurgaten, vehicleMaterials, addWheel, richWheelGeometry, voegInterieurToe, attachVehicleLods };
 }
 function buildTruckMesh(v) {
   if (v.model.tank) return buildTankerMesh(v);
@@ -4321,12 +4322,15 @@ export function applyFlatTire(mesh, v) {
 function buildMidiBusMesh(v) {
   const group = new THREE.Group();
   const len = v.model.len, wid = v.model.wid, hl = len / 2;
-  const fwX = hl - 2.45, rwX = -hl + 2.0;
-  const dDefs = DEUR_DEFS_REF.midibus.map((d) => ({ id: d.id, x: d.x * len }));
-  const mDoors = midibusDeurXs(len);
-  const geo = cached(`midibus2|${len}|${wid}|${!!v.wrecked}`, () => {
+  const solo = !!v.model.solo; // de 12 m-streekbus (#1723): dezelfde bouw als de midibus, langere wielbasis en de deuren van de stadsbus
+  const fwX = hl - (solo ? 2.7 : 2.45), rwX = -hl + (solo ? 2.9 : 2.0);
+  const dDefs = DEUR_DEFS_REF[solo ? 'bus' : 'midibus'].map((d) => ({ id: d.id, x: d.x * len }));
+  const mDoors = solo ? deurXs(len) : midibusDeurXs(len);
+  const geo = cached(`midibus2|${len}|${wid}|${!!v.wrecked}|${solo}`, () => {
     const B = new GeoBuilder(3), leafOut = {};
-    busSectionQ(B, -hl, hl, wid, { front: true, rear: true, wheelXs: [fwX, rwX], doors: [{ x: mDoors[0], id: 'd1' }, { x: mDoors[1], id: null }], leafOut });
+    busSectionQ(B, -hl, hl, wid, { front: true, rear: true, wheelXs: [fwX, rwX], doors: [{ x: mDoors[0], id: 'd1' }, { x: mDoors[1], id: solo ? 'd2' : null }], leafOut });
+    // de belettering tussen de wielen, naast de achterdeur
+    if (solo) for (const s of [1, -1]) letterSide(B, 'OMMELANDLIJN', { cx: s > 0 ? 1.55 : 0, cy: 1.0, z: s * (wid / 2 + 0.016), s, h: 0.24, color: 0x1f3b63, maxW: s > 0 ? 2.3 : 3.6 });
     const g = B.build();
     g.userData.knip = busDoorKnip(leafOut, wid / 2, dDefs);
     return g;
@@ -4335,7 +4339,7 @@ function buildMidiBusMesh(v) {
   const bodyM = new THREE.Mesh(geo, mats);
   group.add(bodyM);
   group.userData.deurBody = bodyM;
-  group.userData.lodRomp = cached(`midibus2l|${len}|${wid}`, () => {
+  group.userData.lodRomp = cached(`midibus2l|${len}|${wid}|${solo}`, () => {
     const B = new GeoBuilder(3);
     busSectionQ(B, -hl, hl, wid, { front: true, rear: true, wheelXs: [fwX, rwX], doors: [{ x: mDoors[0], id: null }, { x: mDoors[1], id: null }], simple: true });
     return B.build();
@@ -4356,7 +4360,7 @@ function buildVehicleMeshFor(v) {
   if (v._mount === 'horse' && horseMeshBuilder) return buildPoliceHorseMesh(v);
   if (v.isBike) return buildBikeMesh(v);
   if (v.isScooter) return buildScooterMesh(v);
-  if (v.isBus && v.model.name === 'midibus') return buildMidiBusMesh(v);
+  if (v.isBus && (v.model.name === 'midibus' || v.model.solo)) return buildMidiBusMesh(v);
   if (v.isBus) return buildBusMesh(v);
   if (v.isBoat) return buildBoatMesh(v);
   if (v.isHeli) return buildHeliMesh(v);

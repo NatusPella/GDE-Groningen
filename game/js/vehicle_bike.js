@@ -25,6 +25,8 @@ const STIJL = {
   stad: { S: [-0.24, 0.84], H1: [0.4, 0.93], H0: [0.45, 0.72], lean: -0.08, post: 0.065, stem: 0.17, back: 0.3 },
   ebike: { S: [-0.24, 0.84], H1: [0.4, 0.93], H0: [0.45, 0.72], lean: -0.07, post: 0.065, stem: 0.17, back: 0.3 },
   fat: { S: [-0.24, 0.72], H1: [0.4, 0.82], H0: [0.45, 0.66], lean: -0.08, post: 0.17, stem: 0.25, back: 0.3 },
+  // de herenfiets (#1723): een hoger frame met een rechte bovenbuis, altijd zonder lage instap
+  heren: { S: [-0.25, 0.91], H1: [0.4, 1.02], H0: [0.45, 0.77], lean: -0.11, post: 0.07, stem: 0.15, back: 0.33 },
   race: { S: [-0.2, 0.86], H1: [0.38, 0.86], H0: [0.43, 0.7], lean: -0.5, post: 0.09, hipX: -0.23, back: 0.55 },
   mtb: { S: [-0.22, 0.81], H1: [0.4, 0.88], H0: [0.46, 0.7], lean: -0.3, post: 0.12, hipX: -0.27, back: 0.5 },
 };
@@ -134,7 +136,7 @@ export function bikeFrameParts(B, o) {
   T([H0[0] - 0.01, H0[1] - 0.03, 0], [BB[0] + 0.005, BB[1] + 0.005, 0], t * 1.2, t * 1.35);
   cyl(B, BB[0], BB[1], 0, t * 1.9, 0.12, color, 8);
   T([S[0] - 0.01, S[1] - 0.02, 0], BB, t, t * 1.1);
-  if (stepThrough && !fat && !sport) {
+  if (stepThrough && !fat && !sport && stijl !== 'heren') {
     // lage instap: één gebogen buis van de kop naar de zadelbuis, een tweede als steun
     T([H1[0] + 0.0, H1[1] - 0.06, 0], [0.27, 0.65, 0], t * 1.05, t * 1.05);
     T([0.27, 0.65, 0], [0.1, 0.47, 0], t * 1.05, t * 1.05);

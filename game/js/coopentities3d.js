@@ -199,7 +199,7 @@ function animeerVoertuig(m, spec, v, klok, dt, deuren, vast = false) {
     updateBrakeLamps(m, spec, dt);   // #1315: remlichten uit de snapshotsnelheid
     if (spec.isPolice || spec.isAmbulance || v.sirene) updatePoliceLamps(m, klok, v.sirene, spec.id);
     if (spec.isHeli) { ud.rotorHoek = ((ud.rotorHoek || 0) + dt * 30 * v.rotor) % (Math.PI * 2); poseHeliRotors(m, ud.rotorHoek, v.rotor); }
-    if (spec.isBus && ud.busSections) { // de achterkant volgt de voorkant met vertraging: sneller bij meer snelheid
+    if (ud.busSections) { // de achterkant volgt de voorkant met vertraging: sneller bij meer snelheid
       const k = Math.min(1, dt * Math.abs(v.snelheid) / Math.max(2, spec.model.len * 0.6));
       let d = v.angle - (ud.busAchter ?? v.angle); d = Math.atan2(Math.sin(d), Math.cos(d));
       ud.busAchter = (ud.busAchter ?? v.angle) + d * k;
