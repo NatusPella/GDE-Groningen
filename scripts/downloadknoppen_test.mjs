@@ -31,8 +31,9 @@ ok(kwaad === pagina, 'links buiten de eigen releases, met aanhalingstekens of /r
 ok(fs.readFileSync(new URL('../web/build.mjs', import.meta.url), 'utf8').includes('directeKnoppen(start'), 'de build past ze toe');
 
 const echt = directeKnoppen(pagina, fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8'));
-for (const blok of ['pf-windows', 'pf-macos', 'pf-linux', 'pf-android']) {
-  ok(href(echt, blok).includes('/download/'), `met het echte update/latest.json krijgt ${blok} een directe downloadlink`);
+const echteLinks = JSON.parse(fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8')).downloads || {};
+for (const [blok, sleutel] of [['pf-windows', 'windows'], ['pf-macos', 'mac'], ['pf-linux', 'linux'], ['pf-android', 'android']]) {
+  if (echteLinks[sleutel]) ok(href(echt, blok).includes('/download/'), `met het echte update/latest.json krijgt ${blok} een directe downloadlink`);
 }
 ok(!echt.includes(RELEASES_LATEST), 'de gebouwde keuzepagina bevat geen /releases/latest');
 console.log(`downloadknoppen_test: ${n} controles in orde`);

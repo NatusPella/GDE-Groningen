@@ -36,7 +36,7 @@ export async function readBoundedBody(res, maxBytes) {
       if (done) break;
       total += value.length;
       if (total > maxBytes) {
-        try { await reader.cancel(); } catch { /* already done */ }
+        try { await reader.cancel(); } catch (e) { console.debug(e); /* already done */ }
         return null;
       }
       chunks.push(value);

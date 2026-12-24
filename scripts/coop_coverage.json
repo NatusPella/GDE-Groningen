@@ -2958,6 +2958,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "gtfsfetch",
+   "reden": "Leest openbare dienstregeling- en positiegegevens voor de eigen speler (begrensde ophaalhulp voor treinen en bussen); er gaat niets over het net tussen spelers en de host heeft geen rol."
+  },
+  {
    "glob": "controlstiles",
    "reden": "Besturing in bladvorm (menu versie 2, ADR 0096): toont de eigen toetsen en knoppen van deze speler; er gaat niets over het net en de host heeft geen rol."
   },

@@ -389,14 +389,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | containerterminal.js | 174 | De containerterminal van M13 in de Eemshaven (#928, #1328), als echte rekwisieten in de wereld: de missie stuurde je naar container 4471, maar op die plek st... |
 | contexthints.js | 120 | Contextual hints (#201): the first time in a vehicle kind or a minigame, one short text card, each once per device (gde-hints-gezien). |
 | controlhint.js | 86 | #824: één compacte, altijd zichtbare bedieningsregel voor de HUD tijdens een missie, bijbaan of achtervolging. |
-| controls.js | 593 | The control scheme as data: which keyboard keys the player may rebind, the controller buttons per situation, and the labels for both. |
+| controls.js | 594 | The control scheme as data: which keyboard keys the player may rebind, the controller buttons per situation, and the labels for both. |
 | controlsituation.js | 85 | De situatie van de besturing tijdens een treinrit (29-11, melding eigenaar: "de trein-UI blijft switchen qua controls"). |
 | controlstiles.js | 62 | The first page of Systeem > Besturing (ADR 0096): eight tiles with a sign, a word and the key you use now. |
 | convoy.js | 243 | De colonne van akte 5 (M23): de vrienden van Oma rijden achter de speler aan naar de Grote Markt. |
 | convoyrules.js | 192 | De afstandsregels van de colonne (puur, geen imports: scripts/convoy_test.mjs). |
 | coop.js | 109 | Mini-coöp (#95): lokaal, één scherm, één machine. |
 | coopbeloning.js | 93 | Samen spelen (#448): beloningen per gebeurtenis. |
-| coopbestuur.js | 458 | Samen spelen (#434): een gast bestuurt zelf een voertuig. |
+| coopbestuur.js | 469 | Samen spelen (#434): een gast bestuurt zelf een voertuig. |
 | coopbezig.js | 50 | Samen spelen (#429): wie bezig is met een eigen activiteit (hengelen, boeren, pannenkoeken bakken, de beiaard) is zichtbaar voor de anderen. |
 | coopbezig3d.js | 82 | Samen spelen (#429): wie van de andere spelers hengelt, pannenkoeken bakt of de beiaard speelt, staat in beeld met zijn hengel, pan of klepels in de hand. |
 | coopbezit.js | 323 | Samen spelen (#449): je eigen voertuig of pand meenemen naar de wereld van een ander ("bezorgen en delen"). |
@@ -428,7 +428,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coophostwissel.js | 360 | Samen spelen (#439): het spel overdragen aan een andere speler. |
 | coophostwisselnet.js | 707 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
 | coophostwisselwereld.js | 157 | Samen spelen (#439): de haken tussen het overdragen en de wereld van het spel (deps van coophostwisselnet.js). |
-| coophud.js | 226 | Samen spelen (#95): de kleine stukjes beeld rond een sessie. |
+| coophud.js | 234 | Samen spelen (#95): de kleine stukjes beeld rond een sessie. |
 | coophuizen.js | 73 | Samen spelen (#1561): op bezoek bij het veilige huis van een medespeler. |
 | coopidentiteit.js | 34 | Samen spelen: één identiteitstabel voor de online-avatar en de partnerlabels (#636). |
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
@@ -451,7 +451,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopspelersui.js | 472 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |
 | coopstate.js | 144 | Coöp fase 1 (#95): spelerstoestand voor twee spelers. |
 | coopstatus.js | 288 | Samen spelen: wat werkt al samen? Eén register `samenStatus` per onderdeel (missie of verhaalstap, bijbaan, activiteit, minigame, voertuig), met de status 'w... |
-| cooptrein.js | 624 | Samen met de trein (#492): een gast stapt bij de gastheer in en rijdt als conducteur of passagier mee. |
+| cooptrein.js | 636 | Samen met de trein (#492): een gast stapt bij de gastheer in en rijdt als conducteur of passagier mee. |
 | coopverhaal.js | 133 | Samen spelen (#429): wat een verhaalopdracht van de gastheer betekent voor het eigen verhaal van een gast. |
 | coopwachtplek.js | 4 | Het wachtscherm van Samen spelen (coophold.js) wacht op een speler; bestaat zijn plek niet meer in het speleroverzicht van de host (verwijderd of vervallen),... |
 | coopwapen.js | 190 | Samen spelen (#434): een gast met een wapen. |
@@ -911,7 +911,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
 | hud_panel.js | 4142 | - |
-| hudbus.js | 389 | The one planner for everything that asks for the player's eyes (#104). |
+| hudbus.js | 391 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
 | hudcards.js | 549 | HUD cards: the one place short game messages show up, in the style of the "Nu op G-Music" card (left, under the health bars). |
@@ -1011,7 +1011,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | invariantswatch.js | 105 | Invariants of the game state (QA, 13-12): the rules that must hold at every frame, whatever the player did. |
 | itemthumbblank.js | 18 | Is the thumbnail blank (fully transparent)? Only in a browser with canvas; elsewhere the picture stays. |
 | jellebaas.js | 62 | Jelle als eindbaas (#1139, WP16 van de verhaal-epic): per akte een offerte aan het begin, een zichtbare handlanger bij zijn streken en (Bezit, rival.js) het ... |
-| jnvraag.js | 34 | Eén J/N-druk beantwoordt hoogstens één vraag (audit 13-12, bevinding 5). |
+| jnvraag.js | 47 | Eén J/N-druk beantwoordt hoogstens één vraag (audit 13-12, bevinding 5). |
 | jobregels.js | 22 | Regelwidgets voor bijbanen (#989): een klus geeft in `view(c)` een lijst `regels` ({ id, type, opt, inv }) en de HUD tekent ze met de regelwidget (hud_panel.... |
 | junctions.js | 448 | Junction analysis shared by the traffic lights, road markings, traffic signs and the traffic AI, so what the player sees painted on the road is what the AI a... |
 | kaartactie.js | 154 | De actiebalk bij een klik op de kaart (#445). |
@@ -1236,7 +1236,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | luchtverkeer.js | 79 | Luchtverkeer (#492): de toren van het veld als parodie bij de rondvlucht. |
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machineshare.js | 98 | Machines delen en overdragen (Farming: maatschap en samen werken aan één veld). |
-| machinist.js | 312 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
+| machinist.js | 314 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 541 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
 | main.js | 2058 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
@@ -1264,7 +1264,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | marktgebouwen.js | 970 | The buildings round the Grote Markt and the Vismarkt (docs/markt-gebouwen.md). |
 | medalrules.js | 135 | Medailles (#672): één uitleg en één rekenregel voor wat een medaille oplevert, zodat missies, vliegschool, postgame en de losse activiteiten hetzelfde verhaa... |
 | meerijden.js | 189 | Meerijden (#97): een korte reisscène in plaats van een wachtscherm. |
-| meerijhost.js | 82 | Samen spelen (#1565): wie het spel opende rijdt als passagier mee in het voertuig dat een gast bestuurt (world.coopRijders, coopbestuur.js). |
+| meerijhost.js | 125 | Samen spelen (#1565): wie het spel opende rijdt als passagier mee in het voertuig dat een gast bestuurt (world.coopRijders, coopbestuur.js). |
 | meeuwzwerm.js | 56 | De meeuwenzwerm boven het veldwerk (#1633): een paar meeuwen cirkelen om de ploeg of cultivator en duiken naar de verse voor. |
 | meeuwzwerm3d.js | 48 | De meeuwenzwerm in beeld (#1633, vliegpatroon in meeuwzwerm.js): drie InstancedMeshes (romp, linker- en rechtervleugel) voor hoogstens MAX_MEEUWEN vogels, du... |
 | melding.js | 96 | Meldingen: de DOM-kant van het gedeelde aflopende balkje (DESIGN_SYSTEM.md, "Meldingen: duur en aflopend balkje"; puur deel: noticetiming.js; opmaak: ds-meld... |
@@ -1406,7 +1406,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | musicwatch.js | 53 | Watchdog for the radio (audio.js watchdog(), every ~2 s): music that should be playing but is not gets a nudge, then the next record. |
 | namecard.js | 86 | Trailer-style name cards: the first time someone turns up, their name in big Bebas letters with one dry line under it (storyarc.js CHARACTERS), bottom centre... |
 | narration.js | 38 | Schermnarratie (#802): een klein, begrensd spraakkanaal voor statuswijzigingen in de HUD. |
-| narrative.js | 142 | One scheduler for everything that tells the story or asks for the player's eyes, so they come one after the other instead of on top of each other or of a cut... |
+| narrative.js | 147 | One scheduler for everything that tells the story or asks for the player's eyes, so they come one after the other instead of on top of each other or of a cut... |
 | navgraph.js | 71 | The route graph (docs/PROVINCIE-PLAN.md 2.16, 2.23). |
 | navpijl.js | 313 | De doelmarkering aan de rand van de minimap (#1078; docs/MINIMAP-PIJLEN-21-11.md), compact (ronde 4): de minimale set. |
 | navtarget.js | 197 | Eén bron voor "welk doel volg ik" (#1078, 21-11): de lijst van de doelen die de minikaart, de grote kaart, de routelijn (2D en 3D) en de HUD laten zien, met ... |
@@ -1491,7 +1491,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | over.js | 177 | "Wat is er nieuw" and "Over": the changelog loader and the version-seen bookkeeping, shared by the pause menu's Over section and the old start screen (QA/tra... |
 | overlastronde.js | 83 | De Overlastronde (#1671): één activiteit waar de regel de grap is. |
 | overlastrondelive.js | 53 | De Overlastronde in het spel (#1671, regels in overlastronde.js): bellen met de buurtwacht, de route langs vijf wijken, de pijl naar de volgende wijk op je k... |
-| overlayhold.js | 91 | De DOM-kant van overlayrules.js (#239): kijkt welke overlays in beeld zijn en houdt de rest tegen (class ov-hold, onzichtbaar maar niet weg). |
+| overlayhold.js | 93 | De DOM-kant van overlayrules.js (#239): kijkt welke overlays in beeld zijn en houdt de rest tegen (class ov-hold, onzichtbaar maar niet weg). |
 | overlayrules.js | 22 | Welke overlay wacht op welke (#239): pure regels, geen DOM. |
 | ovhint.js | 112 | De lichte OV-/taxihint (#1091, eigenaarsmelding 21-11): bij een ver doel zegt het ANDERE personage (wie je niet speelt) een korte zin dat het ook met de taxi... |
 | ovhintlines.js | 16 | De regels van de lichte OV-/taxihint (ovhint.js, #1091): het andere personage zegt een korte zin als het doel ver weg is. |
@@ -2175,7 +2175,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyfun.js | 547 | Story steps around the free-roam extras (storyarc.js): any activity step's closing `scene` (where the player is, once the shop or minigame is done), the bump... |
 | storygroups.js | 390 | Samen spelen (#1708, #1710): parallelle verhalen. |
 | storygroupslive.js | 45 | Samen spelen (#1708, #1710): de verhaalgroepen (storygroups.js) voor de live game. |
-| storygroupsnet.js | 172 | Samen spelen (#1708): de verhaalgroepen (storygroups.js) op het netwerk. |
+| storygroupsnet.js | 178 | Samen spelen (#1708): de verhaalgroepen (storygroups.js) op het netwerk. |
 | storyjump.js | 49 | De sprong naar een verhaalstap (story.js devJumpTo, #249): wat er eerst moet stoppen en waar de speler komt te staan. |
 | storyketentest.js | 254 | Playthrough test of the whole story chain (22-11, #1121): plays every step from the opening (M00) up to F6, also the travel, home and between steps that the ... |
 | storylegacy.js | 82 | The step order of the release before the chapter line (28-11), for old saves. |
@@ -2344,7 +2344,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | treindienststart.js | 71 | Een treindienst starten op een station (#985, eigenaarsfeedback 20-11): bij de kaartautomaat kiest de speler een dienst (verzonnen vervoerder Noorderspoor, e... |
 | treininterieur.js | 465 | Het binnenste van de trein in beeld (#442): vloer, wanden met kozijnen en raamstijlen, bagagerekken boven de ramen, deuren die op een halte opengaan, rijen s... |
 | treinlayout.js | 191 | De indeling van het binnenste van een trein (#442): per wagen de vloer, de deuren, de rijen stoelen, de haltestangen, de lampen en de machinistencabine, en h... |
-| treinrijders.js | 187 | De treindienst voor elke speler (#1584, besluit eigenaar 13-12: niets is alleen van de host). |
+| treinrijders.js | 188 | De treindienst voor elke speler (#1584, besluit eigenaar 13-12: niets is alleen van de host). |
 | truckcareer.js | 144 | Truck driver (#1570, epic Vrachtwagenchauffeur): the career of the vak Vrachtwagen at Hunze Vrachtvervoer, as a mini-sim of long-haul trucking. |
 | truckpathing.js | 26 | The drive route of a truck run (#1574): from where the truck is to the destination over the roads of the province (roadgraph.js, the graph the GPS and the po... |
 | ttlcache.js | 15 | A one-value cache that expires: compute() runs again when the key changes or `ttl` seconds passed. |
@@ -2543,7 +2543,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vrachtrit.js | 88 | The glue of the truck career (#1570 to #1574): plan one run from the freight exchange (which order, where to), and the per-frame step of the road (tachograph... |
 | vrachtruimte.js | 426 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's (#847): de pure indeling in voertuigcoördinaten (x naar voren, y omhoog, z naar... |
 | vrachtruimte3d.js | 411 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's, zichtbaar door een open of losse (achter)deur of klep (#847). |
-| vrachtschermen.js | 73 | Vracht in beeld (#1687, #1630): het ritkaartje als scherm bij de start van een rit en een rand die donkerder wordt als de chauffeur moe is. |
+| vrachtschermen.js | 112 | Vracht in beeld (#1687, #1630): het ritkaartje als scherm bij de start van een rit en een rand die donkerder wordt als de chauffeur moe is. |
 | vrachtstaat.js | 77 | The state of the truck career of this player (#1570 tot en met #1576): the fleet with its drivers, the tachograph and the tank, the order he picked at the fr... |
 | vrachtui.js | 133 | The three screens of the truck career (#1570 to #1576): Beurs (the freight exchange), Wagenpark (the fleet) and Konvooi, in the Loopbanen panel under the vak... |
 | vrijgezellen.js | 118 | Vrijgezellenfeestjes (#403): een gezellig groepje loopt door de uitgaansgebieden, één in bruidsachtige kleding en de rest gek verkleed in hetzelfde thema (ha... |

@@ -845,7 +845,7 @@ export function updateCinematics(dt, w) {
         banner.out = banner.t;
         els.banner.classList.add('out');
         if (banner.moment && banner.moment.sluit) banner.moment.sluit();
-        try { if (voerUit) voerUit(); } catch (e) { /* een overslag mag de scène nooit breken */ }
+        try { if (voerUit) voerUit(); } catch (e) { console.debug(e); /* een overslag mag de scène nooit breken */ }
       }
     }
     if (banner && banner.hulp && banner.out < 0 && banner.moment && banner.moment.el && w && w.input && w.input.wasPressed('h')) {
@@ -858,7 +858,7 @@ export function updateCinematics(dt, w) {
           if (!banner.gepauzeerd) banner.moment.verleng(FAIL_ACTIONS_BANNER_TIME * 1000);
           banner.moment.bijwerk({ hulpAan: aan });
         }
-      } catch (e) { /* hulp schakelen mag de scène nooit breken */ }
+      } catch (e) { console.debug(e); /* hulp schakelen mag de scène nooit breken */ }
     }
     if (chipTimer > 0 && (chipTimer -= dt) <= 0) els.chip.classList.remove('visible');
   } else if (gastKopie && !hold && menuOpen) {
