@@ -81,6 +81,7 @@
 #saveslots .ssl-chipbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 
 /* the status line and the small row at the bottom */
+#saveslots .ssl-fallback { flex: none; margin: 10px 56px 0; padding: 8px 14px; border-radius: var(--ds-r, 8px); font-size: 16px; line-height: 1.35; color: var(--ds-zeef-tx, var(--ink)); background: var(--ds-c-sel-vlak, color-mix(in srgb, var(--ds-c-creme) 10%, transparent)); border: var(--ds-lijn-dik, 1px) solid var(--ds-c-ink-inkt, var(--line)); }
 #saveslots .ssl-msg { flex: none; min-height: 28px; padding: 0 56px; line-height: 28px; font-size: 18px; color: var(--g); }
 /* #606: waar het spel vanzelf bewaart staat als gewone schermregel, niet alleen in een tooltip */
 #saveslots .ssl-note { flex: none; padding: 2px 56px 0; font-size: 17px; line-height: 1.35; color: var(--mut); }
@@ -106,6 +107,7 @@ html.reduce-motion #saveslots .ssl-card, html.reduce-motion #saveslots .ssl-more
   #saveslots .ssl-panel { left: 2%; right: 2%; top: 3%; bottom: 3%; }
   #saveslots .ssl-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   #saveslots .m-head, #saveslots .ssl-msg, #saveslots .ssl-note, #saveslots .ssl-foot { padding-left: 20px; padding-right: 20px; }
+  #saveslots .ssl-fallback { margin-left: 20px; margin-right: 20px; }
   #saveslots .ssl-scroll { padding: 16px 20px 8px; }
 }
 #saveslots .ssl-intro { margin: 8px 0 0; font-size: 20px; max-width: 760px; }

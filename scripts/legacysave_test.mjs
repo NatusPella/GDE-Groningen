@@ -141,7 +141,7 @@ ok(/esc\(LEGACY_CARD\.tag\)/.test(ui) && /sm\.legacyStory/.test(ui), 'het opgesl
 ok(/summary\.legacyCard && !cardDone\.has\(cur\.n\)\) \{ over = \{ n: cur\.n, kind: 'legacy' \}/.test(ui), 'laden van een oude save vraagt eerst');
 ok(/act === 'legacy-continue'[\s\S]{0,200}markLegacyCardSeen\(cur\.n\)[\s\S]{0,120}doAction\('load'/.test(ui), 'Doorgaan zet de vlag en laadt zoals nu');
 ok(/act === 'legacy-new'[\s\S]{0,500}doAction\('new', vrij, 0\)/.test(ui) && !/legacy-new[\s\S]{0,500}deleteSlot/.test(ui), 'Nieuw spel gaat via de gewone route en wist niets');
-ok(/legacy-new[\s\S]{0,300}Alle plekken zijn in gebruik/.test(ui), 'zonder vrije plek zegt het dat, het neemt de oude plek niet in');
+ok(/legacy-new[\s\S]{0,300}if \(!vrij\)/.test(ui), 'zonder vrije plek zegt het dat, het neemt de oude plek niet in');
 ok(/ssl-modal/.test(ui.slice(ui.indexOf('const legacyAsk'), ui.indexOf('const cardDone'))), 'de kaart is een modaal vak binnen het scherm (eigen toetsafhandeling, listnav-groep menu)');
 ok((ss.match(/const continueGame = \(\) => legacyCardFirst\(continueNow, startNew\);/g) || []).length === 2 && /const continueGame = \(\) => \(afterBench && !afterBench\.legacyCard \? continueNow\(\) : legacyCardFirst\(continueNow, startNew\)\);/.test(ss), 'de Doorgaan-paden van het startscherm gaan langs de kaart, behalve terug uit een benchmark (benchmarkreturn.js)');
 ok(/const testmodus = !!\(AUTO \|\| FLAGS\.autoplay \|\| FLAGS\.menutest\);\s*if \(!sm \|\| !sm\.legacyCard \|\| testmodus\)/.test(ss), 'een testrun slaat de kaart over');

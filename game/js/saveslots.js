@@ -8,7 +8,8 @@
 // - Export and import are a plain file (a JSON envelope round the save): local, no network.
 // - Pure (no DOM, no three.js): the storage is passed in, scripts/saveslots_test.mjs runs it.
 //   savegame.js does the world <-> save part.
-import { KEYS, MAX_SLOTS, slotKey, slotRecoveryKey, slotThumbKey } from './storagekeys.js';
+import { KEYS, LEGACY_SLOT_SCAN_MAX, slotKey, slotRecoveryKey, slotThumbKey } from './storagekeys.js';
+import { getActiveSlotStorage, flushSlotWrites, isIdbSlotMode, getFallbackStatusText } from './slotstore.js';
 import { migrateSave, savedArc, SAVE_VERSION } from './savemigrate.js';
 import { ARC_ID } from './storyarc.js';
 import { cleanProfile, difficultySummary } from './difficulty.js'; // #1169: het niveau van een save als klein label
@@ -38,16 +39,16 @@ const kopie = (res) => {
 };
 const dropSlotCache = (n) => { slotCache.delete(n); };
 
-// 22-11: een plek is een geheel getal van 1 tot MAX_SLOTS; een ongeldig nummer (0, 99, undefined) schreef anders stil een
-// actieve plek die de lezer weer wegfilterde, waardoor het spel "vanzelf" naar plek 1 sprong.
-const validSlot = (n) => Number.isInteger(n) && n >= 1 && n <= MAX_SLOTS;
+// Dynamic slot IDs: any positive integer >= 1 (no 8-slot ceiling); invalid values (0, -1, 1.5, NaN, strings) are rejected.
+const validSlot = (n) => Number.isInteger(n) && n >= 1;
+const SLOT_KEY_RE = /^gde-save-slot-(\d+)(?:-herstel)?-nieuw$/;
 
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
 function ls0(ls) {
   if (ls) return ls;
-  try { return typeof window !== 'undefined' ? window.localStorage : null; } catch (e) { return null; }
+  return getActiveSlotStorage();
 }
 
 export function cleanName(s, fallback = '') {
@@ -81,17 +82,58 @@ export function formatPlaytime(sec) {
 // --- the list ----------------------------------------------------------------------------
 
 export function readIndex(ls) {
-  const idx = { active: 1, names: {} };
+  const idx = { active: 1, names: {}, ids: [] };
   try {
     const d = JSON.parse(ls0(ls).getItem(KEYS.saveSlots) || 'null');
     if (isObj(d)) {
-      if (Number.isInteger(d.active) && d.active >= 1 && d.active <= MAX_SLOTS) idx.active = d.active;
-      if (isObj(d.names)) for (const [k, v] of Object.entries(d.names)) { const n = Number(k); if (Number.isInteger(n) && n >= 1 && n <= MAX_SLOTS && typeof v === 'string') idx.names[n] = cleanName(v); }
+      if (validSlot(d.active)) idx.active = d.active;
+      if (isObj(d.names)) for (const [k, v] of Object.entries(d.names)) { const n = Number(k); if (validSlot(n) && typeof v === 'string') idx.names[n] = cleanName(v); }
+      if (Array.isArray(d.ids)) {
+        const seen = new Set();
+        for (const id of d.ids) { if (validSlot(id) && !seen.has(id)) { seen.add(id); idx.ids.push(id); } }
+        idx.ids.sort((a, b) => a - b);
+      }
       if (d.fresh === true) idx.fresh = true;
       if (d.stay === true) idx.stay = true;
     }
   } catch (e) { /* no list yet: slot 1 is the active one */ }
   return idx;
+}
+
+function recordSlotId(ls, n) {
+  if (!validSlot(n)) return;
+  try {
+    const idx = readIndex(ls);
+    if (!idx.ids.includes(n)) {
+      idx.ids.push(n);
+      idx.ids.sort((a, b) => a - b);
+      writeIndex(ls, idx);
+    }
+  } catch (e) { /* best effort: never fail a save write */ }
+}
+
+// Discovers all positive integer slot IDs present in storage or referenced by the index.
+export function listSlotIds(ls, idx = readIndex(ls)) {
+  const s = ls0(ls);
+  const ids = new Set();
+  for (let n = 1; n <= LEGACY_SLOT_SCAN_MAX; n++) {
+    if (getRaw(s, slotKey(n)) != null || getRaw(s, slotRecoveryKey(n)) != null) ids.add(n);
+  }
+  if (idx) {
+    if (Array.isArray(idx.ids)) for (const n of idx.ids) if (validSlot(n)) ids.add(n);
+    if (isObj(idx.names)) for (const k of Object.keys(idx.names)) { const n = Number(k); if (validSlot(n)) ids.add(n); }
+    if (validSlot(idx.active) && (getRaw(s, slotKey(idx.active)) != null || getRaw(s, slotRecoveryKey(idx.active)) != null)) ids.add(idx.active);
+  }
+  try {
+    const len = s && typeof s.length === 'number' ? s.length : 0;
+    for (let i = 0; i < len; i++) {
+      const k = typeof s.key === 'function' ? s.key(i) : null;
+      if (!k) continue;
+      const m = SLOT_KEY_RE.exec(k);
+      if (m) { const n = Number(m[1]); if (validSlot(n)) ids.add(n); }
+    }
+  } catch (e) { /* non-enumerable storage */ }
+  return [...ids].sort((a, b) => a - b);
 }
 
 function writeIndex(ls, idx) {
@@ -227,11 +269,11 @@ export function markLegacyCardSeen(ls, n) {
   return text === r.raw ? true : writeSlotRaw(ls, n, text);
 }
 
-// All slots that hold something (or have a name), in slot order.
+// All slots that hold something, in slot ID order (unlimited dynamic slots).
 export function listSlots(ls) {
   const idx = readIndex(ls);
   const out = [];
-  for (let n = 1; n <= MAX_SLOTS; n++) {
+  for (const n of listSlotIds(ls, idx)) {
     const has = getRaw(ls, slotKey(n)) != null || getRaw(ls, slotRecoveryKey(n)) != null;
     if (!has) continue;
     const r = readSlot(ls, n);
@@ -241,8 +283,13 @@ export function listSlots(ls) {
   return out;
 }
 
+// Allocates the lowest unused dynamic slot ID >= 1 (no 8-slot ceiling). Returns 0 only if storage is unavailable.
 export function freeSlot(ls) {
-  for (let n = 1; n <= MAX_SLOTS; n++) if (getRaw(ls, slotKey(n)) == null && getRaw(ls, slotRecoveryKey(n)) == null) return n;
+  const s = ls0(ls);
+  if (!s) return 0;
+  for (let n = 1; n <= 100000; n++) {
+    if (getRaw(s, slotKey(n)) == null && getRaw(s, slotRecoveryKey(n)) == null) return n;
+  }
   return 0;
 }
 
@@ -375,13 +422,14 @@ export function writeSlotRaw(ls, n, text, opts = {}) {
   try {
     put();
     lastWritten.set(key, { s, text });
+    if (n > LEGACY_SLOT_SCAN_MAX) recordSlotId(s, n);
     dropSlotCache(n);
     return true;
   } catch (e) {
     // full: the recovery copy takes as much room as the save, so give it up before giving up the save
-    if (!e.torn) { try { s.removeItem(slotRecoveryKey(n)); put(); lastWritten.set(key, { s, text }); return true; } catch (e1) { /* still no room */ } }
+    if (!e.torn) { try { s.removeItem(slotRecoveryKey(n)); put(); lastWritten.set(key, { s, text }); if (n > LEGACY_SLOT_SCAN_MAX) recordSlotId(s, n); return true; } catch (e1) { /* still no room */ } }
     // 22-11: nog geen ruimte? De miniaturen zijn alleen versiering en kosten tot 40 kB per plek: die gaan als laatste uitweg weg, de save zelf gaat voor
-    if (!e.torn) { try { for (let i = 1; i <= MAX_SLOTS; i++) s.removeItem(slotThumbKey(i)); put(); lastWritten.set(key, { s, text }); return true; } catch (e1b) { /* echt vol */ } }
+    if (!e.torn) { try { for (const i of listSlotIds(s)) s.removeItem(slotThumbKey(i)); put(); lastWritten.set(key, { s, text }); if (n > LEGACY_SLOT_SCAN_MAX) recordSlotId(s, n); return true; } catch (e1b) { /* echt vol */ } }
     lastWritten.delete(key);
     if (st) { st.recoveryAt = 0; st.sinceVerify = VERIFY_EVERY; }
     try { if (prev != null) s.setItem(key, prev); } catch (e2) { /* nothing more to do */ }
@@ -399,7 +447,7 @@ export function writeSlot(ls, n, save) {
 export function takenNames(ls) {
   const idx = readIndex(ls);
   const out = [];
-  for (let n = 1; n <= MAX_SLOTS; n++) out.push(idx.names[n] || defaultName(n));
+  for (const n of listSlotIds(ls, idx)) out.push(idx.names[n] || defaultName(n));
   return out;
 }
 
@@ -416,31 +464,35 @@ export function saveFailText(e) {
 // P28: een mislukte save zegt de reden en wat de speler nu kan doen (DESIGN_SYSTEM.md, Tone: een weigering zegt waarom)
 export const opslaanMisluktTekst = (reden, extra = '') => `Opslaan mislukt: ${reden || 'het schrijven naar de opslag lukte niet'}.${extra ? ' ' + extra : ''} Maak ruimte vrij door een oud opgeslagen spel te verwijderen en probeer het opnieuw.`;
 
-// A new empty slot (named), made the active one. Returns its number or 0 when all are in use.
+// A new empty dynamic slot (named), made the active one. Returns its positive ID or 0 on storage failure.
 // fresh: dit is een bewust gestart nieuw spel (#562); de boot opent dan een lege wereld.
 export function createSlot(ls, name, want = 0, fresh = false) {
-  const n = want >= 1 && want <= MAX_SLOTS && getRaw(ls, slotKey(want)) == null && getRaw(ls, slotRecoveryKey(want)) == null ? want : freeSlot(ls);
+  const n = validSlot(want) && getRaw(ls, slotKey(want)) == null && getRaw(ls, slotRecoveryKey(want)) == null ? want : freeSlot(ls);
   if (!n) return 0;
   const idx = readIndex(ls);
   const nm = cleanName(name);
   if (nm && nm !== defaultName(n)) idx.names[n] = nm; else delete idx.names[n];
+  if (!idx.ids.includes(n)) { idx.ids.push(n); idx.ids.sort((a, b) => a - b); }
   idx.active = n;
   if (fresh) idx.fresh = true; else delete idx.fresh;
   delete idx.stay;
   dropScope(ls0(ls), n); // een plek die eerder gewist is, laat geen voortgang achter voor het nieuwe spel
+  if (!ls && typeof localStorage !== 'undefined' && ls0(ls) !== localStorage) dropScope(localStorage, n, ls0(ls));
   return writeIndex(ls, idx) ? n : 0;
 }
 
-// Deletes a slot and its recovery copy. When it was the active one, the first slot left
-// (or 1) becomes the active one.
+// Deletes a slot, its recovery copy, thumbnail, and scoped progress. When it was the active one,
+// the first slot left (or 1) becomes the active one.
 export function deleteSlot(ls, n) {
   if (!validSlot(n)) return false;
   const s = ls0(ls);
   try { s.removeItem(slotKey(n)); s.removeItem(slotRecoveryKey(n)); s.removeItem(slotThumbKey(n)); } catch (e) { return false; }
   dropSlotCache(n);
   dropScope(s, n);
+  if (!ls && typeof localStorage !== 'undefined' && s !== localStorage) dropScope(localStorage, n, s);
   const idx = readIndex(ls);
   delete idx.names[n];
+  idx.ids = idx.ids.filter((id) => id !== n);
   if (idx.active === n) {
     const left = listSlots(ls).filter((x) => x.n !== n);
     idx.active = left.length ? left[0].n : 1;
@@ -566,9 +618,94 @@ export function importErrorText(why) {
     case 'groot': return 'Dit bestand is te groot voor een savegame.';
     case 'nieuwer': return 'Deze savegame komt uit een nieuwere versie van het spel.';
     case 'ander-verhaal': return 'Deze savegame hoort bij het andere verhaal.';
-    case 'vol': return `Alle ${MAX_SLOTS} plekken zijn in gebruik. Verwijder eerst een savegame.`;
+    case 'vol': return 'De opslag is vol. Verwijder eerst een savegame.';
     case 'opslaan': return 'Opslaan mislukt: er is geen ruimte meer.';
     case 'geen-save': return 'Dit bestand is geen GDE-savegame.';
     default: return 'Dit bestand is kapot en kan niet gelezen worden.';
   }
 }
+
+// --- Asynchronous dynamic slot API (commits IndexedDB writes before resolving) ----------------
+
+async function commitIfIdb(ls) {
+  const s = ls0(ls);
+  if (s && s._isIdbAdapter && typeof s.flush === 'function') {
+    await s.flush();
+  } else if (!ls) {
+    await flushSlotWrites();
+  }
+}
+
+export async function listSlotsAsync(ls = null) { return listSlots(ls); }
+export async function readSlotAsync(ls, n) { return readSlot(ls, n); }
+export async function readThumbAsync(ls, n) { return readThumb(ls, n); }
+export async function pickLatestAsync(ls = null) { const r = pickLatest(ls); await commitIfIdb(ls); return r; }
+export async function pickActiveAsync(ls = null) { const r = pickActive(ls); await commitIfIdb(ls); return r; }
+
+export async function writeSlotRawAsync(ls, n, text, opts = {}) {
+  const ok = writeSlotRaw(ls, n, text, opts);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export async function writeSlotAsync(ls, n, save) {
+  const ok = writeSlot(ls, n, save);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export async function createSlotAsync(ls, name, want = 0, fresh = false) {
+  const n = createSlot(ls, name, want, fresh);
+  if (n) { try { await commitIfIdb(ls); } catch (e) { return 0; } }
+  return n;
+}
+
+export async function deleteSlotAsync(ls, n) {
+  const ok = deleteSlot(ls, n);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export async function renameSlotAsync(ls, n, name) {
+  const ok = renameSlot(ls, n, name);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export async function copySlotAsync(ls, n) {
+  const res = copySlot(ls, n);
+  if (res.ok) { try { await commitIfIdb(ls); } catch (e) { return { ok: false, why: 'opslaan' }; } }
+  return res;
+}
+
+export async function importAsNewSlotAsync(ls, text) {
+  const res = importAsNewSlot(ls, text);
+  if (res.ok) { try { await commitIfIdb(ls); } catch (e) { return { ok: false, why: 'opslaan' }; } }
+  return res;
+}
+
+export async function setActiveAsync(ls, n) {
+  const ok = setActive(ls, n);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export async function markStayAsync(ls, n) {
+  const ok = markStay(ls, n);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export async function clearStayAsync(ls = null) {
+  const ok = clearStay(ls);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export async function writeThumbAsync(ls, n, url) {
+  const ok = writeThumb(ls, n, url);
+  if (ok) { try { await commitIfIdb(ls); } catch (e) { return false; } }
+  return ok;
+}
+
+export { flushSlotWrites, isIdbSlotMode, getFallbackStatusText };

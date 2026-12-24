@@ -2,7 +2,7 @@ import { loadErrorLine } from './loaderror.js';
 import { icoon } from './icons.js';
 import { hoofdspeler } from './players.js';
 import { FLAGS, reseedAutoplay } from './devflags.js';
-import { hasSave, loadBootSave, startNewSlot, getSaveSummary, ensureActiveSlot, ensureLatestSlot, isFreshStart, finishFreshStart, currentSlot, markLegacyCardSeen } from './savegame.js';
+import { hasSave, loadBootSave, startNewSlot, startNewSlotAsync, getSaveSummary, ensureActiveSlot, ensureLatestSlot, isFreshStart, finishFreshStart, currentSlot, markLegacyCardSeen } from './savegame.js';
 import { askLegacyCard } from './legacysavecardui.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
 import { listSlots } from './saveslots.js';
@@ -669,7 +669,7 @@ function runBootSaveScreen(world, opts) {
     };
     const startNew = async () => {
       // zonder vrije plek (volle opslag) blijft de keuze staan in plaats van zonder schrijfplek te starten
-      if (!startNewSlot()) { open(); return; }
+      if (!(await startNewSlotAsync())) { open(); return; }
       startTheme();
       reseedAutoplay();
       await chooseDifficulty(); // #1169

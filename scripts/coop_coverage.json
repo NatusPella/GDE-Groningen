@@ -2139,6 +2139,7 @@
     "coopstate",
     "savescope*",
     "savestore*",
+    "slotstore",
     "savebewaard",
     "snelladen*",
     "unlockbase"
@@ -4486,6 +4487,14 @@
   "saveBackup": {
    "scope": "wereld",
    "reden": "Herstelkopie van de savegame."
+  },
+  "saveUnloadBuffer": {
+   "scope": "apparaat",
+   "reden": "Tijdelijke buffer per apparaat bij het sluiten van het venster zodat de laatste autosave bij de volgende start in IndexedDB komt."
+  },
+  "saveIdbMigrated": {
+   "scope": "apparaat",
+   "reden": "Vlag per apparaat dat de eenmalige migratie van lokale opslagplekken naar IndexedDB is geverifieerd."
   },
   "menu": {
    "scope": "apparaat",

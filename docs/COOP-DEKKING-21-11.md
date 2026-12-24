@@ -180,6 +180,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | `saveSlots` | wereld | De lijst met savegames. |
 | `achievements` | speler | Prestaties van deze speler. |
 | `saveBackup` | wereld | Herstelkopie van de savegame. |
+| `saveUnloadBuffer` | apparaat | Tijdelijke buffer per apparaat bij het sluiten van het venster zodat de laatste autosave bij de volgende start in IndexedDB komt. |
+| `saveIdbMigrated` | apparaat | Vlag per apparaat dat de eenmalige migratie van lokale opslagplekken naar IndexedDB is geverifieerd. |
 | `menu` | apparaat | Menu-voorkeuren. |
 | `todoFilter` | apparaat | Filter van Te doen. |
 | `pigeon` | speler | Duifvoortgang van deze speler. |

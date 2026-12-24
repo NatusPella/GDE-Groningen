@@ -8,7 +8,7 @@ const ok = (c, msg, i = '') => { n++; if (!c) { fails++; console.log('FAIL', msg
 writeSlot(ls, 1, { v: SAVE_VERSION, arc: 'nieuw', money: 1 });
 writeSlot(ls, 2, { v: SAVE_VERSION, arc: 'nieuw', money: 2 });
 ok(setActive(ls, 2) && activeSlot(ls) === 2, 'geldige plek');
-for (const bad of [0, 9, -1, 1.5, NaN, undefined, null, '2', 99]) {
+for (const bad of [0, -1, 1.5, NaN, undefined, null, '2', -99]) {
   ok(setActive(ls, bad) === false && activeSlot(ls) === 2, 'setActive weigert ' + String(bad), activeSlot(ls));
   ok(renameSlot(ls, bad, 'x') === false, 'renameSlot weigert ' + String(bad));
   ok(deleteSlot(ls, bad) === false, 'deleteSlot weigert ' + String(bad));

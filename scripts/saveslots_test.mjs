@@ -1,6 +1,6 @@
 // Save slots (#208), the pure side:  node scripts/saveslots_test.mjs
 // Never touches real storage: everything runs on an in-memory storage.
-import { slotKey, slotRecoveryKey, slotThumbKey, KEYS, MAX_SLOTS } from '../game/js/storagekeys.js';
+import { slotKey, slotRecoveryKey, slotThumbKey, KEYS, LEGACY_SLOT_SCAN_MAX } from '../game/js/storagekeys.js';
 import { SAVE_VERSION } from '../game/js/savemigrate.js';
 import { ARC_ID } from '../game/js/storyarc.js';
 import * as S from '../game/js/saveslots.js';
@@ -24,7 +24,7 @@ const save = (money, extra = {}) => ({ v: SAVE_VERSION, arc: ARC_ID, savedAt: 10
 
 // keys
 ok(slotKey(1) === KEYS.save, 'slot 1 is the old save key');
-ok(new Set(Array.from({ length: MAX_SLOTS }, (_, i) => slotKey(i + 1))).size === MAX_SLOTS, 'slot keys differ');
+ok(new Set(Array.from({ length: LEGACY_SLOT_SCAN_MAX + 4 }, (_, i) => slotKey(i + 1))).size === LEGACY_SLOT_SCAN_MAX + 4, 'slot keys differ');
 ok(slotKey(2) !== KEYS.save && slotRecoveryKey(1) !== slotKey(1) && slotRecoveryKey(2) !== slotKey(2), 'recovery keys differ');
 ok(slotKey(2).startsWith('gde-'), 'slot keys are gde-*');
 
@@ -121,7 +121,7 @@ ok(S.exportFileName('Mijn Grunn-save!', new Date('2026-08-01T10:00:00Z')) === 'g
   ok(S.activeSlot(ls) === 1, 'setActive');
   ok(S.deleteSlot(ls, 1) && ls.getItem(slotKey(1)) === null && ls.getItem(slotRecoveryKey(1)) === null, 'delete removes save and recovery copy');
   ok(S.activeSlot(ls) === 2 && S.listSlots(ls).length === 1, 'active moves to a slot that is left');
-  ls.setItem(KEYS.saveSlots, '{"active":99,"names":{"x":"a","2":5}}');
+  ls.setItem(KEYS.saveSlots, '{"active":-1,"names":{"x":"a","2":5}}');
   ok(S.activeSlot(ls) === 1 && S.nameOf(ls, 2) === 'Opgeslagen spel 2', 'garbage list is tolerated');
   ls.setItem(KEYS.saveSlots, 'nonsense');
   ok(S.activeSlot(ls) === 1, 'unparsable list is tolerated');
@@ -170,12 +170,12 @@ ok(S.exportFileName('Mijn Grunn-save!', new Date('2026-08-01T10:00:00Z')) === 'g
   ok(!S.isFresh(ls), 'de vlag is opgeruimd');
 }
 {
-  // volle opslag: er komt geen nieuwe plek bij, maar er gaat ook niets weg
+  // meer dan 8 plekken: er komt een 9e plek bij en geen enkele bestaande save gaat weg
   const ls = new Mem();
-  for (let i = 1; i <= MAX_SLOTS; i++) S.writeSlot(ls, i, save(i));
-  const before = Array.from({ length: MAX_SLOTS }, (_, i) => S.readSlot(ls, i + 1).data.money);
-  ok(S.createSlot(ls, '', 0, true) === 0 && S.freeSlot(ls) === 0, 'volle opslag: geen nieuwe plek');
-  ok(Array.from({ length: MAX_SLOTS }, (_, i) => S.readSlot(ls, i + 1).data.money).join() === before.join(), 'volle opslag: geen enkele save is gewist');
+  for (let i = 1; i <= LEGACY_SLOT_SCAN_MAX; i++) S.writeSlot(ls, i, save(i));
+  const before = Array.from({ length: LEGACY_SLOT_SCAN_MAX }, (_, i) => S.readSlot(ls, i + 1).data.money);
+  ok(S.freeSlot(ls) === 9 && S.createSlot(ls, '', 0, true) === 9, 'dynamische plekken: 9e plek wordt aangemaakt');
+  ok(Array.from({ length: LEGACY_SLOT_SCAN_MAX }, (_, i) => S.readSlot(ls, i + 1).data.money).join() === before.join(), 'dynamische plekken: geen enkele save is gewist');
   const leeg = new Mem();
   S.writeSlot(leeg, 1, save(1));
   S.createSlot(leeg, '', 0, true);
@@ -185,12 +185,14 @@ ok(S.exportFileName('Mijn Grunn-save!', new Date('2026-08-01T10:00:00Z')) === 'g
   ok(S.createSlot(gewoon, '', 0) === 2 && !S.isFresh(gewoon), 'een gewone nieuwe plek is geen nieuw spel');
 }
 
-// all slots full
+// dynamic slots beyond 8
 {
   const ls = new Mem();
-  for (let i = 1; i <= MAX_SLOTS; i++) S.writeSlot(ls, i, save(i));
-  ok(S.freeSlot(ls) === 0 && S.createSlot(ls, 'x') === 0, 'no slot left');
-  ok(S.importAsNewSlot(ls, S.exportSlot(ls, 1).text).why === 'vol', 'import into a full list refused');
+  for (let i = 1; i <= LEGACY_SLOT_SCAN_MAX; i++) S.writeSlot(ls, i, save(i));
+  ok(S.freeSlot(ls) === 9 && S.createSlot(ls, 'Negende') === 9, '9th dynamic slot created');
+  S.writeSlot(ls, 9, save(9));
+  const im = S.importAsNewSlot(ls, S.exportSlot(ls, 1).text);
+  ok(im.ok && im.n === 10 && S.listSlots(ls).length === 10, 'import beyond 8 slots succeeds');
 }
 
 // export / import
@@ -243,8 +245,9 @@ ok(S.exportFileName('Mijn Grunn-save!', new Date('2026-08-01T10:00:00Z')) === 'g
   ok(c3 === 6 && S.createSlot(ls, 'y', 1) === 3, 'createSlot takes the wanted free place, else the first free');
   S.deleteSlot(ls, 2);
   ok(S.readThumb(ls, 2) === '' && S.listSlots(ls).length === 1, 'delete removes the thumbnail');
-  const full = new Mem(); for (let i = 1; i <= MAX_SLOTS; i++) S.writeSlot(full, i, save(i));
-  ok(S.copySlot(full, 1).why === 'vol', 'copy with no free place');
+  const eight = new Mem(); for (let i = 1; i <= LEGACY_SLOT_SCAN_MAX; i++) S.writeSlot(eight, i, save(i));
+  const cp9 = S.copySlot(eight, 1);
+  ok(cp9.ok && cp9.n === 9, 'copy beyond 8 slots allocates dynamic slot 9');
   const now = Date.UTC(2026, 6, 10, 12);
   ok(S.agoText(now - 5000, now) === 'zojuist' && S.agoText(now - 12 * 60000, now) === '12 min geleden' && S.agoText(now - 3 * 3600000, now) === '3 u geleden' && S.agoText(now - 30 * 3600000, now) === 'gisteren' && S.agoText(now - 5 * 86400000, now) === '5 dagen geleden' && S.agoText(now - 40 * 86400000, now) === '' && S.agoText(0, now) === '', 'agoText');
 }

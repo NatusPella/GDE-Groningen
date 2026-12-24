@@ -30,7 +30,7 @@ const haalFunctie = (bron, naam) => {
 };
 
 // --- #584: pagehide en beforeunload bewaren synchroon als het spel gestart is ----------------
-ok(() => assert.match(pm, /if \(!startNewSlot\(\)\)[\s\S]{0,300}preventCloseSave\(\);[\s\S]{0,300}location\.reload\(\);/, 'pauzemenu: Nieuw spel zet bewaren-bij-sluiten uit vóór de herstart, zodat de oude wereld niet over de nieuwe plek gaat'));
+ok(() => assert.match(pm, /startNewSlotAsync\(\)\.then\([\s\S]{0,300}preventCloseSave\(\);[\s\S]{0,300}location\.reload\(\);/, 'pauzemenu: Nieuw spel zet bewaren-bij-sluiten uit vóór de herstart, zodat de oude wereld niet over de nieuwe plek gaat'));
 
 // De handler zelf uit de bron halen en met een nep-venster draaien: pagehide bewaart, maar niet
 // twee keer voor hetzelfde vertrek, niet als bewaren is uitgezet en niet buiten een gestart spel.
@@ -193,7 +193,7 @@ ok(() => {
 }, 'een mislukte save plant een nieuwe poging');
 ok(() => {
   assert.match(sg, /function noteSaveFailed\(hadSave = null\) \{[\s\S]{0,200}retrySlot = saveTarget\(\);/, 'noteSaveFailed onthoudt de plek van de mislukte poging');
-  assert.equal((sg.match(/if \(!retryGiveUp\(localStorage\) && !saveGame\(w(, \{ autoPunt: true \})?\)\) noteSaveFailed\(\);/g) || []).length, 2, 'beide autosave-paden proberen opnieuw na een fout');
+  assert.equal((sg.match(/if \(!retryGiveUp\(getActiveSlotStorage\(\)\) && !saveGame\(w(, \{ autoPunt: true \})?\)\) noteSaveFailed\(\);/g) || []).length, 2, 'beide autosave-paden proberen opnieuw na een fout');
 }, 'de autosave-retry hangt in beide paden');
 ok(() => assert.match(sg, /logError\('warn', 'Opslaan mislukt: '/), 'een mislukte save gaat naar het foutrapport');
 
@@ -266,7 +266,7 @@ ok(() => {
   assert.equal(thumbDue(false, 50000 + 45000), true, 'na 45 s mag de autosave weer');
 }, 'de 45-seconden-throttle is echt');
 ok(() => {
-  assert.match(sg, /export function saveGame\(w = world, \{ toast = true, manual = false, autoPunt = false \} = \{\}\)/, 'saveGame kent een manual-vlag');
+  assert.match(sg, /export function saveGame\(w = world, \{ toast = true, manual = false, autoPunt = false, unload = false \} = \{\}\)/, 'saveGame kent een manual-vlag');
   assert.match(sg, /keepThumb\(saveTarget\(\), manual\)/, 'de thumbnail forceert alleen bij een handmatige save');
   assert.match(src('pausemenu.js'), /saveGame\(world, \{ manual: true \}\)/, 'Spel opslaan is handmatig');
   const ui = src('saveslotsui.js');
@@ -303,10 +303,10 @@ ok(() => {
   assert.match(start, /if \(!slot \|\| \(!fresh && !hasSave\(\) && listSlots\(null\)\.length\)\)/, 'een nieuw spel valt niet terug naar het oude titelscherm');
   assert.match(start, /if \(fresh\) finishFreshStart\(\); else startNewSlot\(\);/, 'na de herlaad begint het spel in de verse plek zonder een tweede lege plek');
   const pm = src('pausemenu.js');
-  assert.match(pm, /if \(!startNewSlot\(\)\) \{ status\('Alle plekken zijn in gebruik\. Verwijder eerst een opgeslagen spel om opnieuw te beginnen\.'\); return; \}/, 'de pauzemenu meldt een volle opslag in plaats van stil te herstarten');
-  assert.ok(pm.indexOf('if (!startNewSlot())') < pm.indexOf('preventCloseSave(); // #584'), 'pas na een gelukte nieuwe plek gaat bewaren-bij-sluiten uit');
+  assert.match(pm, /if \(!ok\) \{ status\('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd\.'\); return; \}/, 'de pauzemenu meldt een mislukte nieuwe plek in plaats van stil te herstarten');
+  assert.ok(pm.indexOf('startNewSlotAsync()') < pm.indexOf('preventCloseSave(); // #584'), 'pas na een gelukte nieuwe plek gaat bewaren-bij-sluiten uit');
   const ui = src('saveslotsui.js');
-  assert.match(ui, /act === 'newfull-ok'\) \{[\s\S]{0,400}deleteSlot\(null, active\.n\)/, 'na de bevestiging wijkt het actieve spel echt voor het nieuwe spel');
+  assert.match(ui, /const newCard = \(n\) =>[\s\S]{0,400}data-do="new"/, 'Nieuw spel maakt een eigen dynamische plek zonder het actieve spel te wissen');
 }, 'nieuw spel: de boot en de menu\'s gebruiken de vlag (#562)');
 
 // --- #569: Alleen spelen schrijft geen volledige save per minuut; een echte sessie doet dat wel ----------

@@ -160,13 +160,14 @@ ok(ST.makeSaveStore(null) === null, 'zonder opslag geen store (de lopende save w
   ok(await B.verwijderSpelSaves(store, sp) > 0 && (await store.lijst(sp)).eigen.length === 0, 'een spel verwijderen neemt zijn saves mee');
 }
 
-// --- alle plekken vol ---
+// --- meer dan 8 plekken: dynamische plek 9 ---
 {
   const ls = new Mem();
   for (let i = 1; i <= 8; i++) { S.createSlot(ls, 'Spel ' + i, i); S.writeSlot(ls, i, save({ spelId: ST.nieuwSpelId() })); }
   const store = ST.makeSaveStore(ST.memoryBackend());
   const rec = await store.eigenOpslaan(stand(ST.nieuwSpelId(), 5));
-  ok((await B.plaatsBewaard(ls, store, rec.id)).why === 'vol', 'alle plekken vol en het spel is weg: netjes nee, niets overschreven');
+  const res = await B.plaatsBewaard(ls, store, rec.id);
+  ok(res.ok && res.n === 9 && S.listSlots(ls).length === 9, 'met 8 plekken in gebruik wordt een 9e dynamische plek gemaakt zonder overschrijven');
 }
 
 // --- een kopie en een import zijn een eigen spel ---

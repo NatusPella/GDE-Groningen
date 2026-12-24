@@ -19,12 +19,11 @@
 import * as S from './saveslots.js';
 import { icoon } from './icons.js';
 import { oskKnop } from './oskview.js';
-import { MAX_SLOTS } from './storagekeys.js';
 import { saveFailReason, saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen, bewaarEigen, laadBewaard, wachtOpAutosaves, forkSpelId, herstelSpelId } from './savegame.js';
 import { getSaveStore } from './savestoreidb.js'; // 11-12: de automatische en eigen saves van een spel
 import { spelIdVanSlot, verwijderSpelSaves, bewaardFoutTekst } from './savebewaard.js';
 import { voorgesteldeNaam, NAAM_MAX as SAVE_NAAM_MAX, SOORT_LABEL } from './savestore.js';
-import { forkScope } from './savescope.js';
+import { forkScopeAsync } from './savescope.js';
 import { LEGACY_CARD } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { keyLabelHtml } from './keycap.js';
 import { exporteerBestand } from './saveexport.js'; // #1610: Android deelt het bestand, de rest downloadt
@@ -171,11 +170,10 @@ export function openSaveSlots(opts = {}) {
       return '<div class="ssl-over ssl-q" role="alertdialog" aria-label="Overschrijven"><p>Je huidige spel komt over dit opgeslagen spel heen. Weet je het zeker?</p>' +
         '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee</button><button type="button" class="m-bg danger" data-grp="menu" data-do="overwrite-ok">Ja, overschrijven</button></div></div>';
     }
-    const full = S.freeSlot(null) === 0;
     return '<div class="ssl-over" role="menu">' + 
       (mode === 'game' ? mi('save-here', 'save', 'Spel opslaan') : '') +
       mi('rename', 'rename', 'Hernoemen') +
-      (bad || full ? `<button type="button" class="ssl-mi" role="menuitem" data-grp="menu" disabled>${svg(IC.copy)}<span>Spel kopiëren</span></button>` : mi('copy', 'copy', 'Spel kopiëren')) +
+      (bad ? `<button type="button" class="ssl-mi" role="menuitem" data-grp="menu" disabled>${svg(IC.copy)}<span>Spel kopiëren</span></button>` : mi('copy', 'copy', 'Spel kopiëren')) +
       (bad ? `<button type="button" class="ssl-mi" role="menuitem" data-grp="menu" disabled>${svg(IC.export)}<span>Spel exporteren</span></button>` : mi('export', 'export', 'Spel exporteren')) +
       mi('delete', 'trash', 'Spel verwijderen', ' danger') + `<button type="button" class="ssl-x" data-grp="menu" data-do="back" aria-label="Sluiten">${svg(IC.x)}</button></div>`;
   };
@@ -225,27 +223,21 @@ export function openSaveSlots(opts = {}) {
     const kapot = bad ? '<span class="ds-z-status ds-z-status--probleem">Kan niet laden</span>' : '';
     const primair = mode === 'start' && !solo && !opts.pick;
     const laadKnop = `<button type="button" class="ds-z-knop${primair && !bad ? '' : ' ds-z-knop--secundair'} sp-kleinknop ssl-main" data-grp="list" data-slot="${s.n}" data-do="load"${bad || !sm || currentBlocked ? ' disabled' : ''} aria-label="${esc(s.name)}: ${label}">${esc(label)}</button>`;
+    const verwijderInline = bad && !isCurrent ? `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-z-knop--gevaar sp-kleinknop ssl-del-inline" data-grp="list" data-slot="${s.n}" data-do="delete" aria-label="${esc(s.name)} verwijderen">Verwijderen</button>` : '';
     const hierOpslaan = mode === 'game' && !opts.pick && !bad && !gastInSessie() ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="save-here" aria-label="Hier opslaan: ${esc(s.name)}">Hier opslaan</button>` : '';
     const savesKnop = !opts.pick && !bad && sm ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="lijst" aria-label="Savegames van ${esc(s.name)}">Savegames</button>` : '';
     return `<div class="ssl-card sp-slot${s.n === sel ? ' sel' : ''}${bad ? ' sp-slot--kapot bad' : ''}${open ? ' open' : ''}" role="listitem" data-slot="${s.n}"${isCurrent ? ' aria-current="true"' : ''}>${pic}` +
       `<div class="sp-slot__naam"><span>${esc(s.name)}</span>${niveau}</div><div class="sp-slot__meta">${esc(meta)}${[vanzelf, hersteld, kapot, oud].filter(Boolean).length ? '<br>' + [vanzelf, hersteld, kapot, oud].filter(Boolean).join(' ') : ''}</div>` +
-      `<div class="sp-slot__acties">${laadKnop}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
+      `<div class="sp-slot__acties">${laadKnop}${verwijderInline}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
       (open ? overHtml(s) : '') + '</div>';
   };
 
   const emptyCard = (n) => `<div class="ssl-card sp-slot sp-slot--leeg empty" role="listitem" data-slot="${n}"><span class="sp-ikoon">${svg(IC.plus, 'ssl-ic')}</span><b class="sp-getal" style="font-size:22px">Lege plek</b>` +
     `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-do="new" data-want="${n}" aria-label="Lege plek ${n}: ${mode === 'start' ? 'nieuw spel' : 'spel opslaan'}">${mode === 'start' ? 'Nieuw spel' : 'Hier opslaan'}</button></div>`;
 
-  // Alleen spelen: Nieuw spel is the first card. With every place in use it asks first (it takes the place of the active game)
-  const newCard = (n, active) => {
-    const ask = over && over.kind === 'newfull';
-    // #780: de vraag belooft niets wat deleteSlot niet doet: sinds #562 gaat ook de herstelkopie weg,
-    // anders blijft de oude save als "herstel" opduiken en kan de boot hem alsnog laden.
-    const q = ask ? `<div class="ssl-over ssl-q" role="alertdialog" aria-label="Nieuw spel"><p>Alle ${MAX_SLOTS} plekken zijn in gebruik. Je nieuwe spel komt op de plek van "${esc(active ? active.name : '')}". Dat spel wordt gewist, inclusief de herstelkopie. Ook zijn savegames gaan weg. Dat kan niet ongedaan worden gemaakt.</p>` +
-      '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee, terug</button><button type="button" class="m-bg danger" data-grp="menu" data-do="newfull-ok">Ja, nieuw spel</button></div></div>' : '';
-    return `<div class="ssl-card sp-slot sp-slot--leeg ssl-new${ask ? ' open' : ''}" role="listitem" data-slot="0"><span class="sp-ikoon">${svg(IC.plus, 'ssl-ic')}</span><b class="sp-getal" style="font-size:22px">Nieuw spel</b>` +
-      `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-slot="0" data-do="${n ? 'new' : 'new-ask'}" data-want="${n}" aria-label="Nieuw spel">Beginnen</button>${q}</div>`;
-  };
+  // Alleen spelen: Nieuw spel is always available as the first card; dynamic slots grow without overwriting existing saves.
+  const newCard = (n) => `<div class="ssl-card sp-slot sp-slot--leeg ssl-new" role="listitem" data-slot="0"><span class="sp-ikoon">${svg(IC.plus, 'ssl-ic')}</span><b class="sp-getal" style="font-size:22px">Nieuw spel</b>` +
+    `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-slot="0" data-do="new" data-want="${n}" aria-label="Nieuw spel">Beginnen</button></div>`;
 
   // the game played last: the active one, else the one saved last; Doorgaan on top
   const lastPlayed = (slots) => {
@@ -269,33 +261,33 @@ export function openSaveSlots(opts = {}) {
     if (lijstVan) { renderLijst(focus); return; }
     const slots = S.listSlots();
     if (!slots.some((s) => s.n === sel)) sel = slots.length ? (slots.find((s) => s.active) || slots[0]).n : 0;
-    const byN = new Map(slots.map((s) => [s.n, s]));
+    const nextFree = S.freeSlot(null);
     const tiles = [];
     // the games there are, then one empty card: the other empty places stay out of sight (calm)
     // #565: een gast ziet geen lege kaart: die kan hij niet vullen.
     let emptyShown = solo || nieuwEerst || gastInSessie();
-    if (solo || nieuwEerst) tiles.push(newCard(S.freeSlot(null), slots.find((s) => s.active)));
-    for (let n = 1; n <= MAX_SLOTS; n++) {
-      if (byN.has(n)) tiles.push(card(byN.get(n)));
-      else if (!emptyShown) { tiles.push(emptyCard(n)); emptyShown = true; }
-    }
+    if (solo || nieuwEerst) tiles.push(newCard(nextFree));
+    for (const s of slots) tiles.push(card(s));
+    if (!emptyShown) tiles.push(emptyCard(nextFree));
     const last = solo ? lastPlayed(slots) : null;
-    const full = slots.length >= MAX_SLOTS;
     // #590: the pre-migration backup (saveslots.js readBackup) is the last resort when a save is
     // broken. It goes into a free place and never over an existing save.
     const backup = slots.some((s) => s.state === 'kapot') ? S.readBackup(null) : null;
+    const fallbackNote = S.getFallbackStatusText();
+    const countLabel = `${slots.length} ${slots.length === 1 ? 'spel' : 'spellen'}`;
     rootEl.querySelector('.gm-stage')?.remove();
     const stage = document.createElement('div');
     stage.className = 'gm-stage';
     // #1229: met een of twee kaarten krimpt het paneel om zijn inhoud in plaats van voor 80% leeg te staan
     stage.innerHTML = `<section class="m-panel ssl-panel${tiles.length <= 2 ? ' ssl-weinig' : ''}">
-      <header class="m-head"><div><span class="m-eb">${esc(opts.eyebrow || (mode === 'start' ? 'Spel' : 'Pauze'))}</span><h1 class="m-h1" id="ssl-title">${esc(opts.titel || 'Opgeslagen spellen')}</h1>${opts.hint ? `<p class="mut ssl-intro">${esc(opts.hint)}</p>` : ''}</div><div class="m-hr"><span class="mut">${slots.length} van ${MAX_SLOTS}</span></div></header>
+      <header class="m-head"><div><span class="m-eb">${esc(opts.eyebrow || (mode === 'start' ? 'Spel' : 'Pauze'))}</span><h1 class="m-h1" id="ssl-title">${esc(opts.titel || 'Opgeslagen spellen')}</h1>${opts.hint ? `<p class="mut ssl-intro">${esc(opts.hint)}</p>` : ''}</div><div class="m-hr"><span class="mut">${countLabel}</span></div></header>
+      ${fallbackNote ? `<p class="ssl-fallback" role="note">${esc(fallbackNote)}</p>` : ''}
       ${last ? `<div class="ssl-hero-wrap">${heroHtml(last)}</div>` : ''}
       <div class="ssl-scroll"><div class="ssl-grid sp-slots" role="list" aria-label="Opgeslagen spellen">${tiles.join('')}</div></div>
       ${mode === 'game' ? '<p class="ssl-note">Het spel bewaart vanzelf.</p>' : ''}
       <p class="ssl-msg" role="status">${esc(message)}</p>
-      <footer class="ssl-foot"><button type="button" class="ssl-fb" data-grp="foot" data-do="import"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.import)}<span>Spel importeren</span></button>
-        ${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
+      <footer class="ssl-foot"><button type="button" class="ssl-fb" data-grp="foot" data-do="import">${svg(IC.import)}<span>Spel importeren</span></button>
+        ${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup">${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
         <span class="ssl-fgrow"></span>${noBack ? '' : `<button type="button" class="ssl-fb" data-grp="foot" data-do="close">${svg(IC.back)}<span>Terug</span></button>`}</footer>
       ${coopQuestion()}${legacyAsk()}
     </section>`;
@@ -305,11 +297,11 @@ export function openSaveSlots(opts = {}) {
     if (over) {
       if (over.kind === 'rename') { el = q('[data-input]'); if (el) { el.focus(); el.select(); return; } }
       el = q('.ssl-over [data-grp="menu"]:not(:disabled)');
-      if (over.kind === 'delete' || over.kind === 'overwrite' || over.kind === 'newfull' || over.kind === 'coop-load') el = q('.ssl-over [data-do="back"]');
+      if (over.kind === 'delete' || over.kind === 'overwrite' || over.kind === 'coop-load') el = q('.ssl-over [data-do="back"]');
     } else if (focus && focus.more) el = q(`[data-more="${focus.more}"]`);
     else if (focus && focus.newcard) el = q('.ssl-new .ssl-main');
     else if (intro && !focus && q('.ssl-hero')) el = q('.ssl-hero');
-    else el = q(`.ssl-main[data-slot="${(focus && focus.slot) || sel}"]:not(:disabled)`) || q(`.ssl-more[data-more="${sel}"]`) || q('[data-grp="list"]:not(:disabled)');
+    else el = q(`.ssl-main[data-slot="${(focus && focus.slot) || sel}"]:not(:disabled)`) || q(`.ssl-del-inline[data-slot="${(focus && focus.slot) || sel}"]:not(:disabled)`) || q(`.ssl-more[data-more="${sel}"]`) || q('[data-grp="list"]:not(:disabled)');
     intro = false;
     if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
   };
@@ -466,7 +458,7 @@ export function openSaveSlots(opts = {}) {
   };
   const slotStand = (sl) => ({ speeltijd: sl.summary ? sl.summary.playSeconds : 0, money: sl.summary ? sl.summary.money : 0, missies: sl.summary ? sl.summary.missionsDone : 0, character: sl.summary ? (sl.summary.character === 'Tessa' ? 'anita' : 'tammo') : '' });
   const thumbBlok = (n) => { const t = S.readThumb(null, n); return `<div class="sp-thumb${t ? '' : ' sp-thumb--leeg'}"${t ? ` style="background-image:url('${t}')"` : ''}></div>`; };
-  const kort = (sl) => sl.summary ? `${S.formatPlaytime(sl.summary.playSeconds)}${sl.summary.plek ? ' · ' + esc(sl.summary.plek) : ''}<br>${esc(euro(sl.summary.money))} · ${esc(S.agoText(sl.summary.savedAt) || dateText(sl.summary.savedAt))}` : '';
+  const kort = (sl) => sl.summary ? `${S.formatPlaytime(sl.summary.playSeconds)}${sl.summary.plek ? ' · ' + esc(sl.summary.plek) : ''}<br>${esc(euro(sl.summary.money))} · ${esc(S.agoText(sl.summary.savedAt) || dateText(sl.summary.savedAt))}` : esc(S.stateText(sl.state));
 
   const doAction = (act, want, n, rec = '') => {
     if (lijstVan || act === 'lijst') {
@@ -477,26 +469,7 @@ export function openSaveSlots(opts = {}) {
     const slot = n || sel;
     const cur = S.listSlots().find((s) => s.n === slot);
     if (act === 'close') { close(); return; }
-    if (act === 'back') { const m = over && over.n; const nf = over && over.kind === 'newfull'; over = null; render(nf ? { newcard: true } : { more: m }); return; }
-    if (act === 'new-ask') { over = { n: 0, kind: 'newfull' }; render(); return; }
-    // #492 slices 1-2: een nieuw spel tijdens een echte sessie vraagt eerst om bevestiging; daarna
-    // stopt de sessie, wordt de voortgang bewaard en pas dan begint het nieuwe spel (dezelfde
-    // volgorde als bij laden en stoppen, cooploadrules.js).
-    if (act === 'newfull-ok' && coopSessieLoopt(world)) {
-      over = { n: 0, kind: 'coop-actie', act: 'new', wat: 'Een nieuw spel beginnen' };
-      render();
-      return;
-    }
-    if (act === 'newfull-ok') {
-      // #562: de speler bevestigde dat het nieuwe spel de plek van het actieve spel overneemt; die save gaat
-      // nu echt weg (met zijn herstelkopie), zodat er een vrije plek is en de boot niet de oude save laadt.
-      const active = S.listSlots().find((s) => s.active);
-      const sid = active ? spelIdVanSlot(null, active.n) : '';
-      if (active && !S.deleteSlot(null, active.n)) { say('Verwijderen mislukt; er is geen plek vrijgemaakt.'); return; }
-      verwijderSpelSaves(getSaveStore(), sid);
-      close(() => { if (opts.onNew) opts.onNew(); });
-      return;
-    }
+    if (act === 'back') { const m = over && over.n; over = null; render({ more: m }); return; }
     if (act === 'new') {
       if (mode === 'start') { close(() => { if (opts.onNew) opts.onNew(); }); return; }
       if (world && world.pigeonMode) { say(bewaardFoutTekst('duif')); return; }
@@ -504,8 +477,8 @@ export function openSaveSlots(opts = {}) {
       // schrijfplek omdat zijn eigen save al bestaat.
       if (gastInSessie()) { say(GAST_LEGE_PLEK_TEKST); return; }
       const was = S.activeSlot();
-      const m = S.freeSlot() ? S.createSlot(null, S.newSlotName(S.takenNames(null)), want) : 0;
-      if (!m) { say('Alle plekken zijn in gebruik.'); return; }
+      const m = S.createSlot(null, S.newSlotName(S.takenNames(null)), want);
+      if (!m) { say(S.opslaanMisluktTekst(saveFailReason())); return; }
       bindSlot();
       const oudSpel = forkSpelId(); // 11-12: het nieuwe spel krijgt eigen automatische en eigen saves
       if (!saveGame(world, { toast: false, manual: true })) {
@@ -518,7 +491,7 @@ export function openSaveSlots(opts = {}) {
         render();
         return;
       }
-      forkScope(localStorage, m); // 22-11: pas na het opslaan: het lopende spel gaat verder als de nieuwe save en erft de voortgang
+      forkScopeAsync(localStorage, m); // 22-11: pas na het opslaan: het lopende spel gaat verder als de nieuwe save en erft de voortgang
       sel = m; message = 'Opgeslagen.'; render({ slot: m });
       return;
     }
@@ -580,7 +553,7 @@ export function openSaveSlots(opts = {}) {
       // Nieuw spel wist niets: zonder vrije plek zegt het dat, het neemt de plek van deze oude save niet in
       const vrij = S.freeSlot(null);
       over = null;
-      if (!vrij) { message = 'Alle plekken zijn in gebruik. Verwijder eerst een ander spel.'; render({ slot: cur.n }); return; }
+      if (!vrij) { message = S.opslaanMisluktTekst(saveFailReason()); render({ slot: cur.n }); return; }
       cardDone.add(cur.n);
       markLegacyCardSeen(cur.n);
       doAction('new', vrij, 0);
@@ -700,9 +673,6 @@ export function openSaveSlots(opts = {}) {
         go: () => {
           over = null;
           if (doel.act === 'new') {
-            // #562: dezelfde route als Nieuw spel bij een volle lijst: de actieve save maakt plaats
-            const active = S.listSlots().find((s) => s.active);
-            if (active && !S.deleteSlot(null, active.n)) { message = 'Verwijderen mislukt; er is geen plek vrijgemaakt.'; render({ newcard: true }); return; }
             close(() => { if (opts.onNew) opts.onNew(); });
             return;
           }
