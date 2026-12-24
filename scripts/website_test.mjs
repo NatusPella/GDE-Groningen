@@ -304,6 +304,9 @@ ok(!/<th\b[^>]*>\s*<\/th>/i.test(systeemeisenHtml), 'systeemeisen.html heeft gee
 ok((systeemeisenHtml.match(/<th scope="col">Onderdeel<\/th>/g) || []).length === 3, 'alle drie systeemeisentabellen labelen de eerste kolom als Onderdeel');
 ok((systeemeisenHtml.match(/<th scope="col">/g) || []).length === 9, 'alle drie systeemeisentabellen hebben scoped kolomkoppen');
 ok((systeemeisenHtml.match(/<th scope="row">/g) || []).length === 15, 'alle drie systeemeisentabellen hebben 15 scoped rijkoppen');
+const scriptJs = fs.readFileSync(path.join(SITE, 'script.js'), 'utf8');
+ok(/document\.activeElement === uit\) viewport\.focus/.test(scriptJs), 'een slidersknop die uitgaat geeft zijn focus aan het venster');
+ok(/<div class="wrap showcase-tabs" role="tablist"/.test(gebouwd) && /data-slider-status/.test(gebouwd), 'de tablist is geen nav en elke slider heeft een statusregio');
 ok(/audience/.test(gebouwd) && /suggestedMinAge/.test(gebouwd), 'de structured data noemt de minimumleeftijd');
 
 // ------------------------------------------------------------------ 7. build, gitignore en workflow

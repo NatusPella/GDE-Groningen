@@ -49,6 +49,9 @@
         if (actief) slide.removeAttribute('aria-hidden');
         else slide.setAttribute('aria-hidden', 'true');
       });
+      // Een knop die uitgaat terwijl hij focus heeft, laat die op de body vallen: geef hem eerst aan het venster (pijltjes blijven werken).
+      const uit = (index === 0 && prevBtn) || (index === slides.length - 1 && nextBtn);
+      if (uit && document.activeElement === uit) viewport.focus({ preventScroll: true });
       if (prevBtn) prevBtn.disabled = index === 0;
       if (nextBtn) nextBtn.disabled = index === slides.length - 1;
       if (meld && statusBox) {

@@ -8,6 +8,10 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Instellingen openen vanuit het hoofdmenu laat nu zien dat het laadt, en een tweede klik of toets doet intussen niets; de voet van het laadscherm schijnt niet meer door de startkaarten heen. Samen spelen: lokaal bij iedereen.
+- Het foutrapport en de lijst met haperingen kopiëren nu op dezelfde betrouwbare manier als de rest van het spel, ook in de desktopversie. Samen spelen: lokaal bij iedereen.
+- Website: de tabellen op de hulppagina's zijn beter voor schermlezers en passen op een smal scherm. Samen spelen: n.v.t. (alleen de website).
+- Website: op een telefoon staan de beschrijvingen nu onder de beelden en blijft de ondertitel in de kop staan; de beeldenreeks meldt aan schermlezers waar je bent. Samen spelen: n.v.t. (alleen de website).
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.
