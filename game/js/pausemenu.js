@@ -6,6 +6,7 @@
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml, plainKeyText } from './keycap.js';
+import { writeClipboardText } from './clipwrite.js';
 import { schuifActie } from './schuiflogica.js'; // P28: Grootte interface past pas bij loslaten toe
 import { DOWNLOAD_TEKST, hasDownloadPage, openDownload } from './downloadlink.js';
 import { updateHtml, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
@@ -2638,9 +2639,9 @@ function runAction(a) {
     if (!hitchlog.on) { errlogStatus('Haperingen vastleggen staat uit. Zet het aan onder Instellingen > Spel.'); return; }
     if (!n) { errlogStatus('Nog geen hapering van een kwart seconde of meer gezien. Mooi zo.'); return; }
     storeHitchSnapshot(localStorage, hitchlog.snapshot());
-    copyText(hitchlog.report()).then((ok) => errlogStatus(`${n} ${n === 1 ? 'hapering' : 'haperingen'} bewaard op dit apparaat${ok ? ' en gekopieerd: plak ze in je melding' : ''}. Er is niets verstuurd.`));
+    writeClipboardText(hitchlog.report()).then((ok) => errlogStatus(`${n} ${n === 1 ? 'hapering' : 'haperingen'} bewaard op dit apparaat${ok ? ' en gekopieerd: plak ze in je melding' : ''}. Er is niets verstuurd.`));
   } else if (a === 'errlog-copy') {
-    copyText(errorReport()).then((ok) => errlogStatus(ok ? 'Gekopieerd. Plak het in je bericht.' : 'Kopiëren lukte niet. Opslaan als bestand kan wel in de desktopversie.'));
+    writeClipboardText(errorReport()).then((ok) => errlogStatus(ok ? 'Gekopieerd. Plak het in je bericht.' : 'Kopiëren lukte niet. Opslaan als bestand kan wel in de desktopversie.'));
   } else if (a === 'errlog-save' && DESKTOP && DESKTOP.saveTextFile) {
     DESKTOP.saveTextFile(`GDE-foutrapport-${new Date().toISOString().slice(0, 10)}.txt`, errorReport())
       .then((saved) => errlogStatus(saved ? 'Opgeslagen.' : ''), () => errlogStatus('Opslaan lukte niet.'));
@@ -2776,22 +2777,6 @@ function garageFind(id) {
 function errlogStatus(text) {
   const el = root && root.querySelector('[data-errlog-status]');
   if (el) el.textContent = text;
-}
-
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* no permission: the old way */ }
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    return ok;
-  } catch (e) {
-    return false;
-  }
 }
 
 // #604: het foutrapport onder Over. Eerst één Nederlandse regel die zegt hoeveel en wat, de ruwe
