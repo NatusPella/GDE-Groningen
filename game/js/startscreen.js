@@ -13,7 +13,6 @@ import { requestOpenSamen } from './samenpanel.js';
 import { ensureSamenProfile, isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
 import { isOnlineStartOpen } from './onlineconsentui.js';
 import { askNewGameDifficulty } from './difficultyui.js';
-import { askNewGameLook } from './karaktermakerui.js'; // karaktermaker (19-12): het uiterlijk van Tammo en Tessa aan het begin van een nieuw spel
 import { difficultyPlan } from './difficultycard.js';
 import { openServerbrowser, isServerbrowserOpen } from './serverbrowserui.js';
 import { echteSignaler, verborgenIds } from './serverbrowserbron.js';
@@ -206,20 +205,14 @@ function legacyCardFirst(doorgaan, nieuw) {
   if (!askLegacyCard({ onDoorgaan: af(doorgaan), onNieuw: af(nieuw) })) doorgaan();
 }
 
-// #1169: een NIEUW spel (een verse plek of de allereerste start) vraagt eerst "Hoe pittig moet het zijn?", na de keuzekaart Alleen of Samen en
-// vóór het spel begint. Een testrun (dezelfde vlaggen als de startkeuze) slaat de kaart over en speelt op Standaard; ?moeilijkheid=vraag toont hem toch.
-// Taak 5b (#1484): hetzelfde plan vraagt de kaart al in het hoofdmenu (main.js geeft het aan openHoofdmenu); een keuze daar gaat hier voor.
+// #1169: een nieuw spel gebruikt direct Standaard (of een vooraf gekozen aanpassing uit het hoofdmenu / ?moeilijkheid=).
+// Alleen ?moeilijkheid=vraag opent de kaart expliciet voor tests en beelden.
 export const newGameDifficultyPlan = () => difficultyPlan({ testmodus: !!(AUTO || FLAGS.autoplay || FLAGS.menutest), vlag: FLAGS.moeilijkheid });
 async function chooseDifficulty() {
   try {
-    await askNewGameDifficulty({ plan: newGameDifficultyPlan(), fresh: true });
+    const p = newGameDifficultyPlan();
+    await askNewGameDifficulty({ plan: { ...p, ask: FLAGS.moeilijkheid === 'vraag' }, fresh: true });
   } catch (e) { console.warn('moeilijkheid kiezen', e); }
-}
-
-// Karaktermaker (19-12): na de moeilijkheid, vóór de opening, kiest de speler het uiterlijk van Tammo en Tessa (overslaan = standaard). Een testrun slaat de kaart over.
-// De keuze wacht in karaktermaker.js tot het nieuwe spel er is (shops.js past hem toe), zodat een reset van de kast hem niet wist.
-async function chooseLook() {
-  await askNewGameLook({ testmodus: !!(AUTO || FLAGS.autoplay || FLAGS.menutest || FLAGS.moeilijkheid) });
 }
 
 // #749: een late, alsnog geslaagde boot ruimt de foutstand van de boot-wachter op (de rode
@@ -610,8 +603,7 @@ function runBootScreen(world, opts, pending = null) {
     const startNew = async () => {
       startTheme();
       reseedAutoplay();
-      await chooseDifficulty(); // #1169: de moeilijkheid van dit nieuwe spel, vóór de eerste save
-      await chooseLook(); // karaktermaker: het uiterlijk, vóór de opening
+      await chooseDifficulty(); // #1169: de moeilijkheid van dit nieuwe spel (standaard of via Aanpassen), vóór de eerste save
       // #562: stond de verse plek al klaar (na "Nieuw spel" en de herlaad), dan begint het spel daar en
       // hoeft er geen tweede lege plek bij te komen.
       if (fresh) finishFreshStart(); else startNewSlot();
@@ -630,14 +622,18 @@ function runBootScreen(world, opts, pending = null) {
     // "Nieuw verhaal" en geen moeilijkheidskaart; de speler zat al in dit spel
     const afterBench = pending && pending.mode === 'benchmark' ? afterBenchmarkPlan({ fromGame: !!pending.fromGame, hasSave: !!save }) : null;
     const continueGame = () => (afterBench && !afterBench.legacyCard ? continueNow() : legacyCardFirst(continueNow, startNew));
-    // #581: testruns start like the player: no menu, straight on to the world. A fresh profile
-    // first gets a short graphics measurement; everything else starts at once. A benchmark that was
-    // asked for (--benchmark, or Instellingen > Beeld via a reload) runs first, on this same world.
-    // --gfx-advice (FLAGS.gfxadvies): de automatische meting ook in een testrun (wegwerpprofiel), om hem in Electron te controleren
-    const firstRun = (!AUTO || FLAGS.gfxadvies) && !FLAGS.autoplay && !document.hidden && firstRunMeasureDue({ hasSave: !!save, isDefault: isDefaultGfx(), advice: readAdvice() });
+    // Fast-start: de eerste start gebruikt direct de standaardstand (GFX_PRESETS.vlot, met de adaptieve kwaliteitsregelaar aan)
+    // in plaats van de blokkerende meting van 3,5 s. De volledige benchmark blijft in Instellingen > Beeld en bij ?gfxadvies.
+    const firstRunDue = !FLAGS.autoplay && !document.hidden && firstRunMeasureDue({ hasSave: !!save, isDefault: isDefaultGfx(), advice: readAdvice() });
+    const firstRunBench = !!FLAGS.gfxadvies && firstRunDue;
+    const applyFastStartGfx = () => {
+      if (!firstRunDue || firstRunBench) return;
+      if (isSteamDeck()) { applyDeviceProfile('steamdeck'); writeAdvice('eerste-start:steamdeck'); }
+      else { applyPreset('vlot'); writeAdvice('eerste-start:vlot'); }
+    };
     const begin = () => {
-      if (firstRun) benchmarkFirstRun(opts, () => startNew());
-      else if (save) continueGame(); else startNew();
+      if (firstRunBench) benchmarkFirstRun(opts, () => startNew());
+      else { applyFastStartGfx(); if (save) continueGame(); else startNew(); }
     };
     if (pending && pending.mode === 'benchmark') benchmarkFromBoot(world, opts).then(begin, (e) => { console.error('benchmark', e); begin(); });
     else begin();
@@ -673,7 +669,6 @@ function runBootSaveScreen(world, opts) {
       startTheme();
       reseedAutoplay();
       await chooseDifficulty(); // #1169
-      await chooseLook(); // karaktermaker
       warmBeforeFinish(opts, finish);
     };
     const continueNow = () => {

@@ -183,21 +183,23 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     try { el.remove(); } catch (e) { /* al weg */ }
     klaar(modus);
   };
-  // taak 5b: de moeilijkheidskaart boven het menu; zolang hij open is doet het menu zelf niets (toetsen en klikken).
-  // Geeft false als de speler met Escape of B terugging: dan blijft het menu staan en begint er niets (fase 3, #1484).
-  let kiestNiveau = false;
-  const kiesNiveau = async () => {
-    kiestNiveau = true;
+  // Optionele aanpassingskaart boven het menu (moeilijkheid, startwoning, uiterlijk). Zolang hij open is doet het menu zelf niets.
+  // Nieuw spel en Samen spelen gebruiken direct de standaardwaarden; Escape of Backspace sluit elke optionele kaart terug naar het vorige scherm.
+  let aanpassenOpen = false;
+  const openAanpassen = async () => {
+    if (aanpassenOpen) return;
+    aanpassenOpen = true;
     try {
-      if (moeilijkheid) {
-        try { const D = await import('./difficultyui.js'); if ((await D.askDifficultyInMenu({ plan: moeilijkheid })) === false) return false; } catch (e) { console.warn('moeilijkheid in het hoofdmenu', e); }
-      }
-      // #1409: na het niveau de startwoning (alleen bij een nieuw spel; Escape gaat terug naar het menu, een fout slaat de kaart over)
-      try { const K = await import('./startwoningui.js'); return (await K.openStartwoningKaart({ overMenu: true })) !== null; } catch (e) { console.warn('startwoning in het hoofdmenu', e); return true; }
-    } finally { kiestNiveau = false; }
+      await openAanpassenKaart({ moeilijkheid });
+    } catch (e) {
+      console.warn('aanpassen in het hoofdmenu', e);
+    } finally {
+      aanpassenOpen = false;
+      zet(nu);
+    }
   };
   const doe = (id) => {
-    if (kiestNiveau) return;
+    if (aanpassenOpen) return;
     if (id === 'doorgaan') { sluit(uitkomstVan(id)); return; }
     const dicht = items.find((x) => x.id === id && x.uit);
     if (dicht) { zegt(dicht.uit); return; } // #1610: grijze rij: alleen de reden
@@ -205,22 +207,20 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     if (id === 'nieuw') {
       const plan = nieuwSpelPlan({ heeftSave: metSave || (aantal > 0 && !SG.isFreshStart()), vrijePlek: !!freeSlot(null) });
       if (plan.actie === 'vol') { zegt(plan.tekst); return; }
-      kiesNiveau().then((verder) => {
-        if (!verder) { zet(nu); return; }
-        if (plan.actie === 'nieuwe-plek' && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; }
-        sluit('alleen');
-      });
+      if (plan.actie === 'nieuwe-plek' && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; }
+      sluit('alleen');
       return;
     }
     if (id === 'laden') {
       openSaveSlots({
         mode: 'start', solo: true, eyebrow: 'Hoofdmenu', titel: 'Opgeslagen spellen',
         onLoad: (n) => { const p = ladenPlan(n); if (p.actie === 'stay') markStay(null, p.n); sluit('alleen'); },
-        onNew: () => kiesNiveau().then((verder) => { if (!verder) { zet(nu); return; } if ((metSave || (aantal > 0 && !SG.isFreshStart())) && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; } sluit('alleen'); }),
+        onNew: () => { if ((metSave || (aantal > 0 && !SG.isFreshStart())) && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; } sluit('alleen'); },
         onClose: () => zet(nu),
       });
       return;
     }
+    if (id === 'aanpassen') { openAanpassen(); return; }
     if (id === 'instellingen') {
       import('./pausemenu.js').then((m) => m.openPauseMenu('settings', { prestart: true, onClose: () => zet(nu) })).catch((e) => { console.warn('instellingen vanuit het hoofdmenu', e); zegt('Instellingen openen lukte niet.'); });
       return;
@@ -232,7 +232,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   };
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (kiestNiveau || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
+    if (aanpassenOpen || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de optionele aanpassingskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
     if (e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();
@@ -326,19 +326,116 @@ export function openToestemming({ zet = undefined } = {}) {
   return promise;
 }
 
-// De kaarten die bij een nieuw spel horen (moeilijkheid, startwoning). Geeft false als de speler met Escape of B terugging.
-// Dezelfde twee kaarten als bij Nieuw spel in het hoofdmenu: ook wie Samen een nieuw spel begint kiest zijn niveau (hertest 19-12).
-async function nieuwSpelKaarten(moeilijkheid) {
-  if (moeilijkheid) {
-    try { const D = await import('./difficultyui.js'); if ((await D.askDifficultyInMenu({ plan: moeilijkheid })) === false) return false; } catch (e) { console.warn('moeilijkheid bij Samen spelen', e); }
+// Optionele aanpassingskaart vanuit het hoofdmenu: moeilijkheid, startwoning in Paddepoel en uiterlijk van Tammo en Tessa.
+// Niet blokkerend voor Nieuw spel of Samen spelen; Escape of Backspace sluit de kaart altijd terug naar het hoofdmenu.
+export function aanpassenHtml({ niveau = 'Standaard', woning = 'De torenflat', uiterlijk = 'Standaard' } = {}) {
+  const opties = [
+    { id: 'moeilijkheid', label: 'Moeilijkheid', uitleg: `Nu: ${niveau}`, icoon: 'spel', toets: '1' },
+    { id: 'startwoning', label: 'Startwoning', uitleg: `Nu: ${woning} (Paddepoel)`, icoon: 'thuis', toets: '2' },
+    { id: 'uiterlijk', label: 'Uiterlijk', uitleg: `Tammo en Tessa · ${uiterlijk}`, icoon: 'schilderij', toets: '3' },
+  ];
+  const knoppen = opties.map((o, i) => `<button type="button" class="sk-keuze dk-keuze ap-keuze" data-aanpas="${o.id}" data-i="${i}" aria-keyshortcuts="${o.toets}">
+      <span class="sk-toets">${keyLabelHtml(o.toets)}</span>
+      <span class="sk-ic">${icoon(o.icoon, { cls: 'sk-icoon' })}</span>
+      <span class="sk-label">${esc(o.label)}</span>
+      <span class="sk-uitleg">${esc(o.uitleg)}</span>
+    </button>`).join('');
+  return `<section class="os-kaart sk-kaart dk-kaart ap-kaart" role="dialog" aria-modal="true" aria-labelledby="ap-titel">
+    <p class="os-eb">Nieuw spel aanpassen</p>
+    <h2 id="ap-titel">Aanpassen voor je begint</h2>
+    <p class="os-uitleg">Alles staat al klaar op standaard. Pas hier aan wat je wilt, of begin direct met Nieuw spel.</p>
+    <div class="sk-knoppen dk-knoppen" role="group" aria-label="Kies wat je wilt aanpassen">${knoppen}</div>
+    <div class="os-knoppen dk-onder"><button type="button" class="os-knop os-alleen" data-aanpas="terug" data-i="3" aria-keyshortcuts="Escape">Terug <span class="sk-toets-in">${keyTextHtml('{ESC}')}</span></button></div>
+  </section>`;
+}
+
+export async function openAanpassenKaart({ moeilijkheid = null } = {}) {
+  if (typeof document === 'undefined' || !document.body) return null;
+  const [D, SW, KM, DIF] = await Promise.all([
+    import('./difficultyui.js'),
+    import('./startwoning.js'),
+    import('./karaktermaker.js'),
+    import('./difficulty.js'),
+  ]);
+  const leesStand = () => {
+    const p = D.peekMenuDifficulty();
+    const niveau = p ? DIF.difficultySummary(p) : DIF.DIFFICULTY[DIF.DIFFICULTY_DEFAULT].label;
+    const woning = SW.startwoningOf(SW.getStartwoning().id).naam;
+    const uiterlijk = KM.heeftWachtend() ? 'Aangepast' : 'Standaard';
+    return { niveau, woning, uiterlijk };
+  };
+  const el = document.createElement('div');
+  el.id = 'online-start';
+  el.className = 'os-overlay dk-over-menu';
+  document.body.appendChild(el);
+  let subOpen = false;
+  let klaar = () => {};
+  const promise = new Promise((r) => { klaar = r; });
+  const items = () => [...el.querySelectorAll('[data-i]')];
+  const zet = (i) => { const b = items()[i]; if (b) b.focus(); };
+  const huidig = () => Math.max(0, items().indexOf(document.activeElement));
+  const teken = (focusIdx = 0) => {
+    el.innerHTML = aanpassenHtml(leesStand());
+    zet(focusIdx);
+  };
+  const sluit = () => {
+    window.removeEventListener('keydown', onKey, true);
+    try { el.remove(); } catch (e) { /* al weg */ }
+    klaar(null);
+  };
+  const kies = async (id, idx) => {
+    if (subOpen) return;
+    if (id === 'terug') { sluit(); return; }
+    subOpen = true;
+    el.style.visibility = 'hidden';
+    try {
+      if (id === 'moeilijkheid') {
+        const plan = { ...(moeilijkheid || {}), ask: true, level: (moeilijkheid && moeilijkheid.level) || DIF.DIFFICULTY_DEFAULT };
+        await D.askDifficultyInMenu({ plan });
+      } else if (id === 'startwoning') {
+        const K = await import('./startwoningui.js');
+        await K.openStartwoningKaart({ overMenu: true });
+      } else if (id === 'uiterlijk') {
+        const M = await import('./karaktermakerui.js');
+        await M.openCharacterMaker({ overMenu: true });
+      }
+    } catch (e) {
+      console.warn('aanpassen subkaart', id, e);
+    } finally {
+      subOpen = false;
+      el.style.visibility = '';
+      teken(idx);
+    }
+  };
+  function onKey(e) {
+    if (subOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Tab') {
+      const v = trapTabInCard(items(), document.activeElement, e.shiftKey);
+      if (v) { e.preventDefault(); e.stopPropagation(); v.focus(); }
+      return;
+    }
+    const lijst = items();
+    const n = lijst.length;
+    const i = huidig();
+    if (['ArrowLeft', 'ArrowUp', 'a', 'A', 'w', 'W'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); zet((i + n - 1) % n); return; }
+    if (['ArrowRight', 'ArrowDown', 'd', 'D', 's', 'S'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); zet((i + 1) % n); return; }
+    if (/^[1-3]$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) kies(lijst[Number(e.key) - 1].dataset.aanpas, Number(e.key) - 1); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!e.repeat && lijst[i]) kies(lijst[i].dataset.aanpas, i); return; }
+    if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) sluit(); }
   }
-  try { const K = await import('./startwoningui.js'); return (await K.openStartwoningKaart({ overMenu: true })) !== null; } catch (e) { console.warn('startwoning bij Samen spelen', e); return true; }
+  window.addEventListener('keydown', onKey, true);
+  el.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-aanpas]') : null;
+    if (t) kies(t.dataset.aanpas, Number(t.dataset.i) || 0);
+  });
+  teken(0);
+  return promise;
 }
 
 // Samen spelen, stap 2 (docs/COOP-LOBBY-FLOW.md): Kies savegame, pas NA het kiezen van Hosten of Aansluiten in de Serverbrowser.
 // Wie host kiest de wereld waarin de anderen meespelen; wie aansluit kiest zijn eigen spel (of begint een nieuw spel) voor zijn eigen geld en voortgang
-// (#429). Nooit een overschrijving: Nieuw spel neemt een vrije plek. Resolvet true (de plek staat vast) of false (Terug: de Serverbrowser blijft).
-export async function kiesSamenSpel(rol, keuze = null, { moeilijkheid = null } = {}) {
+// (#429). Nooit een overschrijving: Nieuw spel neemt een vrije plek en gebruikt direct de standaardwaarden (geen extra setupkaarten voor de wachtkamer).
+export async function kiesSamenSpel(rol, keuze = null) {
   if (typeof document === 'undefined' || !document.body) return true;
   const [SG, S, UI] = await Promise.all([import('./savegame.js'), import('./saveslots.js'), import('./saveslotsui.js')]);
   const { listSlots, freeSlot, markStay } = S;
@@ -351,7 +448,6 @@ export async function kiesSamenSpel(rol, keuze = null, { moeilijkheid = null } =
     const heeft = aantal > 0 && !SG.isFreshStart();
     const g = samenGekozen(k, { heeftSave: heeft, vrijePlek: !!freeSlot(null) });
     if (g.actie === 'vol') { menuMelding(g.tekst); return false; }
-    if (g.soort === 'nieuw' && !(await nieuwSpelKaarten(moeilijkheid))) return false;
     if (g.actie === 'nieuwe-plek' && !SG.startNewSlot()) { menuMelding('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return false; }
     if (g.soort === 'plek') { S.clearFresh(null); markStay(null, g.n); } // een bestaand spel blijft de plek
     return g.soort !== 'geen';

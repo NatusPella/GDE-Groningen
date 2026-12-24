@@ -453,6 +453,22 @@ await t('Samen: de oude aanroepen met alleen een rolwoord blijven werken', async
 await t('rolVanKeuze: host kiest de wereld, de rest zijn eigen spel', () => {
   assert.equal(K.rolVanKeuze({ soort: 'host' }), 'host'); assert.equal(K.rolVanKeuze({ soort: 'lijst' }), 'lijst'); assert.equal(K.rolVanKeuze({ soort: 'code' }), 'gast');
 });
+await t('Aanpassen-kaart: optioneel, Nederlands, met moeilijkheid, startwoning, uiterlijk en Terug', () => {
+  const html = UI.aanpassenHtml({ niveau: 'Standaard', woning: 'De torenflat', uiterlijk: 'Standaard' });
+  assert.match(html, /role="dialog"[^>]*aria-modal="true"/);
+  assert.match(html, /data-aanpas="moeilijkheid"/);
+  assert.match(html, /data-aanpas="startwoning"/);
+  assert.match(html, /data-aanpas="uiterlijk"/);
+  assert.match(html, /data-aanpas="terug"/);
+  assert.match(html, /De torenflat \(Paddepoel\)/);
+  assert.ok(!/de Grunn/i.test(html), 'altijd Grunn, nooit de Grunn');
+});
+await t('fast-start: Nieuw spel en Samen spelen slaan blokkerende setupkaarten over', () => {
+  const ui = lees('game/js/launchchoiceui.js');
+  assert.ok(!/function nieuwSpelKaarten/.test(ui), 'geen nieuwSpelKaarten meer bij Samen spelen');
+  const samen = ui.slice(ui.indexOf('export async function kiesSamenSpel'));
+  assert.ok(!/askDifficultyInMenu|openStartwoningKaart/.test(samen), 'kiesSamenSpel opent geen blokkerende setupkaarten');
+});
 
 console.log(`launchchoice_test: ${n}/${n} ok`);
 process.exit(0);

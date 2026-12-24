@@ -8,14 +8,14 @@ const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
 
 // terugkerende speler: Doorgaan is de held
 let it = menuItems({ heeftSave: true, desktop: true, aantal: 5 });
-eq(it.map((x) => x.id), ['doorgaan', 'nieuw', 'laden', 'samen', 'instellingen', 'afsluiten', 'melden'], 'rijen met een save in de app');
+eq(it.map((x) => x.id), ['doorgaan', 'nieuw', 'laden', 'samen', 'aanpassen', 'instellingen', 'afsluiten', 'melden'], 'rijen met een save in de app');
 ok(it[0].held && !it[1].held, 'alleen de eerste rij is de held');
 ok(it.find((x) => x.id === 'laden').meta === '5 spellen', 'het aantal spellen staat bij Opgeslagen spellen');
 eq(menuItems({ heeftSave: true, aantal: 1 }).find((x) => x.id === 'laden').meta, '1 spel', 'enkelvoud');
 // nieuwe speler: geen Doorgaan en geen Laden (geen uitgeschakelde rijen), Nieuw spel is de held
 it = menuItems({ heeftSave: false, desktop: false });
-eq(it.map((x) => x.id), ['nieuw', 'samen', 'instellingen', 'melden'], 'rijen zonder save en zonder app');
-eq(menuItems({ heeftSave: false, aantal: 2 }).map((x) => x.id), ['nieuw', 'laden', 'samen', 'instellingen', 'melden'], 'een lege actieve plek met oudere spellen houdt Opgeslagen spellen');
+eq(it.map((x) => x.id), ['nieuw', 'samen', 'aanpassen', 'instellingen', 'melden'], 'rijen zonder save en zonder app');
+eq(menuItems({ heeftSave: false, aantal: 2 }).map((x) => x.id), ['nieuw', 'laden', 'samen', 'aanpassen', 'instellingen', 'melden'], 'een lege actieve plek met oudere spellen houdt Opgeslagen spellen');
 ok(it[0].held && it[0].label === 'Nieuw spel', 'Nieuw spel is de held zonder save');
 ok(!it.some((x) => x.id === 'afsluiten'), 'Afsluiten alleen in de app');
 
@@ -41,7 +41,7 @@ eq(menuToets('x', 0, []), null, 'geen rijen, geen actie');
 
 // uitkomst naar de startvraag: alleen Samen gebruikt het netwerk
 eq([uitkomstVan('doorgaan'), uitkomstVan('nieuw'), uitkomstVan('laden'), uitkomstVan('samen')], ['alleen', 'alleen', 'alleen', 'samen'], 'Alleen of Samen');
-eq([uitkomstVan('instellingen'), uitkomstVan('afsluiten'), uitkomstVan('onzin')], [null, null, null], 'Instellingen en Afsluiten beslissen de start niet');
+eq([uitkomstVan('instellingen'), uitkomstVan('aanpassen'), uitkomstVan('afsluiten'), uitkomstVan('onzin')], [null, null, null, null], 'Instellingen, Aanpassen en Afsluiten beslissen de start niet');
 
 // saves gaan nooit stuk
 eq(nieuwSpelPlan({ heeftSave: false }), { actie: 'direct' }, 'zonder save begint de boot zelf een nieuw spel');
