@@ -1539,10 +1539,10 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .td-acthero .m-chips:not([role="group"]) { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding-bottom: 4px; }
 #pause-menu .td-acthero .m-chips:not([role="group"]) > * { flex: none; scroll-snap-align: start; }
 
-/* Responsive 1:1 layout for browser zoom up to 200% (e.g. 960x540 on 1080p, 1280x720 on 1440p) */
-@media (max-width: 1200px) {
-  #pause-menu .pm-rail { left: 1rem; top: 1rem; bottom: 4.5rem; width: clamp(200px, 26vw, 264px); }
-  #pause-menu .pm-sheet { left: calc(clamp(200px, 26vw, 264px) + 2rem); right: 1rem; top: 1rem; bottom: 4.5rem; }
+/* Responsive 1:1 layout for 720p/laptop viewports and browser zoom up to 200% (e.g. 960x540 on 1080p, 1280x720 on 1440p) */
+@media (max-width: 1400px) {
+  #pause-menu .pm-rail { left: 1rem; top: 1rem; bottom: 4.5rem; width: clamp(200px, 22vw, 256px); }
+  #pause-menu .pm-sheet { left: calc(clamp(200px, 22vw, 256px) + 2rem); right: 1rem; top: 1rem; bottom: 4.5rem; }
   #pause-menu .pm-sheet-head { padding: 1rem 1.25rem 0; gap: 0.5rem 1rem; }
   #pause-menu .m-tabs { margin: 0.5rem 1.25rem 0; }
   #pause-menu .m-main, #pause-menu .pm-settab:not([hidden]) { padding: 0.75rem 1.25rem 1rem; }
@@ -1551,6 +1551,8 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
   #pause-menu .sp-kop { padding: 1rem 1.25rem 0; }
   #pause-menu [data-panel="spel"] .m-tabs { padding-left: 1.25rem; padding-right: 1.25rem; }
   #pause-menu .sp-ov, #pause-menu .sp-opslaan { padding: 0.75rem 1.25rem 0; }
+  #pause-menu .vh-left { flex: 1 1 40%; padding-right: 1.25rem; }
+  #pause-menu .vh-viewer { flex: 1 1 60%; padding-left: 1.25rem; }
 }
 @media (max-width: 1024px) {
   #pause-menu .pm-sheet-body { overflow-y: auto; overscroll-behavior: contain; }

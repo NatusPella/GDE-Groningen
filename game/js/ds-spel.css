@@ -129,7 +129,7 @@
 .sp-vasthoud { position: relative; overflow: hidden; }
 .sp-vasthoud::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--vul, 0%); background: var(--ds-c-rood-vlak); z-index: 0; }
 .sp-vasthoud > * { position: relative; z-index: 1; }
-.sp-menu { position: absolute; left: 76px; top: 60px; bottom: 60px; width: 600px; background: var(--ds-c-ink-papier); border-radius: var(--ds-r); padding: 26px 30px 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.sp-menu { position: absolute; left: 76px; top: 60px; bottom: 60px; width: min(600px, 38vw); background: var(--ds-c-ink-papier); border-radius: var(--ds-r); padding: 26px 30px 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
 .sp-logo { display: flex; align-items: center; gap: 14px; }
 .sp-logo__mark { font-family: var(--ds-font-logo); font-weight: 900; font-size: 56px; line-height: 1; color: var(--ds-c-ink-inkt); text-shadow: var(--ds-misdruk); }
 .sp-logo__sign { background: var(--ds-c-ink-bord); color: var(--ds-c-wit); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 12px; border: 2px solid var(--ds-c-ink-inkt); border-radius: 4px; box-shadow: var(--ds-schaduw-hard-klein); }
