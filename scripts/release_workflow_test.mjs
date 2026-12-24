@@ -57,7 +57,7 @@ const runLines = [];
   }
 }
 ok(!runLines.some((l) => /\$\{\{\s*(github\.event\.|github\.head_ref|inputs\.)/.test(l)), 'geen github.event, head_ref of inputs in een run-script');
-ok([...wf.matchAll(/uses: ([\w./-]+)@(\S+)/g)].every((m) => /^v\d+$/.test(m[2])), 'externe acties staan op een hoofdversie');
+ok([...wf.matchAll(/uses: ([\w./-]+)@(\S+)/g)].every((m) => /^(?:v\d+|[0-9a-f]{40})$/.test(m[2])), 'externe acties staan op een hoofdversie of commit-SHA');
 ok(!/actions\/cache@/.test(wf), 'release.yml schrijft zelf geen cache (geen cache-poisoning)');
 
 // ---- notities
@@ -122,7 +122,7 @@ for (const f of ['windows', 'mac', 'linux', 'android']) {
   ok(/workflow_call:/.test(t) && /alleen_artifact:/.test(t) && /wereld_artifact:/.test(t), `${f}-release.yml is aanroepbaar met alleen_artifact en wereld_artifact`);
   ok(/if: github\.actor == github\.repository_owner/.test(t) && /environment: \$\{\{ inputs\.alleen_artifact && 'build' \|\| 'release' \}\}/.test(t), `${f}-release.yml: owner-guard en environment release bij een losse start`);
   ok(/persist-credentials: false/.test(t), `${f}-release.yml: geen opgeslagen git-referenties`);
-  ok(/name: build-/.test(t) && /upload-artifact@v4/.test(t), `${f}-release.yml zet het resultaat als artifact`);
+  ok(/name: build-/.test(t) && /actions\/upload-artifact@(?:v\d+|[0-9a-f]{40})\b/.test(t), `${f}-release.yml zet het resultaat als artifact`);
   ok(/if: \$\{\{ !inputs\.alleen_artifact \}\}/.test(t), `${f}-release.yml uploadt alleen naar de release als het geen artifactmodus is`);
 }
 ok(/workflow_call:/.test(read('.github/workflows/test.yml')) && /rules_base/.test(read('.github/workflows/test.yml')), 'test.yml is aanroepbaar met rules_base');
