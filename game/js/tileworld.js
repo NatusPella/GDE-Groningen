@@ -900,6 +900,12 @@ export class TileWorld extends GameMap {
 
 // --------------------------------------------------------------- loading
 
+// Readiness promise for the facade and top5000 datasets started by loadTileWorld;
+// awaited by boot() right before init3D(map) so 3D building profiles see the full data
+// without blocking index.json or tile downloads (including in stad.json fallback mode).
+let lastFacadesReady = null;
+export const facadeDataReady = () => lastFacadesReady || Promise.resolve();
+
 // The tile world at `base` (index.json, packs, global blob), the pinned city
 // resident. null when there is no index there (a build without tiles).
 // terrainCache: the build may have baked the terrain arrays next to the tiles
@@ -914,8 +920,14 @@ function worldDataBase(base) {
 
 export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, ...opts } = {}) {
   const dataBase = worldDataBase(base);
-  await loadBridgeFixes(dataBase); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
-  await Promise.all([loadFacadeColours(dataBase), loadFacadeDistricts(dataBase), import('./top5000.js').then((m) => m.loadTop5000(dataBase), () => 0), loadGevelkleuren(dataBase).then(setStreetViewIndex)]); // game/data/gevelkleuren_*.json: the facade colour of recognisable buildings (facadecolour.js); game/data/top5000.json.gz: the top 5000 recognisable buildings (top5000.js); game/data gevelkleuren from street view (streetviewfacade.js); without the files the estimate stays
+  const bridgeFixesReady = loadBridgeFixes(dataBase).catch(() => false); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
+  const facadesReady = Promise.all([
+    loadFacadeColours(dataBase).catch(() => 0),
+    loadFacadeDistricts(dataBase).catch(() => 0),
+    import('./top5000.js').then((m) => m.loadTop5000(dataBase), () => 0).catch(() => 0),
+    loadGevelkleuren(dataBase).then(setStreetViewIndex).catch(() => null),
+  ]).catch(() => null); // game/data/gevelkleuren_*.json (facadecolour.js), game/data/top5000.json.gz (top5000.js), streetviewfacade.js; without the files the estimate stays
+  lastFacadesReady = facadesReady;
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
   // scripts/world/build_corridor.mjs); a missing one is skipped. All the index files are
@@ -953,7 +965,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   // tijdens de eerste opbouw moet de hele stad binnenblijven (fromTiles eist de hele set);
   // daarna laat unpinCity haar los zodat de store kan streamen.
   for (const k of keys) store.pin(k);
-  const [globalBlob, tiles] = await Promise.all([globalRead, Promise.all(keys.map((k) => store.request(k, { priority: 0 }).then((t) => { if (onProgress) onProgress(++done / keys.length); return t; })))]);
+  const [globalBlob, tiles] = await Promise.all([globalRead, Promise.all(keys.map((k) => store.request(k, { priority: 0 }).then((t) => { if (onProgress) onProgress(++done / keys.length); return t; }))), bridgeFixesReady]);
   const split = tiles.map(splitOverlay);
   const world = TileWorld.fromTiles(globalBlob, split.map((x) => x.city), { sparse: sparseIdx }).attachStore(store);
   world.tileIndex = index;
@@ -984,7 +996,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   // the baked ground belongs to exactly this world; when it does not fit the
   // game builds it itself (never half or wrong ground under the city)
   if (bakedRead) world.terrainCache = await readBakedTerrain(bakedRead, world);
-  return { world, store, index, global: globalBlob, source };
+  return { world, store, index, global: globalBlob, source, facadesReady };
 }
 
 // Decode the baked terrain block and check that it belongs to this world: the

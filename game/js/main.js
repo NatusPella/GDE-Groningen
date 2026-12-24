@@ -48,7 +48,7 @@ import { stuntSnapshot } from './stuntavond.js';
 import { syncPings, hasPingMeshes } from './cooppings3d.js';
 import { updateHostScene, hasHostScene } from './coopscene.js';
 import { loadMap } from './mapdata.js';
-import { loadTileWorld } from './tileworld.js';
+import { loadTileWorld, facadeDataReady } from './tileworld.js';
 import { tileFocus } from './tilefocus.js';
 import { createRitWarm } from './ritwarm.js';
 import { flightTileOpts } from './flightview.js';
@@ -184,7 +184,7 @@ import { updateSluizen, getSluizen } from './sluizen.js';
 import { updateBridgeHits, resetBridgeDamage, startBridgeCrashDemo, stepBridgeCrashDemo } from './bridgehitworld.js';
 import { geoWorkerActive } from './geojobs.js';
 import { preloadRoadWorker } from './roadsurface.js';
-import { modularPeopleLoaded, init3D, update3D, resize3D, getScene, getRenderer, toggleLightRig, disposeObject, setHoldMaterials, releaseHeldMaterials, setCinematicBatches, warmWaterIndex, setMenuCover, MENU_FRAME_S, refreshRenderScale, terrainReady, canvasFrameCount, prewarmStreamAt, prewarmPending, readyCounts, precompilePrograms, precompileKit, streamPending, scenePace, queueWarmupObject, prewarmBusy, takeWarmupSamples, releaseWarmupSamples, getCamera, getFollowPose, setRouteLinks } from './scene3d.js';
+import { modularPeopleLoaded, preloadModularPeople, init3D, update3D, resize3D, getScene, getRenderer, toggleLightRig, disposeObject, setHoldMaterials, releaseHeldMaterials, setCinematicBatches, warmWaterIndex, setMenuCover, MENU_FRAME_S, refreshRenderScale, terrainReady, canvasFrameCount, prewarmStreamAt, prewarmPending, readyCounts, precompilePrograms, precompileKit, streamPending, scenePace, queueWarmupObject, prewarmBusy, takeWarmupSamples, releaseWarmupSamples, getCamera, getFollowPose, setRouteLinks } from './scene3d.js';
 import { programsPending, programsTotal } from './programwarm.js';
 import { planPrecompile, runPlanner, stepIdleCompile } from './launchcompile.js';
 import { programWatch } from './programwatch.js';
@@ -1032,6 +1032,12 @@ async function boot() {
   // (index-corridor.json) name the places and stream their tiles in
   // (provinceworld.js). The province's tiles win.
   const extra = [{ name: 'index-provincie.json' }, { name: 'index-corridor.json' }];
+  // Start independent static datasets and modular people rigs in parallel with tile loading.
+  const facilities = loadFacilities('stad.json').catch(() => null);
+  const parkeren = laadParkeerdata().catch(() => null); // klein (ca. 0,4 MB), leest alleen de eigen spelmap; zonder dit bestand blijft het spel bij de verzonnen plekken
+  const shopPlaces = loadShopPlaces('stad.json').catch(() => null);
+  loadVoetbalParken().catch(() => 0); // de voetbalparken voor de carrière (#1117, klein, een terugval zonder)
+  preloadModularPeople();
   // #749: een bron die nooit antwoordt mag de boot niet oneindig laten wachten; de
   // tegel-time-outs staan tijdens de boot uit (#582), dus deze stap krijgt zijn eigen grens.
   // the baked ground comes with the tiles (world/terrain.bin); without that file
@@ -1060,10 +1066,6 @@ async function boot() {
   // de bron voor de live bussen is bij het opstarten al aan vehicle.js gegeven (buslive.js, #395)
   // the city's train routes on over the layer's track, the countryside's rails, turbines and pylons (corridorrail.js)
   const landData = corLayer && corLayer.global ? loadLandData('world/', corLayer.global.landFile) : null;
-  const facilities = loadFacilities('stad.json');
-  const parkeren = laadParkeerdata(); // klein (ca. 0,4 MB), leest alleen de eigen spelmap; zonder dit bestand blijft het spel bij de verzonnen plekken
-  const shopPlaces = loadShopPlaces('stad.json');
-  loadVoetbalParken(); // de voetbalparken voor de carrière (#1117, klein, een terugval zonder)
   zetVoetbalBezig(voetbalCardsBusy);
   zetVoetbalTribuneHaken({ lookup: claimOfKey, send: sendClaim });
   setStadionVerliesHaak(voetbalStadionVerloren);   // het stadionpand claimen in een sessie met meer spelers (#1113, bezitcoop.js)
@@ -1086,6 +1088,7 @@ async function boot() {
   planMenuStart(map); // the menu's first viewpoint and its tiles load next to the rest of the boot (#380)
   setBootStep('wereld', 0.3);
   await yieldToPaint();
+  await (tiles ? tiles.facadesReady : facadeDataReady());
   markLoad('prepared');
   init3D(map);
   await Promise.race([modularPeopleLoaded(), new Promise((r) => setTimeout(r, 8000))]);   // de nieuwe mensen zijn er voordat de wereld mensen bouwt
