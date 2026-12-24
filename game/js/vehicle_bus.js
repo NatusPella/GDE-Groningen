@@ -132,7 +132,7 @@ function leafBlad(L, x0, x1, hw, simple = false) {
   L.box(xm, DOOR_Y1 - 0.02, z + 0.004, w, 0.04, 0.045, TRIM);
   L.box(xm, 1.1, z + 0.004, w, 0.035, 0.045, TRIM);
   L.box(xm, DOOR_Y0 + 0.02, z + 0.004, w, 0.04, 0.045, TRIM);
-  L.box(xm, (DOOR_Y0 + DOOR_Y1) / 2, z - 0.035, w - 0.02, DOOR_Y1 - DOOR_Y0 - 0.04, 0.008, 0x3a3f46);
+  L.box(xm, (DOOR_Y0 + 1.1) / 2, z - 0.035, w - 0.02, 1.1 - DOOR_Y0 - 0.04, 0.008, 0x3a3f46); // #1739: de binnenplaat alleen achter het onderpaneel, niet achter de ruit
 }
 
 export function busWheelGeometry(r, w) {
