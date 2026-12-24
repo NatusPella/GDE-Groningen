@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Tijdens de eierrit zie je de kratten met eieren achter op de trekker (#955). Samen spelen: lokaal bij wie de missie rijdt.
+- Flats uit de wederopbouw (1945-1969) hebben nu witte balkonbalustrades, trappenhuiskolommen, een donkere dakrand en blinde kopgevels (#1504). Samen spelen: alleen beeld, bij iedereen gelijk.
 - De luifel boven een voordeur valt niet meer in hetzelfde vlak als de verdiepingslijst, dat knipperde bij flats (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
 - Minder flikkerende vlakken op gebouwen: kerken met een dwarsbeuk of aanbouw, dakruitertjes, de portiek bij een toren, houten uitkijktorens en overlappende perronluifels (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
