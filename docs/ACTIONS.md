@@ -93,7 +93,7 @@ Bij een push naar `main` (en met de hand) draaien de wereldchecks die niet in `t
 ## Tests (`test.yml`)
 
 - Draait `node scripts/run_tests.mjs --shard=<i>/4` in een matrix van vier delen. Deel 1 doet de statische poorten (syntaxcheck van alle JS, `voice_coverage`, `spec_check`, `rules_audit`, ...), de geheimenscan en de Python-tests; de ruim 2100 `*_test.mjs` zijn om de beurt verdeeld, de trage eerst. Zonder `--shard` doet `run_tests` alles, zoals lokaal en in `release.sh`.
-- Beleid: alleen op `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits` (zie "Limieten en beleid"). Linux altijd (vier delen); Windows (zelfde vier delen) alleen op `main`, bij fork-PR's en met `workflow_dispatch`, samen dus hooguit 8 gelijktijdige jobs.
+- Beleid: alleen op `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits` (zie "Limieten en beleid"). Linux altijd (vier delen); Windows (zelfde vier delen) op `main`, `ci/integratie`, `ci/release-proef`, tags, fork-PR's en met `workflow_dispatch`, samen dus hooguit 8 gelijktijdige jobs.
 - Stage zonder wereld (`npm run stage -- --no-world`): de wereldtests slaan zichzelf over (`SKIP needs-world`); die draaien in `world-build.yml`.
 - Rapport: elk deel schrijft een JSON (`--json`) en een Markdown-samenvatting in de job-summary (`scripts/ci/test_summary.mjs`: totalen, mislukte tests met uittreksel, flaky, traagste). De job `Rapport` voegt alle delen samen (summary en artifact `testrapport`, 7 dagen) en is rood als een deel rood is.
 - Handmatig: `gh workflow run test.yml --ref <branch> -R NatusPella/GDE-Groningen`.

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TEST_LIMIET_SEC, limietMs, limietBenut, nadertLimiet, standaardJobs } from './lib/testloop.mjs';
-import { classify, EXCLUDED, SLOW, MISSING_DATA, gateStatus } from './run_tests.mjs';
+import { classify, EXCLUDED, SLOW, slowFactor, MISSING_DATA, gateStatus } from './run_tests.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 let fails = 0;
@@ -59,6 +59,7 @@ for (const naam of ['import_check', 'undef_check', 'voice_coverage', 'text_audit
 ok(TEST_LIMIET_SEC === 120 && limietMs('x_test.mjs') === 120e3, 'de basislimiet is 120 s en gedeeld');
 ok(limietMs('x_test.mjs', { factor: 4 }) === 480e3 && limietMs('x_test.mjs', { druk: 1.5 }) === 180e3, 'factor en drukfactor schalen de basis');
 ok(limietMs('a_test.mjs', { tabel: { 'a_test.mjs': { sec: 600 } }, factor: 4 }) === 600e3, 'een eigen limiet per test wint van de factor');
+ok(SLOW.has('modelgaten_test.mjs') && slowFactor('modelgaten_test.mjs') === 4 && limietMs('modelgaten_test.mjs', { factor: slowFactor('modelgaten_test.mjs') }) === 480e3, 'modelgaten_test staat in SLOW met factor 4 (480 s)');
 ok(limietBenut(90, 120e3) === 0.75 && limietBenut(1, 0) === 0, 'limietBenut: verbruikt deel van de limiet');
 const dicht = nadertLimiet([{ name: 'a', status: 'PASS', limietS: 120, benut: 0.75 }, { name: 'b', status: 'PASS', limietS: 120, benut: 0.1 }, { name: 'c', status: 'SKIP', limietS: 120, benut: 0.9 }]);
 ok(dicht.length === 1 && dicht[0].name === 'a', 'nadertLimiet meldt alleen gedraaide tests boven de drempel');
