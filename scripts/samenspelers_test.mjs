@@ -11,7 +11,7 @@ const RIJEN = [rij(0, { jij: true, naam: 'Sem' }), rij(1, { naam: 'Iris' }), rij
 t('de tabel heeft één rij per speler, markeert jou en de gekozen rij en toont de verbinding als woord', () => {
   const h = tabelHtml(RIJEN, { sel: 2 });
   assert.equal((h.match(/<tr data-kies/g) || []).length, 5);
-  assert.match(h, /aria-selected="true"/); assert.match(h, /JIJ/); assert.match(h, /Opende het spel/);
+  assert.match(h, /aria-current="true"/); assert.match(h, /JIJ/); assert.match(h, /Opende het spel/);
   for (const w of ['Goed', 'Matig', 'Weg']) assert.match(h, new RegExp(w));
   assert.match(h, /Passief/); assert.match(h, /Actief/);
 });

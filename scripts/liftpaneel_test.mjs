@@ -24,4 +24,39 @@ assert.equal(liftKeuze(), null, 'weglopen sluit');
 liftGebruik(flat, 0, 5, 10, 10); liftTik(w, {}, bij);
 assert.equal(liftKeuze(), null, 'een ander pand sluit');
 sluitLiftPaneel();
+
+// DOM semantics: named region linked to heading, floor buttons expose aria-pressed (not aria-selected)
+{
+  const mkEl = (tag) => {
+    const attrs = new Map();
+    const node = {
+      tagName: tag.toUpperCase(), id: '', className: '', textContent: '', innerHTML: '', hidden: false, disabled: false,
+      children: [],
+      setAttribute(k, v) { attrs.set(k, String(v)); },
+      getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      appendChild(c) { this.children.push(c); return c; },
+      addEventListener() {},
+    };
+    return node;
+  };
+  const body = mkEl('body'), head = mkEl('head');
+  globalThis.document = { body, head, createElement: mkEl };
+  try {
+    liftGebruik(flat, 0, 3, 10, 10);
+    const panel = body.children.find((c) => c.id === 'liftpaneel');
+    assert.ok(panel, 'liftpaneel rendered');
+    assert.equal(panel.getAttribute('role'), 'region');
+    assert.equal(panel.getAttribute('aria-labelledby'), 'liftpaneel-kop');
+    const kop = panel.children.find((c) => c.id === 'liftpaneel-kop');
+    assert.equal(kop && kop.textContent, 'Lift');
+    const btns = panel.children.filter((c) => c.tagName === 'BUTTON');
+    assert.equal(btns.length, 3);
+    assert.ok(btns.every((b) => b.getAttribute('aria-selected') === null), 'no aria-selected on floor buttons');
+    assert.equal(btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length, 1);
+    sluitLiftPaneel();
+  } finally {
+    delete globalThis.document;
+  }
+}
+
 console.log('liftpaneel_test: ok');

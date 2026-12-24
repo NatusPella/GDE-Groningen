@@ -28,7 +28,7 @@ export function tabelHtml(rijen, { sel = null, wachtkamer = false } = {}) {
     const rest = wachtkamer
       ? `<td class="l">${signaalHtml(n)}</td><td class="l">${weg ? '<span class="ss-klaar ss-klaar--weg">Weg</span>' : '<span class="ss-klaar">Klaar</span>'}</td>`
       : `<td class="l">${esc(r.doet)}${r.groep ? `<small class="ss-groep">${esc(r.groep)}</small>` : ''}</td><td class="l">${afstand(r) || (weg ? '<small>laatst gezien</small>' : '')}</td><td class="l">${signaalHtml(n)}</td><td class="l">${standHtml(r)}</td>`;
-    return `<tr data-kies="${r.slot}" data-slot="${r.slot}" tabindex="0"${r.slot === sel ? ' aria-selected="true"' : ''}${weg ? ' class="is-weg"' : ''}>${speler}${rest}</tr>`;
+    return `<tr data-kies="${r.slot}" data-slot="${r.slot}" tabindex="0"${r.slot === sel ? ' aria-current="true"' : ''}${weg ? ' class="is-weg"' : ''}>${speler}${rest}</tr>`;
   };
   return `<div class="ss-tabel"><table class="ds-z-tabel"><thead><tr>${kop}</tr></thead><tbody>${rijen.map(rij).join('')}</tbody></table></div>`;
 }

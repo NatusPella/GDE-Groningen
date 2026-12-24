@@ -99,7 +99,7 @@ t('wie welke groepen kent (#492): de host alle groepen, een gast alleen zijn eig
 t('#903: de spelerslijst is een tabel met een vorm per speler en een detailpaneel met de acties (ontwerp 24-11)', () => {
   const rijen = spelersRijen({ mijnSlot: 0, roster });
   const tabel = tabelHtml(rijen, { sel: 1 });
-  assert.ok(tabel.includes('<table') && tabel.includes('aria-selected="true"') && tabel.includes('data-kies="3"'), 'de lijst is een tabel, de gekozen speler is aangeduid');
+  assert.ok(tabel.includes('<table') && tabel.includes('aria-current="true"') && tabel.includes('data-kies="3"'), 'de lijst is een tabel, de gekozen speler is aangeduid');
   assert.equal((tabel.match(/class="ss-vorm[ "]/g) || []).length, 4, 'elke speler heeft een vorm en kleur');
   assert.equal((tabel.match(/Opende het spel/g) || []).length, 1, 'wie het spel opende staat erbij, maar maar één keer');
   const detail = detailHtml(rijen.find((x) => x.slot === 2), { rol: 'gast', openerNaam: 'Tammo' });
