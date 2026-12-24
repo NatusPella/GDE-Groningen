@@ -12,6 +12,10 @@
 // bord het rooster zonder vertraging. Puur: geen THREE, geen DOM; fetch komt van buiten (in tests een nep-fetch).
 // Het ritme, de stand en de uitzetter staan in trainlive.js. Tests: scripts/livetrains_test.mjs.
 
+import { bridgeAsFetch, readBoundedBody } from './gtfsfetch.js';
+
+export { bridgeAsFetch };
+
 export const LIVE_TRAINS = {
   url: 'https://gtfs.ovapi.nl/nl/trainUpdates.pb',
   interval: 60000,        // ms tussen twee opvragen (minimaal; bij fouten langer)
@@ -170,37 +174,6 @@ export function buildDelayMap(meldingen, nuUnix, maxMeldingen = LIVE_TRAINS.maxM
   return map;
 }
 
-// Een Response-achtige voor de Electron-brug (de main-process-opvraag, vanwege CORS): { ok, status, bytes }.
-export function bridgeAsFetch(brug) {
-  return async () => {
-    const r = await brug();
-    if (!r || !r.bytes) throw new Error('brug');
-    const buf = r.bytes instanceof ArrayBuffer ? r.bytes : r.bytes.buffer.slice(r.bytes.byteOffset, r.bytes.byteOffset + r.bytes.byteLength);
-    return { ok: !!r.ok, status: r.status || 0, headers: { get: () => null }, arrayBuffer: async () => buf };
-  };
-}
-
-async function leesBody(res, maxBytes) {
-  const len = Number(res.headers && res.headers.get && res.headers.get('content-length'));
-  if (len > maxBytes) return null;
-  if (res.body && typeof res.body.getReader === 'function') {
-    const rd = res.body.getReader();
-    const delen = []; let n = 0;
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      n += value.length;
-      if (n > maxBytes) { try { await rd.cancel(); } catch { /* al klaar */ } return null; }
-      delen.push(value);
-    }
-    const uit = new Uint8Array(n); let p = 0;
-    for (const d of delen) { uit.set(d, p); p += d.length; }
-    return uit;
-  }
-  const ab = new Uint8Array(await res.arrayBuffer());
-  return ab.length > maxBytes ? null : ab;
-}
-
 // Eén opvraag. Geeft { ok: true, meldingen } of { ok: false, reden } (netwerk, time-out, status, te-groot, ongeldig, leeg). Gooit nooit.
 // codes: Set stationscodes uit het rooster; alleen die meldingen blijven over.
 export async function fetchLiveTrains({ fetchFn, codes = null, url = LIVE_TRAINS.url, timeout = LIVE_TRAINS.timeout, maxBytes = LIVE_TRAINS.maxBytes, maxMeldingen = LIVE_TRAINS.maxMeldingen, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
@@ -212,7 +185,7 @@ export async function fetchLiveTrains({ fetchFn, codes = null, url = LIVE_TRAINS
     const job = (async () => {
       const res = await fetchFn(url, { ...REQUEST_OPTIONS, ...(ac ? { signal: ac.signal } : {}) });
       if (!res || !res.ok) return { ok: false, reden: 'status', status: res ? res.status || 0 : 0 };
-      const bytes = await leesBody(res, maxBytes);
+      const bytes = await readBoundedBody(res, maxBytes);
       if (!bytes) return { ok: false, reden: 'te-groot' };
       let alle;
       try { alle = parseTrainReports(bytes, codes); } catch { return { ok: false, reden: 'ongeldig' }; }
