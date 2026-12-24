@@ -23,6 +23,11 @@ on:
         required: false
         default: 'build-mac'
         type: string
+      bewaar_dagen:
+        description: 'Bewaartermijn van het bouwartifact in dagen'
+        required: false
+        default: 14
+        type: number
 
 permissions:
   contents: read
@@ -113,4 +118,6 @@ jobs:
             desktop/dist/GDE-Groningen-*-server-macos.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: ${{ inputs.bewaar_dagen }}
+          # een herhaling van alle taken mag het artifact van de vorige poging vervangen
+          overwrite: true

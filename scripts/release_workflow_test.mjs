@@ -144,6 +144,11 @@ const wp = read('.github/workflows/world-publish.yml');
 ok(/^permissions:\n  contents: read\n$/m.test(topPerms(wp)) && /uses: \.\/\.github\/workflows\/world-build\.yml/.test(jobBlockOf(wp, 'bouwen')) && /environment: release/.test(jobBlockOf(wp, 'publiceren')) && /contents: write/.test(jobBlockOf(wp, 'publiceren')), 'world-publish.yml scheidt bouwen (read) en publiceren (release, write)');
 const pd = read('.github/workflows/pages-deploy.yml');
 ok(/workflow_call:/.test(pd) && /^permissions:\n  contents: read\n$/m.test(topPerms(pd)) && /pages: write\n      id-token: write/.test(jobBlockOf(pd, 'deploy')), 'pages-deploy.yml is aanroepbaar met alleen-lezen topniveau en schrijfrechten op deploy');
+// terugval voor de ruwe data (#1817): alleen een bestand van de eigenaar, gecontroleerd, en niet in de vaste cache
+ok(/\.uploader\.login == env\.GITHUB_REPOSITORY_OWNER/.test(wb) && /sha256sum -c -/.test(wb), 'world-build.yml: terugval alleen op een asset van de eigenaar met controlesom');
+ok(!/uses: actions\/cache@/.test(jobBlockOf(wb, 'ruwe-data')) && /env\.RUWE_TERUGVAL == ''/.test(jobBlockOf(wb, 'ruwe-data')), 'world-build.yml: terugvaldata wordt niet in de cache bewaard');
+// een publicatietaak zonder checkout heeft GH_REPO nodig, anders faalt gh release upload
+for (const f of ['windows', 'mac', 'linux', 'android']) ok(/GH_REPO: \$\{\{ github\.repository \}\}/.test(jobBlockOf(read(`.github/workflows/${f}-release.yml`), 'publiceren')), `${f}-release.yml: gh weet de repo zonder checkout`);
 const za = read('.github/workflows/zware-audits.yml');
 ok(/branches: \[main,/.test(za), 'zware audits draaien bij een push naar main');
 ok(/continue-on-error: true/.test(jobBlockOf(za, 'audits')) && /continue-on-error: true/.test(jobBlockOf(za, 'verhaaltest')), 'zware audits en verhaaltest zijn niet-blokkerend');

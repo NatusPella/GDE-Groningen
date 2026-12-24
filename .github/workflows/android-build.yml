@@ -23,6 +23,11 @@ on:
         required: false
         default: 'build-android'
         type: string
+      bewaar_dagen:
+        description: 'Bewaartermijn van het bouwartifact in dagen'
+        required: false
+        default: 14
+        type: number
       gebruik_release_env:
         description: 'Gebruik het environment release (daar staat de Android release-sleutel)'
         required: false
@@ -186,4 +191,6 @@ jobs:
             uit/*.apk
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: ${{ inputs.bewaar_dagen }}
+          # een herhaling van alle taken mag het artifact van de vorige poging vervangen
+          overwrite: true

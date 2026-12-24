@@ -107,7 +107,7 @@ jobs:
 
       - name: Cache van de ruwe data
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             data/cache/province
@@ -143,21 +143,27 @@ jobs:
           else
             rm -f data/cache/*.osm.pbf
             echo "::warning::Geofabrik-download mislukt na herpogingen; zoek nieuwste release met gde-province-cache.tgz"
+            # alleen een bestand dat de eigenaar zelf aan de release hing (collaborators en workflows tellen niet),
+            # met de sha256 die GitHub bij het uploaden vastlegde
             FALLBACK_TAG=""
+            DIGEST=""
             TAGS="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 30 --json tagName -q '.[].tagName' || true)"
             for tag in $TAGS; do
-              if [ -n "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[] | select(.name == "gde-province-cache.tgz") | .name' 2>/dev/null || true)" ]; then
+              DIGEST="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[] | select(.name == "gde-province-cache.tgz" and .uploader.login == env.GITHUB_REPOSITORY_OWNER) | .digest // empty' 2>/dev/null || true)"
+              if [[ "$DIGEST" == sha256:* ]]; then
                 FALLBACK_TAG="$tag"
                 break
               fi
             done
             if [ -z "$FALLBACK_TAG" ]; then
-              echo "::error::Geofabrik-download mislukt en geen GitHub-release gevonden met gde-province-cache.tgz" >&2
+              echo "::error::Geofabrik-download mislukt en geen release met een gde-province-cache.tgz van de eigenaar gevonden" >&2
               exit 1
             fi
             echo "Terugval op release-asset gde-province-cache.tgz uit release $FALLBACK_TAG"
             gh release download "$FALLBACK_TAG" --repo "$GITHUB_REPOSITORY" --pattern gde-province-cache.tgz --dir "$RUNNER_TEMP"
-            tar xzf "$RUNNER_TEMP/gde-province-cache.tgz" -C data/cache
+            echo "${DIGEST#sha256:}  $RUNNER_TEMP/gde-province-cache.tgz" | sha256sum -c -
+            tar xzf "$RUNNER_TEMP/gde-province-cache.tgz" -C data/cache province province-drenthe
+            echo "RUWE_TERUGVAL=$FALLBACK_TAG" >> "$GITHUB_ENV"
             {
               echo "Terugval: ruwe data uit release \`$FALLBACK_TAG\` (\`gde-province-cache.tgz\`, Geofabrik onbereikbaar)"
               echo
@@ -172,6 +178,16 @@ jobs:
           (cd "$RUNNER_TEMP" && sha256sum gde-province-cache.tgz) | tee "$RUNNER_TEMP/gde-province-cache.sha256"
           { echo; echo '```'; cat "$RUNNER_TEMP/gde-province-cache.sha256"; [ -f "$RUNNER_TEMP/pbf-sha256.txt" ] && cat "$RUNNER_TEMP/pbf-sha256.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           mkdir -p uit && cp "$RUNNER_TEMP/gde-province-cache.tgz" "$RUNNER_TEMP/gde-province-cache.sha256" uit/
+
+      # Een terugval is oudere data: die komt niet onder de vaste sleutel in de cache, anders haalt een latere run hem nooit opnieuw.
+      - name: Ruwe data in de cache bewaren
+        if: steps.cache.outputs.cache-hit != 'true' && env.RUWE_TERUGVAL == ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/cache/province
+            data/cache/province-drenthe
+          key: province-cache-${{ env.SLEUTEL }}
 
       - uses: actions/upload-artifact@v4
         with:

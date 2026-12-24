@@ -20,6 +20,11 @@ on:
         required: false
         default: ''
         type: string
+      testen:
+        description: 'Eerst de wereld- en provinciatests draaien (alleen bij nieuw bouwen); een harde fout houdt de publicatie tegen'
+        required: false
+        default: true
+        type: boolean
       wereld_run:
         description: 'Run-ID van een eerdere world-build-run (leeg = eerst nieuw bouwen via world-build.yml)'
         required: false
@@ -40,7 +45,7 @@ jobs:
     with:
       ruwe_sleutel: ${{ inputs.ruwe_sleutel }}
       ruwe_release: ${{ inputs.ruwe_release }}
-      testen: false
+      testen: ${{ inputs.testen }}
     permissions:
       contents: read
 
@@ -54,6 +59,8 @@ jobs:
     environment: release
     permissions:
       contents: write
+      # het artifact van een eerdere run (wereld_run) ophalen
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       PUBLICEER_TAG: ${{ inputs.publiceer_tag }}

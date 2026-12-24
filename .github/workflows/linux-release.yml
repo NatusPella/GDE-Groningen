@@ -33,6 +33,8 @@ jobs:
       tag: ${{ inputs.tag }}
       arm64: ${{ inputs.arm64 }}
       artifact_name: build-linux-${{ github.run_id }}
+      # een losse start heeft het artifact alleen nodig tot de publicatietaak klaar is (grote bestanden)
+      bewaar_dagen: 1
     permissions:
       contents: read
 
@@ -50,6 +52,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
       ARM64: ${{ inputs.arm64 }}
     steps:

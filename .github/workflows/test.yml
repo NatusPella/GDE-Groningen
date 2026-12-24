@@ -122,6 +122,8 @@ jobs:
         if: always()
         with:
           name: testrapport-${{ matrix.os }}-deel${{ matrix.shard }}
+          # bij 'rerun failed jobs' bestaat het artifact van de vorige poging al
+          overwrite: true
           path: rapport/*.json
           if-no-files-found: ignore
           retention-days: 7
@@ -158,5 +160,6 @@ jobs:
         with:
           name: testrapport
           path: rapport
+          overwrite: true
           if-no-files-found: ignore
           retention-days: 7

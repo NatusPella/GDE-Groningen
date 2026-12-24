@@ -27,6 +27,8 @@ jobs:
     with:
       tag: ${{ inputs.tag }}
       artifact_name: build-android-${{ github.run_id }}
+      # een losse start heeft het artifact alleen nodig tot de publicatietaak klaar is (grote bestanden)
+      bewaar_dagen: 1
       # de release-sleutel staat in het environment release (docs/ANDROID.md)
       gebruik_release_env: true
     secrets: inherit
@@ -47,6 +49,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/download-artifact@v4
