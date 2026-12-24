@@ -32,6 +32,8 @@ export const STANDAARD = {
   // kwaliteitsronde 0.70 (V4c): de hoofdstukkaart bij een mijlpaal van story_pace.js, op de plek van een nieuw gebied, nooit schermvullend
   mijlpaal: { vorm: 'plaats', schermvullend: false, klein: 'Mijlpaal', kop: 'Verder', regelNl: 'Een nieuw stuk van de zomer.', ms: 4600 },
 };
+// Extra leestijd wanneer de faalkaart naast Opnieuw proberen ook Overslaan of Lichte hulp toont.
+export const MISLUKT_ACTIES_MS = 7500;
 
 const cut = (s, max) => {
   const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -111,14 +113,26 @@ export function bouwMoment(opts = {}) {
   if (tijd) delen.push(`Tijd: ${tijd}.`);
   if (sterren != null) delen.push(`${sterren} van 5 sterren.`);
   // UX-audit 23-11: bij een mislukte missie zegt de kaart zelf hoe je opnieuw begint (vanaf het laatste checkpoint, missioncheckpoint.js);
-  // opnieuwToets is de toetsglyph die de aanroeper meegeeft (cinematics.js), zodat dit bestand geen toetsen kent
+  // opnieuwToets, overslaanToets en hulpToets zijn de toetsglyphs die de aanroeper meegeeft (cinematics.js), zodat dit bestand geen toetsen kent
   const opnieuw = soort === 'mislukt' && opts.opnieuwToets ? String(opts.opnieuwToets) : '';
+  const overslaan = soort === 'mislukt' && opts.overslaanToets ? String(opts.overslaanToets) : '';
+  const hulp = soort === 'mislukt' && opts.hulpToets ? String(opts.hulpToets) : '';
+  const hulpAan = !!hulp && !!opts.hulpAan;
   if (opnieuw) delen.push('Opnieuw proberen kan meteen.');
+  if (overslaan) delen.push('Missie overslaan kan ook.');
+  if (hulp) delen.push(hulpAan ? 'Lichte hulp staat aan.' : 'Lichte hulp aanzetten kan ook.');
   for (const r of bon) delen.push(`${r.label}: ${r.waarde}.`);
   if (bonOver) delen.push(`Je houdt over: ${bonOver}.`);
+  const ms = bon.length && !compact
+    ? d.ms + 3500
+    : compact
+      ? Math.round(d.ms * 0.65)
+      : soort === 'mislukt' && (overslaan || hulp)
+        ? MISLUKT_ACTIES_MS
+        : d.ms;
   return {
-    opnieuw, bon, bonOver,
-    soort, vorm: d.vorm, schermvullend: d.schermvullend, klein, kop, lang, regelNl, beloning, beloningWaarde: Number.isFinite(beloningIn) ? beloningIn : null, beloningLabel, tijd, sterren, compact, ms: bon.length && !compact ? d.ms + 3500 : compact ? Math.round(d.ms * 0.65) : d.ms,
+    opnieuw, overslaan, hulp, hulpAan, bon, bonOver,
+    soort, vorm: d.vorm, schermvullend: d.schermvullend, klein, kop, lang, regelNl, beloning, beloningWaarde: Number.isFinite(beloningIn) ? beloningIn : null, beloningLabel, tijd, sterren, compact, ms,
     aria: delen.join(' '),
   };
 }
@@ -316,8 +330,11 @@ function binnenHtml(m) {
   const meta = [];
   if (m.beloning) meta.push(`<span class="bm-meta-i bm-i-beloning"><b>${esc(m.beloningLabel)}</b> <span class="bm-teller">${esc(m.beloning)}</span></span>`);
   if (m.tijd) meta.push(`<span class="bm-meta-i bm-i-tijd"><b>Tijd</b> ${esc(m.tijd)}</span>`);
-  if (m.opnieuw) meta.push(`<span class="bm-meta-i bm-i-opnieuw">${m.opnieuw} <b>Opnieuw proberen</b></span>`);
-  const metaHtml = (meta.length ? `<div class="bm-meta">${meta.join('')}</div>` : '') + bonHtml(m);
+  if (m.opnieuw) meta.push(`<span class="bm-meta-i bm-actie bm-i-opnieuw">${m.opnieuw} <b>Opnieuw proberen</b></span>`);
+  if (m.overslaan) meta.push(`<span class="bm-meta-i bm-actie bm-i-overslaan">${m.overslaan} <b>Missie overslaan</b></span>`);
+  if (m.hulp) meta.push(`<span class="bm-meta-i bm-actie bm-i-hulp${m.hulpAan ? ' aan' : ''}">${m.hulp} <b>${m.hulpAan ? 'Lichte hulp aan' : 'Lichte hulp'}</b></span>`);
+  const bevestigHtml = m.overslaan ? '<p class="bm-bevestig" hidden></p>' : '';
+  const metaHtml = (meta.length ? `<div class="bm-meta">${meta.join('')}</div>` : '') + bevestigHtml + bonHtml(m);
   const kop = `<div class="bm-kop${m.lang ? ' lang' : ''}">${esc(m.kop)}</div>`;
   const regel = `<p class="bm-regel">${esc(m.regelNl)}</p>`;
   if (m.vorm === 'band') return `<div class="bm-dim"></div><div class="bm-band ds-mi-in ds-mi-landing"><span class="bm-klein">${esc(m.klein)}</span>${kop}${regel}${metaHtml}${m.sterren != null && m.soort === 'geslaagd' ? sterrenHtml(m.sterren) : ''}<span class="bm-glans" aria-hidden="true"></span></div>`;
@@ -405,17 +422,59 @@ function toonNu(m, klaarCb) {
   } else actief = el;
   // de missie is voorbij: doelbalk en sleutelhints wijken achter de eindkaart (#1188, #1189)
   if (m.schermvullend) document.body.classList.add('bm-eindkaart');
+  let wegTimer = 0;
+  let gesloten = false;
   const weg = () => {
+    if (gesloten) return;
+    gesloten = true;
+    clearTimeout(wegTimer);
+    wegTimer = 0;
     if (stopImpact) stopImpact();
     el.classList.remove('aan');
     el.classList.add('uit');
     const ut = setTimeout(() => { el.remove(); if (m.vorm === 'rand' ? randActief === el : actief === el) { if (m.vorm === 'rand') randActief = null; else actief = null; } if (m.schermvullend && !actief) document.body.classList.remove('bm-eindkaart'); if (m.vorm === 'rand' && randKlaar === klaarCb) randKlaar = null; klaarCb(); }, 450);
     if (m.vorm === 'rand') randUitTimer = ut;
   };
-  const wt = setTimeout(weg, m.ms);
-  if (m.vorm === 'rand') randWegTimer = wt;
-  return el;
+  wegTimer = setTimeout(weg, m.ms);
+  if (m.vorm === 'rand') randWegTimer = wegTimer;
+  const houdVast = () => {
+    if (gesloten) return;
+    clearTimeout(wegTimer);
+    wegTimer = 0;
+  };
+  const verleng = (ms = m.ms) => {
+    if (gesloten) return;
+    clearTimeout(wegTimer);
+    wegTimer = setTimeout(weg, Math.max(0, Number(ms) || m.ms));
+    if (m.vorm === 'rand') randWegTimer = wegTimer;
+  };
+  let hulpStand = !!m.hulpAan;
+  let bevestigTekst = '';
+  const bijwerk = ({ overslaanVraag = null, overslaanVraagTekst = null, hulpAan = null } = {}) => {
+    if (gesloten) return;
+    if (overslaanVraag !== null) {
+      const b = el.querySelector('.bm-bevestig');
+      if (b) { b.innerHTML = overslaanVraag || ''; b.hidden = !overslaanVraag; }
+      bevestigTekst = overslaanVraagTekst != null ? String(overslaanVraagTekst) : '';
+    }
+    if (hulpAan !== null) {
+      hulpStand = !!hulpAan;
+      const h = el.querySelector('.bm-i-hulp');
+      if (h) {
+        h.classList.toggle('aan', hulpStand);
+        const lbl = h.querySelector('b');
+        if (lbl) lbl.textContent = hulpStand ? 'Lichte hulp aan' : 'Lichte hulp';
+      }
+    }
+    const delen = [m.aria];
+    if (m.hulp) delen.push(hulpStand ? 'Lichte hulp staat aan.' : 'Lichte hulp staat uit.');
+    if (bevestigTekst) delen.push(bevestigTekst);
+    el.setAttribute('aria-label', delen.join(' '));
+  };
+  return { el, houdVast, verleng, sluit: weg, bijwerk };
 }
+
+const GEEN_STURING = { houdVast() {}, verleng() {}, sluit() {}, bijwerk() {} };
 
 // The one entry point. Returns { el, done } (done resolves when the moment is gone), or null when
 // the moment was dropped (a flash gate, a duplicate, a full queue) or there is no document.
@@ -439,7 +498,7 @@ export function showBigMoment(opts = {}) {
       if (r) r.done.then(klaarLaad); else klaarLaad();
     };
     setTimeout(probeer, 250);
-    return { el: null, done: doneLaad };
+    return { el: null, done: doneLaad, ...GEEN_STURING };
   }
   if (!planner) planner = maakPlanner();
   const m = bouwMoment(opts);
@@ -454,8 +513,9 @@ export function showBigMoment(opts = {}) {
     const volgende = planner.klaar(performance.now());
     if (volgende.actie === 'toon') toonVolgende(volgende.moment);
   };
-  if (r.actie === 'wacht') { m.__klaar = klaar; return { el: null, done }; }
-  return { el: toonNu(m, afronden), done };
+  if (r.actie === 'wacht') { m.__klaar = klaar; return { el: null, done, ...GEEN_STURING }; }
+  const h = toonNu(m, afronden);
+  return { el: h.el, done, houdVast: h.houdVast, verleng: h.verleng, sluit: h.sluit, bijwerk: h.bijwerk };
 }
 
 function toonVolgende(m) {
