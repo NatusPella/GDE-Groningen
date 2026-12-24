@@ -1128,6 +1128,11 @@ export function initSaveGame(w) {
   // moet worden tegengehouden; anders kost een snelopslag je juist je voortgang.
   if (!quickSaveBound && typeof document !== 'undefined') {
     quickSaveBound = true;
+    const notifyQuickSave = (saved) => {
+      if (saved && world.addMessage) world.addMessage('Snel opgeslagen', 2, { key: 'snelopslaan' });
+      // 11-12: de snelle save staat ook bij Laden (één per spel, elke F5 overschrijft hem); een gast bewaart alleen zijn verdiensten
+      if (saved && world.coopRole !== 'client') bewaarStand(world, { snel: true }).then((r) => { if (!r.ok && r.why !== 'geen-store') logError('warn', 'Snelle savegame niet bewaard: ' + r.why); });
+    };
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'F5' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!world || !document.body.classList.contains('game-started')) return;
@@ -1136,11 +1141,8 @@ export function initSaveGame(w) {
       if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
       e.preventDefault();
       e.stopPropagation();
-      saveGameAsync(world, { toast: true, manual: true }).then((gelukt) => {
-        if (gelukt && world.addMessage) world.addMessage('Snel opgeslagen', 2, { key: 'snelopslaan' });
-        // 11-12: de snelle save staat ook bij Laden (één per spel, elke F5 overschrijft hem); een gast bewaart alleen zijn verdiensten
-        if (gelukt && world.coopRole !== 'client') bewaarStand(world, { snel: true }).then((r) => { if (!r.ok && r.why !== 'geen-store') logError('warn', 'Snelle savegame niet bewaard: ' + r.why); });
-      });
+      if (isIdbSlotMode()) saveGameAsync(world, { toast: true, manual: true }).then(notifyQuickSave);
+      else notifyQuickSave(saveGame(world, { toast: true, manual: true }));
     });
   }
   // a phone kills a backgrounded app without warning: save when the page goes to the background (#227)
