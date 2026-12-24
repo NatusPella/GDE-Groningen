@@ -23,7 +23,7 @@ const SHAPES = new Set(['cirkel', 'vierkant', 'ruit', 'driehoek', 'vijfhoek', 's
 const carIcon = (doet) => (/voertuig|stuur|rijdt|auto/i.test(doet || '') ? 'auto' : 'speler');
 export function tekenHtml(r) {
   const shape = SHAPES.has(r.vorm);
-  return `<span class="sm-teken${shape ? '' : ' sm-teken--rest'}${niveauVan(r) === 'weg' ? ' sm-teken--weg' : ''}" aria-hidden="true"><span class="sm-vorm sm-vorm--${shape ? esc(r.vorm) : 'cirkel'}" style="background:${esc(veiligeKleur(r.kleur))}"></span>${shape ? icoon(carIcon(r.doet)) : `<span>${VORM_TEKEN[r.vorm] || '●'}</span>`}</span>`;
+  return `<span class="sm-teken${shape ? '' : ' sm-teken--rest'}${niveauVan(r) === 'weg' ? ' sm-teken--weg' : ''}" aria-hidden="true"><span class="sm-vorm"><i class="sm-vorm--${shape ? esc(r.vorm) : 'cirkel'}" style="background:${esc(veiligeKleur(r.kleur))}"></i></span>${shape ? icoon(carIcon(r.doet)) : `<span>${VORM_TEKEN[r.vorm] || '●'}</span>`}</span>`;
 }
 
 // The player cards: shape and colour, name, and only what differs from normal (connection, PvP, distance). The last tile invites.

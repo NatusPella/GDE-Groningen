@@ -432,7 +432,8 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .sm-kaart--nodig { border-style: dashed; }
 .sm-teken { position: relative; display: inline-grid; place-items: center; width: var(--ds-tegel-teken); height: var(--ds-tegel-teken); flex: none; aspect-ratio: 1; }
 .sm-kaart .sm-teken { width: calc(var(--ds-tegel-teken) * 1.5); height: calc(var(--ds-tegel-teken) * 1.5); }
-.sm-vorm { position: absolute; inset: 0; filter: drop-shadow(2px 0 0 var(--ds-c-ink-inkt)) drop-shadow(-2px 0 0 var(--ds-c-ink-inkt)) drop-shadow(0 2px 0 var(--ds-c-ink-inkt)) drop-shadow(0 -2px 0 var(--ds-c-ink-inkt)); }
+.sm-vorm { position: absolute; inset: 0; display: block; filter: drop-shadow(2px 0 0 var(--ds-c-ink-inkt)) drop-shadow(-2px 0 0 var(--ds-c-ink-inkt)) drop-shadow(0 2px 0 var(--ds-c-ink-inkt)) drop-shadow(0 -2px 0 var(--ds-c-ink-inkt)); }
+.sm-vorm > i { position: absolute; inset: 0; display: block; }
 .sm-vorm--cirkel { border-radius: 50%; }
 .sm-vorm--vierkant { border-radius: 14%; }
 .sm-vorm--ruit { clip-path: polygon(50% 3%, 97% 50%, 50% 97%, 3% 50%); }
