@@ -39,6 +39,22 @@ function compressed(file, br) {
   return packed.get(k);
 }
 
+function pipeFile(file, opts, res) {
+  let stream;
+  try {
+    stream = opts ? fs.createReadStream(file, opts) : fs.createReadStream(file);
+  } catch {
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
+    return;
+  }
+  stream.on('error', () => {
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
+  });
+  stream.pipe(res);
+}
+
 http.createServer((req, res) => {
   if (LOG) res.on('finish', () => console.log(`${res.statusCode} ${res.gdeBytes || 0} ${req.url}${req.headers.range ? ' ' + req.headers.range : ''}`));
   const r = resolveRequest(req.url, DIR, PREFIX);
@@ -52,9 +68,14 @@ http.createServer((req, res) => {
   const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
   if (m) {
     const start = +m[1], end = Math.min(size - 1, m[2] ? +m[2] : size - 1);
+    if (start >= size || start > end) {
+      res.writeHead(416, { 'content-range': `bytes */${size}` });
+      res.end();
+      return;
+    }
     res.gdeBytes = end - start + 1;
     res.writeHead(206, { ...head, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1 });
-    fs.createReadStream(file, { start, end }).pipe(res);
+    pipeFile(file, { start, end }, res);
     return;
   }
   const tag = '"' + size.toString(16) + '-' + Math.floor(fs.statSync(file).mtimeMs).toString(16) + '"';   // validators, so a no-cache request gets a 304 like on Pages
@@ -70,5 +91,5 @@ http.createServer((req, res) => {
   }
   res.gdeBytes = size;
   res.writeHead(200, { ...head, etag: tag, 'content-length': size });
-  fs.createReadStream(file).pipe(res);
+  pipeFile(file, undefined, res);
 }).listen(PORT, '127.0.0.1', () => console.log(`${path.basename(DIR)} on http://localhost:${PORT}${PREFIX}${GZIP ? (BROTLI ? ' (brotli)' : ' (gzip)') : ''}`));
