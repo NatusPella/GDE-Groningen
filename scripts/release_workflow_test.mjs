@@ -87,6 +87,7 @@ const r = buildNotes({ tag: 'v1.2.3', version: '1.2.3', section: changelogSectio
 ok(r.notes.includes('- Eerste punt van de log.') && r.notes.includes('- Tweede punt van de log.'), 'de notities bevatten de volledige changelogsectie');
 ok(!r.ingekort, 'een kleine sectie wordt niet ingekort');
 ok(r.notes.includes('a'.repeat(64)) && r.notes.includes('GDE-Groningen-1.2.3-mac.dmg'), 'de notities noemen de bijlagen met sha256');
+ok(r.notes.includes('sha256sum -c SHA256SUMS.txt') && r.notes.includes('gh attestation verify'), 'de notities noemen zowel sha256sum als gh attestation verify');
 ok(/## Wat is getest en wat niet/.test(r.notes) && /Niet getest of niet bewezen/.test(r.notes) && /niet ondertekend/.test(r.notes), 'de notities zeggen wat wel en niet getest is');
 ok(/Releasegate: \*\*groen\*\*/.test(r.notes) && /perf: SKIP/.test(r.notes), 'de gate-stand staat erin, ook wat niet groen is');
 ok(!/(^|[^A-Za-z0-9_`])@[A-Za-z0-9]/.test(r.notes), 'geen @-vermeldingen in de notities');
@@ -149,6 +150,16 @@ ok(/\.uploader\.login == env\.GITHUB_REPOSITORY_OWNER/.test(wb) && /sha256sum -c
 ok(!/uses: actions\/cache@/.test(jobBlockOf(wb, 'ruwe-data')) && /env\.RUWE_TERUGVAL == ''/.test(jobBlockOf(wb, 'ruwe-data')), 'world-build.yml: terugvaldata wordt niet in de cache bewaard');
 // een publicatietaak zonder checkout heeft GH_REPO nodig, anders faalt gh release upload
 for (const f of ['windows', 'mac', 'linux', 'android']) ok(/GH_REPO: \$\{\{ github\.repository \}\}/.test(jobBlockOf(read(`.github/workflows/${f}-release.yml`), 'publiceren')), `${f}-release.yml: gh weet de repo zonder checkout`);
+// herkomstbewijs en checksums (#1819): alleen de publicatietaken krijgen id-token en attestations
+for (const f of ['windows', 'mac', 'linux', 'android']) {
+  const t = read(`.github/workflows/${f}-release.yml`), pub = jobBlockOf(t, 'publiceren');
+  ok(/id-token: write/.test(pub) && /attestations: write/.test(pub) && /uses: actions\/attest-build-provenance@(?:v\d+|[0-9a-f]{40})\b/.test(pub), `${f}-release.yml maakt build provenance in de publicatietaak`);
+  ok(/update_sha256sums\.mjs --release="\$TAG"/.test(pub), `${f}-release.yml werkt SHA256SUMS.txt bij via de gedeelde helper`);
+  ok(!/id-token|attestations/.test(jobBlockOf(t, 'build') + read(`.github/workflows/${f}-build.yml`) + jobBlock(f)), `${f}: de bouwtaken krijgen geen id-token of attestations`);
+}
+const wpub = jobBlockOf(wp, 'publiceren');
+ok(/id-token: write/.test(wpub) && /attestations: write/.test(wpub) && /uses: actions\/attest-build-provenance@(?:v\d+|[0-9a-f]{40})\b/.test(wpub), 'world-publish.yml maakt build provenance voor gde-world.tgz');
+ok(/if: \$\{\{ needs\.plan\.outputs\.wereld_bron == 'bouwen' \}\}\n        uses: actions\/attest-build-provenance/.test(jobBlock('publiceren')), 'release.yml: alleen een zelf gebouwde wereld krijgt een herkomstbewijs');
 const za = read('.github/workflows/zware-audits.yml');
 ok(/branches: \[main,/.test(za), 'zware audits draaien bij een push naar main');
 ok(/continue-on-error: true/.test(jobBlockOf(za, 'audits')) && /continue-on-error: true/.test(jobBlockOf(za, 'verhaaltest')), 'zware audits en verhaaltest zijn niet-blokkerend');

@@ -51,15 +51,18 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
       ARM64: ${{ inputs.arm64 }}
     steps:
+      # de scripts komen van de ref waarop de workflow is gestart (main), niet uit de tag: oude tags hebben ze niet,
+      # en in deze taak met schrijfrechten draait geen code uit de tag
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -71,6 +74,11 @@ jobs:
           name: build-windows-${{ github.run_id }}
           path: dist
 
+      - name: Herkomstbewijs (build provenance)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: dist/GDE-Groningen-*
+
       - name: Naar de release
         run: |
           set -euo pipefail
@@ -81,20 +89,6 @@ jobs:
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe" --clobber
           fi
 
-      # De lokale SHA256SUMS hoort bij de lokaal gebouwde Windows-bestanden; deze workflow vervangt ze
-      # (--clobber), dus de hash moet opnieuw (#576). De regel van gde-world.tgz blijft staan.
-      - name: SHA256SUMS opnieuw na de upload
-        run: |
-          set -euo pipefail
-          VERSION="${TAG#v}"
-          gh release download "$TAG" -p SHA256SUMS.txt -D dist --clobber || true
-          FILES="dist/GDE-Groningen-$VERSION-windows-setup.exe dist/GDE-Groningen-$VERSION-windows.zip dist/GDE-Groningen-$VERSION-windows-portable.exe dist/GDE-Groningen-$VERSION-server-windows.zip"
-          if [ "$ARM64" = "true" ]; then FILES="$FILES dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"; fi
-          if [ -f dist/SHA256SUMS.txt ]; then
-            grep -v -E 'GDE-Groningen-.*windows.*(portable\.exe|setup\.exe|windows\.zip)$' dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
-          else
-            : > dist/SHA256SUMS.new
-          fi
-          for f in $FILES; do node scripts/release_hashes.mjs "$f" >> dist/SHA256SUMS.new; done
-          mv dist/SHA256SUMS.new dist/SHA256SUMS.txt
-          gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
+      # per exacte bestandsnaam bijwerken; de vier losse workflows kunnen tegelijk klaar zijn, daarom leest het script terug (#576)
+      - name: SHA256SUMS bijwerken
+        run: node scripts/release/update_sha256sums.mjs --release="$TAG" dist/GDE-Groningen-*

@@ -50,16 +50,33 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
       ARM64: ${{ inputs.arm64 }}
     steps:
+      # de scripts komen van de ref waarop de workflow is gestart (main), niet uit de tag: oude tags hebben ze niet,
+      # en in deze taak met schrijfrechten draait geen code uit de tag
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
       - uses: actions/download-artifact@v4
         with:
           name: build-linux-${{ github.run_id }}
           path: dist
+
+      - name: Herkomstbewijs (build provenance)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: dist/GDE-Groningen-*
 
       - name: Naar de release
         run: |
@@ -71,3 +88,7 @@ jobs:
             test -s "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz"
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-aarch64.AppImage" "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz" --clobber
           fi
+
+      # per exacte bestandsnaam bijwerken; de vier losse workflows kunnen tegelijk klaar zijn, daarom leest het script terug (#576)
+      - name: SHA256SUMS bijwerken
+        run: node scripts/release/update_sha256sums.mjs --release="$TAG" dist/GDE-Groningen-*
