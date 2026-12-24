@@ -133,19 +133,63 @@ export function parseTrainReports(bytes, codes = null) {
   return uit;
 }
 
+const secFormatters = new Map();
+const dateFormatters = new Map();
+const offsetCaches = new Map();
+
+function getSecFormatter(timeZone) {
+  let fmt = secFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    secFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+function getDateFormatter(timeZone) {
+  let fmt = dateFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    dateFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+function getTzOffsetModDay(unix, timeZone) {
+  const bucket = Math.floor(unix / 1800);
+  let cache = offsetCaches.get(timeZone);
+  if (cache) {
+    const cached = cache.get(bucket);
+    if (cached !== undefined) return cached;
+  }
+  const base = bucket * 1800;
+  const s = getSecFormatter(timeZone).format(new Date(base * 1000));
+  const [h, m, sec] = s.split(':');
+  const localSec = +h * 3600 + +m * 60 + +sec;
+  const utcSec = ((base % 86400) + 86400) % 86400;
+  const offset = (((localSec - utcSec) % 86400) + 86400) % 86400;
+  if (!cache) {
+    cache = new Map();
+    offsetCaches.set(timeZone, cache);
+  } else if (cache.size >= 128) {
+    cache.clear();
+  }
+  cache.set(bucket, offset);
+  return offset;
+}
+
 // Seconden na middernacht in Nederland van een unix-tijd (de zomer- of wintertijd van die dag); zonder Intl valt het terug op UTC+2.
 export function nlSecOfDay(unix, timeZone = 'Europe/Amsterdam') {
   try {
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(unix * 1000));
-    const g = (t) => +p.find((x) => x.type === t).value;
-    return g('hour') * 3600 + g('minute') * 60 + g('second');
+    const offset = getTzOffsetModDay(unix, timeZone);
+    return (((Math.floor(unix) + offset) % 86400) + 86400) % 86400;
   } catch {
     return (((unix + 7200) % 86400) + 86400) % 86400;
   }
 }
 export function nlDatum(unix, timeZone = 'Europe/Amsterdam') {
   try {
-    const p = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(unix * 1000));
+    const p = getDateFormatter(timeZone).format(new Date(unix * 1000));
     return p.replace(/-/g, '');
   } catch {
     return new Date((unix + 7200) * 1000).toISOString().slice(0, 10).replace(/-/g, '');
@@ -175,14 +219,25 @@ export function bridgeAsFetch(brug) {
   return async () => {
     const r = await brug();
     if (!r || !r.bytes) throw new Error('brug');
-    const buf = r.bytes instanceof ArrayBuffer ? r.bytes : r.bytes.buffer.slice(r.bytes.byteOffset, r.bytes.byteOffset + r.bytes.byteLength);
-    return { ok: !!r.ok, status: r.status || 0, headers: { get: () => null }, arrayBuffer: async () => buf };
+    const bytes = r.bytes instanceof Uint8Array ? r.bytes : new Uint8Array(r.bytes);
+    return {
+      ok: !!r.ok,
+      status: r.status || 0,
+      headers: { get: () => null },
+      bytes,
+      arrayBuffer: async () => (r.bytes instanceof ArrayBuffer
+        ? r.bytes
+        : (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+          ? bytes.buffer
+          : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))),
+    };
   };
 }
 
 async function leesBody(res, maxBytes) {
   const len = Number(res.headers && res.headers.get && res.headers.get('content-length'));
   if (len > maxBytes) return null;
+  if (res.bytes instanceof Uint8Array) return res.bytes.length > maxBytes ? null : res.bytes;
   if (res.body && typeof res.body.getReader === 'function') {
     const rd = res.body.getReader();
     const delen = []; let n = 0;
