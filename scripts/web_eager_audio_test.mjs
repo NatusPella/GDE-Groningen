@@ -213,6 +213,7 @@ await test('web.js cold load fetches eager pack once (0 Range requests), slices 
     const rangeReqs = requests.filter((r) => r.range !== null);
     assert.equal(packReqs.length, 1, 'exactly 1 HTTP request for the eager pack');
     assert.equal(rangeReqs.length, 0, '0 Range requests for eager clips');
+    assert.match((await sandbox.fetch('./' + fx.index.eager.keys[0])).headers.get('content-type'), /^audio\/ogg$/, 'ogg keeps its own type, also on the Opus path');
 
     // Fetch all 110 eager clips through intercepted window.fetch and verify exact bytes
     for (const relKey of fx.index.eager.keys) {

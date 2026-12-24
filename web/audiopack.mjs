@@ -46,6 +46,8 @@ export function buildAudioIndex({ audioFiles, opusOf, outDir, eagerPaths = new S
   const writePack = (parts, prefix = '') => {
     const buf = Buffer.concat(parts);
     const name = `audio/packs/${prefix}${sha(buf).slice(0, 12)}.pack`;
+    const known = index.packs.indexOf(name); // Ogg-only packs are the same bytes for both variants
+    if (known >= 0) return known;
     fs.writeFileSync(path.join(outDir, name), buf);
     index.packs.push(name);
     return index.packs.length - 1;

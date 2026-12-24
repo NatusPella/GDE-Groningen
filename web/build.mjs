@@ -127,6 +127,8 @@ async function main() {
   fs.mkdirSync(CACHE, { recursive: true });
   const opusOf = new Map();
   await pool(audio, Math.min(4, os.cpus().length), async (f) => {
+    // Ogg is already small (Vorbis): it goes into the packs byte for byte; a second lossy pass at 32 kbit/s would be audible
+    if (/\.ogg$/i.test(f)) { opusOf.set(f, { file: f, stereo: false }); return; }
     const stereo = isMusic(f);
     const args = stereo ? MUSIC : VOICE;
     const key = sha(Buffer.concat([fs.readFileSync(f), Buffer.from(args.join(' '))]));

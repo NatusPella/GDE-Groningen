@@ -38,6 +38,7 @@
     return /^audio\/.+\.(mp3|wav|ogg)$/i.test(k) ? k : null;
   };
   const origType = (key) => (/\.wav$/i.test(key) ? 'audio/wav' : /\.ogg$/i.test(key) ? 'audio/ogg' : 'audio/mpeg');
+  const opusType = (key) => (/\.ogg$/i.test(key) ? 'audio/ogg' : 'audio/webm'); // web/build.mjs keeps Ogg as it is
 
   // packs fetched whole where the server ignored Range
   const wholePacks = new Map();
@@ -105,7 +106,7 @@
         const off = OPUS ? e[1] : e[4];
         const len = OPUS ? e[2] : e[5];
         if (off === undefined || len === undefined) continue;
-        const type = OPUS ? 'audio/webm' : origType(key);
+        const type = OPUS ? opusType(key) : origType(key);
         members.push({ key, off, len, type, ck: url + '?at=' + off });
       }
       if (!members.length) return 0;
@@ -171,7 +172,7 @@
           }
         }
         window.__gteWeb.clips++;
-        if (OPUS) return packSlice(idx.packs[e[0]], e[1], e[2], 'audio/webm');
+        if (OPUS) return packSlice(idx.packs[e[0]], e[1], e[2], opusType(key));
         return packSlice(idx.packs[e[3]], e[4], e[5], origType(key));
       })());
       blobs.get(key).catch(() => blobs.delete(key));
