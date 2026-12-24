@@ -951,7 +951,22 @@ function showBootFailure(msg) {
   knop.className = 'ds-z-knop';
   knop.textContent = 'Opnieuw laden';
   knop.addEventListener('click', () => { try { location.reload(); } catch (e) { devWarn('main', e); } });
-  (box.querySelector('.bt-load') || box).appendChild(knop); // onder de foutregel, boven de schermvullende laag
+  const doel = box.querySelector('.bt-load') || box;
+  const rij = document.createElement('div');
+  rij.className = 'ld-knoppen';
+  rij.appendChild(knop);
+  doel.appendChild(rij); // onder de foutregel, boven de schermvullende laag
+  // UI versie 2: een tweede, rustige knop om de foutregel te kopiëren voor een melding (er wordt niets verstuurd)
+  const kopie = document.createElement('button');
+  kopie.id = 'boot-kopie';
+  kopie.type = 'button';
+  kopie.className = 'ds-z-knop ds-z-knop--secundair';
+  kopie.textContent = 'Kopieer fout';
+  kopie.addEventListener('click', () => {
+    const regel = (document.querySelector('#loading .ld-status') || {}).textContent || String(msg || '');
+    try { Promise.resolve(navigator.clipboard.writeText(regel)).then(() => { kopie.textContent = 'Gekopieerd'; }, () => { kopie.textContent = 'Niet gelukt'; }); } catch (e) { kopie.textContent = 'Niet gelukt'; }
+  });
+  rij.appendChild(kopie);
   if (knop.focus) knop.focus();
 }
 

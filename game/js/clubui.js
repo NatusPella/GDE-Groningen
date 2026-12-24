@@ -60,7 +60,7 @@ export function kitHtml(kit, club = null) {
     const op = kit.variants.includes(v);
     return op ? `<button type="button" role="radio" data-cl="kitvar" data-id="${v}" aria-checked="${v === kit.variant}">${names[v]} ${kc(i + 1)}</button>` : `<button type="button" role="radio" aria-checked="false" aria-disabled="true" title="Een derde tenue krijg je vanaf Prof">${names[v]} · vanaf Prof</button>`;
   }).join('');
-  const spons = kit.sponsor ? `Op het shirt: ${esc(kit.sponsor.name)}${kit.sponsor.lokaal ? ' (een lokaal bedrijf)' : ''}` : 'Nog geen sponsor op het shirt';
+  const spons = kit.sponsor ? esc(kit.sponsor.name) : 'Nog geen';
   return `<article class="ds-z-kaart ds-z-kaart--recht"><div class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Tenue</h3><span>Niveau: ${esc(kit.naam)}</span></div>` +
     `<div class="vb-shirtvak">${shirt2dSvg(club, kit.number)}<img class="kit-shirt" alt="Voorbeeld van het shirt: ${esc(kit.shirtLabel)}" width="320" height="320" data-kit-shirt="${esc(kit.shirt)}" hidden></div>` +
     `<div class="vb-veldrij"><span class="vb-veldrij__l">Tenue</span><div class="ds-z-segment" role="radiogroup" aria-label="Kies je tenue">${vars}</div></div>` +
@@ -78,14 +78,14 @@ function profielHtml(c, getClub) {
   if (club.stadion) feiten.push(feit(club.stadion === 'euroborg' ? 'Euroborg' : esc(club.stadion), 'thuis in het stadion'));
   if (club.park && Number.isFinite(club.park.f)) feiten.push(feit(club.park.f, `${club.park.f === 1 ? 'veld' : 'velden'} op het park${club.plaats ? ` in ${esc(club.plaats)}` : ''}`));
   if (Array.isArray(club.trainingsvelden) && club.trainingsvelden.length) feiten.push(feit(club.trainingsvelden.length, `${club.trainingsvelden.length === 1 ? 'trainingsveld' : 'trainingsvelden'} erbij`));
-  return `<article>${tussen('Wapen en kleuren')}${kleuren}</article>` + (feiten.length ? `<article>${tussen('Stadion en trainingsveld')}<div class="vb-feiten">${feiten.join('')}</div></article>` : '');
+  return `<article>${tussen('Wapen en kleuren')}${kleuren}</article>` + (feiten.length ? `<article>${tussen('Stadion en trainingsveld')}<div class="vb-stadionfoto" role="img" aria-label="Het stadion"></div><div class="vb-feiten">${feiten.join('')}</div></article>` : '');
 }
 
 // Het aandeel: dicht met de echte voorwaarde, open met bezit, dividend en de koopkeuzes.
 function aandeelHtml(c, money, getClub) {
   if (!B.isVisible(c)) {
     const nodig = C.SHARE_READY_EARNED, nu = (c.stats && c.stats.earned) || 0;
-    return `<article>${tussen('Aandeel en dividend')}<div class="vb-slot">${icoon('slot', { cls: 'vb-ico' })}<div class="vb-slot__tekst"><b>Aandeel kopen: nog dicht.</b> Dat kan zodra je ${euro(nodig)} met voetbal hebt verdiend, of manager van je club wordt.${balk(nu / nodig, `${euro(nu)} van ${euro(nodig)}`)}</div></div></article>`;
+    return `<article>${tussen('Aandeel en dividend')}<div class="vb-slot">${icoon('slot', { cls: 'vb-ico' })}<div class="vb-slot__tekst"><b>Aandeel kopen: nog dicht.</b> Verdien ${euro(nodig)} met voetbal, of word manager.${balk(nu / nodig, euro(nu))}</div></div></article>`;
   }
   const held = C.clubSharesOf(c), div = C.divisionOfMyClub(c) || 'talent', have = (c.bezit.clubs[c.club] || {}).aandeel || 0;
   const perRonde = C.clubDividends(c, getClub).reduce((a, x) => a + x.amount, 0);
@@ -149,13 +149,12 @@ function medeHtml(view) {
 function sponsorsHtml(c) {
   const slots = (c.sponsors && c.sponsors.slots) || [];
   if (!slots.length) return `<article class="vol">${tussen('Sponsors')}<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Geen sponsors dit seizoen</p><p class="ds-z-leeg__tekst">Aan het begin van een seizoen komen er nieuwe aanbiedingen.</p></div></article>`;
-  const aan = slots.filter((s) => s.accepted).length;
   const rij = slots.map((s) => {
     const pand = s.accepted ? (Number.isFinite(s.osm) ? ' · pand gevonden: koop het bij Bedrijven' : ' · nog geen pand') : '';
     const wat = s.paid ? '<span class="vb-ja">✓ Betaald</span>' : s.accepted ? '<span class="vb-ja">✓ Aangenomen</span>' : `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-cl="sponsor" data-id="${esc(s.id)}">Neem aan</button>`;
     return `<div class="vb-sponsor${s.accepted ? ' vb-sponsor--aan' : ''}" data-sponsor="${esc(s.id)}"><span><b>${esc(s.naam)}</b><small>${esc(Sp.SORTS[s.sort].naam)} · ${esc(Sp.GOALS[s.goal].tekst)}${pand}</small></span><span class="vb-sponsor__bedrag">${euro(s.amount)}</span>${wat}</div>`;
   }).join('');
-  return `<article class="vol">${tussen('Sponsors', `<small>${slots.length} aanbiedingen, ${aan} aangenomen</small>`)}${rij}${info('<p>Een sponsor betaalt bij zijn doel. Zijn pand kun je kopen bij Bedrijven, met hooguit 10% klantenbonus op wedstrijddagen.</p>')}</article>`;
+  return `<article class="vol">${tussen('Sponsors')}${rij}${info('<p>Een sponsor betaalt bij zijn doel. Zijn pand kun je kopen bij Bedrijven, met hooguit 10% klantenbonus op wedstrijddagen.</p>')}</article>`;
 }
 
 // De kaarten van het tabblad Club (zonder kop): zonder carrière een uitleg, anders tenue, wapen, stadion, aandeel en sponsors.

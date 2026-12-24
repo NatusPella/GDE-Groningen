@@ -37,7 +37,7 @@ export function openServerbrowser(env = {}) {
       `<header class="sb-kop"><span class="sb-eyebrow">${esc(TEKST.eyebrow)}</span><h1 id="sb-titel">${esc(TEKST.titel)}</h1><p>${esc(TEKST.uitleg)}</p></header>` +
       `<div class="sb-kolommen">` +
       `<div class="sb-rechts">` +
-      `<section class="sb-kaart" aria-label="${esc(TEKST.hostenKop)}"><span class="sb-teken">${icoon('slot_open')}</span><h2>${esc(TEKST.hostenKop)}</h2><p class="sb-hulp">${esc(TEKST.hostenUitleg)}</p>` +
+      `<section class="sb-kaart" aria-label="${esc(TEKST.hostenKop)}"><span class="sb-teken">${icoon('slot_open')}</span><h2>${esc(TEKST.hostenKop)}</h2>` +
       `<label class="sb-label">${esc(TEKST.naamLabel)}<input type="text" class="sb-veld" data-veld="host-naam" data-osk="naam" maxlength="24" autocomplete="off" value="${esc(s.host.naam)}"></label>` +
       `<label class="sb-vink"><input type="checkbox" data-veld="host-openbaar"> <span>${esc(TEKST.openbaarLabel)}</span></label><p class="sb-hulp">${esc(TEKST.openbaarHulp)}</p>` +
       `<label class="sb-label">${esc(TEKST.limietLabel)}<select class="sb-veld" data-veld="host-max">${opties.map((n) => `<option value="${n}"${n === s.host.max ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
@@ -59,13 +59,14 @@ export function openServerbrowser(env = {}) {
       const lijst = zichtbaar(s);
       const status = q('[data-sb-status]');
       status.textContent = s.status === 'laden' ? TEKST.laden : s.status === 'offline' ? TEKST.offline : s.status === 'leeg' ? TEKST.leeg : '';
+      status.dataset.staat = s.status || '';
       status.hidden = !status.textContent;
       const ul = q('[data-sb-rijen]'), heeftFocus = ul.contains(document.activeElement) ? document.activeElement.dataset.id : null;
       ul.innerHTML = lijst.map((r) => {
         const wereld = wereldTekst(r.niveau);
         const dim = !r.kan, tag = r.vol ? TEKST.vol : r.anders ? TEKST.anders : TEKST.sluitAan;
         return `<li><button type="button" class="ds-z-knop ds-z-knop--secundair sb-rij${dim ? ' sb-rij--uit' : ''}" data-act="rij" data-id="${esc(r.id)}"${dim ? ' aria-disabled="true"' : ''}>` +
-          `<span class="sb-rij__naam">${esc(r.naam)}</span><span class="sb-rij__meta">${r.spelers} van ${r.max} spelers · versie ${esc(r.versie)}${wereld ? ' · ' + esc(wereld) : ''} · ${esc(leeftijdTekst(r.ouderdom))}</span><span class="sb-rij__act">${esc(tag)}</span></button></li>`;
+          `<span class="sb-rij__naam">${esc(r.naam)}</span><span class="sb-rij__meta"><span class="sm-plekken" role="img" aria-label="${r.spelers} van ${r.max} spelers">${Array.from({ length: Math.min(r.max, 12) }, (_, i) => `<i${i < r.spelers ? ' class="is-vol"' : ''}></i>`).join('')}</span> v${esc(r.versie)}${wereld ? ' · ' + esc(wereld) : ''} · ${esc(leeftijdTekst(r.ouderdom))}</span><span class="sb-rij__act">${esc(tag)}</span></button></li>`;
       }).join('');
       if (heeftFocus) { const b = ul.querySelector(`[data-id="${CSS.escape(heeftFocus)}"]`); if (b) b.focus({ preventScroll: true }); }
       q('[data-sb-fout]').textContent = s.fout;
