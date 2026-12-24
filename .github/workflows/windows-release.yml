@@ -2,11 +2,8 @@
 # (desktop/release.sh) blijft de snelste en goedkoopste keuze; dit is de reserve en de weg naar een
 # Windows-build zonder de eigen pc. Alleen met de hand te starten (workflow_dispatch).
 #
-# Zoals de andere release-workflows bouwt deze de provinciekaart niet zelf: hij haalt de gestagede
-# tegels uit het release-asset gde-world.tgz en geeft ze aan desktop/build.mjs via GDE_PREBUILT_WORLD.
-# Geen code signing (de exe is niet ondertekend, zoals de lokale build); alleen GITHUB_TOKEN.
-# Windows-minuten tellen 2x, zie docs/RELEASEN.md. De exe krijgt dezelfde naam als die van release.sh
-# en vervangt dus een bestaande bijlage (--clobber).
+# Het bouwen draait in windows-build.yml met alleen leesrechten (environment: build); pas na afloop
+# uploadt een aparte taak de geverifieerde bijlagen met contents: write onder environment: release.
 name: Windows-exe
 
 on:
@@ -22,151 +19,61 @@ on:
         default: false
         type: boolean
 
-  # Aanroep vanuit release.yml (#1505): bouwt uit de run en zet het resultaat als artifact in plaats van op een release.
-  # `tag` is dan de versietag (vX.Y.Z, voor de bestandsnamen), `ref` de echte ref (ook een proeftag of branch).
-  workflow_call:
-    inputs:
-      tag:
-        required: true
-        type: string
-      ref:
-        required: false
-        default: ''
-        type: string
-      alleen_artifact:
-        required: false
-        default: false
-        type: boolean
-      wereld_artifact:
-        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
-        required: false
-        default: ''
-        type: string
-      arm64:
-        required: false
-        default: false
-        type: boolean
-
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: windows-release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
-  windows:
+  build:
+    if: github.actor == github.repository_owner
+    uses: ./.github/workflows/windows-build.yml
+    with:
+      tag: ${{ inputs.tag }}
+      arm64: ${{ inputs.arm64 }}
+      artifact_name: build-windows-${{ github.run_id }}
+    permissions:
+      contents: read
+
+  publiceren:
     # Publicatieregel (constitutie 8, #558): alleen de eigenaar publiceert. Een collaborator met push
     # kan deze workflow starten, maar de taak slaat over en er komt niets op de release. Het
     # environment 'release' hoort daarnaast een verplichte beoordelaar (de eigenaar) te hebben; dat is
     # een eenmalige instelling in GitHub (docs/RELEASEN.md).
-    if: github.actor == github.repository_owner
-    # losse aanroep: environment release (verplichte beoordelaar); vanuit release.yml bouwt hij alleen een artifact en publiceert hij niets
-    environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
-    runs-on: windows-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash
+    needs: build
+    if: github.actor == github.repository_owner && github.event_name == 'workflow_dispatch'
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ARM64: ${{ inputs.arm64 }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || inputs.tag }}
+          ref: ${{ inputs.tag }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
 
-      - name: De gestagede wereld van de release
-        if: ${{ inputs.wereld_artifact == '' }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/gde-world"
-          gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
-            || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
-          # tar op Windows leest "D:..." als een andere computer: eerst naar de map
-          cd "$RUNNER_TEMP/gde-world"
-          tar xzf gde-world.tgz
-          test -f world/index.json
-          echo "GDE_PREBUILT_WORLD=$(cygpath -w "$RUNNER_TEMP/gde-world/world")" >> "$GITHUB_ENV"
-
-      - name: De gestagede wereld van de run
-        if: ${{ inputs.wereld_artifact != '' }}
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.wereld_artifact }}
-          path: ${{ runner.temp }}/gde-world
-
-      - name: Wereld uitpakken (uit de run)
-        if: ${{ inputs.wereld_artifact != '' }}
-        run: |
-          # tar op Windows leest "D:..." als een andere computer: eerst naar de map
-          cd "$RUNNER_TEMP/gde-world"
-          tar xzf gde-world.tgz
-          test -f world/index.json
-          echo "GDE_PREBUILT_WORLD=$(cygpath -w "$RUNNER_TEMP/gde-world/world")" >> "$GITHUB_ENV"
-
-      - name: npm ci
-        working-directory: desktop
-        run: npm ci
-
-      # De Rust-rekenkernen (ADR 0076): de stage bouwt game/wasm/gde-kernels.wasm als de target er is; zonder target (of bij een fout) draait het spel op de JS-terugval.
-      - name: Rust-rekenkernen (wasm32-target)
-        continue-on-error: true
-        run: rustup target add wasm32-unknown-unknown
-
-      - name: Stage en exe
-        working-directory: desktop
-        env:
-          # #1644: geluid in de stage naar Opus; staat er geen ffmpeg op de runner, dan slaat de stage dit over met een melding
-          GDE_AUDIO_OPUS: '1'
-        run: |
-          npm run stage
-          npx electron-builder --win --x64 --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
-
-      # alleen met de optie arm64 (standaard uit): cross-build, alleen de portable, met een eigen naam
-      - name: Stage en exe (ARM64)
-        if: ${{ inputs.arm64 }}
-        working-directory: desktop
-        run: |
-          VERSION="${TAG#v}"
-          npx electron-builder --win portable --arm64 --publish never --config.portable.artifactName="GDE-Groningen-$VERSION-windows-arm64-portable.exe" --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
-
-      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld (zelfde bron als de
-      # Linux- en macOS-zips). De pakkettest keurt de inhoud tegen het manifest.
-      - name: Serverpakket (Windows)
-        run: |
-          VERSION="${TAG#v}"
-          node scripts/server_pakket_test.mjs
-          node scripts/server_pakket.mjs --platform=windows --versie="$VERSION" --uit=desktop/dist
-          test -s "desktop/dist/GDE-Groningen-$VERSION-server-windows.zip"
-
-      - name: Controleren
-        working-directory: desktop
-        run: |
-          VERSION="${TAG#v}"
-          ls -l dist
-          for EXE in "dist/GDE-Groningen-$VERSION-windows-portable.exe" "dist/GDE-Groningen-$VERSION-windows-setup.exe"; do
-            test -s "$EXE"
-            head -c 2 "$EXE" | od -An -c | grep -q 'M   Z'
-          done
-          ZIP="dist/GDE-Groningen-$VERSION-windows.zip"
-          test -s "$ZIP"
-          head -c 2 "$ZIP" | od -An -c | grep -q 'P   K'
+          name: build-windows-${{ github.run_id }}
+          path: dist
 
       - name: Naar de release
-        if: ${{ !inputs.alleen_artifact }}
-        working-directory: desktop
         run: |
+          set -euo pipefail
           VERSION="${TAG#v}"
           gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-setup.exe" "dist/GDE-Groningen-$VERSION-windows.zip" "dist/GDE-Groningen-$VERSION-windows-portable.exe" "dist/GDE-Groningen-$VERSION-server-windows.zip" --clobber
-          if [ "${{ inputs.arm64 }}" = "true" ]; then
+          if [ "$ARM64" = "true" ]; then
             test -s "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe" --clobber
           fi
@@ -174,32 +81,17 @@ jobs:
       # De lokale SHA256SUMS hoort bij de lokaal gebouwde Windows-bestanden; deze workflow vervangt ze
       # (--clobber), dus de hash moet opnieuw (#576). De regel van gde-world.tgz blijft staan.
       - name: SHA256SUMS opnieuw na de upload
-        if: ${{ !inputs.alleen_artifact }}
-        working-directory: desktop
         run: |
+          set -euo pipefail
           VERSION="${TAG#v}"
           gh release download "$TAG" -p SHA256SUMS.txt -D dist --clobber || true
           FILES="dist/GDE-Groningen-$VERSION-windows-setup.exe dist/GDE-Groningen-$VERSION-windows.zip dist/GDE-Groningen-$VERSION-windows-portable.exe dist/GDE-Groningen-$VERSION-server-windows.zip"
-          if [ "${{ inputs.arm64 }}" = "true" ]; then FILES="$FILES dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"; fi
+          if [ "$ARM64" = "true" ]; then FILES="$FILES dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"; fi
           if [ -f dist/SHA256SUMS.txt ]; then
             grep -v -E 'GDE-Groningen-.*windows.*(portable\.exe|setup\.exe|windows\.zip)$' dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
           else
             : > dist/SHA256SUMS.new
           fi
-          for f in $FILES; do node ../scripts/release_hashes.mjs "$f" >> dist/SHA256SUMS.new; done
+          for f in $FILES; do node scripts/release_hashes.mjs "$f" >> dist/SHA256SUMS.new; done
           mv dist/SHA256SUMS.new dist/SHA256SUMS.txt
           gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ inputs.alleen_artifact }}
-        with:
-          name: build-windows
-          path: |
-            desktop/dist/GDE-Groningen-*-windows-setup.exe
-            desktop/dist/GDE-Groningen-*-windows.zip
-            desktop/dist/GDE-Groningen-*-windows-portable.exe
-            desktop/dist/GDE-Groningen-*-server-windows.zip
-            desktop/dist/GDE-Groningen-*-windows-arm64-portable.exe
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14

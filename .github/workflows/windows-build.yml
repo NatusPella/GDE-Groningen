@@ -1,0 +1,150 @@
+# Herbruikbare alleen-lezen Windows-bouwworkflow (installer, zip en portable; ADR 0061).
+# Aangeroepen door release.yml en windows-release.yml: bouwt alleen een artifact met contents: read
+# en publiceert zelf niets (publicatie gebeurt in een aparte taak met environment release).
+name: Windows-build
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      ref:
+        required: false
+        default: ''
+        type: string
+      wereld_artifact:
+        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
+        required: false
+        default: ''
+        type: string
+      arm64:
+        required: false
+        default: false
+        type: boolean
+      artifact_name:
+        description: 'Naam van het bouwartifact'
+        required: false
+        default: 'build-windows'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    # Publicatieregel (constitutie 8, #558): alleen de eigenaar bouwt releaseartifacts.
+    if: github.actor == github.repository_owner
+    environment: build
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || inputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: De gestagede wereld van de release
+        if: ${{ inputs.wereld_artifact == '' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
+            || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
+          # tar op Windows leest "D:..." als een andere computer: eerst naar de map
+          cd "$RUNNER_TEMP/gde-world"
+          tar xzf gde-world.tgz
+          test -f world/index.json
+          echo "GDE_PREBUILT_WORLD=$(cygpath -w "$RUNNER_TEMP/gde-world/world")" >> "$GITHUB_ENV"
+
+      - name: De gestagede wereld van de run
+        if: ${{ inputs.wereld_artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.wereld_artifact }}
+          path: ${{ runner.temp }}/gde-world
+
+      - name: Wereld uitpakken (uit de run)
+        if: ${{ inputs.wereld_artifact != '' }}
+        run: |
+          # tar op Windows leest "D:..." als een andere computer: eerst naar de map
+          cd "$RUNNER_TEMP/gde-world"
+          tar xzf gde-world.tgz
+          test -f world/index.json
+          echo "GDE_PREBUILT_WORLD=$(cygpath -w "$RUNNER_TEMP/gde-world/world")" >> "$GITHUB_ENV"
+
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci
+
+      # De Rust-rekenkernen (ADR 0076): de stage bouwt game/wasm/gde-kernels.wasm als de target er is; zonder target (of bij een fout) draait het spel op de JS-terugval.
+      - name: Rust-rekenkernen (wasm32-target)
+        continue-on-error: true
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Stage en exe
+        working-directory: desktop
+        env:
+          # #1644: geluid in de stage naar Opus; staat er geen ffmpeg op de runner, dan slaat de stage dit over met een melding
+          GDE_AUDIO_OPUS: '1'
+        run: |
+          npm run stage
+          npx electron-builder --win --x64 --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
+
+      # alleen met de optie arm64 (standaard uit): cross-build, alleen de portable, met een eigen naam
+      - name: Stage en exe (ARM64)
+        if: ${{ inputs.arm64 }}
+        working-directory: desktop
+        run: |
+          VERSION="${TAG#v}"
+          npx electron-builder --win portable --arm64 --publish never --config.portable.artifactName="GDE-Groningen-$VERSION-windows-arm64-portable.exe" --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
+
+      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld (zelfde bron als de
+      # Linux- en macOS-zips). De pakkettest keurt de inhoud tegen het manifest.
+      - name: Serverpakket (Windows)
+        run: |
+          VERSION="${TAG#v}"
+          node scripts/server_pakket_test.mjs
+          node scripts/server_pakket.mjs --platform=windows --versie="$VERSION" --uit=desktop/dist
+          test -s "desktop/dist/GDE-Groningen-$VERSION-server-windows.zip"
+
+      - name: Controleren
+        working-directory: desktop
+        run: |
+          VERSION="${TAG#v}"
+          ls -l dist
+          for EXE in "dist/GDE-Groningen-$VERSION-windows-portable.exe" "dist/GDE-Groningen-$VERSION-windows-setup.exe"; do
+            test -s "$EXE"
+            head -c 2 "$EXE" | od -An -c | grep -q 'M   Z'
+          done
+          ZIP="dist/GDE-Groningen-$VERSION-windows.zip"
+          test -s "$ZIP"
+          head -c 2 "$ZIP" | od -An -c | grep -q 'P   K'
+          if [ "${{ inputs.arm64 }}" = "true" ]; then
+            test -s "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: |
+            desktop/dist/GDE-Groningen-*-windows-setup.exe
+            desktop/dist/GDE-Groningen-*-windows.zip
+            desktop/dist/GDE-Groningen-*-windows-portable.exe
+            desktop/dist/GDE-Groningen-*-server-windows.zip
+            desktop/dist/GDE-Groningen-*-windows-arm64-portable.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

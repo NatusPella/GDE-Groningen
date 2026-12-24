@@ -20,9 +20,16 @@ const jobBlock = (name) => (jobs.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || 
 ok(/^on:\n  workflow_dispatch:/m.test(wf), 'start alleen met workflow_dispatch');
 ok(!/^\s*(push|pull_request|schedule|workflow_run):/m.test(wf), 'geen andere triggers');
 ok(/^      ref:/m.test(wf), 'input ref');
-ok(/permissions:\n  contents: read\n  pages: write\n  id-token: write/.test(wf), 'rechten: contents read, pages write, id-token write');
+const topPerms = (t) => (t.split(/^jobs:\n/m)[0] || '').match(/^permissions:\n(?:  .*\n)*/m)?.[0] || '';
+ok(/^permissions:\n  contents: read\n$/m.test(topPerms(wf)), 'rechten op topniveau: alleen contents: read');
+ok(!/(?:pages|id-token|contents):\s*write/.test(jobBlock('build')), 'build-job heeft geen schrijfrechten');
+ok(/permissions:\n      pages: write\n      id-token: write/.test(jobBlock('deploy')), 'deploy-job heeft pages: write en id-token: write');
 ok(/concurrency:\n  group: pages\n  cancel-in-progress: false/.test(wf), 'concurrency pages zonder annuleren');
-ok(read('.github/workflows/pages.yml').includes('group: pages\n'), 'de marketingworkflow deelt de concurrency-groep');
+const pagesWf = read('.github/workflows/pages.yml');
+const pagesJobs = pagesWf.split(/^jobs:\n/m)[1] || '';
+const pagesJobBlock = (name) => (pagesJobs.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || '').split(/^  \S+:\n/m)[0];
+ok(pagesWf.includes('group: pages\n'), 'de marketingworkflow deelt de concurrency-groep');
+ok(/^permissions:\n  contents: read\n$/m.test(topPerms(pagesWf)) && !/(?:pages|id-token|contents):\s*write/.test(pagesJobBlock('build')) && /permissions:\n      pages: write\n      id-token: write/.test(pagesJobBlock('deploy')), 'pages.yml: topniveau alleen lezen, schrijfrechten alleen op deploy');
 for (const j of ['build', 'deploy']) ok(/if: github\.actor == github\.repository_owner/.test(jobBlock(j)), `owner-guard op job ${j}`);
 ok(/environment:\n      name: github-pages/.test(jobBlock('deploy')), 'deploy gebruikt environment github-pages');
 ok(/actions\/upload-pages-artifact@v3/.test(wf) && /actions\/deploy-pages@v4/.test(wf), 'upload-pages-artifact en deploy-pages');

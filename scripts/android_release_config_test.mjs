@@ -13,7 +13,8 @@ const ok = (naam, f) => { f(); n++; };
 const gradle = rd('../android/android/app/build.gradle');
 const capConfig = JSON.parse(rd('../android/capacitor.config.json'));
 const buildMjs = rd('../android/scripts/build.mjs');
-const workflow = rd('../.github/workflows/android-release.yml');
+const workflow = rd('../.github/workflows/android-build.yml');
+const releaseWorkflow = rd('../.github/workflows/android-release.yml');
 const gitignore = rd('../.gitignore');
 const androidGitignore = rd('../android/.gitignore');
 const benchmarkManifest = rd('../android/android/app/src/benchmark/AndroidManifest.xml');
@@ -60,6 +61,7 @@ ok('workflow: secrets geven release, anders debug met waarschuwing', () => {
   assert.ok(workflow.includes('::warning::'), 'terugval op debug waarschuwt zichtbaar');
   assert.ok(workflow.includes('application-debuggable'), 'CI faalt als release toch debuggable is');
   assert.ok(workflow.includes('apksigner'), 'CI controleert de handtekening');
+  assert.ok(releaseWorkflow.includes('uses: ./.github/workflows/android-build.yml') && releaseWorkflow.includes('secrets: inherit'), 'android-release.yml geeft de sleutel-secrets door aan android-build.yml');
 });
 
 console.log(`android_release_config_test: ${n} blokken groen`);
