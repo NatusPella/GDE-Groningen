@@ -61,7 +61,7 @@ function keyCap(k, ctx) {
 // A keyboard key as an icon of the Kenney Input Prompts set (game/fonts/input, CC0): the glyph draws its own key
 // (arrow, Enter, Esc, space bar, letter), so the plate around it steps back (.is-kbg in a11y.css). A key without a glyph keeps its word.
 const KEY_LABEL = { ' ': 'Spatie', shift: 'Shift', control: 'Ctrl', tab: 'Tab', backspace: 'Backspace', escape: 'Esc', enter: 'Enter', arrowup: 'Pijl omhoog', arrowdown: 'Pijl omlaag', arrowleft: 'Pijl links', arrowright: 'Pijl rechts' };
-function keyGlyphInner(phys) {
+export function keyGlyphInner(phys) {
   const k = String(phys);
   const g = keyGlyph(k === ' ' ? 'space' : k === 'control' ? 'ctrl' : k);
   if (!g) return null;
@@ -96,7 +96,7 @@ export function hintCapHtml(label) {
   const kg = keyLabelGlyph(label);
   return `<span class="m-kc is-kbg">${kg || keyLabelHtml(label)}</span>`;
 }
-const keyInner = (phys) => keyGlyphInner(phys) || esc(keyName(phys));
+export const keyInner = (phys) => keyGlyphInner(phys) || esc(keyName(phys));
 
 // Running text (already HTML-escaped) with keys as keycaps: {E}, {SPACE}, {LMB}, [E], (E), and the
 // spoken forms "druk (op) E", "houd E". New texts use {TOKEN}: it follows rebinding and the pad.

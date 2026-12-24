@@ -2,7 +2,7 @@
 // 'Alleen toetsenbord' zet ze alle drie op een toets. Puur, geen DOM (scripts/muisbinds_test.mjs). input.js vertaalt een knop of toets
 // naar de handeling; de instelling muisBinds { actie: bron } bewaart alleen wat afwijkt. Bron: 'knop0'..'knop4' of 'toets:<toets>'.
 // Lokaal per speler (setting muisBinds); niets in de snapshot of over het net.
-import { KEY_ACTIONS, contextKeyActions, isScopedBinds, physicalKey } from './controls.js';
+import { BIND_CONTEXTS, KEY_ACTIONS, physicalKey } from './controls.js';
 
 export const MUIS_ACTIES = [
   ['schieten', 'Schieten, slaan of gebruiken', 'knop0'],
@@ -29,17 +29,13 @@ const actieVan = (binds, bron) => (MUIS_ACTIES.find(([a]) => muisBron(binds, a) 
 export const actieVoorKnop = (binds, n) => actieVan(binds, knopBron(n));
 export const actieVoorToets = (binds, k) => { const b = toetsBron(k); return b ? actieVan(binds, b) : null; };
 
-// Een toets die al een toetsactie heeft kan geen muishandeling worden (en andersom blijft zijn herbinden de baas).
-const MUIS_CONTEXTS = ['foot', 'vehicle', 'aircraft'];
+// Een toets die al een toetsactie heeft (algemeen of in een situatie) kan geen muishandeling worden.
 export function toetsBezet(keyBinds, k) {
-  if (isScopedBinds(keyBinds)) {
-    for (const ctx of MUIS_CONTEXTS) {
-      const hit = contextKeyActions(ctx).find(([c]) => physicalKey(keyBinds, c, ctx) === k);
-      if (hit) return hit[0];
-    }
-    return null;
+  for (const ctx of BIND_CONTEXTS) {
+    const hit = KEY_ACTIONS.find(([c]) => physicalKey(keyBinds, c, ctx) === k);
+    if (hit) return hit[0];
   }
-  return (KEY_ACTIONS.find(([c]) => physicalKey(keyBinds, c) === k) || [null])[0];
+  return null;
 }
 
 // Bindt een actie aan een bron; een bron die een andere muisactie al had ruilt met de oude bron van deze actie.

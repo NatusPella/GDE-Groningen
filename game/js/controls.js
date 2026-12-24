@@ -71,7 +71,6 @@ export const BIND_CONTEXT_TABS = [
   ['aircraft', 'Lucht'],
   ['menu', 'Menu'],
 ];
-const BIND_CONTEXT_SET = new Set(BIND_CONTEXTS);
 
 // Maps every live gameplay situation (gamepad.js context() / PAD_MAPS) to one remapping context.
 const SITUATION_TO_CONTEXT = {
@@ -113,150 +112,54 @@ export function setActiveBindContext(ctx) { activeBindContext = bindContextFor(c
 export function setContextProvider(fn) { contextProvider = typeof fn === 'function' ? fn : null; }
 export function getActiveBindContext() { return contextProvider ? bindContextFor(contextProvider()) : activeBindContext; }
 
-// Keyboard action metadata split by remapping context so multi-mode keys (e, q, control, space)
-// appear as distinct actions in each relevant context instead of bundled rows.
-export const KEY_ACTIONS_BY_CONTEXT = {
-  foot: [
-    ['w', 'Vooruit lopen', 'beweging'],
-    ['s', 'Achteruit lopen', 'beweging'],
-    ['a', 'Links lopen', 'beweging'],
-    ['d', 'Rechts lopen', 'beweging'],
-    [' ', 'Springen, over hek of auto klimmen, uit het water klimmen', 'beweging'],
-    ['shift', 'Rennen, duiken', 'beweging'],
-    ['control', 'Bukken', 'beweging'],
-    ['e', 'Instappen (ook vanuit het water in een boot), praten, gebruiken, gaan zitten en weer opstaan', 'actie'],
-    ['f', 'Instappen, gebruiken (tweede toets)', 'actie'],
-    ['k', 'Kusje', 'actie'],
-    ['0', 'Iemand groeten of aanspreken; bij een bellende getuige: sorry zeggen en het goedmaken met geld', 'actie'],
-    ['6', 'Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5)', 'actie'],
-    ['i', 'Hengelen aan de waterkant', 'actie'],
-    ['7', 'Samen spelen: roepen "Kom hier" (een baken voor iedereen)', 'actie'],
-    ['8', 'Samen spelen: roepen "Help!"', 'actie'],
-    ['9', 'Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)', 'actie'],
-    ['t', 'Samen spelen: wiel met snelle zinnen, emotes en doel delen; zittend: tijd sneller', 'actie'],
-    ['q', 'Voetbal: van speler wisselen', 'actie'],
-    ['h', 'Samen spelen bij inbraak: bewoner afleiden (met Shift: inbreker waarschuwen)', 'actie'],
-    ['v', 'Filmcamera', 'actie'],
-    ['r', 'Lak of garagemenu', 'actie'],
-    ['c', 'Eerste persoon aan of uit (in de browser {G})', 'actie'],
-    ['x', 'Polsstok (vasthouden laadt, loslaten springt)', 'actie'],
-    ['tab', 'Volgend doelwit tijdens het richten; in een sessie: spelerslijst', 'wapens'],
-    ['1', 'Slaan', 'wapens'],
-    ['2', 'Pistool', 'wapens'],
-    ['3', 'Geweer', 'wapens'],
-    ['4', 'Gooien: carbidbus, vuurwerk', 'wapens'],
-    ['5', 'Routepunt naar je eigen doel (nog eens: weg)', 'menu'],
-    ['m', 'Kaart', 'menu'],
-    ['o', 'Verhaalstap overslaan', 'menu'],
-    ['n', 'Volgende zender; vasthouden: zenderwiel; met Shift: radio aan of uit; met Alt: vorige zender', 'menu'],
-    ['u', 'Geluid aan of uit', 'menu'],
-    ['backspace', 'Minigame stoppen', 'menu'],
-  ],
-  vehicle: [
-    ['w', 'Gas geven; trein: gas', 'beweging'],
-    ['s', 'Remmen, achteruit; trein: rem', 'beweging'],
-    ['a', 'Links sturen', 'beweging'],
-    ['d', 'Rechts sturen', 'beweging'],
-    [' ', 'Handrem; trein: noodrem', 'beweging'],
-    ['shift', 'Sneller, wheelie op de motor', 'beweging'],
-    ['control', 'Fiets: voorwieltruc', 'beweging'],
-    ['.', 'Handmatig schakelen: een versnelling hoger', 'beweging'],
-    [',', 'Handmatig schakelen: een versnelling lager', 'beweging'],
-    ['j', 'Handmatig met koppeling: koppeling indrukken', 'beweging'],
-    ['e', 'Uitstappen', 'actie'],
-    ['f', 'Uitstappen (tweede toets)', 'actie'],
-    ['k', 'Bus: knielen; trein: deuren openen of sluiten', 'actie'],
-    ['6', 'Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5)', 'actie'],
-    ['i', 'Hengelen in een stilliggende boot', 'actie'],
-    ['y', 'Samen spelen: het stuur aan je bijrijder geven, terugnemen of erom vragen', 'actie'],
-    ['7', 'Samen spelen: roepen "Kom hier" (een baken voor iedereen)', 'actie'],
-    ['8', 'Samen spelen: roepen "Help!"', 'actie'],
-    ['9', 'Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)', 'actie'],
-    ['t', 'Trekker: hef omhoog of omlaag; trein: door de trein lopen; Samen spelen: snelle zinnen', 'actie'],
-    ['q', 'Achterom kijken; skûtsje: zeil aanhalen', 'actie'],
-    ['z', 'Skûtsje: zeil vieren', 'actie'],
-    ['-', 'Snelheid vasthouden aan of uit (trekker en truck)', 'actie'],
-    ['h', 'Toeteren; trein: fluit', 'actie'],
-    ['l', 'Zwaailicht en sirene', 'actie'],
-    ['[', 'Richtingaanwijzer links (nog eens: uit)', 'actie'],
-    [']', 'Richtingaanwijzer rechts (nog eens: uit)', 'actie'],
-    ['p', 'Alarmlichten aan of uit', 'actie'],
-    ['v', 'Filmcamera', 'actie'],
-    ['r', 'Lak of garagemenu; trekker: tanken', 'actie'],
-    ['c', 'Eerste persoon of cabinecamera aan of uit (in de browser {G})', 'actie'],
-    ['x', 'Trekker of quad: werktuig of aanhanger koppelen of ontkoppelen (stilstaand)', 'actie'],
-    ['g', 'Bus: dienst overnemen; rondvaartboot: kadedienst; trein: dienst beginnen; trekker: aftakas', 'actie'],
-    ['tab', 'In een sessie: spelerslijst', 'actie'],
-    ['5', 'Routepunt naar je eigen doel (nog eens: weg)', 'menu'],
-    ['m', 'Kaart', 'menu'],
-    ['o', 'Bus: deuren; verhaalstap overslaan', 'menu'],
-    ['n', 'Volgende zender; vasthouden: zenderwiel; met Shift: radio aan of uit; met Alt: vorige zender', 'menu'],
-    ['u', 'Geluid aan of uit', 'menu'],
-    ['backspace', 'Dienst of minigame stoppen', 'menu'],
-  ],
-  aircraft: [
-    ['w', 'Heli: vooruit; vliegtuig: gas; duif: vooruit', 'beweging'],
-    ['s', 'Heli: remmen, achteruit; vliegtuig: gas terug; duif: afremmen', 'beweging'],
-    ['a', 'Heli: links draaien; vliegtuig: links rollen; duif: links', 'beweging'],
-    ['d', 'Heli: rechts draaien; vliegtuig: rechts rollen; duif: rechts', 'beweging'],
-    [' ', 'Heli: omhoog; vliegtuig: neus omhoog (ook pijltje omhoog); duif: klapwieken', 'beweging'],
-    ['shift', 'Heli: sneller; vliegtuig: remmen op de baan; duif: sneller', 'beweging'],
-    ['control', 'Heli: omlaag; vliegtuig: neus omlaag (ook pijltje omlaag); duif: pikken en landen', 'beweging'],
-    ['e', 'Vliegtuig: roer rechts; heli: uitstappen; duif: pikken', 'actie'],
-    ['f', 'Vliegtuig: uitstappen (stilstaand); duif: poepen', 'actie'],
-    ['k', 'Vliegtuig: kleppen', 'actie'],
-    ['q', 'Vliegtuig: roer links; duif: rondkijken', 'actie'],
-    ['g', 'Vliegtuig: landingsgestel in of uit', 'actie'],
-    ['l', 'Landingslicht aan of uit', 'actie'],
-    ['c', 'Eerste persoon aan of uit (in de browser {G}); duif: koeren', 'actie'],
-    ['x', 'Duif: weer mens worden', 'actie'],
-    ['v', 'Heli: filmcamera', 'actie'],
-    ['7', 'Samen spelen: roepen "Kom hier" (een baken voor iedereen)', 'actie'],
-    ['8', 'Samen spelen: roepen "Help!"', 'actie'],
-    ['9', 'Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)', 'actie'],
-    ['t', 'Samen spelen: wiel met snelle zinnen, emotes en doel delen', 'actie'],
-    ['tab', 'In een sessie: spelerslijst', 'actie'],
-    ['5', 'Routepunt naar je eigen doel (nog eens: weg)', 'menu'],
-    ['m', 'Kaart', 'menu'],
-    ['o', 'Verhaalstap overslaan', 'menu'],
-    ['n', 'Volgende zender; vasthouden: zenderwiel; met Shift: radio aan of uit; met Alt: vorige zender', 'menu'],
-    ['u', 'Geluid aan of uit', 'menu'],
-    ['backspace', 'Vluchtdienst of les stoppen', 'menu'],
-  ],
-  menu: [
-    [' ', 'Kaart: naar jezelf springen; filmpje overslaan', 'menu'],
-    ['q', 'Vorig tabblad of onderdeel', 'menu'],
-    ['e', 'Volgend tabblad of onderdeel', 'menu'],
-    ['[', 'Vorig tabblad, uitzoomen op de kaart', 'menu'],
-    [']', 'Volgend tabblad, inzoomen op de kaart', 'menu'],
-    ['tab', 'Volgend veld of onderdeel', 'menu'],
-    ['m', 'Kaart openen of sluiten', 'menu'],
-    ['u', 'Geluid aan of uit', 'menu'],
-    ['backspace', 'Terug', 'menu'],
-  ],
-};
-
-export function contextKeyActions(ctx = getActiveBindContext()) {
-  return KEY_ACTIONS_BY_CONTEXT[bindContextFor(ctx)] || KEY_ACTIONS_BY_CONTEXT.foot;
-}
-
-// Detects whether a binds object uses the scoped schema ({ foot?: {...}, ... })
-// rather than a flat legacy { canonical: physical } map.
-export function isScopedBinds(binds) {
-  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return false;
-  let hasContextObj = false;
-  for (const k of Object.keys(binds)) {
-    const v = binds[k];
-    if (BIND_CONTEXT_SET.has(k) && v && typeof v === 'object' && !Array.isArray(v)) hasContextObj = true;
-    else return false;
+// Binds use a flat base map `{ canonical: physical }` at top level (directly readable by older
+// versions) plus optional per-context diff maps (`{ foot?, vehicle?, aircraft?, menu? }`).
+// Any context without its own override falls back to the flat base, and every context uses the
+// full `KEY_ACTIONS` list so newly added keys are never omitted.
+function normalizeFlatKeyMap(binds) {
+  const out = {};
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return out;
+  for (const [c] of KEY_ACTIONS) {
+    const p = binds[c];
+    if (typeof p !== 'string' || !isBindableKey(p) || p === defaultKey(c)) continue;
+    out[c] = p;
   }
-  return hasContextObj;
+  // Een actie die er later bij kwam (G, 11-12) en waarvan de standaardtoets al door een eerdere keuze van de speler bezet is: die
+  // ruilt naar de vrijgekomen toets van die keuze (zoals bindKey ruilt), zodat een bewaarde indeling nooit verdwijnt.
+  for (const c of LATER_ACTIONS) {
+    if (!CANON.has(c) || out[c] !== undefined) continue;
+    const holder = KEY_ACTIONS.find(([o]) => o !== c && out[o] === defaultKey(c));
+    if (!holder) continue;
+    const free = defaultKey(holder[0]);
+    if (KEY_ACTIONS.every(([o]) => (out[o] || defaultKey(o)) !== free)) out[c] = free;
+  }
+  const seen = new Set();
+  for (const [c] of KEY_ACTIONS) {
+    const p = out[c] || defaultKey(c);
+    if (seen.has(p)) delete out[c];
+    seen.add(out[c] || defaultKey(c));
+  }
+  // a reset entry can collide again; fall back to the defaults then
+  const all = KEY_ACTIONS.map(([c]) => out[c] || defaultKey(c));
+  if (new Set(all).size !== all.length) return {};
+  return out;
 }
 
-function flatKeyMap(binds, ctx) {
-  if (!binds || typeof binds !== 'object') return null;
-  if (isScopedBinds(binds)) return binds[bindContextFor(ctx)] || null;
-  return binds;
+function normalizeContextKeyDiff(ctxBinds, base) {
+  if (!ctxBinds || typeof ctxBinds !== 'object' || Array.isArray(ctxBinds)) return {};
+  const eff = {};
+  for (const [c] of KEY_ACTIONS) {
+    const p = ctxBinds[c];
+    eff[c] = typeof p === 'string' && isBindableKey(p) ? p : (base[c] || defaultKey(c));
+  }
+  const all = KEY_ACTIONS.map(([c]) => eff[c]);
+  if (new Set(all).size !== all.length) return {};
+  const diff = {};
+  for (const [c] of KEY_ACTIONS) {
+    const basePhys = base[c] || defaultKey(c);
+    if (eff[c] !== basePhys) diff[c] = eff[c];
+  }
+  return diff;
 }
 
 export function isBindableKey(k) {
@@ -275,131 +178,74 @@ let platformKeys = typeof window !== 'undefined' && !inDesktopApp() ? BROWSER_KE
 export function setKeyPlatform(kind) { platformKeys = kind === 'browser' ? BROWSER_KEYS : {}; }
 export function defaultKey(canon) { return platformKeys[canon] || canon; }
 
-// binds: scoped { foot?: { canon: phys }, ... } or flat legacy { canon: phys }.
+// Resolves the physical key for `canon` in `ctx` (defaults to the active gameplay context).
+// A situation without its own override falls back to the flat base layout; `ctx === 'all'`
+// or `ctx === null` reads the flat base layout directly.
 export function physicalKey(binds, canon, ctx = getActiveBindContext()) {
-  const m = flatKeyMap(binds, ctx);
-  const p = m && m[canon];
-  return typeof p === 'string' && p ? p : defaultKey(canon);
-}
-
-function normalizeFlatKeyMap(binds, actions) {
-  const out = {};
-  if (!binds || typeof binds !== 'object') return out;
-  const actionKeys = new Set(actions.map(([c]) => c));
-  for (const [c] of actions) {
-    const p = binds[c];
-    if (typeof p !== 'string' || !isBindableKey(p) || p === defaultKey(c)) continue;
-    out[c] = p;
-  }
-  // Een actie die er later bij kwam (G, 11-12) en waarvan de standaardtoets al door een eerdere keuze van de speler bezet is: die
-  // ruilt naar de vrijgekomen toets van die keuze (zoals bindKey ruilt), zodat een bewaarde indeling nooit verdwijnt.
-  for (const c of LATER_ACTIONS) {
-    if (!actionKeys.has(c) || out[c] !== undefined) continue;
-    const holder = actions.find(([o]) => o !== c && out[o] === defaultKey(c));
-    if (!holder) continue;
-    const free = defaultKey(holder[0]);
-    if (actions.every(([o]) => (out[o] || defaultKey(o)) !== free)) out[c] = free;
-  }
-  const seen = new Set();
-  for (const [c] of actions) {
-    const p = out[c] || defaultKey(c);
-    if (seen.has(p)) delete out[c];
-    seen.add(out[c] || defaultKey(c));
-  }
-  // a reset entry can collide again; fall back to the defaults then
-  const all = actions.map(([c]) => out[c] || defaultKey(c));
-  if (new Set(all).size !== all.length) return {};
-  return out;
-}
-
-// Binds `canon` to the physical key `phys`. When `ctx` is given (or `binds` is scoped),
-// conflict checks and swaps stay inside that single context so keys can be reused across
-// mutually exclusive contexts. Returns the new binds and the action that moved (or null).
-export function bindKey(binds, canon, phys, ctx) {
-  if (ctx !== undefined || isScopedBinds(binds)) {
-    const c = bindContextFor(ctx !== undefined ? ctx : getActiveBindContext());
-    const actions = contextKeyActions(c);
-    const valid = actions.some(([k]) => k === canon);
-    const scoped = migrateKeyBinds(binds);
-    if (!valid || !isBindableKey(phys)) return { binds: scoped, swapped: null };
-    const cur = { ...(scoped[c] || {}) };
-    const old = cur[canon] || defaultKey(canon);
-    let swapped = null;
-    for (const [a] of actions) {
-      if (a !== canon && (cur[a] || defaultKey(a)) === phys) { cur[a] = old; swapped = a; }
+  if (binds && typeof binds === 'object') {
+    if (ctx !== 'all' && ctx !== null) {
+      const ov = binds[bindContextFor(ctx)];
+      if (ov && typeof ov === 'object' && typeof ov[canon] === 'string' && ov[canon]) return ov[canon];
     }
-    cur[canon] = phys;
-    const clean = normalizeFlatKeyMap(cur, actions);
-    const next = { ...scoped };
-    if (Object.keys(clean).length) next[c] = clean;
-    else delete next[c];
-    return { binds: next, swapped };
+    if (typeof binds[canon] === 'string' && binds[canon]) return binds[canon];
   }
-  const out = { ...(binds || {}) };
-  if (!CANON.has(canon) || !isBindableKey(phys)) return { binds: out, swapped: null };
-  const old = physicalKey(out, canon);
+  return defaultKey(canon);
+}
+
+// Binds `canon` to the physical key `phys`. Without `ctx` (or with `'all'` / `null`),
+// edits the flat base layout so every context without an override inherits it. With a
+// specific `ctx`, swaps only inside that context and stores only the diff against the base.
+export function bindKey(binds, canon, phys, ctx) {
+  const norm = normalizeKeyBinds(binds);
+  if (!CANON.has(canon) || !isBindableKey(phys)) return { binds: norm, swapped: null };
+  if (ctx === undefined || ctx === null || ctx === 'all') {
+    const base = normalizeFlatKeyMap(norm);
+    const old = base[canon] || defaultKey(canon);
+    let swapped = null;
+    for (const [c] of KEY_ACTIONS) {
+      if (c !== canon && (base[c] || defaultKey(c)) === phys) { base[c] = old; swapped = c; }
+    }
+    base[canon] = phys;
+    const combined = { ...base };
+    for (const c of BIND_CONTEXTS) if (norm[c]) combined[c] = norm[c];
+    return { binds: normalizeKeyBinds(combined), swapped };
+  }
+  const c = bindContextFor(ctx);
+  const cur = {};
+  for (const [k] of KEY_ACTIONS) cur[k] = physicalKey(norm, k, c);
+  const old = cur[canon];
   let swapped = null;
-  for (const [c] of KEY_ACTIONS) {
-    if (c !== canon && physicalKey(out, c) === phys) { out[c] = old; swapped = c; }
+  for (const [a] of KEY_ACTIONS) {
+    if (a !== canon && cur[a] === phys) { cur[a] = old; swapped = a; }
   }
-  out[canon] = phys;
-  return { binds: normalizeKeyBinds(out), swapped };
+  cur[canon] = phys;
+  return { binds: normalizeKeyBinds({ ...norm, [c]: cur }), swapped };
 }
 
 // Drops unknown, identity and duplicate entries (a damaged save) so the
-// result is always a clean one-key-per-action table (per context when scoped).
-export function normalizeKeyBinds(binds, ctx) {
+// result is always a clean flat base plus optional per-context diffs.
+export function normalizeKeyBinds(binds) {
   if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
-  if (ctx !== undefined) {
-    const m = isScopedBinds(binds) ? binds[bindContextFor(ctx)] : binds;
-    return normalizeFlatKeyMap(m, contextKeyActions(ctx));
-  }
-  if (isScopedBinds(binds)) {
-    const out = {};
-    for (const c of BIND_CONTEXTS) {
-      if (!binds[c] || typeof binds[c] !== 'object') continue;
-      const clean = normalizeFlatKeyMap(binds[c], contextKeyActions(c));
-      if (Object.keys(clean).length) out[c] = clean;
-    }
-    return out;
-  }
-  return normalizeFlatKeyMap(binds, KEY_ACTIONS);
-}
-
-// Migrates a flat legacy keyBinds object into the scoped per-context schema by applying
-// legacy entries across every relevant context, or normalizes an already-scoped object.
-export function migrateKeyBinds(binds) {
-  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
-  if (isScopedBinds(binds)) return normalizeKeyBinds(binds);
-  const flat = normalizeFlatKeyMap(binds, KEY_ACTIONS);
-  if (!Object.keys(flat).length) return {};
-  const out = {};
+  const base = normalizeFlatKeyMap(binds);
+  const out = { ...base };
   for (const c of BIND_CONTEXTS) {
-    const actions = contextKeyActions(c);
-    const sub = {};
-    for (const [k] of actions) if (flat[k] !== undefined) sub[k] = flat[k];
-    const clean = normalizeFlatKeyMap(sub, actions);
-    if (Object.keys(clean).length) out[c] = clean;
+    if (!binds[c] || typeof binds[c] !== 'object' || Array.isArray(binds[c])) continue;
+    const diff = normalizeContextKeyDiff(binds[c], base);
+    if (Object.keys(diff).length) out[c] = diff;
   }
   return out;
 }
 
 // physical key -> canonical key; a canonical key that was bound away maps to
 // null (it does nothing now). Keys not in the table pass through unchanged.
-export function keyTranslation(binds, ctx) {
-  const scoped = ctx !== undefined || isScopedBinds(binds);
-  const c = bindContextFor(ctx !== undefined ? ctx : getActiveBindContext());
-  const actions = scoped ? contextKeyActions(c) : KEY_ACTIONS;
+export function keyTranslation(binds, ctx = getActiveBindContext()) {
+  const c = ctx === 'all' || ctx === null ? 'all' : bindContextFor(ctx);
   const map = new Map();
-  // Browser-safe defaults (Ctrl+W protection) apply in every context for keys in platformKeys.
-  for (const [k] of Object.entries(platformKeys)) {
-    if (!actions.some(([a]) => a === k)) map.set(k, null);
-  }
-  for (const [a] of actions) {
+  for (const [a] of KEY_ACTIONS) {
     const p = physicalKey(binds, a, c);
     if (p !== a) map.set(a, null);
   }
-  for (const [a] of actions) {
+  for (const [a] of KEY_ACTIONS) {
     const p = physicalKey(binds, a, c);
     if (p !== a) map.set(p, a);
   }
@@ -438,73 +284,76 @@ export const PAD_BUTTONS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 
 // buttons the player may move around (Start always opens the pause menu)
 export const PAD_REMAPPABLE = PAD_BUTTONS.filter((b) => b !== 'start');
 
-// binds: scoped { foot?: { slot: phys }, ... } or flat legacy { slot: phys }.
+// Resolves the physical button for `slot` in `ctx` (defaults to the active gameplay context).
+// A situation without its own override falls back to the flat base layout; `ctx === 'all'`
+// or `ctx === null` reads the flat base layout directly.
 export function physicalButton(binds, slot, ctx = getActiveBindContext()) {
-  const m = flatKeyMap(binds, ctx);
-  const p = m && m[slot];
-  return PAD_REMAPPABLE.includes(p) ? p : slot;
+  if (binds && typeof binds === 'object') {
+    if (ctx !== 'all' && ctx !== null) {
+      const ov = binds[bindContextFor(ctx)];
+      if (ov && typeof ov === 'object' && PAD_REMAPPABLE.includes(ov[slot])) return ov[slot];
+    }
+    if (PAD_REMAPPABLE.includes(binds[slot])) return binds[slot];
+  }
+  return slot;
 }
 
 function normalizeFlatPadMap(binds) {
   const out = {};
-  if (!binds || typeof binds !== 'object') return out;
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return out;
   for (const s of PAD_REMAPPABLE) if (PAD_REMAPPABLE.includes(binds[s]) && binds[s] !== s) out[s] = binds[s];
   const all = PAD_REMAPPABLE.map((s) => out[s] || s);
   return new Set(all).size === all.length ? out : {};
 }
 
+function normalizeContextPadDiff(ctxBinds, base) {
+  if (!ctxBinds || typeof ctxBinds !== 'object' || Array.isArray(ctxBinds)) return {};
+  const eff = {};
+  for (const s of PAD_REMAPPABLE) {
+    eff[s] = PAD_REMAPPABLE.includes(ctxBinds[s]) ? ctxBinds[s] : (base[s] || s);
+  }
+  const all = PAD_REMAPPABLE.map((s) => eff[s]);
+  if (new Set(all).size !== all.length) return {};
+  const diff = {};
+  for (const s of PAD_REMAPPABLE) {
+    const basePhys = base[s] || s;
+    if (eff[s] !== basePhys) diff[s] = eff[s];
+  }
+  return diff;
+}
+
 export function bindButton(binds, slot, phys, ctx) {
-  if (ctx !== undefined || isScopedBinds(binds)) {
-    const c = bindContextFor(ctx !== undefined ? ctx : getActiveBindContext());
-    const scoped = migratePadBinds(binds);
-    if (!PAD_REMAPPABLE.includes(slot) || !PAD_REMAPPABLE.includes(phys)) return { binds: scoped, swapped: null };
-    const cur = { ...(scoped[c] || {}) };
-    const old = cur[slot] || slot;
+  const norm = normalizePadBinds(binds);
+  if (!PAD_REMAPPABLE.includes(slot) || !PAD_REMAPPABLE.includes(phys)) return { binds: norm, swapped: null };
+  if (ctx === undefined || ctx === null || ctx === 'all') {
+    const base = normalizeFlatPadMap(norm);
+    const old = base[slot] || slot;
     let swapped = null;
-    for (const s of PAD_REMAPPABLE) if (s !== slot && (cur[s] || s) === phys) { cur[s] = old; swapped = s; }
-    cur[slot] = phys;
-    const clean = normalizeFlatPadMap(cur);
-    const next = { ...scoped };
-    if (Object.keys(clean).length) next[c] = clean;
-    else delete next[c];
-    return { binds: next, swapped };
+    for (const s of PAD_REMAPPABLE) if (s !== slot && (base[s] || s) === phys) { base[s] = old; swapped = s; }
+    base[slot] = phys;
+    const combined = { ...base };
+    for (const c of BIND_CONTEXTS) if (norm[c]) combined[c] = norm[c];
+    return { binds: normalizePadBinds(combined), swapped };
   }
-  const out = { ...(binds || {}) };
-  if (!PAD_REMAPPABLE.includes(slot) || !PAD_REMAPPABLE.includes(phys)) return { binds: out, swapped: null };
-  const old = physicalButton(out, slot);
+  const c = bindContextFor(ctx);
+  const cur = {};
+  for (const s of PAD_REMAPPABLE) cur[s] = physicalButton(norm, s, c);
+  const old = cur[slot];
   let swapped = null;
-  for (const s of PAD_REMAPPABLE) if (s !== slot && physicalButton(out, s) === phys) { out[s] = old; swapped = s; }
-  out[slot] = phys;
-  return { binds: normalizePadBinds(out), swapped };
+  for (const s of PAD_REMAPPABLE) if (s !== slot && cur[s] === phys) { cur[s] = old; swapped = s; }
+  cur[slot] = phys;
+  return { binds: normalizePadBinds({ ...norm, [c]: cur }), swapped };
 }
 
-export function normalizePadBinds(binds, ctx) {
+export function normalizePadBinds(binds) {
   if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
-  if (ctx !== undefined) {
-    const m = isScopedBinds(binds) ? binds[bindContextFor(ctx)] : binds;
-    return normalizeFlatPadMap(m);
+  const base = normalizeFlatPadMap(binds);
+  const out = { ...base };
+  for (const c of BIND_CONTEXTS) {
+    if (!binds[c] || typeof binds[c] !== 'object' || Array.isArray(binds[c])) continue;
+    const diff = normalizeContextPadDiff(binds[c], base);
+    if (Object.keys(diff).length) out[c] = diff;
   }
-  if (isScopedBinds(binds)) {
-    const out = {};
-    for (const c of BIND_CONTEXTS) {
-      if (!binds[c] || typeof binds[c] !== 'object') continue;
-      const clean = normalizeFlatPadMap(binds[c]);
-      if (Object.keys(clean).length) out[c] = clean;
-    }
-    return out;
-  }
-  return normalizeFlatPadMap(binds);
-}
-
-// Migrates a flat legacy padBinds object into the scoped per-context schema by applying
-// the legacy permutation across all four contexts, or normalizes an already-scoped object.
-export function migratePadBinds(binds) {
-  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
-  if (isScopedBinds(binds)) return normalizePadBinds(binds);
-  const flat = normalizeFlatPadMap(binds);
-  if (!Object.keys(flat).length) return {};
-  const out = {};
-  for (const c of BIND_CONTEXTS) out[c] = { ...flat };
   return out;
 }
 

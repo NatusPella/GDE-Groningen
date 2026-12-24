@@ -12,8 +12,8 @@ import { onPadChange, padState, activePadIndex } from './gamepad.js';
 import { escapeHtml } from './htmlescape.js';
 import { touchLabelForToken } from './touchlogic.js';
 import { getDevice, onDeviceChange } from './inputdevice.js';
-import { padSlotGlyph, inkAttr } from './inputglyphs.js';
-import { glyphHtml, BRACE_KEY_RE, BRACE_RUN_RE, groupKeyRuns, endKeyRuns, plainKeyText, keyLabelIcon, labelToken } from './keycap.js';
+import { padSlotGlyph, MOUSE_TOKENS, inkAttr } from './inputglyphs.js';
+import { glyphHtml, BRACE_KEY_RE, BRACE_RUN_RE, groupKeyRuns, endKeyRuns, plainKeyText, keyLabelIcon, labelToken, keyGlyphInner, keyInner } from './keycap.js';
 
 const SEL = '[data-gk], kbd, .hud-key, .m-kc';
 const orig = new WeakMap();
@@ -123,17 +123,27 @@ function render(el) {
     // driving: WASD is the triggers plus the stick
     if (token === 'WASD' && PAD_MAPS[ctx] && PAD_MAPS[ctx].stick === 'steer') html = ['rt', 'lt', 'lstick'].map((s) => padGlyphInner(physicalButton(getSettings().padBinds, s, ctx), pad.family)).join('');
   } else if (token) {
-    // keyboard: a rebound key shows the key it is on now; a plain text label ('Esc', 'Klik', '←') becomes its icon
+    // keyboard: a rebound key shows the key it is on now for ctxOf(el); a plain text label ('Esc', 'Klik', '←') becomes its icon
     const ctx = ctxOf(el);
-    let label = null;
-    if (!el.dataset.gk) {
+    if (el.dataset.gk) {
+      if (token === 'WASD') {
+        html = ['w', 'a', 's', 'd'].map((k) => `<span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, k, ctx))}</span>`).join('');
+      } else if (token !== 'ARROWS' && !MOUSE_TOKENS.includes(token)) {
+        const canon = tokenKey(token);
+        const phys = physicalKey(getSettings().keyBinds, canon, ctx);
+        const gi = keyGlyphInner(phys);
+        if (gi) { html = gi; glyphed = true; }
+        else html = escapeHtml(phys !== canon ? keyName(phys) : stripTags(base));
+      }
+    } else {
+      let label = null;
       const canon = tokenKey(token);
       const phys = physicalKey(getSettings().keyBinds, canon, ctx);
       if (phys !== canon) { label = keyName(phys); html = label; }
-    }
-    if (!/</.test(base)) {
-      const g = keyLabelIcon(label !== null ? label : stripTags(base));
-      if (g) { html = g; glyphed = true; }
+      if (!/</.test(base)) {
+        const g = keyLabelIcon(label !== null ? label : stripTags(base));
+        if (g) { html = g; glyphed = true; }
+      }
     }
   }
   if (el.innerHTML !== html) el.innerHTML = html;

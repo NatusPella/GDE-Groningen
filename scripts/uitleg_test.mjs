@@ -83,6 +83,14 @@ for (const [id, lijst] of Object.entries(sims)) {
   ok(m.stappen[1].varianten[0].controller === 'lstick', 'WASD is op een controller de linkerstick', JSON.stringify(m.stappen[1].varianten));
   const her = U.uitlegModel({ stappen: [{ toets: 'E', tekst: 'Gebruiken' }, { toets: 'H', tekst: 'Toeteren' }] }, { binds: { e: 'f' } });
   ok(her.stappen[0].varianten[0].toetsenbord === 'F', 'een herbonden toets toont de nieuwe toets', JSON.stringify(her.stappen[0].varianten));
+  // #1828: ook met het menu open (actieve context 'menu') toont Uitleg de toets die de speler echt gebruikt
+  const C = await import('../game/js/controls.js');
+  C.setActiveBindContext('menu');
+  const azM = U.uitlegModel({ stappen: [{ toets: 'W', tekst: 'Vooruit' }], controller: 'foot' }, { binds: { w: 'z', z: 'w', a: 'q', q: 'a' } });
+  ok(azM.stappen[0].varianten[0].toetsenbord === 'Z', 'uitleg met menu open toont Z bij AZERTY', JSON.stringify(azM.stappen[0].varianten));
+  const voetM = U.uitlegModel({ stappen: [{ toets: 'E', tekst: 'Gebruiken' }], controller: 'foot' }, { binds: { foot: { e: 'b' } } });
+  ok(voetM.stappen[0].varianten[0].toetsenbord === 'B', 'uitleg met menu open gebruikt de situatiecontext van de uitleg (te voet)', JSON.stringify(voetM.stappen[0].varianten));
+  C.setActiveBindContext('foot');
 }
 
 // ---- de markup
