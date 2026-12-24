@@ -128,7 +128,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
   -webkit-mask-image: linear-gradient(180deg, transparent 0, var(--ds-c-ink-inkt) 14px); mask-image: linear-gradient(180deg, transparent 0, var(--ds-c-ink-inkt) 14px); }
 #pause-menu .m-main, #pause-menu .pm-settab:not([hidden]) { flex: 1; min-height: 0; display: flex; padding: 32px 64px 48px; }
 #pause-menu .pm-settab[hidden], #pause-menu [data-sub][hidden] { display: none; }
-#pause-menu .pm-slist { width: 720px; }
+#pause-menu .pm-slist { width: min(720px, 100%); }
 #pause-menu .pm-slist.pm-wide { width: auto; flex: 1; padding-right: 0; margin-left: 0; }
 /* beeld 13-12 (menu-streken): de omrande rijen van Cheats staken 24 px links buiten het blad; de lijst begint op de bladmarge */
 #pause-menu [data-panel="streken"] .m-list.pm-slist { margin-left: 0; }
@@ -146,7 +146,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-row .m-bg { height: 44px; font-size: 20px; padding: 0 16px; }
 #pause-menu .pm-row .m-bt { height: 40px; }
 #pause-menu .pm-slist .m-li { min-height: 64px; }
-#pause-menu .pm-row input[type="range"] { width: 280px; }
+#pause-menu .pm-row input[type="range"] { width: min(280px, 34vw); }
 #pause-menu .pm-row output.m-val { min-width: 64px; }
 #pause-menu .pm-disabled { opacity: 0.45; pointer-events: none; }
 #pause-menu .pm-pk-hint { font-size: 18px; }
@@ -180,6 +180,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 
 /* the map: no rail, the map is the screen */
 #pause-menu[data-active-tab="map"] .pm-rail { display: none; }
+#pause-menu[data-active-tab="map"] .gm-stage { overflow: hidden; }
 #pause-menu[data-active-tab="map"] .pm-sheet { left: 0; right: 0; top: 0; bottom: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 #pause-menu[data-active-tab="map"] .pm-sheet-head, #pause-menu[data-active-tab="map"] .pm-sheet-r { display: none; }
 #pause-menu[data-active-tab="map"].visible:not(.prestart) { background: var(--ds-c-glas-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1080,12 +1081,11 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
      onder elkaar, maar op 720p kost dat 70 px die de lijst nodig heeft), een kleinere titel en een
      kortere tabrij */
   #pause-menu .pm-sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 20px 40px 0; }
-  #pause-menu .pm-sheet-title { font-size: 52px; }
   #pause-menu .pm-sheet-r { flex: 0 1 46%; margin-top: 0; padding-bottom: 2px; }
   #pause-menu .pm-sheet-pos { font-size: 13px; }
   #pause-menu .m-tabs { margin: 14px 40px 0; }
-  #pause-menu .m-tab { height: 44px; font-size: 22px; }
-  #pause-menu .m-tab small { font-size: 15px; }
+  #pause-menu .m-tab { min-height: 44px; }
+  #pause-menu .m-tab small { font-size: max(13px, calc(0.9375rem * var(--gm-scale, 1))); }
 
   /* de lijst: kleinere rijen en koppen, minder vulsel, en een scrollbalk die je ziet */
   #pause-menu .m-main, #pause-menu .pm-settab:not([hidden]) { padding: 14px 40px 16px; }
@@ -1271,9 +1271,9 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm.visible:not(.prestart), #pause-menu.gm.prestart { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--ds-c-ink-inkt) 68%, transparent); }
 /* de toetsregel onderaan: een papieren plaatje met inktrand, nooit tekst direct op de wereld */
 #pause-menu.gm .m-foot { z-index: var(--ds-laag-balk); height: auto; min-height: var(--ds-s-7); padding: var(--ds-s-1) var(--ds-s-4); gap: var(--ds-s-5); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
-#pause-menu.gm .m-hint { font-size: max(16px, var(--menu-min)); color: var(--ds-zeef-tx); }
+#pause-menu.gm .m-hint { font-size: max(calc(1rem * var(--gm-scale, 1)), var(--menu-min)); color: var(--ds-zeef-tx); }
 /* de groepskoppen van de rail en het voortgangsblok */
-#pause-menu.gm .pm-rail-h { font-size: max(15px, var(--menu-min)); letter-spacing: var(--ds-ls-label); color: var(--ds-zeef-tx); }
+#pause-menu.gm .pm-rail-h { font-size: max(calc(0.9375rem * var(--gm-scale, 1)), var(--menu-min)); letter-spacing: var(--ds-ls-label); color: var(--ds-zeef-tx); }
 #pause-menu.gm .ov-scroll { -webkit-mask-image: none; mask-image: none; padding-top: var(--ds-s-3); scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 #pause-menu.gm .pm-progress { flex: none; overflow: visible; margin: 0 var(--ds-s-4) var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-4); background: var(--ds-c-papier-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
 #pause-menu.gm .pm-progress-head { flex-wrap: wrap; }
@@ -1333,18 +1333,18 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .mut.pm-sheet-pos { font-size: max(13px, var(--menu-min)); }
 #pause-menu.gm .lb-loon, #pause-menu.gm .m-note.td-begin-lead, #pause-menu.gm .mut.gar-meme, #pause-menu.gm .pm-hub-teller.mut, #pause-menu.gm .pm-ver, #pause-menu.gm .vh-hint { font-size: max(14px, var(--menu-min)); }
 #pause-menu.gm .mut.pm-q-info, #pause-menu.gm .pm-badge { font-size: max(15px, var(--menu-min)); }
-#pause-menu.gm .foto-tip, #pause-menu.gm .m-eb, #pause-menu.gm .m-tab, #pause-menu.gm .mut.one.pm-ook, #pause-menu.gm .pa-tile-fig, #pause-menu.gm .pm-k-sep, #pause-menu.gm .pm-seg-hint.mut, #pause-menu.gm .sp-cat-n, #pause-menu.gm .td-acthero-lead { font-size: max(16px, var(--menu-min)); }
-#pause-menu.gm .ov-tl.mut, #pause-menu.gm .pm-cdesc { font-size: max(17px, var(--menu-min)); }
-#pause-menu.gm .m-chip, #pause-menu.gm .m-note.pm-hline, #pause-menu.gm .mut.sp-leeg.sp-empty, #pause-menu.gm .pm-errsum, #pause-menu.gm .pm-hero-lead, #pause-menu.gm .pm-note, #pause-menu.gm .vh-party { font-size: max(18px, var(--menu-min)); }
-#pause-menu.gm .m-kc:not(.dark) { font-size: max(15px, var(--menu-min)); }
-#pause-menu.gm .m-kc.dark { font-size: max(19px, var(--menu-min)); }
+#pause-menu.gm .foto-tip, #pause-menu.gm .m-eb, #pause-menu.gm .m-tab, #pause-menu.gm .mut.one.pm-ook, #pause-menu.gm .pa-tile-fig, #pause-menu.gm .pm-k-sep, #pause-menu.gm .pm-seg-hint.mut, #pause-menu.gm .sp-cat-n, #pause-menu.gm .td-acthero-lead { font-size: max(calc(1rem * var(--gm-scale, 1)), var(--menu-min)); }
+#pause-menu.gm .ov-tl.mut, #pause-menu.gm .pm-cdesc { font-size: max(calc(1.0625rem * var(--gm-scale, 1)), var(--menu-min)); }
+#pause-menu.gm .m-chip, #pause-menu.gm .m-note.pm-hline, #pause-menu.gm .mut.sp-leeg.sp-empty, #pause-menu.gm .pm-errsum, #pause-menu.gm .pm-hero-lead, #pause-menu.gm .pm-note, #pause-menu.gm .vh-party { font-size: max(calc(1.125rem * var(--gm-scale, 1)), var(--menu-min)); }
+#pause-menu.gm .m-kc:not(.dark) { font-size: max(calc(0.9375rem * var(--gm-scale, 1)), var(--menu-min)); }
+#pause-menu.gm .m-kc.dark { font-size: max(calc(1.1875rem * var(--gm-scale, 1)), var(--menu-min)); }
 /* een tab die niet gekozen is toont geen vaste focusrand: de ring hoort bij de gekozen tab (oogtest 20-11) */
 #pause-menu.gm .m-tab:not([aria-selected="true"]):focus-visible { outline: none; }
 /* de lettertokens met een vloer op het scherm: een var() op :root wordt daar al ingevuld, dus op de menuwortel opnieuw gezet */
-#pause-menu.gm { --ds-t-label: max(16px, var(--menu-min)); --ds-t-hulp: max(14px, var(--menu-min)); }
+#pause-menu.gm { --ds-t-label: max(calc(1rem * var(--gm-scale, 1)), var(--menu-min)); --ds-t-hulp: max(calc(0.875rem * var(--gm-scale, 1)), var(--menu-min)); }
 /* de rail met vijf groepen past ook op 1080p: dezelfde compacte rijen als op 720p (oogtest 20-11) */
 #pause-menu .pm-rail { --ra-h: 40px; }
-#pause-menu .ra { font-size: 22px; gap: 12px; }
+#pause-menu .ra { font-size: calc(1.375rem * var(--gm-scale, 1)); gap: 12px; }
 #pause-menu .ra .ra-ic { width: 20px; height: 20px; }
 #pause-menu .pm-logo { font-size: 44px; }
 #pause-menu .pm-q-head { padding-bottom: 6px; }
@@ -1436,7 +1436,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-sheet-titles .pm-sheet-eb { order: 2; }
 #pause-menu .pm-sheet-r { flex: none; margin-top: 0; padding-bottom: 0; align-items: baseline; flex-direction: row; gap: 12px; }
 #pause-menu .pm-sheet-head .m-h1 { line-height: 1; }
-@media (min-height: 821px) { #pause-menu .pm-sheet-title { font-size: 60px; } }
+#pause-menu .pm-sheet-title { font-size: calc(3.25rem * var(--gm-scale, 1)); }
 #pause-menu .pm-inner > .m-tabs, #pause-menu .pm-sheet > .m-tabs { margin-top: 6px; }
 #pause-menu .pm-ov { padding-top: 16px; gap: 14px; }
 #pause-menu .m-main, #pause-menu .pm-settab:not([hidden]) { padding-top: 16px; }
@@ -1478,7 +1478,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
    groter en met meer lucht ertussen; op een smaller scherm blijft de compacte rij. */
 @media (min-width: 1600px) and (min-height: 900px) {
   #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { gap: 0 22px; }
-  #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab { height: 50px; font-size: max(18px, var(--menu-min)); }
+  #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab { min-height: 50px; }
 }
 
 /* Spel-UI 24-11: de rail. Een groep van één onderdeel heeft geen kop, de tijd staat groot rechts van het logo (de dag klein), Doorgaan is
@@ -1538,3 +1538,24 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .td-acthero { flex-wrap: nowrap; align-items: center; }
 #pause-menu .td-acthero .m-chips:not([role="group"]) { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding-bottom: 4px; }
 #pause-menu .td-acthero .m-chips:not([role="group"]) > * { flex: none; scroll-snap-align: start; }
+
+/* Responsive 1:1 layout for browser zoom up to 200% (e.g. 960x540 on 1080p, 1280x720 on 1440p) */
+@media (max-width: 1200px) {
+  #pause-menu .pm-rail { left: 1rem; top: 1rem; bottom: 4.5rem; width: clamp(200px, 26vw, 264px); }
+  #pause-menu .pm-sheet { left: calc(clamp(200px, 26vw, 264px) + 2rem); right: 1rem; top: 1rem; bottom: 4.5rem; }
+  #pause-menu .pm-sheet-head { padding: 1rem 1.25rem 0; gap: 0.5rem 1rem; }
+  #pause-menu .m-tabs { margin: 0.5rem 1.25rem 0; }
+  #pause-menu .m-main, #pause-menu .pm-settab:not([hidden]) { padding: 0.75rem 1.25rem 1rem; }
+  #pause-menu .m-foot { right: 1rem; left: 1rem; bottom: 0.75rem; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  #pause-menu .pm-settab .pm-slist { width: 100%; max-width: 100%; margin-left: 0; padding-right: 0; }
+  #pause-menu .sp-kop { padding: 1rem 1.25rem 0; }
+  #pause-menu [data-panel="spel"] .m-tabs { padding-left: 1.25rem; padding-right: 1.25rem; }
+  #pause-menu .sp-ov, #pause-menu .sp-opslaan { padding: 0.75rem 1.25rem 0; }
+}
+@media (max-width: 1024px) {
+  #pause-menu .pm-sheet-body { overflow-y: auto; overscroll-behavior: contain; }
+  #pause-menu .pm-col { position: relative; min-height: 100%; }
+  #pause-menu .td-list { width: 100%; max-width: 100%; }
+  #pause-menu .pm-row { flex-wrap: wrap; row-gap: 0.5rem; padding: 0.5rem 0.75rem; }
+  #pause-menu .pm-row .nm { min-width: min(200px, 100%); }
+}

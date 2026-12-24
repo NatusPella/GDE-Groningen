@@ -66,7 +66,7 @@ html.reduce-motion :is(.gm-zeef, #pause-menu :is([data-panel="todo"], [data-pane
 #pause-menu.gm :is([data-panel="todo"], [data-panel="garage"], [data-panel="verhaal"], [data-panel="prestaties"], [data-panel="loopbaan"], [data-panel="veroverd"], [data-panel="fotos"]) .m-tablist .m-tab[aria-selected="true"] small { color: var(--ds-c-ink-inkt); }
 
 /* idem voor de overige menuschermen op papier (winkel, Samen spelen, Opgeslagen spellen): de vloer van 13 schermpixels */
-.gm-zeef { --ds-t-label: max(16px, var(--menu-min)); --ds-t-hulp: max(14px, var(--menu-min)); }
+.gm-zeef { --ds-t-label: max(calc(1rem * var(--gm-scale, 1)), var(--menu-min)); --ds-t-hulp: max(calc(0.875rem * var(--gm-scale, 1)), var(--menu-min)); }
 
 /* Eén paginamarge voor kop, tabrij en inhoud (22-11, Garage-feedback): menu.css gaf de kop 40, de tabrij 64 en de lijst per breekpunt weer iets anders,
    waardoor de kolommen niet onder de titel begonnen. --pm-pad-x is de enige maat; Spullen, Garage, Land en bedrijf, Loopbanen en de andere bladen

@@ -24,9 +24,9 @@ const pauze = lees('game/js/pausemenu.css');
 const bezit = lees('game/js/ds-bezit.css');
 const tokens = lees('game/js/ds-tokens.css');
 
-// 1. de tekstrollen op .gm: body en label hebben de vloer, hulp had hem al
-ok(/--ds-t-body:\s*max\(\s*20px\s*,\s*var\(--menu-min\)\s*\)/.test(menu), 'menu.css: --ds-t-body heeft de menuvloer');
-ok(/--ds-t-label:\s*max\(\s*16px\s*,\s*var\(--menu-min\)\s*\)/.test(menu), 'menu.css: --ds-t-label heeft de menuvloer');
+// 1. de tekstrollen op .gm: body en label gebruiken rem met de menuvloer, hulp had hem al
+ok(/--ds-t-body:\s*max\(\s*calc\(\s*1\.25rem\s*\*\s*var\(--gm-scale\)\s*\)\s*,\s*var\(--menu-min\)\s*\)/.test(menu), 'menu.css: --ds-t-body heeft rem en de menuvloer');
+ok(/--ds-t-label:\s*max\(\s*calc\(\s*1rem\s*\*\s*var\(--gm-scale\)\s*\)\s*,\s*var\(--menu-min\)\s*\)/.test(menu), 'menu.css: --ds-t-label heeft rem en de menuvloer');
 ok(/--ds-t-hulp:\s*max\(\s*14px\s*,\s*var\(--menu-min/.test(tokens), 'ds-tokens.css: --ds-t-hulp heeft de menuvloer');
 
 for (const [b, h] of MAATEN) {

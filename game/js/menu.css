@@ -5,24 +5,30 @@
    menu (pausemenu.js and the sections it hosts), the shop, the station
    machine, the main menu and the result screens.
 
-   Everything inside a .gm-stage is laid out in the mockups' 1920x1080 px: the
-   stage is zoomed by --mz (--ui / 1.2, uiscale.js), so a 1080p window shows it
-   1:1, 720p at 0.83 and 4K at 2. */
+/* Everything inside a .gm-stage uses native 1:1 responsive layout with rem
+   typography so browser zoom (WCAG 2.2 SC 1.4.4) and user text/UI scale
+   enlarge menus proportionally without clipping. */
 .gm {
   --g: var(--ds-c-licht-groen); --g2: var(--ds-c-licht-groen); --gd: var(--ds-c-ink-bord); --ink: var(--ds-c-creme); --mut: color-mix(in srgb, var(--ds-c-creme) 68%, transparent);
   --line: color-mix(in srgb, var(--ds-c-creme) 8%, transparent); --line2: color-mix(in srgb, var(--ds-c-creme) 16%, transparent); --red: var(--ds-c-rood-glas); --redtx: var(--ds-c-rood-glas-tx);
-  --mz: var(--mz-fit, calc(var(--ui, 1.2) / 1.2));
-  /* #868: de menutekst wordt met --mz verkleind; deze vloer houdt kleine regels op
-     12 schermpixels, net als --hud-min in de HUD. */
+  --mz: var(--mz-fit, 1);
+  --gm-scale: calc(var(--mz, 1) * var(--gm-text-scale, 1));
+  /* #868: de menutekst houdt een leesbare ondergrens van 13 schermpixels, net als --hud-min in de HUD. */
   --menu-min: calc(13px / var(--mz));
-  /* 1024x600 (zie issue 1013): de stage zoomt dan 0,53; de tekstrollen van het menu houden hun ontwerpmaat en nooit minder dan 13 schermpixels */
-  --ds-t-body: max(20px, var(--menu-min));
-  --ds-t-label: max(16px, var(--menu-min));
+  /* Shared menu typography roles in rem so browser zoom, default font size, uiScale and --text-scale scale together. */
+  --ds-t-display: calc(4rem * var(--gm-scale));
+  --ds-t-kop: calc(2.75rem * var(--gm-scale));
+  --ds-t-subkop: calc(1.75rem * var(--gm-scale));
+  --ds-t-cijfer: calc(3rem * var(--gm-scale));
+  --ds-t-body: max(calc(1.25rem * var(--gm-scale)), var(--menu-min));
+  --ds-t-label: max(calc(1rem * var(--gm-scale)), var(--menu-min));
+  --ds-t-hulp: max(calc(0.875rem * var(--gm-scale)), var(--menu-min));
   --mt: 7.4%; --mb: 11.1%;
-  font-family: var(--ds-font-tekst); font-size: 20px; line-height: 1.45; color: var(--ink);
+  font-family: var(--ds-font-tekst); font-size: var(--ds-t-body); line-height: 1.45; color: var(--ink);
+  overflow: auto; overscroll-behavior: contain;
   -webkit-font-smoothing: antialiased;
 }
-.gm-stage { position: absolute; left: 0; top: 0; width: calc(100vw / var(--mz)); height: calc(100vh / var(--mz)); zoom: var(--mz); }
+.gm-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; }
 .gm *, .gm *::before, .gm *::after { box-sizing: border-box; }
 /* #889: menutekst is geen leesvoer. Slepen over een lijst selecteerde de regels en gaf
    een blauwe highlight over het menu heen; alleen een echt invoerveld (zoeken, een naam
@@ -52,10 +58,10 @@
   box-shadow: var(--hud-card-ring, 0 0 0 1px rgba(240, 237, 228, 0.2)); }
 .cp-fade { position: fixed; inset: 0; z-index: var(--ds-laag-scene); background: color-mix(in srgb, var(--ds-c-ink-inkt) 92%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.35s; } /* ds3-film: scene */
 .gm .bebas, .gm .m-bebas { font-family: var(--ds-font-kop); letter-spacing: 0.04em; font-weight: normal; }
-.gm .m-eb { font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.18em; color: var(--mut); text-transform: uppercase; }
-.gm .m-h1 { font-family: var(--ds-font-kop); font-size: 80px; line-height: 0.9; letter-spacing: 0.02em; }
-.gm .m-h2 { font-family: var(--ds-font-kop); font-size: 64px; line-height: 0.92; letter-spacing: 0.02em; }
-.gm .m-num { font-family: var(--ds-font-kop); font-size: 44px; line-height: 1; letter-spacing: 0.03em; }
+.gm .m-eb { font-family: var(--ds-font-kop); font-size: calc(1.25rem * var(--gm-scale)); letter-spacing: 0.18em; color: var(--mut); text-transform: uppercase; }
+.gm .m-h1 { font-family: var(--ds-font-kop); font-size: calc(5rem * var(--gm-scale)); line-height: 0.9; letter-spacing: 0.02em; }
+.gm .m-h2 { font-family: var(--ds-font-kop); font-size: calc(4rem * var(--gm-scale)); line-height: 0.92; letter-spacing: 0.02em; }
+.gm .m-num { font-family: var(--ds-font-kop); font-size: calc(2.75rem * var(--gm-scale)); line-height: 1; letter-spacing: 0.03em; }
 
 /* the surface */
 .m-panel { position: absolute; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
@@ -66,33 +72,33 @@
 .m-head .m-hr { align-items: flex-end; text-align: right; gap: 4px; padding-bottom: 6px; flex: none; }
 .m-tabs { flex: none; display: flex; align-items: center; gap: 40px; margin: 32px 64px 0; box-shadow: inset 0 -1px 0 var(--line); }
 .m-tabs [role="tablist"], .m-tablist { display: flex; flex-wrap: wrap; gap: 0 40px; }
-.m-tab { position: relative; white-space: nowrap; height: 56px; display: inline-flex; align-items: center; font-family: var(--ds-font-kop); font-size: 26px; letter-spacing: 0.05em;
+.m-tab { position: relative; white-space: nowrap; min-height: 56px; display: inline-flex; align-items: center; font-family: var(--ds-font-kop); font-size: calc(1.625rem * var(--gm-scale)); letter-spacing: 0.05em;
   color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); transition: color 0.2s, box-shadow 0.2s; }
 .m-tab:hover { color: var(--ink); }
 .m-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--g); }
-.m-tab small { margin-left: 8px; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); }
+.m-tab small { margin-left: 8px; font-family: var(--ds-font-tekst); font-size: calc(1.125rem * var(--gm-scale)); letter-spacing: 0; color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); }
 .m-tab small:empty { display: none; }
 .m-tab[data-new]::after { content: ''; width: 8px; height: 8px; margin: -14px 0 0 6px; border-radius: 50%; background: var(--g); }
 .m-main { flex: 1; min-height: 0; display: flex; padding: 32px 64px 48px; }
-.m-list { display: flex; flex-direction: column; margin-left: -24px; padding-right: 64px; flex: none; width: 600px; box-sizing: content-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; min-height: 0; }
-.m-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding-left: 64px; box-shadow: inset 1px 0 0 color-mix(in srgb, var(--ds-c-creme) 8%, transparent); overflow-y: auto; scrollbar-width: none; min-height: 0; }
+.m-list { display: flex; flex-direction: column; margin-left: -24px; padding-right: clamp(20px, 3vw, 64px); flex: none; width: min(600px, 40vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; min-height: 0; }
+.m-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding-left: clamp(20px, 3vw, 64px); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--ds-c-creme) 8%, transparent); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; min-height: 0; }
 .m-pane > * { animation: m-up var(--ds-m-max) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .m-pane p { color: color-mix(in srgb, var(--ds-c-creme) 88%, transparent); max-width: 640px; }
 .m-pane p.mut { color: var(--mut); }
 .m-grow { flex: 1; }
 
 /* list rows */
-.m-li { position: relative; display: flex; align-items: center; gap: 24px; width: 100%; min-height: 56px; padding: 0 24px; border-radius: 8px; flex: none; transition: background 0.2s, box-shadow 0.2s; }
+.m-li { position: relative; display: flex; align-items: center; gap: 24px; width: 100%; min-height: 56px; padding: 0 24px; border-radius: 8px; font-size: var(--ds-t-body); flex: none; transition: background 0.2s, box-shadow 0.2s; }
 /* Alleen rijen die echt iets doen lichten op: een gewone div-rij (dode tekst) hoort niet te
    lijken op een knop. label.m-li is de schakelaar, button.m-li een actie. */
 button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); }
 .m-li.sel, .m-li[aria-current="true"], .m-li:focus-within { background: color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent); box-shadow: inset 4px 0 0 var(--g); }
 .m-li:focus-visible { outline: 2px solid var(--ink); }
 .m-li .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; padding: 8px 0; }
-.m-li .nm > .mut { font-size: 18px; }
+.m-li .nm > .mut { font-size: calc(1.125rem * var(--gm-scale)); }
 .m-li .nm.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-.m-li .v { white-space: nowrap; font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.04em; }
-.m-li .t { white-space: nowrap; font-size: 18px; color: var(--mut); }
+.m-li .v { white-space: nowrap; font-family: var(--ds-font-kop); font-size: calc(1.5rem * var(--gm-scale)); letter-spacing: 0.04em; }
+.m-li .t { white-space: nowrap; font-size: calc(1.125rem * var(--gm-scale)); color: var(--mut); }
 .m-li.off { color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); }
 .m-li svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .m-li .av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-family: var(--ds-font-kop); font-size: 24px; color: var(--g); background: color-mix(in srgb, var(--ds-c-licht-groen) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 30%, transparent); padding-top: 2px; }
@@ -113,15 +119,15 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 
 /* buttons: one primary, ghost, quiet text */
 .m-bp, .m-bg, .m-bt { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--ds-font-kop); text-align: center; flex: none; }
-.m-bp { height: 56px; padding: 0 32px; border-radius: 8px; background: var(--g); color: var(--ds-c-glas); font-size: 26px; letter-spacing: 0.06em; transition: background 0.2s; }
+.m-bp { min-height: 56px; padding: 0 32px; border-radius: 8px; background: var(--g); color: var(--ds-c-glas); font-size: calc(1.625rem * var(--gm-scale)); letter-spacing: 0.06em; transition: background 0.2s; }
 .m-bp[hidden], .m-bg[hidden], .m-bt[hidden] { display: none; } /* display:inline-flex hierboven wint anders van het hidden-attribuut (knop Stel voor aan iedereen bij een solospeler) */
 .m-bp:hover:not(:disabled) { background: var(--ds-c-licht-groen); }
 .m-bp:disabled { background: color-mix(in srgb, var(--ds-c-creme) 14%, transparent); color: color-mix(in srgb, var(--ds-c-creme) 50%, transparent); }
 .m-bp svg, .m-bg svg, .m-bt svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.m-bg { height: 56px; padding: 0 24px; border-radius: 8px; color: var(--ink); font-size: 24px; letter-spacing: 0.06em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 24%, transparent); transition: background 0.2s; }
+.m-bg { min-height: 56px; padding: 0 24px; border-radius: 8px; color: var(--ink); font-size: calc(1.5rem * var(--gm-scale)); letter-spacing: 0.06em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 24%, transparent); transition: background 0.2s; }
 .m-bg:hover:not(:disabled) { background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); }
 .m-bg:disabled { opacity: 0.45; }
-.m-bt { height: 40px; gap: 8px; font-size: 22px; letter-spacing: 0.06em; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); transition: color 0.2s; }
+.m-bt { min-height: 40px; gap: 8px; font-size: calc(1.375rem * var(--gm-scale)); letter-spacing: 0.06em; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); transition: color 0.2s; }
 .m-bt:hover:not(:disabled) { color: var(--ink); }
 .m-bt:disabled { opacity: 0.4; }
 .m-bt.danger, .m-danger { color: var(--redtx); }
@@ -136,8 +142,8 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
   font-family: var(--ds-font-kop); font-size: 19px; letter-spacing: 0.04em; line-height: 1; flex: none; padding-top: 2px; }
 .m-kc svg { width: 1.15em; height: 1.15em; }
 .m-kc.dark { background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ds-c-glas) 50%, transparent); color: var(--ds-c-glas); }
-.m-foot { position: absolute; right: 80px; bottom: 3.7%; height: 32px; display: flex; align-items: center; gap: 32px; }
-.m-hint { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; color: color-mix(in srgb, var(--ds-c-creme) 75%, transparent); white-space: nowrap; text-shadow: 0 1px 6px color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); }
+.m-foot { position: absolute; right: 80px; bottom: 3.7%; min-height: 32px; display: flex; align-items: center; gap: 32px; }
+.m-hint { display: inline-flex; align-items: center; gap: 10px; font-size: calc(1.125rem * var(--gm-scale)); color: color-mix(in srgb, var(--ds-c-creme) 75%, transparent); white-space: nowrap; text-shadow: 0 1px 6px color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); }
 .m-hint:hover { color: var(--ink); }
 .m-hint .pm-pad-g svg { width: 30px; height: 30px; }
 .m-kgap { width: 0; }
@@ -148,7 +154,7 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 .m-sw:checked, .m-sw[aria-checked="true"] { background: var(--g); }
 .m-sw:checked::after, .m-sw[aria-checked="true"]::after { left: 28px; background: var(--ds-c-glas); }
 .m-sw:disabled { opacity: 0.45; cursor: default; }
-.m-sl { position: relative; width: 280px; height: 28px; flex: none; appearance: none; -webkit-appearance: none; background: transparent; margin: 0; cursor: pointer; --fill: 50%; }
+.m-sl { position: relative; width: min(280px, 34vw); height: 28px; flex: none; appearance: none; -webkit-appearance: none; background: transparent; margin: 0; cursor: pointer; --fill: 50%; }
 .m-sl::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-creme) 85%, transparent) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 .m-sl::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 0; box-shadow: 0 1px 4px color-mix(in srgb, var(--ds-c-ink-inkt) 50%, transparent); }
 .m-li.sel .m-sl::-webkit-slider-runnable-track, .m-li:focus-within .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--g) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
@@ -159,11 +165,11 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 .m-pk button:hover:not(:disabled) { background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); color: var(--ink); }
 .m-pk button:disabled { opacity: 0.3; }
 .m-pk button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.m-pk output { min-width: 168px; text-align: center; font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.04em; }
-.m-val { font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.04em; width: 64px; text-align: right; flex: none; }
-.m-inp { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 20px; border-radius: 28px; background: color-mix(in srgb, var(--ds-c-glas) 60%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 16%, transparent); }
+.m-pk output { min-width: min(168px, 24vw); text-align: center; font-family: var(--ds-font-kop); font-size: calc(1.5rem * var(--gm-scale)); letter-spacing: 0.04em; }
+.m-val { font-family: var(--ds-font-kop); font-size: calc(1.5rem * var(--gm-scale)); letter-spacing: 0.04em; width: 64px; text-align: right; flex: none; }
+.m-inp { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 20px; border-radius: 28px; background: color-mix(in srgb, var(--ds-c-glas) 60%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 16%, transparent); }
 .m-inp svg { width: 22px; height: 22px; flex: none; color: var(--mut); fill: none; stroke: var(--mut); stroke-width: 2; stroke-linecap: round; }
-.m-inp input { flex: 1; min-width: 0; height: 100%; font-size: 20px; outline: none; cursor: text; }
+.m-inp input { flex: 1; min-width: 0; height: 100%; font-size: var(--ds-t-body); outline: none; cursor: text; }
 .m-inp input::placeholder { color: color-mix(in srgb, var(--ds-c-creme) 62%, transparent); }
 .m-inp:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
 .m-bar { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ds-c-creme) 14%, transparent); overflow: hidden; flex: none; }
@@ -208,18 +214,28 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 @media (prefers-reduced-motion: reduce) { .gm, .gm *, .gm *::before, .gm *::after { animation: none !important; transition: none !important; } }
 html.reduce-motion .gm, html.reduce-motion .gm *, html.reduce-motion .gm *::before, html.reduce-motion .gm *::after { animation: none !important; transition: none !important; }
 
-/* short windows (720p and Steam Deck): the same layout, tighter */
+/* short windows (720p and Steam Deck): tighter spacing without shrinking menu text under browser zoom */
 @media (max-height: 820px) {
-  .gm { --mt: 5%; --mb: 10%; }
-  .m-head { padding: 36px 56px 0; } .m-h1 { font-size: 64px; } .m-h2 { font-size: 52px; }
-  .m-tabs { margin: 20px 56px 0; } .m-tab { height: 48px; }
-  .m-main { padding: 24px 56px 32px; }
-  .m-pane { padding-left: 48px; gap: 18px; } .m-list { padding-right: 48px; }
-  .m-li { min-height: 48px; } .m-bp, .m-bg { height: 48px; }
+  .gm { --mt: 4%; --mb: 9%; }
+  .m-head { padding: 24px 40px 0; }
+  .m-tabs { margin: 16px 40px 0; } .m-tab { min-height: 48px; }
+  .m-main { padding: 20px 40px 28px; }
+  .m-pane { padding-left: clamp(16px, 2.5vw, 48px); gap: 16px; } .m-list { padding-right: clamp(16px, 2.5vw, 48px); }
+  .m-li { min-height: 48px; } .m-bp, .m-bg { min-height: 48px; }
 }
 .gm .m-tab:focus-visible { outline-offset: 8px; border-radius: 2px; }
 .m-pane > .m-acts.td-acts { position: sticky; bottom: 0; padding-top: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--ds-c-glas) 0%, transparent), color-mix(in srgb, var(--ds-c-glas) 97%, transparent) 14px) /* ds3-effect: uitfaadrand boven de plakkende knoppenbalk */; }
-@media (max-height: 820px) { .m-tablist { gap: 0 28px; } .m-tab { font-size: 24px; } }
+@media (max-height: 820px) { .m-tablist { gap: 0 28px; } }
+/* zoomed or narrow viewports (e.g. 200% browser zoom on 1080p = 960x540): stack list and detail vertically and scroll cleanly */
+@media (max-width: 1024px) {
+  .m-head { padding: 1.25rem 1.25rem 0; gap: 1rem; flex-wrap: wrap; }
+  .m-tabs { margin: 0.75rem 1.25rem 0; gap: 1rem; }
+  .m-main { flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem 1.5rem; gap: 1rem; }
+  .m-list { width: 100%; max-width: 100%; margin-left: 0; padding-right: 0; flex: none; overflow-y: visible; }
+  .m-pane { flex: none; width: 100%; max-width: 100%; padding-left: 0; border-left: 0; box-shadow: none; overflow-y: visible; }
+  .m-li { flex-wrap: wrap; row-gap: 0.5rem; }
+  .m-foot { right: 1rem; left: 1rem; bottom: 0.75rem; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+}
 
 /* Fotomodus (#199, fotomodusui.js) */
 #foto-ui { position: fixed; inset: 0; z-index: var(--ds-laag-menu-start); pointer-events: none; font-family: inherit; color: var(--ds-c-wit); }
