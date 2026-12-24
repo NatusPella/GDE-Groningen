@@ -5,16 +5,16 @@
 // then loads in the background (worker, time-sliced), also for a player on land: the
 // barges, the tour boats and the berths of moored boats need it.
 // The same net tells the tile streamer where a boat is heading (vaarPrefetch).
-import { createVaarNetAsync, createVaarNetFromPackedAsync, patchRows, routeAhead, setSharedNet } from './vaarnet.js';
+import { createVaarNet, createVaarNetFromPackedAsync, patchRows, routeAhead, setSharedNet } from './vaarnet.js';
 import { setVaarNet } from './vehicle/boatwater.js';
 import { tileIndexOf } from './gdt.js';
 import { buildSluizen } from './sluizen.js';
 import { refitHoreca } from './horeca.js';
-import { configureBoatSourceAsync } from './vehicle/boatspots.js';
+import { configureBoatSource, configureBoatSourceAsync } from './vehicle/boatspots.js';
 import { fetchJsonCached } from './jsoncache.js';
+import { VAARNET_WORKER_URL } from './approot.js';
 
 let net = null;
-let loadPromise = null;
 
 export async function loadVaarnet(map) {
   try {
@@ -25,7 +25,7 @@ export async function loadVaarnet(map) {
     if (sluizen && Array.isArray(sluizen.sluizen)) buildSluizen(sluizen.sluizen);   // the locks work with their gates (sluizen.js, #236)
     if (fixes && map && map.addWaterPatches) { map.addWaterPatches(patchRows(fixes).filter((r) => !r.strip)); refitHoreca(map); } // (the long sea strips: the sea tiles of seatiles.js cover them, #233; a café the patches put in water steps out)
   } catch (e) { console.warn('waterway fixes not loaded', e && e.message); }
-  await ensureVaarnetLoaded();
+  try { await loadRouteGraph(); } catch (e) { console.warn('waterway network not loaded', e && e.message); }
 }
 
 function loadPackedInWorker(url) {
@@ -33,7 +33,7 @@ function loadPackedInWorker(url) {
   return new Promise((resolve) => {
     let worker = null;
     try {
-      worker = new Worker(new URL('./vaarnetworker.js', import.meta.url), { type: 'module' });
+      worker = new Worker(VAARNET_WORKER_URL, { type: 'module' });
     } catch {
       resolve(null);
       return;
@@ -51,53 +51,22 @@ function loadPackedInWorker(url) {
   });
 }
 
-async function buildDeferredVaarnet() {
-  if (typeof location === 'undefined') return null;
-  let url;
-  try { url = new URL('vaarnet.json', location.href).href; } catch { return null; }
+// The route graph and the berths (vehicle/boatspots.js: where a boat logically lies or sails). From the worker they are
+// built in slices; without a worker (or when it fails) the file is read and built here in one go.
+async function loadRouteGraph() {
+  if (typeof location === 'undefined') return;
   const [packed, plekken, marinas] = await Promise.all([
-    loadPackedInWorker(url),
+    loadPackedInWorker(new URL('vaarnet.json', location.href).href),
     fetchJsonCached('waterplekken.json'),
     fetchJsonCached('marinas.json'),
   ]);
-  let built = null;
-  if (packed) {
-    built = await createVaarNetFromPackedAsync(packed, { budgetMs: 4 });
-  } else {
-    const file = await fetchJsonCached('vaarnet.json');
-    if (file && Array.isArray(file.nodes)) built = await createVaarNetAsync(file, { budgetMs: 4 });
-  }
-  if (!built) return null;
-  net = built;
+  const file = packed ? null : await fetchJsonCached('vaarnet.json');
+  if (!packed && !(file && Array.isArray(file.nodes))) return;
+  net = packed ? await createVaarNetFromPackedAsync(packed, { budgetMs: 4 }) : createVaarNet(file);
   setVaarNet(net);
   setSharedNet(net);
-  await configureBoatSourceAsync({ net, plekken, marinas }, { budgetMs: 4 });
-  return net;
-}
-
-// Idempotent load of vaarnet.json and the berths; a failed attempt may be tried again.
-export function ensureVaarnetLoaded() {
-  if (net) return Promise.resolve(net);
-  if (loadPromise) return loadPromise;
-  loadPromise = buildDeferredVaarnet()
-    .then((result) => {
-      if (!result) loadPromise = null;
-      return result;
-    })
-    .catch((e) => {
-      loadPromise = null;
-      console.warn('waterway network not loaded', e && e.message);
-      return null;
-    });
-  return loadPromise;
-}
-
-export function resetVaarnetLoadForTest() {
-  net = null;
-  loadPromise = null;
-  memo = null;
-  setVaarNet(null);
-  setSharedNet(null);
+  if (packed) await configureBoatSourceAsync({ net, plekken, marinas }, { budgetMs: 4 });
+  else configureBoatSource({ net, plekken, marinas });
 }
 
 // The tile focus opts of a boat: the tiles under the net's route ahead (3 km, or 40 s of

@@ -183,40 +183,6 @@ export function packVaarNetJson(json) {
   return { nodeCount, edgeCount, typeTable, nodeXY, nodeTypes, namedNodes, edgeMeta, edgePtsOffsets, edgePtsXY, hubs: json.hubs || {} };
 }
 
-// Build the exact createVaarNet graph asynchronously in frame-budgeted slices (<= budgetMs per frame).
-export async function createVaarNetAsync(json, { budgetMs = 4, yieldFrame = defaultYieldFrame } = {}) {
-  const rawNodes = json.nodes || [];
-  const rawEdges = json.edges || [];
-  const nodes = new Array(rawNodes.length);
-  const edges = new Array(rawEdges.length);
-  let sliceStart = nowMs();
-
-  for (let id = 0; id < rawNodes.length; id++) {
-    const n = rawNodes[id];
-    nodes[id] = { id, x: n[0], y: n[1], type: n[2], name: n[3] || '', edges: [] };
-    if ((id & 255) === 255 && nowMs() - sliceStart >= budgetMs) {
-      await yieldFrame();
-      sliceStart = nowMs();
-    }
-  }
-
-  for (let id = 0; id < rawEdges.length; id++) {
-    const e = rawEdges[id];
-    const pts = [];
-    for (let i = 0, x = 0, y = 0; e[5] && i < e[5].length; i += 2) { x += e[5][i]; y += e[5][i + 1]; pts.push([x / 10, y / 10]); }
-    const o = { id, a: e[0], b: e[1], len: e[2], cls: e[3], clear: e[4] < 0 ? Infinity : e[4] / 10, pts: pts.length ? pts : null };
-    nodes[o.a].edges.push(o);
-    nodes[o.b].edges.push(o);
-    edges[id] = o;
-    if ((id & 127) === 127 && nowMs() - sliceStart >= budgetMs) {
-      await yieldFrame();
-      sliceStart = nowMs();
-    }
-  }
-
-  return { nodes, edges, hubs: json.hubs || {} };
-}
-
 // Build the exact createVaarNet graph from worker-packed TypedArrays in frame-budgeted slices.
 export async function createVaarNetFromPackedAsync(packed, { budgetMs = 4, yieldFrame = defaultYieldFrame } = {}) {
   const { nodeCount, edgeCount, typeTable, nodeXY, nodeTypes, namedNodes, edgeMeta, edgePtsOffsets, edgePtsXY, hubs } = packed;

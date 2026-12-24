@@ -4,11 +4,11 @@
 import './node3d.mjs';
 import fs from 'node:fs';
 
-const { fetchJsonCached, clearJsonCache } = await import('../game/js/jsoncache.js');
+const { fetchJsonCached } = await import('../game/js/jsoncache.js');
 const V = await import('../game/js/vaarnet.js');
 const { configureBoatSource, configureBoatSourceAsync, dichtstbijNet, dichtstbijKade } = await import('../game/js/vehicle/boatspots.js');
 const { getVaarNet } = await import('../game/js/vehicle/boatwater.js');
-const { loadVaarnet, ensureVaarnetLoaded, vaarPrefetch, resetVaarnetLoadForTest } = await import('../game/js/vaarload.js');
+const { loadVaarnet } = await import('../game/js/vaarload.js');
 const { getSluizen } = await import('../game/js/sluizen.js');
 
 let checks = 0, fails = 0;
@@ -25,7 +25,6 @@ const origLocation = globalThis.location;
 globalThis.location = { href: 'http://localhost:8080/game/index.html' };
 
 {
-  clearJsonCache();
   const counts = new Map();
   let parseCount = 0;
   let releasePending;
@@ -74,41 +73,6 @@ const rawVaarnet = JSON.parse(fs.readFileSync(new URL('../game/vaarnet.json', im
 const syncNet = V.createVaarNet(rawVaarnet);
 
 {
-  let asyncYields = 0;
-  const asyncNet = await V.createVaarNetAsync(rawVaarnet, {
-    budgetMs: 2,
-    yieldFrame: () => new Promise((r) => { asyncYields++; setImmediate(r); }),
-  });
-  ok(asyncYields > 0, 'createVaarNetAsync yields across multiple slices', `yields=${asyncYields}`);
-  ok(asyncNet.nodes.length === syncNet.nodes.length && asyncNet.edges.length === syncNet.edges.length, 'async net has identical node and edge counts');
-  ok(JSON.stringify(asyncNet.hubs) === JSON.stringify(syncNet.hubs), 'async net has identical hubs');
-
-  let nodesMatch = true;
-  for (let i = 0; i < syncNet.nodes.length; i++) {
-    const a = syncNet.nodes[i], b = asyncNet.nodes[i];
-    if (a.id !== b.id || a.x !== b.x || a.y !== b.y || a.type !== b.type || a.name !== b.name || a.edges.length !== b.edges.length) {
-      nodesMatch = false;
-      break;
-    }
-  }
-  ok(nodesMatch, 'createVaarNetAsync produces identical nodes and adjacency counts');
-
-  let edgesMatch = true;
-  for (let i = 0; i < syncNet.edges.length; i++) {
-    const a = syncNet.edges[i], b = asyncNet.edges[i];
-    if (a.id !== b.id || a.a !== b.a || a.b !== b.b || a.len !== b.len || a.cls !== b.cls || a.clear !== b.clear) {
-      edgesMatch = false;
-      break;
-    }
-    if ((a.pts === null) !== (b.pts === null) || (a.pts && (a.pts.length !== b.pts.length || a.pts[0][0] !== b.pts[0][0] || a.pts[a.pts.length - 1][1] !== b.pts[b.pts.length - 1][1]))) {
-      edgesMatch = false;
-      break;
-    }
-  }
-  ok(edgesMatch, 'createVaarNetAsync produces identical edges and polylines');
-}
-
-{
   const packed = V.packVaarNetJson(rawVaarnet);
   let packedYields = 0;
   const packedNet = await V.createVaarNetFromPackedAsync(packed, {
@@ -117,6 +81,10 @@ const syncNet = V.createVaarNet(rawVaarnet);
   });
   ok(packedYields > 0, 'createVaarNetFromPackedAsync yields across multiple slices', `yields=${packedYields}`);
   ok(packedNet.nodes.length === syncNet.nodes.length && packedNet.edges.length === syncNet.edges.length, 'packed net has identical node and edge counts');
+  ok(JSON.stringify(packedNet.hubs) === JSON.stringify(syncNet.hubs), 'packed net has identical hubs');
+  // every node with its adjacency and every edge with all its points, not only a sample
+  const plat = (net) => JSON.stringify([net.nodes.map((n) => [n.id, n.x, n.y, n.type, n.name, n.edges.map((e) => e.id)]), net.edges.map((e) => [e.id, e.a, e.b, e.len, e.cls, String(e.clear), e.pts])]);
+  ok(plat(packedNet) === plat(syncNet), 'packed net is identical to the sync net');
   const city = syncNet.hubs['Binnenstad Groningen'];
   const to = syncNet.hubs['Waddenzee bij Lauwersoog'];
   const rSync = V.routeVaar(syncNet, city, to, 'sloep');
@@ -149,8 +117,8 @@ const syncNet = V.createVaarNet(rawVaarnet);
 // ---------------------------------------------------------------- 4. loadVaarnet: fixes and locks first, then the route graph
 
 {
-  clearJsonCache();
-  resetVaarnetLoadForTest();
+  globalThis.location = { href: 'http://localhost:8081/game/index.html' }; // a fresh cache for this part
+  V.setSharedNet(null);
   const requested = [];
   const fixesData = JSON.parse(fs.readFileSync(new URL('../game/vaarnet_fixes.json', import.meta.url), 'utf8'));
   const sluizenData = JSON.parse(fs.readFileSync(new URL('../game/sluizen.json', import.meta.url), 'utf8'));
@@ -187,19 +155,30 @@ const syncNet = V.createVaarNet(rawVaarnet);
   ok(getSluizen().length > 0, 'loadVaarnet installs locks via buildSluizen', String(getSluizen().length));
   ok(requested.includes('vaarnet.json') && V.getSharedNet() === null, 'transient vaarnet.json failure leaves no net');
 
-  // a retry (concurrent callers) fetches vaarnet.json once and wires the shared net and the vehicle net
-  const [n1, n2] = await Promise.all([ensureVaarnetLoaded(), ensureVaarnetLoaded()]);
-  const n3 = await ensureVaarnetLoaded();
-  ok(n1 !== null && n1 === n2 && n2 === n3, 'ensureVaarnetLoaded is idempotent across concurrent and repeated calls');
-  ok(V.getSharedNet() === n1 && getVaarNet() === n1, 'ensureVaarnetLoaded wires setSharedNet and setVaarNet');
-  ok(requested.filter((f) => f === 'vaarnet.json').length === 2, 'vaarnet.json fetched once for the failed attempt and once for the retry');
-  ok(requested.filter((f) => f === 'marinas.json').length === 1 && requested.filter((f) => f === 'waterplekken.json').length === 1, 'waterplekken.json and marinas.json each fetched once');
-
-  // a normal boot has the net when loadVaarnet resolves, without anyone boarding a boat
-  resetVaarnetLoadForTest();
-  clearJsonCache();
+  // the next boot: the failed file is not cached, so the net now loads and is wired to the game and the vehicles
   await loadVaarnet(fakeMap);
-  ok(V.getSharedNet() !== null && getVaarNet() !== null, 'loadVaarnet loads the route graph for a player on land too');
+  const n1 = V.getSharedNet();
+  ok(n1 !== null && getVaarNet() === n1, 'loadVaarnet loads the route graph for a player on land too and wires both nets');
+  ok(requested.filter((f) => f === 'vaarnet.json').length === 2, 'vaarnet.json fetched once per boot');
+  ok(requested.filter((f) => f === 'marinas.json').length === 1 && requested.filter((f) => f === 'waterplekken.json').length === 1, 'waterplekken.json and marinas.json each fetched once');
+}
+
+// ---------------------------------------------------------------- 5. The worker (vaarnetworker.js): packs off the main thread, reports failures
+
+{
+  const posted = [];
+  const hadSelf = 'self' in globalThis, prevSelf = globalThis.self;
+  globalThis.self = { postMessage: (msg, transfers) => posted.push({ msg, transfers }) };
+  await import('../game/js/vaarnetworker.js');
+  const vraag = async (data, fetchFn) => { posted.length = 0; globalThis.fetch = fetchFn; await globalThis.self.onmessage({ data }); return posted[0]; };
+  const raw = { nodes: [[0, 0, 'haven', 'A'], [1000, 0, 'haven', 'B']], edges: [[0, 1, 1000, 4, -1, [0, 0, 10000, 0]]], hubs: { A: 0, B: 1 } };
+  const good = await vraag({ url: 'x/vaarnet.json' }, async () => ({ ok: true, json: async () => raw }));
+  ok(good.msg.ok === true && good.msg.packed.nodeCount === 2 && good.transfers.length === 5, 'worker posts the packed net and transfers its buffers');
+  const missing = await vraag({ url: 'x/vaarnet.json' }, async () => ({ ok: false }));
+  const broken = await vraag({ url: 'x/vaarnet.json' }, async () => { throw new Error('offline'); });
+  const noUrl = await vraag({}, async () => ({ ok: false }));
+  ok(missing.msg.ok === false && broken.msg.ok === false && noUrl.msg.ok === false, 'worker reports a failure instead of staying silent');
+  if (hadSelf) globalThis.self = prevSelf; else delete globalThis.self;
 }
 
 globalThis.fetch = origFetch;

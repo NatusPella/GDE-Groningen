@@ -28,7 +28,3 @@ export function fetchJsonCached(path) {
   cache.set(url, promise);
   return promise;
 }
-
-export function clearJsonCache() {
-  cache.clear();
-}

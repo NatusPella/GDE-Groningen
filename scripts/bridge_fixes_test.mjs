@@ -83,6 +83,7 @@ ok('no gid twice', new Set(file.fixes.map((f) => f.gid)).size === file.fixes.len
     ...(top5000 ? ['data/top5000_straatbeeld.json', 'data/top5000.json.gz'] : []),
   ];
   const appRoot = new URL('../game/', import.meta.url).href;
+  ok('approot.js wijst naar de map van index.html', (await import('../game/js/approot.js')).APP_ROOT === appRoot);
   const stubSource = { readAll: async () => { throw new Error('stop'); } };
   const realFetch = globalThis.fetch;
   const hadLoc = 'location' in globalThis;

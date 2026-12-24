@@ -12,6 +12,7 @@
 // and is visible through the query methods and queryView. The arrays and the
 // elevation model keep to the pinned set until the F1 builder gives them a
 // tile home.
+import { APP_ROOT, TILE_WORKER_URL } from './approot.js';
 import { registerMemSource } from './memwatch.js';
 import { perfOff } from './devflags.js';
 import { GameMap, SpatialGrid, loadMap, markDryRoad, markDryRoadsAround, dropNeedlessDeck } from './mapdata.js';
@@ -915,7 +916,7 @@ function worldDataBase(base) {
   if (typeof base === 'string' && /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(base)) {
     try { return new URL('../', base.endsWith('/') ? base : base + '/').href; } catch (e) { /* fall through */ }
   }
-  return typeof location !== 'undefined' ? new URL('../', import.meta.url).href : undefined;
+  return typeof location !== 'undefined' ? APP_ROOT : undefined;
 }
 
 export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, deferFacades = false, ...opts } = {}) {
@@ -944,7 +945,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   // start reading the baked ground while the city tiles come in; a build without
   // a cache (or an old stage) silently falls back to building it
   const bakedRead = terrainCache ? Promise.resolve().then(() => source.readAll(TERRAIN_FILE)).catch(() => null) : null;
-  const decode = (pool && makeWorkerDecoder(new URL('./tileworker.js', import.meta.url), tileDecoderPoolSize(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 0), ID_ASIDE, { skip: GAME_SKIP_SECTIONS, parts, transfer: !perfOff('tegeloverdracht') })) || ((bytes) => decodeCompressed(bytes, ID_ASIDE, GAME_SKIP_SECTIONS));
+  const decode = (pool && makeWorkerDecoder(TILE_WORKER_URL, tileDecoderPoolSize(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 0), ID_ASIDE, { skip: GAME_SKIP_SECTIONS, parts, transfer: !perfOff('tegeloverdracht') })) || ((bytes) => decodeCompressed(bytes, ID_ASIDE, GAME_SKIP_SECTIONS));
   // dense: forceer de dichte arraylaag voor tests/audits die kaartrijen lezen; het spel
   // laadt de sparse productiewereld en streamt de stad.
   const dense = !!opts.dense;
