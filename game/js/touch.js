@@ -300,6 +300,7 @@ export function initTouch(input, world, hooks = {}) {
     else if (a === '@aim') (input.setAim ? input.setAim(down) : (input.mouse.rightDown = down));
     else if (a.startsWith('@wheel')) { if (down) input.mouse.wheel += a === '@wheel+' ? 100 : -100; }
     else if (a === '@radiowiel') { if (down) runRadialAction('radiowiel'); } // Zenders achter Meer: het zenderwiel (radio.js), tikken kiest
+    else if (a === '@etenwiel') { if (down) runRadialAction('etenwiel'); }
     else if (a === '@gas') hold('w', down);
     else if (a === '@brake') hold('s', down);
     else hold(a, down);
