@@ -20,6 +20,7 @@ import { openBank } from './voicebank.js';
 const BASE = typeof document !== 'undefined' || typeof location !== 'undefined' ? new URL('../', import.meta.url).href : '';
 const BANKS = { story: openBank('story'), lines: openBank('lines'), banter: openBank('banter') };
 const DIRS = { story: BANKS.story.dir, lines: BANKS.lines.dir, banter: BANKS.banter.dir };
+const ACT_BUNDLE = { 1: 'act-1.json', 2: 'act-2.json', 3: 'act-3.json', 4: 'act-4.json', 5: 'act-5.json', 6: 'act-6.json', 7: 'act-7.json' };
 
 let syntheticData = null;
 let indexData = null;
@@ -47,12 +48,12 @@ export function onStoryActLoaded(fn) {
 
 function notifyActLoaded(act) {
   for (const fn of actListeners) {
-    try { fn(act); } catch (e) { /* listener errors must not break loading */ }
+    try { fn(act); } catch (e) { console.warn('[storytext] act listener error', e); }
   }
 }
 
 // Lazily load the lightweight storydata/index.json metadata index (deduplicated).
-export function loadStoryIndex() {
+function loadStoryIndex() {
   if (syntheticData) return Promise.resolve(syntheticData);
   if (indexData) return Promise.resolve(indexData);
   if (indexPromise) return indexPromise;
@@ -91,7 +92,7 @@ export async function ensureStoryAct(act, { prefetchNext = true } = {}) {
 
   let p = actPromises.get(n);
   if (!p) {
-    p = fetch(BASE + `storydata/act-${n}.json`)
+    p = fetch(BASE + 'storydata/' + (ACT_BUNDLE[n] || `act-${n}.json`))
       .then((r) => (r.ok ? r.json() : null))
       .then((bundle) => {
         if (!bundle || !Array.isArray(bundle.scenes)) { actPromises.delete(n); return false; }
@@ -130,8 +131,8 @@ export async function ensureStoryForScene(sceneId, opts = {}) {
   return ensureStoryAct(act, opts);
 }
 
-export const storyIndexReady = () => !!(syntheticData || indexData);
-export const loadedStoryActs = () => (syntheticData ? [...new Set(syntheticData.scenes.map((s) => s.act))].sort((a, b) => a - b) : [...loadedActs.keys()].sort((a, b) => a - b));
+const storyIndexReady = () => !!(syntheticData || indexData);
+const loadedStoryActs = () => (syntheticData ? [...new Set(syntheticData.scenes.map((s) => s.act))].sort((a, b) => a - b) : [...loadedActs.keys()].sort((a, b) => a - b));
 
 // { src, dur } of a banter line's recording (src absolute), or null when it has none. The line
 // names its own manifest (`rec`); a short reaction without one comes from the banter bank.

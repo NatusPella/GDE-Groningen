@@ -62,7 +62,7 @@ await test('module evaluation of storytext.js and voicebank.js (and linevoice.js
   assert.ok(!/\bfetch\s*\(/.test(lvSrc), 'linevoice.js has no direct fetch() calls');
   assert.equal(fetchLog.length, 0, `expected 0 fetches at boot, got: ${fetchLog.map((f) => f.rel).join(', ')}`);
   assert.equal(storytext.storyDataReady(), false);
-  assert.equal(storytext.storyIndexReady(), false);
+  assert.equal(window.__storytext.indexReady(), false);
 });
 
 // 2. Entering Act 1 loads only index.json, act-1.json, and active voice shards.
@@ -75,10 +75,10 @@ await test('Act 1 loads only lightweight index, Act 1 scenes, and Act 1 + bubble
   unsub();
 
   assert.equal(ok, true);
-  assert.equal(storytext.storyIndexReady(), true);
+  assert.equal(window.__storytext.indexReady(), true);
   assert.equal(storytext.storyDataReady(1), true);
   assert.equal(storytext.storyDataReady(2), false);
-  assert.deepEqual(storytext.loadedStoryActs(), [1]);
+  assert.deepEqual(window.__storytext.loadedActs(), [1]);
   assert.deepEqual(actListeners, [1]);
 
   const fetched = fetchLog.map((f) => f.rel);
