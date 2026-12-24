@@ -53,6 +53,7 @@ Daarnaast: de kaartenwachtrij (`enqueueCard`, `hudcards.js`) en de zonelayout (`
 | snellezinnen | multiplayerphrasesradial.js | beslist zelf | n.v.t. | - | nee: het wiel met snelle zinnen bij Samen spelen (#1159): de speler opent het zelf met een toets, houdt een korte keuze en het sluit weer; geen melding en geen HUD-kaart |  |
 | radiowielhint | radiowielhint.js | beslist zelf | n.v.t. | - | nee: de kleine toetshint voor het radiowiel (houd N vast): hij hoort bij het voertuig en de radio, verdwijnt zodra de speler het wiel gebruikt en is uit te zetten bij de toetshints; geen melding en geen HUD-kaart |  |
 | zenderkaart | radiocardui.js | beslist zelf | n.v.t. | E | nee: het directe antwoord op de eigen radiotoets van de speler (N, ook met een aanpastoets, of het radiowiel) of op de zenderkeuze van de bestuurder bij Samen spelen: geen melding uit de wachtrij maar terugkoppeling op een handeling, dus meteen; hij neemt zone E alleen als die vrij is (een prestatie gaat voor) en verdwijnt bij een filmpje |  |
+| uitnodiging | launchchoiceui.js | beslist zelf | n.v.t. | - | nee: de regel met de kamercode bij een uitnodigingslink die nu niet kan (in het menu vóór het spel, tijdens een filmpje of als je al samen speelt): direct antwoord op een klik van de speler zelf, ook buiten de HUD zichtbaar, en weg na 12 s |  |
 | actieswiel | actionradialui.js | beslist zelf | n.v.t. | - | nee: het acties-wiel: de speler opent het zelf met een toets of de controller, kiest en het sluit weer; geen melding en geen HUD-kaart |  |
 | duikscene | wrakduikenlive.js | beslist zelf | P3 | G | nee: de korte duikscène die de speler zelf start bij een wrak (E) en die vanzelf weer weggaat |  |
 | onderwaterbeeld | divefx3d.js | beslist zelf | n.v.t. | - | nee: het beeld onder water (waas, bodem, vissen en bellen) over de 3D-wereld: een effect op de camera, geen melding en geen HUD-kaart, het verdwijnt zodra je boven water komt (#1578) |  |
@@ -102,6 +103,7 @@ Daarnaast: de kaartenwachtrij (`enqueueCard`, `hudcards.js`) en de zonelayout (`
 - **oudespaarkaart**: 
 - **radiowielhint**: 
 - **zenderkaart**: 
+- **uitnodiging**: 
 - **actieswiel**: 
 - **binnenset**: 
 - **duikscene**: 
