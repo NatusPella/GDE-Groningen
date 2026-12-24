@@ -145,7 +145,7 @@ import { updateZeilwimpel3D } from './zeilwimpel3d.js'; // mast, zeilen, wimpel,
 import { updateAirfield3D } from './airfield3d.js'; // baanlampen, PAPI, windzak en naamvlaggetjes op de velden (#1635, #1693)
 import { updateDuikvondsten } from './duikvondsten.js'; // bodemvondsten en opgeduikte wrakken op de duikplekken (#1578, #1637)
 import { updateStreekplekken3D } from './streekplekken3d.js';
-import { loadVaarnet, vaarPrefetch, ensureVaarnetLoaded } from './vaarload.js';
+import { loadVaarnet, vaarPrefetch } from './vaarload.js';
 import { isShopOpen } from './shopui.js';
 import { initMapView, updateMapView, isMapOpen } from './mapview.js';
 import { initAudio, updateAudio, setMenuAudio, setSfxLinks, setAudioCamera, sampleStats } from './audio.js';
@@ -165,7 +165,7 @@ import { waterAt as werfWaterAt, waterPolyAt as werfWaterPolyAt } from './waterl
 import { buildingAt as werfBuildingAt } from './tileplace.js';
 import { planVaarRoute as werfPlanRoute } from './vaarnet.js';
 // de dingen die de werf van de wereld nodig heeft (werflive.js houdt ze buiten de module zodat een test ze kan nabootsen)
-const WERF_ENV = { Vehicle: WerfVehicle, getVaarNet: werfVaarNet, ensureVaarnetLoaded, waterAt: werfWaterAt, waterPolyAt: werfWaterPolyAt, buildingAt: werfBuildingAt, planVaarRoute: werfPlanRoute, spawnBoatOnWater: werfSpawnBoat, isShip: werfIsShip };
+const WERF_ENV = { Vehicle: WerfVehicle, getVaarNet: werfVaarNet, waterAt: werfWaterAt, waterPolyAt: werfWaterPolyAt, buildingAt: werfBuildingAt, planVaarRoute: werfPlanRoute, spawnBoatOnWater: werfSpawnBoat, isShip: werfIsShip };
 import { routePenalty } from './evenementen.js';
 import { setRouteClosures, getActiveRoute, getRouteAhead } from './routing.js';
 let radialStand = { open: false, key: '' }; // #1616: het wiel sluit als de situatie wisselt (holds.js wielVolgt)

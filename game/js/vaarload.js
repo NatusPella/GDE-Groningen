@@ -1,10 +1,11 @@
 // Loads the waterway network's files (#184): game/vaarnet_fixes.json puts the missing
 // water (the holes under bridges and in locks, a canal the map lacks) into the world,
 // game/vaarnet.json is the route graph the barges follow (vaarnet.js, vehicle.js
-// setVaarNet). At boot only the lightweight fixes and locks are fetched; the 2.26 MiB
-// route graph is deferred until waterway play is needed via ensureVaarnetLoaded().
+// setVaarNet). The fixes and locks go into the world first; the 2.26 MiB route graph
+// then loads in the background (worker, time-sliced), also for a player on land: the
+// barges, the tour boats and the berths of moored boats need it.
 // The same net tells the tile streamer where a boat is heading (vaarPrefetch).
-import { createVaarNetAsync, createVaarNetFromPackedAsync, patchRows, routeAhead, setSharedNet, setSharedNetLoader } from './vaarnet.js';
+import { createVaarNetAsync, createVaarNetFromPackedAsync, patchRows, routeAhead, setSharedNet } from './vaarnet.js';
 import { setVaarNet } from './vehicle/boatwater.js';
 import { tileIndexOf } from './gdt.js';
 import { buildSluizen } from './sluizen.js';
@@ -24,6 +25,7 @@ export async function loadVaarnet(map) {
     if (sluizen && Array.isArray(sluizen.sluizen)) buildSluizen(sluizen.sluizen);   // the locks work with their gates (sluizen.js, #236)
     if (fixes && map && map.addWaterPatches) { map.addWaterPatches(patchRows(fixes).filter((r) => !r.strip)); refitHoreca(map); } // (the long sea strips: the sea tiles of seatiles.js cover them, #233; a café the patches put in water steps out)
   } catch (e) { console.warn('waterway fixes not loaded', e && e.message); }
+  await ensureVaarnetLoaded();
 }
 
 function loadPackedInWorker(url) {
@@ -73,8 +75,7 @@ async function buildDeferredVaarnet() {
   return net;
 }
 
-// Idempotent on-demand trigger for loading vaarnet.json when the player boards a boat,
-// enters navigable water or a marina zone, or starts a boat mission or waterway activity.
+// Idempotent load of vaarnet.json and the berths; a failed attempt may be tried again.
 export function ensureVaarnetLoaded() {
   if (net) return Promise.resolve(net);
   if (loadPromise) return loadPromise;
@@ -91,8 +92,6 @@ export function ensureVaarnetLoaded() {
   return loadPromise;
 }
 
-setSharedNetLoader(ensureVaarnetLoaded);
-
 export function resetVaarnetLoadForTest() {
   net = null;
   loadPromise = null;
@@ -107,8 +106,7 @@ export function resetVaarnetLoadForTest() {
 // (the lookup is kept while the boat has moved less than 60 m and turned little)
 let memo = null;
 export function vaarPrefetch(opts, x, y) {
-  if (!net) { ensureVaarnetLoaded(); return opts; }
-  if (!opts || opts.vx === undefined) return opts;
+  if (!net || !opts || opts.vx === undefined) return opts;
   const sp = Math.hypot(opts.vx, opts.vy);
   if (!memo || Math.hypot(memo.x - x, memo.y - y) > 60) {
     const pts = routeAhead(net, x, y, opts.vx, opts.vy, Math.max(3000, sp * 40));

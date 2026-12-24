@@ -146,7 +146,7 @@ const syncNet = V.createVaarNet(rawVaarnet);
   ok(!!syncKade && !!asyncKade && Math.abs(syncKade.d - asyncKade.d) < 1e-6, 'configureBoatSourceAsync matches sync dichtstbijKade');
 }
 
-// ---------------------------------------------------------------- 4. Boot vs deferred loadVaarnet / ensureVaarnetLoaded
+// ---------------------------------------------------------------- 4. loadVaarnet: fixes and locks first, then the route graph
 
 {
   clearJsonCache();
@@ -179,40 +179,27 @@ const syncNet = V.createVaarNet(rawVaarnet);
     return body ? { ok: true, json: async () => body } : { ok: false, status: 404, json: async () => null };
   };
 
-  let patchesAdded = 0;
-  const fakeMap = { addWaterPatches: (rows) => { patchesAdded = rows.length; } };
+  let patchesAdded = 0, netAtPatch = 'unset';
+  const fakeMap = { addWaterPatches: (rows) => { patchesAdded = rows.length; netAtPatch = V.getSharedNet(); } };
+  // the first attempt at vaarnet.json fails: the fixes and locks still go in, nothing throws
   await loadVaarnet(fakeMap);
+  ok(patchesAdded > 0 && netAtPatch === null, 'water patches go in before the route graph', String(patchesAdded));
+  ok(getSluizen().length > 0, 'loadVaarnet installs locks via buildSluizen', String(getSluizen().length));
+  ok(requested.includes('vaarnet.json') && V.getSharedNet() === null, 'transient vaarnet.json failure leaves no net');
 
-  ok(requested.includes('vaarnet_fixes.json') && requested.includes('sluizen.json'), 'boot loadVaarnet fetches vaarnet_fixes.json and sluizen.json');
-  ok(!requested.includes('vaarnet.json'), 'boot loadVaarnet never fetches vaarnet.json', requested.join(','));
-  ok(!requested.includes('waterplekken.json') && !requested.includes('marinas.json'), 'boot loadVaarnet defers waterplekken.json and marinas.json', requested.join(','));
-  ok(patchesAdded > 0, 'boot loadVaarnet installs water patches', String(patchesAdded));
-  ok(getSluizen().length > 0, 'boot loadVaarnet installs locks via buildSluizen', String(getSluizen().length));
-  ok(V.getSharedNet() === null && getVaarNet() === null, 'route graph remains null after land-only boot');
-
-  // First attempt fails transiently: does not poison ensureVaarnetLoaded
-  const failedNet = await ensureVaarnetLoaded();
-  ok(failedNet === null && V.getSharedNet() === null, 'transient vaarnet.json failure returns null without throwing');
-
-  // Second attempt (concurrent callers): idempotent, fetches vaarnet.json once and wires shared net + vehicle net
+  // a retry (concurrent callers) fetches vaarnet.json once and wires the shared net and the vehicle net
   const [n1, n2] = await Promise.all([ensureVaarnetLoaded(), ensureVaarnetLoaded()]);
   const n3 = await ensureVaarnetLoaded();
   ok(n1 !== null && n1 === n2 && n2 === n3, 'ensureVaarnetLoaded is idempotent across concurrent and repeated calls');
   ok(V.getSharedNet() === n1 && getVaarNet() === n1, 'ensureVaarnetLoaded wires setSharedNet and setVaarNet');
-  const vaarnetFetches = requested.filter((f) => f === 'vaarnet.json').length;
-  ok(vaarnetFetches === 2, 'vaarnet.json fetched once for failed attempt and once for retry (never duplicated)', String(vaarnetFetches));
-  const marinasFetches = requested.filter((f) => f === 'marinas.json').length;
-  const plekkenFetches = requested.filter((f) => f === 'waterplekken.json').length;
-  ok(marinasFetches === 1 && plekkenFetches === 1, 'waterplekken.json and marinas.json each fetched at most once', `marinas=${marinasFetches}, plekken=${plekkenFetches}`);
+  ok(requested.filter((f) => f === 'vaarnet.json').length === 2, 'vaarnet.json fetched once for the failed attempt and once for the retry');
+  ok(requested.filter((f) => f === 'marinas.json').length === 1 && requested.filter((f) => f === 'waterplekken.json').length === 1, 'waterplekken.json and marinas.json each fetched once');
 
-  // vaarPrefetch triggers ensureVaarnetLoaded when net is null
+  // a normal boot has the net when loadVaarnet resolves, without anyone boarding a boat
   resetVaarnetLoadForTest();
   clearJsonCache();
-  const opts = { vx: 5, vy: 0 };
-  const out = vaarPrefetch(opts, 100, 0);
-  ok(out === opts, 'vaarPrefetch returns original opts while deferred net loads');
-  await ensureVaarnetLoaded();
-  ok(V.getSharedNet() !== null, 'vaarPrefetch kicked off ensureVaarnetLoaded');
+  await loadVaarnet(fakeMap);
+  ok(V.getSharedNet() !== null && getVaarNet() !== null, 'loadVaarnet loads the route graph for a player on land too');
 }
 
 globalThis.fetch = origFetch;

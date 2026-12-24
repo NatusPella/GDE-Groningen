@@ -463,11 +463,8 @@ export const minWidthOf = (k) => MIN_WIDTH[kindOf(k)] ?? 4;
 
 // the net the game loaded (vaarload.js), for the GPS and the boats
 let shared = null;
-let sharedLoader = null;
 export const setSharedNet = (n) => { shared = n; };
 export const getSharedNet = () => shared;
-export const setSharedNetLoader = (fn) => { sharedLoader = fn; };
-export const requestSharedNet = () => (shared ? Promise.resolve(shared) : sharedLoader ? sharedLoader() : Promise.resolve(null));
 
 const lenOf = (pts, i0, i1) => { let s = 0; for (let i = i0; i < i1; i++) s += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); return s; };
 

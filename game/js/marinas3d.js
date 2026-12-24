@@ -5,7 +5,6 @@ import { BOAT_KINDS } from './boattypes.js';
 import { WATER_Y } from './util.js';
 import { hoofdspeler } from './players.js';
 import { fetchJsonCached } from './jsoncache.js';
-import { ensureVaarnetLoaded } from './vaarload.js';
 
 // Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the
 // finger piers of the marinas near the player, with the moored pleasure craft
@@ -91,7 +90,6 @@ export function updateMarinas3D(world) {
     const boats = mooredBoats(m);
     for (const v of boats) world.vehicles.push(v);
     live.set(m.id, { group, boats });
-    ensureVaarnetLoaded();
     break;   // one marina per tick
   }
 }
