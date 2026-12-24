@@ -17,7 +17,7 @@
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--ds-c-papier, #f5efe0); color: var(--ds-c-inkt, #1d1b17); font-family: var(--ds-font-zeef-tekst); font-size: 18px; line-height: 1.5; }
   a { color: var(--ds-c-bord, #0e6b3c); }
-  a:focus-visible, .dl-knop:focus-visible { outline: 3px solid var(--ds-c-inkt, #1d1b17); outline-offset: 3px; }
+  a:focus-visible, .dl-knop:focus-visible, summary:focus-visible { outline: 3px solid var(--ds-c-inkt, #1d1b17); outline-offset: 3px; }
   .dl-kop { background: var(--ds-c-bord, #0e6b3c); color: var(--ds-c-wit, #fff); padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .dl-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ds-c-wit, #fff); text-decoration: none; font-family: var(--ds-font-logo); font-weight: 800; font-size: 28px; letter-spacing: .02em; text-transform: uppercase; }
   .dl-logo b { background: var(--ds-c-geel, #f9c80e); color: var(--ds-c-inkt, #1d1b17); padding: 0 8px; border: 2px solid var(--ds-c-inkt, #1d1b17); }
@@ -51,6 +51,11 @@
   .dl-alle { margin: 0 0 30px; }
   .dl-let { background: var(--ds-c-amber-vlak, #fdebc8); color: var(--ds-c-inkt, #1d1b17); border: 3px solid var(--ds-c-inkt, #1d1b17); padding: 14px 18px; margin-bottom: 30px; }
   .dl-let p { margin: .3em 0; }
+  .dl-hulp { margin-top: 12px; background: var(--ds-c-wit, #fff); border: 2px solid var(--ds-c-inkt, #1d1b17); padding: 10px 14px; }
+  .dl-hulp summary { cursor: pointer; font-weight: 700; color: var(--ds-c-bord, #0e6b3c); }
+  .dl-hulp dl { margin: 10px 0 2px; }
+  .dl-hulp dt { font-weight: 700; margin-top: 8px; }
+  .dl-hulp dd { margin: 2px 0 0; }
   section { margin-bottom: 30px; }
   .dl-voet { border-top: 3px solid var(--ds-c-inkt, #1d1b17); padding-top: 16px; display: flex; gap: 8px 22px; flex-wrap: wrap; color: var(--ds-c-inkt-zacht, #4d483c); }
   @media (max-width: 760px) {
@@ -110,19 +115,19 @@
     <p>De knoppen openen de nieuwste uitgave op GitHub. Pak daar het bestand dat bij je apparaat past (de naam staat erbij).</p>
     <div class="dl-platforms">
       <div class="dl-pf pf-windows">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Windows</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Windows</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-windows-setup.exe</code>: dubbelklikken, hij installeert en start het spel. Liever zonder installatie? Pak <code>…-windows.zip</code> uit en start <code>GDE Groningen.exe</code>.<small>Windows 64-bit.</small></p>
       </div>
       <div class="dl-pf pf-macos">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">macOS</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">macOS</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-mac.dmg</code>. Eén bestand voor Macs met een M-chip en met Intel.<small>Open de dmg en sleep het spel naar je map Programma’s.</small></p>
       </div>
       <div class="dl-pf pf-linux">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Linux</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Linux</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-x86_64.AppImage</code> of <code>…-linux.tar.gz</code>.<small>Ook voor Linux-handhelds. 64-bit (x64).</small></p>
       </div>
       <div class="dl-pf pf-android">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Android</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Android</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-android-debug.apk</code>. Een testversie om te proberen.<small>Android 7.0 of nieuwer. Je moet installeren uit onbekende bronnen toestaan.</small></p>
       </div>
     </div>
@@ -133,6 +138,19 @@
     <h2 id="h-let">Eerlijk vooraf</h2>
     <p>Elke versie is een <strong>pre-release</strong>: het verhaal is uit te spelen, maar er komen nog functies bij en vóór 1.0 kan een opgeslagen spel nog breken.</p>
     <p>De gebouwde versies zijn <strong>niet ondertekend</strong>. Windows en macOS kunnen daarom de eerste keer een waarschuwing tonen. Dat komt doordat het geen gesigneerde app is, niet doordat er iets mis is met het bestand. De Android-testversie is ondertekend met een debugsleutel.</p>
+    <details class="dl-hulp">
+      <summary>Hulp bij installeren en waarschuwingen (per apparaat)</summary>
+      <dl>
+        <dt>Windows</dt>
+        <dd>Zegt Windows “Windows heeft uw pc beveiligd”? Klik op <strong>Meer info</strong> en daarna op <strong>Toch uitvoeren</strong>.</dd>
+        <dt>macOS</dt>
+        <dd>Open de <code>.dmg</code>, sleep GDE Groningen naar <strong>Programma’s</strong> en start de app. Klik bij de melding op <strong>Gereed</strong>, ga daarna naar <strong>Systeeminstellingen › Privacy en beveiliging</strong> en klik onderaan op <strong>Open toch</strong>.</dd>
+        <dt>Linux</dt>
+        <dd>Maak de AppImage uitvoerbaar (<code>chmod +x GDE-Groningen-*.AppImage</code>) en start hem, of pak de <code>.tar.gz</code> uit en start <code>gde-groningen</code>.</dd>
+        <dt>Android</dt>
+        <dd>Sta eenmalig installeren uit onbekende bronnen toe. Je toestel kan waarschuwen omdat dit een debugversie is. De Android-app heeft geen internetrechten, dus Samen spelen werkt daar niet.</dd>
+      </dl>
+    </details>
   </section>
 
   <section aria-labelledby="h-eisen">
