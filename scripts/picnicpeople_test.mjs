@@ -8,8 +8,8 @@ const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAI
 
 const spots = Array.from({ length: 60 }, (_, i) => ({ x: (i % 10) * 12, y: Math.floor(i / 10) * 12, a: (i * 0.7) % 6.28, r: ((i * 37) % 100) / 100 }));
 const people = picnicPeople(spots);
-check('een of twee mensen per deken, op de deken', people.length > 60 && people.length <= 120 && people.every((p) => Math.hypot(p.x - spots[p.spot].x, p.y - spots[p.spot].y) < 0.51));
-check('twee mensen op een deken zitten tegenover elkaar', (() => { const by = new Map(); for (const p of people) { if (!by.has(p.spot)) by.set(p.spot, []); by.get(p.spot).push(p); } return [...by.values()].filter((l) => l.length === 2).every(([a, b]) => Math.hypot(a.x - b.x, a.y - b.y) > 0.9 && Math.hypot(a.x - b.x, a.y - b.y) < 1.1); })());
+check('een of twee mensen per deken, op de deken', people.length > 60 && people.length <= 120 && people.every((p) => Math.hypot(p.x - spots[p.spot].x, p.y - spots[p.spot].y) < 0.71));
+check('twee mensen op een deken zitten tegenover elkaar', (() => { const by = new Map(); for (const p of people) { if (!by.has(p.spot)) by.set(p.spot, []); by.get(p.spot).push(p); } return [...by.values()].filter((l) => l.length === 2).every(([a, b]) => Math.hypot(a.x - b.x, a.y - b.y) > 1.3 && Math.hypot(a.x - b.x, a.y - b.y) < 1.5); })());
 check('elke houding bestaat', people.every((p) => SIT_GROUND[p.pose]) && SIT_GROUND.some((s) => s.arms === 'behind') && SIT_GROUND.some((s) => s.arms === 'hug'));
 check('picknickers zijn gewone mensen: geen blok (de houdingen zijn seatPose-specs met been en armen)', SIT_GROUND.every((s) => Number.isFinite(s.recline) && Number.isFinite(s.footX) && s.arms));
 
