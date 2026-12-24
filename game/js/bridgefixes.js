@@ -53,11 +53,11 @@ export function bridgeFixAt(r) {
   return best;
 }
 
-// Loads game/bridge_fixes.json next to the page (web and Electron); a build or a test without it runs on the baked profiles.
-export async function loadBridgeFixes() {
-  if (typeof fetch !== 'function' || typeof location === 'undefined') return false;
+// Loads game/bridge_fixes.json from the app root (web, worker and Electron); a build or a test without it runs on the baked profiles.
+export async function loadBridgeFixes(base) {
+  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return false;
   try {
-    const r = await fetch(new URL('bridge_fixes.json', location.href).href);
+    const r = await fetch(new URL('bridge_fixes.json', base || new URL('../', import.meta.url).href).href);
     if (!r.ok) return false;
     setBridgeFixes(await r.json());
     return true;
