@@ -181,3 +181,21 @@ export async function askLaunchChoice(deps) {
     return modus;
   }
 }
+
+// Een uitnodiging terwijl het spel al draait: eerst pauzeren en vragen, dan hetzelfde pad als zelf meedoen via Spel > Samen spelen.
+// Kan het nu niet (menu vóór het spel, filmpje, al in een sessie met anderen), dan ziet de speler alleen de code.
+// deps: { kanNu(), pauze(), vraag(invite), profiel(), bezet(), ga(keuze), meld(code) }
+let liveBezig = false;
+export async function liveUitnodiging(invite, deps) {
+  if (!invite || !invite.ok || liveBezig) return 'niets';
+  if (!deps.kanNu()) { deps.meld(invite.code); return 'gemeld'; }
+  liveBezig = true;
+  try {
+    deps.pauze();
+    if ((await deps.vraag(invite)) !== true) return 'nee';
+    if (!(await deps.profiel())) return 'nee';
+    if (deps.bezet()) { deps.meld(invite.code); return 'gemeld'; }
+    deps.ga({ soort: 'code', invoer: { ok: true, route: 'kamer', room: invite.room } });
+    return 'meedoen';
+  } finally { liveBezig = false; }
+}

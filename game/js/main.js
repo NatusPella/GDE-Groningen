@@ -199,12 +199,12 @@ import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
 import { modalOpen, radialMoetDicht, wielSituatie, wielVolgt, pausedBy } from './holds.js';
 import { wisselBezig } from './coophostwissel.js';
 import { invariantTick } from './invariantslive.js';
-import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
+import { initPauseMenu, isPauseMenuOpen, openPauseMenu, closePauseMenu, pauseMenuCover } from './pausemenu.js';
 import { aandeel, tegelFoci, nietBijFoci, afstandTotDichtstbij } from './coopfoci.js';
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
 import { benchmarkPending } from './trailerstate.js';
-import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
-import { openHoofdmenu, openToestemming, kiesSamenSpel, openUitnodiging, meldUitnodiging } from './launchchoiceui.js';
+import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol, liveUitnodiging } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
+import { openHoofdmenu, openToestemming, kiesSamenSpel, openUitnodiging, meldUitnodiging, ensureSamenProfile } from './launchchoiceui.js';
 import { startMenuAchtergrond } from './menuachtergrond.js';
 import { openOnlineStart } from './onlineconsentui.js';
 import { openServerbrowser, zetServerbrowserMelding } from './serverbrowserui.js';
@@ -922,14 +922,24 @@ function beginOnlineStartQuestion() {
   }
   return onlineVraag;
 }
-// Desktop-deeplink (gde://join?kamer=XXXXX-XXXXX) terwijl het spel al draait: nooit zelf verbinden of het startmenu over een
-// lopend spel zetten, alleen de code tonen. De link bij een koude start loopt via ?kamer= en de vraagkaart hierboven.
-if (typeof window !== 'undefined' && window.gdeDesktop && typeof window.gdeDesktop.onInvite === 'function') {
-  window.gdeDesktop.onInvite((code) => {
-    if (launchKind(FLAGS) !== 'player' || voorActief()) return;
-    const plan = launchPlan(getSettings(), { invite: code });
-    if (plan.invite && plan.invite.ok) meldUitnodiging(plan.invite.code);
-  });
+// Desktop-deeplink (gde://join?kamer=XXXXX-XXXXX) terwijl het spel al draait: nooit zelf verbinden. In het spel pauzeert het en
+// vraagt het eerst (liveUitnodiging); anders alleen de code. De link bij een koude start loopt via ?kamer= en de vraagkaart hierboven.
+function koppelUitnodigingen(world) {
+  if (typeof window !== 'undefined' && window.gdeDesktop && typeof window.gdeDesktop.onInvite === 'function') {
+    window.gdeDesktop.onInvite((code) => {
+      if (launchKind(FLAGS) !== 'player' || voorActief()) return;
+      liveUitnodiging(launchPlan(getSettings(), { invite: code }).invite, {
+        kanNu: () => !!world && document.body.classList.contains('game-started') && !document.getElementById('online-start') && !document.getElementById('load-screen') && !isCinematicActive() && !world.pendingRespawn,
+        pauze: () => { if (!isPauseMenuOpen()) openPauseMenu(); },
+        vraag: (invite) => openUitnodiging(invite),
+        profiel: () => ensureSamenProfile(),
+        bezet: () => { stopSoloHost(world); return !!world.coopNet; },
+        // hetzelfde als de start vanuit het hoofdmenu hierboven (wantsOpenSamen), maar meteen: de speler zei net ja
+        ga: (keuze) => { closePauseMenu(); requestOpenSamen({ rol: 'gast', keuze }); takeOpenSamen(); openPauseMenu('samen'); },
+        meld: meldUitnodiging,
+      }).catch((e) => devWarn('main', e));
+    });
+  }
 }
 
 // #749: de boot als geheel heeft een uiterste grens. Tijdens de boot zijn de tegel-grenzen
@@ -1214,6 +1224,7 @@ async function boot() {
   initHud(world);
   initMapView(world);
   initPauseMenu(world);
+  koppelUitnodigingen(world); // gde://-link terwijl het spel draait
   markLoad('world');
   setBootStep('systemen', 0.7);
   await yieldToPaint();

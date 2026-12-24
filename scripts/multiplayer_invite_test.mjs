@@ -323,6 +323,29 @@ await t('lobbyui kopieer-link kopieert web-URL op web en gde://-link op desktop'
   }
 });
 
+await t('een link tijdens het spelen: pauze en vraag; alleen na ja wordt er meegedaan', async () => {
+  const invite = { ok: true, room: 'K3J9D8F2MN', code: 'K3J9D-8F2MN' };
+  const proef = async (o = {}) => {
+    const log = [];
+    const uit = await K.liveUitnodiging(o.invite === undefined ? invite : o.invite, {
+      kanNu: () => o.kanNu !== false,
+      pauze: () => log.push('pauze'),
+      vraag: async () => { log.push('vraag'); return o.ja; },
+      profiel: async () => o.profiel !== false,
+      bezet: () => !!o.bezet,
+      ga: (k) => log.push(`ga:${k.invoer.room}`),
+      meld: (c) => log.push(`meld:${c}`),
+    });
+    return [uit, ...log];
+  };
+  assert.deepEqual(await proef({ ja: true }), ['meedoen', 'pauze', 'vraag', 'ga:K3J9D8F2MN']);
+  assert.deepEqual(await proef({ ja: false }), ['nee', 'pauze', 'vraag']);
+  assert.deepEqual(await proef({ ja: true, profiel: false }), ['nee', 'pauze', 'vraag']);
+  assert.deepEqual(await proef({ ja: true, bezet: true }), ['gemeld', 'pauze', 'vraag', 'meld:K3J9D-8F2MN']);
+  assert.deepEqual(await proef({ kanNu: false }), ['gemeld', 'meld:K3J9D-8F2MN']);
+  assert.deepEqual(await proef({ invite: { ok: false } }), ['niets']);
+});
+
 // --- 6b. de vraagkaart --------------------------------------------------------
 const UI = await import('../game/js/launchchoiceui.js');
 await t('de vraagkaart noemt de code en het IP-adres; bij een ongeldige link is er geen Meedoen', () => {
@@ -334,7 +357,8 @@ await t('de vraagkaart noemt de code en het IP-adres; bij een ongeldige link is 
   assert.doesNotMatch(UI.uitnodigingHtml({ ok: false, reason: 'fout' }), /data-ja/);
   const main = fs.readFileSync(path.join(root, 'game/js/main.js'), 'utf8');
   const live = main.slice(main.indexOf('window.gdeDesktop.onInvite('), main.indexOf('// #749'));
-  assert.doesNotMatch(live, /askLaunchChoice|openVoorLobby|requestOpenSamen/, 'een live link verbindt niet');
+  assert.doesNotMatch(live, /askLaunchChoice|openVoorLobby/, 'een live link zet nooit het startmenu over een lopend spel');
+  assert.match(live, /liveUitnodiging\(/, 'een live link loopt via de vraag');
 });
 
 // --- 7. desktop/deeplink.cjs strict URI validation ---------------------------

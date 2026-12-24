@@ -73,7 +73,7 @@ export function uitnodigingHtml(invite) {
   </section>`;
 }
 
-// Een uitnodiging die binnenkomt terwijl het spel al draait verbindt nooit; de speler krijgt alleen de code te zien (12 s).
+// Een uitnodiging die nu niet kan (liveUitnodiging in launchchoice.js): de speler krijgt alleen de code te zien (12 s).
 export function meldUitnodiging(code) {
   if (typeof document === 'undefined' || !document.body) return;
   const d = document.createElement('div');

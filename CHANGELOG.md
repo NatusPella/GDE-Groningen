@@ -8,7 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
-- Samen spelen: je kunt nu een uitnodigingslink kopiëren. Wie erop klikt krijgt eerst de vraag of hij mee wil doen; zonder ja wordt er niets verbonden. Komt de link binnen terwijl je al speelt, dan zie je alleen de code. Samen spelen: voor wie wordt uitgenodigd; de geïnstalleerde versie op de pc opent ook gde://-links.
+- Samen spelen: je kunt nu een uitnodigingslink kopiëren. Wie erop klikt krijgt eerst de vraag of hij mee wil doen; zonder ja wordt er niets verbonden. Komt de link binnen terwijl je al speelt, dan pauzeert het spel en vraagt het eerst; in het menu vóór het spel of als je al samen speelt zie je alleen de code. Samen spelen: voor wie wordt uitgenodigd; de geïnstalleerde versie op de pc opent ook gde://-links.
 - Website: de trailerknop en het logo heten voor schermlezers en spraakbediening nu zoals de tekst die je ziet. Samen spelen: n.v.t. (alleen de website).
 - Instellingen openen vanuit het hoofdmenu laat nu zien dat het laadt, en een tweede klik of toets doet intussen niets; de voet van het laadscherm schijnt niet meer door de startkaarten heen. Samen spelen: lokaal bij iedereen.
 - Het foutrapport en de lijst met haperingen kopiëren nu op dezelfde betrouwbare manier als de rest van het spel, ook in de desktopversie. Samen spelen: lokaal bij iedereen.
