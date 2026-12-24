@@ -306,7 +306,6 @@ export function autoGfxNote(st = getSettings()) {
 // the longer view) are not counted.
 const AUTO_SKIP_MS = 500;
 let autoMeasuring = false;
-export const isAutoMeasuring = () => autoMeasuring;
 export function measureAutoPreset({ ms = 3500, render = null, signal = null, restoreOnAbort = true } = {}) {
   const before = { ...getSettings() };
   let gpu = { tier: 'hoog' };
@@ -351,7 +350,7 @@ export function measureAutoPreset({ ms = 3500, render = null, signal = null, res
 // Non-blocking first-run graphics measurement (#1833): waits for a calm gameplay moment after the game starts,
 // samples real frames via measureAutoPreset, refines for known devices (Steam Deck), and writes the advice marker.
 // Local per player (Samen spelen: nothing goes over the net). Never overwrites an explicit player graphics choice.
-export const FIRST_RUN_BG_SETTLE_MS = 1500;
+const FIRST_RUN_BG_SETTLE_MS = 1500;
 let activeFirstRunCancel = null;
 
 function defaultFirstRunReady(isMenuOpen) {
@@ -380,6 +379,7 @@ export function scheduleFirstRunMeasure({
   setAuto = (pick) => setSetting('gfxAuto', autoGfxValue(pick)),
   getAdvice = readAdvice,
   saveAdvice = writeAdvice,
+  floorTest = null,
   setTimer = setTimeout,
   clearTimer = clearTimeout,
   setIntervalFn = setInterval,
@@ -431,6 +431,9 @@ export function scheduleFirstRunMeasure({
       signal: ctl.signal,
       restoreOnAbort: () => abortReason !== 'player-choice',
     })).then((res) => {
+      if (!res || !floorTest || phase === 'done' || ctl.signal.aborted) return res;
+      return Promise.resolve(floorTest(ctl.signal)).then(() => res, () => res);
+    }).then((res) => {
       if (phase === 'done') return;
       const playerChose = abortReason === 'player-choice' || (!force && getAdvice() !== adviceBefore);
       if (playerChose) { finish({ status: 'player-choice', pick: null, profile: null }); return; }

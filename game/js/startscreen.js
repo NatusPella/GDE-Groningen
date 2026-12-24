@@ -27,10 +27,11 @@ import { afterBenchmarkPlan } from './benchmarkreturn.js';
 import { startTheme, stopTheme } from './theme.js';
 import { COW_LOADING } from './flavourlines.js';
 import { devWarn } from './devwarn.js';
-import { MENU_FRAME_S, getRenderer, streamPending } from './scene3d.js';
+import { MENU_FRAME_S, getRenderer, streamPending, refreshRenderScale } from './scene3d.js';
 import { makeMenuGate, GATE } from './menuready.js';
-import { isAdvisorSampling, startGfxAdvisor, isDefaultGfx, firstRunMeasureDue, readAdvice, scheduleFirstRunMeasure } from './gfxprofile.js';
+import { isAdvisorSampling, startGfxAdvisor, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, autoGfxValue, measureFloorTest, setFloorScale, applyFloorVerdict, refineFirstRunPick, scheduleFirstRunMeasure } from './gfxprofile.js';
 import { isSteamDeck } from './deck.js';
+import { setSetting } from './settings.js';
 import { ABOUT_HTML } from './credits.js';
 import { startLoadScreen } from './loadscreen.js';
 import { stepDurations, bootPlan, bootProgress, bootPhaseAt, bootCreepCap, BOOT_DONE_LABEL, easeBar } from './loadlogic.js';
@@ -556,7 +557,16 @@ function runBootScreen(world, opts, pending = null) {
         await finishLoading();
         dismissLoading();
         resolve('game');
-        if (firstRun) scheduleFirstRunMeasure({ ms: FIRST_RUN_MS, force: !!FLAGS.gfxadvies, deck: isSteamDeck(), isMenuOpen: isPauseMenuOpen });
+        if (firstRun) scheduleFirstRunMeasure({
+          ms: FIRST_RUN_MS,
+          force: !!FLAGS.gfxadvies,
+          deck: isSteamDeck(),
+          isMenuOpen: isPauseMenuOpen,
+          refine: refineFirstRunPick,
+          setAuto: (pick) => setSetting('gfxAuto', autoGfxValue(pick)),
+          saveAdvice: writeAdvice,
+          floorTest: (signal) => measureFloorTest({ signal, applyScale: (sc) => { setFloorScale(sc); refreshRenderScale(); } }).then((v) => applyFloorVerdict(v), () => {}),
+        });
       });
     };
     const startNew = async () => {

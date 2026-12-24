@@ -37,7 +37,7 @@ eq([bewaard.quality, bewaard.shadows, bewaard.sfxVolume, bewaard.drawDistance], 
 eq([getSettings().quality, getSettings().shadows], ['laag', false], 'en in het geheugen');
 
 // 7. #1833: de eerste-start-beeldmeting loopt op de achtergrond zodra het spel rustig draait (geen blokkering op het laadscherm)
-const { scheduleFirstRunMeasure, measureAutoPreset, isAutoMeasuring, noteFrame } = await import('../game/js/gfxprofile.js');
+const { scheduleFirstRunMeasure, measureAutoPreset, noteFrame } = await import('../game/js/gfxprofile.js');
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 function nepKlok() {
@@ -65,13 +65,14 @@ function nepKlok() {
 // 7a. wacht op rustig spel (niet tijdens filmpje/laadscherm), meet daarna en schrijft advies + Steam Deck-profiel
 {
   const k = nepKlok();
-  let ready = false, measured = 0, appliedProfile = null, savedAdvice = null, outcome = null;
+  let ready = false, measured = 0, floorRan = 0, appliedProfile = null, savedAdvice = null, outcome = null;
   const cancel = scheduleFirstRunMeasure({
     ms: 3500, settleMs: 1500, pollMs: 250, deck: true,
     isReady: () => ready, isDue: () => true,
     getAdvice: () => savedAdvice, saveAdvice: (v) => { savedAdvice = v; },
     applyProfile: (p) => { appliedProfile = p; return true; },
     measure: () => { measured++; return Promise.resolve({ pick: 'vlot' }); },
+    floorTest: () => { floorRan++; return Promise.resolve(); },
     onDone: (o) => { outcome = o; },
     ...k,
   });
@@ -88,6 +89,7 @@ function nepKlok() {
   k.step(1500);
   await flush();
   eq(measured, 1, 'meet zodra het spel rustig loopt');
+  eq(floorRan, 1, 'vloertest (#1758) draait na de achtergrondmeting');
   eq(appliedProfile, 'steamdeck', 'Steam Deck krijgt zijn profiel na de meting');
   eq(savedAdvice, 'eerste-start:vlot', 'advies opgeslagen na achtergrondmeting');
   eq(outcome, { status: 'measured', pick: 'vlot', profile: 'steamdeck' }, 'uitkomst gemeld');
@@ -182,15 +184,12 @@ function nepKlok() {
 // 7f. tijdens measureAutoPreset laat noteFrame de kwaliteitsregelaar met rust
 {
   const prevRaf = globalThis.requestAnimationFrame;
-  let rafCb = null;
-  globalThis.requestAnimationFrame = (cb) => { rafCb = cb; return 1; };
+  globalThis.requestAnimationFrame = () => 1;
   const ctl = new AbortController();
   const p = measureAutoPreset({ ms: 500, signal: ctl.signal, restoreOnAbort: false });
-  eq(isAutoMeasuring(), true, 'isAutoMeasuring is aan tijdens meten');
   eq(noteFrame(40, 20), false, 'noteFrame slaat de regelaar over tijdens de achtergrondmeting');
   ctl.abort();
   await p;
-  eq(isAutoMeasuring(), false, 'isAutoMeasuring is weer uit na afloop');
   globalThis.requestAnimationFrame = prevRaf;
 }
 
