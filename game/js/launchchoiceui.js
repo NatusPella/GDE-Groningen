@@ -139,7 +139,7 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
 // De zware modules (opslag, opgeslagen spellen, versie) komen pas als het menu opent: dit bestand blijft lichtgewicht voor de tests (launchchoice_test).
 // moeilijkheid (taak 5b, #1484): het plan van de kaart "Hoe pittig moet het zijn?" (difficultycard.js difficultyPlan); Nieuw spel vraagt hem dan
 // hier, boven de levende stad, in plaats van later boven het laadscherm. Zonder plan (oude aanroepers, tests) blijft de vraag bij de boot.
-export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
+export async function openHoofdmenu({ index = 0, moeilijkheid = null, loadPauseMenu = null } = {}) {
   if (open) return open.promise;
   if (typeof document === 'undefined' || !document.body) return 'alleen';
   const [SG, S, UI, MM, VV] = await Promise.all([import('./savegame.js'), import('./saveslots.js'), import('./saveslotsui.js'), import('./menumodels.js'), import('./version.js')]);
@@ -167,7 +167,11 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });
   const zet = (i) => { nu = i; knoppen.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); knoppen[i].focus({ preventScroll: true }); };
-  const zegt = (t) => { melding.textContent = t || ''; };
+  const zegt = (t, { busy = false } = {}) => {
+    melding.textContent = t || '';
+    if (busy && t) melding.setAttribute('data-busy', '');
+    else melding.removeAttribute('data-busy');
+  };
   // 29-11: de uitnodiging (alleen webbouw, één keer per apparaat): de link opent de downloadpagina, het kruisje sluit; allebei onthouden het
   const uitn = el.querySelector('[data-hm-uitnodiging]');
   const uitnWeg = () => { uitnodigingGezien(); if (uitn) uitn.remove(); zet(nu); };
@@ -186,6 +190,48 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   // taak 5b: de moeilijkheidskaart boven het menu; zolang hij open is doet het menu zelf niets (toetsen en klikken).
   // Geeft false als de speler met Escape of B terugging: dan blijft het menu staan en begint er niets (fase 3, #1484).
   let kiestNiveau = false;
+  let opentInstellingen = false;
+  const loadSettingsModule = loadPauseMenu || (() => import('./pausemenu.js'));
+  const openSettings = async () => {
+    opentInstellingen = true;
+    const settingsBtn = el.querySelector('[data-hm="instellingen"]');
+    if (settingsBtn) {
+      settingsBtn.setAttribute('aria-busy', 'true');
+      settingsBtn.setAttribute('aria-disabled', 'true');
+    }
+    zegt('Instellingen laden…', { busy: true });
+    let mod = null;
+    let failed = false;
+    try {
+      mod = await loadSettingsModule();
+    } catch (e) {
+      failed = true;
+      console.warn('instellingen vanuit het hoofdmenu', e);
+    } finally {
+      opentInstellingen = false;
+      if (settingsBtn) {
+        settingsBtn.removeAttribute('aria-busy');
+        settingsBtn.removeAttribute('aria-disabled');
+      }
+      if (melding.hasAttribute('data-busy')) zegt('');
+    }
+    const stillOpen = () => !!(open && open.el === el && el.isConnected !== false);
+    if (failed) {
+      if (stillOpen()) {
+        zegt('Instellingen openen lukte niet.');
+        zet(nu);
+      }
+      return;
+    }
+    if (!stillOpen()) return;
+    try {
+      mod.openPauseMenu('settings', { prestart: true, onClose: () => { if (stillOpen()) zet(nu); } });
+    } catch (e) {
+      console.warn('instellingen vanuit het hoofdmenu', e);
+      zegt('Instellingen openen lukte niet.');
+      zet(nu);
+    }
+  };
   const kiesNiveau = async () => {
     kiestNiveau = true;
     try {
@@ -197,7 +243,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     } finally { kiestNiveau = false; }
   };
   const doe = (id) => {
-    if (kiestNiveau) return;
+    if (kiestNiveau || opentInstellingen) return;
     if (id === 'doorgaan') { sluit(uitkomstVan(id)); return; }
     const dicht = items.find((x) => x.id === id && x.uit);
     if (dicht) { zegt(dicht.uit); return; } // #1610: grijze rij: alleen de reden
@@ -222,7 +268,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
       return;
     }
     if (id === 'instellingen') {
-      import('./pausemenu.js').then((m) => m.openPauseMenu('settings', { prestart: true, onClose: () => zet(nu) })).catch((e) => { console.warn('instellingen vanuit het hoofdmenu', e); zegt('Instellingen openen lukte niet.'); });
+      openSettings();
       return;
     }
     if (id === 'downloaden') { if (!openDownload()) zegt('Downloaden openen lukte niet.'); return; }
@@ -232,7 +278,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   };
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (kiestNiveau || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
+    if (kiestNiveau || opentInstellingen || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
     if (e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();
@@ -249,8 +295,8 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     if (a.focus != null) zet(a.focus); else if (a.kies) doe(a.kies);
   }
   window.addEventListener('keydown', onKey, true);
-  el.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-hm]') : null; if (b) { zet(Number(b.dataset.i)); doe(b.dataset.hm); } });
-  knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen()) zet(i); }));
+  el.addEventListener('click', (e) => { if (kiestNiveau || opentInstellingen) return; const b = e.target && e.target.closest ? e.target.closest('[data-hm]') : null; if (b) { zet(Number(b.dataset.i)); doe(b.dataset.hm); } });
+  knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen() && !kiestNiveau && !opentInstellingen) zet(i); }));
   // menu-meta 0.70: de versieopvraag (main.js) is pas ca. 6 s na de start klaar; komt er dan een nieuwe versie, dan komt de rij er achteraan bij
   // (geen nieuwe opbouw, de focus en de nummers van de andere rijen blijven). Een halve minuut kijken is genoeg: daarna is de opvraag klaar of mislukt.
   let updateTik = 0;
@@ -263,7 +309,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
         items.push(u);
         const b = rij.lastElementChild;
         knoppen.push(b);
-        b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen()) zet(knoppen.indexOf(b)); });
+        b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen() && !kiestNiveau && !opentInstellingen) zet(knoppen.indexOf(b)); });
       }
     }
     if (u || !open || open.el !== el || ++updateTik >= 30) clearInterval(updatePoll);
