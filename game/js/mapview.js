@@ -2548,7 +2548,7 @@ function drawDynamicMarkers(ctx, world) {
     scCache.mIdx === mIdx && scCache.mPhase === mPhase && scCache.showMission === showMission &&
     scCache.jobId === jobId && scCache.coopRole === coopRole && scCache.coopN === coopN &&
     scCache.percelenVis === percelenVis && scCache.voetbalVis === voetbalVis &&
-    (world.paused || nowMs - scCache.builtAt < 1000);
+    nowMs - scCache.builtAt < 1000;
 
   if (!cacheHit) {
     collectStaticPois(world, vx0, vy0, vx1, vy1, z, m, job, showMission);
@@ -3627,6 +3627,7 @@ function bezitActie(world, c, act) {
   const r = act === 'bezit-ok' ? koopPerceel(world, id) : verkoopPerceel(world, id);
   c.bezitStap = null; c.bezitMelding = r.text || '';
   if (r.ok && world.addMessage) world.addMessage(r.text, 3);
+  if (r.ok) invalidateStaticPoiCache();
   state.dirty = true;
   showCard(world, c.h);
 }
@@ -3639,6 +3640,7 @@ function standActie(world, c, act) {
   const r = act === 'sp-zet' ? placeVan(id) : row && row.status === 'usmem' ? acquireRivalSpot(world, id) : koopVergunning(world, id);
   c.bezitStap = null; c.bezitMelding = r.text || '';
   if (r.ok && world.addMessage) world.addMessage(r.text, 3);
+  if (r.ok) invalidateStaticPoiCache();
   state.dirty = true;
   showCard(world, c.h);
 }
