@@ -6,7 +6,6 @@
 
 mod fdlibm;
 mod geom;
-mod gdt;
 mod grid;
 mod mem;
 mod path;
