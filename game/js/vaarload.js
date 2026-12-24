@@ -39,7 +39,7 @@ function loadPackedInWorker(url) {
       return;
     }
     const finish = (value) => {
-      if (worker) { try { worker.terminate(); } catch { /* ignore */ } worker = null; }
+      if (worker) { worker.terminate(); worker = null; }
       resolve(value);
     };
     worker.onmessage = (event) => {

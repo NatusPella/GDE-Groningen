@@ -914,7 +914,7 @@ export const facadeDataReady = () => lastFacadesReady || Promise.resolve();
 // hand them to the scene as world.terrainCache, or null when absent/stale.
 function worldDataBase(base) {
   if (typeof base === 'string' && /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(base)) {
-    try { return new URL('../', base.endsWith('/') ? base : base + '/').href; } catch (e) { /* fall through */ }
+    try { return new URL('../', base.endsWith('/') ? base : base + '/').href; } catch { return typeof location !== 'undefined' ? APP_ROOT : undefined; }
   }
   return typeof location !== 'undefined' ? APP_ROOT : undefined;
 }

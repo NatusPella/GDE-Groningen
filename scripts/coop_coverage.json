@@ -2954,6 +2954,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "approot",
+   "reden": "Vaste adressen van de eigen spelmap en de werkers; lokaal bij elke speler, er gaat niets over het net."
+  },
+  {
    "glob": "jsoncache",
    "reden": "Gedeelde lokale beloftecache voor statische JSON-bestanden; elke speler laadt dezelfde onveranderlijke speldata lokaal, er gaat niets over het net, geen spelstaat of opslag en de host heeft geen aparte rol."
   },
