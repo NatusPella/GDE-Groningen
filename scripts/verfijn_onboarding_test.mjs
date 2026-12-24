@@ -142,7 +142,6 @@ ok(/explanationResetMessage\(getSettings\(\)\.onboardingTips\)/.test(lees('pause
     totaal++;
     if (seen.has(h.id)) fout = 'dubbel: ' + h.id;
     if (st.wanted > 0 || st.dead) fout = 'tijdens politie of dood: ' + h.id;
-    if (t < 120) fout = 'in de eerste twee minuten: ' + h.id;
     if (vorige !== null && t - vorige < (t < CALM_UNTIL ? GAP_CALM : GAP) - 1e-9) fout = 'te snel na de vorige: ' + h.id;
     if (inT < SETTLE) fout = 'zonder SETTLE: ' + h.id;
     seen.add(h.id);

@@ -61,9 +61,11 @@ t('de keuzekaart: vier knoppen, toetsen 1 tot 4, pijlen, Enter en Escape', () =>
   assert.deepEqual(K.kaartToets('ArrowDown', 3, 4), { focus: 0 }); assert.deepEqual(K.kaartToets('ArrowUp', 0, 4), { focus: 3 });
   assert.deepEqual(K.kaartToets('Enter', 1, 4), { kies: 1 }); assert.deepEqual(K.kaartToets('Escape', 1, 4), { annuleer: true });
 });
-t('de kaart hangt aan het nieuwe-spelpad van het hoofdmenu', () => {
+t('de startwoningkeuze hangt aan het nieuwe-spelpad van het hoofdmenu via het verenigde instelscherm', () => {
   const src = fs.readFileSync(new URL('../game/js/launchchoiceui.js', import.meta.url), 'utf8');
-  assert.match(src, /startwoningui\.js/);
+  assert.match(src, /newgamesetupui\.js/);
+  const setupSrc = fs.readFileSync(new URL('../game/js/newgamesetupui.js', import.meta.url), 'utf8');
+  assert.match(setupSrc, /startwoning\.js/);
 });
 
 console.log(`startwoning_test: ${n - fails}/${n} ok`);

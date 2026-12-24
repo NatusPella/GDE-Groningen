@@ -183,17 +183,17 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     try { el.remove(); } catch (e) { /* al weg */ }
     klaar(modus);
   };
-  // taak 5b: de moeilijkheidskaart boven het menu; zolang hij open is doet het menu zelf niets (toetsen en klikken).
-  // Geeft false als de speler met Escape of B terugging: dan blijft het menu staan en begint er niets (fase 3, #1484).
+  // Unified pre-boot setup screen (difficulty, starting apartment, and character look) over the main menu.
+  // Returns false when the player cancels with Escape/Terug so the main menu stays open and nothing starts.
   let kiestNiveau = false;
   const kiesNiveau = async () => {
     kiestNiveau = true;
     try {
-      if (moeilijkheid) {
-        try { const D = await import('./difficultyui.js'); if ((await D.askDifficultyInMenu({ plan: moeilijkheid })) === false) return false; } catch (e) { console.warn('moeilijkheid in het hoofdmenu', e); }
-      }
-      // #1409: na het niveau de startwoning (alleen bij een nieuw spel; Escape gaat terug naar het menu, een fout slaat de kaart over)
-      try { const K = await import('./startwoningui.js'); return (await K.openStartwoningKaart({ overMenu: true })) !== null; } catch (e) { console.warn('startwoning in het hoofdmenu', e); return true; }
+      const S = await import('./newgamesetupui.js');
+      return (await S.openNewGameSetup({ moeilijkheid, overMenu: true })) !== null;
+    } catch (e) {
+      console.warn('nieuw spel instellen in het hoofdmenu', e);
+      return true;
     } finally { kiestNiveau = false; }
   };
   const doe = (id) => {
@@ -326,13 +326,16 @@ export function openToestemming({ zet = undefined } = {}) {
   return promise;
 }
 
-// De kaarten die bij een nieuw spel horen (moeilijkheid, startwoning). Geeft false als de speler met Escape of B terugging.
-// Dezelfde twee kaarten als bij Nieuw spel in het hoofdmenu: ook wie Samen een nieuw spel begint kiest zijn niveau (hertest 19-12).
+// Unified pre-boot setup screen for new co-op games (difficulty, starting apartment, and character look).
+// Returns false when the player cancels with Escape/Terug.
 async function nieuwSpelKaarten(moeilijkheid) {
-  if (moeilijkheid) {
-    try { const D = await import('./difficultyui.js'); if ((await D.askDifficultyInMenu({ plan: moeilijkheid })) === false) return false; } catch (e) { console.warn('moeilijkheid bij Samen spelen', e); }
+  try {
+    const S = await import('./newgamesetupui.js');
+    return (await S.openNewGameSetup({ moeilijkheid, overMenu: true })) !== null;
+  } catch (e) {
+    console.warn('nieuw spel instellen bij Samen spelen', e);
+    return true;
   }
-  try { const K = await import('./startwoningui.js'); return (await K.openStartwoningKaart({ overMenu: true })) !== null; } catch (e) { console.warn('startwoning bij Samen spelen', e); return true; }
 }
 
 // Samen spelen, stap 2 (docs/COOP-LOBBY-FLOW.md): Kies savegame, pas NA het kiezen van Hosten of Aansluiten in de Serverbrowser.

@@ -162,12 +162,15 @@ export async function askNewGameDifficulty({ plan, fresh = false, hasSave = fals
 // (naam, akkoord en sessiekeuze komen daar nog na) houdt de vraag bij de boot, net als een testrun. Lokaal: geen netwerk, geen opslag.
 // Geeft het profiel, null zonder kaart (testrun) of false als de speler terugging naar het menu (Escape of B): dan begint er geen spel.
 let menuKeuze = null;
+export function setMenuDifficulty(profile) {
+  menuKeuze = profile ? cleanProfile(profile) : null;
+  return menuKeuze;
+}
 export async function askDifficultyInMenu({ plan, open: openCard = openDifficultyCard } = {}) {
   const p = plan || difficultyPlan();
   if (!p.ask) return null; // een testrun of ?moeilijkheid=<niveau>: de boot zet het niveau zonder kaart
   const keuze = await openCard({ profile: { level: p.level }, overMenu: true });
   if (keuze === null) { menuKeuze = null; return false; }
-  menuKeuze = cleanProfile(keuze);
-  return menuKeuze;
+  return setMenuDifficulty(keuze);
 }
 export function takeMenuDifficulty() { const p = menuKeuze; menuKeuze = null; return p; }
