@@ -1238,15 +1238,16 @@ h2 {
 }
 
 .share-kopieer {
-  border-color: var(--green);
-  background: var(--green);
-  color: var(--bg);
+  border-color: var(--inkt);
+  background: var(--zomergeel);
+  color: var(--inkt);
 }
 
 .share-kopieer:hover,
 .share-kopieer:focus-visible {
-  background: var(--green-light);
-  color: var(--bg);
+  border-color: var(--inkt);
+  background: var(--papier);
+  color: var(--inkt);
 }
 
 /* ---------- FAQ ---------- */
@@ -1702,7 +1703,10 @@ h2 {
 }
 
 .btn-primary:hover,
-.site-nav .nav-cta:hover {
+.site-nav .nav-cta:hover,
+.share-kopieer:hover,
+.share-kopieer:focus-visible {
+  border-color: var(--inkt);
   background: var(--papier);
   color: var(--inkt);
 }
