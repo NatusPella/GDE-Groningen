@@ -172,6 +172,7 @@
 </head>
 <body>
 <noscript><p style="margin:2em;font:18px sans-serif">GDE Groningen heeft JavaScript nodig. Zet JavaScript aan in je browser en laad de pagina opnieuw.</p></noscript>
+<main>
 <canvas id="game3d"></canvas>
 <div id="hud"></div>
 <div id="loading" class="ds-laad">
@@ -179,7 +180,7 @@
     <div class="bt-logo"><div class="gde-logo" aria-hidden="true"><span class="gde-mark ds-laad__stempel" style="--i:0">GDE</span><span class="gde-sign ds-laad__stempel" style="--i:3">Groningen</span><span class="gde-sub ds-laad__stempel" style="--i:6">Zomer vol misdaad</span></div></div>
     <div class="bt-load">
       <div class="ld-bar" role="progressbar" aria-label="De game wordt geladen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ld-fill ds-laad__balk"></div></div>
-      <div class="ld-status ds-laad__status">Grunn wordt wakker</div>
+      <div class="ld-status ds-laad__status" role="status" aria-live="polite">Grunn wordt wakker</div>
     </div>
     <div class="bt-foot">
       <div class="bt-age">
@@ -196,7 +197,7 @@
       <h1 class="gde-logo" aria-label="GDE Groningen – Zomer vol misdaad"><span class="gde-mark">GDE</span><span class="gde-sign">Groningen</span><span class="gde-sub">Zomer vol misdaad</span><span class="gde-meaning">Grootste Diefstal Ever</span></h1>
       <p class="ss-tag">Moi! Welkom in Grunn. Nait soezen, gas geven. <span class="ss-vert">(Hallo! Welkom in Groningen. Niet treuzelen, gas geven.)</span></p>
     </div>
-    <nav class="ss-menu" role="menu" aria-label="Hoofdmenu"></nav>
+    <nav class="ss-menu" aria-label="Hoofdmenu"></nav>
     <aside class="ss-save" aria-label="Je savegame" hidden></aside>
     <section class="ss-news" role="dialog" aria-label="Over GDE" hidden>
       <div class="ss-news-head"><h2>Over GDE</h2><button type="button" class="ss-news-close">Terug (Esc)</button></div>
@@ -206,6 +207,7 @@
     <p class="ss-credit">Met liefde <span class="heart" role="img" aria-label="liefde"></span> in Grunn gemaakt, met AI<span class="ss-ver"></span></p>
   </div>
 </div>
+</main>
 <!-- GLTFLoader.js (used by landmarkmodels.js) imports the bare specifier
      "three" internally rather than a full CDN URL like every other module
      in this project - this import map resolves that one bare specifier to
@@ -230,7 +232,7 @@
     if (done || window.__gdeBoot) return;
     done = true;
     var st = document.querySelector('#loading .ld-status'), box = document.querySelector('#loading .bt-load');
-    if (st) { st.textContent = wat + ' Opnieuw laden lost het meestal op. Blijft het misgaan, controleer je verbinding of meld het.'; st.className += ' error'; }
+    if (st) { if (st.setAttribute) { st.setAttribute('role', 'alert'); st.setAttribute('aria-live', 'assertive'); } st.textContent = wat + ' Opnieuw laden lost het meestal op. Blijft het misgaan, controleer je verbinding of meld het.'; st.className += ' error'; }
     if (box && !document.getElementById('boot-reload')) {
       var k = document.createElement('button');
       k.id = 'boot-reload'; k.type = 'button'; k.className = 'ds-z-knop'; k.textContent = 'Opnieuw laden';
