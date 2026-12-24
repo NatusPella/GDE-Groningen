@@ -66,4 +66,15 @@ const dtSrc = (await import('fs')).readFileSync(new URL('../desktop/devtools.js'
 assert.ok(/process[.]on[(]'uncaughtException'/.test(dtSrc), 'devtools.js vangt een uncaughtException af: een harnasrun toont nooit een foutvenster');
 assert.ok(!/readFileSync\((evalFile|scriptArg|f)\b/.test(dtSrc), 'devtools.js leest een schakelaar-bestand alleen via readArgFile');
 
+// Electron 45 geeft console-message één event-object (e.level, e.message) zonder oude positionele parameters.
+for (const rel of ['../desktop/devtools.js', './qa/personen_beeld.cjs', './depth_shots.main.cjs']) {
+  const src = fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
+  const listeners = [...src.matchAll(/\.on\(\s*['"]console-message['"]\s*,\s*(?:async\s+)?(?:function\s*)?\(([^)]*)\)/g)];
+  assert.ok(listeners.length > 0, `${rel} registreert minstens één console-message-listener`);
+  for (const [, params] of listeners) {
+    assert.ok(!params.includes(','), `${rel} gebruikt geen oude positionele console-message-parameters: (${params})`);
+  }
+}
+assert.ok(!/\blegacyLevel\b|\blegacyMessage\b/.test(dtSrc), 'devtools.js bevat geen oude legacyLevel/legacyMessage-shims meer');
+
 console.log('desktop_args_test: harnas-guard ok');
