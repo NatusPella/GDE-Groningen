@@ -245,24 +245,55 @@ export class PeerJsBackend extends Backend {
 export class MultiSignaler {
   constructor(cfg, env, { fallbackAfter = 8000, brokerTimeout = 6000 } = {}) {
     this.cfg = cfg; this.env = env; this.fallbackAfter = fallbackAfter; this.brokerTimeout = brokerTimeout;
-    this.backends = []; this.fallback = null; this.onstatus = null; this.timers = env.timers || defaultTimers(); this.fbTimer = null; this.done = false;
+    this.backends = []; this.fallback = null; this.onstatus = null; this.timers = env.timers || defaultTimers(); this.fbTimer = null; this.done = false; this.closed = false;
   }
   _make() {
     const mk = (Cls, url) => { const b = new Cls({ ...this.env, url }); b.onstatus = (n, s) => { if (this.onstatus) this.onstatus(n + ' ' + url, s); this._check(); }; return b; };
     return [...this.cfg.TRACKERS.map((u) => mk(TrackerBackend, u)), ...this.cfg.MQTT_BROKERS.map((u) => mk(MqttBackend, u))];
   }
   _check() {
-    if (this.done || this.fallback) return;
+    if (this.done || this.closed || this.fallback) return;
     if (this.backends.length && this.backends.every((b) => b.status === 'fout')) this._startFallback();
   }
   _startFallback() {
-    if (this.fallback || this.done) return;
+    if (this.fallback || this.done || this.closed) return;
     const b = new PeerJsBackend({ ...this.env, cfg: this.cfg.PEERJS, url: '' });
     b.onstatus = (n, s) => { if (this.onstatus) this.onstatus('peerjs', s); };
     this.fallback = b; this._go(b);
   }
   host(topic, offerBlob, onAnswer) {
-    const answer = (blob) => { if (!this.done) { this.done = true; onAnswer(blob); this.close(); } };
+    // Only close after onAnswer accepts the answer (returns anything other than false): invalid blobs from a public broker must not tear down the host or erase the retained offer.
+    const MAX_PENDING_ANSWERS = 16;
+    const queue = [];
+    let busy = false;
+    const drain = () => {
+      if (busy || this.done || this.closed || !queue.length) return;
+      busy = true;
+      const blob = queue.shift();
+      Promise.resolve().then(() => onAnswer(blob)).then(
+        (ok) => {
+          busy = false;
+          if (this.done || this.closed) { queue.length = 0; return; }
+          if (ok !== false) {
+            this.done = true;
+            queue.length = 0;
+            this.close();
+          } else {
+            drain();
+          }
+        },
+        () => {
+          busy = false;
+          if (this.done || this.closed) { queue.length = 0; return; }
+          drain();
+        },
+      );
+    };
+    const answer = (blob) => {
+      if (this.done || this.closed) return;
+      if (queue.length < MAX_PENDING_ANSWERS) queue.push(blob);
+      drain();
+    };
     this._go = (b) => b.host(topic, offerBlob, answer, this.brokerTimeout);
     this.backends = this._make();
     for (const b of this.backends) b.host(topic, offerBlob, answer, this.brokerTimeout);
@@ -283,6 +314,7 @@ export class MultiSignaler {
     this.fbTimer = this.timers.setTimeout(() => { if (!this.backends.some((b) => b.status === 'ok')) this._startFallback(); }, this.fallbackAfter);
   }
   close() {
+    this.closed = true;
     if (this.fbTimer) this.timers.clearTimeout(this.fbTimer);
     for (const b of this.backends) b.close();
     if (this.fallback) this.fallback.close();
