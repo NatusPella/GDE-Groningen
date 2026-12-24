@@ -154,7 +154,9 @@ jobs:
           test "${{ needs.test.result }}" = success
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: testrapport
           path: rapport
+          if-no-files-found: ignore
           retention-days: 7
