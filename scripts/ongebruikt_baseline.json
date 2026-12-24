@@ -44,10 +44,6 @@
   "game/js/terrainaudit.js",
   "game/js/treeplacement.js",
   "game/js/volumebody.js",
-  "game/js/wasm/kernels.js",
-  "game/js/wasm/ref/gdt.js",
-  "game/js/wasm/ref/geom.js",
-  "game/js/wasm/ref/grid.js",
   "game/js/wasm/ref/path.js",
   "game/js/worldbuilder.js",
   "game/js/zomeravondreeks.js"
