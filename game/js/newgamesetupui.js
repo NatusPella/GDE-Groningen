@@ -20,7 +20,7 @@ import { setMenuLookHandled } from './karaktermakerui.js';
 import { CHAR_NAAM } from './uiterlijk.js';
 import { devWarn } from './devwarn.js';
 
-export const SETUP_TEXT = Object.freeze({
+const SETUP_TEXT = Object.freeze({
   eyebrow: 'Nieuw spel',
   title: 'Stel je nieuwe spel in',
   subtitle: 'Alles staat al op standaard. Pas aan wat je wilt of start direct.',
@@ -267,7 +267,6 @@ function commitSelections({ difficulty, apartment, makerState }) {
 }
 
 let activeDialog = null;
-export const isNewGameSetupOpen = () => !!activeDialog;
 
 // Opens the unified pre-boot setup dialog. Resolves with { difficulty, apartment, look } when confirmed,
 // or null when the player cancels (Escape / Terug).

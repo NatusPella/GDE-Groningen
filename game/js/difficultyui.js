@@ -146,7 +146,7 @@ export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, ov
 
 // De hele vraag voor een nieuw spel: slaat zichzelf over in een testrun (het niveau is dan Standaard of de vlag) en zet de
 // uitkomst als actieve moeilijkheid, zodat de eerste save hem meeschrijft (savegame.js).
-// Een keuze die al in het hoofdmenu is gemaakt (askDifficultyInMenu) gaat voor: de kaart komt dan niet nog een keer.
+// Een keuze die al in het hoofdmenu is gemaakt (het instelscherm, setMenuDifficulty) gaat voor: de kaart komt dan niet nog een keer.
 export async function askNewGameDifficulty({ plan, fresh = false, hasSave = false, open: openCard = openDifficultyCard } = {}) {
   const p = plan || difficultyPlan();
   if (!needsDifficultyCard({ fresh, hasSave })) return null;
@@ -155,22 +155,12 @@ export async function askNewGameDifficulty({ plan, fresh = false, hasSave = fals
   return setActiveDifficulty(profile);
 }
 
-// Taak 5b (#1484, kwaliteitsronde 0.70): de vraag komt al in het hoofdmenu, direct na Nieuw spel, met de levende stad erachter, in plaats
-// van later boven het vlakke laadscherm. De keuze wacht hier tot de boot het nieuwe spel begint (askNewGameDifficulty neemt hem dan);
-// pas daar wordt hij de actieve moeilijkheid, zodat een bestaande save nooit verandert. Zelfde pagina, dus geen opslag nodig: een herlaad
-// ertussen (zeldzaam) vraagt de kaart gewoon opnieuw bij de boot. Alleen Nieuw spel en de lege plek onder Opgeslagen spellen; Samen spelen
-// (naam, akkoord en sessiekeuze komen daar nog na) houdt de vraag bij de boot, net als een testrun. Lokaal: geen netwerk, geen opslag.
-// Geeft het profiel, null zonder kaart (testrun) of false als de speler terugging naar het menu (Escape of B): dan begint er geen spel.
+// Taak 5b (#1484): de keuze valt al in het hoofdmenu, op het instelscherm van een nieuw spel (newgamesetupui.js), met de levende stad erachter.
+// Ze wacht hier tot de boot het nieuwe spel begint (askNewGameDifficulty neemt haar dan); pas daar wordt ze de actieve moeilijkheid, zodat een
+// bestaande save nooit verandert. Alleen geheugen: na een herlaad vraagt de boot gewoon opnieuw. Lokaal: geen netwerk, geen opslag.
 let menuKeuze = null;
 export function setMenuDifficulty(profile) {
   menuKeuze = profile ? cleanProfile(profile) : null;
   return menuKeuze;
-}
-export async function askDifficultyInMenu({ plan, open: openCard = openDifficultyCard } = {}) {
-  const p = plan || difficultyPlan();
-  if (!p.ask) return null; // een testrun of ?moeilijkheid=<niveau>: de boot zet het niveau zonder kaart
-  const keuze = await openCard({ profile: { level: p.level }, overMenu: true });
-  if (keuze === null) { menuKeuze = null; return false; }
-  return setMenuDifficulty(keuze);
 }
 export function takeMenuDifficulty() { const p = menuKeuze; menuKeuze = null; return p; }

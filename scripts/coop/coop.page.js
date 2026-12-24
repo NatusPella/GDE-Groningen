@@ -270,13 +270,13 @@ async function toLobbyHoofdmenu() {
     veld.value = (CFG.route === 'kamer' ? 'Kamercode: ' : '') + CFG.code; veld.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300);
     sb.querySelector('[data-act="code"]').click();
   }
-  // Kies savegame: bij een leeg profiel valt er niets te kiezen; anders het scherm Opgeslagen spellen. Daarna de startwoningkaart van een nieuw spel.
+  // Kies savegame: bij een leeg profiel valt er niets te kiezen; anders het scherm Opgeslagen spellen. Daarna het instelscherm van een nieuw spel.
   const eind = Date.now() + 90000; let nieuw = false, woning = false, spelkeuze = false;
   while (Date.now() < eind) {
     const nw = document.querySelector('#saveslots .ssl-card.empty [data-do="new"]');
     if (nw && !spelkeuze) { spelkeuze = true; log('spelkeuze', { titel: (document.querySelector('#ssl-title') || {}).textContent, hint: (document.querySelector('#saveslots .ssl-intro') || {}).textContent }); await sleep(1200); shot('spelkeuze'); nw.click(); nieuw = true; await sleep(800); continue; }
-    const w = document.querySelector('#online-start .sw-keuze');
-    if (w && !woning) { woning = true; log('startwoning', { tekst: (document.querySelector('#online-start') || {}).innerText.slice(0, 160) }); await sleep(600); (document.querySelector('#online-start .sw-keuze[data-voorkeur]') || w).click(); await sleep(600); continue; }
+    const w = document.querySelector('#online-start [data-ng-act="start"]');
+    if (w && !woning) { woning = true; log('instelscherm', { tekst: (document.querySelector('#online-start') || {}).innerText.slice(0, 160) }); await sleep(600); w.click(); await sleep(600); continue; }
     if (document.body.classList.contains('game-started') || (panel() && !panel().closest('[hidden]'))) break;
     if (Math.round((Date.now() - eind + 90000) / 1000) % 10 === 0) log('wacht-na-hoofdmenu', { body: document.body.className.slice(0, 160), overlays: ['#serverbrowser', '#saveslots', '#online-start', '.sp-hm-wrap', '#load-screen', '#start-screen.visible'].filter((s) => document.querySelector(s)).join(','), openSamen: !!W().openSamenOnStart });
     await sleep(900);

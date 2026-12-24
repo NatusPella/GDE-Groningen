@@ -178,7 +178,7 @@ function openCharacterMaker() {
 
 let menuLookHandled = false;
 export function setMenuLookHandled(done = true) { menuLookHandled = !!done; }
-export function takeMenuLookHandled() { const was = menuLookHandled; menuLookHandled = false; return was; }
+function takeMenuLookHandled() { const was = menuLookHandled; menuLookHandled = false; return was; }
 
 // De vraag voor een nieuw spel: slaat zichzelf over in een testrun of wanneer het startscherm de keuze al vastlegde. Geeft true als er gekozen is.
 export async function askNewGameLook({ testmodus = false } = {}) {

@@ -75,7 +75,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | arenacrowd3d.js | 275 | Het publiek van de Euroborg in beeld (wens eigenaar 29-11): instanced, goedkope low-poly toeschouwers op de tribunes (vijf InstancedMeshes: romp, hoofd, bene... |
 | arenalive.js | 98 | De levende toestand van het stadion (zonder THREE): de gelegenheid van nu, de reactie van het publiek op de wedstrijdgebeurtenissen en het geluid dat erbij h... |
 | assist.js | 101 | Hulp (#215): een zachte opening voor wie vastloopt. |
-| assistlive.js | 134 | De levende kant van de hulpopties (#215): leest de instellingen voor de runner (missions.js, vehicle.js, planestage.js), houdt per stap bij wat met hulp is g... |
+| assistlive.js | 148 | De levende kant van de hulpopties (#215): leest de instellingen voor de runner (missions.js, vehicle.js, planestage.js), houdt per stap bij wat met hulp is g... |
 | atc.js | 115 | Air traffic control while flying (29-11): the glue between the world and the planner (atcflow.js, lines in atcdata.js). |
 | atccontext.js | 55 | The context of one tick for atcflow.observe() (29-11): what the player's craft does, read from the world. |
 | atcdata.js | 296 | Air traffic control lines (29-11): what the towers say while the player flies. |
@@ -173,7 +173,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bezorgstatus.js | 65 | De HUD-stand van de maaltijdbezorger (#985): puur, geen DOM en geen THREE (scripts/bezorghud_test.mjs). |
 | bietenhal.js | 153 | A1 Bietenoogst (AAA-upgradeplan): de aankomst bij de Suikerhal. |
 | bietenrules.js | 103 | Bietenoogst (#393): de bietentijd als bijbaan. |
-| bigmoment.js | 469 | Big moments (#996, ADR 0040, DESIGN_SYSTEM.md "Big moments"): the four moments that get the full screen print treatment. |
+| bigmoment.js | 529 | Big moments (#996, ADR 0040, DESIGN_SYSTEM.md "Big moments"): the four moments that get the full screen print treatment. |
 | bijbaan_aaa.js | 74 | AAA-upgrade van de bijbanen (AAA-upgradeplan, BB-rij en BB-weg): één regelkaart per bijbaan, uit de eigen tagline van de baan, zodat de speler het doel, de r... |
 | bijbaananker.js | 34 | Startplek van een bijbaan aan de weg (#192), puur en Node-safe: eerst bij het streekhart, dan ruimer, en als daar nog geen weg geladen is (de streek ligt bui... |
 | bijbaanhulp.js | 65 | Samen spelen (#683): de hulpjes van een meespeler bij de vijf herhaalbare banen die nu een helper-rol hebben: cabaret (mede-optreder), loket (tweede balie), ... |
@@ -340,7 +340,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cinehide.js | 69 | #964: auto's en boten die door een cutscene heen rijden. |
 | cinelens.js | 120 | #1426/#1324 (S8b, kwaliteitsronde 0.70): de lens vrij van de wereld in een film. |
 | cinelimit.js | 42 | How long the safety watch gives a running cinematic before it calls it stuck: the scene's own declared duration plus a margin, under a fixed cap. |
-| cinematics.js | 1711 | What cinematics.js asks of respawn.js and scene3d.js comes in through setCinematicLinks (respawn.js and main.js call it), so it imports neither (#108). |
+| cinematics.js | 1766 | What cinematics.js asks of respawn.js and scene3d.js comes in through setCinematicLinks (respawn.js and main.js call it), so it imports neither (#108). |
 | cineshots.js | 145 | Regie-sjablonen voor cutscenes (#955 #956): benoemde cameravoorstellen op de shotgrammatica van cutscript.js (ots, push, insert, cut), zodat een scène schake... |
 | cinesub.js | 20 | Welke ondertitelregel staat er op tijd t? Puur, zonder DOM (cinematics.js en de test gebruiken hem). |
 | cinetemplates.js | 278 | Sjablonen (bouwsteen G0b): startsein, finish-cinematic en camera- en voertuigsjablonen voor races en checkpointmissies (M05, M01, M15, M19, M26). |
@@ -555,7 +555,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | difficulty.js | 306 | #800/#1169: één bron voor de drie moeilijkheidsstanden, per save bewaard (savegame.js), te kiezen bij een nieuw spel (startscreen.js) en in Instellingen > Mo... |
 | difficultycard.js | 123 | De kaart "Hoe pittig moet het zijn?" (#1169): de pure regels en de Nederlandse tekst. |
 | difficultypanel.js | 121 | Instellingen > Moeilijkheid (#1169): het niveau van deze save en de opties eronder, in het pauzemenu. |
-| difficultyui.js | 174 | De kaart "Hoe pittig moet het zijn?" op het scherm (#1169; difficultycard.js is de regel en de tekst). |
+| difficultyui.js | 167 | De kaart "Hoe pittig moet het zijn?" op het scherm (#1169; difficultycard.js is de regel en de tekst). |
 | difficultyvote.js | 86 | Moeilijkheid bij Samen spelen is een gezamenlijke keuze, geen hostrecht (besluit eigenaar 22-11; #1169, #452). |
 | discgolf.js | 839 | - |
 | discgolfext.js | 53 | Disc golf extensions (minigames batch 3): pure rules on top of discgolfrules.js, no DOM, no THREE; node-tested in scripts/minigames3_test.mjs. |
@@ -1023,7 +1023,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | karakterbonus.js | 249 | Karakterbonus (#1005, #981): wat een speelbaar personage extra kan. |
 | karakterkast.js | 38 | Karaktermaker (19-12): het haar in de kast, in de vorm van de menu's van clothingpanel.js (secties met items). |
 | karaktermaker.js | 316 | Karaktermaker (19-12): de stappen van de maker, in drie standen met dezelfde gegevens: 'begin' (het begin van het spel: lichaam, huid, haar, gezicht en start... |
-| karaktermakerui.js | 184 | Karaktermaker (19-12, opnieuw opgemaakt 21-12): het beginscherm van een nieuw spel. |
+| karaktermakerui.js | 189 | Karaktermaker (19-12, opnieuw opgemaakt 21-12): het beginscherm van een nieuw spel. |
 | kartbaan.js | 940 | - |
 | kartbaandata.js | 84 | The real kart track of Ulrum (issue #176): OpenStreetMap way 474012393 ("Kartbaan Ulrum", highway=raceway, sport=karting), the ring of its vertices as [lat, ... |
 | kartbaanspoor.js | 14 | The track of Karten in Ulrum in the game's own frame (pure, no THREE): kartbaan.js draws and drives on it, and multiplayerwedstrijd.js (an online race, #443)... |
@@ -1157,7 +1157,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | lanetaper.js | 80 | Lane lines at a through joint where the number of lanes changes (#130). |
 | latehooks.js | 21 | Leaf: late-bound links between modules that must not import each other (import cycles, #108). |
 | launchchoice.js | 158 | De startkeuze: bij elke start vraagt het spel of je Alleen of Samen speelt (eigenaarsbesluit 21-11, hij komt terug op "direct spelen"). |
-| launchchoiceui.js | 379 | De startkeuze op het scherm (launchchoice.js is de regel en de tekst): de kaart "Hoe wil je spelen?" met twee grote knoppen, en de toestemmingskaart voor Sam... |
+| launchchoiceui.js | 382 | De startkeuze op het scherm (launchchoice.js is de regel en de tekst): de kaart "Hoe wil je spelen?" met twee grote knoppen, en de toestemmingskaart voor Sam... |
 | launchcompile.js | 91 | Voorcompileren van de scène in porties (#1046). |
 | leakwatch.js | 147 | Lekbewaking (#1065) voor de technische info (Ctrl+Shift+G): goedkope tellers voor wat bij een lek blijft stijgen, met een alarm als een teller na het opwarme... |
 | leeftijd.js | 172 | De drie leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM: student 18 tot 27 jaar (ook Tammo en Tessa, 24:... |
@@ -1423,6 +1423,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/upnp.js | 204 | Coöp online (#95): poort openen op de eigen router met UPnP (SSDP + SOAP) en NAT-PMP als terugval, en het externe adres uit de router zelf lezen. |
 | net/voorspelling.js | 45 | Samen spelen (#1669): de eigen beweging van een gast voorspellen en een rem bij een trage gast. |
 | net/wachtwoordrem.js | 81 | Rem op het raden van het wachtwoord van een sessie (#1602, veiligheid 13): na MAX_FOUT foute pogingen binnen VENSTER seconden weigert de host BLOKKADE second... |
+| newgamesetupui.js | 468 | Unified pre-boot new-game setup dialog: combines difficulty presets/options (difficultycard.js), starting apartment selection (startwoning.js), and character... |
 | nieuwslink.js | 44 | Koppelt de nieuwsticker (nieuwsticker.js, #202) aan wat de speler doet: een beroving (w.muggerChase), een achtervolging (sterren, wantedstate.js), een brug d... |
 | nieuwsticker.js | 159 | Radionieuws als tekst-ticker (#202): kopregels die reageren op wat de speler doet (overval, achtervolging, brug open, kermis, evenement), met verzonnen nieuw... |
 | nightjobs.js | 48 | Night jobs (owner decision 11-12, G42, #1460): some side jobs only run at night, after closing time: the night taxi (taxinacht, Nachttaxi Noord) and the nigh... |
@@ -2114,9 +2115,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | startkaart.js | 326 | Eén standaard startkaart voor alle activiteiten (#678): doel, medaille-eisen, beloning, samen-status en je record. |
 | startlock.js | 15 | Het gezamenlijke aftellen van een wedstrijd houdt alleen de wagens van de deelnemers stil (audit-samenspelen K4). |
 | startschermen.js | 46 | De keuzeschermen bij de start, als data (#1595 punt 12, #1615): hoogstens twee in plaats van vier. |
-| startscreen.js | 1108 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
+| startscreen.js | 1109 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
 | startwoning.js | 93 | De startwoning (#1409): in het begin kiest de speler welk appartement Tammo en Tessa huren. |
-| startwoningui.js | 69 | De kaart "Waar wonen jullie?" bij een nieuw spel (#1409): vier appartementen in Paddepoel (startwoning.js is de regel). |
 | statemachine.js | 140 | A small table-driven state machine (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
 | staticbatch3d.js | 578 | Static batching for city buildings and roads: the meshes of every building (road) in a 48 m cell are merged into one mesh per material, which turns a few hun... |
 | stationbord3d.js | 80 | De vertrekborden bij de stationsplekken (#1740): bij een abri met een haltenaam (herostations_sites.js, veld board) staat een bord met de echte vertrektijden... |
@@ -2137,7 +2137,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storagekeys.js | 294 | Every localStorage / sessionStorage key the game uses, in one place. |
 | story_pace.js | 60 | Mijlpaalritme van het verhaal (#1391, 40-uurbrief 29-11): elke 2 tot 3 uur speeltijd een herkenbaar moment waar de speler iets bijzonders voor terugkrijgt. |
 | story_pay.js | 26 | Betaling van verhaalactiviteiten (#1391, 40-uurbrief 29-11), verspreid over H3 tot en met H12: H6 (voetbal), H7 (vervoer), H8 (water) en H10 (de stad reageer... |
-| story.js | 2405 | Story director: walks the arc in storyarc.js. |
+| story.js | 2439 | Story director: walks the arc in storyarc.js. |
 | storyarc_basis.js | 59 | What the story arc keeps from the first version of the story (removed in #187): the cast it shares with the current one, the mission ids and the step ids old... |
 | storyarc_depth_city_air.js | 116 | De verdieping van H10 (De stad reageert), H11 (Het recept) en H16 (Het Ontzet) plus de loopbaan Lucht (29-11, de 40-uurbrief, branch diepte-stad-lucht): acht... |
 | storyarc_depth_h5h6h12.js | 150 | Verhaaldiepte voor H5 (het erf), H6 (het veld) en H12 (de bal) (29-11, docs/VERHAAL-DIEPTE-PLAN-29-11.md): vijftien nieuwe hoofdlijnstappen met de id-voorvoe... |

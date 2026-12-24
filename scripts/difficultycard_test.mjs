@@ -202,17 +202,15 @@ const next = () => new Promise((r) => setTimeout(r, 0));
 // --- taak 5b (#1484): de kaart al in het hoofdmenu, boven de levende stad ---------------------------------------------------------
 {
   D.setActiveDifficulty({ level: 'standaard' });
-  let gevraagd = 0, opties = null;
-  const vraag = async (o) => { gevraagd++; opties = o; return { level: 'ontspannen', custom: {} }; };
-  const p = await UI.askDifficultyInMenu({ plan: C.difficultyPlan(), open: vraag });
-  ok(gevraagd === 1 && p && p.level === 'ontspannen' && opties.overMenu === true, 'het hoofdmenu vraagt de kaart boven het menu (overMenu)');
-  ok(D.getDifficulty().level === 'standaard', 'de keuze in het menu verandert nog niets: een bestaande save blijft zoals hij is');
-  ok(await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: true, open: vraag }) !== null && gevraagd === 1 && D.getDifficulty().level === 'ontspannen', 'de boot neemt de keuze uit het menu over zonder de kaart nog eens te tonen');
+  let gevraagd = 0;
+  const vraag = async () => { gevraagd++; return { level: 'ontspannen', custom: {} }; };
+  const p = UI.setMenuDifficulty({ level: 'ontspannen' });
+  ok(p && p.level === 'ontspannen' && D.getDifficulty().level === 'standaard', 'de keuze in het menu verandert nog niets: een bestaande save blijft zoals hij is');
+  ok(await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: true, open: vraag }) !== null && gevraagd === 0 && D.getDifficulty().level === 'ontspannen', 'de boot neemt de keuze uit het menu over zonder de kaart te tonen');
   ok(UI.takeMenuDifficulty() === null, 'de keuze wordt één keer gebruikt');
   await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: true, open: vraag });
-  ok(gevraagd === 2, 'een volgend nieuw spel zonder menukeuze vraagt de kaart weer bij de boot');
-  ok(await UI.askDifficultyInMenu({ plan: C.difficultyPlan({ testmodus: true }), open: vraag }) === null && gevraagd === 2 && UI.takeMenuDifficulty() === null, 'een testrun vraagt in het menu niets');
-  await UI.askDifficultyInMenu({ plan: C.difficultyPlan(), open: vraag });
+  ok(gevraagd === 1, 'een volgend nieuw spel zonder menukeuze vraagt de kaart weer bij de boot');
+  UI.setMenuDifficulty({ level: 'ontspannen' });
   ok(await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: false, hasSave: true, open: vraag }) === null && UI.takeMenuDifficulty() !== null, 'Doorgaan met een save gebruikt een menukeuze niet');
   // fase 3 (#1484, in Electron met een controller gezien): B (Escape) op de kaart boven het menu startte een nieuw spel op Standaard;
   // nu gaat B terug naar het menu. Bij de boot (geen menu) blijft Escape Standaard kiezen.
@@ -223,7 +221,6 @@ const next = () => new Promise((r) => setTimeout(r, 0));
     const d2 = nepDom(); const b2 = UI.openDifficultyCard({ overMenu: true }); d2.toets('4'); d2.toets('Escape');
     ok(/dk-knoppen/.test(d2.el.html) && !d2.weg, 'Escape in de opties boven het menu gaat eerst terug naar de niveaus'); d2.toets('2'); await b2;
   }
-  ok((await UI.askDifficultyInMenu({ plan: C.difficultyPlan(), open: async () => null })) === false && UI.takeMenuDifficulty() === null, 'terug uit de kaart: geen menukeuze, askDifficultyInMenu geeft false');
   D.setActiveDifficulty({ level: 'standaard' });
   const lc = read('game/js/launchchoiceui.js');
   ok(lc.includes('kiesNiveau().then((verder) => {') && (lc.match(/if \(!verder\) \{ zet\(nu\); return; \}/g) || []).length === 2, 'Nieuw spel en de lege plek: terug uit de kaart laat het menu staan, er begint niets');

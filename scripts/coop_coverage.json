@@ -2625,7 +2625,7 @@
    "groep": "Wereld",
    "modules": [
     "startwoning",
-    "startwoningui",
+    "newgamesetupui",
     "woonpalet"
    ],
    "eigenaar": "speler",

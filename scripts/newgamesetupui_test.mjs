@@ -116,7 +116,7 @@ await t('default launch: Enter on Spel starten commits all three defaults and sk
   SW.resetStartwoning();
   KM.wistWachtend();
   DU.takeMenuDifficulty();
-  KU.takeMenuLookHandled();
+  (await KU.askNewGameLook({ testmodus: true }));
 
   const dom = makeFakeDom();
   const promise = S.openNewGameSetup({ overMenu: true });
@@ -143,7 +143,7 @@ await t('full customization: changing difficulty, apartment, and look inline com
   SW.resetStartwoning();
   KM.wistWachtend();
   DU.takeMenuDifficulty();
-  KU.takeMenuLookHandled();
+  (await KU.askNewGameLook({ testmodus: true }));
 
   const dom = makeFakeDom();
   const promise = S.openNewGameSetup({ overMenu: true });
@@ -184,7 +184,7 @@ await t('Escape cancels cleanly without committing changes or leaking listeners'
   SW.resetStartwoning();
   KM.wistWachtend();
   DU.takeMenuDifficulty();
-  KU.takeMenuLookHandled();
+  (await KU.askNewGameLook({ testmodus: true }));
 
   const dom = makeFakeDom();
   const promise = S.openNewGameSetup({ overMenu: true });
@@ -199,7 +199,7 @@ await t('Escape cancels cleanly without committing changes or leaking listeners'
   assert.equal(DU.takeMenuDifficulty(), null, 'no difficulty committed on cancel');
   assert.equal(SW.getStartwoning().gekozen, false, 'no apartment committed on cancel');
   assert.equal(KM.heeftWachtend(), false, 'no look committed on cancel');
-  assert.equal(KU.takeMenuLookHandled(), false, 'look not marked handled on cancel');
+  assert.equal((await KU.askNewGameLook({ testmodus: true })), false, 'look not marked handled on cancel');
 });
 
 await t('Tab and arrow keys move cleanly across controls', async () => {
