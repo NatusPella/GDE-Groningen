@@ -60,7 +60,7 @@ t('de vloot, een prijzenoorlog en tekst-ontsnapping', () => {
   reset(); const w = wereld(); SL.koopVergunning(w, 'park'); SL.koopVloot(w, 'park', 'aandeel');
   const S = L.snackState(); S.fleet[0].staff.name = '<b>Marit</b>'; S.ev.war = { until: 105, depth: 0.2, matched: true, softened: false, ev: 1 };
   const h = U.snackHtml(SL.snackView(w));
-  assert.match(h, /data-wagon="w1"/); assert.match(h, /30% van de winst/); assert.match(h, /&lt;b&gt;Marit/); assert.ok(!/<b>Marit<\/b>/.test(h));
+  assert.match(h, /data-wagon="w1"/); assert.match(h, /3 van elke 10 euro winst/); assert.match(h, /&lt;b&gt;Marit/); assert.ok(!/<b>Marit<\/b>/.test(h));
   assert.match(h, /Prijzenoorlog tot dag 105/); assert.match(h, /jij prijst mee/);
 });
 t('een medewerkers-wagen zonder standplaats krijgt een knop naar een eigen lege plek, en die verhuist hem (audit bezit 0.70)', () => {

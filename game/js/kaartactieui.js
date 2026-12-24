@@ -17,15 +17,37 @@ const svg = (naam) => icoon(naam, { maat: 'l' });
 const MODUS_ICOON = Object.fromEntries(REIS_MODI.map((m) => [m.id, m.icoon]));
 const feit = (x) => (typeof x === 'number' ? (x > 0 ? `€${x}` : '') : x);
 
-// de drie knoppen; stap: de actie die nu is uitgeklapt (reis of info)
-export function actiesHtml(model, stap) {
-  return '<div class="mv-acties" role="group" aria-label="Wat wil je met deze plek?">' + model.acties.map((a) =>
-    `<button type="button" class="mv-actie${a.id === stap ? ' open' : ''}" data-card="${a.id}"${a.toets ? ` data-key="${esc(a.toets)}" aria-keyshortcuts="${esc(a.toets)}"` : ''}${a.disabled ? ' aria-disabled="true"' : ''}${a.id === 'reis' ? ' aria-haspopup="dialog"' : a.id === 'info' ? ` aria-expanded="${a.id === stap}"` : ''}>` +
-      `${svg(a.icoon)}<span class="mv-at"><span class="mv-al">${esc(a.label)}</span><small>${esc(a.sub)}</small></span>${knopToets(a.toets, { rechts: true })}</button>`).join('') + '</div>';
+// de knoppen van de plekkaart; stap: de actie die nu is uitgeklapt (reis of info).
+// UI versie 2: Reis erheen is een rij tegels (teken, duur, prijs) in plaats van een rij met uitleg; rijen = reisKeuzes() van deze plek.
+// Kan er geen vervoer heen, dan blijven de tegels grijs staan en zegt een regel waarom (de reden verdwijnt niet).
+const KORT = { trein: 'Trein', bus: 'Bus', taxi: 'Taxi', boot: 'Boot' };
+const reisTegels = (a, rijen, stap) => {
+  const eerste = rijen.find((r) => !r.geenRoute && r.beschikbaar) || rijen.find((r) => !r.geenRoute);
+  const tegel = (r) => {
+    const uit = r.geenRoute || !r.beschikbaar;
+    const toets = eerste && eerste.id === r.id && a.toets ? ` data-key="${esc(a.toets)}" aria-keyshortcuts="${esc(a.toets)}"` : '';
+    const wat = r.geenRoute ? '' : r.duur;
+    const prijs = r.geenRoute ? '' : r.kosten;
+    return `<button type="button" class="mv-rt${uit ? ' uit' : ''}${r.aanbevolen ? ' aanb' : ''}${stap === 'reis' ? ' open' : ''}" data-card="reis:${esc(r.id)}"${toets}${uit ? ' aria-disabled="true"' : ''} aria-label="${esc(r.label)}${wat ? ', ' + esc(wat) : ''}${prijs ? ', ' + esc(prijs) : ''}${r.disabled ? ', ' + esc(r.disabled) : ''}">` +
+      `${svg(r.icoon)}<span class="mv-rt-w">${wat ? esc(wat) : '–'}</span><small>${prijs ? esc(prijs) : esc(KORT[r.id] || r.label)}</small></button>`;
+  };
+  // geen enkel vervoer te gebruiken: de reden blijft in beeld (geen route, te weinig geld, een gast, geblokkeerd)
+  const reden = rijen.some((r) => r.beschikbaar) ? '' : (a.reden ? a.sub : (rijen.find((r) => r.disabled && !r.geenRoute) || {}).disabled || '');
+  return `<div class="mv-reistegels" role="group" aria-label="Reis erheen">${rijen.map(tegel).join('')}</div>` +
+    (reden ? `<p class="mv-reden" role="note">${svg('info')}<span>${esc(reden)}</span></p>` : '');
+};
+export function actiesHtml(model, stap, rijen = null) {
+  return '<div class="mv-acties" role="group" aria-label="Wat wil je met deze plek?">' + model.acties.map((a) => {
+    if (a.id === 'reis' && rijen && rijen.length) return reisTegels(a, rijen, stap);
+    return `<button type="button" class="mv-actie${a.id === stap ? ' open' : ''}" data-card="${a.id}"${a.toets ? ` data-key="${esc(a.toets)}" aria-keyshortcuts="${esc(a.toets)}"` : ''}${a.disabled ? ' aria-disabled="true"' : ''}${a.reden ? ' data-reden' : ''}${a.id === 'reis' ? ' aria-haspopup="dialog"' : a.id === 'info' ? ` aria-expanded="${a.id === stap}"` : ''}>` +
+      `${svg(a.icoon)}<span class="mv-at"><span class="mv-al">${esc(a.label)}</span><small>${esc(a.sub)}</small></span>${knopToets(a.toets, { rechts: true })}</button>`;
+  }).join('') + '</div>';
 }
 
 // Sluiten van de plekkaart: een knop met de Esc-toets erin (de B-knop van een controller), zoals alle knoppen in kaartpopups (21-11).
-export function sluitHtml() {
+// kruis: het ronde kruisje in de hoek van de kaart (UI versie 2); de Esc-toets blijft de sneltoets en het label staat in aria-label.
+export function sluitHtml({ kruis = false } = {}) {
+  if (kruis) return `<button type="button" class="mv-kruis" data-card="close" data-key="ESC" aria-keyshortcuts="Escape" aria-label="Sluiten">${icoon('kruis', { maat: 'l' })}</button>`;
   return `<div class="mv-btns">${dsButtonKey({ label: 'Sluiten', toets: KNOP_TOETSEN.terug, klasse: 'ds-z-knop ds-z-knop--secundair mv-sluit', attrs: 'data-card="close"' })}</div>`;
 }
 
@@ -165,6 +187,26 @@ html.reduce-motion :is(.mapview-overlay, .reis-hud) :is(.mv-help, .mv-reispop, .
 /* in de groene kop: de kicker licht boven de titel, beide links (de kop zet zijn kinderen anders uit elkaar) */
 :is(.mapview-overlay, .reis-hud) .mv-reispop-box > .ds-z-kaart__kop:has(.mv-reispop-eb) { flex-direction: column; align-items: flex-start; gap: 2px; }
 :is(.mapview-overlay, .reis-hud) .mv-reispop-eb { display: block; margin: 0; font-family: var(--ds-font-kop); font-size: max(13px, var(--ds-t-label, 13px)); letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--ds-c-wit, #fff) 78%, transparent); }
+/* UI versie 2: Reis erheen als rij tegels op de plekkaart (teken, duur, prijs), het kruisje in de hoek en de reden die zichtbaar blijft */
+.mapview-card .mv-reistegels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-s-1, 4px); }
+.mapview-card .mv-rt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 4.5rem; padding: var(--ds-s-1, 4px); color: var(--ds-c-ink-inkt); background: var(--ds-c-sel-vlak); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; line-height: 1; }
+.mapview-card .mv-rt svg { width: 1.6rem; height: 1.6rem; }
+.mapview-card .mv-rt .mv-rt-w { font-size: max(16px, var(--menu-min, 16px)); }
+.mapview-card .mv-rt small { display: block; font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: max(13px, var(--menu-min, 13px)); color: var(--ds-tx-zacht); }
+.mapview-card .mv-rt.aanb { box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-bord); }
+.mapview-card .mv-rt.uit { background: var(--ds-c-papier-2); border-style: dashed; color: var(--ds-c-inkt-zacht, var(--ds-tx-zacht)); }
+.mapview-card .mv-rt:hover:not(.uit), .mapview-card .mv-rt.open:not(.uit) { background: var(--ds-c-geel-hover, var(--ds-c-sel-vlak)); }
+.mapview-card .mv-rt:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
+.mapview-card .mv-reden { display: flex; align-items: center; gap: var(--ds-s-2, 8px); margin: 0; padding: var(--ds-s-2, 8px) var(--ds-s-3, 12px); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-family: var(--ds-font-zeef-tekst); font-size: max(16px, var(--menu-min, 16px)); line-height: 1.3; }
+.mapview-card .mv-reden svg { width: 1.4rem; height: 1.4rem; flex: none; }
+.mapview-card .mv-afst { display: flex; align-items: center; gap: var(--ds-s-2, 8px); margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(20px, var(--menu-min, 20px)); line-height: 1.1; }
+.mapview-card .mv-afst svg { width: 1.6rem; height: 1.6rem; flex: none; }
+.mapview-card .mv-afst small { margin-left: auto; }
+.mapview-card { position: absolute; }
+.mapview-card .mv-kruis { position: absolute; top: var(--ds-s-2, 8px); right: var(--ds-s-2, 8px); z-index: 1; display: grid; place-items: center; width: var(--ds-doel-aanraken, 44px); height: var(--ds-doel-aanraken, 44px); padding: 0; color: var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 50%; cursor: pointer; }
+.mapview-card .mv-kruis svg { width: 1.5rem; height: 1.5rem; }
+.mapview-card .mv-kruis:hover { background: var(--ds-c-sel-vlak); }
+.mapview-card .mv-kruis:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
 .mapview-legend .mv-leg-hint { margin: 0 2px 8px; }
 .mapview-legend .mv-leg-hint .hint { margin: 0 0 2px; }
 .mapview-legend .mv-leg-hint .hint:last-child { margin-bottom: 0; }

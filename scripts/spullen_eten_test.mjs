@@ -39,7 +39,7 @@ function paneel() {
   const p = {
     lijst, detail,
     contains: () => true,
-    querySelector: (sel) => (sel === '.td-list' ? lijst : sel === '.td-detail' ? detail : null),
+    querySelector: (sel) => (sel === '.sp-lijst' ? lijst : sel === '.sp-detail' ? detail : null),
     querySelectorAll: () => [],
   };
   return p;

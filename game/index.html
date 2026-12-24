@@ -30,12 +30,16 @@
 <link rel="stylesheet" href="js/ds-beweging.css">
 <link rel="stylesheet" href="js/farm.css">
 <link rel="stylesheet" href="js/ds-bezit.css">
+<link rel="stylesheet" href="js/business.css">
 <link rel="stylesheet" href="js/ds-menu-zeef.css">
 <link rel="stylesheet" href="js/ds-schermen.css">
 <link rel="stylesheet" href="js/ds-scroll.css">
 <link rel="stylesheet" href="js/ds-voetbal.css">
 <link rel="stylesheet" href="js/ds-spel.css">
 <link rel="stylesheet" href="js/samenspelen.css">
+<link rel="stylesheet" href="js/systemsheets.css">
+<link rel="stylesheet" href="js/play.css">
+<link rel="stylesheet" href="js/ds-album.css">
 <link rel="stylesheet" href="js/sim.css">
 <link rel="stylesheet" href="js/voetbaltv.css">
 <link rel="stylesheet" href="js/footballkickoff.css">
@@ -85,6 +89,10 @@
   #loading .ld-status { font: 400 20px/1.3 var(--ds-font-zeef-tekst); letter-spacing: 0.01em; color: var(--ds-c-ink-inkt); min-height: 1.3em; max-width: min(calc(100% - 96px), 900px); box-sizing: border-box; text-align: center; padding: 0 24px; transition: opacity 0.25s; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   #loading .ld-status.swap { opacity: 0; }
   #loading .ld-status.error { color: var(--ds-c-rood-tx); font-weight: 700; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+  /* UI versie 2: het foutscherm: geen halve balk, de foutregel en de knoppen in een rij, boven de voet met de leeftijd */
+  #loading .bt-load:has(.ld-status.error) { top: min(67%, calc(100% - 270px)); }
+  #loading .bt-load:has(.ld-status.error) .ld-bar { display: none; }
+  #loading .ld-knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
   #loading.ready .ld-bar { opacity: 0.55; } /* P28: alleen de balk dimt; tekst blijft op volle inkt (contrast) */
   #loading .bt-foot { position: absolute; left: 46px; right: 46px; bottom: 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 33px; }
   #loading .bt-age { display: flex; gap: 13px; align-items: center; }

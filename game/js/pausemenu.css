@@ -13,53 +13,19 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-fold { background: none; border: 0; box-shadow: none; }
 #pause-menu .pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* the rail */
-#pause-menu .pm-rail { position: absolute; top: var(--mt); left: 80px; bottom: var(--mt); width: 288px; display: flex; flex-direction: column; animation: m-rail-in var(--ds-m-max) cubic-bezier(0.2, 0.7, 0.2, 1) both; /* #911: 48 in plaats van 56 px, zodat de twaalf rijen en de drie groepskoppen ook op een 1080p-stage passen */ --ra-h: 48px; }
 #pause-menu .pm-inner.pm-game { display: flex; flex-direction: column; height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 #pause-menu .pm-game > * { flex-shrink: 0; }
 #pause-menu .pm-game [hidden] { display: none; }
 #pause-menu .pm-row[hidden] { display: none; }
 #pause-menu .m-tab.is-leeg:not([aria-selected="true"]) { opacity: 0.72; }
 #pause-menu.prestart .pm-ingame { display: none; }
-#pause-menu .pm-q-head { display: flex; flex-direction: column; gap: 4px; padding: 0 0 26px 24px; }
-#pause-menu .pm-logo { font-size: 66px; align-self: flex-start; text-align: left; margin: 0; }
-#pause-menu .pm-logo .gde-sign { display: none; }
-#pause-menu .pm-logo .gde-mark { line-height: 0.78; }
-#pause-menu .pm-q-info { font-size: 18px; margin-top: 4px; }
-#pause-menu .pm-q-info:empty { display: none; }
 #pause-menu .pm-q-loopt { display: block; font-size: 0.8em; letter-spacing: 0.02em; } /* Samen spelen: de wereld loopt door achter het menu (#1479) */
-#pause-menu .ra { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; height: var(--ra-h); padding: 0 16px 0 24px; font-family: var(--ds-font-kop); font-size: 28px; letter-spacing: 0.05em; color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); transition: color 0.2s; }
-#pause-menu .ra .ra-ic { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
-#pause-menu .ra[aria-current="true"] .ra-ic { color: var(--g); opacity: 1; }
-#pause-menu .ra:hover { color: var(--ink); }
-#pause-menu .ra[aria-current="true"] { color: var(--ink); }
-#pause-menu .ra[aria-current="true"]::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--g); }
-#pause-menu .ra .n { margin-left: auto; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; color: var(--g); }
-#pause-menu .ra .n:empty { display: none; }
-#pause-menu .ra .n .n-ic { width: 16px; height: 16px; margin: 0 4px -2px 0; stroke: currentColor; fill: none; stroke-width: 1.8; vertical-align: baseline; }
 /* het tabblad Spelers onder Samen spelen telt mee met een poppetje, net als de teller bij Spel (#435) */
 #pause-menu .m-tab small .n-ic { width: 15px; height: 15px; margin: 0 4px -2px 0; stroke: currentColor; fill: none; stroke-width: 1.8; vertical-align: baseline; }
 /* een nieuw bolletje op de rail zelf (Verhaal, Prestaties): de subtabbladen hadden er al een (#435) */
-#pause-menu .ra[data-new] .ra-t::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--g); vertical-align: 6px; }
-#pause-menu .ra:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 8px; }
-#pause-menu .ra.pm-exit { margin-top: 10px; }
-#pause-menu .ra.pm-exit::after { content: ''; position: absolute; left: 24px; right: 16px; top: -5px; height: 1px; background: var(--line2); }
-#pause-menu .pm-rail-sp { height: 18px; }
 /* #911: de rail vertelt zelf waar je bent: drie groepen met een kop en het aantal onderdelen
    erachter. De kop is klein en stil; de rijen blijven de grote lijnen. Sinds de review van
    0.62 staat de kop op --mut: navigatielabels halen 4,5:1 op de donkere kaart (was 0,42/0,32). */
-#pause-menu .pm-rail-group { display: flex; flex-direction: column; }
-#pause-menu .pm-rail-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 16px 2px 24px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mut); }
-#pause-menu .pm-rail-gap { flex: 1; min-height: 12px; }
-#pause-menu .pm-back { display: none; }
-#pause-menu.prestart .pm-back { display: flex; }
-#pause-menu .pm-rail-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; padding-left: 24px; }
-#pause-menu .pm-rail-acts .m-bt { justify-content: flex-start; }
-#pause-menu .pm-rail-acts [data-action="saves"] { grid-column: 1 / -1; order: -1; }
-#pause-menu .pm-rail-foot { display: flex; flex-direction: column; padding: 16px 0 0 24px; }
-#pause-menu .pm-rail-foot .m-bt { align-self: flex-start; }
-#pause-menu .pm-ver { margin: 0; padding: 8px 0 0 24px; font-size: 16px; letter-spacing: 1px; color: var(--mut); }
-#pause-menu .pm-ver span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* #1280: naam en versie elk op een eigen regel */
 #pause-menu .pm-status { margin: 0; font-size: 18px; color: var(--mut); min-height: 0; }
 #pause-menu .pm-status:empty { display: none; }
 #pause-menu .pm-game .pm-confirm { margin-top: 8px; margin-right: 8px; }
@@ -178,22 +144,15 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .pm-errlog li small { color: var(--mut); }
 #pause-menu .pm-errlog li span { display: block; margin-top: 2px; }
 
-/* the map: no rail, the map is the screen */
-#pause-menu[data-active-tab="map"] .pm-rail { display: none; }
-#pause-menu[data-active-tab="map"] .pm-sheet { left: 0; right: 0; top: 0; bottom: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+/* the map fills the sheet inside the shell (ADR 0096) */
+#pause-menu[data-active-tab="map"] .pm-sheet { overflow: hidden; }
 #pause-menu[data-active-tab="map"] .pm-sheet-head, #pause-menu[data-active-tab="map"] .pm-sheet-r { display: none; }
-#pause-menu[data-active-tab="map"].visible:not(.prestart) { background: var(--ds-c-glas-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #pause-menu .pm-map { position: absolute; inset: 0; }
 
 /* the rail has three fixed groups and no Over row (#601). The stage is always laid
    out in 1920x1080 px and zoomed (menu.css), so the rail never has to shrink or
    scroll on 1280x720 and 1920x1080; the scroll stays only as a guard for a window
    far under the design height. */
-#pause-menu .pm-rail { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
-#pause-menu .pm-rail::-webkit-scrollbar { display: block; width: var(--ds-scroll-breed); }
-#pause-menu .pm-rail::-webkit-scrollbar-thumb { background: var(--ds-scroll-duim); border: 2px solid var(--ds-scroll-spoor); border-radius: var(--ds-scroll-rond); }
-#pause-menu .pm-rail::-webkit-scrollbar-track { background: var(--ds-scroll-spoor); }
-#pause-menu .pm-rail > * { flex-shrink: 0; }
 
 /* Overzicht */
 #pause-menu .ov-hero { position: relative; display: flex; flex-direction: column; gap: 24px; flex: none; }
@@ -730,12 +689,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 
 /* a phone held sideways (360-460 px tall, #227) */
 @media (max-height: 460px) {
-  #pause-menu .pm-rail { --ra-h: 34px; left: 16px; width: 200px; }
   #pause-menu .pm-sheet { left: 232px; right: 16px; }
-  #pause-menu .ra { font-size: 20px; }
-  #pause-menu .pm-q-head { padding-bottom: 8px; }
-  #pause-menu .pm-logo { font-size: 36px; }
-  #pause-menu .pm-rail-sp { height: 6px; }
   #pause-menu .pm-ov { padding: 12px 28px 0; }
   #pause-menu .m-main, #pause-menu .pm-settab:not([hidden]) { padding: 10px 28px 14px; }
   #pause-menu .pm-slist .m-li { min-height: 44px; }
@@ -754,12 +708,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* smalle, staande schermen (telefoon, #96): het rail wordt een balk bovenaan
    die zijwaarts schuift, het blad vult de rest. Nog niet op een toestel gezien. */
 @media (max-width: 760px) and (orientation: portrait) {
-  #pause-menu .pm-rail { left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; --ra-h: 44px; }
   #pause-menu .pm-inner.pm-game { flex-direction: row; align-items: center; height: auto; overflow-x: auto; overflow-y: hidden; gap: 4px; }
-  #pause-menu .pm-q-head, #pause-menu .pm-rail-sp, #pause-menu .pm-rail-gap, #pause-menu .pm-ver { display: none; }
-  #pause-menu .ra { width: auto; flex: none; padding: 0 12px; font-size: 20px; gap: 8px; }
-  #pause-menu .ra[aria-current="true"]::before { left: 8px; right: 8px; top: auto; bottom: 2px; width: auto; height: 3px; }
-  #pause-menu .pm-rail-acts, #pause-menu .pm-rail-foot { display: flex; flex-direction: row; flex: none; padding: 0; gap: 4px; }
   #pause-menu .pm-sheet { left: 8px; right: 8px; top: 64px; bottom: 8px; }
   #pause-menu .pm-ov { padding: 12px 12px 0; }
   #pause-menu .m-main, #pause-menu .pm-settab:not([hidden]) { flex-direction: column; padding: 8px 8px 16px; gap: 12px; overflow-y: auto; }
@@ -770,12 +719,9 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
   #pause-menu .pm-sheet .m-h2, #pause-menu .pm-sheet .m-h1 { font-size: 40px; }
   #pause-menu .m-foot { display: none; }
   /* QA 29-11: de railgroepen liggen naast elkaar in de balk (zonder kop), de Overzicht-kolommen onder elkaar, lijst en detail zonder vaste hoogte */
-  #pause-menu .pm-rail-group { flex: none; flex-direction: row; align-items: center; gap: 4px; }
-  #pause-menu .pm-rail-h { display: none; }
   #pause-menu .sp-body { grid-template-columns: minmax(0, 1fr) !important; }
   #pause-menu .m-main > .m-list, #pause-menu .m-main > .m-pane { flex: none !important; height: auto !important; max-height: none; }
   /* de balk is 56 px hoog en schuift zijwaarts zonder schuifbalk; het blad begint eronder; Overzicht scrolt in plaats van samen te drukken */
-  #pause-menu .pm-rail { height: 56px; overflow: hidden; }
   #pause-menu .pm-inner.pm-game { scrollbar-width: none; height: 100%; }
   #pause-menu .pm-sheet { top: 72px; }
   #pause-menu .ds-z-kopband { flex-wrap: wrap; gap: 6px var(--ds-s-4); }
@@ -787,21 +733,10 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 
 /* Samen spelen (lobbyui.js, #95): kop, tekst, code, invoer en knoppen in de menustijl; ook in het wachtscherm (.coop-hold) */
 #pause-menu .pm-samen { display: flex; flex-direction: column; gap: 12px; max-width: 952px; padding: 32px 64px 40px; overflow: visible; }
-/* the sheet already has the title: the lobby's own one is dropped, and Foto's gets the same inset as the other sections (m-main: 64px) */
+/* the sheet already has the title: the lobby's own one is dropped */
 #pause-menu .pm-samen .coop-title { display: block; margin: 0; font-family: var(--ds-font-kop); font-weight: normal; font-size: 40px; line-height: 1; letter-spacing: 0.03em; color: var(--ink); }
-#pause-menu .pm-fotos { overflow-y: auto; scrollbar-width: none; }
-#pause-menu .pm-fotos .foto-panel { padding: 32px 64px 40px; }
-/* Foto's: de galerij eerst, de telling en de uitleg erachter (#611) */
-#pause-menu .pm-fotos .foto-count { margin: 0; font-size: 18px; }
-/* #910: de lege staat van Foto's is een uitnodiging: icoon, één zin, de drie toetsen en de
-   startknop. Geen kaal "Meer opties"-blok met alleen uitleg. */
 #pause-menu .foto-tips { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 4px; font-size: 16px; color: var(--mut); }
 #pause-menu .foto-tip { display: inline-flex; align-items: center; gap: 6px; }
-#pause-menu .pm-fotos .foto-start { flex: none; }
-#pause-menu .pm-fotos .foto-start-big .m-bp { height: 52px; padding: 0 26px; font-size: 24px; }
-#pause-menu .pm-fotos .foto-panel .m-disc { width: min(760px, 100%); }
-#pause-menu .pm-fotos .foto-panel .m-fold { align-self: stretch; width: min(760px, 100%); }
-#pause-menu .pm-fotos .foto-panel .m-fold .foto-lead { font-size: 18px; }
 .pm-samen, .coop-hold { font-family: var(--ds-font-tekst); color: var(--ink, #f0ede4); }
 .pm-samen .coop-title, .coop-hold .coop-title { margin: 0 0 4px; font-family: var(--ds-font-kop); font-weight: normal; font-size: 40px; letter-spacing: 0.04em; }
 .pm-samen p, .coop-hold p { margin: 0; max-width: 640px; font-size: 22px; line-height: 1.35; }
@@ -826,10 +761,10 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 .coop-meer { margin: 10px 0; }
 
 @media (max-height: 820px) {
-  #pause-menu .pm-samen, #pause-menu .pm-fotos .foto-panel { padding: 24px 56px 32px; }
+  #pause-menu .pm-samen { padding: 24px 56px 32px; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
-  #pause-menu .pm-samen, #pause-menu .pm-fotos .foto-panel { padding: 12px; }
+  #pause-menu .pm-samen { padding: 12px; }
 }
 /* Verhaal > Opdrachten: dezelfde lijst met details als eerst onder Te doen (#430) */
 /* 29-11: Opdrachten is zelf een kolom (anders hing het scrollen van de lijst af van of Personages al eens was geopend: verhaalui.js zet pas dan display: flex op elk .pm-vsub) */
@@ -1027,7 +962,6 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 
 /* #605: het tabblad Aanraken toont de knoppen op het scherm in dezelfde capstijl als de rest;
    de lange uitleg in Hulp zet de korte actie vooraan, zodat elke regel te scannen blijft. */
-#pause-menu .pm-touchcap { min-width: 44px; height: 30px; padding: 0 10px; font-size: 16px; }
 /* #1279: Aanraken als schets van het scherm (16:9), knoppen als de ronde knoppen van de touchbalk */
 #pause-menu .pm-tscherm { position: relative; aspect-ratio: 16 / 9; max-width: 480px; margin-top: var(--ds-s-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); overflow: hidden; }
 #pause-menu .pm-tknop { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 30px; padding: 0 var(--ds-s-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-family: var(--ds-font-kop); font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
@@ -1066,15 +1000,6 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
    en een zichtbare scrollbalk. */
 @media (max-height: 820px) {
   /* de rail: twaalf rijen van 40 px met drie koppen en de voet passen op een 864-px-stage */
-  #pause-menu .pm-rail { --ra-h: 40px; }
-  #pause-menu .ra { font-size: 22px; gap: 12px; }
-  #pause-menu .ra .ra-ic { width: 20px; height: 20px; }
-  #pause-menu .pm-logo { font-size: 44px; }
-  #pause-menu .pm-q-head { padding-bottom: 6px; }
-  #pause-menu .pm-q-info { font-size: 15px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #pause-menu .pm-rail-h { padding: 2px 16px 1px 24px; font-size: 13px; }
-  #pause-menu .pm-rail-sp { height: 10px; }
-  #pause-menu .pm-ver { font-size: 14px; padding-top: 6px; }
 
   /* het blad: de kop staat naast de titel in plaats van eronder (#463 deed dat voor de leesbaarheid
      onder elkaar, maar op 720p kost dat 70 px die de lijst nodig heeft), een kleinere titel en een
@@ -1123,11 +1048,7 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
    net als --menu-min. De klasse touch-device zet touch.js zodra raakbediening aan is (ook html.touch-play is er niet
    zolang het menu openstaat). De rail schuift zelf als alle onderdelen niet passen; deze regels staan achteraan zodat ze de
    --ra-h van de hoogtebreekpunten winnen. */
-html.touch-device #pause-menu .pm-rail { --ra-h: calc(44px / var(--mz, 1)); }
-html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
 @media (pointer: coarse) {
-  #pause-menu .pm-rail { --ra-h: calc(44px / var(--mz, 1)); }
-  #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
 }
 
 /* ===== Designsysteem: zomerse zeefdruk (#997, ADR 0040) =====================================
@@ -1153,17 +1074,8 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm :is(.bebas, .m-bebas, .m-eb, .m-h1, .m-h2, .m-num, .m-tab, .m-val, .m-gh, .ra, .m-bp, .m-bg, .m-bt, .cp-btn, .cp-title, .m-pk output) { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 #pause-menu.gm :is(.m-h1, .m-h2) { text-shadow: var(--ds-misdruk); color: var(--ds-c-ink-inkt); }
 #pause-menu.gm .m-eb { color: var(--ds-zeef-kop); }
-#pause-menu.gm .m-tab small, #pause-menu.gm .ra .n, #pause-menu.gm .pm-rail-h { font-family: var(--ds-font-zeef-tekst); }
-#pause-menu.gm .pm-rail-h { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+#pause-menu.gm .m-tab small, #pause-menu.gm .ra .n { font-family: var(--ds-font-zeef-tekst); }
 /* de rail: een papieren plaatje */
-#pause-menu.gm .pm-rail { padding: var(--ds-s-4) 0 var(--ds-s-3); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-#pause-menu.gm .ra { color: var(--ds-tx-zacht); }
-#pause-menu.gm .ra:hover { color: var(--ds-c-ink-inkt); background: color-mix(in srgb, var(--ds-c-ink-inkt) 6%, transparent); }
-#pause-menu.gm .ra[aria-current="true"] { color: var(--ds-c-ink-inkt); background: var(--ds-c-sel-vlak); }
-#pause-menu.gm .ra[aria-current="true"]::before { width: 6px; top: 0; bottom: 0; border-radius: 0; background: var(--ds-c-ink-bord); }
-#pause-menu.gm .ra[aria-current="true"] .ra-ic { stroke: var(--ds-c-ink-bord); }
-#pause-menu.gm .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: calc(var(--ds-focus-dikte) * -1); border-radius: 0; }
-#pause-menu.gm .ra.pm-exit::after { background: var(--ds-c-ink-inkt); height: var(--ds-lijn); }
 /* het blad */
 #pause-menu.gm .m-panel { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
 #pause-menu.gm .m-tabs { box-shadow: inset 0 calc(var(--ds-lijn-zeef) * -1) 0 var(--ds-c-ink-inkt); }
@@ -1273,7 +1185,6 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .m-foot { z-index: var(--ds-laag-balk); height: auto; min-height: var(--ds-s-7); padding: var(--ds-s-1) var(--ds-s-4); gap: var(--ds-s-5); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
 #pause-menu.gm .m-hint { font-size: max(16px, var(--menu-min)); color: var(--ds-zeef-tx); }
 /* de groepskoppen van de rail en het voortgangsblok */
-#pause-menu.gm .pm-rail-h { font-size: max(15px, var(--menu-min)); letter-spacing: var(--ds-ls-label); color: var(--ds-zeef-tx); }
 #pause-menu.gm .ov-scroll { -webkit-mask-image: none; mask-image: none; padding-top: var(--ds-s-3); scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 #pause-menu.gm .pm-progress { flex: none; overflow: visible; margin: 0 var(--ds-s-4) var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-4); background: var(--ds-c-papier-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
 #pause-menu.gm .pm-progress-head { flex-wrap: wrap; }
@@ -1326,13 +1237,12 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-padkop { padding: 0 var(--ds-s-3) var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-zeef-kop); }
 #pause-menu .pm-bind > .pm-padcap .pm-pad-g, #pause-menu .pm-bind > .pm-padcap .pad-g { margin-left: auto; }
 #pause-menu .bd-dag { margin-left: 40px !important; margin-right: 40px !important; }
-#pause-menu .bd-pane { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); padding-bottom: 32px; }
 #pause-menu .m-list.lb-list { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 
 /* Tekst minstens 13 px op het scherm, ook op 1280x720 waar het menu verkleind staat (--menu-min = 13px / zoom); gemeten met scripts/ui/menucontrast_scenes.js */
 #pause-menu.gm .mut.pm-sheet-pos { font-size: max(13px, var(--menu-min)); }
 #pause-menu.gm .lb-loon, #pause-menu.gm .m-note.td-begin-lead, #pause-menu.gm .mut.gar-meme, #pause-menu.gm .pm-hub-teller.mut, #pause-menu.gm .pm-ver, #pause-menu.gm .vh-hint { font-size: max(14px, var(--menu-min)); }
-#pause-menu.gm .mut.pm-q-info, #pause-menu.gm .pm-badge { font-size: max(15px, var(--menu-min)); }
+#pause-menu.gm .pm-badge { font-size: max(15px, var(--menu-min)); }
 #pause-menu.gm .foto-tip, #pause-menu.gm .m-eb, #pause-menu.gm .m-tab, #pause-menu.gm .mut.one.pm-ook, #pause-menu.gm .pa-tile-fig, #pause-menu.gm .pm-k-sep, #pause-menu.gm .pm-seg-hint.mut, #pause-menu.gm .sp-cat-n, #pause-menu.gm .td-acthero-lead { font-size: max(16px, var(--menu-min)); }
 #pause-menu.gm .ov-tl.mut, #pause-menu.gm .pm-cdesc { font-size: max(17px, var(--menu-min)); }
 #pause-menu.gm .m-chip, #pause-menu.gm .m-note.pm-hline, #pause-menu.gm .mut.sp-leeg.sp-empty, #pause-menu.gm .pm-errsum, #pause-menu.gm .pm-hero-lead, #pause-menu.gm .pm-note, #pause-menu.gm .vh-party { font-size: max(18px, var(--menu-min)); }
@@ -1343,14 +1253,6 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 /* de lettertokens met een vloer op het scherm: een var() op :root wordt daar al ingevuld, dus op de menuwortel opnieuw gezet */
 #pause-menu.gm { --ds-t-label: max(16px, var(--menu-min)); --ds-t-hulp: max(14px, var(--menu-min)); }
 /* de rail met vijf groepen past ook op 1080p: dezelfde compacte rijen als op 720p (oogtest 20-11) */
-#pause-menu .pm-rail { --ra-h: 40px; }
-#pause-menu .ra { font-size: 22px; gap: 12px; }
-#pause-menu .ra .ra-ic { width: 20px; height: 20px; }
-#pause-menu .pm-logo { font-size: 44px; }
-#pause-menu .pm-q-head { padding-bottom: 6px; }
-#pause-menu .pm-rail-h { padding: 2px 16px 1px 24px; }
-#pause-menu .pm-rail-sp { height: 8px; }
-#pause-menu .pm-ver { padding-top: 6px; }
 #pause-menu .pm-csearch { margin-left: 64px; }
 @media (max-height: 820px) { #pause-menu .pm-csearch { margin-left: 40px; } }
 /* 720p: de grijze hulpregels (.mut, small) en notities op minstens 13 schermpixels; op 1080p blijft alles zoals het was */
@@ -1425,7 +1327,6 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .lb-stand b { font-family: var(--ds-font-kop); font-size: 24px; font-weight: normal; }
 /* Boerderij: de onderdelen zijn tabs, dus het detail heeft de hele breedte */
 #pause-menu .pm-boerderij .bd-main { display: block; padding-top: 12px; }
-#pause-menu .pm-boerderij .bd-main > .bd-pane { width: auto; max-width: none; }
 #pause-menu .bd-begin { margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { #pause-menu .pm-flash { animation: none; background: color-mix(in srgb, var(--g) 30%, transparent); } }
 
@@ -1449,7 +1350,6 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-channel-face { display: inline-flex; vertical-align: -2px; }
 #pause-menu .pm-channel-actie { display: flex; justify-content: flex-end; margin-bottom: var(--ds-s-3); }
 /* verfijnronde 22-11, toegankelijkheid en instellingen: reden bij een instelling die nu niets doet, teller op een tabblad, stiltewaarschuwing, schudproef */
-#pause-menu .ra[hidden] { display: none; }
 #pause-menu .pm-afhankelijk :is(.m-pk, .m-sl, .m-sw) { opacity: 0.55; }
 #pause-menu .pm-why { display: block; font-size: 13px; color: var(--ds-c-ink-inkt, inherit); }
 #pause-menu .pm-why[hidden] { display: none; }
@@ -1483,12 +1383,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 
 /* Spel-UI 24-11: de rail. Een groep van één onderdeel heeft geen kop, de tijd staat groot rechts van het logo (de dag klein), Doorgaan is
    secundair zodra het paneel een eigen gele knop heeft, en het blad van Spel heeft zijn eigen kopband (ds-z-kopband) boven de tabs. */
-#pause-menu .pm-rail-solo .pm-rail-h { display: none; }
-#pause-menu .pm-rail-group[data-group="systeem"].pm-rail-solo { border-top: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); margin: 6px 24px 0 24px; padding-top: 4px; }
-#pause-menu .pm-rail-group[data-group="systeem"].pm-rail-solo .ra { padding-left: 0; }
-#pause-menu .pm-q-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 12px 24px; }
-#pause-menu .pm-q-info { display: flex; flex-direction: column; align-items: flex-end; margin: 0; font-size: 15px; line-height: 1.15; text-align: right; white-space: normal; }
-#pause-menu .pm-q-info b.pm-q-tijd { font-family: var(--ds-font-kop); font-weight: 800; font-size: 26px; letter-spacing: 0.04em; color: var(--ink); }
 #pause-menu .pm-sheet.pm-eigenkop .pm-sheet-head { display: none; }
 #pause-menu .sp-kop { flex: none; padding: 20px 64px 0; }
 #pause-menu [data-panel="spel"] .m-tabs { padding-left: 64px; padding-right: 64px; }
@@ -1496,7 +1390,6 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-spelov { padding: 0; overflow-y: auto; }
 /* QA 29-11: een volle Overzicht (veel loopbanen, Nu al-aanbod) drukte zijn blokken in elkaar en liet ze over elkaar heen vallen; nu scrollt het blad */
 #pause-menu .sp-ov > *, #pause-menu .pm-spelov > * { flex-shrink: 0; }
-#pause-menu .sp-opslaan { padding: 12px 64px 0; overflow-y: auto; min-height: 0; flex: 1; }
 #pause-menu [data-panel="spel"] .pm-inner { display: flex; flex-direction: column; min-height: 0; }
 /* Doorgaan is secundair zodra het paneel zijn eigen gele knop heeft (24-11): omlijnd, zonder geel */
 #pause-menu.pm-eigen-primair .pm-rail-go .pm-go { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); box-shadow: none; }
@@ -1531,10 +1424,117 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu.gm .m-tablist .m-tab:focus-visible, html.pad-active #pause-menu.gm .m-tablist .m-tab:focus { outline-offset: 2px; border-radius: 4px; }
 @media (min-width: 1600px) and (min-height: 900px) { #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 12px; } }
 /* #1547: twee focusniveaus. In het scherm is de markering van de sidebar gedempt (zichtbaar, niet actief); in de sidebar is het gekozen onderdeel gevuld. */
-#pause-menu[data-niveau="scherm"] .ra[aria-current="true"] { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-c-ink-bord) 45%, transparent); }
-#pause-menu[data-niveau="scherm"] .ra[aria-current="true"]::before { opacity: 0.45; }
-#pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: -3px; }
 /* #1010: de soortchips van Activiteiten staan in één rij die zijwaarts scrolt, naast Dichtbij, in plaats van in vier rijen op 720p */
 #pause-menu .td-acthero { flex-wrap: nowrap; align-items: center; }
 #pause-menu .td-acthero .m-chips:not([role="group"]) { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding-bottom: 4px; }
 #pause-menu .td-acthero .m-chips:not([role="group"]) > * { flex: none; scroll-snap-align: start; }
+
+/* ===== De schil (ADR 0096): zeven tabs bovenin, de onderdelen links, leven, geld en tijd rechtsboven =====
+   nav.pm-rail en .pm-game houden hun naam; ze zijn geen kolom meer (display: contents), hun delen staan los op de stage. */
+#pause-menu .pm-rail, #pause-menu .pm-inner.pm-game { display: contents; }
+#pause-menu .pm-q-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#pause-menu .pm-top { position: absolute; left: 60px; right: 60px; top: 36px; z-index: var(--ds-laag-inhoud); animation: m-up var(--ds-m-max) ease both; }
+#pause-menu .pm-top__tabs { display: flex; flex: 1 1 auto; min-width: 0; }
+#pause-menu .pm-top__toets { display: flex; align-items: center; padding: 0 var(--ds-s-4); }
+#pause-menu .pm-top__stand { display: flex; align-items: center; gap: var(--ds-s-5); flex: none; padding: 0 var(--ds-s-5); border-left: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-toptab); white-space: nowrap; }
+#pause-menu .pm-top__stand[hidden] { display: none; }
+#pause-menu .pm-stand__deel { display: flex; align-items: center; gap: var(--ds-s-2); }
+#pause-menu .pm-top__stand .pm-q-loopt { font-size: var(--ds-t-hulp); white-space: normal; max-width: 8em; line-height: 1.15; }
+#pause-menu .pm-tabn { position: absolute; left: var(--ds-s-2); top: var(--ds-s-1); display: flex; align-items: center; font-size: var(--ds-t-hulp); }
+#pause-menu .pm-tabn:empty { display: none; }
+#pause-menu .pm-tabn .n-ic { width: 1em; height: 1em; }
+#pause-menu .ds-z-toptab[data-new]::after, #pause-menu .ra[data-new] .ra-t::after { content: ''; position: absolute; right: var(--ds-s-2); top: var(--ds-s-1); width: var(--ds-punt-klein); height: var(--ds-punt-klein); border-radius: var(--ds-r-pil); background: var(--ds-c-rood); }
+#pause-menu .pm-zij { position: absolute; left: 60px; top: 177px; bottom: 112px; z-index: var(--ds-laag-inhoud); overflow-y: auto; scrollbar-width: thin; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r) 0 0 var(--ds-r); }
+#pause-menu .pm-game [hidden], #pause-menu .pm-zij .ra[hidden], #pause-menu.pm-zonder-zij .pm-zij { display: none; }
+#pause-menu .pm-zij .ra .n { position: absolute; left: var(--ds-s-2); top: var(--ds-s-1); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); }
+#pause-menu .pm-zij .ra .n:empty { display: none; }
+#pause-menu .pm-zij .ra .n .n-ic { width: 1em; height: 1em; }
+#pause-menu .ra-t { text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+#pause-menu[data-niveau="scherm"] .ra[aria-current="true"], #pause-menu[data-niveau="scherm"] .pm-zij .ra[aria-current="page"] { background: transparent; }
+#pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: -3px; }
+/* leesmaten van versie 2 (docs/UI-REVIEW-23-12.md): het menu staat op 1920 breed, dus op een scherm van 1280 is alles een derde kleiner */
+#pause-menu { --ds-t-body: 24px; --ds-t-label: 22px; --ds-t-hulp: 21px; --ds-t-kop: 48px; --ds-tegel-teken: 72px; --ds-lijn-zeef: 3px; }
+/* het blad */
+#pause-menu .pm-sheet { left: calc(60px + var(--ds-zij-b)); right: 60px; top: 177px; bottom: 112px; border-radius: 0 var(--ds-r) var(--ds-r) 0; }
+#pause-menu.pm-zonder-zij .pm-sheet { left: 60px; border-radius: var(--ds-r); }
+#pause-menu .pm-sheet-titles .pm-sheet-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#pause-menu .pm-sheet-r .m-bt { height: 40px; }
+#pause-menu .pm-sheet-head .m-eb:empty { display: none; }
+/* de onderdelen staan links: de tabrij van Spel en van Land en bedrijf is dubbel */
+#pause-menu [data-panel="spel"] .m-tabs:has([data-of="spel"]), #pause-menu [data-panel="boerderij"] .m-tabs:has([data-of="boerderij"]) { display: none; }
+#pause-menu .pm-album[hidden] { display: none; }
+#pause-menu.pm-met-album [data-panel="verhaal"] .m-tabs { display: none; }
+/* onderin: Verder spelen en zoeken links, de toetsen rechts */
+#pause-menu .pm-onder { position: absolute; left: 60px; bottom: 28px; display: flex; align-items: center; gap: var(--ds-s-4); z-index: var(--ds-laag-inhoud); }
+#pause-menu .pm-rail-go { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ds-s-4); padding: 0; }
+#pause-menu .pm-rail-go .pm-go { flex: none; min-width: 0; height: 64px; padding: 0 var(--ds-s-5); gap: var(--ds-s-3); font-size: var(--ds-t-toptab); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); }
+#pause-menu .pm-rail-go .pm-go:hover { background: var(--ds-c-sel-vlak); }
+#pause-menu .pm-rail-go .pm-findbtn { flex: none; width: 64px; height: 64px; padding: 0; border-radius: var(--ds-r-pil); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
+#pause-menu .pm-rail-go .pm-skipscene { flex: none; order: 0; height: 56px; }
+#pause-menu .pm-onder .pm-ic { width: 26px; height: 26px; }
+#pause-menu .pm-onder .ra { display: flex; align-items: center; gap: var(--ds-s-3); height: 56px; padding: 0 var(--ds-s-4); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); cursor: pointer; }
+#pause-menu .pm-onder .pm-back { display: none; }
+#pause-menu.prestart .pm-onder .pm-back { display: flex; }
+#pause-menu .pm-ver { margin: 0; font-size: var(--ds-t-hulp); line-height: 1.2; color: var(--ds-c-ink-papier); }
+#pause-menu .pm-ver span { display: block; white-space: nowrap; }
+#pause-menu .m-foot { left: auto; right: 60px; bottom: 28px; }
+#pause-menu .pm-findbtn[hidden] { display: none; }
+#pause-menu .pm-status { margin: 0; }
+#pause-menu .pm-map { position: absolute; inset: 0; }
+#pause-menu .pm-confirm { max-width: 640px; }
+
+/* Nu: een grote foto, rechts wat je laatst deed en vier tegels */
+
+/* Spelen: voorloper van playui.js */
+
+/* Het kleine pauzeblad */
+#pause-menu .pm-kort[hidden] { display: none; }
+#pause-menu.pm-kort-open .pm-fold > :not(.pm-kort) { display: none; }
+#pause-menu .pm-kort__blad { position: absolute; left: 60px; top: 50%; translate: 0 -50%; width: 520px; max-height: calc(100% - 72px); overflow-y: auto; padding: var(--ds-s-5); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-s-3); }
+#pause-menu .pm-kort__eb { display: flex; align-items: center; gap: var(--ds-s-2); margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); text-transform: uppercase; letter-spacing: 0.1em; }
+#pause-menu .pm-kort__eb svg { width: 32px; height: 32px; }
+#pause-menu .pm-kort__titel { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 44px; line-height: 1.05; }
+#pause-menu .pm-kort__knoppen { display: flex; flex-direction: column; gap: var(--ds-s-3); }
+#pause-menu .pm-kort__knoppen .ds-z-knop { justify-content: flex-start; min-height: 64px; }
+#pause-menu .pm-kort__stop { margin-top: var(--ds-s-3); background-image: linear-gradient(90deg, var(--ds-c-rood-vlak) var(--vul, 0%), transparent var(--vul, 0%)); touch-action: none; } /* ds3-effect: de vulbalk bij vasthouden */
+#pause-menu .pm-kort__stop small { margin-left: auto; font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: var(--ds-t-hulp); }
+#pause-menu .pm-kort__slot { margin: 0; font-size: var(--ds-t-body); }
+#pause-menu .pm-kort__toetsen { position: absolute; left: 608px; right: 60px; top: 50%; translate: 0 -50%; max-height: calc(100% - 72px); overflow-y: auto; padding: var(--ds-s-5); box-sizing: border-box; }
+#pause-menu .pm-kort__toetsen[hidden] { display: none; }
+#pause-menu .pm-kort__lijst { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-s-3) var(--ds-s-5); margin-top: var(--ds-s-4); }
+#pause-menu .pm-kort__rij { display: flex; flex-direction: column; gap: var(--ds-s-1); font-size: var(--ds-t-body); }
+#pause-menu .pm-kort__groep { position: absolute; right: 60px; top: 36px; display: flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); margin: 0; font-size: var(--ds-t-body); }
+#pause-menu .pm-kort__groep svg { width: 28px; height: 28px; }
+#pause-menu .pm-kort__heel { position: absolute; left: 60px; bottom: 28px; }
+
+html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
+@media (pointer: coarse) {
+  #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #pause-menu .pm-top { left: 8px; right: 8px; top: 8px; overflow-x: auto; }
+  #pause-menu .pm-top__toets, #pause-menu .pm-top__stand, #pause-menu .pm-onder :is(.pm-exit, .pm-ver) { display: none; }
+  #pause-menu .pm-onder { left: 8px; bottom: 8px; } /* Verder spelen blijft: op een aanraakscherm is dit de weg terug naar het spel */
+  #pause-menu .pm-zij { left: 8px; right: 8px; top: 136px; bottom: auto; width: auto; flex-direction: row; overflow-x: auto; border-radius: var(--ds-r); }
+  #pause-menu .pm-zij .ra { flex: none; min-width: max-content; padding: var(--ds-s-2) var(--ds-s-3); }
+  #pause-menu .pm-sheet, #pause-menu.pm-zonder-zij .pm-sheet { left: 8px; right: 8px; top: 290px; bottom: 80px; border-radius: var(--ds-r); }
+  #pause-menu.pm-zonder-zij .pm-sheet { top: 136px; }
+}
+
+/* de tekens in de schil: vaste maat, anders vallen ze weg of worden ze reusachtig */
+#pause-menu .pm-stand__deel > svg { width: 28px; height: 28px; }
+#pause-menu :is(.pm-kort__knoppen, .pm-kort__heel) svg { width: 28px; height: 28px; flex: none; }
+
+/* Systeem > Opslaan (ADR 0096): het huidige spel groot met één gele knop, de andere daden als grote knoppen, de plekken als tegels */
+
+/* Instellingen (ADR 0096): tabbladen als rij tekens, per instelling één regel, de uitleg van de gekozen rij op één vaste plek */
+#pause-menu .m-tabs.pm-tekens .m-tablist { flex-wrap: wrap; gap: var(--ds-s-2); }
+#pause-menu .m-tabs.pm-tekens .m-tab { display: inline-flex; align-items: center; gap: var(--ds-s-2); min-width: var(--ds-doel-aanraken); justify-content: center; }
+#pause-menu .m-tabs.pm-tekens .pm-tab-ic { width: 24px; height: 24px; flex: none; }
+/* een teken staat nooit alleen (DESIGN_SYSTEM.md, versie 2, regel 1): het woord staat eronder */
+#pause-menu.gm [data-panel="settings"] .m-tabs.pm-tekens .m-tablist .m-tab { flex-direction: column; gap: var(--ds-s-1); height: auto; padding: var(--ds-s-2); line-height: 1.1; }
+#pause-menu [data-of="settings"][data-sub] .pm-row .nm > .mut:not([data-preset-now]):not([data-keys-text]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#pause-menu .pm-uitleg { order: 9; margin: 0; min-height: 2.8em; padding: var(--ds-s-2) var(--ds-s-4); font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
+#pause-menu .pm-uitleg:empty { border-top-color: transparent; }
+#pause-menu .pm-nu-vast .m-acts { flex-wrap: wrap; gap: var(--ds-s-2); }
+#pause-menu [data-of="settings"][data-sub] .pm-row { min-height: var(--ds-hoogte-rij); }

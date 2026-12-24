@@ -13,7 +13,7 @@ export function kastHaarSecties(ctx) {
   const maak = (stijl, kleur) => {
     const worn = { ...effectiveWorn(ch), hair: `${stijl}.${kleur}` };
     return {
-      preview: ctx.previewOf(worn),
+      preview: ctx.previewOf(worn, 'head'), // het kapsel groot: het hoofd vult het voorbeeld
       buy() {
         if (!setHair(ch, stijl, kleur)) return null;
         ctx.apply(0);

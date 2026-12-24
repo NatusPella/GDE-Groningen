@@ -24,13 +24,11 @@ const UITZONDERINGEN = [
   ['tuning', 'onbereikbaar-sjabloon', 'tuningworkshopui.js', 'Eigen kleur: een OS-kleurkiezer; de werkplaats loopt met eigen rijen (moveRow) en het palet is het alternatief met de D-pad'],
   ['tuning', 'tekstveld-type', 'tuningworkshopui.js', 'type=color: de OS-kleurkiezer is niet met een controller te bedienen; de palet-knoppen in dezelfde rij doen hetzelfde'],
   ['tuning', 'geen-focus-terug', 'tuningworkshopui.js', 'de werkplaats is een eigen volledig scherm uit de winkel of garage; bij sluiten gaat hij terug naar het spel (geen menu eronder), de focus wordt gewist'],
-  ['samen', 'onbereikbaar-sjabloon', 'coopspelersui.js', 'tabRijHtml (Tab-lijst in het spel, 22-11): een leesregel; data-slot is alleen het adres voor de dempknop erin, de rij zelf is niet klikbaar'],
-  ['samen', 'herrender-zonder-focus', 'samenpanel.js', 'samenpanel.js tekent alleen de eenmalige profielkaart; de herrenders van de hub en de spelerslijst gebruiken keepFocus (samenhubui.js, coopspelersui.js)'],
   ['uitleg', 'onbereikbaar-js', 'recapcardrun.js', 'de recap is een kaart die alleen sluit: Enter, spatie, Escape en Backspace (dus A en B) sluiten hem via een venster-keydown; een focusbaar element is niet nodig'],
   ['overig', 'herrender-zonder-focus', 'visboekui.js', 'alleen het detailvlak wordt vervangen; de lijstknoppen blijven staan en houden de focus (kies() zet alleen klassen)'],
 ];
 const audit = auditMenu();
-ok(audit.length === 14 && audit.length === SCHERMEN.length, 'de audit dekt alle 14 schermen', audit.length);
+ok(audit.length === 15 && audit.length === SCHERMEN.length, 'de audit dekt alle 15 schermen', audit.length);
 const gebruikt = new Set();
 for (const r of audit) {
   for (const b of r.bevindingen) {

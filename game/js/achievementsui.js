@@ -5,6 +5,7 @@
 // figures, medals per mission and the job records fold at the bottom.
 import { aangepastTag } from './difficulty.js'; // G16: een record met eigen aanpassingen staat als aangepast
 import { icoon } from './icons.js';
+import { dots } from './dsvisual.js';
 import { dualHtml } from './subtitles.js';
 import {
   getAchievementView, getAchievementSummary, getLifetimeStats, getMissionRecord, formatMissionTime,
@@ -16,8 +17,9 @@ import { iconSvg, ICON_PATHS } from './achievementicons.js';
 import { fillBars, countTo } from './motion.js';
 import { rijAttr, rijPlan, afterFrame, rijenKlaar, staffelDuur, calmState, tikGetal } from './dsmicro.js';
 import { listPlan } from './achievementunlock.js'; // DS3: staffel van de rijen, eenmalige glans, teller en balken (ds-micro.css)
-import { achStilNoot, achPct as pctOf, achNear, achDone, achCategoryOrder, achCategoryPct, achWhen, achFmt, achZoek, achZoekLeeg, achZoekTekst, eerlijkPct } from './menumodels.js';
+import { achStilNoot, achPct as pctOf, achNear, achDone, achCategoryOrder, achCategoryPct, achWhen, achFmt, achZoek, achZoekLeeg, achZoekTekst } from './menumodels.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { achOverviewHtml, stickersHtml } from './achievementsoverview.js';
 import { kunstBoekjeModel, kunstBoekjeHtml } from './kunst/artbooklet.js';
 import { lifetimeSnapshot } from './achievements.js';
 import { euro } from './geldtekst.js';
@@ -82,6 +84,16 @@ function zetCss() {
 }
 
 let tabView = 'alles';
+let full = false;                    // false: rings and stickers (achievementsoverview.js); true: the whole list, one step further
+let ringCat = null;                  // the kind whose stickers are shown
+export const achievementsListOpen = () => full;
+export function achievementsListBack() {
+  if (!full) return false;
+  full = false;
+  return true;
+}
+/** For a way in that asks for one achievement or the list itself. */
+export function openAchievementsList() { full = true; }
 let zoek = '';                       // de zoekopdracht (verfijnronde 22-11); leeg = geen filter
 let sel = null;
 const openCats = new Set();
@@ -111,7 +123,7 @@ function row(it, catLabel, i = 0) {
   let end = '';
   if (it.unlocked) end = freshIds.has(it.id) ? '<span class="t g">nieuw</span>' + CHECK : CHECK;
   else if (it.hidden) end = LOCK;
-  else if (bijna) end = `<span class="pa-row-end"><span class="v">${fmtAmount(it.progress.cur, it.progress.unit)}/${fmtAmount(it.progress.goal, it.progress.unit)}</span><span class="pa-row-pct">${eerlijkPct(pctOf(it) / 100)}%</span></span>`;
+  else if (bijna) end = `<span class="pa-row-end"><span class="v">${fmtAmount(it.progress.cur, it.progress.unit)}/${fmtAmount(it.progress.goal, it.progress.unit)}</span></span>`;
   const ra = rijAttr(i, glansIds.has(it.id) ? 'ds-m-glans ds-m-glanst' : '', { rustig: !staffelAan || calmState() }); // DS3: gestaffeld binnenkomen, een net-ontgrendelde rij glanst één keer
   return `<button type="button"${it.hidden ? ' aria-label="Geheime prestatie"' : ''} class="m-li${it.unlocked ? '' : ' off'}${bijna ? ' near' : ''}${sel === it.id ? ' sel' : ''}${ra.klasse ? ' ' + ra.klasse : ''}"${ra.stijl ? ` style="${ra.stijl}"` : ''} data-ach="${esc(it.id)}" data-cat-label="${esc(catLabel)}"${sel === it.id ? ' aria-current="true"' : ''}>` +
     `<span class="pa-ico">${iconSvg(it)}</span><span class="nm"><span class="one">${title}</span>${it.unlocked && it.at ? `<span class="mut one">${whenText(it.at)}</span>` : ''}${rowbar}</span>${end}</button>`;
@@ -150,9 +162,9 @@ function catTile(c) {
       `<span class="pa-tile-ico" aria-hidden="true">${iconSvg({ id: '', cat: c.cat, hidden: false })}</span>` +
       `<span class="pa-tile-h"><b>${esc(c.label)}</b>${note}</span>` +
       `<span class="pa-tile-next">${nextLine}</span>` +
-      `<span class="pa-tile-end"><span class="pa-tile-pct">${pct}%</span><span class="pa-tile-chev" aria-hidden="true">${CHEV}</span></span>` +
+      `<span class="pa-tile-end"><span class="pa-tile-chev" aria-hidden="true">${CHEV}</span></span>` +
     `</button>` +
-    streep(pct, `${c.done} van ${c.items.length}`, false, `c-${c.cat}`) + `</div>` +
+    `<p class="pa-tile-stand">${dots(c.items.length ? Math.floor((c.done / c.items.length) * 10) : 0, 10, { label: c.label })}<span>${c.done} van ${c.items.length}</span></p></div>` +
     `<div class="m-fold" ${open ? '' : 'hidden'}>${items.map((a, i) => row(a, c.label, i)).join('')}</div></div>`;
 }
 
@@ -256,7 +268,7 @@ function nogNietTekst(catLabel) {
 // de tabrij en de vier getallen die er iets betekenen. Geen nieuwe definities: alles komt uit
 // getAchievementSummary en dezelfde view als de lijst eronder.
 function heroHtml(sum, near, verborgen) {
-  const pctTekst = eerlijkPct(sum.total ? sum.done / sum.total : 0, sum.total > 0 && sum.done >= sum.total);
+  
   const teGaan = Math.max(0, sum.total - sum.done);
   const klaar = sum.total > 0 && sum.done >= sum.total;
   const lead = klaar
@@ -265,9 +277,9 @@ function heroHtml(sum, near, verborgen) {
     : 'Prestaties blijven bewaard, ook bij een nieuw spel.';
   const cijfer = (n, woord) => `<span class="ds-z-waarde"><span class="ds-z-waarde__getal">${n}</span><span class="ds-z-waarde__eenheid">${woord}</span></span>`;
   return '<section class="ds-zeef ds-z-kaart ds-z-kaart--recht pa-hero" aria-label="Prestaties">' +
-    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">Je stand</span>${chip(klaar ? 'succes' : 'selectie', klaar ? 'ok' : 'ster', `${pctTekst}%`)}</div>` +
+    `<div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel">Je stand</span>${klaar ? chip('succes', 'ok', 'Alles gehaald') : ''}</div>` +
     '<div class="pa-hero-rij">' + `<p class="ds-z-kaart__tekst">${esc(lead)}</p>` +
-    '<div class="pa-hero-cijfers">' + cijfer(sum.done, 'behaald') + cijfer(teGaan, 'nog te gaan') + cijfer(near.length, 'bijna binnen') + cijfer(verborgen, 'nog geheim') + '</div></div>' +
+    '<div class="pa-hero-cijfers">' + cijfer(teGaan, 'nog te gaan') + cijfer(near.length, 'bijna binnen') + cijfer(verborgen, 'nog geheim') + '</div></div>' +
     '</section>'; // #999: geen tweede balk "0 van 238 behaald": die staat al bovenaan naast de tabbladen
 }
 
@@ -340,24 +352,58 @@ export function renderAchievementsPanel(el, { keepFresh = false, animeer } = {})
     list = '<div class="pa-cats">' + view.map(catTile).join('') + '</div><div class="m-rule"></div>' +
       extras.map(([id, t, hint, inner]) => disc(id, t, `<span class="mut">${hint}</span>`, inner, openExtra.has(id), `data-achextra="${id}"`)).join('');
   }
+  zetCss();
+  bindAchievements(el);
+  if (!full) {
+    delete el.dataset.sub;
+    if (!view.some((c) => c.cat === ringCat)) ringCat = (view.find((c) => c.items.some((a) => freshIds.has(a.id))) || view.find((c) => c.done > 0) || view[0] || {}).cat || null;
+    const html = achOverviewHtml(view, ringCat, freshIds);
+    if (el._html !== html || !el.firstElementChild) { el._html = html; el.innerHTML = html; }
+    return;
+  }
+  el._html = null;
   el.dataset.sub = `${all.some((a) => a.hidden) ? `${all.filter((a) => a.hidden).length} verborgen · ` : ''}blijven bewaard`;
-  el.innerHTML = `<div class="m-tabs"><nav class="m-tablist" role="tablist" aria-label="Weergave">${tab('alles', 'Alles')}${tab('bijna', 'Bijna binnen', near.length)}${tab('behaald', 'Behaald', done.length)}</nav>` +
+  el.innerHTML = `<div class="al-balk"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-ach-over>${icoon('terug')}<span>Terug</span></button></div>` +
+    `<div class="m-tabs"><nav class="m-tablist" role="tablist" aria-label="Weergave">${tab('alles', 'Alles')}${tab('bijna', 'Bijna binnen', near.length)}${tab('behaald', 'Behaald', done.length)}</nav>` +
     `<span class="m-grow"></span><span class="pa-total">${bar('total', sum.total ? (sum.done / sum.total) * 100 : 0)}<span class="m-num" data-pa-pct>${sum.done}</span><span class="mut">van ${sum.total} behaald</span></span></div>` +
     `<div class="pa-zoekrij"><label class="m-inp pa-zoek-veld"><span class="ss-label">Zoeken</span><input class="pa-zoek" type="search" data-osk="zoek" placeholder="Zoek een prestatie" aria-label="Zoek in prestaties" autocomplete="off" spellcheck="false" maxlength="${40}" value="${esc(achZoekTekst(zoek))}"></label>${zoekt ? `<span class="m-note pa-zoek-tel" role="status">${achZoek(tabView === 'bijna' ? near : tabView === 'behaald' ? done : all, zoek).length} gevonden</span>` : ''}</div>` +
     (achStilNoot(achievementsGated()) ? `<p class="m-note pa-stil" role="status">${achStilNoot(true)}</p>` : '') +
     heroHtml(sum, near, all.filter((a) => a.hidden).length) +
     `<div class="m-main"><div class="m-list pa-list">${list}</div><aside class="m-pane pa-pane" aria-live="polite">${detailHtml(selItem, selItem && selItem.catLabel, nextOverall)}</aside></div>`;
-  zetCss();
   microStap(el, mp);
   fillBars(el, bars);
   const pct = el.querySelector('[data-pa-pct]');
   if (shownPct != null) pct.dataset.moValue = String(shownPct);
   countTo(pct, sum.done, (v) => String(Math.round(v)));
   shownPct = sum.done;
-  if (!el.dataset.bound) {
-    el.dataset.bound = '1';
+}
+
+function bindAchievements(el) {
+  if (el.dataset.bound) return;
+  el.dataset.bound = '1';
     const keepFocus = (selector) => { const again = el.querySelector(selector); if (again) again.focus({ preventScroll: true }); };
     el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ach-full]')) { full = true; renderAchievementsPanel(el, { keepFresh: true, animeer: true }); keepFocus('[data-ach-over]'); return; }
+      if (e.target.closest('[data-ach-over]')) { full = false; renderAchievementsPanel(el, { keepFresh: true }); keepFocus('[data-ach-full]'); return; }
+      const ringKnop = e.target.closest('[data-ach-ring]');
+      if (ringKnop) {
+        // only the stickers change: focus and scroll stay
+        ringCat = ringKnop.dataset.achRing;
+        for (const b of el.querySelectorAll('[data-ach-ring]')) b.setAttribute('aria-pressed', String(b === ringKnop));
+        const cat = getAchievementView().find((c) => c.cat === ringCat);
+        el.querySelector('[data-ach-stickers]').innerHTML = cat ? stickersHtml(cat.items, freshIds) : '';
+        el.querySelector('[data-ach-info]').textContent = '';
+        el._html = null;
+        return;
+      }
+      const tegel = e.target.closest('[data-ach-tile]');
+      if (tegel) {
+        for (const b of el.querySelectorAll('[data-ach-tile]')) b.setAttribute('aria-pressed', String(b === tegel));
+        const it = getAchievementView().flatMap((c) => c.items).find((x) => x.id === tegel.dataset.achTile);
+        el.querySelector('[data-ach-info]').textContent = !it ? '' : it.hidden ? 'Geheim. Blijf rondkijken in Grunn.' : it.desc;
+        el._html = null;
+        return;
+      }
       const t = e.target.closest('[data-achview]');
       const c = e.target.closest('[data-achcat]');
       const x = e.target.closest('[data-achextra]');
@@ -369,7 +415,7 @@ export function renderAchievementsPanel(el, { keepFresh = false, animeer } = {})
       else if (n) {
         // vanaf de eerstvolgende in het paneel naar diezelfde prestatie in de lijst
         const id = n.dataset.achNext;
-        const cat = all.find((it) => it.id === id);
+        const cat = getAchievementView().flatMap((c) => c.items).find((it) => it.id === id);
         if (cat) openCats.add(cat.cat);
         tabView = 'alles'; sel = id;
         renderAchievementsPanel(el, { keepFresh: true });
@@ -401,7 +447,6 @@ export function renderAchievementsPanel(el, { keepFresh = false, animeer } = {})
       for (const b of el.querySelectorAll('[data-ach]')) { const on = b.dataset.ach === sel; b.classList.toggle('sel', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
       el.querySelector('.pa-pane').innerHTML = all2(el, sel);
     });
-  }
 }
 
 // the detail pane for one prestatie, from the freshest view

@@ -90,11 +90,6 @@
 .sp-thumb__tag { position: absolute; left: 8px; top: 8px; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(14px, var(--menu-min, 14px)); letter-spacing: var(--ds-ls-label); text-transform: uppercase; background: var(--ds-c-ink-geel); border: 2px solid var(--ds-c-ink-inkt); padding: 0 8px; border-radius: var(--ds-r); }
 .sp-spel__naam { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 34px; line-height: 1; text-shadow: var(--ds-misdruk); }
 .sp-spel__body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.sp-stop { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 20px; padding: 12px 6px; border-bottom: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
-.sp-stop b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 22px; letter-spacing: 0.01em; }
-.sp-stop span { font-size: max(16px, var(--menu-min, 16px)); }
-.sp-stop .ds-z-knop { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; font-size: max(19px, var(--menu-min, 19px)); box-shadow: var(--ds-schaduw-hard-klein); }
-.sp-stop--gevaar b { color: var(--ds-c-rood-tx); }
 .sp-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-content: start; }
 .sp-slot { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); position: relative; min-width: 0; }
 .sp-slot[aria-current="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }

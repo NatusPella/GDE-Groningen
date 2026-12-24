@@ -199,13 +199,11 @@ export function momentVanBanner({ kind = 'pass', title = '', reason = '', reward
 }
 
 // Wanted went up or down (prev and nu are star counts 0..5): null when nothing changed, else the
-// options of the edge tag. Going to zero is "out of sight". #1080: a short status card without stars; the stars live in one place (the minimap, #1175).
+// options of the edge tag. Only going to zero gets a tag ("out of sight"): while wanted, the stars with the eye and the goal bar
+// already say it (ADR 0096: one thing, one place).
 export function momentVanWanted(prev, nu) {
   if (!Number.isFinite(prev) || !Number.isFinite(nu) || prev === nu) return null;
-  const omhoog = nu > prev;
-  if (omhoog) return { soort: 'wanted', klein: 'Gezocht', titel: 'Pas op!', regelNl: nu >= 5 ? 'Alle agenten zoeken je.' : 'De politie let op je.' };
-  if (nu === 0) return { soort: 'wanted', klein: 'Weg uit beeld', titel: 'Vrij', regelNl: 'De politie ziet je niet meer.' };
-  return { soort: 'wanted', klein: 'Minder gezocht', titel: 'Rustiger', regelNl: 'De politie zoekt minder naar je.' };
+  return nu === 0 ? { soort: 'wanted', klein: 'Weg uit beeld', titel: 'Vrij', regelNl: 'De politie ziet je niet meer.' } : null;
 }
 
 // Opgepakt (busted: a fine) or buiten westen (down: a hospital bill); money is the amount lost.

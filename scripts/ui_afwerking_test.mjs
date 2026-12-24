@@ -55,12 +55,12 @@ await t('#1279: Standaard herstellen staat binnen de rand van het blad', async (
 
 await t('#1274/#1243: Land en bedrijf houdt koppen heel, één gele knop, Club met een echte lege staat', async () => {
   const css = lees('game/js/farm.css');
-  // de blokken in de scrollende pane krimpen niet (anders een groene balk met afgeknipte kop)
-  assert.match(css, /\.pm-boerderij > \.bd-main > \.bd-pane > \* \{ flex-shrink: 0; \}/);
-  assert.match(css, /\.pm-boerderij > \.bd-main > \.bd-pane \{ padding-left: 0; box-shadow: none; \}/);
-  assert.match(css, /\[data-sub="club"\] \.pm-pane-top,/);
+  // het blad van de boerderij vult de hoogte en scrolt in het midden (ADR 0096): geen blok dat krimpt tot een balk
+  assert.match(css, /\.pm-vsub\.pm-boerderij \{ display: flex; flex-direction: column; min-height: 0; \}/);
+  assert.match(lees('game/js/business.css'), /\.pm-boerderij > \.biz-sheet[^{]*\{ flex: 1 1 auto; height: 100%; min-height: 0; \}/);
+  assert.match(css, /\[data-sub="club"\] \.pm-pane-top \{/);
   const bd = lees('game/js/boerderijui.js');
-  assert.match(bd, /bd-begin[\s\S]*?class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart/, 'Begin je boerderij is secundair; de gele knop zit in de kaart Nu');
+  assert.match(bd, /bd-begin[\s\S]*?class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart/, 'Begin je boerderij is secundair; de gele knop zit rechts bij het veld');
   const { clubBodyHtml } = await import('../game/js/clubui.js');
   const leeg = clubBodyHtml({ career: null, money: 0 });
   assert.match(leeg, /ds-z-leeg ds-zeef bz-leeg/);

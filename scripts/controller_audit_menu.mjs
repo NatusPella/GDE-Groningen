@@ -23,6 +23,7 @@ export const SCHERMEN = [
   { id: 'loopbaan', naam: 'Loopbaan (Tour en Vakken)', bronnen: ['loopbaanui.js', 'loopbaankaarten.js'], css: [] },
   { id: 'bezit', naam: 'Bezit (Land en bedrijf)', bronnen: ['bezitui.js', 'bezitbeheer.js'], css: [] },
   { id: 'spullen', naam: 'Spullen (raster, wapens)', bronnen: ['spullen.js', 'spullenraster.js'], css: [] },
+  { id: 'garage', naam: 'Garage (soortkeuze, tegels, draaitafel, brengen, pimpen, verkopen)', bronnen: ['garageui.js'], css: [] },
   { id: 'kleding', naam: 'Kleding (kast, pashokje, kapper)', bronnen: ['clothingpanel.js', 'kapperkeuze.js', 'shopui.js', 'shops.js'], css: [] },
   { id: 'tuning', naam: 'Tuning (showroom en werkplaats)', bronnen: ['tuningworkshopui.js', 'tuningshowroom.js'], css: ['tuningui.css'] },
   { id: 'prestaties', naam: 'Prestaties', bronnen: ['achievementsui.js'], css: [] },
