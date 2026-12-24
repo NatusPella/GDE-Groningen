@@ -15,8 +15,10 @@ import { perfOff } from './devflags.js';
 // material switches between a batched and a plain mesh, and the originals still draw the loose meshes. The copy
 // follows the few properties the game changes at runtime (syncMaterials).
 
-const VERT0 = 1 << 15;
-const IDX0 = 1 << 16;
+// #1534: een pool begint klein en verdubbelt zo nodig (ensure): de meeste materialen vullen maar een fractie, en de oude beginmaat
+// (32k hoekpunten, 64k indexen, ca. 1,5 MB per pool, in het geheugen en op de GPU) stond bij tientallen pools bijna leeg
+const VERT0 = 1 << 12;
+const IDX0 = 1 << 13;
 const SLOT0 = 64;
 const MIRROR = ['envMapIntensity', 'emissiveIntensity', 'opacity', 'roughness', 'metalness'];
 
