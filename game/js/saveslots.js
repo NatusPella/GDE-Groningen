@@ -464,10 +464,13 @@ export function writeThumb(ls, n, url) {
   try { ls0(ls).setItem(slotThumbKey(n), url); return true; } catch (e) { return false; } // full: no thumbnail, the savegame is what counts
 }
 
+const removeRaw = (s, k) => { try { s.removeItem(k); return true; } catch (e) { return false; } };
+
 function cleanupFailedSlot(ls, n) {
   const s = ls0(ls);
   if (s) {
-    try { s.removeItem(slotKey(n)); s.removeItem(slotRecoveryKey(n)); } catch (e) { /* ignore */ }
+    removeRaw(s, slotKey(n));
+    removeRaw(s, slotRecoveryKey(n));
     dropScope(s, n);
   }
   lastWritten.delete(slotKey(n));
