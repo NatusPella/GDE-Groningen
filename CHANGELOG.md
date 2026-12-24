@@ -8,6 +8,9 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Winkels, kledingkast en tuning hebben dezelfde stijl: grote plaatjes, korte namen, één gele knop. Samen spelen: per speler.
+- Instellingen zijn korter gelabeld en staan onder Systeem, met een voorbeeldplaatje bij elke groep. Samen spelen: per speler, lokaal bij iedereen.
+- De kaart heeft nieuwe pictogrammen en helderdere straten op de minimap. Samen spelen: per speler.
 - Met een controller springt het schermtoetsenbord niet meer vanzelf over de lijst met openbare sessies, en B sluit die lijst niet meer terwijl je typt. Samen spelen: lokaal bij iedereen.
 - De plekkaart zegt weer waarom je ergens niet heen kunt reizen. Samen spelen: per speler.
 - De lijst met openbare sessies heeft een nieuwe indeling, met Hosten en Code naast elkaar. Samen spelen: lokaal bij iedereen, aan de sessies zelf verandert niets.
