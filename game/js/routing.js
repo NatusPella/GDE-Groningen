@@ -10,7 +10,7 @@ import { getGoal, setGoal, clearGoal, goalTarget, missionOnMap, stageNavPoint } 
 import { roadAllowed, oneWayFor } from './roadaccess.js';
 import { airArrival } from './airguide.js';
 import { boatRoute, boatTrip, trainTrip, airRoute, etaSeconds, polyLength } from './travelroute.js';
-import { getSharedNet, planVaarRoute, airOfKind, nearestReachable } from './vaarnet.js';
+import { getSharedNet, planVaarRoute, airOfKind, nearestReachable, requestSharedNet } from './vaarnet.js';
 import { getWaterIndex, waterClearance } from './waterindex.js';
 import { roadZAt } from './elevation.js';
 import { isInWater, WATER_Y } from './util.js';
@@ -873,6 +873,7 @@ export function planBoatRoute(map, a, b, opts = {}) { return boatRoute(boatConte
 // on a quay beside the water, the trip then runs from and to the nearest water (#184, the waypoint on water). null: no water.
 export function planBoatTrip(map, a, b, kind = 'sloep', opts = {}) {
   const net = getSharedNet();
+  if (!net) requestSharedNet();
   return boatTrip(boatContext(map), a, b, {
     height: Math.max(1.2, airOfKind(kind) + 0.05),
     net: net ? (sa, sb) => planVaarRoute(net, sa, sb, kind) : null,
@@ -959,7 +960,7 @@ export function boatNoRouteText(map, target) {
 // de speler echt verder brengt (BOAT_NEAREST_MIN_M); anders blijft het de oude melding. -> { r (de boottocht), at, text } of null.
 export const BOAT_NEAREST_MIN_M = 25;
 export function planBoatToNearest(map, a, b, kind = 'sloep', net = getSharedNet()) {
-  if (!net) return null;
+  if (!net) { requestSharedNet(); return null; }
   let at = null;
   try { at = nearestReachable(net, a, b, kind); } catch (e) { at = null; }
   if (!at || Math.hypot(at.x - a[0], at.y - a[1]) < BOAT_NEAREST_MIN_M || !(at.d < Math.hypot(b[0] - a[0], b[1] - a[1]))) return null;

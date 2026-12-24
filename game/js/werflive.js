@@ -78,7 +78,7 @@ export function updateWerf(dt, world, n, env) {
     W.zichtbaar = klaar && afstand < ZICHT_AFSTAND;
     W.schipWeg = false;
     if (ev && fase === 'voorbij' && !W.gedaan.has(id)) W.gedaan.add(id); // te laat: het schip is al weg
-    if (klaar && fase === 'nu' && afstand < START_AFSTAND) { W.u = 0; W.zichtbaar = true; W.run = id; W.geduwd = new Set(); world.addMessage('De sirene gaat: het schip komt los! Blijf achter het hek.', 4); }
+    if (klaar && fase === 'nu' && afstand < START_AFSTAND) { if (env && env.ensureVaarnetLoaded) env.ensureVaarnetLoaded(); W.u = 0; W.zichtbaar = true; W.run = id; W.geduwd = new Set(); world.addMessage('De sirene gaat: het schip komt los! Blijf achter het hek.', 4); }
     return;
   }
 

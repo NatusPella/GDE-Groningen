@@ -24,6 +24,8 @@ import { hoofdspeler } from './players.js';
 import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
 import { euro } from './geldtekst.js';
+import { fetchJsonCached } from './jsoncache.js';
+import { ensureVaarnetLoaded } from './vaarload.js';
 
 // Zeilregatta (#197): een activiteit die de speler NIET overneemt. Zit je in een zeilboot bij een
 // jachthaven, dan start E de regatta: vier tonnen op open water, twee rondes, in volgorde ronden.
@@ -46,7 +48,7 @@ const waterOk = (map) => (x, y) => { const w = waterAt(map, x, y); return !!(w &
 function loadMarinas() {
   if (marinas || typeof fetch === 'undefined') return;
   marinas = [];
-  fetch(new URL('marinas.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => {
+  fetchJsonCached('marinas.json').then((j) => {
     if (j && Array.isArray(j.marinas)) marinas = j.marinas;
   }).catch((e) => console.warn('regatta: marinas niet geladen', e && e.message));
 }
@@ -120,6 +122,7 @@ function finish(w, { quit = false, extern = false, uitslag = null } = {}) {
 
 function start(w, sc = null) {
   if (run) return false;
+  ensureVaarnetLoaded();
   const near = nearestMarina(w);
   if (!near) return false;
   // de Hoornse Plas heeft een vaste baan (op de tegels gecontroleerd); bij een jachthaven zoekt kiesBaan er een

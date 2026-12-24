@@ -57,6 +57,8 @@ import { KADEDIENST_NAAM, KADEDIENST_TOETS, isRondvaartboot, kadedienstLoon } fr
 import { spawnJobBoat } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { pickTrip, getSharedNet } from './vaarnet.js';
+import { ensureVaarnetLoaded } from './vaarload.js';
+import { fetchJsonCached } from './jsoncache.js';
 import { isShopOpen } from './shopui.js';
 import { GAST_ACTIVITEITEN, LICHAAM_LOKAAL, MELDING_ALLEEN_OPENER } from './coopgast.js';
 import { waarschuwVoorStart, samenWaarschuwing, samenStatus } from './coopstatus.js';
@@ -91,7 +93,7 @@ let havens = null;
 function laadHavens() {
   if (havens || typeof fetch === 'undefined' || typeof location === 'undefined') return;
   havens = [];
-  fetch(new URL('marinas.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.marinas)) havens = j.marinas; }).catch(() => {});
+  fetchJsonCached('marinas.json').then((j) => { if (j && Array.isArray(j.marinas)) havens = j.marinas; }).catch(() => {});
 }
 
 // The nearest marina within the jetties (as the regatta does, regattaplas.js kiesPlek).
@@ -557,7 +559,7 @@ const VAARDIENST = dienstActiviteit({
   accent: mgThema('vaardienst').accent, // één bron voor het HUD-thema: minigamekit.js (#453)
   mode: 'boat',
   inVoertuig: isRondvaartboot,
-  plek: (w, vk = null) => { laadHavens(); return havenBij(w, vk); },
+  plek: (w, vk = null) => { laadHavens(); const h = havenBij(w, vk); if (h) ensureVaarnetLoaded(); return h; },
   reik: 200,
   instap: 12,
   stapIn: 'Stap in de rondvaartboot en druk {G}',
@@ -570,7 +572,8 @@ const VAARDIENST = dienstActiviteit({
   maak: (w, v, s, mode) => {
     // the route over the waterway net (vaarnet.js) from where the boat lies, to a hub it can sail
     const net = getSharedNet();
-    const trip = net ? pickTrip(net, v.x, v.y, v.angle, v, Math.random, 220, 2200) : null;
+    if (!net) { ensureVaarnetLoaded(); return null; }
+    const trip = pickTrip(net, v.x, v.y, v.angle, v, Math.random, 220, 2200);
     const kades = trip && trip.pts ? kadesLangsRoute(trip.pts, 3) : [];
     if (kades.length < 2) return null;
     const d = margeVoorDienst(maakVaardienst({ naam: KADEDIENST_NAAM, halten: kades }), 10, mode);
