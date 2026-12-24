@@ -82,7 +82,7 @@ function huisHtml(o, id, v) {
   }
   return `<h3 class="m-eb">Safehouse</h3><div class="gb-huis"><p><b>${esc(h.naam)}</b> <span class="mut">· ${esc(h.adres)}</span></p>` +
     `<p class="mut">Slapen en opslaan, kledingkast, garage en onderduiken (${G.ONDERDUIK_UREN[inr.niveau]} uur). De inrichting: ${inr.stappen.filter((x) => x.klaar).map((x) => esc(x.naam.toLowerCase())).join('; ')}.</p>` +
-    `<button type="button" class="m-bp gb-reis" data-reis="${esc(h.id)}">Reis erheen</button><p class="mut gb-reisstatus" aria-live="polite"></p></div>`;
+    `<button type="button" class="ds-z-knop gb-reis" data-reis="${esc(h.id)}">Reis erheen</button><p class="mut gb-reisstatus" aria-live="polite"></p></div>`;
 }
 
 function detail(o, id) {
@@ -109,7 +109,7 @@ function detail(o, id) {
   const bar = `<div class="lb-voort"><span class="m-bar${v.deel > 0 ? ' on' : ''}"><i data-bar="gbd-${esc(id)}" data-w="${(v.deel * 100).toFixed(1)}"></i></span><span class="m-num">${v.klaar} / ${v.totaal}</span></div>`;
   // #708: de intocht van een veroverd gebied is terug te kijken (alleen als je hem al zag)
   const gezien = Array.isArray(o.profiel.intochten) && o.profiel.intochten.includes(id);
-  const intocht = v.voltooid && gezien ? `<button type="button" class="m-bp gb-reis" data-intocht="${esc(id)}">Bekijk de intocht</button>` : '';
+  const intocht = v.voltooid && gezien ? `<button type="button" class="ds-z-knop gb-reis" data-intocht="${esc(id)}">Bekijk de intocht</button>` : '';
   const pad = G.keten(o.ind, id).slice(0, -1).map((x) => esc(x.naam)).join(' › ');
   return `<div class="pm-pane-top"><span class="m-eb">${esc(niv.enkel)}${pad ? ` · ${pad}` : ''}</span><h2 class="m-h2 td-h2">${esc(g.naam)}</h2></div>${kop}${bar}${kpi}${intocht}${huisHtml(o, id, v)}${blokken}`;
 }

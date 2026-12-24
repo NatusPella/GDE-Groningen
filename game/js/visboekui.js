@@ -43,40 +43,11 @@ const icoon = (cls = 'pa-ico', water) => `<span class="${cls}"><svg viewBox="0 0
 const SFEER = 'hengelen';
 const band = () => sfeerBandHtml(SFEER, { icoon: icoon('lb-sfeer-ico'), klein: 'Vak Hengelen' });
 
-const CSS = `${SFEER_BAND_CSS}
-.vb-pane .pa-ico svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.vb-pane .lb-kop p { margin: 0; }
-.vb-pane p.lb-titel { margin: 0 0 2px; font-size: 24px; }
-.vb-li .lb-niv { margin-left: auto; padding-left: 12px; white-space: nowrap; font-size: 15px; opacity: 0.8; }
-.vb-li .m-bar { flex: none; width: 76px; margin-left: 12px; }
-.vb-soorten { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
-.vb-soorten li { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--ds-c-creme) 8%, transparent); }
-.vb-soorten li.nog { opacity: 0.5; }
-.vb-soorten .nm { font-size: 17px; }
-.vb-soorten .wat { grid-column: 1 / -1; font-size: max(14px, var(--menu-min, 14px)); opacity: 0.72; }
-.vb-soorten .z { font-size: max(13px, var(--menu-min, 13px)); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; align-self: center; }
-.vb-soorten .z1 { opacity: 0.55; } .vb-soorten .z3 { color: var(--ds-c-ink-geel); } .vb-soorten .z4 { color: var(--ds-c-amber-glas-tx); }
-.vb-soorten .rec { grid-column: 1 / -1; font-size: max(14px, var(--menu-min, 14px)); color: var(--g, #3fc97a); }
-/* #1270 (hertest 24-11): de kop "Per water" als groepskop van het menu, en het detail als drie getallen en twee korte regels */
-.vb-groep { margin: var(--ds-s-4) 0 var(--ds-s-1); }
-/* #1270 (hertest 24-11): de Loopbanen-CSS zet .lb-list op een raster van kolommen van 250 px; in het Visboek gaf dat drie smalle kolommen met
-   namen als "All..." en "Pl...". Het Visboek is één kolom, met de volle naam (geen afkapping). */
-#pause-menu .m-list.lb-list.vb-list { display: flex; flex-direction: column; gap: var(--ds-s-1); }
-#pause-menu .vb-list .vb-li .nm .one { white-space: normal; overflow: visible; text-overflow: clip; }
-.vb-feiten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-2); margin: var(--ds-s-2) 0; }
-.vb-feit { display: flex; flex-direction: column; gap: 2px; padding: var(--ds-s-2) var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
-.vb-feit b { font-family: var(--ds-font-zeef-kop); font-size: 26px; line-height: 1; }
-.vb-feit span { font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); }
-.vb-pane p.vb-regel { margin: 2px 0; font-size: max(15px, var(--menu-min, 15px)); }
-`;
 let cssAan = false;
 function zetCss() {
   if (cssAan || typeof document === 'undefined') return;
   cssAan = true;
-  const el = document.createElement('style');
-  el.textContent = CSS;
-  document.head.appendChild(el);
-}
+  }
 
 let gekozen = 'alles';
 const bars = new Map();

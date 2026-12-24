@@ -98,11 +98,11 @@ if (glyphRule) {
   ok(/var\(--ds-kc-mid\)/.test(decl(glyphRule, 'vertical-align')) && /1em/.test(decl(glyphRule, 'vertical-align')), 'glyph: vertical-align komt uit --ds-kc-mid (in glyph-em)');
   const fs = decl(glyphRule, 'font-size');
   ok(/var\(--ds-kc-cap\)/.test(fs) && /var\(--ds-kc-ink\)/.test(fs) && /var\(--ds-kc-floor\)/.test(fs) && /1em/.test(fs), 'glyph: font-size = cap / ink in tekst-em, met de vloer uit --ds-kc-floor', fs);
-  ok(/!important/.test(decl(glyphRule, 'font-size')), 'glyph: font-size !important (contextregels als "#hud .hc-text span" raken ook de plaatjes)');
+  ok(/@layer\s+a11y\s*\{/.test(kcCss) && !/!important/.test(kcCss.replace(/\/\*[\s\S]*?\*\//g, '')), 'glyph: @layer a11y wint deterministisch zonder !important');
   ok(/letter-spacing:\s*0/.test(glyphRule.body), 'glyph: erft de letterspatiëring van de tekst niet');
   ok(!/\d+px/.test(glyphRule.body.replace(/var\(--ds-kc-floor\)/g, '')), 'glyph: geen px in de regel');
 }
-const plateRule = kcRules.find((r) => r.sel.startsWith('.hud-key:not(.is-kbg)'));
+const plateRule = kcRules.find((r) => r.sel.startsWith('.ds-z-toets:not(.is-kbg)'));
 ok(plateRule, 'ds-keycap.css heeft de tekstplaatregel (toets zonder glyph)');
 if (plateRule) {
   ok(/inline-block/.test(decl(plateRule, 'display')), 'tekstplaatje: inline-block');
@@ -325,12 +325,12 @@ const VOORB = [
 // ---------- 5. de px-bewaking zelf ----------
 {
   const dir = mkdtempSync(tmpdir().replace(/\\/g, '/') + '/kcmaat-');
-  writeFileSync(dir + '/x.css', '#hud .nieuw .hud-key { min-width: 26px; height: 26px; }\n.m-kc { height: 32px; }\n#hud .tekst .hud-key { margin: 0 2px; }\n.anders { width: 10px; }\n@media (max-width: 700px) { .pad-g.pad-kn { font-size: 28px; } }\n');
+  writeFileSync(dir + '/x.css', '#hud .nieuw .ds-z-toets { min-width: 26px; height: 26px; }\n.anders { width: 10px; }\n#hud .tekst .ds-z-toets { margin: 0 2px; }\n@media (max-width: 700px) { .pad-g.pad-kn { font-size: 28px; } }\n');
   const hits = scanKeycapPx(dir + '/');
-  ok(hits.length === 4, 'px-bewaking vindt de nieuwe plekken met een vaste px-maat (min-width, height, margin, font-size) en laat .m-kc en .anders met rust', JSON.stringify(hits));
-  writeFileSync(dir + '/x.css', '#hud .nieuw .hud-key { min-width: max(1.2em, var(--ds-kc-floor)); height: 1.25em; margin: 0 0.1em; }\n.pad-g.pad-kn { font-size: max(calc(1.25em / 0.48), 38px); }\n');
+  ok(hits.length === 4, 'px-bewaking vindt de nieuwe plekken met een vaste px-maat (min-width, height, margin, font-size) en laat .anders met rust', JSON.stringify(hits));
+  writeFileSync(dir + '/x.css', '#hud .nieuw .ds-z-toets { min-width: max(1.2em, var(--ds-kc-floor)); height: 1.25em; margin: 0 0.1em; }\n.pad-g.pad-kn { font-size: max(calc(1.25em / 0.48), 38px); }\n');
   ok(scanKeycapPx(dir + '/').length === 0, 'px-bewaking laat em-maten en px in een max()-vloer toe');
-  writeFileSync(dir + '/x.css', ['#cine .cine-skip { display: flex; align-items: flex-end; }', '#x .hx-skip .hud-key { vertical-align: middle; }', '#cine .cine-skip-ring { vertical-align: middle; }', '#y .ls-skip { display: block; text-align: center; }'].join(' '));
+  writeFileSync(dir + '/x.css', ['#cine .cine-skip { display: flex; align-items: flex-end; }', '#x .hx-skip .ds-z-toets { vertical-align: middle; }', '#cine .cine-skip-ring { vertical-align: middle; }', '#y .ls-skip { display: block; text-align: center; }'].join(' '));
   const sk = scanSkipHints(dir + '/');
   ok(sk.length === 3 && sk.every((x) => !/ring|ls-skip/.test(x.sel)), 'skip-bewaking vindt flex, align-items en vertical-align op een overslaan-hint en laat de ring en een blokcontainer met rust', JSON.stringify(sk));
   rmSync(dir, { recursive: true, force: true });
@@ -358,7 +358,7 @@ ok(real.length === 0, `de game-CSS heeft geen vaste px-maat voor een toetsplaatj
     const regel = fontsCss.split('\n').find((l) => l.includes(`font-family: '${fam}'`)) || '';
     ok(/ascent-override:\s*10%/.test(regel) && /descent-override:\s*0%/.test(regel) && /line-gap-override:\s*0%/.test(regel), `${fam}: vaste fontmetrics (ascent 10%, descent 0): een glyph met line-height 0 maakt de regel op geen enkel platform hoger`);
   }
-  ok(/align-items:\s*baseline\s*!important/.test(kcCss) && /\.ctx-row/.test(kcCss), 'hintrijen met flex staan op de basislijn (ds-keycap.css)');
+  ok(/align-items:\s*baseline/.test(kcCss) && /\.ctx-row/.test(kcCss), 'hintrijen met flex staan op de basislijn (ds-keycap.css)');
   ok(/\.cine-skip-ring[^{]*\{[^}]*vertical-align:\s*calc\(var\(--ds-kc-mid\)/.test(kcCss), 'de ring van een overslaan-hint staat op --ds-kc-mid, zoals de glyph');
 }
 

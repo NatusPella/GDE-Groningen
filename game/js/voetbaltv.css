@@ -1,7 +1,8 @@
+@layer screens {
 /* De tv-overlay van de voetbalwedstrijd (voetbaloverlay.js, voetbalpresentatie.js; epic voetbal-uitzending, 21-11). Alleen ds-tokens (var(--ds-...)), klassen met het voorvoegsel vbtv-.
    Het uiterlijk komt van ds-tokens.css en ds-components.css; dit bestand regelt alleen de plaats en de indeling. Niets neemt een klik. De kleur van een club komt als inline stijl van het embleem
    (identiteitskleur, nooit het enige signaal: de naam en het patroon staan er ook). */
-.vbtv { position: fixed; inset: 0; z-index: 6; pointer-events: none; font-family: var(--ds-font-tekst); }
+.vbtv { position: fixed; inset: 0; z-index: var(--ds-laag-balk); pointer-events: none; font-family: var(--ds-font-tekst); }
 /* #1110: drie klassen, zodat een verborgen kaart (.vbtv-paneel.ds-z-kaart zet display: grid) niet als lege witte balk over het veld blijft staan */
 .vbtv [hidden], .vbtv .ds-z-kaart[hidden] { display: none; }
 /* de veldradar: linksboven, klein, in de rol "binnenkomend werk" (tijdens de wedstrijd komt daar niets anders) */
@@ -18,7 +19,7 @@
 .vbtv-herhaling.ds-z-waarde { position: absolute; right: var(--ds-s-4); top: calc(var(--ds-s-4) + 11.5rem); text-transform: uppercase; letter-spacing: var(--ds-ls-label); }
 /* de ondertitel van het commentaar: onderin het midden, één regel, de naam vet */
 .vbtv-ondertitel { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--ds-s-8) * 2);   /* boven de plaatsnaam en de minikaart: het commentaar overlapt niets (Club-UI 24-11) */ margin: 0; max-width: min(calc(var(--ds-s-8) * 11), calc(100vw - var(--ds-s-8) * 2)); display: flex; gap: var(--ds-s-2); align-items: baseline;
-  padding: var(--ds-s-1) var(--ds-s-3); background: var(--ds-bg); color: var(--ds-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-size: var(--ds-t-label); line-height: var(--ds-lh-tekst); }
+  padding: var(--ds-s-1) var(--ds-s-3); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-size: var(--ds-t-label); line-height: var(--ds-lh-tekst); }
 /* de balk met kaarten, wissels en doelpunten (uitzending, #1179) en de omroepkop; alleen ds-tokens, kleur is nooit het enige signaal (een kaart heeft een woord) */
 .vbtv-balk { position: absolute; left: var(--ds-s-4); bottom: calc(var(--ds-s-8) * 3.2); display: grid; gap: var(--ds-s-1); max-width: min(calc(var(--ds-s-8) * 9), calc(100vw - var(--ds-s-6))); pointer-events: none; }
 .vbtv-balkregel { display: flex; align-items: center; gap: var(--ds-s-2); margin: 0; padding: var(--ds-s-1) var(--ds-s-3); background: var(--ds-zeef-primair); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); font-size: var(--ds-t-hulp); }
@@ -50,7 +51,7 @@
 .vbtv-mvp b { font-family: var(--ds-font-kop); font-size: var(--ds-t-kop); }
 .vbtv-mvp em { font-style: normal; font-size: var(--ds-t-hulp); }
 .vbtv-mvp .vbtv-eyebrow { color: var(--ds-zeef-tx); }
-.vbtv-hint { margin: 0; text-align: center; font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); }
+.vbtv-hint { margin: 0; text-align: center; font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
 /* het scorebord (de rij van het bord bovenin): embleem, kant, kaart- en blessure-icoontjes */
 .vbtv-kant { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
 .vbtv-logo { flex: none; }
@@ -67,7 +68,7 @@
 .vbtv-paneel.ds-z-kaart:has(.vbtv-introrij) { width: min(calc(var(--ds-s-8) * 21), calc(100vw - var(--ds-s-6))); }
 .vbtv-introkop { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--ds-s-4); }
 .vbtv-teamnaam { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-label); white-space: nowrap; }
-.vbtv-sub { margin: 0; font-size: var(--ds-t-hulp); color: var(--ds-tx); }
+.vbtv-sub { margin: 0; font-size: var(--ds-t-hulp); color: var(--ds-zeef-tx); }
 .vbtv-introkop .vbtv-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-1) var(--ds-s-3); margin-top: var(--ds-s-1); }
 .vbtv-introkop .vb-team--uit .vbtv-sub { justify-content: flex-end; }
 .vbtv-plek { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-1); text-align: center; }
@@ -76,3 +77,4 @@
 .vbtv-introrij .vb-veld { aspect-ratio: auto; height: 100%; min-height: calc(var(--ds-s-8) * 4); }
 .vbtv-voet { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-5); }
 .vbtv-aftrap { pointer-events: none; }
+}

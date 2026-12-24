@@ -122,7 +122,7 @@ const ic = (n) => icoon(n, { cls: 'sp-ic' });
 function loopbaanRijHtml(r) {
   const knoppen = [];
   if (r.moment && r.staat !== 'bezig') {
-    knoppen.push(`<button type="button" class="ds-z-knop ds-z-knop--secundair" data-cc-verdiep="${esc(r.key)}">Verdiep</button>`);
+    knoppen.push(`<button type="button" class="ds-z-knop--secundair" data-cc-verdiep="${esc(r.key)}">Verdiep</button>`);
     if (r.staat === 'open') knoppen.push(`<button type="button" class="ds-z-link" data-cc-later="${esc(r.key)}">Later</button>`);
   }
   const stand = r.staat === 'bezig' ? '<span class="ds-z-status ds-z-status--goed">Bezig met verdiepen</span>' : '';
@@ -141,17 +141,17 @@ export function careerOverviewHtml(m) {
   if (vroeg.length) {
     out += groep('Nu al beginnen', vroeg.map((e) => `<div class="cc-rij" data-cc-vroeg-rij="${esc(e.id)}"><span class="cc-ic">${ic(e.id === 'boer' ? 'boerderij' : 'spel')}</span>` +
       `<span class="cc-tekst"><b>${esc(e.naam)}</b><span>${esc(e.uitleg || '')}</span>${e.status === 'gestart' ? '<span class="ds-z-status ds-z-status--goed">Je begon al: zie de kaart</span>' : ''}</span>` +
-      `${e.status === 'beschikbaar' ? `<span class="cc-knoppen"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-cc-vroeg="${esc(e.id)}">${esc(e.knop || 'Nu al beginnen')}</button></span>` : ''}</div>`).join(''));
+      `${e.status === 'beschikbaar' ? `<span class="cc-knoppen"><button type="button" class="ds-z-knop--secundair" data-cc-vroeg="${esc(e.id)}">${esc(e.knop || 'Nu al beginnen')}</button></span>` : ''}</div>`).join(''));
   }
   out += groep('Loopbanen', m.loopbanen.map(loopbaanRijHtml).join(''));
   if (m.later.length) {
     out += groep('Nog te beslissen', m.later.map((l) => `<button type="button" class="cc-later" data-cc-kaart="${esc(l.key)}">${ic('pijl_rechts')}<span><b>${esc(l.naam)}</b><span>Verder of dieper?${l.duur ? ' ' + esc(l.duur) : ''}</span></span></button>`).join(''));
   }
   if (m.bedrijven.length) {
-    out += groep('Bedrijven', m.bedrijven.map((b) => `<div class="cc-rij" data-cc-bedrijf="${esc(b.id)}"><span class="cc-ic">${ic(b.icoon)}</span><span class="cc-tekst"><b>${esc(b.naam)}</b><span>${esc(b.status)} · ${esc(b.omzet)}</span></span><span class="cc-knoppen"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto-sub="${esc(b.goto)}">Beheren</button></span></div>`).join(''));
+    out += groep('Bedrijven', m.bedrijven.map((b) => `<div class="cc-rij" data-cc-bedrijf="${esc(b.id)}"><span class="cc-ic">${ic(b.icoon)}</span><span class="cc-tekst"><b>${esc(b.naam)}</b><span>${esc(b.status)} · ${esc(b.omzet)}</span></span><span class="cc-knoppen"><button type="button" class="ds-z-knop--secundair" data-goto-sub="${esc(b.goto)}">Beheren</button></span></div>`).join(''));
   }
   if (m.bezig.length) {
-    out += groep('Bezig', m.bezig.map((b) => `<div class="cc-rij" data-cc-bezig="${esc(b.id)}"><span class="cc-ic">${ic('ronde')}</span><span class="cc-tekst"><b>${esc(b.titel)}</b>${b.sub ? `<span>${esc(b.sub)}</span>` : ''}</span><span class="cc-knoppen">${b.goto ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto="${esc(b.goto)}">Verder</button>` : `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-ov-verder="${esc(b.verder)}">Verder</button>`}</span></div>`).join(''), '<button type="button" class="ds-z-link" data-goto="todo">Alle opdrachten</button>');
+    out += groep('Bezig', m.bezig.map((b) => `<div class="cc-rij" data-cc-bezig="${esc(b.id)}"><span class="cc-ic">${ic('ronde')}</span><span class="cc-tekst"><b>${esc(b.titel)}</b>${b.sub ? `<span>${esc(b.sub)}</span>` : ''}</span><span class="cc-knoppen">${b.goto ? `<button type="button" class="ds-z-knop--secundair" data-goto="${esc(b.goto)}">Verder</button>` : `<button type="button" class="ds-z-knop--secundair" data-ov-verder="${esc(b.verder)}">Verder</button>`}</span></div>`).join(''), '<button type="button" class="ds-z-link" data-goto="todo">Alle opdrachten</button>');
   }
   return `<div class="cc-ov">${out}</div>`;
 }

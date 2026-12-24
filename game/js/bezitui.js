@@ -1,6 +1,6 @@
 // Het menu Bezit (epic #1095, #1099): de onderdelen Overzicht (beheerscherm met aandachtspunten, percelen, bulkacties en personeel), Bedrijven (je panden
 // en de panden dichtbij) en Te koop (de percelen dichtbij) van "Land en bedrijf". De HTML komt uit pure functies (scripts/bezitui_test.mjs); renderBezitPanels
-// zet ze in het paneel en bindt de knoppen. DS3-klassen (m-li, m-bt, bd-rij) van de boerderij; elke koop en verkoop vraagt een tweede druk (bevestiging).
+// zet ze in het paneel en bindt de knoppen. DS3-klassen (m-li, ds-z-knop--ghost, bd-rij) van de boerderij; elke koop en verkoop vraagt een tweede druk (bevestiging).
 // Samen spelen: het bezit en het beheer zijn per speler (#429); een gast ziet en beheert alleen zijn eigen bezit.
 
 import * as L from './bezitlive.js';

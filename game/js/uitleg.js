@@ -76,7 +76,7 @@ export function uitlegModel(def, opts = {}) {
   return { id, titel, stappen, meer, alt: `${titel ? titel + ': ' : ''}${stappen.map((s, i) => `stap ${i + 1}, ${[...s.varianten.map((v) => MUIS_NAMEN[v.token] || v.toetsenbord), s.alt].filter(Boolean).join(' ')}`).join('; ')}` };
 }
 
-let glyph = (token) => `<span class="hud-key" data-gk="${esc(token)}">${esc(token)}</span>`;
+let glyph = (token) => `<span class="ds-z-toets" data-gk="${esc(token)}">${esc(token)}</span>`;
 // de HUD zet hier glyphHtml (prompts.js) in, zodat het plaatje de herbinding en de controller volgt; een test houdt de canonieke vorm
 export const zetUitlegGlyph = (fn) => { if (typeof fn === 'function') glyph = fn; };
 export const tekstMetToetsen = (t) => esc(t).replace(/\{([A-Z0-9]+)\}/g, (_, k) => glyph(k));
@@ -96,7 +96,7 @@ export function uitlegHtml(model, opts = {}) {
       `<span class="ds-uitleg__tekst">${tekstMetToetsen(s.tekst)}</span></li>`;
   };
   const meer = model.meer && !opts.zonderMeer ?`<details class="ds-uitleg__meer"><summary>Meer uitleg</summary><p>${tekstMetToetsen(model.meer)}</p></details>` : '';
-  const weg = opts.nietMeer && model.id ? `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-uitleg__weg" data-uitleg-niet-meer="${esc(model.id)}">Niet meer tonen</button>` : '';
+  const weg = opts.nietMeer && model.id ? `<button type="button" class="ds-z-knop--secundair ds-uitleg__weg" data-uitleg-niet-meer="${esc(model.id)}">Niet meer tonen</button>` : '';
   return `<div class="ds-uitleg${opts.compact ? ' ds-uitleg--compact' : ''}${opts.inline ? ' ds-uitleg--rij' : ''}" role="group" aria-label="${esc(model.alt)}">` +
     (model.titel && opts.titel !== false ? `<p class="ds-uitleg__titel">${esc(model.titel)}</p>` : '') +
     `<ol class="ds-uitleg__lijst">${model.stappen.map(rij).join('')}</ol>${meer}${weg}</div>`;

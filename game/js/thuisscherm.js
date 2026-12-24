@@ -34,9 +34,9 @@ export function thuisSchermModel(snap, actiefId = 'paddepoel') {
 
 function knop(r) {
   if (r.id === 'opgeknapt') return `<span class="mut">${r.open ? 'Zo ziet je flat er nu uit' : 'Nog op slot'}</span>`;
-  if (r.actief) return `<button type="button" class="m-bp" data-thuis="${r.id}" aria-pressed="true">Dit is je thuis</button>`;
-  if (!r.kiesbaar) return `<button type="button" class="m-bg" data-thuis="${r.id}" aria-disabled="true">Nog op slot</button>`;
-  return `<button type="button" class="m-bg" data-thuis="${r.id}" aria-pressed="false">Maak dit je thuis</button>`;
+  if (r.actief) return `<button type="button" class="ds-z-knop" data-thuis="${r.id}" aria-pressed="true">Dit is je thuis</button>`;
+  if (!r.kiesbaar) return `<button type="button" class="ds-z-knop--secundair" data-thuis="${r.id}" aria-disabled="true">Nog op slot</button>`;
+  return `<button type="button" class="ds-z-knop--secundair" data-thuis="${r.id}" aria-pressed="false">Maak dit je thuis</button>`;
 }
 
 export function thuisSchermHtml(model, melding = '') {

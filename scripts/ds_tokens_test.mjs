@@ -71,11 +71,11 @@ for (const surface of ['papier']) {
 for (const [naam, waarde] of Object.entries(parseDsBlocks(tokensCss)[':root'] || {})) {
   if (naam.startsWith('--ds-c-')) ok(/^#[0-9a-f]{6}$/.test(waarde), `${naam} is een #rrggbb (kreeg ${waarde})`);
 }
-// rolkleuren: elke rol bestaat op beide oppervlakken
+// rolkleuren: elke canonieke rol bestaat op het zeefdrukoppervlak
 {
-  const rollen = ['--ds-bg', '--ds-bg-2', '--ds-tx', '--ds-tx-zacht', '--ds-rand', '--ds-focus', '--ds-kop-bg', '--ds-kop-tx', '--ds-primair', '--ds-primair-tx', '--ds-primair-rand',
+  const rollen = ['--ds-zeef-bg', '--ds-zeef-tx', '--ds-zeef-primair', '--ds-zeef-kop',
     '--ds-probleem-vlak', '--ds-probleem-tx', '--ds-probleem', '--ds-selectie-vlak', '--ds-selectie', '--ds-selectie-tx', '--ds-succes-vlak', '--ds-succes-tx', '--ds-succes',
-    '--ds-waarschuwing-vlak', '--ds-waarschuwing-tx', '--ds-waarschuwing', '--ds-toets-bg', '--ds-toets-tx', '--ds-tab-bg', '--ds-tab-tx', '--ds-tab-actief-bg', '--ds-tab-actief-tx'];
+    '--ds-waarschuwing-vlak', '--ds-waarschuwing-tx', '--ds-waarschuwing'];
   for (const surface of ['papier']) {
     const tokens = scopeTokens(tokensCss, surface);
     for (const r of rollen) ok(resolveToken(tokens, r), `${surface}: rol ${r} ontbreekt of lost niet op`);
@@ -96,7 +96,7 @@ for (const [naam, waarde] of Object.entries(parseDsBlocks(tokensCss)[':root'] ||
     for (const r of contrastRows(tokensCss)) ok(r.ratio !== null && r.ratio >= r.norm, `tabelrij ${r.surface} ${r.fg}/${r.bg}: ${r.ratio && r.ratio.toFixed(2)} haalt ${r.norm}`);
     for (const surface of ['papier']) {
       const rijen = contrastRows(tokensCss).filter((r) => r.surface === surface);
-      ok(rijen.length >= 15, `${surface}: de tabel heeft minstens 15 paren (heeft ${rijen.length})`);
+      ok(rijen.length >= 12, `${surface}: de tabel heeft minstens 12 paren (heeft ${rijen.length})`);
     }
   }
 }

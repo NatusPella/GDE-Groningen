@@ -57,7 +57,7 @@ export function beheerHtml(m, day = 0) {
   const knoppen = ['pr', 'st', 'hr'].map((k) => knopStapper(osm, k, cfg[k])).join('');
   const nodig = staffNeed(b.m2), kracht = staffCapacity(cfg.staff);
   const staf = cfg.staff.length ? cfg.staff.map((s) => `<div class="bd-rij" data-staf="${esc(s.id)}"><span class="bd-naam"><b>${esc(s.name)}</b><span class="bd-feiten"><span>${esc(s.role)}</span><span>vaardigheid ${s.skill}</span><span>${euro(wagePerDay(s.skill, cfg.hr))} per dag</span></span></span>` +
-    `<span class="bd-acties"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bkf="${esc(s.id)}" data-osm="${osm}">Ontslaan</button></span></div>`).join('') : '<p class="bz-hulp">Niemand in dienst: de winkel draait op een kwart.</p>';
+    `<span class="bd-acties"><button type="button" class="ds-z-knop--secundair" data-bkf="${esc(s.id)}" data-osm="${osm}">Ontslaan</button></span></div>`).join('') : '<p class="bz-hulp">Niemand in dienst: de winkel draait op een kwart.</p>';
   const vol = kracht >= nodig * 1.5;
   const sol = vol ? '<p class="bz-hulp">Genoeg handen: meer mensen leveren niets meer op.</p>' : candidates(osm, day, 3).filter((c) => !cfg.staff.some((s) => s.id === c.id)).map((c) => `<div class="bd-rij" data-kandidaat="${esc(c.id)}"><span class="bd-naam"><b>${esc(c.name)}</b><span class="bd-feiten"><span>vaardigheid ${c.skill}</span><span>${euro(wagePerDay(c.skill, cfg.hr))} per dag</span></span></span>` +
     `<span class="bd-acties"><button type="button" class="ds-z-knop" data-bkh="${esc(c.id)}" data-osm="${osm}">Aannemen</button></span></div>`).join('');
@@ -123,7 +123,7 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
   const tot = bedrijvenTotaal(mine, day, owned || 1);
   const totaalRegel = tot.winkels ? `<p class="bz-hulp" data-bedrijventotaal="1">${tot.winkels} ${tot.winkels === 1 ? 'winkel' : 'winkels'} · ${tot.mensen} in dienst (${euro(tot.loon)} loon per dag) · ${tot.klanten} klanten in beeld</p>` : '';
   const links = `<div class="bz-links"><div class="bz-lijst"><div class="bz-lijst__kop"><h4 class="ds-z-tussenkop"><span>Panden · ${mine.length}</span></h4><span class="bz-hulp">${plus(totaal)} per dag (±)</span></div>${totaalRegel}<div class="bz-lijst__rijen ds-scroll" data-onder="1">${rijen}</div></div>` +
-    `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto-sub="boerderij:tekoop">Panden te koop bekijken</button></div>`;
+    `<button type="button" class="ds-z-knop--secundair" data-goto-sub="boerderij:tekoop">Panden te koop bekijken</button></div>`;
   const { m, c, rv } = huidig, b = m.biz, kosten = renoHtml(m);
   const heeftReno = BZ.renovationCost(b) > 0;
   const hero = `<section class="bz-hero">${tussen(heeftReno ? 'Beste volgende stap' : 'Dit pand is in orde')}<div class="bz-actie">${heeftReno ? `<span class="bz-hulp">Het onderhoud is ${Math.round(b.q)}%: een laag onderhoud drukt wat het pand oplevert.</span>${kosten}` : '<span class="bz-hulp">Niets te doen: het onderhoud is op niveau.</span>'}</div></section>`;

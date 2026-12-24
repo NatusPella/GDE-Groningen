@@ -19,7 +19,7 @@ This page holds the overview and the rules. The details live next to it, each re
 | [docs/DESIGN-SCHULD.md](docs/DESIGN-SCHULD.md) | where the code breaks these rules, honest and dated, and what could not be checked |
 | [docs/DESIGN-AUDIT-CSS.md](docs/DESIGN-AUDIT-CSS.md) | what the UI CSS actually uses (colours, radii, sizes, spacing, with counts) against this page, #980 |
 
-The tokens and the components are in the chapters "The design system: summer screen print" and "Tokens and components in use" below (files `game/js/ds-tokens.css` and `game/js/ds-components.css`, gallery `game/ds-galerij.html`).
+The tokens and the components are in the chapters "The design system: summer screen print" and "Tokens and components in use" below (files `game/js/ds-tokens.css`, `game/js/ds-components.css`, and `game/js/ds-screens.css`, gallery `game/ds-galerij.html`). All stylesheets under `game/js/` use one explicit cascade order declared in `ds-tokens.css`: `@layer reset, tokens, primitives, screens, a11y;` (ADR 0096).
 
 **The principles behind every choice**
 
@@ -468,26 +468,23 @@ Every pair the components draw, computed from the tokens by `scripts/ds_tokens_t
 <!-- ds-contrast:start -->
 | Surface | Role pair | Foreground | Background | Norm | Ratio |
 |---|---|---|---|---|---|
-| papier | `--ds-tx` on `--ds-bg` | `--ds-c-inkt` | `--ds-c-papier` | 4.5 | 14.99 |
-| papier | `--ds-tx` on `--ds-bg-2` | `--ds-c-inkt` | `--ds-c-papier-2` | 4.5 | 13.32 |
-| papier | `--ds-tx-zacht` on `--ds-bg` | `--ds-c-inkt-zacht` | `--ds-c-papier` | 4.5 | 7.93 |
-| papier | `--ds-tx-zacht` on `--ds-bg-2` | `--ds-c-inkt-zacht` | `--ds-c-papier-2` | 4.5 | 7.05 |
+| papier | `--ds-zeef-tx` on `--ds-zeef-bg` | `--ds-c-ink-inkt` | `--ds-c-ink-papier` | 4.5 | 14.34 |
+| papier | `--ds-zeef-tx` on `--ds-c-papier-2` | `--ds-c-ink-inkt` | `undefined` | 4.5 | 13.32 |
+| papier | `--ds-c-inkt-zacht` on `--ds-zeef-bg` | `undefined` | `--ds-c-ink-papier` | 4.5 | 7.59 |
+| papier | `--ds-c-inkt-zacht` on `--ds-c-papier-2` | `undefined` | `undefined` | 4.5 | 7.05 |
 | papier | `--ds-probleem-tx` on `--ds-probleem-vlak` | `--ds-c-rood-tx` | `--ds-c-rood-vlak` | 4.5 | 7.34 |
-| papier | `--ds-probleem-tx` on `--ds-bg` | `--ds-c-rood-tx` | `--ds-c-papier` | 4.5 | 7.94 |
+| papier | `--ds-probleem-tx` on `--ds-zeef-bg` | `--ds-c-rood-tx` | `--ds-c-ink-papier` | 4.5 | 7.60 |
 | papier | `--ds-succes-tx` on `--ds-succes-vlak` | `--ds-c-groen-tx` | `--ds-c-groen-vlak` | 4.5 | 7.06 |
-| papier | `--ds-succes-tx` on `--ds-bg` | `--ds-c-groen-tx` | `--ds-c-papier` | 4.5 | 7.42 |
+| papier | `--ds-succes-tx` on `--ds-zeef-bg` | `--ds-c-groen-tx` | `--ds-c-ink-papier` | 4.5 | 7.10 |
 | papier | `--ds-waarschuwing-tx` on `--ds-waarschuwing-vlak` | `--ds-c-amber-tx` | `--ds-c-amber-vlak` | 4.5 | 6.37 |
-| papier | `--ds-selectie-tx` on `--ds-selectie-vlak` | `--ds-c-inkt` | `--ds-c-sel-vlak` | 4.5 | 13.89 |
-| papier | `--ds-primair-tx` on `--ds-primair` | `--ds-c-inkt` | `--ds-c-geel` | 4.5 | 10.89 |
-| papier | `--ds-primair-tx` on `--ds-primair-hover` | `--ds-c-inkt` | `--ds-c-geel-hover` | 4.5 | 12.21 |
-| papier | `--ds-primair-tx` on `--ds-primair-druk` | `--ds-c-inkt` | `--ds-c-geel-druk` | 4.5 | 8.50 |
-| papier | `--ds-kop-tx` on `--ds-kop-bg` | `--ds-c-wit` | `--ds-c-bord` | 4.5 | 6.59 |
-| papier | `--ds-tab-tx` on `--ds-tab-bg` | `--ds-c-inkt` | `--ds-c-wit` | 4.5 | 17.19 |
-| papier | `--ds-tab-actief-tx` on `--ds-tab-actief-bg` | `--ds-c-papier` | `--ds-c-inkt` | 4.5 | 14.99 |
-| papier | `--ds-rand` on `--ds-bg` | `--ds-c-inkt` | `--ds-c-papier` | 3 | 14.99 |
-| papier | `--ds-selectie` on `--ds-bg` | `--ds-c-bord` | `--ds-c-papier` | 3 | 5.74 |
-| papier | `--ds-probleem` on `--ds-bg` | `--ds-c-rood` | `--ds-c-papier` | 3 | 5.70 |
-| papier | `--ds-waarschuwing` on `--ds-bg` | `--ds-c-amber` | `--ds-c-papier` | 3 | 4.52 |
+| papier | `--ds-selectie-tx` on `--ds-selectie-vlak` | `--ds-c-ink-inkt` | `--ds-c-sel-vlak` | 4.5 | 13.89 |
+| papier | `--ds-zeef-tx` on `--ds-zeef-primair` | `--ds-c-ink-inkt` | `--ds-c-ink-geel` | 4.5 | 10.89 |
+| papier | `--ds-c-wit` on `--ds-zeef-kop` | `undefined` | `--ds-c-ink-bord` | 4.5 | 6.59 |
+| papier | `--ds-zeef-bg` on `--ds-zeef-tx` | `--ds-c-ink-papier` | `--ds-c-ink-inkt` | 4.5 | 14.34 |
+| papier | `--ds-zeef-tx` on `--ds-zeef-bg` | `--ds-c-ink-inkt` | `--ds-c-ink-papier` | 3 | 14.34 |
+| papier | `--ds-selectie` on `--ds-zeef-bg` | `--ds-c-ink-bord` | `--ds-c-ink-papier` | 3 | 5.50 |
+| papier | `--ds-probleem` on `--ds-zeef-bg` | `--ds-c-rood` | `--ds-c-ink-papier` | 3 | 5.45 |
+| papier | `--ds-waarschuwing` on `--ds-zeef-bg` | `--ds-c-amber` | `--ds-c-ink-papier` | 3 | 4.33 |
 <!-- ds-contrast:end -->
 
 ### Type, space, shape, elevation, stroke
@@ -510,7 +507,7 @@ Space is a 4 px base: `--ds-s-1` to `--ds-s-8` = 4, 8, 12, 16, 24, 32, 48, 64. A
 Shape: **one radius**, `--ds-r` 10 px (the HUD card's), plus `--ds-r-pil` for pills (tabs, chips) and `--ds-r-toets` 6 px for the keycap only. **One thin dark edge**: `--ds-lijn` 1 px in ink (cream-grey on glass), `--ds-lijn-dik` 2 px for outlined buttons and the focus ring. A **status edge** on the left of a card, `--ds-status-rand` 6 px, in the role colour. **No gloss and no gradient**; flat fills.
 Elevation is only a soft shadow: `--ds-schaduw-laag` (a pressed or flat element) and `--ds-schaduw` (a card, a raised button). Nothing glows.
 
-**Layers (z-index)** are a register of tokens, `--ds-laag-*` in `ds-tokens.css`: the stacking inside one part (`grond` 0, `inhoud` 1, `sluier` 2, `kop` 3, `drijver` 5, `balk` 6) and the layers of the screen itself (`bevestiging`, `menu`, `menu-start`, `melding`, `scene`, `overlay`). The pause menu and main menu (`pausemenu.css`, `menu.css`) use only these tokens; a loose number fails `scripts/ds_laag_test.mjs`, which also ratchets the loose values in every other stylesheet (they may only go down). Icons in these screens are Phosphor (ADR 0041), never a text character.
+**Layers (z-index) and CSS cascade layers (`@layer`).** `ds-tokens.css` declares `@layer reset, tokens, primitives, screens, a11y;`: `ds-components.css` owns `reset` and `primitives`, `ds-tokens.css` owns `tokens`, `ds-screens.css` (which replaces the deleted `menu.css` and `ds-menu-zeef.css` and consolidates the 56 player-facing inline `<style>` modules) and the remaining screen stylesheets live in `screens`, and `a11y.css`, `ds-keycap.css` and `ds-beweging.css` live in `a11y` so accessibility overrides work without `!important`. Stacking order uses only the `--ds-laag-*` token scale in `ds-tokens.css` (`grond` 0 through `top` 9990, including `saveslots` and `osk`). `scripts/ds_laag_test.mjs` enforces zero tolerance across all stylesheets: no raw `z-index`, no unauthorized `!important`, no unwrapped CSS outside `@layer`, and no legacy button/keycap classes (`.m-bp`, `.m-bg`, `.m-bt`, `.m-kc`, `.hud-key`). Icons in these screens are Phosphor (ADR 0041), never a text character.
 
 ### Components
 
@@ -752,7 +749,7 @@ Before a new screen, panel, card or toast merges, tick all of these (or write wh
 
 - [ ] **Tokens.** Only colours, fonts and radii from this page; no new hex, no flat black, no second red, no blue accent. Role colours via `markerColors()` / `--mk-*`.
 - [ ] **Text.** Dutch, from the word list, within the word budget (`hudtext.js`), no sentence under 13 px, checked at 1280x720 and 1280x800 (Deck) and at 4K.
-- [ ] **Surface.** A menu uses `.gm` and the `.m-*` set (one primary button, a visible focus, hints at the bottom right); a HUD element has a zone, a priority, a `SURFACES` entry and a `mayShow()` answer and takes no click.
+- [ ] **Surface.** A menu uses the unified screen-print shell in `ds-screens.css` and `.ds-z-knop*` / `.ds-z-toets` (one primary button, a visible focus, hints at the bottom right); a HUD element has a zone, a priority, a `SURFACES` entry and a `mayShow()` answer and takes no click.
 - [ ] **One cue is never enough.** Shape, pattern, mark or word next to every colour; a caption next to every sound; the key as a token so it follows rebinding and the pad glyph.
 - [ ] **Devices.** Works with keyboard, controller (a `PAD_MAPS` slot) and touch (44 px), and the hint follows the active device. Esc or B always backs out.
 - [ ] **Comfort.** Respects `reduce-motion` and `reduce-flash`, no flash above three a second, no motion needed to read.
@@ -764,7 +761,7 @@ Before a new screen, panel, card or toast merges, tick all of these (or write wh
 ## Where this already applies (reference implementations)
 
 - `game/index.html` - boot screen, logo, motion tokens, start screen
-- `game/js/menu.css` and `game/js/pausemenu.js` - the menu set and the pause menu; `game/js/shopui.js` - a shop on the same panel; `game/js/spullen.js` - the Spullen section on the same panel (a list left and a detail pane right; the detail shows a turnable 3D model through the Garage's one shared renderer, `createSharedPreview`, with the arrows as `glyphHtml` keycaps and the icon as fallback, #1086)
+- `game/js/ds-screens.css` and `game/js/pausemenu.js` - the unified screen-print menu shell, consolidated screen styles, and the pause menu; `game/js/shopui.js` - a shop on the same panel; `game/js/spullen.js` - the Spullen section on the same panel (a list left and a detail pane right; the detail shows a turnable 3D model through the Garage's one shared renderer, `createSharedPreview`, with the arrows as `glyphHtml` keycaps and the icon as fallback, #1086)
 - `game/js/hud_panel.css`, `hudcards.css`, `prompts.css` - in-game HUD, cards, hints, keycap chips, minimap border
 - `game/js/phonefeed.js` - phone-notification card accent bar
 - `game/js/mapview.js` and `game/js/mapstyle.js` - the map's chrome and its one colour table (`INK`)

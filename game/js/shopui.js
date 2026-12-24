@@ -57,7 +57,7 @@ export function isShopOpen() {
 export function initShopUi(w) {
   world = w;
   if (root) return;
-  for (const css of ['menu.css', 'ds-tokens.css', 'ds-components.css', 'ds-keycap.css', 'ds-menu-zeef.css', 'shopui.css']) {
+  for (const css of ['ds-screens.css', 'ds-tokens.css', 'ds-components.css', 'ds-keycap.css', 'shopui.css']) {
     if (document.getElementById('style-' + css)) continue;
     const link = document.createElement('link');
     link.id = 'style-' + css;
@@ -99,7 +99,7 @@ export function initShopUi(w) {
             <div class="sm-risico" hidden></div>
           </div>
           <div class="sm-status" role="status" aria-live="polite"></div>
-          <div class="sm-undorow" hidden><button type="button" class="ds-z-knop ds-z-knop--secundair sm-undo"></button></div>
+          <div class="sm-undorow" hidden><button type="button" class="ds-z-knop--secundair sm-undo"></button></div>
         </aside>
       </div>
     </section>
@@ -205,7 +205,7 @@ function render() {
       <span class="ds-z-leeg__beeld">${shopIconSvg('standaard', 'sm-ic')}</span>
       <h3 class="ds-z-leeg__kop">Hier valt niks te halen</h3>
       <p class="ds-z-leeg__tekst">De schappen zijn leeg. Kom later terug of probeer een andere winkel in de buurt.</p>
-      <button type="button" class="ds-z-knop ds-z-knop--secundair sm-close">Terug naar de straat</button>
+      <button type="button" class="ds-z-knop--secundair sm-close">Terug naar de straat</button>
     </div>`;
     renderDetail();
     return;
@@ -376,7 +376,7 @@ function bonHtml(it) {
 
 // Het probleem met de oplossing eronder: waarom het niet kan, en wat je wel kunt doen.
 function calloutHtml(p) {
-  const knop = p.oplossing ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sm-oplossing" data-oplossing="${esc(p.oplossing.id)}">${esc(p.oplossing.label)}</button>` : '';
+  const knop = p.oplossing ? `<button type="button" class="ds-z-knop--secundair sm-oplossing" data-oplossing="${esc(p.oplossing.id)}">${esc(p.oplossing.label)}</button>` : '';
   const mist = p.mist > 0 ? `<div class="ds-z-kaart__voet"><span class="ds-z-chip ds-z-chip--probleem">Je mist ${euroHeel(p.mist)}</span></div>` : '';
   return `<div class="ds-z-kaart__tekst sm-callout-kop">${CHIP_ICOON.no}<b>${esc(p.kop)}</b></div>` +
     `<div class="ds-z-kaart__tekst">${esc(p.tekst)}</div>${mist}` +

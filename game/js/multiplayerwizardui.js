@@ -63,7 +63,7 @@ export function wizardHtml(ctx) {
     const st = ctx.stukken;
     const wacht = ['host-wacht', 'verbonden'].includes(s.step);
     const kopieerInBon = wacht && st.code && v.buttons.some((b) => b.act === 'kopieer' && !b.primary);
-    const bon = st.code ? (kopieerInBon ? `<div class="sw-codebon">${st.code}<button type="button" class="ds-z-knop ds-z-knop--secundair coop-btn sw-knop" data-act="kopieer"><span class="ss-label">Kopieer de code</span></button></div>` : st.code) : '';
+    const bon = st.code ? (kopieerInBon ? `<div class="sw-codebon">${st.code}<button type="button" class="ds-z-knop--secundair coop-btn sw-knop" data-act="kopieer"><span class="ss-label">Kopieer de code</span></button></div>` : st.code) : '';
     // wie het spel opende ziet in de wachtkamer altijd of de sessie privé of openbaar is (en of er een wachtwoord op zit)
     const state = wacht && s.rol === 'host' && s.route !== 'direct'
       ? `<p class="sw-staat">${s.openbaar ? `<span class="ds-z-chip ds-z-chip--selectie">${icoon('wifi', { maat: 's' })} Openbaar: ${esc(s.openbaarNaam)}</span>` : `<span class="ds-z-chip">${icoon('slot', { maat: 's' })} Privé</span>`}${s.wachtwoord ? `<span class="ds-z-chip">${icoon('slot', { maat: 's' })} Met wachtwoord</span>` : ''}</p>` : '';
@@ -79,7 +79,7 @@ export function wizardHtml(ctx) {
   const vast = rest.filter((b) => !b.meer); // een zeldzame actie (Toestemming intrekken) staat altijd achter "Meer acties"
   const visible = vast.slice(0, max), meerActies = [...vast.slice(max), ...rest.filter((b) => b.meer)];
   const knop = (b) => `<button type="button" class="ds-z-knop${b.primary ? '' : ' ds-z-knop--secundair'} coop-btn sw-knop" data-act="${b.act}"${b.primary ? ' data-primary="1"' : ''}${b.disabled ? ' disabled aria-disabled="true"' : ''}${b.disabled && b.uitleg ? ` title="${esc(b.uitleg)}"${ctx.stukken && ctx.stukken.startHint ? ' aria-describedby="coop-starthint"' : ''}` : ''}${b.busy ? ' aria-busy="true"' : ''}><span class="ss-label">${b.busy ? icoon('zandloper', { maat: 's' }) + ' ' : ''}${esc(b.label)}${b.primary && !b.disabled ? ` <span class="coop-toets">${ctx.keyTextHtml('{ENTER}')}</span>` : ''}</span></button>`;
-  const meerHtml = meerActies.length ? `<details class="sw-acties"${ctx.meerOpen ? ' open' : ''}><summary class="ds-z-knop ds-z-knop--ghost sw-knop">Meer acties</summary><div class="sw-acties-lijst">${meerActies.map(knop).join('')}</div></details>` : '';
+  const meerHtml = meerActies.length ? `<details class="sw-acties"${ctx.meerOpen ? ' open' : ''}><summary class="ds-z-knop--ghost sw-knop">Meer acties</summary><div class="sw-acties-lijst">${meerActies.map(knop).join('')}</div></details>` : '';
   const infoHtml = info.length ? `<details class="sw-info"${ctx.uitlegOpen ? ' open' : ''}><summary class="sw-info-knop">${icoon('info', { maat: 's' })} Meer info</summary><div class="sw-info-tekst">${info.map((l) => `<p>${esc(l)}</p>`).join('')}</div></details>` : '';
   const voetHtml = `<div class="sw-voet coop-btns" role="group" aria-label="Acties">${visible.map(knop).join('')}${infoHtml}${meerHtml}<span class="sw-voet-ruimte"></span>${primair.map(knop).join('')}</div>`;
 

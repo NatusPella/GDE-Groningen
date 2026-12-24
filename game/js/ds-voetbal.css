@@ -1,10 +1,12 @@
+@layer screens {
 /* Club-UI, ontwerp 24-11 (fase 1): de NIEUWE componenten van de mockups. Alleen var(--ds-...), geen hex, geen eigen lettertypen.
    De mockups laden de echte DS3-CSS (ds-tokens, ds-components, ds-keycap, ds-micro); dit bestand is wat er in fase 2 bijkomt
    (naar game/js/ds-voetbal.css, of de generieke delen naar ds-components.css). De clubkleuren in het wapen zijn data
    (voetbalclubs.js: shirt, accent, patroon) en komen als inline stijl uit het gegeven, niet uit dit bestand. */
 
 
-/* ---- Schermkader: dezelfde stage-zoom als het pausemenu (menu.css, uiscale.js: --mz = min(h/1080, w/1920)) ---- */
+/* ---- Schermkader: dezelfde stage-zoom als het pausemenu (uiscale.js: --mz = min(h/1080, w/1920)) ---- */
+.vb-stage {
   position: absolute; left: 0; top: 0; width: calc(100vw / var(--mz)); height: calc(100vh / var(--mz)); zoom: var(--mz);
   --menu-min: calc(13px / var(--mz));
   --ds-t-label: max(16px, var(--menu-min)); --ds-t-hulp: max(14px, var(--menu-min));
@@ -170,9 +172,9 @@
 .vb-spot--klein .vb-spot__nr { width: var(--ds-s-6); height: var(--ds-s-6); font-size: var(--ds-t-hulp); box-shadow: none; }
 .vb-spot--klein .vb-spot__naam, .vb-spot--klein .vb-spot__rt { display: none; }
 .vb-spot--kandidaat .vb-spot__nr { border-style: dashed; }
-.vb-veld__kop { position: absolute; left: var(--ds-s-3); top: var(--ds-s-2); padding: 0 var(--ds-s-2); background: var(--ds-c-wit); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-toets); font: normal 800 var(--ds-t-hulp) / 1.4 var(--ds-font-zeef-kop); letter-spacing: 0.1em; text-transform: uppercase; z-index: 2; }
+.vb-veld__kop { position: absolute; left: var(--ds-s-3); top: var(--ds-s-2); padding: 0 var(--ds-s-2); background: var(--ds-c-wit); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-toets); font: normal 800 var(--ds-t-hulp) / 1.4 var(--ds-font-zeef-kop); letter-spacing: 0.1em; text-transform: uppercase; z-index: var(--ds-laag-sluier); }
 .vb-veld__kop--r { left: auto; right: var(--ds-s-3); }
-.vb-richting { position: absolute; left: 50%; bottom: var(--ds-s-2); transform: translateX(-50%); font: normal 800 var(--ds-t-hulp) / 1.3 var(--ds-font-zeef-kop); letter-spacing: 0.12em; text-transform: uppercase; background: var(--ds-c-wit); padding: 0 var(--ds-s-2); border-radius: var(--ds-r-toets); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); z-index: 2; }
+.vb-richting { position: absolute; left: 50%; bottom: var(--ds-s-2); transform: translateX(-50%); font: normal 800 var(--ds-t-hulp) / 1.3 var(--ds-font-zeef-kop); letter-spacing: 0.12em; text-transform: uppercase; background: var(--ds-c-wit); padding: 0 var(--ds-s-2); border-radius: var(--ds-r-toets); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); z-index: var(--ds-laag-sluier); }
 
 /* ---- Keuze met één zin uitleg; bank; actiebalk onderaan een tab ---- */
 .vb-keuzeblok { display: flex; flex-direction: column; gap: var(--ds-s-2); }
@@ -336,7 +338,7 @@
   .vb-tactiek { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: var(--ds-s-4); }
   .vb-tactiek .vb-spot { width: calc(var(--ds-s-8) * 1.1); }
   .vb-tactiek .vb-spot__naam { display: none; }
-  .vb-tactiek .vb-spot[aria-pressed="true"] .vb-spot__naam { display: block; position: absolute; top: 100%; z-index: 2; }
+  .vb-tactiek .vb-spot[aria-pressed="true"] .vb-spot__naam { display: block; position: absolute; top: 100%; z-index: var(--ds-laag-sluier); }
   .vb-tactiek__rechts .ds-z-segment > button { padding: 0 var(--ds-s-2); font-size: var(--ds-t-hulp); letter-spacing: 0; }
   .vb-vorming > button { padding: var(--ds-s-1) var(--ds-s-2); }
 }
@@ -350,10 +352,10 @@
 .vb-shirtvak img { height: calc(var(--ds-s-8) * 3.6); width: auto; }
 
 /* ---- Voetbal in de wedstrijd (29-11): de banner "Doelpunt!" en de rij doelpuntenmakers (footballhud.js); alleen tokens, geen hex ---- */
-.vb-doelpunten { position: fixed; top: calc(var(--ds-s-8) * 2); left: 50%; transform: translateX(-50%); z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: var(--ds-s-1); align-items: center; font-size: var(--ds-t-hulp); color: var(--ds-c-ink-inkt); }
+.vb-doelpunten { position: fixed; top: calc(var(--ds-s-8) * 2); left: 50%; transform: translateX(-50%); z-index: var(--ds-laag-hud); pointer-events: none; display: flex; flex-direction: column; gap: var(--ds-s-1); align-items: center; font-size: var(--ds-t-hulp); color: var(--ds-c-ink-inkt); }
 .vb-doelpunten__rij { padding: var(--ds-s-1) var(--ds-s-4); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); white-space: nowrap; }
 .vb-doelpunten__rij--eigen { box-shadow: var(--ds-schaduw-hard-klein); }
-.vb-goal { position: fixed; top: 22%; left: 50%; transform: translate(-50%, 0); z-index: 6; pointer-events: none; opacity: 0; text-align: center; padding: var(--ds-s-3) var(--ds-s-6); background: var(--ds-zeef-bg); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); color: var(--ds-c-ink-inkt); }
+.vb-goal { position: fixed; top: 22%; left: 50%; transform: translate(-50%, 0); z-index: var(--ds-laag-balk); pointer-events: none; opacity: 0; text-align: center; padding: var(--ds-s-3) var(--ds-s-6); background: var(--ds-zeef-bg); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); color: var(--ds-c-ink-inkt); }
 .vb-goal__kop { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); text-transform: uppercase; font-size: calc(var(--ds-t-label) * 2); }
 .vb-goal__sub { font-size: var(--ds-t-label); }
 .vb-goal__stand { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); color: var(--ds-c-ink-bord); }
@@ -361,3 +363,4 @@
 .vb-goal--aan { animation: vb-goal calc(var(--ds-m-max) * 8) var(--ds-ease) both; }
 @keyframes vb-goal { 0% { opacity: 0; transform: translate(-50%, var(--ds-s-4)); } 12% { opacity: 1; transform: translate(-50%, 0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-1 * var(--ds-s-3))); } }
 @media (prefers-reduced-motion: reduce) { .vb-goal--aan { animation: none; opacity: 1; } }
+}

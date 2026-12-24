@@ -29,7 +29,7 @@ export function rideBoardHtml(m) {
 }
 
 export const RIDE_BOARD_CSS = `
-#train-ride-board { position: fixed; left: 50%; bottom: 13%; transform: translateX(-50%); z-index: 15; pointer-events: none; box-sizing: border-box;
+#train-ride-board { position: fixed; left: 50%; bottom: 13%; transform: translateX(-50%); z-index: var(--ds-laag-cine); pointer-events: none; box-sizing: border-box;
   width: max-content; max-width: min(560px, calc(100vw - 24px)); padding: 8px 16px 8px 12px; background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt);
   border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-kop); }
 #train-ride-board .trb-status { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 2px; }
@@ -47,12 +47,7 @@ let cssDone = false;
 // Zet het bord in de pagina (eenmalig) en geeft { el, set(args | null) }. null of een lege halte verbergt het.
 export function mountRideBoard(parent, args = null, doc = (typeof document !== 'undefined' ? document : null)) {
   if (!doc) return null;
-  if (!cssDone) {
-    const st = doc.createElement('style');
-    st.textContent = RIDE_BOARD_CSS;
-    (doc.head || parent).appendChild(st);
-    cssDone = true;
-  }
+  
   const el = doc.createElement('div');
   el.id = 'train-ride-board';
   el.setAttribute('role', 'status');

@@ -36,7 +36,7 @@ function ensure(scene) {
   if (typeof document === 'undefined') return false;
   overlay = document.createElement('div');
   overlay.setAttribute('aria-hidden', 'true');
-  overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:none';
+  overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index: var(--ds-laag-hud);opacity:0;transition:none';
   document.body.appendChild(overlay);
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');

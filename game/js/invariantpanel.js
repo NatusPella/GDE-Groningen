@@ -54,7 +54,7 @@ export function initInvariantPanel(w) {
   world = w;
   watch = createInvariantWatch();
   meaning = createInvariantChecker();
-  const stijl = { position: 'fixed', left: '8px', bottom: '8px', zIndex: 9999, pointerEvents: 'none', font: '12px/1.45 var(--ds-font-zeef-tekst)', color: 'var(--ds-c-papier)', borderRadius: '6px', padding: '6px 10px', display: 'none' };
+  const stijl = { position: 'fixed', left: '8px', bottom: '8px', zIndex: 'var(--ds-laag-top)', pointerEvents: 'none', font: '12px/1.45 var(--ds-font-zeef-tekst)', color: 'var(--ds-c-papier)', borderRadius: '6px', padding: '6px 10px', display: 'none' };
   panel = document.createElement('pre');
   Object.assign(panel.style, stijl, { background: 'var(--ds-c-inkt)', opacity: '0.92', maxWidth: '720px', maxHeight: '50vh', overflow: 'hidden', whiteSpace: 'pre-wrap', margin: '0' });
   badge = document.createElement('div');

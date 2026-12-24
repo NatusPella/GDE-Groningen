@@ -1,3 +1,4 @@
+@layer screens {
 /* Spel-UI, ontwerp 24-11 (docs/ontwerp/SPEL-UI-24-11.md): de nieuwe componenten van Overzicht, Opslaan en stoppen, Opgeslagen spellen, het hoofdmenu, de uitslagkaart, de recapkaart en de aanwijzing.
    Alleen var(--ds-...), geen hex, geen eigen lettertypen. De gedeelde set (ds-z-kopband, -status, -tussenkop, -link, -segment) staat in ds-components.css. */
 .sp-ic { width: 20px; height: 20px; flex: none; fill: currentColor; }
@@ -106,8 +107,8 @@
 .sp-slot__acties .ds-z-knop { min-height: 40px; padding: 0 14px; font-size: max(18px, var(--menu-min, 18px)); box-shadow: var(--ds-schaduw-hard-klein); flex: 1; }
 .sp-slot--leeg { border-style: dashed; box-shadow: none; align-items: center; justify-content: center; text-align: center; min-height: 100%; }
 .sp-slot--kapot { border-color: var(--ds-c-rood); background: var(--ds-c-rood-vlak); }
-.sp-slot__meer { width: 40px; min-width: 40px; flex: none !important; padding: 0 !important; }
-.sp-scherm { position: absolute; inset: 0; background: color-mix(in srgb, var(--ds-c-ink-inkt) 58%, transparent); display: grid; place-items: center; z-index: 5; }
+.sp-slot__meer { width: 40px; min-width: 40px; flex: none; padding: 0; }
+.sp-scherm { position: absolute; inset: 0; background: color-mix(in srgb, var(--ds-c-ink-inkt) 58%, transparent); display: grid; place-items: center; z-index: var(--ds-laag-drijver); }
 .sp-bevestig { width: 760px; display: flex; flex-direction: column; gap: 14px; padding: 22px 26px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
 .sp-bevestig__kop { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 40px; line-height: 1; text-shadow: var(--ds-misdruk); }
 .sp-bevestig p { font-size: max(19px, var(--menu-min, 19px)); line-height: 1.35; }
@@ -127,8 +128,8 @@
 .sp-verlies__regel .sp-ic { align-self: center; }
 .sp-verlies__regel b { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); text-transform: uppercase; font-size: max(16px, var(--menu-min, 16px)); min-width: 120px; }
 .sp-vasthoud { position: relative; overflow: hidden; }
-.sp-vasthoud::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--vul, 0%); background: var(--ds-c-rood-vlak); z-index: 0; }
-.sp-vasthoud > * { position: relative; z-index: 1; }
+.sp-vasthoud::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--vul, 0%); background: var(--ds-c-rood-vlak); z-index: var(--ds-laag-grond); }
+.sp-vasthoud > * { position: relative; z-index: var(--ds-laag-inhoud); }
 .sp-menu { position: absolute; left: 76px; top: 60px; bottom: 60px; width: 600px; background: var(--ds-c-ink-papier); border-radius: var(--ds-r); padding: 26px 30px 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
 .sp-logo { display: flex; align-items: center; gap: 14px; }
 .sp-logo__mark { font-family: var(--ds-font-logo); font-weight: 900; font-size: 56px; line-height: 1; color: var(--ds-c-ink-inkt); text-shadow: var(--ds-misdruk); }
@@ -204,7 +205,7 @@
 .sp-skel { background-color: var(--ds-c-ink-papier); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
 .sp-paneel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sp-paneel > h3 { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(16px, var(--menu-min, 16px)); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-c-ink-bord); }
-.sp-badge { position: absolute; z-index: 9; width: 34px; height: 34px; display: grid; place-items: center; background: var(--ds-c-ink-inkt); border: 3px solid var(--ds-c-ink-papier); border-radius: var(--ds-r); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 20px; color: var(--ds-c-ink-papier); }
+.sp-badge { position: absolute; z-index: var(--ds-laag-hud-hoog); width: 34px; height: 34px; display: grid; place-items: center; background: var(--ds-c-ink-inkt); border: 3px solid var(--ds-c-ink-papier); border-radius: var(--ds-r); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 20px; color: var(--ds-c-ink-papier); }
 .sp-kol > * { flex: none; }
 .sp-held__kaart { min-height: 0; }
 .sp-bevestig__acties .ds-z-knop { font-size: 20px; padding: 0 18px; }
@@ -225,11 +226,11 @@
 /* 28-11: eerst de luchtfoto (::after); zodra de levende stad erachter staat (menuachtergrond.js zet body.hm-3d-klaar) vervaagt de foto en
    komt er een donkere verloop aan de kant van het menu voor de leesbaarheid. body.hm-3d verbergt het laadscherm eronder (het laadt gewoon door). */
 #online-start.sp-hm { background: transparent; display: block; padding: 0; place-items: unset; }
-#online-start.sp-hm::after { content: ''; position: absolute; inset: 0; z-index: 0; background: url('../img/laad/luchtfoto.jpg') center / cover no-repeat, url('../img/laad/silhouet-grunn.svg') bottom / 100% 24% no-repeat, color-mix(in srgb, var(--ds-c-ink-geel) 45%, var(--ds-c-ink-papier)); transition: opacity 1.4s ease; } /* 29-11: zolang de foto er niet is (trage webbouw) een warme zomerhemel (vlak, geen verloop) met het silhouet van de stad, nooit een donkergroen vlak */ /* ds3-dwell: de luchtfoto vervaagt rustig naar de levende stad */
-#online-start.sp-hm::before { content: ''; position: absolute; inset: 0; z-index: 1; background: color-mix(in srgb, var(--ds-c-glas) 28%, transparent); transition: background 1.4s ease; } /* ds3-dwell */
+#online-start.sp-hm::after { content: ''; position: absolute; inset: 0; z-index: var(--ds-laag-grond); background: url('../img/laad/luchtfoto.jpg') center / cover no-repeat, url('../img/laad/silhouet-grunn.svg') bottom / 100% 24% no-repeat, color-mix(in srgb, var(--ds-c-ink-geel) 45%, var(--ds-c-ink-papier)); transition: opacity 1.4s ease; } /* 29-11: zolang de foto er niet is (trage webbouw) een warme zomerhemel (vlak, geen verloop) met het silhouet van de stad, nooit een donkergroen vlak */ /* ds3-dwell: de luchtfoto vervaagt rustig naar de levende stad */
+#online-start.sp-hm::before { content: ''; position: absolute; inset: 0; z-index: var(--ds-laag-inhoud); background: color-mix(in srgb, var(--ds-c-glas) 28%, transparent); transition: background 1.4s ease; } /* ds3-dwell */
 body.hm-3d-klaar #online-start.sp-hm::after { opacity: 0; }
 body.hm-3d-klaar #online-start.sp-hm::before { background: color-mix(in srgb, var(--ds-c-ink-inkt) 62%, transparent); mask-image: linear-gradient(90deg, black 0, black 18%, transparent 70%); -webkit-mask-image: linear-gradient(90deg, black 0, black 18%, transparent 70%); } /* een zachte donkere rand aan de menukant voor de leesbaarheid over de 3D-stad: een alfamasker, geen verloop in de kleur (opdracht eigenaar 28-11) */
-#online-start.sp-hm .sp-hm-wrap { position: fixed; inset: 0; z-index: 2; background: transparent; } /* de zoomlaag (.gm-zeef) legt anders een donkere sluier over de stad */
+#online-start.sp-hm .sp-hm-wrap { position: fixed; inset: 0; z-index: var(--ds-laag-sluier); background: transparent; } /* de zoomlaag (.gm-zeef) legt anders een donkere sluier over de stad */
 body.hm-3d #loading { visibility: hidden; }
 body:has(#pause-menu.prestart.visible) #online-start.sp-hm .sp-hm-wrap { visibility: hidden; } /* Instellingen (pausemenu.js, prestart) staat boven het hoofdmenu; de achtergrond blijft, de kaart wijkt */
 #online-start.sp-hm .sp-menu { bottom: auto; max-height: calc(100% - 120px); } /* 29-11: het paneel is zo hoog als zijn inhoud; de wereld krijgt de rest van het beeld */
@@ -322,4 +323,5 @@ body:has(#pause-menu.prestart.visible) #online-start.sp-hm .sp-hm-wrap { visibil
   .sp-held__kompas { flex-direction: row; justify-content: flex-start; gap: 14px; border-left: 0; border-top: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); padding: 10px 18px; }
   .sp-held__kompas svg { width: 84px; max-height: 84px; }
   .sp-kompas__tekst { align-items: flex-start; text-align: left; }
+}
 }

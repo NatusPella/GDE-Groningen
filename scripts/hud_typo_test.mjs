@@ -38,12 +38,13 @@ ok(px('eyebrow') < px('body') && px('body') < px('titel') && px('titel') < px('g
 ok(/--ds-lh-kaart-kop:\s*1\.1/.test(tokens) && /--ds-lh-kaart-tekst:\s*1\.3/.test(tokens), 'regelhoogtes staan vast');
 
 // 2. geen losse px in de kaart-CSS
+const achSectie = () => { const s = lees('game/js/ds-screens.css'); const a = s.indexOf('/* === achievements.js === */'); const b = s.indexOf('/* ===', a + 28); return s.slice(a, b === -1 ? s.length : b); };
 const bronnen = [
-  ['game/js/hudcards.css', () => regels(lees('game/js/hudcards.css')).filter((r) => !/hud-key/.test(r.sel))],
+  ['game/js/hudcards.css', () => regels(lees('game/js/hudcards.css')).filter((r) => !/ds-z-toets/.test(r.sel))],
   ['game/js/phonefeed.css (HUD-deel)', () => regels(lees('game/js/phonefeed.css').split('Telefoon in het menu')[0]).filter((r) => /#hud/.test(r.sel))],
   ['game/js/regelwidget.css', () => regels(lees('game/js/regelwidget.css')).filter((r) => !/rw-key|kbd/.test(r.sel))],
   ['game/js/hud_panel.css (prestatietoast en muziekkaart)', () => regels(lees('game/js/hud_panel.css')).filter((r) => /ach-toast|hud-nowplaying/.test(r.sel))],
-  ['game/js/achievements.js (CSS)', () => regels(lees('game/js/achievements.js').slice(lees('game/js/achievements.js').indexOf('const CSS'))).filter((r) => /ach-/.test(r.sel))],
+  ['game/js/ds-screens.css (achievements.js)', () => regels(achSectie()).filter((r) => /ach-/.test(r.sel))],
 ];
 for (const [naam, haal] of bronnen) {
   const rs = haal();
@@ -52,7 +53,7 @@ for (const [naam, haal] of bronnen) {
 }
 
 // 3. dezelfde rol, dezelfde maat, ongeacht de kaartsoort
-const alle = [...regels(lees('game/js/hudcards.css')), ...regels(lees('game/js/phonefeed.css')), ...regels(lees('game/js/hud_panel.css')), ...regels(lees('game/js/achievements.js').slice(lees('game/js/achievements.js').indexOf('const CSS')))];
+const alle = [...regels(lees('game/js/hudcards.css')), ...regels(lees('game/js/phonefeed.css')), ...regels(lees('game/js/hud_panel.css')), ...regels(achSectie())];
 const rol = (selDeel, verwacht, exact = false, zonder = null) => {
   const gevonden = alle.filter((r) => !(zonder && zonder.test(r.sel))).filter((r) => (exact ? r.sel.split(',').map((x) => x.trim()).some((x) => x.endsWith(selDeel)) : r.sel.includes(selDeel))).flatMap((r) => maten(r.body)).filter((g) => !/em$|%$/.test(g));
   ok(gevonden.length > 0 && gevonden.every((g) => g === `var(--ds-t-kaart-${verwacht})`), `${selDeel} is de rol ${verwacht} (${gevonden.join(' | ')})`);

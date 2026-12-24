@@ -11,12 +11,14 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="js/ds-tokens.css">
 <link rel="stylesheet" href="js/ds-components.css">
+<link rel="stylesheet" href="js/ds-screens.css">
 <link rel="stylesheet" href="js/ds-keycap.css">
+<link rel="stylesheet" href="js/a11y.css">
 <link rel="stylesheet" href="js/ds-micro.css">
 <link rel="stylesheet" href="js/ds-melding.css">
 <style>
   html, body { margin: 0; background: var(--ds-c-glas); color: var(--ds-c-creme); font-family: var(--ds-font-tekst); font-size: var(--ds-t-body); }
-  .g-kop { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: var(--ds-s-3); align-items: center; padding: var(--ds-s-3) var(--ds-s-5); background: var(--ds-c-glas); border-bottom: var(--ds-lijn) solid var(--ds-c-creme-zacht); }
+  .g-kop { position: sticky; top: 0; z-index: var(--ds-laag-sluier); display: flex; flex-wrap: wrap; gap: var(--ds-s-3); align-items: center; padding: var(--ds-s-3) var(--ds-s-5); background: var(--ds-c-glas); border-bottom: var(--ds-lijn) solid var(--ds-c-creme-zacht); }
   .g-kop h1 { margin: 0; margin-right: auto; font-family: var(--ds-font-kop); font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-kop); font-weight: normal; text-transform: uppercase; }
   .g-sectie { padding: var(--ds-s-6) var(--ds-s-5); border-bottom: var(--ds-lijn) solid var(--ds-c-glas-3); }
   .g-sectie > h2 { margin: 0 0 var(--ds-s-4); font-family: var(--ds-font-kop); font-size: var(--ds-t-kop); font-weight: normal; letter-spacing: var(--ds-ls-kop); text-transform: uppercase; color: var(--ds-c-licht-groen); }
@@ -119,8 +121,8 @@
   <div class="ds-uitleg ds-uitleg--compact">
     <h3 class="ds-uitleg__titel">Zo werkt het</h3>
     <ol class="ds-uitleg__lijst">
-      <li class="ds-uitleg__stap" data-anim="druk"><span class="ds-uitleg__beeld"><span class="hud-key">E</span></span><span class="ds-uitleg__tekst">Druk op de toets om in te stappen.</span></li>
-      <li class="ds-uitleg__stap" data-anim="houd"><span class="ds-uitleg__beeld"><span class="hud-key">Spatie</span><span class="ds-uitleg__balk"><i></i></span></span><span class="ds-uitleg__tekst">Houd ingedrukt tot de balk vol is.</span></li>
+      <li class="ds-uitleg__stap" data-anim="druk"><span class="ds-uitleg__beeld"><span class="ds-z-toets">E</span></span><span class="ds-uitleg__tekst">Druk op de toets om in te stappen.</span></li>
+      <li class="ds-uitleg__stap" data-anim="houd"><span class="ds-uitleg__beeld"><span class="ds-z-toets">Spatie</span><span class="ds-uitleg__balk"><i></i></span></span><span class="ds-uitleg__tekst">Houd ingedrukt tot de balk vol is.</span></li>
     </ol>
     <details class="ds-uitleg__meer"><summary>Meer uitleg</summary><p>Alleen als je het wilt weten.</p></details>
     <span class="ds-uitleg__rimpel" hidden></span><span class="ds-uitleg__pijl" hidden></span><span class="ds-uitleg__icoon" hidden></span><button class="ds-z-knop ds-z-knop--ghost ds-uitleg__weg" type="button">Begrepen</button>
@@ -129,9 +131,9 @@
   <div class="ds-uitleg ds-uitleg--rij" style="position:relative;max-width:460px">
     <ol class="ds-uitleg__lijst">
       <li class="ds-uitleg__stap" data-wijs="zoek"><span class="ds-uitleg__nr">1</span><span class="ds-uitleg__beeld"><svg class="ds-uitleg__icoon" aria-hidden="true"><use href="#ic-vink"/></svg></span><span class="ds-uitleg__tekst">Zoek een plek, missie of minigame</span></li>
-      <li class="ds-uitleg__stap"><span class="ds-uitleg__nr">2</span><span class="ds-uitleg__beeld"><svg class="ds-uitleg__icoon" aria-hidden="true"><use href="#ic-vink"/></svg></span><span class="ds-uitleg__tekst">Klik een plek: <span class="hud-key">E</span> waypoint of reis erheen</span></li>
+      <li class="ds-uitleg__stap"><span class="ds-uitleg__nr">2</span><span class="ds-uitleg__beeld"><svg class="ds-uitleg__icoon" aria-hidden="true"><use href="#ic-vink"/></svg></span><span class="ds-uitleg__tekst">Klik een plek: <span class="ds-z-toets">E</span> waypoint of reis erheen</span></li>
     </ol>
-    <p class="ds-toetsregel">Bevestig met <span class="hud-key">Enter</span>, terug met <span class="hud-key">Esc</span></p>
+    <p class="ds-toetsregel">Bevestig met <span class="ds-z-toets">Enter</span>, terug met <span class="ds-z-toets">Esc</span></p>
     <span class="ds-uitleg-wijzer" style="right:0;top:0;width:96px;height:40px"><span class="ds-uitleg-wijzer__nr">1</span></span>
   </div>
 </section>

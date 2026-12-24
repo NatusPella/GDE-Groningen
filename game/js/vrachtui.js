@@ -22,7 +22,6 @@ let tab = 'beurs';
 export const huidigeTab = () => tab;
 export const zetTab = (t) => { if (TABS.some((x) => x.id === t)) tab = t; return tab; };
 
-const CSS = `.vr-kop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.vr-lijst{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.vr-rij{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}.vr-feiten{display:flex;gap:16px;margin:6px 0}.vr-acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.vr-hulp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}`;
 export const vrachtCss = () => CSS;
 
 const tabsHtml = () => `<nav class="ds-z-segment ds-z-segment--klein" role="radiogroup" aria-label="Vrachtwagenchauffeur">${TABS.map((t) => `<button type="button" role="radio" class="${tab === t.id ? 'sel' : ''}" aria-checked="${tab === t.id}" data-vr-tab="${t.id}">${esc(t.naam)}</button>`).join('')}</nav>`;
@@ -72,7 +71,7 @@ export function vrachtPaneelHtml(world, rank) {
   if (tab === 'park') body = parkHtml(parkModel({ fleet: s.fleet, rank: c.rank, money, driver: s.driver, seed: s.boardSeed, chosen: s.chosen }));
   else if (tab === 'konvooi') body = konvooiHtml(konvooiModel({ members: convoyMembers(world || {}), me: c.me, names: c.names, ask: world && world.vkAsk, offer: world && world.vkOffer, job: world && world.vrachtJob, players: (world && world.players) || [], rank: c.rank }));
   else body = beursHtml(beursModel({ rank: c.rank, board: boardFor(c.rank, here), chosen: s.chosen, assist: s.assist, here, takeover: s.overname }));
-  return `<style>${CSS}</style><section class="lb-blok vr-paneel" aria-label="Vrachtwagenchauffeur">${tabsHtml()}${body}</section>`;
+  return `<section class="lb-blok vr-paneel" aria-label="Vrachtwagenchauffeur">${tabsHtml()}${body}</section>`;
 }
 
 // The actions. `world` carries the money; the state is vrachtstaat.js. Returns { ok, melding } and never throws on bad input.

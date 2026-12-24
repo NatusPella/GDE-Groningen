@@ -1,7 +1,8 @@
+@layer screens {
 /* Big moments (bigmoment.js, #996, ADR 0040): summer screen print. Tokens only; Rustig drukwerk
    (html.rustig-drukwerk) zeroes --ds-schuin and --ds-misdruk, and the rules below stop the
    motion and the halftone: the same words, the same layout. Nothing here takes input. */
-.bm { position: fixed; z-index: 55; pointer-events: none; color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); opacity: 0; transition: opacity var(--ds-m) var(--ds-ease); }
+.bm { position: fixed; z-index: var(--ds-laag-laden); pointer-events: none; color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); opacity: 0; transition: opacity var(--ds-m) var(--ds-ease); }
 .bm.aan { opacity: 1; }
 .bm.uit { opacity: 0; }
 /* Microinteractions (ds-motion.css): elk groot moment landt één keer (opacity plus 8 px, 250 ms) en blijft dan staan;
@@ -28,8 +29,8 @@
 .bm-dim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ds-c-ink-inkt) 50%, transparent); }
 .bm-band { left: -6vw; right: -6vw; padding: 3vh 14vw 3.4vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 1.2vh; background: var(--ds-c-ink-geel); border-top: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-bottom: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: 0 var(--ds-lijn-zeef) 0 var(--ds-c-ink-roze), var(--ds-schaduw-hard); transform: rotate(var(--ds-schuin)); }
 /* De glans (endcardimpact.css) ligt ONDER de tekst: ervoor werd de donkere titel door de lichte baan dof, een olijfkleur op het geel. Het label krijgt lucht onder zich, zodat het de grote titel niet raakt. */
-.bm-band > :not(.bm-glans) { position: relative; z-index: 1; }
-.bm-band > .bm-glans { z-index: 0; }
+.bm-band > :not(.bm-glans) { position: relative; z-index: var(--ds-laag-inhoud); }
+.bm-band > .bm-glans { z-index: var(--ds-laag-grond); }
 .bm-band > .bm-klein { margin-bottom: var(--ds-s-2); }
 /* #1081 (hertest 22-11): alle gewicht stond links en rechts lag een groot leeg geel vlak. Nu twee kolommen: links label, titel en regel,
    rechts de beloning en de tijd als grote cijfers. Op een smal scherm blijft het één kolom. */
@@ -133,3 +134,4 @@ body.bm-eindkaart #hud .hud-mission { opacity: 0; transition: opacity var(--ds-m
 .bm-bon .ds-z-bon { width: 100%; }
 .bm-bon .bm-bon-min { color: var(--ds-c-rood-tx); }
 .bm-bon .bm-bon-goed { color: var(--ds-c-groen-tx); }
+}

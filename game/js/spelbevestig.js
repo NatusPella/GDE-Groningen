@@ -36,7 +36,7 @@ export function toonBevestiging(opts, host = document.querySelector('.gm-stage')
   const wrap = document.createElement('div');
   wrap.innerHTML = bevestigHtml(opts);
   const el = wrap.firstElementChild;
-  el.style.zIndex = '90';
+  el.style.zIndex = 'var(--ds-laag-menumelding)';
   host.appendChild(el);
   const acties = opts.acties || [];
   const knoppen = [...el.querySelectorAll('[data-bv]')];

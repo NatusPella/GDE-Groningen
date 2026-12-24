@@ -2,7 +2,7 @@
 // tekenreeksen en stijl; mapview.js zet ze in de kaartkaart en regelt de kliks.
 // De tekst en de regels zitten in kaartactie.js.
 //
-// #602: de actiebalk staat op menuformaat (.m-bp/.m-bg-maten: 26 px Bebas, 18 px uitleg,
+// #602: de actiebalk staat op menuformaat (.ds-z-knop/.ds-z-knop--secundair-maten: 26 px Bebas, 18 px uitleg,
 // 56 px hoge rijen), alle kleuren komen uit de tokens met een terugval (--ink, --g,
 // --redtx, --line2, --mk-*), en er staat geen tekst meer onder 13 px in.
 import { icoon } from './icons.js';
@@ -26,7 +26,7 @@ export function actiesHtml(model, stap) {
 
 // Sluiten van de plekkaart: een knop met de Esc-toets erin (de B-knop van een controller), zoals alle knoppen in kaartpopups (21-11).
 export function sluitHtml() {
-  return `<div class="mv-btns">${dsButtonKey({ label: 'Sluiten', toets: KNOP_TOETSEN.terug, klasse: 'ds-z-knop ds-z-knop--secundair mv-sluit', attrs: 'data-card="close"' })}</div>`;
+  return `<div class="mv-btns">${dsButtonKey({ label: 'Sluiten', toets: KNOP_TOETSEN.terug, klasse: 'ds-z-knop--secundair mv-sluit', attrs: 'data-card="close"' })}</div>`;
 }
 
 // de reiskeuze: een rij per vervoerswijze met icoon, een zin, de kosten, de duur, 'aanbevolen', de reden als het niet kan en de cijfertoets in de rij zelf.
@@ -76,7 +76,7 @@ export function reisKaartHtml(m) {
   const rijen = m.rijen && m.rijen.length ? reisHtml(m.rijen, m.gekozen, m.kleur || {}, m.uitleg === undefined ? REIS_UITLEG_KAART : m.uitleg) : '';
   const reden = m.melding ? `<p class="ds-z-kaart__tekst mv-reispop-reden" role="status">${esc(m.melding)}</p>` : '';
   const reis = m.reis ? dsButtonKey({ label: m.reis.label, toets: KNOP_TOETSEN.bevestig, klasse: 'ds-z-knop mv-reispop-ok', attrs: 'data-card="rij"', uit: !!m.reis.uitgeschakeld }) : '';
-  const terug = m.terug === null ? '' : dsButtonKey({ label: m.terug || 'Terug', toets: KNOP_TOETSEN.terug, klasse: 'ds-z-knop ds-z-knop--secundair mv-reispop-terug', attrs: 'data-card="reis-sluit"' });
+  const terug = m.terug === null ? '' : dsButtonKey({ label: m.terug || 'Terug', toets: KNOP_TOETSEN.terug, klasse: 'ds-z-knop--secundair mv-reispop-terug', attrs: 'data-card="reis-sluit"' });
   const plek = m.naam || m.afstand ? `<p class="ds-z-kaart__tekst mv-reispop-plek">${m.naam ? `<b>${esc(m.naam)}</b>` : ''}${m.naam && m.afstand ? ' · ' : ''}${m.afstand ? esc(m.afstand) : ''}</p>` : '';
   return `<div class="mv-reispop${m.hud ? ' mv-reispop--hud' : ''}" role="dialog"${m.hud ? '' : ' aria-modal="true"'} aria-labelledby="mv-reispop-t">` +
     `<div class="ds-zeef ds-z-kaart ds-z-kaart--recht mv-reispop-box"><div class="ds-z-kaart__kop">${m.kicker ? `<span class="mv-reispop-eb">${esc(m.kicker)}</span>` : ''}<h2 id="mv-reispop-t" class="ds-z-kaart__titel">${esc(m.titel || 'Reis erheen')}</h2></div>` +
@@ -129,7 +129,7 @@ export const KAART_ACTIE_CSS = `
 .mapview-card .mv-hier b { display: block; font: normal 26px/1.1 var(--ds-font-kop); letter-spacing: 0.04em; }
 .mapview-card .mv-hier .mv-hier-plek { margin: 2px 0 4px; font: 20px/1.35 var(--ds-font-tekst); color: var(--ink, #f0ede4); }
 /* de uitleg en de reispopup (21-11): een compacte papieren kaart op een rustig gedimde kaart, zonder vervaging; tekst op 15 px of meer */
-:is(.mapview-overlay, .reis-hud) :is(.mv-help, .mv-reispop) { position: absolute; inset: 0; z-index: 12; pointer-events: auto; display: grid; place-items: center; padding: var(--ds-s-5); background: color-mix(in srgb, var(--ds-c-ink-inkt, #1b1a17) 45%, transparent); animation: mv-help-in var(--ds-m, 200ms) var(--ds-ease, ease-out) both; }
+:is(.mapview-overlay, .reis-hud) :is(.mv-help, .mv-reispop) { position: absolute; inset: 0; z-index: var(--ds-laag-overgang); pointer-events: auto; display: grid; place-items: center; padding: var(--ds-s-5); background: color-mix(in srgb, var(--ds-c-ink-inkt, #1b1a17) 45%, transparent); animation: mv-help-in var(--ds-m, 200ms) var(--ds-ease, ease-out) both; }
 :is(.mapview-overlay, .reis-hud) :is(.mv-help-box, .mv-reispop-box) { width: min(460px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; gap: var(--ds-s-3); font-size: max(15px, var(--menu-min, 15px)); animation: mv-help-kaart var(--ds-m, 200ms) var(--ds-ease, ease-out) both; }
 :is(.mapview-overlay, .reis-hud) .mv-reispop-box { width: min(520px, 100%); }
 :is(.mapview-overlay, .reis-hud) .mv-help-head .ds-z-kaart__titel, :is(.mapview-overlay, .reis-hud) .mv-reispop-box .ds-z-kaart__titel { margin: 0; }
@@ -152,7 +152,7 @@ export const KAART_ACTIE_CSS = `
 :is(.mapview-overlay, .reis-hud) .mv-reispop .mv-kk .mv-kl { font-size: max(20px, var(--menu-min, 20px)); }
 :is(.mapview-overlay, .reis-hud) .mv-reispop .mv-uit, :is(.mapview-overlay, .reis-hud) .mv-reispop .mv-ku, :is(.mapview-overlay, .reis-hud) .mv-reispop .mv-kd { color: var(--ds-tx-zacht); font-size: max(15px, var(--menu-min, 15px)); font-family: var(--ds-font-zeef-tekst); }
 :is(.mapview-overlay, .reis-hud) .mv-reispop .mv-aanb { font-size: max(13px, var(--menu-min, 13px)); }
-.mapview-overlay .mv-zoektip { position: absolute; left: 0; right: 0; top: calc(100% + var(--ds-s-2)); z-index: 12; margin: 0; padding: var(--ds-s-2) var(--ds-s-3); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); pointer-events: none; }
+.mapview-overlay .mv-zoektip { position: absolute; left: 0; right: 0; top: calc(100% + var(--ds-s-2)); z-index: var(--ds-laag-overgang); margin: 0; padding: var(--ds-s-2) var(--ds-s-3); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); pointer-events: none; }
 @keyframes mv-help-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mv-help-kaart { from { opacity: 0; translate: 0 var(--ds-s-2); } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { :is(.mapview-overlay, .reis-hud) :is(.mv-help, .mv-reispop, .mv-help-box, .mv-reispop-box) { animation: none; } }
@@ -160,7 +160,7 @@ html.reduce-motion :is(.mapview-overlay, .reis-hud) :is(.mv-help, .mv-reispop, .
 @media (max-height: 760px) { .mapview-overlay :is(.mv-help-box, .mv-reispop-box) { gap: var(--ds-s-2); } .mapview-overlay :is(.mv-help, .mv-reispop) { padding: var(--ds-s-3); } }
 .mapview-overlay .mv-uitleg small { display: block; margin-top: 8px; font-size: 18px; color: var(--mut, rgba(240,237,228,0.65)); }
 /* #1216: de reisvraag van een verhaalstap is dezelfde kaart, bovenin het spel zonder de kaart erachter te dimmen */
-.reis-hud .mv-reispop.mv-reispop--hud { position: fixed; inset: 120px 0 auto 0; z-index: 40; place-items: start center; background: none; pointer-events: none; }
+.reis-hud .mv-reispop.mv-reispop--hud { position: fixed; inset: 120px 0 auto 0; z-index: var(--ds-laag-menu); place-items: start center; background: none; pointer-events: none; }
 .reis-hud .mv-reispop--hud .mv-reispop-box { pointer-events: auto; }
 /* in de groene kop: de kicker licht boven de titel, beide links (de kop zet zijn kinderen anders uit elkaar) */
 :is(.mapview-overlay, .reis-hud) .mv-reispop-box > .ds-z-kaart__kop:has(.mv-reispop-eb) { flex-direction: column; align-items: flex-start; gap: 2px; }

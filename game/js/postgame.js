@@ -513,59 +513,10 @@ export function getChallengeProgress() {
 
 // --- HUD: a small panel for the minigames and the subtitles -------------------------
 
-const CSS = `
-#pg-panel[hidden] { display: none; }
-#pg-panel { position: fixed; left: 14px; top: 40%; min-width: 220px; max-width: min(340px, calc(100vw - 32px)); padding: 10px 14px 12px; z-index: 5;
-  font-family: var(--ds-font-zeef-kop); font-weight: 600; color: var(--ds-c-ink-inkt); pointer-events: none;
-  background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 8px solid var(--ds-c-ink-bord); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-#pg-panel[data-kind="fjord"] { border-left-color: var(--ds-c-ink-geel); }
-#pg-panel .pg-title { font-size: 24px; font-weight: 800; letter-spacing: 2.5px; color: var(--ds-c-ink-bord); line-height: 1; }
-#pg-panel[data-kind="fjord"] .pg-title { color: var(--ds-c-ink-bord); }
-#pg-panel .pg-rows div { display: flex; justify-content: space-between; gap: 14px; margin-top: 3px; font-size: 16px; letter-spacing: 1px; color: var(--ds-c-inkt-zacht); }
-#pg-panel .pg-rows b { font-weight: 800; font-size: 21px; color: var(--ds-c-ink-inkt); }
-#pg-panel .pg-slot:empty { display: none; }
-#pg-panel .pg-slot { margin-top: 8px; font: 15px/1.35 var(--ds-font-tekst); letter-spacing: .3px; }
-#pg-panel .pg-help { margin-top: 6px; font: 13px var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); }
-#pg-panel .pg-bar { position: relative; height: 16px; margin-top: 6px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; overflow: hidden; }
-#pg-panel .pg-bar i { position: absolute; top: 0; bottom: 0; background: var(--ds-c-ink-bord); }
-#pg-panel .pg-bar i.gold { background: var(--ds-c-ink-geel); }
-#pg-panel .pg-bar u { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: var(--ds-c-ink-inkt); text-decoration: none; }
-#pg-panel .pg-order { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-#pg-panel .pg-order span { padding: 3px 8px; border-radius: 4px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
-#pg-panel .pg-order span.ok { background: var(--ds-c-groen-vlak); border-color: var(--ds-c-ink-bord); }
-#pg-panel .pg-order span.nu { border-width: 4px; font-weight: 800; background: var(--ds-c-ink-geel); }
-#pg-panel .pg-order span.bad { background: var(--ds-c-rood-vlak); border-color: var(--ds-c-rood); }
-#pg-panel .pg-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: 8px; font-size: 13px; color: var(--ds-c-ink-inkt); }
-#pg-panel .pg-menu kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; margin-right: 5px; box-sizing: border-box; background: var(--ds-c-toets-vlak); border: 0; border-radius: 5px; color: var(--ds-c-glas); font-weight: bold; text-shadow: none; box-shadow: 0 2px 0 var(--ds-c-toets-rand), 0 0 0 1px color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent); font: bold 12px var(--ds-font-tekst); }
-#pg-panel .pg-slot > div:not(.pg-menu) kbd { display: inline-block; min-width: 12px; margin: 0 3px; padding: 1px 6px; border: 1px solid color-mix(in srgb, var(--ds-c-creme) 60%, transparent); border-bottom-width: 3px; border-radius: 5px; background: color-mix(in srgb, var(--ds-c-wit) 8%, transparent); color: var(--ds-c-creme); font: bold 12px/1.2 var(--ds-font-tekst); text-align: center; }
-#pg-panel .pg-patience { height: 5px; margin-top: 6px; border-radius: 3px; background: var(--ds-c-ink-bord); }
-@media (max-width: 480px) { #pg-panel { top: auto; bottom: 30vh; } }
-/* Zomerse zeefdruk (ADR 0040): het paneel als papier met inktrand en harde schaduw; de ondertitel (#pg-sub) is het gedeelde component (subtitle.css). */
-#pg-panel { font-family: var(--ds-font-zeef-kop); font-weight: 600; color: var(--ds-c-ink-inkt); background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 8px solid var(--ds-c-ink-bord); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
-#pg-panel[data-kind="fjord"] { border-left-color: var(--ds-c-ink-geel); }
-#pg-panel .pg-title, #pg-panel[data-kind="fjord"] .pg-title { font-weight: 800; color: var(--ds-c-ink-bord); }
-#pg-panel .pg-rows div { color: var(--ds-c-inkt-zacht); }
-#pg-panel .pg-rows b { font-weight: 800; color: var(--ds-c-ink-inkt); }
-#pg-panel .pg-slot { font-family: var(--ds-font-zeef-tekst); font-weight: 400; }
-#pg-panel .pg-help { font-family: var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); }
-#pg-panel .pg-bar { background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 4px; }
-#pg-panel .pg-bar i { background: var(--ds-c-ink-bord); opacity: 0.6; }
-#pg-panel .pg-bar i.gold { background: var(--ds-c-ink-geel); opacity: 1; }
-#pg-panel .pg-bar u { background: var(--ds-c-ink-inkt); box-shadow: none; }
-#pg-panel .pg-order span { background: var(--ds-c-ink-papier); border: 2px dashed var(--ds-c-ink-inkt); }
-#pg-panel .pg-order span.ok { background: var(--ds-c-groen-vlak); border: 2px solid var(--ds-c-ink-inkt); color: var(--ds-c-groen-tx); }
-#pg-panel .pg-order span.bad { background: var(--ds-c-rood-vlak); border: 2px solid var(--ds-c-rood); color: var(--ds-c-rood-tx); }
-#pg-panel .pg-menu { color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); }
-#pg-panel .pg-menu kbd, #pg-panel .pg-slot > div:not(.pg-menu) kbd { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border: 0; border-radius: 4px; box-shadow: none; font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-#pg-panel .pg-patience { height: 9px; border: 2px solid var(--ds-c-ink-inkt); background: var(--ds-c-ink-bord); }
-`;
 
 function ensureUi() {
   if (ui) return ui;
-  const st = document.createElement('style');
-  st.textContent = CSS;
-  document.head.appendChild(st);
-  const root = document.createElement('div');
+    const root = document.createElement('div');
   root.id = 'pg-panel';
   root.hidden = true;
   root.innerHTML = '<div class="pg-title"></div><div class="pg-rows"></div><div class="pg-slot"></div>';

@@ -35,8 +35,17 @@ function zetOppervlak(waarde) {
 
 function leesTokens() {
   const namen = [];
+  const loop = (rules) => {
+    for (const r of rules) {
+      if (r.selectorText === ':root') {
+        for (const n of r.style) if (n.startsWith('--ds-c-')) namen.push(n);
+      } else if (r.cssRules) {
+        loop(r.cssRules);
+      }
+    }
+  };
   for (const sheet of document.styleSheets) {
-    try { for (const r of sheet.cssRules) if (r.selectorText === ':root') for (const n of r.style) if (n.startsWith('--ds-c-')) namen.push(n); } catch { /* file:// sluit de CSSOM af */ }
+    try { loop(sheet.cssRules); } catch { /* file:// sluit de CSSOM af */ }
   }
   return namen;
 }

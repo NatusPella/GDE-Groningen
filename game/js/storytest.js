@@ -101,7 +101,7 @@ function overlay(text) {
   if (!el) {
     el = document.createElement('pre');
     el.id = 'storytest-report';
-    el.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99;max-width:560px;max-height:80vh;overflow:auto;background:rgba(10,12,16,.92);color:#dfe;font:12px/1.35 monospace;padding:10px;border-radius:8px;white-space:pre-wrap';
+    el.style.cssText = 'position:fixed;left:12px;top:12px;z-index: var(--ds-laag-menumelding);max-width:560px;max-height:80vh;overflow:auto;background:rgba(10,12,16,.92);color:#dfe;font:12px/1.35 monospace;padding:10px;border-radius:8px;white-space:pre-wrap';
     document.body.appendChild(el);
   }
   el.textContent = text;

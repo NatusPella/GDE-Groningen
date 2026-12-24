@@ -1,7 +1,8 @@
+@layer screens {
 #hud .hud-prompts {
   position: absolute;
   inset: 0;
-  z-index: 2; /* een hint hoort boven de plaatsnaamkaart (01-12) */
+  z-index: var(--ds-laag-sluier); /* een hint hoort boven de plaatsnaamkaart (01-12) */
   overflow: hidden;
   transition: opacity 0.25s ease;
 }
@@ -68,7 +69,7 @@
   padding: 4px 10px 4px 6px;
   white-space: nowrap;
   color: var(--ds-c-creme);
-  text-shadow: var(--hud-shadow);
+  text-shadow: var(--ds-schaduw-laag);
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 82%, transparent);
   border-left: 2px solid var(--wp-accent);
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
@@ -130,7 +131,7 @@
 #hud .wp-learn .wp-chip { padding: 6px 12px 6px 8px; border-left-width: 3px; }
 
 #hud .wp-glyph { display: inline-flex; align-items: center; }
-#hud .wp-glyph .hud-key { margin-right: 0; }
+#hud .wp-glyph .ds-z-toets { margin-right: 0; }
 
 #hud .hud-hold { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 3px; }
 #hud .hud-hold-ring { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); transform: rotate(-90deg); overflow: visible; }
@@ -179,7 +180,7 @@ body.heli-flying #hud .hud-vehname { display: none; }
   gap: 7px;
   padding: 4px 9px 4px 7px;
   color: var(--ds-c-creme);
-  text-shadow: var(--hud-shadow);
+  text-shadow: var(--ds-schaduw-laag);
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 78%, transparent);
   border-right: 2px solid color-mix(in srgb, var(--ds-c-licht-groen) 55%, transparent);
   animation: ctx-in var(--ds-m-max) ease both;
@@ -188,7 +189,7 @@ body.heli-flying #hud .hud-vehname { display: none; }
 #hud .ctx-row.gone { opacity: 0; transform: translateX(14px); }
 @keyframes ctx-in { from { opacity: 0; transform: translateX(10px); } }
 #hud .ctx-glyphs { display: inline-flex; align-items: center; gap: 3px; }
-#hud .ctx-glyphs .hud-key { margin-right: 0; }
+#hud .ctx-glyphs .ds-z-toets { margin-right: 0; }
 #hud .ctx-pic {
   flex: none;
   width: 22px;
@@ -201,7 +202,7 @@ body.heli-flying #hud .hud-vehname { display: none; }
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ds-c-ink-inkt) 80%, transparent));
 }
 #hud .ctx-row[data-id="weapon"] .ctx-pic { fill: var(--ds-c-creme); stroke: none; }
-#hud .ctx-text { display: flex; flex-direction: column; line-height: 1; text-shadow: var(--hud-shadow); } /* UX 01-12: de hint heeft geen paneel; zonder schaduw verdween hij op een lichte gevel of lucht */
+#hud .ctx-text { display: flex; flex-direction: column; line-height: 1; text-shadow: var(--ds-schaduw-laag); } /* UX 01-12: de hint heeft geen paneel; zonder schaduw verdween hij op een lichte gevel of lucht */
 #hud .ctx-text b { font-weight: normal; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
 #hud .ctx-text small {
   margin-top: 3px;
@@ -235,9 +236,9 @@ body.heli-flying #hud .hud-vehname { display: none; }
 #hud .ctx-row { background: none; border-right: 0; padding: 2px 0; flex-direction: row-reverse; gap: 10px; box-shadow: none; }
 #hud .ctx-row.learn { background: none; box-shadow: none; border-right: 0; padding: 2px 0; }
 #hud .ctx-row .ctx-pic { display: none; }
-#hud .ctx-row .ctx-glyphs .hud-key { border-radius: 6px; box-shadow: 0 3px 0 var(--ds-c-toets-rand), 0 0 0 1px color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent); }
+#hud .ctx-row .ctx-glyphs .ds-z-toets { border-radius: 6px; box-shadow: 0 3px 0 var(--ds-c-toets-rand), 0 0 0 1px color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent); }
 #hud .ctx-row.icon { opacity: 0.8; }
-#hud .ctx-row.icon::before { content: attr(title); font-size: 16px; color: var(--ds-c-creme); text-shadow: var(--hud-shadow); }
+#hud .ctx-row.icon::before { content: attr(title); font-size: 16px; color: var(--ds-c-creme); text-shadow: var(--ds-schaduw-laag); }
 #hud .ctx-row.learn .ctx-text b, #hud .ctx-row.new .ctx-text b { color: var(--ds-c-creme); font-size: 17px; text-transform: none; font-family: var(--ds-font-tekst); }
 
 /* ===== Designsysteem: wereldprompts als papieren plaatjes (ADR 0040, #993) =====
@@ -256,3 +257,4 @@ body.heli-flying #hud .hud-vehname { display: none; }
 }
 #hud .wp-text b, #hud .wp[data-kind="act"] .wp-text b, #hud .wp[data-kind="steal"] .wp-text b { color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: 0.04em; }
 #hud .wp-text small { color: var(--ds-c-inkt-zacht); font-family: var(--ds-font-zeef-tekst); letter-spacing: 0; }
+}

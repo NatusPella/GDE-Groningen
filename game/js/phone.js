@@ -280,9 +280,9 @@ function callHtml() {
   // Eén gele hoofdknop per scherm: alleen de eerste primaire actie is geel, de rest is papier of gevaar.
   let geel = false;
   const knop = (a) => {
-    if (a.hangup) return 'ds-z-knop ds-z-knop--gevaar';
+    if (a.hangup) return 'ds-z-knop--gevaar';
     if (a.primary && !geel) { geel = true; return 'ds-z-knop'; }
-    return 'ds-z-knop ds-z-knop--secundair';
+    return 'ds-z-knop--secundair';
   };
   const acts = c.phase === 'talk' ? c.actions.map((a, i) => `<button type="button" class="${knop(a)}" data-ph-act="${i}">${esc(a.label)}</button>`).join('') : '';
   return `<div class="pt-kaart ds-zeef"><div class="pt-kop"><span class="pt-av">${esc(initials(name))}</span><div class="pt-wie"><span class="ds-z-chip ${c.phase === 'ringing' ? 'ds-z-chip--primair' : 'ds-z-chip--succes'}">${c.phase === 'ringing' ? `${esc(appNaam('bel'))} rinkelt…` : 'Aan de lijn'}</span><h2 class="pt-naam">${esc(name)}</h2></div></div>` +
@@ -347,7 +347,7 @@ export function renderCharacterPhone(block, w, id) {
   block.dataset.phChar = id;
   markReadFor(id);
   const bel = contacts(w).map((c, i) => ({ c, i })).filter(({ c }) => characterForSender(c.speaker || c.name) === id)
-    .map(({ c, i }) => dsButtonKey({ label: id === OVERIG ? `Praat met ${c.name}` : 'Praat', toets: KNOP_TOETSEN.bevestig, klasse: 'ds-z-knop ds-z-knop--secundair pt-bel', attrs: `data-ph-contact="${i}" aria-label="Bel ${esc(c.name)}"${callIdx === i && call ? ' aria-current="true"' : ''}` })).join('');
+    .map(({ c, i }) => dsButtonKey({ label: id === OVERIG ? `Praat met ${c.name}` : 'Praat', toets: KNOP_TOETSEN.bevestig, klasse: 'ds-z-knop--secundair pt-bel', attrs: `data-ph-contact="${i}" aria-label="Bel ${esc(c.name)}"${callIdx === i && call ? ' aria-current="true"' : ''}` })).join('');
   block.innerHTML = `<h3 class="pt-titel">${id === OVERIG ? 'Kletsmaar en contacten' : 'Kletsmaar'}</h3>${bel ? `<div class="pt-acts ds-zeef">${bel}</div>` : ''}<div class="td-detail ph-detail" aria-live="polite"></div>${messagesHtml(id) || (id === OVERIG && !bel ? leegHtml(LEEG.berichten) : '')}`;
   renderDetail();
 }

@@ -9,73 +9,13 @@ import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
 
-const CSS = `
-#pad-wiel { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 730; box-sizing: border-box; width: min(440px, 94vw); padding: var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-body); pointer-events: auto; }
-#pad-wiel h3 { margin: 0 0 var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); text-align: center; }
-#pad-wiel .pw-ring { position: relative; width: min(360px, 80vw); height: min(300px, 62vw); margin: 0 auto; }
-#pad-wiel .pw-knop { position: absolute; transform: translate(-50%, -50%); min-width: 7.5em; min-height: var(--ds-doel-aanraken); padding: 0 var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: transparent; color: inherit; font: inherit; cursor: pointer; }
-#pad-wiel .pw-knop:hover, #pad-wiel .pw-knop.pw-sel { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); }
-#pad-wiel .pw-knop.pw-sel { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-#pad-wiel .pw-midden { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: var(--ds-t-hulp); text-align: center; max-width: 8em; }
-#pad-wiel .pw-voet { margin-top: var(--ds-s-3); padding-top: var(--ds-s-2); border-top: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); font-size: var(--ds-t-hulp); display: flex; flex-wrap: wrap; gap: var(--ds-s-3); justify-content: center; align-items: center; }
-#pad-wiel .pw-lijst { display: flex; flex-direction: column; gap: var(--ds-s-1); margin: 0 auto; max-height: min(320px, 56vh); overflow-y: auto; }
-#pad-wiel .pw-rij { display: flex; align-items: center; gap: var(--ds-s-3); min-height: var(--ds-doel-aanraken); padding: 0 var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-#pad-wiel .pw-rij:hover, #pad-wiel .pw-rij.pw-sel { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); }
-#pad-wiel .pw-rij.pw-sel { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-#pad-wiel .pw-rij.pw-actief { font-weight: 800; }
-#pad-wiel .pw-rij.pw-uit { opacity: 0.55; cursor: default; }
-#pad-wiel .pw-rij .pw-naam { flex: 1; }
-#pad-wiel .pw-rij .pw-sub { font-size: var(--ds-t-hulp); }
-/* het radiowiel (30-11): een cirkel over het spel, het spel loopt door. Vakken zijn SVG-groepen, het midden een div.
-   Kwaliteitsronde 0.70 (F3q): de wereld erachter dimt (een vlak inktfilter, geen glas: DS3) en vertraagt (radio.js, radiocard.js wheelSlowStep), het wiel stempelt open,
-   elk vak draagt het beeldmerk van zijn zender en het gekozen vak schuift naar buiten. Beweging beperken: de --ds-m-tijden zijn 0. */
-#radio-wiel { position: fixed; inset: 0; z-index: 730; display: grid; place-items: center; color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none;
-  background: color-mix(in srgb, var(--ds-c-ink-inkt) 45%, transparent);
-  opacity: 0; transition: opacity var(--ds-m-lang) var(--ds-m-uit); }
-#radio-wiel.rw-open { opacity: 1; }
-/* F4o: het wiel dat wegvervaagt vangt geen tik meer (het lag nog ~0,3 s over het scherm en at de volgende tik op Meer of een knop) */
-#radio-wiel:not(.rw-open) { pointer-events: none; }
-/* F4o: op een aanraakscherm zegt de regel onder het wiel wat de vinger doet, niet welke toets */
-#radio-wiel .rw-tik { display: none; }
-html.touch-device #radio-wiel .rw-toets { display: none; }
-html.touch-device #radio-wiel .rw-tik { display: inline; }
-#radio-wiel .rw-col { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
-#radio-wiel .rw-wrap { position: relative; width: min(600px, 86vh, 94vw); aspect-ratio: 1; transform: scale(0.88) rotate(-8deg); transition: transform var(--ds-m-lang) var(--ds-m-stempel); }
-#radio-wiel.rw-open .rw-wrap { transform: none; }
-#radio-wiel .rw-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#radio-wiel .rw-vak { cursor: pointer; color: var(--ds-zeef-tx); transition: transform var(--ds-m-midden) var(--ds-m-uit); }
-#radio-wiel .rw-vak > path { fill: var(--ds-zeef-bg); stroke: var(--ds-c-ink-inkt); stroke-width: 3; transition: fill var(--ds-m-midden) var(--ds-m-uit); }
-#radio-wiel .rw-vak.rw-actief > path { fill: var(--ds-c-ink-papier); stroke-width: 5; }
-#radio-wiel .rw-vak.rw-sel { transform: translate(var(--dx, 0px), var(--dy, 0px)); color: var(--ds-c-ink-inkt); }
-#radio-wiel .rw-vak.rw-sel > path { fill: var(--ds-c-ink-geel); stroke-width: 5; }
-#radio-wiel .rw-vak:hover > path { fill: var(--ds-c-sel-vlak); }
-#radio-wiel .rw-vak.rw-sel:hover > path { fill: var(--ds-c-ink-geel); }
-#radio-wiel .rw-naam { fill: currentColor; font-family: var(--ds-font-zeef-kop); font-weight: 800; pointer-events: none; }
-#radio-wiel .rw-freq { fill: currentColor; font-size: 13px; opacity: 0.8; pointer-events: none; }
-#radio-wiel .rw-ic { pointer-events: none; transform-box: fill-box; transform-origin: center; transition: transform var(--ds-m-midden) var(--ds-m-stempel); }
-#radio-wiel .rw-vak.rw-sel .rw-ic { transform: scale(1.16); }
-#radio-wiel .rw-vak.rw-uit:not(.rw-sel) .rw-ic { opacity: 0.75; }
-#radio-wiel .rw-speelt rect { fill: var(--ds-c-ink-bord); transform-box: fill-box; transform-origin: bottom; animation: rw-eq calc(var(--ds-m-max) * 2) var(--ds-m-inuit) infinite alternate; } /* ds3-lus: het speelt-nu-teken is een live-stip (beweging beperken: --ds-m-max is 0) */
-#radio-wiel .rw-speelt rect:nth-child(2) { animation-delay: calc(var(--ds-m-max) * -1.2); }
-#radio-wiel .rw-speelt rect:nth-child(3) { animation-delay: calc(var(--ds-m-max) * -0.5); }
-@keyframes rw-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
-html.reduce-motion #radio-wiel .rw-speelt rect { animation: none; }
-#radio-wiel .rw-midden { position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; padding: 4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard), inset 0 0 0 7px var(--rw-kleur, var(--ds-zeef-bg)), inset 0 0 0 9px var(--ds-c-ink-inkt); pointer-events: none; overflow: hidden; }
-#radio-wiel .rw-mbeeld { display: grid; place-items: center; width: clamp(40px, 8vmin, 64px); height: clamp(40px, 8vmin, 64px); }
-#radio-wiel .rw-mbeeld svg { width: 100%; height: 100%; }
-#radio-wiel .rw-titel { font-family: var(--ds-font-zeef-kop); font-size: clamp(16px, 3.4vmin, 26px); line-height: 1.1; }
-#radio-wiel .rw-l1 { font-size: clamp(13px, 2.2vmin, 15px); opacity: 0.85; }
-#radio-wiel .rw-l2 { font-size: clamp(13px, 2.4vmin, 16px); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-#radio-wiel .rw-voet { padding: var(--ds-s-2) var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-size: var(--ds-t-hulp); display: flex; flex-wrap: wrap; gap: var(--ds-s-3); justify-content: center; align-items: center; }
-`;
 
 let el = null, styled = false;
 
 function ensureStyle() {
   if (styled) return;
   styled = true;
-  const s = document.createElement('style'); s.id = 'style-padwiel'; s.textContent = CSS; document.head.appendChild(s);
-}
+  }
 
 // de regel onder het wiel: loslaten of Enter kiest, Esc sluit (op een controller zijn dit A en B)
 const wheelFooter = () => `<div class="rw-voet"><span class="rw-toets">${glyphHtml('N')} loslaten of ${glyphHtml('ENTER')} kiest</span><span class="rw-toets">${glyphHtml('ESC')} sluit</span><span class="rw-tik">Tik op een zender of Uit; tik ernaast om te sluiten</span></div>`;

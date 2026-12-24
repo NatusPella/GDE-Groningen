@@ -1,12 +1,13 @@
+@layer screens {
 /* ===== DS3 scrollbalk: één component voor alle scrollcontainers (22-11) =====
    Dun (--ds-scroll-breed), ronde inktduim met zeefdruk-schaduw op een lichte baan, hover en actief, geen eindknoppen.
    Alles komt uit tokens (ds-tokens.css). Chromium (Electron, web) gebruikt ::-webkit-scrollbar; zodra een regel scrollbar-width
-   of scrollbar-color zet, negeert Chromium die opmaak. Daarom zetten we die twee hier (met !important) terug op auto: de oude
+   of scrollbar-color zet, negeert Chromium die opmaak. Daarom zetten we die twee hier (met) terug op auto: de oude
    per-scherm-regels (thin, none, eigen kleur) vallen weg en geven niet meer de grijze Windows-balk of een verborgen balk.
    Firefox kent alleen de standaardeigenschappen en krijgt thin met dezelfde kleuren.
    Waar meer inhoud staat, tekent dsscroll.js data-boven/data-onder; de rand vervaagt dan (mask). */
 @supports selector(::-webkit-scrollbar) {
-  :where(*):not(.ds-scroll-uit, .m-tablist, .pm-hub-stappen) { scrollbar-width: auto !important; scrollbar-color: auto !important; }
+  :where(*):not(.ds-scroll-uit, .m-tablist, .pm-hub-stappen) { scrollbar-width: auto; scrollbar-color: auto; }
   *::-webkit-scrollbar { width: var(--ds-scroll-breed); height: var(--ds-scroll-breed); background: transparent; }
   *::-webkit-scrollbar-track { background: var(--ds-scroll-spoor); border-radius: var(--ds-scroll-rond); }
   *::-webkit-scrollbar-thumb {
@@ -22,7 +23,7 @@
   .ds-scroll-uit::-webkit-scrollbar, .m-tablist::-webkit-scrollbar, .pm-hub-stappen::-webkit-scrollbar { display: none; }
 }
 @supports not selector(::-webkit-scrollbar) {
-  :where(*):not(.ds-scroll-uit, .m-tablist, .pm-hub-stappen) { scrollbar-width: thin !important; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor) !important; }
+  :where(*):not(.ds-scroll-uit, .m-tablist, .pm-hub-stappen) { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 }
 
 /* Het component zelf: .ds-scroll op een eigen scrollgebied (dsscroll.js zet hem ook op alles wat in een regel overflow auto of scroll heeft). */
@@ -37,3 +38,4 @@
 }
 .ds-scroll[data-boven="1"] { --ds-scroll-m-boven: var(--ds-scroll-fade); }
 .ds-scroll[data-onder="1"] { --ds-scroll-m-onder: var(--ds-scroll-fade); }
+}

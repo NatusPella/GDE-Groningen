@@ -141,7 +141,7 @@ function sponsorsHtml(c) {
   const aan = slots.filter((s) => s.accepted).length;
   const rij = slots.map((s) => {
     const pand = s.accepted ? (Number.isFinite(s.osm) ? ' · pand gevonden: koop het bij Bedrijven' : ' · nog geen pand') : '';
-    const wat = s.paid ? '<span class="vb-ja">✓ Betaald</span>' : s.accepted ? '<span class="vb-ja">✓ Aangenomen</span>' : `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-cl="sponsor" data-id="${esc(s.id)}">Neem aan</button>`;
+    const wat = s.paid ? '<span class="vb-ja">✓ Betaald</span>' : s.accepted ? '<span class="vb-ja">✓ Aangenomen</span>' : `<button type="button" class="ds-z-knop--secundair" data-cl="sponsor" data-id="${esc(s.id)}">Neem aan</button>`;
     return `<div class="vb-sponsor${s.accepted ? ' vb-sponsor--aan' : ''}" data-sponsor="${esc(s.id)}"><span><b>${esc(s.naam)}</b><small>${esc(Sp.SORTS[s.sort].naam)} · ${esc(Sp.GOALS[s.goal].tekst)}${pand}</small></span><span class="vb-sponsor__bedrag">${euro(s.amount)}</span>${wat}</div>`;
   }).join('');
   return `<article class="vol">${tussen('Sponsors', `<small>${slots.length} aanbiedingen, ${aan} aangenomen</small>`)}${rij}<p class="vb-tip">Een sponsor betaalt bij zijn doel. Zijn pand kun je kopen bij Bedrijven, met hooguit 10% klantenbonus op wedstrijddagen.</p></article>`;

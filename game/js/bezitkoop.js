@@ -67,7 +67,7 @@ export function bevestigHtml(i, { money = 0, dagNu = null } = {}) {
   return `<div class="bz-scherm" role="dialog" aria-label="Aankoop bevestigen"><section class="ds-z-kaart ds-z-kaart--recht bz-bevestig"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">${IC('bon')}Aankoop bevestigen</h3></header>` +
     `<div><div class="bz-detail__titel">${esc(i.naam)}</div><span class="bz-hulp">${esc(i.sub)}</span></div>${bon([['Prijs', euro(i.price)], ['Je geld nu', euro(money)], ['Je houdt over', euro(money - i.price)]])}${dag}` +
     `<p class="bz-hulp" id="bz-houd-uitleg">${houd ? keyTextHtml('Houd {ENTER}, {A} of {LMB} 0,6 seconde vast. Met een controller zonder vasthouden: druk twee keer.') : 'Een kleine koop gaat direct.'}</p>` +
-    `<div class="bz-actie">${knop}<button type="button" class="ds-z-knop ds-z-knop--secundair" data-kp="terug">Terug</button></div></section></div>`;
+    `<div class="bz-actie">${knop}<button type="button" class="ds-z-knop--secundair" data-kp="terug">Terug</button></div></section></div>`;
 }
 
 export const NABIJ_M = 700;   // meter rond het gekozen perceel die de kaartminiatuur laat zien (#1098)

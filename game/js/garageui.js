@@ -46,81 +46,12 @@ function vehicleGlyph(kind, color) {
 // fix the grid and the detail pane here, next to the markup they describe (the
 // same pattern as verhaalui.js). Injected once, after the menu's stylesheets,
 // so an equal-specificity rule here wins.
-const CSS = `
-/* Elke kaart is even hoog en nooit afgeknipt: een vaste minimumhoogte per kaart
-   in plaats van grid-auto-rows: min-content, dat de rij op de kleinste inhoud zette
-   terwijl de kaart zelf hoger werd (de onderste regel viel buiten de rij). */
-#pause-menu .m-main > .m-list.gar-list { grid-auto-rows: auto; align-items: stretch; overflow-x: hidden; }
-#pause-menu .gar-card { justify-content: flex-start; min-height: 192px; }
-#pause-menu .gar-card .gar-ph { flex: 0 0 104px; }
-#pause-menu .gar-card .nm { flex: 0 0 auto; min-width: 0; gap: 4px; }
-/* een lange modelnaam stopt met een … in plaats van onder de buurkaart te lopen */
-#pause-menu .gar-card .nm .one { max-width: 100%; }
-#pause-menu .gar-card .gar-st { flex-wrap: nowrap; min-width: 0; }
-#pause-menu .gar-card .gar-st .t { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* 1280x720: dezelfde kaart, compacter, zodat er meer rijen volledig in beeld staan */
-@media (max-height: 820px) {
-  #pause-menu .gar-card { min-height: 178px; }
-  #pause-menu .gar-card .gar-ph { flex-basis: 86px; height: 86px; }
-}
-/* Het detailpaneel (designsysteem, #980): de draaiende auto is de hero, eronder een papieren kaart met
-   titel en status, de toestand als chips, de feiten en pas dan de actie. Kleuren en maten komen uit
-   ds-tokens.css; de glazen lijst links blijft zoals hij was. */
-#pause-menu .gar-viewer { gap: var(--ds-s-3); }
-#pause-menu .gar-stage { height: clamp(260px, 45vh, 340px); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-klein); }
-#pause-menu .gar-stage .gar-hint, #pause-menu .gar-stage:hover .gar-hint, #pause-menu .gar-stage:focus-within .gar-hint { color: var(--ds-zeef-tx); }
-#pause-menu .gar-stage .gar-hint { padding-left: var(--ds-s-3); }
-#pause-menu .gar-bon { flex: none; gap: var(--ds-s-3); padding-top: var(--ds-s-4); }
-#pause-menu .gar-bon .ds-z-kaart__kop { padding-top: var(--ds-s-2); padding-bottom: var(--ds-s-2); }
-#pause-menu .gar-bon .ds-z-kaart__titel { font-size: max(var(--ds-t-subkop), var(--menu-min, 13px)); text-shadow: none; }
-/* koppen van een blok (Cijfers, Uitvoering): links, boven hun eigen blok, met een inktstreep; .ds-z-kaart__voet zet ze anders rechts */
-#pause-menu .gar-blok > h3 { justify-content: flex-start; align-items: baseline; margin: 0; padding-bottom: var(--ds-s-1); border-bottom: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(var(--ds-t-label), var(--menu-min, 13px)); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-zeef-kop); }
-#pause-menu .gar-blok > h3 > span { font-family: var(--ds-font-zeef-tekst); font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--ds-tx-zacht); }
-#pause-menu .gar-naam { overflow-wrap: anywhere; }
-#pause-menu .gar-bon .mut, #pause-menu .gar-meme { color: var(--ds-c-inkt-zacht); font-size: var(--ds-t-hulp); }
-#pause-menu .gar-bon .gar-state { flex: none; }
-#pause-menu .gar-chips { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
-#pause-menu .gar-chips:empty { display: none; }
-#pause-menu .gar-blok { display: flex; flex-direction: column; gap: var(--ds-s-1); }
-#pause-menu .gar-bon .gar-where, #pause-menu .gar-bon .gar-look { color: var(--ds-zeef-tx); font-size: var(--ds-t-body); }
-#pause-menu .gar-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-5); }
-#pause-menu .gar-stats .ds-z-balk { flex: 1 1 200px; }
-#pause-menu .gar-bon .gar-dot { box-shadow: 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); }
-#pause-menu .gar-acts { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-3); padding: var(--ds-s-3) 0 0; border-top: var(--ds-lijn-dik) dashed var(--ds-c-inkt-zacht); }
-#pause-menu .gar-acts .ds-z-knop { min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1) var(--ds-s-4); font-size: var(--ds-t-body); }
-#pause-menu .gar-acts .ds-z-knop { flex-direction: row; gap: var(--ds-s-2); }
-#pause-menu .gar-acts .ds-z-knop svg { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .gar-msg { margin: 0; min-height: 0; font-size: var(--ds-t-body); }
-#pause-menu .gar-msg:empty { display: none; }
-#pause-menu .gar-msg:not(.gar-vraag) { color: var(--ds-c-groen-tx); font-weight: var(--ds-gewicht-vet); }
-#pause-menu .gar-vraag-kop { display: flex; align-items: center; gap: var(--ds-s-2); }
-#pause-menu .gar-naam { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); }
-#pause-menu .gar-leeg { margin: var(--ds-s-3) 0 0 var(--ds-s-5); }
-/* #999 (24-11): "nog te ontdekken" is een lege tegel in het raster (stippelrand = nog niet van jou), even groot als een kaart, niet een losse regel ernaast */
-#pause-menu .gar-meer { display: flex; flex-direction: column; justify-content: center; gap: var(--ds-s-1); min-height: 192px; padding: var(--ds-s-4); border: var(--ds-lijn-zeef) dashed var(--ds-c-ink-inkt); color: var(--ds-c-inkt-zacht); font-size: var(--ds-t-hulp); line-height: 1.35; text-align: center; }
-#pause-menu .gar-meer b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); color: var(--ds-c-ink-inkt); }
-#pause-menu .gar-meer br { display: none; }
-#pause-menu .gar-leeg .ds-z-leeg__tekst { color: var(--ds-zeef-tx); }
-#pause-menu .gar-leeg .gar-ic { width: var(--ds-s-6); height: var(--ds-s-6); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* De draaihint staat als eigen strook onder het model (nooit erover) en licht op
-   zodra de muis of de focus op de draaitafel staat, zodat hij leesbaar blijft.
-   Het silhouet en de stilstaande foto houden die strook vrij, zodat ook zij de
-   hint niet afdekken. */
-#pause-menu .gar-stage > svg { bottom: 34px; }
-#pause-menu .gar-stage .gar-still { inset: 0 0 34px; height: auto; }
-#pause-menu .gar-stage .gar-hint { flex-wrap: wrap; row-gap: 2px; min-height: 32px; font-size: max(18px, var(--menu-min, 18px)); white-space: normal; }
-#pause-menu .gar-stage:hover .gar-hint, #pause-menu .gar-stage:focus-within .gar-hint { color: var(--ink); }
-`;
 
 let styled = false;
 export function initGarageStyles() {
   if (styled || typeof document === 'undefined') return;
   styled = true;
-  const st = document.createElement('style');
-  st.id = 'style-garage';
-  st.textContent = CSS;
-  document.head.appendChild(st);
-}
+  }
 
 const LOCK = icoon('slot', { maat: 'm' });
 const PIN = icoon('plek', { maat: 'm' });
@@ -228,8 +159,8 @@ function detailsHtml(e, msg) {
   // terugdraait (verkopen, slopen) en wat nu om een tweede druk vraagt staat omlijnd.
   const acts = koop ? `<div class="m-acts td-acts gar-acts"><button type="button" class="ds-z-knop" data-garage-koop="${esc(koop)}">${PIN}Kopen</button></div>` : !e.owned ? '' : '<div class="m-acts td-acts gar-acts">' +
     (e.status !== 'driving' ? `<button type="button" class="ds-z-knop${vraag === 'aflever' ? ' ds-z-knop--gevaar' : ''} gar-go" data-garage-deliver="${esc(e.id)}">Laten afleveren${e.fee ? ` · ${esc(e.feeLabel)}` : ''}</button>` : '') +
-    (e.status === 'near' || e.status === 'far' ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-garage-find="${esc(e.id)}">${PIN}Waar staat hij?</button>` : '') +
-    (e.canSell ? `<button type="button" class="ds-z-knop ds-z-knop--${vraag === 'verkoop' ? 'gevaar' : 'secundair'}" data-garage-sell="${esc(e.id)}">${esc(e.sellLabel)}</button>` : '') + '</div>';
+    (e.status === 'near' || e.status === 'far' ? `<button type="button" class="ds-z-knop--secundair" data-garage-find="${esc(e.id)}">${PIN}Waar staat hij?</button>` : '') +
+    (e.canSell ? `<button type="button" class="ds-z-knop--${vraag === 'verkoop' ? 'gevaar' : 'secundair'}" data-garage-sell="${esc(e.id)}">${esc(e.sellLabel)}</button>` : '') + '</div>';
   const waarHtml = waar && waar.trim() ? secHtml('Waar', '', `<div class="gar-where">${waar}</div>`) : '';
   // Eerst wie en wat (titel, status, sfeerregel), dan de feiten (waar, cijfers,
   // uitvoering) en pas daarna de actie: de knop hoort bij het besluit dat de
@@ -485,7 +416,7 @@ function listHtml(list) {
   if (!shown.length) {
     return '<div class="gar-leeg ds-z-leeg ds-zeef"><span class="ds-z-leeg__beeld">' + icoon('zoek', { cls: 'gar-ic' }) + '</span>' +
       '<h3 class="ds-z-leeg__kop">Niks in deze selectie</h3><div class="ds-z-leeg__tekst">Kies een andere soort of toon alles.</div>' +
-      '<button type="button" class="ds-z-knop ds-z-knop--secundair" data-garage-cat="all">Alle soorten</button></div>';
+      '<button type="button" class="ds-z-knop--secundair" data-garage-cat="all">Alle soorten</button></div>';
   }
   let out = '';
   for (const { group, items } of garageSections(shown)) out += `<div class="m-gh"><span>${GROUP_HEAD[group]}</span><span>${items.length}</span></div>${items.map(row).join('')}`;

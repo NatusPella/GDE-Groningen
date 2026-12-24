@@ -70,14 +70,14 @@ ok(/data-act="back"/.test(tr) && /glyphHtml\('ESC'\)/.test(tr), 'trailer.js: het
 
 // de renderer zelf
 const html = keyTextHtml('Houd {SPACE} of druk op E. Klik met {LMB}. Daarna {F8}, {ALT} en {ARROWUP}.');
-ok((html.match(/hud-key/g) || []).length >= 2, 'keyTextHtml maakt toetsplaatjes van {SPACE} en "druk op E"');
+ok((html.match(/ds-z-toets/g) || []).length >= 2, 'keyTextHtml maakt toetsplaatjes van {SPACE} en "druk op E"');
 ok(html.includes('hud-mouse'), 'keyTextHtml maakt een muisplaatje van {LMB}');
 ok(!/\{[A-Z0-9]+\}/.test(html), 'geen rauwe token over');
-ok(keyTextHtml('Loop erheen, dan E.').includes('hud-key'), '"dan E" wordt een toetsplaatje');
-ok(!keyTextHtml('Mooier dan G-Music.').includes('hud-key'), '"dan G-Music" blijft tekst');
+ok(keyTextHtml('Loop erheen, dan E.').includes('ds-z-toets'), '"dan E" wordt een toetsplaatje');
+ok(!keyTextHtml('Mooier dan G-Music.').includes('ds-z-toets'), '"dan G-Music" blijft tekst');
 ok(keyLabelHtml('Klik').includes('hud-mouse'), 'keyLabelHtml: Klik is een muisicoon');
 ok(keyLabelHtml('F8').includes('pad-key'), 'keyLabelHtml: F8 is een toetsglyph');
-ok(/hud-key/.test(keyLabelHtml('[')) && !keyLabelHtml('[').includes('pad-key'), 'keyLabelHtml: een toets zonder glyph is een nette tekstkeycap');
+ok(/ds-z-toets/.test(keyLabelHtml('[')) && !keyLabelHtml('[').includes('pad-key'), 'keyLabelHtml: een toets zonder glyph is een nette tekstkeycap');
 ok(plainKeyText('{ARROWLEFT} en {F8}').includes('pijl links'), 'plainKeyText: pijl links bij {ARROWLEFT}');
 
 console.log(failed ? `key_literals_test: ${failed} mislukt` : 'key_literals_test: ok');

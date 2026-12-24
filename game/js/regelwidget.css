@@ -1,3 +1,4 @@
+@layer screens {
 /* De regelwidget (regelwidget.js): een regel van een missie of minigame als icoon, meter en korte beweging.
    Donker glas, dus het contrast hangt niet van de wereld erachter af (crème op glas ruim boven 4,5:1).
    Kleur is nooit de enige drager: een waarschuwing krijgt ook een gearceerde zone, een woord en een ander icoon-gedrag.
@@ -5,11 +6,11 @@
    het tekstalternatief (.rw-alt) in beeld. De kleuren komen uit de HUD-tokens (--mk-*, --hud-*). */
 .rw {
   position: relative;
-  --rw-fg: var(--hud-fg, #f0ede4);
+  --rw-fg: var(--ds-c-creme);
   --rw-ok: var(--mk-ok, #3fc97a);
   --rw-let: var(--mk-job, #ff9a3c);
   --rw-fout: var(--mk-danger, #d93f3f);
-  --rw-fouttx: var(--hud-redtx, #f08a8a);
+  --rw-fouttx: var(--ds-c-rood-glas-tx);
   --rw-gat: var(--ds-c-glas);
   display: inline-flex;
   align-items: center;
@@ -123,8 +124,8 @@
 @keyframes rw-tik { 0%, 100% { transform: none; } 35% { transform: translateY(2px) scale(0.94); } }
 @keyframes rw-draai { to { transform: rotate(360deg); } }
 
-html.reduce-motion .rw, html.reduce-motion .rw * { animation: none !important; transition: none !important; }
-@media (prefers-reduced-motion: reduce) { .rw, .rw * { animation: none !important; transition: none !important; } }
+html.reduce-motion .rw, html.reduce-motion .rw * { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .rw, .rw * { animation: none; transition: none; } }
 
 /* ===== Designsysteem: de regelwidget als papieren plaatje (ADR 0040, issue 993) =====
    Papier met inktrand en harde schaduw; kleur blijft nooit de enige drager (arcering, woord en icoon-gedrag blijven). */
@@ -150,3 +151,4 @@ html.reduce-motion .rw, html.reduce-motion .rw * { animation: none !important; t
 .rw-toets .rw-key, .rw-toets kbd { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: 0 3px 0 var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 .rw-toets.rw-statisch[data-handeling="houd"] kbd { box-shadow: 0 1px 0 var(--ds-c-ink-inkt); }
 .rw-stappen li[data-s="straks"] { outline-color: var(--ds-c-ink-inkt); }
+}

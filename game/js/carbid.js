@@ -688,7 +688,7 @@ function windText(g) {
 function updateHud() {
   const g = game;
   if (!g || !board) return;
-  const k = (t) => `<span class="hud-key">${t}</span>`;
+  const k = (t) => `<span class="ds-z-toets">${t}</span>`;
   // #628: hooguit drie toetsgroepen per fase.
   const help = g.phase === 'aim'
     ? `${k('A')}${k('D')} draaien · ${k('W')}${k('S')} richten · houd ${k('SPATIE')} water op het carbid`

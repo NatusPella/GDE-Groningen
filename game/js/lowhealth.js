@@ -18,14 +18,7 @@ let breath = 0;
 
 function ensure() {
   if (el || typeof document === 'undefined') return el;
-  const st = document.createElement('style');
-  st.textContent = `
-#low-health { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse at center, rgba(120, 0, 0, 0) 38%, rgba(120, 0, 0, 0.55) 78%, rgba(70, 0, 0, 0.85) 100%) /* ds3-effect: vignet of rand die uitfaadt */;
-  -webkit-backdrop-filter: saturate(var(--lh-sat, 1)); backdrop-filter: saturate(var(--lh-sat, 1)); } /* ds3-effect: kleurverlies bij weinig leven */
-`;
-  document.head.appendChild(st);
-  el = document.createElement('div');
+    el = document.createElement('div');
   el.id = 'low-health';
   el.setAttribute('aria-hidden', 'true');
   document.body.appendChild(el);

@@ -1,6 +1,7 @@
+@layer screens {
 /* The Opgeslagen spellen screen (saveslotsui.js), on the shared menu language (menu.css): a calm grid of equal
    cards; the same icon + text buttons as the pause menu's rail. Fixed margins: 56px left and right. */
-#saveslots { position: fixed; inset: 0; z-index: 10000; background: color-mix(in srgb, var(--ds-c-glas) 72%, transparent); }
+#saveslots { position: fixed; inset: 0; z-index: var(--ds-laag-saveslots); background: color-mix(in srgb, var(--ds-c-glas) 72%, transparent); }
 #saveslots .ssl-panel { left: 6%; right: 6%; top: 4%; bottom: 4%; }
 /* #1229: weinig kaarten: het paneel is zo hoog als zijn inhoud en staat in het midden, niet vol met leegte */
 #saveslots .ssl-panel.ssl-weinig { top: 50%; bottom: auto; translate: 0 -50%; max-height: 92%; }
@@ -13,48 +14,48 @@
 /* Tekstdieet 21-11: ruime rijen in plaats van een krap raster van vier: twee kolommen, plaatje links, naam en één regel rechts, de actie altijd zichtbaar. */
 #saveslots .ssl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 #saveslots .ssl-card.open { min-height: 290px; }
-#saveslots .ssl-card { position: relative; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--ds-c-creme) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line); transition: background 0.2s, box-shadow 0.2s; }
+#saveslots .ssl-card { position: relative; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--ds-c-creme) 5%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); transition: background 0.2s, box-shadow 0.2s; }
 #saveslots .ssl-card:hover { background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); }
-#saveslots .ssl-card.sel { box-shadow: inset 0 0 0 2px var(--g); }
-#saveslots .ssl-card.empty { background: none; box-shadow: inset 0 0 0 1px var(--line2); }
+#saveslots .ssl-card.sel { box-shadow: inset 0 0 0 2px var(--ds-c-ink-bord); }
+#saveslots .ssl-card.empty { background: none; box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #saveslots .ssl-card.bad .ssl-pic { filter: grayscale(0.8) brightness(0.7); }
 #saveslots .ssl-main { display: flex; flex-direction: row; align-items: stretch; width: 100%; min-height: 148px; text-align: left; border-radius: 12px; }
-#saveslots .ssl-main:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+#saveslots .ssl-main:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: -2px; }
 #saveslots .ssl-main:disabled { opacity: 1; }
 #saveslots .ssl-pic { position: relative; display: block; flex: none; width: 38%; min-height: 148px; background: var(--ds-c-glas-2); }
 #saveslots .ssl-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #saveslots .ssl-nopic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-#saveslots .ssl-nopic-ic { width: 48px; height: 48px; fill: none; stroke: var(--mut); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+#saveslots .ssl-nopic-ic { width: 48px; height: 48px; fill: none; stroke: var(--ds-c-inkt-zacht); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
 #saveslots .ssl-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
-#saveslots .ssl-chip { height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 12px; font-size: 16px; background: color-mix(in srgb, var(--ds-c-glas) 78%, transparent); color: var(--ink); }
-#saveslots .ssl-chip.on { background: var(--g2); color: var(--ds-c-wit); }
+#saveslots .ssl-chip { height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 12px; font-size: 16px; background: color-mix(in srgb, var(--ds-c-glas) 78%, transparent); color: var(--ds-zeef-tx); }
+#saveslots .ssl-chip.on { background: var(--ds-c-ink-bord); color: var(--ds-c-wit); }
 #saveslots .ssl-chip.warn { background: color-mix(in srgb, var(--ds-c-rood-glas) 85%, transparent); color: var(--ds-c-wit); }
 /* the one action of the card shows on the chosen card (always on touch) */
-#saveslots .ssl-go { margin-top: auto; align-self: flex-start; height: 44px; padding: 0 22px; display: inline-flex; align-items: center; border-radius: 8px; background: var(--g); color: var(--ds-c-glas); font-family: var(--ds-font-kop); font-size: 22px; letter-spacing: 0.05em; }
+#saveslots .ssl-go { margin-top: auto; align-self: flex-start; height: 44px; padding: 0 22px; display: inline-flex; align-items: center; border-radius: 8px; background: var(--ds-c-ink-bord); color: var(--ds-c-glas); font-family: var(--ds-font-kop); font-size: 22px; letter-spacing: 0.05em; }
 #saveslots .ssl-main:disabled .ssl-go { display: none; }
 #saveslots .ssl-body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 18px 64px 18px 22px; min-width: 0; }
 #saveslots .ssl-nm { font-family: var(--ds-font-kop); font-size: 36px; line-height: 1.05; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #saveslots .ssl-part { font-size: 20px; line-height: 1.25; }
 #saveslots .ssl-meta { font-size: 20px; line-height: 1.25; }
 /* the '…' button: top right of the card, visible on the chosen card, on hover and on touch */
-#saveslots .ssl-more { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; background: color-mix(in srgb, var(--ds-c-glas) 78%, transparent); color: var(--ink); opacity: 0; transition: opacity 0.2s, background 0.2s; }
+#saveslots .ssl-more { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; background: color-mix(in srgb, var(--ds-c-glas) 78%, transparent); color: var(--ds-zeef-tx); opacity: 0; transition: opacity 0.2s, background 0.2s; }
 #saveslots .ssl-card:hover .ssl-more, #saveslots .ssl-card.sel .ssl-more, #saveslots .ssl-more:focus-visible { opacity: 1; }
 #saveslots .ssl-more:hover { background: color-mix(in srgb, var(--ds-c-creme) 20%, transparent); }
-#saveslots .ssl-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#saveslots .ssl-more:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: 2px; }
 #saveslots .ssl-more .ssl-ic { width: 24px; height: 24px; }
 #saveslots .ssl-ic { width: 24px; height: 24px; flex: none; opacity: 0.8; }
 
 /* the layer over a card: the '…' menu or one question */
-#saveslots .ssl-over { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 16px; background: var(--ds-c-glas); overflow-y: auto; overscroll-behavior: contain; }
-#saveslots .ssl-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; color: var(--mut); }
-#saveslots .ssl-x:hover, #saveslots .ssl-x:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ds-c-creme) 12%, transparent); }
-#saveslots .ssl-x:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#saveslots .ssl-over { position: absolute; inset: 0; z-index: var(--ds-laag-sluier); display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 16px; background: var(--ds-c-glas); overflow-y: auto; overscroll-behavior: contain; }
+#saveslots .ssl-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; color: var(--ds-c-inkt-zacht); }
+#saveslots .ssl-x:hover, #saveslots .ssl-x:focus-visible { color: var(--ds-zeef-tx); background: color-mix(in srgb, var(--ds-c-creme) 12%, transparent); }
+#saveslots .ssl-x:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: 2px; }
 #saveslots .ssl-mi { display: flex; align-items: center; gap: 16px; width: 100%; height: 48px; padding: 0 12px; border-radius: 8px; font-family: var(--ds-font-kop); font-size: 26px; letter-spacing: 0.05em; color: color-mix(in srgb, var(--ds-c-creme) 78%, transparent); text-align: left; transition: background 0.2s, color 0.2s; }
-#saveslots .ssl-mi:hover, #saveslots .ssl-mi:focus-visible { background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); color: var(--ink); }
-#saveslots .ssl-mi:focus-visible .ssl-ic, #saveslots .ssl-mi:hover .ssl-ic { color: var(--g); opacity: 1; }
-#saveslots .ssl-mi:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-#saveslots .ssl-mi.danger { color: var(--redtx); }
-#saveslots .ssl-mi.danger:hover .ssl-ic, #saveslots .ssl-mi.danger:focus-visible .ssl-ic { color: var(--redtx); }
+#saveslots .ssl-mi:hover, #saveslots .ssl-mi:focus-visible { background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); color: var(--ds-zeef-tx); }
+#saveslots .ssl-mi:focus-visible .ssl-ic, #saveslots .ssl-mi:hover .ssl-ic { color: var(--ds-c-ink-bord); opacity: 1; }
+#saveslots .ssl-mi:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: -2px; }
+#saveslots .ssl-mi.danger { color: var(--ds-c-rood-tx); }
+#saveslots .ssl-mi.danger:hover .ssl-ic, #saveslots .ssl-mi.danger:focus-visible .ssl-ic { color: var(--ds-c-rood-tx); }
 /* #606: op 1280x720 is een kaart lager dan het '…'-menu met vijf rijen. Het menu wordt daar compacter, zodat
    "Spel verwijderen" en de sluitknop altijd in beeld en klikbaar zijn. */
 @media (max-height: 820px) {
@@ -66,29 +67,29 @@
 #saveslots .ssl-q p { font-size: 19px; line-height: 1.35; color: color-mix(in srgb, var(--ds-c-creme) 90%, transparent); }
 #saveslots .ssl-qacts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 #saveslots .ssl-qacts button { height: 48px; padding: 0 16px; font-size: 22px; }
-#saveslots .m-bg.danger { color: var(--redtx); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-rood-glas) 70%, transparent); }
-#saveslots .m-bg.danger:hover { background: color-mix(in srgb, var(--ds-c-rood-glas) 14%, transparent); }
+#saveslots .ds-z-knop--secundair.danger { color: var(--ds-c-rood-tx); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-rood-glas) 70%, transparent); }
+#saveslots .ds-z-knop--secundair.danger:hover { background: color-mix(in srgb, var(--ds-c-rood-glas) 14%, transparent); }
 /* een lange vraag past niet in een kaartje: over het hele paneel, in een eigen vak (#492) */
-#saveslots .ssl-modal { position: absolute; inset: 0; z-index: 4; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--ds-c-glas) 72%, transparent); }
-#saveslots .ssl-modal .ssl-box { display: flex; flex-direction: column; gap: 18px; width: min(640px, 100%); max-height: 100%; overflow-y: auto; padding: 26px 30px; border-radius: 12px; background: var(--ds-c-glas); box-shadow: inset 0 0 0 1px var(--line), 0 24px 80px color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
+#saveslots .ssl-modal { position: absolute; inset: 0; z-index: var(--ds-laag-hud); align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--ds-c-glas) 72%, transparent); }
+#saveslots .ssl-modal .ssl-box { display: flex; flex-direction: column; gap: 18px; width: min(640px, 100%); max-height: 100%; overflow-y: auto; padding: 26px 30px; border-radius: 12px; background: var(--ds-c-glas); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt), 0 24px 80px color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
 #saveslots .ssl-modal .ssl-box p { font-size: 20px; line-height: 1.4; color: color-mix(in srgb, var(--ds-c-creme) 92%, transparent); }
-#saveslots .ssl-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 17px; color: var(--mut); }
-#saveslots .ssl-input { height: 48px; padding: 0 12px; border-radius: 8px; color: var(--ink); background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line2); cursor: text; font-size: 22px; }
-#saveslots .ssl-input:focus { box-shadow: inset 0 0 0 2px var(--g); }
+#saveslots .ssl-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 17px; color: var(--ds-c-inkt-zacht); }
+#saveslots .ssl-input { height: 48px; padding: 0 12px; border-radius: 8px; color: var(--ds-zeef-tx); background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); cursor: text; font-size: 22px; }
+#saveslots .ssl-input:focus { box-shadow: inset 0 0 0 2px var(--ds-c-ink-bord); }
 #saveslots .ssl-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-#saveslots .ssl-chipbtn { height: 30px; padding: 0 10px; border-radius: 15px; font-size: 16px; color: var(--mut); box-shadow: inset 0 0 0 1px var(--line2); }
-#saveslots .ssl-chipbtn:hover, #saveslots .ssl-chipbtn:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); }
-#saveslots .ssl-chipbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+#saveslots .ssl-chipbtn { height: 30px; padding: 0 10px; border-radius: 15px; font-size: 16px; color: var(--ds-c-inkt-zacht); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
+#saveslots .ssl-chipbtn:hover, #saveslots .ssl-chipbtn:focus-visible { color: var(--ds-zeef-tx); background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); }
+#saveslots .ssl-chipbtn:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: 1px; }
 
 /* the status line and the small row at the bottom */
-#saveslots .ssl-msg { flex: none; min-height: 28px; padding: 0 56px; line-height: 28px; font-size: 18px; color: var(--g); }
+#saveslots .ssl-msg { flex: none; min-height: 28px; padding: 0 56px; line-height: 28px; font-size: 18px; color: var(--ds-c-ink-bord); }
 /* #606: waar het spel vanzelf bewaart staat als gewone schermregel, niet alleen in een tooltip */
-#saveslots .ssl-note { flex: none; padding: 2px 56px 0; font-size: 17px; line-height: 1.35; color: var(--mut); }
+#saveslots .ssl-note { flex: none; padding: 2px 56px 0; font-size: 17px; line-height: 1.35; color: var(--ds-c-inkt-zacht); }
 #saveslots .ssl-foot { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 56px 16px; }
 #saveslots .ssl-fgrow { flex: 1; }
 #saveslots .ssl-fb { display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-radius: 8px; font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.05em; color: color-mix(in srgb, var(--ds-c-creme) 78%, transparent); transition: background 0.2s, color 0.2s; }
-#saveslots .ssl-fb:hover:not(:disabled), #saveslots .ssl-fb:focus-visible { background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); color: var(--ink); }
-#saveslots .ssl-fb:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+#saveslots .ssl-fb:hover:not(:disabled), #saveslots .ssl-fb:focus-visible { background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); color: var(--ds-zeef-tx); }
+#saveslots .ssl-fb:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: -2px; }
 
 /* motion only when it is allowed (the setting Beweging beperken and the system setting) */
 @media (prefers-reduced-motion: no-preference) {
@@ -112,19 +113,19 @@ html.reduce-motion #saveslots .ssl-card, html.reduce-motion #saveslots .ssl-more
 
 /* Alleen spelen: Doorgaan with the game played last on top, calm and wide; Nieuw spel is the first card */
 #saveslots .ssl-hero-wrap { flex: none; padding: 20px 56px 0; }
-#saveslots .ssl-hero { display: flex; align-items: stretch; gap: 24px; width: 100%; padding: 0; text-align: left; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--ds-c-licht-groen) 10%, transparent); box-shadow: inset 0 0 0 1px var(--line); transition: background 0.2s, box-shadow 0.2s; }
+#saveslots .ssl-hero { display: flex; align-items: stretch; gap: 24px; width: 100%; padding: 0; text-align: left; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--ds-c-licht-groen) 10%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); transition: background 0.2s, box-shadow 0.2s; }
 #saveslots .ssl-hero:hover { background: color-mix(in srgb, var(--ds-c-licht-groen) 16%, transparent); }
-#saveslots .ssl-hero:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--g); }
+#saveslots .ssl-hero:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--ds-c-ink-bord); }
 #saveslots .ssl-hero-pic { position: relative; flex: none; width: 240px; aspect-ratio: 16 / 9; background: var(--ds-c-glas-2); }
 #saveslots .ssl-hero-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #saveslots .ssl-hero-body { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 12px 24px 12px 0; }
 #saveslots .ssl-hero-lab { display: flex; align-items: center; gap: 14px; font-family: var(--ds-font-kop); font-size: 56px; line-height: 0.95; letter-spacing: 0.04em; }
-#saveslots .ssl-hero-ic { width: 40px; height: 40px; flex: none; fill: none; stroke: var(--g); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#saveslots .ssl-hero-ic { width: 40px; height: 40px; flex: none; fill: none; stroke: var(--ds-c-ink-bord); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #saveslots .ssl-hero-nm { font-size: 24px; line-height: 1.2; }
 #saveslots .ssl-hero-meta { font-size: 20px; line-height: 1.25; }
 #saveslots .ssl-hero-prog { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
 #saveslots .ssl-hero-prog .m-bar { width: 280px; }
-#saveslots .ssl-hero-prog .m-bar i { background: var(--g); }
+#saveslots .ssl-hero-prog .m-bar i { background: var(--ds-c-ink-bord); }
 #saveslots .ssl-hero-prog .bebas { font-size: 22px; }
 @media (max-width: 1100px) {
   #saveslots .ssl-hero-wrap { padding: 16px 20px 0; }
@@ -148,7 +149,7 @@ html.reduce-motion #saveslots .ssl-card, html.reduce-motion #saveslots .ssl-more
 #saveslots.gm-zeef .ssl-chip { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
 #saveslots.gm-zeef .ssl-chip.on { background: var(--ds-c-ink-bord); color: var(--ds-c-ink-papier); }
 #saveslots.gm-zeef .ssl-chip.warn { background: var(--ds-c-rood-vlak); color: var(--ds-c-rood-tx); }
-#saveslots.gm-zeef .ssl-go { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
+#saveslots.gm-zeef .ssl-go { background: var(--ds-zeef-primair); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
 #saveslots.gm-zeef .ssl-more { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
 #saveslots.gm-zeef .ssl-more:hover, #saveslots.gm-zeef .ssl-x:hover, #saveslots.gm-zeef .ssl-x:focus-visible { background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); }
 #saveslots.gm-zeef .ssl-over, #saveslots.gm-zeef .ssl-modal .ssl-box { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); }
@@ -163,7 +164,7 @@ html.reduce-motion #saveslots .ssl-card, html.reduce-motion #saveslots .ssl-more
 #saveslots.gm-zeef .ssl-msg { color: var(--ds-c-groen-tx); }
 #saveslots.gm-zeef .ssl-hero { background: var(--ds-c-groen-vlak); box-shadow: var(--ds-schaduw-hard-klein); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
 #saveslots.gm-zeef .ssl-hero:hover { background: var(--ds-c-sel-vlak); }
-#saveslots.gm-zeef .m-bg.danger { color: var(--ds-c-rood-tx); box-shadow: none; border-color: var(--ds-c-rood); }
+#saveslots.gm-zeef .ds-z-knop--secundair.danger { color: var(--ds-c-rood-tx); box-shadow: none; border-color: var(--ds-c-rood); }
 
 /* Spel-UI 24-11: de kaarten van Opgeslagen spellen (ds-spel.css: sp-slot, sp-thumb): vier kolommen, het beeld bovenaan, de acties als knoppen op de kaart. */
 #saveslots .ssl-grid.sp-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-content: start; }
@@ -190,3 +191,4 @@ html.reduce-motion #saveslots .ssl-card, html.reduce-motion #saveslots .ssl-more
 /* Laden over de hele breedte, de andere knoppen eronder naast elkaar: vier knoppen pasten niet op één regel van een kaart */
 #saveslots .ssl-lijst .sp-slot__acties .ssl-main { flex: 1 1 100%; }
 #saveslots .ssl-lijst .sp-slot__acties .ds-z-knop:not(.ssl-main) { flex: 1 1 auto; min-width: max-content; }
+}

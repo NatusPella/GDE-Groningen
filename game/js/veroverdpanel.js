@@ -29,54 +29,11 @@ function zetTab(el, id) {
   for (const b of el.querySelectorAll('[data-vo-body]')) b.hidden = b.dataset.voBody !== id;
 }
 
-const CSS = `${GEBIEDEN_CSS}
-/* #980 fase 3: twee tabbladen (Gebieden, Beleidswinkel). De Beleidswinkel stond onder een gebiedenpaneel van 5000 px en was op 900p niet
-   te bereiken; nu heeft hij een eigen tabblad dat zelf scrolt. Gebieden is één scrolvlak: kop, taken, uitleg en dan de lijst. */
-.vo-tabs { flex: none; margin: 24px 24px 12px; }
-#pause-menu .pm-inner > .m-tabs.vo-tabs { margin-bottom: var(--ds-s-4); }
-.vo-tabs .m-tab small { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); letter-spacing: 0; text-transform: none; }
-.vo-gebieden { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-bottom: 24px; }
-.vo-gebieden[hidden], .vo-beleidtab[hidden] { display: none; }
-.vo-gebieden > .m-main { flex: none; height: clamp(360px, 62vh, 640px); padding: 0 24px; }
-.vo-beleidtab { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 0 24px 28px; }
-.vo-beleidtab .bw-beleid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; margin-top: 0; }
-.vo-beleidtab .bw-beleid > :not(.bw-rij) { grid-column: 1 / -1; }
-.vo-gebieden::-webkit-scrollbar, .vo-beleidtab::-webkit-scrollbar { width: var(--ds-scroll-breed); height: var(--ds-scroll-breed); }
-.vo-gebieden::-webkit-scrollbar-thumb, .vo-beleidtab::-webkit-scrollbar-thumb { background: var(--ds-scroll-duim); border: 2px solid var(--ds-scroll-spoor); border-radius: var(--ds-scroll-rond); }
-.vo-top { flex: none; padding-top: 0; }
-.vo-top .pm-hero { flex: none; }
-.vo-hero { margin: 0 24px 16px; }
-.vo-hero .pm-hero-t { font-size: 40px; }
-.vo-kop { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
-.vo-kop .m-num { font-size: 30px; }
-.vo-uitleg { flex: none; margin: 0 24px 14px; padding: 10px 16px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-.vo-uitleg > b, .vo-volgende > b { display: block; margin-bottom: 2px; font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: 24px; letter-spacing: 0.04em; }
-.vo-soort-kop { margin-top: 4px; }
-.vo-soorten { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 18px; }
-.vo-soorten li { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-family: var(--ds-font-zeef-tekst); font-size: max(13px, var(--menu-min, 13px)); line-height: 1.35; }
-.vo-soorten li .one { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vo-soorten .vo-soort-tel { margin-left: auto; white-space: nowrap; font-family: var(--ds-font-zeef-kop); font-size: 18px; letter-spacing: 0.03em; color: var(--g); }
-.vo-regel { margin: 6px 0 0; padding: 0; font-family: var(--ds-font-zeef-tekst); font-size: max(13px, var(--menu-min, 13px)); line-height: 1.4; color: var(--mut); max-width: 760px; }
-.vo-regel b { font-weight: normal; color: var(--ink); }
-.vo-stats { margin: 0 24px 14px; }
-.vo-volgende { margin: 0 24px 16px; padding: 10px 16px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-.vo-volgende > b { margin-bottom: 6px; }
-.vo-volgende ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.vo-volgende li { min-width: 0; align-self: start; }
-.vo-volgende li .ds-z-kaart__titel { font-size: var(--ds-t-subkop); overflow-wrap: anywhere; }
-.vo-volgende li .ds-z-chip { min-height: var(--ds-hoogte-chip); }
-.vo-volgende li .ds-z-knop { align-self: stretch; min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-.vo-volgende .mut { color: var(--mut); }
-@media (max-height: 820px) { .vo-hero .pm-hero-lead, .vo-hero .vo-kop { display: none; } }`;
 
 function zetCss() {
   if (cssAan || typeof document === 'undefined') return;
   cssAan = true;
-  const el = document.createElement('style');
-  el.id = 'style-veroverd';
-  el.textContent = CSS;
-  document.head.appendChild(el);
-}
+  }
 
 // De Beleidswinkel (beleidswinkel.js): saldo, knoppen die uitgaan bij te weinig geld en de laatste melding.
 let beleidMelding = '';

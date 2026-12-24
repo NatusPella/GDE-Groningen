@@ -76,7 +76,7 @@ function teamBlok(bezit, rows) {
 
 function verzekeringBlok(r, bezit) {
   const gedekt = !!(bezit.parcels[r.id] && Number.isFinite(bezit.parcels[r.id].ins));
-  return `<section class="bz-blok">${tussen('Verzekering', 'schild')}<div class="bz-rij-tussen"><span>Stortbui: <b>${gedekt ? 'gedekt' : 'niet gedekt'}</b></span>${gedekt ? `<button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="0">Zeg op</button>` : `<button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="1">Verzeker</button>`}</div><span class="bz-hulp">3 euro per ha per speldag; dekt 80% van het verlies, vanaf morgen.</span></section>`;
+  return `<section class="bz-blok">${tussen('Verzekering', 'schild')}<div class="bz-rij-tussen"><span>Stortbui: <b>${gedekt ? 'gedekt' : 'niet gedekt'}</b></span>${gedekt ? `<button type="button" class="ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="0">Zeg op</button>` : `<button type="button" class="ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="1">Verzeker</button>`}</div><span class="bz-hulp">3 euro per ha per speldag; dekt 80% van het verlies, vanaf morgen.</span></section>`;
 }
 
 function keudeBlok(r, bezit, money, gast) {
@@ -84,11 +84,11 @@ function keudeBlok(r, bezit, money, gast) {
   if (herd) {
     const waarde = herdSellValue({ sp: herd.sp, n: herd.n });
     return `<section class="bz-blok">${tussen('Kudde', 'koe')}<dl class="bz-feiten"><dt>Dieren</dt><dd>${herd.n} ${SPECIES[herd.sp].naam.toLowerCase()}</dd><dt>Waarde</dt><dd>${euro(waarde)}</dd></dl>` +
-      `<button type="button" class="ds-z-knop ds-z-knop--gevaar bz-klein" data-vd="verkoop-vee" data-id="${esc(r.id)}">Verkopen · ${euro(waarde)}</button></section>`;
+      `<button type="button" class="ds-z-knop--gevaar bz-klein" data-vd="verkoop-vee" data-id="${esc(r.id)}">Verkopen · ${euro(waarde)}</button></section>`;
   }
   const aanbod = r.kind === 'w' ? herdOffers(bezit, r.id, money) : [];
   if (!aanbod.length) return '';
-  return `<section class="bz-blok">${tussen('Vee kopen', 'koe')}<div class="bz-acties">${aanbod.map((o) => { const reden = missReason(money, o.cost); return `<button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="koop-vee" data-id="${esc(r.id)}" data-sp="${esc(o.sp)}"${reden ? ' disabled' : ''}>${esc(o.naam)} · ${o.n} · ${euro(o.cost)}${reden ? `<small>${esc(reden)}</small>` : ''}</button>`; }).join('')}</div></section>`;
+  return `<section class="bz-blok">${tussen('Vee kopen', 'koe')}<div class="bz-acties">${aanbod.map((o) => { const reden = missReason(money, o.cost); return `<button type="button" class="ds-z-knop--secundair bz-klein" data-vd="koop-vee" data-id="${esc(r.id)}" data-sp="${esc(o.sp)}"${reden ? ' disabled' : ''}>${esc(o.naam)} · ${o.n} · ${euro(o.cost)}${reden ? `<small>${esc(reden)}</small>` : ''}</button>`; }).join('')}</div></section>`;
 }
 
 // De hero: één gele knop, het volgende doel van dit veld.
@@ -110,7 +110,7 @@ function heroHtml(r, { money, gast, bezit }) {
     sub = g ? `zaaigoed ± ${euro(g.zaaigoed * r.ha)}` : '';
   } else {
     kop = r.herd ? `${r.herd.n} ${SPECIES[r.herd.sp].naam.toLowerCase()}` : r.level === 'self' ? `${esc(naam)} groeit` : `Dit veld loopt via ${LEVEL_NAAM[r.level].toLowerCase()}`;
-    actie = `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-vd="kaart" data-id="${esc(r.id)}">Op de kaart</button>`;
+    actie = `<button type="button" class="ds-z-knop--secundair" data-vd="kaart" data-id="${esc(r.id)}">Op de kaart</button>`;
   }
   return `<section class="bz-hero${r.herd && r.herd.sick > 0 ? ' bz-hero--probleem' : ''}">${tussen(kop)}${fasenHtml(r)}<div class="bz-actie">${actie}${sub ? `<span class="bz-hulp">${sub}</span>` : ''}</div></section>`;
 }
@@ -134,12 +134,12 @@ export function bulkDetailHtml(sel, ctx) {
   const rijp = sel.filter((x) => x.ripe && x.level === 'self'), open = sel.filter((x) => !x.herd && x.level === 'self' && ['braak', 'stoppel', 'geploegd'].includes(x.statusId) && B.GEWASSEN[x.plan]);
   const totHa = sel.reduce((s, x) => s + x.ha, 0);
   const zaaiKost = open.reduce((s, x) => s + B.GEWASSEN[x.plan].zaaigoed * x.ha, 0);
-  return `<div class="bz-kopregel"><div><h3 class="bz-detail__titel">${sel.length} velden gekozen</h3><span class="bz-hulp">${ha(totHa)} ha</span></div><button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="niets">Kies niets</button></div>` +
+  return `<div class="bz-kopregel"><div><h3 class="bz-detail__titel">${sel.length} velden gekozen</h3><span class="bz-hulp">${ha(totHa)} ha</span></div><button type="button" class="ds-z-knop--secundair bz-klein" data-vd="niets">Kies niets</button></div>` +
     `<section class="bz-hero">${tussen('Wat past nu op deze keuze')}<div class="bz-actie">${rijp.length ? `<button type="button" class="ds-z-knop" data-vd="oogst">Oogst ${rijp.length} ${rijp.length === 1 ? 'veld' : 'velden'}</button><span class="bz-hulp">± ${rijp.reduce((s, x) => s + x.expectedKg, 0).toLocaleString('nl-NL')} kg</span>` : '<span class="bz-hulp">Niets is oogstklaar.</span>'}</div>` +
-    `${open.length ? `<div class="bz-actie"><button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="zaai">Zaai ${open.length} ${open.length === 1 ? 'veld' : 'velden'}</button><span class="bz-hulp">zaaigoed ± ${euro(zaaiKost)}${missReason(money, zaaiKost) ? ` · ${missReason(money, zaaiKost)}` : ''}</span></div>` : ''}</section>` +
+    `${open.length ? `<div class="bz-actie"><button type="button" class="ds-z-knop--secundair bz-klein" data-vd="zaai">Zaai ${open.length} ${open.length === 1 ? 'veld' : 'velden'}</button><span class="bz-hulp">zaaigoed ± ${euro(zaaiKost)}${missReason(money, zaaiKost) ? ` · ${missReason(money, zaaiKost)}` : ''}</span></div>` : ''}</section>` +
     gebruikBlok(null, bezit, { n: sel.length }) +
-    `<div class="bz-raster2"><section class="bz-blok">${tussen('Verzekering', 'schild')}<div class="bz-acties"><button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="1">Verzeker</button><button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="0">Zeg op</button></div><span class="bz-hulp">3 euro per ha per speldag · ${ha(totHa)} ha</span></section>` +
-    `<section class="bz-blok">${tussen('Ongedierte', 'spuit')}<div class="bz-acties"><button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="mieren">Bestrijd mieren</button><button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="wespen">Wespennest weg</button></div><span class="bz-hulp">15 euro per ha, 40 euro per boomgaard; tien speldagen.</span></section></div>`;
+    `<div class="bz-raster2"><section class="bz-blok">${tussen('Verzekering', 'schild')}<div class="bz-acties"><button type="button" class="ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="1">Verzeker</button><button type="button" class="ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="0">Zeg op</button></div><span class="bz-hulp">3 euro per ha per speldag · ${ha(totHa)} ha</span></section>` +
+    `<section class="bz-blok">${tussen('Ongedierte', 'spuit')}<div class="bz-acties"><button type="button" class="ds-z-knop--secundair bz-klein" data-vd="mieren">Bestrijd mieren</button><button type="button" class="ds-z-knop--secundair bz-klein" data-vd="wespen">Wespennest weg</button></div><span class="bz-hulp">15 euro per ha, 40 euro per boomgaard; tien speldagen.</span></section></div>`;
 }
 
 // ---- Velden als geheel ----
@@ -159,7 +159,7 @@ export function veldenHtml({ rows, bezit, money = 0, gast = false, sel = null, t
 export function teamHtml({ bezit, money = 0, confirm = null }) {
   const st = staffOf(bezit), cap = staffCapacity(st);
   const rijen = st.workers.map((w) => `<div class="bz-rij"><span class="bz-ikoon">${IC('speler', 'bz-ic bz-ic--l')}</span><span class="bz-rij__tekst"><b>${esc(w.name)}</b><small>${SKILL_NAAM_CAP(w.skill)} · ${euro(wageOf(w))} per dag</small></span>` +
-    (confirm === `ontsla:${w.id}` ? `<span class="bz-acties">Zeker? <button type="button" class="ds-z-knop ds-z-knop--gevaar bz-klein" data-vd="ontsla" data-id="${esc(w.id)}" data-ok="1">Ja</button><button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="annuleer">Nee</button></span>` : `<button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="ontsla" data-id="${esc(w.id)}">Ontslaan</button>`) + '</div>').join('');
+    (confirm === `ontsla:${w.id}` ? `<span class="bz-acties">Zeker? <button type="button" class="ds-z-knop--gevaar bz-klein" data-vd="ontsla" data-id="${esc(w.id)}" data-ok="1">Ja</button><button type="button" class="ds-z-knop--secundair bz-klein" data-vd="annuleer">Nee</button></span>` : `<button type="button" class="ds-z-knop--secundair bz-klein" data-vd="ontsla" data-id="${esc(w.id)}">Ontslaan</button>`) + '</div>').join('');
   const links = `<div class="bz-links bz-links--smal"><div class="bz-lijst"><div class="bz-lijst__kop"><span class="ds-z-tussenkop">Jouw team · ${st.workers.length}</span><span class="bz-hulp">${euro(st.workers.reduce((s, w) => s + wageOf(w), 0))} per dag</span></div>${rijen || '<p class="bz-hulp bz-pad">Nog niemand in dienst.</p>'}</div>` +
     `<section class="bz-blok">${tussen('Capaciteit per dag', 'tempo')}<span class="bz-hulp">${st.workers.length ? `Het team regelt ${ha(cap)} ha per speldag.` : 'Zonder team regel je niets per dag.'} Een arbeider haalt hooguit 80% van wat jij zelf haalt; het loon gaat elke speldag van je geld af.</span></section></div>`;
   const opties = [1, 2, 3].map((k) => { const loon = wageOf({ skill: k }); const reden = missReason(money, loon); return `<article class="ds-z-kaart ds-z-kaart--recht bz-optie"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">${esc(SKILL_NAAM_CAP(k))}</h3></header><dl class="bz-feiten"><dt>Loon</dt><dd>${euro(loon)} per dag</dd></dl><button type="button" class="ds-z-knop${k === 2 ? '' : ' ds-z-knop--secundair'}" data-vd="huur" data-skill="${k}"${reden ? ' disabled' : ''}>Aannemen${reden ? `<small>${esc(reden)}</small>` : ''}</button></article>`; }).join('');

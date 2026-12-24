@@ -1,3 +1,4 @@
+@layer screens {
 /* Land en bedrijf (ontwerp docs/ontwerp/BEZIT-UI-24-11.md): kopband, strook "Nu te doen", portfolio, kaartminiatuur en lege stappen.
    Alleen ds-tokens (var(--ds-...)), geen hex, geen verloop; klassen met het voorvoegsel bz-. Het uiterlijk van knop, kaart en plaatje komt van
    ds-components.css (.ds-z-*); dit bestand legt plaats en indeling vast en de paar bezit-eigen onderdelen. De gedeelde componenten (segment, status,
@@ -39,7 +40,7 @@
 .bz-meer > summary { list-style: none; cursor: pointer; }
 .bz-meer > summary::-webkit-details-marker { display: none; }
 .bz-klus__meer { display: inline-flex; align-items: center; justify-content: center; height: 100%; padding: 0 var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); text-transform: uppercase; letter-spacing: var(--ds-ls-label); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
-.bz-meer__lijst { position: absolute; right: 0; top: calc(100% + var(--ds-s-1)); z-index: 4; width: calc(var(--ds-s-8) * 7); display: flex; flex-direction: column; gap: var(--ds-s-2); padding: var(--ds-s-3); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
+.bz-meer__lijst { position: absolute; right: 0; top: calc(100% + var(--ds-s-1)); z-index: var(--ds-laag-hud); width: calc(var(--ds-s-8) * 7); display: flex; flex-direction: column; gap: var(--ds-s-2); padding: var(--ds-s-3); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
 
 /* portfolio */
 .bz-portfolio { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--ds-s-8) * 6.5); gap: var(--ds-s-4); align-items: start; }
@@ -86,7 +87,7 @@
 .bzk-i-raster { background-color: var(--ds-c-ink-papier); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); }
 .bzk-i-geel { background: var(--ds-c-ink-geel); }
 .bzk-i-bord { background: var(--ds-c-ink-bord); }
-.bzk-i-streep { border-style: dashed !important; background: var(--ds-c-ink-papier); }
+.bzk-i-streep { border-style: dashed; background: var(--ds-c-ink-papier); }
 
 /* leeg: drie stappen */
 .bz-leeg-hoofd { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-2); text-align: center; margin: var(--ds-s-4) 0; }
@@ -151,7 +152,7 @@
 .bz-fasen li:first-child::before { display: none; }
 .bz-fasen li.is-klaar::before, .bz-fasen li.is-nu::before { background: var(--ds-c-ink-bord); }
 .bz-fasen li.is-later::before { background: none; border-top: var(--ds-s-1) dotted var(--ds-c-inkt-zacht); height: 0; }
-.bz-fasen i { position: relative; z-index: 1; display: grid; place-items: center; width: var(--ds-s-6); height: var(--ds-s-6); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-ink-papier); font-style: normal; }
+.bz-fasen i { position: relative; z-index: var(--ds-laag-inhoud); display: grid; place-items: center; width: var(--ds-s-6); height: var(--ds-s-6); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-ink-papier); font-style: normal; }
 .bz-fasen .is-klaar i { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); }
 .bz-fasen .is-nu i { background: var(--ds-c-ink-geel); box-shadow: var(--ds-schaduw-hard-klein); }
 .bz-fasen .is-later i { border-style: dashed; color: var(--ds-c-inkt-zacht); }
@@ -168,14 +169,14 @@
 .bz-rij__waarde small { display: block; font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
 .bz-bon.ds-z-bon { padding: var(--ds-s-2) var(--ds-s-3); border-width: var(--ds-lijn-dik); }
 .bz-bon .ds-z-bon__totaal { font-size: var(--ds-t-subkop); }
-.bz-scherm { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--ds-c-ink-inkt); background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
+.bz-scherm { position: absolute; inset: 0; z-index: var(--ds-laag-drijver); display: grid; place-items: center; background: var(--ds-c-ink-inkt); background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
 .bz-bevestig { width: calc(var(--ds-s-8) * 10); max-width: 90%; gap: var(--ds-s-3); }
 .bz-bevestig > .ds-z-kaart__kop { margin: calc(var(--ds-s-4) * -1) calc(var(--ds-s-4) * -1) 0; }
 .bz-vasthoud { position: relative; overflow: hidden; }
-.bz-vasthoud::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ds-c-geel-druk); transition: width 600ms linear; z-index: 0; } /* ds3-dwell: de vulling volgt de vasthoudtijd van 0,6 s; geen sierbeweging */
+.bz-vasthoud::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ds-c-geel-druk); transition: width 600ms linear; z-index: var(--ds-laag-grond); } /* ds3-dwell: de vulling volgt de vasthoudtijd van 0,6 s; geen sierbeweging */
 .bz-vasthoud.is-vasthouden::before { width: 100%; }
 html.reduce-motion .bz-vasthoud::before, html.rustig-drukwerk .bz-vasthoud::before { transition: none; }
-.bz-vasthoud > * { position: relative; z-index: 1; }
+.bz-vasthoud > * { position: relative; z-index: var(--ds-laag-inhoud); }
 .bzk-i-eigen { background: var(--ds-c-ink-papier); }
 .bz-leeg { margin: var(--ds-s-4) 0; }
 .bz-leeg-beeld { display: grid; place-items: center; }
@@ -230,3 +231,4 @@ html.reduce-motion .bz-vasthoud::before, html.rustig-drukwerk .bz-vasthoud::befo
 /* Beheer van een winkel (#1102): prijs, voorraad en openingstijd als stappers naast elkaar */
 .bz-knoppen { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); margin-bottom: var(--ds-s-3); }
 .bz-knop { display: flex; flex-direction: column; gap: var(--ds-s-1); }
+}

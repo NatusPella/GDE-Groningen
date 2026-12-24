@@ -62,167 +62,11 @@ const loopbaanIcoon = (naam, cls = 'pa-ico') => `<span class="${cls}"><svg viewB
 // De kleine regel boven de naam is de groep van het vak, geen ontwerptaal.
 
 
-const CSS = `${SFEER_BAND_CSS}
-/* #999 (hertest 22-11): kicker, titel en ondertitel staan onder elkaar links; de ondertitel zweefde los in het midden en de kicker stond op een andere basislijn naast de titel */
-.lb-balk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-2) var(--ds-s-5); flex: none; margin: 0 0 var(--ds-s-3); padding: 0 var(--ds-s-6); } /* zelfde zijmarge als de lijst eronder: de wissel stond tegen de paneelrand (S13) */
-.lb-balk__t { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-1); min-width: 0; }
-.lb-balk__t > b { font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: var(--ds-t-kop); line-height: 1.05; letter-spacing: var(--ds-ls-kop); text-transform: uppercase; overflow-wrap: break-word; }
-.lb-balk__s { display: flex; flex-wrap: wrap; gap: var(--ds-s-1) var(--ds-s-4); font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); }
-.lb-balk__s b { color: var(--ink); font-weight: 700; }
-/* kaarten (#1010) */
-.lb-kaart { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "ic t act" "ic bar bar"; column-gap: var(--ds-s-3); row-gap: 3px; align-items: center; width: 100%; min-height: 84px; padding: 10px 12px; text-align: left; transition: background-color 150ms ease-out, transform 120ms ease-out; }
-.lb-kaart:active { transform: scale(0.99); }
-.lb-kaart > .pa-ico { grid-area: ic; align-self: start; width: 36px; height: 36px; }
-.lb-kaart > .pa-ico svg { width: 100%; height: 100%; }
-.lb-k-t { grid-area: t; display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.lb-k-naam { font-size: 20px; overflow-wrap: break-word; }
-.lb-k-stand { font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); overflow-wrap: break-word; }
-.lb-k-act { grid-area: act; align-self: start; padding: 1px 10px; border-radius: 999px; border: 1.5px solid var(--ink); font-size: max(13px, var(--menu-min, 13px)); line-height: 1.5; white-space: nowrap; }
-.lb-k-act[data-actie="doorgaan"] { border-color: var(--g); color: var(--g); }
-.lb-k-act[data-actie="klaar"] { border-style: dashed; color: var(--mut); border-color: var(--mut); }
-.lb-k-bar { grid-area: bar; height: 6px; width: 100%; }
-.lb-kaart.nul .lb-k-naam { opacity: 0.85; }
-.lb-kaart.dicht { opacity: 0.7; }
-.lb-k-act .ic { width: 1em; height: 1em; vertical-align: -0.12em; margin-right: 4px; }
-.lb-k-act[data-actie="dicht"] { border-style: dashed; color: var(--mut); border-color: var(--mut); }
-/* 21-11 (pauzemenu-ruimte): de loopbanen als kaartenraster over de ruimte links (groepskoppen over de volle breedte), het detail rechts
-   ruim en in twee kolommen zodra het paneel breed genoeg is; niets plakt meer rechtsonder. */
-#pause-menu [data-panel="loopbaan"] .m-main { gap: var(--ds-s-4); }
-#pause-menu .m-list.lb-list { flex: 1 1 0; width: auto; min-width: 0; margin-left: 0; padding-right: var(--ds-s-3); box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--ds-s-2); align-content: start; grid-auto-rows: min-content; }
-.lb-list > .lb-groep { grid-column: 1 / -1; margin: var(--ds-s-3) 0 0; font-size: max(14px, var(--menu-min, 14px)); }
-.lb-list > .lb-groep:first-child { margin-top: 0; }
-#pause-menu .m-pane.lb-pane { flex: 0 0 clamp(400px, 46%, 720px); min-width: 0; padding-left: var(--ds-s-4); container: lbp / inline-size; }
-.lb-kaart { align-content: start; min-height: 76px; border-radius: var(--ds-r, 8px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 16%, transparent); }
-.lb-kaart:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent); }
-.lb-kaart.sel { box-shadow: inset 0 0 0 3px var(--ink); background: var(--ds-c-sel-vlak); }
-.lb-d-kop { display: flex; flex-direction: column; gap: var(--ds-s-2); flex: none; }
-.lb-d-kol { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-3) var(--ds-s-4); align-items: start; }
-.lb-d-a, .lb-d-b { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; }
-.lb-pane .lb-sfeer { min-height: 76px; }
-@container lbp (min-width: 600px) { .lb-d-kol { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-@media (max-height: 820px) {
-  .lb-kaart { min-height: 60px; }
-  .lb-pane .lb-sfeer { min-height: 44px; }
-}
-/* de wissel Tour of Vakken, met de toets in de knop (DS3) */
-.lb-wissel { display: inline-flex; gap: var(--ds-s-2); }
-.lb-wissel button { display: inline-flex; align-items: center; gap: var(--ds-s-2); min-height: 36px; padding: 0 var(--ds-s-3); border-radius: 999px; font-size: max(14px, var(--menu-min, 14px)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent); transition: background-color 150ms ease-out, box-shadow 150ms ease-out; }
-.lb-wissel button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); background: var(--ds-c-sel-vlak); }
-/* de tour als tijdlijn: gedaan, nu, volgende en dicht; vorm en icoon dragen het, nooit alleen kleur */
-#pause-menu .m-list.lb-list.lb-list--tour { display: block; }
-.lb-tour { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.lb-stop { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--ds-s-3); padding-bottom: var(--ds-s-2); animation: lb-in 160ms ease-out both; }
-.lb-stop::before { content: ""; position: absolute; left: 13px; top: 46px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-.lb-stop:last-child::before { display: none; }
-.lb-stop__punt { display: grid; place-items: center; align-self: start; margin-top: 14px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); transition: background-color 150ms ease-out, transform 150ms ease-out; }
-.lb-stop__punt .ic { width: 14px; height: 14px; }
-.lb-stop[data-staat="gedaan"] .lb-stop__punt { border-color: var(--g); color: var(--g); }
-.lb-stop[data-staat="nu"] .lb-stop__punt { border-width: 3px; background: var(--ds-c-sel-vlak); transform: scale(1.1); }
-.lb-stop[data-staat="volgende"] .lb-stop__punt { border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
-.lb-stop[data-staat="dicht"] .lb-stop__punt { border-style: dashed; border-color: var(--mut); color: var(--mut); }
-.lb-stop__knop, .lb-stop__dicht { display: flex; align-items: center; gap: var(--ds-s-3); width: 100%; min-height: 56px; padding: 8px 12px; text-align: left; border-radius: var(--ds-r, 8px); box-sizing: border-box; }
-.lb-stop__knop { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 16%, transparent); transition: background-color 150ms ease-out, transform 120ms ease-out; }
-.lb-stop__knop:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent); }
-.lb-stop__knop:active { transform: scale(0.99); }
-.lb-stop__knop.sel { box-shadow: inset 0 0 0 3px var(--ink); background: var(--ds-c-sel-vlak); }
-.lb-stop__knop > .pa-ico { width: 32px; height: 32px; flex: none; }
-.lb-stop__knop > .pa-ico svg { width: 100%; height: 100%; }
-.lb-stop__t { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.lb-stop__naam { font-size: 20px; overflow-wrap: break-word; }
-.lb-stop__s { font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); }
-.lb-stop__dicht { color: var(--mut); border: 1.5px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
-.lb-stop[data-staat="dicht"] .lb-stop__naam { font-size: 18px; }
-/* hoofdactie, voortgang en feiten in het detail */
-.lb-actie { display: flex; flex-direction: column; gap: var(--ds-s-3); padding: var(--ds-s-3) 0; border-bottom: 1px solid var(--line); animation: lb-in 160ms ease-out; }
-.lb-actie__r { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
-.lb-actie__hint { margin: 0; flex: 1 1 220px; min-width: 0; color: var(--mut); font-size: max(15px, var(--menu-min, 15px)); }
-.lb-hoofd { min-height: var(--ds-doel-aanraken, 44px); }
-/* #1055: het vinkje van de gekozen rij staat rechtsonder, niet over de pill rechtsboven; de laatste regel laat er ruimte voor */
-#pause-menu [data-panel="loopbaan"] .m-li.lb-kaart.sel::after, #pause-menu [data-panel="loopbaan"] .m-li.lb-kaart[aria-current="true"]::after { top: auto; bottom: var(--ds-s-1); right: var(--ds-s-3); }
-.lb-actie .lb-voort { margin: 0; }
-.lb-voort__t { font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); white-space: nowrap; }
-.lb-voort__p { font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: 22px; }
-.lb-feiten { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ds-s-3) var(--ds-s-5); margin: 0; }
-.lb-feiten > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lb-feiten dt { font-size: max(13px, var(--menu-min, 13px)); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
-.lb-feiten dd { margin: 0; font-size: 18px; line-height: 1.3; overflow-wrap: break-word; }
-@keyframes lb-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .lb-kaart, .lb-actie, .lb-stop, .lb-stop__punt, .lb-stop__knop, .lb-wissel button { transition: none; animation: none; } }
-.lb-groep { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 4px; font-family: var(--ds-font-zeef-tekst); font-size: max(14px, var(--menu-min, 14px)); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.55; }
-.lb-groep:first-child { margin-top: 0; }
-.lb-li { gap: 12px; }
-.lb-li.nul .pa-ico { opacity: 0.4; }
-.m-pane.lb-pane { gap: 12px; }
-.lb-pane .pa-ico svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.lb-pane .lb-blok p { margin: 4px 0; }
-.lb-pane p.lb-titel { margin: 0 0 2px; font-size: 24px; }
-.lb-pane .lb-kop p { margin: 0; }
-.lb-voort { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; }
-.lb-voort .m-bar { flex: 1; max-width: 360px; height: 6px; }
-.lb-pane .m-num { font-size: 26px; }
-/* De ladder als trap (designsysteem, #980): een papieren kaart op het glas; elk niveau staat een stap verder naar rechts (--stap),
-   het huidige niveau heeft de selectierand en het streepje naar het volgende, elk niveau noemt zijn loon en een chip met pictogram. */
-.lb-ladder { gap: var(--ds-s-2); padding: var(--ds-s-3) var(--ds-s-4); margin: 2px 0 0; }
-.lb-trap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.lb-trap li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: center; column-gap: var(--ds-s-3); row-gap: var(--ds-s-1); min-height: 44px; padding: var(--ds-s-1) var(--ds-s-3) var(--ds-s-1) calc(var(--ds-s-2) + var(--stap, 0) * 10px); border-left: var(--ds-status-rand) solid transparent; border-radius: 6px; color: var(--ds-c-inkt-zacht); }
-.lb-trap li.bereikt { color: var(--ds-zeef-tx); border-left-color: var(--ds-c-ink-bord); }
-.lb-trap li.nu { background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); border-left-color: var(--ds-c-ink-bord); }
-.lb-trap .nr { font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); line-height: 1; text-align: right; }
-.lb-trap .lb-stap-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.lb-trap .lb-stap-t b { font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: var(--ds-t-body); letter-spacing: var(--ds-ls-kop); text-transform: uppercase; }
-.lb-trap .lb-loon { font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
-.lb-trap li.nu .lb-loon, .lb-trap li.bereikt .lb-loon { color: var(--ds-zeef-tx); }
-.lb-trap .ds-z-chip { min-height: 28px; }
-.lb-trap .ds-z-balk { grid-column: 2 / -1; }
-.lb-h3 { margin: 6px 0 0; }
-.lb-next { padding: 10px 14px 10px 16px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 3px 0 0 var(--g); }
-.lb-next.klaar { box-shadow: inset 3px 0 0 var(--line2); }
-.lb-next p { margin: 4px 0; }
-.lb-next .lb-voort { margin: 0 0 6px; }
-@media (max-height: 820px) {
-  .lb-trap li { min-height: 40px; }
-}
-.lb-banen { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 0; }
-.lb-banen li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; opacity: 0.6; min-height: 38px; padding: 2px 8px; border-radius: 6px; }
-.lb-banen li:has(.lb-doel) { opacity: 1; background: color-mix(in srgb, var(--ink) 4%, transparent); }
-.lb-banen .lb-doel { margin-left: auto; height: 34px; white-space: nowrap; }
-.lb-banen li.klaar { opacity: 1; }
-.lb-banen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
-.lb-banen li:not(.klaar) svg { visibility: hidden; }
-.lb-kan { padding-left: 10px; box-shadow: inset 3px 0 0 var(--g); }
-.lb-bz { display: flex; flex-direction: column; flex: 1 1 8em; min-width: 0; line-height: 1.25; }
-.lb-bz > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-bz .mut { font-size: max(14px, var(--menu-min, 14px)); }
-.lb-volg { flex: none; padding: 1px 8px; border-radius: 999px; font-family: var(--ds-font-zeef-tekst); font-size: max(13px, var(--menu-min, 13px)); letter-spacing: 0.08em; text-transform: uppercase; background: color-mix(in srgb, var(--g) 18%, transparent); color: var(--g); }
-.lb-bz-link { border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); padding-top: 4px; margin-top: 2px; }
-.lb-leeg { margin: 4px 0 0; }
-/* #999 (24-11): de eerste klus als kaart op papier met een inktrand: kop, plek, chips, een vouw voor het waarom; geen groen vlak met zinnen */
-.lb-start { padding: var(--ds-s-3) var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: var(--ds-status-rand) solid var(--ds-c-ink-bord); background: var(--ds-zeef-bg); box-shadow: var(--ds-schaduw-hard-klein); }
-.lb-start .lb-start-t { margin: 2px 0 6px; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); }
-.lb-start .lb-start-waar { display: flex; align-items: center; gap: var(--ds-s-2); color: var(--mut); }
-.lb-start .lb-start-waar svg { flex: none; }
-.lb-start .lb-start-chips { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin: var(--ds-s-2) 0; background: none; }
-.lb-start .lb-waarom > summary { cursor: pointer; min-height: var(--ds-doel-aanraken); display: flex; align-items: center; font-weight: 700; }
-.lb-start .lb-waarom > summary:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: var(--ds-focus-afstand); }
-.lb-start .lb-waarom p { color: var(--mut); }
-.lb-start p { margin: 4px 0; }
-.lb-start .lb-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
-.lb-start .ds-z-knop { flex-direction: row; min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-.lb-start.klaar { background: none; box-shadow: none; padding: 0; }
-.lb-stap { margin: 6px 0 2px; }
-.lb-stap-actie { margin: 2px 0 8px; }
-.lb-gids-lijst { margin: 4px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; max-width: 720px; }
-.lb-gids-lijst li { font-size: 17px; line-height: 1.35; }
-.lb-gids .lb-kan { margin: 4px 0 0; }
-`;
 let cssAan = false;
 function zetCss() {
   if (cssAan || typeof document === 'undefined') return;
   cssAan = true;
-  const el = document.createElement('style');
-  el.textContent = CSS;
-  document.head.appendChild(el);
-}
+  }
 
 let gekozen = 'trein';
 let gekozenDoorSpeler = false; // zolang de speler niets koos, opent het detail bij de stop waar de tour nu is
@@ -267,7 +111,7 @@ function tourHtml(profiel) {
 }
 
 // De wissel Tour of Vakken: de toets staat in de knop van de weergave waar je naartoe gaat (T).
-const wisselKnop = (id, tekst, aan) => `<button type="button" class="m-bt ds-m-knop" data-lb-weergave="${id}" aria-pressed="${aan}">${esc(tekst)}${aan ? '' : keyTextHtml('{T}')}</button>`;
+const wisselKnop = (id, tekst, aan) => `<button type="button" class="ds-z-knop--ghost ds-m-knop" data-lb-weergave="${id}" aria-pressed="${aan}">${esc(tekst)}${aan ? '' : keyTextHtml('{T}')}</button>`;
 
 // Elke bezigheid van een loopbaan staat er één keer: de bijbanen uit loopbaan.js (BAAN_VAK) en, bij Vissen en Landbouw, het
 // visboek of de boerderij als eigen bezigheid. Zo zie je bij elk vak wat je er kunt doen, zonder dubbele regels (#430).
@@ -303,7 +147,7 @@ function startHtml(profiel, id) {
   ].filter(Boolean).join('');
   const waarom = fit && fit.why ? `<details class="lb-waarom"><summary>Waarom ${esc(FIT[fit.fit])}?</summary><p>${esc(fit.why)}</p></details>` : '';
   const baan = s.baan && doelen.has(s.baan)
-    ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-goal="job:${esc(s.baan)}">Eerste bijbaan als doel</button>` : '';
+    ? `<button type="button" class="ds-z-knop--secundair" data-todo-goal="job:${esc(s.baan)}">Eerste bijbaan als doel</button>` : '';
   return `<div class="lb-start"><p class="m-eb">Eerste bijbaan</p>` +
     `<p class="lb-start-t">${esc(s.klus)}</p>` +
     `<p class="lb-start-waar">${icoon('plek', { maat: 's' })}<span>${esc(s.plek)}${s.baan ? ' · of start hier' : ''}</span></p>` +
@@ -404,9 +248,9 @@ function actieHtml(profiel, id) {
   const e = eisEnVerdiensten(profiel, id);
   const d = L.volgendDoel(profiel, id);
   let knop;
-  if (a.soort === 'start') knop = `<button type="button" class="m-bp lb-hoofd ds-m-knop" data-vak-start="${esc(id)}">${esc(a.label)}</button>`;
-  else if (a.soort === 'doel') knop = `<button type="button" class="m-bp lb-hoofd ds-m-knop" data-todo-goal="job:${esc(a.baan)}">${esc(a.label)}</button>`;
-  else if (a.soort === 'activiteiten') knop = `<button type="button" class="m-bp lb-hoofd ds-m-knop" data-goto="todo">${esc(a.label)}</button>`;
+  if (a.soort === 'start') knop = `<button type="button" class="ds-z-knop lb-hoofd ds-m-knop" data-vak-start="${esc(id)}">${esc(a.label)}</button>`;
+  else if (a.soort === 'doel') knop = `<button type="button" class="ds-z-knop lb-hoofd ds-m-knop" data-todo-goal="job:${esc(a.baan)}">${esc(a.label)}</button>`;
+  else if (a.soort === 'activiteiten') knop = `<button type="button" class="ds-z-knop lb-hoofd ds-m-knop" data-goto="todo">${esc(a.label)}</button>`;
   else knop = `<span class="pm-badge" data-tone="ok">${esc(a.label)}</span>`;
   const balk = d.volgend ? `<div class="lb-voort"><span class="lb-voort__t">Niveau ${d.niveau} van ${L.MAX_NIVEAU}</span><span class="m-bar"><i data-bar="lbd-${esc(id)}" data-w="${e.pct}"></i></span><b class="lb-voort__p">${e.pct}%</b></div>` : '';
   // #1264: bij een vak dat nog niet begon staat de eerste klus al in zijn eigen kader (startHtml): niet ook onder de knop
@@ -427,7 +271,7 @@ function detailHtml(profiel, id, w = null) {
   const waarTekst = [waar, stap && stap.plek].filter(Boolean).join(' · ');
   const stapHtml = stap
     ? `<p class="lb-stap"><b>Eerstvolgende stap:</b> ${esc(stap.tekst)}${!stap.klaar && waarTekst ? ` <span class="mut">Waar: ${esc(waarTekst)}.</span>` : ''}</p>` +
-      (!stap.klaar && stap.waar && doelen.has(stap.waar) ? `<p class="lb-stap-actie"><button type="button" class="m-bt lb-doel" data-todo-goal="job:${esc(stap.waar)}">Waar kan ik dat doen?</button></p>` : '')
+      (!stap.klaar && stap.waar && doelen.has(stap.waar) ? `<p class="lb-stap-actie"><button type="button" class="ds-z-knop--ghost lb-doel" data-todo-goal="job:${esc(stap.waar)}">Waar kan ik dat doen?</button></p>` : '')
     : '';
   const trap = trapHtml(id, d, v);
   const banen = L.banenVan(id);
@@ -471,11 +315,11 @@ function bezighedenHtml(id, v, banen) {
     const stand = klaar ? 'Gedaan' : doelen.has(b) ? 'Nu te kiezen' : 'Nog niet gedaan';
     return `<li class="${klaar ? 'klaar' : ''}">${CHECK}<span class="lb-bz"><span>${esc(NAMEN.get(b) || b)}</span><span class="mut">${stand}</span></span>` +
       `${b === volgende ? '<span class="lb-volg">Volgende bijbaan</span>' : ''}` +
-      `${doelen.has(b) ? `<button type="button" class="m-bt lb-doel" data-todo-goal="job:${esc(b)}">Zet als doel</button>` : ''}</li>`;
+      `${doelen.has(b) ? `<button type="button" class="ds-z-knop--ghost lb-doel" data-todo-goal="job:${esc(b)}">Zet als doel</button>` : ''}</li>`;
   });
   const link = VAK_LINK[id];
   if (link && sectionVisible(link.id)) rijen.push(`<li class="lb-bz-link">${CHECK}<span class="lb-bz"><span>${esc(link.naam)}</span><span class="mut">${esc(link.stand())}</span></span>` +
-    `<button type="button" class="m-bt lb-doel" data-goto="${link.id}">${esc(link.knop)}</button></li>`);
+    `<button type="button" class="ds-z-knop--ghost lb-doel" data-goto="${link.id}">${esc(link.knop)}</button></li>`);
   if (!rijen.length) return '<h3 class="m-eb">Bezigheden</h3><p class="mut lb-leeg">Geen aparte bijbaan: je verdient hier met het spel zelf.</p>';
   return `<h3 class="m-eb">Bezigheden</h3><ul class="lb-banen">${rijen.join('')}</ul>`;
 }

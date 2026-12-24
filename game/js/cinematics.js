@@ -177,7 +177,7 @@ export function initCinematics(w) {
     '<div class="cine-name"></div>' +
     '<div class="ds-sub ds-sub--film cine-sub">' + subtitleMarkup({ speaker: 'cine-speaker', line: 'cine-line' }) + '</div>' + // het gedeelde ondertitelcomponent (subtitleui.js)
     '<div class="cine-skip"><svg class="cine-skip-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>' +
-    '<span>Houd</span> <span class="hud-key">SPATIE</span> <span>vast om over te slaan</span></div>' +
+    '<span>Houd</span> <span class="ds-z-toets">SPATIE</span> <span>vast om over te slaan</span></div>' +
     '<div class="cine-banner" hidden><div class="cb-col"><span class="cb-bar"></span><div class="cb-title"></div>' +
     '<div class="cb-reason"></div><div class="cb-fact"><span>Beloning</span><div class="cb-reward"></div></div><div class="cb-stats"></div></div></div>' +
     '<div class="cine-call" aria-hidden="true"><span class="cc-ring"></span><span class="cc-name"></span><span class="cc-how"></span></div>' +
@@ -501,7 +501,7 @@ function jumpCard(text) {
     jumpCardEl = document.createElement('div');
     jumpCardEl.id = 'cine-plaats';
     jumpCardEl.setAttribute('aria-live', 'polite');
-    jumpCardEl.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:17;pointer-events:none;opacity:0;font-family:var(--ds-font-zeef-kop);font-weight:700;font-size:clamp(24px,3.2vw,44px);letter-spacing:0.08em;text-transform:uppercase;color:var(--ds-c-creme);text-align:center;white-space:nowrap;';
+    jumpCardEl.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index: var(--ds-laag-naamkaart);pointer-events:none;opacity:0;font-family:var(--ds-font-zeef-kop);font-weight:700;font-size:clamp(24px,3.2vw,44px);letter-spacing:0.08em;text-transform:uppercase;color:var(--ds-c-creme);text-align:center;white-space:nowrap;';
     document.body.appendChild(jumpCardEl);
   }
   if (text) { jumpCardEl.textContent = text; jumpCardEl.style.transition = 'opacity 0.3s ease 0.45s'; jumpCardEl.style.opacity = '1'; }

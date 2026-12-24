@@ -48,8 +48,8 @@ export function leesCss(css, context = [], uit = { regels: [], keyframes: [] }) 
     if (/^@keyframes\s/.test(prelude)) {
       const frames = leesCss(body, [], { regels: [], keyframes: [] }).regels.map((r) => ({ selector: r.selector, body: r.body }));
       uit.keyframes.push({ naam: prelude.replace(/^@keyframes\s+/, '').trim(), frames });
-    } else if (/^@(media|supports)/.test(prelude)) {
-      leesCss(body, [...context, prelude.replace(/\s+/g, ' ')], uit);
+    } else if (/^@(media|supports|layer)/.test(prelude)) {
+      leesCss(body, /^@layer\b/.test(prelude) ? context : [...context, prelude.replace(/\s+/g, ' ')], uit);
     } else if (prelude) {
       uit.regels.push({ selector: prelude.replace(/\s+/g, ' '), body, context });
     }

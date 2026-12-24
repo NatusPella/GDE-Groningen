@@ -70,10 +70,7 @@ let started = false;
 function startOverlayHold() {
   if (started || typeof document === 'undefined') return;
   started = true;
-  const style = document.createElement('style');
-  style.textContent = '.ov-hold { visibility: hidden !important; }';
-  document.head.appendChild(style);
-  let heldBefore = false;
+    let heldBefore = false;
   const tick = setVisibleInterval(() => {
     const held = heldOverlays(activeOverlays());
     // perf-budget (29-11): niets vast en vorige keer niets vast: geen element heeft de klasse, dus ook niets te wissen

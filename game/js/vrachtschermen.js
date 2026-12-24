@@ -20,7 +20,7 @@ export function toonRitkaartje(k, titel = 'Ritkaartje') {
     kaart.className = 'vracht-kaartje ds-z-kaart';
     kaart.setAttribute('role', 'status');
     // de kaart, de kleuren en de letter komen uit het designsysteem (.ds-z-kaart); hier alleen de plek op het scherm
-    kaart.style.cssText = 'position:fixed;top:92px;right:16px;z-index:20;max-width:300px;gap:var(--ds-s-1);pointer-events:none;';
+    kaart.style.cssText = 'position:fixed;top:92px;right:16px;z-index: var(--ds-laag-aanraking);max-width:300px;gap:var(--ds-s-1);pointer-events:none;';
     d.body.appendChild(kaart);
   }
   kaart.textContent = '';

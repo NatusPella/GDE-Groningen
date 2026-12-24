@@ -519,100 +519,9 @@ function buildLoft() {
 
 // --- HUD -------------------------------------------------------------------
 
-const CSS = `
-body.pigeon-mode #hud .hud-top-left, body.pigeon-mode #hud .hud-wanted, body.pigeon-mode #hud .hud-money,
-body.pigeon-mode #hud .hud-money-delta, body.pigeon-mode #hud .hud-weapon, body.pigeon-mode #hud .hud-mission,
-body.pigeon-mode #hud .hud-speedo, body.pigeon-mode #hud .hud-route,
-body.pigeon-mode #hud .hud-damage { display: none !important; }
-#pigeon-hud[hidden] { display: none; }
-#pigeon-hud { position: fixed; inset: 0; pointer-events: none; font-family: var(--ds-font-kop); color: var(--ds-c-creme); z-index: 5; zoom: var(--ui, 1); --ph-acc: var(--mk-ok, #3fc97a); }
-#pigeon-hud .ph-panel { position: absolute; top: 12px; left: 14px; width: 240px; padding: 6px 12px 8px 6px; background: var(--ds-c-ink-papier); border-left: 3px solid var(--ph-acc); text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-c-ink-inkt) 90%, transparent); }
-#pigeon-hud .ph-head { display: flex; align-items: center; gap: 10px; }
-#pigeon-hud .ph-badge { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--ds-c-ink-papier); box-shadow: 0 0 0 2px var(--ph-acc), 0 0 12px color-mix(in srgb, var(--ds-c-licht-groen) 35%, transparent); }
-#pigeon-hud .ph-badge svg { width: 30px; height: 30px; fill: var(--ds-c-creme); }
-#pigeon-hud .ph-headtext { flex: 1; min-width: 0; }
-#pigeon-hud .ph-title { font-size: 19px; letter-spacing: 2px; color: var(--ph-acc); line-height: 1; text-transform: uppercase; }
-#pigeon-hud .ph-kicker { font: 13px var(--ds-font-tekst); letter-spacing: 0.5px; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); margin-top: 2px; }
-#pigeon-hud .ph-score { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
-#pigeon-hud .ph-score b { font-weight: normal; font-size: 30px; line-height: 1; color: var(--ds-c-creme); }
-#pigeon-hud .ph-score span { font: 13px var(--ds-font-tekst); color: color-mix(in srgb, var(--ds-c-creme) 70%, transparent); }
-#pigeon-hud .ph-meters { display: flex; gap: 14px; margin-top: 6px; padding-left: 2px; font: 14px var(--ds-font-tekst); font-variant-numeric: tabular-nums; }
-#pigeon-hud .ph-meters span { display: inline-flex; align-items: center; gap: 4px; }
-#pigeon-hud .ph-meters svg { width: 13px; height: 13px; fill: none; stroke: var(--ph-acc); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-#pigeon-hud .ph-best { margin-top: 3px; padding-left: 2px; font: 13px var(--ds-font-tekst); color: color-mix(in srgb, var(--ds-c-creme) 60%, transparent); }
-#pigeon-hud .ph-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-#pigeon-hud .ph-chips:not(:has(:not(:empty))) { display: none; }
-#pigeon-hud .ph-combo, #pigeon-hud .ph-tag { padding: 0 6px; border-radius: 4px; font: 13px/18px var(--ds-font-tekst); white-space: nowrap; }
-#pigeon-hud .ph-combo { background: var(--mk-ok, #3fc97a); color: var(--ds-c-glas); font-weight: bold; }
-#pigeon-hud .ph-tag { background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); border: 1px solid var(--mk-mission, #f2c744); color: var(--mk-mission, #f2c744); }
-#pigeon-hud .ph-combo:empty, #pigeon-hud .ph-tag:empty { display: none; }
-#pigeon-hud .ph-boost { margin-top: 5px; height: 5px; background: color-mix(in srgb, var(--ds-c-creme) 15%, transparent); border-radius: 3px; overflow: hidden; }
-#pigeon-hud .ph-boost i { display: block; height: 100%; background: var(--ds-c-ink-bord); transform-origin: left; }
-#pigeon-hud .ph-hints { position: absolute; left: 560px; right: 46px; bottom: 22px; width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; max-width: min(760px, calc(100vw / var(--ui, 1) - 606px));   /* #1053: vaste zone rechts van de plaatsnaam (hudstack.js duivenZones) */ padding: 6px 14px; background: var(--ds-c-ink-papier); border-radius: 6px; font: 13px var(--ds-font-tekst); letter-spacing: 0.3px; text-shadow: 0 1px 2px color-mix(in srgb, var(--ds-c-ink-inkt) 90%, transparent); }
-#pigeon-hud .ph-hints span { display: inline-flex; align-items: center; white-space: nowrap; color: color-mix(in srgb, var(--ds-c-creme) 88%, transparent); }
-#pigeon-hud .ph-hints .hot { color: var(--mk-mission, #f2c744); }
-#pigeon-hud .ph-hints .ph-gast, #pigeon-hud .ph-hints .ph-touch { color: color-mix(in srgb, var(--ds-c-creme) 62%, transparent); }
-#pigeon-hud .ph-pops { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-#pigeon-hud .ph-pop { font-size: 30px; letter-spacing: 2px; color: var(--ds-c-creme); text-shadow: 0 2px 8px color-mix(in srgb, var(--ds-c-ink-inkt) 80%, transparent); animation: ph-pop 1.4s ease-out forwards; } /* ds3-dwell: de punten blijven even staan */
-#pigeon-hud .ph-pop em { font-style: normal; color: var(--ph-acc); }
-@keyframes ph-pop { 0% { opacity: 0; transform: translateY(12px) scale(0.8); } 12% { opacity: 1; transform: translateY(0) scale(1.08); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
-#pigeon-hud .ph-card { position: absolute; top: 200px; left: 46px; width: min(calc(30vw / var(--ui, 1)), 350px); box-sizing: border-box;   /* #1053: dezelfde zone als de missiekaart en de nieuwsregel (links onder het paneel); wie wint staat in hudcards.css */ padding: 9px 20px 11px 12px; background: var(--ds-c-ink-papier); border-left: 3px solid var(--ph-acc); text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-c-ink-inkt) 90%, transparent); opacity: 0; transform: translateX(-24px); transition: opacity var(--ds-m-max), transform var(--ds-m-max) cubic-bezier(0.2,0.7,0.2,1); }
-#pigeon-hud .ph-card.on { opacity: 1; transform: none; }
-#pigeon-hud .ph-card small { display: block; font-size: 14px; letter-spacing: 3px; color: var(--ph-acc); }
-#pigeon-hud .ph-card b { display: block; margin-top: 3px; font-weight: normal; font-size: 32px; letter-spacing: 1px; line-height: 1; }
-#pigeon-hud .ph-card i { display: block; font: 16px var(--ds-font-tekst); margin-top: 3px; color: color-mix(in srgb, var(--ds-c-creme) 85%, transparent); }
-#pigeon-hud .ph-card i:empty { display: none; }
-/* #630: geen eigen wit vlak meer; de sfeerkaart is donkere chrome met dezelfde tokens als de rest. */
-#pigeon-hud .ph-sikkom { position: absolute; top: 96px; right: 14px; width: 280px; padding: 8px 12px 10px; background: var(--ds-c-ink-papier); color: var(--ds-c-creme); border-left: 3px solid var(--mk-mission, #f2c744); border-radius: 4px; box-shadow: 0 6px 20px color-mix(in srgb, var(--ds-c-ink-inkt) 40%, transparent); font: 14px/1.3 var(--ds-font-tekst); transform: translateX(120%); transition: transform var(--ds-m-max) ease; }
-#pigeon-hud .ph-sikkom.on { transform: translateX(0); }
-#pigeon-hud .ph-sikkom b { display: block; font: 16px var(--ds-font-kop); letter-spacing: 2px; color: var(--mk-danger, #d93f3f); }
-#pigeon-hud .ph-warn { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); font-size: 34px; letter-spacing: 3px; color: var(--mk-danger, #d93f3f); text-shadow: 0 2px 10px color-mix(in srgb, var(--ds-c-ink-inkt) 80%, transparent); animation: ph-blink var(--ds-m-max) steps(2) 2; }
-#pigeon-hud .ph-warn:empty { display: none; }
-@keyframes ph-blink { 50% { opacity: 0.45; } }
-/* #630: beweging beperken wordt gerespecteerd, net als in de rest van de HUD. */
-@media (prefers-reduced-motion: reduce) {
-  #pigeon-hud .ph-pop { animation: none; }
-  #pigeon-hud .ph-warn { animation: none; }
-  #pigeon-hud .ph-card, #pigeon-hud .ph-sikkom { transition: none; }
-}
-html.reduce-motion #pigeon-hud .ph-pop, html.reduce-motion #pigeon-hud .ph-warn { animation: none; }
-html.reduce-motion #pigeon-hud .ph-card, html.reduce-motion #pigeon-hud .ph-sikkom { transition: none; }
-@media (max-width: 700px) { #pigeon-hud .ph-hints { left: 16px; right: 16px; max-width: calc(100vw / var(--ui, 1) - 32px); bottom: 190px; } #pigeon-hud .ph-sikkom { width: 220px; } }
-/* Zomerse zeefdruk (ADR 0040): de duivenmodus als papieren plaatjes met inktrand en harde schaduw. */
-#pigeon-hud { font-family: var(--ds-font-zeef-kop); font-weight: 600; color: var(--ds-c-ink-inkt); --ph-acc: var(--ds-c-ink-bord); }
-#pigeon-hud :is(.ph-panel, .ph-card, .ph-sikkom, .ph-hints) { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); text-shadow: none; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
-#pigeon-hud .ph-panel, #pigeon-hud .ph-card { border-left: 8px solid var(--ds-c-ink-bord); }
-#pigeon-hud .ph-badge { background: var(--ds-c-ink-geel); box-shadow: 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); }
-#pigeon-hud .ph-badge svg { fill: var(--ds-c-ink-inkt); }
-#pigeon-hud .ph-title { font-weight: 800; color: var(--ds-c-ink-bord); }
-#pigeon-hud .ph-kicker, #pigeon-hud .ph-score span, #pigeon-hud .ph-best { font-family: var(--ds-font-zeef-tekst); font-size: 13px; color: var(--ds-c-inkt-zacht); }
-#pigeon-hud .ph-score b { font-weight: 800; color: var(--ds-c-ink-inkt); }
-#pigeon-hud .ph-meters { font-family: var(--ds-font-zeef-kop); font-weight: 600; font-size: 15px; }
-#pigeon-hud .ph-meters svg { stroke: var(--ds-c-ink-bord); }
-#pigeon-hud .ph-combo { background: var(--ds-c-ink-geel); color: var(--ds-c-ink-inkt); border: 2px solid var(--ds-c-ink-inkt); font: 800 13px/18px var(--ds-font-zeef-kop); }
-#pigeon-hud .ph-tag { background: var(--ds-c-ink-papier); border: 2px solid var(--ds-c-ink-inkt); color: var(--ds-c-ink-inkt); font: 600 13px/18px var(--ds-font-zeef-kop); }
-#pigeon-hud .ph-boost { background: var(--ds-c-ink-papier); border: 2px solid var(--ds-c-ink-inkt); height: 9px; border-radius: 4px; }
-#pigeon-hud .ph-boost i { background: var(--ds-c-ink-bord); }
-#pigeon-hud .ph-hints { font-family: var(--ds-font-zeef-tekst); font-size: 14px; letter-spacing: 0; }
-#pigeon-hud .ph-hints span { color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); font-size: 14px; }
-#pigeon-hud .ph-hints.kort .meer { display: none; }
-#pigeon-hud .ph-hints .hot { color: var(--ds-c-ink-bord); font-weight: 700; }
-#pigeon-hud .ph-hints .ph-gast, #pigeon-hud .ph-hints .ph-touch { color: var(--ds-c-inkt-zacht); }
-#pigeon-hud .ph-pop { color: var(--ds-c-ink-inkt); font-weight: 800; text-shadow: var(--ds-misdruk); background: var(--ds-c-ink-papier); padding: 0 12px; border: 2px solid var(--ds-c-ink-inkt); border-radius: 6px; }
-#pigeon-hud .ph-pop em { color: var(--ds-c-ink-bord); }
-#pigeon-hud .ph-card small { font-weight: 800; letter-spacing: 0.12em; }
-#pigeon-hud .ph-card b { font-weight: 800; }
-#pigeon-hud .ph-card i { font-family: var(--ds-font-zeef-tekst); font-size: 16px; color: var(--ds-c-ink-inkt); }
-#pigeon-hud .ph-sikkom { border-left: 8px solid var(--ds-c-rood); }
-#pigeon-hud .ph-sikkom b { font-weight: 800; color: var(--ds-c-rood-tx); }
-#pigeon-hud .ph-warn { color: var(--ds-c-rood-tx); font-weight: 800; background: var(--ds-c-rood-vlak); padding: 0 16px; border: var(--ds-lijn-zeef) solid var(--ds-c-rood); border-radius: 8px; }
-`;
 
 function initHudDom() {
-  const style = document.createElement('style');
-  style.textContent = CSS;
-  document.head.appendChild(style);
-  const root = document.createElement('div');
+    const root = document.createElement('div');
   root.id = 'pigeon-hud';
   root.innerHTML = `
     <div class="ph-panel">
@@ -680,7 +589,7 @@ function sikkom(text) {
 
 // De toetsen als toetsplaatje (keycap.js): ze lopen mee met herbinden en pad; A / D zijn twee plaatjes.
 const K_TOKEN = { WASD: 'WASD', Spatie: 'SPACE', Shift: 'SHIFT', E: 'E', F: 'F', Q: 'Q', X: 'X', C: 'C' };
-const K = (k, label, hot = false, meer = false) => `<span${hot || meer ? ` class="${[hot ? 'hot' : '', meer ? 'meer' : ''].filter(Boolean).join(' ')}"` : ''}>${k === 'A / D' ? glyphHtml('A') + glyphHtml('D') : K_TOKEN[k] ? glyphHtml(K_TOKEN[k]) : `<kbd class="hud-key">${k}</kbd>`}${label}</span>`;
+const K = (k, label, hot = false, meer = false) => `<span${hot || meer ? ` class="${[hot ? 'hot' : '', meer ? 'meer' : ''].filter(Boolean).join(' ')}"` : ''}>${k === 'A / D' ? glyphHtml('A') + glyphHtml('D') : K_TOKEN[k] ? glyphHtml(K_TOKEN[k]) : `<kbd class="ds-z-toets">${k}</kbd>`}${label}</span>`;
 
 function updateHud(dt) {
   if (!hud) return;

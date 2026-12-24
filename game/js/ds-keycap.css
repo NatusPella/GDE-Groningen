@@ -1,27 +1,28 @@
-/* Toetsplaatjes en knopglyphs als inline zetwerk (ADR 0041; docs/KEYCAP-MAAT-21-11.md). Eén regel: het plaatje is een factor van de
-   omliggende tekst (tokens --ds-kc-* in ds-tokens.css), staat op de halve letterhoogte van de regel en maakt de regel niet hoger.
-   Geldt voor toetsen, muis en controller (Kenney Input Prompts: elke glyph staat op de basislijn; de inkt wordt overal even hoog, ook bij een lage toets als Spatie of Shift) en voor tekstplaatjes
-   (een toets zonder glyph). De maatregels zijn !important: contextregels als `#hud .hc-text span` raken ook de plaatjes. Geen vaste px-maten buiten de vloeren; geen losse maten in de context-CSS (scripts/keycap_maat_test.mjs). */
+/* Toetsplaatjes en knopglyphs als inline zetwerk (ADR 0041, ADR 0096; docs/KEYCAP-MAAT-21-11.md).
+   Eén regel: het plaatje is een factor van de omliggende tekst (tokens --ds-kc-* in ds-tokens.css),
+   staat op de halve letterhoogte van de regel en maakt de regel niet hoger.
+   Geen !important: @layer a11y wint deterministisch van @layer primitives en @layer screens.
+   Geen vaste px-maten buiten de vloeren; geen losse maten in de context-CSS (scripts/keycap_maat_test.mjs). */
 
-/* hintrijen (aparte regel met toets en tekst, geen lopende tekst): een groter plaatje; de HUD-hintrijen houden de 26 px van #985 */
-.ds-kc-rij, .pm-bind, .m-foot, .m-hint, .m-acts, .gar-hint, .foto-key, .mg-stopask, .pm-ckeys, .pm-hintprev-row, .wp-glyph, .ctx-glyphs, .hud-obj-key, #cine .cine-skip { --ds-kc-cap: 1.5; }
-#hud .ctx-glyphs, #hud .wp-glyph, #hud .hud-obj-key { --ds-kc-floor: 26px; }
-/* menu's (ui-taal.md: 28 px in menu's; #1075, UI-scorekaart 0.70 punt 3): voetregels, hintrijen en knoppen met een toets krijgen een vloer van
-   28 px; lopende tekst in een menu 24 px (een plaatje van 28 px naast tekst van 15 px steekt in de regel erboven). Op 1080p waren ze 18 tot 20 px. */
-:is(#pause-menu, #shop-menu, .gm) { --ds-kc-floor: 24px; }
-:is(#pause-menu, #shop-menu, .gm) :is(.ds-kc-rij, .pm-bind, .m-foot, .m-hint, .m-acts, .pm-ckeys, .pm-hintprev-row, .gar-hint, .m-bp, .m-bg, .ds-z-knop) { --ds-kc-floor: 28px; }
-/* grote tekst (titel, uitleg): dezelfde factor, de vloer volgt de tekst */
-.ds-kc-groot { --ds-kc-cap: 1.25; }
+@layer a11y {
+  /* hintrijen (aparte regel met toets en tekst, geen lopende tekst): een groter plaatje; de HUD-hintrijen houden de 26 px van #985 */
+  .ds-kc-rij, .pm-bind, .m-foot, .m-hint, .m-acts, .gar-hint, .foto-key, .mg-stopask, .pm-ckeys, .pm-hintprev-row, .wp-glyph, .ctx-glyphs, .hud-obj-key, #cine .cine-skip { --ds-kc-cap: 1.5; }
+  #hud .ctx-glyphs, #hud .wp-glyph, #hud .hud-obj-key { --ds-kc-floor: 26px; }
+  /* menu's (ui-taal.md: 28 px in menu's; #1075): voetregels, hintrijen en knoppen met een toets krijgen een vloer van 28 px; lopende tekst 24 px. */
+  :is(#pause-menu, #shop-menu, .gm) { --ds-kc-floor: 24px; }
+  :is(#pause-menu, #shop-menu, .gm) :is(.ds-kc-rij, .pm-bind, .m-foot, .m-hint, .m-acts, .pm-ckeys, .pm-hintprev-row, .gar-hint, .ds-z-knop) { --ds-kc-floor: 28px; }
+  /* grote tekst (titel, uitleg): dezelfde factor, de vloer volgt de tekst */
+  .ds-kc-groot { --ds-kc-cap: 1.25; }
 
-/* de glyph: één teken uit het glyphfont. Inline, regelhoogte 0 zodat de regel niet hoger wordt; de inkt hangt aan de basislijn en het midden komt op --ds-kc-mid, onafhankelijk van de inkthoogte van de glyph. */
-.pad-g.pad-kn {
-  display: inline !important; box-sizing: content-box; min-width: 0; width: auto; height: auto; padding: 0; border: 0;
-  font-size: max(calc(var(--ds-kc-cap) / var(--ds-kc-ink) * var(--ds-kc-opt) * 1em), calc(var(--ds-kc-floor) / var(--ds-kc-ink) * var(--ds-kc-opt))) !important;
-  line-height: 0 !important; letter-spacing: 0 !important; word-spacing: 0; text-indent: 0; text-transform: none; font-style: normal; font-weight: normal;
-  vertical-align: calc(var(--ds-kc-ink) * (var(--ds-kc-mid) / var(--ds-kc-cap) - 0.5) * 1em) !important; margin: 0 calc(var(--ds-kc-gap) * 1em) !important; white-space: nowrap; overflow: visible;
-}
-/* de inkthoogte per glyph (data-ink, uit de fonts): een lage toets (Spatie, Shift, Tab) en de muis krijgen een groter lettertype, zodat de inkt even hoog is en het label leesbaar blijft */
-/* ink:begin (gegenereerd door scripts/input_glyph_ink.mjs) */
+  /* de glyph: één teken uit het glyphfont. Inline, regelhoogte 0 zodat de regel niet hoger wordt; de inkt hangt aan de basislijn en het midden komt op --ds-kc-mid. */
+  .pad-g.pad-kn {
+    display: inline; box-sizing: content-box; min-width: 0; width: auto; height: auto; padding: 0; border: 0;
+    font-size: max(calc(var(--ds-kc-cap) / var(--ds-kc-ink) * var(--ds-kc-opt) * 1em), calc(var(--ds-kc-floor) / var(--ds-kc-ink) * var(--ds-kc-opt)));
+    line-height: 0; letter-spacing: 0; word-spacing: 0; text-indent: 0; text-transform: none; font-style: normal; font-weight: normal;
+    vertical-align: calc(var(--ds-kc-ink) * (var(--ds-kc-mid) / var(--ds-kc-cap) - 0.5) * 1em); margin: 0 calc(var(--ds-kc-gap) * 1em); white-space: nowrap; overflow: visible;
+  }
+  /* de inkthoogte per glyph (data-ink, uit de fonts): een lage toets (Spatie, Shift, Tab) en de muis krijgen een groter lettertype */
+  /* ink:begin (gegenereerd door scripts/input_glyph_ink.mjs) */
 .pad-g.pad-kn[data-ink="410"] { --ds-kc-ink: 0.2002; }
 .pad-g.pad-kn[data-ink="411"] { --ds-kc-ink: 0.2007; }
 .pad-g.pad-kn[data-ink="492"] { --ds-kc-ink: 0.2402; }
@@ -51,27 +52,28 @@
 .pad-g.pad-kn[data-ink="1188"] { --ds-kc-ink: 0.5801; }
 /* ink:end */
 
-/* de ring links van een overslaan-hint (filmbalk, heist, trailer): op het midden van de tekstregel, zoals de glyph */
-.cine-skip-ring, .hx-skipchip > svg, .tr-skip > svg { display: inline-block !important; width: 1.4em !important; height: 1.4em !important; margin: 0 0.4em 0 0 !important; vertical-align: calc(var(--ds-kc-mid) * 1em - 0.7em) !important; }
+  /* de ring links van een overslaan-hint (filmbalk, heist, trailer): op het midden van de tekstregel, zoals de glyph */
+  .cine-skip-ring, .hx-skipchip > svg, .tr-skip > svg { display: inline-block; width: 1.4em; height: 1.4em; margin: 0 0.4em 0 0; vertical-align: calc(var(--ds-kc-mid) * 1em - 0.7em); }
 
-/* hintrijen met flex (toets, ring en tekst naast elkaar): op de basislijn, niet gecentreerd. Een flexrij centreert de VAKKEN van toets en tekst, en die hebben een verschillende regelhoogte; op de basislijn staat de glyph precies zoals in een zin. */
-.ctx-row, .wp-chip, .wp-glyph, .hud-hold, .m-hint, .m-foot, .sk-hulp > span, .hud-obj-key, .mg-stopask { align-items: baseline !important; }
+  /* hintrijen met flex (toets, ring en tekst naast elkaar): op de basislijn, niet gecentreerd. */
+  .ctx-row, .wp-chip, .wp-glyph, .hud-hold, .m-hint, .m-foot, .sk-hulp > span, .hud-obj-key, .mg-stopask { align-items: baseline; }
 
-/* het wikkelplaatje van een toets met glyph (.hud-key.is-kbg), een controllerknop (.is-pad) en de muis: inline, zodat de glyph in de regel staat */
-.hud-key.is-kbg, .m-kc.is-kbg, .hud-key.is-pad, .hud-mouse-g, .hud-wasd { display: inline !important; white-space: nowrap; margin-top: 0 !important; margin-bottom: 0 !important; }
-.ds-kc-eenheid { white-space: nowrap; } /* een toetsgroep ('A / D', 'W A S D', 'Shift + klik') of laatste woord + plaatje breekt nooit halverwege */
+  /* het wikkelplaatje van een toets met glyph (.ds-z-toets.is-kbg), een controllerknop (.is-pad) en de muis: inline, zodat de glyph in de regel staat */
+  .ds-z-toets.is-kbg, .ds-z-toets.is-pad, .hud-mouse-g, .hud-wasd { display: inline; white-space: nowrap; margin-top: 0; margin-bottom: 0; }
+  .ds-kc-eenheid { white-space: nowrap; }
 
-/* de getekende muis (terugval) en de houdring volgen de tekst */
-.hud-mouse { display: inline-block; height: calc(var(--ds-kc-cap) * 1em); width: calc(var(--ds-kc-cap) * 0.7em); vertical-align: calc(var(--ds-kc-cap) * -0.5em + 0.3em); flex: none; }
+  /* de getekende muis (terugval) en de houdring volgen de tekst */
+  .hud-mouse { display: inline-block; height: calc(var(--ds-kc-cap) * 1em); width: calc(var(--ds-kc-cap) * 0.7em); vertical-align: calc(var(--ds-kc-cap) * -0.5em + 0.3em); flex: none; }
 
-/* het tekstplaatje: een toets zonder glyph ('[', ']', een woord). Letter 0.8 em met vloer 13 px, hoogte 1.25 em met vloer 18 px. Geen schaduw in lopende tekst. */
-.hud-key:not(.is-kbg):not(.is-pad) {
-  display: inline-block; box-sizing: border-box; text-align: center; white-space: nowrap; letter-spacing: 0; text-transform: none;
-  font-size: max(calc(var(--ds-kc-letter) * 1em), var(--ds-kc-letter-min)) !important;
-  line-height: calc(var(--ds-kc-cap) / var(--ds-kc-letter) * 1em) !important; height: auto !important; min-height: var(--ds-kc-floor) !important;
-  min-width: max(calc(var(--ds-kc-cap) / var(--ds-kc-letter) * 1em), var(--ds-kc-floor)) !important; padding: 0 0.4em !important; margin: 0 0.1em !important;
-  vertical-align: calc(var(--ds-kc-lift) * 1em) !important; border-radius: 0.3em;
+  /* het tekstplaatje: een toets zonder glyph ('[', ']', een woord). Letter 0.8 em met vloer 13 px, hoogte 1.25 em met vloer 20 px. */
+  .ds-z-toets:not(.is-kbg):not(.is-pad) {
+    display: inline-block; box-sizing: border-box; text-align: center; white-space: nowrap; letter-spacing: 0; text-transform: none;
+    font-size: max(calc(var(--ds-kc-letter) * 1em), var(--ds-kc-letter-min));
+    line-height: calc(var(--ds-kc-cap) / var(--ds-kc-letter) * 1em); height: auto; min-height: var(--ds-kc-floor);
+    min-width: max(calc(var(--ds-kc-cap) / var(--ds-kc-letter) * 1em), var(--ds-kc-floor)); padding: 0 0.4em; margin: 0 0.1em;
+    vertical-align: calc(var(--ds-kc-lift) * 1em); border-radius: 0.3em;
+  }
+  .hud-wasd > .ds-z-toets:not(.is-kbg) { margin: 0 0.05em; }
+  /* een toets zonder eigen knop in deze situatie staat in het acties-wiel: de knop Overzicht, ingedrukt gehouden */
+  .is-wiel::after { content: " houd"; font-size: 0.7em; font-weight: 700; letter-spacing: 0; text-transform: none; }
 }
-.hud-wasd > .hud-key:not(.is-kbg) { margin: 0 0.05em !important; }
-/* een toets zonder eigen knop in deze situatie staat in het acties-wiel: de knop Overzicht, ingedrukt gehouden (glyphs.js, controls.js wheelItemsFor) */
-.is-wiel::after { content: " houd"; font-size: 0.7em; font-weight: 700; letter-spacing: 0; text-transform: none; }

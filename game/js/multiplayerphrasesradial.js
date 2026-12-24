@@ -15,18 +15,6 @@ import { hoofdspeler } from './players.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
 
-const CSS = `
-#coop-wiel { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 720; box-sizing: border-box; width: min(520px, 92vw); padding: var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-body); pointer-events: auto; }
-#coop-wiel h3 { margin: 0 0 var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); }
-#coop-wiel .cw-rooster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-2); }
-#coop-wiel .cw-knop { display: flex; align-items: center; gap: var(--ds-s-3); min-height: var(--ds-doel-aanraken); padding: 0 var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); font: inherit; text-align: left; cursor: pointer; }
-#coop-wiel .cw-knop .ic { width: 1.1em; height: 1.1em; }
-#coop-wiel .cw-knop:hover, #coop-wiel .cw-knop:focus-visible, #coop-wiel .cw-knop.cw-chosen { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); }
-#coop-wiel .cw-voet { margin-top: var(--ds-s-3); padding-top: var(--ds-s-2); border-top: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); font-size: var(--ds-t-hulp); }
-#coop-wiel p { margin: 0 0 var(--ds-s-2); line-height: var(--ds-lh-tekst); }
-#coop-wiel .cw-aan { min-height: var(--ds-doel-aanraken); padding: 0 var(--ds-s-4); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); font: inherit; cursor: pointer; }
-#coop-wiel :is(button):focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-`;
 
 let worldRef = null, el = null, styled = false, open = false, pagina = 'zinnen', chosen = null, lastHtml = '', padPrev = { a: false, b: false, lb: false, rb: false };
 
@@ -37,8 +25,7 @@ const canOpen = (w) => !!(w && isSamenSessie(w) && w.coopNet && !w.paused && !w.
 function ensureStyle() {
   if (styled || typeof document === 'undefined') return;
   styled = true;
-  const s = document.createElement('style'); s.id = 'style-coopwiel'; s.textContent = CSS; document.head.appendChild(s);
-}
+  }
 
 function html() {
   if (!phrasesEnabled()) {

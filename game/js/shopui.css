@@ -1,7 +1,8 @@
+@layer screens {
 /* De winkel (shopui.js) als zeefdruk (ADR 0040, #999): één papieren paneel, links het aanbod, rechts de gekozen
    regel (3D-voorbeeld, balkjes, bon, prijs en de ene gele koopknop). Basis: menu.css met ds-menu-zeef.css;
    alleen var(--ds-...) uit ds-tokens.css, componenten uit ds-components.css (.ds-z-*). */
-#shop-menu { position: fixed; inset: 0; z-index: 41; display: none; }
+#shop-menu { position: fixed; inset: 0; z-index: var(--ds-laag-menu); display: none; }
 #shop-menu.visible { display: block; animation: m-fade 0.2s ease-out; }
 #shop-menu .sm-panel { left: 80px; right: 80px; top: var(--mt); bottom: var(--mb); }
 /* het accent: een bordgroene balk onder de kop (geen winkelkleur: de winkel herken je aan naam en pictogram) */
@@ -150,4 +151,5 @@
   #shop-menu.sm-kleding .sm-detail { grid-column: 2; grid-row: 1; align-self: start; max-height: 100%; overflow-y: auto; }
   #shop-menu.sm-kleding .sm-status { grid-column: 2; grid-row: 2; }
   #shop-menu.sm-kleding .sm-undorow { grid-column: 2; grid-row: 3; }
+}
 }

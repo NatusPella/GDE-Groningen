@@ -76,7 +76,7 @@ function toonWijzer(v, wind, hoek) {
     wijzer = document.createElement('div');
     wijzer.id = 'windwijzer';
     wijzer.setAttribute('role', 'img');
-    wijzer.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" class="ww-ring"/><path class="ww-pijl" d="M0 -13 L6 5 L0 1 L-6 5 Z"/></svg><b class="ww-snel"></b><span class="ww-trim"><i></i><b class="ww-doel"></b></span><span class="ww-keys"><span class="hud-key">Q</span> aan <span class="hud-key">Z</span> vieren</span>';
+    wijzer.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" class="ww-ring"/><path class="ww-pijl" d="M0 -13 L6 5 L0 1 L-6 5 Z"/></svg><b class="ww-snel"></b><span class="ww-trim"><i></i><b class="ww-doel"></b></span><span class="ww-keys"><span class="ds-z-toets">Q</span> aan <span class="ds-z-toets">Z</span> vieren</span>';
     document.body.appendChild(wijzer);
   }
   wijzer.hidden = false;

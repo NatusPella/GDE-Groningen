@@ -35,7 +35,7 @@ import { cheatsOpen, anyCheatOn } from './cheats.js';
 import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.js';
 import { partName, STEPS as STORY_STEPS, PARTS as STORY_PARTS, WHY as STORY_WHY } from './storyarc.js';
 import { DOSSIERS } from './characterdossiers.js';
-import { dagboekHtml, DAGBOEK_CSS } from './verhaaldagboek.js';
+import { dagboekHtml } from './verhaaldagboek.js';
 import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason, bewaarStand } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
 import { stopCoopNet, genoegSpelers } from './coopnet.js';
@@ -596,7 +596,7 @@ export function resolveSection(name, ids, isPrestart = false) {
   const known = SECTIONS.some(([s]) => s === name);
   return { name: 'spel', sub: 'overzicht', locked: known };
 }
-const key = (k) => `<span class="hud-key">${k}</span>`;
+const key = (k) => `<span class="ds-z-toets">${k}</span>`;
 
 const CHEV_L = icoon('terug');
 const CHEV_R = icoon('volgende');
@@ -616,7 +616,7 @@ function subtabsHtml(of, label) {
   // DS3 (ds-micro.css): de nav draagt .ds-m-tabs en de glijdende streep; de stip op een tab met [data-new] poppen met .ds-m-nieuw
   return `<div class="m-tabs"><nav class="m-tablist ds-m-tabs" role="tablist" aria-label="${label}">` + SUBTABS[of].map(([id, text]) =>
     `<button type="button" role="tab" class="m-tab ds-m-nieuw${inGameOnly(of, id) ? ' pm-ingame' : ''}" data-of="${of}" data-subtab="${id}" aria-selected="false">${esc(text)}<small data-count="${id}"></small></button>`).join('') + '<span class="ds-m-tabs__lijn" aria-hidden="true"></span></nav>' +
-    (of === 'controls' ? '<span class="m-grow"></span><button type="button" class="m-bt" data-goto-sub="settings:besturing">Terug naar Instellingen</button>' : '') + '</div>';
+    (of === 'controls' ? '<span class="m-grow"></span><button type="button" class="ds-z-knop--ghost" data-goto-sub="settings:besturing">Terug naar Instellingen</button>' : '') + '</div>';
 }
 
 // #1257: a label or note may carry {TOKEN}s ({N}, {SHIFT}+{N}); they are keycaps here, never raw braces.
@@ -662,7 +662,7 @@ function bindChangeText() {
     : 'Alles staat op de standaard';
 }
 function keyChangedRow() {
-  return `<div class="m-li pm-row pm-keys-changed" data-keys-changed>${rowName('Aangepast', `<span data-keys-text>${esc(bindChangeText())}</span>`)}<button type="button" class="m-bg" data-action="binds-reset-all">Terug naar standaard</button></div>`;
+  return `<div class="m-li pm-row pm-keys-changed" data-keys-changed>${rowName('Aangepast', `<span data-keys-text>${esc(bindChangeText())}</span>`)}<button type="button" class="ds-z-knop--secundair" data-action="binds-reset-all">Terug naar standaard</button></div>`;
 }
 // De telling bij "Aangepast" volgt elke wijziging, ook als de rij er al staat (#894).
 function syncKeyChanged() {
@@ -681,7 +681,7 @@ function fixedKeysHtml() {
     ['F11', 'Volledig scherm (ook {ALT}+{ENTER})'],
     ['Muis', 'Kijken, richten en schieten'],
   ];
-  return '<div class="pm-fixed">' + rows.map(([k, v]) => `<div class="pm-fixed-row"><span class="m-kc is-kbg">${keyLabelHtml(k)}</span><span>${keyText(v)}</span></div>`).join('') + '</div>';
+  return '<div class="pm-fixed">' + rows.map(([k, v]) => `<div class="pm-fixed-row"><span class="ds-z-toets is-kbg">${keyLabelHtml(k)}</span><span>${keyText(v)}</span></div>`).join('') + '</div>';
 }
 
 // #894: dezelfde toets doet in verschillende situaties iets anders (E is gebruiken, instappen,
@@ -702,7 +702,7 @@ function keyReuseHtml() {
     .sort((a, b) => b[1].length - a[1].length).slice(0, 4);
   if (!dubbel.length) return '';
   return '<div class="pm-keyreuse"><b>Dezelfde toets, meer taken</b>' +
-    dubbel.map(([k, lijst]) => `<div class="pm-keyreuse-row"><span class="m-kc is-kbg">${glyphHtml(k)}</span><span>${esc(lijst.join(' · '))}</span></div>`).join('') + '</div>';
+    dubbel.map(([k, lijst]) => `<div class="pm-keyreuse-row"><span class="ds-z-toets is-kbg">${glyphHtml(k)}</span><span>${esc(lijst.join(' · '))}</span></div>`).join('') + '</div>';
 }
 
 // #980: Instellingen > Camera opent met wat er nu staat, in één blik: de stand, de beeldhoek en
@@ -719,7 +719,7 @@ function camNowHtml() {
 function hintsNowHtml() {
   return '<div class="pm-hintprev" data-hintprev role="group" aria-label="Zo zien hints eruit">' +
     '<span class="m-eb">Zo zien hints eruit</span>' +
-    '<span class="pm-hintprev-row" data-hintprev-row aria-live="polite"><span class="m-kc is-kbg">' + glyphHtml('E') + '</span><span>Instappen</span></span></div>';
+    '<span class="pm-hintprev-row" data-hintprev-row aria-live="polite"><span class="ds-z-toets is-kbg">' + glyphHtml('E') + '</span><span>Instappen</span></span></div>';
 }
 
 // De feiten bovenaan Camera en het hintvoorbeeld onder Hints volgen elke wijziging meteen (#980).
@@ -751,7 +751,7 @@ function syncNowFacts(st = getSettings()) {
       voorbeeld.dataset.stand = sig;
       voorbeeld.innerHTML = stand === 'uit' ? '<span class="mut">Hints staan uit.</span>'
         : stand === 'pad' ? `${pg('y')}<span>Instappen</span>`
-          : `<span class="m-kc is-kbg">${glyphHtml('E')}</span><span>Instappen</span>`;
+          : `<span class="ds-z-toets is-kbg">${glyphHtml('E')}</span><span>Instappen</span>`;
     }
   }
   // zonder hints heeft "Hints tonen voor" geen gevolg: de kiezer gaat opzij in plaats van dood te lopen
@@ -770,11 +770,11 @@ function settingsHtml() {
     <div class="pm-confirm pm-resetbox" data-reset-confirm hidden>
       <p><b>Alles terug naar de standaard?</b> Beeld, geluid, camera, hints, ondertitels, beweging, tekstgrootte en de hulpinstellingen gaan terug naar hoe het spel begon. Je toetsen en knoppen, je naam en de keuze voor Samen spelen blijven staan.</p>
       <p class="mut" data-reset-count></p>
-      <div class="m-acts"><button type="button" class="m-bg" data-action="reset-tab-go" hidden>Alleen dit tabblad</button><button type="button" class="m-bp" data-action="reset-go">Alles herstellen</button><button type="button" class="m-bt" data-action="reset-cancel">Annuleren</button></div>
+      <div class="m-acts"><button type="button" class="ds-z-knop--secundair" data-action="reset-tab-go" hidden>Alleen dit tabblad</button><button type="button" class="ds-z-knop" data-action="reset-go">Alles herstellen</button><button type="button" class="ds-z-knop--ghost" data-action="reset-cancel">Annuleren</button></div>
     </div>
     <div class="pm-confirm pm-resetbox" data-reset-undo hidden>
       <p data-reset-undo-text>Alles staat weer op de standaard.</p>
-      <div class="m-acts"><button type="button" class="m-bg" data-action="reset-undo">Ongedaan maken</button><button type="button" class="m-bt" data-action="reset-dismiss">Sluiten</button></div>
+      <div class="m-acts"><button type="button" class="ds-z-knop--secundair" data-action="reset-undo">Ongedaan maken</button><button type="button" class="ds-z-knop--ghost" data-action="reset-dismiss">Sluiten</button></div>
     </div>
     ${tab('video', `
       <div class="pm-advice" data-bench-banner hidden></div>
@@ -790,17 +790,17 @@ function settingsHtml() {
       ${picker('worldColor', 'Wereldkleur', [['uit', 'Uit'], ['subtiel', 'Subtiel'], ['drukwerk', 'Drukwerk']], 'De kleuren van de wereld sluiten aan op het drukwerk van het spel; gevels, gras en straat na een herstart, licht en korrel meteen')}
       <!-- De benchmark hoort bij de beeldinstellingen, niet verstopt onder "Meer opties": hij
            beantwoordt juist de vraag welke stand bij deze computer past (spelersfeedback 15-11). -->
-      <div class="m-li pm-row">${rowName('Automatisch kiezen', 'Meet een paar seconden hoe soepel Grunn hier loopt en kies de mooiste stand die 60 fps haalt')}<button type="button" class="m-bg" data-action="gfx-remeasure">Opnieuw meten</button></div>
-      <div class="m-li pm-row">${rowName('Prestatietest', 'Meet hoe soepel Grunn op deze computer draait en welke stand daarbij past (±1 min)')}<button type="button" class="m-bg" data-action="bench">Test starten</button></div>
+      <div class="m-li pm-row">${rowName('Automatisch kiezen', 'Meet een paar seconden hoe soepel Grunn hier loopt en kies de mooiste stand die 60 fps haalt')}<button type="button" class="ds-z-knop--secundair" data-action="gfx-remeasure">Opnieuw meten</button></div>
+      <div class="m-li pm-row">${rowName('Prestatietest', 'Meet hoe soepel Grunn op deze computer draait en welke stand daarbij past (±1 min)')}<button type="button" class="ds-z-knop--secundair" data-action="bench">Test starten</button></div>
       <div class="pm-confirm" data-bench-confirm hidden>
         <p data-bench-text></p>
-        <div class="m-acts"><button type="button" class="m-bp" data-action="bench-go">Starten</button><button type="button" class="m-bt" data-action="bench-cancel">Annuleren</button></div>
+        <div class="m-acts"><button type="button" class="ds-z-knop" data-action="bench-go">Starten</button><button type="button" class="ds-z-knop--ghost" data-action="bench-cancel">Annuleren</button></div>
       </div>
-      <div class="m-li pm-row">${rowName('Diagnose', keyText('Videokaart, schermverversing en snelheid in één blok om te kopiëren of door te sturen ({CTRL}+{SHIFT}+{G})'))}<button type="button" class="m-bg" data-action="gpuinfo">Technische info kopiëren</button><button type="button" class="m-bt" data-action="meld" title="Opent de meldpagina in je browser">Melden</button></div>
+      <div class="m-li pm-row">${rowName('Diagnose', keyText('Videokaart, schermverversing en snelheid in één blok om te kopiëren of door te sturen ({CTRL}+{SHIFT}+{G})'))}<button type="button" class="ds-z-knop--secundair" data-action="gpuinfo">Technische info kopiëren</button><button type="button" class="ds-z-knop--ghost" data-action="meld" title="Opent de meldpagina in je browser">Melden</button></div>
       <div class="pm-confirm" data-gpu-warn hidden>
         <p data-gpu-warn-text></p>
         <p data-gpu-help hidden>Zo kies je de snelle videokaart in Windows: open Instellingen › Systeem › Beeldscherm › Graphics, kies GDE Groningen in de lijst (of voeg de app toe met Bladeren), klik op Opties en kies Hoge prestaties. Start het spel daarna opnieuw. Zit je beeldscherm aan het moederbord in plaats van aan de videokaart, steek de kabel dan in de videokaart.</p>
-        <div class="m-acts"><button type="button" class="m-bt" data-action="gpu-help">Uitleg</button></div>
+        <div class="m-acts"><button type="button" class="ds-z-knop--ghost" data-action="gpu-help">Uitleg</button></div>
       </div>
       <!-- 13-12: één keuze (Beeldkwaliteit) zet alles; wie zelf wil stellen vindt de losse knoppen hier bij elkaar. -->
       ${disclosure('video', 'Geavanceerd', 'Resolutie, schaduwen, zichtafstand en drukte los instellen', `
@@ -878,9 +878,9 @@ function settingsHtml() {
       ${picker('bukMode', 'Bukken', [['houd', 'Vasthouden'], ['tik', 'Tikken: aan en uit'], ['beide', 'Beide: tik zet vast, vasthouden bukt even']], 'Met een tik blijf je gebukt tot je nog eens tikt of springt of sprint')}
       ${toggle('invertPadY', 'Rechterstick andersom dan de muis', 'Draait alleen de stick nog eens om, los van de muis')}
       <div class="m-gh"><span>Toetsenbord</span></div>
-      <div class="m-li pm-row">${rowName('Toetsen aanpassen', 'Elke toets een andere functie geven; zit een toets al op iets anders, dan ruilen ze')}<button type="button" class="m-bg" data-goto-sub="controls:toetsen">Aanpassen</button></div>
+      <div class="m-li pm-row">${rowName('Toetsen aanpassen', 'Elke toets een andere functie geven; zit een toets al op iets anders, dan ruilen ze')}<button type="button" class="ds-z-knop--secundair" data-goto-sub="controls:toetsen">Aanpassen</button></div>
       ${keyChangedRow()}
-      <div class="m-li pm-row">${rowName('Toetsenoverzicht', 'Alle toetsen per situatie, om na te lezen')}<button type="button" class="m-bg" data-goto-sub="controls:overzicht">Bekijken</button></div>
+      <div class="m-li pm-row">${rowName('Toetsenoverzicht', 'Alle toetsen per situatie, om na te lezen')}<button type="button" class="ds-z-knop--secundair" data-goto-sub="controls:overzicht">Bekijken</button></div>
       ${disclosure('keys-fixed', 'Deze toetsen liggen vast', '{ESC}, {ENTER}, {ARROWS} en de functietoetsen', fixedKeysHtml())}
       <div class="m-gh"><span>Controller</span></div>
       ${picker('padLayout', 'Controllerindeling', [['auto', 'Automatisch'], ['xbox', 'Onderste knop bevestigt (A B X Y)'], ['switch', 'Rechterknop bevestigt (A en B, X en Y omgewisseld)'], ['ps', 'Vormknoppen'], ['deck', 'Draagbare spelcomputer']], 'Automatisch kiest wat er aangesloten is. Meldt je controller zich anders dan hij is (bijvoorbeeld via een koppelprogramma), kies dan zelf; knoppen en hints volgen je keuze')}
@@ -889,8 +889,8 @@ function settingsHtml() {
       ${slider('padSteerCurve', 'Stuurcurve van de stick', 0, 1, 0.05, 'Links is de uitslag evenredig, rechts stuurt een kleine uitslag fijner')}
       ${toggle('rumble', 'Trillen', 'Bij klappen, schoten en botsingen, als je controller dat kan')}
       ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Minder beweging', 'keer')}
-      <div class="m-li pm-row">${rowName('Knoppen indelen', 'Elke knop een andere functie geven')}<button type="button" class="m-bg" data-goto-sub="controls:knoppen">Indelen</button></div>
-      <div class="m-li pm-row">${rowName('Controller testen', 'Welk pad wordt herkend en welke knop doet wat')}<button type="button" class="m-bg" data-pad-test>Testen</button></div>
+      <div class="m-li pm-row">${rowName('Knoppen indelen', 'Elke knop een andere functie geven')}<button type="button" class="ds-z-knop--secundair" data-goto-sub="controls:knoppen">Indelen</button></div>
+      <div class="m-li pm-row">${rowName('Controller testen', 'Welk pad wordt herkend en welke knop doet wat')}<button type="button" class="ds-z-knop--secundair" data-pad-test>Testen</button></div>
       <div class="m-gh"><span>Aanraken</span></div>
       ${picker('touchControls', 'Aanraakbediening', [['auto', 'Automatisch'], ['aan', 'Aan'], ['uit', 'Uit']], 'Knoppen op het scherm voor telefoon en tablet; wisselen werkt na een herstart')}
       ${picker('touchGrootte', 'Grootte van de knoppen', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extra', 'Extra groot']], 'Grotere knoppen voor wie moeilijk raakt')}
@@ -900,8 +900,8 @@ function settingsHtml() {
       ${picker('polsstokToets', 'Toets voor de polsstok', [['x', 'X'], ['u', 'U'], ['j', 'J'], ['i', 'I'], ['uit', 'Uit']], 'Houd de toets vast om de polsstok te laden en laat los om over een sloot of kade te springen')}
       ${toggle('zweven', 'Zweven na een hoge val', 'Houd Spatie vast in de lucht na een val van minstens 4 m: je zweeft zacht naar beneden, zonder valschade')}
       ${picker('voetbalIndeling', 'Toetsen in de wedstrijd', [['standaard', 'Standaard'], ['klassiek', 'Klassiek (J K L)']], 'Standaard: {F} pass, {E} lang, {SPATIE} schot. Klassiek: J pass, L lang, K schot, U tackle, I wissel. Alleen voor jezelf, ook in Samen spelen')}
-      <div class="m-li pm-row">${rowName('Toetshints in beeld', 'Aan of uit, en voor toetsenbord of controller')}<button type="button" class="m-bg" data-goto-sub="settings:hints">Hints</button></div>
-      <div class="m-li pm-row">${rowName('Hulp en oefenronde', 'Uitleg over de besturing en een rustige oefenronde')}<button type="button" class="m-bg" data-goto-sub="controls:hulp">Openen</button></div>`,
+      <div class="m-li pm-row">${rowName('Toetshints in beeld', 'Aan of uit, en voor toetsenbord of controller')}<button type="button" class="ds-z-knop--secundair" data-goto-sub="settings:hints">Hints</button></div>
+      <div class="m-li pm-row">${rowName('Hulp en oefenronde', 'Uitleg over de besturing en een rustige oefenronde')}<button type="button" class="ds-z-knop--secundair" data-goto-sub="controls:hulp">Openen</button></div>`,
       `${pane('Besturing', 'Hoe je speelt', `<p>Alles staat per apparaat bij elkaar: de muis, het toetsenbord, de controller en het scherm. Een toets die je wijzigt ruilt met de toets die er al zat, dus twee dingen op één toets kan niet.</p>
 <p>De hints in beeld wisselen vanzelf tussen toetsen en knoppen, naar wat je het laatst gebruikte.</p>
 ${keyReuseHtml()}
@@ -929,7 +929,7 @@ ${keyReuseHtml()}
       ${picker('minimapNorth', 'Minimap met noord boven', [['nooit', 'Nooit'], ['lucht', 'In de lucht'], ['altijd', 'Altijd']], 'Op de grond draait de kaart mee. Bij "In de lucht" staat noord boven in een vliegtuig of helikopter')}
       ${toggle('heleKaart', 'Hele kaart tonen', 'Ook wat je nog niet ontdekte: namen en plekken, ook de grenzen. Uit: de kaart vult zich waar je komt')}
       <div class="m-gh"><span>Over het spel</span></div>
-      <div class="m-li pm-row">${rowName('Over GDE', 'Versie, wat er nieuw is, credits en licenties')}<button type="button" class="m-bg" data-goto="over">Openen</button></div>`, `${pane('Interface', 'Wat je ziet', '<p>Bij behoefte toont alleen wat nu telt; Altijd houdt alles in beeld; Minimaal laat alleen sterren, doel, ondertitels, de kaart en de snelheidsmeter over.</p><p class="mut">Over GDE met de versie, de wijzigingen en de credits staat onderaan dit tabblad.</p>')}`)}
+      <div class="m-li pm-row">${rowName('Over GDE', 'Versie, wat er nieuw is, credits en licenties')}<button type="button" class="ds-z-knop--secundair" data-goto="over">Openen</button></div>`, `${pane('Interface', 'Wat je ziet', '<p>Bij behoefte toont alleen wat nu telt; Altijd houdt alles in beeld; Minimaal laat alleen sterren, doel, ondertitels, de kaart en de snelheidsmeter over.</p><p class="mut">Over GDE met de versie, de wijzigingen en de credits staat onderaan dit tabblad.</p>')}`)}
     ${tab('hints', `
       ${hintsNowHtml()}
       <div class="m-gh"><span>In beeld</span></div>
@@ -942,10 +942,10 @@ ${keyReuseHtml()}
       ${picker('readingTime', 'Leestijd van uitleg', [['normaal', 'Normaal'], ['ruim', 'Ruim'], ['geen', 'Geen timer']], 'Hoe lang tip- en uitlegkaarten blijven staan; bij "geen timer" wacht een uitlegkaart op een klik of {ENTER}, en een regel in een scène zonder stem op {ENTER} of een tik (niet bij Samen spelen)')}
       ${picker('notifyLevel', 'Meldingen', [['veel', 'Veel'], ['normaal', 'Normaal'], ['weinig', 'Weinig'], ['belangrijk', 'Alleen belangrijk']], 'Hoeveel meldingen er tijdens het spelen in beeld komen; ze komen gespreid. Gevaar en politie komen altijd. Wat je mist staat in het logboek')}
       <div class="m-gh"><span>Terugkijken</span></div>
-      <div class="m-li pm-row">${rowName('Tekstlog', 'De laatste uitleg en tips opnieuw lezen')}<button type="button" class="m-bg" data-card-log>Openen</button></div>
+      <div class="m-li pm-row">${rowName('Tekstlog', 'De laatste uitleg en tips opnieuw lezen')}<button type="button" class="ds-z-knop--secundair" data-card-log>Openen</button></div>
       <details class="pm-errfold" data-missed-fold><summary>Gemiste meldingen <span class="mut" data-missed-count></span></summary><ol class="pm-errlog" data-missed-notices></ol></details>
       <details class="pm-errfold" data-kaartsignalen><summary>Kaartsignalen: wat betekenen de rand en het pling?</summary>${legendHtml((n) => icoon(n, { maat: 'm' }))}</details>
-      <div class="m-li pm-row">${rowName('Uitleg opnieuw tonen', 'Alle uitlegkaarten, contexthints en geleerde toetshints beginnen weer als nieuw')}<button type="button" class="m-bg" data-hints-reset>Opnieuw</button></div>`, `${pane('Hints & uitleg', 'Hulp in beeld', '<p>Toetshints en korte tips voor nieuwe spelers. Je kunt ze altijd uitzetten.</p>')}`)}
+      <div class="m-li pm-row">${rowName('Uitleg opnieuw tonen', 'Alle uitlegkaarten, contexthints en geleerde toetshints beginnen weer als nieuw')}<button type="button" class="ds-z-knop--secundair" data-hints-reset>Opnieuw</button></div>`, `${pane('Hints & uitleg', 'Hulp in beeld', '<p>Toetshints en korte tips voor nieuwe spelers. Je kunt ze altijd uitzetten.</p>')}`)}
     ${tab('online', `<div class="pm-online" data-online-instelling></div>`, `${pane('Samen spelen', 'Je naam en je akkoord', '<p>Alleen bij Samen spelen gaat er iets naar buiten. Hier pas je je naam aan (andere spelers zien hem) of trek je je akkoord in; bij Samen spelen vraagt het spel er dan opnieuw om.</p>')}`)}
     ${tab('a11y', `
       ${picker('colorBlind', 'Kleurenblind', [['uit', 'Uit'], ['deuteranopie', COLOR_BLIND_LABELS.deuteranopie], ['protanopie', COLOR_BLIND_LABELS.protanopie], ['tritanopie', COLOR_BLIND_LABELS.tritanopie]], 'Andere kleuren voor markers, routes, kaart en HUD; rechts zie je meteen hoe ze eruitzien')}
@@ -972,11 +972,11 @@ ${keyReuseHtml()}
 <div class="pm-a11yprev" role="img" aria-label="Proef: markerkleuren, routelijnen en tekst op deze stand">
   <div class="pm-a11y-marks">${['ok', 'danger', 'mission', 'user', 'job', 'care', 'police'].map((r) => `<span class="pm-a11y-mk" data-mk="${r}">${({ ok: 'goed', danger: 'gevaar', mission: 'missie', user: 'doel', job: 'baan', care: 'zorg', police: 'politie' })[r]}</span>`).join('')}</div>
   <div class="pm-a11y-routes"><span class="pm-a11y-route" data-route="verhaal"></span><span class="pm-a11y-route" data-route="doel"></span><span class="pm-a11y-route" data-route="klus"></span></div>
-  <div class="pm-a11y-shake"><button type="button" class="m-bg" data-shake-proef>Proef het schudden</button><span class="pm-shake-box" data-shake-box aria-hidden="true">klap</span><span class="mut" data-shake-msg role="status"></span></div>
+  <div class="pm-a11y-shake"><button type="button" class="ds-z-knop--secundair" data-shake-proef>Proef het schudden</button><span class="pm-shake-box" data-shake-box aria-hidden="true">klap</span><span class="mut" data-shake-msg role="status"></span></div>
   <div class="pm-a11y-text"><span class="pm-a11y-13">13 px: een bericht op het scherm</span><span class="pm-a11y-20">20 px: een regel in het menu</span></div>
 </div>
 <p class="mut">Zo zie je de kleuren, lijnen en letters nu. Ondertitels stel je in onder Geluid &amp; ondertitels.</p>`)}`)}
-    <div class="m-acts pm-reset-voet"><button type="button" class="m-bg" data-action="reset" hidden>Standaard herstellen</button></div>`; // UX-audit 23-11: herstellen onderaan, niet op de koplijn naast de titel
+    <div class="m-acts pm-reset-voet"><button type="button" class="ds-z-knop--secundair" data-action="reset" hidden>Standaard herstellen</button></div>`; // UX-audit 23-11: herstellen onderaan, niet op de koplijn naast de titel
 }
 // #980: Opslaan & stoppen opent met de stand van deze speelsessie: hoelang je speelt, wanneer het
 // spel voor het laatst bewaard werd en in welke savegame. Zo zie je wat "Spel opslaan" overschrijft.
@@ -1011,7 +1011,7 @@ function saveFactsInner() {
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
     '<span class="sp-hulp">Nu opslaan maakt een eigen savegame. Het spel bewaart ook vanzelf; de laatste drie automatische savegames staan bij Savegames.</span>' +
-    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
+    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}<button type="button" class="ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
 }
 function saveFactsHtml() {
   return '';
@@ -1041,22 +1041,22 @@ function spelHtml() {
           <section class="ds-z-kaart sp-spel" data-save-now aria-label="Dit spel"></section>
           <p class="pm-status sp-hulp" data-game-status role="status"></p>
           <section><h3 class="ds-z-tussenkop">Het spel verlaten</h3>
-            <div class="sp-stop"><b>Naar het hoofdmenu</b><span>Je spel wordt eerst opgeslagen. Daarna kies je een ander spel of Samen spelen.</span><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="menu" title="Opslaan en naar het hoofdmenu">Naar het menu</button></div>
-            ${DESKTOP ? `<div class="sp-stop"><b>Afsluiten</b><span>Slaat je spel op en sluit het spel.</span><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="exit" title="Opslaan en het spel sluiten">Afsluiten</button></div>` : ''}
+            <div class="sp-stop"><b>Naar het hoofdmenu</b><span>Je spel wordt eerst opgeslagen. Daarna kies je een ander spel of Samen spelen.</span><button type="button" class="ds-z-knop--secundair sp-kleinknop" data-action="menu" title="Opslaan en naar het hoofdmenu">Naar het menu</button></div>
+            ${DESKTOP ? `<div class="sp-stop"><b>Afsluiten</b><span>Slaat je spel op en sluit het spel.</span><button type="button" class="ds-z-knop--secundair sp-kleinknop" data-action="exit" title="Opslaan en het spel sluiten">Afsluiten</button></div>` : ''}
           </section>
         </div>
         <div class="sp-kol">
           <section><h3 class="ds-z-tussenkop">Opnieuw beginnen</h3>
-            <div class="sp-stop"><b>Nieuw spel</b><span data-nieuw-tekst>Begint op een nieuwe plek. Je huidige spel blijft staan.</span><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="nieuw-vraag">Nieuw spel…</button></div>
-            <div class="sp-stop sp-stop--gevaar"><b>Laatste opslag terugzetten</b><span data-terug-tekst>Zet je spel terug naar je laatste opslag. Wat je daarna deed, gaat verloren.</span><button type="button" class="ds-z-knop ds-z-knop--gevaar sp-kleinknop" data-action="terugzetten-vraag">Terugzetten…</button></div>
+            <div class="sp-stop"><b>Nieuw spel</b><span data-nieuw-tekst>Begint op een nieuwe plek. Je huidige spel blijft staan.</span><button type="button" class="ds-z-knop--secundair sp-kleinknop" data-action="nieuw-vraag">Nieuw spel…</button></div>
+            <div class="sp-stop sp-stop--gevaar"><b>Laatste opslag terugzetten</b><span data-terug-tekst>Zet je spel terug naar je laatste opslag. Wat je daarna deed, gaat verloren.</span><button type="button" class="ds-z-knop--gevaar sp-kleinknop" data-action="terugzetten-vraag">Terugzetten…</button></div>
           </section>
           <div class="pm-confirm" data-coop-load-confirm hidden>
             <p data-coop-load-text></p>
-            <div class="m-acts"><button type="button" class="m-bp" data-action="coop-load-go">Ja, sessie beëindigen en laden</button><button type="button" class="m-bg" data-action="coop-load-voorstel" data-coop-load-voorstel hidden>Stel voor aan iedereen</button><button type="button" class="m-bt" data-action="coop-load-cancel">Annuleren</button></div>
+            <div class="m-acts"><button type="button" class="ds-z-knop" data-action="coop-load-go">Ja, sessie beëindigen en laden</button><button type="button" class="ds-z-knop--secundair" data-action="coop-load-voorstel" data-coop-load-voorstel hidden>Stel voor aan iedereen</button><button type="button" class="ds-z-knop--ghost" data-action="coop-load-cancel">Annuleren</button></div>
           </div>
           <div class="pm-confirm" data-coop-new-confirm hidden>
             <p data-coop-new-text></p>
-            <div class="m-acts"><button type="button" class="m-bp" data-action="coop-new-go">Ja, sessie beëindigen en nieuw spel</button><button type="button" class="m-bt" data-action="coop-new-cancel">Annuleren</button></div>
+            <div class="m-acts"><button type="button" class="ds-z-knop" data-action="coop-new-go">Ja, sessie beëindigen en nieuw spel</button><button type="button" class="ds-z-knop--ghost" data-action="coop-new-cancel">Annuleren</button></div>
           </div>
         </div>
       </div>
@@ -1074,7 +1074,7 @@ function downloadHtml() {
   return `<div class="pm-download">
       <div class="m-gh"><span>Downloaden</span></div>
       <p class="pm-note">${DOWNLOAD_TEKST.over}</p>
-      <div class="m-acts"><button type="button" class="m-bg" data-action="download" title="Opent de downloadpagina in een nieuw tabblad">${DOWNLOAD_TEKST.knop}</button></div>
+      <div class="m-acts"><button type="button" class="ds-z-knop--secundair" data-action="download" title="Opent de downloadpagina in een nieuw tabblad">${DOWNLOAD_TEKST.knop}</button></div>
     </div>`;
 }
 // Problemen (#604): het foutrapport staat onder Over, niet meer als tabblad onder Instellingen. De
@@ -1085,11 +1085,11 @@ function problemsHtml() {
       <p class="pm-note">Gaat er iets mis, dan schrijft het spel dat hier op. Alleen op dit apparaat: er wordt niets verstuurd. Kopieer het rapport en stuur het zelf mee met je melding. Er staat niets persoonlijks in: de melding, waar in de code, de versie, je verhaalstap, een paar instellingen en het soort videokaart.</p>
       <p class="pm-errsum" data-errsum role="status"></p>
       <div class="m-acts pm-errlog-actions">
-        <button type="button" class="m-bg" data-action="errlog-copy">Kopieer het rapport</button>
-        <button type="button" class="m-bg" data-action="hitch-save" title="Bewaart de laatste haperingen op dit apparaat en kopieert ze">Hapering melden</button>
-        ${DESKTOP && DESKTOP.saveTextFile ? '<button type="button" class="m-bg" data-action="errlog-save">Opslaan als bestand</button>' : ''}
-        <button type="button" class="m-bt" data-action="errlog-clear">Wissen</button>
-        <button type="button" class="m-bg" data-action="meld" title="Opent de meldpagina in je browser">Fout of idee? Meld het ons</button>
+        <button type="button" class="ds-z-knop--secundair" data-action="errlog-copy">Kopieer het rapport</button>
+        <button type="button" class="ds-z-knop--secundair" data-action="hitch-save" title="Bewaart de laatste haperingen op dit apparaat en kopieert ze">Hapering melden</button>
+        ${DESKTOP && DESKTOP.saveTextFile ? '<button type="button" class="ds-z-knop--secundair" data-action="errlog-save">Opslaan als bestand</button>' : ''}
+        <button type="button" class="ds-z-knop--ghost" data-action="errlog-clear">Wissen</button>
+        <button type="button" class="ds-z-knop--secundair" data-action="meld" title="Opent de meldpagina in je browser">Fout of idee? Meld het ons</button>
       </div>
       <p class="pm-status" data-errlog-status role="status"></p>
       <details class="pm-errfold"><summary>Ruwe meldingen <span class="mut">voor wie wil meelezen</span></summary><ol class="pm-errlog" data-errlog></ol></details>
@@ -1106,7 +1106,7 @@ export function initPauseMenu(w) {
   // #1432: the channel list reads the manifest data; redraw it when that arrives after the menu was built
   onChannelManifest(() => syncChannels());
   channelList();
-  for (const css of ['menu.css', 'pausemenu.css']) {
+  for (const css of ['ds-screens.css', 'pausemenu.css']) {
     if (document.getElementById('style-' + css)) continue;
     const link = document.createElement('link');
     link.id = 'style-' + css;
@@ -1122,9 +1122,9 @@ export function initPauseMenu(w) {
   root.setAttribute('aria-labelledby', 'pm-title');
   root.dataset.level = 'section';
   // Eén gele knop per scherm (24-11): heeft het zichtbare paneel een eigen primaire knop, dan wordt Doorgaan in de rail een secundaire (omlijnde) knop.
-  const PRIMAIR = '.m-bp:not(:disabled), .ds-z-knop:not(.ds-z-knop--secundair, .ds-z-knop--ghost, .ds-z-knop--gevaar, :disabled, [aria-disabled="true"]), .m-bt.bz-hoofd:not(:disabled)';
+  const PRIMAIR = '.ds-z-knop:not(:disabled), .ds-z-knop:not(.ds-z-knop--secundair, .ds-z-knop--ghost, .ds-z-knop--gevaar, :disabled, [aria-disabled="true"]), .ds-z-knop--ghost.bz-hoofd:not(:disabled)';
   let syncGepland = false;
-  // Een knop telt alleen als eigen hoofdactie als hij ook echt de gele hoofdkleur draagt (een klein m-bp-chipje of badge niet).
+  // Een knop telt alleen als eigen hoofdactie als hij ook echt de gele hoofdkleur draagt (een klein ds-z-knop-chipje of badge niet).
   const geelKleur = () => { const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;background:var(--ds-zeef-primair)'; root.appendChild(t); const c = getComputedStyle(t).backgroundColor; t.remove(); return c; };
   const syncRailPrimair = () => { syncGepland = false; const p = root && root.querySelector('.pm-panel:not([hidden])'); let geel = null; root.classList.toggle('pm-eigen-primair', !!(p && [...p.querySelectorAll(PRIMAIR)].some((e) => e.offsetParent !== null && (geel = geel || geelKleur()) === getComputedStyle(e).backgroundColor))); };
   if (typeof MutationObserver === 'function') new MutationObserver(() => { if (!syncGepland) { syncGepland = true; requestAnimationFrame(syncRailPrimair); } }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'class'] });
@@ -1138,7 +1138,7 @@ export function initPauseMenu(w) {
       <nav class="pm-rail" aria-label="Pauzemenu">
         <div class="pm-inner pm-game">
           <div class="pm-q-head">${logoHtml({ sub: false, cls: 'pm-logo', decorative: true })}<b id="pm-title" class="pm-sr">Pauze</b><span class="mut pm-q-info" data-info="when"></span></div>
-          <div class="pm-rail-go"><button type="button" class="m-bp pm-go pm-ingame" data-action="resume" title="Terug naar het spel">${icon('resume', 'pm-ic')}<span>Doorgaan</span></button><button type="button" class="m-bg pm-skipscene" data-action="skip-scene" hidden>Scène overslaan</button><button type="button" class="m-bg pm-findbtn" data-find-open title="Zoek in het menu (/)" aria-label="Zoek in het menu">${icon('search', 'pm-ic')}</button></div>
+          <div class="pm-rail-go"><button type="button" class="ds-z-knop pm-go pm-ingame" data-action="resume" title="Terug naar het spel">${icon('resume', 'pm-ic')}<span>Doorgaan</span></button><button type="button" class="ds-z-knop--secundair pm-skipscene" data-action="skip-scene" hidden>Scène overslaan</button><button type="button" class="ds-z-knop--secundair pm-findbtn" data-find-open title="Zoek in het menu (/)" aria-label="Zoek in het menu">${icon('search', 'pm-ic')}</button></div>
           ${RAIL_GROUPS.map(railGroup).join('<span class="pm-rail-sp"></span>')}
           <span class="pm-rail-gap"></span>
           ${DESKTOP ? `<button type="button" class="ra pm-exit" data-action="exit" title="Vraagt eerst of je het zeker weet; je voortgang wordt opgeslagen">${icon('exit', 'pm-ic ra-ic')}<span class="ra-t">Afsluiten</span></button>` : ''}
@@ -1189,7 +1189,7 @@ export function initPauseMenu(w) {
                 <p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p>
               </div></div>
             </div>
-            <div data-of="controls" data-sub="hulp" class="pm-csub" hidden><div class="m-main"><div class="m-list pm-clist"><p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="pm-cgrid"><section class="pm-cgroup pm-help" data-help="oefenronde"><h3>Oefenronde</h3><p class="pm-hline">Zeven korte stappen: lopen, rennen, de kaart, in- en uitstappen en het menu. Zonder missie en zonder gevolgen.</p><button type="button" class="m-bt" data-practice-start>Oefenen</button></section>${basisUitlegHtml()}${helpHtml((t) => glyphHtml(t), esc)}${controlsHelpHtml()}</div></div></div></div>
+            <div data-of="controls" data-sub="hulp" class="pm-csub" hidden><div class="m-main"><div class="m-list pm-clist"><p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="pm-cgrid"><section class="pm-cgroup pm-help" data-help="oefenronde"><h3>Oefenronde</h3><p class="pm-hline">Zeven korte stappen: lopen, rennen, de kaart, in- en uitstappen en het menu. Zonder missie en zonder gevolgen.</p><button type="button" class="ds-z-knop--ghost" data-practice-start>Oefenen</button></section>${basisUitlegHtml()}${helpHtml((t) => glyphHtml(t), esc)}${controlsHelpHtml()}</div></div></div></div>
             <div data-of="controls" data-sub="aanraken" class="pm-csub" hidden><div class="m-main"><div class="m-list pm-clist"><p class="m-note pm-hline">De knoppen op het scherm doen hetzelfde als de controller. Wat je hier ziet, staat ook op je scherm tijdens het spelen.</p><p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="pm-cgrid">${touchOverviewHtml()}</div></div></div></div>
             <div data-of="controls" data-sub="toetsen" class="pm-binds pm-csub m-main" hidden></div>
             <div data-of="controls" data-sub="knoppen" class="pm-binds pm-csub m-main" hidden></div>
@@ -1201,7 +1201,7 @@ export function initPauseMenu(w) {
           <span class="m-eb">Afsluiten</span>
           <h2 class="m-h2" id="pm-quit-title">Weet je het zeker?</h2>
           <p>Je voortgang wordt opgeslagen en daarna sluit het spel. Je kunt later gewoon verdergaan waar je nu bent.</p>
-          <div class="m-acts"><button type="button" class="m-bp" data-action="exit-go">Ja, opslaan en sluiten</button><button type="button" class="m-bt" data-action="exit-cancel-ask">Annuleren</button></div>
+          <div class="m-acts"><button type="button" class="ds-z-knop" data-action="exit-go">Ja, opslaan en sluiten</button><button type="button" class="ds-z-knop--ghost" data-action="exit-cancel-ask">Annuleren</button></div>
         </div>
       </div>` : ''}
       <div class="pm-quitbox" data-exit-confirm hidden role="alertdialog" aria-modal="true" aria-label="Opslaan mislukt">
@@ -1209,7 +1209,7 @@ export function initPauseMenu(w) {
           <span class="m-eb">Stoppen</span>
           <h2 class="m-h2">Opslaan mislukt</h2>
           <p data-exit-text></p>
-          <div class="m-acts"><button type="button" class="m-bp" data-action="exit-retry">Opnieuw proberen</button><button type="button" class="m-bg danger" data-action="exit-anyway">Toch sluiten</button><button type="button" class="m-bt" data-action="exit-cancel">Annuleren</button></div>
+          <div class="m-acts"><button type="button" class="ds-z-knop" data-action="exit-retry">Opnieuw proberen</button><button type="button" class="ds-z-knop--secundair danger" data-action="exit-anyway">Toch sluiten</button><button type="button" class="ds-z-knop--ghost" data-action="exit-cancel">Annuleren</button></div>
         </div>
       </div>
       <div class="pm-quitbox pm-findbox" data-find hidden role="dialog" aria-modal="true" aria-label="Zoek in het menu">
@@ -1959,7 +1959,7 @@ let resetBackup = null;
 
 // #1656: voorinstellingen voor één hand (onehandpresets.js); per speler, lokaal
 function onehandRow() {
-  return `<div class="m-acts td-acts pm-onehand"><button type="button" class="m-bg" data-action="binds-preset-toets" title="Schieten, achterom kijken en richten op toetsen in plaats van op de muis">Alleen toetsenbord</button>${ONE_HAND_ORDER.map((n) => `<button type="button" class="m-bg" data-action="binds-preset-${n}" title="${esc(plainKeyText(ONE_HAND_PRESETS[n].uitleg))}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
+  return `<div class="m-acts td-acts pm-onehand"><button type="button" class="ds-z-knop--secundair" data-action="binds-preset-toets" title="Schieten, achterom kijken en richten op toetsen in plaats van op de muis">Alleen toetsenbord</button>${ONE_HAND_ORDER.map((n) => `<button type="button" class="ds-z-knop--secundair" data-action="binds-preset-${n}" title="${esc(plainKeyText(ONE_HAND_PRESETS[n].uitleg))}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
 }
 
 function bindPane(kind, note, extra = '') {
@@ -1967,7 +1967,7 @@ function bindPane(kind, note, extra = '') {
   const kop = kind === 'keys' ? 'Toetsenbord en muis' : 'Controller';
   return `<aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">${kop}</span><h2 class="m-h2 td-h2">${titel}</h2></div>` +
     `<p>${braceKeysHtml(note)}</p>${kind === 'keys' ? '<div class="pm-bind-ook" data-bind-ook hidden><b class="pm-bind-ook-kop"></b><ul></ul></div>' : ''}<p class="pm-status pm-bindmsg g" role="status">${braceKeysHtml(esc(bindMsg))}</p><span class="m-grow"></span>` +
-    `${kind === 'keys' ? onehandRow() : ''}<div class="m-acts td-acts"><button type="button" class="m-bg" data-action="binds-reset-${kind === 'keys' ? 'keys' : 'pad'}">${icon('restart')}Standaard herstellen</button></div>${extra}</aside>`;
+    `${kind === 'keys' ? onehandRow() : ''}<div class="m-acts td-acts"><button type="button" class="ds-z-knop--secundair" data-action="binds-reset-${kind === 'keys' ? 'keys' : 'pad'}">${icon('restart')}Standaard herstellen</button></div>${extra}</aside>`;
 }
 
 // Een actie heeft vaak een hoofdgedaante en daarna varianten per voertuig of minigame
@@ -2007,14 +2007,14 @@ function bindRowsKeys() {
     // #1279: in de rij alleen wáár de toets nog meer werkt (één korte regel); wat hij daar doet staat rechts bij de gekozen rij
     const ook = varianten.length ? `<span class="mut one pm-ook">Ook in ${esc(ookPlekken(varianten))}</span>` : '';
     return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}"${varianten.length ? ` data-ook="${esc(varianten.join('\n'))}"` : ''} aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
-      `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(keyName(phys))}</span></button>`;
+      `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="ds-z-toets" data-g-raw>${esc(keyName(phys))}</span></button>`;
   }).join('')).join('');
   const mb = getSettings().muisBinds;
   groups += `<div class="m-gh"><span>Muis</span></div>` + MUIS_ACTIES.map(([a, desc, std]) => {
     const bron = muisBron(mb, a);
     const changed = bron !== std;
     return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-muis="${esc(a)}" aria-label="${esc(desc)}: ${esc(bronNaam(bron))}. Kies om te wijzigen">` +
-      `<span class="nm"><span class="one">${esc(desc)}</span>${changed ? `<span class="mut">Standaard: ${esc(bronNaam(std))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(bronNaam(bron))}</span></button>`;
+      `<span class="nm"><span class="one">${esc(desc)}</span>${changed ? `<span class="mut">Standaard: ${esc(bronNaam(std))}</span>` : ''}</span><span class="ds-z-toets" data-g-raw>${esc(bronNaam(bron))}</span></button>`;
   }).join('');
   const note = `Kies een actie en druk op de nieuwe toets. Zit die toets al op iets anders, dan ruilen ze. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
   return `<p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="m-list pm-slist">${groups}</div>${bindPane('keys', note)}`;
@@ -2066,7 +2066,7 @@ function startKeyRebind(btn) {
   const canon = btn.dataset.rebindKey;
   // #605: de wachtstand houdt de actienaam in beeld, zodat je weet wat je aan het indelen bent
   btn.classList.add('pm-waiting');
-  btn.innerHTML = `<span class="nm"><span class="one">${esc(actionWords(canon))}</span><span class="mut">Druk op een toets…</span></span><span class="m-kc">…</span>`;
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(actionWords(canon))}</span><span class="mut">Druk op een toets…</span></span><span class="ds-z-toets">…</span>`;
   setBindMsg('Druk op de nieuwe toets. {ESC} annuleert.');
   rebinding = { kind: 'key', canon };
   input.captureKey = (raw) => {
@@ -2089,7 +2089,7 @@ function startMuisRebind(btn) {
   const actie = btn.dataset.rebindMuis;
   const desc = (MUIS_ACTIES.find(([a]) => a === actie) || [0, actie])[1];
   btn.classList.add('pm-waiting');
-  btn.innerHTML = `<span class="nm"><span class="one">${esc(desc)}</span><span class="mut">Druk op een knop…</span></span><span class="m-kc">…</span>`;
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(desc)}</span><span class="mut">Druk op een knop…</span></span><span class="ds-z-toets">…</span>`;
   setBindMsg('Druk op een knop of een toets. {ESC} annuleert.');
   rebinding = { kind: 'muis', actie };
   const klaar = (bron) => {
@@ -2995,8 +2995,8 @@ function syncPresets(st) {
   const changes = res.rec ? describeChanges(res.rec, st) : '';
   ban.innerHTML = `<span class="pm-adv-ic">${GEAR_SVG}</span><span class="pm-adv-t">${res.rec ? `Aanbevolen voor deze computer: <b>${esc(presetLabel(res.rec))}</b>` : 'Benchmark klaar: je instelling past.'}` +
     `<small class="mut">${was} haalde je computer gemiddeld ${r(res.avg)} fps${hitch}.${then}${changes ? ` Dit verandert: ${esc(changes)}.` : ''}</small></span>` +
-    `${res.rec ? '<button type="button" class="m-bt" data-action="bench-apply">Gebruik advies</button><button type="button" class="m-bt" data-action="bench-dismiss">Niet nu</button>'
-      : '<button type="button" class="m-bt" data-action="bench-dismiss">Sluiten</button>'}`;
+    `${res.rec ? '<button type="button" class="ds-z-knop--ghost" data-action="bench-apply">Gebruik advies</button><button type="button" class="ds-z-knop--ghost" data-action="bench-dismiss">Niet nu</button>'
+      : '<button type="button" class="ds-z-knop--ghost" data-action="bench-dismiss">Sluiten</button>'}`;
 }
 
 // Missie of stap overslaan (Overzicht, Te doen): altijd eerst een bevestiging met wat je mist (storyskip.js skipExplain).
@@ -3163,7 +3163,6 @@ function renderVerhaalPanel() {
       // S7 (#1479): recap en dagboek uit storyrecap.js, spoilervrij en per speler (docs/STORYRECAP.md)
       disposeVerhaalViewer();
       for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) if (sub.dataset.sub !== 'dagboek') sub.innerHTML = '';
-      if (!document.getElementById('pm-dagboek-css')) { const st = document.createElement('style'); st.id = 'pm-dagboek-css'; st.textContent = DAGBOEK_CSS; document.head.appendChild(st); }
       panel.querySelector('[data-sub="dagboek"]').innerHTML = dagboekHtml({ steps: STORY_STEPS, stand: getStorySteps(), dossiers: DOSSIERS, parts: STORY_PARTS, why: STORY_WHY });
     } else if (view === 'opdrachten') {
       // de lijst met opdrachten is van Te doen (todoui.js); het 3D-model van Personages gaat weg

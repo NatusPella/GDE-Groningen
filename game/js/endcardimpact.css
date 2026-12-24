@@ -1,3 +1,4 @@
+@layer screens {
 /* Eindkaart met impact (endcardimpact.js, wens 21-11): het gele vlak slaat in beeld met een kleine overshoot en een
    lichte schok, de onderdelen komen gestaffeld, een glans sluit af. Elke stap is hooguit --ds-m-max (250 ms); elke
    vertraging is een veelvoud van --ds-m-snel (--bm-n). Bij Beweging beperken en Rustig drukwerk zijn die tokens 0 en
@@ -25,3 +26,4 @@
 .bm-i.bm-klaar .bm-glans { animation: none; opacity: 0; }
 html.reduce-motion .bm-i, html.rustig-drukwerk .bm-i { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bm-i, .bm-i * { animation: none; } }
+}

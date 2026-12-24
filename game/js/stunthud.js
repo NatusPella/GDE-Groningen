@@ -9,68 +9,6 @@
 import { maakWidget } from './regelwidget.js';
 import { INTRO_MAX_S } from './missiestart.js';
 
-const CSS = `
-#hud .stunt-hud { position: absolute; top: calc(var(--hud-tr-bottom) + 8px); right: var(--hud-edge, 46px); width: 232px; box-sizing: border-box;
-  padding: 8px 14px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ds-c-glas) 78%, transparent); border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 16%, transparent);
-  border-right: 3px solid var(--ds-c-licht-groen); color: var(--ds-c-creme); text-shadow: var(--hud-shadow); font-family: var(--ds-font-kop); }
-#hud .stunt-hud[hidden], #hud .stunt-brief[hidden] { display: none; }
-#hud .stunt-hud .sh-top { display: flex; justify-content: space-between; align-items: baseline; }
-#hud .stunt-hud .sh-label { font-size: 15px; letter-spacing: 1px; color: var(--ds-c-creme-zacht); }
-#hud .stunt-hud .sh-combo { font-size: 22px; color: var(--ds-c-licht-groen); }
-#hud .stunt-hud .sh-combo[data-on="0"] { color: var(--ds-c-creme-zacht); opacity: 0.6; }
-#hud .stunt-hud .sh-score { font-size: 48px; line-height: 0.95; font-variant-numeric: tabular-nums; }
-#hud .stunt-hud .sh-score small { font-size: 22px; color: var(--ds-c-creme-zacht); }
-#hud .stunt-hud .sh-bar { position: relative; height: 10px; margin-top: 4px; border-radius: 5px; background: color-mix(in srgb, var(--ds-c-wit) 12%, transparent); overflow: hidden; }
-#hud .stunt-hud .sh-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ds-c-licht-groen); transition: width 0.25s ease-out; }
-#hud .stunt-hud .sh-cw { height: 3px; margin-top: 3px; border-radius: 2px; background: color-mix(in srgb, var(--ds-c-wit) 8%, transparent); overflow: hidden; }
-#hud .stunt-hud .sh-cw i { display: block; height: 100%; width: 0; background: var(--ds-c-licht-groen); }
-#hud .stunt-hud .sh-left { margin-top: 4px; font-size: 20px; letter-spacing: 0.5px; }
-#hud .stunt-hud .sh-left[data-urgent="1"] { color: var(--ds-c-ink-geel); animation: sh-pulse var(--ds-m-max) ease-in-out 2 alternate; }
-#hud .stunt-hud .sh-left[data-done="1"] { color: var(--ds-c-licht-groen); }
-#hud .stunt-hud .rw { background: none; box-shadow: none; padding: 6px 0 0; }
-@keyframes sh-pulse { to { opacity: 0.55; } }
-#hud .stunt-pops { position: absolute; top: calc(var(--hud-tr-bottom) + 12px); right: 292px; width: 220px; height: 150px; pointer-events: none; }
-#hud .stunt-pop { position: absolute; right: 0; top: 0; font-family: var(--ds-font-kop); font-size: 28px;
-  letter-spacing: 0.5px; color: var(--ds-c-creme); text-shadow: var(--hud-shadow); white-space: nowrap; animation: sh-rise 1.5s ease-out forwards; } /* ds3-dwell: verblijf */
-#hud .stunt-pop b { font-weight: normal; color: var(--ds-c-licht-groen); }
-#hud .stunt-pop.combo { font-size: 24px; color: var(--ds-c-licht-groen); }
-#hud .stunt-pop.bad b, #hud .stunt-pop.bad { color: var(--ds-c-rood-glas); }
-@keyframes sh-rise { 0% { transform: translateY(20px) scale(0.85); opacity: 0; } 12% { transform: translateY(0) scale(1.05); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
-/* missiestart.js: de introkaart onder de doelbalk, niet midden over de actie */
-#hud .stunt-brief { position: absolute; left: 50%; top: calc(var(--hud-b-bottom, 104px) + 10px); transform: translateX(-50%); width: min(340px, 86vw); box-sizing: border-box;
-  padding: 14px 18px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 88%, transparent); border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 30%, transparent);
-  border-top: 3px solid var(--ds-c-licht-groen); color: var(--ds-c-creme); text-shadow: var(--hud-shadow); animation: hud-rise var(--dur-slow, 320ms) var(--ease-out, ease-out); }
-#hud .stunt-brief.out { opacity: 0; transition: opacity 0.4s; }
-#hud .stunt-brief h3 { margin: 0 0 2px; font: normal 30px var(--ds-font-kop); letter-spacing: 1px; color: var(--ds-c-licht-groen); }
-#hud .stunt-brief p { margin: 0 0 8px; font: 17px var(--ds-font-tekst); }
-#hud .stunt-brief ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; font: 17px var(--ds-font-tekst); }
-#hud .stunt-brief li { display: contents; }
-#hud .stunt-brief li span:last-child { text-align: right; font-family: var(--ds-font-kop); font-size: 21px; color: var(--ds-c-licht-groen); }
-#hud .stunt-brief li.bad span:last-child { color: var(--ds-c-rood-glas); }
-#hud .stunt-brief .sb-foot { margin-top: 8px; font: 15px var(--ds-font-tekst); color: var(--ds-c-creme-zacht); }
-@media (prefers-reduced-motion: reduce) { #hud .stunt-pop { animation-duration: 1.2s; } #hud .stunt-hud .sh-left[data-urgent="1"] { animation: none; } }
-@media (max-width: 760px) { #hud .stunt-pops { right: 14px; top: calc(var(--hud-tr-bottom) + 150px); } }
-/* Zomerse zeefdruk (ADR 0040): de stuntscore en het stuntbord als papier met inktrand en harde schaduw. */
-#hud .stunt-hud, #hud .stunt-brief { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); text-shadow: none; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-kop); font-weight: 600; }
-#hud .stunt-hud { border-right: 8px solid var(--ds-c-ink-bord); }
-#hud .stunt-brief { border-top: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
-#hud .stunt-hud .sh-label, #hud .stunt-hud .sh-score small, #hud .stunt-brief .sb-foot { color: var(--ds-c-inkt-zacht); }
-#hud .stunt-hud .sh-combo { color: var(--ds-c-ink-bord); font-weight: 800; }
-#hud .stunt-hud .sh-combo[data-on="0"] { color: var(--ds-c-inkt-zacht); }
-#hud .stunt-hud .sh-score { font-weight: 800; }
-#hud .stunt-hud .sh-bar, #hud .stunt-hud .sh-cw { background: var(--ds-c-ink-papier); border: 2px solid var(--ds-c-ink-inkt); }
-#hud .stunt-hud .sh-bar i, #hud .stunt-hud .sh-cw i { background: var(--ds-c-ink-bord); }
-#hud .stunt-hud .sh-cw { height: 8px; }
-#hud .stunt-hud .sh-left[data-urgent="1"] { color: var(--ds-c-rood-tx); }
-#hud .stunt-hud .sh-left[data-done="1"] { color: var(--ds-c-groen-tx); }
-#hud .stunt-pop { font-weight: 800; color: var(--ds-c-ink-inkt); text-shadow: var(--ds-misdruk); background: var(--ds-c-ink-papier); padding: 0 10px; border: 2px solid var(--ds-c-ink-inkt); border-radius: 6px; }
-#hud .stunt-pop b, #hud .stunt-pop.combo { color: var(--ds-c-ink-bord); }
-#hud .stunt-pop.bad b, #hud .stunt-pop.bad { color: var(--ds-c-rood-tx); }
-#hud .stunt-brief h3 { font-weight: 800; color: var(--ds-c-ink-bord); text-shadow: var(--ds-misdruk); }
-#hud .stunt-brief p, #hud .stunt-brief ul, #hud .stunt-brief .sb-foot { font-family: var(--ds-font-zeef-tekst); }
-#hud .stunt-brief li span:last-child { font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-bord); }
-#hud .stunt-brief li.bad span:last-child { color: var(--ds-c-rood-tx); }
-`;
 
 const BRIEF_TIME = INTRO_MAX_S;
 const MAX_POPS = 5;
@@ -83,11 +21,7 @@ function ensure() {
   const root = document.getElementById('hud');
   if (!root) return null;
   if (!document.getElementById('stunt-hud-css')) {
-    const st = document.createElement('style');
-    st.id = 'stunt-hud-css';
-    st.textContent = CSS;
-    document.head.appendChild(st);
-  }
+      }
   const panel = document.createElement('div');
   panel.className = 'stunt-hud';
   panel.setAttribute('role', 'status');

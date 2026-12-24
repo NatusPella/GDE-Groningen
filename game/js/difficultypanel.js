@@ -58,7 +58,7 @@ export function difficultyTabHtml() {
   }).join('');
   // #1275: no wall of text before the first choice: the intro moved to the side pane, the Samen spelen rule is one chip
   return levelPickerHtml() + levelRows() +
-    `<div class="m-li pm-row"><span class="nm">Eigen aanpassingen<span class="mut" data-diff-state></span></span><button type="button" class="m-bg" data-diff-reset>${esc(DIFFICULTY_TAB_TEXT.reset)}</button></div>` +
+    `<div class="m-li pm-row"><span class="nm">Eigen aanpassingen<span class="mut" data-diff-state></span></span><button type="button" class="ds-z-knop--secundair" data-diff-reset>${esc(DIFFICULTY_TAB_TEXT.reset)}</button></div>` +
     `<p class="pm-diff-note">${esc(DIFFICULTY_TAB_TEXT.story)} ${esc(DIFFICULTY_TAB_TEXT.later)}</p>` +
     `<p class="pm-diff-note"><span class="m-chip">Samen spelen</span> ${esc(DIFFICULTY_TAB_TEXT.samen.replace(/^Samen spelen: /, ''))}</p>` +
     groups;

@@ -11,25 +11,6 @@ import { markerColors } from './a11y.js';
 // de kleuren van de zones volgen het palet van het spel (ook de kleurenblindpaletten van a11y.js)
 const kleur = () => { const m = markerColors(); return { rood: m.danger, oranje: m.job, groen: m.ok }; };
 
-const CSS = `body.plane-flying.plane-relaxed #hud .hud-instr{display:none}
-body.plane-flying.plane-relaxed #hud .hud-speedo{display:none}
-#hud .hud-cockpit{position:absolute;right:var(--hud-edge,46px);bottom:var(--hud-edge,46px);display:none;width:304px;padding:10px 12px;color:var(--ds-c-ink-inkt);background:var(--ds-c-ink-papier);border:var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);border-left:8px solid var(--ds-c-ink-bord);border-radius:8px;box-shadow:var(--ds-schaduw-hard);font-family:var(--ds-font-zeef-kop);font-weight:600}
-body.plane-flying.plane-relaxed #hud .hud-cockpit{display:block}
-#hud .hud-cockpit .hc-top{display:flex;gap:12px;align-items:center}
-#hud .hud-cockpit canvas{flex:none;width:132px;height:132px}
-#hud .hud-cockpit .hc-num{flex:1;min-width:0}
-#hud .hud-cockpit .hc-num b{display:block;font-weight:800;font-size:34px;line-height:34px;letter-spacing:1px}
-#hud .hud-cockpit .hc-num span{display:block;font-size:14px;color:var(--ds-c-inkt-zacht);margin-bottom:6px}
-#hud .hud-cockpit .hc-band{position:relative;height:12px;border:2px solid var(--ds-c-ink-inkt);margin:2px 0 8px;background:var(--ds-c-ink-papier)}
-#hud .hud-cockpit .hc-band i{position:absolute;top:0;bottom:0}
-#hud .hud-cockpit .hc-band u{position:absolute;top:-5px;width:4px;height:20px;background:var(--ds-c-ink-inkt);margin-left:-2px;text-decoration:none}
-#hud .hud-cockpit .hc-row{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px}
-#hud .hud-cockpit .hc-bar{flex:1;height:12px;border:2px solid var(--ds-c-ink-inkt);background:var(--ds-c-ink-papier)}
-#hud .hud-cockpit .hc-bar i{display:block;height:100%;background:var(--ds-c-ink-bord)}
-#hud .hud-cockpit .hc-land{display:none;margin-top:8px;align-items:center;gap:10px;font-size:14px}
-#hud .hud-cockpit .hc-land.on{display:flex}
-#hud .hud-cockpit .hc-land canvas{width:96px;height:64px}
-#hud .hud-cockpit .hc-hint{margin-top:8px;font-size:15px;line-height:19px;min-height:40px;font-family:var(--ds-font-zeef-tekst)}`;
 
 // De horizon: een grote bal met lucht en gras, een vaste neuspijl en een kantelhoek die je ziet (begrensd door de hulp).
 function tekenHorizon(ctx, d, S = 132) {
@@ -82,10 +63,7 @@ export const toetsTekst = (txt, naam) => String(txt || '').replace(/\{(\w+)\}/g,
 // Het paneel in root (standaard #hud); geeft { el, zet(data, naam), weg() } of null zonder document.
 export function maakCockpit(root = typeof document !== 'undefined' ? document.getElementById('hud') : null, { naam = null } = {}) {
   if (typeof document === 'undefined' || !root) return null;
-  const st = document.createElement('style');
-  st.textContent = CSS;
-  document.head.appendChild(st);
-  const el = document.createElement('div');
+    const el = document.createElement('div');
   el.className = 'hud-cockpit';
   el.innerHTML = '<div class="hc-top"><canvas width="132" height="132" data-k="hor"></canvas>'
     + '<div class="hc-num"><b data-k="speed">0</b><span>km/u</span><div class="hc-band" data-k="band"></div><b data-k="alt">0</b><span>m hoogte</span></div></div>'

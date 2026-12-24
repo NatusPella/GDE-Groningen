@@ -961,7 +961,7 @@ function updateHudOnline(w) {
   const naam = (t) => sim.namen[t] || 'het AI-team';
   const serve = (t) => (sim.serveTeam === t && sim.phase !== 'intro' ? ' •' : '');
   const flash = g.online === 'gast' ? sim.flashText : sim.flash ? `${sim.flash.text}${sim.flash.why ? ` (${sim.flash.why})` : ''}` : '';
-  const k = (t) => `<span class="hud-key">${t}</span>`;
+  const k = (t) => `<span class="ds-z-toets">${t}</span>`;
   const help = `${k('A')}${k('D')}${k('W')}${k('S')} lopen · ${k('SPATIE')} slaan · ${k('SHIFT')} lob · ${k('BACKSPACE')} opgeven`;
   const key = [naam(mine), naam(other), sim.games, sim.points, sim.serveTeam, sim.phase === 'intro', flash, help, sim.capped].join('|');
   if (key === hud.key) return;
@@ -1030,34 +1030,10 @@ zetWedGastHaken('padel', {
 
 // --- HUD: the scoreboard (the HUD card look) -------------------------------------
 
-const CSS = `
-#hud .padel-board[hidden] { display: none; }
-#hud .padel-board { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 20px 9px 12px;
-  color: var(--ds-c-ink-inkt); text-shadow: none; pointer-events: none; z-index: 4;
-  background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 8px solid var(--ds-c-ink-bord); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-kop); font-weight: 600; }
-#hud .padel-board small { display: block; font-size: max(13px, calc(13px / var(--ui, 1))); letter-spacing: 3px; color: var(--ds-c-ink-bord); }
-#hud .padel-board .mg-sfeer { display: block; margin-top: 2px; font: max(13px, calc(13px / var(--ui, 1))) var(--ds-font-zeef-tekst); letter-spacing: 2px; text-transform: uppercase; color: var(--ds-c-inkt-zacht); font-style: normal; }
-#hud .padel-board .pb-teams { display: grid; grid-template-columns: auto auto auto; gap: 0 14px; align-items: baseline; font-size: calc(20px * var(--ui, 1)); letter-spacing: 1px; line-height: 1.15; }
-#hud .padel-board .pb-teams b { font-weight: normal; font-size: calc(24px * var(--ui, 1)); text-align: right; }
-#hud .padel-board .pb-teams i { font-style: normal; font-size: calc(24px * var(--ui, 1)); color: var(--ds-c-ink-bord); text-align: right; min-width: 30px; }
-#hud .padel-board .pb-side { display: flex; flex-direction: column; align-items: flex-end; font: max(13px, calc(13px / var(--ui, 1))) var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); letter-spacing: .3px; }
-#hud .padel-board .pb-help { display: flex; align-items: center; gap: 3px; margin-top: 3px; }
-#hud .padel-board .pb-flash { font-size: calc(22px * var(--ui, 1)); letter-spacing: 1.5px; color: var(--ds-c-ink-bord); min-height: 1em; }
-#hud .padel-board .pb-flash.them { color: var(--ds-c-rood-tx); }
-/* #599/#596: dezelfde vormdrager als de createBoard-borden */
-#hud .padel-board[data-sfeer] { padding-left: 78px; }
-#hud .padel-board .mg-vorm { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; opacity: 0.5; pointer-events: none; clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); }
-#hud .padel-board .mg-watermark { display: none; }
-body.padel-on #hud .hud-speedo, body.padel-on #hud .hud-route, body.padel-on #hud .phonefeed .pf-card { display: none !important; }
-@media (max-width: 480px) { #hud .padel-board { top: 64px; padding-left: 12px; } #hud .padel-board .mg-vorm { display: none; } }
-`;
 
 function ensureHud() {
   if (hud) return hud;
-  const st = document.createElement('style');
-  st.textContent = CSS;
-  document.head.appendChild(st);
-  const root = document.createElement('div');
+    const root = document.createElement('div');
   root.className = 'padel-board';
   // #599: het padelbord staat op dezelfde sfeerdrager als de createBoard-borden (zelfde tabel).
   const sfeer = sfeerVan('padel');
@@ -1085,7 +1061,7 @@ function updateHud(w) {
   const jijServeert = sim.phase === 'serve' && sim.serverStoel === me.i;
   const flash = sim.flash ? sim.flash.text : jijServeert ? 'Jij serveert: {SPACE}' : '';
   const clock = sim.capped ? 'Laatste punt' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  const k = (t) => `<span class="hud-key">${t}</span>`;
+  const k = (t) => `<span class="ds-z-toets">${t}</span>`;
   const callOf = (t) => pointCall(sim.points, t);
   // #599: "GP" staat voor de gouden punt; leg hem één keer op het bord uit als hij in beeld staat.
   const gp = (callOf(0) === 'GP' || callOf(1) === 'GP') && sim.phase !== 'intro' ? ' · GP = gouden punt: de volgende punt is de game' : '';

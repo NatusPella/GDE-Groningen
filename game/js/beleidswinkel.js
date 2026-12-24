@@ -83,30 +83,11 @@ const ICOON = {
   nee: icoon('waarschuwing', { cls: 'ds-z-chip__icoon' }),
   kan: icoon('afspelen', { cls: 'ds-z-chip__icoon' }),
 };
-const BELEID_CSS = `
-.bw-beleid { margin: var(--ds-s-3) 0 var(--ds-s-1); display: flex; flex-direction: column; gap: var(--ds-s-3); font-family: var(--ds-font-zeef-tekst); }
-.bw-beleid h3 { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); text-transform: uppercase; }
-.bw-beleid p { margin: 0; color: var(--ds-zeef-tx); max-width: 60ch; }
-.bw-beleid .bw-saldo { display: flex; align-items: baseline; gap: var(--ds-s-2); }
-.bw-beleid .bw-saldo b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); }
-.bw-beleid .bw-melding { padding: var(--ds-s-2) var(--ds-s-3); border: var(--ds-lijn-dik) solid var(--ds-c-ink-bord); background: var(--ds-c-sel-vlak); color: var(--ds-zeef-tx); }
-.bw-beleid .bw-rij { gap: var(--ds-s-2); padding: var(--ds-s-3) var(--ds-s-4); }
-.bw-beleid .bw-rij .ds-z-kaart__kop { margin: calc(-1 * var(--ds-s-3)) calc(-1 * var(--ds-s-4)) 0; }
-.bw-beleid .bw-acties { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
-.bw-beleid .bw-mist b { color: var(--ds-c-rood-tx); }
-.bw-beleid .bw-probleem { padding: var(--ds-s-3) var(--ds-s-4); gap: var(--ds-s-2); }
-.bw-beleid .bw-probleem-kop { display: flex; align-items: center; gap: var(--ds-s-2); }
-.bw-beleid .bw-probleem .ds-z-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-`;
 let cssAan = false;
 function zetBeleidCss() {
   if (cssAan || typeof document === 'undefined') return;
   cssAan = true;
-  const el = document.createElement('style');
-  el.id = 'style-beleid';
-  el.textContent = BELEID_CSS;
-  document.head.appendChild(el);
-  // de oplossing van een callout: ga naar de knop van de maatregel die je nu wel kunt betalen
+    // de oplossing van een callout: ga naar de knop van de maatregel die je nu wel kunt betalen
   document.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('[data-beleid-ga]') : null;
     if (!t) return;
@@ -144,7 +125,7 @@ export function beleidPaneelHtml(geld = 0, melding = '') {
       const alt = offers.find((x) => !x.gekocht && x.betaalbaar);
       onder = `<div class="ds-z-kaart ds-z-kaart--probleem ds-z-kaart--recht bw-probleem" role="group"><div class="ds-z-kaart__tekst bw-probleem-kop">${ICOON.nee}<b>Te weinig geld</b></div>` +
         `<div class="ds-z-kaart__tekst">Je hebt nog ${euro(bon.mist)} nodig. Bijverdienen kan met een bijbaan: kijk in het menu onder Loopbanen of Activiteiten.</div>` +
-        (alt ? `<div class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-beleid-ga="${escHtml(alt.id)}">Bekijk ${escHtml(alt.naam)} (${euro(alt.prijs)})</button></div>` : '') + '</div>';
+        (alt ? `<div class="ds-z-kaart__voet"><button type="button" class="ds-z-knop--secundair" data-beleid-ga="${escHtml(alt.id)}">Bekijk ${escHtml(alt.naam)} (${euro(alt.prijs)})</button></div>` : '') + '</div>';
     }
     const knop = b.gekocht ? ''
       : `<div class="bw-acties"><button type="button" class="ds-z-knop${b === eerste ? '' : ' ds-z-knop--secundair'}" data-beleid="${escHtml(b.id)}"${b.betaalbaar ? '' : ' disabled'}>${euro(b.prijs)} kopen</button></div>`;

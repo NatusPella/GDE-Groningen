@@ -37,8 +37,9 @@ for (const soort of ['missie', 'bijbaan', 'geld', 'politie', 'gevaar', 'prestati
 const kaartStray = strayHexes('hudcards.css');
 ok(kaartStray.length === 0, 'hudcards.css: kleuren buiten de tokens: ' + (kaartStray.join(', ') || 'geen'));
 
+const screensCss = read('ds-screens.css');
 const keuze = read('choicepanel.js');
-ok(/var\(--cw-acc,\s*var\(--mk-mission/.test(keuze), 'choicepanel.js: het accent komt uit de mission-token');
+ok(/var\(--cw-acc,\s*var\(--mk-mission/.test(screensCss), 'choicepanel.js: het accent komt uit de mission-token');
 ok(!/#d9a441|#5dff7a|#ff9a3c|#ffd23f/.test(keuze.replace(/var\(--[a-z-]+,\s*#[0-9a-fA-F]{3,6}\)/g, 'var()')),
   'choicepanel.js: geen losse statushexen meer');
 const keuzeStray = strayHexes('choicepanel.js');
@@ -58,8 +59,8 @@ ok(!/#5dff7a|#ff9a8a|#9aa3ad|rgba\(95,\s*180,\s*217/.test(kaartactie), 'kaartact
 
 // De TV-overlay (#803): eigen --fm-*-tokens in de inline stijl, zodat er geen losse hexen meer staan.
 const tv = read('furniture.js');
-ok(/--fm-green:\s*(?:#3fc97a|var\(--ds-c-licht-groen\)|var\(--ds-c-ink-bord\))/.test(tv) && /--fm-ink:\s*(?:#f0ede4|var\(--ds-c-creme\)|var\(--ds-c-ink-inkt\))/.test(tv) && /--fm-amber:\s*(?:#e8c93a|var\(--ds-c-ink-geel\)|var\(--ds-c-ink-bord\))/.test(tv), 'TV-overlay: eigen --fm-*-tokens');
-ok(/border:var\(--ds-lijn-dik\) solid var\(--ds-c-ink-inkt\)/.test(tv) && /color:var\(--fm-ink\)/.test(tv) && /color:var\(--fm-amber\)/.test(tv), 'TV-overlay: kleuren via de tokens');
+ok(/--fm-green:\s*(?:#3fc97a|var\(--ds-c-licht-groen\)|var\(--ds-c-ink-bord\))/.test(screensCss) && /--fm-ink:\s*(?:#f0ede4|var\(--ds-c-creme\)|var\(--ds-c-ink-inkt\))/.test(screensCss) && /--fm-amber:\s*(?:#e8c93a|var\(--ds-c-ink-geel\)|var\(--ds-c-ink-bord\))/.test(screensCss), 'TV-overlay: eigen --fm-*-tokens');
+ok(/border:var\(--ds-lijn-dik\) solid var\(--ds-c-ink-inkt\)/.test(screensCss) && /color:var\(--fm-ink\)/.test(screensCss) && /color:var\(--fm-amber\)/.test(screensCss), 'TV-overlay: kleuren via de tokens');
 
 // #809: pingkleuren volgen de marker-/kleurenblindpaletten en de controllerfocus is crème.
 const coopping = read('coopping.js');
@@ -81,14 +82,14 @@ ok(!/#ff9a3c|#ffd23f|#5dff7a/.test(golf.replace(/var\(--[a-z-]+,\s*#[0-9a-fA-F]{
 const padel = read('padel.js');
 ok(/const ACCENT = mgThema\('padel'\)\.accent/.test(padel), 'padel.js: het accent komt uit de accenttabel');
 ok(!/#3aa6e8|#ffd23f|#5dff7a/.test(padel.replace(/var\(--[a-z-]+,\s*#[0-9a-fA-F]{3,6}\)/g, 'var()')), 'padel.js: geen eigen blauw of losse statushexen in de HUD');
-ok(/pb-teams i \{[^}]*var\(--ds-c-ink-bord\)/.test(padel) && /GP = gouden punt/.test(padel), 'padel.js: de puntstand is een token en GP heeft uitleg');
+ok(/pb-teams i \{[^}]*var\(--ds-c-ink-bord\)/.test(screensCss) && /GP = gouden punt/.test(padel), 'padel.js: de puntstand is een token en GP heeft uitleg');
 
 
 // De machinist (#625): de cabine gebruikt de tokens (geen eigen blauw/rood), en de knipperende
 // waarschuwingsbalk stopt bij "Beweging beperken" en "Flitsen beperken".
 const cab = read('treincabine.js');
 ok(!/#3a7bd5|#7fb2ff|#d94a3a|#ffd23f|#ff9a3c|#5dff7a/.test(cab.replace(/var\(--[a-z-]+,\s*#[0-9a-fA-F]{3,6}\)/g, 'var()')), 'treincabine.js: geen eigen blauw of losse statushexen in de cabine');
-ok(/prefers-reduced-motion: reduce\) \{ #hud \.tc-cab \.tc-alert \{ animation: none; \}/.test(cab) && /html\.reduce-motion #hud \.tc-cab \.tc-alert, html\.reduce-flash #hud \.tc-cab \.tc-alert \{ animation: none !important; \}/.test(cab), 'treincabine.js: de waarschuwing stopt bij Beweging/Flitsen beperken');
+ok(/prefers-reduced-motion: reduce\) \{ #hud \.tc-cab \.tc-alert \{ animation: none; \}/.test(screensCss) && /html\.reduce-motion #hud \.tc-cab \.tc-alert, html\.reduce-flash #hud \.tc-cab \.tc-alert \{ animation: none; \}/.test(screensCss), 'treincabine.js: de waarschuwing stopt bij Beweging/Flitsen beperken');
 const mach = read('machinist.js');
 ok(/var\(--mk-danger[\s\S]{0,140}var\(--mk-mission[\s\S]{0,140}var\(--mk-ok/.test(mach), 'machinist.js: de remmeter gebruikt de tokens');
 ok(/key\('BACKSPACE'\)/.test(mach) && /const INTRO = /.test(mach) && /tractie, .{0,80}noodrem\./.test(mach), 'machinist.js: korte intro en kern-help');
@@ -147,8 +148,8 @@ ok(/powerForBasket/.test(disc) && (disc.match(/mark: doelKracht\(g, dist\)/g) ||
 const sk = read('skatepark.js');
 ok(/extra = `<span class="sk-bal">/.test(sk) && !/flash = g\.b\.grind\.bal >/.test(sk), 'skatepark: de balanstip staat op een eigen regel (#619)');
 ok(/standTabel\(/.test(klim) && !/stand \? `<span>/.test(klim), 'klimtoren: de online stand is een tabel (#620)');
-ok(/\[data-sfeer="vaardienst"\] \{ border-bottom: var\(--ds-lijn-zeef\) solid var\(--ds-c-ink-inkt/.test(mg), 'rondvaart: de kadeband staat op het bord (#621)');
-ok((mg.match(/clip-path: polygon/g) || []).length >= 8, 'de bordvormen hebben eigen silhouetten (#596)');
+ok(/\[data-sfeer="vaardienst"\] \{ border-bottom: var\(--ds-lijn-zeef\) solid var\(--ds-c-ink-inkt/.test(screensCss), 'rondvaart: de kadeband staat op het bord (#621)');
+ok((screensCss.match(/clip-path: polygon/g) || []).length >= 8, 'de bordvormen hebben eigen silhouetten (#596)');
 ok(/function boardBox\(vw, ui = 1\)/.test(mg), 'de bordmaat is als pure functie na te rekenen (#596)');
 
 
@@ -156,7 +157,7 @@ ok(/function boardBox\(vw, ui = 1\)/.test(mg), 'de bordmaat is als pure functie 
 const padelHud = read('padel.js');
 ok(/sfeerVlakHtml\('padel'\)/.test(padelHud) && /dataset\.sfeer = 'padel'/.test(padelHud), 'padel: eigen bord op de sfeerroute (#599/#595)');
 ok(/getSettings\(\)\.onlineNaam/.test(padelHud) && /profiel \|\| eigen/.test(padelHud), 'padel: de teamnaam is de spelersnaam van de opener, niet vast Tammo/Tessa');
-ok(/calc\(20px \* var\(--ui, 1\)\)/.test(padelHud), 'padel: het bord schaalt mee met --ui');
+ok(/calc\(20px \* var\(--ui, 1\)\)/.test(screensCss), 'padel: het bord schaalt mee met --ui');
 // #643: de telefoon en de prestatiekaart volgen dezelfde tokens; ook rgba() telt mee.
 const telefoonCss = read('phonefeed.css');
 ok(!/#8fd3ff|#ff5a4a|rgba\(30, 36, 31|rgba\(14, 19, 15/.test(telefoonCss), 'phonefeed.css: geen eigen blauw, tweede rood of eigen bijna-zwart');
@@ -267,7 +268,7 @@ ok(/const ACCENT = mgThema\('carbid'\)\.accent/.test(carbidSrc) && /createBoard\
   'carbid: één bord en accent uit MG_THEMA, geen eigen bord-CSS meer');
 ok(!/\[W\] \[S\]|\[A\] \[D\]/.test(kermisSrc + carbidSrc), 'kermis en carbid: geen brackettekst meer in de kaarten');
 ok(strayHexes('pigeonmode.js').length === 0 && /const thema = mgThema\('duivenmelker'\)/.test(pigeonSrc), 'duif: geen losse hex, titel en accent uit MG_THEMA');
-ok(/font: 13px\/18px/.test(pigeonSrc) && /prefers-reduced-motion/.test(pigeonSrc) && /class="hud-key"/.test(pigeonSrc), 'duif: chips 13 px, keycaps via .hud-key en reduce-motion');
+ok(/font: 13px\/18px/.test(screensCss) && /prefers-reduced-motion/.test(screensCss) && /class="ds-z-toets"/.test(pigeonSrc), 'duif: chips 13 px, keycaps via .ds-z-toets en reduce-motion');
 
 // De kaart en de minikaart (20-11): de kleuren van de gebiedstoestanden komen uit kaartkleuren.js (ds-tokens), geen eigen hex in het tekenen of de toestandsregels.
 for (const f of ['gebiedenkaart.js', 'gebiedtoestand.js']) { const s = strayHexes(f); ok(s.length === 0, f + ': kleuren buiten de ds-tokens: ' + (s.join(', ') || 'geen')); }

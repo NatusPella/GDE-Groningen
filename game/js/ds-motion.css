@@ -1,3 +1,4 @@
+@layer screens {
 /* Microinteracties (DESIGN_SYSTEM.md, "Microinteractions"; ADR 0040). Een kleine bibliotheek met
    .ds-mi-* klassen voor meldingen, einde-missie-schermen, tellers en balken. Alleen opacity, de
    losse eigenschap `translate` (1 tot 8 px) en fills; de tijden komen uit --ds-m-snel (120),
@@ -53,4 +54,5 @@ html.reduce-motion .ds-mi-schuift, html.rustig-drukwerk .ds-mi-schuift { transit
 @media (prefers-reduced-motion: reduce) {
   .ds-mi-in { transition-duration: 0ms; transition-delay: 0ms; }
   .ds-mi-schuift { transition-duration: 0ms; }
+}
 }

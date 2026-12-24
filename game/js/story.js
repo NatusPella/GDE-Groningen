@@ -1408,7 +1408,7 @@ function whip(color) {
   if (!whipEl) {
     whipEl = document.createElement('div');
     whipEl.id = 'story-swap-whip';
-    whipEl.style.cssText = 'position:fixed;top:-20%;bottom:-20%;left:0;width:70vw;z-index:16;pointer-events:none;transform:translateX(-120vw) skewX(-18deg);opacity:.95';
+    whipEl.style.cssText = 'position:fixed;top:-20%;bottom:-20%;left:0;width:70vw;z-index: var(--ds-laag-cine-hoog);pointer-events:none;transform:translateX(-120vw) skewX(-18deg);opacity:.95';
     document.body.appendChild(whipEl);
   }
   whipEl.style.background = `linear-gradient(90deg, transparent, ${color} 25%, ${color} 75%, transparent)`; // ds3-effect: lichtstreep van de zwaai
@@ -1451,7 +1451,7 @@ function flash() {
   if (!fadeEl) {
     fadeEl = document.createElement('div');
     fadeEl.id = 'story-swap-fade';
-    fadeEl.style.cssText = 'position:fixed;inset:0;z-index:13;background:var(--ds-c-glas);opacity:0;pointer-events:none';
+    fadeEl.style.cssText = 'position:fixed;inset:0;z-index: var(--ds-laag-verhaal-fade);background:var(--ds-c-glas);opacity:0;pointer-events:none';
     document.body.appendChild(fadeEl);
   }
   fadeEl.style.transition = 'none';
@@ -1545,7 +1545,7 @@ function initSkipUi() {
   const root = document.createElement('div');
   root.id = 'story-skip';
   root.hidden = true;
-  root.innerHTML = '<button type="button"><span class="hud-key">O</span><span class="ss-label"></span></button>';
+  root.innerHTML = '<button type="button"><span class="ds-z-toets">O</span><span class="ss-label"></span></button>';
   document.body.appendChild(root);
   root.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); pressSkipHud(); });
   // "Zit je vast?" (#1450): het vangnet vraagt het eerst; ja voert de hulp uit, nee zet de teller terug
@@ -1553,7 +1553,7 @@ function initSkipUi() {
   ask.id = 'story-stuck';
   ask.hidden = true;
   ask.setAttribute('role', 'group');
-  ask.innerHTML = `<span class="sk-q">${SOFTLOCK_TEXT.ask}</span><button type="button" data-sk="ja"><span class="hud-key">O</span><span class="sk-ja"></span></button><button type="button" class="sk-nee" data-sk="nee">${SOFTLOCK_TEXT.askNo}</button>`;
+  ask.innerHTML = `<span class="sk-q">${SOFTLOCK_TEXT.ask}</span><button type="button" data-sk="ja"><span class="ds-z-toets">O</span><span class="sk-ja"></span></button><button type="button" class="sk-nee" data-sk="nee">${SOFTLOCK_TEXT.askNo}</button>`;
   document.body.appendChild(ask);
   ask.addEventListener('mousedown', (e) => e.stopPropagation());
   ask.addEventListener('click', (e) => { const b = e.target.closest('[data-sk]'); if (!b) return; e.stopPropagation(); answerStuck(b.dataset.sk === 'ja'); });

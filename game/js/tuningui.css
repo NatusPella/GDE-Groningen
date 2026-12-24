@@ -1,8 +1,9 @@
+@layer screens {
 /* De pimp-werkplaats (tuningworkshopui.js, epic Autotuning #1155) als zeefdruk (ADR 0040): één papieren paneel, links de keuzes
    per tabblad als rijen met opties of kleurstaaltjes, rechts het 3D-voorbeeld en de kaart met je wijzigingen en de gele
    installeerknop. Basis: menu.css met ds-menu-zeef.css; alleen var(--ds-...) uit ds-tokens.css, componenten uit
    ds-components.css (.ds-z-*). Beweging: alleen opacity, translate en vullingen, op de tokenduur; "Beweging beperken" zet ze op 0. */
-#tune-menu { position: fixed; inset: 0; z-index: 41; display: none; }
+#tune-menu { position: fixed; inset: 0; z-index: var(--ds-laag-menu); display: none; }
 #tune-menu.visible { display: block; animation: m-fade var(--ds-m-lang) var(--ds-ease); }
 #tune-menu .tm-accent { display: block; width: var(--ds-s-8); height: var(--ds-s-2); background: var(--ds-c-ink-bord); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); margin-bottom: var(--ds-s-3); }
 #tune-menu .tm-money { color: var(--ds-zeef-tx); white-space: nowrap; }
@@ -158,4 +159,5 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
   #tune-menu .tm-bank-k { grid-column: 1 / -1; }
   #tune-menu .tm-card { max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
   #tune-menu .tm-lines { max-height: 8vh; }
+}
 }

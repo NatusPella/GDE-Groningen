@@ -22,7 +22,7 @@ function channelRowHtml(row) {
 
 // The "Volgende zender" button with N inside (data-gk sits on the glyph).
 function nextButtonHtml() {
-  return `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-z-knop--toets" data-channel-next data-key="N" aria-keyshortcuts="${esc(shortcutName('N'))}">`
+  return `<button type="button" class="ds-z-knop--secundair ds-z-knop--toets" data-channel-next data-key="N" aria-keyshortcuts="${esc(shortcutName('N'))}">`
     + `<span class="ds-z-knop__label">Volgende zender</span>`
     + `<span class="ds-z-knop__toets" aria-hidden="true">${glyphHtml('N')}</span></button>`;
 }

@@ -1,6 +1,6 @@
 // Samen spelen (#527): de hub met drie stappen in beeld. De regels staan in samenhub.js (getest zonder browser);
 // dit bestand tekent ze en is lijm naar de bestaande lobby (lobbyui.js via samenpanel.js). Het leeft in het
-// onderdeel Spel > Samen spelen van het pauzemenu en gebruikt daar de gewone knoppen (m-bp, m-bg, m-tab), zodat de
+// onderdeel Spel > Samen spelen van het pauzemenu en gebruikt daar de gewone knoppen (ds-z-knop, ds-z-knop--secundair, m-tab), zodat de
 // pijlen, Tab, Enter en de muis van pausemenu.js ongewijzigd blijven werken. Escape vraagt dit scherm eerst om een
 // stap terug (hubTerug) en beëindigt nooit een sessie: dat is de knop Ontsnappen naar besloten (#527).
 // #903: de hub heeft een eigen kop, genummerde stappen met een verbindingslijn en keuzekaarten met een duidelijke
@@ -56,7 +56,7 @@ export function mountSamenHub(root, opts = {}, stap = STAP.WAAR) {
   // Elke rij begint met een Phosphor-icoon (ADR 0041) in plaats van een tekstteken; alleen de sessiecode houdt de #.
   const rijen = (v) => `<ul class="pm-hub-rijen">${(v.rijen || []).map((r) => `<li data-hub-rij="${r.soort}"><span class="pm-hub-ri" aria-hidden="true">${RIJ_ICOON[r.soort] ? icoon(RIJ_ICOON[r.soort], { maat: 's' }) : '#'}</span><span>${esc(r.tekst)}</span></li>`).join('')}</ul>`;
   const knoppen = (v) => (v.knoppen || []).map((k) => `<button type="button" class="ds-z-knop${k.primary ? ' pm-hub-primary' : ' ds-z-knop--secundair'} pm-hub-knop" data-hub-act="${k.act}"${k.disabled ? ' disabled aria-disabled="true"' : ''}>${esc(k.label)}</button>`).join('')
-    + (nu === STAP.WAAR ? '' : '<button type="button" class="ds-z-knop ds-z-knop--secundair pm-hub-knop" data-hub-act="terug-stap">Vorige stap</button>');
+    + (nu === STAP.WAAR ? '' : '<button type="button" class="ds-z-knop--secundair pm-hub-knop" data-hub-act="terug-stap">Vorige stap</button>');
 
   const teken = () => {
     const v = hubView(nu, opts);

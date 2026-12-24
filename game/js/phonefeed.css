@@ -1,3 +1,4 @@
+@layer screens {
 /* Phone notifications and calls (phonefeed.js), linksboven in de HUD. Inside #hud: uiscale.js zoom
    applies, vw/vh are / --ui. Sinds #998 zeefdruk (ADR 0040): papieren kaartjes met inktrand en
    harde schaduw uit de .ds-z-kaart-component; hier staat alleen wat de telefoon zelf toevoegt
@@ -97,11 +98,11 @@
 #hud .pf-callcard.ended { border-style: dashed; box-shadow: none; opacity: 0.85; }
 
 @media (prefers-reduced-motion: reduce) {
-  #hud .pf-card, #hud .pf-callcard { transition: opacity 0.2s; transform: none !important; }
+  #hud .pf-card, #hud .pf-callcard { transition: opacity 0.2s; transform: none; }
   #hud .pf-callcard.ringing, #hud .pf-callcard.ringing .pf-avatar::after, #hud .pf-line.new, #hud .pf-live, #hud .pf-dot { animation: none; }
 }
 /* Rustig drukwerk: geen beweging, geen schuinte */
-html.rustig-drukwerk #hud :is(.pf-card, .pf-callcard) { transition: opacity 0.2s; transform: none !important; }
+html.rustig-drukwerk #hud :is(.pf-card, .pf-callcard) { transition: opacity 0.2s; transform: none; }
 html.rustig-drukwerk #hud :is(.pf-callcard.ringing, .pf-callcard.ringing .pf-avatar::after, .pf-card.on::after, .pf-line.new, .pf-live, .pf-dot) { animation: none; }
 
 /* narrative.js: steps aside while a cutscene, story call or subtitle is up */
@@ -125,3 +126,4 @@ body.heli-run #hud .phonefeed { top: 256px; }   /* #1033: onder het heli-paneel 
 .pt-bericht { max-width: 560px; }
 .pt-tijd { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); }
 .pt-hulp { font-size: var(--ds-t-body); }
+}

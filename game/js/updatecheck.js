@@ -157,7 +157,7 @@ export function updateMelding({ gezien = () => false, zetGezien = () => {} } = {
 export function updateHtml(s = stand) {
   if (!s) return '';
   return `<div class="pm-update"><div class="m-gh"><span>${UPDATE_TEKST.kop}</span></div><p class="pm-note">${s.tekst}${s.datum ? ` (${s.datum})` : ''}</p>` +
-    `<div class="m-acts"><button type="button" class="m-bp" data-action="update" title="${UPDATE_TEKST.uitleg}">${UPDATE_TEKST.knop}</button></div></div>`;
+    `<div class="m-acts"><button type="button" class="ds-z-knop" data-action="update" title="${UPDATE_TEKST.uitleg}">${UPDATE_TEKST.knop}</button></div></div>`;
 }
 
 // Opent de link van de stand (nooit een argument voor de url).

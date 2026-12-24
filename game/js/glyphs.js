@@ -1,4 +1,4 @@
-// Keycaps follow the player's controls. Every on-screen key hint (`.hud-key`,
+// Keycaps follow the player's controls. Every on-screen key hint (`.ds-z-toets`,
 // `<kbd>`, and prompts.js glyphHtml output, which carries `data-gk`) shows
 // the rebound key when the keyboard is in use, and the controller button
 // for that key in the current situation when a controller was used last
@@ -15,7 +15,7 @@ import { getDevice, onDeviceChange } from './inputdevice.js';
 import { padSlotGlyph, inkAttr } from './inputglyphs.js';
 import { glyphHtml, BRACE_KEY_RE, BRACE_RUN_RE, groupKeyRuns, endKeyRuns, plainKeyText, keyLabelIcon, labelToken } from './keycap.js';
 
-const SEL = '[data-gk], kbd, .hud-key, .m-kc';
+const SEL = '[data-gk], kbd, .ds-z-toets, .ds-z-toets';
 const orig = new WeakMap();
 let started = false;
 

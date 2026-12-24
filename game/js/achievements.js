@@ -828,45 +828,6 @@ export function getLifetimeStats() {
 
 // --- toast ------------------------------------------------------------------
 
-const CSS = `
-/* #1175 (eigenaar 21-11: "past visueel niet meer in het design system v3"): de prestatietoast als DS3-zeefdruk, net als de andere meldingen:
-   een papieren kaart met inktrand en harde schaduw, het icoon in een vak in de inkt van de zeldzaamheid of categorie (--ds-m-accent,
-   ds-micro.css: goud geel, geheim roze, anders bord of inkt), een eyebrow, een titel in Barlow, een regel in Atkinson, de voortgangsbalk
-   "x/y prestaties" en onderaan het aflopende balkje van de melding (ds-melding.css, bordgroen). Alleen tokens, geen glas, gloed, stralen of vonken. */
-#hud .ach-toast { position: absolute; top: auto; bottom: calc(var(--mm-bottom, 46px) + var(--mm-size, 250px) + 14px); left: var(--hud-edge, 46px); z-index: 6; display: flex; align-items: center; gap: var(--ds-s-3);
-  --ach-rand: var(--ds-m-accent, var(--ds-c-ink-bord)); --ach-vul: var(--ds-m-accent, var(--ds-c-ink-bord));
-  min-width: 340px; max-width: calc(100vw / var(--ui, 1) - 32px); box-sizing: border-box; padding: var(--ds-s-3) var(--ds-s-5) calc(var(--ds-s-3) + var(--ds-melding-balk-h, 4px)) var(--ds-s-3);
-  background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); text-shadow: none; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 10px solid var(--ach-rand); border-radius: var(--ds-r);
-  box-shadow: var(--ds-schaduw-hard); overflow: hidden; transform-origin: left center;
-  opacity: 0; --ds-mi-x: -8px; pointer-events: none; } /* ds-motion.css (.ds-mi-in): 8 px vanaf de linkerrand, 200 ms in en uit */
-#hud .ach-toast.on { opacity: 1; }
-/* F4c (#1460): een kaart die al stond stapt opzij tijdens een scène (narrative.js heldBack), net als de telefoon (pf-held) en de HUD-kaarten
-   (hc-held). visibility, niet opacity: de animatie van het moment (ds-moment-stempel, fill both) hield de dekking op 1 en de kaart bleef in de film. */
-#hud .ach-toast.ach-held { visibility: hidden; }
-#hud .ach-toast.ds-m-inkt--inkt { --ach-rand: var(--ds-c-ink-inkt); --ach-vul: var(--ds-c-ink-inkt); }
-/* Tijdens een minigame staat het bord met de toetshulp bovenaan rechts: de prestatiekaart zakt dan naar
-   de onderkant in plaats van eroverheen te vallen (#504). */
-body.mg-on #hud .ach-toast { top: auto; bottom: max(calc(13vh / var(--ui, 1)), 104px); }
-/* het icoon in een vak: papier met inktrand, gevuld in de inkt van de zeldzaamheid */
-#hud .ach-toast .ach-badge { flex: none; width: 56px; height: 56px; display: grid; place-items: center; box-sizing: border-box; background: var(--ds-m-accent, var(--ds-c-ink-bord)); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
-#hud .ach-toast.ds-m-inkt--bord .ach-badge { color: var(--ds-c-wit); }
-#hud .ach-toast .ach-ico { display: grid; place-items: center; width: 32px; height: 32px; }
-#hud .ach-toast .ach-pic, #hud .ach-toast .ach-ico svg { width: 32px; height: 32px; }
-#hud .ach-toast .ach-txt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-#hud .ach-toast .ach-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-1) var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kaart-eyebrow); letter-spacing: var(--ds-ls-kaart-eyebrow); text-transform: uppercase; color: var(--ds-c-inkt-zacht); }
-#hud .ach-toast .ach-title { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kaart-titel); line-height: var(--ds-lh-kaart-kop); letter-spacing: var(--ds-ls-label); color: var(--ds-c-ink-inkt); text-shadow: none; }
-#hud .ach-toast .ach-title .nl-sub { font-size: 0.55em; letter-spacing: 0.5px; text-transform: none; }
-#hud .ach-toast .ach-desc { font: 400 var(--ds-t-kaart-body)/var(--ds-lh-kaart-tekst) var(--ds-font-zeef-tekst); letter-spacing: 0; color: var(--ds-c-inkt-zacht); }
-#hud .ach-toast .ach-pct { font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: var(--ds-t-kaart-hulp); letter-spacing: 0; text-transform: none; }
-#hud .ach-toast .ach-zeld { display: inline-block; padding: 0 var(--ds-s-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil, 999px); background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-size: var(--ds-t-kaart-hulp); letter-spacing: 0.06em; }
-#hud .ach-toast.gold .ach-zeld { background: var(--ds-c-ink-geel); }
-#hud .ach-toast .ach-prog { display: flex; align-items: center; gap: var(--ds-s-2); margin-top: var(--ds-s-1); }
-#hud .ach-toast .ach-prog-baan { flex: 1 1 auto; min-width: 96px; height: 10px; box-sizing: border-box; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil, 999px); overflow: hidden; }
-#hud .ach-toast .ach-prog-vul { display: block; width: 100%; height: 100%; background: var(--ach-vul); }
-#hud .ach-toast .ach-prog-tx { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-kaart-hulp); letter-spacing: 0.02em; color: var(--ds-c-inkt-zacht); white-space: nowrap; }
-#hud .ach-toast.ach-kort .ach-desc { display: none; }
-@media (max-width: 480px) { #hud .ach-toast { left: 50%; min-width: 0; width: calc(100vw / var(--ui, 1) - 32px); } }
-`;
 
 // De beweging van het DS3-moment (achievementunlock.js, ds-micro.css): de inslag, het icoon dat ploft, de gestaffelde tekst, de balk en de glans
 // gebruiken de moment-klassen met de tokens uit ds-tokens.css. Bij Beweging beperken (html.reduce-motion) of prefers-reduced-motion staat
@@ -884,10 +845,7 @@ function ensureToast() {
   if (toastEl || typeof document === 'undefined') return toastEl;
   const hud = document.getElementById('hud');
   if (!hud) return null;
-  const style = document.createElement('style');
-  style.textContent = CSS + CSS_EXTRA;
-  document.head.appendChild(style);
-  toastEl = document.createElement('div');
+    toastEl = document.createElement('div');
   toastEl.className = 'ach-toast ds-mi-in ds-melding';
   toastEl.setAttribute('role', 'status');
   toastEl.setAttribute('aria-live', 'polite');

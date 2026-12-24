@@ -24,9 +24,9 @@ export function glyphHtml(token, opts = {}) {
   let inner;
   const gk = esc(token);
   if (token === 'WASD') {
-    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'w'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'a'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 's'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'd'))}</span></span>`;
+    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="ds-z-toets is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'w'))}</span><span class="ds-z-toets is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'a'))}</span><span class="ds-z-toets is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 's'))}</span><span class="ds-z-toets is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'd'))}</span></span>`;
   } else if (token === 'ARROWS') {
-    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner('arrowup')}</span><span class="hud-key is-kbg">${keyInner('arrowleft')}</span><span class="hud-key is-kbg">${keyInner('arrowdown')}</span><span class="hud-key is-kbg">${keyInner('arrowright')}</span></span>`;
+    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="ds-z-toets is-kbg">${keyInner('arrowup')}</span><span class="ds-z-toets is-kbg">${keyInner('arrowleft')}</span><span class="ds-z-toets is-kbg">${keyInner('arrowdown')}</span><span class="ds-z-toets is-kbg">${keyInner('arrowright')}</span></span>`;
   } else if (MOUSE_TOKENS.includes(token)) {
     // the Kenney mouse icons (same set and look as the keys); the drawn mouse stays as the fallback when the font has no glyph
     const mg = mouseGlyph(token);
@@ -36,7 +36,7 @@ export function glyphHtml(token, opts = {}) {
     const phys = physicalKey(getSettings().keyBinds, canon);
     const gi = keyGlyphInner(phys);
     const label = phys !== canon ? keyName(phys) : (KEY_LABELS[token] || token);
-    inner = `<span class="hud-key${gi ? ' is-kbg' : ''}" data-gk="${gk}">` + (gi || esc(label)) + '</span>';
+    inner = `<span class="ds-z-toets${gi ? ' is-kbg' : ''}" data-gk="${gk}">` + (gi || esc(label)) + '</span>';
   }
   if (!opts.ring) return inner;
   return '<span class="hud-hold">' + inner +
@@ -76,7 +76,7 @@ export function keyLabelGlyph(label) {
 // Labels of a hint row that name a token (a mouse button, the wheel, the arrow cluster): shown as that icon, never as a word.
 const LABEL_TOKENS = { klik: 'LMB', linkerklik: 'LMB', linkermuisknop: 'LMB', rechtsklik: 'RMB', rechtermuisknop: 'RMB', middelklik: 'MMB', slepen: 'DRAG', scroll: 'WHEEL', scrollwiel: 'WHEEL', muiswiel: 'WHEEL', muis: 'MOUSE', pijltjes: 'ARROWS', pijltoetsen: 'ARROWS', wasd: 'WASD' };
 // One hint-row key label as markup, one path for every footer, table and card: a glyph or mouse icon, or a neat text keycap
-// (`.hud-key` + data-gk) for a key without a glyph ('[', ']'). The glyph carries its own aria-label.
+// (`.ds-z-toets` + data-gk) for a key without a glyph ('[', ']'). The glyph carries its own aria-label.
 export const labelToken = (label) => { const k = String(label).trim().toLowerCase(); return Object.prototype.hasOwnProperty.call(LABEL_TOKENS, k) ? LABEL_TOKENS[k] : null; };
 // Icon markup for one hint-row key label, or null when there is no icon (a word, a symbol like '[').
 export function keyLabelIcon(label) {
@@ -87,13 +87,13 @@ export function keyLabelIcon(label) {
 export function keyLabelHtml(label) {
   const l = String(label).trim();
   const g = keyLabelIcon(l);
-  if (g) return labelToken(l) ? g : `<span class="hud-key is-kbg" data-gk="${esc(l.toUpperCase())}">${g}</span>`;
-  return `<span class="hud-key" data-gk="${esc(l.toUpperCase())}">${esc(l)}</span>`;
+  if (g) return labelToken(l) ? g : `<span class="ds-z-toets is-kbg" data-gk="${esc(l.toUpperCase())}">${g}</span>`;
+  return `<span class="ds-z-toets" data-gk="${esc(l.toUpperCase())}">${esc(l)}</span>`;
 }
 // #1258: one keycap for every footer hint bar (pause menu, shops): the glyph in a filled cap, or the neat text cap.
 export function hintCapHtml(label) {
   const kg = keyLabelGlyph(label);
-  return `<span class="m-kc is-kbg">${kg || keyLabelHtml(label)}</span>`;
+  return `<span class="ds-z-toets is-kbg">${kg || keyLabelHtml(label)}</span>`;
 }
 const keyInner = (phys) => keyGlyphInner(phys) || esc(keyName(phys));
 

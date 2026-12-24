@@ -28,7 +28,7 @@ export const isRitActive = () => !!active;
 function build(taxi = false, label = '', trein = false) {
   const el = document.createElement('div');
   el.className = 'reisrit' + (taxi ? ' reisrit-taxi' : '') + (trein ? ' reisrit-trein' : '');
-  el.style.cssText = 'position:fixed;inset:0;z-index:9000;background:var(--ds-c-ink-bord);color:var(--ds-c-ink-inkt);font:20px var(--ds-font-zeef-tekst);display:grid;grid-template-rows:12% 1fr 12%;pointer-events:none';
+  el.style.cssText = 'position:fixed;inset:0;z-index: var(--ds-laag-overlay);background:var(--ds-c-ink-bord);color:var(--ds-c-ink-inkt);font:20px var(--ds-font-zeef-tekst);display:grid;grid-template-rows:12% 1fr 12%;pointer-events:none';
   // #926: de treinreis is een echte scène: een trein op het spoor, het perron
   // met zijn bord en de polder die voorbijschuift. Het canvas ligt onder de
   // tekst; de rest van de laag (voortgang, skip) blijft hetzelfde.

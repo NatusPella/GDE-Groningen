@@ -41,7 +41,7 @@ let open = false, installed = null, draft = null, tabId = 'lak', ctx = null, com
 let dayIndex = 0;
 
 function css() {
-  for (const f of ['menu.css', 'ds-tokens.css', 'ds-components.css', 'ds-keycap.css', 'ds-menu-zeef.css', 'tuningui.css']) {
+  for (const f of ['ds-screens.css', 'ds-tokens.css', 'ds-components.css', 'ds-keycap.css', 'tuningui.css']) {
     if (document.getElementById('style-' + f)) continue;
     const l = document.createElement('link');
     l.id = 'style-' + f; l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href;
@@ -77,7 +77,7 @@ function build() {
             <div class="tm-fx"></div>
             <div class="tm-bank" hidden></div>
             <div class="tm-buyrow"><span class="tm-total"></span><button type="button" class="ds-z-knop tm-buy"></button></div>
-            <div class="tm-sub"><button type="button" class="ds-z-knop ds-z-knop--secundair tm-revert"><span class="tm-bt">Terugdraaien</span><span class="tm-bk"></span></button><button type="button" class="ds-z-knop ds-z-knop--secundair tm-compare" aria-pressed="false"><span class="tm-bt">Voor en na</span><span class="tm-bk"></span></button></div>
+            <div class="tm-sub"><button type="button" class="ds-z-knop--secundair tm-revert"><span class="tm-bt">Terugdraaien</span><span class="tm-bk"></span></button><button type="button" class="ds-z-knop--secundair tm-compare" aria-pressed="false"><span class="tm-bt">Voor en na</span><span class="tm-bk"></span></button></div>
           </div>
           <div class="tm-status" role="status" aria-live="polite"></div>
         </aside>
@@ -227,7 +227,7 @@ function buildsHtml() {
   for (let i = 0; i < PRESETS_PER_VEHICLE; i++) {
     const b = builds[i];
     rows.push(`<div class="tm-row tm-build" data-field="build${i}" data-slot="${i}" data-type="build" tabindex="0"><div class="tm-rh"><span class="tm-rl">Build ${i + 1}</span><span class="tm-rv">${b ? esc(b.naam) : 'Leeg'}</span></div>
-      <div class="tm-opts"><button type="button" class="ds-z-knop ds-z-knop--secundair tm-bact" data-act="load" ${b ? '' : 'disabled'} tabindex="-1">Laden</button><button type="button" class="ds-z-knop ds-z-knop--secundair tm-bact" data-act="save" ${isStock(draft.look) ? 'disabled' : ''} tabindex="-1">${b ? 'Overschrijven' : 'Opslaan'}</button><button type="button" class="ds-z-knop ds-z-knop--secundair tm-bact" data-act="del" ${b ? '' : 'disabled'} tabindex="-1">Wissen</button></div></div>`);
+      <div class="tm-opts"><button type="button" class="ds-z-knop--secundair tm-bact" data-act="load" ${b ? '' : 'disabled'} tabindex="-1">Laden</button><button type="button" class="ds-z-knop--secundair tm-bact" data-act="save" ${isStock(draft.look) ? 'disabled' : ''} tabindex="-1">${b ? 'Overschrijven' : 'Opslaan'}</button><button type="button" class="ds-z-knop--secundair tm-bact" data-act="del" ${b ? '' : 'disabled'} tabindex="-1">Wissen</button></div></div>`);
   }
   return `<p class="tm-note">Een build bewaart het uiterlijk (niet de lak en niet de onderdelen). Laden zet hem in het voorbeeld; pas Installeren betaalt.</p>${rows.join('')}`;
 }
@@ -269,7 +269,7 @@ function renderBank() {
 }
 
 const PG = (slot) => `<span class="pm-pad-g" data-g-raw>${padGlyphInner(slot)}</span>`;
-const cap = (t) => `<span class="m-kc">${t}</span>`;
+const cap = (t) => `<span class="ds-z-toets">${t}</span>`;
 const keyChip = (key, slot) => (isPadActive() ? PG(slot) : cap(key));
 const hint = (caps, label, cls = '') => `<button type="button" class="m-hint ${cls}" tabindex="-1">${caps}<span>${label}</span></button>`;
 function syncFooter() {

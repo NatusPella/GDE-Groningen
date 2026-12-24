@@ -674,7 +674,7 @@ function miniUi(title) {
   if (!el) {
     el = document.createElement('div');
     el.id = 'om-mini';
-    el.style.cssText = 'position:fixed;left:50%;bottom:24vh;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));padding:10px 14px;z-index:6;pointer-events:none;'
+    el.style.cssText = 'position:fixed;left:50%;bottom:24vh;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));padding:10px 14px;z-index: var(--ds-laag-balk);pointer-events:none;'
       + 'font:15px var(--ds-font-zeef-tekst);color:var(--ds-c-ink-inkt);background:var(--ds-c-ink-papier);border:var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);border-left:8px solid var(--ds-c-ink-bord);border-radius:8px;box-shadow:var(--ds-schaduw-hard);';
     el.innerHTML = '<div class="t" style="font:800 22px var(--ds-font-zeef-kop);letter-spacing:2px;color:var(--ds-c-ink-bord)"></div>'
       + '<div class="b" style="position:relative;height:16px;margin-top:6px;background:var(--ds-c-ink-papier);border:var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);box-sizing:border-box;border-radius:4px;overflow:hidden">'

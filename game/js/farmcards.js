@@ -55,8 +55,8 @@ export function veldKaartHtml(k) {
     voortgang +
     `<ul class="bd-veld__feiten"><li><span class="ds-t-hulp">Volgende stap</span><b>${esc(k.volgende)}</b></li>${verwacht}<li><span class="ds-t-hulp">Grond</span><b>${esc(k.bodem || '')}, ${k.vruchtbaar}% vruchtbaar</b></li></ul>` +
     (k.advies ? `<p class="ds-z-kaart__tekst ds-t-hulp bd-advies">${esc(k.advies)}</p>` : '') +
-    `<footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-naar="${esc(k.id)}" data-bd-sluit="1" aria-label="Naar veld ${esc(k.naam)}">Naar veld</button>` +
-    `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-naar="${esc(k.id)}" data-goto="map" aria-label="Markeer ${esc(k.naam)} op kaart">Markeer op kaart</button></footer></article>`;
+    `<footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop--secundair" data-bd-naar="${esc(k.id)}" data-bd-sluit="1" aria-label="Naar veld ${esc(k.naam)}">Naar veld</button>` +
+    `<button type="button" class="ds-z-knop--secundair" data-bd-naar="${esc(k.id)}" data-goto="map" aria-label="Markeer ${esc(k.naam)} op kaart">Markeer op kaart</button></footer></article>`;
 }
 
 // De machines als compacte lijst met status; leeg is een eerlijke zin met de weg naar de winkel van het scherm (Machines).
@@ -66,7 +66,7 @@ export function machinesKaartHtml(machines) {
     `<span class="ds-z-chip bd-chip" data-machine="${esc(m.stand)}">${esc(m.tekst)}</span></li>`).join('');
   return `<section class="ds-z-kaart ds-z-kaart--recht bd-machines" aria-label="Machines"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Machines</h3></header>` +
     (rijen ? `<ul class="ds-lijst">${rijen}</ul>` : leegHtml('m:trekker-klein', 'Nog geen machines: huur of koop een trekker.')) +
-    `<footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd="machines">Machines huren of kopen</button></footer></section>`;
+    `<footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop--secundair" data-bd="machines">Machines huren of kopen</button></footer></section>`;
 }
 
 // De dieren op je weilanden (#1101): een regel per kudde met aantal en status (icoon en woord), of een eerlijke zin met de weg naar Land en bedrijf.
@@ -81,7 +81,7 @@ export function dierenKaartHtml(dieren) {
 export function toegangKaartHtml(t) {
   return `<section class="ds-z-kaart ds-z-kaart--recht bd-toegang" aria-label="Meer land"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Meer land</h3></header>` +
     `<p class="ds-z-kaart__tekst">${esc(t.tekst)}</p>` +
-    (t.aanbod ? `<footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd="percelen">Percelen huren of kopen</button></footer>` : '') + '</section>';
+    (t.aanbod ? `<footer class="ds-z-kaart__voet"><button type="button" class="ds-z-knop--secundair" data-bd="percelen">Percelen huren of kopen</button></footer>` : '') + '</section>';
 }
 
 // De legenda van de kaartstatussen: icoon, woord en de letter op de kaart (kleur is nooit de enige betekenis).

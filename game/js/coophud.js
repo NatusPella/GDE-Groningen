@@ -191,7 +191,7 @@ function updateWachtKaart(world) {
     const t = document.createElement('span'); t.className = 'cp-meedoen-tekst'; t.textContent = `${w.naam} is weggevallen. Het spel wacht even tot de verbinding terug is.`;
     const u = document.createElement('span'); u.className = 'cp-meedoen-uitleg'; u.textContent = `${w.naam} blijft in de sessie en kan terugkomen. Niemand wordt verwijderd.`;
     const rij = document.createElement('div'); rij.className = 'cp-meedoen-knoppen';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'ds-z-knop ds-z-knop--secundair cp-meedoen-knop'; b.dataset.wachtVerder = '1'; b.textContent = `Nu zonder ${w.naam} verder`; rij.appendChild(b);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ds-z-knop--secundair cp-meedoen-knop'; b.dataset.wachtVerder = '1'; b.textContent = `Nu zonder ${w.naam} verder`; rij.appendChild(b);
     wachtEl.append(kop, t, u, rij);
   }
   wachtEl.style.display = '';

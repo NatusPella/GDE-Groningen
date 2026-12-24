@@ -39,20 +39,11 @@ function storage() { try { return window.localStorage; } catch (e) { return null
 export { isRecapOpen };
 
 // De kaartlook (sp-recap, sp-ikoon, ds-z-knop) staat in ds-spel.css; hier alleen de laag eromheen.
-const CSS = `
-#recapkaart { position: fixed; inset: 0; z-index: 61; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: var(--ds-font-zeef-tekst); }
-#recapkaart[hidden] { display: none; }
-#recapkaart .rk-box { zoom: calc(var(--ui, 1.2) / 1.2); width: min(640px, calc(100vw / var(--ui, 1.2) * 1.2 - 32px)); }
-html.rustig-drukwerk #recapkaart .rk-box { animation: none; }
-`;
 
 function ensureCss() {
   if (cssDone) return;
   cssDone = true;
-  const st = document.createElement('style');
-  st.textContent = CSS;
-  document.head.appendChild(st);
-}
+  }
 
 function build() {
   ensureCss();

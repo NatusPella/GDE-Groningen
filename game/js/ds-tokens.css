@@ -1,340 +1,307 @@
-/* Designsysteem, tokens (#980). De ontwikkelgalerij (game/ds-galerij.html) toont ze allemaal.
+/* Designsysteem, tokens (#980, ADR 0040, ADR 0096). De ontwikkelgalerij (game/ds-galerij.html) toont ze allemaal.
 
-   Eén bron voor kleur, letter, ruimte, vorm en beweging. Componenten (ds-components.css)
-   gebruiken alleen var(--ds-...), nooit een hex. De regels staan in DESIGN_SYSTEM.md
-   ("Tokens and components in use"); de contrasttabel daar wordt door scripts/ds_tokens_test.mjs
-   tegen deze waarden gerekend.
+   Eén bron voor kleur, letter, ruimte, vorm, lagen en beweging in de zomerse zeefdruk.
+   Componenten (ds-components.css) gebruiken alleen var(--ds-...), nooit een hex.
+   De regels staan in DESIGN_SYSTEM.md; de contrasttabel daar wordt door scripts/ds_tokens_test.mjs
+   tegen deze waarden gerekend. */
 
-   Twee oppervlakken: PAPIER (een crème bon of kaartje, voor winkel, aanbod, missies en
-   loopbanen) en GLAS (donker groen glas, alleen voor de pauze- en kaartlaag en de HUD).
-   De rolkleuren hieronder (--ds-bg, --ds-tx, --ds-probleem-*, ...) wisselen mee met het
-   oppervlak; een component leest alleen de rol. */
+@layer reset, tokens, primitives, screens, a11y;
 
-:root {
-  /* ---- Palet: papier en inkt ---- */
-  --ds-c-papier: #f5efe0;
-  --ds-c-papier-2: #ebe2cb;
-  --ds-c-wit: #ffffff;
-  --ds-c-inkt: #1d1b17;
-  --ds-c-inkt-zacht: #4d483c;
-  /* ---- Palet: bordgroen en kentekengeel (de eigen identiteit) ---- */
-  --ds-c-bord: #0e6b3c;
-  --ds-c-geel: #f9c80e;
-  --ds-c-geel-hover: #ffd633;
-  --ds-c-geel-druk: #e0b000;
-  /* ---- Palet: rollen op papier ---- */
-  --ds-c-rood-vlak: #fbe1dc;
-  --ds-c-rood-tx: #8c1d18;
-  --ds-c-rood: #b3261e;
-  --ds-c-groen-vlak: #dcefdc;
-  --ds-c-groen-tx: #14582f;
-  --ds-c-sel-vlak: #dcebdd;
-  --ds-c-amber-vlak: #fdebc8;
-  --ds-c-amber-tx: #7a4a00;
-  --ds-c-amber: #a15c00;
-  /* ---- Palet: glas (de bestaande tokens van het spel, hier benoemd) ---- */
-  --ds-c-glas: #0c140e;
-  --ds-c-glas-2: #17301f;
-  --ds-c-glas-3: #1f3a28;
-  --ds-c-creme: #f0ede4;
-  --ds-c-creme-zacht: #b9b7ad;
-  --ds-c-licht-groen: #3fc97a;
-  --ds-c-rood-glas-vlak: #3a1816;
-  --ds-c-rood-glas-tx: #f5b5ad;
-  --ds-c-rood-glas: #d93f3f;
-  --ds-c-amber-glas-vlak: #3a2a0c;
-  --ds-c-amber-glas-tx: #ffbe46;
-  /* ---- Palet: het toetsplaatje (wit plaatje met een rand eronder) en de identiteit van medespelers ---- */
-  --ds-c-toets-vlak: #fbfaf5;
-  --ds-c-toets-rand: #a9a69b;
-  --ds-c-id-1: #4fb3ff;
-  --ds-c-id-2: #5bd6a0;
-  --ds-c-id-3: #f2b134;
-  --ds-c-id-4: #ff9a62;
-  --ds-c-id-5: #ff7ab8;
-  --ds-c-id-6: #b78cff;
-  --ds-c-id-7: #e86a6a;
-  --ds-c-id-8: #6fd3e0;
+@layer tokens {
+  :root {
+    /* ---- Palet: vijf zeefdrukinkten + papier/wit + semantische statusrollen ---- */
+    --ds-c-ink-papier: #f3ead3;
+    --ds-c-ink-inkt: #1d1b17;
+    --ds-c-ink-bord: #0e6b3c;
+    --ds-c-ink-geel: #f9c80e;
+    --ds-c-ink-roze: #e8505b;
+    --ds-c-papier: #f5efe0;
+    --ds-c-papier-2: #ebe2cb;
+    --ds-c-wit: #ffffff;
+    --ds-c-inkt: #1d1b17;
+    --ds-c-inkt-zacht: #4d483c;
+    --ds-c-bord: #0e6b3c;
+    --ds-c-geel: #f9c80e;
+    --ds-c-geel-hover: #ffd633;
+    --ds-c-geel-druk: #e0b000;
+    /* ---- Palet: statusrollen op papier ---- */
+    --ds-c-rood-vlak: #fbe1dc;
+    --ds-c-rood-tx: #8c1d18;
+    --ds-c-rood: #b3261e;
+    --ds-c-groen-vlak: #dcefdc;
+    --ds-c-groen-tx: #14582f;
+    --ds-c-sel-vlak: #dcebdd;
+    --ds-c-amber-vlak: #fdebc8;
+    --ds-c-amber-tx: #7a4a00;
+    --ds-c-amber: #a15c00;
+    /* ---- Palet: donkere scène-/overlay-tinten (film, kaart, nacht-HUD) ---- */
+    --ds-c-glas: #0c140e;
+    --ds-c-glas-2: #17301f;
+    --ds-c-glas-3: #1f3a28;
+    --ds-c-creme: #f0ede4;
+    --ds-c-creme-zacht: #b9b7ad;
+    --ds-c-licht-groen: #3fc97a;
+    --ds-c-rood-glas-vlak: #3a1816;
+    --ds-c-rood-glas-tx: #f5b5ad;
+    --ds-c-rood-glas: #d93f3f;
+    --ds-c-amber-glas-vlak: #3a2a0c;
+    --ds-c-amber-glas-tx: #ffbe46;
+    /* ---- Palet: toetsplaatje en identiteit van medespelers ---- */
+    --ds-c-toets-vlak: #fbfaf5;
+    --ds-c-toets-rand: #a9a69b;
+    --ds-c-id-1: #4fb3ff;
+    --ds-c-id-2: #5bd6a0;
+    --ds-c-id-3: #f2b134;
+    --ds-c-id-4: #ff9a62;
+    --ds-c-id-5: #ff7ab8;
+    --ds-c-id-6: #b78cff;
+    --ds-c-id-7: #e86a6a;
+    --ds-c-id-8: #6fd3e0;
 
-  /* ---- Rollen, standaard op papier ---- */
-  --ds-bg: var(--ds-c-papier);
-  --ds-bg-2: var(--ds-c-papier-2);
-  --ds-tx: var(--ds-c-inkt);
-  --ds-tx-zacht: var(--ds-c-inkt-zacht);
-  --ds-rand: var(--ds-c-inkt);
-  --ds-focus: var(--ds-c-inkt);
-  --ds-kop-bg: var(--ds-c-bord);
-  --ds-kop-tx: var(--ds-c-wit);
-  --ds-primair: var(--ds-c-geel);
-  --ds-primair-tx: var(--ds-c-inkt);
-  --ds-primair-rand: var(--ds-c-inkt);
-  --ds-primair-hover: var(--ds-c-geel-hover);
-  --ds-primair-druk: var(--ds-c-geel-druk);
-  --ds-probleem-vlak: var(--ds-c-rood-vlak);
-  --ds-probleem-tx: var(--ds-c-rood-tx);
-  --ds-probleem: var(--ds-c-rood);
-  --ds-selectie-vlak: var(--ds-c-sel-vlak);
-  --ds-selectie: var(--ds-c-bord);
-  --ds-selectie-tx: var(--ds-c-inkt);
-  --ds-succes-vlak: var(--ds-c-groen-vlak);
-  --ds-succes-tx: var(--ds-c-groen-tx);
-  --ds-succes: var(--ds-c-bord);
-  --ds-waarschuwing-vlak: var(--ds-c-amber-vlak);
-  --ds-waarschuwing-tx: var(--ds-c-amber-tx);
-  --ds-waarschuwing: var(--ds-c-amber);
-  --ds-tab-bg: var(--ds-c-wit);
-  --ds-tab-tx: var(--ds-c-inkt);
-  --ds-tab-actief-bg: var(--ds-c-inkt);
-  --ds-tab-actief-tx: var(--ds-c-papier);
-  --ds-toets-bg: var(--ds-c-inkt);
-  --ds-toets-tx: var(--ds-c-papier);
+    /* ---- Canonieke zeefdrukrollen en semantische statusrollen ---- */
+    --ds-zeef-bg: var(--ds-c-ink-papier);
+    --ds-zeef-tx: var(--ds-c-ink-inkt);
+    --ds-zeef-kop: var(--ds-c-ink-bord);
+    --ds-zeef-primair: var(--ds-c-ink-geel);
+    --ds-zeef-accent: var(--ds-c-ink-roze);
+    --ds-probleem-vlak: var(--ds-c-rood-vlak);
+    --ds-probleem-tx: var(--ds-c-rood-tx);
+    --ds-probleem: var(--ds-c-rood);
+    --ds-selectie-vlak: var(--ds-c-sel-vlak);
+    --ds-selectie: var(--ds-c-ink-bord);
+    --ds-selectie-tx: var(--ds-c-ink-inkt);
+    --ds-succes-vlak: var(--ds-c-groen-vlak);
+    --ds-succes-tx: var(--ds-c-groen-tx);
+    --ds-succes: var(--ds-c-ink-bord);
+    --ds-waarschuwing-vlak: var(--ds-c-amber-vlak);
+    --ds-waarschuwing-tx: var(--ds-c-amber-tx);
+    --ds-waarschuwing: var(--ds-c-amber);
+    --ds-toetsplaat-bg: var(--ds-c-toets-vlak);
+    --ds-toetsplaat-rand: var(--ds-c-toets-rand);
+    --ds-id-1: var(--ds-c-id-1); --ds-id-2: var(--ds-c-id-2); --ds-id-3: var(--ds-c-id-3); --ds-id-4: var(--ds-c-id-4);
+    --ds-id-5: var(--ds-c-id-5); --ds-id-6: var(--ds-c-id-6); --ds-id-7: var(--ds-c-id-7); --ds-id-8: var(--ds-c-id-8);
 
-  /* ---- Typografie: rollen, geen losse px. Ontwerpmaat 1080p (stage, zoom --mz) ---- */
-  --ds-font-kop: 'Bebas Neue', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-tekst: 'Arial Narrow', Arial, sans-serif;
-  --ds-font-logo: 'Big Shoulders Display', 'Bebas Neue', 'Arial Narrow', sans-serif; /* het logo en de plaatsnaam in de HUD */
-  --ds-font-code: ui-monospace, Consolas, 'Courier New', monospace; /* een code of de invoer van een code (sessiecode): vaste breedte, systeemfont */
-  --ds-t-display: 64px;
-  --ds-t-kop: 44px;
-  --ds-t-subkop: 28px;
-  --ds-t-cijfer: 48px;
-  --ds-t-body: 20px;
-  --ds-t-label: 16px;
-  --ds-t-hulp: max(14px, var(--menu-min, 13px));
-  --ds-t-toets: 12px; /* alleen de binnenkant van een toetsplaatje */
-  /* HUD-kaarten: typografische rollen (DESIGN_SYSTEM.md, "HUD-kaarten: typografische rollen"). Dezelfde rol is overal dezelfde maat, ongeacht de
-     kaartsoort. De vloer volgt --hud-min (13 px na het zoomen met --ui); daarom staan de rollen ook op #hud, waar --hud-min bestaat. */
+    /* ---- Typografie: rollen, geen losse px. Ontwerpmaat 1080p (stage, zoom --mz) ---- */
+    --ds-font-kop: 'Bebas Neue', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-tekst: 'Arial Narrow', Arial, sans-serif;
+    --ds-font-logo: 'Big Shoulders Display', 'Bebas Neue', 'Arial Narrow', sans-serif;
+    --ds-font-code: ui-monospace, Consolas, 'Courier New', monospace;
+    --ds-font-toetsen: 'GDE Toetsen', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-knoppen-a: 'GDE Knoppen A', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-knoppen-b: 'GDE Knoppen B', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-knoppen-deck: 'GDE Knoppen Deck', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-knoppen-algemeen: 'GDE Knoppen Algemeen', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-aanraking: 'GDE Aanraking', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-zeef-kop: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --ds-font-zeef-tekst: 'Atkinson Hyperlegible', Arial, sans-serif;
+    --ds-t-display: 64px;
+    --ds-t-kop: 44px;
+    --ds-t-subkop: 28px;
+    --ds-t-cijfer: 48px;
+    --ds-t-body: 20px;
+    --ds-t-label: 16px;
+    --ds-t-hulp: max(14px, var(--menu-min, 13px));
+    --ds-t-toets: 12px; /* alleen de binnenkant van een toetsplaatje */
+    /* HUD-kaarten: typografische rollen (DESIGN_SYSTEM.md, "HUD-kaarten: typografische rollen"). */
+    --ds-t-kaart-eyebrow: max(13px, var(--hud-min, 13px));
+    --ds-t-kaart-titel: max(21px, var(--hud-min, 13px));
+    --ds-t-kaart-body: max(16px, var(--hud-min, 13px));
+    --ds-t-kaart-hulp: max(13px, var(--hud-min, 13px));
+    --ds-t-kaart-getal: max(28px, var(--hud-min, 13px));
+    --ds-lh-kaart-kop: 1.1;
+    --ds-lh-kaart-tekst: 1.3;
+    --ds-ls-kaart-eyebrow: 0.12em;
+    --ds-t-moment-getal: 150px;
+    --ds-lh-kop: 1;
+    --ds-lh-tekst: 1.4;
+    --ds-ls-kop: 1px;
+    --ds-ls-label: 0.06em;
+    --ds-gewicht-vet: 700;
 
-  --ds-t-kaart-eyebrow: max(13px, var(--hud-min, 13px)); /* soort of afzender, hoofdletters, Barlow 800 */
-  --ds-t-kaart-titel: max(21px, var(--hud-min, 13px)); /* kop van de kaart, Barlow 800 */
-  --ds-t-kaart-body: max(16px, var(--hud-min, 13px)); /* de tekst, Atkinson */
-  --ds-t-kaart-hulp: max(13px, var(--hud-min, 13px)); /* tijd, bron, toetsregel, kleine uitleg */
-  --ds-t-kaart-getal: max(28px, var(--hud-min, 13px)); /* een groot getal op een kaart */
-  --ds-lh-kaart-kop: 1.1;
-  --ds-lh-kaart-tekst: 1.3;
-  --ds-ls-kaart-eyebrow: 0.12em;
-  --ds-t-moment-getal: 150px; /* alleen het aftellen in beeld (groot moment, geen kaart) */
-  --ds-lh-kop: 1;
-  --ds-lh-tekst: 1.4;
-  --ds-ls-kop: 1px;
-  --ds-ls-label: 0.06em;
-  --ds-gewicht-vet: 700;
+    /* ---- Ruimte: 4-px-basis ---- */
+    --ds-s-1: 4px;
+    --ds-s-2: 8px;
+    --ds-s-3: 12px;
+    --ds-s-4: 16px;
+    --ds-s-5: 24px;
+    --ds-s-6: 32px;
+    --ds-s-7: 48px;
+    --ds-s-8: 64px;
+    --ds-rand-hud: var(--ds-s-6);
 
-  /* ---- Ruimte: 4-px-basis ---- */
-  --ds-s-1: 4px;
-  --ds-s-2: 8px;
-  --ds-s-3: 12px;
-  --ds-s-4: 16px;
-  --ds-s-5: 24px;
-  --ds-s-6: 32px;
-  --ds-s-7: 48px;
-  --ds-s-8: 64px;
-  --ds-rand-hud: var(--ds-s-6); /* vaste marge van de HUD-hoeken (1080p) */
+    /* ---- Vorm: één radius, één dun randje ---- */
+    --ds-r: 10px;
+    --ds-r-pil: 999px;
+    --ds-r-toets: 6px;
+    --ds-lijn: 1px;
+    --ds-lijn-dik: 2px;
+    --ds-lijn-zeef: 2.5px;
+    --ds-status-rand: 6px;
+    --ds-focus-dikte: 2px;
+    --ds-focus-afstand: 2px;
+    --ds-hoogte-rij: 56px;
+    --ds-hoogte-knop: 56px;
+    --ds-hoogte-chip: 32px;
+    --ds-hoogte-tab: 40px;
+    --ds-doel-aanraken: 44px;
 
-  /* ---- Vorm: één radius, één dun randje, geen glans of verloop ---- */
-  --ds-r: 10px;
-  --ds-r-pil: 999px;
-  --ds-r-toets: 6px; /* alleen het toetsplaatje, zoals de bestaande keycap */
-  --ds-lijn: 1px;
-  --ds-lijn-dik: 2px;
-  --ds-status-rand: 6px; /* gekleurde linkerrand van een kaart */
-  --ds-focus-dikte: 2px;
-  --ds-focus-afstand: 2px;
-  --ds-hoogte-rij: 56px;
-  --ds-hoogte-knop: 56px;
-  --ds-hoogte-chip: 32px;
-  --ds-hoogte-tab: 40px;
-  --ds-doel-aanraken: 44px;
+    /* ---- Lagen (z-index): het enige register voor alle UI (scripts/ds_laag_test.mjs keurt elke losse waarde af). ---- */
+    --ds-laag-grond: 0;        /* achtergrondbeeld of sluier onder de inhoud */
+    --ds-laag-inhoud: 1;       /* de inhoud boven de grond */
+    --ds-laag-sluier: 2;       /* een verloop of dekking boven de inhoud */
+    --ds-laag-kop: 3;          /* plakkende kop of knoppenband, of kaartbediening boven de sluier */
+    --ds-laag-hud: 4;          /* HUD-elementen en voertuig-/minigame-panelen */
+    --ds-laag-drijver: 5;      /* een uitklaplijst boven de bediening, zwevende HUD-kaarten */
+    --ds-laag-balk: 6;         /* voetbalk en vaste hulpjes bovenaan */
+    --ds-laag-hud-hoog: 8;     /* hoge HUD-laag (verhaal, ondertitel boven HUD) */
+    --ds-laag-overgang: 12;    /* binnen-/buitenovergang onder de HUD */
+    --ds-laag-verhaal-fade: 13;/* verhaalfade */
+    --ds-laag-opening: 14;     /* openingsdekking, telefoonkaart, respawnfade */
+    --ds-laag-cine: 15;        /* filmscènes, keuzepaneel, treinbord */
+    --ds-laag-cine-hoog: 16;   /* montage/whip boven de filmbalk */
+    --ds-laag-naamkaart: 17;   /* naamkaart boven filmscènes */
+    --ds-laag-startfade: 19;   /* de zwarte fade op het startscherm */
+    --ds-laag-aanraking: 20;   /* aanraakbediening en meldingen boven startfade */
+    --ds-laag-bevestiging: 30; /* laadscherm, radiohint, bevestiging binnen het pauzemenu */
+    --ds-laag-menu: 40;        /* het pauzemenu en tv-kaart */
+    --ds-laag-laden: 50;       /* tussentijds laadscherm */
+    --ds-laag-menu-start: 60;  /* het pauzemenu voor de start, hulpaanbod, fotomodus */
+    --ds-laag-recap: 61;       /* terugblik- en startkaarten boven menu-start */
+    --ds-laag-effect: 80;      /* schermeffect (wrakduiken, groot moment) */
+    --ds-laag-menumelding: 90; /* korte meldingen en bevestigingen boven het menu */
+    --ds-laag-melding: 7000;   /* een melding of keuze boven het spel */
+    --ds-laag-scene: 8000;     /* de zwarte fade van een scène */
+    --ds-laag-overlay: 9000;   /* vragenvenster en reisscène boven alles van het menu */
+    --ds-laag-saveslots: 9500; /* opgeslagen spellen boven overlays */
+    --ds-laag-osk: 9900;       /* schermtoetsenbord boven opgeslagen spellen */
+    --ds-laag-top: 9990;       /* tekstveld-contextmenu en padtest boven alles */
 
-  /* ---- Lagen (z-index): het register. Pauzemenu en hoofdmenu gebruiken alleen deze tokens
-     (scripts/ds_laag_test.mjs keurt een losse waarde af). Eerst de volgorde binnen één onderdeel
-     (0 tot 6, onder een eigen stapelcontext), dan de lagen van het scherm zelf. ---- */
-  --ds-laag-grond: 0;        /* achtergrondbeeld of sluier onder de inhoud */
-  --ds-laag-inhoud: 1;       /* de inhoud boven de grond */
-  --ds-laag-sluier: 2;       /* een verloop of dekking boven de inhoud */
-  --ds-laag-kop: 3;          /* plakkende kop of knoppenband, of kaartbediening boven de sluier */
-  --ds-laag-drijver: 5;      /* een uitklaplijst boven de bediening */
-  --ds-laag-balk: 6;         /* voetbalk en vaste hulpjes bovenaan */
-  --ds-laag-startfade: 19;   /* de zwarte fade op het startscherm */
-  --ds-laag-bevestiging: 30; /* de bevestiging binnen het pauzemenu */
-  --ds-laag-menu: 40;        /* het pauzemenu */
-  --ds-laag-menu-start: 60;  /* het pauzemenu voor de start, en de fotomodus */
-  --ds-laag-menumelding: 90; /* de korte meldingen onderin het menu */
-  --ds-laag-melding: 7000;   /* een melding of keuze boven het spel */
-  --ds-laag-scene: 8000;     /* de zwarte fade van een scène */
-  --ds-laag-overlay: 9000;   /* een vragenvenster boven alles van het menu */
+    /* ---- Schaduw en zeefdrukeffecten ---- */
+    --ds-schaduw-laag: 0 1px 2px rgba(12, 20, 14, 0.25);
+    --ds-schaduw: 0 6px 18px rgba(12, 20, 14, 0.28);
+    --ds-misdruk-x: 3px;
+    --ds-misdruk-y: 2px;
+    --ds-misdruk: var(--ds-misdruk-x) var(--ds-misdruk-y) 0 var(--ds-c-ink-roze);
+    --ds-hard-x: 4px;
+    --ds-hard-y: 4px;
+    --ds-hard-klein: 2px;
+    --ds-schaduw-hard: var(--ds-hard-x) var(--ds-hard-y) 0 var(--ds-c-ink-inkt);
+    --ds-schaduw-hard-bord: var(--ds-hard-x) var(--ds-hard-y) 0 var(--ds-c-ink-bord);
+    --ds-schaduw-hard-roze: var(--ds-hard-x) var(--ds-hard-y) 0 var(--ds-c-ink-roze);
+    --ds-schaduw-hard-klein: var(--ds-hard-klein) var(--ds-hard-klein) 0 var(--ds-c-ink-inkt);
+    --ds-schuin: -1.2deg;
+    --ds-raster: radial-gradient(var(--ds-c-ink-inkt) 1.1px, transparent 1.3px);
+    --ds-raster-maat: 6px 6px;
+    --ds-raster-dekking: 0.55;
+    --ds-motief-maaistrepen: repeating-linear-gradient(135deg, transparent 0 var(--ds-s-3), color-mix(in srgb, currentColor 8%, transparent) var(--ds-s-3) calc(var(--ds-s-3) + var(--ds-lijn-dik)));
+    --ds-motief-voren: repeating-linear-gradient(0deg, transparent 0 var(--ds-s-2), color-mix(in srgb, currentColor 10%, transparent) var(--ds-s-2) calc(var(--ds-s-2) + var(--ds-lijn-dik)));
 
-  /* ---- Schaduw: alleen zacht ---- */
-  --ds-schaduw-laag: 0 1px 2px rgba(12, 20, 14, 0.25);
-  --ds-schaduw: 0 6px 18px rgba(12, 20, 14, 0.28);
+    /* ---- Scrollbalk op papier (F3) ---- */
+    --ds-scroll-duim: var(--ds-c-ink-inkt);
+    --ds-scroll-spoor: var(--ds-c-sel-vlak);
+    --ds-scroll-breed: 10px;
+    --ds-scroll-rond: 5px;
+    --ds-scroll-duim-hover: var(--ds-c-ink-bord);
+    --ds-scroll-schaduw: 1px 1px 0 var(--ds-c-ink-bord);
+    --ds-scroll-fade: 20px;
+    --ds-scroll-tijd: 150ms;
 
-  /* ---- Beweging: hooguit 250 ms, ease-out ---- */
-  --ds-m-snel: 120ms;
-  --ds-m: 200ms;
-  --ds-m-max: 250ms;
-  --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    /* ---- Doelkleuren van kaart en minikaart (#1078) ---- */
+    --nav-actief: var(--ds-c-ink-geel);
+    --nav-eigen: var(--mk-user, var(--ds-c-ink-roze));
+    --nav-klus: var(--mk-job, var(--ds-c-ink-bord));
+    --nav-zorg: var(--mk-care, var(--ds-c-ink-roze));
+    --nav-secundair: var(--ds-c-creme);
 
-  /* ---- Microanimaties (DS3, DESIGN_SYSTEM.md "Microanimaties"; ds-micro.css). Microtijden: 80 / 150 / 250 ms.
-     Alle --ds-m-*-tijden zijn hooguit 250 ms; de hoogtepunt-tijden (--ds-moment-*) zijn een eigen familie boven die grens
-     en alleen voor een prestatie, eindkaart of level-up. Onder "Beweging beperken", Rustig drukwerk en
-     prefers-reduced-motion staan ze allemaal op 0 ms. ---- */
-  --ds-m-kort: 80ms;                                /* een tik: tooltip, vink, hover-terugval */
-  --ds-m-midden: 150ms;                             /* knop, chip, schakelaar, selectie */
-  --ds-m-lang: 250ms;                               /* kaart, paneel, balk (gelijk aan --ds-m-max) */
-  --ds-m-staffel: 40ms;                             /* tussentijd van een lijstrij; hooguit 8 rijen vertraagd */
-  --ds-m-uit: cubic-bezier(0.2, 0.7, 0.2, 1);       /* ease-out: binnenkomen en vullen */
-  --ds-m-inuit: cubic-bezier(0.45, 0, 0.2, 1);      /* ease-in-out: een wissel tussen twee standen */
-  --ds-m-stempel: cubic-bezier(0.34, 1.56, 0.64, 1); /* lichte overshoot: een stempel die inslaat */
-  --ds-m-druk-x: 2px;                               /* de zeefdruk-indruk: de schaduw verspringt 2 px */
-  --ds-moment-stap: 120ms;                          /* staffel van een hoogtepunt (gelijk aan --ds-m-snel) */
-  --ds-moment-duur: 400ms;                          /* één onderdeel van een hoogtepunt */
-  --ds-moment-max: 1600ms;                          /* het hele hoogtepunt, vlak tot en met de glans */
-  --ds-moment-leven: 2000ms;                        /* één trage ademhaling van de live-stip (het enige dat mag blijven lopen) */
-  /* Laadschermen (ds-laad.css, 23-11): een wachtmoment mag doorlopend bewegen; Beweging beperken zet ze op nul en de set stil. */
-  --ds-laad-stempel: 700ms;                         /* een onderdeel stempelt binnen (zoals het logo op het opstartscherm) */
-  --ds-laad-staffel: 140ms;                         /* tussentijd tussen de onderdelen */
-  --ds-laad-wissel: 250ms;                          /* een nieuwe statusregel komt binnen */
-  --ds-laad-adem: 2000ms;                           /* de bestemming ademt op en neer */
-  --ds-laad-glans: 2200ms;                          /* de glans over de balk */
-  --ds-laad-drift: 24s;                             /* het beeld zoomt en schuift heel traag */
-}
-/* het wit toetsplaatje en de identiteit van medespelers als rollen (de tabel zelf: coopidentiteit.js) */
-:root {
-  --ds-toetsplaat-bg: var(--ds-c-toets-vlak);
-  --ds-toetsplaat-rand: var(--ds-c-toets-rand);
-  --ds-id-1: var(--ds-c-id-1); --ds-id-2: var(--ds-c-id-2); --ds-id-3: var(--ds-c-id-3); --ds-id-4: var(--ds-c-id-4);
-  --ds-id-5: var(--ds-c-id-5); --ds-id-6: var(--ds-c-id-6); --ds-id-7: var(--ds-c-id-7); --ds-id-8: var(--ds-c-id-8);
-}
-/* de rollen met een vloer opnieuw op #hud: daar bestaat --hud-min (13 px gedeeld door --ui), zodat de vloer na het zoomen 13 px blijft */
-#hud {
-  --ds-t-kaart-eyebrow: max(13px, var(--hud-min, 13px)); /* soort of afzender, hoofdletters, Barlow 800 */
-  --ds-t-kaart-titel: max(21px, var(--hud-min, 13px)); /* kop van de kaart, Barlow 800 */
-  --ds-t-kaart-body: max(16px, var(--hud-min, 13px)); /* de tekst, Atkinson */
-  --ds-t-kaart-hulp: max(13px, var(--hud-min, 13px)); /* tijd, bron, toetsregel, kleine uitleg */
-  --ds-t-kaart-getal: max(28px, var(--hud-min, 13px)); /* een groot getal op een kaart */
-}
+    /* ---- Beweging: hooguit 250 ms, ease-out ---- */
+    --ds-m-snel: 120ms;
+    --ds-m: 200ms;
+    --ds-m-max: 250ms;
+    --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ds-m-kort: 80ms;
+    --ds-m-midden: 150ms;
+    --ds-m-lang: 250ms;
+    --ds-m-staffel: 40ms;
+    --ds-m-uit: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ds-m-inuit: cubic-bezier(0.45, 0, 0.2, 1);
+    --ds-m-stempel: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ds-m-druk-x: 2px;
+    --ds-moment-stap: 120ms;
+    --ds-moment-duur: 400ms;
+    --ds-moment-max: 1600ms;
+    --ds-moment-leven: 2000ms;
+    --ds-laad-stempel: 700ms;
+    --ds-laad-staffel: 140ms;
+    --ds-laad-wissel: 250ms;
+    --ds-laad-adem: 2000ms;
+    --ds-laad-glans: 2200ms;
+    --ds-laad-drift: 24s;
 
-/* Meldingen: duur en aflopend balkje (ds-melding.css, game/js/meldingtijd.js DUUR_KLASSEN; scripts/meldingtijd_test.mjs houdt ze gelijk).
-   Dit zijn leestijden, geen animatietijden: ze gaan niet op 0 bij "Beweging beperken" (de speler moet het kunnen lezen). */
-:root {
-  --ds-melding-kort: 4s;
-  --ds-melding-normaal: 6s;
-  --ds-melding-lang: 9s;
-  --ds-melding-max: 10s;
-  --ds-melding-balk-h: 4px;
-  --ds-melding-balk: var(--ds-c-ink-bord);        /* bordgroen is de standaard; geel is gereserveerd en komt hier nooit */
-  --ds-melding-balk-waarschuwing: var(--ds-c-rood);
-  --ds-melding-balk-donker: var(--ds-c-licht-groen); /* op een donkere kaart (prestatietoast) */
-  --ds-melding-stappen: 10;                          /* Beweging beperken: het balkje loopt in tien stappen */
-}
+    /* ---- Meldingen: duur en aflopend balkje (ds-melding.css, meldingtijd.js) ---- */
+    --ds-melding-kort: 4s;
+    --ds-melding-normaal: 6s;
+    --ds-melding-lang: 9s;
+    --ds-melding-max: 10s;
+    --ds-melding-balk-h: 4px;
+    --ds-melding-balk: var(--ds-c-ink-bord);
+    --ds-melding-balk-waarschuwing: var(--ds-c-rood);
+    --ds-melding-balk-donker: var(--ds-c-licht-groen);
+    --ds-melding-stappen: 10;
 
-/* Beweging beperken: de tokens zelf worden nul, zodat elke component meebeweegt zonder eigen regel. */
-@media (prefers-reduced-motion: reduce) {
-  :root { --ds-m-snel: 0ms; --ds-m: 0ms; --ds-m-max: 0ms; --ds-m-kort: 0ms; --ds-m-midden: 0ms; --ds-m-lang: 0ms; --ds-m-staffel: 0ms; --ds-moment-stap: 0ms; --ds-moment-duur: 0ms; --ds-moment-max: 0ms; --ds-moment-leven: 0ms; --ds-laad-stempel: 0ms; --ds-laad-staffel: 0ms; --ds-laad-wissel: 0ms; }
-}
-html.reduce-motion { --ds-m-snel: 0ms; --ds-m: 0ms; --ds-m-max: 0ms; --ds-m-kort: 0ms; --ds-m-midden: 0ms; --ds-m-lang: 0ms; --ds-m-staffel: 0ms; --ds-moment-stap: 0ms; --ds-moment-duur: 0ms; --ds-moment-max: 0ms; --ds-moment-leven: 0ms; --ds-laad-stempel: 0ms; --ds-laad-staffel: 0ms; --ds-laad-wissel: 0ms; }
+    /* ---- Toetsplaatjes als inline zetwerk (ADR 0041, ds-keycap.css) ---- */
+    --ds-kc-cap: 1.25;
+    --ds-kc-ink: 0.48;
+    --ds-kc-floor: 20px;
+    --ds-kc-mid: 0.30;
+    --ds-kc-letter: 0.8;
+    --ds-kc-letter-min: 13px;
+    --ds-kc-lift: 0.05;
+    --ds-kc-gap: 0.02;
+    --ds-kc-opt: 1;
+  }
 
-/* ===== Zomerse zeefdruk (ADR 0040, issue 991). Additief: de oudere rollen blijven werken tot
-   elk scherm is omgebouwd. De waarden zijn vast: de HUD-proef (issue 993) is op 19-12 beoordeeld aan de hand van de contrasttabel en de tests. ===== */
-:root {
-  /* Vijf inkten; gevaarrood en --mk-* komen uit ADR 0010. */
-  --ds-c-ink-papier: #f3ead3;
-  --ds-c-ink-inkt: #1d1b17;
-  --ds-c-ink-bord: #0e6b3c;
-  --ds-c-ink-geel: #f9c80e;
-  --ds-c-ink-roze: #e8505b;
-  /* Drukeffecten. Een component leest alleen deze tokens, nooit een eigen maat. */
-  --ds-misdruk-x: 3px;
-  --ds-misdruk-y: 2px;
-  --ds-misdruk: var(--ds-misdruk-x) var(--ds-misdruk-y) 0 var(--ds-c-ink-roze);
-  --ds-hard-x: 4px; /* verschuiving van de harde schaduw; een ingedrukte knop schuift er evenveel op */
-  --ds-hard-y: 4px;
-  --ds-hard-klein: 2px; /* chips en toetsplaatjes */
-  --ds-schaduw-hard: var(--ds-hard-x) var(--ds-hard-y) 0 var(--ds-c-ink-inkt);
-  --ds-schaduw-hard-bord: var(--ds-hard-x) var(--ds-hard-y) 0 var(--ds-c-ink-bord);
-  --ds-schaduw-hard-roze: var(--ds-hard-x) var(--ds-hard-y) 0 var(--ds-c-ink-roze);
-  --ds-schaduw-hard-klein: var(--ds-hard-klein) var(--ds-hard-klein) 0 var(--ds-c-ink-inkt);
-  --ds-schuin: -1.2deg;
-  --ds-raster: radial-gradient(var(--ds-c-ink-inkt) 1.1px, transparent 1.3px);
-  --ds-raster-maat: 6px 6px;
-  --ds-raster-dekking: 0.55;
-  /* motieven in de kopband van een context (#1004): maaistrepen en voren, een lichte laag van de tekstinkt (currentColor) over de band;
-     de sterkte staat vast, hooguit 12%, zodat tekst op de band 4,5:1 houdt (ctxidentiteit_test). Rustig drukwerk laat ze vallen. */
-  --ds-motief-maaistrepen: repeating-linear-gradient(135deg, transparent 0 var(--ds-s-3), color-mix(in srgb, currentColor 8%, transparent) var(--ds-s-3) calc(var(--ds-s-3) + var(--ds-lijn-dik)));
-  --ds-motief-voren: repeating-linear-gradient(0deg, transparent 0 var(--ds-s-2), color-mix(in srgb, currentColor 10%, transparent) var(--ds-s-2) calc(var(--ds-s-2) + var(--ds-lijn-dik)));
-  --ds-lijn-zeef: 2.5px;
-  /* Scrollbalk op papier (F3): één inktduim op een lichte baan; nooit crème of alfa. Duim tegen papier minstens 3:1 (ds3_ratel_test) */
-  --ds-scroll-duim: var(--ds-c-ink-inkt);
-  --ds-scroll-spoor: var(--ds-c-sel-vlak);
-  --ds-scroll-breed: 10px;
-  --ds-scroll-rond: 5px;
-  --ds-scroll-duim-hover: var(--ds-c-ink-bord);
-  --ds-scroll-schaduw: 1px 1px 0 var(--ds-c-ink-bord);
-  --ds-scroll-fade: 20px;
-  --ds-scroll-tijd: 150ms;
-  /* Rollen zeefdruk */
-  --ds-zeef-bg: var(--ds-c-ink-papier);
-  --ds-zeef-tx: var(--ds-c-ink-inkt);
-  --ds-zeef-kop: var(--ds-c-ink-bord);
-  --ds-zeef-primair: var(--ds-c-ink-geel);
-  --ds-zeef-accent: var(--ds-c-ink-roze);
-  /* Doelkleuren van kaart en minikaart (#1078, besluit 21-11): geel = het doel van de autoroute, paars = wat je zelf koos, crème = holle pijl van een wachtend doel.
-   navtarget.js NAV_ROL kiest de paletrol; a11y.js zet --nav-actief, --nav-eigen, --nav-klus en --nav-zorg live op de kleurenblindpaletten. Dit zijn de terugvallen voor een statische pagina. */
-  --nav-actief: var(--ds-c-ink-geel);
-  --nav-eigen: var(--mk-user, var(--ds-c-ink-roze));
-  --nav-klus: var(--mk-job, var(--ds-c-ink-bord));
-  --nav-zorg: var(--mk-care, var(--ds-c-ink-roze));
-  --nav-secundair: var(--ds-c-creme);
-  --ds-font-toetsen: 'GDE Toetsen', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-knoppen-a: 'GDE Knoppen A', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-knoppen-b: 'GDE Knoppen B', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-knoppen-deck: 'GDE Knoppen Deck', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-knoppen-algemeen: 'GDE Knoppen Algemeen', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-aanraking: 'GDE Aanraking', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-zeef-kop: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --ds-font-zeef-tekst: 'Atkinson Hyperlegible', Arial, sans-serif;
-}
-.ds-zeef { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); }
-.ds-zeef-kop { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-.ds-misdruk { text-shadow: var(--ds-misdruk); }
-.ds-raster { background-image: var(--ds-raster); background-size: var(--ds-raster-maat); }
+  /* De rollen met een vloer opnieuw op #hud: daar bestaat --hud-min (13 px gedeeld door --ui). */
+  #hud {
+    --ds-t-kaart-eyebrow: max(13px, var(--hud-min, 13px));
+    --ds-t-kaart-titel: max(21px, var(--hud-min, 13px));
+    --ds-t-kaart-body: max(16px, var(--hud-min, 13px));
+    --ds-t-kaart-hulp: max(13px, var(--hud-min, 13px));
+    --ds-t-kaart-getal: max(28px, var(--hud-min, 13px));
+  }
 
-/* Rustig drukwerk (html.rustig-drukwerk, of .ds-rustig op één paneel, zoals in de galerij): geen misdruk, schuinte, raster of stempelbeweging; alle tekst minstens 7:1. */
-html.rustig-drukwerk, .ds-rustig {
-  --ds-misdruk-x: 0px;
-  --ds-misdruk-y: 0px;
-  --ds-misdruk: 0 0 0 transparent;
-  --ds-schuin: 0deg;
-  --ds-raster: none;
-  --ds-raster-dekking: 0;
-  --ds-motief-maaistrepen: none;
-  --ds-motief-voren: none;
-  --ds-m-snel: 0ms;
-  --ds-m: 0ms;
-  --ds-m-max: 0ms;
-  --ds-m-kort: 0ms;
-  --ds-m-midden: 0ms;
-  --ds-m-lang: 0ms;
-  --ds-m-staffel: 0ms;
- 
-  --ds-moment-stap: 0ms;
-  --ds-moment-duur: 0ms;
-  --ds-moment-max: 0ms;
-  --ds-moment-leven: 0ms;
-  --ds-c-ink-roze: #8e1a25;
-  --ds-c-ink-bord: #0b5530;
-}
+  .ds-zeef { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); }
+  .ds-zeef-kop { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+  .ds-misdruk { text-shadow: var(--ds-misdruk); }
+  .ds-raster { background-image: var(--ds-raster); background-size: var(--ds-raster-maat); }
 
-/* Toetsplaatjes als inline zetwerk (ADR 0041, docs/KEYCAP-MAAT-21-11.md, ds-keycap.css). Alle maten zijn factoren van de omliggende
-   tekst, zonder eenheid (zodat elke eigen em ze zelf oplost); alleen de vloeren zijn px. */
-:root {
-  --ds-kc-cap: 1.25;          /* hoogte van het plaatje in tekst-em; in een hintrij (.ds-kc-rij) 1.5 */
-  --ds-kc-ink: 0.48;          /* inkthoogte van een glyph in glyph-em (Kenney Input Prompts: 983 van 2048, op de basislijn); een lagere glyph (Spatie 573) zet [data-ink] */
-  --ds-kc-floor: 20px;        /* de inkt van het plaatje is nooit lager dan dit (in een HUD-hintrij 26 px, #985); bij 15 px tekst is 1,25 em al 18,75 px, dus 20 px */
-  --ds-kc-mid: 0.30;          /* het midden van het plaatje boven de basislijn, in tekst-em: de halve letterhoogte van gemengde tekst (x-hoogte en hoofdletter gemiddeld) */
-  --ds-kc-letter: 0.8;        /* letter in een tekstplaatje, in tekst-em (nooit onder --ds-kc-letter-min) */
-  --ds-kc-letter-min: 13px;
-  --ds-kc-lift: 0.05;         /* tekstplaatje: stijging boven de basislijn in plaatje-em */
-  --ds-kc-gap: 0.02;          /* glyph: ruimte aan weerszijden in glyph-em, naast de gewone spatie van de zin */
-  --ds-kc-opt: 1;             /* optische correctie, standaard 1: de inkt is al overal even hoog (data-ink), dus de muis hoeft niet groter */
+  /* Beweging beperken: de tokens zelf worden nul, zodat elke component meebeweegt zonder eigen regel. */
+  @media (prefers-reduced-motion: reduce) {
+    :root { --ds-m-snel: 0ms; --ds-m: 0ms; --ds-m-max: 0ms; --ds-m-kort: 0ms; --ds-m-midden: 0ms; --ds-m-lang: 0ms; --ds-m-staffel: 0ms; --ds-moment-stap: 0ms; --ds-moment-duur: 0ms; --ds-moment-max: 0ms; --ds-moment-leven: 0ms; --ds-laad-stempel: 0ms; --ds-laad-staffel: 0ms; --ds-laad-wissel: 0ms; }
+  }
+  html.reduce-motion { --ds-m-snel: 0ms; --ds-m: 0ms; --ds-m-max: 0ms; --ds-m-kort: 0ms; --ds-m-midden: 0ms; --ds-m-lang: 0ms; --ds-m-staffel: 0ms; --ds-moment-stap: 0ms; --ds-moment-duur: 0ms; --ds-moment-max: 0ms; --ds-moment-leven: 0ms; --ds-laad-stempel: 0ms; --ds-laad-staffel: 0ms; --ds-laad-wissel: 0ms; }
+
+  /* Rustig drukwerk (html.rustig-drukwerk, of .ds-rustig op één paneel): geen misdruk, schuinte, raster of stempelbeweging; alle tekst minstens 7:1. */
+  html.rustig-drukwerk, .ds-rustig {
+    --ds-misdruk-x: 0px;
+    --ds-misdruk-y: 0px;
+    --ds-misdruk: 0 0 0 transparent;
+    --ds-schuin: 0deg;
+    --ds-raster: none;
+    --ds-raster-dekking: 0;
+    --ds-motief-maaistrepen: none;
+    --ds-motief-voren: none;
+    --ds-m-snel: 0ms;
+    --ds-m: 0ms;
+    --ds-m-max: 0ms;
+    --ds-m-kort: 0ms;
+    --ds-m-midden: 0ms;
+    --ds-m-lang: 0ms;
+    --ds-m-staffel: 0ms;
+    --ds-moment-stap: 0ms;
+    --ds-moment-duur: 0ms;
+    --ds-moment-max: 0ms;
+    --ds-moment-leven: 0ms;
+    --ds-c-ink-roze: #8e1a25;
+    --ds-c-ink-bord: #0b5530;
+  }
 }

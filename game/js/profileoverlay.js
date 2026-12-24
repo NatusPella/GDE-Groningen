@@ -20,7 +20,7 @@ export function initProfileOverlay(w) {
   world = w;
   canvas = document.createElement('canvas');
   canvas.width = W * 2; canvas.height = H * 2;
-  Object.assign(canvas.style, { position: 'fixed', left: '8px', top: '8px', width: W + 'px', height: H + 'px', zIndex: 9999, pointerEvents: 'none', display: 'none', background: 'rgba(12,14,18,0.82)', borderRadius: '6px' });
+  Object.assign(canvas.style, { position: 'fixed', left: '8px', top: '8px', width: W + 'px', height: H + 'px', zIndex: 'var(--ds-laag-top)', pointerEvents: 'none', display: 'none', background: 'rgba(12,14,18,0.82)', borderRadius: '6px' });
   document.body.appendChild(canvas);
   window.addEventListener('keydown', (e) => { if (e.key === 'F8') { e.preventDefault(); toggle(); } });
   window.__profileOverlay = { toggle, draw };

@@ -64,7 +64,7 @@ export function openPadTest() {
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', 'Controller testen');
-  root.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:color-mix(in srgb, var(--ds-c-ink-inkt) 82%, transparent);color:var(--ds-c-creme);font:16px var(--ds-font-zeef-tekst)';
+  root.style.cssText = 'position:fixed;inset:0;z-index: var(--ds-laag-top);display:grid;place-items:center;background:color-mix(in srgb, var(--ds-c-ink-inkt) 82%, transparent);color:var(--ds-c-creme);font:16px var(--ds-font-zeef-tekst)';
   root.innerHTML = `<div style="width:min(640px,92vw);max-height:90vh;overflow:auto;padding:20px;border-radius:14px;background:var(--ds-c-glas-2);border:1px solid var(--ds-c-glas-3)">
     <h2 style="margin:0 0 8px">Controller testen</h2>
     <p class="pt-id" style="margin:0 0 4px"></p><p class="pt-info" style="margin:0 0 4px"></p><p class="pt-note" style="margin:0 0 8px;color:var(--ds-c-ink-geel)"></p>

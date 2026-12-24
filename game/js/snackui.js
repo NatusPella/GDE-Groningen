@@ -1,6 +1,6 @@
 // Het tabblad Snackwagen in Land en bedrijf (Snackimperium, epic #1095, #1102): je wagen (menu, plek, uren, prijs, voorraad, upgrades), de standplaatsen met hun vergunning en
 // Us Mem Snacks, je medewerkers-wagens, de gebeurtenis die wacht op een antwoord, de doelen en de eindscore. De HTML komt uit pure functies (scripts/snackui_test.mjs);
-// renderSnackPanel zet hem in het paneel en bindt de knoppen. DS3-klassen van bezitui.js (m-bt, bd-rij, bz-tegel); een koop vraagt een tweede druk. Per speler (#429).
+// renderSnackPanel zet hem in het paneel en bindt de knoppen. DS3-klassen van bezitui.js (ds-z-knop--ghost, bd-rij, bz-tegel); een koop vraagt een tweede druk. Per speler (#429).
 
 import * as SL from './snacklive.js';
 import * as SN from './snackvan.js';
@@ -135,7 +135,7 @@ function spotsHtml(v) {
   const rows = v.spots.slice().sort((a, b) => b.foot - a.foot).map((s) => {
     const feiten = [esc(s.place), STATUS_TEXT[s.status] + (s.claim ? ` (${esc(s.claim.name)})` : ''), s.status === 'jij' ? `nog ${s.daysLeft} dagen, verlengen ${euro(s.renew)}` : '', s.wagon ? (s.wagon === 'own' ? 'jouw wagen staat er' : `de wagen van ${esc(((v.fleet || []).find((f) => f.id === s.wagon) || { staff: { name: 'een medewerker' } }).staff.name)} staat er`) : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
     let acts = btn('doel-plek', 'Op de kaart', ` data-id="${esc(s.id)}"`);
-    if (s.status === 'vrij' && !geelGehad) { geelGehad = true; acts += ' ' + askOr('vergunning', s.id, `Vergunning ${euro(s.price)}`, `Voor ${euro(s.price)}?`, miss(v.money, s.price), why(v, s.price, 'stek')).replace('class="m-bt', 'class="m-bt bz-hoofd'); }
+    if (s.status === 'vrij' && !geelGehad) { geelGehad = true; acts += ' ' + askOr('vergunning', s.id, `Vergunning ${euro(s.price)}`, `Voor ${euro(s.price)}?`, miss(v.money, s.price), why(v, s.price, 'stek')).replace('class="ds-z-knop--ghost', 'class="ds-z-knop--ghost bz-hoofd'); }
     else if (s.status === 'vrij') acts += ' ' + askOr('vergunning', s.id, `Vergunning ${euro(s.price)}`, `Voor ${euro(s.price)}?`, miss(v.money, s.price), why(v, s.price, 'stek'));
     else if (s.status === 'usmem') acts += ' ' + askOr('neem-over', s.id, `Neem over ${euro(s.ask)}`, `Voor ${euro(s.ask)}?`, miss(v.money, s.ask), why(v, s.ask, 'keten'));
     else if (s.status === 'jij' && hasEmpty(s.id)) {

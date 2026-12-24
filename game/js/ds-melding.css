@@ -1,3 +1,4 @@
+@layer screens {
 /* Meldingen: het aflopende balkje (DESIGN_SYSTEM.md, "Meldingen: duur en aflopend balkje"; wens van de eigenaar 21-11).
    Elke tijdelijke melding heeft onderaan een balkje dat in zijn leestijd leegloopt, zodat de speler weet wanneer hij weggaat.
    Regels (scripts/ds3_dekking_test.mjs):
@@ -30,3 +31,4 @@
 }
 html.reduce-motion .ds-melding--loopt > .ds-melding__tijd, html.reduce-motion .ds-melding.on > .ds-melding__tijd,
 html.rustig-drukwerk .ds-melding--loopt > .ds-melding__tijd, html.rustig-drukwerk .ds-melding.on > .ds-melding__tijd { animation-timing-function: steps(var(--ds-melding-stappen, 10), end); }
+}

@@ -349,7 +349,7 @@ function fadeTo(k, ms) {
     if (!fadeEl) {
       fadeEl = document.createElement('div');
       fadeEl.id = 'stage-set-fade';
-      fadeEl.style.cssText = 'position:fixed;inset:0;z-index:12;background:var(--ds-c-glas);opacity:0;pointer-events:none';
+      fadeEl.style.cssText = 'position:fixed;inset:0;z-index: var(--ds-laag-overgang);background:var(--ds-c-glas);opacity:0;pointer-events:none';
       document.body.appendChild(fadeEl);
       void getComputedStyle(fadeEl).opacity; // eerst de begintoestand (0) vastleggen: anders sprong de allereerste duik zonder overgang naar zwart
     }

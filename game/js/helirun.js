@@ -38,7 +38,7 @@ const downKey = () => keyWord(getSettings().keyBinds, 'control');
 const TOKEN = { ' ': 'SPATIE', control: 'CTRL', shift: 'SHIFT', backspace: 'BACKSPACE' };
 const key = (k) => {
   const label = k === 'backspace' ? '⌫' : keyName(physicalKey(getSettings().keyBinds, k));
-  return `<span class="hud-key" data-gk="${TOKEN[k] || k.toUpperCase()}">${label}</span>`;
+  return `<span class="ds-z-toets" data-gk="${TOKEN[k] || k.toUpperCase()}">${label}</span>`;
 };
 const helpHtml = () => `${key('w')}${key('s')}${key('a')}${key('d')} vliegen · ${key('shift')} sneller · ${key(' ')} omhoog · ${key('control')} omlaag · ${key('backspace')} stoppen`;
 
@@ -287,91 +287,9 @@ function placeSpot(map) {
 
 // --- HUD --------------------------------------------------------------------
 
-const CSS = `
-body.heli-run #hud .hud-top-left, body.heli-run #hud .hud-wanted, body.heli-run #hud .hud-money,
-body.heli-run #hud .hud-money-delta, body.heli-run #hud .hud-weapon, body.heli-run #hud .hud-mission,
-body.heli-run #hud .hud-speedo, body.heli-run #hud .hud-route, body.heli-run #hud .hud-damage, body.heli-run .phonefeed-card { display: none !important; }
-#heli-hud[hidden] { display: none; }
-#heli-hud { position: fixed; inset: 0; pointer-events: none; font-family: var(--ds-font-zeef-kop); font-weight: 600; color: var(--ds-c-ink-inkt); z-index: 5; }
-#heli-hud .hh-panel { position: absolute; top: 14px; left: 14px; min-width: 200px; padding: 10px 14px 12px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 8px solid var(--ds-c-ink-bord); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-#heli-hud .hh-title { font-size: 24px; font-weight: 800; letter-spacing: 2px; color: var(--ds-c-ink-bord); line-height: 1; max-width: 260px; }
-#heli-hud .hh-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-top: 4px; font-size: 16px; letter-spacing: 1px; color: var(--ds-c-inkt-zacht); }
-#heli-hud .hh-row[hidden] { display: none; }
-#heli-hud .hh-row b { font-weight: 800; font-size: 24px; color: var(--ds-c-ink-inkt); }
-#heli-hud .hh-row b.low { color: var(--ds-c-rood-tx); }
-#heli-hud .hh-score b { color: var(--ds-c-ink-bord); font-size: 30px; }
-#heli-hud .hh-alt { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); width: 46px; height: 260px; background: var(--ds-c-ink-papier); border-radius: var(--ds-r); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
-#heli-hud .hh-alt i { position: absolute; left: 4px; right: 4px; height: 4px; margin-top: -2px; border-radius: 2px; }
-#heli-hud .hh-alt .me { background: var(--ds-c-ink-bord); }
-#heli-hud .hh-alt .bal { background: var(--ds-c-ink-roze); }
-#heli-hud .hh-alt .ring { background: var(--ds-c-ink-geel); height: 3px; }
-#heli-hud .hh-alt span { position: absolute; left: -2px; right: -2px; bottom: -22px; text-align: center; font-size: 15px; }
-#heli-hud .hh-guide { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); text-align: center; padding: 6px 16px 8px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); min-width: 220px; max-width: 90vw; }
-#heli-hud .hh-guide[hidden] { display: none; }
-#heli-hud .hh-arrow { display: block; width: 46px; height: 46px; margin: 0 auto; }
-#heli-hud .hh-arrow path { fill: var(--ds-c-ink-bord); stroke: var(--ds-c-ink-inkt); stroke-width: 2; }
-#heli-hud .hh-goal { font-size: 20px; letter-spacing: 1px; line-height: 1.1; }
-#heli-hud .hh-goal small { display: block; font: 14px var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); letter-spacing: 0; }
-#heli-hud .hh-goal .up, #heli-hud .hh-goal .down { color: var(--ds-c-ink-bord); }
-#heli-hud .hh-catch { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); width: min(520px, 90vw); text-align: center; }
-#heli-hud .hh-catch[hidden] { display: none; }
-#heli-hud .hh-catch .lbl { font-size: 20px; letter-spacing: 1px; color: var(--ds-c-ink-papier); text-shadow: 3px 3px 0 var(--ds-c-ink-inkt); }
-#heli-hud .hh-catch .bar { height: 14px; margin-top: 6px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 7px; overflow: hidden; }
-#heli-hud .hh-catch .bar i { display: block; height: 100%; width: 0; background: var(--ds-c-ink-bord); }
-#heli-hud .hh-catch .tips { margin-top: 5px; font: 14px var(--ds-font-zeef-tekst); color: var(--ds-c-ink-papier); text-shadow: 2px 2px 0 var(--ds-c-ink-inkt); }
-#heli-hud .hh-catch .tips .ok { color: var(--ds-c-ink-papier); font-weight: 800; }
-#heli-hud .hh-msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font-size: 34px; font-weight: 800; letter-spacing: 2px; color: var(--ds-c-ink-papier); text-shadow: 3px 3px 0 var(--ds-c-ink-inkt); opacity: 0; transition: opacity .2s; white-space: nowrap; }
-#heli-hud .hh-msg.on { opacity: 1; }
-#heli-hud .hh-say { position: absolute; left: 50%; bottom: 27%; transform: translateX(-50%); width: max-content; max-width: min(640px, 90vw); padding: 6px 14px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font: 18px/1.3 var(--ds-font-zeef-tekst); text-align: center; opacity: 0; transition: opacity .2s; }
-#heli-hud .hh-say.on { opacity: 1; }
-#heli-hud .hh-help { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); max-width: 92vw; font: 15px var(--ds-font-zeef-tekst); letter-spacing: .5px; padding: 6px 14px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); transition: opacity var(--ds-m-max); text-align: center; }
-#heli-hud .hh-help kbd, #heli-hud .hh-help .hud-key { border-bottom-width: 3px; border-radius: 5px; font-family: var(--ds-font-tekst); font-weight: bold; }
-#heli-hud .hh-fade { position: absolute; inset: 0; background: var(--ds-c-ink-inkt); opacity: 0; transition: opacity .6s; } /* ds3-film: scene */
-#heli-hud .hh-fade.on { opacity: 1; }
-#heli-hud .hh-fade span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 30px; letter-spacing: 3px; color: var(--ds-c-ink-papier); white-space: nowrap; }
-#heli-hud .hh-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); min-width: min(340px, 90vw); padding: 18px 26px; text-align: center; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-top: 8px solid var(--ds-c-ink-bord); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); opacity: 0; transition: opacity var(--ds-m-max), transform var(--ds-m-max); }
-#heli-hud .hh-card.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-#heli-hud .hh-card h2 { margin: 0; font-size: 42px; font-weight: 800; letter-spacing: 3px; color: var(--ds-c-ink-bord); }
-#heli-hud .hh-card p { margin: 4px 0 0; font: 16px var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); }
-#heli-hud .hh-card .medal { font-size: 30px; letter-spacing: 2px; margin-top: 8px; }
-@media (prefers-reduced-motion: reduce) {
-  #heli-hud .hh-msg, #heli-hud .hh-say, #heli-hud .hh-help, #heli-hud .hh-fade, #heli-hud .hh-card { transition: none; }
-}
-html.reduce-motion #heli-hud .hh-msg, html.reduce-motion #heli-hud .hh-say, html.reduce-motion #heli-hud .hh-help, html.reduce-motion #heli-hud .hh-fade, html.reduce-motion #heli-hud .hh-card { transition: none; }
-/* Zomerse zeefdruk (ADR 0040): de heli-opdracht als papieren plaatjes met inktrand en harde schaduw. */
-#heli-hud { font-family: var(--ds-font-zeef-kop); font-weight: 600; color: var(--ds-c-ink-inkt); }
-#heli-hud :is(.hh-panel, .hh-alt, .hh-guide, .hh-say, .hh-help, .hh-card) { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); text-shadow: none; }
-#heli-hud .hh-panel { border-left: 8px solid var(--mk-mission, var(--ds-c-ink-geel)); }
-#heli-hud .hh-title { font-weight: 800; color: var(--ds-c-ink-bord); }
-#heli-hud .hh-row { color: var(--ds-c-inkt-zacht); }
-#heli-hud .hh-row b { font-weight: 800; color: var(--ds-c-ink-inkt); }
-#heli-hud .hh-row b.low { color: var(--ds-c-rood-tx); }
-#heli-hud .hh-score b { color: var(--ds-c-ink-inkt); }
-#heli-hud .hh-alt .me { background: var(--ds-c-ink-inkt); box-shadow: none; }
-#heli-hud .hh-alt span { font-weight: 800; }
-#heli-hud .hh-arrow path { fill: var(--ds-c-ink-geel); stroke: var(--ds-c-ink-inkt); }
-#heli-hud .hh-goal small { font-family: var(--ds-font-zeef-tekst); font-size: 14px; color: var(--ds-c-inkt-zacht); }
-#heli-hud .hh-goal .up, #heli-hud .hh-goal .down { color: var(--ds-c-ink-bord); font-weight: 800; }
-#heli-hud .hh-catch .lbl { font-weight: 800; color: var(--ds-c-ink-inkt); text-shadow: none; background: var(--ds-c-ink-papier); display: inline-block; padding: 2px 10px; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 6px; }
-#heli-hud .hh-catch .bar { background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 4px; }
-#heli-hud .hh-catch .bar i { background: var(--ds-c-ink-bord); }
-#heli-hud .hh-catch .tips { font-family: var(--ds-font-zeef-tekst); font-size: 14px; color: var(--ds-c-ink-inkt); background: var(--ds-c-ink-papier); display: inline-block; padding: 2px 10px; border-radius: 4px; }
-#heli-hud .hh-catch .tips .ok { color: var(--ds-c-groen-tx); font-weight: 700; }
-#heli-hud .hh-msg { font-weight: 800; color: var(--ds-c-ink-inkt); text-shadow: var(--ds-misdruk); background: var(--ds-c-ink-papier); padding: 2px 16px; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
-#heli-hud .hh-say { font-family: var(--ds-font-zeef-tekst); }
-#heli-hud .hh-help { font-family: var(--ds-font-zeef-tekst); font-size: 15px; }
-#heli-hud .hh-help kbd, #heli-hud .hh-help .hud-key { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border: 0; border-radius: 4px; font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-#heli-hud .hh-fade span { color: var(--ds-c-ink-papier); }
-#heli-hud .hh-card { border-top: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
-#heli-hud .hh-card h2 { font-weight: 800; color: var(--ds-c-ink-inkt); text-shadow: var(--ds-misdruk); }
-#heli-hud .hh-card p { font-family: var(--ds-font-zeef-tekst); color: var(--ds-c-ink-inkt); }
-`;
 
 function initHudDom() {
-  const st = document.createElement('style');
-  st.textContent = CSS;
-  document.head.appendChild(st);
-  const root = document.createElement('div');
+    const root = document.createElement('div');
   root.id = 'heli-hud';
   root.hidden = true;
   root.innerHTML = `<div class="hh-panel"><div class="hh-title"></div>

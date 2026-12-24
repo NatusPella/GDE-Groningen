@@ -218,7 +218,7 @@ function renderScope(world, hide) {
     scopeEl = document.createElement('div');
     scopeEl.className = 'aim-scope';
     scopeEl.setAttribute('aria-hidden', 'true');
-    scopeEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:39;opacity:0;transition:opacity .12s;'
+    scopeEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index: var(--ds-laag-menu);opacity:0;transition:opacity .12s;'
       + 'background:radial-gradient(circle at 50% 50%, transparent 0, transparent min(38vw,38vh), color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent) calc(min(38vw,38vh) + 2px), var(--ds-c-ink-inkt) calc(min(38vw,38vh) + 14px)) /* ds3-effect: vignet of rand die uitfaadt */;';
     scopeEl.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%">'
       + '<g stroke="#000" stroke-width="0.4" fill="none" opacity=".85"><path d="M50 12v34M50 54v34M12 50h34M54 50h34"/>'
@@ -243,7 +243,7 @@ function renderHitMark(world, hide) {
     hitEl = document.createElement('div');
     hitEl.className = 'aim-hit';
     hitEl.setAttribute('aria-hidden', 'true');
-    hitEl.style.cssText = 'position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:40;opacity:0;';
+    hitEl.style.cssText = 'position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index: var(--ds-laag-menu);opacity:0;';
     hitEl.innerHTML = '<svg viewBox="0 0 26 26" width="26" height="26" fill="none" stroke-linecap="round">'
       + '<path d="M4 4l5 5M22 4l-5 5M4 22l5-5M22 22l-5-5" stroke="rgba(0,0,0,.45)" stroke-width="4"/>'
       + '<path d="M4 4l5 5M22 4l-5 5M4 22l5-5M22 22l-5-5" stroke="#ffffff" stroke-width="2.2"/></svg>';
@@ -268,7 +268,7 @@ export function renderAimReticle(world) {
     el = document.createElement('div');
     el.className = 'aim-lock';
     el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = 'position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:40;transition:opacity .12s;';
+    el.style.cssText = 'position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index: var(--ds-laag-menu);transition:opacity .12s;';
     el.innerHTML = '<svg viewBox="0 0 26 26" width="26" height="26" fill="none" stroke-width="2.2" stroke-linecap="round">'
       + '<path d="M13 2v5M13 19v5M2 13h5M19 13h5" stroke="rgba(0,0,0,.45)" stroke-width="4"/>'
       + '<path class="aim-ticks" d="M13 2v5M13 19v5M2 13h5M19 13h5"/>'

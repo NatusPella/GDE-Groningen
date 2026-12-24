@@ -1,3 +1,4 @@
+@layer screens {
 /* Laadschermbeweging (DS3, 23-11, wens van de eigenaar: "op het eerste laadscherm zit animatie op de elementen; laadschermen
    mogen meer visueel bewegen zodat het minder lang voelt"). Eén gedeelde set voor ALLE laadschermen: het opstartscherm
    (#loading in index.html, ook het voorladen van de benchmark) en het laadscherm van loadscreen.js (een save laden, reizen,
@@ -47,3 +48,4 @@ html.reduce-motion .ds-laad :is(.ds-laad__stempel, .ds-laad__drift, .ds-laad__ad
 html.reduce-motion .ds-laad .ds-laad__balk::after { display: none; }
 html.rustig-drukwerk .ds-laad :is(.ds-laad__stempel, .ds-laad__drift, .ds-laad__adem, .ds-laad__status--nieuw), html.rustig-drukwerk .ds-laad .ds-laad__balk::after { animation: none; transition-duration: 0ms; transition-delay: 0ms; }
 html.rustig-drukwerk .ds-laad .ds-laad__balk::after { display: none; }
+}

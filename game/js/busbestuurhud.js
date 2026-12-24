@@ -21,22 +21,13 @@ function getRow() {
   if (!card) return null;
   mountCockpitCss();
   if (!document.getElementById('busbed-style')) {
-    const st = document.createElement('style');
-    st.id = 'busbed-style';
-    st.textContent = `#hud .hud-busbed{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 12px;max-width:100%;margin-top:6px;font-size:max(13px,var(--hud-min, 13px));color:color-mix(in srgb, var(--ds-c-creme) 85%, transparent)}
-#hud .hud-busbed>span{white-space:nowrap}
-#hud .hud-busbed .bb-stop{padding:0 8px;border-radius:3px;background:color-mix(in srgb, var(--ds-c-rood-glas-vlak) 90%, transparent);color:color-mix(in srgb, var(--ds-c-creme) 45%, transparent);letter-spacing:2px;font-weight:bold}
-#hud .hud-busbed .bb-stop.on{background:var(--mk-danger, #d93f3f);color:var(--ds-c-wit)}
-#hud .hud-busbed .on:not(.bb-stop){color:var(--mk-mission, #e8c93a)}
-#hud .hud-busbed .bb-tev{display:none;color:var(--ds-c-creme)}`;
-    document.head.appendChild(st);
-  }
+      }
   const el = document.createElement('div');
   el.className = 'hud-busbed';
   // #502: "Knielt" alleen zegt niet wat de knop doet. De uitleg staat in de hint van de bus (hintkit.js) en als
   // titel op de knop, zodat wie er met de muis op staat het ook leest; een extra regel in het kaartje kan niet,
   // want dan raakt het de doelregel erboven (busboard3d.js, 120 px).
-  el.innerHTML = '<span class="bb-eta"></span><span class="bb-stop">STOP</span><span class="bb-deur"><span class="hud-key">O</span><i>Deuren open</i></span><span class="bb-kneel" title="Laat de bus zakken bij de halte"><span class="hud-key">K</span><i>Knielt</i></span><span class="bb-tev"></span>';
+  el.innerHTML = '<span class="bb-eta"></span><span class="bb-stop">STOP</span><span class="bb-deur"><span class="ds-z-toets">O</span><i>Deuren open</i></span><span class="bb-kneel" title="Laat de bus zakken bij de halte"><span class="ds-z-toets">K</span><i>Knielt</i></span><span class="bb-tev"></span>';
   card.appendChild(el);
   row = { el, eta: el.querySelector('.bb-eta'), stop: el.querySelector('.bb-stop'), deur: el.querySelector('.bb-deur'), kneel: el.querySelector('.bb-kneel'), tev: el.querySelector('.bb-tev') };
   return row;

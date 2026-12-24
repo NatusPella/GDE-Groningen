@@ -17,7 +17,7 @@ let skipEl = null;
 let gezienW = null;
 let gezienEl = null;
 
-const key = (k) => `<span class="hud-key">${k}</span>`;
+const key = (k) => `<span class="ds-z-toets">${k}</span>`;
 const pad = () => '<span class="hx-pad" aria-hidden="true">&#9679;&#9711;</span>'; // pad-glyph naast de toets (#629)
 const SKIP_ROW = `<div class="hx-skip">Lukt het niet? Houd ${key('O')} ingedrukt om dit stuk over te slaan</div>`;
 

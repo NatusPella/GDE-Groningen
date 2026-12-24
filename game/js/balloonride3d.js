@@ -36,21 +36,10 @@ function ensureRiders(w) {
 }
 
 // Dezelfde papieren kaart als de heli-HUD (helirun.js): de kleuren en maten komen uit de ds-tokens, geen eigen kleuren.
-const CSS = `
-#balloon-hud[hidden] { display: none; }
-#balloon-hud { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 5; pointer-events: none; text-align: center; max-width: 90vw; padding: 8px 18px 10px; background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-kop); font-weight: 600; }
-#balloon-hud .bh-regel { font-size: 20px; letter-spacing: 1px; }
-#balloon-hud .bh-waarschuwing { font-size: 16px; color: var(--ds-c-rood-tx); }
-#balloon-hud .bh-waarschuwing:empty { display: none; }
-#balloon-hud .bh-toetsen { font: 14px var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); }
-`;
 
 function ensureHud() {
   if (hudEl || typeof document === 'undefined') return hudEl;
-  const st = document.createElement('style');
-  st.textContent = CSS;
-  document.head.appendChild(st);
-  hudEl = document.createElement('div');
+    hudEl = document.createElement('div');
   hudEl.id = 'balloon-hud';
   hudEl.hidden = true;
   hudEl.setAttribute('role', 'status');

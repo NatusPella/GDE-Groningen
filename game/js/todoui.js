@@ -87,63 +87,11 @@ const tijdStreepHtml = (tijd) => {
 // De kaarten van "Begin hier" en de rangorde in het detailpaneel zijn eigen opmaak. Die
 // staat hier, zodat dit scherm zijn eigen vorm kan geven zonder menu.css of pausemenu.css
 // te raken; de kleuren en lijnen komen uit de bestaande tokens.
-const TDOU_CSS = `
-#pause-menu .td-begin-cards { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 10px; }
-#pause-menu .td-card { gap: var(--ds-s-2); padding: var(--ds-s-3) var(--ds-s-4); }
-#pause-menu .m-li.m-li[data-st="nu"][aria-current="true"]::after { content: none; }
-#pause-menu .m-li.m-li[data-st="nu"][aria-current="true"] { padding-right: var(--ds-s-2); }
-#pause-menu .td-card:has(.td-card-main[aria-current="true"]) { border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); outline: var(--ds-lijn-dik) solid var(--ds-c-ink-bord); outline-offset: -1px; }
-#pause-menu .td-card-main { display: grid; grid-template-columns: 24px 34px minmax(0, 1fr) auto; align-items: center; gap: var(--ds-s-3); width: 100%; min-height: 48px; padding: 0; border-radius: var(--ds-r); text-align: left; color: inherit; }
-#pause-menu .td-card-main:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: var(--ds-focus-afstand); }
-#pause-menu .td-card-nm { display: flex; flex-direction: column; min-width: 0; }
-#pause-menu .td-card-nm b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); text-transform: uppercase; }
-#pause-menu .td-card-ico { width: 30px; height: 30px; display: block; justify-self: center; }
-#pause-menu .td-card-pin { display: grid; place-items: center; }
-#pause-menu .td-card-pin svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .td-card-dist { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); }
-#pause-menu .td-begin-nr { font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); line-height: 1; text-align: center; color: var(--ds-c-inkt-zacht); }
-#pause-menu .td-card-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2); }
-#pause-menu .td-card-chips .ds-z-chip { min-height: 28px; padding: 0 var(--ds-s-3); }
-#pause-menu .td-card .ds-z-balk { margin-top: 0; }
-#pause-menu .ds-zeef.ds-z-chip { font-size: var(--ds-t-label); }
-/* Het detail: eerst wat dit is en wat het oplevert, dan de drie kloppende cijfers groot,
-   en pas daarna de volledige lijst achter een vouw. */
-#pause-menu .td-dtop .m-eb { white-space: normal; line-height: 1.35; letter-spacing: 0.14em; }
-#pause-menu .td-dlead { display: flex; flex-direction: column; gap: 10px; }
-#pause-menu .td-dlead p { max-width: 640px; }
-#pause-menu .td-yield { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 20px; font-size: max(18px, var(--menu-min, 18px)); color: var(--mut); }
-#pause-menu .td-yield-item { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
-#pause-menu .td-yield b { font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: 24px; letter-spacing: 0.03em; color: var(--g); }
-#pause-menu .td-medals { font-size: max(18px, var(--menu-min, 18px)); }
-#pause-menu .td-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-#pause-menu .td-kpi { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 14px 12px; background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein); }
-#pause-menu .td-kpi-v { font-family: var(--ds-font-zeef-kop); font-size: 34px; line-height: 1; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#pause-menu .td-kpi-v small { font-size: 20px; color: var(--mut); }
-#pause-menu .td-kpi-v.long { font-size: 22px; line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
-#pause-menu .td-kpi-l { font-size: max(15px, var(--menu-min, 15px)); line-height: 1.25; color: var(--mut); }
-#pause-menu .td-kpi .m-bar { margin-top: 4px; }
-#pause-menu .td-numgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px 24px; padding: 4px 0 8px; }
-#pause-menu .td-numgrid .td-fact .m-num { font-size: 22px; }
-#pause-menu .td-acts.ds-zeef { background: none; }
-#pause-menu .td-next-acts .ds-z-knop { flex-direction: row; gap: var(--ds-s-2); min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1) var(--ds-s-4); font-size: var(--ds-t-label); }
-#pause-menu .td-next-acts .ds-z-knop svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .td-acts .ds-z-knop { flex-direction: row; gap: var(--ds-s-2); min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1) var(--ds-s-4); font-size: var(--ds-t-label); }
-#pause-menu .td-acts .ds-z-knop svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .td-acts .ds-z-knop--ghost { margin-left: auto; }
-#pause-menu .td-dtijd { max-width: 420px; }
-#pause-menu .td-leeg { margin: 8px 24px 16px; }
-#pause-menu .td-leeg .ds-z-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-#pause-menu .td-dleeg { margin: 24px 0; max-width: 520px; }
-#pause-menu .td-drec { font-size: max(16px, var(--menu-min, 16px)); color: var(--mut); }
-`;
 let cssReady = false;
 function ensureCss() {
   if (cssReady || typeof document === 'undefined') return;
   cssReady = true;
-  const el = document.createElement('style');
-  el.textContent = TDOU_CSS + CAREER_OVERVIEW_CSS;
-  document.head.appendChild(el);
-}
+  }
 
 let worldNow = null;
 
@@ -293,7 +241,7 @@ function heldHtml(world, extra) {
   else actie = `<div class="sp-actie">${verderKnop('Verder met deze stap', key)}<button type="button" class="ds-z-link" data-goto="map">Op de kaart</button>` +
     `${vorige ? `<button type="button" class="ds-z-link" data-ov-recap title="Eerder: ${esc(vorige.title)}">Waar waren we?</button>` : ''}<button type="button" class="ds-z-link" data-todo-view="verhaal">Alle opdrachten</button></div>`;
   const stop = bezig ? '<div class="pm-confirm" data-stop-confirm hidden><p>Missie stoppen?</p><p class="m-note">Je krijgt geen straf en je kunt hem opnieuw starten. Wat je in deze poging deed, telt niet mee.</p>' +
-    '<div class="m-acts"><button type="button" class="m-bp" data-action="mission-stop-go">Ja, stoppen</button><button type="button" class="m-bt" data-action="mission-stop-no">Nee, doorgaan</button></div></div>' : '';
+    '<div class="m-acts"><button type="button" class="ds-z-knop" data-action="mission-stop-go">Ja, stoppen</button><button type="button" class="ds-z-knop--ghost" data-action="mission-stop-no">Nee, doorgaan</button></div></div>' : '';
   return `<section class="ds-z-kaart sp-held${bezig ? ' sp-held--bezig' : ''}" aria-label="Volgende stap"${it ? ` data-todo-hero="${key}"` : ''}><header class="ds-z-kaart__kop"><h2 class="ds-z-kaart__titel">${esc(kop)}</h2>${gast ? `<span class="ds-z-status">${plekIcoon('oog')}Alleen kijken</span>` : ''}</header>` +
     `<div class="sp-held__tekst"><h3 class="sp-held__titel">${esc(titel)}</h3>${cur && cur.lead ? `<p class="sp-held__lead">${esc(zonderSpreker(cur.lead))}</p>` : ''}` +
     `<div class="sp-held__feiten">${feiten.join('')}</div><div class="sp-fase"><span class="m-bar"><i data-bar="ov-part" data-w="${pct}"></i></span><span class="sp-hulp">Stap <span data-num="ov-part" data-to="${stapNu}">${stapNu}</span> van ${steps.length} in ${esc(partName(sv.part).split(':')[0])}</span></div>${actie}${stop}</div>` +
@@ -414,7 +362,7 @@ function nextHtml(cur) {
     // #999 (24-11): de zin over de missie staat alleen hier als het detail rechts een ander item toont; anders stond hij twee keer in beeld
     `<b class="td-next-t">${esc(cur.title)}</b>${cur.lead && (!it || ui.sel !== it.key) ? `<p class="td-next-lead">${esc(cur.lead)}</p>` : ''}` +
     `<div class="td-next-prog"><span class="m-bar on"><i data-bar="next-${cur.part}" data-w="${pct}"></i></span><span class="mut">${done} van ${list.length} in dit hoofdstuk</span></div>` +
-    (it ? `<div class="m-acts td-next-acts ds-zeef"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-goal="${esc(it.key)}">${svg(ICON.flag)}${goal ? 'Terug naar het verhaal' : 'Zet als doel'}</button></div>` : '') + '</section>';
+    (it ? `<div class="m-acts td-next-acts ds-zeef"><button type="button" class="ds-z-knop--secundair" data-todo-goal="${esc(it.key)}">${svg(ICON.flag)}${goal ? 'Terug naar het verhaal' : 'Zet als doel'}</button></div>` : '') + '</section>';
 }
 
 // De hoofdstukken als één rustige lijst (#912): het hoofdstuk waar je bent staat open, afgeronde
@@ -664,15 +612,15 @@ function detailHtml(world) {
   if (it.upgrade && it.status !== 'klaar') primary = `<button type="button" class="ds-z-knop" data-todo-buy="${esc(it.upgrade)}">Kopen (${esc(it.record)})</button>`;
   else if (it.goal && !it.isGoal) primary = `<button type="button" class="ds-z-knop" data-todo-goal="${esc(it.key)}">${svg(ICON.flag)}${story && getGoal() ? 'Terug naar het verhaal' : 'Zet als doel'}${deviceText(keyTextHtml('{ENTER}'), '')}</button>`;
   let more = '';
-  if (it.isGoal) more += '<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-clear>Doel wissen</button>';
-  if (it.dist != null) more += `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-map="${esc(it.key)}">${svg(ICON.pin)}Op de kaart</button>`;
+  if (it.isGoal) more += '<button type="button" class="ds-z-knop--secundair" data-todo-clear>Doel wissen</button>';
+  if (it.dist != null) more += `<button type="button" class="ds-z-knop--secundair" data-todo-map="${esc(it.key)}">${svg(ICON.pin)}Op de kaart</button>`;
   // #681: vanuit het paspoort de trein plannen: de kaart opent op het station, waar de reisopties staan.
   // menu-meta 0.70: een rij die bij een ander scherm hoort (Loopbanen, Land en bedrijf) krijgt een knop daarheen (data-goto, pausemenu.js)
-  if (it.goto && it.goto.tab) more += `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto="${esc(it.goto.tab)}">${esc(it.goto.label || 'Openen')}</button>`;
-  if (it.trein && it.trein.lijnen && it.trein.lijnen.length) more += `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-trein="${esc(it.key)}">${svg(ICON.clock)}Trein plannen</button>`;
+  if (it.goto && it.goto.tab) more += `<button type="button" class="ds-z-knop--secundair" data-goto="${esc(it.goto.tab)}">${esc(it.goto.label || 'Openen')}</button>`;
+  if (it.trein && it.trein.lijnen && it.trein.lijnen.length) more += `<button type="button" class="ds-z-knop--secundair" data-todo-trein="${esc(it.key)}">${svg(ICON.clock)}Trein plannen</button>`;
   let quiet = '';
-  if (it.status === 'nu' && sv.canSkip && (story || it.mission != null)) quiet += `<button type="button" class="ds-z-knop ds-z-knop--ghost" data-story-skip>${esc(sv.skipLabel)}</button>`;
-  if (it.stopJob) quiet += '<button type="button" class="ds-z-knop ds-z-knop--gevaar" data-todo-stopjob>Dienst stoppen</button>';
+  if (it.status === 'nu' && sv.canSkip && (story || it.mission != null)) quiet += `<button type="button" class="ds-z-knop--ghost" data-story-skip>${esc(sv.skipLabel)}</button>`;
+  if (it.stopJob) quiet += '<button type="button" class="ds-z-knop--gevaar" data-todo-stopjob>Dienst stoppen</button>';
   const acts = primary + more + quiet;
   const kick = [d.kicker, it.dist != null ? formatDistance(it.dist) : ''].filter(Boolean).join(' · ');
   // De stand staat als woord naast de titel (#907): kleur of een streepje is nooit de enige aanwijzing.

@@ -1,9 +1,10 @@
+@layer screens {
 /* De HUD-strook van de light sims (#985, #980): dun en makkelijk te herstylen. Alleen ds-tokens (var(--ds-...)), geen eigen kleuren of maten, klassen met het
    voorvoegsel sh-. Het uiterlijk komt van ds-tokens.css en ds-components.css; dit bestand regelt alleen de plaats en de indeling. */
 /* Compact: ca. 22 rem breed en hooguit ca. 18% van de hoogte, rechtsonder, zodat het midden van het beeld vrij blijft (de minimap staat links). Het raster zet de
    primaire waarde en de stappen op één regel, dan de meter, één regel "wat nu" en één regel secundaire waarden. */
 .sh-hud.ds-z-kaart { position: fixed;   /* twee klassen: wint van .ds-z-kaart { position: relative } ongeacht de laadvolgorde van de stijlbladen */
-  right: var(--ds-s-4); bottom: var(--ds-s-4); left: auto; z-index: 6; font-family: var(--ds-font-tekst);
+  right: var(--ds-s-4); bottom: var(--ds-s-4); left: auto; z-index: var(--ds-laag-balk); font-family: var(--ds-font-tekst);
   width: min(calc(var(--ds-s-8) * 5.5), calc(100vw - var(--ds-s-6))); gap: var(--ds-s-2); padding: var(--ds-s-2) var(--ds-s-3); pointer-events: none; }
 .sh-hud[hidden], .sh-hud [hidden] { display: none; }
 .sh-inhoud { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ds-s-2) var(--ds-s-3); align-items: center; }
@@ -15,12 +16,12 @@
 .sh-stappen { grid-column: 1 / -1; grid-row: 2; justify-self: start; display: flex; flex-wrap: wrap; gap: var(--ds-s-1); list-style: none; margin: 0; padding: 0; }
 .sh-stappen > li[data-stand="klaar"] .ds-z-chip { background: var(--ds-succes-vlak); color: var(--ds-succes-tx); }
 .sh-stappen > li[data-stand="nu"] .ds-z-chip { background: var(--ds-zeef-primair); color: var(--ds-zeef-tx); }
-.sh-stappen > li[data-stand="straks"] .ds-z-chip { background: transparent; color: var(--ds-tx-zacht); border-style: dashed; box-shadow: none; }
+.sh-stappen > li[data-stand="straks"] .ds-z-chip { background: transparent; color: var(--ds-c-inkt-zacht); border-style: dashed; box-shadow: none; }
 .sh-stappen .ds-z-chip { min-height: var(--ds-s-5); padding: 0 var(--ds-s-2); gap: var(--ds-s-1); font-size: var(--ds-t-hulp); letter-spacing: 0; text-transform: none; }
 .sh-stappen .ds-z-chip__icoon { width: var(--ds-s-3); height: var(--ds-s-3); }
 /* 3. de ene primaire waarde: rustige badge met pictogram, het getal groot, de naam klein ernaast */
 .sh-primair { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: var(--ds-s-2); }
-.sh-primair__badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--ds-s-6); height: var(--ds-s-6); border-radius: var(--ds-r); background: var(--ds-bg-2); color: var(--ds-tx); border: var(--ds-lijn) solid var(--ds-rand); }
+.sh-primair__badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--ds-s-6); height: var(--ds-s-6); border-radius: var(--ds-r); background: var(--ds-c-papier-2); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
 .sh-primair__icoon { width: var(--ds-s-4); height: var(--ds-s-4); }
 .sh-primair__tekst { display: flex; flex-direction: row; align-items: baseline; gap: var(--ds-s-2); min-width: 0; }
 .sh-primair__naam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -33,16 +34,16 @@
 .sh-meter--let-op .ds-z-balk__vul { background: var(--ds-waarschuwing); }   /* missiefeedback.js: groen, oranje, rood; het label zegt het ook in woorden */
 .sh-meter .ds-z-balk__label { font-size: var(--ds-t-hulp); }
 /* 4. wat nu: de enige zin die opvalt, één regel; bij een probleem op het probleemvlak (kleur plus woorden, nooit kleur alleen) */
-.sh-nu { grid-row: 4; margin: 0; font-size: var(--ds-t-label); line-height: var(--ds-lh-tekst); font-weight: 600; color: var(--ds-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-nu { grid-row: 4; margin: 0; font-size: var(--ds-t-label); line-height: var(--ds-lh-tekst); font-weight: 600; color: var(--ds-zeef-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-nu--slecht { padding: 0 var(--ds-s-2); border-radius: var(--ds-r); background: var(--ds-probleem-vlak); color: var(--ds-probleem-tx); }
 /* 5. de rest: één regel, klein en gedempt, elk met pictogram en woord */
-.sh-cijfers { grid-row: 5; display: flex; flex-wrap: nowrap; overflow: hidden; gap: var(--ds-s-3); list-style: none; margin: 0; padding: 0; color: var(--ds-tx-zacht); }
+.sh-cijfers { grid-row: 5; display: flex; flex-wrap: nowrap; overflow: hidden; gap: var(--ds-s-3); list-style: none; margin: 0; padding: 0; color: var(--ds-c-inkt-zacht); }
 .sh-cijfers > li { display: inline-flex; align-items: center; gap: var(--ds-s-1); font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); white-space: nowrap; }
 .sh-cijfer__icoon { flex: none; }
 .sh-cijfers > li[data-staat="goed"] { color: var(--ds-succes-tx); }
 .sh-cijfers > li[data-staat="let-op"] { color: var(--ds-waarschuwing-tx); }
 .sh-cijfers > li[data-staat="actie"] { color: var(--ds-probleem-tx); }
-.sh-waarde { font-weight: 600; color: var(--ds-tx); }
+.sh-waarde { font-weight: 600; color: var(--ds-zeef-tx); }
 .sh-cijfer__naam { white-space: nowrap; }
 .sh-hulp { margin: 0; }
 /* de eerste-keer-uitleg groeit de kaart tijdelijk; hij verdwijnt bij de eerste handeling */
@@ -51,7 +52,7 @@
 .sh-uitleg { display: grid; grid-template-columns: 1fr; gap: var(--ds-s-1); list-style: none; margin: 0; padding: 0; }
 .sh-uitleg > li { display: flex; align-items: center; gap: var(--ds-s-2); }
 /* het opspringende getal staat rechts boven de strook */
-.sh-pop { position: fixed; left: auto; right: var(--ds-s-4); width: max-content; max-width: calc(100vw - var(--ds-s-6)); z-index: 7; pointer-events: none;
+.sh-pop { position: fixed; left: auto; right: var(--ds-s-4); width: max-content; max-width: calc(100vw - var(--ds-s-6)); z-index: var(--ds-laag-balk); pointer-events: none;
   bottom: calc(var(--ds-s-4) + var(--ds-s-8) * 2.4); color: var(--ds-succes-tx); background: var(--ds-succes-vlak); border-radius: var(--ds-r); padding: 0 var(--ds-s-3); opacity: 0; }
 .sh-pop:empty { display: none; }
 .sh-pop--aan { animation: sh-pop calc(var(--ds-m-max) * 3) var(--ds-ease) both; }
@@ -65,7 +66,8 @@
 .bk-ronde { white-space: nowrap; }
 
 /* Voetbal (#981): de korte witte flits bij een doelpunt (voetbal.js); uit bij verminderde beweging (de code zet hem dan niet aan). */
-.vb-flits { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: var(--ds-c-wit); opacity: 0; }
+.vb-flits { position: fixed; inset: 0; z-index: var(--ds-laag-drijver); pointer-events: none; background: var(--ds-c-wit); opacity: 0; }
 .vb-flits--aan { animation: vb-flits calc(var(--ds-m-max) * 2) var(--ds-ease) both; }
 @keyframes vb-flits { 0% { opacity: 0.55; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vb-flits--aan { animation: none; opacity: 0; } }
+}

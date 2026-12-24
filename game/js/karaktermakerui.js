@@ -20,27 +20,6 @@ const MAKER_TEKST = {
   hulp: ['{ARROWS} kiezen en wijzigen', '{ESC} overslaan'],
 };
 const STIJL_ID = 'km-stijl';
-const CSS = `#online-start.km-overlay{padding:12px}
-.km-overlay .km-kaart{box-sizing:border-box;width:min(1240px,100%);height:min(760px,calc(100vh - 24px));max-height:none;padding:16px 20px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.km-kop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}.km-kop .os-eb{width:100%;margin:0;font-size:14px}.km-kop h2{margin:0;font-size:30px;line-height:1.05}.km-kop .os-uitleg{margin:0;font-size:16px}
-.km-binnen{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:18px}
-.km-links{display:flex;flex-direction:column;gap:8px;min-height:0}
-.km-wie{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.km-fig{flex:1;min-height:0;position:relative;border:var(--ds-lijn-zeef,3px) solid var(--ds-c-ink-inkt);border-radius:var(--ds-r);background:var(--ds-c-papier-2);background-image:radial-gradient(ellipse 36% 6% at 50% 93%,color-mix(in srgb,var(--ds-c-ink-inkt) 30%,transparent),transparent 100%)} /* ds3-effect: schaduwvlak onder het poppetje */
-.km-fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-.km-rechts{min-height:0;overflow-y:auto;padding:2px 6px 4px 3px}
-.km-kolommen{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 18px;align-items:start}
-.km-groep{display:flex;flex-direction:column;gap:6px;min-width:0}.km-groep>h3{margin:0;font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ds-tx-zacht)}
-.km-paar{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px}
-.km-kaart .dk-rij{gap:8px;padding:6px 10px;min-height:40px;min-width:0}.km-kaart .dk-rij-naam{font-size:15px;flex:none}.km-kaart .dk-rij-waarde{font-size:15px;gap:4px;min-width:0;justify-content:flex-end}
-.km-kaart .dk-rij output{overflow:hidden;text-overflow:ellipsis;min-width:0}.km-kaart .dk-chev{flex:none;width:18px;height:18px}
-.km-kaart .km-kleur{justify-content:center}.km-kaart .dk-rij[aria-disabled="true"]{opacity:.55}
-.km-stip{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--ds-c-ink-inkt)}.km-stip[data-leeg]{background:transparent;border-style:dashed}
-.km-kaart .os-knop{font-size:20px;padding:6px 16px}.km-kaart .km-wie .os-knop[aria-pressed="true"]{background:var(--ds-c-ink-inkt);color:var(--ds-c-papier)}
-.km-voet .dk-klaar{margin-top:0}.km-voet{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.km-voet .sk-hulp{margin:0 auto 0 0;font-size:14px;order:-1}
-@media (max-width:1060px){.km-kolommen{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:700px){.km-binnen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,34vh) minmax(0,1fr)}.km-kaart .km-voet .sk-hulp{display:none}}
-@media (max-height:640px){.km-kop .os-eb,.km-kop .os-uitleg{display:none}}`;
 
 const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
 const chev = (kant) => `<span class="dk-chev" data-stap="${kant === 'terug' ? -1 : 1}">${icoon(kant)}</span>`;
@@ -94,7 +73,7 @@ function openCharacterMaker() {
   let st = openMaker('begin');
   const el = document.createElement('div');
   el.id = 'online-start'; el.className = 'os-overlay km-overlay';
-  if (!document.getElementById(STIJL_ID)) { const s = document.createElement('style'); s.id = STIJL_ID; s.textContent = CSS; document.head.appendChild(s); }
+  if (!document.getElementById(STIJL_ID)) {  }
   document.body.appendChild(el);
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });

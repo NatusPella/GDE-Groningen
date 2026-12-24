@@ -31,7 +31,7 @@ export function lockedInner(text, reden = '') {
 // attr is het data-attribuut van het scherm (data-bz of data-sn); hoofd maakt hem de gele hoofdknop.
 export function holdingButton(attr, act, text, extra = '', uit = false, hoofd = false) {
   const reden = typeof uit === 'string' ? uit : '';
-  return `<button type="button" class="m-bt${hoofd ? ' bz-hoofd' : ''}${uit ? ' bz-uit' : ''}" ${attr}="${act}"${extra}${uit ? ' disabled' : ''}>${uit ? lockedInner(text, reden) : text}</button>`;
+  return `<button type="button" class="ds-z-knop--ghost${hoofd ? ' bz-hoofd' : ''}${uit ? ' bz-uit' : ''}" ${attr}="${act}"${extra}${uit ? ' disabled' : ''}>${uit ? lockedInner(text, reden) : text}</button>`;
 }
 
 // Een status die geen knop is (een pand in orde, de huidige standplaats): een chip met een vinkje, zodat hij niet als grijze knop leest.

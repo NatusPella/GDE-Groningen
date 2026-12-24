@@ -1,3 +1,4 @@
+@layer screens {
 /* Eén ondertitelcomponent (23-11, DS3, subtitleui.js): film, verhaalgesprek, rondvaart, postgame, autopraat, radio,
    intro en trailer zijn allemaal een `.ds-sub`. Papieren plaatje met inktrand en harde schaduw (ADR 0040), Atkinson
    Hyperlegible, onderaan het midden, één tegelijk (subtitlegate.js). Maat, plek en breedte komen uit de tokens
@@ -12,7 +13,7 @@
 }
 
 .ds-sub {
-  position: fixed; left: 50%; z-index: 40; pointer-events: none;
+  position: fixed; left: 50%; z-index: var(--ds-laag-menu); pointer-events: none;
   bottom: max(var(--ds-sub-bottom), calc(env(safe-area-inset-bottom, 0px) + var(--ds-s-4)));
   transform: translate(-50%, var(--ds-sub-dy));
   width: max-content; max-width: min(var(--ds-sub-max), calc(100vw - 2 * var(--ds-sub-rand)));
@@ -24,7 +25,7 @@
 }
 .ds-sub.on, #cine.has-sub .ds-sub { opacity: 1; }
 .ds-sub-speaker { margin-right: 0.4em; }
-.ds-sub-speaker, .ds-sub b.spk { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: 0.03em; text-shadow: none; color: var(--ds-c-ink-bord) !important; } /* leesbaar op papier; de sprekerkleur is inline gezet (speakers.js) */
+.ds-sub-speaker, .ds-sub b.spk { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: 0.03em; text-shadow: none; color: var(--ds-c-ink-bord); } /* leesbaar op papier; de sprekerkleur is inline gezet (speakers.js) */
 .ds-sub-speaker:empty { display: none; }
 .ds-sub .nl-sub, .ds-sub .nl-gloss { color: var(--ds-c-inkt-zacht); opacity: 1; }
 
@@ -58,19 +59,19 @@ html:is(.sub-groot, .sub-extragroot, .sub-reuze) .ds-sub { --ds-sub-max: min(92v
 /* G39 (11-12, beeld Reuzegroot op 1600x900): zo breed liep de regel over de minimap en de straatkaart (zone F) en de snelheidsmeter.
    Een grote ondertitel in het spel staat daarom boven die kolommen; de films, de intro en de trailer houden hun eigen plek. */
 html:is(.sub-groot, .sub-extragroot, .sub-reuze) .ds-sub:not(#cine .ds-sub, #intro-montage .ds-sub, #trailer .ds-sub) { bottom: max(var(--ds-sub-bottom), calc(310px * var(--ui, 1)), calc(env(safe-area-inset-bottom, 0px) + var(--ds-s-4))); }
-html.sub-uit .ds-sub { display: none !important; }
+html.sub-uit .ds-sub { display: none; }
 /* 11-12 (besluit eigenaar): "Donker vlak erachter" is echt een donkere balk met lichte letters (het was het papieren plaatje met
    een andere dekking, dus nog steeds licht). Na subc-hoog, zodat Contrast hoog met het vlak ook donker blijft (vlakAlpha geeft dan 1). */
 html.sub-box .ds-sub { background: color-mix(in srgb, var(--ds-c-ink-inkt) calc(var(--sub-vlak, 1) * 100%), transparent); color: var(--ds-c-creme); border-color: var(--ds-c-ink-inkt); }
-html.sub-box .ds-sub :is(.ds-sub-speaker, b.spk) { color: var(--ds-c-geel) !important; }
+html.sub-box .ds-sub :is(.ds-sub-speaker, b.spk) { color: var(--ds-c-geel); }
 html.sub-box .ds-sub :is(.nl-sub, .nl-gloss) { color: color-mix(in srgb, var(--ds-c-creme) 82%, transparent); }
 html.sub-box #sound-captions div { background: var(--ds-c-ink-inkt); color: var(--ds-c-creme); }
 /* tijdens de meting en op het resultaat van de benchmark zwijgen de ondertitels: ze lagen over het scherm */
-body.trailer-on .ds-sub:not(#trailer .ds-sub), body.tr-result-open .ds-sub { display: none !important; }
+body.trailer-on .ds-sub:not(#trailer .ds-sub), body.tr-result-open .ds-sub { display: none; }
 
 /* Geluidsondertitels ([sirene], soundcaptions.js): dezelfde kaart, in cursief, een strook boven de gesproken ondertitel */
 #sound-captions {
-  position: fixed; left: 50%; z-index: 60; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-1);
+  position: fixed; left: 50%; z-index: var(--ds-laag-menu-start); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-1);
   bottom: calc(var(--ds-sub-bottom) + var(--ds-s-8)); transform: translateX(-50%);
   font: 400 calc(18px * var(--sub-scale, 1)) var(--ds-font-zeef-tekst); color: var(--ds-c-ink-inkt); text-shadow: none;
 }
@@ -78,4 +79,5 @@ body.trailer-on .ds-sub:not(#trailer .ds-sub), body.tr-result-open .ds-sub { dis
   padding: 2px var(--ds-s-3); border-radius: var(--ds-r-toets); font-style: italic;
   background: var(--ds-c-ink-papier); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein);
 }
-body.trailer-on #sound-captions, body.tr-result-open #sound-captions { display: none !important; }
+body.trailer-on #sound-captions, body.tr-result-open #sound-captions { display: none; }
+}

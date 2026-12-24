@@ -30,8 +30,8 @@ export function zetUitlegGezien(id) {
 //          cijfers: [{ icoon, label, waarde, staat: 'goed'|'let-op'|'actie' }], nu, hulp, slecht, uitleg: [{ icoon, tekst }] }
 // Een model mag de primaire waarde ook als cijfer met `primair: true` aanleveren; hij wordt hier de ene grote waarde en dan blijft het label van de meter staan.
 // Toetsen staan in de tekst als {SPATIE}, {E}, {WASD}: de strook toont ze als toetsplaatje (en een controller als zijn knop). De echte glyphHtml (prompts.js) wordt
-// in het spel nagelaadd; zonder die (een test) valt het terug op het canonieke .hud-key-plaatje.
-let glyph = (token) => `<span class="hud-key" data-gk="${esc(token)}">${esc(token)}</span>`;
+// in het spel nagelaadd; zonder die (een test) valt het terug op het canonieke .ds-z-toets-plaatje.
+let glyph = (token) => `<span class="ds-z-toets" data-gk="${esc(token)}">${esc(token)}</span>`;
 let glyphVer = 0;
 const zetGlyph = (fn) => { if (typeof fn === 'function') { glyph = fn; glyphVer++; zetUitlegGlyph(fn); } };
 const tekstHtml = (t) => esc(t == null ? '' : t).replace(/\{([A-Z0-9]+)\}/g, (_, k) => glyph(k));

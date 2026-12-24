@@ -3,7 +3,7 @@
 // #1216 (hertest 24-11): het paneel tekent dezelfde reiskaart als Reis erheen op de grote kaart (kaartactieui.js reisKaartHtml), met dezelfde
 // kop, rijen en knop; eerst was het een eigen keuzepaneel (choicepanel.js) in een andere stijl voor dezelfde keuze.
 import { reisKaartModel, pickFromKey, cyclePick, keyAction, TRAVEL_HELP_ID } from './reisview.js';
-import { reisKaartHtml, KAART_ACTIE_CSS } from './kaartactieui.js';
+import { reisKaartHtml } from './kaartactieui.js';
 import { markSeen, parseSeen } from './hudtext.js';
 import { KEYS } from './storagekeys.js';
 import { travelOptions } from './reiskeuze.js';
@@ -13,12 +13,6 @@ import { padButtonIndex, playerPad } from './glyphs.js';
 let host = null;
 function ensureHost() {
   if (host) return host;
-  if (!document.getElementById('reis-kaart-css')) {
-    const st = document.createElement('style');
-    st.id = 'reis-kaart-css';
-    st.textContent = KAART_ACTIE_CSS;
-    document.head.appendChild(st);
-  }
   host = document.createElement('div');
   host.className = 'reis-hud';
   host.hidden = true;

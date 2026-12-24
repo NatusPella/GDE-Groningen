@@ -15,7 +15,7 @@ import { GROEPSBONUS_KORT } from './groepsbonus.js'; // (#811) dezelfde 1+1=3-re
 import { escapeHtml as esc } from './htmlescape.js';
 
 
-// Toetsen als dezelfde toetsplaatjes als de HUD ([E] wordt een kbd.hud-key).
+// Toetsen als dezelfde toetsplaatjes als de HUD ([E] wordt een kbd.ds-z-toets).
 const keysHtml = (s) => keyTextHtml(esc(s)); // [E], {E}, {MOUSE}: glyphs follow rebinding (keycap.js)
 
 // Per activiteit (activities.js ACTIVITEIT_IDS): titel, doel (één zin), medailles (brons, zilver,

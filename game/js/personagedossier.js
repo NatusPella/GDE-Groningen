@@ -89,7 +89,7 @@ export function dossierHtml(c, { feiten = [], groups = [], stage = '', spk = 'va
     (c.quote ? `<p class="vh-quote">“${esc(c.quote)}”${quoteNl ? `<small>${esc(quoteNl)}</small>` : ''}</p>` : '') +
     ((kort.length || (duo && duoKort)) ? `<ul class="vh-feiten">${kort.map(feitHtml).join('')}${duo && duoKort ? duo : ''}</ul>` : '') +
     togetherInHtml(groups) +
-    (heeftMeer ? `<div class="vh-meerblok">${dsButtonKey({ label: meerOpen ? 'Minder' : 'Meer', toets: KNOP_TOETSEN.bevestig, klasse: 'ds-z-knop ds-z-knop--secundair vh-meerknop', attrs: `data-vh-meer aria-expanded="${meerOpen ? 'true' : 'false'}"` })}<div class="vh-meer"${meerOpen ? '' : ' hidden'}>${meerInhoud}</div></div>` : '') +
+    (heeftMeer ? `<div class="vh-meerblok">${dsButtonKey({ label: meerOpen ? 'Minder' : 'Meer', toets: KNOP_TOETSEN.bevestig, klasse: 'ds-z-knop--secundair vh-meerknop', attrs: `data-vh-meer aria-expanded="${meerOpen ? 'true' : 'false'}"` })}<div class="vh-meer"${meerOpen ? '' : ' hidden'}>${meerInhoud}</div></div>` : '') +
     '<section class="vh-klets ds-zeef ds-z-kaart" aria-label="Klets maar"><div class="vh-phone" data-vh-phone></div></section></article>';
 }
 

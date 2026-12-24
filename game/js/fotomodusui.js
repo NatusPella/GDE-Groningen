@@ -284,7 +284,7 @@ function flits() {
   const d = document.createElement('div');
   d.className = 'foto-flits';
   d.setAttribute('aria-hidden', 'true');
-  d.style.cssText = 'position:fixed;inset:0;background:var(--ds-c-creme);opacity:0.55;pointer-events:none;z-index:2147483000;transition:opacity 0.24s ease-out';
+  d.style.cssText = 'position:fixed;inset:0;background:var(--ds-c-creme);opacity:0.55;pointer-events:none;z-index: var(--ds-laag-top);transition:opacity 0.24s ease-out';
   overlay.appendChild(d);
   requestAnimationFrame(() => { d.style.opacity = '0'; });
   setTimeout(() => d.remove(), 360);
@@ -372,48 +372,11 @@ const CAM = icoon('camera'); // F6: Phosphor via icons.js
 // bestaande tokens en lettertypen van het menu. Hero bovenaan, de galerij als echte galerij
 // (beeld boven, bijschrift in lagen, Weghalen klein in de hoek) en de uitleg open in een
 // compacte strook in plaats van achter een vouw (#980).
-const FOTO_CSS = `
-#pause-menu .foto-hero { margin: 0 24px 14px; flex: none; }
-#pause-menu .foto-ongedaan { margin: 0 24px 14px; flex: none; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
-#pause-menu .foto-ongedaan .ds-z-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-#pause-menu .foto-hero .ds-z-kaart__tekst { max-width: 640px; }
-#pause-menu .foto-inhoud { display: flex; flex: none; flex-direction: column; gap: 18px; min-width: 0; padding: 0 24px 36px; }
-#pause-menu .foto-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 14px; min-width: 0; }
-#pause-menu .foto-kaart { position: relative; display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 0; overflow: hidden; margin: 0; }
-#pause-menu .foto-kaart:focus-within { border-color: var(--ds-c-ink-bord); outline: var(--ds-lijn-dik) solid var(--ds-c-ink-bord); outline-offset: -1px; }
-#pause-menu .foto-beeld { background: var(--ds-zeef-bg); border-bottom: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
-#pause-menu .foto-beeld img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0; }
-#pause-menu .foto-beeld .foto-leeg { width: 100%; aspect-ratio: 16 / 9; border-radius: 0; color: var(--ds-c-inkt-zacht); }
-#pause-menu .foto-gal figcaption.foto-tekst { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin-top: 0; padding: var(--ds-s-2) var(--ds-s-3) var(--ds-s-3); font-size: inherit; }
-#pause-menu .foto-kop { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-#pause-menu .foto-plek { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); text-transform: uppercase; }
-#pause-menu .foto-weer { flex: none; margin-left: auto; font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); white-space: nowrap; }
-#pause-menu .foto-wanneer { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
-#pause-menu .foto-bestand { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); color: var(--ds-c-inkt-zacht); }
-/* Weghalen is een omlijnde knop onderin de kaart (een lijst met kaarten heeft geen gele knoppen: de ene gele
-   hoofdknop is "Nog een foto maken"). */
-#pause-menu .foto-kaart .foto-acts { padding: 0 var(--ds-s-3) var(--ds-s-3); }
-#pause-menu .foto-kaart .foto-weg { min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1) var(--ds-s-4); font-size: var(--ds-t-label); }
-/* De lege staat is een rustige kaart onder de kop, geen tweede groen paneel. */
-#pause-menu .foto-leegstaat { width: min(760px, 100%); }
-#pause-menu .foto-leegstaat .ds-z-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
-#pause-menu .foto-leegstaat .foto-tips { justify-content: center; }
-#pause-menu .foto-leegstaat-ic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-/* De uitleg staat open in een compacte strook: de drie toetsen, één zin over de opslag en de actie. */
-#pause-menu .foto-voet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 16px 15px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-#pause-menu .foto-voet .foto-tips { padding-top: 0; }
-#pause-menu .foto-voet .foto-start { margin-left: auto; }
-#pause-menu .foto-noot { flex: 1 0 100%; margin: 0; font-size: max(15px, var(--menu-min)); line-height: 1.4; color: var(--mut); }
-`;
 let fotoCssAan = false;
 function zetFotoCss() {
   if (fotoCssAan || typeof document === 'undefined') return;
   fotoCssAan = true;
-  const stijl = document.createElement('style');
-  stijl.id = 'style-fotos';
-  stijl.textContent = FOTO_CSS;
-  document.head.appendChild(stijl);
-}
+  }
 
 // De drie toetsen die je in de fotomodus meteen nodig hebt: in de lege staat en in de strook.
 // #1257: the tips are keycaps, not raw {TOKEN}s.
@@ -463,7 +426,7 @@ function kaartHtml(s) {
       (wanneer ? `<span class="foto-wanneer">${esc(wanneer)}</span>` : '') +
       (s.file ? `<span class="foto-bestand" title="${esc(s.file)}">${esc(s.file)}</span>` : '') +
     '</figcaption>' +
-    `<div class="foto-acts"><button type="button" class="ds-z-knop ds-z-knop--secundair foto-weg" data-foto-del="${esc(s.id)}" aria-label="Foto van ${esc(plek)} weghalen">Weghalen</button></div>` +
+    `<div class="foto-acts"><button type="button" class="ds-z-knop--secundair foto-weg" data-foto-del="${esc(s.id)}" aria-label="Foto van ${esc(plek)} weghalen">Weghalen</button></div>` +
     '</figure>';
 }
 
@@ -486,7 +449,7 @@ export function renderFotoPanel(el, { behoudWeg = false } = {}) {
   const leeg = !list.length;
   const voet = leeg ? '' : voetHtml();
   const ongedaan = laatsteWeg ? '<div class="ds-zeef ds-z-kaart foto-ongedaan" role="status"><span class="ds-z-kaart__tekst">Foto van ' + esc(laatsteWeg.shot.plaats || 'Groningen') + ' weggehaald.</span>' +
-    '<button type="button" class="ds-z-knop ds-z-knop--secundair" data-foto-undo>Ongedaan maken</button></div>' : '';
+    '<button type="button" class="ds-z-knop--secundair" data-foto-undo>Ongedaan maken</button></div>' : '';
   const restore = keepFocus(el);
   el.innerHTML = heroHtml(list.length) + ongedaan + '<div class="foto-inhoud">' +
     (leeg ? leegStateHtml() : '<div class="foto-gal">' + list.map(kaartHtml).join('') + '</div>' + voet) +

@@ -88,8 +88,8 @@ export const DS_MAX_MOTION_MS = 250;
 export const DS_TOETS_SELECTOR = '.ds-z-toets';
 
 const UI_ROOTS = /^(?:game|web)\//;
-const MENU_FILE = /(?:^|\/)(?:menu\.css|[^/]*menu[^/]*\.(?:css|js|mjs|html)|pausemenu\.js|shopui\.js|spullen\.js|hudcards\.css|prompts\.css)$/i;
-const KEYCAP_CONTEXT = /keycap|toetsplaatje|keyspot|m-kc|\bkbd\b|key-chip/i;
+const MENU_FILE = /(?:^|\/)(?:ds-screens\.css|menu\.css|[^/]*menu[^/]*\.(?:css|js|mjs|html)|pausemenu\.js|shopui\.js|spullen\.js|hudcards\.css|prompts\.css)$/i;
+const KEYCAP_CONTEXT = /keycap|toetsplaatje|keyspot|ds-z-toets|m-kc|\bkbd\b|key-chip/i;
 
 const STYLE_LINE = /(?:^|[^\w])(?:style|cssText)\s*=|\.style\.|style\s*=\s*["'`]|(?:color|background(?:-color)?|border(?:-[a-z]+)?|outline(?:-color)?|box-shadow|text-shadow|font(?:-family|-size)?|fill|stroke)\s*:/i;
 const FULL_LINE_COMMENT = /^\s*(?:\/\/|\/\*|\*|<!--)/;
@@ -384,12 +384,12 @@ function shrinkingRelativeSizes(text, file) {
   return [...new Set(out)];
 }
 
-// Bestanden waar !important het ontwerp is, niet een noodgreep: de reduced-motion-takken en de toegankelijkheidsoverrides moeten
-// winnen van elke componentregel, en de maten van een toetsplaatje moeten winnen van contextregels als `#hud .hc-text span`.
+// Bestanden waar !important het ontwerp is, niet een noodgreep: de reduced-motion-takken moeten
+// winnen van elke componentregel, en html.dev-pad in a11y.css verbergt de muisaanwijzer onder een controller.
+// Toetsplaatjes (ds-keycap.css) winnen sinds ADR 0096 via @layer a11y, zonder !important.
 export const IMPORTANT_BEWUST = [
   [/(?:^|\/)game\/js\/ds-beweging\.css$/, 'de reduced-motion-takken zetten beweging uit en moeten winnen van elke componentregel'],
-  [/(?:^|\/)game\/js\/ds-keycap\.css$/, 'de maatregels van het toetsplaatje moeten winnen van contextregels (zie de kop van het bestand)'],
-  [/(?:^|\/)game\/js\/a11y\.css$/, 'toegankelijkheidsinstellingen (toetsfont, contrast, maat) overschrijven bewust de auteursstijl'],
+  [/(?:^|\/)game\/js\/a11y\.css$/, 'html.dev-pad verbergt de muisaanwijzer onder een controller'],
 ];
 
 /**
@@ -485,8 +485,8 @@ export const KEY_SKIP_FILES = /(^|\/)(devflags|storydev|gdt|botlogic|trailer|inp
 // Ingesproken regels en ondertitels: de tekst op het scherm volgt de clip (geen nieuwe TTS, ADR 0041).
 export const KEY_SPOKEN_FILES = /(^|\/)(minigamelines2?3?|subtitles|missions_defs|missions_nieuw|missions_akte3|heistrollen|banterlines\w*)\.js$/;
 const KEY_TOKEN_RE = /\{[A-Z0-9]+\}/g;
-// Een tekstkeycap met een toetsnaam erin: <kbd>Esc</kbd>, class="hud-key">Spatie<, class="m-kc">Klik<
-const KEY_CAP_TEXT_RE = /<(?:kbd|span)\b[^>]*(?:\bkbd\b|class="[^"]*\b(?:m-kc|hud-key)\b[^"]*")[^>]*>\s*(?:Spatie|Esc|Enter|Shift|Tab|Ctrl|Alt|Klik|Backspace|F\d{1,2}|[A-Za-z0-9]|[\u2190-\u2193])\s*</g;
+// Een tekstkeycap met een toetsnaam erin: <kbd>Esc</kbd>, class="ds-z-toets">Spatie<, class="m-kc">Klik<
+const KEY_CAP_TEXT_RE = /<(?:kbd|span)\b[^>]*(?:\bkbd\b|class="[^"]*\b(?:ds-z-toets|m-kc|hud-key)\b[^"]*")[^>]*>\s*(?:Spatie|Esc|Enter|Shift|Tab|Ctrl|Alt|Klik|Backspace|F\d{1,2}|[A-Za-z0-9]|[\u2190-\u2193])\s*</g;
 const KEY_CAP_TEXT_KBD_RE = /<kbd\b[^>]*>\s*(?:Spatie|Esc|Enter|Shift|Tab|Ctrl|Alt|Klik|Backspace|F\d{1,2}|[A-Za-z0-9]|[\u2190-\u2193])\s*<\/kbd>/g;
 
 /**

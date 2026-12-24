@@ -1,3 +1,4 @@
+@layer screens {
 /* HUD cards (hudcards.js): the "Nu op G-Music" card look, one accent per
    category. Inside #hud, so uiscale.js zoom applies; vw inside is / --ui. */
 #hud .hud-cards {
@@ -14,7 +15,7 @@
 }
 /* one prominent thing at a time: the now-playing card steps aside for a card */
 body.hud-card-on #hud .hud-nowplaying { opacity: 0; transform: translateX(-24px); }
-body.hud-call-on #hud .hud-nowplaying, body.hud-call-on #hud .hud-vehname, body.hud-call-on #hud .hud-ctx, body.hud-call-on #hud .wp-secondary { opacity: 0 !important; }
+body.hud-call-on #hud .hud-nowplaying, body.hud-call-on #hud .hud-vehname, body.hud-call-on #hud .hud-ctx, body.hud-call-on #hud .wp-secondary { opacity: 0; }
 #hud .hud-cards.paused .ds-melding__tijd, #hud .hud-cards-e.paused .ds-melding__tijd { animation-play-state: paused; } /* het balkje zelf: ds-melding.css */
 
 #hud .hud-card {
@@ -26,7 +27,7 @@ body.hud-call-on #hud .hud-nowplaying, body.hud-call-on #hud .hud-vehname, body.
   max-width: 100%;
   padding: 9px 20px 11px 12px;
   color: var(--ds-c-creme);
-  text-shadow: var(--hud-shadow);
+  text-shadow: var(--ds-schaduw-laag);
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 86%, transparent);
   border-left: 3px solid var(--hc);
   opacity: 0;
@@ -104,7 +105,7 @@ body.hud-call-on #hud .hud-nowplaying, body.hud-call-on #hud .hud-vehname, body.
 }
 @media (prefers-reduced-motion: reduce) {
   #hud .hud-cards { transition: none; transform: none; }
-  #hud .hud-card .hc-icon svg, #hud .hud-count.on { animation: none !important; }
+  #hud .hud-card .hc-icon svg, #hud .hud-count.on { animation: none; }
   #hud .hud-count.on { opacity: 1; }
 }
 /* #1053/#1058: in de duivenmodus en bij de heli-ronde staat het paneel van de minigame linksboven; de missiekaart, de prestatiekaart en de nieuwsregel delen één zone daaronder
@@ -122,8 +123,8 @@ body.pigeon-mode.hud-card-on #hud .phonefeed { visibility: hidden; }
 /* zone E: an achievement, left middle */
 /* S13 (#1486): --hud-pil-h is de strook van de Spelers-pil (coopspelersui.js) boven de minimap; zone E begint erboven */
 #hud .hud-cards-e { position: absolute; bottom: calc(var(--mm-bottom, 46px) + var(--mm-size, 250px) + 14px + var(--hud-pil-h, 0px)); left: var(--hud-edge, 46px); width: min(calc(30vw / var(--ui, 1)), 320px); pointer-events: none; }
-#hud .hud-cards .hud-card { border-radius: 10px; border-left: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--hc) 45%, transparent), 0 10px 26px color-mix(in srgb, var(--ds-c-ink-inkt) 35%, transparent); background: var(--hud-card); }
-#hud .hud-cards-e .hud-card { position: relative; border-radius: 10px; border-left: 0; background: var(--hud-card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hc) 45%, transparent); }
+#hud .hud-cards .hud-card { border-radius: 10px; border-left: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--hc) 45%, transparent), 0 10px 26px color-mix(in srgb, var(--ds-c-ink-inkt) 35%, transparent); background: var(--ds-zeef-bg); }
+#hud .hud-cards-e .hud-card { position: relative; border-radius: 10px; border-left: 0; background: var(--ds-zeef-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hc) 45%, transparent); }
 #hud .hud-cards .hud-card, #hud .hud-cards-e .hud-card { overflow: hidden; } /* de tijdbalk onderaan volgt de afgeronde hoeken */
 body.hud-card-on #hud .hud-nowplaying { opacity: 0; }
 body.pigeon-mode #hud .hud-cards { top: 300px; }
@@ -149,7 +150,7 @@ body.pigeon-mode #hud .hud-cards { top: 300px; }
 #hud .hc-icon svg { fill: var(--hc); color: var(--hc); stroke: var(--ds-c-ink-inkt); stroke-width: 1.2; filter: none; }
 #hud .hc-icon .hc-cut { fill: var(--ds-c-ink-papier); }
 /* De Phosphor-iconen (icoon() zet inline stroke:none): zonder deze regel is een geel of licht icoon op papier nauwelijks te zien. Een inktrand van 1,5 px, ongeacht de schaal van de 256-tekening. */
-#hud .hc-icon svg[viewBox="0 0 256 256"] { stroke: var(--ds-c-ink-inkt) !important; stroke-width: 1.5px !important; stroke-linejoin: round; paint-order: stroke fill; }
+#hud .hc-icon svg[viewBox="0 0 256 256"] { stroke: var(--ds-c-ink-inkt); stroke-width: 1.5px; stroke-linejoin: round; paint-order: stroke fill; }
 #hud .hc-icon svg[viewBox="0 0 256 256"] * { vector-effect: non-scaling-stroke; }
 #hud .hc-text small { color: var(--ds-c-inkt-zacht); font-weight: 800; letter-spacing: 0.12em; }
 #hud .hc-text small::before { content: ''; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.5em; background: var(--hc); border: 1.5px solid var(--ds-c-ink-inkt); vertical-align: -0.02em; }
@@ -157,7 +158,7 @@ body.pigeon-mode #hud .hud-cards { top: 300px; }
 #hud .hud-card.on .hc-text b { text-shadow: var(--ds-misdruk); animation: hud-misdruk-weg 0.01s 1.4s forwards; } /* ds3-dwell: verblijf */
 #hud .hc-text span { font-family: var(--ds-font-zeef-tekst); font-weight: 400; letter-spacing: 0; color: var(--ds-c-ink-inkt); }
 #hud .hud-card .hc-close { font-family: var(--ds-font-zeef-tekst); }
-#hud .hc-text kbd.hud-key, #hud .hc-text .hud-key { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+#hud .hc-text kbd.ds-z-toets, #hud .hc-text .ds-z-toets { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 /* Startkaart (#999, startkaart.js): een label links en de waarde rechts per regel, de stand, samen en het record als chips
    onderaan, de medailles als drie plaatjes met een letter. De <br> tussen de regels is er voor de hoogteschatting (hudbus.js). */
 #hud .hc-text span.sk { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--ds-s-3); row-gap: 5px; margin-top: 6px; }
@@ -186,4 +187,5 @@ html.rustig-drukwerk #hud .hud-card.on, html.rustig-drukwerk #hud .hud-cards .hu
 /* #993: tijdens een gesprek (body.hud-call-on) hoort de gespreksbalk van phonefeed.js bovenaan; de politie- en gevaarkaart
    schuift eronder (een gesprekskaart is minstens 132 px hoog) en het gesprek houdt de bovenste laag. */
 body.hud-call-on #hud .hud-cards { top: calc(var(--hud-top, 34px) + 132px + 4 * var(--ds-s-3, 12px)); }
-body.hud-call-on #hud .phonefeed { z-index: 8; }
+body.hud-call-on #hud .phonefeed { z-index: var(--ds-laag-hud-hoog); }
+}

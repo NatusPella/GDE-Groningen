@@ -1,21 +1,22 @@
+@layer screens {
 /* The HUD (hud_panel.js, rules in hudrules.js). Laid out in CSS px for a
    1440x900 window; uiscale.js zooms #hud (--ui), so a 1920x1080 window is
    1.2x: the approved mockups' px divided by 1.2 are the values here.
    Zones: A top left, B top centre, C top right, D centre (free), E left
    middle, F bottom left, G bottom centre, H bottom right. */
 #hud {
-  --hud-fg: var(--ds-c-creme);
-  --hud-shadow: 0 1px 3px color-mix(in srgb, var(--ds-c-ink-inkt) 90%, transparent), 0 0 1px color-mix(in srgb, var(--ds-c-ink-inkt) 90%, transparent);
-  --hud-red: var(--ds-c-rood-glas);
-  --hud-redtx: var(--ds-c-rood-glas-tx);
+
+
+
+
   --hud-edge: max(46px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   /* smallest text, 13 device px whatever the zoom (hudlook.js READABLE_MIN) */
   --hud-min: calc(13px / var(--ui, 1));
   --hud-top: max(34px, env(safe-area-inset-top, 0px));
   --mm-size: 250px;
   --mm-bottom: max(46px, env(safe-area-inset-bottom, 0px));
-  --hud-card: color-mix(in srgb, var(--ds-c-ink-inkt) 84%, transparent);
-  --hud-card-ring: 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 28%, transparent), 0 10px 26px color-mix(in srgb, var(--ds-c-ink-inkt) 35%, transparent);
+
+
   /* the right column under the top-right block (hud_panel.js measures it) */
   --hud-tr-bottom: 150px;
   --hud-stack-top: 160px;
@@ -28,7 +29,7 @@
 body.hide-minimap #hud .hud-minimap-wrap { display: none; }
 
 /* what the rules (hudrules.js) leave out: faded, not removed, so layout holds */
-#hud .hv-off, #hud.hv-e-off .hud-nowplaying, #hud.hv-e-off .hud-cards-e, #hud.hv-keys-off .hud-ctx, body.hide-hints #hud .hud-obj-keys { opacity: 0 !important; visibility: hidden; transition: opacity var(--ds-m-max) ease, visibility 0s var(--ds-m-max) !important; }
+#hud .hv-off, #hud.hv-e-off .hud-nowplaying, #hud.hv-e-off .hud-cards-e, #hud.hv-keys-off .hud-ctx, body.hide-hints #hud .hud-obj-keys { opacity: 0; visibility: hidden; transition: opacity var(--ds-m-max) ease, visibility 0s var(--ds-m-max); }
 #hud .hv-in { animation: hud-rise var(--dur-slow, 320ms) var(--ease-out, ease-out); }
 #hud.hud-dimmed > :not(.hud-damage) { opacity: 0.12; }
 
@@ -41,7 +42,7 @@ body.hide-minimap #hud .hud-minimap-wrap { display: none; }
   flex-direction: column;
   align-items: flex-end;
   gap: 5px;
-  color: var(--hud-fg);
+  color: var(--ds-c-creme);
   text-shadow: 0 2px 10px color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent);
 }
 #hud .hud-clock { display: flex; gap: 12px; align-items: center; }
@@ -62,7 +63,7 @@ body.hide-minimap #hud .hud-minimap-wrap { display: none; }
 #hud .hud-wanted { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 #hud .hud-wanted[hidden] { display: none; }
 /* #1175 (eigenaar 21-11): de sterren staan op de minimap (alleen bij 1 ster of meer); rechtsboven blijft alleen het statusje (Ze zoeken je / Weg uit beeld) met de aftelbalk, zonder eigen sterren */
-#hud .hud-mm-sterren { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; gap: 2px; align-items: center; padding: 3px 7px; line-height: 0; background: var(--hud-plaat); border: var(--hud-rand); border-radius: 10px; }
+#hud .hud-mm-sterren { position: absolute; left: 10px; top: 10px; z-index: var(--ds-laag-sluier); display: flex; gap: 2px; align-items: center; padding: 3px 7px; line-height: 0; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 10px; }
 #hud .hud-mm-sterren[hidden] { display: none; }
 #hud .hud-wanted .hw-status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 #hud .hud-wanted .hw-why { display: inline-flex; margin-right: 0.35em; vertical-align: -0.1em; opacity: 0.9; }
@@ -104,7 +105,7 @@ body.hide-minimap #hud .hud-minimap-wrap { display: none; }
 
 /* een keuzepaneel of minigamebord (body.mg-on) neemt de bovenkant: doel en route wijken. Stond alleen in de CSS van minigamekit.js,
    die pas na de eerste minigame geladen wordt; bij de jury van M26 lag het keuzepaneel daardoor over het doel. */
-body.mg-on #hud .hud-mission, body.mg-on #hud .hud-route, body.mg-on #hud .hud-gps { display: none !important; }
+body.mg-on #hud .hud-mission, body.mg-on #hud .hud-route, body.mg-on #hud .hud-gps { display: none; }
 
 /* --- zone B: the GPS card and the place name ------------------------------ */
 /* Zone B is één kolom: het doel bovenaan, de routekaart eronder (hud_panel.js zet ze in .hud-zone-b). Ze stapelen, dus ze raken elkaar niet. De kolom vult de vrije
@@ -121,7 +122,7 @@ body:has(#cine.letterbox) #hud .hud-zone-b { top: max(calc(var(--hud-top) + 2px)
 #hud .hud-gps {
   position: relative;
   display: flex; gap: 16px; align-items: center; padding: 9px 22px; border-radius: 10px;
-  background: var(--hud-card); box-shadow: var(--hud-card-ring); color: var(--ds-c-creme); text-shadow: none; white-space: nowrap;
+  background: var(--ds-zeef-bg); box-shadow: var(--ds-schaduw-hard-klein); color: var(--ds-c-creme); text-shadow: none; white-space: nowrap;
 }
 #hud .hud-gps[hidden] { display: none; }
 /* #1033: tijdens een heli-run wijst de heli-gids (helirun.js .hh-guide) het doel aan op dezelfde plek; de routekaart viel eronder */
@@ -137,7 +138,7 @@ body.heli-run #hud .hud-gps { display: none; }
 #hud .gps-dist span { font-size: max(13px, var(--hud-min)); color: color-mix(in srgb, var(--ds-c-creme) 60%, transparent); }
 #hud .gps-timer { display: none; flex-direction: column; align-items: center; }
 #hud .gps-timer span { font-size: var(--hud-min); color: color-mix(in srgb, var(--ds-c-creme) 60%, transparent); }
-#hud .gps-timer b { font-weight: normal; font-size: 30px; line-height: 1; color: var(--hud-redtx, #ff9a9a); font-variant-numeric: tabular-nums; }
+#hud .gps-timer b { font-weight: normal; font-size: 30px; line-height: 1; color: var(--ds-c-rood-glas-tx); font-variant-numeric: tabular-nums; }
 #hud .hud-gps.has-timer .gps-timer, #hud .hud-gps.has-timer .gps-tsep { display: flex; }
 #hud .hud-gps.time-low .gps-timer b { animation: hud-timelow var(--ds-m-max) ease-in-out 2 alternate; }
 @keyframes hud-timelow { from { opacity: 1; } to { opacity: 0.35; } }
@@ -187,7 +188,7 @@ body #hud.hud-ach-yield .ach-toast {
   --obj: var(--ds-c-licht-groen);
   position: relative;
   display: flex; align-items: center; gap: 12px; padding: 8px 24px; border-radius: 8px;
-  color: var(--ds-c-creme); text-shadow: var(--hud-shadow);
+  color: var(--ds-c-creme); text-shadow: var(--ds-schaduw-laag);
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 0%, transparent);
   pointer-events: none; transition: opacity var(--ds-m-max) ease;
 }
@@ -197,10 +198,10 @@ body #hud.hud-ach-yield .ach-toast {
 #hud .hud-mission.dim { opacity: 0.7; }
 /* beeld 13-12 (ui-winkel-wapens): ook de minimap en de wijkkaart; ze staken gedimd onder het winkelblad uit */
 body.shop-open #hud :is(.hud-mission, .hud-minimap-wrap, .hud-location) { visibility: hidden; }
-body.pigeon-mode #hud .hud-mission.in-mission:not([hidden]) { display: flex !important; }
+body.pigeon-mode #hud .hud-mission.in-mission:not([hidden]) { display: flex; }
 #hud .hud-mission[data-kind="mission"] { --obj: var(--ds-c-ink-geel); }
 #hud .hud-mission[data-kind="job"] { --obj: var(--mk-job, var(--ds-c-id-4)); } /* status uit de kleurenblindrollen (#479) */
-#hud .hud-mission[data-kind="police"] { --obj: var(--hud-redtx, #ff9a9a); }
+#hud .hud-mission[data-kind="police"] { --obj: var(--ds-c-rood-glas-tx); }
 #hud .hud-obj-icon { flex: 0 0 16px; width: 16px; height: 16px; fill: var(--obj); filter: drop-shadow(0 0 6px var(--obj)); }
 #hud .hud-obj-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.1; }
 /* two lines before the ellipsis: at 1280x720 the block is about 300 px wide and most goals ('Stap in de auto: de pinautomaat ligt achterin') were cut off */
@@ -209,7 +210,7 @@ body.pigeon-mode #hud .hud-mission.in-mission:not([hidden]) { display: flex !imp
 #hud .hud-mission-progress { max-width: 100%; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; font-family: var(--ds-font-tekst); font-size: 14px; color: color-mix(in srgb, var(--ds-c-creme) 80%, transparent); white-space: nowrap; }
 #hud .hud-mission-progress:empty { display: none; }
 /* #824: de altijd zichtbare bedieningsregel, binnen de doellijn (zone G) en nooit als eigen vak.
-   Klein, één regel die mag wrappen; de toetskappen blijven de canonieke .hud-key. */
+   Klein, één regel die mag wrappen; de toetskappen blijven de canonieke .ds-z-toets. */
 #hud .hud-obj-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-top: 4px; max-width: 100%; font-family: var(--ds-font-tekst); font-size: var(--hud-min, 13px); letter-spacing: 0.02em; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); }
 #hud .hud-obj-keys[hidden], #hud .hud-mission:not(.obj-fresh) .hud-obj-keys { display: none; } /* #985: de hulpregel alleen de eerste seconden van een nieuw doel (hud_panel.js obj-fresh) */
 #hud .hud-obj-key { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; min-height: var(--ds-kc-floor); line-height: var(--ds-kc-floor); } /* #1075: the glyph has line-height 0 and the 26 px HUD floor; without this height the row stuck up into the goal line above and a wrapped group (E gebruiken) lay over the first row. #1075 (beeld 24-11): the min-height alone left the text line 14 px high at the top of the group, so the 26 px glyph still stuck 10 px up into 'Pak een bak en smeer hem'; with the line as high as the floor the glyph sits inside its group */
@@ -234,7 +235,7 @@ body.pigeon-mode #hud .hud-mission.in-mission:not([hidden]) { display: flex !imp
 #hud .hud-minimap-wrap canvas { display: block; width: 100%; height: 100%; }
 #hud .hud-fcol {
   position: absolute; left: calc(var(--hud-edge) + var(--mm-size) + 16px); bottom: var(--mm-bottom);
-  display: flex; flex-direction: column; gap: 10px; text-shadow: 0 2px 8px color-mix(in srgb, var(--ds-c-ink-inkt) 70%, transparent); color: var(--hud-fg);
+  display: flex; flex-direction: column; gap: 10px; text-shadow: 0 2px 8px color-mix(in srgb, var(--ds-c-ink-inkt) 70%, transparent); color: var(--ds-c-creme);
 }
 #hud .hud-location { display: flex; flex-direction: column; gap: 1px; max-width: min(calc(30vw / var(--ui, 1)), 340px); }
 #hud .hud-location:has(.hud-street:empty) { display: none; }
@@ -249,7 +250,7 @@ html.rustig-drukwerk #hud .hud-location, html.reduce-motion #hud .hud-location {
 #hud .hud-street:empty { display: none; }
 #hud .hud-loc-ic { display: none; }
 
-#hud .hud-top-left { --spk: var(--ds-c-licht-groen); color: var(--hud-fg); }
+#hud .hud-top-left { --spk: var(--ds-c-licht-groen); color: var(--ds-c-creme); }
 #hud .hud-id { display: flex; align-items: center; gap: 10px; }
 #hud .hud-portrait, #hud .hud-mate-pic {
   position: relative; flex: 0 0 38px; width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; overflow: hidden;
@@ -287,7 +288,7 @@ html.rustig-drukwerk #hud .hud-location, html.reduce-motion #hud .hud-location {
 #hud .hud-meter[hidden] { display: none; }
 #hud .hud-meter b { display: none; }
 /* #985: elke balk heeft een icoon van 16 px ervoor (hart, schild, voertuig; de uithoudingsbalk een lege plek), zodat de balken uitlijnen */
-#hud .hud-meter .hud-meter-ic { flex: 0 0 16px; width: 16px; height: 16px; color: var(--hud-inkt-zacht, rgba(240, 237, 228, 0.75)); }
+#hud .hud-meter .hud-meter-ic { flex: 0 0 16px; width: 16px; height: 16px; color: var(--ds-c-inkt-zacht)); }
 #hud .hud-meter .hud-bar { width: 159px; }
 #hud .hud-meter.veh .veh-name { display: none; }
 #hud .hud-bar { position: relative; width: 183px; height: 7px; background: color-mix(in srgb, var(--ds-c-wit) 14%, transparent); border-radius: 4px; overflow: hidden; }
@@ -308,7 +309,7 @@ html.rustig-drukwerk #hud .hud-location, html.reduce-motion #hud .hud-location {
 @media (prefers-reduced-motion: reduce) { #hud .hud-meter.low .hud-bar { animation: none; } }
 
 /* savegame.js's toast, moved into the location block by hud_panel.js */
-#hud .hud-saved { position: absolute; left: 16px; bottom: 70px; display: flex; align-items: center; gap: 5px; font-family: var(--ds-font-tekst); font-size: var(--hud-min); text-shadow: var(--hud-shadow); color: var(--ds-tx-zacht, #a3b2a6); opacity: 0; transform: translateX(-6px); transition: opacity var(--dur-slow, 320ms) var(--ease-out, ease-out), transform var(--dur-slow, 320ms) var(--ease-out, ease-out); }
+#hud .hud-saved { position: absolute; left: 16px; bottom: 70px; display: flex; align-items: center; gap: 5px; font-family: var(--ds-font-tekst); font-size: var(--hud-min); text-shadow: var(--ds-schaduw-laag); color: var(--ds-c-inkt-zacht); opacity: 0; transform: translateX(-6px); transition: opacity var(--dur-slow, 320ms) var(--ease-out, ease-out), transform var(--dur-slow, 320ms) var(--ease-out, ease-out); }
 #hud .hud-location .hud-saved { position: static; flex: none; }
 #hud .hud-saved svg { width: 13px; height: 13px; color: var(--ds-c-licht-groen); }
 #hud .hud-saved span { text-transform: lowercase; }
@@ -351,7 +352,7 @@ body.cine-hide-hud #hud > :not(.hud-damage) { opacity: 0; }
 /* #1470: na de spelstart dekt een zwart vlak de (nog ladende) wereld af tot de openingsfilm loopt; onder de film (z 16) en het laadscherm, boven het canvas.
    Alleen met game-started: vóór de start is het hoofdmenu met de levende stad in beeld, dat blijft. openingCover (openingstart.js) zegt wanneer;
    zodra een film loopt (intro-montage, cine-hide-hud) is het vlak weg, ook als de verhaalstap in de film niet tikt: de film heeft zijn eigen zwart. */
-body.opening-wacht.game-started:not(.intro-montage):not(.cine-hide-hud)::after { content: ''; position: fixed; inset: 0; z-index: 14; background: var(--ds-c-glas); pointer-events: none; }
+body.opening-wacht.game-started:not(.intro-montage):not(.cine-hide-hud)::after { content: ''; position: fixed; inset: 0; z-index: var(--ds-laag-opening); background: var(--ds-c-glas); pointer-events: none; }
 body.opening-wacht #hud > :not(.hud-damage) { opacity: 0; transition: none; } /* opening-wacht: story.js; meteen weg, geen uitfade, tussen laadscherm en eerste film */
 /* fallback for 'laag' on a native-AA canvas; otherwise postfx3d.js screenFx */
 body.cine-slowmo:not(.gpu-screenfx) #game3d { filter: saturate(0.6) contrast(1.06); }
@@ -360,7 +361,7 @@ body.cine-slowmo:not(.gpu-screenfx) #game3d { filter: saturate(0.6) contrast(1.0
 #cine {
   position: fixed;
   inset: 0;
-  z-index: 15;
+  z-index: var(--ds-laag-cine);
   pointer-events: none;
   font-family: var(--ds-font-kop);
   color: var(--ds-c-creme);
@@ -482,7 +483,7 @@ body:not(.cine-hide-hud) #cine.active .cine-skip { right: 50%; bottom: calc(14px
 #cine.has-sub .cine-skip { bottom: calc(var(--bar) * 0.5 + 64px * var(--ui, 1)); } /* niet over de ondertitel (#463) */
 body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * var(--ui, 1) + 64px * var(--ui, 1)); }
 #cine .cine-skip { font-family: var(--ds-font-tekst); font-size: max(14px, calc(14px * var(--ui, 1))); letter-spacing: 0.3px; text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-c-ink-inkt) 85%, transparent); color: var(--ds-c-creme); }
-#cine .cine-skip .hud-key { margin-right: 0; font-family: var(--ds-font-kop); letter-spacing: 1px; }
+#cine .cine-skip .ds-z-toets { margin-right: 0; font-family: var(--ds-font-kop); letter-spacing: 1px; }
 #cine .cine-skip-ring { display: inline-block; width: 1.4em; height: 1.4em; margin-right: 0.4em; transform: rotate(-90deg); }
 #cine .cine-skip-ring circle { fill: none; stroke: color-mix(in srgb, var(--ds-c-creme) 25%, transparent); stroke-width: 3; }
 #cine .cine-skip-ring .fill { stroke: var(--ds-c-licht-groen); stroke-linecap: round; stroke-dasharray: 62.8; stroke-dashoffset: calc(62.8 * (1 - var(--hold, 0))); }
@@ -608,7 +609,7 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
 /* zone E: the radio station (and an achievement card, hudcards.js) */
 #hud .hud-nowplaying {
   position: absolute; top: calc(var(--hud-top) + var(--mm-size) + 46px); left: var(--hud-edge); display: flex; align-items: center; gap: 12px; max-width: min(calc(30vw / var(--ui, 1)), 320px);
-  padding: 8px 16px 8px 8px; border-radius: 10px; color: var(--ds-c-creme); text-shadow: var(--hud-shadow); background: var(--hud-card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 25%, transparent);
+  padding: 8px 16px 8px 8px; border-radius: 10px; color: var(--ds-c-creme); text-shadow: var(--ds-schaduw-laag); background: var(--ds-zeef-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 25%, transparent);
   opacity: 0; transform: translateX(-24px); transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); /* ds3-film: scene */
 }
 #hud .hud-nowplaying.on { opacity: 1; transform: none; }
@@ -637,7 +638,7 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
   border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 16%, transparent);
   border-right: 3px solid var(--ds-c-licht-groen);
   color: var(--ds-c-creme);
-  text-shadow: var(--hud-shadow);
+  text-shadow: var(--ds-schaduw-laag);
   animation: hud-rise var(--dur-slow, 320ms) var(--ease-out, ease-out);
 }
 #hud .hud-race[hidden], #hud .hud-race [hidden] { display: none; }
@@ -666,7 +667,7 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
 #cine[data-accent="anita"] .cine-title { color: var(--ds-c-rood-glas-tx); }
 
 /* the canonical keycap (DESIGN_SYSTEM.md) */
-#hud .hud-key, #cine .hud-key {
+#hud .ds-z-toets, #cine .ds-z-toets {
   background: var(--ds-c-toets-vlak);
   border: 0;
   border-radius: 5px;
@@ -678,7 +679,7 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
 
 /* drift-kaart (driftzone.js): zeefdruk, de regels staan in ds-schermen.css */
 
-.hud-chip.hud-mute { pointer-events: auto; position: relative; z-index: 21; min-height: 0; cursor: pointer; color: var(--ds-c-creme); }
+.hud-chip.hud-mute { pointer-events: auto; position: relative; z-index: var(--ds-laag-aanraking); min-height: 0; cursor: pointer; color: var(--ds-c-creme); }
 /* #638: de enige klikbare HUD-knop haalt op touch de 44 px-regel */
 html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; }
 
@@ -698,11 +699,11 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
    (html.rustig-drukwerk) nult misdruk, schuinte en raster via de tokens; hier staat voor
    dat geval alleen nog wat de tokens niet dekken (animaties). */
 #hud {
-  --hud-plaat: var(--ds-c-ink-papier);
-  --hud-inkt: var(--ds-c-ink-inkt);
-  --hud-inkt-zacht: var(--ds-c-inkt-zacht);
-  --hud-rand: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);
-  --hud-schaduw: var(--ds-schaduw-hard);
+
+
+
+
+
   --hud-zinnen: var(--ds-font-zeef-tekst);
   font-family: var(--ds-font-zeef-kop);
   font-weight: 600;
@@ -714,7 +715,7 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
 #hud .hud-clock, #hud .hud-wanted, #hud .hud-moneyrow, #hud .hud-weapon, #hud .hud-gps, #hud .hud-mission,
 #hud .hud-nowplaying, #hud .hud-race, #hud .hud-vehname, #hud .hud-location, #hud .hud-top-left .hud-id,
 #hud .sp-main, #hud .hud-special {
-  background: var(--hud-plaat); color: var(--hud-inkt); border: var(--hud-rand); box-shadow: var(--hud-schaduw);
+  background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein);
   border-radius: 8px; text-shadow: none; box-sizing: border-box;
 }
 #hud .hud-clock { padding: 3px 12px 2px; }
@@ -728,38 +729,38 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
 
 /* tekst op papier: inkt, geen creme of glaslaag */
 #hud .hud-date, #hud .hud-weapon-text, #hud .gps-dist span, #hud .gps-timer span, #hud .hud-obj-dist, #hud .sp-unit,
-#hud .hud-mate, #hud .hud-meter.veh .veh-name { color: var(--hud-inkt-zacht); }
+#hud .hud-mate, #hud .hud-meter.veh .veh-name { color: var(--ds-c-inkt-zacht); }
 #hud .hud-time, #hud .hud-weapon-ammo, #hud .gps-txt b, #hud .hud-street, #hud .hud-character, #hud .sp-val, #hud .hud-race .hr-pos b,
-#hud .hud-race .hr-row b, #hud .hud-vehname b, #hud .hud-nowplaying b { color: var(--hud-inkt); font-weight: 800; }
+#hud .hud-race .hr-row b, #hud .hud-vehname b, #hud .hud-nowplaying b { color: var(--ds-zeef-tx); font-weight: 800; }
 #hud .hud-district, #hud .hud-nowplaying small, #hud .hud-vehname small, #hud .gps-dist b { color: var(--ds-c-ink-bord); font-weight: 800; }
-#hud .hud-special, #hud .hud-special.small { color: var(--hud-inkt); font-weight: 800; }
-#hud .hud-special svg { fill: var(--ds-c-ink-geel); stroke: var(--hud-inkt); stroke-width: 1.4; }
+#hud .hud-special, #hud .hud-special.small { color: var(--ds-zeef-tx); font-weight: 800; }
+#hud .hud-special svg { fill: var(--ds-c-ink-geel); stroke: var(--ds-zeef-tx); stroke-width: 1.4; }
 #hud .gps-txt span, #hud .hud-mission-label, #hud .hud-mission-progress, #hud .hud-obj-keys, #hud .hud-nowplaying span:not(.np-ic),
 #hud .hud-mate, #hud .hud-chip { font-family: var(--hud-zinnen); font-weight: 400; letter-spacing: 0; }
-#hud .gps-txt span, #hud .hud-mission-progress, #hud .hud-obj-keys, #hud .hud-nowplaying span:not(.np-ic) { color: var(--hud-inkt-zacht); }
-#hud .hud-mission-label { color: var(--hud-inkt); font-weight: 700; font-size: 18px; }
+#hud .gps-txt span, #hud .hud-mission-progress, #hud .hud-obj-keys, #hud .hud-nowplaying span:not(.np-ic) { color: var(--ds-c-inkt-zacht); }
+#hud .hud-mission-label { color: var(--ds-zeef-tx); font-weight: 700; font-size: 18px; }
 #hud .gps-arrow { stroke: var(--ds-c-ink-bord); color: var(--ds-c-ink-bord); }
-#hud .gps-sep { background: var(--hud-inkt); opacity: 0.35; }
+#hud .gps-sep { background: var(--ds-zeef-tx); opacity: 0.35; }
 #hud .gps-timer b { color: var(--ds-probleem-tx); }
-#hud .hud-chip { background: var(--ds-c-ink-papier); color: var(--hud-inkt); border: 1.5px solid var(--hud-inkt); }
-#hud .hud-chip.drunk { color: var(--hud-inkt); }
-#hud .hud-chip.drunk svg { stroke: var(--hud-inkt); fill: var(--ds-c-ink-geel); }
-#hud .hud-saved { color: var(--hud-inkt-zacht); }
+#hud .hud-chip { background: var(--ds-c-ink-papier); color: var(--ds-zeef-tx); border: 1.5px solid var(--ds-zeef-tx); }
+#hud .hud-chip.drunk { color: var(--ds-zeef-tx); }
+#hud .hud-chip.drunk svg { stroke: var(--ds-zeef-tx); fill: var(--ds-c-ink-geel); }
+#hud .hud-saved { color: var(--ds-c-inkt-zacht); }
 #hud .hud-saved svg { color: var(--ds-c-ink-bord); }
 #hud .hud-saved.hud-saved-broken, #hud .hud-saved.hud-saved-broken svg { color: var(--ds-probleem-tx); }
-#hud .hud-weapon-icon { fill: var(--hud-inkt); color: var(--hud-inkt); filter: none; }
-#hud .np-ic { background: var(--ds-c-ink-geel); border: 2px solid var(--hud-inkt); }
-#hud .np-ic svg { stroke: var(--hud-inkt); color: var(--hud-inkt); }
+#hud .hud-weapon-icon { fill: var(--ds-zeef-tx); color: var(--ds-zeef-tx); filter: none; }
+#hud .np-ic { background: var(--ds-c-ink-geel); border: 2px solid var(--ds-zeef-tx); }
+#hud .np-ic svg { stroke: var(--ds-zeef-tx); color: var(--ds-zeef-tx); }
 #hud .np-ic.np-ic--zb { background: none; border: 0; } /* F3q: het beeldmerk van de zender is zelf het vlak */
 #hud .np-ic.np-ic--zb svg { width: 47px; height: 47px; }
-#hud .hud-vehname .vn-ic { fill: var(--hud-inkt); stroke: var(--hud-inkt); color: var(--hud-inkt); filter: none; }
-#hud .hud-vehname .vn-ic circle:not(.ln) { fill: var(--hud-plaat); }
-#hud .hud-vehname { border-right-width: 2.5px; border-right-color: var(--hud-inkt); }
-#hud .hud-nowplaying, #hud .hud-vehname { box-shadow: var(--hud-schaduw); }
+#hud .hud-vehname .vn-ic { fill: var(--ds-zeef-tx); stroke: var(--ds-zeef-tx); color: var(--ds-zeef-tx); filter: none; }
+#hud .hud-vehname .vn-ic circle:not(.ln) { fill: var(--ds-zeef-bg); }
+#hud .hud-vehname { border-right-width: 2.5px; border-right-color: var(--ds-zeef-tx); }
+#hud .hud-nowplaying, #hud .hud-vehname { box-shadow: var(--ds-schaduw-hard-klein); }
 
 /* geld: misdruk alleen terwijl het getal tikt of een verschil telt */
-#hud .hud-money { color: var(--hud-inkt); font-weight: 800; }
-#hud .hud-money.rolling { color: var(--hud-inkt); text-shadow: var(--ds-misdruk); }
+#hud .hud-money { color: var(--ds-zeef-tx); font-weight: 800; }
+#hud .hud-money.rolling { color: var(--ds-zeef-tx); text-shadow: var(--ds-misdruk); }
 #hud .hud-money-delta { font-weight: 800; }
 #hud .hud-money-delta.visible { text-shadow: var(--ds-misdruk); animation: hud-misdruk-weg 0.01s 1.4s forwards; } /* ds3-dwell: verblijf */
 #hud .hud-money-delta[data-sign="plus"] { color: var(--ds-succes-tx); }
@@ -769,24 +770,24 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
 #hud .hud-weapon.switched .hud-weapon-icon { filter: drop-shadow(var(--ds-misdruk-x) var(--ds-misdruk-y) 0 var(--ds-c-ink-roze)); animation: hud-weapon-pop var(--dur-slow, 320ms) var(--ease-out, ease-out), hud-misdruk-weg 0.01s 1.4s forwards; } /* ds3-dwell: verblijf */
 
 /* wanted: roze sterren met inktrand; een lege ster is een raster (vorm en aantal, nooit alleen kleur) */
-#hud .hud-mm-sterren svg { width: 18px; height: 18px; fill: url(#hud-raster); stroke: var(--hud-inkt); stroke-width: 1.8; opacity: 1; }
-#hud .hud-mm-sterren svg.on { fill: var(--ds-c-ink-roze); stroke: var(--hud-inkt); stroke-width: 1.8; }
+#hud .hud-mm-sterren svg { width: 18px; height: 18px; fill: url(#hud-raster); stroke: var(--ds-zeef-tx); stroke-width: 1.8; opacity: 1; }
+#hud .hud-mm-sterren svg.on { fill: var(--ds-c-ink-roze); stroke: var(--ds-zeef-tx); stroke-width: 1.8; }
 #hud .hud-mm-sterren.changed svg.on { filter: drop-shadow(var(--ds-misdruk-x) var(--ds-misdruk-y) 0 var(--ds-c-ink-inkt)); }
 #hud .hud-mm-sterren.searching svg.on { stroke-dasharray: 3 2; }
 #hud .hud-mm-sterren svg:not(.on) { stroke-dasharray: none; }
-#hud .hud-search > i { background: var(--ds-c-ink-papier); border: 1.5px solid var(--hud-inkt); height: 9px; }
+#hud .hud-search > i { background: var(--ds-c-ink-papier); border: 1.5px solid var(--ds-zeef-tx); height: 9px; }
 #hud .hud-search > i > i { background: var(--ds-probleem); }
 
 /* gezondheid en voertuig: balk met inktrand, vulling in bordgroen of gevaar */
-#hud .hud-bar { height: 12px; background: var(--ds-c-ink-papier); border: 2px solid var(--hud-inkt); border-radius: 4px; box-sizing: border-box; }
+#hud .hud-bar { height: 12px; background: var(--ds-c-ink-papier); border: 2px solid var(--ds-zeef-tx); border-radius: 4px; box-sizing: border-box; }
 #hud .hud-meter.st .hud-bar { height: 7px; }
 #hud .hud-bar-ghost { background: var(--ds-c-ink-roze); opacity: 0.7; }
 #hud .hud-bar-fill.health, #hud .hud-meter.veh:not(.hurt) .hud-bar-fill.vehicle { background: var(--ds-c-ink-bord); }
-#hud .hud-bar-fill.armor { background: var(--hud-inkt-zacht); }
+#hud .hud-bar-fill.armor { background: var(--ds-c-inkt-zacht); }
 #hud .hud-bar-fill.stamina { background: var(--ds-c-ink-bord); opacity: 1; }
 #hud .hud-bar-fill.vehicle { background: var(--ds-probleem); }
 #hud .hud-meter.low .hud-bar-fill.health { background: repeating-linear-gradient(135deg, var(--ds-probleem) 0 5px, var(--ds-c-ink-papier) 5px 8px); }
-#hud .hud-portrait, #hud .hud-mate-pic { border: 2px solid var(--hud-inkt); background: var(--ds-c-ink-bord); }
+#hud .hud-portrait, #hud .hud-mate-pic { border: 2px solid var(--ds-zeef-tx); background: var(--ds-c-ink-bord); }
 #hud .hud-portrait svg { fill: var(--ds-c-ink-papier); }
 #hud .hud-portrait.low { border-color: var(--ds-probleem); box-shadow: 3px 2px 0 var(--ds-c-ink-roze); filter: none; }
 
@@ -795,11 +796,11 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
 #hud .hud-mission[data-kind="mission"] { --obj: var(--ds-c-ink-geel); }
 #hud .hud-mission[data-kind="job"] { --obj: var(--ds-c-ink-bord); }
 #hud .hud-mission[data-kind="police"] { --obj: var(--ds-probleem); }
-#hud .hud-obj-icon { color: var(--obj); fill: var(--obj); stroke: var(--hud-inkt); stroke-width: 1.4; filter: none; width: 22px; height: 22px; flex-basis: 22px; }
+#hud .hud-obj-icon { color: var(--obj); fill: var(--obj); stroke: var(--ds-zeef-tx); stroke-width: 1.4; filter: none; width: 22px; height: 22px; flex-basis: 22px; }
 #hud .hud-mission.pop .hud-obj-text { animation: obj-pop var(--ds-m-lang) var(--ds-m-stempel); /* DS3: 250 ms met overshoot, uit bij Beweging beperken (tokens) */ } /* geen misdruk op lopende tekst (doel, toetsregel) */
 
 /* toetsplaatje op papier: inkt met papieren letter, zonder misdruk */
-#hud .hud-key, #cine .hud-key { background: var(--hud-inkt); color: var(--ds-c-ink-papier); box-shadow: none; border-radius: 4px; }
+#hud .ds-z-toets, #cine .ds-z-toets { background: var(--ds-zeef-tx); color: var(--ds-c-ink-papier); box-shadow: none; border-radius: 4px; }
 
 /* plaatsnaam en prestaties blijven grote letters op het beeld, nu met misdruk op de naam bij het binnenkomen */
 #hud .hud-place { color: var(--ds-c-ink-papier); text-shadow: 3px 3px 0 var(--ds-c-ink-inkt); }
@@ -810,10 +811,10 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
 
 /* race en rit */
 #hud .hud-race { border-right-width: 2.5px; }
-#hud .hud-race .hr-pos span, #hud .hud-race .hr-row span { color: var(--hud-inkt-zacht); }
+#hud .hud-race .hr-pos span, #hud .hud-race .hr-row span { color: var(--ds-c-inkt-zacht); }
 #hud .hud-race .hr-pos[data-lead="1"] b, #hud .hud-race .hr-row[data-state="ahead"] b, #hud .hud-race .hr-row[data-k="best"] b { color: var(--ds-succes-tx); }
 #hud .hud-race .hr-row[data-state="low"] b { color: var(--ds-probleem-tx); }
-#hud .sp-gears { color: var(--hud-inkt-zacht); }
+#hud .sp-gears { color: var(--ds-c-inkt-zacht); }
 #hud .sp-gears .on { color: var(--ds-c-ink-bord); }
 #hud .sp-gears .warn { color: var(--ds-probleem-tx); }
 #hud .rpm-bg { stroke: var(--ds-c-ink-papier); }
@@ -824,11 +825,11 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
    dus de kaart en zijn lijst lopen evenwijdig. De canvas krijgt de apparaatpixels van dit vak (hud_panel.js, geen herschaling). */
 #hud .hud-minimap-wrap {
   --mm-lijst: 4px;
-  background: var(--hud-plaat); border: var(--hud-rand); border-radius: 16px; padding: var(--mm-lijst); box-sizing: border-box;
-  box-shadow: var(--hud-schaduw); overflow: hidden; transition: box-shadow var(--ds-m-max) ease;
+  background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 16px; padding: var(--mm-lijst); box-sizing: border-box;
+  box-shadow: var(--ds-schaduw-hard-klein); overflow: hidden; transition: box-shadow var(--ds-m-max) ease;
 }
-#hud .hud-minimap-wrap canvas { border-radius: calc(16px - var(--ds-lijn-zeef) - var(--mm-lijst)); box-shadow: 0 0 0 1.5px var(--hud-inkt); }
-#hud .hud-minimap-wrap.wanted { box-shadow: var(--ds-schaduw-hard-roze); border-color: var(--hud-inkt); }
+#hud .hud-minimap-wrap canvas { border-radius: calc(16px - var(--ds-lijn-zeef) - var(--mm-lijst)); box-shadow: 0 0 0 1.5px var(--ds-zeef-tx); }
+#hud .hud-minimap-wrap.wanted { box-shadow: var(--ds-schaduw-hard-roze); border-color: var(--ds-zeef-tx); }
 
 /* #1080: de rand van de minimap is rood tijdens de achtervolging en roze als ze je zoeken (geen sterren of cijfers op de kaart zelf; geen beweging) */
 #hud .hud-minimap-wrap.wanted.chase { box-shadow: 4px 4px 0 var(--ds-c-rood-glas); }
@@ -843,11 +844,11 @@ html.reduce-motion #hud .hud-minimap-wrap.ontdek { animation: none; }
 #hud .hud-mm-signaal {
   position: absolute; left: var(--hud-edge); bottom: calc(var(--mm-bottom) + var(--mm-size) + 10px); max-width: calc(var(--mm-size) + 120px); box-sizing: border-box;
   display: flex; flex-direction: column; gap: 2px; padding: 6px 12px 7px; pointer-events: none;
-  background: var(--hud-plaat); border: var(--hud-rand); border-left: 6px solid var(--ds-c-geel); border-radius: 10px; box-shadow: var(--hud-schaduw); color: var(--hud-inkt);
+  background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 6px solid var(--ds-c-geel); border-radius: 10px; box-shadow: var(--ds-schaduw-hard-klein); color: var(--ds-zeef-tx);
 }
 #hud .hud-mm-signaal[hidden], #hud .hud-mm-signaal small[hidden] { display: none; }
 #hud .hud-mm-signaal b { font-size: max(15px, calc(16px * var(--ui, 1))); }
-#hud .hud-mm-signaal small { font-size: max(14px, calc(13px * var(--ui, 1))); color: var(--hud-inkt-zacht); }
+#hud .hud-mm-signaal small { font-size: max(14px, calc(13px * var(--ui, 1))); color: var(--ds-c-inkt-zacht); }
 
 /* Rustig drukwerk: de tokens nullen misdruk, schuinte en raster; hier nog de beweging en de lege ster als omtrek */
 html.rustig-drukwerk #hud .hud-money-delta.visible, html.rustig-drukwerk #hud .hud-mission.pop .hud-obj-text,
@@ -871,11 +872,11 @@ html.rustig-drukwerk #hud .pl-name { text-shadow: 4px 4px 0 var(--ds-c-ink-inkt)
   background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard-klein);
 }
 #cine .cine-skip.holding { color: var(--ds-c-ink-inkt); }
-#cine .cine-skip .hud-key { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: 0.04em; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); }
+#cine .cine-skip .ds-z-toets { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: 0.04em; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); }
 #cine .cine-skip-ring circle { stroke: var(--ds-c-ink-inkt); opacity: 0.3; }
 #cine .cine-skip-ring .fill { stroke: var(--ds-c-ink-bord); opacity: 1; }
 /* Verhaal overslaan (story.js): de ene "kan nu"-knop van dat moment is geel */
-#story-skip { position: fixed; left: 60%; bottom: 17%; transform: translateX(-50%); z-index: 40; pointer-events: auto; }
+#story-skip { position: fixed; left: 60%; bottom: 17%; transform: translateX(-50%); z-index: var(--ds-laag-menu); pointer-events: auto; }
 #story-skip button {
   zoom: var(--ui, 1); display: block; min-height: 44px; padding: 6px 16px 6px 10px; cursor: pointer;
   font: 800 18px/1.1 var(--ds-font-zeef-kop); letter-spacing: 0.04em; color: var(--ds-c-ink-inkt);
@@ -885,17 +886,17 @@ html.rustig-drukwerk #hud .pl-name { text-shadow: 4px 4px 0 var(--ds-c-ink-inkt)
 #story-skip button:active { background: var(--ds-c-geel-druk); transform: translate(var(--ds-hard-x), var(--ds-hard-y)); box-shadow: none; }
 #story-skip button:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
 #story-skip .ss-label { margin-left: 0.55em; }
-#story-skip .hud-key { font-family: var(--ds-font-zeef-kop); font-weight: 800; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border-radius: 4px; }
+#story-skip .ds-z-toets { font-family: var(--ds-font-zeef-kop); font-weight: 800; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border-radius: 4px; }
 body.cine-hide-hud #story-skip { display: none; }
 /* Zit je vast? (story.js, #1450): het vangnet vraagt eerst. Zelfde plek en stijl als de overslaanknop, met een tweede knop Nee */
-#story-stuck { position: fixed; left: 60%; bottom: 17%; transform: translateX(-50%); z-index: 40; pointer-events: auto; zoom: var(--ui, 1); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: min(72vw, 760px); }
+#story-stuck { position: fixed; left: 60%; bottom: 17%; transform: translateX(-50%); z-index: var(--ds-laag-menu); pointer-events: auto; zoom: var(--ui, 1); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: min(72vw, 760px); }
 #story-stuck[hidden] { display: none; }
-#story-stuck .sk-q { font: 800 20px/1.1 var(--ds-font-zeef-kop); letter-spacing: 0.04em; color: var(--ds-c-ink-papier); text-shadow: var(--hud-shadow); }
+#story-stuck .sk-q { font: 800 20px/1.1 var(--ds-font-zeef-kop); letter-spacing: 0.04em; color: var(--ds-c-ink-papier); text-shadow: var(--ds-schaduw-laag); }
 #story-stuck button { min-height: 44px; padding: 6px 16px 6px 10px; cursor: pointer; font: 800 18px/1.1 var(--ds-font-zeef-kop); letter-spacing: 0.04em; color: var(--ds-c-ink-inkt); background: var(--ds-c-ink-geel); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
 #story-stuck button.sk-nee { background: var(--ds-c-ink-papier); padding-left: 16px; }
 #story-stuck button:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
 #story-stuck .sk-ja { margin-left: 0.55em; }
-#story-stuck .hud-key { font-family: var(--ds-font-zeef-kop); font-weight: 800; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border-radius: 4px; }
+#story-stuck .ds-z-toets { font-family: var(--ds-font-zeef-kop); font-weight: 800; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border-radius: 4px; }
 body.cine-hide-hud #story-stuck { display: none; }
 /* #1412: achter de eindkaart staan de uitslagcijfers links (max 56%, 15% van onderen); de overslaanknop gaat rechtsonder en wordt
    zo nodig smaller, zodat hij niet over de verliesregel ligt (1280x720: de knop stond op 60% en dekte "Verlies: ..." af). */
@@ -961,13 +962,13 @@ body.bm-eindkaart #story-skip button { max-width: 100%; }
 #hud .hud-speedo.no-rpm.no-gears .sp-main { min-width: 0; }
 
 /* #1078: een rand in de kleur van de route die de kaart uitlegt (geel = autoroute, paars = eigen doel); alleen een kleurvlak, de tekst blijft inkt op papier */
-#hud .hud-gps { box-shadow: inset 6px 0 0 var(--nav-doel, transparent), var(--hud-schaduw); }
+#hud .hud-gps { box-shadow: inset 6px 0 0 var(--nav-doel, transparent), var(--ds-schaduw-hard-klein); }
 
 /* #1038: de routekaart in de lucht: een pijl die met je koers meedraait, een titel van één regel, afstand en tijd groot; een andere handeling laat de kaart even oplichten (<= 250 ms) */
 #hud .hud-gps.is-air .gps-arrow { transform: rotate(var(--gps-hoek, 0deg)); transition: transform var(--ds-m-lang) var(--ds-m-uit); }
 #hud .hud-gps.is-air .gps-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #hud .hud-gps.is-air .gps-dist b { font-size: 28px; }
-#hud .hud-gps.is-air .gps-dist span { font-size: max(17px, var(--hud-min)); font-weight: 800; color: var(--hud-inkt); }
+#hud .hud-gps.is-air .gps-dist span { font-size: max(17px, var(--hud-min)); font-weight: 800; color: var(--ds-zeef-tx); }
 #hud .hud-gps.is-air.wissel { animation: gps-wissel var(--ds-m-lang) var(--ds-m-uit); }
 @keyframes gps-wissel { from { opacity: 0.6; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { #hud .hud-gps.is-air.wissel { animation: none; } #hud .hud-gps.is-air .gps-arrow { transition: none; } }
@@ -994,4 +995,5 @@ body.bm-eindkaart #story-skip button { max-width: 100%; }
 #hud .sp-limiet { position: absolute; left: -46px; bottom: 8px; width: 38px; height: 38px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--ds-c-creme); color: var(--ds-c-ink-inkt); border: 4px solid var(--ds-c-rood-glas); font-weight: bold; font-size: max(15px, var(--hud-min, 13px)); line-height: 1; }
 #hud .sp-limiet[hidden] { display: none; }
 #hud .sp-limiet[data-state="over"] { border-color: var(--mk-mission, #ffd23f); }
-#hud .sp-limiet[data-state="boete"] { background: var(--ds-c-rood-glas); color: var(--hud-redtx); }
+#hud .sp-limiet[data-state="boete"] { background: var(--ds-c-rood-glas); color: var(--ds-c-rood-glas-tx); }
+}

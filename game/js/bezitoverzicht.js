@@ -58,8 +58,8 @@ export function leegHtml({ money = 0, bedrijvenOpen = false, snackOpen = false }
   const stap = (nr, ic, titel, tekst, prijs, extra, knop) => `<article class="ds-z-kaart ds-z-kaart--recht bz-stap" data-stap="${nr}"><header class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">${IC(ic)}${nr}. ${esc(titel)}</h3></header>` +
     `<div class="bz-iconplaat">${IC(ic, 'bz-ic bz-ic--xl')}</div><p>${esc(tekst)}</p>${prijs ? feiten([['Vanaf', prijs], ...(extra ? [['Levert', extra]] : [])]) : ''}${knop}</article>`;
   const k1 = `<button type="button" class="ds-z-knop" data-goto-sub="boerderij:tekoop">Bekijk wat te koop is</button>`;
-  const k2 = bedrijvenOpen ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto-sub="boerderij:tekoop">Bekijk panden</button>` : `<button type="button" class="ds-z-knop" disabled>${IC('slot')} Komt later</button>`;
-  const k3 = snackOpen ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto-sub="boerderij:snack">Naar de snackwagen</button>` : `<button type="button" class="ds-z-knop" disabled>${IC('slot')} Komt later</button>`;
+  const k2 = bedrijvenOpen ? `<button type="button" class="ds-z-knop--secundair" data-goto-sub="boerderij:tekoop">Bekijk panden</button>` : `<button type="button" class="ds-z-knop" disabled>${IC('slot')} Komt later</button>`;
+  const k3 = snackOpen ? `<button type="button" class="ds-z-knop--secundair" data-goto-sub="boerderij:snack">Naar de snackwagen</button>` : `<button type="button" class="ds-z-knop" disabled>${IC('slot')} Komt later</button>`;
   return `<div class="bz-leeg-hoofd"><h2 class="bz-leeg-kop">Nog niets in bezit</h2><p>Land en panden leveren elke dag geld, ook als jij er niet bent. Begin klein${money > 0 ? `: je hebt ${euro(money)}` : ''}.</p></div>` +
     `<div class="bz-stappen">${stap(1, 'gewas', 'Koop een perceel', 'Een stuk weiland of akker in de buurt. Je kiest zelf of je het bewerkt, laat bewerken of verpacht.', euro(MIN_PRICE), perDagTekst(r, euro), k1)}` +
     `${stap(2, 'winkel', 'Koop een pand', 'Een winkel of woning brengt dagelijks omzet of huur op. Dat kost meer, dus spaar eerst.', null, null, k2)}` +

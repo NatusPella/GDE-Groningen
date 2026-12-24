@@ -2,29 +2,33 @@
 // tokens uit de CSS lezen, var()-ketens oplossen en het
 // WCAG-contrast rekenen. Geen fs, geen git, geen netwerk; de test en de lint voeden het met tekst.
 
-/** Haalt de `--naam: waarde`-declaraties per selectorblok uit een CSS-tekst (zonder commentaar en @media). */
+/** Haalt de `--naam: waarde`-declaraties per selectorblok uit een CSS-tekst (zonder commentaar en @media; daalt af in @layer). */
 export function parseDsBlocks(css) {
   const clean = String(css ?? '').replace(/\/\*[\s\S]*?\*\//g, ' ');
   const blocks = {};
-  // Alleen blokken op het hoogste niveau; @media-blokken worden overgeslagen (ze bevatten zelf blokken).
-  let depth = 0; let sel = ''; let body = ''; let skip = false;
-  for (const ch of clean) {
-    if (ch === '{') {
-      if (depth === 0) { skip = sel.trim().startsWith('@'); body = ''; }
-      depth += 1; if (depth > 1) body += ch;
-    } else if (ch === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        if (!skip) {
-          const key = sel.trim();
-          const map = blocks[key] || (blocks[key] = {});
-          for (const m of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) map[m[1]] = m[2].trim();
-        }
-        sel = '';
-      } else body += ch;
-    } else if (depth === 0) sel += ch;
-    else body += ch;
-  }
+  const parse = (src) => {
+    let depth = 0; let sel = ''; let body = '';
+    for (const ch of src) {
+      if (ch === '{') {
+        if (depth === 0) body = '';
+        depth += 1; if (depth > 1) body += ch;
+      } else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          const key = sel.trim().replace(/^@[^{;]+;\s*/g, '');
+          if (key.startsWith('@layer')) {
+            parse(body);
+          } else if (!key.startsWith('@')) {
+            const map = blocks[key] || (blocks[key] = {});
+            for (const m of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) map[m[1]] = m[2].trim();
+          }
+          sel = '';
+        } else body += ch;
+      } else if (depth === 0) sel += ch;
+      else body += ch;
+    }
+  };
+  parse(clean);
   return blocks;
 }
 
@@ -69,21 +73,18 @@ export function contrastRatio(a, b) {
  */
 export const ROLE_PAIRS = [
   // tekst
-  ['--ds-tx', '--ds-bg', 4.5], ['--ds-tx', '--ds-bg-2', 4.5],
-  ['--ds-tx-zacht', '--ds-bg', 4.5], ['--ds-tx-zacht', '--ds-bg-2', 4.5],
-  ['--ds-probleem-tx', '--ds-probleem-vlak', 4.5], ['--ds-probleem-tx', '--ds-bg', 4.5],
-  ['--ds-succes-tx', '--ds-succes-vlak', 4.5], ['--ds-succes-tx', '--ds-bg', 4.5],
+  ['--ds-zeef-tx', '--ds-zeef-bg', 4.5], ['--ds-zeef-tx', '--ds-c-papier-2', 4.5],
+  ['--ds-c-inkt-zacht', '--ds-zeef-bg', 4.5], ['--ds-c-inkt-zacht', '--ds-c-papier-2', 4.5],
+  ['--ds-probleem-tx', '--ds-probleem-vlak', 4.5], ['--ds-probleem-tx', '--ds-zeef-bg', 4.5],
+  ['--ds-succes-tx', '--ds-succes-vlak', 4.5], ['--ds-succes-tx', '--ds-zeef-bg', 4.5],
   ['--ds-waarschuwing-tx', '--ds-waarschuwing-vlak', 4.5],
   ['--ds-selectie-tx', '--ds-selectie-vlak', 4.5],
-  ['--ds-primair-tx', '--ds-primair', 4.5], ['--ds-primair-tx', '--ds-primair-hover', 4.5], ['--ds-primair-tx', '--ds-primair-druk', 4.5],
-  ['--ds-kop-tx', '--ds-kop-bg', 4.5],
-  ['--ds-tab-tx', '--ds-tab-bg', 4.5], ['--ds-tab-actief-tx', '--ds-tab-actief-bg', 4.5],
-  ['--ds-toets-tx', '--ds-toets-bg', 4.5],
+  ['--ds-zeef-tx', '--ds-zeef-primair', 4.5], ['--ds-zeef-tx', '--ds-c-geel-hover', 4.5], ['--ds-zeef-tx', '--ds-c-geel-druk', 4.5],
+  ['--ds-c-wit', '--ds-zeef-kop', 4.5],
+  ['--ds-zeef-tx', '--ds-c-wit', 4.5], ['--ds-zeef-bg', '--ds-zeef-tx', 4.5],
   // rand, pictogram en vulling (niet-tekst)
-  ['--ds-rand', '--ds-bg', 3], ['--ds-selectie', '--ds-bg', 3], ['--ds-probleem', '--ds-bg', 3],
-  ['--ds-succes', '--ds-bg', 3], ['--ds-waarschuwing', '--ds-bg', 3],
-  // geel is een vulling: op papier draagt de inktrand de knop (geel tegen papier is maar 1,4:1)
-  ['--ds-primair-rand', '--ds-bg', 3],
+  ['--ds-zeef-tx', '--ds-zeef-bg', 3], ['--ds-selectie', '--ds-zeef-bg', 3], ['--ds-probleem', '--ds-zeef-bg', 3],
+  ['--ds-succes', '--ds-zeef-bg', 3], ['--ds-waarschuwing', '--ds-zeef-bg', 3],
 ];
 
 export const CONTRAST_START = '<!-- ds-contrast:start -->';

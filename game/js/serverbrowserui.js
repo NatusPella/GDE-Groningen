@@ -34,7 +34,7 @@ export function openServerbrowser(env = {}) {
       `<header class="sb-kop"><span class="sb-eyebrow">${esc(TEKST.eyebrow)}</span><h1 id="sb-titel">${esc(TEKST.titel)}</h1><p>${esc(TEKST.uitleg)}</p></header>` +
       `<div class="sb-kolommen">` +
       `<section class="sb-lijst" aria-label="${esc(TEKST.lijstKop)}"><div class="sb-lijstkop"><h2>${esc(TEKST.lijstKop)}</h2>` +
-      `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-klein" data-act="ververs">${esc(TEKST.vernieuw)}</button></div>` +
+      `<button type="button" class="ds-z-knop--secundair sb-klein" data-act="ververs">${esc(TEKST.vernieuw)}</button></div>` +
       `<input type="search" class="sb-veld" data-veld="zoek" data-osk="zoek" aria-label="${esc(TEKST.zoekLabel)}" placeholder="${esc(TEKST.zoekLabel)}" autocomplete="off" maxlength="40">` +
       `<p class="sb-status" role="status" data-sb-status></p><ul class="sb-rijen" data-sb-rijen></ul><p class="sb-melding" role="alert" data-sb-fout></p></section>` +
       `<div class="sb-rechts">` +
@@ -47,7 +47,7 @@ export function openServerbrowser(env = {}) {
       `<label class="sb-label">${esc(TEKST.codeLabel)}<input type="text" class="sb-veld" data-veld="code" data-osk="tekst" placeholder="${esc(TEKST.codePlaats)}" autocomplete="off" spellcheck="false" maxlength="80"></label>` +
       `<p class="sb-melding" role="alert" data-sb-codefout></p><button type="button" class="ds-z-knop" data-act="code">${esc(TEKST.codeKnop)}</button></section>` +
       `</div></div>` +
-      `<footer class="sb-voet"><button type="button" class="ds-z-knop ds-z-knop--ghost" data-act="terug">${esc(TEKST.terug)}</button><span class="sb-vernieuwd" data-sb-vernieuwd></span></footer></section>`;
+      `<footer class="sb-voet"><button type="button" class="ds-z-knop--ghost" data-act="terug">${esc(TEKST.terug)}</button><span class="sb-vernieuwd" data-sb-vernieuwd></span></footer></section>`;
     document.body.appendChild(rootEl);
     const q = (sel) => rootEl.querySelector(sel);
     if (wachtMelding) { q('[data-sb-fout]').textContent = wachtMelding; wachtMelding = ''; }
@@ -60,7 +60,7 @@ export function openServerbrowser(env = {}) {
       ul.innerHTML = lijst.map((r) => {
         const wereld = wereldTekst(r.niveau);
         const dim = !r.kan, tag = r.vol ? TEKST.vol : r.anders ? TEKST.anders : TEKST.sluitAan;
-        return `<li><button type="button" class="ds-z-knop ds-z-knop--secundair sb-rij${dim ? ' sb-rij--uit' : ''}" data-act="rij" data-id="${esc(r.id)}"${dim ? ' aria-disabled="true"' : ''}>` +
+        return `<li><button type="button" class="ds-z-knop--secundair sb-rij${dim ? ' sb-rij--uit' : ''}" data-act="rij" data-id="${esc(r.id)}"${dim ? ' aria-disabled="true"' : ''}>` +
           `<span class="sb-rij__naam">${esc(r.naam)}</span><span class="sb-rij__meta">${r.spelers} van ${r.max} spelers · versie ${esc(r.versie)}${wereld ? ' · ' + esc(wereld) : ''} · ${esc(leeftijdTekst(r.ouderdom))}</span><span class="sb-rij__act">${esc(tag)}</span></button></li>`;
       }).join('');
       if (heeftFocus) { const b = ul.querySelector(`[data-id="${CSS.escape(heeftFocus)}"]`); if (b) b.focus({ preventScroll: true }); }

@@ -1,7 +1,8 @@
+@layer screens {
 /* The main menu (startscreen.js): the logo, then a short text menu with
    "Alleen spelen" and "Samen spelen" as the two big things; on the right the game played last.
    Over the flying city camera. menu.css base. */
-#start-screen { position: fixed; inset: 0; z-index: 20; display: none; font-family: var(--ds-font-tekst);
+#start-screen { position: fixed; inset: 0; z-index: var(--ds-laag-aanraking); display: none; font-family: var(--ds-font-tekst);
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 92%, transparent), radial-gradient(ellipse at 60% 40%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 50%, color-mix(in srgb, var(--ds-c-glas) 60%, transparent) 100%) /* ds3-effect: vignet op de wereld achter het beginscherm */;
   animation: ss-in 0.8s ease both; } /* ds3-film: scene */
 @keyframes ss-in { from { opacity: 0; } to { opacity: 1; } }
@@ -19,13 +20,13 @@
 #start-screen .ss-item { position: relative; display: flex; flex-direction: row; align-items: center; gap: 8px; width: 100%; height: 56px; padding: 0 32px; border-radius: 8px; text-align: left;
   font-family: var(--ds-font-kop); font-size: 36px; letter-spacing: 0.05em; line-height: 1; color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); background: none; border: 0; cursor: pointer;
   transition: color 0.2s, background 0.2s; text-shadow: 0 2px 12px color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); }
-#start-screen .ss-item:hover { color: var(--ink); }
-#start-screen .ss-item.sel { color: var(--ink); }
-#start-screen .ss-item.sel::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--g); }
+#start-screen .ss-item:hover { color: var(--ds-zeef-tx); }
+#start-screen .ss-item.sel { color: var(--ds-zeef-tx); }
+#start-screen .ss-item.sel::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--ds-c-ink-bord); }
 #start-screen .ss-item:focus { outline: none; }
-#start-screen .ss-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+#start-screen .ss-item:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: -2px; }
 #start-screen .ss-item[data-act="exit"] { height: 48px; font-size: 28px; margin-top: 24px; }
-#start-screen .ss-item.ss-hero { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; height: auto; padding: 14px 32px 18px; margin-bottom: 8px; color: var(--ink); }
+#start-screen .ss-item.ss-hero { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; height: auto; padding: 14px 32px 18px; margin-bottom: 8px; color: var(--ds-zeef-tx); }
 #start-screen .ss-item.ss-hero + .ss-item:not(.ss-hero) { margin-top: 16px; }
 #start-screen .ss-item.ss-hero.sel { background: color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent); overflow: hidden; } /* het groene balkje volgt de afgeronde hoeken */
 #start-screen .ss-item.ss-hero.sel::before { top: 0; bottom: 0; border-radius: 8px 0 0 8px; }
@@ -35,10 +36,10 @@
 #start-screen .ss-save .big { font-family: var(--ds-font-kop); font-size: 72px; line-height: 0.9; letter-spacing: 0.04em; }
 #start-screen .ss-save .big.long { font-size: 52px; }
 #start-screen .ss-save .line { font-size: 20px; }
-#start-screen .ss-save .meta { font-size: 18px; color: var(--mut); }
+#start-screen .ss-save .meta { font-size: 18px; color: var(--ds-c-inkt-zacht); }
 #start-screen .ss-foot { position: absolute; right: 80px; bottom: 40px; height: 32px; display: flex; align-items: center; gap: 32px; margin: 0; }
-#start-screen .ss-credit { position: absolute; left: 160px; bottom: 40px; height: 32px; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; color: var(--mut); }
-#start-screen .ss-credit .ss-ver { color: var(--mut); }
+#start-screen .ss-credit { position: absolute; left: 160px; bottom: 40px; height: 32px; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; color: var(--ds-c-inkt-zacht); }
+#start-screen .ss-credit .ss-ver { color: var(--ds-c-inkt-zacht); }
 #start-screen .ss-credit .heart { display: inline-block; animation: ss-beat var(--ds-m-max) ease-in-out 3; }
 #start-screen .ss-credit .heart .ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; color: var(--ds-c-rood); }
 @keyframes ss-beat { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } }
@@ -48,19 +49,19 @@
 #start-screen .ss-news-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 48px 56px 0; }
 #start-screen .ss-news-head h2 { font-family: var(--ds-font-kop); font-size: 64px; line-height: 0.92; letter-spacing: 0.02em; font-weight: normal; }
 #start-screen .ss-news-close { height: 40px; padding: 0 8px; font-family: var(--ds-font-kop); font-size: 22px; letter-spacing: 0.06em; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); background: none; border: 0; cursor: pointer; }
-#start-screen .ss-news-close:hover { color: var(--ink); }
+#start-screen .ss-news-close:hover { color: var(--ds-zeef-tx); }
 #start-screen .ss-news-body { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 56px 48px; font-size: 20px; line-height: 1.5; color: color-mix(in srgb, var(--ds-c-creme) 90%, transparent); scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 #start-screen .ss-news-body:focus-visible { outline-offset: -4px; }
-#start-screen .ss-news-body h3 { margin: 32px 0 4px; font-family: var(--ds-font-kop); font-weight: normal; font-size: 36px; letter-spacing: 0.04em; color: var(--ink); }
+#start-screen .ss-news-body h3 { margin: 32px 0 4px; font-family: var(--ds-font-kop); font-weight: normal; font-size: 36px; letter-spacing: 0.04em; color: var(--ds-zeef-tx); }
 #start-screen .ss-news-body h3:first-child { margin-top: 0; }
-#start-screen .ss-news-body h3 small { font-family: var(--ds-font-tekst); font-size: 18px; color: var(--mut); margin-left: 12px; letter-spacing: 0; }
-#start-screen .ss-news-body h3 .m-eb { display: inline; margin-left: 12px; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--g); vertical-align: 4px; }
-#start-screen .ss-news-body h4 { margin: 16px 0 4px; font-family: var(--ds-font-kop); font-weight: normal; font-size: 22px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mut); }
+#start-screen .ss-news-body h3 small { font-family: var(--ds-font-tekst); font-size: 18px; color: var(--ds-c-inkt-zacht); margin-left: 12px; letter-spacing: 0; }
+#start-screen .ss-news-body h3 .m-eb { display: inline; margin-left: 12px; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--ds-c-ink-bord); vertical-align: 4px; }
+#start-screen .ss-news-body h4 { margin: 16px 0 4px; font-family: var(--ds-font-kop); font-weight: normal; font-size: 22px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ds-c-inkt-zacht); }
 #start-screen .ss-news-body ul { margin: 0; padding-left: 22px; }
 #start-screen .ss-news-body li { list-style: disc; margin: 4px 0; }
 #start-screen .ss-news-body p { margin: 8px 0; }
-#start-screen .ss-news-body strong { color: var(--ink); }
-#start-screen .ss-news-body a { color: var(--g); }
+#start-screen .ss-news-body strong { color: var(--ds-zeef-tx); }
+#start-screen .ss-news-body a { color: var(--ds-c-ink-bord); }
 #start-screen .ss-news-body code { font-family: var(--ds-font-code); font-size: max(13px, 0.9em); background: color-mix(in srgb, var(--ds-c-creme) 8%, transparent); padding: 0 6px; border-radius: 4px; }
 @media (max-height: 820px) {
   #start-screen .ss-logo { top: 56px; } #start-screen .gde-logo { font-size: 150px; }
@@ -76,8 +77,8 @@
   #start-screen .ss-item.ss-hero + .ss-item:not(.ss-hero) { margin-top: 10px; }
   #start-screen .ss-item[data-act="exit"] { height: 40px; margin-top: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { #start-screen, #start-screen * { animation: none !important; transition: none !important; } }
-html.reduce-motion #start-screen, html.reduce-motion #start-screen * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #start-screen, #start-screen * { animation: none; transition: none; } }
+html.reduce-motion #start-screen, html.reduce-motion #start-screen * { animation: none; transition: none; }
 
 /* A phone (#96): the layout above is a 1440x900 design in fixed px, so on a
    screen under 560 px high the menu lay below the bottom edge and a game could
@@ -142,16 +143,16 @@ html.reduce-motion #start-screen, html.reduce-motion #start-screen * { animation
 /* Icons of the pause menu's set (menuIcon): quiet by default, green on the chosen item, no hover needed for touch */
 #start-screen .ss-ic { flex: none; width: 28px; height: 28px; margin-right: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; transition: opacity 0.2s, stroke 0.2s; }
 #start-screen .ss-ic.big { width: 44px; height: 44px; margin-right: 16px; vertical-align: -4px; stroke-width: 1.6; opacity: 0.85; }
-#start-screen .ss-item.sel .ss-ic, #start-screen .ss-item:hover .ss-ic, #start-screen .ss-item:focus-visible .ss-ic { color: var(--g); opacity: 1; }
+#start-screen .ss-item.sel .ss-ic, #start-screen .ss-item:hover .ss-ic, #start-screen .ss-item:focus-visible .ss-ic { color: var(--ds-c-ink-bord); opacity: 1; }
 @media (max-height: 700px) { #start-screen .ss-ic { width: 22px; height: 22px; } #start-screen .ss-ic.big { width: 30px; height: 30px; } }
 
 /* ===== Zomerse zeefdruk (ADR 0040, #985): het hoofdmenu als papieren kaart over de vliegende stad =====
    De menukleuren (--ink, --g, --mut) draaien hier om naar inkt op papier; wat daar niet op leest staat hieronder per regel. */
-#start-screen { --ink: var(--ds-c-ink-inkt); --g: var(--ds-c-ink-bord); --mut: var(--ds-c-inkt-zacht); --gd: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); background: none; }
+#start-screen {     font-family: var(--ds-font-zeef-tekst); background: none; }
 #start-screen::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: min(880px, 66vw); pointer-events: none;
   background-color: var(--ds-c-ink-papier); background-image: var(--ds-raster); background-size: 14px 14px;
   border-right: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); }
-#start-screen > * { z-index: 1; }
+#start-screen > * { z-index: var(--ds-laag-inhoud); }
 #start-screen .ss-item { font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-inkt); text-shadow: none; border-radius: 8px; border: var(--ds-lijn-zeef) solid transparent; background: none; }
 #start-screen .ss-item:hover { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-inkt); }
 #start-screen .ss-item.sel { background: var(--ds-c-ink-geel); border-color: var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein); }
@@ -178,3 +179,4 @@ html.reduce-motion #start-screen, html.reduce-motion #start-screen * { animation
 #start-screen .ss-credit, #start-screen .ss-credit .ss-ver { color: var(--ds-c-inkt-zacht); }
 #start-screen .ss-foot { padding: 4px 16px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard-klein); color: var(--ds-c-ink-inkt); }
 @media (max-height: 560px), (max-width: 760px) and (orientation: portrait) { #start-screen::before { width: 100vw; border-right: 0; } }
+}

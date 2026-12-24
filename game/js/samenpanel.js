@@ -31,7 +31,7 @@ import { devWarn } from './devwarn.js';
 // met een beeld, één zin, de hoofdknop en de stappen eronder (die stonden als zes alinea's in Besturing > Hulp, #1279).
 const samenLeegHtml = () => '<div class="cs-leeg"><span class="cs-leeg-beeld">' + icoon('samen', { maat: 'xl', cls: 'cs-leeg-ic' }) + '</span>' +
   '<h3 class="cs-leeg-kop">Speel samen in één Grunn</h3><p class="cs-leeg-tekst">Eerst een naam en je akkoord. Daarna open je een spel of doe je mee met een kamercode.</p>' +
-  '<button type="button" class="m-bp" data-profiel>Naam en akkoord invullen</button>' +
+  '<button type="button" class="ds-z-knop" data-profiel>Naam en akkoord invullen</button>' +
   '<section class="cs-leeg-hulp" aria-label="Zo werkt Samen spelen"><b class="cs-leeg-hulp-kop">Zo werkt het</b><ol>' + SAMEN_HULP.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol></section></div>';
 
 // Aansluiten als gast terwijl je eigen opening of een filmpje nog loopt (bijvoorbeeld bij opnieuw aansluiten): wie op Aansluiten drukt

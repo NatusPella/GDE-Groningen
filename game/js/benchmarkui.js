@@ -25,7 +25,7 @@ export function choiceHtml(m) {
       <span><span class="ds-z-rij__naam">${esc(m.commentary.label)}</span><span class="ds-z-rij__sub">${esc(m.commentary.sub)}</span></span>
       <span class="ds-z-chip ${m.commentary.on && m.commentary.available ? 'ds-z-chip--succes' : 'ds-z-chip--uit'}" data-slot="commentary-chip">${m.commentary.on && m.commentary.available ? 'Aan' : 'Uit'}</span></button>
     <div class="bm-voet"><span class="bm-duur" data-slot="duur">ca. ${m.seconds} s</span>
-      <button type="button" class="ds-z-knop ds-z-knop--secundair" data-act="cancel">Annuleren {ESC}</button>
+      <button type="button" class="ds-z-knop--secundair" data-act="cancel">Annuleren {ESC}</button>
       <button type="button" class="ds-z-knop" data-act="start">Start {ENTER}</button></div></div>`); // #1230: geen voetregel met dezelfde toetsen als de knoppen
 }
 
@@ -111,7 +111,7 @@ export function graphHtml(series, { maxBars = 80 } = {}) {
 
 export function reportHtml(card, { first = false } = {}) {
   if (card.empty) return keyTextHtml(`<div class="tr-res ds-zeef ds-z-kaart ds-z-kaart--recht"><div class="ds-z-kaart__kop"><h2 id="tr-res-title" class="ds-z-kaart__titel">${esc(card.title)}</h2></div><p class="tr-meta">${esc(card.message)}</p>
-    <div class="tr-actions"><button type="button" class="ds-z-knop" data-act="again">Nog een keer</button><button type="button" class="ds-z-knop ds-z-knop--secundair" data-act="back">Terug {ESC}</button></div></div>`);
+    <div class="tr-actions"><button type="button" class="ds-z-knop" data-act="again">Nog een keer</button><button type="button" class="ds-z-knop--secundair" data-act="back">Terug {ESC}</button></div></div>`);
   const cijfer = comma(card.cijfer);
   const subjectRow = (v) => `<li class="ds-z-rij bm-vak bm-vak--${v.tone}"><span><span class="ds-z-rij__naam">${esc(v.naam)}</span><span class="ds-z-rij__sub">${esc(v.sub)}</span></span><span class="bm-vakwaarde"><span class="ds-z-rij__waarde">${esc(v.waarde)}</span><span class="ds-z-chip bm-cijfer">${comma(v.cijfer)}</span></span></li>`;
   const feit = (f) => `<li class="ds-z-feit"><b class="ds-z-feit__n">${esc(f.n)}</b><span class="ds-z-feit__l">${esc(f.l)}</span></li>`;
@@ -132,10 +132,10 @@ export function reportHtml(card, { first = false } = {}) {
     <div class="tr-advice ds-z-kaart ds-z-kaart--bord ds-z-kaart--recht"><p class="tr-advice__kop">${card.busy ? 'Eerst nog een keer meten' : `Aanbevolen: <b>${esc(card.advice.label)}</b>`}</p><small>${esc(card.busy ? 'Je pc was misschien druk tijdens de meting. Sluit andere programma’s en meet opnieuw voordat je een stand kiest.' : card.advice.text)}</small></div>
     <div class="tr-actions">
       <button type="button" class="ds-z-knop" data-act="apply"${card.advice.apply && !card.busy ? '' : ' hidden'}>Toepassen</button>
-      <button type="button" class="ds-z-knop ds-z-knop--secundair" data-act="again">Nog een keer</button>
-      <button type="button" class="ds-z-knop ds-z-knop--secundair" data-act="export">Bewaar als bestand</button>
-      <button type="button" class="ds-z-knop ds-z-knop--secundair" data-act="settings">Instellingen</button>
-      <button type="button" class="ds-z-knop ds-z-knop--secundair" data-act="diag">Technische info kopiëren</button>
+      <button type="button" class="ds-z-knop--secundair" data-act="again">Nog een keer</button>
+      <button type="button" class="ds-z-knop--secundair" data-act="export">Bewaar als bestand</button>
+      <button type="button" class="ds-z-knop--secundair" data-act="settings">Instellingen</button>
+      <button type="button" class="ds-z-knop--secundair" data-act="diag">Technische info kopiëren</button>
       <button type="button" class="ds-z-knop${card.advice.apply && !card.busy ? ' ds-z-knop--secundair' : ''}" data-act="back">Terug {ESC}</button>
     </div>
     <p class="tr-keys">{ARROWS} kiezen · {ENTER} ok · {ESC} terug</p></div>`;

@@ -45,7 +45,7 @@ import { pingGoal } from './coopnet.js'; // een ping op een gekozen kaartpunt (#
 import { actieModel, reisKeuzes, infoRegels, GAST_REIS_MELDING, UITLEG_ID, klikActie } from './kaartactie.js';
 import { navIndex, PAGE_SWITCH_KEYS, rijCijfer } from './listnav.js';
 import { keepFocus } from './focusbehoud.js';
-import { actiesHtml, reisPopupHtml, infoHtml, uitlegHtml, hierHtml, legendaHintHtml, sluitHtml, KAART_ACTIE_CSS } from './kaartactieui.js';
+import { actiesHtml, reisPopupHtml, infoHtml, uitlegHtml, hierHtml, legendaHintHtml, sluitHtml } from './kaartactieui.js';
 import { markSeen, parseSeen } from './hudtext.js';
 import { optieRegel } from './ovopties.js';
 import { startMeerijden } from './reisrit.js';
@@ -180,286 +180,7 @@ let stylesInjected = false;
 function injectStyles() {
   if (stylesInjected) return;
   stylesInjected = true;
-  const style = document.createElement('style');
-  style.textContent = inkCss(`
-    .mapview-overlay {
-      position: fixed;
-      inset: 4vh 4vw;
-      display: none;
-      flex-direction: column;
-      background: radial-gradient(ellipse at center, ink(panelTop) 0%, ink(dark) 100%);
-      border: 2px solid ink(green);
-      border-radius: 8px;
-      box-shadow: 0 8px 40px ink(black 0.6);
-      z-index: ${OVERLAY_Z};
-      pointer-events: none;
-      font-family: 'Bebas Neue', 'Arial Narrow', Arial, sans-serif;
-      color: ink(textBright);
-      overflow: hidden;
-    }
-    .mapview-overlay.open { display: flex; }
-    .mapview-overlay.embedded {
-      position: absolute; inset: 0; z-index: auto;
-      border: none; border-radius: 0; box-shadow: none; background: transparent;
-    }
-    .mapview-overlay.embedded .mapview-title { display: none; }
-    .mapview-canvas:focus { outline: none; }
-    .mapview-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 8px 14px;
-      letter-spacing: 1px;
-      font-weight: bold;
-      color: ink(greenLight);
-      text-shadow: 0 1px 3px ink(black 0.9);
-      border-bottom: 1px solid ink(greenLight 0.35);
-      pointer-events: auto;
-    }
-    .mapview-title { font-size: 20px; white-space: nowrap; }
-    .mv-modenote { color: ink(cream) !important; font-size: 14px !important; padding: 6px 4px 8px; }
-    .mapview-search { position: relative; flex: 1; max-width: 340px; min-width: 140px; }
-    .mapview-search input {
-      width: 100%;
-      box-sizing: border-box;
-      font: 15px 'Arial Narrow', Arial, sans-serif;
-      letter-spacing: 0.3px;
-      color: ink(cream);
-      background: ink(dark 0.85);
-      border: 1px solid ink(greenLight 0.6);
-      border-radius: 4px;
-      padding: 6px 10px;
-      outline: none;
-    }
-    .mapview-search input:focus { border-color: ink(greenLight); box-shadow: 0 0 0 2px ink(greenLight 0.3); }
-    .mapview-search input:focus-visible { outline: 3px solid ink(cream); outline-offset: 2px; }
-    .mapview-search input::placeholder { color: ink(cream 0.5); }
-    .mapview-results {
-      position: absolute;
-      left: 0; right: 0; top: calc(100% + 4px);
-      margin: 0; padding: 4px 0; list-style: none;
-      background: ink(dark 0.96);
-      border: 1px solid ink(greenLight 0.6);
-      border-radius: 4px;
-      z-index: 2;
-      text-shadow: none;
-    }
-    .mapview-results[hidden] { display: none; }
-    .mapview-results li {
-      display: flex; justify-content: space-between; gap: 10px;
-      padding: 5px 10px; cursor: pointer;
-      font: 15px 'Arial Narrow', Arial, sans-serif; color: ink(cream); letter-spacing: 0.3px;
-    }
-    .mapview-results li[aria-selected="true"], .mapview-results li:hover { background: ink(greenDark); }
-    .mapview-results .kind { color: ink(greenLight); font-size: max(13px, var(--menu-min, 13px)); }
-    .mapview-results .empty { color: ink(cream 0.6); cursor: default; }
-    .mapview-btn {
-      font: inherit; font-size: 15px; letter-spacing: 1px; white-space: nowrap;
-      color: ink(dark); background: ink(green); border: none; border-radius: 4px;
-      padding: 6px 12px; cursor: pointer;
-    }
-    .mapview-btn:hover { background: ink(greenLight); }
-    .mapview-btn.ghost { color: ink(cream); background: transparent; border: 1px solid ink(greenLight 0.6); }
-    .mapview-card .mv-link { font: inherit; font-size: 14px; color: var(--ds-zeef-tx); background: none; border: 0; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-    .mapview-card .mv-link:hover { color: var(--ds-c-ink-inkt); }
-    .mapview-card .mv-link:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-    .mapview-btn.ghost:hover { border-color: ink(greenLight); color: ink(greenLight); }
-    .mapview-btn[hidden] { display: none; }
-    .mapview-btn:focus-visible { outline: 3px solid ink(cream); outline-offset: 2px; }
-    .mapview-route { margin-left: auto; font-size: 16px; color: ink(cream); white-space: nowrap; }
-    .mapview-route .user { color: var(--nav-eigen, ${ROUTE_COLORS.user}); }
-    .mapview-route .mission { color: var(--nav-actief, ${ROUTE_COLORS.mission}); }
-    .mapview-route .job { color: var(--nav-klus, ${ROUTE_COLORS.job}); }
-    .mapview-route .care { color: var(--nav-zorg, ${ROUTE_COLORS.care}); }
-    .mapview-route > span + span { margin-left: 14px; }
-    .mapview-route button { margin-left: 6px; padding: 0 6px; font: inherit; font-size: max(13px, var(--menu-min, 13px)); color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 3px; cursor: pointer; }
-    .mapview-footer b { color: ink(greenLight); font-weight: normal; }
-    .mapview-body { position: relative; flex: 1; min-height: 0; display: flex; }
-    .mapview-canvas {
-      flex: 1; min-width: 0; height: 100%; display: block;
-      pointer-events: auto; cursor: crosshair; touch-action: none;
-      /* de rand van de kaart loopt zacht weg in plaats van als een harde vierkante
-         rand; buiten het kader tekent de kaart hetzelfde donkere buurland. */
-      box-shadow: inset 0 0 44px ink(black 0.5);
-    }
-    .mapview-canvas.dragging { cursor: grabbing; }
-    .mapview-canvas.pointing { cursor: pointer; }
-    /* 29-11: het icoon onder de muis, vinger of het kruis van de controller licht op: een ring op het icoonmidden (waar de klik landt) */
-    .mv-hover-ring {
-      position: absolute; z-index: 2; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; pointer-events: none;
-      border: 2px solid ink(cream); box-shadow: 0 0 0 2px ink(dark 0.65), 0 0 16px ink(greenLight 0.85), inset 0 0 8px ink(greenLight 0.5);
-      transform: scale(1); transition: transform 0.12s ease-out, opacity 0.12s;
-    }
-    .mv-hover-ring[hidden] { display: none; }
-    .mv-hover-ring.pop { transform: scale(0.7); opacity: 0.6; }
-    @media (prefers-reduced-motion: reduce) { .mv-hover-ring { transition: none; } }
-    .mapview-zoom {
-      position: absolute; left: 12px; bottom: 44px;
-      display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
-    }
-    .mapview-zoom button {
-      width: 44px; height: 44px; font: bold 22px 'Bebas Neue', 'Arial Narrow', Arial, sans-serif;
-      color: ink(greenLight); background: ink(dark 0.85);
-      border: 1px solid ink(greenLight 0.6); border-radius: 4px; cursor: pointer; line-height: 1;
-    }
-    .mapview-zoom button:hover { border-color: ink(greenLight); background: ink(greenDark); }
-    .mapview-osm {
-      position: absolute; left: 12px; bottom: 12px; pointer-events: none;
-      padding: 2px 8px; border-radius: 3px; background: ink(dark 0.7);
-      font: 13px 'Arial Narrow', Arial, sans-serif; font-size: max(13px, var(--menu-min, 13px)); letter-spacing: 0.2px; color: ink(cream 0.7);
-    }
-    .mv-padhint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; display: none; pointer-events: none; padding: 4px 12px; border-radius: 999px; background: ink(dark 0.8); color: ink(cream); font: 15px 'Arial Narrow', Arial, sans-serif; font-size: max(15px, var(--menu-min, 15px)); white-space: nowrap; }
-    html.pad-active .mapview-overlay.open .mv-padhint { display: block; }
-    .mv-padhint .pf { display: none; }
-    html[data-map-pad="focus"] .mv-padhint .pf { display: inline; }
-    html[data-map-pad="focus"] .mv-padhint .pp { display: none; }
-    .mapview-tp {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none;
-      padding: 7px 16px 5px; border-radius: 999px; background: linear-gradient(180deg, ink(greenLight), ink(green)); color: ink(dark);
-      font: 19px 'Bebas Neue', 'Arial Narrow', Arial, sans-serif; letter-spacing: 1px; box-shadow: 0 4px 14px ink(black 0.45);
-    }
-    .mapview-tp[hidden] { display: none; }
-    .mapview-overlay.teleporting .mapview-canvas { cursor: crosshair; }
-    .mapview-tooltip {
-      position: absolute; pointer-events: none;
-      background: ink(dark 0.92);
-      border: 1px solid ink(greenLight 0.6);
-      border-radius: 4px; padding: 3px 8px; font-size: max(14px, var(--menu-min, 14px)); letter-spacing: 0.3px; color: ink(textBright);
-      transform: translate(12px, -50%); max-width: min(560px, calc(100vw - 32px));
-      /* de hoverregel van een activiteit noemt doel, brons en beloning en is daarmee langer
-         dan een plaatsnaam. Wikkel op woordgrenzen in plaats van de regel af te knippen of midden
-         in een woord te breken (overflow-wrap: normal). */      white-space: normal; overflow-wrap: normal; line-height: 1.35; display: none;
-    }
-    .mapview-tooltip .sub { color: ink(greenLight); margin-left: 6px; }
-    .mapview-legend {
-      flex: 0 0 auto; width: 280px; margin: 12px 12px 12px 0; padding: 12px;
-      align-self: flex-start; max-height: calc(100% - 24px); overflow: hidden; box-sizing: border-box;
-      display: flex; flex-direction: column; gap: 8px;
-      background: ink(dark 0.8);
-      border: 1px solid ink(greenLight 0.35); border-radius: 4px; pointer-events: auto;
-    }
-    /* de titel en de uitleg blijven staan; alleen de laagjes scrollen */
-    .mapview-legend .mv-legend-body { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .mapview-legend h3 { margin: 0 2px; font-size: 24px; font-weight: normal; letter-spacing: 1px; color: ink(greenLight); }
-    .mapview-legend .hint { margin: 0 2px; font: 13px 'Arial Narrow', Arial, sans-serif; font-size: max(13px, var(--menu-min, 13px)); color: ink(cream 0.6); }
-    .mapview-legend .mv-grp { border-radius: 10px; background: ink(white 0.035); border: 1px solid ink(white 0.08); }
-    .mapview-legend .mv-grp-head { display: flex; justify-content: space-between; width: 100%; padding: 8px 12px; background: none; border: 0; cursor: pointer; font: 16px 'Bebas Neue', 'Arial Narrow', sans-serif; letter-spacing: 1px; color: ink(cream 0.62); }
-    .mapview-legend .mv-grp-head:focus-visible { outline: 2px solid ink(cream); }
-    .mapview-legend ul { list-style: none; margin: 0; padding: 0 8px 8px; }
-    .mapview-legend ul[hidden], .mapview-legend[hidden] { display: none; }
-    .mapview-legend li {
-      display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 18px; letter-spacing: 0.3px; line-height: 1;
-      padding: 4px; border-radius: 6px; user-select: none; transition: background var(--dur-fast, 120ms);
-    }
-    .mapview-legend li[role="switch"] { cursor: pointer; }
-    .mapview-legend li[role="switch"]:hover { background: ink(greenLight 0.12); }
-    .mapview-legend li[role="switch"]:focus-visible { outline: 2px solid ink(cream); }
-    .mapview-legend li[aria-checked="false"] > canvas, .mapview-legend li[aria-checked="false"] > span:not(.chk) { opacity: 0.45; }
-    .mapview-legend .chk { position: relative; width: 38px; height: 22px; border-radius: 11px; background: ink(white 0.12); transition: background var(--dur-base, 200ms) var(--ease-out, ease); }
-    .mapview-legend .chk::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: ink(cream); transition: transform var(--dur-base, 200ms) var(--ease-pop, ease); }
-    .mapview-legend li[aria-checked="true"] .chk { background: ink(green); }
-    .mapview-legend li[aria-checked="true"] .chk::after { transform: translateX(16px); }
-    .mapview-legend .always { font: 13px 'Arial Narrow', Arial, sans-serif; font-size: max(13px, var(--menu-min, 13px)); color: ink(cream 0.55); }
-    .mapview-legend canvas { width: 30px; height: 30px; }
-    .mapview-legend .note { color: ink(cream 0.6); font: 13px 'Arial Narrow', Arial, sans-serif; font-size: max(13px, var(--menu-min, 13px)); }
-    .mapview-legend .note:empty { display: none; }
-    .mapview-legend .always { display: none; }
-    .mv-naamkaart {
-      position: absolute; z-index: 4; left: 50%; bottom: 16%; transform: translate(-50%, 14px); display: flex; flex-direction: column; align-items: center; gap: 4px;
-      padding: 18px 44px 20px; border-radius: 16px; background: ink(panelDeep 0.88); border: 1px solid ink(greenLight 0.45); box-shadow: 0 18px 48px ink(black 0.55);
-      opacity: 0; pointer-events: none; transition: opacity var(--ds-m-lang) ease, transform var(--ds-m-lang) var(--ds-m-uit);
-    }
-    .mv-naamkaart.show { opacity: 1; transform: translate(-50%, 0); }
-    .mv-naamkaart[hidden] { display: none; }
-    .mv-nk-k { font: 13px 'Arial Narrow', Arial, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: ink(greenLight); }
-    .mv-nk-n { font: 44px 'Bebas Neue', 'Arial Narrow', Arial, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: ink(cream); line-height: 1; }
-    .mv-nk-r { font: 15px 'Arial Narrow', Arial, sans-serif; color: ink(cream 0.7); }
-    @media (prefers-reduced-motion: reduce) { .mv-naamkaart { transition: opacity 0.2s linear; transform: translate(-50%, 0); } }
-    .mapview-card {
-      position: absolute; z-index: 3; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; width: 360px; max-width: calc(100% - 16px); box-sizing: border-box;
-      padding: 12px; border-radius: 12px; background: ink(panelDeep 0.94); border: 1px solid ink(greenLight 0.45); box-shadow: 0 10px 30px ink(black 0.5);
-      pointer-events: auto; animation: mv-card-in var(--ds-m-lang) var(--ds-m-uit);
-    }
-    .mapview-card[hidden] { display: none; }
-    @keyframes mv-card-in { from { opacity: 0; transform: translateX(-10px); } }
-    .mapview-card .mv-ico { width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; background: ink(panelCard); border: 1px solid ink(greenLight 0.16); }
-    .mapview-card .mv-ico img { width: 36px; height: 36px; }
-    .mapview-card > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-    .mapview-card b { font-weight: normal; font-size: 22px; letter-spacing: 1px; line-height: 1.05; }
-    .mapview-card small, .mapview-card .mv-rec { font: 13px 'Arial Narrow', Arial, sans-serif; font-size: max(13px, var(--menu-min, 13px)); color: ink(cream 0.65); letter-spacing: 0.2px; }
-    .mapview-card .mv-reis { display: flex; flex-direction: column; gap: 3px; margin: 4px 0; }
-    .mapview-card .mv-reisrij { text-align: left; font: 13px Arial, sans-serif; font-size: max(13px, var(--menu-min, 13px)); color: ink(cream); background: ink(white 0.05); border: 0; border-radius: 4px; padding: 5px 8px; cursor: pointer; }
-    .mapview-card .mv-reisrij.sel { background: ink(selected 0.22); }
-    .mapview-card .mv-reisrij[aria-disabled] { opacity: 0.55; }
-    .mapview-card .mv-rec { display: flex; align-items: center; gap: 8px; }
-    .mapview-card .mv-pips { display: inline-flex; gap: 4px; }
-    .mapview-card .mv-pip { display: inline-grid; place-items: center; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid; font: 13px 'Bebas Neue', sans-serif; padding-top: 1px; }
-    .mapview-card .mv-pip[data-m="1"] { color: ink(medalBronze); } .mapview-card .mv-pip[data-m="2"] { color: ink(medalSilver); } .mapview-card .mv-pip[data-m="3"] { color: ink(yellow); }
-    .mapview-card .mv-pip[data-on] { color: ink(dark); border-color: transparent; }
-    .mapview-card .mv-pip[data-m="1"][data-on] { background: ink(medalBronze); } .mapview-card .mv-pip[data-m="2"][data-on] { background: ink(medalSilver); } .mapview-card .mv-pip[data-m="3"][data-on] { background: ink(yellow); }
-    .mapview-card .mv-btns { display: flex; gap: 6px; margin-top: 4px; }
-    /* Designsysteem (issue 997, ADR 0040): de kaartchroom is een papieren plaatje met inktrand en harde
-       schaduw op de donkere kaart; alleen tokens, geen eigen kleur. De kaart zelf (MAP_PALETTE) blijft
-       donker tot de provinciepiramide opnieuw is gebakken. */
-    .mapview-overlay { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-tekst); }
-    .mapview-header { color: var(--ds-zeef-kop); text-shadow: none; border-bottom: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mapview-title { font-family: var(--ds-font-zeef-kop); font-weight: 800; text-shadow: var(--ds-misdruk); }
-    .mv-modenote { color: var(--ds-zeef-tx) !important; }
-    .mapview-search input { color: var(--ds-zeef-tx); background: var(--ds-c-papier-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-family: var(--ds-font-zeef-tekst); font-size: max(15px, var(--menu-min, 15px)); }
-    .mapview-search input:focus, .mapview-search input:focus-visible { border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-klein); outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-    .mapview-search input::placeholder { color: var(--ds-tx-zacht); }
-    .mapview-results { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-    .mapview-results li { color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); }
-    .mapview-results li[aria-selected="true"], .mapview-results li:hover { background: var(--ds-c-sel-vlak); box-shadow: inset 4px 0 0 var(--ds-c-ink-bord); }
-    .mapview-results .kind { color: var(--ds-tx-zacht); }
-    .mapview-results .empty { color: var(--ds-tx-zacht); }
-    .mapview-btn { color: var(--ds-primair-tx); background: var(--ds-zeef-primair); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-kop); font-weight: 800; min-height: var(--ds-doel-aanraken); }
-    .mapview-btn:hover { background: var(--ds-c-geel-hover); }
-    .mapview-btn:active { background: var(--ds-c-geel-druk); box-shadow: none; transform: translate(var(--ds-hard-klein), var(--ds-hard-klein)); }
-    .mapview-btn.ghost { color: var(--ds-zeef-tx); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
-    .mapview-btn.ghost:hover { color: var(--ds-zeef-tx); background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-inkt); }
-    .mapview-btn:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-    .mapview-route { color: var(--ds-zeef-tx); }
-    .mapview-route .user, .mapview-route .mission, .mapview-route .job, .mapview-route .care { color: var(--ds-zeef-tx); border-bottom: 4px solid currentColor; }
-    .mapview-route .user { border-bottom-color: var(--nav-eigen, ${ROUTE_COLORS.user}); }
-    .mapview-route .mission { border-bottom-color: var(--nav-actief, var(--ds-c-ink-geel)); }
-    .mapview-route .job { border-bottom-color: var(--nav-klus, ${ROUTE_COLORS.job}); }
-    .mapview-route .care { border-bottom-color: var(--nav-zorg, ${ROUTE_COLORS.care}); }
-    .mapview-footer b { color: var(--ds-zeef-kop); }
-    .mapview-canvas { box-shadow: none; }
-    .mapview-zoom button { color: var(--ds-zeef-tx); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mapview-zoom button:hover { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-inkt); }
-    .mapview-zoom button:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-    .mapview-osm { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border-radius: 0; }
-    .mapview-tp { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mapview-tooltip { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-tekst); }
-    .mapview-tooltip .sub { color: var(--ds-zeef-kop); }
-    .mapview-legend { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-    .mapview-legend h3 { color: var(--ds-zeef-kop); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mapview-legend .hint, .mapview-legend .note, .mapview-legend .always { color: var(--ds-tx-zacht); font-family: var(--ds-font-zeef-tekst); }
-    .mapview-legend .mv-grp { background: var(--ds-c-papier-2); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
-    .mapview-legend .mv-grp-head { color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mapview-legend .mv-grp-head:focus-visible, .mapview-legend li[role="switch"]:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: calc(var(--ds-focus-dikte) * -1); }
-    .mapview-legend li { font-family: var(--ds-font-zeef-tekst); font-size: max(16px, var(--menu-min, 16px)); }
-    .mapview-legend li[role="switch"]:hover { background: var(--ds-c-sel-vlak); }
-    .mapview-legend .chk { background: var(--ds-c-papier-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); box-sizing: border-box; }
-    .mapview-legend .chk::after { background: var(--ds-c-ink-inkt); top: 1px; left: 1px; }
-    .mapview-legend li[aria-checked="true"] .chk { background: var(--ds-c-ink-bord); }
-    .mapview-legend li[aria-checked="true"] .chk::after { background: var(--ds-c-ink-papier); }
-    .mv-naamkaart { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-    .mv-nk-k { color: var(--ds-zeef-kop); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mv-nk-n { color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-kop); font-weight: 800; text-shadow: var(--ds-misdruk); }
-    .mv-nk-r { color: var(--ds-tx-zacht); font-family: var(--ds-font-zeef-tekst); }
-    .mapview-card { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); font-family: var(--ds-font-zeef-tekst); }
-    .mapview-card .mv-ico { background: var(--ds-c-papier-2); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
-    .mapview-card b { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-    .mapview-card small, .mapview-card .mv-rec { color: var(--ds-tx-zacht); }
-    .mapview-card .mv-reisrij { color: var(--ds-zeef-tx); background: var(--ds-c-papier-2); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
-    .mapview-card .mv-reisrij.sel { background: var(--ds-c-sel-vlak); box-shadow: inset 4px 0 0 var(--ds-c-ink-bord); }
-    .mapview-card .mv-pip[data-on] { color: var(--ds-c-ink-inkt); }
-    @media (max-width: 700px) { .mapview-legend { display: none; } .mapview-title { display: none; } }
-  `);
-  document.head.appendChild(style);
+  
 }
 
 function fillPoly(ctx, pts) {
@@ -2975,11 +2696,7 @@ function kaartGezien() {
   if (uitlegGezien) return true;
   try { return !!parseSeen(localStorage.getItem(KEYS.hudSeen))[UITLEG_ID]; } catch (e) { return false; }
 }
-function initKaartUitleg(overlay) {
-  const st = document.createElement('style');
-  st.textContent = KAART_ACTIE_CSS;
-  document.head.appendChild(st);
-}
+function initKaartUitleg() {}
 // De uitleg past bij je rol (#445): een gast leest er de Samen spelen-regel bij.
 // Bij het openen, want of je gast bent kan na het starten veranderen. De uitleg is een
 // eenmalige popup over de kaart: één keer, met de focus erop, daarna nooit meer vanzelf.
@@ -3410,7 +3127,7 @@ function buildLegend(root) {
   // Samen spelen (playtest 19-12): je ontdekte kaart is van jou; delen met de groep is een eigen keuze (fogshare.js)
   const deel = document.createElement('button');
   deel.type = 'button';
-  deel.className = 'm-bg mv-kaartdeel';
+  deel.className = 'ds-z-knop--secundair mv-kaartdeel';
   deel.textContent = 'Kaart delen met de groep';
   deel.title = 'Je medespelers zien dan ook wat jij al ontdekte';
   deel.hidden = !(state.world && state.world.coopNet);
@@ -3609,11 +3326,11 @@ export function initMapView(world) {
     '<label class="mapview-search m-inp">' + icoon('zoek') + '<input type="search" data-osk="zoek" data-osk-chips="missie|minigame|winkel" placeholder="Zoek een plek, missie of minigame" aria-label="Zoek een plek, missie of minigame" autocomplete="off" spellcheck="false">' + oskKnop('de kaart') + '' +
     '<ul class="mapview-results" role="listbox" hidden></ul></label></div>' +
     '<div class="mv-hr">' +
-    '<button type="button" class="m-bg mv-layers" data-act="layers" aria-expanded="false" aria-controls="mv-legend" aria-label="Lagen" title="Lagen">' + icoon('lagen', { maat: 'm' }) + ' Lagen <span class="mv-layers-n"></span></button>' +
-    '<button type="button" class="m-bg mv-close" data-act="close" style="display:none">Sluiten</button></div></div>' +
+    '<button type="button" class="ds-z-knop--secundair mv-layers" data-act="layers" aria-expanded="false" aria-controls="mv-legend" aria-label="Lagen" title="Lagen">' + icoon('lagen', { maat: 'm' }) + ' Lagen <span class="mv-layers-n"></span></button>' +
+    '<button type="button" class="ds-z-knop--secundair mv-close" data-act="close" style="display:none">Sluiten</button></div></div>' +
     '<div class="mapview-body"><canvas class="mapview-canvas"></canvas>' +
-    '<div class="mapview-zoom"><button type="button" class="m-bg" data-act="in" aria-label="Inzoomen">' + icoon('plus') + '</button><button type="button" class="m-bg" data-act="out" aria-label="Uitzoomen">' + icoon('min') + '</button><button type="button" class="m-bg" data-act="centre" aria-label="Naar jezelf">' + icoon('doel') + '</button><button type="button" class="m-bg" data-act="hulp" aria-label="Uitleg bij de kaart" title="Uitleg bij de kaart">' + icoon('vraag') + '</button></div>' +
-    '<div class="mv-goal"><span class="m-eb">Je route</span><span class="mapview-route"></span><button type="button" class="m-bt" data-act="clear" hidden>Haal routepunt weg</button><button type="button" class="m-bt" data-act="avoid" aria-pressed="false" hidden>Snelwegen vermijden</button></div>' +
+    '<div class="mapview-zoom"><button type="button" class="ds-z-knop--secundair" data-act="in" aria-label="Inzoomen">' + icoon('plus') + '</button><button type="button" class="ds-z-knop--secundair" data-act="out" aria-label="Uitzoomen">' + icoon('min') + '</button><button type="button" class="ds-z-knop--secundair" data-act="centre" aria-label="Naar jezelf">' + icoon('doel') + '</button><button type="button" class="ds-z-knop--secundair" data-act="hulp" aria-label="Uitleg bij de kaart" title="Uitleg bij de kaart">' + icoon('vraag') + '</button></div>' +
+    '<div class="mv-goal"><span class="m-eb">Je route</span><span class="mapview-route"></span><button type="button" class="ds-z-knop--ghost" data-act="clear" hidden>Haal routepunt weg</button><button type="button" class="ds-z-knop--ghost" data-act="avoid" aria-pressed="false" hidden>Snelwegen vermijden</button></div>' +
     '<div class="mapview-osm">© OpenStreetMap-bijdragers</div>' +
     '<div class="mv-padhint" aria-hidden="true"><span class="pp">' + keyTextHtml('Stick: kaart schuiven · rechterstick: zoomen · {TAB}: knoppen kiezen') + '</span><span class="pf">' + keyTextHtml('Stick: knoppen kiezen · {TAB} of {ESC}: terug naar de kaart') + '</span></div>' +
     '<div class="mapview-tp" hidden>Kies een plek: daar sta je meteen · ' + keyTextHtml('{ESC}') + ' stopt</div><div class="mapview-tooltip"></div><div class="mapview-card" hidden></div><div class="mv-naamkaart" hidden aria-live="polite"></div><aside class="mapview-legend" id="mv-legend" hidden></aside></div>';

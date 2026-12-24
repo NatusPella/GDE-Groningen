@@ -1,6 +1,6 @@
 // Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636):
 // wachten op een speler, wegvallen en het spel overdragen. Eén surface met de menu-set
-// (.gm, .m-bp/.m-bg, tokens), één primaire knop en aria-modal; de aanroeper levert de
+// (.gm, .ds-z-knop/.ds-z-knop--secundair, tokens), één primaire knop en aria-modal; de aanroeper levert de
 // titel, de tekst en de knoppen. De HTML-functie is puur (testbaar zonder DOM).
 import { knopToets, shortcutName } from './dsbutton.js';
 import { escapeHtml as esc } from './htmlescape.js';

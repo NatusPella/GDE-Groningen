@@ -9,7 +9,7 @@ import { keyTextHtml } from './keycap.js';
 import { vormStijl } from './carrieresfeer.js';
 import { mgIcoon } from './minigamekit.js';
 
-// [X] wordt de canonieke toetskap (.hud-key), net als in de startkaarten.
+// [X] wordt de canonieke toetskap (.ds-z-toets), net als in de startkaarten.
 const keysHtml = (s) => keyTextHtml(String(s)); // [E], {E}: glyphs follow rebinding (keycap.js)
 
 // De uitjes die deze kaart gebruiken; de id's zijn ook de sleutels van de sfeertabel.
@@ -45,40 +45,13 @@ export function uitjeHtml(spec) {
     `</div>`;
 }
 
-const CSS = `
-#uitje-paneel[hidden] { display: none; }
-#uitje-paneel { position: fixed; left: 50%; bottom: max(13vh, 88px); transform: translateX(-50%) translateY(10px); z-index: 6; max-width: min(560px, calc(100vw / var(--ui, 1) - 32px)); pointer-events: none; opacity: 0; transition: opacity 0.3s, transform 0.35s; }
-body > #uitje-paneel { zoom: var(--ui, 1); }
-#uitje-paneel.on { opacity: 1; transform: translateX(-50%) translateY(0); }
-#uitje-paneel .uitje-kaart { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding: 9px 16px 10px 84px; color: var(--ds-c-creme); text-shadow: var(--hud-shadow); background: color-mix(in srgb, var(--ds-c-ink-inkt) 94%, transparent); border-left: 3px solid var(--uitje-acc); border-radius: 0 8px 8px 0; }
-#uitje-paneel .uitje-vorm { position: absolute; left: 0; top: 0; bottom: 0; width: 70px; opacity: 0.42; pointer-events: none; }
-#uitje-paneel .uitje-kicker { display: flex; align-items: center; gap: 5px; font: 13px var(--ds-font-tekst); letter-spacing: 3px; color: var(--uitje-acc); text-transform: uppercase; }
-#uitje-paneel .uitje-kicker .mg-ic { width: 14px; height: 14px; }
-#uitje-paneel .uitje-titel { font: 22px/1.05 var(--ds-font-kop); letter-spacing: 1.5px; }
-#uitje-paneel .uitje-regel { font: 13px var(--ds-font-tekst); color: color-mix(in srgb, var(--ds-c-creme) 86%, transparent); }
-#uitje-paneel .uitje-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font: 13px var(--ds-font-tekst); color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); min-height: 1em; }
-#uitje-paneel .uitje-hint:empty, #uitje-paneel .uitje-regel:empty { display: none; }
-@media (prefers-reduced-motion: reduce) { #uitje-paneel { transition: none; } }
-html.reduce-motion #uitje-paneel { transition: none; }
-/* Zomerse zeefdruk (ADR 0040): de uitjekaart als papier met inktrand en harde schaduw; de accentkleur is de dikke linkerrand. */
-#uitje-paneel .uitje-kaart { color: var(--ds-c-ink-inkt); text-shadow: none; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 8px solid var(--uitje-acc, var(--ds-c-ink-bord)); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
-#uitje-paneel .uitje-vorm { opacity: 0.2; }
-#uitje-paneel .uitje-kicker { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(13px, calc(13px / var(--ui, 1))); letter-spacing: 0.12em; color: var(--ds-c-ink-bord); }
-#uitje-paneel .uitje-titel { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-#uitje-paneel .uitje-regel { font-family: var(--ds-font-zeef-tekst); font-size: max(13px, calc(13px / var(--ui, 1))); color: var(--ds-c-ink-inkt); }
-#uitje-paneel .uitje-hint { font-family: var(--ds-font-zeef-tekst); font-size: max(13px, calc(13px / var(--ui, 1))); color: var(--ds-c-inkt-zacht); }
-@media (max-width: 480px) { #uitje-paneel { bottom: 16px; } #uitje-paneel .uitje-kaart { padding-left: 76px; } }
-`;
 
 let els = null;
 let hideT = 0;
 
 function ensure() {
   if (els || typeof document === 'undefined') return els;
-  const style = document.createElement('style');
-  style.textContent = CSS;
-  document.head.appendChild(style);
-  const root = document.createElement('div');
+    const root = document.createElement('div');
   root.id = 'uitje-paneel';
   root.hidden = true;
   (document.getElementById('hud') || document.body).appendChild(root);

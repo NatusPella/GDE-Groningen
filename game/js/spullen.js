@@ -124,91 +124,6 @@ function moneyLedgerHtml() {
 // rechts het detail met de acties. Kleuren komen uit de tokens van het menu (--ink, --mut, --line, --g) en uit ds-tokens.css; de
 // tekst is overal minstens 13 px en een tegel mag zijn naam over drie regels zetten, zodat niets midden in een woord wordt afgekapt.
 // De stijl staat bij de lijst, die elke tekening opnieuw wordt gevuld: precies één keer in het paneel.
-const SP_CSS = `<style data-spul-css>
-#pause-menu [data-panel="spullen"] .td-list{flex:1 1 auto;width:auto;min-width:0;padding-right:20px}
-#pause-menu [data-panel="spullen"] .m-pane{flex:0 0 var(--sp-detail,380px);width:var(--sp-detail,380px);min-width:0;box-sizing:border-box;padding-left:24px}
-@media (max-width:760px){#pause-menu [data-panel="spullen"] .td-list{max-width:100%;padding-right:0}#pause-menu [data-panel="spullen"] .m-pane{flex:none;width:auto;padding-left:0}}
-#pause-menu .sp-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--sp-min,152px),1fr));gap:12px;padding:6px 6px 20px}
-#pause-menu .sp-tile{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:6px 6px 8px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ink) 28%,transparent);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform var(--ds-m-midden,150ms) var(--ds-m-uit,ease-out)}
-#pause-menu .sp-tile::before,#pause-menu .sp-tile::after{content:"";position:absolute;pointer-events:none;border-radius:10px;opacity:0;transition:opacity var(--ds-m-midden,150ms) var(--ds-m-uit,ease-out)}
-#pause-menu .sp-tile::before{inset:0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-#pause-menu .sp-tile::after{inset:-2px;border-radius:12px;border:2px solid var(--g);box-shadow:inset 0 0 0 1px var(--g)}
-#pause-menu .sp-tile:hover{transform:translateY(-2px)}
-#pause-menu .sp-tile:hover::before,#pause-menu .sp-tile:focus-visible::before{opacity:1}
-#pause-menu .sp-tile:active{transform:scale(.98)}
-#pause-menu .sp-tile[aria-current="true"]::before{opacity:1;background:var(--ds-c-sel-vlak)}
-#pause-menu .sp-tile[aria-current="true"]::after{opacity:1}
-#pause-menu .sp-tile:focus-visible{outline:3px solid var(--ds-focus,var(--ink));outline-offset:3px}
-#pause-menu .sp-tile > *{position:relative}
-#pause-menu .sp-pw{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
-#pause-menu .sp-pw.sp-tint{background:var(--sp-tint)}
-#pause-menu .sp-stage.sp-tint{background:var(--sp-tint)}
-#pause-menu .sp-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--g)}
-#pause-menu .sp-ph img{width:100%;height:100%;object-fit:contain;transition:transform var(--ds-m-lang,250ms) var(--ds-m-uit,ease-out);animation:sp-in var(--ds-m-midden,150ms) var(--ds-m-uit,ease-out) both}
-#pause-menu .sp-tile:hover .sp-ph img,#pause-menu .sp-tile:focus-visible .sp-ph img{transform:scale(1.07)}
-#pause-menu .sp-ph[data-state="laden"] svg{opacity:.4}
-#pause-menu .sp-stage[data-state="laden"]:not([data-still])::before{content:"";position:absolute;inset:18% 22%;border-radius:12px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-#pause-menu .sp-ph svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#pause-menu .sp-tile__t{font-size:15px;line-height:1.2;max-width:100%;overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
-#pause-menu .sp-tile__s{font-size:13px;line-height:1.2;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pause-menu .sp-badge{position:absolute;top:5px;right:5px;min-width:26px;height:24px;padding:0 7px;display:inline-grid;place-items:center;border-radius:12px;background:var(--ink);color:var(--ds-zeef-bg,#fff);font-size:14px;font-weight:700;letter-spacing:.02em}
-#pause-menu .sp-pip{position:absolute;top:5px;left:5px;max-width:calc(100% - 52px);padding:1px 7px;border-radius:10px;background:var(--ds-zeef-bg,#fff);border:1.5px solid var(--g);color:var(--g);font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pause-menu .sp-pip--ic{padding:1px var(--ds-s-1);display:inline-flex}
-#pause-menu .sp-pip--ic svg{width:1em;height:1em}
-#pause-menu .sp-soort{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);padding:0 7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 80%,transparent);color:var(--ds-zeef-bg,#fff);font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pause-menu .pm-spulchips .m-chip .pm-ic{width:1.1em;height:1.1em;margin-right:6px;vertical-align:-0.18em;flex:none}
-#pause-menu .sp-leeg{padding:var(--ds-s-4,16px) 8px;max-width:420px;font-size:max(16px,var(--menu-min));color:var(--mut)}
-#pause-menu .sp-sort{margin-left:auto}
-#pause-menu .sp-weg{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:12px;border:2px solid var(--redtx);background:color-mix(in srgb,var(--redtx) 8%,transparent);animation:sp-in 160ms ease-out}
-#pause-menu .sp-weg p{margin:0;font-size:max(18px,var(--menu-min))}
-#pause-menu .sp-weg b{font-weight:700}
-#pause-menu .sp-weg .sp-weg-ja{color:var(--redtx);border-color:var(--redtx)}
-#pause-menu .sp-acts-weg{display:flex;flex-wrap:wrap;gap:8px}
-#pause-menu .sp-dhead{display:flex;align-items:center;gap:18px;min-width:0;animation:sp-in 160ms ease-out}
-@keyframes sp-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#pause-menu .sp-tile,#pause-menu .sp-tile::before,#pause-menu .sp-tile::after,#pause-menu .sp-ph img,#pause-menu .sp-weg,#pause-menu .sp-dhead{transition:none;animation:none}#pause-menu .sp-tile:hover,#pause-menu .sp-tile:hover .sp-ph img{transform:none}}
-html.reduce-motion #pause-menu .sp-tile,html.reduce-motion #pause-menu .sp-tile::before,html.reduce-motion #pause-menu .sp-tile::after,html.reduce-motion #pause-menu .sp-ph img{transition:none;animation:none}html.reduce-motion #pause-menu .sp-tile:hover,html.reduce-motion #pause-menu .sp-tile:hover .sp-ph img{transform:none}
-#pause-menu .sp-big{width:76px;height:76px;flex:none;display:grid;place-items:center;border-radius:18px;background:color-mix(in srgb,var(--g) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 30%,transparent);color:var(--g)}
-#pause-menu .sp-big svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#pause-menu .sp-dmeta{display:flex;flex-direction:column;gap:6px;min-width:0}
-#pause-menu .sp-dmeta .td-h2{margin:0;overflow-wrap:break-word;font-size:clamp(26px,2.2vw,34px);line-height:1.1}
-#pause-menu .sp-desc{margin:0;max-width:640px;font-size:17px;line-height:1.4;color:var(--ink)}
-#pause-menu .sp-eerlijk{margin:0;max-width:640px;font-size:max(18px,var(--menu-min));line-height:1.45;color:var(--mut)}
-#pause-menu .sp-facts{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 0 0;border-top:1px solid var(--line)}
-#pause-menu .sp-fact{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
-#pause-menu .sp-fact > span:first-child{flex:none;font-size:max(13px,var(--menu-min));letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
-#pause-menu .sp-fact > span:last-child{font-size:max(16px,var(--menu-min));line-height:1.3;color:var(--ink);text-align:right;overflow-wrap:anywhere}
-#pause-menu .sp-ledger{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:12px;background:color-mix(in srgb, var(--ds-c-glas) 55%, transparent);box-shadow:inset 0 0 0 1px var(--line2)}
-#pause-menu .sp-lhead{font-family:var(--ds-font-kop);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-#pause-menu .sp-days{display:flex;align-items:flex-end;gap:6px;height:56px}
-#pause-menu .sp-day{flex:1;display:flex;align-items:flex-end;height:100%}
-#pause-menu .sp-day i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--g);opacity:.85}
-#pause-menu .sp-day.uit i{background:var(--redtx)}
-#pause-menu .sp-lleg{margin:0;font-size:max(14px,var(--menu-min));color:var(--mut)}
-#pause-menu .sp-lrows{display:flex;flex-direction:column;gap:6px}
-#pause-menu .sp-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:20px;font-size:max(17px,var(--menu-min));line-height:1.35}
-#pause-menu .sp-lrow > span:first-child{color:var(--mut);flex:none}
-#pause-menu .sp-lv{color:var(--ink);text-align:right;overflow-wrap:anywhere}
-#pause-menu .sp-model{display:flex;flex-direction:column;gap:var(--ds-s-2,8px);min-width:0;animation:sp-in 160ms ease-out}
-#pause-menu .sp-stage{position:relative;height:clamp(140px,24vh,200px);overflow:hidden;border:var(--ds-lijn-zeef,2px) solid var(--ds-c-ink-inkt,var(--ink));background:var(--ds-zeef-bg,transparent);color:var(--ds-zeef-tx,var(--ink));box-shadow:var(--ds-schaduw-hard-klein,none)}
-#pause-menu .sp-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:grab;touch-action:none;transition:opacity 160ms ease-out}
-#pause-menu .sp-stage canvas.on{opacity:1}
-#pause-menu .sp-stage canvas:active{cursor:grabbing}
-#pause-menu .sp-stage canvas:focus-visible{outline:3px solid var(--ds-focus,var(--ink));outline-offset:-5px}
-#pause-menu .sp-stage .sp-ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--g);transition:opacity 160ms ease-out;pointer-events:none}
-#pause-menu .sp-stage .sp-ic svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#pause-menu .sp-stage .sp-ic{opacity:0}
-#pause-menu .sp-stage[data-state="terugval"] .sp-ic{opacity:1}
-#pause-menu .sp-stage .sp-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity 160ms ease-out}
-#pause-menu .sp-stage[data-state="klaar"] .sp-still,#pause-menu .sp-stage[data-state="terugval"] .sp-still{opacity:0}
-#pause-menu .sp-stage-voet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:32px;font-size:max(14px,var(--menu-min,14px));color:var(--mut)}
-#pause-menu .sp-stage-voet .sp-melding{flex:1 1 auto;min-width:0}
-#pause-menu .sp-stage-voet [data-spul-reset]{margin-left:auto;min-height:32px;padding:2px 12px;font-size:max(15px,var(--menu-min,15px));letter-spacing:.02em;text-shadow:none}
-#pause-menu [data-panel="spullen"] .m-pane > .m-acts.td-acts{position:static;padding:0;margin:0}
-#pause-menu .sp-stage-voet [hidden]{display:none}
-@media (prefers-reduced-motion:reduce){#pause-menu .sp-model,#pause-menu .sp-stage canvas,#pause-menu .sp-stage .sp-ic{transition:none;animation:none}}
-html.reduce-motion #pause-menu .sp-model,html.reduce-motion #pause-menu .sp-stage canvas,html.reduce-motion #pause-menu .sp-stage .sp-ic,html.reduce-motion #pause-menu .sp-stage[data-state="laden"] .sp-ic{transition:none;animation:none}
-</style>`;
 
 // Items: { key, cat, icon, title, sub, side, desc, how, perk, rows, act: { label, run }, link, ledger }
 // `sub` is wat de kaart links al zegt (stand, aantal, munitie); het detail herhaalt dat nooit.
@@ -389,18 +304,18 @@ function startThumbs(panel, lijst, zichtbaar) {
 // weggooien met een bevestiging die zegt dat het niet terug kan. De bevestiging staat IN het detail, niet in een venster erbovenop.
 function actiesHtml(it) {
   let btns = '';
-  if (it.act) btns += deviceText(`<button type="button" class="m-bp" data-spul-act="${esc(it.key)}">${esc(it.act.label)} ${glyphHtml('ENTER')}</button>`, `<button type="button" class="m-bp" data-spul-act="${esc(it.key)}">${esc(it.act.label)}</button>`);
-  if (it.link) btns += `<button type="button" class="${it.act ? 'm-bg' : 'm-bp'}" data-goto="${it.link[0]}">${esc(it.link[1])}</button>`;
+  if (it.act) btns += deviceText(`<button type="button" class="ds-z-knop" data-spul-act="${esc(it.key)}">${esc(it.act.label)} ${glyphHtml('ENTER')}</button>`, `<button type="button" class="ds-z-knop" data-spul-act="${esc(it.key)}">${esc(it.act.label)}</button>`);
+  if (it.link) btns += `<button type="button" class="${it.act ? 'ds-z-knop--secundair' : 'ds-z-knop'}" data-goto="${it.link[0]}">${esc(it.link[1])}</button>`;
   let weg = '';
   if (kanWeggooien(it)) {
     const n = it.weg.aantal;
     if (weggooiVraag && weggooiVraag.key === it.key) {
       const wat = weggooiVraag.alles && n > 1 ? `alle ${n} stuks ${it.title}` : `één stuk ${it.title}`;
       weg = `<div class="sp-weg" role="alertdialog" aria-label="Weggooien bevestigen" aria-describedby="sp-weg-t"><p id="sp-weg-t"><b>${WEGGOOI_VRAAG}</b> ${esc(wat.charAt(0).toUpperCase() + wat.slice(1))} gaat weg.</p>` +
-        `<div class="sp-acts-weg"><button type="button" class="m-bg" data-spul-weg-nee="${esc(it.key)}">Nee, houden</button><button type="button" class="m-bg sp-weg-ja" data-spul-weg-ja="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>Ja, weggooien</span></button></div></div>`;
+        `<div class="sp-acts-weg"><button type="button" class="ds-z-knop--secundair" data-spul-weg-nee="${esc(it.key)}">Nee, houden</button><button type="button" class="ds-z-knop--secundair sp-weg-ja" data-spul-weg-ja="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>Ja, weggooien</span></button></div></div>`;
     } else {
-      weg = `<div class="sp-acts-weg"><button type="button" class="m-bg" data-spul-weg="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>${n > 1 ? 'Eén weggooien' : 'Weggooien'}</span></button>` +
-        (n > 1 ? `<button type="button" class="m-bg" data-spul-weg="${esc(it.key)}" data-alles="1"><span>Alles weggooien (${n})</span></button>` : '') + '</div>';
+      weg = `<div class="sp-acts-weg"><button type="button" class="ds-z-knop--secundair" data-spul-weg="${esc(it.key)}">${icoon('prullenbak', { cls: 'pm-ic' })}<span>${n > 1 ? 'Eén weggooien' : 'Weggooien'}</span></button>` +
+        (n > 1 ? `<button type="button" class="ds-z-knop--secundair" data-spul-weg="${esc(it.key)}" data-alles="1"><span>Alles weggooien (${n})</span></button>` : '') + '</div>';
     }
   }
   return (btns ? `<div class="m-acts td-acts">${btns}</div>` : '') + weg;
@@ -422,7 +337,7 @@ function stageHtml(it) {
     `<span class="sp-ic" aria-hidden="true">${svg(it)}</span><img class="sp-still" alt="" draggable="false" hidden>` +
     `<canvas tabindex="0" role="img" aria-label="${label}: sleep of gebruik de pijltjestoetsen om te draaien"></canvas></div>` +
     `<div class="sp-stage-voet"><span class="sp-melding" data-spul-hint>Sleep of gebruik ${glyphHtml('ARROWLEFT')}${glyphHtml('ARROWRIGHT')} om te draaien</span>` +
-    `<button type="button" class="ds-z-knop ds-z-knop--ghost" data-spul-reset aria-label="Model terugzetten naar de voorkant">Terugzetten</button></div></div>`;
+    `<button type="button" class="ds-z-knop--ghost" data-spul-reset aria-label="Model terugzetten naar de voorkant">Terugzetten</button></div></div>`;
 }
 
 let viewerTimer = 0;
@@ -564,7 +479,7 @@ export function renderSpullen(panel, w) {
     ? `<div class="sp-raster" role="group" aria-label="Je spullen">${zichtbaar.map((it, i) => tegel(it, i)).join('')}</div>`
     : `<div class="ds-leeg sp-leeg" data-spul-leeg><p>${zoekt ? `Niks gevonden voor "${esc(zoekt)}". ${deel === 'alles' ? 'Probeer een ander woord.' : 'Kies Alles om overal te zoeken.'}` : esc(LEEG[deel] || LEEG.alles)}</p></div>`;
   // De stijl hoort bij de lijst, die elke tekening opnieuw wordt gevuld: zo staat hij er precies één keer en niet in het detail.
-  list.innerHTML = SP_CSS + raster;
+  list.innerHTML = raster;
   // de knoppen boven de lijst tonen de stand (#435)
   for (const b of panel.querySelectorAll('[data-spul-deel]')) b.setAttribute('aria-pressed', String(b.dataset.spulDeel === deel));
   const sortKnop = panel.querySelector('[data-spul-sort]');

@@ -1,3 +1,4 @@
+@layer screens {
 /* The pause menu (pausemenu.js): the rail on the left, one section as a panel
    beside it, the hints bottom right. Built on menu.css (.gm, .m-*). */
 #pause-menu { position: fixed; inset: 0; z-index: var(--ds-laag-menu); display: none; }
@@ -30,47 +31,47 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-q-loopt { display: block; font-size: 0.8em; letter-spacing: 0.02em; } /* Samen spelen: de wereld loopt door achter het menu (#1479) */
 #pause-menu .ra { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; height: var(--ra-h); padding: 0 16px 0 24px; font-family: var(--ds-font-kop); font-size: 28px; letter-spacing: 0.05em; color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); transition: color 0.2s; }
 #pause-menu .ra .ra-ic { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
-#pause-menu .ra[aria-current="true"] .ra-ic { color: var(--g); opacity: 1; }
-#pause-menu .ra:hover { color: var(--ink); }
-#pause-menu .ra[aria-current="true"] { color: var(--ink); }
-#pause-menu .ra[aria-current="true"]::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--g); }
-#pause-menu .ra .n { margin-left: auto; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; color: var(--g); }
+#pause-menu .ra[aria-current="true"] .ra-ic { color: var(--ds-c-ink-bord); opacity: 1; }
+#pause-menu .ra:hover { color: var(--ds-zeef-tx); }
+#pause-menu .ra[aria-current="true"] { color: var(--ds-zeef-tx); }
+#pause-menu .ra[aria-current="true"]::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--ds-c-ink-bord); }
+#pause-menu .ra .n { margin-left: auto; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; color: var(--ds-c-ink-bord); }
 #pause-menu .ra .n:empty { display: none; }
 #pause-menu .ra .n .n-ic { width: 16px; height: 16px; margin: 0 4px -2px 0; stroke: currentColor; fill: none; stroke-width: 1.8; vertical-align: baseline; }
 /* het tabblad Spelers onder Samen spelen telt mee met een poppetje, net als de teller bij Spel (#435) */
 #pause-menu .m-tab small .n-ic { width: 15px; height: 15px; margin: 0 4px -2px 0; stroke: currentColor; fill: none; stroke-width: 1.8; vertical-align: baseline; }
 /* een nieuw bolletje op de rail zelf (Verhaal, Prestaties): de subtabbladen hadden er al een (#435) */
-#pause-menu .ra[data-new] .ra-t::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--g); vertical-align: 6px; }
-#pause-menu .ra:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 8px; }
+#pause-menu .ra[data-new] .ra-t::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--ds-c-ink-bord); vertical-align: 6px; }
+#pause-menu .ra:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: -2px; border-radius: 8px; }
 #pause-menu .ra.pm-exit { margin-top: 10px; }
-#pause-menu .ra.pm-exit::after { content: ''; position: absolute; left: 24px; right: 16px; top: -5px; height: 1px; background: var(--line2); }
+#pause-menu .ra.pm-exit::after { content: ''; position: absolute; left: 24px; right: 16px; top: -5px; height: 1px; background: var(--ds-c-ink-inkt); }
 #pause-menu .pm-rail-sp { height: 18px; }
 /* #911: de rail vertelt zelf waar je bent: drie groepen met een kop en het aantal onderdelen
    erachter. De kop is klein en stil; de rijen blijven de grote lijnen. Sinds de review van
    0.62 staat de kop op --mut: navigatielabels halen 4,5:1 op de donkere kaart (was 0,42/0,32). */
 #pause-menu .pm-rail-group { display: flex; flex-direction: column; }
-#pause-menu .pm-rail-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 16px 2px 24px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mut); }
+#pause-menu .pm-rail-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 16px 2px 24px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-rail-gap { flex: 1; min-height: 12px; }
 #pause-menu .pm-back { display: none; }
 #pause-menu.prestart .pm-back { display: flex; }
 #pause-menu .pm-rail-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; padding-left: 24px; }
-#pause-menu .pm-rail-acts .m-bt { justify-content: flex-start; }
+#pause-menu .pm-rail-acts .ds-z-knop--ghost { justify-content: flex-start; }
 #pause-menu .pm-rail-acts [data-action="saves"] { grid-column: 1 / -1; order: -1; }
 #pause-menu .pm-rail-foot { display: flex; flex-direction: column; padding: 16px 0 0 24px; }
-#pause-menu .pm-rail-foot .m-bt { align-self: flex-start; }
-#pause-menu .pm-ver { margin: 0; padding: 8px 0 0 24px; font-size: 16px; letter-spacing: 1px; color: var(--mut); }
+#pause-menu .pm-rail-foot .ds-z-knop--ghost { align-self: flex-start; }
+#pause-menu .pm-ver { margin: 0; padding: 8px 0 0 24px; font-size: 16px; letter-spacing: 1px; color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-ver span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* #1280: naam en versie elk op een eigen regel */
-#pause-menu .pm-status { margin: 0; font-size: 18px; color: var(--mut); min-height: 0; }
+#pause-menu .pm-status { margin: 0; font-size: 18px; color: var(--ds-c-inkt-zacht); min-height: 0; }
 #pause-menu .pm-status:empty { display: none; }
 #pause-menu .pm-game .pm-confirm { margin-top: 8px; margin-right: 8px; }
 
 /* confirm boxes: quiet, with the danger action in red */
-#pause-menu .pm-confirm { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 24px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line2); animation: m-up 0.25s ease both; }
+#pause-menu .pm-confirm { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 24px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 70%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); animation: m-up 0.25s ease both; }
 #pause-menu .pm-confirm[hidden] { display: none; }
 #pause-menu .pm-confirm p { font-size: 18px; line-height: 1.4; }
-#pause-menu .pm-confirm .m-bg { height: 44px; font-size: 20px; padding: 0 16px; }
-#pause-menu .pm-confirm .m-bg.danger { color: var(--redtx); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-rood-glas) 70%, transparent); }
-#pause-menu .pm-confirm .m-bg.danger:hover { background: color-mix(in srgb, var(--ds-c-rood-glas) 14%, transparent); }
+#pause-menu .pm-confirm .ds-z-knop--secundair { height: 44px; font-size: 20px; padding: 0 16px; }
+#pause-menu .pm-confirm .ds-z-knop--secundair.danger { color: var(--ds-c-rood-tx); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-rood-glas) 70%, transparent); }
+#pause-menu .pm-confirm .ds-z-knop--secundair.danger:hover { background: color-mix(in srgb, var(--ds-c-rood-glas) 14%, transparent); }
 #pause-menu .pm-confirm .m-acts { gap: 16px; }
 #pause-menu .pm-slist .pm-confirm { margin: 4px 24px 12px; }
 #pause-menu .pm-slist .pm-status { margin: 4px 24px 8px; }
@@ -86,7 +87,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-quitpane { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: min(680px, 100%); padding: 30px 34px 28px; border-radius: 16px; background: color-mix(in srgb, var(--ds-c-ink-inkt) 98%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 16%, transparent), 0 32px 64px color-mix(in srgb, var(--ds-c-ink-inkt) 45%, transparent); }
 #pause-menu .pm-quitpane p { margin: 0; font-size: 20px; line-height: 1.45; color: color-mix(in srgb, var(--ds-c-creme) 86%, transparent); }
 #pause-menu .pm-quitpane .m-acts { gap: 14px; padding-top: 6px; }
-#pause-menu .pm-quitpane .m-bp { height: 52px; padding: 0 24px; font-size: 24px; }
+#pause-menu .pm-quitpane .ds-z-knop { height: 52px; padding: 0 24px; font-size: 24px; }
 
 /* the panel */
 /* de kop staat onder elkaar: datum, titel, uitleg; anders valt de uitleg naast de titel (#463) */
@@ -96,22 +97,22 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-sheet-r { margin-top: 6px; width: auto; height: auto; }
 #pause-menu .pm-sheet { left: 416px; right: 80px; top: var(--mt); bottom: var(--mb); }
 #pause-menu .pm-sheet-head .m-eb[hidden] { display: none; }
-#pause-menu .pm-sheet-r .m-bt { height: 32px; }
-#pause-menu .pm-sheet-r .m-bt[hidden] { display: none; }
+#pause-menu .pm-sheet-r .ds-z-knop--ghost { height: 32px; }
+#pause-menu .pm-sheet-r .ds-z-knop--ghost[hidden] { display: none; }
 #pause-menu .pm-sheet-body { flex: 1; min-height: 0; position: relative; }
 #pause-menu .pm-panel[hidden] { display: none; }
 #pause-menu .pm-col { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; }
 #pause-menu .pm-col > .pm-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* Over: version, the changelog and the credits as a reference screen (#601) */
-#pause-menu .pm-over { width: min(760px, 100%); padding: 0 8px 28px; color: var(--ink); line-height: 1.55; font-size: 18px; }
+#pause-menu .pm-over { width: min(760px, 100%); padding: 0 8px 28px; color: var(--ds-zeef-tx); line-height: 1.55; font-size: 18px; }
 #pause-menu .pm-over h3 { font-family: var(--ds-font-kop); font-size: 28px; letter-spacing: 0.04em; margin: 18px 0 6px; }
-#pause-menu .pm-over h4 { font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.04em; margin: 14px 0 4px; color: var(--g); }
+#pause-menu .pm-over h4 { font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.04em; margin: 14px 0 4px; color: var(--ds-c-ink-bord); }
 #pause-menu .pm-over p, #pause-menu .pm-over li { font-size: 18px; color: color-mix(in srgb, var(--ds-c-creme) 80%, transparent); }
 #pause-menu .pm-over ul { margin: 4px 0 10px 18px; }
 #pause-menu .pm-over .pm-over-news { margin-top: 16px; border-top: 1px solid color-mix(in srgb, var(--ds-c-creme) 12%, transparent); padding-top: 4px; }
 /* de nieuwmarkering is een gewone menu-eyebrow in het groen, geen eigen schermklasse meer (#612) */
-#pause-menu .pm-over h3 .m-eb { display: inline; margin-left: 12px; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--g); }
+#pause-menu .pm-over h3 .m-eb { display: inline; margin-left: 12px; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--ds-c-ink-bord); }
 /* changelog, credits en licenties zijn elk in te klappen; de vouw staat onder zijn regel */
 #pause-menu .pm-over .m-disc { margin-top: 8px; }
 /* beeld 13-12 (menu-over): versie en datum stonden aan elkaar (versie en datum liepen in elkaar) en de koppen droegen nog Bebas Neue;
@@ -143,8 +144,8 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 /* settings rows */
 #pause-menu .pm-row { cursor: pointer; }
 #pause-menu .pm-row .nm { gap: 0; }
-#pause-menu .pm-row .m-bg { height: 44px; font-size: 20px; padding: 0 16px; }
-#pause-menu .pm-row .m-bt { height: 40px; }
+#pause-menu .pm-row .ds-z-knop--secundair { height: 44px; font-size: 20px; padding: 0 16px; }
+#pause-menu .pm-row .ds-z-knop--ghost { height: 40px; }
 #pause-menu .pm-slist .m-li { min-height: 64px; }
 #pause-menu .pm-row input[type="range"] { width: 280px; }
 #pause-menu .pm-row output.m-val { min-width: 64px; }
@@ -158,24 +159,24 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-adv-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #pause-menu .pm-adv-t small { font-size: 18px; line-height: 1.35; }
 #pause-menu .pm-fpsbars { display: flex; flex-direction: column; gap: 16px; max-width: 480px; }
-#pause-menu .pm-fpsbar { display: grid; grid-template-columns: 120px 1fr 80px; align-items: center; gap: 16px; font-size: 18px; color: var(--mut); }
-#pause-menu .pm-fpsbar.on { color: var(--ink); }
+#pause-menu .pm-fpsbar { display: grid; grid-template-columns: 120px 1fr 80px; align-items: center; gap: 16px; font-size: 18px; color: var(--ds-c-inkt-zacht); }
+#pause-menu .pm-fpsbar.on { color: var(--ds-zeef-tx); }
 #pause-menu .pm-fpsbar .bebas { font-size: 22px; text-align: right; }
-#pause-menu .pm-subprev { display: flex; align-items: flex-end; justify-content: center; min-height: 240px; padding: 0 32px 28px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 8%, transparent); box-shadow: inset 0 0 0 1px var(--line); max-width: 640px; }
+#pause-menu .pm-subprev { display: flex; align-items: flex-end; justify-content: center; min-height: 240px; padding: 0 32px 28px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 8%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); max-width: 640px; }
 /* #1277: het voorbeeld staat op een echt plaatje uit het spel (img/laad), niet op een vage vlek */
 #pause-menu .pm-subprev { position: relative; overflow: hidden; background: var(--ds-c-ink-inkt); }
 #pause-menu .pm-subprev-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #pause-menu .pm-subprev .pm-subtxt { position: relative; }
 #pause-menu .pm-subtxt { font-size: calc(24px * var(--sub-scale, 1)); line-height: 1.3; text-align: center; padding: 2px 10px; border-radius: 6px; text-shadow: 0 1px 3px #000, 0 0 2px #000; font-family: var(--ds-font-tekst); }
 html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-ink-inkt) 72%, transparent); text-shadow: none; padding: 4px 12px; }
-#pause-menu .pm-subtxt b { font-weight: bold; color: var(--g); }
-#pause-menu .pm-note { padding: 0 24px 16px; font-size: 18px; color: var(--mut); max-width: 860px; }
+#pause-menu .pm-subtxt b { font-weight: bold; color: var(--ds-c-ink-bord); }
+#pause-menu .pm-note { padding: 0 24px 16px; font-size: 18px; color: var(--ds-c-inkt-zacht); max-width: 860px; }
 #pause-menu .pm-errlog-actions { padding: 0 24px 16px; }
 #pause-menu .pm-errlog { display: flex; flex-direction: column; gap: 8px; padding: 0 24px; }
 #pause-menu .pm-errlog li { padding: 10px 14px; border-radius: 8px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--ds-c-rood-glas) 80%, transparent); font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
 #pause-menu .pm-errlog li.warn { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--ds-c-ink-geel) 85%, transparent); }
-#pause-menu .pm-errlog li.none { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--ds-c-licht-groen) 70%, transparent); color: var(--mut); }
-#pause-menu .pm-errlog li small { color: var(--mut); }
+#pause-menu .pm-errlog li.none { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--ds-c-licht-groen) 70%, transparent); color: var(--ds-c-inkt-zacht); }
+#pause-menu .pm-errlog li small { color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-errlog li span { display: block; margin-top: 2px; }
 
 /* the map: no rail, the map is the screen */
@@ -213,13 +214,13 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .ov-acts { padding-top: 8px; }
 #pause-menu .ov-goal { display: flex; align-items: center; gap: 8px; font-size: 20px; min-width: 0; }
 #pause-menu .ov-goal svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .ov-goal .m-bt { margin-left: 12px; height: 32px; }
+#pause-menu .ov-goal .ds-z-knop--ghost { margin-left: 12px; height: 32px; }
 /* the state of the game in tiles, the quick settings */
 #pause-menu .ov-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 40px; flex: none; }
-#pause-menu .ov-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 18px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line); text-align: left; transition: background 0.2s; min-width: 0; container-type: inline-size; }
+#pause-menu .ov-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 18px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 5%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); text-align: left; transition: background 0.2s; min-width: 0; container-type: inline-size; }
 #pause-menu button.ov-tile:not([tabindex="-1"]):hover { background: color-mix(in srgb, var(--ds-c-creme) 10%, transparent); }
 #pause-menu .ov-tile[tabindex="-1"] { cursor: default; }
-#pause-menu .ov-tile svg { width: 24px; height: 24px; fill: none; stroke: var(--g); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#pause-menu .ov-tile svg { width: 24px; height: 24px; fill: none; stroke: var(--ds-c-ink-bord); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #pause-menu .ov-tv { font-family: var(--ds-font-kop); font-size: 44px; line-height: 1; letter-spacing: 0.03em; white-space: nowrap; }
 /* een lange waarde ('net begonnen', een groot bedrag) krimpt mee met de breedte van de tegel in plaats van over de buurtegel te lopen (#351) */
 #pause-menu .ov-tv.long { font-size: min(44px, 17cqw); }
@@ -238,21 +239,21 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .ov-folds { margin: 32px 0 0 -24px; flex: none; }
 #pause-menu .ov-folds .m-rule { margin: 0 24px 8px; }
 #pause-menu .ov-help { display: flex; flex-wrap: wrap; gap: 16px; padding: 8px 24px 16px; }
-#pause-menu .ov-help .m-bg { height: 48px; font-size: 20px; padding: 0 20px; }
+#pause-menu .ov-help .ds-z-knop--secundair { height: 48px; font-size: 20px; padding: 0 20px; }
 #pause-menu .ov-agenda { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 8px 24px 16px; }
 #pause-menu .ov-agenda li { display: flex; align-items: center; gap: 10px; font-size: 18px; }
 #pause-menu .ov-agenda b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 22px; letter-spacing: 0.05em; }
-#pause-menu .ov-ag-ic { width: 20px; height: 20px; fill: var(--mut); flex: none; }
+#pause-menu .ov-ag-ic { width: 20px; height: 20px; fill: var(--ds-c-inkt-zacht); flex: none; }
 #pause-menu .ov-agenda li[data-on] .ov-ag-ic { fill: var(--ds-c-ink-geel); }
 
 /* Te doen */
 #pause-menu .td-list { width: 600px; }
 #pause-menu .td-pbar { margin: 0 24px 16px; flex: none; }
 #pause-menu .pm-chips { display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-#pause-menu .pm-chips .m-chip { display: inline-flex; align-items: center; box-shadow: inset 0 0 0 1px var(--line2); }
+#pause-menu .pm-chips .m-chip { display: inline-flex; align-items: center; box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #pause-menu .pm-chips .m-chip:hover { background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); }
 /* de stand die nu geldt: groen, met een vinkje, zoals de gekozen keuze in de rest van het menu */
-#pause-menu .pm-chips .m-chip[aria-pressed="true"] { color: var(--g); background: color-mix(in srgb, var(--ds-c-licht-groen) 14%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ds-c-licht-groen) 60%, transparent); }
+#pause-menu .pm-chips .m-chip[aria-pressed="true"] { color: var(--ds-c-ink-bord); background: color-mix(in srgb, var(--ds-c-licht-groen) 14%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ds-c-licht-groen) 60%, transparent); }
 /* Phosphor check (bold) als masker: het vinkje volgt de tekstkleur, zonder tekstteken (ADR 0041; scripts/ds_laag_test.mjs vergelijkt het pad met phosphordata.js) */
 #pause-menu .pm-chips .m-chip[aria-pressed="true"]::before { content: ''; flex: none; width: 14px; height: 14px; margin-right: 6px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
@@ -260,27 +261,27 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
    geen vier losse chips met een eigen maat. Eén track, vier gelijke stukken, het gekozen stuk
    groen; de regel eronder zegt in gewone taal wat die stand doet. */
 #pause-menu .pm-rowfull { flex-wrap: wrap; row-gap: 10px; }
-#pause-menu .pm-seg { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line2); }
-#pause-menu .pm-segbtn { min-width: 104px; height: 38px; padding: 0 18px; border-radius: 999px; font-family: var(--ds-font-kop); font-size: 22px; letter-spacing: 0.07em; text-align: center; color: var(--mut); transition: background 0.18s, color 0.18s; }
-#pause-menu .pm-segbtn:hover { color: var(--ink); background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); }
-#pause-menu .pm-segbtn[aria-pressed="true"] { color: var(--ds-c-glas); background: var(--g); box-shadow: 0 2px 8px color-mix(in srgb, var(--ds-c-ink-inkt) 35%, transparent); }
-#pause-menu .pm-segbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#pause-menu .pm-seg { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
+#pause-menu .pm-segbtn { min-width: 104px; height: 38px; padding: 0 18px; border-radius: 999px; font-family: var(--ds-font-kop); font-size: 22px; letter-spacing: 0.07em; text-align: center; color: var(--ds-c-inkt-zacht); transition: background 0.18s, color 0.18s; }
+#pause-menu .pm-segbtn:hover { color: var(--ds-zeef-tx); background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); }
+#pause-menu .pm-segbtn[aria-pressed="true"] { color: var(--ds-c-glas); background: var(--ds-c-ink-bord); box-shadow: 0 2px 8px color-mix(in srgb, var(--ds-c-ink-inkt) 35%, transparent); }
+#pause-menu .pm-segbtn:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: 2px; }
 #pause-menu .pm-seg-hint { flex: 1 0 100%; font-size: 16px; line-height: 1.35; }
 #pause-menu .td-next .td-next-t { font-family: var(--ds-font-kop); font-weight: normal; font-size: 30px; letter-spacing: 0.04em; line-height: 1.05; }
 #pause-menu .td-next p { margin: 0; font-size: 18px; }
 #pause-menu .td-h2 { font-size: 48px; }
-#pause-menu .td-fv { font-size: 24px; line-height: 1.3; color: var(--ink); max-width: 240px; }
+#pause-menu .td-fv { font-size: 24px; line-height: 1.3; color: var(--ds-zeef-tx); max-width: 240px; }
 /* één vaste opmaak voor een feit (#607): het label ernaast, de waarde altijd in dezelfde
    cijferstijl, niet afhankelijk van de lengte van de tekst */
 #pause-menu .m-facts .td-fact { flex-direction: row; align-items: baseline; gap: 12px; max-width: 100%; }
 #pause-menu .m-facts .td-fact > span:first-child { flex: none; }
 #pause-menu .m-facts .td-fact .m-num { font-size: 26px; line-height: 1.15; overflow-wrap: anywhere; }
 /* de medaille is een icoon plus het woord (#607) */
-#pause-menu .m-medal-t { font-size: 18px; color: var(--mut); }
+#pause-menu .m-medal-t { font-size: 18px; color: var(--ds-c-inkt-zacht); }
 /* de catalogus in Activiteiten draagt het kaartpictogram van de activiteit (#607) */
 #pause-menu .m-li .td-ico { width: 22px; height: 22px; flex: none; display: block; }
 /* de Dichtbij-filter is een schakelaar, geen keuzerondje (#607) */
-#pause-menu .m-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent); color: var(--ink); }
+#pause-menu .m-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent); color: var(--ds-zeef-tx); }
 #pause-menu .m-chip[aria-pressed="true"] span { opacity: 1; }
 #pause-menu .m-facts .m-fact { max-width: 260px; }
 /* Een feit met een lange waarde (het dichtstbijzijnde herkenningspunt) mag de
@@ -299,32 +300,32 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 
 /* #903-#908: één hero- en statentaal voor de vernieuwde schermen. Zelfde tokens, zelfde
    lettertypen en dezelfde menuvloer als de rest van het menu; alleen de opbouw is rijker. */
-#pause-menu .pm-hero { position: relative; display: flex; flex-direction: column; gap: 10px; margin: 0 24px 18px; padding: 18px 22px 18px 26px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent); box-shadow: inset 0 0 0 1px var(--line2); overflow: hidden; flex: none; }
-#pause-menu .pm-hero::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--g); opacity: 0.85; }
-#pause-menu .pm-hero[data-tone="quiet"]::before { background: var(--line2); opacity: 1; }
+#pause-menu .pm-hero { position: relative; display: flex; flex-direction: column; gap: 10px; margin: 0 24px 18px; padding: 18px 22px 18px 26px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-ink-inkt) 88%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); overflow: hidden; flex: none; }
+#pause-menu .pm-hero::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--ds-c-ink-bord); opacity: 0.85; }
+#pause-menu .pm-hero[data-tone="quiet"]::before { background: var(--ds-c-ink-inkt); opacity: 1; }
 #pause-menu .pm-hero-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; }
 #pause-menu .pm-hero-t { margin: 0; font-family: var(--ds-font-kop); font-weight: normal; font-size: 44px; line-height: 1; letter-spacing: 0.03em; }
 #pause-menu .pm-hero-t.long { font-size: 34px; }
 #pause-menu .pm-hero-lead { margin: 0; max-width: 720px; font-size: 20px; line-height: 1.4; color: color-mix(in srgb, var(--ds-c-creme) 86%, transparent); }
-#pause-menu .pm-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; font-size: 18px; color: var(--mut); }
+#pause-menu .pm-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; font-size: 18px; color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-hero-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 #pause-menu .pm-inner > .pm-hero:first-child { margin-top: 28px; }
 /* #909: de hero van Prestaties staat tussen de tabrij en de lijst: hij houdt zijn hoogte, de
    lijst eronder scrolt (net als bij de andere vernieuwde schermen). */
 #pause-menu .pm-ach > .pm-hero, #pause-menu .pm-inner > .pm-hero { flex: none; }
 #pause-menu .pm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 24px 18px; flex: none; }
-#pause-menu .pm-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--ds-c-creme) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+#pause-menu .pm-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--ds-c-creme) 5%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #pause-menu .pm-stat b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 34px; line-height: 1; letter-spacing: 0.03em; }
-#pause-menu .pm-stat span { font-size: 16px; line-height: 1.25; color: var(--mut); }
+#pause-menu .pm-stat span { font-size: 16px; line-height: 1.25; color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-stat .m-bar { margin-top: 5px; }
 #pause-menu .pm-stat[data-tone="accent"] { background: color-mix(in srgb, var(--ds-c-licht-groen) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 45%, transparent); }
-#pause-menu .pm-stat[data-tone="accent"] b { color: var(--g); }
-#pause-menu .pm-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 15px; letter-spacing: 0.03em; color: var(--mut); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line2); }
-#pause-menu .pm-badge[data-tone="ok"] { color: var(--g); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 55%, transparent); }
+#pause-menu .pm-stat[data-tone="accent"] b { color: var(--ds-c-ink-bord); }
+#pause-menu .pm-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 15px; letter-spacing: 0.03em; color: var(--ds-c-inkt-zacht); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
+#pause-menu .pm-badge[data-tone="ok"] { color: var(--ds-c-ink-bord); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 55%, transparent); }
 #pause-menu .pm-badge[data-tone="warn"] { color: var(--mk-mission, #e8c93a); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-ink-geel) 50%, transparent); }
 #pause-menu .pm-sec { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin: 18px 24px 6px; }
 #pause-menu .pm-sec h3 { margin: 0; font-family: var(--ds-font-kop); font-weight: normal; font-size: 26px; letter-spacing: 0.04em; }
-#pause-menu .pm-sec span { font-size: 16px; color: var(--mut); }
+#pause-menu .pm-sec span { font-size: 16px; color: var(--ds-c-inkt-zacht); }
 
 /* Verhaal > Opdrachten (#912): de volgende stap bovenaan, daaronder de hoofdstukken als één
    rustige lijst. Het huidige hoofdstuk staat open; de rest is één regel met zijn stand. */
@@ -338,9 +339,9 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .td-chapter { display: flex; flex-direction: column; margin-top: 8px; }
 #pause-menu .td-chapter:first-of-type { margin-top: 0; }
 #pause-menu .td-chapter-row { padding: 0 24px; gap: 14px; }
-#pause-menu .td-chapter-ico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--mut); }
+#pause-menu .td-chapter-ico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--ds-c-inkt-zacht); }
 #pause-menu .td-chapter-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .td-chapter.td-here .td-chapter-ico, #pause-menu .td-chapter.td-done .td-chapter-ico { color: var(--g); }
+#pause-menu .td-chapter.td-here .td-chapter-ico, #pause-menu .td-chapter.td-done .td-chapter-ico { color: var(--ds-c-ink-bord); }
 #pause-menu .td-chapter.td-here > .td-chapter-row, #pause-menu .td-chapter.td-here > .td-chapter-head { background: color-mix(in srgb, var(--ds-c-licht-groen) 8%, transparent); }
 #pause-menu .td-chapter-open { margin-top: 10px; }
 #pause-menu .td-chapter-head { margin: 0; padding-top: 18px; }
@@ -349,24 +350,24 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .td-why { max-width: 640px; padding-bottom: 8px; }
 /* #1010 punt 8: de uitleg per hoofdstuk is een vouw (dicht), zodat de lijst met stappen bovenaan blijft; Verhaal telt zo één alinea minder */
 #pause-menu .td-why > summary { cursor: pointer; min-height: var(--ds-doel-aanraken, 44px); display: flex; align-items: center; }
-#pause-menu .td-why > summary:hover { color: var(--g); }
-#pause-menu .td-why > summary:focus-visible { outline: var(--ds-focus-dikte, 3px) solid var(--ds-focus, currentColor); outline-offset: var(--ds-focus-afstand, 2px); }
+#pause-menu .td-why > summary:hover { color: var(--ds-c-ink-bord); }
+#pause-menu .td-why > summary:focus-visible { outline: var(--ds-focus-dikte, 3px) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand, 2px); }
 #pause-menu .td-why > p { margin: 4px 0 0; }
 /* Activiteiten (#907, #999): bovenaan de filters (soort en Dichtbij), daaronder Begin hier en de lijst per soort; de telling staat in de bladregel. */
 /* Activiteiten (#907): een kop met de telling, daaronder de filters en de lijst per soort. */
 #pause-menu .td-acthero { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px 16px; margin: 0 24px 12px; padding: 4px 0; flex: none; }
 #pause-menu .td-acthero .m-chips { flex: 0 1 auto; min-width: 0; padding: 0; }
 #pause-menu .td-acthero .m-chips[role="group"] { flex: none; padding-right: 16px; border-right: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
-#pause-menu .td-begin { margin: 0 24px 16px; padding: 14px 16px 8px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+#pause-menu .td-begin { margin: 0 24px 16px; padding: 14px 16px 8px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #pause-menu .td-begin .m-gh { padding: 0 0 4px; }
 #pause-menu .td-begin-list { display: flex; flex-direction: column; gap: 4px; }
 #pause-menu .td-begin-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 4px; }
-#pause-menu .td-begin-nr { font-family: var(--ds-font-kop); font-size: 22px; line-height: 1; text-align: center; color: var(--g); }
+#pause-menu .td-begin-nr { font-family: var(--ds-font-kop); font-size: 22px; line-height: 1; text-align: center; color: var(--ds-c-ink-bord); }
 #pause-menu .td-begin-row { padding: 0 8px; }
-#pause-menu .td-passport { margin: 0 24px 16px; padding: 14px 16px 6px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+#pause-menu .td-passport { margin: 0 24px 16px; padding: 14px 16px 6px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #pause-menu .td-passport .m-gh { padding: 0 0 6px; }
 #pause-menu .td-passport-row { display: flex; align-items: center; gap: 14px; }
-#pause-menu .td-passport-row .m-num { font-size: 34px; color: var(--g); }
+#pause-menu .td-passport-row .m-num { font-size: 34px; color: var(--ds-c-ink-bord); }
 #pause-menu .td-passport-row .m-bar { flex: 1; max-width: 360px; }
 #pause-menu .td-passport-row .mut { font-size: 16px; }
 #pause-menu .td-group { display: flex; flex-direction: column; }
@@ -440,29 +441,29 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 
 /* #911: waar je bent in de rail, rechts in de bladkop ("Spelen · 2 van 5"). Ook dit is
    tekst, geen decoratie: --mut haalt op de donkere kaart ruim 4,5:1. */
-#pause-menu .pm-sheet-pos { font-size: 15px; letter-spacing: 0.04em; color: var(--mut); }
+#pause-menu .pm-sheet-pos { font-size: 15px; letter-spacing: 0.04em; color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-sheet-pos:empty { display: none; }
 
 /* #898: het voortgangsblok onder de hero van Overzicht: één percentage, één balk, en de vier
    onderdelen in gewone taal ernaast. Hetzelfde cijfer als het chipje op de HUD. */
-#pause-menu .pm-progress { display: flex; flex-direction: column; gap: 8px; margin: 0 24px 18px; padding: 14px 18px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+#pause-menu .pm-progress { display: flex; flex-direction: column; gap: 8px; margin: 0 24px 18px; padding: 14px 18px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #pause-menu .pm-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 #pause-menu .pm-progress-pct { display: inline-flex; align-items: baseline; gap: 6px; }
-#pause-menu .pm-progress-pct b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 38px; line-height: 1; letter-spacing: 0.03em; color: var(--g); }
+#pause-menu .pm-progress-pct b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 38px; line-height: 1; letter-spacing: 0.03em; color: var(--ds-c-ink-bord); }
 #pause-menu .pm-progress-pct .mut { font-size: 16px; }
 #pause-menu .pm-progress .m-bar { height: 6px; }
 #pause-menu .pm-progress-parts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 2px 0 0; padding: 0; list-style: none; }
 #pause-menu .pm-progress-parts li { display: flex; align-items: baseline; gap: 8px; font-size: 16px; }
-#pause-menu .pm-progress-parts li > span:first-child { color: var(--ink); }
+#pause-menu .pm-progress-parts li > span:first-child { color: var(--ds-zeef-tx); }
 
 /* #891: de drie moeilijkheidsstanden naast elkaar, met de gevolgen erbij; de gekozen stand licht op */
 #pause-menu .pm-diff { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 24px 18px; }
-#pause-menu .pm-diff-intro, #pause-menu .pm-diff-note { flex: none; margin: 0 24px 12px; max-width: 62ch; font-size: 16px; line-height: 1.4; color: var(--mut); } /* #1275: op dezelfde linkerrand (24 px) als de rijen */
-#pause-menu .pm-diff-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+#pause-menu .pm-diff-intro, #pause-menu .pm-diff-note { flex: none; margin: 0 24px 12px; max-width: 62ch; font-size: 16px; line-height: 1.4; color: var(--ds-c-inkt-zacht); } /* #1275: op dezelfde linkerrand (24 px) als de rijen */
+#pause-menu .pm-diff-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #pause-menu .pm-diff-row b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 26px; line-height: 1; letter-spacing: 0.04em; }
-#pause-menu .pm-diff-row span { font-size: 15px; line-height: 1.3; color: var(--mut); }
+#pause-menu .pm-diff-row span { font-size: 15px; line-height: 1.3; color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-diff-row[data-on] { background: color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ds-c-licht-groen) 55%, transparent); }
-#pause-menu .pm-diff-row[data-on] b { color: var(--g); }
+#pause-menu .pm-diff-row[data-on] b { color: var(--ds-c-ink-bord); }
 /* #1275: onder de kiezer staat alleen het gekozen niveau; de drie naast elkaar staan in het zijpaneel */
 #pause-menu .pm-diff-een { grid-template-columns: 1fr; }
 #pause-menu .pm-diff-een .pm-diff-row:not([data-on]) { display: none; }
@@ -471,11 +472,11 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* #894: de vaste toetsen en de toetsen met meer taken, als twee kleine blokken in het paneel */
 #pause-menu .pm-fixed, #pause-menu .pm-keyreuse { display: flex; flex-direction: column; gap: 6px; }
 #pause-menu .pm-fixed-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; gap: 10px; font-size: 16px; }
-#pause-menu .pm-fixed-row .m-kc { justify-self: start; }
-#pause-menu .pm-keyreuse { margin: 6px 0 2px; padding-top: 10px; border-top: 1px solid var(--line); }
+#pause-menu .pm-fixed-row .ds-z-toets { justify-self: start; }
+#pause-menu .pm-keyreuse { margin: 6px 0 2px; padding-top: 10px; border-top: 1px solid var(--ds-c-ink-inkt); }
 #pause-menu .pm-keyreuse b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 22px; letter-spacing: 0.04em; }
-#pause-menu .pm-keyreuse-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; gap: 10px; font-size: 16px; color: var(--mut); }
-#pause-menu .pm-keyreuse-row .m-kc { justify-self: start; }
+#pause-menu .pm-keyreuse-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; gap: 10px; font-size: 16px; color: var(--ds-c-inkt-zacht); }
+#pause-menu .pm-keyreuse-row .ds-z-toets { justify-self: start; }
 /* op een smal venster staan de drie standen onder elkaar in plaats van naast elkaar */
 @media (max-width: 1100px) { #pause-menu .pm-diff { grid-template-columns: 1fr; } }
 @media (max-height: 820px) {
@@ -484,30 +485,30 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
   #pause-menu .td-list { width: 560px; }
 }
 #pause-menu[data-active-tab="overzicht"] .pm-sheet-head { display: none; }
-#pause-menu .m-tabs .m-bt { height: 56px; }
-#pause-menu .m-tabs .m-bt[aria-pressed="true"] { color: var(--g); }
+#pause-menu .m-tabs .ds-z-knop--ghost { height: 56px; }
+#pause-menu .m-tabs .ds-z-knop--ghost[aria-pressed="true"] { color: var(--ds-c-ink-bord); }
 
 /* Telefoon */
 #pause-menu .ph-head { display: flex; align-items: center; gap: 24px; }
-#pause-menu .av.lg { flex: none; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; font-family: var(--ds-font-kop); font-size: 44px; color: var(--g); background: color-mix(in srgb, var(--ds-c-licht-groen) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ds-c-licht-groen) 40%, transparent); padding-top: 4px; }
+#pause-menu .av.lg { flex: none; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; font-family: var(--ds-font-kop); font-size: 44px; color: var(--ds-c-ink-bord); background: color-mix(in srgb, var(--ds-c-licht-groen) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ds-c-licht-groen) 40%, transparent); padding-top: 4px; }
 #pause-menu .ph-bubble { align-self: stretch; padding: 20px 24px; border-radius: 16px 16px 16px 4px; background: color-mix(in srgb, var(--ds-c-creme) 7%, transparent); font-size: 22px; line-height: 1.4; max-width: 640px; }
 #pause-menu .ph-acts { flex-wrap: wrap; gap: 16px; }
 #pause-menu .ph-thread { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; scrollbar-width: thin; flex: 1; min-height: 0; }
 #pause-menu .ph-msg { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
 #pause-menu .ph-msg > span { font-size: 18px; }
 #pause-menu .ph-msg p { padding: 14px 18px; border-radius: 16px 16px 16px 4px; background: color-mix(in srgb, var(--ds-c-creme) 7%, transparent); font-size: 20px; line-height: 1.4; }
-#pause-menu .m-li .v.g { color: var(--g); }
+#pause-menu .m-li .v.g { color: var(--ds-c-ink-bord); }
 
 /* panes: stacks of facts, sticky actions, status lines */
 #pause-menu .td-stack { flex-direction: column; flex-wrap: nowrap; gap: 20px; }
-#pause-menu .m-pane .red { color: var(--redtx); }
-#pause-menu .m-pane .g { color: var(--g); }
+#pause-menu .m-pane .red { color: var(--ds-c-rood-tx); }
+#pause-menu .m-pane .g { color: var(--ds-c-ink-bord); }
 #pause-menu .m-pane p:empty { display: none; }
 #pause-menu .cheat-ic { display: inline-flex; flex: none; }
 #pause-menu .cheat-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #pause-menu .cheat-sum { margin: 0; padding: 10px 24px 6px; }
 #pause-menu .st-pick { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 24px 16px; }
-#pause-menu .st-pick .m-chip { box-shadow: inset 0 0 0 1px var(--line2); }
+#pause-menu .st-pick .m-chip { box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 
 /* Garage */
 /* #892: het model en de draaihint staan onder elkaar in plaats van over elkaar; de hint is een
@@ -520,9 +521,9 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* achter de live preview: het silhouet en een stilstaand beeld uit dezelfde renderer (#435) */
 #pause-menu .gar-stage > svg { position: absolute; inset: 0; margin: auto; width: 168px; height: 168px; opacity: 0.85; pointer-events: none; }
 #pause-menu .gar-stage .gar-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-#pause-menu .gar-stage .gar-hint { position: static; flex: none; display: flex; align-items: center; gap: 6px; min-height: 30px; padding-top: 4px; font-size: max(18px, var(--menu-min)); color: var(--mut); pointer-events: none; }
+#pause-menu .gar-stage .gar-hint { position: static; flex: none; display: flex; align-items: center; gap: 6px; min-height: 30px; padding-top: 4px; font-size: max(18px, var(--menu-min)); color: var(--ds-c-inkt-zacht); pointer-events: none; }
 /* de toets- of padplaatjes in de draaihint blijven klein naast de 18 px-tekst (#610) */
-#pause-menu .gar-stage .gar-hint .m-kc { min-width: 26px; height: 26px; padding: 0 6px; font-size: max(15px, var(--menu-min)); }
+#pause-menu .gar-stage .gar-hint .ds-z-toets { font-size: max(15px, var(--menu-min)); }
 #pause-menu .gar-dot { display: inline-block; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 50%, transparent); vertical-align: -2px; }
 #pause-menu .gar-msg { font-size: max(18px, var(--menu-min)); min-height: 24px; }
 /* Review 0.62: menu.css maakt .m-pane > .m-acts.td-acts plakkerig (position: sticky) voor
@@ -539,7 +540,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .gar-viewer .pm-stat { padding: 8px 12px; }
 #pause-menu .gar-viewer .pm-stat b { font-size: 28px; }
 #pause-menu .gar-where { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: max(18px, var(--menu-min)); }
-#pause-menu .gar-where b { font-family: var(--ds-font-kop); font-weight: normal; font-size: max(24px, var(--menu-min)); letter-spacing: 0.04em; color: var(--g); }
+#pause-menu .gar-where b { font-family: var(--ds-font-kop); font-weight: normal; font-size: max(24px, var(--menu-min)); letter-spacing: 0.04em; color: var(--ds-c-ink-bord); }
 #pause-menu .gar-look { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: max(18px, var(--menu-min)); }
 #pause-menu .gar-look .mut { font-size: max(16px, var(--menu-min)); }
 #pause-menu .gar-meme { font-size: max(17px, var(--menu-min)); line-height: 1.35; }
@@ -566,7 +567,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .gar-card .gar-ph .gar-turn { opacity: 0; }
 #pause-menu .gar-card .gar-ph .gar-turn.on { opacity: 1; }
 #pause-menu .gar-st { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-#pause-menu .gar-st svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; color: var(--mut); }
+#pause-menu .gar-st svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; color: var(--ds-c-inkt-zacht); }
 #pause-menu .gar-st .v { font-size: max(22px, var(--menu-min)); }
 
 /* Prestaties */
@@ -575,7 +576,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .pa-total .m-bar { width: 120px; }
 #pause-menu .pa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 8px 24px 16px; }
 #pause-menu .pa-cell { display: flex; flex-direction: column; gap: 2px; font-size: 18px; min-width: 0; }
-#pause-menu .pa-cell .bebas { font-size: 28px; color: var(--ink); }
+#pause-menu .pa-cell .bebas { font-size: 28px; color: var(--ds-zeef-tx); }
 #pause-menu .pa-fig-k { display: flex; align-items: center; gap: 8px; }
 #pause-menu .pa-fig-k .pa-ico { margin-right: 0; }
 #pause-menu .pa-inline { display: flex; align-items: center; gap: 12px; }
@@ -598,7 +599,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .pa-leeg { display: flex; flex-direction: column; gap: 4px; padding: 18px 24px 8px; }
 #pause-menu .pa-leeg b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 28px; letter-spacing: 0.03em; }
 #pause-menu .pa-leeg .m-note { max-width: 520px; }
-#pause-menu .m-disc .bebas { font-size: 22px; color: var(--mut); margin-left: auto; }
+#pause-menu .m-disc .bebas { font-size: 22px; color: var(--ds-c-inkt-zacht); margin-left: auto; }
 #pause-menu .m-disc .m-bar + .bebas { margin-left: 0; }
 
 /* Besturing */
@@ -608,23 +609,23 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .pm-cgroup { break-inside: avoid; margin: 0 0 24px; padding: 0; }
 #pause-menu .pm-cgroup:focus-visible { outline-offset: 4px; }
 #pause-menu .pm-cgroup[hidden], #pause-menu .pm-crow[hidden] { display: none; }
-#pause-menu .pm-cgroup h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.18em; color: var(--mut); text-transform: uppercase; }
+#pause-menu .pm-cgroup h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.18em; color: var(--ds-c-inkt-zacht); text-transform: uppercase; }
 #pause-menu .pm-cgroup h3 .pm-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .pm-crow { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 48px; padding: 6px 0; box-shadow: inset 0 -1px 0 var(--line); font-size: 18px; line-height: 1.3; }
+#pause-menu .pm-crow { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 48px; padding: 6px 0; box-shadow: inset 0 -1px 0 var(--ds-c-ink-inkt); font-size: 18px; line-height: 1.3; }
 #pause-menu .pm-ckeys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-#pause-menu .pm-k-sep { color: var(--mut); font-size: 16px; margin: 0 2px; }
+#pause-menu .pm-k-sep { color: var(--ds-c-inkt-zacht); font-size: 16px; margin: 0 2px; }
 #pause-menu .pm-cempty { padding-left: 24px; }
-#pause-menu .pm-bind .m-kc { min-width: 48px; }
+#pause-menu .pm-bind .ds-z-toets { min-width: 48px; }
 /* de varianten van een actie (heli, vliegtuig, trein) staan op een tweede, stillere regel
    in plaats van in dezelfde zin; de hoofdactie blijft de grote regel */
-#pause-menu .pm-bind .pm-ook { font-size: max(14px, var(--menu-min)); color: var(--mut); }
+#pause-menu .pm-bind .pm-ook { font-size: max(14px, var(--menu-min)); color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-bind-ook { margin: var(--ds-s-3) 0 0; }
 #pause-menu .pm-bind-ook[hidden] { display: none; }
 #pause-menu .pm-bind-ook-kop { display: block; font-family: var(--ds-font-kop); font-size: var(--ds-t-label); letter-spacing: 0.04em; }
 #pause-menu .pm-bind-ook ul { margin: var(--ds-s-1) 0 0; padding-left: 1.2em; }
 #pause-menu .pm-bind-ook li { margin: 2px 0; }
-#pause-menu .pm-bind.pm-changed .m-kc { box-shadow: inset 0 0 0 1.5px var(--g); color: var(--g); }
-#pause-menu .pm-bind.pm-waiting { background: color-mix(in srgb, var(--ds-c-licht-groen) 18%, transparent); box-shadow: inset 4px 0 0 var(--g); }
+#pause-menu .pm-bind.pm-changed .ds-z-toets { box-shadow: inset 0 0 0 1.5px var(--ds-c-ink-bord); color: var(--ds-c-ink-bord); }
+#pause-menu .pm-bind.pm-waiting { background: color-mix(in srgb, var(--ds-c-licht-groen) 18%, transparent); box-shadow: inset 4px 0 0 var(--ds-c-ink-bord); }
 #pause-menu .pm-padcap { display: inline-flex; }
 #pause-menu .pm-padcap .pm-pad-g svg { width: 32px; height: 32px; }
 #pause-menu .pm-cinner > .m-main { padding-top: 32px; }
@@ -634,16 +635,16 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .pm-binds[hidden] { display: none; }
 #pause-menu .pm-binds:not([hidden]) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 /* the canonical keycap (DESIGN_SYSTEM.md) also in the menu */
-#pause-menu .pm-ckeys .hud-key { background: var(--ds-c-toets-vlak); border: 0; border-radius: 5px; color: var(--ds-c-glas); font-family: var(--ds-font-tekst); font-weight: bold; text-shadow: none; box-shadow: 0 2px 0 var(--ds-c-toets-rand), 0 0 0 1px color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent); }
+#pause-menu .pm-ckeys .ds-z-toets { background: var(--ds-c-toets-vlak); border: 0; border-radius: 5px; color: var(--ds-c-glas); font-family: var(--ds-font-tekst); font-weight: bold; text-shadow: none; box-shadow: 0 2px 0 var(--ds-c-toets-rand), 0 0 0 1px color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent); }
 
 /* Kaart (mapview.js, embedded): the map is the screen; title and search top left,
    layers top right, your route bottom left, zoom bottom right. */
-#pause-menu .mapview-overlay.embedded { position: absolute; inset: 0; background: var(--ds-c-glas-2); font-family: var(--ds-font-tekst); color: var(--ink); overflow: hidden; border: 0; }
+#pause-menu .mapview-overlay.embedded { position: absolute; inset: 0; background: var(--ds-c-glas-2); font-family: var(--ds-font-tekst); color: var(--ds-zeef-tx); overflow: hidden; border: 0; }
 #pause-menu .mapview-overlay.embedded .mapview-body { position: absolute; inset: 0; display: block; }
 #pause-menu .mapview-overlay.embedded .mapview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #pause-menu .mapview-overlay.embedded .mapview-body::after { content: ''; position: absolute; inset: 0; z-index: var(--ds-laag-sluier); pointer-events: none; background: radial-gradient(ellipse at 55% 50%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 45%, color-mix(in srgb, var(--ds-c-glas) 85%, transparent) 100%), linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 85%, transparent) 0%, color-mix(in srgb, var(--ds-c-glas) 0%, transparent) 30%) /* ds3-effect: vignet over de ingebedde kaart */; }
 #pause-menu .mapview-overlay.embedded .mapview-body > :not(canvas) { z-index: var(--ds-laag-kop); }
-#pause-menu .mapview-overlay.embedded .mapview-header { position: absolute; inset: 0; z-index: var(--ds-laag-kop); display: block; padding: 0; border: 0; background: none; pointer-events: none; text-shadow: none; font-weight: normal; letter-spacing: 0; color: var(--ink); }
+#pause-menu .mapview-overlay.embedded .mapview-header { position: absolute; inset: 0; z-index: var(--ds-laag-kop); display: block; padding: 0; border: 0; background: none; pointer-events: none; text-shadow: none; font-weight: normal; letter-spacing: 0; color: var(--ds-zeef-tx); }
 #pause-menu .mapview-overlay.embedded .mv-hl { position: absolute; left: 80px; top: var(--mt); width: 560px; display: flex; flex-direction: column; gap: 24px; }
 #pause-menu .mapview-overlay.embedded .mv-hl > * { pointer-events: auto; }
 #pause-menu .mapview-overlay.embedded .mv-hl .mapview-title { pointer-events: none; font-size: 80px; white-space: nowrap; }
@@ -655,12 +656,12 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .mapview-overlay.embedded .mapview-search input::placeholder { color: color-mix(in srgb, var(--ds-c-creme) 62%, transparent); }
 #pause-menu .mapview-overlay.embedded .mapview-results { position: absolute; left: 0; right: 0; top: 64px; z-index: var(--ds-laag-drijver); margin: 0; padding: 8px; max-height: 420px; overflow-y: auto; border-radius: 16px; background: color-mix(in srgb, var(--ds-c-glas) 96%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 10%, transparent), 0 24px 48px color-mix(in srgb, var(--ds-c-ink-inkt) 40%, transparent); list-style: none; }
 #pause-menu .mapview-overlay.embedded .mapview-results li { display: flex; justify-content: space-between; gap: 16px; min-height: 48px; align-items: center; padding: 0 16px; border-radius: 8px; font-size: 20px; cursor: pointer; }
-#pause-menu .mapview-overlay.embedded .mapview-results li[aria-selected="true"], #pause-menu .mapview-overlay.embedded .mapview-results li:hover { background: color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent); box-shadow: inset 4px 0 0 var(--g); }
-#pause-menu .mapview-overlay.embedded .mapview-results .kind { color: var(--mut); font-size: 18px; }
+#pause-menu .mapview-overlay.embedded .mapview-results li[aria-selected="true"], #pause-menu .mapview-overlay.embedded .mapview-results li:hover { background: color-mix(in srgb, var(--ds-c-licht-groen) 12%, transparent); box-shadow: inset 4px 0 0 var(--ds-c-ink-bord); }
+#pause-menu .mapview-overlay.embedded .mapview-results .kind { color: var(--ds-c-inkt-zacht); font-size: 18px; }
 #pause-menu .mapview-overlay.embedded .mv-hr { position: absolute; right: 80px; top: var(--mt); display: flex; align-items: flex-start; gap: 16px; pointer-events: none; }
 #pause-menu .mapview-overlay.embedded .mv-hr > * { pointer-events: auto; }
 #pause-menu .mv-layers { background: color-mix(in srgb, var(--ds-c-glas) 75%, transparent); }
-#pause-menu .mv-layers-n { font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; color: var(--mut); }
+#pause-menu .mv-layers-n { font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; color: var(--ds-c-inkt-zacht); }
 #pause-menu .mapview-overlay.embedded .mapview-legend { position: absolute; right: 152px; top: calc(var(--mt) + 72px); width: 420px; max-height: calc(100% - var(--mt) - 72px - 104px); margin: 0; padding: 24px 24px 32px; gap: 8px; border-radius: 16px; background: color-mix(in srgb, var(--ds-c-glas) 94%, transparent); border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 10%, transparent), 0 24px 48px color-mix(in srgb, var(--ds-c-ink-inkt) 40%, transparent); overflow: hidden; display: flex; flex-direction: column; }
 /* QA 0.62.0: de titel en de uitleg blijven staan; de laagjes scrollen in hun eigen vak
    naast de zoomknoppen, met een zachte onderrand i.p.v. een harde afkap. */
@@ -668,43 +669,43 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
   -webkit-mask-image: linear-gradient(180deg, var(--ds-c-ink-inkt) calc(100% - 30px), transparent 100%);
   mask-image: linear-gradient(180deg, var(--ds-c-ink-inkt) calc(100% - 30px), transparent 100%); }
 #pause-menu .mapview-overlay.embedded .mapview-legend[hidden] { display: none; }
-#pause-menu .mapview-overlay.embedded .mapview-legend h3 { font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.18em; color: var(--mut); text-transform: uppercase; margin: 0 0 4px; }
+#pause-menu .mapview-overlay.embedded .mapview-legend h3 { font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.18em; color: var(--ds-c-inkt-zacht); text-transform: uppercase; margin: 0 0 4px; }
 #pause-menu .mapview-overlay.embedded .mapview-legend .mv-leg-hint { display: none; }
 #pause-menu .mapview-overlay.embedded .mapview-legend .mv-grp { border: 0; background: none; border-radius: 0; scroll-snap-align: start; }
-#pause-menu .mapview-overlay.embedded .mapview-legend .mv-grp-head { padding: 12px 0 8px; font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.05em; color: var(--ink); }
+#pause-menu .mapview-overlay.embedded .mapview-legend .mv-grp-head { padding: 12px 0 8px; font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.05em; color: var(--ds-zeef-tx); }
 #pause-menu .mapview-overlay.embedded .mapview-legend li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 8px; border-radius: 8px; font-size: 18px; }
 #pause-menu .mapview-overlay.embedded .mapview-legend li[role="switch"]:hover { background: color-mix(in srgb, var(--ds-c-creme) 5%, transparent); }
 #pause-menu .mapview-overlay.embedded .mapview-legend li > span:nth-child(2) { flex: 1; min-width: 0; }
-#pause-menu .mapview-overlay.embedded .mapview-legend .note, #pause-menu .mapview-overlay.embedded .mapview-legend .always { font-size: 16px; color: var(--mut); }
+#pause-menu .mapview-overlay.embedded .mapview-legend .note, #pause-menu .mapview-overlay.embedded .mapview-legend .always { font-size: 16px; color: var(--ds-c-inkt-zacht); }
 #pause-menu .mapview-overlay.embedded .mapview-legend .chk { width: 48px; height: 28px; border-radius: 14px; background: color-mix(in srgb, var(--ds-c-creme) 18%, transparent); flex: none; }
 #pause-menu .mapview-overlay.embedded .mapview-legend .chk::after { top: 4px; left: 4px; width: 20px; height: 20px; }
-#pause-menu .mapview-overlay.embedded .mapview-legend li[aria-checked="true"] .chk { background: var(--g); }
+#pause-menu .mapview-overlay.embedded .mapview-legend li[aria-checked="true"] .chk { background: var(--ds-c-ink-bord); }
 #pause-menu .mapview-overlay.embedded .mapview-legend li[aria-checked="true"] .chk::after { transform: translateX(20px); background: var(--ds-c-glas); }
-#pause-menu .mapview-overlay.embedded .mapview-legend li:focus-visible, #pause-menu .mapview-overlay.embedded .mapview-legend .mv-grp-head:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+#pause-menu .mapview-overlay.embedded .mapview-legend li:focus-visible, #pause-menu .mapview-overlay.embedded .mapview-legend .mv-grp-head:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: -2px; }
 #pause-menu .mapview-overlay.embedded .mapview-zoom { position: absolute; left: auto; right: 80px; bottom: 112px; display: flex; flex-direction: column; gap: 8px; }
-#pause-menu .mapview-overlay.embedded .mapview-zoom .m-bg { width: 56px; height: 56px; padding: 0; background: color-mix(in srgb, var(--ds-c-glas) 75%, transparent); }
+#pause-menu .mapview-overlay.embedded .mapview-zoom .ds-z-knop--secundair { width: 56px; height: 56px; padding: 0; background: color-mix(in srgb, var(--ds-c-glas) 75%, transparent); }
 #pause-menu .mapview-overlay.embedded .mv-goal { position: absolute; left: 80px; bottom: 112px; max-width: 640px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 #pause-menu .mapview-overlay.embedded .mv-goal:has(.mapview-route:empty):has([data-act="clear"][hidden]) { display: none; }
-#pause-menu .mapview-overlay.embedded .mapview-route { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 24px; line-height: 1.2; white-space: normal; color: var(--ink); }
+#pause-menu .mapview-overlay.embedded .mapview-route { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 24px; line-height: 1.2; white-space: normal; color: var(--ds-zeef-tx); }
 #pause-menu .mapview-overlay.embedded .mapview-route > span + span { margin: 0; }
 #pause-menu .mapview-overlay.embedded .mapview-route button { margin-left: 12px; padding: 0 10px; height: 32px; font-family: var(--ds-font-kop); font-size: 18px; letter-spacing: 0.05em; border-radius: 6px; border: 0; box-shadow: inset 0 0 0 1px currentColor; }
-#pause-menu .mapview-overlay.embedded .mapview-osm { left: 80px; bottom: 3.7%; padding: 0; background: none; font-size: 18px; color: var(--mut); }
-#pause-menu .mapview-overlay.embedded .mapview-tp { top: calc(var(--mt) + 8px); padding: 0 24px; height: 48px; display: flex; align-items: center; border-radius: 24px; font-size: 22px; background: var(--g); color: var(--ds-c-glas); }
+#pause-menu .mapview-overlay.embedded .mapview-osm { left: 80px; bottom: 3.7%; padding: 0; background: none; font-size: 18px; color: var(--ds-c-inkt-zacht); }
+#pause-menu .mapview-overlay.embedded .mapview-tp { top: calc(var(--mt) + 8px); padding: 0 24px; height: 48px; display: flex; align-items: center; border-radius: 24px; font-size: 22px; background: var(--ds-c-ink-bord); color: var(--ds-c-glas); }
 #pause-menu .mapview-overlay.embedded .mapview-tp[hidden] { display: none; }
 #pause-menu .mapview-overlay.embedded .mapview-tooltip { padding: 6px 14px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--ds-c-glas) 92%, transparent); font-size: 18px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 12%, transparent); }
-#pause-menu .mapview-overlay.embedded .mapview-card { left: auto !important; top: auto !important; right: 168px; bottom: 112px; max-height: calc(100% - 252px); overflow-y: auto; overscroll-behavior: contain; width: 400px; max-width: none; display: flex; flex-direction: column; gap: 16px; padding: 32px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--ds-c-glas) 92%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 8%, transparent), 0 24px 48px color-mix(in srgb, var(--ds-c-ink-inkt) 30%, transparent); animation: m-up var(--ds-m-max) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+#pause-menu .mapview-overlay.embedded .mapview-card { left: auto; top: auto; right: 168px; bottom: 112px; max-height: calc(100% - 252px); overflow-y: auto; overscroll-behavior: contain; width: 400px; max-width: none; display: flex; flex-direction: column; gap: 16px; padding: 32px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--ds-c-glas) 92%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 8%, transparent), 0 24px 48px color-mix(in srgb, var(--ds-c-ink-inkt) 30%, transparent); animation: m-up var(--ds-m-max) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 #pause-menu .mapview-overlay.embedded .mapview-card[hidden] { display: none; }
 #pause-menu .mapview-overlay.embedded .mapview-card > * { flex-shrink: 0; }   /* #1054: de kaart scrolt binnen het scherm in plaats van boven af te kappen */
 #pause-menu .mapview-overlay.embedded .mapview-card .mv-ico { display: none; }
 #pause-menu .mapview-overlay.embedded .mapview-card > div { gap: 12px; }
 #pause-menu .mapview-overlay.embedded .mapview-card b { font-family: var(--ds-font-kop); font-size: 44px; line-height: 0.95; letter-spacing: 0.04em; }
-#pause-menu .mapview-overlay.embedded .mapview-card small, #pause-menu .mapview-overlay.embedded .mapview-card .mv-rec { font-size: 18px; color: var(--mut); letter-spacing: 0; }
+#pause-menu .mapview-overlay.embedded .mapview-card small, #pause-menu .mapview-overlay.embedded .mapview-card .mv-rec { font-size: 18px; color: var(--ds-c-inkt-zacht); letter-spacing: 0; }
 #pause-menu .mapview-overlay.embedded .mapview-card .mv-btns { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
-#pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn { height: 56px; padding: 0 28px; border-radius: 8px; border: 0; background: var(--g); color: var(--ds-c-glas); font-family: var(--ds-font-kop); font-size: 26px; letter-spacing: 0.06em; cursor: pointer; }
+#pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn { height: 56px; padding: 0 28px; border-radius: 8px; border: 0; background: var(--ds-c-ink-bord); color: var(--ds-c-glas); font-family: var(--ds-font-kop); font-size: 26px; letter-spacing: 0.06em; cursor: pointer; }
 #pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn:hover { background: var(--ds-c-licht-groen); }
 #pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn.ghost { height: 40px; padding: 0 8px; background: none; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); font-size: 22px; }
-#pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn.ghost:hover { color: var(--ink); }
-#pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+#pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn.ghost:hover { color: var(--ds-zeef-tx); }
+#pause-menu .mapview-overlay.embedded .mapview-card .mapview-btn:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: 4px; }
 #pause-menu .mapview-overlay.embedded .mapview-card .mv-pip { width: 20px; height: 20px; }
 #pause-menu .mapview-overlay.embedded .mapview-title { display: block; }
 #pause-menu .td-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; }
@@ -713,14 +714,14 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .m-disc > .bebas { min-width: 64px; text-align: right; }
 #pause-menu .vh-stage { height: 230px; }
 #pause-menu .mapview-overlay.embedded .mv-goal:has([data-act="avoid"]:not([hidden])) { display: flex; }
-#pause-menu .mapview-overlay.embedded .mv-goal [data-act="avoid"][aria-pressed="true"] { color: var(--g); }
+#pause-menu .mapview-overlay.embedded .mv-goal [data-act="avoid"][aria-pressed="true"] { color: var(--ds-c-ink-bord); }
 #pause-menu .mapview-overlay.embedded .mv-goal [data-act="avoid"][hidden] { display: none; }
 
 /* Kaart (#132, #602): de rustige kaart zonder vaste legenda- en routebalk. De knop
    Lagen rechtsboven haalt de legenda erbij (ook switches voor de lagen), dus een laag
    aan- of uitzetten kan weer; de legenda opent de eerste keer vanzelf en sluit met Esc.
    De reisbalk onderaan blijft weg: doel wissen gaat met Del of rechtsklik. */
-#pause-menu .mapview-overlay.embedded .mv-goal { display: none !important; }
+#pause-menu .mapview-overlay.embedded .mv-goal { display: none; }
 
 /* prestatiepictogrammen (#191) */
 .pa-ico { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-right: 8px; color: currentColor; opacity: 0.8; vertical-align: middle; }
@@ -772,8 +773,8 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
   /* QA 29-11: de railgroepen liggen naast elkaar in de balk (zonder kop), de Overzicht-kolommen onder elkaar, lijst en detail zonder vaste hoogte */
   #pause-menu .pm-rail-group { flex: none; flex-direction: row; align-items: center; gap: 4px; }
   #pause-menu .pm-rail-h { display: none; }
-  #pause-menu .sp-body { grid-template-columns: minmax(0, 1fr) !important; }
-  #pause-menu .m-main > .m-list, #pause-menu .m-main > .m-pane { flex: none !important; height: auto !important; max-height: none; }
+  #pause-menu .sp-body { grid-template-columns: minmax(0, 1fr); }
+  #pause-menu .m-main > .m-list, #pause-menu .m-main > .m-pane { flex: none; height: auto; max-height: none; }
   /* de balk is 56 px hoog en schuift zijwaarts zonder schuifbalk; het blad begint eronder; Overzicht scrolt in plaats van samen te drukken */
   #pause-menu .pm-rail { height: 56px; overflow: hidden; }
   #pause-menu .pm-inner.pm-game { scrollbar-width: none; height: 100%; }
@@ -788,33 +789,33 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* Samen spelen (lobbyui.js, #95): kop, tekst, code, invoer en knoppen in de menustijl; ook in het wachtscherm (.coop-hold) */
 #pause-menu .pm-samen { display: flex; flex-direction: column; gap: 12px; max-width: 952px; padding: 32px 64px 40px; overflow: visible; }
 /* the sheet already has the title: the lobby's own one is dropped, and Foto's gets the same inset as the other sections (m-main: 64px) */
-#pause-menu .pm-samen .coop-title { display: block; margin: 0; font-family: var(--ds-font-kop); font-weight: normal; font-size: 40px; line-height: 1; letter-spacing: 0.03em; color: var(--ink); }
+#pause-menu .pm-samen .coop-title { display: block; margin: 0; font-family: var(--ds-font-kop); font-weight: normal; font-size: 40px; line-height: 1; letter-spacing: 0.03em; color: var(--ds-zeef-tx); }
 #pause-menu .pm-fotos { overflow-y: auto; scrollbar-width: none; }
 #pause-menu .pm-fotos .foto-panel { padding: 32px 64px 40px; }
 /* Foto's: de galerij eerst, de telling en de uitleg erachter (#611) */
 #pause-menu .pm-fotos .foto-count { margin: 0; font-size: 18px; }
 /* #910: de lege staat van Foto's is een uitnodiging: icoon, één zin, de drie toetsen en de
    startknop. Geen kaal "Meer opties"-blok met alleen uitleg. */
-#pause-menu .foto-tips { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 4px; font-size: 16px; color: var(--mut); }
+#pause-menu .foto-tips { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 4px; font-size: 16px; color: var(--ds-c-inkt-zacht); }
 #pause-menu .foto-tip { display: inline-flex; align-items: center; gap: 6px; }
 #pause-menu .pm-fotos .foto-start { flex: none; }
-#pause-menu .pm-fotos .foto-start-big .m-bp { height: 52px; padding: 0 26px; font-size: 24px; }
+#pause-menu .pm-fotos .foto-start-big .ds-z-knop { height: 52px; padding: 0 26px; font-size: 24px; }
 #pause-menu .pm-fotos .foto-panel .m-disc { width: min(760px, 100%); }
 #pause-menu .pm-fotos .foto-panel .m-fold { align-self: stretch; width: min(760px, 100%); }
 #pause-menu .pm-fotos .foto-panel .m-fold .foto-lead { font-size: 18px; }
-.pm-samen, .coop-hold { font-family: var(--ds-font-tekst); color: var(--ink, #f0ede4); }
+.pm-samen, .coop-hold { font-family: var(--ds-font-tekst); color: var(--ds-zeef-tx); }
 .pm-samen .coop-title, .coop-hold .coop-title { margin: 0 0 4px; font-family: var(--ds-font-kop); font-weight: normal; font-size: 40px; letter-spacing: 0.04em; }
 .pm-samen p, .coop-hold p { margin: 0; max-width: 640px; font-size: 22px; line-height: 1.35; }
 .pm-samen .coop-code, .coop-hold .coop-code { width: fit-content; max-width: 100%; margin: 4px 0; padding: 14px 18px; border-radius: 8px; background: color-mix(in srgb, var(--ds-c-creme) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 24%, transparent); font-family: var(--ds-font-code); font-size: 26px; letter-spacing: 0.06em; user-select: all; overflow-wrap: anywhere; }
 .pm-samen .coop-input, .coop-hold .coop-input { box-sizing: border-box; width: 100%; max-width: 520px; height: 56px; padding: 0 16px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--ds-c-creme) 30%, transparent); background: color-mix(in srgb, var(--ds-c-ink-inkt) 35%, transparent); color: inherit; font-family: var(--ds-font-code); font-size: 24px; }
-.pm-samen .coop-input:focus-visible, .coop-hold .coop-input:focus-visible { outline: 2px solid var(--ink, #f0ede4); outline-offset: 2px; }
+.pm-samen .coop-input:focus-visible, .coop-hold .coop-input:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: 2px; }
 .pm-samen .coop-error, .coop-hold .coop-error { color: var(--ds-c-rood-glas-tx); }
 .pm-samen .coop-btns, .pm-samen .coop-wensen, .coop-hold .coop-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .coop-hold .coop-btn, .pm-samen .coop-btn, .pm-samen .coop-wens { cursor: pointer; border: 0; }
-.coop-hold .m-bg, .coop-hold .m-bp, .pm-samen .m-bg, .pm-samen .m-bp { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; font-family: var(--ds-font-kop); height: 56px; padding: 0 24px; border-radius: 8px; font-size: 24px; letter-spacing: 0.06em; background: transparent; color: var(--ink, #f0ede4); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 24%, transparent); }
-.coop-hold .m-bp, .pm-samen .m-bp { background: var(--g, #3fc97a); color: var(--ds-c-glas); box-shadow: none; }
-.pm-samen .coop-wens[aria-pressed="true"] { background: color-mix(in srgb, var(--ds-c-licht-groen) 18%, transparent); box-shadow: inset 0 0 0 1px var(--g, #3fc97a); }
-.pm-samen .coop-btn:focus-visible, .coop-hold .coop-btn:focus-visible, .pm-samen .coop-wens:focus-visible { outline: 2px solid var(--ink, #f0ede4); outline-offset: 2px; }
+.coop-hold .ds-z-knop--secundair, .coop-hold .ds-z-knop, .pm-samen .ds-z-knop--secundair, .pm-samen .ds-z-knop { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; font-family: var(--ds-font-kop); height: 56px; padding: 0 24px; border-radius: 8px; font-size: 24px; letter-spacing: 0.06em; background: transparent; color: var(--ds-zeef-tx); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 24%, transparent); }
+.coop-hold .ds-z-knop, .pm-samen .ds-z-knop { background: var(--ds-c-ink-bord); color: var(--ds-c-glas); box-shadow: none; }
+.pm-samen .coop-wens[aria-pressed="true"] { background: color-mix(in srgb, var(--ds-c-licht-groen) 18%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-bord); }
+.pm-samen .coop-btn:focus-visible, .coop-hold .coop-btn:focus-visible, .pm-samen .coop-wens:focus-visible { outline: 2px solid var(--ds-zeef-tx); outline-offset: 2px; }
 /* #634: de sessielijst op de menu-set; de rijen en filters hebben geen eigen inline stijl meer */
 .coop-lijst-balk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .coop-lijst-zoek-veld { flex: 1; min-width: 180px; }
@@ -853,7 +854,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .pm-spelcoop[hidden] { display: none; }
 #pause-menu .pm-spelcoop:not([hidden]) { flex: 1; min-height: 0; }
 /* Spullen (#435): pictogram bij categorie en kaart, uitleg bij een lege categorie */
-#pause-menu .m-li .pm-ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--g); flex: none; }
+#pause-menu .m-li .pm-ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--ds-c-ink-bord); flex: none; }
 /* Spullen (#435): zoeken en de delen bovenaan, zodat je snel vindt wat je hebt */
 #pause-menu .pm-spulbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 24px 14px; flex: none; } /* lucht boven het zoekveld: de kop Spullen met zijn schaduw mag er niet onder staan */
 #pause-menu .pm-spulbar .pm-csearch { margin: 0; flex: 1 1 260px; max-width: 520px; }
@@ -862,9 +863,9 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 html.touch-device #pause-menu .sp-tabkey { display: none; }
 #pause-menu .sp-detail-cat { display: inline-flex; align-items: center; gap: 10px; }
 #pause-menu .sp-detail-cat .pm-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .sp-detail-sub { font-size: max(22px, var(--menu-min)); line-height: 1.35; color: var(--ink); }
+#pause-menu .sp-detail-sub { font-size: max(22px, var(--menu-min)); line-height: 1.35; color: var(--ds-zeef-tx); }
 /* Samen spelen (#527): de hub met drie stappen in het vak van Spel > Samen spelen. Zelfde maten en knoppen als de
-   lobby eronder (.m-bp/.m-bg), zodat het als een scherm voelt en niet als een tweede menu. */
+   lobby eronder (.ds-z-knop/.ds-z-knop--secundair), zodat het als een scherm voelt en niet als een tweede menu. */
 #pause-menu .pm-hub { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 #pause-menu .pm-hub-hero { margin: 0; flex: none; }
 #pause-menu .pm-hub-hero-t { margin: 0; }
@@ -872,31 +873,31 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 #pause-menu .pm-hub-hero-hint { margin: 0; max-width: 720px; }
 #pause-menu .pm-hub-stappen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #pause-menu .pm-hub-inhoud { display: flex; flex-direction: column; gap: 12px; }
-#pause-menu .pm-hub-stap { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line2); }
-#pause-menu .pm-hub-stap[data-staat="klaar"] { color: var(--g); opacity: 0.85; }
+#pause-menu .pm-hub-stap { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
+#pause-menu .pm-hub-stap[data-staat="klaar"] { color: var(--ds-c-ink-bord); opacity: 0.85; }
 #pause-menu .pm-hub-stap[data-staat="straks"] { opacity: 0.55; }
-#pause-menu .pm-hub-stap[aria-current="step"] { color: var(--ink); box-shadow: inset 0 0 0 2px var(--g, #3fc97a); opacity: 1; }
+#pause-menu .pm-hub-stap[aria-current="step"] { color: var(--ds-zeef-tx); box-shadow: inset 0 0 0 2px var(--ds-c-ink-bord); opacity: 1; }
 #pause-menu .pm-hub-nr { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--ds-c-creme) 14%, transparent); font-family: var(--ds-font-tekst); font-size: 14px; }
-#pause-menu .pm-hub-stap[aria-current="step"] .pm-hub-nr { background: var(--g); color: var(--ds-c-glas); }
+#pause-menu .pm-hub-stap[aria-current="step"] .pm-hub-nr { background: var(--ds-c-ink-bord); color: var(--ds-c-glas); }
 #pause-menu .pm-hub-teller { margin: 0; font-size: 17px; }
 #pause-menu .pm-hub-keuzes { display: flex; flex-direction: column; gap: 10px; }
 #pause-menu .pm-hub-keuze { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 2px var(--ds-s-4); width: 100%; max-width: 820px; padding: var(--ds-s-3) var(--ds-s-4); font: inherit; text-align: left; }
-#pause-menu .pm-hub-keuze:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: var(--ds-focus-afstand); }
+#pause-menu .pm-hub-keuze:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
 #pause-menu .pm-hub-ico { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--ds-r-pil); background: var(--ds-selectie-vlak); color: var(--ds-selectie); box-shadow: inset 0 0 0 var(--ds-lijn) var(--ds-selectie); font-family: var(--ds-font-kop); font-size: var(--ds-t-subkop); line-height: 1; }
 #pause-menu .pm-hub-kt { overflow-wrap: anywhere; min-width: 0; display: block; font-family: var(--ds-font-kop); font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); text-transform: uppercase; }
 #pause-menu .pm-hub-staat { justify-self: end; align-self: start; min-height: 28px; padding: 0 var(--ds-s-3); }
-#pause-menu .pm-hub-keuze small { grid-column: 2 / -1; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); color: var(--ds-tx-zacht); }
-#pause-menu .pm-hub-meer { display: inline-flex; vertical-align: middle; color: var(--ds-tx-zacht); cursor: help; } /* #1222: de uitleg achter een info-icoon */
+#pause-menu .pm-hub-keuze small { grid-column: 2 / -1; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); color: var(--ds-c-inkt-zacht); }
+#pause-menu .pm-hub-meer { display: inline-flex; vertical-align: middle; color: var(--ds-c-inkt-zacht); cursor: help; } /* #1222: de uitleg achter een info-icoon */
 #pause-menu .pm-hub-rijen { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; max-width: 820px; }
 #pause-menu .pm-hub-rijen li { display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--ds-c-creme) 4%, transparent); font-size: 20px; line-height: 1.35; }
-#pause-menu .pm-hub-rijen li .pm-hub-ri { flex: none; display: inline-grid; place-items: center; width: 20px; align-self: center; color: var(--g); }
+#pause-menu .pm-hub-rijen li .pm-hub-ri { flex: none; display: inline-grid; place-items: center; width: 20px; align-self: center; color: var(--ds-c-ink-bord); }
 #pause-menu .pm-hub-rijen li .pm-hub-ri svg { width: 18px; height: 18px; }
 #pause-menu .pm-hub-rijen li[data-hub-rij="code"] { font-family: var(--ds-font-code); letter-spacing: 0.02em; }
 #pause-menu .pm-hub-uitleg { margin: 0; max-width: 720px; font-size: 18px; line-height: 1.4; opacity: 0.85; }
 #pause-menu .pm-hub-knoppen { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 #pause-menu .pm-hub-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-label); }
 #pause-menu .pm-hub-primary { order: -1; }
-#pause-menu .pm-hub-veilig { margin: 0; font-size: 16px; line-height: 1.35; color: var(--mut); }
+#pause-menu .pm-hub-veilig { margin: 0; font-size: 16px; line-height: 1.35; color: var(--ds-c-inkt-zacht); }
 
 /* #874: de spelers van de wachtkamer als chips in plaats van één lange namenzin. Eén
    scanbare rij, met de host en een weggevallen of haperende verbinding als klein label
@@ -906,7 +907,7 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 .coop-speler small { font-size: max(14px, var(--menu-min)); opacity: 0.7; }
 /* Wie het spel opende heeft een groene rand, maar kleur alleen is voor een voorlezer en voor
    wie kleuren slecht onderscheidt geen informatie: de chip zegt het ook met tekst (#a11y). */
-.coop-speler[data-host="1"] { box-shadow: inset 0 0 0 1px var(--g); }
+.coop-speler[data-host="1"] { box-shadow: inset 0 0 0 1px var(--ds-c-ink-bord); }
 .coop-speler[data-host="1"] .coop-speler-rol { font-size: max(14px, var(--menu-min)); opacity: 0.7; }
 .coop-speler-lag { opacity: 0.8; }
 .coop-speler-weg { background: color-mix(in srgb, var(--ds-c-rood-glas) 16%, transparent); text-decoration: line-through; }
@@ -947,7 +948,7 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
   #pause-menu .pm-samen p { font-size: 17px; line-height: 1.3; max-width: none; }
   #pause-menu .pm-samen .coop-code { font-size: 20px; padding: 8px 12px; margin: 0; }
   #pause-menu .pm-samen .coop-input { height: 44px; font-size: 20px; }
-  #pause-menu .pm-samen .m-bg, #pause-menu .pm-samen .m-bp, #pause-menu .pm-samen .coop-btn, #pause-menu .pm-samen .coop-wens { height: 42px; padding: 0 14px; font-size: 19px; }
+  #pause-menu .pm-samen .ds-z-knop--secundair, #pause-menu .pm-samen .ds-z-knop, #pause-menu .pm-samen .coop-btn, #pause-menu .pm-samen .coop-wens { height: 42px; padding: 0 14px; font-size: 19px; }
   #pause-menu .pm-samen .coop-btns, #pause-menu .pm-samen .coop-wensen { gap: 8px; margin-top: 6px; }
   #pause-menu .pm-samen .coop-btns { padding: 8px 0 4px; background: color-mix(in srgb, var(--ds-c-glas) 98%, transparent); border-radius: 8px; box-shadow: 0 -10px 16px color-mix(in srgb, var(--ds-c-glas) 70%, transparent); }
   #pause-menu .coop-speler { padding: 2px 9px; font-size: 15px; }
@@ -987,14 +988,14 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
    houdt ze op 1920 en 1440 op één scanbare rij, in plaats van twee rijen die de lijst naar beneden duwen. */
 #pause-menu [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { gap: 0 28px; }
 /* #604: het foutrapport onder Over: één Nederlandse samenvatting, de Engelse meldingen achter de vouw */
-#pause-menu .pm-errsum { padding: 0 24px 12px; font-size: 18px; line-height: 1.4; color: var(--ink); max-width: 860px; }
+#pause-menu .pm-errsum { padding: 0 24px 12px; font-size: 18px; line-height: 1.4; color: var(--ds-zeef-tx); max-width: 860px; }
 #pause-menu .pm-errsum:empty { display: none; }
 #pause-menu .pm-errfold { padding: 0 24px 8px; max-width: 860px; }
-#pause-menu .pm-errfold > summary { cursor: pointer; font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.04em; color: var(--mut); }
-#pause-menu .pm-errfold > summary:hover, #pause-menu .pm-errfold[open] > summary { color: var(--g); }
+#pause-menu .pm-errfold > summary { cursor: pointer; font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.04em; color: var(--ds-c-inkt-zacht); }
+#pause-menu .pm-errfold > summary:hover, #pause-menu .pm-errfold[open] > summary { color: var(--ds-c-ink-bord); }
 #pause-menu .pm-errfold > .pm-errlog { padding: 12px 0 0; }
 /* #604: kleine proef bij Toegankelijkheid: de markerkleuren, de routelijnen en 13/20 px-tekst zoals ze nu zijn */
-#pause-menu .pm-a11yprev { display: flex; flex-direction: column; gap: 14px; margin: 4px 0 14px; padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line2); }
+#pause-menu .pm-a11yprev { display: flex; flex-direction: column; gap: 14px; margin: 4px 0 14px; padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 55%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); }
 #pause-menu .pm-a11y-marks { display: flex; flex-wrap: wrap; gap: 8px; }
 #pause-menu .pm-a11y-mk { padding: 3px 10px; border-radius: 999px; background: var(--mk-ok, #3fc97a); color: var(--ds-c-glas); font-family: var(--ds-font-kop); font-size: 16px; letter-spacing: 0.04em; }
 #pause-menu .pm-a11y-mk[data-mk="ok"] { background: var(--mk-ok, #3fc97a); }
@@ -1008,19 +1009,19 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 #pause-menu .pm-a11y-route { height: 0; border-top: 3px solid var(--mk-mission, #e8c93a); }
 #pause-menu .pm-a11y-route[data-route="doel"] { border-top-color: var(--mk-user, #c068ff); border-top-style: dashed; }
 #pause-menu .pm-a11y-route[data-route="klus"] { border-top-color: var(--mk-job, #ff9a3c); border-top-style: dotted; }
-#pause-menu .pm-a11y-text { display: flex; flex-direction: column; gap: 3px; color: var(--ink); }
+#pause-menu .pm-a11y-text { display: flex; flex-direction: column; gap: 3px; color: var(--ds-zeef-tx); }
 #pause-menu .pm-a11y-13 { font-size: 13px; }
 #pause-menu .pm-a11y-20 { font-size: 20px; }
 
 /* #980: Instellingen > Camera opent met de stand van nu (stand, beeldhoek, richten) en
    Instellingen > Hints met een voorbeeld van een hint. Beeld en cijfers boven tekst; de
    waarden volgen de regelaars meteen via syncNowFacts. */
-#pause-menu .pm-nowfacts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0 24px 12px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line2); flex: none; }
+#pause-menu .pm-nowfacts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0 24px 12px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 55%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); flex: none; }
 #pause-menu .pm-nowfacts:empty { display: none; }
 #pause-menu .pm-nowfacts .m-fact { gap: 2px; }
-#pause-menu .pm-nowfacts .m-fact > b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 26px; letter-spacing: 0.04em; color: var(--ink); }
-#pause-menu .pm-hintprev { display: flex; flex-direction: column; gap: 8px; margin: 0 24px 12px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line2); flex: none; }
-#pause-menu .pm-hintprev-row { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; color: var(--ink); }
+#pause-menu .pm-nowfacts .m-fact > b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 26px; letter-spacing: 0.04em; color: var(--ds-zeef-tx); }
+#pause-menu .pm-hintprev { display: flex; flex-direction: column; gap: 8px; margin: 0 24px 12px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 55%, transparent); box-shadow: inset 0 0 0 1px var(--ds-c-ink-inkt); flex: none; }
+#pause-menu .pm-hintprev-row { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; color: var(--ds-zeef-tx); }
 #pause-menu .pm-hintprev-row .pm-pad-g svg { width: 30px; height: 30px; }
 /* de eerste groepskop na de samenvatting staat dicht bij zijn feiten, niet met een dubbele marge */
 #pause-menu .pm-nowfacts + .m-gh, #pause-menu .pm-hintprev + .m-gh { padding-top: 4px; }
@@ -1038,7 +1039,7 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 #pause-menu .pm-tmeer { position: absolute; top: var(--ds-s-2); right: var(--ds-s-2); }
 #pause-menu .pm-tkijk { position: absolute; top: 34%; right: 14%; padding: 2px var(--ds-s-2); border-radius: var(--ds-r-pil); background: var(--ds-c-ink-papier); font-size: var(--ds-t-hulp); color: var(--ds-c-ink-inkt); }
 #pause-menu .pm-tmeer-lijst { margin: var(--ds-s-2) 0 0; font-size: var(--ds-t-hulp); }
-#pause-menu .pm-cdesc .one { display: block; color: var(--ink); font-size: 18px; margin-bottom: 2px; }
+#pause-menu .pm-cdesc .one { display: block; color: var(--ds-zeef-tx); font-size: 18px; margin-bottom: 2px; }
 #pause-menu .pm-cgroup.pm-help .pm-cdesc { font-size: 17px; line-height: 1.35; }
 #pause-menu .pm-cgroup.pm-help .ds-uitleg { margin-bottom: var(--ds-s-5); } /* #1279: "Meer uitleg" plakte tegen de kop van het volgende blok */
 #pause-menu .pm-cgroup.pm-help .ds-uitleg__meer > summary { padding: var(--ds-s-1) 0; }
@@ -1054,7 +1055,7 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 .coop-wachtwoord-veld .coop-wachtwoord-label { max-width: 560px; } /* #1011: het veld mag naar een eigen regel, anders kapte de plaatshouder af */
 .coop-wachtwoord { min-width: 13em; flex: 1 1 16em; text-overflow: ellipsis; }
 .coop-wachtwoord-hint { margin: 4px 0 0; }
-.coop-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--ds-c-creme) 12%, transparent); color: var(--ink); }
+.coop-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--ds-c-creme) 12%, transparent); color: var(--ds-zeef-tx); }
 .coop-kleur-stip { font-size: 0.9em; }
 .coop-kleur-0 { color: var(--ds-c-id-1); } .coop-kleur-1 { color: var(--ds-c-id-2); } .coop-kleur-2 { color: var(--ds-c-id-3); } .coop-kleur-3 { color: var(--ds-c-id-4); }
 .coop-kleur-4 { color: var(--ds-c-id-5); } .coop-kleur-5 { color: var(--ds-c-id-6); } .coop-kleur-6 { color: var(--ds-c-id-7); } .coop-kleur-7 { color: var(--ds-c-id-8); }
@@ -1137,10 +1138,10 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
    Rustig drukwerk (html.rustig-drukwerk) haalt misdruk en schuinte via de tokens weg. De klassen
    (.m-*, .ra, .pm-*) blijven; ze lezen hier de tokens van .ds-z-knop, .ds-z-tab, .ds-z-rij en .ds-z-toets. */
 #pause-menu.gm {
-  --g: var(--ds-c-ink-bord); --g2: var(--ds-c-ink-bord); --gd: var(--ds-c-ink-bord);
-  --ink: var(--ds-c-ink-inkt); --mut: var(--ds-c-inkt-zacht);
-  --line: color-mix(in srgb, var(--ds-c-ink-inkt) 16%, transparent); --line2: color-mix(in srgb, var(--ds-c-ink-inkt) 34%, transparent);
-  --red: var(--ds-c-rood); --redtx: var(--ds-c-rood-tx);
+    
+   
+   
+   
   font-family: var(--ds-font-zeef-tekst);
 }
 #pause-menu.gm.visible:not(.prestart), #pause-menu.gm.prestart {
@@ -1148,16 +1149,16 @@ html.touch-device #pause-menu .ra { min-height: calc(44px / var(--mz, 1)); }
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 58%, transparent);
 }
 #pause-menu.gm :focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
-html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-chip):focus { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: calc(var(--ds-focus-dikte) * -1); }
+html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .ds-z-knop, .ds-z-knop--secundair, .ds-z-knop--ghost, .m-chip):focus { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: calc(var(--ds-focus-dikte) * -1); }
 /* letters */
-#pause-menu.gm :is(.bebas, .m-bebas, .m-eb, .m-h1, .m-h2, .m-num, .m-tab, .m-val, .m-gh, .ra, .m-bp, .m-bg, .m-bt, .cp-btn, .cp-title, .m-pk output) { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+#pause-menu.gm :is(.bebas, .m-bebas, .m-eb, .m-h1, .m-h2, .m-num, .m-tab, .m-val, .m-gh, .ra, .ds-z-knop, .ds-z-knop--secundair, .ds-z-knop--ghost, .cp-btn, .cp-title, .m-pk output) { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 #pause-menu.gm :is(.m-h1, .m-h2) { text-shadow: var(--ds-misdruk); color: var(--ds-c-ink-inkt); }
 #pause-menu.gm .m-eb { color: var(--ds-zeef-kop); }
 #pause-menu.gm .m-tab small, #pause-menu.gm .ra .n, #pause-menu.gm .pm-rail-h { font-family: var(--ds-font-zeef-tekst); }
 #pause-menu.gm .pm-rail-h { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 /* de rail: een papieren plaatje */
 #pause-menu.gm .pm-rail { padding: var(--ds-s-4) 0 var(--ds-s-3); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-#pause-menu.gm .ra { color: var(--ds-tx-zacht); }
+#pause-menu.gm .ra { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .ra:hover { color: var(--ds-c-ink-inkt); background: color-mix(in srgb, var(--ds-c-ink-inkt) 6%, transparent); }
 #pause-menu.gm .ra[aria-current="true"] { color: var(--ds-c-ink-inkt); background: var(--ds-c-sel-vlak); }
 #pause-menu.gm .ra[aria-current="true"]::before { width: 6px; top: 0; bottom: 0; border-radius: 0; background: var(--ds-c-ink-bord); }
@@ -1167,48 +1168,48 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 /* het blad */
 #pause-menu.gm .m-panel { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
 #pause-menu.gm .m-tabs { box-shadow: inset 0 calc(var(--ds-lijn-zeef) * -1) 0 var(--ds-c-ink-inkt); }
-#pause-menu.gm .m-tab, #pause-menu.gm .m-tab small { color: var(--ds-tx-zacht); }
+#pause-menu.gm .m-tab, #pause-menu.gm .m-tab small { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .m-tab:hover, #pause-menu.gm .m-tab[aria-selected="true"] { color: var(--ds-c-ink-inkt); }
 #pause-menu.gm .m-tab[aria-selected="true"] { box-shadow: inset 0 -6px 0 var(--ds-c-ink-bord); }
-#pause-menu .m-tablist.ds-m-tabs { --ds-m-lijn-h: 3px; --ds-m-lijn-kleur: var(--g); } /* DS3 (ds-micro.css): de glijdende streep van de tabs; .gm hieronder is dikker */
+#pause-menu .m-tablist.ds-m-tabs { --ds-m-lijn-h: 3px; --ds-m-lijn-kleur: var(--ds-c-ink-bord); } /* DS3 (ds-micro.css): de glijdende streep van de tabs; .gm hieronder is dikker */
 #pause-menu.gm .m-tablist.ds-m-tabs { --ds-m-lijn-h: 6px; --ds-m-lijn-kleur: var(--ds-c-ink-bord); } /* DS3: de glijdende streep (ds-micro.css) is net zo dik als de streep van de tab */
 #pause-menu.gm .ds-m-tabs--aan > .m-tab[aria-selected="true"] { box-shadow: none; }
 #pause-menu .ds-m-tabs--aan > .m-tab[aria-selected="true"] { box-shadow: none; }
 #pause-menu.gm .m-tab[data-new]::after { background: var(--ds-c-ink-roze); }
-#pause-menu.gm .m-pane { box-shadow: inset var(--ds-lijn) 0 0 var(--line2); }
+#pause-menu.gm .m-pane { box-shadow: inset var(--ds-lijn) 0 0 var(--ds-c-ink-inkt); }
 #pause-menu.gm .m-pane p, #pause-menu.gm :is(.pm-quitpane p, .pm-hero-lead, .td-next-lead, .ov-lead) { color: var(--ds-c-ink-inkt); }
 #pause-menu.gm .pm-over :is(p, li) { color: var(--ds-c-ink-inkt); }
 /* lijstrijen: selectie is bordgroen met een vinkje-rand, nooit alleen kleur */
 #pause-menu.gm button.m-li:hover, #pause-menu.gm label.m-li:hover, #pause-menu.gm .m-disc:hover { background: color-mix(in srgb, var(--ds-c-ink-inkt) 6%, transparent); }
 #pause-menu.gm :is(.m-li.sel, .m-li[aria-current="true"], .m-li:focus-within) { background: var(--ds-c-sel-vlak); box-shadow: inset 6px 0 0 var(--ds-c-ink-bord); }
-#pause-menu.gm :is(.m-li.off, .m-disc) { color: var(--ds-tx-zacht); }
+#pause-menu.gm :is(.m-li.off, .m-disc) { color: var(--ds-c-inkt-zacht); }
 /* knoppen: geel is de ene hoofdknop, omlijnd de rest */
-#pause-menu.gm .m-bp { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); }
-#pause-menu.gm .m-bp:hover:not(:disabled) { background: var(--ds-c-geel-hover); }
-#pause-menu.gm .m-bp:active:not(:disabled) { background: var(--ds-c-geel-druk); box-shadow: none; transform: translate(var(--ds-hard-x), var(--ds-hard-y)); }
-#pause-menu.gm .m-bp:disabled { background-color: var(--ds-c-papier-2); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); color: var(--ds-tx-zacht); box-shadow: none; }
-#pause-menu.gm .m-bp.danger { background: var(--ds-c-rood); color: var(--ds-c-wit); }
-#pause-menu.gm .m-bp.danger:hover { background: var(--ds-c-rood-tx); }
-#pause-menu.gm .m-bg { color: var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein); }
-#pause-menu.gm .m-bg:hover:not(:disabled) { background: var(--ds-c-sel-vlak); }
-#pause-menu.gm .m-bt, #pause-menu.gm .m-chip, #pause-menu.gm .m-pk button { color: var(--ds-tx-zacht); }
-#pause-menu.gm .m-bt:hover, #pause-menu.gm .m-pk button:hover:not(:disabled) { color: var(--ds-c-ink-inkt); }
-#pause-menu.gm .m-bt.danger:hover { color: var(--ds-c-rood-tx); }
+#pause-menu.gm .ds-z-knop { background: var(--ds-zeef-primair); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); }
+#pause-menu.gm .ds-z-knop:hover:not(:disabled) { background: var(--ds-c-geel-hover); }
+#pause-menu.gm .ds-z-knop:active:not(:disabled) { background: var(--ds-c-geel-druk); box-shadow: none; transform: translate(var(--ds-hard-x), var(--ds-hard-y)); }
+#pause-menu.gm .ds-z-knop:disabled { background-color: var(--ds-c-papier-2); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); color: var(--ds-c-inkt-zacht); box-shadow: none; }
+#pause-menu.gm .ds-z-knop.danger { background: var(--ds-c-rood); color: var(--ds-c-wit); }
+#pause-menu.gm .ds-z-knop.danger:hover { background: var(--ds-c-rood-tx); }
+#pause-menu.gm .ds-z-knop--secundair { color: var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein); }
+#pause-menu.gm .ds-z-knop--secundair:hover:not(:disabled) { background: var(--ds-c-sel-vlak); }
+#pause-menu.gm .ds-z-knop--ghost, #pause-menu.gm .m-chip, #pause-menu.gm .m-pk button { color: var(--ds-c-inkt-zacht); }
+#pause-menu.gm .ds-z-knop--ghost:hover, #pause-menu.gm .m-pk button:hover:not(:disabled) { color: var(--ds-c-ink-inkt); }
+#pause-menu.gm .ds-z-knop--ghost.danger:hover { color: var(--ds-c-rood-tx); }
 #pause-menu.gm .m-chip[aria-checked="true"] { background: var(--ds-c-sel-vlak); color: var(--ds-c-ink-inkt); box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-bord); }
 #pause-menu.gm .m-hint { color: var(--ds-c-ink-inkt); text-shadow: none; }
-#pause-menu.gm .m-kc, #pause-menu.gm .pm-ckeys .hud-key { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); box-shadow: none; font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-#pause-menu.gm .m-kc.dark { background: transparent; color: var(--ds-c-ink-inkt); box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-inkt); }
+#pause-menu.gm .ds-z-toets, #pause-menu.gm .pm-ckeys .ds-z-toets { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); box-shadow: none; font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+#pause-menu.gm .ds-z-toets.dark { background: transparent; color: var(--ds-c-ink-inkt); box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-inkt); }
 /* schakelaar, schuif, invoer, balk */
 #pause-menu.gm .m-sw { background: var(--ds-c-papier-2); box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-inkt); }
 #pause-menu.gm .m-sw::after { background: var(--ds-c-ink-inkt); }
 #pause-menu.gm :is(.m-sw:checked, .m-sw[aria-checked="true"]) { background: var(--ds-c-ink-bord); }
 #pause-menu.gm :is(.m-sw:checked, .m-sw[aria-checked="true"])::after { background: var(--ds-c-ink-papier); }
-#pause-menu.gm .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-inkt) var(--fill), var(--line2) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
+#pause-menu.gm .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-inkt) var(--fill), var(--ds-c-ink-inkt) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 #pause-menu.gm .m-sl::-webkit-slider-thumb { background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: none; }
-#pause-menu.gm :is(.m-li.sel, .m-li:focus-within) .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-bord) var(--fill), var(--line2) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
+#pause-menu.gm :is(.m-li.sel, .m-li:focus-within) .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ds-c-ink-bord) var(--fill), var(--ds-c-ink-inkt) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 #pause-menu.gm .m-sl:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--ds-c-ink-bord); }
 #pause-menu.gm .m-inp { background: var(--ds-c-papier-2); box-shadow: inset 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
-#pause-menu.gm .m-inp input::placeholder { color: var(--ds-tx-zacht); }
+#pause-menu.gm .m-inp input::placeholder { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .m-inp:focus-within { box-shadow: inset 0 0 0 var(--ds-lijn-zeef) var(--ds-c-ink-bord), var(--ds-schaduw-hard-klein); }
 #pause-menu.gm .m-bar { background: var(--ds-c-papier-2); box-shadow: inset 0 0 0 var(--ds-lijn) var(--ds-c-ink-inkt); }
 #pause-menu.gm .m-bar i { background: var(--ds-c-ink-inkt); }
@@ -1224,7 +1225,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .pm-samen .coop-code { background: var(--ds-zeef-bg); box-shadow: var(--ds-schaduw-hard-klein); }
 #pause-menu.gm .pm-samen .coop-code-band { background: var(--ds-zeef-bg); }
 #pause-menu.gm .pm-samen .coop-error { color: var(--ds-c-rood-tx); }
-#pause-menu.gm .pm-samen .m-bp, .coop-hold .m-bp { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); box-shadow: var(--ds-schaduw-hard); }
+#pause-menu.gm .pm-samen .ds-z-knop, .coop-hold .ds-z-knop { background: var(--ds-zeef-primair); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard); }
 #pause-menu.gm .pm-a11y-mk { color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-inkt); }
 
 /* Kaart in het pauzemenu: de kaart blijft donker land, alle chroom is papier met inktrand */
@@ -1234,7 +1235,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .mapview-overlay.embedded .mv-hl .mapview-title { color: var(--ds-c-ink-papier); text-shadow: var(--ds-misdruk); }
 #pause-menu.gm .mapview-overlay.embedded .mv-eb { color: var(--ds-c-ink-papier); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-search { background: var(--ds-c-papier-2); }
-#pause-menu.gm .mapview-overlay.embedded .mapview-search input::placeholder { color: var(--ds-tx-zacht); }
+#pause-menu.gm .mapview-overlay.embedded .mapview-search input::placeholder { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-results { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-results li[aria-selected="true"], #pause-menu.gm .mapview-overlay.embedded .mapview-results li:hover { background: var(--ds-c-sel-vlak); box-shadow: inset 6px 0 0 var(--ds-c-ink-bord); }
 #pause-menu.gm .mv-layers { background: var(--ds-zeef-bg); }
@@ -1244,22 +1245,22 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend .mv-grp { background: none; border: 0; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend .mv-grp-head { color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend li[role="switch"]:hover { background: var(--ds-c-sel-vlak); }
-#pause-menu.gm .mapview-overlay.embedded .mapview-legend :is(.note, .always) { color: var(--ds-tx-zacht); }
+#pause-menu.gm .mapview-overlay.embedded .mapview-legend :is(.note, .always) { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend .chk { background: var(--ds-c-papier-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); box-sizing: border-box; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend .chk::after { background: var(--ds-c-ink-inkt); top: 2px; left: 2px; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend li[aria-checked="true"] .chk { background: var(--ds-c-ink-bord); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend li[aria-checked="true"] .chk::after { background: var(--ds-c-ink-papier); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend :is(li:focus-visible, .mv-grp-head:focus-visible) { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); }
-#pause-menu.gm .mapview-overlay.embedded .mapview-zoom .m-bg { background: var(--ds-zeef-bg); }
+#pause-menu.gm .mapview-overlay.embedded .mapview-zoom .ds-z-knop--secundair { background: var(--ds-zeef-bg); }
 #pause-menu.gm .mapview-overlay.embedded .mv-goal { padding: var(--ds-s-3) var(--ds-s-4); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-route { color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-osm { padding: 2px var(--ds-s-2); background: var(--ds-zeef-bg); color: var(--ds-c-ink-inkt); }
-#pause-menu.gm .mapview-overlay.embedded .mapview-tp { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); border-radius: var(--ds-r); }
+#pause-menu.gm .mapview-overlay.embedded .mapview-tp { background: var(--ds-zeef-primair); color: var(--ds-zeef-tx); border-radius: var(--ds-r); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-tooltip { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-card { background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
-#pause-menu.gm .mapview-overlay.embedded .mapview-card :is(small, .mv-rec) { color: var(--ds-tx-zacht); }
+#pause-menu.gm .mapview-overlay.embedded .mapview-card :is(small, .mv-rec) { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-card b { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
-#pause-menu.gm .mapview-overlay.embedded .mapview-card .mapview-btn { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+#pause-menu.gm .mapview-overlay.embedded .mapview-card .mapview-btn { background: var(--ds-zeef-primair); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-card .mapview-btn:hover { background: var(--ds-c-geel-hover); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-card .mapview-btn.ghost { background: var(--ds-zeef-bg); color: var(--ds-c-ink-inkt); box-shadow: none; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-card .mapview-btn.ghost:hover { background: var(--ds-c-sel-vlak); }
@@ -1280,7 +1281,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .pm-progress-head .m-eb { font-size: max(16px, var(--menu-min)); color: var(--ds-zeef-kop); }
 #pause-menu.gm .pm-progress-pct b { font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-zeef-tx); text-shadow: var(--ds-misdruk); }
 #pause-menu.gm .pm-progress-pct .mut, #pause-menu.gm .pm-progress-parts li { font-size: max(16px, var(--menu-min)); color: var(--ds-zeef-tx); }
-#pause-menu.gm .pm-progress-parts li > span:last-child { color: var(--ds-tx-zacht); }
+#pause-menu.gm .pm-progress-parts li > span:last-child { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .pm-progress .m-bar { height: var(--ds-s-3); }
 /* kaarten met knoppen staan recht (geen misdruk-schuinte onder klikbare dingen) */
 #pause-menu.gm .ds-z-kaart:has(button, .ds-z-knop), #pause-menu.gm .td-card { transform: none; }
@@ -1293,18 +1294,18 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend h3 { font-size: max(20px, var(--menu-min)); letter-spacing: var(--ds-ls-label); text-transform: none; color: var(--ds-zeef-kop); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend .mv-grp-head { font-size: max(20px, var(--menu-min)); letter-spacing: 0; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend li { font-size: max(18px, var(--menu-min)); color: var(--ds-zeef-tx); }
-#pause-menu.gm .mapview-overlay.embedded .mapview-legend :is(.note, .always, .hint), #pause-menu.gm .mapview-overlay.embedded .mapview-card :is(small, .mv-rec), #pause-menu.gm .mapview-overlay.embedded .mapview-tooltip .sub { font-size: max(16px, var(--menu-min)); color: var(--ds-tx-zacht); }
+#pause-menu.gm .mapview-overlay.embedded .mapview-legend :is(.note, .always, .hint), #pause-menu.gm .mapview-overlay.embedded .mapview-card :is(small, .mv-rec), #pause-menu.gm .mapview-overlay.embedded .mapview-tooltip .sub { font-size: max(16px, var(--menu-min)); color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-legend .mv-legend-body { -webkit-mask-image: none; mask-image: none; }
 #pause-menu.gm .mapview-overlay.embedded .mapview-route { font-size: max(20px, var(--menu-min)); }
 #pause-menu.gm .mapview-overlay.embedded .mapview-osm { font-size: max(14px, var(--menu-min)); }
-#pause-menu.gm .mv-layers-n { font-family: var(--ds-font-zeef-tekst); font-size: max(16px, var(--menu-min)); color: var(--ds-tx-zacht); }
+#pause-menu.gm .mv-layers-n { font-family: var(--ds-font-zeef-tekst); font-size: max(16px, var(--menu-min)); color: var(--ds-c-inkt-zacht); }
 /* de uitleg "Zo werkt de kaart" en de reispopup: een compacte papieren kaart op een rustig gedimde kaart (45 %), zonder vervaging; de maten staan in kaartactieui.js */
 #pause-menu.gm .mapview-overlay :is(.mv-help, .mv-reispop) { background: color-mix(in srgb, var(--ds-c-ink-inkt) 45%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #pause-menu.gm .mapview-overlay :is(.mv-help-box, .mv-reispop-box) { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); transform: none; font-size: max(15px, var(--menu-min)); }
 #pause-menu.gm .mapview-overlay :is(.mv-help, .mv-reispop) :is(.ds-uitleg__tekst, .ds-uitleg__meer, .mv-help-gast, .mv-help-regels) { font-size: max(15px, var(--menu-min)); }
 
 /* Zeefdruk-menu: groepskoppen en toetsplaatjes leesbaar op papier (contrastmeting scripts/ui/menucontrast_scenes.js) */
-#pause-menu.gm .m-gh, #pause-menu.gm .m-gh span, #pause-menu.gm .sp-gh { color: var(--ds-tx-zacht); }
+#pause-menu.gm .m-gh, #pause-menu.gm .m-gh span, #pause-menu.gm .sp-gh { color: var(--ds-c-inkt-zacht); }
 #pause-menu.gm .pm-a11y-mk[data-mk="danger"] { color: var(--ds-c-ink-papier, #fff); background: color-mix(in srgb, var(--mk-danger, #d93f3f) 88%, var(--ds-c-ink-inkt, #000)); }
 
 /* Kaart: alle chroom (kop, zoekveld, statistiekchip, Lagen, legenda, zoom, kompas, voetregel, kaartje) ligt in een eigen laag BOVEN de vignette en wordt nooit gedimd */
@@ -1317,15 +1318,15 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-cempty { padding-left: 0; }
 #pause-menu .pm-bind { min-height: 64px; }
 #pause-menu .pm-bind > .nm { align-self: center; }
-#pause-menu .pm-bind > .m-kc, #pause-menu .pm-bind > .pm-padcap { flex: none; width: 112px; display: inline-flex; align-items: center; justify-content: flex-end; text-align: right; box-sizing: border-box; }
-#pause-menu .pm-bind > .m-kc { justify-content: center; }
+#pause-menu .pm-bind > .ds-z-toets, #pause-menu .pm-bind > .pm-padcap { flex: none; width: 112px; display: inline-flex; align-items: center; justify-content: flex-end; text-align: right; box-sizing: border-box; }
+#pause-menu .pm-bind > .ds-z-toets { justify-content: center; }
 #pause-menu .pm-reset-voet { flex: none; justify-content: flex-end; padding: var(--ds-s-3) var(--pm-pad-x, var(--ds-s-6)) var(--pm-pad-y, var(--ds-s-4)); } /* UX-audit 23-11: Standaard herstellen onderaan Instellingen; #1279: binnen de rand van het blad (stond tegen en over de rechterrand) */
 /* UX-audit 23-11 (S10): Besturing > Controller in kolommen per context: knop, te voet, rijden, menu, glyph. Alleen tokens. */
 #pause-menu .pm-bind-pad { display: grid; grid-template-columns: minmax(8em, 1fr) repeat(3, minmax(0, 1.4fr)) 112px; align-items: center; gap: var(--ds-s-3); text-align: left; }
 #pause-menu .pm-bind-pad > .pm-ctx { font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); overflow-wrap: break-word; }
 #pause-menu .pm-padkop { padding: 0 var(--ds-s-3) var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-zeef-kop); }
 #pause-menu .pm-bind > .pm-padcap .pm-pad-g, #pause-menu .pm-bind > .pm-padcap .pad-g { margin-left: auto; }
-#pause-menu .bd-dag { margin-left: 40px !important; margin-right: 40px !important; }
+#pause-menu .bd-dag { margin-left: 40px; margin-right: 40px; }
 #pause-menu .bd-pane { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); padding-bottom: 32px; }
 #pause-menu .m-list.lb-list { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 
@@ -1336,8 +1337,8 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .foto-tip, #pause-menu.gm .m-eb, #pause-menu.gm .m-tab, #pause-menu.gm .mut.one.pm-ook, #pause-menu.gm .pa-tile-fig, #pause-menu.gm .pm-k-sep, #pause-menu.gm .pm-seg-hint.mut, #pause-menu.gm .sp-cat-n, #pause-menu.gm .td-acthero-lead { font-size: max(16px, var(--menu-min)); }
 #pause-menu.gm .ov-tl.mut, #pause-menu.gm .pm-cdesc { font-size: max(17px, var(--menu-min)); }
 #pause-menu.gm .m-chip, #pause-menu.gm .m-note.pm-hline, #pause-menu.gm .mut.sp-leeg.sp-empty, #pause-menu.gm .pm-errsum, #pause-menu.gm .pm-hero-lead, #pause-menu.gm .pm-note, #pause-menu.gm .vh-party { font-size: max(18px, var(--menu-min)); }
-#pause-menu.gm .m-kc:not(.dark) { font-size: max(15px, var(--menu-min)); }
-#pause-menu.gm .m-kc.dark { font-size: max(19px, var(--menu-min)); }
+#pause-menu.gm .ds-z-toets:not(.dark) { font-size: max(15px, var(--menu-min)); }
+#pause-menu.gm .ds-z-toets.dark { font-size: max(19px, var(--menu-min)); }
 /* een tab die niet gekozen is toont geen vaste focusrand: de ring hoort bij de gekozen tab (oogtest 20-11) */
 #pause-menu.gm .m-tab:not([aria-selected="true"]):focus-visible { outline: none; }
 /* de lettertokens met een vloer op het scherm: een var() op :root wordt daar al ingevuld, dus op de menuwortel opnieuw gezet */
@@ -1385,7 +1386,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 /* Ronde 20-11 (laat): garagepreview hoger, lettervloer ook voor alinea's en keycaps */
 #pause-menu .gar-stage { height: clamp(260px, 45vh, 340px); width: 100%; }
 @media (max-height: 900px) { #pause-menu.gm.gm.gm.gm.gm :is(p, .nm span, label span, .pm-progress-parts span) { font-size: max(18px, var(--menu-min)); } }
-#pause-menu.gm.gm .pm-ckeys .m-kc { font-size: max(16px, var(--menu-min)); }
+#pause-menu.gm.gm .pm-ckeys .ds-z-toets { font-size: max(16px, var(--menu-min)); }
 @media (max-height: 820px) { #pause-menu .pm-spulbar .pm-csearch { margin-left: 16px; } }
 @media (min-height: 821px) { #pause-menu .pm-spulbar .pm-csearch { margin-left: 24px; } }
 #pause-menu .bd-uitleg-kaart > summary { cursor: pointer; list-style-position: inside; padding: 8px 12px; }
@@ -1393,7 +1394,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 
 /* Pauzemenu 21-11 (docs/ESCAPEMENU-UX-21-11.md): Doorgaan en Zoeken staan altijd bovenaan de rail */
 #pause-menu .pm-rail-go { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 8px 24px; }
-/* #1460: "Scène overslaan" kreeg een eigen regel onder Doorgaan; .m-bg zette display en overstemde hidden, dus [hidden] staat er expliciet bij */
+/* #1460: "Scène overslaan" kreeg een eigen regel onder Doorgaan; .ds-z-knop--secundair zette display en overstemde hidden, dus [hidden] staat er expliciet bij */
 #pause-menu .pm-rail-go .pm-skipscene { flex: 1 1 100%; order: 3; min-width: 0; height: 34px; padding: 0 12px; font-size: 18px; }
 #pause-menu .pm-rail-go .pm-skipscene[hidden] { display: none; }
 #pause-menu .pm-rail-go .pm-go { flex: 1; min-width: 0; height: 38px; padding: 0 12px; gap: 8px; font-size: 22px; }
@@ -1410,7 +1411,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-find-t { flex: none; font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.04em; }
 #pause-menu .pm-find-p { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pause-menu .pm-find-k { flex: none; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
-#pause-menu .pm-find-r:hover, #pause-menu .pm-find-r:focus-visible { background: color-mix(in srgb, var(--g) 22%, transparent); outline: 2px solid currentColor; outline-offset: -2px; }
+#pause-menu .pm-find-r:hover, #pause-menu .pm-find-r:focus-visible { background: color-mix(in srgb, var(--ds-c-ink-bord) 22%, transparent); outline: 2px solid currentColor; outline-offset: -2px; }
 #pause-menu .pm-find-leeg, #pause-menu .pm-find-hint { margin: 0; padding: 6px 12px; font-size: 16px; }
 #pause-menu .pm-find-hint:empty { display: none; }
 /* Spullen: de groepskop mag over twee regels (Werpspul, Kaarten & verzamelingen werden afgekapt), het balkje per groep
@@ -1418,7 +1419,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-spulbar { padding-top: 12px; }
 /* de rij waar een zoekresultaat je heen bracht */
 #pause-menu .pm-flash { animation: pm-flash 1.8s ease both; } /* ds3-dwell: verblijf */
-@keyframes pm-flash { 0%, 60% { background: color-mix(in srgb, var(--g) 30%, transparent); } 100% { background: transparent; } }
+@keyframes pm-flash { 0%, 60% { background: color-mix(in srgb, var(--ds-c-ink-bord) 30%, transparent); } 100% { background: transparent; } }
 /* Spel-UI 24-11: de rail houdt op elke maat zijn logo, de tijd en de versie. De stage is altijd minstens 1080 hoog (--mz-fit), dus een venster van 720 hoog heeft evenveel ruimte voor de rail als een van 1080; de regel die logo en versie op lage vensters weghaalde is weg. */
 /* Loopbanen: de stand op één regel */
 #pause-menu .lb-stand { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 6px 24px; font-size: 18px; }
@@ -1427,7 +1428,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-boerderij .bd-main { display: block; padding-top: 12px; }
 #pause-menu .pm-boerderij .bd-main > .bd-pane { width: auto; max-width: none; }
 #pause-menu .bd-begin { margin-bottom: 12px; }
-@media (prefers-reduced-motion: reduce) { #pause-menu .pm-flash { animation: none; background: color-mix(in srgb, var(--g) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) { #pause-menu .pm-flash { animation: none; background: color-mix(in srgb, var(--ds-c-ink-bord) 30%, transparent); } }
 
 /* pauzemenu-ruimte (21-11): een compacte kop. De omschrijving rechts is weg; titel, datum en plek staan op één regel en de tabs
    staan er direct onder, zodat de inhoud de ruimte krijgt die de kop liet liggen (eigenaar: "veel ruimte tussen de kop en de tabjes") */
@@ -1488,7 +1489,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-rail-group[data-group="systeem"].pm-rail-solo .ra { padding-left: 0; }
 #pause-menu .pm-q-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 12px 24px; }
 #pause-menu .pm-q-info { display: flex; flex-direction: column; align-items: flex-end; margin: 0; font-size: 15px; line-height: 1.15; text-align: right; white-space: normal; }
-#pause-menu .pm-q-info b.pm-q-tijd { font-family: var(--ds-font-kop); font-weight: 800; font-size: 26px; letter-spacing: 0.04em; color: var(--ink); }
+#pause-menu .pm-q-info b.pm-q-tijd { font-family: var(--ds-font-kop); font-weight: 800; font-size: 26px; letter-spacing: 0.04em; color: var(--ds-zeef-tx); }
 #pause-menu .pm-sheet.pm-eigenkop .pm-sheet-head { display: none; }
 #pause-menu .sp-kop { flex: none; padding: 20px 64px 0; }
 #pause-menu [data-panel="spel"] .m-tabs { padding-left: 64px; padding-right: 64px; }
@@ -1505,9 +1506,9 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 /* 29-11: Kaartsignalen (mapsignals.js): elke rij een icoon, een titel, de uitleg en in woorden waar en hoe het klinkt */
 #pause-menu .pm-ksig-lijst { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; }
 #pause-menu .pm-ksig { display: flex; gap: 12px; align-items: flex-start; }
-#pause-menu .pm-ksig-ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; color: var(--g); }
+#pause-menu .pm-ksig-ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; color: var(--ds-c-ink-bord); }
 #pause-menu .pm-ksig-tx { display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
-#pause-menu .pm-ksig-tx small { font-size: 14px; color: var(--mut); }
+#pause-menu .pm-ksig-tx small { font-size: 14px; color: var(--ds-c-inkt-zacht); }
 /* Veroverd: wat er in een gebied nog ontbreekt kan lang zijn (31 missies, 51 bijbanen, 42 minigames...): de regel loopt door in plaats van op een afbreking te eindigen (01-12) */
 #pause-menu [data-panel="veroverd"] .gb-li .nm .mut.one { white-space: normal; overflow: visible; text-overflow: clip; }
 #pause-menu [data-panel="veroverd"] .gb-li { height: auto; padding-block: var(--ds-s-2); }
@@ -1533,8 +1534,9 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 /* #1547: twee focusniveaus. In het scherm is de markering van de sidebar gedempt (zichtbaar, niet actief); in de sidebar is het gekozen onderdeel gevuld. */
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"] { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-c-ink-bord) 45%, transparent); }
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"]::before { opacity: 0.45; }
-#pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: -3px; }
+#pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: -3px; }
 /* #1010: de soortchips van Activiteiten staan in één rij die zijwaarts scrolt, naast Dichtbij, in plaats van in vier rijen op 720p */
 #pause-menu .td-acthero { flex-wrap: nowrap; align-items: center; }
 #pause-menu .td-acthero .m-chips:not([role="group"]) { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding-bottom: 4px; }
 #pause-menu .td-acthero .m-chips:not([role="group"]) > * { flex: none; scroll-snap-align: start; }
+}

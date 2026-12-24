@@ -34,12 +34,12 @@ export function schermHtml(m, cursorId = null) {
       `<dl class="vbs-regels">${m.regels.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.waarde)}</dd></div>`).join('')}</dl>` +
       (m.notitie ? `<p class="vbs-notitie">${esc(m.notitie)}</p>` : '') + knoppen(m.knoppen, cursorId);
   } else if (m.stap === 'aanpassen') {
-    body = `<p class="vbs-vraag">${esc(m.vraag)}</p><ul class="vbs-lijst">${m.rijen.map((r) => { const id = 'rij:' + r.stap; return `<li><button type="button" class="ds-z-knop ds-z-knop--secundair vbs-rij" data-id="${esc(id)}"${cur(id, cursorId)}><span class="vbs-rij__l">${esc(r.label)}</span><span class="vbs-rij__w">${esc(r.waarde)}</span></button></li>`; }).join('')}</ul>` + knoppen(m.knoppen, cursorId);
+    body = `<p class="vbs-vraag">${esc(m.vraag)}</p><ul class="vbs-lijst">${m.rijen.map((r) => { const id = 'rij:' + r.stap; return `<li><button type="button" class="ds-z-knop--secundair vbs-rij" data-id="${esc(id)}"${cur(id, cursorId)}><span class="vbs-rij__l">${esc(r.label)}</span><span class="vbs-rij__w">${esc(r.waarde)}</span></button></li>`; }).join('')}</ul>` + knoppen(m.knoppen, cursorId);
   } else if (m.stap === 'uitleg') {
     const um = uitlegModel(m.regels, { controller: 'voetbal', id: 'voetbal' });
     body = `<p class="vbs-vraag">${esc(m.vraag)}</p><div class="vbs-uitleg" data-pad-ctx="voetbal">${uitlegHtml(um, { titel: false })}</div>` + knoppen(m.knoppen, cursorId);
   } else if (m.opties) {
-    body = `<p class="vbs-vraag">${esc(m.vraag)}</p><ul class="vbs-lijst" role="radiogroup" aria-label="${esc(m.titel)}">${m.opties.map((o, i) => { const id = 'optie:' + i; return `<li><button type="button" role="radio" aria-checked="${o.actief ? 'true' : 'false'}" class="ds-z-knop ds-z-knop--secundair vbs-optie${o.actief ? ' vbs-optie--nu' : ''}" data-id="${id}"${cur(id, cursorId)}><span class="vbs-optie__l">${esc(o.label)}${o.actief ? '<small class="vbs-nu">nu</small>' : ''}</span>${o.uitleg ? `<span class="vbs-optie__u">${esc(o.uitleg)}</span>` : ''}</button></li>`; }).join('')}</ul>` + knoppen(m.knoppen, cursorId);
+    body = `<p class="vbs-vraag">${esc(m.vraag)}</p><ul class="vbs-lijst" role="radiogroup" aria-label="${esc(m.titel)}">${m.opties.map((o, i) => { const id = 'optie:' + i; return `<li><button type="button" role="radio" aria-checked="${o.actief ? 'true' : 'false'}" class="ds-z-knop--secundair vbs-optie${o.actief ? ' vbs-optie--nu' : ''}" data-id="${id}"${cur(id, cursorId)}><span class="vbs-optie__l">${esc(o.label)}${o.actief ? '<small class="vbs-nu">nu</small>' : ''}</span>${o.uitleg ? `<span class="vbs-optie__u">${esc(o.uitleg)}</span>` : ''}</button></li>`; }).join('')}</ul>` + knoppen(m.knoppen, cursorId);
   }
   return `<div class="vbs-kaart ds-z-kaart ds-z-kaart--recht" data-stap="${esc(m.stap)}">${kop(m)}<div class="vbs-body">${body}</div>${hulpbalkHtml(m.stap)}</div>`;
 }

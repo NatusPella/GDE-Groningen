@@ -19,24 +19,11 @@ const KIND = { car: 'Auto', bike: 'Fiets', scooter: 'E-step', boat: 'Boot', heli
 
 // De kop en de rijen van dit scherm. De module zet zijn eigen stijl neer, zodat Cheats
 // dezelfde hero-taal spreekt als Prestaties en Loopbanen zonder in pausemenu.css te wonen.
-const CSS = `
-#pause-menu .ch-hero .pm-hero-t { font-size: 40px; }
-#pause-menu .ch-trophy { display: inline-flex; align-items: center; gap: 8px; }
-#pause-menu .ch-trophy svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .ch-note { margin: 0 24px 10px; max-width: 760px; }
-#pause-menu .cheat-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; }
-#pause-menu .cheat-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .m-li[data-cheat-row] .nm .mut.one { font-size: max(15px, var(--menu-min)); }
-`;
 let cssAan = false;
 function zetCss() {
   if (cssAan || typeof document === 'undefined') return;
   cssAan = true;
-  const el = document.createElement('style');
-  el.id = 'style-cheats';
-  el.textContent = CSS;
-  document.head.appendChild(el);
-}
+  }
 const LOCK = icoon('slot'); // F6: Phosphor via icons.js
 const CHEV = icoon('volgende'); // F6: Phosphor via icons.js
 
@@ -72,8 +59,8 @@ const descOf = (c) => (c.desc ? `<span class="mut one">${esc(c.desc)}</span>` : 
 function actionRow(c, w) {
   const busy = blockedReason(w);
   let ctrl;
-  if (c.id === 'teleport') ctrl = `<button type="button" class="m-bt" data-cheat-act="teleport"${busy ? ' disabled' : ''}>Kies op de kaart</button>`;
-  else if (c.id === 'voertuig') ctrl = `<button type="button" class="m-bt" data-cheat-act="picker" aria-expanded="${picker}"${busy ? ' disabled' : ''}>${picker ? 'Lijst dicht' : 'Kies voertuig'}</button>`;
+  if (c.id === 'teleport') ctrl = `<button type="button" class="ds-z-knop--ghost" data-cheat-act="teleport"${busy ? ' disabled' : ''}>Kies op de kaart</button>`;
+  else if (c.id === 'voertuig') ctrl = `<button type="button" class="ds-z-knop--ghost" data-cheat-act="picker" aria-expanded="${picker}"${busy ? ' disabled' : ''}>${picker ? 'Lijst dicht' : 'Kies voertuig'}</button>`;
   else ctrl = '<span class="t g">Vrijgespeeld</span>';
   let row = `<div class="m-li" data-cheat-row="${c.id}"><span class="nm"><span class="one">${esc(c.name)}</span>${busy && (c.id === 'teleport' || c.id === 'voertuig') ? `<span class="mut one">${esc(busy)}</span>` : descOf(c)}</span>${ctrl}</div>`;
   if (c.id === 'voertuig' && picker && !busy) {
@@ -88,7 +75,7 @@ function toggleRow(c) {
   const label = on ? 'Zet uit' : ask ? 'Zeker? Bevestig' : 'Zet aan';
   // #895: de uitleg staat er meteen bij; de trophy vertelt of prestaties meetellen, en bij een
   // cheat die ze uitzet staat dat er ook in woorden bij (kleur is nooit de enige aanwijzing).
-  return `<div class="m-li${on ? ' on' : ''}" data-cheat-row="${c.id}">${icon}<span class="nm"><span class="one">${esc(c.name)}${hinder ? '<span class="mut"> · prestaties uit</span>' : ''}</span>${descOf(c)}</span><span class="t ${on ? 'g' : 'mut'}">${on ? 'Aan' : 'Uit'}</span><button type="button" class="m-bt" data-cheat-toggle="${c.id}">${label}</button></div>`;
+  return `<div class="m-li${on ? ' on' : ''}" data-cheat-row="${c.id}">${icon}<span class="nm"><span class="one">${esc(c.name)}${hinder ? '<span class="mut"> · prestaties uit</span>' : ''}</span>${descOf(c)}</span><span class="t ${on ? 'g' : 'mut'}">${on ? 'Aan' : 'Uit'}</span><button type="button" class="ds-z-knop--ghost" data-cheat-toggle="${c.id}">${label}</button></div>`;
 }
 
 // #895: de regel over prestaties staat één keer boven de lijst (en in het paneel), zodat je

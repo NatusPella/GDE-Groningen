@@ -94,22 +94,9 @@ function getCard() {
   const root = document.getElementById('hud');
   if (!root) return null;
   mountCockpitCss();
-  const st = document.createElement('style');
-  // Het buskaartje staat middenonder en is met de bedieningsregel (deuren, kneel, sterren) tot ongeveer
-  // 96 px hoog; de doelregel erboven begon op 1280x720 al na 52 px, dus de twee panelen lagen over
-  // elkaar (#502). Zolang je een bus bestuurt zakt het doel daarom boven het kaartje.
-  st.textContent = `#hud .hud-busnext{position:absolute;left:50%;bottom:calc(var(--hud-edge,46px) + 4px);transform:translateX(-50%);display:none;box-sizing:border-box;max-width:calc(100vw - 2*var(--hud-edge,46px) - 24px);padding:6px 14px 8px;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:color-mix(in srgb, var(--ds-c-ink-inkt) 10%, transparent);text-align:center}
-body.bus-driving #hud .hud-busnext{display:block}
-#hud .hud-busnext small{display:block;font-size:max(13px,var(--hud-min, 13px));letter-spacing:3px;text-transform:uppercase;color:var(--mk-mission, #e8c93a)}
-#hud .hud-busnext b{font-weight:normal;font-size:22px;letter-spacing:1px}
-#hud .hud-busnext span{font-size:max(14px,var(--hud-min, 13px));color:color-mix(in srgb, var(--ds-c-creme) 70%, transparent);margin-left:8px}
-#hud .hud-busnext em{display:none;font-style:normal;font-size:max(13px,var(--hud-min, 13px));margin-top:4px;color:color-mix(in srgb, var(--ds-c-creme) 85%, transparent)}
-#hud .hud-busnext.offer em{display:block}
-}`;
-  document.head.appendChild(st);
-  const el = document.createElement('div');
+    const el = document.createElement('div');
   el.className = 'hud-busnext ' + COCKPIT_CLASS;
-  el.innerHTML = '<small></small><div><b></b><span></span></div><em><span class="hud-key">G</span>Dienst overnemen</em>';
+  el.innerHTML = '<small></small><div><b></b><span></span></div><em><span class="ds-z-toets">G</span>Dienst overnemen</em>';
   root.appendChild(el);
   card = { el, small: el.querySelector('small'), b: el.querySelector('b'), span: el.querySelector('span') };
   return card;

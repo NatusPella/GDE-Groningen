@@ -18,9 +18,9 @@
 <link rel="preload" href="fonts/input/input-deck.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/input/input-generic.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/input/input-keys.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="js/menu.css">
 <link rel="stylesheet" href="js/ds-tokens.css">
 <link rel="stylesheet" href="js/ds-components.css">
+<link rel="stylesheet" href="js/ds-screens.css">
 <link rel="stylesheet" href="js/ds-keycap.css">
 <link rel="stylesheet" href="js/ds-osk.css">
 <link rel="stylesheet" href="js/ds-motion.css">
@@ -30,7 +30,6 @@
 <link rel="stylesheet" href="js/ds-beweging.css">
 <link rel="stylesheet" href="js/farm.css">
 <link rel="stylesheet" href="js/ds-bezit.css">
-<link rel="stylesheet" href="js/ds-menu-zeef.css">
 <link rel="stylesheet" href="js/ds-schermen.css">
 <link rel="stylesheet" href="js/ds-scroll.css">
 <link rel="stylesheet" href="js/ds-voetbal.css">
@@ -62,7 +61,7 @@
      (ADR 0040): paper and ink from the first paint, no network font needed (fonts/fonts.css
      is local, the fallback is Arial Narrow), then the logo is stamped on while the game loads */
   #loading {
-    position: fixed; inset: 0; z-index: 30; overflow: hidden; color: var(--ds-c-ink-inkt);
+    position: fixed; inset: 0; z-index: var(--ds-laag-bevestiging); overflow: hidden; color: var(--ds-c-ink-inkt);
     background-color: var(--ds-c-ink-papier);
     background-image: var(--ds-raster); background-size: 14px 14px; background-position: 0 0;
     font-family: var(--ds-font-zeef-tekst); transition: opacity 0.7s ease; /* ds3-film: scene */
@@ -105,7 +104,7 @@
   @media (max-height: 800px) { #loading .bt-logo { top: 8%; } #loading .bt-load { top: min(74%, calc(100% - 205px)); } }
   @media (max-width: 760px) { #loading .gde-logo { font-size: 150px; } #loading .ld-bar { width: min(467px, 80vw); } #loading .bt-foot { flex-direction: column; align-items: flex-start; } #loading .bt-right { align-items: flex-start; text-align: left; } }
 
-  #start-screen .key, #pause-menu .hud-key {
+  #start-screen .key, #pause-menu .ds-z-toets {
     display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 22px; padding: 0 7px;
     background: var(--ds-c-ink-inkt); border: 1px solid color-mix(in srgb, var(--ds-c-wit) 35%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent);
     border-radius: 4px; color: var(--ds-c-licht-groen); font-weight: bold; font-size: var(--ds-t-toets); letter-spacing: 0.5px;
@@ -123,12 +122,12 @@
   @keyframes mo-in { from { opacity: 0; transform: translateY(6px); } }
   .mo-pop { animation: mo-pop var(--dur-base) var(--ease-pop); }
   /* knop-tik (#985): een ingedrukte menuknop zakt in (alleen transform); geen eigen transition, zodat de bestaande hover niet wordt overschreven */
-  .m-bg:active:not(:disabled), .m-li button:active:not(:disabled) { transform: scale(0.96); }
+  .ds-z-knop--secundair:active:not(:disabled), .m-li button:active:not(:disabled) { transform: scale(0.96); }
   .mo-ring { animation: mo-ring var(--ds-m-max) var(--ease-out); }
   .mo-shine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ds-c-wit) 75%, transparent), transparent) /* ds3-effect: glans over de stempel (moment) */; animation: mo-shine var(--ds-m-max) var(--ease-out) forwards; pointer-events: none; }
 
   /* "H9 nu al spelen?" (todo.js) and the help offer: a paper card in screen print (ADR 0040) */
-  #gde-ahead , #hulpaanbod { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: var(--ds-font-zeef-tekst); }
+  #gde-ahead , #hulpaanbod { position: fixed; inset: 0; z-index: var(--ds-laag-menu-start); display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: var(--ds-font-zeef-tekst); }
   #gde-ahead[hidden] , #hulpaanbod[hidden] { display: none; }
   #gde-ahead .ga-box , #hulpaanbod .ga-box { zoom: calc(var(--ui, 1.2) / 1.2); width: min(600px, calc(100vw / var(--ui, 1.2) * 1.2 - 32px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 36px 40px; background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); transform: rotate(var(--ds-schuin)); animation: mo-in var(--dur-slow) var(--ease-out); }
   #gde-ahead b , #hulpaanbod b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 52px; line-height: 0.95; letter-spacing: 0.01em; color: var(--ds-c-ink-bord); text-shadow: var(--ds-misdruk); }
@@ -153,11 +152,11 @@
   #pause-menu .hud-mouse[data-btn="l"] .m-l, #pause-menu .hud-mouse[data-btn="r"] .m-r, #pause-menu .hud-mouse[data-btn="w"] .m-w { fill: var(--ds-c-licht-groen); }
   #pause-menu .hud-mouse[data-btn="move"] .m-body { stroke: var(--ds-c-licht-groen); }
   #pause-menu .hud-wasd { display: inline-grid; grid-template-columns: repeat(3, auto); gap: 2px; }
-  #pause-menu .hud-wasd .hud-key { min-width: 18px; height: 17px; padding: 0 3px; font-size: 13px; border-bottom-width: 1px; border-radius: 3px; }
-  #pause-menu .hud-wasd .hud-key:first-child { grid-column: 2; }
-  #pause-menu .hud-wasd .hud-key:nth-child(2) { grid-column: 1; grid-row: 2; }
-  #pause-menu .hud-wasd .hud-key:nth-child(3) { grid-column: 2; grid-row: 2; }
-  #pause-menu .hud-wasd .hud-key:nth-child(4) { grid-column: 3; grid-row: 2; }
+  #pause-menu .hud-wasd .ds-z-toets { min-width: 18px; height: 17px; padding: 0 3px; font-size: 13px; border-bottom-width: 1px; border-radius: 3px; }
+  #pause-menu .hud-wasd .ds-z-toets:first-child { grid-column: 2; }
+  #pause-menu .hud-wasd .ds-z-toets:nth-child(2) { grid-column: 1; grid-row: 2; }
+  #pause-menu .hud-wasd .ds-z-toets:nth-child(3) { grid-column: 2; grid-row: 2; }
+  #pause-menu .hud-wasd .ds-z-toets:nth-child(4) { grid-column: 3; grid-row: 2; }
 
   body:not(.game-started) #hud { visibility: hidden; }
   body.hide-minimap .hud-minimap-wrap { display: none; }
@@ -202,7 +201,7 @@
       <div class="ss-news-head"><h2>Over GDE</h2><button type="button" class="ss-news-close">Terug (Esc)</button></div>
       <div class="ss-news-body" tabindex="0"></div>
     </section>
-    <p class="ss-foot"><span class="m-hint"><span class="m-kc">↑</span><span class="m-kc">↓</span><span>kiezen</span></span><span class="m-hint"><span class="m-kc">Enter</span><span>ok</span></span></p>
+    <p class="ss-foot"><span class="m-hint"><span class="ds-z-toets">↑</span><span class="ds-z-toets">↓</span><span>kiezen</span></span><span class="m-hint"><span class="ds-z-toets">Enter</span><span>ok</span></span></p>
     <p class="ss-credit">Met liefde <span class="heart" role="img" aria-label="liefde"></span> in Grunn gemaakt, met AI<span class="ss-ver"></span></p>
   </div>
 </div>

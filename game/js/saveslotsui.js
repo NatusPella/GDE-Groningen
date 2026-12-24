@@ -66,7 +66,7 @@ const IC = { more: 'puntjes', plus: 'plus', person: 'speler', save: 'opslaan', r
 const svg = (naam, cls = 'ssl-ic') => icoon(naam, { cls });
 
 function ensureCss() {
-  for (const css of ['menu.css', 'saveslots.css']) {
+  for (const css of ['ds-screens.css', 'saveslots.css']) {
     if (document.getElementById('style-' + css)) continue;
     const link = document.createElement('link');
     link.id = 'style-' + css;
@@ -161,15 +161,15 @@ export function openSaveSlots(opts = {}) {
     if (over.kind === 'rename') {
       return `<div class="ssl-over" role="group" aria-label="Hernoemen"><label class="ssl-lbl">Nieuwe naam<input class="ssl-input" data-grp="menu" data-input data-osk="tekst" data-osk-label="Nieuwe naam" data-osk-chips="@datum|Hoofdspel|Proefrit|Veilig" maxlength="${S.NAME_MAX}" value="${esc(s.name)}" autocomplete="off">${oskKnop('de naam')}</label>` +
         `<div class="ssl-presets" aria-label="Snelle namen (ook met de controller)">${NAME_PRESETS.map((nm) => `<button type="button" class="ssl-chipbtn" data-grp="menu" data-do="preset" data-name="${esc(nm)}">${esc(nm)}</button>`).join('')}</div>` +
-        '<div class="ssl-qacts"><button type="button" class="m-bt" data-grp="menu" data-do="back">Annuleren</button><button type="button" class="m-bp" data-grp="menu" data-do="rename-ok">Bewaren</button></div></div>';
+        '<div class="ssl-qacts"><button type="button" class="ds-z-knop--ghost" data-grp="menu" data-do="back">Annuleren</button><button type="button" class="ds-z-knop" data-grp="menu" data-do="rename-ok">Bewaren</button></div></div>';
     }
     if (over.kind === 'delete') {
       return '<div class="ssl-over ssl-q" role="alertdialog" aria-label="Verwijderen"><p>Dit opgeslagen spel verwijderen? Ook de herstelkopie gaat weg. Dat kan niet ongedaan worden gemaakt.</p>' +
-        '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee, bewaren</button><button type="button" class="m-bg danger" data-grp="menu" data-do="delete-ok">Ja, verwijderen</button></div></div>';
+        '<div class="ssl-qacts"><button type="button" class="ds-z-knop" data-grp="menu" data-do="back">Nee, bewaren</button><button type="button" class="ds-z-knop--secundair danger" data-grp="menu" data-do="delete-ok">Ja, verwijderen</button></div></div>';
     }
     if (over.kind === 'overwrite') {
       return '<div class="ssl-over ssl-q" role="alertdialog" aria-label="Overschrijven"><p>Je huidige spel komt over dit opgeslagen spel heen. Weet je het zeker?</p>' +
-        '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee</button><button type="button" class="m-bg danger" data-grp="menu" data-do="overwrite-ok">Ja, overschrijven</button></div></div>';
+        '<div class="ssl-qacts"><button type="button" class="ds-z-knop" data-grp="menu" data-do="back">Nee</button><button type="button" class="ds-z-knop--secundair danger" data-grp="menu" data-do="overwrite-ok">Ja, overschrijven</button></div></div>';
     }
     const full = S.freeSlot(null) === 0;
     return '<div class="ssl-over" role="menu">' + 
@@ -187,19 +187,19 @@ export function openSaveSlots(opts = {}) {
     if (!over || (over.kind !== 'coop-load' && over.kind !== 'coop-actie')) return '';
     const tekst = over.kind === 'coop-load' ? coopLoadTekst(world) : coopActieTekst(world, over.wat || 'Dit');
     const okDo = over.kind === 'coop-load' ? 'coop-load-ok' : 'coop-actie-ok';
-    const voorstel = over.kind === 'coop-load' && world.coopRole === 'client' && meerSpelers(world) ? '<button type="button" class="m-bg" data-grp="menu" data-do="coop-load-voorstel">Stel voor aan iedereen</button>' : ''; // #1566: ook een gast kan het laden voorstellen
+    const voorstel = over.kind === 'coop-load' && world.coopRole === 'client' && meerSpelers(world) ? '<button type="button" class="ds-z-knop--secundair" data-grp="menu" data-do="coop-load-voorstel">Stel voor aan iedereen</button>' : ''; // #1566: ook een gast kan het laden voorstellen
     const okLabel = over.kind === 'coop-load' ? 'Ja, sessie beëindigen en laden' : over.act === 'new' ? 'Ja, sessie beëindigen en nieuw spel' : 'Ja, sessie beëindigen en verwijderen';
     return `<div class="ssl-over ssl-modal" role="alertdialog" aria-label="Sessie beëindigen"><div class="ssl-box"><p>${esc(tekst)}</p>` +
-      `<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee</button><button type="button" class="m-bg danger" data-grp="menu" data-do="${okDo}">${esc(okLabel)}</button>${voorstel}</div></div></div>`;
+      `<div class="ssl-qacts"><button type="button" class="ds-z-knop" data-grp="menu" data-do="back">Nee</button><button type="button" class="ds-z-knop--secundair danger" data-grp="menu" data-do="${okDo}">${esc(okLabel)}</button>${voorstel}</div></div></div>`;
   };
 
   // 22-11: de kaart "Nieuw verhaal": een save van een eerdere versie, eenmaal per save, vóór het laden. Doorgaan laadt hem zoals hij is
   // (alles open); Nieuw spel begint een nieuwe plek en wist niets. In het pauzemenu (geen Nieuw spel) is de tweede knop Terug.
   const legacyAsk = () => {
     if (!over || over.kind !== 'legacy') return '';
-    const tweede = mode === 'start' ? `<button type="button" class="m-bg" data-grp="menu" data-do="legacy-new">${esc(LEGACY_CARD.nieuw)}</button>` : `<button type="button" class="m-bg" data-grp="menu" data-do="back">Terug</button>`;
+    const tweede = mode === 'start' ? `<button type="button" class="ds-z-knop--secundair" data-grp="menu" data-do="legacy-new">${esc(LEGACY_CARD.nieuw)}</button>` : `<button type="button" class="ds-z-knop--secundair" data-grp="menu" data-do="back">Terug</button>`;
     return `<div class="ssl-over ssl-modal" role="alertdialog" aria-labelledby="ssl-legacy-title" aria-describedby="ssl-legacy-text"><div class="ssl-box"><h2 class="m-h2" id="ssl-legacy-title">${esc(LEGACY_CARD.titel)}</h2><p id="ssl-legacy-text">${esc(LEGACY_CARD.tekst)} ${esc(LEGACY_CARD.gevolg)}</p>` +
-      `<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="legacy-continue">${esc(LEGACY_CARD.doorgaan)} <span class="sk-toets-in">${keyLabelHtml(CONFIRM_KEY)}</span></button>${tweede}</div></div></div>`;
+      `<div class="ssl-qacts"><button type="button" class="ds-z-knop" data-grp="menu" data-do="legacy-continue">${esc(LEGACY_CARD.doorgaan)} <span class="sk-toets-in">${keyLabelHtml(CONFIRM_KEY)}</span></button>${tweede}</div></div></div>`;
   };
   // de kaart is voor deze plek afgehandeld (ook als het bewaren van de vlag mislukte: dan vraagt hij niet nog eens in deze opening)
   const cardDone = new Set();
@@ -225,16 +225,16 @@ export function openSaveSlots(opts = {}) {
     const kapot = bad ? '<span class="ds-z-status ds-z-status--probleem">Kan niet laden</span>' : '';
     const primair = mode === 'start' && !solo && !opts.pick;
     const laadKnop = `<button type="button" class="ds-z-knop${primair && !bad ? '' : ' ds-z-knop--secundair'} sp-kleinknop ssl-main" data-grp="list" data-slot="${s.n}" data-do="load"${bad || !sm || currentBlocked ? ' disabled' : ''} aria-label="${esc(s.name)}: ${label}">${esc(label)}</button>`;
-    const hierOpslaan = mode === 'game' && !opts.pick && !bad && !gastInSessie() ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="save-here" aria-label="Hier opslaan: ${esc(s.name)}">Hier opslaan</button>` : '';
-    const savesKnop = !opts.pick && !bad && sm ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="lijst" aria-label="Savegames van ${esc(s.name)}">Savegames</button>` : '';
+    const hierOpslaan = mode === 'game' && !opts.pick && !bad && !gastInSessie() ? `<button type="button" class="ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="save-here" aria-label="Hier opslaan: ${esc(s.name)}">Hier opslaan</button>` : '';
+    const savesKnop = !opts.pick && !bad && sm ? `<button type="button" class="ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="lijst" aria-label="Savegames van ${esc(s.name)}">Savegames</button>` : '';
     return `<div class="ssl-card sp-slot${s.n === sel ? ' sel' : ''}${bad ? ' sp-slot--kapot bad' : ''}${open ? ' open' : ''}" role="listitem" data-slot="${s.n}"${isCurrent ? ' aria-current="true"' : ''}>${pic}` +
       `<div class="sp-slot__naam"><span>${esc(s.name)}</span>${niveau}</div><div class="sp-slot__meta">${esc(meta)}${[vanzelf, hersteld, kapot, oud].filter(Boolean).length ? '<br>' + [vanzelf, hersteld, kapot, oud].filter(Boolean).join(' ') : ''}</div>` +
-      `<div class="sp-slot__acties">${laadKnop}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
+      `<div class="sp-slot__acties">${laadKnop}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
       (open ? overHtml(s) : '') + '</div>';
   };
 
   const emptyCard = (n) => `<div class="ssl-card sp-slot sp-slot--leeg empty" role="listitem" data-slot="${n}"><span class="sp-ikoon">${svg(IC.plus, 'ssl-ic')}</span><b class="sp-getal" style="font-size:22px">Lege plek</b>` +
-    `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-do="new" data-want="${n}" aria-label="Lege plek ${n}: ${mode === 'start' ? 'nieuw spel' : 'spel opslaan'}">${mode === 'start' ? 'Nieuw spel' : 'Hier opslaan'}</button></div>`;
+    `<button type="button" class="ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-do="new" data-want="${n}" aria-label="Lege plek ${n}: ${mode === 'start' ? 'nieuw spel' : 'spel opslaan'}">${mode === 'start' ? 'Nieuw spel' : 'Hier opslaan'}</button></div>`;
 
   // Alleen spelen: Nieuw spel is the first card. With every place in use it asks first (it takes the place of the active game)
   const newCard = (n, active) => {
@@ -242,9 +242,9 @@ export function openSaveSlots(opts = {}) {
     // #780: de vraag belooft niets wat deleteSlot niet doet: sinds #562 gaat ook de herstelkopie weg,
     // anders blijft de oude save als "herstel" opduiken en kan de boot hem alsnog laden.
     const q = ask ? `<div class="ssl-over ssl-q" role="alertdialog" aria-label="Nieuw spel"><p>Alle ${MAX_SLOTS} plekken zijn in gebruik. Je nieuwe spel komt op de plek van "${esc(active ? active.name : '')}". Dat spel wordt gewist, inclusief de herstelkopie. Ook zijn savegames gaan weg. Dat kan niet ongedaan worden gemaakt.</p>` +
-      '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee, terug</button><button type="button" class="m-bg danger" data-grp="menu" data-do="newfull-ok">Ja, nieuw spel</button></div></div>' : '';
+      '<div class="ssl-qacts"><button type="button" class="ds-z-knop" data-grp="menu" data-do="back">Nee, terug</button><button type="button" class="ds-z-knop--secundair danger" data-grp="menu" data-do="newfull-ok">Ja, nieuw spel</button></div></div>' : '';
     return `<div class="ssl-card sp-slot sp-slot--leeg ssl-new${ask ? ' open' : ''}" role="listitem" data-slot="0"><span class="sp-ikoon">${svg(IC.plus, 'ssl-ic')}</span><b class="sp-getal" style="font-size:22px">Nieuw spel</b>` +
-      `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-slot="0" data-do="${n ? 'new' : 'new-ask'}" data-want="${n}" aria-label="Nieuw spel">Beginnen</button>${q}</div>`;
+      `<button type="button" class="ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-slot="0" data-do="${n ? 'new' : 'new-ask'}" data-want="${n}" aria-label="Nieuw spel">Beginnen</button>${q}</div>`;
   };
 
   // the game played last: the active one, else the one saved last; Doorgaan on top
@@ -338,13 +338,13 @@ export function openSaveSlots(opts = {}) {
     const ago = S.agoText(r.at) || dateText(r.at);
     const meta = [S.formatPlaytime(r.speeltijd), sm.plek, ago].filter(Boolean).join(' · ');
     const pic = `<div class="sp-thumb${r.thumb ? '' : ' sp-thumb--leeg'}"${r.thumb ? ` style="background-image:url('${r.thumb}')"` : ''}></div>`;
-    const knop = (doe, label, extra = '') => `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop${extra}" data-grp="list" data-rec="${esc(r.id)}" data-do="${doe}">${label}</button>`;
+    const knop = (doe, label, extra = '') => `<button type="button" class="ds-z-knop--secundair sp-kleinknop${extra}" data-grp="list" data-rec="${esc(r.id)}" data-do="${doe}">${label}</button>`;
     const laden = `<button type="button" class="ds-z-knop sp-kleinknop ssl-main" data-grp="list" data-rec="${esc(r.id)}" data-do="rec-laden" aria-label="${esc(recNaam(r))}: laden"${gastInSessie() || coopSessieLoopt(world) ? ' disabled' : ''}>Laden</button>`;
     const eigen = r.soort === 'eigen';
     let vraag = '';
     if (lijstVraag && lijstVraag.id === r.id && lijstVraag.kind === 'hernoem') {
       vraag = `<div class="ssl-over" role="group" aria-label="Hernoemen"><label class="ssl-lbl">Nieuwe naam<input class="ssl-input" data-grp="list" data-input data-enter="rec-hernoem-ok" data-osk="tekst" data-osk-label="Nieuwe naam" maxlength="${SAVE_NAAM_MAX}" value="${esc(r.naam || '')}" autocomplete="off">${oskKnop('de naam')}</label>` +
-        `<div class="ssl-qacts"><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-do="rec-vraag-terug">Annuleren</button><button type="button" class="ds-z-knop sp-kleinknop" data-grp="list" data-rec="${esc(r.id)}" data-do="rec-hernoem-ok">Bewaren</button></div></div>`;
+        `<div class="ssl-qacts"><button type="button" class="ds-z-knop--secundair sp-kleinknop" data-grp="list" data-do="rec-vraag-terug">Annuleren</button><button type="button" class="ds-z-knop sp-kleinknop" data-grp="list" data-rec="${esc(r.id)}" data-do="rec-hernoem-ok">Bewaren</button></div></div>`;
     }
     return `<div class="ssl-card sp-slot${vraag ? ' open' : ''}" role="listitem" data-rec="${esc(r.id)}">${pic}<div class="sp-slot__naam"><span>${esc(recNaam(r))}</span>${sm.niveau ? `<span class="sp-hulp" title="Moeilijkheid">${esc(sm.niveau)}</span>` : ''}</div>` +
       `<div class="sp-slot__meta">${esc(meta)}</div><div class="sp-slot__acties">${laden}${eigen ? knop('rec-hernoem', 'Hernoemen') : ''}${eigen && kanNieuw() ? knop('rec-over', 'Overschrijven') : ''}${eigen ? knop('rec-weg', 'Verwijderen', ' ds-z-knop--gevaar') : ''}</div>${vraag}</div>`;

@@ -1,3 +1,4 @@
+@layer screens {
 /* The load screen (loadscreen.js) in summer screen print (ADR 0040, #1002): paper and ink, the
    render as a framed print with a hard shadow, a yellow progress bar with the step in words.
    Laid out for 1440x900 like the HUD and zoomed with --ui; no backdrop-filter.
@@ -9,7 +10,7 @@
    Everything scales from one number, the stage height (--ls-h): the text size of the stage (--ls-fs), the logo and the
    destination follow it, and a long place name shrinks to a floor and then ends in an ellipsis. scripts/laadscherm_layout_test.mjs
    measures the boxes in a real browser at 720p to 1440p and ui 1 to 1.5 and fails on any overlap. */
-#load-screen { position: fixed; inset: 0; z-index: 50; overflow: hidden; color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); background-color: var(--ds-c-ink-papier); background-image: var(--ds-raster); background-size: 14px 14px; opacity: 0; transition: opacity 0.45s ease; } /* ds3-film: scene */
+#load-screen { position: fixed; inset: 0; z-index: var(--ds-laag-laden); overflow: hidden; color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); background-color: var(--ds-c-ink-papier); background-image: var(--ds-raster); background-size: 14px 14px; opacity: 0; transition: opacity 0.45s ease; } /* ds3-film: scene */
 #load-screen::before { content: ''; position: absolute; inset: 0; background: var(--ds-c-ink-papier); -webkit-mask-image: radial-gradient(ellipse at 40% 50%, var(--ds-c-ink-inkt) 40%, transparent 98%); mask-image: radial-gradient(ellipse at 40% 50%, var(--ds-c-ink-inkt) 40%, transparent 98%); pointer-events: none; }
 #load-screen.on { opacity: 1; }
 #load-screen.instant { opacity: 1; transition: none; }
@@ -86,3 +87,4 @@ html.reduce-motion #load-screen .ls-stage, html.rustig-drukwerk #load-screen .ls
 html.rustig-drukwerk #load-screen { background-image: none; }
 html.rustig-drukwerk #load-screen::before { display: none; }
 html.rustig-drukwerk #load-screen .ls-bar { background-image: none; }
+}

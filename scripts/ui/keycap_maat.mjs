@@ -8,15 +8,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const JS = fileURLToPath(new URL('../../game/js/', import.meta.url));
 // elementen die een toetsplaatje of knopglyph zijn
-export const KEY_SEL = /\.(?:hud-key|pad-g|pad-kn|pad-key|pad-face|pad-stick|pad-dpad|hud-wasd|hud-mouse|hud-mouse-g|ds-kc[\w-]*|keycap)\b/;
+export const KEY_SEL = /\.(?:ds-z-toets|pad-g|pad-kn|pad-key|pad-face|pad-stick|pad-dpad|hud-wasd|hud-mouse|hud-mouse-g|ds-kc[\w-]*|keycap)\b/;
 // eigenschappen die de maat bepalen
 const SIZE_PROP = /^(?:width|height|min-width|min-height|max-width|max-height|font-size|font|line-height|padding|padding-(?:left|right|inline|block|inline-start|inline-end)|margin|margin-(?:left|right|inline|block))$/;
 const PX = /(?<![\w.-])\d*\.?\d+px\b/;
 
 // [bestand, selector-begin, reden]: toetsplaten die zelf een onderdeel van een tabel of widget zijn (een vaste cel), geen plaatje in een zin
 export const ALLOW = [
-  ['a11y.css', '#pause-menu .pm-bindbtn .hud-key', 'bindknop in de besturingstabel: een vaste cel van 26 px (plaat, geen lopende tekst)'],
-  ['ds-keycap.css', '.hud-key:not(.is-kbg)', 'de px staan alleen in max()/min() als vloer (--ds-kc-floor); gecontroleerd door scanKeycapPx'],
+  ['a11y.css', '#pause-menu .pm-bindbtn .ds-z-toets', 'bindknop in de besturingstabel: een vaste cel van 26 px (plaat, geen lopende tekst)'],
+  ['pausemenu.css', '#pause-menu .pm-bind', 'bindcel in de besturingstabel: vaste kolombreedte (plaat, geen lopende tekst)'],
+  ['ds-keycap.css', '.ds-z-toets:not(.is-kbg)', 'de px staan alleen in max()/min() als vloer (--ds-kc-floor); gecontroleerd door scanKeycapPx'],
 ];
 
 function strip(css) { return css.replace(/\/\*[\s\S]*?\*\//g, ''); }
@@ -38,7 +39,7 @@ export function scanKeycapPx(dir = JS) {
   const hits = [];
   for (const f of readdirSync(dir).filter((x) => /\.(css|js)$/.test(x))) {
     const src = readFileSync(dir + f, 'utf8');
-    if (f.endsWith('.js') && !/\.hud-key|\.pad-g|\.hud-wasd|\.hud-mouse/.test(src)) continue;
+    if (f.endsWith('.js') && !/\.ds-z-toets|\.pad-g|\.hud-wasd|\.hud-mouse/.test(src)) continue;
     for (const { sel, body } of rulesOf(src)) {
       const selList = sel.split(',').map((x) => x.trim());
       for (const one of selList) {
