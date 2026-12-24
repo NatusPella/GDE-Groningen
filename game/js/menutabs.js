@@ -24,7 +24,6 @@ export const PARTS = {
     part('album', 'Album', 'fotos', 'prestaties'),
   ],
   bedrijven: [
-    part('overzicht', 'Overzicht', 'overzicht', 'boerderij', 'overzicht', { own: 'iets' }),
     part('boerderij', 'Boerderij', 'tractor', 'boerderij', 'boerderij', { own: 'boerderij' }),
     part('horeca', 'Snackwagen', 'burger', 'boerderij', 'snack', { own: 'snack' }),
     part('winkels', 'Winkels', 'winkel', 'boerderij', 'bedrijven', { own: 'winkels' }),

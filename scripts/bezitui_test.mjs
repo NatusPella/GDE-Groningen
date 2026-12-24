@@ -23,7 +23,7 @@ const ctx = (world) => ({ bezit: L.getBezit(), farm: BL.getBoerderij(), money: w
 
 t('menu: Land en bedrijf heeft zes onderdelen en de oude Boerderij-id blijft', () => {
   assert.match(src, /\['boerderij', 'Land en bedrijf', '[^']+'\]/);
-  assert.match(src, /boerderij: \[\['overzicht', 'Overzicht'\], \['boerderij', 'Boerderij'\], \['bedrijven', 'Bedrijven'\], \['tekoop', 'Te koop'\], \['woningen', 'Woningen'\], \['snack', 'Snackwagen'\], \['club', 'Club'\]\]/);
+  assert.match(src, /boerderij: \[\['boerderij', 'Boerderij'\], \['bedrijven', 'Bedrijven'\], \['tekoop', 'Te koop'\], \['woningen', 'Woningen'\], \['snack', 'Snackwagen'\], \['club', 'Club'\]\]/);
   assert.ok(partOf('bedrijven', 'boerderij').section === 'boerderij' && partOf('bezit', 'spullen') && partOf('bezit', 'garage'), 'Spullen en Bedrijven houden hun onderdelen (menutabs.js, ADR 0096)');
   for (const sub of ['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'snack', 'club']) assert.ok(src.includes(`data-of="boerderij" data-sub="${sub}"`), sub);
 });
