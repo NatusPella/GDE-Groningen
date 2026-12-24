@@ -1808,7 +1808,7 @@ function currentObjective(world) {
     const inside = atMarker && !m.armed && m.distanceToMarker < (m.triggerRadius || 4);
     const sub = g.wait && g.sub ? g.sub // een wachtstap (waitstep.js): zeg waar je wacht, niet 'volg de marker'
       : g.alt ? `${near ? 'Je bent er' : 'Volg de gele route'} · of kies: ${g.alt}, op de kaart`
-      : g.buy ? (near ? 'Voor het verhaal: loop naar binnen (E)' : 'Volg de gele route naar de winkel')
+      : g.buy ? (near ? 'Voor het verhaal: loop naar binnen ({E})' : 'Volg de gele route naar de winkel')
       : inside ? 'Stap even uit de marker en weer terug'
       : atMarker ? (near ? 'Loop of rij de gele marker in' : 'Volg de gele route naar de marker') : 'Volg de gele route';
     // audit speelbaarheid 23-11: hoe ver het nog is (tot 59 km tussen twee missies), zodat de speler zelf kiest: rijden, OV of taxi

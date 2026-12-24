@@ -13,10 +13,14 @@ import { escapeHtml } from './htmlescape.js';
 import { touchLabelForToken } from './touchlogic.js';
 import { getDevice, onDeviceChange } from './inputdevice.js';
 import { padSlotGlyph, inkAttr } from './inputglyphs.js';
-import { glyphHtml, BRACE_KEY_RE, BRACE_RUN_RE, groupKeyRuns, endKeyRuns, plainKeyText, keyLabelIcon, labelToken } from './keycap.js';
+import { glyphHtml, BRACE_KEY_RE, BRACE_RUN_RE, groupKeyRuns, endKeyRuns, plainKeyText, keyLabelIcon, labelToken, setPadStateProvider } from './keycap.js';
+
+setPadStateProvider(padState);
 
 const SEL = '[data-gk], kbd, .hud-key, .m-kc';
 const orig = new WeakMap();
+const origAttrs = new WeakMap();
+let origDocTitle = null;
 let started = false;
 
 const PS_SHAPES = {
@@ -159,7 +163,52 @@ function stripTags(s) {
 // What goes through keyTextHtml has no braces left; this catches the rest and leaves code, inputs and [data-g-raw] alone.
 const SKIP_TAG = /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE|SELECT|OPTION)$/;
 const HAS_BRACE = /\{[A-Z0-9]+\}/;
-function sweepTokens(root) {
+const TRACKED_ATTRS = ['aria-label', 'title'];
+function sweepAttr(el, a) {
+  if (!el || !el.getAttribute) return 0;
+  if (SKIP_TAG.test(el.tagName) || (el.closest && el.closest('[data-g-raw]'))) return 0;
+  const v = el.getAttribute(a);
+  let map = origAttrs.get(el);
+  if (!v) {
+    if (map && map[a]) { delete map[a]; if (!Object.keys(map).length) { origAttrs.delete(el); el.removeAttribute('data-g-attr'); } }
+    return 0;
+  }
+  if (HAS_BRACE.test(v)) {
+    BRACE_KEY_RE.lastIndex = 0;
+    if (!BRACE_KEY_RE.test(v)) return 0;
+    const ctx = el.closest && el.closest('[data-pad-ctx]') ? el.closest('[data-pad-ctx]').dataset.padCtx : undefined;
+    const p = plainKeyText(v, ctx ? { ctx } : undefined);
+    if (!map) { map = {}; origAttrs.set(el, map); }
+    map[a] = { raw: v, rendered: p };
+    el.setAttribute('data-g-attr', '');
+    if (p !== v) { el.setAttribute(a, p); return 1; }
+    return 0;
+  }
+  if (map && map[a] && map[a].rendered !== v) {
+    delete map[a];
+    if (!Object.keys(map).length) { origAttrs.delete(el); el.removeAttribute('data-g-attr'); }
+  }
+  return 0;
+}
+function renderAttrs(el) {
+  const map = origAttrs.get(el);
+  if (!map) return;
+  const ctx = el.closest && el.closest('[data-pad-ctx]') ? el.closest('[data-pad-ctx]').dataset.padCtx : undefined;
+  for (const a of TRACKED_ATTRS) {
+    const entry = map[a];
+    if (!entry) continue;
+    const cur = el.getAttribute(a);
+    if (cur !== entry.rendered) {
+      if (cur && HAS_BRACE.test(cur)) entry.raw = cur;
+      else { delete map[a]; continue; }
+    }
+    const p = plainKeyText(entry.raw, ctx ? { ctx } : undefined);
+    entry.rendered = p;
+    if (el.getAttribute(a) !== p) el.setAttribute(a, p);
+  }
+  if (!Object.keys(map).length) { origAttrs.delete(el); el.removeAttribute('data-g-attr'); }
+}
+export function sweepTokens(root) {
   if (typeof document === 'undefined' || !root || root.nodeType === undefined) return 0;
   let n = 0;
   const base = root.nodeType === 1 ? root : root.parentElement;
@@ -171,10 +220,7 @@ function sweepTokens(root) {
   while (w.nextNode()) list.push(w.currentNode);
   for (const t of list) n += sweepText(t);
   for (const el of [root, ...root.querySelectorAll('[aria-label],[title]')]) {
-    for (const a of ['aria-label', 'title']) {
-      const v = el.getAttribute && el.getAttribute(a);
-      if (v && HAS_BRACE.test(v)) { const p = plainKeyText(v); if (p !== v) { el.setAttribute(a, p); n++; } }
-    }
+    for (const a of TRACKED_ATTRS) n += sweepAttr(el, a);
   }
   return n;
 }
@@ -193,6 +239,9 @@ function sweepText(t) {
 export function refreshGlyphs(scope = document) {
   if (typeof document === 'undefined') return;
   for (const el of scope.querySelectorAll(SEL)) render(el);
+  if (scope.matches && scope.matches('[data-g-attr]')) renderAttrs(scope);
+  for (const el of scope.querySelectorAll('[data-g-attr]')) renderAttrs(el);
+  if (scope === document && origDocTitle) document.title = plainKeyText(origDocTitle);
 }
 
 export function initGlyphs() {
@@ -213,6 +262,7 @@ export function initGlyphs() {
   };
   const mo = new MutationObserver((recs) => {
     for (const r of recs) {
+      if (r.type === 'attributes') { sweepAttr(r.target, r.attributeName); continue; }
       if (r.type === 'characterData') sweepTokens(r.target); else for (const n of r.addedNodes) sweepTokens(n);
       const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
       if (t) {
@@ -227,7 +277,7 @@ export function initGlyphs() {
     }
     if (queued.size && !timer) timer = requestAnimationFrame(flush);
   });
-  const OBS = { childList: true, subtree: true, characterData: true };
+  const OBS = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TRACKED_ATTRS };
   mo.observe(document.body, OBS);
   // Een verborgen venster tekent niets: de waarnemer rust (#1074) en veegt bij terugkeer alles opnieuw.
   document.addEventListener('visibilitychange', () => {
@@ -237,8 +287,11 @@ export function initGlyphs() {
     refreshGlyphs();
   });
   sweepTokens(document.body);
-  if (document.title) document.title = plainKeyText(document.title);
+  if (document.title) {
+    if (HAS_BRACE.test(document.title)) origDocTitle = document.title;
+    document.title = plainKeyText(document.title);
+  }
   onPadChange(() => refreshGlyphs());
   onDeviceChange(() => refreshGlyphs());
-  onSettingsChange((s, key) => { if (key === 'keyBinds') refreshGlyphs(); });
+  onSettingsChange((s, key) => { if (key === 'keyBinds' || key === 'padBinds') refreshGlyphs(); });
 }

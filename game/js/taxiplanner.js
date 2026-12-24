@@ -33,11 +33,11 @@ function labelVan(x, stam) {
 // De volgende keuze in het aanbod (rond), of 0 als er niets te kiezen valt.
 export const volgendeKeuze = (i, aantal) => (aantal > 1 ? ((i | 0) + 1) % aantal : 0);
 
-// De regel van de centrale: "Centrale: Dichtbij: Oma Aaltje (240 m). Andere klant? Druk op X (2 andere)."
+// De regel van de centrale: "Centrale: Dichtbij: Oma Aaltje (240 m). Andere klant? Druk op {X} (2 andere)."
 export function aanbodTekst(aanbod, keuze = 0) {
   const a = aanbod && aanbod[keuze];
   if (!a) return '';
   const afstand = a.ophaalM != null ? ` (${a.ophaalM >= 1000 ? `${Math.round(a.ophaalM / 100) / 10} km` : `${Math.round(a.ophaalM / 10) * 10} m`})` : '';
   const rest = aanbod.length - 1;
-  return `${a.label}: ${a.fare.who}${afstand}.${rest > 0 ? ` Andere klant? Druk op X (nog ${rest}).` : ''}`;
+  return `${a.label}: ${a.fare.who}${afstand}.${rest > 0 ? ` Andere klant? Druk op {X} (nog ${rest}).` : ''}`;
 }

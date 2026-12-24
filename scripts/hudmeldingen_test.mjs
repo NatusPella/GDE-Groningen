@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { nowPlayingSeconds, NP_MIN, NP_MAX } from '../game/js/hudrules.js';
 import { readingSeconds } from '../game/js/world.js';
 import { SPELERS_KNOP, spelersKnopTekst } from '../game/js/coopspelers.js';
+import { plainKeyText } from '../game/js/keycap.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let n = 0, fails = 0;
@@ -21,7 +22,7 @@ ok(nowPlayingSeconds(null) >= 6.5 && Number.isFinite(nowPlayingSeconds(undefined
 ok(readingSeconds('Kort.') >= 3 && readingSeconds('Een zin die je rustig wilt kunnen lezen, met een paar woorden extra.') > readingSeconds('Kort.'), 'gewone berichten groeien mee met de tekst');
 
 // #971: de knop zegt wat hij doet
-ok(SPELERS_KNOP.label === 'Spelerslijst' && /Tab/.test(SPELERS_KNOP.title), 'de knop heet Spelerslijst en legt de Tab uit');
+ok(SPELERS_KNOP.label === 'Spelerslijst' && /\{TAB\}/.test(SPELERS_KNOP.title) && /Tab/i.test(plainKeyText(SPELERS_KNOP.title)) && !/[{}]/.test(plainKeyText(SPELERS_KNOP.title)), 'de knop heet Spelerslijst en legt de Tab uit');
 ok(spelersKnopTekst(0) === 'Spelerslijst' && spelersKnopTekst(3) === 'Spelerslijst · 3', 'de knop telt de spelers mee');
 ok(spelersKnopTekst(-2) === 'Spelerslijst' && spelersKnopTekst(NaN) === 'Spelerslijst', 'kapotte aantallen vallen terug op de naam');
 const ui = read('game/js/coopspelersui.js');

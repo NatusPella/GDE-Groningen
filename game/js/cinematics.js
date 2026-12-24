@@ -812,7 +812,7 @@ export function updateCinematics(dt, w) {
         const geenTimer = getSettings().readingTime === 'geen' && !w.coopRole && active.cutId == null && !active.realtime;
         const wachtte = poort.wacht;
         nextT = poort.step(active.lines, active.t, nextT, { actief: geenTimer, druk: gesprekDruk }).t;
-        if (poort.wacht && !wachtte) w.addMessage('Druk op Enter om verder te gaan', 2.5);
+        if (poort.wacht && !wachtte) w.addMessage('Druk op {ENTER} om verder te gaan', 2.5);
         gesprekDruk = false;
         active.t = nextT;
         updateSubtitles();

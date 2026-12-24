@@ -12,8 +12,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { jsStrings } from './text_audit.mjs';
-import { TEXT_KEY_RE, keyTextHtml, keyLabelHtml, plainKeyText } from '../game/js/keycap.js';
-import { KEY_WORD_RE, KEY_SKIP_FILES, KEY_SPOKEN_FILES } from './release/design_rules.mjs';
+import { keyTextHtml, keyLabelHtml, plainKeyText, spokenKeyTokens } from '../game/js/keycap.js';
+import { KEY_WORD_RE, KEY_PHRASE_RE, KEY_SKIP_FILES, KEY_SPOKEN_FILES } from './release/design_rules.mjs';
 
 const JS = fileURLToPath(new URL('../game/js/', import.meta.url));
 let failed = 0;
@@ -33,12 +33,14 @@ for (const f of readdirSync(JS).filter((x) => x.endsWith('.js'))) {
   for (const s of jsStrings(code)) {
     const text = s.text;
     const ln = lines[s.line - 1] || '';
-    if (/^\s*(\/\/|\*)/.test(ln) || ln.includes('keywords-ok')) continue;
-    // wat de renderer al als toetsplaatje toont, telt niet mee
+    if (/^\s*(\/\/|\*)/.test(ln) || ln.includes('keywords-ok') || ln.includes('spoken-ok')) continue;
     // aria-keyshortcuts="Enter" is voor de schermlezer, geen spelertekst (toestemmingskaart, wensen-s 23-11)
-    const rest = text.replace(/aria-keyshortcuts="[^"]*"/g, ' ').replace(new RegExp(TEXT_KEY_RE.source, 'g'), ' ');
-    const m = rest.match(KEY_WORD_RE);
-    if (!m) continue;
+    // alleen echte {TOKEN}-plaatshouders worden weggelaten; losse "druk E", "Houd Spatie" en "Klik op" zijn nu bevindingen
+    const rest = text.replace(/aria-keyshortcuts="[^"]*"/g, ' ').replace(/\{[A-Z0-9]+\}/g, ' ');
+    const mw = rest.match(KEY_WORD_RE) || [];
+    const mp = rest.match(KEY_PHRASE_RE) || [];
+    const m = [...mw, ...mp];
+    if (!m.length) continue;
     // een losse toetsnaam of een combinatie ('CTRL+LMB') is een token voor key()/cap()/glyphHtml, geen zin
     if (new RegExp('^(?:' + KEY_WORD_RE.source + ')$').test(text.trim()) || /^[A-Z0-9+]+$/.test(text.trim())) continue;
     found.push({ f, line: s.line, text: text.slice(0, 90), term: [...new Set(m)].join(',') });
@@ -80,6 +82,17 @@ ok(keyLabelHtml('F8').includes('pad-key'), 'keyLabelHtml: F8 is een toetsglyph')
 ok(/hud-key/.test(keyLabelHtml('F13')) && !keyLabelHtml('F13').includes('pad-key'), 'keyLabelHtml: een toets zonder glyph is een nette tekstkeycap');
 ok(keyLabelHtml('[').includes('pad-key') && keyLabelHtml(']').includes('pad-key'), 'keyLabelHtml: de haakjes hebben een toetsglyph');
 ok(plainKeyText('{ARROWLEFT} en {F8}').includes('pijl links'), 'plainKeyText: pijl links bij {ARROWLEFT}');
+// plainKeyText: herbinden, controller (Xbox/PS/Deck) en touch, zonder rauwe {TOKEN}-accolades
+ok(plainKeyText('Druk op {E} voor {SPACE}', { keyBinds: { e: 'f', ' ': 'enter' }, device: 'kb' }) === 'Druk op F voor Enter', 'plainKeyText volgt hergebonden toetsen');
+ok(!/[{}]/.test(plainKeyText('Wie is erbij ({TAB})', { device: 'kb' })), 'plainKeyText laat geen rauwe accolades achter bij {TAB}');
+ok(plainKeyText('Druk op {E}', { pad: { active: true, family: 'xbox', ctx: 'foot' } }) === 'Druk op Y', 'plainKeyText: Xbox Y bij {E} te voet');
+ok(plainKeyText('Druk op {E}', { pad: { active: true, family: 'ps', ctx: 'foot' } }) === 'Druk op Driehoekje', 'plainKeyText: PlayStation Driehoekje bij {E} te voet');
+ok(plainKeyText('Druk op {TAB}', { pad: { active: true, family: 'deck', ctx: 'foot' } }) === 'Druk op R3', 'plainKeyText: Steam Deck R3 bij {TAB}');
+ok(plainKeyText('Druk op {E}', { device: 'touch', touchCtx: 'foot' }) === 'Druk op Gebruik', 'plainKeyText: touch-label Gebruik bij {E} te voet');
+// spokenKeyTokens: ingesproken zinnen blijven ongewijzigd voor TTS maar renderen ook kleine spatie en (Ctrl) als token
+ok(spokenKeyTokens('Druk op spatie als de balk groen is').includes('{SPACE}'), 'spokenKeyTokens herkent kleine spatie');
+ok(spokenKeyTokens('Druk op spatie op het groene vak').includes('{SPACE}'), 'spokenKeyTokens herkent spatie in missions_akte4');
+ok(spokenKeyTokens('Kniel (Ctrl) achter het hek').includes('{CTRL}'), 'spokenKeyTokens herkent (Ctrl)');
 
 console.log(failed ? `key_literals_test: ${failed} mislukt` : 'key_literals_test: ok');
 process.exit(failed ? 1 : 0);

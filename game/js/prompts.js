@@ -506,7 +506,7 @@ function findSecondary(world, primary) {
   };
   const inV = p.inVehicle;
   for (const g of getGaragesForRender()) {
-    add({ id: 'g' + g.x + g.y, x: g.x, y: g.y, h: 4.4, label: g.name, sub: inV ? 'Rij naar binnen en druk R: repareren, spuiten, opvoeren' : 'Kom met een voertuig', kind: 'place' }, inV ? 45 : 20);
+    add({ id: 'g' + g.x + g.y, x: g.x, y: g.y, h: 4.4, label: g.name, sub: inV ? 'Rij naar binnen en druk {R}: repareren, spuiten, opvoeren' : 'Kom met een voertuig', kind: 'place' }, inV ? 45 : 20);
   }
   if (!inV && world.money >= 12) {
     const spots = getHorecaForRender();
@@ -514,7 +514,7 @@ function findSecondary(world, primary) {
       const s = spots[i];
       if (Math.abs(s.x - p.x) > 12 || Math.abs(s.y - p.y) > 12) continue;
       if (world.time - s.lastUsed < 60) continue;
-      add({ id: 'h' + i, x: s.x, y: s.y, h: 1.9, label: s.name || 'Kroeg', sub: 'Loop erheen en druk E voor een hapje', kind: 'place' }, 10);
+      add({ id: 'h' + i, x: s.x, y: s.y, h: 1.9, label: s.name || 'Kroeg', sub: 'Loop erheen en druk {E} voor een hapje', kind: 'place' }, 10);
     }
   }
   for (const c of shopSecondaryPrompts(world)) add(c, 14);
@@ -535,7 +535,7 @@ function findSecondary(world, primary) {
   const g = world.storyGuide;
   const onMarker = m && m.phase === 'idle' && Math.hypot(m.marker.x - g?.x, m.marker.y - g?.y) < 4;
   if (g && !onMarker && !inGameBusy && !(m && m.phase === 'active') && !(world.sideJob && world.sideJob.active)) {
-    add({ id: 'story', x: g.x, y: g.y, h: 3.2, label: g.name, sub: g.buy ? 'Voor het verhaal: loop naar binnen (E)' : 'Volgende stap in het verhaal', kind: 'mission' }, 80);
+    add({ id: 'story', x: g.x, y: g.y, h: 3.2, label: g.name, sub: g.buy ? 'Voor het verhaal: loop naar binnen ({E})' : 'Volgende stap in het verhaal', kind: 'mission' }, 80);
   }
   if (!inV && learning('enter') && !primary) {
     for (const v of world.vehicles) {
@@ -820,7 +820,7 @@ function contextRows(world, primary) {
   const armed = isRangedWeapon(world.weapon);
   if (world.trainDriving) {
     rows.push(tut('drive', ['W', 'S'], 'Tractiehendel', '{W} trekt de hendel omhoog (tractie), {S} zet hem terug en dan op Rem 1 tot 3'));
-    rows.push(tut('waak', ['K'], 'Waakzaamheid', 'Druk K als de trein erom vraagt, anders remt hij vanzelf'));
+    rows.push(tut('waak', ['K'], 'Waakzaamheid', 'Druk {K} als de trein erom vraagt, anders remt hij vanzelf'));
     rows.push(tut('deuren', ['O'], 'Deuren', 'Open of dicht op een halte tijdens de dienst'));
     rows.push(tut('handbrake', [' '], 'Noodrem', 'Stopt sneller, maar niet meteen', true));
     rows.push(tut('horn', ['H'], 'Toeter', 'Van het spoor af!'));

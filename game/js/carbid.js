@@ -234,7 +234,7 @@ function secondary(w) {
   const p = hoofdspeler(w);
   if (game || p.inVehicle) return [];
   if (Math.abs(p.x - FIELD.x) > 40 || Math.abs(p.y - FIELD.y) > 40) return [];
-  return [{ id: 'carbid-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Carbid schieten', sub: 'Loop naar de melkbus en druk E', kind: 'place' }];
+  return [{ id: 'carbid-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Carbid schieten', sub: 'Loop naar de melkbus en druk {E}', kind: 'place' }];
 }
 
 function interact(w) {
@@ -703,7 +703,7 @@ function updateHud() {
     tekst = lek ? 'lekt' : 'goed';
   }
   const row = `<span>Schot <b>${Math.min(SHOTS, g.shot + 1)}</b>/${SHOTS}</span><span>Punten <b>${g.score}</b></span><span>${windText(g)}</span>`;
-  const flash = g.flash ? g.flash.text : g.phase === 'aim' ? (g.water > 0 ? `Water: ${Math.round(g.water * 100)}%` : 'Houd Spatie voor water') : g.phase === 'gas' ? `Gas: ${tekst}` : '';
+  const flash = g.flash ? g.flash.text : g.phase === 'aim' ? (g.water > 0 ? `Water: ${Math.round(g.water * 100)}%` : 'Houd {SPACE} voor water') : g.phase === 'gas' ? `Gas: ${tekst}` : '';
   board.set({
     row, cells: Array.from({ length: SHOTS }, (_, i) => ({ t: String(i + 1), cls: i < g.shot ? 'done' : '' })),
     meter: { v: fill, mark, color, text: tekst }, flash, bad: !!(g.flash && g.flash.bad), help,
@@ -776,7 +776,7 @@ export const CARBID = {
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
     const rec = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'carbid'));
-    return { name: 'Carbid schieten', sub: `${rec && rec.medal ? 'record: ' + MEDALS[rec.medal].toLowerCase() : 'vijf knallen in de polder'}`, dist: d, x: STAND.x, y: STAND.y, play: 'carbid', where: 'het carbidveld van boer Roelf', hint: 'loop naar de melkbus en druk E' };
+    return { name: 'Carbid schieten', sub: `${rec && rec.medal ? 'record: ' + MEDALS[rec.medal].toLowerCase() : 'vijf knallen in de polder'}`, dist: d, x: STAND.x, y: STAND.y, play: 'carbid', where: 'het carbidveld van boer Roelf', hint: 'loop naar de melkbus en druk {E}' };
   },
   runs: () => runs,
   // for the story step (storyfun.js): the field's frame, the knal, and the two farmers

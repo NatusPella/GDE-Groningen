@@ -1,9 +1,11 @@
 // One key hint as a keycap: the glyph of a control token (prompts.js, hudcards.js, the
 // Besturing table), and the text form {E} / "druk op E" in running text. Pure: no DOM.
 // Split out of prompts.js so hudcards.js can use it without pulling in three.js.
-import { physicalKey, tokenKey, keyName } from './controls.js';
+import { PAD_LAYOUTS, PAD_MAPS, glyphFaceSlot, padSlotFor, vraagSlotFor, padWheelFor, physicalButton, physicalKey, tokenKey, keyName } from './controls.js';
 import { getSettings } from './settings.js';
 import { keyGlyph, mouseGlyph, MOUSE_TOKENS, inkAttr } from './inputglyphs.js';
+import { getDevice } from './inputdevice.js';
+import { touchLabelForToken } from './touchlogic.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
 
@@ -131,17 +133,33 @@ export const BRACE_RUN_RE = runRe(BRACE_KEY_RE.source);
 
 // The same text for a place that cannot show a glyph (aria-label, title, document.title, a canvas, a log): the key name, never braces.
 const PLAIN_NAMES = { WASD: 'WASD', ARROWS: 'pijltjes', MMB: 'middelste muisknop', DRAG: 'muis slepen', ARROWUP: 'pijl omhoog', ARROWDOWN: 'pijl omlaag', ARROWLEFT: 'pijl links', ARROWRIGHT: 'pijl rechts', ALT: 'Alt', LMB: 'linkermuisknop', RMB: 'rechtermuisknop', MOUSE: 'muis', WHEEL: 'muiswiel', DELETE: 'Delete' };
+const PS_FACE_NL = { cross: 'Kruisje', circle: 'Cirkel', square: 'Vierkantje', triangle: 'Driehoekje' };
+const PAD_PLAIN_SLOTS = { up: 'D-pad omhoog', down: 'D-pad omlaag', left: 'D-pad links', right: 'D-pad rechts', dpad: 'D-pad', lstick: 'linker stick', rstick: 'rechter stick' };
+let padStateProvider = null;
+export function setPadStateProvider(fn) {
+  padStateProvider = typeof fn === 'function' ? fn : null;
+}
+function padSlotPlainLabel(slot, family) {
+  if (PAD_PLAIN_SLOTS[slot]) return PAD_PLAIN_SLOTS[slot];
+  const L = PAD_LAYOUTS[family] || PAD_LAYOUTS.xbox;
+  if (['a', 'b', 'x', 'y'].includes(slot)) {
+    const face = L[glyphFaceSlot(slot, family)];
+    return PS_FACE_NL[face] || face || slot.toUpperCase();
+  }
+  return L[slot] || slot;
+}
 // Spoken lines and their subtitles keep the words of the clip ("Spatie omhoog, W vooruit, A en D draaien"; ADR 0041), so the text
 // itself cannot hold {TOKEN}s. What the player SEES can: this turns the unambiguous key mentions of such a line into {TOKEN}s
 // (rendered by keyTextHtml/sweepTokens). Conservative: only the game's control letters, after "met/tik/druk/houd", in a pair
 // (W/S, A en D) or before a verb of control (W vooruit, S remt, E koppelt). Compass letters, "Plan B", "Loket C", "U" stay text.
 const SPOKEN_LETTERS = 'WASDEFQRGKXCVZHOIT';
 const SP_BEHIND = String.raw`(?<![\w{[(/.\-'’"+#])`;
-const SP_WORD = new RegExp(SP_BEHIND + String.raw`(Spatiebalk|Spatie|Shift|Ctrl|Esc|Enter|Backspace)(?![\w}\]'’-])`, 'g');
+const SP_WORD = new RegExp(SP_BEHIND + String.raw`(Spatiebalk|spatiebalk|Spatie|spatie|Shift|Ctrl|Esc|Enter|Backspace)(?![\w}\]'’-])`, 'g');
+const SP_PAREN_WORD = /\((Ctrl|Shift|Esc|Enter|Tab|Spatie|Backspace)\)/g;
 const SP_PAIR = new RegExp(SP_BEHIND + String.raw`([WASDQEFZX])( en | of | ?/ ?|, )([WASDQEFZX])(?![\w}\]/.'’-])`, 'g');
 const SP_WITH = new RegExp(String.raw`\b(met|Met|tik|Tik|via|Druk op|druk op|Druk|druk|Houd|houd|Laat|laat|rem met|duw met) ([${SPOKEN_LETTERS}])(?![\w{}'’-])(?!\. [A-Z][a-z])`, 'g');
 const SP_VERB = new RegExp(SP_BEHIND + String.raw`([${SPOKEN_LETTERS}])(?= (?:vooruit|achteruit|remt|rem|gas|los|is gas|is rem|is de fluit|stuurt|hendel|deuren|dienst|omhoog|omlaag|hoger|lager|koppelt|lost|laat|zet|tankt|gooit)\b)`, 'g');
-const SP_TOKEN = { Spatie: 'SPACE', Spatiebalk: 'SPACE', Shift: 'SHIFT', Ctrl: 'CTRL', Esc: 'ESC', Enter: 'ENTER', Backspace: 'BACKSPACE' };
+const SP_TOKEN = { Spatie: 'SPACE', spatie: 'SPACE', Spatiebalk: 'SPACE', spatiebalk: 'SPACE', Shift: 'SHIFT', Ctrl: 'CTRL', Esc: 'ESC', Enter: 'ENTER', Tab: 'TAB', Backspace: 'BACKSPACE' };
 export function spokenKeyTokens(text) {
   const t = String(text ?? '');
   if (!t) return t;
@@ -149,9 +167,43 @@ export function spokenKeyTokens(text) {
     .replace(SP_PAIR, (m, a, mid, b) => (a === b && mid.trim() !== ',' ? m : `{${a}}${mid}{${b}}`))
     .replace(SP_WITH, (m, p, k) => `${p} {${k}}`)
     .replace(SP_VERB, (m, k) => `{${k}}`)
+    .replace(SP_PAREN_WORD, (m, w) => `({${SP_TOKEN[w]}})`)
     .replace(SP_WORD, (m, w) => `{${SP_TOKEN[w]}}`);
 }
 
-export function plainKeyText(text) {
-  return String(text).replace(BRACE_KEY_RE, (m, k) => PLAIN_NAMES[k] || keyName(physicalKey(getSettings().keyBinds || {}, tokenKey(k))));
+function readActivePad(opts) {
+  if (opts && opts.pad) return opts.pad;
+  if (padStateProvider) return padStateProvider();
+  const root = typeof document !== 'undefined' && document.documentElement;
+  const active = (opts && opts.device === 'pad') || (!!root && root.classList.contains('pad-active')) || getDevice() === 'pad';
+  return { active, family: (root && root.dataset && root.dataset.pad) || null, ctx: (opts && opts.ctx) || 'foot', vraag: false };
+}
+
+export function plainKeyText(text, opts = {}) {
+  const settings = getSettings();
+  const keyBinds = opts.keyBinds || settings.keyBinds || {};
+  const padBinds = opts.padBinds || settings.padBinds || {};
+  const device = opts.device || getDevice();
+  const pad = readActivePad(opts);
+  const ctx = opts.ctx || pad.ctx || 'foot';
+  const root = typeof document !== 'undefined' && document.documentElement;
+  const isTouch = opts.device ? opts.device === 'touch' : (!pad.active && device !== 'kb' && (device === 'touch' || (!!root && root.classList.contains('touch-play'))));
+  const touchCtx = opts.touchCtx || (root && root.dataset && root.dataset.touchCtx) || 'foot';
+  return String(text).replace(BRACE_KEY_RE, (m, k) => {
+    const kbLabel = PLAIN_NAMES[k] || keyName(physicalKey(keyBinds, tokenKey(k)));
+    if (isTouch) {
+      const label = touchLabelForToken(k, touchCtx);
+      return label || kbLabel;
+    }
+    if (pad.active) {
+      if (k === 'WASD' && PAD_MAPS[ctx] && PAD_MAPS[ctx].stick === 'steer') {
+        return ['rt', 'lt', 'lstick'].map((s) => padSlotPlainLabel(physicalButton(padBinds, s), pad.family)).join(' / ');
+      }
+      const slot = (pad.vraag && !opts.ctx && vraagSlotFor(k, ctx)) || padSlotFor(k, ctx) || '';
+      if (slot) return padSlotPlainLabel(physicalButton(padBinds, slot), pad.family);
+      if (padWheelFor(k, ctx)) return padSlotPlainLabel(physicalButton(padBinds, 'view'), pad.family);
+      return kbLabel;
+    }
+    return kbLabel;
+  });
 }

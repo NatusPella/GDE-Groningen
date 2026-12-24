@@ -216,7 +216,7 @@ const CONTROL_GROUPS = [
     [['N'], 'Volgende zender (vasthouden: radiowiel)'],
     [['U'], 'Geluid aan of uit'],
     [['O'], 'Verhaalstap overslaan'],
-    [['C'], 'Taxi of trein: andere camera (Y)'],
+    [['C'], 'Taxi of trein: andere camera'],
     [['BACKSPACE'], 'Minigame of dienst stoppen'],
     ...(DESKTOP ? [[['F11'], 'Volledig scherm (ook {ALT}+{ENTER})']] : []),
   ]],
@@ -816,7 +816,7 @@ function settingsHtml() {
       <div class="m-li pm-row">${rowName('Diagnose', keyText('Videokaart, schermverversing en snelheid in één blok om te kopiëren of door te sturen ({CTRL}+{SHIFT}+{G})'), 'diagnose')}<button type="button" class="m-bg" data-action="gpuinfo">Technische info kopiëren</button><button type="button" class="m-bt" data-action="meld" title="Opent de meldpagina in je browser">Melden</button></div>
       <div class="pm-confirm" data-gpu-warn hidden>
         <p data-gpu-warn-text></p>
-        <p data-gpu-help hidden>Zo kies je de snelle videokaart in Windows: open Instellingen › Systeem › Beeldscherm › Graphics, kies GDE Groningen in de lijst (of voeg de app toe met Bladeren), klik op Opties en kies Hoge prestaties. Start het spel daarna opnieuw. Zit je beeldscherm aan het moederbord in plaats van aan de videokaart, steek de kabel dan in de videokaart.</p>
+        <p data-gpu-help hidden>Zo kies je de snelle videokaart in Windows: open Instellingen › Systeem › Beeldscherm › Graphics, kies GDE Groningen in de lijst (of voeg de app toe met Bladeren), kies Opties en kies Hoge prestaties. Start het spel daarna opnieuw. Zit je beeldscherm aan het moederbord in plaats van aan de videokaart, steek de kabel dan in de videokaart.</p>
         <div class="m-acts"><button type="button" class="m-bt" data-action="gpu-help">Uitleg</button></div>
       </div>
       
@@ -903,7 +903,7 @@ function settingsHtml() {
       <div class="m-gh"><span>In het spel</span></div>
       ${slider('steerSensitivity', 'Stuurgevoeligheid', 0.5, 1.5, 0.05, 'Hoe fel een voertuig op links en rechts reageert')}
       ${picker('polsstokToets', 'Polsstoktoets', [['x', 'X'], ['u', 'U'], ['j', 'J'], ['i', 'I'], ['uit', 'Uit']], 'Houd de toets vast om de polsstok te laden en laat los om over een sloot of kade te springen')}
-      ${toggle('zweven', 'Zweven', 'Houd Spatie vast in de lucht na een val van minstens 4 m: je zweeft zacht naar beneden, zonder valschade')}
+      ${toggle('zweven', 'Zweven', 'Houd {SPACE} vast in de lucht na een val van minstens 4 m: je zweeft zacht naar beneden, zonder valschade')}
       ${picker('voetbalIndeling', 'Wedstrijdtoetsen', [['standaard', 'Standaard'], ['klassiek', 'Klassiek (J K L)']], 'Standaard: {F} pass, {E} lang, {SPATIE} schot. Klassiek: J pass, L lang, K schot, U tackle, I wissel. Alleen voor jezelf, ook in Samen spelen')}
       <div class="m-li pm-row">${rowName('Toetshints', 'Aan of uit, en voor toetsenbord of controller', 'hintsLink')}<button type="button" class="m-bg" data-goto-sub="settings:hints">Hints</button></div>
       <div class="m-li pm-row">${rowName('Oefenronde', 'Uitleg over de besturing en een rustige oefenronde', 'practice')}<button type="button" class="m-bg" data-goto-sub="controls:hulp">Openen</button></div>`)}

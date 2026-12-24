@@ -10,6 +10,7 @@ import { dsButtonKey, knopToets, KNOP_TOETSEN } from './dsbutton.js';
 import { KAART_UITLEG, GAST_UITLEG, HIER_TITEL, HIER_HINT, legendaRegels, REIS_MODI } from './kaartactie.js';
 import { uitlegBlok as iconenBlok } from './uitleg.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { braceKeysHtml } from './keycap.js';
 
 const svg = (naam) => icoon(naam, { maat: 'l' });
 
@@ -113,12 +114,12 @@ export function reisPopupHtml(m) {
 // gast, wat er in Samen spelen wel en niet kan. data-gast laat mapview.js hem
 // verversen als je rol verandert.
 export function legendaHintHtml({ gast = false } = {}) {
-  return `<div class="mv-leg-hint" data-gast="${gast ? 1 : 0}">` + legendaRegels({ gast }).map((l) => `<p class="hint">${esc(l)}</p>`).join('') + '</div>';
+  return `<div class="mv-leg-hint" data-gast="${gast ? 1 : 0}">` + legendaRegels({ gast }).map((l) => `<p class="hint">${braceKeysHtml(esc(l))}</p>`).join('') + '</div>';
 }
 
 // de kaart als je op jezelf klikt: geen routepunt naar je eigen plek, wel waar je staat
 export function hierHtml(plek = '') {
-  return `<div class="mv-hier"><b>${esc(HIER_TITEL)}</b>${plek ? `<p class="mv-hier-plek">${esc(plek)}</p>` : ''}<p class="mv-note">${esc(HIER_HINT)}</p></div>`;
+  return `<div class="mv-hier"><b>${esc(HIER_TITEL)}</b>${plek ? `<p class="mv-hier-plek">${esc(plek)}</p>` : ''}<p class="mv-note">${braceKeysHtml(esc(HIER_HINT))}</p></div>`;
 }
 
 // Alle maten en kleuren in de kaartkaart, op de menusset (#602). Hexen staan alleen

@@ -108,7 +108,7 @@ export function kortPrompt(st, k, plek) {
   const werk = st.kind === 'fuse' ? 'De stroomkast' : st.kind === 'lock' ? 'Het slot' : 'De vitrine';
   return {
     id: 'kort-' + st.kind, x: plek.x, y: plek.y, h: 2.2, key: 'E', ring: true,
-    label: k.voortgang > 0 ? `${werk}: ${Math.round(k.voortgang * 100)}%` : `Houd E ingedrukt: ${werk.toLowerCase()}`,
+    label: k.voortgang > 0 ? `${werk}: ${Math.round(k.voortgang * 100)}%` : `Houd {E} ingedrukt: ${werk.toLowerCase()}`,
     sub: 'Rustig, het kan niet misgaan',
     cooldown: Math.max(0.001, 1 - k.voortgang), // de ring loopt vol terwijl je werkt (prompts.js)
   };
