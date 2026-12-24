@@ -89,7 +89,8 @@ export async function updateReleaseSums({ tag, files, gh, sleep, attempts = 5 })
   const wait = sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-sums-'));
   const sumsFile = path.join(dir, 'SHA256SUMS.txt');
-  const bestaat = () => JSON.parse(run(['release', 'view', tag, '--json', 'assets'])).assets.some((a) => a.name === 'SHA256SUMS.txt');
+  const bestaat = () =>
+    JSON.parse(run(['release', 'view', tag, '--json', 'assets'])).assets.some((a) => a.name === 'SHA256SUMS.txt');
   const ophalen = () => {
     fs.rmSync(sumsFile, { force: true });
     run(['release', 'download', tag, '-p', 'SHA256SUMS.txt', '-D', dir, '--clobber']);
@@ -101,8 +102,12 @@ export async function updateReleaseSums({ tag, files, gh, sleep, attempts = 5 })
       try {
         let er = bestaat();
         // een andere run is hem misschien net aan het vervangen (--clobber verwijdert eerst)
-        for (let i = 0; !er && i < 2; i++) { await wait(5000); er = bestaat(); }
-        if (er) ophalen(); else fs.rmSync(sumsFile, { force: true });
+        for (let i = 0; !er && i < 2; i++) {
+          await wait(5000);
+          er = bestaat();
+        }
+        if (er) ophalen();
+        else fs.rmSync(sumsFile, { force: true });
         const eigen = (await updateSha256Sums({ sumsFile, files })).split('\n');
         const namen = new Set(files.map((f) => path.basename(f)));
         const regels = eigen.filter((l) => namen.has(parseChecksumLine(l)?.name));
@@ -144,7 +149,9 @@ export async function main(argv = process.argv.slice(2)) {
   }
 
   if (!(sumsFile || release) || !files.length) {
-    console.error('gebruik: node scripts/release/update_sha256sums.mjs (--sums=<SHA256SUMS.txt> | --release=<tag>) <bestand> [...]');
+    console.error(
+      'gebruik: node scripts/release/update_sha256sums.mjs (--sums=<SHA256SUMS.txt> | --release=<tag>) <bestand> [...]',
+    );
     return 2;
   }
 

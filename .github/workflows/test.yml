@@ -99,6 +99,37 @@ jobs:
         if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
         run: node scripts/secrets_scan.mjs --require-history
 
+      # Ratel: alleen nieuwe Biome-fouten blokkeren. Bij een release (inputs.rules_base) alleen melden: daar is de basis
+      # de vorige tag, met honderden bestanden die bij hun eigen push al gekeurd zijn.
+      - name: Biome-ratel (gewijzigde JS en CSS)
+        if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
+        env:
+          GDE_RULES_BASE: ${{ inputs.rules_base || github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
+          RELEASEBASIS: ${{ inputs.rules_base }}
+        shell: bash
+        run: |
+          BASE="${GDE_RULES_BASE:-}"
+          if [ -z "$BASE" ] && git rev-parse --verify origin/main >/dev/null 2>&1; then
+            BASE="$(git merge-base HEAD origin/main)"
+          fi
+          if [ -z "$BASE" ] || [ "$BASE" = "$(git rev-parse HEAD)" ]; then
+            BASE="HEAD~1"
+          fi
+          if [ -n "$RELEASEBASIS" ]; then
+            node scripts/ci/biome_ratchet.mjs --from="$BASE" \
+              || echo "::warning::Biome: nieuwe fouten sinds de vorige release (niet blokkerend)"
+          else
+            node scripts/ci/biome_ratchet.mjs --from="$BASE"
+          fi
+
+      - name: Rust-lint (cargo fmt en clippy)
+        if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --manifest-path wasm/Cargo.toml --check
+          cargo clippy --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown -- -D warnings
+
       - name: Python-tests
         if: ${{ !cancelled() && matrix.shard == 1 }}
         shell: bash

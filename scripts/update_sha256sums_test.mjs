@@ -9,7 +9,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { parseChecksumLine, mergeChecksums, updateSha256Sums, updateReleaseSums, main } from './release/update_sha256sums.mjs';
+import {
+  parseChecksumLine,
+  mergeChecksums,
+  updateSha256Sums,
+  updateReleaseSums,
+  main,
+} from './release/update_sha256sums.mjs';
 
 let passed = 0;
 async function test(name, fn) {
@@ -47,15 +53,16 @@ try {
     const worldHash = '7'.repeat(64);
 
     // Simulates a corrupted SHA256SUMS.txt from previous broken grep -v -E runs
-    const existing = [
-      `${oldSetup}  GDE-Groningen-0.71.0-windows-setup.exe`,
-      `${oldZip1}  GDE-Groningen-0.71.0-windows.zip`,
-      `${oldZip2}  GDE-Groningen-0.71.0-windows.zip`,
-      `${oldServerZip1}  GDE-Groningen-0.71.0-server-windows.zip`,
-      `${oldServerZip2}  GDE-Groningen-0.71.0-server-windows.zip`,
-      `${oldPortable}  GDE-Groningen-0.71.0-windows-portable.exe`,
-      `${worldHash}  gde-world.tgz`,
-    ].join('\r\n') + '\r\n';
+    const existing =
+      [
+        `${oldSetup}  GDE-Groningen-0.71.0-windows-setup.exe`,
+        `${oldZip1}  GDE-Groningen-0.71.0-windows.zip`,
+        `${oldZip2}  GDE-Groningen-0.71.0-windows.zip`,
+        `${oldServerZip1}  GDE-Groningen-0.71.0-server-windows.zip`,
+        `${oldServerZip2}  GDE-Groningen-0.71.0-server-windows.zip`,
+        `${oldPortable}  GDE-Groningen-0.71.0-windows-portable.exe`,
+        `${worldHash}  gde-world.tgz`,
+      ].join('\r\n') + '\r\n';
 
     const newSetup = 'a'.repeat(64);
     const newZip = 'b'.repeat(64);
@@ -160,10 +167,16 @@ try {
     const apk = path.join(dir, 'GDE-Groningen-0.71.0-android.apk');
     fs.writeFileSync(apk, 'apk', 'utf8');
     const andere = `${'7'.repeat(64)}  gde-world.tgz\n`;
-    let remote = andere, uploads = 0, stuk = false;
+    let remote = andere,
+      uploads = 0,
+      stuk = false;
     const gh = (args) => {
       if (args[1] === 'view') return JSON.stringify({ assets: [{ name: 'SHA256SUMS.txt' }] });
-      if (args[1] === 'download') { if (stuk) throw new Error('netwerk'); fs.writeFileSync(path.join(args[args.indexOf('-D') + 1], 'SHA256SUMS.txt'), remote); return ''; }
+      if (args[1] === 'download') {
+        if (stuk) throw new Error('netwerk');
+        fs.writeFileSync(path.join(args[args.indexOf('-D') + 1], 'SHA256SUMS.txt'), remote);
+        return '';
+      }
       uploads++;
       // de eerste upload wordt overschreven door een andere run
       remote = uploads === 1 ? andere : fs.readFileSync(args[3], 'utf8');
@@ -172,7 +185,9 @@ try {
     const sleep = async () => {};
     await updateReleaseSums({ tag: 'v0.71.0', files: [apk], gh, sleep });
     assert.equal(uploads, 2);
-    assert.ok(remote.includes('gde-world.tgz') && remote.includes(`${sha256('apk')}  GDE-Groningen-0.71.0-android.apk`));
+    assert.ok(
+      remote.includes('gde-world.tgz') && remote.includes(`${sha256('apk')}  GDE-Groningen-0.71.0-android.apk`),
+    );
     stuk = true;
     await assert.rejects(updateReleaseSums({ tag: 'v0.71.0', files: [apk], gh, sleep }), /niet bijgewerkt/);
     assert.equal(uploads, 2);

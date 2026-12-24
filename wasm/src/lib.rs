@@ -3,10 +3,19 @@
 //! (+ - * / sqrt, vergelijkingen), zodat de uitkomst gelijk is aan de JS-terugval (Samen spelen).
 #![allow(clippy::missing_safety_doc)]
 #![allow(clippy::too_many_arguments)]
+// De kernen volgen de JS-referentie bit voor bit (NaN, -0.0, volgorde van vergelijken). De herschrijvingen die clippy hier
+// voorstelt doen dat niet allemaal (clamp laat NaN door waar min/max hem vervangt), dus de code blijft zoals hij is.
+#![allow(
+    clippy::manual_clamp,
+    clippy::neg_cmp_op_on_partial_ord,
+    clippy::eq_op,
+    clippy::manual_div_ceil,
+    clippy::unnecessary_cast
+)]
 
 mod fdlibm;
-mod geom;
 mod gdt;
+mod geom;
 mod grid;
 mod mem;
 mod path;
