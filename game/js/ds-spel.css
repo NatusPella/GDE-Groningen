@@ -238,6 +238,7 @@ body:has(#pause-menu.prestart.visible) #online-start.sp-hm .sp-hm-wrap { visibil
 .sp-menu__hints .hints span { display: inline-flex; align-items: center; gap: 8px; }
 .sp-keuze__toets { display: inline-flex; align-items: center; opacity: 0.7; }
 .sp-hm-melding { min-height: 1.3em; color: var(--ds-c-rood-tx); }
+.sp-hm-melding[data-busy] { color: var(--ds-c-inkt-zacht); }
 .sp-menu .sp-doorgaan { color: var(--ds-c-ink-inkt); }
 .sp-menu .sp-keuze { color: var(--ds-c-ink-inkt); font: inherit; }
 .sp-menu .sp-keuze:focus-visible, .sp-menu .sp-doorgaan:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: 3px; }
