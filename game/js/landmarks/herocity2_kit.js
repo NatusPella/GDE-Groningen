@@ -4,7 +4,7 @@ import { offsetPoly, simplifyRing, roofSpots, pointInPoly, area, edgeFrames } fr
 const edgeFramesOf = (poly) => edgeFrames(poly);
 import { hash2 } from '../rng.js';
 import { PRESETS } from './herocity2_presets.js';
-import { roofPlan, planCarries, wingFaces, wingHeights, planToWorld } from './herocity2_wings.js';
+import { roofPlan, planCarries, wingFaces, wingHeights, planToWorld } from '../roofwings.js';
 
 // Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): one generic builder for the large recognisable buildings of the city
 // (campus buildings, hospitals, schools, halls, towers, flats) on the REAL outline (BAG polygon, simplified), driven by a style
@@ -278,7 +278,7 @@ function roofTop(B, poly, roofY, h, S, D, seed) {
 
 // The roof of a site, from the 3D BAG roof planes (data/world/3dbag_dak.json.gz via scripts/data/hero_stad2_sites.mjs: site.rd =
 // [shape 0 flat / 1 gable / 2 hip / 3 mansard / 4 shed, eave m, ridge m, ridge direction (local degrees) or null, pitch, flat %]).
-// A pitched roof stands on the eaves of the data with the ridge at the real height; its plan is cut into wings (herocity2_wings.js:
+// A pitched roof stands on the eaves of the data with the ridge at the real height; its plan is cut into wings (roofwings.js:
 // L, T and U plans, the main ridge in the measured direction, hipped ends where a wing is free for a hip or mansard). Without roof
 // data the BAG class and h50 decide (older rule). roof.kind 'flat' forces a flat roof. Cached per site.
 export const roofPlanOf = (site) => {
