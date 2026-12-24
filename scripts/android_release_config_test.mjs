@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const rd = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+const rd = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 let n = 0;
 const ok = (naam, f) => { f(); n++; };
 
@@ -54,9 +54,17 @@ ok('build.mjs kent de drie varianten en weigert release zonder sleutel', () => {
 });
 
 ok('workflow: secrets geven release, anders debug met waarschuwing', () => {
+  const callBlock = (workflow.split(/^\s*workflow_call:\n/m)[1] || '').split(/^\S/m)[0];
+  const secretsBlock = (callBlock.split(/^ {4}secrets:\n/m)[1] || '').split(/^ {4}\S/m)[0];
   for (const secret of ['ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD']) {
+    assert.ok(new RegExp(`^ {6}${secret}:`, 'm').test(secretsBlock), `workflow_call declareert secret ${secret}`);
     assert.ok(workflow.includes(`secrets.${secret}`), `workflow gebruikt secret ${secret}`);
   }
+  for (const envVar of ['GDE_ANDROID_KEYSTORE', 'GDE_ANDROID_KEYSTORE_PASSWORD', 'GDE_ANDROID_KEY_ALIAS', 'GDE_ANDROID_KEY_PASSWORD']) {
+    assert.ok(!new RegExp(`${envVar}=.*GITHUB_ENV`).test(workflow), `${envVar} wordt niet naar GITHUB_ENV geschreven`);
+  }
+  assert.ok(workflow.includes('chmod 600 "$RUNNER_TEMP/gde-release.jks"'), 'keystore-bestand krijgt chmod 600');
+  assert.ok(/if:\s*always\(\)\n\s*run:\s*rm -f "\$RUNNER_TEMP\/gde-release\.jks"/.test(workflow), 'keystore-bestand wordt altijd opgeruimd');
   assert.ok(workflow.includes('::warning::'), 'terugval op debug waarschuwt zichtbaar');
   assert.ok(workflow.includes('application-debuggable'), 'CI faalt als release toch debuggable is');
   assert.ok(workflow.includes('apksigner'), 'CI controleert de handtekening');

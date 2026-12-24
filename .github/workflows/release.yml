@@ -322,6 +322,8 @@ jobs:
       ref: ${{ github.sha }}
       alleen_artifact: true
       wereld_artifact: release-wereld
+      gebruik_release_env: ${{ needs.plan.outputs.soort == 'echt' }}
+    secrets: inherit
     permissions:
       contents: write
 

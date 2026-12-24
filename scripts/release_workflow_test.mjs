@@ -35,6 +35,7 @@ ok(/needs: \[plan, publiceren\]/.test(jobBlock('pages')) && /soort == 'echt'/.te
 ok(/needs: \[plan, bewijs, tests, wereld, windows, mac, linux, android\]/.test(jobBlock('notities')), 'notities wachten op bewijs, tests en alle builds');
 ok(/needs: \[plan, notities\]/.test(jobBlock('publiceren')), 'publiceren wacht op de notities');
 for (const j of ['windows', 'mac', 'linux', 'android']) ok(new RegExp(`uses: \\./\\.github/workflows/${j}-release\\.yml`).test(jobBlock(j)) && /alleen_artifact: true/.test(jobBlock(j)), `bouwtaak ${j} bouwt alleen een artifact`);
+ok(/^\s*secrets: inherit\s*$/m.test(jobBlock('android')) && /gebruik_release_env: \$\{\{ needs\.plan\.outputs\.soort == 'echt' \}\}/.test(jobBlock('android')), 'android-bouwtaak geeft secrets: inherit en gebruik_release_env door voor echte releases');
 ok(/uses: \.\/\.github\/workflows\/test\.yml/.test(jobBlock('tests')), 'tests hergebruiken test.yml');
 ok(/uses: \.\/\.github\/workflows\/world-build\.yml/.test(jobBlock('wereld-bouwen')) && /!= 'vorige'/.test(jobBlock('wereld-bouwen')), 'wereld alleen opnieuw bouwen als de bron niet de vorige release is');
 ok(/uses: \.\/\.github\/workflows\/pages-deploy\.yml/.test(jobBlock('pages')), 'Pages via pages-deploy.yml');
@@ -120,7 +121,10 @@ ok(nextVersion('0.70.0', 'minor') === '0.71.0' && nextVersion('0.70.3', 'patch')
 for (const f of ['windows', 'mac', 'linux', 'android']) {
   const t = read(`.github/workflows/${f}-release.yml`);
   ok(/workflow_call:/.test(t) && /alleen_artifact:/.test(t) && /wereld_artifact:/.test(t), `${f}-release.yml is aanroepbaar met alleen_artifact en wereld_artifact`);
-  ok(/if: github\.actor == github\.repository_owner/.test(t) && /environment: \$\{\{ inputs\.alleen_artifact && 'build' \|\| 'release' \}\}/.test(t), `${f}-release.yml: owner-guard en environment release bij een losse start`);
+  const envOk = f === 'android'
+    ? /gebruik_release_env:/.test(t) && /environment: \$\{\{ \(!inputs\.alleen_artifact \|\| inputs\.gebruik_release_env\) && 'release' \|\| 'build' \}\}/.test(t)
+    : /environment: \$\{\{ inputs\.alleen_artifact && 'build' \|\| 'release' \}\}/.test(t);
+  ok(/if: github\.actor == github\.repository_owner/.test(t) && envOk, `${f}-release.yml: owner-guard en environment release bij een losse start`);
   ok(/persist-credentials: false/.test(t), `${f}-release.yml: geen opgeslagen git-referenties`);
   ok(/name: build-/.test(t) && /upload-artifact@v4/.test(t), `${f}-release.yml zet het resultaat als artifact`);
   ok(/if: \$\{\{ !inputs\.alleen_artifact \}\}/.test(t), `${f}-release.yml uploadt alleen naar de release als het geen artifactmodus is`);

@@ -35,6 +35,20 @@ on:
         required: false
         default: ''
         type: string
+      gebruik_release_env:
+        description: 'Gebruik het environment release (voor de Android release-sleutel bij een echte release)'
+        required: false
+        default: false
+        type: boolean
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
 
 permissions:
   contents: write
@@ -50,8 +64,8 @@ jobs:
     # environment 'release' hoort daarnaast een verplichte beoordelaar (de eigenaar) te hebben; dat is
     # een eenmalige instelling in GitHub (docs/RELEASEN.md).
     if: github.actor == github.repository_owner
-    # losse aanroep: environment release (verplichte beoordelaar); vanuit release.yml bouwt hij alleen een artifact en publiceert hij niets
-    environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
+    # losse aanroep of echte release vanuit release.yml: environment release (verplichte beoordelaar en release-sleutel); proef/droogloop blijft in build
+    environment: ${{ (!inputs.alleen_artifact || inputs.gebruik_release_env) && 'release' || 'build' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -137,10 +151,7 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gde-release.jks"
-            echo "GDE_ANDROID_KEYSTORE=$RUNNER_TEMP/gde-release.jks" >> "$GITHUB_ENV"
-            echo "GDE_ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "GDE_ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "GDE_ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+            chmod 600 "$RUNNER_TEMP/gde-release.jks"
             echo "VARIANT=release" >> "$GITHUB_ENV"
             echo "NAAM=android" >> "$GITHUB_ENV"
           else
@@ -154,9 +165,17 @@ jobs:
         working-directory: android
         env:
           GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
+          GDE_ANDROID_KEYSTORE: ${{ runner.temp }}/gde-release.jks
+          GDE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GDE_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GDE_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x android/gradlew
           if [ "$VARIANT" = release ]; then npm run build -- --release --rebuild; else npm run build -- --rebuild; fi
+
+      - name: Release-keystore opruimen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/gde-release.jks"
 
       - name: Controleren
         run: |
