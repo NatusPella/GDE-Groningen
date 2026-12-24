@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+
+- Na een mislukte verhaalmissie staan Opnieuw proberen, Missie overslaan en Lichte hulp samen op de faalkaart. Overslaan vraagt om een tweede druk op de toets en noemt wat je mist; de losse meldingen achteraf zijn weg. Op controller en aanraakscherm blijft de vraag om hulp een apart scherm. Samen spelen: ieder ziet dit alleen voor zijn eigen verhaal, overslaan in een groep vraagt eerst akkoord.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.

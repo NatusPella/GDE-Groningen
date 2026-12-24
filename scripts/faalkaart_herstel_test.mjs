@@ -141,7 +141,9 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
   const onFailedSrc = story.slice(story.indexOf('function onFailed('), story.indexOf('function onGated('));
   ok(!/rt\.skipUntil/.test(onFailedSrc), 'onFailed start geen 30s vrij-rondlopen O-pill meer');
   ok(!/Menu, Spel, Overzicht, Vastgelopen/.test(onFailedSrc), 'onFailed toont geen 6s menupad-toast meer');
-  ok(!/rt\.helpOffer/.test(onFailedSrc) && !/rt\.helpOffer/.test(story), 'vertraagde rt.helpOffer-modal is verwijderd uit story.js');
+  ok(/if \(!hulpOpKaart\(\)\) rt\.helpOffer =/.test(onFailedSrc) && /isPadActive\(\) && !isTouchUi|!isPadActive\(\) && !isTouchUi\(\)/.test(story), 'de vraag met knoppen blijft alleen voor controller en aanraakscherm');
+  ok(/herstel === true/.test(cine) && /herstel: true/.test(mis) && /herstel: true/.test(read('game/js/missionstory.js')), 'alleen een eigen verhaalmissie biedt overslaan en hulp aan');
+  ok((cine.match(/banner\.moment && banner\.moment\.el && w/g) || []).length === 2, 'O en H werken alleen als de kaart echt in beeld staat');
 
   // Niet-mislukking softlocks (gated, vastgelopen) en pauzemenu blijven behouden
   ok(/SKIP_GATED_S/.test(story) && /rt\.skipUntil = world\.time \+ SKIP_OFFER_S/.test(story), 'gated softlock-pill blijft bestaan');

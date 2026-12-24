@@ -68,7 +68,9 @@ import { getGaragesForRender } from './garages.js';
 import { inHomeFlat, getHomeForRender, flatStage, homeSpawnPoint, setVerhaalThuisBron, stepOutForCutscene, backUpAfterCutscene } from './home.js';
 import { stepPlaysAtHome } from './spawnbinnen.js';
 import { isShopOpen } from './shopui.js';
-import { assistActive, canOfferBannerHelp, toggleLightAssist, noteStepCleared } from './assistlive.js';
+import { assistActive, canOfferBannerHelp, toggleLightAssist, maybeOfferHelp, noteStepCleared } from './assistlive.js';
+import { isPadActive } from './gamepad.js';
+import { isTouchUi } from './touchui.js';
 import { playCinematic, isCinematicActive, skipCinematic, sinceCinematic, isBannerUp, setOpeningDueProbe, setOverslaanHaak, setHulpHaak } from './cinematics.js';
 import { playScript } from './cutscenehost.js';
 import { roofAt } from './camerapath.js';
@@ -1529,8 +1531,11 @@ function bannerSkipAction({ gezamenlijk = false } = {}) {
   };
 }
 
+// {H} bestaat niet op de controller te voet en niet op een aanraakscherm: daar blijft de vraag met knoppen (maybeOfferHelp).
+const hulpOpKaart = () => !isPadActive() && !isTouchUi();
+
 function bannerHelpAction() {
-  if (!world) return null;
+  if (!world || !hulpOpKaart()) return null;
   const step = rt.cur;
   if (!step || step.end || step.kind !== 'mission') return null;
   if (!canOfferBannerHelp(step.id, state.fails[step.id] || 0)) return null;
@@ -1680,6 +1685,8 @@ function onFailed(w, i) {
     const tip = stepTip(step.id);   // #1682: stap-eigen tip bij herhaald falen
     if (tip) w.addMessage(tip, 7);
   }
+  // hulp aanbieden (#215) zonder {H}: even na het mislukscherm
+  if (!hulpOpKaart()) rt.helpOffer = { at: w.time + 4, id: step.id };
 }
 
 function onGated() {
@@ -1798,6 +1805,11 @@ export function updateStory(dt, w) {
   rt.runT = step && !step.end && step.kind === 'mission' && activeMissionIndex() === missionIdx(step) ? (rt.runT || 0) + dt : 0;
   updateSkipUi();
   // P28 (B5): het softlockvangnet draait los van updateStory (updateSoftlock, door main.js in een eigen frameGuard): een fout hierboven zet het niet stil
+  if (rt.helpOffer && w.time > rt.helpOffer.at && !isCinematicActive() && !isBannerUp() && !w.paused) {
+    const o = rt.helpOffer;
+    rt.helpOffer = null;
+    maybeOfferHelp(w, o.id, state.fails[o.id] || 0);
+  }
   updateCharacter(w);
   if (w.input && w.input.wasPressed && w.input.wasPressed(FREE_SWAP_KEY) && !inSamenSessie(w)) tryFreeSwap(w);
   updateStoryTalk(dt, w);

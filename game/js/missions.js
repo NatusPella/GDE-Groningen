@@ -520,7 +520,7 @@ export function failActiveMission(world, reason, bannerReason, coopReden = '') {
   const mee = gastStartMee(world); // keek de gastheer toe bij de opdracht van een gast, dan is dit niet zijn mislukking (#452)
   const i = chainState().index;
   if (mee) hooks.failed(world, i);
-  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: failureStats(runStats(world, def)), opnieuw: true, missie: def.label }, false);
+  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: failureStats(runStats(world, def)), opnieuw: true, herstel: true, missie: def.label }, false);
   if (world.coopUitslag) world.coopUitslag(false, def.label, coopReden || String(bannerReason || reason || '').toLowerCase()); // samen spelen (#371): ook knock-out, arrestatie en afbreken horen de gasten
   endInFailure(world, reason);
   sluitGastStart(world, mee);
