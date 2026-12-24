@@ -8,7 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
-- Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De Android-app houdt nog de beperkte regels.
+- Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.
 - Het spel gebruikt ongeveer 75 MB minder werkgeheugen en videogeheugen (#1534). Samen spelen: lokaal bij iedereen, ook als gast.
@@ -16,7 +16,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Flats uit de wederopbouw (1945-1969) hebben nu witte balkonbalustrades, trappenhuiskolommen, een donkere dakrand en blinde kopgevels (#1504). Samen spelen: alleen beeld, bij iedereen gelijk.
 - De luifel boven een voordeur valt niet meer in hetzelfde vlak als de verdiepingslijst, dat knipperde bij flats (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
 - Minder flikkerende vlakken op gebouwen: kerken met een dwarsbeuk of aanbouw, dakruitertjes, de portiek bij een toren, houten uitkijktorens en overlappende perronluifels (#917). Samen spelen: alleen beeld, bij iedereen gelijk.
-- Hotels hebben nu echte kamers: een gang met kamernummers, een lift en een kamer met bed, bureau en badkamer. Sommige kamers mag je in voor de schoonmaak, andere zijn bezet of open. Grotere winkels hebben woningen erboven (#1556). Samen spelen: de indeling volgt uit het pand en is voor iedereen gelijk; wie binnenloopt doet dat in zijn eigen spel.
+- Hotels hebben nu echte kamers: een gang met kamernummers, een lift en een kamer met bed, bureau en badkamer. Sommige kamers mag je in voor de schoonmaak, andere zijn bezet of open. Grotere winkels hebben woningen erboven (#1556). Samen spelen: de indeling volgt uit het pand en is voor iedereen gelijk; binnenlopen doet iedereen in het eigen spel.
 - Op hotel- en flatverdiepingen en in appartementen gaat de camera niet meer door tussenwanden (#1556). Samen spelen: lokaal bij iedereen.
 - Nieuw op de weg: een streekbus van 12 meter, een trekker met oplegger op bedrijventerreinen, een herenfiets en namen op bussen en vrachtwagens (#1723). Samen spelen: het model gaat mee in de snapshot, dus iedereen ziet hetzelfde voertuig.
 - Vier tussenfilmpjes zijn opnieuw in beeld gezet: je ziet vaker twee figuren tegelijk, in twee ervan een totaalbeeld van de plek, en in één scène stapt Tammo dichter naar Tessa toe (#1659). Samen spelen: wie meekijkt ziet dezelfde beelden.

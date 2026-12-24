@@ -4,9 +4,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder } from './pixelart3d.js';
 import { getScene } from './scene3d.js';
+import { detailMaterial } from './models3d_buildings.js';
 
 const WOOD = 0x8a6a48, WOOD_DARK = 0x4a3e30, CARTON = 0xb8ad98, EGG = 0xf0e2c8;
-let mat = null;
 
 // lokale assen: x vooruit (het voertuig staat op +x), y omhoog, z opzij
 export function eggCrateGeometry() {
@@ -26,8 +26,7 @@ export function eggCrateGeometry() {
 export function showEggCrates(mesh, v, groundZ, scene = getScene()) {
   if (!scene || !v) return mesh;
   if (!mesh) {
-    mat = mat || new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-    mesh = new THREE.Mesh(eggCrateGeometry(), mat);
+    mesh = new THREE.Mesh(eggCrateGeometry(), detailMaterial);
     mesh.name = 'eierkratten';
     mesh.castShadow = true;
     scene.add(mesh);
