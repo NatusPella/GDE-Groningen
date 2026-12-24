@@ -97,6 +97,7 @@ export const SLOW = new Set([
   'waterlokaal_test.mjs', 'controller_dom_test.mjs',
   'endcard_skip_beeld_test.mjs', // drie keer headless Chrome met schermafdruk: 47 s lokaal, boven de 120 s op een CI-runner (14-12)
   'toestand_fuzz_test.mjs', // de toestands-fuzz: ruim 100 reeksen tegen de headless kern en zes ingeplante fouten (ca. 70 s, 13-12)
+  'cutscene_lint_test.mjs', // draait de cutscene-linter driemaal (in-process + --meld + --strict): ca. 107 s lokaal, boven de 120 s op een CI-runner
 
 ]);
 // Hoeveel keer de gewone tijdslimiet een test krijgt: 4 voor SLOW, meer voor wie dat gemeten nodig heeft (lane_direction: 9,5 min
