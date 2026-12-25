@@ -4,7 +4,7 @@ import { KEYS } from '../game/js/storagekeys.js';
 import { SAVE_VERSION } from '../game/js/savemigrate.js';
 import { ARC_ID } from '../game/js/storyarc.js';
 import * as S from '../game/js/saveslots.js';
-import { SCOPED_KEYS, activateScope, dropScope, forkScope, readOwner } from '../game/js/savescope.js';
+import { SCOPED_KEYS, activateScope, dropScope, forkScope, readOwner, readScope, writeScope, copyScope } from '../game/js/savescope.js';
 import { storyCounts, saveProgress } from '../game/js/progress.js';
 
 let n = 0, fails = 0;
@@ -117,6 +117,64 @@ ok(SCOPED_KEYS.every((k) => KEYS[k]), 'elke gescopete sleutel bestaat in KEYS');
   const ls = new Mem();
   ls.setItem('gde-save-scope', '{kapot');
   ok(readOwner(ls) === null, 'kapotte meta = niet toegewezen');
+}
+// readScope, writeScope en copyScope: actief, inactief, whitelist en quotumfout
+{
+  const ls = new Mem();
+  activateScope(ls, 1, 1);
+  for (const k of SCOPED_KEYS) ls.setItem(KEYS[k], JSON.stringify({ slot: 1, k }));
+  ls.setItem(`gde-scope-2:${KEYS.exploration}`, '{"slot":2}');
+  ls.setItem(`gde-scope-2:${KEYS.boerderij}`, '{"koeien":3}');
+
+  const s1 = readScope(ls, 1);
+  ok(SCOPED_KEYS.every((k) => s1[k] === JSON.stringify({ slot: 1, k })), 'readScope actief slot leest alle 19 SCOPED_KEYS uit werksleutels');
+  const s2 = readScope(ls, 2);
+  ok(s2.exploration === '{"slot":2}' && s2.boerderij === '{"koeien":3}' && Object.keys(s2).length === 2, 'readScope inactief slot leest uit stash');
+  ok(Object.keys(readScope(ls, 0)).length === 0 && Object.keys(readScope(null, 1)).length === 0, 'readScope negeert ongeldige argumenten');
+
+  // writeScope ruimt oude stash op, accepteert alleen bekende string-sleutels, laat eigenaar en werksleutels met rust
+  ok(writeScope(ls, 2, {
+    exploration: '{"slot":2,"nieuw":true}',
+    settings: '{"magNiet":1}',
+    onbekend: 'nee',
+    boerderij: 123,
+    bezit: null,
+    tuning: { a: 1 },
+    dieren: ['koe'],
+  }), 'writeScope lukt');
+  ok(readOwner(ls) === 1, 'writeScope verandert readOwner niet');
+  ok(ls.getItem(KEYS.exploration) === JSON.stringify({ slot: 1, k: 'exploration' }), 'writeScope raakt actieve werksleutels niet aan');
+  ok(ls.getItem(`gde-scope-2:${KEYS.exploration}`) === '{"slot":2,"nieuw":true}', 'writeScope schrijft toegestane string-sleutel');
+  ok(ls.getItem(`gde-scope-2:${KEYS.boerderij}`) === null, 'writeScope ruimt oude stash-entry op en negeert niet-strings');
+  ok(ls.getItem(`gde-scope-2:${KEYS.settings}`) === null && ls.getItem('gde-scope-2:onbekend') === null, 'writeScope weigert onbekende en globale sleutels');
+  ok(writeScope(ls, 0, {}) === false && writeScope(null, 2, {}) === false, 'writeScope weigert ongeldige argumenten');
+
+  // copyScope: van actief naar inactief, en van inactief naar inactief
+  ok(copyScope(ls, 1, 3), 'copyScope van actief slot 1 naar slot 3');
+  ok(readOwner(ls) === 1, 'copyScope verandert readOwner niet');
+  const s3 = readScope(ls, 3);
+  ok(SCOPED_KEYS.every((k) => s3[k] === JSON.stringify({ slot: 1, k })), 'copyScope kopieert alle 19 sleutels van actief slot');
+  ok(copyScope(ls, 2, 4), 'copyScope van inactief slot 2 naar slot 4');
+  ok(readScope(ls, 4).exploration === '{"slot":2,"nieuw":true}' && Object.keys(readScope(ls, 4)).length === 1, 'copyScope kopieert inactief slot');
+
+  // quotumfout tijdens writeScope / copyScope ruimt deels geschreven stash op en geeft false
+  let writes = 0;
+  const full = new Mem();
+  const origSet = full.setItem.bind(full);
+  activateScope(full, 1, 1);
+  origSet(KEYS.achievements, 'a');
+  origSet(KEYS.exploration, 'b');
+  origSet(KEYS.gebieden, 'c');
+  full.setItem = (k, v) => {
+    if (k.startsWith('gde-scope-2:')) {
+      writes++;
+      if (writes === 2) throw new Error('QuotaExceededError');
+    }
+    origSet(k, v);
+  };
+  ok(copyScope(full, 1, 2) === false, 'copyScope geeft false bij opslagfout');
+  ok(SCOPED_KEYS.every((k) => full.getItem(`gde-scope-2:${KEYS[k]}`) === null), 'mislukte writeScope/copyScope laat geen halve stash achter');
+  ok(readOwner(full) === 1, 'mislukte copyScope laat eigenaar heel');
 }
 console.log(fails ? `${fails} van ${n} mislukt` : `savescope_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

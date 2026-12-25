@@ -67,19 +67,33 @@ export function robotsTxt({ site = SITE_URL } = {}) {
 }
 
 // #1614 (audit2-platforms 1): de downloadknoppen op de keuzepagina gaan direct naar het bestand van het platform als update/latest.json er een heeft
-// (alleen links naar de eigen releases); zonder bestand of zonder link voor dat platform blijft de knop naar de nieuwste uitgave wijzen.
+// (alleen links naar de eigen releases); ontbreekt een platform in downloads, dan valt de knop terug op de releasepagina (m.pagina, bijv. /releases/tag/v0.71.2)
+// in plaats van /releases/latest (GitHub slaat pre-releases daar over). Zonder geldig manifest blijven de knoppen op RELEASES_ALL staan.
 // Gebouwd uit het bestand in de repo: geen netwerk bij het bouwen.
 const KNOP_BLOKKEN = { 'pf-windows': 'windows', 'pf-macos': 'mac', 'pf-linux': 'linux', 'pf-android': 'android' };
 const EIGEN_RELEASES = 'https://github.com/NatusPella/GDE-Groningen/releases/';
+const isGeldigeReleaseUrl = (u) => typeof u === 'string' && u.startsWith(EIGEN_RELEASES) && !u.endsWith('/latest') && u.length <= 400 && !/[\s"'<>]/.test(u);
+const WINDOWS_TEKST_PORTABLE = '<span class="dl-jouw">Voor jouw apparaat</span>Download <code>…-windows-portable.exe</code>: één bestand zonder installatie (pakt bij het starten uit).<small>Windows 64-bit.</small>';
+const WINDOWS_TEKST_ZIP = '<span class="dl-jouw">Voor jouw apparaat</span>Download <code>…-windows.zip</code>: pak het bestand uit en start <code>GDE Groningen.exe</code>.<small>Windows 64-bit.</small>';
 export function directeKnoppen(html, manifestTekst) {
   let m; try { m = JSON.parse(String(manifestTekst)); } catch (e) { return html; }
-  if (!m || typeof m !== 'object' || !m.downloads) return html;
+  if (!m || typeof m !== 'object') return html;
+  const downloads = m.downloads && typeof m.downloads === 'object' ? m.downloads : null;
+  const fallbackPagina = isGeldigeReleaseUrl(m.pagina) ? m.pagina : null;
+  if (!downloads && !fallbackPagina) return html;
   let uit = String(html);
   for (const [blok, sleutel] of Object.entries(KNOP_BLOKKEN)) {
-    const u = m.downloads[sleutel];
-    if (typeof u !== 'string' || !u.startsWith(EIGEN_RELEASES) || u.length > 400 || /[\s"'<>]/.test(u)) continue;
+    const direct = downloads ? downloads[sleutel] : null;
+    const u = isGeldigeReleaseUrl(direct) ? direct : fallbackPagina;
+    if (!u) continue;
     const re = new RegExp(`(<div class="dl-pf ${blok}">[^<]*<a class="dl-knop" href=")[^"]*(")`);
     uit = uit.replace(re, (_, a, b) => a + u + b);
+  }
+  const winUrl = downloads && isGeldigeReleaseUrl(downloads.windows) ? downloads.windows : null;
+  if (winUrl && /-windows-portable\.exe$/.test(winUrl)) {
+    uit = uit.replace(/(<div class="dl-pf pf-windows">[\s\S]*?<p>)[\s\S]*?(<\/p>)/, (_, a, b) => a + WINDOWS_TEKST_PORTABLE + b);
+  } else if (winUrl && /-windows\.zip$/.test(winUrl)) {
+    uit = uit.replace(/(<div class="dl-pf pf-windows">[\s\S]*?<p>)[\s\S]*?(<\/p>)/, (_, a, b) => a + WINDOWS_TEKST_ZIP + b);
   }
   return uit;
 }

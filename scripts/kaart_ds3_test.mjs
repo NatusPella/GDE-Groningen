@@ -8,7 +8,7 @@ import { bouwAudit, FAMILIES, LEGENDA, LAGEN, CVD_SOORTEN, kleurVerschil } from 
 import { kandidaat } from './lib/kaart_paletten.mjs';
 import { ICON_MAP } from '../game/js/iconmap.js';
 import { PHOSPHOR } from '../game/js/phosphordata.js';
-import { contrast, kaartLand, kaartLaag, kaartLabel, markerRollen, MARKER_ROL, dsKleur, meng, KAART_PALET_VERSIE, PIRAMIDE_ZEEF1, piramideVan, PIRAMIDE_OUD } from '../game/js/kaartkleuren.js';
+import { contrast, kaartLand, kaartLaag, kaartLabel, markerRollen, MARKER_ROL, dsKleur, meng, KAART_PALET_VERSIE, PIRAMIDE_ZEEF1, PIRAMIDE_ZEEF2, piramideVan, PIRAMIDE_OUD } from '../game/js/kaartkleuren.js';
 import { MAP_PALETTE, MINI_PALETTE, INK, LABEL, ICON_FILL, nightPalette, kaartTekst } from '../game/js/mapstyle.js';
 import { HALO_DARK, HALO_LIGHT, BADGE_SHAPE, BADGE_GLYPH, BADGE_UNITS, MIN_ICON_PX, MIN_GLYPH_PX, ICON_UNITS, GLYPH_CONTRAST, GRAPHIC_CONTRAST, miniIconScale, hexContrast } from '../game/js/mapicons.js';
 import { pulsWaarde, PULS_MS } from '../game/js/navpijl.js';
@@ -100,7 +100,7 @@ ok(contrast(lab.tekst, lab.halo) >= 7, 'inkt op de papieren halo 7:1');
   ok(LABEL.tekst === lab.tekst && LABEL.halo === lab.halo, 'LABEL is kaartLabel()');
   ok(kaartTekst(INK.cream) === LABEL.tekst && kaartTekst('rgba(240, 237, 228, 0.5)') === 'rgba(29, 27, 23, 0.5)' && kaartTekst('#123456') === '#123456', 'kaartTekst zet crème om naar inkt, met behoud van de alfa');
   // de piramide: het palet heeft een versie en de oude versies worden herkleurd
-  ok(KAART_PALET_VERSIE === 'zeef-2' && piramideVan('zeef-1') === PIRAMIDE_ZEEF1 && piramideVan(undefined) === PIRAMIDE_OUD, 'de piramide kent zijn eerdere paletten');
+  ok(KAART_PALET_VERSIE === 'zeef-3' && piramideVan('zeef-2') === PIRAMIDE_ZEEF2 && piramideVan('zeef-1') === PIRAMIDE_ZEEF1 && piramideVan(undefined) === PIRAMIDE_OUD, 'de piramide kent zijn eerdere paletten');
 }
 
 // 5. contrast van de markers: de glyph op zijn vulling en de buitenring op elke grond

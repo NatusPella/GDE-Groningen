@@ -996,7 +996,7 @@ export function sideJobSecondary(w) {
   const { x, y } = hoofdspeler(w);
   for (const s of spots) {
     if (Math.abs(s.x - x) > 20 || Math.abs(s.y - y) > 20) continue;
-    out.push({ id: 'sj2-' + s.job.id, x: s.x, y: s.y, h: 2.2, label: s.job.name, sub: `${s.job.kicker || 'Bijbaantje'} · loop erheen en druk E`, kind: 'place' });
+    out.push({ id: 'sj2-' + s.job.id, x: s.x, y: s.y, h: 2.2, label: s.job.name, sub: `${s.job.kicker || 'Bijbaantje'} · loop erheen en druk {E}`, kind: 'place' });
   }
   return out;
 }

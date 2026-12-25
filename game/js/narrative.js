@@ -96,21 +96,26 @@ export function narrativeBusy() {
 // 22-11: geen melding tijdens een verhaalscene, gesprek of radiopraatje (notifyqueue.js); gevaar en politie zijn urgent en negeren dit
 registerNoticeHold('dialogue', () => narrativeBusy());
 
-// May an item of `kind` start now? Toasts that do start should call noteToast().
-export function mayStart(kind, { urgent = false } = {}) {
+// Returns a fresh narrative view snapshot for hudbus.js mayShowSurface().
+export function narrativeView() {
   updateNarrative();
   const now = sampledAt;
+  return {
+    isOn,
+    pending: (k) => probe(k, 'pending'),
+    since: (k) => since(k, now),
+    sinceAny: (ks) => sinceAny(ks, now),
+    subtitle: subtitleOn(),
+    toastAgo: now - lastToast,
+  };
+}
+
+// May an item of `kind` start now? Toasts that do start should call noteToast().
+export function mayStart(kind, { urgent = false } = {}) {
   return mayShow('narrative', {
     kind,
     urgent,
-    view: {
-      isOn,
-      pending: (k) => probe(k, 'pending'),
-      since: (k) => since(k, now),
-      sinceAny: (ks) => sinceAny(ks, now),
-      subtitle: subtitleOn(),
-      toastAgo: now - lastToast,
-    },
+    view: narrativeView(),
   });
 }
 

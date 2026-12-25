@@ -187,3 +187,7 @@ html.rustig-drukwerk #hud .hud-card.on, html.rustig-drukwerk #hud .hud-cards .hu
    schuift eronder (een gesprekskaart is minstens 132 px hoog) en het gesprek houdt de bovenste laag. */
 body.hud-call-on #hud .hud-cards { top: calc(var(--hud-top, 34px) + 132px + 4 * var(--ds-s-3, 12px)); }
 body.hud-call-on #hud .phonefeed { z-index: 8; }
+
+/* UI versie 2: compact, met één teken. Het icoon zegt de soort; het woord erbij blijft voor de schermlezer. */
+#hud .hud-card .hc-text > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#hud .hud-card .hc-text > b { margin-top: 0; }

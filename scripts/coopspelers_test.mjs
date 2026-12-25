@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spelersRijen, rijTekst, afstandTekst, VORM_TEKEN, veiligeKleur, kanKickVoorstellen, wegMelding, groepenVoor, groepTekstVoor } from '../game/js/coopspelers.js';
-import { tabelHtml, detailHtml, vormHtml, sessieHtml } from '../game/js/samenspelers.js';
+import { kaartenHtml, detailHtml, tekenHtml, sessieHtml } from '../game/js/samenspelers.js';
 import { isEchteSessie } from '../game/js/coopsolo.js';
 import * as G from '../game/js/coopmissie.js';
 
@@ -96,24 +96,21 @@ t('wie welke groepen kent (#492): de host alle groepen, een gast alleen zijn eig
   assert.deepEqual(groepenVoor(null, 0), []);
   assert.deepEqual(groepenVoor({ coopRole: 'host', coopGroepen: null }, 0), []);
 });
-t('#903: de spelerslijst is een tabel met een vorm per speler en een detailpaneel met de acties (ontwerp 24-11)', () => {
+t('#903: de spelerslijst heeft een kaart met een vorm per speler; de acties staan alleen bij de gekozen speler', () => {
   const rijen = spelersRijen({ mijnSlot: 0, roster });
-  const tabel = tabelHtml(rijen, { sel: 1 });
-  assert.ok(tabel.includes('<table') && tabel.includes('aria-selected="true"') && tabel.includes('data-kies="3"'), 'de lijst is een tabel, de gekozen speler is aangeduid');
-  assert.equal((tabel.match(/class="ss-vorm[ "]/g) || []).length, 4, 'elke speler heeft een vorm en kleur');
-  assert.equal((tabel.match(/Opende het spel/g) || []).length, 1, 'wie het spel opende staat erbij, maar maar één keer');
-  const detail = detailHtml(rijen.find((x) => x.slot === 2), { rol: 'gast', openerNaam: 'Tammo' });
+  const kaarten = kaartenHtml(rijen, { sel: 1 });
+  assert.ok(kaarten.includes('aria-pressed="true"') && kaarten.includes('data-kies="3"'), 'de gekozen speler is aangeduid');
+  assert.equal((kaarten.match(/class="sm-teken[ "]/g) || []).length, 4, 'elke speler heeft een vorm en kleur');
+  const detail = detailHtml(rijen.find((x) => x.slot === 2), { rol: 'gast' });
   assert.ok(detail.includes('ss-acties') && detail.includes('data-detail="2"'), 'de knoppen staan bij de gekozen speler');
-  assert.ok(!tabel.includes('data-kick'), 'niet drie knoppen per rij: de acties staan alleen in het detail');
-  assert.ok(detailHtml(rijen.find((x) => x.slot === 0), { rol: 'gast', openerNaam: 'Tammo' }).includes('Opende het spel'), 'ook het detail zegt wie het spel opende');
+  assert.ok(!kaarten.includes('data-kick'), 'niet drie knoppen per speler: de acties staan alleen in het detail');
+  assert.ok(detailHtml(rijen.find((x) => x.slot === 0), { rol: 'gast' }).includes('Opende het spel'), 'het detail zegt wie het spel opende');
 });
 
-t('de lijst in beeld zet de groep bij de naam (#492)', () => {
+t('het detail zet de groep bij de naam (#492), en de bedrading rekent de groep uit', () => {
   const rijen = spelersRijen({ mijnSlot: 0, roster });
-  rijen.find((x) => x.slot === 1).groep = 'Kluisklus <b>';
-  const tabel = tabelHtml(rijen, {});
-  assert.ok(tabel.includes('<small class="ss-groep">Kluisklus &lt;b&gt;</small>'), 'de groep staat bij de naam, veilig geschreven');
-  assert.equal((tabel.match(/ss-groep/g) || []).length, 1, 'alleen wie in een groep zit');
+  const r = rijen.find((x) => x.slot === 1); r.groep = 'Kluisklus <b>';
+  assert.ok(detailHtml(r, { rol: 'gast' }).includes('Kluisklus &lt;b&gt;'), 'de groep staat bij de naam, veilig geschreven');
   const net = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8'); // bedrading: bewust bronscan (geen hub in deze test)
   assert.match(net, /groepenVoor\(world, mijnSlot\)/);
 });
@@ -167,7 +164,7 @@ t('spelerskleuren (#592): alleen #rrggbb komt in de lijst en in het style-attrib
   assert.ok(rijen.every((r) => /^#[0-9a-f]{6}$/i.test(r.kleur)), JSON.stringify(rijen.map((r) => r.kleur)));
   assert.equal(rijen.find((r) => r.slot === 0).kleur, '#4fb3ff', 'de kleur van het personage is de terugval');
   assert.equal(rijen.find((r) => r.slot === 1).naam, 'Piet', 'de naam zelf blijft');
-  assert.ok(vormHtml(rijen[0]).includes('style="color:#4fb3ff"') && !/url\(|;background/.test(vormHtml({ kleur: 'red;background-image:url(https://fout)', vorm: 'ruit' })), 'ook bij het tekenen gaat de kleur door de controle');
+  assert.ok(tekenHtml(rijen[0]).includes('style="background:#4fb3ff"') && !/url\(|;background/.test(tekenHtml({ kleur: 'red;background-image:url(https://fout)', vorm: 'ruit' })), 'ook bij het tekenen gaat de kleur door de controle');
   const net = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
   assert.match(net, /leesWelkomstLijst\(s\.welcome\)/, 'het welkomstbericht wordt gevalideerd voordat het de spelerslijst wordt');
   assert.doesNotMatch(net, /world\.coopRoster = s\.welcome\.lijst/, 'de ruwe welkomstlijst komt nergens meer binnen');

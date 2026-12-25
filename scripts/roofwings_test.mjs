@@ -132,6 +132,24 @@ ok(JSON.stringify(roofPlan(L, 30)) === JSON.stringify(roofPlan(L, 30)), 'determi
 // de nokrichting uit de 3D BAG: een L met de nok gedraaid
 const pa = roofPlan(L, 0), pb = roofPlan(L, 90);
 ok(pa.wings[0].alongU !== pb.wings[0].alongU || pa.wings[0].a0 !== pb.wings[0].a0, 'nokrichting volgt rd');
+// opties { maxLines, maxWings }: standaardwaarden bij weglaten/undefined/{} en hogere/lagere grenzen
+const uDef = JSON.stringify(roofPlan(U));
+ok(JSON.stringify(roofPlan(U, null, 16, undefined)) === uDef, 'opties undefined = standaard');
+ok(JSON.stringify(roofPlan(U, null, 16, {})) === uDef, 'opties {} = standaard');
+ok(roofPlan(U, null, 16, { maxWings: 2 }).wings.length === 2, 'maxWings 2 beperkt U tot 2 vleugels');
+const comb = (teeth) => {
+  const pts = [[0, 0], [teeth * 10, 0], [teeth * 10, 6]];
+  for (let i = teeth - 1; i >= 0; i--) pts.push([i * 10 + 6, 6], [i * 10 + 6, 12], [i * 10 + 2, 12], [i * 10 + 2, 6]);
+  pts.push([0, 6]);
+  return pts;
+};
+const comb5 = comb(5); // 12 rasterlijnen in x, 1 hoofdvleugel + 5 zijvleugels
+ok(roofPlan(comb5).wings.length === 4, 'standaard maxWings beperkt tot 4 vleugels');
+ok(roofPlan(comb5, null, 16, { maxWings: 8 }).wings.length === 6, 'maxWings 8 laat 6 vleugels toe');
+const comb6 = comb(6); // 14 rasterlijnen in x: te fijn voor standaard MAX_LINES (12)
+ok(roofPlan(comb6) === null, 'standaard maxLines weigert >12 rasterlijnen');
+const comb6Plan = roofPlan(comb6, null, 16, { maxLines: 40, maxWings: 8 });
+ok(!!comb6Plan && comb6Plan.wings.length === 7, 'maxLines 40 en maxWings 8 bouwen 7 vleugels');
 
 // --- echte voetafdrukken ---
 const world = arg('world', process.env.GAME_WORLD || '');

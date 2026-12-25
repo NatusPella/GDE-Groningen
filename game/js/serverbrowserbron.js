@@ -10,35 +10,85 @@ import * as CONFIG from './net/netconfig.js';
 import { KEYS } from './storagekeys.js';
 import { devWarn } from './devwarn.js';
 
-// env: { maakSignaler(), versie, verborgen: [ids], nu(), setInterval, clearInterval, topic (testnaad) }
-// onStand({ rijen, bereikbaar, alleFout, sindsMs, nu }). Geeft { ververs(), stop() }.
+// env: { maakSignaler(), versie, verborgen: [ids], nu(), setInterval, clearInterval, onlineTarget, topic (testnaad) }
+// onStand({ rijen, bereikbaar, alleFout, herverbinden, sindsMs, nu }). Geeft { ververs(), stop() }.
 export function startLijstBron(env, onStand) {
   const nu = env.nu || (() => Date.now());
   const zet = env.setInterval || setInterval, wis = env.clearInterval || clearInterval;
+  const onTarget = env.onlineTarget !== undefined ? env.onlineTarget : (typeof window !== 'undefined' && window && typeof window.addEventListener === 'function' ? window : null);
   const lijst = new Serverlijst({ proto: env.proto ?? PROTO, versie: env.versie, verborgen: env.verborgen || [], nu });
-  let sig = null, timer = null, gestopt = false;
-  const t0 = nu();
+  let sig = null, timer = null, gestopt = false, herverbinden = false, topic = env.topic || null, startBezig = false;
+  let t0 = nu();
+  let vorigeStatus = '';
   const rijen = () => lijst.lijst().map((r) => (r.room ? r : { ...r, room: '@' + r.id })); // een rij draagt geen kamercode (#583): '@<id>' is de ingang
   const stand = () => {
     if (gestopt) return;
     const bereikbaar = !!(sig && sig.bereikbaar && sig.bereikbaar());
     const alleFout = !!(sig && sig.alleFout && sig.alleFout());
-    onStand({ rijen: rijen(), bereikbaar, alleFout, sindsMs: nu() - t0, nu: nu() });
+    if (bereikbaar || alleFout) herverbinden = false;
+    const bezigHerverbinden = !bereikbaar && !alleFout && (herverbinden || !!(sig && sig.herverbindend && sig.herverbindend()));
+    vorigeStatus = `${bereikbaar ? 1 : 0}:${alleFout ? 1 : 0}:${bezigHerverbinden ? 1 : 0}`;
+    onStand({ rijen: rijen(), bereikbaar, alleFout, herverbinden: bezigHerverbinden, sindsMs: nu() - t0, nu: nu() });
+  };
+  const bindStatus = (s) => {
+    if (!s || typeof s !== 'object') return;
+    s.onstatus = () => {
+      if (gestopt || s !== sig) return;
+      const b = !!(s.bereikbaar && s.bereikbaar());
+      const f = !!(s.alleFout && s.alleFout());
+      const h = !b && !f && (herverbinden || !!(s.herverbindend && s.herverbindend()));
+      if (`${b ? 1 : 0}:${f ? 1 : 0}:${h ? 1 : 0}` !== vorigeStatus) stand();
+    };
+  };
+  const koppel = (tp) => {
+    try {
+      const s = env.maakSignaler();
+      if (gestopt) { try { s.close(); } catch (e) { devWarn('serverbrowserbron', e); } return; }
+      sig = s;
+      bindStatus(sig);
+      sig.luister(tp, (tekst) => lijst.ontvang(tekst));
+    } catch (e) { sig = null; }
   };
   const start = async () => {
+    if (startBezig || gestopt) return;
+    startBezig = true;
     try {
-      sig = env.maakSignaler();
-      const topic = env.topic || await topicFor(LIJST.sleutel);
-      if (gestopt) { try { sig.close(); } catch (e) { devWarn('serverbrowserbron', e); } return; }
-      sig.luister(topic, (tekst) => lijst.ontvang(tekst));
-    } catch (e) { sig = null; }
+      if (!topic) topic = await topicFor(LIJST.sleutel);
+      if (gestopt) return;
+      koppel(topic);
+    } catch (e) { sig = null; } finally { startBezig = false; }
     stand();
   };
+  const herverbind = () => {
+    if (gestopt) return;
+    // Alleen als er niets antwoordt en er geen poging loopt: Vernieuwen mag een werkende verbinding niet afbreken en de brokers niet bestoken.
+    if (sig && ((sig.bereikbaar && sig.bereikbaar()) || (sig.herverbindend && sig.herverbindend()))) { stand(); return; }
+    t0 = nu();
+    herverbinden = true;
+    if (sig && typeof sig.herverbind === 'function') {
+      sig.herverbind();
+      stand();
+      return;
+    }
+    if (sig) { try { sig.onstatus = null; sig.close(); } catch (e) { devWarn('serverbrowserbron', e); } sig = null; }
+    if (topic) koppel(topic);
+    else start();
+    stand();
+  };
+  const onOnline = () => { herverbind(); };
+  if (onTarget && typeof onTarget.addEventListener === 'function') onTarget.addEventListener('online', onOnline);
   start();
   timer = zet(stand, env.refreshMs || REFRESH_MS);
   return {
-    ververs() { stand(); },
-    stop() { gestopt = true; if (timer != null) wis(timer); timer = null; try { sig && sig.close(); } catch (e) { devWarn('serverbrowserbron', e); } },
+    ververs() { herverbind(); },
+    stop() {
+      gestopt = true;
+      if (timer != null) wis(timer);
+      timer = null;
+      if (onTarget && typeof onTarget.removeEventListener === 'function') onTarget.removeEventListener('online', onOnline);
+      try { if (sig) { sig.onstatus = null; sig.close(); } } catch (e) { devWarn('serverbrowserbron', e); }
+      sig = null;
+    },
   };
 }
 

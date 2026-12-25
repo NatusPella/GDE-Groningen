@@ -251,7 +251,8 @@ export function initTouch(input, world, hooks = {}) {
     h.dataset.touchClass = L.cls;
     // de minimap hangt aan de HUD-schaal en de schermmaat: na een draai of een
     // ander venster kan de wijkplek dus opschuiven
-    off = leftOffset({ width: window.innerWidth, height: window.innerHeight });
+    const hudSet = getSettings();
+    off = leftOffset({ width: window.innerWidth, height: window.innerHeight, marge: hudSet.hudMarge, auto: hudSet.hudAutoBreed !== false });
     safe = safeUnits(readSafe(), s);
     root.style.setProperty('--t-sr', safe.right + 'px');
     root.style.setProperty('--t-st', safe.top + 'px');
@@ -260,7 +261,7 @@ export function initTouch(input, world, hooks = {}) {
     root.style.setProperty('--t-sr-px', Math.ceil(readSafe().right) + 'px');
     // de strook die de balk in portret inneemt (schermpixels): de HUD-tekst van
     // de linkerkolom schuift er in hud_panel.css bovenlangs
-    document.documentElement.style.setProperty('--t-left-top', leftStrip({ width: window.innerWidth, height: window.innerHeight }) + 'px');
+    document.documentElement.style.setProperty('--t-left-top', leftStrip({ width: window.innerWidth, height: window.innerHeight, marge: hudSet.hudMarge, auto: hudSet.hudAutoBreed !== false }) + 'px');
   }
   // een draai vraagt een nieuwe balk: de knoppen staan met left/bottom in
   // knopeenheden, dus de oude plek zou na een draai niet meer kloppen
@@ -300,6 +301,7 @@ export function initTouch(input, world, hooks = {}) {
     else if (a === '@aim') (input.setAim ? input.setAim(down) : (input.mouse.rightDown = down));
     else if (a.startsWith('@wheel')) { if (down) input.mouse.wheel += a === '@wheel+' ? 100 : -100; }
     else if (a === '@radiowiel') { if (down) runRadialAction('radiowiel'); } // Zenders achter Meer: het zenderwiel (radio.js), tikken kiest
+    else if (a === '@etenwiel') { if (down) runRadialAction('etenwiel'); }
     else if (a === '@gas') hold('w', down);
     else if (a === '@brake') hold('s', down);
     else hold(a, down);

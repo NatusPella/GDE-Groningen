@@ -63,7 +63,7 @@ export const WED_TEKST = {
   politie: 'Er is politie achter jullie aan. Eerst die kwijt.',
   wacht: 'Het spel is even bezig. Probeer het zo nog eens.',
   onbekend: 'Deze wedstrijd doe je alleen in je eigen spel.',
-  plek: 'Ga bij het startpunt staan en druk op E.',
+  plek: 'Ga bij het startpunt staan en druk op {E}.',
   vraagt: (label) => `Je vraagt ${label} te starten.`,
   loopt: (label) => `${label} loopt al, de volgende ronde doe je mee.`, // een laatkomer (#443): geen instap halverwege de visie
   hostMee: (naam, label) => `${naam} start ${label}. Doe je mee? {J} = ja, {N} = nee.`,

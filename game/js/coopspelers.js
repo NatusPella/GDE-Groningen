@@ -99,7 +99,7 @@ export const vraagOverdrachtVerstuurd = (naam) => `Je hebt ${naam} gevraagd het 
 export const vraagOverdrachtBinnen = (naam) => `${naam} vraagt of jij het spel wilt overdragen. Open de spelerslijst en kies Spel overdragen bij ${naam}, of doe niets.`;
 // #971: de grijze knop rechtsonder heette alleen "Spelers" en niemand wist wat hij deed.
 // Een duidelijke naam plus uitleg; de teller staat erbij zodat je ziet dat het een lijst is.
-export const SPELERS_KNOP = { label: 'Spelerslijst', title: 'Bekijk wie er meespeelt (of houd Tab ingedrukt)' };
+export const SPELERS_KNOP = { label: 'Spelerslijst', title: 'Bekijk wie er meespeelt (of houd {TAB} ingedrukt)' };
 export function spelersKnopTekst(aantal = 0) {
   const n = Number.isFinite(aantal) ? Math.max(0, Math.round(aantal)) : 0;
   return n > 1 ? `${SPELERS_KNOP.label} · ${n}` : SPELERS_KNOP.label;

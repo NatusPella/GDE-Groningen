@@ -170,7 +170,7 @@ export function eisKoplozeWereld(world) {
   return world;
 }
 
-export async function startKoplozeHost({ max = 4, wachtwoord = '', start = START, clock = 12, seed = 95, localIp = null, versie = '', upnp = false, port = 0, maakWereld = null, openbaar = false, naam = '', kamer = '', lijstSocket = null, lijstInterval = 0, staatPad = null } = {}) {
+export async function startKoplozeHost({ max = 4, wachtwoord = '', start = START, clock = 12, seed = 95, localIp = null, versie = '', upnp = false, port = 0, maakWereld = null, openbaar = false, naam = '', kamer = '', lijstSocket = null, lijstInterval = 0, staatPad = null, staatInterval = 30 } = {}) {
   const poort = leesPoort(port); // 0 = het spel kiest er zelf een
   const N = await imp('coopnet.js');
   const { koplozeWereld } = await imp('net/koploos.js');
@@ -196,10 +196,26 @@ export async function startKoplozeHost({ max = 4, wachtwoord = '', start = START
   if (staatMod && staatPad && fs.existsSync(staatPad)) {
     try { const staat = staatMod.leesStaat(fs.readFileSync(staatPad, 'utf8')); if (staat) staatMod.herstelStaat(world, staat); } catch (e) { console.warn('wereldstaat: ' + (e && e.message ? e.message : e)); }
   }
+  const opslagInterval = Number.isFinite(staatInterval) && staatInterval > 0 ? staatInterval : 30;
   let laatsteOpslag = 0;
+  let opslagBezig = null;
+  const schrijfStaatBestand = async (inhoud) => {
+    const tmp = staatPad + '.tmp';
+    await fs.promises.writeFile(tmp, inhoud);
+    await fs.promises.rename(tmp, staatPad);
+  };
   const bewaarStaat = () => {
-    if (!staatMod || !staatPad) return;
-    try { const tmp = staatPad + '.tmp'; fs.writeFileSync(tmp, staatMod.schrijfStaat(staatMod.vangStaat(world))); fs.renameSync(tmp, staatPad); } catch (e) { console.warn('wereldstaat opslaan: ' + (e && e.message ? e.message : e)); }
+    if (!staatMod || !staatPad) return Promise.resolve(false);
+    if (opslagBezig) return opslagBezig;
+    let inhoud;
+    try { inhoud = staatMod.schrijfStaat(staatMod.vangStaat(world)); }
+    catch (e) { console.warn('wereldstaat opslaan: ' + (e && e.message ? e.message : e)); return Promise.resolve(false); }
+    const taak = schrijfStaatBestand(inhoud)
+      .then(() => true)
+      .catch((e) => { console.warn('wereldstaat opslaan: ' + (e && e.message ? e.message : e)); return false; })
+      .finally(() => { if (opslagBezig === taak) opslagBezig = null; });
+    opslagBezig = taak;
+    return taak;
   };
   N.startHost(world, info, { seed, max, koploos: true, wachtwoord });
   if (!Array.isArray(world.coopRoster)) {
@@ -220,13 +236,13 @@ export async function startKoplozeHost({ max = 4, wachtwoord = '', start = START
     throw new Error(hosted.text || 'De gastheer kon geen poort openen.');
   }
 
-  const h = { world, info, code: hosted.code, lanCode: hosted.lanCode || '', online: !!hosted.online, poort: hosted.port || poort, core, N, t: 0, gestopt: false };
+  const h = { world, info, code: hosted.code, lanCode: hosted.lanCode || '', online: !!hosted.online, poort: hosted.port || poort, core, N, t: 0, gestopt: false, bewaarStaat };
   let last = Date.now();
   h.timer = setInterval(() => {
     const now = Date.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
     h.t += dt; world.time += dt; world.clock = (world.clock + dt / 120) % 24;
     N.tickCoopNet(world, dt);
-    if (staatMod && h.t - laatsteOpslag >= 30) { laatsteOpslag = h.t; bewaarStaat(); }
+    if (staatMod && h.t - laatsteOpslag >= opslagInterval) { laatsteOpslag = h.t; bewaarStaat(); }
   }, 16);
   // de beheerderstaken: plek 0 is de server zelf en telt niet als speler
   h.spelers = () => {
@@ -310,7 +326,10 @@ export async function startKoplozeHost({ max = 4, wachtwoord = '', start = START
 
   h.stop = async () => {
     if (h.gestopt) return;
-    h.gestopt = true; bewaarStaat(); clearInterval(h.timer);
+    h.gestopt = true;
+    clearInterval(h.timer);
+    if (opslagBezig) { try { await opslagBezig; } catch (e) { /* al gelogd */ } }
+    await bewaarStaat();
     try { off(); } catch (e) { /* al weg */ }
     stopAankondiging(); // eerst de lijst: het vastgehouden bericht gaat eruit terwijl de verbinding nog open is
     try { N.stopCoopNet(world); } catch (e) { /* al weg */ }

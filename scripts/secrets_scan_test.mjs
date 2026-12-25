@@ -52,6 +52,20 @@ ok(indexScan.findings.length === 1 && indexScan.findings[0].file === 'notes.txt'
 ok(scanTree(tmp).findings.length === 0, 'de werkboomscan ziet hem niet: dat was het gat in de pre-commit-haak');
 ok(indexScan.stats.scanned >= 1, 'de indexscan telt wat hij las');
 
+// private-only bestanden in de index worden als FAIL gemeld zonder de inhoud te openen, ook bij gelijke blob-SHA
+fs.mkdirSync(path.join(tmp, 'keys'), { recursive: true });
+fs.writeFileSync(path.join(tmp, '.env'), `SECRET=${fake}\n`);
+fs.writeFileSync(path.join(tmp, 'keys/server.pem'), `SECRET=${fake}\n`);
+fs.writeFileSync(path.join(tmp, '.env.example'), 'OPENROUTER_API_KEY=\n');
+git('-C', tmp, 'add', '-f', '.env', 'keys/server.pem', '.env.example');
+const privateScan = await scanIndex(tmp);
+const envFindings = privateScan.findings.filter((f) => f.file === '.env');
+const pemFindings = privateScan.findings.filter((f) => f.file === 'keys/server.pem');
+const exampleFindings = privateScan.findings.filter((f) => f.file === '.env.example');
+ok(envFindings.length === 1 && envFindings[0].level === 'FAIL' && envFindings[0].line === 0, 'gestaged .env geeft FAIL met regel 0 zonder inhoud te openen');
+ok(pemFindings.length === 1 && pemFindings[0].level === 'FAIL' && pemFindings[0].line === 0, 'gestaged .pem geeft FAIL met regel 0 ook bij gelijke blob-SHA');
+ok(exampleFindings.length === 0, 'gestaged .env.example blijft toegestaan');
+
 // geschiedenis (#593 punt 4): een shallow kloon waarschuwt
 ok(!!historyWarning({ commits: 1, shallow: true }), 'shallow kloon waarschuwt');
 ok(!!historyWarning({ commits: 1, shallow: false }), 'één commit waarschuwt');

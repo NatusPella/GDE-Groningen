@@ -32,7 +32,6 @@ export const ALLOW = [
   ['missions_akte4.js', 'Zijdeur 00:03', 'D en D is een naam in de zin, geen toets'],
   ['storyarc_nieuw.js', 'In het logboek', 'D en D is een naam in de zin, geen toets'],
   ['mapview.js', 'een letter per stand', 'de letters B/S/P/Z/G/O staan op de kaart zelf, geen toetsen'],
-  ['hudbus.js', 'de uitnodiging Meedoen', 'commentaar in een sjabloonstring (zelfde als COMMENT_ONLY in key_literals_test)'],
   ['pausemenu.js', '<input type="search"', 'placeholder van het zoekveld: een attribuut kan geen toetsplaatje tonen'],
   ['hudcards.js', 'Klik of druk op', 'hc-close: "Klik" is het werkwoord, Enter wordt door keyTextHtml een icoon'],
 ];

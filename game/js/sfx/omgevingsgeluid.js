@@ -32,7 +32,6 @@ export function parseGeluid(buf) {
   return { cols, rows, cell, x0, y1, dbBase, dbStep, bronnen };
 }
 
-export function setGeluidData(d) { DATA = d; }
 export function geluidData() { return DATA; }
 
 // In the browser/Electron: relative to the page like the other data files (sportplekken.js). A failure leaves DATA empty: the
@@ -80,7 +79,8 @@ const dagritme = (uur) => {
 //   lucht     aircraft, only by day
 //   bed       the quiet of the countryside: high where the loudest source is low (a wierde, the Hogeland)
 //   vogels    the part of the bed with birdsong (dawn to dusk), wind is the bed itself
-export const WEG_NABIJ_DB = 58, WEG_NABIJ_MIN = 0.3;
+const WEG_NABIJ_DB = 58;
+export const WEG_NABIJ_MIN = 0.3;
 export function omgevingsNiveaus(x, y, uur, opties = null, out = {}) {
   const d = (opties && opties.data) || DATA;
   const w = lden('weg', x, y, d), s = lden('spoor', x, y, d), i = lden('industrie', x, y, d), l = lden('lucht', x, y, d);

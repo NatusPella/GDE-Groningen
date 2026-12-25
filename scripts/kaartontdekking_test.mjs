@@ -76,8 +76,8 @@ const buurten = ind.gebieden.filter((g) => g.niveau === 'buurt');
   ok(!map.includes('initFog(') && !map.includes('updateFog(') && !map.includes('FOG_CELL'), 'de oude mist is weg');
   const sett = fs.readFileSync(new URL('../game/js/settings.js', import.meta.url), 'utf8');
   ok(sett.includes('showFog: true') && sett.includes('heleKaart: false'), 'de mist staat standaard aan; Hele kaart tonen staat standaard uit (playtest 19-12)');
-  const pausemenu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-  ok(pausemenu.includes("toggle('heleKaart', 'Hele kaart tonen'"), 'de instelling Hele kaart tonen staat in het menu (vervangt Verkende gebieden op de kaart)');
+  const pausemenu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/settingsui.js', import.meta.url), 'utf8');
+  ok(pausemenu.includes("toggle('heleKaart', 'Hele kaart'"), 'de instelling Hele kaart tonen staat in het menu (vervangt Verkende gebieden op de kaart)');
 }
 
 // Het detailniveau per gebiedstoestand (20-11): onbezocht gebied toont geen straatnamen en geen pins, behalve de bewust getoonde doelen.

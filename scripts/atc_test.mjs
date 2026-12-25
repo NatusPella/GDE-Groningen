@@ -245,7 +245,7 @@ const main = read('game/js/main.js');
 const code = (atc + read('game/js/atccontext.js')).replace(/\/\/.*$/gm, '');
 ok(/luchtverkeersleiding: true/.test(settings), 'instelling Luchtverkeersleiding staat standaard aan');
 ok(/typeof out\.luchtverkeersleiding !== 'boolean'/.test(settings), 'een oud bestand zonder de sleutel valt terug op de standaard');
-ok(/toggle\('luchtverkeersleiding', 'Luchtverkeersleiding'/.test(read('game/js/pausemenu.js')), 'rij in Instellingen');
+ok(/toggle\('luchtverkeersleiding', 'Verkeerstoren'/.test(read('game/js/pausemenu.js') + read('game/js/settingsui.js')), 'rij in Instellingen');
 ok(/'luchtverkeersleiding'/.test(read('game/js/settingsrules.js')), 'de instelling staat in een tabblad (TAB_KEYS)');
 ok(/getSettings\(\)\.luchtverkeersleiding !== false/.test(atc), 'atc.js leest de uitzetter');
 ok(/if \(!on \|\| !p/.test(atc) && /st\.queue = \[\]/.test(atc), 'uit: wachtrij leeg en geen ondertitel');

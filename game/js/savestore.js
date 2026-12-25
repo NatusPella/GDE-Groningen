@@ -11,8 +11,8 @@
 
 export const AUTO_MAX = 3;
 export const AUTO_STAP_S = 300;          // speeltijd tussen twee automatische saves
-export const THUMB_W = 160, THUMB_H = 90;
-export const THUMB_MAX = 24_000;         // een plaatje van 160x90 is een paar kB; groter is geen plaatje van ons
+export const THUMB_W = 640, THUMB_H = 360; // UI versie 2: de fotokaart van Doorgaan is groot, dus minstens 640 breed
+export const THUMB_MAX = 80_000;         // een plaatje van 640x360 (kwaliteit 0,5) is ruim 20 kB; groter is geen plaatje van ons
 export const TEXT_MAX = 2_000_000;       // zoals MAX_IMPORT_CHARS (saveslots.js): een echte save is enkele tientallen kB
 export const NAAM_MAX = 40;
 

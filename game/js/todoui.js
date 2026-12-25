@@ -2,12 +2,14 @@
 // shell, keys and focus; this renders their content and handles their
 // clicks). Data comes from todo.js; the look is menu.css (m-*) and
 // pausemenu.css (ov-*, td-*).
+import { dots } from './dsvisual.js';
 import { icoon } from './icons.js';
 import { hoofdspeler } from './players.js';
 import { keyTextHtml } from './keycap.js';
 import { wasHelped } from './assistlive.js';
 import { getTodoItems, chooseTodo, mapIconUrl, placeName, GROUPS, STATUS_LABEL, buyFjordUpgrade, paspoortOverzicht, beginHierItems, beginHierCount } from './todo.js';
 import { activityTodoItems } from './activities.js';
+import { storyLineHtml, lineStops, storyPicture, firstSentence } from './storyline.js';
 import { getStoryView, getStorySteps, requestCredits, earlyCareerStatus, startEarlyCareer, getCareerChoiceProfile } from './story.js';
 import { EARLY_OFFERS } from './career_early.js';
 import { PARTS, WHY, partName } from './storyarc.js';
@@ -53,7 +55,7 @@ const bewaarFilter = () => {
   try { localStorage.setItem(FILTER_KEY, JSON.stringify({ kind: ui.kind, near: ui.near })); } catch (e) { /* privémodus */ }
 };
 const startFilter = leesFilter();
-const ui = { kind: startFilter.kind, near: startFilter.near, sel: null, open: null, more: new Set(), folds: new Set(['quick', 'voortgang']) };
+const ui = { kind: startFilter.kind, near: startFilter.near, sel: null, open: null, more: new Set(), folds: new Set(['quick', 'voortgang']), list: false, query: '' };
 const bars = new Map();
 const nums = new Map();
 
@@ -314,10 +316,10 @@ function voortgangBlokHtml(extra) {
   try { info = gameProgress(); } catch (e) { info = null; }
   let blok = '';
   if (info && info.parts.length) {
-    const regel = (p) => (p.id === 'kaart' ? (p.done > 0 ? `${p.pct}%` : 'nog niets') : progressPartText({ ...p, pct: 0 }).replace(/ · 0%$/, ''));
+    const regel = (p) => (p.id === 'kaart' ? (p.done > 0 ? 'bezig' : 'nog niets') : progressPartText({ ...p, pct: 0 }).replace(/ · 0%$/, ''));
     // S12: twee balken, want het verhaal hoort bij dit spel en de rest bij dit apparaat (eerst één "x% van het spel" dat die twee mengde)
     const { verhaal, rest } = splitProgress(info);
-    const balk = (pct, wat) => `<div class="sp-voortgang__pct"><b>${pct}%</b><span>${wat}</span></div><span class="m-bar on"><i style="width:${pct}%"></i></span>`;
+    const balk = (pct, wat) => `<div class="sp-voortgang__pct">${dots(Math.floor(pct / 10), 10, { label: wat })}<span>${wat}</span></div>`;
     blok = `<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3>${verhaal ? balk(verhaal.pct, 'van het verhaal (dit spel)') : ''}${rest ? balk(rest.pct, 'van de rest (op dit apparaat)') : ''}` +
       `<dl class="sp-regels">${info.parts.map((p) => `<dt>${esc(p.label)}</dt><dd>${esc(regel(p))}</dd>`).join('')}</dl></section>`;
   } else blok = '<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3><p class="sp-hulp">Je voortgang verschijnt zodra het spel geladen is.</p></section>';
@@ -413,7 +415,7 @@ function nextHtml(cur) {
   return `<section class="td-next" aria-label="Volgende stap"><div class="td-next-top"><span class="m-eb">Waar je nu bent · ${esc(partName(cur.part))}</span>${chip('selectie', 'kan', 'Nu', true)}</div>` +
     // #999 (24-11): de zin over de missie staat alleen hier als het detail rechts een ander item toont; anders stond hij twee keer in beeld
     `<b class="td-next-t">${esc(cur.title)}</b>${cur.lead && (!it || ui.sel !== it.key) ? `<p class="td-next-lead">${esc(cur.lead)}</p>` : ''}` +
-    `<div class="td-next-prog"><span class="m-bar on"><i data-bar="next-${cur.part}" data-w="${pct}"></i></span><span class="mut">${done} van ${list.length} in dit hoofdstuk</span></div>` +
+    `<div class="td-next-prog">${dots(Math.floor(pct / 10), 10, { label: 'Hoofdstuk' })}<span class="mut">${done} van ${list.length} in dit hoofdstuk</span></div>` +
     (it ? `<div class="m-acts td-next-acts ds-zeef"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-goal="${esc(it.key)}">${svg(ICON.flag)}${goal ? 'Terug naar het verhaal' : 'Zet als doel'}</button></div>` : '') + '</section>';
 }
 
@@ -459,6 +461,7 @@ function storyHtml() {
     if (first >= 0 && !ui.more.has(part) && !af) {
       const m = list.findIndex((s, k) => k >= first && s.kind === 'mission' && !s.current);
       if (m >= 0) cut = m;
+      cut = Math.min(cut, first + 3); // only the next few steps; "Nog n stappen" opens the rest
     }
     const rest = list.length - 1 - cut;
     const body = list.slice(0, cut + 1).map((s) => {
@@ -494,6 +497,7 @@ export function toonTodo(key) {
   const it = byKey.get(key);
   if (!it) return false;
   ui.sel = key;
+  if (!isActiviteit(it)) ui.list = true; // the search of the menu chose a step: show it in the list
   if (isActiviteit(it)) {
     ui.near = false;
     if (ui.kind !== 'alles' && ui.kind !== it.group) ui.kind = 'alles';
@@ -523,7 +527,7 @@ function paspoortHtml() {
   const p = paspoortOverzicht(worldNow);
   const hint = p.hint.length ? `<p class="m-note">${p.hint.map((h) => esc(h)).join(' · ')}</p>` : '';
   return `<section class="td-passport"><div class="m-gh"><span>Ommeland-paspoort</span><span>${p.klaar} van ${p.totaal} dorpen · ${p.onderdelenKlaar} van ${p.onderdelenTotaal} onderdelen</span></div>` +
-    `<div class="td-passport-row"><span class="m-num">${p.pct}%</span><span class="m-bar on"><i data-bar="om-paspoort" data-w="${p.pct}"></i></span><span class="mut">vier dingen per dorp</span></div>${hint}</section>`;
+    `<div class="td-passport-row"><span class="m-bar on" role="img" aria-label="Ommeland-paspoort"><i data-bar="om-paspoort" data-w="${p.pct}"></i></span><span class="mut">vier dingen per dorp</span></div>${hint}</section>`;
 }
 
 // #813: bovenaan Te doen de telling en de drie dichtstbijzijnde dingen. De
@@ -706,7 +710,7 @@ export function todoSummary(world) {
   const toEnd = end && !end.done ? ` · nog ${end.count} tot het einde` : '';
   return {
     verhaal: '', opdrachten: '', alles: String(items.filter(isActiviteit).length),
-    subTodo: `${items.filter(isActiviteit).length} dingen in en om Grunn · ${telDichtbij(items.filter(isActiviteit))} dichtbij · Veroverd staat in de rail`,
+    subTodo: `${items.filter(isActiviteit).length} dingen in en om Grunn · ${telDichtbij(items.filter(isActiviteit))} dichtbij · Buurten staat bij Album`,
     sub: `${sDone} van ${steps.length} verhaalstappen · ${ms.filter((it) => it.status === 'klaar').length} van ${ms.length} missies${toEnd}`,
   };
 }
@@ -723,6 +727,52 @@ export function baanDoelen(world) {
   return new Set(items.filter((it) => it.key.startsWith('job:')).map((it) => it.key.slice(4)));
 }
 
+// Verhaal > Opdrachten opens on the line of stops (storyline.js); "Alle stappen" shows the whole list with search, one step deeper.
+export const storyListOpen = () => ui.list;
+/** Back to the line; false when it was already there. */
+export function storyListBack() {
+  if (!ui.list) return false;
+  ui.list = false;
+  return true;
+}
+
+function lineModel(world) {
+  const sv = getStoryView();
+  const all = getStorySteps();
+  const cur = all.find((s) => s.current) || volgendeStap(all);
+  const part = cur ? cur.part : sv.part || PART_IDS[PART_IDS.length - 1];
+  const act = Math.max(0, PART_IDS.indexOf(String(part)));
+  const chapter = partName(part) || 'Het verhaal';
+  const base = { chapter, act, acts: PART_IDS.length, stops: lineStops(all.filter((s) => s.part === part && s.available)) };
+  if (sv.end) {
+    return { ...base, title: sv.title, line: 'Het verhaal is uit.', picture: storyPicture(act), main: { label: 'Alles te doen', attrs: 'data-todo-view="alles"' },
+      second: sv.ending && sv.ending.credits ? [{ label: 'Aftiteling', attrs: 'data-story-credits' }] : [] };
+  }
+  const it = cur ? byKey.get(cur.kind === 'mission' ? 'm:' + cur.mission : 'st:' + cur.id) : null;
+  const guest = !!(world.coopNet && !world.coopSolo && world.coopRole === 'client');
+  const facts = [];
+  const reward = cur && cur.kind === 'mission' ? scaleIncome(cur.reward) : cur ? cur.reward : 0;
+  if (reward > 0) facts.push(['geld', `€${Math.round(reward).toLocaleString('nl-NL')}`]);
+  if (it && it.x != null) facts.push(['plek', formatDistance(it.dist != null ? it.dist : Math.hypot(it.x - hoofdspeler(world).x, it.y - hoofdspeler(world).y))]);
+  if (guest) facts.push(['spelers', `Verhaal van ${openerNaam(world.coopRoster)}`]);
+  return {
+    ...base, facts, title: cur ? cur.title : sv.title, line: firstSentence(cur && cur.lead), picture: storyPicture(all.findIndex((s) => cur && s.id === cur.id)),
+    main: { label: guest ? 'Verder spelen' : it && it.goal ? 'Volg de route' : 'Verder spelen', icon: 'afspelen', attrs: `data-ov-verder="${esc(!guest && it && it.goal ? it.key : '')}"` },
+  };
+}
+
+function lineHtml(world) {
+  if (!ui.list) return storyLineHtml(lineModel(world));
+  return '<div class="al-balk"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-verhaal-terug>' + icoon('terug') + '<span>Terug</span></button>' +
+    `<label class="m-inp al-zoek">${icoon('zoek')}<input type="search" data-osk="zoek" data-verhaal-zoek placeholder="Zoek een stap" aria-label="Zoek in de stappen" autocomplete="off" spellcheck="false" maxlength="40" value="${esc(ui.query)}"></label></div>`;
+}
+
+// search only hides rows: the list, the focus and the scroll stay
+function filterSteps(el) {
+  const q = ui.query.trim().toLowerCase();
+  for (const row of el.querySelectorAll('.td-list .m-li')) row.hidden = !!q && !row.textContent.toLowerCase().includes(q);
+}
+
 export function renderTodoStory(el, world) {
   ensureCss();
   refresh(world);
@@ -734,6 +784,19 @@ export function renderTodoStory(el, world) {
   }
   el.querySelector('.td-list').innerHTML = storyHtml();
   el.querySelector('.td-detail').innerHTML = detailHtml(world);
+  let top = el.querySelector('[data-line]');
+  if (!top && el.ownerDocument) {
+    top = el.ownerDocument.createElement('div');
+    top.setAttribute('data-line', '');
+    el.insertBefore(top, el.firstChild);
+    el.addEventListener('input', (e) => { if (e.target.dataset && 'verhaalZoek' in e.target.dataset) { ui.query = e.target.value; filterSteps(el); } });
+  }
+  if (top) {
+    el.classList.toggle('al-overzicht', !ui.list);
+    const html = lineHtml(world);
+    if (top._html !== html || !top.firstElementChild) { top._html = html; top.innerHTML = html; }
+    if (ui.list) filterSteps(el);
+  }
   animateChanges(el);
 }
 
@@ -777,6 +840,7 @@ export function todoEnter(world, key, api) {
 
 export function selectTodo(key) {
   ui.sel = key;
+  if (key) ui.list = true;
 }
 
 // Clicks in Overzicht and Te doen; api: { rerender(), showView(view), showOnMap(x, y) }.
@@ -813,6 +877,8 @@ export function todoClick(e, world, panel, api) {
     }
     return true;
   }
+  if (t.closest('[data-verhaal-alle]')) { ui.list = true; ui.query = ''; api.rerender(); return true; }
+  if (t.closest('[data-verhaal-terug]')) { ui.list = false; api.rerender(); return true; }
   const view = t.closest('[data-todo-view]');
   if (view) { api.showView(view.dataset.todoView); return true; }
   const kind = t.closest('[data-todo-kind]');

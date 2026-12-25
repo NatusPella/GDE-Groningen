@@ -1,5 +1,5 @@
 #!/bin/sh
-# Weigert een commit met een geheim (#62), syntaxfouten, Biome-overtredingen of Rust-opmaakfouten.
+# Weigert een commit met een geheim (#62), syntaxfouten, nieuwe Biome-fouten of Rust-opmaakfouten.
 # Draait dezelfde geheimenscan als CI, maar dan vóór de push: een sleutel die één keer in een commit
 # staat, staat voor altijd in de geschiedenis, en reken niet op GitHub's push protection.
 #
@@ -10,7 +10,11 @@
 # alleen als je zeker weet dat de treffer geen geheim is. Losse schijfscan: `node scripts/secrets_scan.mjs --tree`.
 #
 # Installeren: node scripts/install_hooks.mjs
-command -v node >/dev/null 2>&1 || { echo "pre-commit: node niet gevonden, controles overgeslagen"; exit 0; }
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node niet gevonden in PATH; commit tegengehouden omdat de geheimenscan niet kan draaien." >&2
+  echo "Voeg node toe aan PATH, of gebruik alleen \`git commit --no-verify\` als je zeker weet dat er geen geheimen in staan." >&2
+  exit 1
+fi
 if ! node scripts/secrets_scan.mjs --staged; then
   echo ""
   echo "Deze commit is tegengehouden: er staat een geheim in de bestanden die je wilt committen."
@@ -20,7 +24,7 @@ if ! node scripts/secrets_scan.mjs --staged; then
 fi
 
 # 1. Syntaxcontrole (node --check, module-aware) op gestagede JS/MJS/CJS-bestanden
-if ! node --input-type=module -e "
+if [ -f scripts/lib/syntaxcheck.mjs ] && ! node --input-type=module -e "
 import { execFileSync } from 'node:child_process';
 import { checkSyntax } from './scripts/lib/syntaxcheck.mjs';
 const raw = execFileSync('git', ['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'], { encoding: 'utf8' });
@@ -44,24 +48,13 @@ if (bad > 0) {
   exit 1
 fi
 
-# 2. Biome-ratel op gestagede JS/MJS/CJS/CSS-bestanden (blokkeert alleen nieuwe fouten)
-BIOME=""
-if [ -x "./desktop/node_modules/.bin/biome" ]; then
-  BIOME="./desktop/node_modules/.bin/biome"
-elif command -v biome >/dev/null 2>&1; then
-  BIOME="biome"
-fi
-STAGED_BIOME=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(js|mjs|cjs|css)$' || true)
-if [ -n "$STAGED_BIOME" ]; then
-  if [ -n "$BIOME" ]; then
-    if ! node scripts/biome_ratchet.mjs --staged; then
-      echo ""
-      echo "Deze commit is tegengehouden: Biome vond nieuwe lint- of opmaakfouten in gestagede bestanden."
-      exit 1
-    fi
-  else
-    echo "pre-commit: biome niet gevonden (draai: npm --prefix desktop ci --ignore-scripts), Biome-check overgeslagen"
-  fi
+# 2. Biome-ratel op gestagede JS/MJS/CJS/CSS-bestanden: alleen nieuwe fouten blokkeren. Bestaande fouten niet, want
+#    een blokkade daarop zou tot --no-verify leiden, waarmee ook de geheimenscan wegvalt.
+if [ -f scripts/ci/biome_ratchet.mjs ] && ! node scripts/ci/biome_ratchet.mjs --staged; then
+  echo ""
+  echo "Deze commit is tegengehouden: hij voegt Biome lint- of opmaakfouten toe."
+  echo "Automatisch oplossen: ./desktop/node_modules/.bin/biome check --write <bestanden>"
+  exit 1
 fi
 
 # 3. Rust-opmaakcontrole als gestagede bestanden wasm/src/ raken en cargo beschikbaar is
