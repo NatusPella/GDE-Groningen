@@ -96,18 +96,21 @@ function slice(A, s0, s1) {
   return out;
 }
 
-// One footprint against one road: null, or { s0, s1, d } (the stretch of the centreline beside it and the free distance)
+// One footprint against one road: null, or [{ s0, s1, d }] (each stretch of the centreline it stands on, with the free
+// distance there). More than one stretch: a long block or a U-shaped one touches the street at two ends and leaves the
+// middle free; taken as one stretch the whole street between was narrowed to the worst of the two (#1846)
 export function intrusion(A, hw, b, F = FACADE) {
   const P = b.pts;
   // the boundary every half metre
-  let dmin = Infinity, s0 = Infinity, s1 = -Infinity;
+  let dmin = Infinity;
+  const on = []; // [s, d] of the samples on the carriageway
   for (let i = 0; i + 1 < P.length; i++) {
     const a = P[i], c = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.5));
     for (let k = 0; k < n; k++) {
       const x = a[0] + ((c[0] - a[0]) * k) / n, y = a[1] + ((c[1] - a[1]) * k) / n;
       const q = project(A, x, y);
       if (q.d >= hw) continue;
-      dmin = Math.min(dmin, q.d); s0 = Math.min(s0, q.s); s1 = Math.max(s1, q.s);
+      dmin = Math.min(dmin, q.d); on.push([q.s, q.d]);
     }
   }
   if (!(dmin < hw)) return null;
@@ -133,7 +136,12 @@ export function intrusion(A, hw, b, F = FACADE) {
   }
   const over = n ? (hit / n) * area : 0, share = n ? hit / n : 0;
   if (over <= F.OVER_M2 && share <= F.SHARE) return null;
-  return { s0, s1, d: dmin };
+  const runs = [];
+  for (const [s, d] of on.sort((p, q) => p[0] - q[0])) {
+    const r = runs[runs.length - 1];
+    if (r && s - r.s1 <= F.TAPER_L) { r.s1 = s; r.d = Math.min(r.d, d); } else runs.push({ s0: s, s1: s, d });
+  }
+  return runs;
 }
 
 // the width along a road: the lowest cone over the spans [{ s0, s1, w }], never above W
@@ -200,12 +208,14 @@ export function narrowRoadsAtFacades(roads, buildings, F = FACADE, { collect = n
     }
     const floor = floorOf(r, F);
     for (const b of near) {
-      const it = intrusion(A, hw, b, F);
-      if (!it) continue;
-      const w = Math.max(floor, r2(2 * (it.d - F.MARGIN)));
-      if (w > r.width - 0.05) continue;
-      (spansOf.get(r) || spansOf.set(r, []).get(r)).push({ s0: Math.max(0, it.s0 - F.PAD), s1: Math.min(A.L, it.s1 + F.PAD), w });
-      rep.spans++;
+      let counted = false;
+      for (const it of intrusion(A, hw, b, F) || []) {
+        const w = Math.max(floor, r2(2 * (it.d - F.MARGIN)));
+        if (w > r.width - 0.05) continue;
+        (spansOf.get(r) || spansOf.set(r, []).get(r)).push({ s0: Math.max(0, it.s0 - F.PAD), s1: Math.min(A.L, it.s1 + F.PAD), w });
+        counted = true;
+      }
+      if (counted) rep.spans++;
     }
   }
   for (const b of buildings) delete b._fb;

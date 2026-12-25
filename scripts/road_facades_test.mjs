@@ -50,6 +50,16 @@ function chain(roads) {
   ok(rs.every((r) => (r.sp || r.pts[0])[0] === 0 && (r.sp || r.pts[0])[1] === 0), 'elk stuk kiest het wegdek bij het beginpunt van de straat (geen lappendeken van klinkers en asfalt)', JSON.stringify(rs.map((r) => r.sp || r.pts[0])));
   ok(rs.filter((r) => r.width < 6.5).every((r) => r.pts[0][0] >= 50 - FACADE.PAD - 4 * FACADE.TAPER_L - 1e-6 && r.pts[r.pts.length - 1][0] <= 62 + FACADE.PAD + 4 * FACADE.TAPER_L + 1e-6), 'de versmalling blijft bij het huis');
 }
+// 1b. one block that touches the street at two ends (a U round a forecourt): the middle keeps its width (#1846)
+{
+  const roads = [street([[0, 0], [160, 0]])];
+  const u = [[10, 1.5], [25, 1.5], [25, 10], [135, 10], [135, 1.5], [150, 1.5], [150, 20], [10, 20], [10, 1.5]];
+  narrowRoadsAtFacades(roads, [house(u)]);
+  const at = (x) => roads.find((r) => r.pts[0][0] <= x && r.pts[r.pts.length - 1][0] >= x).width;
+  ok(at(17) === FACADE.MIN_W && at(142) === FACADE.MIN_W, 'smal bij beide vleugels', at(17) + ' / ' + at(142));
+  ok(at(80) === 6.5, 'midden voor het voorplein op breedte', at(80));
+  chain(roads);
+}
 // 2. the free distance decides: a facade at 2.5 m gives a street of 4.8 m, a service road never below 3 m
 {
   const roads = [street([[0, 0], [100, 0]])];
