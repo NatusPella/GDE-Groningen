@@ -61,5 +61,15 @@ const city2 = { trees: [], furniture: [] };
 const st2 = mergeGemeente(city2, gem, { ok: (x) => x > 150 });
 check('filter bomen', st2.treesRejected === 1 && city2.trees.length === 1, JSON.stringify(st2));
 check('rijen', furnitureRows(gem).length === 2);
+// de echte bouw: de dekking komt als apart argument (readStad haalt cover uit de data) en houdt de stad klein
+{
+  const { gemeenteMeubilair } = await import('./world/stad_na.mjs');
+  const { tileIndexOf, tileKey } = await import('../game/js/gdt.js');
+  const stad = JSON.parse((await import('node:fs')).readFileSync(new URL('../game/stad.json', import.meta.url), 'utf8'));
+  const c = { trees: [], furniture: [], roads: [], buildings: [], water: [] };
+  await gemeenteMeubilair(c, {}, stad.cover);
+  const tegels = new Set([...c.furniture.map((m) => m.pts[0]), ...c.trees].map(([x, y]) => tileKey(...tileIndexOf(x, y))));
+  check('gemeentedata alleen binnen de stadskaart', c.furniture.length > 0 && tegels.size <= 70, tegels.size);
+}
 if (fails) { console.error(fails + ' fout(en)'); process.exit(1); }
 console.log('stadsmeubilair_test: alles ok');

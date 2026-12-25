@@ -179,7 +179,7 @@ export async function loadCityDataLaag(game = path.join(ROOT, 'game'), lagen = p
       report.wegen = await profileCity(data, rows.wegen, { lagen: all, extras: extrasData, inside: (x, y) => cover.inside(x, y) });
     }
     // wat de provinciebouw per tegel niet weet: extras-gebouwen gaan voor OSM, geen bos op baan, weg of gebouw (stad_na.mjs)
-    if (!osm) { const na = await (await import('./stad_na.mjs')).tidyCity(data, extrasData); if (process.env.GDE_STAD_LOG) console.log('stad_na', JSON.stringify(na)); }
+    if (!osm) { const na = await (await import('./stad_na.mjs')).tidyCity(data, extrasData, city.mask); if (process.env.GDE_STAD_LOG) console.log('stad_na', JSON.stringify(na)); }
   }
   if (extras) applyMapExtras(data, extrasData);
   // een voet- of fietspad dat een busbaan op straatniveau kruist ligt daar op de busbaan, niet erboven: anders

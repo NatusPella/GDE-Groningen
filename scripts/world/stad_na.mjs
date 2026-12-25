@@ -130,7 +130,7 @@ export async function treesClear(data, extras) {
 // echte plek in de stad: de gemeenteboom vervangt de OSM-boom binnen 2 m (soort en hoogte van de gemeente), een bos- of parkvulboom binnen 4 m vervalt, en
 // lichtmasten, abri's, containers en banken komen als meubilair (dubbelen binnen 2 m vallen weg). Niet in een gebouw, rijbaan of water (maakPlaatsingsfilter).
 // Uit met GDE_GEEN_GEMEENTE=1 (A/B-meting van de tegelgrootte).
-export async function gemeenteMeubilair(data, extras = {}) {
+export async function gemeenteMeubilair(data, extras = {}, cover = null) {
   if (process.env.GDE_GEEN_GEMEENTE === '1' || !fs.existsSync(GM.DATA_FILE)) return {};
   const GR = await import('../../game/js/greenery.js');
   const { createWaterIndex } = await import('../../game/js/waterindex.js');
@@ -138,13 +138,14 @@ export async function gemeenteMeubilair(data, extras = {}) {
   const filter = GM.maakPlaatsingsfilter({ roads: data.roads || [], buildings: [...(data.buildings || []), ...((extras && extras.buildings) || [])], water: createWaterIndex(data.water || []) });
   // alleen wat binnen de dekking van de stadskaart valt: daarbuiten dekken de overlaytegels (citycover.mjs), en die kennen de gemeentedata niet
   let inside = () => true;
-  if (data.cover) { try { inside = (await import('./citycover.mjs')).cityCoverFromMask(data.cover).inside; } catch { inside = () => true; } }
+  // het masker komt van de aanroeper: readStad haalt cover uit de data, dus data.cover bestaat niet in de echte bouw
+  if (cover) inside = (await import('./citycover.mjs')).cityCoverFromMask(cover).inside;
   const st = GM.mergeGemeente(data, gem, { ok: (x, y, soort) => inside(x, y) && filter.ok(x, y, soort), fillFlag: GR.TREE_FLAG.fill });
   return { gemeente: st };
 }
 
 // data: de stadsdata met de OSM-lagen erin (muteert); extras: mapextras.json
-export async function tidyCity(data, extras = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/mapextras.json'), 'utf8'))) {
+export async function tidyCity(data, extras = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/mapextras.json'), 'utf8')), cover = null) {
   const stats = { extrasDup: 0, courts: 0, oldTrees: 0, treesDropped: 0 };
   {
     const n = data.buildings.length;
@@ -154,6 +155,6 @@ export async function tidyCity(data, extras = JSON.parse(fs.readFileSync(path.jo
   stats.courts = await cutCourts(data);
   Object.assign(stats, await treeSpecies(data));
   stats.treesDropped = await treesClear(data, extras);
-  Object.assign(stats, await gemeenteMeubilair(data, extras));
+  Object.assign(stats, await gemeenteMeubilair(data, extras, cover));
   return stats;
 }
