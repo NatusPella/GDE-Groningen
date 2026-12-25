@@ -5,6 +5,7 @@ import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
 import { standInbraak } from '../../game/js/coopextra.js';
 import { wisInbraak, genomenVan, inbraakRateOk, INBRAAK_EMMER, zetInbraak, inbraakMap, codeerInbraak, leesInbraak, verwerkInbraak, I_OPEN, I_NEER, MAX_INBRAAK, inbraakEvent } from '../../game/js/multiplayerinbraak.js';
+import { tasTik } from '../../game/js/inbraaktas.js';
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
@@ -73,10 +74,11 @@ t('een oudere host negeert het event: niets stort in', () => {
 });
 
 // audit 13-12, bevindingen 1, 2, 19
-t('wisInbraak: de tas en de naklank van de vorige stand vervallen (geen dubbele uitbetaling)', () => {
-  const w = { inbraakTas: { stukken: [1] }, inbraakNaklank: new Map([[1, 2]]) };
+t('wisInbraak: de naklank vervalt en de tas van de vorige stand betaalt niet meer uit', () => {
+  const w = { inbraakEpoch: 0, inbraakTas: { epoch: 0, stukken: [1], deur: { x: 0, y: 0 } }, inbraakNaklank: new Map([[1, 2]]) };
   wisInbraak(w);
-  assert.equal(w.inbraakTas, null); assert.equal(w.inbraakNaklank.size, 0);
+  assert.equal(w.inbraakNaklank.size, 0);
+  assert.equal(tasTik(w, { x: 9999, y: 0 }), 0); assert.equal(w.inbraakTas, null);
 });
 t('wisInbraak: open woningen en genomen buit van de vorige stand vervallen, en de epoch loopt op', () => {
   const w = {}; zetInbraak(w, 11, I_OPEN); genomenVan(w, 11).add(0);

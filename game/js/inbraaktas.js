@@ -23,13 +23,20 @@ const gehaakt = new WeakSet();
 function haak(w) {
   if (gehaakt.has(w) || !Array.isArray(w.onRespawn)) return;
   gehaakt.add(w);
-  w.onRespawn.push((ww) => { const kwijt = tasVerloren(ww.inbraakTas); if (kwijt > 0) meld(ww, TAS_TEKST.kwijt(kwijt), 'waarschuwing'); ww.inbraakTas = null; });
+  w.onRespawn.push((ww) => { const kwijt = tasVerloren(eigenTas(ww)); if (kwijt > 0) meld(ww, TAS_TEKST.kwijt(kwijt), 'waarschuwing'); ww.inbraakTas = null; });
 }
 
 // Een stuk in de tas. woning: { seed, x, y } (de deur). Geeft { ok, waarde } of { ok: false, reden }.
+// Een tas van een andere save of sessie (wisInbraak hoogt de epoch op) vervalt: anders betaalt hij in de nieuwe stand uit.
+function eigenTas(w) {
+  if (w.inbraakTas && w.inbraakTas.epoch !== (w.inbraakEpoch | 0)) w.inbraakTas = null;
+  return w.inbraakTas;
+}
+
 export function tasNeem(w, item, schoon, woning, gezien = false, luid = false) {
   haak(w);
-  if (!w.inbraakTas || w.inbraakTas.veilig) w.inbraakTas = maakTas();
+  eigenTas(w);
+  if (!w.inbraakTas || w.inbraakTas.veilig) w.inbraakTas = Object.assign(maakTas(), { epoch: w.inbraakEpoch | 0 });
   const tas = w.inbraakTas;
   const r = tasToevoegen(tas, item, schoon);
   if (!r.ok) return r;
@@ -40,7 +47,7 @@ export function tasNeem(w, item, schoon, woning, gezien = false, luid = false) {
 
 // Per beeld: ben je buiten, ver genoeg en niet gezocht, dan is de buit van jou. speler: { x, y }.
 export function tasTik(w, speler) {
-  const tas = w && w.inbraakTas;
+  const tas = w && eigenTas(w);
   if (!tas || tas.veilig || !tas.stukken.length || !speler || !tas.deur) return 0;
   if (w.insideBuilding || (w.wanted | 0) > 0 || w.pendingRespawn || Math.hypot(speler.x - tas.deur.x, speler.y - tas.deur.y) < TERUG_M) return 0;
   const r = tasVeilig(tas);
