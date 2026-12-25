@@ -128,8 +128,8 @@ export function infoRegels({ spot, sub = '', afstand, fmt = (m) => `${Math.round
 
 // Eerste keer bij de kaart: korte uitleg, te sluiten en terug te vinden met de Hulp-knop op de kaart (21-11) en bij Besturing, Hulp (helpoverview.js).
 export const KAART_UITLEG = [
-  'Klik op een plek of een icoon en kies: Zet routepunt, Reis erheen of Info.',
-  'Er is één routepunt tegelijk. Klik er nog eens op, of kies Haal weg, om het te wissen.',
+  'Kies een plek of een icoon en kies: Zet routepunt, Reis erheen of Info.',
+  'Er is één routepunt tegelijk. Kies het nog eens, of kies Haal weg, om het te wissen.',
   'Reis erheen laat je met de trein, de bus, de taxi of de boot reizen: dat kost tijd en geld. Zet routepunt is zelf gaan: een lijn op de kaart en een baken in de wereld.',
   'De legenda achter Lagen legt elk icoon en elke lijn uit; zet lagen daar aan of uit.',
   'Op de minikaart staat het doel dat je volgt als rond icoon tegen de rand, met de afstand erbij: geel is de route van het verhaal, paars is jouw eigen doel. Een klein rond icoon wacht even.',

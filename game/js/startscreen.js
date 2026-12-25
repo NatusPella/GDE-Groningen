@@ -63,7 +63,7 @@ export const TIPS = [
   'Tip: regen in Grunn is geen weer, het is een levenshouding.',
   'Tip: {V} wisselt tijdens het rijden tussen filmcamera’s.',
   'Tip: {M} opent de kaart. {LMB} om een bestemming te zetten.',
-  'Tip: zie je een duivenbord in de stad? Druk E en word zelf een duif. Poepen mag, ook op de Martinitoren.',
+  'Tip: zie je een duivenbord in de stad? Druk {E} en word zelf een duif. Poepen mag, ook op de Martinitoren.',
 ];
 // the commentary cows chime in between the tips
 COW_LOADING.forEach((t, i) => TIPS.splice(i * 3 + 1, 0, t));

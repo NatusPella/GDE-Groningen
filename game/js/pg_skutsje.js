@@ -381,7 +381,7 @@ export const SKUTSJE = {
     if (d.pos !== d.lastPos) { jelle(run, d.pos === 1 ? 'behind' : 'lead', true); d.lastPos = d.pos; }
     else if (run.t - run.lastSay > 26) jelle(run, d.pos === 1 ? 'behind' : 'lead');
     const gap = d.js - d.ps;
-    const trimTxt = Math.abs(d.trim - ideal) < 8 * DEG ? 'goed' : d.trim > ideal ? 'te ver uit (Q)' : 'te strak (Z)';
+    const trimTxt = Math.abs(d.trim - ideal) < 8 * DEG ? 'goed' : d.trim > ideal ? 'te ver uit ({Q})' : 'te strak ({Z})';
     run.ui.setRows([['Jelle', d.jfin != null ? 'is al binnen' : `${Math.round(Math.abs(gap))} m ${gap > 0 ? 'voor' : 'achter'}`], ['Zeil', trimTxt], ['Vaart', `${Math.round(d.eff * 100)}%`]]);
     const idealPct = (ideal / (85 * DEG)) * 100, curPct = (d.trim / (85 * DEG)) * 100;
     run.ui.setSlot(brugStrook(d.brug) + `<div class="pg-bar"><i style="left:${Math.max(0, idealPct - 9).toFixed(1)}%;width:18%"></i><i class="gold" style="left:${Math.max(0, idealPct - 3).toFixed(1)}%;width:6%"></i><u style="left:${curPct.toFixed(1)}%"></u></div>` +

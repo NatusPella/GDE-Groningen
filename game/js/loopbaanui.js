@@ -339,7 +339,7 @@ function kaartjesHtml(id, niveau) {
   if (s.laatste) {
     return `<p class="mut">Laatste perronronde: ${s.laatste.reizigers} reizigers in ${esc(s.laatste.station)}, €${s.laatste.betaald}${s.laatste.bonus ? ' met conducteursbonus' : ''}.${sessie}</p>`;
   }
-  return `<p class="mut">Perroncontrole: nog geen ronde gedaan; loop op een perron naar een reiziger en druk E.${sessie} Rijd je als conducteur mee in de trein van een ander, dan telt dat apart als Treincontrole.</p>`;
+  return `<p class="mut">${keyTextHtml('Perroncontrole: nog geen ronde gedaan; loop op een perron naar een reiziger en druk {E}.')}${sessie} Rijd je als conducteur mee in de trein van een ander, dan telt dat apart als Treincontrole.</p>`;
 }
 
 // De volledige dienst als machinist (#437): zonder lopende dienst zegt de regel waar je hem begint, met een dienst
@@ -348,7 +348,7 @@ function dienstHtml(id, w) {
   if (id !== 'trein') return '';
   let s = null;
   try { s = w ? getServiceMapState(w) : null; } catch (e) { s = null; }
-  return `<p class="${s ? 'lb-kan' : 'mut'}">${esc(L.dienstTekst(s))}</p>`;
+  return `<p class="${s ? 'lb-kan' : 'mut'}">${keyTextHtml(esc(L.dienstTekst(s)))}</p>`;
 }
 
 // #972: de landbouw uitgelegd in het Loopbanen-scherm: wat een missie is en wat je eigen

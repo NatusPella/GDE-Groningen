@@ -53,7 +53,7 @@ export const UITLEG_DATA = Object.freeze({
       { toets: 'LMB', animatie: 'klik', tekst: 'Klik een plek aan' },
       { icoon: 'route', animatie: 'beweeg', tekst: 'Volg de gele route' },
     ],
-    meer: 'Een tweede klik op hetzelfde punt haalt het doel weg. Met 5 zet je een eigen doel.',
+    meer: 'Nog eens kiezen op hetzelfde punt haalt het doel weg. Met {5} zet je een eigen doel.',
   },
   'basis-telefoon': {
     titel: 'De telefoon', controller: 'foot',
@@ -84,7 +84,7 @@ export const UITLEG_DATA = Object.freeze({
       { icoon: 'plek', animatie: 'geen', tekst: '{LMB} Klik een plek: waypoint of reis erheen' },
       { icoon: 'kaart', animatie: 'geen', tekst: '{M} of {ESC} sluit de kaart' },
     ],
-    meer: 'Een tweede klik op het routepunt haalt het weg. Er is er één tegelijk.',
+    meer: 'Nog eens kiezen op het routepunt haalt het weg. Er is er één tegelijk.',
   },
   // ---- de light sims krijgen hun stappen uit hun eigen status-bestand (hengelstatus.js enz.); de animatie volgt uit de tekst ----
 });

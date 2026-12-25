@@ -1188,7 +1188,7 @@ function workshopSections(world, shop, twoWheel) {
 function workshopSectionsFor(world, shop, twoWheel, v) {
   const boat = twoWheel === 'boat';
   const what = boat ? 'boot' : twoWheel ? 'fiets of e-step' : 'auto';
-  if (!v) return [{ title: boat ? 'Werf' : 'Werkplaats', note: boat ? 'Vaar je eigen boot naar de steiger en druk R' : `Kom erop of erin aanrijden en druk R, of zet je eigen ${what} voor de deur`, items: [] }];
+  if (!v) return [{ title: boat ? 'Werf' : 'Werkplaats', note: boat ? 'Vaar je eigen boot naar de steiger en druk {R}' : `Kom erop of erin aanrijden en druk {R}, of zet je eigen ${what} voor de deur`, items: [] }];
   const list = upgradeListFor(v);
   const have = new Set(v.upgrades || []);
   const name = v.isHeroCar ? 'Escapade' : vehicleName(v);

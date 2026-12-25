@@ -897,7 +897,7 @@ export const VLIEGSCHOOL = standActivity({
   useRadius: 3.4,
   labelRadius: 220,
   sub: 'Twintig lessen met vliegtuig en helikopter · gratis',
-  hint: 'Loop naar de balie bij de ingang en druk E',
+  hint: 'Loop naar de balie bij de ingang en druk {E}',
   ubboSub: 'vlieglessen met het vliegtuig en de helikopter, gratis',
   where: 'de vliegschool bij Rotor Roelf op Eelde',
   recText,

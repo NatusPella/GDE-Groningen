@@ -2707,7 +2707,7 @@ function drawDynamicMarkers(ctx, world) {
   // de bushaltes rond de speler (ovmissie.js): bij elke halte kan een busdienst beginnen; zelfde filter als de stations
   for (const h of haltesVoorKaart(hoofd)) {
     if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
-    icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, EMPTY_OPTS, 'Een busdienst starten: loop erheen en druk E');
+    icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, EMPTY_OPTS, 'Een busdienst starten: loop erheen en druk {E}');
   }
   // #922: de live bussen van vandaag, met hun lijn en dienst als label
   for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, EMPTY_OPTS, b.sub); // een gast: de bussen van de host

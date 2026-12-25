@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Toetsaanwijzingen staan nu overal als toetsplaatje of knop die past bij wat je gebruikt (toetsenbord, controller of aanraakscherm) en volgen je eigen toetsinstellingen; "Klik op" is in de kaartuitleg "Kies" geworden. Samen spelen: ieder ziet de aanwijzingen voor het eigen apparaat.
 - Samen spelen: valt de verbinding met de openbare servers weg, dan probeert de serverlijst het zelf een paar keer opnieuw en is er een knop Opnieuw proberen; een lijst die niet meer wordt bijgewerkt zegt dat, en bij een zoekterm zie je hoeveel sessies passen (#1793). Samen spelen: per speler in het eigen menu; een openbare sessie komt na herstel terug in de lijst, een privésessie nooit.
 - Samen spelen: een vreemd of kapot antwoord via de openbare servers sluit je uitnodiging niet meer af; je medespeler kan daarna nog gewoon aansluiten (#1796). Samen spelen: geldt voor wie de sessie opende.
 - Veiliger poorten openen bij Samen spelen met een IP-adres: het spel praat alleen nog met het apparaat dat zelf antwoordde in je thuisnetwerk (#1807). Samen spelen: alleen op het apparaat van wie de sessie opende.

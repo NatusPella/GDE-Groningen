@@ -236,12 +236,12 @@ export default {
     const help = !!d.protester && (d.help | 0) < HULP_MAX; // samen spelen (G11): E van de tweede handhaver geldt alleen als er een eigenaar aankomt
     if (carried) {
       const at = v || c.spot;
-      return { marker: { x: at.x, y: at.y }, dots, progress, help, goal: { label: 'Naar het busje', desc: 'Druk E bij het busje van het fietsdepot' } };
+      return { marker: { x: at.x, y: at.y }, dots, progress, help, goal: { label: 'Naar het busje', desc: 'Druk {E} bij het busje van het fietsdepot' } };
     }
     const p = hoofdspeler(c.world);
     left.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     const next = left[0];
-    return { marker: next ? { x: next.x, y: next.y } : null, dots: dots.filter((x) => !next || x.x !== next.x || x.y !== next.y), progress, help, goal: { label: 'Fietsen met een oranje label', desc: 'Loop erheen en druk E om op te pakken' } };
+    return { marker: next ? { x: next.x, y: next.y } : null, dots: dots.filter((x) => !next || x.x !== next.x || x.y !== next.y), progress, help, goal: { label: 'Fietsen met een oranje label', desc: 'Loop erheen en druk {E} om op te pakken' } };
   },
 
   // Samen spelen (G11): the second handhaver calms an angry owner who is on his way (he must stand near that owner)
