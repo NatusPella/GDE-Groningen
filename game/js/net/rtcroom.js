@@ -98,6 +98,9 @@ export async function hostRoom(room, env) {
   return { transport, cancel };
 }
 
+// wat een speler zelf kan doen; een kale "lukte niet" liet hem vastzitten
+const NIET_GELUKT = 'De verbinding lukte niet. Zet beide apparaten op hetzelfde netwerk (op een Mac: sta Lokaal netwerk toe voor dit spel) of kies in de wachtkamer Verbinding testen.';
+
 export async function joinRoom(room, env) {
   const { pcFactory = defaultPc, signaler, iceServers = ICE_SERVERS, timeouts = TIMEOUTS, onstate = () => {} } = env;
   const pc = maakPc(pcFactory, iceServers);
@@ -115,7 +118,7 @@ export async function joinRoom(room, env) {
     };
   });
   onstate('wacht');
-  try { pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed' && !ended) { ended = true; clearTimeout(timer); onstate('fout', 'De verbinding lukte niet.'); failedNu({ tekst: 'De verbinding lukte niet.' }); try { signaler.close(); } catch (e) { devWarn('rtcroom', e); } try { pc.close(); } catch (e) { devWarn('rtcroom', e); } } }); } catch (e) { devWarn('rtcroom', e); }
+  try { pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed' && !ended) { ended = true; clearTimeout(timer); onstate('fout', NIET_GELUKT); failedNu({ tekst: NIET_GELUKT }); try { signaler.close(); } catch (e) { devWarn('rtcroom', e); } try { pc.close(); } catch (e) { devWarn('rtcroom', e); } } }); } catch (e) { devWarn('rtcroom', e); }
   signaler.join(await topicFor(room), async (blob, reply) => {
     if (ended) return true;
     let txt = null; try { txt = await decryptBlob(room, blob); } catch (e) { txt = null; }

@@ -19,6 +19,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Een lang bouwblok maakt een straat niet meer over de hele lengte smal, en stegen en woonerven lopen niet meer diep over hoeken en schuurtjes heen (vanaf de volgende wereld). Samen spelen: de wereld is voor iedereen gelijk.
 - Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of met schermschaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
 - Na lang rondlopen of rijden kon het 3D-beeld een fout geven en even niet bijwerken, doordat het nabije gebouwdetail een pand weggooide dat nog getekend moest worden. Samen spelen: per speler op het eigen apparaat.
+- Mislukt meedoen via de kamercode, dan zegt de melding nu wat je zelf kunt proberen (zelfde netwerk, Lokaal netwerk op een Mac, Verbinding testen). Nog niet bekeken. Samen spelen: voor wie meedoet.
 - Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of bij Windows-schaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
 
 ## [0.72.0] - 2026-12-25
