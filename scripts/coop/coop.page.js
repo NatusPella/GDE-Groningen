@@ -755,6 +755,7 @@ const PHASES = {
   async penaltyserie({ s = 90 }) {
     const w = W(); const B = window.__bot; const t0 = performance.now();
     const P = () => window.__penalty;
+    (await imp('featurereveal')).resetRevealSource(); // the minigame is behind the story gate in a new game; this phase tests the shared series, not the gate
     const schiet = async (naam) => {
       const g = { genomen: 0, goals: 0, schoten: [] }; let laatste = null;
       for (let i = 0; i < 400 && performance.now() - t0 < (s - 4) * 1000; i++) {
@@ -1781,32 +1782,37 @@ const PHASES = {
     const w = W();
     const uit = (data) => log('alles-' + stap, { rol: CFG.role, ...data });
     try {
+      if (!window.__hoor) { // listen from the first step on: the instances drift tens of seconds apart, so a step-bound listener misses the other one
+        const S0 = await imp('settings'), N0 = await imp('coopnet'); S0.setSetting('samenZinnen', true);
+        const h = window.__hoor = { zinnen: [], doel: null }, am0 = w.addMessage;
+        w.addMessage = function (m, ...r) { if (/Dank je/.test(String(m))) h.zinnen.push(String(m)); return am0 && am0.call(this, m, ...r); };
+        setInterval(() => { const v = N0.goalProposal(W()); if (v) h.doel = v; }, 250);
+      }
       if (stap === 'ping') { // kaartping: een gast roept (9, Kijk daar), de anderen zien een baken
+        await sleep(5000); // the instances start their steps a few seconds apart (a later guest runs behind): everyone listens before the sender acts
         if (CFG.name === wie) key('9', 'Digit9');
-        await sleep(s * 1000);
-        uit({ marks: (W().coopPingMarks || []).length, teksten: (W().coopPingMarks || []).map((m) => m.tekst) });
+        let beste = [];
+        for (const tot = performance.now() + s * 1000; performance.now() < tot; await sleep(250)) { const m = W().coopPingMarks || []; if (m.length > beste.length) beste = m.map((x) => x.tekst); }
+        uit({ marks: beste.length, teksten: beste });
       } else if (stap === 'waypoint') { // een waypoint is per speler: wat de gast kiest staat niet bij de anderen
         const G = await imp('goal');
         if (CFG.name === wie) G.setGoal({ kind: 'place', name: 'Alles-test', x: W().player.x + 150, y: W().player.y + 150 }, { quiet: true });
         await sleep(s * 1000);
         const g = G.getGoal && G.getGoal();
         uit({ heeftDoel: !!(g && g.name === 'Alles-test') });
-      } else if (stap === 'zinnen') { // snelle zinnen (#1159, opt-in): een gast zegt "Dank je!", de anderen zien de regel; een gedempte speler niet
-        const S2 = await imp('settings'), N2 = await imp('coopnet');
-        S2.setSetting('samenZinnen', true);
-        const gezien = [], am = w.addMessage;
-        w.addMessage = function (m, ...r) { gezien.push(String(m)); return am && am.call(this, m, ...r); };
+      } else if (stap === 'zinnen') { // snelle zinnen (#1159, opt-in): een gast zegt "Dank je!", de anderen zien de regel
+        const N2 = await imp('coopnet');
+        await sleep(5000);
         if (CFG.name === wie) N2.sayPhrase(W(), 'dank');
-        await sleep(s * 1000);
-        w.addMessage = am; S2.setSetting('samenZinnen', false);
-        uit({ regels: gezien.filter((m) => /Dank je/.test(m)) });
-      } else if (stap === 'doel') { // een doel delen (#1159, opt-in): de gast deelt zijn doel met iedereen; de anderen krijgen een voorstel (J of N), zijn eigen doel verandert niet
-        const S3 = await imp('settings'), N3 = await imp('coopnet');
-        S3.setSetting('samenZinnen', true);
+        await sleep(s * 1000 + 25000);
+        uit({ regels: window.__hoor.zinnen.slice() });
+      } else if (stap === 'doel') { // een doel delen (#1159, opt-in): de anderen krijgen een voorstel (J of N)
+        const N3 = await imp('coopnet');
+        await sleep(5000);
         if (CFG.name === wie) N3.shareGoal(W(), { x: W().player.x + 120, y: W().player.y + 120 }, 'iedereen');
-        await sleep(s * 1000);
-        const v = N3.goalProposal(W());
-        S3.setSetting('samenZinnen', false);
+        await sleep(s * 1000 + 25000);
+        const v = window.__hoor.doel;
+        
         uit({ voorstel: !!v, x: v ? Math.round(v.x) : null });
       } else if (stap === 'outfit') { // kleding: de outfit-code in de spelerslijst (epic Kleding)
         let C = null; try { C = await imp('clothing'); } catch (e) { /* nog niet gemerged */ }
