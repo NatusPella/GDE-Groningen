@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 - Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
+- Na een mislukte missie kun je Lichte hulp nu ook met de controller (D-pad rechts, in een voertuig X) en op een aanraakscherm (achter Meer, in een voertuig de knop Toeter) aan- en uitzetten (#1845). Samen spelen: geldt voor wie de kaart met Lichte hulp ziet.
 
 ## [0.72.0] - 2026-12-25
 - De Android-versie vraagt nu minimaal Android 8.0. Samen spelen: per apparaat.

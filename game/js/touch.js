@@ -5,7 +5,7 @@
 // and ?touch=0 off. Menus and the phone stay plain taps.
 import { detectTouch, touchMode, touchLayout, touchScale, touchGrootteFactor, touchDoorzichtAlpha, touchBar, stickVector, knobOffset, lookDelta, stickKeys, leftOffset, leftStrip, safeUnits, keyboardInset, touchContext, brakeLabel, vehicleForwardSpeed, stickless, stickSteers, touchUiActive, iconFor, phIconFor, STICK_RADIUS } from './touchlogic.js';
 import { icoon } from './icons.js';
-import { HENGEL_HINT } from './controls.js';
+import { FAALHULP_KAART, HENGEL_HINT } from './controls.js';
 import { refreshGlyphs } from './glyphs.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { FLAGS } from './devflags.js';
@@ -384,11 +384,15 @@ export function initTouch(input, world, hooks = {}) {
     if (next !== brakeNow) { brakeNow = next; brakeBtn.textContent = ''; face(brakeBtn, next); }
   }
 
+  let hulpKaart = false;
   function build() {
     brakeBtn = null; brakeNow = 'Rem';
     btnHost.textContent = '';
     // touchBar: in de menu-situatie (het wachtscherm van Samen spelen) geen spellabels; Pauze blijft
-    const { plan, more } = touchBar(ctx);
+    const { plan, more: basis } = touchBar(ctx);
+    // #1845: zolang de faalkaart Lichte hulp aanbiedt, staat die achter Meer (in een voertuig doet de H-knop het al)
+    const heeftH = plan.some(({ b }) => b.action === 'h') || basis.some((b) => b.action === 'h');
+    const more = hulpKaart && !heeftH ? [{ action: 'h', label: 'Lichte hulp' }, ...basis] : basis;
     for (const { b, spot, side } of plan) addButton(b, spot, side);
     if (more.length) {
       const panel = document.createElement('div');
@@ -526,6 +530,9 @@ export function initTouch(input, world, hooks = {}) {
     const seen = situation.update(rawActive ? touchContext(world, { started: true, menuOpen: false, shiftMode: getSettings().shiftMode, cine: cineActive(), hengel: hengelHint() }) : 'uit', performance.now(), (c) => ctxAlive(world, c));
     const active = seen !== 'uit';
     const nctx = active ? seen : 'menu';
+    const hulp = !!document.querySelector?.(FAALHULP_KAART);
+    const hulpAnders = hulp !== hulpKaart;
+    hulpKaart = hulp;
     if (active !== shown) {
       shown = active;
       document.documentElement.classList.toggle('touch-play', active);
@@ -534,7 +541,7 @@ export function initTouch(input, world, hooks = {}) {
       releaseAll();
       if (active) { ctx = nctx; build(); }
       document.documentElement.dataset.touchCtx = ctx; refreshGlyphs();
-    } else if (active && nctx !== ctx) {
+    } else if (active && (nctx !== ctx || hulpAnders)) {
       releaseAll();
       ctx = nctx;
       build();
