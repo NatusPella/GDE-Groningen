@@ -61,7 +61,7 @@ jobs:
       EVENT: ${{ github.event_name }}
       REF_NAME: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -108,7 +108,7 @@ jobs:
       WERELD_RUN: ${{ inputs.wereld_run }}
       WERELD_TAG: ${{ inputs.wereld_tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -220,7 +220,7 @@ jobs:
       SCENES: ${{ needs.plan.outputs.scenes }}
       DELEN_RESULTAAT: ${{ needs.beeld.result }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 

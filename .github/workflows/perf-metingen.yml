@@ -56,7 +56,7 @@ jobs:
       ELECTRON_EXE: ${{ github.workspace }}/desktop/node_modules/electron/dist/electron
       TMPDIR: /tmp
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Staat dit onderdeel aan?

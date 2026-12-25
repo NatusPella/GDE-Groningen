@@ -68,7 +68,7 @@ jobs:
       # Anonieme paginatelling (ADR 0055, docs/TELLING-29-11.md): leeg = geen telling, ook niet na deploy
       GDE_COUNTER_CODE: ${{ vars.GDE_COUNTER_CODE }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}

@@ -48,7 +48,7 @@ jobs:
       WERELD_RUN: ${{ inputs.wereld_run }}
       TAG: ${{ inputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
