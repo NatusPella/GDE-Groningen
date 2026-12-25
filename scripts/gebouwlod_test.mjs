@@ -111,6 +111,7 @@ const W = L.openWorld(dir);
 if (!W) { console.log(`gebouwlod_test: ${n} controles groen (SKIP echte tegels: geen wereld met de provincie)`); process.exit(0); }
 const paths = L.cameraPaths(W, 12);
 const MB = await import('../game/js/models3d_buildings.js');
+const LM = await import('../game/js/landmarks3d.js');
 const spots = [['stad', paths.stad[0]], ['stad2', paths.stad[Math.floor(paths.stad.length / 2)]], ['a7', paths.a7 && paths.a7[2]], ['ring', paths.ring[3]]].filter((s) => s[1]);
 let total = 0, n1s = 0, n3s = 0, boxes = 0, sum = { n2: 0, n3: 0, n3full: 0 }, colMax = 0;
 const registered = [];
@@ -158,7 +159,9 @@ for (const [name, p] of spots) {
       for (let ch = 0; ch < 3; ch++) colMax = Math.max(colMax, Math.abs(c2[ch] / c2[3] - c3[ch] / c3[3]));
     }
     sum.n2 += e.tris[2]; sum.n3 += e.tris[3];
-    if (registered.length < 120 && i % 3 === 0) {
+    // een hero-pand (ADR 0077) is van dichtbij een eigen model met eigen vier niveaus: de driehoeken van de groep zijn dan alleen de
+    // doorgangen, niet N0 (dat stond als 'LOD1 scheelt -138%'); die niveaus keurt de hero-kant zelf
+    if (registered.length < 120 && i % 3 === 0 && !LM.isHeroBuilding(it.b) && !LM.isHeroCovered(it.b)) {
       const mesh = MB.buildBuildingMesh(it.b);
       let t0 = 0;
       mesh.traverse((o) => { if (o.isMesh) t0 += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
