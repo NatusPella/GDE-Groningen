@@ -8,18 +8,39 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const REPO = 'NatusPella/GDE-Groningen';
 
-const sh = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
+const sh = (cmd, args) =>
+  execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
-export function viaPr(branch, title, { run = sh, wacht = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) } = {}) {
+export function viaPr(
+  branch,
+  title,
+  { run = sh, wacht = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) } = {},
+) {
   const gh = process.env.GH_BIN || 'gh';
   const git = (...a) => run('git', a);
   git('fetch', '-q', 'origin', 'main');
   if (git('rev-list', '--count', 'origin/main..HEAD') === '0') return false; // niets te mergen
   git('push', '-q', '--force', 'origin', `HEAD:refs/heads/${branch}`);
-  run(gh, ['pr', 'create', '--repo', REPO, '--base', 'main', '--head', branch, '--title', title, '--body', `${title}. Automatisch gemaakt door het releasescript.`]);
+  run(gh, [
+    'pr',
+    'create',
+    '--repo',
+    REPO,
+    '--base',
+    'main',
+    '--head',
+    branch,
+    '--title',
+    title,
+    '--body',
+    `${title}. Automatisch gemaakt door het releasescript.`,
+  ]);
   // vlak na het aanmaken kent GitHub de samenvoegbaarheid soms nog niet
   for (let poging = 1; ; poging++) {
-    try { run(gh, ['pr', 'merge', branch, '--repo', REPO, '--merge', '--delete-branch']); break; } catch (e) {
+    try {
+      run(gh, ['pr', 'merge', branch, '--repo', REPO, '--merge', '--delete-branch']);
+      break;
+    } catch (e) {
       if (poging >= 5) throw e;
       wacht(5000);
     }
@@ -31,6 +52,9 @@ export function viaPr(branch, title, { run = sh, wacht = (ms) => Atomics.wait(ne
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const [branch, title] = process.argv.slice(2);
-  if (!branch || !title) { console.error('Gebruik: node scripts/release/via_pr.mjs <branch> "<titel>"'); process.exit(2); }
+  if (!branch || !title) {
+    console.error('Gebruik: node scripts/release/via_pr.mjs <branch> "<titel>"');
+    process.exit(2);
+  }
   viaPr(branch, title);
 }
