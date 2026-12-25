@@ -76,8 +76,8 @@ import { startStunt, updateStunt, stopStunt, stuntStatus } from './stuntavond.js
 import { armStuntHud } from './stunthud.js';
 import { registerNoticeHold, MISSIE_HOLD } from './notifyqueue.js';
 import { startHierarchie } from './missiestart.js'; // 23-11: de visuele hiërarchie bij elke missiestart (klok en panelen pas na het instappen)
-import { storyLines, talkLines, storyDataReady, readingTime } from './storytext.js';
-import { playTalk, stopTalk } from './storytalk.js';
+import { storyLines, storyDataReady, readingTime, ensureStoryForScenes, scenesReady, onStoryReady } from './storytext.js';
+import { playTalkScenes, stopTalk } from './storytalk.js';
 import { cueStoryRadio } from './storyradio.js';
 import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
@@ -1670,6 +1670,18 @@ function startMission(world, def) {
   aaaStart(world, def); // aankleding en regelkaart van een missie zonder stappen (lokaal beeld)
   const i = chainState().index;
   const code = missionCode(i);
+  // Ensure every act bundle needed for this mission's script/talk/radio scenes is loading.
+  const missionSceneIds = [];
+  if (def.talk && def.talk.ids) missionSceneIds.push(...def.talk.ids);
+  for (const s of def.stages || []) {
+    if (s.script && s.script.ids) missionSceneIds.push(...s.script.ids);
+    if (s.scriptTier) for (const ids of Object.values(s.scriptTier)) missionSceneIds.push(...ids);
+    if (s.scriptIf) for (const q of s.scriptIf) if (q.ids) missionSceneIds.push(...q.ids);
+    if (s.talk && s.talk.ids) missionSceneIds.push(...s.talk.ids);
+    if (s.radioScript && s.radioScript.ids) missionSceneIds.push(...s.radioScript.ids);
+    if (s.swarm && s.swarm.script && s.swarm.script.ids) missionSceneIds.push(...s.swarm.script.ids);
+  }
+  if (missionSceneIds.length) ensureStoryForScenes(missionSceneIds);
   const kicker = def.side ? 'Zijmissie' : 'Missie';
   const title = def.label;
   const objective = chainState().vehicle || def.dest || (def.waypoints && def.waypoints[0]) || def.start;
@@ -1686,7 +1698,7 @@ function startMission(world, def) {
   if (def.type === 'boat' && chainState().vehicle) playRondvaartBoarding(world, chainState().vehicle);
   if (def.say) world.addMessage(def.say, 5);
   // the new story: the remarks between the pair while a lane or delivery mission runs (stages carry their own talk)
-  if (def.talk && storyDataReady()) playTalk(talkLines(def.talk.ids, def.talk), { id: `${def.label}:talk`, delay: def.talk.delay || 1 });
+  if (def.talk) playTalkScenes(def.talk.ids, def.talk, { id: `${def.label}:talk`, delay: def.talk.delay || 1 });
   chainState().seen.add(i);
 }
 
@@ -1783,7 +1795,7 @@ function playMoment(world, m) {
   const staged = !isCinematicActive() && playEyeContact(world, { at: { x: p.x, y: p.y }, heading });
   if (staged && v) v.speed *= 0.3;
   if (!staged) world.addMessage(m.text, 4.5, { kind: 'missie' });
-  if (m.talk && storyDataReady()) playTalk(talkLines(m.talk.ids), { id: 'moment', delay: 0.8 });
+  if (m.talk) playTalkScenes(m.talk.ids, {}, { id: 'moment', delay: 0.8 });
 }
 
 // De stunt van deze missie met de moeilijkheid van de save: het doel schaalt mee (ontspannen minder, uitdagend meer, op 50 afgerond)
@@ -1801,21 +1813,25 @@ function updateStuntPhase(dt, world, def) {
   // Samen spelen (#525): the square scene starts when anyone of the group arrives, not only the
   // body of this device; a group of one is that body, exactly as before.
   const near = groepsActeurs(world).some((a) => dist(a.x, a.y, def.stunt.center.x, def.stunt.center.y) < def.stunt.radius + 10);
-  if (near && !b.arrived && !isCinematicActive() && storyDataReady()) {
+  if (near && !b.arrived && !isCinematicActive() && scenesReady(['M01.3'])) {
     b.arrived = true;
     playStageScene(world, { script: { ids: ['M01.3'] }, kicker: 'Grote Markt', cast: [{ key: 'jelmer', pose: 'phone', at: [3.2, 1.2] }] }, { target: null });
   }
   const s = stuntStatus();
-  if (s && b.arrived && !b.talked && s.score >= s.target * 0.2 && storyDataReady()) {
+  if (s && b.arrived && !b.talked && s.score >= s.target * 0.2) {
     b.talked = true;
-    playTalk(talkLines(['M01.4']), { id: 'M01.4', delay: 0.5 });
+    playTalkScenes(['M01.4'], {}, { id: 'M01.4', delay: 0.5 });
   }
   if (updateStunt(dt, world, chainState().timeLeft) === 'done') {
     stopStunt(world);
     chainState().stuntPhase = false;
     aaaStuntKlaar(world);
     meldRegelkaart('stuntklaar');
-    if (storyDataReady() && !isCinematicActive()) playStageScene(world, { script: { ids: ['M01.5'] }, kicker: 'Grote Markt', cast: [{ key: 'jelmer', pose: 'cheer', at: [3.2, 1.2] }, { key: 'terras', pose: 'cheer', at: [3.6, -1.4] }] }, { target: null });
+    if (!isCinematicActive()) {
+      onStoryReady(['M01.5'], () => {
+        if (!isCinematicActive()) playStageScene(world, { script: { ids: ['M01.5'] }, kicker: 'Grote Markt', cast: [{ key: 'jelmer', pose: 'cheer', at: [3.2, 1.2] }, { key: 'terras', pose: 'cheer', at: [3.6, -1.4] }] }, { target: null });
+      });
+    }
     world.addMessage('Punten binnen. Nu het bakkie heel naar het Boterdiep.', 4.5, { kind: 'missie' });
     saveCheckpoint(world, def, 1, 'deliver'); // G41: a failed drive starts again here, not with the stunt
   }
@@ -2406,7 +2422,7 @@ function startSwarm(world, def, st, S, t) {
   S.swarm = 'playing';
   const stall = resolveTarget(world, st.swarm.stall, { x: t.x, y: t.y });
   const done = () => { t.speed = 0; S.swarm = 'done'; };
-  const sw = st.swarm.script && storyDataReady() ? storyLines(st.swarm.script.ids, st.swarm.script).map(([who, text]) => [who, text]) : st.swarm.lines;
+  const sw = st.swarm.script && scenesReady(st.swarm.script.ids) ? storyLines(st.swarm.script.ids, st.swarm.script).map(([who, text]) => [who, text]) : st.swarm.lines;
   if (isCinematicActive() || !playPigeonSwarm(world, { limo: t, stall, lines: sw, onDone: done })) {
     world.addMessage(st.half, 3.5);
     done();
@@ -2695,11 +2711,14 @@ function enterStage(world, def, k) {
   if (say) world.addMessage(say, 4.5);
   if (st.radio && contactMod) contactMod.queueStoryContact(withValidity({ via: 'radio', from: 'rikus', mood: 'night', ...st.radio }, MISSION_RADIO_VALID));
   // the new arc: a radio fragment and talk from the script, and the clock that runs faster (Het Loket)
-  if (st.radioScript && contactMod && storyDataReady()) {
-    const lines = storyLines(st.radioScript.ids, { from: st.radioScript.from, to: st.radioScript.to }).map(([who, text, o]) => [who === 'V' ? 'rikus' : who, text, { tag: o.tag, ...(who === 'jelle' ? { card: 'jelle' } : {}) }]);
-    if (lines.length) contactMod.queueStoryContact(withValidity({ via: 'radio', from: 'rikus', mood: 'night', caller: st.radioScript.caller || '', lines }, MISSION_RADIO_VALID));
+  if (st.radioScript && contactMod) {
+    const rs = st.radioScript;
+    onStoryReady(rs.ids, () => {
+      const lines = storyLines(rs.ids, { from: rs.from, to: rs.to }).map(([who, text, o]) => [who === 'V' ? 'rikus' : who, text, { tag: o.tag, ...(who === 'jelle' ? { card: 'jelle' } : {}) }]);
+      if (lines.length) contactMod.queueStoryContact(withValidity({ via: 'radio', from: 'rikus', mood: 'night', caller: rs.caller || '', lines }, MISSION_RADIO_VALID));
+    });
   }
-  if (st.talk && storyDataReady()) { playTalk(talkLines(st.talk.ids, st.talk), { id: `${def.id || def.label}:${k}`, delay: st.talk.delay || 1 }); cueStoryRadio(st.talk.ids); } // M28.2: Rikus' plaat (muzieklijst C28)
+  if (st.talk) { playTalkScenes(st.talk.ids, st.talk, { id: `${def.id || def.label}:${k}`, delay: st.talk.delay || 1 }); cueStoryRadio(st.talk.ids); } // M28.2: Rikus' plaat (muzieklijst C28)
   if (st.clock) { chainState().clockRate = st.clock; world.addMessage('De klok loopt harder: Jelle heeft de rij gekocht.', 4, { kind: 'gevaar', key: 'loket-klok' }); }
   if (st.posten) { try { postenBegin(world, def, k, chainState(), (t) => resolveTarget(world, t, from)); } catch (e) { chainState().posten = null; } } // Samen spelen (#983)
   saveCheckpoint(world, def, k);
@@ -3471,7 +3490,7 @@ function prepareNextScene(world, def, k, at) {
   if (!nx || nx.kind !== 'scene' || !nx.script) return;
   const key = stagingKey(nx);
   if (!key) return;
-  try { prepareStagedScene(world, key, storyDataReady() ? storyLines(nx.script.ids, nx.script) : [], at); } catch (e) { devWarn('missions', e); /* voorbereiden is een hulpmiddel */ }
+  try { prepareStagedScene(world, key, scenesReady(nx.script.ids) ? storyLines(nx.script.ids, nx.script) : [], at); } catch (e) { devWarn('missions', e); /* voorbereiden is een hulpmiddel */ }
 }
 
 function stagingKey(st) {
@@ -3486,7 +3505,10 @@ function playStageScene(world, st, S) {
   // a consequence picks the scene: the baking score (scriptTier) or an answer's tag (scriptIf)
   if (st.scriptTier && st.script) st = { ...st, script: { ...st.script, ids: st.scriptTier[juryTier()] || st.script.ids } };
   if (st.scriptIf && st.script) { const hit = st.scriptIf.find((q) => choiceOn(q.tag)); if (hit) st = { ...st, script: { ...st.script, ids: hit.ids } }; }
-  if (st.script && storyDataReady()) st = { ...st, lines: storyLines(st.script.ids, st.script) };
+  if (st.script && scenesReady(st.script.ids)) {
+    const sl = storyLines(st.script.ids, st.script);
+    if (sl.length) st = { ...st, lines: sl };
+  }
   const eigen = hoofdspeler(world); // de scène en de camera's horen bij de speler van dit apparaat
   const c = S.target || { x: eigen.x, y: eigen.y };
   const name = (who) => (who === 'T' ? 'Tammo' : who === 'A' ? 'Anita' : storySpeakerName(who));
@@ -3883,14 +3905,22 @@ function updateStages(dt, world, def) {
         // Samen spelen (#525): de polsstokscène begint pas als de hele groep bij de gracht
         // staat; wie achterloopt krijgt de wachtmelding in plaats van de scène te missen.
         if (!groepKlaar(world, { iedereen: true }, at, 40)) { hint(world, WACHT_OP_ANDEREN); break; }
+        if (st.script && !scenesReady(st.script.ids)) {
+          S.storyWait = (S.storyWait || 0) + dt;
+          if (S.storyWait < 2.5) break;
+        }
         S.started = true;
-        const vlines = st.script && storyDataReady() ? storyLines(st.script.ids, st.script) : st.lines;
+        const vlines = st.script && scenesReady(st.script.ids) ? storyLines(st.script.ids, st.script) : st.lines;
         if (!playVaultScene(world, { at, lines: vlines, landing: st.landing, fail: !!st.fail })) { world.addMessage(st.fail ? 'Jelle springt met een polsstok… en ligt in het water.' : 'Jelle springt met een polsstok over de gracht. Moai.', 4); nextStage(world, def); }
       } else if (!isCinematicActive('mission-vault')) nextStage(world, def);
       break;
     case 'scene':
       if (!S.started) {
         if (isCinematicActive()) break;
+        if (st.script && !scenesReady(st.script.ids)) {
+          S.storyWait = (S.storyWait || 0) + dt;
+          if (S.storyWait < 2.5) break;
+        }
         S.started = true;
         // #962: een scène die de plek van een timingbalk heeft ingenomen geeft de goede tag zelf (er valt niets meer te missen)
         if (st.tagGood) (chainState().tags = chainState().tags || new Set()).add(st.tagGood);

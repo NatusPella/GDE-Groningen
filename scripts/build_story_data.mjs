@@ -350,6 +350,106 @@ export function build() {
   return { data, behoudenMissing };
 }
 
+const NAMECARD = { 'duivenmelker bert': 'bert', 'durk & douwe': 'durk', 'jelle terpstra': 'jelle', 'mevrouw hoving': 'bewaarder', sjabbe: 'sjabbe', tessa: 'anita', tammo: 'tammo', berend: 'berend', rikus: 'rikus' };
+const EMBEDDED_APP_AT = { 'M21.2': 'start' };
+const APP_SCHEDULE = {
+  'A1.1': [['M02', 'after'], ['M03', 'after'], ['M05', 'start'], ['M06', 'start'], ['M03', 'start']],
+  'A2.1': [['M07', 'after'], ['M10', 'after'], ['M10', 'after'], ['M11', 'after'], ['M11', 'after'], ['M08', 'start']],
+  'A3.1': [['M15', 'after'], ['M15', 'after'], ['M16', 'after'], ['M16', 'after'], ['M16', 'after']],
+  'A4.1': [['M19', 'after'], ['M19', 'after'], ['M19', 'after'], ['M19', 'after']],
+  'A2.2': [['M08', 'after'], ['M08', 'after'], ['M08', 'after'], ['M08', 'after'], ['M08', 'after'], ['M08', 'after'], ['M10', 'after'], ['M10', 'after'], ['M10', 'after']],
+  'A3.4': [['M14', 'after'], ['M14', 'after'], ['M14', 'after'], ['M14', 'after'], ['M15', 'after'], ['M15', 'after'], ['M15', 'after']],
+  'A4.2': [['M18', 'after'], ['M18', 'after'], ['M18', 'after']],
+};
+const APP_NAMES = { FEMKE: 'Femke', TESSA: 'Tessa', TAMMO: 'Tammo', MEM: 'Mem', RIKUS: 'Rikus', JELLE: 'Jelle', SJOERD: 'Sjoerd', SJABBE: 'Sjabbe', HENK: 'Henk', BEREND: 'Berend' };
+
+// Pre-extract CHARACTERS name-card keys from scene regie annotations so runtime bundles can omit regie arrays.
+function extractCardKeys(regie) {
+  const out = {};
+  for (const r of regie || []) {
+    const m = /Naamkaart(?: voor)?:? ([A-ZÄËÏÖÜ&.,' ]+?)(?:\.|\)|,? in beeld|$)/.exec(r);
+    if (!m) continue;
+    const raw = m[1].trim().toLowerCase();
+    const key = NAMECARD[raw];
+    if (key) out[key === 'anita' ? 'A' : key === 'tammo' ? 'T' : key] = key;
+    if (raw === 'durk & douwe') out.douwe = null;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+// Pre-compute the silent app schedule so runtime can query appsAt/appSchedule from index.json without loading all acts.
+function buildAppSchedule(scenes) {
+  const out = [];
+  const embedded = new Set();
+  for (const s of scenes) {
+    if (s.kind === 'app') continue;
+    for (const l of s.lines) {
+      if (l.channel === 'app-stil' && s.step) {
+        embedded.add(l.text);
+        out.push({ step: s.step, at: EMBEDDED_APP_AT[s.id] || 'after', from: APP_NAMES[l.from] || l.from, text: l.text });
+      }
+    }
+  }
+  for (const s of scenes) {
+    if (s.kind !== 'app') continue;
+    s.lines.filter((l) => l.channel === 'app-stil').forEach((l, k) => {
+      if (embedded.has(l.text)) return;
+      const sched = APP_SCHEDULE[s.id];
+      const [st, when] = sched ? sched[k] || [] : [s.anchor && s.anchor.step, s.anchor && s.anchor.at];
+      if (st && when) out.push({ step: st, at: when, from: APP_NAMES[l.from] || l.from, text: l.text });
+    });
+  }
+  return out;
+}
+
+// Partition full story data into a lightweight index.json and per-act bundles (act-1.json .. act-N.json) without regie arrays.
+export function buildShards(data) {
+  const byAct = new Map();
+  const indexScenes = [];
+  for (const s of data.scenes) {
+    const cards = extractCardKeys(s.regie);
+    const konMinder = s.lines.filter((l) => l.speaker === 'Tammo' && /\bkon minder\b/i.test(l.text || '')).length;
+    const meta = { id: s.id, act: s.act, step: s.step, kind: s.kind, lines: s.lines.length };
+    if (s.anchor) meta.anchor = s.anchor;
+    if (s.pool) meta.pool = s.pool;
+    if (cards) meta.cards = cards;
+    if (konMinder > 0) meta.konMinder = konMinder;
+    indexScenes.push(meta);
+
+    const stripped = { id: s.id, title: s.title, act: s.act, region: s.region, vehicle: s.vehicle, step: s.step, kind: s.kind };
+    if (s.anchor) stripped.anchor = s.anchor;
+    if (s.pool) stripped.pool = s.pool;
+    if (s.gameplay) stripped.gameplay = s.gameplay;
+    if (cards) stripped.cards = cards;
+    stripped.lines = s.lines;
+    if (!byAct.has(s.act)) byAct.set(s.act, []);
+    byAct.get(s.act).push(stripped);
+  }
+  const acts = [...byAct.keys()].sort((a, b) => a - b);
+  const index = {
+    acts,
+    speakers: data.speakers,
+    scenes: indexScenes,
+    apps: buildAppSchedule(data.scenes),
+  };
+  const bundles = {};
+  for (const act of acts) {
+    bundles[`act-${act}.json`] = { act, scenes: byAct.get(act) };
+  }
+  return { index, bundles };
+}
+
+// Write index.json and act-<N>.json into a build output directory (generated at build time, never committed to git).
+export function writeStoryShards(outDir, data) {
+  const { index, bundles } = buildShards(data);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index));
+  for (const [name, obj] of Object.entries(bundles)) {
+    fs.writeFileSync(path.join(outDir, name), JSON.stringify(obj));
+  }
+  return { index, bundles };
+}
+
 function summary(data) {
   const lines = data.scenes.flatMap((s) => s.lines);
   const textOnly = lines.filter((l) => l.textOnly).length;

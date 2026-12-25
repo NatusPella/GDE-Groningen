@@ -21,14 +21,46 @@ export const EXTRA_LINE_BANKS = ['atc', 'radio'];
 const extraBanks = EXTRA_LINE_BANKS.map((d) => [d, openBank(d)]);
 export const extraSrc = (dir, src) => (src.startsWith(dir + '/') ? src.slice(dir.length + 1) : src);
 
+// Sharded lines manifest (generated at build time by desktop/build.mjs via scripts/build_voice_shards.mjs).
+const REMAINING_SHARDS = ['story-fallback.json', 'activities.json', 'rest.json'];
+// Small standalone voice banks whose first lookup is synchronous (sidejobvoice.js, smsvoice.js):
+// pre-warmed as soon as gameplay starts so the first job/SMS/hint clip never stays silent.
+const WARM_BANKS = ['jobs', 'sms', 'hints'];
+let warmScheduled = false;
+
+export const ensureBubbleVoices = () => bank.loadShard('bubbles.json');
+
+function ensureRemainingLineShards() {
+  const tasks = REMAINING_SHARDS.map((f) => bank.loadShard(f));
+  for (const [, b] of extraBanks) tasks.push(b.load());
+  for (const d of WARM_BANKS) tasks.push(openBank(d).load());
+  return Promise.all(tasks);
+}
+
+// Schedule background loading of all remaining non-act voice shards and standalone banks after gameplay starts,
+// so boot stays fast while guaranteeing zero clips are ever silent on first lookup.
+export function warmRemainingVoiceShards() {
+  if (warmScheduled) return;
+  warmScheduled = true;
+  for (const d of WARM_BANKS) openBank(d).load();
+  const run = () => { ensureRemainingLineShards(); };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1500 });
+  else if (typeof setTimeout === 'function') setTimeout(run, 800);
+  else run();
+}
+
 export function lineVoiceFor(speaker, text) {
   const who = speaker || NARRATOR;
-  const hit = bank.lookup(who, text);
-  if (hit) return hit;
+  if (bank.ready) {
+    const hit = bank.lookup(who, text);
+    if (hit) return hit;
+  }
   for (const [d, b] of extraBanks) {
     const e = b.entry(who, text);
     if (e) return { src: b.dir + extraSrc(d, e.src), dur: e.dur };
   }
+  // Ensure all non-act shards (story-fallback, activities, rest) and extra banks are loading on any miss.
+  ensureRemainingLineShards();
   return null;
 }
 
@@ -42,11 +74,15 @@ export const lineVoicesRetry = () => bank.retry();
 // Same entry with src relative to audio/voicelines/story/, for the story
 // cutscenes that resolve recordings against that folder.
 export function storyLineVoice(speaker, text) {
+  if (!bank.hasShard('story-fallback.json')) bank.loadShard('story-fallback.json');
   const v = voices[speaker + '|' + text];
-  return v ? { src: '../lines/' + v.src, dur: v.dur } : null;
+  if (v) return { src: '../lines/' + v.src, dur: v.dur };
+  ensureRemainingLineShards();
+  return null;
 }
 
 function bubbleEntry(text, female) {
+  if (!bank.hasShard('bubbles.json')) ensureBubbleVoices();
   const a = voices[(female ? '~f|' : '~m|') + text], b = voices[(female ? '~m|' : '~f|') + text];
   return a || b || null;
 }

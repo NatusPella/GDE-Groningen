@@ -14,7 +14,7 @@ import { playCallVoice, stopVoiceEl, fadeStopVoiceEl } from './audio.js';
 import { isCinematicActive } from './cinematics.js';
 import { isCallActive } from './phonefeed.js';
 import { noteSpoken } from './characters.js';
-import { readingTime, talkLines } from './storytext.js';
+import { readingTime, talkLines, onStoryReady } from './storytext.js';
 import { getSettings } from './settings.js';
 import { lineSchedule, playedForm, cutFadeAt } from './dialogueform.js';
 import { createTalkHold, rewindHeldLine } from './talkhold.js';
@@ -53,14 +53,19 @@ export function playTalk(lines, { id = '', delay = 0, onDone = null } = {}) {
   return true;
 }
 
+// Play talk lines for one or more scene IDs, loading their act bundle first if it has not arrived yet.
+export function playTalkScenes(ids, talkOpts = {}, playOpts = {}) {
+  return onStoryReady(ids, () => { playTalk(talkLines(ids, talkOpts), playOpts); });
+}
+
 export const talkActive = () => !!cur || queue.length > 0;
 
 // debug and the story test: window.__storytalk
 if (typeof window !== 'undefined') {
   window.__storytalk = {
     state: () => talkState(),
-    // plays a scene of the script as a talk
-    play: (id) => playTalk(talkLines(id), { id }),
+    // plays a scene of the script as a talk (loads its act first if needed)
+    play: (id) => playTalkScenes(id, {}, { id }),
     stop: () => stopTalk(),
   };
 }

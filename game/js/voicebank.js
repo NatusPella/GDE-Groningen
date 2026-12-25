@@ -10,6 +10,11 @@
 // definitief mislukte bank één keer gemeld in plaats van stil te blijven.
 // Een geslaagde bank laadt maar één keer; een mislukte bank kan een aanroeper
 // met retry() nog één keer laten proberen (bv. bij een nieuwe scène).
+//
+// Alle banken laden via hetzelfde luie pad: openBank(dir) doet bij module-import
+// geen enkele fetch; pas bij de eerste opzoeking (entries/entry/lookup) of via
+// load()/loadShard()/whenReady() start het ophalen. Ontbreekt een shard (404,
+// bv. buiten de gebouwde stage), dan valt de bank terug op manifest.json.
 
 const ROOT = new URL('../audio/voicelines/', import.meta.url).href;
 const banks = new Map();
@@ -39,73 +44,189 @@ export function withEllipsisAliases(m) {
   return m;
 }
 
+function isBrowser() {
+  return typeof fetch === 'function' && typeof window !== 'undefined' && typeof window.document !== 'undefined' && typeof window.location !== 'undefined';
+}
+
 function maakBank(dir) {
   const base = ROOT + dir + '/';
-  const entries = {};
+  const shardMaps = [];
+  const loadedShards = new Map();
+
+  const ensureStarted = () => {
+    if (loadedShards.size === 0 && isBrowser()) b.load();
+  };
+
+  const lookupRaw = (key) => {
+    ensureStarted();
+    for (let i = 0; i < shardMaps.length; i++) {
+      const v = shardMaps[i][key];
+      if (v !== undefined) return v;
+    }
+    return undefined;
+  };
+
+  // Backwards-compatible map view backed directly by loaded shard objects (no Object.assign copying).
+  const entries = new Proxy({}, {
+    get(_, prop) {
+      if (typeof prop !== 'string') return undefined;
+      return lookupRaw(prop);
+    },
+    has(_, prop) {
+      return typeof prop === 'string' && lookupRaw(prop) !== undefined;
+    },
+    ownKeys() {
+      const keys = new Set();
+      for (let i = 0; i < shardMaps.length; i++) {
+        for (const k of Object.keys(shardMaps[i])) keys.add(k);
+      }
+      return [...keys];
+    },
+    getOwnPropertyDescriptor(_, prop) {
+      if (typeof prop !== 'string') return undefined;
+      const v = lookupRaw(prop);
+      return v !== undefined ? { configurable: true, enumerable: true, value: v } : undefined;
+    },
+  });
+
   const b = {
     dir: base,
     entries,
-    ready: false,       // true zodra de manifest geladen is
-    failed: false,      // true als alle pogingen mislukten (de scènes blijven dan stil)
-    fout: '',           // de laatste foutmelding
-    attempts: 0,        // hoeveel fetches er gedaan zijn
-    geenBrowser: false, // Node/tests zonder fetch: de bank blijft leeg, dat is geen fout
-    gemeld: false,      // de waarschuwing is één keer gedaan
-    // ruwe manifestregel ({ src relatief aan de map, dur }) of null
-    entry: (speaker, text) => entries[voiceKey(speaker, text)] || entries[voiceKey(voiceSpeaker(speaker), text)] || null,
-    // { src (absoluut), dur } of null
+    ready: false,       // true once at least one manifest or shard has loaded
+    failed: false,      // true when all load attempts failed
+    fout: '',           // last error message
+    attempts: 0,        // total fetch attempts made
+    geenBrowser: false, // Node/tests without fetch: bank stays empty without error
+    gemeld: false,      // warning logged at most once
+    // raw manifest entry ({ src relative to bank dir, dur }) or null
+    entry(speaker, text) {
+      let v = lookupRaw(voiceKey(speaker, text));
+      if (v) return v;
+      const vs = voiceSpeaker(speaker);
+      if (vs !== speaker) {
+        v = lookupRaw(voiceKey(vs, text));
+        if (v) return v;
+      }
+      // O(1) fallback for unbaked manifests/test mocks (#326); production shards pre-bake all ellipsis aliases at build time.
+      v = lookupRaw(speaker + '|…' + text) || lookupRaw(speaker + '|… ' + text);
+      if (v) return v;
+      if (vs !== speaker) return lookupRaw(vs + '|…' + text) || lookupRaw(vs + '|… ' + text) || null;
+      return null;
+    },
+    // { src (absolute), dur } or null
     lookup(speaker, text) {
-      const v = entries[voiceKey(speaker, text)] || entries[voiceKey(voiceSpeaker(speaker), text)];
+      const v = b.entry(speaker, text);
       return v ? { src: base + v.src, dur: v.dur } : null;
     },
-    size: () => Object.keys(entries).length,
+    size() {
+      let total = 0;
+      for (let i = 0; i < shardMaps.length; i++) total += Object.keys(shardMaps[i]).length;
+      return total;
+    },
+    hasShard: (file) => !!(
+      (loadedShards.get(file) && loadedShards.get(file).ready)
+      || (loadedShards.get('manifest.json') && loadedShards.get('manifest.json').ready)
+    ),
   };
-  // Eén promise voor iedereen die op de bank wil wachten (boot, tests, een scène
-  // die zijn stemmen liever eerst heeft): hij resolvet ook als de bank mislukt.
-  let oplossen = null;
-  const nieuweWacht = () => { b._klaar = new Promise((res) => { oplossen = res; }); return b._klaar; };
-  nieuweWacht();
-  const klaar = (ok) => { b.ready = ok; if (!ok) b.failed = true; const r = oplossen; oplossen = null; if (r) r(ok); };
-  b.whenReady = () => b._klaar;
-  const poging = (n) => {
-    b.attempts = n + 1;
-    fetch(base + 'manifest.json')
-      .then((r) => {
-        if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
-        return r.json();
-      })
-      .then((m) => { Object.assign(entries, withEllipsisAliases(m || {})); b.fout = ''; klaar(true); })
-      .catch((err) => {
-        b.fout = err && err.message ? err.message : String(err);
-        const wacht = RETRY_WACHT[n];
-        if (wacht != null) {
-          b._timer = setTimeout(() => poging(n + 1), wacht);
-          return;
-        }
-        klaar(false);
-        if (!b.gemeld) {
-          b.gemeld = true;
-          try { console.warn(`stemmenbank ${base}: ${b.fout}; scènes met deze stemmen blijven stil`); } catch (e) { /* geen console */ }
-        }
-      });
+
+  function fetchFile(file, existing = null) {
+    const slot = existing || { file, ready: false, failed: false, timer: null, map: null, promise: null };
+    if (!existing) loadedShards.set(file, slot);
+    if (!isBrowser()) {
+      b.geenBrowser = true;
+      b.failed = false;
+      slot.ready = false;
+      slot.failed = false;
+      slot.promise = Promise.resolve(false);
+      return slot.promise;
+    }
+    slot.failed = false;
+    slot.promise = new Promise((resolve) => {
+      const attempt = (n) => {
+        b.attempts++;
+        fetch(base + file)
+          .then((r) => {
+            if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+            return r.json();
+          })
+          .then((m) => {
+            const obj = m && typeof m === 'object' ? m : {};
+            if (slot.map) {
+              const idx = shardMaps.indexOf(slot.map);
+              if (idx >= 0) shardMaps[idx] = obj;
+              else shardMaps.push(obj);
+            } else {
+              shardMaps.push(obj);
+            }
+            slot.map = obj;
+            slot.ready = true;
+            slot.failed = false;
+            b.ready = true;
+            b.failed = false;
+            b.fout = '';
+            resolve(true);
+          })
+          .catch((err) => {
+            // Un-staged dev checkout without generated shards: fall back directly to manifest.json on 404.
+            if (file !== 'manifest.json' && err && err.status === 404) {
+              slot.ready = false;
+              slot.failed = false;
+              b.load().then((ok) => { slot.ready = ok; resolve(ok); });
+              return;
+            }
+            b.fout = err && err.message ? err.message : String(err);
+            const wait = RETRY_WACHT[n];
+            if (wait != null) {
+              slot.timer = setTimeout(() => attempt(n + 1), wait);
+              return;
+            }
+            slot.failed = true;
+            if (!b.ready) b.failed = true;
+            if (!b.gemeld) {
+              b.gemeld = true;
+              try { console.warn(`stemmenbank ${base}: ${b.fout}; scènes met deze stemmen blijven stil`); } catch (e) { /* no console */ }
+            }
+            resolve(false);
+          });
+      };
+      attempt(0);
+    });
+    return slot.promise;
+  }
+
+  b.loadShard = (file) => {
+    const full = loadedShards.get('manifest.json');
+    if (full && full.ready) return Promise.resolve(true);
+    const slot = loadedShards.get(file);
+    if (slot) return slot.promise;
+    return fetchFile(file);
   };
+
+  b.load = () => b.loadShard('manifest.json');
+
+  b.whenReady = () => {
+    if (loadedShards.size === 0) return b.load();
+    return Promise.all([...loadedShards.values()].map((s) => s.promise)).then((res) => res.some(Boolean));
+  };
+
   b.retry = () => {
-    if (b.ready || b.geenBrowser) return b.whenReady();
-    if (b._timer) { clearTimeout(b._timer); b._timer = null; }
-    b.failed = false;
-    nieuweWacht();
-    poging(0);
-    return b._klaar;
+    if (b.geenBrowser) return Promise.resolve(false);
+    if (loadedShards.size === 0) return b.load();
+    const pending = [];
+    for (const slot of loadedShards.values()) {
+      if (slot.ready) { pending.push(Promise.resolve(true)); continue; }
+      if (slot.timer) { clearTimeout(slot.timer); slot.timer = null; }
+      b.failed = false;
+      pending.push(fetchFile(slot.file, slot));
+    }
+    return Promise.all(pending).then((res) => res.some(Boolean));
   };
-  // Alleen in een echte browser/Electron (met DOM): in Node-tests staat window soms als
-  // kale global en dan is een fetch naar file:// alleen maar ruis (#733).
-  const browser = typeof fetch === 'function' && typeof window !== 'undefined' && typeof window.document !== 'undefined' && typeof window.location !== 'undefined';
-  if (browser) poging(0);
-  else { b.geenBrowser = true; klaar(false); b.failed = false; } // geen browser: niets te melden
+
   return b;
 }
 
 // dir: mapnaam onder audio/voicelines ('lines', 'jobs', 'story', ...).
+// Lazy by default: opening a bank performs zero network fetches until first lookup or load()/loadShard()/whenReady().
 export function openBank(dir) {
   let b = banks.get(dir);
   if (b) return b;
