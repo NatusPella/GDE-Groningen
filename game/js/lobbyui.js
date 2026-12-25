@@ -392,6 +392,7 @@ export function mountLobby(root, hooks, opts = {}) {
     if (gen !== roomGen) { try { if (volgende && volgende.cancel) volgende.cancel(); } catch (e) { devWarn('lobbyui', e); } return; }
     handle = volgende;
     hooks.addGuest(handle.transport);
+    if (hooks.onCode) hooks.onCode(formatRoom(room)); // #1844: ook wie het spel opende bewaart de code, voor Uitnodigen en Spelers
     set({ t: 'code', code: formatRoom(room) });
     if (hub) set({ t: 'spelers', lijst: rosterLijst(hub.roster), max: hub.roster.max });
   }
