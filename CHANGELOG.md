@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [0.72.0] - 2026-12-25
 - Land en bedrijf heeft het tabblad Overzicht terug: zonder dat tabblad waren percelen, personeel, ketens, markt en dagrapport niet te bereiken. Samen spelen: lokaal bij iedereen.
+- Samen spelen met een IP-adres: een gast ziet het adres van de host niet meer terug bij Spelers. Samen spelen: alleen bij gasten.
 - Sneller en lichter: de bomen en lantaarnpalen van de gemeente staan alleen nog binnen de stadskaart, zodat het spel bij het opstarten veel minder kaart vasthoudt. Samen spelen: lokaal bij iedereen.
 - Toetsaanwijzingen staan nu overal als toetsplaatje of knop die past bij wat je gebruikt (toetsenbord, controller of aanraakscherm) en volgen je eigen toetsinstellingen; "Klik op" is in de kaartuitleg "Kies" geworden. Samen spelen: ieder ziet de aanwijzingen voor het eigen apparaat.
 - Samen spelen: valt de verbinding met de openbare servers weg, dan probeert de serverlijst het zelf een paar keer opnieuw en is er een knop Opnieuw proberen; een lijst die niet meer wordt bijgewerkt zegt dat, en bij een zoekterm zie je hoeveel sessies passen (#1793). Samen spelen: per speler in het eigen menu; een openbare sessie komt na herstel terug in de lijst, een privésessie nooit.

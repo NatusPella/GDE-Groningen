@@ -10,7 +10,7 @@ const POLICY = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://*.goatcounter.com", // de anonieme bezoektelling van de webversie (webcount.js)
   "media-src 'self' blob:",
   "font-src 'self' data:",
   "worker-src 'self' blob:",

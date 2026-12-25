@@ -35,7 +35,7 @@ import { meedoenSchakelaarHtml } from './onlineconsentui.js';
 import { oskKnop } from './oskview.js';
 import { signaalHtml, spelersBladHtml, roepHtml, terugHtml, wachtkamerVoetHtml } from './samenspelers.js';
 import { updateDom } from './domupdate.js';
-import { readSession } from './coopsave.js';
+import { readSession, isIpCode } from './coopsave.js';
 import { groepAkkoord } from './coopgroep.js';
 import { stopCoopNet } from './coopnet.js';
 import { toonBevestiging } from './spelbevestig.js';
@@ -343,7 +343,8 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
     const rol = echteSessie(world) && world.coopNet.role;
     const prof = getSettings();
     const hub = rol === 'host' ? world.coopNet.hub : null;
-    const code = rijen.length && !(hub && hub.openbaar) ? sessionCode() : '';
+    const bewaard = sessionCode();
+    const code = rijen.length && !(hub && hub.openbaar) && (rol === 'host' || !isIpCode(bewaard)) ? bewaard : ''; // een code met een adres ziet een gast niet (constitutie 10)
     const ctx = { wachtkamer: gateOn() };
     const key = JSON.stringify([view, gekozen, code, bevestig, kanPassiefKiezen(world), passiefStandVan(world), prof.onlineNaam, prof.onlineKleur, prof.onlineFiguur, (world.coopRoster || []).map((x) => x && x.avatar && x.avatar.fig), prof.onlineMeedoen, profielFout, ctx.wachtkamer, ...rijen.map((r) => [r.slot, r.doet, r.verbinding, r.ms, r.afstandTekst, r.richting && r.richting.woord, r.passief, r.pvpInSpel, r.groep, r.leidt, playerMuteState(world, r.slot)])]);
     if (root.dataset.key === key && root.dataset.klaar) return;
