@@ -282,7 +282,7 @@ await t('Tab and arrow keys move cleanly across controls', async () => {
   await promise;
 });
 
-await t('wiring: launchchoiceui uses unified setup for solo and co-op; startscreen shows benchmark skip prompt', () => {
+await t('wiring: launchchoiceui uses unified setup for solo and co-op; startscreen measures in the background', () => {
   const lc = read('game/js/launchchoiceui.js');
   assert.equal(
     (lc.match(/openNewGameSetup\(/g) || []).length,
@@ -293,7 +293,7 @@ await t('wiring: launchchoiceui uses unified setup for solo and co-op; startscre
   assert.doesNotMatch(lc, /askDifficultyInMenu/, 'no separate difficulty modal chain in launchchoiceui');
 
   const ss = read('game/js/startscreen.js');
-  assert.match(ss, /Beeld instellen….*\{ESC\}.*\{SPACE\}/, 'benchmarkFirstRun shows explicit Esc/Space skip prompt');
+  assert.doesNotMatch(ss, /Beeld instellen…/, 'the first measurement runs in the background, without a waiting prompt (#1833)');
 });
 
 console.log(`newgamesetupui_test: ${n}/${n} ok`);
