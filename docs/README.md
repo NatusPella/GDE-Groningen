@@ -227,6 +227,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [PERF-BUDGETS.md](<PERF-BUDGETS.md>) | Naslag. Framebudgetten per systeem naast het doel van 60 beelden per seconde, gemaakt uit `scripts/perf/frame_budget.json` (#1321). |
 | [PERF-BASISMETING.md](<PERF-BASISMETING.md>) | Draaiboek. Stille basismeting van fps, haperingen, laadtijd en heap: voorwaarden, stappen en wat nog niet gemeten is (#1613). |
 | [HERTEST-STAND-21-12.md](<HERTEST-STAND-21-12.md>) | Gegenereerd. Hertest-stand 21-12: gesloten bugs en onafgevinkte checklistpunten per dekking (test, beeld, commit), uit `scripts/hertest_stand.mjs` (#1595, #1668). |
+| [HERTEST-NALOOP-24-12.md](<HERTEST-NALOOP-24-12.md>) | Naloop van de hertest op 24-12: gedragstests voor de klok op tegels en de start van de skûtsjesilen (#1668). |
 | [TRIAGE-22-12.md](<TRIAGE-22-12.md>) | Overdracht. Alle open issues op 22-12 ingedeeld: klaar, alleen beeld, meting, besluit of nog bouwen, met de vragen aan de eigenaar. |
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0, per werkstroom een eigen kopje. |
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | Besluiten voor release 0.72.0 per werkstroom, met afgewezen alternatieven; elk pakket heeft een eigen kopje. |
