@@ -67,7 +67,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PUBLICEER_TAG: ${{ inputs.publiceer_tag }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: gde-world
           path: uit
