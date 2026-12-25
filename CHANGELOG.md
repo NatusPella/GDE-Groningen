@@ -12,6 +12,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Na een mislukte missie kun je Lichte hulp nu ook met de controller (D-pad rechts, in een voertuig X) en op een aanraakscherm (achter Meer, in een voertuig de knop Toeter) aan- en uitzetten (#1845). Samen spelen: geldt voor wie de kaart met Lichte hulp ziet.
 
 ## [0.72.0] - 2026-12-25
+- Je kunt nu meer dan acht spellen bewaren. Ga je daarna terug naar een oudere versie, dan zie je daar je spellen zoals ze waren toen je bijwerkte. Samen spelen: per speler op het eigen apparaat.
 - De Android-versie vraagt nu minimaal Android 8.0. Samen spelen: per apparaat.
 - Verhaalteksten en stemlijsten worden per akte geladen, zodat het spel sneller opstart. Samen spelen: lokaal bij iedereen.
 - Toetsen en controllerknoppen zijn los in te stellen voor te voet, voertuigen, lucht en menu; zonder eigen keuze geldt je gewone indeling. Samen spelen: ieder stelt het eigen apparaat in.
