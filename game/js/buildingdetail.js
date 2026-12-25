@@ -219,7 +219,7 @@ const PART = {
         const s0 = s < 0 ? w.c - ww / 2 - 0.1 - sw : w.c + ww / 2 + 0.1;
         wbox(c.X, w.e, s0, s0 + sw, w.y0 - 0.05, w.y1 + 0.05, 0, 0.045, tone, G_DETAIL, FRONT | TOP);
         // two slats on each shutter
-        for (const k of [0.33, 0.66]) wquad(c.X, w.e, s0 + 0.03, s0 + sw - 0.03, w.y0 + (w.y1 - w.y0) * k, w.y0 + (w.y1 - w.y0) * k + 0.03, 0.05, shade(tone, 0.7));
+        for (const k of [0.33, 0.66]) wquad(c.X, w.e, s0 + 0.03, s0 + sw - 0.03, w.y0 + (w.y1 - w.y0) * k, w.y0 + (w.y1 - w.y0) * k + 0.03, 0.07, shade(tone, 0.7)); // 2,5 cm voor het luik (#917)
       }
     }
   },
@@ -238,7 +238,13 @@ const PART = {
   plint(c) {
     for (const e of c.rec.open) {
       if (e.len < 1.2) continue;
-      wbox(c.X, e, 0, e.len, 0.4, 0.47, 0, 0.075, 0x8c8a82, G_DETAIL, FRONT | TOP);
+      // de lijst stopt bij een deur: hij liep 1 cm voor het deurblad langs en knipperde (#917)
+      const gaps = c.rec.doors.filter((d) => d.e === e).map((d) => [d.c - d.w / 2 - 0.08, d.c + d.w / 2 + 0.08]).sort((p, q) => p[0] - q[0]);
+      let s = 0;
+      for (const [a, b] of [...gaps, [e.len, e.len]]) {
+        if (a - s > 0.05) wbox(c.X, e, s, a, 0.4, 0.47, 0, 0.075, 0x8c8a82, G_DETAIL, FRONT | TOP);
+        s = Math.max(s, b);
+      }
     }
   },
   // the doorstep: two steps, side cheeks, and an iron railing on old houses
@@ -328,9 +334,10 @@ const PART = {
     const e = rec.open.filter((q) => q !== rec.mainEdge && q.len >= 3.4).sort((p, q) => q.len - p.len)[0];
     if (!e || rec.depth < 2.6) return;
     const cc = e.len * 0.5, w = 2.45, h = 2.1, tone = [0xece8de, 0x8c8a82, 0x4a4e52][Math.floor(unit(c.seed, 50) * 3)];
-    wbox(X, e, cc - w / 2 - 0.1, cc + w / 2 + 0.1, 0, h + 0.1, 0, 0.075, shade(tone, 0.8), G_DETAIL, FRONT | SIDES | TOP);
-    wquad(X, e, cc - w / 2, cc + w / 2, 0.02, h, 0.09, tone);
-    for (let k = 1; k < 5; k++) wquad(X, e, cc - w / 2, cc + w / 2, (h * k) / 5 - 0.015, (h * k) / 5 + 0.015, 0.105, shade(tone, 0.6));
+    // voor de ramen, hun dorpels (13 cm) en kozijnen (14 cm) op die gevel langs, niet 5 mm ernaast (#917)
+    wbox(X, e, cc - w / 2 - 0.1, cc + w / 2 + 0.1, 0, h + 0.1, 0, 0.16, shade(tone, 0.8), G_DETAIL, FRONT | SIDES | TOP);
+    wquad(X, e, cc - w / 2, cc + w / 2, 0.02, h, 0.18, tone);
+    for (let k = 1; k < 5; k++) wquad(X, e, cc - w / 2, cc + w / 2, (h * k) / 5 - 0.015, (h * k) / 5 + 0.015, 0.2, shade(tone, 0.6));
   },
 };
 export const PART_NAMES = Object.keys(PART);

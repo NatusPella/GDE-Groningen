@@ -603,12 +603,13 @@ function addWindow(B, e, c, w, y0, y1, S, seed) {
 // De lagen liggen minstens 2 cm uit elkaar (de zfight_klein_test bewaakt dat): kozijn +2 cm, glas +5 cm, roeden +8 cm.
 function addErker(B, e, c, E, y0, y1, S, wallHex, seed) {
   const hw = E.hw, uit = E.uit, yb = Math.max(0.45, y0 - 0.3), yt = y1 + 0.3;
-  wallBox(B, e, c - hw, c + hw, yb, yt, 0, uit, shade(wallHex, 0.97), G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES | FACE_BOTTOM);
+  wallBox(B, e, c - hw, c + hw, yb, yt, 0, uit, shade(wallHex, 0.97), G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
   wallQuad(B, e, c - hw + 0.12, c + hw - 0.12, yb + 0.15, yt - 0.15, uit + 0.02, S.frame);
   const glass = GLASS_TONES[Math.floor(hash2(seed, y0 * 3.1) * GLASS_TONES.length)];
   wallQuad(B, e, c - hw + 0.2, c + hw - 0.2, yb + 0.22, yt - 0.22, uit + 0.05, glass, G_GLASS, edgePaneUV(e, hash2(seed * 1.31, y0 * 7.7 + c), PANE_GROUND, 2 * hw - 0.4, yt - yb - 0.44));
   for (const k of [-1 / 3, 1 / 3]) wallQuad(B, e, c + k * (hw - 0.2) * 2 - 0.025, c + k * (hw - 0.2) * 2 + 0.025, yb + 0.22, yt - 0.22, uit + 0.08, S.frame);
-  wallBox(B, e, c - hw - 0.05, c + hw + 0.05, yb - 0.07, yb, 0, uit + 0.08, S.sill, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
+  // de onderkant zit aan de dorpel, niet aan de erker: twee vlakken op dezelfde hoogte knipperden van onderen (#917)
+  wallBox(B, e, c - hw - 0.05, c + hw + 0.05, yb - 0.07, yb, 0, uit + 0.08, S.sill, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES | FACE_BOTTOM);
   wallBox(B, e, c - hw - 0.06, c + hw + 0.06, yt, yt + 0.07, 0, uit + 0.1, S.fascia, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
 }
 
@@ -1351,6 +1352,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
       for (let i = 0; i < n; i++) {
         const c = (i + 0.5) * bw;
         if (f === 0 && doorHere && i === doorBay) {
+          if (industrial && e.len <= 4) continue; // die krijgt hieronder zijn ene deur
           const dw = doorWide ? Math.min(1.7, bw - 0.4) : Math.min(1.0, bw - 0.4);
           if (dw > 0.7) {
             const dh = Math.min(2.25, Math.max(DOOR_MIN_H, floorH - 0.65));
@@ -1375,11 +1377,22 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     }
     if (industrial && e === mainEdge && e.len > 4) {
       const dw = Math.min(3.5, e.len * 0.4);
-      const c = e.len * (0.3 + 0.4 * r(14));
+      // de roldeur ligt nooit over de loopdeur heen (die twee lagen 1 cm uit elkaar en knipperden, #917): anders schuift hij
+      // naar de vrije kant, zo nodig smaller, en zonder 1,6 m vrije gevel komt hij niet
+      let c = e.len * (0.3 + 0.4 * r(14)), rw = dw;
+      const man = entrance && entrance.e === e ? entrance : null;
+      if (man && Math.abs(c - man.c) < (rw + man.w) / 2 + 0.3) {
+        const lo = man.c - man.w / 2 - 0.3, hi = man.c + man.w / 2 + 0.3, right = e.len - hi > lo;
+        rw = Math.min(rw, (right ? e.len - hi : lo) - 0.2);
+        c = right ? hi + rw / 2 : lo - rw / 2;
+      }
       const dh = Math.min(3.2, depth - 0.5);
-      wallBox(B, e, c - dw / 2 - 0.1, c + dw / 2 + 0.1, 0, dh + 0.1, 0, 0.04, 0x3a3c3e, G_DETAIL, FACE_FRONT | FACE_SIDES | FACE_TOP);
-      wallQuad(B, e, c - dw / 2, c + dw / 2, 0, dh, 0.055, 0x8a8c8e);
-      for (let k = 1; k < 6; k++) wallQuad(B, e, c - dw / 2, c + dw / 2, (dh * k) / 6 - 0.02, (dh * k) / 6 + 0.02, 0.07, 0x6a6c6e);
+      if (rw >= 1.6) {
+        // voor de ramen en hun dorpels (tot 6 cm) langs, die achter de roldeur vallen
+        wallBox(B, e, c - rw / 2 - 0.1, c + rw / 2 + 0.1, 0, dh + 0.1, 0, 0.09, 0x3a3c3e, G_DETAIL, FACE_FRONT | FACE_SIDES | FACE_TOP);
+        wallQuad(B, e, c - rw / 2, c + rw / 2, 0, dh, 0.11, 0x8a8c8e);
+        for (let k = 1; k < 6; k++) wallQuad(B, e, c - rw / 2, c + rw / 2, (dh * k) / 6 - 0.02, (dh * k) / 6 + 0.02, 0.13, 0x6a6c6e);
+      }
     } else if (industrial && e === mainEdge) {
       const dw = Math.min(1, e.len - 0.6), dh = Math.max(Math.min(DOOR_MIN_H, depth - 0.2), Math.min(2.1, depth - 0.3));
       addDoor(B, e, e.len / 2, dw, S, { h: dh, transom: dh + 0.6 <= depth });

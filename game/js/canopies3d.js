@@ -15,6 +15,7 @@ const SLAB = 0.28;
 // Luifels uit OSM liggen soms over elkaar op dezelfde hoogte (twee dakplaten van een station): elke luifel schuift per
 // volgnummer (8 stappen) 1 cm op, zodat hun boven- en onderkant niet in dezelfde diepte vallen (#382)
 export const CANOPY_STAGGER = 0.01;
+const CANOPY_SHIFT = 0.007; // (#917) verschuiving opzij per trede (m)
 const POST_W = 0.18;
 const POST_SPACING = 7;
 
@@ -160,7 +161,8 @@ function canopyGroup(map, list, props) {
     const geo = new THREE.ExtrudeGeometry(shape, { depth: SLAB, bevelEnabled: false });
     geo.rotateX(Math.PI / 2);
     const base = canopyBase(map, pts);
-    geo.translate(0, base + CANOPY_Y + SLAB + stap * CANOPY_STAGGER, 0);
+    // (#917) ook opzij een trede: luifels met een gedeelde rand hadden hun zijkanten in hetzelfde vlak
+    geo.translate(stap * CANOPY_SHIFT, base + CANOPY_Y + SLAB + stap * CANOPY_STAGGER, stap * CANOPY_SHIFT * 0.7);
     const big = ringArea2(pts) > BIG_CANOPY;
     const slab = new THREE.Mesh(geo, big ? solarMaterial() : slabMat);
     slab.name = 'kap-plaat';
@@ -172,7 +174,7 @@ function canopyGroup(map, list, props) {
     if (overPerron(map, pts)) {
       const under = new THREE.ShapeGeometry(shape);
       under.rotateX(Math.PI / 2);
-      under.translate(0, base + CANOPY_Y - 0.035 + stap * CANOPY_STAGGER, 0);
+      under.translate(stap * CANOPY_SHIFT, base + CANOPY_Y - 0.035 + stap * CANOPY_STAGGER, stap * CANOPY_SHIFT * 0.7);
       const underMesh = new THREE.Mesh(under, perronUnderMat);
       underMesh.name = 'perronkap-onder';
       underMesh.receiveShadow = false;
