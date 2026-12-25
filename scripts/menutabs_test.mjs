@@ -59,8 +59,9 @@ t('sub-tabbladen van Spel, Verhaal en Boerderij', () => {
 t('Bedrijven: alleen wat je bezit, plus Te koop', () => {
   const ids = (owned) => visibleParts('bedrijven', { sections: secties, owned }).map((p) => p.id);
   assert.deepEqual(ids({}), ['tekoop']);
-  assert.deepEqual(ids({ woningen: true }), ['woningen', 'tekoop']);
+  assert.deepEqual(ids({ woningen: true }), ['overzicht', 'woningen', 'tekoop']);
   assert.deepEqual(ids({ boerderij: true, winkels: true, snack: true, woningen: true, club: true }), [
+    'overzicht',
     'boerderij',
     'horeca',
     'winkels',
