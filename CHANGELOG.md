@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
 
 ## [0.72.0] - 2026-12-25
 - Sneller en lichter: de bomen en lantaarnpalen van de gemeente staan alleen nog binnen de stadskaart, zodat het spel bij het opstarten veel minder kaart vasthoudt. Samen spelen: lokaal bij iedereen.
