@@ -1,5 +1,5 @@
 import { blurForGameKey } from './spacegate.js';
-import { keyTranslation } from './controls.js';
+import { BIND_CONTEXTS, bindContextFor, getActiveBindContext, keyTranslation } from './controls.js';
 import { muisTabel } from './muisbinds.js';
 import { onSettingsChange } from './settings.js';
 import { probe } from './hitchprobe.js';
@@ -67,9 +67,11 @@ export class Input {
     this.padKeys = new Set();
     this.padAxis = [0, 0];
     this.padLook = false;
-    // rebound keys (Instellingen > Besturing): physical key -> canonical key
-    this._remap = new Map();
+    // rebound keys (Instellingen > Besturing): physical key -> canonical key, per context
+    this._remaps = Object.fromEntries(BIND_CONTEXTS.map((c) => [c, keyTranslation({}, c)]));
+    this._remap = this._remaps.foot;
     this._remapByCode = new Map();
+    this.getContext = null; // gamepad.js/main.js: returns the active remapping context ('foot' | 'vehicle' | 'aircraft' | 'menu')
     this.captureKey = null;
     this.blocked = false; // samen spelen: de wereld loopt door achter een menu, de lokale invoer staat stil (main.js)
     this.stil = 0; // samen spelen: een gast speelt lokaal een activiteit (hengelen); zijn lichaam bij de host staat stil zolang dit > 0 (aftellend per beeld, coopgastlokaal.js)
@@ -85,7 +87,7 @@ export class Input {
     this.captureMouse = null; // pausemenu.js: de volgende muisknop wordt de nieuwe binding
     onSettingsChange((st, key) => {
       if (!key || key === 'muisBinds') this._muis = muisTabel(st.muisBinds);
-      if (!key || key === 'keyBinds') this._remap = keyTranslation(st.keyBinds);
+      if (!key || key === 'keyBinds') this.setKeyBinds(st.keyBinds);
       if (!key || key === 'tikStand') { this._tik = tapActions(st.tikStand); this._tikWis(); }
     });
 
@@ -191,6 +193,19 @@ export class Input {
     else if (actie === 'richten') this.setAim(down);
   }
 
+  setKeyBinds(binds) {
+    this._remaps = Object.fromEntries(BIND_CONTEXTS.map((c) => [c, keyTranslation(binds, c)]));
+    this._remap = this._remaps.foot;
+  }
+
+  _activeRemap() {
+    if (this._remaps && this._remap === this._remaps.foot) {
+      const ctx = this.getContext ? bindContextFor(this.getContext()) : getActiveBindContext();
+      return this._remaps[ctx] || this._remap;
+    }
+    return this._remap;
+  }
+
   _translate(e) {
     if (e.__gde) return;
     // a real key hands the hints back to the keyboard (gamepad.js)
@@ -210,16 +225,20 @@ export class Input {
     }
     // a shortcut (Cmd, Alt, Ctrl) is not a game key - unless Ctrl is held as the game's own key (crouch): a rebound key
     // then still stands in for its action. The release of a key that went down translated is always translated back,
-    // whatever is held by then; else that action stays stuck.
+    // whatever is held or which context is active by then; else that action stays stuck.
     const shortcut = e.metaKey || e.altKey || (e.ctrlKey && raw !== 'control' && !this.keys.has('control'));
     let canon;
     if (e.type === 'keyup' && e.code && this._remapByCode.has(e.code)) {
       canon = this._remapByCode.get(e.code);
       this._remapByCode.delete(e.code);
     } else {
+      // If a key went down untranslated (e.g. before a context switch), let its keyup pass through
+      // untranslated so the bubble listener releases the original key instead of swallowing it.
+      if (e.type === 'keyup' && e.code && this._byCode.has(e.code)) return;
       if (shortcut) return;
-      if (!this._remap.size || !this._remap.has(raw) || isTextField(e.target)) return;
-      canon = this._remap.get(raw);
+      const remap = this._activeRemap();
+      if (!remap || !remap.size || !remap.has(raw) || isTextField(e.target)) return;
+      canon = remap.get(raw);
       if (e.type === 'keydown' && e.code) this._remapByCode.set(e.code, canon);
     }
     e.preventDefault();

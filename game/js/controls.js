@@ -63,6 +63,113 @@ const CANON = new Set(KEY_ACTIONS.map(([k]) => k));
 // keys that can never be bound: they open menus, confirm or are the fixed alternatives
 const FIXED = new Set(['escape', 'enter', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'meta', 'alt', 'altgraph', 'capslock', 'contextmenu', 'dead', 'unidentified', 'process', 'f11', 'f12']);
 
+// Four user-facing remapping contexts: keys and controller buttons are scoped per context
+// so flight, vehicle, on-foot and menu bindings never collide across mutually exclusive modes.
+export const BIND_CONTEXTS = ['foot', 'vehicle', 'aircraft', 'menu'];
+export const BIND_CONTEXT_TABS = [
+  ['foot', 'Te voet'],
+  ['vehicle', 'Voertuigen'],
+  ['aircraft', 'Lucht'],
+  ['menu', 'Menu'],
+];
+
+// Maps every live gameplay situation (gamepad.js context() / PAD_MAPS) to one remapping context.
+const SITUATION_TO_CONTEXT = {
+  aircraft: 'aircraft',
+  plane: 'aircraft',
+  heli: 'aircraft',
+  pigeon: 'aircraft',
+  vehicle: 'vehicle',
+  vehicleManual: 'vehicle',
+  bus: 'vehicle',
+  skutsje: 'vehicle',
+  trekker: 'vehicle',
+  train: 'vehicle',
+  menu: 'menu',
+  osk: 'menu',
+  film: 'menu',
+  vliegschool: 'menu',
+  foot: 'foot',
+  minigame: 'foot',
+  zit: 'foot',
+  coopvraag: 'foot',
+  zinnenwiel: 'foot',
+  hengelen: 'foot',
+  klokken: 'foot',
+  pannenkoek: 'foot',
+  klimtoren: 'foot',
+  voetbal: 'foot',
+  foodtruck: 'foot',
+};
+
+export function bindContextFor(situation) {
+  if (typeof situation !== 'string' || !situation) return 'foot';
+  return SITUATION_TO_CONTEXT[situation] || 'foot';
+}
+
+let contextProvider = null;
+let contextOverride = null;
+export function setContextProvider(fn) { contextProvider = typeof fn === 'function' ? fn : null; }
+export function getActiveBindContext() {
+  if (contextOverride) return contextOverride;
+  return contextProvider ? bindContextFor(contextProvider()) : 'foot';
+}
+export function withBindContext(ctx, fn) {
+  const prev = contextOverride;
+  contextOverride = ctx ? bindContextFor(ctx) : null;
+  try { return fn(); } finally { contextOverride = prev; }
+}
+
+// Binds use a flat base map `{ canonical: physical }` at top level (directly readable by older
+// versions) plus optional per-context diff maps (`{ foot?, vehicle?, aircraft?, menu? }`).
+// Any context without its own override falls back to the flat base, and every context uses the
+// full `KEY_ACTIONS` list so newly added keys are never omitted.
+function normalizeFlatKeyMap(binds) {
+  const out = {};
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return out;
+  for (const [c] of KEY_ACTIONS) {
+    const p = binds[c];
+    if (typeof p !== 'string' || !isBindableKey(p) || p === defaultKey(c)) continue;
+    out[c] = p;
+  }
+  // Een actie die er later bij kwam (G, 11-12) en waarvan de standaardtoets al door een eerdere keuze van de speler bezet is: die
+  // ruilt naar de vrijgekomen toets van die keuze (zoals bindKey ruilt), zodat een bewaarde indeling nooit verdwijnt.
+  for (const c of LATER_ACTIONS) {
+    if (!CANON.has(c) || out[c] !== undefined) continue;
+    const holder = KEY_ACTIONS.find(([o]) => o !== c && out[o] === defaultKey(c));
+    if (!holder) continue;
+    const free = defaultKey(holder[0]);
+    if (KEY_ACTIONS.every(([o]) => (out[o] || defaultKey(o)) !== free)) out[c] = free;
+  }
+  const seen = new Set();
+  for (const [c] of KEY_ACTIONS) {
+    const p = out[c] || defaultKey(c);
+    if (seen.has(p)) delete out[c];
+    seen.add(out[c] || defaultKey(c));
+  }
+  // a reset entry can collide again; fall back to the defaults then
+  const all = KEY_ACTIONS.map(([c]) => out[c] || defaultKey(c));
+  if (new Set(all).size !== all.length) return {};
+  return out;
+}
+
+function normalizeContextKeyDiff(ctxBinds, base) {
+  if (!ctxBinds || typeof ctxBinds !== 'object' || Array.isArray(ctxBinds)) return {};
+  const eff = {};
+  for (const [c] of KEY_ACTIONS) {
+    const p = ctxBinds[c];
+    eff[c] = typeof p === 'string' && isBindableKey(p) ? p : (base[c] || defaultKey(c));
+  }
+  const all = KEY_ACTIONS.map(([c]) => eff[c]);
+  if (new Set(all).size !== all.length) return {};
+  const diff = {};
+  for (const [c] of KEY_ACTIONS) {
+    const basePhys = base[c] || defaultKey(c);
+    if (eff[c] !== basePhys) diff[c] = eff[c];
+  }
+  return diff;
+}
+
 export function isBindableKey(k) {
   if (typeof k !== 'string' || !k || FIXED.has(k)) return false;
   if (/^f\d+$/.test(k)) return false;
@@ -79,67 +186,77 @@ let platformKeys = typeof window !== 'undefined' && !inDesktopApp() ? BROWSER_KE
 export function setKeyPlatform(kind) { platformKeys = kind === 'browser' ? BROWSER_KEYS : {}; }
 export function defaultKey(canon) { return platformKeys[canon] || canon; }
 
-// binds: { canonical: physical } holding only the keys changed from the
-// platform's defaults.
-export function physicalKey(binds, canon) {
-  const p = binds && binds[canon];
-  return typeof p === 'string' && p ? p : defaultKey(canon);
+// Resolves the physical key for `canon` in `ctx` (defaults to the active gameplay context).
+// A situation without its own override falls back to the flat base layout; `ctx === 'all'`
+// or `ctx === null` reads the flat base layout directly.
+export function physicalKey(binds, canon, ctx = getActiveBindContext()) {
+  if (binds && typeof binds === 'object') {
+    if (ctx !== 'all' && ctx !== null) {
+      const ov = binds[bindContextFor(ctx)];
+      if (ov && typeof ov === 'object' && typeof ov[canon] === 'string' && ov[canon]) return ov[canon];
+    }
+    if (typeof binds[canon] === 'string' && binds[canon]) return binds[canon];
+  }
+  return defaultKey(canon);
 }
 
-// Binds `canon` to the physical key `phys`. A key already in use by another
-// action swaps over to the old key of `canon`, so no key ever does two things.
-// Returns the new binds and the action that moved (or null).
-export function bindKey(binds, canon, phys) {
-  const out = { ...(binds || {}) };
-  if (!CANON.has(canon) || !isBindableKey(phys)) return { binds: out, swapped: null };
-  const old = physicalKey(out, canon);
-  let swapped = null;
-  for (const [c] of KEY_ACTIONS) {
-    if (c !== canon && physicalKey(out, c) === phys) { out[c] = old; swapped = c; }
+// Binds `canon` to the physical key `phys`. Without `ctx` (or with `'all'` / `null`),
+// edits the flat base layout so every context without an override inherits it. With a
+// specific `ctx`, swaps only inside that context and stores only the diff against the base.
+export function bindKey(binds, canon, phys, ctx) {
+  const norm = normalizeKeyBinds(binds);
+  if (!CANON.has(canon) || !isBindableKey(phys)) return { binds: norm, swapped: null };
+  if (ctx === undefined || ctx === null || ctx === 'all') {
+    const base = normalizeFlatKeyMap(norm);
+    const old = base[canon] || defaultKey(canon);
+    let swapped = null;
+    for (const [c] of KEY_ACTIONS) {
+      if (c !== canon && (base[c] || defaultKey(c)) === phys) { base[c] = old; swapped = c; }
+    }
+    base[canon] = phys;
+    const combined = { ...base };
+    for (const c of BIND_CONTEXTS) if (norm[c]) combined[c] = norm[c];
+    return { binds: normalizeKeyBinds(combined), swapped };
   }
-  out[canon] = phys;
-  return { binds: normalizeKeyBinds(out), swapped };
+  const c = bindContextFor(ctx);
+  const cur = {};
+  for (const [k] of KEY_ACTIONS) cur[k] = physicalKey(norm, k, c);
+  const old = cur[canon];
+  let swapped = null;
+  for (const [a] of KEY_ACTIONS) {
+    if (a !== canon && cur[a] === phys) { cur[a] = old; swapped = a; }
+  }
+  cur[canon] = phys;
+  return { binds: normalizeKeyBinds({ ...norm, [c]: cur }), swapped };
 }
 
 // Drops unknown, identity and duplicate entries (a damaged save) so the
-// result is always a clean one-key-per-action table.
+// result is always a clean flat base plus optional per-context diffs.
 export function normalizeKeyBinds(binds) {
-  const out = {};
-  if (!binds || typeof binds !== 'object') return out;
-  const used = new Map();
-  for (const [c] of KEY_ACTIONS) used.set(c, c);
-  for (const [c] of KEY_ACTIONS) {
-    const p = binds[c];
-    if (typeof p !== 'string' || !isBindableKey(p) || p === defaultKey(c)) continue;
-    out[c] = p;
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
+  const base = normalizeFlatKeyMap(binds);
+  const out = { ...base };
+  for (const c of BIND_CONTEXTS) {
+    if (!binds[c] || typeof binds[c] !== 'object' || Array.isArray(binds[c])) continue;
+    const diff = normalizeContextKeyDiff(binds[c], base);
+    if (Object.keys(diff).length) out[c] = diff;
   }
-  // Een actie die er later bij kwam (G, 11-12) en waarvan de standaardtoets al door een eerdere keuze van de speler bezet is: die
-  // ruilt naar de vrijgekomen toets van die keuze (zoals bindKey ruilt), zodat een bewaarde indeling nooit verdwijnt.
-  for (const c of LATER_ACTIONS) {
-    if (out[c] !== undefined) continue;
-    const holder = KEY_ACTIONS.find(([o]) => o !== c && out[o] === defaultKey(c));
-    if (!holder) continue;
-    const free = defaultKey(holder[0]);
-    if (KEY_ACTIONS.every(([o]) => physicalKey(out, o) !== free)) out[c] = free;
-  }
-  const seen = new Set();
-  for (const [c] of KEY_ACTIONS) {
-    const p = physicalKey(out, c);
-    if (seen.has(p)) delete out[c];
-    seen.add(physicalKey(out, c));
-  }
-  // a reset entry can collide again; fall back to the defaults then
-  const all = KEY_ACTIONS.map(([c]) => physicalKey(out, c));
-  if (new Set(all).size !== all.length) return {};
   return out;
 }
 
 // physical key -> canonical key; a canonical key that was bound away maps to
 // null (it does nothing now). Keys not in the table pass through unchanged.
-export function keyTranslation(binds) {
+export function keyTranslation(binds, ctx = getActiveBindContext()) {
+  const c = ctx === 'all' || ctx === null ? 'all' : bindContextFor(ctx);
   const map = new Map();
-  for (const [c] of KEY_ACTIONS) if (physicalKey(binds, c) !== c) map.set(c, null);
-  for (const [c] of KEY_ACTIONS) { const p = physicalKey(binds, c); if (p !== c) map.set(p, c); }
+  for (const [a] of KEY_ACTIONS) {
+    const p = physicalKey(binds, a, c);
+    if (p !== a) map.set(a, null);
+  }
+  for (const [a] of KEY_ACTIONS) {
+    const p = physicalKey(binds, a, c);
+    if (p !== a) map.set(p, a);
+  }
   return map;
 }
 
@@ -148,8 +265,8 @@ export function keyName(k) {
   return KEY_NAMES[k] || String(k).toUpperCase();
 }
 // The key an action is on now, for running text: 'Ctrl', 'Spatie', 'C'.
-export function keyWord(binds, canon) {
-  const n = keyName(physicalKey(binds, canon));
+export function keyWord(binds, canon, ctx = getActiveBindContext()) {
+  const n = keyName(physicalKey(binds, canon, ctx));
   return n.length > 1 && /^[A-Z]+$/.test(n) ? n[0] + n.slice(1).toLowerCase() : n;
 }
 
@@ -168,34 +285,83 @@ export const PAD_BUTTONS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 
 // buttons the player may move around (Start always opens the pause menu)
 export const PAD_REMAPPABLE = PAD_BUTTONS.filter((b) => b !== 'start');
 
-// binds: { slot: physical button } - a permutation, only changed entries.
-export function physicalButton(binds, slot) {
-  const p = binds && binds[slot];
-  return PAD_REMAPPABLE.includes(p) ? p : slot;
+// Resolves the physical button for `slot` in `ctx` (defaults to the active gameplay context).
+// A situation without its own override falls back to the flat base layout; `ctx === 'all'`
+// or `ctx === null` reads the flat base layout directly.
+export function physicalButton(binds, slot, ctx = getActiveBindContext()) {
+  if (binds && typeof binds === 'object') {
+    if (ctx !== 'all' && ctx !== null) {
+      const ov = binds[bindContextFor(ctx)];
+      if (ov && typeof ov === 'object' && PAD_REMAPPABLE.includes(ov[slot])) return ov[slot];
+    }
+    if (PAD_REMAPPABLE.includes(binds[slot])) return binds[slot];
+  }
+  return slot;
 }
 
-export function bindButton(binds, slot, phys) {
-  const out = { ...(binds || {}) };
-  if (!PAD_REMAPPABLE.includes(slot) || !PAD_REMAPPABLE.includes(phys)) return { binds: out, swapped: null };
-  const old = physicalButton(out, slot);
-  let swapped = null;
-  for (const s of PAD_REMAPPABLE) if (s !== slot && physicalButton(out, s) === phys) { out[s] = old; swapped = s; }
-  out[slot] = phys;
-  return { binds: normalizePadBinds(out), swapped };
-}
-
-export function normalizePadBinds(binds) {
+function normalizeFlatPadMap(binds) {
   const out = {};
-  if (!binds || typeof binds !== 'object') return out;
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return out;
   for (const s of PAD_REMAPPABLE) if (PAD_REMAPPABLE.includes(binds[s]) && binds[s] !== s) out[s] = binds[s];
-  const all = PAD_REMAPPABLE.map((s) => physicalButton(out, s));
+  const all = PAD_REMAPPABLE.map((s) => out[s] || s);
   return new Set(all).size === all.length ? out : {};
 }
 
-// physical button -> the slot it plays
-export function buttonSlots(binds, layout) {
+function normalizeContextPadDiff(ctxBinds, base) {
+  if (!ctxBinds || typeof ctxBinds !== 'object' || Array.isArray(ctxBinds)) return {};
+  const eff = {};
+  for (const s of PAD_REMAPPABLE) {
+    eff[s] = PAD_REMAPPABLE.includes(ctxBinds[s]) ? ctxBinds[s] : (base[s] || s);
+  }
+  const all = PAD_REMAPPABLE.map((s) => eff[s]);
+  if (new Set(all).size !== all.length) return {};
+  const diff = {};
+  for (const s of PAD_REMAPPABLE) {
+    const basePhys = base[s] || s;
+    if (eff[s] !== basePhys) diff[s] = eff[s];
+  }
+  return diff;
+}
+
+export function bindButton(binds, slot, phys, ctx) {
+  const norm = normalizePadBinds(binds);
+  if (!PAD_REMAPPABLE.includes(slot) || !PAD_REMAPPABLE.includes(phys)) return { binds: norm, swapped: null };
+  if (ctx === undefined || ctx === null || ctx === 'all') {
+    const base = normalizeFlatPadMap(norm);
+    const old = base[slot] || slot;
+    let swapped = null;
+    for (const s of PAD_REMAPPABLE) if (s !== slot && (base[s] || s) === phys) { base[s] = old; swapped = s; }
+    base[slot] = phys;
+    const combined = { ...base };
+    for (const c of BIND_CONTEXTS) if (norm[c]) combined[c] = norm[c];
+    return { binds: normalizePadBinds(combined), swapped };
+  }
+  const c = bindContextFor(ctx);
+  const cur = {};
+  for (const s of PAD_REMAPPABLE) cur[s] = physicalButton(norm, s, c);
+  const old = cur[slot];
+  let swapped = null;
+  for (const s of PAD_REMAPPABLE) if (s !== slot && cur[s] === phys) { cur[s] = old; swapped = s; }
+  cur[slot] = phys;
+  return { binds: normalizePadBinds({ ...norm, [c]: cur }), swapped };
+}
+
+export function normalizePadBinds(binds) {
+  if (!binds || typeof binds !== 'object' || Array.isArray(binds)) return {};
+  const base = normalizeFlatPadMap(binds);
+  const out = { ...base };
+  for (const c of BIND_CONTEXTS) {
+    if (!binds[c] || typeof binds[c] !== 'object' || Array.isArray(binds[c])) continue;
+    const diff = normalizeContextPadDiff(binds[c], base);
+    if (Object.keys(diff).length) out[c] = diff;
+  }
+  return out;
+}
+
+// physical button -> the slot it plays (for the active context)
+export function buttonSlots(binds, layout, ctx = getActiveBindContext()) {
   const m = {};
-  for (const s of PAD_BUTTONS) m[nintendoSwap(physicalButton(binds, s), layout)] = s;
+  for (const s of PAD_BUTTONS) m[nintendoSwap(physicalButton(binds, s, ctx), layout)] = s;
   return m;
 }
 
@@ -443,6 +609,31 @@ export function padInfo(id, mapping = '') {
   if (!id) note = 'Geen controller gevonden. Druk op een knop.';
   else if (!standard) note = 'Dit pad meldt geen standaardindeling: de knoppen kunnen verkeerd liggen. Zet de controller in de standaardmodus (letterknoppen), of kies bij Controllerindeling de juiste indeling.';
   return { family, name: id ? name : '', standard, note };
+}
+
+// What a button does in a specific remapping context ('foot', 'vehicle', 'aircraft', 'menu'),
+// for the tabbed controller remap list.
+export function slotUseInContext(slot, ctx = 'foot') {
+  const c = bindContextFor(ctx);
+  if (c === 'menu') {
+    const m = PAD_MAPS.menu[slot];
+    return m && MENU_WORDS[m] ? MENU_WORDS[m][0].toUpperCase() + MENU_WORDS[m].slice(1) : (m ? describe(m) : '');
+  }
+  if (c === 'aircraft') {
+    const parts = [];
+    const add = (mapName, prefix) => {
+      const v = PAD_MAPS[mapName] && PAD_MAPS[mapName][slot];
+      if (!v) return;
+      const d = describe(v);
+      if (d && !parts.some((p) => p.toLowerCase().endsWith(d.toLowerCase()))) parts.push(`${prefix}: ${d}`);
+    };
+    add('heli', 'Heli');
+    add('plane', 'Vliegtuig');
+    add('pigeon', 'Duif');
+    return parts.join(' · ');
+  }
+  const v = PAD_MAPS[c] && PAD_MAPS[c][slot];
+  return v ? describe(v) || '' : '';
 }
 
 // UX-audit 23-11 (S10): wat een knop doet per context, voor de kolommen Te voet, Rijden en Menu in Besturing. Rijden is leeg

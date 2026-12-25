@@ -37,7 +37,7 @@ import { provinceMapBounds } from './provincemap.js';
 import { getSettings } from './settings.js';
 import { markerColors } from './a11y.js';
 import { keyWord } from './controls.js';
-const downKey = () => keyWord(getSettings().keyBinds, 'control');
+const downKey = () => keyWord(getSettings().keyBinds, 'control', 'aircraft');
 import { getVehicleMesh } from './models3d_vehicles.js';
 import { poseHeliRotors, updateHeliDust, ROTOR_Y } from './heli3d.js';
 import { getScene } from './scene3d.js';

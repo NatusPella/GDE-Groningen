@@ -25,8 +25,9 @@ const KEY_LABELS = { ' ': 'SPATIE', SPACE: 'SPATIE', ENTER: 'Enter', SHIFT: 'SHI
 export function glyphHtml(token, opts = {}) {
   let inner;
   const gk = esc(token);
+  const ctx = opts.ctx;
   if (token === 'WASD') {
-    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'w'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'a'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 's'))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'd'))}</span></span>`;
+    inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'w', ctx))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'a', ctx))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 's', ctx))}</span><span class="hud-key is-kbg">${keyInner(physicalKey(getSettings().keyBinds, 'd', ctx))}</span></span>`;
   } else if (token === 'ARROWS') {
     inner = `<span class="hud-wasd" data-gk="${gk}"><span class="hud-key is-kbg">${keyInner('arrowup')}</span><span class="hud-key is-kbg">${keyInner('arrowleft')}</span><span class="hud-key is-kbg">${keyInner('arrowdown')}</span><span class="hud-key is-kbg">${keyInner('arrowright')}</span></span>`;
   } else if (MOUSE_TOKENS.includes(token)) {
@@ -35,7 +36,7 @@ export function glyphHtml(token, opts = {}) {
     inner = `<span class="hud-mouse-g" data-gk="${gk}">` + (mg ? `<span class="pad-g pad-kn pad-key pad-mouse" data-set="keys"${inkAttr('keys', mg.char)} role="img" aria-label="${mg.word}">${mg.char}</span>` : MOUSE_SVG({ LMB: 'l', RMB: 'r', MOUSE: 'move', WHEEL: 'w', MMB: 'w', DRAG: 'move' }[token])) + '</span>';
   } else {
     const canon = tokenKey(token);
-    const phys = physicalKey(getSettings().keyBinds, canon);
+    const phys = physicalKey(getSettings().keyBinds, canon, ctx);
     const gi = keyGlyphInner(phys);
     const label = phys !== canon ? keyName(phys) : (KEY_LABELS[token] || token);
     inner = `<span class="hud-key${gi ? ' is-kbg' : ''}" data-gk="${gk}">` + (gi || esc(label)) + '</span>';
@@ -48,10 +49,10 @@ export function glyphHtml(token, opts = {}) {
 // De tekst van een toets op een minigamebord (minigamekit.js key): de toets waar de actie nu op staat (besluit eigenaar 11-12:
 // toetsen overal aanpasbaar, ook in minigames en voertuigen). Een woord dat geen aanpasbare toets is ('Muis', '&larr;') blijft staan.
 // binds: de toetsindeling (getSettings().keyBinds).
-export function boundKeyText(token, binds = getSettings().keyBinds) {
+export function boundKeyText(token, binds = getSettings().keyBinds, ctx) {
   const t = String(token ?? '');
   const canon = tokenKey(t === 'Spatie' ? 'SPACE' : t);
-  const phys = physicalKey(binds, canon);
+  const phys = physicalKey(binds, canon, ctx);
   return phys !== canon ? keyName(phys) : t;
 }
 
@@ -62,7 +63,7 @@ function keyCap(k) {
 // A keyboard key as an icon of the Kenney Input Prompts set (game/fonts/input, CC0): the glyph draws its own key
 // (arrow, Enter, Esc, space bar, letter), so the plate around it steps back (.is-kbg in a11y.css). A key without a glyph keeps its word.
 const KEY_LABEL = { ' ': 'Spatie', shift: 'Shift', control: 'Ctrl', tab: 'Tab', backspace: 'Backspace', escape: 'Esc', enter: 'Enter', arrowup: 'Pijl omhoog', arrowdown: 'Pijl omlaag', arrowleft: 'Pijl links', arrowright: 'Pijl rechts', '[': 'Haakje open', ']': 'Haakje sluiten' };
-function keyGlyphInner(phys) {
+export function keyGlyphInner(phys) {
   const k = String(phys);
   const g = keyGlyph(k === ' ' ? 'space' : k === 'control' ? 'ctrl' : k);
   if (!g) return null;
@@ -97,7 +98,7 @@ export function hintCapHtml(label) {
   const kg = keyLabelGlyph(label);
   return `<span class="m-kc is-kbg">${kg || keyLabelHtml(label)}</span>`;
 }
-const keyInner = (phys) => keyGlyphInner(phys) || esc(keyName(phys));
+export const keyInner = (phys) => keyGlyphInner(phys) || esc(keyName(phys));
 
 // Running text (already HTML-escaped) with keys as keycaps: {E}, {SPACE}, {LMB}, [E], (E), and the
 // spoken forms "druk (op) E", "houd E". New texts use {TOKEN}: it follows rebinding and the pad.
@@ -180,28 +181,29 @@ function readActivePad(opts) {
 }
 
 export function plainKeyText(text, opts = {}) {
+  const o = typeof opts === 'string' ? { ctx: opts } : (opts || {});
   const settings = getSettings();
-  const keyBinds = opts.keyBinds || settings.keyBinds || {};
-  const padBinds = opts.padBinds || settings.padBinds || {};
-  const device = opts.device || getDevice();
-  const pad = readActivePad(opts);
-  const ctx = opts.ctx || pad.ctx || 'foot';
+  const keyBinds = o.keyBinds || settings.keyBinds || {};
+  const padBinds = o.padBinds || settings.padBinds || {};
+  const device = o.device || getDevice();
+  const pad = readActivePad(o);
+  const ctx = o.ctx || pad.ctx || 'foot';
   const root = typeof document !== 'undefined' && document.documentElement;
-  const isTouch = opts.device ? opts.device === 'touch' : (!pad.active && device !== 'kb' && (device === 'touch' || (!!root && root.classList.contains('touch-play'))));
-  const touchCtx = opts.touchCtx || (root && root.dataset && root.dataset.touchCtx) || 'foot';
+  const isTouch = o.device ? o.device === 'touch' : (!pad.active && device !== 'kb' && (device === 'touch' || (!!root && root.classList.contains('touch-play'))));
+  const touchCtx = o.touchCtx || (root && root.dataset && root.dataset.touchCtx) || 'foot';
   return String(text).replace(BRACE_KEY_RE, (m, k) => {
-    const kbLabel = PLAIN_NAMES[k] || keyName(physicalKey(keyBinds, tokenKey(k)));
+    const kbLabel = PLAIN_NAMES[k] || keyName(physicalKey(keyBinds, tokenKey(k), o.ctx));
     if (isTouch) {
       const label = touchLabelForToken(k, touchCtx);
       return label || kbLabel;
     }
     if (pad.active) {
       if (k === 'WASD' && PAD_MAPS[ctx] && PAD_MAPS[ctx].stick === 'steer') {
-        return ['rt', 'lt', 'lstick'].map((s) => padSlotPlainLabel(physicalButton(padBinds, s), pad.family)).join(' / ');
+        return ['rt', 'lt', 'lstick'].map((s) => padSlotPlainLabel(physicalButton(padBinds, s, ctx), pad.family)).join(' / ');
       }
-      const slot = (pad.vraag && !opts.ctx && vraagSlotFor(k, ctx)) || padSlotFor(k, ctx) || '';
-      if (slot) return padSlotPlainLabel(physicalButton(padBinds, slot), pad.family);
-      if (padWheelFor(k, ctx)) return padSlotPlainLabel(physicalButton(padBinds, 'view'), pad.family);
+      const slot = (pad.vraag && !o.ctx && vraagSlotFor(k, ctx)) || padSlotFor(k, ctx) || '';
+      if (slot) return padSlotPlainLabel(physicalButton(padBinds, slot, ctx), pad.family);
+      if (padWheelFor(k, ctx)) return padSlotPlainLabel(physicalButton(padBinds, 'view', ctx), pad.family);
       return kbLabel;
     }
     return kbLabel;

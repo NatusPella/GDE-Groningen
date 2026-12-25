@@ -1,7 +1,7 @@
 // Voorinstellingen voor spelen met één hand (#1656): twee indelingen voor de herbindlijst (controls.js). Pure functies,
 // geen DOM. De rest van de indeling blijft zoals de speler hem had; wat een toets verliest gaat via bindKey naar de
 // vrijgekomen toets (nooit twee acties op één toets). Per speler en lokaal (setting keyBinds), niets in de snapshot.
-import { bindKey, normalizeKeyBinds, physicalKey } from './controls.js';
+import { BIND_CONTEXTS, bindKey, normalizeKeyBinds, physicalKey } from './controls.js';
 
 // [actie, toets]. Spatie, Shift en Control blijven op hun plek: die bedient de duim of pink van dezelfde hand.
 export const ONE_HAND_PRESETS = {
@@ -27,16 +27,21 @@ export const ONE_HAND_PRESETS = {
 export const ONE_HAND_ORDER = ['rechts', 'links', 'azerty'];
 
 // Zet de voorinstelling op een bestaande indeling. Een onbekende naam laat de indeling zoals hij is.
-export function applyOneHandPreset(binds, name) {
-  const p = ONE_HAND_PRESETS[name];
+// Zonder context (of met 'all') geldt de voorinstelling als de platte basisindeling voor alle situaties.
+export function applyOneHandPreset(binds, name, ctx) {
   let out = normalizeKeyBinds(binds);
+  const p = ONE_HAND_PRESETS[name];
   if (!p) return out;
-  for (const [canon, phys] of p.keys) out = bindKey(out, canon, phys).binds;
+  for (const [canon, phys] of p.keys) out = bindKey(out, canon, phys, ctx).binds;
   return out;
 }
 
 // De toetsen van de voorinstelling die in een indeling echt op hun plek staan (voor de melding na het kiezen).
-export function onHandPresetApplied(binds, name) {
+export function onHandPresetApplied(binds, name, ctx) {
   const p = ONE_HAND_PRESETS[name];
-  return !!p && p.keys.every(([canon, phys]) => physicalKey(binds, canon) === phys);
+  if (!p) return false;
+  if (ctx !== undefined && ctx !== null && ctx !== 'all') {
+    return p.keys.every(([canon, phys]) => physicalKey(binds, canon, ctx) === phys);
+  }
+  return BIND_CONTEXTS.every((c) => p.keys.every(([canon, phys]) => physicalKey(binds, canon, c) === phys));
 }
