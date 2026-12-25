@@ -293,7 +293,11 @@ await t('wiring: launchchoiceui uses unified setup for solo and co-op; startscre
   assert.doesNotMatch(lc, /askDifficultyInMenu/, 'no separate difficulty modal chain in launchchoiceui');
 
   const ss = read('game/js/startscreen.js');
-  assert.doesNotMatch(ss, /Beeld instellen…/, 'the first measurement runs in the background, without a waiting prompt (#1833)');
+  assert.doesNotMatch(
+    ss,
+    /Beeld instellen…/,
+    'the first measurement runs in the background, without a waiting prompt (#1833)',
+  );
 });
 
 console.log(`newgamesetupui_test: ${n}/${n} ok`);
