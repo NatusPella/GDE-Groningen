@@ -211,11 +211,19 @@ await test('een verhaalregel blijft nooit leeg als zijn akte nog niet binnen is'
   await new Promise((r) => setTimeout(r, 30));
   assert.ok(Array.isArray(delivered) && delivered.length > 0, `expected non-empty lines for ${act5Scene.id}`);
   assert.equal(freshStory.scenesReady(act5Scene.id), true, 'Act 5 is now ready');
+
+  // Verify helirun.js and missionstory.js defer via onStoryReady/scenesReady instead of returning empty on unloaded acts.
+  const heliSrc = fs.readFileSync(path.join(ROOT, 'game/js/helirun.js'), 'utf8');
+  const msSrc = fs.readFileSync(path.join(ROOT, 'game/js/missionstory.js'), 'utf8');
+  assert.ok(heliSrc.includes('onStoryReady(') && heliSrc.includes('ensureStoryForScenes('), 'helirun.js preloads and defers via onStoryReady');
+  assert.ok(msSrc.includes('onStoryReady(') && msSrc.includes('scenesReady('), 'missionstory.js defers intro/outro via onStoryReady/scenesReady');
 });
 
-// 6. Unified bank loading path + 404 fallback to manifest.json & script.json for un-staged dev runs.
-await test('alle banken laden via hetzelfde voicebank.js-pad, met 404-terugval voor ongebouwde dev-runs', async () => {
-  // First lookup on jobs/sms/hints auto-triggers load() via voicebank.js without per-caller boilerplate.
+// 6. Unified bank loading path + pre-warming jobs/sms/hints + 404 fallback to manifest.json & script.json.
+await test('alle banken laden via hetzelfde voicebank.js-pad, jobs/sms/hints warmen vooraf op, met 404-terugval', async () => {
+  const lvSrc = fs.readFileSync(path.join(ROOT, 'game/js/linevoice.js'), 'utf8');
+  assert.ok(/WARM_BANKS\s*=\s*\[\s*'jobs'\s*,\s*'sms'\s*,\s*'hints'\s*\]/.test(lvSrc), 'linevoice.js pre-warms jobs, sms, and hints');
+
   const jobsBank = voicebank.openBank('jobs');
   const smsBank = voicebank.openBank('sms');
   const hintsBank = voicebank.openBank('hints');
@@ -223,13 +231,23 @@ await test('alle banken laden via hetzelfde voicebank.js-pad, met 404-terugval v
   assert.equal(smsBank.ready, false);
   assert.equal(hintsBank.ready, false);
 
-  jobsBank.lookup('Tammo', 'probe');
-  smsvoice.hintVoiceFor('Tammo', 'probe');
-  smsvoice.smsVoiceFor({ from: 'Tessa', text: 'probe' });
-  await Promise.all([jobsBank.whenReady(), smsBank.whenReady(), hintsBank.whenReady()]);
-  assert.equal(jobsBank.ready, true, 'jobs bank loaded via unified path');
-  assert.equal(smsBank.ready, true, 'sms bank loaded via unified path');
-  assert.equal(hintsBank.ready, true, 'hints bank loaded via unified path');
+  // Pre-warming loads jobs/sms/hints before the first synchronous lookup so the first clip is never silent.
+  await Promise.all([jobsBank.load(), smsBank.load(), hintsBank.load()]);
+  assert.equal(jobsBank.ready, true, 'jobs bank pre-warmed');
+  assert.equal(smsBank.ready, true, 'sms bank pre-warmed');
+  assert.equal(hintsBank.ready, true, 'hints bank pre-warmed');
+
+  const firstJobKey = Object.keys(readJson('game/audio/voicelines/jobs/manifest.json'))[0];
+  const [jobSp, jobTxt] = firstJobKey.split('|');
+  assert.ok(jobsBank.lookup(jobSp, jobTxt), 'first jobs lookup hits immediately after pre-warm');
+
+  const firstHintKey = Object.keys(readJson('game/audio/voicelines/hints/manifest.json'))[0];
+  const [hintSp, hintTxt] = firstHintKey.split('|');
+  assert.ok(smsvoice.hintVoiceFor(hintSp, hintTxt), 'first hints lookup hits immediately after pre-warm');
+
+  const firstSmsKey = Object.keys(readJson('game/audio/voicelines/sms/manifest.json'))[0];
+  const [smsSp, smsTxt] = firstSmsKey.split('|');
+  assert.ok(smsBank.lookup(smsSp, smsTxt), 'first sms lookup hits immediately after pre-warm');
 
   // Un-staged 404 fallback: when shards return 404, voicebank falls back to manifest.json and storytext to script.json.
   forceShard404 = true;

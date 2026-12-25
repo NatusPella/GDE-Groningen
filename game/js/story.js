@@ -1178,6 +1178,7 @@ function creditStatCards() {
 
 // The lines of a script scene, timed to be read: { lines: [{ speaker, text, at, dur }], end }.
 function timedScene(id, at = 2.6) {
+  if (!scenesReady(id)) return null;
   const sc = storyScene(id);
   if (!sc) return null;
   const lines = sc.lines.filter((l) => l.channel !== 'app-stil').map((l) => {

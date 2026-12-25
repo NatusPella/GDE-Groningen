@@ -22,7 +22,7 @@ import { STEPS, MISSION_IDS } from './storyarc.js';
 import { isLastMissionOfDay } from './calendar.js';
 import { resolveDuo, chooseDuo, rememberDuo, dayCloseDue, DAY_CLOSE_FLAG } from './missionduo.js';
 import { storyFlag, markStoryFlag } from './storyquery.js';
-import { storyLines, storyDataReady, readingTime, storyDirRecording } from './storytext.js';
+import { storyLines, readingTime, storyDirRecording, scenesReady, onStoryReady } from './storytext.js';
 import { AKTE5_STORY } from './missionstory_akte5.js';
 import { openBank } from './voicebank.js';
 import { playScript, prepareScript } from './cutscenehost.js';
@@ -1513,13 +1513,28 @@ function onFootAnchor(w) {
   return freeSpot(w, v.x - s * 2.6, v.y + c * 2.6);
 }
 
+function missionStoryStep(i) {
+  return STEPS.find((q) => q.kind === 'mission' && q.story && MISSION_IDS.indexOf(q.mission) === i) || null;
+}
+
+function stepSceneIds(step, kind = null) {
+  if (!step || !step.story) return [];
+  const ids = [];
+  if ((!kind || kind === 'intro') && step.story.intro) ids.push(...[].concat(step.story.intro));
+  if ((!kind || kind === 'outro') && step.story.outro) ids.push(...[].concat(step.story.outro));
+  if ((!kind || kind === 'outro') && step.story.replay) ids.push(...[].concat(step.story.replay));
+  return ids.filter(Boolean);
+}
+
 // The new arc plays the script's text (script.json, storytext.js) in the staging of the mission's STORY entry:
 // intro, outro and replay come from the step's `story` scene ids (storyarc_nieuw.js); the fail lines stay.
-function entryFor(i) {
+function entryFor(i, kind = null) {
   const s = storyOf(i);
-  if (!s || !storyDataReady()) return s;
-  const step = STEPS.find((q) => q.kind === 'mission' && q.story && MISSION_IDS.indexOf(q.mission) === i);
+  if (!s) return s;
+  const step = missionStoryStep(i);
   if (!step) return s;
+  const ids = stepSceneIds(step, kind);
+  if (ids.length && !scenesReady(ids)) return s;
   const mk = (ids, npc) => storyLines(ids, { npc });
   // story.npc / outroNpc: another NPC than the shared entry's (a def the old arc uses without one); story.replayLines /
   // fail: lines of their own where the old arc's make no sense in this story
@@ -1549,12 +1564,28 @@ export function playSpecScene(w, { spec, lines = [], looks = {}, at = null, look
   return playStaged(w, null, tl, { anchor, facing: facingTowards(w, anchor, lookTo), kicker, title, cardFor: 3, spec, onStart, onEnd, def: (ls) => missionScene(null, ls, { looks: L, spec }) });
 }
 
+let pendingStoryId = 0;
+
 export function playStoryIntro(w, i, opts = {}) {
-  closeInjected = false;
-  const ok = playStoryIntroNow(w, i, opts);
-  if (ok) commitDayClose();
-  closeInjected = false;
-  return ok;
+  const step = missionStoryStep(i);
+  const allIds = stepSceneIds(step);
+  if (allIds.length) scenesReady(allIds);
+  const introIds = stepSceneIds(step, 'intro');
+  const startIntro = () => {
+    closeInjected = false;
+    const ok = playStoryIntroNow(w, i, opts);
+    if (ok) commitDayClose();
+    closeInjected = false;
+    return ok;
+  };
+  if (introIds.length && !scenesReady(introIds) && !run) {
+    const token = ++pendingStoryId;
+    let ranSync = false;
+    const finish = () => { ranSync = true; if (pendingStoryId === token && !run) startIntro(); };
+    onStoryReady(introIds, finish, finish);
+    return ranSync ? !!run : true;
+  }
+  return startIntro();
 }
 
 // The intro that was built carried the day closing and has started: from now on it is heard (once per player).
@@ -1566,7 +1597,7 @@ export function commitDayClose() {
 function playStoryIntroNow(w, i, { stage = i, short = false, kicker = '', title = '', target = null } = {}) {
   // #745: de meegegeven stage blijft staan. Een missie die buiten de verhaallijn is gestart (herhaling,
   // vrije volgorde) speelt zo de korte/herhaalvariant; `stage >= i` kiest hieronder wat er te zien is.
-  const s = entryFor(i);
+  const s = entryFor(i, 'intro');
   if (!s || run) return false;
   const v = hoofdspeler(w).inVehicle;
   const onDeck = !!(v && v.isBoat);
@@ -1604,15 +1635,27 @@ function playStoryIntroNow(w, i, { stage = i, short = false, kicker = '', title 
 export function playStoryOutro(w, i, opts = {}) {
   // #745: `stage` van de aanroeper (storyStage(i)) blijft staan; niet terugzetten op i, anders speelt een
   // herhaalde of vrij gestarte missie altijd de volledige outro in plaats van de korte variant.
-  const s = entryFor(i);
-  const { stage = i, short = false } = opts;
-  // a beat before the talk, e.g. the trekker-limo pulling up at the museum (H4)
-  if (s && s.before === 'limo' && !short && stage >= i && !run && playLimoReveal(w, () => outroNow(w, i, opts))) return true;
-  return outroNow(w, i, opts);
+  const step = missionStoryStep(i);
+  const outroIds = stepSceneIds(step, 'outro');
+  const startOutro = () => {
+    const s = entryFor(i, 'outro');
+    const { stage = i, short = false } = opts;
+    // a beat before the talk, e.g. the trekker-limo pulling up at the museum (H4)
+    if (s && s.before === 'limo' && !short && stage >= i && !run && playLimoReveal(w, () => outroNow(w, i, opts))) return true;
+    return outroNow(w, i, opts);
+  };
+  if (outroIds.length && !scenesReady(outroIds) && !run) {
+    const token = ++pendingStoryId;
+    let ranSync = false;
+    const finish = () => { ranSync = true; if (pendingStoryId === token && !run) startOutro(); };
+    onStoryReady(outroIds, finish, finish);
+    return ranSync ? !!run : true;
+  }
+  return startOutro();
 }
 
 function outroNow(w, i, { stage = i, short = false, reward = 0, stats = [], reason = '', missie = '' } = {}) {
-  const s = entryFor(i);
+  const s = entryFor(i, 'outro');
   const banner = { kind: 'pass', title: 'MISSIE GESLAAGD', reason, reward, stats, missie }; // #1217: de naam van de missie is de titel van de kaart
   if (!s || run || (s.noOutro && !short)) { showBanner(banner); return false; }
   const p = hoofdspeler(w);

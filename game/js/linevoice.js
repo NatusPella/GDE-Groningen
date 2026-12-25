@@ -23,6 +23,9 @@ export const extraSrc = (dir, src) => (src.startsWith(dir + '/') ? src.slice(dir
 
 // Sharded lines manifest (generated at build time by desktop/build.mjs via scripts/build_voice_shards.mjs).
 const REMAINING_SHARDS = ['story-fallback.json', 'activities.json', 'rest.json'];
+// Small standalone voice banks whose first lookup is synchronous (sidejobvoice.js, smsvoice.js):
+// pre-warmed as soon as gameplay starts so the first job/SMS/hint clip never stays silent.
+const WARM_BANKS = ['jobs', 'sms', 'hints'];
 let warmScheduled = false;
 
 export const ensureBubbleVoices = () => bank.loadShard('bubbles.json');
@@ -30,14 +33,16 @@ export const ensureBubbleVoices = () => bank.loadShard('bubbles.json');
 function ensureRemainingLineShards() {
   const tasks = REMAINING_SHARDS.map((f) => bank.loadShard(f));
   for (const [, b] of extraBanks) tasks.push(b.load());
+  for (const d of WARM_BANKS) tasks.push(openBank(d).load());
   return Promise.all(tasks);
 }
 
-// Schedule background loading of all remaining non-act voice shards after gameplay starts,
-// so boot stays fast while guaranteeing zero clips are ever unreachable.
+// Schedule background loading of all remaining non-act voice shards and standalone banks after gameplay starts,
+// so boot stays fast while guaranteeing zero clips are ever silent on first lookup.
 export function warmRemainingVoiceShards() {
   if (warmScheduled) return;
   warmScheduled = true;
+  for (const d of WARM_BANKS) openBank(d).load();
   const run = () => { ensureRemainingLineShards(); };
   if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1500 });
   else if (typeof setTimeout === 'function') setTimeout(run, 800);

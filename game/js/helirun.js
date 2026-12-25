@@ -23,7 +23,7 @@ import { dualHtml } from './subtitles.js';
 import { clamp } from './util.js';
 import * as P from './heliplan.js';
 import { WERK, huidigeVariant, isWerk, werkStat, PHOTO_SCORE, HOLD, makeComfort, comfortStep, comfortScore } from './heliwerk.js';
-import { storyLines } from './storytext.js';
+import { storyLines, ensureStoryForScenes, onStoryReady } from './storytext.js';
 import { getSettings } from './settings.js';
 import { klokFactorVan, klokDt } from './bijbaanklok.js'; // #1655: Meer tijd rekt ook de klok van de heli-opdracht (een solovlucht)
 import { keyWord, keyName, physicalKey } from './controls.js';
@@ -473,7 +473,17 @@ function flightLines(key) {
 function sayLines(key) {
   if (!run || !withLier(run.variant) || run.said.has(key)) return;
   run.said.add(key);
-  for (const l of flightLines(key)) run.say.queue.push(l);
+  const cur = run;
+  if (cur.variant === 'rooster') {
+    const q = ROOSTER_LINES[key];
+    if (!q) return;
+    onStoryReady(q.ids, () => {
+      if (run !== cur) return;
+      for (const l of flightLines(key)) cur.say.queue.push(l);
+    });
+    return;
+  }
+  for (const l of flightLines(key)) cur.say.queue.push(l);
 }
 
 function updateSay(dt) {
@@ -537,6 +547,7 @@ export function startHeliRun(opts = {}) {
   const pads = runPads(w);
   if (!pads.umcg) return false;
   const variant = VARIANTS[opts.variant] ? opts.variant : 'ballonjacht';
+  if (variant === 'rooster') ensureStoryForScenes(['M12.2', 'M12.3']).catch(() => {});
   const V = { ...VARIANTS[variant] };
   const plan = P.makePlan(variant, pads);
   P.clearRings(plan, w.map, pads.umcg); // geen ring in een gebouw (#1038)

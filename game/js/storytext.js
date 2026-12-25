@@ -17,7 +17,7 @@
 
 import { openBank } from './voicebank.js';
 
-const BASE = typeof document !== 'undefined' || typeof location !== 'undefined' ? new URL('../', import.meta.url).href : '';
+const BASE = typeof document !== 'undefined' && typeof location !== 'undefined' ? new URL('../', import.meta.url).href : '';
 const BANKS = { story: openBank('story'), lines: openBank('lines'), banter: openBank('banter') };
 const DIRS = { story: BANKS.story.dir, lines: BANKS.lines.dir, banter: BANKS.banter.dir };
 
@@ -192,9 +192,16 @@ export function scenesReady(ids) {
 }
 
 // Run fn immediately if the requested scenes are loaded; otherwise load their act(s) first and then run fn.
-export function onStoryReady(ids, fn) {
+// If story data cannot be fetched (e.g. headless Node tests) or loading fails, calls onFail if provided.
+export function onStoryReady(ids, fn, onFail = null) {
   if (scenesReady(ids)) { fn(); return true; }
-  ensureStoryForScenes(ids).then((ok) => { if (ok) fn(); }).catch(() => {});
+  if (typeof fetch !== 'function' || !BASE) {
+    if (onFail) onFail();
+    return false;
+  }
+  ensureStoryForScenes(ids)
+    .then((ok) => { if (ok) fn(); else if (onFail) onFail(); })
+    .catch(() => { if (onFail) onFail(); });
   return false;
 }
 
