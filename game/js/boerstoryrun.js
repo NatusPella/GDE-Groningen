@@ -3,7 +3,7 @@
 // De regels (wanneer, wat houdt het tegen) staan in boerstory.js en zijn getest; dit is de dunne laag met de wereld, naar het voorbeeld van storybridgerun.js.
 // Samen spelen: lokaal per speler, zie boerstory.js. Er gaat niets over het net; tijdens een sessie of bij een meespeler schrijft het de hoeve stil bij.
 import { mayStart } from './narrative.js';
-import { storyDataReady, scene, talkLines } from './storytext.js';
+import { scenesReady, scene, talkLines } from './storytext.js';
 import { playTalk, stopTalk } from './storytalk.js';
 import { snapshot } from './storybridgerun.js';
 import { BRIDGE_CALM_S } from './storybridge.js';
@@ -43,7 +43,7 @@ export function updateBoerStory(dt, w, view, menuOpen) {
   if (stand === 'nog-niet' || stand === 'klaar') { calmS = 0; return; }
   const { blockers, sessie } = schenkingBlockers(snapshot(w, view, menuOpen));
   calmS = stand === 'scene' && !blockers.length ? calmS + dt : 0;
-  const lines = stand === 'scene' && storyDataReady() && scene(SCHENKING_SCENE) ? talkLines(SCHENKING_SCENE) : [];
+  const lines = stand === 'scene' && scenesReady(SCHENKING_SCENE) && scene(SCHENKING_SCENE) ? talkLines(SCHENKING_SCENE) : [];
   const besluit = schenkingBesluit({ stand, blockers, sessie, calmS: forced ? 99 : calmS, calmNodig: BRIDGE_CALM_S, mag: forced || mayStart('say'), kan: lines.length > 0 });
   if (besluit === 'markeer') { view.flags.add(SCHENKING_FLAG); return; }
   if (besluit === 'stil') { forced = false; afronden(w, view.flags, true); return; }

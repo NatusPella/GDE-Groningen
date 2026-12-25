@@ -23,7 +23,7 @@ import { hoofdspeler } from './spelersregister.js'; // wie er praat is de speler
 import { KEYS } from './storagekeys.js';
 import { onReset } from './lifecycle.js';
 import { districtAt, createDistrictTracker } from './districtat.js';
-import { banterExchanges, banterLineVoice, storyDataReady } from './storytext.js';
+import { banterExchanges, banterLineVoice, storyDataReady, onStoryActLoaded } from './storytext.js';
 import { openBank } from './voicebank.js';
 import { rideExchanges } from './openingfilm.js';
 import { playerBusy } from './busy.js';
@@ -76,6 +76,7 @@ function indexPool(pool) {
 // verhaalregels (after, story) en het oude kletspraatje (idle) blijven eruit.
 export const PLEK_PRAAT = BANTER.filter((ex) => /^(place|wijk|situation):/.test(ex.trigger));
 let poolReady = false;
+onStoryActLoaded(() => { poolReady = false; });
 indexPool([]);
 
 let world = null;
@@ -464,7 +465,7 @@ const api = {
     talking: st.talk ? { id: st.talk.ex ? st.talk.ex.id : null, kind: st.talk.kind, line: st.talk.lines[st.talk.i] } : null,
     ride: +st.ride.toFixed(1), sinceLast: world ? +(world.time - st.lastEnd).toFixed(1) : null, together: world ? together() : false,
     quiet: world ? quiet() : false, step: st.step, pending: st.pending.map((p) => p.trigger), rest: !!st.rest,
-    situations: st.situations.map((s) => s.kind), wijk: st.wijk, voices: ['story', 'lines', 'banter'].reduce((a, k) => a + Object.keys(openBank(k).entries).length, 0),
+    situations: st.situations.map((s) => s.kind), wijk: st.wijk, voices: ['story', 'lines', 'banter'].reduce((a, k) => a + openBank(k).size(), 0),
   }),
   play: (id) => { const ex = BY_ID.get(id); if (!ex || !world) return false; if (st.talk) end(); start(ex, ex.lines, ex.trigger.startsWith('after:') ? 'after' : 'debug'); return true; },
   after: (trigger) => { if (!world) return false; addAfter(trigger); return true; },

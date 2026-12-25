@@ -15,6 +15,8 @@ import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
 import { assertStageOut } from '../scripts/lib/stageout.mjs';
 import { opusDieet } from '../scripts/lib/opusstep.mjs';
 import { loadLock, lockProblem, serializeLock, sha256, LOCK_FILE } from '../scripts/lib/vendorlock.mjs';
+import { writeStoryShards } from '../scripts/build_story_data.mjs';
+import { writeVoiceShards } from '../scripts/build_voice_shards.mjs';
 
 // Zet game/wasm/gde-kernels.wasm in de stage. Bron: de gebouwde .wasm van deze checkout (scripts/wasm_build.mjs); de stage bouwt hem als hij
 // ontbreekt of niet bij wasm/src past en cargo er is. GDE_WASM=0: niet; GDE_WASM=1: verplicht (de releasestage).
@@ -267,6 +269,16 @@ async function main() {
   const spelersbouw = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '');
   if (spelersbouw) for (const f of DEV_ONLY) skipJs.add(path.join(SRC, ...f.split('/')));
   fs.cpSync(SRC, OUT, { recursive: true, filter: (p) => path.basename(p) !== 'tts.json' && !skipJs.has(p) });
+  // Generate sharded story bundles and voice manifest shards at build time (never committed to git).
+  {
+    const scriptPath = path.join(SRC, 'storydata', 'script.json');
+    const linesManifestPath = path.join(SRC, 'audio', 'voicelines', 'lines', 'manifest.json');
+    const scriptData = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
+    const storyRes = writeStoryShards(path.join(OUT, 'storydata'), scriptData);
+    const linesManifest = JSON.parse(fs.readFileSync(linesManifestPath, 'utf8'));
+    const voiceRes = writeVoiceShards(path.join(OUT, 'audio', 'voicelines', 'lines'), { linesManifest, script: scriptData });
+    console.log(`shards: ${storyRes.index.acts.length} story acts, ${voiceRes.index.shards.length} voice shards (${voiceRes.index.totalWithAliases} keys)`);
+  }
   // de Rust-rekenkernen (ADR 0076): bouw de .wasm als cargo er is (GDE_WASM=0 slaat over, GDE_WASM=1 eist hem) en zet hem naast het spel;
   // zonder .wasm draait het spel op de JS-terugval (game/js/wasm/loader.js), dus een stage zonder cargo is geen fout
   stageWasm(OUT);

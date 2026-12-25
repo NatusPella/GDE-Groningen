@@ -4,7 +4,7 @@
 // keymap (herbinding) en op een controller de knop (glyphs.js leest data-gk). Gaat er iets mis, dan blijft de tekst staan.
 //   node scripts/uitleg_test.mjs
 import { icoon, iconBekend } from './icons.js';
-import { physicalKey, keyName, tokenKey, padSlotFor } from './controls.js';
+import { physicalKey, keyName, tokenKey, padSlotFor, withBindContext } from './controls.js';
 import { getSettings } from './settings.js';
 import { KEYS } from './storagekeys.js';
 import { ANIMATIES, MAX_WOORDEN, uitlegDef } from './uitlegdata.js';
@@ -56,7 +56,7 @@ export function stapModel(s, opts = {}) {
   const binds = opts.binds || (opts.binds === null ? {} : safeBinds());
   const varianten = toetsen.map((t) => {
     let kb = t; let pad = '';
-    try { kb = keyName(physicalKey(binds, tokenKey(t))) || t; pad = padSlotFor(t, ctx) || ''; } catch (e) { /* onbekende token: het token zelf */ }
+    try { kb = keyName(physicalKey(binds, tokenKey(t), ctx)) || t; pad = padSlotFor(t, ctx) || ''; } catch (e) { /* onbekende token: het token zelf */ }
     return { token: t, toetsenbord: kb, controller: pad };
   });
   return { toetsen, varianten, icoon: ic, wijs: typeof bron.wijs === 'string' ? bron.wijs : '', animatie, tekst: tekst.trim(), woorden: woordenTelling(tekst), alt: leesTekst(tekst) };
@@ -68,38 +68,46 @@ function safeBinds() { try { return getSettings().keyBinds || {}; } catch (e) { 
 // Een uitleg-definitie (of een sim-lijstje [{ icoon, tekst }]) naar het model. Meer dan 4 stappen worden afgekapt; minder dan 1 geeft null.
 export function uitlegModel(def, opts = {}) {
   const lijst = Array.isArray(def) ? def : def && Array.isArray(def.stappen) ? def.stappen : [];
-  const stappen = lijst.slice(0, 4).map((s) => stapModel(s, { controller: def && def.controller, ...opts }));
+  const ctx = (def && !Array.isArray(def) && def.controller) || opts.controller || 'foot';
+  const stappen = lijst.slice(0, 4).map((s) => stapModel(s, { controller: ctx, ...opts }));
   if (!stappen.length) return null;
   const meer = def && !Array.isArray(def) ? String(def.meer || '') : '';
   const titel = def && !Array.isArray(def) ? String(def.titel || '') : String(opts.titel || '');
   const id = def && !Array.isArray(def) ? String(def.id || '') : String(opts.id || '');
-  return { id, titel, stappen, meer, alt: `${titel ? titel + ': ' : ''}${stappen.map((s, i) => `stap ${i + 1}, ${[...s.varianten.map((v) => MUIS_NAMEN[v.token] || v.toetsenbord), s.alt].filter(Boolean).join(' ')}`).join('; ')}` };
+  return { id, titel, ctx, stappen, meer, alt: `${titel ? titel + ': ' : ''}${stappen.map((s, i) => `stap ${i + 1}, ${[...s.varianten.map((v) => MUIS_NAMEN[v.token] || v.toetsenbord), s.alt].filter(Boolean).join(' ')}`).join('; ')}` };
 }
 
 let glyph = (token) => `<span class="hud-key" data-gk="${esc(token)}">${esc(token)}</span>`;
 // de HUD zet hier glyphHtml (prompts.js) in, zodat het plaatje de herbinding en de controller volgt; een test houdt de canonieke vorm
 export const zetUitlegGlyph = (fn) => { if (typeof fn === 'function') glyph = fn; };
-export const tekstMetToetsen = (t) => esc(t).replace(/\{([A-Z0-9]+)\}/g, (_, k) => glyph(k));
+export const tekstMetToetsen = (t, ctx) => {
+  const render = () => esc(t).replace(/\{([A-Z0-9]+)\}/g, (_, k) => glyph(k, ctx ? { ctx } : undefined));
+  return ctx ? withBindContext(ctx, render) : render();
+};
 
 // De markup. compact: een kleiner beeld voor een HUD-strook; nietMeer: een knop 'Niet meer tonen' (alleen waar een klik kan).
 export function uitlegHtml(model, opts = {}) {
   if (!model) return '';
-  const rij = (s, i) => {
-    const beeld = s.toetsen.length ? s.toetsen.map((t) => glyph(t)).join('') : s.icoon ? icoon(s.icoon, { cls: 'ds-uitleg__icoon' }) : '';
-    const balk = s.animatie === 'houd' || s.animatie === 'vul' ? '<span class="ds-uitleg__balk" aria-hidden="true"><i></i></span>' : '';
-    const rimpel = s.animatie === 'klik' ? '<span class="ds-uitleg__rimpel" aria-hidden="true"></span>' : '';
-    const pijl = s.animatie === 'beweeg' || s.animatie === 'stick' ? '<span class="ds-uitleg__pijl" aria-hidden="true"></span>' : '';
-    // genummerd: het cijfer staat ook bij het onderdeel dat de stap aanwijst (data-wijs; mapview.js plaatst de wijzers)
-    const nr = opts.genummerd ? `<span class="ds-uitleg__nr" aria-hidden="true">${i + 1}</span>` : '';
-    const wijs = s.wijs ? ` data-wijs="${esc(s.wijs)}"` : '';
-    return `<li class="ds-uitleg__stap" data-anim="${esc(s.animatie)}"${wijs}>${nr}<span class="ds-uitleg__beeld" data-n="${s.toetsen.length}">${beeld}${rimpel}${pijl}${balk}</span>` +
-      `<span class="ds-uitleg__tekst">${tekstMetToetsen(s.tekst)}</span></li>`;
-  };
-  const meer = model.meer && !opts.zonderMeer ?`<details class="ds-uitleg__meer"><summary>Meer uitleg</summary><p>${tekstMetToetsen(model.meer)}</p></details>` : '';
-  const weg = opts.nietMeer && model.id ? `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-uitleg__weg" data-uitleg-niet-meer="${esc(model.id)}">Niet meer tonen</button>` : '';
-  return `<div class="ds-uitleg${opts.compact ? ' ds-uitleg--compact' : ''}${opts.inline ? ' ds-uitleg--rij' : ''}" role="group" aria-label="${esc(model.alt)}">` +
-    (model.titel && opts.titel !== false ? `<p class="ds-uitleg__titel">${esc(model.titel)}</p>` : '') +
-    `<ol class="ds-uitleg__lijst">${model.stappen.map(rij).join('')}</ol>${meer}${weg}</div>`;
+  const ctx = model.ctx || opts.controller || 'foot';
+  const gOpts = { ctx };
+  return withBindContext(ctx, () => {
+    const rij = (s, i) => {
+      const beeld = s.toetsen.length ? s.toetsen.map((t) => glyph(t, gOpts)).join('') : s.icoon ? icoon(s.icoon, { cls: 'ds-uitleg__icoon' }) : '';
+      const balk = s.animatie === 'houd' || s.animatie === 'vul' ? '<span class="ds-uitleg__balk" aria-hidden="true"><i></i></span>' : '';
+      const rimpel = s.animatie === 'klik' ? '<span class="ds-uitleg__rimpel" aria-hidden="true"></span>' : '';
+      const pijl = s.animatie === 'beweeg' || s.animatie === 'stick' ? '<span class="ds-uitleg__pijl" aria-hidden="true"></span>' : '';
+      // genummerd: het cijfer staat ook bij het onderdeel dat de stap aanwijst (data-wijs; mapview.js plaatst de wijzers)
+      const nr = opts.genummerd ? `<span class="ds-uitleg__nr" aria-hidden="true">${i + 1}</span>` : '';
+      const wijs = s.wijs ? ` data-wijs="${esc(s.wijs)}"` : '';
+      return `<li class="ds-uitleg__stap" data-anim="${esc(s.animatie)}"${wijs}>${nr}<span class="ds-uitleg__beeld" data-n="${s.toetsen.length}">${beeld}${rimpel}${pijl}${balk}</span>` +
+        `<span class="ds-uitleg__tekst">${tekstMetToetsen(s.tekst, ctx)}</span></li>`;
+    };
+    const meer = model.meer && !opts.zonderMeer ?`<details class="ds-uitleg__meer"><summary>Meer uitleg</summary><p>${tekstMetToetsen(model.meer, ctx)}</p></details>` : '';
+    const weg = opts.nietMeer && model.id ? `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-uitleg__weg" data-uitleg-niet-meer="${esc(model.id)}">Niet meer tonen</button>` : '';
+    return `<div class="ds-uitleg${opts.compact ? ' ds-uitleg--compact' : ''}${opts.inline ? ' ds-uitleg--rij' : ''}" data-pad-ctx="${esc(ctx)}" role="group" aria-label="${esc(model.alt)}">` +
+      (model.titel && opts.titel !== false ? `<p class="ds-uitleg__titel">${esc(model.titel)}</p>` : '') +
+      `<ol class="ds-uitleg__lijst">${model.stappen.map(rij).join('')}</ol>${meer}${weg}</div>`;
+  });
 }
 
 // Gemak: een id uit uitlegdata.js (of een losse definitie) rechtstreeks naar markup; leeg als de uitleg uit staat of weggeklikt is.

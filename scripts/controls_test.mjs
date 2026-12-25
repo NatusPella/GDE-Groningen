@@ -155,5 +155,92 @@ ok(new Set(C.KEY_ACTIONS.map(([k]) => C.physicalKey({}, k))).size === C.KEY_ACTI
 ok(BELL_KEYS.every((k) => Object.values(C.PAD_MAPS.klokken).includes(k)), 'klokken: every bell key has a button');
 ok(new Set(BELL_KEYS.map((k) => C.padSlotFor(k, 'klokken'))).size === BELL_KEYS.length, 'klokken: each bell is its own button');
 
+// --- context-scoped keyboard & gamepad bindings (#1828) ---
+{
+  // situation -> remapping context mapping
+  for (const s of ['plane', 'heli', 'pigeon']) ok(C.bindContextFor(s) === 'aircraft', `bindContextFor(${s}) === aircraft`);
+  for (const s of ['vehicle', 'vehicleManual', 'bus', 'skutsje', 'trekker', 'train']) ok(C.bindContextFor(s) === 'vehicle', `bindContextFor(${s}) === vehicle`);
+  for (const s of ['menu', 'osk', 'film', 'vliegschool']) ok(C.bindContextFor(s) === 'menu', `bindContextFor(${s}) === menu`);
+  for (const s of ['foot', 'minigame', 'zit', 'coopvraag', 'zinnenwiel', 'hengelen', 'klokken', 'pannenkoek', 'klimtoren', 'voetbal', 'foodtruck']) ok(C.bindContextFor(s) === 'foot', `bindContextFor(${s}) === foot`);
+
+  // no duplicate default keys in any context on desktop or browser
+  for (const platform of ['desktop', 'browser']) {
+    C.setKeyPlatform(platform);
+    for (const c of C.BIND_CONTEXTS) {
+      const defaults = C.KEY_ACTIONS.map(([k]) => C.physicalKey({}, k, c));
+      ok(new Set(defaults).size === defaults.length, `${platform}/${c}: no duplicate default keys`);
+    }
+  }
+  C.setKeyPlatform('desktop');
+
+  // flat AZERTY layout falls back cleanly across ALL contexts including menu, film, vliegschool, osk
+  const azerty = C.normalizeKeyBinds({ w: 'z', z: 'w', a: 'q', q: 'a' });
+  ok(azerty.w === 'z' && azerty.a === 'q' && !azerty.foot && !azerty.menu, 'flat AZERTY stays flat for older versions', azerty);
+  for (const sit of ['foot', 'vehicle', 'aircraft', 'menu', 'film', 'vliegschool', 'osk']) {
+    ok(C.physicalKey(azerty, 'w', sit) === 'z' && C.physicalKey(azerty, 'a', sit) === 'q', `AZERTY keeps ZQSD in ${sit}`);
+    const tr = C.keyTranslation(azerty, sit);
+    ok(tr.get('z') === 'w' && tr.get('q') === 'a', `AZERTY translation keeps Z->W and Q->A in ${sit}`);
+  }
+
+  // rebound G works on foot and in every other context (single KEY_ACTIONS source of truth)
+  const gBind = C.bindKey({}, 'g', 'b').binds;
+  for (const c of C.BIND_CONTEXTS) {
+    ok(C.physicalKey(gBind, 'g', c) === 'b' && C.keyTranslation(gBind, c).get('b') === 'g', `rebound G works in ${c}`);
+  }
+
+  // rebinding E in aircraft changes plane rudder right without affecting foot or vehicle, while keeping flat AZERTY
+  let kb = C.bindKey(azerty, 'e', 'b', 'aircraft');
+  ok(kb.binds.w === 'z' && kb.binds.a === 'q', 'flat base keys stay at top level when adding aircraft override', kb.binds);
+  ok(C.physicalKey(kb.binds, 'e', 'aircraft') === 'b' && !kb.swapped, 'aircraft: e -> b', kb);
+  ok(C.physicalKey(kb.binds, 'w', 'aircraft') === 'z' && C.physicalKey(kb.binds, 'a', 'aircraft') === 'q', 'aircraft inherits AZERTY from flat base');
+  ok(C.physicalKey(kb.binds, 'e', 'foot') === 'e' && C.physicalKey(kb.binds, 'e', 'vehicle') === 'e', 'foot and vehicle e stay unchanged');
+  // cross-context reuse: bind physical B to Q in vehicle as well
+  kb = C.bindKey(kb.binds, 'q', 'b', 'vehicle');
+  ok(C.physicalKey(kb.binds, 'q', 'vehicle') === 'b' && C.physicalKey(kb.binds, 'e', 'aircraft') === 'b', 'same physical key B reused in aircraft and vehicle');
+  // swap inside aircraft only: bind Q in aircraft to B -> swaps with E in aircraft, vehicle unaffected
+  kb = C.bindKey(kb.binds, 'q', 'b', 'aircraft');
+  ok(kb.swapped === 'e' && C.physicalKey(kb.binds, 'q', 'aircraft') === 'b' && C.physicalKey(kb.binds, 'e', 'aircraft') === 'a', 'aircraft swap stays inside aircraft (Q was on A from AZERTY)', kb);
+  ok(C.physicalKey(kb.binds, 'q', 'vehicle') === 'b' && C.physicalKey(kb.binds, 'e', 'foot') === 'e', 'other contexts untouched after aircraft swap');
+  // overriding a flat bind back to its default in one context
+  const wBack = C.bindKey(azerty, 'w', 'w', 'aircraft').binds;
+  ok(C.physicalKey(wBack, 'w', 'aircraft') === 'w' && C.physicalKey(wBack, 'z', 'aircraft') === 'z', 'aircraft can override flat AZERTY W back to W', wBack);
+  ok(C.physicalKey(wBack, 'w', 'foot') === 'z' && C.physicalKey(wBack, 'w', 'menu') === 'z', 'foot and menu keep flat AZERTY W -> Z');
+  // active context default for physicalKey & keyWord
+  C.setContextProvider(() => 'aircraft');
+  ok(C.physicalKey(kb.binds, 'q') === 'b' && C.keyWord(kb.binds, 'q') === 'B', 'physicalKey/keyWord default to active context');
+  C.setContextProvider(null);
+  ok(C.physicalKey(kb.binds, 'q') === 'a', 'switching active context back to foot restores foot (AZERTY Q->A)');
+  ok(C.physicalKey(kb.binds, 'e', 'all') === 'e' && C.physicalKey(kb.binds, 'w', 'all') === 'z', 'ctx="all" reads flat base directly');
+
+  // browser defaults protect Ctrl+W in every context
+  C.setKeyPlatform('browser');
+  for (const c of C.BIND_CONTEXTS) {
+    const tr = C.keyTranslation({}, c);
+    ok(tr.get('control') === null, `browser/${c}: Ctrl is disabled to protect Ctrl+W`);
+  }
+  C.setKeyPlatform('desktop');
+
+  // per-context gamepad swapping with flat base fallback
+  const flatPad = C.bindButton({}, 'x', 'y').binds;
+  ok(flatPad.x === 'y' && flatPad.y === 'x' && !flatPad.foot, 'flat padBinds stay flat for older versions', flatPad);
+  let pb = C.bindButton(flatPad, 'a', 'b', 'vehicle');
+  ok(pb.swapped === 'b' && C.physicalButton(pb.binds, 'a', 'vehicle') === 'b' && C.physicalButton(pb.binds, 'b', 'vehicle') === 'a', 'vehicle: A and B swapped', pb);
+  ok(C.physicalButton(pb.binds, 'x', 'vehicle') === 'y', 'vehicle inherits flat X/Y swap');
+  ok(C.physicalButton(pb.binds, 'a', 'foot') === 'a' && C.physicalButton(pb.binds, 'a', 'aircraft') === 'a' && C.physicalButton(pb.binds, 'a', 'menu') === 'a', 'foot, aircraft, menu pad buttons unaffected');
+  ok(C.physicalButton(pb.binds, 'x', 'menu') === 'y', 'menu inherits flat X/Y swap');
+  ok(C.buttonSlots(pb.binds, 'xbox', 'vehicle').b === 'a' && C.buttonSlots(pb.binds, 'xbox', 'menu').a === 'a', 'buttonSlots resolves per context');
+  ok(Object.keys(C.bindButton({}, 'start', 'a', 'vehicle').binds).length === 0, 'start remains non-remappable in scoped mode');
+
+  // normalization is idempotent and preserves flat base even if a context override is damaged
+  ok(JSON.stringify(C.normalizeKeyBinds(kb.binds)) === JSON.stringify(kb.binds), 'normalizeKeyBinds is idempotent');
+  ok(JSON.stringify(C.normalizePadBinds(pb.binds)) === JSON.stringify(pb.binds), 'normalizePadBinds is idempotent');
+  const damagedCtx = C.normalizeKeyBinds({ w: 'z', z: 'w', aircraft: { e: 'f' } });
+  ok(damagedCtx.w === 'z' && damagedCtx.z === 'w' && !damagedCtx.aircraft, 'damaged context override falls back to flat base without losing flat base', damagedCtx);
+
+  // BIND_CONTEXT_TABS and slotUseInContext cover all four situations
+  ok(C.BIND_CONTEXT_TABS.length === 4 && C.BIND_CONTEXT_TABS.map(([id]) => id).join(',') === 'foot,vehicle,aircraft,menu', 'BIND_CONTEXT_TABS lists all 4 situations');
+  ok(Boolean(C.slotUseInContext('a', 'foot')) && Boolean(C.slotUseInContext('lb', 'vehicle')) && Boolean(C.slotUseInContext('a', 'aircraft')) && Boolean(C.slotUseInContext('a', 'menu')), 'slotUseInContext returns descriptions across all 4 situations');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
