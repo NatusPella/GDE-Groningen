@@ -11,6 +11,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
 - Na een mislukte missie kun je Lichte hulp nu ook met de controller (D-pad rechts, in een voertuig X) en op een aanraakscherm (achter Meer, in een voertuig de knop Toeter) aan- en uitzetten (#1845). Samen spelen: geldt voor wie de kaart met Lichte hulp ziet.
 
+- Het kaartje "Loop naar de spelerspoort en druk E" staat er niet meer zolang het verhaal voetbal nog niet heeft geopend; E deed daar dan niets. Samen spelen: elke speler volgt zijn eigen verhaalstand.
+
 ## [0.72.0] - 2026-12-25
 - Je kunt nu meer dan acht spellen bewaren. Ga je daarna terug naar een oudere versie, dan zie je daar je spellen zoals ze waren toen je bijwerkte. Samen spelen: per speler op het eigen apparaat.
 - Op de startstroken, zoals bij Eelde, staan geen bomen meer in de weg bij het opstijgen. Samen spelen: de wereld van wie het spel opende.
