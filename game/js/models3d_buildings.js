@@ -1437,7 +1437,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
       if (e === shopEdge) continue;
       const kop = isKopgevel(wo, e.len, e === mainEdge), topY = floorCount * floorH;
       if (!kop) for (let f = 1; f < floorCount; f++) wallBox(B, e, 0.6, e.len - 0.6, f * floorH + 0.05, f * floorH + 0.05 + wo.balustradeH, 0, wo.balustradeOut, wo.balustradeColor, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
-      for (const c of kolommen.get(e) || []) wallBox(B, e, c - wo.kolomW / 2, c + wo.kolomW / 2, 0, topY, 0, wo.kolomOut, shade(wallHex, 0.8), G_DETAIL, FACE_FRONT | FACE_SIDES);
+      for (const c of kolommen.get(e) || kolomPlekken(wo, e.len)) wallBox(B, e, c - wo.kolomW / 2, c + wo.kolomW / 2, 0, topY, 0, wo.kolomOut, shade(wallHex, 0.8), G_DETAIL, FACE_FRONT | FACE_SIDES);
       wallBox(B, e, 0, e.len, topY - wo.dakrandH, topY, 0, wo.dakrandOut, wo.dakrandColor, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_BOTTOM);
     }
   }
