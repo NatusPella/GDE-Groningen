@@ -1329,6 +1329,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   // wederopbouwflat (gevelextras.js, #1504): blinde kopgevels, kolommen, balustrades en een donkere dakrand; alleen met de stand aan
   const wo = wederopbouwPlan({ era, archetype, hist: !!hist, floorCount, longest: open.reduce((m, e) => Math.max(m, e.len), 0) });
   if (rec && wo) rec.wo = true;
+  const kolommen = new Map(); // gevel -> plekken van de trappenhuiskolommen (wederopbouwflat)
   for (const e of open) {
     if (isKopgevel(wo, e.len, e === mainEdge)) continue;
     const glassWall = glassHall && e.len >= GLASS_FACADE_EDGE;
@@ -1342,6 +1343,9 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     // een erker in de straatgevel van een woning van voor 1945 (gevelextras.js, #1353)
     const erker = e === mainEdge && !shopEdge && !houseboat && !industrial
       ? erkerPlan({ era, archetype, hist: !!hist, n, doorBay, bw, w, floorH, floorCount, shop: false, party: e.party, r: r(45) }) : null;
+    // geen kolom door de voordeur, en geen raam achter een kolom: de dorpel stak er 5 mm voor of achter en knipperde (#917)
+    const kols = wo && e !== shopEdge ? kolomPlekken(wo, e.len).filter((k) => !(doorHere && Math.abs(k - (doorBay + 0.5) * bw) < wo.kolomW / 2 + 1.2)) : [];
+    kolommen.set(e, kols);
     for (let f = 0; f < floorCount; f++) {
       if (f === 0 && e === shopEdge) continue;
       if (industrial && f < floorCount - 1 && floorCount > 1) continue;
@@ -1362,7 +1366,8 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
           }
           continue;
         }
-        if (erker && f === 0 && i === erker.bay) { addErker(B, e, c, erker, y0, y1, S, wallHex, seed + i * 7.7); b.erker = { ax: e.ax, ay: e.ay, tx: e.tx, ty: e.ty, nx: e.nx, ny: e.ny, c, hw: erker.hw, uit: erker.uit }; windows++; continue; }
+        if (kols.some((k) => Math.abs(k - c) < wo.kolomW / 2 + w / 2 + 0.2)) continue;
+        if (erker && f === 0 && i === erker.bay) { addErker(B, e, c, erker, y0, y1, S, wallHex, seed + i * 7.7); b.erker = { ax: e.ax, ay: e.ay, tx: e.tx, ty: e.ty, nx: e.nx, ny: e.ny, c, hw: erker.hw, uit: erker.uit }; if (rec) (rec.erkers || (rec.erkers = [])).push({ e, c, w: 2 * erker.hw }); windows++; continue; }
         if (windows >= maxWindows) continue;
         if (industrial) {
           wallQuad(B, e, c - w, c + w, y0, y0 + 0.7, 0.03, GLASS_TONES[2], G_GLASS, edgePaneUV(e, 0.3 + hash2(seed + c, y0) * 0.7, PANE_OFFICE, 2 * w, 0.7));
@@ -1432,7 +1437,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
       if (e === shopEdge) continue;
       const kop = isKopgevel(wo, e.len, e === mainEdge), topY = floorCount * floorH;
       if (!kop) for (let f = 1; f < floorCount; f++) wallBox(B, e, 0.6, e.len - 0.6, f * floorH + 0.05, f * floorH + 0.05 + wo.balustradeH, 0, wo.balustradeOut, wo.balustradeColor, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
-      for (const c of kolomPlekken(wo, e.len)) wallBox(B, e, c - wo.kolomW / 2, c + wo.kolomW / 2, 0, topY, 0, wo.kolomOut, shade(wallHex, 0.8), G_DETAIL, FACE_FRONT | FACE_SIDES);
+      for (const c of kolommen.get(e) || []) wallBox(B, e, c - wo.kolomW / 2, c + wo.kolomW / 2, 0, topY, 0, wo.kolomOut, shade(wallHex, 0.8), G_DETAIL, FACE_FRONT | FACE_SIDES);
       wallBox(B, e, 0, e.len, topY - wo.dakrandH, topY, 0, wo.dakrandOut, wo.dakrandColor, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_BOTTOM);
     }
   }

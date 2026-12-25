@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+### Opgelost
+
+- Gebouwen flikkeren minder: roldeuren van loodsen liggen niet meer over de voordeur, plinten lopen niet meer door deuren, en luiken, erkers, garagedeuren, trappenhuizen en luifels hebben hun eigen diepte. Samen spelen: alleen beeld, iedereen ziet het in zijn eigen spel.
+
 ## [0.72.0] - 2026-12-25
 - Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
 - Na een mislukte missie kun je Lichte hulp nu ook met de controller (D-pad rechts, in een voertuig X) en op een aanraakscherm (achter Meer, in een voertuig de knop Toeter) aan- en uitzetten (#1845). Samen spelen: geldt voor wie de kaart met Lichte hulp ziet.

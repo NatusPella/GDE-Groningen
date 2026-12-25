@@ -238,8 +238,8 @@ const PART = {
   plint(c) {
     for (const e of c.rec.open) {
       if (e.len < 1.2) continue;
-      // de lijst stopt bij een deur: hij liep 1 cm voor het deurblad langs en knipperde (#917)
-      const gaps = c.rec.doors.filter((d) => d.e === e).map((d) => [d.c - d.w / 2 - 0.08, d.c + d.w / 2 + 0.08]).sort((p, q) => p[0] - q[0]);
+      // de lijst stopt bij een deur en een erker: hij liep 1 cm voor het deurblad langs en in het vlak van de erkerdorpel (#917)
+      const gaps = [...c.rec.doors, ...(c.rec.erkers || [])].filter((d) => d.e === e).map((d) => [d.c - d.w / 2 - 0.08, d.c + d.w / 2 + 0.08]).sort((p, q) => p[0] - q[0]);
       let s = 0;
       for (const [a, b] of [...gaps, [e.len, e.len]]) {
         if (a - s > 0.05) wbox(c.X, e, s, a, 0.4, 0.47, 0, 0.075, 0x8c8a82, G_DETAIL, FRONT | TOP);

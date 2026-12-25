@@ -46,8 +46,8 @@ export function erkerPlan({ era = 0, archetype = 'house', hist = false, n = 1, d
 // generator niets extra.
 export const WEDEROPBOUW = {
   balustradeColor: 0xf2f1ec, balustradeH: 0.95, balustradeOut: 0.28,
-  kolomEvery: 14, kolomW: 0.5, kolomOut: 0.125,
-  dakrandColor: 0x2f3235, dakrandH: 0.4, dakrandOut: 0.16,
+  kolomEvery: 14, kolomW: 0.5, kolomOut: 0.1,
+  dakrandColor: 0x2f3235, dakrandH: 0.4, dakrandOut: 0.12,
   kopRatio: 0.6,   // een gevel korter dan dit deel van de langste gevel is een kopgevel: blind
   minFloors: 3,
 };

@@ -15,7 +15,7 @@ const SLAB = 0.28;
 // Luifels uit OSM liggen soms over elkaar op dezelfde hoogte (twee dakplaten van een station): elke luifel schuift per
 // volgnummer (8 stappen) 1 cm op, zodat hun boven- en onderkant niet in dezelfde diepte vallen (#382)
 export const CANOPY_STAGGER = 0.01;
-const CANOPY_SHIFT = 0.007; // (#917) verschuiving opzij per trede (m)
+const CANOPY_SHIFT = 0.018; // (#917) verschuiving opzij per trede (m)
 const POST_W = 0.18;
 const POST_SPACING = 7;
 
