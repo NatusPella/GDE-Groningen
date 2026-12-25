@@ -35,14 +35,16 @@ export function viaPr(
     '--body',
     `${title}. Automatisch gemaakt door het releasescript.`,
   ]);
-  // vlak na het aanmaken kent GitHub de samenvoegbaarheid soms nog niet
+  // alleen met groene checks; vlak na het aanmaken kent GitHub de checks en de samenvoegbaarheid soms nog niet
+  // --admin: de regelset op main laat alleen de eigenaar bijwerken, ook via een pull request (eigenaar, 25-12)
   for (let poging = 1; ; poging++) {
     try {
-      run(gh, ['pr', 'merge', branch, '--repo', REPO, '--merge', '--delete-branch']);
+      run(gh, ['pr', 'checks', branch, '--repo', REPO, '--watch', '--fail-fast', '--interval', '60']);
+      run(gh, ['pr', 'merge', branch, '--repo', REPO, '--merge', '--admin', '--delete-branch']);
       break;
     } catch (e) {
-      if (poging >= 5) throw e;
-      wacht(5000);
+      if (poging >= 10) throw e;
+      wacht(15000);
     }
   }
   git('fetch', '-q', 'origin', 'main');
