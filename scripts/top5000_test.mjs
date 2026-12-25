@@ -202,6 +202,28 @@ report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) 
   T.NEAR_REGISTRY.clear();
 }
 
+// een opnieuw geladen pand deelt zijn parts met de oude aanmelding: opschonen van de oude mag de nieuwe niet leegmaken
+{
+  const N = await import('../game/js/top5000near.js');
+  T.NEAR_REGISTRY.clear();
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
+  const src = S.cases.find((c) => c.type !== 'kerk');
+  const add = (x, b = copyB(src.b)) => { const g = M.buildBuildingMesh(b); scene.add(g); const e = g.userData.top5000; e.x = x; e.z = 0; return e; };
+  const see = (x) => { cam.position.set(x, 2, 0); for (let i = 0; i < 40; i++) { N.top5000NearUpdate(cam); cam.position.x += 0.001; } };
+  const pand = copyB(src.b);
+  const oud = add(20000, pand);
+  see(20000);
+  for (let i = 1; i < 48; i++) { add(20000 + i * 1000); see(20000 + i * 1000); } // oud is nu de oudste in een volle cache
+  scene.remove(oud.group);
+  const nieuw = add(20000, pand);
+  ok(nieuw !== oud && nieuw.parts === oud.parts, 'nabij: herladen pand deelt parts');
+  add(20001);
+  let fout = '';
+  try { see(20000); } catch (e) { fout = e.message; }
+  ok(!fout && !!nieuw.parts.top5000Extra, 'nabij: herladen pand houdt zijn detail bij een volle cache', fout);
+  T.NEAR_REGISTRY.clear();
+}
+
 // --- 2b. de straatbeeldtabel (game/data/top5000_straatbeeld.json): aandelen per type, deterministisch per pand -----------------------
 {
   const ST = path.join(ROOT, 'game', 'data', 'top5000_straatbeeld.json');

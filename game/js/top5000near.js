@@ -41,10 +41,11 @@ function ensureExtra(e, pick = []) {
   // de oudste gebouwde die nu niet gekozen zijn, gaan weer weg
   if (state.built.length > CACHE_MAX) {
     // ook wat dit beeld al gekozen heeft blijft: anders verdwijnt een pand tussen kiezen en samenvoegen
-    const keep = new Set([...state.chosen, ...pick]);
+    // per parts, niet per pand: een opnieuw geladen pand deelt zijn parts (b._geo3dParts) met de oude aanmelding
+    const keep = new Set([...state.chosen, ...pick, e].map((x) => x.parts));
     for (let i = 0; i < state.built.length && state.built.length > CACHE_MAX; i++) {
       const o = state.built[i];
-      if (keep.has(o) || o === e) continue;
+      if (keep.has(o.parts)) continue;
       if (o.parts.top5000Extra && o.parts.top5000Extra.geo) o.parts.top5000Extra.geo.dispose();
       delete o.parts.top5000Extra;
       state.built.splice(i--, 1);
