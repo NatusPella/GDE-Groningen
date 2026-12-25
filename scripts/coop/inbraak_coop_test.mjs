@@ -73,6 +73,11 @@ t('een oudere host negeert het event: niets stort in', () => {
 });
 
 // audit 13-12, bevindingen 1, 2, 19
+t('wisInbraak: de tas en de naklank van de vorige stand vervallen (geen dubbele uitbetaling)', () => {
+  const w = { inbraakTas: { stukken: [1] }, inbraakNaklank: new Map([[1, 2]]) };
+  wisInbraak(w);
+  assert.equal(w.inbraakTas, null); assert.equal(w.inbraakNaklank.size, 0);
+});
 t('wisInbraak: open woningen en genomen buit van de vorige stand vervallen, en de epoch loopt op', () => {
   const w = {}; zetInbraak(w, 11, I_OPEN); genomenVan(w, 11).add(0);
   const ep = w.inbraakEpoch | 0;

@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 ## [0.72.0] - 2026-12-25
+- Inbraakbuit die je nog niet veilig had, blijft niet meer hangen als je een andere save laadt. Samen spelen: per speler.
 - Land en bedrijf heeft het tabblad Overzicht terug: zonder dat tabblad waren percelen, personeel, ketens, markt en dagrapport niet te bereiken. Samen spelen: lokaal bij iedereen.
 - Samen spelen met een IP-adres: een gast ziet het adres van de host niet meer terug bij Spelers. Samen spelen: alleen bij gasten.
 - Sneller en lichter: de bomen en lantaarnpalen van de gemeente staan alleen nog binnen de stadskaart, zodat het spel bij het opstarten veel minder kaart vasthoudt. Samen spelen: lokaal bij iedereen.

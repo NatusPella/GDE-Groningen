@@ -28,6 +28,8 @@ export function wisInbraak(world) {
   if (world.inbraakGenomen instanceof Map) world.inbraakGenomen.clear();
   if (world.inbraakDoor instanceof Map) world.inbraakDoor.clear();
   if (world.inbraakBuren instanceof Map) world.inbraakBuren.clear();
+  world.inbraakTas = null; // de buit die je nog niet veilig had, hoort bij de vorige stand (anders betaalt hij in een andere save uit)
+  if (world.inbraakNaklank instanceof Map) world.inbraakNaklank.clear();
   world.inbraakEpoch = ((world.inbraakEpoch | 0) + 1) | 0;
 }
 
