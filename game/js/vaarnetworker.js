@@ -47,7 +47,9 @@ export function startVaarNetWorker(url) {
       return;
     }
     const finish = (value) => {
-      if (worker) { try { worker.terminate(); } catch { /* ignore */ } worker = null; }
+      const w = worker;
+      worker = null;
+      if (w && typeof w.terminate === 'function') w.terminate();
       resolve(value);
     };
     worker.onmessage = (event) => {
