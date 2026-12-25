@@ -194,13 +194,20 @@ t('elke garage heeft een loket naast de deur (minstens 90%), nooit in een gebouw
   }
 });
 
-t('het loket staat op de grond van de garage en geen deel zweeft (hoogtetest op de echte kaart en de geometrie)', () => {
-  let maxDz = 0;
+t('het loket staat op zijn eigen grond en geen deel zweeft (hoogtetest op de echte kaart en de geometrie)', () => {
+  // #1855: op het reliëf (#269) ligt de grond naast de bay soms decimeters hoger of lager dan de bayvloer. De eis is dus niet 'zo hoog als
+  // de garage', maar: de voet van de romp in de gebouwde mesh ligt op de grond onder het loket, en de klant staat op die hoogte.
+  let maxDz = 0, maxStap = 0;
+  const body0 = G.LOKET_BOXES.find((b) => b.id === 'body');
   for (const s of withLoket) {
-    const gz = map.spawnZ(s.x, s.y);
-    for (const [x, y] of [[s.loket.x, s.loket.y], [s.loket.fx, s.loket.fy]]) maxDz = Math.max(maxDz, Math.abs(map.spawnZ(x, y) - gz));
+    const g = G.buildGarageMesh3D(s), l = s.loket;
+    const romp = g.children.find((m) => m.scale.y === body0.sy && m.scale.z === body0.sz && m.scale.x === body0.sx);
+    assert.ok(romp, `${s.name}: geen romp in de mesh`);
+    maxDz = Math.max(maxDz, Math.abs(g.position.y + romp.position.y - romp.scale.y / 2 - map.spawnZ(l.x, l.y)));
+    maxStap = Math.max(maxStap, Math.abs(map.spawnZ(l.fx, l.fy) - map.spawnZ(l.x, l.y)));
   }
-  assert.ok(maxDz < 0.2, `het loket staat ${maxDz.toFixed(2)} m boven of onder de garage-vloer`);
+  assert.ok(maxDz < 0.05, `de voet van het loket staat ${maxDz.toFixed(2)} m boven of onder de grond`);
+  assert.ok(maxStap < 0.2, `de klant staat ${maxStap.toFixed(2)} m hoger of lager dan het loket`);
   // de onderdelen: de romp staat op y = 0, elk ander deel raakt de romp of een deel dat hem raakt (geen zwevend deel)
   const B = G.LOKET_BOXES;
   const lo = (b, a) => [b[a] - b['s' + a] / 2, b[a] + b['s' + a] / 2];
@@ -318,13 +325,20 @@ t('de balie van een dealer bindt aan zijn winkel in de bron: gameShopOf kent lan
 });
 
 // --- 8. alle balies en loketten staan op de vloer: buiten (kiosk, loket) en binnen (balie, toonbank) ----------------------------------
-t('balies binnen en bordpalen buiten staan op de grond: de vloer van elk winkelinterieur ligt op de hoogte van de straat voor de deur', async () => {
+// #1855: op het reliëf (#269) staat een pand op de laagste grond onder zijn voetafdruk (terrainlift.js buildingLift, zo bouwen scene3d en
+// interiors.js): de hoge kant zakt in de helling, niets zweeft. De vloer mag dan onder de straat liggen, hoogstens zoveel als het terrein onder
+// het pand zelf verschilt, en nooit erboven. Zonder reliëf (vlakke wereld) blijft de eis: vloer = straat.
+t('balies binnen en bordpalen buiten staan op de grond: de vloer van elk winkelinterieur zweeft niet en ligt niet dieper dan het terrein onder het pand', async () => {
   const I = await import('../game/js/interiors.js');
+  const { buildingLift } = await import('../game/js/terrainlift.js');
+  const { pointInPolygon, closestPointOnSegment } = await import('../game/js/util.js');
+  // buildingsNear geeft alle panden van de rastercel (tot 100 m ver, op een wierde meters hoger): alleen het pand bij de winkel telt
+  const bij = (x, y, P) => pointInPolygon(x, y, P) || P.some((p, i) => closestPointOnSegment(x, y, p[0], p[1], P[(i + 1) % P.length][0], P[(i + 1) % P.length][1]).dist2 <= 9);
   I.initInteriors(world);
   let rooms = 0, worst = 0, worstName = '';
   for (const s of shops) {
     if (s.type === 'heli' || s.type === 'boot') continue;
-    const cand = map.buildingsNear(s.x, s.y, 10).filter((b) => b.pts && !b.dropped);
+    const cand = map.buildingsNear(s.x, s.y, 10).filter((b) => b.pts && !b.dropped && bij(s.x, s.y, b.pts));
     for (const b of cand) if (b.entrance === undefined) b.entrance = null;
     for (const b of cand) {
       const rec = I.pinInterior(b);   // the plan (null: no interior)
@@ -333,8 +347,13 @@ t('balies binnen en bordpalen buiten staan op de grond: de vloer van elk winkeli
       const fr = rec.frame || (rec.plan && rec.plan.frame);
       if (!fr) continue;
       rooms++;
-      const floor = map.groundHeightAt(fr.ox, fr.oy, 60), street = map.spawnZ(s.x, s.y);
-      const dz = Math.abs(floor - street);
+      const street = map.spawnZ(s.x, s.y);
+      let dz;
+      if (map.terrainOn) {
+        const floor = buildingLift(map, b);
+        const hoog = Math.max(...b.pts.map((p) => map.terrainAt(p[0], p[1])));
+        dz = Math.max(floor - street, street - floor - (hoog - floor));
+      } else dz = Math.abs(map.groundHeightAt(fr.ox, fr.oy, 60) - street);
       if (dz > worst) { worst = dz; worstName = s.name; }
     }
     // a free-standing sign (kiosk): the posts and the board are on the ground the door stands on
