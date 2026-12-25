@@ -249,7 +249,6 @@ import { withBorrowedSetLightsHidden } from './setlights.js';
 import { arenaFlood } from './arenacrowd3d.js';
 import { withParkedMaterials } from './launchcompile.js';
 import { waitCircleAt, playerWaits } from './wachtkring.js';
-
 // A genuine WebGL 3D view of the exact same world state the 2D canvas game
 // draws - same x/y meters, same b.h building heights, same vehicle/pedestrian
 // arrays. Nothing about gameplay/physics/collision changes here; this module
