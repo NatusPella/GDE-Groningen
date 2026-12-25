@@ -117,6 +117,9 @@ const COUNTRY = new Set(['els', 'knotwilg', 'fruitboom']);
 ok(GR.SPECIES.filter((s) => !COUNTRY.has(s.id)).every((s) => rep.species[s.id]), 'every species of the city in the city', Object.keys(rep.species).join(','));
 const cl = await GM.gameplayClearings(data);
 ok(cl.lines.length >= 15 && !map.trees.some((t) => (t[4] & GR.TREE_FLAG.fill) && GM.inClearing(cl, t[0], t[1])), 'the minigame courses and spots stay clear');
+// the flight strips get no new trees (the AHN crowns stood in the take-off run at Eelde)
+{ const PA = await import('./world/plane_start_audit.mjs'); const starts = await PA.startsOf();
+  ok(starts.length >= 6 && starts.every((st) => [0, 100, 200, 300].every((d) => { const p = st.strip.point(30 + d); return GM.inClearing(cl, p.x, p.y); })), 'the take-off runs of the flight strips stay clear of new trees'); }
 // the cemeteries of the city are filled as the old city had them (22.6 trees per hectare over 10 yards, measured; now 21.5)
 {
   const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); };

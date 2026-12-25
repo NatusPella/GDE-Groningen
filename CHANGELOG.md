@@ -13,6 +13,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [0.72.0] - 2026-12-25
 - Je kunt nu meer dan acht spellen bewaren. Ga je daarna terug naar een oudere versie, dan zie je daar je spellen zoals ze waren toen je bijwerkte. Samen spelen: per speler op het eigen apparaat.
+- Op de startstroken, zoals bij Eelde, staan geen bomen meer in de weg bij het opstijgen. Samen spelen: de wereld van wie het spel opende.
 - De Android-versie vraagt nu minimaal Android 8.0. Samen spelen: per apparaat.
 - Verhaalteksten en stemlijsten worden per akte geladen, zodat het spel sneller opstart. Samen spelen: lokaal bij iedereen.
 - Toetsen en controllerknoppen zijn los in te stellen voor te voet, voertuigen, lucht en menu; zonder eigen keuze geldt je gewone indeling. Samen spelen: ieder stelt het eigen apparaat in.

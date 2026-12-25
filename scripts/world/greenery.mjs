@@ -47,6 +47,9 @@ export async function gameplayClearings(data) {
   // the skatepark and the kart track (skatepark.js, kartbaan.js ORIGIN; their
   // modules pull in the whole activity graph, so the points are copied here)
   for (const [lat, lon, r] of [[53.204169, 6.547889, 70], [53.240572, 6.600072, 170]]) { const [x, y] = wgsToWorld(lat, lon); out.circles.push([x, y, r]); }
+  // the flight strips (M15, Eelde, the fields; plane_start_audit.mjs startsOf): the AHN crowns (19-12) put trees in the take-off run
+  const PA = await tryImport('./plane_start_audit.mjs');
+  if (PA) for (const st of await PA.startsOf()) { const p = st.strip.point(-20), q = st.strip.point(st.strip.length + 20); out.lines.push([p.x, p.y, q.x, q.y, st.strip.width / 2 + 6]); }
   const meta = data.meta || {};
   for (const k of ['pois', 'shops', 'horeca', 'garages', 'landmarks']) for (const p of Array.isArray(meta[k]) ? meta[k] : Object.values(meta[k] || {}).flat()) if (p && Number.isFinite(p.x)) out.circles.push([p.x, p.y, 25]);
   return out;
