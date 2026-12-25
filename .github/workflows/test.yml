@@ -101,13 +101,23 @@ jobs:
       - name: Biome-controle (ratel op gewijzigde JS en CSS)
         if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
         env:
-          GDE_RULES_BASE: ${{ inputs.rules_base || github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
+          BIOME_EXPLICIT_BASE: ${{ inputs.rules_base || github.event.pull_request.base.sha || '' }}
+          BIOME_PUSH_BEFORE: ${{ github.event.before != '0000000000000000000000000000000000000000' && github.event.before || '' }}
+          BIOME_REF: ${{ github.ref }}
         shell: bash
         run: |
-          BASE="${GDE_RULES_BASE:-}"
-          if [ -z "$BASE" ] && git rev-parse --verify origin/main >/dev/null 2>&1; then
-            BASE="$(git merge-base HEAD origin/main)"
-          elif [ -z "$BASE" ] && git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+          BASE="${BIOME_EXPLICIT_BASE:-}"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          if [ -z "$BASE" ] && [ "${BIOME_REF:-}" != "refs/heads/main" ] && git rev-parse --verify origin/main >/dev/null 2>&1; then
+            MB="$(git merge-base HEAD origin/main || true)"
+            if [ -n "$MB" ] && [ "$MB" != "$HEAD_SHA" ]; then
+              BASE="$MB"
+            fi
+          fi
+          if [ -z "$BASE" ] && [ -n "${BIOME_PUSH_BEFORE:-}" ] && git rev-parse --verify "${BIOME_PUSH_BEFORE}^{commit}" >/dev/null 2>&1; then
+            BASE="$BIOME_PUSH_BEFORE"
+          fi
+          if [ -z "$BASE" ] && git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
             BASE="HEAD~1"
           fi
           if [ -n "$BASE" ]; then
