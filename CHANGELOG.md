@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- In Bourtange staan geen bomen meer in de cirkels op de drie bolwerken. Samen spelen: de wereld van wie het spel opende, iedereen ziet hetzelfde.
+- Een lang bouwblok maakt een straat niet meer over de hele lengte smal, en stegen en woonerven lopen niet meer diep over hoeken en schuurtjes heen (vanaf de volgende wereld). Samen spelen: de wereld is voor iedereen gelijk.
 
 ## [0.72.0] - 2026-12-25
 - Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
