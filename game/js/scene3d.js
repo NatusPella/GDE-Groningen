@@ -159,7 +159,6 @@ import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } fr
 import { gateRoadReach } from './roadview.js';
 import { simLevel } from './simload.js';
 import { beginWheels, addVehicleWheels, endWheels } from './wheelinstances3d.js';
-
 // ?nobatch: every building drawn on its own (A/B checks of the batching)
 const NO_BATCH = FLAGS.nobatch;
 const NO_WHEEL_INSTANCES = NO_BATCH;

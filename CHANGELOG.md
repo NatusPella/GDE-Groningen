@@ -8,13 +8,13 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
-- Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of bij Windows-schaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
+- Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of bij vergrote schermschaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
 - Bij het naderen van en wegrijden bij de Euroborg maakt het spel de belichting niet meer opnieuw aan, wat het beeld seconden kon laten stilstaan (#1534, #1713). Samen spelen: lokaal per speler.
 - Het loket van Ome Harm naast een Garage Knalpot staat niet meer een stukje in de grond op een helling. Samen spelen: elke speler bouwt de wereld zelf op, dus voor iedereen gelijk.
 
 ### Opgelost
 
-- Gebouwen flikkeren minder: roldeuren van loodsen liggen niet meer over de voordeur, plinten lopen niet meer door deuren, en luiken, erkers, garagedeuren, trappenhuizen en luifels hebben hun eigen diepte. Samen spelen: alleen beeld, iedereen ziet het in zijn eigen spel.
+- Gebouwen flikkeren minder: roldeuren van loodsen liggen niet meer over de voordeur, plinten lopen niet meer door deuren, en luiken, erkers, garagedeuren, trappenhuizen en luifels hebben hun eigen diepte. Samen spelen: alleen beeld, elke speler ziet het in het eigen spel.
 - In Bourtange staan geen bomen meer in de cirkels op de drie bolwerken. Samen spelen: de wereld van wie het spel opende, iedereen ziet hetzelfde.
 - Een lang bouwblok maakt een straat niet meer over de hele lengte smal, en stegen en woonerven lopen niet meer diep over hoeken en schuurtjes heen (vanaf de volgende wereld). Samen spelen: de wereld is voor iedereen gelijk.
 
