@@ -44,15 +44,25 @@ export function activateScope(ls, want, legacyOwner = 0, stashLs = ls) {
   if (owner === want) { writeOwner(ls, want); if (stash !== ls) writeOwner(stash, want); return { changed: false, from: owner, to: want }; }
   const keys = workKeys();
   // eerst opzij zetten wat in de werksleutels staat (de vorige eigenaar), dan die van `want` terugzetten
+  // Bij IndexedDB-opslag spiegelen we opzij gezette voortgang ook naar de oude localStorage-sleutels
+  // (best-effort), zodat teruggaan naar een eerdere versie de voortgang van niet-actieve spellen blijft zien.
   for (const k of keys) {
     const v = get(ls, k);
-    if (v != null) { if (!set(stash, stashKey(owner, k), v)) return { changed: false, from: owner, to: want, failed: true }; }
-    else del(stash, stashKey(owner, k));
+    if (v != null) {
+      if (!set(stash, stashKey(owner, k), v)) return { changed: false, from: owner, to: want, failed: true };
+      if (stash !== ls && owner >= 1) set(ls, stashKey(owner, k), v);
+    } else {
+      del(stash, stashKey(owner, k));
+      if (stash !== ls && owner >= 1) del(ls, stashKey(owner, k));
+    }
   }
   for (const k of keys) {
     del(ls, k);
     const v = get(stash, stashKey(want, k));
-    if (v != null && set(ls, k, v)) del(stash, stashKey(want, k)); // de opzij gezette kopie blijft als terugzetten mislukt
+    if (v != null && set(ls, k, v)) {
+      del(stash, stashKey(want, k)); // de opzij gezette kopie blijft als terugzetten mislukt
+      if (stash !== ls) del(ls, stashKey(want, k));
+    }
   }
   writeOwner(ls, want);
   if (stash !== ls) writeOwner(stash, want);
@@ -64,7 +74,10 @@ export function activateScope(ls, want, legacyOwner = 0, stashLs = ls) {
 export function dropScope(ls, n, stashLs = ls) {
   const stash = stashLs || ls;
   if (!ls || !Number.isInteger(n)) return;
-  for (const k of workKeys()) del(stash, stashKey(n, k));
+  for (const k of workKeys()) {
+    del(stash, stashKey(n, k));
+    if (stash !== ls) del(ls, stashKey(n, k));
+  }
   if (readOwner(ls) === n) {
     writeOwner(ls, 0);
     if (stash !== ls) writeOwner(stash, 0);
@@ -78,7 +91,16 @@ export function forkScope(ls, newN, stashLs = ls) {
   if (!ls || !Number.isInteger(newN)) return;
   const old = readOwner(ls);
   if (old != null && old !== newN && old >= 1) {
-    for (const k of workKeys()) { const v = get(ls, k); if (v != null) set(stash, stashKey(old, k), v); else del(stash, stashKey(old, k)); }
+    for (const k of workKeys()) {
+      const v = get(ls, k);
+      if (v != null) {
+        set(stash, stashKey(old, k), v);
+        if (stash !== ls) set(ls, stashKey(old, k), v);
+      } else {
+        del(stash, stashKey(old, k));
+        if (stash !== ls) del(ls, stashKey(old, k));
+      }
+    }
   }
   writeOwner(ls, newN);
   if (stash !== ls) writeOwner(stash, newN);

@@ -420,6 +420,111 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ok((await base.get('slots', '9')) == null, 'failed slot 9 write left nothing on disk');
 }
 
+// 14. Downgrade & return safety for stashed scoped progress (#1820 review on 7cd41eefe)
+// Scenario: slot 1 active at migration (with bezit + achievements), open slot 2 in new version,
+// downgrade to older version (localStorage-only) and open slot 1, then return to new version.
+{
+  resetSlotStoreForTest();
+  const ls = new Mem();
+  const backend = memorySlotBackend();
+
+  // Pre-migration state: slot 1 active with bezit & achievements, slot 2 has its own stashed bezit
+  S.createSlot(ls, 'Spel 1', 1);
+  S.writeSlot(ls, 1, save(100, { savedAt: 20_000 }));
+  S.createSlot(ls, 'Spel 2', 2);
+  S.writeSlot(ls, 2, save(200, { savedAt: 10_000 }));
+  S.setActive(ls, 1);
+  ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 1 }));
+  ls.setItem(KEYS.bezit, '{"huizen":["herestraat"]}');
+  ls.setItem(KEYS.achievements, '{"v":1,"slot":1}');
+  ls.setItem(stashKey(2, KEYS.bezit), '{"huizen":["vismarkt"]}');
+
+  // Boot 1 in new version: migrates with slot 1 active
+  const b1 = await activateBootScope({ ls, backend, force: true });
+  ok(b1.init.mode === 'idb' && SC.readOwner(ls) === 1, 'downgrade test: boot 1 keeps slot 1 active');
+
+  // In new version: player opens slot 2
+  S.setActive(null, 2);
+  await SC.activateScopeAsync(ls, 2, 0, getActiveSlotStorage());
+  ok(SC.readOwner(ls) === 2, 'downgrade test: owner is now slot 2 in localStorage');
+  ok(ls.getItem(KEYS.bezit) === '{"huizen":["vismarkt"]}', 'downgrade test: slot 2 bezit loaded into work key');
+  ok(ls.getItem(stashKey(1, KEYS.bezit)) === '{"huizen":["herestraat"]}', 'downgrade test: slot 1 bezit mirrored to legacy localStorage stash');
+  ok(ls.getItem(stashKey(1, KEYS.achievements)) === '{"v":1,"slot":1}', 'downgrade test: slot 1 achievements mirrored to legacy localStorage stash');
+  ok(ls.getItem(stashKey(2, KEYS.bezit)) === null, 'downgrade test: slot 2 legacy stash cleared after restoring to work key');
+
+  // Downgrade to older version (uses ONLY localStorage): player opens slot 1
+  const oldSwitch = SC.activateScope(ls, 1, 0, ls);
+  ok(oldSwitch.changed && SC.readOwner(ls) === 1, 'downgrade test: older version switches back to slot 1');
+  ok(ls.getItem(KEYS.bezit) === '{"huizen":["herestraat"]}', 'downgrade test: older version sees slot 1 bezit intact!', ls.getItem(KEYS.bezit));
+  ok(ls.getItem(KEYS.achievements) === '{"v":1,"slot":1}', 'downgrade test: older version sees slot 1 achievements intact!');
+  ok(ls.getItem(stashKey(2, KEYS.bezit)) === '{"huizen":["vismarkt"]}', 'downgrade test: older version stashed slot 2 bezit in localStorage');
+
+  // Player progresses on slot 1 in the older version and saves
+  ls.setItem(KEYS.bezit, '{"huizen":["herestraat","grote-markt"]}');
+  ls.setItem(slotKey(1), JSON.stringify(save(150, { savedAt: 30_000 })));
+
+  // Return to new version: reconcile legacy scope owner + stashes with IndexedDB
+  resetSlotStoreForTest();
+  const b2 = await activateBootScope({ ls, backend, force: true });
+  ok(b2.init.mode === 'idb' && SC.readOwner(ls) === 1, 'downgrade test: return to new version keeps slot 1 active');
+  ok(ls.getItem(KEYS.bezit) === '{"huizen":["herestraat","grote-markt"]}', 'downgrade test: slot 1 progress from older version preserved on return');
+
+  // Switch back to slot 2 in new version: slot 2 bezit MUST still be intact!
+  await SC.activateScopeAsync(ls, 2, 0, getActiveSlotStorage());
+  ok(ls.getItem(KEYS.bezit) === '{"huizen":["vismarkt"]}', 'downgrade test: slot 2 bezit survived downgrade + return intact!', ls.getItem(KEYS.bezit));
+  ok(await backend.get('slotScope', `1:${KEYS.bezit}`) === '{"huizen":["herestraat","grote-markt"]}', 'downgrade test: slot 1 updated bezit persisted in IndexedDB');
+
+  // forkScope & dropScope also mirror to localStorage
+  SC.forkScope(ls, 3, getActiveSlotStorage());
+  ok(ls.getItem(stashKey(2, KEYS.bezit)) === '{"huizen":["vismarkt"]}', 'forkScope mirrors old owner stash to localStorage');
+  SC.dropScope(ls, 2, getActiveSlotStorage());
+  ok(ls.getItem(stashKey(2, KEYS.bezit)) === null, 'dropScope clears mirrored stash from localStorage');
+}
+
+// 15. Quota-limited mirror edge case: empty downgrade state on return NEVER overwrites IndexedDB copy
+{
+  resetSlotStoreForTest();
+  const ls = new Mem();
+  const origSet = ls.setItem.bind(ls);
+  let blockMirror = false;
+  ls.setItem = (k, v) => {
+    if (blockMirror && String(k).startsWith('gde-scope-1:')) {
+      const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e;
+    }
+    origSet(k, v);
+  };
+  const backend = memorySlotBackend();
+
+  S.createSlot(ls, 'Spel 1', 1);
+  S.writeSlot(ls, 1, save(100, { savedAt: 20_000 }));
+  S.createSlot(ls, 'Spel 2', 2);
+  S.writeSlot(ls, 2, save(200, { savedAt: 10_000 }));
+  S.setActive(ls, 1);
+  ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 1 }));
+  ls.setItem(KEYS.bezit, '{"huizen":["paterswoldseweg"]}');
+
+  await activateBootScope({ ls, backend, force: true });
+  // Simulate localStorage quota rejecting the legacy mirror key when switching 1 -> 2
+  blockMirror = true;
+  S.setActive(null, 2);
+  await SC.activateScopeAsync(ls, 2, 0, getActiveSlotStorage());
+  await S.writeSlotAsync(null, 2, save(250, { savedAt: 30_000 }));
+  blockMirror = false;
+  ok(ls.getItem(stashKey(1, KEYS.bezit)) === null, 'quota test: legacy mirror absent when localStorage was full');
+  ok((await backend.get('slotScope', `1:${KEYS.bezit}`)) === '{"huizen":["paterswoldseweg"]}', 'quota test: IndexedDB still holds slot 1 bezit');
+
+  // Downgrade opens slot 1 -> sees empty work key in localStorage
+  SC.activateScope(ls, 1, 0, ls);
+  ok(SC.readOwner(ls) === 1 && ls.getItem(KEYS.bezit) === null, 'quota test: older version left slot 1 work key empty');
+
+  // Return to new version (slot 2 is latest, so boot switches 1 -> 2): IDB copy of slot 1 MUST be rescued, NOT wiped!
+  resetSlotStoreForTest();
+  await activateBootScope({ ls, backend, force: true });
+  ok((await backend.get('slotScope', `1:${KEYS.bezit}`)) === '{"huizen":["paterswoldseweg"]}', 'quota test: returning to new version rescued slot 1 bezit instead of wiping IndexedDB!', await backend.get('slotScope', `1:${KEYS.bezit}`));
+  await SC.activateScopeAsync(ls, 1, 0, getActiveSlotStorage());
+  ok(ls.getItem(KEYS.bezit) === '{"huizen":["paterswoldseweg"]}', 'quota test: slot 1 bezit fully restored when opened in new version');
+}
+
 resetSlotStoreForTest();
 console.log(fails ? `dynamic_slots_idb_test: ${fails}/${n} FAIL` : `dynamic_slots_idb_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

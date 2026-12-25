@@ -120,12 +120,23 @@ function savedAtOf(raw) {
   } catch (e) { return 0; }
 }
 
+function parseScopeOwner(raw) {
+  if (typeof raw !== 'string' || !raw) return null;
+  try {
+    const d = JSON.parse(raw);
+    return d && Number.isInteger(d.owner) ? d.owner : null;
+  } catch (e) { return null; }
+}
+
 // After migration, if a player downgraded to an older version that wrote a newer save into legacy
-// localStorage (slots 1..8), copy that provably newer save into IndexedDB. Only when BOTH keys
-// exist (so a deleted slot is never revived), matching storagekeys.js copyNewerLegacy().
+// localStorage (slots 1..8) or switched the active scope owner, reconcile those changes back into
+// IndexedDB. Only updates existing slots (so a deleted slot is never revived), and rescues any
+// IndexedDB-only stashed scope keys if localStorage had an empty work key after a quota-limited
+// downgrade so returning to the new version can never wipe IndexedDB progress.
 async function syncNewerLegacyToIdb(ls, backend) {
   if (!ls || !backend) return 0;
   const ops = [];
+  const syncedSlots = new Set();
   for (let n = 1; n <= LEGACY_SLOT_SCAN_MAX; n++) {
     const lsRaw = safeGet(ls, slotKey(n));
     if (!lsRaw) continue;
@@ -137,10 +148,70 @@ async function syncNewerLegacyToIdb(ls, backend) {
     if (lsAt > 0 && idbAt > 0 && lsAt > idbAt) {
       ops.push({ type: 'put', store: 'slotRecovery', key: String(n), value: idbRaw });
       ops.push({ type: 'put', store: 'slots', key: String(n), value: lsRaw });
+      syncedSlots.add(n);
     }
   }
+
+  // Reconcile per-slot scope stashes when an older version switched slots or saved newer progress
+  const lsScopeRaw = safeGet(ls, KEYS.saveScope);
+  let idbScopeRaw = null;
+  try { idbScopeRaw = await backend.get('slotScope', SCOPE_OWNER_KEY); } catch (e) { idbScopeRaw = null; }
+  const lsOwner = parseScopeOwner(lsScopeRaw);
+  const idbOwner = parseScopeOwner(idbScopeRaw);
+  const ownerSwitched = lsOwner !== null && idbOwner !== null && lsOwner !== idbOwner;
+
+  if (ownerSwitched || syncedSlots.size > 0) {
+    let idbScope = {};
+    try {
+      const snap = await backend.loadAll();
+      if (snap && snap.slotScope && typeof snap.slotScope === 'object') idbScope = snap.slotScope;
+    } catch (e) { idbScope = {}; }
+
+    if (ownerSwitched) {
+      const prefix = `${lsOwner}:`;
+      for (const entryKey of Object.keys(idbScope)) {
+        if (!entryKey.startsWith(prefix)) continue;
+        const workKey = entryKey.slice(prefix.length);
+        const idbVal = idbScope[entryKey];
+        const liveVal = safeGet(ls, workKey);
+        if (liveVal !== null) {
+          ops.push({ type: 'del', store: 'slotScope', key: entryKey });
+        } else if (typeof idbVal === 'string') {
+          // Rescue IDB-only stashed progress into work keys so an empty downgrade state never wipes IDB
+          let restored = false;
+          try { ls.setItem(workKey, idbVal); restored = true; } catch (e) { restored = false; }
+          if (restored) ops.push({ type: 'del', store: 'slotScope', key: entryKey });
+        }
+      }
+      for (const k of collectLegacyKeys(ls)) {
+        const m = SCOPE_STASH_RE.exec(k);
+        if (!m) continue;
+        const slotNum = Number(m[1]);
+        if (slotNum < 1 || slotNum === lsOwner) continue;
+        const lsVal = safeGet(ls, k);
+        const idbKey = `${slotNum}:${m[2]}`;
+        if (lsVal !== null && idbScope[idbKey] !== lsVal) {
+          ops.push({ type: 'put', store: 'slotScope', key: idbKey, value: lsVal });
+        }
+      }
+      ops.push({ type: 'put', store: 'slotScope', key: SCOPE_OWNER_KEY, value: lsScopeRaw });
+    } else {
+      for (const k of collectLegacyKeys(ls)) {
+        const m = SCOPE_STASH_RE.exec(k);
+        if (!m) continue;
+        const slotNum = Number(m[1]);
+        if (!syncedSlots.has(slotNum) || slotNum === lsOwner) continue;
+        const lsVal = safeGet(ls, k);
+        const idbKey = `${slotNum}:${m[2]}`;
+        if (lsVal !== null && idbScope[idbKey] !== lsVal) {
+          ops.push({ type: 'put', store: 'slotScope', key: idbKey, value: lsVal });
+        }
+      }
+    }
+  }
+
   if (!ops.length) return 0;
-  try { await backend.batch(ops); return ops.length / 2; } catch (e) { return 0; }
+  try { await backend.batch(ops); return syncedSlots.size || 1; } catch (e) { return 0; }
 }
 
 // One-time non-destructive migration from localStorage to the dedicated slot IndexedDB database.
