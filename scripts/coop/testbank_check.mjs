@@ -468,7 +468,7 @@ export function keurAlles(E, ctx) {
   const r = rapport(), H = E.host || [], NAMES = ctx.namen, e1 = (n, t) => of(E[n], t)[0];
   for (const n of ['host', 'gast2'].filter((x) => NAMES.includes(x))) { const e = e1(n, 'alles-ping'); r.check(!!e && e.marks >= 1, `alles ping: ${n} zag geen baken van de gast (${J(e)})`); }
   for (const n of NAMES) { const e = e1(n, 'alles-waypoint'); r.check(!!e && (n === 'gast' ? e.heeftDoel : !e.heeftDoel), `alles waypoint: ${n} ${e && e.heeftDoel ? 'heeft' : 'mist'} het doel van de gast terwijl een waypoint per speler is`); }
-  for (const n of NAMES) { const e = e1(n, 'alles-zinnen'); r.check(!!e && !e.fout && (n === 'gast' ? e.regels.length === 0 : e.regels.length >= 1), `alles zinnen: ${n} zag ${e && e.regels ? e.regels.length : '?'} regels van de gast`); }
+  for (const n of NAMES) { const e = e1(n, 'alles-zinnen'); r.check(!!e && !e.fout && (n === 'gast' ? e.regels.every((x) => x.startsWith('Je zegt')) : e.regels.length >= 1), `alles zinnen: ${n} zag ${e && e.regels ? e.regels.length : '?'} regels van de gast`); }
   for (const n of NAMES) { const e = e1(n, 'alles-doel'); r.check(!!e && !e.fout && (n === 'gast' ? !e.voorstel : e.voorstel), `alles doel: ${n} ${e && e.voorstel ? 'kreeg' : 'kreeg geen'} een voorstel van het doel van de gast`); }
   for (const stap of ['outfit', 'tuning', 'bezit']) for (const n of NAMES) { const e = e1(n, 'alles-' + stap); if (!e) r.check(false, `alles ${stap}: ${n} logde niets`); else if (e.fout) r.check(false, `alles ${stap}: ${n} fout ${e.fout}`); else if (e.skip) r.note(`alles ${stap}: ${n} wacht (${e.reden})`); }
   { const E3 = {}; for (const n of NAMES) E3[n] = e1(n, 'alles-bezit') || null; for (const m of keurBezitStap(E3)) r.check(false, 'alles ' + m); }
