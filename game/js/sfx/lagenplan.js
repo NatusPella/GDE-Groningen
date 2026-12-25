@@ -63,7 +63,7 @@ export function scheepshoornPauze(haven, r = 0.5) {
 
 // Occlusie binnen en buiten: wat een bed krijgt als de luisteraar in een gesloten voertuig of in de flat zit. Het buitengeluid
 // wordt dof en zachter; het binnengeluid (binnen, dak, autoregen) en een open voertuig blijven. Geeft { gain, lp } (lp in Hz).
-export const OCCLUSIE_BINNEN = new Set(['binnen', 'roof', 'regenAuto']);
+const OCCLUSIE_BINNEN = new Set(['binnen', 'roof', 'regenAuto']);
 export function occlusie({ closed = false, indoors = false } = {}, key = '') {
   if (OCCLUSIE_BINNEN.has(key)) return { gain: 1, lp: 20000 };
   if (indoors) return { gain: 0.35, lp: 900 };

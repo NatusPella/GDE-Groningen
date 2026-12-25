@@ -215,7 +215,7 @@ export function openSaveSlots(opts = {}) {
     const currentBlocked = isCurrent && !(inSessie && world.coopRole !== 'host');
     const label = isCurrent ? 'Huidig spel' : primaryLabel;
     const ago = sm ? S.agoText(sm.savedAt) || dateText(sm.savedAt) : '';
-    const meta = bad ? S.stateText(s.state) : sm ? [S.formatPlaytime(sm.playSeconds), sm.plek, ago].filter(Boolean).join(' · ') : '';
+    const meta = bad ? S.stateText(s.state) : sm ? [S.formatPlaytime(sm.playSeconds), sm.money > 0 ? euro(sm.money) : '', sm.plek, ago].filter(Boolean).join(' · ') : '';
     const open = over && over.n === s.n && over.kind !== 'coop-load' && over.kind !== 'coop-actie' && over.kind !== 'legacy';
     const pic = `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}>${isCurrent ? '<span class="sp-thumb__tag">Huidig</span>' : ''}</div>`;
     const niveau = sm && sm.niveau && !bad ? `<span class="sp-hulp" title="Moeilijkheid van dit spel">${esc(sm.niveau)}</span>` : '';
@@ -225,11 +225,14 @@ export function openSaveSlots(opts = {}) {
     const kapot = bad ? '<span class="ds-z-status ds-z-status--probleem">Kan niet laden</span>' : '';
     const primair = mode === 'start' && !solo && !opts.pick;
     const laadKnop = `<button type="button" class="ds-z-knop${primair && !bad ? '' : ' ds-z-knop--secundair'} sp-kleinknop ssl-main" data-grp="list" data-slot="${s.n}" data-do="load"${bad || !sm || currentBlocked ? ' disabled' : ''} aria-label="${esc(s.name)}: ${label}">${esc(label)}</button>`;
+    // Alleen bij 'kapot' een directe knop: 'nieuwer' en 'ander-verhaal' zijn gave saves, die vragen de weg via het menu.
+    // De knop opent dezelfde houd-vast-bevestiging als het menu; hij krijgt nooit vanzelf de focus.
+    const wegKnop = s.state === 'kapot' && !isCurrent && !opts.pick ? `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-z-knop--gevaar sp-kleinknop ssl-weg" data-grp="list" data-slot="${s.n}" data-do="delete" aria-label="${esc(s.name)} verwijderen">Verwijderen</button>` : '';
     const hierOpslaan = mode === 'game' && !opts.pick && !bad && !gastInSessie() ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="save-here" aria-label="Hier opslaan: ${esc(s.name)}">Hier opslaan</button>` : '';
     const savesKnop = !opts.pick && !bad && sm ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="lijst" aria-label="Savegames van ${esc(s.name)}">Savegames</button>` : '';
     return `<div class="ssl-card sp-slot${s.n === sel ? ' sel' : ''}${bad ? ' sp-slot--kapot bad' : ''}${open ? ' open' : ''}" role="listitem" data-slot="${s.n}"${isCurrent ? ' aria-current="true"' : ''}>${pic}` +
       `<div class="sp-slot__naam"><span>${esc(s.name)}</span>${niveau}</div><div class="sp-slot__meta">${esc(meta)}${[vanzelf, hersteld, kapot, oud].filter(Boolean).length ? '<br>' + [vanzelf, hersteld, kapot, oud].filter(Boolean).join(' ') : ''}</div>` +
-      `<div class="sp-slot__acties">${laadKnop}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
+      `<div class="sp-slot__acties">${laadKnop}${wegKnop}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
       (open ? overHtml(s) : '') + '</div>';
   };
 
@@ -264,6 +267,9 @@ export function openSaveSlots(opts = {}) {
       (prog != null ? `<span class="ssl-hero-prog"><span class="m-bar"><i style="width:${prog}%"></i></span><span class="bebas">${prog}% verhaal</span></span>` : '') + '</span></button>';
   };
 
+  // Spellen in the pause menu: a new game starts from here too (the same question as before, pausemenu.js)
+  const nieuwSpelKnop = () => (opts.onNew ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="nieuw-spel">${svg(IC.plus)}<span>Nieuw spel</span></button>` : '');
+
   let intro = true;
   const render = (focus) => {
     if (lijstVan) { renderLijst(focus); return; }
@@ -295,7 +301,7 @@ export function openSaveSlots(opts = {}) {
       ${mode === 'game' ? '<p class="ssl-note">Het spel bewaart vanzelf.</p>' : ''}
       <p class="ssl-msg" role="status">${esc(message)}</p>
       <footer class="ssl-foot"><button type="button" class="ssl-fb" data-grp="foot" data-do="import"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.import)}<span>Spel importeren</span></button>
-        ${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
+        ${nieuwSpelKnop()}${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup"${full ? ' disabled title="Alle plekken zijn in gebruik"' : ''}>${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
         <span class="ssl-fgrow"></span>${noBack ? '' : `<button type="button" class="ssl-fb" data-grp="foot" data-do="close">${svg(IC.back)}<span>Terug</span></button>`}</footer>
       ${coopQuestion()}${legacyAsk()}
     </section>`;
@@ -375,7 +381,7 @@ export function openSaveSlots(opts = {}) {
       <header class="m-head"><div><span class="m-eb">${esc(mode === 'start' ? 'Spel' : 'Pauze')}</span><h1 class="m-h1" id="ssl-title">Savegames van ${esc(spel.name)}</h1><p class="mut ssl-intro">Kies een savegame om vanaf daar verder te spelen.</p></div><div class="m-hr"><span class="mut">${d && !d.geenStore ? (d.auto || []).length + ' automatisch · ' + (d.eigen || []).length + ' eigen' : ''}</span></div></header>
       <div class="ssl-scroll">${nieuw}${body}</div>
       <p class="ssl-msg" role="status">${esc(message)}</p>
-      <footer class="ssl-foot"><span class="ssl-fgrow"></span><button type="button" class="ssl-fb" data-grp="foot" data-do="lijst-terug">${svg(IC.back)}<span>Terug</span></button></footer>
+      <footer class="ssl-foot">${nieuwSpelKnop()}<span class="ssl-fgrow"></span><button type="button" class="ssl-fb" data-grp="foot" data-do="lijst-terug">${svg(IC.back)}<span>${opts.lijstEerst ? 'Alle spellen' : 'Terug'}</span></button></footer>
     </section>`;
     rootEl.insertBefore(stage, file);
     const q = (x) => stage.querySelector(x);
@@ -390,7 +396,7 @@ export function openSaveSlots(opts = {}) {
   const lijstNa = (tekst, focus) => { bezig = false; message = tekst; lijstData = null; lijstFocus = focus || null; render(focus); laadLijst(); };
   const lijstActie = (act, id) => {
     const r = id ? recVan(id) : null;
-    if (act === 'lijst-terug') { if (opts.lijstVan) { close(); return; } const n = lijstVan; lijstVan = 0; lijstData = null; lijstVraag = null; message = ''; render({ slot: n }); return; }
+    if (act === 'lijst-terug') { if (opts.lijstVan && !opts.lijstEerst) { close(); return; } const n = lijstVan; lijstVan = 0; lijstData = null; lijstVraag = null; message = ''; render({ slot: n }); return; }
     if (act === 'rec-vraag-terug') { lijstVraag = null; render({ rec: id }); return; }
     if (bezig) return;
     if (act === 'bewaar-nieuw') {
@@ -466,9 +472,10 @@ export function openSaveSlots(opts = {}) {
   };
   const slotStand = (sl) => ({ speeltijd: sl.summary ? sl.summary.playSeconds : 0, money: sl.summary ? sl.summary.money : 0, missies: sl.summary ? sl.summary.missionsDone : 0, character: sl.summary ? (sl.summary.character === 'Tessa' ? 'anita' : 'tammo') : '' });
   const thumbBlok = (n) => { const t = S.readThumb(null, n); return `<div class="sp-thumb${t ? '' : ' sp-thumb--leeg'}"${t ? ` style="background-image:url('${t}')"` : ''}></div>`; };
-  const kort = (sl) => sl.summary ? `${S.formatPlaytime(sl.summary.playSeconds)}${sl.summary.plek ? ' · ' + esc(sl.summary.plek) : ''}<br>${esc(euro(sl.summary.money))} · ${esc(S.agoText(sl.summary.savedAt) || dateText(sl.summary.savedAt))}` : '';
+  const kort = (sl) => sl.summary ? `${S.formatPlaytime(sl.summary.playSeconds)}${sl.summary.plek ? ' · ' + esc(sl.summary.plek) : ''}<br>${esc(euro(sl.summary.money))} · ${esc(S.agoText(sl.summary.savedAt) || dateText(sl.summary.savedAt))}` : esc(S.stateText(sl.state));
 
   const doAction = (act, want, n, rec = '') => {
+    if (act === 'nieuw-spel') { close(); if (opts.onNew) opts.onNew(); return; }
     if (lijstVan || act === 'lijst') {
       if (act === 'lijst') { const sl = n || sel; if (sl) openLijst(sl); return; }
       lijstActie(act, rec);

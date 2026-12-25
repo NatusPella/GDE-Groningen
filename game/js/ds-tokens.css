@@ -88,6 +88,7 @@
   --ds-tab-actief-tx: var(--ds-c-papier);
   --ds-toets-bg: var(--ds-c-inkt);
   --ds-toets-tx: var(--ds-c-papier);
+  --ds-glas-rand: color-mix(in srgb, var(--ds-c-creme) 45%, var(--ds-c-glas));
 
   /* ---- Typografie: rollen, geen losse px. Ontwerpmaat 1080p (stage, zoom --mz) ---- */
   --ds-font-kop: 'Bebas Neue', 'Arial Narrow', Arial, sans-serif;
@@ -263,6 +264,33 @@ html.reduce-motion { --ds-m-snel: 0ms; --ds-m: 0ms; --ds-m-max: 0ms; --ds-m-kort
   --ds-motief-maaistrepen: repeating-linear-gradient(135deg, transparent 0 var(--ds-s-3), color-mix(in srgb, currentColor 8%, transparent) var(--ds-s-3) calc(var(--ds-s-3) + var(--ds-lijn-dik)));
   --ds-motief-voren: repeating-linear-gradient(0deg, transparent 0 var(--ds-s-2), color-mix(in srgb, currentColor 10%, transparent) var(--ds-s-2) calc(var(--ds-s-2) + var(--ds-lijn-dik)));
   --ds-lijn-zeef: 2.5px;
+  /* Versie 2, het beeldende deel (ADR 0096): maten in ontwerp-px van 1920x1080 */
+  --ds-tegel-h: 168px;
+  --ds-tegel-h-laag: 112px;
+  --ds-tegel-teken: 64px;
+  --ds-tegel-teken-klein: 44px;
+  --ds-tegel-focus: 5px;
+  --ds-stip-maat: 19px;
+  --ds-blok-maat: 22px;
+  --ds-stip-ruimte: 6px;
+  --ds-punt-maat: 32px;
+  --ds-punt-klein: 21px;
+  --ds-punt-uit: -10px;
+  --ds-top-h: 117px;
+  --ds-top-teken: 50px;
+  --ds-t-toptab: 25px;
+  --ds-t-zij: 22px;
+  --ds-zij-b: 156px;
+  --ds-zij-rij: 138px;
+  --ds-t-bladkop: 60px;
+  --ds-t-keuze: 27px;
+  --ds-keuze-h: 69px;
+  --ds-keuze-teken: 38px;
+  --ds-tegel-h-max: 230px;
+  --ds-blad-naast: 460px;
+  --ds-ring-maat: 96px;
+  --ds-kol: 4; /* kolommen van .ds-z-raster */
+  --ds-speld: 72px;
   /* Scrollbalk op papier (F3): één inktduim op een lichte baan; nooit crème of alfa. Duim tegen papier minstens 3:1 (ds3_ratel_test) */
   --ds-scroll-duim: var(--ds-c-ink-inkt);
   --ds-scroll-spoor: var(--ds-c-sel-vlak);

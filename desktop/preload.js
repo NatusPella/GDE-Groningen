@@ -8,6 +8,11 @@ ipcRenderer.on('gde:coop-event', (e, kind, payload) => { for (const fn of coopLi
 ipcRenderer.on('gde:fullscreen', (e, on) => { for (const fn of listeners) fn(on); });
 const gpuListeners = new Set();
 ipcRenderer.on('gde:gpu-event', (e, text) => { for (const fn of gpuListeners) fn(String(text)); });
+const inviteListeners = new Set();
+ipcRenderer.on('gde:invite', (e, code) => {
+  if (typeof code !== 'string' || !code) return;
+  for (const fn of inviteListeners) fn(code);
+});
 
 contextBridge.exposeInMainWorld('gdeDesktop', {
   isDesktop: true,
@@ -19,6 +24,8 @@ contextBridge.exposeInMainWorld('gdeDesktop', {
   isFullscreen: () => ipcRenderer.sendSync('gde:is-fullscreen'),
   setFullscreen: (on) => ipcRenderer.send('gde:set-fullscreen', !!on),
   onFullscreenChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+  // Validated room code from a gde://join?kamer=XXXXX-XXXXX deep link (desktop/main.js)
+  onInvite: (fn) => { if (typeof fn !== 'function') return () => {}; inviteListeners.add(fn); return () => inviteListeners.delete(fn); },
   quit: () => ipcRenderer.send('gde:quit'),
   // Klembord voor de tekstvelden (js/textfield.js): zonder menu plakt Electron zelf niet altijd
   // Via het main-proces: `clipboard` bestaat niet in een preload met sandbox (Electron 45) en navigator.clipboard faalt zonder gebaar (benchmarkrapport 22-11)

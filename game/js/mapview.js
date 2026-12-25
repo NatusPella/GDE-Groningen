@@ -149,7 +149,7 @@ const DISCOVERY_MARGIN = 4000; // m om de provincie heen, zodat de rand van het 
 // #661: alleen het geraakte venster uploaden en de mist minder vaak bewaren
 import { mapRenderDue, overlayPlan } from './mapcache.js';
 import { isAreaHidden, isAreaKnown, isViewpointUsed, explorationLabels, onExplorationChange, onStreekOntdekt, getStrekenStand } from './explorationlive.js';
-import { WAAS, waasMaat, MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, openingRadius, openingLevel, openingDone, focusScale, cameraStep, naamkaart, queueReveal, strekenTekst } from './kaartonthulling.js';
+import { WAAS, waasMaat, MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, openingRadius, openingLevel, openingDone, focusScale, cameraStep, naamkaart, queueReveal } from './kaartonthulling.js';
 import { STREKEN } from './regioleven.js';
 import { getFogMask, onFogChange } from './fogmasklive.js'; // de ontdekte kaart per speler (playtest 19-12, docs/KAART-ONTWERP.md)
 import { fogLevels, FOG_LEVEL, FOG_TINT, isRevealed, fogShown } from './fogmask.js';
@@ -172,6 +172,9 @@ function jijVan(world) {
 // city ground and the endless meadows past it share one colour (countrymap.js)
 // (read live: the palette turns to its night colours, see mapstyle.js)
 const roadColors = (cat) => (cat === 'normal' ? MAP_STYLE.road : MAP_STYLE[cat] || MAP_STYLE.road);
+// de vulling van een straat binnen zijn rand (fietspad en voetpad zijn één lijn); dunner dan CASED_MIN_PX blijft alleen de rand
+const roadFill = (cat) => ({ major: MAP_STYLE.majorFill, normal: MAP_STYLE.roadFill, minor: MAP_STYLE.minorFill })[cat];
+const CASED_MIN_PX = 1.4, CASING_PX = 1.4;
 
 let state = null;
 let woningCache = null; // de kaartlaag Woningen (woningkaart.js): rijen en markers per beeldmidden
@@ -457,7 +460,55 @@ function injectStyles() {
     .mapview-card .mv-reisrij { color: var(--ds-zeef-tx); background: var(--ds-c-papier-2); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
     .mapview-card .mv-reisrij.sel { background: var(--ds-c-sel-vlak); box-shadow: inset 4px 0 0 var(--ds-c-ink-bord); }
     .mapview-card .mv-pip[data-on] { color: var(--ds-c-ink-inkt); }
-    @media (max-width: 700px) { .mapview-legend { display: none; } .mapview-title { display: none; } }
+    /* UI versie 2 (ADR 0096): lagen als tegels links, plekkaart rechts met groot teken en één gele knop */
+    .mv-tegels, .mv-dichtbij { position: absolute; z-index: 2; pointer-events: auto; display: grid; gap: var(--ds-s-1); padding: var(--ds-s-1); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
+    .mv-tegels { left: var(--ds-s-3); top: var(--ds-s-3); grid-template-columns: 1fr; }
+    .mv-dichtbij { right: 5.5rem; bottom: var(--ds-s-3); grid-template-columns: repeat(4, 1fr); z-index: 4; padding: var(--ds-s-2); gap: var(--ds-s-2); }
+    .mv-eb .mv-stippen { display: inline-flex; align-items: center; gap: 4px; margin-left: var(--ds-s-2); }
+    .mv-eb .mv-stip { display: inline-block; box-sizing: border-box; width: 0.8rem; height: 0.8rem; border: 2px solid currentColor; border-radius: 50%; }
+    .mv-eb .mv-stip.o { background: currentColor; }
+    .mv-eb .mv-stip.v { background: currentColor; border-radius: 2px; box-shadow: inset 0 0 0 2px var(--ds-zeef-bg); }
+    .mv-dichtbij .mv-db-kop { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--ds-s-2); margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(18px, var(--menu-min, 18px)); line-height: 1; color: var(--ds-zeef-kop); }
+    .mv-dichtbij .mv-db-kop svg { width: 1.4rem; height: 1.4rem; }
+    .mv-dichtbij .mv-tegel { min-width: 0; min-height: 5.25rem; gap: var(--ds-s-1); }
+    .mapview-body:has(.mapview-card:not([hidden])) .mv-dichtbij { right: 28rem; }
+    .mv-dichtbij[hidden] { display: none; }
+    .mv-tegel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 5.5rem; min-height: var(--ds-doel-aanraken); padding: var(--ds-s-1); background: var(--ds-c-sel-vlak); color: var(--ds-c-ink-inkt); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(13px, var(--menu-min, 13px)); line-height: 1; }
+    .mv-tegel svg { width: 1.6rem; height: 1.6rem; }
+    .mv-tegel[aria-pressed="false"] { background: var(--ds-c-papier-2); border-style: dashed; color: var(--ds-c-inkt-zacht); }
+    .mv-tegel:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
+    .mapview-zoom { left: auto; right: var(--ds-s-3); top: auto; bottom: var(--ds-s-3); }
+    .mapview-card { position: absolute; right: 5.5rem; bottom: var(--ds-s-3); grid-template-columns: minmax(0, 1fr); width: 20rem; max-height: calc(100% - 6rem); overflow-y: auto; align-content: start; }
+    .mapview-card .mv-ico { width: 100%; height: 6rem; }
+    .mapview-card .mv-ico img { width: 4rem; height: 4rem; }
+    .mapview-card b { font-size: var(--ds-t-kaart-getal); text-shadow: var(--ds-misdruk); }
+    .mapview-card small { font-size: max(16px, var(--menu-min, 16px)); }
+    .mapview-card .mv-actie { color: var(--ds-c-ink-inkt); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); justify-content: center; }
+    .mapview-card .mv-actie:first-child { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); }
+    .mapview-card .mv-actie svg, .mapview-card .mv-actie[data-card="haalweg"] svg { color: inherit; }
+    .mapview-card .mv-actie:hover, .mapview-card .mv-actie.open { background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-klein); }
+    .mapview-card .mv-actie:first-child:hover { background: var(--ds-c-geel-hover); }
+    .mapview-card .mv-actie:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
+    .mapview-card .mv-actie .mv-al { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
+    .mapview-card .mv-actie small { display: none; }
+    .mapview-card .mv-actie:is([aria-disabled], [data-reden]) small { display: block; }
+    /* De kaart staat in een vak binnen de menuschil (deel A): alles hangt aan de randen van dat vak, niet van het venster. De canvaslegenda
+       (gebiedenkaart.js) staat linksonder tot 88 px boven de rand, de schaalbalk vanaf x 224: de route staat er rechts van. */
+    #pause-menu .mapview-overlay.embedded.embedded.embedded { container: kaartvak / size; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hl { left: 8.5rem; top: var(--ds-s-3); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hl .mapview-title { display: none; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hr { top: var(--ds-s-3); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-legend { top: 6rem; max-height: calc(100% - 7rem); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-zoom { right: var(--ds-s-3); bottom: var(--ds-s-3); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card { right: 5.5rem; bottom: var(--ds-s-3); max-height: calc(100% - 6rem); width: 22rem; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card { gap: var(--ds-s-2); padding: var(--ds-s-4); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card > span.mv-ico { display: grid; flex: 0 0 auto; height: 4.5rem; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card .mv-actie small { display: none; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card .mv-actie:is([aria-disabled], [data-reden]) small { display: block; }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-goal { left: 27rem; bottom: 5rem; max-width: calc(100% - 55rem); }
+    #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-osm { left: var(--ds-s-3); bottom: var(--ds-s-3); z-index: var(--ds-laag-drijver); }
+    @container kaartvak (max-height: 700px) { #pause-menu .mapview-overlay.embedded.embedded.embedded .mapview-card > span.mv-ico { display: none; } #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-tegels { grid-template-columns: 1fr 1fr; } #pause-menu .mapview-overlay.embedded.embedded.embedded .mv-hl { left: 14.5rem; } }
+    @media (max-width: 700px) { .mv-tegels { display: none; } .mapview-card { left: var(--ds-s-2); right: var(--ds-s-2); width: auto; top: auto; bottom: var(--ds-s-2); max-height: 60%; } .mapview-card .mv-ico { display: none; } .mapview-legend { display: none; } .mapview-title { display: none; } }
   `);
   document.head.appendChild(style);
 }
@@ -496,7 +547,7 @@ function setLayer(key, on) {
 let discovery = null; // { ind, seen, byId, unseen, canvas, edge, ctx, w, h, minx, miny, res, reveal, base, owners, streekRand, centers, levels }
 const discoveryHiddenCache = new Map();
 const DISCOVERY_CACHE_MAX = 5000; // zonder grens groeit de cache met elke rondgetoonde plek
-const MIST_RGB = [0x1b, 0x24, 0x20]; // de kleur van de mist; de dekking staat per cel in het masker
+const MIST_RGB = [0xf5, 0xf0, 0xe6]; // de kleur van de mist: papier (keuring 23-12, was bijna zwart); de dekking staat per cel in het masker
 
 function discoveryBounds(world) {
   const o = getOverzicht();
@@ -683,7 +734,7 @@ function drawDiscovery(c, now) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   // #990 (besluit eigenaar 11-12): eerst de waas (onscherp en zonder kleur), dan een lichtere mistkleur erover
   const waas = drawWaas(c, d, x, y, w, h);
-  c.globalAlpha = waas ? FOG_TINT : 1; // playtest 19-12: onbekend is echt donker (FOG_TINT), niet een lichte waas
+  c.globalAlpha = waas ? FOG_TINT : 1; // playtest 19-12: onbekend is papier (FOG_TINT, keuring 23-12), met de waas eronder
   c.drawImage(d.edge, x, y, w, h);
   c.globalAlpha = 1;
   const levend = [];
@@ -874,12 +925,16 @@ function showNaamkaart(areaId) {
   }, NAAMKAART_MS - 700);
 }
 
-// De teller in de kop van de kaart: "3 van 8 streken verkend".
-function strekenChip() {
+// De teller in de kop van de kaart (UI versie 2): stipjes, geen "3 van 8" en geen procent. Eén stip per streek: een vierkantje met vinkje is verkend
+// (de stempel), een volle stip is ontdekt, een lege ring nog niet; zo staat er nooit alleen kleur.
+function strekenStand() {
   let st = null;
   try { st = getStrekenStand(state.world); } catch (e) { st = null; }
-  if (!st || !st.totaal) return '';
-  return strekenTekst(st);
+  return st && st.totaal ? st : null;
+}
+function strekenStippen(st) {
+  const stip = (i) => i < st.verkend ? '<i class="mv-stip v"></i>' : i < st.ontdekt ? '<i class="mv-stip o"></i>' : '<i class="mv-stip"></i>';
+  return `<span class="mv-stippen" aria-hidden="true">${Array.from({ length: st.totaal }, (_, i) => stip(i)).join('')}</span>`;
 }
 
 export function getDiscoveredRatio() {
@@ -1108,11 +1163,17 @@ function renderTile(L, tx, ty) {
     return tierRoads.includes(r.cat) || (mode === 'lopen' && r.cat === 'foot') || (mode === 'fiets' && r.cat === 'cycle');
   }).sort((a, b) => ROAD_ORDER[a.cat] - ROAD_ORDER[b.cat]);
   c.lineCap = 'round';
-  for (const r of roads) {
-    const wpx = roadWidthPx(r.cat, z, r.width, cssPerM);
+  // UI versie 2 (ADR 0096): een straat is een vulling (wit, hoofdweg oranje) in een donkere rand. Eerst alle randen, dan de vullingen,
+  // zodat kruisingen doorlopen. Ver uitgezoomd of op een smalle weg blijft het één lijn in de randkleur. Alleen bij het maken van een tegel.
+  const fills = [];
+  const trace = (r) => {
     c.beginPath();
     c.moveTo(r.pts[0][0], r.pts[0][1]);
     for (let i = 1; i < r.pts.length; i++) c.lineTo(r.pts[i][0], r.pts[i][1]);
+  };
+  for (const r of roads) {
+    const wpx = roadWidthPx(r.cat, z, r.width, cssPerM);
+    trace(r);
     if (r.bridge && lay.bridgeCasing) {
       c.strokeStyle = EMPHASIS.bridgeCasing;
       c.lineWidth = px(wpx + 2);
@@ -1122,17 +1183,27 @@ function renderTile(L, tx, ty) {
     // the roads for your way of travel stand out; the ones that are not for you step back
     let a = r.cat === 'normal' ? lay.normalRoadAlpha : 1;
     a *= landA;
-    let wpx2 = wpx, col = roadColors(r.cat);
+    let wpx2 = wpx, col = roadColors(r.cat), fill = roadFill(r.cat);
     if (mode === 'lopen' && r.cat === 'foot') { col = EMPHASIS.foot; wpx2 = wpx * 1.4; }
     else if (mode === 'fiets' && r.cat === 'cycle') { col = EMPHASIS.cycle; wpx2 = wpx * 1.6; }
     else if (mode === 'auto' && r.cat === 'major') wpx2 = wpx * 1.2;
     if (allowed === false && r.cat !== 'major') a *= 0.35;
+    const cased = fill && wpx2 >= CASED_MIN_PX;
     c.strokeStyle = col;
     c.globalAlpha = a;
-    c.lineWidth = px(wpx2);
+    c.lineWidth = px(cased ? wpx2 + CASING_PX : wpx2);
     c.stroke();
     c.globalAlpha = 1;
+    if (cased) fills.push([r, fill, wpx2, a]);
   }
+  for (const [r, fill, wpx, a] of fills) {
+    trace(r);
+    c.strokeStyle = fill;
+    c.globalAlpha = a;
+    c.lineWidth = px(wpx);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
   drawCountryDetail(c, wx0, wy0, wx0 + tws, wy0 + tws, cssPerM, MAP_STYLE, { built: builtAt });
   drawRailsOnMap(c, state.map, wx0, wy0, wx0 + tws, wy0 + tws, px(lay.railPx * look.rail));
   // what lies outside the province darker, with its land borders
@@ -2637,7 +2708,7 @@ function drawDynamicMarkers(ctx, world) {
   // de bushaltes rond de speler (ovmissie.js): bij elke halte kan een busdienst beginnen; zelfde filter als de stations
   for (const h of haltesVoorKaart(hoofd)) {
     if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
-    icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, EMPTY_OPTS, 'Een busdienst starten: loop erheen en druk E');
+    icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, EMPTY_OPTS, 'Een busdienst starten: loop erheen en druk {E}');
   }
   // #922: de live bussen van vandaag, met hun lijn en dienst als label
   for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, EMPTY_OPTS, b.sub); // een gast: de bussen van de host
@@ -2853,7 +2924,7 @@ function drawVignette(ctx) {
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
   g.addColorStop(0, ink + '00');
   g.addColorStop(0.55, ink + '00');
-  g.addColorStop(1, ink + 'b3');
+  g.addColorStop(1, ink + '2e'); // UI versie 2: het ontwerp heeft geen donkere rand; alleen een zweem om de kaart van de kaders te scheiden
   ctx.fillStyle = g;
   ctx.fillRect(-cx / rx, -cy / ry, w / rx, h / ry);
   ctx.restore();
@@ -3261,7 +3332,7 @@ function showCard(world, h, sx, sy) {
   // op jezelf klikken: een hint bij je eigen plek, geen acties naar jezelf (#445)
   if (h.self) {
     const el = state.cardEl;
-    el.innerHTML = `<span class="mv-ico"><img src="${mapIconUrl('player')}" alt=""></span><div>${hierHtml(h.hier || '')}${sluitHtml()}</div>`;
+    el.innerHTML = `${sluitHtml({ kruis: true })}<span class="mv-ico"><img src="${mapIconUrl('player')}" alt=""></span><div>${hierHtml(h.hier || '')}</div>`;
     el.hidden = false;
     state.card = { h, self: true };
     focusPlekkaart();
@@ -3271,13 +3342,16 @@ function showCard(world, h, sx, sy) {
   const ik = jijVan(world);
   const d = Math.hypot(h.x - ik.x, h.y - ik.y);
   const pips = it && it.medal != null ? `<span class="mv-pips">${[1, 2, 3].map((m) => `<span class="mv-pip" data-m="${m}"${it.medal >= m ? ' data-on' : ''} title="${MEDALS[m]}">${'BZG'[m - 1]}</span>`).join('')}</span>` : '';
-  const meta = [it ? it.meta : h.sub, formatDistance(d), h.isGoal ? 'jouw routepunt' : ''].filter(Boolean).map(escHtml).join(' · ');
+  // UI versie 2: de afstand staat groot met een teken, de rest (soort plek, jouw routepunt) klein ernaast
+  const meta = [it ? it.meta : h.sub, h.isGoal ? 'jouw routepunt' : ''].filter(Boolean).map(escHtml).join(' · ');
+  const afstandRij = `<p class="mv-afst">${icoon('navigatie', { maat: 'l' })}<span>${escHtml(formatDistance(d))}</span>${meta ? `<small>${meta}</small>` : ''}</p>`;
   // de actiebalk (#445): Zet routepunt / Reis erheen / Info, met reizen als eigen uitgelegde stap
   const keep = state.card && state.card.h === h ? state.card : null;
   const stap = keep ? keep.stap || null : null;
   const gast = world.coopRole === 'client' && !!world.coopNet;
   const opts = reisOptiesVoor(world, { x: h.x, y: h.y });
   const verhaal = !!(h.story && goal);
+  const reisRijen = reisKeuzes(opts, d);
   const model = actieModel({ spot: { x: h.x, y: h.y, name: h.name }, speler: ik, waypoint: h.isGoal ? { x: h.x, y: h.y } : getUserWaypoint(), opts, fmt: formatDistance, gast, verhaal, samen: !!world.coopNet });
   let stapHtml = '';
   let popup = null;
@@ -3304,11 +3378,11 @@ function showCard(world, h, sx, sy) {
     stapHtml = infoHtml(infoRegels({ spot: { x: h.x, y: h.y, name: it ? it.title : h.name }, sub: it ? it.meta : h.sub, afstand: d, fmt: formatDistance }));
   } else if (keep && keep.melding) stapHtml = `<p class="mv-note">${escHtml(keep.melding)}</p>`;
   const el = state.cardEl;
-  el.innerHTML = `<span class="mv-ico">${h.kind ? `<img src="${mapIconUrl(h.kind)}" alt="">` : ''}</span><div><b>${escHtml(it ? (it.code ? it.code + ' · ' : '') + it.title : h.name || 'Plek op de kaart')}</b>` +
-    `<small>${meta}</small>${pips || (it && it.record) ? `<span class="mv-rec">${pips}${escHtml(it ? it.record : '')}</span>` : ''}${h.samen ? `<p class="mv-note" data-samen="${escHtml(h.samen.status)}">${escHtml(h.samen.tekst)}</p>` : ''}${actiesHtml(model, stap)}${stapHtml}${h.bezit ? offerCardHtml(parcelOffer(h.bezit), { stap: keep ? keep.bezitStap || null : null, melding: keep ? keep.bezitMelding || '' : '', money: world.money || 0 }) : ''}${h.standplaats ? spotCardHtml(spotRows().find((q) => q.id === h.standplaats), { stap: keep ? keep.bezitStap || null : null, melding: keep ? keep.bezitMelding || '' : '', money: world.money || 0, hasWagon: myMobile().some((m) => m.id === 'frietwagen') }) : ''}` +
-    `${sluitHtml()}</div>`;
+  el.innerHTML = `${sluitHtml({ kruis: true })}<span class="mv-ico">${h.kind ? `<img src="${mapIconUrl(h.kind)}" alt="">` : ''}</span><div><b>${escHtml(it ? (it.code ? it.code + ' · ' : '') + it.title : h.name || 'Plek op de kaart')}</b>` +
+    `${afstandRij}${pips || (it && it.record) ? `<span class="mv-rec">${pips}${escHtml(it ? it.record : '')}</span>` : ''}${h.samen ? `<p class="mv-note" data-samen="${escHtml(h.samen.status)}">${escHtml(h.samen.tekst)}</p>` : ''}${actiesHtml(model, stap, reisRijen)}${stapHtml}${h.bezit ? offerCardHtml(parcelOffer(h.bezit), { stap: keep ? keep.bezitStap || null : null, melding: keep ? keep.bezitMelding || '' : '', money: world.money || 0 }) : ''}${h.standplaats ? spotCardHtml(spotRows().find((q) => q.id === h.standplaats), { stap: keep ? keep.bezitStap || null : null, melding: keep ? keep.bezitMelding || '' : '', money: world.money || 0, hasWagon: myMobile().some((m) => m.id === 'frietwagen') }) : ''}` +
+    `</div>`;
   el.hidden = false;
-  state.card = { h, it, gekozen, stap, model, bezitStap: keep ? keep.bezitStap : null, bezitMelding: keep ? keep.bezitMelding : '' };
+  state.card = { h, it, gekozen, stap, model, opts, bezitStap: keep ? keep.bezitStap : null, bezitMelding: keep ? keep.bezitMelding : '' };
   syncReisPopup(popup);
   // eerste focus op de primaire actie (21-11); een popup neemt de focus zelf, en bij een andere keuze in de popup blijft hij waar hij was
   if (!popup) focusPlekkaart(stap === 'info' ? '[data-card="info"]' : null);
@@ -3410,7 +3484,7 @@ function plekkaartToets(e) {
   const kaart = state.cardEl;
   if (!state.card || !kaart || kaart.hidden) return false;
   if (rijCijfer(e.key) && !e.repeat) {
-    const b = kaart.querySelector(`.mv-actie[data-key="${e.key}"]`);
+    const b = kaart.querySelector(`:is(.mv-actie, .mv-rt)[data-key="${e.key}"]`);
     if (!b) return false;
     stop(e);
     b.click();
@@ -3436,6 +3510,9 @@ export function kaartToets(e) {
   }
   const pop = state.overlay.querySelector('.mv-reispop');
   if (pop) return reisPopupToets(e, pop);
+  const dichtbij = state.overlay.querySelector('.mv-dichtbij:not([hidden])');
+  if (dichtbij && (e.key === 'Escape' || e.key === 'Backspace')) { stop(e); toggleDichtbij(false); state.canvas.focus({ preventScroll: true }); return true; }
+  if (e.key === 'Delete' && e.__gde === 'pad' && !state.card) { stop(e); if (!e.repeat) speldInMidden(); return true; }
   return plekkaartToets(e);
 }
 
@@ -3552,14 +3629,10 @@ function viewZoom() {
   return c && c.offsetWidth ? (c.getBoundingClientRect().width / c.offsetWidth) || 1 : 1;
 }
 
-function layerCount() {
-  const rows = LEGEND.flatMap((g) => g.rows).filter((r) => r.layers);
-  return [rows.filter((r) => r.layers.some((k) => layerOn(k))).length, rows.length];
-}
-
 function syncLayersButton() {
   const n = state.overlay.querySelector('.mv-layers-n');
-  if (n) { const [on, all] = layerCount(); n.textContent = `${on}/${all}`; n.parentElement.setAttribute('aria-label', `Lagen: ${on} van ${all} aan`); n.parentElement.title = `Lagen: ${on} van ${all} aan`; }
+  // UI versie 2: geen teller meer ("31/33"); de tegels links laten zien wat uit staat (streepjesrand), de knop zegt alleen Lagen
+  if (n) { n.textContent = ''; n.parentElement.setAttribute('aria-label', 'Lagen'); n.parentElement.title = 'Lagen'; }
 }
 
 function toggleLegend(open) {
@@ -3591,6 +3664,14 @@ function cardAction(world, act) {
   if (act === 'reis-sluit') { kaartReisPopupSluiten(); return; }
   if (act.startsWith('bezit-')) { bezitActie(world, c, act); return; }
   if (act.startsWith('sp-')) { standActie(world, c, act); return; }
+  if (act.startsWith('reis:')) {
+    // UI versie 2: een tegel op de plekkaart kiest dat vervoer en opent de reiskeuze; een tegel zonder route doet niets (de reden staat al op de kaart)
+    const id = act.slice(5);
+    if (!(c.opts || []).some((o) => o.id === id && o.ride)) return;
+    c.gekozen = id; c.stap = 'reis'; c.melding = null;
+    showCard(world, c.h);
+    return;
+  }
   if (act === 'reis' || act === 'info') {
     // Reis erheen opent de popup (een gast leest daarin waarom reizen hier niet kan); Info klapt de kaart uit of weer in
     c.stap = act === 'reis' ? 'reis' : (c.stap === act ? null : act);
@@ -3854,6 +3935,7 @@ function buildLegend(root) {
         const on = () => row.layers.some((k) => layerOn(k));
         li.setAttribute('aria-checked', String(on()));
         li.title = (row.note ? row.note + '. ' : '') + 'Klik om aan of uit te zetten (kaart en minimap)';
+        li.dataset.layers = row.layers.join(' ');
         const sw = document.createElement('span');
         sw.className = 'chk';
         sw.setAttribute('aria-hidden', 'true');
@@ -3863,6 +3945,7 @@ function buildLegend(root) {
           for (const k of row.layers) setLayer(k, v);
           li.setAttribute('aria-checked', String(v));
           syncLayersButton();
+          syncLaagTegels();
         };
         li.addEventListener('click', toggle);
         li.addEventListener('keydown', (e) => {
@@ -3895,6 +3978,7 @@ function buildLegend(root) {
 }
 
 function refreshLegend(world) {
+  syncLaagTegels();
   if (state.legendDeel) state.legendDeel.hidden = !world.coopNet;
   const d = state.legendDyn || {};
   const g = getGoal();
@@ -3954,18 +4038,15 @@ function openMap(world) {
   if (discovery) startNextReveal();
 }
 
-// De kop van de kaart: de teller van de streken en het deel van Grunn dat je zag.
+// De kop van de kaart: het woord Streken met een stip per streek.
 function setHeaderEyebrow() {
   const eb = state.overlay.querySelector('.mv-eb');
   if (!eb) return;
-  const seen = getDiscoveredRatio();
-  const chip = strekenChip();
-  const delen = [chip, seen >= 0.01 ? `${Math.round(seen * 100)}% van Grunn verkend` : ''].filter(Boolean);
-  eb.hidden = !delen.length;
-  // 20-11: één compacte chip met icoon en getal; de volle zin staat in de aria-label en de tooltip
-  const vol = delen.join(' · ');
-  const kort = seen >= 0.01 ? `${Math.round(seen * 100)}%` : (chip || '');
-  eb.innerHTML = `${icoon('kaart', { maat: 'm' })} <span>${kort}</span>`;
+  const st = strekenStand();
+  eb.hidden = !st;
+  if (!st) return;
+  const vol = `${st.ontdekt} streken ontdekt, ${st.verkend} verkend`;
+  eb.innerHTML = `${icoon('kaart', { maat: 'm' })} <span>Streken</span>${strekenStippen(st)}`;
   eb.title = vol; eb.setAttribute('aria-label', vol);
 }
 
@@ -4072,6 +4153,65 @@ function render(world) {
   perf.avgMs = perf.avgMs * 0.95 + ms * 0.05;
 }
 
+// UI versie 2 (ADR 0096): de lagen als tegels met een teken, links op de kaart. Een tegel zet de lagen van zijn groep samen aan of uit
+// (dezelfde opslag als de rijen in het luik Lagen, mapfilters.js). Per speler, niets gaat over het netwerk.
+const LAAG_TEGELS = [
+  { label: 'Doen', icoon: 'ster', layers: ['padel', 'duif', 'heli', 'bijbaan', 'rondvaarttour', 'klussen', ...ACTIVITY_LEGEND.map((l) => l.layer).filter((l) => l !== 'safehuis')] },
+  { label: 'Winkels', icoon: 'winkel', layers: ['shops', 'shopsVoertuigen', 'shopsWapens', 'horeca'] },
+  { label: 'Vervoer', icoon: 'bus', layers: ['trein'] },
+  { label: 'Hulp', icoon: 'ehbo', layers: ['zorg', 'politiebureau', 'garage'] },
+  { label: 'Gebieden', icoon: 'veroverd', layers: ['veroverd', 'ommeland', 'wijken'] },
+  { label: 'Bezit', icoon: 'thuis', layers: ['home', 'homeGarage', 'car', 'percelen', 'tekoop', 'woningen', 'standplaats'] },
+];
+// Dichtbij: de dichtstbijzijnde plek van een soort, als tegel met een woord. `zoek` geeft de kandidaten ({ x, y, name, kind, sub }).
+const DICHTBIJ = [
+  { label: 'Eten', icoon: 'eten', zoek: () => (getHorecaForRender() || []).filter((h) => h.name).map((h) => ({ ...h, kind: 'horeca' })) },
+  { label: 'Dokter', icoon: 'ehbo', zoek: () => facilitiesOf(['hospital', 'gppost']).map((f) => ({ ...f, kind: 'hospital', sub: f.kind === 'hospital' ? 'Ziekenhuis' : 'Huisartsenpost' })) },
+  { label: 'Winkel', icoon: 'winkel', zoek: () => getShopsForRender().map((h) => ({ ...h, kind: 'shop-' + h.type, sub: SHOP_TYPES[h.type].label })) },
+  { label: 'Kleding', icoon: 'kleding', zoek: () => getShopsForRender().filter((h) => h.type === 'kleding').map((h) => ({ ...h, kind: 'shop-kleding', sub: SHOP_TYPES.kleding.label })) },
+  { label: 'Garage', icoon: 'gereedschap', zoek: () => getGaragesForRender().map((h) => ({ ...h, kind: 'garage' })) },
+  { label: 'Bus', icoon: 'bus', zoek: () => haltesVoorKaart(hoofdspeler(state.world)).map((h) => ({ ...h, name: `Halte ${h.naam}`, kind: 'ov-halte', sub: 'Bushalte' })) },
+  { label: 'Trein', icoon: 'trein', zoek: () => getStationsForRender().map((h) => ({ ...h, kind: 'station' })) },
+  { label: 'Thuis', icoon: 'thuis', zoek: () => getHomeForRender().map((h) => ({ ...h, kind: 'home' })) },
+];
+const tegelAan = (t) => t.layers.some((k) => layerOn(k));
+function syncLaagTegels() {
+  for (const b of state.overlay.querySelectorAll('[data-tegel]')) b.setAttribute('aria-pressed', String(tegelAan(LAAG_TEGELS[Number(b.dataset.tegel)])));
+}
+function zetLaagTegel(world, i) {
+  const t = LAAG_TEGELS[i], aan = !tegelAan(t);
+  for (const k of t.layers) setLayer(k, aan);
+  for (const li of state.overlay.querySelectorAll('.mapview-legend li[data-layers]')) li.setAttribute('aria-checked', String(li.dataset.layers.split(' ').some((k) => layerOn(k))));
+  syncLayersButton();
+  syncLaagTegels();
+}
+function toggleDichtbij(open) {
+  const el = state.overlay.querySelector('.mv-dichtbij'), knop = state.overlay.querySelector('[data-act="dichtbij"]');
+  const on = open == null ? el.hidden : open;
+  el.hidden = !on;
+  knop.setAttribute('aria-expanded', String(on));
+  if (on) el.querySelector('button').focus({ preventScroll: true });
+}
+function kiesDichtbij(world, i) {
+  const ik = jijVan(world);
+  const rij = DICHTBIJ[i].zoek().filter((h) => Number.isFinite(h.x) && !isAreaHidden(h.x, h.y));
+  rij.sort((a, b) => Math.hypot(a.x - ik.x, a.y - ik.y) - Math.hypot(b.x - ik.x, b.y - ik.y));
+  toggleDichtbij(false);
+  const h = rij[0];
+  if (!h) { if (world.addMessage) world.addMessage('Niets gevonden dichtbij.', 3); return; }
+  centreOn(h.x, h.y, 5);
+  const [sx, sy] = toScreen(h.x, h.y);
+  showCard(world, { name: h.name, sub: h.sub || '', kind: h.kind, x: h.x, y: h.y, spot: true }, sx, sy);
+}
+// De X-knop van de controller (in het menu Delete) zet een speld onder het kruis, of haalt hem daar weg.
+function speldInMidden() {
+  const [x, y] = toWorld(state.cw / 2, state.ch / 2);
+  const oud = getUserWaypoint();
+  if (oud && klikActie(oud, { x, y }) === 'weg') { clearUserWaypoint(); return; }
+  const [px, py] = klikDoel(state.map, x, y);
+  setUserWaypoint(px, py, streetAt(px, py, 40) || wijkAt(px, py) || '');
+}
+
 export function initMapView(world) {
   if (state) return;
   injectStyles();
@@ -4088,7 +4228,9 @@ export function initMapView(world) {
     '<button type="button" class="m-bg mv-layers" data-act="layers" aria-expanded="false" aria-controls="mv-legend" aria-label="Lagen" title="Lagen">' + icoon('lagen', { maat: 'm' }) + ' Lagen <span class="mv-layers-n"></span></button>' +
     '<button type="button" class="m-bg mv-close" data-act="close" style="display:none">Sluiten</button></div></div>' +
     '<div class="mapview-body"><canvas class="mapview-canvas"></canvas>' +
-    '<div class="mapview-zoom"><button type="button" class="m-bg" data-act="in" aria-label="Inzoomen">' + icoon('plus') + '</button><button type="button" class="m-bg" data-act="out" aria-label="Uitzoomen">' + icoon('min') + '</button><button type="button" class="m-bg" data-act="centre" aria-label="Naar jezelf">' + icoon('doel') + '</button><button type="button" class="m-bg" data-act="hulp" aria-label="Uitleg bij de kaart" title="Uitleg bij de kaart">' + icoon('vraag') + '</button></div>' +
+    '<div class="mv-tegels" role="group" aria-label="Lagen op de kaart">' + LAAG_TEGELS.map((t, i) => `<button type="button" class="mv-tegel" data-act="tegel" data-tegel="${i}" aria-pressed="true">${icoon(t.icoon, { maat: 'l' })}<span>${t.label}</span></button>`).join('') + '</div>' +
+    '<div class="mv-dichtbij" role="group" aria-label="Dichtstbijzijnde" hidden><p class="mv-db-kop">' + icoon('plek', { maat: 'l' }) + 'Dichtstbij</p>' + DICHTBIJ.map((d, i) => `<button type="button" class="mv-tegel" data-act="bij" data-bij="${i}">${icoon(d.icoon, { maat: 'l' })}<span>${d.label}</span></button>`).join('') + '</div>' +
+    '<div class="mapview-zoom"><button type="button" class="m-bg" data-act="dichtbij" aria-expanded="false" aria-label="Dichtbij" title="Dichtbij">' + icoon('zoek') + '</button><button type="button" class="m-bg" data-act="in" aria-label="Inzoomen">' + icoon('plus') + '</button><button type="button" class="m-bg" data-act="out" aria-label="Uitzoomen">' + icoon('min') + '</button><button type="button" class="m-bg" data-act="centre" aria-label="Naar jezelf">' + icoon('doel') + '</button><button type="button" class="m-bg" data-act="hulp" aria-label="Uitleg bij de kaart" title="Uitleg bij de kaart">' + icoon('vraag') + '</button></div>' +
     '<div class="mv-goal"><span class="m-eb">Je route</span><span class="mapview-route"></span><button type="button" class="m-bt" data-act="clear" hidden>Haal routepunt weg</button><button type="button" class="m-bt" data-act="avoid" aria-pressed="false" hidden>Snelwegen vermijden</button></div>' +
     '<div class="mapview-osm">© OpenStreetMap-bijdragers</div>' +
     '<div class="mv-padhint" aria-hidden="true"><span class="pp">' + keyTextHtml('Stick: kaart schuiven · rechterstick: zoomen · {TAB}: knoppen kiezen') + '</span><span class="pf">' + keyTextHtml('Stick: knoppen kiezen · {TAB} of {ESC}: terug naar de kaart') + '</span></div>' +
@@ -4224,6 +4366,9 @@ export function initMapView(world) {
       btn.setAttribute('aria-pressed', String(on));
     } else if (act === 'centre') { const ik = jijVan(world); centreOn(ik.x, ik.y, 3); }
     else if (act === 'layers') toggleLegend();
+    else if (act === 'tegel') zetLaagTegel(world, Number(btn.dataset.tegel));
+    else if (act === 'dichtbij') toggleDichtbij();
+    else if (act === 'bij') kiesDichtbij(world, Number(btn.dataset.bij));
     else if (act === 'close') { if (closeHandler) closeHandler(); else closeMap(); } // no Esc on a touchscreen
     else if (act === 'clear') clearUserWaypoint();
     else if (act === 'uitleg-sluit') sluitKaartUitleg(btn);

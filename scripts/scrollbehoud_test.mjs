@@ -68,14 +68,11 @@ const voor = g.scrollTop;
 houInBeeld(g, zichtbaar);
 ok(g.scrollTop === voor, 'een rij die al in beeld is scrolt niets');
 
-// 7. de CSS-keten: de Boerderij-sub is een kolom met hoogtegrens, .bd-pane scrolt, de andere bladen scrollen zelf
+// 7. de CSS-keten: de Boerderij-sub is een kolom met hoogtegrens, het midden van het blad scrolt, de andere bladen scrollen zelf
 const css = fs.readFileSync(path.join(root, 'game/js/farm.css'), 'utf8');
 ok(/\.pm-vsub\.pm-boerderij \{[^}]*display: flex; flex-direction: column; min-height: 0/.test(css), 'de Boerderij-sub is een kolom met min-height 0');
-ok(/\.pm-vsub\.pm-boerderij > \.bd-main \{[^}]*display: flex[^}]*min-height: 0/.test(css), '.bd-main is flex en krimpt (de oude regel zette display: block)');
-ok(/\.bd-main > \.bd-pane \{[^}]*min-height: 0/.test(css), '.bd-pane krimpt tot de hoogte van het blad');
+ok(/\.ds-z-blad__hoofd \{[^}]*min-height: 0; overflow: auto/.test(fs.readFileSync(path.join(root, 'game/js/ds-components.css'), 'utf8')), 'het midden van het blad krimpt en scrolt');
 ok(/\.pm-vsub\.pm-bezit-sub \{[^}]*overflow-y: auto/.test(css), 'Overzicht, Bedrijven, Te koop, Snackwagen en Club scrollen zelf');
-const menu = fs.readFileSync(path.join(root, 'game/js/menu.css'), 'utf8');
-ok(/\.m-pane \{[^}]*overflow-y: auto/.test(menu), '.m-pane (de basis van .bd-pane) heeft overflow-y: auto');
 const pm = fs.readFileSync(path.join(root, 'game/js/pausemenu.css'), 'utf8');
 ok(/\.pm-vopd:not\(\[hidden\]\) \{ display: flex; flex-direction: column; min-height: 0; \}/.test(pm), 'Opdrachten is een kolom, ook als Personages nog niet is geopend');
 
@@ -83,7 +80,7 @@ ok(/\.pm-vopd:not\(\[hidden\]\) \{ display: flex; flex-direction: column; min-he
 const bd = fs.readFileSync(path.join(root, 'game/js/boerderijui.js'), 'utf8');
 ok(/bewaarScroll\(oudPane, getekendOnderdeel === gekozen\)/.test(bd) && /herstelScroll\(nieuwPane\)/.test(bd), 'boerderijui bewaart en herstelt de scrollstand');
 ok(/houInBeeld\(nieuwPane, document\.activeElement\)/.test(bd), 'boerderijui houdt de focus in beeld');
-ok(/scrollTop = 0; \/\/ ander onderdeel/.test(bd), 'een ander onderdeel (focusin op een tab) begint bovenaan');
+ok(/getekendOnderdeel = gekozen;/.test(bd), 'een ander onderdeel begint bovenaan (bewaarScroll krijgt dan false)');
 const bz = fs.readFileSync(path.join(root, 'game/js/bezitui.js'), 'utf8');
 ok(/subs\.map\(\(p\) => bewaarScroll\(p\)\)/.test(bz) && /herstelScroll\.forEach/.test(bz), 'bezitui bewaart en herstelt de scrollstand van elk blad');
 

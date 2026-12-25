@@ -2,7 +2,7 @@
 
 Melding van de eigenaar (19-12): "de ramen van auto's zijn niet doorzichtig, dus je kunt niet naar binnen kijken" en "hebben alle voertuigen al een eigen interieur?".
 Dit document is de inventaris (gemeten met `node scripts/voertuig_inventaris.mjs`, zonder GPU), wat er is veranderd en wat nog ontbreekt.
-Alles hieronder is gemeten in Node of uit de code gelezen; niets is in beeld (Electron) bekeken.
+De cijfers hieronder zijn gemeten in Node of uit de code gelezen. Wat in beeld is bekeken staat in de comments van #1739.
 
 ## Bevinding in een zin
 
@@ -87,7 +87,7 @@ Alles. Er is niets in Electron bekeken. In beeld beoordelen: door het raam naar 
 ## Wat nog ontbreekt (met inschatting)
 
 - Gedaan: de voorruit is donkerder (vertexkleur, `verdonkerVoorruit` in `voertuigglas.js`, geen extra materiaal); de bakwagencabine is aan de voorkant opengeknipt.
-- Bestelbus en ambulance: de laadruimte is ingericht en te zien bij een open achter- of schuifdeur (`vrachtruimte.js`, #847). De achterruitjes liggen op de dichte romp: je kijkt daar niet doorheen.
+- Bestelbus en ambulance: de laadruimte is ingericht en te zien bij een open achter- of schuifdeur (`vrachtruimte.js`, #847). De achterruitjes zijn echte gaten in de romp met een laadruimte erachter (`vanAchterruiten` in `vehicle_van.js`).
 - Foodtruck: verkoopruimte met toonbank en fornuis van buiten: S.
 - Geparkeerde auto's: rommel en bekleding hebben dezelfde seed als de rijdende; de cabine is niveau 1 (geen hemel, geen A-stijlen, geen spiegel): S om niveau 0 voor de dichtste blokken te kiezen; een dichte straat op 8 m kan dat vragen.
 - NPC-treinen (`ambienttrains.js`, `livetrains.js`): rijtuigen met stoelen en reizigers achter de ruiten van buiten: L (nieuwe modelbouw, `treininterieur.js` bouwt alleen dicht bij de speler).

@@ -11,29 +11,31 @@ import { SUBTITLE_LAYERS, SUBTITLE_SELECTORS, hiddenSubtitles } from './subtitle
 const SELECTORS = {
   resultaat: '#cine .cine-banner:not([hidden])',
   filmkaart: '#cine.active.has-card, #cine.active.has-big', // een kaart van de film (kop, missietitel of groot woord) staat in beeld (#1407)
+  samenscherm: '.sb-scherm',
   keuze: '#hud .cw-panel:not([hidden])',
   duelbalk: '#hud .mg-board:not([hidden])',
   naamkaart: '#name-card.on',
   // #1182: de plaatsstempel (bigmoment.js, vorm plaats) vervangt de wijkkaart en telt als dezelfde overlay
   wijkkaart: '#wijk-card.on, .bm.bm-v-plaats',
+  vrachtkaart: '.vracht-kaartje.on',
   prestatie: '#hud .ach-toast.on',
   locatie: '#hud .hud-place.on',
 };
 // wat we kunnen verbergen
-const HIDE = { naamkaart: '#name-card', wijkkaart: '#wijk-card, .bm.bm-v-plaats', duelbalk: '#hud .mg-board', prestatie: '#hud .ach-toast', locatie: '#hud .hud-place' };
+const HIDE = { samenscherm: '.sb-scherm', naamkaart: '#name-card', wijkkaart: '#wijk-card, .bm.bm-v-plaats', vrachtkaart: '.vracht-kaartje', duelbalk: '#hud .mg-board', prestatie: '#hud .ach-toast', locatie: '#hud .hud-place' };
 
 // een schermvullend scherm is open: het pauzemenu, de kaart of de tuningwerkplaats
 const SCHERM_SELECTOR = '#tune-menu.visible';
-export const schermOpen = (doc) => !!(isPauseMenuOpen() || isMapOpen() || (doc && doc.querySelector(SCHERM_SELECTOR)));
+export const schermOpen = (doc) => !!(isPauseMenuOpen() || isMapOpen() || (doc && typeof doc.querySelector === 'function' && doc.querySelector(SCHERM_SELECTOR)));
 
 registerNoticeHold('screen', () => schermOpen(typeof document !== 'undefined' ? document : null)); // meldingenpoort (22-11)
 // de resultaatkaart van een missie (einde): meldingen wachten, alleen de missiemeldingen zelf negeren dit (notifyqueue.js)
-registerNoticeHold('mission', () => typeof document !== 'undefined' && !!document.querySelector(SELECTORS.resultaat));
+registerNoticeHold('mission', () => typeof document !== 'undefined' && typeof document.querySelector === 'function' && !!document.querySelector(SELECTORS.resultaat));
 
 // perf-budget (29-11): één samengestelde vraag; zonder treffer is er geen overlay en vervallen de acht losse zoekopdrachten
 const ANY_OVERLAY = Object.values(SELECTORS).join(', ');
-function activeOverlays(doc = typeof document !== 'undefined' ? document : null) {
-  if (!doc) return [];
+export function activeOverlays(doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc || typeof doc.querySelector !== 'function') return schermOpen(doc) ? ['scherm'] : [];
   if (!doc.querySelector(ANY_OVERLAY)) return schermOpen(doc) ? ['scherm'] : [];
   const out = Object.keys(SELECTORS).filter((k) => !!doc.querySelector(SELECTORS[k]));
   if (schermOpen(doc)) out.push('scherm');

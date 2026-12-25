@@ -48,11 +48,18 @@ let bron = { net: null, ankers: null, edgeIdx: null };
 // net: het vaarnet (createVaarNet); de havenknopen en sluizen van het net tellen ook als anker.
 const ANCHOR_KIND = { pier: 'steiger', jachthaven: 'jachthaven', haven: 'haven', helling: 'helling', kolk: 'sluis' };
 let brondata = {}, eigen = [];
-export function configureBoatSource(o = {}) { brondata = o; bouw(); }
+let buildGen = 0;
+export function configureBoatSource(o = {}) { buildGen++; brondata = o; bouw(); }
 // Ankers erbij (de verhuursteigers van shops.js, een aanlegplek van een bijbaan); ze blijven na een nieuwe configureBoatSource staan.
 export function voegAnkersToe(extra) { for (const e of extra) if (Number.isFinite(e.x) && Number.isFinite(e.y)) eigen.push(e); bouw(); }
-function bouw() {
-  const { net = null, plekken = null, marinas = null } = brondata;
+
+const defaultYieldFrame = () => new Promise((resolve) => {
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
+  else setTimeout(resolve, 0);
+});
+const nowMs = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+
+function collectAnchors(net, plekken, marinas) {
   const ankers = [];
   for (const p of (plekken && (plekken.plekken || plekken)) || []) {
     const kind = p.t === 'pier' ? 'steiger' : p.t === 'sluis' && p.sub === 'kolk' ? 'sluis' : p.t === 'brug' && p.sub !== 'vast' ? 'brugwachtplek' : ANCHOR_KIND[p.t];
@@ -64,7 +71,28 @@ function bouw() {
   }
   if (net) for (const n of net.nodes) if (n.type === 'haven' || n.type === 'sluis') ankers.push({ x: n.x, y: n.y, soort: n.type === 'haven' ? 'haven' : 'sluis' });
   for (const e of eigen) ankers.push({ x: e.x, y: e.y, soort: e.soort || 'steiger' });
+  return ankers;
+}
+
+function bouw() {
+  const { net = null, plekken = null, marinas = null } = brondata;
+  const ankers = collectAnchors(net, plekken, marinas);
   bron = { net, ankers: rooster(ankers, 100, (a) => [a.x, a.y]), edgeIdx: net ? netRooster(net) : null, aantalAnkers: ankers.length };
+}
+
+// Asynchronous time-sliced variant of configureBoatSource so indexing 27k edges never blocks a frame.
+export async function configureBoatSourceAsync(o = {}, { budgetMs = 4, yieldFrame = defaultYieldFrame } = {}) {
+  const gen = ++buildGen;
+  brondata = o;
+  const { net = null, plekken = null, marinas = null } = brondata;
+  let edgeIdx = null;
+  if (net) {
+    edgeIdx = await netRoosterAsync(net, budgetMs, yieldFrame, () => gen !== buildGen);
+    if (gen !== buildGen) return;
+  }
+  const ankers = collectAnchors(net, plekken, marinas);
+  if (gen !== buildGen) return;
+  bron = { net, ankers: rooster(ankers, 100, (a) => [a.x, a.y]), edgeIdx, aantalAnkers: ankers.length };
 }
 
 function rooster(items, cel, pos) {
@@ -83,24 +111,41 @@ function gridQuery(g, x, y, r, f) {
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = g.m.get(i * 100003 + j); if (a) for (const it of a) f(it); }
 }
 
+function indexEdgeInGrid(g, e) {
+  if (!e.pts) return;
+  for (let i = 0; i + 1 < e.pts.length; i++) {
+    const s = { e, ax: e.pts[i][0], ay: e.pts[i][1], bx: e.pts[i + 1][0], by: e.pts[i + 1][1] };
+    const n = Math.max(1, Math.ceil(Math.hypot(s.bx - s.ax, s.by - s.ay) / g.cel));
+    const seen = new Set();
+    for (let t = 0; t <= n; t++) {
+      const x = s.ax + (s.bx - s.ax) * t / n, y = s.ay + (s.by - s.ay) * t / n;
+      const k = Math.floor(x / g.cel) * 100003 + Math.floor(y / g.cel);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      let a = g.m.get(k);
+      if (!a) g.m.set(k, a = []);
+      a.push(s);
+    }
+  }
+}
+
 // de segmenten van de netranden in een raster van 150 m: een vraag naar de dichtstbijzijnde vaargeul is dan een paar cellen
 function netRooster(net) {
   const g = { cel: 150, m: new Map() };
-  for (const e of net.edges) {
-    if (!e.pts) continue;
-    for (let i = 0; i + 1 < e.pts.length; i++) {
-      const s = { e, ax: e.pts[i][0], ay: e.pts[i][1], bx: e.pts[i + 1][0], by: e.pts[i + 1][1] };
-      const n = Math.max(1, Math.ceil(Math.hypot(s.bx - s.ax, s.by - s.ay) / g.cel));
-      const seen = new Set();
-      for (let t = 0; t <= n; t++) {
-        const x = s.ax + (s.bx - s.ax) * t / n, y = s.ay + (s.by - s.ay) * t / n;
-        const k = Math.floor(x / g.cel) * 100003 + Math.floor(y / g.cel);
-        if (seen.has(k)) continue;
-        seen.add(k);
-        let a = g.m.get(k);
-        if (!a) g.m.set(k, a = []);
-        a.push(s);
-      }
+  for (const e of net.edges) indexEdgeInGrid(g, e);
+  return g;
+}
+
+async function netRoosterAsync(net, budgetMs, yieldFrame, isCancelled) {
+  const g = { cel: 150, m: new Map() };
+  const edges = net.edges || [];
+  let sliceStart = nowMs();
+  for (let idx = 0; idx < edges.length; idx++) {
+    indexEdgeInGrid(g, edges[idx]);
+    if ((idx & 63) === 63 && nowMs() - sliceStart >= budgetMs) {
+      await yieldFrame();
+      if (isCancelled && isCancelled()) return null;
+      sliceStart = nowMs();
     }
   }
   return g;

@@ -39,6 +39,20 @@ export function noteStepCleared(stepId) {
 }
 export function wasHelped(stepId) { return !!load().helped[stepId]; }
 
+// Inline hulpaanbod op de faalkaart: controleert dezelfde regels als maybeOfferHelp (shouldOffer) zonder een modaal venster te openen.
+export function canOfferBannerHelp(stepId, fails) {
+  if (!stepId || AUTOPLAY || STORY_TEST) return false;
+  load();
+  return shouldOffer({ fails, offered: !!data.offered[stepId], settings: getSettings() });
+}
+
+// Schakelt Lichte hulp direct aan of uit vanaf de faalkaart (HELP_PRESETS.licht / HELP_PRESETS.uit).
+export function toggleLightAssist() {
+  const next = helpActive(getSettings()) ? 'uit' : 'licht';
+  for (const [k, v] of Object.entries(HELP_PRESETS[next])) setSetting(k, v);
+  return helpActive(getSettings());
+}
+
 // --- het aanbod ----------------------------------------------------------------
 
 // Het aanbod wacht niet eindeloos: na deze tijd zonder antwoord gaat het scherm weg. Dat telt

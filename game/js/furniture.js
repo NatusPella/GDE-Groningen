@@ -49,7 +49,7 @@ const FURNITURE = [
     perk: 'Elke dag 3 eierbal-tips op de kaart', stat: ['Eierbal-tips', '3 per dag'], flatpack: true,
     at: { x: 0.36, z: 2.6, rot: Math.PI / 2, fit: 'h', size: 1.9 }, solid: [0.1, 1.95, 0.66, 3.25], use: { x: 1.15, z: 2.6 } },
   { id: 'bank', short: 'Zitmoi', label: 'Bank "Zitmoi"', price: 299, desc: 'Zit als een Grunneger: stug maar trouw',
-    perk: 'Zitten (E): snel weer gezond', stat: ['Herstel op de bank', '+10 gezondheid per seconde'], replaces: true,
+    perk: 'Zitten ({E}): snel weer gezond', stat: ['Herstel op de bank', '+10 gezondheid per seconde'], replaces: true,
     at: { x: 3.7, z: 3.95, rot: Math.PI, fit: 'w', size: 2.5 }, solid: [2.4, 3.35, 5.0, 4.55], use: { x: 5.45, z: 3.75 } },
   { id: 'lamp', short: 'Lichtje Tjoek', label: 'Lamp "Lichtje Tjoek"', price: 15, desc: 'Voor lange avonden in Stad',
     perk: "'s Avonds echt licht in de flat", stat: ['Gezelligheid', 'Warm licht, elke avond'],
@@ -184,7 +184,7 @@ export function deliverFurniture(w) {
   const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' en ' + names[names.length - 1] : names[0];
   // one card: tips are rationed (attention.js), a second one would be dropped
   const next = [];
-  if (state.owned.has('kast') && !state.built.has('kast')) next.push('De Buukenkaas staat nog in de doos: loop erheen en druk E.');
+  if (state.owned.has('kast') && !state.built.has('kast')) next.push('De Buukenkaas staat nog in de doos: loop erheen en druk {E}.');
   if (momentDue()) next.push('Ga even zitten op de Zitmoi ({E}).');
   const head = selfCarried ? `Naar boven gesjouwd: ${list}.` : `Bouwpakhuis heeft bezorgd: ${list}. Tussen 8 en 18 uur, dus om 17:59.`;
   w.addMessage(`${head} ${next.join(' ')}`.trim(), 6, { kind: next.length ? 'missie' : 'tip' });
@@ -194,7 +194,7 @@ export function deliverFurniture(w) {
 const momentDue = () => !state.moment && has('bank') && storyFlag('zitmoi');
 
 function momentHint(w) {
-  if (momentDue()) w.addMessage('Ga even zitten op de Zitmoi (E)', 5, { kind: 'missie' });
+  if (momentDue()) w.addMessage('Ga even zitten op de Zitmoi ({E})', 5, { kind: 'missie' });
 }
 
 // Stock pieces an EIKEA one replaces (home3d.js buildFlat3D skips them).

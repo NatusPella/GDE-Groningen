@@ -9,9 +9,9 @@
 import { boeteTerPlekke } from './zichtkegel.js';
 
 export const WACHT_S = 12;
-export const STOP_MS = 1.2;
-export const WEIGER_MS = 11;      // 40 km/u: wie zo wegrijdt, kiest voor weigeren
-export const WEG_M = 45;
+const STOP_MS = 1.2;
+const WEIGER_MS = 11;      // 40 km/u: wie zo wegrijdt, kiest voor weigeren
+const WEG_M = 45;
 const MISDRIJF = { roodLicht: 'rood', teHard: 'snelheid' };
 
 export function startRaamboete({ kind, sterren = 0, geld = 0, agentAfstand = Infinity, tijd = 0 } = {}) {

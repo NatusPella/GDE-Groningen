@@ -1,4 +1,4 @@
-// Te koop (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel e): één lijst van percelen, panden en woningen met filters als stappers (soort, sorteren), een kaart,
+// Te koop (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel e; sinds UI versie 2 een kaart met spelden): percelen, panden en woningen met de soort als keuze, een kaart,
 // een vergelijking (prijs, wat je overhoudt, wat het per dag oplevert met ±, terugverdiend) en een bevestiging met vasthouden om te kopen.
 // Puur (scripts/bezitkoop_test.mjs). Rendement alleen als er een echt getal voor is; anders laat het scherm de regel weg.
 // Samen spelen: wat een medespeler claimde staat niet in de lijst (forSale is al onwaar); gekocht land is van de speler zelf (#429).
@@ -6,7 +6,8 @@
 import { keyTextHtml } from './keycap.js';
 import { icoon } from './icons.js';
 import { euro } from './geldtekst.js';
-import { kaartSvg } from './bezitkaart.js';
+import { choices } from './dsvisual.js';
+import { pinMapHtml, PINS_MAX } from './pinmap.js';
 import { perceelRendement, pandRendement, perDagTekst, terugTekst, terugDetail } from './bezitrendement.js';
 import { missReason } from './holdingcards.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -48,7 +49,6 @@ export function sorteer(items, sort = 'terug') {
 }
 export const filter = (items, soort) => (soort === 'alles' ? items : items.filter((i) => i.soort === soort));
 
-const stapper = (label, waarde, soort) => `<span class="ds-z-stapper"><button type="button" data-kp="${soort}" data-dir="-1" aria-label="${esc(label)}: vorige">${IC('pijl_links')}</button><output>${esc(label)} <b>${esc(waarde)}</b></output><button type="button" data-kp="${soort}" data-dir="1" aria-label="${esc(label)}: volgende">${IC('pijl_rechts')}</button></span>`;
 const tussen = (t) => `<h4 class="ds-z-tussenkop"><span>${esc(t)}</span></h4>`;
 const bon = (regels) => `<div class="ds-z-bon bz-bon">${regels.map(([k, v, c]) => `<div class="ds-z-bon__regel"><span>${esc(k)}</span><span class="ds-z-bon__stippen"></span><span class="ds-z-bon__bedrag${c ? ` bz-${c}` : ''}">${esc(v)}</span></div>`).join('')}</div>`;
 
@@ -70,25 +70,27 @@ export function bevestigHtml(i, { money = 0, dagNu = null } = {}) {
     `<div class="bz-actie">${knop}<button type="button" class="ds-z-knop ds-z-knop--secundair" data-kp="terug">Terug</button></div></section></div>`;
 }
 
-export const NABIJ_M = 700;   // meter rond het gekozen perceel die de kaartminiatuur laat zien (#1098)
-export function koopHtml({ items, sel = null, soort = 'alles', sort = 'terug', money = 0, bevestig = false, dagNu = null, vlakken = [], totaal = 0 }) {
+export const NABIJ_M = 700;   // oud: de kaartminiatuur (#1098); de kaart met spelden toont nu alle pins
+const SOORT_TEKEN = { alles: 'rooster', woningen: 'thuis', panden: 'winkel', land: 'gewas' };
+const SOORT_LABEL = { alles: 'Alles', woningen: 'Woningen', panden: 'Panden', land: 'Land' };
+// Te koop in bladvorm (ADR 0096, docs/UI-VOORSTEL-21-12.md): kop met de soort, links de kaart met spelden (pinmap.js, fitPinMap roept de aanroeper aan), rechts wat je kiest.
+export function koopHtml({ items, sel = null, soort = 'alles', sort = 'terug', money = 0, bevestig = false, dagNu = null }) {
   const gefilterd = sorteer(filter(items, soort), sort);
   const huidig = gefilterd.find((i) => i.key === sel) || gefilterd[0] || null;
-  const duur = gefilterd.filter((i) => !i.kan).length;
-  const filters = `<div class="bz-filters">${stapper('Soort', SOORT_NAAM[soort], 'soort')}${stapper('Sorteren', SORT_NAAM[sort], 'sort')}<span class="bz-hulp bz-rechts">${gefilterd.length} van ${totaal || items.length}${duur ? ` · ${duur} nog te duur` : ''}</span></div>`;
-  if (!huidig) return `<div class="bz-md bz-md--koop"><div class="bz-links">${filters}</div>${leegHtml(items.length > 0)}</div>`;
-  const lijst = `<div class="bz-lijst"><div class="bz-lijst__rijen ds-scroll" data-onder="1">${gefilterd.map((i) => rijHtml(i, i.key === huidig.key)).join('')}</div></div>`;
-  const aanbod = gefilterd.filter((i) => Number.isFinite(i.x) && Number.isFinite(i.y)).map((i, n) => ({ id: i.key, shape: i.shape, x: i.x, y: i.y, statusId: 'aanbod', level: 'self', naam: i.naam, letter: String(n + 1) }));
-  // #1098: de kaart zoomt in op het gekozen perceel; alles binnen NABIJ_M telt mee. Over de hele buurt (kilometers) waren de percelen onzichtbaar klein en bleven alleen de cijferplaatjes over.
-  const nabij = (v) => !Number.isFinite(huidig.x) || !Number.isFinite(huidig.y) || v.id === huidig.key || Math.hypot(v.x - huidig.x, v.y - huidig.y) <= NABIJ_M;
-  const kaart = `<div class="bz-mini bz-mini--breed">${kaartSvg([...vlakken, ...aanbod].filter(nabij), { w: 540, h: 200, sel: huidig.key })}</div><div class="bz-legenda"><span><i class="bzk-i-eigen"></i>Van jou</span><span><i class="bzk-i-geel"></i>Te koop</span></div>`;
+  const kop = `<header class="ds-z-blad__kop"><h2 class="ds-z-blad__titel">Te koop</h2>${choices(SOORTEN.map((id) => ({ id, icon: SOORT_TEKEN[id], label: SOORT_LABEL[id] })), soort, { attr: 'data-kp="soort" data-soort', label: 'Soort' })}</header>`;
+  if (!huidig) return `<div class="ds-z-blad biz-sheet bz-koopblad">${kop}<div class="ds-z-blad__hoofd">${leegHtml(items.length > 0)}</div></div>`;
+  const met = gefilterd.filter((i) => Number.isFinite(i.x) && Number.isFinite(i.y));
+  const pins = met.slice(0, PINS_MAX);
+  if (Number.isFinite(huidig.x) && Number.isFinite(huidig.y) && !pins.includes(huidig)) pins[pins.length - 1] = huidig;
+  const kaart = pinMapHtml(pins.map((i) => ({ id: i.key, x: i.x, y: i.y, icon: i.ic, label: `${i.naam}, ${euro(i.price)}`, own: false })), huidig.key, { attr: 'data-kp="kies" data-key', label: 'Te koop op de kaart' });
   const r = huidig.rend;
   const opbrengst = r ? bon([[r.bron === 'verpacht' ? 'Verpacht levert (±)' : r.bron === 'huur' ? 'Huur (±)' : 'Per dag (±)', `${perDagTekst(r, euro).replace('± ', '').replace(' per dag', '')} per dag`, 'plus'], ['Terugverdiend in (±)', terugDetail(r)]]) + `<span class="bz-hulp">Een speldag is 24 minuten spelen.${r.bron === 'verpacht' ? ' Zelf bewerken levert meer op dan verpachten.' : ''}</span>` : '<p class="bz-hulp">Wat dit oplevert hangt van jou af; er is geen vaste schatting.</p>';
   const reden = missReason(money, huidig.price);
-  const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(huidig.naam)}</h3><span class="bz-hulp">${esc(huidig.sub)}</span></div></div>${kaart}` +
-    `<section class="bz-hero">${tussen('Wat kost het en wat levert het')}<div class="bz-raster2">${bon([['Prijs', euro(huidig.price)], ['Je geld nu', euro(money)], ['Je geld erna', euro(Math.max(0, money - huidig.price))]])}${opbrengst}</div>` +
-    `<div class="bz-actie"><button type="button" class="ds-z-knop" data-kp="koop" data-key="${esc(huidig.key)}"${reden ? ' disabled' : ''}>Kopen</button><span class="bz-hulp">${reden ? esc(reden) : 'Je bevestigt het op de volgende stap.'}</span></div></section></div>`;
-  return `<div class="bz-md bz-md--koop"><div class="bz-links">${filters}${lijst}</div>${detail}</div>${bevestig ? bevestigHtml(huidig, { money, dagNu }) : ''}`;
+  const actie = `<div class="bz-actie"><button type="button" class="ds-z-knop" data-kp="koop" data-key="${esc(huidig.key)}"${reden ? ' disabled' : ''}>Kopen ${euro(huidig.price)}</button><span class="bz-hulp">${reden ? esc(reden) : 'Je bevestigt het op de volgende stap.'}</span></div>`;
+  const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(huidig.naam)}</h3><span class="bz-hulp">${esc(huidig.sub)}</span></div></div>` +
+    `<section class="bz-hero">${actie}${tussen('Wat kost het en wat levert het')}<div class="bz-raster2">${bon([['Prijs', euro(huidig.price)], ['Je geld nu', euro(money)], ['Je geld erna', euro(Math.max(0, money - huidig.price))]])}${opbrengst}</div>` +
+    `</section></div>`;
+  return `<div class="ds-z-blad ds-z-blad--twee biz-sheet bz-koopblad">${kop}<div class="ds-z-blad__hoofd">${kaart}</div><aside class="ds-z-blad__naast">${detail}</aside></div>${bevestig ? bevestigHtml(huidig, { money, dagNu }) : ''}`;
 }
 
 export const leegHtml = (filterLeeg) => `<div class="ds-z-leeg bz-leeg"><span class="ds-z-leeg__beeld bz-leeg-beeld">${IC('bord', 'bz-ic bz-ic--xl')}</span><h3 class="ds-z-leeg__kop">${filterLeeg ? 'Niets bij deze filter' : 'Niets te koop in de buurt'}</h3><p class="ds-z-leeg__tekst">${filterLeeg ? 'Kies een andere soort om meer te zien.' : 'Op de kaart zie je alle percelen die te koop zijn, ook verder weg.'}</p>${filterLeeg ? '' : '<button type="button" class="ds-z-knop" data-bz="kaart-tekoop" data-goto="map">Toon op de kaart</button>'}</div>`;

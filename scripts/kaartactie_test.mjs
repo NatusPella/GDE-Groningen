@@ -55,6 +55,14 @@ ok(keuzes.filter((r) => r.aanbevolen).length === 1, 'precies één keuze is aanb
 ok(!keuzes.some((r) => r.id === 'zelf'), 'Zelf gaan is geen reisoptie meer: dat is Zet routepunt (21-11)');
 ok(keuzes.map((r) => r.id).sort().join() === 'boot,bus,taxi,trein', 'de rijen zijn precies de actieve vervoerswijzen: trein, bus, taxi, boot');
 ok(K.reisKeuzes([], 500).every((r) => !r.aanbevolen && r.disabled), 'zonder vervoer: niets aanbevolen en overal een reden');
+// UI versie 2: Reis erheen is een rij tegels; zonder vervoer blijft de reden zichtbaar
+const tegels = UI.actiesHtml(m, null, keuzes);
+ok(keuzes.every((r) => tegels.includes(`data-card="reis:${r.id}"`)) && !tegels.includes('data-card="reis"'), 'plekkaart: een tegel per vervoerswijze (reis:id), geen losse rij Reis erheen');
+ok((tegels.match(/data-key="2"/g) || []).length === 1, 'plekkaart: precies één tegel draagt de cijfertoets 2');
+const geenRit = K.actieModel({ spot, speler: { x: 0, y: 0 }, waypoint: null, opts: [] });
+const geenTegels = UI.actiesHtml(geenRit, null, K.reisKeuzes([], 500));
+ok(geenTegels.includes('mv-reden') && geenTegels.includes('Te dichtbij') && !/<button[^>]*class="mv-rt(?![^"]*uit)/.test(geenTegels), 'plekkaart: zonder vervoer staat de reden in beeld en zijn alle tegels grijs');
+ok(UI.sluitHtml({ kruis: true }).includes('data-card="close"') && UI.sluitHtml({ kruis: true }).includes('aria-label="Sluiten"'), 'plekkaart: het kruisje sluit en heeft een naam voor schermlezers');
 const html = UI.actiesHtml(m, null) + UI.reisHtml(keuzes, 'trein') + UI.infoHtml(K.infoRegels({ spot, afstand: 3000 })) + UI.uitlegHtml();
 for (const id of ['waypoint', 'reis', 'info']) ok(html.includes(`data-card="${id}"`), `knop data-card=${id}`);
 ok(html.includes('aanbevolen') && !html.includes('data-card="zelf"') && html.includes('data-card="kies:trein"'), 'de reiskeuze: aanbevolen en de vervoerswijzen klikbaar, geen Zelf gaan');
@@ -65,7 +73,7 @@ ok(!/Zelf gaan/.test(K.KAART_UITLEG.join(' ') + K.GAST_UITLEG + K.GAST_LEGENDA +
 ok(/Je staat hier/.test(UI.hierHtml('Vismarkt')) && UI.hierHtml('Vismarkt').includes('Vismarkt'), 'hint bij je eigen plek op de kaart');
 ok(K.KAART_UITLEG.some((l) => /legenda/.test(l)) && UI.uitlegHtml().includes('Lagen'), 'de eerste-keer-uitleg noemt de legenda (de regels) en de knop Lagen (de rijen)');
 const leg = UI.legendaHintHtml();
-ok(/Zet routepunt/.test(leg) && /Reis erheen/.test(leg) && /kosten en duur/.test(leg), 'legenda: wat een klik doet, met kosten en duur bij reizen', leg);
+ok(/routepunt/.test(leg) && /reis/.test(leg) && /info/.test(leg), 'legenda: twee korte regels over wat een klik doet', leg);
 ok(!leg.includes('Als gast') && UI.legendaHintHtml({ gast: true }).includes('alleen zelf'), 'legenda: alleen een gast leest de Samen spelen-regel');
 ok(K.legendaRegels({ gast: true }).length === K.legendaRegels().length + 1, 'legendaRegels: één regel extra voor een gast');
 

@@ -230,3 +230,136 @@ html.reduce-motion .bz-vasthoud::before, html.rustig-drukwerk .bz-vasthoud::befo
 /* Beheer van een winkel (#1102): prijs, voorraad en openingstijd als stappers naast elkaar */
 .bz-knoppen { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); margin-bottom: var(--ds-s-3); }
 .bz-knop { display: flex; flex-direction: column; gap: var(--ds-s-1); }
+
+/* ---- Te koop en Bedrijven: de rijen als tegels links, het gekozen pand of perceel rechts (ADR 0096) ---- */
+#pause-menu .bz-md--koop, #pause-menu .bz-md--bedrijven { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#pause-menu .bz-md--koop .bz-lijst, #pause-menu .bz-md--bedrijven .bz-lijst { border: 0; background: none; }
+#pause-menu .bz-md--koop .bz-lijst__rijen, #pause-menu .bz-md--bedrijven .bz-lijst__rijen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-s-3); max-height: 56vh; padding: var(--ds-s-1); }
+#pause-menu .bz-md--koop .bz-rij, #pause-menu .bz-md--bedrijven .bz-rij { min-height: var(--ds-tegel-h-laag); padding: var(--ds-s-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); }
+#pause-menu .bz-md--koop .bz-rij--sel, #pause-menu .bz-md--bedrijven .bz-rij--sel { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-klein); }
+#pause-menu .bz-md--koop .bz-rij--uit, #pause-menu .bz-md--bedrijven .bz-rij--uit { border-style: dashed; }
+#pause-menu .bz-md--koop .bz-rij__knop, #pause-menu .bz-md--bedrijven .bz-rij__knop { flex-direction: column; justify-content: center; gap: var(--ds-s-2); text-align: center; }
+#pause-menu .bz-md--koop .bz-rij__tekst, #pause-menu .bz-md--bedrijven .bz-rij__tekst { flex: none; align-items: center; width: 100%; }
+#pause-menu .bz-md--koop .bz-rij__tekst b, #pause-menu .bz-md--bedrijven .bz-rij__tekst b { white-space: normal; overflow-wrap: anywhere; }
+#pause-menu .bz-md--koop .bz-rij__tekst small, #pause-menu .bz-md--bedrijven .bz-rij__tekst small { display: none; }
+#pause-menu .bz-md--koop .bz-rij__waarde, #pause-menu .bz-md--bedrijven .bz-rij__waarde { text-align: center; }
+@media (max-width: 900px) { #pause-menu .bz-md--koop, #pause-menu .bz-md--bedrijven { grid-template-columns: minmax(0, 1fr); } }
+/* ---- Spullen (spullen.js) en Garage (garageui.js): een blad met tegels links en het gekozen ding rechts (ADR 0096) ---- */
+#pause-menu :is(.sp-blad, .ga-blad) .ds-z-blad__kop { justify-content: flex-start; }
+#pause-menu :is(.sp-blad, .ga-blad) .ds-z-blad__naast { align-items: stretch; }
+#pause-menu :is(.sp-blad, .ga-blad) .ds-z-blad__naast > h3, #pause-menu :is(.sp-naam, .gar-naam) { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); text-shadow: var(--ds-misdruk); overflow-wrap: anywhere; }
+#pause-menu :is(.sp-acties, .ga-acts, .sp-acts-weg) { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); }
+#pause-menu :is(.sp-acties, .ga-acts, .sp-acts-weg) .ds-z-knop, #pause-menu .sp-meer summary, #pause-menu .sp-stage-voet .ds-z-knop { display: inline-flex; align-items: center; gap: var(--ds-s-2); min-height: var(--ds-keuze-h); font-size: var(--ds-t-keuze); }
+#pause-menu :is(.sp-acties, .ga-acts, .sp-acts-weg, .sp-meer summary, .sp-stage-voet) .ds-z-knop svg, #pause-menu .sp-meer summary svg { width: var(--ds-keuze-teken); height: var(--ds-keuze-teken); flex: none; }
+
+/* Spullen: de tegels */
+#pause-menu .sp-raster { grid-auto-rows: auto; align-content: start; }
+#pause-menu .sp-tile { position: relative; justify-content: flex-start; gap: var(--ds-s-2); min-height: 0; padding: var(--ds-s-2); transition: transform var(--ds-m-midden) var(--ds-m-uit); }
+#pause-menu .sp-tile:hover { transform: translateY(calc(var(--ds-s-1) * -0.5)); }
+#pause-menu .sp-tile:active { transform: scale(0.98); }
+#pause-menu .sp-tile[aria-current="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
+#pause-menu .sp-tile:focus-visible { outline: var(--ds-tegel-focus) solid var(--ds-c-ink-geel); outline-offset: var(--ds-lijn); }
+#pause-menu .sp-pw { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--ds-r-toets); background: var(--ds-c-papier-2); }
+#pause-menu .sp-pw.sp-tint, #pause-menu .sp-stage.sp-tint { background: var(--sp-tint); }
+#pause-menu .sp-ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ds-c-inkt-zacht); }
+#pause-menu .sp-ph img { width: 100%; height: 100%; object-fit: contain; transition: transform var(--ds-m-lang) var(--ds-m-uit); }
+#pause-menu .sp-tile:hover .sp-ph img, #pause-menu .sp-tile:focus-visible .sp-ph img { transform: scale(1.07); }
+#pause-menu .sp-ph[data-state="laden"] svg { opacity: 0.4; }
+#pause-menu .sp-ph svg { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
+#pause-menu .sp-tile__t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; overflow-wrap: anywhere; font-size: var(--ds-t-body); line-height: 1.15; }
+#pause-menu .sp-badge { position: absolute; top: var(--ds-s-1); right: var(--ds-s-1); display: inline-grid; place-items: center; min-width: var(--ds-punt-maat); height: var(--ds-punt-maat); padding: 0 var(--ds-s-2); border-radius: var(--ds-r-pil); background: var(--ds-c-ink-inkt); color: var(--ds-c-papier); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); font-variant-numeric: tabular-nums; }
+#pause-menu .sp-pip { position: absolute; top: var(--ds-s-1); left: var(--ds-s-1); display: inline-grid; place-items: center; width: var(--ds-punt-maat); height: var(--ds-punt-maat); border-radius: var(--ds-r-pil); background: var(--ds-c-ink-bord); color: var(--ds-c-papier); }
+#pause-menu .sp-pip svg { width: 62%; height: 62%; }
+#pause-menu .sp-leeg { align-self: stretch; }
+
+/* Spullen: het detail */
+#pause-menu .sp-model { display: flex; flex-direction: column; gap: var(--ds-s-2); min-width: 0; }
+#pause-menu .sp-stage { position: relative; height: var(--ds-tegel-h-max); overflow: hidden; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-papier-2); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-klein); }
+#pause-menu .sp-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; touch-action: none; transition: opacity var(--ds-m-midden) var(--ds-m-uit); }
+#pause-menu .sp-stage canvas.on { opacity: 1; }
+#pause-menu .sp-stage canvas:active { cursor: grabbing; }
+#pause-menu .sp-stage canvas:focus-visible { outline: var(--ds-tegel-focus) solid var(--ds-c-ink-geel); outline-offset: calc(var(--ds-tegel-focus) * -1); }
+#pause-menu .sp-stage .sp-ic { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity var(--ds-m-midden) var(--ds-m-uit); }
+#pause-menu .sp-stage .sp-ic svg { width: var(--ds-tegel-teken); height: var(--ds-tegel-teken); }
+#pause-menu .sp-stage[data-state="terugval"] .sp-ic { opacity: 1; }
+#pause-menu .sp-stage .sp-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: opacity var(--ds-m-midden) var(--ds-m-uit); }
+#pause-menu .sp-stage[data-state="klaar"] .sp-still, #pause-menu .sp-stage[data-state="terugval"] .sp-still { opacity: 0; }
+#pause-menu .sp-stage-voet { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
+#pause-menu .sp-stage-voet [hidden] { display: none; }
+#pause-menu .sp-stage-voet .ds-z-knop { min-height: var(--ds-doel-aanraken); font-size: var(--ds-t-body); }
+#pause-menu .sp-big { display: grid; place-items: center; height: var(--ds-tegel-h-max); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-papier-2); }
+#pause-menu .sp-big svg { width: calc(var(--ds-tegel-teken) * 1.5); height: calc(var(--ds-tegel-teken) * 1.5); }
+#pause-menu .sp-desc { margin: 0; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
+#pause-menu .sp-melding-tekst { margin: 0; font-weight: var(--ds-gewicht-vet); color: var(--ds-c-groen-tx); font-size: var(--ds-t-body); }
+#pause-menu .sp-weg { gap: var(--ds-s-3); }
+#pause-menu .sp-weg p { margin: 0; }
+#pause-menu .sp-meer summary { list-style: none; cursor: pointer; width: max-content; }
+#pause-menu .sp-meer summary::-webkit-details-marker { display: none; }
+#pause-menu .sp-facts { display: flex; flex-direction: column; gap: var(--ds-s-2); padding-top: var(--ds-s-3); }
+#pause-menu .sp-fact { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ds-s-4); font-size: var(--ds-t-body); }
+#pause-menu .sp-fact > span:first-child { flex: none; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); text-transform: uppercase; letter-spacing: var(--ds-ls-label); color: var(--ds-c-inkt-zacht); }
+#pause-menu .sp-fact > span:last-child { text-align: right; overflow-wrap: anywhere; }
+#pause-menu .sp-ledger { display: flex; flex-direction: column; gap: var(--ds-s-3); padding: var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-papier-2); }
+#pause-menu .sp-lhead { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); text-transform: uppercase; }
+#pause-menu .sp-days { display: flex; align-items: flex-end; gap: var(--ds-s-2); height: var(--ds-s-8); }
+#pause-menu .sp-day { flex: 1; display: flex; align-items: flex-end; height: 100%; }
+#pause-menu .sp-day i { display: block; width: 100%; border-radius: var(--ds-r-toets) var(--ds-r-toets) 0 0; background: var(--ds-c-ink-bord); }
+#pause-menu .sp-day.uit i { background: var(--ds-c-rood); }
+#pause-menu .sp-lleg { margin: 0; font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
+#pause-menu .sp-lrows { display: flex; flex-direction: column; gap: var(--ds-s-2); }
+#pause-menu .sp-lrow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ds-s-4); font-size: var(--ds-t-body); }
+#pause-menu .sp-lrow > span:first-child { flex: none; color: var(--ds-c-inkt-zacht); }
+#pause-menu .sp-lv { text-align: right; overflow-wrap: anywhere; }
+#pause-menu .sp-eerlijk { margin: 0; font-size: var(--ds-t-body); color: var(--ds-c-inkt-zacht); }
+@media (prefers-reduced-motion: reduce) { #pause-menu .sp-tile, #pause-menu .sp-ph img, #pause-menu .sp-stage canvas, #pause-menu .sp-stage .sp-ic, #pause-menu .sp-stage .sp-still { transition: none; } #pause-menu .sp-tile:hover, #pause-menu .sp-tile:hover .sp-ph img { transform: none; } }
+html.reduce-motion #pause-menu :is(.sp-tile, .sp-ph img, .sp-stage canvas, .sp-stage .sp-ic, .sp-stage .sp-still) { transition: none; }
+html.reduce-motion #pause-menu :is(.sp-tile:hover, .sp-tile:hover .sp-ph img) { transform: none; }
+
+/* Garage: de tegels */
+#pause-menu .ga-raster { grid-auto-rows: auto; align-content: start; }
+#pause-menu .ga-blad .gar-card { justify-content: flex-start; align-items: stretch; gap: var(--ds-s-2); min-height: 0; padding: var(--ds-s-2); text-align: center; }
+#pause-menu .ga-blad .gar-card.sel, #pause-menu .ga-blad .gar-card[aria-current="true"] { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); }
+#pause-menu .ga-blad .gar-card .gar-ph { position: relative; display: flex; align-items: center; justify-content: center; height: calc(var(--ds-tegel-h) * 0.8); overflow: hidden; border-radius: var(--ds-r-toets); background: var(--ds-c-papier-2); }
+#pause-menu .ga-blad .gar-card .gar-ph svg { width: var(--ds-tegel-teken); height: var(--ds-tegel-teken); }
+#pause-menu .ga-blad .gar-card .nm { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-1); padding: 0; min-width: 0; }
+#pause-menu .ga-blad .gar-card .nm .one { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-t-body); }
+#pause-menu .ga-blad .gar-card .gar-st { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-s-2); min-height: 0; font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: var(--ds-t-body); color: var(--ds-c-inkt-zacht); }
+#pause-menu .ga-blad .gar-card .gar-st svg { width: var(--ds-keuze-teken); height: var(--ds-keuze-teken); flex: none; stroke: none; color: inherit; }
+#pause-menu .ga-blad .gar-card .gar-st .v { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-body); color: var(--ds-zeef-tx); }
+#pause-menu .ga-blad .gar-card.off .gar-ph { opacity: 0.85; }
+#pause-menu .ga-blad .gar-meer { min-height: 0; align-self: stretch; }
+#pause-menu .ga-blad .gar-meer > svg { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
+#pause-menu .ga-blad .gar-leeg { align-self: stretch; }
+#pause-menu .ga-blad .gar-leeg .gar-ic { width: var(--ds-tegel-teken-klein); height: var(--ds-tegel-teken-klein); }
+
+/* Garage: het detail, de draaitafel als hero */
+#pause-menu .ga-blad .gar-stage { position: relative; flex: none; display: flex; flex-direction: column; height: var(--ds-tegel-h-max); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-papier-2); color: var(--ds-zeef-tx); box-shadow: var(--ds-schaduw-hard-klein); overflow: hidden; }
+#pause-menu .ga-blad .gar-stage > svg { bottom: var(--ds-s-8); }
+#pause-menu .ga-blad .gar-stage .gar-still { inset: 0 0 var(--ds-s-6); height: auto; }
+#pause-menu .ga-blad .gar-stage .gar-hint { position: static; flex: none; display: flex; align-items: center; justify-content: center; gap: var(--ds-s-2); min-height: var(--ds-s-6); color: var(--ds-zeef-tx); }
+#pause-menu .ga-blad .gar-viewer { gap: var(--ds-s-4); }
+#pause-menu .ga-detail { display: flex; flex-direction: column; gap: var(--ds-s-4); min-width: 0; }
+#pause-menu .ga-kop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+#pause-menu .ga-kop .gar-naam { flex: 1 1 auto; min-width: 0; }
+#pause-menu .ga-stats { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: var(--ds-s-3) var(--ds-s-4); }
+#pause-menu .ga-stats > svg { width: var(--ds-keuze-teken); height: var(--ds-keuze-teken); }
+#pause-menu .ga-extra { font-size: var(--ds-t-body); color: var(--ds-c-inkt-zacht); white-space: nowrap; }
+#pause-menu .ga-getal { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); color: var(--ds-zeef-tx); font-variant-numeric: tabular-nums; }
+#pause-menu .ga-feiten { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+#pause-menu .ga-feiten .ds-z-feit { font-size: var(--ds-t-body); }
+#pause-menu .ga-feiten svg { width: var(--ds-keuze-teken); height: var(--ds-keuze-teken); flex: none; }
+#pause-menu .ga-slot { margin: 0; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
+#pause-menu .ga-detail .gar-msg { margin: 0; font-size: var(--ds-t-body); }
+#pause-menu .ga-detail .gar-msg:empty { display: none; }
+#pause-menu .ga-detail .gar-msg:not(.gar-vraag) { color: var(--ds-c-groen-tx); font-weight: var(--ds-gewicht-vet); }
+#pause-menu .ga-detail .gar-vraag-kop { display: flex; align-items: center; gap: var(--ds-s-2); }
+/* fijnslijpen: het detail scrolt, maar krimpt niet; het aantal is gewone tekst; de tweede rij knoppen is kleiner dan de gele */
+#pause-menu :is(.sp-blad, .ga-blad) .ds-z-blad__naast > * { flex: none; }
+#pause-menu .ga-detail > * { flex: none; }
+#pause-menu .sp-aantal { padding: 0; border: 0; box-shadow: none; background: none; flex-direction: row; min-width: 0; font-size: var(--ds-t-body); }
+#pause-menu .sp-aantal svg { width: var(--ds-keuze-teken); height: var(--ds-keuze-teken); flex: none; }
+#pause-menu .ga-acts .ds-z-knop:not(:first-child), #pause-menu .ga-acts .ds-z-knop--secundair, #pause-menu .ga-acts .ds-z-knop--gevaar { min-height: var(--ds-doel-aanraken); padding-inline: var(--ds-s-4); font-size: var(--ds-t-body); }
+#pause-menu .ga-acts .ds-z-knop:not(:first-child) svg { width: var(--ds-s-5); height: var(--ds-s-5); }
+#pause-menu .ga-blad .gar-stage { height: calc(var(--ds-tegel-h-max) * 0.85); }
+#pause-menu :is(.sp-leeg, .gar-leeg) .ds-z-leeg__beeld { display: grid; place-items: center; min-height: var(--ds-tegel-h); }
+#pause-menu :is(.sp-leeg, .gar-leeg) .ds-z-leeg__beeld svg { width: var(--ds-tegel-teken); height: var(--ds-tegel-teken); }

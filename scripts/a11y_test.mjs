@@ -114,7 +114,7 @@ ok(/html\.classList\.toggle\('sub-uit', s\.showSubtitles === false\)/.test(a11yJ
 const subtitleCss = readFileSync(new URL('../game/js/subtitle.css', import.meta.url), 'utf8');
 ok(subtitleCss.includes('html.sub-uit .ds-sub { display: none !important; }'), 'elke gesproken drager (het ene ondertitelcomponent .ds-sub) verdwijnt');
 ok(/html\.sub-uit #name-card \{ display: none !important; \}/.test(a11yCss), 'de naamkaart verdwijnt ook');
-ok(/toggle\('showSubtitles', 'Ondertitels aan'/.test(pmSrc), 'de schakelaar staat in de vouw Ondertitels');
+ok(/toggle\('showSubtitles', 'Ondertitels'/.test(pmSrc + readFileSync(new URL('../game/js/settingsui.js', import.meta.url), 'utf8')), 'de schakelaar staat in de vouw Ondertitels');
 
 // QA-sweep 20-11: een railknop is op raakbediening minstens 44 px, en de schuif en het kaartzoekveld hebben een zichtbare focusring
 {

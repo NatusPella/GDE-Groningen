@@ -23,6 +23,7 @@ import { startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.
 import { DEALER, EELDE_STRIP } from './planeclear.js';
 import { instrumentData, maakPaneel, zomerWind, windRichting, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
 import { getDifficultyLevel } from './difficulty.js';
+import { fetchJsonCached } from './jsoncache.js';
 import { GLIDER, GLIDER_MODEL, GLIDER_NAAM, GLIDER_TIP, gliderMelding, maakGliderStaat } from './glider.js'; // het zweefvliegtuig (#1693)
 import { today as kalenderDag } from './calendarday.js';
 import { veldSleutel, papiStand, maakAanvlucht, aanvluchtStap, aanvluchtRegel } from './airfield.js';
@@ -106,8 +107,7 @@ function veldenVan() {
 function laadPlekken(w) {
   if (plekken) { w.planeVelden = veldenVan(); return; }
   if (typeof fetch === 'undefined' || typeof location === 'undefined') return;
-  fetch(new URL('vliegplekken.json', location.href).href)
-    .then((r) => (r.ok ? r.json() : null))
+  fetchJsonCached('vliegplekken.json')
     .then((j) => {
       if (!j || j.v !== 1 || !Array.isArray(j.velden)) return;
       plekken = j.velden;

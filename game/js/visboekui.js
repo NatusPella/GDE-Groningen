@@ -2,6 +2,7 @@
 // rechts de soorten van het gekozen water met zeldzaamheid, de zwaarste vangst en een aanwijzing voor wat nog ontbreekt, bovenin je
 // niveau in het vak Hengelen. De gegevens komen uit visboeklive.js en visdata.js; dit bestand is alleen DOM. Niet door een mens in
 // beeld bekeken.
+import { blocks } from './dsvisual.js';
 import * as L from './loopbaan.js';
 import { getProfiel } from './loopbaanlive.js';
 import { getBoek } from './visboeklive.js';
@@ -118,7 +119,7 @@ function detailHtml(boek, id) {
   if (id === 'alles') {
     const lijst = SOORTEN.map((s) => soortRij(boek, s)).join('');
     const t = getTuig();
-    const tuigRegel = `<p class="mut vb-regel">Tuig: <b>${esc(hengelNaam(t))}</b> · ${esc(aasNaam(t))} · lijn ${Math.round(lijnsterkte(t) * 100)}% <span class="mut">(beter tuig: Avondwinkel, botenverhuur)</span></p>`;
+    const tuigRegel = `<p class="mut vb-regel">Tuig: <b>${esc(hengelNaam(t))}</b> · ${esc(aasNaam(t))} · lijn ${blocks(lijnsterkte(t), { label: 'Sterkte van de lijn' })} <span class="mut">(beter tuig: Avondwinkel, botenverhuur)</span></p>`;
     const feit = (n, wat) => `<span class="vb-feit"><b>${n}</b><span>${wat}</span></span>`;
     const feiten = `<div class="vb-feiten">${feit(sam.plekken, 'wateren')}${feit(nl(boek.totaal.n), 'vissen')}${feit(kg(boek.totaal.kg), 'in totaal')}</div>`;
     return band() + `<div class="pm-pane-top"><span class="m-eb">Visboek</span><h2 class="m-h2 td-h2">${icoon('pa-ico big')}Alle vis</h2></div>` +

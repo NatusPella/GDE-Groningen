@@ -12,13 +12,13 @@ export const ROOTS = '#start-screen, #pause-menu, .phone, .gm, #foto-ui, #heist-
 // what can be moved to, chosen or pressed
 export const ITEMS = 'button, [role="menuitem"], [role="tab"], [role="option"], [role="radio"], [data-idx], [data-mission], [data-tab], .ss-item, a[href]';
 // a tab of a menu: its own, lighter sound (ui_tab) instead of the select chime
-export const TABS = '[role="tab"], [data-tab]';
+const TABS = '[role="tab"], [data-tab]';
 // the way back
 export const BACKS = '[data-back], [data-action="cancel"], [data-action="resume"]';
 // controls that make their own sound on change (an input event): no select sound for a click or a key on them
-export const OWN_SOUND = 'input[type="checkbox"], input[type="range"], select';
+const OWN_SOUND = 'input[type="checkbox"], input[type="range"], select';
 // where typing is typing: no menu sound for the keys
-export const EDITABLE = 'input:not([type="checkbox"]):not([type="range"]):not([type="button"]):not([type="radio"]), textarea, [contenteditable="true"]';
+const EDITABLE = 'input:not([type="checkbox"]):not([type="range"]):not([type="button"]):not([type="radio"]), textarea, [contenteditable="true"]';
 
 export const GAP = {
   opened: 0.15, // seconds after a menu appears in which the focus it takes is no move

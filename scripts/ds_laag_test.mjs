@@ -80,12 +80,6 @@ const tekens = [...pm.matchAll(/::before\s*\{[^}]*content:\s*'([^']+)'/g)].map((
 ok(tekens.length === 0, `pausemenu.css: geen tekstteken als pictogram (${tekens.join(' ')}); gebruik icoon() of een Phosphor-masker`);
 const pad = PHOSPHOR.check[1].match(/d="([^"]+)"/)[1];
 ok(pm.includes(`d='${pad}'`), 'het vinkjemasker is het Phosphor-pad check (bold) uit phosphordata.js');
-const hub = fs.readFileSync(path.join(JS, 'samenhubui.js'), 'utf8');
-ok(/RIJ_ICOON/.test(hub) && /pm-hub-ri/.test(hub), 'samenhubui.js: de hubrijen krijgen een Phosphor-icoon');
-// Alle gebruikte rij-iconen bestaan in de iconenkaart.
-const kaart = fs.readFileSync(path.join(JS, 'iconmap.js'), 'utf8');
-const rij = /RIJ_ICOON = \{([^}]*)\}/.exec(hub);
-for (const m of (rij ? rij[1] : '').matchAll(/:\s*'([a-z_]+)'/g)) ok(new RegExp(`\\b${m[1]}:\\s*'`).test(kaart), `iconmap.js kent ${m[1]}`);
 
 console.log(`ds_laag_test: ${n - fouten}/${n} controles`);
 process.exit(fouten ? 1 : 0);

@@ -176,8 +176,13 @@ function openCharacterMaker() {
   return promise;
 }
 
-// De vraag voor een nieuw spel: slaat zichzelf over in een testrun. Geeft true als er gekozen is.
+let menuLookHandled = false;
+export function setMenuLookHandled(done = true) { menuLookHandled = !!done; }
+function takeMenuLookHandled() { const was = menuLookHandled; menuLookHandled = false; return was; }
+
+// De vraag voor een nieuw spel: slaat zichzelf over in een testrun of wanneer het startscherm de keuze al vastlegde. Geeft true als er gekozen is.
 export async function askNewGameLook({ testmodus = false } = {}) {
+  if (takeMenuLookHandled()) return true;
   if (testmodus) return false;
   try { const r = await openCharacterMaker(); return !!(r && r.gekozen); } catch (e) { console.warn('karaktermaker', e); return false; }
 }

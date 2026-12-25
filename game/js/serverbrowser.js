@@ -5,7 +5,7 @@
 //
 // Privacy (constitution 4 en 10): een sessie is standaard privé; openbaar maken is een bewuste keuze van de speler die hoost, met een
 // naam die door het filter komt (net/serverlijst.js schoonNaam). Er staat nooit een IP-adres of wachtwoord in een regel of melding.
-import { classifyInput } from './lobby.js';
+import { classifyInput, INVOER_MAX } from './lobby.js';
 import { schoonNaam, filterEnSorteer, STANDAARD_NAAM } from './net/serverlijst.js';
 import { DEFAULT_MAX, MIN_MAX, ABS_MAX } from './coopplayers.js';
 
@@ -16,11 +16,20 @@ export const NAAM_MAX = 24;
 export const TEKST = {
   eyebrow: 'Samen spelen',
   titel: 'Serverbrowser',
-  uitleg: 'Kies een openbare sessie, open zelf een sessie met Hosten of sluit aan met een code. Pas daarna kies je je savegame.',
+  uitleg: 'Kies een sessie, open er zelf een of sluit aan met een code.',
   lijstKop: 'Openbare sessies',
   laden: 'Zoeken naar openbare sessies…',
-  leeg: 'Er zijn nu geen openbare sessies. Open er zelf een met Hosten, of sluit aan met de code van een vriend.',
-  offline: 'De openbare servers zijn niet bereikbaar. Controleer je internet. Hosten en aansluiten met een code kan nog wel.',
+  herverbinden: 'Opnieuw verbinden met de openbare servers…',
+  leeg: 'Er zijn nu geen openbare sessies. Open er zelf een.',
+  offlineKop: 'Openbare servers niet bereikbaar',
+  offline: 'De openbare servers zijn niet bereikbaar. Hosten en een code werken nog.',
+  opnieuw: 'Opnieuw proberen',
+  verouderd: 'De openbare servers zijn nu niet bereikbaar. Deze lijst wordt even niet bijgewerkt.',
+  verouderdHerverbinden: 'Opnieuw verbinden met de openbare servers… De lijst wordt zo weer bijgewerkt.',
+  geenTreffersKop: 'Geen sessies gevonden',
+  geenTreffers: (totaal) => (totaal === 1 ? 'De openbare sessie past niet bij je zoekterm.' : `Geen van de ${totaal} openbare sessies past bij je zoekterm.`),
+  filterWissen: 'Zoekfilter wissen',
+  aantalTreffers: (aantal, totaal) => `${aantal} van ${totaal} ${totaal === 1 ? 'sessie' : 'sessies'}`,
   vernieuw: 'Vernieuwen',
   vernieuwd: (s) => (s < 2 ? 'Zojuist vernieuwd' : `${s} s geleden vernieuwd`),
   zoekLabel: 'Zoek een sessie',
@@ -28,7 +37,7 @@ export const TEKST = {
   hostenUitleg: 'Jij opent de wereld; de anderen spelen mee met hun eigen voortgang.',
   naamLabel: 'Naam van de sessie',
   openbaarLabel: 'Openbaar in de lijst',
-  openbaarHulp: 'Standaard is een sessie privé: alleen wie je code heeft kan aansluiten. Openbaar zet de naam, het aantal spelers en de versie in de lijst, zonder IP-adres.',
+  openbaarHulp: 'Privé is standaard. Openbaar toont naam, spelers en versie, zonder IP-adres.',
   limietLabel: 'Hoeveel spelers',
   hostenKnop: 'Hosten',
   codeKop: 'Aansluiten met een code',
@@ -49,9 +58,15 @@ export const TEKST = {
   },
 };
 
-// De stand van de lijst: één woord voor het scherm. 'laden' tot er een eerste antwoord is, 'offline' als geen enkele broker antwoordt.
-export function lijstStatus({ rijen = [], bereikbaar = false, alleFout = false, sindsMs = 0 } = {}) {
-  if (rijen.length) return 'ok';
+// De stand van de lijst: één woord voor het scherm.
+// 'laden' bij het eerste verbinden, 'herverbinden' bij opnieuw proberen, 'offline' als geen enkele broker antwoordt,
+// 'leeg' zonder openbare sessies, 'geen-treffers' bij een zoekterm zonder resultaat, anders 'ok'.
+export function lijstStatus({ rijen = [], bereikbaar = false, alleFout = false, herverbinden = false, sindsMs = 0, zoek = '', zichtbaarAantal = null } = {}) {
+  if (rijen.length) {
+    if (String(zoek || '').trim() && zichtbaarAantal === 0) return 'geen-treffers';
+    return 'ok';
+  }
+  if (herverbinden && !bereikbaar && !alleFout && sindsMs < ONBEREIKBAAR_NA_MS) return 'herverbinden';
   if (alleFout || (!bereikbaar && sindsMs >= ONBEREIKBAAR_NA_MS)) return 'offline';
   if (!bereikbaar) return 'laden';
   return 'leeg';
@@ -61,6 +76,8 @@ export function createBrowser(caps = {}) {
   return {
     caps: { rtc: caps.rtc !== false, direct: !!caps.direct },
     lijst: [], status: 'laden', vernieuwdOp: null, zoek: '', code: '', codeFout: '',
+    bron: { bereikbaar: false, alleFout: false, herverbinden: false, sindsMs: 0 },
+    verouderd: false,
     host: { naam: caps.naam || '', openbaar: false, max: Math.min(ABS_MAX, Math.max(MIN_MAX, caps.max || DEFAULT_MAX)) },
     hostFout: '', fout: '', keuze: null, terug: false,
   };
@@ -94,16 +111,46 @@ export function leesHost(host) {
 // De lijst zoals het scherm hem toont: zoeken en sorteren (aansluitbaar eerst), alles uit net/serverlijst.js.
 export const zichtbaar = (s) => filterEnSorteer(s.lijst, { zoek: s.zoek, aantal: 50 }).rijen || [];
 
+// Samenvatting voor het scherm: zichtbare rijen, aantallen, filterstatus, herverbind- en verouderd-vlag.
+export function lijstOverzicht(s) {
+  const rijen = zichtbaar(s);
+  const totaal = Array.isArray(s.lijst) ? s.lijst.length : 0;
+  const aantal = rijen.length;
+  const filterActief = String(s.zoek || '').trim().length > 0;
+  const bron = s.bron || { bereikbaar: false, alleFout: false, herverbinden: false, sindsMs: 0 };
+  const status = lijstStatus({ rijen: s.lijst || [], ...bron, zoek: s.zoek, zichtbaarAantal: aantal });
+  const verouderd = totaal > 0 && !bron.bereikbaar && (bron.alleFout || bron.sindsMs >= ONBEREIKBAAR_NA_MS);
+  const herverbinden = !bron.bereikbaar && !bron.alleFout && !!bron.herverbinden && bron.sindsMs < ONBEREIKBAAR_NA_MS;
+  return { rijen, aantal, totaal, filterActief, status, verouderd, herverbinden };
+}
+
 export function reduceBrowser(s, ev) {
   const n = { ...s, fout: '' };
   switch (ev.t) {
-    case 'lijst': // nieuwe stand van de bron: { rijen, bereikbaar, alleFout, sindsMs, nu }
+    case 'lijst': { // nieuwe stand van de bron: { rijen, bereikbaar, alleFout, herverbinden, sindsMs, nu }
       n.lijst = Array.isArray(ev.rijen) ? ev.rijen : [];
-      n.status = lijstStatus(ev);
+      n.bron = { bereikbaar: !!ev.bereikbaar, alleFout: !!ev.alleFout, herverbinden: !!ev.herverbinden, sindsMs: Number(ev.sindsMs) || 0 };
+      const ov = lijstOverzicht(n);
+      n.status = ov.status;
+      n.verouderd = ov.verouderd;
       n.vernieuwdOp = ev.nu ?? s.vernieuwdOp;
       return n;
-    case 'zoek': n.zoek = String(ev.tekst ?? '').slice(0, 40); return n;
-    case 'code-typ': n.code = String(ev.tekst ?? '').slice(0, 80); n.codeFout = ''; return n;
+    }
+    case 'zoek': {
+      n.zoek = String(ev.tekst ?? '').slice(0, 40);
+      const ov = lijstOverzicht(n);
+      n.status = ov.status;
+      n.verouderd = ov.verouderd;
+      return n;
+    }
+    case 'zoek-wis': {
+      n.zoek = '';
+      const ov = lijstOverzicht(n);
+      n.status = ov.status;
+      n.verouderd = ov.verouderd;
+      return n;
+    }
+    case 'code-typ': n.code = String(ev.tekst ?? '').slice(0, INVOER_MAX); n.codeFout = ''; return n;
     case 'code-ga': {
       const r = leesCode(s.code, s.caps);
       if (!r.ok) return { ...n, codeFout: r.reason };

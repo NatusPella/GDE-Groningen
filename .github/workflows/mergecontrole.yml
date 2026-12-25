@@ -43,9 +43,17 @@ jobs:
       - name: Poorten draaien
         env:
           BASIS: ${{ inputs.basis }}
+        shell: bash
         run: |
+          set -o pipefail
           node scripts/ci/mergecontrole.mjs --rules-base="origin/$BASIS" --json=mergecontrole.json | tee mergecontrole.txt
-          { echo '## Mergecontrole'; echo; echo '```'; cat mergecontrole.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Samenvatting
+        if: always()
+        shell: bash
+        run: |
+          if [ -f mergecontrole.txt ]; then
+            { echo '## Mergecontrole'; echo; echo '```'; cat mergecontrole.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

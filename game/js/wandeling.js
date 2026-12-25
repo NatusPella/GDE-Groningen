@@ -148,7 +148,7 @@ export const WANDELING = {
   },
   secondary(w) {
     if (run || hoofdspeler(w).inVehicle || Math.hypot(hoofdspeler(w).x - START.x, hoofdspeler(w).y - START.y) > 160) return [];
-    return [{ id: 'wandeling-2', x: START.x, y: START.y, h: 2.2, label: 'Wandeling Winsum', sub: 'Loop naar de eerste paal en druk E', kind: 'place' }];
+    return [{ id: 'wandeling-2', x: START.x, y: START.y, h: 2.2, label: 'Wandeling Winsum', sub: 'Loop naar de eerste paal en druk {E}', kind: 'place' }];
   },
   interact(w) {
     if (!near(w)) return false;
@@ -174,7 +174,7 @@ export const WANDELING = {
   },
   mapSub: () => recText() || 'Pieterpad bij Winsum',
   ubbo(w) {
-    return { name: 'Wandeling Winsum', sub: 'vijf stempelposten langs de dijk, gratis', dist: Math.hypot(START.x - hoofdspeler(w).x, START.y - hoofdspeler(w).y), x: START.x, y: START.y, play: 'wandeling', where: 'Winsum', hint: 'loop naar de eerste paal en druk E' };
+    return { name: 'Wandeling Winsum', sub: 'vijf stempelposten langs de dijk, gratis', dist: Math.hypot(START.x - hoofdspeler(w).x, START.y - hoofdspeler(w).y), x: START.x, y: START.y, play: 'wandeling', where: 'Winsum', hint: 'loop naar de eerste paal en druk {E}' };
   },
 };
 
