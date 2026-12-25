@@ -61,17 +61,17 @@ jobs:
             desktop/package-lock.json
             android/package-lock.json
 
-      # Capacitor 8 vraagt JDK 21 (docs/ANDROID.md)
+      # Capacitor 9 vraagt JDK 21 (docs/ANDROID.md)
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Android-SDK (platform 36, build-tools 36.0.0)
+      - name: Android-SDK (platform 37, build-tools 36.0.0)
         run: |
           test -n "$ANDROID_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       # Cache poisoning (CodeQL actions/cache-poisoning): deze workflow bouwt een door de gebruiker gekozen ref.

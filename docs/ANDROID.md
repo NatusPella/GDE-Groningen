@@ -3,11 +3,12 @@
 > **Naslag.** De regels staan in de canonieke spec [`.specs-fire/standards/publicatie.md`](../.specs-fire/standards/publicatie.md); dit document is uitleg en geschiedenis. Bij verschil wint de spec. De APK-versie komt uit `desktop/package.json` via `android/scripts/version.mjs` → `version.properties`; `android/package.json` is de toolpakketversie.
 
 Android-versie van het spel (Capacitor-WebView rond de webversie) in drie varianten: **debug** (ontwikkelen en testen, debug-keystore, WebView-debugging aan), **benchmark** (release-flags + profileable, alleen om eerlijk te meten) en **release** (vaste eigen sleutel, besluit eigenaar 21-12, #1610; R8 aan, WebView-debugging uit). Geen Play Console; de release-APK gaat als sideload-bijlage bij de GitHub-release.
+Sinds 0.72.0 (Capacitor 9): minimaal Android 8.0 (API 26), gebouwd tegen SDK 37 met Android Gradle Plugin 9.4 en Gradle 9.8.
 Stand 13 november: de APK bouwt (ca. 226 MB voor v0.60.7), draait op een Android-emulator (Pixel 6, Android 15) en is daar met echte aanrakingen gespeeld. **Nog niet op een echt toestel getest.**
 
 ## Bouwen
 
-Eenmalig, buiten de repo en alleen uit officiële bronnen: JDK 21, de Android command-line tools (dl.google.com) met `platform-tools`, `platforms;android-36`, `build-tools;36.0.0`, `emulator` en `system-images;android-35;google_apis;x86_64` in `~/android-sdk` (of `ANDROID_HOME`); Gradle komt via de wrapper.
+Eenmalig, buiten de repo en alleen uit officiële bronnen: JDK 21, de Android command-line tools (dl.google.com) met `platform-tools`, `platforms;android-37.0`, `build-tools;36.0.0`, `emulator` en `system-images;android-35;google_apis;x86_64` in `~/android-sdk` (of `ANDROID_HOME`); Gradle komt via de wrapper.
 
 ```
 cd android && npm install

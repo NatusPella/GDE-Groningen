@@ -10,6 +10,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 ## [0.72.0] - 2026-12-25
+- De Android-versie vraagt nu minimaal Android 8.0. Samen spelen: per apparaat.
+- Verhaalteksten en stemlijsten worden per akte geladen, zodat het spel sneller opstart. Samen spelen: lokaal bij iedereen.
+- Toetsen en controllerknoppen zijn los in te stellen voor te voet, voertuigen, lucht en menu; zonder eigen keuze geldt je gewone indeling. Samen spelen: ieder stelt het eigen apparaat in.
 - Inbraakbuit die je nog niet veilig had, blijft niet meer hangen als je een andere save laadt. Samen spelen: per speler.
 - Land en bedrijf heeft het tabblad Overzicht terug: zonder dat tabblad waren percelen, personeel, ketens, markt en dagrapport niet te bereiken. Samen spelen: lokaal bij iedereen.
 - Samen spelen met een IP-adres: een gast ziet het adres van de host niet meer terug bij Spelers. Samen spelen: alleen bij gasten.
