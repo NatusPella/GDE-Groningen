@@ -18,9 +18,12 @@ import { uitnodigingTik } from '../game/js/storygroupsnet.js';
 // Stub sibling UI modules imported by coophud.js so this unit test runs standalone without 3D/DOM world setup.
 registerHooks({
   resolve(spec, ctx, next) {
-    if (spec === './coopspelersui.js') return { url: 'data:text/javascript,export function updateSpelersOverlay() {}', shortCircuit: true };
-    if (spec === './multiplayerphrasesradial.js') return { url: 'data:text/javascript,export function updatePhrasesRadial() {}', shortCircuit: true };
-    if (spec === './contexthints.js') return { url: 'data:text/javascript,export function updateSamenHints() {}', shortCircuit: true };
+    if (spec === './coopspelersui.js')
+      return { url: 'data:text/javascript,export function updateSpelersOverlay() {}', shortCircuit: true };
+    if (spec === './multiplayerphrasesradial.js')
+      return { url: 'data:text/javascript,export function updatePhrasesRadial() {}', shortCircuit: true };
+    if (spec === './contexthints.js')
+      return { url: 'data:text/javascript,export function updateSamenHints() {}', shortCircuit: true };
     return next(spec, ctx);
   },
 });
@@ -29,7 +32,11 @@ const { updatePartnerChip, toonBeloningKaart, toonHervatKaart } = await import('
 zetInloop(0);
 
 let n = 0;
-const test = (name, fn) => { fn(); n++; console.log('ok ' + name); };
+const test = (name, fn) => {
+  fn();
+  n++;
+  console.log('ok ' + name);
+};
 
 // Minimal DOM stub with classList, dataset, and selector matching for coophud + vrachtschermen + overlayhold.
 function makeDom() {
@@ -48,34 +55,85 @@ function makeDom() {
       parentNode: null,
       listeners: {},
       classList: {
-        add(...cs) { cs.forEach((c) => classes.add(c)); },
-        remove(...cs) { cs.forEach((c) => classes.delete(c)); },
-        toggle(c, force) { if (force === undefined) { if (classes.has(c)) classes.delete(c); else classes.add(c); } else if (force) classes.add(c); else classes.delete(c); },
-        contains(c) { return classes.has(c); },
+        add(...cs) {
+          // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
+          cs.forEach((c) => classes.add(c));
+        },
+        remove(...cs) {
+          // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
+          cs.forEach((c) => classes.delete(c));
+        },
+        toggle(c, force) {
+          if (force === undefined) {
+            if (classes.has(c)) classes.delete(c);
+            else classes.add(c);
+          } else if (force) classes.add(c);
+          else classes.delete(c);
+        },
+        contains(c) {
+          return classes.has(c);
+        },
       },
-      appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
-      append(...cs) { for (const c of cs) if (typeof c === 'string') this._text += c; else this.appendChild(c); },
-      after(c) { this.next = c; },
+      appendChild(c) {
+        c.parentNode = this;
+        this.children.push(c);
+        return c;
+      },
+      append(...cs) {
+        for (const c of cs)
+          if (typeof c === 'string') this._text += c;
+          else this.appendChild(c);
+      },
+      after(c) {
+        this.next = c;
+      },
       remove() {
         this.removed = true;
         if (this.parentNode) this.parentNode.children = this.parentNode.children.filter((x) => x !== this);
       },
-      setAttribute(k, v) { this.attrs[k] = v; },
-      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
-      querySelector(sel) { return queryAll(this, sel)[0] || null; },
-      querySelectorAll(sel) { return queryAll(this, sel); },
+      setAttribute(k, v) {
+        this.attrs[k] = v;
+      },
+      addEventListener(ev, fn) {
+        // biome-ignore lint/suspicious/noAssignInExpressions: compacte nepomgeving in de test
+        (this.listeners[ev] ||= []).push(fn);
+      },
+      querySelector(sel) {
+        return queryAll(this, sel)[0] || null;
+      },
+      querySelectorAll(sel) {
+        return queryAll(this, sel);
+      },
     };
     Object.defineProperty(node, 'className', {
-      get() { return [...classes].join(' '); },
-      set(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach((c) => classes.add(c)); },
+      get() {
+        return [...classes].join(' ');
+      },
+      set(v) {
+        classes.clear();
+        String(v || '')
+          .split(/\s+/)
+          .filter(Boolean)
+          // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
+          .forEach((c) => classes.add(c));
+      },
     });
     Object.defineProperty(node, 'textContent', {
-      get() { return this._text + this.children.map((c) => c.textContent).join(''); },
-      set(v) { this._text = String(v); if (v === '') this.children = []; },
+      get() {
+        return this._text + this.children.map((c) => c.textContent).join('');
+      },
+      set(v) {
+        this._text = String(v);
+        if (v === '') this.children = [];
+      },
     });
     Object.defineProperty(node, 'innerHTML', {
-      get() { return this._html; },
-      set(v) { this._html = String(v); },
+      get() {
+        return this._html;
+      },
+      set(v) {
+        this._html = String(v);
+      },
     });
     return node;
   }
@@ -83,9 +141,16 @@ function makeDom() {
     for (const part of sel.split(',').map((s) => s.trim())) {
       if (part === '.cp-meedoen' && node.classList.contains('cp-meedoen')) return true;
       if (part === '.sb-scherm' && node.classList.contains('sb-scherm')) return true;
-      if (part === '.vracht-kaartje.on' && node.classList.contains('vracht-kaartje') && node.classList.contains('on')) return true;
+      if (part === '.vracht-kaartje.on' && node.classList.contains('vracht-kaartje') && node.classList.contains('on'))
+        return true;
       if (part === '.vracht-kaartje' && node.classList.contains('vracht-kaartje')) return true;
-      if (part === '.cp-meedoen-tijd b' && node.tag === 'b' && node.parentNode && node.parentNode.classList.contains('cp-meedoen-tijd')) return true;
+      if (
+        part === '.cp-meedoen-tijd b' &&
+        node.tag === 'b' &&
+        node.parentNode &&
+        node.parentNode.classList.contains('cp-meedoen-tijd')
+      )
+        return true;
       if (part === '#tune-menu.visible' && node.id === 'tune-menu' && node.classList.contains('visible')) return true;
     }
     return false;
@@ -110,8 +175,13 @@ function makeDom() {
     getElementById: (id) => (id === 'hud' ? hud : null),
     querySelector: (sel) => queryAll(body, sel)[0] || null,
     querySelectorAll: (sel) => queryAll(body, sel),
-    addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); },
-    removeEventListener(ev, fn) { listeners[ev] = (listeners[ev] || []).filter((x) => x !== fn); },
+    addEventListener(ev, fn) {
+      // biome-ignore lint/suspicious/noAssignInExpressions: compacte nepomgeving in de test
+      (listeners[ev] ||= []).push(fn);
+    },
+    removeEventListener(ev, fn) {
+      listeners[ev] = (listeners[ev] || []).filter((x) => x !== fn);
+    },
   };
   return doc;
 }
@@ -149,26 +219,37 @@ test('coophud renders at most one visible .cp-meedoen card in priority order', (
   assert.equal(cards.length, 1, 'only one .cp-meedoen node exists in DOM');
   assert.equal(cards[0].dataset.prompt, 'stem');
   assert.match(cards[0].textContent, /Rik wil slapen/);
-  w.coopStem = null; updatePartnerChip(w);
+  w.coopStem = null;
+  updatePartnerChip(w);
   assert.equal(cards[0].dataset.prompt, 'nodig');
   assert.match(cards[0].textContent, /Sanne wil samen met je spelen/);
-  w.verhaalNodig = null; updatePartnerChip(w);
+  w.verhaalNodig = null;
+  updatePartnerChip(w);
   assert.equal(cards[0].dataset.prompt, 'wacht');
   assert.match(cards[0].textContent, /Wachten op Rik/);
-  w.coopWachtOp = null; updatePartnerChip(w);
+  w.coopWachtOp = null;
+  updatePartnerChip(w);
   assert.equal(cards[0].dataset.prompt, 'meedoen');
   assert.match(cards[0].textContent, /Meedoen met Bezorgen\?/);
   assert.equal(doc.querySelectorAll('.cp-meedoen').length, 1);
-  w.coopUitnodiging = null; updatePartnerChip(w);
+  w.coopUitnodiging = null;
+  updatePartnerChip(w);
   assert.equal(cards[0].style.display, 'none');
 });
 
 test('een uitnodiging die achter een andere vraag verloopt wordt gemeld (niet stil weg)', () => {
   const gezegd = [];
-  const w = { verhaalNodig: { van: 2, naam: 'Sanne', sec: 20, rest: 0.01 }, addMessage: (t) => gezegd.push(t), coopNet: { role: 'client', joined: true, session: { slot: 1, sendEvent: () => true } } };
+  const w = {
+    verhaalNodig: { van: 2, naam: 'Sanne', sec: 20, rest: 0.01 },
+    addMessage: (t) => gezegd.push(t),
+    coopNet: { role: 'client', joined: true, session: { slot: 1, sendEvent: () => true } },
+  };
   uitnodigingTik(w, 1, null);
   assert.equal(w.verhaalNodig, null);
-  assert.ok(gezegd.some((t) => /Sanne is verlopen/.test(t)), JSON.stringify(gezegd));
+  assert.ok(
+    gezegd.some((t) => /Sanne is verlopen/.test(t)),
+    JSON.stringify(gezegd),
+  );
 });
 
 test('coopnet binds J/N input exclusively to the active prompt and leaves queued prompts untouched', () => {
@@ -200,7 +281,10 @@ test('coopnet binds J/N input exclusively to the active prompt and leaves queued
         tick() {},
         setInput() {},
         world: () => null,
-        sendEvent: (ev) => { sent.push(ev); return true; },
+        sendEvent: (ev) => {
+          sent.push(ev);
+          return true;
+        },
       },
     },
     coopWachtOp: { slot: 2, naam: 'Bram' },
@@ -248,8 +332,21 @@ test('coopVraag(w) detects world.verhaalNodig and preserves VRAAG_INLOOP_MS and 
 });
 
 test('overlayrules and samenspelen.css register .sb-scherm and use --ds-laag-* token', () => {
-  assert.deepEqual([...heldOverlays(['samenscherm', 'keuze', 'duelbalk', 'prestatie', 'vrachtkaart', 'wijkkaart', 'naamkaart', 'locatie'])].sort(),
-    ['duelbalk', 'keuze', 'locatie', 'naamkaart', 'prestatie', 'vrachtkaart', 'wijkkaart']);
+  assert.deepEqual(
+    [
+      ...heldOverlays([
+        'samenscherm',
+        'keuze',
+        'duelbalk',
+        'prestatie',
+        'vrachtkaart',
+        'wijkkaart',
+        'naamkaart',
+        'locatie',
+      ]),
+    ].sort(),
+    ['duelbalk', 'keuze', 'locatie', 'naamkaart', 'prestatie', 'vrachtkaart', 'wijkkaart'],
+  );
   assert.ok(!mayStartOverlay('samenscherm', ['scherm']), 'pause menu holds .sb-scherm');
   assert.ok(!mayStartOverlay('samenscherm', ['resultaat']), 'mission result holds .sb-scherm');
   assert.ok(!mayStartOverlay('samenscherm', ['filmkaart']), 'cutscene card holds .sb-scherm');
@@ -311,7 +408,20 @@ test('vrachtschermen gates toonRitkaartje during cutscenes, menus, and .sb-scher
   resetNarrative();
   setPauseMenuOpen(false);
   // Also verify toonBeloningKaart mounts .sb-scherm cleanly
-  assert.equal(toonBeloningKaart({ titel: 'Race', uitslag: [], kijkers: [], mijnSlot: 0, basis: 100, totaal: 100, bonus: 0, factor: 1, meedoen: true }), true);
+  assert.equal(
+    toonBeloningKaart({
+      titel: 'Race',
+      uitslag: [],
+      kijkers: [],
+      mijnSlot: 0,
+      basis: 100,
+      totaal: 100,
+      bonus: 0,
+      factor: 1,
+      meedoen: true,
+    }),
+    true,
+  );
   assert.equal(doc.querySelectorAll('.sb-scherm').length, 1);
   for (const m of doc.querySelectorAll('.sb-scherm')) m.remove();
 });

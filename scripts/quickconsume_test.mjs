@@ -49,7 +49,9 @@ function makeWorld({ health = 100, time = 10, honger = { h: 0, b: 0 }, eten = {}
     audioEvents,
     messages,
     consumedKeys,
-    addMessage(text, dur) { messages.push({ text, dur }); },
+    addMessage(text, dur) {
+      messages.push({ text, dur });
+    },
     input: {
       wasPressed: (k) => k === pressed,
       consume: (k) => consumedKeys.push(k),
@@ -78,7 +80,10 @@ test('controls: quick-consume keybind is in KEY_ACTIONS, LATER_ACTIONS, and WHEE
   assert.ok(item && item.action === 'etenwiel' && item.key === KEY);
   for (const ctx of ['foot', 'hengelen', 'vehicle', 'vehicleManual', 'bus', 'skutsje', 'trekker', 'heli', 'plane']) {
     const pages = C.wheelItemsFor(ctx);
-    assert.ok(pages.some((p) => p.items.some((it) => it.id === 'eten')), `${ctx} includes consumables in wheel`);
+    assert.ok(
+      pages.some((p) => p.items.some((it) => it.id === 'eten')),
+      `${ctx} includes consumables in wheel`,
+    );
   }
   assert.equal(C.wheelItemsFor('menu').length, 0);
   assert.equal(C.wheelItemsFor('minigame').length, 0);
@@ -93,7 +98,11 @@ test('smart selection: prioritizes EHBO at low health and food at moderate healt
   assert.equal(Q.pickBestConsumable(lowNoEhbo).id, 'kapsalon', 'low health without EHBO picks highest-HP food');
 
   const moderate = makeWorld({ health: 88, eten: { ehbo: 1, kapsalon: 1, kroket: 1, eierbal: 1, krentenbol: 1 } });
-  assert.equal(Q.pickBestConsumable(moderate).id, 'eierbal', 'moderate health picks smallest food covering missing HP (12)');
+  assert.equal(
+    Q.pickBestConsumable(moderate).id,
+    'eierbal',
+    'moderate health picks smallest food covering missing HP (12)',
+  );
 
   const moderateOnlyEhbo = makeWorld({ health: 75, eten: { ehbo: 1 } });
   assert.equal(Q.pickBestConsumable(moderateOnlyEhbo).id, 'ehbo', 'falls back to EHBO when no food is carried');
@@ -249,7 +258,10 @@ test('radial menu: opens list via runRadialAction, renders items, and consumes s
 
 test('touch controls: exposes consumables radial behind Meer and wires runRadialAction', () => {
   for (const ctx of ['foot', 'vehicle', 'bus', 'heli', 'plane']) {
-    assert.ok(TL.touchMore(ctx).some((m) => m.action === '@etenwiel' && m.label === 'Eten'), `${ctx} has Eten behind Meer`);
+    assert.ok(
+      TL.touchMore(ctx).some((m) => m.action === '@etenwiel' && m.label === 'Eten'),
+      `${ctx} has Eten behind Meer`,
+    );
   }
   for (const ctx of ['cutscene', 'minigame', 'menu', 'voetbal', 'pannenkoek']) {
     assert.ok(!TL.touchMore(ctx).some((m) => m.action === '@etenwiel'), `${ctx} does not expose Eten`);

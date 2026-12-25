@@ -66,7 +66,7 @@ export const TIPS = [
   'Tip: zie je een duivenbord in de stad? Druk {E} en word zelf een duif. Poepen mag, ook op de Martinitoren.',
 ];
 // the commentary cows chime in between the tips
-COW_LOADING.forEach((t, i) => TIPS.splice(i * 3 + 1, 0, t));
+COW_LOADING.forEach((t, i) => { TIPS.splice(i * 3 + 1, 0, t); });
 const TIP_MS = 3800;
 
 let fakeTimer = 0;

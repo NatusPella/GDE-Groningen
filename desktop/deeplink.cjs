@@ -55,4 +55,11 @@ function mayRegisterProtocol({ packaged = false, devtools = false, platform = pr
   return platform !== 'win32' || distro === 'setup';
 }
 
-module.exports = { INVITE_SCHEME, INVITE_HOST, ROOM_ALPHABET, parseInviteUri, extractInviteFromArgv, mayRegisterProtocol };
+module.exports = {
+  INVITE_SCHEME,
+  INVITE_HOST,
+  ROOM_ALPHABET,
+  parseInviteUri,
+  extractInviteFromArgv,
+  mayRegisterProtocol,
+};

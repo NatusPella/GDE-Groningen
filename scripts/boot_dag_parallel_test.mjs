@@ -51,23 +51,45 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   const source = {
     readAll(name) {
       requested.push(name);
-      if (name === 'index.json') return new Promise((res) => { releaseIndex = res; });
+      if (name === 'index.json')
+        return new Promise((res) => {
+          releaseIndex = res;
+        });
       return Promise.resolve(new TextEncoder().encode('{}'));
     },
-    read() { throw new Error('not needed'); },
+    read() {
+      throw new Error('not needed');
+    },
   };
 
-  const p = loadTileWorld('world/', { source, pool: false, deferFacades: true, extra: [{ name: 'index-provincie.json' }, { name: 'index-corridor.json' }] });
+  const p = loadTileWorld('world/', {
+    source,
+    pool: false,
+    deferFacades: true,
+    extra: [{ name: 'index-provincie.json' }, { name: 'index-corridor.json' }],
+  });
   await tick();
 
   // index.json and extra indices must ALREADY be requested even while bridge_fixes & facade fetches are still pending!
   assert.ok(requested.includes('index.json'), 'index.json started before bridge_fixes/facades settled');
   assert.ok(requested.includes('index-provincie.json'), 'index-provincie.json started in parallel');
   assert.ok(requested.includes('index-corridor.json'), 'index-corridor.json started in parallel');
-  assert.ok(fetchLog.some((u) => u.endsWith('/bridge_fixes.json')), 'bridge_fixes.json started in wave 1');
-  assert.ok(fetchLog.some((u) => u.endsWith('/data/gevelkleuren_landmarks.json')), 'gevelkleuren_landmarks.json started in wave 1');
-  assert.ok(fetchLog.some((u) => u.endsWith('/data/gevelkleuren_buurten.json')), 'gevelkleuren_buurten.json started in wave 1');
-  assert.ok(fetchLog.some((u) => u.endsWith('/data/gevelkleuren_straatbeeld.json.gz')), 'gevelkleuren_straatbeeld.json.gz started in wave 1');
+  assert.ok(
+    fetchLog.some((u) => u.endsWith('/bridge_fixes.json')),
+    'bridge_fixes.json started in wave 1',
+  );
+  assert.ok(
+    fetchLog.some((u) => u.endsWith('/data/gevelkleuren_landmarks.json')),
+    'gevelkleuren_landmarks.json started in wave 1',
+  );
+  assert.ok(
+    fetchLog.some((u) => u.endsWith('/data/gevelkleuren_buurten.json')),
+    'gevelkleuren_buurten.json started in wave 1',
+  );
+  assert.ok(
+    fetchLog.some((u) => u.endsWith('/data/gevelkleuren_straatbeeld.json.gz')),
+    'gevelkleuren_straatbeeld.json.gz started in wave 1',
+  );
   // Note: top5000.js imports Three.js from CDN, so in plain Node import('./top5000.js') falls back to () => 0 without crashing;
   // wave-1 wiring of top5000 is verified structurally below and in browser verification.
 
@@ -94,16 +116,36 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   fetchLog.length = 0;
   pendingFetches.clear();
 
-  const globalBytes = deflateRawSync(encodeBlob({
-    sections: [{ type: SECTION.META, json: { counts: { roads: 1 }, meta: { bounds: [-100, -100, 100, 100] } } }],
-  }));
+  const globalBytes = deflateRawSync(
+    encodeBlob({
+      sections: [{ type: SECTION.META, json: { counts: { roads: 1 }, meta: { bounds: [-100, -100, 100, 100] } } }],
+    }),
+  );
   const tk = tileKey(0, 0);
-  const tileBytes = deflateRawSync(encodeBlob({
-    i: 0, j: 0,
-    sections: [
-      { type: SECTION.ROADS, rows: [{ gid: 0, pts: [[0, 0], [10, 0]], cat: 'normal', type: 'secondary', width: 6, name: 'Brugweg' }] },
-    ],
-  }));
+  const tileBytes = deflateRawSync(
+    encodeBlob({
+      i: 0,
+      j: 0,
+      sections: [
+        {
+          type: SECTION.ROADS,
+          rows: [
+            {
+              gid: 0,
+              pts: [
+                [0, 0],
+                [10, 0],
+              ],
+              cat: 'normal',
+              type: 'secondary',
+              width: 6,
+              name: 'Brugweg',
+            },
+          ],
+        },
+      ],
+    }),
+  );
   const pack = new Uint8Array(globalBytes.length + tileBytes.length);
   pack.set(globalBytes, 0);
   pack.set(tileBytes, globalBytes.length);
@@ -124,7 +166,10 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   };
 
   let worldDone = false;
-  const p = loadTileWorld('world/', { source, pool: false, deferFacades: true }).then((r) => { worldDone = true; return r; });
+  const p = loadTileWorld('world/', { source, pool: false, deferFacades: true }).then((r) => {
+    worldDone = true;
+    return r;
+  });
   await tick();
 
   // Tiles are already downloaded, but bridge_fixes.json is still pending -> loadTileWorld must wait before fromTiles!
@@ -140,11 +185,16 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   assert.equal(bridgeFixCount(), 1, 'bridge fixes loaded before TileWorld.fromTiles');
   assert.equal(res.world.roads[0].bridgeFixed, true, 'bridge fix was applied to road during TileWorld.fromTiles');
   assert.deepEqual(res.world.roads[0].z, [1.5, 2.5], 'bridge fix profile z applied');
-  assert.ok(res && res.facadesReady && typeof res.facadesReady.then === 'function', 'loadTileWorld exposes facadesReady promise');
+  assert.ok(
+    res && res.facadesReady && typeof res.facadesReady.then === 'function',
+    'loadTileWorld exposes facadesReady promise',
+  );
 
   // Confirm facadesReady is still pending until facade datasets resolve.
   let facadesDone = false;
-  res.facadesReady.then(() => { facadesDone = true; });
+  res.facadesReady.then(() => {
+    facadesDone = true;
+  });
   await tick();
   assert.equal(facadesDone, false, 'facadesReady stays pending while facade datasets are in flight');
 
@@ -167,7 +217,9 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   pendingFetches.clear();
   let done = false;
   const source = { readAll: () => Promise.reject(new Error('404')) };
-  const p = loadTileWorld('world/', { source, pool: false }).then(() => { done = true; });
+  const p = loadTileWorld('world/', { source, pool: false }).then(() => {
+    done = true;
+  });
   await tick();
   assert.equal(done, false, 'without deferFacades loadTileWorld waits for the facade datasets');
   for (const f of ['bridge_fixes.json', 'gevelkleuren_', 'top5000']) releaseFetch(f, { ok: false, status: 404 });
@@ -185,7 +237,13 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   const tileWorldAwait = bootSrc.indexOf("await withDeadline(loadTileWorld('world/'");
   assert.ok(tileWorldAwait > 0, 'withDeadline around loadTileWorld preserved');
 
-  for (const call of ["loadFacilities('stad.json')", 'laadParkeerdata()', "loadShopPlaces('stad.json')", 'loadVoetbalParken()', 'preloadModularPeople()']) {
+  for (const call of [
+    "loadFacilities('stad.json')",
+    'laadParkeerdata()',
+    "loadShopPlaces('stad.json')",
+    'loadVoetbalParken()',
+    'preloadModularPeople()',
+  ]) {
     const pos = bootSrc.indexOf(call);
     assert.ok(pos > 0 && pos < tileWorldAwait, `${call} starts before awaiting loadTileWorld`);
   }
@@ -193,15 +251,28 @@ const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
   const facadesBarrier = bootSrc.indexOf('tiles.facadesReady');
   const init3DCall = bootSrc.indexOf('init3D(map);');
   const modularRace = bootSrc.indexOf('Promise.race([modularPeopleLoaded(), new Promise((r) => setTimeout(r, 8000))])');
-  assert.ok(facadesBarrier > tileWorldAwait && facadesBarrier < init3DCall, 'facadesReady awaited right before init3D(map)');
+  assert.ok(
+    facadesBarrier > tileWorldAwait && facadesBarrier < init3DCall,
+    'facadesReady awaited right before init3D(map)',
+  );
   assert.ok(modularRace > init3DCall, '8000 ms modularPeopleLoaded race preserved after init3D(map)');
 
   // Verify scene3d.js preloadModularPeople guards on mensenFase(FLAGS.mensen) < 1 and deduplicates loadModularPeople().
   assert.ok(/export function preloadModularPeople\(\)/.test(sceneSrc), 'scene3d.js exports preloadModularPeople()');
-  assert.ok(/if \(!modularLoad && mensenFase\(FLAGS\.mensen\) >= 1\)/.test(sceneSrc), 'preloadModularPeople loads once, and not with ?mensen=oud');
+  assert.ok(
+    /if \(!modularLoad && mensenFase\(FLAGS\.mensen\) >= 1\)/.test(sceneSrc),
+    'preloadModularPeople loads once, and not with ?mensen=oud',
+  );
   assert.ok(bootSrc.includes('deferFacades: true'), 'boot() does not wait for the facade data inside loadTileWorld');
-  assert.ok(bootSrc.includes('withDeadline(tiles ? tiles.facadesReady : facadeDataReady(), FACADES_WAIT_MS'), 'the facade wait has its own deadline (#749)');
-  assert.equal((sceneSrc.match(/\bloadModularPeople\(\)/g) || []).length, 1, 'loadModularPeople() is only invoked in preloadModularPeople()');
+  assert.ok(
+    bootSrc.includes('withDeadline(tiles ? tiles.facadesReady : facadeDataReady(), FACADES_WAIT_MS'),
+    'the facade wait has its own deadline (#749)',
+  );
+  assert.equal(
+    (sceneSrc.match(/\bloadModularPeople\(\)/g) || []).length,
+    1,
+    'loadModularPeople() is only invoked in preloadModularPeople()',
+  );
 }
 
 console.log('boot_dag_parallel_test ok');

@@ -5,8 +5,13 @@
 
 /** A tab: a sign with one word. */
 export const TABS = [
-  ['nu', 'Nu', 'home'], ['kaart', 'Kaart', 'map'], ['spelen', 'Spelen', 'resume'], ['bedrijven', 'Bedrijven', 'koffer'],
-  ['bezit', 'Spullen', 'spullen'], ['samen', 'Samen', 'samen'], ['systeem', 'Systeem', 'settings'],
+  ['nu', 'Nu', 'home'],
+  ['kaart', 'Kaart', 'map'],
+  ['spelen', 'Spelen', 'resume'],
+  ['bedrijven', 'Bedrijven', 'koffer'],
+  ['bezit', 'Spullen', 'spullen'],
+  ['samen', 'Samen', 'samen'],
+  ['systeem', 'Systeem', 'settings'],
 ];
 
 // A part: { id, label, icon (name in the menu's icon set), section, sub?, deel? (chip in Spullen), own? (needs ownership) }
@@ -53,12 +58,22 @@ export const PARTS = {
 
 // Sections that have no part of their own: they are shown under one of the parts.
 const UNDER = {
-  todo: ['spelen', 'alles'], loopbaan: ['spelen', 'werk'], voetbal: ['spelen', 'sport'], visboek: ['spelen', 'sport'],
-  veroverd: ['spelen', 'album'], prestaties: ['spelen', 'album'], fotos: ['spelen', 'album'],
+  todo: ['spelen', 'alles'],
+  loopbaan: ['spelen', 'werk'],
+  voetbal: ['spelen', 'sport'],
+  visboek: ['spelen', 'sport'],
+  veroverd: ['spelen', 'album'],
+  prestaties: ['spelen', 'album'],
+  fotos: ['spelen', 'album'],
 };
 
 /** The segment bar of Album: [section, label, sub]. Dagboek is the sub tab of Verhaal. */
-export const ALBUM = [['prestaties', 'Prestaties'], ['veroverd', 'Buurten'], ['verhaal', 'Dagboek', 'dagboek'], ['fotos', "Foto's"]];
+export const ALBUM = [
+  ['prestaties', 'Prestaties'],
+  ['veroverd', 'Buurten'],
+  ['verhaal', 'Dagboek', 'dagboek'],
+  ['fotos', "Foto's"],
+];
 
 /** Where does (section, sub) live? Returns { tab, part }. deel: the chip of Spullen. */
 export function locate(section, sub = null, { deel = null } = {}) {
@@ -71,7 +86,9 @@ export function locate(section, sub = null, { deel = null } = {}) {
   }
   if (section === 'spullen') return { tab: 'bezit', part: deel === 'kleding' ? 'kleding' : 'spullen' };
   for (const [tab, parts] of Object.entries(PARTS)) {
-    const p = parts.find((x) => x.section === section && (x.sub === null || x.sub === sub)) || parts.find((x) => x.section === section);
+    const p =
+      parts.find((x) => x.section === section && (x.sub === null || x.sub === sub)) ||
+      parts.find((x) => x.section === section);
     if (p) return { tab, part: p.id };
   }
   return { tab: 'nu', part: 'nu' };

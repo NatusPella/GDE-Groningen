@@ -24,8 +24,17 @@ function recentFrom(prev, marks, active = '') {
 
 export function trackRecent(marks, active = '', store = typeof localStorage === 'undefined' ? null : localStorage) {
   let prev = null;
-  try { const d = JSON.parse((store && store.getItem(RECENT_KEY)) || 'null'); if (d && d.marks && Array.isArray(d.order)) prev = d; } catch (e) { devWarn('recentplay', e); }
+  try {
+    const d = JSON.parse((store && store.getItem(RECENT_KEY)) || 'null');
+    if (d && d.marks && Array.isArray(d.order)) prev = d;
+  } catch (e) {
+    devWarn('recentplay', e);
+  }
   const next = recentFrom(prev, marks, active);
-  try { if (store) store.setItem(RECENT_KEY, JSON.stringify(next)); } catch (e) { devWarn('recentplay', e); }
+  try {
+    if (store) store.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch (e) {
+    devWarn('recentplay', e);
+  }
   return next.order;
 }

@@ -9,12 +9,28 @@ import { icoon } from './icons.js';
 import { keyTextHtml } from './keycap.js';
 import { DIFFICULTY_DEFAULT, cleanProfile, difficultySummary } from './difficulty.js';
 import {
-  CARD_TEXT, OPTION_DEFS, OPTION_GROUPS, levelCards, levelMeters, meterWoorden, stepDraft, draftLabel, draftLevel,
+  CARD_TEXT,
+  OPTION_DEFS,
+  OPTION_GROUPS,
+  levelCards,
+  levelMeters,
+  meterWoorden,
+  stepDraft,
+  draftLabel,
+  draftLevel,
 } from './difficultycard.js';
 import { setMenuDifficulty } from './difficultyui.js';
 import { STANDAARD as DEFAULT_APARTMENT, keuzeKaarten, kiesStartwoningNu, resetStartwoning } from './startwoning.js';
 import {
-  openMaker, rijenVoor, stapRij, willekeurig, standaard, voorbeeld, zetWachtend, wisselPersonage, DRAAI_STAPPEN,
+  openMaker,
+  rijenVoor,
+  stapRij,
+  willekeurig,
+  standaard,
+  voorbeeld,
+  zetWachtend,
+  wisselPersonage,
+  DRAAI_STAPPEN,
 } from './karaktermaker.js';
 import { setMenuLookHandled } from './karaktermakerui.js';
 import { CHAR_NAAM } from './uiterlijk.js';
@@ -103,10 +119,16 @@ html.reduce-motion .ng-keuze{transition:none}`;
 
 const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
 const chev = (dir) => `<span class="dk-chev" data-stap="${dir === 'terug' ? -1 : 1}">${icoon(dir)}</span>`;
-const dotHtml = (row) => (row.stip === undefined ? '' : row.stip === null ? '<i class="ng-stip" data-leeg></i>' : `<i class="ng-stip" style="background:${hex(row.stip)}"></i>`);
+const dotHtml = (row) =>
+  row.stip === undefined
+    ? ''
+    : row.stip === null
+      ? '<i class="ng-stip" data-leeg></i>'
+      : `<i class="ng-stip" style="background:${hex(row.stip)}"></i>`;
 
 function metersHtml(level) {
-  const row = (m) => `<span class="dk-meter" data-n="${m.n}" title="${esc(m.label)}: ${esc(m.woord)}">${icoon(m.icoon)}<span class="dk-blok" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
+  const row = (m) =>
+    `<span class="dk-meter" data-n="${m.n}" title="${esc(m.label)}: ${esc(m.woord)}">${icoon(m.icoon)}<span class="dk-blok" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
   return `<span class="dk-meters" role="img" aria-label="${esc(meterWoorden(level))}">${levelMeters(level).map(row).join('')}</span>`;
 }
 
@@ -121,25 +143,29 @@ function lookRowHtml(row, ownHair) {
 
 function difficultySectionHtml(profile, showOptions) {
   const p = cleanProfile(profile);
-  const presets = levelCards().map((c) => {
-    const selected = c.id === p.level;
-    return `<button type="button" class="ng-keuze" data-ng-k="diff:${esc(c.id)}" data-ng-group="diff" data-niveau="${esc(c.id)}" aria-pressed="${selected}" aria-describedby="ng-du-${esc(c.id)}">
+  const presets = levelCards()
+    .map((c) => {
+      const selected = c.id === p.level;
+      return `<button type="button" class="ng-keuze" data-ng-k="diff:${esc(c.id)}" data-ng-group="diff" data-niveau="${esc(c.id)}" aria-pressed="${selected}" aria-describedby="ng-du-${esc(c.id)}">
       <span class="ng-keuze-kop"><span class="ng-keuze-naam">${esc(c.label)}</span>${c.aanbevolen ? `<span class="dk-tag">${esc(CARD_TEXT.aanbevolen)}</span>` : ''}</span>
       <span class="ng-keuze-uitleg" id="ng-du-${esc(c.id)}">${esc(c.kort)}</span>
       ${metersHtml(c.id)}
     </button>`;
-  }).join('');
+    })
+    .join('');
 
   let optionsHtml = '';
   if (showOptions) {
     const groups = OPTION_GROUPS.map(([id, name]) => {
-      const rows = OPTION_DEFS.filter((d) => d.groep === id).map((d) => {
-        const custom = Object.prototype.hasOwnProperty.call(p.custom, d.key);
-        return `<button type="button" class="dk-rij" data-ng-k="opt:${esc(d.key)}" data-optie="${esc(d.key)}"${custom ? ' data-custom' : ''} aria-describedby="ng-ou-${esc(d.key)}">
+      const rows = OPTION_DEFS.filter((d) => d.groep === id)
+        .map((d) => {
+          const custom = Object.hasOwn(p.custom, d.key);
+          return `<button type="button" class="dk-rij" data-ng-k="opt:${esc(d.key)}" data-optie="${esc(d.key)}"${custom ? ' data-custom' : ''} aria-describedby="ng-ou-${esc(d.key)}">
           <span class="dk-rij-naam">${esc(d.label)}<span class="dk-rij-u" id="ng-ou-${esc(d.key)}">${esc(d.uitleg)}</span></span>
           <span class="dk-rij-waarde">${chev('terug')}<output>${esc(draftLabel(p, d.key))}</output>${chev('volgende')}</span>
         </button>`;
-      }).join('');
+        })
+        .join('');
       return rows ? `<p class="dk-groep">${esc(name)}</p>${rows}` : '';
     }).join('');
     optionsHtml = `<div class="ng-opties-box" role="group" aria-label="${esc(CARD_TEXT.optiesTitel)}">${groups}</div>`;
@@ -159,14 +185,16 @@ function difficultySectionHtml(profile, showOptions) {
 }
 
 function apartmentSectionHtml(selectedId) {
-  const cards = keuzeKaarten(undefined).map((k) => {
-    const selected = k.id === selectedId;
-    return `<button type="button" class="ng-keuze" data-ng-k="apt:${esc(k.id)}" data-ng-group="apt" data-woning="${esc(k.id)}" aria-pressed="${selected}" aria-describedby="ng-au-${esc(k.id)}">
+  const cards = keuzeKaarten(undefined)
+    .map((k) => {
+      const selected = k.id === selectedId;
+      return `<button type="button" class="ng-keuze" data-ng-k="apt:${esc(k.id)}" data-ng-group="apt" data-woning="${esc(k.id)}" aria-pressed="${selected}" aria-describedby="ng-au-${esc(k.id)}">
       <span class="ng-keuze-kop"><span class="ng-keuze-naam">${esc(k.naam)}</span>${k.standaard ? `<span class="dk-tag">${esc(CARD_TEXT.aanbevolen)}</span>` : ''}</span>
       <span class="ng-keuze-regel">${esc(k.regel)}</span>
       <span class="ng-keuze-uitleg" id="ng-au-${esc(k.id)}">${esc(k.sfeer)}</span>
     </button>`;
-  }).join('');
+    })
+    .join('');
   return `<div class="ng-sectie" role="group" aria-label="${esc(SETUP_TEXT.apartmentHeading)}">
     <div class="ng-sectie-kop">
       <h3>${esc(SETUP_TEXT.apartmentHeading)}</h3>
@@ -197,19 +225,30 @@ function lookSectionHtml(rows, ownHair) {
       </div>
     </div>
     <div class="ng-kolommen">
-      <div class="ng-groep" role="group" aria-label="${esc(SETUP_TEXT.appearance)}"><h4>${esc(SETUP_TEXT.appearance)}</h4>${ofGroup('uiterlijk').map((r) => lookRowHtml(r, ownHair)).join('')}</div>
+      <div class="ng-groep" role="group" aria-label="${esc(SETUP_TEXT.appearance)}"><h4>${esc(SETUP_TEXT.appearance)}</h4>${ofGroup(
+        'uiterlijk',
+      )
+        .map((r) => lookRowHtml(r, ownHair))
+        .join('')}</div>
       <div class="ng-groep" role="group" aria-label="${esc(SETUP_TEXT.clothing)}"><h4>${esc(SETUP_TEXT.clothing)}</h4>${pairs.join('')}</div>
     </div>
   </div>`;
 }
 
-export function newGameSetupHtml({ difficulty, apartment = DEFAULT_APARTMENT, makerState, showOptions = false, ownHair = null } = {}) {
+export function newGameSetupHtml({
+  difficulty,
+  apartment = DEFAULT_APARTMENT,
+  makerState,
+  showOptions = false,
+  ownHair = null,
+} = {}) {
   const st = makerState || openMaker('begin');
   const rows = rijenVoor(st);
   const viewRows = rows.filter((r) => r.groep === 'beeld');
-  const whoHtml = st.chars.length > 1
-    ? `<div class="ng-wie" role="group" aria-label="${esc(SETUP_TEXT.whoLabel)}">${st.chars.map((c) => `<button type="button" class="os-knop os-alleen" data-ng-k="wie:${esc(c)}" data-ng-group="wie" data-ng-act="wie:${esc(c)}" aria-pressed="${c === st.ch}">${esc(CHAR_NAAM[c])}</button>`).join('')}</div>`
-    : '';
+  const whoHtml =
+    st.chars.length > 1
+      ? `<div class="ng-wie" role="group" aria-label="${esc(SETUP_TEXT.whoLabel)}">${st.chars.map((c) => `<button type="button" class="os-knop os-alleen" data-ng-k="wie:${esc(c)}" data-ng-group="wie" data-ng-act="wie:${esc(c)}" aria-pressed="${c === st.ch}">${esc(CHAR_NAAM[c])}</button>`).join('')}</div>`
+      : '';
   return `<section class="os-kaart sk-kaart dk-kaart ng-kaart" role="dialog" aria-modal="true" aria-labelledby="ng-titel" aria-describedby="ng-intro">
     <header class="ng-kop">
       <p class="os-eb">${esc(SETUP_TEXT.eyebrow)}</p>
@@ -294,7 +333,9 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
   document.body.appendChild(el);
 
   let resolvePromise = () => {};
-  const promise = new Promise((r) => { resolvePromise = r; });
+  const promise = new Promise((r) => {
+    resolvePromise = r;
+  });
   let preview = null;
   let canvas = null;
   let M = null;
@@ -320,7 +361,11 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
     } else if (canvas.parentNode !== box) {
       box.appendChild(canvas);
     }
-    try { preview.show(figureSpec(makerState, M)); } catch (e) { devWarn('newgamesetupui: 3D preview', e); }
+    try {
+      preview.show(figureSpec(makerState, M));
+    } catch (e) {
+      devWarn('newgamesetupui: 3D preview', e);
+    }
   }
 
   const render = (focusKey) => {
@@ -337,8 +382,18 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
   const close = (result) => {
     window.removeEventListener('keydown', onKey, true);
     activeDialog = null;
-    if (preview) { try { preview.dispose(); } catch (e) { devWarn('newgamesetupui: dispose', e); } }
-    try { el.remove(); } catch (e) { devWarn('newgamesetupui: remove', e); }
+    if (preview) {
+      try {
+        preview.dispose();
+      } catch (e) {
+        devWarn('newgamesetupui: dispose', e);
+      }
+    }
+    try {
+      el.remove();
+    } catch (e) {
+      devWarn('newgamesetupui: remove', e);
+    }
     resolvePromise(result);
   };
 
@@ -346,7 +401,7 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
     const row = rijenVoor(makerState).find((r) => r.id === id);
     if (!row) return;
     makerState = stapRij(makerState, row, dir);
-    if (row.type === 'draai' && preview) preview.turn(dir * Math.PI * 2 / DRAAI_STAPPEN);
+    if (row.type === 'draai' && preview) preview.turn((dir * Math.PI * 2) / DRAAI_STAPPEN);
     render('row:' + id);
   };
 
@@ -399,8 +454,14 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
 
   function moveHorizontal(node, dir) {
     if (!node) return;
-    if (node.dataset.rij) { stepLookRow(node.dataset.rij, dir); return; }
-    if (node.dataset.optie) { stepDiffOption(node.dataset.optie, dir); return; }
+    if (node.dataset.rij) {
+      stepLookRow(node.dataset.rij, dir);
+      return;
+    }
+    if (node.dataset.optie) {
+      stepDiffOption(node.dataset.optie, dir);
+      return;
+    }
     const grp = node.dataset.ngGroup;
     if (!grp) return;
     const peers = items().filter((x) => x.dataset.ngGroup === grp);
@@ -415,7 +476,11 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Tab') {
       const v = trapTabInCard(items(), document.activeElement, e.shiftKey);
-      if (v) { e.preventDefault(); e.stopPropagation(); v.focus(); }
+      if (v) {
+        e.preventDefault();
+        e.stopPropagation();
+        v.focus();
+      }
       return;
     }
     if (e.key === 'Escape' || e.key === 'Backspace') {
@@ -438,7 +503,10 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
     } else {
       handled = false;
     }
-    if (handled) { e.preventDefault(); e.stopPropagation(); }
+    if (handled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   }
 
   window.addEventListener('keydown', onKey, true);
@@ -446,7 +514,7 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
     const target = e.target && e.target.closest ? e.target.closest('[data-ng-k]') : null;
     if (!target) return;
     const arrow = e.target.closest ? e.target.closest('[data-stap]') : null;
-    const dir = arrow ? Number(arrow.dataset.stap) : (target.dataset.optie ? 'rond' : 1);
+    const dir = arrow ? Number(arrow.dataset.stap) : target.dataset.optie ? 'rond' : 1;
     activate(target, dir);
   });
 
@@ -457,11 +525,14 @@ export function openNewGameSetup({ moeilijkheid = null, overMenu = false } = {})
     .then(([vp, people, clothing]) => {
       M = { vp, people, clothing };
       if (activeDialog && activeDialog.el === el) {
-        const curKey = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ngK : 'act:start';
+        const curKey =
+          document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ngK : 'act:start';
         render(curKey);
       }
     })
-    .catch(() => { /* without 3D preview: keep setup controls functional */ });
+    .catch(() => {
+      /* without 3D preview: keep setup controls functional */
+    });
 
   return promise;
 }

@@ -1,31 +1,132 @@
 /* The Spelen sheet (playui.js, ADR 0096): the story as a photo band, tiles in a .ds-z-raster of four that fills the sheet. Tokens only. */
-.sp-sheet { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; height: 100%; min-height: 0; overflow: auto; padding: var(--ds-s-3) var(--ds-s-5) var(--ds-s-5); }
-.sp-sheet .ds-z-tussenkop, .sp-title { margin: 0; white-space: nowrap; }
-.sp-sheet > * { flex: none; }
-.sp-sheet > .sp-grid { flex: 1 1 auto; grid-auto-rows: minmax(var(--ds-tegel-h), var(--ds-tegel-h-max)); }
-.sp-sheet > .sp-grid:only-of-type { align-content: stretch; }
+.sp-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-s-3);
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--ds-s-3) var(--ds-s-5) var(--ds-s-5);
+}
+.sp-sheet .ds-z-tussenkop,
+.sp-title {
+  margin: 0;
+  white-space: nowrap;
+}
+.sp-sheet > * {
+  flex: none;
+}
+.sp-sheet > .sp-grid {
+  flex: 1 1 auto;
+  grid-auto-rows: minmax(var(--ds-tegel-h), var(--ds-tegel-h-max));
+}
+.sp-sheet > .sp-grid:only-of-type {
+  align-content: stretch;
+}
 /* a sign next to a heading keeps the size of its text */
-.sp-sheet .ds-z-tussenkop > svg { width: var(--ds-s-5); height: var(--ds-s-5); flex: none; }
-.sp-title { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); }
-.sp-sheet .sp-tile { gap: var(--ds-s-2); }
-.sp-sheet .sp-tile > svg { width: calc(var(--ds-tegel-teken) * 1.125); height: calc(var(--ds-tegel-teken) * 1.125); }
+.sp-sheet .ds-z-tussenkop > svg {
+  width: var(--ds-s-5);
+  height: var(--ds-s-5);
+  flex: none;
+}
+.sp-title {
+  font-family: var(--ds-font-zeef-kop);
+  font-weight: 800;
+  font-size: var(--ds-t-kop);
+}
+.sp-sheet .sp-tile {
+  gap: var(--ds-s-2);
+}
+.sp-sheet .sp-tile > svg {
+  width: calc(var(--ds-tegel-teken) * 1.125);
+  height: calc(var(--ds-tegel-teken) * 1.125);
+}
 /* not found yet: paper with a faint dot raster (about 25 %), the place as the word; it is clickable, so no blocked cursor */
-.sp-tile--dicht { cursor: pointer; background-image: radial-gradient(color-mix(in srgb, var(--ds-c-ink-inkt) 25%, transparent) 1.1px, transparent 1.3px); }
-.sp-tile--dicht > svg { opacity: 0.55; }
-.sp-sheet .sp-tile small { font-size: max(var(--ds-t-hulp), var(--ds-t-label)); }
-.sp-story { min-height: calc(var(--ds-tegel-h) * 1.1); }
-.sp-story .ds-z-foto__band { gap: var(--ds-s-2) var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-4); flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.sp-act { display: inline-flex; align-items: center; gap: var(--ds-s-3); width: 100%; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); }
-.sp-act > svg { width: var(--ds-s-5); height: var(--ds-s-5); }
-.sp-story__title { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: 1.1; overflow-wrap: anywhere; }
-.sp-story__acts { display: flex; gap: var(--ds-s-4); }
-.sp-story__acts svg { width: var(--ds-s-5); height: var(--ds-s-5); }
+.sp-tile--dicht {
+  cursor: pointer;
+  background-image: radial-gradient(color-mix(in srgb, var(--ds-c-ink-inkt) 25%, transparent) 1.1px, transparent 1.3px);
+}
+.sp-tile--dicht > svg {
+  opacity: 0.55;
+}
+.sp-sheet .sp-tile small {
+  font-size: max(var(--ds-t-hulp), var(--ds-t-label));
+}
+.sp-story {
+  min-height: calc(var(--ds-tegel-h) * 1.1);
+}
+.sp-story .ds-z-foto__band {
+  gap: var(--ds-s-2) var(--ds-s-4);
+  padding: var(--ds-s-3) var(--ds-s-4);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.sp-act {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-s-3);
+  width: 100%;
+  font-family: var(--ds-font-zeef-kop);
+  font-weight: 800;
+  font-size: var(--ds-t-label);
+}
+.sp-act > svg {
+  width: var(--ds-s-5);
+  height: var(--ds-s-5);
+}
+.sp-story__title {
+  margin: 0;
+  font-family: var(--ds-font-zeef-kop);
+  font-weight: 800;
+  font-size: var(--ds-t-kop);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.sp-story__acts {
+  display: flex;
+  gap: var(--ds-s-4);
+}
+.sp-story__acts svg {
+  width: var(--ds-s-5);
+  height: var(--ds-s-5);
+}
 
 /* Verhaal: the chapter you are in as one large card (ADR 0096). */
-#pause-menu .td-next { padding: var(--ds-s-4); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); box-shadow: var(--ds-schaduw-hard-klein); }
-#pause-menu .td-next-t { font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
-#pause-menu .td-next-prog { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
-#pause-menu .pa-tile-stand { display: flex; align-items: center; gap: var(--ds-s-3); margin: 0; padding: var(--ds-s-2) var(--ds-s-3); }
+#pause-menu .td-next {
+  padding: var(--ds-s-4);
+  border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);
+  border-radius: var(--ds-r);
+  background: var(--ds-c-sel-vlak);
+  box-shadow: var(--ds-schaduw-hard-klein);
+}
+#pause-menu .td-next-t {
+  font-family: var(--ds-font-zeef-kop);
+  font-size: var(--ds-t-subkop);
+}
+#pause-menu .td-next-prog {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-s-3);
+}
+#pause-menu .pa-tile-stand {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-s-3);
+  margin: 0;
+  padding: var(--ds-s-2) var(--ds-s-3);
+}
 
 /* the list on the left already says where you are: this heading stays for screen readers only */
-#pause-menu #db-boek-kop { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#pause-menu #db-boek-kop {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

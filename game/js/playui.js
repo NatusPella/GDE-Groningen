@@ -21,11 +21,37 @@ import { boerderijBegonnen } from './boerderijui.js';
 
 const PART_TITLES = { vervoer: 'Vervoer', werk: 'Werk', sport: 'Sport' };
 const GROUP_PART = { vervoer: 'vervoer', werk: 'werk', spel: 'sport' };
-const SIGNS = { trein: 'trein', bus: 'bus', taxi: 'taxi', bezorg: 'pakket', vracht: 'vrachtwagen', water: 'boot', lucht: 'helikopter', handhaving: 'schild', kantoor: 'koffer', podium: 'podium', horeca: 'kookpot', kermis: 'reuzenrad', landbouw: 'tractor', klus: 'hamer', padel: 'padel', golf: 'golf', hengelen: 'vis', race: 'kart', buiten: 'boom' };
+const SIGNS = {
+  trein: 'trein',
+  bus: 'bus',
+  taxi: 'taxi',
+  bezorg: 'pakket',
+  vracht: 'vrachtwagen',
+  water: 'boot',
+  lucht: 'helikopter',
+  handhaving: 'schild',
+  kantoor: 'koffer',
+  podium: 'podium',
+  horeca: 'kookpot',
+  kermis: 'reuzenrad',
+  landbouw: 'tractor',
+  klus: 'hamer',
+  padel: 'padel',
+  golf: 'golf',
+  hengelen: 'vis',
+  race: 'kart',
+  buiten: 'boom',
+};
 const NAMES = { trein: 'Trein', landbouw: 'Boerderij', vracht: 'Vracht' };
 const SHOWN_ON_ALL = 4; // the sheet 'alles' stays within 60 words; the group pages hold the rest
 
-const safe = (fn, fallback) => { try { return fn(); } catch (e) { return fallback; } };
+const safe = (fn, fallback) => {
+  try {
+    return fn();
+  } catch (e) {
+    return fallback;
+  }
+};
 
 // ---- the model (reads the game) ----
 export function spelenEntries(profile = safe(getProfiel, { vakken: {} })) {
@@ -33,16 +59,36 @@ export function spelenEntries(profile = safe(getProfiel, { vakken: {} })) {
   for (const v of L.VAKKEN) {
     const id = v.id;
     const xp = (profile.vakken && profile.vakken[id] && profile.vakken[id].xp) || 0;
-    const farm = id === 'landbouw' && sectionVisible('boerderij') && safe(() => boerderijBegonnen(getBoerderij()), false);
+    const farm =
+      id === 'landbouw' && sectionVisible('boerderij') && safe(() => boerderijBegonnen(getBoerderij()), false);
     const known = farm || xp > 0 || safe(() => L.isGestart(profile, id) || L.eersteKlusGedaan(profile, id), false);
     if (!known && !safe(() => storyWorldOpen(id), true)) continue; // not revealed by the story yet
     if (id === 'hengelen' && !sectionVisible('visboek') && !known) continue;
     const start = L.startVan(id);
-    out.push({ id, part: GROUP_PART[v.groep], name: NAMES[id] || v.naam, sign: SIGNS[id] || 'spel', known, level: L.niveauVan(xp), xp, where: (start && start.plek) || '' });
+    out.push({
+      id,
+      part: GROUP_PART[v.groep],
+      name: NAMES[id] || v.naam,
+      sign: SIGNS[id] || 'spel',
+      known,
+      level: L.niveauVan(xp),
+      xp,
+      where: (start && start.plek) || '',
+    });
   }
   if (sectionVisible('voetbal')) {
     const card = safe(() => cardInfo(getCareer(), getClub), { gestart: false });
-    out.push({ id: 'voetbal', part: 'sport', name: 'Voetbal', sign: 'voetbal', known: !!card.gestart, level: 0, xp: card.gestart ? Infinity : 0, where: 'Bij de club', note: card.gestart ? card.stand : '' });
+    out.push({
+      id: 'voetbal',
+      part: 'sport',
+      name: 'Voetbal',
+      sign: 'voetbal',
+      known: !!card.gestart,
+      level: 0,
+      xp: card.gestart ? Infinity : 0,
+      where: 'Bij de club',
+      note: card.gestart ? card.stand : '',
+    });
   }
   return out;
 }
@@ -52,7 +98,12 @@ function spelenStory() {
   if (!view) return null;
   const parts = Object.keys(PARTS);
   const step = view.end ? null : safe(() => getStorySteps().find((s) => s.current), null);
-  return { title: view.title, act: Math.max(0, parts.indexOf(String(view.part))), acts: parts.length, route: !view.end && !!step };
+  return {
+    title: view.title,
+    act: Math.max(0, parts.indexOf(String(view.part))),
+    acts: parts.length,
+    route: !view.end && !!step,
+  };
 }
 
 const spelenModel = () => ({ entries: spelenEntries(), story: spelenStory(), games: true, visible: sectionVisible });
@@ -60,33 +111,61 @@ const spelenModel = () => ({ entries: spelenEntries(), story: spelenStory(), gam
 // ---- HTML (pure) ----
 const byWeight = (a, b) => b.xp - a.xp;
 
-const knownTile = (e) => tile({ icon: e.sign, label: e.name, cls: 'sp-tile', extra: e.level ? dots(e.level, L.MAX_NIVEAU, { label: e.name }) : e.note ? `<small>${esc(e.note)}</small>` : '', attrs: `data-sp="play" data-sp-id="${esc(e.id)}"` });
+const knownTile = (e) =>
+  tile({
+    icon: e.sign,
+    label: e.name,
+    cls: 'sp-tile',
+    extra: e.level ? dots(e.level, L.MAX_NIVEAU, { label: e.name }) : e.note ? `<small>${esc(e.note)}</small>` : '',
+    attrs: `data-sp="play" data-sp-id="${esc(e.id)}"`,
+  });
 // An unknown game: the place is the word (with a question mark), no 'Onbekend' text; it opens like a known one
-const hiddenTile = (e) => `<button type="button" class="ds-z-tegel ds-z-tegel--dicht sp-tile sp-tile--dicht" data-sp="play" data-sp-id="${esc(e.id)}" aria-label="Nog niet ontdekt, ga kijken: ${esc(e.where || 'onderweg')}">${icoon('vraag')}<span class="ds-z-tegel__naam">${esc(e.where || 'Onderweg')}?</span></button>`;
+const hiddenTile = (e) =>
+  `<button type="button" class="ds-z-tegel ds-z-tegel--dicht sp-tile sp-tile--dicht" data-sp="play" data-sp-id="${esc(e.id)}" aria-label="Nog niet ontdekt, ga kijken: ${esc(e.where || 'onderweg')}">${icoon('vraag')}<span class="ds-z-tegel__naam">${esc(e.where || 'Onderweg')}?</span></button>`;
 const STORY_PICTURE = 'img/laad/vismarkt.jpg';
 
 function storyBand(s) {
   if (!s) return '';
-  return `<section class="ds-z-foto sp-story" aria-label="Verhaal" style="background-image:url('${STORY_PICTURE}')"><div class="ds-z-foto__band"><span class="sp-act">${icoon('verhaal')}Akte ${dots(s.act, Math.min(12, s.acts), { next: 1, label: 'Akte' })}</span><h2 class="sp-story__title">${esc(s.title)}</h2><span class="sp-story__acts">` +
+  return (
+    `<section class="ds-z-foto sp-story" aria-label="Verhaal" style="background-image:url('${STORY_PICTURE}')"><div class="ds-z-foto__band"><span class="sp-act">${icoon('verhaal')}Akte ${dots(s.act, Math.min(12, s.acts), { next: 1, label: 'Akte' })}</span><h2 class="sp-story__title">${esc(s.title)}</h2><span class="sp-story__acts">` +
     (s.route ? `<button type="button" class="ds-z-knop" data-sp="route">${icoon('route')}Volg de route</button>` : '') +
-    `<button type="button" class="ds-z-knop${s.route ? ' ds-z-knop--secundair' : ''}" data-sp="story">${icoon('verhaal')}Missies</button></span></div></section>`;
+    `<button type="button" class="ds-z-knop${s.route ? ' ds-z-knop--secundair' : ''}" data-sp="story">${icoon('verhaal')}Missies</button></span></div></section>`
+  );
 }
 
-const block = (sign, title, tiles) => (tiles.length ? `<h3 class="ds-z-tussenkop">${icoon(sign)}${esc(title)}</h3>${grid(tiles, 4, 'sp-grid')}` : '');
+const block = (sign, title, tiles) =>
+  tiles.length ? `<h3 class="ds-z-tussenkop">${icoon(sign)}${esc(title)}</h3>${grid(tiles, 4, 'sp-grid')}` : '';
 // A new game has no careers yet: what you can already do, so the sheet is never empty (no names of what the story still hides)
-const FIRST_THINGS = [['todo', 'vlag', 'Activiteiten'], ['map', 'kaart', 'Rondkijken'], ['veroverd', 'medaille', 'Veroveren']];
-const firstTiles = (visible) => FIRST_THINGS.filter(([id]) => visible(id)).map(([id, sign, label]) => tile({ icon: sign, label, cls: 'sp-tile', attrs: `data-sp="open" data-sp-id="${id}"` }));
+const FIRST_THINGS = [
+  ['todo', 'vlag', 'Activiteiten'],
+  ['map', 'kaart', 'Rondkijken'],
+  ['veroverd', 'medaille', 'Veroveren'],
+];
+const firstTiles = (visible) =>
+  FIRST_THINGS.filter(([id]) => visible(id)).map(([id, sign, label]) =>
+    tile({ icon: sign, label, cls: 'sp-tile', attrs: `data-sp="open" data-sp-id="${id}"` }),
+  );
 const gamesTile = () => tile({ icon: 'dobbelsteen', label: 'Spelletjes', cls: 'sp-tile', attrs: 'data-sp="games"' });
 
 export function spelenHtml(model, part = 'alles') {
   const all = model.entries;
   if (part === 'alles') {
-    const known = all.filter((e) => e.known).sort(byWeight).slice(0, SHOWN_ON_ALL);
+    const known = all
+      .filter((e) => e.known)
+      .sort(byWeight)
+      .slice(0, SHOWN_ON_ALL);
     const hidden = all.filter((e) => !e.known).slice(0, SHOWN_ON_ALL);
     return `<div class="sp-sheet">${storyBand(model.story)}${block('afspelen', 'Jouw spellen', known.map(knownTile))}${block('kompas', 'Nog te ontdekken', hidden.map(hiddenTile))}${all.length ? '' : block('afspelen', 'Dit kan nu al', firstTiles(model.visible || (() => true)))}</div>`;
   }
   const own = all.filter((e) => e.part === part);
-  const tiles = [...own.filter((e) => e.known).sort(byWeight).map(knownTile), ...(part === 'sport' && model.games ? [gamesTile()] : []), ...own.filter((e) => !e.known).map(hiddenTile)];
+  const tiles = [
+    ...own
+      .filter((e) => e.known)
+      .sort(byWeight)
+      .map(knownTile),
+    ...(part === 'sport' && model.games ? [gamesTile()] : []),
+    ...own.filter((e) => !e.known).map(hiddenTile),
+  ];
   return `<div class="sp-sheet"><h2 class="sp-title">${esc(PART_TITLES[part] || '')}</h2>${tiles.length ? grid(tiles, 4, 'sp-grid') : `<div class="ds-z-leeg"><h3 class="ds-z-leeg__kop">Nog niets hier</h3><button type="button" class="ds-z-knop" data-sp="story">Verder in het verhaal</button></div>`}</div>`;
 }
 
@@ -100,7 +179,8 @@ export function openEntry(id, ctx) {
 
 function followStory(ctx) {
   const items = getTodoItems(ctx.world);
-  const item = items.find((it) => it.goal === 'story') || items.find((it) => it.group === 'missies' && it.status === 'nu');
+  const item =
+    items.find((it) => it.goal === 'story') || items.find((it) => it.group === 'missies' && it.status === 'nu');
   if (!item || !item.goal) return ctx.open('verhaal', 'opdrachten');
   return chooseTodo(ctx.world, item, () => ctx.close());
 }

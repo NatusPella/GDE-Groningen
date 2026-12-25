@@ -13,8 +13,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | achievementicons.js | 42 | Pictogrammen voor de prestaties (#191): per categorie een eenvoudig lijn- icoon, met een paar eigen voor losse prestaties. |
 | achievements.js | 1050 | Prestaties: declarative list, lifetime stats and the unlock toast. |
 | achievementsmilestones.js | 50 | Mijlpalen per categorie van de prestaties (S12, #1482): de helft en alles van een categorie geven een kledingstuk, voor Tammo en Anita allebei. |
-| achievementsoverview.js | 35 | Album > Prestaties (ADR 0096): a ring per kind and the sticker tiles of the chosen kind; "Nog niet" is rasterised. |
-| achievementsui.js | 458 | Pause-menu view for achievements.js: the Prestaties section. |
+| achievementsoverview.js | 66 | Album > Prestaties (ADR 0096): a ring per kind and the sticker tiles of the chosen kind; "Nog niet" is rasterised. |
+| achievementsui.js | 456 | Pause-menu view for achievements.js: the Prestaties section. |
 | achievementtracker.js | 554 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
 | achievementunlock.js | 146 | De prestatie als moment (wens van de eigenaar 21-11): een stempel die inslaat, een icoon dat ploft, titel en beschrijving die gestaffeld komen, een balkje "x... |
 | actionradial.js | 140 | Het acties-wiel van de controller (22-11): de stand en de keuzelogica, puur en zonder DOM (scripts/controller_ingame_test.mjs). |
@@ -37,7 +37,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | aircraftdamage.js | 372 | Schademodel voor luchtvaartuigen (29-11): zones met een eigen gezondheid, de gevolgen voor het vliegen, wat er aan de buitenkant te zien is en wat de HUD laa... |
 | aircraftfx3d.js | 152 | Zichtbare schade aan een vliegtuig (29-11), de THREE-kant van aircraftdamage.js: doorgebogen vleugeltippen, afgebroken onderdelen die als brokstuk vallen, zw... |
 | aircrafthud.js | 78 | Schade-indicator voor helikopter en vliegtuig (29-11): een klein silhouet met per zone groen, geel of rood, en de bijhouder van het schademodel voor elk toes... |
-| aircraftlightctl.js | 58 | Aircraft lights (29-11): the L key and the small lamp on the HUD. |
+| aircraftlightctl.js | 59 | Aircraft lights (29-11): the L key and the small lamp on the HUD. |
 | aircraftlights.js | 144 | Aircraft lights (29-11): the pure logic. |
 | aircraftlights3d.js | 126 | Aircraft lights (29-11), the THREE side of aircraftlights.js: glow sprites (additive, no PointLights or SpotLights, so no shader relinks when the number of l... |
 | airfield.js | 125 | Een vliegveld dat eruitziet als een vliegveld (#1635, #1693): baanlampen, drempel- en eindlichten, de PAPI naast de baan, een windzak en de naamvlaggetjes va... |
@@ -73,7 +73,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | arcadeplane.js | 378 | Arcade-vliegtuig (#15): pure vliegmodel, zonder THREE of wereld. |
 | areamarket.js | 118 | De streekmarkt van Bezit (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md 5.7): een dynamische prijs per streek per dag, prijs = basis x (1 + 0,2 x (vraag - a... |
 | areamood.js | 91 | Region mood (22-11): three special areas get their own light, also in clear weather, so a player can tell where he is from the air alone. |
-| areasoverview.js | 54 | Album > Buurten (ADR 0096): the neighbourhoods close to you as pins on a small map and on the right the chosen one with at most five ticks and one button. |
+| areasoverview.js | 80 | Album > Buurten (ADR 0096): the neighbourhoods close to you as pins on a small map and on the right the chosen one with at most five ticks and one button. |
 | arenacrowd.js | 270 | Het publiek van de Euroborg (wens eigenaar 29-11: "het stadion is nog heel leeg"): wie waar zit, hoeveel het er zijn per gelegenheid en kwaliteit, hoe ze rea... |
 | arenacrowd3d.js | 275 | Het publiek van de Euroborg in beeld (wens eigenaar 29-11): instanced, goedkope low-poly toeschouwers op de tribunes (vijf InstancedMeshes: romp, hoofd, bene... |
 | arenalive.js | 98 | De levende toestand van het stadion (zonder THREE): de gelegenheid van nu, de reactie van het publiek op de wedstrijdgebeurtenissen en het geluid dat erbij h... |
@@ -250,7 +250,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | business.js | 372 | Bedrijven in Bezit (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md hoofdstuk 3, 6 en 8): het pand-model (bedrijfstype uit pandsoort en winkelplek), de prijs,... |
 | businessexclusion.js | 126 | Wat in Bezit niet te koop is (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md 6.1): de uitsluitlijst met een reden in het Nederlands ("Niet te koop: ..."), no... |
 | businesssatisfaction.js | 101 | Klanttevredenheid van een winkel in Bezit (#1102, besluit eigenaar 19-12). |
-| businesssheet.js | 24 | Shared pieces of the sheets in the tab Bedrijven (ADR 0096): a tile with a picture, a card with one button, the header with choices and the step back. |
+| businesssheet.js | 41 | Shared pieces of the sheets in the tab Bedrijven (ADR 0096): a tile with a picture, a card with one button, the header with choices and the step back. |
 | businessstaff.js | 93 | Personeel van een bedrijf in Bezit (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md 6.4): de kassier die er al stond blijft en wordt jouw medewerker, je kunt ... |
 | businterieur.js | 166 | De passagiersruimte van een stadsbus (#444, #442, #847): rijen dubbele stoelen met een gangpad, haltestangen, een handrail boven het gangpad en plekken waar ... |
 | businterieur3d.js | 440 | De passagiersruimte van de bus in beeld (#444, #442, #833, #847): stoelen, haltestangen, handrail en reizigers die zitten of staan, door de ramen en de open ... |
@@ -392,7 +392,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | controlhint.js | 86 | #824: één compacte, altijd zichtbare bedieningsregel voor de HUD tijdens een missie, bijbaan of achtervolging. |
 | controls.js | 594 | The control scheme as data: which keyboard keys the player may rebind, the controller buttons per situation, and the labels for both. |
 | controlsituation.js | 85 | De situatie van de besturing tijdens een treinrit (29-11, melding eigenaar: "de trein-UI blijft switchen qua controls"). |
-| controlstiles.js | 62 | The first page of Systeem > Besturing (ADR 0096): eight tiles with a sign, a word and the key you use now. |
+| controlstiles.js | 110 | The first page of Systeem > Besturing (ADR 0096): eight tiles with a sign, a word and the key you use now. |
 | convoy.js | 243 | De colonne van akte 5 (M23): de vrienden van Oma rijden achter de speler aan naar de Grote Markt. |
 | convoyrules.js | 192 | De afstandsregels van de colonne (puur, geen imports: scripts/convoy_test.mjs). |
 | coop.js | 109 | Mini-coöp (#95): lokaal, één scherm, één machine. |
@@ -573,8 +573,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | divefx3d.js | 193 | Het onderwaterbeeld van een duiker (#1578): waas en dempers, een bodem met planten, vissen en luchtbellen. |
 | divespots.js | 95 | Duiken op meer plekken (#1578, #1637): de gemeten duikplekken (game/duikplekken.json, scripts/world/duikplekken.mjs) met per plek vaste bodemvondsten en soms... |
 | doelplek.js | 17 | #1682 (vervolg van #1620): het doel van een bijbaanstap als handeling mét plaatsnaam. |
-| domupdate.js | 30 | Update a panel to new HTML while keeping the nodes that did not change (ADR 0096 rule 8): focus, scroll, open <details> and running animations stay. |
-| dorpsuitjes.js | 876 | Dorpsuitjes: a reason to take the train out to each countryside station (map.countryStations, stationtravel.js halts). |
+| domupdate.js | 36 | Update a panel to new HTML while keeping the nodes that did not change (ADR 0096 rule 8): focus, scroll, open <details> and running animations stay. |
+| dorpsuitjes.js | 877 | Dorpsuitjes: a reason to take the train out to each countryside station (map.countryStations, stationtravel.js halts). |
 | downloadlink.js | 57 | Download link of the web version (owner feedback 29-11: "een pagina waar je hem ook kan downloaden"): the browser build shows a "Downloaden" row in the main ... |
 | dprwatch.js | 34 | Het venster naar een ander beeldscherm slepen verandert devicePixelRatio (#1459: "op beeldscherm 1 speelt het prima, op beeldscherm 2 moet het spel meer lade... |
 | drachtenrit.js | 123 | De rit naar Tjalke (#411): een zijmissie van één keer. |
@@ -589,7 +589,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | dsbutton.js | 47 | Toets in de knop (DS3, 21-11): een knop met een toets of controllerknop toont die als keycap-glyph BINNEN de knop, nooit als losse hint ernaast. |
 | dsmicro.js | 151 | Microanimaties (DS3): de pure helpers achter game/js/ds-micro.css (DESIGN_SYSTEM.md, "Microanimaties (DS3)"). |
 | dsscroll.js | 113 | DS3 scrollaanwijzing: zet .ds-scroll en data-boven/data-onder op elk scrollgebied, zodat ds-scroll.css de rand laat vervagen waar nog inhoud is. |
-| dsvisual.js | 65 | The visual half of the design system (version 2, ADR 0096): a sign with one word instead of a sentence, dots and blocks instead of a percentage. |
+| dsvisual.js | 81 | The visual half of the design system (version 2, ADR 0096): a sign with one word instead of a sentence, dots and blocks instead of a percentage. |
 | duikstatus.js | 65 | Duiken leesbaar (#1637): de adem en de diepte als gegevens voor een meter en als waarschuwing op vaste drempels, zodat de klok van de duik niet onzichtbaar is. |
 | duikvondsten.js | 49 | Duikvondsten (#1578, #1637): onder water een bodemvondst of een opgeduikt wrak oppakken door erover heen te zwemmen. |
 | eatery3d.js | 88 | De horecazaken van de wereld (game/horecazaken.json): uithangbord met de verzonnen naam, luifel, deur, ramen die 's avonds gloeien, menubord en een terras me... |
@@ -795,7 +795,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glider.js | 94 | Het zweefvliegtuig (#1693, #1635): een toestel zonder motor dat op de bestaande vliegtuigcode (arcadeplane.js stepPlane) draait, met een eigen toestelspec, e... |
 | glider3d.js | 42 | Het zweefvliegtuig als model (#1693): een slank laagpoly toestel met lange vleugels, een glaskap en één wiel, in de stijl van de Kist (plane3d.js). |
-| glyphs.js | 245 | Keycaps follow the player's controls. |
+| glyphs.js | 298 | Keycaps follow the player's controls. |
 | goal_compass.js | 26 | Overzicht: the compass for the hero card. |
 | goal.js | 211 | The player's own goal ("Doel"): exactly one thing they picked themselves, a mission or klus, a minigame, a bijbaantje, a post-game challenge or just a place ... |
 | goalreach.js | 40 | When is a place goal reached (S7, #1479, reizen-audit K2)? Within REACH_M of the pin, as before. |
@@ -829,7 +829,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | groundcolor.js | 87 | Grondkleur per tegel uit de echte luchtfoto (#1168): per cel van 8 m de gemiddelde kleur van de grond (zonder gebouwen, wegen, water, schaduw en wolken) en e... |
 | groupclock.js | 56 | Samen spelen (#1710): de klok als groepen verschillende dingen willen. |
 | groupscene.js | 132 | Samen spelen (#1710): scenes, dialogen, pauzes en missie-entiteiten per groep. |
-| gtfsfetch.js | 55 | Shared pure helpers for GTFS-Realtime fetches: Electron IPC bridge adapter and bounded body reader. |
+| gtfsfetch.js | 60 | Shared pure helpers for GTFS-Realtime fetches: Electron IPC bridge adapter and bounded body reader. |
 | guestpaint.js | 39 | Samen spelen (#1560): a guest picks the colour for his own paint job in the bay of a garage. |
 | guestsave.js | 10 | #655: een gast met openstaande verdiensten waarvoor het schrijven mislukt (opslag vol/geblokkeerd) probeerde het elke frame opnieuw: elke 16 ms een readSlot ... |
 | gunfirerules.js | 34 | G47 (quality round 0.70, owner's decision 11-12): guns bring stars faster. |
@@ -847,7 +847,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | heist.js | 1667 | H6 "Het museum stond er al zo", the showpiece heist. |
 | heistboot.js | 124 | #822: de vaarrichting en aanlegplaats van de vluchtboot. |
 | heistrollen.js | 306 | Een heist samen (#438): iedereen een eigen rol, of tegen elkaar om de buit. |
-| heistui.js | 431 | The screen side of H6 Het museum stond er al zo (heist.js holds the game state): the minigame panels (fuse box, lock, the case's dial), the blueprint of the ... |
+| heistui.js | 432 | The screen side of H6 Het museum stond er al zo (heist.js holds the game state): the minigame panels (fuse box, lock, the case's dial), the blueprint of the ... |
 | heistzicht.js | 21 | De gezien-meter van de heist (#989): een bewaker of camera ziet je niet meer in één beeld, maar de meter loopt vol zolang je in zijn zicht staat en loopt lee... |
 | heli3d.js | 280 | 3D side of the own helicopter (heliflight.js): the Wieken Wubbo body, its spinning rotors, the helipads (home roof, Rotor Roelf on Eelde) and the downwash dust. |
 | heliauto.js | 39 | Autorotatie-licht voor de heli (golf 4, g4): bij een motorstoring valt de Wieken Wubbo niet meer als een steen (10 m/s, geen sturen) maar zweeft hij zoals ee... |
@@ -917,7 +917,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
 | hudcards.js | 549 | HUD cards: the one place short game messages show up, in the style of the "Nu op G-Music" card (left, under the health bars). |
 | hudgate.js | 17 | #659: het pauzemenu verbergt de HUD (visibility: hidden), maar de minimap, de prestatiekaart en de snelheidsmeter-prefetch bleven 60x/s doorrekenen. |
-| hudgoal.js | 40 | The words and numbers of the goal bar (UI version 2): as few words as possible, a step count as dots and the direction as an angle. |
+| hudgoal.js | 55 | The words and numbers of the goal bar (UI version 2): as few words as possible, a step count as dots and the direction as an angle. |
 | hudgps.js | 77 | The GPS card's next turn (zone B): where the route ahead bends by more than a lane change, and which way. |
 | hudlinks.js | 58 | De locatiekaart naast de minimap (straat + plaats/buurt, "Bisschopskwartier / Grunn", #1079): één bron van waarheid voor hoe hoog hij staat. |
 | hudlook.js | 176 | The HUD's one visual language (#92, round 2). |
@@ -1017,7 +1017,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | jsoncache.js | 31 | Shared static JSON promise cache: deduplicates in-flight and resolved fetches for local game data files (waterplekken.json, marinas.json, sluizen.json, vlieg... |
 | junctions.js | 448 | Junction analysis shared by the traffic lights, road markings, traffic signs and the traffic AI, so what the player sees painted on the road is what the AI a... |
 | kaartactie.js | 154 | De actiebalk bij een klik op de kaart (#445). |
-| kaartactieui.js | 214 | De opmaak van de actiebalk, de reiskeuze en de uitleg op de kaart (#445, #602). |
+| kaartactieui.js | 215 | De opmaak van de actiebalk, de reiskeuze en de uitleg op de kaart (#445, #602). |
 | kaartjescontrole.js | 162 | Kaartjesknipper (#437): treinloopbaan niveau 3. |
 | kaartkader.js | 29 | Het kader van de grote kaart (#901). |
 | kaartkleuren.js | 226 | Eén kleurmodule voor de kaart en de minikaart (20-11, ds-tokens): de kleuren van alles wat de kaart bovenop het land tekent komen uit het designsysteem (ds-t... |
@@ -1048,7 +1048,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | kermis.js | 1016 | Kermis op de Grote Markt. |
 | kermisstatus.js | 60 | De HUD-stand van de botsauto's op de kermis (#985): puur, geen DOM en geen THREE (scripts/kermishud_test.mjs). |
 | keuzewerk.js | 359 | Small text jobs for the Stad (refs #26): "Het Loket" (forms, a queue and a stamp), "StudieStaat" (an invented student-loan office) and "Vigilantia" (a made-u... |
-| keycap.js | 158 | One key hint as a keycap: the glyph of a control token (prompts.js, hudcards.js, the Besturing table), and the text form {E} / "druk op E" in running text. |
+| keycap.js | 210 | One key hint as a keycap: the glyph of a control token (prompts.js, hudcards.js, the Besturing table), and the text form {E} / "druk op E" in running text. |
 | kiekdoarregels.js | 148 | Kiekdoar: de koppen en de pure selectie (#812/#818). |
 | kielzogveld.js | 108 | Kielzog als golfveld (#417): het wateroppervlak zelf tilt op achter een hard varende boot, in een V die met de vaart meegroeit en met de afstand uitdooft. |
 | kledingcatalogus.js | 273 | Kleding als data (#1151, blok B): badkleding, schoenen met en zonder hak, de studenten-, bejaarden- en sportsets, parodiemerken en het advies per leeftijd. |
@@ -1282,10 +1282,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | menuniveau.js | 37 | Twee focusniveaus in het hoofdmenu en het escape-menu (#1547, voorstel eigenaar 11-12). |
 | menuplekken.js | 194 | De achtergrond van het hoofdmenu (#380): bij elke start een andere, willekeurige keuze oriëntatiepunten uit de hele provincie. |
 | menuready.js | 32 | The 'menu ready' gate (#226, #92): the main menu only shows when the world behind it is drawn and the main thread is quiet, so the first click never lands on... |
-| menusession.js | 66 | What the player is doing now (shift, ride, match or game), for the small pause sheet and the Nu tab (ADR 0096). |
-| menushell.js | 64 | The frame of the pause menu (ADR 0096): seven tabs at the top, the parts of a tab on the left, health, money and time at the top right. |
+| menusession.js | 119 | What the player is doing now (shift, ride, match or game), for the small pause sheet and the Nu tab (ADR 0096). |
+| menushell.js | 96 | The frame of the pause menu (ADR 0096): seven tabs at the top, the parts of a tab on the left, health, money and time at the top right. |
 | menusound.js | 15 | Menu sounds for a menu that moves without DOM focus or clicks (#413): one line from that menu, the sound is the one of every other menu (sfx/menunav.js rules... |
-| menutabs.js | 108 | The seven tabs of the pause menu and their parts (ADR 0096, ui-taal.md "Menu's"). |
+| menutabs.js | 125 | The seven tabs of the pause menu and their parts (ADR 0096, ui-taal.md "Menu's"). |
 | meshlod.js | 191 | Mesh LODs for animals (and anything skinned or flat-coloured): fewer triangles further away, with a short dithered crossfade instead of a pop. |
 | metgezelregels.js | 58 | Regels voor de metgezel (Tammo of Tessa naast de speler; companion.js), puur en zonder DOM of three: scripts/metgezel_test.mjs. |
 | microinteractions.js | 52 | Microinteracties (DESIGN_SYSTEM.md, "Microinteractions"): de twee dingen die CSS niet alleen kan. |
@@ -1436,7 +1436,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/upnp.js | 237 | Coöp online (#95): poort openen op de eigen router met UPnP (SSDP + SOAP) en NAT-PMP als terugval, en het externe adres uit de router zelf lezen. |
 | net/voorspelling.js | 45 | Samen spelen (#1669): de eigen beweging van een gast voorspellen en een rem bij een trage gast. |
 | net/wachtwoordrem.js | 81 | Rem op het raden van het wachtwoord van een sessie (#1602, veiligheid 13): na MAX_FOUT foute pogingen binnen VENSTER seconden weigert de host BLOKKADE second... |
-| newgamesetupui.js | 468 | Unified pre-boot new-game setup dialog: combines difficulty presets/options (difficultycard.js), starting apartment selection (startwoning.js), and character... |
+| newgamesetupui.js | 539 | Unified pre-boot new-game setup dialog: combines difficulty presets/options (difficultycard.js), starting apartment selection (startwoning.js), and character... |
 | nieuwslink.js | 44 | Koppelt de nieuwsticker (nieuwsticker.js, #202) aan wat de speler doet: een beroving (w.muggerChase), een achtervolging (sterren, wantedstate.js), een brug d... |
 | nieuwsticker.js | 159 | Radionieuws als tekst-ticker (#202): kopregels die reageren op wat de speler doet (overval, achtervolging, brug open, kermis, evenement), met verzonnen nieuw... |
 | nightjobs.js | 48 | Night jobs (owner decision 11-12, G42, #1460): some side jobs only run at night, after closing time: the night taxi (taxinacht, Nachttaxi Noord) and the nigh... |
@@ -1446,7 +1446,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | notifydirector.js | 137 | The notification director (eigenaarsmelding 29-11: "soms heel veel meldingen na elkaar en dan een hele tijd niks"). |
 | notifyqueue.js | 411 | De ene meldingenwachtrij (eigenaarsbesluit 22-11, voortgebouwd op de meldingenpoort van #990/#1069): alle meldingen van het spel (kaarten, prestaties, telefo... |
 | npcinstap.js | 117 | NPC's stappen zichtbaar in en uit (#1533, vervolg op instapketen.js). |
-| nutab.js | 97 | The Nu tab (ADR 0096): a large picture of what you are doing, one yellow button, what you did last and four small tiles. |
+| nutab.js | 213 | The Nu tab (ADR 0096): a large picture of what you are doing, one yellow button, what you did last and four small tiles. |
 | occlusionraster.js | 377 | Occlusion culling without a GPU read-back (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | occupants.js | 173 | Wie zit er in welke auto (#49). |
 | ochtendkaart.js | 37 | De ochtendkaart (#1623): elke ochtend een kaartje met hooguit vier regels uit gegevens die er al zijn: de dag, wat er vandaag is, wat er komt en eventueel re... |
@@ -1560,7 +1560,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
 | pausemenu.js | 3752 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
-| pausesheet.js | 45 | The small pause sheet (ADR 0096): during a shift, ride or match Esc first shows Verder, one button that fits this game, Besturing, Stoppen (held) and the who... |
+| pausesheet.js | 61 | The small pause sheet (ADR 0096): during a shift, ride or match Esc first shows Verder, one button that fits this game, Besturing, Stoppen (held) and the who... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
 | pedcat.js | 22 | De leeftijdscategorie van een voetganger (#1460, leeftijd.js): student, volwassen of bejaard. |
@@ -1589,7 +1589,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pg_fierljep_stappen.js | 9 | De stappenstrook van de fierljepsprong (puur, zonder three; #989). |
 | pg_fierljep.js | 305 | Fierljep-duel: Jelle sets a mark over a canal (fierljep.js poleVault), the player gets three jumps with a timing minigame (run-up, the grab, the climb); the ... |
 | pg_foodtruck.js | 465 | - |
-| pg_koe.js | 640 | De Koe van Ome Jan (post-game, postgame.js challenge def): Durk and Douwe have taken Ome Jan's prize cow Geertje to a barn a few fields away, to show her at ... |
+| pg_koe.js | 641 | De Koe van Ome Jan (post-game, postgame.js challenge def): Durk and Douwe have taken Ome Jan's prize cow Geertje to a barn a few fields away, to show her at ... |
 | pg_lines.js | 79 | Spoken lines of the post-game (postgame.js and the pg_*.js challenges) as pure data, so scripts/voicelines_collect.mjs can read them in Node. |
 | pg_skutsje_brug.js | 13 | De brug in de skûtsje-sprint als strook (#989): wie de brug niet ziet openen weet niet waarom hij moet wachten. |
 | pg_skutsje.js | 510 | Skûtsje-sprint: two skûtsjes, no motors, from the Oosterhaven along the southern Diepenring to the Hoge der A. |
@@ -1606,7 +1606,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pigeonmode.js | 1941 | - |
 | pigeonmodel.js | 433 | Het ene duivenmodel (22-11): een gladde, afgeronde duif met drie detailniveaus. |
 | pigeonspots.js | 328 | de maat van een duif op de voerplek t.o.v. |
-| pinmap.js | 80 | A small province map with pins as choices (ADR 0096): your neighbourhoods, your fields, what is for sale. |
+| pinmap.js | 128 | A small province map with pins as choices (ADR 0096): your neighbourhoods, your fields, what is for sale. |
 | pionnen3d.js | 69 | De pionnen van de afzetting op de A7 (#411, sidejob_tjalke.js): echte rekwisieten (breakables.js), dus een auto tikt ze om met een tik en ze buitelen weg. |
 | pitch.js | 203 | Standplaatsen voor de snackwagen (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md, sectie "Snackwagen en Us Mem Snacks"): de plekken in de provincie waar een ... |
 | pitchcard.js | 40 | Het kaartje van een standplaats op de kaartlaag Standplaatsen (Snackimperium, epic #1095, #1102): naam, plaats, stand, druk, vergunning, wat het kost en de k... |
@@ -1636,7 +1636,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | playerreach.js | 43 | Props en toetsing rond elke speler (golf5-h1, Samen spelen): een prop bestaat zolang íémand van de sessie erbij in de buurt is, niet alleen de speler van dit... |
 | players.js | 50 | The readable entry point for "the player" (#500). |
 | playerstatus.js | 137 | Samen spelen: de regels achter het spelersmenu (docs/SPELERSMENU-UX-21-11.md). |
-| playui.js | 133 | The Spelen sheet (ADR 0096): everything you can play as tiles with a sign, one word and dots. |
+| playui.js | 213 | The Spelen sheet (ADR 0096): everything you can play as tiles with a sign, one word and dots. |
 | plekkleding.js | 65 | Kleding per plek (#1671): elke wijk heeft een stijl, en wat een winkel er verkoopt en wat een passant van je kleren zegt volgt die stijl. |
 | poisections.js | 120 | The city's places as tile rows (#314, B6-B8): the lists of map.meta that are points (shops, horeca, garages, neighbourhood points, landmarks, traffic lights,... |
 | police.js | 1116 | search area, cooldown and roadblock timing per star: wantedlevels.js de bereiken staan in police/zichtkegel.js: de minimap tekent dezelfde kegels (#1684) |
@@ -1742,7 +1742,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | recapcard.js | 162 | Recap card "Waar waren we?" (story analysis 21-11): when the player comes back to a saved game (Doorgaan), a short card says what the story is about, what wa... |
 | recapcardrun.js | 226 | Recap card "Waar waren we?", showing it: after loading a saved game (Doorgaan) this waits for a calm moment and then puts one short card on screen: what the ... |
 | recapstate.js | 6 | The state of the recap card ("Waar waren we?", recapcardrun.js) as a light leaf, so phone.js (the world pause) and the pause menu can ask whether the card is... |
-| recentplay.js | 32 | What this player really played last (Nu tab, "Laatst gespeeld"). |
+| recentplay.js | 41 | What this player really played last (Nu tab, "Laatst gespeeld"). |
 | recordsbord.js | 49 | Records van medespelers en sprongrecords (#1672): naast je eigen record staan de records van de anderen in de sessie, alleen met de spelnaam. |
 | regatta.js | 421 | Zeilregatta (#197): een activiteit die de speler NIET overneemt. |
 | regattabaan.js | 83 | De baan van de zeilregatta (#197): vier tonnen op een cirkel in open water bij een jachthaven. |
@@ -1901,7 +1901,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
 | settings.js | 604 | Player settings, persisted per browser. |
 | settingsrules.js | 170 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
-| settingsui.js | 67 | The look of Systeem > Instellingen (ADR 0096): at most seven groups with a sign, one sign per row, a slider shown as blocks and a short list as a segment. |
+| settingsui.js | 183 | The look of Systeem > Instellingen (ADR 0096): at most seven groups with a sign, one sign per row, a slider shown as blocks and a short list as a segment. |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
 | sfx/ambience.js | 820 | Place-aware ambience: looping beds crossfaded by where/when the listener is, scheduled ambient events (birds, gulls, clinks, thunder), the Martinitoren caril... |
@@ -2181,7 +2181,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyjump.js | 49 | De sprong naar een verhaalstap (story.js devJumpTo, #249): wat er eerst moet stoppen en waar de speler komt te staan. |
 | storyketentest.js | 254 | Playthrough test of the whole story chain (22-11, #1121): plays every step from the opening (M00) up to F6, also the travel, home and between steps that the ... |
 | storylegacy.js | 82 | The step order of the release before the chapter line (28-11), for old saves. |
-| storyline.js | 48 | Spelen > Verhaal (ADR 0096): the story as a line of stops inside the current chapter (what you did, now, what is still locked), dots for the act, a picture o... |
+| storyline.js | 73 | Spelen > Verhaal (ADR 0096): the story as a line of stops inside the current chapter (what you did, now, what is still locked), dots for the act, a picture o... |
 | storymilestones.js | 43 | Snackwagen-mijlpalen (#1136, WP13): de snackwagen (de snackwagen) is een verhaaltwist die pas rond M22 een wagen wordt (kern 21-11: eerst zoeken Tammo en Tes... |
 | storymultiplayer.js | 27 | Samen spelen (#452, #429): de Samen-regel van elke verhaalstap die geen missie is (de tussenstappen N, T, A, J, F, V en E). |
 | storyprops.js | 536 | De losse voorwerpen van de verhaalscènes (cutscenes): één bouwer per soort, laag-poly, met een eigen polygoonbudget (DECOR_BUDGET). |
@@ -2254,7 +2254,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | taxiplanner.js | 44 | De planner van de taxi (#1622, #1676): de centrale biedt drie klanten aan en jij kiest. |
 | taxirank.js | 148 | Taxistandplaatsen in de wereld (G49, snelreizen): een paal met een geel TAXI-bord op elke echte standplaats (facilities.js, soort 'taxi'), een E-prompt en ee... |
 | taxistatus.js | 104 | De HUD-stand van de taxi-bijbaan (#985): puur, geen DOM en geen THREE (scripts/taxihud_test.mjs). |
-| tegelsplit.js | 95 | Rows into tiles (ADR 0096): a run of list rows becomes a grid of tiles with a picture and a name on the left and one row, the chosen one, on the right. |
+| tegelsplit.js | 118 | Rows into tiles (ADR 0096): a run of list rows becomes a grid of tiles with a picture and a name on the left and one row, the chosen one, on the right. |
 | telefoondienstlive.js | 57 | De taxicentrale in je telefoon (#1626, regels in phonediensten.js taxiKomtPlan): bel, betaal de voorrijkosten en na de wachttijd staat er een taxi voor je ne... |
 | terraceseats.js | 67 | Terrasstoelen als zitplek voor voorbijgangers (#1314): cityprops.js meldt de stoelen van de terrassen per cel aan, pedroutes.js laat een wandelaar die bij ho... |
 | terrain3d.js | 494 | Replaces the old flat 2-triangle "fallback floor" PlaneGeometry(6000,6000) + single-color MeshLambertMaterial that used to live in scene3d.js's init3D(). |

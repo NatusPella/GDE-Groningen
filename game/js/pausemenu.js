@@ -3116,7 +3116,7 @@ function syncControls() {
       const [prev, next] = el.querySelectorAll('[data-pick]');
       prev.setAttribute('aria-disabled', String(i === 0));
       next.setAttribute('aria-disabled', String(i === options.length - 1));
-      el.querySelectorAll('[data-pick-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickSet === String(options[i][0]))));
+      el.querySelectorAll('[data-pick-set]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.pickSet === String(options[i][0]))); });
       continue;
     }
     if (el.type === 'checkbox') el.checked = v;

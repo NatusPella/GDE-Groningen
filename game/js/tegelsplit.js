@@ -7,12 +7,19 @@ import { icoon } from './icons.js';
 const chosen = new Map(); // key -> the name of the chosen row, so a redraw keeps the same one
 const roots = new WeakSet();
 const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
-const defaultName = (row) => text(row.querySelector('.bz-kaart-titel, .bd-naam > b, .bz-rij__tekst > b, b, h3, h4')) || text(row).slice(0, 28);
+const defaultName = (row) =>
+  text(row.querySelector('.bz-kaart-titel, .bd-naam > b, .bz-rij__tekst > b, b, h3, h4')) || text(row).slice(0, 28);
 
 function choose(split, index) {
-  const tiles = split.querySelectorAll(':scope > .tb-tiles > [data-tb]'), rows = split.querySelectorAll(':scope > .tb-detail > *');
-  tiles.forEach((t, i) => { t.classList.toggle('ds-z-tegel--op', i === index); t.setAttribute('aria-pressed', String(i === index)); });
-  rows.forEach((r, i) => { r.hidden = i !== index; });
+  const tiles = split.querySelectorAll(':scope > .tb-tiles > [data-tb]'),
+    rows = split.querySelectorAll(':scope > .tb-detail > *');
+  tiles.forEach((t, i) => {
+    t.classList.toggle('ds-z-tegel--op', i === index);
+    t.setAttribute('aria-pressed', String(i === index));
+  });
+  rows.forEach((r, i) => {
+    r.hidden = i !== index;
+  });
   if (tiles[index]) chosen.set(split.dataset.key, tiles[index].dataset.name);
 }
 
@@ -51,12 +58,16 @@ export function splitTiles(root, opts) {
   if (!rows.length) return 0;
   bind(root);
   // gather: cards that are not neighbours still belong to one list
-  if (opts.gather) rows.slice(1).forEach((row, i) => rows[i].after(row));
+  if (opts.gather)
+    rows.slice(1).forEach((row, i) => {
+      rows[i].after(row);
+    });
   runsOf(rows).forEach((run, n) => {
     const split = document.createElement('div');
     split.className = 'tb-split';
     split.dataset.key = `${opts.key}:${n}`;
-    const tiles = document.createElement('div'), detail = document.createElement('div');
+    const tiles = document.createElement('div'),
+      detail = document.createElement('div');
     tiles.className = 'tb-tiles';
     detail.className = 'tb-detail';
     run[0].before(split);
@@ -76,13 +87,25 @@ export function splitTiles(root, opts) {
       label.textContent = name;
       tile.append(label);
       const sub = opts.sub && opts.sub(row);
-      if (sub) { const s = document.createElement('small'); s.textContent = sub; tile.append(s); }
+      if (sub) {
+        const s = document.createElement('small');
+        s.textContent = sub;
+        tile.append(s);
+      }
       tiles.append(tile);
       // every button looks like a button; the first one that works is the one yellow action
       // selling or handing back is never the yellow action: Enter on a tile would land on it
-      const main = row.querySelector('button.bz-hoofd:not([disabled])') || row.querySelector('button:not([disabled]):not([aria-disabled="true"]):not(.ds-z-link):not([data-mc="verkoop"]):not([data-mc="terug"]):not([data-pc="verkoop"])');
-      for (const b of row.querySelectorAll('button:not(.ds-z-link)')) b.classList.add('ds-z-knop', 'ds-z-knop--secundair');
-      if (main) { main.classList.add('tb-main'); main.classList.remove('ds-z-knop--secundair'); }
+      const main =
+        row.querySelector('button.bz-hoofd:not([disabled])') ||
+        row.querySelector(
+          'button:not([disabled]):not([aria-disabled="true"]):not(.ds-z-link):not([data-mc="verkoop"]):not([data-mc="terug"]):not([data-pc="verkoop"])',
+        );
+      for (const b of row.querySelectorAll('button:not(.ds-z-link)'))
+        b.classList.add('ds-z-knop', 'ds-z-knop--secundair');
+      if (main) {
+        main.classList.add('tb-main');
+        main.classList.remove('ds-z-knop--secundair');
+      }
       row.classList.add('tb-row');
       detail.append(row);
     });

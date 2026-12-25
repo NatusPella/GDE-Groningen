@@ -19,6 +19,7 @@
       "!desktop/vendor-cache",
       "!game/world",
       "!game/wasm",
+      "!docs/ui-prototype-21-12",
       "!website/_site",
       "!web-dist",
       "!wasm/target",

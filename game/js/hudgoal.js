@@ -5,11 +5,16 @@ const MAX_DOTS = 12;
 
 /** "stap 2/4" or "Controlepunt 3/5" becomes dots: { title, sub, done, next, total }. total 0: nothing to show as dots, the text stays. */
 export function goalStep(title, sub) {
-  const t = String(title || ''), s = String(sub || '');
-  for (const [field, text] of [['sub', s], ['title', t]]) {
+  const t = String(title || ''),
+    s = String(sub || '');
+  for (const [field, text] of [
+    ['sub', s],
+    ['title', t],
+  ]) {
     const m = STEP_AT.exec(text);
     if (!m) continue;
-    const nr = Number(m[2] ?? m[4]), total = Number(m[3] ?? m[5]);
+    const nr = Number(m[2] ?? m[4]),
+      total = Number(m[3] ?? m[5]);
     if (!(total > 1 && total <= MAX_DOTS && nr >= 1 && nr <= total)) continue;
     const rest = (text.slice(0, m.index) + text.slice(m.index + m[0].length)).replace(/^ · | · $/g, '').trim();
     return { title: field === 'title' ? rest : t, sub: field === 'sub' ? rest : s, done: nr - 1, next: 1, total };
@@ -20,14 +25,24 @@ export function goalStep(title, sub) {
 /** With an arrow and a distance next to it, "Ga naar:" says nothing more; "Bezig:" never did. */
 export function goalShort(title, hasWay) {
   const t = String(title || '');
-  return hasWay ? t.replace(/^(?:Bezig|Ga naar|Rij naar|Fiets naar|Vaar naar|Vlieg naar): /, '') : t.replace(/^Bezig: /, '');
+  return hasWay
+    ? t.replace(/^(?:Bezig|Ga naar|Rij naar|Fiets naar|Vaar naar|Vlieg naar): /, '')
+    : t.replace(/^Bezig: /, '');
 }
 
 /** The second line without what the bar already shows: the yellow route, the distance, the waiting story and how to drop your own goal. */
 export function goalSubShort(sub, hasWay) {
   const s = String(sub || '');
   if (!hasWay) return s;
-  return s.split(' · ').filter((part) => !/^Volg de gele route$/.test(part) && !/^\d+(?:[.,]\d+)? (?:m|km)$/.test(part) && !/^(?:je verhaalmissie wacht|wissen via)/.test(part)).join(' · ');
+  return s
+    .split(' · ')
+    .filter(
+      (part) =>
+        !/^Volg de gele route$/.test(part) &&
+        !/^\d+(?:[.,]\d+)? (?:m|km)$/.test(part) &&
+        !/^(?:je verhaalmissie wacht|wissen via)/.test(part),
+    )
+    .join(' · ');
 }
 
 /** Screen angle in degrees (0 is straight ahead) from the player to a point, rounded to 15 degrees so the DOM is rarely written. */

@@ -233,6 +233,7 @@ const demo = () => feed(
   assert.strictEqual(cjs.MAX_BYTES, LIVE_TRAINS.maxBytes);
   let gezien;
   const bytes = demo();
+  // biome-ignore lint/suspicious/noAssignInExpressions: compacte nepomgeving in de test
   const nepFetch = async (url, o) => { gezien = { url, o }; let gedaan = false; return { ok: true, status: 200, body: { getReader: () => ({ read: async () => (gedaan ? { done: true } : ((gedaan = true), { done: false, value: bytes })) }) } }; };
   const r = await cjs.haalLiveTreinen(nepFetch);
   assert.ok(r.ok && r.bytes.length < bytes.length, 'het main-proces knipt niet-Groningse entiteiten weg');

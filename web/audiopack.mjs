@@ -20,7 +20,16 @@ export function eagerAudioPaths(manifest, keys = eagerKeys()) {
   return out;
 }
 
-export function buildAudioIndex({ audioFiles, opusOf, outDir, eagerPaths = new Set(), opusOnly = false, packMax = 4e6, isMusic, rel }) {
+export function buildAudioIndex({
+  audioFiles,
+  opusOf,
+  outDir,
+  eagerPaths = new Set(),
+  opusOnly = false,
+  packMax = 4e6,
+  isMusic,
+  rel,
+}) {
   const index = { packs: [], files: {}, music: {} };
   if (opusOnly) index.opusOnly = true;
 
@@ -55,13 +64,17 @@ export function buildAudioIndex({ audioFiles, opusOf, outDir, eagerPaths = new S
   const pack = (files, read, prefix = '') => {
     const out = new Map();
     const packIds = [];
-    let parts = [], members = [], size = 0;
+    let parts = [],
+      members = [],
+      size = 0;
     const flush = () => {
       if (!parts.length) return;
       const p = writePack(parts, prefix);
       packIds.push(p);
       for (const [f, off, len] of members) out.set(f, [p, off, len]);
-      parts = []; members = []; size = 0;
+      parts = [];
+      members = [];
+      size = 0;
     };
     for (const f of files) {
       const buf = read(f);
@@ -79,7 +92,8 @@ export function buildAudioIndex({ audioFiles, opusOf, outDir, eagerPaths = new S
     const eagerOpus = pack(eagerFiles, (f) => fs.readFileSync(opusOf.get(f).file), 'eager-');
     if (eagerOpus.packIds.length !== 1) throw new Error(`eager Opus audio pack exceeded PACK_MAX (${packMax} bytes)`);
     const eagerOrig = opusOnly ? null : pack(eagerFiles, (f) => fs.readFileSync(f), 'eager-');
-    if (eagerOrig && eagerOrig.packIds.length !== 1) throw new Error(`eager original audio pack exceeded PACK_MAX (${packMax} bytes)`);
+    if (eagerOrig && eagerOrig.packIds.length !== 1)
+      throw new Error(`eager original audio pack exceeded PACK_MAX (${packMax} bytes)`);
     for (const f of eagerFiles) {
       index.files[rel(f)] = eagerOrig ? [...eagerOpus.map.get(f), ...eagerOrig.map.get(f)] : [...eagerOpus.map.get(f)];
       fs.rmSync(f);

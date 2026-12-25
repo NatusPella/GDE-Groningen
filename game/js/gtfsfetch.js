@@ -13,11 +13,12 @@ export function bridgeAsFetch(bridge) {
       status: res.status || 0,
       headers: { get: () => null },
       bytes,
-      arrayBuffer: async () => (res.bytes instanceof ArrayBuffer
-        ? res.bytes
-        : (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
-          ? bytes.buffer
-          : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))),
+      arrayBuffer: async () =>
+        res.bytes instanceof ArrayBuffer
+          ? res.bytes
+          : bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+            ? bytes.buffer
+            : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
     };
   };
 }
@@ -36,7 +37,11 @@ export async function readBoundedBody(res, maxBytes) {
       if (done) break;
       total += value.length;
       if (total > maxBytes) {
-        try { await reader.cancel(); } catch (e) { console.debug(e); /* already done */ }
+        try {
+          await reader.cancel();
+        } catch (e) {
+          console.debug(e); /* already done */
+        }
         return null;
       }
       chunks.push(value);

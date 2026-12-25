@@ -1536,7 +1536,7 @@ function depthVariant(m, o) {
   const kind = (o.isSkinnedMesh ? 1 : 0) | (o.isInstancedMesh ? (o.instanceColor ? 4 : 2) : 0) | (o.isBatchedMesh ? 8 : 0);
   if (kind === 0 || m.map || m.alphaMap || m.displacementMap || m.alphaTest > 0 || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || m.userData.pool) return m;
   let list = depthKinds.get(m);
-  if (!list) depthKinds.set(m, list = []);
+  if (!list) { list = []; depthKinds.set(m, list); }
   let v = list[kind];
   if (!v) { v = list[kind] = new THREE.MeshDepthMaterial({ depthPacking: m.depthPacking }); v.name = 'depth-variant'; v.userData.depthVariantOf = m; }
   v.side = m.side;

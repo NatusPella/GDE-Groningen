@@ -60,8 +60,12 @@ function buildSfxFixture({ opusOnly = false, packMax = 4e6 } = {}) {
 }
 
 // Helper: run web/web.js in a VM sandbox backed by a fixture directory and fake Cache Storage
-function runWebLoader(fixtureDir, { opusOnly = false, canPlay = true, rttMs = 0, cacheStore = new Map(), indexOverride = null } = {}) {
-  const src = fs.readFileSync(path.join(ROOT, 'web', 'web.js'), 'utf8')
+function runWebLoader(
+  fixtureDir,
+  { opusOnly = false, canPlay = true, rttMs = 0, cacheStore = new Map(), indexOverride = null } = {},
+) {
+  const src = fs
+    .readFileSync(path.join(ROOT, 'web', 'web.js'), 'utf8')
     .replace('__GDE_CACHE__', 'gde-test-cache')
     .replace('__GDE_SIZES__', '{}')
     .replace('__GDE_COUNTER__', "''")
@@ -96,7 +100,10 @@ function runWebLoader(fixtureDir, { opusOnly = false, canPlay = true, rttMs = 0,
     await sleep(rttMs);
     const relPath = url.replace(/^http:\/\/localhost\//, '').split(/[?#]/)[0];
     if (relPath === 'audio/index.json' && indexOverride) {
-      return new Response(JSON.stringify(indexOverride), { status: 200, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify(indexOverride), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
     }
     const diskPath = path.join(fixtureDir, relPath);
     if (!fs.existsSync(diskPath)) return new Response('', { status: 404 });
@@ -115,25 +122,70 @@ function runWebLoader(fixtureDir, { opusOnly = false, canPlay = true, rttMs = 0,
     return new Response(data, { status: 200 });
   };
 
-  const status = { textContent: '', classList: { s: new Set(), add(c) { this.s.add(c); }, contains(c) { return this.s.has(c); } } };
+  const status = {
+    textContent: '',
+    classList: {
+      s: new Set(),
+      add(c) {
+        this.s.add(c);
+      },
+      contains(c) {
+        return this.s.has(c);
+      },
+    },
+  };
   class HTMLMediaElement {
-    get src() { return ''; } set src(v) { /* noop */ }
-    hasAttribute() { return false; } pause() { /* noop */ }
-    play() { return Promise.resolve(); }
+    get src() {
+      return '';
+    }
+    set src(v) {
+      /* noop */
+    }
+    hasAttribute() {
+      return false;
+    }
+    pause() {
+      /* noop */
+    }
+    play() {
+      return Promise.resolve();
+    }
   }
-  class Element { removeAttribute() { /* noop */ } }
+  class Element {
+    removeAttribute() {
+      /* noop */
+    }
+  }
 
   const sandbox = {
-    HTMLMediaElement, Element, Response, ReadableStream, Headers, Blob, DOMException: class extends Error {},
-    URL, console, setTimeout, clearTimeout, Promise, Uint8Array,
+    HTMLMediaElement,
+    Element,
+    Response,
+    ReadableStream,
+    Headers,
+    Blob,
+    DOMException: class extends Error {},
+    URL,
+    console,
+    setTimeout,
+    clearTimeout,
+    Promise,
+    Uint8Array,
     location: { search: '', hostname: 'localhost', href: 'http://localhost/' },
     navigator: {},
     caches: { open: async () => fakeCache },
     document: {
       baseURI: 'http://localhost/',
-      createElement: (tag) => (tag === 'canvas'
-        ? { getContext: () => ({}) }
-        : { canPlayType: (t) => (canPlay && /opus/.test(t) ? 'probably' : ''), style: {}, setAttribute() {}, addEventListener() {}, remove() {} }),
+      createElement: (tag) =>
+        tag === 'canvas'
+          ? { getContext: () => ({}) }
+          : {
+              canPlayType: (t) => (canPlay && /opus/.test(t) ? 'probably' : ''),
+              style: {},
+              setAttribute() {},
+              addEventListener() {},
+              remove() {},
+            },
       querySelector: (sel) => (/ld-status/.test(sel) ? status : null),
       querySelectorAll: () => [],
       body: { appendChild() {} },
@@ -142,7 +194,7 @@ function runWebLoader(fixtureDir, { opusOnly = false, canPlay = true, rttMs = 0,
   };
   sandbox.window = sandbox;
   sandbox.fetch = nativeFetch;
-  sandbox.Audio = function () {};
+  sandbox.Audio = () => {};
   sandbox.Audio.prototype = HTMLMediaElement.prototype;
 
   vm.runInNewContext(src, sandbox);
@@ -213,7 +265,11 @@ await test('web.js cold load fetches eager pack once (0 Range requests), slices 
     const rangeReqs = requests.filter((r) => r.range !== null);
     assert.equal(packReqs.length, 1, 'exactly 1 HTTP request for the eager pack');
     assert.equal(rangeReqs.length, 0, '0 Range requests for eager clips');
-    assert.match((await sandbox.fetch('./' + fx.index.eager.keys[0])).headers.get('content-type'), /^audio\/ogg$/, 'ogg keeps its own type, also on the Opus path');
+    assert.match(
+      (await sandbox.fetch('./' + fx.index.eager.keys[0])).headers.get('content-type'),
+      /^audio\/ogg$/,
+      'ogg keeps its own type, also on the Opus path',
+    );
 
     // Fetch all 110 eager clips through intercepted window.fetch and verify exact bytes
     for (const relKey of fx.index.eager.keys) {
@@ -223,7 +279,11 @@ await test('web.js cold load fetches eager pack once (0 Range requests), slices 
       const expected = fs.readFileSync(path.join(SFX_DIR, path.basename(relKey)));
       assert.equal(Buffer.compare(got, expected), 0, `exact bytes for ${relKey}`);
     }
-    assert.equal(requests.filter((r) => r.url.includes('/audio/packs/')).length, 1, 'still only 1 pack request after fetching all 110 eager clips');
+    assert.equal(
+      requests.filter((r) => r.url.includes('/audio/packs/')).length,
+      1,
+      'still only 1 pack request after fetching all 110 eager clips',
+    );
     assert.equal(requests.filter((r) => r.range !== null).length, 0, 'still 0 Range requests');
 
     // Lazy clip outside EAGER_CATS still uses packSlice() Range request
@@ -241,7 +301,11 @@ await test('web.js cold load fetches eager pack once (0 Range requests), slices 
     const warm = runWebLoader(fx.dir, { opusOnly: true, cacheStore });
     const warmCount = await warm.sandbox.__gteWeb.preloadEager();
     assert.equal(warmCount, 110, 'warm visit resolved 110 clips from Cache Storage');
-    assert.equal(warm.requests.filter((r) => r.url.includes('/audio/packs/')).length, 0, 'warm visit made 0 pack network requests');
+    assert.equal(
+      warm.requests.filter((r) => r.url.includes('/audio/packs/')).length,
+      0,
+      'warm visit made 0 pack network requests',
+    );
     const warmRes = await warm.sandbox.fetch('./' + fx.index.eager.keys[0]);
     assert.equal(warmRes.ok, true);
   } finally {
@@ -255,13 +319,14 @@ await test('web.js coalesces concurrent eager fetches while preload is in flight
     // Concurrent fetch while preload is delayed by 40 ms RTT
     const { sandbox, requests } = runWebLoader(fx.dir, { opusOnly: false, rttMs: 40 });
     const firstKey = fx.index.eager.keys[0];
-    const [r1, r2] = await Promise.all([
-      sandbox.fetch('./' + firstKey),
-      sandbox.fetch('./' + fx.index.eager.keys[1]),
-    ]);
+    const [r1, r2] = await Promise.all([sandbox.fetch('./' + firstKey), sandbox.fetch('./' + fx.index.eager.keys[1])]);
     assert.equal(r1.ok, true);
     assert.equal(r2.ok, true);
-    assert.equal(requests.filter((r) => r.url.includes('/audio/packs/')).length, 1, 'coalesced into 1 eager pack fetch');
+    assert.equal(
+      requests.filter((r) => r.url.includes('/audio/packs/')).length,
+      1,
+      'coalesced into 1 eager pack fetch',
+    );
     assert.equal(requests.filter((r) => r.range !== null).length, 0, '0 Range requests during concurrent boot fetch');
 
     // Legacy index without eager field falls back to packSlice() Range requests
@@ -295,7 +360,10 @@ await test('samples.js skips DECODE_GAP_MS during boot warm-up, keeps it for laz
     assert.equal(samples.stats.ready, true, 'samples ready after start()');
     assert.equal(samples.stats.eagerDone, 110, 'all 110 eager clips decoded');
     assert.equal(samples.stats.mislukt, 0, '0 failed clips');
-    assert.ok(bootMs < 1000, `boot warm-up took ${Math.round(bootMs)} ms (expected < 1000 ms, would be > 5700 ms before)`);
+    assert.ok(
+      bootMs < 1000,
+      `boot warm-up took ${Math.round(bootMs)} ms (expected < 1000 ms, would be > 5700 ms before)`,
+    );
     assert.equal(requests.filter((r) => r.url.includes('/audio/packs/')).length, 1, '1 eager pack request');
     assert.equal(requests.filter((r) => r.range !== null).length, 0, '0 Range requests during boot');
 
@@ -308,12 +376,22 @@ await test('samples.js skips DECODE_GAP_MS during boot warm-up, keeps it for laz
       await new Promise((r) => setTimeout(r, 10));
     }
     const lazyMs = performance.now() - tLazy0;
-    assert.ok(lazyKeys.every((k) => samples.has(k)), 'lazy clips decoded');
-    assert.ok(lazyMs >= (lazyKeys.length - 1) * DECODE_GAP_MS * 0.7, `lazy runtime decodes kept DECODE_GAP_MS (${Math.round(lazyMs)} ms)`);
+    assert.ok(
+      lazyKeys.every((k) => samples.has(k)),
+      'lazy clips decoded',
+    );
+    assert.ok(
+      lazyMs >= (lazyKeys.length - 1) * DECODE_GAP_MS * 0.7,
+      `lazy runtime decodes kept DECODE_GAP_MS (${Math.round(lazyMs)} ms)`,
+    );
   } finally {
     fx.cleanup();
   }
 });
 
-console.log(failed ? `web_eager_audio_test: ${failed} FAIL (${passed}/${passed + failed})` : `web_eager_audio_test: ok (${passed}/${passed})`);
+console.log(
+  failed
+    ? `web_eager_audio_test: ${failed} FAIL (${passed}/${passed + failed})`
+    : `web_eager_audio_test: ok (${passed}/${passed})`,
+);
 process.exit(failed ? 1 : 0);

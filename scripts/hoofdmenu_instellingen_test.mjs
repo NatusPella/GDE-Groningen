@@ -12,14 +12,16 @@ registerHooks({
       return {
         format: 'module',
         shortCircuit: true,
-        source: 'export const hasSave = () => false; export const getSaveSummary = () => null; export const startNewSlot = () => true; export const ensureLatestSlot = () => {}; export const isFreshStart = () => true;',
+        source:
+          'export const hasSave = () => false; export const getSaveSummary = () => null; export const startNewSlot = () => true; export const ensureLatestSlot = () => {}; export const isFreshStart = () => true;',
       };
     }
     if (/\/game\/js\/saveslots\.js$/.test(url)) {
       return {
         format: 'module',
         shortCircuit: true,
-        source: 'export const listSlots = () => []; export const freeSlot = () => 1; export const readThumb = () => ""; export const markStay = () => {}; export const clearFresh = () => {};',
+        source:
+          'export const listSlots = () => []; export const freeSlot = () => 1; export const readThumb = () => ""; export const markStay = () => {}; export const clearFresh = () => {};',
       };
     }
     if (/\/game\/js\/saveslotsui\.js$/.test(url)) {
@@ -33,7 +35,10 @@ registerHooks({
   },
 });
 let n = 0;
-const ok = (c, m) => { assert.ok(c, m); n++; };
+const ok = (c, m) => {
+  assert.ok(c, m);
+  n++;
+};
 const css = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
 // de z-index van de eerste regel met precies deze kiezer
 const zVan = (bron, kiezer) => {
@@ -59,7 +64,12 @@ ok(hoofdmenuZ > 0, 'het hoofdmenu heeft een laag');
 ok(menuZ > hoofdmenuZ, `Instellingen (z ${menuZ}) ligt boven het hoofdmenu (z ${hoofdmenuZ})`);
 
 // 3. het hoofdmenu wijkt zolang Instellingen open is (de kaart, niet de achtergrond)
-ok(/body:has\(#pause-menu\.prestart\.visible\) #online-start\.sp-hm \.sp-hm-wrap\s*\{\s*visibility:\s*hidden/.test(css('ds-spel.css')), 'de kaart van het hoofdmenu is verborgen zolang Instellingen open is');
+ok(
+  /body:has\(#pause-menu\.prestart\.visible\) #online-start\.sp-hm \.sp-hm-wrap\s*\{\s*visibility:\s*hidden/.test(
+    css('ds-spel.css'),
+  ),
+  'de kaart van het hoofdmenu is verborgen zolang Instellingen open is',
+);
 // 4. de toetsen: een keuzekaart blokkeert het pauzemenu, behalve Instellingen die het hoofdmenu zelf opende (anders waren Escape en de pijlen daar dood)
 ok(keuzekaartBlokkeertMenu(true, false) === true, 'een keuzekaart zonder Instellingen houdt de toetsen');
 ok(keuzekaartBlokkeertMenu(true, true) === false, 'Instellingen vanuit het hoofdmenu krijgt de toetsen');
@@ -67,9 +77,20 @@ ok(keuzekaartBlokkeertMenu(false, false) === false, 'zonder keuzekaart blokkeert
 
 // 5. de voet van het laadscherm (#loading .bt-foot) lekt niet door #online-start heen; het logo blijft op hoge schermen zichtbaar
 const ocCss = css('onlineconsent.css');
-ok(/body:has\(#online-start\) #loading \.bt-foot[\s\S]*?\{[^}]*visibility:\s*hidden/.test(ocCss), 'onlineconsent.css verbergt #loading .bt-foot zolang #online-start open staat');
-ok(/@media \(max-height: 860px\) \{\s*body:has\(#online-start\) #loading \.bt-logo \{\s*visibility:\s*hidden;\s*\}\s*\}/.test(ocCss), 'het logo van het laadscherm blijft op hoge schermen zichtbaar');
-ok(/\.sp-hm-melding\[data-busy\]\s*\{\s*color:\s*var\(--ds-c-inkt-zacht\)/.test(css('ds-spel.css')), 'ds-spel.css kleurt de laadmelding neutraal met --ds-c-inkt-zacht');
+ok(
+  /body:has\(#online-start\) #loading \.bt-foot[\s\S]*?\{[^}]*visibility:\s*hidden/.test(ocCss),
+  'onlineconsent.css verbergt #loading .bt-foot zolang #online-start open staat',
+);
+ok(
+  /@media \(max-height: 860px\) \{\s*body:has\(#online-start\) #loading \.bt-logo \{\s*visibility:\s*hidden;\s*\}\s*\}/.test(
+    ocCss,
+  ),
+  'het logo van het laadscherm blijft op hoge schermen zichtbaar',
+);
+ok(
+  /\.sp-hm-melding\[data-busy\]\s*\{\s*color:\s*var\(--ds-c-inkt-zacht\)/.test(css('ds-spel.css')),
+  'ds-spel.css kleurt de laadmelding neutraal met --ds-c-inkt-zacht',
+);
 
 // 6. runtime: tijdens het laden van pausemenu.js blokkeert het hoofdmenu dubbele klikken, toetsen en hover, en herstelt het bij fout of sluiten
 function maakNepDom() {
@@ -89,10 +110,23 @@ function maakNepDom() {
       this.isConnected = false;
       this.classList = {
         set: new Set(),
-        add(...cs) { cs.forEach((c) => this.set.add(c)); },
-        remove(...cs) { cs.forEach((c) => this.set.delete(c)); },
-        toggle(c, force) { const on = force === undefined ? !this.set.has(c) : !!force; if (on) this.set.add(c); else this.set.delete(c); return on; },
-        contains(c) { return this.set.has(c); },
+        add(...cs) {
+          // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
+          cs.forEach((c) => this.set.add(c));
+        },
+        remove(...cs) {
+          // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
+          cs.forEach((c) => this.set.delete(c));
+        },
+        toggle(c, force) {
+          const on = force === undefined ? !this.set.has(c) : !!force;
+          if (on) this.set.add(c);
+          else this.set.delete(c);
+          return on;
+        },
+        contains(c) {
+          return this.set.has(c);
+        },
       };
     }
     set innerHTML(html) {
@@ -112,18 +146,36 @@ function maakNepDom() {
         this.children.push(p);
       }
     }
-    get innerHTML() { return this._html || ''; }
-    setAttribute(k, v) { this.attrs.set(k, String(v)); }
-    getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
-    hasAttribute(k) { return this.attrs.has(k); }
-    removeAttribute(k) { this.attrs.delete(k); }
-    addEventListener(ev, fn) { if (!this.listeners.has(ev)) this.listeners.set(ev, []); this.listeners.get(ev).push(fn); }
-    dispatch(ev, e = {}) { (this.listeners.get(ev) || []).forEach((fn) => fn(e)); }
+    get innerHTML() {
+      return this._html || '';
+    }
+    setAttribute(k, v) {
+      this.attrs.set(k, String(v));
+    }
+    getAttribute(k) {
+      return this.attrs.has(k) ? this.attrs.get(k) : null;
+    }
+    hasAttribute(k) {
+      return this.attrs.has(k);
+    }
+    removeAttribute(k) {
+      this.attrs.delete(k);
+    }
+    addEventListener(ev, fn) {
+      if (!this.listeners.has(ev)) this.listeners.set(ev, []);
+      this.listeners.get(ev).push(fn);
+    }
+    dispatch(ev, e = {}) {
+      // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
+      (this.listeners.get(ev) || []).forEach((fn) => fn(e));
+    }
     closest(sel) {
       if (sel === '[data-hm]' && this.hasAttribute('data-hm')) return this;
       return null;
     }
-    focus() { globalThis.document.activeElement = this; }
+    focus() {
+      globalThis.document.activeElement = this;
+    }
     querySelectorAll(sel) {
       if (sel === '[data-hm]') return this.children.filter((c) => c.hasAttribute('data-hm'));
       return [];
@@ -136,14 +188,23 @@ function maakNepDom() {
     }
     remove() {
       this.isConnected = false;
-      this.children.forEach((c) => { c.isConnected = false; });
+      this.children.forEach((c) => {
+        c.isConnected = false;
+      });
       const i = body.children.indexOf(this);
       if (i >= 0) body.children.splice(i, 1);
     }
   }
   const body = new NepEl('body');
   body.isConnected = true;
-  body.appendChild = (el) => { el.isConnected = true; el.children.forEach((c) => { c.isConnected = true; }); body.children.push(el); return el; };
+  body.appendChild = (el) => {
+    el.isConnected = true;
+    el.children.forEach((c) => {
+      c.isConnected = true;
+    });
+    body.children.push(el);
+    return el;
+  };
   const opslag = new Map();
   globalThis.localStorage = {
     getItem: (k) => (opslag.has(k) ? opslag.get(k) : null),
@@ -152,9 +213,18 @@ function maakNepDom() {
   };
   globalThis.window = globalThis;
   const origSetInterval = globalThis.setInterval;
-  globalThis.setInterval = (...args) => { const id = origSetInterval(...args); if (id && typeof id.unref === 'function') id.unref(); return id; };
-  globalThis.addEventListener = (ev, fn) => { if (ev === 'keydown') keyListeners.push(fn); };
-  globalThis.removeEventListener = (ev, fn) => { const i = keyListeners.indexOf(fn); if (i >= 0) keyListeners.splice(i, 1); };
+  globalThis.setInterval = (...args) => {
+    const id = origSetInterval(...args);
+    if (id && typeof id.unref === 'function') id.unref();
+    return id;
+  };
+  globalThis.addEventListener = (ev, fn) => {
+    if (ev === 'keydown') keyListeners.push(fn);
+  };
+  globalThis.removeEventListener = (ev, fn) => {
+    const i = keyListeners.indexOf(fn);
+    if (i >= 0) keyListeners.splice(i, 1);
+  };
   globalThis.document = {
     body,
     activeElement: null,
@@ -166,7 +236,16 @@ function maakNepDom() {
   return {
     body,
     fireKey: (key) => {
-      const ev = { key, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } };
+      const ev = {
+        key,
+        preventDefault() {
+          this.prevented = true;
+        },
+        stopPropagation() {
+          this.stopped = true;
+        },
+      };
+      // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
       [...keyListeners].forEach((fn) => fn(ev));
       return ev;
     },
@@ -186,7 +265,9 @@ const { openHoofdmenu } = await import('../game/js/launchchoiceui.js');
   const menuPromise = openHoofdmenu({
     loadPauseMenu: () => {
       loadCalls++;
-      return new Promise((r) => { resolveImport = r; });
+      return new Promise((r) => {
+        resolveImport = r;
+      });
     },
   });
   await flush();
@@ -199,8 +280,14 @@ const { openHoofdmenu } = await import('../game/js/launchchoiceui.js');
 
   el.dispatch('click', { target: instBtn });
   ok(loadCalls === 1, 'klik op Instellingen start één import van pausemenu.js');
-  ok(instBtn.getAttribute('aria-busy') === 'true' && instBtn.getAttribute('aria-disabled') === 'true', 'knop Instellingen toont aria-busy en aria-disabled tijdens laden');
-  ok(melding.textContent === 'Instellingen laden…' && melding.hasAttribute('data-busy'), 'melding toont laadtekst met data-busy');
+  ok(
+    instBtn.getAttribute('aria-busy') === 'true' && instBtn.getAttribute('aria-disabled') === 'true',
+    'knop Instellingen toont aria-busy en aria-disabled tijdens laden',
+  );
+  ok(
+    melding.textContent === 'Instellingen laden…' && melding.hasAttribute('data-busy'),
+    'melding toont laadtekst met data-busy',
+  );
 
   // overlappende klikken, toetsen en hover doen niets zolang de import loopt
   el.dispatch('click', { target: instBtn });
@@ -209,14 +296,31 @@ const { openHoofdmenu } = await import('../game/js/launchchoiceui.js');
   dom.fireKey('Enter');
   samenBtn.dispatch('mouseenter');
   ok(loadCalls === 1, 'tweede klik tijdens laden start geen tweede import');
-  ok(instBtn.getAttribute('aria-current') === 'true' && samenBtn.getAttribute('aria-current') === 'false', 'focus/hover verschuift niet tijdens laden');
+  ok(
+    instBtn.getAttribute('aria-current') === 'true' && samenBtn.getAttribute('aria-current') === 'false',
+    'focus/hover verschuift niet tijdens laden',
+  );
   ok(el.isConnected, 'klik op Samen sluit het menu niet zolang Instellingen laadt');
 
-  resolveImport({ openPauseMenu: (...args) => { pauseCalls++; lastPauseArgs = args; } });
+  resolveImport({
+    openPauseMenu: (...args) => {
+      pauseCalls++;
+      lastPauseArgs = args;
+    },
+  });
   await flush();
-  ok(pauseCalls === 1 && lastPauseArgs[0] === 'settings' && lastPauseArgs[1].prestart === true, 'na het laden opent openPauseMenu eenmalig met settings/prestart');
-  ok(!instBtn.hasAttribute('aria-busy') && !instBtn.hasAttribute('aria-disabled'), 'aria-busy en aria-disabled worden in finally opgeruimd');
-  ok(melding.textContent === '' && !melding.hasAttribute('data-busy'), 'laadmelding en data-busy zijn weg na het laden');
+  ok(
+    pauseCalls === 1 && lastPauseArgs[0] === 'settings' && lastPauseArgs[1].prestart === true,
+    'na het laden opent openPauseMenu eenmalig met settings/prestart',
+  );
+  ok(
+    !instBtn.hasAttribute('aria-busy') && !instBtn.hasAttribute('aria-disabled'),
+    'aria-busy en aria-disabled worden in finally opgeruimd',
+  );
+  ok(
+    melding.textContent === '' && !melding.hasAttribute('data-busy'),
+    'laadmelding en data-busy zijn weg na het laden',
+  );
 
   el.dispatch('click', { target: samenBtn });
   ok((await menuPromise) === 'samen', 'na het laden reageert het hoofdmenu weer op keuzes');
@@ -229,7 +333,10 @@ const { openHoofdmenu } = await import('../game/js/launchchoiceui.js');
   console.warn = () => {};
   try {
     const menuPromise = openHoofdmenu({
-      loadPauseMenu: () => new Promise((_, rej) => { rejectImport = rej; }),
+      loadPauseMenu: () =>
+        new Promise((_, rej) => {
+          rejectImport = rej;
+        }),
     });
     await flush();
     const el = dom.body.children.find((c) => c.id === 'online-start');
@@ -242,8 +349,14 @@ const { openHoofdmenu } = await import('../game/js/launchchoiceui.js');
     rejectImport(new Error('netwerkfout'));
     await flush();
 
-    ok(!instBtn.hasAttribute('aria-busy') && !instBtn.hasAttribute('aria-disabled'), 'bij fout worden aria-busy en aria-disabled gereset');
-    ok(melding.textContent === 'Instellingen openen lukte niet.' && !melding.hasAttribute('data-busy'), 'bij fout toont de melding rood zonder data-busy');
+    ok(
+      !instBtn.hasAttribute('aria-busy') && !instBtn.hasAttribute('aria-disabled'),
+      'bij fout worden aria-busy en aria-disabled gereset',
+    );
+    ok(
+      melding.textContent === 'Instellingen openen lukte niet.' && !melding.hasAttribute('data-busy'),
+      'bij fout toont de melding rood zonder data-busy',
+    );
     ok(globalThis.document.activeElement === instBtn, 'bij fout herstelt zet(nu) de focus op de gekozen knop');
 
     el.dispatch('click', { target: samenBtn });
@@ -258,7 +371,10 @@ const { openHoofdmenu } = await import('../game/js/launchchoiceui.js');
   let resolveImport;
   let pauseCalls = 0;
   openHoofdmenu({
-    loadPauseMenu: () => new Promise((r) => { resolveImport = r; }),
+    loadPauseMenu: () =>
+      new Promise((r) => {
+        resolveImport = r;
+      }),
   });
   await flush();
   const el = dom.body.children.find((c) => c.id === 'online-start');
@@ -267,11 +383,18 @@ const { openHoofdmenu } = await import('../game/js/launchchoiceui.js');
 
   el.dispatch('click', { target: instBtn });
   el.remove(); // #online-start unmounts before import resolves
-  resolveImport({ openPauseMenu: () => { pauseCalls++; } });
+  resolveImport({
+    openPauseMenu: () => {
+      pauseCalls++;
+    },
+  });
   await flush();
 
   ok(pauseCalls === 0, 'openPauseMenu wordt overgeslagen als #online-start al is gesloten');
-  ok(!instBtn.hasAttribute('aria-busy') && !instBtn.hasAttribute('aria-disabled') && !melding.hasAttribute('data-busy'), 'finally ruimt attributen ook op na unmount');
+  ok(
+    !instBtn.hasAttribute('aria-busy') && !instBtn.hasAttribute('aria-disabled') && !melding.hasAttribute('data-busy'),
+    'finally ruimt attributen ook op na unmount',
+  );
 }
 
 console.log(`hoofdmenu_instellingen_test: ${n} controles ok`);
