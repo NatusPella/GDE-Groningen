@@ -18,6 +18,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - In Bourtange staan geen bomen meer in de cirkels op de drie bolwerken. Samen spelen: de wereld van wie het spel opende, iedereen ziet hetzelfde.
 - Een lang bouwblok maakt een straat niet meer over de hele lengte smal, en stegen en woonerven lopen niet meer diep over hoeken en schuurtjes heen (vanaf de volgende wereld). Samen spelen: de wereld is voor iedereen gelijk.
 - Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of met schermschaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
+- Na lang rondlopen of rijden kon het 3D-beeld een fout geven en even niet bijwerken, doordat het nabije gebouwdetail een pand weggooide dat nog getekend moest worden. Samen spelen: per speler op het eigen apparaat.
+- Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of bij Windows-schaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
 
 ## [0.72.0] - 2026-12-25
 - Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
