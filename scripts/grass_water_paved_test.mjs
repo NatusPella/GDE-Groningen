@@ -94,7 +94,8 @@ if (!fs.existsSync(new URL('index-provincie.json', root))) {
   const take = [];
   for (let i = 0; i < keys.length; i += 5) take.push(keys[i]);
   // de plekken uit #883 (Usquert) altijd meenemen, ook als de steekproef ze overslaat
-  for (const [x, y] of [[2779.1, -20401.5]]) {
+  // en de twee oeverplekken uit #1855
+  for (const [x, y] of [[2779.1, -20401.5], [-23683, -18546.3], [-19242.8, 8450.4]]) {
     const k = tileKey(...tileIndexOf(x, y));
     if (T.index.tiles[k] && !take.includes(k)) take.push(k);
   }
@@ -129,7 +130,8 @@ if (!fs.existsSync(new URL('index-provincie.json', root))) {
       if (wet) {
         wetPolys++;
         wetBefore += wet;
-        missedByCity += wetTriangles(pos, idx, (x, y) => stadIdx.inWater(x, y));
+        // wat de stadsindex NIET ziet (#1855: hier stond de telling andersom, zodat de test alleen slaagde als er toevallig stadswater in de steekproef lag)
+        missedByCity += wet - wetTriangles(pos, idx, (x, y) => stadIdx.inWater(x, y));
         for (const p of g.pts) if (wet) { /* cel van dit vlak onthouden voor de graspollentest */ }
         const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
         cells.add(Math.floor(mx / G.CELL) + ',' + Math.floor(my / G.CELL));
@@ -154,7 +156,11 @@ if (!fs.existsSync(new URL('index-provincie.json', root))) {
   // --- geen graspollen in het water of op de rijbaan -------------------------
   const Q = G.QUALITY.hoog;
   let checked = 0, inWater = 0, onRoad = 0, inst = 0;
-  for (const ck of [...cells].slice(0, 40)) {
+  // de instantiematrix is Float32: op 20 km van het nulpunt scheelt de opgeslagen plek millimeters van de plek die generateCell toetste.
+  // Een pol die daardoor een fractie over de oeverlijn valt, is niet nat (#1855): nat is pas wat ook 5 mm rondom water is.
+  const inHetWater = (x, y) => [[0, 0], [0.005, 0], [-0.005, 0], [0, 0.005], [0, -0.005]].every(([a, b]) => wi(x + a, y + b));
+  const oever = [[-23683, -18546.3], [-19242.8, 8450.4]].map(([x, y]) => Math.floor(x / G.CELL) + ',' + Math.floor(y / G.CELL));
+  for (const ck of new Set([...oever, ...[...cells].slice(0, 40)])) {
     const [ci, cj] = ck.split(',').map(Number);
     const out = G.generateCell(map, ci, cj, Q, true);
     const roads = map.roadsNear(ci * G.CELL + G.CELL / 2, cj * G.CELL + G.CELL / 2, G.CELL);
@@ -164,7 +170,7 @@ if (!fs.existsSync(new URL('index-provincie.json', root))) {
       for (let i = 0; i + 15 < m.length; i += 16) {
         const x = m[i + 12], z = m[i + 14];
         inst++;
-        if (wi(x, z)) { inWater++; if (inWater < 4) console.log('   natte pol', type, x.toFixed(1), z.toFixed(1)); }
+        if (inHetWater(x, z)) { inWater++; if (inWater < 4) console.log('   natte pol', type, x.toFixed(1), z.toFixed(1)); }
         for (const r of roads) {
           const h = (r.width || 0) / 2;
           for (let q = 0; q < r.pts.length - 1; q++) {
