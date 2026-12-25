@@ -170,7 +170,7 @@ jobs:
           set +e
           xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/ultrabench.mjs --builds="stage:$GITHUB_WORKSPACE/desktop/build/game" --rounds=2 --out=/tmp/ub --onder-last 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/bench/bench.txt"; c=${PIPESTATUS[0]}; cp -r /tmp/ub/. "$GITHUB_WORKSPACE/meting-uit/bench/" 2>/dev/null; meld "$c" bench
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.aan.outputs.aan == 'ja'
         with:
           name: perf-metingen-${{ matrix.onderdeel }}

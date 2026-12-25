@@ -189,7 +189,7 @@ jobs:
             data/cache/province-drenthe
           key: province-cache-${{ env.SLEUTEL }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gde-province-cache
           path: uit/*
@@ -253,7 +253,7 @@ jobs:
             echo '```'; cat uit/SHA256SUMS-wereld.txt; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gde-world
           path: uit/*
@@ -354,7 +354,7 @@ jobs:
         if: always() && hashFiles('rapport/*.json') != ''
         run: node scripts/ci/test_summary.mjs rapport --titel="${{ matrix.taak }}" >> "$GITHUB_STEP_SUMMARY" || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && hashFiles('rapport/*.json') != ''
         with:
           name: wereldrapport-${{ strategy.job-index }}

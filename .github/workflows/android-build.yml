@@ -184,7 +184,7 @@ jobs:
           mkdir -p uit
           cp android/out/gde-groningen-$VARIANT.apk "uit/GDE-Groningen-$VERSION-$NAAM.apk"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact_name }}
           path: |

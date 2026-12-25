@@ -262,7 +262,7 @@ jobs:
           (cd uit && sha256sum gde-world.tgz) | tee -a "$GITHUB_STEP_SUMMARY"
           echo "bron: $BRON (vorige release: ${VORIGE:-geen})" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-wereld
           path: uit/gde-world.tgz
@@ -375,7 +375,7 @@ jobs:
           cat uit/releasenotities.md >> "$GITHUB_STEP_SUMMARY"
           for f in bijlagen/*; do ln -f "$f" "uit/$(basename "$f")" 2>/dev/null || cp "$f" uit/; done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: releasepakket
           path: uit/*

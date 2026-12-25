@@ -244,7 +244,7 @@ jobs:
           [ -d "$HOME/mm" ] && cp -r "$HOME/mm/." "$GITHUB_WORKSPACE/meetmachine-uit/" || true
 
       # de videobeelden van videoqa zijn groot: alleen rapport, analyse en contactvellen mee
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.aan.outputs.aan == 'ja'
         with:
           name: meetmachine-${{ matrix.onderdeel }}
@@ -256,7 +256,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'regressie' && (inputs.ververs || github.event_name == 'push')
         with:
           name: meetmachine-referentie

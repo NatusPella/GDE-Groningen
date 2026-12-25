@@ -113,7 +113,7 @@ jobs:
           [ "$code" = 0 ] || { echo "Electron sloot met code $code"; exit 1; }
           { echo '## Rooktest Windows'; echo; echo '```'; echo "$INFO"; { grep -F '[renderer]' "$RUNNER_TEMP/uit/smoke.log" || true; } | head -20; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: rooktest-windows

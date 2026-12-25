@@ -191,7 +191,7 @@ jobs:
           [ "$code" -le 1 ] && exit 0
           exit $code
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: beeld-deel-${{ matrix.deel }}
@@ -199,7 +199,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: beeld-logs-${{ matrix.deel }}
@@ -246,7 +246,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$(tail -n +2 samen.txt)" ]; then echo "::warning::beeldservice MISLUKT, zie de samenvatting"; fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: beeld
