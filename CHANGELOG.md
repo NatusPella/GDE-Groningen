@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Mislukt meedoen via de kamercode, dan zegt de melding nu wat je zelf kunt proberen (zelfde netwerk, Lokaal netwerk op een Mac, Verbinding testen). Nog niet bekeken. Samen spelen: voor wie meedoet.
 - Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of bij Windows-schaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
 
 ## [0.72.0] - 2026-12-25

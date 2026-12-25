@@ -59,6 +59,7 @@ Kies in de wachtkamer **Verbinding testen** en dan **Test starten**. Na ongeveer
 | *Servers voor de kamercode: mis* | De kamercode kan niet worden doorgegeven | Probeer later opnieuw |
 | *Streng NAT* (Soort thuisnetwerk) | Je router maakt rechtstreeks verbinden moeilijk | Probeer de hotspot van je telefoon, of laat iemand anders de sessie openen |
 | *Geen verbinding met de ander na de kamercode* | Meestal een firewall of streng NAT | Controleer de Windows-firewall (hierboven), probeer een andere speler als host |
+| *De verbinding lukte niet* op een Mac | macOS houdt het lokale netwerk tegen | Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk: zet het spel aan en start het opnieuw |
 | *De sessie zit al vol* | Er zijn al evenveel spelers als het maximum | Eén speler stopt, of de host opent een sessie met meer plekken (tot 16) |
 | *Geen kamercode, een verkeerde code* | Typfout of de code is verlopen | Vraag een nieuwe code aan de host; een code verloopt als die stopt |
 
