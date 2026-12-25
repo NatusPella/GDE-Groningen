@@ -179,7 +179,7 @@ jobs:
           du -sh "$RUNNER_TEMP/site"
           find "$RUNNER_TEMP/site" -type f | wc -l
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site
 
