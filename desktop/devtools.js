@@ -127,6 +127,9 @@ function attach(win, { gameDir }) {
     const dbg = win.webContents.debugger;
     try { if (!dbg.isAttached()) dbg.attach('1.3'); await dbg.sendCommand('Emulation.setCPUThrottlingRate', { rate: throttle }); } catch (e) { console.log('[cpu-throttle]', e.message); }
   });
+  // #1834: beeldscenes met eval-acties (scripts/beeld/scenes.page.js) lopen via --perf-script; het beleid uit #1602 blokkeert eval. Alleen
+  // voor zo'n run zet de testharnas het beleid opzij, vóór het laden van de pagina. Spelers laden dit bestand niet (zie de kop van dit bestand).
+  if (argValue('--perf-script')) omzeilCsp(win);
   const evalFile = argValue('--bench-eval');
   const evalSrc = evalFile ? readArgFile(evalFile, '--bench-eval', REPO_ROOT) : null;
   if (evalSrc) win.webContents.on('dom-ready', () => win.webContents.executeJavaScript(evalSrc).catch((e) => console.log('[bench-eval]', e.message)));
@@ -401,6 +404,14 @@ function attach(win, { gameDir }) {
       app.quit();
     }, 14000);
   }
+}
+
+function omzeilCsp(win) {
+  const dbg = win.webContents.debugger;
+  try {
+    if (!dbg.isAttached()) dbg.attach('1.3');
+    for (const [naam, opties] of [['Page.enable'], ['Page.setBypassCSP', { enabled: true }]]) dbg.sendCommand(naam, opties).catch((e) => console.log('[csp]', e.message));
+  } catch (e) { console.log('[csp]', e.message); }
 }
 
 // Allocation profile of the page: where the JS heap grows between two GCs (HeapProfiler sampling, 32 KB interval, with the objects the GCs collected);

@@ -46,4 +46,8 @@ assert.ok(pkg.build.files.includes('csp.cjs'), 'csp.cjs zit in de verpakking');
 // de web-build zet de volle meta in de spelpagina, vóór de cachehash
 const bouw = fs.readFileSync(new URL('../web/build.mjs', import.meta.url), 'utf8');
 assert.ok(bouw.indexOf('metVolleMeta(fs') > 0 && bouw.indexOf('metVolleMeta(fs') < bouw.indexOf('const cacheName'));
+// #1834: de beeldscenes (eval-acties) zetten het beleid alleen opzij in de testharnas, en alleen voor een --perf-script-run
+const harnas = fs.readFileSync(new URL('../desktop/devtools.js', import.meta.url), 'utf8');
+assert.match(harnas, /if \(argValue\('--perf-script'\)\) omzeilCsp\(win\);/);
+for (const f of ['main.js', 'csp.cjs', 'preload.js']) assert.ok(!fs.readFileSync(new URL(`../desktop/${f}`, import.meta.url), 'utf8').includes('setBypassCSP'), `${f} laat het beleid staan`);
 console.log('csp_test: ok');
