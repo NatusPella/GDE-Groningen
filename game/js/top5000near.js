@@ -31,7 +31,7 @@ export const top5000NearStats = () => ({ ...state.stats });
 
 const inScene = (o) => { for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; };
 
-function ensureExtra(e) {
+function ensureExtra(e, pick = []) {
   const p = e.parts;
   if (p.top5000Extra !== undefined) return true;
   const t5 = buildTop5000(p.top5000Rec, e.top, p.top5000In, { layer: 'extra', trace: null });
@@ -40,7 +40,8 @@ function ensureExtra(e) {
   state.built.push(e);
   // de oudste gebouwde die nu niet gekozen zijn, gaan weer weg
   if (state.built.length > CACHE_MAX) {
-    const keep = new Set(state.chosen);
+    // ook wat dit beeld al gekozen heeft blijft: anders verdwijnt een pand tussen kiezen en samenvoegen
+    const keep = new Set([...state.chosen, ...pick]);
     for (let i = 0; i < state.built.length && state.built.length > CACHE_MAX; i++) {
       const o = state.built[i];
       if (keep.has(o) || o === e) continue;
@@ -101,7 +102,7 @@ function update(camera) {
   state.pending = 0;
   const chosen = [];
   for (const e of pick) {
-    if (e.parts.top5000Extra === undefined) { if (builds >= BUILDS_PER_FRAME) { state.pending++; continue; } ensureExtra(e); builds++; }
+    if (e.parts.top5000Extra === undefined) { if (builds >= BUILDS_PER_FRAME) { state.pending++; continue; } ensureExtra(e, pick); builds++; }
     if (e.parts.top5000Extra.geo) chosen.push(e);
   }
   state.chosen = chosen;
