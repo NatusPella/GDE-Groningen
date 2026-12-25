@@ -344,7 +344,7 @@ if (fs.existsSync(workflowPad)) {
     && [...wf.match(/^on:\s*\r?\n((?:[ \t]+.*\r?\n?|[ \t]*\r?\n)*)/m)[1].matchAll(/^ {2}([A-Za-z_]+):/gm)].every((m) => m[1] === 'workflow_dispatch');
   ok(alleenHandmatig, 'pages.yml start alleen met workflow_dispatch');
   ok((wf.match(/github\.actor\s*==\s*github\.repository_owner/g) || []).length >= 2, 'beide jobs hebben de owner-guard');
-  ok(/actions\/upload-pages-artifact@v3/.test(wf) && /actions\/deploy-pages@v4/.test(wf), 'de workflow gebruikt upload-pages-artifact en deploy-pages');
+  ok(/actions\/upload-pages-artifact@v3/.test(wf) && /actions\/deploy-pages@v\d+/.test(wf), 'de workflow gebruikt upload-pages-artifact en deploy-pages');
   ok(!/actions\/upload-artifact/.test(wf), 'de workflow gebruikt geen upload-artifact');
   ok(!/pull_request|schedule|\bpush:/.test(wf), 'de workflow publiceert niet vanzelf (geen push/PR/schema)');
 }

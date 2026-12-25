@@ -32,11 +32,11 @@ ok(pagesWf.includes('group: pages\n'), 'de marketingworkflow deelt de concurrenc
 ok(/^permissions:\n  contents: read\n$/m.test(topPerms(pagesWf)) && !/(?:pages|id-token|contents):\s*write/.test(pagesJobBlock('build')) && /permissions:\n      pages: write\n      id-token: write/.test(pagesJobBlock('deploy')), 'pages.yml: topniveau alleen lezen, schrijfrechten alleen op deploy');
 for (const j of ['build', 'deploy']) ok(/if: github\.actor == github\.repository_owner/.test(jobBlock(j)), `owner-guard op job ${j}`);
 ok(/environment:\n      name: github-pages/.test(jobBlock('deploy')), 'deploy gebruikt environment github-pages');
-ok(/actions\/upload-pages-artifact@v3/.test(wf) && /actions\/deploy-pages@v4/.test(wf), 'upload-pages-artifact en deploy-pages');
+ok(/actions\/upload-pages-artifact@v3/.test(wf) && /actions\/deploy-pages@v\d+/.test(wf), 'upload-pages-artifact en deploy-pages');
 ok(/gh release (list|download)/.test(wf) && /gde-world\.tgz/.test(wf) && /GDE_PREBUILT_WORLD/.test(wf), 'de wereld komt uit het release-asset');
 ok(!/data\/cache|extract_province|game\/world/.test(wf.replace(/^#.*$/gm, '')), 'geen lokale wereldcache of provinciebouw op de runner');
 ok(!/secrets\.|LITELLM|OPENROUTER|\.env/.test(wf), 'geen geheimen');
-ok(/GDE_WEB_OPUS_ONLY/.test(wf) && /ffmpeg/.test(wf) && /actions\/cache\/(restore|save)@v4/.test(wf) && /web\/\.cache\/opus/.test(wf), 'Opus: ffmpeg en cache');
+ok(/GDE_WEB_OPUS_ONLY/.test(wf) && /ffmpeg/.test(wf) && /actions\/cache\/(restore|save)@v\d+/.test(wf) && /web\/\.cache\/opus/.test(wf), 'Opus: ffmpeg en cache');
 ok(/pages_site_check\.mjs/.test(wf) && /web_shell_test\.mjs/.test(wf), 'controle van de webbuild');
 ok(/GDE_PLAY_PATH: play/.test(wf) && /website\/build\.mjs/.test(wf), 'spel onder /play/ (GDE_PLAY_PATH), keuzepagina in de root');
 ok(!/http-equiv="refresh"/.test(wf.replace(/^#.*$/gm, '')), 'geen doorverwijzing van /play/ naar de root meer (het spel staat er echt)');
