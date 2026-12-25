@@ -1034,7 +1034,8 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
       else {
         const lvl = { z: Number.isFinite(levelOf(p)) ? levelOf(p) : 0, pen: LEVEL_PEN_START_M };
         const cs = snapToRoad(map, p.x, p.y, mode, lvl, false, true);
-        const q = cs ? landRoute(world, berth ? { ...target, x: berth.x, y: berth.y } : target, mode, { x: cs.x, y: cs.y, inVehicle: p.inVehicle }) : null;
+        // a clear line only counts nearby: without this bound the line ran 300 m across country past a street 42 m away
+        const q = cs && cs.d <= CITY_SNAP_OK_M ? landRoute(world, berth ? { ...target, x: berth.x, y: berth.y } : target, mode, { x: cs.x, y: cs.y, inVehicle: p.inVehicle }) : null;
         if (q && q.length > 1) pts = [[p.x, p.y], ...(Math.hypot(q[0][0] - cs.x, q[0][1] - cs.y) < 0.5 && Math.hypot(q[1][0] - cs.x, q[1][1] - cs.y) < 0.5 ? q.slice(1) : q)];
       }
     }
