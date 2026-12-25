@@ -130,10 +130,15 @@ for (const { naam, box } of AREAS) {
     tel.doorgang++;
     try { buildBuildingMesh(b); } catch (e) { continue; }
     b._geo3dParts = null;
+    // het poortgebouw is sinds ADR 0077 een hero-model zonder deur (planReady zegt nee: geen interieur in het spel); de
+    // regel zelf blijft op zijn voetafdruk gecontroleerd, voor als het weer een deur krijgt (#1846)
+    if (b.name === 'Munsterse Poort') {
+      const s = spotFor(spotIdx, b.pts, b.entrance || null);
+      poort = { plan: planInterior(b, { spot: s, passages: ps }), ps, zonder: planInterior(b, { spot: s }) };
+    }
     if (!planReady(b)) continue;
     const spot = spotFor(spotIdx, b.pts, b.entrance || null);
     const plan = planInterior(b, { spot, passages: ps });
-    if (b.name === 'Munsterse Poort') poort = { plan, ps, zonder: planInterior(b, { spot }) };
     if (plan.why === 'passage') tel.passage++;
     if (!plan.ok) continue;
     tel.betreedbaar++;
