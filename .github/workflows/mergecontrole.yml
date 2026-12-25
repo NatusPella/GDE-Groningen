@@ -54,7 +54,7 @@ jobs:
           if [ -f mergecontrole.txt ]; then
             { echo '## Mergecontrole'; echo; echo '```'; cat mergecontrole.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mergecontrole

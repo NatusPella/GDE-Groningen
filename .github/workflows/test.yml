@@ -149,7 +149,7 @@ jobs:
             echo "Geen rapport: dit deel is afgebroken voor het klaar was." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: testrapport-${{ matrix.os }}-deel${{ matrix.shard }}
@@ -186,7 +186,7 @@ jobs:
           node scripts/ci/test_summary.mjs rapport --titel="Testrapport (alle delen)" | tee -a "$GITHUB_STEP_SUMMARY"
           test "${{ needs.test.result }}" = success
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: testrapport

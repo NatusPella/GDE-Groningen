@@ -76,7 +76,7 @@ jobs:
           mkdir -p rapport
           node scripts/ci/nacht.mjs --taak="$TAAK" --zaad="${ZAAD_INVOER:-}" --runnummer="$RUNNUMMER" --uit=rapport
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: nacht-${{ matrix.taak }}

@@ -151,7 +151,7 @@ jobs:
           test "$NAAM" = "$PAKKET" || { echo "versionName $NAAM wijkt af van package.json $PAKKET"; exit 1; }
           test "$CODE" -gt 0 || { echo "versionCode $CODE is niet positief"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gde-groningen-debug-apk
           path: android/out/gde-groningen-debug.apk

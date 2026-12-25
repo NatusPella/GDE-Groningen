@@ -141,7 +141,7 @@ jobs:
             test -s "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact_name }}
           path: |
