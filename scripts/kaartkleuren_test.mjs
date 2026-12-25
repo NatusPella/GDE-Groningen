@@ -1,7 +1,7 @@
 // De kaartkleuren komen uit de ds-tokens (game/js/kaartkleuren.js): de terugval is gelijk aan ds-tokens.css,
 // de rollen van INK (mapstyle.js) zijn die tokens, en de tekenkleuren van de kaart blijven leesbaar.
 import fs from 'node:fs';
-import { DS_TERUGVAL, dsKleur, kaartTintSterkte, kaartLabel, hexA, contrast, meng, KAART_ROLLEN, kaartInk, gebiedKleuren, kaartLand, WATER_BLAUW, KAART_PALET_VERSIE, PIRAMIDE_OUD, piramideNieuw, herkleurRaster, markerRollen, markerKleuren, MARKER_ROL, glyphOp } from '../game/js/kaartkleuren.js';
+import { DS_TERUGVAL, dsKleur, kaartTintSterkte, kaartLabel, hexA, contrast, meng, KAART_ROLLEN, kaartInk, gebiedKleuren, kaartLand, ZEEF3, WATER_BLAUW, KAART_PALET_VERSIE, PIRAMIDE_OUD, piramideNieuw, herkleurRaster, markerRollen, markerKleuren, MARKER_ROL, glyphOp } from '../game/js/kaartkleuren.js';
 import { INK, MAP_PALETTE, MINI_PALETTE, ICON_FILL, ICON_RIM, LABEL } from '../game/js/mapstyle.js';
 
 let n = 0, fails = 0;
@@ -46,13 +46,13 @@ ok(MAP_PALETTE.meadow === L.kaart.meadow && MINI_PALETTE.meadow === L.mini.meado
 ok(fs.readFileSync(new URL('../DESIGN_SYSTEM.md', import.meta.url), 'utf8').includes('grachtwater groenblauw `' + WATER_BLAUW + '`'), 'het water is het grachtwater van DESIGN_SYSTEM.md');
 ok(meng('#000000', '#ffffff', 0.5) === '#808080' && meng('#102030', '#102030', 0.7) === '#102030', 'meng');
 const P0 = dsKleur('papier'), I0 = dsKleur('ink-inkt'), B0 = dsKleur('ink-bord');
-ok(L.kaart.major === I0 && L.kaart.road === dsKleur('inkt-zacht') && L.kaart.rail === I0 && L.kaart.railTie === P0, 'wegen, spoor en bielzen uit inkt en papier');
+ok(L.kaart.majorFill === ZEEF3.hoofdweg && L.kaart.roadFill === dsKleur('wit') && L.kaart.rail === I0 && L.kaart.railTie === P0, 'witte straten, oranje hoofdwegen, spoor en bielzen uit inkt en papier');
 ok(L.kaart.meadow === meng(P0, dsKleur('papier-2'), 0.35) && contrast(L.kaart.meadow, P0) < 1.2, 'het land is crèmepapier');
 // 22-11: de Wereldkleur bepaalt de sterkte van de vlaktinten (uit 1,25, subtiel 1, drukwerk 0,8); lijnen, papier en inkt blijven gelijk
 const sterkte = [0, 0.4, 0.65].map((m) => kaartTintSterkte(m));
 ok(sterkte[0] > sterkte[1] && sterkte[1] > sterkte[2] && Math.abs(sterkte[1] - 0.97) < 0.05 && kaartTintSterkte(9) === 0.8 && kaartTintSterkte(-1) === 1.25, 'tintsterkte: uit sterker dan subtiel sterker dan drukwerk');
 const L0 = kaartLand(0), L1 = kaartLand(0.65);
-ok(L0.kaart.park === meng(P0, B0, 0.16 * 1.25) && L1.kaart.park === meng(P0, B0, 0.16 * 0.8), 'uit en drukwerk: de parktint volgt de sterkte');
+ok(L0.kaart.park === meng(P0, ZEEF3.park, 1) && L1.kaart.park === meng(P0, ZEEF3.park, 0.8 * 0.8), 'uit en drukwerk: de parktint volgt de sterkte');
 ok(L.kaart.major === L0.kaart.major && L.kaart.road === L1.kaart.road && L.kaart.meadow === L1.kaart.meadow && L0.kaart.meadow === L1.kaart.meadow, 'lijnen en papier volgen de Wereldkleur niet');
 ok(['park', 'forest', 'tree', 'water'].every((n) => L0.kaart[n] !== L1.kaart[n]), 'uit en drukwerk verschillen in de vlaktinten');
 ok(typeof kaartLabel().tekst === 'string' && kaartLabel().tekst === I0 && kaartLabel().halo === P0, 'labels: inkt met een papieren halo');

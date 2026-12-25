@@ -245,7 +245,7 @@ function prompt(w) {
 function secondary(w) {
   if (game || hoofdspeler(w).inVehicle) return [];
   if (Math.hypot(hoofdspeler(w).x - ORIGIN.x, hoofdspeler(w).y - ORIGIN.y) > 120) return [];
-  return [{ id: 'skatepark-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Skatepark Stadspark', sub: 'Loop naar de ingang en druk E', kind: 'place' }];
+  return [{ id: 'skatepark-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Skatepark Stadspark', sub: 'Loop naar de ingang en druk {E}', kind: 'place' }];
 }
 
 function interact(w) {
@@ -607,7 +607,7 @@ export const SKATEPARK = {
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
     const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'skatepark'));
-    return { name: 'Skatepark Stadspark', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'hellingen, leuningen en kunstjes, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'skatepark', where: 'het skatepark in het Stadspark', hint: 'loop naar de ingang en druk E' };
+    return { name: 'Skatepark Stadspark', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'hellingen, leuningen en kunstjes, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'skatepark', where: 'het skatepark in het Stadspark', hint: 'loop naar de ingang en druk {E}' };
   },
   runs: () => runs,
 };

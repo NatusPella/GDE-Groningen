@@ -15,6 +15,8 @@
   /* #868: de menutekst wordt met --mz verkleind; deze vloer houdt kleine regels op
      12 schermpixels, net als --hud-min in de HUD. */
   --menu-min: calc(13px / var(--mz));
+  /* WCAG 2.2 SC 2.5.8: zoom-compensated 24 CSS px minimum pointer target floor */
+  --target-min: calc(24px / var(--mz, 1));
   /* 1024x600 (zie issue 1013): de stage zoomt dan 0,53; de tekstrollen van het menu houden hun ontwerpmaat en nooit minder dan 13 schermpixels */
   --ds-t-body: max(20px, var(--menu-min));
   --ds-t-label: max(16px, var(--menu-min));
@@ -113,15 +115,15 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 
 /* buttons: one primary, ghost, quiet text */
 .m-bp, .m-bg, .m-bt { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--ds-font-kop); text-align: center; flex: none; }
-.m-bp { height: 56px; padding: 0 32px; border-radius: 8px; background: var(--g); color: var(--ds-c-glas); font-size: 26px; letter-spacing: 0.06em; transition: background 0.2s; }
+.m-bp { height: 56px; min-width: var(--target-min); min-height: var(--target-min); padding: 0 32px; border-radius: 8px; background: var(--g); color: var(--ds-c-glas); font-size: 26px; letter-spacing: 0.06em; transition: background 0.2s; }
 .m-bp[hidden], .m-bg[hidden], .m-bt[hidden] { display: none; } /* display:inline-flex hierboven wint anders van het hidden-attribuut (knop Stel voor aan iedereen bij een solospeler) */
 .m-bp:hover:not(:disabled) { background: var(--ds-c-licht-groen); }
 .m-bp:disabled { background: color-mix(in srgb, var(--ds-c-creme) 14%, transparent); color: color-mix(in srgb, var(--ds-c-creme) 50%, transparent); }
 .m-bp svg, .m-bg svg, .m-bt svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.m-bg { height: 56px; padding: 0 24px; border-radius: 8px; color: var(--ink); font-size: 24px; letter-spacing: 0.06em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 24%, transparent); transition: background 0.2s; }
+.m-bg { height: 56px; min-width: var(--target-min); min-height: var(--target-min); padding: 0 24px; border-radius: 8px; color: var(--ink); font-size: 24px; letter-spacing: 0.06em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 24%, transparent); transition: background 0.2s; }
 .m-bg:hover:not(:disabled) { background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); }
 .m-bg:disabled { opacity: 0.45; }
-.m-bt { height: 40px; gap: 8px; font-size: 22px; letter-spacing: 0.06em; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); transition: color 0.2s; }
+.m-bt { height: 40px; min-width: var(--target-min); min-height: var(--target-min); gap: 8px; font-size: 22px; letter-spacing: 0.06em; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); transition: color 0.2s; }
 .m-bt:hover:not(:disabled) { color: var(--ink); }
 .m-bt:disabled { opacity: 0.4; }
 .m-bt.danger, .m-danger { color: var(--redtx); }
@@ -137,31 +139,31 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 .m-kc svg { width: 1.15em; height: 1.15em; }
 .m-kc.dark { background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ds-c-glas) 50%, transparent); color: var(--ds-c-glas); }
 .m-foot { position: absolute; right: 80px; bottom: 3.7%; height: 32px; display: flex; align-items: center; gap: 32px; }
-.m-hint { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; color: color-mix(in srgb, var(--ds-c-creme) 75%, transparent); white-space: nowrap; text-shadow: 0 1px 6px color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); }
+.m-hint { display: inline-flex; align-items: center; min-width: var(--target-min); min-height: var(--target-min); gap: 10px; font-size: 18px; color: color-mix(in srgb, var(--ds-c-creme) 75%, transparent); white-space: nowrap; text-shadow: 0 1px 6px color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); }
 .m-hint:hover { color: var(--ink); }
 .m-hint .pm-pad-g svg { width: 30px; height: 30px; }
 .m-kgap { width: 0; }
 
 /* controls: switch, slider, picker, search, bar, medal, fact */
-.m-sw { position: relative; width: 56px; height: 32px; border-radius: 16px; background: color-mix(in srgb, var(--ds-c-creme) 18%, transparent); flex: none; transition: background 0.2s; appearance: none; -webkit-appearance: none; cursor: pointer; margin: 0; border: 0; }
-.m-sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); transition: left 0.2s, background 0.2s; }
+.m-sw { position: relative; width: 56px; height: 32px; min-width: var(--target-min); min-height: var(--target-min); border-radius: 999px; background: var(--ds-glas-rand); flex: none; transition: background 0.2s; appearance: none; -webkit-appearance: none; cursor: pointer; margin: 0; border: 0; }
+.m-sw::after { content: ''; position: absolute; top: 50%; left: 4px; width: 24px; height: 24px; transform: translateY(-50%); border-radius: 50%; background: var(--ink); transition: left 0.2s, background 0.2s; }
 .m-sw:checked, .m-sw[aria-checked="true"] { background: var(--g); }
 .m-sw:checked::after, .m-sw[aria-checked="true"]::after { left: 28px; background: var(--ds-c-glas); }
 .m-sw:disabled { opacity: 0.45; cursor: default; }
-.m-sl { position: relative; width: 280px; height: 28px; flex: none; appearance: none; -webkit-appearance: none; background: transparent; margin: 0; cursor: pointer; --fill: 50%; }
-.m-sl::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-creme) 85%, transparent) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
+.m-sl { position: relative; width: 280px; height: 28px; min-width: var(--target-min); min-height: var(--target-min); flex: none; appearance: none; -webkit-appearance: none; background: transparent; margin: 0; cursor: pointer; --fill: 50%; }
+.m-sl::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-creme) 85%, transparent) var(--fill), var(--ds-glas-rand) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 .m-sl::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 0; box-shadow: 0 1px 4px color-mix(in srgb, var(--ds-c-ink-inkt) 50%, transparent); }
-.m-li.sel .m-sl::-webkit-slider-runnable-track, .m-li:focus-within .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--g) var(--fill), color-mix(in srgb, var(--ds-c-creme) 18%, transparent) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
+.m-li.sel .m-sl::-webkit-slider-runnable-track, .m-li:focus-within .m-sl::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--g) var(--fill), var(--ds-glas-rand) var(--fill)) /* ds3-effect: voortgang van de schuif, harde stop bij --fill */; }
 .m-sl:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 14px; }
 .m-sl:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--g), 0 1px 4px color-mix(in srgb, var(--ds-c-ink-inkt) 50%, transparent); }
 .m-pk { display: inline-flex; align-items: center; gap: 4px; flex: none; }
-.m-pk button { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); }
+.m-pk button { width: 40px; height: 40px; min-width: var(--target-min); min-height: var(--target-min); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); }
 .m-pk button:hover:not(:disabled) { background: color-mix(in srgb, var(--ds-c-creme) 6%, transparent); color: var(--ink); }
 .m-pk button:disabled { opacity: 0.3; }
 .m-pk button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .m-pk output { min-width: 168px; text-align: center; font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.04em; }
 .m-val { font-family: var(--ds-font-kop); font-size: 24px; letter-spacing: 0.04em; width: 64px; text-align: right; flex: none; }
-.m-inp { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 20px; border-radius: 28px; background: color-mix(in srgb, var(--ds-c-glas) 60%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 16%, transparent); }
+.m-inp { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 20px; border-radius: 28px; background: color-mix(in srgb, var(--ds-c-glas) 60%, transparent); box-shadow: inset 0 0 0 1px var(--ds-glas-rand); }
 .m-inp svg { width: 22px; height: 22px; flex: none; color: var(--mut); fill: none; stroke: var(--mut); stroke-width: 2; stroke-linecap: round; }
 .m-inp input { flex: 1; min-width: 0; height: 100%; font-size: 20px; outline: none; cursor: text; }
 .m-inp input::placeholder { color: color-mix(in srgb, var(--ds-c-creme) 62%, transparent); }
@@ -193,7 +195,7 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 .m-more { display: block; width: 100%; padding: 12px 24px 16px; font-size: 18px; text-align: left; color: var(--mut); border-radius: 8px; flex: none; }
 .m-more:hover { color: var(--ink); }
 .m-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 16px 24px; flex: none; }
-.m-chip { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 18px; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); white-space: nowrap; transition: background 0.2s, color 0.2s; }
+.m-chip { height: 40px; min-width: var(--target-min); min-height: var(--target-min); padding: 0 16px; border-radius: 20px; font-size: 18px; color: color-mix(in srgb, var(--ds-c-creme) 72%, transparent); white-space: nowrap; transition: background 0.2s, color 0.2s; }
 .m-chip:hover { color: var(--ink); }
 .m-chip[aria-checked="true"] { background: color-mix(in srgb, var(--ds-c-creme) 12%, transparent); color: var(--ink); }
 .m-chip span { opacity: 0.75; margin-left: 4px; }

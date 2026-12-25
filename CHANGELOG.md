@@ -8,6 +8,48 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+
+## [0.72.0] - 2026-12-25
+- Toetsaanwijzingen staan nu overal als toetsplaatje of knop die past bij wat je gebruikt (toetsenbord, controller of aanraakscherm) en volgen je eigen toetsinstellingen; "Klik op" is in de kaartuitleg "Kies" geworden. Samen spelen: ieder ziet de aanwijzingen voor het eigen apparaat.
+- Samen spelen: valt de verbinding met de openbare servers weg, dan probeert de serverlijst het zelf een paar keer opnieuw en is er een knop Opnieuw proberen; een lijst die niet meer wordt bijgewerkt zegt dat, en bij een zoekterm zie je hoeveel sessies passen (#1793). Samen spelen: per speler in het eigen menu; een openbare sessie komt na herstel terug in de lijst, een privésessie nooit.
+- Samen spelen: een vreemd of kapot antwoord via de openbare servers sluit je uitnodiging niet meer af; je medespeler kan daarna nog gewoon aansluiten (#1796). Samen spelen: geldt voor wie de sessie opende.
+- Veiliger poorten openen bij Samen spelen met een IP-adres: het spel praat alleen nog met het apparaat dat zelf antwoordde in je thuisnetwerk (#1807). Samen spelen: alleen op het apparaat van wie de sessie opende.
+- Beter leesbaar: de radiozender op de snelheidsmeter, het bord voor de maximumsnelheid bij te hard rijden, waarschuwingslabels, lege tabbladen en schakelaars in de menu's hebben meer contrast (#1808). Samen spelen: lokaal bij iedereen.
+- Knoppen, schakelaars en schuiven in de menu's blijven ook op een klein scherm groot genoeg om aan te klikken of aan te tikken (#1818). Samen spelen: lokaal bij iedereen.
+- Met toetsenbord of controller zie je weer een duidelijke rand om elk gekozen tabblad in het pauzemenu en om de knoppen van het beeldadvies (#1821). Samen spelen: lokaal bij iedereen.
+- Schermlezers horen nu goed welke knop of rij gekozen is, onder meer in de lift, de spelerslijst en de voetbalselectie (#1792). Samen spelen: lokaal bij iedereen.
+- Website: de knop om de link te kopiëren blijft leesbaar als je hem aanwijst of kiest (#1797). Samen spelen: niet van toepassing.
+- Bij de eerste start wacht je niet meer op de beeldmeting: het spel begint meteen en meet op de achtergrond welke beeldstand bij je computer past. Samen spelen: dit gebeurt bij elke speler voor het eigen spel.
+- Geparkeerde auto's in de verte verschijnen nu geleidelijk, ook als het even duurt voor ze klaarstaan; voorheen ploften ze er dan alsnog in (#1548). Samen spelen: lokaal bij iedereen.
+- De achterruitjes van de bestelbus, de geldwagen en de snackwagen zijn echte ramen: je kijkt de laadruimte in. Bij de midibus en de streekbus zit er geen donkere plaat meer achter het glas van de deuren (#1739). Samen spelen: alleen beeld, bij iedereen gelijk.
+- Eten, vis of een EHBO-doos gebruik je nu tijdens het spelen: met = (aanpasbaar), via Eten & EHBO in het acties-wiel, of op een aanraakscherm via Meer > Eten (PR 1778). Samen spelen: per speler, uit je eigen voorraad, ook als gast.
+- Downloadpagina: de knoppen werken ook voor pre-releases, met korte installatiehulp per apparaat (PR 1777). Samen spelen: niet van toepassing, dit is de website.
+- Downloadpagina: beter te bedienen met toetsenbord en schermlezer, en de kaart voor jouw apparaat staat echt vooraan (PR 1802). Samen spelen: niet van toepassing, dit is de website.
+- Export, kopie en import van een opgeslagen spel nemen nu ook de voortgang mee die bij dat spel hoort, zoals prestaties, verkende streken, bezit, garage, boerderij en loopbaan (PR 1776). Samen spelen: per speler, op het eigen apparaat.
+- Dedicated server: het bewaren van de wereldstand houdt het spel niet meer op (PR 1774). Samen spelen: alleen voor wie zelf een server draait; spelers merken niets anders.
+- In de webversie komen de geluiden die het spel meteen nodig heeft (menu, deuren, voetstappen, winkels) in een keer binnen en worden ze bij het opstarten zonder tussenpauze klaargezet (#1769). Samen spelen: lokaal bij iedereen.
+- Live treinen: de app houdt van de landelijke feed alleen de ritten over die een station uit het spel aandoen, en de borden verwerken die met minder werk (#1770, #1790). Samen spelen: elke speler haalt de eigen stand op.
+- Overwegen worden pas opgebouwd als je in de buurt komt en na verloop van tijd weer opgeruimd, met minder losse onderdelen per overweg (#1772). Samen spelen: alleen beeld, lokaal bij iedereen.
+
+- Schermlezers horen nu de laadstatus en een laadfout, en het startmenu volgt de Tab-toets goed. Samen spelen: lokaal bij ieder.
+- Start je in de eerste twee minuten een minispel, dan krijg je de uitleg nu meteen. Samen spelen: lokaal bij ieder die het minispel speelt.
+- Een nieuw spel stel je nu in op één scherm: moeilijkheid, startwoning en het uiterlijk en de kleding van Tammo en Tessa, met een voorbeeld. Alles staat al op standaard, dus met Spel starten begin je meteen. Bij het instellen van het beeld zie je nu ook hoe je dat overslaat. Samen spelen: ieder die een nieuw spel begint, kiest dit voor het eigen spel.
+- Na een mislukte verhaalmissie staan Opnieuw proberen, Missie overslaan en Lichte hulp samen op de faalkaart. Overslaan vraagt om een tweede druk op de toets en noemt wat je mist; de losse meldingen achteraf zijn weg. Op controller en aanraakscherm blijft de vraag om hulp een apart scherm. Samen spelen: ieder ziet dit alleen voor het eigen verhaal, overslaan in een groep vraagt eerst akkoord.
+- Een beschadigd opgeslagen spel heeft nu op de kaart zelf een knop Verwijderen; het spel vraagt eerst om bevestiging (vasthouden). Samen spelen: lokaal bij iedereen, ieder verwijdert alleen eigen opgeslagen spellen.
+- Samen spelen: je kunt nu een uitnodigingslink kopiëren. Wie erop klikt krijgt eerst de vraag of hij mee wil doen; zonder ja wordt er niets verbonden. Komt de link binnen terwijl je al speelt, dan pauzeert het spel en vraagt het eerst; in het menu vóór het spel of als je al samen speelt zie je alleen de code. Samen spelen: voor wie wordt uitgenodigd; de geïnstalleerde versie op de pc opent ook gde://-links.
+- Website: de trailerknop en het logo heten voor schermlezers en spraakbediening nu zoals de tekst die je ziet. Samen spelen: n.v.t. (alleen de website).
+- Instellingen openen vanuit het hoofdmenu laat nu zien dat het laadt, en een tweede klik of toets doet intussen niets; de voet van het laadscherm schijnt niet meer door de startkaarten heen. Samen spelen: lokaal bij iedereen.
+- Het foutrapport en de lijst met haperingen kopiëren nu op dezelfde betrouwbare manier als de rest van het spel, ook in de desktopversie. Samen spelen: lokaal bij iedereen.
+- Website: de tabellen op de hulppagina's zijn beter voor schermlezers en passen op een smal scherm. Samen spelen: n.v.t. (alleen de website).
+- Website: op een telefoon staan de beschrijvingen nu onder de beelden en blijft de ondertitel in de kop staan; de beeldenreeks meldt aan schermlezers waar je bent. Samen spelen: n.v.t. (alleen de website).
+- De tweede keer dat je het spel opstart, sta je ongeveer een seconde eerder bij het titelscherm (#1594). Samen spelen: lokaal bij iedereen.
+- Samen spelen: wie het spel opende kan nu ook meerijden in de trein van een gast, met hetzelfde loon, en als meerijder om het stuur vragen of het krijgen (#1565). Samen spelen: elke speler kan hetzelfde.
+- Samen spelen: onderin staat nog maar één vraag tegelijk; J en N horen bij de kaart die je ziet, en wat vanzelf verloopt gaat voor. Grote vensters en het ritkaartje van een vrachtrit wachten op het pauzemenu en filmpjes. Samen spelen: voor elke speler gelijk.
+- De picknickers in het Noorderplantsoen zitten nu echt op het gras, met de benen boven de grond, en eten, drinken en praten met iets in de hand (#1756). Samen spelen: lokaal bij iedereen, uit dezelfde plek en tijd.
+- Kaal en kortgeknipt haar hebben geen hoekige gaten en randen meer bij het oor en in de nek: het hoofd is nu een gladde schedel met een rustige haarlijn (#1611). Samen spelen: lokaal bij iedereen.
+- Bij het opstarten haalt het spel meer gegevensbestanden tegelijk op in plaats van na elkaar. Samen spelen: lokaal bij iedereen.
+- Het vaarwegennet wordt nu op de achtergrond ingelezen en in kleine stukjes opgebouwd, zodat het beeld daarbij niet in één keer hoeft te wachten. Samen spelen: lokaal bij iedereen.
+- De brugcorrecties en gevelgegevens worden nu ook gevonden door de rekenhulp op de achtergrond; die kreeg ze eerder niet binnen. Samen spelen: lokaal bij iedereen.
 - Extra beveiliging: het spel dwingt nu het volledige inhoudsbeleid (CSP) af, in de app en in de webversie, zodat vreemde scripts niet kunnen draaien (#1602). Samen spelen: lokaal bij iedereen. De telefoonapp houdt nog de beperkte regels.
 - Na een korte sprong worden de gebouwen op de bestemming nu ook vooraf klaargezet als de kaart daar nog aan het laden was (#1299). Samen spelen: lokaal bij iedereen.
 - Verkeersruzie: een ruziemaker met iets in de hand betaalt nu echt 20 euro meer vergoeding; dat bedrag viel altijd weg (#1298). Samen spelen: de ruzie draait bij wie het spel opende, zoals voorheen.
@@ -20,6 +62,33 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Op hotel- en flatverdiepingen en in appartementen gaat de camera niet meer door tussenwanden (#1556). Samen spelen: lokaal bij iedereen.
 - Nieuw op de weg: een streekbus van 12 meter, een trekker met oplegger op bedrijventerreinen, een herenfiets en namen op bussen en vrachtwagens (#1723). Samen spelen: het model gaat mee in de snapshot, dus iedereen ziet hetzelfde voertuig.
 - Vier tussenfilmpjes zijn opnieuw in beeld gezet: je ziet vaker twee figuren tegelijk, in twee ervan een totaalbeeld van de plek, en in één scène stapt Tammo dichter naar Tessa toe (#1659). Samen spelen: wie meekijkt ziet dezelfde beelden.
+- Bedrijven heeft geen tussenscherm Overzicht meer: je opent meteen je eigen bedrijf. Samen spelen: per speler.
+- Te koop is een kaart met spelden: kies Land, Panden of Woningen, tik een speld aan en koop met de gele knop bovenaan. Geen lijst en geen 'x van y' meer. Samen spelen: per speler, je ziet je eigen aanbod en er gaat niets over het netwerk.
+- In Bedrijven heeft de boerderij een trekker als teken in plaats van een schuur, de snackwagen een burger, en staat de club onder die naam. Samen spelen: per speler, lokaal bij iedereen.
+- Spullen en Garage hebben dezelfde indeling als de rest van het menu: tegels met een groot plaatje, de keuze rechts met één gele knop, en een rode knop voor weggooien en verkopen. Zoeken, sorteren en filteren zijn weg; per voertuig zie je snelheid, optrekken en besturing als blokjes, en Pimpen brengt je naar de tuning. Samen spelen: per speler, lokaal bij iedereen, zonder nieuwe berichten.
+- Samen spelen: de spelerskaarten zijn niet meer afgesneden, een speler die weg is krijgt één korte zin en bij Uitnodigen staat de echte code groot met een gele knop Kopieer code. Samen spelen: per speler, geen nieuwe berichten.
+- Voetbal: de Stand en de Tactiek hebben geen 'x van y' of lange uitleg meer maar stipjes en korte woorden; de kalender toont een streepje voor wat nog niet bekend is, en bij Club staat het stadion met een foto. Samen spelen: lokaal bij iedereen.
+- De lijst met openbare sessies heeft stipjes voor het aantal spelers en minder tekst. Samen spelen: lokaal bij iedereen, aan de sessies zelf verandert niets.
+- Het foutscherm bij een mislukte start heeft Opnieuw laden en Kopieer fout naast elkaar, zonder halve balk. Samen spelen: lokaal bij iedereen.
+- Op een telefoon in liggende stand ligt de knop Rennen niet meer over de minimap, ook niet op een breed scherm. Samen spelen: lokaal bij iedereen.
+- Tijdens het rijden is het teken in de doelbalk weer de groene afslag, ook bij je eigen doel. Samen spelen: per speler.
+- De plekkaart toont Reis erheen als rij tegels met teken, duur en prijs, met een kruisje om te sluiten; kan er geen vervoer heen, dan blijft de reden zichtbaar. Samen spelen: per speler.
+- Dichtstbij heeft een kop en acht tegels, nu ook met Dokter en Bus. Samen spelen: per speler.
+- Op de kaart staan stipjes voor de streken in plaats van "x van y", Lagen heeft geen teller meer, de legenda is korter en de donkere rand is zachter. Samen spelen: per speler.
+- Winkels, kledingkast en tuning hebben dezelfde stijl: grote plaatjes, korte namen, één gele knop. Samen spelen: per speler.
+- Instellingen zijn korter gelabeld en staan onder Systeem, met een voorbeeldplaatje bij elke groep. Samen spelen: per speler, lokaal bij iedereen.
+- De kaart heeft nieuwe pictogrammen en helderdere straten op de minimap. Samen spelen: per speler.
+- Met een controller springt het schermtoetsenbord niet meer vanzelf over de lijst met openbare sessies, en B sluit die lijst niet meer terwijl je typt. Samen spelen: lokaal bij iedereen.
+- De plekkaart zegt weer waarom je ergens niet heen kunt reizen. Samen spelen: per speler.
+- De lijst met openbare sessies heeft een nieuwe indeling, met Hosten en Code naast elkaar. Samen spelen: lokaal bij iedereen, aan de sessies zelf verandert niets.
+- Nieuw menu: beeld eerst, met de tabs Nu, Kaart, Spelen, Bedrijven, Spullen, Samen en Systeem. Bedrijven verschijnt zodra het verhaal zover is. Een klik ververst alleen het deel dat verandert. Samen spelen: iedere speler heeft een eigen menu, niets is hostrecht.
+- Nu laat zien waar je mee bezig bent, met één knop om verder te gaan. Samen spelen: per speler.
+- Spelen zet verhaal, vervoer, werk en sport als tegels bij elkaar; wat je nog niet kent blijft geheim. Samen spelen: per speler.
+- Boerderij, voetbalclub, snackwagen en Te koop werken met tegels links en de keuze rechts. Met B ga je van de knop terug naar de tegel. Samen spelen: per speler.
+- Rustiger beeld tijdens het spelen: één doelbalk, blokjes in plaats van percentages en hints rechtsonder. Samen spelen: per speler.
+- De kaart en de minimap hebben nieuwe kleuren; op de kaart kies je lagen met tegels. Samen spelen: de kaartkeuzes zijn per speler.
+- Winkels, kleding, kapper en werkplaats hebben een nieuwe indeling, en bij de fietsenwinkel zie je de hele fiets. Samen spelen: per speler.
+- Hoofdmenu, laadscherm, Opslaan en Instellingen zijn opnieuw ingedeeld, met een teken en een woord bij elk onderdeel. Samen spelen: lokaal bij iedereen.
 - In het verkeer rijdt nu ook een containerwagen, vooral op bedrijventerreinen (#1723). Samen spelen: iedereen ziet dezelfde wagen, ook als gast.
 - In tussenfilmpjes doen de gezichten vaker mee: wie spijt betuigt, boos, verbaasd of blij praat, kijkt ook zo (#1659). Samen spelen: lokaal bij iedereen, uit dezelfde tekst dus voor iedereen gelijk.
 - Samen spelen: wie het spel opende kan nu met E als passagier meerijden in het voertuig dat een gast bestuurt (#1565). Samen spelen: elke speler kan bij elke andere meerijden.

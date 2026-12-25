@@ -39,7 +39,7 @@ export default {
   noIntro: false,
   allowWanted: false,
   blurb: 'Roep op de maat iets terug naar een Friese cabaretier',
-  tagline: 'Wacht op het groen en druk Spatie: een goed getimed grapje levert applaus op.',
+  tagline: 'Wacht op het groen en druk {SPACE}: een goed getimed grapje levert applaus op.',
   intro: [CABARET.intro, 'Tip: de pauze valt na elke grap. Daar zit je kans.'],
 
   anchor(map) {
@@ -159,7 +159,7 @@ export default {
       marker: null,
       help: d.phase === 'act',
       progress: `Voorstelling ${c.streak + 1}${c.earned ? ` · verdiend ${euro(c.earned)}` : ''}`,
-      goal: { label: 'Rij zeven', desc: d.phase === 'result' ? 'Applaus' : 'Druk Spatie in het groen' },
+      goal: { label: 'Rij zeven', desc: d.phase === 'result' ? 'Applaus' : 'Druk {SPACE} in het groen' },
     };
   },
 

@@ -2,7 +2,7 @@
 // De invoer wordt per stap naar het WASM-geheugen gekopieerd (typed arrays van de kern blijven gewone JS-arrays, dus geen views die losraken
 // als het geheugen groeit) en de uitvoer terug. Gebouwen en het hoogteveld staan blijvend in het geheugen en worden alleen opnieuw geplaatst
 // als hun arrays veranderen. Elke fout of afbreking laat de aanroeper op de JS-stap terugvallen.
-import { wasmEx, scratch, slotPut, slotPtr, wasmAbort, inScratch } from './loader.js';
+import { wasmEx, scratch, slotPut, wasmAbort, inScratch } from './loader.js';
 import { stepSim as stepSimJs } from '../sim/kernel.js';
 import { sampleHeights as sampleHeightsJs } from '../sim/height.js';
 import { writeInstanceMatrices as writeMatricesJs } from '../sim/meshwrite.js';
@@ -181,5 +181,3 @@ export function resolveCirclesAuto(store, xs, ys, radii, n, moved, scratchCand) 
   }
   return resolveCirclesJs(store, xs, ys, radii, n, moved, scratchCand);
 }
-
-export { slotPtr };

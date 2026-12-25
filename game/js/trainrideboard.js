@@ -4,7 +4,7 @@
 // resterende tijd) en de actie (toets IN de regel). Het HTML-deel is puur (test: scripts/trainrideboard_test.mjs); mountRideBoard
 // zet het in de pagina.
 import { icoon } from './icons.js';
-import { keyTextHtml } from './keycap.js';
+import { keyTextHtml, plainKeyText } from './keycap.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
 // next: naam van de volgende halte, dest: korte naam van de bestemming, left: minuten tot aankomst (heel getal, minstens 1),
@@ -17,7 +17,7 @@ export function rideBoardModel({ next = '', dest = '', left = 1, stopped = false
     next: next || dest,
     eta: `${dest} over ${min} min`,
     action: `{SPACE} ingedrukt houden: uitstappen bij ${dest}`,
-    aria: `${stopped ? 'Nu op de halte' : (eerste ? 'Volgende halte' : 'Laatste halte')} ${next || dest}. Aankomst in ${dest} over ${min} minuten. Houd spatie ingedrukt om bij ${dest} uit te stappen.`,
+    aria: plainKeyText(`${stopped ? 'Nu op de halte' : (eerste ? 'Volgende halte' : 'Laatste halte')} ${next || dest}. Aankomst in ${dest} over ${min} minuten. Houd {SPACE} ingedrukt om bij ${dest} uit te stappen.`),
   };
 }
 

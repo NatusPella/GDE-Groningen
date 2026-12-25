@@ -129,7 +129,7 @@ function start(w, sc) {
     const l = lichaamVan(w, d.slot);
     if (l) { l.x = d.auto.x; l.y = d.auto.y; l.angle = d.auto.angle || 0; l.vx = 0; l.vy = 0; }
     const erin = bestuurInstappenIn(w, d.slot, d.auto);
-    if (!erin.gedaan && w.coopMeld) w.coopMeld(d.slot, 'Stap in je heli en druk op E: bij het aftellen gaat iedereen samen weg.');
+    if (!erin.gedaan && w.coopMeld) w.coopMeld(d.slot, 'Stap in je heli en druk op {E}: bij het aftellen gaat iedereen samen weg.');
   }
   if (!board) board = createBoard(NAAM, '#e0644a');
   board.show();

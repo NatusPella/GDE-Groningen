@@ -4,6 +4,7 @@
 import { hoofdspeler } from './players.js';
 import { airKind } from './aircraftdamage.js';
 import { aircraftLightState, toggleLandingLight } from './aircraftlights.js';
+import { braceKeysHtml } from './keycap.js';
 
 const AIR_LIGHT_CSS = `#hud .hud-airlight{position:absolute;right:var(--hud-edge,46px);bottom:calc(var(--hud-edge,46px) + 150px);display:none;gap:8px;padding:4px 8px;font-size:13px;line-height:1.2;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:color-mix(in srgb, var(--ds-c-inkt) 66%, transparent);border-radius:8px;pointer-events:none}
 body.plane-flying #hud .hud-airlight,body.heli-flying #hud .hud-airlight{display:flex}
@@ -24,7 +25,7 @@ function build() {
   const d = document.createElement('div');
   d.className = 'hud-airlight';
   d.setAttribute('role', 'status');
-  d.innerHTML = '<span data-l="nav"><i></i>Navigatie</span><span data-l="landing"><i></i>Landing (L)</span>';
+  d.innerHTML = braceKeysHtml('<span data-l="nav"><i></i>Navigatie</span><span data-l="landing"><i></i>Landing ({L})</span>');
   hud.appendChild(d);
   return d;
 }

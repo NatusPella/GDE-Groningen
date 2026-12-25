@@ -75,6 +75,8 @@ Draai `node --check` op JavaScript dat je aanpast.
 
 ## Pull requests
 
+Voor automatische PR's geldt ook: houd de PR klein, claim snelheid alleen met een meting voor en na, en blijf van de menu- en HUD-bestanden af zolang de ombouw van ADR 0096 loopt.
+
 Maak een branch, houd de wijziging klein en gericht, en beschrijf wat je
 veranderde en hoe je het testte (het sjabloon helpt daarbij).
 

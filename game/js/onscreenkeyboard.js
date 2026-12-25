@@ -99,6 +99,9 @@ function teken() {
   root.dispatchEvent(new CustomEvent('osk-draw', { bubbles: true }));
 }
 
+// for a sheet whose own key listener was there first: the keyboard on top gets the controller's keys
+export const isOskOpen = () => !!st;
+
 /** Open het toetsenbord voor een veld. Geeft false als het veld er niet voor is of het al open staat. */
 export function openOsk(el) {
   if (st || !heeftOsk(el) || el.disabled || el.readOnly) return false;

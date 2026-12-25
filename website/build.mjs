@@ -142,9 +142,10 @@ function helpPagina(page) {
   <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../" aria-label="GDE Groningen – naar de marketingpagina">
-        <span class="brand-mark" aria-hidden="true">GDE</span>
+      <a class="brand" href="../">
+        <span class="brand-mark">GDE</span>
         <span class="brand-text">Groningen <small>Zomer vol misdaad</small></span>
+        <span class="sr-only"> – naar de marketingpagina</span>
       </a>
       <nav class="site-nav" aria-label="Hoofdnavigatie">
         <ul>
@@ -275,6 +276,7 @@ function sliderHtml(show) {
                 <div class="slider-dots" data-slider-dots></div>
                 <button type="button" class="slider-btn" data-slider-next aria-label="Volgende highlight">→</button>
               </div>
+              <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-slider-status></p>
             </div>
           </div>
         </section>`;
@@ -286,8 +288,8 @@ function showcaseHtml() {
   const tabs = SLIDESHOWS.map((show, i) => `
           <button type="button" class="showcase-tab" role="tab" id="tab-${htmlVeilig(show.id)}" aria-controls="slideshow-${htmlVeilig(show.id)}" aria-selected="${i === 0}" tabindex="${i === 0 ? '0' : '-1'}" data-slideshow-tab="${htmlVeilig(show.id)}">${htmlVeilig(show.kicker)}</button>`).join('');
   return `
-      <nav class="wrap showcase-tabs" role="tablist" aria-label="Beeldcategorieën" data-showcase-tabs>${tabs}
-      </nav>
+      <div class="wrap showcase-tabs" role="tablist" aria-label="Beeldcategorieën" data-showcase-tabs>${tabs}
+      </div>
       <div class="showcase-panels">${SLIDESHOWS.map(sliderHtml).join('\n')}
       </div>`;
 }

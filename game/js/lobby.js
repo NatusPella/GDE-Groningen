@@ -15,7 +15,7 @@
 // kamercode, lijst, verbinden, herstel en hostwissel vragen het niet nog een keer (#526).
 
 import { startKnop, foutUitleg } from './playerstatus.js';
-import { parseRoom } from './net/sigcrypto.js';
+import { parseRoom, formatRoom } from './net/sigcrypto.js';
 import { parseCode } from './net/pairing.js';
 import { wereldTekst, schoonNaam, filterEnSorteer, leeftijdTekst, leeftijdLang, LIJST, SORTERINGEN, SORTERING_LABEL } from './net/serverlijst.js';
 import { PROFIEL_KLEUREN, STANDAARD_KLEUR, isProfielKleur } from './coopidentiteit.js';
@@ -137,13 +137,59 @@ export function kamercodeUitTekst(tekst) {
   return null;
 }
 
-// Wat voor invoer is dit? Een kamercode of een adres/code voor de directe route.
+// Build a shareable invite link for a WebRTC room code. Direct/LAN codes (GDE2... or IP addresses)
+// are strictly excluded so no IP address ever appears in a shared link.
+export function buildInviteLink(code, { isDesktop = false, origin = '', pathname = '/' } = {}) {
+  const raw = String(code || '').trim();
+  if (!raw || /^\s*GDE2/i.test(raw) || /\b\d{1,3}(?:\.\d{1,3}){3}\b/.test(raw)) return '';
+  const parsed = parseRoom(raw);
+  if (!parsed.ok) return '';
+  const formatted = formatRoom(parsed.room);
+  if (isDesktop) return `gde://join?kamer=${formatted}`;
+  if (!origin || !/^https?:\/\//i.test(origin)) return '';
+  try {
+    const url = new URL(pathname || '/', origin);
+    // constitution 10: ook de webpagina zelf mag geen IP-adres (of een adres dat alleen lokaal werkt) in een gedeelde link zetten
+    if (/^(\d{1,3}(\.\d{1,3}){3}|\[.*\]|localhost)$/i.test(url.hostname)) return '';
+    url.search = '';
+    url.hash = `kamer=${formatted}`; // na het hekje: de kamercode (de sleutel van de signalering) gaat niet naar de webserver
+    return url.toString();
+  } catch (e) {
+    return '';
+  }
+}
+
+// Extract ?kamer= from a pasted web invite URL or gde:// deep link.
+// Returns null if text is not an invite URL, or a parseRoom result when a kamer param is present.
+function extractKamerFromUrl(text) {
+  const m = String(text || '').match(/(?:https?:\/\/|gde:\/\/)\S+/i);
+  if (!m) return null;
+  try {
+    const url = new URL(m[0].replace(/[.,!?;:)\]]+$/, ''));
+    if (url.protocol === 'gde:' && url.hostname.toLowerCase() !== 'join') {
+      return { ok: false, reason: 'Deze uitnodigingslink is ongeldig. Vraag een nieuwe kamercode.' };
+    }
+    const frag = new URLSearchParams(url.hash.slice(1));
+    const param = url.searchParams.get('kamer') ?? frag.get('kamer');
+    if (param === null) return null;
+    const r = parseRoom(param);
+    return r.ok ? r : { ok: false, reason: 'Deze uitnodigingslink bevat geen geldige kamercode.' };
+  } catch (e) {
+    return null;
+  }
+}
+
+// Wat voor invoer is dit? Een kamercode, een uitnodigingslink of een adres/code voor de directe route.
 export function classifyInput(text) {
   const t = String(text || '').trim();
   if (!t) return { ok: false, reason: 'Er is niets ingevoerd.' };
   if (/^GDE2/i.test(t.replace(/\s+/g, ''))) {
     const c = parseCode(t);
     return c.ok ? { ok: true, route: ROUTES.DIRECT, code: t.replace(/\s+/g, '') } : c;
+  }
+  const fromUrl = extractKamerFromUrl(t);
+  if (fromUrl) {
+    return fromUrl.ok ? { ok: true, route: ROUTES.KAMER, room: fromUrl.room } : fromUrl;
   }
   let r = parseRoom(t);
   if (!r.ok) { const g = kamercodeUitTekst(t); if (g) r = g; } // een geplakte regel ("Kamercode: K3J9D-8F2MN.") of een streepje uit een chat telt ook
@@ -505,7 +551,8 @@ export function view(s) {
       lines.push(wachtwoordRegel());
       lines.push(SAMEN_KAN_REGEL); // (#684) wat kan samen, terwijl je wacht
       lines.push(GROEPSBONUS_KORT); // (#811) wat samen extra oplevert, vóór de start
-      return V({ title: 'Iemand uitnodigen', lines, code: codeOpScherm(s.code), wachtwoord: wachtwoordVeld(), startInfo: sk ? { hint: sk.hint, busy: false } : null, buttons: [...(sk ? [{ act: 'start-spel', label: 'Spel starten', primary: true, disabled: true, uitleg: sk.hint }] : []), { act: 'kopieer', label: 'Kopieer de code', primary: !s.caps.startGate }, ...(lan ? [{ act: 'kopieer-lan', label: 'Kopieer de lokale code' }] : []), ...openbaarKnop(s), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Stoppen' }] });
+      const kanLink = s.route === ROUTES.KAMER && parseRoom(s.code).ok;
+      return V({ title: 'Iemand uitnodigen', lines, code: codeOpScherm(s.code), wachtwoord: wachtwoordVeld(), startInfo: sk ? { hint: sk.hint, busy: false } : null, buttons: [...(sk ? [{ act: 'start-spel', label: 'Spel starten', primary: true, disabled: true, uitleg: sk.hint }] : []), { act: 'kopieer', label: 'Kopieer de code', primary: !s.caps.startGate }, ...(kanLink ? [{ act: 'kopieer-link', label: 'Kopieer uitnodigingslink' }] : []), ...(lan ? [{ act: 'kopieer-lan', label: 'Kopieer de lokale code' }] : []), ...openbaarKnop(s), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Stoppen' }] });
     }
     case 'gast-typt':
       return V({
@@ -543,7 +590,10 @@ export function view(s) {
         // #874: het beheer per speler (eruit zetten, het spel overdragen) staat op het tabblad
         // Spelers (coopspelersui.js): daar hoort het bij de speler en is het één knop per rij
         // in plaats van vijftien knoppen onder de wachtkamer.
-        if (s.code && lijst.length < s.max) buttons.push({ act: 'kopieer', label: 'Kopieer de code' });
+        if (s.code && lijst.length < s.max) {
+          buttons.push({ act: 'kopieer', label: 'Kopieer de code' });
+          if (s.route === ROUTES.KAMER && parseRoom(s.code).ok) buttons.push({ act: 'kopieer-link', label: 'Kopieer uitnodigingslink' });
+        }
         const volgende = volgendeMax(s.max, lijst.length); if (volgende !== s.max) buttons.push({ act: 'max-' + volgende, label: `Spelers: ${s.max} (wijzig)`, title: `Wijzig het maximum naar ${volgende} spelers` }); // één instelling in plaats van vier knoppen (#434); kort, zodat de knop niet afkapt (#1001)
         lines.push(s.code && lijst.length < s.max ? 'Er is nog plek: geef de code aan de volgende speler.' : 'Je kunt een speler er elk moment uit halen.');
         if (s.openbaar) lines.push(openbaarRegel(s));

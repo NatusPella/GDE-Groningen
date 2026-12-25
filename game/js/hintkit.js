@@ -120,10 +120,11 @@ export function pickHint(st, seen, clock, opts = {}) {
   if (clock.inT < SETTLE) return null;
   const calm = clock.playT < CALM_UNTIL;
   if (clock.playT - clock.lastAt < (calm ? GAP_CALM : GAP)) return null;
-  // in the first minutes only the lessons of onboarding.js; a vehicle is allowed once the first goal had its turn
-  if (calm && clock.playT < 120) return null;
+  // in the first minutes only the lessons of onboarding.js (#201, #1615); a minigame the player started on purpose is the exception:
+  // its one card belongs to that moment, not two minutes later
+  const early = calm && clock.playT < 120;
   for (const h of HINTS) {
-    if (seen.has(h.id)) continue;
+    if (seen.has(h.id) || (early && h.kind !== 'minigame')) continue;
     if (h.kind === 'vehicle' && st.vehicle === h.match) return h;
     if (h.kind === 'minigame' && st.minigame === h.match) return h;
     if (h.kind === 'wapen' && st.weapon === h.match && !st.minigame && !st.vehicle) return h;

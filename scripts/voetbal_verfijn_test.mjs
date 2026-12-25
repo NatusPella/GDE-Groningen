@@ -9,7 +9,7 @@ import * as C from '../game/js/voetbalcarriere.js';
 import * as T from '../game/js/voetbaltransfers.js';
 import { viewHtml as vh, uitReden, actieBericht, ui, vraagtBevestiging } from '../game/js/voetbalcarriereui.js';
 // Club-UI 24-11: de tabs Vandaag, Trainer en Manager zijn Overzicht, Tactiek en het deel Transfers van Selectie; deze test blijft de oude namen gebruiken
-const viewHtml = (c, tab, env) => { ui.deel = 'selectie'; if (tab === 'manager') { ui.deel = 'transfers'; tab = 'selectie'; } if (tab === 'trainer') tab = 'tactiek'; if (tab === 'vandaag') tab = 'overzicht'; return vh(c, tab, env); };
+const viewHtml = (c, tab, env) => { ui.deel = 'selectie'; if (tab === 'manager') { ui.deel = 'transfers'; tab = 'spelers'; } if (tab === 'trainer') tab = 'tactiek'; if (tab === 'vandaag') tab = 'overzicht'; return vh(c, tab, env); };
 
 import { radarModel, radarHtml, magOverslaan, MIN_LEEST, carriereBannerRijen } from '../game/js/voetbalpresentatie.js';
 import { stopBericht } from '../game/js/voetbaltraining.js';
@@ -34,7 +34,7 @@ t('een grijze knop (aria-disabled) is geen actie en geeft zijn reden als melding
   assert.equal(uitReden(el({ 'aria-disabled': 'true' })), 'Dat kan nu niet');
   assert.equal(uitReden(el({})), null);
   assert.equal(uitReden(null), null);
-  const h = viewHtml(start(), 'vandaag', env);
+  const h = viewHtml(start(), 'meer', env);
   assert.match(h, /data-vb="sim"[^>]*aria-disabled="true"[^>]*title="Nog niet aan de beurt"/, 'het scherm zet de reden in title');
 });
 
@@ -74,7 +74,7 @@ t('de selectielijst toont iedereen (tot 22) met het echte aantal, ook als je spe
   for (const p of (c.market.pool || []).slice()) { const r = C.managerBuy(c, p.id, getClub); if (r.ok) { c = r.career; gekocht++; } }
   assert.ok(gekocht >= 2, `gekocht ${gekocht}`);
   const sq = C.squadOf(c, c.club, getClub);
-  const sel = viewHtml(c, 'selectie', env);
+  const sel = viewHtml(c, 'spelers', env);
   assert.ok(sel.includes(`${sq.length} spelers`), 'het echte aantal');
   assert.equal((sel.match(/<tr class="ds-m-rij/g) || []).length, sq.length, 'elke speler staat erin');
   const man = viewHtml(c, 'manager', env);
@@ -85,9 +85,9 @@ t('de selectielijst toont iedereen (tot 22) met het echte aantal, ook als je spe
 t('een tab die er niet meer is (manager of trainer weg) valt terug op Overzicht, met een gekozen tab in de balk', () => {
   const c = C.advanceDays(start(), 3, getClub).career;
   const h = vh(c, 'trainer', env);
-  assert.ok(h.includes('data-vb="tab:overzicht" aria-selected="true"'));
-  assert.equal((h.match(/aria-selected="true"/g) || []).length, 1);
-  assert.ok(vh(c, 'bestaatniet', env).includes('data-vb="tab:overzicht" aria-selected="true"'));
+  assert.ok(h.includes('data-vb="tab:overzicht" aria-pressed="true"'));
+  assert.equal((h.match(/aria-pressed="true"/g) || []).length, 1);
+  assert.ok(vh(c, 'bestaatniet', env).includes('data-vb="tab:overzicht" aria-pressed="true"'));
 });
 
 t('geld weggeven of een speler laten gaan vraagt een tweede druk: de knop zegt Zeker', () => {
@@ -230,7 +230,7 @@ t('het uitslagbord noemt wat het opleverde; de markt staat gesorteerd; training 
   const ratings = [...markt.matchAll(/rating (\d+)/g)].map((x) => +x[1]);
   assert.ok(ratings.length >= 5, 'er staan spelers op de markt');
   for (let i = 1; i < ratings.length; i++) assert.ok(ratings[i] <= ratings[i - 1], 'de beste staat bovenaan');
-  assert.match(viewHtml(C.advanceDays(start(), 3, getClub).career, 'training', env), /Energie nu<[/]small><b>\d+%/);
+  assert.match(viewHtml(C.advanceDays(start(), 3, getClub).career, 'training', env), /Fit<[/]span><[/]span><span class="ds-z-blok/);
 });
 
 console.log(`voetbal_verfijn_test ok: ${n} testen`);

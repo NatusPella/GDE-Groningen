@@ -4,7 +4,7 @@ import { setLoadHold } from './loadlogic.js';
 import { keyTextHtml } from './keycap.js';
 import { euro } from './geldtekst.js';
 import { createShowroom } from './tuningshowroom.js';
-import { VIEW_IDS, VIEW_LABELS, TAB_ICON, iconOfField, EFFECT_OF_CATEGORY, categoryOfField, blurbOf } from './showroomplan.js';
+import { TAB_ICON, iconOfField, EFFECT_OF_CATEGORY, categoryOfField, viewOfField, viewOfCategory } from './showroomplan.js';
 import { navIndex } from './listnav.js';
 import { playChange, playInstall } from './tuningsfx.js';
 import { finishSphere, rimPicture, decalPicture, stripePicture } from './tuningtiles.js';
@@ -16,25 +16,26 @@ import { saveGame } from './savehook.js';
 import { vehiclePreviewOf, setTuningOpener } from './shops.js';
 import { reducedMotion } from './motion.js';
 import { optionOf, DEFAULT_CUSTOM_COLOR, FIELD_LABELS, KIND_LABELS, cleanColor, cleanPlate, isStock, PRESETS_PER_VEHICLE } from './vehiclelook.js';
-import { garageLevel, dealLines, MAX_LEVEL } from './tuningoffer.js';
+import { garageLevel, MAX_LEVEL } from './tuningoffer.js';
 import { alleGarages, dichtstbijGroteGarage, isGroteGarageSlot, groteGarageRegel } from './grotegarage.js'; // het slotje wijst naar de grote garage
 import {
-  changeField, changePart, applyBuild, quote, canInstall, tabsFor, tabChanges, groupsFor, changedEffectRows, summaryText, sameState, showiness,
+  changeField, changePart, applyBuild, quote, canInstall, tabsFor, tabChanges, groupsFor, summaryText, sameState, showiness,
 } from './tuningdraft.js';
 import { tuneId, tuneKind, partsKindOf, readState, readBuilds, installState, saveBuild, deleteBuild } from './tuningbind.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { sterrenVanLook, sterTekst, sterPlaatje } from './sterren.js'; // sterren op je auto
 import { rollenbankMet, rollenbankRijen } from './vehicle/rollenbank.js'; // Henks rollenbank: 0-100, top en remweg voor en na
+import { dots } from './dsvisual.js';
+import { tuningEffects } from './tuningplan.js';
 
-// De pimp-werkplaats (epic Autotuning, #1155): een DS3-paneel (zeefdruk) met links de keuzes per tabblad en rechts
-// het 3D-voorbeeld van je eigen voertuig. Preview-eerst: elke keuze staat meteen op het voertuig, pas Installeren betaalt.
+// De pimp-werkplaats (epic Autotuning, #1155, versie 2 van het blad: ADR 0096): boven naam en geld, links je eigen voertuig groot met
+// wat de keuze doet, rechts de soorten als tekens, de keuzes, de bon en de ene gele knop. Preview-eerst: elke keuze staat meteen op het voertuig, pas Installeren betaalt.
 // Bediening: pijl omhoog/omlaag kiest een rij, pijl links/rechts een waarde, [ en ] (of LT/RT) het tabblad, Enter (A)
 // installeert, Delete (X) draait terug, Spatie (Y) of V houdt "voor" in beeld, Esc (B) sluit. Alles ook met de muis en aanraking.
 // Het model (concept, kosten, aanbod) staat in tuningdraft.js; dit bestand tekent alleen.
 
 const ARM_TIME = 4000, ARM_FROM = 200;
 const KEY_CONFIRM = 'Enter';
-const KEY_VIEW = 'Tab'; // het toetsplaatje van installeren
 
 let root = null, world = null, veh = null, site = null;
 let open = false, installed = null, draft = null, tabId = 'lak', ctx = null, compare = false, armed = null, closeArmed = 0, showroom = null;
@@ -45,6 +46,7 @@ function css() {
     if (document.getElementById('style-' + f)) continue;
     const l = document.createElement('link');
     l.id = 'style-' + f; l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href;
+    l.onload = () => { if (open && showroom) showroom.setOffset(freeOffset()); }; // de eerste keer staat de opmaak er pas na het openen
     document.head.appendChild(l);
   }
 }
@@ -59,29 +61,30 @@ function build() {
   root.setAttribute('aria-labelledby', 'tune-title');
   root.innerHTML = `
     <div class="tm-stage"><canvas class="tm-preview" aria-label="De showroom: je voertuig op de draaitafel"></canvas><span class="tm-badge" aria-hidden="true"></span><div class="tm-splitlab" aria-hidden="true" hidden><b>Voor</b><b>Na</b></div></div>
-    <nav class="tm-views" aria-label="Camerastand"></nav>
+    <div class="tm-draai" role="group" aria-label="Draaien"><button type="button" class="tm-draai-b" data-draai="-1" aria-label="Draai naar links" tabindex="-1">${icoon('pijl_links', { maat: 'm' })}</button><button type="button" class="tm-draai-b" data-draai="1" aria-label="Draai naar rechts" tabindex="-1">${icoon('pijl_rechts', { maat: 'm' })}</button></div>
     <div class="gm-stage gm-zeef-stage">
+    <header class="tm-head">
+      ${icoon('gereedschap', { cls: 'tm-merk', maat: 'xl' })}
+      <div class="tm-titel"><h1 class="m-h1" id="tune-title">Pimp-werkplaats</h1><span class="tm-tag"></span></div>
+      <div class="tm-geld">${icoon('geld', { maat: 'm' })}<span class="m-num tm-money" aria-label="Jouw geld"></span></div>
+    </header>
+    <aside class="m-pane tm-pane">
+      <div class="tm-facts">
+        <div class="tm-fx"></div>
+      </div>
+    </aside>
     <section class="tm-panel m-panel" aria-labelledby="tune-title">
-      <header class="m-head">
-        <div><span class="tm-accent" aria-hidden="true"></span><span class="m-eb tm-tag"></span><h1 class="m-h1" id="tune-title">Pimp-werkplaats</h1></div>
-        <div class="m-hr"><span class="mut">Op zak</span><span class="m-num tm-money" aria-label="Jouw geld"></span></div>
-      </header>
       <nav class="m-tablist tm-tabs" role="tablist" aria-label="Onderdeel"></nav>
-      <div class="tm-deals" role="note"></div>
       <div class="m-main tm-main">
         <div class="m-list tm-list" aria-label="Keuzes"></div>
-        <aside class="m-pane tm-pane">
-          <div class="tm-card ds-zeef ds-z-kaart">
-            <div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel tm-ctitle"></span><span class="tm-chips"></span></div>
-            <div class="tm-lines"></div>
-            <div class="tm-fx"></div>
-            <div class="tm-bank" hidden></div>
-            <div class="tm-buyrow"><span class="tm-total"></span><button type="button" class="ds-z-knop tm-buy"></button></div>
-            <div class="tm-sub"><button type="button" class="ds-z-knop ds-z-knop--secundair tm-revert"><span class="tm-bt">Terugdraaien</span><span class="tm-bk"></span></button><button type="button" class="ds-z-knop ds-z-knop--secundair tm-compare" aria-pressed="false"><span class="tm-bt">Voor en na</span><span class="tm-bk"></span></button></div>
-          </div>
-          <div class="tm-status" role="status" aria-live="polite"></div>
-        </aside>
       </div>
+      <div class="tm-card ds-zeef ds-z-kaart">
+        <div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel tm-ctitle"></span></div>
+        <div class="tm-lines"></div>
+        <div class="tm-buyrow"><span class="tm-total"></span><button type="button" class="ds-z-knop tm-buy"></button></div>
+        <div class="tm-sub"><button type="button" class="ds-z-knop ds-z-knop--secundair tm-ronde tm-revert" aria-label="Terugdraaien" title="Terugdraaien">${icoon('omdraaien', { maat: 'm' })}</button><button type="button" class="ds-z-knop ds-z-knop--secundair tm-ronde tm-compare" aria-pressed="false" aria-label="Voor en na" title="Voor en na">${icoon('tune_voorna', { maat: 'm' })}</button></div>
+      </div>
+      <div class="tm-status" role="status" aria-live="polite"></div>
     </section>
     <footer class="m-foot"></footer>
     </div>`;
@@ -142,7 +145,7 @@ const money = () => Math.max(0, Math.floor(world.money));
 
 function render(keepFocus = true) {
   const f = keepFocus && document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.field : null;
-  root.querySelector('.tm-money').textContent = '€' + money().toLocaleString('nl-NL');
+  root.querySelector('.tm-money').textContent = euro(money());
   const tabs = tabsFor(kind(), ctx.partsKind);
   const nav = root.querySelector('.tm-tabs');
   nav.innerHTML = tabs.map((t) => {
@@ -151,31 +154,12 @@ function render(keepFocus = true) {
   }).join('');
   nav.insertAdjacentHTML('afterbegin', `<span class="tm-tabk" aria-hidden="true">${keyChip('[', 'lt')}</span>`);
   nav.insertAdjacentHTML('beforeend', `<span class="tm-tabk" aria-hidden="true">${keyChip(']', 'rt')}</span>`);
-  renderDeals();
-  renderViews();
   const tab = tabs.find((t) => t.id === tabId) || tabs[0];
   const list = root.querySelector('.tm-list');
-  list.innerHTML = catHeadHtml(tab) + (tab.id === 'builds' ? buildsHtml() : groupsFor(tab, draft, installed, ctx, money()).map(rowHtml).join(''));
+  list.innerHTML = (tab.id === 'onderdelen' ? bankHtml() : '') + (tab.id === 'builds' ? buildsHtml() : groupsFor(tab, draft, installed, ctx, money()).map(rowHtml).join(''));
   if (f) { const el = list.querySelector(`[data-field="${CSS.escape(f)}"]`); if (el) el.focus({ preventScroll: true }); }
   renderCard();
   syncFooter();
-}
-
-// De kop van een categorie: groot icoon, naam, een zin uitleg en hoeveel wijzigingen er nog niet geïnstalleerd zijn (geen focusdoel: de rijen zijn het).
-function catHeadHtml(tab) {
-  const n = tabChanges(tab, draft, installed, kind());
-  return `<header class="tm-cat" aria-hidden="false">${icoon(TAB_ICON[tab.id] || 'tune_onderdelen', { cls: 'tm-cat-i', maat: 'xl' })}<div class="tm-cat-t"><span class="tm-cat-n">${esc(tab.label)}</span><span class="tm-cat-b">${esc(blurbOf(tab.id))}</span></div>${n ? `<span class="ds-z-chip tm-cat-c">${n} nieuw</span>` : ''}</header>`;
-}
-
-function renderViews() {
-  const cur = showroom ? showroom.view() : 'schuin';
-  root.querySelector('.tm-views').innerHTML = icoon('tune_camera', { cls: 'tm-vi', maat: 's' }) + VIEW_IDS.map((id) => `<button type="button" class="tm-vw" data-view="${id}" aria-pressed="${id === cur}" tabindex="-1">${VIEW_LABELS[id]}</button>`).join('') + `<span class="tm-vk">${keyChip(KEY_VIEW, 'ls')}</span>`;
-}
-
-function renderDeals() {
-  const el = root.querySelector('.tm-deals');
-  const lines = dealLines(site, dayIndex, kind(), (f, id) => (optionOf(f, id) || { label: id }).label);
-  el.innerHTML = lines.length ? `<span class="tm-deal-k">Dagaanbieding</span>${lines.map((d) => `<span class="ds-z-chip ds-z-chip--succes tm-deal">${esc(FIELD_LABELS[d.field])}: ${esc(d.label)} <b>${euro(d.price)}</b> <s>${euro(d.base)}</s></span>`).join('')}` : '';
 }
 
 function priceTag(o) {
@@ -236,36 +220,45 @@ function renderCard() {
   const q = quote(draft, installed, ctx);
   const chk = canInstall(draft, installed, ctx, world.money);
   root.querySelector('.tm-ctitle').textContent = summaryText(q);
-  root.querySelector('.tm-chips').innerHTML = (() => { const s = Math.round(showiness(draft) * 100), st = sterrenVanLook(draft.look); return s > 0 ? `<span class="ds-z-chip tm-flash" title="Hoe in het oog springend je uiterlijk is: ${esc(sterTekst(st))}">Opvallend ${s}% <span class="tm-sterren" aria-label="${esc(sterTekst(st))}">${sterPlaatje(st)}</span></span>` : ''; })();
-  root.querySelector('.tm-lines').innerHTML = q.lines.length ? q.lines.map((l) => `<div class="tm-line${l.locked ? ' locked' : ''}"><span class="nm">${esc(l.label)}</span><span class="v">${l.locked ? esc(l.locked) : l.price > 0 ? euro(l.price) : 'Gratis'}${l.deal ? ' <i class="tm-dealmark">korting</i>' : ''}</span></div>`).join('') : '<p class="tm-empty">Kies links iets. Je ziet het meteen op je voertuig; betalen doe je pas bij Installeren.</p>';
-  const fx = changedEffectRows(installed.parts, draft.parts);
-  root.querySelector('.tm-fx').innerHTML = fx.map((r) => `<div class="tm-stat"><span>${esc(r.label)}</span><small>${r.before} → ${r.after}${r.unit === '%' ? '%' : ''}</small><span class="tm-bar" aria-hidden="true"><b style="width:${Math.min(100, Math.max(0, Math.min(r.before, r.after) / 1.5))}%"></b><em class="${r.delta < 0 ? 'down' : ''}" style="left:${Math.min(100, Math.min(r.before, r.after) / 1.5)}%;width:${Math.min(100, Math.abs(r.delta) / 1.5)}%"></em></span></div>`).join('');
-  renderBank();
+  root.querySelector('.tm-lines').innerHTML = q.lines.length ? q.lines.map((l) => `<div class="tm-line${l.locked ? ' locked' : ''}"><span class="nm">${esc(l.label)}</span><span class="v">${l.locked ? esc(l.locked) : l.price > 0 ? euro(l.price) : 'Gratis'}${l.deal ? ' <i class="tm-dealmark">korting</i>' : ''}</span></div>`).join('') : '';
+  root.querySelector('.tm-fx').innerHTML = effectRijen();
   root.querySelector('.tm-total').textContent = q.total > 0 ? euro(q.total) : '';
+  // zolang er niets veranderd is staat er geen installeerknop (en dus ook geen "Niets te installeren"): de kaart is er dan niet
+  root.querySelector('.tm-card').hidden = !q.changed;
   const btn = root.querySelector('.tm-buy');
   btn.disabled = false;
   btn.setAttribute('aria-disabled', chk.ok ? 'false' : 'true');
   btn.classList.toggle('armed', !!armed);
   const sub = chk.ok ? keyChip(KEY_CONFIRM, 'a') : esc(chk.reason);
-  btn.innerHTML = `<span class="tm-buy-t">${armed ? `Nog een keer: ${euro(q.total)}` : q.changed ? 'Installeren' : 'Niets te installeren'}</span><span class="ds-z-knop__sub">${sub}</span>`;
+  btn.innerHTML = `<span class="tm-buy-t">${armed ? `Nog een keer: ${euro(q.total)}` : 'Installeren'}</span><span class="ds-z-knop__sub">${sub}</span>`;
   root.querySelector('.tm-revert').disabled = sameState(draft, installed);
-  root.querySelector('.tm-revert .tm-bk').innerHTML = keyChip('Del', 'x');
-  root.querySelector('.tm-compare .tm-bk').innerHTML = keyChip('V', 'y');
   const cmp = root.querySelector('.tm-compare');
   cmp.setAttribute('aria-pressed', String(compare));
   cmp.disabled = sameState(draft, installed);
 }
 
-// De rollenbank van Henk: alleen voor auto's (een brommer haalt de 100 niet). Voor = wat erop zit, na = het concept.
-function renderBank() {
-  const el = root.querySelector('.tm-bank');
-  if (!el) return;
-  if (!veh || veh.isBike || veh.isScooter || veh.isBoat || veh.isBus) { el.hidden = true; return; }
+// Drie regels met stippen (keuring 23-12): Snelheid, Grip en Opvallend. Voor en na: wat erbij komt is geel, wat eraf gaat verdwijnt; geen percentage.
+const stip5 = (v) => Math.max(0, Math.min(5, Math.round(v * 3))); // 1,0 (af fabriek) is drie van vijf
+function effectRij(label, voor, na, aantal) {
+  const laag = Math.min(aantal(voor), aantal(na)), hoog = Math.max(aantal(voor), aantal(na));
+  const woord = hoog === laag ? '' : aantal(na) > aantal(voor) ? ', meer' : ', minder';
+  return `<div class="tm-stat tm-fxr"><span>${esc(label)}</span>${dots(laag, 5, { next: aantal(na) > aantal(voor) ? hoog - laag : 0, label: label + woord })}</div>`;
+}
+function effectRijen() {
+  const a = tuningEffects(installed.parts), b = tuningEffects(draft.parts);
+  const opv = (st) => Math.round(showiness(st) * 5);
+  const st = sterrenVanLook(draft.look);
+  const opvallend = `<div class="tm-stat tm-fxr"><span>Opvallend</span>${dots(Math.min(opv(installed), opv(draft)), 5, { next: Math.max(0, opv(draft) - opv(installed)), label: 'Opvallend' })}<span class="tm-sterren" role="img" aria-label="${esc(sterTekst(st))}">${sterPlaatje(st)}</span></div>`;
+  return effectRij('Snelheid', a.kracht, b.kracht, stip5) + effectRij('Grip', a.grip, b.grip, stip5) + opvallend;
+}
+
+// De rollenbank van Henk staat bij Onderdelen: alleen voor auto's (een brommer haalt de 100 niet). Voor = wat erop zit, na = het concept.
+function bankHtml() {
+  if (!veh || veh.isBike || veh.isScooter || veh.isBoat || veh.isBus) return '';
   let rijen;
-  try { rijen = rollenbankRijen(rollenbankMet(veh, installed.parts), rollenbankMet(veh, draft.parts)); } catch (e) { el.hidden = true; return; }
+  try { rijen = rollenbankRijen(rollenbankMet(veh, installed.parts), rollenbankMet(veh, draft.parts)); } catch (e) { return ''; }
   const zelfde = sameState(draft, installed);
-  el.hidden = false;
-  el.innerHTML = `<p class="tm-bank-k">Rollenbank van Henk</p>` + rijen.map((r) => `<div class="tm-stat tm-bank-r${r.beter > 0 ? ' beter' : r.beter < 0 ? ' slechter' : ''}"><span>${esc(r.label)}</span><small>${zelfde || r.voor === r.na ? `${esc(r.na)} ${esc(r.eenheid)}` : `${esc(r.voor)} → ${esc(r.na)} ${esc(r.eenheid)}`}</small></div>`).join('');
+  return `<div class="tm-bank"><p class="tm-bank-k">Rollenbank van Henk</p>` + rijen.map((r) => `<div class="tm-stat tm-bank-r${r.beter > 0 ? ' beter' : r.beter < 0 ? ' slechter' : ''}"><span>${esc(r.label)}</span><small>${zelfde || r.voor === r.na ? `${esc(r.na)} ${esc(r.eenheid)}` : `${esc(r.voor)} → ${esc(r.na)} ${esc(r.eenheid)}`}</small></div>`).join('') + '</div>';
 }
 
 const PG = (slot) => `<span class="pm-pad-g" data-g-raw>${padGlyphInner(slot)}</span>`;
@@ -292,11 +285,10 @@ function previewSpec(st) {
   return isStock(st.look) ? spec : { ...spec, tune: st.look };
 }
 function freeOffset() {
-  // het voertuig in het midden van de vrije ruimte tussen het paneel links en de kaart rechts
-  const a = root.querySelector('.tm-panel'), b = root.querySelector('.tm-pane');
-  if (!a || !b) return 0;
-  const left = a.getBoundingClientRect().right, right = b.getBoundingClientRect().left;
-  return Math.round((left + right) / 2 - window.innerWidth / 2);
+  // het voertuig in het midden van de vrije ruimte links van de keuzes
+  const a = root.querySelector('.tm-panel');
+  if (!a) return 0;
+  return Math.round(a.getBoundingClientRect().left / 2 - window.innerWidth / 2);
 }
 function showPreview() {
   const canvas = root.querySelector('.tm-preview');
@@ -308,7 +300,6 @@ function showPreview() {
   const badge = root.querySelector('.tm-badge');
   badge.textContent = compare ? '' : sameState(draft, installed) ? '' : 'Na';
   badge.hidden = !badge.textContent;
-  renderViews();
 }
 
 // Het effect bij een wissel (showroomplan.js): spuitbus bij lak, wieldraai bij velgen, neon bij licht, anders een flits.
@@ -328,6 +319,7 @@ function change(next, what, field = '') {
   render();
   showPreview();
   playEffect(field);
+  if (field && showroom && !compare) showroom.setView(viewOfField(field)); // en het onderdeel zelf
   if (field) playChange(world, categoryOfField(field));
   if (what) showStatus(what, '');
 }
@@ -418,6 +410,7 @@ function showTab(id) {
   if (id === tabId) return;
   tabId = id; armed = null;
   render(false);
+  if (showroom && !compare) showroom.setView(viewOfCategory(id)); // de camera volgt de soort
   focusRow(0);
 }
 function stepTab(dir) {
@@ -462,7 +455,7 @@ function onClick(e) {
   const tab = t.closest('.tm-tab'); if (tab) { showTab(tab.dataset.tab); return; }
   const ba = t.closest('.tm-bact'); if (ba && !ba.disabled) { buildAction(ba.closest('.tm-row'), ba.dataset.act); return; }
   const opt = t.closest('.tm-o, .tm-sw[data-val]'); if (opt) { const row = opt.closest('.tm-row'); row.focus({ preventScroll: true }); pickValue(row, opt.dataset.val); return; }
-  const vw = t.closest('.tm-vw'); if (vw) { if (showroom) { showroom.setView(vw.dataset.view); renderViews(); } return; }
+  const dr = t.closest('.tm-draai-b'); if (dr) { if (showroom) showroom.turn(Number(dr.dataset.draai) * 0.6); return; }
   if (t.closest('.tm-buy')) { install(); return; }
   if (t.closest('.tm-revert')) { revert(); return; }
   if (t.closest('.tm-compare')) { toggleCompare(); return; }
@@ -504,7 +497,7 @@ function onKey(e) {
   }
   e.stopImmediatePropagation();
   e.preventDefault();
-  if (k === 'Tab') { if (!e.repeat && showroom) { showroom.nextView(e.shiftKey ? -1 : 1); renderViews(); } return; }
+  if (k === 'Tab') { if (!e.repeat && showroom) showroom.turn(e.shiftKey ? -0.8 : 0.8); return; }
   if (e.repeat && !k.startsWith('Arrow')) return;
   if (k === 'Escape' || k === 'Backspace' || lower === 'q') tryClose();
   else if (k === 'ArrowUp' || lower === 'w') moveRow(-1);

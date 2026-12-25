@@ -28,7 +28,7 @@ try {
   await c.evalJs(`(async()=>{${page}})()`);
   await c.evalJs(`window.__only=${JSON.stringify(only)}; window.__shotsOn=${!!shots}; 0`);
   // het scenario meldt screenshots via een wachtrij; wij halen ze hier op
-  const run = c.evalJs(`(async()=>{${scenario}})()`, 900000);
+  const run = c.evalJs(`(async()=>{${scenario}})()`, 1400000);
   const poll = setInterval(async () => {
     try { const q = await c.evalJs('(window.__shotQ||[]).splice(0).join("|")'); for (const n of q.split('|').filter(Boolean)) await c.shot(path.join(shots, n + '.png')); } catch { /* volgende ronde */ }
   }, 400);

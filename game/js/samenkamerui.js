@@ -5,7 +5,9 @@ import { KOPIEER } from './playerstatus.js';
 import { uitnodigenHtml, sessieHtml } from './samenspelers.js';
 import { readSession } from './coopsave.js';
 import { groepAkkoord } from './coopgroep.js';
-import { stopCoopNet } from './coopnet.js';
+import { stopCoopNet, zetWachtwoord } from './coopnet.js';
+import { getSettings, setSetting } from './settings.js';
+import { updateDom } from './domupdate.js';
 import { toonBevestiging } from './spelbevestig.js';
 import { isSoloHost } from './coopsolo.js';
 import { setVisibleInterval } from './visibletimer.js';
@@ -17,6 +19,7 @@ function code() { try { return readSession(localStorage).laatsteCode || ''; } ca
 
 const timers = new WeakMap();
 const worlds = new WeakMap();
+const passwordOpen = new WeakSet(); // "Met wachtwoord" is on, nothing typed yet
 function monteer(root, world, soort) {
   worlds.set(root, world);
   const teken = () => {
@@ -24,18 +27,18 @@ function monteer(root, world, soort) {
     const w = worlds.get(root);
     if (!echt(w)) {
       const h = '<p class="ss-hulp">Je speelt nu alleen. Open je spel of doe mee bij Samen spelen.</p>';
-      if (root.dataset.sig !== h) { root.dataset.sig = h; root.innerHTML = h; }
+      if (root.dataset.sig !== h) { root.dataset.sig = h; updateDom(root, h); }
       return;
     }
     const n = w.coopNet, host = n.role === 'host', hub = host ? n.hub : null;
     const rijen = w.coopSpelers || [];
     const html = soort === 'uitnodigen'
-      ? uitnodigenHtml({ code: code(), openbaar: !!(hub && hub.openbaar), openbaarNaam: hub && hub.openbaar ? hub.openbaar.naam : '', rol: host ? 'host' : 'gast', openerNaam: opener(w), spelers: rijen, max: (hub && hub.roster && hub.roster.max) || 8 })
-      : sessieHtml({ naam: hub && hub.openbaar ? hub.openbaar.naam : (w.coopSessieNaam || ''), openbaar: !!(hub && hub.openbaar), max: (hub && hub.roster && hub.roster.max) || 8, wachtwoord: !!(hub && hub.wachtwoord), rol: host ? 'host' : 'gast', openerNaam: opener(w), logboek: w.coopLogboek || [] });
+      ? uitnodigenHtml({ code: code(), openbaar: !!(hub && hub.openbaar), openbaarNaam: hub && hub.openbaar ? hub.openbaar.naam : '', rol: host ? 'host' : 'gast', openerNaam: opener(w), spelers: rijen, max: (hub && hub.roster && hub.roster.max) || 8, wachtwoord: !!(hub && hub.cfg && hub.cfg.wachtwoord), wachtwoordOpen: passwordOpen.has(root), lijstWoord: !!getSettings().lijstActiviteit })
+      : sessieHtml({ naam: hub && hub.openbaar ? hub.openbaar.naam : (w.coopSessieNaam || ''), openbaar: !!(hub && hub.openbaar), max: (hub && hub.roster && hub.roster.max) || 8, wachtwoord: !!(hub && hub.cfg && hub.cfg.wachtwoord), rol: host ? 'host' : 'gast', openerNaam: opener(w), logboek: w.coopLogboek || [] });
     if (root.dataset.sig !== html) {
       root.dataset.sig = html;
       const restore = keepFocus(root);
-      root.innerHTML = html;
+      updateDom(root, html);
       restore();
     }
   };
@@ -46,10 +49,24 @@ function monteer(root, world, soort) {
       const k = e.target.closest && e.target.closest('[data-kopieer]');
       if (k) {
         const c = k.getAttribute('data-kopieer');
-        const klaar = (ok) => { k.textContent = ok ? 'Gekopieerd' : KOPIEER.mislukt; };
+        const klaar = (ok) => { (k.querySelector('span') || k).textContent = ok ? 'Gekopieerd' : KOPIEER.mislukt; };
         try { navigator.clipboard.writeText(c).then(() => klaar(true), () => klaar(false)); } catch (er) { klaar(false); }
         return;
       }
+      const refresh = () => { root.dataset.sig = ''; teken(); };
+      if (e.target.closest('[data-ww]')) { // on asks for a password, off removes it (the session is open again)
+        const hub = w && w.coopNet && w.coopNet.hub, set = !!(hub && hub.cfg && hub.cfg.wachtwoord);
+        if (set || passwordOpen.has(root)) { passwordOpen.delete(root); if (set) zetWachtwoord(w, ''); } else passwordOpen.add(root);
+        refresh();
+        const input = root.querySelector('[data-ww-invoer]'); if (input) input.focus();
+        return;
+      }
+      if (e.target.closest('[data-ww-zet]')) {
+        const input = root.querySelector('[data-ww-invoer]');
+        if (input && zetWachtwoord(w, input.value)) { input.value = ''; passwordOpen.delete(root); refresh(); }
+        return;
+      }
+      if (e.target.closest('[data-lijstwoord]')) { setSetting('lijstActiviteit', !getSettings().lijstActiviteit); refresh(); return; }
       if (e.target.closest('[data-privaat]')) {
         const hub = w && w.coopNet && w.coopNet.hub;
         toonBevestiging({

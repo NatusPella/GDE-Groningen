@@ -10,11 +10,12 @@ const { haalLiveTreinen } = require('./livetrains.cjs');
 const path = require('path');
 const fs = require('fs/promises');
 const fsSync = require('fs');
-const { argValue, hasFlag } = require('./args.cjs');
+const { argValue, hasFlag, allArgs } = require('./args.cjs');
 const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
 const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
+const { INVITE_SCHEME, parseInviteUri, extractInviteFromArgv, mayRegisterProtocol } = require('./deeplink.cjs');
 const { devtoolsShortcut, insideDir, rechtToegestaan } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
 const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST, HANG_TEKST, hangKeuze } = require('./servefout.cjs');
@@ -85,7 +86,7 @@ if (process.platform === 'win32') app.setAppUserModelId('nl.natuspella.gde-groni
 try { require('electron').crashReporter.start({ uploadToServer: false, submitURL: '', compress: true, productName: 'GDE Groningen' }); } catch (e) { /* zonder crashrapport spelen is beter dan niet starten */ }
 
 // codeCache: V8-codecache voor de ~1000 modules ook op het eigen schema (standaard alleen http(s); Electron 45, map 'Code Cache' in userData).
-// Winst nog niet gemeten: vergelijk de tijd tot het titelscherm bij een tweede start.
+// Gemeten: zie bij pageWebPreferences (v8CacheOptions) hieronder.
 protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true } },
 ]);
@@ -178,7 +179,8 @@ function pageWebPreferences() {
   // #656: een geminimaliseerd/achtergrondvenster niet op volle snelheid laten doorrenderen (GDE_NO_THROTTLE=1: alleen testruns met beeldbewijs)
   const prefs = { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.GDE_NO_THROTTLE && !TEST_VISIBLE, preload: path.join(__dirname, 'preload.js') };
   // #1594: V8 bewaart de codecache van de spelscripts (gde://, codeCache: true) vanaf de eerste start en niet pas na de hitteteller;
-  // GDE_V8_CACHE=standaard zet het standaard Electron-gedrag terug (voor A/B met scripts/perf/loadcheck.sh)
+  // GDE_V8_CACHE=standaard zet het standaard Electron-gedrag terug (A/B: scripts/perf/v8cache_ab.mjs; gemeten 24-12: tweede start ca. 1,0 s
+  // eerder bij het titelscherm, eerste start 0,1 tot 0,3 s later, derde start gelijk).
   if (process.env.GDE_V8_CACHE !== 'standaard') prefs.v8CacheOptions = 'bypassHeatCheck';
   return prefs;
 }
@@ -204,6 +206,32 @@ function guardPage(contents) {
   });
   // a game window opened from the page (window.open) is guarded too
   contents.on('did-create-window', (child) => guardPage(child.webContents));
+}
+
+let mainWindow = null;
+let rendererReady = false;
+let pendingInvite = extractInviteFromArgv(allArgs());
+
+function forwardInviteCode(code) {
+  if (!code) return;
+  const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : BrowserWindow.getAllWindows()[0];
+  if (win && !win.isDestroyed()) {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+    if (rendererReady) {
+      win.webContents.send('gde:invite', code);
+      return;
+    }
+  }
+  pendingInvite = code;
+}
+
+function registerInviteProtocol() {
+  if (!mayRegisterProtocol({ packaged: app.isPackaged, devtools: !!devtools, distro: windowsDistro({ packaged: app.isPackaged }) })) return;
+  try {
+    // '--' na het schema: wat er in de URL staat kan nooit als opdrachtregelschakelaar gelezen worden
+    app.setAsDefaultProtocolClient(INVITE_SCHEME, process.execPath, ['--']);
+  } catch (e) { /* ignore protocol registration failures in restricted environments */ }
 }
 
 function createWindow() {
@@ -309,17 +337,40 @@ function createWindow() {
     }
   });
   // debug harness (test switches, benchmark, smoke/story test): not in a packaged install
-  const query = [...(devtools ? devtools.queryParts() : [])].filter(Boolean).join('&');
+  const initialInvite = pendingInvite;
+  pendingInvite = null;
+  const query = [
+    ...(devtools ? devtools.queryParts() : []),
+    ...(initialInvite ? [`kamer=${encodeURIComponent(initialInvite)}`] : []),
+  ].filter(Boolean).join('&');
   if (devtools) devtools.attach(win, { gameDir: GAME_DIR });
+  mainWindow = win;
+  rendererReady = false;
+  win.on('closed', () => { if (mainWindow === win) { mainWindow = null; rendererReady = false; } });
+  win.webContents.on('did-finish-load', () => {
+    rendererReady = true;
+    if (pendingInvite && !win.isDestroyed()) {
+      const code = pendingInvite;
+      pendingInvite = null;
+      win.webContents.send('gde:invite', code);
+    }
+  });
   win.loadURL(`${SCHEME}://${HOST}/index.html${query ? '?' + query : ''}`);
 }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('open-url', (event, url) => {
+    event.preventDefault();
+    const code = parseInviteUri(url);
+    if (code) forwardInviteCode(code);
+  });
+  app.on('second-instance', (event, commandLine) => {
     const [win] = BrowserWindow.getAllWindows();
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    const code = extractInviteFromArgv(commandLine);
+    if (code) forwardInviteCode(code);
   });
   ipcMain.on('gde:is-fullscreen', (e) => {
     const w = BrowserWindow.fromWebContents(e.sender);
@@ -401,6 +452,7 @@ if (!app.requestSingleInstanceLock()) {
       }
     }
     buildMenu();
+    registerInviteProtocol();
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });

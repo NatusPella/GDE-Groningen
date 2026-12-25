@@ -234,7 +234,7 @@ function onEvent(w, e) {
     splash(w, q.x, q.y, true);
     say(w, 'fall', true);
   } else if (e.type === 'bump') {
-    if (g.t - g.bumpAt > 6) { g.bumpAt = g.t; g.flash = { text: 'Druk Spatie als je de golf kruist voor een sprong', t: 1.8 }; }
+    if (g.t - g.bumpAt > 6) { g.bumpAt = g.t; g.flash = { text: 'Druk {SPACE} als je de golf kruist voor een sprong', t: 1.8 }; }
   }
 }
 
@@ -324,7 +324,7 @@ function start(w) {
   const side = FR.toW(-10, 6);
   w.companionHold = { x: side.x, y: side.y, face: ROT };
   built.gates.forEach((m) => m.material.color.setHex(0xff4a2a));
-  showCard(w, { kind: 'tip', kicker: 'Waterskiën', title: 'Achter de boot', body: '[A] en [D] leunen je naar links en rechts, het touw trekt je terug. Zwaai ruim om de boeien. [Spatie] als je de golf kruist is een sprong; in de lucht draaien [A] en [D], [E] is een grab.', duration: 11, key: 'waterski-help', voice: false });
+  showCard(w, { kind: 'tip', kicker: 'Waterskiën', title: 'Achter de boot', body: '{A} en {D} leunen je naar links en rechts, het touw trekt je terug. Zwaai ruim om de boeien. {SPACE} als je de golf kruist is een sprong; in de lucht draaien {A} en {D}, {E} is een grab.', duration: 11, key: 'waterski-help', voice: false });
   say(w, 'start', true);
   skierPose(w, game);
   return true;
@@ -346,7 +346,7 @@ export const WATERSKI = standActivity({
   useRadius: 3.2,
   labelRadius: 160,
   sub: 'Achter de boot over het meer · gratis',
-  hint: 'Loop naar de steiger en druk E',
+  hint: 'Loop naar de steiger en druk {E}',
   ubboSub: 'waterskiën achter de boot, gratis',
   where: 'de waterskibaan bij het Grunopark',
   recText,

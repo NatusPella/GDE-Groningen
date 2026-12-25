@@ -529,7 +529,7 @@ t('de gastenkant van de PvP-arena: eigen team, eigen bord en een eigen respawnpu
   // de prompt zegt nu dat de gast zelf kan vragen, en de meldingen van een ronde zonder hem doen niets
   g.player.x = PW.PVP_ARENA_PLEK.x; g.player.y = PW.PVP_ARENA_PLEK.y;
   const prompt = PW.pvpArenaPrompt(g);
-  assert.ok(prompt && prompt.sub.includes('druk op E'), 'een gast vraagt zelf een ronde');
+  assert.ok(prompt && prompt.sub.includes('druk op {E}'), 'een gast vraagt zelf een ronde');
   assert.equal(PW.pvpArenaGastMelding(g, AR.arenaRegelVan([1, 2], 30)), false, 'zonder eigen ronde geen bord');
 });
 

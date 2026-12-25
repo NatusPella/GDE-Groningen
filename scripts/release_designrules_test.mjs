@@ -402,6 +402,18 @@ try {
   const risico = (file) => auditLines([L(file, "  label: 'Jouw ouwe Escapade',")], [], { sensitive: gevoelig }).findings.filter((f) => f.titel.includes('merkenrisico')).length;
   is(risico('game/js/prompts.js'), 0, 'register: een extra bronbestand in de cel is bewust');
   is(risico('game/js/anders.js'), 1, 'register: een ander bestand blijft een bevinding');
+
+  // toetsen en muisformuleringen in spelertekst (checkKeyLine)
+  const keyHits = (file, text) => auditLines([L(file, text)], []).findings.filter((f) => f.titel.includes('Toetsnaam'));
+  is(keyHits('game/js/x.js', "const s = 'Loop erheen en druk E';").length, 1, 'toets: druk E is een bevinding');
+  is(keyHits('game/js/x.js', "const s = 'Stap in en druk op E.';").length, 1, 'toets: druk op E is een bevinding');
+  is(keyHits('game/js/x.js', "const s = 'Houd E ingedrukt';").length, 1, 'toets: Houd E is een bevinding');
+  is(keyHits('game/js/x.js', "const s = 'Draai met A en D';").length, 1, 'toets: A en D is een bevinding');
+  is(keyHits('game/js/x.js', "const s = 'Druk op spatie om te springen';").length, 1, 'toets: kleine spatie is een bevinding');
+  is(keyHits('game/js/x.js', "const s = 'Klik op een plek op de kaart';").length, 1, 'toets: Klik op is een bevinding');
+  is(keyHits('game/js/x.js', "const s = 'Stap in en druk op {E}.';").length, 0, 'toets: {E} is schoon');
+  is(keyHits('game/js/x.js', "const s = 'Kies een plek op de kaart';").length, 0, 'toets: apparaatneutrale taal is schoon');
+  is(keyHits('game/js/x.js', "const s = 'gast: D en D, tilwerk.';").length, 0, 'toets: D en D (Durk en Douwe) is geen toetspaar');
 }
 
 if (fouten) {

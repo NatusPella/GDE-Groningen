@@ -24,15 +24,41 @@ import { ensureSamenProfile } from './launchchoiceui.js';
 import { setVisibleInterval } from './visibletimer.js';
 import { SAMEN_HULP } from './helpoverview.js';
 import { icoon } from './icons.js';
+import { tile } from './dsvisual.js';
+import { rtcSupported } from './net/rtcroom.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { devWarn } from './devwarn.js';
 
-// #1278: Samen spelen zonder naam of akkoord was een kaart met een tweede kop "Samen spelen" en één zin op een lege pagina. Nu een lege staat
-// met een beeld, één zin, de hoofdknop en de stappen eronder (die stonden als zes alinea's in Besturing > Hulp, #1279).
+// "Zo werkt het" staat achter één knop (ADR 0096): de volledige stappen blijven bereikbaar, maar staan niet meer standaard in beeld.
+const UITLEG_ATTRS = 'data-uitleg aria-expanded="false" aria-controls="cs-uitleg"';
+function bindUitleg(root) {
+  const knop = root.querySelector('[data-uitleg]'), blok = root.querySelector('#cs-uitleg');
+  if (!knop || !blok) return;
+  knop.addEventListener('click', () => { blok.hidden = !blok.hidden; knop.setAttribute('aria-expanded', String(!blok.hidden)); });
+}
+
+// #1278: eerst een naam en het akkoord (de volledige toestemmingstekst staat in het venster dat de knop opent, constitution 4a en 4b).
 const samenLeegHtml = () => '<div class="cs-leeg"><span class="cs-leeg-beeld">' + icoon('samen', { maat: 'xl', cls: 'cs-leeg-ic' }) + '</span>' +
-  '<h3 class="cs-leeg-kop">Speel samen in één Grunn</h3><p class="cs-leeg-tekst">Eerst een naam en je akkoord. Daarna open je een spel of doe je mee met een kamercode.</p>' +
+  '<h3 class="cs-leeg-kop">Speel samen in één Grunn</h3><p class="cs-leeg-tekst">Eerst een naam en je akkoord.</p>' +
   '<button type="button" class="m-bp" data-profiel>Naam en akkoord invullen</button>' +
-  '<section class="cs-leeg-hulp" aria-label="Zo werkt Samen spelen"><b class="cs-leeg-hulp-kop">Zo werkt het</b><ol>' + SAMEN_HULP.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol></section></div>';
+  '<button type="button" class="ds-z-knop ds-z-knop--ghost" ' + UITLEG_ATTRS + '>Zo werkt het</button>' + uitlegHtml() + '</div>';
+
+function uitlegHtml() {
+  return '<section class="cs-leeg-hulp" id="cs-uitleg" aria-label="Zo werkt Samen spelen" hidden><b class="cs-leeg-hulp-kop">Zo werkt het</b><ol>' + SAMEN_HULP.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol></section>';
+}
+
+// Na naam en akkoord: grote tegels. De data-act's zijn die van de wizard (lobbyui.js), zodat testbank en beeldscènes dezelfde knoppen vinden.
+function samenTegelsHtml({ rtc = true, toegestemd = false } = {}) {
+  const tegel = (icon, label, extra, attrs) => tile({ icon, label, cls: 'cs-tegel', attrs, extra: `<small>${esc(extra)}</small>` });
+  return '<div class="cs-start"><div class="cs-tegels" role="group" aria-label="Wat wil je doen">' +
+    tegel('plus', 'Open je spel', 'Anderen doen mee', 'data-act="kies-host"') +
+    tegel('slot_open', 'Meedoen', 'Met een kamercode', 'data-act="kies-gast"') +
+    (rtc ? tegel('wifi', 'Openbare sessies', 'Kies uit de lijst', 'data-act="lijst"') : '') +
+    tegel('hulp', 'Zo werkt het', 'Uitleg', UITLEG_ATTRS) +
+    '</div><div class="cs-start-voet"><button type="button" class="ds-z-knop ds-z-knop--ghost" data-act="diag">Verbinding testen</button>' +
+    (toegestemd ? '<button type="button" class="ds-z-knop ds-z-knop--ghost" data-act="consent-vergeet">Toestemming intrekken</button>' : '') +
+    '</div>' + uitlegHtml() + '</div>';
+}
 
 // Aansluiten als gast terwijl je eigen opening of een filmpje nog loopt (bijvoorbeeld bij opnieuw aansluiten): wie op Aansluiten drukt
 // kiest ervoor, dus je eigen filmpje stopt en je sluit meteen aan. Herstel na een val of een nieuwe start wacht nog wel (#429).
@@ -55,8 +81,8 @@ export function startWachtkamer(world, sluit = () => {}) {
 
 let view = null, mountedOn = null, gebonden = null; // gebonden: de sessie (world.coopNet) waar dit paneel zelf bij hoort; een andere sessie is door een overdracht gekomen
 
-// #1011: de oude hub (#527, het stappenscherm van samenhub.js) is vervangen door de wizard in de lobby zelf (lobbyui.js, multiplayerwizard.js): stap 0 (Meedoen
-// of Open je spel), 1 Wie ben jij, 2 Kiezen, 3 Verbinden. Die regels blijven staan voor hun eigen test; dit paneel gebruikt ze niet meer.
+// #1011: de oude hub (#527) is vervangen door de wizard in de lobby zelf (lobbyui.js, multiplayerwizard.js): stap 0 (Meedoen
+// of Open je spel), 1 Wie ben jij, 2 Kiezen, 3 Verbinden.
 // Escape en B gaan binnen de wizard een stap terug (view.wizTerug) en beëindigen nooit een sessie.
 
 // Een sessie van één (coopsolo.js, #554) is voor dit paneel geen samen-sessie: er is geen kamer, geen
@@ -102,24 +128,43 @@ function volgSessie() {
 
 // root: .pm-inner van het onderdeel. Blijft staan als je even naar een ander onderdeel gaat.
 // sluit: het pauzemenu sluiten (pausemenu.js geeft het mee; samenpanel.js importeert het menu zelf niet, dat is een importcyclus)
-export function renderSamenPanel(root, world, sluit = () => {}) {
+export function renderSamenPanel(root, world, sluit = () => {}, { direct = false } = {}) {
   volgerWorld = world;
   volgerSluit = sluit;
   volgSessie();
   if (isAndroidApp(typeof window !== 'undefined' ? window : null)) { root.innerHTML = '<div class="cs-leeg"><h3 class="cs-leeg-kop">Samen spelen</h3><p class="cs-leeg-tekst">' + esc(ANDROID_SAMEN_UITLEG) + '</p></div>'; return; } // #1610
   const nu = samenNet(world);
   if (view && mountedOn === root && boundWorld === world && (!nu || nu === gebonden)) return;
-  // Zonder sessie en zonder gekozen rol: eerst (de eerste keer) de kaart met naam en akkoord, daarna de wizard op stap 0.
-  if (!nu && !startOpts.rol && !startOpts.lijst && !view) {
+  // Zonder sessie en zonder gekozen rol: eerst (de eerste keer) de kaart met naam en akkoord, daarna de tegels.
+  if (!nu && !startOpts.rol && !startOpts.lijst && !view) if (!direct) {
+    const eerst = moetNaamVragen(getSettings()) || moetToestemmingVragen(getSettings());
+    const stand = eerst ? 'kaart' : 'tegels';
+    if (mountedOn === root && root.dataset && root.dataset.samenStand === stand && root.querySelector('.cs-leeg, .cs-start')) return; // staat er al: focus en uitleg blijven
     mountedOn = root;
-    // eerste keer iets met Samen spelen: eerst de kaart met naam en akkoord (of alleen het akkoord); Terug laat een korte uitleg staan
-    if (moetNaamVragen(getSettings()) || moetToestemmingVragen(getSettings())) {
+    if (root.dataset) root.dataset.samenStand = stand;
+    if (eerst) {
       root.innerHTML = samenLeegHtml();
+      bindUitleg(root);
       const vraag = () => ensureSamenProfile().then((ok) => { if (ok && mountedOn === root && root.isConnected !== false) renderSamenPanel(root, world, sluit); });
       // de kaart opent pas op de knop (klik, tik of A): een pijl op de tabrij bladert alleen langs Samen spelen en mag geen kaart openen (S7, #1479)
       root.querySelector('[data-profiel]').addEventListener('click', vraag);
       return;
     }
+    root.innerHTML = samenTegelsHtml({ rtc: rtcSupported(), toegestemd: !!getSettings().multiplayerConsentRemembered });
+    bindUitleg(root);
+    for (const knop of root.querySelectorAll('.cs-start [data-act]')) {
+      knop.addEventListener('click', (e) => {
+        e.stopPropagation(); // anders krijgt de net gemonteerde wizard dezelfde klik nog een keer
+        const act = knop.getAttribute('data-act');
+        if (act === 'lijst') startOpts = { ...startOpts, rol: 'gast', lijst: true };
+        renderSamenPanel(root, world, sluit, { direct: true });
+        const doel = act === 'lijst' ? null : root.querySelector(`[data-act="${act}"]`);
+        if (doel) doel.click(); // de wizard doet precies wat zijn eigen knop doet
+        const d = typeof document !== 'undefined' ? document : null;
+        if (d && (!d.activeElement || d.activeElement === d.body)) { const eerste = root.querySelector('button:not([disabled]), input'); if (eerste) eerste.focus(); }
+      });
+    }
+    return;
   }
   const oudeCode = view && view.state ? (view.state().code || '') : '';
   if (view) view.close();

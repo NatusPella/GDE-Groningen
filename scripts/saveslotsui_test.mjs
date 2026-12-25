@@ -126,5 +126,15 @@ ok(() => {
   assert.match(css, /#saveslots \.ssl-panel\.ssl-weinig \{[^}]*top: 50%;[^}]*bottom: auto;[^}]*translate: 0 -50%;[^}]*max-height: 92%/);
 }, 'weinig kaarten: een paneel naar maat in het midden, niet voor 80% leeg (#1229)');
 
+// --- beschadigde kaart: directe knop Verwijderen, altijd via de bevestiging ---
+ok(() => {
+  const knop = ui.slice(ui.indexOf('const wegKnop ='), ui.indexOf('const hierOpslaan ='));
+  assert.match(knop, /s\.state === 'kapot' && !isCurrent && !opts\.pick/, 'alleen bij kapot, niet bij het lopende spel en niet bij het kiezen van een spel');
+  assert.doesNotMatch(knop, /nieuwer'|ander-verhaal'|delete-ok/, 'gave saves van een andere versie krijgen de knop niet en de knop wist nooit zelf');
+  assert.match(knop, /data-do="delete"/, 'de knop loopt door de gewone verwijderroute');
+  assert.match(ui, /act === 'delete' && cur\) \{[\s\S]{0,900}toonBevestiging\([\s\S]{0,700}vasthouden: true/, 'die route vraagt met vasthouden om bevestiging');
+  assert.doesNotMatch(ui, /q\(`\.ssl-weg/, 'de knop krijgt nooit vanzelf de focus');
+}, 'beschadigde kaart: Verwijderen nooit stil');
+
 console.log(`saveslotsui_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

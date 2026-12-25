@@ -1174,7 +1174,7 @@ export function heliSpotSecondary(w) {
   if (!spot || w.heliRun || w.pigeonMode || hoofdspeler(w).inVehicle) return [];
   const { x, y } = hoofdspeler(w);
   if (Math.abs(spot.x - x) > 20 || Math.abs(spot.y - y) > 20) return [];
-  return [{ id: 'heli2-umcg', x: spot.x, y: spot.y, h: 2.2, label: 'Ballonjacht', sub: 'Loop erheen en druk E', kind: 'place' }];
+  return [{ id: 'heli2-umcg', x: spot.x, y: spot.y, h: 2.2, label: 'Ballonjacht', sub: 'Loop erheen en druk {E}', kind: 'place' }];
 }
 
 // Runs before the shop/horeca/player E handlers.

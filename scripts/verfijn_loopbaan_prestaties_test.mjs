@@ -289,7 +289,7 @@ t('Prestaties: zoekveld, Esc wist eerst, geheime rij heeft een eigen naam', () =
   assert.match(b, /class="pa-zoek" type="search"/);
   assert.match(b, /e\.key !== 'Escape'[\s\S]*zoek = ''/);
   assert.match(b, /aria-label="Geheime prestatie"/);
-  assert.match(b, /eerlijkPct/);
+  assert.doesNotMatch(b, /\}%</); // ADR 0096: geen procenttekens in het menu
   assert.match(b, /achFmt\(v, unit, formatMissionTime\)/);
 });
 

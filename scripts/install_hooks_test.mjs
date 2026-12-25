@@ -3,8 +3,9 @@
 // niets doet: een haak zonder +x slaat git over zonder melding, en dan waan je je beschermd.
 //   node scripts/install_hooks_test.mjs
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,5 +33,28 @@ const inst = path.join(ROOT, 'scripts/install_hooks.mjs');
 ok(fs.existsSync(inst), 'scripts/install_hooks.mjs bestaat');
 const it = fs.existsSync(inst) ? fs.readFileSync(inst, 'utf8') : '';
 ok(/core\.hooksPath/.test(it) && /scripts\/hooks/.test(it), 'de installatie zet core.hooksPath op scripts/hooks');
+
+// Zonder node in PATH moet de pre-commit-haak fail-closed zijn (exit != 0).
+let shBin = '/bin/sh';
+if (process.platform === 'win32') {
+  try {
+    shBin = execFileSync('where', ['sh'], { encoding: 'utf8' }).trim().split(/\r?\n/)[0] || '';
+  } catch {
+    shBin = '';
+  }
+}
+if (shBin && fs.existsSync(shBin)) {
+  const emptyPathDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-hook-no-node-'));
+  try {
+    const envWithoutNode = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH'));
+    envWithoutNode.PATH = emptyPathDir;
+    const res = spawnSync(shBin, [hook], { cwd: ROOT, env: envWithoutNode, encoding: 'utf8' });
+    const output = `${res.stdout || ''}\n${res.stderr || ''}`;
+    ok(!res.error && res.status !== 0, `de haak weigert de commit als node ontbreekt in PATH (exit ${res.status})`);
+    ok(/PATH/.test(output) && /--no-verify/.test(output), 'de foutmelding zonder node noemt PATH en --no-verify');
+  } finally {
+    fs.rmSync(emptyPathDir, { recursive: true, force: true });
+  }
+}
 
 console.log(process.exitCode ? `install_hooks_test: ${n} checks, met fouten` : `install_hooks_test: ${n} checks goed`);
