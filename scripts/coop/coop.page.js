@@ -407,9 +407,17 @@ async function connect() {
     // Constitutie 10 (G14): op het scherm staat een koppelcode met IP-adres nooit; de echte code zit achter de knop Kopieer de code. Die zet hem op het klembord:
     // de testbank onderschept dat (geen gebaar nodig, het systeemklembord blijft ongemoeid) en gebruikt dat als code voor de gasten.
     if (/^GDE2-•/.test(code)) {
+      // De app kopieert via window.gdeDesktop.clipboard (preload, niet te onderscheppen): dan lezen we de code van het klembord en zetten we daarna terug wat er stond.
       let gevangen = '';
-      try { Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async (t) => { gevangen = String(t); } }); } catch (e) { /* geen klembord */ }
-      for (let i = 0; i < 20 && !gevangen; i++) { const kb = panel().querySelector('[data-act="kopieer"]'); if (kb) kb.click(); await sleep(250); }
+      const app = window.gdeDesktop && window.gdeDesktop.clipboard;
+      if (app) {
+        const oud = await app.readText();
+        for (let i = 0; i < 20 && !gevangen; i++) { const kb = panel().querySelector('[data-act="kopieer"]'); if (kb) kb.click(); await sleep(250); const t = String(await app.readText() || ''); if (/^GDE2-(?!•)/.test(t)) gevangen = t; }
+        await app.writeText(oud || '');
+      } else {
+        try { Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async (t) => { gevangen = String(t); } }); } catch (e) { /* geen klembord */ }
+        for (let i = 0; i < 20 && !gevangen; i++) { const kb = panel().querySelector('[data-act="kopieer"]'); if (kb) kb.click(); await sleep(250); }
+      }
       if (gevangen) code = gevangen; else log('code-niet-gekopieerd', {});
     }
     log('code', { code, net: netNow() });
