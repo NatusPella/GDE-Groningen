@@ -26,7 +26,7 @@ export async function laadAlleSporen() {
   const PW = await import('../../game/js/provinceworld.js');
   const { gridItems } = await import('../../game/js/spatialgrid.js');
   const files = new Proxy({}, { get: (o, f) => (typeof f === 'string' ? (o[f] || (o[f] = new Uint8Array(fs.readFileSync(path.join(dir, f))))) : undefined) });
-  const T = await TW.loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, extra: ['index-provincie.json'] });
+  const T = await TW.loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, extra: ['index-provincie.json'], budgetBytes: 1e9 }); // every rail tile at once: an evicted city tile takes its track with it
   const map = T.world;
   PW.initProvince({ index: T.index, world: map });
   const sleutels = Object.entries(T.index.tiles).filter(([, t]) => t.n && t.n.rails).map(([k]) => k);
