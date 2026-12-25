@@ -234,8 +234,22 @@ const ids = new Set([...gebouwd.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 const dodeAnkers = [...gebouwd.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => !ids.has(id));
 ok(dodeAnkers.length === 0, 'alle interne ankers (#...) bestaan', dodeAnkers.join(', '));
 
-const zonderAlt = [...gebouwd.matchAll(/<img\b[^>]*>/gi)].filter((m) => !/\balt\s*=\s*"[^"]+"/i.test(m[0]));
-ok(zonderAlt.length === 0, 'elke afbeelding heeft een gevulde alt-tekst', zonderAlt.map((m) => m[0].slice(0, 60)).join('; '));
+const zonderAltAttribuut = [...gebouwd.matchAll(/<img\b[^>]*>/gi)].filter((m) => !/\balt\s*=\s*"[^"]*"/i.test(m[0]));
+ok(zonderAltAttribuut.length === 0, 'elke afbeelding heeft een alt-attribuut', zonderAltAttribuut.map((m) => m[0].slice(0, 60)).join('; '));
+const zonderAlt = [...gebouwd.replace(/<button\b[^>]*class="video-play"[\s\S]*?<\/button>/i, '').matchAll(/<img\b[^>]*>/gi)].filter((m) => !/\balt\s*=\s*"[^"]+"/i.test(m[0]));
+ok(zonderAlt.length === 0, 'elke inhoudelijke afbeelding heeft een gevulde alt-tekst', zonderAlt.map((m) => m[0].slice(0, 60)).join('; '));
+const videoKnop = (gebouwd.match(/<button\b[^>]*class="video-play"[\s\S]*?<\/button>/i) || [])[0] || '';
+ok(videoKnop && !/\baria-label=/i.test(videoKnop), 'de trailerknop overschrijft zijn zichtbare tekst niet met aria-label');
+ok(/\baria-describedby="trailer-note"/i.test(videoKnop) && /<p\s+id="trailer-note"[^>]*>[\s\S]*nocookie/i.test(gebouwd), 'de trailerknop koppelt de YouTube-privacynotitie via aria-describedby');
+ok(/<img\b[^>]*\balt=""/i.test(videoKnop), 'de decoratieve poster in de trailerknop heeft een lege alt');
+const brandLanding = (gebouwd.match(/<a\b[^>]*class="brand"[\s\S]*?<\/a>/i) || [])[0] || '';
+ok(brandLanding && !/\baria-label=/i.test(brandLanding) && !/aria-hidden="true"/.test(brandLanding) && /class="sr-only"/.test(brandLanding), 'het merk-logo op de landingspagina gebruikt zichtbare tekst met sr-only bestemming');
+for (const page of HELP_PAGES) {
+  const bestand = page.slug === 'index' ? 'index.html' : `${page.slug}.html`;
+  const tekst = fs.readFileSync(path.join(HELP_DIR, bestand), 'utf8');
+  const brandHelp = (tekst.match(/<a\b[^>]*class="brand"[\s\S]*?<\/a>/i) || [])[0] || '';
+  ok(brandHelp && !/\baria-label=/i.test(brandHelp) && !/aria-hidden="true"/.test(brandHelp) && /class="sr-only"/.test(brandHelp), `${bestand}: merk-logo gebruikt zichtbare tekst met sr-only bestemming`);
+}
 ok(!/\bautoplay\b/i.test(gebouwd), 'geen autoplay');
 ok(/\bprefers-reduced-motion\b/.test(css), 'style.css respecteert prefers-reduced-motion');
 
@@ -294,7 +308,19 @@ ok(volgorde.every((m, i) => i === 0 || html.indexOf(volgorde[i - 1]) < html.inde
 ok((html.match(/<ol class="steps">/g) || []).length === 1 && (html.match(/<h3>Pak een build<\/h3>|<h3>Speel de playtest<\/h3>|<h3>Laat het weten<\/h3>/g) || []).length === 3, 'de "zo speel je mee"-sectie heeft drie stappen');
 ok(/\.slide-tag\s*\{[^}]*color:\s*var\(--bg\)/.test(css), 'slide-labels hebben voldoende contrast');
 ok(/\.slider-dot\s*\{[^}]*width:\s*1\.5rem[^}]*height:\s*1\.5rem/.test(css), 'de slider-dots hebben een klikdoel van 24px');
-ok(/<caption class="sr-only">/.test(fs.readFileSync(path.join(HELP_DIR, 'spelen.html'), 'utf8')) && /<th scope="col">/.test(fs.readFileSync(path.join(HELP_DIR, 'spelen.html'), 'utf8')), 'de besturingstabel heeft caption en scoped kolomkoppen');
+const spelenHtml = fs.readFileSync(path.join(HELP_DIR, 'spelen.html'), 'utf8');
+const systeemeisenHtml = fs.readFileSync(path.join(HELP_DIR, 'systeemeisen.html'), 'utf8');
+ok(/<caption class="sr-only">/.test(spelenHtml) && /<th scope="col">/.test(spelenHtml), 'de besturingstabel heeft caption en scoped kolomkoppen');
+ok((spelenHtml.match(/<th scope="row">/g) || []).length === 11, 'de besturingstabel heeft 11 scoped rijkoppen');
+ok((systeemeisenHtml.match(/class="table-wrap"/g) || []).length === 3, 'alle drie systeemeisentabellen hebben een scroll-container');
+ok((systeemeisenHtml.match(/<caption class="sr-only">/g) || []).length === 3, 'alle drie systeemeisentabellen hebben een caption');
+ok(!/<th\b[^>]*>\s*<\/th>/i.test(systeemeisenHtml), 'systeemeisen.html heeft geen lege th-cellen');
+ok((systeemeisenHtml.match(/<th scope="col">Onderdeel<\/th>/g) || []).length === 3, 'alle drie systeemeisentabellen labelen de eerste kolom als Onderdeel');
+ok((systeemeisenHtml.match(/<th scope="col">/g) || []).length === 9, 'alle drie systeemeisentabellen hebben scoped kolomkoppen');
+ok((systeemeisenHtml.match(/<th scope="row">/g) || []).length === 15, 'alle drie systeemeisentabellen hebben 15 scoped rijkoppen');
+const scriptJs = fs.readFileSync(path.join(SITE, 'script.js'), 'utf8');
+ok(/document\.activeElement === uit\) viewport\.focus/.test(scriptJs), 'een slidersknop die uitgaat geeft zijn focus aan het venster');
+ok(/<div class="wrap showcase-tabs" role="tablist"/.test(gebouwd) && /data-slider-status/.test(gebouwd), 'de tablist is geen nav en elke slider heeft een statusregio');
 ok(/audience/.test(gebouwd) && /suggestedMinAge/.test(gebouwd), 'de structured data noemt de minimumleeftijd');
 
 // ------------------------------------------------------------------ 7. build, gitignore en workflow

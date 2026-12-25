@@ -9,6 +9,9 @@ import * as C from '../game/js/voetbalcarriere.js';
 import * as V from '../game/js/voetbalcarrierelive.js';
 import * as L from '../game/js/loopbaanlive.js';
 import * as U from '../game/js/clubui.js';
+const VB = await import('../game/js/voetbalcarriereui.js');
+// the club tab of the football menu: the one place where these buttons live (bezit > Club shows the same)
+const fakePanel = () => ({ innerHTML: '', dataset: {}, ls: {}, addEventListener(ev, f) { this.ls[ev] = f; } });
 import * as KIT from '../game/js/footballkit.js';
 
 let n = 0;
@@ -35,10 +38,10 @@ t('na de ontgrendeling: koopknoppen voor de eigen club, uit als het geld er niet
   const arm = U.clubHtml({ career: V.getCareer(), money: 100, getClub });
   assert.ok(/data-cl="koop"[^>]* disabled/.test(arm), 'zonder geld staan de koopknoppen uit');
   const club = V.getCareer().club;
-  const el = { innerHTML: '', ls: {}, addEventListener(ev, f) { this.ls[ev] = f; } };
-  U.renderClubPanel(el, w);
+  const el = fakePanel();
+  VB.renderVoetbalPanel(el, w, null, 'club');
   assert.ok(el.ls.click && /Club/.test(el.innerHTML));
-  const klik = (data) => el.ls.click({ target: { closest: () => ({ dataset: data }) } });
+  const klik = (data) => el.ls.click({ target: { closest: (sel) => (sel.includes('data-cl') ? { dataset: data } : null) } });
   klik({ cl: 'koop', id: `${club}|0.1` });
   assert.equal(w.money, 100000, 'de eerste druk koopt niets');
   assert.match(el.innerHTML, /kopen voor/);
@@ -50,9 +53,9 @@ t('na de ontgrendeling: koopknoppen voor de eigen club, uit als het geld er niet
 
 t('verkopen: een tweede druk, 75% terug, en de lijst is weer leeg', () => {
   const w = wereld(0), club = V.getCareer().club;
-  const el = { innerHTML: '', ls: {}, addEventListener(ev, f) { this.ls[ev] = f; } };
-  U.renderClubPanel(el, w);
-  const klik = (data) => el.ls.click({ target: { closest: () => ({ dataset: data }) } });
+  const el = fakePanel();
+  VB.renderVoetbalPanel(el, w, null, 'club');
+  const klik = (data) => el.ls.click({ target: { closest: (sel) => (sel.includes('data-cl') ? { dataset: data } : null) } });
   const prijs = V.getCareer().bezit.clubs[club].prijs;
   klik({ cl: 'verkoop', id: club }); assert.equal(w.money, 0);
   klik({ cl: 'verkoop', id: club, ok: '1' });
@@ -95,7 +98,7 @@ t('de menuregels: het tabblad staat in het pausemenu en de bezit-koppeling kent 
   const menu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
   assert.ok(menu.includes("['club', 'Club']") && menu.includes('data-of="boerderij" data-sub="club"'));
   assert.equal((menu.match(/club: q\('club'\)/g) || []).length, 2, 'beide renderplekken geven het paneel mee');
-  assert.ok(fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8').includes('if (els.club) { renderClubPanel(els.club, world)'));
+  assert.ok(fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8').includes("renderVoetbalPanel(els.club, world, sluitMenu, 'club')"));
 });
 
 

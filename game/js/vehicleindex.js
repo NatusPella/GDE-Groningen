@@ -45,7 +45,7 @@ export function vehiclesNear(world, x, y, r, out) {
   // #653: zonder frame-stempel (een test of een ander hoofd dat beginVehicleFrame niet per
   // frame aanroept) is er geen rebuild-moment: dan per vraag bouwen, anders ziet de AI alleen
   // de voertuigen die er bij de eerste vraag al waren.
-  if (!stamp || stamp !== built || ref !== world.vehicles) build(world.vehicles, stamp);
+  if (!stamp || stamp !== built || ref !== world.vehicles || world.vehicles.length !== vehicleIndexStats.inserted) build(world.vehicles, stamp);
   const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL);
   const y0 = Math.floor((y - r) / CELL), y1 = Math.floor((y + r) / CELL);
   out.length = 0;
@@ -71,4 +71,48 @@ export function vehiclesNear(world, x, y, r, out) {
   vehicleIndexStats.queries++;
   vehicleIndexStats.candidates += out.length;
   return out;
+}
+
+// Frame-coherent 1D sweep-and-prune list sorted by minX = v.x - v.halfLen (zero allocations).
+// Reuses the previous order with an O(N) insertion sort when the vehicle set is unchanged,
+// and rebuilds with in-place Shellsort whenever vehicles are added, removed, or swapped.
+const _sap = [];
+let _sapRef = null;
+let _sapGen = 0;
+
+export function vehicleSweepList(vehicles) {
+  const n = vehicles.length;
+  const gen = ++_sapGen;
+  let same = _sapRef === vehicles && _sap.length === n;
+  for (let i = 0; i < n; i++) {
+    const v = vehicles[i];
+    v._minX = v.x - v.halfLen;
+    v._sapGen = gen;
+  }
+  if (same) {
+    for (let i = 0; i < n; i++) {
+      if (_sap[i]._sapGen !== gen) { same = false; break; }
+    }
+  }
+  if (!same) {
+    _sap.length = n;
+    for (let i = 0; i < n; i++) _sap[i] = vehicles[i];
+    _sapRef = vehicles;
+    for (let gap = n > 128 ? 57 : 23; gap > 0; gap = gap === 57 ? 23 : gap === 23 ? 10 : gap === 10 ? 4 : gap === 4 ? 1 : 0) {
+      for (let i = gap; i < n; i++) {
+        const v = _sap[i], key = v._minX;
+        let j = i;
+        while (j >= gap && _sap[j - gap]._minX > key) { _sap[j] = _sap[j - gap]; j -= gap; }
+        _sap[j] = v;
+      }
+    }
+  } else {
+    for (let i = 1; i < n; i++) {
+      const v = _sap[i], key = v._minX;
+      let j = i - 1;
+      while (j >= 0 && _sap[j]._minX > key) { _sap[j + 1] = _sap[j]; j--; }
+      _sap[j + 1] = v;
+    }
+  }
+  return _sap;
 }

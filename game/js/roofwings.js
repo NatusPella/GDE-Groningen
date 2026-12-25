@@ -72,7 +72,7 @@ function cluster(vals) {
 // The plan: null when no pitched roof fits (too intricate, no wing that carries a roof, the main span over maxSpan).
 // ridgeDeg: the measured ridge direction (world degrees, b.rd). Result: { ux, uy, poly (uv), area, wings, cover, mainShort }.
 // A wing: { a0, a1, c0, c1, alongU, ends: [visible at a0, visible at a1], main }, a along its ridge, c across.
-export function roofPlan(pts, ridgeDeg = null, maxSpan = 16) {
+export function roofPlan(pts, ridgeDeg = null, maxSpan = 16, { maxLines = MAX_LINES, maxWings = MAX_WINGS } = {}) {
   if (!pts || pts.length < 4) return null;
   let P = pts;
   if (P.length > 3 && P[0][0] === P[P.length - 1][0] && P[0][1] === P[P.length - 1][1]) P = P.slice(0, -1);
@@ -95,7 +95,7 @@ export function roofPlan(pts, ridgeDeg = null, maxSpan = 16) {
     }
   }
   const U = cluster(poly.map((p) => p[0])), V = cluster(poly.map((p) => p[1]));
-  if (U.length > MAX_LINES || V.length > MAX_LINES || U.length < 2 || V.length < 2) return null;
+  if (U.length > maxLines || V.length > maxLines || U.length < 2 || V.length < 2) return null;
   const nu = U.length, nv = V.length;
   // corner 2: inside, 1: within EDGE_TOL of the outline, 0: outside (one scan line per grid column)
   const corner = new Uint8Array(nu * nv);
@@ -112,7 +112,7 @@ export function roofPlan(pts, ridgeDeg = null, maxSpan = 16) {
     }
   }
   const rects = [];
-  for (let k = 0; k < MAX_WINGS; k++) {
+  for (let k = 0; k < maxWings; k++) {
     let best = null;
     for (let i0 = 0; i0 < cu; i0++) for (let j0 = 0; j0 < cv; j0++) {
       if (!free[i0 * cv + j0]) continue;

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import './node3d.mjs';
-import { setBridgeFixes, applyBridgeFix, bridgeFixFor } from '../game/js/bridgefixes.js';
+import { setBridgeFixes, applyBridgeFix, bridgeFixFor, loadBridgeFixes } from '../game/js/bridgefixes.js';
 import { ridesOnSpan } from '../game/js/movablebridges.js';
 import { gradeLimit, GRADE_TOL } from '../game/js/roadprofile.js';
 import { bridgeGradeFindings } from './world/bridge_grade_audit.mjs';
@@ -68,6 +68,87 @@ ok('the limit used is the road class limit', Math.abs(gradeLimit(mk().deck) + GR
 const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'bridge_fixes.json'), 'utf8'));
 ok('every entry has gid, n, reason and source', file.fixes.length > 0 && file.fixes.every((f) => Number.isFinite(f.gid) && f.n >= 2 && f.reden && f.bron && (f.profiel === 'straat' || Array.isArray(f.z))));
 ok('no gid twice', new Set(file.fixes.map((f) => f.gid)).size === file.fixes.length);
+
+// --- worker URL resolution: all six world-data datasets resolve from the app root, never /js/ ----------------------------------------
+{
+  const { loadFacadeColours, loadFacadeDistricts } = await import('../game/js/facadecolour.js');
+  const { loadGevelkleuren } = await import('../game/js/streetviewfacade.js');
+  const { loadTileWorld } = await import('../game/js/tileworld.js');
+  const top5000 = await import('../game/js/top5000.js').catch(() => null);
+  const expectedFiles = [
+    'bridge_fixes.json',
+    'data/gevelkleuren_landmarks.json',
+    'data/gevelkleuren_buurten.json',
+    'data/gevelkleuren_straatbeeld.json.gz',
+    ...(top5000 ? ['data/top5000_straatbeeld.json', 'data/top5000.json.gz'] : []),
+  ];
+  const appRoot = new URL('../game/', import.meta.url).href;
+  ok('approot.js wijst naar de map van index.html', (await import('../game/js/approot.js')).APP_ROOT === appRoot);
+  const stubSource = { readAll: async () => { throw new Error('stop'); } };
+  const realFetch = globalThis.fetch;
+  const hadLoc = 'location' in globalThis;
+  const prevLoc = globalThis.location;
+  try {
+    // 1. Node without location and with relative base makes zero fetch calls
+    delete globalThis.location;
+    let seen = [];
+    globalThis.fetch = async (url) => { seen.push(String(url)); return new Response('', { status: 404 }); };
+    const r0 = [
+      await loadBridgeFixes(),
+      await loadFacadeColours(),
+      await loadFacadeDistricts(),
+      await loadGevelkleuren(),
+      ...(top5000 ? [await top5000.loadTop5000()] : []),
+      await loadTileWorld('world/', { source: stubSource, pool: false }),
+    ];
+    ok('Node without location makes zero fetch calls', seen.length === 0 && r0[0] === false && r0[1] === 0 && r0[2] === 0 && r0[3] === null, JSON.stringify(seen));
+
+    // 2. Worker context (location.href under /js/geoworker.js): direct loaders resolve to game/ root
+    globalThis.location = { href: 'http://127.0.0.1:8000/gde/js/geoworker.js' };
+    seen = [];
+    globalThis.fetch = async (url) => {
+      const s = String(url);
+      seen.push(s);
+      if (s.endsWith('/bridge_fixes.json')) return new Response(JSON.stringify({ versie: 1, fixes: [{ gid: 999, n: 2, profiel: 'straat' }] }), { status: 200 });
+      return new Response('', { status: 404 });
+    };
+    const loaded = await loadBridgeFixes();
+    const fc = await loadFacadeColours();
+    const fd = await loadFacadeDistricts();
+    const sv = await loadGevelkleuren();
+    const t5 = top5000 ? await top5000.loadTop5000() : 0;
+    ok('worker direct loaders resolve to app root (never /js/)',
+      loaded === true && !!bridgeFixFor(999) && fc === 0 && fd === 0 && sv === null && t5 === 0
+      && expectedFiles.every((f) => seen.includes(appRoot + f))
+      && seen.every((u) => !u.includes('/js/')),
+      JSON.stringify(seen));
+
+    // 3. loadTileWorld with absolute base (with and without trailing slash) resolves to parent app root
+    for (const base of ['http://127.0.0.1:8000/gde/world/', 'http://127.0.0.1:8000/gde/world']) {
+      seen = [];
+      globalThis.fetch = async (url) => { seen.push(String(url)); return new Response('', { status: 404 }); };
+      await loadTileWorld(base, { source: stubSource, pool: false });
+      const wantRoot = 'http://127.0.0.1:8000/gde/';
+      ok(`loadTileWorld(${base}) resolves world-data to ${wantRoot}`,
+        expectedFiles.every((f) => seen.includes(wantRoot + f)) && seen.every((u) => !u.includes('/js/')),
+        JSON.stringify(seen));
+    }
+
+    // 4. loadTileWorld with relative base under worker location.href resolves to module app root
+    seen = [];
+    globalThis.fetch = async (url) => { seen.push(String(url)); return new Response('', { status: 404 }); };
+    await loadTileWorld('world/', { source: stubSource, pool: false });
+    ok('loadTileWorld(world/) under worker location resolves to module app root',
+      expectedFiles.every((f) => seen.includes(appRoot + f)) && seen.every((u) => !u.includes('/js/')),
+      JSON.stringify(seen));
+
+    // 5. Missing bridge_fixes.json returns false without throwing
+    ok('missing bridge_fixes.json returns false', (await loadBridgeFixes('http://127.0.0.1:8000/gde/')) === false);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (hadLoc) globalThis.location = prevLoc; else delete globalThis.location;
+  }
+}
 
 // --- on the real tiles (the Van Ketwich Verschuurlaan lift bridge and the whole world) ---------------------------------------------
 const world = worldDir();

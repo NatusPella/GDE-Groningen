@@ -245,24 +245,55 @@ export class PeerJsBackend extends Backend {
 export class MultiSignaler {
   constructor(cfg, env, { fallbackAfter = 8000, brokerTimeout = 6000 } = {}) {
     this.cfg = cfg; this.env = env; this.fallbackAfter = fallbackAfter; this.brokerTimeout = brokerTimeout;
-    this.backends = []; this.fallback = null; this.onstatus = null; this.timers = env.timers || defaultTimers(); this.fbTimer = null; this.done = false;
+    this.backends = []; this.fallback = null; this.onstatus = null; this.timers = env.timers || defaultTimers(); this.fbTimer = null; this.done = false; this.closed = false;
   }
   _make() {
     const mk = (Cls, url) => { const b = new Cls({ ...this.env, url }); b.onstatus = (n, s) => { if (this.onstatus) this.onstatus(n + ' ' + url, s); this._check(); }; return b; };
     return [...this.cfg.TRACKERS.map((u) => mk(TrackerBackend, u)), ...this.cfg.MQTT_BROKERS.map((u) => mk(MqttBackend, u))];
   }
   _check() {
-    if (this.done || this.fallback) return;
+    if (this.done || this.closed || this.fallback) return;
     if (this.backends.length && this.backends.every((b) => b.status === 'fout')) this._startFallback();
   }
   _startFallback() {
-    if (this.fallback || this.done) return;
+    if (this.fallback || this.done || this.closed) return;
     const b = new PeerJsBackend({ ...this.env, cfg: this.cfg.PEERJS, url: '' });
     b.onstatus = (n, s) => { if (this.onstatus) this.onstatus('peerjs', s); };
     this.fallback = b; this._go(b);
   }
   host(topic, offerBlob, onAnswer) {
-    const answer = (blob) => { if (!this.done) { this.done = true; onAnswer(blob); this.close(); } };
+    // Only close after onAnswer accepts the answer (returns anything other than false): invalid blobs from a public broker must not tear down the host or erase the retained offer.
+    const MAX_PENDING_ANSWERS = 256; // ruim: een vol rijtje rommel mag het echte antwoord niet laten vallen (de gast stuurt het maar een keer); 256 x 64 kB blijft begrensd
+    const queue = [];
+    let busy = false;
+    const drain = () => {
+      if (busy || this.done || this.closed || !queue.length) return;
+      busy = true;
+      const blob = queue.shift();
+      Promise.resolve().then(() => onAnswer(blob)).then(
+        (ok) => {
+          busy = false;
+          if (this.done || this.closed) { queue.length = 0; return; }
+          if (ok !== false) {
+            this.done = true;
+            queue.length = 0;
+            this.close();
+          } else {
+            drain();
+          }
+        },
+        () => {
+          busy = false;
+          if (this.done || this.closed) { queue.length = 0; return; }
+          drain();
+        },
+      );
+    };
+    const answer = (blob) => {
+      if (this.done || this.closed) return;
+      if (queue.length < MAX_PENDING_ANSWERS) queue.push(blob);
+      drain();
+    };
     this._go = (b) => b.host(topic, offerBlob, answer, this.brokerTimeout);
     this.backends = this._make();
     for (const b of this.backends) b.host(topic, offerBlob, answer, this.brokerTimeout);
@@ -283,6 +314,7 @@ export class MultiSignaler {
     this.fbTimer = this.timers.setTimeout(() => { if (!this.backends.some((b) => b.status === 'ok')) this._startFallback(); }, this.fallbackAfter);
   }
   close() {
+    this.closed = true;
     if (this.fbTimer) this.timers.clearTimeout(this.fbTimer);
     for (const b of this.backends) b.close();
     if (this.fallback) this.fallback.close();
@@ -292,12 +324,95 @@ export class MultiSignaler {
 // ------------------------------------------------------------------ de openbare sessielijst (#438)
 // Dezelfde brokers, geen PeerJS-terugval (daar is geen onderwerp voor iedereen). kondig(topic, tekst()) voor een host,
 // luister(topic, onTekst(tekst)) voor wie de lijst bekijkt. Alles wat binnenkomt is van iedereen: net/serverlijst.js controleert het.
+const LIJST_HERSTEL_MAX = 5, LIJST_HERSTEL_BASIS = 2000, LIJST_HERSTEL_PLAFOND = 30000;
+
 export class LijstSignaler extends MultiSignaler {
-  constructor(cfg, env, { brokerTimeout = 6000, interval = 15000 } = {}) { super(cfg, env, { fallbackAfter: 0, brokerTimeout }); this.interval = interval; }
-  _check() { /* geen terugval */ }
-  kondig(topic, tekst) { this.backends = this._make(); this.hosting = true; for (const b of this.backends) b.kondig(topic, tekst, this.brokerTimeout, this.interval); }
-  luister(topic, onTekst) { this.backends = this._make(); for (const b of this.backends) b.luister(topic, onTekst, this.brokerTimeout, 10000); }
+  constructor(cfg, env, { brokerTimeout = 6000, interval = 15000, retryBaseMs = LIJST_HERSTEL_BASIS, retryMaxMs = LIJST_HERSTEL_PLAFOND, maxRetries = LIJST_HERSTEL_MAX } = {}) {
+    super(cfg, env, { fallbackAfter: 0, brokerTimeout });
+    this.interval = interval;
+    this.retryBaseMs = retryBaseMs;
+    this.retryMaxMs = retryMaxMs;
+    this.maxRetries = maxRetries;
+    this._mode = null;
+    this._args = null;
+    this._retryTimer = null;
+    this._retries = 0;
+    this._reconnecting = false;
+    this._closed = false;
+  }
+  _clearRetry() {
+    if (this._retryTimer != null) { this.timers.clearTimeout(this._retryTimer); this._retryTimer = null; }
+  }
+  _closeBackends() {
+    for (const b of this.backends) { b.onstatus = null; b.close(); }
+    this.backends = [];
+  }
+  _startBackends() {
+    // dezelfde afzender-id's als voor het herstel: zo overschrijft (en wist close()) de nieuwe verbinding de vastgehouden aankondiging van de oude
+    const ids = this.backends.map((b) => [b.clientId, b.peerId]);
+    this._closeBackends();
+    if (this._closed || !this._mode || !this._args) return;
+    this.backends = this._make();
+    ids.forEach(([clientId, peerId], i) => { const b = this.backends[i]; if (clientId) b.clientId = clientId; if (peerId) b.peerId = peerId; });
+    const [topic, fn] = this._args;
+    if (this._mode === 'kondig') {
+      this.hosting = true;
+      for (const b of this.backends) b.kondig(topic, fn, this.brokerTimeout, this.interval);
+    } else {
+      for (const b of this.backends) b.luister(topic, fn, this.brokerTimeout, 10000);
+    }
+  }
+  _check() {
+    if (this._closed || !this._mode) return;
+    if (this.bereikbaar()) {
+      this._retries = 0;
+      this._reconnecting = false;
+      this._clearRetry();
+      return;
+    }
+    if (this.alleFout()) {
+      this._reconnecting = false;
+      if (this._retryTimer == null && this._retries < this.maxRetries) {
+        const delay = Math.min(this.retryMaxMs, this.retryBaseMs * (2 ** this._retries));
+        this._retries++;
+        this._retryTimer = this.timers.setTimeout(() => {
+          this._retryTimer = null;
+          if (this._closed) return;
+          this._reconnecting = true;
+          this._startBackends();
+          if (this.onstatus) this.onstatus('lijst', 'bezig');
+        }, delay);
+      }
+    }
+  }
+  kondig(topic, tekst) {
+    this._closed = false; this._mode = 'kondig'; this._args = [topic, tekst];
+    this._retries = 0; this._reconnecting = false; this._clearRetry();
+    this._startBackends();
+  }
+  luister(topic, onTekst) {
+    this._closed = false; this._mode = 'luister'; this._args = [topic, onTekst];
+    this._retries = 0; this._reconnecting = false; this._clearRetry();
+    this._startBackends();
+  }
+  // Handmatig of na herstel van netwerk direct opnieuw proberen met een verse pogingenteller.
+  herverbind() {
+    if (this._closed || !this._mode) return false;
+    this._clearRetry();
+    this._retries = 0;
+    this._reconnecting = true;
+    this._startBackends();
+    return true;
+  }
   // true zodra minstens één broker antwoordt
   bereikbaar() { return this.backends.some((b) => b.status === 'ok'); }
   alleFout() { return this.backends.length > 0 && this.backends.every((b) => b.status === 'fout'); }
+  herverbindend() { return !this._closed && !this.bereikbaar() && !this.alleFout() && (this._reconnecting || this._retries > 0); }
+  close() {
+    this._closed = true;
+    this._reconnecting = false;
+    this._clearRetry();
+    this._closeBackends();
+    super.close();
+  }
 }

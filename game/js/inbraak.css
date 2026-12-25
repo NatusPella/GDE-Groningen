@@ -19,5 +19,5 @@
 /* Het liftpaneel van een flat (#1556, liftpaneel.js): klikbaar; de keuze heeft een dikke rand en een vette letter, niet alleen een kleur. */
 #liftpaneel { pointer-events: auto; max-height: 60vh; overflow-y: auto; }
 .ib-verdieping { display: block; width: 100%; margin-top: 4px; padding: 6px 10px; font: inherit; text-align: left; background: var(--ds-bg-2); color: var(--ds-tx); border: 3px solid transparent; border-radius: 6px; cursor: pointer; }
-.ib-verdieping[aria-selected="true"] { border-color: var(--ds-rand); font-weight: 800; }
+.ib-verdieping[aria-pressed="true"] { border-color: var(--ds-rand); font-weight: 800; }
 .ib-verdieping:disabled { cursor: default; opacity: 0.6; }

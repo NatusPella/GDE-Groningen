@@ -26,7 +26,7 @@ ok(S.plekAlpha(true) < 1 && S.plekAlpha(true) >= 0.6 && S.plekAlpha(false) === 1
 ok(a.width + a.casing + 2 * a.halo <= 14, 'de actieve route blijft binnen 14 px (hij bedekt de straatnamen niet)');
 
 // 3. niet te veel tegelijk
-ok(S.plekBudget(0, 6) === S.PLEK_MAX && S.plekBudget(6, 6) === S.PLEK_MIN && S.plekBudget(99, 6) === S.PLEK_MIN, 'lopend acht plekken, op topsnelheid drie');
+ok(S.plekBudget(0, 6) === S.PLEK_MAX && S.plekBudget(6, 6) === S.PLEK_MIN && S.plekBudget(99, 6) === S.PLEK_MIN, 'lopend vijf plekken, op topsnelheid drie');
 let vorige = Infinity;
 for (const v of [0, 2, 5, 10, 20, 28, 40]) { const k = S.plekBudget(v, 28); ok(k <= vorige && k >= S.PLEK_MIN, 'sneller is nooit meer plekken (' + v + ')'); vorige = k; }
 ok(S.plekBudget(NaN, 0) === S.PLEK_MAX, 'zonder topsnelheid of snelheid het volle budget');
@@ -81,5 +81,13 @@ ok(/plekBudget\(/.test(mm) && /plekAlpha\(/.test(mm), 'decluttering en stille pl
 ok(!/#[0-9a-fA-F]{6}\b/.test(lees('minimapstyle.js')), 'minimapstyle.js heeft geen eigen kleuren (die komen uit de tokens)');
 const mmFns = hp.slice(hp.indexOf('function drawMiniRoute'), hp.indexOf('function drawMiniRoute') + 2400) + hp.slice(hp.indexOf('function drawMiniSpeler'), hp.indexOf('function drawMiniSpeler') + 1600);
 ok(!/#[0-9a-fA-F]{6}\b/.test(mmFns), 'route en speler van de minimap tekenen met de inkt- en tokenkleuren');
+
+// stand per moment (ADR 0096)
+ok(S.miniStand({ gezocht: 2, binnen: true, modus: 'auto' }) === 'gezocht', 'gezocht gaat voor');
+ok(S.miniStand({ binnen: true, modus: 'lopen' }) === 'binnen', 'binnen');
+ok(S.miniStand({ modus: 'boot' }) === 'varen' && S.miniStand({ modus: 'auto' }) === 'rijden' && S.miniStand() === 'lopen', 'varen, rijden en lopen');
+ok(S.standPlekken('binnen', 8) === 0 && S.standPlekken('gezocht', 8) === S.PLEK_MIN && S.standPlekken('varen', 2) === 2 && S.standPlekken('lopen', 8) === 8, 'rustiger kaart per stand');
+ok(S.standNamen('lopen') && S.standNamen('varen') && !S.standNamen('gezocht') && !S.standNamen('binnen'), 'plaatsnamen per stand');
+ok(/standPlekken\(stand, plekBudget\(/.test(mm) && /standNamen\(stand\)/.test(mm), 'de minimap gebruikt de stand');
 
 console.log('minimapstyle_test: ' + n + ' controles ok');

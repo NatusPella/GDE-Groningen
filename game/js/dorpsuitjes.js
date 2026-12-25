@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { braceKeysHtml } from './keycap.js';
 import { getScene, disposeObject } from './scene3d.js';
 import { getStationsForRender, getTrainTripCount } from './stationtravel.js';
 import { isMissionActive, getActiveRace } from './missionquery.js';
@@ -22,7 +23,6 @@ import { LES, ZONE, ballHoogte, lesSlag, lesGoed, lesRegel } from './balles.js';
 import { gateWhy } from './playergate.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { noteMoney } from './finance.js'; // #1460: de posten van de dorpsuitjes in het kasboek
-import { braceKeysHtml } from './keycap.js';
 
 // Dorpsuitjes: a reason to take the train out to each countryside station
 // (map.countryStations, stationtravel.js halts). Per village one thing

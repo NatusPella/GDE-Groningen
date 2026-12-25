@@ -23,6 +23,9 @@
 // Tests: scripts/livebussen_test.mjs.
 
 import { project, pointAt } from './busroutes.js';
+import { bridgeAsFetch as brugAlsFetch, readBoundedBody } from './gtfsfetch.js';
+
+export { brugAlsFetch };
 
 export const LIVE_BRON = {
   url: 'https://gtfs.ovapi.nl/nl/vehiclePositions.pb',
@@ -177,37 +180,6 @@ export const VERZOEK = {
   headers: { Accept: 'application/x-protobuf', 'User-Agent': 'OpenDataLezer/1' },   // neutraal; een browser negeert de User-Agent zelf
 };
 
-// Een Response-achtige voor de Electron-brug (de main-process-opvraag, vanwege CORS): { ok, status, bytes }.
-export function brugAlsFetch(brug) {
-  return async () => {
-    const r = await brug();
-    if (!r || !r.bytes) throw new Error('brug');
-    const buf = r.bytes instanceof ArrayBuffer ? r.bytes : r.bytes.buffer.slice(r.bytes.byteOffset, r.bytes.byteOffset + r.bytes.byteLength);
-    return { ok: !!r.ok, status: r.status || 0, headers: { get: () => null }, arrayBuffer: async () => buf };
-  };
-}
-
-async function leesBody(res, maxBytes) {
-  const len = Number(res.headers && res.headers.get && res.headers.get('content-length'));
-  if (len > maxBytes) return null;
-  if (res.body && typeof res.body.getReader === 'function') {
-    const rd = res.body.getReader();
-    const delen = []; let n = 0;
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      n += value.length;
-      if (n > maxBytes) { try { await rd.cancel(); } catch { /* al klaar */ } return null; }
-      delen.push(value);
-    }
-    const uit = new Uint8Array(n); let p = 0;
-    for (const d of delen) { uit.set(d, p); p += d.length; }
-    return uit;
-  }
-  const ab = new Uint8Array(await res.arrayBuffer());
-  return ab.length > maxBytes ? null : ab;
-}
-
 // Eén opvraag. Geeft { ok: true, voertuigen, kopTs } of { ok: false, reden } (netwerk, time-out, status, te-groot,
 // ongeldig, leeg). Gooit nooit. Een geblokkeerde opvraag (CORS in de webversie, een firewall) is 'netwerk'.
 export async function haalLiveBussen({ fetchFn, url = LIVE_BRON.url, timeout = LIVE_BRON.timeout, maxBytes = LIVE_BRON.maxBytes, maxVoertuigen = LIVE_BRON.maxVoertuigen, gebied = GEBIED, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
@@ -219,7 +191,7 @@ export async function haalLiveBussen({ fetchFn, url = LIVE_BRON.url, timeout = L
     const werk = (async () => {
       const res = await fetchFn(url, { ...VERZOEK, ...(ac ? { signal: ac.signal } : {}) });
       if (!res || !res.ok) return { ok: false, reden: 'status', status: res ? res.status || 0 : 0 };
-      const bytes = await leesBody(res, maxBytes);
+      const bytes = await readBoundedBody(res, maxBytes);
       if (!bytes) return { ok: false, reden: 'te-groot' };
       let feed;
       try { feed = leesFeed(bytes); } catch { return { ok: false, reden: 'ongeldig' }; }

@@ -15,9 +15,9 @@ import * as Sp from './voetbalsponsors.js';
 import { euro } from './geldtekst.js';
 import * as KIT from './footballkit.js';
 import { icoon } from './icons.js';
+import { ring, tile } from './dsvisual.js';
 import { crestSvg, hexOf } from './voetbalwapen.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { keepFocus } from './focusbehoud.js';
 
 export const cui = { msg: '', confirm: null };
 const knop = (act, text, extra = '', { uit = false, primair = false } = {}) => `<button type="button" class="ds-z-knop${primair ? '' : ' ds-z-knop--secundair'}" data-cl="${act}"${extra}${uit ? ' disabled' : ''}>${text}</button>`;
@@ -29,6 +29,9 @@ const top = (extra = '') => `<div class="pm-pane-top"><span class="m-eb">Land en
 const kc = (k) => `<kbd class="ds-z-toets">${k}</kbd>`;
 const balk = (deel, label) => `<span class="ds-z-balk" style="--ds-z-w:${Math.round(Math.max(0, Math.min(1, deel)) * 100)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${esc(label)}</span></span>`;
 const tussen = (t, rest = '') => `<h3 class="ds-z-tussenkop">${t}${rest}</h3>`;
+// Uitleg achter een i-knop (ADR 0096: een zin legt geen knop uit).
+const info = (html) => `<details class="vb-info"><summary aria-label="Uitleg">${icoon('info')}</summary><div>${html}</div></details>`;
+const SHARE_NAMES = { 0.1: 'Stukje', 0.25: 'Kwart', 0.51: 'Baas', 1: 'Alles' };
 const feit = (n, l) => `<div class="ds-z-feit"><span class="ds-z-feit__n">${n}</span><span class="ds-z-feit__l">${l}</span></div>`;
 // een kleurvlak in de clubkleur: een SVG, zodat de clubkleur (data) als fill staat en nooit als stijl
 const vlak = (n, naam) => `<span class="vb-kleur"><svg class="vb-kleurvlak" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="4" fill="${hexOf(n)}" class="vb-kleurvlak__rand"/></svg>${esc(naam)}</span>`;
@@ -57,13 +60,13 @@ export function kitHtml(kit, club = null) {
     const op = kit.variants.includes(v);
     return op ? `<button type="button" role="radio" data-cl="kitvar" data-id="${v}" aria-checked="${v === kit.variant}">${names[v]} ${kc(i + 1)}</button>` : `<button type="button" role="radio" aria-checked="false" aria-disabled="true" title="Een derde tenue krijg je vanaf Prof">${names[v]} · vanaf Prof</button>`;
   }).join('');
-  const spons = kit.sponsor ? `Op het shirt: ${esc(kit.sponsor.name)}${kit.sponsor.lokaal ? ' (een lokaal bedrijf)' : ''}` : 'Nog geen sponsor op het shirt';
+  const spons = kit.sponsor ? esc(kit.sponsor.name) : 'Nog geen';
   return `<article class="ds-z-kaart ds-z-kaart--recht"><div class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Tenue</h3><span>Niveau: ${esc(kit.naam)}</span></div>` +
     `<div class="vb-shirtvak">${shirt2dSvg(club, kit.number)}<img class="kit-shirt" alt="Voorbeeld van het shirt: ${esc(kit.shirtLabel)}" width="320" height="320" data-kit-shirt="${esc(kit.shirt)}" hidden></div>` +
     `<div class="vb-veldrij"><span class="vb-veldrij__l">Tenue</span><div class="ds-z-segment" role="radiogroup" aria-label="Kies je tenue">${vars}</div></div>` +
     `<div class="vb-veldrij"><span class="vb-veldrij__l">Rugnummer</span><div class="ds-z-stapper" role="group" aria-label="Kies je rugnummer"><button type="button" data-cl="kitnum" data-id="-1" aria-label="Nummer lager">−</button><output class="kit-nr" aria-live="polite">${kit.number}</output><button type="button" data-cl="kitnum" data-id="1" aria-label="Nummer hoger">+</button></div></div>` +
     `<div class="vb-veldrij"><span class="vb-veldrij__l">Sponsor</span><span>${spons}</span></div>` +
-    `<p class="vb-tip">${esc(kit.fabric)}. Je draagt het tenue bij wedstrijd, training en penalty's; daarna krijg je je eigen kleren terug. Het shirt zit ook in je kast onder Sport.${kit.promo ? ` ${esc(kit.promo)}` : ''}</p></article>`;
+    info(`<p>${esc(kit.fabric)}. Je draagt het tenue bij wedstrijd, training en penalty's; daarna krijg je je eigen kleren terug. Het shirt zit ook in je kast onder Sport.${kit.promo ? ` ${esc(kit.promo)}` : ''}</p>`) + '</article>';
 }
 
 // Het wapen, de kleuren en (alleen met data) het stadion en het trainingsveld van de club.
@@ -75,26 +78,34 @@ function profielHtml(c, getClub) {
   if (club.stadion) feiten.push(feit(club.stadion === 'euroborg' ? 'Euroborg' : esc(club.stadion), 'thuis in het stadion'));
   if (club.park && Number.isFinite(club.park.f)) feiten.push(feit(club.park.f, `${club.park.f === 1 ? 'veld' : 'velden'} op het park${club.plaats ? ` in ${esc(club.plaats)}` : ''}`));
   if (Array.isArray(club.trainingsvelden) && club.trainingsvelden.length) feiten.push(feit(club.trainingsvelden.length, `${club.trainingsvelden.length === 1 ? 'trainingsveld' : 'trainingsvelden'} erbij`));
-  return `<article>${tussen('Wapen en kleuren')}${kleuren}</article>` + (feiten.length ? `<article>${tussen('Stadion en trainingsveld')}<div class="vb-feiten">${feiten.join('')}</div></article>` : '');
+  return `<article>${tussen('Wapen en kleuren')}${kleuren}</article>` + (feiten.length ? `<article>${tussen('Stadion en trainingsveld')}<div class="vb-stadionfoto" role="img" aria-label="Het stadion"></div><div class="vb-feiten">${feiten.join('')}</div></article>` : '');
 }
 
 // Het aandeel: dicht met de echte voorwaarde, open met bezit, dividend en de koopkeuzes.
 function aandeelHtml(c, money, getClub) {
   if (!B.isVisible(c)) {
     const nodig = C.SHARE_READY_EARNED, nu = (c.stats && c.stats.earned) || 0;
-    return `<article>${tussen('Aandeel en dividend')}<div class="vb-slot">${icoon('slot', { cls: 'vb-ico' })}<div class="vb-slot__tekst"><b>Aandeel kopen: nog dicht.</b> Dat kan zodra je ${euro(nodig)} met voetbal hebt verdiend, of manager van je club wordt.${balk(nu / nodig, `${euro(nu)} van ${euro(nodig)}`)}</div></div></article>`;
+    return `<article>${tussen('Aandeel en dividend')}<div class="vb-slot">${icoon('slot', { cls: 'vb-ico' })}<div class="vb-slot__tekst"><b>Aandeel kopen: nog dicht.</b> Verdien ${euro(nodig)} met voetbal, of word manager.${balk(nu / nodig, euro(nu))}</div></div></article>`;
   }
   const held = C.clubSharesOf(c), div = C.divisionOfMyClub(c) || 'talent', have = (c.bezit.clubs[c.club] || {}).aandeel || 0;
   const perRonde = C.clubDividends(c, getClub).reduce((a, x) => a + x.amount, 0);
-  const tiles = `<div class="vb-feiten">${feit(held.length, held.length === 1 ? 'club in bezit' : 'clubs in bezit')}${feit(euro(perRonde), 'Dividend per ronde')}${feit(euro(held.reduce((a, h) => a + h.prijs, 0)), 'Aanschaf samen')}</div>`;
   const rows = held.map((h) => {
     const sell = Math.round(h.prijs * B.VERKOOP_FACTOR);
-    return `<div class="vb-sponsor" data-row="${esc(h.club)}"><span><b>${esc(C.nameOf(getClub, h.club))}</b><small>${Math.round(h.aandeel * 100)}% · sinds speldag ${h.sinds} · gekocht voor ${euro(h.prijs)}</small></span><span></span><span class="bd-acties">${askOr('verkoop', h.club, `Verkoop voor ${euro(sell)}`, `Verkopen voor ${euro(sell)}? Dat is 75% van de aankoop.`)}</span></div>`;
+    return `<div class="vb-sponsor" data-row="${esc(h.club)}"><span><b title="${Math.round(h.aandeel * 100)}%">${esc(C.nameOf(getClub, h.club))}</b><small>gekocht voor ${euro(h.prijs)}</small></span>${ring('handdruk', h.aandeel, `Aandeel ${Math.round(h.aandeel * 100)}%`)}<span class="bd-acties">${askOr('verkoop', h.club, `Verkoop voor ${euro(sell)}`, `Verkopen voor ${euro(sell)}? Dat is 75% van de aankoop.`)}</span></div>`;
   }).join('');
   const buy = B.SHARES.filter((x) => have + x <= 1 + 1e-9).map((x) => {
-    const r = B.canBuy(c, c.club, div, x, money), prijs = B.priceOf(div, x, B.ownedCount(c.bezit));
-    return askOr('koop', `${c.club}|${x}`, `${Math.round(x * 100)}% voor ${euro(prijs)}`, `${Math.round(x * 100)}% kopen voor ${euro(prijs)}?`, '', !r.ok);
-  }).join(' ');
+    const r = B.canBuy(c, c.club, div, x, money), prijs = B.priceOf(div, x, B.ownedCount(c.bezit)), id = `${c.club}|${x}`, naam = SHARE_NAMES[x] || 'Deel';
+    if (cui.confirm === key('koop', id)) return `<div class="ds-z-tegel vb-aandeel">${askOr('koop', id, '', `${naam} kopen voor ${euro(prijs)}?`)}</div>`;
+    return `<button type="button" class="ds-z-tegel vb-aandeel" data-cl="koop" data-id="${esc(id)}" aria-label="${naam}: ${Math.round(x * 100)}% voor ${euro(prijs)}"${r.ok ? '' : ' disabled'}>${ring(x >= 0.51 ? 'kroon' : 'handdruk', x, naam)}<span class="ds-z-tegel__naam">${naam}</span><small>${euro(prijs)}</small></button>`;
+  }).join('');
+  const tiles = held.length ? `<div class="vb-feiten">${feit(euro(perRonde), 'Dividend per ronde')}${held.length > 1 ? feit(held.length, 'clubs in bezit') : ''}</div>` : '';
+  return `<article>${tussen('Jouw deel')}${buy ? `<div class="vb-aandelen">${buy}</div>` : '<p class="vb-tip">Je bezit de hele club.</p>'}${tiles}${rows}` +
+    `${info('<p>Een aandeel keert na elke competitieronde een deel van de winst uit, meer als je club hoger staat. Je koopt nooit je spaargeld leeg: een kwart van je geld blijft over. Verkopen levert 75% op.</p>')}</article>`;
+}
+
+// Het stadion: tribunes bouwen (#1113) en de uitslagen van vriendschappelijke wedstrijden.
+function stadionHtml(c, money, getClub) {
+  if (!B.isVisible(c)) return '';
   // de tribunes (#1113): een verbouwing van het stadionpand van je eigen club, vanaf 51% van de club
   const mine = c.bezit.clubs[c.club], tribs = B.tribunesOf(mine);
   const tribRows = B.TRIBUNES.map((t) => {
@@ -106,9 +117,9 @@ function aandeelHtml(c, money, getClub) {
   const tabel = CS.friendlyTable(c.friendlies);
   const naam = (id) => { const k = getClub(id); return (k && (k.naam || k.name)) || id; };
   const vrienden = tabel.length ? `${tussen('Vriendencompetitie')}<ol class="vb-tip">${tabel.map((r) => `<li>${esc(naam(r.club))}: ${r.p} punten uit ${r.g}, doelsaldo ${r.v - r.tg >= 0 ? '+' : ''}${r.v - r.tg}</li>`).join('')}</ol>` : '';
-  const stadion = mine ? `${tussen('Stadion', `<small>plaats voor ${B.capacityOf(tribs)} toeschouwers</small>`)}${tribRows}<p class="vb-tip">Een tribune is een verbouwing van het stadionpand: hij vult de kassa per competitieronde, naar je aandeel. Dat kan vanaf 51% van de club. In Samen spelen heeft een stadion één eigenaar; wie het eerst claimt, bouwt.</p>` : '';
-  return `<article>${tussen('Aandeel en dividend')}${tiles}<p class="vb-tip">Een aandeel keert na elke competitieronde een deel van de winst uit, meer als je club hoger staat. Je koopt nooit je spaargeld leeg: een kwart van je geld blijft over. Verkopen levert 75% op.</p>` +
-    `${rows || '<p class="vb-tip">Nog geen aandelen.</p>'}<div class="vb-acties" style="margin-top:var(--ds-s-3)">${buy || '<span class="vb-tip">Je bezit de hele club.</span>'}</div>${stadion}${vrienden}</article>`;
+  const stadion = mine ? `${tussen('Stadion', `<small>plaats voor ${B.capacityOf(tribs)} toeschouwers</small>`)}${tribRows}${info('<p>Een tribune is een verbouwing van het stadionpand: hij vult de kassa per competitieronde, naar je aandeel. Dat kan vanaf 51% van de club. In Samen spelen heeft een stadion één eigenaar; wie het eerst claimt, bouwt.</p>')}` : '';
+  const blok = `${stadion}${vrienden}`;
+  return blok ? `<article>${blok}</article>` : '';
 }
 
 // De sponsors van dit seizoen: elk aanbod met bedrag en doel; aangenomen rijen staan gemarkeerd.
@@ -138,13 +149,12 @@ function medeHtml(view) {
 function sponsorsHtml(c) {
   const slots = (c.sponsors && c.sponsors.slots) || [];
   if (!slots.length) return `<article class="vol">${tussen('Sponsors')}<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Geen sponsors dit seizoen</p><p class="ds-z-leeg__tekst">Aan het begin van een seizoen komen er nieuwe aanbiedingen.</p></div></article>`;
-  const aan = slots.filter((s) => s.accepted).length;
   const rij = slots.map((s) => {
     const pand = s.accepted ? (Number.isFinite(s.osm) ? ' · pand gevonden: koop het bij Bedrijven' : ' · nog geen pand') : '';
     const wat = s.paid ? '<span class="vb-ja">✓ Betaald</span>' : s.accepted ? '<span class="vb-ja">✓ Aangenomen</span>' : `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-cl="sponsor" data-id="${esc(s.id)}">Neem aan</button>`;
     return `<div class="vb-sponsor${s.accepted ? ' vb-sponsor--aan' : ''}" data-sponsor="${esc(s.id)}"><span><b>${esc(s.naam)}</b><small>${esc(Sp.SORTS[s.sort].naam)} · ${esc(Sp.GOALS[s.goal].tekst)}${pand}</small></span><span class="vb-sponsor__bedrag">${euro(s.amount)}</span>${wat}</div>`;
   }).join('');
-  return `<article class="vol">${tussen('Sponsors', `<small>${slots.length} aanbiedingen, ${aan} aangenomen</small>`)}${rij}<p class="vb-tip">Een sponsor betaalt bij zijn doel. Zijn pand kun je kopen bij Bedrijven, met hooguit 10% klantenbonus op wedstrijddagen.</p></article>`;
+  return `<article class="vol">${tussen('Sponsors')}${rij}${info('<p>Een sponsor betaalt bij zijn doel. Zijn pand kun je kopen bij Bedrijven, met hooguit 10% klantenbonus op wedstrijddagen.</p>')}</article>`;
 }
 
 // De kaarten van het tabblad Club (zonder kop): zonder carrière een uitleg, anders tenue, wapen, stadion, aandeel en sponsors.
@@ -153,14 +163,22 @@ export function clubBodyHtml(view) {
   // #1243: dezelfde lege staat als Bedrijven en Te koop (beeld, kop, één zin, een knop naar waar je begint) in plaats van een kale tekstkaart
   if (!C.hasCareer(c)) return `<div class="ds-z-leeg ds-zeef bz-leeg" data-leeg="club"><span class="ds-z-leeg__beeld bz-leeg-beeld">${icoon('schild', { maat: 'xl', cls: 'bz-leeg-ic' })}</span><h3 class="ds-z-leeg__kop">Nog geen voetbalcarrière</h3><p class="ds-z-leeg__tekst">Speel je bij een club en heb je genoeg verdiend, dan koop je hier een aandeel in een club.</p><button type="button" class="ds-z-knop" data-goto="voetbal">Naar Voetbal</button></div>`;
   const msg = (view && view.msg) || '';
-  return `${msg ? `<p class="vb-tip" role="status">${esc(msg)}</p>` : ''}<div class="vb-clubraster">${kitHtml(view && view.kit, getClub(c.club))}<div class="vb-kolom" style="gap:var(--ds-s-5)">${profielHtml(c, getClub)}${aandeelHtml(c, money, getClub)}${medeHtml(view)}</div>${sponsorsHtml(c)}</div>`;
+  const note = msg ? `<p class="vb-tip" role="status">${esc(msg)}</p>` : '';
+  const samen = medeHtml(view);
+  const delen = [['deel', 'handdruk', 'Jouw deel'], ['stadion', 'gebouw', 'Stadion'], ['tenue', 'kleding', 'Tenue'], ['sponsors', 'geld', 'Sponsors'], ...(samen ? [['samen', 'samen', 'Samen']] : [])];
+  const deel = delen.some(([id]) => id === view.deel) ? view.deel : 'deel';
+  const rail = `<div class="vb-clubrail" role="group" aria-label="Club">${delen.map(([id, ic, label]) => tile({ icon: ic, label, selected: id === deel, wait: id === 'sponsors' && ((c.sponsors && c.sponsors.slots) || []).some((x) => !x.accepted && !x.paid), cls: 'ds-z-tegel--laag', attrs: `data-vb="cldeel:${id}"` })).join('')}</div>`;
+  const inhoud = deel === 'tenue' ? kitHtml(view.kit, getClub(c.club)) : deel === 'sponsors' ? sponsorsHtml(c) : deel === 'samen' ? samen
+    : deel === 'stadion' ? profielHtml(c, getClub) + stadionHtml(c, money, getClub) : aandeelHtml(c, money, getClub);
+  return `<div class="vb-club">${rail}<div class="vb-club__deel">${note}${inhoud}</div></div>`;
 }
 // view = { career, money, getClub, msg, confirm, kit }: zo is de HTML een pure functie van de stand.
 export function clubHtml(view) {
-  return top() + clubBodyHtml(view);
+  const c = view && view.career, getClub = (view && view.getClub) || (() => null), money = Math.max(0, Math.floor((view && view.money) || 0));
+  if (!C.hasCareer(c)) return top() + clubBodyHtml(view);
+  return top() + (view.msg ? `<p class="vb-tip" role="status">${esc(view.msg)}</p>` : '') + kitHtml(view.kit, getClub(c.club)) + profielHtml(c, getClub) + aandeelHtml(c, money, getClub) + stadionHtml(c, money, getClub) + medeHtml(view) + sponsorsHtml(c);
 }
 
-const refs = new WeakMap();
 // De spelers die je aan een medespeler kunt aanbieden: de reserves (niet de hoofdpersoon), de laagste rating eerst, hooguit drie, met een eerlijke prijs.
 function reserveSpelers(c) {
   if (!C.hasCareer(c)) return [];
@@ -169,34 +187,6 @@ function reserveSpelers(c) {
   return sq.map((q) => ({ id: q.id, naam: q.name, rating: playerRating(q), prijs: Math.min(50000, Math.max(50, T.priceOf(q))) })).sort((a, b) => a.rating - b.rating || (a.id < b.id ? -1 : 1)).slice(0, 3);
 }
 export const clubView = (world, extra = {}) => ({ career: V.getCareer(), money: world && world.money, getClub: V.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(V.getCareer(), V.getClub), wereld: world, mede: medespelers(world), open: openVoorstellen(world), eigen: reserveSpelers(V.getCareer()), ...extra });
-export function renderClubPanel(el, world, rerender = null) {
-  if (!el) return;
-  const had = refs.has(el);
-  refs.set(el, { world, rerender });
-  const draw = () => {
-    const cur = refs.get(el) || { world, rerender };
-    const restore = keepFocus(el);
-    el.innerHTML = clubHtml(clubView(cur.world));
-    kitPhotos(el);
-    restore();
-  };
-  draw();
-  if (had) return;
-  el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-cl]');
-    if (!b) return;
-    const cur = refs.get(el) || { world, rerender };
-    clubAct(cur.world, b.dataset);
-    const rr = cur.rerender || el._bzRerender;
-    if (rr) rr();
-    else draw();
-  });
-  // het tenue met het toetsenbord (en de knoppen voor een controller): 1, 2 en 3 kiezen thuis, uit of derde; - en + het rugnummer. Alleen als de focus in het paneel staat.
-  el.addEventListener('keydown', (e) => {
-    const cur = refs.get(el) || { world, rerender };
-    if (clubKeys(e, cur.world, el)) { const rr = cur.rerender || el._bzRerender; if (rr) rr(); else draw(); }
-  });
-}
 // De toetsen van het tenue; geeft true als er iets veranderde (de aanroeper tekent opnieuw).
 export function clubKeys(e, world, el) {
   if (e.ctrlKey || e.altKey || e.metaKey || !el.querySelector('[data-cl="kitvar"]')) return false;

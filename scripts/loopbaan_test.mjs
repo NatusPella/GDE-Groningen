@@ -396,7 +396,7 @@ t('elke loopbaan heeft een weg naar de volgende klus (#435)', () => {
   assert.match(td, /const goal = t\.closest\('\[data-todo-goal\]'\)/, 'en die kent data-todo-goal');
   // Veroverd hoort bij Verhaal, niet bij Loopbaan
   assert.match(pm, /verhaal: \[\['opdrachten', 'Opdrachten'\], \['personages', 'Personages'\], \['dagboek', 'Dagboek'\]\]/, 'Verhaal heeft zijn eigen tabbladen (zonder Aanwijzingen sinds 21-11, met Dagboek sinds 0a7c10bd1, #1479)');
-  assert.match(pm, /\['veroverd', 'Veroverd', /, 'Veroverd is een eigen railrij (#676)');
+  assert.match(pm, /\['veroverd', 'Buurten', /, 'Veroverd is een eigen railrij (#676)');
   assert.ok(!/data-sub="veroverd"/.test(pm) && !/'loopbaan'[^\n]*'Veroverd'/.test(pm), 'Veroverd staat niet onder Loopbaan');
 });
 

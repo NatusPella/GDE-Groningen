@@ -5,7 +5,7 @@
 // en dan vraagt de gast een volledige hersync. Pure logica, geen DOM.
 
 export const HASH_EVERY = 5;   // s tussen twee meldingen
-export const STRIKES = 3;      // zoveel afwijkingen achter elkaar voor alarm
+const STRIKES = 3;      // zoveel afwijkingen achter elkaar voor alarm
 
 // FNV-1a over een tekst, 32 bit, als 8 hextekens
 export function fnv(str) {

@@ -30,7 +30,7 @@ function bouwZeefPanelen() {
 
 function zetOppervlak(waarde) {
   for (const p of $$('.g-paneel[data-paneel]')) p.hidden = waarde !== 'beide' && p.dataset.oppervlak !== waarde;
-  for (const b of $$('[data-oppervlak]', document.querySelector('.g-wissel'))) b.setAttribute('aria-selected', String(b.dataset.oppervlak === waarde));
+  for (const b of $$('[data-oppervlak]', document.querySelector('.g-wissel'))) b.setAttribute('aria-pressed', String(b.dataset.oppervlak === waarde));
 }
 
 function leesTokens() {

@@ -27,6 +27,7 @@ import { getUiScale, onUiScaleChange } from './uiscale.js';
 import { isPhoneOpen, isPauseMenuOpen } from './pausestate.js';
 import { lineOfSight } from './pedgeom.js';
 import { pigeonSpotPrompt, pigeonSpotSecondary } from './pigeonspots.js';
+import { sightingShowing } from './sightingnotice.js'; // de plaatsnaam bovenin beeld: de knop in de wereld wacht tot hij weg is
 import { sideJobPrompt, sideJobSecondary } from './sidejobs.js';
 import { stationPrompt, stationSecondary } from './stationtravel.js';
 import { bushaltePrompt } from './bushalte.js';
@@ -121,6 +122,11 @@ function used(id, n = 1) {
 
 const count = (id) => uses[id] || 0;
 export const hintUses = count;
+// Een uitlegregel van de HUD die maar een keer hoeft (de besturing op de hintplek): dezelfde tellers als de toetshints.
+export const hintLearnedOnce = (id) => mastered(id);
+export function markHintLearned(id) {
+  used(id, MASTER_USES);
+}
 
 // "Uitleg opnieuw tonen" (Hints & uitleg): de toetshints beginnen weer als nieuw, dus de
 // geleerde toetsen en hun tellers gaan weg. De uitlegkaarten en contexthints hebben hun eigen
@@ -221,7 +227,7 @@ export function updatePrompts(dt, world) {
     secondaryTimer = SECONDARY_INTERVAL;
     secondary = findSecondary(world, primary);
   }
-  renderWorldPrompts(world, primary);
+  renderWorldPrompts(world, primary, sightingShowing());
   renderRows(world, primary, dt);
 }
 
@@ -320,8 +326,10 @@ function vehiclePrompt(world, p, v) {
   const deurTxt = deur ? deurNaam(v, deur.deur) : '';
   const a = doorAnchor(v, p, deur);
   const learn = learning('enter');
-  let sub = deurTxt ? `Bij de ${deurTxt}` : vehicleName(v);
-  if (learn) sub = verb.steal ? 'Sleur de bestuurder eruit en rij weg' : 'Stap in en rij weg, niemand die het ziet';
+  // bij het ding is het woord met de toets genoeg; de regel eronder alleen als hij iets nieuws zegt: dat er iemand achter het
+  // stuur zit, dat het van jou is, of bij welke deur van een bus, tram of trein je staat
+  let sub = v.isHeroCar || v.playerOwned ? vehicleName(v) : deurTxt && (v.isBus || v.isTram || v.isTrain) ? `Bij de ${deurTxt}` : '';
+  if (learn && verb.steal) sub = 'Sleur de bestuurder eruit en rij weg';
   return { id: 'veh-' + v.id + verb.label + deurTxt, ...a, key: 'E', label: verb.label, sub, deur: deurTxt, learn, ring: true, steal: !!verb.steal, veh: v }; // veh: voor de markering op de grond (entermarker.js)
 }
 
@@ -655,8 +663,9 @@ let heldPrimary = null;
 let heldAt = 0;
 
 let markerAt = 0;
-function renderWorldPrompts(world, primary) {
+function renderWorldPrompts(world, primary, placeNameOn = false) {
   const now = performance.now();
+  if (placeNameOn) { primary = null; heldPrimary = null; } // knop in de wereld pas als de plaatsnaam weg is
   if (hoofdspeler(world).inVehicle) heldPrimary = null;
   if (primary) { heldPrimary = primary; heldAt = now; }
   else if (heldPrimary && now - heldAt < 150) primary = heldPrimary;
@@ -672,14 +681,14 @@ function renderWorldPrompts(world, primary) {
   updateEnterMarker(mv ? getScene() : null, mv, Math.min(0.1, (now - (markerAt || now)) / 1000));
   markerAt = now;
   // only the nearest interaction: no place labels next to an E prompt
-  const sec = primary ? [] : secondary;
+  const sec = primary || placeNameOn ? [] : secondary;
   for (let i = 0; i < MAX_SECONDARY; i++) placeWp(wps[i + 1], sec[i] || null, false);
   // #826: laatste vangnet: schuif de chip met de CSS-translate binnen het scherm. De modelmatige marge in placeWp kent niet elke
   // ui-schaal/labelcombinatie. De rechthoek komt uit de onthouden maat (placeWp), dus zonder layoutberekening.
   const ui = getUiScale();
   const obst = hudObstacles();
   for (const s of wps) {
-    if (!s.el.classList.contains('in')) { if (s.chipTr) { s.chip.style.translate = ''; s.chipTr = ''; } s.el.classList.remove('wp-los'); continue; }
+    if (!s.el.classList.contains('in')) { if (s.chipTr) { s.chip.style.translate = ''; s.chipTr = ''; } if (s.el.classList.contains('wp-los')) s.el.classList.remove('wp-los'); continue; }
     const rel = s.rel[s.flip];
     if (!rel) continue;
     const left = s.fx + rel.l, right = s.fx + rel.r, top = s.fy + rel.t, bottom = s.fy + rel.b;
@@ -851,7 +860,7 @@ function contextRows(world, primary) {
     if (mastered(r.id) && !r.permanent) continue;
     r.fresh = learning(r.id);
     out.push(r);
-    if (out.length >= MAX_ROWS) break;
+    if (out.length >= (getSettings().hudMode === 'alles' ? MAX_ROWS : 1)) break;
   }
   return out;
 }

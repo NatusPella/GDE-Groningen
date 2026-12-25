@@ -17,20 +17,17 @@ const lees = (f) => fs.readFileSync(f, 'utf8');
 const UITZONDERINGEN = [
   ['pauze-rail', 'vasthouden', 'pausemenu.js', 'Handmatig schakelen met koppeling: de koppelingstoets tijdens het rijden (voertuigbesturing, #495), geen menuactie; de tikstand (Instellingen) dekt rennen en richten, de koppeling blijft een rijtoets'],
   ['bezit', 'vasthouden', 'bezitui.js', 'Vasthouden om te kopen (24-11, boven €1.000): muis, Enter of Spatie (keydown tot keyup) en een controller-A die alleen een klik geeft telt als eerste van twee drukken binnen vier seconden; de bevestigingskaart legt het uit (bindVasthouden)'],
-  ['pauze-rail', 'focusring', 'pausemenu.css', 'Een tab die niet gekozen is toont bewust geen focusring (oogtest 20-11): de ring hoort bij de gekozen tab, de focus is dan nog zichtbaar op het tabblad zelf'],
   ['instellingen', 'focusring', 'a11y.css', 'De kaart in het pauzemenu is een focusbare canvas over het hele scherm: daar bewust geen ring; de controllerring voor alle andere knoppen staat op de regel erboven (#809). Sinds de oude .ds-papier-ring weg is (audit UX 23-11) is er geen :focus-visible-regel meer in dit bestand die dat maskeerde'],
   ['kaart', 'onbereikbaar-sjabloon', 'mapview.js', 'mapview-card is het omhulsel van de plekkaart (closest-zoeker); de knoppen erin (Zet routepunt, Reis erheen, Info, Sluiten) zijn buttons'],
   ['kaart', 'onbereikbaar-js', 'mapview.js', 'zoekresultaten van de kaart: een combobox, de pijlen en Enter in het zoekveld kiezen een resultaat (A opent het schermtoetsenbord op het veld)'],
   ['tuning', 'onbereikbaar-sjabloon', 'tuningworkshopui.js', 'Eigen kleur: een OS-kleurkiezer; de werkplaats loopt met eigen rijen (moveRow) en het palet is het alternatief met de D-pad'],
   ['tuning', 'tekstveld-type', 'tuningworkshopui.js', 'type=color: de OS-kleurkiezer is niet met een controller te bedienen; de palet-knoppen in dezelfde rij doen hetzelfde'],
   ['tuning', 'geen-focus-terug', 'tuningworkshopui.js', 'de werkplaats is een eigen volledig scherm uit de winkel of garage; bij sluiten gaat hij terug naar het spel (geen menu eronder), de focus wordt gewist'],
-  ['samen', 'onbereikbaar-sjabloon', 'coopspelersui.js', 'tabRijHtml (Tab-lijst in het spel, 22-11): een leesregel; data-slot is alleen het adres voor de dempknop erin, de rij zelf is niet klikbaar'],
-  ['samen', 'herrender-zonder-focus', 'samenpanel.js', 'samenpanel.js tekent alleen de eenmalige profielkaart; de herrenders van de hub en de spelerslijst gebruiken keepFocus (samenhubui.js, coopspelersui.js)'],
   ['uitleg', 'onbereikbaar-js', 'recapcardrun.js', 'de recap is een kaart die alleen sluit: Enter, spatie, Escape en Backspace (dus A en B) sluiten hem via een venster-keydown; een focusbaar element is niet nodig'],
   ['overig', 'herrender-zonder-focus', 'visboekui.js', 'alleen het detailvlak wordt vervangen; de lijstknoppen blijven staan en houden de focus (kies() zet alleen klassen)'],
 ];
 const audit = auditMenu();
-ok(audit.length === 14 && audit.length === SCHERMEN.length, 'de audit dekt alle 14 schermen', audit.length);
+ok(audit.length === 15 && audit.length === SCHERMEN.length, 'de audit dekt alle 15 schermen', audit.length);
 const gebruikt = new Set();
 for (const r of audit) {
   for (const b of r.bevindingen) {
@@ -129,7 +126,7 @@ ok(lobby.includes("contains('coop-lijst-zoek') && state.lijstZoek)"),'lobbyui.js
 const pm = lees('game/js/pausemenu.js');
 ok(/T: null, F8: null/.test(pm), 'pausemenu.js: de hints T en F8 tonen geen toetsenbordplaatje bij een controller');
 ok(hintsZonderPadToets(pm).length === 0, 'elke footerhint van het pauzemenu heeft een controllerknop of verdwijnt bij een controller', hintsZonderPadToets(pm));
-for (const f of ['bezitui.js', 'coopspelersui.js', 'samenhubui.js', 'veroverdpanel.js']) ok(/keepFocus\(/.test(lees('game/js/' + f)) && /restore\(\)/.test(lees('game/js/' + f)), `${f}: tekent de lijst opnieuw met focusbehoud`);
+for (const f of ['bezitui.js', 'coopspelersui.js', 'veroverdpanel.js']) ok(/keepFocus\(/.test(lees('game/js/' + f)) && /restore\(\)/.test(lees('game/js/' + f)), `${f}: tekent de lijst opnieuw met focusbehoud`);
 // Bezit heeft geen keuzelijst meer: ook de koppeling per schakel (data-bz-bind) is sinds #1272 een chip die met A doorschuift
 ok(selectElementen(lees('game/js/bezitui.js'), 'bezitui.js').length === 0, 'Bezit heeft geen native keuzelijst meer (filter, sorteren, product en koppeling per schakel zijn chips, #1272)');
 

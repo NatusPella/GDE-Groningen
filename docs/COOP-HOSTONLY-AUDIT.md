@@ -33,6 +33,8 @@ Beoordeeld 16-12 (integratie 0.74): `breakables.js` `footKicks` kreeg een rolcon
 
 Beoordeeld 19-12 (integratie 0.74, v077-b-workers): `story.js` kreeg een rolcontrole (`coopRole === 'client' && coopOpeningOverslaan`, #1709). Dat is geen host-only-recht maar een keuze per speler: een gast die in de wachtkamer 'opening overslaan' koos ziet zijn eigen kopie van de opening niet. De opening van de gezamenlijke wereld valt pas weg als iedereen overslaat (`openingVoorIedereenOver`), dus ook de host beslist daar niets alleen. Baseline bijgewerkt.
 
+Beoordeeld 25-12 (integratie 0.72): `pausemenu.js` (Nu) en `todoui.js` kregen elk een rolcontrole om bij een gast te tonen van wie het verhaal is, en `story.js` om bij een gezamenlijke missie het overslaan goed te tellen. Geen van de drie geeft de host een extra recht: twee zijn alleen weergave, de derde volgt de bestaande gezamenlijke keuze. Baseline bijgewerkt.
+
 ## Zo blijft het schoon
 
 - Nieuwe missie, bijbaan, minigame of functie: eerst de Samen-spelen-regel (AGENTS.md); is het "alleen host", dan is dat een bug, geen keuze.
@@ -56,7 +58,7 @@ Beoordeeld 19-12 (integratie 0.74, v077-b-workers): `story.js` kreeg een rolcont
 | regel | sturen | deels |
 | voertuig | trein | deels |
 
-Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (187 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (190 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 

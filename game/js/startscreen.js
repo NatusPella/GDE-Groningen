@@ -29,9 +29,8 @@ import { COW_LOADING } from './flavourlines.js';
 import { devWarn } from './devwarn.js';
 import { MENU_FRAME_S, getRenderer, streamPending, refreshRenderScale } from './scene3d.js';
 import { makeMenuGate, GATE } from './menuready.js';
-import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue, measureFloorTest, setFloorScale, applyFloorVerdict, refineFirstRunPick, applyDeviceProfile, deviceProfileLabel } from './gfxprofile.js';
+import { isAdvisorSampling, startGfxAdvisor, isDefaultGfx, firstRunMeasureDue, readAdvice, scheduleFirstRunMeasure, measureFloorTest, setFloorScale, applyFloorVerdict } from './gfxprofile.js';
 import { isSteamDeck } from './deck.js';
-import { setSetting } from './settings.js';
 import { ABOUT_HTML } from './credits.js';
 import { startLoadScreen } from './loadscreen.js';
 import { stepDurations, bootPlan, bootProgress, bootPhaseAt, bootCreepCap, BOOT_DONE_LABEL, easeBar } from './loadlogic.js';
@@ -67,7 +66,7 @@ export const TIPS = [
   'Tip: zie je een duivenbord in de stad? Druk {E} en word zelf een duif. Poepen mag, ook op de Martinitoren.',
 ];
 // the commentary cows chime in between the tips
-COW_LOADING.forEach((t, i) => TIPS.splice(i * 3 + 1, 0, t));
+COW_LOADING.forEach((t, i) => { TIPS.splice(i * 3 + 1, 0, t); });
 const TIP_MS = 3800;
 
 let fakeTimer = 0;
@@ -229,7 +228,10 @@ function clearBootError() {
   const l = el('loading');
   if (!l) return;
   const status = l.querySelector('.ld-status');
-  if (status) status.classList.remove('error');
+  if (status) {
+    status.classList.remove('error');
+    if (status.setAttribute) { status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); }
+  }
   const knop = l.querySelector('#boot-reload');
   if (knop && knop.parentNode) knop.parentNode.removeChild(knop);
 }
@@ -293,6 +295,7 @@ export function showLoadError(msg) {
   document.querySelector('#loading .ld-status') && document.querySelector('#loading .ld-status').classList.remove('swap');
   const status = document.querySelector('#loading .ld-status');
   if (status) {
+    if (status.setAttribute) { status.setAttribute('role', 'alert'); status.setAttribute('aria-live', 'assertive'); }
     status.textContent = loadErrorLine(msg);
     status.classList.add('error');
   } else if (el('loading')) el('loading').textContent = loadErrorLine(msg);
@@ -490,57 +493,8 @@ export function runStartScreen(world, opts) {
 
 const FIRST_RUN_MS = 3500;
 
-// The first start on a fresh profile: measure a few seconds of real frames on the boot screen
-// and pick the best preset that still runs smoothly. Skipped with Esc/Space; stored so it runs
-// once. The full benchmark in Instellingen > Beeld stays available for a deeper measurement.
-function benchmarkFirstRun(opts, done) {
-  bootStatusLocked = true;
-  const status = document.querySelector('#loading .ld-status');
-  if (status) status.textContent = 'Beeld instellen…';
-  // 23-11 (besluit eigenaar): de meting loopt op Ultra en kiest automatisch de beste stand die hier 60 fps haalt (gfxprofile.js
-  // measureAutoPreset, autoPresetFromSample); tot nu toe werd op de standaard (Hoog) gemeten en kon een sterke pc nooit Ultra krijgen
-  const ctl = new AbortController();
-  let finished = false, timer = 0, skipped = false, hiddenAbort = false;
-  const finish = (res) => {
-    if (finished) return;
-    finished = true;
-    window.removeEventListener('keydown', onKey, true);
-    clearTimeout(timer);
-    let pick = res ? res.pick : null;
-    // te traag voor tien beelden binnen de tijd (geen afbreken door de speler, geen verborgen venster): de lichtste stand, niet de standaard
-    if (!res && !skipped && !hiddenAbort) { pick = 'laag'; applyPreset(pick); setSetting('gfxAuto', autoGfxValue(pick)); }
-    // 13-12: een herkend apparaat (Steam Deck) krijgt zijn profiel in plaats van de gemeten stand, nooit zwaarder dan die meting toeliet
-    const profiel = pick && !skipped ? refineFirstRunPick(pick, { deck: isSteamDeck() }) : pick;
-    const metProfiel = profiel !== pick && applyDeviceProfile(profiel);
-    // een verborgen venster is geen keuze: de deur voor een latere meting blijft open
-    if (!hiddenAbort) writeAdvice(skipped ? 'eerste-start:overgeslagen' : 'eerste-start:' + (pick || 'vlot'));
-    if (status) status.textContent = skipped || !pick ? 'Klaar, Grunn staat te wachten' : metProfiel ? `Beeld: profiel ${deviceProfileLabel(profiel)}` : `Beeld: ${presetLabel(pick)} (gekozen op basis van je pc)`;
-    done();
-  };
-  const onKey = (e) => {
-    if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); skipped = true; ctl.abort(); }
-  };
-  window.addEventListener('keydown', onKey, true);
-  // a hidden or throttled tab must not keep the first start waiting
-  timer = setTimeout(() => { hiddenAbort = document.hidden; ctl.abort(); }, FIRST_RUN_MS + 7000);
-  measureAutoPreset({
-    ms: FIRST_RUN_MS,
-    signal: ctl.signal,
-    render: () => {
-      try { if (opts && opts.tick) opts.tick(0.016); } catch (e) { /* simulatie nog niet klaar */ }
-      if (opts && opts.render) opts.render(0.016, 0);
-    },
-  }).then((res) => {
-    // #1758: the floor test (does the lowest render scale buy anything? if not, the governor leaves the scale alone); skipped when the player skipped
-    if (!res || skipped || ctl.signal.aborted) return res;
-    const render = () => {
-      try { if (opts && opts.tick) opts.tick(0.016); } catch (e) { devWarn('startscreen', e); }
-      if (opts && opts.render) opts.render(0.016, 0);
-    };
-    return measureFloorTest({ render, signal: ctl.signal, applyScale: (sc) => { setFloorScale(sc); refreshRenderScale(); } })
-      .then((v) => { applyFloorVerdict(v); return res; }, () => res);
-  }).then(finish, () => finish(null));
-}
+// #1758: the floor test (does the lowest render scale buy anything? if not, the governor leaves the scale alone), right after the first-run measurement
+const floorTest = (signal) => measureFloorTest({ signal, applyScale: (sc) => { setFloorScale(sc); refreshRenderScale(); } }).then(applyFloorVerdict);
 
 // #581: the benchmark (--benchmark and the one from Instellingen > Beeld, which reloads into it)
 // runs after the boot, on the same fresh world the menu route measured; only the menu around it is
@@ -590,6 +544,10 @@ function runBootScreen(world, opts, pending = null) {
     const screen = el('start-screen');
     if (screen) { screen.classList.remove('visible'); screen.style.display = 'none'; }
     const save = !fresh && hasSave() ? getSaveSummary() : null;
+    // #1833: on a fresh profile, start immediately without making the player wait on the boot screen;
+    // the graphics measurement runs in the background once gameplay is calm (local per player).
+    // --gfx-advice (FLAGS.gfxadvies): also run in a testrun (disposable profile) to verify it in Electron.
+    const firstRun = (!AUTO || FLAGS.gfxadvies) && !FLAGS.autoplay && !document.hidden && firstRunMeasureDue({ hasSave: !!save, isDefault: isDefaultGfx(), advice: readAdvice() });
     let done = false;
     const finish = () => {
       if (done) return;
@@ -605,6 +563,7 @@ function runBootScreen(world, opts, pending = null) {
         await finishLoading();
         dismissLoading();
         resolve('game');
+        if (firstRun) scheduleFirstRunMeasure({ ms: FIRST_RUN_MS, force: !!FLAGS.gfxadvies, deck: isSteamDeck(), isMenuOpen: isPauseMenuOpen, floorTest });
       });
     };
     const startNew = async () => {
@@ -630,14 +589,11 @@ function runBootScreen(world, opts, pending = null) {
     // "Nieuw verhaal" en geen moeilijkheidskaart; de speler zat al in dit spel
     const afterBench = pending && pending.mode === 'benchmark' ? afterBenchmarkPlan({ fromGame: !!pending.fromGame, hasSave: !!save }) : null;
     const continueGame = () => (afterBench && !afterBench.legacyCard ? continueNow() : legacyCardFirst(continueNow, startNew));
-    // #581: testruns start like the player: no menu, straight on to the world. A fresh profile
-    // first gets a short graphics measurement; everything else starts at once. A benchmark that was
-    // asked for (--benchmark, or Instellingen > Beeld via a reload) runs first, on this same world.
-    // --gfx-advice (FLAGS.gfxadvies): de automatische meting ook in een testrun (wegwerpprofiel), om hem in Electron te controleren
-    const firstRun = (!AUTO || FLAGS.gfxadvies) && !FLAGS.autoplay && !document.hidden && firstRunMeasureDue({ hasSave: !!save, isDefault: isDefaultGfx(), advice: readAdvice() });
+    // #581 / #1833: testruns and players start straight on to the world without waiting on a blocking
+    // graphics measurement; a fresh profile measures in the background once gameplay is calm. A benchmark
+    // that was asked for (--benchmark, or Instellingen > Beeld via a reload) still runs first, on this same world.
     const begin = () => {
-      if (firstRun) benchmarkFirstRun(opts, () => startNew());
-      else if (save) continueGame(); else startNew();
+      if (save) continueGame(); else startNew();
     };
     if (pending && pending.mode === 'benchmark') benchmarkFromBoot(world, opts).then(begin, (e) => { console.error('benchmark', e); begin(); });
     else begin();
@@ -711,9 +667,9 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
     const st = save && save.story;
     const itemHtml = (it, i) => {
       if (it.act === 'solo' || it.act === 'samen') {
-        return `<button type="button" role="menuitem" class="ss-item ss-hero" data-act="${it.act}" data-i="${i}" aria-label="${it.label}" title="${it.label}"><span class="ss-label">${menuIcon(it.act, 'ss-ic big')}${it.label}</span></button>`;
+        return `<button type="button" class="ss-item ss-hero" data-act="${it.act}" data-i="${i}" aria-label="${it.label}" title="${it.label}"><span class="ss-label">${menuIcon(it.act, 'ss-ic big')}${it.label}</span></button>`;
       }
-      return `<button type="button" role="menuitem" class="ss-item" data-act="${it.act}" data-i="${i}">${menuIcon(it.act)}<span class="ss-label">${it.label}</span></button>`;
+      return `<button type="button" class="ss-item" data-act="${it.act}" data-i="${i}">${menuIcon(it.act)}<span class="ss-label">${it.label}</span></button>`;
     };
     menu.innerHTML = items.map(itemHtml).join('');
     // where the save picks up, right of the menu
@@ -937,6 +893,13 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
       e.preventDefault();
       e.stopPropagation();
     };
+    menu.addEventListener('focusin', (e) => {
+      const b = e.target.closest('.ss-item');
+      if (b && Number(b.dataset.i) !== sel) {
+        sel = Number(b.dataset.i);
+        buttons.forEach((btn, j) => btn.classList.toggle('sel', j === sel));
+      }
+    });
     menu.addEventListener('mousemove', (e) => {
       const b = e.target.closest('.ss-item');
       if (b && Number(b.dataset.i) !== sel) focus(Number(b.dataset.i));

@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SKIP = new Set(['node_modules', 'vendor-cache', '.git', 'world', 'build', 'dist', 'out', '.claude', '.scr']);
-const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+const strip = (s) => s.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`\\])\/\/.*$/gm, (_, p = '') => p);
 const esc = (s) => s.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&');
 
 function walk(dir, exts, out = []) {

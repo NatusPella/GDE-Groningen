@@ -8,7 +8,7 @@ import { hoofdspeler } from '../players.js';
 export const isKoploos = (net) => !!(net && net.koploos === true);
 
 // De figuur van een plek in de wereld van de gastheer (coopclient.ensureFigure maakt hem).
-export const figuurVan = (world, slot) => ((world && world.coopFigures) || {})[slot] || null;
+const figuurVan = (world, slot) => ((world && world.coopFigures) || {})[slot] || null;
 
 // Welk lichaam hoort bij een plek? In een gewone wereld is plek 0 de speler en plek 1 zijn metgezel; zonder speler is er
 // geen van beide en simuleren alle gasten (plek 1 en hoger) een eigen figuur.
@@ -19,9 +19,6 @@ export function lichaamVan(world, slot, koploos) {
   if (slot === 1) return (world && world.companion) || null;
   return figuurVan(world, slot);
 }
-
-// De eerste plek met een eigen figuur: zonder lokale speler is dat plek 1 (de gast die anders Tessa zou zijn).
-export const eersteGastPlek = (koploos) => (koploos ? 1 : 2);
 
 // Waar komt een nieuwe speler in een koploze wereld? Er is geen speler om naast te staan: de server geeft een startplek
 // (world.start of de oorsprong) en zet de spelers daar in een rij. Met een speler is het de oude regel (naast hem).

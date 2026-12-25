@@ -11,7 +11,7 @@ let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 6).join('\n  ')); } };
 
 t('elke regel onder #pause-menu .pm-samen noemt ook #voorlobby (behalve de pauzemenu-eigen maatregels)', () => {
-  const kaal = regels.filter((s) => /#pause-menu \.pm-samen/.test(s) && !/#voorlobby/.test(s));
+  const kaal = regels.filter((s) => /#pause-menu \.pm-samen(?![-\w])/.test(s) && !/#voorlobby/.test(s));
   const toegestaan = kaal.filter((s) => /^#pause-menu\.gm /.test(s)); // alleen de maatregel van het pauzemenu zelf (breedte van het vak)
   assert.deepEqual(kaal.filter((s) => !toegestaan.includes(s)), [], 'regels zonder #voorlobby');
 });

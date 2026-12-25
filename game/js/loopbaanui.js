@@ -27,6 +27,7 @@ import { CAREER_FIT, FIT } from './careertour.js';
 import { controleStand, CONTROLE_MIN_NIVEAU } from './kaartjescontrole.js';
 import { getServiceMapState } from './machinist.js';
 import { sfeerBandHtml, SFEER_BAND_CSS } from './carrieresfeer.js';
+import { dots } from './dsvisual.js';
 import { sectionVisible } from './featurereveal.js'; // 22-11: een dicht vak, het visboek, de boerderij en voetbal staan er pas na het verhaal
 import { overzicht as modelOverzicht, hoofdActie, eisEnVerdiensten } from './careermodel.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -99,6 +100,21 @@ const CSS = `${SFEER_BAND_CSS}
 .lb-d-kol { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-3) var(--ds-s-4); align-items: start; }
 .lb-d-a, .lb-d-b { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; }
 .lb-pane .lb-sfeer { min-height: 76px; }
+/* ADR 0096: the trades as tiles, a calm detail beside them. */
+#pause-menu .m-list.lb-list, #pause-menu .m-list.lb-list.lb-list--tour { flex: 3 1 0; display: block; }
+#pause-menu .lb-pane { flex: 2 1 0; }
+#pause-menu .m-list.lb-list:not(.lb-list--tour), #pause-menu .lb-list--tour > .lb-tour { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: var(--ds-s-3); }
+#pause-menu .lb-list .lb-stop { display: block; padding: 0; }
+#pause-menu .lb-list .lb-stop::before { display: none; }
+#pause-menu .lb-list .lb-stop__punt { position: absolute; top: var(--ds-s-2); right: var(--ds-s-2); width: var(--ds-s-5); height: var(--ds-s-5); transform: none; z-index: 1; }
+#pause-menu .lb-list .lb-stop__knop, #pause-menu .lb-list .lb-stop__dicht, #pause-menu .lb-list .lb-kaart { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-s-2); width: 100%; height: 100%; min-height: var(--ds-tegel-h-laag); margin: 0; padding: var(--ds-s-3) var(--ds-s-2); text-align: center; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); box-shadow: none; }
+#pause-menu .lb-list .lb-stop__knop.sel, #pause-menu .lb-list .lb-kaart.sel { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-klein); }
+#pause-menu .lb-list .lb-stop__dicht, #pause-menu .lb-list .lb-kaart.dicht { border-style: dashed; }
+#pause-menu .lb-list .lb-k-t, #pause-menu .lb-list .lb-stop__t { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+#pause-menu .lb-list .lb-k-act, #pause-menu .lb-list .lb-stop__s { display: none; }
+#pause-menu .lb-list .lb-stop[data-staat="nu"] .lb-stop__s, #pause-menu .lb-list .lb-stop[data-staat="dicht"] .lb-stop__s { display: block; }
+.lb-voort { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+.lb-meer > summary { min-height: var(--ds-doel-aanraken); display: inline-flex; align-items: center; cursor: pointer; }
 @container lbp (min-width: 600px) { .lb-d-kol { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-height: 820px) {
   .lb-kaart { min-height: 60px; }
@@ -408,11 +424,11 @@ function actieHtml(profiel, id) {
   else if (a.soort === 'doel') knop = `<button type="button" class="m-bp lb-hoofd ds-m-knop" data-todo-goal="job:${esc(a.baan)}">${esc(a.label)}</button>`;
   else if (a.soort === 'activiteiten') knop = `<button type="button" class="m-bp lb-hoofd ds-m-knop" data-goto="todo">${esc(a.label)}</button>`;
   else knop = `<span class="pm-badge" data-tone="ok">${esc(a.label)}</span>`;
-  const balk = d.volgend ? `<div class="lb-voort"><span class="lb-voort__t">Niveau ${d.niveau} van ${L.MAX_NIVEAU}</span><span class="m-bar"><i data-bar="lbd-${esc(id)}" data-w="${e.pct}"></i></span><b class="lb-voort__p">${e.pct}%</b></div>` : '';
+  const balk = `<div class="lb-voort">${dots(d.niveau, L.MAX_NIVEAU, { next: d.volgend ? 1 : 0, label: 'Niveau' })}<span class="lb-voort__t">${esc(e.verdiensten)}</span></div>`;
   // #1264: bij een vak dat nog niet begon staat de eerste klus al in zijn eigen kader (startHtml): niet ook onder de knop
   const hint = a.soort === 'start' && L.startVan(id) ? '' : a.hint;
-  return `<div class="lb-vast" role="group" aria-label="Wat nu"><div class="lb-actie__r">${knop}${hint ? `<p class="lb-actie__hint">${esc(hint)}</p>` : ''}</div></div><section class="lb-actie" aria-label="Voortgang en eisen">${balk}` +
-    `<dl class="lb-feiten"><div><dt>Eis</dt><dd>${esc(e.eis)}</dd></div><div><dt>Verdient nu</dt><dd>${esc(e.verdiensten)}</dd></div>${e.volgende ? `<div><dt>Volgende beloning</dt><dd>${esc(e.volgende)}</dd></div>` : ''}</dl></section>`;
+  return `<div class="lb-vast" role="group" aria-label="Wat nu"><div class="lb-actie__r">${knop}</div></div><section class="lb-actie" aria-label="Voortgang en eisen">${balk}<details class="lb-meer"><summary class="ds-z-link">Eisen en beloning</summary>${hint ? `<p class="lb-actie__hint">${esc(hint)}</p>` : ''}` +
+    `<dl class="lb-feiten"><div><dt>Eis</dt><dd>${esc(e.eis)}</dd></div><div><dt>Verdient nu</dt><dd>${esc(e.verdiensten)}</dd></div>${e.volgende ? `<div><dt>Volgende beloning</dt><dd>${esc(e.volgende)}</dd></div>` : ''}</dl></details></section>`;
 }
 
 function detailHtml(profiel, id, w = null) {
@@ -451,7 +467,7 @@ function detailHtml(profiel, id, w = null) {
     `<div class="lb-kop"><p class="lb-titel"><b>${esc(d.titel)}</b>${d.volgend ? '' : ` <span class="mut">· niveau ${d.niveau} van ${L.MAX_NIVEAU}</span>`}</p></div>` +
     // de ene gele hoofdknop (Doorgaan of Nu starten) staat direct bij de titel, met de voortgang en de drie feiten
     actieHtml(profiel, id) + '</div>' +
-    '<div class="lb-d-kol"><div class="lb-d-a">' + (gestartNu ? '' : start) + trap + '</div>' +
+    '<details class="lb-meer lb-meer--vak"><summary class="ds-z-link">Meer over dit vak</summary><div class="lb-d-kol"><div class="lb-d-a">' + (gestartNu ? '' : start) + trap + '</div>' +
     // #1264: een vak dat je nog niet begon heeft één volgende stap: de kaart "Begin met deze loopbaan" links; de punten-stap
     // ("Nog 50 punten tot niveau 2") staat dan niet nog eens rechts (de eis staat al bij de ladder)
     '<div class="lb-d-b">' + (gestartNu ? `<div class="lb-next${stap && stap.klaar ? ' klaar' : ''}">${stapHtml}</div>` : '') +
@@ -459,7 +475,7 @@ function detailHtml(profiel, id, w = null) {
     bezigheden +
     (vaardigheid || kaartjes || dienst ? `<div class="lb-blok">${vaardigheid}${kaartjes}${dienst}</div>` : '') +
     (id === 'vracht' && gestartNu ? vrachtBlok(d.niveau) : '') +
-    landbouwGidsHtml(id) + vervoerGidsHtml(id, d.niveau) + '</div></div>';
+    landbouwGidsHtml(id) + vervoerGidsHtml(id, d.niveau) + '</div></div></details>';
 }
 
 // De bezigheden van dit vak, elk met hun eigen stand en één actie. De eerste klus die je nog niet deed en die nu te kiezen is,
@@ -487,6 +503,13 @@ function vrachtBlok(niveau) {
 
 let wereld = null;
 let doelen = new Set(); // de bijbanen die nu te kiezen zijn (todoui.js) // pausemenu.js: sluit het menu na een snelreis
+// The Spelen sheet (playui.js) picks a career before the panel opens.
+export function kiesVak(id) {
+  if (!L.vakInfo(id)) return;
+  gekozen = id;
+  gekozenDoorSpeler = true;
+}
+
 export function renderLoopbaanPanel(el, sluit = null, w = null) {
   if (!el) return;
   if (w) wereld = w;

@@ -66,7 +66,7 @@ notities (`applyBlock`, `:84`). Alleen bijlagen die er echt staan komen erin
 
 De vier workflows in `.github/workflows/` (`windows-release.yml`,
 `mac-release.yml`, `linux-release.yml`, `android-release.yml`) starten alleen
-met `workflow_dispatch`, hebben `contents: write` en geen geheimen, en bouwen
+met `workflow_dispatch`, en bouwen in `*-build.yml` met alleen `contents: read`; een aparte taak `publiceren` heeft `contents: write`, `id-token: write` en `attestations: write` (alleen Android kent geheimen: de ondertekensleutels). Ze bouwen
 uit de tag met de wereld uit `gde-world.tgz` (`GDE_PREBUILT_WORLD`); de
 provinciekaart komt dus lokaal. Bijlagen: `GDE-Groningen-<v>-windows-setup.exe`, `-windows.zip` en `-windows-portable.exe` (ADR 0061),
 `-mac.dmg`, `-x86_64.AppImage` (met `.zsync`), `-linux.tar.gz`, `-android-debug.apk` en

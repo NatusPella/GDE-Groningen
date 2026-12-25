@@ -47,7 +47,8 @@ export function checkSite(site, { opusOnly = false } = {}) {
     // de keuzepagina op de root en de vindbaarheid (web/start/, web/seo.mjs): zonder deze bestanden blijft de rest onvindbaar
     if (need('index.html', site)) {
       const start = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-      if (!/releases\/latest/.test(start)) problems.push('root/index.html (keuzepagina) wijst niet naar de nieuwste release');
+      if (!/github\.com\/NatusPella\/GDE-Groningen\/releases/.test(start)) problems.push('root/index.html (keuzepagina) wijst niet naar de releases');
+      if (/releases\/latest/.test(start)) problems.push('root/index.html (keuzepagina) wijst naar releases/latest, dat slaat pre-releases over');
       if (!/href="play\/"/.test(start)) problems.push('root/index.html (keuzepagina) wijst niet naar het spel onder play/');
       if (start.includes('GDE_SEO') || /web\.js/.test(start)) problems.push('root/index.html is niet de keuzepagina (plaatshouder of loader gevonden)');
     }

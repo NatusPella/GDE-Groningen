@@ -20,7 +20,7 @@ export const LEVELS = 4;
 const P = MAP_PALETTE;
 export const STYLE = {
   green: toRgba(P.park, 230), forest: toRgba(P.forest, 240), water: toRgba(P.water), waterEdge: toRgba(P.waterEdge), building: [...piramideNieuw().building, 170],
-  minor: toRgba(P.minor, 200), normal: toRgba(P.road), major: toRgba(P.major), cycle: toRgba(P.cycle, 170), rail: toRgba(P.rail),
+  minor: toRgba(P.minor, 200), normal: toRgba(P.road), major: toRgba(P.majorFill), cycle: toRgba(P.cycle, 170), rail: toRgba(P.rail),
 };
 const FOREST = new Set(['forest', 'wood']);
 

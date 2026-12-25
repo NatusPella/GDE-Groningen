@@ -35,8 +35,10 @@
     if (!href.startsWith(BASE)) return null;
     let k = href.slice(BASE.length).split(/[?#]/)[0];
     try { k = decodeURIComponent(k); } catch (e) { /* keep */ }
-    return /^audio\/.+\.(mp3|wav)$/i.test(k) ? k : null;
+    return /^audio\/.+\.(mp3|wav|ogg)$/i.test(k) ? k : null;
   };
+  const origType = (key) => (/\.wav$/i.test(key) ? 'audio/wav' : /\.ogg$/i.test(key) ? 'audio/ogg' : 'audio/mpeg');
+  const opusType = (key) => (/\.ogg$/i.test(key) ? 'audio/ogg' : 'audio/webm'); // web/build.mjs keeps Ogg as it is
 
   // packs fetched whole where the server ignored Range
   const wholePacks = new Map();
@@ -61,6 +63,93 @@
   }
 
   const blobs = new Map();
+  const eagerBlobs = new Map();
+  const eagerPackId = (idx) => (idx && idx.eager ? (OPUS ? idx.eager.opus : idx.eager.orig) : null);
+  const isEagerEntry = (idx, e) => {
+    const pid = eagerPackId(idx);
+    if (pid === null || pid === undefined || !e) return false;
+    return (OPUS ? e[0] : e[3]) === pid;
+  };
+
+  function cacheClipsAsync(cache, items) {
+    if (!cache || !items.length) return;
+    let i = 0;
+    const step = () => {
+      const end = Math.min(i + 8, items.length);
+      const batch = [];
+      while (i < end) {
+        const [ck, blob, type] = items[i++];
+        batch.push(cache.put(ck, new Response(blob, { headers: { 'content-type': type } })).catch(() => {}));
+      }
+      if (i < items.length) Promise.all(batch).then(() => setTimeout(step, 0));
+    };
+    setTimeout(step, 0);
+  }
+
+  let eagerP = null;
+  function preloadEagerAudio() {
+    if (eagerP) return eagerP;
+    eagerP = (async () => {
+      const idx = await audioIndex();
+      if (!idx || !idx.eager) return 0;
+      if (!OPUS && idx.opusOnly) return 0;
+      const pid = eagerPackId(idx);
+      if (pid === null || pid === undefined) return 0;
+      const pack = idx.packs[pid];
+      if (!pack) return 0;
+      const url = BASE + pack;
+      const keys = Array.isArray(idx.eager.keys) ? idx.eager.keys : Object.keys(idx.files).filter((k) => isEagerEntry(idx, idx.files[k]));
+      const members = [];
+      for (const key of keys) {
+        const e = idx.files[key];
+        if (!e) continue;
+        const off = OPUS ? e[1] : e[4];
+        const len = OPUS ? e[2] : e[5];
+        if (off === undefined || len === undefined) continue;
+        const type = OPUS ? opusType(key) : origType(key);
+        members.push({ key, off, len, type, ck: url + '?at=' + off });
+      }
+      if (!members.length) return 0;
+
+      // Warm Cache Storage fast path: avoid re-downloading the pack when all clips are already cached
+      const cache = await openCache();
+      if (cache) {
+        const firstHit = await cache.match(members[0].ck).catch(() => null);
+        if (firstHit) {
+          const rest = await Promise.all(members.slice(1).map((m) => cache.match(m.ck).catch(() => null)));
+          const hits = [firstHit, ...rest];
+          if (hits.every(Boolean)) {
+            const cachedBlobs = await Promise.all(hits.map((h) => h.blob()));
+            for (let i = 0; i < members.length; i++) {
+              eagerBlobs.set(members[i].key, cachedBlobs[i]);
+              blobs.set(members[i].key, Promise.resolve(cachedBlobs[i]));
+            }
+            window.__gteWeb.eagerPack = pack;
+            return members.length;
+          }
+        }
+      }
+
+      // Cold path: download the entire eager pack in one HTTP request and slice all clips in memory
+      const r = await nativeFetch(url);
+      if (!r.ok) throw new Error(r.status + ' ' + pack);
+      const buf = await r.arrayBuffer();
+      window.__gteWeb.bytes += buf.byteLength;
+      const toCache = [];
+      for (const m of members) {
+        const blob = new Blob([buf.slice(m.off, m.off + m.len)], { type: m.type });
+        eagerBlobs.set(m.key, blob);
+        blobs.set(m.key, Promise.resolve(blob));
+        if (cache) toCache.push([m.ck, blob, m.type]);
+      }
+      window.__gteWeb.eagerPack = pack;
+      cacheClipsAsync(cache, toCache);
+      return members.length;
+    })().catch((e) => { eagerP = null; throw e; });
+    return eagerP;
+  }
+  window.__gteWeb.preloadEager = preloadEagerAudio;
+
   function clipBlob(key) {
     if (!blobs.has(key)) {
       blobs.set(key, (async () => {
@@ -75,9 +164,16 @@
         }
         const e = idx.files[key];
         if (!e) throw new Error('not in audio index: ' + key);
+        if (isEagerEntry(idx, e)) {
+          await preloadEagerAudio().catch(() => {});
+          if (eagerBlobs.has(key)) {
+            window.__gteWeb.clips++;
+            return eagerBlobs.get(key);
+          }
+        }
         window.__gteWeb.clips++;
-        if (OPUS) return packSlice(idx.packs[e[0]], e[1], e[2], 'audio/webm');
-        return packSlice(idx.packs[e[3]], e[4], e[5], /\.wav$/i.test(key) ? 'audio/wav' : 'audio/mpeg');
+        if (OPUS) return packSlice(idx.packs[e[0]], e[1], e[2], opusType(key));
+        return packSlice(idx.packs[e[3]], e[4], e[5], origType(key));
       })());
       blobs.get(key).catch(() => blobs.delete(key));
     }
@@ -211,6 +307,7 @@
       return;
     }
     if (s) s.textContent = 'Grunn laden…';
+    preloadEagerAudio().catch(() => {});
     import('./js/main.js').catch((e) => {
       const st = status();
       if (st) { st.textContent = 'Fout bij laden: ' + e.message; st.classList.add('error'); }

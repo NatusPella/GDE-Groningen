@@ -27,6 +27,27 @@ export function chamfBox(B, cx, cy, cz, sx, sy, sz, c, color, group = G_BODY) {
   B.geo(new THREE.ExtrudeGeometry(s, { depth: sz, bevelEnabled: false, curveSegments: 1 }).translate(cx, cy, cz - sz / 2), null, color, group);
 }
 
+// 2D rectangle or chamfered 8-point polygon for window and door cutouts.
+export function chamfRect(x0, y0, x1, y1, c, simple = false) {
+  if (simple) return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  return [[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]];
+}
+
+// Subtracts banned [p, q] intervals from [a, b] and filters out spans shorter than or equal to minLen.
+export function freeSpans(a, b, banned, minLen = 0.05) {
+  let spans = [[a, b]];
+  for (const [p, q] of banned) {
+    const next = [];
+    for (const [s, e] of spans) {
+      if (q <= s || p >= e) { next.push([s, e]); continue; }
+      if (p > s) next.push([s, p]);
+      if (q < e) next.push([q, e]);
+    }
+    spans = next;
+  }
+  return spans.filter(([s, e]) => e - s > minLen);
+}
+
 // Een veelhoek in het x-y-vlak, over de breedte (z) geëxtrudeerd met een afgeronde rand (bevel). pts: [[x, y], ...].
 export function prism(B, pts, depth, z, color, bevel = 0.04, group = G_BODY) {
   const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));

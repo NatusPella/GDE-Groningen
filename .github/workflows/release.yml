@@ -6,7 +6,7 @@
 #   3. tests      de volledige suite (test.yml, Linux en Windows, vier delen)
 #   4. wereld     gde-world.tgz: het asset van de vorige release als de wereld niet is aangeraakt, anders world-build.yml
 #   5. builds     Windows (installer, zip, portable), macOS-dmg, Linux (AppImage, tar.gz) en Android-debug-APK, parallel,
-#                 als artifacts (de bestaande *-release.yml met alleen_artifact)
+#                 als artifacts (de alleen-lezen *-build.yml workflows)
 #   6. notities   releasenotities (scripts/release/release_notes.mjs): samenvatting, installeren, teststand, downloads met
 #                 sha256 en de VOLLEDIGE changelogsectie; SHA256SUMS.txt
 #   7. publiceren pre-release met alles erop; updatebestand update/latest.json; comment op #116 (daar, en alleen daar, de @-vermeldingen)
@@ -224,7 +224,7 @@ jobs:
       testen: false
       wereld_run: ${{ inputs.wereld_run }}
     permissions:
-      contents: write
+      contents: read
 
   wereld:
     name: Wereld klaarzetten
@@ -274,56 +274,54 @@ jobs:
     needs: [plan, wereld]
     # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
     if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
-    uses: ./.github/workflows/windows-release.yml
+    uses: ./.github/workflows/windows-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
       ref: ${{ github.sha }}
-      alleen_artifact: true
       wereld_artifact: release-wereld
     permissions:
-      contents: write
+      contents: read
 
   mac:
     name: macOS-dmg
     needs: [plan, wereld]
     # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
     if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
-    uses: ./.github/workflows/mac-release.yml
+    uses: ./.github/workflows/mac-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
       ref: ${{ github.sha }}
-      alleen_artifact: true
       wereld_artifact: release-wereld
     permissions:
-      contents: write
+      contents: read
 
   linux:
     name: Linux-builds
     needs: [plan, wereld]
     # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
     if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
-    uses: ./.github/workflows/linux-release.yml
+    uses: ./.github/workflows/linux-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
       ref: ${{ github.sha }}
-      alleen_artifact: true
       wereld_artifact: release-wereld
     permissions:
-      contents: write
+      contents: read
 
   android:
     name: Android-APK
     needs: [plan, wereld]
     # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
     if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
-    uses: ./.github/workflows/android-release.yml
+    uses: ./.github/workflows/android-build.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
       ref: ${{ github.sha }}
-      alleen_artifact: true
       wereld_artifact: release-wereld
+      gebruik_release_env: ${{ needs.plan.outputs.soort == 'echt' }}
+    secrets: inherit
     permissions:
-      contents: write
+      contents: read
 
   # alles bij elkaar: notities, controlesommen, de volledige log als bijlage
   notities:
@@ -397,6 +395,8 @@ jobs:
     permissions:
       contents: write
       issues: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.plan.outputs.volledige_tag }}
@@ -407,6 +407,20 @@ jobs:
         with:
           name: releasepakket
           path: pakket
+
+      - name: Herkomstbewijs (build provenance)
+        # openbaar logboek buiten de repo: pas aan na akkoord van de eigenaar (constitutie 8)
+        if: ${{ vars.GDE_ATTEST == 'true' }}
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: pakket/GDE-Groningen-*
+
+      # alleen als deze run de wereld zelf bouwde; een overgenomen wereld is hier niet gemaakt
+      - name: Herkomstbewijs van de wereld
+        if: ${{ vars.GDE_ATTEST == 'true' && (needs.plan.outputs.wereld_bron == 'bouwen') }}
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: pakket/gde-world.tgz
 
       - name: Pre-release maken (of bijwerken bij een herhaling)
         run: |
@@ -438,14 +452,24 @@ jobs:
         with:
           node-version: lts/*
 
+      # De checkout bewaart geen referenties; git krijgt het token alleen in deze stap, uit de omgeving (niets op schijf).
+      # De regelset op main laat alleen de eigenaar schrijven: wordt de push geweigerd, dan zegt de stap wat er nog moet.
       - name: Updatebestand bijwerken
         if: ${{ needs.plan.outputs.soort == 'echt' }}
         working-directory: main-kopie
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: '!f() { test "$1" = get && echo username=x-access-token && echo "password=$GH_TOKEN"; }; f'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          node scripts/update_manifest.mjs "v$VERSIE" --push \
-            || echo "update/latest.json bijwerken mislukt (beschermde main?); draai later: node scripts/update_manifest.mjs v$VERSIE --push"
+          if ! node scripts/update_manifest.mjs "v$VERSIE" --push; then
+            MELDING="update/latest.json is niet bijgewerkt; draai lokaal: node scripts/update_manifest.mjs v$VERSIE --push"
+            echo "::warning::$MELDING"
+            echo "**$MELDING**" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # De comment op het vaste issue meldt de testers; alleen daar staan de @-vermeldingen.
       - name: Playtesters melden op #116

@@ -29,6 +29,6 @@ export function verbindingUitleg(niveau, { eigen = false, naam = 'De ander' } = 
     : `Het beeld van ${naam} hapert merkbaar. Een kabel of dichter bij de router helpt, bij hem of bij jou.`;
   if (niveau === 'weg') return eigen
     ? 'Geen contact. Het spel probeert opnieuw te verbinden; je eigen voortgang blijft veilig.'
-    : `Het spel wacht even. Komt ${naam} niet terug, dan gaat het door zonder hem; zijn voortgang blijft veilig.`;
+    : `Het spel wacht even op ${naam}. Zijn voortgang blijft veilig.`;
   return '';
 }

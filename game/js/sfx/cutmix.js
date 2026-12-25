@@ -29,7 +29,7 @@ export const STING_PAD_S = 0.2;   // een sting houdt zoveel afstand van een rege
 export const THEME_CUE = { duck: 40, attack: ATTACK_S, release: 1.0, hold: 0.5, look: 1.0 };
 export const THEME_LINE_MAX_DB = -30; // de toets: onder een regel hoogstens dit niveau t.o.v. het gewone themaniveau
 
-export const normMusicMode = (m) => (MUSIC_MODES.includes(m) ? m : null);
+const normMusicMode = (m) => (MUSIC_MODES.includes(m) ? m : null);
 export const dbToGain = (db) => (!Number.isFinite(db) || db <= FLOOR_DB + 1 ? 0 : Math.pow(10, db / 20));
 export const openDb = (mode) => (mode === 'vol' ? 0 : mode === 'uit' ? FLOOR_DB : LAAG_DB);
 

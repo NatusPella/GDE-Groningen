@@ -879,15 +879,15 @@ const MODULAR_WAIT_MAX_MS = 30000;
 let modularSettled = false, modularT0 = 0;
 const modularWaiting = () => modularLoad !== null && !modularSettled && !modularReady() && !perfOff('mensenwacht') && performance.now() - modularT0 < MODULAR_WAIT_MAX_MS;
 
+export function preloadModularPeople() { // één keer: boot() start de rigs al vóór de tegels, init3D deelt dezelfde belofte
+  if (!modularLoad && mensenFase(FLAGS.mensen) >= 1) (modularLoad = loadModularPeople()).finally(() => { modularSettled = true; });
+  return modularLoad;
+}
 export function init3D(map) {
   liftMap = map;
   preloadLandmarkModels();
   if (mensenFase(FLAGS.mensen) >= 3) setModularPlayerLooks(true);   // ook alle figuren die niet de speler zijn (models3d_people.js buildPersonMesh)
-  if (mensenFase(FLAGS.mensen) >= 1) { // fase 1 van ADR 0050: voorbijgangers als modulaire mensen (alleen met ?mensen=q)
-    modularT0 = performance.now();
-    modularLoad = loadModularPeople();
-    modularLoad.then(() => { modularSettled = true; }, () => { modularSettled = true; });
-  }
+  preloadModularPeople(); modularT0 = performance.now(); // ADR 0050; de wachtgrens telt vanaf hier, niet vanaf het begin van de boot
   setBuildingMap(map);
   canvas3 = document.getElementById('game3d');
   // laptops with two GPUs: the fast one
@@ -1536,7 +1536,7 @@ function depthVariant(m, o) {
   const kind = (o.isSkinnedMesh ? 1 : 0) | (o.isInstancedMesh ? (o.instanceColor ? 4 : 2) : 0) | (o.isBatchedMesh ? 8 : 0);
   if (kind === 0 || m.map || m.alphaMap || m.displacementMap || m.alphaTest > 0 || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || m.userData.pool) return m;
   let list = depthKinds.get(m);
-  if (!list) depthKinds.set(m, list = []);
+  if (!list) { list = []; depthKinds.set(m, list); }
   let v = list[kind];
   if (!v) { v = list[kind] = new THREE.MeshDepthMaterial({ depthPacking: m.depthPacking }); v.name = 'depth-variant'; v.userData.depthVariantOf = m; }
   v.side = m.side;
