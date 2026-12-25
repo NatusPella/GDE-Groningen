@@ -6,7 +6,7 @@
 // Zones (screen position in hud_panel.css):
 //   A  top left      messages: call > text > tip, one card, "+N in de wacht"
 //   B  top centre    timer + GPS turn > GPS turn > a new place name
-//   C  top right     stars > money (+/-) > weapon > clock
+//   C  top right     stars > money (+/-) > weapon > clock (each only when it changes, stars while wanted)
 //   D  centre        free: crosshair and the P0 banners only
 //   E  left middle   achievement > radio station
 //   F  bottom left   minimap, street, health, vehicle damage
@@ -61,10 +61,9 @@ export const MONEY_SHOW = 4;
 export const BAR_SHOW = 4;
 export const WEAPON_SHOW = 4;
 export const PLACE_SHOW = 4;
-// #995 (besluit eigenaar 11-12, "HUD bij behoefte"): de wantedkaart rechtsboven komt bij een verandering (een ster erbij of
-// eraf, achtervolging of zoeken) en staat dan WANTED_SHOW s; de sterren op de minimap blijven er zolang je gezocht wordt.
-// Opent of sluit je de kaart of het pauzemenu, dan staan geld en wanted PEEK_SHOW s in beeld (even kijken hoe je ervoor staat).
-export const WANTED_SHOW = 5;
+export const CLOCK_SHOW = 4;
+// #995 (besluit eigenaar 11-12, "HUD bij behoefte"), herzien door UI versie 2: de sterren staan zolang je gezocht wordt.
+// Opent of sluit je de kaart of het pauzemenu, dan staan geld en klok PEEK_SHOW s in beeld (even kijken hoe je ervoor staat).
 export const PEEK_SHOW = 4;
 // #975: een radiomelding met titel, artiest en zender was na vier seconden weg; te kort om
 // te lezen. De leestijd groeit mee met de tekst en heeft een ruime ondergrens.
@@ -290,13 +289,15 @@ export function decideHud(s = {}) {
   // #1080: één wanted-weergave; de sterren staan er alleen bij 1 ster of meer, ook in Alles (geen lege rij bij 0)
   // #995: bij behoefte alleen vlak na een verandering of bij het openen of sluiten van de kaart of het pauzemenu; de minimap houdt de sterren
   const peek = (s.peekAgo ?? Infinity) < PEEK_SHOW;
-  show.stars = wanted && (all || (s.wantedAgo ?? Infinity) < WANTED_SHOW || peek);
+  // UI versie 2: sterren en oog rechtsboven zijn de enige wanted-weergave (de minimap houdt alleen de rode rand) en blijven dus staan
+  show.stars = wanted;
   const moneyRecent = (s.moneyAgo ?? Infinity) < MONEY_SHOW;
   // money coming in is P3: it waits out a busy moment (the caller holds it)
   show.money = all || ((moneyRecent || peek || !!s.nearShop) && !busy && !s.moneyHeld);
   // het wapen komt bij een wissel of nieuwe munitie, en zolang je de vuurknop vasthoudt (fighting)
   show.weapon = all || (s.weaponAgo ?? Infinity) < WEAPON_SHOW || !!s.fighting;
-  show.clock = all || !busy;
+  // UI versie 2: de klok verschijnt alleen als hij iets nieuws zegt: een nieuw uur, kaart of pauze, een speciale dag of een tijdsdoel
+  show.clock = all || (!busy && (peek || !!s.specialDay || !!s.timeGoal || (s.clockAgo ?? Infinity) < CLOCK_SHOW));
   out.big.clock = !!(s.specialDay || s.timeGoal);
   const barsMoving = (s.hpAgo ?? Infinity) < BAR_SHOW || (s.stamAgo ?? Infinity) < BAR_SHOW || (s.inVehicle && (s.vehAgo ?? Infinity) < BAR_SHOW);
   show.bars = all || !!s.hpLow || s.stamFull === false || (s.inVehicle && s.vehFull === false) || barsMoving;

@@ -5,9 +5,9 @@
 // de simulatie van de wereld), de gast corrigeert alleen zijn eigen tekening.
 
 export const SNAP_M = 3;            // m: een verschil groter dan dit is een teleport of een botsing: direct overnemen
-export const DOODZONE_M = 0.04;     // m: kleiner dan dit trekken we niet bij (geen trilling)
-export const BIJTREK_PER_S = 9;     // hoe snel het verschil kleiner wordt (1/s)
-export const VERSNELLING = 38;      // m/s^2 te voet: zo snel haalt de eigen tekening de gewenste snelheid
+const DOODZONE_M = 0.04;     // m: kleiner dan dit trekken we niet bij (geen trilling)
+const BIJTREK_PER_S = 9;     // hoe snel het verschil kleiner wordt (1/s)
+const VERSNELLING = 38;      // m/s^2 te voet: zo snel haalt de eigen tekening de gewenste snelheid
 
 // state: { x, y, vx, vy }, stick: { x, y } in wereldrichting (lengte 0..1), vmax: m/s. Geeft een nieuwe state.
 export function voorspelStap(state, stick, dt, vmax) {

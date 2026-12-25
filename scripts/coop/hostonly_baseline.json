@@ -398,7 +398,7 @@
    "host": 0
   },
   "pausemenu.js": {
-   "rol": 4,
+   "rol": 5,
    "zin": 1,
    "host": 0
   },
@@ -513,7 +513,7 @@
    "host": 0
   },
   "story.js": {
-   "rol": 6,
+   "rol": 7,
    "zin": 0,
    "host": 0
   },
@@ -538,7 +538,7 @@
    "host": 0
   },
   "todoui.js": {
-   "rol": 1,
+   "rol": 2,
    "zin": 0,
    "host": 0
   },

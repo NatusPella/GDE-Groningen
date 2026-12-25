@@ -36,7 +36,7 @@ ok(r.do === 'ask', 'a waiting confirmation for another cheat does not count');
   const t = summaryLine(CHEATS, () => false).text;
   ok(!/Niets staat aan/.test(t) && /tellen gewoon mee/.test(t), 'nothing on: one clear sentence');
   const src = (await import('node:fs')).readFileSync(new URL('../game/js/cheatsui.js', import.meta.url), 'utf8');
-  ok(/acts\.length \? '<div class="m-gh"><span>Acties/.test(src) && /open\.length \? `<div class="m-gh"><span>Aan of uit/.test(src), 'a group head only above rows');
+  ok(!/m-gh/.test(src) && /grid\(tegels/.test(src), 'one grid of tiles, no group heads');
   ok(!/pm-stat"/.test(src) && !/<span class="m-eb">Cheats<\/span><h2/.test(src), 'no stat tiles and no second Cheats heading in the empty pane');
 }
 

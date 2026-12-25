@@ -21,28 +21,35 @@ const tokensCss = readFileSync(new URL('../game/js/ds-tokens.css', import.meta.u
 // 1. pausemenu.css: unselected tabs must not suppress :focus-visible outline
 ok(
   !/\.m-tab:not\(\[aria-selected="true"\]\):focus-visible\s*\{[^}]*outline\s*:\s*(none|0\b)/i.test(pauseCss),
-  'pausemenu.css verwijdert de focusring niet op niet-geselecteerde tabs'
+  'pausemenu.css verwijdert de focusring niet op niet-geselecteerde tabs',
 );
 
 // 2. pausemenu.css: explicit DS3 focus ring on both keyboard (:focus-visible) and gamepad (html.pad-active :focus)
-const tabFocusLine = pauseCss.split('\n').find((line) =>
-  /#pause-menu\.gm \.m-tablist \.m-tab:focus-visible,\s*html\.pad-active #pause-menu\.gm \.m-tablist \.m-tab:focus\b/.test(line)
-) || '';
+const tabFocusLine =
+  pauseCss
+    .split('\n')
+    .find((line) =>
+      /#pause-menu\.gm \.m-tablist \.m-tab:focus-visible,\s*html\.pad-active #pause-menu\.gm \.m-tablist \.m-tab:focus\b/.test(
+        line,
+      ),
+    ) || '';
 ok(
-  /outline\s*:\s*var\(--ds-focus-dikte,\s*2px\)\s+solid\s+var\(--ds-focus,\s*var\(--ds-c-ink-inkt\)\)/.test(tabFocusLine),
+  /outline\s*:\s*var\(--ds-focus-dikte,\s*2px\)\s+solid\s+var\(--ds-focus,\s*var\(--ds-c-ink-inkt\)\)/.test(
+    tabFocusLine,
+  ),
   'pausemenu.css zet de DS3-focusring op .m-tab:focus-visible en gamepad-focus',
-  tabFocusLine.trim()
+  tabFocusLine.trim(),
 );
 ok(
   /outline-offset\s*:\s*2px/.test(tabFocusLine) && /border-radius\s*:\s*4px/.test(tabFocusLine),
   'pausemenu.css behoudt outline-offset: 2px en border-radius: 4px op .m-tab:focus-visible',
-  tabFocusLine.trim()
+  tabFocusLine.trim(),
 );
 
 // 3. gfxprofile.js: #gfx-advice buttons must not strip outline on :focus-visible and must draw a 2px creme ring
 ok(
   !/#gfx-advice\s+button[^{]*:focus-visible[^{]*\{[^}]*outline\s*:\s*(none|0\b)/i.test(gfxSrc),
-  'gfxprofile.js zet geen outline: none op #gfx-advice button:focus-visible'
+  'gfxprofile.js zet geen outline: none op #gfx-advice button:focus-visible',
 );
 const adviceBtnFocus = gfxSrc.match(/#gfx-advice\s+button:focus-visible\s*\{[^}]*\}/);
 ok(
@@ -50,7 +57,7 @@ ok(
     /outline\s*:\s*2px\s+solid\s+var\(--ds-c-creme\)/.test(adviceBtnFocus[0]) &&
     /outline-offset\s*:\s*2px/.test(adviceBtnFocus[0]),
   'gfxprofile.js tekent een 2px crème focusring met 2px afstand op #gfx-advice knoppen',
-  adviceBtnFocus ? adviceBtnFocus[0] : null
+  adviceBtnFocus ? adviceBtnFocus[0] : null,
 );
 const advicePrimaryFocus = gfxSrc.match(/#gfx-advice\s+button\.primary:focus-visible\s*\{[^}]*\}/);
 ok(
@@ -58,7 +65,7 @@ ok(
     /outline\s*:\s*2px\s+solid\s+var\(--ds-c-creme\)/.test(advicePrimaryFocus[0]) &&
     /outline-offset\s*:\s*2px/.test(advicePrimaryFocus[0]),
   'gfxprofile.js tekent dezelfde 2px crème focusring op de primaire #gfx-advice knop',
-  advicePrimaryFocus ? advicePrimaryFocus[0] : null
+  advicePrimaryFocus ? advicePrimaryFocus[0] : null,
 );
 
 // 4. Token contrast verification (>= 3:1 WCAG 2.2 non-text contrast)
@@ -77,7 +84,11 @@ if (ink && paper) {
 }
 if (creme && glass) {
   const adviceContrast = contrastRatio(creme, glass);
-  ok(adviceContrast >= 3, 'focusring op #gfx-advice knoppen heeft minstens 3:1 contrast', Number(adviceContrast.toFixed(2)));
+  ok(
+    adviceContrast >= 3,
+    'focusring op #gfx-advice knoppen heeft minstens 3:1 contrast',
+    Number(adviceContrast.toFixed(2)),
+  );
 }
 
 console.log(fails ? `${fails} van ${count} controles mislukt` : `focus_visible_test: ${count} controles ok`);

@@ -4,7 +4,7 @@
 // coordinates of an older frame. No THREE here, so the pure rule files and
 // their node tests can import it.
 import { wgsToWorld } from './rdnew.js';
-import { keyTextHtml, boundKeyText } from './keycap.js';
+import { keyTextHtml, braceKeysHtml, boundKeyText } from './keycap.js';
 import { GOLF_VORM } from './golficons.js';
 import { zetContext, contextVan } from './ctxidentiteit.js';
 import { STOP_DIRECT, STOP_VRAAG, STOP_BEVESTIG, STOP_DOORGAAN, stopUitkomst } from './stopconventie.js';
@@ -437,9 +437,9 @@ export function createBoard(title, accent) {
         el.mark.style.display = s.meter.mark == null ? 'none' : '';
         if (s.meter.mark != null) el.mark.style.left = `${Math.round(clamp(s.meter.mark, 0, 1) * 100)}%`;
       } else el.meter.hidden = true;
-      el.flash.textContent = s.flash || '';
+      el.flash.innerHTML = s.flash ? braceKeysHtml(esc(s.flash)) : '';
       el.flash.classList.toggle('bad', !!s.bad);
-      el.help.innerHTML = s.help || '';
+      el.help.innerHTML = s.help ? braceKeysHtml(s.help) : '';
     },
   };
 }

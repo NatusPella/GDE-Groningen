@@ -28,6 +28,9 @@ export const ALLOWED_COLORS = new Set([
   '#56b4e9', '#009e73', '#f0e442', '#0072b2', '#d55e00', '#cc79a7', '#e69f00', '#ff7f0e',
   // Het grachtwater van DESIGN_SYSTEM.md, de enige kaartkleur zonder token (kaartkleuren.js WATER_BLAUW)
   '#2c7790',
+  // De kaartkleuren van UI versie 2 (kaartkleuren.js ZEEF3, DESIGN_SYSTEM.md 'Map and minimap', ADR 0096)
+  '#a5cf8b', '#6fae72', '#58aecb', '#1f6d8c', '#8d6556', '#e8c6ad', '#e2bba2', '#ecccb2', '#dfbdac', '#e6caa6',
+  '#a08a6c', '#f4a261', '#8a4a1c', '#c8553d', '#b59f7e',
   // Chroom en kaartstijl (mapstyle.js: INK, MAP_PALETTE, MINI_PALETTE, EMPHASIS)
   '#04080c', '#060c09', '#0a130d', '#10261a', '#14b8a6', '#1b1d22', '#1c1408', '#1d3a23',
   '#1f2a3a', '#243528', '#244a2c', '#2a2e28', '#2b4230', '#2d6a86', '#2f4f33', '#2f5c36',
@@ -479,11 +482,13 @@ export function checkDesignLine({ file, line, text } = {}, opts = {}) {
 // Een toetsnaam als woord ('Spatie', 'Esc', 'WASD', 'pijltjes', 'LMB' ...) in een spelerstekst is een
 // belangrijke bevinding, net als een hint in HTML met een tekstkeycap (<kbd>Esc</kbd>, class="m-kc"
 // met een toetsnaam) zonder glyph. scripts/key_literals_test.mjs gebruikt dezelfde regex en bestandslijst.
-export const KEY_WORD_RE = /\b(Spatie|Spatiebalk|Esc|Enter|Shift|Tab|Ctrl|WASD|LMB|RMB|F(?:[1-9]|1[0-2])|pijltjes(?! op de green)|pijltoetsen|muiswiel|scrollwiel|linkermuis|rechtermuis|muisknop|Del|Backspace)\b/g;
+export const KEY_WORD_RE = /\b([Ss]patie|[Ss]patiebalk|Esc|Enter|Shift|Tab|Ctrl|WASD|LMB|RMB|F(?:[1-9]|1[0-2])|pijltjes(?! op de green)|pijltoetsen|muiswiel|scrollwiel|linkermuis|rechtermuis|muisknop|Del|Backspace)\b/g;
+// Hardcoded key phrases ("druk E", "druk op E", "Houd E", "A en D", "[E]", "(E)") and mouse-only copy ("Klik op").
+export const KEY_PHRASE_RE = /\b(?:[Dd]ruk|[Hh]oud|[Tt]ik|[Dd]an)\s+(?:op\s+)?(?:[A-Z]|[Ss]patie(?:balk)?|Enter|Esc|Shift|Tab|Ctrl)\b(?!-)|\b([WASDQEFZX])\s+(?:en|of)\s+(?!\1\b)[WASDQEFZX]\b|\b[Kk]lik\s+op\b|(?<![\w$])\[(?:[A-Z]|[1-4]|Spatie|Enter|Tab|Shift|Ctrl|Esc|Backspace)\]|\((?:[AEFGIJKLMQRSVWXYZ]|Ctrl|Shift|Esc|Enter|Tab|Spatie)\)/g;
 // Bestanden waarvan de tekst nooit door de speler wordt gelezen (dev, tools, protocol) of die de tokens zelf renderen.
-export const KEY_SKIP_FILES = /(^|\/)(devflags|storydev|gdt|botlogic|trailer|input|assistlive|controls|inputglyphs|inputglyphs_data|keycap|glyphs|testmenu|storytest|cutscenesfx|cutregister)\.js$/; // cutscenesfx.js en cutregister.js (gegenereerd): scène-id's (story-F1) en geluidsankers, geen spelertekst
+export const KEY_SKIP_FILES = /(^|\/)(devflags|storydev|gdt|botlogic|trailer|input|assistlive|controls|inputglyphs|inputglyphs_data|keycap|glyphs|testmenu|testmenulogic|storytest|storyketentest|cutscenesfx|cutregister)\.js$/; // cutscenesfx.js en cutregister.js (gegenereerd): scène-id's (story-F1) en geluidsankers, geen spelertekst
 // Ingesproken regels en ondertitels: de tekst op het scherm volgt de clip (geen nieuwe TTS, ADR 0041).
-export const KEY_SPOKEN_FILES = /(^|\/)(minigamelines2?3?|subtitles|missions_defs|missions_nieuw|missions_akte3|heistrollen|banterlines\w*)\.js$/;
+export const KEY_SPOKEN_FILES = /(^|\/)(minigamelines2?3?|subtitles|missions_defs|missions_nieuw|missions_akte3|loopbaanbarks_data|banterlines\w*)\.js$/;
 const KEY_TOKEN_RE = /\{[A-Z0-9]+\}/g;
 // Een tekstkeycap met een toetsnaam erin: <kbd>Esc</kbd>, class="hud-key">Spatie<, class="m-kc">Klik<
 const KEY_CAP_TEXT_RE = /<(?:kbd|span)\b[^>]*(?:\bkbd\b|class="[^"]*\b(?:m-kc|hud-key)\b[^"]*")[^>]*>\s*(?:Spatie|Esc|Enter|Shift|Tab|Ctrl|Alt|Klik|Backspace|F\d{1,2}|[A-Za-z0-9]|[\u2190-\u2193])\s*</g;
@@ -499,23 +504,25 @@ export function checkKeyLine({ file, line, text } = {}) {
   const raw = String(text ?? '');
   if (!/^game\/js\/[\w-]+\.js$/.test(filePath) || KEY_SKIP_FILES.test(filePath) || KEY_SPOKEN_FILES.test(filePath)) return [];
   if (!raw.trim() || FULL_LINE_COMMENT.test(raw)) return [];
-  if (raw.includes('keywords-ok')) return []; // zoekwoorden voor het pauzemenu-zoekveld
+  if (raw.includes('keywords-ok') || raw.includes('spoken-ok')) return []; // zoekwoorden voor het pauzemenu-zoekveld of opgenomen TTS-zin
   // alleen de tekst tussen aanhalingstekens telt; commentaar achter de code niet
   const code = raw.replace(/\s\/\/ .*$/, '');
   const out = [];
   const add = (titel, beschrijving) => out.push(finding({
     file: filePath, line, text: raw, ernst: 'belangrijk', categorie: 'design-system', titel, beschrijving,
-    fix: 'Schrijf de toets als {TOKEN} ({SPACE}, {ESC}, {ENTER}, {SHIFT}, {WASD}, {ARROWS}, {LMB}, {WHEEL} of een letter) en laat keycap.js (keyTextHtml, glyphHtml of plainKeyText) het icoon of de naam maken.',
+    fix: 'Schrijf de toets als {TOKEN} ({SPACE}, {ESC}, {ENTER}, {SHIFT}, {WASD}, {ARROWS}, {LMB}, {WHEEL} of een letter) en gebruik apparaatneutrale taal (bijv. "Kies" in plaats van "Klik op").',
   }));
   const strings = [...code.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]);
   for (const s of strings) {
     if (/^[\w./-]+$/.test(s) && !/\s/.test(s)) continue; // een id, pad of sleutel, geen zin
-    const rest = s.replace(KEY_TOKEN_RE, ' ');
-    const m = rest.match(KEY_WORD_RE);
-    if (!m) continue;
+    const rest = s.replace(/aria-keyshortcuts="[^"]*"/g, ' ').replace(KEY_TOKEN_RE, ' ');
+    const mw = rest.match(KEY_WORD_RE) || [];
+    const mp = rest.match(KEY_PHRASE_RE) || [];
+    const m = [...mw, ...mp];
+    if (!m.length) continue;
     // een los woord is een token voor key()/glyphHtml, geen zin
     if (new RegExp('^(?:' + KEY_WORD_RE.source + ')$').test(s.trim())) continue;
-    add('Toetsnaam als woord in spelertekst', `De spelertekst noemt een toets als woord (${[...new Set(m)].join(', ')}). Een toets is een {TOKEN}, nooit een woord of pijltje; zie DESIGN_SYSTEM.md "Controls and key hints".`);
+    add('Toetsnaam als woord in spelertekst', `De spelertekst noemt een toets of muisactie letterlijk (${[...new Set(m)].join(', ')}). Een toets is een {TOKEN}, nooit een woord of muis-only formulering; zie DESIGN_SYSTEM.md "Controls and key hints".`);
     break;
   }
   if (!out.length && (KEY_CAP_TEXT_RE.test(code) || KEY_CAP_TEXT_KBD_RE.test(code))) add('Toetshint zonder icoon', 'Een hint in HTML toont een toets als tekst in een keycap (<kbd>Esc</kbd>, m-kc, hud-key met een toetsnaam). Gebruik glyphHtml(token), keyLabelHtml(label) of een {TOKEN} in de tekst.');
@@ -523,4 +530,4 @@ export function checkKeyLine({ file, line, text } = {}) {
   return out;
 }
 
-export default { checkKeyLine, KEY_WORD_RE, KEY_SKIP_FILES, KEY_SPOKEN_FILES, ALLOWED_COLORS, ALLOWED_FONTS, isUiFile, looksLikeStyleLine, stripComments, designCandidates, checkDesignLine, checkDsLine, checkDsFiles, isDsComponentsFile, isDsTokensFile };
+export default { checkKeyLine, KEY_WORD_RE, KEY_PHRASE_RE, KEY_SKIP_FILES, KEY_SPOKEN_FILES, ALLOWED_COLORS, ALLOWED_FONTS, isUiFile, looksLikeStyleLine, stripComments, designCandidates, checkDesignLine, checkDsLine, checkDsFiles, isDsComponentsFile, isDsTokensFile };

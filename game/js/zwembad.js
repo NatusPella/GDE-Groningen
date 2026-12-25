@@ -197,7 +197,7 @@ function onEvent(w, e) {
     g.roll = e.flip ? 0.55 : 0;
     { const pp = keerPop(e.flip); if (pp) simHudPop(pp.tekst, pp.geluid); } // #985
     splash(w, q.x, q.y, true);
-    g.flash = { text: e.flip ? 'Mooie keerpunt!' : 'Keerpunt: druk Spatie vlak voor de muur', t: 1.4, bad: !e.flip };
+    g.flash = { text: e.flip ? 'Mooie keerpunt!' : 'Keerpunt: druk {SPACE} vlak voor de muur', t: 1.4, bad: !e.flip };
     if (e.flip) say(w, 'flip');
   } else if (e.type === 'length') {
     if (e.n === POOL.lengths - 1) say(w, 'last', true);
@@ -298,7 +298,7 @@ function start(w, { force = false, revealed = false } = {}) {
   game = { t: 0, phase: 'intro', phaseT: INTRO_S, s: createSwim(), flash: null, cam: null, said: 0, roll: 0, diveT: 1, flailAt: -9, outro: 0 };
   const side = FR.toW(-POOL.len / 2 - 2, POOL.width / 2 + 2);
   w.companionHold = { x: side.x, y: side.y, face: ROT };
-  showCard(w, { kind: 'tip', kicker: 'Zwembad', title: 'Honderd meter', body: '[Spatie] duikt als de balk in het groen is, daarna [A] en [D] om en om, ongeveer twee slagen per seconde. [Spatie] vlak voor de muur is een keerpunt.', duration: 10, key: 'zwembad-help', voice: false });
+  showCard(w, { kind: 'tip', kicker: 'Zwembad', title: 'Honderd meter', body: '{SPACE} duikt als de balk in het groen is, daarna {A} en {D} om en om, ongeveer twee slagen per seconde. {SPACE} vlak voor de muur is een keerpunt.', duration: 10, key: 'zwembad-help', voice: false });
   say(w, 'start', true);
   place(w, 0);
   return true;
@@ -318,7 +318,7 @@ export const ZWEMBAD = standActivity({
   origin: () => ORIGIN,
   useRadius: 3,
   sub: 'Honderd meter zwemmen · gratis',
-  hint: 'Loop naar de ingang en druk E',
+  hint: 'Loop naar de ingang en druk {E}',
   ubboSub: 'banen zwemmen, gratis',
   where: 'het zwembad aan de Papiermolenlaan',
   recText,

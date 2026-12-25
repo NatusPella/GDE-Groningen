@@ -23,16 +23,19 @@ function lanIp() {
 
 // Alleen de router in het eigen netwerk benaderen (geen willekeurige URL's).
 function isLanHost(h) {
+  if (typeof h !== 'string') return false;
   const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h);
   if (!m) return false;
-  const x = +m[1], y = +m[2];
-  return x === 10 || (x === 172 && y >= 16 && y <= 31) || (x === 192 && y === 168) || (x === 169 && y === 254);
+  const parts = m.slice(1);
+  if (!parts.every((v) => +v <= 255 && String(+v) === v)) return false;
+  const x = +parts[0], y = +parts[1];
+  return x === 10 || (x === 172 && y >= 16 && y <= 31) || (x === 192 && y === 168);
 }
 
 function request(url, method, headers, body) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
-    if (u.protocol !== 'http:' || !isLanHost(u.hostname)) return reject(new Error('alleen lokaal netwerk'));
+    if (u.protocol !== 'http:' || u.username || u.password || !isLanHost(u.hostname)) return reject(new Error('alleen lokaal netwerk'));
     const req = http.request({ host: u.hostname, port: u.port || 80, path: u.pathname + u.search, method, headers, timeout: 3000 }, (res) => {
       const chunks = []; let size = 0;
       res.on('data', (c) => { size += c.length; if (size > 262144) { req.destroy(); reject(new Error('te groot')); } else chunks.push(c); });
@@ -53,7 +56,7 @@ function realIo(localIp) {
       return new Promise((resolve) => {
         const s = dgram.createSocket('udp4'); const out = [];
         const done = () => { try { s.close(); } catch (e) { /* dicht */ } resolve(out); };
-        s.on('message', (m, rinfo) => { if (isLanHost(rinfo.address)) out.push(m.toString('utf8')); });
+        s.on('message', (m, rinfo) => { if (isLanHost(rinfo.address)) out.push({ text: m.toString('utf8'), from: rinfo.address }); });
         s.on('error', done);
         s.send(message, 1900, '239.255.255.250', (err) => { if (err) done(); });
         setTimeout(done, ms);

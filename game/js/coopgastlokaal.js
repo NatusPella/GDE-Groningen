@@ -37,6 +37,7 @@ import { recordStarSafe } from './reputationlive.js';
 import { tryStraatHandeling } from './streetactionlive.js';
 import { tryUitkijk } from './inbraakuitkijklive.js'; // #1401: een gast als uitkijk bij een inbraak van een medespeler
 import { gastPraatTerug, updatePraatTerugGast } from './praatteruglive.js'; // golf4-g2: een gast praat en groet lokaal met de voorbijgangers van de host
+import { tryQuickConsume } from './quickconsume.js';
 import { updateCityDressing } from './citydressing3d.js';
 import { updateFaunaInstances } from './faunainstances3d.js'; // #1460: de echte fauna volgt de gedeelde speeltijd, geen bericht
 import { tryAaien, updateAaien } from './aaien.js';
@@ -169,6 +170,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (tryStraatHandeling(world)) return true; // #1681: E bij een straatscène van de gastheer
   if (tryUitkijk(world)) return true; // #1401: H bij een inbraak van een medespeler: de bewoner afleiden (Shift: waarschuwen)
   if (gastPraatTerug(world)) return true; // golf4-g2: toets 0, iemand groeten of aanspreken; het antwoord is een los ballonnetje op je eigen scherm
+  if (tryQuickConsume(world)) return true;
   const e = input.wasPressed('e') || input.wasPressed('f');
   // meedrukken op de keuze of timing van de gastheer (#525): vóór E, want bij een timing is E een van de
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen

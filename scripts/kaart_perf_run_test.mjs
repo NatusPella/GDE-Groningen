@@ -30,7 +30,7 @@ const state = {
   // zoals de echte kaart: overlay is het DOM-element van het scherm
   overlay: { classList: { contains: () => false }, querySelector: () => null },
   compose: Object.assign(mkCanvas(), { width: 800, height: 600 }),
-  perf: {}, scale: 2, ox: 10, oy: 20, dpr: 1, cw: 800, ch: 600, baseScale: 1,
+  perf: {}, pinsCoordsUsed: [], scale: 2, ox: 10, oy: 20, dpr: 1, cw: 800, ch: 600, baseScale: 1,
 };
 const document = { createElement: () => mkCanvas() };
 const drawStaticOverlay = () => { calls.build++; };

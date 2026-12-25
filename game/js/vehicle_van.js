@@ -98,6 +98,10 @@ export function vanFront(B, c) {
 
 // Achterkant: achterlichten, kenteken met lamp, scharnieren en handgrepen van de achterdeuren en achterruiten met kader.
 export const REVERSE_LENS = 0xc9ccca; // een uitgeschakelde, heldere lens
+// De twee achterruiten: midden (z), breedte, hoogte en midden (y). Eén bron voor het glas met kader (vanRear) en het gat (vanAchterruiten).
+export function achterruitMaten(P, hw) {
+  return { gw: hw * 0.74, gh: 0.44, yc: P.roof - 0.4, zs: [hw * 0.5, -hw * 0.5] };
+}
 export function vanRear(B, c) {
   const { P, hl, hw, K, G } = c;
   B.box(-hl - 0.01, 0.62, 0, 0.012, 0.1, 0.48, K.PLATE);
@@ -113,7 +117,7 @@ export function vanRear(B, c) {
   for (const s of [1, -1]) {
     if (!c.amb) {
       // het glas ligt in een kader van vier strips (geen vlakken die op elkaar liggen)
-      const zc = s * hw * 0.5, gw = hw * 0.74, gh = 0.44, yc = P.roof - 0.4, fx = -hl - 0.012;
+      const { gw, gh, yc } = achterruitMaten(P, hw), zc = s * hw * 0.5, fx = -hl - 0.012;
       B.box(fx, yc, zc, 0.02, gh, gw, K.GLASS, G.GLASS);
       B.box(fx, yc + gh / 2 + 0.03, zc, 0.02, 0.06, gw + 0.12, 0x1d1e20);
       B.box(fx, yc - gh / 2 - 0.03, zc, 0.02, 0.06, gw + 0.12, 0x1d1e20);
@@ -212,4 +216,54 @@ export function ambulanceRoof(B, c) {
     B.box(ex, ey, z + s * 0.02, 0.25, 0.25, 0.012, 0xf4f2ee);
     B.box(ex, ey, z + s * 0.026, 0.1, 0.1, 0.012, BLUE, 0, 0, 0, Math.PI / 4);
   }
+}
+
+// Gaten in de achterwand achter de achterruiten, en daarachter de laadruimte (#1739). Het glas lag op de dichte romp. Alle
+// lakdriehoeken in het achtervlak (ook de stalen plaat van de geldwagen) worden langs de ruit geknipt; daarachter staat een
+// binnenbak met naar binnen gekeerde vlakken (binnenDoos) met een vloer, twee stellingen en een lat op het schot. De bak zit
+// in de lakgroep en niet in het cabine-interieur, dat bij de echte cabine (cabin3d.js) en op de lagere niveaus verdwijnt.
+export function vanAchterruiten(B, c, marks) {
+  if (c.amb) return;
+  const { P, hl, hw, W, xK, G, markMapper, binnenDoos } = c;
+  const { gw, gh, yc, zs } = achterruitMaten(P, hw);
+  const rects = zs.map((zc) => [zc - gw / 2, yc - gh / 2, zc + gw / 2, yc + gh / 2]); // [z0, y0, z1, y1]
+  const knip = (poly, as, v, houdOnder) => {
+    const uit = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], ia = houdOnder ? a[as] <= v : a[as] >= v, ib = houdOnder ? b[as] <= v : b[as] >= v;
+      if (ia) uit.push(a);
+      if (ia !== ib) { const t = (v - a[as]) / (b[as] - a[as]); uit.push(a.map((q, k) => q + (b[k] - q) * t)); }
+    }
+    return uit;
+  };
+  const opp = (a, b, d) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    return Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]);
+  };
+  const g = B.groups[G.BODY], p = g.p.slice(), col = g.c.slice(), uv = g.uv.slice();
+  g.p.length = 0; g.c.length = 0; g.uv.length = 0;
+  const mk = markMapper(marks);
+  for (let o = 0; o < p.length; o += 9) {
+    mk.at(o / 3, g.p.length / 3);
+    const v = [0, 3, 6].map((k) => [p[o + k], p[o + k + 1], p[o + k + 2]]);
+    if (!v.every((q) => Math.abs(q[0] + hl) < 0.03)) { g.p.push(...p.slice(o, o + 9)); g.c.push(...col.slice(o, o + 9)); g.uv.push(...uv.slice((o / 9) * 6, (o / 9) * 6 + 6)); continue; }
+    let stukken = [v];
+    for (const [z0, y0, z1, y1] of rects) {
+      stukken = stukken.flatMap((s) => {
+        const midden = knip(knip(s, 2, z0, false), 2, z1, true);
+        return [knip(s, 2, z0, true), knip(s, 2, z1, false), knip(midden, 1, y0, true), knip(midden, 1, y1, false)].filter((q) => q.length >= 3);
+      });
+    }
+    for (const s of stukken) {
+      for (let i = 1; i + 1 < s.length; i++) if (opp(s[0], s[i], s[i + 1]) > 1e-6) B._push(G.BODY, s[0], s[i], s[i + 1], [col[o], col[o + 1], col[o + 2]], null);
+    }
+  }
+  const m = mk.done(g.p.length / 3);
+  for (let i = 0; i < marks.length; i++) marks[i] = m[i];
+  // de laadruimte: van vlak achter de achterwand tot het schot achter de cabine
+  const x0 = -hl + 0.02, x1 = xK - 0.04, y0 = 0.62, y1 = yc + gh / 2 + 0.02, b = W - 0.28;
+  binnenDoos(B, (x0 + x1) / 2, (y0 + y1) / 2, 0, x1 - x0, y1 - y0, b, 0x54585f);
+  B.box((x0 + x1) / 2, y0 + 0.012, 0, x1 - x0 - 0.06, 0.02, b - 0.06, 0x35373b);
+  for (const s of [1, -1]) for (const y of [1.08, 1.56]) B.box((x0 + x1) / 2 + 0.1, y, s * (b / 2 - 0.09), x1 - x0 - 0.5, 0.04, 0.16, 0x8f9296);
+  for (const y of [1.3, 1.66]) B.box(x1 - 0.02, y, 0, 0.03, 0.05, b - 0.2, 0x8f9296);
 }

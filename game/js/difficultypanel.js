@@ -4,6 +4,7 @@
 // Een optie is een kiezer (‹ waarde ›) zoals de andere instellingen en volgt dus dezelfde toetsen, muis en controller.
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { segmentHtml } from './settingsui.js';
 import {
   DIFFICULTY, DIFFICULTY_MODES, LEVEL_TEXT, OPTION_DEFS, OPTION_GROUPS, OPTIONS_NEXT_START,
   getDifficulty, setActiveOption, resetActiveOptions, optionDef,
@@ -20,6 +21,10 @@ export const DIFFICULTY_TAB_TEXT = Object.freeze({
   custom: 'aangepast',
 });
 
+// a sign per option (ADR 0096: every row has its own sign)
+const OPTION_ICONS = { policeEscape: 'oog_uit', policeUnits: 'politie', policeRoadblocks: 'politieauto', trafficDensity: 'auto', vehicleDamage: 'gereedschap', damageTaken: 'ehbo', driveAssist: 'stuur', raceAi: 'vlag', qte: 'zandloper', timeFactor: 'tijd', targetFactor: 'medaille', footballAi: 'voetbal', footballDuration: 'tempo', income: 'geld', fines: 'bon', hints: 'info', storyMode: 'verhaal' };
+const rowSign = (key) => icoon(OPTION_ICONS[key] || 'dobbelsteen', { cls: 'pm-rij-ic' });
+
 const stepLabels = (def) => def.stappen.map((s) => [String(s.v), s.label]);
 
 // Een kiezer voor één optie. De sleutel staat in data-diffopt (niet data-setting: de waarde komt uit de save, niet uit gde-settings).
@@ -27,7 +32,7 @@ function optionRow(def) {
   const name = def.label;
   const later = OPTIONS_NEXT_START.has(def.key) ? ' Gaat in bij de volgende start.' : '';
   const scope = def.scope === 'wereld' ? ' Bij Samen spelen kiest de groep dit samen: een meerderheid beslist en bij gelijk wint de voorsteller.' : '';
-  return `<div class="m-li pm-row" data-diffopt-row="${def.key}"><span class="nm" id="pm-d-${def.key}">${esc(name)}<span class="mut">${esc(def.uitleg + later + scope)}</span></span>` +
+  return `<div class="m-li pm-row" data-diffopt-row="${def.key}">${rowSign(def.key)}<span class="nm" id="pm-d-${def.key}">${esc(name)}<span class="mut">${esc(def.uitleg + later + scope)}</span></span>` +
     `<span class="m-pk" role="group" aria-labelledby="pm-d-${def.key}" data-diffopt="${def.key}" data-options="${esc(JSON.stringify(stepLabels(def)))}">` +
     `<button type="button" data-pick="-1" aria-label="${esc(name)}: vorige">${icoon('terug')}</button><output aria-live="polite"></output>` +
     `<button type="button" data-pick="1" aria-label="${esc(name)}: volgende">${icoon('volgende')}</button></span></div>`;
@@ -37,10 +42,10 @@ function optionRow(def) {
 export function levelPickerHtml(plain = (t) => t) {
   const options = DIFFICULTY_MODES.map((m) => [m, DIFFICULTY[m].label]);
   const name = plain('Niveau');
-  return `<div class="m-li pm-row"><span class="nm" id="pm-l-difficulty">Niveau<span class="mut">${esc(DIFFICULTY_TAB_TEXT.levelNote)}</span></span>` +
-    `<span class="m-pk" role="group" aria-labelledby="pm-l-difficulty" data-setting="difficulty" data-options="${esc(JSON.stringify(options))}">` +
-    `<button type="button" data-pick="-1" aria-label="${esc(name)}: vorige">${icoon('terug')}</button><output aria-live="polite"></output>` +
-    `<button type="button" data-pick="1" aria-label="${esc(name)}: volgende">${icoon('volgende')}</button></span></div>`;
+  return `<div class="m-li pm-row">${icoon('schild', { cls: 'pm-rij-ic' })}<span class="nm" id="pm-l-difficulty">Niveau<span class="mut">${esc(DIFFICULTY_TAB_TEXT.levelNote)}</span></span>` +
+    `<span class="m-pk m-pk--segment" role="group" aria-labelledby="pm-l-difficulty" data-setting="difficulty" data-options="${esc(JSON.stringify(options))}">` +
+    `<button type="button" data-pick="-1" aria-label="${esc(name)}: vorige" tabindex="-1" hidden>${icoon('terug')}</button><output aria-live="polite"></output>` +
+    `${segmentHtml(options, name)}<button type="button" data-pick="1" aria-label="${esc(name)}: volgende" tabindex="-1" hidden>${icoon('volgende')}</button></span></div>`;
 }
 
 // #1275: under the picker only the chosen level is explained (the picker is the one way to choose); the comparison of

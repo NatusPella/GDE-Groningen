@@ -140,25 +140,6 @@ export function resolveCircles(store, xs, ys, radii, n, moved, scratch) {
   return hits;
 }
 
-/** Snijdt het lijnstuk (ax,ay)-(bx,by) een polygoonrand? Voor zichtlijnen en routecontroles. */
-export function segmentHitsPolys(store, cand, nc, ax, ay, bx, by) {
-  for (let ci = 0; ci < nc; ci++) {
-    const p = cand[ci], a = store.polyStart[p], b = store.polyStart[p + 1];
-    if (store.contains(p, ax, ay) || store.contains(p, bx, by)) return true;
-    for (let i = a; i < b - 1; i++) {
-      if (segInter(ax, ay, bx, by, store.px[i], store.py[i], store.px[i + 1], store.py[i + 1])) return true;
-    }
-  }
-  return false;
-}
-function segInter(ax, ay, bx, by, cx, cy, dx, dy) {
-  const d1x = bx - ax, d1y = by - ay, d2x = dx - cx, d2y = dy - cy;
-  const den = d1x * d2y - d1y * d2x;
-  if (Math.abs(den) < 1e-12) return false;
-  const t = ((cx - ax) * d2y - (cy - ay) * d2x) / den, u = ((cx - ax) * d1y - (cy - ay) * d1x) / den;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
-}
-
 // --- losse ring (zonder PolyStore): voor de bestaande gebouwobjecten van collision.js, die hun eigen pts-lijst houden ---------------------
 /** Plat de gesloten ring pts ([[x, y], ...]) tot twee Float64Arrays; `src`/`n` laten de beller controleren of hij nog klopt. */
 export function flatRing(pts) {

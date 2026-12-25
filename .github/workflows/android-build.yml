@@ -1,0 +1,196 @@
+# Herbruikbare alleen-lezen Android-bouwworkflow (Capacitor-project in android/, zie docs/ANDROID.md).
+# Aangeroepen door release.yml en android-release.yml: bouwt alleen een artifact met contents: read
+# en publiceert zelf niets (publicatie gebeurt in een aparte taak met environment release).
+name: Android-build
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      ref:
+        required: false
+        default: ''
+        type: string
+      wereld_artifact:
+        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
+        required: false
+        default: ''
+        type: string
+      artifact_name:
+        description: 'Naam van het bouwartifact'
+        required: false
+        default: 'build-android'
+        type: string
+      bewaar_dagen:
+        description: 'Bewaartermijn van het bouwartifact in dagen'
+        required: false
+        default: 14
+        type: number
+      gebruik_release_env:
+        description: 'Gebruik het environment release (daar staat de Android release-sleutel)'
+        required: false
+        default: false
+        type: boolean
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    # Publicatieregel (constitutie 8, #558): alleen de eigenaar bouwt releaseartifacts.
+    if: github.actor == github.repository_owner
+    # de secrets van een environment zijn er alleen als deze taak dat environment noemt; een proef of droogloop blijft in build
+    environment: ${{ inputs.gebruik_release_env && 'release' || 'build' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || inputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            desktop/package-lock.json
+            android/package-lock.json
+
+      # Capacitor 8 vraagt JDK 21 (docs/ANDROID.md)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android-SDK (platform 36, build-tools 36.0.0)
+        run: |
+          test -n "$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: gradle-${{ hashFiles('android/android/**/*.gradle', 'android/android/gradle/wrapper/gradle-wrapper.properties', 'android/package-lock.json') }}
+
+      - uses: actions/cache@v4
+        with:
+          path: web/.cache/opus
+          key: opus-${{ inputs.tag }}
+          restore-keys: opus-
+
+      - name: De gestagede wereld van de release
+        if: ${{ inputs.wereld_artifact == '' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
+            || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+
+      - name: De gestagede wereld van de run
+        if: ${{ inputs.wereld_artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.wereld_artifact }}
+          path: ${{ runner.temp }}/gde-world
+
+      - name: Wereld uitpakken (uit de run)
+        if: ${{ inputs.wereld_artifact != '' }}
+        run: |
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+
+      # --ignore-scripts: de Electron-binary is hier niet nodig (zoals in test.yml)
+      - name: npm ci (desktop en android)
+        run: |
+          npm ci --prefix desktop --ignore-scripts
+          npm ci --prefix android
+
+      - name: ffmpeg met Opus
+        run: ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libopus || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
+
+      # Vaste Android release-sleutel (#1610): als ANDROID_KEYSTORE_BASE64 als secret bestaat, tekent de build een
+      # release-APK zodat updates over de vorige versie heen installeren; anders valt hij terug op debug.
+      - name: Release-keystore voorbereiden
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            (umask 077; echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gde-release.jks")
+            chmod 600 "$RUNNER_TEMP/gde-release.jks"
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+            echo "NAAM=android" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Geen release-sleutel in de secrets: er komt een debug-APK, die niet over een getekende versie heen installeert."
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+            echo "NAAM=android-debug" >> "$GITHUB_ENV"
+          fi
+
+      # git op Windows bewaart de uitvoerbit van gradlew niet altijd
+      - name: Stage en APK
+        working-directory: android
+        env:
+          GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
+          GDE_ANDROID_KEYSTORE: ${{ runner.temp }}/gde-release.jks
+          GDE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GDE_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GDE_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          if [ "$VARIANT" = release ]; then npm run build -- --release --rebuild; else npm run build -- --rebuild; fi
+
+      - name: Release-keystore opruimen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/gde-release.jks"
+
+      - name: Controleren
+        run: |
+          APK=android/out/gde-groningen-$VARIANT.apk
+          ls -l "$APK"
+          unzip -tq "$APK"
+          unzip -l "$APK" | grep -E ' AndroidManifest\.xml$'
+          unzip -l "$APK" | grep -E ' classes\.dex$'
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/36.0.0/aapt2)"
+          "$AAPT2" dump badging "$APK" | grep -E "^package: |sdkVersion|launchable-activity"
+          if [ "$VARIANT" = release ]; then
+            # een release mag nooit debugbaar zijn, en moet met de vaste sleutel getekend zijn
+            if "$AAPT2" dump badging "$APK" | grep -q application-debuggable; then echo "Release-APK is debuggable"; exit 1; fi
+            "$(ls -d "$ANDROID_HOME"/build-tools/36.0.0/apksigner)" verify --print-certs "$APK"
+          fi
+
+      - name: APK hernoemen (artifact)
+        run: |
+          VERSION="${TAG#v}"
+          mkdir -p uit
+          cp android/out/gde-groningen-$VARIANT.apk "uit/GDE-Groningen-$VERSION-$NAAM.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: |
+            uit/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ inputs.bewaar_dagen }}
+          # een herhaling van alle taken mag het artifact van de vorige poging vervangen
+          overwrite: true

@@ -24,6 +24,7 @@ import { hoofdspeler } from './players.js';
 import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
 import { euro } from './geldtekst.js';
+import { fetchJsonCached } from './jsoncache.js';
 
 // Zeilregatta (#197): een activiteit die de speler NIET overneemt. Zit je in een zeilboot bij een
 // jachthaven, dan start E de regatta: vier tonnen op open water, twee rondes, in volgorde ronden.
@@ -46,7 +47,7 @@ const waterOk = (map) => (x, y) => { const w = waterAt(map, x, y); return !!(w &
 function loadMarinas() {
   if (marinas || typeof fetch === 'undefined') return;
   marinas = [];
-  fetch(new URL('marinas.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => {
+  fetchJsonCached('marinas.json').then((j) => {
     if (j && Array.isArray(j.marinas)) marinas = j.marinas;
   }).catch((e) => console.warn('regatta: marinas niet geladen', e && e.message));
 }
@@ -167,7 +168,7 @@ function startBaan(w, sc, near, baan, plas, rondes, snelheid) {
       boot.waterPoly = waterPolyAt(w.map, q.x, q.y);
       w.vehicles.push(boot);
       const inBoot = bestuurInstappenIn(w, p.slot, boot); // de gast zit meteen in zijn boot en stuurt met zijn stick (#434)
-      if (!inBoot.gedaan && w.coopMeld) w.coopMeld(p.slot, 'Stap in je boot en druk op E: bij het aftellen gaat iedereen samen weg.');
+      if (!inBoot.gedaan && w.coopMeld) w.coopMeld(p.slot, 'Stap in je boot en druk op {E}: bij het aftellen gaat iedereen samen weg.');
     }
     p.boot = boot; p.klaar = false;
     p.reg = createRegatta(baan.tonnen, { rondes, richttijd });
@@ -367,7 +368,7 @@ export const REGATTA_GAME = {
   secondary(w) {
     if (run || isZeil(hoofdspeler(w).inVehicle)) return [];
     const near = nearestMarina(w);
-    return near ? [{ id: 'regatta-2', x: near.m.x, y: near.m.y, h: 3, label: near.m.plas ? PLAS.naam : NAAM, sub: 'Vaar hier in een zeilboot en druk E', kind: 'place' }] : [];
+    return near ? [{ id: 'regatta-2', x: near.m.x, y: near.m.y, h: 3, label: near.m.plas ? PLAS.naam : NAAM, sub: 'Vaar hier in een zeilboot en druk {E}', kind: 'place' }] : [];
   },
   interact(w) {
     if (run || !isZeil(hoofdspeler(w).inVehicle) || !nearestMarina(w)) return false;

@@ -14,15 +14,17 @@ Live.zetBoerderijVoorTest(null, nepOpslag());
 const handlers = {};
 const el = { innerHTML: '', dataset: {}, addEventListener: (k, f) => { handlers[k] = f; }, querySelector: () => null, querySelectorAll: () => [] };
 const world = { money: 100000, clock: 8, addMessage() {} };
-const klik = (data) => handlers.click({ target: { closest: (sel) => { const k = sel.replace(/^\[data-/, '').replace(/\]$/, ''); const camel = k.replace(/-([a-z])/g, (_, c) => c.toUpperCase()); return camel in data ? { dataset: data } : null; } } });
+const camel = (x) => x.trim().replace(/^\[data-|\]$/g, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const klik = (data) => handlers.click({ target: { closest: (sel) => (sel.split(',').some((x) => camel(x) in data) ? { dataset: data } : null) } });
 
 t('Machines toont het machinepark, de catalogus met kopen en huren, en de machines voor de bijbaan', () => {
   renderBoerderijPanel(el, world);
   assert.match(el.innerHTML, /data-bd="machines"/); assert.match(el.innerHTML, /data-bd="kas"/);
   klik({ bd: 'machines' });
   assert.match(el.innerHTML, /Wierdetrekker W60/); assert.match(el.innerHTML, /Korenwolf M3/); assert.match(el.innerHTML, /Laadkabouter L45/);
-  assert.match(el.innerHTML, /data-mc="koop-cat" data-type="trekker-klein"/); assert.match(el.innerHTML, /data-mc="huur-cat" data-type="ploeg-3"/);
+  assert.match(el.innerHTML, /data-mc="koop-cat" data-type="trekker-klein"/); klik({ bdMach: 'ploeg-3' }); assert.match(el.innerHTML, /data-mc="huur-cat" data-type="ploeg-3"/); klik({ bdMach: 'bijbaan' });
   assert.match(el.innerHTML, /Voor het loonwerk van de bijbaan/); assert.match(el.innerHTML, /data-bd-koop="ploeg"/);
+  klik({ bdMach: 'trekker-klein' });
   assert.match(el.innerHTML, /nog 10 plekken vrij/);
   // de toetsen van het land staan als toetsplaatje naast de handeling (#609)
   assert.match(el.innerHTML, /class="m-kc">E<\/span>instappen of koppelen/);
@@ -38,8 +40,8 @@ t('kopen en huren: geld, plek, melding en de rij in het machinepark; verkopen en
   klik({ mc: 'koop-cat', type: 'trekker-klein' });
   assert.match(el.innerHTML, /Wierdetrekker W60 gekocht voor €9\.000/);
   assert.equal(world.money, 91000);
-  assert.match(el.innerHTML, /diesel 100%/);
-  assert.match(el.innerHTML, /goed \(slijtage 0%\)/);
+  assert.match(el.innerHTML, /diesel <span class="ds-z-blok" role="img" aria-label="Diesel: 5 van 5"/);
+  assert.match(el.innerHTML, /goed <span class="ds-z-blok" role="img" aria-label="Staat: 5 van 5"/);
   assert.match(el.innerHTML, /van jou/);
   assert.match(el.innerHTML, /op Boerderij De Zonnehoek/);
   klik({ mc: 'huur-cat', type: 'ploeg-3' });
@@ -52,7 +54,7 @@ t('kopen en huren: geld, plek, melding en de rij in het machinepark; verkopen en
   assert.match(el.innerHTML, /teruggebracht/); assert.equal(bd.machinepark.werktuigen.length, 0);
   const tr = bd.machinepark.machines[0];
   tr.slijtage = 50;
-  klik({ bd: 'machines' });
+  klik({ bd: 'machines' }); klik({ bdMach: 'trekker-klein' });
   assert.match(el.innerHTML, /data-mc="onderhoud"/);
   const geld = world.money;
   klik({ mc: 'onderhoud', uid: tr.uid });
@@ -93,7 +95,7 @@ t('het kasboek toont per veld en per boekjaar met posten; de bank leent en lost 
   assert.match(el.innerHTML, /data-mc="los" data-bedrag="1000" disabled/, 'geen schuld, niets af te lossen');
   klik({ mc: 'leen', bedrag: '5000' });
   assert.match(el.innerHTML, /Je leende €5\.000/); assert.equal(world.money, 6000);
-  assert.match(el.innerHTML, /<span>Schuld<\/span><span>€5\.000/);
+  assert.match(el.innerHTML, /Schuld €5\.000/);
   klik({ mc: 'los', bedrag: '2000' });
   assert.match(el.innerHTML, /Je loste €2\.000 af/); assert.equal(Live.getBoerderij().boek.lening.schuld, 3000);
   klik({ mc: 'leen', bedrag: '10000' }); klik({ mc: 'leen', bedrag: '10000' }); klik({ mc: 'leen', bedrag: '10000' });
@@ -102,8 +104,8 @@ t('het kasboek toont per veld en per boekjaar met posten; de bank leent en lost 
   klik({ mc: 'los', bedrag: '1000' });
   assert.match(el.innerHTML, /te weinig geld/);
   renderBoerderijPanel(el, world);
-  assert.match(el.innerHTML, /Schuld<\/span><span>€/, 'de bank toont de schuld');
-  assert.match(el.innerHTML, /role="radio"[^>]*data-bd="kas"|data-bd="kas"[^>]*role="radio"/, 'de onderdelen zijn een segment in het paneel (24-11)');
+  assert.match(el.innerHTML, /Schuld €/, 'de bank toont de schuld');
+  assert.match(el.innerHTML, /data-bd="kas" aria-pressed="true"/, 'Kasboek staat aan in de keuzes van het blad');
 });
 
 t('Gewas noemt graan en gras met hun soort', () => {

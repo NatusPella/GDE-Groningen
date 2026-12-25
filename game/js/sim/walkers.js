@@ -10,8 +10,8 @@
 //   dodged (Uint8Array 1 = deze stap opzij gestapt voor een voertuig).
 import { pushOutOfPolys } from './collide.js';
 
-export const WALK_SEP = 0.55; // m: dichterbij dan dit duwen twee lopers elkaar weg (som van de stralen komt erbij)
-export const SEP_PUSH = 1.4;  // m/s duwsnelheid bij volledige overlap
+const WALK_SEP = 0.55; // m: dichterbij dan dit duwen twee lopers elkaar weg (som van de stralen komt erbij)
+const SEP_PUSH = 1.4;  // m/s duwsnelheid bij volledige overlap
 
 export function makeWalkerState(cap) {
   const f = () => new Float64Array(cap);

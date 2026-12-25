@@ -73,3 +73,44 @@ export function forkScope(ls, newN) {
   }
   writeOwner(ls, newN);
 }
+
+// Read all scoped key values for slot `n` mapped by logical SCOPED_KEYS name.
+// Reads from active work keys when `n` is the current owner, otherwise from its stash keys.
+export function readScope(ls, n) {
+  const out = {};
+  if (!ls || !Number.isInteger(n) || n < 1) return out;
+  const active = readOwner(ls) === n;
+  for (const name of SCOPED_KEYS) {
+    const k = KEYS[name];
+    if (!k) continue;
+    const v = get(ls, active ? k : stashKey(n, k));
+    if (v != null) out[name] = v;
+  }
+  return out;
+}
+
+// Replace stash entries for slot `n` with whitelisted string values from `scope`.
+// Leaves active work keys and readOwner unchanged. Cleans up and returns false on write failure.
+export function writeScope(ls, n, scope) {
+  if (!ls || !Number.isInteger(n) || n < 1) return false;
+  for (const k of workKeys()) del(ls, stashKey(n, k));
+  if (!scope || typeof scope !== 'object' || Array.isArray(scope)) return true;
+  for (const name of SCOPED_KEYS) {
+    const k = KEYS[name];
+    if (!k || !Object.hasOwn(scope, name)) continue;
+    const v = scope[name];
+    if (typeof v !== 'string') continue;
+    if (!set(ls, stashKey(n, k), v)) {
+      for (const wk of workKeys()) del(ls, stashKey(n, wk));
+      return false;
+    }
+  }
+  return true;
+}
+
+// Copy all scoped keys from slot `from` into slot `to`'s stash without changing readOwner.
+export function copyScope(ls, from, to) {
+  if (!ls || !Number.isInteger(from) || from < 1 || !Number.isInteger(to) || to < 1) return false;
+  if (from === to) return true;
+  return writeScope(ls, to, readScope(ls, from));
+}

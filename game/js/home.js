@@ -397,7 +397,7 @@ export function getHomeMooringForRender(w) {
 // "Jouw helidek" on the roof, once there is a helicopter to park on it.
 export function getHomeHelipadForRender() {
   if (!home || !home.pad || !getOwnedEntries().some((o) => o.spec.kind === 'heli')) return [];
-  return [{ x: home.pad.x, y: home.pad.y, name: 'Jouw helidek', sub: 'Op het dak: land hier en druk E. Vanuit de flat: trap naar het dak' }];
+  return [{ x: home.pad.x, y: home.pad.y, name: 'Jouw helidek', sub: 'Op het dak: land hier en druk {E}. Vanuit de flat: trap naar het dak' }];
 }
 
 export function getHomePad() {
@@ -1359,7 +1359,7 @@ export function homeSecondary(w) {
   const p = hoofdspeler(w);
   const d = home.garage.door, L = home.lobby;
   if (Math.abs(d.cx - p.x) > 30 || Math.abs(d.cy - p.y) > 30) return [];
-  const out = [{ id: 'home-garage', x: d.cx, y: d.cy, h: GARAGE_H + 2.0, label: 'Jullie garage', sub: 'Loop naar een voertuig en druk E', kind: 'place' }];
+  const out = [{ id: 'home-garage', x: d.cx, y: d.cy, h: GARAGE_H + 2.0, label: 'Jullie garage', sub: 'Loop naar een voertuig en druk {E}', kind: 'place' }];
   // the front door, until you stand at it (then "Naar binnen" takes over)
   if (Math.hypot(L.x - p.x, L.y - p.y) > 4) out.push({ id: 'home-front', x: L.x, y: L.y, h: 4.4, label: 'Voordeur', sub: 'Met de lift naar jullie flat', kind: 'place' });
   return out;

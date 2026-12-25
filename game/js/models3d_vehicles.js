@@ -442,7 +442,7 @@ function buildCarGeometry(type, L, W, paint, opts) {
   if (globalThis.__TEL) console.log("TEL romp", B.triangleCount);
   archLiners(B, arches, W);
   const vanI = P.van ? new GeoBuilder(1) : null; // het cabine-interieur van de bus: een eigen geometrie
-  const vanCtx = P.van ? { I: vanI, amb: !!opts.ambulance, kaal: !!opts.ambulance || !!opts.variant, B, P, hl, hw, W, L, xK, paint, K: VAN_K, G: VAN_G, extrudeProfile, shadeHex, binnenDoos, THREE } : null;
+  const vanCtx = P.van ? { I: vanI, amb: !!opts.ambulance, kaal: !!opts.ambulance || !!opts.variant, B, P, hl, hw, W, L, xK, paint, K: VAN_K, G: VAN_G, extrudeProfile, shadeHex, binnenDoos, markMapper, THREE } : null;
   if (P.van) VAN.arcFlares(B, vanCtx, arches);
   if (globalThis.__TEL) console.log("TEL flares", B.triangleCount);
   const decorVanaf = B.groups[G_BODY].p.length / 9;
@@ -664,6 +664,7 @@ function buildCarGeometry(type, L, W, paint, opts) {
   }
   const bumperMarks = [f0, f1, r1]; // de bereiken van de bumpers (userData.parts): ze volgen elke herschrijving van de romp hieronder (#1527)
   const deurDecor = gaten.length ? moveDoorDecor(B, decorVanaf, gaten, hw, bumperMarks) : {};
+  if (P.van) VAN.vanAchterruiten(B, vanCtx, bumperMarks); // #1739: echte gaten achter de achterruiten, na de platen van de varianten
   // de bus knipt zijn cabinedeuren uit de flank (zoals de trekker): het uitgeknipte stuk is het deurblad, het interieur zit erachter
   if (globalThis.__TEL) console.log("TEL pre-knip", B.triangleCount);
   const knip = P.van ? knipDeurgaten(B, opts.doorName, L, W, bumperMarks) : null;
