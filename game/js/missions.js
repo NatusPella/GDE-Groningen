@@ -3905,7 +3905,10 @@ function updateStages(dt, world, def) {
         // Samen spelen (#525): de polsstokscène begint pas als de hele groep bij de gracht
         // staat; wie achterloopt krijgt de wachtmelding in plaats van de scène te missen.
         if (!groepKlaar(world, { iedereen: true }, at, 40)) { hint(world, WACHT_OP_ANDEREN); break; }
-        if (st.script && !scenesReady(st.script.ids)) break;
+        if (st.script && !scenesReady(st.script.ids)) {
+          S.storyWait = (S.storyWait || 0) + dt;
+          if (S.storyWait < 2.5) break;
+        }
         S.started = true;
         const vlines = st.script && scenesReady(st.script.ids) ? storyLines(st.script.ids, st.script) : st.lines;
         if (!playVaultScene(world, { at, lines: vlines, landing: st.landing, fail: !!st.fail })) { world.addMessage(st.fail ? 'Jelle springt met een polsstok… en ligt in het water.' : 'Jelle springt met een polsstok over de gracht. Moai.', 4); nextStage(world, def); }
@@ -3914,7 +3917,10 @@ function updateStages(dt, world, def) {
     case 'scene':
       if (!S.started) {
         if (isCinematicActive()) break;
-        if (st.script && !scenesReady(st.script.ids)) break;
+        if (st.script && !scenesReady(st.script.ids)) {
+          S.storyWait = (S.storyWait || 0) + dt;
+          if (S.storyWait < 2.5) break;
+        }
         S.started = true;
         // #962: een scène die de plek van een timingbalk heeft ingenomen geeft de goede tag zelf (er valt niets meer te missen)
         if (st.tagGood) (chainState().tags = chainState().tags || new Set()).add(st.tagGood);
