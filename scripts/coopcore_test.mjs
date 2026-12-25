@@ -27,8 +27,56 @@ function mkGuest() {
   return { guest, ev };
 }
 
-await t('isLanHost: alleen privé IPv4', () => {
-  assert.equal(isLanHost('192.168.1.1'), true); assert.equal(isLanHost('8.8.8.8'), false); assert.equal(isLanHost('router.example'), false);
+await t('isLanHost: alleen privé IPv4 (RFC1918, geen link-local of ongeldige octetten)', () => {
+  assert.equal(isLanHost('192.168.1.1'), true);
+  assert.equal(isLanHost('10.0.0.1'), true);
+  assert.equal(isLanHost('172.16.0.1'), true);
+  assert.equal(isLanHost('172.31.255.254'), true);
+  assert.equal(isLanHost('169.254.169.254'), false);
+  assert.equal(isLanHost('169.254.0.1'), false);
+  assert.equal(isLanHost('172.15.0.1'), false);
+  assert.equal(isLanHost('172.32.0.1'), false);
+  assert.equal(isLanHost('192.168.1.256'), false);
+  assert.equal(isLanHost('10.999.0.1'), false);
+  assert.equal(isLanHost('10.0.0.01'), false);
+  assert.equal(isLanHost('8.8.8.8'), false);
+  assert.equal(isLanHost('router.example'), false);
+  assert.equal(isLanHost(''), false);
+  assert.equal(isLanHost(null), false);
+});
+await t('UPnP via coopcore weigert afwijkende SSDP-afzender en off-origin controlURL/URLBase', async () => {
+  const hits = [];
+  const io = {
+    localIp: () => '192.168.1.20',
+    gateway: () => '192.168.1.1',
+    async ssdp() {
+      return [
+        { text: 'HTTP/1.1 200 OK\r\nLOCATION: http://10.0.0.50:8080/evil.xml\r\nST: urn:schemas-upnp-org:service:WANIPConnection:1\r\n\r\n', from: '192.168.1.1' },
+        { text: 'HTTP/1.1 200 OK\r\nLOCATION: http://192.168.1.1:5000/rootDesc.xml\r\nST: urn:schemas-upnp-org:service:WANIPConnection:1\r\n\r\n', from: '192.168.1.1' },
+      ];
+    },
+    async httpGet(url) {
+      hits.push(['GET', url]);
+      return {
+        status: 200,
+        body: '<root><URLBase>http://169.254.169.254</URLBase><device><serviceList><service>'
+          + '<serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>'
+          + '<controlURL>/latest/meta-data/</controlURL></service></serviceList></device></root>',
+      };
+    },
+    async httpPost(url) {
+      hits.push(['POST', url]);
+      return { status: 200, body: '' };
+    },
+    async pmp() { return null; },
+  };
+  const { host } = mkHost({ upnp: true, io });
+  const h = await host.host();
+  assert.equal(h.ok, true);
+  assert.equal(h.online, false);
+  assert.deepEqual(hits.filter((x) => x[0] === 'POST'), [], 'geen SOAP POST naar off-origin URL');
+  assert.ok(hits.every((x) => x[1].startsWith('http://192.168.1.1:5000/')), 'alleen GET naar SSDP-afzender');
+  await host.stop();
 });
 await t('host maakt een lokale code zonder de router te benaderen; gast verbindt; berichten heen en terug met id', async () => {
   const { host, ev } = mkHost(); const { guest, ev: ge } = mkGuest();

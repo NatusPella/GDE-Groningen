@@ -124,7 +124,7 @@ function start(w) {
   if (!board) board = createBoard('carillon');
   board.show();
   game = { phase: 'pick', pick: 0, s: null, flash: null };
-  showCard(w, { kind: 'tip', kicker: 'Carillon', title: 'Klokken in de Martinitoren', body: 'Kies een deuntje met [Q] en [E] en druk [Spatie]. Sla de lichtgevende klok aan op de tel: [A] [S] [D] [F] [J] [K] [L] [;].', duration: 11, key: 'carillon-help', voice: false });
+  showCard(w, { kind: 'tip', kicker: 'Carillon', title: 'Klokken in de Martinitoren', body: 'Kies een deuntje met {Q} en {E} en druk {SPACE}. Sla de lichtgevende klok aan op de tel: {A} {S} {D} {F} {J} {K} {L} [;].', duration: 11, key: 'carillon-help', voice: false });
   say(w, 'welcome');
   return true;
 }
@@ -145,7 +145,7 @@ export const CARILLON_GAME = standActivity({
   useRadius: 3,
   labelRadius: 140,
   sub: 'Speel de klokken van de Martinitoren · gratis',
-  hint: 'Loop naar de torenvoet en druk E',
+  hint: 'Loop naar de torenvoet en druk {E}',
   ubboSub: 'klokken spelen in de Martinitoren, gratis',
   where: 'de Martinitoren',
   recText,

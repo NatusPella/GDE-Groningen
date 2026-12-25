@@ -2,7 +2,7 @@
 // van een scène (de stand, de regels), de klok en het eind; audio/radio.js tikt per beeld en vermenigvuldigt de radiobus en de scenarioloop
 // met cutMusicGain(). Alles lokaal: een gast die dezelfde scène speelt rekent dezelfde mix uit zijn eigen regels (Samen spelen).
 import * as speech from '../speech.js';
-import { createCutMix, speechWindows, speakingAt, nextSpeechIn, sceneMusicMode, normMusicMode } from './cutmix.js';
+import { createCutMix, speechWindows, speakingAt, nextSpeechIn, sceneMusicMode } from './cutmix.js';
 import { SCENE_MUSIC } from './cutmuziek.js';
 
 let mix = null, windows = [], clock = 0, ending = false, off = false, lastSpeaking = false;
@@ -37,7 +37,6 @@ export function tickCutMusic(dt) {
   if (ending && db >= -0.2) mix = null; // weer op normaal niveau: de bus is vrij
 }
 export const cutMusicGain = () => (mix && !off ? mix.gain() : 1);
-export const cutMusicDb = () => (mix && !off ? mix.state.db : 0);
 export function cutMusicState() {
   return mix ? { mode: mix.state.mode, db: +mix.state.db.toFixed(1), speaking: lastSpeaking, ending, off, clock: +clock.toFixed(2) } : { mode: null, db: 0, speaking: false, ending: false, off, clock: 0 };
 }
@@ -51,4 +50,3 @@ export function whenSpeechQuiet(fn, maxS = 6) {
     if (Date.now() - t0 > maxS * 1000 || (quiet() && !(mix && nextSpeechIn(windows, clock) < 0.25))) { clearInterval(id); fn(); }
   }, 80);
 }
-export { normMusicMode };

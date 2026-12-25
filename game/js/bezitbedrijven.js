@@ -10,6 +10,10 @@ import * as BZ from './business.js';
 import { eigenPandPerDag, simDag } from './bezitrendement.js';
 import { sellValue } from './bezitprijs.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { dots } from './dsvisual.js';
+
+const staffDots = (have, need) => dots(need > 0 ? Math.min(10, Math.round((have / need) * 10)) : 0, 10, { label: 'Personeel tegenover wat nodig is' });
+const upkeep = (q) => (q < 50 ? 'slecht' : q < 80 ? 'matig' : 'goed');
 import { overview as tevredenOverzicht } from './businesssatisfaction.js';
 import { candidates, wagePerDay, staffNeed, staffCapacity, staffWages, MAX_VISIBLE_CUSTOMERS } from './businessstaff.js';
 
@@ -39,8 +43,8 @@ export function pandCijfers(biz, owned = 0, rentDay = null) {
 // Eerst zei de dagreden "stel iemand aan" of "iets lager", maar er was geen knop (S12). Per winkel: prijs, voorraad en openingstijd als stapper,
 // het personeel met ontslaan, en drie sollicitanten van vandaag met hun loon. Bedrijfsruimte en woningen hebben geen knoppen.
 const KNOP_TEKST = {
-  pr: (v) => `${Math.round(v * 100)}% van de marktprijs`,
-  st: (v) => `${Math.round(v * 100)}% van de vraag`,
+  pr: (v) => `${Math.round(v * 100)} (markt 100)`,
+  st: (v) => `voor ${Math.round(v * 100)} van 100 klanten`,
   hr: (v) => (v > 0 ? `${v} uur, vanaf 08:00` : 'dicht'),
 };
 const knopStapper = (osm, key, v) => {
@@ -62,7 +66,7 @@ export function beheerHtml(m, day = 0) {
   const sol = vol ? '<p class="bz-hulp">Genoeg handen: meer mensen leveren niets meer op.</p>' : candidates(osm, day, 3).filter((c) => !cfg.staff.some((s) => s.id === c.id)).map((c) => `<div class="bd-rij" data-kandidaat="${esc(c.id)}"><span class="bd-naam"><b>${esc(c.name)}</b><span class="bd-feiten"><span>vaardigheid ${c.skill}</span><span>${euro(wagePerDay(c.skill, cfg.hr))} per dag</span></span></span>` +
     `<span class="bd-acties"><button type="button" class="ds-z-knop" data-bkh="${esc(c.id)}" data-osm="${osm}">Aannemen</button></span></div>`).join('');
   return `<section class="bz-blok" data-beheer="${osm}">${tussen('Beheer', 'gereedschap')}<div class="bz-knoppen">${knoppen}</div>` +
-    `<h4 class="ds-z-tussenkop"><span>Personeel · ${Math.round((kracht / nodig) * 100)}% van wat nodig is</span></h4>${staf}<h4 class="ds-z-tussenkop"><span>Sollicitanten van vandaag</span></h4>${sol}</section>`;
+    `<h4 class="ds-z-tussenkop"><span>Personeel ${staffDots(kracht, nodig)}</span></h4>${staf}<h4 class="ds-z-tussenkop"><span>Sollicitanten van vandaag</span></h4>${sol}</section>`;
 }
 
 // ---- Klanten en personeel (#1102): wat de omzet verklaart ----
@@ -94,7 +98,7 @@ export function tevredenheidHtml(m, day = 0, owned = 1) {
   const pijl = t.trend === 'stijgend' ? '↑' : t.trend === 'dalend' ? '↓' : '→';
   const rijen = t.redenen.map((r) => `<div class="bz-reden" data-reden="${esc(r.id)}"><span>${esc(r.label)}</span><span class="ds-z-balk${r.score < 50 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${r.score}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span></span><b>${r.score}%</b></div>`).join('');
   const tips = t.redenen.filter((r) => r.tip).slice(0, 2).map((r) => `<p class="bz-hulp">${esc(r.tip)}</p>`).join('');
-  const effect = t.factor === 1 ? 'geen invloed op de omzet' : `${t.factor > 1 ? '+' : '−'}${Math.round(Math.abs(t.factor - 1) * 1000) / 10}% omzet`;
+  const effect = t.factor === 1 ? 'geen invloed op de omzet' : t.factor > 1 ? 'meer omzet' : 'minder omzet';
   return `<section class="bz-blok" data-tevredenheid="${m.osm}">${tussen('Tevredenheid', 'spelers')}` +
     `<div class="ds-z-balk${pct < 45 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${pct}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${t.score} · ${esc(t.woord)} ${pijl}</span></div>` +
     // trend, redenen en tips achter "Waarom" (progressieve onthulling): het Bedrijven-scherm blijft binnen zijn tekstbudget (boerderij_tekstmassa_test)
@@ -103,12 +107,11 @@ export function tevredenheidHtml(m, day = 0, owned = 1) {
 export function klantenHtml(m, day = 0, owned = 1) {
   const k = klantenCijfers(m, day, owned);
   if (!k) return '';
-  const kracht = k.nodig > 0 ? Math.round((k.kracht / k.nodig) * 100) : 0;
-  const pot = k.anderen > 0 ? `${Math.round(k.verzadiging * 100)}% van de klantenpot (je hebt ${k.anderen} ${k.anderen === 1 ? 'andere winkel' : 'andere winkels'} van dit soort in ${m.place})` : 'De hele klantenpot van de plaats';
+  const pot = k.anderen > 0 ? `${Math.round(k.verzadiging * 10)} van de 10 klanten uit de pot (je hebt ${k.anderen} ${k.anderen === 1 ? 'andere winkel' : 'andere winkels'} van dit soort in ${m.place})` : 'De hele klantenpot van de plaats';
   return `<section class="bz-blok" data-klanten="${m.osm}">${tussen('Klanten en personeel', 'spelers')}<dl class="bz-feiten">` +
     `<dt>Klanten in beeld</dt><dd>${k.open ? `${k.klanten} van hoogstens ${k.max}` : 'Gesloten: niemand'}</dd>` +
     `<dt>Klantenpot</dt><dd>${esc(pot)}</dd>` +
-    `<dt>Personeel</dt><dd>${k.mensen} in dienst · ${kracht}% van wat nodig is</dd>` +
+    `<dt>Personeel</dt><dd>${k.mensen} in dienst ${staffDots(k.kracht, k.nodig)}</dd>` +
     `<dt>Loon</dt><dd>${euro(k.loon)} per dag</dd></dl>${k.reden ? `<p class="bz-hulp">${esc(k.reden)}</p>` : ''}</section>`;
 }
 
@@ -118,7 +121,7 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
   const huidig = metCijfers.find((x) => x.m.osm === sel) || metCijfers[0];
   const totaal = metCijfers.reduce((s, x) => s + (x.c ? x.c.netto : 0), 0);
   const rijen = metCijfers.map((x) => `<div class="bz-rij${x === huidig ? ' bz-rij--sel' : ''}" ${x === huidig ? 'aria-current="true"' : ''}><button type="button" class="bz-rij__knop" data-bk="kies" data-osm="${x.m.osm}"><span class="bz-ikoon">${IC(SOORT_IC[x.m.biz.type] || (x.m.biz.cls === 'shop' ? 'winkel' : 'gebouw'), 'bz-ic bz-ic--l')}</span>` +
-    `<span class="bz-rij__tekst"><b>${esc(pandNaam(x.m))}</b><small>${esc(x.m.biz.cls === 'rent' ? (x.rv ? (x.rv.empty ? 'Leeg: huurder gezocht' : 'Verhuurd') : 'Woning') : 'Winkel of bedrijf')} · onderhoud ${Math.round(x.m.biz.q)}%</small></span>` +
+    `<span class="bz-rij__tekst"><b>${esc(pandNaam(x.m))}</b><small>${esc(x.m.biz.cls === 'rent' ? (x.rv ? (x.rv.empty ? 'Leeg: huurder gezocht' : 'Verhuurd') : 'Woning') : 'Winkel of bedrijf')} · onderhoud ${upkeep(x.m.biz.q)}</small></span>` +
     `<span class="bz-rij__waarde">${x.c ? `<b class="bz-getal ${x.c.netto >= 0 ? 'bz-plus' : 'bz-min'}">${plus(x.c.netto)}</b><small>per dag (±)</small>` : ''}</span></button></div>`).join('');
   const tot = bedrijvenTotaal(mine, day, owned || 1);
   const totaalRegel = tot.winkels ? `<p class="bz-hulp" data-bedrijventotaal="1">${tot.winkels} ${tot.winkels === 1 ? 'winkel' : 'winkels'} · ${tot.mensen} in dienst (${euro(tot.loon)} loon per dag) · ${tot.klanten} klanten in beeld</p>` : '';
@@ -126,7 +129,7 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
     `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto-sub="boerderij:tekoop">Panden te koop bekijken</button></div>`;
   const { m, c, rv } = huidig, b = m.biz, kosten = renoHtml(m);
   const heeftReno = BZ.renovationCost(b) > 0;
-  const hero = `<section class="bz-hero">${tussen(heeftReno ? 'Beste volgende stap' : 'Dit pand is in orde')}<div class="bz-actie">${heeftReno ? `<span class="bz-hulp">Het onderhoud is ${Math.round(b.q)}%: een laag onderhoud drukt wat het pand oplevert.</span>${kosten}` : '<span class="bz-hulp">Niets te doen: het onderhoud is op niveau.</span>'}</div></section>`;
+  const hero = `<section class="bz-hero">${tussen(heeftReno ? 'Beste volgende stap' : 'Dit pand is in orde')}<div class="bz-actie">${heeftReno ? `<span class="bz-hulp">Het onderhoud is ${upkeep(b.q)}: een laag onderhoud drukt wat het pand oplevert.</span>${kosten}` : '<span class="bz-hulp">Niets te doen: het onderhoud is op niveau.</span>'}</div></section>`;
   const cijfers = c ? bon([[b.cls === 'rent' ? 'Huur (±)' : 'Omzet na inkoop (±)', euro(c.omzet)], ['Belasting', `−${euro(c.tax)}`, 'min'], ...(c.opex ? [['Lopende kosten', `−${euro(c.opex)}`, 'min']] : []), ...(c.loon ? [['Loon personeel', `−${euro(c.loon)}`, 'min']] : []), ...(c.derving ? [['Bedorven voorraad', `−${euro(c.derving)}`, 'min']] : [])], ['Netto per dag (±)', plus(c.netto)]) : '<p class="bz-hulp">Geen schatting beschikbaar.</p>';
   const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(pandNaam(m))}</h3><span class="bz-hulp">${Math.round(b.m2)} m2${rv && rv.text ? ` · ${esc(rv.text)}` : ''}</span></div></div>${hero}` +
     `<div class="bz-raster2"><section class="bz-blok">${tussen('Omzet en kosten', 'bon')}${cijfers}</section><section class="bz-blok">${tussen('Onderhoud', 'gereedschap')}<div class="ds-z-balk${b.q < 50 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${Math.round(b.q)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${Math.round(b.q)}%</span></div></section></div>` +

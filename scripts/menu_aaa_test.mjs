@@ -74,7 +74,7 @@ const ok = (c, name) => { n++; if (!c) { bad++; console.log('FAIL ' + name); } }
 // --- Garage: kaarten heel, feiten voor de actie ------------------------------------------
 {
   const ga = read('garageui.js');
-  ok(/grid-auto-rows: auto/.test(ga) || /min-height: 192px/.test(ga), 'Garage: de kaarten hebben een vaste hoogte');
+  ok(/gar-card ds-z-tegel/.test(ga), 'Garage: de kaarten zijn vaste tegels van het ontwerpsysteem (UI versie 2)');
   ok(/gar-state/.test(ga), 'Garage: de status staat als chip bij de titel');
 }
 
@@ -83,7 +83,7 @@ const ok = (c, name) => { n++; if (!c) { bad++; console.log('FAIL ' + name); } }
   const cu = read('cheatsui.js');
   const intro = (cu.match(/introOf\(w\)/g) || []).length;
   ok(intro <= 2, 'Cheats: de prestatiesregel staat niet drie keer op het scherm (' + intro + ')');
-  ok(/ch-hero/.test(cu), 'Cheats: het scherm heeft een kop met de stand');
+  ok(/grid\(tegels/.test(cu), 'Cheats: tegels in een raster');
   ok(/cheat-rule/.test(cu), 'Cheats: de regel staat boven de lijst');
 }
 

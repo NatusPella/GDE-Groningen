@@ -4,7 +4,7 @@
 
 export const BRAKE_ATTACK_S = 0.03;   // in: snel, zodat de tik hoorbaar is
 export const BRAKE_RELEASE_S = 0.1;   // uit: ca. 0,1 s nadat de rem los is of het voertuig bijna stilstaat
-export const BRAKE_MIN_SPEED = 1.5;   // m/s: onder deze snelheid is er niets meer om te piepen
+const BRAKE_MIN_SPEED = 1.5;   // m/s: onder deze snelheid is er niets meer om te piepen
 
 // Hoort het remgeluid nu aan te staan? brake: de rem of handrem (of schuren op gras) is actief.
 export function brakeSoundOn(brake, speed) {
@@ -36,7 +36,7 @@ export function brakeReleaseTimes(now) {
 export const SQUEAL_HOLD_S = 0.05;       // een slip die even wegvalt (één tot drie frames) breekt de piep nog niet af
 export const SQUEAL_FADE_TAU = 0.025;    // tijdconstante van het uitfaden van de opname
 export const SQUEAL_STOP_AFTER_S = 0.15; // daarna stopt de bron echt
-export const SQUEAL_MAX_LEVEL = 0.4;     // boven het hoogste synthniveau (0,34)
+const SQUEAL_MAX_LEVEL = 0.4;     // boven het hoogste synthniveau (0,34)
 
 // Het niveau van de synthpiep na dt seconden: omhoog zacht (exponentieel, snelheid 12 per s), omlaag lineair zodat het
 // ook vanaf het hoogste niveau binnen BRAKE_RELEASE_S stil is (voorheen een staart van meer dan een halve seconde).

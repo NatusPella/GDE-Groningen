@@ -24,7 +24,7 @@ const LIJST = process.argv.includes('--lijst');
 // tab -> bronbestanden (alles wat het tabblad rendert of opmaakt)
 const J = (f) => `game/js/${f}`;
 export const TABS = {
-  spel: { naam: 'Spel', bron: ['pausemenu.js', 'samenpanel.js', 'samenhubui.js', 'coopspelersui.js', 'lobbyui.js', 'saveslotsui.js'] },
+  spel: { naam: 'Spel', bron: ['pausemenu.js', 'samenpanel.js', 'coopspelersui.js', 'lobbyui.js', 'saveslotsui.js'] },
   verhaal: { naam: 'Verhaal', bron: ['verhaalui.js'] },
   todo: { naam: 'Activiteiten', bron: ['todoui.js'] },
   loopbaan: { naam: 'Loopbanen', bron: ['loopbaanui.js'] },

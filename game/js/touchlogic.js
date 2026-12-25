@@ -6,7 +6,7 @@ import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achte
 // PAD_MAPS), so touch drives exactly the actions the gamepad and keyboard do.
 import { PAD_MAPS, GAME_PAD_CTX, tokenKey, coopVraag, WHEEL_ITEMS } from './controls.js';
 import { playerBusy } from './busy.js';
-import { uiScaleFor } from './hudlook.js';
+import { uiScaleFor, hudEdge } from './hudlook.js';
 
 // A phone or tablet: a coarse primary pointer that can't hover, or touch
 // points without a fine pointer. A laptop with a touchscreen keeps a mouse.
@@ -178,7 +178,7 @@ export const TOUCH_ICONS = ICONS;
 const PH_TOUCH = {
   Spring: 'pijl_omhoog', Omhoog: 'pijl_omhoog', Omlaag: 'pijl_omlaag', Hoger: 'pijl_omhoog', Lager: 'pijl_omlaag', Vlieg: 'vliegtuig',
   Stop: 'stop', Start: 'afspelen', Overslaan: 'vooruit', Volgend: 'vooruit', Vuur: 'doel', Doel: 'doel', Richt: 'oog', Gebruik: 'hand',
-  Rennen: 'rennen', Sprint: 'rennen', Kusje: 'hart', Kaart: 'kaart', Routepunt: 'kaart', Radio: 'muziek', Zenders: 'koptelefoon', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
+  Rennen: 'rennen', Sprint: 'rennen', Kusje: 'hart', Kaart: 'kaart', Routepunt: 'kaart', Radio: 'muziek', Zenders: 'koptelefoon', Eten: 'eten', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
   Achteruit: 'pijl_omlaag', Pauze: 'pauze', Meer: 'rooster', Alarm: 'waarschuwing', Noodrem: 'waarschuwing', Toeter: 'geluid', Gas: 'toerental', Film: 'camera',
   OK: 'vinkje', Ja: 'vinkje', Kies: 'vinkje', Nee: 'kruis', Dienst: 'schild', Links: 'pijl_links', Rechts: 'pijl_rechts',
   Linkerhand: 'pijl_links', Rechterhand: 'pijl_rechts', Mens: 'speler', 'Zeil vieren': 'zeilboot',
@@ -292,17 +292,21 @@ export function touchBar(ctx) {
 // Where the HUD puts the minimap (hud_panel.css zone F: --hud-edge and --mm-size
 // by screen size, bottom 46, all times the HUD scale) in screen px. The left
 // buttons stay clear of it: beside it on a wide screen, above it on a portrait one.
-export function hudMinimap({ width, height }) {
+// De rand is die van de HUD zelf (hudEdge, door hud_panel.js op #hud gezet): hij groeit met de schermmaat en op een breed scherm (een telefoon
+// van 844x390) komt er extra marge bij. Met de vaste 24 of 46 px lag RENNEN op de minimap. marge en auto zijn de instellingen van de speler
+// (hudMarge, hudAutoBreed); zonder opgave geldt de standaard.
+export function hudMinimap({ width, height, marge = 'normaal', auto = true }) {
   const small = height <= 640 || width <= 760;
-  const mm = small ? 190 : 250, edge = small ? 24 : 46;
+  const mm = small ? 190 : 250;
   const ui = uiScaleFor(width, height, 1, true);
+  const edge = hudEdge(width, height, ui, marge, auto);
   return { x: edge * ui, y: height - (46 + mm) * ui, w: mm * ui, h: mm * ui };
 }
 
 // How far the left buttons move, in button units (before the layout scale):
 // right: past the minimap; up: over it (portrait).
-export function leftOffset({ width, height }) {
-  const m = hudMinimap({ width, height });
+export function leftOffset({ width, height, marge, auto }) {
+  const m = hudMinimap({ width, height, marge, auto });
   const s = touchScale({ width, height });
   if (height > width) return { right: 0, up: Math.max(0, Math.ceil((height - m.y + 8) / s - SPOTS_LEFT[0][1])) };
   return { right: Math.max(0, Math.ceil((m.x + m.w + 8) / s - SPOTS_LEFT[0][0])), up: 0 };
@@ -314,9 +318,9 @@ export function leftOffset({ width, height }) {
 // prestaties van de linkerkolom erbovenlangs, zodat de knoppen geen HUD-tekst
 // afdekken (#463: op 360x800 lag RENNEN op BINNENSTAD). In landschap staat de
 // balk naast de kaart en is er geen strook nodig.
-export function leftStrip({ width, height }) {
+export function leftStrip({ width, height, marge, auto }) {
   if (height <= width) return 0;
-  return Math.ceil((SPOTS_LEFT[1][1] + BTN_H + leftOffset({ width, height }).up) * touchScale({ width, height }));
+  return Math.ceil((SPOTS_LEFT[1][1] + BTN_H + leftOffset({ width, height, marge, auto }).up) * touchScale({ width, height }));
 }
 
 // De veilige randen (notch, thuisbalk, afgeronde hoeken) in schermpixels { left, right, top, bottom }, omgerekend naar
@@ -426,7 +430,7 @@ export function touchMode(setting, detected) {
 // Op een touchscreen opent Besturing op het tabblad Aanraken; met toetsenbord
 // of controller op het toetsenoverzicht (#805).
 export function defaultControlsSubtab(touch) {
-  return touch ? 'aanraken' : 'toetsen';
+  return touch ? 'aanraken' : 'tegels';
 }
 
 // Screen class and orientation: buttons scale with the short side so a thumb
@@ -479,10 +483,13 @@ export function touchMore(ctx) {
   // Eigen doel (#1043): toets 5 zet een routepunt naar je doel op de kaart (nog eens: weg). Op de controller staat hij in het acties-wiel (WHEEL_ITEMS 'waypoint');
   // een aanraakscherm heeft geen wiel en geen vrije knop, dus staat hij achter Meer: een tik zet of wist het routepunt, te voet, in een voertuig en in de lucht.
   if (DOEL_CTX.has(padCtx(ctx)) && !seen.has('5')) out.push({ slot: 'doel', action: '5', label: 'Routepunt' });
+  // Carried consumables radial menu (quickconsume.js): exposed behind Meer on touch devices.
+  if (ETEN_CTX.has(padCtx(ctx))) out.push({ slot: 'eten', action: '@etenwiel', label: 'Eten' });
   return out;
 }
 const KLEREN_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'kleren') || { ctx: [] }).ctx);
 const DOEL_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'waypoint') || { ctx: [] }).ctx);
+const ETEN_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'eten') || { ctx: [] }).ctx);
 // de situaties waarin de radio bestaat: dezelfde als het zenderwiel van het acties-wiel (controls.js WHEEL_ITEMS)
 const RADIO_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'zenderwiel') || { ctx: [] }).ctx);
 

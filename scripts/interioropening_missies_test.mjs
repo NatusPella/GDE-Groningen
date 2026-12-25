@@ -109,9 +109,9 @@ A.setAlwaysOpenSource(() => { throw new Error('stuk'); });
 ok(A.alwaysOpenReason({ gid: -5 }, { kind: 'winkel', sub: 'bakker' }, t + 200) === null, 'een kapotte instellingsbron laat de klok gelden');
 A.setAlwaysOpenSource(null);
 const settings = fs.readFileSync(new URL('../game/js/settings.js', import.meta.url), 'utf8');
-const menu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
+const menu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/settingsui.js', import.meta.url), 'utf8');
 ok(/winkelsAltijdOpen: false/.test(settings), 'Winkels altijd open staat standaard uit');
-ok(/toggle\('winkelsAltijdOpen', 'Winkels altijd open'/.test(menu), 'de schakelaar staat in Instellingen > Spel');
+ok(/toggle\('winkelsAltijdOpen', 'Winkels open'/.test(menu), 'de schakelaar staat in Instellingen > Spel');
 ok(/setAlwaysOpenSource\(\(\) => getSettings\(\)\.winkelsAltijdOpen === true\)/.test(intSrc), 'interiors.js leest de instelling');
 
 // 5. nachtwerk: de bijbanen bij nacht lopen buiten (geen interieur nodig): geen bijbaan leest de binnenstand

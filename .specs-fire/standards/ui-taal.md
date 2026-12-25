@@ -110,47 +110,31 @@ Eén patroon voor elke popup en menulijst: bevestigen Enter of A, terug Esc of B
 
 ## Menu's
 
-De structuur staat op één plek: `SECTIONS` (`pausemenu.js:235`), `RAIL_GROUPS`
-(`:254`), `CHILD` (`:257`), `SUBTABS` (`:259`) en `HINTS` (`:275`). De rail heeft
-drie groepen met een eigen kop en het aantal onderdelen erachter (#911): Spelen
-(Spel, Verhaal, Loopbanen, Veroverd, Activiteiten) / Jij (Kaart, Spullen, Garage,
-Prestaties, Foto's) / Systeem (Instellingen, Cheats). De kop van het blad noemt de
-groep en de plek ("Spelen · 2 van 5"). De tabs uit `SUBTABS`:
+Versie 2 (22-12, ADR 0096): zeven tabs bovenin, de onderdelen links. De structuur staat op één plek, `pausemenu.js`; de opgeslagen onderdeel-id's
+(`SECTIONS`) zijn gelijk gebleven, zodat voorkeuren, zoeken en links blijven werken.
 
-| Sectie | Tabs |
-|---|---|
-| Spel | Overzicht, Samen spelen, Opslaan & stoppen |
-| Samen spelen | Samen spelen, Spelers |
-| Verhaal | Opdrachten, Personages, Aanwijzingen |
-| Activiteiten | Alles, Dichtbij |
-| Instellingen | Beeld, Geluid & ondertitels, Spel, Besturing, Camera, Interface, Hints & uitleg, Toegankelijkheid |
-| Besturing | Toetsenbord en muis, Controller, Toetsenoverzicht, Aanraken, Hulp |
+| Tab | Onderdelen | Onderdeel-id's |
+|---|---|---|
+| Nu | Waar je mee bezig bent, laatst gespeeld, opslaan, thuis, foto, zit vast | `spel` (overzicht, thuis) |
+| Kaart | Kaart, filters, reiskeuze | `map` |
+| Spelen | Alles, Verhaal, Vervoer, Werk, Sport, Album | `verhaal`, `todo`, `loopbaan`, `voetbal`, `visboek`, `veroverd`, `prestaties`, `fotos` |
+| Bedrijven | Alleen wat van jou is, plus Te koop | `boerderij` (met bedrijven, woningen, snack, club, tekoop) |
+| Spullen | Bij je, Kleding, Garage | `spullen`, `garage` |
+| Samen | Samen spelen, Spelers, Uitnodigen, Sessie | `spel` (samen, spelers, uitnodigen, sessie) |
+| Systeem | Opslaan, Instellingen, Besturing, Cheats, Over | `spel` (acties), `settings`, `controls`, `streken`, `over` |
 
-- De kaart is één scherm zonder rail; Visboek en Boerderij hangen onder Loopbanen,
-  Besturing onder Instellingen en **Over** onder Instellingen > Interface. Spelers
-  alleen in een sessie (`:358`); voor een spel begint alleen Spel, Instellingen en
-  Besturing (`:258`). De rail heeft twaalf vaste rijen van 50 px in drie groepen met
-  een kleine groepskop; de stage is altijd 1920x1080 ontwerp-px, dus de rail krimpt
-  of scrollt niet op 1280x720 en 1920x1080 (#601, #911). Over is een naslagscherm met
-  twee vouwen (Wat is er nieuw, Credits en licenties) en 18 px body.
-- Spel > Overzicht is thuis: daar opent het menu, en Esc gaat van een kindscherm naar
-  de ouder, dan naar Overzicht en sluit. Het Overzicht is een rustig beeld: waar je
-  bent, hoe ver je bent (hetzelfde percentage als de HUD, #898), wat er in de buurt
-  is en wat je bijna haalt. Instellingen (volume, beweging) staan onder Instellingen,
-  niet op het Overzicht (#896); hoe het spel speelt en hoe moeilijk het is onder
-  Instellingen > Spel (#891, #897). Eén primaire knop per scherm, de rest ghost
-  of stille tekst; groen voor gekozen of primair, rood alleen wat iets verwoest.
+- Eén ding heeft één menu: boerderij, club en vrachtbedrijf hebben doen en beheren bij elkaar. Spelen en Bedrijven openen hetzelfde menu, in vaste
+  volgorde: Verder, Vrij spelen, eigen onderdelen, beheer.
+- Esc sluit altijd naar het spel; B of Backspace gaat één stap terug. Tijdens een dienst, rit of wedstrijd geeft Esc een klein pauzeblad met onder
+  Stoppen wat je houdt en wat vervalt.
+- Hooguit 60 woorden op een keuzescherm en 270 op een naslagscherm; geen procenttekens; één gele knop; rood houd je ingedrukt.
+- Voor een spel begint alleen Systeem (Instellingen en Besturing) en Samen.
 - Eén eigenaar: de structuur staat alleen in `pausemenu.js`, de vorm alleen in
   `menu.css` (`.gm`, `.m-*`). Geen ander bestand definieert knoppen, rijen of tabs
   (`DESIGN_SYSTEM.md:217-219`); de Samen spelen-schermen breken dit nog
   (`DESIGN-SCHULD.md:16`).
-- Hooguit 125 woorden op een keuzescherm en 270 op een naslagscherm, beeld boven
-  tekst, twee tot vier hints, focus zichtbaar (2 px crème, `menu.css:26`, of 2 px
+- Beeld boven tekst, twee tot vier hints, focus zichtbaar (2 px crème, `menu.css:26`, of 2 px
   groen `#3fc97a` met controller, `a11y.css:34`).
-- Opgelost op 25-10: `DESIGN_SYSTEM.md:233` zei "drie groepen" en noemde er vier, en
-  zette Spelers als tab van Spel. Het document volgt nu de code: drie groepen
-  (`:254`), Spelers onder Samen spelen (`:265`), en Cheats als eigen rail-item
-  (`streken`, sinds #435) naast de tab onder Instellingen.
 - De hub van Samen spelen is een **wizard**, geen tabs: één zichtbare stap,
   `aria-current="step"` op de actieve stap en de teller als `role="status"`
   (`aria-live="polite"`) die de wissel aankondigt (#571). Een tablist zonder

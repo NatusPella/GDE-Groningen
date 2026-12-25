@@ -167,3 +167,7 @@ Geen: alle combinaties blijven binnen de drempels.
 
 Kleding is per speler zichtbaar bij anderen via de outfit-code (`avatar.outfit`): dezelfde geometrie, dezelfde bouwers. Deze wijziging raakt alleen de geometrie die `buildPersonMesh` uit die code bouwt; er is geen netwerkwijziging, geen nieuw bericht en de code zelf (versie 3) is ongewijzigd. Een gast ziet de gerepareerde pet, het haar eronder en de nieuwe ketting dus zonder dat host of gast iets doet.
 
+
+## Modulaire mens (24-12, #1611)
+
+De meting hierboven gaat over de oude, procedurele figuren. Voor de modulaire mens is er `node scripts/kleding_clipping_modulair_audit.mjs`: elk winkelstuk op Tammo en Tessa (rustpose, LOD 0), punten van de onderlaag die door de kleding steken. Stof door stof (bijvoorbeeld een shirt door een jas) en bewegende houdingen meet hij niet. Het is een meting om naar te kijken, geen poort: kleine tellingen kunnen ook een open rand zijn.

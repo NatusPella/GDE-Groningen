@@ -38,4 +38,5 @@ const scopedBezet = alleenToetsenbord({ aircraft: { e: 'b' } });
 ok(![...muisTabel(scopedBezet).toets.keys()].includes('b') && muisTabel(scopedBezet).toets.size === 3, 'scoped keyBinds: bezette toets in aircraft wordt overgeslagen');
 ok(toetsBezet({ aircraft: { e: 'b' } }, 'b') === 'e', 'toetsBezet herkent scoped aircraft binding');
 ok(bronNaam('knop3') === 'Zijknop terug' && bronNaam('toets:b') === 'B', 'namen');
+ok(normalizeMuisBinds({ richten: 'toets:=' }, {}).richten === 'toets:=', 'een bewaarde muisactie op = blijft staan nu = snel eten is');
 console.log(`muisbinds_test: ${n} controles ok`);

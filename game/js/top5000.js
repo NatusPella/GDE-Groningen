@@ -1,3 +1,4 @@
+import { APP_ROOT } from './approot.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { perfOff } from './devflags.js';
 import { dsWereld } from './worldpalette.js';
@@ -105,9 +106,10 @@ export function top5000At(x, y, r = 4) {
 export async function loadTop5000(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
   try {
+    const root = base || APP_ROOT;
     // de straatbeeldtabel is klein en los: zonder die tabel tekent de tier gewoon de typologie
-    fetch(new URL('data/top5000_straatbeeld.json', base || location.href).href).then((r) => (r.ok ? r.json() : null)).then(setTop5000Street, () => {});
-    const res = await fetch(new URL('data/top5000.json.gz', base || location.href).href);
+    fetch(new URL('data/top5000_straatbeeld.json', root).href).then((r) => (r.ok ? r.json() : null)).then(setTop5000Street, () => {});
+    const res = await fetch(new URL('data/top5000.json.gz', root).href);
     if (!res.ok) return 0;
     const buf = new Uint8Array(await res.arrayBuffer());
     let text;

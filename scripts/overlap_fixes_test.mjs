@@ -81,7 +81,7 @@ ok(/line-clamp: 6/.test(src('game/js/phonefeed.css')) && /overflow-wrap: anywher
 const css985 = src('game/js/hud_panel.css');
 ok(/@media \(max-width: 1100px\) \{[^}]*#hud \.hud-gps \{ flex-wrap: wrap;[^}]*white-space: normal/.test(css985), 'smalle strook: de routekaart breekt om (afstand onder de afslag)');
 ok(/#hud \.hud-mission-progress \{ max-width: 100%; overflow: hidden; text-overflow: ellipsis;/.test(css985), 'de doelregel kapt af met een ellips in plaats van uit de kaart te steken');
-ok(/#hud \.hud-mission \.hud-obj-keys \{ display: none; \}/.test(css985), 'smalle strook: de bedieningsregel van het doel valt weg');
+ok(/#hud \.hud-obj-keys \{ display: none; \}/.test(css985), 'smalle strook: de bedieningsregel van het doel valt weg');
 ok(/--hud-vehname-ctx/.test(src('game/js/hud_panel.js')) && /var\(--hud-vehname-ctx, 0px\)/.test(css985), 'de naamkaart hangt boven de toetshintstapel (--hud-vehname-ctx)');
 ok(/display: none; \/\* #985/.test(src('game/js/minigamekit.js')), 'het watermerk van het minigamebord ligt niet meer achter de laatste regels');
 ok(/columnOpts\(\)/.test(src('game/js/hudcards.js')) && /leftColumnFits\(upA \? upA\.spec : null, q\.spec, columnOpts\(\)\)/.test(src('game/js/hudcards.js')), 'hudcards: een E-kaart telt het venster en de telefoonkaart mee');
@@ -99,7 +99,7 @@ ok((hp.match(/setPortrait\(/g) || []).length === 2, 'setPortrait: alleen de defi
 ok(/aria-label="Gezondheid"[^']*'\s*\+\s*icoon\('hart_vol', \{ maat: 16/.test(hp), 'de gezondheidsbalk heeft een hartje');
 ok(/aria-label="Pantser"[^']*'\s*\+\s*icoon\('schild', \{ maat: 16/.test(hp), 'de pantserbalk heeft een schild');
 ok(/aria-label="Voertuig"[^']*'\s*\+\s*icoon\('auto', \{ maat: 16/.test(hp) && /function setVehMeterIcon/.test(hp), 'de voertuigbalk heeft een voertuigicoon dat het soort volgt');
-ok(/#hud \.hud-meter \.hud-meter-ic \{ flex: 0 0 16px; width: 16px; height: 16px;/.test(src('game/js/hud_panel.css')) && /#hud \.hud-meter \.hud-bar \{ width: 159px; \}/.test(src('game/js/hud_panel.css')), 'de iconen zijn 16 px en de balken lijnen uit (159 px)');
+ok(/#hud \.hud-meter \.hud-meter-ic \{ flex: 0 0 18px; width: 18px; height: 18px;/.test(src('game/js/hud_panel.css')) && /setBlocks\(els\.hpBlk, hp\)/.test(hp) && /blocks\(n \/ 5\)/.test(hp), 'de iconen zijn even breed en leven is vijf blokjes (UI versie 2)');
 
 // klasse 12 (1024x600): keuzepaneel onder zone C, ondertitel boven de F-kolom, spraakbel buiten de HUD
 ok(/@media \(max-width: 1100px\) and \(min-width: 481px\) \{ #hud \.cw-panel \{ left: auto; right: var\(--hud-edge, 46px\)/.test(src('game/js/choicepanel.js')), 'keuzepaneel onder 1100 px: rechts onder zone C');
@@ -107,11 +107,11 @@ ok(/max-height: 720px\) \{ body \{ --ds-sub-bottom: 200px; \} \}/.test(src('game
 ok(/setBubbleObstacles\(list[,)]/.test(src('game/js/prompts.js')) && /labelDy\(/.test(src('game/js/hudrules.js')), 'een spraakbel schuift uit de HUD-onderdelen (hudrules bubblePlace)');
 ok(/toggle\('off', hidden \|\| hintsQuiet\(\)\);\s*hudObstacles\(\);/.test(src('game/js/prompts.js')), 'de belhindernissen worden ook ververst als de hints zwijgen (#1198)');
 
-// klasse 13: de snelheidsmeter is één compact blok (snelheid 40 px, versnelling klein, toeren als dunne balk binnen de kaart)
+// klasse 13: de snelheidsmeter is één compact blok (UI versie 2: een wijzerplaat met de toeren als boog binnen de kaart)
 const hcss = src('game/js/hud_panel.css'), hj = src('game/js/hud_panel.js');
-ok(/<div class="sp-main"><b class="sp-val">0<\/b><span class="sp-unit">km\/u<\/span><div class="sp-gears"[^>]*aria-label="Versnelling"><\/div>/.test(hj) && /class="sp-rpm" viewBox="0 0 200 14"/.test(hj) && /<\/svg>` \+\s*(?:'<span class="sp-limiet"[^\n]*\+\s*)?'<span class="sp-zender"[^\n]*<\/span><\/div>';/.test(hj), 'de toerenbalk zit binnen sp-main, de aria-labels blijven (Versnelling, Toerental)');
+ok(/<div class="sp-main"><b class="sp-val">0<\/b><span class="sp-unit">km\/u<\/span><div class="sp-gears"[^>]*aria-label="Versnelling"><\/div>/.test(hj) && /class="sp-rpm" viewBox="0 0 178 178"/.test(hj) && /<\/svg>` \+\s*(?:'<span class="sp-limiet"[^\n]*\+\s*)?'<span class="sp-zender"[^\n]*<\/span><\/div>';/.test(hj), 'de toerenbalk zit binnen sp-main, de aria-labels blijven (Versnelling, Toerental)');
 ok(/aria-label="Toerental"/.test(hj), 'aria-label Toerental blijft');
-ok(/#hud \.sp-val \{ grid-column: 1; grid-row: 1; font-size: 52px;/.test(hcss) && /#hud \.sp-rpm \{ grid-column: 1 \/ -1; grid-row: 2; width: 100%; height: 7px; \}/.test(hcss), 'snelheid 52 px, toerenbalk 7 px onder de kaart');
+ok(/#hud \.hud-speedo \.sp-main \{[^}]*border-radius: var\(--ds-r-pil\)/.test(hcss) && /#hud \.hud-speedo \.sp-rpm \{ position: absolute;/.test(hcss), 'de snelheidsmeter is een ronde wijzerplaat met de toerenboog erin (UI versie 2)');
 // de maat: kaart ca. 150 x 66 px = 9900 px2, tegen de oude 8000 px2 kaart + 166 x 166 boog (ca. 36000 px2): minstens 60% kleiner
 const oud = 14 * 0 + (100 * 0.85 + 18 + 3 + 18 + 10) * 160 + 166 * 166, nieuw = 150 * 66;
 ok(nieuw <= oud * 0.4, 'het blok is minstens 60% kleiner qua oppervlak (' + nieuw + ' tegen ' + oud + ')');

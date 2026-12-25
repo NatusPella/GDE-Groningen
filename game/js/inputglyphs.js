@@ -20,7 +20,7 @@ const KEY_ALIAS = Object.freeze({
   escape: 'escape', esc: 'escape', enter: 'enter', return: 'enter', numpadenter: 'enter', space: 'space', tab: 'tab', backspace: 'backspace',
   shiftleft: 'shift', shiftright: 'shift', shift: 'shift', controlleft: 'ctrl', controlright: 'ctrl', ctrl: 'ctrl', altleft: 'alt', altright: 'alt', alt: 'alt',
   arrowup: 'arrow_up', arrowdown: 'arrow_down', arrowleft: 'arrow_left', arrowright: 'arrow_right', capslock: 'capslock', delete: 'delete', insert: 'insert',
-  home: 'home', end: 'end', pageup: 'page_up', pagedown: 'page_down',
+  home: 'home', end: 'end', pageup: 'page_up', pagedown: 'page_down', '=': 'equals', equal: 'equals', bracketleft: 'bracket_open', bracketright: 'bracket_close', '[': 'bracket_open', ']': 'bracket_close',
 });
 
 /** Glyph name of a keyboard key, or null. 'KeyW' / 'w' -> 'keyboard_w', 'Digit1' -> 'keyboard_1', 'Escape' -> 'keyboard_escape'. */

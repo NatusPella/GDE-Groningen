@@ -25,18 +25,34 @@ export const routeLook = (actief) => (actief ? ROUTE_ACTIEF : ROUTE_ANDER);
 export const CHEVRON_STAP = 26;
 export const CHEVRON_MAAT = 2.6;
 // Met een doel in beeld of aan de rand zijn de plekken stil: ze blijven leesbaar (vorm en kleur), maar stappen een tree terug.
-export const PLEK_STIL = 0.86;
+export const PLEK_STIL = 0.7;
 export const plekAlpha = (heeftDoel) => (heeftDoel ? PLEK_STIL : 1);
 
 // ------------------------------------------------------------------ niet te veel tegelijk
-// Plekken (POI's) op de minimap: lopend acht, en hoe harder je gaat hoe minder (je kijkt korter), tot drie op topsnelheid.
+// Plekken (POI's) op de minimap: lopend vijf, en hoe harder je gaat hoe minder (je kijkt korter), tot drie op topsnelheid.
 // De lijst komt al op belangrijkheid gesorteerd binnen (mapPriority), dus wat afvalt is het minst belangrijke.
-export const PLEK_MAX = 8;
+export const PLEK_MAX = 5;
 export const PLEK_MIN = 3;
 export function plekBudget(snelheid, topsnelheid) {
   const k = topsnelheid > 0 ? Math.min(1, Math.max(0, Math.abs(snelheid || 0) / topsnelheid)) : 0;
   return Math.round(PLEK_MAX - (PLEK_MAX - PLEK_MIN) * k);
 }
+
+// ------------------------------------------------------------------ stand per moment (ADR 0096)
+// Wat je nu doet bepaalt hoe rustig de kaart is. Gezocht gaat voor binnen, binnen voor het vervoer.
+export function miniStand({ gezocht = 0, binnen = false, modus = 'lopen' } = {}) {
+  if (gezocht > 0) return 'gezocht';
+  if (binnen) return 'binnen';
+  if (modus === 'boot') return 'varen';
+  return modus === 'lopen' ? 'lopen' : 'rijden';
+}
+// Gezocht en varen: alleen de belangrijkste plekken (de lijst staat op belangrijkheid). Binnen: geen, je kunt er niet heen.
+export function standPlekken(stand, budget) {
+  if (stand === 'binnen') return 0;
+  return stand === 'gezocht' || stand === 'varen' ? Math.min(budget, PLEK_MIN) : budget;
+}
+// Plaatsnamen leiden af tijdens een achtervolging en zeggen niets binnen.
+export const standNamen = (stand) => stand !== 'gezocht' && stand !== 'binnen';
 
 // ------------------------------------------------------------------ beweging
 // Easing die niet van de framerate afhangt: de minimap tekent op 16 tot 100 ms en dt telt de overgeslagen frames mee.

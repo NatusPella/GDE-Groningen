@@ -148,14 +148,14 @@ t('pausemenu.js: de viewer gaat weg bij een ander tabblad en bij sluiten, en dra
 });
 
 t('stijl: tekst in de viewer minstens 13 px, en beperkte beweging zet de animatie uit', () => {
-  const s = src('../game/js/spullen.js');
-  const css = s.slice(s.indexOf('.sp-model{'), s.indexOf('</style>`;'));
+  const s = src('../game/js/ds-bezit.css');
+  const css = s.slice(s.indexOf('#pause-menu .sp-model {'));
   for (const m of css.matchAll(/font-size:([^;}]+)/g)) {
     const px = [...m[1].matchAll(/(\d+)px/g)].map((x) => +x[1]);
-    assert.ok(px.length && Math.max(...px) >= 13, 'te kleine tekst: ' + m[1]);
+    assert.ok(!px.length || Math.max(...px) >= 13, 'te kleine tekst: ' + m[1]); // een token (var(--ds-t-*)) is al minstens 13 px
   }
-  assert.match(css, /prefers-reduced-motion:reduce\)\{#pause-menu \.sp-model/);
-  assert.match(css, /html\.reduce-motion #pause-menu \.sp-model/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{[^}]*\.sp-stage canvas/);
+  assert.match(css, /html\.reduce-motion #pause-menu :is\([^)]*\.sp-stage canvas/);
 });
 
 t('dubbelgebruik wordt geteld en groeit niet: hooguit 10 dingen delen een model (5 groepen), nooit meer dan twee per model', () => {

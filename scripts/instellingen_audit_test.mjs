@@ -85,7 +85,7 @@ ok(Object.keys(rijen).length >= 8, 'alle tabbladen van Instellingen gevonden');
 }
 
 // 6. de bedrading in het pauzemenu
-ok(menu.includes('reset-tab-go') && menu.includes('resetSettingsKeys(TAB_KEYS[sub]'), 'herstellen per tabblad is bedraad');
+ok(menu.includes('reset-tab-go') && menu.includes('resetSettingsKeys(panesOf(sub).flatMap((p) => TAB_KEYS[p] || [])'), 'herstellen per tabblad is bedraad');
 ok(/data-action="reset-tab-go"/.test(menu) && /data-action="reset-go">Alles herstellen/.test(menu), 'de herstelvraag biedt tabblad en alles');
 ok(menu.includes('syncSettingsExtras(st)') && menu.includes('syncSettingsExtras(getSettings())'), 'tellers en redenen volgen elke wijziging en elke opening');
 ok(menu.includes('data-silence') && menu.includes('silenceWarning(st)'), 'de stiltewaarschuwing staat onder de volumes');

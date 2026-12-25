@@ -26,7 +26,7 @@ ok(plainKeyText('{E} en {WASD}').includes('WASD'), 'plainKeyText noemt WASD');
 for (const k of ['LMB', 'RMB', 'MMB', 'WHEEL', 'MOUSE', 'DRAG']) ok(/class="pad-g pad-kn pad-key pad-mouse"/.test(keyTextHtml('{' + k + '}')), `{${k}} is geen Kenney-muisicoon`);
 
 // 1b. een toets zonder Kenney-glyph valt terug op een nette tekstkeycap in dezelfde stijl, nooit op niets of op accolades
-for (const k of ['[', ']', '.', ',']) {
+for (const k of ['.', ',', 'F13']) {
   const h = keyLabelHtml(k);
   ok(/class="hud-key"/.test(h) && h.includes('>' + k + '<'), `keyLabelHtml('${k}') geeft geen tekstkeycap`);
 }
@@ -60,7 +60,8 @@ for (const f of readdirSync(JS)) {
 // #1258: één toetsplaatje voor elke hintbalk (pauzemenu en winkels): gevulde glyph, geen omlijnde pijl of het woord Enter
 {
   for (const k of ['↑', '↓', 'Enter', 'Esc', 'Q']) ok(/^<span class="m-kc is-kbg"><span class="pad-g/.test(hintCapHtml(k)), `hintCapHtml(${k}) is een glyph in een gevuld plaatje`);
-  ok(hintCapHtml('[').startsWith('<span class="m-kc is-kbg"><span class="hud-key"'), 'een toets zonder glyph wordt een nette teksttoets');
+  ok(hintCapHtml('F13').startsWith('<span class="m-kc is-kbg"><span class="hud-key"'), 'een toets zonder glyph wordt een nette teksttoets');
+  for (const k of ['[', ']']) ok(/^<span class="m-kc is-kbg"><span class="pad-g/.test(hintCapHtml(k)), `hintCapHtml(${k}) is een glyph, gelijk aan Q en E (de voettekst van het menu)`);
   const shop = readFileSync(new URL('../game/js/shopui.js', import.meta.url), 'utf8');
   const pm = readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
   ok(/const cap = \(t\) => hintCapHtml\(t\);/.test(shop) && /return hintCapHtml\(k\);/.test(pm), 'winkels en pauzemenu gebruiken hetzelfde toetsplaatje');

@@ -314,7 +314,7 @@ function binnen(w, h, bezoek = null) {
     kamer = k;
     setBuildingHidden(h.pand, true);
     zetBinnen(w, k, k.spots.binnen.x, k.spots.binnen.z);
-    toonUitje(w, 'safehuis', { regel: bezoek ? `Op bezoek bij ${bezoek}` : `Binnen bij ${h.naam}`, hint: bezoek ? '[E] bij de deur om weer naar buiten te gaan' : '[E] bij het bed, de kast of de deur', secs: 5 });
+    toonUitje(w, 'safehuis', { regel: bezoek ? `Op bezoek bij ${bezoek}` : `Binnen bij ${h.naam}`, hint: bezoek ? '{E} bij de deur om weer naar buiten te gaan' : '{E} bij het bed, de kast of de deur', secs: 5 });
   });
 }
 
@@ -531,7 +531,7 @@ function menu(w, h) {
         buy() { setTimeout(() => openShopMenu(w, wardrobeMenu(w)), 0); return 'Kast open'; } }] },
       { title: 'Garage', note: h.pand ? 'Geen eigen garage in dit pand: je voertuigen komen voor de deur te staan' : 'Je voertuigen komen hier voor de deur te staan', items: isGast(w) ? laatBrengenGast(w) : laatBrengen(w, h) },
       { title: 'Bezoek', note: 'In Samen spelen kunnen medespelers je kamer bekijken; aan je spullen komen ze niet', items: [{ id: 'bezoek', label: bezoekToegestaan ? 'Bezoek is toegestaan' : 'Bezoek is niet toegestaan', desc: 'Kies of een medespeler bij je naar binnen mag', verb: 'Wisselen', price: 0, plain: true, keepFocus: true, preview: { kind: 'product', product: 'bed' }, buy() { bezoekToegestaan = !bezoekToegestaan; return bezoekToegestaan ? 'Bezoek mag' : 'Geen bezoek'; } }] },
-      { title: 'Snelreisanker', note: 'Vanuit Veroverd in het pauzemenu kom je hier meteen terecht', items: [{ id: 'anker', label: 'Snelreisanker', desc: 'Pauzemenu › Veroverd › Reis erheen', verb: 'Bekijken', price: 0, disabled: 'Via Veroverd', preview: { kind: 'product', product: 'bed' }, buy: () => 'Jouw huis staat op de kaart' }] },
+      { title: 'Snelreisanker', note: 'Vanuit Buurten in het pauzemenu kom je hier meteen terecht', items: [{ id: 'anker', label: 'Snelreisanker', desc: 'Pauzemenu › Buurten › Reis erheen', verb: 'Bekijken', price: 0, disabled: 'Via Buurten', preview: { kind: 'product', product: 'bed' }, buy: () => 'Jouw huis staat op de kaart' }] },
       stappen,
     ].filter((s) => s.items.length),
   };
