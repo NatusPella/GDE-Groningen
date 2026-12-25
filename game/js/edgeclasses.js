@@ -73,7 +73,7 @@ export const edgeColour = (cls, part) => {
 // bron-id (de kolom gid van het .gdt-formaat, of het osm-nummer van de rij). Een zulke rij zonder bron-id is door een bouwer of runtime
 // verzonnen: de laadkant slaat hem over, zodat ook een oude wereld schoon is. Zuiver; het resultaat is true voor 'procedureel'.
 export function isProceduralEdgeRow(kind, row, gid) {
-  if (!row || Number.isFinite(gid) || Number.isFinite(row.osm)) return false;
+  if (!row || Number.isFinite(gid) || Number.isFinite(row.osm) || row.bgt) return false; // bgt: a mapped fence from the BGT (groundcolor_bake)
   if (kind === 'furniture') return (row.k === 'hedge' || row.k === 'fence' || row.k === 'wall') && !!row.pts;
   if (kind === 'water') return row.kind === 'sloot';
   if (kind === 'parcels') return true;

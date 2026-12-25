@@ -32,6 +32,7 @@ ok(isProceduralEdgeRow('furniture', { k: 'fence', pts: [[0, 0], [5, 0]], osm: 56
 ok(isProceduralEdgeRow('water', { kind: 'sloot' }, 7) === false && isProceduralEdgeRow('parcels', {}, 7) === false, 'water en vlakken met gid zijn kaartdata');
 ok(isProceduralEdgeRow('furniture', { k: 'lamp' }, undefined) === false && isProceduralEdgeRow('roads', {}, undefined) === false && isProceduralEdgeRow('water', { kind: 'vaart' }, undefined) === false, 'andere rijen zijn geen rand en blijven met rust');
 ok(isProceduralEdgeRow('furniture', null, undefined) === false, 'zonder rij niets');
+ok(isProceduralEdgeRow('furniture', { k: 'fence', pts: [[0, 0], [5, 0]], bgt: 1 }, undefined) === false, 'een hek uit de BGT is kaartdata');
 const tw = read('game/js/tileworld.js');
 ok(/import \{ isProceduralEdgeRow \} from '\.\/edgeclasses\.js'/.test(tw) && /if \(isProceduralEdgeRow\(kind, obj, gid\)\)[^\n]*continue;/.test(tw), 'tileworld.js slaat procedurele randrijen over bij het laden');
 // de bouwers (wereld en tegels) lezen het hash-rooster van het platteland niet: een rand komt daar alleen uit OSM-tags
