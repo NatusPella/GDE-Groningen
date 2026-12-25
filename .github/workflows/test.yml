@@ -70,7 +70,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       # three.js en de lettertypen: vastgepind door vendor-cache.lock.json (sha256), dus een cache is veilig.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: desktop/vendor-cache
           key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
