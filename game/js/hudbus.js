@@ -149,15 +149,17 @@ export function decideVoice(kind, now, voicedAt) {
 // A full-screen card (the mission result, the choice panel) and a duel bar hold
 // back the small things that would lie under or over them. Higher rank wins;
 // equal ranks never hold each other.
-export const OVERLAY_RANK = { scherm: 6, resultaat: 5, filmkaart: 4.5, keuze: 4, duelbalk: 3, prestatie: 2, wijkkaart: 1.5, naamkaart: 1, locatie: 1 };
+export const OVERLAY_RANK = { scherm: 6, resultaat: 5, filmkaart: 4.5, samenscherm: 4.2, keuze: 4, duelbalk: 3, prestatie: 2, vrachtkaart: 1.5, wijkkaart: 1.5, naamkaart: 1, locatie: 1 };
 export const OVERLAY_HOLDS = {
   // een schermvullend scherm (pauzemenu, kaart, tuningwerkplaats): geen plaatsstempel of naamkaart eroverheen (review 22-11)
-  scherm: ['wijkkaart', 'naamkaart', 'locatie'],
-  resultaat: ['wijkkaart', 'naamkaart', 'locatie', 'prestatie', 'duelbalk'],
+  scherm: ['samenscherm', 'vrachtkaart', 'wijkkaart', 'naamkaart', 'locatie'],
+  resultaat: ['samenscherm', 'vrachtkaart', 'wijkkaart', 'naamkaart', 'locatie', 'prestatie', 'duelbalk'],
   // de titel- of missiekaart van een film (#cine): de plaatsstempel, de wijkkaart en de naamkaart wachten tot de kaart weg is (#1407)
-  filmkaart: ['wijkkaart', 'naamkaart', 'locatie'],
-  keuze: ['wijkkaart', 'naamkaart', 'locatie', 'prestatie'],
-  duelbalk: ['prestatie', 'locatie', 'wijkkaart'],
+  filmkaart: ['samenscherm', 'vrachtkaart', 'wijkkaart', 'naamkaart', 'locatie'],
+  // belonings- en hervatvensters bij Samen spelen (.sb-scherm): houden lagere overlays tegen
+  samenscherm: ['keuze', 'duelbalk', 'prestatie', 'vrachtkaart', 'wijkkaart', 'naamkaart', 'locatie'],
+  keuze: ['vrachtkaart', 'wijkkaart', 'naamkaart', 'locatie', 'prestatie'],
+  duelbalk: ['prestatie', 'vrachtkaart', 'locatie', 'wijkkaart'],
   // the wijkkaart (big district name, bottom left) and the naamkaart share a spot: one at a time (#292)
   wijkkaart: ['naamkaart', 'locatie'],
 };
@@ -335,6 +337,7 @@ export const SURFACES = {
   oudespaarkaart: { files: ['legacysavecardui.js'], zone: 'B', p: P1, gates: [['overlay', 'scherm']] },
   radiowielhint: { files: ['radiowielhint.js'], own: 'de kleine toetshint voor het radiowiel (houd N vast): hij hoort bij het voertuig en de radio, verdwijnt zodra de speler het wiel gebruikt en is uit te zetten bij de toetshints; geen melding en geen HUD-kaart' },
   zenderkaart: { files: ['radiocardui.js'], zone: 'E', own: 'het directe antwoord op de eigen radiotoets van de speler (N, ook met een aanpastoets, of het radiowiel) of op de zenderkeuze van de bestuurder bij Samen spelen: geen melding uit de wachtrij maar terugkoppeling op een handeling, dus meteen; hij neemt zone E alleen als die vrij is (een prestatie gaat voor) en verdwijnt bij een filmpje' },
+  uitnodiging: { files: ['launchchoiceui.js'], own: 'de regel met de kamercode bij een uitnodigingslink die nu niet kan (in het menu vóór het spel, tijdens een filmpje of als je al samen speelt): direct antwoord op een klik van de speler zelf, ook buiten de HUD zichtbaar, en weg na 12 s' },
   actieswiel: { files: ['actionradialui.js'], own: 'het acties-wiel: de speler opent het zelf met een toets of de controller, kiest en het sluit weer; geen melding en geen HUD-kaart' },
   // de korte fade en de binnenset (kantoor/serverkamer) die een missie zelf opent en weer opruimt (#955/#956); de fade meldt zich als
   // narrative-soort 'set' (F4c), zodat kaarten die al staan opzij stappen (narrative.js heldBack), net als bij een scène
@@ -344,15 +347,15 @@ export const SURFACES = {
   toetsen: { files: ['prompts.js', 'hudtext.js'], zone: 'H', p: P2, own: 'de toetstips tellen mee in decideHud (keys); gameBusy houdt ze weg' },
   activiteit: { files: ['stunthud.js', 'heistui.js', 'casework.js', 'bakeround.js', 'carbid.js', 'dorpsuitjes.js', 'kermis.js', 'padel.js', 'pigeonmode.js', 'pigeonguide.js', 'postgame.js', 'uitjepaneel.js', 'reuzenrad.js', 'rondvaartchase.js', 'stationtravel.js'], zone: 'C', p: P1, own: 'het paneel van de activiteit zelf; de activiteit bepaalt wanneer, playerBusy houdt de rest weg' },
   boerderijhud: { files: ['farmhud.js'], zone: 'C', p: P2, own: 'de strook onderin tijdens het werk met je trekker of maaidorser (klus, voortgang, snelheid, diesel, lading); alleen zolang je in een machine van je boerderij zit, geen eigen planner (#985)' },
-  vrachtschermen: { files: ['vrachtschermen.js'], own: 'het ritkaartje bij de start van een vrachtrit (een paar seconden, rechtsboven) en de vermoeidheidsrand over het beeld (#1687): alleen bij wie de rit rijdt, zolang de rit loopt; geen melding uit de wachtrij' },
+  vrachtschermen: { files: ['vrachtschermen.js'], zone: 'C', p: P2, gates: [['narrative', 'card'], ['overlay', 'vrachtkaart']] },
   simhud: { files: ['simhud.js'], zone: 'C', p: P2, own: 'de strook onderin tijdens een light sim (hengelen, krantenwijk): stappen, meter, cijfers, wat nu en een opspringend getal; alleen zolang de sim loopt, geen eigen planner (#985, #980)' },
   voertuighud: { files: ['heliflight.js', 'helirun.js', 'planeflight.js', 'instrumenten.js', 'aircrafthud.js', 'aircraftlightctl.js', 'planecockpit.js', 'busboard3d.js', 'busbestuurhud.js', 'cockpit.js', 'treincabine.js', 'balloonride3d.js', 'trainrideboard.js'], zone: 'H', p: P2, own: 'vervangt de snelheidsmeter zolang je vliegt (body.heli-flying) of een trein bestuurt (body.tc-on)' },
-  samen: { files: ['coophud.js', 'coophold.js', 'coopscene.js', 'partnerhud.js', 'coopspelersui.js', 'multiplayerhostwisselui.js', 'coopwedstrijd3d.js'], p: P2, own: 'de uitnodiging Meedoen? en de uitslag van een race of golfronde tegen elkaar (coopwedstrijd3d.js, alleen zolang er een wedstrijd is), de spelerslijst (alleen bij Tab en in het pauzemenu, nooit permanent) en de fade bij samen spelen, en het meekijklaagje van een gast op de scene van de host (coopscene.js, volgt wat de host toont); geen eigen planner' },
+  samen: { files: ['coophud.js', 'coophold.js', 'coopscene.js', 'partnerhud.js', 'coopspelersui.js', 'multiplayerhostwisselui.js', 'coopwedstrijd3d.js'], p: P2, gates: [['overlay', 'samenscherm']] },
   menu: { files: ['pausemenu.js', 'career_choice_ui.js', 'menumelding.js', 'veroverdpanel.js', 'beleidswinkel.js', 'mapview.js', 'phone.js', 'todoui.js', 'garageui.js', 'spullen.js', 'shopui.js', 'verhaalui.js', 'profileoverlay.js', 'loopbaanui.js', 'boerderijui.js', 'farmcards.js', 'visboekui.js', 'startscreen.js', 'furniture.js', 'gfxprofile.js', 'serverbrowserui.js', 'textfield.js', 'achievementsui.js', 'cheatsui.js', 'fotomodusui.js'], own: 'de speler opent het zelf; het is modaal en de rest wacht. Prestaties, Cheats en de fotomodus zetten hun eigen opmaak op (zetCss in elk bestand) maar zijn panelen van ditzelfde menu, dus ze staan hier en niet als eigen surface' },
   diagnose: { files: ['gpudiag.js'], zone: 'B', p: P1, own: 'het venster Technische info (Instellingen > Beeld): de speler opent het zelf en sluit het weer' },
   invoer: { files: ['input.js', 'touch.js', 'aimassist.js'], own: 'invoer en richtkruis; vragen de aandacht niet' },
   dev: { files: ['storydev.js', 'storytest.js', 'testmenu.js', 'padtest.js', 'trailer.js', 'invariantpanel.js'], own: 'ontwikkel- en promohulpen; niet voor de speler' },
-  karaktermaker: { files: ['karaktermakerui.js'], own: 'het beginscherm van de karaktermaker (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning'},
+  karaktermaker: { files: ['karaktermakerui.js', 'newgamesetupui.js'], own: 'het beginscherm van de karaktermaker en het nieuwe-spel-instelscherm (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning'},
   effect: { files: ['postfx3d.js', 'drunk.js', 'gpuherstel.js'], own: 'schermeffect zonder tekst (flits, kleur); geen informatie; gpuherstel.js is de donkere sluier als de beeldkaart even wegvalt' },
 };
 

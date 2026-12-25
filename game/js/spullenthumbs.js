@@ -56,7 +56,8 @@ export function createThumbs(lijst, o) {
     const indices = visibleIndices({ scrollTop: lijst.scrollTop, hoogte: lijst.clientHeight, rijH, kolommen, aantal: ts.length, marge });
     const gekozen = typeof o.gekozen === 'function' ? o.gekozen() : -1;
     const plan = thumbPlan({ indices, items, klaar, requested, gekozen, w: thumbW, h: thumbH, max });
-    for (const p of plan) {
+    // prio puts every request in front of the queue, so ask back to front: the chosen tile and the top row are drawn first
+    for (const p of [...plan].reverse()) {
       requested.add(p.sleutel);
       requestCount++;
       const url = render(p.spec, thumbW, thumbH, (u) => {

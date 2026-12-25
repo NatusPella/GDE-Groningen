@@ -64,8 +64,20 @@ console.log(`kleding_kapsels_test: ${punten} punten onder pet of muts, niets ste
   for (let v = 0; v < a.position.count; v++) {
     if (Math.abs(kleur[v * 3] - ref.r) > 0.002 || Math.abs(kleur[v * 3 + 1] - ref.g) > 0.002 || Math.abs(kleur[v * 3 + 2] - ref.b) > 0.002) continue;
     haar++;
-    if (Math.hypot((P[v * 3] - f.cx) / f.rx, (P[v * 3 + 1] - f.cy) / f.ry, (P[v * 3 + 2] - f.zc) / f.rz) > M.SKULL_FIT.buzz + 0.02) buiten++;
+    if (M.capDomeR(f, P[v * 3] - f.cx, P[v * 3 + 1] - f.cy, P[v * 3 + 2] - f.zc) > M.SKULL_FIT.buzz + 0.02) buiten++;
   }
   assert.ok(haar > 20 && buiten === 0, `kortgeknipt: ${buiten} van ${haar} haarpunten buiten de schedel`);
   console.log(`kleding_kapsels_test: ${haar} stoppelpunten liggen op de schedel`);
+}
+
+// #1611: de man heeft onder zijn haar een hele schedel: kortgeknipt is daar een stoppeltint boven de haarlijn, niet op het gezicht of in de nek.
+{
+  const m = M.buildModularFromAppearance({ variant: 'male', hairStyle: 'buzz', hair: 0x123456, skin: 0xd9a47a });
+  const a = m.userData.body.geometry.attributes, kleur = a.color.array, P = a.position.array;
+  const ref = new THREE.Color(0x123456).lerp(new THREE.Color(0xd9a47a), 0.45);
+  const ys = [];
+  for (let v = 0; v < a.position.count; v++) if (Math.abs(kleur[v * 3] - ref.r) < 0.002 && Math.abs(kleur[v * 3 + 2] - ref.b) < 0.002) ys.push(P[v * 3 + 1]);
+  assert.ok(ys.length > 15, `kortgeknipt man: ${ys.length} stoppelpunten`);
+  assert.ok(Math.min(...ys) > 1.5, 'stoppels alleen op het hoofd');
+  console.log(`kleding_kapsels_test: man ${ys.length} stoppelpunten op de schedel`);
 }

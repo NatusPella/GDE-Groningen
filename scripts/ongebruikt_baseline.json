@@ -27,8 +27,6 @@
   "game/js/padscreens.js",
   "game/js/randaudit.js",
   "game/js/recordsbord.js",
-  "game/js/samenhub.js",
-  "game/js/samenhubui.js",
   "game/js/scheduledline.js",
   "game/js/sim/graph.js",
   "game/js/sim/transfer.js",
@@ -43,10 +41,6 @@
   "game/js/terrainaudit.js",
   "game/js/treeplacement.js",
   "game/js/volumebody.js",
-  "game/js/wasm/kernels.js",
-  "game/js/wasm/ref/gdt.js",
-  "game/js/wasm/ref/geom.js",
-  "game/js/wasm/ref/grid.js",
   "game/js/wasm/ref/path.js",
   "game/js/worldbuilder.js",
   "game/js/zomeravondreeks.js"
@@ -58,12 +52,12 @@
   "mapmarkers.js:EIGEN_SYMBOOL",
   "multiplayerdrivebuttons.js:DRIVE_SHIFT"
  ],
- "exportsAlleenTests": 8855,
+ "exportsAlleenTests": 8878,
  "vlaggenZonderLezer": [
   "benchmarkRuns"
  ],
  "perfoffDood": [],
  "dataOngebruikt": [],
  "instellingenZonderLezer": [],
- "cssKlassenOngebruikt": 268
+ "cssKlassenOngebruikt": 328
 }

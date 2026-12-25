@@ -1,6 +1,7 @@
 //! sin en cos zoals fdlibm ze rekent (de bron van V8's Math.sin en Math.cos): de libm van de Rust-standaardbibliotheek wijkt in ca. 1% van de
 //! gevallen in de laatste bit af, en de sim-kern moet bitgelijk zijn aan de JS-referentie. Voor |x| boven 2^19 * pi/2 (komt in het spel niet voor)
 //! valt het terug op std.
+#![allow(clippy::excessive_precision, clippy::approx_constant)]
 
 const S1: f64 = -1.66666666666666324348e-01;
 const S2: f64 = 8.33333333332248946124e-03;
@@ -22,8 +23,9 @@ const PIO2_2T: f64 = 2.02226624879595063154e-21;
 const PIO2_3: f64 = 2.02226624871116645580e-21;
 const PIO2_3T: f64 = 8.47842766036889956997e-32;
 const NPIO2_HW: [u32; 32] = [
-    0x3FF921FB, 0x400921FB, 0x4012D97C, 0x401921FB, 0x401F6A7A, 0x4022D97C, 0x4025FDBB, 0x402921FB, 0x402C463A, 0x402F6A7A, 0x4031475C, 0x4032D97C,
-    0x40346B9C, 0x4035FDBB, 0x40378FDB, 0x403921FB, 0x403AB41B, 0x403C463A, 0x403DD85A, 0x403F6A7A, 0x40407E4C, 0x404147AC, 0x4042106C, 0x4042D97C,
+    0x3FF921FB, 0x400921FB, 0x4012D97C, 0x401921FB, 0x401F6A7A, 0x4022D97C, 0x4025FDBB, 0x402921FB,
+    0x402C463A, 0x402F6A7A, 0x4031475C, 0x4032D97C, 0x40346B9C, 0x4035FDBB, 0x40378FDB, 0x403921FB,
+    0x403AB41B, 0x403C463A, 0x403DD85A, 0x403F6A7A, 0x40407E4C, 0x404147AC, 0x4042106C, 0x4042D97C,
     0x4043A28C, 0x40446B9C, 0x404534AC, 0x4045FDBB, 0x4046C6CB, 0x40478FDB, 0x404858EB, 0x404921FB,
 ];
 
@@ -57,7 +59,11 @@ fn kcos(x: f64, y: f64) -> f64 {
     if ix < 0x3FD33333 {
         1.0 - (0.5 * z - (z * r - x * y))
     } else {
-        let qx = if ix > 0x3fe90000 { 0.28125 } else { f64::from_bits(((ix - 0x00200000) as u64) << 32) };
+        let qx = if ix > 0x3fe90000 {
+            0.28125
+        } else {
+            f64::from_bits(((ix - 0x00200000) as u64) << 32)
+        };
         let hz = 0.5 * z - qx;
         let a = 1.0 - qx;
         a - (hz - (z * r - x * y))

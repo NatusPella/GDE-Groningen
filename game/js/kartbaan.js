@@ -334,7 +334,7 @@ function prompt(w) {
 function secondary(w) {
   if (game || hoofdspeler(w).inVehicle) return [];
   if (Math.hypot(hoofdspeler(w).x - CENTER.x, hoofdspeler(w).y - CENTER.y) > 260) return [];
-  return [{ id: 'kartbaan-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Kartbaan Ulrum', sub: 'Loop naar de kassa en druk E', kind: 'place' }];
+  return [{ id: 'kartbaan-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Kartbaan Ulrum', sub: 'Loop naar de kassa en druk {E}', kind: 'place' }];
 }
 
 function interact(w) {
@@ -932,7 +932,7 @@ export const KARTBAAN = {
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
     const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'kart-race'));
-    return { name: 'Karten in Ulrum', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'drie ronden, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'kartbaan', where: 'de kartbaan in Ulrum', hint: 'loop naar de kassa en druk E' };
+    return { name: 'Karten in Ulrum', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'drie ronden, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'kartbaan', where: 'de kartbaan in Ulrum', hint: 'loop naar de kassa en druk {E}' };
   },
   runs: () => runs,
 };

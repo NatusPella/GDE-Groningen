@@ -16,7 +16,7 @@ import { hoofdspeler } from './players.js';
 
 export const BALLON_GAST_TEKST = Object.freeze({
   in: 'Je staat in de mand. Met {E} stap je uit als de ballon op de grond staat.',
-  piloot: 'Jij bedient de brander: spatie brandt, shift opent de klep.',
+  piloot: 'Jij bedient de brander: {SPACE} brandt, {SHIFT} opent de klep.',
   uit: 'Je stapt uit de mand.',
   weg: 'De mand is leeg: je staat weer op de grond.',
 });

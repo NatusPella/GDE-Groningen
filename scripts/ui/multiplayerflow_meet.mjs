@@ -160,7 +160,7 @@ if (sw) {
     kopTekens: 0,
     alineas: [...sp.querySelectorAll('p')].filter((p) => zichtbaar(p) && p.textContent.trim().length > 110).map((p) => p.textContent.trim().slice(0, 40)),
     eruit: sp.querySelectorAll('[data-kick]').length, overdragen: sp.querySelectorAll('[data-geef]').length,
-    eruitBijJij: !!sp.querySelector('.ss-detail[data-detail] [data-kick], .ss-detail[data-detail] [data-geef]') && !!sp.querySelector('tr:has(.ss-jij)[aria-selected="true"]'),
+    eruitBijJij: !!sp.querySelector('.ss-detail[data-detail] [data-kick], .ss-detail[data-detail] [data-geef]') && !!sp.querySelector('tr:has(.ss-jij)[aria-current="true"]'),
     muteKnoppen: [...sp.querySelectorAll('[data-stand]')].map((b) => ({ tekst: b.textContent.trim(), titel: true, toets: 'x' })),
     ms: /\b\d+ ?ms\b/i.test(sp.textContent),
     scrollbalk: scrollt(sp), hoogte: sp.scrollHeight, zichtbaar: sp.clientHeight, ip: /\b\d{1,3}(\.\d{1,3}){3}\b|GDE2-/i.test(sp.textContent),

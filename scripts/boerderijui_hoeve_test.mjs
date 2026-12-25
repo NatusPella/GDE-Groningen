@@ -16,7 +16,8 @@ const handlers = {};
 const el = { innerHTML: '', dataset: {}, addEventListener: (k, f) => { handlers[k] = f; }, querySelector: () => null, querySelectorAll: () => [] };
 const msgs = [];
 const world = { money: 50000, clock: 8, addMessage(x) { msgs.push(x); } };
-const klik = (data) => handlers.click({ target: { closest: (sel) => (sel === '[data-pc]' && data.pc ? { dataset: data } : sel === '[data-bd]' && data.bd ? { dataset: data } : sel === '[data-bd-gewas]' && data.bdGewas ? { dataset: data } : null) } });
+const camel = (x) => x.trim().replace(/^\[data-|\]$/g, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const klik = (data) => handlers.click({ target: { closest: (sel) => (sel.split(',').some((x) => camel(x) in data) ? { dataset: data } : null) } });
 const reset = () => { const st = nepOpslag(); L.initBezit({ opslag: st }); Live.initBoerderij({ opslag: st }); Live.zetBoerderijVoorTest(null, st); L.zetBezitVoorTest(null, st); LB.zetProfielVoorTest(Lp.nieuwProfiel(), nepOpslag()); el.innerHTML = ''; };
 const open = (bd) => { renderBoerderijPanel(el, world); klik({ bd }); };
 
@@ -25,7 +26,7 @@ t('zonder de hoeve ziet de speler niets van de rang, de winkel of de kudde', () 
   open('percelen');
   assert.doesNotMatch(el.innerHTML, /Je bent Veldhulp/); assert.doesNotMatch(el.innerHTML, /Vanaf Zaaier/);
   assert.match(el.innerHTML, /data-pc="koop" data-soort="perceel" data-id="wierdeakker"/);
-  open('machines');
+  open('machines'); klik({ bdMach: 'maaidorser' });
   assert.match(el.innerHTML, /data-mc="koop-cat" data-type="maaidorser"/); assert.doesNotMatch(el.innerHTML, /Vanaf Loonwerker/);
   open('erf');
   assert.doesNotMatch(el.innerHTML, /Hofwinkel/); assert.doesNotMatch(el.innerHTML, /Kudde van de hoeve/);
@@ -33,24 +34,25 @@ t('zonder de hoeve ziet de speler niets van de rang, de winkel of de kudde', () 
 
 t('met de hoeve: de rang staat erbij en een dichte koop zegt waarom (geen kale knop)', () => {
   reset(); L.schenkHoeveCompleet();
-  open('percelen');
+  open('percelen'); klik({ bdPlek: 'wierdeakker' });
   assert.match(el.innerHTML, /Je bent Veldhulp \(Landbouw niveau 1\)\. Volgende rang: Zaaier/);
   assert.match(el.innerHTML, /Vanaf Zaaier \(Landbouw niveau 2\)/);
   assert.doesNotMatch(el.innerHTML, /data-pc="koop" data-soort="perceel" data-id="wierdeakker"/);
   assert.match(el.innerHTML, /data-pc="slot"[^>]*disabled/);
-  open('machines');
+  open('machines'); klik({ bdMach: 'maaidorser' });
   assert.match(el.innerHTML, /Vanaf Loonwerker \(Landbouw niveau 4\)/);
   assert.match(el.innerHTML, /data-mc="koop-cat" data-type="maaidorser"[^>]*disabled/);
+  klik({ bdMach: 'trekker-klein' });
   assert.doesNotMatch(el.innerHTML, /data-mc="koop-cat" data-type="trekker-klein"[^>]*disabled/, 'de eerste trekker staat open');
 });
 
 t('de hofwinkel is dicht onder Trekkerrijder met de reden en open erboven; verkopen geeft een melding en geld', () => {
   reset(); L.schenkHoeveCompleet();
-  open('erf');
+  open('erf'); klik({ bdErf: 'shop' });
   assert.match(el.innerHTML, /Hofwinkel Hoeve Zeldenrust/); assert.match(el.innerHTML, /vanaf Trekkerrijder/);
   LB.loopbaanTel(world, 'landbouw', { xp: Lp.XP_DREMPELS[2] + 1, n: 0 });
   PC.bergOp(Live.getBedrijf(), PC.SCHENK_ERF, 'uien', 100);
-  open('erf');
+  open('erf'); klik({ bdErf: 'shop' });
   assert.match(el.innerHTML, /data-pc="hofwinkel" data-gewas="uien" data-kg="50"/);
   assert.match(el.innerHTML, /data-pc="hofwinkel" data-gewas="fruit"[^>]*disabled/);
   const voor = world.money;
@@ -61,7 +63,7 @@ t('de hofwinkel is dicht onder Trekkerrijder met de reden en open erboven; verko
 
 t('de kudde van de hoeve: voeren en melken als klus, een keer per dag, en de knop zegt dat het gedaan is', () => {
   reset(); L.schenkHoeveCompleet();
-  open('erf');
+  open('erf'); klik({ bdErf: 'herd' });
   assert.match(el.innerHTML, /Kudde van de hoeve/); assert.match(el.innerHTML, /12 melkvee op Weide Zeldenrust/);
   assert.match(el.innerHTML, /data-pc="dierklus" data-id="zeldenrust-wei" data-klus="melken">Melken</);
   klik({ pc: 'dierklus', id: 'zeldenrust-wei', klus: 'melken' });

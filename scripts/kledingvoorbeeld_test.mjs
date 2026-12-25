@@ -242,16 +242,6 @@ function ctxVan(extra = {}) {
     previewOf: () => ({ kind: 'person', look: {} }), pieceOf: SP.stukSpec, setOf: SP.setSpec, ...extra,
   };
 }
-t('winkel: stukken en sets tonen het stuk of de set, niet het personage', () => {
-  C.resetClothing();
-  const secs = PANEL.shopSections(ctxVan());
-  const items = secs.flatMap((s) => s.items);
-  assert.ok(items.length >= 20);
-  for (const it of items) assert.ok(['piece', 'pieceset'].includes(spec(it)), `${it.id} toont ${spec(it)}`);
-  assert.ok(secs[0].items.every((it) => spec(it) === 'pieceset'), 'de sets staan als compositie');
-  assert.ok(secs.slice(1).flatMap((s) => s.items).every((it) => spec(it) === 'piece'));
-});
-
 t('kast: stukken, sets, outfits, bewaarplekken en postuur tonen het personage met het aan', () => {
   C.resetClothing();
   C.givePiece('tammo', 'jack.blauw'); C.givePiece('tammo', 'jeans.nachtblauw');
@@ -295,24 +285,29 @@ t('bronnen: Spullen, winkel en kapper kiezen het stuk; de gedeelde renderer kent
 t('de tegel en het detail krijgen de tint van het stuk', () => {
   const sp = src('../game/js/spullen.js');
   assert.ok(sp.includes('tint: x.color === \'natuur\' ? \'\' : tintVoor(x.hex)'));
-  assert.ok(sp.includes('sp-pw.sp-tint') && sp.includes('sp-stage.sp-tint') && sp.includes('--sp-tint'));
+  const bezitCss = src('../game/js/ds-bezit.css');
+  assert.ok(bezitCss.includes('.sp-pw.sp-tint') && bezitCss.includes('.sp-stage.sp-tint') && bezitCss.includes('--sp-tint') && sp.includes('--sp-tint'));
 });
 
 // ---------------------------------------------------------------------------------------------------------------- winkel: stuk en personage naast elkaar (22-11)
 const duoLook = (worn) => ({ ...P.TAMMO_APPEARANCE, ...C.outfitToLook(worn, P.TAMMO_APPEARANCE) });
-t('winkel met duoOf: elk stuk en elke set staat als paar (stuk links, personage rechts) in de lijst; kast en pashokje tonen het personage', () => {
+t('winkel, kast en pashokje tonen het personage met het stuk aan (groot); de lijst toont het stuk zelf als plaatje; een bril of hoed zoomt in op het hoofd', () => {
   C.resetClothing();
-  const duoOf = (what, worn) => ({ kind: 'piecefig', ...what, look: duoLook(worn) });
-  const secs = PANEL.shopSections(ctxVan({ duoOf }));
+  const frames = [];
+  const previewOf = (worn, frame = 'vol') => { frames.push(frame); return { kind: 'person', frame, look: duoLook(worn) }; };
+  const secs = PANEL.shopSections(ctxVan({ previewOf }));
   const items = secs.flatMap((s) => s.items);
   assert.ok(items.length >= 20);
-  for (const it of items) assert.equal(spec(it), 'piecefig', it.id);
-  assert.ok(secs[0].items.every((it) => it.preview.pieces && !it.preview.piece), 'een set toont al zijn stukken');
-  assert.ok(secs.slice(1).flatMap((s) => s.items).every((it) => it.preview.piece && it.preview.look), 'een stuk toont zichzelf en de look met het stuk aan');
+  for (const it of items) { assert.equal(spec(it), 'person', 'de winkel toont het personage: ' + it.id); assert.ok(it.thumb && it.thumb.kind.startsWith('piece'), 'de lijst toont het stuk zelf: ' + it.id); }
+  assert.ok(secs[0].items.every((it) => it.thumb.kind === 'pieceset'), 'een set toont al zijn stukken in de tegel');
+  const bril = items.find((it) => /^c-(zonnebril|bril)/.test(it.id));
+  if (bril) assert.equal(bril.preview.frame, 'head', 'een bril zoomt in op het hoofd');
+  const jas = items.find((it) => /^c-jack/.test(it.id));
+  if (jas) assert.equal(jas.preview.frame, 'vol', 'een jas toont de hele pop');
   C.givePiece('tammo', 'jack.blauw');
-  const kast = PANEL.wardrobeSections(ctxVan({ duoOf })).filter((s) => !['Outfits', 'Bewaar', 'Postuur', 'Sets'].includes(s.title)).flatMap((s) => s.items);
+  const kast = PANEL.wardrobeSections(ctxVan({ previewOf })).filter((s) => !['Outfits', 'Bewaar', 'Postuur', 'Sets'].includes(s.title)).flatMap((s) => s.items);
   for (const it of kast) assert.equal(spec(it), 'person', 'de kast toont het personage: ' + it.id);
-  for (const it of PANEL.fittingSections(ctxVan({ duoOf })).flatMap((s) => s.items)) assert.equal(spec(it), 'person', 'het pashokje toont het personage: ' + it.id);
+  for (const it of PANEL.fittingSections(ctxVan({ previewOf })).flatMap((s) => s.items)) assert.equal(spec(it), 'person', 'het pashokje toont het personage: ' + it.id);
 });
 
 t('het paar: stuk links, personage rechts, geen NaN, draaien draait beide', () => {
@@ -334,9 +329,10 @@ t('het paar: stuk links, personage rechts, geen NaN, draaien draait beide', () =
   assert.equal(CP.buildClothingPreview({ kind: 'piecefig', piece: 'jack.blauw' }), null, 'zonder look geen paar');
 });
 
-t('bronnen: de winkel geeft duoOf, vehiclepreview kent piecefig en animeert het personage', () => {
+t('bronnen: vehiclepreview kent piecefig en animeert het personage; de winkel kent geen duoOf meer', () => {
   const sh = src('../game/js/shops.js');
-  assert.ok(sh.includes("duoOf: (what, worn) => ({ kind: 'piecefig'"), 'de winkel geeft duoOf');
+  assert.ok(!sh.includes('duoOf'), 'de winkel geeft geen paar meer (keuring 23-12)');
+  assert.ok(sh.includes("previewOf: (worn, frame = 'vol')"), 'de winkel kent een kader voor het voorbeeld');
   const vp = src('../game/js/vehiclepreview.js');
   assert.ok(vp.includes("'piecefig'") && vp.split("animatePersonWalk(p.body, ").length === 3, "vehiclepreview kent piecefig en animeert het personage");
 });

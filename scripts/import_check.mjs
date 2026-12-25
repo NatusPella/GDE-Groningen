@@ -20,6 +20,33 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'world', 'build', 'dist', 'vendor', 'vendor-cache', '.claude', 'out']);
 
 // Vervangt strings, templates, commentaar en regex-literals door spaties (regeleinden blijven).
+// Index van de sluitende backtick van de sjabloontekst die op `i` begint; ${} mag accolades, strings en weer sjablonen bevatten.
+function templateEnd(src, i) {
+  let j = i + 1, depth = 0;
+  while (j < src.length) {
+    const c = src[j];
+    if (depth === 0) {
+      if (c === '\\') { j += 2; continue; }
+      if (c === '`') return j;
+      if (c === '$' && src[j + 1] === '{') { depth = 1; j += 2; continue; }
+      j++; continue;
+    }
+    if (c === '/' && src[j + 1] === '/') { const k = src.indexOf('\n', j); j = k < 0 ? src.length : k; continue; }
+    if (c === '/' && src[j + 1] === '*') { const k = src.indexOf('*/', j + 2); j = k < 0 ? src.length : k + 2; continue; }
+    if (c === '/' && /[(,=:[!&|?{};]\s*$/.test(src.slice(Math.max(0, j - 12), j))) { // regex-literal
+      let k = j + 1, cls = false;
+      while (k < src.length && src[k] !== '\n') { if (src[k] === '\\') { k += 2; continue; } if (src[k] === '[') cls = true; else if (src[k] === ']') cls = false; else if (src[k] === '/' && !cls) break; k++; }
+      j = k + 1; continue;
+    }
+    if (c === '{') depth++;
+    else if (c === '}') depth--;
+    else if (c === '`') j = templateEnd(src, j);
+    else if (c === '"' || c === "'") { let k = j + 1; while (k < src.length && src[k] !== c && src[k] !== '\n') k += src[k] === '\\' ? 2 : 1; j = k; }
+    j++;
+  }
+  return src.length;
+}
+
 export function sanitize(src) {
   const out = [];
   const n = src.length;
@@ -38,17 +65,7 @@ export function sanitize(src) {
       out.push(c + (keep ? src.slice(i + 1, j) : blank(src.slice(i + 1, j))) + (src[j] === c ? c : '')); i = j + 1; prev = c; continue;
     }
     if (c === '`') {
-      let j = i + 1, depth = 0;
-      while (j < n) {
-        if (src[j] === '\\') { j += 2; continue; }
-        if (depth === 0 && src[j] === '`') break;
-        if (src[j] === '$' && src[j + 1] === '{') { depth++; j += 2; continue; }
-        if (depth > 0 && src[j] === '}') depth--;
-        else if (depth > 0 && src[j] === '`') { // geneste template in ${}
-          j++; while (j < n && src[j] !== '`') j += src[j] === '\\' ? 2 : 1;
-        }
-        j++;
-      }
+      const j = templateEnd(src, i);
       out.push('`' + blank(src.slice(i + 1, j)) + '`'); i = j + 1; prev = '`'; continue;
     }
     if (c === '/' && /[(,=:[!&|?{};+\-*%<>~^]|^$/.test(prev) ) {

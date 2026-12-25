@@ -31,7 +31,7 @@ export function standActivity(c) {
       if (c.isActive() || hoofdspeler(w).inVehicle) return [];
       const o = c.origin ? c.origin() : c.stand(), s = c.stand();
       if (Math.hypot(hoofdspeler(w).x - o.x, hoofdspeler(w).y - o.y) > (c.labelRadius || 120)) return [];
-      return [{ id: c.id + '-2', x: s.x, y: s.y, h: 2.2, label: c.name, sub: c.hint || 'Loop erheen en druk E', kind: 'place' }];
+      return [{ id: c.id + '-2', x: s.x, y: s.y, h: 2.2, label: c.name, sub: c.hint || 'Loop erheen en druk {E}', kind: 'place' }];
     },
     interact(w) {
       if (!near(w)) return false;
@@ -62,7 +62,7 @@ export function standActivity(c) {
     mapSub: () => (c.recText && c.recText()) || c.note,
     ubbo(w) {
       const s = c.stand();
-      return { name: c.name, sub: c.ubboSub, dist: Math.hypot(s.x - hoofdspeler(w).x, s.y - hoofdspeler(w).y), x: s.x, y: s.y, play: c.id, where: c.where || c.name, hint: 'loop erheen en druk E' };
+      return { name: c.name, sub: c.ubboSub, dist: Math.hypot(s.x - hoofdspeler(w).x, s.y - hoofdspeler(w).y), x: s.x, y: s.y, play: c.id, where: c.where || c.name, hint: 'loop erheen en druk {E}' };
     },
   };
 }

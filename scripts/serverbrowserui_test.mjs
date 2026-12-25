@@ -8,5 +8,6 @@ import { openServerbrowser, isServerbrowserOpen } from '../game/js/serverbrowser
 assert.equal(typeof openServerbrowser, 'function', 'openServerbrowser bestaat');
 assert.equal(isServerbrowserOpen(), false, 'zonder aanroep is de browser dicht');
 const bron = fs.readFileSync(new URL('../game/js/serverbrowserui.js', import.meta.url), 'utf8');
-for (const act of ['ververs', 'host', 'code', 'terug', 'rij']) assert.ok(bron.includes(`data-act="${act}"`) || bron.includes(`a === '${act}'`), `de actie ${act} is bedraad`);
-console.log('serverbrowserui_test: ok (4 controles)');
+for (const act of ['ververs', 'opnieuw', 'zoek-wis', 'host', 'code', 'terug', 'rij']) assert.ok(bron.includes(`data-act="${act}"`) || bron.includes(`a === '${act}'`), `de actie ${act} is bedraad`);
+assert.ok(bron.includes('[data-act="opnieuw"]') && bron.includes('[data-act="zoek-wis"]'), 'de herstelknoppen zitten in de focusring');
+console.log('serverbrowserui_test: ok (7 controles)');

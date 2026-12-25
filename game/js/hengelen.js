@@ -395,7 +395,7 @@ const basis = standActivity({
   useRadius: 3,
   labelRadius: 160,
   sub: 'Vis aan het meer in Meerstad · gratis',
-  hint: 'Loop naar de steiger en druk E',
+  hint: 'Loop naar de steiger en druk {E}',
   ubboSub: 'hengelen aan het meer in Meerstad, gratis',
   where: 'het meer in Meerstad',
   recText,

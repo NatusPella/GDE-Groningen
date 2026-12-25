@@ -64,12 +64,11 @@ t('geld hoort bij geen enkel deel: alleen bij Alles', () => {
   assert.deepEqual(titels(zoekSpullen(spullen, 'contant')), ['€ 1.250']);
 });
 
-t('het scherm heeft een zoekveld, de delen als knoppen en een lege melding', () => {
+t('het scherm heeft de delen als keuzeknoppen (teken en één woord, geen zoekveld) en een lege melding', () => {
   const pm = lees('pausemenu.js');
-  assert.match(pm, /data-spul-search/, 'het zoekveld staat in het paneel');
-  assert.match(pm, /data-spul-deel="\$\{id\}"/, 'de delen staan als knoppen');
-  assert.match(pm, /zetSpullenZoek\(spulZoek\.value\); spullenApi\.rerender\(\)/, 'typen zoekt meteen en werkt de voetregel bij');
+  assert.doesNotMatch(pm, /data-spul-search|data-spul-sort/, 'geen zoekveld of sorteerknop meer in het paneel (ADR 0096: Zoeken is de knop onderaan)');
   const sp = lees('spullen.js');
+  assert.match(sp, /attr: 'data-spul-deel'/, 'de delen staan als keuzeknoppen (choices)');
   assert.match(sp, /data-spul-leeg/, 'een lege uitkomst zegt het');
   assert.match(sp, /aria-pressed/, 'de gekozen knop is te zien');
   assert.match(sp, /zoekSpullen\(items, zoek, deel\)/, 'de lijst gebruikt dezelfde regels als de test');
@@ -78,11 +77,11 @@ t('het scherm heeft een zoekveld, de delen als knoppen en een lege melding', () 
 t('#1013: Spullen is een raster van tegels met aantal-badges en een detail met acties', () => {
   const sp = lees('spullen.js');
   assert.match(sp, /function tegel\(/, 'een tegel is een eigen functie');
-  assert.match(sp, /class="sp-raster"/, 'de tegels staan in een raster');
+  assert.match(sp, /class="sp-raster ds-z-raster"/, 'de tegels staan in een raster');
   assert.match(sp, /sp-badge/, 'het aantal staat op de tegel zelf');
   assert.match(sp, /data-spul-weg-ja/, 'weggooien vraagt eerst een bevestiging');
   assert.doesNotMatch(sp, /summaryHtml|pctVan|sp-cat/, 'geen oude lijst met groepskoppen en tellers meer');
-  assert.match(sp, /sp-detail-cat/, 'het detail noemt de categorie');
+  assert.match(sp, /class="sp-naam"/, 'het detail noemt het ding');
 });
 
 console.log(`spullen_test: ${n}/${n} ok`);

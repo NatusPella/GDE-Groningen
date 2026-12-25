@@ -45,6 +45,7 @@ export const ACTIES = [
   // in het vliegtuig is E het roer rechts (planecontrol.js), geen gebruikstoets
   A('Acties', 'gebruiken', 'Instappen, praten, gebruiken', 'e', ALLES.filter((c) => c !== 'plane')), A('Acties', 'gebruiken2', 'Tweede gebruikstoets (uitstappen)', 'f', [...VOET, 'plane'], { alias: 'e' }),
   A('Acties', 'kusje', 'Kusje', 'k', VOET), A('Acties', 'groeten', 'Groeten of aanspreken (toets 0)', '0', VOET), A('Acties', 'kleren', 'Andere kleren (toets 6)', '6', [...VOET, ...AUTO, 'skutsje', 'trekker']),
+  A('Acties', 'eten', 'Snel eten of EHBO gebruiken', '=', [...VOET, ...AUTO, 'skutsje', 'trekker', 'heli', 'plane']),
   A('Acties', 'hengelen', 'Hengelen', 'i', ['hengelen', 'vehicle', 'vehicleManual', 'skutsje']),
   A('Acties', 'garage', 'Lak of garagemenu', 'r', [...VOET, 'vehicle', 'vehicleManual']),
   A('Acties', 'toeteren-voet', 'Toeteren te voet', 'h', VOET),

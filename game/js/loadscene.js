@@ -6,6 +6,7 @@
 // string builder, no DOM.
 
 import { escapeHtml as esc } from './htmlescape.js';
+import { icoon } from './icons.js';
 
 export const PICTURES = {
   vismarkt: 'Vismarkt in Groningen, overdag',
@@ -45,7 +46,14 @@ export function pictureHtml(name, cls = 'ls-bg') {
 // een glans loopt over de balk en een nieuwe statusregel komt vloeiend binnen. Allemaal CSS (transform en opacity), stil bij Beweging beperken.
 // Two columns in one flow (loadscreen.css): left the logo and the destination card ("Naar <plaats>" as one sign), right the render;
 // below them the bar and the one status line. --n (the length of the name) lets the CSS size a long name down.
-export function loadScreenHtml({ kind = 'travel', name = '', special = '', icon = '', img = 'vismarkt' } = {}) {
+// A journey (kind 'travel') shows the way as a line: where you left, the vehicle that moves along it (--p, 0 to 1, set by loadscreen.js) and the flag.
+const VEHICLES = ['auto', 'bus', 'taxi', 'trein'];
+export function routeHtml({ from = '', vehicle = 'auto' } = {}) {
+  const v = VEHICLES.includes(vehicle) ? vehicle : 'auto';
+  return `<div class="ls-route" aria-hidden="true"><span class="ls-route__van">${icoon('plek')}${from ? `<b>${esc(from)}</b>` : ''}</span><span class="ls-route__lijn"><span class="ls-route__voertuig">${icoon(v)}</span></span><span class="ls-route__naar">${icoon('vlag')}</span></div>`;
+}
+
+export function loadScreenHtml({ kind = 'travel', name = '', special = '', icon = '', img = 'vismarkt', from = '', vehicle = 'auto' } = {}) {
   const plaats = String(name || 'Grunn');
   return '<div class="ls-stage">' +
     '<div class="ls-main">' +
@@ -60,7 +68,7 @@ export function loadScreenHtml({ kind = 'travel', name = '', special = '', icon 
       '<div class="ls-pic ds-laad__stempel" style="--i:1"><div class="ls-bg">' + pictureHtml(img, 'ls-bg__beeld ds-laad__drift') + '</div></div>' +
     '</div>' +
     '<div class="ls-bottom">' +
-      '<div class="ls-prog"><div class="ls-bar" role="progressbar" aria-label="Voortgang laden" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="ds-laad__balk"></i></div><div class="ls-step ds-laad__status" role="status" aria-live="polite"></div></div>' +
+      '<div class="ls-prog">' + (kind === 'travel' ? routeHtml({ from, vehicle }) : '') + '<div class="ls-bar" role="progressbar" aria-label="Voortgang laden" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="ds-laad__balk"></i></div><div class="ls-step ds-laad__status" role="status" aria-live="polite"></div></div>' +
     '</div>' +
   '</div>';
 }

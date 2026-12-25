@@ -54,7 +54,8 @@ export function normalizeMuisBinds(binds, keyBinds = {}) {
   for (const [a] of MUIS_ACTIES) {
     const b = binds[a];
     if (!geldigeBron(b) || b === STANDAARD[a]) continue;
-    if (b.startsWith('toets:') && toetsBezet(keyBinds, b.slice(6))) continue;
+    // '=' was vrij voor de muisacties tot 'snel eten' erbij kwam: een bewaarde muisindeling daarop blijft staan, zolang de speler die actie niet zelf herbond
+    if (b.startsWith('toets:') && toetsBezet(keyBinds, b.slice(6)) && !(b === 'toets:=' && !keyBinds['='] && toetsBezet(keyBinds, '=') === '=')) continue;
     out[a] = b;
   }
   for (const [a] of MUIS_ACTIES) { const b = muisBron(out, a); if (gebruikt.has(b)) { delete out[a]; } gebruikt.add(muisBron(out, a)); }

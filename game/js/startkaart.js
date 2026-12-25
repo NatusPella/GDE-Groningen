@@ -24,17 +24,17 @@ export const STARTKAART = {
   carbid: {
     titel: 'Carbid schieten', doel: 'Vijf schoten op de balen, de tonnen en de stroman',
     medailles: ['45 punten', '80 punten', '120 punten'], beloning: '€20, €45 of €90 per medaille; goud betaalt één keer per dag vol, daarna €15; plus loopbaanpunten',
-    kern: '[A] [D] [W] [S] richten · {SPACE} water · [E] aansteken',
+    kern: '{A} {D} {W} {S} richten · {SPACE} water · {E} aansteken',
   },
   kermis: {
     titel: "Botsauto's", doel: 'Bots de anderen in de flank, 75 seconden lang',
     medailles: ['60 punten', '110 punten', '160 punten'], beloning: 'een ritje kost €3; €5, €12 of €25 per medaille, plus loopbaanpunten',
-    kern: '[W] [S] gas en achteruit · [A] [D] sturen',
+    kern: '{W} {S} gas en achteruit · {A} {D} sturen',
   },
   hoogvlieger: {
     titel: 'Reuzenrad', doel: 'Draai mee in het rad en kijk over de stad uit',
     medailles: null, beloning: 'een ritje kost €2; prestaties bij 1 en 5 ritjes, je teller staat in Te doen', // G42: medailles voor ritjes bestonden niet
-    kern: '[E] instappen · {MOUSE} of {ARROWS} om je heen kijken',
+    kern: '{E} instappen · {MOUSE} of {ARROWS} om je heen kijken',
   },
   geheimen: {
     titel: 'Geheimpjes', doel: 'Vind de kleine dingen die niemand je aanwijst',
@@ -44,77 +44,77 @@ export const STARTKAART = {
   drift: {
     titel: 'Driftzones', doel: 'Glijd door de bocht en houd je reeks vast',
     medailles: ['1.500 punten', '3.500 punten', '7.000 punten'], beloning: 'eenmalige premie per medaille en loopbaanpunten',
-    kern: '[W] gas · {SPACE} handrem in de bocht',
+    kern: '{W} gas · {SPACE} handrem in de bocht',
   },
   discgolf: {
     titel: 'Discgolf', doel: 'Negen manden in het Stadspark met zo min mogelijk worpen',
     medailles: ['6 boven par', '1 boven par', '2 onder par'], beloning: 'alleen €20 premie per ronde, samen prijzengeld per plek; plus loopbaanpunten',
-    kern: '[A] [D] richten · houd {SPACE} en laat los om te gooien',
+    kern: '{A} {D} richten · houd {SPACE} en laat los om te gooien',
   },
   pitchputt: {
     titel: 'Pitch & putt', doel: 'Zes korte banen op de golfbaan',
     medailles: ['7 boven par', '3 boven par', 'op par of beter'], beloning: 'alleen €15 premie per ronde, samen prijzengeld per plek; plus loopbaanpunten',
-    kern: '[A] [D] richten · houd {SPACE} en laat los',
+    kern: '{A} {D} richten · houd {SPACE} en laat los',
   },
   penalty: {
     titel: 'Penaltyserie Euroborg', doel: 'Vijf penalty’s op de keeper van Grunn-achtig',
     medailles: ['2 doelpunten', '3 doelpunten', '5 doelpunten'], beloning: '€10 premie vanaf brons, samen prijzengeld per plek; plus loopbaanpunten',
-    kern: '[A] [D] [W] [S] richten · houd {SPACE} en laat los',
+    kern: '{A} {D} {W} {S} richten · houd {SPACE} en laat los',
   },
   voetbal: {
     titel: 'Wedstrijd spelen', doel: 'Een echte wedstrijd met commentaar, kaarten en herhalingen, ook als competitie',
     medailles: ['Winst', 'Winst met de nul', 'Winst met een hattrick'], beloning: 'prijzengeld per uitslag en loopbaanpunten',
-    kern: '[W] [A] [S] [D] lopen · [F] [E] passen · {SPACE} schot',
+    kern: '{W} {A} {S} {D} lopen · {F} {E} passen · {SPACE} schot',
   },
   skatepark: {
     titel: 'Skatepark', doel: 'Negentig seconden trucs, met een keten die oploopt',
     medailles: ['1.200 punten', '3.200 punten', '6.500 punten'], beloning: '€10 premie vanaf brons, plus loopbaanpunten',
-    kern: '[W] duwen · {SPACE} ollie · [E] kickflip',
+    kern: '{W} duwen · {SPACE} ollie · {E} kickflip',
   },
   kartbaan: {
     titel: 'Karten in Ulrum', doel: 'Drie ronden tegen drie rijders',
     medailles: ['derde', 'tweede', 'eerste'], beloning: '€80, €50, €30 of €10 per plek, plus loopbaanpunten',
-    kern: '[W] gas · [S] rem · {SPACE} handrem in de bocht',
+    kern: '{W} gas · {S} rem · {SPACE} handrem in de bocht',
   },
   ringrace: {
     titel: 'Ringrace', doel: 'Eén rondje ringweg tegen vier tegenstanders',
     medailles: ['derde', 'tweede', 'eerste'], beloning: 'prijzengeld per plek en loopbaanpunten',
-    kern: '[W] gas · [S] rem · [A] [D] sturen',
+    kern: '{W} gas · {S} rem · {A} {D} sturen',
   },
   zwembad: {
     titel: 'Zwembad Het Natte Papier', doel: 'Honderd meter, vier baantjes',
     medailles: ['binnen 1:40', 'binnen 1:16', 'binnen 1:04'], beloning: 'je record en je prestaties',
-    kern: '{SPACE} duiken · [A] [D] om en om zwemmen',
+    kern: '{SPACE} duiken · {A} {D} om en om zwemmen',
   },
   klimtoren: {
     titel: 'Klimtoren Zernike', doel: 'Twaalf meter omhoog zonder je armen te verliezen',
     medailles: ['binnen 1:20', 'binnen 0:48', 'binnen 0:30'], beloning: 'prijzengeld per plek en loopbaanpunten',
-    kern: 'Houd [A] en [D] vast, laat één hand los om hoger te grijpen',
+    kern: 'Houd {A} en {D} vast, laat één hand los om hoger te grijpen',
   },
   waterski: {
     titel: 'Waterskiën bij het Grunopark', doel: 'Zwaai om de boeien en spring over de golven',
     medailles: ['650 punten', '1.300 punten', '2.200 punten'], beloning: '€10 premie vanaf brons, je record en je prestaties',
-    kern: '[A] [D] leunen · {SPACE} springen',
+    kern: '{A} {D} leunen · {SPACE} springen',
   },
   vliegschool: {
     titel: 'Vliegschool De Windwijzer', doel: 'Haal de twintig lessen van de vliegschool',
     medailles: ['één les', 'alle lessen', 'overal goud'], beloning: 'geld en loopbaanpunten per les',
-    kern: '[W] [S] gas · [A] [D] sturen · {SPACE} neus omhoog',
+    kern: '{W} {S} gas · {A} {D} sturen · {SPACE} neus omhoog',
   },
   carillon: {
     titel: 'Carillon', doel: 'Speel het deuntje zuiver op de klokken van de Martinitoren',
     medailles: ['50% goed', '75% goed', '92% goed'], beloning: 'je record en je prestaties',
-    kern: '[Q] [E] deuntje kiezen · {SPACE} spelen',
+    kern: '{Q} {E} deuntje kiezen · {SPACE} spelen',
   },
   pannenkoek: {
     titel: 'Pannenkoekenschip', doel: 'Bak en serveer twee minuten lang',
     medailles: ['400 punten', '700 punten', '1.000 punten'], beloning: '€20 premie als je iemand bedient, je record en je prestaties',
-    kern: '[1] [2] [3] beslag en draaien · [Q] [W] [E] [R] serveren',
+    kern: '{1} {2} {3} beslag en draaien · {Q} {W} {E} {R} serveren',
   },
   hengelen: {
     titel: 'Hengelen', doel: 'Haal de zwaarste vis binnen; overal aan het water mag vrij',
     medailles: ['4 kg', '7,5 kg', '12 kg'], beloning: 'vangstgeld per vis, €10 premie per ronde met vangst en je visboek',
-    kern: '[I] vrij hengelen · {SPACE} uitgooien en binnenhalen',
+    kern: '{I} vrij hengelen · {SPACE} uitgooien en binnenhalen',
   },
   boeren: {
     titel: 'Boerenwerk', doel: 'Vier werkgangen op je eigen akker',
@@ -124,12 +124,12 @@ export const STARTKAART = {
   wandeling: {
     titel: 'Wandeling Winsum', doel: 'Loop in volgorde langs de vijf stempelposten',
     medailles: ['rustig tempo', 'doorlopen', 'stevig doorstappen'], beloning: 'je record en je prestaties',
-    kern: 'Loop naar de volgende post · [Backspace] stopt',
+    kern: 'Loop naar de volgende post · {BACKSPACE} stopt',
   },
   snackketen: {
     titel: 'Kroketkoning', doel: 'Koop snackbars, verbouw ze en leeg de kassa',
     medailles: null, beloning: 'omzet per minuut; de kassa is van jou',
-    kern: '[E] kopen, verbouwen of de kassa legen',
+    kern: '{E} kopen, verbouwen of de kassa legen',
   },
   evenementen: {
     titel: 'Evenementen', doel: 'Bezoek de markten, optochten, kermissen en concerten van de agenda',
@@ -139,27 +139,27 @@ export const STARTKAART = {
   regatta: {
     titel: 'Zeilregatta', doel: 'Rond twee keer alle tonnen in de juiste volgorde',
     medailles: ['tot 1,6× de richttijd', 'tot 1,25× de richttijd', 'binnen de richttijd'], beloning: 'prijzengeld per medaille en loopbaanpunten',
-    kern: '[Q] zeil aan · [Z] zeil los',
+    kern: '{Q} zeil aan · {Z} zeil los',
   },
   safehuis: {
     titel: 'Safehuizen', doel: 'Koop of verdien een eigen woning in elk gebied',
     medailles: null, beloning: 'een eigen huis: slapen, garage en onderduiken',
-    kern: '[E] bij de deur',
+    kern: '{E} bij de deur',
   },
   pvparena: {
     titel: 'PvP-arena', doel: 'Vecht met twee tot acht spelers, zonder blijvend verlies',
     medailles: null, beloning: 'een beloning per team; verliezen kost niets',
-    kern: '[E] vraagt een ronde aan',
+    kern: '{E} vraagt een ronde aan',
   },
   vluchtdienst: {
     titel: 'Vluchtdienst', doel: 'Vlieg door twee poorten en land zacht op het tweede veld',
     medailles: ['gehaald', 'op tijd', 'alles goed'], beloning: 'vluchtloon in geld en loopbaanpunten',
-    kern: '[W] [S] gas · {SPACE} neus omhoog · [K] kleppen',
+    kern: '{W} {S} gas · {SPACE} neus omhoog · {K} kleppen',
   },
   vaardienst: {
     titel: 'Kadedienst', doel: 'Vaar de drie kades in volgorde langs',
     medailles: ['gehaald', 'op tijd', 'alles goed'], beloning: '€100-150 per dienst',
-    kern: '{G} start in de rondvaartboot · [W] [S] gas en rem · [A] [D] sturen',
+    kern: '{G} start in de rondvaartboot · {W} {S} gas en rem · {A} {D} sturen',
   },
 };
 

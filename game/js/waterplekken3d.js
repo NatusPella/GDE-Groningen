@@ -6,6 +6,7 @@ import { hoofdspeler } from './players.js';
 import { dropWaterParts } from './propfilter.js';
 import { createCalmGate } from './tilestream.js';
 import { cellNeedsRebuild, cellDistance } from './tilecache.js';
+import { fetchJsonCached } from './jsoncache.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 
 // Waterplekken (#23, #7, scripts/world/waterplekken.mjs -> game/waterplekken.json): sluizen,
@@ -32,7 +33,7 @@ let tick = 10; // tien beelden na streekplekken3d, zodat de twee nooit in hetzel
 function load() {
   if (cellen) return;
   cellen = new Map();
-  fetch(new URL('waterplekken.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => {
+  fetchJsonCached('waterplekken.json').then((j) => {
     if (!j || !Array.isArray(j.plekken)) return;
     for (const p of j.plekken) { const k = celVan(p.x, p.y); (cellen.get(k) || cellen.set(k, []).get(k)).push(p); }
   }).catch((e) => console.warn('waterplekken not loaded', e && e.message));

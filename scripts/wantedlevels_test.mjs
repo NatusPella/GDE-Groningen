@@ -43,7 +43,7 @@ console.log(`${n - fails}/${n} ok`);
   const leeg = zoekTeller(undefined, undefined, undefined, undefined);
   c(Number.isFinite(leeg.rest) && Number.isFinite(leeg.totaal) && leeg.totaal === cooldownOf(levelOf(1)), 'teller: lege invoer valt terug op een ster, zonder NaN');
   const hud = (await import('node:fs')).readFileSync(new URL('../game/js/hud_panel.js', import.meta.url), 'utf8');
-  c(/maakWidget\('teller', els\.objRegel, \{ eenheid: 's', label: 'Tot een ster minder' \}\)/.test(hud), 'HUD: de zoektocht staat als tellerwidget onder de doelregel');
+  c(/els\.searchBar\.style\.width = w/.test(hud) && /tot een ster minder/.test(hud), 'HUD: de zoektocht is de balk bij oog en sterren, met de seconden voor de schermlezer');
   c(!/\$\{rest\}s uit het zicht voor een ster minder/.test(hud), 'HUD: de seconden staan niet meer in de zin');
   if (bad3) process.exitCode = 1; else console.log('zoekteller ok');
 }

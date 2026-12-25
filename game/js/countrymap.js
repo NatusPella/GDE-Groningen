@@ -197,9 +197,10 @@ export function drawCountryDetail(ctx, x0, y0, x1, y1, pxPerM, st, opts = null) 
     ctx.fill();
   }
 
-  // polder roads
+  // polder roads: a dark casing with the white street fill inside it (the palette of the city map)
+  const roadW = Math.max(px(st.roadMin * 0.8), ROAD_W);
   ctx.strokeStyle = st.road;
-  ctx.lineWidth = Math.max(px(st.roadMin * 0.8), ROAD_W);
+  ctx.lineWidth = roadW + px(1.4);
   ctx.beginPath();
   for (let bx = bx0; bx <= bx1; bx++) {
     for (let by = by0; by <= by1; by++) {
@@ -207,6 +208,9 @@ export function drawCountryDetail(ctx, x0, y0, x1, y1, pxPerM, st, opts = null) 
       if (edgeRoad(bx, by, 1)) segOut(bx * BLOCK, by * BLOCK + C, (bx + 1) * BLOCK, by * BLOCK + C, 60);
     }
   }
+  ctx.stroke();
+  ctx.strokeStyle = st.roadFill;
+  ctx.lineWidth = roadW;
   ctx.stroke();
   ctx.restore();
 

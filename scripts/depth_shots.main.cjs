@@ -62,7 +62,7 @@ app.whenReady().then(async () => {
   const port = srv.address().port;
   session.defaultSession.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(http:\/\/127\.0\.0\.1:|devtools:|data:|blob:)/.test(d.url) }));
   const win = new BrowserWindow({ width: 1280, height: 720, show: false, webPreferences: { backgroundThrottling: false, contextIsolation: true } });
-  win.webContents.on('console-message', (e, level, msg) => console.log('[pagina]', msg));
+  win.webContents.on('console-message', (e) => console.log('[pagina]', e.message));
   win.webContents.on('render-process-gone', (e, d) => { console.log('[pagina] weg', d.reason); app.exit(3); });
   await win.loadURL(`http://127.0.0.1:${port}/?only=${encodeURIComponent(ONLY)}&tag=${TAG}`);
   const t0 = Date.now();

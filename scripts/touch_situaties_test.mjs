@@ -231,6 +231,11 @@ ok(labelFor('trekker', 'x') === 'Ontkoppelen' && labelFor('pigeon', 'x') === 'Me
   ok(links.length === 2 && !rs.some((r) => r.name === 'Hef'), '800x360: de linkerknoppen van de auto staan er (Vuur, Rem; geen Hef)', rs.map((r) => r.name));
   ok(links.every((r) => !hit(r, mm)), '800x360: geen aanraakknoop raakt de minimap', links.map((r) => [r.name, Math.round(r.x), Math.round(r.y), Math.round(r.w)]));
   ok(links.every((r) => r.x >= mm.x + mm.w), '800x360: de linkerknoppen beginnen rechts van de minimap', { kaart: mm, knoppen: links.map((r) => Math.round(r.x)) });
+  // gemeten in Electron (touch=1): op 844x390 staat de minimap op 35..173 px (rand 49 px door hudEdge); RENNEN lag op 163
+  const m844 = hudMinimap({ width: 844, height: 390 });
+  ok(Math.abs(m844.x - 35) < 2 && Math.abs(m844.x + m844.w - 173) < 2, '844x390: het model plaatst de minimap waar de HUD hem zet (rand van hudEdge, niet 24 px)', m844);
+  const r844 = touchRects('foot', { width: 844, height: 390 }).find((r) => r.name === 'Rennen');
+  ok(r844 && r844.x >= m844.x + m844.w, '844x390: Rennen begint rechts van de minimap', { rennen: r844 && Math.round(r844.x), kaartRand: Math.round(m844.x + m844.w) });
   // portret: dezelfde kolom zakt tot boven de kaart, met de onderkant vrij
   const pmm = hudMinimap({ width: 360, height: 800 });
   const prs = touchRects('vehicle', { width: 360, height: 800 }).filter((r) => ['Vuur', 'Hef', 'Rem'].includes(r.name));

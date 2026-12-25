@@ -17,7 +17,7 @@ export function picnicPeople(spots) {
   spots.forEach((s, i) => {
     const people = 1 + (s.r > 0.45 ? 1 : 0);
     for (let k = 0; k < people; k++) {
-      const off = k ? 0.5 : -0.5;
+      const off = k ? 0.7 : -0.7;   // 1,4 m uit elkaar: de gestrekte benen van de een raken de opgetrokken benen van de ander niet (#1756)
       out.push({
         spot: i, k, x: s.x + Math.cos(s.a) * off, y: s.y - Math.sin(s.a) * off,
         ry: s.a + (k ? Math.PI : 0) + (s.r - 0.5) * 0.6, pose: (i + k) % SIT_GROUND.length,

@@ -6,7 +6,6 @@ import { STAD3_ALL_PLACES } from './landmarks/stad3places.js';
 export const LANDMARK_LINES = {
   Martinitoren: 'd’Olle Grieze. Zeshonderd jaar oud en nog steeds de langste van Stad.',
   Martinikerk: 'Achthonderd jaar kerk. De klokken lopen een minuut voor, voor de zekerheid.',
-  'Grote Markt': 'Het grootste plein van de Stad. Hier wordt gevierd, gedemonstreerd en geparkeerd.',
   Vismarkt: 'Hier wordt al sinds de middeleeuwen vis verkocht. En gezeurd.',
   'Der Aa-kerk': 'De kerk van de schippers. De toren is drie keer omgevallen, ze bouwen gewoon door.',
   'Forum Groningen': 'Boeken, films en een dakterras. Het gebouw staat een beetje scheef. Expres.',
