@@ -73,7 +73,7 @@ export async function startMockGuest(opts) {
     const w = session.world();
     if (w && (log.samples.length === 0 || t - log.samples[log.samples.length - 1].t >= 1)) { kort(log.samples); log.samples.push({ t: +t.toFixed(1), status: session.status, slot: session.slot, hostT: +w.hostT.toFixed(2), players: w.players.map((p) => ({ slot: p.slot, x: +p.x.toFixed(1), y: +p.y.toFixed(1) })), shared: w.shared, mission: w.mission, entities: w.entities.length }); }
   }, 1000 / 60);
-  g.stop = async () => { g.stopped = true; clearInterval(g.timer); try { session.leave(); } catch (e) { /* al weg */ } await new Promise((res) => setTimeout(res, 200)); try { await core.stop(); } catch (e) { /* al weg */ } };
+  g.stop = async () => { g.stopped = true; clearInterval(g.timer); sim.loss = 0; /* het vertrekbericht gaat op een echte TCP-lijn niet verloren */ try { session.leave(); } catch (e) { /* al weg */ } await new Promise((res) => setTimeout(res, 200)); try { await core.stop(); } catch (e) { /* al weg */ } };
   // een tijdelijke verbreking van het netwerk (kabel eruit) of herstel
   g.cut = () => { sim.cut = true; };
   g.restore = () => { sim.cut = false; };
