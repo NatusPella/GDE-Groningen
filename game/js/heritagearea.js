@@ -53,6 +53,9 @@ export const HERITAGE_AREAS = [
     // midden. Binnen deze straal: klinkers (monumentdecor3d.js), geen grasplukken (grass.js) en geen kaartbomen (tilegreenery.js); de
     // linden staan op de ring met een hoge stam, zodat hun kruinen boven het beeld van het monument blijven.
     plein: { at: [42470, 22806], radius: 21, ring: 18.5 },
+    // #1846: de stapcirkels van M30 op de drie bolwerken (missions_akte6.js, straal 9 m) zijn open wal: daar staan geen kaartbomen
+    // (de bomen uit het kroonhoogtemodel zetten er een midden in de cirkel). Alleen bomen; gras en klinkers niet.
+    boomvrij: { at: [[42574, 22729], [42580, 22889], [42375, 22792]], radius: 10 },
   },
   // Appingedam (#1221, tweede gebied): de oude kern langs het Damsterdiep met de hangende keukens. Milder dan Bourtange: het is een
   // levend stadje, dus geen vesting, wallen, kanonnen of plein, maar wel klinkers, historische gevels, geen auto's op de smalle
@@ -139,6 +142,11 @@ export function monumentPleinAt(x, y, pad = 0) {
     if (p && Math.hypot(x - p.at[0], y - p.at[1]) <= p.radius + pad) return p;
   }
   return null;
+}
+
+// Staat (x, y) in een open plek van een monumentgebied waar geen kaartboom hoort (#1846)?
+export function monumentBoomvrijAt(x, y) {
+  return HERITAGE_AREAS.some((z) => z.boomvrij && z.boomvrij.at.some((p) => Math.hypot(x - p[0], y - p[1]) <= z.boomvrij.radius));
 }
 
 // Mag dit straatmeubilair-soort (furniture k) hier staan?

@@ -6,6 +6,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 const { fitStreetSpace, isStreetSpaceRoad } = await import('./world/road_streetspace.mjs');
 const { SW } = await import('../game/js/roadrules.js');
+const { narrowRoadsAtFacades } = await import('./world/road_facades.mjs');
 
 let n = 0, fails = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { fails++; console.log('FAIL ' + m + (info ? ' (' + info + ')' : '')); } };
@@ -35,6 +36,14 @@ const box = (x0, y0, x1, y1) => ({ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
   ok(open.width === 5, 'met één gevel blijft de breedte');
 }
 
+// een schuurtje vlak naast de hartlijn, tussen de meetpunten door: niet zo breed vullen dat het diep in de rijbaan staat (#1846)
+{
+  const r = { pts: [[0, 0], [60, 0]], type: 'living_street', cat: 'minor', width: 4, widthSrc: 'class', sw: SW.NONE };
+  const box2 = (x0, y0, x1, y1) => ({ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]] });
+  fitStreetSpace([r], [box2(-5, -14, 65, -4.6), box2(-5, 4.6, 65, 14), box2(8, 1.2, 11, 4)]);
+  ok(r.width <= 2 * (1.2 + 2) && r.width >= 4, 'de breedte houdt rekening met het schuurtje', r.width);
+}
+
 // de echte Weeshuisgang uit een gebouwde wereld (alleen lezen)
 const W = process.env.GAME_WORLD;
 if (W && fs.existsSync(path.join(W, 'index.json'))) {
@@ -49,13 +58,22 @@ if (W && fs.existsSync(path.join(W, 'index.json'))) {
   const blob = G.decodeBlob(new Uint8Array(zlib.inflateRawSync(buf)));
   const sec = (ty) => (blob.sections.find((s) => s.type === ty) || { rows: [] }).rows;
   const roads = sec(G.SECTION.ROADS).map((r) => ({ ...r, pts: r.pts.map((p) => p.slice()) }));
-  const gang = roads.find((r) => r.gid === 355);
+  // Op naam en niet op gid: een nieuwe bouw geeft andere gid's en knipt de steeg bij de gevels in stukken (#1846).
+  // Het langste stuk terug op de klasbreedte en de twee passes van de bouw eroverheen (vullen, dan smallen bij gevels).
+  const lengte = (r) => r.pts.reduce((t, p, k) => (k ? t + Math.hypot(p[0] - r.pts[k - 1][0], p[1] - r.pts[k - 1][1]) : 0), 0);
+  const gang = roads.filter((r) => r.name === 'Weeshuisgang').sort((p, q) => lengte(q) - lengte(p))[0];
+  ok(!!gang && lengte(gang) > 60, 'de Weeshuisgang staat op de tegel');
   if (gang) {
-    gang.svc = 'alley'; // (de oude wereld kent svc nog niet; OSM: service=alley)
-    const before = gang.width;
-    fitStreetSpace(roads, sec(G.SECTION.BUILDINGS));
-    ok(gang.width > before + 1, 'Weeshuisgang: breder dan de 4 m van de klasse', `${before} -> ${gang.width}`);
-    console.log(`  Weeshuisgang: ${before} m -> ${gang.width} m, ${gang.pts.length} punten`);
+    const huizen = sec(G.SECTION.BUILDINGS);
+    Object.assign(gang, { svc: 'alley', width: 4, widthSrc: 'class', sw: 0 }); // (een oude wereld kent svc nog niet; OSM: service=alley)
+    fitStreetSpace([gang], huizen);
+    const gevuld = gang.width;
+    ok(gevuld > 5, 'Weeshuisgang: breder dan de 4 m van de klasse', `4 -> ${gevuld}`);
+    const stukken = [{ ...gang }];
+    narrowRoadsAtFacades(stukken, huizen);
+    const breed = stukken.filter((r) => r.width > 5).reduce((t, r) => t + lengte(r), 0);
+    ok(breed > 20, 'Weeshuisgang: een bouwblok dat alleen de uiteinden raakt smalt niet de hele steeg in', `${breed.toFixed(0)} m breder dan 5 m`);
+    console.log(`  Weeshuisgang: gevuld tot ${gevuld} m, na de gevels ${stukken.map((r) => `${r.width} m over ${lengte(r).toFixed(0)} m`).join(', ')}`);
   }
 } else console.log('  (geen GAME_WORLD: de Weeshuisgang overgeslagen)');
 

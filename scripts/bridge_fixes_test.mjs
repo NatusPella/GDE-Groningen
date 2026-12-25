@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import './node3d.mjs';
-import { setBridgeFixes, applyBridgeFix, bridgeFixFor, loadBridgeFixes } from '../game/js/bridgefixes.js';
+import { setBridgeFixes, applyBridgeFix, bridgeFixFor, bridgeFixAt, loadBridgeFixes } from '../game/js/bridgefixes.js';
 import { ridesOnSpan } from '../game/js/movablebridges.js';
 import { gradeLimit, GRADE_TOL } from '../game/js/roadprofile.js';
 import { bridgeGradeFindings } from './world/bridge_grade_audit.mjs';
@@ -48,7 +48,7 @@ ok('explicit profile applied', applyBridgeFix(w.deck) && w.deck.z.every((q) => q
 ok('a profile of the wrong length is refused', (() => { const v = mk().deck; setBridgeFixes({ fixes: [{ gid: 1, z: [0, 0] }] }); return applyBridgeFix(v) === false; })());
 // by place (#1184, #1712): an entry with an id finds its way after a rebuild that handed out other gids
 {
-  const { bridgeFixId, bridgeFixAt } = await import('../game/js/bridgefixes.js');
+  const { bridgeFixId } = await import('../game/js/bridgefixes.js');
   const d = mk().deck;
   const id = bridgeFixId(d);
   setBridgeFixes({ versie: 1, fixes: [{ gid: 1, id, n: 4, profiel: 'straat' }] });
@@ -160,11 +160,14 @@ else {
   const raw = await auditWorld(world, { fixes: false });
   const fixed = await auditWorld(world, { fixes: true });
   ok('the fixes find their ways in the world', fixed.applied === file.fixes.length, `${fixed.applied} of ${file.fixes.length}`);
-  ok('before: the lift bridge deck is too steep (the measurement the fixes were written on)', raw.steep.some((f) => f.gid === file.fixes[0].gid && f.grade > 0.1));
-  ok('after: no fixed bridge is steep, a stub or a rider left', ![...fixed.steep, ...fixed.stubs, ...fixed.riders].some((f) => file.fixes.some((x) => x.gid === f.gid)));
+  // the gids change with every build: which way of this world an entry is about comes from its place, as in the game (#1846)
+  const { roads } = await loadBridgeRoads(world, { around: [-90, 2980], radius: 150 });
+  const entryOf = new Map(roads.map((r) => [r.gid, bridgeFixAt(r)]).filter(([, f]) => f));
+  ok('every entry finds a way round the bridge', entryOf.size === file.fixes.length, `${entryOf.size} of ${file.fixes.length}`);
+  ok('before: the lift bridge deck is too steep (the measurement the fixes were written on)', raw.steep.some((f) => entryOf.get(f.gid)?.gid === file.fixes[0].gid && f.grade > 0.1), JSON.stringify(raw.steep.map((f) => [f.name, f.grade])));
+  ok('after: no fixed bridge is steep, a stub or a rider left', ![...fixed.steep, ...fixed.stubs, ...fixed.riders].some((f) => entryOf.has(f.gid)));
   ok('the list of what is left only shrinks (steep <= 1, riders <= 6)', fixed.steep.length <= 1 && fixed.riders.length <= 6, `steep ${fixed.steep.length}, riders ${fixed.riders.length}`);
   // the heights at every joint of the bridge agree (all at street level)
-  const { roads } = await loadBridgeRoads(world, { around: [-90, 2980], radius: 150 });
   for (const r of roads) applyBridgeFix(r);
   const near = roads.filter((r) => r.pts.some((p) => Math.hypot(p[0] + 90, p[1] - 2980) < 45));
   const key = (p) => Math.round(p[0] * 100) + ',' + Math.round(p[1] * 100);

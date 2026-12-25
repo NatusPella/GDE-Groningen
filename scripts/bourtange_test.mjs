@@ -127,7 +127,9 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
   for (const key of ['bolwerk1', 'bolwerk2', 'bolwerk3']) {
     ok(waterDist(BOURTANGE[key][0], BOURTANGE[key][1]) >= RADIUS[key], `${key}: de cirkel van de stap valt niet in de gracht`);
     ok(map.canWalkOut(BOURTANGE[key][0], BOURTANGE[key][1], RADIUS[key]), `${key}: de hele walcirkel is beloopbaar`);
-    ok(map.treesNear(BOURTANGE[key][0], BOURTANGE[key][1], RADIUS[key]).length === 0, `${key}: geen boom in de stapcirkel`);
+    // treesNear geeft de bomen van de rastercellen rond het punt (ook tientallen meters verder): zelf op afstand zeven
+    const inCirkel = map.treesNear(BOURTANGE[key][0], BOURTANGE[key][1], RADIUS[key]).filter((t) => Math.hypot(t[0] - BOURTANGE[key][0], t[1] - BOURTANGE[key][1]) <= RADIUS[key]);
+    ok(inCirkel.length === 0, `${key}: geen boom in de stapcirkel`, JSON.stringify(inCirkel));
     // een bolwerk is een wal en geen brugdek of steiger: de speler staat er droog, niet op een brug tussen het water (beeld #953)
     let wet = 0, brug = 0;
     for (let a = 0; a < 16; a++) {

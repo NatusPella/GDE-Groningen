@@ -62,6 +62,16 @@ function roadDist(x, y, cap = 60) {
   return d;
 }
 
+// het eigen stuk van een auto naast de weg: tot de dichtstbijzijnde weg waar hij mag rijden. Een fietspad op 2 m
+// is voor een auto geen weg; de lijn van daar naar de rijweg is dan geen fout van de planner (#1846)
+function carDist(x, y, cap = 500) {
+  let d = cap;
+  const meet = (r) => { for (let i = 0; i < r.pts.length - 1; i++) d = Math.min(d, segD(x, y, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1])); };
+  for (const r of map.roadsNear(x, y, cap)) if (r.cat !== 'foot' && r.cat !== 'cycle' && !r.busOnly && roadAllowed(r, 'auto') !== false) meet(r);
+  for (const r of roadNet) if (r.pts && roadAllowed(r, 'auto') !== false && r.cat !== 'foot' && r.cat !== 'cycle') meet(r);
+  return d;
+}
+
 // off-road metres of a polyline (samples every 4 m > OFF_M from any road),
 // and the longest unbroken off-road stretch
 const OFF_M = 8;
@@ -180,7 +190,7 @@ for (const [kind, gen] of Object.entries(KINDS)) {
       R.updateRouting(0.1, w);
       const r2 = R.getActiveRoute();
       const o2 = r2 && r2.pts.length > 1 ? offroad(r2.pts) : null;
-      const own2 = Math.min(roadDist(w.player.x, w.player.y, 500), 500) + Math.min(roadDist(tx, ty, 500), 500);
+      const own2 = (inVehicle ? carDist(w.player.x, w.player.y) : Math.min(roadDist(w.player.x, w.player.y, 500), 500)) + Math.min(roadDist(tx, ty, 500), 500);
       const bad = !r2 || r2 === r || r2.pts.length < 2 || Math.hypot(r2.pts.at(-1)[0] - tx, r2.pts.at(-1)[1] - ty) > Math.max(60, roadDist(tx, ty, 500) + 20) || o2.off - own2 > excess + 50;
       if (bad) tot.rerouteBad++;
       reroute = bad ? ' REROUTE-BAD' : '';
