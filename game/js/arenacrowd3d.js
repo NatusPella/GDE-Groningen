@@ -109,6 +109,19 @@ function drawBoard(s, lines) {
   s.board.tex.needsUpdate = true;
 }
 const FLOOD_I = 2.2;   // de sterkte van het vloedlicht bij een avondwedstrijd (hemisphere; het daglicht staat dan op 1,3 tot 1,6)
+// Het veld in het licht van de masten (beeld 29-11: een wedstrijd in het donker was bijna zwart): één extra halfrond licht, alleen aan in een
+// avondwedstrijd. Het staat vanaf de opbouw van de scène (scene3d.js) voorgoed DIRECT in de scène, met intensiteit 0: het aantal halfronde
+// lichten zit in de programmasleutel van three, dus een licht dat met het publiek verschijnt of verdwijnt liet elk verlicht materiaal in beeld
+// opnieuw linken, seconden stilstand bij het naderen van de Euroborg (#1534, #1713). Niet in `root` zetten en nooit op visible = false.
+let flood = null;
+export function arenaFlood(scene) {
+  if (!flood) {
+    flood = new THREE.HemisphereLight(0xfff0d2, 0x3c4a32, 0); flood.name = 'stadion-vloedlicht';
+    flood.position.set(ARENA.x, 1, ARENA.y);   // de richting van een halfrond licht is zijn positie: dezelfde als toen het in de stadiongroep hing
+  }
+  if (flood.parent !== scene) scene.add(flood);
+  return flood;
+}
 function buildLights(s) {
   const mat = new THREE.MeshBasicMaterial({ color: dsWereld(0xfff1c9), toneMapped: false }), g = new THREE.BoxGeometry(1.4, 0.8, 0.3);
   const lights = new THREE.InstancedMesh(g, mat, 24); lights.frustumCulled = false; lights.name = 'stadium-licht';
@@ -117,8 +130,6 @@ function buildLights(s) {
     m.makeTranslation(sx * (ARENA.halfB + 9) + (c - 1) * 1.7, 24.6 + r * 1.0, sy * (ARENA.halfL + 9)); lights.setMatrixAt(k++, m);
   }
   lights.count = 24; lights.visible = false; s.root.add(lights); s.lights = lights;
-  // het veld in het licht van de masten (beeld 29-11: een wedstrijd in het donker was bijna zwart): één extra halfrond licht, alleen aan in een avondwedstrijd; staat er altijd in (intensiteit 0) zodat de shaders niet opnieuw compileren
-  s.flood = new THREE.HemisphereLight(0xfff0d2, 0x3c4a32, 0); s.flood.name = 'stadion-vloedlicht'; s.root.add(s.flood);
 }
 function circleTexture() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), g = x.createRadialGradient(16, 16, 1, 16, 16, 15);
@@ -219,6 +230,7 @@ function layout(s, visibleFans, visibleStewards, now) {
 }
 
 export function dispose(scene) {
+  if (flood) flood.intensity = 0;
   if (!S) return;
   scene.remove(S.root);
   S.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.dispose) try { o.dispose(); } catch (e) { /* een InstancedMesh */ devWarn('arenacrowd3d', e); } });
@@ -228,6 +240,7 @@ export const arenaState = () => S;
 
 // scene: de THREE-scène; world: de wereld (player, dayNight, calendar, voetbalGame, settings via quality); quality: 'laag' | 'middel' | 'hoog' | 'ultra'.
 export function updateArena3D(scene, world, dt, quality = 'hoog') {
+  arenaFlood(scene).intensity = 0;
   arenaTick(world, dt);
   const p = hoofdspeler(world); if (!p) return;
   const px = p.inVehicle ? p.inVehicle.x : p.x, py = p.inVehicle ? p.inVehicle.y : p.y, d = Math.hypot(px - ARENA.x, py - ARENA.y);
@@ -247,7 +260,7 @@ export function updateArena3D(scene, world, dt, quality = 'hoog') {
   // het licht, het scorebord, de kraampjes, de lopers
   const lit = live.occ.lit && (live.night > 0.12 || live.hour >= 17.5 || live.hour < 7.5 || live.inMatch);
   s.lights.visible = !!lit;
-  if (s.flood) s.flood.intensity = lit && live.inMatch ? FLOOD_I * Math.min(1, (live.night || 0) * 1.6) : 0;
+  flood.intensity = lit && live.inMatch ? FLOOD_I * Math.min(1, (live.night || 0) * 1.6) : 0;
   drawBoard(s, boardLines(live.occ, live.sim));
   const sB = s.board.meshes; for (const m of sB) m.visible = live.occ.fill > 0 || live.occ.kind !== 'nacht';
   if (s.stalls) s.stalls.count = stallsOpen(live.occ) ? s.stallN : 0;

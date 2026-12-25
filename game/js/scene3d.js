@@ -247,6 +247,7 @@ import { compileTarget } from './compiletarget.js';
 import { createLinkPoll } from './linkpoll.js';
 import { programWatch } from './programwatch.js';
 import { withBorrowedSetLightsHidden } from './setlights.js';
+import { arenaFlood } from './arenacrowd3d.js';
 import { withParkedMaterials } from './launchcompile.js';
 import { waitCircleAt, playerWaits } from './wachtkring.js';
 
@@ -945,6 +946,7 @@ export function init3D(map) {
   // bleeds onto every downward-facing surface (car undersides, eaves).
   hemi = new THREE.HemisphereLight(0xb4cdea, 0x6f6454, 0.9);
   scene.add(hemi);
+  arenaFlood(scene); // het vloedlicht van de Euroborg staat er vanaf het begin, zodat het aantal lichten (en dus elke shader) gelijk blijft (#1534, #1713)
   sun = new THREE.DirectionalLight(0xffd29a, 3.3);
   sun.castShadow = true;
   applyShadowLevel('hoog');

@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Het beeld staat niet meer stil als je bij de Euroborg in de buurt komt of daar wegrijdt, ook onder de viaducten daar (#1534, #1713). Samen spelen: lokaal per speler.
 
 ## [0.72.0] - 2026-12-25
 - Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
