@@ -189,8 +189,9 @@ if [ -n "$STEAM" ]; then
 fi
 
 git tag -a "$TAG" -m "GDE Groningen $VERSION"
-git push -q
+# main laat geen directe push toe: eerst de tag (die de commit meeneemt), dan de releasecommit via een pull request
 git push -q origin "$TAG"
+node ../scripts/release/via_pr.mjs "release-$TAG" "Release $TAG" || echo "PR voor de releasecommit mislukt; draai later: node scripts/release/via_pr.mjs release-$TAG \"Release $TAG\""
 
 PRE=""
 case "$VERSION" in 0.*) PRE="--prerelease" ;; esac

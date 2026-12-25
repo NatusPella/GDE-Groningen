@@ -10,6 +10,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseVersie, isNieuwer, RELEASE_PREFIX } from '../game/js/updatecheck.js';
+import { viaPr } from './release/via_pr.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BESTAND = path.join(ROOT, 'update', 'latest.json');
@@ -61,7 +62,7 @@ export function main(argv = process.argv.slice(2)) {
   if (argv.includes('--push')) {
     execFileSync('git', ['add', 'update/latest.json'], { cwd: ROOT, stdio: 'inherit' });
     execFileSync('git', ['commit', '-q', '-m', `Updatebestand voor ${tag}`, '--', 'update/latest.json'], { cwd: ROOT, stdio: 'inherit' });
-    execFileSync('git', ['push', '-q', 'origin', 'HEAD:main'], { cwd: ROOT, stdio: 'inherit' });
+    viaPr(`updatebestand-${tag}`, `Updatebestand voor ${tag}`);
   }
   return 0;
 }

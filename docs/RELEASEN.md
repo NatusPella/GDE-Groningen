@@ -70,6 +70,7 @@ Wat dit niet afdekt, en dus een eigenaarsbesluit is (hier niet gedaan): `desktop
   verplichte AI-code-review) en schrijft één rapport. `desktop/release.sh` verifieert
   dat rapport vóór de build met `--verify`; zonder groen bewijs geen release. Zie
   [docs/RELEASEGATE.md](RELEASEGATE.md).
+- **Naar main alleen via een pull request** (besluit eigenaar, 25-12). `release.sh` en `update_manifest.mjs --push` doen dat met `scripts/release/via_pr.mjs`. GitHub Actions mag hier geen pull requests maken: meldt `release.yml` dat `update/latest.json` niet is bijgewerkt, draai die opdracht dan lokaal.
 - **CI op main.** De Tests-workflow draait sinds #576 ook bij een push naar `main`; op een push alleen de Linux-run (de Windows-run draait alleen op `main`, bij een fork-PR en met de hand; zie docs/ACTIONS.md "Limieten en beleid"). Zo staat er een groene meting op de commit waaruit getagd wordt.
 - **Lokaal vóór de tag.** `desktop/release.sh` draait vóór de versiebump `node scripts/run_tests.mjs` (dezelfde selectie als CI) en stopt bij rood. Nooduitgang voor een hotfix: `GDE_RELEASE_SKIP_TESTS=1`; de uitvoer zegt dan expliciet dat de suite niet gedraaid is.
 - **Tagvalidatie.** `scripts/release_builds.mjs` weigert een tag die niet `^v\d+\.\d+\.\d+$` is (de release 0.55.0 staat zonder `v`; zo'n tag valt niet stil terug op `desktop/package.json` meer).
