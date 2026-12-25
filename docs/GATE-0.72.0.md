@@ -10,6 +10,12 @@ Gedraaid op 25-12 met `node scripts/release_gate.mjs --stage=auto --from=v0.71.2
 - Vaarnetgegevens opnieuw uit de wereld gemaakt.
 - Uit de review: Overzicht van Land en bedrijf was weg (percelen, personeel, ketens en markt onbereikbaar); een gast zag bij Spelers de koppelcode met het IP-adres van de host; de bezoektelling op de webversie werd door de CSP geblokkeerd; inbraakbuit bleef hangen na het laden van een andere save.
 
+## Na de gate erbij gekomen
+
+- De PR's van 25-12 (per akte laden, toetsen per situatie, opslag in IndexedDB, Capacitor 9, Dependabot, testbank) staan in deze release; de review hierboven heeft die niet gezien.
+- Electron-verhaaltest op de samengevoegde code: geslaagd (45 stappen, 0 mislukte controles). Proef met oude en nieuwe versie op één profiel: spellen en prestaties per spel blijven behouden; wie teruggaat naar 0.71 ziet de stand van het moment van bijwerken.
+- Op de vaste startstroken stonden sinds het kroonhoogtemodel bomen in de aanloop (Eelde 125 m, nodig 249 m); gerepareerd en met `plane_start_test` op een verse wereld gecontroleerd.
+
 ## Per fase
 
 | Fase | Uitslag | Stand |
@@ -23,6 +29,8 @@ Gedraaid op 25-12 met `node scripts/release_gate.mjs --stage=auto --from=v0.71.2
 ## Wereldtests die rood blijven
 
 `road_route`, `route_quality` (1 fietsroute 2,29 keer de rechte weg; faalde al op de wereld van 18-12), `gebouwlod` (faalde al op 18-12), `bourtange` (bomen in de stapcirkel), `bridge_fixes` (de "voor"-meting klopt niet meer), `building_on_road` (5 nieuwe gevallen), `interieur_doorgang` (Munsterse Poort), `road_streetspace` (Weeshuisgang).
+
+Op de verse wereld van 25-12 zijn daarnaast rood (#1855): `geen_fake_randen`, `viaduct_doorloop`, `garage_kopen`, `grass_water_paved`, `tileworld`. Ook rood: `spraakdekking` (nieuwe gesproken regels zonder opname).
 
 `release.sh` draait daarom zonder de lokale testrun (`GDE_RELEASE_SKIP_TESTS=1`); de CI-suite is groen.
 
