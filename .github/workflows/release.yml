@@ -246,7 +246,7 @@ jobs:
 
       - name: Wereld uit world-build
         if: ${{ needs.plan.outputs.wereld_bron != 'vorige' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gde-world
           path: wereld
@@ -342,18 +342,18 @@ jobs:
         with:
           node-version: lts/*
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: build-*
           path: bijlagen
           merge-multiple: true
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-wereld
           path: bijlagen
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: testrapport
           path: rapport
@@ -403,7 +403,7 @@ jobs:
       VERSIE: ${{ needs.plan.outputs.versie }}
       SOORT: ${{ needs.plan.outputs.soort }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: releasepakket
           path: pakket

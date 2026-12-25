@@ -213,7 +213,7 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
 
       - name: De ruwe data
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gde-province-cache
           path: ${{ runner.temp }}/ruw
@@ -315,13 +315,13 @@ jobs:
           npm run stage -- --no-world
 
       - name: De ruwe data
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gde-province-cache
           path: ${{ runner.temp }}/ruw
 
       - name: De gebouwde wereld
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gde-world
           path: ${{ runner.temp }}/wereld
