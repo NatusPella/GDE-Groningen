@@ -1480,17 +1480,17 @@ function skipEarned(step) {
 }
 
 // Wat een overslag altijd tegenhoudt (storyskip.js): een stap met noSkip, een film, een gast in de missie van de gastheer.
-const skipBlocked = (step, { allowCinematic = false, clientInHostMission = null } = {}) => skipBlockers(step, {
+const skipBlocked = (step, { allowCinematic = false, gezamenlijk = false } = {}) => skipBlockers(step, {
   cinematic: !allowCinematic && isCinematicActive(),
-  clientInHostMission: clientInHostMission == null ? (world.coopRole === 'client' && isMissionActive()) : !!clientInHostMission,
+  clientInHostMission: world.coopRole === 'client' && (isMissionActive() || !!gezamenlijk),
 });
 
-export function canSkipCurrent({ force = false, allowCinematic = false, clientInHostMission = null } = {}) {
+export function canSkipCurrent({ force = false, allowCinematic = false, gezamenlijk = false } = {}) {
   const step = rt.cur;
   if (!step || step.end) return false;
   if (skipBlockers(step, {}).length) return false;   // noSkip geldt ook voor de ontwikkelaarsknop
   if (isMissionActive() && !(step.kind === 'mission' && activeMissionIndex() === missionIdx(step))) return false;
-  if (!force && skipBlocked(step, { allowCinematic, clientInHostMission }).length) return false;
+  if (!force && skipBlocked(step, { allowCinematic, gezamenlijk }).length) return false;
   return force || skipEarned(step);
 }
 
@@ -1501,9 +1501,9 @@ function skipOffered() {
 }
 
 // De bevestiging voor het menu en het scherm (storyskip.js skipExplain): wat je mist. null als er niets over te slaan valt.
-export function getSkipPlan({ allowCinematic = false, clientInHostMission = null } = {}) {
+export function getSkipPlan({ allowCinematic = false, gezamenlijk = false } = {}) {
   const step = rt.cur;
-  if (!step || step.end || !canSkipCurrent({ allowCinematic, clientInHostMission })) return null;
+  if (!step || step.end || !canSkipCurrent({ allowCinematic, gezamenlijk })) return null;
   const def = step.kind === 'mission' ? getMissionDefs()[missionIdx(step)] : null;
   const won = step.kind === 'mission' && isMissionCompleted(missionIdx(step)) && !state.skipped.has(step.id);
   const pay = step.kind === 'mission' ? scaleIncome(skipPay((def && def.reward) || step.reward || 0, won)) : 0;
@@ -1515,7 +1515,7 @@ function bannerSkipAction({ gezamenlijk = false } = {}) {
   if (!world) return null;
   const step = rt.cur;
   if (!step || step.end || step.kind !== 'mission') return null;
-  const plan = getSkipPlan({ allowCinematic: true, clientInHostMission: world.coopRole === 'client' && (isMissionActive() || !!gezamenlijk) });
+  const plan = getSkipPlan({ allowCinematic: true, gezamenlijk });
   if (!plan) return null;
   const noot = plan.mist && plan.mist[0] ? plan.mist[0] : 'Geen volle beloning';
   const vraag = `${noot}. Druk nog eens op {O} om over te slaan.`;
