@@ -755,6 +755,7 @@ const PHASES = {
   async penaltyserie({ s = 90 }) {
     const w = W(); const B = window.__bot; const t0 = performance.now();
     const P = () => window.__penalty;
+    (await imp('featurereveal')).resetRevealSource(); // the minigame is behind the story gate in a new game; this phase tests the shared series, not the gate
     const schiet = async (naam) => {
       const g = { genomen: 0, goals: 0, schoten: [] }; let laatste = null;
       for (let i = 0; i < 400 && performance.now() - t0 < (s - 4) * 1000; i++) {
