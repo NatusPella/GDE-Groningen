@@ -59,7 +59,7 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: ${{ !cancelled() && matrix.shard == 1 }}
         with:
           python-version: '3.x'
