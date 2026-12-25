@@ -195,8 +195,8 @@ function clearTreesFor(map, site) {
 
 // The dealer counter (loket, 29-11): every Garage Knalpot sells the vehicles of Ome Harm through a small counter beside its roller door,
 // on foot, E ("Voertuigen kopen"). Before this you could only buy at the Ome Harm door itself, and a garage sign next to a dealer
-// (Hoogkerk) made the owner think nothing was for sale. The booth stands on the ground of the bay (the same spawnZ), touching it
-// with its whole base; LOKET_BOXES are its parts in its own frame (x towards the street, y up, z sideways) for the geometry test.
+// (Hoogkerk) made the owner think nothing was for sale. The booth stands on its own ground (spawnZ at the booth: on the relief that
+// differs some decimetres from the bay), touching it with its whole base; LOKET_BOXES are its parts in its own frame (x towards the street, y up, z sideways) for the geometry test.
 export const LOKET_BOXES = [
   { id: 'body', x: 0, y: 1.1, z: 0, sx: 1.2, sy: 2.2, sz: 2.0 },
   { id: 'roof', x: 0.1, y: 2.26, z: 0, sx: 1.7, sy: 0.12, sz: 2.4 },
@@ -703,11 +703,11 @@ function signTexture(site, text = site.name) {
 const LOKET_MATERIAL = { body: BRICK, roof: ROOF, sill: TRIM, window: LOKET_GLASS, signboard: LOKET_BACK };
 
 // The booth, in the group's frame (x towards the street, z sideways): every part sits on the body, the body on the ground.
-function addLoketMesh(g, loket) {
-  for (const p of LOKET_BOXES) box(g, LOKET_MATERIAL[p.id], loket.fwd + p.x, p.y, loket.lat + p.z, p.sx, p.sy, p.sz);
+function addLoketMesh(g, loket, dy = 0) {
+  for (const p of LOKET_BOXES) box(g, LOKET_MATERIAL[p.id], loket.fwd + p.x, dy + p.y, loket.lat + p.z, p.sx, p.sy, p.sz);
   const b = LOKET_BOXES.find((q) => q.id === 'signboard');
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(b.sz - 0.1, (b.sz - 0.1) * 96 / 512), new THREE.MeshBasicMaterial({ map: signTexture({ kind: 'garage' }, 'OME HARM · OCCASIONS') }));
-  sign.position.set(loket.fwd + b.x + b.sx / 2 + 0.005, b.y, loket.lat + b.z);
+  sign.position.set(loket.fwd + b.x + b.sx / 2 + 0.005, dy + b.y, loket.lat + b.z);
   sign.rotation.y = Math.PI / 2;
   g.add(sign);
   g.userData.loketSign = sign;
@@ -754,8 +754,9 @@ export function buildGarageMesh3D(site) {
     // the canopy (5 x 2.2 m, x from -2 to 3) stood on one post at one corner and hung in the air: a post under each end, on the outer edge
     for (const px of [-1.9, 2.9]) box(g, DOOR, px, 1.6, z + site.pumpSide * 0.9, 0.16, 3.2, 0.16);
   }
-  if (site.loket) addLoketMesh(g, site.loket);
   const gz = world && world.map.spawnZ ? world.map.spawnZ(site.x, site.y) : 0;
+  // het loket staat 4 tot 5 m naast de bay: op het reliëf (#269) op zijn eigen grond, niet verzonken op de hoogte van de bay (#1855)
+  if (site.loket) addLoketMesh(g, site.loket, world && world.map.spawnZ ? world.map.spawnZ(site.loket.x, site.loket.y) - gz : 0);
   g.position.set(site.x, gz, site.y);
   g.rotation.y = -site.angle;
   return g;

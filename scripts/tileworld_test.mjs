@@ -26,15 +26,24 @@ const stripA = (o) => { const c = { ...o }; for (const k of P.ATTR_KEYS) delete 
 const src = await P.loadSourcesLaag();
 const legacy = src.map;
 const built = P.build(src);
+// De JSON-kaart is vlak; de tegels van het spel dragen het reliëf (#269, data/world/ahn) als dat er is. De vergelijking 1-op-1 gaat daarom
+// over een vlakke bouw (#1855), het streamen (deel 2 en 3) over de tegels zoals het spel ze krijgt. Reliëf zelf: terrain_pariteit_test.
+const flat = P.build(src, undefined, new Map());
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-tileworld-test-'));
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 // Deze test vergelijkt de tilewereld 1-op-1 met de JSON-kaart, inclusief de hele arrays;
 // de productiestage schrijft een sparse index (#314 C2), dus hier bewust de dichte variant.
-const index0 = P.writeWorld(dir, built, new Set(built.blobs.keys()), { sparse: false });
-const files = {};
-for (const f of fs.readdirSync(dir)) files[f] = new Uint8Array(fs.readFileSync(path.join(dir, f)));
+const schrijf = (map, wereld, opts) => {
+  fs.mkdirSync(map, { recursive: true });
+  const index = P.writeWorld(map, wereld, new Set(wereld.blobs.keys()), opts);
+  const bestanden = {};
+  for (const f of fs.readdirSync(map, { withFileTypes: true })) if (f.isFile()) bestanden[f.name] = new Uint8Array(fs.readFileSync(path.join(map, f.name)));
+  return { index, bestanden };
+};
+const { index: index0, bestanden: files } = schrijf(path.join(dir, 'spel'), built, { sparse: false });
+const { bestanden: flatFiles } = schrijf(path.join(dir, 'vlak'), flat, { sparse: false });
 
-const T = await loadTileWorld('world/', { source: new S.MemorySource(files), pool: false });
+const T = await loadTileWorld('world/', { source: new S.MemorySource(flatFiles), pool: false });
 const tw = T.world;
 ok(tw instanceof TileWorld && T.store.residentKeys.length === Object.keys(index0.tiles).length, 'the pinned city is resident', T.store.residentKeys.length);
 

@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 - Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of bij Windows-schaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.
 - Bij het naderen van en wegrijden bij de Euroborg maakt het spel de belichting niet meer opnieuw aan, wat het beeld seconden kon laten stilstaan (#1534, #1713). Samen spelen: lokaal per speler.
+- Het loket van Ome Harm naast een Garage Knalpot staat niet meer een stukje in de grond op een helling. Samen spelen: elke speler bouwt de wereld zelf op, dus voor iedereen gelijk.
 
 ## [0.72.0] - 2026-12-25
 - Samen spelen: wie het spel via de wachtkamer opent, ziet bij Uitnodigen en Spelers nu de juiste kamercode (#1844). Samen spelen: voor wie de sessie opende.
