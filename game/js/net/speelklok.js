@@ -5,7 +5,7 @@
 // (nieuwe dag, slapen, verhaalsprong) is een snap. Pure logica, geen DOM.
 
 export const KLOK_EVERY = 2;     // s tussen twee meldingen van de host
-export const MAX_RATE = 0.5;     // uur per seconde: meer is geen speelklok maar rommel
+const MAX_RATE = 0.5;     // uur per seconde: meer is geen speelklok maar rommel
 const wrap = (h) => ((h % 24) + 24) % 24;
 // kortste afstand op de 24-uurscirkel, met teken: positief als b later is dan a
 export const hourDiff = (a, b) => { const d = wrap(b - a); return d > 12 ? d - 24 : d; };

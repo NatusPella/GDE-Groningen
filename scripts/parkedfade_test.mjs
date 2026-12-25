@@ -23,6 +23,39 @@ ok(/discard/.test(sh.fragmentShader) && /uParkedNow/.test(sh.fragmentShader), 'f
 ok(mat.customProgramCacheKey().includes('parkedfade'), 'eigen programmasleutel');
 const src = fs.readFileSync(new URL('../game/js/parked3d.js', import.meta.url), 'utf8');
 ok(/patchParkedFade\(c, fadeNow\)/.test(src), 'canonieke materialen zijn gepatchte kopieen');
-ok(/setAttribute\('aBorn'/.test(src) && /a\.aBorn\.array\.fill\(run\[4\]\._born/.test(src), 'elk hoekpunt krijgt de geboortetijd van zijn auto');
-ok(/bornTime\(Math\.hypot\(v\.x - player\.x, v\.y - player\.y\), nowS, fadeSince\)/.test(src), 'de geboortetijd komt bij het eerste zien');
+ok(/setAttribute\('aBorn'/.test(src) && /aBorn\.array\.fill\(car\._born/.test(src), 'elk hoekpunt krijgt de geboortetijd van zijn auto');
+// #1548: de intrede begint als het gebakken blok geplaatst wordt, ook als de bak langer duurt dan de intrede zelf
+{
+  await import('./node3d.mjs');
+  const THREE = await import('three');
+  await import('../game/js/player.js');
+  const { syncParkedLayer } = await import('../game/js/parked3d.js');
+  const echt = performance.now.bind(performance);
+  let klok = 100000, stap = 0;
+  performance.now = () => (klok += stap);
+  const model = { name: 'proef', len: 4, wid: 2, color: '#fff' };
+  const actor = () => {
+    const g = new THREE.BoxGeometry(4, 1, 2, 12, 4, 6).toNonIndexed();
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3));
+    const o = new THREE.Group(); o.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })));
+    return o;
+  };
+  const scene = new THREE.Group(), player = { x: 0, y: 0 }, sleeping = new Set();
+  syncParkedLayer(scene, sleeping, actor, player, 200); // de eerste synchronisatie: de opwarmtijd begint
+  klok += 10000;
+  const auto = { x: 150, y: 0, angle: 0, model, id: 1 }; // ver weg: het kleine budget
+  sleeping.add(auto);
+  stap = 0.4; // elke klokvraag kost 0,4 ms: de bak loopt over veel beelden
+  const laag = scene.children.find((c) => c.name === 'parked-cars');
+  const eersteZien = klok / 1000;
+  let beelden = 0;
+  while (!laag.children.length && beelden < 400) { klok += 200; player.x = (beelden++ % 2) * 0.01; syncParkedLayer(scene, sleeping, actor, player, 200); }
+  ok(laag.children.length > 0 && klok / 1000 - eersteZien > PARKED_FADE_S, 'de bak duurde langer dan de intrede');
+  const born = laag.children[0].geometry.attributes.aBorn.array[0];
+  ok(fadeProgress(klok / 1000, born) < 0.1, 'de auto begint pas in te zetten als hij in beeld komt');
+  // buiten de tekenafstand en terug: opnieuw intreden
+  stap = 0; player.x = -500; for (let i = 0; i < 40; i++) syncParkedLayer(scene, sleeping, actor, player, 200);
+  ok(auto._born === undefined, 'buiten de tekenafstand vervalt de geboortetijd');
+  performance.now = echt;
+}
 console.log(`parkedfade_test: ${n} ok`);

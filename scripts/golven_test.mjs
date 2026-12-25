@@ -43,7 +43,7 @@ function wereld(extra = {}) {
   let t = 0;
   while (t < 4 && speler.inVehicle) { updateGolven(w, 0.05); w.time += 0.05; t += 0.05; }
   check('de speler valt van de supper in het kielzog', speler.ejected === 1 && !speler.inVehicle, `ejected ${speler.ejected}`);
-  check('de melding is Nederlands, zonder leed, met E', msgs.length >= 1 && /E om weer op te klimmen/.test(msgs[msgs.length - 1]));
+  check('de melding is Nederlands, zonder leed, met E', msgs.length >= 1 && /\{E\} om weer op te klimmen/.test(msgs[msgs.length - 1]));
   check('een plons laat zien dat de speler nat is', parts.some((p) => p.kind === 'splash'));
   check('de supper blijft drijven (stil)', s.speed === 0 && s._golf.genade > w.time);
   s.driver = 'player'; speler.inVehicle = s;

@@ -14,7 +14,7 @@ import { migrateSave, savedArc, SAVE_VERSION } from './savemigrate.js';
 import { ARC_ID } from './storyarc.js';
 import { cleanProfile, difficultySummary } from './difficulty.js'; // #1169: het niveau van een save als klein label
 import { isLegacyStorySave, legacyCardNeeded, textWithCardSeen } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
-import { dropScope } from './savescope.js';
+import { SCOPED_KEYS, dropScope, readScope, writeScope, copyScope } from './savescope.js';
 import { nieuwSpelId } from './savestore.js'; // 11-12: een kopie of een import is een eigen spel, met eigen bewaarde saves // 22-11: de voortgang per save gaat mee met het wissen van een plek
 
 export const NAME_MAX = 28;
@@ -512,7 +512,7 @@ export function deleteSlot(ls, n) {
 // --- thumbnails, copies, time words ------------------------------------------------------
 
 // A thumbnail is a small 'data:image/jpeg' text; anything else is not kept.
-const THUMB_MAX = 40_000;
+const THUMB_MAX = 80_000;
 const isThumb = (t) => typeof t === 'string' && t.length > 64 && t.length <= THUMB_MAX && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);
 
 export function readThumb(ls, n) {
@@ -525,6 +525,18 @@ export function writeThumb(ls, n, url) {
   try { ls0(ls).setItem(slotThumbKey(n), url); return true; } catch (e) { return false; } // full: no thumbnail, the savegame is what counts
 }
 
+const scopeWorkLs = (ls) => ls || (typeof localStorage !== 'undefined' ? localStorage : ls0(ls));
+
+function cleanupFailedSlot(ls, n) {
+  const s = ls0(ls);
+  if (s) {
+    try { s.removeItem(slotKey(n)); s.removeItem(slotRecoveryKey(n)); } catch (e) { /* ignore */ }
+    dropScope(scopeWorkLs(ls), n, s);
+  }
+  lastWritten.delete(slotKey(n));
+  dropSlotCache(n);
+}
+
 // A copy of a slot in the first free place: the same save, the name + ' (kopie)', the thumbnail.
 // Returns { ok, n, name } or { ok: false, why: 'leeg' | 'vol' | 'opslaan' }. Never changes the original.
 export function copySlot(ls, n) {
@@ -533,6 +545,12 @@ export function copySlot(ls, n) {
   const to = freeSlot(ls);
   if (!to) return { ok: false, why: 'vol' };
   if (!writeSlot(ls, to, { ...r.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
+  const workLs = scopeWorkLs(ls), stashLs = ls0(ls);
+  dropScope(workLs, to, stashLs); // een lege plek kan nog eigenaar van de werksleutels zijn (nieuw spel zonder save): de kopie erft die niet
+  if (!copyScope(workLs, n, to, stashLs)) {
+    cleanupFailedSlot(ls, to);
+    return { ok: false, why: 'opslaan' };
+  }
   const name = cleanName(`${nameOf(ls, n).slice(0, NAME_MAX - 8)} (kopie)`);
   const idx = readIndex(ls);
   idx.names[to] = name;
@@ -571,11 +589,12 @@ export function exportSlot(ls, n, now = new Date()) {
   const r = readSlot(ls, n);
   if (!r.data) return { ok: false, why: r.state };
   const name = nameOf(ls, n);
-  const env = { kind: FILE_KIND, v: 1, name, exportedAt: now.toISOString(), save: r.data };
+  const scope = readScope(scopeWorkLs(ls), n, ls0(ls));
+  const env = { kind: FILE_KIND, v: 2, name, exportedAt: now.toISOString(), save: r.data, scope };
   return { ok: true, filename: exportFileName(name, now), text: JSON.stringify(env) };
 }
 
-// Checks the text of a file: { ok, name, data, from } or { ok: false, why } with why
+// Checks the text of a file: { ok, name, data, from, scope } or { ok: false, why } with why
 // 'groot' | 'kapot' | 'geen-save' | 'nieuwer' | 'ander-verhaal'. A bare save (the
 // content of the localStorage key) is accepted as well.
 export function parseImport(text) {
@@ -585,17 +604,23 @@ export function parseImport(text) {
   try { d = JSON.parse(text); } catch (e) { return { ok: false, why: 'kapot' }; }
   if (!isObj(d)) return { ok: false, why: 'geen-save' };
   let save = d, name = '';
+  const scope = {};
   if (d.kind === FILE_KIND) {
     if (!isObj(d.save)) return { ok: false, why: 'geen-save' };
     save = d.save;
     name = cleanName(d.name);
+    if (isObj(d.scope)) {
+      for (const k of SCOPED_KEYS) {
+        if (Object.hasOwn(d.scope, k) && typeof d.scope[k] === 'string') scope[k] = d.scope[k];
+      }
+    }
   } else if (!Number.isInteger(d.v) || !('money' in d || 'missions' in d || 'story' in d)) {
     return { ok: false, why: 'geen-save' };
   }
   let r;
   try { r = inspectRaw(JSON.stringify(save)); } catch (e) { return { ok: false, why: 'kapot' }; }
   if (!r.ok) return { ok: false, why: r.why === 'leeg' ? 'kapot' : r.why };
-  return { ok: true, name, data: r.data, from: r.from };
+  return { ok: true, name, data: r.data, from: r.from, scope };
 }
 
 // Puts an imported save in a new slot (never over an existing one). Returns { ok, n } or { ok: false, why }.
@@ -605,6 +630,12 @@ export function importAsNewSlot(ls, text) {
   const n = freeSlot(ls);
   if (!n) return { ok: false, why: 'vol' };
   if (!writeSlot(ls, n, { ...p.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
+  const workLs = scopeWorkLs(ls), stashLs = ls0(ls);
+  dropScope(workLs, n, stashLs); // anders wint bij het openen wat er in de werksleutels staat van de meegebrachte voortgang
+  if (!writeScope(workLs, n, p.scope, stashLs)) {
+    cleanupFailedSlot(ls, n);
+    return { ok: false, why: 'opslaan' };
+  }
   const idx = readIndex(ls);
   if (p.name && p.name !== defaultName(n)) idx.names[n] = p.name;
   writeIndex(ls, idx);
@@ -707,11 +738,21 @@ export async function copySlotAsync(ls, n) {
     if (!alloc || !alloc.n) return { ok: false, why: 'vol' };
     const to = alloc.n;
     if (!(await writeSlotAsync(ls, to, { ...r.data, spelId: nieuwSpelId() }))) {
-      await deleteSlotAsync(ls, to).catch(() => {});
+      await deleteSlotAsync(ls, to).catch(() => false);
+      return { ok: false, why: 'opslaan' };
+    }
+    const workLs = scopeWorkLs(ls);
+    dropScope(workLs, to, s);
+    if (!copyScope(workLs, n, to, s)) {
+      await deleteSlotAsync(ls, to).catch(() => false);
+      return { ok: false, why: 'opslaan' };
+    }
+    try { await commitIfIdb(ls); } catch (e) {
+      await deleteSlotAsync(ls, to).catch(() => false);
       return { ok: false, why: 'opslaan' };
     }
     const th = readThumb(ls, n);
-    if (th) await writeThumbAsync(ls, to, th).catch(() => {});
+    if (th) await writeThumbAsync(ls, to, th).catch(() => false);
     return { ok: true, n: to, name };
   }
   const res = copySlot(ls, n);
@@ -730,7 +771,17 @@ export async function importAsNewSlotAsync(ls, text) {
     if (!alloc || !alloc.n) return { ok: false, why: 'vol' };
     const to = alloc.n;
     if (!(await writeSlotAsync(ls, to, { ...p.data, spelId: nieuwSpelId() }))) {
-      await deleteSlotAsync(ls, to).catch(() => {});
+      await deleteSlotAsync(ls, to).catch(() => false);
+      return { ok: false, why: 'opslaan' };
+    }
+    const workLs = scopeWorkLs(ls);
+    dropScope(workLs, to, s);
+    if (!writeScope(workLs, to, p.scope, s)) {
+      await deleteSlotAsync(ls, to).catch(() => false);
+      return { ok: false, why: 'opslaan' };
+    }
+    try { await commitIfIdb(ls); } catch (e) {
+      await deleteSlotAsync(ls, to).catch(() => false);
       return { ok: false, why: 'opslaan' };
     }
     return { ok: true, n: to, name: p.name || defaultName(to) };

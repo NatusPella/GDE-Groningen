@@ -27,7 +27,7 @@ export function standaardTodo(a, spot) {
       text: note,
       rows: [
         ['Waar', spot.name || 'Op de kaart'],
-        ['Hoe', 'Loop erheen en druk E om mee te doen'],
+        ['Hoe', 'Loop erheen en druk {E} om mee te doen'],
         ...(doel && doel.tekst ? [['Doel', doel.tekst]] : []),
       ],
     },

@@ -22,6 +22,7 @@ export const BASE_KEYS = {
   downloadUitnodiging: 'gde-download-uitnodiging', // downloadlink.js: vlag (geen id) dat de uitnodiging in het hoofdmenu van de webversie is weggeklikt; per apparaat, nooit in een savegame
   beginschermBezoeken: 'gde-beginscherm-bezoeken', // beginschermwenk.js: hoe vaak dit spel op dit apparaat in de browser is geopend (een getal, nooit in een savegame)
   laatstGespeeld: 'gde-laatst-gespeeld-v1', // contexthints.js (#1615): wanneer dit apparaat voor het laatst speelde; nooit in een savegame
+  recent: 'gde-recent-v1', // recentplay.js: what this player played last (Nu tab); per device
   hogePlekken: 'gde-hogeplekken-v1', // explorationlive.js (#1641): welke hoge plekken deze speler al vond
   beginschermGezien: 'gde-beginscherm-gezien', // beginschermwenk.js: vlag dat de wenk om het spel op het beginscherm te zetten is gezien of weggeklikt
   serverlijstVerborgen: 'gde-serverlijst-verborgen', // sessies die je in de lijst van openbare sessies hebt gemeld (lobbyui.js)

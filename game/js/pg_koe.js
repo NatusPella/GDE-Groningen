@@ -18,6 +18,7 @@ import { playCinematic, isCinematicActive } from './cinematics.js';
 import { startCall } from './phonefeed.js';
 import { getChallengeRecord } from './achievements.js';
 import { KOE_LINES, KOE_WHO, KOE_CALL } from './ommelandlines.js';
+import { braceKeysHtml } from './keycap.js';
 
 // De Koe van Ome Jan (post-game, postgame.js challenge def): Durk and Douwe
 // have taken Ome Jan's prize cow Geertje to a barn a few fields away, to show
@@ -329,7 +330,7 @@ function crewTractor(d) {
 function stageText(run) {
   const d = run.data;
   if (d.stage === 'drive') return 'Rij naar de schuur van Durk en Douwe';
-  if (d.stage === 'untie') return 'Maak Geertje los (E)';
+  if (d.stage === 'untie') return 'Maak Geertje los ({E})';
   if (d.stage === 'escort') return d.cowWait ? 'Geertje wacht op je: rij terug naar haar' : 'Rij Geertje naar het erf van Ome Jan. Ze rent mee';
   return '';
 }
@@ -507,7 +508,7 @@ export const KOE = {
     Object.assign(run.data, { stage: 'intro', tv: 0, elapsed: 0, rams: 0, ramCool: 0, stallUntil: 0, grab: 0, maxGrab: 0, lostT: 0, broken: false, queue: [], called: false, lastDuo: 0 });
     setupHideout(run);
     current = run;
-    run.ui.setSlot('<div class="pg-help">1. Rij naar de schuur van Durk en Douwe. 2. Maak Geertje los (E), ook vanuit de auto. 3. Rij haar naar het erf van Ome Jan: ze rent mee. Durk en Douwe zitten achter je aan in de trekker-limo. Rammen zet hem even stil, maar hoeft niet.</div>');
+    run.ui.setSlot(braceKeysHtml('<div class="pg-help">1. Rij naar de schuur van Durk en Douwe. 2. Maak Geertje los ({E}), ook vanuit de auto. 3. Rij haar naar het erf van Ome Jan: ze rent mee. Durk en Douwe zitten achter je aan in de trekker-limo. Rammen zet hem even stil, maar hoeft niet.</div>'));
     const go = () => {
       if (run.data.stage !== 'intro') return;
       run.data.stage = 'drive';

@@ -36,7 +36,7 @@ const LIJST = [
   ['toestemming', 'Toestemmingskaart Samen spelen', "(await imp2('launchchoiceui')).openToestemming({}); await beelden(30);", { formaten: ['deck'], na: "tik('Escape');" }],
   ['naamkaart-samen', 'Naamkaart Samen spelen (naam en akkoord)', "(await imp2('onlineconsentui')).openOnlineStart({ naam: '', terug: true }); await beelden(30);", { na: "tik('Escape');" }],
   ['moeilijkheid', 'Moeilijkheidskaart: Hoe pittig moet het zijn?', "(await imp2('difficultyui')).openDifficultyCard({}); await beelden(30);", { formaten: ['deck'], na: "tik('Escape');" }],
-  ['startwoning', 'Startwoningkaart: Waar wonen jullie?', "(await imp2('startwoningui')).openStartwoningKaart(); await beelden(30);", { formaten: ['deck'], na: "tik('Escape');" }],
+  ['startwoning', 'Nieuw spel instellen: moeilijkheid, startwoning en uiterlijk', "(await imp2('newgamesetupui')).openNewGameSetup({}); await beelden(30);", { formaten: ['deck'], na: "tik('Escape');" }],
   ['oudspel', 'Kaart Nieuw verhaal bij een oud spel', "(await imp2('legacysavecardui')).askLegacyCard({}); await beelden(30);", { na: "tik('Escape');" }],
   ['afsluitvraag', 'Afsluitvraag van het hoofdmenu', "(await imp2('quitconfirmui')).askQuitConfirm({ onYes() {}, onNo() {} }); await beelden(30);", { na: "tik('Escape');" }],
   ['serverbrowser', 'Serverbrowser: hosten, aansluiten met een code of een openbare sessie', "(await imp2('serverbrowserui')).openServerbrowser({}); await beelden(30);", { na: "tik('Escape');" }],

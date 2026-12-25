@@ -255,7 +255,7 @@ function secondary(w) {
   if (game || hoofdspeler(w).inVehicle) return [];
   focus(w);
   if (Math.hypot(hoofdspeler(w).x - CENTER.x, hoofdspeler(w).y - CENTER.y) > 220) return [];
-  return [{ id: 'pitchputt-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Pitch & putt', sub: 'Loop naar de eerste tee en druk E', kind: 'place' }];
+  return [{ id: 'pitchputt-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Pitch & putt', sub: 'Loop naar de eerste tee en druk {E}', kind: 'place' }];
 }
 
 function interact(w) {
@@ -839,7 +839,7 @@ function updateHud(w) {
     }),
   }) : '';
   const mark = markKracht(g, dist, putting);
-  const flash = g.flash ? g.flash.text : g.phase === 'raak' ? 'Druk Spatie op het raakpunt' : g.phase === 'wacht' ? 'Alle banen af: wachten op de anderen' : g.phase === 'aim' ? (putting ? slopeText(g) : g.bunker ? 'Uit het zand: meer spreiding' : 'Mik op de vlag') : '';
+  const flash = g.flash ? g.flash.text : g.phase === 'raak' ? 'Druk {SPACE} op het raakpunt' : g.phase === 'wacht' ? 'Alle banen af: wachten op de anderen' : g.phase === 'aim' ? (putting ? slopeText(g) : g.bunker ? 'Uit het zand: meer spreiding' : 'Mik op de vlag') : '';
   // #597: de hulptekst noemt hooguit zes toetsen; de rest staat in Besturing > Hulp.
   const help = g.phase === 'aim'
     ? `${key('A')}${key('D')} richten · ${key('SPATIE')} kracht en raakmoment${putting ? '' : ` · ${key('W')}${key('S')} hoog of laag`} · ${key('BACKSPACE')} stoppen · totaal ${relText(t.rel)}${g.hole === 0 && g.b.spelers.every((s) => s.slagen === 0) ? ' · met 2-4 spelers samen op dit scherm' : ''}`
@@ -939,7 +939,7 @@ export const PITCHPUTT = {
     focus(w);
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
     const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'pitchputt'));
-    return { name: 'Pitch & putt', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'zes banen, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'pitchputt', where: `de eerste tee bij ${venue.plaats}`, hint: 'loop naar de tee en druk E' };
+    return { name: 'Pitch & putt', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'zes banen, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'pitchputt', where: `de eerste tee bij ${venue.plaats}`, hint: 'loop naar de tee en druk {E}' };
   },
   runs: () => runs,
 };

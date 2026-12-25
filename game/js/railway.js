@@ -1143,7 +1143,7 @@ function resolveContacts(world) {
           if (push) { hitVehicle(v, t, car, vrijeDuw(t, v, push, off, r), world); break; }
         }
       }
-      if (!p.inVehicle && !world.trainDriving && Math.abs((p.gz || 0) + (p.z || 0) - (car.z || 0)) < 3.5 && Math.abs(p.x - car.x) < reach && Math.abs(p.y - car.y) < reach && !opPerron(world, p.x, p.y, (p.gz || 0) + (p.z || 0))) {
+      if (!p.inVehicle && !p.coopTrein && !world.trainDriving && Math.abs((p.gz || 0) + (p.z || 0) - (car.z || 0)) < 3.5 && Math.abs(p.x - car.x) < reach && Math.abs(p.y - car.y) < reach && !opPerron(world, p.x, p.y, (p.gz || 0) + (p.z || 0))) {
         const push = pushOut(car, hl, p.x, p.y, p.radius || 0.35);
         if (push) hitPlayer(t, car, push, world);
       }

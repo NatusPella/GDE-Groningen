@@ -8,6 +8,8 @@
 // helderheid die de wereldkleur (docs/WERELDKLEUR-21-11.md) aankan: geen kleur boven 0,55 verzadiging, niet zwarter dan 0,22 of
 // witter dan 0,90.
 
+import { APP_ROOT } from './approot.js';
+
 export const MATERIALS = ['baksteen-rood', 'baksteen-oranje', 'baksteen-bruin', 'baksteen-donker', 'baksteen-geel', 'pleister-wit', 'pleister-creme',
   'natuursteen', 'beton', 'hout', 'metaal', 'glas'];
 export const SOURCES = ['foto', 'foto-plaats', 'tekst', 'osm', 'prior', 'mapillary'];
@@ -66,7 +68,7 @@ export function landmarkColour(x, y, radius = MATCH_RADIUS) {
 export async function loadFacadeColours(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0; // node: de tests zetten de data zelf (setFacadeColours)
   try {
-    const res = await fetch(new URL('data/gevelkleuren_landmarks.json', base || location.href).href);
+    const res = await fetch(new URL('data/gevelkleuren_landmarks.json', base || APP_ROOT).href);
     if (!res.ok) return 0;
     return setFacadeColours(await res.json());
   } catch (e) { return 0; }
@@ -90,7 +92,7 @@ export function districtPrior(x, y) {
 export async function loadFacadeDistricts(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
   try {
-    const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || location.href).href);
+    const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || APP_ROOT).href);
     if (!res.ok) return 0;
     return setFacadeDistricts(await res.json());
   } catch (e) { return 0; }

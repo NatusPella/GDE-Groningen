@@ -261,7 +261,7 @@ export function createSamples(ctx, { fetchFn = typeof fetch === 'function' ? fet
   }
   async function drain() {
     try {
-      while (queue.length) { await laad(queue.shift()); if (queue.length) await pause(); }
+      while (queue.length) { await laad(queue.shift()); if (queue.length && stats.ready) await pause(); }
     } finally { draining = null; }
   }
   // een sleutel die gevraagd wordt voordat het manifest er is, wacht in de wachtrij tot start() hem leegt

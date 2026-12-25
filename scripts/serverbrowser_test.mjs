@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import { codeer } from '../game/js/net/serverlijst.js';
 import { PROTO } from '../game/js/net/protocol.js';
-import { createBrowser, reduceBrowser, leesCode, leesHost, lijstStatus, zichtbaar, rolVan, savegameHint, browserToets, REFRESH_MS, ONBEREIKBAAR_NA_MS } from '../game/js/serverbrowser.js';
+import { createBrowser, reduceBrowser, leesCode, leesHost, lijstStatus, lijstOverzicht, zichtbaar, rolVan, savegameHint, browserToets, REFRESH_MS, ONBEREIKBAAR_NA_MS, TEKST } from '../game/js/serverbrowser.js';
 import { startLijstBron } from '../game/js/serverbrowserbron.js';
+import { LijstSignaler } from '../game/js/net/brokers.js';
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
@@ -124,9 +125,176 @@ t('toetsen: Escape en Backspace gaan terug, maar Backspace in een veld wist alle
   assert.equal(browserToets('r', { inVeld: true }), null, 'een r typen in het zoekveld vernieuwt niet');
 });
 t('de teksten zijn Nederlands en noemen geen merk of IP-adres', async () => {
-  const { TEKST } = await import('../game/js/serverbrowser.js');
-  const alles = JSON.stringify(TEKST); assert.ok(!/\bkick\b|\bhost-?only\b/i.test(alles));
+  const { TEKST: teksten } = await import('../game/js/serverbrowser.js');
+  const alles = JSON.stringify(teksten); assert.ok(!/\bkick\b|\bhost-?only\b/i.test(alles));
+  assert.equal(teksten.aantalTreffers(0, 4), '0 van 4 sessies');
+  assert.equal(teksten.aantalTreffers(1, 1), '1 van 1 sessie');
+  assert.equal(teksten.geenTreffers(4), 'Geen van de 4 openbare sessies past bij je zoekterm.');
 });
+
+t('toestandsmachine: herverbinden, geen-treffers, zoek-wis en verouderde lijst bij uitval', () => {
+  assert.equal(lijstStatus({ rijen: [], bereikbaar: false, alleFout: false, herverbinden: true, sindsMs: 500 }), 'herverbinden');
+  assert.equal(lijstStatus({ rijen: [], bereikbaar: false, alleFout: false, herverbinden: true, sindsMs: ONBEREIKBAAR_NA_MS }), 'offline');
+  assert.equal(lijstStatus({ rijen: [rij()], bereikbaar: true, zoek: 'fietsrace', zichtbaarAantal: 0 }), 'geen-treffers');
+
+  let s = lees([rij({ id: 'a1', naam: 'Rondje Stad' }), rij({ id: 'a2', naam: 'Zomeravond' }), rij({ id: 'a3', naam: 'Noorderplantsoen' }), rij({ id: 'a4', naam: 'Martinitoren' })]);
+  assert.equal(s.status, 'ok');
+  assert.equal(s.verouderd, false);
+  let ov = lijstOverzicht(s);
+  assert.deepEqual([ov.aantal, ov.totaal, ov.filterActief, ov.status], [4, 4, false, 'ok']);
+
+  // Zoekfilter met 1 treffer
+  s = reduceBrowser(s, { t: 'zoek', tekst: 'stad' });
+  ov = lijstOverzicht(s);
+  assert.deepEqual([ov.aantal, ov.totaal, ov.filterActief, ov.status], [1, 4, true, 'ok']);
+
+  // Zoekfilter zonder treffers -> geen-treffers
+  s = reduceBrowser(s, { t: 'zoek', tekst: 'fietsrace' });
+  ov = lijstOverzicht(s);
+  assert.deepEqual([ov.aantal, ov.totaal, ov.filterActief, ov.status], [0, 4, true, 'geen-treffers']);
+  assert.equal(s.status, 'geen-treffers');
+
+  // Zoekfilter wissen -> terug naar ok met alle rijen
+  s = reduceBrowser(s, { t: 'zoek-wis' });
+  ov = lijstOverzicht(s);
+  assert.deepEqual([ov.aantal, ov.totaal, ov.filterActief, ov.status], [4, 4, false, 'ok']);
+  assert.equal(s.zoek, '');
+
+  // Cached sessions blijven zichtbaar maar worden als verouderd gemarkeerd zodra brokers uitvallen
+  s = reduceBrowser(s, { t: 'lijst', rijen: s.lijst, bereikbaar: false, alleFout: true, sindsMs: 12000, nu: 20 });
+  assert.equal(s.status, 'ok');
+  assert.equal(s.verouderd, true);
+  assert.equal(lijstOverzicht(s).verouderd, true);
+
+  // Herverbinden terwijl cached sessions zichtbaar zijn wist de verouderd-vlag en zet herverbinden aan
+  s = reduceBrowser(s, { t: 'lijst', rijen: s.lijst, bereikbaar: false, alleFout: false, herverbinden: true, sindsMs: 100, nu: 21 });
+  assert.equal(s.status, 'ok');
+  assert.equal(s.verouderd, false);
+  assert.equal(lijstOverzicht(s).herverbinden, true);
+});
+
+t('startLijstBron: ververs() en online-event herverbinden, resetten de klok en ruimen netjes op bij stop()', () => {
+  let herverbindKeer = 0;
+  let status = 'fout';
+  const sig = {
+    luister() {},
+    bereikbaar: () => status === 'ok',
+    alleFout: () => status === 'fout',
+    herverbindend: () => status === 'herverbinden',
+    herverbind() { herverbindKeer++; status = 'herverbinden'; return true; },
+    close() { sig.dicht = true; },
+    dicht: false,
+  };
+  const listeners = new Map();
+  const onlineTarget = {
+    addEventListener(ev, fn) { listeners.set(ev, fn); },
+    removeEventListener(ev, fn) { if (listeners.get(ev) === fn) listeners.delete(ev); },
+  };
+  const standen = [];
+  const h = bron(sig, (st) => standen.push(st), { onlineTarget });
+  assert.equal(listeners.has('online'), true, 'luistert naar online-event');
+
+  // Na 10 s offline -> ververs() roept herverbind() aan, reset sindsMs en meldt herverbinden
+  klok += 10000;
+  h.tik();
+  assert.equal(lijstStatus(standen.at(-1)), 'offline');
+  h.ververs();
+  assert.equal(herverbindKeer, 1);
+  assert.equal(standen.at(-1).sindsMs, 0);
+  assert.equal(standen.at(-1).herverbinden, true);
+  assert.equal(lijstStatus(standen.at(-1)), 'herverbinden');
+
+  // Browser online-event na nieuwe uitval herverbindt ook meteen
+  status = 'fout';
+  klok += 12000;
+  h.tik();
+  assert.equal(lijstStatus(standen.at(-1)), 'offline');
+  listeners.get('online')();
+  assert.equal(herverbindKeer, 2);
+  assert.equal(standen.at(-1).sindsMs, 0);
+  assert.equal(lijstStatus(standen.at(-1)), 'herverbinden');
+
+  // Stoppen verwijdert de online-listener en sluit de signaler
+  h.stop();
+  assert.equal(listeners.has('online'), false, 'online-listener opgeruimd');
+  assert.equal(sig.dicht, true);
+});
+
+t('LijstSignaler: automatisch herstel met begrensde backoff, handmatig herverbind() en schone close()', () => {
+  // Deterministische fake-timers om backoff-wachttijden, plafond, limiet en herstel exact te controleren
+  let tid = 0;
+  const timeouts = new Map();
+  const intervals = new Map();
+  const timers = {
+    setTimeout(fn, ms) { const id = ++tid; timeouts.set(id, { fn, ms }); return id; },
+    clearTimeout(id) { timeouts.delete(id); },
+    setInterval(fn, ms) { const id = ++tid; intervals.set(id, { fn, ms }); return id; },
+    clearInterval(id) { intervals.delete(id); },
+  };
+  let online = false;
+  let socketsGeopend = 0;
+  const openedSockets = [];
+  const socket = () => {
+    socketsGeopend++;
+    const ws = { readyState: 1, closed: false, onopen: null, onmessage: null, onerror: null, onclose: null, send() {}, close() { ws.closed = true; ws.readyState = 3; } };
+    openedSockets.push(ws);
+    return ws;
+  };
+  const cfg = { TRACKERS: ['wss://t1.test'], MQTT_BROKERS: [] };
+  const sig = new LijstSignaler(cfg, { socket, timers, rand: () => 0.5 }, { brokerTimeout: 6000, retryBaseMs: 1000, retryMaxMs: 3000, maxRetries: 3 });
+  sig.luister('aabbccddeeff00112233445566778899aabbccdd', () => {});
+
+  // Poging 0 faalt -> backoff 1000 ms
+  openedSockets.at(-1).onerror(new Error('weg'));
+  assert.equal(sig.alleFout(), true);
+  assert.equal(sig.bereikbaar(), false);
+  const retryDelays = [];
+  const runNextRetry = () => {
+    const entry = [...timeouts.entries()].find(([, v]) => v.ms !== 6000);
+    assert.ok(entry, 'er staat een backoff-timer klaar');
+    retryDelays.push(entry[1].ms);
+    timeouts.delete(entry[0]);
+    entry[1].fn();
+  };
+
+  // Poging 1 faalt -> backoff 2000 ms
+  runNextRetry();
+  assert.equal(sig.herverbindend(), true);
+  openedSockets.at(-1).onerror(new Error('weg'));
+  assert.equal(sig.alleFout(), true);
+
+  // Poging 2 faalt -> backoff geplafonneerd op 3000 ms
+  runNextRetry();
+  openedSockets.at(-1).onerror(new Error('weg'));
+  assert.equal(sig.alleFout(), true);
+
+  // Poging 3 (laatste automatische poging) faalt -> geen 4e automatische timer (begrensd op maxRetries)
+  runNextRetry();
+  openedSockets.at(-1).onerror(new Error('weg'));
+  assert.deepEqual(retryDelays, [1000, 2000, 3000], 'exponentiele backoff met plafond');
+  const nogRetry = [...timeouts.values()].some((v) => v.ms !== 6000);
+  assert.equal(nogRetry, false, 'stopt na maxRetries pogingen');
+
+  // Handmatig herverbind() probeert meteen opnieuw en herstelt naar bereikbaar() === true zodra de broker antwoordt
+  online = true;
+  assert.equal(sig.herverbind(), true);
+  assert.equal(sig.herverbindend(), true);
+  const ws = openedSockets.at(-1);
+  ws.onopen();
+  ws.onmessage({ data: JSON.stringify({ action: 'announce', info_hash: sig.backends[0].hash, interval: 120 }) });
+  assert.equal(sig.bereikbaar(), true);
+  assert.equal(sig.alleFout(), false);
+  assert.equal(sig.herverbindend(), false);
+
+  // close() ruimt alle timers en sockets op
+  const voorClose = socketsGeopend;
+  sig.close();
+  assert.equal(timeouts.size, 0, 'geen openstaande timers na close()');
+  assert.equal(intervals.size, 0, 'geen openstaande intervallen na close()');
+  assert.equal(sig.herverbind(), false, 'herverbind() na close() doet niets');
+  assert.equal(socketsGeopend, voorClose);
+});
+
 assert.ok(REFRESH_MS >= 2000 && REFRESH_MS <= 10000, 'auto-refresh elke paar seconden');
 console.log(`serverbrowser_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

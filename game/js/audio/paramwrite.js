@@ -3,7 +3,7 @@
 
 import { veiligWaarde } from '../audiodiag.js';
 
-export const PARAM_EPS = 1e-4;
+const PARAM_EPS = 1e-4;
 
 // last: the value written before (undefined: never), next: the wanted one. A real zero is always written (a fade-out
 // must end at silence, not at 0.00009).

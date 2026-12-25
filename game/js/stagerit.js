@@ -119,7 +119,7 @@ export function updateRit(dt, world, st, S, hint) {
     const at = S.target || R.platform || p;
     if (Math.hypot(p.x - at.x, p.y - at.y) > 30) return null;
     if (world.input && world.input.wasPressed && world.input.wasPressed('e')) { R.boarded = true; return 'done'; }
-    hint(world, 'Geen trein op dit spoor: druk op E bij het perron.');
+    hint(world, 'Geen trein op dit spoor: druk op {E} bij het perron.');
     return null;
   }
   // Samen spelen (#525): de rit begint pas als de hele groep op het perron staat;

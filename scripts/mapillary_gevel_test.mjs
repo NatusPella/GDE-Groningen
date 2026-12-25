@@ -131,12 +131,34 @@ ok(applyStreetViewWall({ wall: 'x', wallSrc: 'osm-kleur' }, rec, nw).wallSrc ===
 
 // --- laden ---
 const realFetch = globalThis.fetch;
-globalThis.fetch = async () => new Response(zlib.gzipSync(Buffer.from(JSON.stringify(tbl))), { status: 200 });
-const lg = await loadGevelkleuren('http://x/');
-globalThis.fetch = async () => new Response('', { status: 404 });
-const lg2 = await loadGevelkleuren('http://x/');
-globalThis.fetch = realFetch;
-ok(lg && lg.n === 2 && lg2 === null, 'loadGevelkleuren: laadt het .json.gz, geen bestand geeft null');
+const hadLoc = 'location' in globalThis;
+const prevLoc = globalThis.location;
+try {
+  globalThis.fetch = async () => new Response(zlib.gzipSync(Buffer.from(JSON.stringify(tbl))), { status: 200 });
+  const lg = await loadGevelkleuren('http://x/');
+  globalThis.fetch = async () => new Response('', { status: 404 });
+  const lg2 = await loadGevelkleuren('http://x/');
+  ok(lg && lg.n === 2 && lg2 === null, 'loadGevelkleuren: laadt het .json.gz, geen bestand geeft null');
+
+  // Node zonder location en zonder base: geen fetch-aanroep
+  delete globalThis.location;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response('', { status: 404 }); };
+  const lgNode = await loadGevelkleuren();
+  ok(lgNode === null && calls === 0, 'loadGevelkleuren: in Node zonder location geen fetch-aanroep');
+
+  // Worker-context (/js/geoworker.js): lost op tegen app-root (game/), niet /js/
+  globalThis.location = { href: 'http://127.0.0.1:8000/gde/js/geoworker.js' };
+  const seenUrls = [];
+  globalThis.fetch = async (u) => { seenUrls.push(String(u)); return new Response(zlib.gzipSync(Buffer.from(JSON.stringify(tbl))), { status: 200 }); };
+  const lgWorker = await loadGevelkleuren();
+  const expectedUrl = new URL('../game/data/gevelkleuren_straatbeeld.json.gz', import.meta.url).href;
+  ok(lgWorker && lgWorker.n === 2 && seenUrls.length === 1 && seenUrls[0] === expectedUrl && !seenUrls[0].includes('/js/'),
+    'loadGevelkleuren: worker-context laadt vanaf app-root, niet /js/ (' + JSON.stringify(seenUrls) + ')');
+} finally {
+  globalThis.fetch = realFetch;
+  if (hadLoc) globalThis.location = prevLoc; else delete globalThis.location;
+}
 
 // --- contactblad ---
 const png = contactSheet([{ img: scene(), colours: [[150, 70, 52]], final: [150, 70, 52] }]);

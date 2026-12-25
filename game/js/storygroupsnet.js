@@ -12,8 +12,10 @@
 // net: { roster: [{ slot, verbinding }], announce(body, slot?), nameOf(slot) }  (hub.roster.spelers en hub.announce)
 import { createRegistry, join, groups, groupOf, invite, answer, goOwn, followMissionGroups, prune, tickInvites, registryEvent, readRegistryEvent, setAway, restore, renumber, setHub, INVITE_SEC, OWN_LABEL } from './storygroups.js';
 import { expireScenes } from './groupscene.js';
+import { jnKlaar } from './jnvraag.js';
 
 export const NODIG_TEKST = {
+  verlopen: (naam) => `De uitnodiging van ${naam || 'een medespeler'} is verlopen.`,
   vraag: (naam) => `${naam} wil samen met je spelen. {J} = ja, {N} = nee (geen antwoord is nee).`,
   ja: (naam) => `${naam} speelt nu samen met je.`,
   nee: (naam) => `${naam} wil liever zijn eigen verhaal volgen.`,
@@ -145,6 +147,7 @@ export function antwoordUitnodiging(world, ja) {
   const v = world.verhaalNodig, n = world.coopNet, mij = ownSlot(world);
   if (!v || !n || mij == null) return false;
   world.verhaalNodig = null;
+  jnKlaar(world, 'vgnodig');
   if (n.role === 'host') return hostMessage(world, netVan(world), { k: 'vgvraag', a: 'antwoord', ja: !!ja, van: v.van }, 0, nowOf(world));
   return n.session.sendEvent({ k: 'vgvraag', a: 'antwoord', ja: !!ja, van: v.van }) !== false;
 }
@@ -164,7 +167,10 @@ export function uitnodigingTik(world, dt, jn) {
   const v = world.verhaalNodig;
   if (!v) return false;
   v.rest = (Number.isFinite(v.rest) ? v.rest : v.sec) - dt;
-  if (v.rest <= 0) { antwoordUitnodiging(world, false); return true; }
+  if (v.rest <= 0) { // ook achter een andere vraag telt hij af: verlopen wordt gezegd, niet stil weggehaald
+    if (world.addMessage) world.addMessage(NODIG_TEKST.verlopen(v.naam), 4);
+    antwoordUitnodiging(world, false); return true;
+  }
   const a = typeof jn === 'function' ? jn('vgnodig') : null;
   if (a) { antwoordUitnodiging(world, a === 'j'); return true; }
   return false;

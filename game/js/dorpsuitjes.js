@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { braceKeysHtml } from './keycap.js';
 import { getScene, disposeObject } from './scene3d.js';
 import { getStationsForRender, getTrainTripCount } from './stationtravel.js';
 import { isMissionActive, getActiveRace } from './missionquery.js';
@@ -679,7 +680,7 @@ function miniUi(title) {
     el.innerHTML = '<div class="t" style="font:800 22px var(--ds-font-zeef-kop);letter-spacing:2px;color:var(--ds-c-ink-bord)"></div>'
       + '<div class="b" style="position:relative;height:16px;margin-top:6px;background:var(--ds-c-ink-papier);border:var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);box-sizing:border-box;border-radius:4px;overflow:hidden">'
       + '<i style="position:absolute;top:0;bottom:0;left:78%;width:20%;background:var(--ds-c-ink-bord);opacity:.6"></i><u style="position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:var(--ds-c-ink-inkt)"></u></div>'
-      + '<div class="s" style="margin-top:6px"></div><div style="margin-top:4px;font-size:13px;opacity:.75">Druk E als de bal in het groene vak is</div>';
+      + `<div class="s" style="margin-top:6px"></div><div style="margin-top:4px;font-size:13px;opacity:.75">${braceKeysHtml('Druk {E} als de bal in het groene vak is')}</div>`;
     document.body.appendChild(el);
   }
   el.querySelector('.t').textContent = title;
@@ -749,7 +750,7 @@ export function villageSecondary(w) {
   for (const v of villages) {
     for (const a of v.acts) {
       if (!a.prop || Math.abs(a.ux - p.x) > 24 || Math.abs(a.uy - p.y) > 24) continue;
-      out.push({ id: 'dorp2-' + v.name + a.kind, x: a.ux, y: a.uy, h: 2.6, label: a.def.name, sub: p.inVehicle ? 'Stap uit en loop erheen' : 'Loop erheen en druk E', kind: 'place' });
+      out.push({ id: 'dorp2-' + v.name + a.kind, x: a.ux, y: a.uy, h: 2.6, label: a.def.name, sub: p.inVehicle ? 'Stap uit en loop erheen' : 'Loop erheen en druk {E}', kind: 'place' });
     }
   }
   return out;

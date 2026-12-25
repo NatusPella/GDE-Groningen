@@ -559,7 +559,7 @@ function ringPunt(ls, force) {
   const now = Date.now();
   const metPlaatje = force || now - ringPlaatjeAt >= THUMB_EVERY_MS;
   if (metPlaatje) ringPlaatjeAt = now;
-  const plaatje = metPlaatje ? maakPlaatje(THUMB_W, THUMB_H) : Promise.resolve('');
+  const plaatje = metPlaatje ? maakPlaatje(THUMB_W, THUMB_H, 0.5) : Promise.resolve('');
   ringKetting = ringKetting.then(() => plaatje).then((thumb) => store.autoPunt({ ...o, thumb }, { force }))
     .then((r) => { if (r && !r.ok) logError('warn', 'Automatische savegame niet bewaard: ' + r.why); }, (e) => logError('warn', 'Automatische savegame niet bewaard: ' + ((e && e.message) || e)));
 }
@@ -578,7 +578,7 @@ export async function bewaarStand(w = world, { naam = '', id = '', snel = false 
   const store = getSaveStore();
   if (!store) return { ok: false, why: 'geen-store' };
   vraagBlijvendeOpslag();
-  const thumb = await maakPlaatje(THUMB_W, THUMB_H);
+  const thumb = await maakPlaatje(THUMB_W, THUMB_H, 0.5);
   const o = { ...standVan(null, ls.data, ls.text, ls.n), naam: naam || voorgesteldeNaam(ls.data.plek), thumb };
   await ringKetting; // eerst de automatische saves die al onderweg waren
   return snel ? store.snelOpslaan(o) : store.eigenOpslaan(o, { id });
@@ -686,7 +686,7 @@ function keepThumb(n, force) {
   const now = Date.now();
   if (!thumbDue(force, now)) return;
   thumbAt = now;
-  maakPlaatje(224, 126).then((url) => { if (url && writeThumb(null, n, url) && thumbListener) thumbListener(n); });
+  maakPlaatje(640, 360, 0.5).then((url) => { if (url && writeThumb(null, n, url) && thumbListener) thumbListener(n); });
 }
 // Een klein JPEG-plaatje van het laatst getekende beeld ('' als er geen beeld is of het vlak is). 11-12: ook voor de automatische en
 // eigen saves (160x90). Komt er binnen anderhalve seconde geen beeld (tabblad op de achtergrond), dan zonder plaatje.

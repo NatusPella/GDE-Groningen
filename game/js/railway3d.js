@@ -37,7 +37,7 @@ const RAIL_TOP = 0.26;
 let scene = null;
 let map = null;
 const chunks = new Map();
-const crossingViews = [];
+const crossingViews = new Map();
 const trainViews = new Map();
 
 // Ballast sits between grass (layer 1) and sidewalks (layer 2) of roadsurface.js.
@@ -447,13 +447,24 @@ function syncChunks(px, py) {
 // A cutscene is about to show (x, y): build the track chunks round it now
 // (hidden until the camera focus is there), so the first frame has rails.
 export function prewarmRailAt(x, y) {
-  if (!scene || !trackBuilt) return;
+  if (!scene) return;
   syncAt = null;
-  for (const c of chunks.values()) {
-    if (c.group || Math.abs(c.x - x) > CHUNK || Math.abs(c.y - y) > CHUNK) continue;
-    c.group = buildChunk(c);
-    c.group.visible = false;
-    scene.add(c.group);
+  crossingSyncAt = null;
+  if (trackBuilt) {
+    for (const c of chunks.values()) {
+      if (c.group || Math.abs(c.x - x) > CHUNK || Math.abs(c.y - y) > CHUNK) continue;
+      c.group = buildChunk(c);
+      c.group.visible = false;
+      scene.add(c.group);
+    }
+  }
+  for (const c of getLevelCrossings()) {
+    if (crossingViews.has(c) || Math.abs(c.x - x) > VIEW || Math.abs(c.y - y) > VIEW) continue;
+    const view = buildCrossingView(c);
+    view.group.visible = false;
+    view.zT = 0;
+    scene.add(view.group);
+    crossingViews.set(c, view);
   }
 }
 
@@ -502,6 +513,23 @@ const BAND_MAT = new THREE.MeshLambertMaterial({ color: dsWereld(0xd4202a) });
 // De bakens voor een overweg buiten de bebouwde kom (#1712, RVV J11-onderbord): een wit bord met 3, 2 of 1 rode schuine
 // strepen op 240, 160 en 80 m (stad_spoor.mjs buildLevelCrossings legt ze langs de weg). Eén geometrie, drie materialen.
 const BEACON_GEO = new THREE.BoxGeometry(0.04, 1.3, 0.36).translate(0, 0.95, 0);
+const PANEL_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+for (const g of [POST_GEO, LAMP_GEO, BACK_GEO, CROSS_GEO, MOTOR_GEO, HOOD_GEO, BELL_GEO, HORN_GEO, BAND_GEO, BEACON_GEO, PANEL_GEO]) {
+  g.userData.shared = true;
+}
+const boomGeos = new Map();
+function cachedBoomGeo(boomLen) {
+  const q = Math.max(0.5, Math.round(boomLen * 100) / 100); // per centimeter: de boom is precies zo lang als voorheen
+  let g = boomGeos.get(q);
+  if (g) return g;
+  g = new THREE.BoxGeometry(q, 0.09, 0.07);
+  g.translate(q / 2 + 0.1, 0, 0);
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * q / 2.4);
+  g.userData.shared = true;
+  boomGeos.set(q, g);
+  return g;
+}
 const beaconMats = new Map();
 function beaconMat(n) {
   let m = beaconMats.get(n);
@@ -593,77 +621,238 @@ export function buildApproach(r, sign, side = 1, full = true) {
   return { root, lamps, pivot };
 }
 
-function buildCrossings() {
-  ensureCrossingMats();
-  for (const c of getLevelCrossings()) {
-    const group = new THREE.Group();
-    const parts = [];
-    let beacons = null;
-    for (const r of c.roads) {
-      const len = r.t1 - r.t0 + 3.2;
-      const g = new THREE.PlaneGeometry(len, r.width).rotateX(-Math.PI / 2);
-      const panel = new THREE.Mesh(g, PANEL_MAT);
-      panel.position.set(r.cx, 0.045, r.cy);
-      panel.rotation.y = -r.angle;
-      panel.receiveShadow = true;
-      group.add(panel);
-      for (const [bx, by, bh, n] of r.beacons || []) {
-        const b = new THREE.Mesh(BEACON_GEO, beaconMat(n));
-        b.position.set(bx, 0, by);
-        b.rotation.y = -bh;
-        group.add(b);
-        (beacons || (beacons = [])).push(b);
-      }
-      for (const sign of r.oneway ? [1] : [1, -1]) {
-        const a = buildApproach(r, sign);
-        // #1460: een overweg zonder bomen of zonder lichten (OSM crossing:barrier=no, crossing:light=no) toont ze niet
-        a.noBoom = !crossingHasBoom(r);
-        a.noLight = !crossingHasLight(r);
-        group.add(a.root);
-        parts.push(a);
-      }
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const X_AXIS = new THREE.Vector3(1, 0, 0);
+const ONE_SCALE = new THREE.Vector3(1, 1, 1);
+const _mergeVec = new THREE.Vector3();
+const _mergeNormalMat = new THREE.Matrix3();
+const _mergePos = new THREE.Vector3();
+const _mergeQuat = new THREE.Quaternion();
+const _mergeScale = new THREE.Vector3();
+const _mergeMat = new THREE.Matrix4();
+const _baseMat = new THREE.Matrix4();
+const _localMat = new THREE.Matrix4();
+const _partMat = new THREE.Matrix4();
+
+function appendGeometry(bucket, geo, matrix) {
+  const posAttr = geo.attributes.position;
+  const norAttr = geo.attributes.normal;
+  const uvAttr = geo.attributes.uv;
+  const idx = geo.index;
+  const count = idx ? idx.count : posAttr.count;
+  const start = bucket.pos.length / 3;
+  _mergeNormalMat.getNormalMatrix(matrix);
+  for (let i = 0; i < count; i++) {
+    const vi = idx ? idx.getX(i) : i;
+    _mergeVec.fromBufferAttribute(posAttr, vi).applyMatrix4(matrix);
+    bucket.pos.push(_mergeVec.x, _mergeVec.y, _mergeVec.z);
+    if (norAttr) {
+      _mergeVec.fromBufferAttribute(norAttr, vi).applyMatrix3(_mergeNormalMat).normalize();
+      bucket.nor.push(_mergeVec.x, _mergeVec.y, _mergeVec.z);
     }
-    // Het tweede paar aan de overkant (tegenliggers) op wegen met twee rijrichtingen; op een drukke weg (major) ook de tweede
-    // boom: volledige bomen. De volgorde van de volle bomen volgt boomsOf in railway.js (rechter bomen, dan linker bomen).
-    for (const full of [true, false]) {
-      for (const r of c.roads) {
-        if (!crossingLeftUnit(r) || crossingFullBarrier(r) !== full) continue;
-        for (const sign of [1, -1]) {
-          const a = buildApproach(r, sign, -1, full);
-          group.add(a.root);
-          parts.push(a);
-        }
-      }
+    if (uvAttr) bucket.uv.push(uvAttr.getX(vi), uvAttr.getY(vi));
+  }
+  return { start, end: bucket.pos.length / 3 };
+}
+
+function finishMergedBucket(group, bucket, material, receiveShadow = false) {
+  if (!bucket.pos.length) return null;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(bucket.pos, 3));
+  if (bucket.nor.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(bucket.nor, 3));
+  if (bucket.uv.length) geo.setAttribute('uv', new THREE.Float32BufferAttribute(bucket.uv, 2));
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.receiveShadow = receiveShadow;
+  group.add(mesh);
+  bucket.geo = geo;
+  return mesh;
+}
+
+function applyCrossingHeight(view) {
+  const { c } = view;
+  if (!((c.prov || (map && map.terrainOn)) && map && map.groundHeightAt)) return;
+  const z0 = map.groundHeightAt(c.x, c.y, map.terrainOn ? map.terrainAt(c.x, c.y) : 0) || 0;
+  view.group.position.y = z0;
+  if (view.beacons) {
+    for (const b of view.beacons) {
+      const y = (map.groundHeightAt(b.x, b.z, z0) || z0) - z0;
+      if (y === b.y) continue;
+      const dy = y - b.y;
+      const pos = b.geo.attributes.position;
+      for (let i = b.start; i < b.end; i++) pos.setY(i, pos.getY(i) + dy);
+      pos.needsUpdate = true;
+      b.geo.computeBoundingSphere();
+      b.y = y;
     }
-    scene.add(group);
-    crossingViews.push({ c, group, parts, beacons, zT: 0 });
   }
 }
 
+function buildCrossingView(c) {
+  ensureCrossingMats();
+  const group = new THREE.Group();
+  const parts = [];
+  const buckets = new Map();
+  let beaconEntries = null;
+  const bucketOf = (material) => {
+    let b = buckets.get(material);
+    if (!b) { b = { pos: [], nor: [], uv: [], geo: null }; buckets.set(material, b); }
+    return b;
+  };
+  const addApproachParts = (r, sign, side = 1, full = true, noBoom = false, noLight = false) => {
+    const ux = r.ux * sign, uy = r.uy * sign;
+    const rx = -uy * side, ry = ux * side;
+    const tEdge = sign > 0 ? r.t0 - 3.4 : r.t1 + 3.4;
+    const half = r.width / 2;
+    const small = r.cat === 'cycle' || r.cat === 'foot';
+    const px = r.x + r.ux * tEdge + rx * (half + 0.55);
+    const py = r.y + r.uy * tEdge + ry * (half + 0.55);
+    const boomLen = (r.oneway || small ? r.width : half) + 0.3;
+
+    const facingYaw = -Math.atan2(-uy, -ux);
+    _mergePos.set(px, 0, py);
+    _mergeQuat.setFromAxisAngle(Y_AXIS, facingYaw);
+    _baseMat.compose(_mergePos, _mergeQuat, ONE_SCALE);
+
+    appendGeometry(bucketOf(POST_MAT), POST_GEO, _partMat.copy(_baseMat).multiply(_localMat.makeTranslation(0, 1.65, 0)));
+    appendGeometry(bucketOf(DARK_MAT), BACK_GEO, _partMat.copy(_baseMat).multiply(_localMat.makeTranslation(0.05, 2.3, 0)));
+    for (const z of [-0.26, 0.26]) {
+      appendGeometry(bucketOf(DARK_MAT), HOOD_GEO, _partMat.copy(_baseMat).multiply(_localMat.makeTranslation(0, 0, z)));
+    }
+    appendGeometry(bucketOf(DARK_MAT), BELL_GEO, _baseMat);
+    appendGeometry(bucketOf(POST_MAT), HORN_GEO, _baseMat);
+    appendGeometry(bucketOf(BAND_MAT), BAND_GEO, _baseMat);
+    for (const a of [Math.PI / 4, -Math.PI / 4]) {
+      _mergePos.set(0.06, 2.95, 0);
+      _mergeQuat.setFromAxisAngle(X_AXIS, a);
+      _localMat.compose(_mergePos, _mergeQuat, ONE_SCALE);
+      appendGeometry(bucketOf(CROSS_MAT), CROSS_GEO, _partMat.copy(_baseMat).multiply(_localMat));
+    }
+
+    const lamps = [];
+    for (const z of [-0.26, 0.26]) {
+      const lamp = new THREE.Mesh(LAMP_GEO, LAMP_OFF);
+      _mergeVec.set(0.085, 2.3, z).applyMatrix4(_baseMat);
+      lamp.position.copy(_mergeVec);
+      lamp.rotation.y = facingYaw + Math.PI / 2;
+      group.add(lamp);
+      lamps.push(lamp);
+    }
+
+    let pivot = null;
+    if (full) {
+      const boomYaw = -Math.atan2(-ry, -rx);
+      _mergePos.set(px, 0, py);
+      _mergeQuat.setFromAxisAngle(Y_AXIS, boomYaw);
+      _baseMat.compose(_mergePos, _mergeQuat, ONE_SCALE);
+      appendGeometry(bucketOf(POST_MAT), MOTOR_GEO, _partMat.copy(_baseMat).multiply(_localMat.makeTranslation(0, 0.45, 0.3)));
+      if (!noBoom) {
+        pivot = new THREE.Group();
+        _mergeVec.set(0, 0.95, 0.3).applyMatrix4(_baseMat);
+        pivot.position.copy(_mergeVec);
+        pivot.rotation.set(0, boomYaw, 1.45);
+        pivot.add(new THREE.Mesh(cachedBoomGeo(boomLen), BOOM_MAT));
+        group.add(pivot);
+      }
+    }
+    parts.push({ lamps, pivot, noBoom, noLight });
+  };
+
+  for (const r of c.roads) {
+    const len = r.t1 - r.t0 + 3.2;
+    _mergePos.set(r.cx, 0.045, r.cy);
+    _mergeQuat.setFromAxisAngle(Y_AXIS, -r.angle);
+    _mergeScale.set(len, 1, r.width);
+    _mergeMat.compose(_mergePos, _mergeQuat, _mergeScale);
+    appendGeometry(bucketOf(PANEL_MAT), PANEL_GEO, _mergeMat);
+    for (const [bx, by, bh, n] of r.beacons || []) {
+      const bucket = bucketOf(beaconMat(n));
+      _mergePos.set(bx, 0, by);
+      _mergeQuat.setFromAxisAngle(Y_AXIS, -bh);
+      _mergeMat.compose(_mergePos, _mergeQuat, ONE_SCALE);
+      const range = appendGeometry(bucket, BEACON_GEO, _mergeMat);
+      (beaconEntries || (beaconEntries = [])).push({ bucket, start: range.start, end: range.end, x: bx, z: by, y: 0 });
+    }
+    const noBoom = !crossingHasBoom(r);
+    const noLight = !crossingHasLight(r);
+    for (const sign of r.oneway ? [1] : [1, -1]) addApproachParts(r, sign, 1, true, noBoom, noLight);
+  }
+  // Opposite-side repeaters and full barriers follow boomsOf order in railway.js (right booms, then left booms).
+  for (const full of [true, false]) {
+    for (const r of c.roads) {
+      if (!crossingLeftUnit(r) || crossingFullBarrier(r) !== full) continue;
+      for (const sign of [1, -1]) addApproachParts(r, sign, -1, full, false, false);
+    }
+  }
+  for (const [material, bucket] of buckets) {
+    finishMergedBucket(group, bucket, material, material === PANEL_MAT);
+  }
+  const beacons = beaconEntries ? beaconEntries.map((b) => ({ geo: b.bucket.geo, start: b.start, end: b.end, x: b.x, z: b.z, y: 0 })) : null;
+  const view = { c, group, parts, beacons, zT: 60, coldSince: 0 };
+  applyCrossingHeight(view);
+  return view;
+}
+
+let crossingSyncAt = null, crossingSyncView = 0, crossingSyncT = 0;
+function disposeCrossing(view) {
+  if (!view.group) return;
+  view.group.removeFromParent();
+  view.group.traverse((o) => {
+    if (o.isMesh && o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+  });
+  view.group = null;
+  view.parts = null;
+  view.beacons = null;
+  view.coldSince = 0;
+}
+
 function updateCrossings(px, py, night) {
+  const all = getLevelCrossings();
+  if (!all.length && !crossingViews.size) return;
+  const now = performance.now();
+  const shouldSync = !crossingSyncAt || VIEW !== crossingSyncView || Math.abs(px - crossingSyncAt.x) >= RAIL_SYNC_MOVE_M || Math.abs(py - crossingSyncAt.y) >= RAIL_SYNC_MOVE_M || now - crossingSyncT >= 1000;
+  if (shouldSync) {
+    crossingSyncAt = { x: px, y: py };
+    crossingSyncView = VIEW;
+    crossingSyncT = now;
+    for (const c of all) {
+      const near = Math.abs(c.x - px) < VIEW && Math.abs(c.y - py) < VIEW;
+      let view = crossingViews.get(c);
+      if (near) {
+        if (!view) {
+          view = buildCrossingView(c);
+          scene.add(view.group);
+          crossingViews.set(c, view);
+        }
+        view.group.visible = true;
+        view.coldSince = 0;
+      } else if (view) {
+        view.group.visible = false;
+        if (!view.coldSince) view.coldSince = now;
+        else if (railChunkCooled(view.coldSince, now)) {
+          disposeCrossing(view);
+          crossingViews.delete(c);
+        }
+      }
+    }
+  }
   LAMP_ON.color.setHex(0xff2a1a).multiplyScalar(1 + 2.5 * night);
-  for (const view of crossingViews) {
+  for (const view of crossingViews.values()) {
+    if (!view.group.visible) continue;
     const { c } = view;
-    const near = Math.abs(c.x - px) < VIEW && Math.abs(c.y - py) < VIEW;
-    view.group.visible = near;
-    if (!near) continue;
-    // een overweg van de provincie (build_province.mjs, c.prov) ligt op het maaiveld: de hoogte uit de kaart zodra de tegel er
-    // is, eens per seconde opnieuw (een tegel die later binnenstroomt); de bakens elk op hun eigen grond
-    // (#269: on the relief every level crossing lies flat at the ground of its middle, the same way)
     if ((c.prov || (map && map.terrainOn)) && map && map.groundHeightAt && (view.zT -= 1) <= 0) {
       view.zT = 60;
-      const z0 = map.groundHeightAt(c.x, c.y, map.terrainOn ? map.terrainAt(c.x, c.y) : 0) || 0;
-      view.group.position.y = z0;
-      if (view.beacons) for (const b of view.beacons) b.position.y = (map.groundHeightAt(b.position.x, b.position.z, z0) || z0) - z0;
+      applyCrossingHeight(view);
     }
     const phase = c.warn ? Math.floor(c.flash * 1.9) % 2 : -1;
     const ease = c.boom * c.boom * (3 - 2 * c.boom);
-    view.parts.forEach((p, i) => { p.pivot.visible = !p.noBoom && !(c.snapped && c.snapped[i]); });
-    for (const p of view.parts) {
+    view.parts.forEach((p, i) => {
+      if (p.pivot) {
+        p.pivot.visible = !p.noBoom && !(c.snapped && c.snapped[i]);
+        p.pivot.rotation.z = 1.45 * (1 - ease);
+      }
       p.lamps[0].material = phase === 0 && !p.noLight ? LAMP_ON : LAMP_OFF;
       p.lamps[1].material = phase === 1 && !p.noLight ? LAMP_ON : LAMP_OFF;
-      p.pivot.rotation.z = 1.45 * (1 - ease);
-    }
+    });
   }
 }
 
@@ -939,13 +1128,17 @@ function updateTrains(px, py, night, world, dt) {
 }
 
 // ---------------------------------------------------------------- hooks
-let crossingsBuilt = false;
 let trackBuilt = false;
 
 // Alleen lezen, voor de spelbot en de tests: de gebouwde treinen.
 export const getTrainViews = () => trainViews;
 
 export function initRailway3D(sceneRef, mapRef) {
+  for (const view of crossingViews.values()) disposeCrossing(view);
+  crossingViews.clear();
+  crossingSyncAt = null;
+  crossingSyncView = 0;
+  crossingSyncT = 0;
   scene = sceneRef;
   map = mapRef;
 }
@@ -968,7 +1161,6 @@ export function updateRailway3D(dt, world, focus, viewDist) {
   if (viewDist) VIEW = railViewDistance(viewDist);
   // railway.js (initRailway) must have loaded the lifts before the bed is built
   if (!trackBuilt) { buildTrackData(); trackBuilt = true; }
-  if (!crossingsBuilt && getLevelCrossings().length) { buildCrossings(); crossingsBuilt = true; }
   const night = world.dayNight ? world.dayNight.night || 0 : 0;
   syncChunks(px, py);
   updateCrossings(px, py, night);

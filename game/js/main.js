@@ -17,7 +17,7 @@ import { saveDiagLines } from './savediag.js';
 import { readSlot } from './saveslots.js';
 import { getActiveSlotStorage } from './slotstore.js';
 import { initGpuHerstelInfo } from './gpuherstelinfo.js';
-import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
+import { DEV, STORY_TEST, FLAGS, perfOff, clearKamerParam } from './devflags.js';
 import { bindCoop } from './coopglue.js';
 import { startSoloHost, stopSoloHost } from './coopsolo.js';
 import { setWorldTiles } from './net/protocol.js';
@@ -49,7 +49,7 @@ import { stuntSnapshot } from './stuntavond.js';
 import { syncPings, hasPingMeshes } from './cooppings3d.js';
 import { updateHostScene, hasHostScene } from './coopscene.js';
 import { loadMap } from './mapdata.js';
-import { loadTileWorld } from './tileworld.js';
+import { loadTileWorld, facadeDataReady } from './tileworld.js';
 import { tileFocus } from './tilefocus.js';
 import { createRitWarm } from './ritwarm.js';
 import { flightTileOpts } from './flightview.js';
@@ -132,6 +132,7 @@ import { tryStreekuitdaging, updateStreekuitdaging } from './streekuitdaginglive
 import { updateStreetLife, tryStreetLifeInteract } from './streetlife.js';
 import { tryUitkijk } from './inbraakuitkijklive.js'; // #1401: H bij een inbraak van een medespeler: de bewoner afleiden
 import { tryPraatTerug, maybeTalkTip } from './praatteruglive.js'; // golf4-g2: toets 0 groet of spreekt een voorbijganger aan
+import { initQuickConsume, tryQuickConsume } from './quickconsume.js';
 import { bikeBoost, hourOf } from './streetlifedata.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { carTargetFactor, bikeTargetFactor, pedTargetFactor, CENTRE_BIKE_EXTRA } from './trafficrhythm.js'; // G44: verkeer waar het hoort, 's nachts rustig
@@ -185,7 +186,7 @@ import { updateSluizen, getSluizen } from './sluizen.js';
 import { updateBridgeHits, resetBridgeDamage, startBridgeCrashDemo, stepBridgeCrashDemo } from './bridgehitworld.js';
 import { geoWorkerActive } from './geojobs.js';
 import { preloadRoadWorker } from './roadsurface.js';
-import { modularPeopleLoaded, init3D, update3D, resize3D, getScene, getRenderer, toggleLightRig, disposeObject, setHoldMaterials, releaseHeldMaterials, setCinematicBatches, warmWaterIndex, setMenuCover, MENU_FRAME_S, refreshRenderScale, terrainReady, canvasFrameCount, prewarmStreamAt, prewarmPending, readyCounts, precompilePrograms, precompileKit, streamPending, scenePace, queueWarmupObject, prewarmBusy, takeWarmupSamples, releaseWarmupSamples, getCamera, getFollowPose, setRouteLinks } from './scene3d.js';
+import { modularPeopleLoaded, preloadModularPeople, init3D, update3D, resize3D, getScene, getRenderer, toggleLightRig, disposeObject, setHoldMaterials, releaseHeldMaterials, setCinematicBatches, warmWaterIndex, setMenuCover, MENU_FRAME_S, refreshRenderScale, terrainReady, canvasFrameCount, prewarmStreamAt, prewarmPending, readyCounts, precompilePrograms, precompileKit, streamPending, scenePace, queueWarmupObject, prewarmBusy, takeWarmupSamples, releaseWarmupSamples, getCamera, getFollowPose, setRouteLinks } from './scene3d.js';
 import { programsPending, programsTotal } from './programwarm.js';
 import { planPrecompile, runPlanner, stepIdleCompile } from './launchcompile.js';
 import { programWatch } from './programwatch.js';
@@ -200,12 +201,12 @@ import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
 import { modalOpen, radialMoetDicht, wielSituatie, wielVolgt, pausedBy } from './holds.js';
 import { wisselBezig } from './coophostwissel.js';
 import { invariantTick } from './invariantslive.js';
-import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
+import { initPauseMenu, isPauseMenuOpen, openPauseMenu, closePauseMenu, pauseMenuCover } from './pausemenu.js';
 import { aandeel, tegelFoci, nietBijFoci, afstandTotDichtstbij } from './coopfoci.js';
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
 import { benchmarkPending } from './trailerstate.js';
-import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
-import { openHoofdmenu, openToestemming, kiesSamenSpel } from './launchchoiceui.js';
+import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol, liveUitnodiging } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
+import { openHoofdmenu, openToestemming, kiesSamenSpel, openUitnodiging, meldUitnodiging, ensureSamenProfile } from './launchchoiceui.js';
 import { startMenuAchtergrond } from './menuachtergrond.js';
 import { openOnlineStart } from './onlineconsentui.js';
 import { openServerbrowser, zetServerbrowserMelding } from './serverbrowserui.js';
@@ -892,30 +893,55 @@ let tileWorldStats = null;
 // zonder netwerk; Samen vraagt de eerste keer de kaart met naam en akkoord (of alleen het akkoord als dat is ingetrokken) en
 // daarna Een spel openen of Meedoen. Een testrun (vlaggen hieronder) en ?startkeuze=alleen slaan de kaart over.
 let onlineVraag = null;
+function launchChoiceDeps(plan) {
+  return {
+    plan,
+    settings: () => getSettings(),
+    naam: () => openOnlineStart({ terug: true }),
+    keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
+    toestemming: () => openToestemming(),
+    // Samen spelen (docs/COOP-LOBBY-FLOW.md): eerst de Serverbrowser (lijst, Hosten, Join met code), dan pas het savegame, dan de wachtkamer.
+    sessie: () => openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }),
+    opslag: (rol, keuze) => kiesSamenSpel(rol, keuze, { moeilijkheid: newGameDifficultyPlan() }),
+    // #1709: met een keuze van de Serverbrowser opent de wachtkamer vóór het laden (de wereld laadt intussen door); zonder keuze (oude aanroep) de wachtkamer in het spel
+    samen: (rol, keuze) => {
+      if (keuze && typeof keuze === 'object' && keuze.soort) return openVoorLobby(keuze, { onTerug: (melding) => { if (melding) zetServerbrowserMelding(melding); } });
+      requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze });
+      return true;
+    },
+    uitnodiging: (invite) => openUitnodiging(invite),
+    bewaar: (modus) => bewaarKeuze(modus),
+    bewaarRol: (rol) => bewaarRol(rol),
+  };
+}
 function beginOnlineStartQuestion() {
   if (!onlineVraag) {
     const testmodus = launchKind(FLAGS) !== 'player';
-    const plan = launchPlan(getSettings(), { testmodus, vlag: FLAGS.startkeuze, benchmark: launchKind(FLAGS, { benchmarkPending: benchmarkPending() }) === 'benchmark' });
-    onlineVraag = askLaunchChoice({
-      plan,
-      settings: () => getSettings(),
-      naam: () => openOnlineStart({ terug: true }),
-      keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
-      toestemming: () => openToestemming(),
-      // Samen spelen (docs/COOP-LOBBY-FLOW.md): eerst de Serverbrowser (lijst, Hosten, Join met code), dan pas het savegame, dan de wachtkamer.
-      sessie: () => openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }),
-      opslag: (rol, keuze) => kiesSamenSpel(rol, keuze, { moeilijkheid: newGameDifficultyPlan() }),
-      // #1709: met een keuze van de Serverbrowser opent de wachtkamer vóór het laden (de wereld laadt intussen door); zonder keuze (oude aanroep) de wachtkamer in het spel
-      samen: (rol, keuze) => {
-        if (keuze && typeof keuze === 'object' && keuze.soort) return openVoorLobby(keuze, { onTerug: (melding) => { if (melding) zetServerbrowserMelding(melding); } });
-        requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze });
-        return true;
-      },
-      bewaar: (modus) => bewaarKeuze(modus),
-      bewaarRol: (rol) => bewaarRol(rol),
-    }).then((modus) => { applyLaunchMode(modus); return modus; });
+    const invite = testmodus ? null : FLAGS.kamer;
+    if (invite) clearKamerParam();
+    const plan = launchPlan(getSettings(), { testmodus, vlag: FLAGS.startkeuze, benchmark: launchKind(FLAGS, { benchmarkPending: benchmarkPending() }) === 'benchmark', invite });
+    onlineVraag = askLaunchChoice(launchChoiceDeps(plan)).then((modus) => { applyLaunchMode(modus); return modus; });
   }
   return onlineVraag;
+}
+// Desktop-deeplink (gde://join?kamer=XXXXX-XXXXX) terwijl het spel al draait: nooit zelf verbinden. In het spel pauzeert het en
+// vraagt het eerst (liveUitnodiging); anders alleen de code. De link bij een koude start loopt via ?kamer= en de vraagkaart hierboven.
+function koppelUitnodigingen(world) {
+  if (typeof window !== 'undefined' && window.gdeDesktop && typeof window.gdeDesktop.onInvite === 'function') {
+    window.gdeDesktop.onInvite((code) => {
+      if (launchKind(FLAGS) !== 'player' || voorActief()) return;
+      liveUitnodiging(launchPlan(getSettings(), { invite: code }).invite, {
+        kanNu: () => !!world && document.body.classList.contains('game-started') && !document.getElementById('online-start') && !document.getElementById('load-screen') && !isCinematicActive() && !world.pendingRespawn,
+        pauze: () => { if (!isPauseMenuOpen()) openPauseMenu(); },
+        vraag: (invite) => openUitnodiging(invite),
+        profiel: () => ensureSamenProfile(),
+        bezet: () => { stopSoloHost(world); return !!world.coopNet; },
+        // hetzelfde als de start vanuit het hoofdmenu hierboven (wantsOpenSamen), maar meteen: de speler zei net ja
+        ga: (keuze) => { closePauseMenu(); requestOpenSamen({ rol: 'gast', keuze }); takeOpenSamen(); openPauseMenu('samen'); },
+        meld: meldUitnodiging,
+      }).catch((e) => devWarn('main', e));
+    });
+  }
 }
 
 // #749: de boot als geheel heeft een uiterste grens. Tijdens de boot zijn de tegel-grenzen
@@ -930,6 +956,7 @@ function beginOnlineStartQuestion() {
 const BOOT_WATCHDOG_MS = 180000;
 const MAP_LOAD_MS = 150000;
 const TERRAIN_READY_MS = 60000;
+const FACADES_WAIT_MS = 20000; // gevelgegevens zijn optioneel: blijft een bestand hangen, dan start het spel met de schatting
 let bootWatchdog = 0;
 let bootWatchdogCleanup = null;
 let bootFinished = false;
@@ -952,7 +979,22 @@ function showBootFailure(msg) {
   knop.className = 'ds-z-knop';
   knop.textContent = 'Opnieuw laden';
   knop.addEventListener('click', () => { try { location.reload(); } catch (e) { devWarn('main', e); } });
-  (box.querySelector('.bt-load') || box).appendChild(knop); // onder de foutregel, boven de schermvullende laag
+  const doel = box.querySelector('.bt-load') || box;
+  const rij = document.createElement('div');
+  rij.className = 'ld-knoppen';
+  rij.appendChild(knop);
+  doel.appendChild(rij); // onder de foutregel, boven de schermvullende laag
+  // UI versie 2: een tweede, rustige knop om de foutregel te kopiëren voor een melding (er wordt niets verstuurd)
+  const kopie = document.createElement('button');
+  kopie.id = 'boot-kopie';
+  kopie.type = 'button';
+  kopie.className = 'ds-z-knop ds-z-knop--secundair';
+  kopie.textContent = 'Kopieer fout';
+  kopie.addEventListener('click', () => {
+    const regel = (document.querySelector('#loading .ld-status') || {}).textContent || String(msg || '');
+    try { Promise.resolve(navigator.clipboard.writeText(regel)).then(() => { kopie.textContent = 'Gekopieerd'; }, () => { kopie.textContent = 'Niet gelukt'; }); } catch (e) { kopie.textContent = 'Niet gelukt'; }
+  });
+  rij.appendChild(kopie);
   if (knop.focus) knop.focus();
 }
 
@@ -1036,11 +1078,17 @@ async function boot() {
   // (index-corridor.json) name the places and stream their tiles in
   // (provinceworld.js). The province's tiles win.
   const extra = [{ name: 'index-provincie.json' }, { name: 'index-corridor.json' }];
+  // Start independent static datasets and modular people rigs in parallel with tile loading.
+  const facilities = loadFacilities('stad.json').catch(() => null);
+  const parkeren = laadParkeerdata().catch(() => null); // klein (ca. 0,4 MB), leest alleen de eigen spelmap; zonder dit bestand blijft het spel bij de verzonnen plekken
+  const shopPlaces = loadShopPlaces('stad.json').catch(() => null);
+  loadVoetbalParken().catch(() => 0); // de voetbalparken voor de carrière (#1117, klein, een terugval zonder)
+  preloadModularPeople();
   // #749: een bron die nooit antwoordt mag de boot niet oneindig laten wachten; de
   // tegel-time-outs staan tijdens de boot uit (#582), dus deze stap krijgt zijn eigen grens.
   // the baked ground comes with the tiles (world/terrain.bin); without that file
   // the geometry worker builds it as before
-  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
+  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrainCache: true, deferFacades: true }), MAP_LOAD_MS, 'tegels laden');
   if (wereldOntbreekt({ tiles, version: SPEL_VERSIE })) throw new Error(WERELD_ONTBREEKT_TEKST); // P28 (B11): een verpakte bouw start niet stil met de ontwikkelkaart
   const corridor = !!tiles;
   if (tiles) setWorldTiles(tiles.world.tilesId); // #269: Samen spelen refuses a guest with another world build (also another relief)
@@ -1064,10 +1112,6 @@ async function boot() {
   // de bron voor de live bussen is bij het opstarten al aan vehicle.js gegeven (buslive.js, #395)
   // the city's train routes on over the layer's track, the countryside's rails, turbines and pylons (corridorrail.js)
   const landData = corLayer && corLayer.global ? loadLandData('world/', corLayer.global.landFile) : null;
-  const facilities = loadFacilities('stad.json');
-  const parkeren = laadParkeerdata(); // klein (ca. 0,4 MB), leest alleen de eigen spelmap; zonder dit bestand blijft het spel bij de verzonnen plekken
-  const shopPlaces = loadShopPlaces('stad.json');
-  loadVoetbalParken(); // de voetbalparken voor de carrière (#1117, klein, een terugval zonder)
   zetVoetbalBezig(voetbalCardsBusy);
   zetVoetbalTribuneHaken({ lookup: claimOfKey, send: sendClaim });
   setStadionVerliesHaak(voetbalStadionVerloren);   // het stadionpand claimen in een sessie met meer spelers (#1113, bezitcoop.js)
@@ -1090,6 +1134,7 @@ async function boot() {
   planMenuStart(map); // the menu's first viewpoint and its tiles load next to the rest of the boot (#380)
   setBootStep('wereld', 0.3);
   await yieldToPaint();
+  await withDeadline(tiles ? tiles.facadesReady : facadeDataReady(), FACADES_WAIT_MS, 'gevelgegevens', () => {});
   markLoad('prepared');
   init3D(map);
   await Promise.race([modularPeopleLoaded(), new Promise((r) => setTimeout(r, 8000))]);   // de nieuwe mensen zijn er voordat de wereld mensen bouwt
@@ -1179,6 +1224,7 @@ async function boot() {
   setRadioFound(() => getSaveSet('geheimen'));
   setRadioGroup({ bron: (open) => groupTune(world, open), deel: (id) => shareTune(world, id) }); // de zender in een gedeeld voertuig (Samen spelen, radiogroup.js)
   initRadio(world);
+  initQuickConsume(world);
   initActivityKinds(world, 'late');
   setBootStep('systemen', 0.5);
   initStory(world);
@@ -1203,6 +1249,7 @@ async function boot() {
   initHud(world);
   initMapView(world);
   initPauseMenu(world);
+  koppelUitnodigingen(world); // gde://-link terwijl het spel draait
   markLoad('world');
   setBootStep('systemen', 0.7);
   await yieldToPaint();
@@ -1700,6 +1747,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   }
 
   function updateGameplay(dt) {
+    beginVehicleFrame(world);
     world.time += dt;
     simCadence.enabled = !perfOff('cadans');
     simKern.enabled = !perfOff('simkern');
@@ -1776,6 +1824,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     else {
       tryVehicleFocus(world, player); // 29-11: vlak naast een voertuig wint instappen van praten, oppakken en de winkel
       tryQuickWaypoint(world);
+      tryQuickConsume(world);
       tryOnderdeelInteract(world);
       updateOnderdelen(world);
       tryWrakduikInteract(world);

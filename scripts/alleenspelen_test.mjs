@@ -33,7 +33,7 @@ ok(/if \(!unavailable && \(solo \|\| nieuwEerst\)\) tiles\.push\(newCard/.test(u
 ok(/data-do="new"/.test(ui) && !/newfull/.test(ui), 'Nieuw spel opent een nieuw dynamisch slot zonder bestaand spel te wissen');
 
 const pause = read('game/js/pausemenu.js');
-ok(/data-action="menu"[^>]*>Naar het menu</.test(pause), 'het pauzemenu heeft Naar het hoofdmenu (Spel-UI 24-11: was Spel herstarten)');
+ok(/data-action="menu"[^\n]*>Hoofdmenu</.test(pause), 'het pauzemenu heeft Naar het hoofdmenu (Spel-UI 24-11: was Spel herstarten)');
 ok(!/>Hoofdmenu<\/button>/.test(pause), 'het pauzemenu heeft geen kale Hoofdmenu-knop meer');
 
 const words = read('docs/WOORDENLIJST.md');
