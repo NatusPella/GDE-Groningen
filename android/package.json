@@ -1,7 +1,7 @@
 {
   "name": "gde-groningen-android",
   "private": true,
-  "version": "0.71.2",
+  "version": "0.72.0",
   "description": "Android-versie van GDE Groningen: Capacitor-WebView rond de webversie (debug, benchmark en release met vaste sleutel)",
   "license": "GPL-3.0-or-later",
   "scripts": {
