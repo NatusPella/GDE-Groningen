@@ -13,7 +13,7 @@ export function makeAnimalState(cap) {
   return s;
 }
 
-export function xorshift(S, i) { // 0..1, deterministisch per dier
+function xorshift(S, i) { // 0..1, deterministisch per dier
   let x = S.rng[i];
   x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
   S.rng[i] = x || 1;

@@ -8,12 +8,12 @@
 import { slagSoort, slagKwaliteit } from './padelmatch.js';
 
 export const LES = Object.freeze([
-  { id: 'recht', naam: 'Rechte bal', z: 1.05, vNet: 3, naStuit: false, nodig: '', tip: 'Druk E zodra de bal in het groene vak zit' },
+  { id: 'recht', naam: 'Rechte bal', z: 1.05, vNet: 3, naStuit: false, nodig: '', tip: 'Druk {E} zodra de bal in het groene vak zit' },
   { id: 'laag', naam: 'Lage bal', z: 0.45, vNet: 3, naStuit: false, nodig: '', tip: 'Een lage bal wacht je iets langer af' },
   { id: 'stuit', naam: 'Bal na de stuit', z: 0.95, vNet: 3, naStuit: true, nodig: '', tip: 'Laat hem stuiteren en sla hem daarna' },
   { id: 'smash', naam: 'Hoge bal voor het net: smash', z: 2.2, vNet: 3, naStuit: false, nodig: 'smash', tip: 'Boven je hoofd, voor de servicelijn: dat is een smash' },
   { id: 'bandeja', naam: 'Hoge bal achterin: bandeja', z: 2.2, vNet: 9, naStuit: false, nodig: 'bandeja', tip: 'Boven je hoofd, achter de servicelijn: dat is een bandeja' },
-  { id: 'lob', naam: 'Lob: houd Shift ingedrukt', z: 1.0, vNet: 3, naStuit: false, nodig: 'lob', tip: 'Houd Shift ingedrukt en sla hem hoog over de tegenstander' },
+  { id: 'lob', naam: 'Lob: houd {SHIFT} ingedrukt', z: 1.0, vNet: 3, naStuit: false, nodig: 'lob', tip: 'Houd {SHIFT} ingedrukt en sla hem hoog over de tegenstander' },
 ]);
 export const LES_RAAK_NODIG = 4;    // vier van de zes: Bouke is tevreden
 const LES_DREMPEL = 0.4;     // de kwaliteit waarboven een slag telt

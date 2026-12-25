@@ -121,6 +121,118 @@ export function createVaarNet(json) {
   return { nodes, edges, hubs: json.hubs || {} };
 }
 
+const defaultYieldFrame = () => new Promise((resolve) => {
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
+  else setTimeout(resolve, 0);
+});
+
+const nowMs = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+
+// Pack raw vaarnet.json into Transferable TypedArrays for zero-copy transfer from a Web Worker.
+export function packVaarNetJson(json) {
+  const rawNodes = json.nodes || [];
+  const rawEdges = json.edges || [];
+  const nodeCount = rawNodes.length;
+  const edgeCount = rawEdges.length;
+  const typeTable = [];
+  const typeIndex = new Map();
+  const nodeXY = new Float64Array(nodeCount * 2);
+  const nodeTypes = new Uint16Array(nodeCount);
+  const namedNodes = [];
+  for (let i = 0; i < nodeCount; i++) {
+    const n = rawNodes[i];
+    nodeXY[i * 2] = n[0];
+    nodeXY[i * 2 + 1] = n[1];
+    const t = n[2];
+    let ti = typeIndex.get(t);
+    if (ti === undefined) { ti = typeTable.length; typeIndex.set(t, ti); typeTable.push(t); }
+    nodeTypes[i] = ti;
+    if (n[3]) namedNodes.push([i, n[3]]);
+  }
+  let totalPts = 0;
+  for (let i = 0; i < edgeCount; i++) {
+    const rawPts = rawEdges[i][5];
+    if (rawPts && rawPts.length) totalPts += rawPts.length >> 1;
+  }
+  const edgeMeta = new Float64Array(edgeCount * 5);
+  const edgePtsOffsets = new Int32Array(edgeCount + 1);
+  const edgePtsXY = new Float64Array(totalPts * 2);
+  let ptCursor = 0;
+  for (let i = 0; i < edgeCount; i++) {
+    const e = rawEdges[i];
+    const base = i * 5;
+    edgeMeta[base] = e[0];
+    edgeMeta[base + 1] = e[1];
+    edgeMeta[base + 2] = e[2];
+    edgeMeta[base + 3] = e[3];
+    edgeMeta[base + 4] = e[4];
+    edgePtsOffsets[i] = ptCursor;
+    const rawPts = e[5];
+    if (rawPts && rawPts.length) {
+      let x = 0, y = 0;
+      for (let j = 0; j < rawPts.length; j += 2) {
+        x += rawPts[j];
+        y += rawPts[j + 1];
+        edgePtsXY[ptCursor * 2] = x / 10;
+        edgePtsXY[ptCursor * 2 + 1] = y / 10;
+        ptCursor++;
+      }
+    }
+  }
+  edgePtsOffsets[edgeCount] = ptCursor;
+  return { nodeCount, edgeCount, typeTable, nodeXY, nodeTypes, namedNodes, edgeMeta, edgePtsOffsets, edgePtsXY, hubs: json.hubs || {} };
+}
+
+// Build the exact createVaarNet graph from worker-packed TypedArrays in frame-budgeted slices.
+export async function createVaarNetFromPackedAsync(packed, { budgetMs = 4, yieldFrame = defaultYieldFrame } = {}) {
+  const { nodeCount, edgeCount, typeTable, nodeXY, nodeTypes, namedNodes, edgeMeta, edgePtsOffsets, edgePtsXY, hubs } = packed;
+  const nodes = new Array(nodeCount);
+  const edges = new Array(edgeCount);
+  let sliceStart = nowMs();
+
+  for (let id = 0; id < nodeCount; id++) {
+    nodes[id] = { id, x: nodeXY[id * 2], y: nodeXY[id * 2 + 1], type: typeTable[nodeTypes[id]], name: '', edges: [] };
+    if ((id & 255) === 255 && nowMs() - sliceStart >= budgetMs) {
+      await yieldFrame();
+      sliceStart = nowMs();
+    }
+  }
+  for (let i = 0; i < namedNodes.length; i++) {
+    const [id, name] = namedNodes[i];
+    if (nodes[id]) nodes[id].name = name;
+  }
+
+  for (let id = 0; id < edgeCount; id++) {
+    const base = id * 5;
+    const start = edgePtsOffsets[id];
+    const end = edgePtsOffsets[id + 1];
+    let pts = null;
+    if (end > start) {
+      pts = new Array(end - start);
+      for (let p = start, k = 0; p < end; p++, k++) pts[k] = [edgePtsXY[p * 2], edgePtsXY[p * 2 + 1]];
+    }
+    const rawClear = edgeMeta[base + 4];
+    const o = {
+      id,
+      a: edgeMeta[base],
+      b: edgeMeta[base + 1],
+      len: edgeMeta[base + 2],
+      cls: edgeMeta[base + 3],
+      clear: rawClear < 0 ? Infinity : rawClear / 10,
+      pts,
+    };
+    nodes[o.a].edges.push(o);
+    nodes[o.b].edges.push(o);
+    edges[id] = o;
+    if ((id & 127) === 127 && nowMs() - sliceStart >= budgetMs) {
+      await yieldFrame();
+      sliceStart = nowMs();
+    }
+  }
+
+  return { nodes, edges, hubs: hubs || {} };
+}
+
 // the node nearest (x, y), optionally of one type
 export function nearestNode(net, x, y, type = null) {
   let best = null, bd = Infinity;

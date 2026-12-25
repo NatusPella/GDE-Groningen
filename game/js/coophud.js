@@ -189,7 +189,11 @@ export function toonBeloningKaart(gegevens) {
   document.body.appendChild(el);
   const b = el.querySelector('[data-beloning-door]'); if (b && b.focus) b.focus({ preventScroll: true });
   beloningSluit = sluit;
-  beloningTimer = setTimeout(sluit, 20000);
+  const verloop = () => { // weggehouden achter een hoger scherm (ov-hold) telt niet: anders verdween het venster ongezien
+    if (el.classList && el.classList.contains('ov-hold')) { beloningTimer = setTimeout(verloop, 1000); return; }
+    sluit();
+  };
+  beloningTimer = setTimeout(verloop, 20000);
   if (beloningTimer && beloningTimer.unref) beloningTimer.unref();
   return true;
 }
@@ -217,7 +221,11 @@ export function toonHervatKaart({ seconden = 0, naam = 'de ander' } = {}) {
   document.body.appendChild(el);
   const b = el.querySelector('[data-hervat-door]'); if (b && b.focus) b.focus({ preventScroll: true });
   hervatSluit = sluit;
-  hervatTimer = setTimeout(sluit, 15000);
+  const verloop = () => { // weggehouden achter een hoger scherm (ov-hold) telt niet: anders verdween het venster ongezien
+    if (el.classList && el.classList.contains('ov-hold')) { hervatTimer = setTimeout(verloop, 1000); return; }
+    sluit();
+  };
+  hervatTimer = setTimeout(verloop, 15000);
   if (hervatTimer && hervatTimer.unref) hervatTimer.unref();
   return true;
 }

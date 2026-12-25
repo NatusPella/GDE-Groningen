@@ -120,11 +120,11 @@ export function buitDelen(uitkomst) {
 export const ROLSTAP = { fuse: 'kluis', laser: 'kluis', crack: 'kluis', lock: 'loper', pickpocket: 'loper' };
 export const STAPPLEK = { fuse: 'de stroomkast', laser: 'de lasers in zaal 3', crack: 'de vitrine', lock: 'de achterdeur', pickpocket: 'de bewaker bij de glazen deur' };
 export const STAPTEKST = {
-  fuse: 'zet de stroom af bij de kast (druk op E).',
-  laser: 'ga door de lasers (druk op E bij de vitrine).',
+  fuse: 'zet de stroom af bij de kast (druk op {E}).',
+  laser: 'ga door de lasers (druk op {E} bij de vitrine).',
   crack: 'draai de kluis open: {A} en {D} draaien, {SPACE} zet vast.',
-  lock: 'peuter de achterdeur open (druk op E bij de deur).',
-  pickpocket: 'rol het pasje (druk op E achter de bewaker).',
+  lock: 'peuter de achterdeur open (druk op {E} bij de deur).',
+  pickpocket: 'rol het pasje (druk op {E} achter de bewaker).',
 };
 export const STAPKLAAR = {
   fuse: 'De camera\'s staan op herhaling.',

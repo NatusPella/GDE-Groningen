@@ -280,7 +280,7 @@ function prompt(w) {
 function secondary(w) {
   if (game || hoofdspeler(w).inVehicle) return [];
   if (Math.hypot(hoofdspeler(w).x - CENTER.x, hoofdspeler(w).y - CENTER.y) > 160) return [];
-  return [{ id: 'discgolf-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Discgolf Stadspark', sub: 'Loop naar de eerste tee en druk E', kind: 'place' }];
+  return [{ id: 'discgolf-2', x: STAND.x, y: STAND.y, h: 2.2, label: 'Discgolf Stadspark', sub: 'Loop naar de eerste tee en druk {E}', kind: 'place' }];
 }
 
 function interact(w) {
@@ -829,7 +829,7 @@ export const DISCGOLF = {
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
     const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'discgolf'));
-    return { name: 'Discgolf Stadspark', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'negen banen, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'discgolf', where: 'de eerste tee in het Stadspark', hint: 'loop naar de tee en druk E' };
+    return { name: 'Discgolf Stadspark', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'negen banen, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'discgolf', where: 'de eerste tee in het Stadspark', hint: 'loop naar de tee en druk {E}' };
   },
   runs: () => runs,
 };

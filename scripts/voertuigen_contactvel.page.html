@@ -91,6 +91,9 @@
   SHEETS['auto-voor2'] = per(alleAutos.slice(12).concat(['foodtruck', 'truck', 'tank', 'trekkerlimo', 'tractor', 'trekkerklein', 'quad']), 'front');
   SHEETS['auto-zij'] = per(alleAutos.slice(0, 12), 'side');
   SHEETS['auto-zij2'] = per(alleAutos.slice(12).concat(['foodtruck', 'truck', 'tank', 'trekkerlimo', 'tractor', 'trekkerklein', 'quad']), 'side');
+  // #1739: door de achterruitjes de laadruimte in, en achter het zijglas van de bussen
+  SHEETS['ruiten'] = ['van', 'cashvan', 'foodtruck', 'van2'].flatMap((k) => [A(k + ' achter', k, 'rear', { zoom: 0.7 }), A(k + ' achter schuin', k, 'q34r', { zoom: 0.75 })])
+    .concat([A('midibus zij', 'midibus', 'side', { zoom: 0.6 }), A('bus zij', 'bus', 'side', { zoom: 0.6 }), A('ambulance achter', 'ambulance', 'rear', { zoom: 0.8 }), A('truck achter', 'truck', 'rear', { zoom: 0.8 })]);
   SHEETS['groot'] = ['bus', 'midibus', 'maaidorser', 'laadmachine'].flatMap((k) => [A(k + ' q34', k, 'q34'), A(k + ' rear', k, 'rear'), A(k + ' side', k, 'side')]);
   SHEETS['twee-wielers'] = ['fiets', 'fiets2', 'fatbike', 'race', 'mtb', 'ebike', 'bakfiets', 'bezorgfiets', 'deelfiets', 'oudefiets', 'step', 'step2'].map((k) => A(k, k, 'q34', { occ: 1 }));
   SHEETS['twee-wielers2'] = ['bromfiets', 'motorsport', 'motornaked', 'motoroud'].flatMap((k) => [A(k + ' q34', k, 'q34', { occ: 1 }), A(k + ' rear', k, 'rear', { occ: 1 }), A(k + ' side', k, 'side', { occ: 1 })]);

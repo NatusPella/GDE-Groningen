@@ -132,9 +132,8 @@ for (const auto of AUTOS) {
 const out = `// GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius).
 // Bron: de Cars Bundle op poly.pizza en het Cars Pack op quaternius.com (adressen en licentie: docs/MODEL-LICENTIES.md).
 // Per auto alleen de carrosserie, in onze assen (+x voor, +z rechts, y omhoog), op een millimeter: gedeelde hoekpunten (int16),
-// een index per hoek (uint16) en een rol per driehoek (QROLLEN);
+// een index per hoek (uint16) en een rol per driehoek;
 // de wielen bouwt het spel zelf. Niet met de hand bewerken.
-export const QROLLEN = ${JSON.stringify(ROLLEN)};
 export const QCARS = ${JSON.stringify(uitvoer)};
 `;
 fs.mkdirSync(path.dirname(uit), { recursive: true });

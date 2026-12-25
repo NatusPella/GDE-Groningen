@@ -8,7 +8,7 @@ import { loadIndex } from './voetbal_carriere_sim.mjs';
 import * as T from '../game/js/voetbaltransfers.js';
 import { viewHtml as vh, ui } from '../game/js/voetbalcarriereui.js';
 // Club-UI 24-11: de tabs Vandaag, Trainer en Manager zijn Overzicht, Tactiek en het deel Transfers van Selectie; deze test blijft de oude namen gebruiken
-const viewHtml = (c, tab, env) => { ui.deel = 'selectie'; if (tab === 'manager') { ui.deel = 'transfers'; tab = 'selectie'; } if (tab === 'trainer') tab = 'tactiek'; if (tab === 'vandaag') tab = 'overzicht'; return vh(c, tab, env); };
+const viewHtml = (c, tab, env) => { ui.deel = 'selectie'; if (tab === 'manager') { ui.deel = 'transfers'; tab = 'spelers'; } if (tab === 'trainer') tab = 'tactiek'; if (tab === 'vandaag') tab = 'overzicht'; return vh(c, tab, env); };
 
 import { tikWedstrijd, snapVoetbal, leesLiveVoetbal } from '../game/js/voetbalmatch.js';
 

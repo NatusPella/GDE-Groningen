@@ -15,7 +15,7 @@ import { escapeHtml as esc } from '../htmlescape.js';
 // Het bordenletter: Barlow Condensed SemiBold (OFL, game/fonts), een smalle schreefloze letter met de open vormen van
 // een wegletter; het echte Nederlandse bordenletter is niet vrij (docs/BEWEGWIJZERING.md). De breedte meet signfont.js uit de TTF.
 export const SIGN_FONT = `'${SIGN_FONT_FAMILY}','Arial Narrow',sans-serif`;
-export const textWidth = signTextWidth;
+const textWidth = signTextWidth;
 
 // een tekst zonder eigen breedte past binnen de rand van het bord
 const FIT_W = 90;

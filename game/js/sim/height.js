@@ -11,7 +11,7 @@
 //   roff       Int32Array(nr)   begin in z
 //   tileGrid   Int32Array(tw*th) raster-index per 1-km-tegel (-1 = niets); tegel (tx, ty) = floor((x - GRID_X0)/1000), idem y; pas aangemaakt bij de eerste tegel
 //   order      levende raster-indexen in invoegvolgorde; free: vrije slots per celaantal (hergebruik na drop, het z-blok krimpt niet)
-export const TILE = 1000, GRID_X0 = 330, GRID_Y0 = 75;
+const TILE = 1000, GRID_X0 = 330, GRID_Y0 = 75;
 
 export class HeightField {
   constructor(tw = 1024, th = 1024) {

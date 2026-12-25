@@ -20,9 +20,16 @@ const jobBlock = (name) => (jobs.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || 
 ok(/^on:\n  workflow_dispatch:/m.test(wf), 'start alleen met workflow_dispatch');
 ok(!/^\s*(push|pull_request|schedule|workflow_run):/m.test(wf), 'geen andere triggers');
 ok(/^      ref:/m.test(wf), 'input ref');
-ok(/permissions:\n  contents: read\n  pages: write\n  id-token: write/.test(wf), 'rechten: contents read, pages write, id-token write');
+const topPerms = (t) => (t.split(/^jobs:\n/m)[0] || '').match(/^permissions:\n(?:  .*\n)*/m)?.[0] || '';
+ok(/^permissions:\n  contents: read\n$/m.test(topPerms(wf)), 'rechten op topniveau: alleen contents: read');
+ok(!/(?:pages|id-token|contents):\s*write/.test(jobBlock('build')), 'build-job heeft geen schrijfrechten');
+ok(/permissions:\n      pages: write\n      id-token: write/.test(jobBlock('deploy')), 'deploy-job heeft pages: write en id-token: write');
 ok(/concurrency:\n  group: pages\n  cancel-in-progress: false/.test(wf), 'concurrency pages zonder annuleren');
-ok(read('.github/workflows/pages.yml').includes('group: pages\n'), 'de marketingworkflow deelt de concurrency-groep');
+const pagesWf = read('.github/workflows/pages.yml');
+const pagesJobs = pagesWf.split(/^jobs:\n/m)[1] || '';
+const pagesJobBlock = (name) => (pagesJobs.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || '').split(/^  \S+:\n/m)[0];
+ok(pagesWf.includes('group: pages\n'), 'de marketingworkflow deelt de concurrency-groep');
+ok(/^permissions:\n  contents: read\n$/m.test(topPerms(pagesWf)) && !/(?:pages|id-token|contents):\s*write/.test(pagesJobBlock('build')) && /permissions:\n      pages: write\n      id-token: write/.test(pagesJobBlock('deploy')), 'pages.yml: topniveau alleen lezen, schrijfrechten alleen op deploy');
 for (const j of ['build', 'deploy']) ok(/if: github\.actor == github\.repository_owner/.test(jobBlock(j)), `owner-guard op job ${j}`);
 ok(/environment:\n      name: github-pages/.test(jobBlock('deploy')), 'deploy gebruikt environment github-pages');
 ok(/actions\/upload-pages-artifact@v3/.test(wf) && /actions\/deploy-pages@v4/.test(wf), 'upload-pages-artifact en deploy-pages');
@@ -35,6 +42,9 @@ ok(/GDE_PLAY_PATH: play/.test(wf) && /website\/build\.mjs/.test(wf), 'spel onder
 ok(!/http-equiv="refresh"/.test(wf.replace(/^#.*$/gm, '')), 'geen doorverwijzing van /play/ naar de root meer (het spel staat er echt)');
 ok(/mkdir -p "\$RUNNER_TEMP\/site"/.test(wf) && !/site\/play"/.test(wf), 'de site wordt uit web-dist samengesteld zonder eigen play-map');
 ok(/timeout-minutes:/.test(jobBlock('build')) && /timeout-minutes:/.test(jobBlock('deploy')), 'time-outs');
+
+ok(/git show FETCH_HEAD:update\/latest\.json/.test(wf), 'het updatebestand voor de downloadknoppen komt van main, de code van ref');
+ok(/ref: \$\{\{ github\.sha \}\}/.test(read('.github/workflows/release.yml').split(/^  pages:\n/m)[1] || ''), 'de release publiceert Pages van de uitgebrachte commit, niet van main');
 
 // pages_site_check op een kleine nepmap
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-pagestest-'));
@@ -61,7 +71,7 @@ try {
   try {
     fs.cpSync(tmp, path.join(site, 'play'), { recursive: true });
     const root = (p, s) => fs.writeFileSync(path.join(site, p), s);
-    root('index.html', '<a href="play/">Speel nu</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">Windows</a>');
+    root('index.html', '<a href="play/">Speel nu</a><a href="https://github.com/NatusPella/GDE-Groningen/releases">Windows</a>');
     root('og-image.jpg', 'x'); root('robots.txt', 'x'); root('sw.js', 'self.addEventListener("install", () => {});');
     root('sitemap.xml', '<loc>https://x/</loc><loc>https://x/play/</loc>');
     fs.writeFileSync(path.join(site, 'play', 'sw.js'), "const CACHE = 'gde-1';");
@@ -70,10 +80,13 @@ try {
     ok(checkSite(site, { opusOnly: true }).problems.length === 0, 'goede samengestelde site: geen problemen ' + checkSite(site, { opusOnly: true }).problems.join('; '));
     root('index.html', '<script src="web.js"></script>');
     ok(checkSite(site).problems.some((p) => /keuzepagina/.test(p)), 'een root met het spel erop (zonder keuzepagina) wordt afgekeurd');
-    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">x</a>');
+    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases">x</a>');
     root('sitemap.xml', '<loc>https://x/</loc>');
     ok(checkSite(site).problems.some((p) => /sitemap/.test(p)), 'een sitemap zonder het spel wordt afgekeurd');
     root('sitemap.xml', '<loc>https://x/</loc><loc>https://x/play/</loc>');
+    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">x</a>');
+    ok(checkSite(site).problems.some((p) => /releases\/latest/.test(p)), 'een keuzepagina met releases/latest wordt afgekeurd');
+    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases">x</a>');
     root('sw.js', 'self.addEventListener("fetch", () => {});');
     ok(checkSite(site).problems.some((p) => /root\/sw\.js/.test(p)), 'een root-worker die nog cachet wordt afgekeurd');
     root('sw.js', 'x'); fs.rmSync(path.join(site, 'robots.txt'));

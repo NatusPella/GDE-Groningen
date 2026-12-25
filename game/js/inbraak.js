@@ -88,7 +88,7 @@ export function inbraakGangTik(w, deur, dt) {
     return true;
   }
   const g = gangSlot.pick, z = pickZone(g);
-  toonPick({ pos: g.pos, zone: [z.midden - z.breed / 2, z.midden + z.breed / 2], pen: g.pen, pennen: PICK.pennen, missers: g.missers, tekst: g.melding || 'Druk F als de tikker in het groen staat' });
+  toonPick({ pos: g.pos, zone: [z.midden - z.breed / 2, z.midden + z.breed / 2], pen: g.pen, pennen: PICK.pennen, missers: g.missers, tekst: g.melding || 'Druk {F} als de tikker in het groen staat' });
   return false;
 }
 // Binnen in een appartement waar is ingebroken: zet de woning open voor de tik (bewoner, buit, politie).
@@ -369,5 +369,5 @@ function pickModel(ls) {
   const h = ls && huisVanLs(ls);
   if (!h || !h.pick) return null;
   const z = pickZone(h.pick);
-  return { pos: h.pick.pos, zone: [z.midden - z.breed / 2, z.midden + z.breed / 2], pen: h.pick.pen, pennen: PICK.pennen, missers: h.pick.missers, kapot: h.pick.kapot, tekst: h.pick.melding || 'Druk E als de tikker in het groen staat' };
+  return { pos: h.pick.pos, zone: [z.midden - z.breed / 2, z.midden + z.breed / 2], pen: h.pick.pen, pennen: PICK.pennen, missers: h.pick.missers, kapot: h.pick.kapot, tekst: h.pick.melding || 'Druk {E} als de tikker in het groen staat' };
 }

@@ -273,7 +273,7 @@ export function postgameSecondary(w) {
   for (const s of spots) {
     if (Math.abs(s.x - p.x) > 30 || Math.abs(s.y - p.y) > 30) continue;
     if (!!s.def.vehicle !== !!p.inVehicle && s.def.icon !== 'fjord') continue;
-    out.push({ id: 'pg2-' + s.def.id + s.x, x: s.x, y: s.y, h: 2.4, label: s.name, sub: s.def.icon === 'fjord' ? 'Parkeer de snackwagen hier en druk E' : s.def.icon === 'koe' ? 'Ome Jan heeft je hulp nodig: loop erheen en druk E' : 'Uitdaging van Jelle: loop erheen en druk E', kind: 'place' });
+    out.push({ id: 'pg2-' + s.def.id + s.x, x: s.x, y: s.y, h: 2.4, label: s.name, sub: s.def.icon === 'fjord' ? 'Parkeer de snackwagen hier en druk {E}' : s.def.icon === 'koe' ? 'Ome Jan heeft je hulp nodig: loop erheen en druk {E}' : 'Uitdaging van Jelle: loop erheen en druk {E}', kind: 'place' });
   }
   return out;
 }
@@ -733,7 +733,7 @@ function guideNext() {
 function guideOff() {
   state.guideOff = true;
   if (world) world.postgameGuide = null;
-  return 'Automatische route uit. Op de kaart (M) zet je hem weer aan';
+  return 'Automatische route uit. Op de kaart ({M}) zet je hem weer aan';
 }
 function guideOn() {
   state.guideOff = false;

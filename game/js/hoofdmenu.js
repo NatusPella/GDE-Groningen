@@ -20,12 +20,12 @@ export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web 
     items.push({ id: 'nieuw', label: 'Nieuw spel', uitleg: 'Op een nieuwe plek', icoon: 'nieuw' });
   } else items.push({ id: 'nieuw', label: 'Nieuw spel', uitleg: 'Begin je zomer in Grunn', icoon: 'nieuw', held: true });
   // Opgeslagen spellen staat er zodra er een plek in gebruik is (ook als de actieve plek net nieuw en leeg is)
-  if (aantal > 0) items.push({ id: 'laden', label: 'Opgeslagen spellen', uitleg: 'Laden, hernoemen of verwijderen', icoon: 'laden', meta: `${aantal} ${aantal === 1 ? 'spel' : 'spellen'}` });
+  if (aantal > 0) items.push({ id: 'laden', label: 'Spellen', uitleg: 'Laden, hernoemen of verwijderen', icoon: 'laden', meta: `${aantal} ${aantal === 1 ? 'spel' : 'spellen'}` });
   // #1610: in de Android-app grijs, met de reden
   items.push(android ? { id: 'samen', label: 'Samen spelen', uitleg: 'Nog niet in deze app', icoon: 'samen', uit: ANDROID_SAMEN_UITLEG } : { id: 'samen', label: 'Samen spelen', uitleg: 'Serverbrowser: hosten of aansluiten', icoon: 'samen' });
   items.push({ id: 'instellingen', label: 'Instellingen', uitleg: 'Beeld, geluid, besturing en moeilijkheid', icoon: 'instellingen' });
   if (web) items.push(DOWNLOAD_RIJ); // 29-11: alleen in de webbouw: Downloaden opent de downloadpagina (downloadlink.js)
-  if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang' });
+  if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang', klein: true }); // UI versie 2 (ADR 0096): Afsluiten klein, bij de ronde knoppen
   items.push(MELD_RIJ); // 29-11: Fout of idee? Meld het ons (reportlink.js), klein en als laatste rij
   const u = updateRij(update);
   if (u) items.push(u);

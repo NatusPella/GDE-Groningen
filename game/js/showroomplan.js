@@ -23,7 +23,6 @@ export const envFor = (kind) => ENVS[kind] || ENVS.garage;
 // Camerastanden. size: { L, W, H } van het voertuig (m); wheel: { x, y, z } van het voorwiel of null. Een stand is
 // { az, el, dist, target: [x, y, z] }: azimut om het voertuig (0 = van voren, pi/2 = zijkant rechts), elevatie, afstand.
 export const VIEW_IDS = ['schuin', 'voor', 'zij', 'achter', 'wiel', 'detail', 'hoogte'];
-export const VIEW_LABELS = { schuin: 'Schuin', voor: 'Voor', zij: 'Zij', achter: 'Achter', wiel: 'Wiel', detail: 'Detail', hoogte: 'Hoogte' };
 export function viewPreset(id, size, wheel = null) {
   const L = Math.max(0.8, size.L || 4), W = size.W || 1.8, H = Math.max(0.6, size.H || 1.5);
   const fit = Math.max(L * 1.95, H * 4.6, 5);
@@ -38,6 +37,11 @@ export function viewPreset(id, size, wheel = null) {
     default: return { az: 0.62, el: 0.2, dist: fit, target: mid };
   }
 }
+// De camera volgt het onderdeel dat je kiest (keuring 23-12): velgen van het wiel, spoiler van achteren, licht van voren. Een veld wint van zijn categorie.
+const VIEW_OF_CATEGORY = { lak: 'schuin', strepen: 'zij', velgen: 'wiel', carrosserie: 'achter', licht: 'voor', details: 'achter', snack: 'schuin', onderdelen: 'detail', builds: 'schuin' };
+const VIEW_OF_FIELD = { kit: 'voor', lamps: 'voor', lampColor: 'voor', glow: 'voor', tint: 'zij', roof: 'schuin', beacon: 'schuin', hanger: 'detail', awning: 'zij', display: 'zij' };
+export const viewOfCategory = (id) => VIEW_OF_CATEGORY[id] || 'schuin';
+export const viewOfField = (field) => VIEW_OF_FIELD[field] || viewOfCategory(categoryOfField(field));
 export const nextView = (id, dir = 1) => VIEW_IDS[(VIEW_IDS.indexOf(id) + dir + VIEW_IDS.length) % VIEW_IDS.length] || VIEW_IDS[0];
 
 // De camerapositie uit azimut, elevatie en afstand rond een doel.

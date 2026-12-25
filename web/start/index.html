@@ -17,13 +17,16 @@
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--ds-c-papier, #f5efe0); color: var(--ds-c-inkt, #1d1b17); font-family: var(--ds-font-zeef-tekst); font-size: 18px; line-height: 1.5; }
   a { color: var(--ds-c-bord, #0e6b3c); }
-  a:focus-visible, .dl-knop:focus-visible { outline: 3px solid var(--ds-c-inkt, #1d1b17); outline-offset: 3px; }
+  a:focus-visible, .dl-knop:focus-visible, summary:focus-visible { outline: 3px solid var(--ds-c-inkt, #1d1b17); outline-offset: 3px; }
+  .dl-skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--ds-c-geel, #f9c80e); color: var(--ds-c-inkt, #1d1b17); border: 3px solid var(--ds-c-inkt, #1d1b17); padding: 10px 16px; font-weight: 700; text-decoration: none; }
+  .dl-skip:focus { left: 12px; top: 12px; outline: 3px solid var(--ds-c-wit, #fff); outline-offset: 3px; }
   .dl-kop { background: var(--ds-c-bord, #0e6b3c); color: var(--ds-c-wit, #fff); padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .dl-kop a:focus-visible { outline-color: var(--ds-c-wit, #fff); }
   .dl-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ds-c-wit, #fff); text-decoration: none; font-family: var(--ds-font-logo); font-weight: 800; font-size: 28px; letter-spacing: .02em; text-transform: uppercase; }
   .dl-logo b { background: var(--ds-c-geel, #f9c80e); color: var(--ds-c-inkt, #1d1b17); padding: 0 8px; border: 2px solid var(--ds-c-inkt, #1d1b17); }
   .dl-kop nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
   .dl-kop nav a { color: var(--ds-c-wit, #fff); }
-  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 0; }
   h1, h2 { font-family: var(--ds-font-kop); font-weight: 400; line-height: 1.05; letter-spacing: var(--ds-ls-kop); margin: 0 0 .4em; }
   h1 { font-size: clamp(2.4rem, 7vw, 3.8rem); }
   h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
@@ -46,13 +49,18 @@
   .dl-pf p { margin: 0; }
   .dl-pf small { display: block; color: var(--ds-c-inkt-zacht, #4d483c); }
   .dl-jouw { display: none; font-weight: 700; color: var(--ds-c-bord, #0e6b3c); }
-  [data-platform="windows"] .pf-windows, [data-platform="macos"] .pf-macos, [data-platform="linux"] .pf-linux, [data-platform="android"] .pf-android { order: -1; background: var(--ds-c-groen-vlak, #dcefdc); }
+  [data-platform="windows"] .pf-windows, [data-platform="macos"] .pf-macos, [data-platform="linux"] .pf-linux, [data-platform="android"] .pf-android { background: var(--ds-c-groen-vlak, #dcefdc); }
   [data-platform="windows"] .pf-windows .dl-jouw, [data-platform="macos"] .pf-macos .dl-jouw, [data-platform="linux"] .pf-linux .dl-jouw, [data-platform="android"] .pf-android .dl-jouw { display: block; }
   .dl-alle { margin: 0 0 30px; }
   .dl-let { background: var(--ds-c-amber-vlak, #fdebc8); color: var(--ds-c-inkt, #1d1b17); border: 3px solid var(--ds-c-inkt, #1d1b17); padding: 14px 18px; margin-bottom: 30px; }
   .dl-let p { margin: .3em 0; }
+  .dl-hulp { margin-top: 12px; background: var(--ds-c-wit, #fff); border: 2px solid var(--ds-c-inkt, #1d1b17); padding: 10px 14px; }
+  .dl-hulp summary { cursor: pointer; font-weight: 700; color: var(--ds-c-bord, #0e6b3c); }
+  .dl-hulp dl { margin: 10px 0 2px; }
+  .dl-hulp dt { font-weight: 700; margin-top: 8px; }
+  .dl-hulp dd { margin: 2px 0 0; }
   section { margin-bottom: 30px; }
-  .dl-voet { border-top: 3px solid var(--ds-c-inkt, #1d1b17); padding-top: 16px; display: flex; gap: 8px 22px; flex-wrap: wrap; color: var(--ds-c-inkt-zacht, #4d483c); }
+  .dl-voet { max-width: 940px; width: calc(100% - 40px); margin: 0 auto; border-top: 3px solid var(--ds-c-inkt, #1d1b17); padding: 16px 0 48px; display: flex; gap: 8px 22px; flex-wrap: wrap; color: var(--ds-c-inkt-zacht, #4d483c); }
   @media (max-width: 760px) {
     .dl-hero, .dl-twee { grid-template-columns: 1fr; }
     .dl-pf { grid-template-columns: 1fr; }
@@ -62,6 +70,7 @@
 </style>
 </head>
 <body>
+<a class="dl-skip" href="#inhoud">Direct naar de inhoud</a>
 <header class="dl-kop">
   <a class="dl-logo" href="play/"><b>GDE</b> Groningen</a>
   <nav aria-label="Snel naar">
@@ -69,7 +78,7 @@
     <a href="https://github.com/NatusPella/GDE-Groningen/issues/new/choose" rel="noopener noreferrer">Meld een fout</a>
   </nav>
 </header>
-<main>
+<main id="inhoud" tabindex="-1">
   <div class="dl-hero">
     <div>
       <h1>Speel in je browser of download de app</h1>
@@ -107,22 +116,22 @@
 
   <section id="kies" aria-labelledby="h-kies">
     <h2 id="h-kies">Download voor jouw apparaat</h2>
-    <p>De knoppen openen de nieuwste uitgave op GitHub. Pak daar het bestand dat bij je apparaat past (de naam staat erbij).</p>
+    <p>De knoppen halen het bestand direct op, of openen de uitgaven op GitHub. Pak daar het bestand dat bij je apparaat past (de naam staat erbij).</p>
     <div class="dl-platforms">
       <div class="dl-pf pf-windows">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Windows</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Windows</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-windows-setup.exe</code>: dubbelklikken, hij installeert en start het spel. Liever zonder installatie? Pak <code>…-windows.zip</code> uit en start <code>GDE Groningen.exe</code>.<small>Windows 64-bit.</small></p>
       </div>
       <div class="dl-pf pf-macos">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">macOS</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">macOS</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-mac.dmg</code>. Eén bestand voor Macs met een M-chip en met Intel.<small>Open de dmg en sleep het spel naar je map Programma’s.</small></p>
       </div>
       <div class="dl-pf pf-linux">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Linux</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Linux</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-x86_64.AppImage</code> of <code>…-linux.tar.gz</code>.<small>Ook voor Linux-handhelds. 64-bit (x64).</small></p>
       </div>
       <div class="dl-pf pf-android">
-        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Android</a>
+        <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Android</a>
         <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-android-debug.apk</code>. Een testversie om te proberen.<small>Android 7.0 of nieuwer. Je moet installeren uit onbekende bronnen toestaan.</small></p>
       </div>
     </div>
@@ -133,6 +142,19 @@
     <h2 id="h-let">Eerlijk vooraf</h2>
     <p>Elke versie is een <strong>pre-release</strong>: het verhaal is uit te spelen, maar er komen nog functies bij en vóór 1.0 kan een opgeslagen spel nog breken.</p>
     <p>De gebouwde versies zijn <strong>niet ondertekend</strong>. Windows en macOS kunnen daarom de eerste keer een waarschuwing tonen. Dat komt doordat het geen gesigneerde app is, niet doordat er iets mis is met het bestand. De Android-testversie is ondertekend met een debugsleutel.</p>
+    <details class="dl-hulp">
+      <summary>Hulp bij installeren en waarschuwingen (per apparaat)</summary>
+      <dl>
+        <dt>Windows</dt>
+        <dd>Zegt Windows “Windows heeft uw pc beveiligd”? Klik op <strong>Meer info</strong> en daarna op <strong>Toch uitvoeren</strong>.</dd>
+        <dt>macOS</dt>
+        <dd>Open de <code>.dmg</code>, sleep GDE Groningen naar <strong>Programma’s</strong> en start de app. Klik bij de melding op <strong>Gereed</strong>, ga daarna naar <strong>Systeeminstellingen › Privacy en beveiliging</strong> en klik onderaan op <strong>Open toch</strong>.</dd>
+        <dt>Linux</dt>
+        <dd>Maak de AppImage uitvoerbaar (<code>chmod +x GDE-Groningen-*.AppImage</code>) en start hem, of pak de <code>.tar.gz</code> uit en start <code>gde-groningen</code>.</dd>
+        <dt>Android</dt>
+        <dd>Sta eenmalig installeren uit onbekende bronnen toe. Je toestel kan waarschuwen omdat dit een debugversie is. De Android-app heeft geen internetrechten, dus Samen spelen werkt daar niet.</dd>
+      </dl>
+    </details>
   </section>
 
   <section aria-labelledby="h-eisen">
@@ -145,22 +167,28 @@
     </ul>
   </section>
 
-  <footer class="dl-voet">
-    <a href="play/">Speel nu in je browser</a>
-    <a href="https://github.com/NatusPella/GDE-Groningen/issues/new/choose" rel="noopener noreferrer">Meld een fout of idee</a>
-    <a href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Alle versies</a>
-    <span>Gratis, 18+, alleen Nederlands. Een fan-parodie met verzonnen personages en bedrijven.</span>
-  </footer>
 </main>
+<footer class="dl-voet">
+  <a href="play/">Speel nu in je browser</a>
+  <a href="https://github.com/NatusPella/GDE-Groningen/issues/new/choose" rel="noopener noreferrer">Meld een fout of idee</a>
+  <a href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Alle versies</a>
+  <span>Gratis, 18+, alleen Nederlands. Een fan-parodie met verzonnen personages en bedrijven.</span>
+</footer>
 <script>
-  /* Optioneel, alleen lezen: markeert het platform van de bezoeker en toont Verder spelen als er op dit apparaat (zelfde origin als het spel) een opgeslagen spel is. Er wordt niets opgeslagen of verstuurd. Zonder script staat alles gewoon onder elkaar. */
+  /* Optioneel, alleen lezen: markeert het platform van de bezoeker en zet die kaart bovenaan in de DOM, en toont Verder spelen als er op dit apparaat (zelfde origin als het spel) een opgeslagen spel is. Er wordt niets opgeslagen of verstuurd. Zonder script staat alles gewoon onder elkaar. */
   (function () {
     var ua = navigator.userAgent || '', p = '';
     if (/Android/i.test(ua)) p = 'android';
     else if (/Windows/i.test(ua)) p = 'windows';
     else if (/Macintosh|Mac OS X/i.test(ua) && !(navigator.maxTouchPoints > 1)) p = 'macos';
     else if (/Linux|X11|CrOS/i.test(ua)) p = 'linux';
-    if (p) document.documentElement.setAttribute('data-platform', p);
+    if (p) {
+      document.documentElement.setAttribute('data-platform', p);
+      if (document.querySelector) {
+        var list = document.querySelector('.dl-platforms'), card = list && list.querySelector('.pf-' + p);
+        if (card && list.prepend) list.prepend(card);
+      }
+    }
     try {
       var keys = ['gde-save-v1-nieuw', 'gde-save-v1'];
       for (var i = 2; i <= 8; i++) keys.push('gde-save-slot-' + i + '-nieuw');

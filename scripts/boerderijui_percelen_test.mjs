@@ -14,7 +14,8 @@ const handlers = {};
 const el = { innerHTML: '', dataset: {}, addEventListener: (k, f) => { handlers[k] = f; }, querySelector: () => null, querySelectorAll: () => [] };
 const world = { money: 50000, clock: 8, addMessage() {} };
 // een klik op een knop met deze data-attributen
-const klik = (data) => handlers.click({ target: { closest: (sel) => (sel === '[data-pc]' && data.pc ? { dataset: data } : sel === '[data-bd]' && data.bd ? { dataset: data } : sel === '[data-bd-gewas]' && data.bdGewas ? { dataset: data } : null) } });
+const camel = (x) => x.trim().replace(/^\[data-|\]$/g, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const klik = (data) => handlers.click({ target: { closest: (sel) => (sel.split(',').some((x) => camel(x) in data) ? { dataset: data } : null) } });
 
 t('de onderdelen Percelen en Erf staan in het menu', () => {
   renderBoerderijPanel(el, world);
@@ -23,9 +24,11 @@ t('de onderdelen Percelen en Erf staan in het menu', () => {
 });
 
 t('Percelen toont het aanbod met kopen, huren en kaart', () => {
-  klik({ bd: 'percelen' });
+  klik({ bd: 'percelen' }); klik({ bdPlek: 'wierdeakker' });
   assert.match(el.innerHTML, /Wierdeakker/);
   assert.match(el.innerHTML, /data-pc="koop" data-soort="perceel" data-id="wierdeakker"/);
+  assert.match(el.innerHTML, /data-pc="kaart"/);
+  klik({ bdPlek: 'dijkweide' });
   assert.match(el.innerHTML, /data-pc="huur-week" data-soort="perceel" data-id="dijkweide"/);
   assert.match(el.innerHTML, /data-pc="kaart"/);
   assert.match(el.innerHTML, /huur €0 per speldag/);
@@ -37,6 +40,7 @@ t('kopen en huren via het scherm: geld, melding en knoppen veranderen', () => {
   assert.match(el.innerHTML, /Wierdeakker gekocht voor/);
   assert.match(el.innerHTML, /data-pc="verkoop" data-soort="perceel" data-id="wierdeakker"/);
   assert.ok(world.money < 50000);
+  klik({ bdPlek: 'dijkweide' });
   klik({ pc: 'huur-dag', soort: 'perceel', id: 'dijkweide' });
   assert.match(el.innerHTML, /Dijkweide gehuurd/);
   assert.match(el.innerHTML, /data-pc="zegop" data-soort="perceel" data-id="dijkweide"/);
@@ -48,7 +52,7 @@ t('kopen en huren via het scherm: geld, melding en knoppen veranderen', () => {
 t('Erf: thuis kiezen en opslag van de oogst', () => {
   klik({ pc: 'koop', soort: 'erf', id: 'kleiplaats' });
   klik({ pc: 'koop', soort: 'erf', id: 'kleiplaats' }); // tweede druk (#985)
-  klik({ bd: 'erf' });
+  klik({ bd: 'erf' }); klik({ bdErf: 'erf:kleiplaats' });
   klik({ pc: 'thuis', soort: 'erf', id: 'kleiplaats' });
   assert.match(el.innerHTML, /Je thuis is Kleiplaats/);
   Live.getBoerderij().schuur = { gewas: 'aardappelen', kg: 900, kwaliteit: 1 };
@@ -61,7 +65,7 @@ t('Erf: thuis kiezen en opslag van de oogst', () => {
 
 t('te weinig geld: de knop is uit en de reden komt als melding', () => {
   world.money = 10;
-  klik({ bd: 'percelen' });
+  klik({ bd: 'percelen' }); klik({ bdPlek: 'bedumer-klei' });
   assert.match(el.innerHTML, /data-pc="koop" data-soort="perceel" data-id="bedumer-klei" disabled/);
   klik({ pc: 'koop', soort: 'perceel', id: 'bedumer-klei' });
   klik({ pc: 'koop', soort: 'perceel', id: 'bedumer-klei' }); // tweede druk (#985)
@@ -102,10 +106,12 @@ t('#1466: na de eerste koop in Te koop blijft je eigen akker in Velden staan, me
   assert.ok(L.koopPerceel(wereld, 'paaaaaaaaaaa1').ok);
   renderBoerderijPanel(el, wereld);
   klik({ bd: 'velden' });
-  const html = el.innerHTML;
+  // the fields are grouped by what there is to do: walk the groups and take the first that holds the bought parcel
+  let html = el.innerHTML;
+  for (const g of ['oogsten', 'ploegen', 'zaaien', 'groeit']) { if (html.includes('data-row="paaaaaaaaaaa1"')) break; klik({ bdGroep: g }); html = el.innerHTML; }
   assert.ok(html.includes('data-row="paaaaaaaaaaa1"'), 'het gekochte perceel staat in Velden');
-  assert.ok(html.includes('Akker De Zonnehoek'), 'en je eigen akker ook');
-  assert.ok(html.indexOf('Akker De Zonnehoek') < html.indexOf('data-row="paaaaaaaaaaa1"'), 'de eigen akker eerst');
+  if (!html.includes('Akker De Zonnehoek')) for (const g of ['oogsten', 'ploegen', 'zaaien', 'groeit']) { klik({ bdGroep: g }); if (el.innerHTML.includes('Akker De Zonnehoek')) break; }
+  assert.ok(el.innerHTML.includes('Akker De Zonnehoek'), 'en je eigen akker ook');
 });
 
 console.log(`boerderijui_percelen_test: ${n - fails}/${n}`);

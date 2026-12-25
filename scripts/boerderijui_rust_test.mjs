@@ -18,23 +18,23 @@ Live.zetBoerderijVoorTest(null, nepOpslag());
 const handlers = {};
 const el = { innerHTML: '', dataset: {}, addEventListener: (k, f) => { handlers[k] = f; }, querySelector: () => null, querySelectorAll: () => [] };
 const world = { money: 50000, clock: 8, addMessage() {} };
-const klik = (data) => handlers.click({ target: { closest: (sel) => (sel === '[data-bd]' && data.bd ? { dataset: data } : null) } });
-const PAGINA = ['perceel', 'percelen', 'gewas', 'bank'];   // de oude pagina's met sfeerband; Velden, Team, Machines, Erf en Kasboek staan in het kader van 24-11 zonder
+const camel = (x) => x.trim().replace(/^\[data-|\]$/g, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const klik = (data) => handlers.click({ target: { closest: (sel) => (sel.split(',').some((x) => camel(x) in data) ? { dataset: data } : null) } });
+const PAGINA = ['velden', 'percelen', 'machines', 'erf', 'team', 'kas', 'gewas'];   // every page is one sheet (ADR 0096)
 const tekst = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 renderBoerderijPanel(el, world);
 
-t('elke subpagina opent met een sfeerband en zonder lange alinea', () => {
+t('elke pagina is een blad met een titel en keuzes, zonder lange alinea', () => {
   for (const page of PAGINA) {
     klik({ bd: page });
     const html = el.innerHTML;
-    assert.match(html, /class="lb-sfeer"/, `${page}: heeft de sfeerband`);
-    assert.match(html, /Weer een laars|Boerenzakdoek/, `${page}: met de sfeernaam van het vak`);
-    const paras = [...html.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g)].map((m) => tekst(m[1])).filter(Boolean);
+    assert.match(html, /class="ds-z-blad(?: ds-z-blad--twee)? bd-pane biz-sheet/, `${page}: een blad`);
+    assert.match(html, /<h2 class="ds-z-blad__titel">Boerderij<\/h2>/, `${page}: met de grote titel`);
+    const paras = [...html.replace(/<details\b[\s\S]*?<\/details>/g, ' ').matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g)].map((m) => tekst(m[1])).filter(Boolean);
     for (const p of paras) {
-      assert.ok(p.length <= 240, `${page}: geen lange alinea (${p.length} tekens): ${p.slice(0, 60)}…`);
-      const zinnen = (p.match(/[.!?](\s|$)/g) || []).length;
-      assert.ok(zinnen <= 2, `${page}: hooguit twee zinnen uitleg: ${p.slice(0, 80)}…`);
+      assert.ok(p.length <= 240, `${page}: geen lange alinea (${p.length} tekens): ${p.slice(0, 60)}`);
+      assert.ok((p.match(/[.!?](\s|$)/g) || []).length <= 2, `${page}: hooguit twee zinnen uitleg: ${p.slice(0, 80)}`);
     }
   }
   // de oude handleiding-alinea's zijn weg
@@ -43,19 +43,14 @@ t('elke subpagina opent met een sfeerband en zonder lange alinea', () => {
   assert.ok(!/hooguit twintig procent boven of onder de basisprijs/.test(src), 'geen lange uitleg meer bij Gewas');
 });
 
-t('#1243: één tabrij; de onderdelen zijn een segmentbalk en de band draagt de naam van de boerderij', () => {
-  klik({ bd: 'perceel' });
+t('#1243, ADR 0096: een rij keuzes met een teken; een diepere pagina heeft een stap terug', () => {
+  klik({ bd: 'velden' });
   const html = el.innerHTML;
-  assert.match(html, /<nav class="ds-z-segment ds-z-segment--klein" role="radiogroup" aria-label="Boerderij">/, 'segment (ds-z-segment, 24-11)');
-  assert.ok(!/class="m-tablist"/.test(html), 'geen tweede onderstreepte tabrij');
-  assert.match(html, /role="radio" class="sel" data-bd="velden" aria-checked="true"/);
-  assert.equal((html.match(/Boerenzakdoek/g) || []).length, 1, 'de sfeernaam staat één keer, in de band');
-  assert.match(html, /lb-sfeer-klein">Boerderij De Zonnehoek, bij Hoogkerk</, 'de band draagt de naam: geen losse kop erboven');
-  const css = fs.readFileSync(new URL('../game/js/farm.css', import.meta.url), 'utf8');
-  assert.match(css, /\.bd-pane \.lb-sfeer \{ min-height: var\(--ds-s-8\);/, 'de band is laag, de hoofdactie staat hoger');
-  // hertest 24-11: in die lage band lagen de naam en de sfeernaam over elkaar; nu staan ze in de stroom onder elkaar
-  assert.match(css, /\.bd-pane \.lb-sfeer-klein, #pause-menu \.bd-pane \.lb-sfeer-groot \{ position: relative; left: auto; top: auto; transform: none; \}/, 'de naam en de sfeernaam liggen niet over elkaar');
-  assert.match(css, /\.bd-veld > \.ds-z-kaart__kop \{ flex-wrap: wrap;/, 'de kop van een veldkaart slaat om in plaats van de naam af te kappen');
+  for (const [id, naam] of [['velden', 'Velden'], ['machines', 'Machines'], ['erf', 'Erf'], ['team', 'Team'], ['kas', 'Kasboek']]) assert.match(html, new RegExp(`data-bd="${id}" aria-pressed="(true|false)"><svg[\\s\\S]*?<span>${naam}</span>`), naam);
+  assert.ok(!/class="m-tablist"|role="radio"/.test(html), 'geen tweede tabrij');
+  assert.ok(!/data-step-back/.test(html), 'op de eerste bladzijde geen Terug');
+  klik({ bd: 'percelen' });
+  assert.match(el.innerHTML, /data-step-back="1" data-bd="velden"/, 'Terug brengt je bij Velden (ook met B en Escape)');
 });
 
 t('de toetsen van het land staan als toetsplaatje', () => {
@@ -64,14 +59,10 @@ t('de toetsen van het land staan als toetsplaatje', () => {
   assert.match(el.innerHTML, /class="bd-toetsen"/);
 });
 
-t('de feiten van een rij staan in kolommen in plaats van één lange prozaregel', () => {
-  for (const page of ['gewas', 'machines', 'percelen', 'erf']) {
-    klik({ bd: page });
-    assert.match(el.innerHTML, /class="bd-feiten"/, `${page}: de feiten staan in kolommen`);
-  }
-  const css = lees('boerderijui.js');
-  assert.match(css, /\.bd-rij \.mut \{ font-size: 18px; \}/, 'de rij-subtekst staat op de menu-maat van 18 px');
-  assert.match(css, /\.bd-feiten \{[^}]*flex-wrap: wrap/, 'de kolommen wikkelen op smalle schermen');
+t('de feiten van een rij staan in kolommen in plaats van een lange prozaregel', () => {
+  klik({ bd: 'gewas' });
+  assert.match(el.innerHTML, /class="bd-feiten"/, 'de feiten van een gewas staan in kolommen');
+  assert.match(lees('farm.css'), /\.bd-feiten \{[^}]*flex-wrap: wrap/, 'de kolommen wikkelen op smalle schermen');
 });
 
 t('de sfeer zegt geen ontwerptaal meer', () => {

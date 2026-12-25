@@ -1,0 +1,172 @@
+# Herbruikbare alleen-lezen Linux-bouwworkflow (AppImage, .zsync, tar.gz en serverpakket).
+# Aangeroepen door release.yml en linux-release.yml: bouwt alleen een artifact met contents: read
+# en publiceert zelf niets (publicatie gebeurt in een aparte taak met environment release).
+name: Linux-build
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      ref:
+        required: false
+        default: ''
+        type: string
+      wereld_artifact:
+        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
+        required: false
+        default: ''
+        type: string
+      arm64:
+        required: false
+        default: false
+        type: boolean
+      artifact_name:
+        description: 'Naam van het bouwartifact'
+        required: false
+        default: 'build-linux'
+        type: string
+      bewaar_dagen:
+        description: 'Bewaartermijn van het bouwartifact in dagen'
+        required: false
+        default: 14
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    # Publicatieregel (constitutie 8, #558): alleen de eigenaar bouwt releaseartifacts.
+    if: github.actor == github.repository_owner
+    environment: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || inputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: De gestagede wereld van de release
+        if: ${{ inputs.wereld_artifact == '' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
+            || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+
+      - name: De gestagede wereld van de run
+        if: ${{ inputs.wereld_artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.wereld_artifact }}
+          path: ${{ runner.temp }}/gde-world
+
+      - name: Wereld uitpakken (uit de run)
+        if: ${{ inputs.wereld_artifact != '' }}
+        run: |
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci
+
+      # De Rust-rekenkernen (ADR 0076): de stage bouwt game/wasm/gde-kernels.wasm als de target er is; zonder target (of bij een fout) draait het spel op de JS-terugval.
+      - name: Rust-rekenkernen (wasm32-target)
+        continue-on-error: true
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Stage, AppImage en tar.gz
+        working-directory: desktop
+        env:
+          GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
+          # #1644: geluid in de stage naar Opus; staat er geen ffmpeg op de runner, dan slaat de stage dit over met een melding
+          GDE_AUDIO_OPUS: '1'
+        run: |
+          npm run stage
+          npx electron-builder --linux --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
+
+      # alleen met de optie arm64 (standaard uit): cross-build op de x64-runner
+      - name: AppImage en tar.gz (ARM64)
+        if: ${{ inputs.arm64 }}
+        working-directory: desktop
+        run: |
+          npx electron-builder --linux --arm64 --publish never --config.linux.artifactName='GDE-Groningen-${version}-linux-arm64.${ext}' --config.appImage.artifactName='GDE-Groningen-${version}-aarch64.${ext}' --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
+
+      # AppImage-catalogus (appimage.github.io): update-informatie in de AppImage, zodat AppImageUpdate hem kan bijwerken,
+      # en de .zsync ernaast op de release. latest-all: onze releases zijn pre-releases (0.x), en "latest" slaat die over.
+      - name: Update-informatie en .zsync (x64)
+        working-directory: desktop/dist
+        run: |
+          VERSION="${TAG#v}"
+          APPIMAGE="GDE-Groningen-$VERSION-x86_64.AppImage"
+          sudo apt-get install -y -qq zsync
+          # vaste uitgave met controlesom (#1602): "continuous" verandert zonder dat wij het zien
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  $RUNNER_TEMP/appimagetool" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          rm -rf squashfs-root
+          chmod +x "$APPIMAGE"
+          "./$APPIMAGE" --appimage-extract > /dev/null
+          rm -f "$APPIMAGE"
+          ARCH=x86_64 "$RUNNER_TEMP/appimagetool" --appimage-extract-and-run --no-appstream \
+            -u "gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest-all|GDE-Groningen-*-x86_64.AppImage.zsync" \
+            squashfs-root "$APPIMAGE"
+          rm -rf squashfs-root
+          test -s "$APPIMAGE.zsync"
+
+      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld. De inhoud is gewone
+      # JavaScript; hij komt hier uit dezelfde bron als de Windows-zip van desktop/release.sh (--server). Eerst de rooktest op deze runner.
+      - name: Serverpakket (Linux)
+        run: |
+          VERSION="${TAG#v}"
+          node scripts/server_pakket_test.mjs
+          node scripts/server_pakket.mjs --platform=linux --versie="$VERSION" --uit=desktop/dist
+          test -s "desktop/dist/GDE-Groningen-$VERSION-server-linux.zip"
+
+      - name: Controleren
+        working-directory: desktop
+        run: |
+          VERSION="${TAG#v}"
+          ls -l dist
+          APPIMAGE="dist/GDE-Groningen-$VERSION-x86_64.AppImage"
+          TARGZ="dist/GDE-Groningen-$VERSION-linux.tar.gz"
+          test -s "$APPIMAGE"
+          test -s "$TARGZ"
+          tar tzf "$TARGZ" | grep -E '(^|/)gde-groningen$'
+          head -c 4 "$APPIMAGE" | od -An -c | grep -q 'E   L   F'
+          test -s "$APPIMAGE.zsync"
+          objcopy -O binary --only-section=.upd_info "$APPIMAGE" /dev/stdout | tr -d '\0' | grep -q '^gh-releases-zsync|'
+          if [ "${{ inputs.arm64 }}" = "true" ]; then
+            test -s "dist/GDE-Groningen-$VERSION-aarch64.AppImage"
+            test -s "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: |
+            desktop/dist/GDE-Groningen-*-x86_64.AppImage
+            desktop/dist/GDE-Groningen-*-x86_64.AppImage.zsync
+            desktop/dist/GDE-Groningen-*-linux.tar.gz
+            desktop/dist/GDE-Groningen-*-server-linux.zip
+            desktop/dist/GDE-Groningen-*-aarch64.AppImage
+            desktop/dist/GDE-Groningen-*-linux-arm64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ inputs.bewaar_dagen }}
+          # een herhaling van alle taken mag het artifact van de vorige poging vervangen
+          overwrite: true

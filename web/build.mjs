@@ -21,6 +21,7 @@ import { packFiles, packList } from '../scripts/lib/modulepack.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
 import { SITE_URL, START_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt, directeKnoppen } from './seo.mjs';
+import { eagerAudioPaths, buildAudioIndex } from './audiopack.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -121,11 +122,13 @@ async function main() {
   }
 
   // 1. every clip as Opus, cached by content so rebuilds are quick
-  const audio = before.filter((f) => /\.(mp3|wav)$/i.test(f));
+  const audio = before.filter((f) => /\.(mp3|wav|ogg)$/i.test(f));
   const audioBytes = sizeOf(audio);
   fs.mkdirSync(CACHE, { recursive: true });
   const opusOf = new Map();
   await pool(audio, Math.min(4, os.cpus().length), async (f) => {
+    // Ogg is already small (Vorbis): it goes into the packs byte for byte; a second lossy pass at 32 kbit/s would be audible
+    if (/\.ogg$/i.test(f)) { opusOf.set(f, { file: f, stereo: false }); return; }
     const stereo = isMusic(f);
     const args = stereo ? MUSIC : VOICE;
     const key = sha(Buffer.concat([fs.readFileSync(f), Buffer.from(args.join(' '))]));
@@ -133,59 +136,16 @@ async function main() {
     if (!fs.existsSync(out)) { await ffmpeg(f, out + '.tmp', args); fs.renameSync(out + '.tmp', out); }
     opusOf.set(f, { file: out, stereo });
   });
+  // measured before packing: an Ogg is its own "Opus" file and the originals are removed once packed
+  const opusBytes = [...opusOf.values()].reduce((a, o) => a + fs.statSync(o.file).size, 0);
 
-  // 2. music stays one file per track (<audio> plays it); short clips go into
-  // packs per folder, one set of Opus packs and one of the originals (Safari
-  // before 18.4 has no Opus in WebM)
-  const index = { packs: [], files: {}, music: {} };
-  if (OPUS_ONLY) index.opusOnly = true;
-  const byDir = new Map();
-  for (const f of audio) {
-    const o = opusOf.get(f);
-    if (o.stereo) {
-      const dst = f.replace(/\.[^.]+$/, '.webm');
-      fs.copyFileSync(o.file, dst);
-      index.music[rel(f)] = rel(dst);
-      if (OPUS_ONLY) fs.rmSync(f);
-    } else {
-      const d = path.dirname(f);
-      if (!byDir.has(d)) byDir.set(d, []);
-      byDir.get(d).push(f);
-    }
-  }
-  fs.mkdirSync(path.join(OUT, 'audio', 'packs'), { recursive: true });
-  const writePack = (parts) => {
-    const buf = Buffer.concat(parts);
-    const name = `audio/packs/${sha(buf).slice(0, 12)}.pack`;
-    fs.writeFileSync(path.join(OUT, name), buf);
-    index.packs.push(name);
-    return index.packs.length - 1;
-  };
-  const pack = (files, read) => {
-    const out = new Map();
-    let parts = [], members = [], size = 0;
-    const flush = () => {
-      if (!parts.length) return;
-      const p = writePack(parts);
-      for (const [f, off, len] of members) out.set(f, [p, off, len]);
-      parts = []; members = []; size = 0;
-    };
-    for (const f of files) {
-      const buf = read(f);
-      if (size && size + buf.length > PACK_MAX) flush();
-      members.push([f, size, buf.length]);
-      parts.push(buf);
-      size += buf.length;
-    }
-    flush();
-    return out;
-  };
-  for (const [, files] of [...byDir].sort((a, b) => a[0].localeCompare(b[0]))) {
-    files.sort();
-    const opus = pack(files, (f) => fs.readFileSync(opusOf.get(f).file));
-    const orig = OPUS_ONLY ? null : pack(files, (f) => fs.readFileSync(f));
-    for (const f of files) { index.files[rel(f)] = orig ? [...opus.get(f), ...orig.get(f)] : [...opus.get(f)]; fs.rmSync(f); }
-  }
+  // 2. music stays one file per track (<audio> plays it); eager SFX clips go
+  // into one dedicated eager pack (audio/packs/eager-<hash>.pack) and the rest
+  // into packs per folder, one set of Opus packs and one of the originals
+  const sfxManifestPath = path.join(OUT, 'audio', 'sfx', 'manifest.json');
+  const sfxManifest = fs.existsSync(sfxManifestPath) ? JSON.parse(fs.readFileSync(sfxManifestPath, 'utf8')) : null;
+  const eagerPaths = eagerAudioPaths(sfxManifest);
+  const index = buildAudioIndex({ audioFiles: audio, opusOf, outDir: OUT, eagerPaths, opusOnly: OPUS_ONLY, packMax: PACK_MAX, isMusic, rel });
   fs.writeFileSync(path.join(OUT, 'audio', 'index.json'), JSON.stringify(index));
 
   // 2b. findability (owner feedback 29-11). With GDE_PLAY_PATH=play (the Pages workflow) the game moves to web-dist/play/ at the
@@ -244,7 +204,6 @@ async function main() {
   // 4. report and the itch.io limits
   const after = walk(OUT);
   const afterBytes = sizeOf(after);
-  const opusBytes = [...opusOf.values()].reduce((a, o) => a + fs.statSync(o.file).size, 0);
   const biggest = after.reduce((a, f) => Math.max(a, fs.statSync(f).size), 0);
   console.log(`audio: ${audio.length} clips, ${mb(audioBytes)} as mp3/wav -> ${mb(opusBytes)} as Opus`);
   console.log(`web-dist: ${after.length} files, ${mb(afterBytes)} on disk (staging was ${before.length} files, ${mb(beforeBytes)})`);

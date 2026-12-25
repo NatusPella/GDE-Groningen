@@ -20,7 +20,11 @@ function wereld(extra = {}) {
 function paneel() {
   const lijst = { innerHTML: '' };
   const detail = { innerHTML: '', querySelector: () => null };
-  return { lijst, detail, contains: () => true, querySelector: (s) => (s === '.td-list' ? lijst : s === '.td-detail' ? detail : null), querySelectorAll: () => [] };
+  // het blad (.sp-blad) wordt één keer neergezet; daarna vullen de tekeningen .sp-lijst en .sp-detail
+  const p = { lijst, detail, neer: false, contains: () => true, querySelectorAll: () => [],
+    set innerHTML(v) { this.neer = true; },
+    querySelector(s) { return s === '.sp-blad' ? (this.neer ? {} : null) : s === '.sp-lijst' ? lijst : s === '.sp-detail' ? detail : null; } };
+  return p;
 }
 const sleutels = (p) => [...p.lijst.innerHTML.matchAll(/data-spul="([^"]+)"/g)].map((m) => m[1]);
 

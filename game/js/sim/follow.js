@@ -27,7 +27,7 @@ export const F_TRAILER = 128;       // opleggerlichaam: zeven meetpunten
 export const F_WRECKED = 256;       // wrak
 export const F_PASSING = 512;       // laneMode 'pass'
 
-export const PATH_LEN = 45;
+const PATH_LEN = 45;
 const PROBE_K = Float64Array.of(0, 0.8, -0.8);
 const PROBE_K_LONG = Float64Array.of(0, 0.8, -0.8, 0.4, -0.4, 1, -1);
 

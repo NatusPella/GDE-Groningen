@@ -362,7 +362,7 @@ function start(w, { online = null, revealed = false } = {}) {
   const side = FR.toW(7, 3);
   w.companionHold = { x: side.x, y: side.y, face: Math.PI };
   if (online === 'gast') { place(w); return true; } // a guest reads the keys on the board; the host's invitation said what is played
-  showCard(w, { kind: 'tip', kicker: 'Klimtoren', title: 'Twaalf meter', body: 'Houd [A] en [D] allebei vast: je klimt. Eén hand los: je hangt. Allebei los: je valt. Grote grepen zijn rustplekken.', duration: 8, key: 'klimtoren-help', voice: false });
+  showCard(w, { kind: 'tip', kicker: 'Klimtoren', title: 'Twaalf meter', body: 'Houd {A} en {D} allebei vast: je klimt. Eén hand los: je hangt. Allebei los: je valt. Grote grepen zijn rustplekken.', duration: 8, key: 'klimtoren-help', voice: false });
   say(w, 'start', true);
   place(w);
   return true;
@@ -411,7 +411,7 @@ export const KLIMTOREN = standActivity({
   origin: () => ORIGIN,
   useRadius: 3,
   sub: 'Twaalf meter klimmen · gratis',
-  hint: 'Loop naar de mat en druk E',
+  hint: 'Loop naar de mat en druk {E}',
   ubboSub: 'twaalf meter klimmen, gratis',
   where: 'de klimtoren op Zernike',
   recText,

@@ -178,7 +178,7 @@ export const BRUGGEN = {
       if (l) { l.x = d.boot.x; l.y = d.boot.y; l.angle = d.boot.angle || 0; l.vx = 0; l.vy = 0; }
       // de gast in zijn eigen boot zetten: hij hoeft er niet zelf bij te staan en bestuurt hem met zijn stick (#434, #443)
       const inBoot = bestuurInstappenIn(w, d.slot, d.boot);
-      if (!inBoot.gedaan && w.coopMeld) w.coopMeld(d.slot, 'Stap in je boot en druk op E: bij het aftellen gaat iedereen samen weg.');
+      if (!inBoot.gedaan && w.coopMeld) w.coopMeld(d.slot, 'Stap in je boot en druk op {E}: bij het aftellen gaat iedereen samen weg.');
     }
     const len = cps[cps.length - 1].s - s0.s;
     Object.assign(run.data, {

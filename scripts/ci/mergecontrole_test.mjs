@@ -1,5 +1,5 @@
 // #1505: de mergecontrole geeft één regel per falende poort, en elke poort verwijst naar een bestaand script.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { POORTEN, kortFout, samenvatting } from './mergecontrole.mjs';
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error('FAIL', m); } };
@@ -9,5 +9,13 @@ const s = samenvatting([{ naam: 'a', ok: true }, { naam: 'b', ok: false, kort: '
 ok(s.length === 3 && s[1] === 'FAIL b: x', 'rood: kop plus één regel per falende poort');
 ok(kortFout('ok\nFAIL iets stuk\nnog wat\n').startsWith('FAIL iets stuk'), 'kortFout pakt de FAIL-regels');
 ok(kortFout('a\nb\nc\nd\ne').split(' | ').length === 3, 'zonder FAIL: de laatste drie regels');
+const workflow = readFileSync(new URL('../../.github/workflows/mergecontrole.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const poortenStep = workflow.match(/- name: Poorten draaien[\s\S]*?(?=\n      - |\s*$)/)?.[0] || '';
+ok(/^\s+shell:\s*bash\b/m.test(poortenStep), 'Poorten draaien gebruikt shell: bash');
+ok(/^\s+set -o pipefail\b/m.test(poortenStep), 'Poorten draaien zet set -o pipefail');
+const summaryStep = workflow.match(/- name: Samenvatting[\s\S]*?(?=\n      - |\s*$)/)?.[0] || '';
+ok(/^\s+if:\s*always\(\)/m.test(summaryStep), 'Samenvatting gebruikt if: always()');
+ok(/^\s+shell:\s*bash\b/m.test(summaryStep), 'Samenvatting gebruikt shell: bash');
+ok(/\[\s*-f\s+mergecontrole\.txt\s*\]/.test(summaryStep) && /GITHUB_STEP_SUMMARY/.test(summaryStep), 'Samenvatting controleert mergecontrole.txt en schrijft naar GITHUB_STEP_SUMMARY');
 console.log(fails ? `${fails} mislukt` : 'mergecontrole_test: alles ok');
 process.exit(fails ? 1 : 0);

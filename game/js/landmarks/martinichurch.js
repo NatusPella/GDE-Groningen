@@ -18,7 +18,7 @@ function buttresses(B, F, y0, y1, span, d = 0.9, color = HC.brick) {
 }
 
 // tracery bars over a pointed opening (mullions and two transoms), set in the recess of a window wall
-export function traceryBars(B, F, a, y, w, h) {
+function traceryBars(B, F, a, y, w, h) {
   if (!B.hero) return;
   for (const f of [1 / 3, 2 / 3]) B.fbox(F, a + w * f - 0.05, a + w * f + 0.05, y + 0.1, y + h * 0.72, -0.34, -0.1, HC.stone, G_PLAIN);
   B.fbox(F, a + 0.05, a + w - 0.05, y + h * 0.45, y + h * 0.45 + 0.08, -0.34, -0.1, HC.stone, G_PLAIN);

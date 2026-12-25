@@ -172,7 +172,7 @@ function start(w, { online = null } = {}) {
   const s0 = createPan(online ? makeRng(983 + 17) : Math.random);
   s0.left = online ? PAN.duration : scaleTimeLimitHelp(PAN.duration, mode, getSettings()); // #800: de stand schaalt de twee minuten
   game = { s: s0, flash: null, said: false, online };
-  showCard(w, { kind: 'tip', kicker: 'Pannenkoekenschip', title: 'Twee minuten bakken', body: '[1] [2] [3]: beslag in de pan, en draai als hij goudbruin is. Serveer met [Q] stroop, [W] spek, [E] appel, [R] kaas aan de gast die dat wil.', duration: 11, key: 'pannenkoek-help', voice: false });
+  showCard(w, { kind: 'tip', kicker: 'Pannenkoekenschip', title: 'Twee minuten bakken', body: '{1} {2} {3}: beslag in de pan, en draai als hij goudbruin is. Serveer met {Q} stroop, {W} spek, {E} appel, {R} kaas aan de gast die dat wil.', duration: 11, key: 'pannenkoek-help', voice: false });
   say(w, 'start');
   return true;
 }
@@ -224,7 +224,7 @@ export const PANNENKOEK = standActivity({
   useRadius: 3,
   labelRadius: 140,
   sub: 'Bak pannenkoeken op het schip · gratis',
-  hint: 'Loop naar de loopplank en druk E',
+  hint: 'Loop naar de loopplank en druk {E}',
   ubboSub: 'pannenkoeken bakken op het schip, gratis',
   where: 'het pannenkoekenschip aan de kade',
   recText,

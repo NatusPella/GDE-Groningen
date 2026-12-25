@@ -5,6 +5,7 @@
 //   buildGevelIndex(data) -> { near(x, y, r), n }   data: { x:[dm delta], y:[dm delta], c:[0xRRGGBB], n:[beelden], s:[spreiding * 10] }  (wereldmeters via rdnew.js)
 //   streetViewWall(index, cx, cy, minN = 2) -> { hex, rgb, n, spread } | null   het pand dat het dichtst bij het midden (cx, cy) ligt, binnen 6 m
 //   applyStreetViewWall(profile, rec, nearestWall) -> profiel   voorrang: handmatige override (landmarks, wallSrc 'landmark') > straatbeeld > schatting
+import { APP_ROOT } from './approot.js';
 import { rdToWorld } from './rdnew.js';
 
 const MIN_CONFIDENCE = 2;
@@ -57,8 +58,9 @@ export function applyStreetViewWall(profile, rec, nearestWall) {
 }
 
 export async function loadGevelkleuren(base) {
+  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return null;
   try {
-    const res = await fetch(new URL('data/gevelkleuren_straatbeeld.json.gz', base || (typeof location !== 'undefined' ? location.href : 'file:///')).href);
+    const res = await fetch(new URL('data/gevelkleuren_straatbeeld.json.gz', base || APP_ROOT).href);
     if (!res.ok || typeof DecompressionStream === 'undefined') return null;
     return buildGevelIndex(JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()));
   } catch { return null; }

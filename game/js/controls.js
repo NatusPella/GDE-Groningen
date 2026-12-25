@@ -43,6 +43,7 @@ export const KEY_ACTIONS = [
   // 11-12 (besluit eigenaar: toetsen overal aanpasbaar, ook in voertuigen): G was een vaste toets in de bus, de trein, de rondvaartboot en de
   // trekker, en in de browser stond G op de C-actie (eerste persoon), zodat die diensten daar met het toetsenbord niet te starten waren.
   ['g', 'Bus: de dienst overnemen; rondvaartboot: kadedienst starten; trein: de dienst beginnen; trekker: aftakas aan of uit', 'actie'],
+  ['=', 'Snel eten of EHBO gebruiken (kiest zelf EHBO bij lage gezondheid, anders eten)', 'actie'],
   ['tab', 'Volgend doelwit tijdens het richten; in een sessie: de spelerslijst (controller: rechterstick indrukken)', 'wapens'],
   ['1', 'Slaan', 'wapens'],
   ['2', 'Pistool', 'wapens'],
@@ -56,7 +57,7 @@ export const KEY_ACTIONS = [
   ['backspace', 'Minigame stoppen', 'menu'],
 ];
 // Acties die er later bij kwamen: een bewaarde indeling van daarvoor kan hun standaardtoets al gebruiken (normalizeKeyBinds ruilt dan)
-const LATER_ACTIONS = ['g', '0'];
+const LATER_ACTIONS = ['g', '0', '='];
 export const KEY_GROUPS = [['beweging', 'Bewegen'], ['actie', 'Acties'], ['wapens', 'Wapens'], ['menu', 'Telefoon & menu']];
 const CANON = new Set(KEY_ACTIONS.map(([k]) => k));
 // keys that can never be bound: they open menus, confirm or are the fixed alternatives
@@ -536,6 +537,7 @@ export const WHEEL_ITEMS = Object.freeze([
   { id: 'vorige-zender', key: 'n', alt: true, label: 'Vorige zender', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
   { id: 'zenderwiel', action: 'radiowiel', label: 'Zenders kiezen', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
   { id: 'kleren', key: '6', label: 'Andere kleren', group: 'spelen', ctx: [...WV, ...WRIJ] },
+  { id: 'eten', action: 'etenwiel', key: '=', label: 'Eten & EHBO', group: 'spelen', ctx: [...WV, ...WRIJ, ...WLUCHT] },
   { id: 'film', key: 'v', label: 'Filmcamera', group: 'spelen', ctx: [...WV, ...WRIJ, 'heli'] },
   { id: 'eerstepersoon', key: 'c', label: 'Eerste persoon', group: 'spelen', ctx: [...WV, ...WRIJ, ...WLUCHT] },
   { id: 'waypoint', key: '5', label: 'Routepunt naar je doel', group: 'spelen', ctx: [...WV, ...WRIJ, ...WLUCHT] },

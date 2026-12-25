@@ -22,7 +22,7 @@ Daarnaast: de kaartenwachtrij (`enqueueCard`, `hudcards.js`) en de zonelayout (`
 
 | Kanaal | Module | Aanroepers | Prioriteit | Zone | Via hudbus | Voorstel #92 |
 |---|---|---|---|---|---|---|
-| kaart | hudcards.js | 269 modules, 1143 aanroepen | P0 tot P3 per soort | A | ja: hud, narrative (card), tip | Blijft de ene tekstkaart. Alles wat nu een eigen tekstkaartje is (Opgeslagen, prestatietoast) kan hier als soort in; dat scheelt twee eigen DOM-elementen. |
+| kaart | hudcards.js | 270 modules, 1150 aanroepen | P0 tot P3 per soort | A | ja: hud, narrative (card), tip | Blijft de ene tekstkaart. Alles wat nu een eigen tekstkaartje is (Opgeslagen, prestatietoast) kan hier als soort in; dat scheelt twee eigen DOM-elementen. |
 | prestatie | achievements.js | 41 modules, 119 aanroepen | P3 | E | ja: narrative (award), overlay (prestatie) | Samen met kaart: de soort prestatie bestaat al in KINDS (zone E). Een kaart met een medaille-icoon in plaats van een tweede element. |
 | bel | phonefeed.js | 3 modules, 3 aanroepen | P1 | A | ja: narrative (call), speech (call) | Samen met radio: twee telefoonschermen (phonefeed en storycontact) voor hetzelfde gesprek; één telefoonpaneel met een portret en een regel. |
 | bericht | phonefeed.js, sikkomfeed.js | 8 modules, 9 aanroepen | P1 tot P2 per soort | A | ja: narrative (text, phone), voice | Samen met kaart voor wat niet verhaal is (bank, nieuws, app): dezelfde zone, dezelfde rang, nu twee stromen. Voorlezen: alleen verhaal. |
@@ -55,6 +55,7 @@ Daarnaast: de kaartenwachtrij (`enqueueCard`, `hudcards.js`) en de zonelayout (`
 | snellezinnen | multiplayerphrasesradial.js | beslist zelf | n.v.t. | - | nee: het wiel met snelle zinnen bij Samen spelen (#1159): de speler opent het zelf met een toets, houdt een korte keuze en het sluit weer; geen melding en geen HUD-kaart |  |
 | radiowielhint | radiowielhint.js | beslist zelf | n.v.t. | - | nee: de kleine toetshint voor het radiowiel (houd N vast): hij hoort bij het voertuig en de radio, verdwijnt zodra de speler het wiel gebruikt en is uit te zetten bij de toetshints; geen melding en geen HUD-kaart |  |
 | zenderkaart | radiocardui.js | beslist zelf | n.v.t. | E | nee: het directe antwoord op de eigen radiotoets van de speler (N, ook met een aanpastoets, of het radiowiel) of op de zenderkeuze van de bestuurder bij Samen spelen: geen melding uit de wachtrij maar terugkoppeling op een handeling, dus meteen; hij neemt zone E alleen als die vrij is (een prestatie gaat voor) en verdwijnt bij een filmpje |  |
+| uitnodiging | launchchoiceui.js | beslist zelf | n.v.t. | - | nee: de regel met de kamercode bij een uitnodigingslink die nu niet kan (in het menu vóór het spel, tijdens een filmpje of als je al samen speelt): direct antwoord op een klik van de speler zelf, ook buiten de HUD zichtbaar, en weg na 12 s |  |
 | actieswiel | actionradialui.js | beslist zelf | n.v.t. | - | nee: het acties-wiel: de speler opent het zelf met een toets of de controller, kiest en het sluit weer; geen melding en geen HUD-kaart |  |
 | duikscene | wrakduikenlive.js | beslist zelf | P3 | G | nee: de korte duikscène die de speler zelf start bij een wrak (E) en die vanzelf weer weggaat |  |
 | onderwaterbeeld | divefx3d.js | beslist zelf | n.v.t. | - | nee: het beeld onder water (waas, bodem, vissen en bellen) over de 3D-wereld: een effect op de camera, geen melding en geen HUD-kaart, het verdwijnt zodra je boven water komt (#1578) |  |
@@ -67,7 +68,7 @@ Daarnaast: de kaartenwachtrij (`enqueueCard`, `hudcards.js`) en de zonelayout (`
 | diagnose | gpudiag.js | beslist zelf | P1 | B | nee: het venster Technische info (Instellingen > Beeld): de speler opent het zelf en sluit het weer |  |
 | invoer | input.js, touch.js, aimassist.js | beslist zelf | n.v.t. | - | nee: invoer en richtkruis; vragen de aandacht niet | Blijft; vraagt geen aandacht. |
 | dev | storydev.js, storytest.js, testmenu.js en 3 andere | beslist zelf | n.v.t. | - | nee: ontwikkel- en promohulpen; niet voor de speler | Blijft; hoort niet in het kritieke pad (zie #109). |
-| karaktermaker | karaktermakerui.js | beslist zelf | n.v.t. | - | nee: het beginscherm van de karaktermaker (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning |  |
+| karaktermaker | karaktermakerui.js, newgamesetupui.js | beslist zelf | n.v.t. | - | nee: het beginscherm van de karaktermaker en het nieuwe-spel-instelscherm (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning |  |
 | effect | postfx3d.js, drunk.js, gpuherstel.js | 3 modules, 3 aanroepen | n.v.t. | - | nee: schermeffect zonder tekst (flits, kleur); geen informatie; gpuherstel.js is de donkere sluier als de beeldkaart even wegvalt | Blijft; geen informatie, geen kanaal. |
 
 ## Wat de speler ziet
@@ -102,6 +103,7 @@ Daarnaast: de kaartenwachtrij (`enqueueCard`, `hudcards.js`) en de zonelayout (`
 - **oudespaarkaart**: 
 - **radiowielhint**: 
 - **zenderkaart**: 
+- **uitnodiging**: 
 - **actieswiel**: 
 - **binnenset**: 
 - **duikscene**: 

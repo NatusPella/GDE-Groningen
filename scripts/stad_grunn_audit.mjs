@@ -52,7 +52,6 @@ export const DECISIONS = [
   ['Zo gaat dat in Grunn.', 'Zo gaat dat in de Stad.'],
   ['Het hart van Grunn.', 'Het hart van de Stad.'],
   ['Zeehelden, in Grunn.', 'Zeehelden, in de Stad.'],
-  ['Het grootste plein van Grunn.', 'Het grootste plein van de Stad.'],
   ['Winkelen onder een afdak. In Grunn is dat geen luxe.', 'Winkelen onder een afdak. In de Stad is dat geen luxe.'],
   ['Hoeveel fietsen zijn er eigenlijk in Grunn?', 'Hoeveel fietsen zijn er eigenlijk in de Stad?'],
   ['Tip: in Grunn neemt een fietser', 'Tip: in de Stad neemt een fietser'],

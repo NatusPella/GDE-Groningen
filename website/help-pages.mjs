@@ -82,38 +82,47 @@ export const HELP_PAGES = [
     body: `
       <p>Dit zijn de richtlijnen waarop het spel is getest. Op een langzamere laptop kan het met de preset <strong>Laag</strong> vaak nog prima; probeer het en zet de kwaliteit lager als het hapert.</p>
       <h2>Windows</h2>
-      <table>
-        <thead><tr><th></th><th>Minimum</th><th>Aanbevolen</th></tr></thead>
-        <tbody>
-          <tr><td>Besturingssysteem</td><td>Windows 10 64-bit</td><td>Windows 11 64-bit</td></tr>
-          <tr><td>Processor</td><td>4 kernen (bijv. Intel Core i5-8250U)</td><td>6 kernen (bijv. Intel Core i5-10400)</td></tr>
-          <tr><td>Geheugen</td><td>8 GB RAM</td><td>16 GB RAM</td></tr>
-          <tr><td>Videokaart</td><td>Geïntegreerd met WebGL 2, preset Laag, 1280×720</td><td>NVIDIA GTX 1060 / AMD RX 580 of beter, preset Hoog</td></tr>
-          <tr><td>Opslag</td><td>1 GB vrij</td><td>1 GB vrij (SSD)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Systeemeisen voor Windows</caption>
+          <thead><tr><th scope="col">Onderdeel</th><th scope="col">Minimum</th><th scope="col">Aanbevolen</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Besturingssysteem</th><td>Windows 10 64-bit</td><td>Windows 11 64-bit</td></tr>
+            <tr><th scope="row">Processor</th><td>4 kernen (bijv. Intel Core i5-8250U)</td><td>6 kernen (bijv. Intel Core i5-10400)</td></tr>
+            <tr><th scope="row">Geheugen</th><td>8 GB RAM</td><td>16 GB RAM</td></tr>
+            <tr><th scope="row">Videokaart</th><td>Geïntegreerd met WebGL 2, preset Laag, 1280×720</td><td>NVIDIA GTX 1060 / AMD RX 580 of beter, preset Hoog</td></tr>
+            <tr><th scope="row">Opslag</th><td>1 GB vrij</td><td>1 GB vrij (SSD)</td></tr>
+          </tbody>
+        </table>
+      </div>
       <h2>macOS</h2>
-      <table>
-        <thead><tr><th></th><th>Minimum</th><th>Aanbevolen</th></tr></thead>
-        <tbody>
-          <tr><td>Besturingssysteem</td><td>macOS 12 Monterey</td><td>macOS 14 of nieuwer</td></tr>
-          <tr><td>Processor</td><td>Apple M1 of Intel Core i5 (2018+)</td><td>Apple M1 Pro / M2 of nieuwer</td></tr>
-          <tr><td>Geheugen</td><td>8 GB RAM</td><td>16 GB RAM</td></tr>
-          <tr><td>Videokaart</td><td>Apple M1 / Intel Iris Plus, preset Laag</td><td>Apple M1 Pro of beter, preset Hoog</td></tr>
-          <tr><td>Opslag</td><td>1 GB vrij</td><td>1 GB vrij</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Systeemeisen voor macOS</caption>
+          <thead><tr><th scope="col">Onderdeel</th><th scope="col">Minimum</th><th scope="col">Aanbevolen</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Besturingssysteem</th><td>macOS 12 Monterey</td><td>macOS 14 of nieuwer</td></tr>
+            <tr><th scope="row">Processor</th><td>Apple M1 of Intel Core i5 (2018+)</td><td>Apple M1 Pro / M2 of nieuwer</td></tr>
+            <tr><th scope="row">Geheugen</th><td>8 GB RAM</td><td>16 GB RAM</td></tr>
+            <tr><th scope="row">Videokaart</th><td>Apple M1 / Intel Iris Plus, preset Laag</td><td>Apple M1 Pro of beter, preset Hoog</td></tr>
+            <tr><th scope="row">Opslag</th><td>1 GB vrij</td><td>1 GB vrij</td></tr>
+          </tbody>
+        </table>
+      </div>
       <h2>Linux en Steam Deck</h2>
-      <table>
-        <thead><tr><th></th><th>Minimum</th><th>Aanbevolen</th></tr></thead>
-        <tbody>
-          <tr><td>Besturingssysteem</td><td>SteamOS 3 of Ubuntu 22.04 64-bit</td><td>Idem</td></tr>
-          <tr><td>Processor</td><td>Steam Deck (AMD Zen 2, 4 kernen)</td><td>6 kernen</td></tr>
-          <tr><td>Geheugen</td><td>8 GB RAM</td><td>16 GB RAM</td></tr>
-          <tr><td>Videokaart</td><td>Steam Deck-GPU of driver met WebGL 2, preset Laag, 1280×800</td><td>GTX 1060 / RX 580, preset Hoog</td></tr>
-          <tr><td>Opslag</td><td>1 GB vrij</td><td>1 GB vrij</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Systeemeisen voor Linux en Steam Deck</caption>
+          <thead><tr><th scope="col">Onderdeel</th><th scope="col">Minimum</th><th scope="col">Aanbevolen</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Besturingssysteem</th><td>SteamOS 3 of Ubuntu 22.04 64-bit</td><td>Idem</td></tr>
+            <tr><th scope="row">Processor</th><td>Steam Deck (AMD Zen 2, 4 kernen)</td><td>6 kernen</td></tr>
+            <tr><th scope="row">Geheugen</th><td>8 GB RAM</td><td>16 GB RAM</td></tr>
+            <tr><th scope="row">Videokaart</th><td>Steam Deck-GPU of driver met WebGL 2, preset Laag, 1280×800</td><td>GTX 1060 / RX 580, preset Hoog</td></tr>
+            <tr><th scope="row">Opslag</th><td>1 GB vrij</td><td>1 GB vrij</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="fineprint">Eerlijk: de Linux- en Steam Deck-builds zijn nog niet op een echt toestel getest. Werkt het bij jou niet, meld het dan; dat helpt om de volgende versie beter te maken.</p>
       <h2>Android</h2>
       <ul>
@@ -138,17 +147,17 @@ export const HELP_PAGES = [
           <caption class="sr-only">Besturing van GDE Groningen: toetsen te voet en in een voertuig.</caption>
           <thead><tr><th scope="col">Toets</th><th scope="col">Lopend</th><th scope="col">In een voertuig</th></tr></thead>
           <tbody>
-            <tr><td>W A S D of pijltjes</td><td>lopen (Shift: rennen)</td><td>gas, achteruit, sturen</td></tr>
-            <tr><td>Spatie</td><td>springen</td><td>remmen</td></tr>
-            <tr><td>Ctrl (browser: C)</td><td>bukken</td><td></td></tr>
-            <tr><td>E of F</td><td>instappen, winkel of klus gebruiken</td><td>uitstappen</td></tr>
-            <tr><td>Muis</td><td>camera draaien</td><td>camera draaien</td></tr>
-            <tr><td>Linkermuisknop</td><td>aanvallen of schieten</td><td>uit het raam schieten</td></tr>
-            <tr><td>Rechtermuisknop</td><td>richten</td><td></td></tr>
-            <tr><td>1 – 4, muiswiel</td><td>wapen kiezen</td><td></td></tr>
-            <tr><td>H / L / Q</td><td></td><td>toeter / lichten en sirene / achterom kijken</td></tr>
-            <tr><td>M</td><td>kaart (klik: route zetten)</td><td>kaart</td></tr>
-            <tr><td>Esc</td><td>menu met telefoon, spullen en instellingen</td><td></td></tr>
+            <tr><th scope="row">W A S D of pijltjes</th><td>lopen (Shift: rennen)</td><td>gas, achteruit, sturen</td></tr>
+            <tr><th scope="row">Spatie</th><td>springen</td><td>remmen</td></tr>
+            <tr><th scope="row">Ctrl (browser: C)</th><td>bukken</td><td></td></tr>
+            <tr><th scope="row">E of F</th><td>instappen, winkel of klus gebruiken</td><td>uitstappen</td></tr>
+            <tr><th scope="row">Muis</th><td>camera draaien</td><td>camera draaien</td></tr>
+            <tr><th scope="row">Linkermuisknop</th><td>aanvallen of schieten</td><td>uit het raam schieten</td></tr>
+            <tr><th scope="row">Rechtermuisknop</th><td>richten</td><td></td></tr>
+            <tr><th scope="row">1 – 4, muiswiel</th><td>wapen kiezen</td><td></td></tr>
+            <tr><th scope="row">H / L / Q</th><td></td><td>toeter / lichten en sirene / achterom kijken</td></tr>
+            <tr><th scope="row">M</th><td>kaart (klik: route zetten)</td><td>kaart</td></tr>
+            <tr><th scope="row">Esc</th><td>menu met telefoon, spullen en instellingen</td><td></td></tr>
           </tbody>
         </table>
       </div>

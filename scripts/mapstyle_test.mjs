@@ -2,7 +2,7 @@
 // rules, and the three renderers reading it. Run: node scripts/mapstyle_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
-import { mapPhase, applyMapPhase, currentMapPhase, nightPalette, shade, miniRoadStyle, MAP_PALETTE, MINI_PALETTE, ROAD_ORDER, ROAD_WIDTH_PX, ZOOM, layersAtZoom, roadWidthPx, roadColor, seaStyle, toRgba, baseFilter, baseDimOverlay, INK, inkA, inkCss, ICON_RIM, ICON_FILL, ICON_GLYPH_LIGHT, ICON_MIN_ZOOM, modeLook, MINI_RANGE_M } from '../game/js/mapstyle.js';
+import { mapPhase, applyMapPhase, currentMapPhase, nightPalette, shade, miniRoadStyle, miniFillWidth, MAP_PALETTE, MINI_PALETTE, ROAD_ORDER, ROAD_WIDTH_PX, ZOOM, layersAtZoom, roadWidthPx, roadColor, seaStyle, toRgba, baseFilter, baseDimOverlay, INK, inkA, inkCss, ICON_RIM, ICON_FILL, ICON_GLYPH_LIGHT, ICON_MIN_ZOOM, modeLook, MINI_RANGE_M } from '../game/js/mapstyle.js';
 import * as mapicons from '../game/js/mapicons.js';
 import { markerKleuren, dsKleur, kaartLaag, contrast as kleurContrast } from '../game/js/kaartkleuren.js';
 import * as mapstyle from '../game/js/mapstyle.js';
@@ -41,6 +41,7 @@ ok(applyMapPhase('dag') && MAP_PALETTE.water === dayWater && baseFilter() === 'n
 // minimap lines
 ok(miniRoadStyle('major', 12, 1.5).widthM === 12 && miniRoadStyle('minor', 3, 0.5).widthM >= 1.4 / 0.5, 'min px width at small scale');
 ok(miniRoadStyle('foot', 2, 1.5).alpha === 1 && miniRoadStyle('foot', 2, 0.6).alpha === 0 && miniRoadStyle('foot', 2, 0.8).alpha > 0 && miniRoadStyle('normal', 6, 0.3).alpha === 1, 'footpaths fade when zoomed out');
+ok(miniFillWidth("normal", 6, 1.5) > 0 && miniFillWidth("normal", 6, 1.5) < 6 && miniFillWidth("minor", 3, 0.5) === 0 && miniFillWidth("foot", 4, 3) === 0, "a street has a light fill inside its edge, not when too thin and not for paths");
 
 // the renderers take their colours from here
 const src = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -97,7 +98,7 @@ ok(mapicons.FLAT_FILL === ICON_FILL && mapicons.HALO_DARK === INK.dark && mapico
 ok(mapicons.mapRimColor('hospital') === INK.cream && mapicons.mapRimColor('player') === 'rgba(240, 237, 228, 0.92)', 'rim colour per kind');
 
 // the zoom rule per icon category: from the table, one entry per category mapicons knows
-const MIN_WAS = { player: 0, partner: 0, goal: 0, mission: 0, police: 0, gevaar: 0, rival: 0, halte: 0, subdoel: 0, home: 0, own: 0.6, station: 0, zorg: 0.9, politiebureau: 0.9, garage: 1.1, job: 1.1, fun: 1.6, shop: 2, ommeland: 0.34, companion: 1.6, tip: 4, horeca: 6, flitspaal: 4, other: 2 };
+const MIN_WAS = { player: 0, partner: 0, goal: 0, mission: 0, police: 0, gevaar: 0, rival: 0, halte: 0, subdoel: 0, home: 0, own: 0.6, station: 0, ovhalte: 4, zorg: 0.9, politiebureau: 0.9, garage: 1.1, job: 1.1, fun: 1.6, shop: 2, ommeland: 0.34, companion: 1.6, tip: 4, horeca: 6, flitspaal: 4, other: 2 };
 ok(JSON.stringify(ICON_MIN_ZOOM) === JSON.stringify(MIN_WAS), 'icon categories show from the same zoom as before');
 const SAMPLE_KINDS = ['player', 'partner', 'userWaypoint', 'mm-gevaar', 'mm-rival', 'mm-halte', 'mm-subdoel', 'waypoint', 'cash', 'home', 'own', 'station', 'hospital', 'politiebureau', 'garage', 'sj-x', 'shop-x', 'dorp', 'companion', 'eierbalTip', 'horeca', 'flitspaal', 'pigeon', 'zzz'];
 for (const k of SAMPLE_KINDS) ok(mapicons.mapCategory(k) in ICON_MIN_ZOOM, 'zoom rule for the category of ' + k);

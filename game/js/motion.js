@@ -75,7 +75,7 @@ export function fillBars(scope, memory) {
 
 // A HUD bar with a lighter ghost behind the fill: on a drop the ghost holds
 // the old width for a moment, then shrinks, so you see what you lost.
-export function setGhostBar(fill, ghost, pct) {
+function setGhostBar(fill, ghost, pct) {
   if (!ghost) { fill.style.width = pct + '%'; return; }
   const prev = Number(ghost.dataset.w);
   fill.style.width = pct + '%';

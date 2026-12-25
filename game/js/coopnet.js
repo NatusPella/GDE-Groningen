@@ -1830,7 +1830,7 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     const q = leesStemEvent(body); if (!q) return false;
     if (q.soort === 'keuze') { // #686: de gast ziet de opties en stemt met zijn cijfertoets
       world.coopKeuze = { id: q.id, opties: q.opties, tekst: q.tekst, rest: q.rest, eigen: null, uitslag: null, tot: (Number(world.time) || 0) + q.rest + 2 };
-      world.coopStem = null; world.coopUitnodiging = null;
+      world.coopStem = null; // Meedoen? (J/N) blijft in de wachtrij staan; de keuze gaat met cijfertoetsen
       // G17: buiten een scène (een meerkeuzebaan) staat de vraag nergens anders, dus komt hij voor de opties in de melding
       const vraag = !world.coopScene && q.tekst ? `${q.tekst} ` : '';
       if (world.addMessage) world.addMessage(vraag + KEUZE_TEKST.stem(openerNaam(world.coopRoster, true), q.opties), Math.min(vraag ? 12 : 8, q.rest));
@@ -1839,7 +1839,7 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     world.coopStemDoel = Number.isInteger(q.doel) ? q.doel : null; // een kickstemming tegen de host (doel 0) wordt bij ja een hostwissel (#1569)
     if (q.ik) { world.coopStem = null; world.coopStemBeantwoord = q.id; if (world.coopVerzoek) world.coopVerzoek.gezien = true; return true; } // mijn eigen voorstel: ik tel als ja
     if (isAfwezig(world)) { world.coopStemBeantwoord = q.id; world.coopStemSoort = q.soort; return !!n.session.sendEvent(stemAntwoordEvent(q.id, false, null, true)); } // ik laad of zit in een scène: ik tel niet mee, maar de uitslag geldt ook voor mij (audit 13-12, nr. 4: anders miste ik de overname na een weggestemde host)
-    world.coopStem = q; world.coopUitnodiging = null;
+    world.coopStem = q; // een openstaande Meedoen? wacht achter de stemming (jnvraag.js activeCoopPrompt)
     if (world.addMessage) world.addMessage(stemVraagTekst(q.tekst), Math.min(30, q.rest));
     return true;
   },
@@ -2624,6 +2624,7 @@ export function wielGebaar(world) {
     return n.session.sendEvent({ k: 'wielvraag' });
   }
   const p = hoofdspeler(world);
+  if (p && p.inVeh) return !!stuurGebaar(world, 0); // #1565: meerijder bij een gast: om het stuur vragen
   if (!(p && p.inVehicle && !p.inVehicle.isHeli && !p.inVehicle.isPlane)) return false;
   const inWagen = Object.values(figures(world)).filter((f) => f && f.inVeh === p.inVehicle && !f.coopBestuurt);
   const vraag = world.coopWielVraag && inWagen.find((f) => f.slot === world.coopWielVraag.slot);

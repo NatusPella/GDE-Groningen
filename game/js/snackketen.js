@@ -107,7 +107,7 @@ function interactAt(w, s) {
     const euros = collect(chain, s.id);
     noteMoney('Snackketen');
     w.money += euros;
-    toonUitje(w, 'snackketen', { regel: `Kassa geleegd: ${euro(euros)}`, hint: '[E] verbouwen', secs: 3 });
+    toonUitje(w, 'snackketen', { regel: `Kassa geleegd: ${euro(euros)}`, hint: '{E} verbouwen', secs: 3 });
     ding(w, s);
     sfxEvent(w, 'shop_drawer', s.x, s.y);   // SFX ronde 6: de kassalade schuift open (naast de bel)
   } else if (o.level < SNACK.maxLevel) {
@@ -115,7 +115,7 @@ function interactAt(w, s) {
     if (!r.ok) { w.addMessage(r.why + (r.cost ? ` (${euro(r.cost)})` : ''), 2.8); return; }
     noteMoney('Bezit');
     w.money -= r.cost;
-    toonUitje(w, 'snackketen', { regel: `Verbouwd tot ${LEVEL_NAMES[o.level].toLowerCase()} voor ${euro(r.cost)}`, hint: '[E] volgende', secs: 3 });
+    toonUitje(w, 'snackketen', { regel: `Verbouwd tot ${LEVEL_NAMES[o.level].toLowerCase()} voor ${euro(r.cost)}`, hint: '{E} volgende', secs: 3 });
   } else {
     w.addMessage('De kassa is leeg. Kom later terug.', 2.2);
   }

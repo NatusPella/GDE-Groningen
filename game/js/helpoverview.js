@@ -11,8 +11,8 @@ export const HELP_TOPICS = [
     'Liever meteen op een plek staan? Zet bij {ESC} › Instellingen › Spel "Verplaatsen met de kaart" aan: dan zet {SHIFT} + {LMB} je daar neer (niet tijdens een missie, met de politie achter je aan of in Samen spelen).',
   ] },
   { id: 'kaart', title: 'De kaart: routepunt en reizen', lines: [
-    'Klik op een plek of een icoon op de kaart en kies uit drie dingen: Zet routepunt, Reis erheen (met de kosten en de duur) of Info. Met een controller kies je een plek met {ENTER} onder het kruisje.',
-    'Er is één routepunt tegelijk, met een lijn en de afstand op de kaart en een baken in de wereld. Klik er nog eens op of kies Haal weg om het te wissen ({DELETE}).',
+    'Kies een plek of een icoon op de kaart en kies uit drie dingen: Zet routepunt, Reis erheen (met de kosten en de duur) of Info. Met een controller kies je een plek met {ENTER} onder het kruisje.',
+    'Er is één routepunt tegelijk, met een lijn en de afstand op de kaart en een baken in de wereld. Kies het nog eens of kies Haal weg om het te wissen ({DELETE}).',
     'De knop Lagen rechtsboven opent de legenda; elk icoon staat er met zijn naam en je zet lagen daar aan of uit.',
     'Reis erheen laat je met de trein, de bus, de taxi of de boot reizen: dat kost tijd en geld en je staat er na een korte rit. Zet routepunt is zelf gaan: je rijdt of loopt zelf langs de lijn. Bij het station kies je zelf de trein besturen of als passagier meegaan.',
     'In Samen spelen kan een gast een routepunt zetten. Reizen kan alleen in je eigen spel.',

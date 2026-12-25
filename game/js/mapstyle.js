@@ -115,7 +115,7 @@ export const ZOOM = { mid: 2, near: 4, building: 2.8, fade: 3, wide: 6, close: 8
 // collision priority). The minimap has no zoom: it shows the places near you
 // (MINI_RANGE_M), the same categories, through the same switches (mapfilters.js).
 export const ICON_MIN_ZOOM = {
-  player: 0, partner: 0, goal: 0, mission: 0, police: 0, gevaar: 0, rival: 0, halte: 0, subdoel: 0, home: 0, own: 0.6, station: 0,
+  player: 0, partner: 0, goal: 0, mission: 0, police: 0, gevaar: 0, rival: 0, halte: 0, subdoel: 0, home: 0, own: 0.6, station: 0, ovhalte: 4,
   zorg: 0.9, politiebureau: 0.9, garage: 1.1, job: 1.1, fun: 1.6, shop: 2, ommeland: 0.34, companion: 1.6, tip: 4, horeca: 6, flitspaal: 4, other: 2,
 };
 export const iconMinZoom = (cat) => ICON_MIN_ZOOM[cat];
@@ -179,7 +179,7 @@ export function toRgba(color, alpha = 255) {
 // the phase flips, so the caches that depend on it are flushed once.
 const NIGHT_FACTOR = {
   meadow: 0.58, park: 0.6, ditch: 0.62, water: 0.62, waterEdge: 0.7, forest: 0.6, tree: 0.7, village: 0.65, allot: 0.62, sports: 0.6, business: 0.7,
-  road: 0.78, major: 0.86, minor: 0.78, cycle: 0.82, foot: 0.8, rail: 0.85, railTie: 0.7, turbine: 0.7,
+  road: 0.5, major: 0.6, minor: 0.5, roadFill: 0.8, majorFill: 0.86, minorFill: 0.8, cycle: 0.82, foot: 0.8, rail: 0.85, railTie: 0.7, turbine: 0.7,
   building: 0.75, church: 0.78,
 };
 const NIGHT_BLUE = 1.12;
@@ -238,6 +238,15 @@ export function applyMapPhase(next) {
 const MINI_ROAD_MIN_PX = { major: 2.4, normal: 1.8, minor: 1.4, cycle: 1.3, foot: 1.0 };
 // scale (px a metre) under which cycleways and footpaths fade out
 const MINI_SMALL_FADE = { from: 1.0, to: 0.6 };
+
+// A street on the minimap is a light fill inside a dark edge, as on the full map: the fill's
+// width in metres, 0 when the street is too thin at this scale to show both.
+const MINI_EDGE_PX = 1, MINI_FILL_MIN_PX = 1.2;
+export function miniFillWidth(cat, widthM, scale) {
+  if (cat === 'foot' || cat === 'cycle') return 0;
+  const px = widthM * scale - 2 * MINI_EDGE_PX;
+  return px >= MINI_FILL_MIN_PX ? px / scale : 0;
+}
 
 // { widthM, alpha } of a road on the minimap at a scale (px a metre)
 export function miniRoadStyle(cat, widthM, scale) {

@@ -337,6 +337,7 @@ export const SURFACES = {
   oudespaarkaart: { files: ['legacysavecardui.js'], zone: 'B', p: P1, gates: [['overlay', 'scherm']] },
   radiowielhint: { files: ['radiowielhint.js'], own: 'de kleine toetshint voor het radiowiel (houd N vast): hij hoort bij het voertuig en de radio, verdwijnt zodra de speler het wiel gebruikt en is uit te zetten bij de toetshints; geen melding en geen HUD-kaart' },
   zenderkaart: { files: ['radiocardui.js'], zone: 'E', own: 'het directe antwoord op de eigen radiotoets van de speler (N, ook met een aanpastoets, of het radiowiel) of op de zenderkeuze van de bestuurder bij Samen spelen: geen melding uit de wachtrij maar terugkoppeling op een handeling, dus meteen; hij neemt zone E alleen als die vrij is (een prestatie gaat voor) en verdwijnt bij een filmpje' },
+  uitnodiging: { files: ['launchchoiceui.js'], own: 'de regel met de kamercode bij een uitnodigingslink die nu niet kan (in het menu vóór het spel, tijdens een filmpje of als je al samen speelt): direct antwoord op een klik van de speler zelf, ook buiten de HUD zichtbaar, en weg na 12 s' },
   actieswiel: { files: ['actionradialui.js'], own: 'het acties-wiel: de speler opent het zelf met een toets of de controller, kiest en het sluit weer; geen melding en geen HUD-kaart' },
   // de korte fade en de binnenset (kantoor/serverkamer) die een missie zelf opent en weer opruimt (#955/#956); de fade meldt zich als
   // narrative-soort 'set' (F4c), zodat kaarten die al staan opzij stappen (narrative.js heldBack), net als bij een scène
@@ -354,7 +355,7 @@ export const SURFACES = {
   diagnose: { files: ['gpudiag.js'], zone: 'B', p: P1, own: 'het venster Technische info (Instellingen > Beeld): de speler opent het zelf en sluit het weer' },
   invoer: { files: ['input.js', 'touch.js', 'aimassist.js'], own: 'invoer en richtkruis; vragen de aandacht niet' },
   dev: { files: ['storydev.js', 'storytest.js', 'testmenu.js', 'padtest.js', 'trailer.js', 'invariantpanel.js'], own: 'ontwikkel- en promohulpen; niet voor de speler' },
-  karaktermaker: { files: ['karaktermakerui.js'], own: 'het beginscherm van de karaktermaker (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning'},
+  karaktermaker: { files: ['karaktermakerui.js', 'newgamesetupui.js'], own: 'het beginscherm van de karaktermaker en het nieuwe-spel-instelscherm (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning'},
   effect: { files: ['postfx3d.js', 'drunk.js', 'gpuherstel.js'], own: 'schermeffect zonder tekst (flits, kleur); geen informatie; gpuherstel.js is de donkere sluier als de beeldkaart even wegvalt' },
 };
 

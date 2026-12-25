@@ -67,7 +67,7 @@ export function toonRitkaartje(k, titel = 'Ritkaartje') {
 export function tikVrachtschermen(dt, f, t = 0) {
   const d = doc();
   if (!d) return;
-  const mag = mayShowRitkaartje();
+  const mag = (wachtKaart || (kaart && kaartT > 0)) ? mayShowRitkaartje() : false; // de poort alleen vragen als er een kaartje is
   if (wachtKaart && mag) {
     const pending = wachtKaart;
     wachtKaart = null;

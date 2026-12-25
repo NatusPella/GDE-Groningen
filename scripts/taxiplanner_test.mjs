@@ -27,7 +27,7 @@ t('zonder afstanden of met weinig klanten gaat het ook goed', () => {
 t('de keuze loopt rond en de tekst zegt wat je kiest', () => {
   assert.equal(volgendeKeuze(0, 3), 1); assert.equal(volgendeKeuze(2, 3), 0); assert.equal(volgendeKeuze(0, 1), 0); assert.equal(volgendeKeuze(0, 0), 0);
   const a = plannerAanbod(fares, { afstandVan, laatste: fares[4], rng: () => 0.5 });
-  assert.match(aanbodTekst(a, 0), /^Dichtbij: B \(200 m\)\. Andere klant\? Druk op X \(nog 2\)\.$/);
+  assert.match(aanbodTekst(a, 0), /^Dichtbij: B \(200 m\)\. Andere klant\? Druk op \{X\} \(nog 2\)\.$/);
   assert.match(aanbodTekst(a, 2), /Verder weg: A \(800 m\)/);
   assert.equal(aanbodTekst([], 0), '');
 });
