@@ -1,0 +1,22 @@
+.b4 { grid-template-columns: repeat(4, 1fr); }
+.bkop { margin-bottom: 9px; }
+.bheld { color: var(--papier); padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+.brij { flex-direction: row; justify-content: flex-start; text-align: left; height: 68px; width: 100%; padding: 0 14px; gap: 14px; font-size: 21px; } .brij svg.i { font-size: 38px; } .brij > svg.i:last-child { font-size: 24px; }
+.bdienst { height: 72px; font-size: 23px; } .bdienst > b:first-child { min-width: 76px; text-align: left; } .bdienst .medaille svg.i { font-size: 24px; }
+.bvaag { border-style: dashed; background: var(--raster), var(--papier2); color: var(--zacht); font-size: 19px; } .bvaag > .kolom { background: var(--papier2); padding: 2px 6px; border-radius: 5px; } .bvaag > svg.i { opacity: .55; }
+.bband { height: 128px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; color: var(--papier); } .bband .knop { color: var(--inkt); } .bheld .knop { color: var(--inkt); }
+.balbum .t[style*="height:172px"] { height: 142px !important; }
+.baantal { min-width: 24px; padding: 3px 6px; border-radius: 99px; background: var(--inkt); color: var(--papier); font: 800 15px/1 var(--kop); }
+.bspeel { margin-left: 4px; }
+.bdoek { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(29, 27, 23, .72), rgba(29, 27, 23, .3)); }
+.bkort { position: absolute; left: 56px; top: 56px; width: 520px; padding: 24px 28px 26px; display: flex; flex-direction: column; gap: 16px; animation: op var(--t) ease-out; }
+.bkort h2 { font-size: 40px; } .bkort .knop { width: 100%; justify-content: flex-start; } .bkort .knop .cap { margin-left: auto; } .bkort .aan { background: var(--sel); }
+.blijn { margin: 0 4px; } .blijn .halte { width: 34px; height: 34px; font-size: 18px; } .blijn .halte.n { width: 54px; height: 54px; font-size: 30px; }
+.btoets { position: absolute; left: 604px; top: 56px; width: 560px; padding: 24px 28px; } .btoets .rij { min-height: 52px; font-size: 20px; }
+.bgroep { position: absolute; right: 56px; bottom: 92px; display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+#taken { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; } #taken li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 16px; } #taken .toon { font-size: 18px; padding: 10px 13px; } #taken .toon[aria-pressed="true"] { background: #0e6b3c; border-color: #0e6b3c; color: #fff; }
+.balbum .foto[style*="height:"]:first-child, .balbum > .twee { max-height: 412px; }
+.bchip { position: absolute; left: 16px; top: 16px; min-height: 44px; padding: 6px 12px; }
+.bclub { display: grid; grid-template-columns: 118px 1fr; gap: 14px; height: 412px; } .bclub > nav { gap: 10px; } .bclub > nav .t { flex: 1; min-height: 0; font-size: 18px; gap: 6px; } .bclub > nav .t svg.i { font-size: 34px; }
+.bslot { font-size: 18px; color: var(--zacht); padding-left: 4px; } .bplek { display: flex; align-items: center; gap: 8px; margin-right: 12px; }
+.btoets .grid { column-gap: 30px; } .bgroep > :not(.k) { zoom: .6; }

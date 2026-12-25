@@ -24,7 +24,7 @@ function wedKaart(world) {
     if (W.u) {
       const regels = Object.keys(W.u.keuze).map((s) => `${spelerNaam((n.hub.roster.spelers || []).find((p) => p.slot === +s))}: ${W.u.keuze[s] === 'ja' ? 'doet mee' : W.u.keuze[s] === 'nee' ? 'doet niet mee' : 'kiest nog'}`);
       const regel = WEDSTRIJDEN.get(W.u.id) || {};
-      const voet = regel.startNu ? `${regel.startNu} Nog ${Math.ceil(W.u.rest)} seconden.` : `Nog ${Math.ceil(W.u.rest)} seconden. Druk op E bij de kassa om nu te starten.`;
+      const voet = regel.startNu ? `${regel.startNu} Nog ${Math.ceil(W.u.rest)} seconden.` : `Nog ${Math.ceil(W.u.rest)} seconden. Druk op {E} bij de kassa om nu te starten.`;
       return { soort: 'uitnodiging', titel: `${W.u.label}: uitnodiging verstuurd`, regels, voet };
     }
     if (W.uitslag && !W.hostloos) return uitslagModel(W.uitslag.rijen, W.uitslag.jij, 'host', willenOpnieuw(world).map((s) => spelerNaam((n.hub.roster.spelers || []).find((p) => p.slot === s))), verbondenGasten(world).length > 0 && !geenHerhaling(W.id));

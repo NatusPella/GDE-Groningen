@@ -10,7 +10,7 @@
 //  - budget: a number, or a function () => ms (framebudget.js headroom for the system; the caller decides).
 // Samen spelen: local per player; nothing goes over the net.
 
-export const SLICE_DEFAULTS = Object.freeze({ budgetMs: 1.5, starveFrames: 8, agePerFrame: 1 });
+const SLICE_DEFAULTS = Object.freeze({ budgetMs: 1.5, starveFrames: 8, agePerFrame: 1 });
 
 const isGen = (fn) => fn && fn.constructor && fn.constructor.name === 'GeneratorFunction';
 

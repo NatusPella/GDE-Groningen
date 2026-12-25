@@ -17,6 +17,7 @@ import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { devWarn } from './devwarn.js';
 import { menuMelding } from './menumelding.js';
+import { CONSENT_TEXT } from './lobby.js';
 import { savegameHint } from './serverbrowser.js';
 import { openMelding } from './reportlink.js';
 import { wenkVoorMenu, wenkGezien } from './beginschermwenk.js';
@@ -53,6 +54,36 @@ export function toestemmingHtml() {
       <button type="button" class="os-knop os-alleen" data-terug aria-keyshortcuts="Escape">${esc(T.terug)} <span class="sk-toets-in">${keyTextHtml('{ESC}')}</span></button>
     </div>
   </section>`;
+}
+
+// De vraag bij een uitnodigingslink (?kamer= of gde://): zonder ja wordt er niet verbonden.
+const UITNODIGING_TEKST = Object.freeze({ eyebrow: 'Samen spelen', titel: 'Je bent uitgenodigd', ja: 'Meedoen', nee: 'Niet nu', verder: 'Verder' });
+export function uitnodigingHtml(invite) {
+  const T = UITNODIGING_TEKST;
+  const ok = !!(invite && invite.ok);
+  const tekst = ok ? `Meedoen met kamer ${invite.code}? Doe dit alleen als je weet van wie de link komt. ${CONSENT_TEXT}` : String((invite && invite.reason) || '');
+  return `<section class="os-kaart sk-kaart" role="dialog" aria-modal="true" aria-labelledby="su-titel" aria-describedby="su-tekst">
+    <p class="os-eb">${esc(T.eyebrow)}</p>
+    <h2 id="su-titel">${esc(T.titel)}</h2>
+    <p class="os-gerust" id="su-tekst">${esc(tekst)}</p>
+    <div class="os-knoppen">
+      ${ok ? `<button type="button" class="os-knop os-doorgaan" data-ja>${esc(T.ja)}</button>` : ''}
+      <button type="button" class="os-knop os-alleen" data-nee aria-keyshortcuts="Escape">${esc(ok ? T.nee : T.verder)} <span class="sk-toets-in">${keyTextHtml('{ESC}')}</span></button>
+    </div>
+  </section>`;
+}
+
+// Een uitnodiging die nu niet kan (liveUitnodiging in launchchoice.js): de speler krijgt alleen de code te zien (12 s).
+export function meldUitnodiging(code) {
+  if (typeof document === 'undefined' || !document.body) return;
+  const d = document.createElement('div');
+  d.className = 'uitnodiging-melding';
+  d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:var(--ds-laag-menumelding);max-width:min(720px,90vw);padding:10px 18px;border-radius:var(--ds-r,8px);background:var(--ds-zeef-bg,#f3ead2);color:var(--ds-zeef-tx,#1d1b17);border:var(--ds-lijn-zeef,3px) solid var(--ds-c-ink-inkt,#1d1b17);font:800 var(--ds-t-hulp,18px) var(--ds-font-zeef-kop,"Arial Narrow"),Arial,sans-serif;pointer-events:none';
+  d.textContent = `Uitnodiging ontvangen. Wil je meedoen? Open Samen spelen, kies meedoen met een code en vul ${code} in.`;
+  document.body.appendChild(d);
+  const t = setTimeout(() => d.remove(), 12000);
+  if (t.unref) t.unref();
 }
 
 let open = null; // één kaart tegelijk
@@ -121,9 +152,9 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
   const ic = (n, cls = 'sp-ic') => icoon(n, { cls });
   const held = items.find((x) => x.held);
   const heldHtml = held.id === 'doorgaan' && regels
-    ? `<button type="button" class="sp-doorgaan" data-hm="doorgaan" data-i="0"><div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop"><span>Doorgaan</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel"><b>${esc(regels.naam)}</b> · ${esc(regels.wie)}</span>${regels.stap ? `<span class="sp-doorgaan__regel">${esc(regels.stap)}</span>` : ''}<span class="sp-doorgaan__regel">${esc(regels.meta)}</span></span></button>`
-    : `<button type="button" class="sp-doorgaan sp-doorgaan--groot" data-hm="nieuw" data-i="0"><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop"><span>Nieuw spel</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel">${esc(held.uitleg)}</span></span></button>`;
-  const rij = (x, i) => `<button type="button" class="sp-keuze" data-hm="${x.id}" data-i="${i}"${x.uit ? ' aria-disabled="true"' : ''}>${ic(x.icoon)}<span><b>${esc(x.label)}</b><span>${esc(x.uitleg)}</span></span>${x.meta ? `<span class="sp-hulp">${esc(x.meta)}</span>` : `<span class="sp-keuze__toets" aria-hidden="true">${keyLabelHtml(String(i + 1))}</span>`}</button>`;
+    ? `<button type="button" class="sp-doorgaan" data-hm="doorgaan" data-i="0"><div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop">${ic(held.icoon, 'sp-ic sp-doorgaan__ic')}<span>Doorgaan</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel">${esc(regels.stap || regels.naam)}</span></span></button>`
+    : `<button type="button" class="sp-doorgaan sp-doorgaan--groot" data-hm="nieuw" data-i="0"><div class="sp-thumb sp-thumb--leeg"></div><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop">${ic(held.icoon, 'sp-ic sp-doorgaan__ic')}<span>Nieuw spel</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel">${esc(held.uitleg)}</span></span></button>`;
+  const rij = (x, i) => `<button type="button" class="sp-keuze" data-hm="${x.id}" data-i="${i}" title="${esc(x.uitleg)}"${x.uit ? ' aria-disabled="true"' : ''}>${ic(x.icoon)}<span><b>${esc(x.label)}</b><span>${esc(x.uitleg)}</span></span>${x.meta ? `<span class="sp-hulp">${esc(x.meta)}</span>` : `<span class="sp-keuze__toets" aria-hidden="true">${keyLabelHtml(String(i + 1))}</span>`}</button>`;
   const rest = items.map((x, i) => [x, i]).filter(([x]) => !x.held && !x.klein);
   const klein = items.map((x, i) => [x, i]).filter(([x]) => x.klein).map(([x, i]) => kleinRijHtml(x, i)).join('');
   return `<div class="gm gm-zeef sp-hm-wrap"><div class="gm-stage ds-zeef"><aside class="sp-menu" role="dialog" aria-modal="true" aria-label="Hoofdmenu">` +
@@ -139,7 +170,7 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
 // De zware modules (opslag, opgeslagen spellen, versie) komen pas als het menu opent: dit bestand blijft lichtgewicht voor de tests (launchchoice_test).
 // moeilijkheid (taak 5b, #1484): het plan van de kaart "Hoe pittig moet het zijn?" (difficultycard.js difficultyPlan); Nieuw spel vraagt hem dan
 // hier, boven de levende stad, in plaats van later boven het laadscherm. Zonder plan (oude aanroepers, tests) blijft de vraag bij de boot.
-export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
+export async function openHoofdmenu({ index = 0, moeilijkheid = null, loadPauseMenu = null } = {}) {
   if (open) return open.promise;
   if (typeof document === 'undefined' || !document.body) return 'alleen';
   const [SG, S, UI, MM, VV] = await Promise.all([import('./savegame.js'), import('./saveslots.js'), import('./saveslotsui.js'), import('./menumodels.js'), import('./version.js')]);
@@ -167,7 +198,11 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });
   const zet = (i) => { nu = i; knoppen.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); knoppen[i].focus({ preventScroll: true }); };
-  const zegt = (t) => { melding.textContent = t || ''; };
+  const zegt = (t, { busy = false } = {}) => {
+    melding.textContent = t || '';
+    if (busy && t) melding.setAttribute('data-busy', '');
+    else melding.removeAttribute('data-busy');
+  };
   // 29-11: de uitnodiging (alleen webbouw, één keer per apparaat): de link opent de downloadpagina, het kruisje sluit; allebei onthouden het
   const uitn = el.querySelector('[data-hm-uitnodiging]');
   const uitnWeg = () => { uitnodigingGezien(); if (uitn) uitn.remove(); zet(nu); };
@@ -186,6 +221,48 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   // Unified pre-boot setup screen (difficulty, starting apartment, and character look) over the main menu.
   // Returns false when the player cancels with Escape/Terug so the main menu stays open and nothing starts.
   let kiestNiveau = false;
+  let opentInstellingen = false;
+  const loadSettingsModule = loadPauseMenu || (() => import('./pausemenu.js'));
+  const openSettings = async () => {
+    opentInstellingen = true;
+    const settingsBtn = el.querySelector('[data-hm="instellingen"]');
+    if (settingsBtn) {
+      settingsBtn.setAttribute('aria-busy', 'true');
+      settingsBtn.setAttribute('aria-disabled', 'true');
+    }
+    zegt('Instellingen laden…', { busy: true });
+    let mod = null;
+    let failed = false;
+    try {
+      mod = await loadSettingsModule();
+    } catch (e) {
+      failed = true;
+      console.warn('instellingen vanuit het hoofdmenu', e);
+    } finally {
+      opentInstellingen = false;
+      if (settingsBtn) {
+        settingsBtn.removeAttribute('aria-busy');
+        settingsBtn.removeAttribute('aria-disabled');
+      }
+      if (melding.hasAttribute('data-busy')) zegt('');
+    }
+    const stillOpen = () => !!(open && open.el === el && el.isConnected !== false);
+    if (failed) {
+      if (stillOpen()) {
+        zegt('Instellingen openen lukte niet.');
+        zet(nu);
+      }
+      return;
+    }
+    if (!stillOpen()) return;
+    try {
+      mod.openPauseMenu('settings', { prestart: true, onClose: () => { if (stillOpen()) zet(nu); } });
+    } catch (e) {
+      console.warn('instellingen vanuit het hoofdmenu', e);
+      zegt('Instellingen openen lukte niet.');
+      zet(nu);
+    }
+  };
   const kiesNiveau = async () => {
     kiestNiveau = true;
     try {
@@ -197,7 +274,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     } finally { kiestNiveau = false; }
   };
   const doe = (id) => {
-    if (kiestNiveau) return;
+    if (kiestNiveau || opentInstellingen) return;
     if (id === 'doorgaan') { sluit(uitkomstVan(id)); return; }
     const dicht = items.find((x) => x.id === id && x.uit);
     if (dicht) { zegt(dicht.uit); return; } // #1610: grijze rij: alleen de reden
@@ -222,7 +299,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
       return;
     }
     if (id === 'instellingen') {
-      import('./pausemenu.js').then((m) => m.openPauseMenu('settings', { prestart: true, onClose: () => zet(nu) })).catch((e) => { console.warn('instellingen vanuit het hoofdmenu', e); zegt('Instellingen openen lukte niet.'); });
+      openSettings();
       return;
     }
     if (id === 'downloaden') { if (!openDownload()) zegt('Downloaden openen lukte niet.'); return; }
@@ -232,6 +309,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   };
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (opentInstellingen) return; // Instellingen laadt nog
     if (kiestNiveau || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
     if (e.key === 'Tab') {
       e.preventDefault();
@@ -249,8 +327,8 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     if (a.focus != null) zet(a.focus); else if (a.kies) doe(a.kies);
   }
   window.addEventListener('keydown', onKey, true);
-  el.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-hm]') : null; if (b) { zet(Number(b.dataset.i)); doe(b.dataset.hm); } });
-  knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen()) zet(i); }));
+  el.addEventListener('click', (e) => { if (kiestNiveau || opentInstellingen) return; const b = e.target && e.target.closest ? e.target.closest('[data-hm]') : null; if (b) { zet(Number(b.dataset.i)); doe(b.dataset.hm); } });
+  knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen() && !kiestNiveau && !opentInstellingen) zet(i); }));
   // menu-meta 0.70: de versieopvraag (main.js) is pas ca. 6 s na de start klaar; komt er dan een nieuwe versie, dan komt de rij er achteraan bij
   // (geen nieuwe opbouw, de focus en de nummers van de andere rijen blijven). Een halve minuut kijken is genoeg: daarna is de opvraag klaar of mislukt.
   let updateTik = 0;
@@ -263,7 +341,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
         items.push(u);
         const b = rij.lastElementChild;
         knoppen.push(b);
-        b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen()) zet(knoppen.indexOf(b)); });
+        b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen() && !kiestNiveau && !opentInstellingen) zet(knoppen.indexOf(b)); });
       }
     }
     if (u || !open || open.el !== el || ++updateTik >= 30) clearInterval(updatePoll);
@@ -323,6 +401,36 @@ export function openToestemming({ zet = undefined } = {}) {
   });
   open = { promise, el, kind: 'toestemming' };
   vink.focus();
+  return promise;
+}
+
+export function openUitnodiging(invite) {
+  if (open || typeof document === 'undefined' || !document.body) return Promise.resolve(false);
+  const el = backdrop();
+  el.innerHTML = uitnodigingHtml(invite);
+  const knoppen = [...el.querySelectorAll('[data-ja], [data-nee]')];
+  let klaar = () => {};
+  const promise = new Promise((r) => { klaar = r; });
+  const sluit = (ja) => {
+    window.removeEventListener('keydown', onKey, true);
+    open = null;
+    try { el.remove(); } catch (e) { /* al weg */ }
+    klaar(ja);
+  };
+  function onKey(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Tab') { // aria-modal: Tab blijft op de kaart
+      const v = trapTabInCard(knoppen, document.activeElement, e.shiftKey);
+      if (v) { e.preventDefault(); e.stopPropagation(); v.focus(); }
+    } else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); sluit(false); }
+  }
+  window.addEventListener('keydown', onKey, true);
+  el.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-ja], [data-nee]') : null;
+    if (b) sluit(b.hasAttribute('data-ja'));
+  });
+  open = { promise, el, kind: 'uitnodiging' };
+  knoppen[knoppen.length - 1].focus(); // de focus staat op nee: een Enter die nog onderweg was verbindt niet
   return promise;
 }
 

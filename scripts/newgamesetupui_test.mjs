@@ -18,8 +18,13 @@ globalThis.localStorage = {
 globalThis.window = globalThis;
 globalThis.navigator ??= {};
 const listeners = [];
-globalThis.addEventListener = (ev, f) => { if (ev === 'keydown') listeners.push(f); };
-globalThis.removeEventListener = (ev, f) => { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); };
+globalThis.addEventListener = (ev, f) => {
+  if (ev === 'keydown') listeners.push(f);
+};
+globalThis.removeEventListener = (ev, f) => {
+  const i = listeners.indexOf(f);
+  if (i >= 0) listeners.splice(i, 1);
+};
 globalThis.document = {
   addEventListener() {},
   removeEventListener() {},
@@ -40,7 +45,13 @@ const KU = await import('../game/js/karaktermakerui.js');
 
 let n = 0;
 const t = async (name, fn) => {
-  try { await fn(); n++; } catch (e) { e.message = `${name}: ${e.message}`; throw e; }
+  try {
+    await fn();
+    n++;
+  } catch (e) {
+    e.message = `${name}: ${e.message}`;
+    throw e;
+  }
 };
 
 function makeFakeDom() {
@@ -50,7 +61,9 @@ function makeFakeDom() {
     id: '',
     className: '',
     html: '',
-    remove() { removed = true; },
+    remove() {
+      removed = true;
+    },
     set innerHTML(html) {
       el.html = html;
       items = [...html.matchAll(/<button[^>]*data-ng-k="([^"]+)"[^>]*>/g)].map((m) => {
@@ -69,26 +82,51 @@ function makeFakeDom() {
         return {
           tag,
           dataset: ds,
-          focus() { document.activeElement = this; },
+          focus() {
+            document.activeElement = this;
+          },
           hasAttribute: (a) => tag.includes(a),
         };
       });
     },
-    get innerHTML() { return el.html; },
+    get innerHTML() {
+      return el.html;
+    },
     querySelectorAll: (sel) => (sel === '[data-ng-k]' ? items : []),
     querySelector: () => null,
-    addEventListener(ev, fn) { el['on' + ev] = fn; },
+    addEventListener(ev, fn) {
+      el['on' + ev] = fn;
+    },
   };
   document.createElement = () => el;
-  document.body = { appendChild() {}, classList: { toggle() {}, contains: () => false, add() {}, remove() {} }, style: {} };
+  document.body = {
+    appendChild() {},
+    classList: { toggle() {}, contains: () => false, add() {}, remove() {} },
+    style: {},
+  };
   document.head = { appendChild() {} };
   document.activeElement = null;
   return {
     el,
-    get items() { return items; },
-    get removed() { return removed; },
+    get items() {
+      return items;
+    },
+    get removed() {
+      return removed;
+    },
     key(k, extra = {}) {
-      const e = { key: k, repeat: false, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, preventDefault() {}, stopPropagation() {}, ...extra };
+      const e = {
+        key: k,
+        repeat: false,
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+        preventDefault() {},
+        stopPropagation() {},
+        ...extra,
+      };
+      // biome-ignore lint/suspicious/useIterableCallbackReturn: compacte nepomgeving in de test
       listeners.slice().forEach((f) => f(e));
     },
     click(item) {
@@ -112,38 +150,52 @@ await t('HTML includes all three sections with safe defaults pre-selected and Du
   assert.ok(!/\b(Start Game|Cancel|Difficulty|Apartment|Appearance)\b/.test(html), 'player-visible text is Dutch only');
 });
 
-await t('default launch: Enter on Spel starten commits all three defaults and skips post-benchmark modals', async () => {
-  SW.resetStartwoning();
-  KM.wistWachtend();
-  DU.takeMenuDifficulty();
-  KU.setMenuLookHandled(false);
+await t(
+  'default launch: Enter on Spel starten commits all three defaults and skips post-benchmark modals',
+  async () => {
+    SW.resetStartwoning();
+    KM.wistWachtend();
+    DU.takeMenuDifficulty();
+    await KU.askNewGameLook({ testmodus: true });
 
-  const dom = makeFakeDom();
-  const promise = S.openNewGameSetup({ overMenu: true });
-  assert.equal(document.activeElement.dataset.ngK, 'act:start', 'initial focus is on Spel starten');
+    const dom = makeFakeDom();
+    const promise = S.openNewGameSetup({ overMenu: true });
+    assert.equal(document.activeElement.dataset.ngK, 'act:start', 'initial focus is on Spel starten');
 
-  dom.key('Enter');
-  const res = await promise;
-  assert.ok(res && res.difficulty.level === 'standaard' && res.apartment === 'toren');
-  assert.equal(dom.removed, true);
-  assert.equal(listeners.length, 0);
+    dom.key('Enter');
+    const res = await promise;
+    assert.ok(res && res.difficulty.level === 'standaard' && res.apartment === 'toren');
+    assert.equal(dom.removed, true);
+    assert.equal(listeners.length, 0);
 
-  // Subsequent boot calls must consume recorded choices without opening secondary modals
-  let openedDiff = 0;
-  await DU.askNewGameDifficulty({ plan: DC.difficultyPlan(), fresh: true, open: async () => { openedDiff++; return { level: 'uitdagend', custom: {} }; } });
-  assert.equal(openedDiff, 0, 'chooseDifficulty does not open a secondary difficulty modal');
-  assert.equal(D.getDifficulty().level, 'standaard');
-  assert.equal(SW.getStartwoning().id, 'toren');
-  assert.equal(SW.getStartwoning().gekozen, true);
-  assert.equal(KM.heeftWachtend(), true, 'character look is queued for world init');
-  assert.equal(await KU.askNewGameLook({ testmodus: false }), true, 'chooseLook skips secondary character maker modal');
-});
+    // Subsequent boot calls must consume recorded choices without opening secondary modals
+    let openedDiff = 0;
+    await DU.askNewGameDifficulty({
+      plan: DC.difficultyPlan(),
+      fresh: true,
+      open: async () => {
+        openedDiff++;
+        return { level: 'uitdagend', custom: {} };
+      },
+    });
+    assert.equal(openedDiff, 0, 'chooseDifficulty does not open a secondary difficulty modal');
+    assert.equal(D.getDifficulty().level, 'standaard');
+    assert.equal(SW.getStartwoning().id, 'toren');
+    assert.equal(SW.getStartwoning().gekozen, true);
+    assert.equal(KM.heeftWachtend(), true, 'character look is queued for world init');
+    assert.equal(
+      await KU.askNewGameLook({ testmodus: false }),
+      true,
+      'chooseLook skips secondary character maker modal',
+    );
+  },
+);
 
 await t('full customization: changing difficulty, apartment, and look inline commits all choices', async () => {
   SW.resetStartwoning();
   KM.wistWachtend();
   DU.takeMenuDifficulty();
-  KU.setMenuLookHandled(false);
+  await KU.askNewGameLook({ testmodus: true });
 
   const dom = makeFakeDom();
   const promise = S.openNewGameSetup({ overMenu: true });
@@ -154,7 +206,10 @@ await t('full customization: changing difficulty, apartment, and look inline com
 
   // Expand custom options and step an option
   dom.click(dom.items.find((x) => x.dataset.ngK === 'act:custom'));
-  assert.ok(dom.items.some((x) => x.dataset.optie === 'trafficDensity'), 'custom options expanded inline');
+  assert.ok(
+    dom.items.some((x) => x.dataset.optie === 'trafficDensity'),
+    'custom options expanded inline',
+  );
 
   // Select De hoekflat apartment
   dom.click(dom.items.find((x) => x.dataset.ngK === 'apt:hoek'));
@@ -174,7 +229,14 @@ await t('full customization: changing difficulty, apartment, and look inline com
   assert.equal(KM.heeftWachtend(), true);
 
   let openedDiff = 0;
-  await DU.askNewGameDifficulty({ plan: DC.difficultyPlan(), fresh: true, open: async () => { openedDiff++; return { level: 'ontspannen', custom: {} }; } });
+  await DU.askNewGameDifficulty({
+    plan: DC.difficultyPlan(),
+    fresh: true,
+    open: async () => {
+      openedDiff++;
+      return { level: 'ontspannen', custom: {} };
+    },
+  });
   assert.equal(openedDiff, 0);
   assert.equal(D.getDifficulty().level, 'uitdagend');
   assert.equal(await KU.askNewGameLook({ testmodus: false }), true);
@@ -184,7 +246,7 @@ await t('Escape cancels cleanly without committing changes or leaking listeners'
   SW.resetStartwoning();
   KM.wistWachtend();
   DU.takeMenuDifficulty();
-  KU.setMenuLookHandled(false);
+  await KU.askNewGameLook({ testmodus: true });
 
   const dom = makeFakeDom();
   const promise = S.openNewGameSetup({ overMenu: true });
@@ -220,14 +282,18 @@ await t('Tab and arrow keys move cleanly across controls', async () => {
   await promise;
 });
 
-await t('wiring: launchchoiceui uses unified setup for solo and co-op; startscreen shows benchmark skip prompt', () => {
+await t('wiring: launchchoiceui uses unified setup for solo and co-op; startscreen measures in the background', () => {
   const lc = read('game/js/launchchoiceui.js');
-  assert.equal((lc.match(/openNewGameSetup\(/g) || []).length, 2, 'both solo (kiesNiveau) and co-op (nieuwSpelKaarten) open unified setup');
+  assert.equal(
+    (lc.match(/openNewGameSetup\(/g) || []).length,
+    2,
+    'both solo (kiesNiveau) and co-op (nieuwSpelKaarten) open unified setup',
+  );
   assert.doesNotMatch(lc, /openStartwoningKaart/, 'no separate apartment modal chain in launchchoiceui');
   assert.doesNotMatch(lc, /askDifficultyInMenu/, 'no separate difficulty modal chain in launchchoiceui');
 
   const ss = read('game/js/startscreen.js');
-  assert.match(ss, /Beeld instellen….*\{ESC\}.*\{SPACE\}/, 'benchmarkFirstRun shows explicit Esc/Space skip prompt');
+  assert.doesNotMatch(ss, /Beeld instellen…/, 'the first measurement runs in the background, without a waiting prompt (#1833)');
 });
 
 console.log(`newgamesetupui_test: ${n}/${n} ok`);

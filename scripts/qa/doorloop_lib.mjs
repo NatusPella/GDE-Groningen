@@ -66,6 +66,8 @@ export function analyseer(tijdlijn, instanties, opties = {}) {
   const problemen = [];
   const namen = instanties.map((i) => i.naam);
   const meta = Object.fromEntries(instanties.map((i) => [i.naam, i]));
+  // #1728: een volggast (spelrol 'volg': loopt de host na en speelt zelf geen verhaal) heeft zijn eigen voortgang (#429), in modus samen én twee
+  const volgt = (naam) => (meta[naam] && meta[naam].spelrol) === 'volg';
   const duurS = rijen.length ? rijen[rijen.length - 1].ms / 1000 : 0;
   const van = (naam, soort) => rijen.filter((r) => r.instantie === naam && r.soort === soort);
   const beeldBij = (naam, tijd) => { // het laatste beeld van deze instantie op of vóór de tijd
@@ -88,8 +90,9 @@ export function analyseer(tijdlijn, instanties, opties = {}) {
     const sluit = (eind) => {
       if (begin && eind.tijd - begin.tijd >= o.vastS) {
         const s = eind.tijd - begin.tijd;
-        voeg({ ernst: s >= 2 * o.vastS ? 'hoog' : 'midden', soort: 'vastloper', instantie: naam, tijd: begin.tijd, duurS: Math.round(s), titel: `${naam} komt ${Math.round(s)} s niet vooruit bij ${begin.stap || '?'}${begin.missie ? ' (' + begin.missie + ')' : ''}`,
-          tekst: `Geen voortgang (zelfde stap, missie en plek, geen scène, gesprek of laadscherm) van ${tijdTekst(begin.tijd)} tot ${tijdTekst(eind.tijd)} op ${naam}. Plek ${JSON.stringify(begin.positie)}.${o.voortgangPerSpeler && meta[naam].rol !== 'host' && !(begin.blok || []).length ? ' Vermoedelijk een bot-artefact: de gast loopt in een rechte lijn naar de host en staat tegen een muur.' : ''}` });
+        const botVolg = volgt(naam) && !(begin.blok || []).length; // stilstaan naast een stilstaande host, of niet om een obstakel komen: de bot, niet het spel
+        voeg({ ernst: botVolg ? 'laag' : s >= 2 * o.vastS ? 'hoog' : 'midden', soort: 'vastloper', instantie: naam, tijd: begin.tijd, duurS: Math.round(s), titel: `${naam} komt ${Math.round(s)} s niet vooruit bij ${begin.stap || '?'}${begin.missie ? ' (' + begin.missie + ')' : ''}`,
+          tekst: `Geen voortgang (zelfde stap, missie en plek, geen scène, gesprek of laadscherm) van ${tijdTekst(begin.tijd)} tot ${tijdTekst(eind.tijd)} op ${naam}. Plek ${JSON.stringify(begin.positie)}.${botVolg ? ' Vermoedelijk een bot-artefact: een volggast staat bij de host of komt niet om een obstakel heen.' : ''}` });
       }
     };
     for (const t of tikken) {
@@ -149,7 +152,7 @@ export function analyseer(tijdlijn, instanties, opties = {}) {
     }
     sluit();
     // voortgang: dezelfde groep, een andere verhaalstap
-    if (!o.voortgangPerSpeler && (meta[naam].groep || 'samen') === 'samen' && (meta[host].groep || 'samen') === 'samen') {
+    if (!o.voortgangPerSpeler && !volgt(naam) && (meta[naam].groep || 'samen') === 'samen' && (meta[host].groep || 'samen') === 'samen') {
       let r2 = [];
       const klaar = () => { if (r2.length >= 2 && r2[r2.length - 1].tijd - r2[0].tijd >= o.stapVerschilS) voeg({ ernst: 'midden', soort: 'desync-voortgang', instantie: naam, tijd: r2[0].tijd, titel: `${naam} zit op stap ${r2[0].gast} terwijl ${host} op ${r2[0].host} zit`, tekst: `Dezelfde groep, een andere verhaalstap van ${tijdTekst(r2[0].tijd)} tot ${tijdTekst(r2[r2.length - 1].tijd)}.` }); r2 = []; };
       for (const t of van(naam, 'tik')) {
@@ -170,7 +173,7 @@ export function analyseer(tijdlijn, instanties, opties = {}) {
 
   // 6. cutscenes: wie zag welke, en wie niet
   const scenes = rijen.filter((r) => r.soort === 'gebeurtenis' && r.kind === 'cutscene-begin' && r.instantie !== 'server');
-  const samenNamen = o.voortgangPerSpeler ? [] : namen.filter((n) => n !== 'server' && (meta[n].groep || 'samen') === 'samen');
+  const samenNamen = o.voortgangPerSpeler ? [] : namen.filter((n) => n !== 'server' && !volgt(n) && (meta[n].groep || 'samen') === 'samen');
   const matrixScenes = [];
   for (const s of scenes) {
     let m = matrixScenes.find((x) => x.stap === s.stap && Math.abs(x.tijd - s.tijd) <= o.cutsceneVensterS);

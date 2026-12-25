@@ -15,16 +15,16 @@
 import { perfOff } from '../devflags.js';
 import {
   makeOcclusionBuffer, sphereOccludedAt, setOcclusionView, clearOcclusion, occluderFromBuilding, segmentHitsOccluder, rankOccluders,
-  buildOcclusion, boxOccluded, boxOccludedAt, sphereOccluded, occlusionValidFrom, occlusionWanted, erodeFor, OCC_FOV_PAD, OCC_MIN_HALF,
+  buildOcclusion, boxOccludedAt, occlusionValidFrom, occlusionWanted, erodeFor, OCC_FOV_PAD, OCC_MIN_HALF,
 } from '../occlusionraster.js';
 import { buildingBase, ownBuildingModel } from '../models3d_buildings.js';
 
-export const OCC_BUDGET_MS = 1.2;   // building the buffer (the tests come on top: ~0.1 to 0.3 ms)
-export const OCC_RADIUS_M = 150;
-export const OCC_RING_MARGIN = 25;
-export const OCC_SETTLE = 30;
-export const OCC_MAX_AGE = 30;
-export const OCC_MAX = 72;
+const OCC_BUDGET_MS = 1.2;   // building the buffer (the tests come on top: ~0.1 to 0.3 ms)
+const OCC_RADIUS_M = 150;
+const OCC_RING_MARGIN = 25;
+const OCC_SETTLE = 30;
+const OCC_MAX_AGE = 30;
+const OCC_MAX = 72;
 const BASE_ERODE = 1;
 
 const buf = makeOcclusionBuffer();
@@ -116,9 +116,6 @@ function rebuild(host, map, speed) {
 const _fwd = [0, 0, 1];
 
 export const occlusionActive = () => active;
-// a world box / sphere (three's y-up coordinates) hidden behind the occluders? `grow`: extra margin (a shadow's reach)
-export const occludedBox = (x0, y0, z0, x1, y1, z1, grow = 0) => active && boxOccluded(buf, x0, y0, z0, x1, y1, z1, grow);
-export const occludedSphere = (x, y, z, r, grow = 0) => active && sphereOccluded(buf, x, y, z, r, grow);
 // a sphere [x, y, z, r] at offset o of a typed array (the multi-draw pools)
 export const occludedSphereAt = (A, o) => active && sphereOccludedAt(buf, A, o);
 // a box [min x, y, z, max x, y, z] at offset o (cullbvh.js trees in cull3d.js)

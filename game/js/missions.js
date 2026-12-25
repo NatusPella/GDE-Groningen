@@ -242,7 +242,7 @@ function buildDefs(world) {
         { kind: 'goto', only: 'sluip', post: 'zaal1', target: { heistSpot: 'deur1' }, mode: 'foot', radius: 1.4, label: 'Sluip door zaal 1', say: 'Zaal 1. Die bewaker loopt rondjes. Wacht tot hij je zijn rug toekeert, en dan bukken.' },
         { kind: 'pickpocket', only: 'vermomd', post: 'rookplek', target: { heistSpot: 'rookplek' }, label: 'Rol het pasje van de bewaker', say: 'Overall aan, emmer mee. Die bewaker bij de glazen deur heeft het pasje. Sluip achter hem en blijf even staan.' },
         { kind: 'goto', only: 'vermomd', target: { heistSpot: 'glasdeur' }, opens: 'glasdeur', mode: 'foot', radius: 1.4, label: 'Door de glazen deur', say: 'Pasje erlangs en door de glazen deur. Gewoon doen alsof je hier werkt.' },
-        { kind: 'goto', post: 'entreehal', distract: true, target: { heistSpot: 'deur3' }, mode: 'foot', radius: 1.3, label: 'Door de Entreehal', say: 'De Entreehal. Eén bewaker loopt, één slaapt achter de balie. Druk op E, dan tik ik op het raam.' },
+        { kind: 'goto', post: 'entreehal', distract: true, target: { heistSpot: 'deur3' }, mode: 'foot', radius: 1.3, label: 'Door de Entreehal', say: 'De Entreehal. Eén bewaker loopt, één slaapt achter de balie. Druk op E, dan tik ik op het raam.' }, // spoken-ok
         { kind: 'laser', checkpoint: true, iedereen: true, target: { heistSpot: 'stand' }, label: 'Door de lasers van zaal 3', say: 'Zaal 3. Bukken onder de hoge lasers, springen over de lage, en wachten op de knipperende.' },
         { kind: 'crack', iedereen: true, target: { heistSpot: 'stand' }, kort: { time: 4.2 }, label: 'Kraak de vitrine',
           kaart: { doel: 'Open de vitrine: de code is 1953', regels: [{ type: 'toets', inv: { toetsen: ['E'], handeling: 'houd', label: 'Vitrine' }, na: 3, duur: 7 }] },
@@ -518,13 +518,13 @@ export function failActiveMission(world, reason, bannerReason, coopReden = '') {
   if (!chainState() || chainState().phase !== 'active') return false;
   const def = chainState().defs[chainState().index];
   const mee = gastStartMee(world); // keek de gastheer toe bij de opdracht van een gast, dan is dit niet zijn mislukking (#452)
-  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: failureStats(runStats(world, def)) }, false);
   const i = chainState().index;
+  if (mee) hooks.failed(world, i);
+  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: failureStats(runStats(world, def)), opnieuw: true, herstel: true, missie: def.label }, false);
   if (world.coopUitslag) world.coopUitslag(false, def.label, coopReden || String(bannerReason || reason || '').toLowerCase()); // samen spelen (#371): ook knock-out, arrestatie en afbreken horen de gasten
   endInFailure(world, reason);
   sluitGastStart(world, mee);
   syncPub(world);
-  if (mee) hooks.failed(world, i);
   return true;
 }
 
@@ -1401,11 +1401,11 @@ function fail(world, def, reason) {
   const pretty = reason ? reason[0].toUpperCase() + reason.slice(1) : def.label;
   const i = chainState().index;
   const mee = gastStartMee(world); // een opdracht van een gast die de gastheer niet meespeelt: geen verhaalgevolg voor hem (#452)
+  if (mee) hooks.failed(world, i);
   if (mee) playStoryFail(world, i, { reason: pretty, stats: failureStats(runStats(world, def)), missie: def.label });
   if (world.coopUitslag) world.coopUitslag(false, def.label, pretty); // samen spelen (#371): de gasten horen het
   endInFailure(world, `${def.label} mislukt${reason ? ': ' + reason : ''}`);
   sluitGastStart(world, mee);
-  if (mee) hooks.failed(world, i);
 }
 
 function endInFailure(world, text) {
@@ -2949,7 +2949,7 @@ function updateLightStage(dt, world, def, st, S) {
   const inside = inBeam(st.light, ang, ref.x, ref.y);
   const coming = inside || inBeam({ ...st.light, half: (st.light.half || 0.17) * 3 }, ang, ref.x, ref.y);
   Lt.exposure = stepExposure(Lt.exposure, dt, inside, !!p.crouching, st.light);
-  if (coming && !Lt.warned) { Lt.warned = true; world.addMessage(st.light.warn || 'Het licht! Bukken (Ctrl), of weg uit de bundel.', 2.8, { kind: 'gevaar', key: 'zoeklicht' }); }
+  if (coming && !Lt.warned) { Lt.warned = true; world.addMessage(st.light.warn || 'Het licht! Bukken ({CTRL}), of weg uit de bundel.', 2.8, { kind: 'gevaar', key: 'zoeklicht' }); }
   else if (!coming && Lt.exposure < 0.1) Lt.warned = false;
   if (Lt.exposure >= 1) {
     fail(world, def, st.light.fail || 'in het licht van de kustwacht gezien');
@@ -3200,7 +3200,7 @@ function startDijkRace(world, sc) {
     const l = lichaamVan(world, dln.slot);
     if (l) { l.x = x; l.y = y; l.angle = ang; l.vx = 0; l.vy = 0; }
     const inCar = bestuurInstappenIn(world, dln.slot, v);
-    if (!inCar.gedaan && world.coopMeld) world.coopMeld(dln.slot, 'Je auto staat klaar: stap in en druk op E. Bij het aftellen gaat iedereen samen weg.');
+    if (!inCar.gedaan && world.coopMeld) world.coopMeld(dln.slot, 'Je auto staat klaar: stap in en druk op {E}. Bij het aftellen gaat iedereen samen weg.');
     auto[dln.slot] = v;
   }
   const t = d.S.target;

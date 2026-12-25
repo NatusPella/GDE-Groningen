@@ -88,6 +88,7 @@ export const FLAGS = Object.freeze({
   benchwacht: val('benchwacht'),
   dynvast: has('dynvast'),
   startkeuze: val('startkeuze'),
+  kamer: val('kamer') || (typeof location !== 'undefined' ? new URLSearchParams(String(location.hash || '').slice(1)).get('kamer') : null),
   moeilijkheid: val('moeilijkheid'),
   livebus: val('livebus'),
   voertuigvoorspel: val('voertuigvoorspel') !== '0', // #1697: standaard aan sinds de rijwaarden meegaan (vparam); ?voertuigvoorspel=0 zet het uit
@@ -153,6 +154,7 @@ export const FLAG_DOCS = Object.freeze({
   zonderreizen: 'Zet de reisbeats uit (zie reizen)',
   moeilijkheid: "Kaart 'Hoe pittig moet het zijn?' bij een nieuw spel (difficultycard.js, #1169): moeilijkheid=vraag toont hem ook in een testrun; moeilijkheid=ontspannen|standaard|uitdagend zet dat niveau zonder kaart (devtools zet moeilijkheid=standaard in elke testrun)",
   startkeuze: "Startkaart Alleen of Samen spelen (launchchoice.js): startkeuze=alleen slaat de kaart over en speelt alleen, zonder netwerk (devtools zet dit in elke testrun behalve --coop); startkeuze=vraag toont de kaart ook in een testrun (beeld en tests)",
+  kamer: 'Uitnodigingslink voor Samen spelen (#kamer=XXXXX-XXXXX of ?kamer=): vraagt eerst of je mee wilt doen; na ja en na naam en toestemming slaat hij de startkeuze en Serverbrowser over (launchchoice.js); geen effect in test- en benchmarkruns',
   dynvast: 'dynvast: de adaptieve kwaliteit staat vast (renderschaal 1, cpuLevel 0): voor beeldtools onder last (beeldregressie, hertest, wereldbugs), zodat een beeld geen terugvalmist toont',
   benchwacht: 'benchwacht=0: de benchmark wacht tussen twee shots niet tot de volgende plek geladen is (de oude meting, om te vergelijken)',
   livebus: 'Live bussen in een testrun (buslive.js testBron): livebus=echt vraagt de echte bron op, livebus=opname speelt het opgenomen antwoord af (livebus/opname-N.pb naast het spel), livebus=blok en livebus=traag doen een geblokkeerde of trage bron na; zonder deze vlag vraagt een testrun nooit iets op',
@@ -160,6 +162,27 @@ export const FLAG_DOCS = Object.freeze({
   perfoff: 'A/B-meting: zet prestatiestappen uit, namen gescheiden door +, bv. perfoff=schaduw+actoren (devflags.js, scripts/perf/ab.mjs)',
 });
 
+
+// Clear the ?kamer= invite query parameter from browser history after consuming it
+// so a page reload does not rejoin an old room. Kept here so all location.search
+// access stays centralized in devflags.js.
+export function clearKamerParam(loc = typeof location !== 'undefined' ? location : null, hist = typeof history !== 'undefined' ? history : null) {
+  if (!loc || !hist || typeof hist.replaceState !== 'function') return false;
+  try {
+    const params = new URLSearchParams(loc.search || '');
+    const frag = new URLSearchParams(String(loc.hash || '').slice(1));
+    if (!params.has('kamer') && !frag.has('kamer')) return false;
+    let hash = loc.hash || '';
+    if (frag.has('kamer')) { frag.delete('kamer'); hash = frag.toString() ? '#' + frag.toString() : ''; }
+    params.delete('kamer');
+    const qs = params.toString();
+    const next = `${loc.pathname || '/'}${qs ? '?' + qs : ''}${hash}`;
+    hist.replaceState(hist.state, '', next);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 if (DEV && typeof Storage !== 'undefined' && typeof localStorage !== 'undefined') {
   const mem = new Map();

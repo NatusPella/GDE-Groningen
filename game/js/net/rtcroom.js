@@ -83,14 +83,16 @@ export async function hostRoom(room, env) {
   } catch (e) { fail('Het aanbod voor je medespeler kon niet worden gemaakt. Probeer het opnieuw, of gebruik het IP-adres.'); return { transport, cancel }; }
   let beantwoord = false;
   signaler.host(topic, blob, async (ablob) => {
-    if (ended || beantwoord) return; // #1059: een aanbod hoort bij één antwoord; een tweede gast op hetzelfde aanbod mag de lopende verbinding niet slopen
+    if (ended || beantwoord) return true; // #1059: een aanbod hoort bij één antwoord; een tweede gast op hetzelfde aanbod mag de lopende verbinding niet slopen
     let txt = null; try { txt = await decryptBlob(room, ablob); } catch (e) { txt = null; }
     const ans = txt && readSdp(txt, 'answer');
-    if (!ans) return; // verkeerde code of geknoeid bericht: negeren
+    if (!ans) return false; // verkeerde code of geknoeid bericht: negeren
+    if (ended || beantwoord) return true;
     beantwoord = true;
     onstate('verbinden');
     clearTimeout(timer); timer = setTimeout(() => fail(MELDING), timeouts.connect); // het antwoord is binnen: nu telt de verbindingstijd
     try { await pc.setRemoteDescription({ type: 'answer', sdp: ans.sdp }); } catch (e) { fail('Het antwoord van je medespeler klopte niet.'); }
+    return true;
   });
   onstate('wacht');
   return { transport, cancel };
@@ -152,6 +154,6 @@ export async function verwijsKamer(oud, nieuw, env) {
   if (!KAMER_RE.test(nieuw)) throw new Error('ongeldige kamer');
   const blob = await encryptBlob(oud, JSON.stringify({ type: 'moved', kamer: nieuw }));
   const topic = await topicFor(oud);
-  signaler.host(topic, blob, () => {});
+  signaler.host(topic, blob, () => false);
   return { stop() { try { signaler.close(); } catch (e) { devWarn('rtcroom', e); } } };
 }

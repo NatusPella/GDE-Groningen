@@ -61,7 +61,7 @@ function prompt(w) {
 function secondary(w) {
   if (ride || !open(w) || hoofdspeler(w).inVehicle) return [];
   if (Math.hypot(hoofdspeler(w).x - LOAD.x, hoofdspeler(w).y - LOAD.y) > 60) return [];
-  return [{ id: 'hoogvlieger-2', x: LOAD.x, y: LOAD.y, h: 2.4, label: NAME, sub: 'Het reuzenrad · loop naar de instap en druk E', kind: 'place' }];
+  return [{ id: 'hoogvlieger-2', x: LOAD.x, y: LOAD.y, h: 2.4, label: NAME, sub: 'Het reuzenrad · loop naar de instap en druk {E}', kind: 'place' }];
 }
 
 function interact(w) {

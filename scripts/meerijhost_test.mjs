@@ -80,4 +80,24 @@ t('een gast rijdt in de eigen auto van de opener zolang die hem deelt', () => {
   B.zetBestuurHaken({ deelt: null });
 });
 
+t('ook de opener als meerijder vraagt en krijgt het stuur (Y), en kan het daarna teruggeven', () => {
+  const v = auto(), w = wereld(v), p = w.player, gezegd = [];
+  w.coopMeld = (s, m) => gezegd.push([s, m]);
+  B.bestuurGebruik(w, 1); M.meerijStap(w, p);
+  w.coopNet = { role: 'host' };
+  assert.equal(N.wielGebaar(w), true, 'Y als passagier: een vraag aan de bestuurder');
+  assert.ok(gezegd.some(([s, m]) => s === 1 && /vraagt om het stuur/.test(m)), JSON.stringify(gezegd));
+  assert.equal(B.stuurGebaar(w, 1), true, 'de gast geeft het met Y');
+  assert.equal(p.inVehicle, v); assert.equal(p.inVeh, null); assert.equal(v.driver, 'player'); assert.equal(v.coopBestuurder, null);
+  assert.equal(w.coopFigures[1].inVeh, v); assert.equal(w.coopFigures[1].coopBestuurt, false); assert.equal(Object.keys(w.coopRijders).length, 0);
+  assert.equal(M.meerijTik(w, p, toets()), false, 'hij rijdt nu zelf');
+});
+
+t('een gast die rijdt geeft het stuur aan de opener, ook als die de enige meerijder is', () => {
+  const v = auto(), w = wereld(v), p = w.player;
+  B.bestuurGebruik(w, 1); M.meerijStap(w, p);
+  assert.equal(B.stuurGebaar(w, 1), true);
+  assert.equal(p.inVehicle, v);
+});
+
 console.log(`meerijhost_test: ${n} groepen ok`);

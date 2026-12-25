@@ -17,7 +17,11 @@ export const SEARCH_TARGETS = [
   'urn:schemas-upnp-org:service:WANPPPConnection:1',
   'urn:schemas-upnp-org:device:InternetGatewayDevice:1',
 ];
-const WAN_SERVICES = ['WANIPConnection:2', 'WANIPConnection:1', 'WANPPPConnection:1'];
+const ALLOWED_SERVICES = [
+  'urn:schemas-upnp-org:service:WANIPConnection:2',
+  'urn:schemas-upnp-org:service:WANIPConnection:1',
+  'urn:schemas-upnp-org:service:WANPPPConnection:1',
+];
 
 export const UPNP_TEXT = {
   'geen-router': 'Je router antwoordt niet op automatisch poorten openen (UPnP staat uit of ontbreekt). Zet UPnP in je router aan, of speel op hetzelfde netwerk met de lokale code.',
@@ -30,13 +34,19 @@ export const UPNP_TEXT = {
 export function ssdpSearch(st) {
   return ['M-SEARCH * HTTP/1.1', `HOST: ${SSDP_ADDR}:${SSDP_PORT}`, 'MAN: "ssdp:discover"', 'MX: 2', `ST: ${st}`, '', ''].join('\r\n');
 }
-export function parseSsdp(text) {
-  const t = String(text);
+export function parseSsdp(answer, expectedHost) {
+  const isObj = answer && typeof answer === 'object';
+  const t = String(isObj ? (answer.text ?? '') : (answer ?? ''));
+  const from = expectedHost !== undefined ? expectedHost : (isObj ? answer.from : undefined);
   if (!/^HTTP\/1\.1 200|^NOTIFY/i.test(t)) return null;
   const h = (name) => { const m = new RegExp(`^${name}:\\s*(.+)$`, 'im').exec(t); return m ? m[1].trim() : null; };
   const location = h('LOCATION'), st = h('ST') || h('NT');
-  if (!location || !/^http:\/\//i.test(location)) return null;
-  return { location, st };
+  if (!location) return null;
+  let u;
+  try { u = new URL(location); } catch (e) { return null; }
+  if (u.protocol !== 'http:' || u.username || u.password) return null;
+  if (from != null && u.hostname !== from) return null;
+  return { location: u.href, st };
 }
 
 // ---------------------------------------------------------------- beschrijving
@@ -44,27 +54,50 @@ const tag = (xml, name) => { const m = new RegExp(`<${name}>\\s*([^<]*?)\\s*</${
 
 // Zoekt de WAN-service in de apparaatbeschrijving. Geeft { serviceType, controlUrl } of null.
 export function parseDeviceXml(xml, location) {
+  let locUrl;
+  try { locUrl = new URL(location); } catch (e) { return null; }
+  if (locUrl.protocol !== 'http:' || locUrl.username || locUrl.password) return null;
   const services = String(xml).match(/<service>[\s\S]*?<\/service>/gi) || [];
   const found = [];
   for (const s of services) {
     const type = tag(s, 'serviceType'), ctl = tag(s, 'controlURL');
     if (!type || !ctl) continue;
-    const rank = WAN_SERVICES.findIndex((w) => type.endsWith(w));
-    if (rank >= 0) found.push({ rank, serviceType: type, controlUrl: absolute(ctl, xml, location) });
+    const rank = ALLOWED_SERVICES.indexOf(type);
+    if (rank < 0) continue;
+    const controlUrl = absolute(ctl, xml, location);
+    if (controlUrl) found.push({ rank, serviceType: type, controlUrl });
   }
   found.sort((a, b) => a.rank - b.rank);
   return found.length ? { serviceType: found[0].serviceType, controlUrl: found[0].controlUrl } : null;
 }
+// The control URL is put together as it always was (controlURL behind URLBase, or behind the root of LOCATION, as miniupnpc does: routers count on
+// that, not on RFC 3986 relative to the folder of the XML). After that it must still point at the host of LOCATION, over plain http.
 function absolute(ctl, xml, location) {
-  if (/^http:\/\//i.test(ctl)) return ctl;
-  const base = (tag(xml, 'URLBase') || '').replace(/\/$/, '');
-  if (base) return base + (ctl.startsWith('/') ? ctl : '/' + ctl);
-  const u = /^(http:\/\/[^/]+)/i.exec(location);
-  return u ? u[1] + (ctl.startsWith('/') ? ctl : '/' + ctl) : ctl;
+  const check = (s) => {
+    let u;
+    try { u = new URL(s); } catch (e) { return null; }
+    return u.protocol === 'http:' && !u.username && !u.password ? u : null;
+  };
+  const loc = check(location);
+  if (!loc || ctl.startsWith('//')) return null;
+  const same = (s) => { const u = check(s); return !!u && u.hostname === loc.hostname; };
+  if (/^[a-z][a-z0-9+.-]*:/i.test(ctl)) return same(ctl) ? ctl : null;
+  const urlBase = (tag(xml, 'URLBase') || '').replace(/\/$/, '');
+  if (urlBase && !same(urlBase)) return null;
+  const root = /^(http:\/\/[^/?#]+)/i.exec(location);
+  const url = (urlBase || (root ? root[1] : loc.origin)) + (ctl.startsWith('/') ? ctl : '/' + ctl);
+  return same(url) ? url : null;
 }
 
 // ---------------------------------------------------------------- SOAP
 export function soap(serviceType, action, args = {}) {
+  if (typeof serviceType !== 'string' || !ALLOWED_SERVICES.includes(serviceType) || /[\r\n"]/.test(serviceType)) {
+    throw new Error('invalid UPnP serviceType');
+  }
+  if (typeof action !== 'string' || !/^[A-Za-z0-9_]+$/.test(action)) {
+    throw new Error('invalid UPnP action');
+  }
+  serviceType = esc(serviceType);
   const inner = Object.entries(args).map(([k, v]) => `<${k}>${esc(v)}</${k}>`).join('');
   return {
     headers: { 'Content-Type': 'text/xml; charset="utf-8"', SOAPAction: `"${serviceType}#${action}"` },
@@ -125,7 +158,7 @@ export function pmpParse(buf) {
 }
 
 // ---------------------------------------------------------------- orchestratie
-// io: { ssdp(message, ms) -> [antwoordtekst], httpGet(url) -> {status, body},
+// io: { ssdp(message, ms) -> [{ text, from } | antwoordtekst], httpGet(url) -> {status, body},
 //       httpPost(url, headers, body) -> {status, body}, pmp(gatewayIp, bytes) -> bytes|null,
 //       gateway() -> ip|null, localIp() -> ip }
 // Geeft { ok, method, externalIp, externalPort, close() } of { ok:false, reason, text }.

@@ -81,7 +81,7 @@ export function mdIndeling() {
     if (WHEEL_CTX.includes(ctx)) {
       const pag = wheelItemsFor(ctx, { samen: true, tap: true });
       o.push('');
-      for (const p of pag) o.push(`Wiel, ${p.title}: ${p.items.map((it) => `${it.label} (${it.shift ? 'Shift + ' : ''}${it.alt ? 'Alt + ' : ''}${it.action ? 'N vasthouden' : keyName(it.key)}${it.samen ? ', alleen Samen spelen' : ''})`).join(', ')}.`);
+      for (const p of pag) o.push(`Wiel, ${p.title}: ${p.items.map((it) => `${it.label} (${it.shift ? 'Shift + ' : ''}${it.alt ? 'Alt + ' : ''}${it.key ? keyName(it.key) : 'N vasthouden'}${it.samen ? ', alleen Samen spelen' : ''})`).join(', ')}.`);
     }
   }
   return o.join('\n') + '\n';

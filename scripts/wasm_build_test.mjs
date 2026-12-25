@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { sourceHash, abiFromRust, abiFromJs, readManifest, WASM_FILE } from './lib/wasmsrc.mjs';
-import { initWasm, wasmStatus, wasmAbort, GDE_WASM_ABI } from '../game/js/wasm/loader.js';
-import * as K from '../game/js/wasm/kernels.js';
+import { initWasm, wasmStatus, wasmEx, wasmAbort, GDE_WASM_ABI } from '../game/js/wasm/loader.js';
+import { writeInstanceMatricesAuto } from '../game/js/wasm/simwasm.js';
 
 assert.equal(abiFromRust(), abiFromJs(), 'ABI in lib.rs en loader.js verschilt');
 assert.equal(abiFromJs(), GDE_WASM_ABI);
@@ -23,22 +23,30 @@ if (fs.existsSync(WASM_FILE)) {
 } else console.log('wasm_build_test: geen gebouwde .wasm, alleen de bron-controles');
 
 // terugval: kapotte bytes, geen wasm-module, verkeerde ABI
-const poly = Float64Array.from([0, 0, 10, 0, 10, 10, 0, 10]);
-const want = K.pointInPolygon(5, 5, poly, 4);
+const xs = Float64Array.from([3]), ys = Float64Array.from([4]), zs = Float64Array.from([1]), ang = Float64Array.from([0.5]);
+const want = new Float32Array(16);
+writeInstanceMatricesAuto(want, xs, ys, zs, ang, 1);
 for (const bad of [new Uint8Array([1, 2, 3, 4]), new Uint8Array(0), Uint8Array.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0])]) {
   await initWasm({ bytes: bad, force: true });
   assert.equal(wasmStatus().status, 'js', 'kapotte bytes horen de terugval te geven');
   assert.ok(wasmStatus().reden);
-  assert.equal(K.backend(), 'js');
-  assert.equal(K.pointInPolygon(5, 5, poly, 4), true);
-  assert.equal(K.pointInPolygon(50, 5, poly, 4), false);
+  assert.equal(wasmEx(), null);
+  const out = new Float32Array(16);
+  writeInstanceMatricesAuto(out, xs, ys, zs, ang, 1);
+  assert.deepEqual(out, want);
 }
 if (fs.existsSync(WASM_FILE)) {
   await initWasm({ bytes: fs.readFileSync(WASM_FILE), force: true });
-  assert.equal(K.backend(), 'wasm');
-  assert.equal(K.pointInPolygon(5, 5, poly, 4), want);
+  assert.equal(wasmStatus().status, 'wasm');
+  assert.ok(wasmEx());
+  const outWasm = new Float32Array(16);
+  writeInstanceMatricesAuto(outWasm, xs, ys, zs, ang, 1);
+  assert.deepEqual(outWasm, want);
   wasmAbort('test');
-  assert.equal(K.backend(), 'js', 'na een afbreking draait alles op JS');
-  assert.equal(K.pointInPolygon(5, 5, poly, 4), want);
+  assert.equal(wasmStatus().status, 'js', 'na een afbreking draait alles op JS');
+  assert.equal(wasmEx(), null);
+  const outAbort = new Float32Array(16);
+  writeInstanceMatricesAuto(outAbort, xs, ys, zs, ang, 1);
+  assert.deepEqual(outAbort, want);
 }
 console.log('wasm_build_test: ok');

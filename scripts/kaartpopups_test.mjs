@@ -90,7 +90,7 @@ const mv = src('game/js/mapview.js');
 const pm = src('game/js/pausemenu.js');
 ok(/export function kaartToets\(e\)/.test(mv) && /export function kaartPlekkaartSluiten\(\)/.test(mv) && /export function kaartPopupOpen\(\)/.test(mv), 'mapview.js biedt kaartToets, kaartPlekkaartSluiten en kaartPopupOpen aan');
 ok(/function focusPlekkaart\(/.test(mv) && /if \(!popup\) focusPlekkaart\(/.test(mv), 'de plekkaart zet de eerste focus op de primaire actie');
-ok(/plekkaartToets\(e\)/.test(mv) && /\.mv-actie\[data-key=/.test(mv), 'de cijfers 1 tot 3 doen een actie van de plekkaart');
+ok(/plekkaartToets\(e\)/.test(mv) && /\.mv-actie, \.mv-rt\)\[data-key=/.test(mv), 'de cijfers 1 tot 3 doen een actie van de plekkaart');
 ok(/const pijl = !\(state\.cardEl/.test(mv), 'met de focus in de plekkaart schuiven de pijlen de kaart niet');
 ok(/data-act="hulp"/.test(mv) && /act === 'hulp'/.test(mv) && /syncKaartUitleg\(world, true\)/.test(mv), 'een Hulp-knop bij de zoomknoppen opent de uitleg opnieuw');
 ok(/else if \(!opnieuw && !kaartGezien\(\)\) \{[\s\S]{0,400}wachtOpZoekTip\(\)/.test(mv) && /addEventListener\('focus'/.test(mv), 'UX-audit 23-11: de eerste keer geen venster over de kaart; de tip komt bij de eerste focus op het zoekveld');

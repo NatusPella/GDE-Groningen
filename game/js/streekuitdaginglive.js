@@ -81,7 +81,7 @@ export function updateStreekuitdaging(world, dt) {
     const w = herkansWacht(herstartWacht, dt, { opStart: !!q && !!q.inVehicle && startBij(q.x, q.y) });
     herstartWacht.t = w.t;
     if (w.stand === 'start') { herstartWacht = null; beginRit(world); }
-    else if (w.stand === 'verlopen') { herstartWacht = null; world.addMessage('De nieuwe poging kon niet starten: rij naar de start en druk E.', 4, { kind: 'tip' }); }
+    else if (w.stand === 'verlopen') { herstartWacht = null; world.addMessage('De nieuwe poging kon niet starten: rij naar de start en druk {E}.', 4, { kind: 'tip' }); }
     return;
   }
   if (!run || !world) return;

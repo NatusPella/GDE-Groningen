@@ -174,7 +174,7 @@ export const MISSIE_TEKST = {
   onbekend: 'Deze opdracht kun je niet starten.',
   alleen: 'Deze opdracht doe je alleen in je eigen spel.',
   nietJouwBeurt: 'Deze opdracht is nog niet aan de beurt in jouw verhaal.',
-  nietBijStart: 'Ga bij het startpunt staan en druk op E.',
+  nietBijStart: 'Ga bij het startpunt staan en druk op {E}.',
   vraagt: (label) => `Je vraagt ${label} te starten.`,
   hostStart: (naam, label) => `${naam} start ${label}. Meedoen? {J} = ja, {N} = nee (zonder antwoord kijk je mee).`,
   // de opdracht van de gast komt in het eigen verhaal van de host pas later (coopverhaal.js 'vooruit') of is al gedaan

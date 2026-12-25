@@ -59,6 +59,28 @@ const demo = () => feed(
   assert.strictEqual(nlSecOfDay(Date.UTC(2027, 7, 18, 8, 0, 0) / 1000), 10 * 3600, 'NL-tijd in de zomer: UTC+2');
   assert.strictEqual(nlDatum(T0), '20261121');
   assert.strictEqual(nlDatum(Date.UTC(2026, 10, 21, 23, 30, 0) / 1000), '20261122', 'na 23:00 UTC is het in Nederland al de volgende dag');
+  // DST transitions with cached formatters: spring-forward (2026-03-29) and fall-back (2026-10-25)
+  assert.strictEqual(nlSecOfDay(Date.UTC(2026, 2, 29, 0, 59, 59) / 1000), 1 * 3600 + 59 * 60 + 59, 'vlak voor zomertijd (CET, UTC+1)');
+  assert.strictEqual(nlSecOfDay(Date.UTC(2026, 2, 29, 1, 0, 0) / 1000), 3 * 3600, 'op zomertijdovergang: 01:00 UTC is 03:00 CEST');
+  assert.strictEqual(nlDatum(Date.UTC(2026, 2, 29, 1, 0, 0) / 1000), '20260329');
+  assert.strictEqual(nlSecOfDay(Date.UTC(2026, 9, 25, 0, 59, 59) / 1000), 2 * 3600 + 59 * 60 + 59, 'vlak voor wintertijd (CEST, UTC+2)');
+  assert.strictEqual(nlSecOfDay(Date.UTC(2026, 9, 25, 1, 0, 0) / 1000), 2 * 3600, 'op wintertijdovergang: 01:00 UTC is 02:00 CET');
+  assert.strictEqual(nlDatum(Date.UTC(2026, 9, 25, 1, 0, 0) / 1000), '20261025');
+  assert.strictEqual(nlSecOfDay(Date.UTC(2026, 10, 21, 23, 0, 0) / 1000), 0, 'middernacht NL');
+  assert.strictEqual(nlSecOfDay(Date.UTC(2026, 10, 21, 8, 0, 0) / 1000, 'UTC'), 8 * 3600, 'andere tijdzone uit de cache');
+  assert.strictEqual(nlSecOfDay(Date.UTC(2026, 10, 21, 8, 0, 0) / 1000, 'Invalid/Zone'), 10 * 3600, 'ongeldige tijdzone valt terug op UTC+2');
+  assert.strictEqual(nlDatum(Date.UTC(2026, 10, 21, 8, 0, 0) / 1000, 'Invalid/Zone'), '20261121');
+  // verify cached Intl.DateTimeFormat reuse across 4000 calls (zero new allocations on warm cache)
+  const OrigDTF = Intl.DateTimeFormat;
+  let dtfConstructed = 0;
+  Intl.DateTimeFormat = function (...args) { dtfConstructed++; return new OrigDTF(...args); };
+  try {
+    for (let i = 0; i < 4000; i++) nlSecOfDay(T0 + i * 15);
+    nlDatum(T0);
+    assert.strictEqual(dtfConstructed, 0, 'gecachete Intl.DateTimeFormat wordt hergebruikt zonder nieuwe allocaties');
+  } finally {
+    Intl.DateTimeFormat = OrigDTF;
+  }
   const m = parseTrainReports(demo(), CODES);
   const st = buildDelayMap(m, T0);
   // 37819: gepland = verwacht - vertraging = T0 + 600 -> 09:10 NL
@@ -173,6 +195,15 @@ const demo = () => feed(
   assert.strictEqual(kiesFetch({}), null, 'zonder netwerk geen bron');
   assert.strictEqual(kiesFetch({ __gteWeb: {}, fetch: async () => { throw new Error('mag niet'); } }), null, 'de webbuild slaat de opvraag over (CORS)');
   assert.ok((await bridgeAsFetch(async () => ({ ok: true, status: 200, bytes: new Uint8Array([1, 2]) }))()).ok);
+  // zero-copy IPC path in bridgeAsFetch: exact-length buffer is reused without slicing, subarrays are sliced safely on arrayBuffer()
+  const rawBuf = new Uint8Array([10, 20, 30, 40]);
+  const resExact = await bridgeAsFetch(async () => ({ ok: true, status: 200, bytes: rawBuf }))();
+  assert.strictEqual(resExact.bytes, rawBuf, 'direct Uint8Array zonder kopie');
+  assert.strictEqual(await resExact.arrayBuffer(), rawBuf.buffer, 'arrayBuffer hergebruikt buffer zonder slice bij offset 0');
+  const subBuf = rawBuf.subarray(1, 3);
+  const resSub = await bridgeAsFetch(async () => ({ ok: true, status: 200, bytes: subBuf }))();
+  assert.strictEqual(resSub.bytes, subBuf, 'subarray direct op res.bytes');
+  assert.deepStrictEqual(new Uint8Array(await resSub.arrayBuffer()), new Uint8Array([20, 30]), 'subarray arrayBuffer knipt alleen het zichtbare deel');
 
   let t = 9_000_000, opgevraagd = 0, gezet = 'niets';
   let inst = { liveTreinen: false };
@@ -202,15 +233,44 @@ const demo = () => feed(
   assert.strictEqual(cjs.MAX_BYTES, LIVE_TRAINS.maxBytes);
   let gezien;
   const bytes = demo();
+  // biome-ignore lint/suspicious/noAssignInExpressions: compacte nepomgeving in de test
   const nepFetch = async (url, o) => { gezien = { url, o }; let gedaan = false; return { ok: true, status: 200, body: { getReader: () => ({ read: async () => (gedaan ? { done: true } : ((gedaan = true), { done: false, value: bytes })) }) } }; };
   const r = await cjs.haalLiveTreinen(nepFetch);
-  assert.ok(r.ok && r.bytes.length === bytes.length);
+  assert.ok(r.ok && r.bytes.length < bytes.length, 'het main-proces knipt niet-Groningse entiteiten weg');
+  assert.deepStrictEqual(parseTrainReports(r.bytes), parseTrainReports(bytes, CODES), 'geknipte feed levert precies dezelfde meldingen');
   assert.strictEqual(gezien.url, LIVE_TRAINS.url); assert.strictEqual(gezien.o.method, 'GET'); assert.strictEqual(gezien.o.credentials, 'omit'); assert.strictEqual(gezien.o.referrerPolicy, 'no-referrer');
   assert.deepStrictEqual(Object.keys(gezien.o.headers).sort(), ['Accept', 'User-Agent']);
   assert.strictEqual((await cjs.haalLiveTreinen(async () => { throw new Error('x'); })).ok, false);
   assert.strictEqual((await cjs.haalLiveTreinen(async () => ({ ok: false, status: 404 }))).ok, false);
   const groot = async () => ({ ok: true, status: 200, body: { getReader: () => ({ read: async () => ({ done: false, value: new Uint8Array(cjs.MAX_BYTES + 1) }) }) } });
   assert.strictEqual((await cjs.haalLiveTreinen(groot)).ok, false, 'te groot');
+  // station-code parity with game/trainschedule.json
+  const schedule = JSON.parse(fs.readFileSync(new URL('../game/trainschedule.json', import.meta.url), 'utf8'));
+  const expectedCodes = new Set(schedule.stations.map((s) => s.code.toLowerCase()));
+  assert.strictEqual(expectedCodes.size, 26, '26 stations in trainschedule.json');
+  assert.deepStrictEqual(cjs.STATION_CODES, expectedCodes, 'STATION_CODES in livetrains.cjs is gelijk aan trainschedule.json');
+  // knipFeed unit tests: multi-stop matching, uppercase codes, header-only when nothing matches, malformed throws
+  const multiStop = feed(
+    rit({ nummer: '501', datum: '20261121', halten: [halte({ code: 'ut', spoor: '4', dep: { delay: 60, time: T0 + 100 } }), halte({ code: 'GN', spoor: '2', dep: { delay: 120, time: T0 + 600 } })] }),
+    rit({ nummer: '502', datum: '20261121', halten: [halte({ code: 'asd', spoor: '1', dep: { delay: 0, time: T0 + 200 } }), halte({ code: 'ut', spoor: '5', dep: { delay: 0, time: T0 + 400 } })] }),
+  );
+  const clipped = cjs.knipFeed(multiStop);
+  assert.ok(clipped.length < multiStop.length, 'niet-Groningse rit weggeknipt');
+  const parsedClipped = parseTrainReports(clipped, expectedCodes);
+  assert.strictEqual(parsedClipped.length, 1);
+  assert.strictEqual(parsedClipped[0].nummer, '501');
+  assert.strictEqual(parsedClipped[0].code, 'gn');
+  const onlyOther = feed(rit({ nummer: '503', datum: '20261121', halten: [halte({ code: 'ut', spoor: '1', dep: { delay: 0, time: T0 } })] }));
+  const headerOnly = cjs.knipFeed(onlyOther);
+  assert.ok(headerOnly.length > 0 && headerOnly.length < onlyOther.length, 'alleen de kop blijft over');
+  assert.strictEqual(parseTrainReports(headerOnly, expectedCodes).length, 0);
+  assert.strictEqual((await fetchLiveTrains({ fetchFn: bridgeAsFetch(async () => ({ ok: true, status: 200, bytes: headerOnly })), codes: expectedCodes })).reden, 'leeg');
+  assert.throws(() => cjs.knipFeed(new Uint8Array([0x12, 0xff, 0x01, 0x00])), 'kapotte payload gooit in knipFeed');
+  // malformed payload fallback in haalLiveTreinen: passes unclipped bytes through so renderer rejects as ongeldig
+  const kapot = new Uint8Array([0x12, 0xff, 0x01, 0x00]);
+  const rk = await cjs.haalLiveTreinen(async () => { let gedaan = false; return { ok: true, status: 200, body: { getReader: () => ({ read: async () => (gedaan ? { done: true } : ((gedaan = true), { done: false, value: kapot })) }) } }; });
+  assert.ok(rk.ok && rk.bytes.length === kapot.length, 'kapotte payload gaat ongeknipt door');
+  assert.strictEqual((await fetchLiveTrains({ fetchFn: bridgeAsFetch(async () => rk), codes: expectedCodes })).reden, 'ongeldig', 'renderer keurt kapotte payload af');
   // een omleiding naar een andere host wordt niet gevolgd (constitutie 4, review 22-11)
   let opties = null;
   await cjs.haalLiveTreinen(async (u, o) => { opties = o; return { ok: false, status: 404 }; });

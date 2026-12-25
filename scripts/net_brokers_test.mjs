@@ -202,4 +202,30 @@ await t('audit 13-12: rommel van een vreemde op het openbare onderwerp sluit de 
   assert.ok(gezien.length >= 2 && gezien[0] === 'dit is rommel van een trol', 'eerst rommel gezien en genegeerd, daarna het echte aanbod');
   h.close(); g.close();
 });
+await t('MultiSignaler.host wacht op validatie van onAnswer, herstelt van fouten en verwerkt overlappende antwoorden op volgorde', async () => {
+  const net = fakeNet({ down: ['wss://t1.test', 'wss://t2.test'] });
+  const topic = await topicFor('H4H4H4H4H4');
+  const h = new B.MultiSignaler(CFG, { socket: net.socket, rand: makeRng(11) }, { fallbackAfter: 500, brokerTimeout: 200 });
+  const gezien = [];
+  h.host(topic, 'aanbod-blob', async (blob) => {
+    gezien.push(blob);
+    if (blob === 'fout-traag') { await tick(30); return false; }
+    if (blob === 'fout-gooit') throw new Error('kapot');
+    return true;
+  });
+  await waitFor(() => net.retained.get(`gde/coop/${topic}/o`) === 'aanbod-blob');
+  const aSubs = net.subs.filter((x) => x.topic === `gde/coop/${topic}/a`);
+  assert.ok(aSubs.length > 0, 'host luistert op het antwoord-onderwerp');
+  // Stuur een ongeldig traag antwoord, een foutgooiend antwoord en meteen daarna het echte antwoord: niets mag verloren gaan
+  aSubs[0].deliver(B.mqtt.publish(`gde/coop/${topic}/a`, 'fout-traag'));
+  aSubs[0].deliver(B.mqtt.publish(`gde/coop/${topic}/a`, 'fout-gooit'));
+  aSubs[0].deliver(B.mqtt.publish(`gde/coop/${topic}/a`, 'echt-antwoord'));
+  await tick(10);
+  assert.equal(h.done, false, 'host sluit nog niet terwijl validatie bezig is');
+  assert.equal(net.retained.get(`gde/coop/${topic}/o`), 'aanbod-blob', 'vastgehouden aanbod blijft staan tijdens validatie');
+  await waitFor(() => h.done, 1500);
+  assert.deepEqual(gezien, ['fout-traag', 'fout-gooit', 'echt-antwoord']);
+  await waitFor(() => !net.retained.has(`gde/coop/${topic}/o`));
+  assert.equal(h.closed, true);
+});
 console.log(`net_brokers_test: ${n}/${n} ok`);

@@ -177,10 +177,10 @@ ok(k({ situatie: 'naar-huis', interieurKlaar: false }).plek === 'buiten', 'een i
 // --- 7. de instelling en het laadscherm -----------------------------------------------------------------------------------
 {
   const set = fs.readFileSync(new URL('../game/js/settings.js', import.meta.url), 'utf8');
-  const menu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
+  const menu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/settingsui.js', import.meta.url), 'utf8');
   const ls = fs.readFileSync(new URL('../game/js/loadscreen.js', import.meta.url), 'utf8');
   ok(/startBinnen: true/.test(set), 'Start binnen (thuis) staat standaard aan');
-  ok(/toggle\('startBinnen', 'Start binnen \(thuis\)'/.test(menu), 'de schakelaar staat in Instellingen > Spel');
+  ok(/toggle\('startBinnen', 'Binnen starten'/.test(menu), 'de schakelaar staat in Instellingen > Spel');
   ok(/world\.homeLaad/.test(ls) && /loadPending\(st, tiles, prewarmPending\(\), binnen(?:, extra)?\)/.test(ls), 'het laadscherm wacht op het interieur');
   // de openingsfilm blijft zoals hij was: hij eindigt bij de deur (homeSpawnPoint) en raakt de binnenspawn niet
   const story = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');

@@ -67,7 +67,7 @@ export const ticketMachineTakesE = (prompt) => !!prompt && !prompt.dim;
 // A stopped (or abandoned) train whose cab end the player stands next to.
 function boardable(world) {
   const p = hoofdspeler(world);
-  if (world.trainDriving || p.inVehicle || p.swimming || p.water || p.ragdoll || world.pigeonMode) return null;
+  if (world.trainDriving || p.coopTrein || p.inVehicle || p.swimming || p.water || p.ragdoll || world.pigeonMode) return null;
   // at the ticket machine E buys a ticket, not a train
   if (ticketMachineTakesE(stationPrompt(world))) return null;
   let best = null, bd = BOARD_RANGE;

@@ -8,7 +8,7 @@
 // into the player's own (rebound) key or the controller button.
 import { hoofdspeler } from './players.js';
 
-// seconds (playT) after the start of play in which hints keep a longer gap (GAP_CALM); in the first 120 s vehicles and weapons stay quiet while self-started minigames explain themselves right away
+// seconds (playT) after the start of play in which hints keep a longer gap (GAP_CALM); in the first 120 s none appear at all: the first goal comes first
 export const CALM_UNTIL = 600;
 // seconds between two hints, so they never pile up (longer in the first ten minutes)
 export const GAP = 40;
@@ -120,14 +120,14 @@ export function pickHint(st, seen, clock, opts = {}) {
   if (clock.inT < SETTLE) return null;
   const calm = clock.playT < CALM_UNTIL;
   if (clock.playT - clock.lastAt < (calm ? GAP_CALM : GAP)) return null;
-  // in the first minutes only the lessons of onboarding.js; vehicles and weapons wait until the first goal had its turn,
-  // while a self-started minigame gets its explanation right away (#201, #1615)
-  const quiet = calm && clock.playT < 120;
+  // in the first minutes only the lessons of onboarding.js (#201, #1615); a minigame the player started on purpose is the exception:
+  // its one card belongs to that moment, not two minutes later
+  const early = calm && clock.playT < 120;
   for (const h of HINTS) {
-    if (seen.has(h.id)) continue;
-    if (!quiet && h.kind === 'vehicle' && st.vehicle === h.match) return h;
+    if (seen.has(h.id) || (early && h.kind !== 'minigame')) continue;
+    if (h.kind === 'vehicle' && st.vehicle === h.match) return h;
     if (h.kind === 'minigame' && st.minigame === h.match) return h;
-    if (!quiet && h.kind === 'wapen' && st.weapon === h.match && !st.minigame && !st.vehicle) return h;
+    if (h.kind === 'wapen' && st.weapon === h.match && !st.minigame && !st.vehicle) return h;
   }
   return null;
 }

@@ -107,7 +107,7 @@ t('bronscan: Woningen is een eigen tabblad (pausemenu, bezitui, featurereveal) e
   const ui = fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8');
   const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
   assert.ok(ui.includes('export function woningenView('));
-  assert.ok(ui.includes('els.woningen.innerHTML = kader + woningenView(world)'));
+  assert.ok(ui.includes('els.woningen.innerHTML = woningenView(world)'));
   assert.ok(!ui.includes('woningCtx(world, null, p).html'), 'tekoopView toont het bord niet meer');
   assert.ok(ui.includes('[els.overzicht, els.bedrijven, els.tekoop, els.woningen]'));
   assert.ok(pm.includes("['woningen', 'Woningen']") && pm.includes('data-sub="woningen"'));

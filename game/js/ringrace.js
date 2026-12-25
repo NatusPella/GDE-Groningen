@@ -163,7 +163,7 @@ function startBaan(w, sc) {
     const l = lichaamVan(w, d.slot);
     if (l) { l.x = d.auto.x; l.y = d.auto.y; l.angle = d.auto.angle || 0; l.vx = 0; l.vy = 0; }
     const inAuto = bestuurInstappenIn(w, d.slot, d.auto);
-    if (!inAuto.gedaan && w.coopMeld) w.coopMeld(d.slot, 'Stap in je racewagen en druk op E: bij het aftellen gaat iedereen samen weg.');
+    if (!inAuto.gedaan && w.coopMeld) w.coopMeld(d.slot, 'Stap in je racewagen en druk op {E}: bij het aftellen gaat iedereen samen weg.');
   }
   if (!board) board = createBoard('ringrace');
   board.show();
@@ -346,7 +346,7 @@ export const RINGRACE = {
   },
   secondary(w) {
     if (run || bijStart(w)) return [];
-    return [{ id: 'ringrace-2', x: START.x, y: START.y, h: 3, label: NAAM, sub: 'Rijd naar de start van de ringrace en druk E', kind: 'place' }];
+    return [{ id: 'ringrace-2', x: START.x, y: START.y, h: 3, label: NAAM, sub: 'Rijd naar de start van de ringrace en druk {E}', kind: 'place' }];
   },
   interact(w) {
     if (run || !bijStart(w)) return false;

@@ -12,6 +12,10 @@
 // bord het rooster zonder vertraging. Puur: geen THREE, geen DOM; fetch komt van buiten (in tests een nep-fetch).
 // Het ritme, de stand en de uitzetter staan in trainlive.js. Tests: scripts/livetrains_test.mjs.
 
+import { bridgeAsFetch, readBoundedBody } from './gtfsfetch.js';
+
+export { bridgeAsFetch };
+
 export const LIVE_TRAINS = {
   url: 'https://gtfs.ovapi.nl/nl/trainUpdates.pb',
   interval: 60000,        // ms tussen twee opvragen (minimaal; bij fouten langer)
@@ -133,19 +137,63 @@ export function parseTrainReports(bytes, codes = null) {
   return uit;
 }
 
+const secFormatters = new Map();
+const dateFormatters = new Map();
+const offsetCaches = new Map();
+
+function getSecFormatter(timeZone) {
+  let fmt = secFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    secFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+function getDateFormatter(timeZone) {
+  let fmt = dateFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    dateFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+function getTzOffsetModDay(unix, timeZone) {
+  const bucket = Math.floor(unix / 1800);
+  let cache = offsetCaches.get(timeZone);
+  if (cache) {
+    const cached = cache.get(bucket);
+    if (cached !== undefined) return cached;
+  }
+  const base = bucket * 1800;
+  const s = getSecFormatter(timeZone).format(new Date(base * 1000));
+  const [h, m, sec] = s.split(':');
+  const localSec = +h * 3600 + +m * 60 + +sec;
+  const utcSec = ((base % 86400) + 86400) % 86400;
+  const offset = (((localSec - utcSec) % 86400) + 86400) % 86400;
+  if (!cache) {
+    cache = new Map();
+    offsetCaches.set(timeZone, cache);
+  } else if (cache.size >= 128) {
+    cache.clear();
+  }
+  cache.set(bucket, offset);
+  return offset;
+}
+
 // Seconden na middernacht in Nederland van een unix-tijd (de zomer- of wintertijd van die dag); zonder Intl valt het terug op UTC+2.
 export function nlSecOfDay(unix, timeZone = 'Europe/Amsterdam') {
   try {
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(unix * 1000));
-    const g = (t) => +p.find((x) => x.type === t).value;
-    return g('hour') * 3600 + g('minute') * 60 + g('second');
+    const offset = getTzOffsetModDay(unix, timeZone);
+    return (((Math.floor(unix) + offset) % 86400) + 86400) % 86400;
   } catch {
     return (((unix + 7200) % 86400) + 86400) % 86400;
   }
 }
 export function nlDatum(unix, timeZone = 'Europe/Amsterdam') {
   try {
-    const p = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(unix * 1000));
+    const p = getDateFormatter(timeZone).format(new Date(unix * 1000));
     return p.replace(/-/g, '');
   } catch {
     return new Date((unix + 7200) * 1000).toISOString().slice(0, 10).replace(/-/g, '');
@@ -170,37 +218,6 @@ export function buildDelayMap(meldingen, nuUnix, maxMeldingen = LIVE_TRAINS.maxM
   return map;
 }
 
-// Een Response-achtige voor de Electron-brug (de main-process-opvraag, vanwege CORS): { ok, status, bytes }.
-export function bridgeAsFetch(brug) {
-  return async () => {
-    const r = await brug();
-    if (!r || !r.bytes) throw new Error('brug');
-    const buf = r.bytes instanceof ArrayBuffer ? r.bytes : r.bytes.buffer.slice(r.bytes.byteOffset, r.bytes.byteOffset + r.bytes.byteLength);
-    return { ok: !!r.ok, status: r.status || 0, headers: { get: () => null }, arrayBuffer: async () => buf };
-  };
-}
-
-async function leesBody(res, maxBytes) {
-  const len = Number(res.headers && res.headers.get && res.headers.get('content-length'));
-  if (len > maxBytes) return null;
-  if (res.body && typeof res.body.getReader === 'function') {
-    const rd = res.body.getReader();
-    const delen = []; let n = 0;
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      n += value.length;
-      if (n > maxBytes) { try { await rd.cancel(); } catch { /* al klaar */ } return null; }
-      delen.push(value);
-    }
-    const uit = new Uint8Array(n); let p = 0;
-    for (const d of delen) { uit.set(d, p); p += d.length; }
-    return uit;
-  }
-  const ab = new Uint8Array(await res.arrayBuffer());
-  return ab.length > maxBytes ? null : ab;
-}
-
 // Eén opvraag. Geeft { ok: true, meldingen } of { ok: false, reden } (netwerk, time-out, status, te-groot, ongeldig, leeg). Gooit nooit.
 // codes: Set stationscodes uit het rooster; alleen die meldingen blijven over.
 export async function fetchLiveTrains({ fetchFn, codes = null, url = LIVE_TRAINS.url, timeout = LIVE_TRAINS.timeout, maxBytes = LIVE_TRAINS.maxBytes, maxMeldingen = LIVE_TRAINS.maxMeldingen, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
@@ -212,7 +229,7 @@ export async function fetchLiveTrains({ fetchFn, codes = null, url = LIVE_TRAINS
     const job = (async () => {
       const res = await fetchFn(url, { ...REQUEST_OPTIONS, ...(ac ? { signal: ac.signal } : {}) });
       if (!res || !res.ok) return { ok: false, reden: 'status', status: res ? res.status || 0 : 0 };
-      const bytes = await leesBody(res, maxBytes);
+      const bytes = await readBoundedBody(res, maxBytes);
       if (!bytes) return { ok: false, reden: 'te-groot' };
       let alle;
       try { alle = parseTrainReports(bytes, codes); } catch { return { ok: false, reden: 'ongeldig' }; }

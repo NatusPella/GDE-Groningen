@@ -112,6 +112,53 @@ try {
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 
+  await t('periodieke wereldstaat schrijft asynchroon, voegt overlappende opslagen samen en sluit schoon af', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-wereldstaat-async-'));
+    const staatPad = path.join(dir, 'periodiek.json');
+    const tmpPad = staatPad + '.tmp';
+    const origWriteFile = fs.promises.writeFile;
+    let h = null;
+    try {
+      h = await startKoplozeHost({ port: await vrijePoort(), localIp: '127.0.0.1', upnp: false, staatPad, staatInterval: 0.05, clock: 14.5 });
+      await until(() => fs.existsSync(staatPad), 3000, 'periodieke wereldstaat op schijf');
+      const periodiek = JSON.parse(fs.readFileSync(staatPad, 'utf8'));
+      assert.equal(periodiek.v, 1);
+      assert.ok(periodiek.clock >= 14.5 && periodiek.clock < 16, 'geldige periodieke klok: ' + periodiek.clock);
+      // wacht op een eventueel lopende periodieke schrijfactie voor we de overlap testen
+      await h.bewaarStaat();
+      let aantal = 0;
+      let laatLos = null;
+      const blokkeer = new Promise((r) => { laatLos = r; });
+      fs.promises.writeFile = async (p, data, ...rest) => {
+        if (p === tmpPad) {
+          aantal++;
+          if (aantal === 1) await blokkeer;
+        }
+        return origWriteFile.call(fs.promises, p, data, ...rest);
+      };
+      const p1 = h.bewaarStaat();
+      const p2 = h.bewaarStaat();
+      assert.strictEqual(p1, p2, 'overlappende bewaarStaat-aanroepen delen dezelfde lopende belofte');
+      assert.equal(aantal, 1, 'geen tweede schrijfactie naar .tmp zolang de eerste nog loopt');
+      h.world.clock = 22.75;
+      const stopBelofte = h.stop();
+      await sleep(30);
+      assert.equal(aantal, 1, 'h.stop() wacht op de lopende schrijfactie voor de eindsopslag');
+      laatLos();
+      await stopBelofte;
+      assert.equal(aantal, 2, 'precies één eindsopslag na de lopende periodieke opslag');
+      assert.equal(fs.existsSync(tmpPad), false, 'geen achtergebleven .tmp-bestand');
+      const eind = JSON.parse(fs.readFileSync(staatPad, 'utf8'));
+      assert.ok(Math.abs(eind.clock - 22.75) < 0.1, 'eindstaat staat op schijf: ' + eind.clock);
+      h = null;
+      return 'periodiek, samengevoegd en schoon gestopt';
+    } finally {
+      fs.promises.writeFile = origWriteFile;
+      if (h) { try { await h.stop(); } catch (e) { /* al weg */ } }
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   await t('kicken: plek 2 gaat weg, plek 1 speelt door', async () => {
     const b = gasten[1];
     assert.equal(host.kick(2), true); assert.equal(host.kick(9), false);

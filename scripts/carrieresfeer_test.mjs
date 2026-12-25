@@ -81,13 +81,13 @@ t('de sfeerband is één component voor elk scherm met een sfeer (#609)', () => 
   assert.ok(!/#[0-9a-f]{3,8}/i.test(css + band), 'geen losse hex in de band');
 });
 
-t('Visboek en Boerderij dragen dezelfde sfeerband als Loopbanen (#609)', () => {
-  for (const [naam, src, id] of [['Visboek', lees('game/js/visboekui.js'), 'hengelen'], ['Boerderij', lees('game/js/boerderijui.js'), 'landbouw']]) {
+t('Visboek draagt dezelfde sfeerband als Loopbanen (#609; de boerderij is een blad met titel, ADR 0096)', () => {
+  for (const [naam, src, id] of [['Visboek', lees('game/js/visboekui.js'), 'hengelen']]) {
     assert.match(src, /from '\.\/carrieresfeer\.js'/, naam + ' haalt de sfeer uit carrieresfeer.js');
     assert.ok(src.includes(`const SFEER = '${id}'`), naam + ' hangt aan zijn eigen vak');
     assert.match(src, /sfeerBandHtml\(SFEER/, naam + ' heeft een sfeerband boven het detail');
     assert.match(src, /SFEER_BAND_CSS/, naam + ' zet de bandopmaak erbij');
-    if (naam === 'Visboek') assert.match(src, /lb-sfeer-chip/, naam + ' toont de sfeer ook als chip'); // Boerderij: de band zegt het al (bezit-ui 24-11)
+    if (naam === 'Visboek') assert.match(src, /lb-sfeer-chip/, naam + ' toont de sfeer ook als chip');
   }
 });
 

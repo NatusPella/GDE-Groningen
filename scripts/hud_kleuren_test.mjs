@@ -208,6 +208,8 @@ const HUD_DRIFT = {
   'career_choice_ui.js': [],
   // De zenderkaart (F3q, kwaliteitsronde 0.70): de kaart zelf alleen tokens; de kleuren van de beeldmerken staan in channelemblems.js (data).
   'radiocardui.js': [],
+  // De startkaarten en de uitnodigingsregel (#1791): alleen tokens (hexen staan alleen als var()-terugval).
+  'launchchoiceui.js': [],
 };
 for (const [f, basis] of Object.entries(HUD_DRIFT)) {
   const nieuw = strayHexes(f).filter((h) => !basis.includes(h));

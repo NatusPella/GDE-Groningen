@@ -1,16 +1,20 @@
 #!/bin/sh
-# Weigert een commit met een geheim (#62). Draait dezelfde scan als CI, maar dan vóór de push:
-# een sleutel die één keer in een commit staat, staat voor altijd in de geschiedenis, en deze
-# repo is privé op een Free-plan, dus GitHub's push protection staat hier niet aan.
+# Weigert een commit met een geheim (#62), syntaxfouten, nieuwe Biome-fouten of Rust-opmaakfouten.
+# Draait dezelfde geheimenscan als CI, maar dan vóór de push: een sleutel die één keer in een commit
+# staat, staat voor altijd in de geschiedenis, en reken niet op GitHub's push protection.
 #
-# De scan leest de INDEX, niet de werkboom (#593): dat is wat de commit wordt. Een sleutel die
+# De geheimenscan leest de INDEX, niet de werkboom (#593): dat is wat de commit wordt. Een sleutel die
 # je staget en daarna op schijf weghaalt, zou met een werkboomscan aan deze haak ontsnappen.
 # Alleen de index, niet de hele geschiedenis: vier seconden in plaats van twee minuten, en de
 # geschiedenis verandert niet door een commit. Overslaan kan met `git commit --no-verify`; doe dat
 # alleen als je zeker weet dat de treffer geen geheim is. Losse schijfscan: `node scripts/secrets_scan.mjs --tree`.
 #
 # Installeren: node scripts/install_hooks.mjs
-command -v node >/dev/null 2>&1 || { echo "pre-commit: node niet gevonden, geheimenscan overgeslagen"; exit 0; }
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node niet gevonden in PATH; commit tegengehouden omdat de geheimenscan niet kan draaien." >&2
+  echo "Voeg node toe aan PATH, of gebruik alleen \`git commit --no-verify\` als je zeker weet dat er geen geheimen in staan." >&2
+  exit 1
+fi
 if ! node scripts/secrets_scan.mjs --staged; then
   echo ""
   echo "Deze commit is tegengehouden: er staat een geheim in de bestanden die je wilt committen."
@@ -18,3 +22,53 @@ if ! node scripts/secrets_scan.mjs --staged; then
   echo "Geen geheim, wel een valse treffer? Voeg een uitzondering toe in scripts/publish_check.mjs."
   exit 1
 fi
+
+# 1. Syntaxcontrole (node --check, module-aware) op gestagede JS/MJS/CJS-bestanden
+if [ -f scripts/lib/syntaxcheck.mjs ] && ! node --input-type=module -e "
+import { execFileSync } from 'node:child_process';
+import { checkSyntax } from './scripts/lib/syntaxcheck.mjs';
+const raw = execFileSync('git', ['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'], { encoding: 'utf8' });
+const files = raw.split('\0').filter((f) => /\.(js|mjs|cjs)$/.test(f) && !/(^|\/)node_modules\//.test(f));
+let bad = 0;
+for (const f of files) {
+  const r = checkSyntax(f);
+  if (!r.ok) {
+    bad++;
+    console.error('FAIL syntaxcheck: ' + f);
+    if (r.out.trim()) console.error(r.out.trim());
+  }
+}
+if (bad > 0) {
+  console.error('');
+  console.error('Deze commit is tegengehouden: ' + bad + ' gestaged(e) JS-bestand(en) bevatten een syntaxfout.');
+  console.error('Herstel de syntaxfout en controleer met: node --check <bestand>');
+  process.exit(1);
+}
+"; then
+  exit 1
+fi
+
+# 2. Biome-ratel op gestagede JS/MJS/CJS/CSS-bestanden: alleen nieuwe fouten blokkeren. Bestaande fouten niet, want
+#    een blokkade daarop zou tot --no-verify leiden, waarmee ook de geheimenscan wegvalt.
+if [ -f scripts/ci/biome_ratchet.mjs ] && ! node scripts/ci/biome_ratchet.mjs --staged; then
+  echo ""
+  echo "Deze commit is tegengehouden: hij voegt Biome lint- of opmaakfouten toe."
+  echo "Automatisch oplossen: ./desktop/node_modules/.bin/biome check --write <bestanden>"
+  exit 1
+fi
+
+# 3. Rust-opmaakcontrole als gestagede bestanden wasm/src/ raken en cargo beschikbaar is
+STAGED_WASM=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^wasm/(src/|Cargo\.toml$)' || true)
+if [ -n "$STAGED_WASM" ]; then
+  if command -v cargo >/dev/null 2>&1; then
+    if ! cargo fmt --manifest-path wasm/Cargo.toml --check; then
+      echo ""
+      echo "Deze commit is tegengehouden: Rust-bestanden in wasm/src/ wijken af van rustfmt."
+      echo "Herstel met: cargo fmt --manifest-path wasm/Cargo.toml"
+      exit 1
+    fi
+  else
+    echo "pre-commit: cargo niet gevonden, cargo fmt --check overgeslagen"
+  fi
+fi
+

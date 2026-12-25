@@ -98,7 +98,6 @@ const smallScreens = [
   sc('saveslots-start', 'saveslotsui.js', 'menu', 'Savevakken (startscherm)', `(await ctx.imp('saveslotsui')).openSaveSlots({ mode: 'start' });`, { root: '#saveslots' }),
   sc('saveslots-game', 'saveslotsui.js', 'menu', 'Savevakken (in het spel)', `(await ctx.imp('saveslotsui')).openSaveSlots({ mode: 'game', world: makeWorld() });`, { root: '#saveslots' }),
   sc('benchmark-keuze', 'benchmarkui.js', 'menu', 'Prestatietest: keuze', `(await ctx.imp('benchmarkui')).showBenchmarkChoice({ preset: 'hoog', presetLabel: 'Hoog' });`),
-  sc('samenhub', 'samenhubui.js', 'menu', 'Samen spelen: hub (waar, hoe)', `const h = await ctx.imp('samenhubui'); h.mountSamenHub(ctx.stage, {});`),
   sc('lobby', 'lobbyui.js', 'menu', 'Samen spelen: lobby', `const L = await ctx.imp('lobbyui'); L.mountLobby(ctx.stage, {}, {});`),
   sc('onlineinstelling', 'onlineconsentui.js', 'menu', 'Online-instelling (toestemming)', `(await ctx.imp('onlineconsentui')).mountOnlineInstelling(ctx.stage, { world: makeWorld() });`),
   sc('reis-vraag', 'reispanel.js', 'menu', 'Reisvraag (trein of bus)', `const R = await ctx.imp('reispanel'); R.askTravel({ from: 'Groningen', to: 'Leeuwarden', kind: 'trein' });`),

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { yardPath, yardText, rowPayout, YARD_PATH } from '../game/js/farmyardwork.js';
+import { plainKeyText } from '../game/js/keycap.js';
 import { gastMagStarten, BIJBAAN_REGELS } from '../game/js/coopbijbaan.js';
 
 let n = 0, fails = 0;
@@ -27,7 +28,7 @@ t('een gast met een gedeeld veld start het werk zelf (B13): Samen werken, ook zo
 t('de teksten zijn Nederlands, zijn niet leeg voor een gastroute en wijzen een weg (geen dood spoor)', () => {
   for (const r of [YARD_PATH.OWN_FIELD, YARD_PATH.FIXED_FIELD, YARD_PATH.JOIN]) {
     const s = yardText(r);
-    assert.ok(s.length > 20 && !/undefined|NaN|\{|\}/.test(s), r);
+    assert.ok(s.length > 20 && !/undefined|NaN/.test(s) && !/[{}]/.test(plainKeyText(s)), r);
     assert.match(s, /E|J/, 'zegt welke toets');
     assert.match(s, /akker|meedoen|Doe mee/i);
   }
