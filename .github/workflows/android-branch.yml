@@ -79,13 +79,13 @@ jobs:
       # alleen voor ref=main (de vertrouwde standaardtak) in de stappen 'Cache opslaan' na de bouw.
       - name: Gradle-cache herstellen
         id: gradle-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/.gradle/caches
           key: gradle-${{ hashFiles('android/android/**/*.gradle', 'android/android/gradle/wrapper/gradle-wrapper.properties', 'android/package-lock.json') }}
 
       - name: Opus-cache herstellen (alleen lezen; gevuld door Pages-deploy op main)
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/gde-pages
           key: opus-${{ inputs.ref }}
@@ -128,7 +128,7 @@ jobs:
 
       - name: Cache opslaan (alleen ref=main)
         if: ${{ inputs.ref == 'main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ~/.gradle/caches
           key: gradle-${{ hashFiles('android/android/**/*.gradle', 'android/android/gradle/wrapper/gradle-wrapper.properties', 'android/package-lock.json') }}

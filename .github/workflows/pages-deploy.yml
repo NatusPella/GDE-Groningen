@@ -121,7 +121,7 @@ jobs:
       # we de cache buiten de werkmap (~/.cache/gde-pages), herstellen alleen en slaan pas op voor ref=main.
       - name: Opus-cache herstellen
         id: opus-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/gde-pages
           key: opus-${{ hashFiles('game/audio/**', 'web/build.mjs') }}
@@ -160,7 +160,7 @@ jobs:
 
       - name: Opus-cache opslaan (alleen ref=main)
         if: ${{ inputs.ref == 'main' && steps.opus-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ~/.cache/gde-pages
           key: opus-${{ hashFiles('game/audio/**', 'web/build.mjs') }}

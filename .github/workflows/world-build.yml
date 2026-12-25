@@ -107,7 +107,7 @@ jobs:
 
       - name: Cache van de ruwe data
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             data/cache/province
@@ -182,7 +182,7 @@ jobs:
       # Een terugval is oudere data: die komt niet onder de vaste sleutel in de cache, anders haalt een latere run hem nooit opnieuw.
       - name: Ruwe data in de cache bewaren
         if: steps.cache.outputs.cache-hit != 'true' && env.RUWE_TERUGVAL == ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             data/cache/province

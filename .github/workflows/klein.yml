@@ -42,7 +42,7 @@ jobs:
         working-directory: desktop
         run: npm ci --ignore-scripts
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: desktop/vendor-cache
           key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
