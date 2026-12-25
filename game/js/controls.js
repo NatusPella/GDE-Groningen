@@ -357,7 +357,7 @@ export const vraagOverlay = (ctx) => VRAAG_OVERLAY[ctx] || null;
 
 // #1845: Lichte hulp op de faalkaart (toets H) op de controller. Heeft de situatie al een knop voor H (in een voertuig X),
 // dan blijft die het; anders is het D-pad rechts, zolang de kaart in beeld staat.
-export const FAALHULP_SLOT = 'right';
+const FAALHULP_SLOT = 'right';
 export const FAALHULP_KAART = '.bm .bm-i-hulp'; // staat de faalkaart met Lichte hulp in beeld?
 export const faalHulpSlot = (ctx) => (ctx === 'menu' || ctx === 'osk' ? null : padSlotFor('H', ctx) || FAALHULP_SLOT);
 // de knop (slot) voor het token J of N tijdens een vraag in deze situatie; null buiten een voertuigindeling

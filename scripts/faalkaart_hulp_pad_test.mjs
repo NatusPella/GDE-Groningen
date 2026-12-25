@@ -2,14 +2,14 @@
 //   node scripts/faalkaart_hulp_pad_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { PAD_MAPS, FAALHULP_SLOT, faalHulpSlot } from '../game/js/controls.js';
+import { PAD_MAPS, faalHulpSlot } from '../game/js/controls.js';
 
-assert.equal(faalHulpSlot('foot'), FAALHULP_SLOT, 'te voet: D-pad rechts');
+assert.equal(faalHulpSlot('foot'), 'right', 'te voet: D-pad rechts');
 assert.equal(faalHulpSlot('vehicle'), 'x', 'in een voertuig blijft X de knop voor H');
 assert.equal(faalHulpSlot('menu'), null, 'in een menu verandert er niets');
 for (const [ctx, map] of Object.entries(PAD_MAPS)) {
   const slot = faalHulpSlot(ctx);
-  if (slot) assert.ok(map[slot] === 'h' || slot === FAALHULP_SLOT, ctx);
+  if (slot) assert.ok(map[slot] === 'h' || slot === 'right', ctx);
 }
 const lees = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
 assert.match(lees('gamepad.js'), /slot === faalHulpSlot\(ctx\) && faalHulpOpen\(\)\) a = 'h'/, 'de controller stuurt H');
