@@ -80,7 +80,7 @@ let map = null, wereldBuildings = null;
 if (!VEH && WERELD) {
   const { laadStadTegels, wereldMap, heeftWereld } = await import('./lib/stadtegels.mjs');
   if (!heeftWereld()) { console.log('SKIP zfight_audit --wereld: geen wereld in ' + wereldMap()); process.exit(0); }
-  const tw = await laadStadTegels();
+  const tw = await laadStadTegels(undefined, { extra: ['index-provincie.json'] });
   map = tw.world;
   const set = new Set();
   for (const [x, y, r] of spotList) {

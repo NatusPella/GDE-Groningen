@@ -11,12 +11,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const wereldMap = (env = process.env) => worldDir(env);
 export const heeftWereld = (dir = wereldMap()) => fs.existsSync(path.join(dir, 'index.json'));
 
-export async function laadStadTegels(dir = wereldMap()) {
+export async function laadStadTegels(dir = wereldMap(), { extra = [] } = {}) {
   const S = await import('../../game/js/tilestore.js');
   const { loadTileWorld } = await import('../../game/js/tileworld.js');
   const files = {};
   for (const f of fs.readdirSync(dir)) if (/\.(gdp|json)$/.test(f)) files[f] = new Uint8Array(fs.readFileSync(path.join(dir, f)));
-  const tw = await loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, dense: true });
+  const tw = await loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, dense: true, extra });
   if (!tw) throw new Error('geen index.json in ' + dir);
   return tw;
 }
