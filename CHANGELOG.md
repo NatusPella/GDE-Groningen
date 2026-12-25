@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Na een mislukte missie kun je Lichte hulp nu ook met de controller (D-pad rechts, in een voertuig X) en op een aanraakscherm (achter Meer, in een voertuig de knop Toeter) aan- en uitzetten (#1845). Samen spelen: geldt voor wie de kaart met Lichte hulp ziet.
 
 ## [0.72.0] - 2026-12-25
 - Sneller en lichter: de bomen en lantaarnpalen van de gemeente staan alleen nog binnen de stadskaart, zodat het spel bij het opstarten veel minder kaart vasthoudt. Samen spelen: lokaal bij iedereen.

@@ -11,7 +11,7 @@ import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achte
 // which glyphs the hints show: `pad-active` on <html> plus `data-pad` with
 // the controller family; any real key or mouse use switches back.
 import { comboVoor, maakHerhaal, COMBO_TEKST } from './padcombo.js'; // besluit 14: LT + A herhaalt je laatste actie, LT + Y wisselt van voertuig
-import { padOverride, PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwap, padFamily, coopVraag, vraagOverlay, vraagInloopKlaar, HENGEL_HINT, isSamenSessie, WHEEL_CTX, WHEEL_HOLD_MS } from './controls.js';
+import { padOverride, PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwap, padFamily, coopVraag, vraagOverlay, vraagInloopKlaar, faalHulpSlot, FAALHULP_KAART, HENGEL_HINT, isSamenSessie, WHEEL_CTX, WHEEL_HOLD_MS } from './controls.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
@@ -286,12 +286,16 @@ function padCombo(slot) {
   return !!(hooks.voertuigWissel && hooks.voertuigWissel()); // false: de speler kan hier niet wisselen, Y blijft Y
 }
 
+// #1845: staat de faalkaart met Lichte hulp in beeld?
+const faalHulpOpen = () => typeof document !== 'undefined' && !!document.querySelector?.(FAALHULP_KAART);
+
 function press(slot) {
   if (padCombo(slot)) return;
   const map = PAD_MAPS[ctx] || PAD_MAPS.foot;
   let a = map[slot];
   const po = padOverride(ctx, (world && hoofdspeler(world) && hoofdspeler(world).inVehicle) || (world && gastStuurVoertuig(world))); // golf4-g1 (B4): B is the trick on a bike
   if (po && slot in po) a = po[slot];
+  if (slot === faalHulpSlot(ctx) && faalHulpOpen()) a = 'h'; // #1845
   const ov = vraagSinds != null ? vraagOverlay(ctx) : null;
   if (ov && ov[slot]) a = ov[slot];
   if (vraagSinds != null && isVraagToets(a) && !vraagInloopKlaar(vraagSinds, lastT)) return; // net voor de kaart ingedrukt: telt niet
