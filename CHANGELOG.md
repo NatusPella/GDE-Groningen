@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
 - De fout in het 3D-beeld na lang rondrijden kon nog terugkomen bij panden die opnieuw geladen werden; dat is nu ook hersteld. Samen spelen: per speler op het eigen apparaat.
 - Hekken uit de officiële topografie (BGT) stonden wel in de wereld maar werden niet getoond; ze staan nu weer langs erven en terreinen, niet over wegen of water. Nog niet in beeld bekeken. Samen spelen: de wereld is voor iedereen gelijk.
 - Rijdende en losse auto's tonen hun volledige model (met binnenkant en losse onderdelen) eerder: tot ongeveer 45 tot 50 m in plaats van 28 tot 38 m, en op een klein beeld of bij vergrote schermschaling niet meer dichterbij dan op een groot scherm (#1548). Samen spelen: alleen beeld, lokaal bij iedereen.

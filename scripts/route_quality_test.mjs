@@ -154,7 +154,12 @@ for (const pr of pairs) {
   if (Number.isFinite(len)) {
     const e0 = r.pts[0], e1 = r.pts[r.pts.length - 1];
     const sa = snapRef(G, e0[0], e0[1], 3000, { z: pr.a.z || 0 }), sb = snapRef(G, e1[0], e1[1], 3000, { z: pr.b.z || 0 });
-    if (sa && sb) ref = refLength(G, sa, sb) + sa.d + sb.d;
+    // een snelwegpunt onder of boven een kruisende weg: de referentie mag niet naar die andere weg rekenen (de planner neemt de snelweg)
+    const snelweg = (sn) => {
+      const mw = pr.set === 'A7' && sn ? sn.alts.filter((h) => G.roads[G.segs[h.seg].ri].kind === 1) : [];
+      return mw.length ? Object.assign(mw[0], { alts: mw }) : sn;
+    };
+    if (sa && sb) ref = refLength(G, snelweg(sa), snelweg(sb)) + sa.d + sb.d;
     // een doel dat buiten de weg valt: hoever het van het begin en het eind van de route ligt
     const ga = snapRef(G, pr.a[0], pr.a[1], 3000, { z: pr.a.z || 0 }), gb = snapRef(G, goal[0], goal[1], 3000, { z: pr.b.z || 0 });
     snapA = ga ? ga.d : Infinity; snapB = gb ? gb.d : Infinity;
