@@ -12,6 +12,9 @@
 // distance, not counted); with the more negative one behind it is "bleed" (the offset pulls it through at range).
 //   node scripts/zfight_audit.mjs [--all] [--r=450] [--area=x0,y0,x1,y1]
 //        [--tol=0.02] [--top=20] [--json] [--module=generic]
+// --wereld reads a built tile world (GAME_WORLD or game/world) instead of building the city from OSM (no data/cache/province,
+// seconds instead of 20+ minutes): every building within r of each spot, --spots=x,y,r;x,y,r (default WERELD_SPOTS). A tile
+// building that a church, mill or borg kit hides in the game is left out.
 // --vehicles audits the vehicle meshes instead of the city (#382): every traffic model plus the
 // bus with its destination boards, police, ambulance and the other specials, each as a module
 // 'vehicle:<name>' (no map, no building data needed). --list prints every spot.
@@ -69,8 +72,26 @@ GeoBuilder.prototype.build = function () {
   return geo;
 };
 
-let map = null;
-if (!VEH) {
+const WERELD = has('wereld');
+// the places of the earlier #917 rounds (city) and three villages of the province
+const WERELD_SPOTS = '100,76,220;-70,-60,150;60,900,200;-2050,-1550,150;2770,-20430,200';
+const spotList = opt('spots', WERELD_SPOTS).split(';').map((t) => t.split(',').map(Number));
+let map = null, wereldBuildings = null;
+if (!VEH && WERELD) {
+  const { laadStadTegels, wereldMap, heeftWereld } = await import('./lib/stadtegels.mjs');
+  if (!heeftWereld()) { console.log('SKIP zfight_audit --wereld: geen wereld in ' + wereldMap()); process.exit(0); }
+  const tw = await laadStadTegels(undefined, { extra: ['index-provincie.json'] });
+  map = tw.world;
+  const set = new Set();
+  for (const [x, y, r] of spotList) {
+    await tw.world.registerShots([{ at: [x, y] }], { radius: r + 120 });
+    for (const b of map.buildingsNear(x, y, r)) set.add(b);
+    tw.world.releaseShots();
+  }
+  wereldBuildings = [...set];
+  MB.setBuildingMap(map);
+  log('tile world loaded,', wereldBuildings.length, 'buildings at', spotList.length, 'spots');
+} else if (!VEH) {
   const { loadCityData } = await import('./lib/loadworld.mjs');
   const data = await loadCityData();
   map = new GameMap(data);
@@ -90,10 +111,18 @@ function moduleOf(b) {
   }
   return b.landmark ? 'landmark-generic' : 'generic';
 }
+let coveredByKit = () => false;
+if (WERELD) {
+  const LK = await import('../game/js/landmarkkit.js');
+  const items = JSON.parse(fs.readFileSync(new URL('../game/landmarkkits.json', import.meta.url))).items;
+  const kits = items.map((t) => LK.landmarkParams(t)).filter((p) => p && LK.COVER_KINDS.has(p.kind));
+  coveredByKit = (b) => !!b.bounds && kits.some((p) => Math.hypot(p.x - b.bounds[0], p.y - b.bounds[1]) < 120 && LK.kitCoversBuilding(p, b));
+}
 const centreOf = (b) => [(b.bounds[0] + b.bounds[2]) / 2, (b.bounds[1] + b.bounds[3]) / 2];
 function wanted(b, mod) {
   if (b.hidden || !b.bounds || mod === 'glb') return false;
   if (ONLY && mod !== ONLY) return false;
+  if (WERELD) return !coveredByKit(b);
   const [cx, cy] = centreOf(b);
   if (AREA) return cx >= AREA[0] && cx <= AREA[2] && cy >= AREA[1] && cy <= AREA[3];
   return mod !== 'generic' || Math.hypot(cx - CENTRE.x, cy - CENTRE.y) <= RADIUS;
@@ -116,6 +145,7 @@ function lookId(key, name) {
   return id;
 }
 const owners = []; // { b, mod, name }
+const UVA = [], BASE = []; // per triangle: its texture coordinates (textured only) and look without them
 const matIds = new Map();
 const matId = (m) => { let i = matIds.get(m); if (i === undefined) matIds.set(m, i = matIds.size); return i; };
 
@@ -164,7 +194,10 @@ function addObject(rootObj, owner) {
           name += ' #' + c.map((x) => x.toString(16).padStart(2, '0')).join('');
         } else if (m.color) name += ' #' + m.color.getHexString();
         // textured: same material with different texture coordinates is a different look
+        const base = key;
+        let tc = null;
         if (m.map && uv) {
+          tc = [uv.getX(ia), uv.getY(ia), uv.getX(ib), uv.getY(ib), uv.getX(ic), uv.getY(ic)];
           const s = [uv.getX(ia), uv.getY(ia), uv.getX(ib), uv.getY(ib)].map((x) => Math.round(x * 20)).join(',');
           key += '|uv' + s;
         }
@@ -175,6 +208,8 @@ function addObject(rootObj, owner) {
         D[N] = nx * _v[0].x + ny * _v[0].y + nz * _v[0].z;
         LOOK[N] = lookId(key, name);
         OWNER[N] = owner;
+        UVA[N] = tc;
+        BASE[N] = base;
         SITE[N] = sites && sites.length * 3 === (idx ? idx.count : pos.count) ? sites[ia / 3 | 0] : meshSite;
         DBL[N] = dbl;
         POFF[N] = poff;
@@ -241,7 +276,7 @@ async function addVehicles() {
 }
 const perModule = {};
 const modStat = (m) => perModule[m] || (perModule[m] = { buildings: 0, tris: 0, pairs: 0, flush: 0, close: 0, near: 0, area: 0, layered: 0, bleed: 0 });
-for (const b of (VEH ? [] : map.buildings)) {
+for (const b of (VEH ? [] : wereldBuildings || map.buildings)) {
   const mod = moduleOf(b);
   if (!wanted(b, mod)) continue;
   let grp;
@@ -293,6 +328,21 @@ for (let i = 0; i < N; i++) {
   }
 }
 log('grid cells', grid.size);
+
+// both triangles on one textured material and colour, with the same texture coordinate at the centre of the overlap
+function sameTexel(i, j, ov) {
+  if (LOOK[i] === LOOK[j] || !UVA[i] || !UVA[j] || BASE[i] !== BASE[j]) return false;
+  const at = (t) => {
+    const o = t * 9, p = [ov.x, ov.y, ov.z], a = [P[o], P[o + 1], P[o + 2]];
+    const v0 = [0, 1, 2].map((k) => P[o + 3 + k] - a[k]), v1 = [0, 1, 2].map((k) => P[o + 6 + k] - a[k]), v2 = p.map((x, k) => x - a[k]);
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const d00 = dot(v0, v0), d01 = dot(v0, v1), d11 = dot(v1, v1), d20 = dot(v2, v0), d21 = dot(v2, v1), den = d00 * d11 - d01 * d01;
+    const u = (d11 * d20 - d01 * d21) / den, w = (d00 * d21 - d01 * d20) / den, q = UVA[t];
+    return [q[0] + u * (q[2] - q[0]) + w * (q[4] - q[0]), q[1] + u * (q[3] - q[1]) + w * (q[5] - q[1])];
+  };
+  const p = at(i), q = at(j);
+  return Math.abs(p[0] - q[0]) < 0.02 && Math.abs(p[1] - q[1]) < 0.02;
+}
 
 // convex polygon clip (2D), Sutherland-Hodgman
 function clip(poly, ax, ay, bx, by) {
@@ -474,6 +524,8 @@ for (const [, list] of grid) {
       tested++;
       const ov = overlap(i, j);
       if (!ov) continue;
+      // one texture mapped the same way on both (a flat roof cap over itself, a footprint with a keyhole): identical pixels
+      if (sameTexel(i, j, ov)) continue;
       const vis = pairVisible(i, j, dot, ov);
       if (!vis) { hiddenPairs++; hiddenArea += ov.a; continue; }
       hiddenArea += ov.a * (1 - vis);
@@ -528,7 +580,7 @@ const pats = [...patterns.values()].sort((a, b) => RANK[a.band] - RANK[b.band] |
 if (has('json')) {
   console.log(JSON.stringify({ tol: TOL, total, modules: Object.fromEntries(mods), top, patterns: pats }, null, 1));
 } else {
-  console.log(`z-fight audit (tol ${TOL} m, ${has('all') ? 'whole city' : AREA ? 'area ' + AREA.join(',') : 'generic within ' + RADIUS + ' m of the centre, all special models'})`);
+  console.log(`z-fight audit (tol ${TOL} m, ${WERELD ? 'tile world, spots ' + spotList.map((t) => t.join(',')).join(' ; ') : has('all') ? 'whole city' : AREA ? 'area ' + AREA.join(',') : 'generic within ' + RADIUS + ' m of the centre, all special models'})`);
   console.log('module'.padEnd(34), 'bldgs'.padStart(6), 'tris'.padStart(9), 'pairs'.padStart(7), 'flush m2'.padStart(9), 'close m2'.padStart(9), 'near m2'.padStart(9), 'layered'.padStart(9), 'bleed m2'.padStart(9));
   for (const [m, s] of mods) console.log(m.padEnd(34), String(s.buildings).padStart(6), String(s.tris).padStart(9), String(s.pairs).padStart(7), s.flush.toFixed(2).padStart(9), s.close.toFixed(2).padStart(9), s.near.toFixed(2).padStart(9), s.layered.toFixed(2).padStart(9), s.bleed.toFixed(2).padStart(9));
   console.log('TOTAL'.padEnd(34), ''.padStart(6), String(N).padStart(9), String(total.pairs).padStart(7), total.flush.toFixed(2).padStart(9), total.close.toFixed(2).padStart(9), total.near.toFixed(2).padStart(9), total.layered.toFixed(2).padStart(9), total.bleed.toFixed(2).padStart(9));
