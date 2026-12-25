@@ -11,7 +11,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 function draai({ controller }) {
   const bron = fs.readFileSync(path.join(ROOT, 'web/web.js'), 'utf8')
     .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''").replace('__GDE_HOME__', "''").replace('__GDE_SILENT__', 'false')
-    .replace("import('./js/main.js')", "__importeer('./js/main.js')");
+    .replace("import('./js/boot.js')", "__importeer('./js/boot.js')");
   const toegevoegd = [], luisteraars = [];
   const status = { textContent: '', classList: { add() {}, contains: () => false } };
   const el = () => ({ style: {}, setAttribute() {}, addEventListener() {}, remove() {}, canPlayType: () => 'probably', getContext: () => ({}) });

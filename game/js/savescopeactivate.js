@@ -1,12 +1,12 @@
 // Boot: eerst de slot-opslag (IndexedDB) gereed maken, daarna gaan de werksleutels van de voortgang naar
-// de save die opent (savescope.js). Door top-level await in deze module (direct na storagekeys.js in main.js)
-// is zowel de opslag als de voortgang per save gereed vóór elke andere module zijn opslag leest.
+// de save die opent (savescope.js). boot.js wacht op activateBootScope() en importeert daarna pas
+// main.js dynamisch, zodat opslag en voortgang per save gereed zijn vóór elke spelmodule laadt.
 import './oudmigratie.js'; // de eerste-versie-migratie schrijft de save voordat we de lijst lezen
 import { initSlotStore, getActiveSlotStorage, flushSlotWrites } from './slotstore.js';
 import { pickLatest, listSlots } from './saveslots.js';
 import { activateScope, readOwner } from './savescope.js';
 
-// Exported so tests can run the exact real startup order in Node without touching global localStorage.
+// Exported so boot.js (and Node tests) await storage + scope switching before loading game modules.
 export async function activateBootScope({ ls = (typeof localStorage !== 'undefined' ? localStorage : null), backend = undefined, force = false } = {}) {
   const init = await initSlotStore({ ls, backend, force });
   // When IndexedDB was previously migrated but is temporarily unavailable, NEVER touch work keys
@@ -30,8 +30,16 @@ export async function activateBootScope({ ls = (typeof localStorage !== 'undefin
   return { init, want, wissel };
 }
 
-if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+export async function bootApp(importMain, opts = undefined) {
   try {
-    await activateBootScope({ ls: localStorage });
-  } catch (e) { console.warn('save-voortgang: wisselen mislukt', e); }
+    await activateBootScope(opts);
+  } catch (e) {
+    console.warn('save-voortgang: wisselen mislukt', e);
+  }
+  try {
+    return await importMain();
+  } catch (e) {
+    if (typeof window !== 'undefined' && typeof window.__gdeModuleFout === 'function') window.__gdeModuleFout();
+    throw e;
+  }
 }

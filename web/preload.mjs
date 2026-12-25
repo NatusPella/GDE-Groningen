@@ -26,7 +26,9 @@ const isDevOnly = (f) => DEV_ONLY.has(f) || (/^js\/[^/]*audit\.js$/.test(f) && !
 const STATIC_IMPORT = /(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"`;]*?from\s*)?['"](\.{1,2}\/[^'"]+)['"]/g;
 export function reachableFromMain(relFiles, readSource, entry = 'js/main.js') {
   const known = new Set(relFiles || []);
-  const seen = new Set([entry]), stack = [entry];
+  const seeds = [entry];
+  if (entry === 'js/main.js' && known.has('js/boot.js')) seeds.push('js/boot.js');
+  const seen = new Set(seeds), stack = [...seeds];
   while (stack.length) {
     const f = stack.pop();
     if (!known.has(f)) continue;
@@ -83,7 +85,7 @@ export function stripModulePreload(page) {
 // opts.geenHints (pack-modus): alleen strippen, niets terugplaatsen.
 export function withModulePreload(page, relFiles, replacement = null, opts = null) {
   const schoon = stripModulePreload(page);
-  const found = schoon.match(/<script type="module" src="js\/main\.js"[^>]*><\/script>/); // P28: het script heeft een onerror-attribuut
+  const found = schoon.match(/<script type="module" src="js\/(?:boot|main)\.js"[^>]*><\/script>/); // P28: het script heeft een onerror-attribuut
   if (!found) throw new Error('index.html: main.js script tag not found');
   const main = found[0];
   const tags = opts && opts.geenHints ? '' : modulePreloadTags(relFiles, opts).join('\n');

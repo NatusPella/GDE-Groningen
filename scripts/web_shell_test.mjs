@@ -53,7 +53,7 @@ const GAME = fs.existsSync(path.join(DIST, 'play', 'index.html')) ? path.join(DI
 if (fs.existsSync(path.join(GAME, 'index.html'))) {
   const page = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
   ok(page.includes('src="web.js"'), 'web-dist/index.html laadt web.js');
-  ok(!page.includes('type="module" src="js/main.js"'), 'web-dist/index.html laadt de module niet meer direct');
+  ok(!page.includes('type="module" src="js/boot.js"'), 'web-dist/index.html laadt de module niet meer direct');
   for (const f of ['web.js', 'sw.js']) ok(fs.existsSync(path.join(GAME, f)), 'web-dist heeft ' + f);
   const distSw = fs.readFileSync(path.join(GAME, 'sw.js'), 'utf8');
   ok(!distSw.includes('__GDE_'), 'web-dist/sw.js is gestempeld (geen plaatshouder meer)');

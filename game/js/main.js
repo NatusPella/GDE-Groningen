@@ -1055,8 +1055,8 @@ async function boot() {
   window.__gdeBoot = true; // P28: de wachter in index.html ziet dat de modules geladen zijn
   if (typeof window.__gdeBootGezien === 'function') window.__gdeBootGezien();
   markLoad('boot');
-  // Slot store & scope were already initialized by savescopeactivate.js (top-level await before module reads);
-  // awaiting here ensures readiness even if a test invokes boot() directly.
+  // Slot store & scope were already initialized by boot.js before main.js was dynamically imported;
+  // awaiting here ensures readiness even if a test or dev tool loads main.js directly.
   try { await activateBootScope(); } catch (e) { console.warn('slot-opslag starten mislukt', e); }
   // opdracht 21-11: the bar knows every step of the start from the first moment; it is full only when the last one is done
   setBootPlan({ warm: BOOT_WARM_ROUTE, openings: !!FLAGS.warmfilm, geluid: !(FLAGS.stil && !FLAGS.audiograf) });

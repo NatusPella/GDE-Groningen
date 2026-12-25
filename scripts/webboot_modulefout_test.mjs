@@ -8,8 +8,8 @@ const html = readFileSync(new URL('../game/index.html', import.meta.url), 'utf8'
 const i = html.indexOf('window.__gdeModuleFout');
 const start = html.lastIndexOf('<script>', i), eind = html.indexOf('</script>', i);
 const code = html.slice(start + 8, eind);
-ok(/<script type="module" src="js\/main\.js"><\/script>/.test(html), 'de moduletag staat er zonder inline handler (CSP, #1602)');
-ok(html.indexOf(code) < html.indexOf('<script type="module" src="js/main.js"'), 'de wachter staat vóór de modules');
+ok(/<script type="module" src="js\/boot\.js"><\/script>/.test(html), 'de moduletag staat er zonder inline handler (CSP, #1602)');
+ok(html.indexOf(code) < html.indexOf('<script type="module" src="js/boot.js"'), 'de wachter staat vóór de modules');
 
 function maak() {
   const nodes = {};

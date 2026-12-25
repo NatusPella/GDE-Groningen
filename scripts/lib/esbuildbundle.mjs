@@ -61,7 +61,13 @@ export async function bundleGame(esbuild, root, { mode = 'veilig', entry = 'js/m
   const jsDir = path.join(root, 'js');
   const all = walk(jsDir).filter((f) => /\.m?js$/.test(f));
   const rawBytes = all.reduce((s, f) => s + fs.statSync(f).size, 0);
-  const entries = [path.join(root, entry), ...standaloneEntries(jsDir, all)];
+  const entryPath = path.join(root, entry);
+  const bootPath = path.join(root, 'js', 'boot.js');
+  const entries = [
+    entryPath,
+    ...(fs.existsSync(bootPath) && path.resolve(bootPath) !== path.resolve(entryPath) ? [bootPath] : []),
+    ...standaloneEntries(jsDir, all),
+  ];
   const result = await esbuild.build({
     entryPoints: entries, outdir: jsDir, outbase: jsDir, entryNames: '[dir]/[name]', chunkNames: 'chunk-[hash]',
     bundle: true, splitting: true, format: 'esm', target: 'es2022', platform: 'browser', allowOverwrite: true, write: false,

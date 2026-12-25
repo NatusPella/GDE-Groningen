@@ -71,7 +71,7 @@ function runWebLoader(
     .replace('__GDE_COUNTER__', "''")
     .replace('__GDE_HOME__', "''")
     .replace('__GDE_SILENT__', String(opusOnly))
-    .replace("import('./js/main.js')", "__importMain('./js/main.js')");
+    .replace("import('./js/boot.js')", "__importMain('./js/boot.js')");
 
   const requests = [];
   const cachePuts = [];

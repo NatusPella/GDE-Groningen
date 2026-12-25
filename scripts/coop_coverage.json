@@ -2145,6 +2145,7 @@
     "savescope*",
     "savestore*",
     "slotstore",
+    "boot",
     "savebewaard",
     "snelladen*",
     "unlockbase"

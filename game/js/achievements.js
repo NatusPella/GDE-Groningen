@@ -13,7 +13,6 @@ import { mayStart, noteToast, heldBack } from './narrative.js';
 import { MISSION_IDS, RETIRED_MISSIONS } from './storyarc_basis.js';
 import { HOUSE_ARRIVAL } from './beppe_texts.js';
 import { KEYS } from './storagekeys.js';
-import './savescopeactivate.js'; // wait for slot storage & per-save scope before loadLife() reads KEYS.achievements
 import { icoon } from './icons.js';
 import { iconSvg } from './achievementicons.js';
 import { isOverlayHeld } from './overlayhold.js';

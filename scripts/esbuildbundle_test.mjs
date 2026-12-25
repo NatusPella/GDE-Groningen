@@ -49,8 +49,10 @@ try {
   {
     const rels = jsAfter.map((f) => path.relative(tmp, f).split(path.sep).join('/'));
     const reach = reachableFromMain(rels, (f) => fs.readFileSync(path.join(tmp, f), 'utf8'));
-    assert.ok(reach.has('js/main.js') && [...reach].filter((f) => f.includes('chunk-')).length >= 20, 'statische chunks bereikbaar: ' + reach.size);
+    assert.ok(reach.has('js/main.js') && reach.has('js/boot.js') && [...reach].filter((f) => f.includes('chunk-')).length >= 20, 'statische chunks bereikbaar: ' + reach.size);
     assert.ok(![...reach].some((f) => /geoworker|simworker/.test(f)), 'workers horen niet in de statische golf');
+    const bootReach = reachableFromMain(rels, (f) => fs.readFileSync(path.join(tmp, f), 'utf8'), 'js/boot.js');
+    assert.ok(!bootReach.has('js/main.js'), 'gebundelde boot.js importeert main.js niet statisch (laadt pas na await activateBootScope)');
   }
   // geen import.meta.url-markering over
   for (const f of jsAfter) assert.ok(!fs.readFileSync(f, 'utf8').includes('GDEURL:'), 'markering opgelost in ' + f);

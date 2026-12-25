@@ -308,7 +308,7 @@
     }
     if (s) s.textContent = 'Grunn laden…';
     preloadEagerAudio().catch(() => {});
-    import('./js/main.js').catch((e) => {
+    import('./js/boot.js').catch((e) => {
       const st = status();
       if (st) { st.textContent = 'Fout bij laden: ' + e.message; st.classList.add('error'); }
     });

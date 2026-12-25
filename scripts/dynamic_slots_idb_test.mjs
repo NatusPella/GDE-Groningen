@@ -3,8 +3,12 @@
 // Never touches real localStorage: runs on in-memory storage and memorySlotBackend().
 //   node scripts/dynamic_slots_idb_test.mjs
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadEsbuild } from './lib/esbuildstep.mjs';
+import { bundleGame } from './lib/esbuildbundle.mjs';
+import { reachableFromMain } from '../web/preload.mjs';
 import { KEYS, slotKey, slotRecoveryKey, slotThumbKey } from '../game/js/storagekeys.js';
 import { SAVE_VERSION } from '../game/js/savemigrate.js';
 import { ARC_ID } from '../game/js/storyarc.js';
@@ -21,7 +25,7 @@ const {
   createIdbStorageAdapter, resetSlotStoreForTest,
 } = initSlotStore._test;
 const stashKey = (n, k) => `gde-scope-${n}:${k}`;
-import { activateBootScope } from '../game/js/savescopeactivate.js';
+import { activateBootScope, bootApp } from '../game/js/savescopeactivate.js';
 import * as S from '../game/js/saveslots.js';
 import * as SC from '../game/js/savescope.js';
 import * as ST from '../game/js/savestore.js';
@@ -376,16 +380,23 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
 
 // 12. Boot-order & UI wiring checks
 {
-  const mainSrc = fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8');
+  const bootSrc = fs.readFileSync(path.join(ROOT, 'game/js/boot.js'), 'utf8');
   const actSrc = fs.readFileSync(path.join(ROOT, 'game/js/savescopeactivate.js'), 'utf8');
-  const achSrc = fs.readFileSync(path.join(ROOT, 'game/js/achievements.js'), 'utf8');
-  const iKeys = mainSrc.indexOf("'./storagekeys.js'");
-  const iAct = mainSrc.indexOf("'./savescopeactivate.js'");
-  const iOud = mainSrc.indexOf("'./oudmigratie.js'");
-  ok(iKeys >= 0 && iAct > iKeys, 'storagekeys.js imported before savescopeactivate.js');
-  ok(iAct >= 0 && iOud > iAct, 'savescopeactivate.js imported before other modules in main.js');
-  ok(actSrc.includes('await activateBootScope('), 'savescopeactivate.js uses top-level await so storage is ready before any module reads progress');
-  ok(achSrc.includes("import './savescopeactivate.js'"), 'achievements.js awaits savescopeactivate.js before top-level loadLife() reads progress');
+  const htmlSrc = fs.readFileSync(path.join(ROOT, 'game/index.html'), 'utf8');
+  const webSrc = fs.readFileSync(path.join(ROOT, 'web/web.js'), 'utf8');
+  const iBootKeys = bootSrc.indexOf("'./storagekeys.js'");
+  const iBootAct = bootSrc.indexOf("'./savescopeactivate.js'");
+  const iAwaitBoot = bootSrc.indexOf('await bootApp(');
+  const iDynMain = bootSrc.indexOf("import('./main.js')");
+  ok(iBootKeys >= 0 && iBootAct > iBootKeys, 'boot.js imports storagekeys.js before savescopeactivate.js');
+  ok(iAwaitBoot >= 0 && iDynMain >= 0, 'boot.js awaits bootApp before dynamically importing main.js');
+  ok(actSrc.indexOf('await activateBootScope(') > actSrc.indexOf('export async function bootApp('), 'savescopeactivate.js has no top-level await (only inside bootApp)');
+  ok(/<script type="module" src="js\/boot\.js"><\/script>/.test(htmlSrc), 'game/index.html loads js/boot.js as entry point');
+  ok(webSrc.includes("import('./js/boot.js')"), 'web/web.js imports js/boot.js as entry point');
+  const walkJs = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkJs(path.join(d, e.name)) : [path.join(d, e.name)]));
+  const allJs = walkJs(path.join(ROOT, 'game/js')).map((f) => path.relative(path.join(ROOT, 'game'), f).split(path.sep).join('/')).filter((f) => /\.m?js$/.test(f));
+  const bootReach = reachableFromMain(allJs, (f) => fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'), 'js/boot.js');
+  ok(!bootReach.has('js/main.js') && !bootReach.has('js/achievements.js'), 'boot.js static graph does not import main.js or achievements.js');
 
   const ui = fs.readFileSync(path.join(ROOT, 'game/js/saveslotsui.js'), 'utf8');
   ok(!ui.includes('MAX_SLOTS'), 'saveslotsui.js no longer imports or uses MAX_SLOTS');
@@ -523,6 +534,138 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ok((await backend.get('slotScope', `1:${KEYS.bezit}`)) === '{"huizen":["paterswoldseweg"]}', 'quota test: returning to new version rescued slot 1 bezit instead of wiping IndexedDB!', await backend.get('slotScope', `1:${KEYS.bezit}`));
   await SC.activateScopeAsync(ls, 1, 0, getActiveSlotStorage());
   ok(ls.getItem(KEYS.bezit) === '{"huizen":["paterswoldseweg"]}', 'quota test: slot 1 bezit fully restored when opened in new version');
+}
+
+// Helper: seed slot 1 active in localStorage while slot 3 is newer in IndexedDB with async delay
+async function seedDelayedSwitchScenario(delayMs = 30) {
+  const ls = new Mem();
+  const base = memorySlotBackend();
+  const order = [];
+  S.createSlot(ls, 'Spel 1', 1);
+  S.writeSlot(ls, 1, save(100, { savedAt: 10_000 }));
+  S.setActive(ls, 1);
+  ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 1 }));
+  ls.setItem(KEYS.bezit, '{"slot":1}');
+  ls.setItem(KEYS.achievements, '{"slot":1}');
+  // Pre-migrate into IndexedDB, then advance slot 3 in IndexedDB while localStorage still holds slot 1 work keys
+  resetSlotStoreForTest();
+  await initSlotStore({ ls, backend: base, force: true });
+  await base.put('slots', '3', JSON.stringify(save(300, { savedAt: 90_000 })));
+  await base.put('slots', '__index__', JSON.stringify({
+    v: 1,
+    active: 3,
+    names: { 1: 'Spel 1', 3: 'Spel 3' },
+  }));
+  await base.put('slotScope', `3:${KEYS.bezit}`, '{"slot":3}');
+  await base.put('slotScope', `3:${KEYS.achievements}`, '{"slot":3}');
+  const delayedBackend = {
+    ...base,
+    async loadAll() {
+      await new Promise((r) => setTimeout(r, delayMs));
+      order.push('idb-ready');
+      return base.loadAll();
+    },
+  };
+  return { ls, base, delayedBackend, order };
+}
+
+// 16. Unbundled async boot order: sibling module loaded via bootApp() NEVER sees previous slot's progress
+{
+  const { ls, base, delayedBackend, order } = await seedDelayedSwitchScenario(30);
+  const tmp = fs.mkdtempSync(path.join(process.env.GDE_TEST_TMP || os.tmpdir(), 'gde-unbundled-boot-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'sibling_reader.mjs'), [
+      `const ls = globalThis.__gdeUnbundledLs;`,
+      `globalThis.__gdeUnbundledSeen = {`,
+      `  bezit: ls.getItem(${JSON.stringify(KEYS.bezit)}),`,
+      `  achievements: ls.getItem(${JSON.stringify(KEYS.achievements)}),`,
+      `};`,
+      `globalThis.__gdeUnbundledOrder.push('sibling-evaluated');`,
+    ].join('\n'));
+    fs.writeFileSync(path.join(tmp, 'fake_main.mjs'), `import './sibling_reader.mjs';\nexport const started = true;\n`);
+    globalThis.__gdeUnbundledLs = ls;
+    globalThis.__gdeUnbundledOrder = order;
+    globalThis.__gdeUnbundledSeen = null;
+
+    resetSlotStoreForTest();
+    const mod = await bootApp(() => import(pathToFileURL(path.join(tmp, 'fake_main.mjs')).href), {
+      ls,
+      backend: delayedBackend,
+      force: true,
+    });
+    ok(mod && mod.started === true, 'unbundled boot: dynamic main module loaded');
+    ok(order.join(',') === 'idb-ready,sibling-evaluated', 'unbundled boot: sibling module evaluated strictly AFTER async IDB + scope switch', order.join(','));
+    ok(globalThis.__gdeUnbundledSeen?.bezit === '{"slot":3}', 'unbundled boot: sibling module read slot 3 bezit at load time', globalThis.__gdeUnbundledSeen);
+    ok(globalThis.__gdeUnbundledSeen?.achievements === '{"slot":3}', 'unbundled boot: sibling module read slot 3 achievements at load time', globalThis.__gdeUnbundledSeen);
+    ok(SC.readOwner(ls) === 3, 'unbundled boot: owner switched to slot 3', SC.readOwner(ls));
+    ok((await base.get('slotScope', `1:${KEYS.bezit}`)) === '{"slot":1}', 'unbundled boot: slot 1 bezit safely stashed in IndexedDB');
+  } finally {
+    delete globalThis.__gdeUnbundledLs;
+    delete globalThis.__gdeUnbundledOrder;
+    delete globalThis.__gdeUnbundledSeen;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// 17. Bundled (esbuild) async boot order: real bundled js/boot.js awaits scope switch before bundled js/main.js & siblings evaluate
+{
+  const esbuild = await loadEsbuild(ROOT);
+  if (esbuild) {
+    const { ls, base, delayedBackend, order } = await seedDelayedSwitchScenario(30);
+    const tmp = fs.mkdtempSync(path.join(process.env.GDE_TEST_TMP || os.tmpdir(), 'gde-bundled-boot-'));
+    try {
+      fs.cpSync(path.join(ROOT, 'game', 'js'), path.join(tmp, 'js'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'js', 'sibling_reader.js'), [
+        `import { KEYS } from './storagekeys.js';`,
+        `const ls = globalThis.__gdeBundledLs;`,
+        `globalThis.__gdeBundledSeen = {`,
+        `  bezit: ls.getItem(KEYS.bezit),`,
+        `  achievements: ls.getItem(KEYS.achievements),`,
+        `};`,
+        `globalThis.__gdeBundledOrder.push('bundled-sibling-evaluated');`,
+      ].join('\n'));
+      fs.writeFileSync(path.join(tmp, 'js', 'main.js'), [
+        `import './storagekeys.js';`,
+        `import './sibling_reader.js';`,
+        `export const bundledStarted = true;`,
+      ].join('\n'));
+
+      await bundleGame(esbuild, tmp, { mode: 'veilig' });
+      const bundledBootPath = path.join(tmp, 'js', 'boot.js');
+      ok(fs.existsSync(bundledBootPath), 'bundled boot: js/boot.js emitted by esbuild');
+      const rels = fs.readdirSync(path.join(tmp, 'js')).filter((f) => /\.m?js$/.test(f)).map((f) => 'js/' + f);
+      const bootReach = reachableFromMain(rels, (f) => fs.readFileSync(path.join(tmp, f), 'utf8'), 'js/boot.js');
+      ok(!bootReach.has('js/main.js'), 'bundled boot: js/boot.js does not statically import js/main.js');
+
+      globalThis.__gdeBundledLs = ls;
+      globalThis.__gdeBundledOrder = order;
+      globalThis.__gdeBundledSeen = null;
+      const prevWin = globalThis.window, prevDoc = globalThis.document;
+      globalThis.window = {};
+      globalThis.document = {};
+      globalThis.__gdeBootOpts = { ls, backend: delayedBackend, force: true };
+
+      try {
+        await import(pathToFileURL(bundledBootPath).href);
+      } finally {
+        if (prevWin === undefined) delete globalThis.window; else globalThis.window = prevWin;
+        if (prevDoc === undefined) delete globalThis.document; else globalThis.document = prevDoc;
+        delete globalThis.__gdeBootOpts;
+      }
+      ok(order.join(',') === 'idb-ready,bundled-sibling-evaluated', 'bundled boot: bundled sibling evaluated strictly AFTER async IDB + scope switch', order.join(','));
+      ok(globalThis.__gdeBundledSeen?.bezit === '{"slot":3}', 'bundled boot: bundled sibling read slot 3 bezit at load time', globalThis.__gdeBundledSeen);
+      ok(globalThis.__gdeBundledSeen?.achievements === '{"slot":3}', 'bundled boot: bundled sibling read slot 3 achievements at load time', globalThis.__gdeBundledSeen);
+      ok(SC.readOwner(ls) === 3, 'bundled boot: owner switched to slot 3');
+      ok((await base.get('slotScope', `1:${KEYS.bezit}`)) === '{"slot":1}', 'bundled boot: slot 1 bezit safely stashed in IndexedDB');
+    } finally {
+      delete globalThis.__gdeBundledLs;
+      delete globalThis.__gdeBundledOrder;
+      delete globalThis.__gdeBundledSeen;
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  } else {
+    console.log('dynamic_slots_idb_test: esbuild niet gevonden, gebundelde boot-test overgeslagen (zet GDE_ESBUILD_DIR om mee te draaien)');
+  }
 }
 
 resetSlotStoreForTest();
