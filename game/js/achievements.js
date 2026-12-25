@@ -3,7 +3,6 @@
 // above the import-free spelersregister.js), so any module can call the
 // hooks (recordStat, recordUnique, unlockAchievement) without creating
 // import cycles; the polling detectors live in achievementtracker.js.
-//
 // Storage: everything the player earns for good (unlocks, lifetime counters,
 // best mission times/medals) sits in its own key so it survives "Nieuw spel".
 // Per-playthrough bits (found eierballen, geheimpjes) travel inside the savegame, which

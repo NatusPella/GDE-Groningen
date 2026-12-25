@@ -29,8 +29,8 @@ ok(!/Moi! Stap in en rij|Met een vriend of vriendin, tot 4 spelers|Doorgaan, een
 const ui = read('game/js/saveslotsui.js');
 ok(/const solo = mode === 'start' && !!opts\.solo/.test(ui), 'saveslotsui kent solo');
 ok(/ssl-hero/.test(ui) && /Doorgaan<\/span>|>Doorgaan</.test(ui) || /Doorgaan/.test(ui), 'Doorgaan staat boven het raster');
-ok(/if \(solo \|\| nieuwEerst\) tiles\.push\(newCard/.test(ui), 'Nieuw spel is de eerste kaart');
-ok(/newfull/.test(ui) && /Dat spel wordt gewist/.test(ui), 'bij een volle opslag vraagt Nieuw spel eerst');
+ok(/if \(!unavailable && \(solo \|\| nieuwEerst\)\) tiles\.push\(newCard/.test(ui), 'Nieuw spel is de eerste kaart');
+ok(/data-do="new"/.test(ui) && !/newfull/.test(ui), 'Nieuw spel opent een nieuw dynamisch slot zonder bestaand spel te wissen');
 
 const pause = read('game/js/pausemenu.js');
 ok(/data-action="menu"[^\n]*>Hoofdmenu</.test(pause), 'het pauzemenu heeft Naar het hoofdmenu (Spel-UI 24-11: was Spel herstarten)');

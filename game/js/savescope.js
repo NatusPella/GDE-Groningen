@@ -8,6 +8,7 @@
 // (de huidige save), niet bij een nieuw spel; niets wordt weggegooid. Een tweede oude save begint leeg
 // (haar prestaties komen uit de save zelf terug, zie applyAchievementSaveData).
 import { KEYS } from './storagekeys.js';
+import { getActiveSlotStorage, flushSlotWrites } from './slotstore.js';
 
 // De sleutels die per save gaan. Bewust NIET: instellingen, toegankelijkheid, taal, audio, toestemmingen,
 // toetsindeling, tutorial- en hintlijsten (hudSeen, hintsGezien, uitleg), foto's, radio, benchmark en serverlijst.
@@ -33,57 +34,97 @@ const writeOwner = (ls, n) => set(ls, META_KEY, JSON.stringify({ v: 1, owner: n 
 
 // Zet de werksleutels op de inhoud van slot `want`. legacyOwner: bij de allereerste keer, de save waar de
 // gedeelde inhoud heen gaat (0 = geen: de inhoud wordt bewaard onder 0 en komt bij niemand terug).
+// stashLs: opslag voor opzij gezette voortgang (standaard `ls`; bij IndexedDB-modus de slotstore-adapter).
 // Geeft { changed, from, to } terug.
-export function activateScope(ls, want, legacyOwner = 0) {
+export function activateScope(ls, want, legacyOwner = 0, stashLs = ls) {
+  const stash = stashLs || ls;
   if (!ls || !Number.isInteger(want) || want < 1) return { changed: false, from: readOwner(ls), to: want };
   let owner = readOwner(ls);
   if (owner == null) owner = Number.isInteger(legacyOwner) ? legacyOwner : 0;
-  if (owner === want) { writeOwner(ls, want); return { changed: false, from: owner, to: want }; }
+  if (owner === want) { writeOwner(ls, want); if (stash !== ls) writeOwner(stash, want); return { changed: false, from: owner, to: want }; }
   const keys = workKeys();
   // eerst opzij zetten wat in de werksleutels staat (de vorige eigenaar), dan die van `want` terugzetten
+  // Bij IndexedDB-opslag spiegelen we opzij gezette voortgang ook naar de oude localStorage-sleutels
+  // (best-effort), zodat teruggaan naar een eerdere versie de voortgang van niet-actieve spellen blijft zien.
   for (const k of keys) {
     const v = get(ls, k);
-    if (v != null) { if (!set(ls, stashKey(owner, k), v)) return { changed: false, from: owner, to: want, failed: true }; }
-    else del(ls, stashKey(owner, k));
+    if (v != null) {
+      if (!set(stash, stashKey(owner, k), v)) return { changed: false, from: owner, to: want, failed: true };
+      if (stash !== ls && owner >= 1) set(ls, stashKey(owner, k), v);
+    } else {
+      del(stash, stashKey(owner, k));
+      if (stash !== ls && owner >= 1) del(ls, stashKey(owner, k));
+    }
   }
   for (const k of keys) {
     del(ls, k);
-    const v = get(ls, stashKey(want, k));
-    if (v != null && set(ls, k, v)) del(ls, stashKey(want, k)); // de opzij gezette kopie blijft als terugzetten mislukt
+    const v = get(stash, stashKey(want, k));
+    if (v != null && set(ls, k, v)) {
+      del(stash, stashKey(want, k)); // de opzij gezette kopie blijft als terugzetten mislukt
+      if (stash !== ls) del(ls, stashKey(want, k));
+    }
   }
   writeOwner(ls, want);
+  if (stash !== ls) writeOwner(stash, want);
   return { changed: true, from: owner, to: want };
 }
 
 // Een slot wordt gewist: wat opzij stond gaat mee. Was het de eigenaar van de werksleutels, dan worden die
 // onbeheerd (0) en kan geen nieuw spel ze erven.
-export function dropScope(ls, n) {
+export function dropScope(ls, n, stashLs = ls) {
+  const stash = stashLs || ls;
   if (!ls || !Number.isInteger(n)) return;
-  for (const k of workKeys()) del(ls, stashKey(n, k));
-  if (readOwner(ls) === n) writeOwner(ls, 0);
+  for (const k of workKeys()) {
+    del(stash, stashKey(n, k));
+    if (stash !== ls) del(ls, stashKey(n, k));
+  }
+  if (readOwner(ls) === n) {
+    writeOwner(ls, 0);
+    if (stash !== ls) writeOwner(stash, 0);
+  }
 }
 
 // "Opslaan als nieuw spel" vanuit een lopend spel: het lopende spel gaat verder als de nieuwe save, dus die
 // wordt de eigenaar van de werksleutels; de vorige eigenaar houdt een kopie van de stand van dit moment.
-export function forkScope(ls, newN) {
+export function forkScope(ls, newN, stashLs = ls) {
+  const stash = stashLs || ls;
   if (!ls || !Number.isInteger(newN)) return;
   const old = readOwner(ls);
   if (old != null && old !== newN && old >= 1) {
-    for (const k of workKeys()) { const v = get(ls, k); if (v != null) set(ls, stashKey(old, k), v); else del(ls, stashKey(old, k)); }
+    for (const k of workKeys()) {
+      const v = get(ls, k);
+      if (v != null) {
+        set(stash, stashKey(old, k), v);
+        if (stash !== ls) set(ls, stashKey(old, k), v);
+      } else {
+        del(stash, stashKey(old, k));
+        if (stash !== ls) del(ls, stashKey(old, k));
+      }
+    }
   }
   writeOwner(ls, newN);
+  if (stash !== ls) writeOwner(stash, newN);
+}
+
+// Async IndexedDB-backed scope helper: stash inactive slot progress in IndexedDB and await commit.
+export async function activateScopeAsync(ls, want, legacyOwner = 0, stashLs = getActiveSlotStorage()) {
+  const res = activateScope(ls, want, legacyOwner, stashLs || ls);
+  if (stashLs && stashLs._isIdbAdapter && typeof stashLs.flush === 'function') await stashLs.flush();
+  else await flushSlotWrites();
+  return res;
 }
 
 // Read all scoped key values for slot `n` mapped by logical SCOPED_KEYS name.
 // Reads from active work keys when `n` is the current owner, otherwise from its stash keys.
-export function readScope(ls, n) {
+export function readScope(ls, n, stashLs = ls) {
   const out = {};
+  const stash = stashLs || ls;
   if (!ls || !Number.isInteger(n) || n < 1) return out;
   const active = readOwner(ls) === n;
   for (const name of SCOPED_KEYS) {
     const k = KEYS[name];
     if (!k) continue;
-    const v = get(ls, active ? k : stashKey(n, k));
+    const v = active ? get(ls, k) : get(stash, stashKey(n, k));
     if (v != null) out[name] = v;
   }
   return out;
@@ -91,26 +132,35 @@ export function readScope(ls, n) {
 
 // Replace stash entries for slot `n` with whitelisted string values from `scope`.
 // Leaves active work keys and readOwner unchanged. Cleans up and returns false on write failure.
-export function writeScope(ls, n, scope) {
+export function writeScope(ls, n, scope, stashLs = ls) {
+  const stash = stashLs || ls;
   if (!ls || !Number.isInteger(n) || n < 1) return false;
-  for (const k of workKeys()) del(ls, stashKey(n, k));
+  for (const k of workKeys()) {
+    del(stash, stashKey(n, k));
+    if (stash !== ls) del(ls, stashKey(n, k));
+  }
   if (!scope || typeof scope !== 'object' || Array.isArray(scope)) return true;
   for (const name of SCOPED_KEYS) {
     const k = KEYS[name];
     if (!k || !Object.hasOwn(scope, name)) continue;
     const v = scope[name];
     if (typeof v !== 'string') continue;
-    if (!set(ls, stashKey(n, k), v)) {
-      for (const wk of workKeys()) del(ls, stashKey(n, wk));
+    if (!set(stash, stashKey(n, k), v)) {
+      for (const wk of workKeys()) {
+        del(stash, stashKey(n, wk));
+        if (stash !== ls) del(ls, stashKey(n, wk));
+      }
       return false;
     }
+    if (stash !== ls) set(ls, stashKey(n, k), v);
   }
   return true;
 }
 
 // Copy all scoped keys from slot `from` into slot `to`'s stash without changing readOwner.
-export function copyScope(ls, from, to) {
+export function copyScope(ls, from, to, stashLs = ls) {
+  const stash = stashLs || ls;
   if (!ls || !Number.isInteger(from) || from < 1 || !Number.isInteger(to) || to < 1) return false;
   if (from === to) return true;
-  return writeScope(ls, to, readScope(ls, from));
+  return writeScope(ls, to, readScope(ls, from, stash), stash);
 }

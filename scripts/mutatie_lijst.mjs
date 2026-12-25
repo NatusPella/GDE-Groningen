@@ -26,7 +26,7 @@ export const MUTANTEN = [
   ['coopextra.js', 'b.length !== 1 + n * 12', 'false', 'puntenbericht moet de juiste lengte hebben'],
   ['storagekeys.js', 'if (local.getItem(to) !== null) { report.kept.push(to); continue; }', '', 'migratie overschrijft een nieuwere sleutel niet'],
   ['storagekeys.js', 'n === 1 ? KEYS.save', 'n === 2 ? KEYS.save', 'slot 1 is de hoofdsave'],
-  ['storagekeys.js', 'export const MAX_SLOTS = 8;', 'export const MAX_SLOTS = 9;', 'aantal opslagplekken'],
+  ['storagekeys.js', 'export const LEGACY_SLOT_SCAN_MAX = 8;', 'export const LEGACY_SLOT_SCAN_MAX = 9;', 'aantal oude opslagplekken voor migratie'],
   ['saveslots.js', 'if (verify && s.getItem(key) !== text) {', 'if (false) {', 'een afgebroken schrijfactie wordt herkend'],
   ['saveslots.js', 'if (recoveryDue && prev != null && prev !== text && (known || isSaveText(prev)))', 'if (false)', 'herstelkopie van de vorige save'],
   ['saveslots.js', '.slice(0, NAME_MAX)', '.slice(0, 9999)', 'naam van een opslagplek is begrensd'],

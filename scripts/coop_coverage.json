@@ -2144,6 +2144,8 @@
     "coopstate",
     "savescope*",
     "savestore*",
+    "slotstore",
+    "boot",
     "savebewaard",
     "snelladen*",
     "unlockbase"
@@ -4535,6 +4537,14 @@
    "scope": "wereld",
    "reden": "Herstelkopie van de savegame."
   },
+  "saveUnloadBuffer": {
+   "scope": "apparaat",
+   "reden": "Tijdelijke buffer per apparaat bij het sluiten van het venster zodat de laatste autosave bij de volgende start in IndexedDB komt."
+  },
+  "saveIdbMigrated": {
+   "scope": "apparaat",
+   "reden": "Vlag per apparaat dat de eenmalige migratie van lokale opslagplekken naar IndexedDB is geverifieerd."
+  },
   "menu": {
    "scope": "apparaat",
    "reden": "Menu-voorkeuren."
@@ -4802,6 +4812,10 @@
   "saveStore": {
    "scope": "wereld",
    "reden": "De drie automatische, de snelle en de eigen savegames per spel (IndexedDB, savestore.js): van het spel van wie het opende, zoals de savegame zelf; een gast maakt er in een sessie geen (hij bewaart alleen zijn verdiensten) en laden kan niet tijdens Samen spelen."
+  },
+  "slotStore": {
+   "scope": "speler",
+   "reden": "Aparte IndexedDB-database (v1) voor dynamische opgeslagen spelplekken, herstelkopieën, miniaturen en voortgang per spel (slotstore.js); per speler/apparaat, nooit over het net."
   },
   "saveScope": {
    "scope": "speler",

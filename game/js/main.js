@@ -1,6 +1,6 @@
 // first: copies the pre-0.29 'gte-*' storage keys before any module reads them
 import './storagekeys.js';
-import './savescopeactivate.js'; // 22-11: de voortgang van de save die opent (prestaties, kaart, gebieden, garage, enz.) komt in de werksleutels, vóór elke andere module
+import { activateBootScope } from './savescopeactivate.js'; // 22-11: de voortgang van de save die opent (prestaties, kaart, gebieden, garage, enz.) komt in de werksleutels, vóór elke andere module
 import { hoofdspeler } from './players.js';
 import { createCadence, SIM_RATES } from './simcadence.js';
 import { createSimKern, createPoseTrack } from './simkern.js';
@@ -15,6 +15,7 @@ import './geokernels.js'; // registers the geometry kernels with geojobs.js
 import { setErrorContext, addReportExtra } from './errorlog.js';
 import { saveDiagLines } from './savediag.js';
 import { readSlot } from './saveslots.js';
+import { getActiveSlotStorage } from './slotstore.js';
 import { initGpuHerstelInfo } from './gpuherstelinfo.js';
 import { DEV, STORY_TEST, FLAGS, perfOff, clearKamerParam } from './devflags.js';
 import { bindCoop } from './coopglue.js';
@@ -1055,6 +1056,9 @@ async function boot() {
   window.__gdeBoot = true; // P28: de wachter in index.html ziet dat de modules geladen zijn
   if (typeof window.__gdeBootGezien === 'function') window.__gdeBootGezien();
   markLoad('boot');
+  // Slot store & scope were already initialized by boot.js before main.js was dynamically imported;
+  // awaiting here ensures readiness even if a test or dev tool loads main.js directly.
+  try { await activateBootScope(); } catch (e) { console.warn('slot-opslag starten mislukt', e); }
   // opdracht 21-11: the bar knows every step of the start from the first moment; it is full only when the last one is done
   setBootPlan({ warm: BOOT_WARM_ROUTE, openings: !!FLAGS.warmfilm, geluid: !(FLAGS.stil && !FLAGS.audiograf) });
   setBootStep('kaart', 0);
@@ -1228,7 +1232,7 @@ async function boot() {
   let gpuClass = '';
   addReportExtra(() => (hitchlog.entries().length ? hitchlog.report().split('\n') : [])); // #1534: de laatste haperingen in het foutrapport (alleen lokaal)
   addReportExtra(() => camJumpLog.lines()); // #1553: camerasprongen boven 30 graden (alleen lokaal)
-  addReportExtra(() => saveDiagLines(localStorage, readSlot, { failText: saveFailReason() })); // opslagstand in het foutrapport (22-11)
+  addReportExtra(() => saveDiagLines(getActiveSlotStorage(), readSlot, { failText: saveFailReason() })); // opslagstand in het foutrapport (22-11)
   initGpuHerstelInfo(); // beeldcontext-teller en laatste herbouw (foutrapport en Technische info)
   setErrorContext(() => {
     const st = getSettings();

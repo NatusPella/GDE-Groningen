@@ -84,7 +84,7 @@ for (const t of evil) {
   const ls = new Mem();
   const r = S.importAsNewSlot(ls, JSON.stringify({ kind: S.FILE_KIND, v: 1, name: '<img src=x onerror=1>\n'.repeat(5), save: save(5) }));
   ok(r.ok && !/[<>\n]/.test(S.nameOf(ls, r.n)) && S.nameOf(ls, r.n).length <= S.NAME_MAX, 'imported name is clean');
-  const idx = new Mem(); idx.setItem(KEYS.saveSlots, '{"active":99,"names":{"__proto__":"x","0":"y","9":"z","2":5}}');
+  const idx = new Mem(); idx.setItem(KEYS.saveSlots, '{"active":-1,"names":{"__proto__":"x","0":"y","-5":"z","2":5}}');
   const i = S.readIndex(idx);
   ok(i.active === 1 && Object.keys(i.names).length === 0, 'index with junk is cleaned', JSON.stringify(i));
   idx.setItem(KEYS.saveSlots, 'not json');
@@ -131,8 +131,8 @@ for (const t of evil) {
   ok(ls.getItem(slotKey(2)) === null && ls.getItem(slotRecoveryKey(2)) === null, 'delete removes the recovery copy');
   const im = S.importAsNewSlot(ls, JSON.stringify(save(9)));
   ok(im.ok && im.n === 2 && S.nameOf(ls, 2) === 'Opgeslagen spel 2', 'import into a freed number gets no old name');
-  for (let i = 0; i < 20; i++) S.createSlot(ls, 'x' + i);
-  ok(S.listSlots(ls).length <= 8, 'never more than MAX_SLOTS');
+  for (let i = 0; i < 12; i++) { const id = S.createSlot(ls, 'x' + i); S.writeSlot(ls, id, save(10 + i)); }
+  ok(S.listSlots(ls).length === 14, 'dynamic slots grow past 8');
 }
 
 // gte-* -> gde-* and the old story save

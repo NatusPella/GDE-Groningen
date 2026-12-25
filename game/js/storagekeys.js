@@ -15,7 +15,7 @@ const LEGACY_DEV_PREFIX = 'gte-dev:';
 // The story keeps its progress under keys with a '-nieuw' suffix: the keys of the first version of
 // the story ('gde-save-v1', ...) stay as they were and are never deleted; oudmigratie.js copies
 // what a player keeps (the save, the prestaties) over once (#187).
-const ARC_KEYS = ['save', 'saveBackup', 'achievements', 'pigeon', 'flavour', 'banter', 'introSeen', 'wijkenSeen', 'radioHistory', 'saveSlots'];
+const ARC_KEYS = ['save', 'saveBackup', 'saveUnloadBuffer', 'saveIdbMigrated', 'achievements', 'pigeon', 'flavour', 'banter', 'introSeen', 'wijkenSeen', 'radioHistory', 'saveSlots'];
 const ARC_SUFFIX = '-nieuw';
 
 export const BASE_KEYS = {
@@ -131,17 +131,22 @@ export const BASE_KEYS = {
   exploration: 'gde-verkenning-v1',
   // which save the kept progress belongs to (savescope.js, 22-11): per player and per device, never part of a savegame, no network message
   saveScope: 'gde-save-scope',
-  // the IndexedDB database with the three automatic saves, the quick save and the own saves per game (savestoreidb.js, 11-12): new, no legacy
-  // name; the running save itself stays under 'save' / the slot keys
+  // the IndexedDB database with per-game saves (savestoreidb.js, stays at v1 so downgrades keep working)
   saveStore: 'gde-saves',
+  // separate IndexedDB database for dynamic top-level save slots (slotstore.js, v1)
+  slotStore: 'gde-save-slots-db',
+  // synchronous beforeunload/pagehide autosave safety buffer replayed into IndexedDB on next boot (slotstore.js)
+  saveUnloadBuffer: 'gde-save-unload',
+  // one-time marker set only after localStorage -> IndexedDB slot migration commits and verifies read-back
+  saveIdbMigrated: 'gde-save-idb-migrated',
 };
 
 export const KEYS = Object.fromEntries(Object.entries(BASE_KEYS).map(([k, v]) => [k, ARC_KEYS.includes(k) ? v + ARC_SUFFIX : v]));
 
-// Save slot n (#208): slot 1 is the one save every player already has (KEYS.save), so
-// nothing needs moving; slots 2.. get their own key. The recovery copy is the previous
-// good write of the same slot. Both follow the story arc, like KEYS.save.
-export const MAX_SLOTS = 8;
+// Save slot n (#208, dynamic IndexedDB slots): slot 1 keeps the legacy key (KEYS.save),
+// slots 2.. use dynamic positive integer IDs without an upper cap. LEGACY_SLOT_SCAN_MAX is
+// used only for one-time migration and scanning pre-existing localStorage keys 1..8.
+export const LEGACY_SLOT_SCAN_MAX = 8;
 export const slotKey = (n) => (n === 1 ? KEYS.save : `gde-save-slot-${n}${ARC_SUFFIX}`);
 // The small screenshot on a savegame card: its own key, never part of the save itself,
 // so a full storage or a lost thumbnail can not touch a savegame.

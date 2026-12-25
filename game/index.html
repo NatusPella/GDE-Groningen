@@ -250,11 +250,11 @@
   }
   window.__gdeModuleFout = function () { toon('Het spel kon niet worden geladen (een bestand ontbreekt of de verbinding viel weg).'); };
   // een mislukte modulegrafiek meldt zich op het script-element; geen onerror-attribuut, dat houdt de CSP tegen (#1602)
-  addEventListener('error', function (e) { var el = e.target; if (el && el.tagName === 'SCRIPT' && /js\/main\.js/.test(el.src)) window.__gdeModuleFout(); }, true);
+  addEventListener('error', function (e) { var el = e.target; if (el && el.tagName === 'SCRIPT' && /js\/(?:boot|main)\.js/.test(el.src)) window.__gdeModuleFout(); }, true);
   var t = setTimeout(function () { toon('Het laden duurt te lang of is mislukt.'); }, BOOT_SEC * 1000);
   window.__gdeBootGezien = function () { clearTimeout(t); done = true; };
 })();
 </script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>

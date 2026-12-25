@@ -53,11 +53,12 @@ const kies = (ls, keuze) => {
   ok(S.isFresh(ls) && p === 3 && S.readSlot(ls, p).state === 'leeg', 'Nieuw spel wint van de eerder gekozen plek: een lege plek, de boot begint daar');
   ok(JSON.stringify(ruw(ls)) === JSON.stringify(voor), 'de oude saves zijn ongewijzigd');
 }
-// C: geen vrije plek: er gebeurt niets en het menu zegt waarom
+// C: 8 plekken bezet: dynamische 9e plek, geen overschrijving van 1..8
 {
   const ls = new Mem(); for (let i = 1; i <= 8; i++) S.writeSlot(ls, i, save(i));
-  const voor = JSON.stringify([...ls.m.entries()]);
+  const before = Array.from({ length: 8 }, (_, i) => S.readSlot(ls, i + 1).data.money);
   const g = kies(ls, 'nieuw');
-  ok(g.actie === 'vol' && /Alle plekken/.test(g.tekst) && JSON.stringify([...ls.m.entries()]) === voor, 'vol: geen stille overschrijving, de opslag blijft zoals hij was');
+  ok(g.actie === 'nieuwe-plek' && S.activeSlot(ls) === 9 && S.isFresh(ls), 'met 8 plekken bezet maakt Nieuw spel dynamisch plek 9');
+  ok(Array.from({ length: 8 }, (_, i) => S.readSlot(ls, i + 1).data.money).join() === before.join(), 'alle 8 bestaande spellen blijven ongewijzigd');
 }
 console.log(`samenkeuze_opslag_test: ${n} controles ok`);

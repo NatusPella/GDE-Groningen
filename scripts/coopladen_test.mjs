@@ -132,13 +132,13 @@ ok(() => assert.match(css, /#saveslots \.ssl-modal \.ssl-box \{[^}]*overflow-y: 
 ok(() => assert.match(ui, /act === 'delete' && cur\) \{[\s\S]{0,300}if \(spelDatNuLoopt\(cur\)\) \{ over = null; message = NU_SPEL_NIET_WEG; render\(\{ more: cur\.n \}\); return; \}/), 'slotpaneel: het spel dat nu loopt kan niet verwijderd worden (#564)');
 ok(() => assert.match(ui, /act === 'delete' && cur\) \{[\s\S]{0,1200}act: 'delete', wat: 'Dit opgeslagen spel verwijderen'/), 'slotpaneel: verwijderen van het actieve slot vraagt tijdens een sessie om bevestiging');
 ok(() => assert.match(ui, /act === 'delete-ok' && cur\) \{[\s\S]{0,400}act: 'delete', wat: 'Dit opgeslagen spel verwijderen'/), 'slotpaneel: bevestigen van verwijderen vraagt hetzelfde');
-ok(() => assert.match(ui, /act === 'newfull-ok' && coopSessieLoopt\(world\)\) \{[\s\S]{0,300}act: 'new', wat: 'Een nieuw spel beginnen'/), 'slotpaneel: nieuw spel vraagt tijdens een sessie om bevestiging');
+ok(() => assert.match(ui, /act === 'new'\) \{[\s\S]{0,300}coopSessieLoopt\(world\)[\s\S]{0,160}act: 'new', wat: 'Een nieuw spel beginnen'/), 'slotpaneel: nieuw spel vraagt tijdens een sessie om bevestiging');
 ok(() => {
   const actie = ui.slice(ui.indexOf("act === 'coop-actie-ok'"), ui.indexOf('file.addEventListener'));
   assert.match(actie, /runCoopStop\(world, \{/, 'slotpaneel: de bevestiging gebruikt de vaste volgorde');
   assert.match(actie, /stop: stopCoopNet,/, 'slotpaneel: eerst de sessie');
   assert.match(actie, /save: \(\) => saveGame\(world, \{ toast: false \}\)/, 'slotpaneel: dan bewaren');
-  assert.match(actie, /S\.deleteSlot\(null, active\.n\)/, 'slotpaneel: daarna maakt nieuw spel de actieve plek vrij');
+  assert.match(actie, /if \(doel\.act === 'new'\) \{[\s\S]{0,120}opts\.onNew/, 'slotpaneel: daarna start nieuw spel zonder de actieve plek te wissen');
   assert.match(actie, /S\.deleteSlot\(null, doelSlot\.n\)/, 'slotpaneel: daarna wordt het gekozen opgeslagen spel verwijderd');
   assert.doesNotMatch(actie, /COOP_NIEUW_TEKST|COOP_WISSEN_TEKST/, 'slotpaneel: geen blokkade meer');
 }, 'slotpaneel: de actie volgt na stop en bewaren');
