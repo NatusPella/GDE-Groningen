@@ -21,7 +21,7 @@ let fails = 0;
 const ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails++; };
 
 const base = pathToFileURL(path.join(root, 'game') + path.sep).href;
-const html = fs.readFileSync(path.join(root, 'game', 'index.html'), 'utf8').replace('<script type="module" src="js/main.js"></script>', '');
+const html = fs.readFileSync(path.join(root, 'game', 'index.html'), 'utf8').replace('<script type="module" src="js/boot.js"></script>', '');
 const js = (f) => pathToFileURL(path.join(root, 'game', 'js', f)).href;
 
 function run(w, h, naam) {

@@ -56,7 +56,7 @@ function meanLuma(png, x0, y0, x1, y1) {
 
 const base = pathToFileURL(path.join(root, 'game') + path.sep).href;
 // zonder main.js: alleen de stijlbladen en de markup tellen, het spel zelf hoeft niet te booten (dat scheelt per beeld ruim 10 s)
-const html = fs.readFileSync(path.join(root, 'game', 'index.html'), 'utf8').replace('<script type="module" src="js/main.js"></script>', '');
+const html = fs.readFileSync(path.join(root, 'game', 'index.html'), 'utf8').replace('<script type="module" src="js/boot.js"></script>', '');
 const { hoofdmenuHtml } = await import(pathToFileURL(path.join(root, 'game', 'js', 'launchchoiceui.js')).href);
 const { menuItems } = await import(pathToFileURL(path.join(root, 'game', 'js', 'hoofdmenu.js')).href);
 const { versionLabel } = await import(pathToFileURL(path.join(root, 'game', 'js', 'menumodels.js')).href);

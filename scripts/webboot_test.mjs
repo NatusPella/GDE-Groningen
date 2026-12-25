@@ -11,7 +11,7 @@ const startAt = boot.indexOf('start();');
 const workerAt = boot.indexOf('worker().then');
 ok(startAt >= 0 && workerAt > startAt, 'start() gaat voor de service worker', `start ${startAt}, worker ${workerAt}`);
 ok(!/\.then\(start\)/.test(boot), 'de boot wacht niet meer op de service worker');
-ok((src.match(/import\('\.\/js\/main\.js'\)/g) || []).length === 1, 'één module-entry');
+ok((src.match(/import\('\.\/js\/boot\.js'\)/g) || []).length === 1, 'één module-entry');
 console.log('#657 meting: start() voor worker(); de eerste module wacht niet meer op de SW (was: register + update + controllerchange, tot 10,5 s)');
 console.log(`${n - fails}/${n} webboot`);
 process.exit(fails ? 1 : 0);

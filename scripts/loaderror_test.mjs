@@ -29,7 +29,7 @@ ok(() => {
 function draai(glBeschikbaar) {
   const bron = fs.readFileSync(path.join(ROOT, 'web/web.js'), 'utf8')
     .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''").replace('__GDE_HOME__', "''").replace('__GDE_SILENT__', 'false')
-    .replace("import('./js/main.js')", "__importeer('./js/main.js')");
+    .replace("import('./js/boot.js')", "__importeer('./js/boot.js')");
   const status = { textContent: '', classList: { s: new Set(), add(c) { this.s.add(c); }, contains(c) { return this.s.has(c); } } };
   const geladen = [];
   class HTMLMediaElement { get src() { return ''; } set src(v) { /* nep */ } play() { return Promise.resolve(); } pause() { /* nep */ } }
@@ -63,7 +63,7 @@ ok(() => {
 }, 'web.js zonder WebGL');
 ok(() => {
   const r = draai(true);
-  assert.deepEqual(r.geladen, ['./js/main.js'], 'met WebGL start het spel');
+  assert.deepEqual(r.geladen, ['./js/boot.js'], 'met WebGL start het spel');
   assert.ok(!r.status.classList.contains('error'));
 }, 'web.js met WebGL');
 
