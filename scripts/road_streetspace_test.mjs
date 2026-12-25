@@ -36,6 +36,14 @@ const box = (x0, y0, x1, y1) => ({ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
   ok(open.width === 5, 'met één gevel blijft de breedte');
 }
 
+// een schuurtje vlak naast de hartlijn, tussen de meetpunten door: niet zo breed vullen dat het diep in de rijbaan staat (#1846)
+{
+  const r = { pts: [[0, 0], [60, 0]], type: 'living_street', cat: 'minor', width: 4, widthSrc: 'class', sw: SW.NONE };
+  const box2 = (x0, y0, x1, y1) => ({ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]] });
+  fitStreetSpace([r], [box2(-5, -14, 65, -4.6), box2(-5, 4.6, 65, 14), box2(8, 1.2, 11, 4)]);
+  ok(r.width <= 2 * (1.2 + 2) && r.width >= 4, 'de breedte houdt rekening met het schuurtje', r.width);
+}
+
 // de echte Weeshuisgang uit een gebouwde wereld (alleen lezen)
 const W = process.env.GAME_WORLD;
 if (W && fs.existsSync(path.join(W, 'index.json'))) {

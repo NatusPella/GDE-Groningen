@@ -16,7 +16,7 @@ import { polygonBounds } from '../../game/js/util.js';
 import { SW } from '../../game/js/roadrules.js';
 import { onePack } from './road_facades.mjs';
 
-export const STREETSPACE = { REACH: 8, MARGIN: 0.2, MIN_W: 3, MAX_W: 9, MAX_SHIFT: 2.5, MIN_SEG: 3 };
+export const STREETSPACE = { REACH: 8, MARGIN: 0.2, MIN_W: 3, MAX_W: 9, MAX_SHIFT: 2.5, MIN_SEG: 3, NEAR: 1.5, DEEP: 2 };
 const ALLEY_TYPES = new Set(['living_street', 'pedestrian']);
 
 // Doet deze weg mee? Een steeg (svc alley), een woonerf, een voetgangersstraat, of een dienstweg/woonstraat die OSM zonder
@@ -48,6 +48,26 @@ function rayToFacade(grid, mx, my, nx, ny, reach) {
 
 const key = (p) => Math.round(p[0] * 100) + ',' + Math.round(p[1] * 100);
 const r2 = (v) => Math.round(v * 100) / 100;
+
+// de kleinste afstand van een gevel (om de halve meter bemonsterd) tot de hartlijn P, of reach
+function nearestFacade(grid, P, reach) {
+  let best = reach;
+  for (let i = 0; i + 1 < P.length; i++) {
+    const [ax, ay] = P[i], dx = P[i + 1][0] - ax, dy = P[i + 1][1] - ay, L2 = dx * dx + dy * dy || 1e-9;
+    for (const b of grid.query(Math.min(ax, ax + dx) - reach, Math.min(ay, ay + dy) - reach, Math.max(ax, ax + dx) + reach, Math.max(ay, ay + dy) + reach)) {
+      const R = b.pts;
+      for (let q = 0; q < R.length; q++) {
+        const u = R[q], v = R[(q + 1) % R.length], n = Math.max(1, Math.ceil(Math.hypot(v[0] - u[0], v[1] - u[1]) / 0.5));
+        for (let k = 0; k < n; k++) {
+          const x = u[0] + ((v[0] - u[0]) * k) / n, y = u[1] + ((v[1] - u[1]) * k) / n;
+          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2));
+          best = Math.min(best, Math.hypot(ax + dx * t - x, ay + dy * t - y));
+        }
+      }
+    }
+  }
+  return best;
+}
 
 // roads: rijen van de wereldbouwer (worden ter plekke aangepast); buildings: voetafdrukken zoals ze getekend worden.
 // Geeft { fitted, moved, widened } terug.
@@ -95,8 +115,12 @@ export function fitStreetSpace(roads, buildings, S = STREETSPACE) {
     const half = gaps.reduce((t, g) => t + g[1], 0) / 2;
     let acc = 0, gap = gaps[0][0];
     for (const g of gaps) { acc += g[1]; if (acc >= half) { gap = g[0]; break; } }
-    const w = r2(Math.max(S.MIN_W, Math.min(S.MAX_W, gap - S.MARGIN)));
+    let w = r2(Math.max(S.MIN_W, Math.min(S.MAX_W, gap - S.MARGIN)));
     const before = r.width || 0;
+    // een hoek of schuurtje vlak naast de hartlijn (tussen de meetpunten door): smallen kan daar niet (road_facades.mjs laat
+    // zo'n pand staan als doorgang), dus niet zo breed vullen dat het DEEP m of meer in de rijbaan steekt (#1846)
+    const near = nearestFacade(grid, np, w / 2);
+    if (near < S.NEAR) w = Math.min(w, r2(Math.max(before, 2 * (near + S.DEEP - 0.1))));
     if (moved) { r.pts = np; out.moved++; }
     if (w > before + 0.3) { r.width = w; r.widthSrc = 'gevels'; out.widened++; }
     r.sw = (r.sw || 0) | SW.NONE;

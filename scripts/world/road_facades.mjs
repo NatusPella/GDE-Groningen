@@ -35,7 +35,7 @@ export function onePack(P) {
   const m = PACK_MARGIN, px = (x) => Math.floor(tileIndexX(x) / PACK), py = (y) => Math.floor(tileIndexY(y) / PACK);
   return px(x0 - m) === px(x1 + m) && py(y0 - m) === py(y1 + m);
 }
-export const FACADE = { OVER_M2: 8, SHARE: 0.2, MARGIN: 0.1, MIN_W: 3.5, MIN_W_MINOR: 3, HARD_LANE_W: 2.6, PAD: 1, STEP: 1.4, TAPER_L: 4, MIN_PIECE: 0.5 };
+export const FACADE = { OVER_M2: 8, SHARE: 0.2, MARGIN: 0.1, MIN_W: 3.5, MIN_W_MINOR: 3, HARD_LANE_W: 2.6, PAD: 1, STEP: 1.4, TAPER_L: 4, MIN_PIECE: 0.5, DEEP: 2 };
 const CAR = new Set(['major', 'normal', 'minor']);
 const SKIP_TYPES = new Set(['roof', 'houseboat']);
 
@@ -135,7 +135,8 @@ export function intrusion(A, hw, b, F = FACADE) {
     if (project(A, x, y).d < hw) hit++;
   }
   const over = n ? (hit / n) * area : 0, share = n ? hit / n : 0;
-  if (over <= F.OVER_M2 && share <= F.SHARE) return null;
+  // (a corner DEEP m or more into a street that fills the gap, 9 m wide, is small in area but in the way all the same: #1846)
+  if (over <= F.OVER_M2 && share <= F.SHARE && hw - dmin < F.DEEP) return null;
   const runs = [];
   for (const [s, d] of on.sort((p, q) => p[0] - q[0])) {
     const r = runs[runs.length - 1];

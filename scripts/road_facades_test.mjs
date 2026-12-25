@@ -60,6 +60,12 @@ function chain(roads) {
   ok(at(80) === 6.5, 'midden voor het voorplein op breedte', at(80));
   chain(roads);
 }
+// 1c. a filled street (9 m): a corner 2.5 m into the carriageway narrows it, however small its area (#1846)
+{
+  const roads = [street([[0, 0], [100, 0]], { width: 9, widthSrc: 'gevels' })];
+  narrowRoadsAtFacades(roads, [house(rect(40, 2, 2, 6))]);
+  ok(Math.min(...roads.map((r) => r.width)) < 4, 'een diepe hoek smalt de gevulde straat', Math.min(...roads.map((r) => r.width)));
+}
 // 2. the free distance decides: a facade at 2.5 m gives a street of 4.8 m, a service road never below 3 m
 {
   const roads = [street([[0, 0], [100, 0]])];
