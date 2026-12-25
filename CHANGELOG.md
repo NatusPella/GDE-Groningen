@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het kaartje "Loop naar de spelerspoort en druk E" staat er niet meer zolang het verhaal voetbal nog niet heeft geopend; E deed daar dan niets. Samen spelen: elke speler volgt zijn eigen verhaalstand.
+
 ## [0.72.0] - 2026-12-25
 - Sneller en lichter: de bomen en lantaarnpalen van de gemeente staan alleen nog binnen de stadskaart, zodat het spel bij het opstarten veel minder kaart vasthoudt. Samen spelen: lokaal bij iedereen.
 - Toetsaanwijzingen staan nu overal als toetsplaatje of knop die past bij wat je gebruikt (toetsenbord, controller of aanraakscherm) en volgen je eigen toetsinstellingen; "Klik op" is in de kaartuitleg "Kies" geworden. Samen spelen: ieder ziet de aanwijzingen voor het eigen apparaat.

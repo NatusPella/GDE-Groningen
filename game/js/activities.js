@@ -723,7 +723,7 @@ export function activityPrompt(w) {
 export function activitySecondary(w) {
   if (current()) return [];
   const out = [];
-  for (const a of relevantActivities(LIST, hoofdspeler(w))) if (a.secondary) out.push(...a.secondary(w));
+  for (const a of relevantActivities(LIST, hoofdspeler(w))) if (a.secondary && activityVisible(a.id)) out.push(...a.secondary(w)); // the card promises {E}: same gate as the key
   return out;
 }
 
