@@ -174,7 +174,7 @@ shot('opgeslagen-spellen', async () => {
     w.money = 450 + n * 175;
     SG.saveGame(w, { toast: true }); await sleep(1500); // toast: de miniatuur wordt dan altijd genomen (anders hooguit om de 45 s)
     if (n > 1) {
-      const data = JSON.parse(localStorage.getItem('gde-save-v1-nieuw')); const thumb = S.readThumb(null, 1);
+      const data = S.readSlot(null, 1).data; const thumb = S.readThumb(null, 1);
       S.writeSlot(null, n, { ...data, speeltijd: 400 + n * 2300, savedAt: Date.now() - (n - 1) * 7 * 3600000, character: n % 2 ? 'tammo' : 'anita' });
       if (thumb) S.writeThumb(null, n, thumb);
     }

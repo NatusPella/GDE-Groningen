@@ -13,6 +13,7 @@
 // migrates, and logs a report. `console.log('[storytest-capture] name')`
 // makes the desktop app save a screenshot per step.
 
+import { getActiveSlotStorage } from './slotstore.js';
 import { skipCinematic, isCinematicActive, cinematicPoseIssues } from './cinematics.js';
 import { KEYS } from './storagekeys.js';
 import { FLAGS } from './devflags.js';
@@ -1146,7 +1147,7 @@ export async function runStoryTest(world) {
         world.money = money;
         // the new arc's own save loads and keeps its arc
         saveGame(world, { toast: false });
-        check('a new-arc save carries its arc', JSON.parse(localStorage.getItem(KEYS.save) || 'null')?.arc === 'nieuw', String(localStorage.getItem(KEYS.save)).slice(0, 80));
+        check('a new-arc save carries its arc', JSON.parse(getActiveSlotStorage().getItem(KEYS.save) || 'null')?.arc === 'nieuw', String(getActiveSlotStorage().getItem(KEYS.save)).slice(0, 80)); // #1820: de spellen staan in IndexedDB, niet meer rechtstreeks in localStorage
         check('a new-arc save loads again', loadLatestSave(world) === true);
       } else {
         applySave(world, { v: 1, money: 1234, missions: { index: 3, completed: [0, 1, 2], seen: [0, 1, 2] }, shops: null });
