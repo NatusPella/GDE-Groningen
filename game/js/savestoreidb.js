@@ -7,15 +7,15 @@
 import { makeSaveStore } from './savestore.js';
 import { KEYS } from './storagekeys.js';
 
-export const DB_NAAM = KEYS.saveStore;
-export const DB_VERSIE = 1;
-export const SLOT_DB_NAAM = KEYS.slotStore;
-export const SLOT_DB_VERSIE = 1;
-export const SLOT_STORES = Object.freeze(['slots', 'slotRecovery', 'slotThumbs', 'slotScope']);
+const DB_NAAM = KEYS.saveStore;
+const DB_VERSIE = 1;
+const SLOT_DB_NAAM = KEYS.slotStore;
+const SLOT_DB_VERSIE = 1;
+const SLOT_STORES = Object.freeze(['slots', 'slotRecovery', 'slotThumbs', 'slotScope']);
 const OPEN_TIMEOUT_MS = 3000;
 const INDEX_KEY = '__index__';
 
-export function makeSlotConflictError(current = null) {
+function makeSlotConflictError(current = null) {
   const e = new Error('slot modified by another window');
   e.name = 'SlotConflictError';
   e.conflict = true;
@@ -55,7 +55,7 @@ function createOpener(idb, { dbName, version, onUpgrade, timeoutMs = OPEN_TIMEOU
     try { t = db.transaction(stores, mode); } catch (e) { rej(e); return; }
     const fail = (err) => {
       customErr = err;
-      try { t.abort(); } catch (e) { /* already aborting */ }
+      try { t.abort(); } catch (e) { customErr = customErr || e; }
     };
     t.oncomplete = () => res(uit.v);
     t.onerror = () => rej(customErr || t.error || new Error('indexeddb'));
@@ -139,7 +139,7 @@ function parseIndexObj(raw) {
       if (d.fresh === true) idx.fresh = true;
       if (d.stay === true) idx.stay = true;
     }
-  } catch (e) { /* use default */ }
+  } catch (e) { return { active: 1, names: {}, ids: [] }; }
   return idx;
 }
 
@@ -149,7 +149,7 @@ function pickFreeFromSets(used, want = 0) {
   return 0;
 }
 
-export function makeSlotIdbBackend(idb = (typeof indexedDB !== 'undefined' ? indexedDB : null), opts = {}) {
+function makeSlotIdbBackend(idb = (typeof indexedDB !== 'undefined' ? indexedDB : null), opts = {}) {
   const opener = opts._opener || createSlotOpener(idb, opts);
   if (!opener) return null;
   const { tx } = opener;
@@ -255,7 +255,7 @@ export function makeSlotIdbBackend(idb = (typeof indexedDB !== 'undefined' ? ind
 }
 
 // Pure in-memory slot backend matching makeSlotIdbBackend's contract (for Node unit tests)
-export function memorySlotBackend({ quota = Infinity, failOnBatch = false } = {}) {
+function memorySlotBackend({ quota = Infinity, failOnBatch = false } = {}) {
   const stores = { slots: new Map(), slotRecovery: new Map(), slotThumbs: new Map(), slotScope: new Map() };
   const totalSize = () => {
     let s = 0;
@@ -379,6 +379,10 @@ export function getSlotIdbBackend() {
   }
   return slotBackend;
 }
+getSlotIdbBackend._test = {
+  DB_NAAM, DB_VERSIE, SLOT_DB_NAAM, SLOT_DB_VERSIE, SLOT_STORES,
+  makeSlotConflictError, makeSlotIdbBackend, memorySlotBackend,
+};
 
 // Requests persistent storage once so the browser does not evict saves under disk pressure.
 let persistGevraagd = false;

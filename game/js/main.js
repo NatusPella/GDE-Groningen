@@ -1,6 +1,6 @@
 // first: copies the pre-0.29 'gte-*' storage keys before any module reads them
 import './storagekeys.js';
-import './savescopeactivate.js'; // 22-11: de voortgang van de save die opent (prestaties, kaart, gebieden, garage, enz.) komt in de werksleutels, vóór elke andere module
+import { activateBootScope } from './savescopeactivate.js'; // 22-11: de voortgang van de save die opent (prestaties, kaart, gebieden, garage, enz.) komt in de werksleutels, vóór elke andere module
 import { hoofdspeler } from './players.js';
 import { createCadence, SIM_RATES } from './simcadence.js';
 import { createSimKern, createPoseTrack } from './simkern.js';
@@ -15,7 +15,7 @@ import './geokernels.js'; // registers the geometry kernels with geojobs.js
 import { setErrorContext, addReportExtra } from './errorlog.js';
 import { saveDiagLines } from './savediag.js';
 import { readSlot } from './saveslots.js';
-import { initSlotStore, getActiveSlotStorage } from './slotstore.js';
+import { getActiveSlotStorage } from './slotstore.js';
 import { initGpuHerstelInfo } from './gpuherstelinfo.js';
 import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
 import { bindCoop } from './coopglue.js';
@@ -1013,9 +1013,9 @@ async function boot() {
   window.__gdeBoot = true; // P28: de wachter in index.html ziet dat de modules geladen zijn
   if (typeof window.__gdeBootGezien === 'function') window.__gdeBootGezien();
   markLoad('boot');
-  // Slot store was already initialized by savescopeactivate.js (top-level await before module reads);
+  // Slot store & scope were already initialized by savescopeactivate.js (top-level await before module reads);
   // awaiting here ensures readiness even if a test invokes boot() directly.
-  try { await initSlotStore(); } catch (e) { console.warn('slot-opslag starten mislukt', e); }
+  try { await activateBootScope(); } catch (e) { console.warn('slot-opslag starten mislukt', e); }
   // opdracht 21-11: the bar knows every step of the start from the first moment; it is full only when the last one is done
   setBootPlan({ warm: BOOT_WARM_ROUTE, openings: !!FLAGS.warmfilm, geluid: !(FLAGS.stil && !FLAGS.audiograf) });
   setBootStep('kaart', 0);

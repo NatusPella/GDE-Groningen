@@ -18,7 +18,7 @@ export const SCOPED_KEYS = [
   'help', 'wijkenSeen',
 ];
 const META_KEY = KEYS.saveScope;
-export const stashKey = (n, k) => `gde-scope-${n}:${k}`;
+const stashKey = (n, k) => `gde-scope-${n}:${k}`;
 const workKeys = () => SCOPED_KEYS.map((k) => KEYS[k]).filter(Boolean);
 
 const get = (ls, k) => { try { return ls.getItem(k); } catch (e) { return null; } };
@@ -84,22 +84,10 @@ export function forkScope(ls, newN, stashLs = ls) {
   if (stash !== ls) writeOwner(stash, newN);
 }
 
-// Async IndexedDB-backed scope helpers: stash inactive slot progress in IndexedDB and await commit.
+// Async IndexedDB-backed scope helper: stash inactive slot progress in IndexedDB and await commit.
 export async function activateScopeAsync(ls, want, legacyOwner = 0, stashLs = getActiveSlotStorage()) {
   const res = activateScope(ls, want, legacyOwner, stashLs || ls);
   if (stashLs && stashLs._isIdbAdapter && typeof stashLs.flush === 'function') await stashLs.flush();
   else await flushSlotWrites();
   return res;
-}
-
-export async function dropScopeAsync(ls, n, stashLs = getActiveSlotStorage()) {
-  dropScope(ls, n, stashLs || ls);
-  if (stashLs && stashLs._isIdbAdapter && typeof stashLs.flush === 'function') await stashLs.flush();
-  else await flushSlotWrites();
-}
-
-export async function forkScopeAsync(ls, newN, stashLs = getActiveSlotStorage()) {
-  forkScope(ls, newN, stashLs || ls);
-  if (stashLs && stashLs._isIdbAdapter && typeof stashLs.flush === 'function') await stashLs.flush();
-  else await flushSlotWrites();
 }

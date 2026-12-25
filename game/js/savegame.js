@@ -277,7 +277,7 @@ export async function startNewSlotAsync(name) {
   liftBootBlock();
   try {
     if (typeof localStorage !== 'undefined') await activateScopeAsync(localStorage, n);
-  } catch (e) { /* ignore */ }
+  } catch (e) { console.warn('save-voortgang: wisselen mislukt', e); }
   try { await flushSlotWrites(); } catch (e) { return false; }
   return true;
 }
@@ -447,15 +447,15 @@ export function saveGameEchtBewaard(w = world) {
 export function saveGame(w = world, { toast = true, manual = false, autoPunt = false, unload = false, force = false } = {}) {
   if (!w) return false;
   laatsteSave = null;
-  if (isSlotStoreUnavailable()) {
-    markSaveBroken(saveFailText({ unavailable: true }));
-    if (manual && w.addMessage) w.addMessage(UNAVAILABLE_STATUS_TEKST, 8, { key: 'save-broken', exact: true });
-    return false;
-  }
   // #1073: na een mislukte lading met een kapotte terugval bewaart niets; de vorige slot blijft heel
   if (bewarenUit) {
     if (manual && w.addMessage) w.addMessage(bewarenUitTekst, 8, { key: 'laden-mislukt' });
     return !manual;
+  }
+  if (isSlotStoreUnavailable()) {
+    markSaveBroken(saveFailText({ unavailable: true }));
+    if (manual && w.addMessage) w.addMessage(UNAVAILABLE_STATUS_TEKST, 8, { key: 'save-broken', exact: true });
+    return false;
   }
   // coöp (#95): de host bewaart zoals altijd; een gast bewaart het verhaal van de host niet,
   // alleen wat hij zelf verdiende komt in zijn eigen save (saveGuestEarnings)

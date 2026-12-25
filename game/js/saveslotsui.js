@@ -23,7 +23,8 @@ import { saveFailReason, saveGame, saveGameAsync, loadSlot, readSave, bindSlot, 
 import { getSaveStore } from './savestoreidb.js'; // 11-12: de automatische en eigen saves van een spel
 import { spelIdVanSlot, verwijderSpelSaves, bewaardFoutTekst } from './savebewaard.js';
 import { voorgesteldeNaam, NAAM_MAX as SAVE_NAAM_MAX, SOORT_LABEL } from './savestore.js';
-import { forkScopeAsync } from './savescope.js';
+import { forkScope } from './savescope.js';
+import { getActiveSlotStorage, flushSlotWrites } from './slotstore.js';
 import { LEGACY_CARD } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { keyLabelHtml } from './keycap.js';
 import { exporteerBestand } from './saveexport.js'; // #1610: Android deelt het bestand, de rest downloadt
@@ -473,6 +474,7 @@ export function openSaveSlots(opts = {}) {
     if (act === 'back') { const m = over && over.n; over = null; render({ more: m }); return; }
     if (act === 'new') {
       if (S.isSlotStoreUnavailable()) { say(S.getUnavailableStatusText()); return; }
+      if (coopSessieLoopt(world)) { over = { n: 0, kind: 'coop-actie', act: 'new', wat: 'Een nieuw spel beginnen' }; render(); return; }
       if (mode === 'start') { close(() => { if (opts.onNew) opts.onNew(); }); return; }
       if (world && world.pigeonMode) { say(bewaardFoutTekst('duif')); return; }
       // #565: een gast bewaart alleen in een bestaand opgeslagen spel; een lege plek wordt een dode
@@ -496,7 +498,8 @@ export function openSaveSlots(opts = {}) {
           if (rootEl) render();
           return;
         }
-        await forkScopeAsync(localStorage, m).catch(() => {}); // 22-11: pas na het opslaan: het lopende spel gaat verder als de nieuwe save en erft de voortgang
+        forkScope(localStorage, m, getActiveSlotStorage()); // 22-11: pas na het opslaan: het lopende spel gaat verder als de nieuwe save en erft de voortgang
+        await flushSlotWrites().catch(() => {});
         bezig = false;
         sel = m; message = 'Opgeslagen.';
         if (rootEl) render({ slot: m });

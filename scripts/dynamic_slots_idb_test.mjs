@@ -8,13 +8,19 @@ import { fileURLToPath } from 'node:url';
 import { KEYS, slotKey, slotRecoveryKey, slotThumbKey } from '../game/js/storagekeys.js';
 import { SAVE_VERSION } from '../game/js/savemigrate.js';
 import { ARC_ID } from '../game/js/storyarc.js';
-import { memorySlotBackend, SLOT_STORES, DB_NAAM, DB_VERSIE, SLOT_DB_NAAM, SLOT_DB_VERSIE } from '../game/js/savestoreidb.js';
+import { getSlotIdbBackend } from '../game/js/savestoreidb.js';
+const { memorySlotBackend, SLOT_STORES, DB_NAAM, DB_VERSIE, SLOT_DB_NAAM, SLOT_DB_VERSIE } = getSlotIdbBackend._test;
 import {
-  initSlotStore, migrateLocalToIdb, writeUnloadBuffer, clearUnloadBuffer, replayUnloadBuffer,
-  createIdbStorageAdapter, getActiveSlotStorage, getSlotStorageMode, isIdbSlotMode, isSlotStoreUnavailable,
-  getFallbackStatusText, getUnavailableStatusText, FALLBACK_STATUS_TEKST, UNAVAILABLE_STATUS_TEKST,
-  setSlotWriteErrorHandler, resetSlotStoreForTest, flushSlotWrites, trackSlotWrites,
+  initSlotStore, writeUnloadBuffer, clearUnloadBuffer,
+  getActiveSlotStorage, getSlotStorageMode, isIdbSlotMode, isSlotStoreUnavailable,
+  getFallbackStatusText, getUnavailableStatusText, UNAVAILABLE_STATUS_TEKST,
+  setSlotWriteErrorHandler, flushSlotWrites, trackSlotWrites,
 } from '../game/js/slotstore.js';
+const {
+  FALLBACK_STATUS_TEKST, migrateLocalToIdb, replayUnloadBuffer,
+  createIdbStorageAdapter, resetSlotStoreForTest,
+} = initSlotStore._test;
+const stashKey = (n, k) => `gde-scope-${n}:${k}`;
 import { activateBootScope } from '../game/js/savescopeactivate.js';
 import * as S from '../game/js/saveslots.js';
 import * as SC from '../game/js/savescope.js';
@@ -63,7 +69,7 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
     S.writeSlot(ls, i, save(i * 100, { savedAt: 1000 + i * 10 }));
     S.writeSlot(ls, i, save(i * 100 + 50, { savedAt: 2000 + i * 10 })); // creates recovery copy too
     S.writeThumb(ls, i, jpg);
-    ls.setItem(SC.stashKey(i, KEYS.achievements), JSON.stringify({ slot: i }));
+    ls.setItem(stashKey(i, KEYS.achievements), JSON.stringify({ slot: i }));
   }
   S.writeBackupOnce(ls, JSON.stringify(save(777)), 8, 500);
   ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 8 }));
@@ -84,7 +90,7 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   ok(ls.getItem(KEYS.saveIdbMigrated) === '1', 'migration flag persisted in localStorage');
   ok(ls.getItem(slotKey(1)) !== null && ls.getItem(slotKey(8)) !== null, 'legacy slot keys preserved in localStorage for downgrade');
   ok(ls.getItem(slotRecoveryKey(1)) !== null && ls.getItem(slotThumbKey(1)) !== null, 'legacy recovery and thumb keys preserved');
-  ok(ls.getItem(SC.stashKey(3, KEYS.achievements)) !== null, 'legacy scoped stash keys preserved');
+  ok(ls.getItem(stashKey(3, KEYS.achievements)) !== null, 'legacy scoped stash keys preserved');
 
   // Simulate downgrade writing a newer save to legacy localStorage slot 2, then upgrading back
   ls.setItem(slotKey(2), JSON.stringify(save(9999, { savedAt: 99_999 })));
@@ -107,7 +113,7 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   S.writeSlot(ls, 3, save(300, { savedAt: 30_000 }));
   ls.setItem(KEYS.saveScope, JSON.stringify({ v: 1, owner: 3 }));
   ls.setItem(KEYS.achievements, '{"v":1,"slot":3}');
-  ls.setItem(SC.stashKey(1, KEYS.achievements), '{"v":1,"slot":1,"precious":true}');
+  ls.setItem(stashKey(1, KEYS.achievements), '{"v":1,"slot":1,"precious":true}');
 
   // Boot 1: exact real boot order via activateBootScope()
   const b1 = await activateBootScope({ ls, backend, force: true });
@@ -373,8 +379,11 @@ ok(SLOT_STORES.includes('slots') && SLOT_STORES.includes('slotRecovery') && SLOT
   const mainSrc = fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8');
   const actSrc = fs.readFileSync(path.join(ROOT, 'game/js/savescopeactivate.js'), 'utf8');
   const achSrc = fs.readFileSync(path.join(ROOT, 'game/js/achievements.js'), 'utf8');
-  ok(mainSrc.indexOf("import './storagekeys.js'") < mainSrc.indexOf("import './savescopeactivate.js'"), 'storagekeys.js imported before savescopeactivate.js');
-  ok(mainSrc.indexOf("import './savescopeactivate.js'") < mainSrc.indexOf("import './oudmigratie.js'"), 'savescopeactivate.js imported before other modules in main.js');
+  const iKeys = mainSrc.indexOf("'./storagekeys.js'");
+  const iAct = mainSrc.indexOf("'./savescopeactivate.js'");
+  const iOud = mainSrc.indexOf("'./oudmigratie.js'");
+  ok(iKeys >= 0 && iAct > iKeys, 'storagekeys.js imported before savescopeactivate.js');
+  ok(iAct >= 0 && iOud > iAct, 'savescopeactivate.js imported before other modules in main.js');
   ok(actSrc.includes('await activateBootScope('), 'savescopeactivate.js uses top-level await so storage is ready before any module reads progress');
   ok(achSrc.includes("import './savescopeactivate.js'"), 'achievements.js awaits savescopeactivate.js before top-level loadLife() reads progress');
 

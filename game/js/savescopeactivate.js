@@ -2,9 +2,9 @@
 // de save die opent (savescope.js). Door top-level await in deze module (direct na storagekeys.js in main.js)
 // is zowel de opslag als de voortgang per save gereed vóór elke andere module zijn opslag leest.
 import './oudmigratie.js'; // de eerste-versie-migratie schrijft de save voordat we de lijst lezen
-import { initSlotStore, getActiveSlotStorage } from './slotstore.js';
+import { initSlotStore, getActiveSlotStorage, flushSlotWrites } from './slotstore.js';
 import { pickLatest, listSlots } from './saveslots.js';
-import { activateScopeAsync, readOwner } from './savescope.js';
+import { activateScope, readOwner } from './savescope.js';
 
 // Exported so tests can run the exact real startup order in Node without touching global localStorage.
 export async function activateBootScope({ ls = (typeof localStorage !== 'undefined' ? localStorage : null), backend = undefined, force = false } = {}) {
@@ -21,7 +21,10 @@ export async function activateBootScope({ ls = (typeof localStorage !== 'undefin
       const best = listSlots(null).filter((x) => x.summary).sort((a, b) => b.summary.savedAt - a.summary.savedAt)[0];
       legacy = best ? best.n : want; // geen save: het nieuwe spel neemt de gedeelde inhoud over (niets blijft onder 0 liggen)
     }
-    wissel = await activateScopeAsync(ls, want, legacy, getActiveSlotStorage());
+    const stashLs = getActiveSlotStorage();
+    wissel = activateScope(ls, want, legacy, stashLs || ls);
+    if (stashLs && stashLs._isIdbAdapter && typeof stashLs.flush === 'function') await stashLs.flush();
+    else await flushSlotWrites();
     if (wissel && wissel.failed) console.warn('save-voortgang: wisselen is niet gelukt (opslag vol of geblokkeerd); de bewaarde voortgang blijft zoals hij was');
   }
   return { init, want, wissel };

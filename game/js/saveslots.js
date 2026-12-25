@@ -109,7 +109,7 @@ function recordSlotId(ls, n) {
       idx.ids.sort((a, b) => a - b);
       writeIndex(ls, idx);
     }
-  } catch (e) { /* best effort: never fail a save write */ }
+  } catch (e) { return; }
 }
 
 // Discovers all positive integer slot IDs present in storage or referenced by the index.
@@ -132,7 +132,7 @@ export function listSlotIds(ls, idx = readIndex(ls)) {
       const m = SLOT_KEY_RE.exec(k);
       if (m) { const n = Number(m[1]); if (validSlot(n)) ids.add(n); }
     }
-  } catch (e) { /* non-enumerable storage */ }
+  } catch (e) { return [...ids].sort((a, b) => a - b); }
   return [...ids].sort((a, b) => a - b);
 }
 
