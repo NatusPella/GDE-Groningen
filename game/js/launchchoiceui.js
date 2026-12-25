@@ -4,7 +4,7 @@
 // Toetsen: pijlen en WASD, 1 en 2, Enter of spatie, Escape of Backspace (Alleen). Een controller geeft dezelfde toetsen (input.js).
 import { icoon } from './icons.js';
 import { keyLabelHtml, keyTextHtml } from './keycap.js';
-import { KEUZES, LAUNCH_TEXT, TOESTEMMING_TEKST, toetsActie, rolVoorkeur } from './launchchoice.js';
+import { KEUZES, LAUNCH_TEXT, TOESTEMMING_TEKST, INVITE_CONFIRM_TEKST, toetsActie, rolVoorkeur } from './launchchoice.js';
 import { geefToestemming, moetNaamVragen, moetToestemmingVragen } from './onlineconsent.js';
 import { openOnlineStart, meerInfoHtml, wieZietWatHtml, bindWieUitklap } from './onlineconsentui.js';
 import { getSettings } from './settings.js';
@@ -51,6 +51,21 @@ export function toestemmingHtml() {
     <div class="os-knoppen">
       <button type="button" class="os-knop os-doorgaan" data-geef aria-keyshortcuts="Enter">${esc(T.geef)} <span class="sk-toets-in">${keyTextHtml('{ENTER}')}</span></button>
       <button type="button" class="os-knop os-alleen" data-terug aria-keyshortcuts="Escape">${esc(T.terug)} <span class="sk-toets-in">${keyTextHtml('{ESC}')}</span></button>
+    </div>
+  </section>`;
+}
+
+export function inviteConfirmHtml({ code = '', inGame = false } = {}) {
+  const T = INVITE_CONFIRM_TEKST;
+  return `<section class="os-kaart sk-kaart" role="dialog" aria-modal="true" aria-labelledby="si-titel">
+    <p class="os-eb">${esc(T.eyebrow)}</p>
+    <h2 id="si-titel">${esc(T.titel)}</h2>
+    <p class="os-gerust">Kamercode: <strong>${esc(code)}</strong></p>
+    <p class="os-gerust">${esc(T.uitleg)}</p>
+    ${inGame ? `<p class="os-gerust">${esc(T.inSpel)}</p>` : ''}
+    <div class="os-knoppen">
+      <button type="button" class="os-knop os-doorgaan" data-meedoen aria-keyshortcuts="Enter">${esc(T.meedoen)} <span class="sk-toets-in">${keyTextHtml('{ENTER}')}</span></button>
+      <button type="button" class="os-knop os-alleen" data-annuleren aria-keyshortcuts="Escape">${esc(T.annuleren)} <span class="sk-toets-in">${keyTextHtml('{ESC}')}</span></button>
     </div>
   </section>`;
 }
@@ -323,6 +338,51 @@ export function openToestemming({ zet = undefined } = {}) {
   });
   open = { promise, el, kind: 'toestemming' };
   vink.focus();
+  return promise;
+}
+
+// Explicit confirmation before connecting via an invite link (both on cold start and from a running game).
+// Resolves true only when the player clicks Meedoen; resolves false on Annuleren/Escape or when unavailable.
+export function openInviteConfirm({ code = '', inGame = false } = {}) {
+  if (open) return Promise.resolve(false);
+  if (typeof document === 'undefined' || !document.body) return Promise.resolve(false);
+  const terugFocus = bewaarFocus();
+  const el = backdrop();
+  el.innerHTML = inviteConfirmHtml({ code, inGame });
+  let klaar = () => {};
+  const promise = new Promise((r) => { klaar = r; });
+  const sluit = (ok) => {
+    window.removeEventListener('keydown', onKey, true);
+    open = null;
+    try { el.remove(); } catch (e) { /* al weg */ }
+    terugFocus();
+    klaar(ok);
+  };
+  function onKey(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Tab') {
+      const v = trapTabInCard([...el.querySelectorAll('[data-meedoen], [data-annuleren]')], document.activeElement, e.shiftKey);
+      if (v) { e.preventDefault(); e.stopPropagation(); v.focus(); }
+      return;
+    }
+    if (e.key === 'Escape' || e.key === 'Backspace') {
+      e.preventDefault(); e.stopPropagation(); sluit(false);
+      return;
+    }
+    if (e.key === 'Enter' && !e.repeat) {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      e.preventDefault(); e.stopPropagation(); sluit(true);
+    }
+  }
+  window.addEventListener('keydown', onKey, true);
+  el.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-meedoen], [data-annuleren]') : null;
+    if (!t) return;
+    sluit(t.hasAttribute('data-meedoen'));
+  });
+  open = { promise, el, kind: 'invite' };
+  const btn = el.querySelector('[data-meedoen]');
+  if (btn) btn.focus();
   return promise;
 }
 

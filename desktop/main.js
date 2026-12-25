@@ -15,7 +15,7 @@ const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
 const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
-const { INVITE_SCHEME, parseInviteUri, extractInviteFromArgv } = require('./deeplink.cjs');
+const { INVITE_SCHEME, parseInviteUri, extractInviteFromArgv, shouldRegisterInviteProtocol } = require('./deeplink.cjs');
 const { devtoolsShortcut, insideDir, rechtToegestaan } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
 const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST, HANG_TEKST, hangKeuze } = require('./servefout.cjs');
@@ -225,14 +225,10 @@ function forwardInviteCode(code) {
   pendingInvite = code;
 }
 
-function registerInviteProtocol() {
+function registerInviteProtocol(distro) {
+  if (!shouldRegisterInviteProtocol({ platform: process.platform, packaged: app.isPackaged, distro })) return;
   try {
-    const argv = getArgv();
-    if (process.defaultApp && argv.length >= 2) {
-      app.setAsDefaultProtocolClient(INVITE_SCHEME, process.execPath, [path.resolve(argv[1])]);
-    } else {
-      app.setAsDefaultProtocolClient(INVITE_SCHEME);
-    }
+    app.setAsDefaultProtocolClient(INVITE_SCHEME);
   } catch (e) { /* ignore protocol registration failures in restricted environments */ }
 }
 
@@ -454,7 +450,7 @@ if (!app.requestSingleInstanceLock()) {
       }
     }
     buildMenu();
-    registerInviteProtocol();
+    registerInviteProtocol(distro);
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });

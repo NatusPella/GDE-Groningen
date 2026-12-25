@@ -18,6 +18,15 @@ import { parseRoom, formatRoom } from './net/sigcrypto.js';
 
 export const INVITE_INVALID_TEXT = 'Deze uitnodigingslink is ongeldig of onvolledig. Voer een kamercode in of kies een sessie.';
 
+export const INVITE_CONFIRM_TEKST = Object.freeze({
+  eyebrow: 'Uitnodiging voor Samen spelen',
+  titel: 'Wil je meedoen met deze kamer?',
+  uitleg: 'Alleen als je op Meedoen klikt maakt het spel verbinding met deze kamer.',
+  inSpel: 'Je bent nu in een spel. Als je meedoet, stap je over naar deze sessie.',
+  meedoen: 'Meedoen',
+  annuleren: 'Annuleren',
+});
+
 export const KEUZES = Object.freeze([
   { id: 'alleen', label: 'Alleen spelen', uitleg: 'Jouw verhaal, jouw tempo.', icoon: 'solo', toets: '1' },
   { id: 'samen', label: 'Samen spelen', uitleg: 'Met vrienden, in een besloten sessie.', icoon: 'samen', toets: '2' },
@@ -136,7 +145,15 @@ export async function askLaunchChoice(deps) {
   if (!plan.keuze) return plan.modus;
   let pendingInvite = plan.invite || null;
   for (;;) {
-    const fromInvite = pendingInvite;
+    let fromInvite = pendingInvite;
+    if (fromInvite && fromInvite.ok) {
+      // Fail closed: an invite link never connects without explicit player confirmation first.
+      const confirmed = typeof deps.bevestigInvite === 'function' ? await deps.bevestigInvite(fromInvite.code) : false;
+      if (!confirmed) {
+        pendingInvite = null;
+        fromInvite = null;
+      }
+    }
     const modus = fromInvite ? 'samen' : await deps.keuze(voorselectie(deps.settings()));
     let nextStep = naKeuze(modus, deps.settings());
     if (nextStep === 'naam') {
@@ -178,4 +195,30 @@ export async function askLaunchChoice(deps) {
     deps.bewaar(modus);
     return modus;
   }
+}
+
+// Live invite flow (gde://join?kamer=...) when the app is already running.
+// Never connects without explicit confirmation first (fail closed), enforces name + consent,
+// and never opens the start menu when declined.
+export async function askRunningInvite(deps) {
+  const parsed = parseRoom(deps && deps.invite);
+  if (!parsed.ok) return false;
+  const code = formatRoom(parsed.room);
+  if (typeof deps.bevestigInvite !== 'function' || !(await deps.bevestigInvite(code))) return false;
+  let nextStep = naKeuze('samen', deps.settings());
+  if (nextStep === 'naam') {
+    if (!deps.naam || !(await deps.naam())) return false;
+    nextStep = naKeuze('samen', deps.settings());
+  }
+  if (nextStep === 'toestemming') {
+    if (!deps.toestemming || !(await deps.toestemming())) return false;
+    nextStep = naKeuze('samen', deps.settings());
+    if (nextStep === 'toestemming') return false;
+  }
+  const keuze = { soort: 'code', invoer: { ok: true, route: 'kamer', room: parsed.room } };
+  if (deps.opslag && !(await deps.opslag('gast', keuze))) return false;
+  if (deps.samen && (await deps.samen('gast', keuze)) === false) return false;
+  if (deps.bewaarRol) deps.bewaarRol('gast');
+  if (deps.bewaar) deps.bewaar('samen');
+  return true;
 }

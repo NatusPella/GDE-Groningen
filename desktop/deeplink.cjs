@@ -48,4 +48,13 @@ function extractInviteFromArgv(argv) {
   return null;
 }
 
-module.exports = { INVITE_SCHEME, INVITE_HOST, ROOM_ALPHABET, parseInviteUri, extractInviteFromArgv };
+// On Windows, gde:// may ONLY be registered by the NSIS-installed app ('setup'),
+// never by the portable exe, unpacked zip, or a development start (electron .).
+// On other platforms, only packaged builds register the protocol (never dev starts).
+function shouldRegisterInviteProtocol({ platform = process.platform, packaged = false, distro = null } = {}) {
+  if (!packaged) return false;
+  if (platform === 'win32') return distro === 'setup';
+  return true;
+}
+
+module.exports = { INVITE_SCHEME, INVITE_HOST, ROOM_ALPHABET, parseInviteUri, extractInviteFromArgv, shouldRegisterInviteProtocol };

@@ -37,6 +37,7 @@ const { createBrowser, reduceBrowser, leesCode } = await import('../game/js/serv
 const S = await import('../game/js/settings.js');
 const C = await import('../game/js/onlineconsent.js');
 const K = await import('../game/js/launchchoice.js');
+const KUI = await import('../game/js/launchchoiceui.js');
 const { mountLobby } = await import('../game/js/lobbyui.js');
 const { wizardHtml } = await import('../game/js/multiplayerwizardui.js');
 const { createWizard } = await import('../game/js/multiplayerwizard.js');
@@ -158,13 +159,14 @@ await t('Serverbrowser accepteert volledige lange uitnodigings-URL in codeveld',
   assert.equal(leesCode('gde://join?kamer=K3J9D-8F2MN', { rtc: true }).ok, true);
 });
 
-// --- 5. launchPlan & askLaunchChoice invite bypass ---------------------------
+// --- 5. launchPlan, askLaunchChoice & askRunningInvite -----------------------
 function maakStroom(plan, opts = {}) {
   const gevraagd = [];
   const opslagCalls = [];
   const samenCalls = [];
   const inviteErrors = [];
-  const a = { keuzes: [], toestemming: [], sessie: [], opslag: [], samen: [], ...opts };
+  const bevestigCodes = [];
+  const a = { keuzes: [], toestemming: [], sessie: [], opslag: [], samen: [], bevestig: [true], ...opts };
   const deps = {
     plan,
     settings: () => S.getSettings(),
@@ -178,51 +180,76 @@ function maakStroom(plan, opts = {}) {
     bewaar: (m) => K.bewaarKeuze(m),
     bewaarRol: (r) => K.bewaarRol(r),
   };
-  return { deps, gevraagd, opslagCalls, samenCalls, inviteErrors };
+  if (a.bevestig !== null) {
+    deps.bevestigInvite = async (code) => {
+      gevraagd.push(`bevestig:${code}`);
+      bevestigCodes.push(code);
+      return a.bevestig.length ? a.bevestig.shift() : false;
+    };
+  }
+  return { deps, gevraagd, opslagCalls, samenCalls, inviteErrors, bevestigCodes };
 }
 
-await t('invite bypass: terugkerende gast met naam en toestemming slaat keuze en Serverbrowser over', async () => {
+await t('invite: terugkerende gast met naam en toestemming krijgt eerst bevestiging en slaat daarna keuze en Serverbrowser over', async () => {
   zetProfiel('Bouwer', true, null);
   const plan = K.launchPlan(S.getSettings(), { invite: 'K3J9D-8F2MN' });
   assert.equal(plan.reden, 'invite');
   assert.equal(plan.invite.ok, true);
   assert.equal(plan.invite.room, 'K3J9D8F2MN');
 
-  const st = maakStroom(plan);
+  const st = maakStroom(plan, { bevestig: [true] });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['bevestig:K3J9D-8F2MN', 'opslag', 'samen']);
   assert.deepEqual(st.opslagCalls[0], { rol: 'gast', keuze: { soort: 'code', invoer: { ok: true, route: 'kamer', room: 'K3J9D8F2MN' } } });
   assert.deepEqual(st.samenCalls[0], { rol: 'gast', keuze: { soort: 'code', invoer: { ok: true, route: 'kamer', room: 'K3J9D8F2MN' } } });
 });
 
-await t('invite bypass: nieuwe gast zonder naam moet eerst naam en akkoord geven (geen netwerk ervoor)', async () => {
+await t('invite: weigeren of ontbreken van bevestigInvite verbindt nooit en valt terug op keuzekaart', async () => {
+  zetProfiel('Bouwer', true, null);
+  const plan = K.launchPlan(S.getSettings(), { invite: 'K3J9D-8F2MN' });
+  const stDecline = maakStroom(plan, { bevestig: [false], keuzes: ['alleen'] });
+  const m1 = await K.askLaunchChoice(stDecline.deps);
+  assert.equal(m1, 'alleen');
+  assert.deepEqual(stDecline.gevraagd, ['bevestig:K3J9D-8F2MN', 'keuze:0']);
+  assert.deepEqual(stDecline.samenCalls, []);
+  assert.deepEqual([netLog.ws, netLog.pc, netLog.fetch], [0, 0, 0]);
+
+  // Fail closed when bevestigInvite is omitted
+  const stOmitted = maakStroom(plan, { bevestig: null, keuzes: ['alleen'] });
+  const m2 = await K.askLaunchChoice(stOmitted.deps);
+  assert.equal(m2, 'alleen');
+  assert.deepEqual(stOmitted.gevraagd, ['keuze:0']);
+  assert.deepEqual(stOmitted.samenCalls, []);
+});
+
+await t('invite: nieuwe gast zonder naam bevestigt eerst en moet daarna naam en akkoord geven (geen netwerk ervoor)', async () => {
   zetProfiel('', null, null);
   const plan = K.launchPlan(S.getSettings(), { invite: 'K3J9D-8F2MN' });
-  const st = maakStroom(plan);
+  const st = maakStroom(plan, { bevestig: [true] });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['naam', 'opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['bevestig:K3J9D-8F2MN', 'naam', 'opslag', 'samen']);
   assert.deepEqual([netLog.ws, netLog.pc, netLog.fetch], [0, 0, 0]);
 });
 
-await t('invite bypass: gast met naam maar zonder toestemming krijgt eerst toestemmingskaart', async () => {
+await t('invite: gast met naam maar zonder toestemming krijgt eerst bevestiging en daarna toestemmingskaart', async () => {
   zetProfiel('Bouwer', false, null);
   const plan = K.launchPlan(S.getSettings(), { invite: 'K3J9D-8F2MN' });
-  const st = maakStroom(plan, { toestemming: [true] });
+  const st = maakStroom(plan, { bevestig: [true], toestemming: [true] });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['toestemming', 'opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['bevestig:K3J9D-8F2MN', 'toestemming', 'opslag', 'samen']);
   assert.equal(S.getSettings().onlineMeedoen, true);
 });
 
-await t('invite bypass: toestemming weigeren valt terug op keuzekaart zonder netwerk', async () => {
+await t('invite: toestemming weigeren valt terug op keuzekaart zonder netwerk', async () => {
   zetProfiel('Bouwer', null, null);
   const plan = K.launchPlan(S.getSettings(), { invite: 'K3J9D-8F2MN' });
-  const st = maakStroom(plan, { toestemming: [false], keuzes: ['alleen'] });
+  const st = maakStroom(plan, { bevestig: [true], toestemming: [false], keuzes: ['alleen'] });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'alleen');
-  assert.deepEqual(st.gevraagd, ['toestemming', 'keuze:0']);
+  assert.deepEqual(st.gevraagd, ['bevestig:K3J9D-8F2MN', 'toestemming', 'keuze:0']);
   assert.deepEqual(st.samenCalls, []);
   assert.deepEqual([netLog.ws, netLog.pc, netLog.fetch], [0, 0, 0]);
 });
@@ -243,12 +270,53 @@ await t('verlopen kamer (voorlobby geeft false) valt terug op Serverbrowser', as
   zetProfiel('Bouwer', true, null);
   const plan = K.launchPlan(S.getSettings(), { invite: 'K3J9D-8F2MN' });
   const st = maakStroom(plan, {
+    bevestig: [true],
     samen: [false, true],
     sessie: [{ soort: 'host', host: { naam: 'Nieuw', openbaar: false, max: 8 } }],
   });
   const modus = await K.askLaunchChoice(st.deps);
   assert.equal(modus, 'samen');
-  assert.deepEqual(st.gevraagd, ['opslag', 'samen', 'sessie', 'opslag', 'samen']);
+  assert.deepEqual(st.gevraagd, ['bevestig:K3J9D-8F2MN', 'opslag', 'samen', 'sessie', 'opslag', 'samen']);
+});
+
+await t('askRunningInvite: vraagt altijd eerst om bevestiging vanuit een lopend spel en raakt spel niet aan bij weigeren', async () => {
+  zetProfiel('Bouwer', true, null);
+  // Declining in a running game returns false with zero network or menu calls
+  const stDecline = maakStroom(null, { bevestig: [false] });
+  assert.equal(await K.askRunningInvite({ ...stDecline.deps, invite: 'K3J9D-8F2MN' }), false);
+  assert.deepEqual(stDecline.gevraagd, ['bevestig:K3J9D-8F2MN']);
+  assert.deepEqual(stDecline.samenCalls, []);
+  assert.deepEqual([netLog.ws, netLog.pc, netLog.fetch], [0, 0, 0]);
+
+  // Omitting bevestigInvite fails closed
+  const stOmitted = maakStroom(null, { bevestig: null });
+  assert.equal(await K.askRunningInvite({ ...stOmitted.deps, invite: 'K3J9D-8F2MN' }), false);
+  assert.deepEqual(stOmitted.gevraagd, []);
+  assert.deepEqual(stOmitted.samenCalls, []);
+
+  // Invalid code does not prompt or connect
+  const stInvalid = maakStroom(null, { bevestig: [true] });
+  assert.equal(await K.askRunningInvite({ ...stInvalid.deps, invite: 'FOUT' }), false);
+  assert.deepEqual(stInvalid.gevraagd, []);
+
+  // Confirming enforces consent if missing, then joins
+  zetProfiel('Bouwer', false, null);
+  const stConfirm = maakStroom(null, { bevestig: [true], toestemming: [true] });
+  assert.equal(await K.askRunningInvite({ ...stConfirm.deps, invite: 'K3J9D-8F2MN' }), true);
+  assert.deepEqual(stConfirm.gevraagd, ['bevestig:K3J9D-8F2MN', 'toestemming', 'opslag', 'samen']);
+  assert.deepEqual(stConfirm.samenCalls[0], { rol: 'gast', keuze: { soort: 'code', invoer: { ok: true, route: 'kamer', room: 'K3J9D8F2MN' } } });
+});
+
+await t('inviteConfirmHtml toont kamercode, Nederlandse uitleg en in-spel-waarschuwing', () => {
+  const htmlCold = KUI.inviteConfirmHtml({ code: 'K3J9D-8F2MN', inGame: false });
+  assert.match(htmlCold, /K3J9D-8F2MN/);
+  assert.match(htmlCold, /data-meedoen/);
+  assert.match(htmlCold, /data-annuleren/);
+  assert.doesNotMatch(htmlCold, /Je bent nu in een spel/);
+
+  const htmlInGame = KUI.inviteConfirmHtml({ code: 'K3J9D-8F2MN', inGame: true });
+  assert.match(htmlInGame, /K3J9D-8F2MN/);
+  assert.match(htmlInGame, /Je bent nu in een spel/);
 });
 
 await t('testmodus en benchmark blijven onaangetast door invite', () => {
@@ -354,6 +422,22 @@ await t('desktop/package.json registreert gde-protocol en preload.js biedt allee
   const preload = fs.readFileSync(path.join(root, 'desktop', 'preload.js'), 'utf8');
   assert.match(preload, /onInvite:\s*\(/);
   assert.match(preload, /ipcRenderer\.on\('gde:invite'/);
+});
+
+await t('gde:// wordt op Windows alleen geregistreerd door de geïnstalleerde app (setup), nooit door portable, zip of ontwikkelstart', () => {
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'win32', packaged: true, distro: 'setup' }), true);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'win32', packaged: true, distro: 'portable' }), false);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'win32', packaged: true, distro: 'zip' }), false);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'win32', packaged: false, distro: null }), false);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'win32', packaged: false, distro: 'setup' }), false);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'darwin', packaged: true, distro: null }), true);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'darwin', packaged: false, distro: null }), false);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'linux', packaged: true, distro: null }), true);
+  assert.equal(deeplink.shouldRegisterInviteProtocol({ platform: 'linux', packaged: false, distro: null }), false);
+
+  const mainSrc = fs.readFileSync(path.join(root, 'desktop', 'main.js'), 'utf8');
+  assert.match(mainSrc, /shouldRegisterInviteProtocol/);
+  assert.doesNotMatch(mainSrc, /process\.defaultApp/);
 });
 
 console.log(`multiplayer_invite_test: ${n}/${n} ok`);

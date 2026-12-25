@@ -203,8 +203,8 @@ import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from '.
 import { aandeel, tegelFoci, nietBijFoci, afstandTotDichtstbij } from './coopfoci.js';
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
 import { benchmarkPending } from './trailerstate.js';
-import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
-import { openHoofdmenu, openToestemming, kiesSamenSpel } from './launchchoiceui.js';
+import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, askRunningInvite, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
+import { openHoofdmenu, openToestemming, openInviteConfirm, isLaunchChoiceOpen, kiesSamenSpel } from './launchchoiceui.js';
 import { startMenuAchtergrond } from './menuachtergrond.js';
 import { openOnlineStart } from './onlineconsentui.js';
 import { openServerbrowser, zetServerbrowserMelding } from './serverbrowserui.js';
@@ -899,6 +899,7 @@ function launchChoiceDeps(plan) {
     naam: () => openOnlineStart({ terug: true }),
     keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
     toestemming: () => openToestemming(),
+    bevestigInvite: (code) => openInviteConfirm({ code, inGame: false }),
     // Samen spelen (docs/COOP-LOBBY-FLOW.md): eerst de Serverbrowser (lijst, Hosten, Join met code), dan pas het savegame, dan de wachtkamer.
     sessie: () => openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }),
     opslag: (rol, keuze) => kiesSamenSpel(rol, keuze, { moeilijkheid: newGameDifficultyPlan() }),
@@ -924,14 +925,22 @@ function beginOnlineStartQuestion() {
   return onlineVraag;
 }
 // Desktop deep link (gde://join?kamer=XXXXX-XXXXX) received while the app is already running.
+// Always asks before connecting (even from a running game) and leaves the game untouched if declined.
 if (typeof window !== 'undefined' && window.gdeDesktop && typeof window.gdeDesktop.onInvite === 'function') {
   window.gdeDesktop.onInvite((roomCode) => {
-    if (launchKind(FLAGS) !== 'player' || liveInviteBusy || voorActief()) return;
+    if (launchKind(FLAGS) !== 'player' || liveInviteBusy || voorActief() || isLaunchChoiceOpen()) return;
     if (typeof roomCode !== 'string' || !roomCode.trim()) return;
+    if (typeof document !== 'undefined' && document.pointerLockElement && typeof document.exitPointerLock === 'function') {
+      try { document.exitPointerLock(); } catch (e) { /* ignore */ }
+    }
     liveInviteBusy = true;
-    const plan = launchPlan(getSettings(), { invite: roomCode });
-    askLaunchChoice(launchChoiceDeps(plan))
-      .then((modus) => { applyLaunchMode(modus); })
+    const inGame = typeof document !== 'undefined' && !!document.body && document.body.classList.contains('game-started');
+    askRunningInvite({
+      ...launchChoiceDeps(null),
+      invite: roomCode,
+      bevestigInvite: (code) => openInviteConfirm({ code, inGame }),
+    })
+      .then((joined) => { if (joined) applyLaunchMode('samen'); })
       .catch((e) => devWarn('main', e))
       .finally(() => { liveInviteBusy = false; });
   });
