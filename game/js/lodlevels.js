@@ -91,13 +91,15 @@ export function setLodScreen(focalPx, off = false) {
 export const lodBiasNow = () => lodBias;
 export const lodScreenNow = () => lodScreen;
 // the factor on the level edges: speed x screen x bias, rounded to the step (one cached spec per step, no new object per frame)
-export function lodEdgeFactor(speed) {
-  return Math.round((lodSpeedFactor(speed) * lodScreen * lodBias) / LOD_SPEED_STEP) * LOD_SPEED_STEP;
+// minScreen (spec.schermMin, #1548): soorten waarvan het volle model op een klein beeld niet eerder mag wegvallen. Voertuigen: bij 720 CSS-px
+// (1080p met 150% Windows-schaling) viel hun binnenkant en losse delen anders al op ca. 28 m weg. De bias van de regelaar blijft gelden.
+export function lodEdgeFactor(speed, minScreen = 0) {
+  return Math.round((lodSpeedFactor(speed) * Math.max(lodScreen, minScreen) * lodBias) / LOD_SPEED_STEP) * LOD_SPEED_STEP;
 }
 
 const speedSpecs = new WeakMap();
 export function lodSpecAtSpeed(lod, speed) {
-  const f = lodEdgeFactor(speed);
+  const f = lodEdgeFactor(speed, lod.schermMin);
   if (f === 1) return lod;
   let per = speedSpecs.get(lod);
   if (!per) speedSpecs.set(lod, per = new Map());

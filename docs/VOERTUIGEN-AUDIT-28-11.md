@@ -81,7 +81,7 @@ Voor/na: `docs/beeld-28-11/voertuigen/voor-auto-achter.png` tegen `na-auto-achte
 - Vooruitbouw: wie rijdt krijgt een extra focuspunt in de rijrichting (`vooruitFocus`, de kijktijd van `tileready.js` `leadFor`: 4 s,
   maximaal 200 m, alleen vanaf 12 m vooruit; achteruit kijkt achteruit; in een filmpje niet).
 - Bakvolgorde en budget: de dichtstbijzijnde blokken eerst; met meer dan twee openstaande blokken groeit het budget tot 2x (1,8 ms), alleen zolang er iets openstaat.
-- Het volle LOD-niveau begint 20% eerder: soort `vehicle` van 35/90 m naar 42/100 m (`lodregistry.js`).
+- Het volle LOD-niveau begint 20% eerder: soort `vehicle` van 35/90 m naar 42/100 m (`lodregistry.js`). Sinds #1548 is dat 50/105 m, en de schermfactor komt voor voertuigen niet onder 1 (`schermMin`).
 
 **Open voor #1410**: meten in het spel met `popin.mjs` (voor/na op dezelfde route); een snelheidsafhankelijke LOD-wissel
 (schalen van de grenzen met de snelheid en de kijkhoek) en een zachte overgang (fade) voor geparkeerde auto's; het voorverwarmen van de

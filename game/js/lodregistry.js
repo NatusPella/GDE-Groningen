@@ -39,7 +39,7 @@ export const LOD_KINDS = {
   building5000: { lod: { grenzen: [170, 600], band: 20 }, minCut: [0.6, 0.9], grensMin: [140, 450], fade: 'dither', tris: [[1500, 6000], [200, 800], [0, 100]], wie: 'de TOP 5000 eigen gebouwmodellen: dichtbij, op afstand, silhouet (daarna de verre laag van farlod.js)' },
   person: { lod: { grenzen: [12, 30, 80], band: 4, weg: 200 }, minCut: [0.25, 0.7, 0.95], wie: 'personen met vier niveaus (19-12): L0 tot ~12 m alle details, L1 tot ~30 m, L2 tot ~80 m een samengevoegd kledingvolume, L3 tot 200 m een blokfiguur van 68 driehoeken (personlod.js); voorbij ~85 m tekent farcrowd3d.js ze als instances; modularpeople.js geometryFor' },
   animal: { lod: { grenzen: [25, 70], band: 6, weg: 160 }, minCut: [0.35, 0.6], wie: 'dieren (agent dieren): lodForSkinned of makeLodInstanced' },
-  vehicle: { lod: { grenzen: [42, 100], band: 8, weg: 450 }, minCut: [0.35, 0.6], wie: 'auto\'s, bussen, de vet-truck (agent voertuigen): DitherLOD (lod3d.js) of makeLodObject' },
+  vehicle: { lod: { grenzen: [50, 105], band: 8, weg: 450, schermMin: 1 }, minCut: [0.35, 0.6], wie: 'auto\'s, bussen, de vet-truck (agent voertuigen): DitherLOD (lod3d.js) of makeLodObject' },
   interior: { lod: { grenzen: [10, 22], band: 3, weg: 40 }, minCut: [0.35, 0.6], wie: 'interieurprops (agent interieur): makeLodInstanced' },
 };
 // voor de audit en de afstandsfuncties: heeft de soort een weg-afstand (verdwijnt het model voorbij de laatste afstand)?
@@ -64,6 +64,7 @@ export function lodSpec(kind, n = 3, scale = 1) {
   // grensMin: een vloer per grens (m), ook bij een lichte stand (de verre boomkroon begint pas na de uitdoof van de hele boom, treelod.js)
   out = { grenzen: grenzen.slice(0, Math.max(0, n - 1)).map((g, i) => Math.max(g * scale, k.grensMin && k.grensMin[i] || 0)), band };
   if (weg != null) out.weg = weg * scale;
+  if (k.lod.schermMin) out.schermMin = k.lod.schermMin; // #1548: ondergrens van de schermfactor (lodlevels.js lodEdgeFactor)
   specCache.set(key, Object.freeze(out));
   return out;
 }
