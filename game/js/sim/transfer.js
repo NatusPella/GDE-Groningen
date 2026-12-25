@@ -6,10 +6,10 @@
 // De invoerarrays worden in de kernel GEKOPIEERD (set), zodat de beller zijn buffers terugkrijgt als hij ze niet transfereert.
 import { stepSim, SIM_API_VERSION } from './kernel.js';
 
-export const CAR_IN = ['x', 'y', 'z', 'angle', 'speed', 'halfLen', 'halfWid', 'driftX', 'driftY', 'room', 'decel', 'id', 'ignoreId', 'passId', 'flags', 'pathX', 'pathY'];
-export const WALKER_IN = ['x', 'y', 'angle', 'speed', 'radius', 'tx', 'ty', 'arrive', 'turn', 'state'];
-export const ANIMAL_IN = ['x', 'y', 'angle', 'speed', 'homeX', 'homeY', 'homeR', 'tx', 'ty', 'waypointT', 'fleeT', 'pace', 'species', 'rng', 'state'];
-export const MOVER_IN = ['mx', 'my', 'mspeed', 'mkind'];
+const CAR_IN = ['x', 'y', 'z', 'angle', 'speed', 'halfLen', 'halfWid', 'driftX', 'driftY', 'room', 'decel', 'id', 'ignoreId', 'passId', 'flags', 'pathX', 'pathY'];
+const WALKER_IN = ['x', 'y', 'angle', 'speed', 'radius', 'tx', 'ty', 'arrive', 'turn', 'state'];
+const ANIMAL_IN = ['x', 'y', 'angle', 'speed', 'homeX', 'homeY', 'homeR', 'tx', 'ty', 'waypointT', 'fleeT', 'pace', 'species', 'rng', 'state'];
+const MOVER_IN = ['mx', 'my', 'mspeed', 'mkind'];
 const WALKER_OUT = ['x', 'y', 'angle', 'arrived', 'hit', 'dodged', 'dist'];
 const ANIMAL_OUT = ['x', 'y', 'angle', 'speed', 'state', 'startled', 'fleeT', 'tx', 'ty', 'waypointT', 'rng', 'homeX', 'homeY'];
 

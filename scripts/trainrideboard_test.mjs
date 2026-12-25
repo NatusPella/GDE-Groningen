@@ -19,7 +19,7 @@ ok(m.label === 'Volgende halte' && m.next === 'Hoogezand' && m.eta === 'Delfzijl
 ok(rideBoardModel({ next: 'Delfzijl', dest: 'Delfzijl', left: 2 }).label === 'Laatste halte', 'de volgende halte is de bestemming: laatste halte');
 ok(rideBoardModel({ next: 'Hoogezand', dest: 'Delfzijl', left: 5, stopped: true }).label === 'Nu op de halte', 'de trein staat stil: nu op de halte');
 ok(rideBoardModel({ next: 'A', dest: 'B', left: 0 }).eta === 'B over 1 min' && rideBoardModel({ next: 'A', dest: 'B', left: 2.6 }).eta === 'B over 3 min', 'minuten: minstens 1, afgerond');
-ok(/ingedrukt houden: uitstappen bij Delfzijl/.test(m.action) && /Houd spatie ingedrukt/.test(m.aria) && /Aankomst in Delfzijl over 9 minuten/.test(m.aria), 'actie en schermlezertekst zeggen hoe je uitstapt en wanneer je er bent');
+ok(/ingedrukt houden: uitstappen bij Delfzijl/.test(m.action) && /Houd spatie ingedrukt/i.test(m.aria) && /Aankomst in Delfzijl over 9 minuten/.test(m.aria), 'actie en schermlezertekst zeggen hoe je uitstapt en wanneer je er bent');
 
 // 2. de HTML: de toets is een keycap en er staat geen accolade meer op het scherm
 const h = rideBoardHtml(m);

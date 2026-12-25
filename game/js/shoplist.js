@@ -86,7 +86,7 @@ export function shortfall(it, money = 0) {
 
 export function brokeMessage(it, money = 0) {
   const k = shortfall(it, money);
-  return k > 0 ? `Te weinig geld: je mist nog ${euro(k)}. Bijverdienen? Kijk in het menu onder Loopbanen of Activiteiten` : 'Te weinig geld. Bijverdienen? Kijk in het menu onder Loopbanen of Activiteiten';
+  return k > 0 ? `Te weinig geld: je mist nog ${euro(k)}. Bijverdienen? Kijk in het menu onder Spelen` : 'Te weinig geld. Bijverdienen? Kijk in het menu onder Spelen';
 }
 
 // Message for a refused press on an item: why it can't be bought now.

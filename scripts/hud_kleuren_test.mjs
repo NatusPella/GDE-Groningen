@@ -208,6 +208,8 @@ const HUD_DRIFT = {
   'career_choice_ui.js': [],
   // De zenderkaart (F3q, kwaliteitsronde 0.70): de kaart zelf alleen tokens; de kleuren van de beeldmerken staan in channelemblems.js (data).
   'radiocardui.js': [],
+  // De startkaarten en de uitnodigingsregel (#1791): alleen tokens (hexen staan alleen als var()-terugval).
+  'launchchoiceui.js': [],
 };
 for (const [f, basis] of Object.entries(HUD_DRIFT)) {
   const nieuw = strayHexes(f).filter((h) => !basis.includes(h));
@@ -239,6 +241,7 @@ BUITEN.add('actionradialui.js'); // het acties-wiel (eigen ds-wielstijl, geen HU
 BUITEN.add('radiowielhint.js'); // de toetshint voor het radiowiel (alleen ds-tokens, geen losse kleuren; zie rules_audit)
 BUITEN.add('reispanel.js'); // de reiskeuze (#1216): zet alleen de reiskaart van kaartactieui.js (geauditeerd) in de HUD, geen eigen kleuren
 BUITEN.add('karaktermakerui.js'); // het beginscherm van de karaktermaker: eigen volledig scherm, geen vaste kleuren (alleen ds-tokens en var(--...)), geen HUD-kaart
+BUITEN.add('newgamesetupui.js'); // het verenigde nieuwe-spel-instelscherm: eigen volledig scherm, alleen ds-tokens, geen HUD-kaart
 for (const [naam, s] of Object.entries(SURFACES)) {
   for (const f of s.files || []) ok(HUD_AUDIT.has(f) || BUITEN.has(f), `surface ${naam}: ${f} is niet geauditeerd en niet als beeld gemarkeerd`);
 }

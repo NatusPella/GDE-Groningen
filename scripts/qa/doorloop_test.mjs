@@ -71,6 +71,15 @@ t('voortgangPerSpeler: geen stap- of cutscenevergelijking tussen spelers met een
   assert.equal(a.problemen.filter((p) => p.soort === 'cutscene-ontbreekt' || p.soort === 'desync-voortgang').length, 0);
 });
 
+t('een volggast (spelrol volg) heeft eigen voortgang en zijn stilstand is een bot-artefact, ook buiten run-samen- (#1728)', () => {
+  const volg = inst.map((i) => (i.naam === 'host' ? { ...i, spelrol: 'bot' } : { ...i, spelrol: 'volg', events: i.events.map((e) => (e.type === 'dl-tik' ? { ...e, stap: 'h1x-flat', pos: [5, 5] } : e)) }));
+  const a = analyseer(bouwTijdlijn(volg), volg);
+  assert.equal(a.problemen.filter((p) => p.soort === 'cutscene-ontbreekt' || p.soort === 'desync-voortgang').length, 0);
+  const v = a.problemen.filter((p) => p.soort === 'vastloper' && p.instantie !== 'host');
+  assert.ok(v.length === 2 && v.every((p) => p.ernst === 'laag' && /bot-artefact/.test(p.tekst)));
+  assert.equal(a.problemen.find((p) => p.soort === 'vastloper' && p.instantie === 'host').ernst, 'hoog');
+});
+
 t('een eigen groep telt niet mee voor de cutscene of de voortgang', () => {
   const eigen = inst.map((i) => (i.naam === 'gast2' ? { ...i, groep: 'eigen' } : i));
   const a = analyseer(bouwTijdlijn(eigen), eigen);

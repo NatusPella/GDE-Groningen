@@ -73,6 +73,8 @@ export function startLoadScreen(world, opts = {}) {
   const kind = ['save', 'travel', 'snel'].includes(opts.kind) ? opts.kind : 'travel';
   let place = { name: opts.name || '', country: false, district: '' };
   try { place = { ...place, ...placeLabel(world, x, y) }; } catch (e) { /* the label is a nicety */ }
+  let from = '';
+  if (kind === 'travel' && Number.isFinite(opts.fromX) && Number.isFinite(opts.fromY)) { try { from = placeLabel(world, opts.fromX, opts.fromY).name || ''; } catch (e) { /* the label is a nicety */ } }
   const date = hudDate(world);
   const img = pickImage(world, place, opts.mission);
   const el = document.createElement('div');
@@ -81,7 +83,7 @@ export function startLoadScreen(world, opts = {}) {
   // #600: the bar is the one progressbar; the destination, the story and the tip
   // stay ordinary text a screen reader can read (children of a progressbar are
   // presentational, so the role used to be on the whole screen).
-  el.innerHTML = loadScreenHtml({ kind, name: place.name, special: date.special, icon: date.icon, img });
+  el.innerHTML = loadScreenHtml({ kind, name: place.name, special: date.special, icon: date.icon, img, from, vehicle: opts.vehicle });
   document.body.appendChild(el);
   // the boot screen may still be fading underneath: one bar at a time
   const boot = document.getElementById('loading');
@@ -152,11 +154,13 @@ export function startLoadScreen(world, opts = {}) {
     shownBar = prog.done ? 1 : easeBar(shownBar, prog.bar, now - lastT);
     lastT = now;
     fill.style.transform = `scaleX(${shownBar.toFixed(3)})`;
+    el.style.setProperty('--p', shownBar.toFixed(3));
     barEl.setAttribute('aria-valuenow', String(Math.round(shownBar * 100)));
     const stepNow = loadStepAt(prog.bar, kind);
     if (stepEl.dataset.id !== stepNow.id) {
       stepEl.dataset.id = stepNow.id;
-      gateStap = stepNow.label;
+      // the last step names the place you are about to be in
+      gateStap = stepNow.id === 'tegels' && place.name ? `Bijna in ${place.name}` : stepNow.label;
     }
     // de ene statusregel onder de balk: de echte stap (of de reden van een lange wacht); alleen schrijven bij een wijziging
     const gv = gateTick(gate, { done: prog.done, elapsedS: (now - t0) / 1000, stap: gateStap, wachtOp: opts.wachtOp ? opts.wachtOp() : wachtOpGastheer(world.coopNet, () => openerNaam(world.coopRoster)) });
@@ -179,17 +183,18 @@ export function startLoadScreen(world, opts = {}) {
 
 // A jump of the player (fast travel, teleport) far from where he was: show
 // the screen while the city streams in. main.js calls this every frame.
-let lastX = null, lastY = 0;
+let lastX = null, lastY = 0, fromX = null, fromY = 0;
 export function watchJumps(world, { swallow = false, hold = false } = {}) {
   const p = hoofdspeler(world);
   // hold: a menu or the map is open, the jump is looked at once it closes
   if (hold && lastX != null) return;
   const moved = lastX == null ? 0 : Math.hypot(p.x - lastX, p.y - lastY);
+  fromX = lastX; fromY = lastY; // where the player was before this frame
   lastX = p.x; lastY = p.y;
   if (active && moved >= JUMP_M && active.retarget) { hitchlog.note(`laadscherm: tweede sprong van ${Math.round(moved)} m terwijl het scherm openstaat`); active.retarget(p.x, p.y); } // #1043: welke sprong het tweede scherm geeft, staat voortaan in het haperingenrapport
   if (swallow || active || moved < JUMP_M) return;
   hitchlog.note(`laadscherm: ${loadKind(moved)} na een sprong van ${Math.round(moved)} m (swallow ${swallow ? 'aan' : 'uit'}, hold ${hold ? 'aan' : 'uit'})`); // #1043
-  startLoadScreen(world, { kind: loadKind(moved), x: p.x, y: p.y, mission: world.loadMission });
+  startLoadScreen(world, { kind: loadKind(moved), x: p.x, y: p.y, fromX, fromY, mission: world.loadMission });
 }
 export function resetJumpWatch() { lastX = null; }
 

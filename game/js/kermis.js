@@ -423,7 +423,7 @@ function prompt(w) {
 function secondary(w) {
   if (game || hoofdspeler(w).inVehicle) return [];
   if (Math.abs(hoofdspeler(w).x - K.x) > 45 || Math.abs(hoofdspeler(w).y - K.y) > 45) return [];
-  return [{ id: 'botsauto-2', x: STAND.x, y: STAND.y, h: 2.4, label: kermisOn(w) ? 'Kermis op de Grote Markt' : "Botsauto's", sub: 'Loop naar de kassa en druk E', kind: 'place' }];
+  return [{ id: 'botsauto-2', x: STAND.x, y: STAND.y, h: 2.4, label: kermisOn(w) ? 'Kermis op de Grote Markt' : "Botsauto's", sub: 'Loop naar de kassa en druk {E}', kind: 'place' }];
 }
 
 function interact(w) {
@@ -1006,7 +1006,7 @@ export const KERMIS = {
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
     const rec = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'botsauto'));
-    return { name: kermisOn(w) ? 'Kermis op de Grote Markt' : "Botsauto's op de Grote Markt", sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : `€${PRICE} per ritje`, dist: d, x: STAND.x, y: STAND.y, play: 'kermis', where: "de botsauto's", hint: 'loop naar de kassa en druk E' };
+    return { name: kermisOn(w) ? 'Kermis op de Grote Markt' : "Botsauto's op de Grote Markt", sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : `€${PRICE} per ritje`, dist: d, x: STAND.x, y: STAND.y, play: 'kermis', where: "de botsauto's", hint: 'loop naar de kassa en druk {E}' };
   },
   runs: () => rides,
 };

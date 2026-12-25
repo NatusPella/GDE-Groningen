@@ -7,6 +7,7 @@ import { monumentPois } from './heritagearea.js';
 import { stationFit } from './propfilter.js';
 import { provExtraItems } from './provincekits.js';
 import { stedenCoversKit } from './landmarks/herosteden_registry.js';
+import { fetchJsonCached } from './jsoncache.js';
 
 // The landmark kits in today's Ommeland (LK1): the candidates from
 // game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city
@@ -130,7 +131,7 @@ export function updateOmmelandLandmarks(world, scene, focus, hideBuilding = null
   if (!S) {
     S = { layer: null, list: null };
     window.__landmarkKits = S;
-    fetch(new URL('landmarkkits.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then(async (j) => {
+    fetchJsonCached('landmarkkits.json').then(async (j) => {
       if (!j || !j.items) return;
       installeerUitkijkpunten(world.map, j.items); // #807 A15: de acht uitkijkpunten op de kaart
       if (world.map.meta) world.map.meta.monumenten = monumentPois(); // monumentgebieden (heritagearea.js): Vesting Bourtange op de kaart
@@ -140,7 +141,7 @@ export function updateOmmelandLandmarks(world, scene, focus, hideBuilding = null
       const lone = j.items.filter(lonelyKitItem);
       // v077-x: the bastion kits of Bourtange and a bank building at each lock of sluizen.json (provincekits.js provExtraItems); they come
       // with the full list below, the locks are read meanwhile (a local file, no address)
-      const locksP = fetch(new URL('sluizen.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((x) => (x && x.sluizen) || []).catch(() => []);
+      const locksP = fetchJsonCached('sluizen.json').then((x) => (x && x.sluizen) || []).catch(() => []);
       S.list = prepareLandmarks(j.items.filter((it) => !lonelyKitItem(it)), world.map);
       setKitList(S.list); // (the tiles' own church kits leave the churches of this list alone, #406)
       S.layer = createLandmarkLayer(scene, S.list);

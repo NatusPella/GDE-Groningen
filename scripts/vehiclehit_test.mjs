@@ -74,7 +74,7 @@ t('bronnen: gore-wachtrij begrensd, levensduur <= 30 s, kinderen uitgesloten, sc
   assert.ok(/function enqueue/.test(g) && !/queue\.push\(\{/.test(g.replace(/function enqueue[^\n]*/, '')), 'alle gore gaat via enqueue');
   assert.ok(/isMinorPed\(ped\)/.test(g));
   assert.ok(/SPLAT_LIFE = Math\.min\(30/.test(g) && /POOL_LIFE = GORE_LIFE_MAX/.test(g));
-  assert.ok(/'gore', 'Geweld en bloed tonen'/.test(js('pausemenu.js')));
+  assert.ok(/'gore', 'Bloed tonen'/.test(js('pausemenu.js')));
   const p = js('pedestrians.js');
   assert.ok(/vehicleHitLaunch\(/.test(p) && /gorePlan\(/.test(p) && /getSettings\(\)\.gore !== false/.test(p));
 });

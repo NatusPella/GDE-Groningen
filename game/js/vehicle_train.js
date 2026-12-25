@@ -8,40 +8,11 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix } from './pixelart3d.js';
 import { raamband, noseOf } from './treinlayout.js';
+import { chamfBox, chamfRect, tube, beam, freeSpans } from './vehicle_shapes.js';
 
 const G_BODY = 0, G_SALOON = 1, G_CAB = 2;
 const DARK = 0x26282c, ROOF = 0xa5a8ac, STEEL = 0x6b6e72, TRIM = 0x1b1c1e, RUBBER = 0x1d1e20, SILVER = 0xb9bcbf;
 const WALL_T = 0.07;
-
-function chamfBox(B, cx, cy, cz, sx, sy, sz, c, color, group = G_BODY) {
-  const hx = sx / 2, hy = sy / 2;
-  const s = new THREE.Shape();
-  s.moveTo(-hx + c, -hy); s.lineTo(hx - c, -hy); s.lineTo(hx, -hy + c); s.lineTo(hx, hy - c);
-  s.lineTo(hx - c, hy); s.lineTo(-hx + c, hy); s.lineTo(-hx, hy - c); s.lineTo(-hx, -hy + c);
-  B.geo(new THREE.ExtrudeGeometry(s, { depth: sz, bevelEnabled: false, curveSegments: 1 }).translate(cx, cy, cz - sz / 2), null, color, group);
-}
-let rectSimple = false;
-const chamfRect = (x0, y0, x1, y1, c) => rectSimple ? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] : [[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]];
-function tube(B, a, b, r, color, seg = 8) {
-  const A = new THREE.Vector3(...a), Bv = new THREE.Vector3(...b), d = Bv.clone().sub(A);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
-  B.geo(new THREE.CylinderGeometry(r, r, d.length(), seg), new THREE.Matrix4().compose(A.clone().add(Bv).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)), color);
-}
-const beam = (B, a, b, sy, sz, color) => B.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]), sy, sz, color, 0, 0, 0, Math.atan2(b[1] - a[1], b[0] - a[0]));
-
-function freeSpans(a, b, banned) {
-  let spans = [[a, b]];
-  for (const [p, q] of banned) {
-    const next = [];
-    for (const [s, e] of spans) {
-      if (q <= s || p >= e) { next.push([s, e]); continue; }
-      if (p > s) next.push([s, p]);
-      if (q < e) next.push([q, e]);
-    }
-    spans = next;
-  }
-  return spans.filter(([s, e]) => e - s > 0.3);
-}
 
 // De doorsnede van een wagen: rechtsonder omhoog, de ronde hoek, over de bovenkant, de linkerhoek en omlaag. Punten [z, y].
 function ringPts(w, yb, yt, rc) {
@@ -148,7 +119,6 @@ function sideWall(B, x0, x1, yb, yt, hw, holes, side, color, simple = false) {
 // Het rijtuig: geeft { geo, lampen: [{ end, x, y, z }] }; de x-as loopt langs het spoor, (0, 0, 0) is het midden van de wagen op de rail.
 // simple: het eenvoudige niveau 1 van de lodkit (railway3d.js zet het als mesh.userData.lodRomp): grotere ruiten zonder rand, vlakke wand, kale deuren en draaistellen
 export function buildCarGeometry(cfg, seg, halfWidth, simple = false) {
-  rectSimple = simple;
   const B = new GeoBuilder(3);
   const hw = halfWidth, W = hw * 2, L = seg.len, H = cfg.height, cab = seg.cab || 0;
   const power = seg.kind === 'power', dd = !!cfg.doubleDeck;
@@ -171,16 +141,16 @@ export function buildCarGeometry(cfg, seg, halfWidth, simple = false) {
     bands.forEach((b, bi) => {
       const ban = [...doorBan];
       if (dd && bi === 0) ban.push([x1 - 4.6, x1 + 1], [x0 - 1, x0 + 4.6]);
-      for (const [a, c] of freeSpans(x0 + 0.5, x1 - 0.5, ban)) {
+      for (const [a, c] of freeSpans(x0 + 0.5, x1 - 0.5, ban, 0.3)) {
         const n = Math.max(1, Math.round((c - a) / (simple ? 2.0 : 1.65))), pw = (c - a - (n - 1) * 0.16) / n;
-        for (let i = 0; i < n; i++) { const xa = a + i * (pw + 0.16); winHoles.push(chamfRect(xa, b.y0, xa + pw, b.y1, 0.1)); }
+        for (let i = 0; i < n; i++) { const xa = a + i * (pw + 0.16); winHoles.push(chamfRect(xa, b.y0, xa + pw, b.y1, 0.1, simple)); }
       }
     });
   } else {
     // de tussenmodule: een klein raam en roosters in plaats van ruiten
-    winHoles.push(chamfRect(bx + L * 0.2, 2.5, bx + L * 0.2 + 0.7, 3.05, 0.06));
+    winHoles.push(chamfRect(bx + L * 0.2, 2.5, bx + L * 0.2 + 0.7, 3.05, 0.06, simple));
   }
-  const doorHoles = doors.map((d) => chamfRect(d.x - d.w / 2, d.y0, d.x + d.w / 2, d.y1, 0.06));
+  const doorHoles = doors.map((d) => chamfRect(d.x - d.w / 2, d.y0, d.x + d.w / 2, d.y1, 0.06, simple));
   for (const s of [1, -1]) sideWall(B, x0, x1, yb, sideTop, hw, [...winHoles, ...doorHoles], s, body, simple);
   for (const s of [1, -1]) {
     const z = s * (hw - 0.04), zr = s * (hw + 0.004);
@@ -198,7 +168,7 @@ export function buildCarGeometry(cfg, seg, halfWidth, simple = false) {
     // livrei: een brede band onder de ruiten en een dunne erboven, over de wand tussen de deuropeningen
     const bandBan = doors.map((d) => [d.x - d.w / 2 - 0.08, d.x + d.w / 2 + 0.08]);
     const strips = dd ? [[0.72, 0.22, stripe], [H - 0.45, 0.1, stripe]] : [[1.0, 0.42, stripe], [2.55, 0.07, stripe], [1.34, 0.05, accent]];
-    if (!power) for (const [y, h, col] of strips) for (const [a, c] of freeSpans(x0 + 0.02, x1 - 0.02, bandBan)) B.box((a + c) / 2, y, zr + s * 0.004, c - a, h, 0.012, col);
+    if (!power) for (const [y, h, col] of strips) for (const [a, c] of freeSpans(x0 + 0.02, x1 - 0.02, bandBan, 0.3)) B.box((a + c) / 2, y, zr + s * 0.004, c - a, h, 0.012, col);
     else for (let k = 0; k < 4; k++) B.box(bx - L * 0.1, 1.35 + k * 0.28, zr, L * 0.55, 0.09, 0.012, DARK);
   }
   for (const d of doors) doorLeaf(B, d.x, d.y0, d.y1, d.w, hw, doorc, [1, -1], simple);

@@ -35,4 +35,5 @@ ok(new Set(tab.toets.values()).size === 3, 'alle drie de handelingen bereikbaar'
 const bezet = alleenToetsenbord({ a: 'b' });
 ok(![...muisTabel(bezet).toets.keys()].includes('b'), 'een door de speler gebruikte toets wordt overgeslagen');
 ok(bronNaam('knop3') === 'Zijknop terug' && bronNaam('toets:b') === 'B', 'namen');
+ok(normalizeMuisBinds({ richten: 'toets:=' }, {}).richten === 'toets:=', 'een bewaarde muisactie op = blijft staan nu = snel eten is');
 console.log(`muisbinds_test: ${n} controles ok`);

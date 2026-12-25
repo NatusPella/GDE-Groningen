@@ -12,6 +12,8 @@ import { vrachtHtml, vrachtKlik } from './freightui.js';
 import { sectionCard, missReason, holdingButton } from './holdingcards.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
+import { dots } from './dsvisual.js';
+import { splitTiles } from './tegelsplit.js';
 
 export const sui = { msg: '', confirm: null, bak: null };
 const STATUS_TEXT = { jij: 'van jou', usmem: 'van Us Mem Snacks', medespeler: 'van een medespeler', vrij: 'vrij' };
@@ -30,6 +32,8 @@ const st = (v, k) => !!(v.stages && v.stages[k] && !v.stages[k].open);
 // De reden in een knop die uit staat (#1272): eerst het geld, dan een fase die het verhaal nog niet opende. Geen reden = false (knop aan).
 const why = (v, price, ...ks) => missReason(v.money, price) || (ks.some((k) => st(v, k)) ? 'Komt later in het verhaal' : false);
 const stNote = (v, ...ks) => ks.filter((k) => st(v, k)).map((k) => `<p class="mut" data-stage="${k}">${esc(v.stages[k].hint)}</p>`).join('');
+// The price against the market, where 100 is the market price.
+const priceText = (pr) => `${Math.round(pr * 100)} (markt 100)`;
 const hh = (h) => `${String(h % 24).padStart(2, '0')}:00`;
 const eur2 = (n) => String(n.toFixed(2)).replace('.', ',');
 
@@ -62,7 +66,7 @@ function ownHtml(v) {
   const knobs = homeHint + noProductsWarning + `<div class="bz-bulk" role="group" aria-label="Openingstijd en prijs">` +
     `<span class="mut">Open vanaf ${hh(o.from)}</span> ${btn('open', '-1 uur', ` data-patch="from:${(o.from + 23) % 24}"`)} ${btn('open', '+1 uur', ` data-patch="from:${(o.from + 1) % 24}"`)} ` +
     `<span class="mut">${o.hours} uur open</span> ${btn('open', 'Korter', ` data-patch="hours:${o.hours - 1}"`, o.hours <= 4)} ${btn('open', 'Langer', ` data-patch="hours:${o.hours + 1}"`, o.hours >= 14)} ` +
-    `<span class="mut">Prijs ${Math.round(o.pr * 100)}%</span> ${btn('open', 'Lager', ` data-patch="pr:${Math.round((o.pr - 0.05) * 100) / 100}"`, o.pr <= 0.7)} ${btn('open', 'Hoger', ` data-patch="pr:${Math.round((o.pr + 0.05) * 100) / 100}"`, o.pr >= 1.4)}</div>`;
+    `<span class="mut">Prijs ${priceText(o.pr)}</span> ${btn('open', 'Lager', ` data-patch="pr:${Math.round((o.pr - 0.05) * 100) / 100}"`, o.pr <= 0.7)} ${btn('open', 'Hoger', ` data-patch="pr:${Math.round((o.pr + 0.05) * 100) / 100}"`, o.pr >= 1.4)}</div>`;
   const offeringsBlock = `<div class="bz-bulk" role="group" aria-label="Menu">${v.menu.map((m) => {
     const own = m.chainOwn >= 0.5 ? ' (uit je eigen keten)' : '';
     return btn('menu', `${m.on ? 'Af: ' : 'Op: '}${esc(m.label)} €${eur2(m.price)}${own}`, ` data-id="${esc(m.id)}" data-on="${m.on ? 1 : 0}"`, !m.unlocked || st(v, 'menu'));
@@ -83,7 +87,7 @@ export function ownNieuw(v) {
   const next = SN.TIER_IDS[SN.TIER_IDS.indexOf(o.tier) + 1];
   const duur = o.hours;
   const dienst = `<section class="bz-blok" data-blok="dienst">${tus('Dienst', 'tijd')}<div class="bz-dienst" role="img" aria-label="Open van ${hh(o.from)} tot ${hh(o.from + duur)}"><span class="bz-dienst__open" style="--van:${(o.from / 24) * 100}%;--duur:${(Math.min(duur, 24 - o.from) / 24) * 100}%"></span></div><div class="bz-dienst__uren bz-hulp"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>` +
-    `<div class="bz-filters" role="group" aria-label="Openingstijd en prijs">${stap('Open vanaf', hh(o.from), `from:${(o.from + 23) % 24}`, `from:${(o.from + 1) % 24}`, false, false)}${stap('Open', `${duur} uur`, `hours:${duur - 1}`, `hours:${duur + 1}`, duur <= 4, duur >= 14)}${stap('Prijs', `${Math.round(o.pr * 100)}%`, `pr:${Math.round((o.pr - 0.05) * 100) / 100}`, `pr:${Math.round((o.pr + 0.05) * 100) / 100}`, o.pr <= 0.7, o.pr >= 1.4)}</div></section>`;
+    `<div class="bz-filters" role="group" aria-label="Openingstijd en prijs">${stap('Open vanaf', hh(o.from), `from:${(o.from + 23) % 24}`, `from:${(o.from + 1) % 24}`, false, false)}${stap('Open', `${duur} uur`, `hours:${duur - 1}`, `hours:${duur + 1}`, duur <= 4, duur >= 14)}${stap('Prijs', priceText(o.pr), `pr:${Math.round((o.pr - 0.05) * 100) / 100}`, `pr:${Math.round((o.pr + 0.05) * 100) / 100}`, o.pr <= 0.7, o.pr >= 1.4)}</div></section>`;
   const kaarten = v.menu.map((m) => {
     const reden = !m.unlocked ? 'Eerst koeling' : st(v, 'menu') ? 'Komt later in het verhaal' : '';
     return `<button type="button" class="bz-menukaart${m.on ? ' is-aan' : ''}" data-sn="menu" data-id="${esc(m.id)}" data-on="${m.on ? 1 : 0}" role="switch" aria-checked="${!!m.on}"${reden ? ' disabled' : ''}><span class="bz-menukaart__naam">${esc(m.label)}</span><small>€${eur2(m.price)}${m.chainOwn >= 0.5 ? ' · eigen keten' : ''}${reden ? ` · ${reden}` : ''}</small><span class="bz-vink${m.on ? ' bz-vink--aan' : ''}" aria-hidden="true">${m.on ? icoon('vinkje', { cls: 'bz-ic' }) : reden ? icoon('slot', { cls: 'bz-ic' }) : ''}</span></button>`;
@@ -156,11 +160,11 @@ function fleetHtml(v) {
   if (!v.fleet.length) return '';
   const rows = v.fleet.map((f) => {
     const next = SN.TIER_IDS[SN.TIER_IDS.indexOf(f.tier) + 1];
-    return `<div class="bd-rij" data-wagon="${esc(f.id)}"><span class="bd-naam"><b>${esc(f.tierDef.label)} bij ${f.spotName ? esc(f.spotName) : 'nergens'}</b><span class="bd-feiten"><span>${esc(f.staff.name)}, vaardigheid ${f.staff.skill}</span><span>${f.mode === 'aandeel' ? '30% van de winst' : `loon ${euro(f.wage)} per dag`}</span></span></span>` +
+    return `<div class="bd-rij" data-wagon="${esc(f.id)}"><span class="bd-naam"><b>${esc(f.tierDef.label)} bij ${f.spotName ? esc(f.spotName) : 'nergens'}</b><span class="bd-feiten"><span>${esc(f.staff.name)}, vaardigheid ${f.staff.skill}</span><span>${f.mode === 'aandeel' ? '3 van elke 10 euro winst' : `loon ${euro(f.wage)} per dag`}</span></span></span>` +
       `<span class="bd-acties">${btn('modus', f.mode === 'aandeel' ? 'Naar vast loon' : 'Naar aandeel', ` data-id="${esc(f.id)}" data-mode="${f.mode === 'aandeel' ? 'loon' : 'aandeel'}"`)} ${next ? askOr('tier', f.id, `Groter ${euro(SN.TIERS[next].up)}`, `Voor ${euro(SN.TIERS[next].up)}?`, '', why(v, SN.TIERS[next].up)) : ''} ${askOr('verkoop-vloot', f.id, 'Verkoop', 'Zeker?')}</span></div>`;
   }).join('');
   return sectionCard('vloot', 'spelers', 'Medewerkers-wagens', rows, { count: v.fleet.length,
-    info: 'Een wagen zonder jou draait op 85% en de aanvoer kost 15% extra; de opbrengst is passief en valt onder de rem van je andere passieve inkomen.' });
+    info: 'Een wagen zonder jou verdient wat minder en de aanvoer kost extra; de opbrengst is passief en valt onder de rem van je andere passieve inkomen.' });
 }
 
 // ---- Buurt en klanten: tevredenheid, goodwill, bondgenoten, vaste klanten en hulp aan de buurt (goodwill.js) ----
@@ -171,7 +175,7 @@ export function neighbourhoodHtml(v) {
   const rows = g.spots.map((s) => `<div class="bd-rij" data-buurt="${esc(s.id)}"><span class="bd-naam"><b>${esc(s.short)}</b><span class="bd-feiten"><span>vaste klanten ${s.loyal} van ${s.cap}</span><span>${s.helped}x geholpen</span></span></span>` +
     `<span class="bd-acties">${s.help.map((h) => askOr('help', `${s.id}|${h.id}`, `${esc(h.label)} ${euro(h.cost)}${h.wait ? ` (over ${h.wait} d)` : ''}`, `Voor ${euro(h.cost)}?`, ` data-spot="${esc(s.id)}" data-kind="${esc(h.id)}"`, missReason(v.money, h.cost) || h.wait > 0)).join(' ')}</span></div>`).join('');
   const helpers = g.helpers.length ? `<h4 class="m-h3">Meewerken bij een medespeler</h4>` + g.helpers.map((h) => `<div class="bd-rij" data-helper="${esc(h.id)}"><span class="bd-naam"><b>${esc(h.short)}</b><span class="bd-feiten"><span>van ${esc((h.claim && h.claim.name) || 'een medespeler')}</span></span></span><span class="bd-acties">${btn('meewerken', 'Meewerken (6 uur)', ` data-id="${esc(h.id)}"`, h.done)}</span></div>`).join('') : '';
-  return sectionCard('buurt', 'handdruk', 'Buurt en klanten', `<div class="bz-tegels"><span class="bz-tegel"><small>Tevreden klanten</small><b>${g.sat}%</b></span><span class="bz-tegel"><small>Reputatie</small><b>${v.reputatie ? `${v.reputatie.score} · ${esc(v.reputatie.label)}` : Math.round(v.rep)}</b></span><span class="bz-tegel"><small>Geschillen gewonnen</small><b>${g.disputes.won} van ${g.disputes.won + g.disputes.lost}</b></span><span class="bz-tegel"><small>Reputatie van Us Mem</small><b>${v.rival.rep}</b></span></div>` +
+  return sectionCard('buurt', 'handdruk', 'Buurt en klanten', `<div class="bz-tegels"><span class="bz-tegel"><small>Tevreden klanten</small>${dots(Math.round(g.sat / 20), 5, { label: 'Tevreden klanten' })}</span><span class="bz-tegel"><small>Reputatie</small><b>${v.reputatie ? `${v.reputatie.score} · ${esc(v.reputatie.label)}` : Math.round(v.rep)}</b></span><span class="bz-tegel"><small>Geschillen gewonnen</small><b>${g.disputes.won} van ${g.disputes.won + g.disputes.lost}</b></span><span class="bz-tegel"><small>Reputatie van Us Mem</small><b>${v.rival.rep}</b></span></div>` +
     (v.reputatie && v.reputatie.line ? `<p class="mut">Op straat: "${esc(v.reputatie.line)}"${v.reputatie.jelle ? ` Jelle: "${esc(v.reputatie.jelle)}"` : ''}</p>` : '') +   // geen "Rij bij je wagen: N klanten" meer: de wereld toont geen rij (reputation.queueLength, audit bezit 0.70)
     `<p class="mut">${allies}${g.disputes.bribesFailed ? ` Een omkoping van Jelle is ${g.disputes.bribesFailed}x mislukt.` : ''}</p>${rows || '<p class="mut">Zodra je een standplaats hebt, kun je de buurt helpen.</p>'}${helpers}`,
   { info: 'Jelle Terpstra speelt met formulieren, enveloppen en lage prijzen. Jij wint met oprechte interesse: tevreden klanten, vaste klanten en een buurt die je helpt omdat jij hen hielp. Hulp aan de buurt tilt ook je reputatie (Pauze, Overzicht).' });
@@ -183,10 +187,10 @@ export function snackHtml(v) {
   const balk = (naam, w) => `<div class="ds-z-balk" style="--ds-z-w:${Math.max(0, Math.min(100, Math.round(w)))}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${naam}: ${Math.round(w)} van 100</span></div>`;
   const imperium = `<section class="bz-blok" data-blok="imperium"><h4 class="ds-z-tussenkop"><span>Imperium</span></h4>${balk('Reputatie', v.effRep)}${balk('Snackimperium', v.score.score)}<dl class="bz-feiten"><dt>Standplaatsen</dt><dd>${v.score.held} tegen ${v.rival.spots} van Us Mem</dd><dt>Wagens</dt><dd>${v.score.wagons}</dd></dl></section>`;
   const goals = `<ul class="bz-lijst">${v.goals.map((g) => `<li data-goal="${g.id}" data-done="${g.done ? 1 : 0}">${g.done ? 'Klaar: ' : 'Nog niet: '}${esc(g.label)}</li>`).join('')}</ul>`;
-  const war = v.war ? `<p class="bz-zwak" data-kind="oorlog">Prijzenoorlog tot dag ${v.war.until}: Us Mem Snacks verlaagt zijn prijzen met ${Math.round(v.war.depth * 100)}%${v.war.matched ? '; jij prijst mee.' : '.'}</p>` : '';
+  const war = v.war ? `<p class="bz-zwak" data-kind="oorlog">Prijzenoorlog tot dag ${v.war.until}: Us Mem Snacks verlaagt zijn prijzen flink${v.war.matched ? '; jij prijst mee.' : '.'}</p>` : '';
   return `${imperium}` +
     // #1249 (hertest 24-11): één korte regel; de standplaatsen staan al in de tegel
-    `<p class="mut">${esc(v.rival.name)}: ${v.rival.pand} panden, keten niveau ${v.rival.chain}. Jouw aandeel ${Math.round(v.score.share * 100)}%.</p>${war}${eventHtml(v)}` +
+    `<p class="mut">${esc(v.rival.name)}: ${v.rival.pand} panden, keten niveau ${v.rival.chain}. Jouw aandeel ${dots(Math.round(v.score.share * 10), 10, { label: 'Jouw aandeel' })}</p>${war}${eventHtml(v)}` +
     (v.own.hasWagon ? ownNieuw(v) : ownHtml(v)) + rangHtml(v) + feestHtml(v) + fleetHtml(v) + spotsHtml(v) + neighbourhoodHtml(v) + sectionCard('doelen', 'vlag', 'Doelen', goals, { count: `${v.goals.filter((g) => g.done).length} van ${v.goals.length}` }) + `<p class="bd-melding" aria-live="polite">${esc(sui.msg)}</p>`;
 }
 
@@ -200,6 +204,7 @@ export function renderSnackPanel(el, world, rerender) {
     const cur = refs.get(el) || { world, rerender };
     const restore = keepFocus(el);
     el.innerHTML = snackHtml(SL.snackView(cur.world)) + vrachtHtml(cur.world);
+    splitTiles(el, { rows: '.bz-kaart', key: 'snack', gather: true, sign: 'burger' });
     restore();
   };
   draw();

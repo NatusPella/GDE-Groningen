@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  scopeTokens, resolveToken, contrastRatio, ROLE_PAIRS, parseDsBlocks,
+  scopeTokens, resolveToken, contrastRatio, hexToRgb, ROLE_PAIRS, parseDsBlocks,
   contrastRows, contrastTableMarkdown, CONTRAST_START, CONTRAST_END,
 } from './release/ds_tokens_lib.mjs';
 import { checkDsLine, checkDsFiles, checkDesignLine, DS_MAX_MOTION_MS } from './release/design_rules.mjs';
@@ -331,6 +331,79 @@ const blokVan = (naam) => naam.split('__')[0].split('--')[0];
   const js = rd('game/js/ds-galerij.js');
   ok(/data-demo-zeef/.test(galerij) && /ds-rustig/.test(js) && /rustig-drukwerk/.test(js), 'de galerij toont elk zeefdrukcomponent ook in Rustig drukwerk');
   for (const staat of ['g-druk', 'g-focus', 'disabled', 'aria-busy', 'ds-z-stempel--in', 'ds-z-kaart--uit', 'ds-z-waarde--wijzig']) ok(galerij.includes(staat), `de galerij toont de zeefdrukstaat ${staat}`);
+}
+
+// ---------------------------------------------------------------- 8. HUD-, pauzemenu- en glas-oppervlakparen (WCAG 2.2 AA)
+
+{
+  const tokens = scopeTokens(tokensCss, 'papier');
+  const mixHex = (fgHex, bgHex, pct) => {
+    const a = hexToRgb(fgHex); const b = hexToRgb(bgHex);
+    if (!a || !b) return null;
+    const p = pct / 100;
+    return `#${[0, 1, 2].map((i) => Math.round(a[i] * p + b[i] * (1 - p)).toString(16).padStart(2, '0')).join('')}`;
+  };
+  const resolveColorMix = (expr, fallbackBg) => {
+    const m = /^color-mix\(\s*in srgb\s*,\s*var\((--[\w-]+)\)\s*(\d+(?:\.\d+)?)%\s*,\s*(transparent|var\((--[\w-]+)\))\s*\)$/.exec(String(expr || '').trim());
+    if (!m) return null;
+    const fg = resolveToken(tokens, m[1]);
+    const bg = m[3] === 'transparent' ? fallbackBg : resolveToken(tokens, m[4]);
+    return mixHex(fg, bg, Number(m[2]));
+  };
+
+  const hudCss = rd('game/js/hud_panel.css');
+  const pauseCss = rd('game/js/pausemenu.css');
+  const menuCss = rd('game/js/menu.css');
+
+  // 1. .sp-limiet[data-state="boete"]: --ds-c-wit op --ds-c-rood (>= 4,5:1)
+  {
+    const r = contrastRatio(resolveToken(tokens, '--ds-c-wit'), resolveToken(tokens, '--ds-c-rood'));
+    ok(r !== null && r >= 4.5, `HUD boete-chip: --ds-c-wit op --ds-c-rood is ${r && r.toFixed(2)}:1, norm 4.5`);
+    ok(/#hud \.sp-limiet\[data-state="boete"\]\s*\{[^}]*background:\s*var\(--ds-c-rood\)[^}]*color:\s*var\(--ds-c-wit\)/.test(hudCss), 'hud_panel.css: .sp-limiet[data-state="boete"] gebruikt --ds-c-rood en --ds-c-wit');
+  }
+  // 2. #hud .sp-zender.lit: --ds-c-groen-tx op --ds-c-ink-papier (>= 4,5:1)
+  {
+    const r = contrastRatio(resolveToken(tokens, '--ds-c-groen-tx'), resolveToken(tokens, '--ds-c-ink-papier'));
+    ok(r !== null && r >= 4.5, `HUD radiozender (lit): --ds-c-groen-tx op --ds-c-ink-papier is ${r && r.toFixed(2)}:1, norm 4.5`);
+    ok(/#hud \.sp-zender\.lit\s*\{[^}]*color:\s*var\(--ds-c-groen-tx\)/.test(hudCss), 'hud_panel.css: #hud .sp-zender.lit gebruikt --ds-c-groen-tx');
+  }
+  // 3. .sp-limiet[data-state="over"]: --ds-c-amber tegen --ds-c-creme (>= 3,0:1)
+  {
+    const r = contrastRatio(resolveToken(tokens, '--ds-c-amber'), resolveToken(tokens, '--ds-c-creme'));
+    ok(r !== null && r >= 3, `HUD oversnelheid-rand: --ds-c-amber tegen --ds-c-creme is ${r && r.toFixed(2)}:1, norm 3`);
+    ok(/#hud \.sp-limiet\[data-state="over"\]\s*\{[^}]*border-color:\s*var\(--ds-c-amber\)/.test(hudCss), 'hud_panel.css: .sp-limiet[data-state="over"] gebruikt --ds-c-amber');
+  }
+  // 4. .pm-badge[data-tone="warn"]: --ds-waarschuwing-tx (>= 4,5:1) en --ds-waarschuwing (>= 3,0:1) op --ds-c-ink-papier
+  {
+    const rTx = contrastRatio(resolveToken(tokens, '--ds-waarschuwing-tx'), resolveToken(tokens, '--ds-c-ink-papier'));
+    const rBd = contrastRatio(resolveToken(tokens, '--ds-waarschuwing'), resolveToken(tokens, '--ds-c-ink-papier'));
+    ok(rTx !== null && rTx >= 4.5, `Pauzemenu warn-badge tekst: --ds-waarschuwing-tx op --ds-c-ink-papier is ${rTx && rTx.toFixed(2)}:1, norm 4.5`);
+    ok(rBd !== null && rBd >= 3, `Pauzemenu warn-badge rand: --ds-waarschuwing op --ds-c-ink-papier is ${rBd && rBd.toFixed(2)}:1, norm 3`);
+    ok(/#pause-menu \.pm-badge\[data-tone="warn"\]\s*\{[^}]*color:\s*var\(--ds-waarschuwing-tx\)[^}]*var\(--ds-waarschuwing\)/.test(pauseCss), 'pausemenu.css: .pm-badge[data-tone="warn"] gebruikt --ds-waarschuwing-tx en --ds-waarschuwing');
+  }
+  // 5. .m-tab.is-leeg:not([aria-selected="true"]): --ds-c-inkt-zacht op --ds-c-ink-papier zonder opacity-verlaging (>= 4,5:1)
+  {
+    const r = contrastRatio(resolveToken(tokens, '--ds-c-inkt-zacht'), resolveToken(tokens, '--ds-c-ink-papier'));
+    ok(r !== null && r >= 4.5, `Pauzemenu lege tab: --ds-c-inkt-zacht op --ds-c-ink-papier is ${r && r.toFixed(2)}:1, norm 4.5`);
+    const tabRule = pauseCss.match(/#pause-menu \.m-tab\.is-leeg:not\(\[aria-selected="true"\]\)\s*\{([^}]*)\}/);
+    ok(tabRule && !/opacity\s*:/.test(tabRule[1]) && /dashed/.test(tabRule[1]), 'pausemenu.css: lege tab gebruikt geen opacity-verlaging en markeert leeg met een gestreepte onderstreping');
+  }
+  // 6. de actieve rij van de rail (.ds-z-zij__rij, aria-current="page"): rand --ds-c-ink-bord op --ds-c-ink-papier (>= 3,0:1)
+  {
+    const rail = fs.readFileSync(path.join(ROOT, COMPONENTS), 'utf8').match(/\.ds-z-zij__rij:is\([^)]*aria-current="page"[^)]*\)\s*\{[^}]*box-shadow:[^;}]*var\(--ds-c-ink-bord\)/);
+    const r = contrastRatio(resolveToken(tokens, '--ds-c-ink-bord'), resolveToken(tokens, '--ds-c-ink-papier'));
+    ok(!!rail && r !== null && r >= 3, `Actieve railrij: --ds-c-ink-bord op --ds-c-ink-papier is ${r && r.toFixed(2)}:1, norm 3`);
+  }
+  // 7. --ds-glas-rand: 45% --ds-c-creme over --ds-c-glas (>= 3,0:1) en toegepast op .m-sw, .m-sl en .m-inp
+  {
+    const glas = resolveToken(tokens, '--ds-c-glas');
+    const glasRand = resolveColorMix(tokens['--ds-glas-rand'], glas);
+    const r = glasRand ? contrastRatio(glasRand, glas) : null;
+    ok(r !== null && r >= 3, `Glas-rand (--ds-glas-rand): ${glasRand} op --ds-c-glas (${glas}) is ${r && r.toFixed(2)}:1, norm 3`);
+    ok(/\.m-sw\s*\{[^}]*var\(--ds-glas-rand\)/.test(menuCss), 'menu.css: .m-sw gebruikt --ds-glas-rand');
+    ok(/\.m-sl::-webkit-slider-runnable-track\s*\{[^}]*var\(--ds-glas-rand\)/.test(menuCss), 'menu.css: .m-sl gebruikt --ds-glas-rand');
+    ok(/\.m-inp\s*\{[^}]*var\(--ds-glas-rand\)/.test(menuCss), 'menu.css: .m-inp gebruikt --ds-glas-rand');
+  }
 }
 
 console.log(`\nds_tokens_test: ${controles} controles, ${fouten} fout${fouten === 1 ? '' : 'en'}`);

@@ -812,7 +812,7 @@ export function updateCinematics(dt, w) {
         const geenTimer = getSettings().readingTime === 'geen' && !w.coopRole && active.cutId == null && !active.realtime;
         const wachtte = poort.wacht;
         nextT = poort.step(active.lines, active.t, nextT, { actief: geenTimer, druk: gesprekDruk }).t;
-        if (poort.wacht && !wachtte) w.addMessage('Druk op Enter om verder te gaan', 2.5);
+        if (poort.wacht && !wachtte) w.addMessage('Druk op {ENTER} om verder te gaan', 2.5);
         gesprekDruk = false;
         active.t = nextT;
         updateSubtitles();
@@ -828,7 +828,7 @@ export function updateCinematics(dt, w) {
       if (banner.moment && banner.moment.sluit) banner.moment.sluit();
       try { if (eigen) { eigen(); if (banner && banner.out < 0) { banner.out = banner.t; els.banner.classList.add('out'); } } else opnieuwHaak(); } catch (e) { /* een nieuwe poging mag de scène nooit breken */ }
     }
-    if (banner && banner.overslaan && banner.out < 0 && w && w.input && w.input.wasPressed('o')) {
+    if (banner && banner.overslaan && banner.out < 0 && banner.moment && banner.moment.el && w && w.input && w.input.wasPressed('o')) {
       w.input.consume('o');
       if (!banner.overslaanBevestig) {
         banner.overslaanBevestig = true;
@@ -848,7 +848,7 @@ export function updateCinematics(dt, w) {
         try { if (voerUit) voerUit(); } catch (e) { devWarn('cinematics', e); /* een overslag mag de scène nooit breken */ }
       }
     }
-    if (banner && banner.hulp && banner.out < 0 && w && w.input && w.input.wasPressed('h')) {
+    if (banner && banner.hulp && banner.out < 0 && banner.moment && banner.moment.el && w && w.input && w.input.wasPressed('h')) {
       w.input.consume('h');
       try {
         const aan = !!banner.hulp.schakel();
@@ -1660,7 +1660,7 @@ function cinemaCamPose(w) {
 // #996: the result is a big moment (bigmoment.js). eigen / gezamenlijk / deelnemer say whose result it is
 // for a guest (Samen spelen): a guest's own activity is eigen (the default), a result of a joint mission
 // is gezamenlijk and shows only to a guest who joined (deelnemer). klein: the small label above the title (default "Missie geslaagd" / "Missie mislukt"); a match or minigame passes its own.
-export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stats = [], eigen = true, gezamenlijk = false, deelnemer = false, opnieuw = false, onOpnieuw = null, missie = '', klein = '', dienst = false }) {
+export function showBanner({ kind = 'pass', herstel = false, title, reason = '', reward = 0, stats = [], eigen = true, gezamenlijk = false, deelnemer = false, opnieuw = false, onOpnieuw = null, missie = '', klein = '', dienst = false }) {
   if (!els) return;
   const b = els.banner;
   // the same result already up (scene start, then a fallback): once is enough
@@ -1669,7 +1669,7 @@ export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stat
   // herkansing met één toets: een mislukte missie gebruikt de gedeelde haak, een activiteit geeft zijn eigen onOpnieuw mee (ook na een medaille: nog een keer)
   const eigenOpnieuw = typeof onOpnieuw === 'function' ? onOpnieuw : null;
   const magOpnieuw = !!eigenOpnieuw || (!!opnieuw && kind === 'fail');
-  const herstelToegestaan = kind === 'fail' && !dienst && !eigenOpnieuw;
+  const herstelToegestaan = kind === 'fail' && herstel === true && !dienst && !eigenOpnieuw; // alleen de kaart van een eigen verhaalmissie (niet de klimtoren of de uitslag van een medespeler)
   const overslaanActie = herstelToegestaan && overslaanHaak ? overslaanHaak({ gezamenlijk }) : null;
   const hulpActie = herstelToegestaan && hulpHaak ? hulpHaak() : null;
   const moment = showBigMoment({

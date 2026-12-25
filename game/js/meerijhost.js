@@ -4,8 +4,12 @@
 import { kanUitstappen } from './coopgast.js';
 import { coopVanModel } from './vehicleregister.js';
 import { distToVehicleBody } from './vehicle/enter.js';
+import { treinGebruik, treinVanSlot, lichaamPlek, stapNaastTrein, afstandTotTrein, meerijCamTrein } from './cooptrein.js';
+import { roleOf, leave } from './treincoop.js';
+import { zetDeurWaak } from './treinrijders.js';
 
 const INSTAP_M = 3; // m van de romp: dezelfde zone als voor een gast (coopnet.js MEERIJ_VOORRANG)
+const TREIN_WEG_M = 25;    // m van de trein: verder dan dit is hij ergens anders neergezet
 const VERPLAATST_M = 1;    // iets anders zette hem ergens neer (snelreizen, opstaan, een missie): dan zit hij niet meer in de auto
 
 // Plekken voor extra spelers (naast Tessa) in een voertuig. De waarden komen uit vehicleregister.js (coopVanModel): de bus heeft er
@@ -38,9 +42,47 @@ function zetOpStoel(p) {
   p.meeX = p.x; p.meeY = p.y;
 }
 
+// De trein van een rijdende gast (#1565): wie het spel opende stapt er net zo in als een gast (cooptrein.js treinGebruik, plek 0).
+function treinInstappen(world, p) {
+  if (!treinGebruik(world, 0).gedaan) return false;
+  const t = treinVanSlot(world, 0);
+  if (t) p.meeTrein = t;
+  return true;
+}
+
+function treinMeeTik(world, p, input) {
+  const t = p.meeTrein;
+  const los = () => { p.meeTrein = null; p.coopTrein = false; meerijCamTrein(world, null); };
+  // iets anders zette hem ergens neer (opstaan, snelreizen) of hij stuurt nu zelf: alleen uit de crew
+  if (p.ragdoll || world.pendingRespawn || p.inVehicle || world.trainDriving || afstandTotTrein(t, p) > TREIN_WEG_M) {
+    if (t.crew) leave(t.crew, 0);
+    los(); return false;
+  }
+  const rol = t.crew && roleOf(t.crew, 0);
+  if (!rol || t.state !== 'player') { // de machinist stopte
+    if (t.crew) leave(t.crew, 0);
+    stapNaastTrein(world, t, 0); los(); return false;
+  }
+  if (input && (input.wasPressed('e') || input.wasPressed('f'))) {
+    treinGebruik(world, 0); // bij stilstand uitstappen, anders de melding
+    if (!t.crew || !roleOf(t.crew, 0)) { los(); return true; }
+  }
+  if (input && rol === 'conducteur') { // O de deuren, K de waakzaamheid, zoals de conducteur die gast is
+    if (input.wasPressed('o')) zetDeurWaak(world, t, 'deur');
+    if (input.wasPressed('k')) zetDeurWaak(world, t, 'waak');
+  }
+  const q = lichaamPlek(world, 0);
+  if (q) {
+    p.x = q.x; p.y = q.y; p.angle = q.angle; p.z = q.vloer || 0; p.gz = q.z; p.vx = 0; p.vy = 0; p.vz = 0; p.moving = false;
+    meerijCamTrein(world, t, q);
+  }
+  return true;
+}
+
 // E naast het voertuig van een rijdende gast: instappen als passagier. False: niets om in mee te rijden (de gewone E gaat verder).
 export function meerijStap(world, p) {
-  if (!world || !p || p.inVehicle || p.inVeh) return false;
+  if (!world || !p || p.inVehicle || p.inVeh || p.coopTrein) return false;
+  if (treinInstappen(world, p)) return true;
   const v = meerijKandidaat(world, p);
   if (!v) return false;
   const bezet = new Set(meerijders(world, v).map((f) => f.stoel));
@@ -68,6 +110,7 @@ function meerijUit(world, p) {
 
 // Elk beeld vanuit player.update. True: de speler zit als passagier in een auto en de rest van zijn eigen beeld vervalt.
 export function meerijTik(world, p, input) {
+  if (p.meeTrein) return treinMeeTik(world, p, input);
   const v = p.inVeh;
   if (!v) return false;
   if (p.ragdoll || world.pendingRespawn || p.inVehicle || Math.hypot(p.x - p.meeX, p.y - p.meeY) > VERPLAATST_M) { p.inVeh = null; p.stoel = undefined; return false; }

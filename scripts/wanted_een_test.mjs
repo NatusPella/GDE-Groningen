@@ -1,4 +1,4 @@
-// Eén wanted-systeem (#1080, aangepast #1175): de sterren staan op de minimap (alleen bij 1 ster of meer), niet meer groot rechtsboven; geen schild-chip.
+// Eén wanted-systeem (#1080, #1175, UI versie 2): oog en sterren rechtsboven (alleen bij 1 ster of meer), de minimap houdt de rode rand; geen schild-chip.
 //   node scripts/wanted_een_test.mjs
 import { readFileSync } from 'node:fs';
 import { wantedPhase, wantedStatus, wantedAnnounce } from '../game/js/wantedstate.js';
@@ -21,7 +21,8 @@ for (const mode of ['minimaal', 'slim', 'alles']) {
 }
 
 // de kaart "Weg uit beeld / Vrij": kort statuskaartje zonder eigen sterren
-for (const [a, b] of [[0, 2], [3, 0], [3, 1]]) {
+ok(momentVanWanted(0, 2) === null && momentVanWanted(3, 1) === null, 'tijdens gezocht geen losse kaart naast de sterren');
+for (const [a, b] of [[2, 0], [3, 0]]) {
   const m = bouwMoment(momentVanWanted(a, b));
   ok(m.sterren === null && !/sterren/.test(m.aria), `tag ${a}->${b} heeft geen sterren`);
 }
@@ -32,9 +33,9 @@ const panel = lees('../game/js/hud_panel.js'), css = lees('../game/js/hud_panel.
 ok(!/minimapheat|heatChip|policeBadge|mmHeat/.test(panel), 'hud_panel.js kent de oude chip niet meer');
 ok(!/hud-mm-heat/.test(css), 'de chip-CSS is weg');
 ok(/class="hud-wanted" role="img" hidden/.test(panel) && /els\.wanted\.hidden = ster === 0/.test(panel), 'de statuskaart is verborgen bij 0 sterren');
-ok(/els\.wantedStars\.hidden = ster === 0/.test(panel) && /wantedStars: mmSterren/.test(panel) && /mmWrap\.appendChild\(mmSterren\)/.test(panel), '#1175: de sterren zitten op de minimap en zijn verborgen bij 0');
+ok(/els\.wantedStars\.hidden = ster === 0/.test(panel) && /wantedStars: mmSterren/.test(panel) && /\.hud-wanted'\)\.insertBefore\(mmSterren/.test(panel) && !/mmWrap\.appendChild\(mmSterren\)/.test(panel), 'UI versie 2: de sterren zitten naast het oog en zijn verborgen bij 0');
 ok(!/hw-sterren/.test(panel) && !/hw-sterren/.test(css), '#1175: geen grote sterren meer rechtsboven');
-ok(/\.hud-mm-sterren \{ position: absolute/.test(css) && /\.hud-mm-sterren\[hidden\] \{ display: none; \}/.test(css) && !/\.hud-wanted svg/.test(css), '#1175: de sterren-CSS hoort bij de minimap');
+ok(/\.hud-mm-sterren \{ display: flex/.test(css) && /\.hud-mm-sterren\[hidden\] \{ display: none; \}/.test(css) && !/\.hud-wanted svg/.test(css), 'de sterren-CSS staat bij de sterren, zonder eigen plek op de kaart');
 ok(/aria-hidden', 'true'/.test(panel) && /els\.wanted\.setAttribute\('aria-label', wantedAnnounce/.test(panel), '#1175: schermlezer: één regel (de statuskaart), de sterren zelf zijn aria-hidden');
 ok(/hw-status/.test(panel) && /class="hud-search" hidden/.test(panel), 'status en aftelbalk zitten in dezelfde kaart, zonder eigen sterren');
 ok(/mmWrap\.classList\.toggle\('chase'/.test(panel) && /hud-minimap-wrap\.wanted\.chase \{ box-shadow/.test(css) && !/hud-mm-sirene/.test(css), 'de rand is rood bij een achtervolging, zonder beweging (ds3: geen lus)');

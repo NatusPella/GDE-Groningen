@@ -7139,13 +7139,13 @@
     },
     {
       "id": "ui-startwoning",
-      "titel": "Startwoningkaart: Waar wonen jullie?",
+      "titel": "Nieuw spel instellen: moeilijkheid, startwoning en uiterlijk",
       "soort": "wereld",
       "plek": "thuis",
       "hud": true,
       "acties": [
         {
-          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; (await imp2('startwoningui')).openStartwoningKaart(); await beelden(30);"
+          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; (await imp2('newgamesetupui')).openNewGameSetup({}); await beelden(30);"
         }
       ],
       "na": [
@@ -10984,13 +10984,13 @@
     },
     {
       "id": "ui-deck-startwoning",
-      "titel": "Startwoningkaart: Waar wonen jullie? op 1280x800",
+      "titel": "Nieuw spel instellen: moeilijkheid, startwoning en uiterlijk op 1280x800",
       "soort": "wereld",
       "plek": "thuis",
       "hud": true,
       "acties": [
         {
-          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; (await imp2('startwoningui')).openStartwoningKaart(); await beelden(30);"
+          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; (await imp2('newgamesetupui')).openNewGameSetup({}); await beelden(30);"
         }
       ],
       "na": [

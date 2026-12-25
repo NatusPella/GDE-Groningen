@@ -57,6 +57,7 @@ import { KADEDIENST_NAAM, KADEDIENST_TOETS, isRondvaartboot, kadedienstLoon } fr
 import { spawnJobBoat } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { pickTrip, getSharedNet } from './vaarnet.js';
+import { fetchJsonCached } from './jsoncache.js';
 import { isShopOpen } from './shopui.js';
 import { GAST_ACTIVITEITEN, LICHAAM_LOKAAL, MELDING_ALLEEN_OPENER } from './coopgast.js';
 import { waarschuwVoorStart, samenWaarschuwing, samenStatus } from './coopstatus.js';
@@ -91,7 +92,7 @@ let havens = null;
 function laadHavens() {
   if (havens || typeof fetch === 'undefined' || typeof location === 'undefined') return;
   havens = [];
-  fetch(new URL('marinas.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.marinas)) havens = j.marinas; }).catch(() => {});
+  fetchJsonCached('marinas.json').then((j) => { if (j && Array.isArray(j.marinas)) havens = j.marinas; }).catch(() => {});
 }
 
 // The nearest marina within the jetties (as the regatta does, regattaplas.js kiesPlek).
@@ -469,12 +470,12 @@ const VLUCHTDIENST = dienstActiviteit({
   reik: 420, // het hele veld: na de landing mag je meteen weer
   instap: 12,
   stapIn: 'Instappen en de vlucht starten',
-  startSub: 'Druk E om de vlucht te starten',
+  startSub: 'Druk {E} om de vlucht te starten',
   geenPlek: 'Zoek eerst een veld met de Kist op',
   geenRoute: 'De route kon hier niet worden uitgezet',
   help: `${key('W')}${key('S')} gas · ${key('SPATIE')} neus · ${key('BACKSPACE')} stoppen`, // #623: drie toetsen
   kaartTitel: 'Vlucht tussen de velden',
-  kaartBody: 'Stijg op, vlieg door de twee poorten (niet te snel, op hoogte) en land zacht op het tweede veld. De klok loopt; te hard vliegen kost veiligheid. [Backspace] stopt.',
+  kaartBody: 'Stijg op, vlieg door de twee poorten (niet te snel, op hoogte) en land zacht op het tweede veld. De klok loopt; te hard vliegen kost veiligheid. {BACKSPACE} stopt.',
   // Eén etappe per dienst, geen eindeloze route: de bestemming komt uit de velden die de wereld al
   // kent (Eelde en de gemeten velden). Vanaf een veld vlieg je terug naar Eelde; terugvliegen is
   // dus een nieuwe dienst.
@@ -566,7 +567,7 @@ const VAARDIENST = dienstActiviteit({
   geenRoute: 'Hier is geen vaarroute in de buurt',
   help: `${key('W')}${key('S')} gas en rem · ${key('A')}${key('D')} sturen · ${key('BACKSPACE')} stoppen`,
   kaartTitel: 'Kadedienst langs drie kades',
-  kaartBody: 'Vaar met de rondvaartboot de drie kades in volgorde langs, leg bij elke kade aan (langzaam en stil) en blijf even liggen. Op tijd aankomen loont; te hard varen kost veiligheid. [Backspace] stopt.',
+  kaartBody: 'Vaar met de rondvaartboot de drie kades in volgorde langs, leg bij elke kade aan (langzaam en stil) en blijf even liggen. Op tijd aankomen loont; te hard varen kost veiligheid. {BACKSPACE} stopt.',
   maak: (w, v, s, mode) => {
     // the route over the waterway net (vaarnet.js) from where the boat lies, to a hub it can sail
     const net = getSharedNet();

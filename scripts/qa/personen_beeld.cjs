@@ -84,7 +84,7 @@ if (!process.versions.electron) {
         cb({ redirectURL: `http://127.0.0.1:${port}${CDN}${d.url.slice('https://cdn.jsdelivr.net/npm/'.length)}` });
       });
       const win = new BrowserWindow({ show: false, width: 1600, height: 1000, webPreferences: { backgroundThrottling: false } });
-      win.webContents.on('console-message', (_e, _l, m) => log('[pagina]', String(_e && _e.message !== undefined ? _e.message : m)));
+      win.webContents.on('console-message', (e) => log('[pagina]', String(e.message ?? '')));
       await win.loadURL(`http://127.0.0.1:${port}/scripts/qa/${PAGE}.html`);
       const t0 = Date.now();
       while (Date.now() - t0 < 90000 && !(await win.webContents.executeJavaScript('window.__klaar === true'))) await new Promise((r) => setTimeout(r, 500));

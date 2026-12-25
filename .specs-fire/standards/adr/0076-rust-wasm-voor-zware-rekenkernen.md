@@ -30,7 +30,7 @@ De rest van de codebase (900+ modules glue rond Three.js en de UI) wint daar nie
    (of `?perfoff=wasm`). Daarom gebruiken de kernen alleen IEEE-754 f64 met `+ - * / sqrt` en vergelijkingen (geen `sin`, `cos`, `pow`, `exp`, geen FMA; WASM heeft
    die niet zonder relaxed-simd), met vaste tiebreaks (strikt kleiner wint, lage index eerst). De tests eisen **bitgelijke** uitkomsten, geen tolerantie. Waar een kern in
    de netcode wordt gebruikt, moet dat in de Samen-regel van het systeem staan; nu raakt geen enkele kern het netwerk (zie `docs/WASM-KERNEN.md`).
-6. **Alleen als de kern aantoonbaar loont en de overdracht (kopieer naar het geheugen) niet opweegt tegen het rekenwerk.** De micro-benchmarks (`scripts/wasm_bench.mjs`) zijn informatief; de
+6. **Alleen als de kern aantoonbaar loont en de overdracht (kopieer naar het geheugen) niet opweegt tegen het rekenwerk.** Micro-benchmarks zijn informatief (het oude `wasm_bench.mjs` is met de niet-aangesloten kernen verwijderd, `docs/ONGEBRUIKT-19-12.md` nr. 5); de
    inschakeling per aanroeper gebeurt pas na een meting in Electron (ADR 0074).
 
 ## Afgewezen

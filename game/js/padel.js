@@ -538,7 +538,7 @@ export function padelSecondary(w) {
   const out = [];
   for (const s of sites) {
     if (Math.abs(s.x - x) > 25 || Math.abs(s.y - y) > 25) continue;
-    out.push({ id: s.id + '-2', x: s.x, y: s.y, h: 2.2, label: s.name, sub: 'Loop naar de deur en druk E', kind: 'place' });
+    out.push({ id: s.id + '-2', x: s.x, y: s.y, h: 2.2, label: s.name, sub: 'Loop naar de deur en druk {E}', kind: 'place' });
   }
   return out;
 }

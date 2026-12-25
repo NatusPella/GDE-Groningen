@@ -13,9 +13,10 @@ let fails = 0, n = 0;
 const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } };
 const d = (s) => R.decideHud(s);
 
-// quiet walk: only the minimap and the clock
+// quiet walk: only the minimap (UI versie 2: the clock only when it says something new)
 let q = d({ hpFull: true, stamFull: true });
-ok(q.show.minimap && q.show.clock, 'minimap and a small clock when walking');
+ok(q.show.minimap && !q.show.clock, 'only the minimap when walking');
+ok(d({ clockAgo: 1 }).show.clock && !d({ clockAgo: R.CLOCK_SHOW + 1 }).show.clock && d({ peekAgo: 1 }).show.clock && d({ mode: 'alles' }).show.clock && !d({ clockAgo: 1, busy: true, wanted: 1 }).show.clock, 'the clock on a new hour, at the map or pause, and always in Altijd');
 ok(!q.show.stars && !q.show.money && !q.show.weapon && !q.show.bars && !q.show.vehicle && !q.show.gps, 'nothing else when nothing happens');
 ok(!q.big.clock, 'clock small on a normal day');
 ok(d({ specialDay: true }).big.clock && d({ timeGoal: true }).big.clock, 'clock big on a special day or with a time goal');
@@ -23,7 +24,7 @@ ok(d({ specialDay: true }).big.clock && d({ timeGoal: true }).big.clock, 'clock 
 // stars (#1080): only at 1 star or more, in every mode; never an empty row at 0
 ok(d({ wanted: 2, wantedAgo: 1 }).show.stars, 'stars when wanted, right after a change');
 // #995 (besluit eigenaar 11-12): bij behoefte komt de wantedkaart alleen bij een verandering en even bij kaart of pauze; de minimapsterren en de zoekbalk blijven
-ok(!d({ wanted: 2, wantedAgo: R.WANTED_SHOW + 1 }).show.stars && !d({ wanted: 2 }).show.stars, '#995: wantedkaart weg zonder verandering (bij behoefte)');
+ok(d({ wanted: 2, wantedAgo: 60 }).show.stars && d({ wanted: 2 }).show.stars, 'UI versie 2: oog en sterren blijven zolang je gezocht wordt (ze staan niet meer op de minimap)');
 ok(d({ wanted: 2, wantedAgo: 60, peekAgo: 1 }).show.stars && !d({ wanted: 0, peekAgo: 1 }).show.stars, '#995: kaart of pauze geopend: de sterren even, nooit een lege rij');
 ok(d({ wanted: 2, wantedAgo: 60 }).show.search && !d({ wanted: 0 }).show.search && d({ mode: 'minimaal', wanted: 1 }).show.search, '#995: de zoekbalk blijft zolang je gezocht wordt');
 ok(d({ mode: 'alles', wanted: 2, wantedAgo: 60 }).show.stars, '#995: Altijd houdt de wantedkaart in beeld');
@@ -385,7 +386,7 @@ ok(R.storySubLine('Volg de gele route · of kies: X, op de kaart', 9).length > 0
   ok(d.count <= R.VEH_CEILING && d.show.vehicle && d.show.objective && d.show.stars, 'S6: in een voertuig hoogstens VEH_CEILING vlakken, snelheid, doel en sterren blijven');
   ok(!R.decideHud({ mode: 'slim', inVehicle: true, objective: true, playT: 600 }).show.clock, 'S6: de klok wacht tijdens het rijden');
   ok(R.decideHud({ mode: 'slim', inVehicle: true, timeGoal: true, timer: true, playT: 600 }).show.clock, 'S6: bij een tijdsdoel blijft de klok');
-  ok(R.decideHud({ mode: 'slim', objective: true, playT: 600 }).show.clock, 'S6: te voet blijft de klok');
+  ok(R.decideHud({ mode: 'slim', objective: true, playT: 600, clockAgo: 1 }).show.clock, 'S6: te voet komt de klok bij een nieuw uur');
   const vroeg = R.decideHud({ mode: 'slim', objective: true, subtitle: true, keys: 1, cardA: R.P3, cardE: R.P3, place: true, playT: 20 });
   ok(!vroeg.show.cardE && !vroeg.show.cardA && !vroeg.show.place && vroeg.show.subtitle && vroeg.show.objective, 'S6: eerste minuut: geen radiokaart, tip of plaatsnaam naast een uitleg');
   ok(R.decideHud({ mode: 'slim', objective: true, cardA: R.P1, subtitle: true, playT: 20 }).show.cardA, 'S6: eerste minuut: een verhaalbericht (P1) komt wel');

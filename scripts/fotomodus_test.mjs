@@ -86,24 +86,16 @@ check('E kantelt niet (E is instappen)', !/k === 'e'\)[^\n]*roll/.test(fu) && fu
 check('de knoppenbalk noemt C V bij Kantelen', fu.includes("KEYBTN('C V', 'Kantelen')"));
 check('Escape sluit de foto en opent het pauzemenu niet', fu.includes("k === 'escape'") && pm.includes('if (isPhotoMode()) return;'));
 
-// #980: één hero-taal voor Foto's: een kop met de stand, een galerij met lagen in het
-// bijschrift, Weghalen als kleine actie per foto en de uitleg open in een strook
-// in plaats van achter "Meer opties". De galerij staat nog steeds vóór de uitleg (#611).
+// ADR 0096: een raster met foto's en een grote gele tegel; wat bij een foto hoort (plek, uur, bestand, Weghalen, uitleg) pas na kiezen.
 const panel = fu.slice(fu.indexOf('export function renderFotoPanel'), fu.indexOf('// true als de klik van de fotomodus was'));
-const gezicht = fu.slice(fu.indexOf('function heroHtml'));
-const sectie = fu.slice(fu.indexOf('function heroHtml'), fu.indexOf('// true als de klik van de fotomodus was'));
-check('de galerij staat vóór de uitleg in het paneel', panel.indexOf('foto-gal') >= 0 && panel.indexOf('foto-gal') < panel.indexOf('+ voet)'));
-check('de hero staat bovenaan met de stand als badge', /ds-z-kaart[^"]* foto-hero/.test(gezicht) && /\$\{n\} van \$\{F\.GALLERY\.max\} foto's/.test(gezicht));
-check('de hero zegt met één zin wat je hier doet', /ds-z-kaart__tekst/.test(gezicht) && /nieuwste eerst/.test(gezicht));
+check('de galerij staat vóór de gele tegel en de strook eronder', panel.indexOf('foto-gal') >= 0 && panel.indexOf('foto-gal') < panel.indexOf('startHtml()') && panel.indexOf('startHtml()') < panel.indexOf('foto-detail'));
+check('de grote tegel start de fotomodus', /al-maak" data-foto-start/.test(fu) && /Maak een foto/.test(fu));
 const kaart = fu.slice(fu.indexOf('function kaartHtml'), fu.indexOf('function voetHtml'));
-const bijschrift = kaart.slice(kaart.indexOf('<figcaption'), kaart.indexOf('</figcaption>'));
-check('het bijschrift staat in lagen: plek, dag en uur, bestand', /foto-plek/.test(bijschrift) && /foto-wanneer/.test(bijschrift) && /foto-bestand/.test(bijschrift));
-check('Weghalen is een kleine actie per foto, niet een blok eronder', /foto-weg" data-foto-del=/.test(kaart) && !/Weghalen/.test(bijschrift));
-check('de knop om te starten staat in het eerste beeld, vóór de uitleg', sectie.indexOf('data-foto-start') < sectie.indexOf('foto-noot'));
-check('de telling staat in de hero, niet als losse regel', !/foto-count/.test(fu) && /\$\{n\} van/.test(gezicht));
+check('een foto in het raster is een knop met alleen het beeld', /data-foto=/.test(kaart) && !/Weghalen/.test(kaart));
+const strook = fu.slice(fu.indexOf('function voetHtml'), fu.indexOf('export function renderFotoPanel'));
+check('na kiezen: plek, uur, bestand en Weghalen', /foto-plek/.test(strook) && /foto-wanneer/.test(strook) && /foto-bestand/.test(strook) && /foto-weg" data-foto-del=/.test(strook));
+check('de uitleg over toetsen en opslag staat erbij', /FOTO_TIPS/.test(strook) && /foto-noot/.test(strook) && /Hooguit \$\{F\.GALLERY\.max\} foto/.test(strook));
 check('geen "Meer opties"-vouw meer bij Foto\'s', !/data-fold="foto-uitleg"/.test(fu) && !/data-fold-body="foto-uitleg"/.test(fu));
-check('de uitleg staat open in een compacte strook', /foto-voet/.test(fu) && /foto-noot/.test(fu));
-check('de stijl woont bij de module, met de eigen id', /function zetFotoCss/.test(fu) && /style-fotos/.test(fu));
 
 // #985: de galerij zegt het als de oudste foto wegvalt
 check('galerijnoot: ruimte is stil', F.galerijNoot(5) === '' && F.galerijNoot(22) === '');

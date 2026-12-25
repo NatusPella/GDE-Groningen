@@ -6,7 +6,9 @@ import { isInsideBuilding, isOnRoad } from './pedgeom.js';
 import { isInWater, pointInPolygon } from './util.js';
 import { BILLBOARD_SLOGANS, KROLBRUG_SIGNS, OOSTERPARK_PLAQUE } from './flavourlines.js';
 import { KROLBRUG, PLANTSOEN, GROTE_MARKT, OOSTERPARK, krolLevel } from './flavour.js';
-import { buildPersonMesh, seatPose, seatedY } from './models3d_people.js';
+import { buildPersonMesh, seatPose, seatedY, animatePersonWalk } from './models3d_people.js';
+import { modularUpper, modularGroundLegs } from './modularpeople.js';
+import { walkingUpper } from './dailyrhythm.js';
 import { SIT_GROUND, SEAT_TOP, POOL_SIZE, picnicPeople, assignPool } from './picnicpeople.js';
 
 // The 3D side of flavour.js: billboards, the Gerrit Krolbrug detour, the
@@ -314,6 +316,20 @@ function buildPicnic() {
   picnic = { g, coals, people: picnicPeople(spots), pool: [], lastAssign: -1 };
 }
 
+const sitLegs = (mesh, spec) => modularGroundLegs(mesh, spec.footX, spec.footY);
+// Picknickers dichtbij eten, drinken en praten (#1756): dezelfde regel als op een terras, uit het zaad van de plek, dus bij iedereen gelijk.
+const ACT_R = 45;
+function animatePicnicPeople(world, p, dt) {
+  const hour = world.dayNight && world.dayNight.hour;
+  for (const q of picnic.pool) {
+    if (q.who < 0 || !q.mesh || !q.mesh.visible || Math.hypot(q.mesh.position.x - p.x, q.mesh.position.z - p.y) > ACT_R) continue;
+    const up = walkingUpper(q.who * 1.7 + 0.31, world.time, hour, 'zittend');
+    if (up) modularUpper(q.mesh, up, 0.3);
+    animatePersonWalk(q.mesh, 0, dt);
+    sitLegs(q.mesh, SIT_GROUND[picnic.people[q.who].pose]);
+  }
+}
+
 // Zet de pool picknickers bij de speler neer (elke halve seconde). Het model wordt pas gebouwd als er een figuur nodig is.
 function stepPicnicPeople(world, p) {
   const pn = picnic;
@@ -328,6 +344,7 @@ function stepPicnicPeople(world, p) {
     seatPose(q.mesh, SIT_GROUND[who.pose]);
     q.mesh.position.set(who.x, seatedY(q.mesh, SEAT_TOP), who.y);
     q.mesh.rotation.y = who.ry;
+    sitLegs(q.mesh, SIT_GROUND[who.pose]);
     q.mesh.visible = true;
   }
 }
@@ -588,6 +605,7 @@ export function updateFlavour3D(dt, world) {
     if (picnic.g.visible) {
       picnic.coals.material.emissiveIntensity = 1.1 + Math.sin(world.time * 7) * 0.3;
       stepPicnicPeople(world, p);
+      animatePicnicPeople(world, p, dt);
     }
   }
 

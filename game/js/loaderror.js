@@ -16,7 +16,7 @@ export function bootErrorText(err) {
 export function loadErrorLine(msg) {
   const oorzaak = String(msg || 'er ging iets mis bij het starten.').trim();
   const punt = /[.!?]$/.test(oorzaak) ? oorzaak : oorzaak + '.';
-  return `Het laden is mislukt: ${punt} Opnieuw laden lost het meestal op. Blijft het misgaan, meld het dan met deze tekst erbij.`;
+  return `Het laden is mislukt: ${punt} Opnieuw laden helpt meestal. Anders: meld het met deze tekst.`;
 }
 
 // P28 (B11): een release-bouw (version.js is dan door desktop/build.mjs overschreven: VERSION is niet 'dev') zonder leesbare tegelwereld is een

@@ -199,7 +199,8 @@ REPO_SLUG="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)"
 OWNER_LOGIN="${REPO_SLUG%%/*}"
 MENTIONS="$(gh api "repos/$REPO_SLUG/collaborators" --jq '[.[] | "@" + .login] | join(" ")' 2>/dev/null || true)"
 # sha256 van wat dit script uploadt, zodat een speler kan controleren wat hij downloadt (#483).
-# De Actions-builds (macOS, Linux, Android) komen later binnen en staan er bewust niet in.
+# Losse Actions-builds (Windows, macOS, Linux, Android) werken SHA256SUMS.txt na hun upload bij via
+# scripts/release/update_sha256sums.mjs en voegen SLSA build provenance toe (`gh attestation verify`).
 HASHES="dist/SHA256SUMS.txt"
 : > "$HASHES"
 for f in $UPLOADS; do

@@ -53,12 +53,16 @@ ok(inc.some((f) => /main\.js$/.test(f)), 'de module-check ziet gewone bestanden 
 
 // 4. de dode-code-poort in CI met een vaste, alleen dalende drempel
 const budget = JSON.parse(lees('scripts/dead_code_budget.json'));
-ok(Number.isInteger(budget.wees) && Number.isInteger(budget.ongebruikt), 'de drempel is een geldig JSON-bestand', JSON.stringify(budget));
+ok(Number.isInteger(budget.wees) && Number.isInteger(budget.ongebruikt) && Number.isInteger(budget.subOngebruikt), 'de drempel is een geldig JSON-bestand', JSON.stringify(budget));
 const lijst = [{ kind: 'wees' }, { kind: 'spel', unused: [{ name: 'a' }, { name: 'b' }] }];
+const subLijst = [{ file: 'game/js/scene3d/sailline3d.js', unused: ['vaarlijnStatus'] }];
 ok(deadCodeGate(lijst, { wees: 1, ongebruikt: 2 }).fout === '', 'op de drempel is het goed');
 ok(/gegroeid/.test(deadCodeGate(lijst, { wees: 0, ongebruikt: 2 }).fout), 'een wees-module erbij is een fout');
 ok(/gegroeid/.test(deadCodeGate(lijst, { wees: 1, ongebruikt: 1 }).fout), 'een ongebruikte export erbij is een fout');
-ok(deadCodeGate([], { wees: 0, ongebruikt: 0 }).fout === '', 'minder dan de drempel mag');
+ok(deadCodeGate(lijst, { wees: 1, ongebruikt: 2, subOngebruikt: 1 }, subLijst).fout === '', 'op de submap-drempel is het goed');
+const subFout = deadCodeGate(lijst, { wees: 1, ongebruikt: 2, subOngebruikt: 0 }, subLijst).fout;
+ok(/gegroeid/.test(subFout) && subFout.includes('game/js/scene3d/sailline3d.js') && subFout.includes('vaarlijnStatus'), 'een ongebruikte export in een submap erbij is een fout met bestand en symbool', subFout);
+ok(deadCodeGate([], { wees: 0, ongebruikt: 0, subOngebruikt: 0 }, []).fout === '', 'minder dan de drempel mag');
 ok(/deadCodeRun\(\)/.test(lees('scripts/run_tests.mjs')) && /dead_code_budget\.json/.test(lees('scripts/run_tests.mjs')), 'CI draait de dode-code-poort met de drempel');
 ok(/dead_code_budget\.json/.test(lees('docs/TESTEN.md')), 'de testdocumentatie noemt de poort');
 

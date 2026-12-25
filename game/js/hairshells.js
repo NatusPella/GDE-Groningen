@@ -22,7 +22,29 @@ const curtain = (bottom, flare, open = 1.15) => ({ nu: 13, nv: 5, tuck: false, c
 // pluk vooraan: van t0 tot t1, tussen de hoogtehoeken e0(u) en e1
 const tuft = (t0, t1, e0, e1, k) => ({ nu: 9, nv: 4, point: (f, u, v) => dome(f, lerp(t0, t1, u), lerp(e0(u), e1, v), k(u, v)) });
 
+// Kaal en kortgeknipt (#1611): het pack-haar verdwijnt in het hoofd en hiervoor in de plaats komt een gladde schedel. Boven de haarlijn
+// haar (of huid bij kaal), eronder huid tot in de nek: het vrouwenhoofd heeft daar zelf geen vlakken, dus rond het oor zaten hoekige gaten.
+// De haarlijn loopt in een boog: hoog op het voorhoofd, een korte bakkebaard voor het oor, om het oor heen en laag in de nek.
+const LINE = [[0, 0.078], [45, 0.052], [68, 0.02], [82, -0.022], [95, 0.022], [112, 0.014], [130, -0.04], [150, -0.065], [180, -0.075]];   // [graden van voren, hoogte]
+export const hairline = (deg) => {
+  const d = Math.min(180, Math.abs(deg));
+  let k = 1;
+  while (k < LINE.length - 1 && d > LINE[k][0]) k++;
+  const [a, ya] = LINE[k - 1], [b, yb] = LINE[k];
+  return lerp(ya, yb, (d - a) / (b - a));
+};
+const SKULL_TOP = 5, SKULL_LOW = 4;   // ringen haar (kruin tot haarlijn) en huid (haarlijn tot nek)
+const skull = { nu: 25, nv: SKULL_TOP + SKULL_LOW, closed: true, tuck: false, curtain: true, skull: true, point: (f, u, v, i, j, capped, k) => {
+  const t = u * Math.PI * 2, deg = ((u * 360 + 180) % 360) - 180, line = hairline(deg), h = f.ry * k;
+  const open = Math.min(1, Math.max(0, (Math.abs(deg) - 32) / 28));   // vooraan zit het gezicht: daar houdt de schedel op bij de haarlijn
+  const y = j < SKULL_TOP ? h * Math.sin(lerp(Math.PI / 2, Math.asin(line / h), j / (SKULL_TOP - 1)))
+    : lerp(line, lerp(line, -0.1, open), (j - SKULL_TOP) / (SKULL_LOW - 1));
+  const r = k * (y > 0 ? Math.sqrt(Math.max(0, 1 - (y / h) ** 2)) : 1 - 0.22 * (y / 0.1) ** 2);
+  return [f.rx * r * Math.cos(t), y, f.rz * r * Math.sin(t)];
+} };
+
 export const HAIR_SHAPES = {
+  bald: [skull], buzz: [skull],
   curly: [curls(1.14, 0.09, -0.55)],
   afro: [curls(1.38, 0.07, -0.3)],
   bob: [curtain(-0.125, 1.2), tuft(-1.2, 1.2, () => 0.62, 1.45, () => 1.09)],
@@ -44,14 +66,15 @@ export function shellCounts(style, capped) {
 }
 
 // Schrijft de schalen in de buffers vanaf v0 en i0; aan beide kanten getekend (binnenkant iets donkerder kan niet zonder extra punten).
-export function shellGeometry(style, capped, frame, P, C, SI, SW, I, v0, i0, col, headBone) {
+export function shellGeometry(style, capped, frame, P, C, SI, SW, I, v0, i0, col, headBone, skin = col, fit = 1) {
   for (const s of parts(style, capped)) {
     const base = v0;
     for (let j = 0; j < s.nv; j++) for (let i = 0; i < s.nu; i++) {
-      const [x, y, z] = s.point(frame, i / (s.nu - 1), j / (s.nv - 1), i, j, capped);
+      const [x, y, z] = s.point(frame, i / (s.nu - 1), j / (s.nv - 1), i, j, capped, fit);
       P[v0 * 3] = frame.cx + x; P[v0 * 3 + 1] = frame.cy + y; P[v0 * 3 + 2] = frame.zc + z;
-      const shade = 0.86 + 0.14 * ((i * 3 + j) % 3) / 2;   // lokken: kleine verschillen in tint
-      C[v0 * 3] = col[0] * shade; C[v0 * 3 + 1] = col[1] * shade; C[v0 * 3 + 2] = col[2] * shade;
+      const shade = s.skull ? 1 : 0.86 + 0.14 * ((i * 3 + j) % 3) / 2;   // lokken: kleine verschillen in tint
+      const c = s.skull && j >= SKULL_TOP ? skin : col;
+      C[v0 * 3] = c[0] * shade; C[v0 * 3 + 1] = c[1] * shade; C[v0 * 3 + 2] = c[2] * shade;
       SI[v0 * 4] = headBone; SW[v0 * 4] = 255;
       v0++;
     }
