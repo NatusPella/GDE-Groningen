@@ -16,7 +16,7 @@ import { CONSENT_TEXT } from './lobby.js';
 import { getSettings, setSetting } from './settings.js';
 import { parseRoom, formatRoom } from './net/sigcrypto.js';
 
-export const INVITE_INVALID_TEXT = 'Deze uitnodigingslink is ongeldig of onvolledig. Voer een kamercode in of kies een sessie.';
+const INVITE_INVALID_TEXT = 'Deze uitnodigingslink is ongeldig of onvolledig. Voer een kamercode in of kies een sessie.';
 
 export const INVITE_CONFIRM_TEKST = Object.freeze({
   eyebrow: 'Uitnodiging voor Samen spelen',
