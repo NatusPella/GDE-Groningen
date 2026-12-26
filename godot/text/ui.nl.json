@@ -10,10 +10,10 @@
   "ui.loading": "De stad wordt geladen…",
   "ui.enter": "E: instappen",
   "ui.exit": "E: uitstappen",
-  "ui.help_foot": "WASD lopen · Shift rennen · muis kijken · Enter overslaan · Esc menu",
-  "ui.help_drive": "WASD rijden · spatie remmen · muis kijken · Enter overslaan · Esc menu",
+  "ui.help_foot": "WASD lopen · Shift rennen · M kaart · T telefoon · Enter overslaan · Esc menu",
+  "ui.help_drive": "WASD rijden · spatie remmen · H claxon · Q/R zender · M kaart · T telefoon · Esc menu",
   "ui.speed": "{0} km/u",
-  "ui.start_mission": "M: missie starten",
+  "ui.start_mission": "F: missie starten",
   "ui.step_done": "Stap voltooid",
   "ui.save_failed": "Opslaan is niet gelukt"
 }

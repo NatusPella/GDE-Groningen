@@ -1,5 +1,7 @@
 using Gde.Core;
 using Gde.Environment;
+using Gde.Game.Map;
+using Gde.Game.Phone;
 using Gde.Pedestrians;
 using Gde.Economy;
 using Gde.Police;
@@ -23,6 +25,8 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
     public readonly StorySystem Story;
     public readonly StoryContent StoryContent;
     public readonly SaveStore Saves;
+    public readonly MapSystem Map = new();
+    public readonly PhoneSystem Phone = new();
     public readonly ClockSystem Clock = new();
     public readonly WeatherSystem Weather;
     public readonly PedestrianSystem Pedestrians;
@@ -49,6 +53,8 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
         Simulation.Add(Police);
         Simulation.Add(Story);
         Simulation.Add(new ImportedGames());
+        Simulation.Add(Map);
+        Simulation.Add(Phone);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
     }

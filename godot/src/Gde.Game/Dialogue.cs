@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Game.Ui;
 using Gde.Story;
 using Godot;
@@ -8,10 +9,9 @@ namespace Gde.Game;
 public partial class Dialogue : Node
 {
     private readonly Queue<SceneDef> _scenes = new();
-    private readonly AudioStreamPlayer _voice = new();
+    private AudioDirector _audio = null!;
     private Texts _texts = null!;
     private Hud _hud = null!;
-    private string _gameDirectory = "";
     private SceneDef? _scene;
     private int _line;
     private double _left;
@@ -20,16 +20,14 @@ public partial class Dialogue : Node
 
     public bool Playing => _scene is not null;
 
-    public void Setup(Texts texts, Hud hud, string gameDirectory) => (_texts, _hud, _gameDirectory) = (texts, hud, gameDirectory);
-
-    public override void _Ready() => AddChild(_voice);
+    public void Setup(Texts texts, Hud hud, AudioDirector audio) => (_texts, _hud, _audio) = (texts, hud, audio);
 
     public void Cue(SceneDef scene) => _scenes.Enqueue(scene);
 
     public void Skip()
     {
         if (_scene is null) return;
-        _voice.Stop();
+        _audio.StopSpeech();
         End();
     }
 
@@ -58,11 +56,7 @@ public partial class Dialogue : Node
         var line = _scene.Lines[_line];
         _left = line.Seconds + 0.25;
         _hud.Subtitle($"{_texts[new(line.Speaker)]}: {_texts[new(line.Text)]}");
-        _voice.Stop();
-        if (line.Clip is null) return;
-        var path = Path.Combine(_gameDirectory, line.Clip);
-        if (!File.Exists(path)) return;
-        _voice.Stream = AudioStreamMP3.LoadFromFile(path);
-        _voice.Play();
+        // clip paths in the story data start with "audio/", the director wants them relative to game/audio
+        if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
     }
 }

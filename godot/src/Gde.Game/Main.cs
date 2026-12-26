@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 using Gde.Core;
+using Gde.Game.Audio;
+using Gde.Game.Map;
 using Gde.Game.Ui;
 using Gde.Police;
 using Gde.Saving;
@@ -28,6 +30,11 @@ public partial class Main : Node3D
     private Godot.Environment _sky = null!;
     private GpuParticles3D _rain = null!;
     private Dialogue _dialogue = null!;
+    private AudioDirector? _audio;
+    private NavigationUi? _nav;
+    private readonly WorldPos[] _sirens = new WorldPos[64];
+    private readonly TrafficSound[] _nearTraffic = new TrafficSound[16];
+    private int _sirenCount;
     private Texts _texts = null!;
     private MeshInstance3D _beacon = null!;
     private double _hudTimer;
@@ -100,8 +107,14 @@ public partial class Main : Node3D
             _texts = Texts.Load();
             _hud = new Hud(_texts);
             AddChild(_hud);
+            _audio = new AudioDirector();
+            AddChild(_audio);
+            _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
+            _nav.Command += _session.Simulation.Enqueue;
+            AddChild(_nav);
+            _nav.LoadWorld(world);
             _dialogue = new Dialogue();
-            _dialogue.Setup(_texts, _hud, ProjectSettings.GlobalizePath("res://../../../game"));
+            _dialogue.Setup(_texts, _hud, _audio);
             _dialogue.Finished += scene => _session.Simulation.Enqueue(new SceneFinished(_me, scene));
             AddChild(_dialogue);
             _hud.SaveChosen += SaveGame;
@@ -159,7 +172,7 @@ public partial class Main : Node3D
         if (_ready && !(_hud?.MenuOpen ?? false))
         {
             if (!_manual) FollowRoute(delta);
-            else if (!_driving) Walk(delta);
+            else if (!_driving && !(_nav?.Capturing ?? false)) Walk(delta);
             Simulate(delta);
         }
         if (Math.Abs(FocusX - _originX) > 500 || Math.Abs(FocusY - _originY) > 500)
@@ -184,6 +197,7 @@ public partial class Main : Node3D
         }
 
         ShowHud(delta);
+        Sound(delta);
         _elapsed += delta;
         _stats?.Sample();
         if (_shots is not null && _elapsed > 3 + _shot * 8)
@@ -196,7 +210,7 @@ public partial class Main : Node3D
 
     private static readonly Color[] Paint = [new("b21e1e"), new("1f4e9c"), new("e8e8e8"), new("202225"), new("2e7d4f"), new("c9a227"), new("7a7f86")];
 
-    private bool Held(Key key) => _manual && (Input.IsPhysicalKeyPressed(key) || (_demo && key == Key.W));
+    private bool Held(Key key) => _manual && !(_nav?.Capturing ?? false) && (Input.IsPhysicalKeyPressed(key) || (_demo && key == Key.W));
 
     private void Simulate(double delta)
     {
@@ -236,9 +250,14 @@ public partial class Main : Node3D
         _bikeActors.Begin();
         foreach (var v in _session.Traffic.Vehicles)
             (v.Kind == Gde.Traffic.VehicleKind.Bike ? _bikeActors : _carActors).Set(v.Id, v.Position, v.Heading, Paint[(v.Variant & 0x7fffffff) % Paint.Length]);
+        _sirenCount = 0;
         _policeActors.Begin();
         for (var i = 0; i < _session.Police.UnitSlots; i++)
-            if (_session.Police.TryGetUnit(i, out var unit)) _policeActors.Set(unit.Id, unit.Position, unit.Heading, new Color("12306b"));
+            if (_session.Police.TryGetUnit(i, out var unit))
+            {
+                _policeActors.Set(unit.Id, unit.Position, unit.Heading, new Color("12306b"));
+                if (unit.Kind != PoliceUnitKind.Foot && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
+            }
         _adultActors.Begin();
         _childActors.Begin();
         var walkers = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
@@ -293,6 +312,29 @@ public partial class Main : Node3D
         _rain.Position = _camera.Position + Vector3.Up * 9;
     }
 
+    private void Sound(double delta)
+    {
+        if (_nav is not null)
+        {
+            _nav.Enabled = !_hud!.MenuOpen;
+            _nav.Refresh(_me, _session.Simulation.Players, FocusX, FocusY, Math.PI / 2 - (_driving ? _heading : _walker.Rotation.Y), _cameraYaw,
+                _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, _session.Police.Status(_me).Stars > 0, delta);
+        }
+        if (_audio is null) return;
+        _audio.SetListener(new WorldPos(_originX + _camera.Position.X, _originY + _camera.Position.Z, _camera.Position.Y), _cameraYaw);
+        _audio.SetMuffled(_hud!.MenuOpen);
+        _audio.RadioOn = _driving;
+        _audio.SetVehicle(_driving ? new VehicleSound(EngineKind.Petrol, _speed, 40, Held(Key.W) ? 1 : Held(Key.S) ? -1 : 0, Horn: Held(Key.H)) : null);
+        var weather = _session.Weather.At(FocusX, FocusY);
+        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, ClosedCabin: _driving));
+        var near = 0;
+        foreach (var car in _session.Traffic.Vehicles)
+            if (near < _nearTraffic.Length && car.Kind != Gde.Traffic.VehicleKind.Bike && Math.Abs(car.Position.X - FocusX) < 40 && Math.Abs(car.Position.Y - FocusY) < 40)
+                _nearTraffic[near++] = new TrafficSound(car.Position, car.Speed, EngineKind.Petrol);
+        _audio.SetTraffic(_nearTraffic.AsSpan(0, near));
+        _audio.SetSirens(_sirens.AsSpan(0, _sirenCount));
+    }
+
     private bool NearCar => _session.Vehicles.Vehicles.Any(v => Math.Abs(_walkX - v.X) < 3.5 && Math.Abs(_walkY - v.Y) < 3.5);
 
     private Gde.Story.StageDef? Stage => (_session.Story.MissionOf(_me) ?? _session.Story.ActivityOf(_me))?.Current;
@@ -330,6 +372,8 @@ public partial class Main : Node3D
                 _cameraPitch = Math.Clamp(_cameraPitch + motion.Relative.Y * 0.003, -0.1, 1.2);
                 break;
             case InputEventKey { Pressed: true, Echo: false } key:
+                // the map and the phone handle their own keys while open
+                if (_nav?.Capturing ?? false) break;
                 if (key.PhysicalKeycode == Key.Escape) _hud.SetMenu(!_hud.MenuOpen);
                 else if (!_hud.MenuOpen) Press(key.PhysicalKeycode);
                 break;
@@ -340,7 +384,9 @@ public partial class Main : Node3D
     {
         if (key == Key.E) Toggle();
         else if (key == Key.Enter) _dialogue.Skip();
-        else if (key == Key.M && _session.Story.CurrentStep(_me) is { } step) _session.Simulation.Enqueue(new StartMission(_me, step.Id));
+        else if (key == Key.Q && _driving) _audio?.StepChannel(-1);
+        else if (key == Key.R && _driving) _audio?.StepChannel(1);
+        else if (key == Key.F && _session.Story.CurrentStep(_me) is { } step) _session.Simulation.Enqueue(new StartMission(_me, step.Id));
         else if (key is >= Key.Key1 and <= Key.Key4) _session.Simulation.Enqueue(new ChooseOption(_me, (int)(key - Key.Key1)));
     }
 
@@ -350,6 +396,7 @@ public partial class Main : Node3D
         {
             _session.Simulation.Enqueue(new ExitVehicle(_me));
             if (Math.Abs(mine.Speed) >= 1.5) return;
+            _audio?.PlayCarDoor(mine.Position);
             _driving = false;
             _speed = 0;
             (_walkX, _walkY) = (_x + Math.Cos(_heading) * 1.8, _y - Math.Sin(_heading) * 1.8);
@@ -357,6 +404,7 @@ public partial class Main : Node3D
         else if (_session.Vehicles.Vehicles.FirstOrDefault(v => Math.Abs(_walkX - v.X) < 3.5 && Math.Abs(_walkY - v.Y) < 3.5) is { } near)
         {
             _session.Simulation.Enqueue(new EnterVehicle(_me, near.Id));
+            _audio?.PlayCarDoor(near.Position);
             (_x, _y, _heading) = (near.X, near.Y, Math.PI / 2 - near.Heading);
             (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
             _driving = true;
@@ -399,6 +447,7 @@ public partial class Main : Node3D
         (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
         _speed = 0;
         _cameraYaw = _heading;
+        _nav?.AfterLoad();
         // the world around the new place loads behind the loading message
         _ready = false;
         _hud!.SetMenu(false);
