@@ -1,12 +1,16 @@
 {
   "schema": 1,
-  "versie": "0.72.0",
-  "tag": "v0.72.0",
-  "datum": "2026-12-25",
+  "versie": "0.73.0",
+  "tag": "v0.73.0",
+  "datum": "2026-12-26",
   "voorlopig": true,
-  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.72.0",
+  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.73.0",
   "downloads": {
-    "windows-portable": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.72.0/GDE-Groningen-0.72.0-windows-portable.exe",
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.72.0/GDE-Groningen-0.72.0-windows-portable.exe"
+    "android": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.73.0/GDE-Groningen-0.73.0-android-debug.apk",
+    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.73.0/GDE-Groningen-0.73.0-mac.dmg",
+    "windows-portable": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.73.0/GDE-Groningen-0.73.0-windows-portable.exe",
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.73.0/GDE-Groningen-0.73.0-windows-setup.exe",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.73.0/GDE-Groningen-0.73.0-windows.zip",
+    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.73.0/GDE-Groningen-0.73.0-x86_64.AppImage"
   }
 }
