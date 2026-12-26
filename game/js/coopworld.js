@@ -366,19 +366,20 @@ export function leesEntiteiten(entities) {
 // De host zegt in een bericht welke opdracht hij speelt (alleen als het verandert). leider = de plek die de groep leidt (#492);
 // een gast kan hem alleen hieruit kennen, want het groepenregister staat op de host. Zonder leider (oudere host) werkt het bericht
 // precies zoals voorheen.
-export function missieBericht(prev, pub, leider = null) {
+export function missieBericht(prev, pub, leider = null, mee = null) {
   const id = pub && pub.phase === 'active' && typeof pub.id === 'string' && pub.id ? pub.id.slice(0, 48) : null; // de groep van deze opdracht (#452)
   const lei = Number.isInteger(leider) && leider >= 0 && leider < 64 ? leider : null;
-  const nu = pub && pub.phase === 'active' ? { label: String(pub.label || '').slice(0, 80), type: String(pub.type || '').slice(0, 24), index: pub.index | 0, stap: String(pub.progressText || '').slice(0, 90), lateInstap: pub.lateInstap !== false, ...(id ? { id } : null), ...(lei != null ? { leider: lei } : null) } : null;
+  const wie = Array.isArray(mee) ? mee.filter((s) => Number.isInteger(s) && s >= 0 && s < 64) : null; // wie J zei, voor de rollen van de inbraak (#438)
+  const nu = pub && pub.phase === 'active' ? { label: String(pub.label || '').slice(0, 80), type: String(pub.type || '').slice(0, 24), index: pub.index | 0, stap: String(pub.progressText || '').slice(0, 90), lateInstap: pub.lateInstap !== false, ...(id ? { id } : null), ...(lei != null ? { leider: lei } : null), ...(wie ? { mee: wie } : null) } : null;
   // de leider hoort bij de sleutel: wisselt hij, dan gaat de stand opnieuw mee (één bericht, geen nieuwe opdracht)
-  const sleutel = (m) => `${m.id || ''}|${m.index}|${m.label}|${m.stap}|${m.leider == null ? '' : m.leider}|${m.lateInstap}`;
+  const sleutel = (m) => `${m.id || ''}|${m.index}|${m.label}|${m.stap}|${m.leider == null ? '' : m.leider}|${m.mee ? m.mee.join(',') : ''}|${m.lateInstap}`;
   const was = prev ? sleutel(prev) : '', is = nu ? sleutel(nu) : '';
   if (was === is) return { event: null, huidig: prev };
   if (prev && nu && was.slice(0, was.lastIndexOf('|')) === is.slice(0, is.lastIndexOf('|'))) return { event: null, huidig: nu }; // alleen de late-instapvlag veranderde: geen nieuw bericht (#452)
   // de stap van de opdracht ("Stap in de boot", "Rij naar de kerk") gaat mee, zodat een gast het hele verhaal kan volgen.
   // De id gaat mee zodat een gast een opdracht van een andere groep niet voor de zijne aanziet (#452); de leider zodat de
   // spelerslijst laat zien wie de groep leidt (#492).
-  if (nu) return { event: { k: 'missie', actief: true, label: nu.label, type: nu.type, index: nu.index, stap: nu.stap, ...(nu.id ? { id: nu.id } : null), ...(nu.leider != null ? { leider: nu.leider } : null) }, huidig: nu };
+  if (nu) return { event: { k: 'missie', actief: true, label: nu.label, type: nu.type, index: nu.index, stap: nu.stap, ...(nu.id ? { id: nu.id } : null), ...(nu.leider != null ? { leider: nu.leider } : null), ...(nu.mee ? { mee: nu.mee } : null) }, huidig: nu };
   return { event: { k: 'missie', actief: false, ...(prev && prev.id ? { id: prev.id } : null) }, huidig: null };
 }
 export function leesMissieBericht(b) {
@@ -387,7 +388,8 @@ export function leesMissieBericht(b) {
   if (typeof b.label !== 'string' || b.label.length > 80) return null;
   const id = typeof b.id === 'string' && b.id && b.id.length <= 48 ? b.id : null;
   const leider = Number.isInteger(b.leider) && b.leider >= 0 && b.leider < 64 ? b.leider : null; // oude berichten hebben geen leider
-  return { actief: true, label: b.label, type: typeof b.type === 'string' ? b.type.slice(0, 24) : '', index: b.index | 0, stap: typeof b.stap === 'string' ? b.stap.slice(0, 90) : '', ...(id ? { id } : null), ...(leider != null ? { leider } : null) };
+  const mee = Array.isArray(b.mee) && b.mee.length <= 64 ? b.mee.filter((s) => Number.isInteger(s) && s >= 0 && s < 64) : null;
+  return { actief: true, ...(mee ? { mee } : null), label: b.label, type: typeof b.type === 'string' ? b.type.slice(0, 24) : '', index: b.index | 0, stap: typeof b.stap === 'string' ? b.stap.slice(0, 90) : '', ...(id ? { id } : null), ...(leider != null ? { leider } : null) };
 }
 // Tekst voor de gast: wat de host nu speelt, en of de gast kan meedoen.
 export function missieTekst(m, rol = 'wereld', naam = 'De ander') {

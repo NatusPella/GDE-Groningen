@@ -5,7 +5,7 @@ import {
   ROLLEN, ROL, isRol, rolVanFase, rollenVoor, rollenPerSpeler, wieDoet, rolNaam, rolZin, samenRegels, buitVerdelen, MODI, isModus,
   rolPunt, buitDelen,
   ROLSTAP, STAPPLEK, STAPTEKST, STAPKLAAR, ROLBEREIK, isRolstap, slotsVan, verdelingVoor, houderVan, lichaamVan,
-  maakRolstand, rolStand, beginRolstap, rolKlaar, rolClaim, rolGate, rolRegel, heistRolGebruik,
+  maakRolstand, rolStand, beginRolstap, rolKlaar, rolClaim, rolGate, rolRegel, heistRolGebruik, rolDeelnemers,
   KLUISCODE, KLOKSCHIJF, maakDraai, draaiKluis, zetHeistHaken, heistGastTik, rolSlots } from '../game/js/heistrollen.js';
 
 // --- de rollen ----------------------------------------------------------------------------
@@ -321,6 +321,33 @@ assert.match(MODI.tegen.tekst, /wint/);
   assert.deepEqual(rolSlots(world, [0, 2]), [0, 2], 'alleen deelnemers, geen toeschouwer');
   assert.deepEqual(rolSlots(world, []), [0, 1, 2], 'zonder lijst telt iedereen mee (solo of oude save)');
   assert.deepEqual(verdelingVoor(rolSlots(world, [1])), [], 'één deelnemer: geen verdeling');
+}
+
+// rolDeelnemers: host en gast rekenen dezelfde rollen uit, en de stap, de E en de buit volgen wie J zei (#438, #1565)
+{
+  zetHeistHaken({ verdeling: null });
+  const roster = [0, 1, 2, 3].map((slot) => ({ slot, verbinding: 'ok' }));
+  const bij = (x) => ({ x, y: 0, inVehicle: null });
+  const mee = [0, 2, 3]; // plek 1 zei N (of liet de vraag verlopen)
+  const host = {
+    player: bij(0), coopRoster: roster, coopFigures: { 1: bij(0), 2: bij(0), 3: bij(0) }, coopMeld: () => {},
+    mission: { id: 'm6', marker: { x: 0, y: 0 } },
+    coopGroepen: { groepen: { m6: { deelnemers: mee } } }, coopGroepDeelnemers: () => mee,
+  };
+  assert.deepEqual(rolDeelnemers(host, 'm6'), mee, 'de host: een toeschouwer krijgt geen rol');
+  const gast = { coopRoster: roster, coopMissie: { actief: true, mee } };
+  assert.deepEqual(rolDeelnemers(gast), mee, 'de gast ziet uit het missiebericht dezelfde plekken');
+  const v = verdelingVoor(rolDeelnemers(host, 'm6'));
+  const houder = houderVan(v, 'lock').slot;
+  assert.equal(rolGate(host, { kind: 'lock' }, v), 'wacht');
+  assert.equal(heistRolGebruik(host, houder, { kind: 'lock' }), true);
+  assert.equal(rolGate(host, { kind: 'lock' }, v), 'klaar', 'de E van de houder die de host aanwijst telt');
+  // een opdracht van een gastgroep: de host speelt niet mee
+  const groep = { ...host, coopGroepen: { groepen: { g: { deelnemers: [2] } } }, coopGroepDeelnemers: () => [0] };
+  assert.deepEqual(rolDeelnemers(groep, 'g'), [2]);
+  // een weggevallen speler houdt geen rol, ook niet als zijn figuur nog in het register staat
+  const weg = { coopRoster: [{ slot: 1, verbinding: 'lost' }, { slot: 2, verbinding: 'ok' }], players: [{ slot: 0 }, { slot: 1 }, { slot: 2 }] };
+  assert.deepEqual(slotsVan(weg), [0, 2]);
 }
 
 console.log('heistrollen_test ok');
