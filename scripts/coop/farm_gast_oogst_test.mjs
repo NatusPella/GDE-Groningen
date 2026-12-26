@@ -11,14 +11,40 @@ const Lp = await import('../../game/js/loopbaan.js');
 const B = await import('../../game/js/boerderij.js');
 const { renderBoerderijPanel } = await import('../../game/js/boerderijui.js');
 
-const opslag = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+const opslag = () => {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+  };
+};
 const handlers = {};
-const el = { innerHTML: '', dataset: {}, addEventListener: (k, f) => { handlers[k] = f; }, querySelector: () => null, querySelectorAll: () => [] };
-const camel = (x) => x.trim().replace(/^\[data-|\]$/g, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-const klik = (data) => handlers.click({ target: { closest: (sel) => (sel.split(',').some((x) => camel(x) in data) ? { dataset: data } : null) } });
+const el = {
+  innerHTML: '',
+  dataset: {},
+  addEventListener: (k, f) => {
+    handlers[k] = f;
+  },
+  querySelector: () => null,
+  querySelectorAll: () => [],
+};
+const camel = (x) =>
+  x
+    .trim()
+    .replace(/^\[data-|\]$/g, '')
+    .replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const klik = (data) =>
+  handlers.click({
+    target: { closest: (sel) => (sel.split(',').some((x) => camel(x) in data) ? { dataset: data } : null) },
+  });
 
 const st = opslag();
-Bezit.initBezit({ opslag: st }); Live.initBoerderij({ opslag: st }); Live.zetBoerderijVoorTest(null, st); Bezit.zetBezitVoorTest(null, st); LB.zetProfielVoorTest(Lp.nieuwProfiel(), opslag());
+Bezit.initBezit({ opslag: st });
+Live.initBoerderij({ opslag: st });
+Live.zetBoerderijVoorTest(null, st);
+Bezit.zetBezitVoorTest(null, st);
+LB.zetProfielVoorTest(Lp.nieuwProfiel(), opslag());
 const gast = { coopRole: 'client', money: 5000, clock: 8, addMessage() {}, coopDeel: null };
 
 renderBoerderijPanel(el, gast);
