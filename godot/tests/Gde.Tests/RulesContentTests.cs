@@ -8,6 +8,7 @@ public static class RulesContentTests
     /// <summary>Deliberate hits: exact word found, with the reason it is allowed.</summary>
     private static readonly Dictionary<string, string> Allowed = new()
     {
+        ["Gerrit Krolbrug"] = "naam van een bestaande brug; echte plaatsen mogen",
         ["Harm Occasions"] = "verzonnen autodealer Ome Harm Occasions (MERKENREGISTER)",
         ["Henk Pol"] = "verzonnen personage van Garage Knalpot",
         ["Sjoerd van de Kiezelcommissie"] = "verzonnen personage en commissie",
