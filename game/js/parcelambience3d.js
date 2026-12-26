@@ -72,6 +72,9 @@ export function canopyGeometry(rijen = 9) {
   return g;
 }
 
+// Eén plek voor het gewone materiaal met hoekpuntkleuren (contentbudget); elke laag krijgt wel zijn eigen exemplaar.
+const gekleurd = () => new THREE.MeshLambertMaterial({ vertexColors: true });
+
 function instanced(geo, mat, cap, shadow = false) {
   const m = new THREE.InstancedMesh(geo, mat, cap);
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -97,7 +100,7 @@ export function createAmbience(env) {
   const quads = instanced(stripeGeometry(), quadMat, QUAD_CAP);
   quads.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(QUAD_CAP * 3), 3);
   quads.receiveShadow = true;
-  const bales = instanced(baleGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), BALE_CAP, true);
+  const bales = instanced(baleGeometry(), gekleurd(), BALE_CAP, true);
   bales.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(BALE_CAP * 3), 3);
   const shrubGeo = new THREE.IcosahedronGeometry(0.7, 0).translate(0, 0.55, 0);
   const shrubs = instanced(shrubGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), SHRUB_CAP, true);
@@ -111,8 +114,8 @@ export function createAmbience(env) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
     return g;
   })();
-  const troughs = instanced(troughGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), TROUGH_CAP, true);
-  const canopy = instanced(canopyGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), CANOPY_CAP);
+  const troughs = instanced(troughGeo, gekleurd(), TROUGH_CAP, true);
+  const canopy = instanced(canopyGeometry(), gekleurd(), CANOPY_CAP);
   canopy.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CANOPY_CAP * 3), 3);
   group.add(quads, bales, shrubs, troughs, canopy);
   for (const m of [quads, bales, shrubs, troughs, canopy]) applyInteriorCut(m.material, { street: true }); // F3s: geen maaistroken, balen of struiken door de vloer van een binnenset
