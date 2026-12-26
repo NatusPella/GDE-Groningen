@@ -348,7 +348,7 @@
     const sw = navigator && navigator.serviceWorker;
     if (!sw || !sw.controller || typeof sw.addEventListener !== 'function') return;
     sw.addEventListener('controllerchange', () => {
-      if (window.__gteWeb.nieuweVersie) return;
+      if (window.__gteWeb.nieuweVersie || window.__gteWeb.switching) return;
       window.__gteWeb.nieuweVersie = NIEUW_MESSAGE;
       const b = document.createElement('div');
       b.id = 'gde-nieuwe-versie';
@@ -361,12 +361,38 @@
     });
   }
   nieuweVersieMelding();
+  // #1610: the first visit after a release. The page is new (network first) but the old worker still serves the old files,
+  // so starting right away mixed both builds. A page that is already controlled asks for the update first; if there is one,
+  // the new worker takes over and the page reloads once, before the game loads a single module. Offline, slow or no new
+  // build: the game just starts. Once per old cache name (sessionStorage), so this can never loop.
+  const RELOAD_KEY = 'gde-update-reload';
+  async function switchToNewBuild() {
+    const sw = navigator.serviceWorker;
+    if (!window.isSecureContext || /[?&]nosw\b/.test(location.search)) return false;
+    try {
+      if (sessionStorage.getItem(RELOAD_KEY) === CACHE) return false;
+      const reg = await Promise.race([sw.getRegistration(), timeout(2500)]);
+      if (!reg) return false;
+      const controlled = new Promise((r) => sw.addEventListener('controllerchange', () => r(true), { once: true }));
+      await Promise.race([reg.update(), timeout(2500)]);
+      if (!reg.installing && !reg.waiting) return false;
+      window.__gteWeb.switching = true;
+      const st = status();
+      if (st) st.textContent = 'Nieuwe versie laden…';
+      if (await Promise.race([controlled, timeout(40000)])) {
+        sessionStorage.setItem(RELOAD_KEY, CACHE);
+        location.reload();
+        return true;
+      }
+    } catch (e) { /* offline or storage blocked: start the build we have */ }
+    window.__gteWeb.switching = false;
+    return false;
+  }
   if (OPUS_ONLY && !OPUS) soundNotice();
   const s = status();
   if (s) s.textContent = 'Opstarten…';
   // #657: de eerste module hoeft niet op de service worker te wachten; die
   // installeert op de achtergrond en pakt de volgende start.
-  start();
   // #1428: the modules of the first visit are loaded before the service worker controls the page, so they were
   // never cached: the second visit downloaded everything again (measured 29-11). A little after the start, and
   // only when the worker controls the page, the page asks for each module once more; the worker caches it
@@ -383,5 +409,10 @@
       while (i < todo.length) { try { await (await nativeFetch(todo[i++])).arrayBuffer(); } catch (e) { /* offline or gone: the next visit tries again */ } }
     }));
   }
-  worker().then(() => timeout(15000)).then(warmCache).catch((e) => console.warn('service worker', e));
+  function go() {
+    start();
+    worker().then(() => timeout(15000)).then(warmCache).catch((e) => console.warn('service worker', e));
+  }
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) switchToNewBuild().then((reloading) => { if (!reloading) go(); });
+  else go();
 })();

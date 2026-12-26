@@ -26,5 +26,15 @@ toets('keydown', 'Shift'); toets('keyup', 'Shift');
 ok(inp.isDown('shift'), 'tikstand: rennen blijft aan');
 inp.reset();
 ok(!inp.isDown('shift'), 'reset zet het vastgehouden rennen uit');
+
+// Samen spelen: tijdens een groepsstemming zijn J en N voor de stem, ook als een winkel eronder alle toetsen opeet
+inp.endFrame();
+let gestopt = false;
+inp.jnGrab = () => true;
+for (const f of winL.keydown) f({ type: 'keydown', key: 'j', code: '', repeat: false, __gde: 'touch', preventDefault() {}, stopImmediatePropagation() { gestopt = true; }, target: null });
+ok(inp.wasPressed('j') && gestopt, 'J komt bij de stemming aan en niet bij het scherm eronder');
+inp.endFrame(); inp.jnGrab = () => false; gestopt = false;
+toets('keydown', 'n');
+ok(inp.wasPressed('n'), 'zonder stemming werkt N zoals altijd');
 console.log(`inputreset_test: ${n} controles ok`);
 process.exit(0);
