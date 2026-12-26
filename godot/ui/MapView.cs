@@ -7,7 +7,8 @@ public partial class MapView : Control
 {
     private record Line(float[][] pts, float w, string cat);
     private record Area(float[][] pts);
-    private record City(List<Area> buildings, List<Line> roads, List<Line> water, List<Area> green);
+    private record City(List<Area> buildings, List<Line> roads, List<Line> water, List<Area> green, List<Place> places);
+    private record Place(string name, float[] at);
 
     private static City _city;
 
@@ -20,9 +21,13 @@ public partial class MapView : Control
     public override void _Ready()
     {
         ClipContents = true;
-        _city ??= FileAccess.FileExists("res://data/city.json")
-            ? JsonSerializer.Deserialize<City>(FileAccess.GetFileAsString("res://data/city.json"))
-            : new City(new(), new(), new(), new());
+        if (_city == null)
+        {
+            _city = FileAccess.FileExists("res://data/city.json")
+                ? JsonSerializer.Deserialize<City>(FileAccess.GetFileAsString("res://data/city.json"))
+                : new City(new(), new(), new(), new(), new());
+            Route.Build(_city.roads.ConvertAll(r => r.pts));
+        }
         MouseFilter = Draggable ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
     }
 
@@ -32,6 +37,11 @@ public partial class MapView : Control
         if (@event is InputEventMouseMotion motion && motion.ButtonMask.HasFlag(MouseButtonMask.Left)) Centre -= motion.Relative / Zoom;
         else if (@event is InputEventMouseButton { Pressed: true } button && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
             Zoom = Mathf.Clamp(Zoom * (button.ButtonIndex == MouseButton.WheelUp ? 1.2f : 1 / 1.2f), 0.3f, 6f);
+        else if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } set)
+        {
+            if (Route.Goal != null) Route.Clear();
+            else if (!Route.Set(Player, Centre + (set.Position - Size / 2) / Zoom)) GameState.Say("Daar is geen weg heen");
+        }
         else return;
         QueueRedraw();
         AcceptEvent();
@@ -78,6 +88,28 @@ public partial class MapView : Control
                 for (var i = 0; i < points.Length; i++) points[i] = ToScreen(r.pts[i][0], r.pts[i][1]);
                 DrawPolyline(points, r.cat == "cycle" ? new Color("c98b74") : new Color("8a857a"), Mathf.Max(1.5f, r.w * Zoom * 0.8f));
             }
+        if (Route.Path.Length > 1)
+        {
+            var line = System.Array.ConvertAll(Route.Path, p => ToScreen(p.X, p.Y));
+            DrawPolyline(line, UiTheme.Ink, 7);
+            DrawPolyline(line, UiTheme.Yellow, 4);
+        }
+        if (Route.Goal is { } goal)
+        {
+            DrawCircle(ToScreen(goal.X, goal.Y), 8, UiTheme.Ink);
+            DrawCircle(ToScreen(goal.X, goal.Y), 5, UiTheme.Yellow);
+        }
+        if (Draggable)
+        {
+            foreach (var place in _city.places)
+            {
+                var spot = ToScreen(place.at[0], place.at[1]);
+                DrawCircle(spot, 4, UiTheme.Green);
+                DrawStringOutline(UiTheme.Condensed, spot + new Vector2(7, 5), place.name, fontSize: 16, size: 5, modulate: UiTheme.Paper);
+                DrawString(UiTheme.Condensed, spot + new Vector2(7, 5), place.name, fontSize: 16, modulate: UiTheme.Ink);
+            }
+            DrawString(UiTheme.Body, new Vector2(10, Size.Y - 10), "Rechtsklik: bestemming kiezen of wissen. Slepen en scrollen: verschuiven en zoomen.", fontSize: 14, modulate: UiTheme.Ink);
+        }
         var at = ToScreen(Player.X, Player.Y);
         var forward = Vector2.Up.Rotated(Heading);
         var side = forward.Orthogonal();

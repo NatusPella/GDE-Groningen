@@ -87,7 +87,10 @@ public partial class UiRoot : CanvasLayer
             if (arg.StartsWith("--menu=")) _menu.CallDeferred(PauseMenu.MethodName.Open, arg.Substring(7).ToInt()); // for screenshots
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--menushot=")) _menuShot = arg.Substring(11);
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--route") >= 0) CallDeferred(MethodName.TestRoute); // for screenshots
     }
+
+    private void TestRoute() => Route.Set(Pose().Item1, new Vector2(-245, -106)); // Academiegebouw
 
     private void ShowTitle()
     {
@@ -176,6 +179,8 @@ public partial class UiRoot : CanvasLayer
         _speed.Text = $"{_speedKmh:0} km/u";
         _speedCard.Visible = _speedKmh > 1;
         var (position, heading) = Pose();
+        var left = Route.Follow(position);
+        _objective.Text = Route.Goal == null ? GameState.Objective : $"{GameState.Objective} · nog {Mathf.Round(left / 10) * 10:0} m";
         _map.Centre = _map.Player = position;
         _map.Heading = heading;
         _map.QueueRedraw();

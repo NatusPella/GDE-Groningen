@@ -12,7 +12,7 @@ const R = Number(process.argv[2]) || 650;
 const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
 const inR = (pts) => pts.some(([x, y]) => Math.abs(x - CX) < R && Math.abs(y - CY) < R);
 const rel = (pts) => pts.map(([x, y]) => [+(x - CX).toFixed(2), +(y - CY).toFixed(2)]);
-const out = { buildings: [], roads: [], water: [], green: [], trees: [] };
+const out = { buildings: [], roads: [], water: [], green: [], trees: [], places: [] };
 const seen = new Set();
 const once = (k) => !seen.has(k) && !!seen.add(k);
 
@@ -32,6 +32,9 @@ for (const t of Object.values(index.tiles)) {
       if (r.pts?.length >= 2 && inR(r.pts) && once('w' + (r.gid ?? JSON.stringify(r.pts[0])))) out.water.push({ pts: rel(r.pts), w: r.width || 0 });
     } else if (s.type === T.GREEN) for (const r of s.rows) {
       if (r.pts?.length >= 3 && inR(r.pts) && once('g' + r.gid)) out.green.push({ pts: rel(r.pts) });
+    } else if (s.type === T.POIS) for (const r of s.rows) {
+      // named landmarks only: the labels on the big map
+      if (r._l === 'landmarks' && r.name && inR([[r.x, r.y]])) out.places.push({ name: r.name, at: rel([[r.x, r.y]])[0] });
     } else if (s.type === T.TREES) for (const r of s.rows) {
       for (const p of r.p || []) if (inR([p])) out.trees.push(rel([p])[0]);
     }
