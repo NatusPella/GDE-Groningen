@@ -49,6 +49,7 @@ Linker duim: zwevende stick; rechter helft: camera; knoppen per situatie (te voe
 
 ## Opslag, geluid, kwaliteit
 
+- Spel exporteren: de WebView kan geen download en geen deelblad, dus `SaveExportPlugin.java` opent "opslaan als" (`game/js/saveexport.js`). Niet op een toestel bekeken.
 - Saves: `localStorage` van de WebView (origin `https://localhost`), sleutels `gde-*`; `allowBackup=false`. De stand wordt ook bewaard zodra de pagina naar de achtergrond gaat. De migratie van oude `gte-*`-sleutels is getest in `scripts/save_migration_test.mjs`, niet in de WebView. Let op: de WebView schrijft localStorage met vertraging naar schijf; een app die direct na Opslaan geforceerd wordt gestopt kan die laatste opslag kwijt zijn.
 - Kwaliteit: `gfxprofile.js` kiest bij de eerste start op een aanraaktoestel zelf: `telefoon` (laag, geen schaduwen, korte afstand, resolutie 0,6), `telefoonZwak` bij weinig geheugen of kernen (`deviceMemory` <= 3 of <= 4 kernen: resolutie 0,5), `tablet` en `tabletKrachtig`; automatische resolutie stuurt bij.
 

@@ -679,9 +679,9 @@ export function openSaveSlots(opts = {}) {
       const ex = S.exportSlot(null, cur.n);
       over = null;
       if (!ex.ok) { message = 'Dit opgeslagen spel kan niet geëxporteerd worden.'; render({ more: cur.n }); return; }
-      // het deelblad van Android is asynchroon: de melding komt pas als het bestand weg is
+      // Android (opslaan als of deelblad) is asynchroon: de melding komt pas als het bestand weg is
       const nr = cur.n;
-      exporteerBestand(window, ex.filename, ex.text).then(() => { message = `Bestand gemaakt: ${ex.filename}`; }, () => { message = 'Exporteren mislukt.'; }).then(() => render({ more: nr }));
+      exporteerBestand(window, ex.filename, ex.text).then((weg) => { message = weg === 'geannuleerd' ? 'Niet geëxporteerd.' : `Bestand gemaakt: ${ex.filename}`; }, () => { message = 'Exporteren mislukt.'; }).then(() => render({ more: nr }));
       return;
     }
     if (act === 'delete' && cur) {

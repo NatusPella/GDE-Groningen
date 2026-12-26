@@ -1259,6 +1259,7 @@ async function boot() {
   // de schermen die de wereld stilzetten, met naam: modalOpen en de invariantcontrole (invariantpanel.js) gebruiken dezelfde lijst; een scherm zonder naam is een pauze zonder houder
   world.schermenOpen = () => ({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), telefoon: isPhoneOpen(), winkel: isShopOpen(), techinfo: isTechInfoOpen(), wachtkamer: ['voorlobby', 'serverbrowser'].some((id) => { const el = document.getElementById(id); return !!el && el.style.display !== 'none'; }) }); // een verborgen wachtkamer (de host houdt zijn kamer open voor late aansluiters) houdt niets vast
   const menuOpen = () => modalOpen(world, world.schermenOpen()); // holds.js: ook het wachtscherm van Samen spelen (world.coopHold)
+  input.jnGrab = () => !!world.coopStem; // een open groepsstemming: J en N zijn voor de stem, ook in een winkel
   input.canLock = () => document.body.classList.contains('game-started') && !menuOpen() && !world.uiPaused;
   input.onLockHint = () => world.addMessage('Klik in het spel om je muis weer te vangen.', 4); // #1526
   // tik in plaats van ingedrukt houden (holdlatch.js): een tikstand blijft alleen te voet en zonder menu of pauze staan
