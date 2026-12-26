@@ -1,0 +1,155 @@
+using Godot;
+
+namespace Gde.Game.Craft;
+
+/// <summary>Balloons, the sign of the flight school and the rings, lines and marks of the running lesson.</summary>
+public partial class CraftView : Node3D
+{
+    private readonly List<Node3D> _balloons = [];
+    private readonly List<MeshInstance3D> _flames = [];
+    private readonly List<(MeshInstance3D Ring, int Index)> _rings = [];
+    private readonly List<(Node3D Node, double X, double Y, double Z)> _marks = [];
+    private Lesson? _lesson;
+    private Node3D? _desk;
+
+    private static readonly StandardMaterial3D Next = Glow(new Color(1f, 0.76f, 0.1f, 0.85f)), Later = Glow(new Color(1f, 0.92f, 0.63f, 0.5f)),
+        Passed = Glow(new Color(0.36f, 1f, 0.48f, 0.5f)), Area = Glow(new Color(1f, 0.82f, 0.25f, 0.25f));
+
+    private static StandardMaterial3D Glow(Color colour) => new()
+    {
+        AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableFog = true,
+    };
+
+    private static MeshInstance3D Part(Node3D parent, Mesh mesh, Material material, Vector3 at)
+    {
+        var part = new MeshInstance3D { Mesh = mesh, MaterialOverride = material, Position = at };
+        parent.AddChild(part);
+        return part;
+    }
+
+    public void Sync(CraftModule craft, Lesson? lesson, double originX, double originY)
+    {
+        Vector3 At(double x, double y, double z) => new((float)(x - originX), (float)z, (float)(y - originY));
+
+        var desk = craft.Data.Desk;
+        if (_desk is null)
+        {
+            _desk = new Node3D();
+            var wood = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.29f, 0.17f) };
+            Part(_desk, new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.1f, Height = 3.2f }, wood, new Vector3(0, 1.6f, 0));
+            Part(_desk, new BoxMesh { Size = new Vector3(3.4f, 1.3f, 0.12f) }, new StandardMaterial3D { AlbedoColor = new Color(0.05f, 0.08f, 0.05f) }, new Vector3(0, 2.9f, 0));
+            foreach (var side in new[] { 1, -1 })
+            {
+                var sign = new Label3D { Text = Gde.Game.Ui.Texts.Load()[new Gde.Core.TextKey("craft.school.title")], FontSize = 64, PixelSize = 0.0042f, Position = new Vector3(0, 2.9f, 0.08f * side) };
+                if (side < 0) sign.RotationDegrees = new Vector3(0, 180, 0);
+                _desk.AddChild(sign);
+            }
+            AddChild(_desk);
+        }
+        _desk.Position = At(desk.X, desk.Y, craft.World.GroundHeight(desk.X, desk.Y));
+
+        var balloons = craft.Balloons.Balloons;
+        while (_balloons.Count < balloons.Count) AddBalloon(_balloons.Count);
+        for (var i = 0; i < balloons.Count; i++)
+        {
+            var b = balloons[i];
+            // a balloon that never left stands at a height that was not asked yet
+            if (b.OnGround) b.GroundHeight = craft.World.GroundHeight(b.X, b.Y);
+            _balloons[i].Position = At(b.X, b.Y, b.GroundHeight + b.Altitude);
+            _flames[i].Visible = b.Burning;
+        }
+
+        if (!ReferenceEquals(lesson, _lesson)) Rebuild(lesson, craft);
+        foreach (var (node, x, y, z) in _marks) node.Position = At(x, y, z);
+        foreach (var (ring, index) in _rings) ring.MaterialOverride = index < _lesson!.Index ? Passed : index == _lesson.Index ? Next : Later;
+    }
+
+    private void AddBalloon(int i)
+    {
+        var balloon = new Node3D();
+        var cloth = new StandardMaterial3D { AlbedoColor = Color.FromHsv((i * 0.31f + 0.02f) % 1, 0.75f, 0.85f) };
+        Part(balloon, new SphereMesh { Radius = 7, Height = 16, RadialSegments = 12, Rings = 7 }, cloth, new Vector3(0, 13, 0));
+        Part(balloon, new CylinderMesh { TopRadius = 4, BottomRadius = 1, Height = 4, RadialSegments = 12, CapTop = false }, cloth, new Vector3(0, 5.5f, 0));
+        Part(balloon, new BoxMesh { Size = new Vector3(2.2f, 1.2f, 2.2f) }, new StandardMaterial3D { AlbedoColor = new Color(0.5f, 0.34f, 0.18f) }, new Vector3(0, 0.6f, 0));
+        foreach (var (x, z) in new[] { (-1, -1), (-1, 1), (1, -1), (1, 1) })
+            Part(balloon, new BoxMesh { Size = new Vector3(0.08f, 3, 0.08f) }, cloth, new Vector3(x, 2.6f, z));
+        var flame = Part(balloon, new CylinderMesh { TopRadius = 0, BottomRadius = 0.45f, Height = 1.6f }, Glow(new Color(1f, 0.55f, 0.1f, 0.9f)), new Vector3(0, 3.2f, 0));
+        AddChild(balloon);
+        _balloons.Add(balloon);
+        _flames.Add(flame);
+    }
+
+    private void Rebuild(Lesson? lesson, CraftModule craft)
+    {
+        foreach (var (node, _, _, _) in _marks) node.QueueFree();
+        _marks.Clear();
+        _rings.Clear();
+        _lesson = lesson;
+        if (lesson is null) return;
+
+        MeshInstance3D Mark(Mesh mesh, Material material, double x, double y, double z, float yaw = 0)
+        {
+            var node = new MeshInstance3D { Mesh = mesh, MaterialOverride = material, Rotation = new Vector3(0, yaw, 0) };
+            AddChild(node);
+            _marks.Add((node, x, y, z));
+            return node;
+        }
+        double Ground(double x, double y) => craft.World.GroundHeight(x, y);
+        void Column(double x, double y, float height, float radius, Material material) =>
+            Mark(new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = height, RadialSegments = 14, CapTop = false, CapBottom = false }, material, x, y, Ground(x, y) + height / 2);
+        // a flat sheet, its length along the heading
+        void Sheet(double x, double y, double z, double length, double width, double heading, Material material) =>
+            Mark(new PlaneMesh { Size = new Vector2((float)length, (float)width) }, material, x, y, z, (float)-heading);
+
+        switch (lesson.Def.Kind)
+        {
+            case LessonKind.Rings or LessonKind.Circuit:
+                for (var i = 0; i < lesson.Gates.Length; i++)
+                {
+                    var g = lesson.Gates[i];
+                    var size = (float)g.Size;
+                    var ring = Mark(new TorusMesh { InnerRadius = size - Math.Max(0.5f, size * 0.05f), OuterRadius = size + Math.Max(0.5f, size * 0.05f) }, Later, g.X, g.Y, g.Z);
+                    ring.Basis = new Basis(Vector3.Up, (float)Math.Atan2(g.Nx, g.Ny)) * new Basis(Vector3.Right, Mathf.Pi / 2);
+                    _rings.Add((ring, i));
+                }
+                break;
+            case LessonKind.Slalom:
+                foreach (var g in lesson.Gates) Column(g.X, g.Y, lesson.Def.Aircraft == Aircraft.Plane ? 260 : 160, 4, g.Size > 0 ? Passed : Area);
+                break;
+            case LessonKind.Gap:
+                foreach (var g in lesson.Gates)
+                {
+                    var yaw = (float)Math.Atan2(g.Nx, g.Ny);
+                    Mark(new BoxMesh { Size = new Vector3((float)g.Size, 0.6f, 0.6f) }, Next, g.X, g.Y, g.Z + g.High, yaw);
+                    foreach (var side in new[] { -1, 1 })
+                        Mark(new BoxMesh { Size = new Vector3(0.6f, (float)g.High, 0.6f) }, Next, g.X - g.Ny * side * g.Size / 2, g.Y + g.Nx * side * g.Size / 2, g.Z + g.High / 2, yaw);
+                }
+                break;
+            case LessonKind.Course or LessonKind.Water:
+                double ux = Math.Cos(lesson.LineHeading), uy = Math.Sin(lesson.LineHeading);
+                var step = lesson.Def.Aircraft == Aircraft.Plane ? 150 : 75;
+                for (double m = 0; m <= lesson.LineLength + 1; m += step)
+                    foreach (var side in new[] { -1, 1 })
+                        Column(lesson.LineX + ux * m - uy * lesson.LineWidth * side, lesson.LineY + uy * m + ux * lesson.LineWidth * side,
+                            lesson.Def.Aircraft == Aircraft.Plane ? 130 : 50, 0.9f, side < 0 ? Passed : Next);
+                double cx = lesson.LineX + ux * lesson.LineLength / 2, cy = lesson.LineY + uy * lesson.LineLength / 2;
+                if (lesson.BandHigh > 0)
+                {
+                    var floor = Ground(lesson.LineX, lesson.LineY);
+                    Sheet(cx, cy, floor + lesson.BandLow, lesson.LineLength, lesson.LineWidth * 2, lesson.LineHeading, Passed);
+                    Sheet(cx, cy, floor + lesson.BandHigh, lesson.LineLength, lesson.LineWidth * 2, lesson.LineHeading, Area);
+                }
+                break;
+            case LessonKind.Takeoff when lesson.Runway is { } strip:
+                var mid = strip.Point(strip.Length / 2);
+                Sheet(mid.X, mid.Y, Ground(mid.X, mid.Y) + 0.25, strip.Length, 1.6, strip.Heading, Next);
+                break;
+            case LessonKind.Landing or LessonKind.Spot or LessonKind.Emergency or LessonKind.Hover:
+                if (lesson.Field is { } f) Sheet(f.X, f.Y, Ground(f.X, f.Y) + 0.3, f.Length, f.Width, f.Heading, Area);
+                Mark(new CylinderMesh { TopRadius = (float)lesson.MarkRadius, BottomRadius = (float)lesson.MarkRadius, Height = 0.1f }, Area, lesson.MarkX, lesson.MarkY, lesson.MarkZ + 0.35);
+                Column(lesson.MarkX, lesson.MarkY, 200, 3, Area);
+                break;
+        }
+    }
+}

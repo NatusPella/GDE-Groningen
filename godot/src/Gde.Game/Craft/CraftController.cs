@@ -1,0 +1,139 @@
+using Gde.Core;
+using Gde.Game.Ui;
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game.Craft;
+
+/// <summary>
+/// The local player's side of boats, aircraft, balloon and flight school: keys to commands, camera, HUD and
+/// world markers. Holds no game state.
+/// </summary>
+public partial class CraftController : Node3D
+{
+    private readonly CraftModule _craft;
+    private readonly PlayerId _me;
+    private readonly Action<ICommand> _send;
+    private readonly CraftInput _input = new();
+    private readonly ChaseCamera _camera = new();
+    private readonly CraftHud _hud;
+    private readonly CraftView _view = new();
+    private int _cursor;
+    private bool _menu;
+    private EntityId? _flown;
+
+    /// <param name="send">Takes the commands: the simulation's queue, or the line to the host.</param>
+    public CraftController(CraftModule craft, PlayerId me, Action<ICommand> send, Texts texts)
+    {
+        (_craft, _me, _send) = (craft, me, send);
+        _hud = new CraftHud(texts);
+    }
+
+    public CraftController() => throw new InvalidOperationException("CraftController needs a module");
+
+    public override void _Ready()
+    {
+        AddChild(_view);
+        AddChild(_hud);
+    }
+
+    /// <summary>The boat, plane or helicopter the player sits in.</summary>
+    public Vehicle? Craft => _craft.Vehicles.VehicleOf(_me) is { } v && CraftInput.IsCraft(v.Spec.Family) ? v : null;
+
+    public Balloon? Balloon => _craft.Balloons.Of(_me);
+
+    /// <summary>The controller owns camera and keys while this is true: the game must not walk or drive.</summary>
+    public bool Active => _menu || Craft is not null || Balloon is not null;
+
+    public bool Assist { get => _input.Assist; set => _input.Assist = value; }
+
+    private static bool Down(Key key) => Input.IsPhysicalKeyPressed(key);
+
+    /// <summary>Call once before every simulation tick.</summary>
+    public void BeforeTick()
+    {
+        if (Balloon is { } b)
+        {
+            if (b.Pilot == _me) _send(new BalloonControl(_me, Down(Key.Space), Down(Key.Shift)));
+            return;
+        }
+        if (Craft is not { Driver: var driver } v || driver != _me) return;
+        if (_flown != v.Id) { _input.Reset(); _flown = v.Id; }
+        var keys = _menu ? default : new CraftKeys(Down(Key.W), Down(Key.S), Down(Key.A), Down(Key.D), Down(Key.Space), Down(Key.Ctrl), Down(Key.Shift),
+            Down(Key.Q), Down(Key.E), Down(Key.K), Down(Key.G), Down(Key.Up), Down(Key.Down), Down(Key.Left), Down(Key.Right), Down(Key.H));
+        _send(_input.Command(_me, v, keys, Simulation.TickSeconds));
+    }
+
+    /// <summary>Call for every event of a tick.</summary>
+    public void Handle(IEvent happened)
+    {
+        switch (happened)
+        {
+            case CraftNotice n when n.Player == _me: _hud.Say(n.Text, n.Value); break;
+            case LessonSaid s when s.Player == _me: _hud.Say(s.Text, s.Value); break;
+            case LessonEnded e when e.Player == _me:
+                if (e.Earned > 0) _hud.Say(new TextKey("craft.result.earned"), e.Earned);
+                else _hud.Say(e.Medal > 0 ? new TextKey($"craft.medal.{e.Medal}") : e.Reason);
+                break;
+        }
+    }
+
+    /// <summary>A pressed key; true when it was meant for this module. <paramref name="at"/> is where the player stands.</summary>
+    public bool Press(Key key, WorldPos at)
+    {
+        if (_menu)
+        {
+            var lessons = _craft.Data.Lessons;
+            if (key is Key.Up or Key.W) _cursor = (_cursor + lessons.Length - 1) % lessons.Length;
+            else if (key is Key.Down or Key.S) _cursor = (_cursor + 1) % lessons.Length;
+            else if (key is Key.Enter or Key.KpEnter) { _send(new StartLesson(_me, lessons[_cursor].Id)); _menu = false; }
+            else if (key is Key.Backspace or Key.Escape or Key.E) _menu = false;
+            return true;
+        }
+        if (_craft.School.LessonOf(_me) is not null && key == Key.Backspace) { _send(new QuitLesson(_me)); return true; }
+        if (Balloon is not null)
+        {
+            if (key == Key.E) _send(new LeaveBalloon(_me));
+            return true;
+        }
+        // in a boat or aircraft E and Q are the rudder: getting out is F
+        if (Craft is not null)
+        {
+            if (key == Key.F) { _send(new ExitVehicle(_me)); return true; }
+            return key is Key.E or Key.Q;
+        }
+        if (key != Key.E || _craft.Vehicles.VehicleOf(_me) is not null) return false;
+        if (_craft.School.AtDesk(at)) { _menu = true; return true; }
+        if (_craft.Balloons.Near(at.X, at.Y) is null) return false;
+        _send(new BoardBalloon(_me));
+        return true;
+    }
+
+    /// <summary>Per frame: markers and HUD. <paramref name="at"/> is where the player is.</summary>
+    public void Refresh(WorldPos at, double originX, double originY)
+    {
+        var lesson = _craft.School.LessonOf(_me);
+        _view.Sync(_craft, lesson, originX, originY);
+        _hud.Menu(_menu ? _craft.Data : null, id => _craft.School.Medal(_me, id), _cursor);
+        _hud.Board(lesson, at.X, at.Y);
+        if (Balloon is { } b) _hud.Balloon(b);
+        else _hud.Instruments(Craft is { } v ? Instruments.Of(v, _craft.World.GroundHeight(v.X, v.Y), _input.Flaps, _input.Gear) : null);
+        _hud.Prompt(Active || _craft.Vehicles.VehicleOf(_me) is not null ? null
+            : _craft.School.AtDesk(at) ? new TextKey("craft.school.prompt")
+            : _craft.Balloons.Near(at.X, at.Y) is not null ? new TextKey("craft.balloon.prompt")
+            : null);
+    }
+
+    /// <summary>Takes over the camera while in a craft or balloon; false leaves it to the game.</summary>
+    public bool Camera(Camera3D camera, double delta, double originX, double originY, double look = 0, double tilt = 0)
+    {
+        CameraPose pose;
+        if (Balloon is { } b) pose = _camera.Follow(b, delta, look, tilt);
+        else if (Craft is { } v) pose = _camera.Follow(v, _craft.World.GroundHeight(v.X, v.Y), delta, look, tilt);
+        else { _camera.Reset(); return false; }
+        camera.Fov = (float)pose.Fov;
+        camera.Position = new Vector3((float)(pose.X - originX), (float)pose.Height, (float)(pose.Y - originY));
+        camera.LookAt(new Vector3((float)(pose.LookX - originX), (float)pose.LookHeight, (float)(pose.LookY - originY)));
+        return true;
+    }
+}
