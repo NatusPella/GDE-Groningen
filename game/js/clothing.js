@@ -11,7 +11,7 @@
 //  - Het verhaal kan een set tijdelijk opleggen (storyOverlay); wat je zelf aan hebt blijft ongemoeid en komt terug.
 //  - NPC's gebruiken dezelfde stukken en dezelfde compositie (npcOutfit, outfitToLook): deterministisch uit zaad en rol.
 import {
-  SLOT_IDS, REQUIRED_SLOTS, ITEMS, ITEM_BY_ID, ITEM_INDEX, SETS, SET_BY_ID, LOOKS, LOOK_BY_ID, STORY_LOOK_BY_ID, KIND_LOOK, PALETTE_IDS, PALETTE_INDEX,
+  SLOT_IDS, REQUIRED_SLOTS, ITEMS, ITEM_BY_ID, ITEM_INDEX, SETS, SET_BY_ID, LOOKS, LOOK_BY_ID, STORY_LOOK_BY_ID, DISGUISE_LOOK_KEYS, KIND_LOOK, PALETTE_IDS, PALETTE_INDEX,
   DEFAULT_WORN, ROLE_POOLS, UNIFORM_ROLES, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
   parsePiece, pieceLabel, colorHex, colorName, setsFor, setKeyFor,
 } from './clothingdata.js';
@@ -491,13 +491,16 @@ export function emitLocalOutfitChange() { for (const fn of [...outfitListeners])
 // Het personage van dit apparaat en wat het aan heeft, als code voor de anderen (coopnet.js handshakeInfo): shops.js meldt wie het is.
 let localCharProvider = () => 'tammo';
 export const setLocalCharProvider = (fn) => { if (typeof fn === 'function') localCharProvider = fn; };
-// F3e (#1474): wat de anderen zien is de eigen kleding (kast of clubtenue), niet het verhaaloutfit van Tammo of Tessa (store.forced): dat is
-// een kostuum van de verhaalrol, en twee spelers op hetzelfde punt in hun verhaal zagen elkaar daardoor als dezelfde figuur.
+// F3e (#1474): wat de anderen zien is de eigen kleding (kast of clubtenue), niet een opgelegd verhaaloutfit (store.forced): dat is een kostuum van
+// de verhaalrol, en twee spelers op hetzelfde punt in hun verhaal zagen elkaar daardoor als dezelfde figuur. Uitzondering (#1611): een vermomming
+// (DISGUISE_LOOK_KEYS: het zwart voor de kraak en de overall) heb je zichtbaar aan, dus die gaat wel mee; seed, huid en naam houden je herkenbaar.
 export function localOutfitCode() {
   let ch = 'tammo';
   try { ch = localCharProvider() === 'anita' ? 'anita' : 'tammo'; } catch (e) { /* standaard */ }
   const w = W(ch);
-  const worn = store.kit && store.kit[ch] ? { hair: w.hair, body: w.body, ...store.kit[ch].worn } : { ...w.worn, hair: w.hair, body: w.body };
+  const over = (store.kit && store.kit[ch]) || null;
+  const disguise = DISGUISE_LOOK_KEYS.has(store.forcedKey) && store.forced && store.forced[ch];
+  const worn = over ? { hair: w.hair, body: w.body, ...over.worn } : disguise ? { hair: w.hair, body: w.body, ...disguise } : { ...w.worn, hair: w.hair, body: w.body };
   return encodeOutfit(worn);
 }
 // Een code van een ander: alleen een geldige, korte code komt door (anders null).
