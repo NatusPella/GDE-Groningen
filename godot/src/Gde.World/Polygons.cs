@@ -156,7 +156,8 @@ public sealed class TriangleSet(float bucket = 25, float low = -100, float high 
     private static void Subtract(List<Vector2> polygon, Vector2 a, Vector2 b, Vector2 c, List<List<Vector2>> result)
     {
         // untouched when the whole polygon lies beyond one edge of the triangle
-        if (Outside(polygon, a, b) || Outside(polygon, b, c) || Outside(polygon, c, a))
+        // or the whole triangle beyond one edge of the polygon: without that test long slivers shred everything they pass
+        if (Outside(polygon, a, b) || Outside(polygon, b, c) || Outside(polygon, c, a) || Apart(polygon, a, b, c))
         {
             result.Add(polygon);
             return;
@@ -169,6 +170,16 @@ public sealed class TriangleSet(float bucket = 25, float low = -100, float high 
             rest = Polygons.ClipLeft(rest, p, q);
             if (rest.Count < 3) return;
         }
+    }
+
+    private static bool Apart(List<Vector2> polygon, Vector2 a, Vector2 b, Vector2 c)
+    {
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            Vector2 p = polygon[i], d = polygon[(i + 1) % polygon.Count] - p;
+            if (Polygons.Cross(d, a - p) <= 1e-3f && Polygons.Cross(d, b - p) <= 1e-3f && Polygons.Cross(d, c - p) <= 1e-3f) return true;
+        }
+        return false;
     }
 
     private static bool Outside(List<Vector2> polygon, Vector2 a, Vector2 b)

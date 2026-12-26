@@ -37,4 +37,14 @@ public static class WorldProvinceTests
         Check.That(holes.Touches(new(0, 0), new(250, 250)), "touches");
         Check.That(!holes.Touches(new(0, 600), new(250, 850)), "clear of the lake");
     }
+
+    [Test]
+    public static void ASliverBesideAPolygonDoesNotShredIt()
+    {
+        var holes = new TriangleSet();
+        // its edges, produced, run across the square; the triangle itself does not reach it
+        holes.Add(new(10.5f, 5), new(30, 4), new(30, 6));
+        var left = holes.Carve([new(0, 0), new(10, 0), new(10, 10), new(0, 10)]);
+        Check.Equal(1, left.Count);
+    }
 }

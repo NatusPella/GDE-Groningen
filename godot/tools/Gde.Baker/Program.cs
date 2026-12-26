@@ -93,7 +93,7 @@ Console.WriteLine(JsonSerializer.Serialize(new
     farMegabytes = Math.Round(farBytes / 1048576.0, 1),
     horizonMegabytes = Math.Round(horizonBytes / 1048576.0, 1),
     seconds = Math.Round(clock.Elapsed.TotalSeconds, 1),
-    peakMemoryMb = Process.GetCurrentProcess().PeakWorkingSet64 / 1048576,
+    memoryMb = Environment.WorkingSet / 1048576,
 }));
 return 0;
 
