@@ -21,6 +21,9 @@ const { outlineBox } = await js('landmarkkit.js');
 const { capBuilding } = await js('buildingcap.js');
 const { sanitizeFootprint } = await js('models3d_buildings.js');
 const { buildLandmarkGeometry, hasLandmarkModel } = await js('landmarks3d.js');
+const { marktKind, buildMarktGroup } = await js('marktgebouwen.js');
+const { KUNSTWERKEN } = await js('kunst/artworks.js');
+const { kunstGeometrie } = await js('kunst/kunstmodels.js');
 
 const [world, output] = process.argv.slice(2);
 if (!world || !output) throw new Error('usage: node hero_export.mjs <built world directory> <output file>');
@@ -33,9 +36,12 @@ const colour = (r, g, b, group) => (srgb(r) | (srgb(g) << 8) | (srgb(b) << 16) |
 const models = [];   // { pos: number[9 per triangle], col: number[] }
 const places = [];   // { x, y, y0, angle, near, far }
 const skipped = [];  // { x, y, mode }: buildings by their first point; 1 = near mesh replaced, 2 = drawn by nothing but collision
-const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, failed: 0 };
+const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, art: 0, failed: 0 };
 
-const add = (model) => (model.col.length ? models.push(model) - 1 : -1);
+const add = (model) => {
+  if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
+  return model.col.length ? models.push(model) - 1 : -1;
+};
 const fromBuilder = (B) => {
   const pos = [], col = [];
   B.groups.forEach((g, gi) => {
@@ -83,32 +89,56 @@ function footprintOf(entry, b, ring) {
   return fp;
 }
 
-// outward edges of a ring (models3d_buildings.js outwardEdges)
+// outward edges of a ring (models3d_buildings.js outwardEdges). Party walls are not marked: that needs the neighbours, and the
+// extra windows stay hidden inside them.
 function edgesOf(ring) {
   let area = 0;
-  for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; area += a[0] * c[1] - c[0] * a[1]; }
   const sign = area >= 0 ? 1 : -1;
-  return ring.map((a, i) => {
-    const b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    return { a, b, len, tx: dx / len, ty: dy / len, nx: sign * dy / len, ny: -sign * dx / len, party: false };
-  });
+  const edges = ring.map((a, i) => {
+    const c = ring[(i + 1) % ring.length], dx = c[0] - a[0], dy = c[1] - a[1], len = Math.hypot(dx, dy);
+    return { ax: a[0], ay: a[1], bx: c[0], by: c[1], len, tx: dx / len, ty: dy / len, nx: sign * dy / len, ny: -sign * dx / len, party: false };
+  }).filter((e) => e.len >= 0.05);
+  edges.area = Math.abs(area) / 2;
+  return edges;
 }
 
-// An older landmark model or an everyday kit (landmarks3d.js): its triangles are already on the map
-function landmark(b, ring) {
-  const geometry = buildLandmarkGeometry(b, ring, edgesOf(ring), 0);
-  if (!geometry) return false;
+// The triangles of a geometry of the game, moved by (-x, 0, -y)
+function triangles(geometry, x, y, model = { pos: [], col: [] }) {
   const p = geometry.attributes.position.array, c = geometry.attributes.color.array;
-  const x = ring.reduce((s, q) => s + q[0], 0) / ring.length, y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
-  const pos = [], col = [];
-  for (const group of geometry.groups) {
+  const groups = geometry.groups.length ? geometry.groups : [{ start: 0, count: geometry.attributes.position.count, materialIndex: 0 }];
+  for (const group of groups) {
     for (let v = group.start; v + 2 < group.start + group.count; v += 3) {
-      for (let k = v; k < v + 3; k++) pos.push(p[3 * k] - x, p[3 * k + 1], p[3 * k + 2] - y);
-      col.push(colour(c[3 * v] / 255, c[3 * v + 1] / 255, c[3 * v + 2] / 255, group.materialIndex));
+      for (let k = v; k < v + 3; k++) model.pos.push(p[3 * k] - x, p[3 * k + 1], p[3 * k + 2] - y);
+      model.col.push(colour(c[3 * v] / 255, c[3 * v + 1] / 255, c[3 * v + 2] / 255, group.materialIndex));
     }
   }
   geometry.dispose();
-  const near = add({ pos, col });
+  return model;
+}
+
+// These models are drawn two-sided in the game (landmarkmaterials.js) and many of their roofs and walls are wound either way;
+// the bake culls back faces, so every triangle gets its reverse
+function twoSided(model) {
+  for (let t = 0, n = model.col.length; t < n; t++) {
+    const p = model.pos.slice(9 * t, 9 * t + 9);
+    model.pos.push(p[0], p[1], p[2], p[6], p[7], p[8], p[3], p[4], p[5]);
+    model.col.push(model.col[t]);
+  }
+}
+
+// A facade of the two market squares (marktgebouwen.js), or an older landmark model or everyday kit (landmarks3d.js):
+// their triangles are already on the map
+function landmark(b, ring) {
+  let geometries;
+  if (marktKind(b)) geometries = buildMarktGroup(b, {}, ring, edgesOf(ring))?.children.map((mesh) => mesh.geometry);
+  else if (hasLandmarkModel(b)) geometries = [buildLandmarkGeometry(b, ring, edgesOf(ring), 0)].filter(Boolean);
+  if (!geometries?.length) return false;
+  const x = ring.reduce((s, q) => s + q[0], 0) / ring.length, y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
+  const model = { pos: [], col: [] };
+  for (const geometry of geometries) triangles(geometry, x, y, model);
+  twoSided(model);
+  const near = add(model);
   if (near < 0) return false;
   places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
   return true;
@@ -132,7 +162,7 @@ function building(b) {
     const fp = footprintOf(entry, b, ring);
     if (fp) { place(entry, fp); counts.hero++; skip(2); return; }
   }
-  if (hasLandmarkModel(b) && landmark(b, ring)) { counts.landmark++; skip(1); }
+  if (landmark(b, ring)) { counts.landmark++; skip(1); }
 }
 
 const seen = new Set();
@@ -171,16 +201,24 @@ for (const file of ['index.json', 'index-provincie.json']) {
 for (const { site, entry } of siteList) { place(entry, { x: site.x, y: site.y, len: site.len, wid: site.wid, angle: site.angle }); counts.province++; }
 for (const s of STATION_SITES) { place(siteEntry(s.type, s.style || {}, s.h), s); counts.station++; }
 
+// the art route: on its real spot; the game's nudge off roads and its turn to the nearest road need the live map
+for (const work of KUNSTWERKEN) {
+  const near = add(triangles(kunstGeometrie(work, 0, !!work.hero).geo, 0, 0));
+  if (near < 0) continue;
+  places.push({ x: work.x, y: work.y, y0: 0, angle: 0, near, far: -1 });
+  counts.art++;
+}
+
 // --- write
 const out = fs.openSync(output, 'w');
 const record = (size, fill) => { const b = Buffer.alloc(size); fill(b); fs.writeSync(out, b); };
 const writeInt = (v) => record(4, (b) => b.writeInt32LE(v));
 fs.writeSync(out, 'GHR1');
 writeInt(models.length);
-let triangles = 0;
+let total = 0;
 for (const m of models) {
   writeInt(m.col.length);
-  triangles += m.col.length;
+  total += m.col.length;
   fs.writeSync(out, new Uint8Array(new Float32Array(m.pos).buffer));
   fs.writeSync(out, new Uint8Array(new Uint32Array(m.col).buffer));
 }
@@ -190,4 +228,4 @@ writeInt(skipped.length);
 for (const s of skipped) record(17, (b) => { b.writeDoubleLE(s.x, 0); b.writeDoubleLE(s.y, 8); b.writeUInt8(s.mode, 16); });
 fs.closeSync(out);
 for (const [message, n] of failures) console.error(`hero export: ${n}x ${message}`);
-console.log(JSON.stringify({ ...counts, models: models.length, modelTriangles: triangles, places: places.length, buildings: seen.size }));
+console.log(JSON.stringify({ ...counts, models: models.length, modelTriangles: total, places: places.length, buildings: seen.size }));
