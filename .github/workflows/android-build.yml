@@ -89,12 +89,6 @@ jobs:
           path: ~/.gradle/caches
           key: gradle-${{ hashFiles('android/android/**/*.gradle', 'android/android/gradle/wrapper/gradle-wrapper.properties', 'android/package-lock.json') }}
 
-      - uses: actions/cache@v6
-        with:
-          path: web/.cache/opus
-          key: opus-${{ inputs.tag }}
-          restore-keys: opus-
-
       - name: De gestagede wereld van de release
         if: ${{ inputs.wereld_artifact == '' }}
         run: |
