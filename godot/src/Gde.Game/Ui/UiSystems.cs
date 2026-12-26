@@ -35,6 +35,9 @@ public sealed class UiSystems
     /// <summary>Own pages per part id ("kaart", "tekoop", "garage", "samen", ...); a new control each call.</summary>
     public Dictionary<string, Func<Control>> Pages { get; } = [];
 
+    /// <summary>Choices of other systems, added under the settings; a new control each call.</summary>
+    public Func<Control>? ExtraSettings { get; init; }
+
     /// <summary>Placed bottom left in the HUD.</summary>
     public Control? Minimap { get; init; }
 

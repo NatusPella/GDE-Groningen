@@ -58,6 +58,7 @@ public partial class CombatView : Node
     {
         AddChild(_effects = new CombatEffects());
         AddChild(_hud = new CombatHud(_texts));
+        _hud.Chosen(_options);
         _hud.GoreChosen += on =>
         {
             _options.ShowGore = on;
@@ -159,6 +160,9 @@ public partial class CombatView : Node
         return null;
     }
 
+    /// <summary>For the settings page of the menu.</summary>
+    public Control Settings() => _hud.Settings();
+
     public void Handle(IEvent happened)
     {
         switch (happened)
@@ -229,7 +233,7 @@ public partial class CombatView : Node
 
     /// <summary>
     /// Call every frame after the camera and the walker are placed. <paramref name="blocked"/> is true while a menu,
-    /// the map, the phone or loading has the controls; <paramref name="paused"/> shows the combat settings.
+    /// the map, the phone or loading has the controls; <paramref name="paused"/> hides the combat HUD.
     /// </summary>
     public void Refresh(IReadOnlyList<Player> players, WorldPos at, double originX, double originY, double cameraYaw, bool driving, bool blocked, bool paused, double delta)
     {
@@ -281,7 +285,7 @@ public partial class CombatView : Node
         _hud.Show(view, _catalog.Rules.MaxHealth, _catalog.Rules.MaxArmor, weapon, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();
         _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));
-        _hud.Settings(paused, _options);
+        _hud.Visible = !paused;
     }
 
     private void Body(in FighterView view, WeaponDef weapon, double delta)

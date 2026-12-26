@@ -27,7 +27,7 @@ public partial class Hud
             case "verhaal": return StoryPage();
             case "spelers": return PlayersPage();
             case "opslaan": return SavePage(false);
-            case "instellingen": return SettingsPage.Build(_settings, _texts);
+            case "instellingen": return SettingsPage.Build(_settings, _texts, _systems?.ExtraSettings?.Invoke());
             case "besturing": return ControlsPage();
             case "over": return AboutPage();
             default: return Text("ui.not_yet");

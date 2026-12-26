@@ -9,7 +9,7 @@ namespace Gde.Game.Ui;
 /// <summary>The settings, applied and saved at once. Every player has their own.</summary>
 public static class SettingsPage
 {
-    public static Control Build(SettingsStore store, Texts texts)
+    public static Control Build(SettingsStore store, Texts texts, Control? extra = null)
     {
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true };
         var page = UiTheme.Column(10);
@@ -32,6 +32,7 @@ public static class SettingsPage
         Heading(page, texts, "ui.settings.camera");
         Slider(page, texts, "ui.settings.mouse", 0.25, 3, now.MouseSensitivity, v => store.Set(s => s with { MouseSensitivity = v }));
         Toggle(page, texts, "ui.settings.invert", now.InvertLook, on => store.Set(s => s with { InvertLook = on }));
+        if (extra is not null) page.AddChild(extra);
         return scroll;
     }
 

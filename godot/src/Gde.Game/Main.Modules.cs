@@ -117,7 +117,7 @@ public partial class Main
             Wallet = _session.Economy.Wallet, Police = _session.Police, Story = _session.Story, Vehicles = _session.Vehicles,
             Saves = _session.Saves,
             ClockMinutes = () => _session.Clock.Hour * 60,
-            Health = () => (int)Math.Round(_session.Combat.View(Me).Health),
+            ExtraSettings = () => _combat!.Settings(),
         };
         Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
         Part(ui, "album", "progressui.title", () => Open(_achievementPages));
@@ -217,6 +217,7 @@ public partial class Main
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _craft!.Refresh(Focus, _originX, _originY);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
+        _hud.Cover((_sheet?.Visible ?? false) || _counter.IsOpen || (_nav?.Capturing ?? false));
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
     }
 

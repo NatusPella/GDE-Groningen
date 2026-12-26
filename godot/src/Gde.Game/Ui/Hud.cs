@@ -29,7 +29,7 @@ public partial class Hud : CanvasLayer
     private string? _goal, _promptText;
     private (long Money, int Stars, double Minutes)? _status;
     private Label _subtitle = null!;
-    private bool _dashboard = true;
+    private bool _dashboard = true, _covered;
     private readonly List<(string Key, Action Chosen)> _extra = [];
 
     public event Action? SaveChosen;
@@ -52,6 +52,8 @@ public partial class Hud : CanvasLayer
 
     public override void _Ready()
     {
+        // over every other layer: the menu and the title screen cover what the game shows
+        Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
         _root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -130,7 +132,7 @@ public partial class Hud : CanvasLayer
         _model.Peek();
         _menu.Refresh();
         var open = MenuOpen;
-        _view.Visible = !open && _dashboard;
+        ShowView();
         _subtitle.Visible = !open;
         Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         if (!_menuModel.IsOpen) _title?.Focus();
@@ -224,8 +226,18 @@ public partial class Hud : CanvasLayer
     public void Dashboard(bool visible)
     {
         _dashboard = visible;
-        _view.Visible = visible && !_menuModel.IsOpen && _title is null;
+        ShowView();
     }
+
+    /// <summary>Another screen is open (map, phone, counter, sheet): the plates make room for it.</summary>
+    public void Cover(bool covered)
+    {
+        if (_covered == covered) return;
+        _covered = covered;
+        ShowView();
+    }
+
+    private void ShowView() => _view.Visible = _dashboard && !_covered && !MenuOpen;
 
     /// <summary>An extra line on the first menu page. Choosing it closes the menu.</summary>
     public void AddMenu(string key, Action chosen) => _extra.Add((key, chosen));
