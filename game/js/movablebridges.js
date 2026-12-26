@@ -285,7 +285,8 @@ function bridgeGroups() {
     groups.push(g);
   }
   groupList = bridges; groupVersion = version;
-  return (groupCache = groups);
+  groupCache = groups;
+  return groups;
 }
 function groupOf(b) { return bridgeGroups().find((g) => g.includes(b)) || [b]; }
 
