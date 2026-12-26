@@ -2493,7 +2493,7 @@ function buildMaaidorserMesh(v) {
 function buildLaadmachineMesh(v) {
   const L = v.model.len, W = v.model.wid, hl = L / 2, hw = W / 2;
   const paint = v.wrecked ? WRECKED_COLOR : toHex(v.model.color, 0xe0a92b);
-  let delen; const deel = (naam) => cached(`laadmachine3|${naam}|${L}|${W}|${paint}`, () => (delen ||= buildLaadmachineGeo(L, W, paint, true))[naam]);
+  let delen; const deel = (naam) => cached(`laadmachine3|${naam}|${L}|${W}|${paint}`, () => { delen ||= buildLaadmachineGeo(L, W, paint, true); return delen[naam]; });
   const geo = { romp: deel('romp'), arm: deel('arm'), bak: deel('bak') };
   const mats = vehicleMaterials(v.wrecked);
   const group = new THREE.Group();
