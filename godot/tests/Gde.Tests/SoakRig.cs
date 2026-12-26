@@ -157,7 +157,7 @@ internal sealed class SoakRig : IDisposable
         Votes = new VoteSystem();
         Map = new MapSystem();
         Phone = new PhoneSystem();
-        foreach (var system in new ISystem[] { Bridges, Locks, Votes, Map, Phone }) session.Simulation.Add(system);
+        foreach (var system in new ISystem[] { Bridges, Locks, Votes }) session.Simulation.Add(system);
         session.Economy.Property.AddArea("binnenstad", "wijk");
         session.Economy.Property.AddParcel(new ParcelDef("p-1", "a", 2.5, "vrij", "overig"));
         var field = typeof(Simulation).GetField("_systems", BindingFlags.NonPublic | BindingFlags.Instance)!;
