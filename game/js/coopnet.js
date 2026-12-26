@@ -62,7 +62,7 @@ import { loopbaanGast } from './loopbaanlive.js';
 import { farmWageHook } from './latehooks.js'; // het open loon van een gast op de akker van de gastheer (G11, boerderijwereld.js)
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
-import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd, erfGezocht } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
+import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd, erfGezocht, handoverRunning } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { runReset } from './lifecycle.js';
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, keuzeStemSec, schoneHelptijd, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
@@ -113,7 +113,7 @@ import { clubEvent, clubLeave, clubStop } from './voetbalclubnet.js'; // de club
 import { bezitEvent, bezitLeave, openBezitNet, stopBezitNet } from './bezitnet.js'; // de claims van Bezit (epic #1095, #1104): een gebeurtenis met k 'bezit'; een oude client negeert hem
 import { KICK_VERBOD_MS, KICK_TEKST, kickBegin, kickAntwoord, kickAfwezig, kickVerval, kickTik, kickMag, kickNoteer, maakKickStaat, maakVerbod, kickUitslagTekst } from './multiplayerkick.js'; // kicken is een stemming van de anderen (#1569, ADR 0069)
 import { lichaamVan, startPlek, isKoploos } from './net/koploos.js'; // een gastheer zonder lokale speler (#450)
-import { heistRolGebruik, heistGastTik } from './heistrollen.js'; // de rolstap van de inbraak in Samen spelen (#438)
+import { heistRolGebruik, heistGastTik, isRolstap, rolDeelnemers } from './heistrollen.js'; // de rolstap van de inbraak in Samen spelen (#438)
 import { activeStage, getMissionDefs } from './missionquery.js'; // de lopende stap van de opdracht (#438)
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { impactAudience, blastStrength, klapBody, blastBody, klapFromNet, klapDue, rijbonusFromNet, rijbonusDue, makeGuestDriveFeel, guestDriveFeelTick, uitslagMoment } from './multiplayerfeel.js'; // game feel per speler: klap, landing, rakelings en sprong van een gast (13-12)
@@ -413,7 +413,7 @@ export function startHost(world, info, opts = {}) {
       if (world.coopOverdracht && world.coopNet && world.coopNet.hub) { const r = lijst(world.coopNet.hub.roster).find((x) => x.slot === slot); if (r) erfGezocht(world, slot, r.naam); } // het niveau van een speler die al meespeelde (hostwissel)
       if (world.coopNet && world.coopNet.missie) {
         const nn = world.coopNet, leider = nn.groepId ? groepLeider(nn.groepen, nn.groepId) : null; // wie de groep leidt (#492)
-        hub.announce(missieBericht(null, world.mission, leider).event || { k: 'missie', actief: false }, slot);
+        hub.announce(missieBericht(null, world.mission, leider, rolMee(world)).event || { k: 'missie', actief: false }, slot);
       }
       nodigLaatUit(world, slot); // een opdracht loopt al: ook jij mag kiezen (#429)
       bijbaanVoorNieuwe(world, slot); // een bijbaan loopt al: geen late instap, je kijkt mee (#452)
@@ -1055,6 +1055,12 @@ export function uitslagMelden(world, ok, label, reden = '', loon = 0, gestopt = 
   return r;
 }
 
+// Bij een rolstap van de inbraak gaat mee wie er meedoet (#438), zodat elk scherm dezelfde rollen ziet als de host.
+function rolMee(world) {
+  const st = activeStage();
+  return st && isRolstap(st.kind) && world.mission ? rolDeelnemers(world, world.mission.id || null) : null;
+}
+
 // De opdrachtstand per groep (#452): de lopende opdracht van deze wereld krijgt een eigen record met stap, doelen en deelnemers.
 // #492: de leden (gastplekken) van een missiegroep, voor een bericht dat alleen die groep aangaat.
 const groepLeden = (n, id) => {
@@ -1265,6 +1271,7 @@ function kickSleutel(n, slot) { // de afkoeling hoort bij het token én bij de p
 const stemSindsLaatste = (n) => (n.hubTijd || 0) - (n.laatsteStemTijd || 0); // seconden sinds de laatste stem (een sessie telt vanaf het begin; #1701)
 export function kickVoorstelHost(world, voorsteller, doel) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return { ok: false, tekst: KICK_TEKST.alleen };
+  if (handoverRunning(world)) return { ok: false, reden: 'overdracht', tekst: KICK_TEKST.overdracht }; // geen afkoeling: het voorstel is niet gedaan
   if (!n.kickStaat) n.kickStaat = maakKickStaat();
   const kiezers = kickKiezers(n), sleutel = kickSleutel(n, voorsteller);
   const mag = kickMag({ staat: n.kickStaat, sleutel, voorsteller, doel, spelers: kiezers, bezig: !!(n.stem || n.kick), stemSinds: stemSindsLaatste(n) });
@@ -1614,7 +1621,8 @@ export function tickCoopNet(world, dt) {
   const mb0 = missieBericht(n.missie || null, world.mission);
   werkGroepenBij(world, n, mb0.huidig);
   const leider = n.groepId ? groepLeider(n.groepen, n.groepId) : null;
-  const mb = Number.isInteger(leider) ? missieBericht(n.missie || null, world.mission, leider) : mb0;
+  const mee = rolMee(world);
+  const mb = Number.isInteger(leider) || mee ? missieBericht(n.missie || null, world.mission, leider, mee) : mb0;
   if (mb.event) { n.hub.announce(mb.event); }
   nodigUit(world, n, mb.huidig); n.missie = mb.huidig;
   // #492: de eigen opdracht van een gastgroep gaat alleen naar die groep, met een eigen laatste stand per
@@ -1785,8 +1793,8 @@ const EVENT_HANDLERS = Object.freeze(Object.assign(Object.create(null), {
     if (!m.actief && (!eigen || !m.id || m.id === eigen.id)) world.coopGroep = null; // jouw opdracht is voorbij
     if (!m.actief) world.coopUitnodiging = null; // de opdracht is voorbij (#429); coopMeedoenNee blijft tot de uitslag of de volgende uitnodiging
     const nieuweOpdracht = !vorige || !vorige.actief || vorige.index !== m.index || vorige.label !== m.label;
-    // alleen een andere leider is geen nieuwe stap: geen overbodige "volgende stap"-regel
-    const alleenLeider = !nieuweOpdracht && vorige && m.actief && vorige.stap === m.stap && vorige.id === m.id && (vorige.leider | 0) !== (m.leider | 0);
+    // alleen een andere leider of deelnemerslijst is geen nieuwe stap: geen overbodige "volgende stap"-regel
+    const alleenLeider = !nieuweOpdracht && vorige && m.actief && vorige.stap === m.stap && vorige.id === m.id;
     // een nieuwe opdracht: wat de gastheer speelt; daarna alleen nog de volgende stap
     const tekst = alleenLeider ? '' : nieuweOpdracht ? missieTekst(m, verhaalRol(slot) === 'wereld' ? 'wereld' : 'hoofdrol', openerNaam(world.coopRoster, true)) : (m.actief && m.stap ? `${openerNaam(world.coopRoster, true)}, volgende stap: ${m.stap}` : '');
     if (tekst && world.addMessage) world.addMessage(tekst, 6);

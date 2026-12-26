@@ -13,6 +13,8 @@
 import { airFlags, FL_AIR_SMOKE, FL_AIR_FIRE } from './aircraftdamage.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { VEH_KINDS, MAX_LOOKS, FL_SIREN, FL_HORN, FL_FLAT } from './net/codec.js';
+import { karCode, karUitCode } from './aanhanger.js';
+import { LADINGEN } from './lading.js';
 import { KATALOOG_VERSIE, TRUCK_VORMEN, modelCode, modelUitCode, romSleutel } from './vehicle_catalog.js'; // de modelcode van het catalogusmodel in het uiterlijkrecord (#1460)
 import { lookKind, lookCode, parseLook } from './vehiclelook.js'; // de uiterlijk-tuning in het uiterlijkrecord (epic Autotuning #1155)
 
@@ -144,9 +146,10 @@ export function verzamelEntiteiten(world, bij, { radius = RADIUS, max = MAX_ENTI
 }
 
 // ----------------------------------------------------------- staat en uiterlijk van een voertuig (#428)
-export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine', 'pickup', 'glider', 'bietenrooier']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
+export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine', 'pickup', 'glider', 'bietenrooier', 'aanhanger']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
 export const BOOT_SOORTEN = Object.keys(BOAT_KINDS); // idem: de volgorde in boattypes.js is de code
 const UV = { police: 1, bus: 2, bike: 4, scooter: 8, boat: 16, heli: 32, plane: 64, ambulance: 128, taxi: 256, hero: 512, fat: 1024, moped: 2048, rusty: 4096, electric: 8192, tokkie: 16384, tank: 32768 };
+const LOSSE_OPLEGGER = 100; // het extra-veld van een losse oplegger: 100 + de plek in TRUCK_VORMEN (#1887)
 const HERENFIETS = 16; // het extra-veld van een herenfiets (#1723)
 const MOTOR_VARIANTEN = ['', 'sport', 'naked', 'old', 'enduro', 'toer']; // alleen aan het eind aanvullen: de index gaat over het net (#1420)
 const hexGetal = (c, terug) => {
@@ -196,11 +199,14 @@ export function voertuigUiterlijk(v, id) {
   } else if (m.motorbike) extra = Math.max(1, MOTOR_VARIANTEN.indexOf(m.motorbike));
   else if (v.isBus && m.solo) extra = 1; // de starre 12 m-streekbus (#1723)
   else if (v.isBike && m.stijl === 'heren') extra = HERENFIETS; // boven de motorvarianten, een ouder spel negeert hem
-  else if (m.name === 'truck' && m.vorm) extra = TRUCK_VORMEN.indexOf(m.vorm) + 1; // 0: de gewone bakwagen
+  else if (m.name === 'truck' && m.vorm) extra = TRUCK_VORMEN.indexOf(m.vorm) + 1 + 32 * (m.cab || 0); // 0: de gewone bakwagen; per 32 een andere trekker
+  else if (m.name === 'aanhanger') extra = m.kar ? karCode(m) : LOSSE_OPLEGGER + TRUCK_VORMEN.indexOf(m.vorm);
+  else if (m.kar || m.klus) extra = karCode(m); // kar of ladders (#1887)
   const terug = v.isHeli ? 0xc23b2e : v.isBoat ? 0xe8e6e0 : 0x9aa3ad;
   const kleur2 = v.isBoat ? m.cabin : v.isBus ? m.stripe : (v.isBike || v.isScooter) ? m.rider : null;
   const dents = !v.isBoat && Array.isArray(v.dentLog) ? v.dentLog.slice(-8).map((d) => [+d[0] || 0, +d[1] || 0, +d[2] || 0]) : [];
   const rec = { id, model, fl, len: m.len || 4, wid: m.wid || 1.8, color: hexGetal(m.color, terug), color2: hexGetal(kleur2, 0x2f3a44), extra, dents };
+  if (m.lading) rec.lading = LADINGEN.indexOf(m.lading);
   const kind = lookKind(v);
   const mk = m.mk ? modelCode(m.mk, !!m.mkOud) : 0; // het catalogusmodel: versieveld, modelcode (1 byte) en leeftijd; elke gast tekent dezelfde auto
   if (mk) { rec.mk = mk; rec.mkv = KATALOOG_VERSIE; rec.mkl = Number.isFinite(m.bouwjaar) ? Math.max(0, Math.min(255, 2026 - m.bouwjaar)) : 0; }
@@ -260,10 +266,13 @@ export function uiterlijkSpec(look) {
   if (f & UV.electric) model.electric = true;
   if (f & UV.tokkie) model.tokkie = true;
   if (f & UV.tank) model.tank = true;
-  if (naam === 'truck' && look.extra > 0 && TRUCK_VORMEN[look.extra - 1]) model.vorm = TRUCK_VORMEN[look.extra - 1];
+  if (naam === 'truck' && look.extra > 0 && TRUCK_VORMEN[(look.extra & 31) - 1]) { model.vorm = TRUCK_VORMEN[(look.extra & 31) - 1]; if (look.extra >> 5) model.cab = look.extra >> 5; }
   if (pv.isBus) { model.stripe = hexTekst(look.color2); if (naam === 'bus') { if (look.extra === 1) model.solo = true; else model.trailer = 6.8; } }
   if (pv.isBike && look.extra === HERENFIETS) model.stijl = 'heren';
-  if (model.vorm === 'oplegger') model.trailer = 9.5;
+  if (LADINGEN[look.lading]) model.lading = LADINGEN[look.lading];
+  if (naam === 'aanhanger') { if (look.extra >= LOSSE_OPLEGGER) model.vorm = TRUCK_VORMEN[look.extra - LOSSE_OPLEGGER]; else { karUitCode(model, look.extra); delete model.trailer; } }
+  if (/oplegger$/.test(model.vorm || '') && naam === 'truck') model.trailer = 9.5;
+  else if (naam !== 'aanhanger' && look.extra > 0 && !pv.isBoat && !pv.isBus && !pv.isBike && !pv.isScooter && naam !== 'truck') karUitCode(model, look.extra);
   if (pv.isBike || pv.isScooter) { model.rider = hexTekst(look.color2); if (look.extra > 0 && look.extra < MOTOR_VARIANTEN.length) model.motorbike = MOTOR_VARIANTEN[look.extra]; }
   const cat = look.mk ? modelUitCode(look.mk, look.mkv) : null; // een onbekende versie of code: gewoon het gokmodel van de soort
   if (cat) {
@@ -366,19 +375,20 @@ export function leesEntiteiten(entities) {
 // De host zegt in een bericht welke opdracht hij speelt (alleen als het verandert). leider = de plek die de groep leidt (#492);
 // een gast kan hem alleen hieruit kennen, want het groepenregister staat op de host. Zonder leider (oudere host) werkt het bericht
 // precies zoals voorheen.
-export function missieBericht(prev, pub, leider = null) {
+export function missieBericht(prev, pub, leider = null, mee = null) {
   const id = pub && pub.phase === 'active' && typeof pub.id === 'string' && pub.id ? pub.id.slice(0, 48) : null; // de groep van deze opdracht (#452)
   const lei = Number.isInteger(leider) && leider >= 0 && leider < 64 ? leider : null;
-  const nu = pub && pub.phase === 'active' ? { label: String(pub.label || '').slice(0, 80), type: String(pub.type || '').slice(0, 24), index: pub.index | 0, stap: String(pub.progressText || '').slice(0, 90), lateInstap: pub.lateInstap !== false, ...(id ? { id } : null), ...(lei != null ? { leider: lei } : null) } : null;
+  const wie = Array.isArray(mee) ? mee.filter((s) => Number.isInteger(s) && s >= 0 && s < 64) : null; // wie J zei, voor de rollen van de inbraak (#438)
+  const nu = pub && pub.phase === 'active' ? { label: String(pub.label || '').slice(0, 80), type: String(pub.type || '').slice(0, 24), index: pub.index | 0, stap: String(pub.progressText || '').slice(0, 90), lateInstap: pub.lateInstap !== false, ...(id ? { id } : null), ...(lei != null ? { leider: lei } : null), ...(wie ? { mee: wie } : null) } : null;
   // de leider hoort bij de sleutel: wisselt hij, dan gaat de stand opnieuw mee (één bericht, geen nieuwe opdracht)
-  const sleutel = (m) => `${m.id || ''}|${m.index}|${m.label}|${m.stap}|${m.leider == null ? '' : m.leider}|${m.lateInstap}`;
+  const sleutel = (m) => `${m.id || ''}|${m.index}|${m.label}|${m.stap}|${m.leider == null ? '' : m.leider}|${m.mee ? m.mee.join(',') : ''}|${m.lateInstap}`;
   const was = prev ? sleutel(prev) : '', is = nu ? sleutel(nu) : '';
   if (was === is) return { event: null, huidig: prev };
   if (prev && nu && was.slice(0, was.lastIndexOf('|')) === is.slice(0, is.lastIndexOf('|'))) return { event: null, huidig: nu }; // alleen de late-instapvlag veranderde: geen nieuw bericht (#452)
   // de stap van de opdracht ("Stap in de boot", "Rij naar de kerk") gaat mee, zodat een gast het hele verhaal kan volgen.
   // De id gaat mee zodat een gast een opdracht van een andere groep niet voor de zijne aanziet (#452); de leider zodat de
   // spelerslijst laat zien wie de groep leidt (#492).
-  if (nu) return { event: { k: 'missie', actief: true, label: nu.label, type: nu.type, index: nu.index, stap: nu.stap, ...(nu.id ? { id: nu.id } : null), ...(nu.leider != null ? { leider: nu.leider } : null) }, huidig: nu };
+  if (nu) return { event: { k: 'missie', actief: true, label: nu.label, type: nu.type, index: nu.index, stap: nu.stap, ...(nu.id ? { id: nu.id } : null), ...(nu.leider != null ? { leider: nu.leider } : null), ...(nu.mee ? { mee: nu.mee } : null) }, huidig: nu };
   return { event: { k: 'missie', actief: false, ...(prev && prev.id ? { id: prev.id } : null) }, huidig: null };
 }
 export function leesMissieBericht(b) {
@@ -387,7 +397,8 @@ export function leesMissieBericht(b) {
   if (typeof b.label !== 'string' || b.label.length > 80) return null;
   const id = typeof b.id === 'string' && b.id && b.id.length <= 48 ? b.id : null;
   const leider = Number.isInteger(b.leider) && b.leider >= 0 && b.leider < 64 ? b.leider : null; // oude berichten hebben geen leider
-  return { actief: true, label: b.label, type: typeof b.type === 'string' ? b.type.slice(0, 24) : '', index: b.index | 0, stap: typeof b.stap === 'string' ? b.stap.slice(0, 90) : '', ...(id ? { id } : null), ...(leider != null ? { leider } : null) };
+  const mee = Array.isArray(b.mee) && b.mee.length <= 64 ? b.mee.filter((s) => Number.isInteger(s) && s >= 0 && s < 64) : null;
+  return { actief: true, ...(mee ? { mee } : null), label: b.label, type: typeof b.type === 'string' ? b.type.slice(0, 24) : '', index: b.index | 0, stap: typeof b.stap === 'string' ? b.stap.slice(0, 90) : '', ...(id ? { id } : null), ...(leider != null ? { leider } : null) };
 }
 // Tekst voor de gast: wat de host nu speelt, en of de gast kan meedoen.
 export function missieTekst(m, rol = 'wereld', naam = 'De ander') {

@@ -697,7 +697,7 @@ export function decide(s, mem = {}) {
     return { type: 'goto', mode: veh.boat ? 'boat' : veh.heli ? 'fly' : 'drive', ...(stunt ? { stunt: true, top: 30 } : {}) };
   }
   // a race that wants your own bike (M05, 'Het is een fietsrace. Kom op je eigen fiets.'): the bot takes a free bike close by, like a player who reads the line
-  if (!veh && s.mission && !s.mission.active && ((s.hud && s.hud.messages) || []).some((m) => /Kom op je eigen fiets/i.test(m)) && (mem.bikeTries || 0) < 6) {
+  if (!veh && s.mission && !s.mission.active && ((s.hud && s.hud.messages) || []).some((m) => /Kom op je eigen fiets|Stap erop voor de race/i.test(m)) && (mem.bikeTries || 0) < 6) {
     const fiets = (s.nearby && s.nearby.vehicles || []).find((c) => c.kind === 'fiets' && c.free && !c.occupied && c.distance < 60);
     if (fiets) { mem.bikeTries = (mem.bikeTries || 0) + 1; return { type: 'enter', vehicle: fiets }; }
   }

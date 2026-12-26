@@ -4,8 +4,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { GeoBuilder } from './pixelart3d.js';
 import { C } from './vehicle_shapes.js';
 
-const SCHARNIER = [-0.15, 1.75], BAKPUNT = [1.55, 0.88]; // gelijk aan de arm in vehicle_farm.js
-const VOET = [0.5, 0.82, 0.55], OOG = [0.55, 1.28, 0.74];  // de hefcilinder: op het frame en op de arm
+const SCHARNIER = [-0.15, 1.75],
+  BAKPUNT = [1.55, 0.88]; // gelijk aan de arm in vehicle_farm.js
+const VOET = [0.5, 0.82, 0.55],
+  OOG = [0.55, 1.28, 0.74]; // de hefcilinder: op het frame en op de arm
 let stang = null;
 
 // Een cilinder van lengte 1 langs y; per stand geschaald.
@@ -21,7 +23,8 @@ function stangGeo() {
 }
 
 export function maakLaadarm(body, geo, mats, ud) {
-  const arm = new THREE.Group(), bak = new THREE.Group();
+  const arm = new THREE.Group(),
+    bak = new THREE.Group();
   arm.position.set(SCHARNIER[0], SCHARNIER[1], 0);
   const armMesh = new THREE.Mesh(geo.arm, mats);
   armMesh.position.set(-SCHARNIER[0], -SCHARNIER[1], 0);
@@ -31,8 +34,13 @@ export function maakLaadarm(body, geo, mats, ud) {
   bak.add(bakMesh);
   arm.add(armMesh, bak);
   body.add(arm);
-  const cilinders = [1, -1].map((s) => { const m = new THREE.Mesh(stangGeo(), mats); body.add(m); return { m, s }; });
-  const y = new THREE.Vector3(0, 1, 0), richting = new THREE.Vector3();
+  const cilinders = [1, -1].map((s) => {
+    const m = new THREE.Mesh(stangGeo(), mats);
+    body.add(m);
+    return { m, s };
+  });
+  const y = new THREE.Vector3(0, 1, 0),
+    richting = new THREE.Vector3();
   let vorige = '';
   ud.zetArm = (hoek, kantel) => {
     const sleutel = `${hoek}|${kantel}`;
@@ -40,12 +48,16 @@ export function maakLaadarm(body, geo, mats, ud) {
     vorige = sleutel;
     arm.rotation.z = hoek;
     bak.rotation.z = kantel - hoek;
-    const c = Math.cos(hoek), sn = Math.sin(hoek), dx = OOG[0] - SCHARNIER[0], dy = OOG[1] - SCHARNIER[1];
-    const ox = SCHARNIER[0] + dx * c - dy * sn, oy = SCHARNIER[1] + dx * sn + dy * c;
+    const c = Math.cos(hoek),
+      sn = Math.sin(hoek),
+      dx = OOG[0] - SCHARNIER[0],
+      dy = OOG[1] - SCHARNIER[1];
+    const ox = SCHARNIER[0] + dx * c - dy * sn,
+      oy = SCHARNIER[1] + dx * sn + dy * c;
     for (const { m, s } of cilinders) {
       richting.set(ox - VOET[0], oy - VOET[1], s * (OOG[2] - VOET[2]));
       m.scale.set(1, richting.length(), 1);
-      m.position.set((ox + VOET[0]) / 2, (oy + VOET[1]) / 2, s * (OOG[2] + VOET[2]) / 2);
+      m.position.set((ox + VOET[0]) / 2, (oy + VOET[1]) / 2, (s * (OOG[2] + VOET[2])) / 2);
       m.quaternion.setFromUnitVectors(y, richting.normalize());
     }
   };

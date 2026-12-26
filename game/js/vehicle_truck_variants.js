@@ -1,4 +1,5 @@
 // De vrachtwagenvormen op het bakwagen-chassis (#1460, 19-12): een vuilniswagen (achterlader met perskast, kiepbare vulbak en achterlifter,
+// Verzonnen verhuisbedrijf: Sjouwman Verhuizingen (docs/MERKENREGISTER.md).
 // een verzonnen afvaldienst) en een brandweer-tankwagen (rode opbouw met rolluiken, een dakladder, een dakbalk met blauwe lampen en een
 // pomp; het woord "Brandweer" is een gewoon woord, er is geen logo van een echt korps). Alleen de opbouw achter de cabine; chassis en
 // cabine (deuren, interieur, wielen) komen van vehicle_truck.js, dus lading, zitplekken, deuren en botsmaat blijven gelijk.
@@ -27,8 +28,27 @@ function containerBak(B, D, c) {
   B.box(-hl - 0.012, 0.7, 0, 0.012, 0.1, 0.48, K.PLATE);
 }
 
+// De verhuiswagen (#1887): een hoge gesloten kast met een luifel boven de cabine, een laadklep en een verzonnen naam.
+function verhuisBak(B, D, c) {
+  const { hw, hl, boxX0, boxX1 } = D, { K, G, W } = c;
+  const bc = c.wrecked ? c.paint : 0xeeeee8, band = c.wrecked ? c.paint : 0x1f5f8a;
+  const bx = (boxX0 + boxX1) / 2, bl = boxX1 - boxX0, y0 = D.boxY0, y1 = 3.55;
+  B.box(bx, (y0 + y1) / 2, 0, bl, y1 - y0, W - 0.04, bc);
+  B.box(boxX1 + 0.35, y1 - 0.3, 0, 0.7, 0.6, W - 0.1, bc);
+  for (const s of [1, -1]) {
+    ridge(B, bx, y0 + 0.35, s * hw, bl - 0.1, 0.34, 0.02, band, s);
+    letterSide(B, 'SJOUWMAN', { cx: bx, cy: 2.55, z: s * (hw + 0.01), s, h: 0.6, color: band, maxW: bl - 0.8 });
+    letterSide(B, 'VERHUIZINGEN', { cx: bx, cy: 1.85, z: s * (hw + 0.01), s, h: 0.3, color: 0x23282d, maxW: bl - 0.8 });
+    c.taillight(B, -hl - 0.006, 1.05, s * (hw - 0.14), 0.5, K, 0.2);
+  }
+  B.box(boxX0 - 0.06, (y0 + y1) / 2, 0, 0.06, y1 - y0 - 0.2, W - 0.4, 0x8e949a); // de laadklep, opgeklapt
+  B.box(-hl + 0.12, 0.5, 0, 0.12, 0.13, W - 0.2, 0x2a2b2d);
+  B.box(-hl - 0.012, 0.7, 0, 0.012, 0.1, 0.48, K.PLATE);
+}
+
 export function vormBak(B, D, c, vorm) {
   if (vorm === 'container') return containerBak(B, D, c);
+  if (vorm === 'verhuis') return verhuisBak(B, D, c);
   const { hw, hl, wr, boxX0, boxX1 } = D, { h, K, G, W } = c;
   const bc = c.paint, alu = c.wrecked ? c.paint : 0xa7adb3, dark = 0x2a2b2d;
   const bx = (boxX0 + boxX1) / 2, bl = boxX1 - boxX0;
@@ -86,7 +106,7 @@ export function vormBak(B, D, c, vorm) {
 
 // Op de cabine: een dakbalk met blauwe lampen (brandweer) of oranje zwaailampen (vuilnis); de lampen zijn vast, geen politieflits
 export function vormCabine(B, D, c, vorm) {
-  if (vorm === 'container' || vorm === 'oplegger') return; // een gewone trekkende cabine, zonder dakbalk
+  if (vorm === 'container' || vorm === 'verhuis' || vorm === 'trekker' || /oplegger$/.test(vorm)) return; // een gewone trekkende cabine, zonder dakbalk
   const { hl, xc0 } = D, { K, G, W } = c;
   const x = xc0 + 0.7;
   if (vorm === 'brandweer') {

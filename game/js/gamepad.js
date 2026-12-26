@@ -222,7 +222,15 @@ function context() {
 const tapMode = () => { const t = getSettings().tikStand; return !!t && t !== 'uit'; };
 const wheelCtx = () => WHEEL_CTX.includes(ctx) && started() && !(hooks.menuOpen && hooks.menuOpen());
 const losseTrekker = (v) => !!v && !v.farm && !!v.model && v.model.name === 'tractor'; // een losse trekker: de aftakas in het wiel (golf4-g1 B5)
-const wheelOpts = () => ({ samen: !!(world && isSamenSessie(world)), tap: tapMode(), rondvaartboot: !!(world && hoofdspeler(world) && isRondvaartboot(hoofdspeler(world).inVehicle)), trekker: !!(world && hoofdspeler(world) && losseTrekker(hoofdspeler(world).inVehicle)) });
+// De koppelknop staat in het wiel als koppelen kan (koppelen.js): aan een kar, in een trekker, of met een losse kar vlakbij.
+const kanKoppelen = (v) => {
+  const m = v && v.model;
+  if (!m) return false;
+  if (m.trailer) return !!m.kar || /oplegger$/.test(m.vorm || '');
+  if (m.vorm === 'trekker') return true;
+  return world.vehicles.some((k) => k.model.name === 'aanhanger' && Math.hypot(k.x - v.x, k.y - v.y) < 12);
+};
+const wheelOpts = () => ({ samen: !!(world && isSamenSessie(world)), tap: tapMode(), rondvaartboot: !!(world && hoofdspeler(world) && isRondvaartboot(hoofdspeler(world).inVehicle)), trekker: !!(world && hoofdspeler(world) && losseTrekker(hoofdspeler(world).inVehicle)), koppel: !!(world && hoofdspeler(world) && kanKoppelen(hoofdspeler(world).inVehicle)) });
 
 // Een gekozen onderdeel van het wiel: dezelfde toetsen als het toetsenbord, even vastgehouden.
 function playWheelItem(it) {

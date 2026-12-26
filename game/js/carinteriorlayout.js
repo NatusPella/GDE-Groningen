@@ -148,7 +148,7 @@ export function interiorKlasse(v) {
   if (v.isPlane) return 'vliegtuig';
   const n = v.model.name;
   if (n === 'tractor') return 'trekker';
-  if (n === 'maaidorser' || n === 'laadmachine') return 'machine';
+  if (n === 'maaidorser' || n === 'laadmachine' || n === 'bietenrooier') return 'machine';
   if (v.isBus || n === 'bus' || n === 'midibus') return 'bus';
   if (v.isAmbulance) return 'ambulance';
   if (v.isPolice) return 'politie';

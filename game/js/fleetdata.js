@@ -7,11 +7,11 @@
 // Gewicht per soort verkeer per wijkprofiel (wijkProfileAt in trafficfleet.js). De soortnaam is het model.name van het spel
 // (carModel in trafficfleet.js); 'hatch' wordt een stads-, compact- of middenklassemodel (HATCH_MIX), 'wagon' een stationwagen enzovoort.
 export const KIND_GEWICHT = {
-  standaard: { pickup: 0.35, hatch: 3.4, sedan: 0.9, wagon: 1.2, van: 1, sport: 0.25, suv: 1.9, roestbak: 0.5, taxi: 0.2, delivery: 0.5, truck: 0.15, elektrisch: 0.8, tokkie: 0.35, vuilnis: 0.12, brandweer: 0.02, container: 0.03, oplegger: 0.02 },
+  standaard: { pickup: 0.35, hatch: 3.4, sedan: 0.9, wagon: 1.2, van: 1, sport: 0.25, suv: 1.9, roestbak: 0.5, taxi: 0.2, delivery: 0.5, truck: 0.15, elektrisch: 0.8, tokkie: 0.35, vuilnis: 0.12, brandweer: 0.02, container: 0.04, oplegger: 0.05, verhuis: 0.04, tankoplegger: 0.03, dieplader: 0.02, koeloplegger: 0.04, zeiloplegger: 0.05 },
   student: { roestbak: 4, hatch: 2.5, sedan: 0.4, wagon: 0.4, van: 0.5, taxi: 0.15, delivery: 0.4, elektrisch: 0.3, tokkie: 0.7, suv: 0.3, vuilnis: 0.1, brandweer: 0.02, container: 0.01, oplegger: 0.005 },
   chic: { suv: 3, sedan: 2, wagon: 2, sport: 1.2, hatch: 0.7, delivery: 0.3, elektrisch: 2, tokkie: 0.05, vuilnis: 0.1, brandweer: 0.02, container: 0.01, oplegger: 0.005 },
   bakfiets: { hatch: 2.5, wagon: 2.5, sedan: 0.8, suv: 0.6, van: 0.6, delivery: 0.6, roestbak: 0.3, elektrisch: 1.2, tokkie: 0.15, vuilnis: 0.15, brandweer: 0.02, container: 0.01, oplegger: 0.005 },
-  industrie: { van: 3.5, truck: 2.2, delivery: 1.5, hatch: 1, sedan: 0.4, wagon: 0.4, suv: 0.4, pickup: 0.5, tokkie: 0.25, elektrisch: 0.2, vuilnis: 0.1, brandweer: 0.03, container: 0.7, oplegger: 0.45 },
+  industrie: { van: 3.5, truck: 2.2, delivery: 1.5, hatch: 1, sedan: 0.4, wagon: 0.4, suv: 0.4, pickup: 0.5, tokkie: 0.25, elektrisch: 0.2, vuilnis: 0.1, brandweer: 0.03, container: 0.7, oplegger: 0.45, verhuis: 0.25, tankoplegger: 0.25, dieplader: 0.2, koeloplegger: 0.35, zeiloplegger: 0.45 },
   centrum: { taxi: 0.9, delivery: 1.6, hatch: 2.2, van: 1, sedan: 0.8, wagon: 0.6, cashvan: 0.08, suv: 0.4, elektrisch: 1, tokkie: 0.2, vuilnis: 0.2, brandweer: 0.03, container: 0.01, oplegger: 0.005 },
 };
 
@@ -57,7 +57,7 @@ export const KLEUR_PER_SOORT = {
 export const LEEFTIJD = [[3, 0.2], [7, 0.22], [12, 0.24], [17, 0.19], [24, 0.15]];
 
 // Geparkeerde auto's: dezelfde verdeling, maar zonder taxi's, bezorg- en vrachtwagens (die rijden); en een vast zwembad per wijkprofiel.
-export const PARKEER_UIT = ['taxi', 'delivery', 'truck', 'cashvan', 'newsvan', 'ambulance', 'vuilnis', 'brandweer', 'container', 'oplegger'];
+export const PARKEER_UIT = ['taxi', 'delivery', 'truck', 'cashvan', 'newsvan', 'ambulance', 'vuilnis', 'brandweer', 'container', 'oplegger', 'verhuis', 'tankoplegger', 'dieplader', 'koeloplegger', 'zeiloplegger'];
 export const PARKEER_POOL = 48; // zoveel verschillende (model, generatie, kleur)-voorbeelden per wijkprofiel: een gebakken voorbeeld kost geheugen (parked3d.js)
 
 // Steekproeftolerantie van de test (procentpunt, absoluut) op 20.000 auto's.

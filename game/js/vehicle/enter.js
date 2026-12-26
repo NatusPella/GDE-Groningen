@@ -19,7 +19,7 @@ export function distToVehicleBody(v, x, y) {
 // AI-bestuurder in zit (een wachtende of een auto die voor het licht stilstaat). Rijdend verkeer laat
 // je met rust; de speler zelf nooit. Zo zijn ook een witte bestelbus en een zwarte politieauto te jatten.
 export function canEnterVehicle(v) {
-  if (!v || v.wrecked || v.sinking || v.disabled || v.driver === 'player') return false;
+  if (!v || v.wrecked || v.sinking || v.disabled || v.driver === 'player' || v.model?.name === 'aanhanger') return false;
   if (typeof v.driver === 'number' || SCENARIO_DRIVER.has(v.driver)) return false;
   if (!v.driver) return true;
   return !!v.parked || Math.abs(v.speed || 0) <= STILL_SPEED;
@@ -97,7 +97,7 @@ export function findNearestVehicle(x, y, vehicles, maxDist = 2.5) {
 // 29-11: waarom kan dit voertuig niet? Een korte reden voor de hint (HUD), in plaats van stilte.
 // null = het voertuig is te gebruiken (of er is geen reden die de speler iets zegt).
 export function enterBlockReason(v) {
-  if (!v || v.driver === 'player') return null;
+  if (!v || v.driver === 'player' || v.model?.name === 'aanhanger') return null;
   if (v.wrecked || v.disabled) return 'Kapot';
   if (v.sinking) return 'Zinkt';
   if (typeof v.driver === 'number' || SCENARIO_DRIVER.has(v.driver)) return 'Bezet';

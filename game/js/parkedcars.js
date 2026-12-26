@@ -12,6 +12,7 @@ import { buildingAt, boxOf, waterGap } from './tileplace.js';
 import { blockPlan, farmDetail, farmWorld, pushOutOfPlan, FARM_TYPES } from './countryplan.js';
 import { roadGap } from './countryedge.js';
 import { baysIn } from './parkinglots.js';
+import { opleggerPlekken } from './opleggerplekken.js';
 import { SpatialGrid, gridItems } from './spatialgrid.js';
 import { hash3 as hash } from './rng.js';
 import { tuneParkedBay, tickMeet, siteMeetBay } from './tuningtraffic.js'; // gepimpte auto's in de wereld (epic Autotuning, #1155)
@@ -377,6 +378,10 @@ function* genCell(world, st, gx, gy) {
       slots.push(decorate(world, sl, isMeetLotId(b.id), siteMeetBay(world, b.x, b.y))); inBays++;
     }
   }
+  // losse opleggers bij de bedrijfshallen (#1887)
+  const industrie = (x, y) => wijkProfileAt(map, x, y).key === 'industrie';
+  for (const sl of opleggerPlekken(map, x0, y0, CELL, industrie, (x, y, a, m) => slotOverlaps(slots, x, y, a, m, 0.3))) slots.push(sl);
+  yield;
   return slots;
 }
 
@@ -510,6 +515,20 @@ function wake(world, st, v) {
   world.vehicles.push(v);
   v._wokeAt = world.time;
   v._quietFor = 0;
+}
+
+// Een losgekoppelde kar komt in de lijst en gaat er bij het koppelen weer uit (koppelen.js, #1887).
+export function zetKarNeer(world, kar, weg = false) {
+  if (weg) world.vehicles.splice(world.vehicles.indexOf(kar), 1);
+  else world.vehicles.push(kar);
+}
+
+// Koppelen (#1887): wat hier stil staat doet weer mee.
+export function wekBij(world, x, y, r) {
+  const st = states.get(world);
+  if (!st || !st.sleeping.size) return;
+  const hier = [];
+  for (const v of sleepersNear(st, x, y, r, hier)) if (Math.hypot(v.x - x, v.y - y) < r) wake(world, st, v);
 }
 
 function putToSleep(world, st, v) {

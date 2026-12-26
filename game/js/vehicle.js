@@ -31,7 +31,7 @@ import { playerTune, playerTopSpeed, speedCap, coastDrag, lateralGrip, maxYawRat
 import { heavyLoad } from './vehicle/heavyload.js';
 import { fitLane } from './vehicle/roadfit.js';
 export { playerTopSpeed, speedCap, maxYawRate, maxCurvature };
-import { pushBusTrail, sampleBusTrail, stepBusTrailerAngle, busTrailerPose, TRAILER_MAX_ANGLE } from './vehicle/trailer.js';
+import { pushBusTrail, sampleBusTrail, stepBusTrailerAngle, busTrailerPose, TRAILER_MAX_ANGLE, duwAanhanger } from './vehicle/trailer.js';
 export { sampleBusTrail, stepBusTrailerAngle, busTrailerPose, TRAILER_MAX_ANGLE };
 export { updateTrafficAI, usableRoadPoint } from './vehicle/traffic.js';
 import { setBoatHost } from './vehicle/boatwater.js';
@@ -1535,7 +1535,7 @@ function resolveTrailerContacts(a, vehicles, world, useSweep = false) {
     // een wrak is een dood voorwerp: de duw van de aanhanger zet hem niet in beweging (#436)
     if (b.wrecked) restWreck(b);
     if (relN < IMPACT_EVENT_SPEED) continue;
-    recordContact(b, a, hx, hy, -nx, -ny, relN, 0);
+    recordContact(b, a, hx, hy, -nx, -ny, relN, 0); duwAanhanger(a, -nx, -ny, relN);
     const playerInvolved = a.driver === 'player' || b.driver === 'player';
     reportImpact(world, hx, hy, relN, playerInvolved, null, a, b);
     if (relN > HARD_HIT_CLOSING_SPEED) {

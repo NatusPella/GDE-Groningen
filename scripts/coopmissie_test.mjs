@@ -248,6 +248,16 @@ t('het missiebericht draagt de groep-id mee, ook bij het einde', () => {
   assert.equal(leesMissieBericht({ k: 'missie', actief: true, label: 'Het Loket', id: 'x'.repeat(60) }).id, undefined, 'een veel te lange id telt niet');
 });
 
+t('het missiebericht van een rolstap draagt wie meedoet (#438), en stuurt opnieuw als dat verandert', () => {
+  const pub = { phase: 'active', label: 'Nachtwacht', type: 'stages', index: 6, progressText: 'Peuter het slot open', id: 'n6' };
+  const r = missieBericht(null, pub, null, [0]);
+  assert.deepEqual(r.event.mee, [0]);
+  const later = missieBericht(r.huidig, pub, null, [0, 2]);
+  assert.deepEqual(leesMissieBericht(later.event).mee, [0, 2]);
+  assert.equal(missieBericht(later.huidig, pub, null, [0, 2]).event, null, 'niets veranderd, niets gestuurd');
+  assert.equal(leesMissieBericht({ k: 'missie', actief: true, label: 'x', mee: 'nee' }).mee, undefined);
+});
+
 t('sessie: de gastheer houdt per opdracht een groep bij met stap en deelnemers', () => {
   const { hw, gs, step } = sessie(1);
   hw.mission = { phase: 'active', label: 'Het Loket', type: 'stages', index: 3, progressText: 'Stap in de auto', lateInstap: true, id: LOKET.id };

@@ -1,4 +1,5 @@
 import { hoofdspeler } from './spelersregister.js';
+import { gastheerMee, deelnemers } from './coopmissie.js';
 // Een heist samen (#438): iedereen een eigen rol, of tegen elkaar om de buit.
 // Puur: geen three.js, geen wereld, geen netwerk. De verhaalheist (heist.js) laat de
 // rollen op de bouwtekening zien; de coöp-opdracht Kluisklus (coopactivities.js) gebruikt
@@ -145,13 +146,31 @@ export function slotsVan(world) {
     if (r.verbinding === 'lost') continue;
     uit.push(r.slot);
   }
-  for (const r of (world && Array.isArray(world.players) ? world.players : []) || []) if (r && Number.isInteger(r.slot)) uit.push(r.slot);
+  const weg = new Set(((world && world.coopRoster) || []).filter((r) => r && r.verbinding === 'lost').map((r) => r.slot));
+  for (const r of (world && Array.isArray(world.players) ? world.players : []) || []) if (r && Number.isInteger(r.slot) && !weg.has(r.slot)) uit.push(r.slot);
   return [...new Set(uit)].sort((a, b) => a - b);
+}
+
+// Wie J zei bij deze opdracht. De host leest dat uit Meedoen? en het groepenregister, een gast uit het veld `mee` van het
+// missiebericht (hij kent het register niet). null: onbekend, dan telt iedereen.
+function meedoeners(world, id) {
+  if (world && typeof world.coopGroepDeelnemers === 'function') {
+    const rec = id && world.coopGroepen && world.coopGroepen.groepen ? world.coopGroepen.groepen[id] : null;
+    const uit = [...new Set([...world.coopGroepDeelnemers(id || undefined), ...(rec ? deelnemers(world.coopGroepen, id) : [])])];
+    return rec && !deelnemers(world.coopGroepen, id).includes(0) ? uit.filter((s) => s !== 0) : uit; // een opdracht van een gastgroep: de host speelt niet mee
+  }
+  const mee = world && world.coopMissie && world.coopMissie.mee;
+  return Array.isArray(mee) ? mee : null;
+}
+
+// De plekken die een rol en een deel van de buit krijgen: overal op dezelfde manier berekend (stap, E, chip en buit).
+export function rolDeelnemers(world, id = null) {
+  return rolSlots(world, meedoeners(world, id)).filter((s) => s !== 0 || gastheerMee(world));
 }
 
 // De plekken die aan deze opdracht meedoen: zonder deelnemerslijst alle verbonden plekken, met lijst alleen wie
 // meespeelt. Een toeschouwer (nee gezegd bij Meedoen?) krijgt dus geen rol (#438).
-export function rolSlots(world, deelnemersLijst = null) {
+function rolSlots(world, deelnemersLijst = null) {
   const slots = slotsVan(world);
   if (!Array.isArray(deelnemersLijst) || !deelnemersLijst.length) return slots;
   const mee = new Set(deelnemersLijst);
@@ -238,7 +257,7 @@ export function rolGate(world, stap, verdeling) {
 // E bij de rolstap hoorde, zodat hij niet ook iemand uit een voertuig trekt of een winkel opent.
 export function heistRolGebruik(world, slot, stap) {
   if (!world || !stap || !isRolstap(stap.kind)) return false;
-  const verdeling = verdelingVoor(slotsVan(world));
+  const verdeling = haken.verdeling ? haken.verdeling(world) : verdelingVoor(rolDeelnemers(world, (world.mission && world.mission.id) || null));
   if (!houderVan(verdeling, stap.kind)) return false;
   const lichaam = lichaamVan(world, slot);
   if (!lichaam || lichaam.inVehicle || lichaam.inVeh) return false; // in een voertuig is E om uit te stappen

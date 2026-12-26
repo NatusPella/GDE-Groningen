@@ -56,10 +56,54 @@ const TRAILER_STILL_SPEED = 0.5; // m/s; hieronder telt de bus als stilstaand
 const TRAILER_STILL_PULL = 0.8; // 1/s; hoe snel een stilstaande aanhanger naar de bushoek zakt
 export const TRAILER_MAX_ANGLE = 1.1; // rad; ruimte voor een krappe bocht (was 0,75)
 
+// Karren en opleggers zijn (anders dan de harmonica van de bus) een los lichaam aan een koppeling (#1887): ze houden hun eigen
+// draaisnelheid. Hard remmen of scherp sturen bij snelheid drukt de hoek uit (scharen), een klap tegen de kar zet hem aan het
+// zwaaien, en een stilstaande combinatie blijft staan zoals hij staat.
+const SCHAAR_MAX = 1.65;                 // rad: hier raakt de oplegger de cabine
+const REM_GRENS = 9, DWARS_GRENS = 7;    // m/s²: daaronder houden de banden van de oplegger hem in het spoor
+const SPIN_DEMPING = 2.5;                // 1/s
+export const isLosseAanhanger = (m) => !!m.kar || /oplegger$/.test(m.vorm || '');
+const maxKoppelHoek = (m) => (isLosseAanhanger(m) ? SCHAAR_MAX : TRAILER_MAX_ANGLE);
+
+// Een zijwaartse klap tegen de kar: (nx, ny) is de richting waarin de kar wordt geduwd, kracht de botssnelheid.
+export function duwAanhanger(v, nx, ny, kracht) {
+  const tl = v.model.trailer || 0;
+  if (!tl || !isLosseAanhanger(v.model) || v.trailerAngle == null) return;
+  const dwars = nx * Math.sin(v.trailerAngle) - ny * Math.cos(v.trailerAngle);
+  v.trailerSpin = clamp((v.trailerSpin || 0) - (kracht * dwars * 0.9) / tl, -4, 4);
+}
+
+function stepLosse(v, tl, dt) {
+  const sp = v.speed || 0, abs = Math.abs(sp);
+  const vorigeSp = v._koppelSp == null ? abs : v._koppelSp, vorigeHoek = v._koppelHoek == null ? v.angle : v._koppelHoek;
+  v._koppelSp = abs; v._koppelHoek = v.angle;
+  const giering = normalizeAngle(v.angle - vorigeHoek) / dt;
+  const rem = sp > 0 ? Math.max(0, vorigeSp - abs) / dt : 0;
+  let d = normalizeAngle(v.angle - v.trailerAngle);
+  let spin = v.trailerSpin || 0;
+  if (abs > 6) {
+    const kant = Math.abs(d) > 0.04 ? Math.sign(d) : Math.sign(giering);
+    const druk = Math.max(0, Math.min(rem, 30) - REM_GRENS) * 0.22 + Math.max(0, abs * Math.abs(giering) - DWARS_GRENS) * 0.3
+      + (v.handbrake && Math.abs(giering) > 0.3 ? 2 : 0);
+    spin += kant * druk * Math.min(1, abs / 18) * dt;
+  }
+  spin = abs < TRAILER_STILL_SPEED ? 0 : spin * Math.exp(-SPIN_DEMPING * dt);
+  v.trailerAngle = normalizeAngle(v.trailerAngle + (sp / tl) * Math.sin(d) * dt - spin * dt);
+  d = normalizeAngle(v.angle - v.trailerAngle);
+  if (Math.abs(d) >= SCHAAR_MAX) {
+    v.trailerAngle = normalizeAngle(v.angle - Math.sign(d) * SCHAAR_MAX);
+    spin = 0;
+    if (sp < 0) v.speed = 0; // achteruit tegen de cabine: niet verder
+  }
+  if (Math.abs(d) > 1.3 && v.speed > 0) v.speed *= Math.exp(-2.5 * dt); // geschaard schuurt hij zijn vaart eraf
+  v.trailerSpin = spin;
+}
+
 export function stepBusTrailerAngle(v, dt) {
   const tl = v.model.trailer || 0;
   if (!tl || !(dt > 0)) return;
   if (v.trailerAngle == null) v.trailerAngle = v.angle;
+  if (isLosseAanhanger(v.model)) { stepLosse(v, tl, dt); return; }
   const sp = v.speed || 0;
   const d = normalizeAngle(v.angle - v.trailerAngle);
   // Een stilstaande bus legt geen afstand af, dus de sleepformule verandert dan
@@ -81,7 +125,8 @@ export function busTrailerPose(v) {
   const jx = v.x - c * hl, jy = v.y - sn * hl;
   let a;
   if (v.trailerAngle != null) {
-    a = v.angle + clamp(normalizeAngle(v.trailerAngle - v.angle), -TRAILER_MAX_ANGLE, TRAILER_MAX_ANGLE);
+    const max = maxKoppelHoek(v.model);
+    a = v.angle + clamp(normalizeAngle(v.trailerAngle - v.angle), -max, max);
   } else {
     const back = sampleBusTrail(v, tl * 0.65);
     const bjx = back.x - Math.cos(back.angle) * hl, bjy = back.y - Math.sin(back.angle) * hl;

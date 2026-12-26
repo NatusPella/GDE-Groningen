@@ -512,6 +512,14 @@ t('de rolstap van de inbraak (#438): een gast doet zijn eigen stuk met E, de gas
   assert.ok(fig2, 'plek 2 heeft een lichaam');
   hw.mission = { phase: 'active', index: 3, label: 'Museumkraak', marker: { x: fig2.x, y: fig2.y } };
   stap = { kind: 'crack', label: 'Kraak de vitrine' };
+  // wie nog niet J zei is toeschouwer en krijgt geen rol; na J van beide gasten zijn er drie rollen
+  s.step(0.2);
+  assert.equal(g1.gw.coopHostMissie.mee.length, 1, 'alleen de gastheer speelt nog mee');
+  for (const g of s.gs) g.gw.input = { wasPressed: (k) => k === 'j', consume() {}, isDown: () => false, axis: () => 0 };
+  s.step(0.2);
+  for (const g of s.gs) g.gw.input = undefined;
+  s.step(0.2);
+  assert.deepEqual(g1.gw.coopHostMissie.mee, [0, 1, 2], 'de gast ziet dezelfde deelnemers als de gastheer');
   // plek 1 is de loper: niet zijn stuk, dus een melding terug en geen vraag
   g1.gw.messages.length = 0;
   N.gastGebruik(g1.gw);

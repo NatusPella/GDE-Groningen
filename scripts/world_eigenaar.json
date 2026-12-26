@@ -1270,7 +1270,7 @@
     {
       "veld": "vehicles",
       "bestand": "game/js/parkedcars.js",
-      "max": 3,
+      "max": 5,
       "reden": "maakt of verwijdert een voertuig in de gedeelde lijst; de lijst heeft nog geen API",
       "issue": "#498"
     },

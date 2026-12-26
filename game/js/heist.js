@@ -37,9 +37,9 @@ import { BOAT_KINDS } from './boattypes.js';
 import { bootVaartVrij, bootVrijeRun, mooringBruikbaar, mooringDataVrij, bootNaScene } from './heistboot.js';
 import {
   rollenPerSpeler, samenRegels, STAPPLEK, STAPKLAAR, STAPTEKST, rolNaam, isRolstap, slotsVan, verdelingVoor, houderVan,
-  rolStand, beginRolstap, rolGate, rolRegel, maakDraai, draaiKluis, KLUISCODE, zetHeistHaken, rolSlots,
+  rolStand, beginRolstap, rolGate, rolRegel, maakDraai, draaiKluis, KLUISCODE, zetHeistHaken, rolDeelnemers,
   MODI, buitVerdelen, rolPunt } from './heistrollen.js';
-import { gastheerMee, opdrachtId, deelnemers } from './coopmissie.js';import * as UI from './heistui.js';
+import { opdrachtId } from './coopmissie.js';import * as UI from './heistui.js';
 import { gezienStap } from './heistzicht.js'; // #989: de gezien-meter
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { getSettings } from './settings.js';
@@ -807,13 +807,11 @@ function rolVerdeling(world) {
   return verdelingVoor(deelnemerSlots(world));
 }
 
-// De plekken die aan deze inbraak meedoen (#438): de verbonden gasten uit de deelnemerslijst van de
-// groep, en de gastheer als hij zelf meespeelt. Een toeschouwer krijgt geen rol en geen deel van de buit.
+// De plekken die aan deze inbraak meedoen (#438): wie J zei (heistrollen.rolDeelnemers). Een toeschouwer krijgt
+// geen rol en geen deel van de buit.
 function deelnemerSlots(world) {
-  const st = world && world.coopMissie;
-  const mid = world && world.mission ? opdrachtId(world.mission) : null;
-  const deeln = mid ? deelnemers(st, mid) : null;
-  return rolSlots(world, deeln).filter((s) => s !== 0 || gastheerMee(world));
+  const m = world && world.mission;
+  return rolDeelnemers(world, m ? m.id || opdrachtId(m) : null);
 }
 
 // De buit van deze inbraak (#438): verdeeld over wie meedeed, met de punten die elke rolhouder bij
@@ -922,7 +920,7 @@ function gastRolTik(world, dt, st) {
   return true;
 }
 
-zetHeistHaken({ gastTik: gastRolTik });
+zetHeistHaken({ gastTik: gastRolTik, verdeling: rolVerdeling });
 
 // --- the plan -------------------------------------------------------------------------------
 
