@@ -1,0 +1,66 @@
+using Gde.Core;
+
+namespace Gde.Activities;
+
+public enum Difficulty { Relaxed, Normal, Hard }
+
+public static class Difficulties
+{
+    /// <summary>Factor on medal targets: divides "higher is better", multiplies "lower is better".</summary>
+    public static double Target(Difficulty d) => d == Difficulty.Relaxed ? 1.25 : d == Difficulty.Hard ? 0.8 : 1;
+}
+
+[Flags]
+public enum Buttons
+{
+    None = 0, Primary = 1, Secondary = 2, Left = 4, Right = 8, Up = 16, Down = 32, Jump = 64, Grab = 128, Extra = 256,
+}
+
+/// <summary>Start an activity. Option picks a variant inside it (tune, lesson, course).</summary>
+public sealed record StartActivity(PlayerId Player, string Activity, Difficulty Difficulty = Difficulty.Normal, int Option = 0) : ICommand;
+
+/// <summary>J or N on an invitation to take part.</summary>
+public sealed record AnswerInvite(PlayerId Player, bool Join, Difficulty Difficulty = Difficulty.Normal) : ICommand;
+
+public sealed record QuitActivity(PlayerId Player) : ICommand;
+
+/// <summary>Held controls inside an activity; they stay until the next one.</summary>
+public sealed record ActivityControls(PlayerId Player, double X, double Y, Buttons Held) : ICommand;
+
+/// <summary>One press inside an activity: throw, shot, stroke. A, B and C are aim and power.</summary>
+public sealed record ActivityPress(PlayerId Player, Buttons Button, int Index = 0, double A = 0, double B = 0, double C = 0) : ICommand;
+
+/// <summary>Stroke a tame animal within reach (no reward in money).</summary>
+public sealed record PetAnimal(PlayerId Player, EntityId Animal, WorldPos Where) : ICommand;
+
+/// <summary>A result that another system measured (match engine, flight lesson, skate physics, bumper cars).</summary>
+public sealed record ActivityOutcome(PlayerId Player, string Activity, double Value, int Medal = -1, bool Final = true) : IEvent;
+
+public sealed record ActivityInvited(PlayerId Player, PlayerId From, string Activity, double Seconds) : IEvent;
+public sealed record ActivityStarted(PlayerId Player, string Activity) : IEvent;
+public sealed record ActivityRefused(PlayerId Player, string Activity, TextKey Reason) : IEvent;
+public sealed record ActivityAborted(PlayerId Player, string Activity) : IEvent;
+public sealed record ActivityCue(PlayerId Player, string Activity, string Cue, double Value) : IEvent;
+public sealed record ActivityFinished(PlayerId Player, string Activity, double Score, int Medal, int Place, long Reward, bool NewRecord) : IEvent;
+
+/// <summary>Career points; the career system applies its own factor.</summary>
+public sealed record ActivityXp(PlayerId Player, string Trade, int Xp) : IEvent;
+
+public sealed record ItemDiscovered(PlayerId Player, string Set, string Item, int Found, int Total, long Reward) : IEvent;
+public sealed record AnimalPetted(PlayerId Player, EntityId Animal, int Health) : IEvent;
+
+/// <summary>What activities need to know of the world. The game supplies it; the default is a calm summer noon.</summary>
+public interface IActivityWorld
+{
+    int Day => 1;
+    double Hour => 12;
+    bool Rain => false;
+    double WindX => 0;
+    double WindY => 0;
+    bool IsWater(double x, double y) => false;
+    double WaterDepth(double x, double y) => 0;
+    /// <summary>Fish water type at a spot (gracht, plas, meer, kanaal, rivier, sloot, wad) or null.</summary>
+    string? WaterType(double x, double y) => "plas";
+}
+
+public sealed class CalmWorld : IActivityWorld;

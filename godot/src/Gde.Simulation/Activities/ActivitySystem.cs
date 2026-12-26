@@ -1,0 +1,322 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Activities;
+
+public sealed record ActivityRecord(double Best, int Medal, int Runs, bool HasBest);
+
+/// <summary>
+/// All activities: start, J/N invitations, one run per participant, records, medals and rewards per player,
+/// collections and petting. No host rights: whoever starts is only the first participant.
+/// Runs in progress are not saved.
+/// </summary>
+public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IActivityWorld? world = null) : ISystem
+{
+    public const double InviteSeconds = 10;
+    public const double InviteRadius = 60;
+    private static readonly TextKey Reward = new("activities.money.reward");
+    private static readonly TextKey Fee = new("activities.money.fee");
+    private static readonly TextKey CatchSold = new("activities.money.catch");
+
+    private enum State { Invited, Playing, Done }
+
+    private sealed class Participant(PlayerId id, Difficulty difficulty)
+    {
+        public readonly PlayerId Id = id;
+        public Difficulty Difficulty = difficulty;
+        public State State = State.Invited;
+        public ActivityRun? Run;
+    }
+
+    private sealed class Session(ActivityDefinition definition, int option, ulong seed)
+    {
+        public readonly ActivityDefinition Definition = definition;
+        public readonly int Option = option;
+        public readonly ulong Seed = seed;
+        public readonly List<Participant> Players = new(8);
+        public bool Running;
+        public double Lobby = InviteSeconds;
+    }
+
+    private readonly IActivityWorld _world = world ?? new CalmWorld();
+    private readonly List<Session> _sessions = [];
+    private readonly Dictionary<(int Player, string Key), ActivityRecord> _records = [];
+    private readonly Dictionary<(int Player, string Key), int> _quota = [];
+
+    public string Key => "activities";
+    public ActivityData Data => data;
+
+    public ActivityRecord? Record(PlayerId player, string activity, Difficulty difficulty = Difficulty.Normal, int option = 0) =>
+        _records.GetValueOrDefault((player.Value, RecordKey(activity, difficulty, option)));
+
+    /// <summary>The run a player is in, for presentation.</summary>
+    public ActivityRun? RunOf(PlayerId player) => Seat(player, out _)?.Run;
+
+    public bool IsBusy(PlayerId player) => Seat(player, out _) is not null;
+
+    private static string RecordKey(string activity, Difficulty difficulty, int option)
+    {
+        var id = option == 0 ? activity : $"{activity}#{option.ToString(CultureInfo.InvariantCulture)}";
+        return difficulty == Difficulty.Normal ? id : $"difficulty:{difficulty}:{id}";
+    }
+
+    private Participant? Seat(PlayerId player, out Session? session)
+    {
+        for (var i = 0; i < _sessions.Count; i++)
+        {
+            var players = _sessions[i].Players;
+            for (var j = 0; j < players.Count; j++)
+                if (players[j].Id == player)
+                {
+                    session = _sessions[i];
+                    return players[j];
+                }
+        }
+        session = null;
+        return null;
+    }
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case StartActivity start: Start(start, context); break;
+            case AnswerInvite answer: Answer(answer, context); break;
+            case QuitActivity quit: Remove(quit.Player, context, aborted: true); break;
+            case ActivityControls c when Seat(c.Player, out _)?.Run is { } run:
+                (run.AxisX, run.AxisY, run.Held) = (Math.Clamp(Finite(c.X), -1, 1), Math.Clamp(Finite(c.Y), -1, 1), c.Held);
+                break;
+            case ActivityPress p when Seat(p.Player, out var session) is { Run: { Done: false } run } && context.Find(p.Player) is { } player:
+                var clean = p with { A = Finite(p.A), B = Finite(p.B), C = Finite(p.C) };
+                run.Press(clean, new RunContext(context.Delta, player.Position, player.Heading, _world));
+                Flush(session!, p.Player, run, context);
+                break;
+            case PetAnimal pet: Pet(pet, context); break;
+        }
+    }
+
+    private static double Finite(double v) => double.IsFinite(v) ? v : 0;
+
+    private void Refuse(PlayerId player, string activity, string reason, SimContext context) =>
+        context.Publish(new ActivityRefused(player, activity, new TextKey("activities.refused." + reason)));
+
+    private bool CanEnter(ActivityDefinition def, Player player, Difficulty difficulty, SimContext context)
+    {
+        if (!double.IsNaN(def.X) && player.Position.DistanceTo(new WorldPos(def.X, def.Y)) > def.Reach)
+            Refuse(player.Id, def.Id, "too_far", context);
+        else if (def.RequiresGold is { } gold && (Record(player.Id, gold, difficulty)?.Medal ?? 0) < 3)
+            Refuse(player.Id, def.Id, "needs_gold", context);
+        else if (def.Fee > 0 && !wallet.TrySpend(player.Id, def.Fee, Fee, context))
+            Refuse(player.Id, def.Id, "no_money", context);
+        else return true;
+        return false;
+    }
+
+    private void Start(StartActivity start, SimContext context)
+    {
+        if (context.Find(start.Player) is not { } player) return;
+        if (data.Find(start.Activity) is not { } def || !RuleBook.Knows(def.Rules)) { Refuse(player.Id, start.Activity, "unknown", context); return; }
+        if (IsBusy(player.Id)) { Refuse(player.Id, def.Id, "busy", context); return; }
+        if (!RuleBook.ValidOption(def, data, start.Option)) { Refuse(player.Id, def.Id, "unknown", context); return; }
+        if (!CanEnter(def, player, start.Difficulty, context)) return;
+
+        var session = new Session(def, start.Option, context.Random.Next());
+        session.Players.Add(new Participant(player.Id, start.Difficulty) { State = State.Playing });
+        _sessions.Add(session);
+        if (def.Together != Together.Solo)
+            foreach (var other in context.Players)
+                if (other.Id != player.Id && other.Connected && !IsBusy(other.Id) && session.Players.Count < def.MaxPlayers
+                    && other.Position.DistanceTo(player.Position) <= InviteRadius)
+                {
+                    session.Players.Add(new Participant(other.Id, start.Difficulty));
+                    context.Publish(new ActivityInvited(other.Id, player.Id, def.Id, InviteSeconds));
+                }
+        if (session.Players.Count == 1) Begin(session, context);
+    }
+
+    private void Answer(AnswerInvite answer, SimContext context)
+    {
+        if (Seat(answer.Player, out var session) is not { State: State.Invited } seat || context.Find(answer.Player) is not { } player) return;
+        if (!answer.Join) session!.Players.Remove(seat);
+        else if (CanEnterInvited(session!.Definition, player, answer.Difficulty, context))
+        {
+            seat.State = State.Playing;
+            seat.Difficulty = answer.Difficulty;
+        }
+        else session.Players.Remove(seat);
+        if (!session!.Players.Exists(p => p.State == State.Invited)) Begin(session, context);
+    }
+
+    // an invited player already stands near the starter, so only the fee and the lock count
+    private bool CanEnterInvited(ActivityDefinition def, Player player, Difficulty difficulty, SimContext context)
+    {
+        if (def.RequiresGold is { } gold && (Record(player.Id, gold, difficulty)?.Medal ?? 0) < 3) Refuse(player.Id, def.Id, "needs_gold", context);
+        else if (def.Fee > 0 && !wallet.TrySpend(player.Id, def.Fee, Fee, context)) Refuse(player.Id, def.Id, "no_money", context);
+        else return true;
+        return false;
+    }
+
+    private void Begin(Session session, SimContext context)
+    {
+        session.Players.RemoveAll(p => p.State == State.Invited);
+        if (session.Players.Count == 0) { _sessions.Remove(session); return; }
+        session.Running = true;
+        var shared = session.Players.Count > 1;
+        foreach (var p in session.Players)
+        {
+            // a contest runs on one clock and one course for everyone
+            if (shared) p.Difficulty = Difficulty.Normal;
+            p.Run = RuleBook.Create(new RunSetup(session.Definition, data, p.Difficulty, session.Option, session.Seed, _world));
+            if (p.Run is FishingRun fishing) fishing.Book = Book(p.Id.Value);
+            context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
+        }
+    }
+
+    private void Remove(PlayerId player, SimContext context, bool aborted)
+    {
+        if (Seat(player, out var session) is not { } seat) return;
+        session!.Players.Remove(seat);
+        if (aborted) context.Publish(new ActivityAborted(player, session.Definition.Id));
+        if (!session.Running && !session.Players.Exists(p => p.State == State.Invited)) Begin(session, context);
+        else if (session.Players.Count == 0) _sessions.Remove(session);
+    }
+
+    public void Tick(SimContext context)
+    {
+        for (var i = _sessions.Count - 1; i >= 0; i--)
+        {
+            var session = _sessions[i];
+            if (!session.Running)
+            {
+                session.Lobby -= context.Delta;
+                if (session.Lobby <= 0) Begin(session, context);
+                continue;
+            }
+            var done = true;
+            for (var j = 0; j < session.Players.Count; j++)
+            {
+                var p = session.Players[j];
+                var run = p.Run!;
+                if (!run.Done && context.Find(p.Id) is { } player)
+                {
+                    run.Tick(new RunContext(context.Delta, player.Position, player.Heading, _world));
+                    Flush(session, p.Id, run, context);
+                }
+                done &= run.Done;
+            }
+            if (!done) continue;
+            _sessions.RemoveAt(i);
+            Conclude(session, context);
+        }
+        Discover(context);
+    }
+
+    private void Flush(Session session, PlayerId player, ActivityRun run, SimContext context)
+    {
+        var def = session.Definition;
+        for (var i = 0; i < run.Cues.Count; i++) context.Publish(new ActivityCue(player, def.Id, run.Cues[i].Cue, run.Cues[i].Value));
+        run.Cues.Clear();
+        if (run.PendingMoney > 0) wallet.Earn(player, run.PendingMoney, CatchSold, context);
+        if (run.PendingXp > 0 && def.Trade is { } trade) context.Publish(new ActivityXp(player, trade, run.PendingXp));
+        run.PendingMoney = 0;
+        run.PendingXp = 0;
+    }
+
+    private void Conclude(Session session, SimContext context)
+    {
+        var def = session.Definition;
+        var contest = def.Together == Together.Compete && session.Players.Count > 1;
+        foreach (var p in session.Players)
+        {
+            var run = p.Run!;
+            if (run.Failed)
+            {
+                context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, 0, 0, 0, false));
+                continue;
+            }
+            var place = 0;
+            if (contest)
+            {
+                place = 1;
+                foreach (var o in session.Players)
+                    if (o != p && !o.Run!.Failed && (def.LowerIsBetter ? o.Run.Score < run.Score : o.Run.Score > run.Score)) place++;
+            }
+            var medal = run.Medal ?? def.MedalFor(run.Score, p.Difficulty);
+            var key = (p.Id.Value, RecordKey(def.Id, p.Difficulty, session.Option));
+            var old = _records.GetValueOrDefault(key);
+            var better = old is null || !old.HasBest || (def.LowerIsBetter ? run.Score < old.Best : run.Score > old.Best);
+            _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
+
+            var money = contest && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
+            if (money > 0) wallet.Earn(p.Id, money, Reward, context);
+            if (def.Trade is { } trade && def.Xp > 0) context.Publish(new ActivityXp(p.Id, trade, def.Xp));
+            context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));
+        }
+    }
+
+    private static long At(long[] table, int index) => index >= 0 && index < table.Length ? table[index] : 0;
+
+    private long Prize(ActivityDefinition def, PlayerId player, int medal, int before)
+    {
+        switch (def.Payout)
+        {
+            case Payout.PerMedal: return At(def.Prizes, medal);
+            case Payout.PerRun: return def.Premium;
+            case Payout.FromBronze: return medal > 0 ? def.Premium : 0;
+            case Payout.FirstMedal: return before == 0 ? At(def.Prizes, medal) : 0;
+            case Payout.NewSteps:
+                long sum = 0;
+                for (var m = before + 1; m <= medal; m++) sum += At(def.Prizes, m);
+                return sum;
+            case Payout.DailyGold:
+                var key = (player.Value, def.Id);
+                if (medal == 3 && _quota.GetValueOrDefault(key, int.MinValue) != _world.Day)
+                {
+                    _quota[key] = _world.Day;
+                    return At(def.Prizes, 3);
+                }
+                return Math.Min(At(def.Prizes, medal), def.Premium);
+            default: return 0;
+        }
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        switch (happened)
+        {
+            case PlayerLeft left: Remove(left.Player, context, aborted: true); break;
+            case ActivityOutcome o when Seat(o.Player, out var session) is { Run: { Done: false } run } && session!.Definition.Id == o.Activity:
+                run.Outcome(o);
+                Flush(session, o.Player, run, context);
+                break;
+            case CrimeCommitted { Kind: CrimeKind.Collision } crash when Seat(crash.Player, out _)?.Run is DriftRun drift:
+                drift.Crash();
+                break;
+        }
+    }
+
+    public JsonNode Save()
+    {
+        var records = new JsonArray();
+        foreach (var ((player, key), r) in _records)
+            records.Add(new JsonObject { ["player"] = player, ["key"] = key, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
+        var quota = new JsonArray();
+        foreach (var ((player, key), day) in _quota) quota.Add(new JsonObject { ["player"] = player, ["key"] = key, ["day"] = day });
+        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches() };
+    }
+
+    public void Load(JsonNode node)
+    {
+        _sessions.Clear();
+        _records.Clear();
+        _quota.Clear();
+        foreach (var r in node["records"]!.AsArray())
+            _records[(r!["player"]!.GetValue<int>(), r["key"]!.GetValue<string>())] =
+                new ActivityRecord(r["best"]!.GetValue<double>(), r["medal"]!.GetValue<int>(), r["runs"]!.GetValue<int>(), true);
+        foreach (var q in node["quota"]!.AsArray())
+            _quota[(q!["player"]!.GetValue<int>(), q["key"]!.GetValue<string>())] = q["day"]!.GetValue<int>();
+        LoadFound(node["found"]!.AsArray());
+        LoadCatches(node["catches"]!.AsArray());
+    }
+}
