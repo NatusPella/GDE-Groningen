@@ -165,9 +165,11 @@ public sealed class BusSystem : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
-        if (happened is not PlayerLeft left) return;
-        _aboard.RemoveAll(p => p.Player == left.Player);
+        if (happened is PlayerLeft left) Alight(left.Player);
     }
+
+    // apart from On: the lambda would otherwise allocate for every event of the game
+    private void Alight(PlayerId player) => _aboard.RemoveAll(p => p.Player == player);
 
     public JsonNode Save()
     {

@@ -119,15 +119,18 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
         {
             case JobRoundCompleted round when Find(round.Shift) is { } shift: Pay(shift, round, context); break;
             case JobFailed failed when Find(failed.Shift) is { } shift: End(shift, Texts.ShiftFailed, context); break;
-            case PlayerLeft left:
-                for (var i = _shifts.Count - 1; i >= 0; i--)
-                {
-                    var shift = _shifts[i];
-                    shift.Invites.RemoveAll(x => x.Player == left.Player);
-                    if (shift.Members.Contains(left.Player)) Remove(shift, left.Player, Texts.ShiftAbandoned, context);
-                }
-                break;
+            case PlayerLeft left: Leave(left.Player, context); break;
             // someone who joins the session later is asked after the current round
+        }
+    }
+
+    private void Leave(PlayerId player, SimContext context)
+    {
+        for (var i = _shifts.Count - 1; i >= 0; i--)
+        {
+            var shift = _shifts[i];
+            shift.Invites.RemoveAll(x => x.Player == player);
+            if (shift.Members.Contains(player)) Remove(shift, player, Texts.ShiftAbandoned, context);
         }
     }
 

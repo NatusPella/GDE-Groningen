@@ -167,19 +167,26 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
                 else if (c.Knob == ShopKnob.Stock) shop.Stock = Math.Round(Math.Clamp(c.Value, 0, 1.5), 2);
                 else shop.Hours = (int)Math.Clamp(Math.Round(c.Value), 0, 16);
                 break;
-            case HireStaffCommand c:
-                if (RequireShop(c.Player, c.Building, context) is not { } hiring) break;
-                var candidate = Candidates(c.Player, c.Building).FirstOrDefault(x => x.Id == c.Candidate);
-                if (candidate is null) Refuse(c.Player, Economy.Texts.Unknown, context);
-                else if (hiring.Employees.Any(x => x.Id == candidate.Id)) Refuse(c.Player, Texts.Staffed, context);
-                else if (hiring.Employees.Count >= _staff.Max) Refuse(c.Player, Economy.Texts.Full, context);
-                else hiring.Employees.Add(candidate);
-                break;
-            case FireStaffCommand c:
-                if (RequireShop(c.Player, c.Building, context) is { } firing && firing.Employees.RemoveAll(x => x.Id == c.Staff) == 0)
-                    Refuse(c.Player, Texts.NotStaff, context);
-                break;
+            case HireStaffCommand c: Hire(c, context); break;
+            case FireStaffCommand c: Fire(c, context); break;
         }
+    }
+
+    // Hire and Fire are apart from Handle: their lambdas would otherwise allocate for every command of the game
+    private void Hire(HireStaffCommand c, SimContext context)
+    {
+        if (RequireShop(c.Player, c.Building, context) is not { } hiring) return;
+        var candidate = Candidates(c.Player, c.Building).FirstOrDefault(x => x.Id == c.Candidate);
+        if (candidate is null) Refuse(c.Player, Economy.Texts.Unknown, context);
+        else if (hiring.Employees.Any(x => x.Id == candidate.Id)) Refuse(c.Player, Texts.Staffed, context);
+        else if (hiring.Employees.Count >= _staff.Max) Refuse(c.Player, Economy.Texts.Full, context);
+        else hiring.Employees.Add(candidate);
+    }
+
+    private void Fire(FireStaffCommand c, SimContext context)
+    {
+        if (RequireShop(c.Player, c.Building, context) is { } firing && firing.Employees.RemoveAll(x => x.Id == c.Staff) == 0)
+            Refuse(c.Player, Texts.NotStaff, context);
     }
 
     private static void Refuse(PlayerId player, TextKey why, SimContext context) => context.Publish(new Refused(player, why));

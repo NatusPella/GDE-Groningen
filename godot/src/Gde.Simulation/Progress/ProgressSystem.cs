@@ -114,11 +114,7 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
         switch (happened)
         {
             case PlayerJoined e: Get(e.Player).Reset(); break;
-            case PlayerLeft e:
-                Get(e.Player).Reset();
-                _fell.RemoveWhere(f => f.Player == e.Player);
-                foreach (var key in _streaks.Keys.Where(k => k.Player == e.Player).ToArray()) _streaks.Remove(key);
-                break;
+            case PlayerLeft e: Left(e.Player); break;
             case StatRecorded { Count: > 0 } e when !feeds.OwnStats.Contains(e.Stat):
                 if (feeds.MaxStats.Contains(e.Stat)) Max(e.Player, e.Stat, e.Count, context);
                 else Add(e.Player, e.Stat, e.Count, context);
@@ -160,12 +156,23 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
                 foreach (var player in context.Players)
                     if (_streaks.ContainsKey((e.Shift, player.Id)) || e.Aboard?.Contains(player.Id) == true) Unlock(player.Id, id, context);
                 break;
-            case JobEnded e:
-                foreach (var key in _streaks.Keys.Where(k => k.Shift == e.Shift).ToArray()) _streaks.Remove(key);
-                _shiftJobs.Remove(e.Shift);
-                break;
+            case JobEnded e: Ended(e.Shift); break;
             case GameImported e when imported?.Invoke(e.Player) is { } old: Import(e.Player, old, context); break;
         }
+    }
+
+    // Left and Ended are apart from On: their lambdas would otherwise allocate for every event of the game
+    private void Left(PlayerId player)
+    {
+        Get(player).Reset();
+        _fell.RemoveWhere(f => f.Player == player);
+        foreach (var key in _streaks.Keys.Where(k => k.Player == player).ToArray()) _streaks.Remove(key);
+    }
+
+    private void Ended(int shift)
+    {
+        foreach (var key in _streaks.Keys.Where(k => k.Shift == shift).ToArray()) _streaks.Remove(key);
+        _shiftJobs.Remove(shift);
     }
 
     private void Cue(ActivityCue e, SimContext context)

@@ -142,31 +142,41 @@ public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, Re
                 else if (stocked.StockDays >= _rules.StockMax) Refuse(player, Texts.StockFull, context);
                 else if (Pay(player, _rules.RestockFee, Texts.Wagon, context)) stocked.StockDays = _rules.StockMax;
                 break;
-            case BuyWagonUpgradeCommand c:
-                var upgrade = _rules.Upgrades.FirstOrDefault(u => u.Id == c.Upgrade);
-                if (upgrade is null) Refuse(player, Economy.Texts.Unknown, context);
-                else if (Of(player)?.Upgrades.Contains(upgrade.Id) == true) Refuse(player, Economy.Texts.Owned, context);
-                else if (Pay(player, upgrade.Price, Texts.Wagon, context)) Get(player).Upgrades.Add(upgrade.Id);
-                break;
+            case BuyWagonUpgradeCommand c: Upgrade(player, c.Upgrade, context); break;
             case EnlargeWagonCommand c:
                 if (Of(player) is not { } owner || WagonOf(owner, c.Wagon) is not { } big) Refuse(player, Texts.NoWagon, context);
                 else if (big.Tier + 1 >= _rules.Tiers.Length) Refuse(player, Texts.MaxLevel, context);
                 else if (Pay(player, _rules.Tiers[big.Tier + 1].Price, Texts.Wagon, context)) big.Tier++;
                 break;
             case BuyFleetWagonCommand c: BuyFleet(player, c, context); break;
-            case SellFleetWagonCommand c:
-                if (Of(player) is not { } seller || seller.Fleet.FirstOrDefault(w => w.Id == c.Wagon) is not { } sold) Refuse(player, Economy.Texts.NotOwned, context);
-                else
-                {
-                    seller.Fleet.Remove(sold);
-                    wallet.Earn(player, EconomyMath.Round5(sold.Paid * _rules.FleetRefund), Texts.Wagon, context);
-                }
-                break;
-            case SetFleetPayCommand c:
-                if (Of(player)?.Fleet.FirstOrDefault(w => w.Id == c.Wagon) is { } paid) paid.OnShare = c.OnShare;
-                else Refuse(player, Economy.Texts.NotOwned, context);
-                break;
+            case SellFleetWagonCommand c: SellFleet(player, c.Wagon, context); break;
+            case SetFleetPayCommand c: SetFleetPay(player, c, context); break;
         }
+    }
+
+    // these are apart from Handle: their lambdas would otherwise allocate for every command of the game
+    private void Upgrade(PlayerId player, string id, SimContext context)
+    {
+        var upgrade = _rules.Upgrades.FirstOrDefault(u => u.Id == id);
+        if (upgrade is null) Refuse(player, Economy.Texts.Unknown, context);
+        else if (Of(player)?.Upgrades.Contains(upgrade.Id) == true) Refuse(player, Economy.Texts.Owned, context);
+        else if (Pay(player, upgrade.Price, Texts.Wagon, context)) Get(player).Upgrades.Add(upgrade.Id);
+    }
+
+    private void SellFleet(PlayerId player, int wagon, SimContext context)
+    {
+        if (Of(player) is not { } seller || seller.Fleet.FirstOrDefault(w => w.Id == wagon) is not { } sold) Refuse(player, Economy.Texts.NotOwned, context);
+        else
+        {
+            seller.Fleet.Remove(sold);
+            wallet.Earn(player, EconomyMath.Round5(sold.Paid * _rules.FleetRefund), Texts.Wagon, context);
+        }
+    }
+
+    private void SetFleetPay(PlayerId player, SetFleetPayCommand c, SimContext context)
+    {
+        if (Of(player)?.Fleet.FirstOrDefault(w => w.Id == c.Wagon) is { } paid) paid.OnShare = c.OnShare;
+        else Refuse(player, Economy.Texts.NotOwned, context);
     }
 
     private void BuyPermit(PlayerId player, string spot, SimContext context)
@@ -382,13 +392,15 @@ public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, Re
                 if (b.Recipes.Add(r.Recipe) && !b.Menu.Contains(item) && b.Menu.Count < _rules.Tiers[b.Own?.Tier ?? 0].Slots) b.Menu.Add(item);
                 break;
             // the same delivery never counts twice
-            case FarmGoodsDelivered d when d.Kg > 0 && _rules.Items.Any(i => i.Goods.ContainsKey(d.Good)):
+            case FarmGoodsDelivered d when d.Kg > 0 && Sells(d.Good):
                 var to = Get(d.Player);
                 if (to.Deliveries.Add(d.Delivery))
                     to.FarmStock[d.Good] = Math.Min(_rules.FarmStockMax, to.FarmStock.GetValueOrDefault(d.Good) + d.Kg);
                 break;
         }
     }
+
+    private bool Sells(string good) => _rules.Items.Any(i => i.Goods.ContainsKey(good));
 
     private static JsonObject Write(Wagon w) => new()
     {

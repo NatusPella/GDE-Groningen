@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using Gde.Core;
+using Gde.Vehicles;
 
 namespace Gde.Tests;
 
@@ -64,6 +66,31 @@ public static class BudgetTests
         Limit("heap growth MB", stats.HeapGrowth / 1048576.0, 16);
         if (!busy) Limit("session load s", stats.LoadSeconds, 15 * slack);
         Check.That(over.Count == 0, $"over budget with {players} players: {string.Join("; ", over)}");
+    }
+
+    private sealed record Nothing : IEvent;
+
+    /// <summary>
+    /// Every system sees every command and every event. What is none of its business may not cost anything:
+    /// an easy mistake, because a lambda on a local of one case makes every call of the method allocate.
+    /// </summary>
+    [Test]
+    public static void OthersBusinessCostsNothing()
+    {
+        using var rig = new SoakRig(1, seed: 5);
+        var simulation = rig.Session.Simulation;
+        var context = new SimContext(simulation);
+        var player = new PlayerId(1);
+        ICommand[] commands = [new MoveCommand(player, default, 0), new DriveCommand(player, 1, 0, 0)];
+        IEvent happened = new Nothing();
+        var over = new List<string>();
+        foreach (var system in rig.Systems)
+            foreach (var command in commands)
+            {
+                if (Check.Allocated(() => system.Handle(command, context)) is > 0 and var handled) over.Add($"{system.Key} handles {command.GetType().Name}: {handled} B");
+                if (Check.Allocated(() => system.On(happened, context)) is > 0 and var seen) over.Add($"{system.Key} sees an event: {seen} B");
+            }
+        Check.That(over.Count == 0, string.Join("; ", over.Distinct()));
     }
 
     [Test]
