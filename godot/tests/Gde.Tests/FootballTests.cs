@@ -51,6 +51,60 @@ public static class FootballTests
         Check.That(bytes < 2000, $"{bytes} bytes in a second of play");
     }
 
+    private static (ActivityBed Bed, FootballCareerSystem Career) Career()
+    {
+        var bed = new ActivityBed();
+        var career = new FootballCareerSystem(Data(), bed.Money);
+        bed.Sim.Add(career);
+        bed.System.Fixtures = career;
+        bed.Send(new BeginFootballCareer(ActivityBed.One, "tessa", "wadlopers"));
+        return (bed, career);
+    }
+
+    [Test]
+    public static void SeasonsPlayOutWithPayTrainingAndRecovery()
+    {
+        var (bed, career) = Career();
+        var c = career.Career(ActivityBed.One)!;
+        var pace = c.Attributes[0];
+        bed.Send(new TrainFootball(ActivityBed.One, 0, 1.5));
+        bed.Send(new TrainFootball(ActivityBed.One, 0));
+        Check.That(c.Attributes[0] > pace && bed.Events.OfType<FootballRefused>().Last().Reason.Id == "football.refused.trained", "one training a day");
+        for (var i = 0; i < 14; i++) bed.Send(new SimulateFixture(ActivityBed.One));
+        bed.Step(2);
+        Check.Equal(2, c.Season);
+        Check.Equal(1, bed.Events.OfType<FootballSeasonEnded>().Count());
+        Check.Equal(14, c.Matches);
+        Check.That(bed.Money.Balance(ActivityBed.One) > 1000, "no salary");
+        bed.Sim.Publish(new NightPassed(1));
+        bed.Step(2);
+        Check.That(!c.TrainedToday, "not rested");
+    }
+
+    [Test]
+    public static void CareerMatchIsBookedAndSurvivesSaving()
+    {
+        var (bed, career) = Career();
+        var c = career.Career(ActivityBed.One)!;
+        var opponent = career.NextOpponent(ActivityBed.One)!;
+        bed.Send(new StartActivity(ActivityBed.One, "voetbal", Option: 2));
+        Check.That(bed.Run<FootballRun>(ActivityBed.One).Match.Players[10].Name == "Tessa", "hero not on the pitch");
+        for (var i = 0; i < 30 * 800 && bed.System.IsBusy(ActivityBed.One); i++) bed.Step();
+        bed.Step(2);
+        var played = bed.Events.OfType<FootballMatchFinished>().Single();
+        Check.Equal(opponent, played.AwayClub);
+        Check.Equal(1, c.Round);
+        bed.Money.Give(ActivityBed.One, 1_000_000);
+        bed.Send(new BuyFootballClub(ActivityBed.One));
+        bed.Send(new SellFootballer(ActivityBed.One, "wadlopers:3"));
+        bed.Send(new SignFootballer(ActivityBed.One, career.Market(ActivityBed.One).MinBy(p => p.Price)!.Id));
+        Check.Equal(18, career.Squad(ActivityBed.One, "wadlopers").Count);
+
+        var copy = new FootballCareerSystem(Data(), bed.Money);
+        copy.Load(System.Text.Json.Nodes.JsonNode.Parse(career.Save().ToJsonString())!);
+        Check.Equal(career.Save().ToJsonString(), copy.Save().ToJsonString());
+    }
+
     [Test]
     public static void ActivityMatchRunsToAResultAndSurvivesALeaver()
     {
