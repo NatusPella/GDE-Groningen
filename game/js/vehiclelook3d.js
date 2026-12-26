@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { trianglesOf, endRange } from './vehicle_surface.js';
 import { devWarn } from './devwarn.js';
 import { fieldsFor, lookKind, sanitizeLook } from './vehiclelook.js';
 import { forgetWheelPool } from './wheelinstances3d.js';
@@ -250,7 +251,7 @@ function surfaceOf(body) {
   const inv = body.matrixWorld.clone().invert(), m = new THREE.Matrix4(), p = new THREE.Vector3();
   body.traverse((o) => {
     const g = o.isMesh && o.geometry, P = g && g.attributes.position;
-    if (!P || /^look|wheel|wiel|naden/i.test(o.name)) return;
+    if (!P || /^look|wheel|wiel|naden|interieur/i.test(o.name)) return;
     m.multiplyMatrices(inv, o.matrixWorld);
     const idx = g.index, col = g.attributes.color, n = idx ? idx.count : P.count;
     for (let i = 0; i < n; i += 3) {
@@ -725,6 +726,7 @@ const lookSig = (l) => Object.keys(l).sort().map((k) => k + ':' + l[k]).join(','
 // geen drawcall erbij); roestplekken bij de wielkasten en een plakker achterop zijn één gedeelde overlay (hoogstens 1 drawcall,
 // gedeeld per variant). Geeft het aantal extra drawcalls.
 const RUST = [0x8a4a22, 0x6b3a1c, 0x9b5a2a];
+const trianglesOfBody = (body) => [body, ...body.children.filter((c) => c.name === 'deurenDicht')].flatMap((o) => trianglesOf(o.geometry));
 export function applyVehicleWear(group, v, fit = null) {
   const w = wearFor(v);
   if (!w.dirt && !w.rust && !w.sticker) return 0;
@@ -744,16 +746,28 @@ export function applyVehicleWear(group, v, fit = null) {
     }
     if ((w.rust || w.sticker) && fit && body) {
       const L = ud.deurLen || v.model.len || 4, W = ud.deurWid || v.model.wid || 1.8, hl = L / 2, hw = W / 2, variant = ((v.id ?? 0) % 5 + 5) % 5; // hybriden: de getekende maat
-      const key = ['wear', v.model.name || '', L, W, w.rust, w.sticker || '', variant].join('|');
+      const key = ['wear', v.model.name || '', ud.hybride || '', L, W, w.rust, w.sticker || '', variant].join('|');
       const geo = cached(key, () => {
+        const surf = surfaceOf(body); // op het plaatwerk, niet op de nominale breedte of lengte (ronde rompen liggen naar binnen)
+        const vlek = (x, y, s, bw, bh, col, laag) => {
+          const z = [-0.5, 0, 0.5].flatMap((fx) => [-0.5, 0.5].map((fy) => surf.side(x + fx * bw, y + fy * bh, s)));
+          if (z.some((q) => q === null) || Math.max(...z) - Math.min(...z) > 0.06) return false;
+          A.box(x, y, s * (Math.max(...z.map((q) => q * s)) + laag), bw, bh, 0.008, col);
+          return true;
+        };
         const A = new Acc(), r = wearRng(variant * 7919 + w.rust * 31 + 11), wr = fit.wr ?? 0.32;
         for (let i = 0; i < w.rust; i++) {
           const x = (i % 2 ? fit.fw : fit.rw) + (r() - 0.5) * 0.3, y = wr + 0.1 + r() * 0.18, s = r() < 0.5 ? 1 : -1; // vlak boven de wielkast tot de drempel
           const col = RUST[Math.floor(r() * RUST.length)];
-          A.box(x, y, s * (hw + 0.004), 0.16 + r() * 0.2, 0.05 + r() * 0.08, 0.008, col);
-          A.box(x + (r() - 0.5) * 0.2, y - 0.06, s * (hw + 0.007), 0.07 + r() * 0.1, 0.05, 0.008, RUST[(i + 1) % RUST.length]); // iets verder naar buiten: geen coplanair vlak met de eerste plek (vehicle_zfight_test)
+          const bw = 0.16 + r() * 0.2, bh = 0.05 + r() * 0.08, dx = (r() - 0.5) * 0.2, bw2 = 0.07 + r() * 0.1;
+          // boven de wielkast is er niet overal plaatwerk: dan een stukje hoger of ernaast
+          const plek = [0, 0.08, 0.16, 0.24].flatMap((op) => [0, 0.25, -0.25, 0.5, -0.5].map((op2) => [x + op2, y + op])).find(([px, py]) => vlek(px, py, s, bw, bh, col, 0.003));
+          if (plek) vlek(plek[0] + dx, plek[1] - 0.06, s, bw2, 0.05, RUST[(i + 1) % RUST.length], 0.006); // iets verder naar buiten: geen coplanair vlak met de eerste plek (vehicle_zfight_test)
         }
-        if (w.sticker) A.decalRear(-hl - 0.012, 0.66, (variant % 2 ? 1 : -1) * W * 0.22, 0.34, 0.12, DECAL_CELLS[w.sticker]);
+        if (w.sticker) {
+          const sz = (variant % 2 ? 1 : -1) * W * 0.22, range = endRange(trianglesOfBody(body), 0.66, sz, 0.12, 0.34, -1);
+          A.decalRear((range ? range.uit : -hl) - 0.008, 0.66, sz, 0.34, 0.12, DECAL_CELLS[w.sticker]);
+        }
         return A.geometry();
       });
       if (geo.attributes.position.count) {

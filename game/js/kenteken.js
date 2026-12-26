@@ -26,7 +26,7 @@ export function atlasUv(i) {
 }
 // Draagt dit voertuig de platen van de gewone personenauto (de bumperplaat van models3d_vehicles.js)? Geen vans, trucks, trekkers, boten,
 // fietsen, bussen, vliegtuigen, wrakken of de held (die heeft zijn eigen plaat).
-const GEEN = new Set(['truck', 'trekkerlimo', 'tractor', 'quad', 'maaidorser', 'laadmachine', 'foodtruck', 'snackwagen', 'cashvan', 'van']);
+const GEEN = new Set(['truck', 'trekkerlimo', 'tractor', 'quad', 'maaidorser', 'laadmachine', 'bietenrooier', 'foodtruck', 'snackwagen', 'cashvan', 'van']);
 export function kentekenOpAuto(v) {
   if (!v || !v.model || !(v.model.len > 0) || v.id === undefined) return false;
   if (v.isBike || v.isScooter || v.isBoat || v.isHeli || v.isPlane || v.isBus || v.isAmbulance || v.isHeroCar || v.wrecked || v.model.tank || v._mount === 'horse') return false;

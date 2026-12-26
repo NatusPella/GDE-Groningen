@@ -28,6 +28,7 @@ export function wagonOnderdelen(B, fit, zAt, topAt, K, paint, shadeHex) {
   B.box(xS - 0.09, yS + 0.062, 0, 0.03, 0.02, zS * 1.1, K.TAIL, 2);
   for (const s of [1, -1]) B.box(xS + 0.02, yS + 0.02, s * zS * 0.85, 0.1, 0.05, 0.04, 0x26282a);
   // antenne achter op het dak
-  B.geo(new THREE.CylinderGeometry(0.008, 0.011, 0.36, 5), composeMatrix(fit.xB - 0.45, fit.roof + 0.17, -0.5), 0x18191a);
-  B.geo(new THREE.SphereGeometry(0.014, 5, 4), composeMatrix(fit.xB - 0.45, fit.roof + 0.35, -0.5), 0x18191a);
+  const ax = fit.xB - 0.45, voet = topAt(ax) - 0.01; // op het dak zelf, in het midden
+  B.geo(new THREE.CylinderGeometry(0.008, 0.011, 0.36, 5), composeMatrix(ax, voet + 0.18, 0), 0x18191a);
+  B.geo(new THREE.SphereGeometry(0.014, 5, 4), composeMatrix(ax, voet + 0.36, 0), 0x18191a);
 }
