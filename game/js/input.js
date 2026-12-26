@@ -207,6 +207,15 @@ export class Input {
   }
 
   _translate(e) {
+    // While a group vote is open, J and N answer it, also above a screen that swallows every key (shop, workshop):
+    // without this the press never arrives and the player counts as "no". Also covers the card buttons and controller.
+    const jn = this.jnGrab && e.type === 'keydown' ? (e.key || '').toLowerCase() : '';
+    if ((jn === 'j' || jn === 'n') && !e.metaKey && !e.ctrlKey && !e.altKey && !isTextField(e.target) && this.jnGrab()) {
+      if (!e.repeat) this._justPressed.add(jn);
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (e.__gde) return;
     // a real key hands the hints back to the keyboard (gamepad.js)
     if (e.isTrusted && e.type === 'keydown') probe.input();

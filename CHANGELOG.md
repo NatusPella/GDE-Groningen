@@ -12,6 +12,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).
 
+- Samen spelen: J en N beantwoorden een open groepsstemming ook terwijl je in een winkel of werkplaats staat, en de stemming gaat voor op een ouder aanbod dat ook op J wacht.
+- Samen spelen: stopt of wisselt de sessie tijdens je voorstel, of liep er al een stemming, dan kun je daarna gewoon opnieuw slapen of het voorstel doen.
+
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
 - De fout in het 3D-beeld na lang rondrijden kon nog terugkomen bij panden die opnieuw geladen werden; dat is nu ook hersteld. Samen spelen: per speler op het eigen apparaat.
