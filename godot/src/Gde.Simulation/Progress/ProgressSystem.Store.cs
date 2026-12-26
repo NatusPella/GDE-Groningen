@@ -1,0 +1,271 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Saving;
+
+namespace Gde.Progress;
+
+public sealed record ProgressRecord(double? Best, int Medal, int Runs);
+
+/// <summary>Current is capped at Goal; Goal 0 means there is nothing to count. At is the tick of unlocking, 0 when imported.</summary>
+public readonly record struct AchievementStatus(AchievementDef Definition, bool Unlocked, bool Fresh, double Current, int Goal, long At);
+
+public sealed partial class ProgressSystem
+{
+    private const string Standard = "standaard";
+    private const string HardMode = "uitdagend";
+
+    private sealed class State
+    {
+        public readonly Dictionary<string, long> Unlocked = new(StringComparer.Ordinal);
+        public readonly Dictionary<string, double> Stats = new(StringComparer.Ordinal);
+        public readonly Dictionary<string, HashSet<string>> Sets = new(StringComparer.Ordinal);
+        /// <summary>Keyed by record id and difficulty.</summary>
+        public readonly Dictionary<(string Id, string Mode), ProgressRecord> Records = [];
+        public readonly Dictionary<string, int> JobRounds = new(StringComparer.Ordinal);
+        public readonly HashSet<string> Fresh = new(StringComparer.Ordinal);
+        public readonly HashSet<string> Milestones = new(StringComparer.Ordinal);
+
+        // of this session only
+        public WorldPos Position;
+        public bool HasPosition, HadFive, Escaped;
+        public int Wanted;
+        public double WantedSeconds, Dwell;
+        public string? VehicleKind, District;
+
+        public void Reset()
+        {
+            HasPosition = HadFive = Escaped = false;
+            Wanted = 0;
+            WantedSeconds = Dwell = 0;
+            VehicleKind = District = null;
+        }
+    }
+
+    private State Get(PlayerId player)
+    {
+        if (!_players.TryGetValue(player, out var state)) _players[player] = state = new State();
+        return state;
+    }
+
+    // ---- queries ----
+
+    public bool IsUnlocked(PlayerId player, string id) => _players.TryGetValue(player, out var s) && s.Unlocked.ContainsKey(id);
+    public double Stat(PlayerId player, string stat) => _players.TryGetValue(player, out var s) ? s.Stats.GetValueOrDefault(stat) : 0;
+    public IReadOnlyCollection<string> Discovered(PlayerId player, string set) =>
+        _players.TryGetValue(player, out var s) && s.Sets.TryGetValue(set, out var found) ? found : [];
+    public ProgressRecord? Result(PlayerId player, string record, string mode = Standard) =>
+        _players.TryGetValue(player, out var s) ? s.Records.GetValueOrDefault((record, mode)) : null;
+    public int Unseen(PlayerId player) => _players.TryGetValue(player, out var s) ? s.Fresh.Count : 0;
+
+    /// <summary>The list as a player sees it: retired achievements only when earned long ago.</summary>
+    public IEnumerable<AchievementStatus> Overview(PlayerId player)
+    {
+        var state = _players.GetValueOrDefault(player) ?? new State();
+        foreach (var a in catalog.Achievements)
+        {
+            var unlocked = state.Unlocked.TryGetValue(a.Id, out var at);
+            if (a.Retired && !unlocked) continue;
+            yield return new AchievementStatus(a, unlocked, state.Fresh.Contains(a.Id), Math.Min(Current(state, a), a.Goal), a.Goal, at);
+        }
+    }
+
+    private double Current(State state, AchievementDef a) => a.Kind switch
+    {
+        GoalKind.Stat => state.Stats.GetValueOrDefault(a.Key!),
+        GoalKind.Set => state.Sets.TryGetValue(a.Key!, out var found) ? found.Count : 0,
+        GoalKind.Count => Derived(state, a.Key!),
+        _ => 0,
+    };
+
+    // only the medal missions the story still plays; a mission counts once, with its best medal of any difficulty
+    private int Derived(State state, string key)
+    {
+        var count = 0;
+        foreach (var n in catalog.LiveMedalMissions)
+        {
+            var id = "mission:" + n.ToString(CultureInfo.InvariantCulture);
+            var best = 0;
+            foreach (var ((record, _), r) in state.Records)
+                if (record == id) best = Math.Max(best, r.Medal);
+            if (key switch
+            {
+                "missionsDone" => state.Unlocked.ContainsKey($"m{n}_klaar"),
+                "silverPlus" => best >= 2,
+                "goldCount" => best >= 3,
+                "uitdagendKlaar" => state.Records.TryGetValue((id, HardMode), out var hard) && hard.Runs >= 1,
+                _ => false,
+            }) count++;
+        }
+        return count;
+    }
+
+    // ---- changes ----
+
+    private void Add(PlayerId player, string stat, double amount, SimContext context)
+    {
+        if (!(amount > 0) || !double.IsFinite(amount)) return;
+        var state = Get(player);
+        Set(player, state, stat, state.Stats.GetValueOrDefault(stat) + amount, context);
+    }
+
+    private void Max(PlayerId player, string stat, double value, SimContext context)
+    {
+        var state = Get(player);
+        if (value > state.Stats.GetValueOrDefault(stat) && double.IsFinite(value)) Set(player, state, stat, value, context);
+    }
+
+    private void Set(PlayerId player, State state, string stat, double value, SimContext context)
+    {
+        state.Stats[stat] = value;
+        foreach (var a in catalog.ForStat(stat))
+            if (value >= a.Goal) Unlock(player, a.Id, context);
+    }
+
+    private bool Find(PlayerId player, string set, string value, SimContext context)
+    {
+        if (string.IsNullOrEmpty(value)) return false;
+        var sets = Get(player).Sets;
+        if (!sets.TryGetValue(set, out var found)) sets[set] = found = new(StringComparer.Ordinal);
+        if (!found.Add(value)) return false;
+        foreach (var a in catalog.ForSet(set))
+            if (found.Count >= a.Goal) Unlock(player, a.Id, context);
+        return true;
+    }
+
+    private void Unlock(PlayerId player, string id, SimContext context)
+    {
+        var state = Get(player);
+        if (catalog.Find(id) is not { } a || !state.Unlocked.TryAdd(id, context.Tick)) return;
+        state.Fresh.Add(id);
+        context.Publish(new AchievementUnlocked(player, id));
+        foreach (var counted in catalog.Counted)
+            if (Derived(state, counted.Key!) >= counted.Goal) Unlock(player, counted.Id, context);
+        Milestones(player, state, a.Category, context);
+    }
+
+    private void Milestones(PlayerId player, State state, string category, SimContext context)
+    {
+        int done = 0, total = 0;
+        foreach (var a in catalog.Achievements)
+        {
+            if (a.Category != category) continue;
+            total++;
+            if (state.Unlocked.ContainsKey(a.Id)) done++;
+        }
+        var def = catalog.Categories.First(c => c.Id == category);
+        if (done * 2 >= total && def.HalfPiece is { } half && state.Milestones.Add(category + ":half"))
+            context.Publish(new MilestoneReached(player, category, false, half));
+        if (done >= total && def.FullPiece is { } full && state.Milestones.Add(category + ":vol"))
+            context.Publish(new MilestoneReached(player, category, true, full));
+    }
+
+    private void Record(ResultRecorded e, SimContext context)
+    {
+        if (!double.IsFinite(e.Value)) return;
+        var records = Get(e.Player).Records;
+        var previous = records.GetValueOrDefault((e.Record, e.Mode)) ?? new ProgressRecord(null, 0, 0);
+        var better = previous.Best is not { } best || (e.LowerIsBetter ? e.Value < best : e.Value > best);
+        records[(e.Record, e.Mode)] = new ProgressRecord(better ? e.Value : previous.Best,
+            Math.Max(previous.Medal, Math.Clamp(e.Medal, 0, 3)), previous.Runs + 1);
+        if (e.Record.StartsWith("mission:", StringComparison.Ordinal))
+        {
+            var n = e.Record["mission:".Length..];
+            Unlock(e.Player, $"m{n}_klaar", context);
+            if (e.Medal >= 3) Unlock(e.Player, $"m{n}_goud", context);
+        }
+        var state = Get(e.Player);
+        foreach (var counted in catalog.Counted)
+            if (Derived(state, counted.Key!) >= counted.Goal) Unlock(e.Player, counted.Id, context);
+    }
+
+    // ---- the JavaScript save ----
+
+    /// <summary>Takes the old progress over without announcing it; what this game already knows stays.</summary>
+    private void Import(PlayerId player, ImportedAchievements old, SimContext context)
+    {
+        var state = Get(player);
+        foreach (var id in old.Unlocked.Keys)
+            if (catalog.Find(id) is not null) state.Unlocked.TryAdd(id, 0);
+        foreach (var (stat, value) in old.LifetimeStats)
+            if (value > state.Stats.GetValueOrDefault(stat)) state.Stats[stat] = value;
+        foreach (var (key, values) in old.Sets)
+        {
+            if (key == "mijlpalen")
+            {
+                state.Milestones.UnionWith(values);
+                continue;
+            }
+            if (!state.Sets.TryGetValue(key, out var found)) state.Sets[key] = found = new(StringComparer.Ordinal);
+            found.UnionWith(values);
+        }
+        foreach (var (index, r) in old.Missions)
+            if (int.TryParse(index, CultureInfo.InvariantCulture, out var i))
+                state.Records.TryAdd(("mission:" + (i + 1).ToString(CultureInfo.InvariantCulture), Standard), new ProgressRecord(r.Best, r.Medal, r.Runs));
+        foreach (var (id, r) in old.Challenges)
+            state.Records.TryAdd((id, Standard), new ProgressRecord(r.Best, r.Medal, r.Runs));
+
+        // anything the old numbers already reach
+        foreach (var a in catalog.Achievements)
+            if (a.Kind != GoalKind.Once && Current(state, a) >= a.Goal) Unlock(player, a.Id, context);
+    }
+
+    // ---- save ----
+
+    public JsonNode Save()
+    {
+        var players = new JsonObject();
+        foreach (var (id, s) in _players.OrderBy(p => p.Key.Value))
+        {
+            var unlocked = new JsonObject();
+            foreach (var (key, at) in s.Unlocked.OrderBy(x => x.Key, StringComparer.Ordinal)) unlocked[key] = at;
+            var stats = new JsonObject();
+            foreach (var (key, value) in s.Stats.OrderBy(x => x.Key, StringComparer.Ordinal)) stats[key] = value;
+            var sets = new JsonObject();
+            foreach (var (key, found) in s.Sets.OrderBy(x => x.Key, StringComparer.Ordinal)) sets[key] = Strings(found);
+            var records = new JsonArray();
+            foreach (var ((record, mode), r) in s.Records.OrderBy(x => x.Key.Id, StringComparer.Ordinal).ThenBy(x => x.Key.Mode, StringComparer.Ordinal))
+                records.Add((JsonNode)new JsonObject { ["id"] = record, ["mode"] = mode, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
+            var rounds = new JsonObject();
+            foreach (var (job, n) in s.JobRounds.OrderBy(x => x.Key, StringComparer.Ordinal)) rounds[job] = n;
+            players[id.Value.ToString(CultureInfo.InvariantCulture)] = new JsonObject
+            {
+                ["unlocked"] = unlocked, ["stats"] = stats, ["sets"] = sets, ["records"] = records, ["jobRounds"] = rounds,
+                ["fresh"] = Strings(s.Fresh), ["milestones"] = Strings(s.Milestones),
+            };
+        }
+        return new JsonObject { ["players"] = players };
+
+        static JsonArray Strings(IEnumerable<string> values) =>
+            new(values.Order(StringComparer.Ordinal).Select(v => (JsonNode)JsonValue.Create(v)!).ToArray());
+    }
+
+    public void Load(JsonNode data)
+    {
+        _players.Clear();
+        _drivers.Clear();
+        _streaks.Clear();
+        _shiftJobs.Clear();
+        _fell.Clear();
+        _sun = double.NaN;
+        // through text, so numbers read the same whether or not the save was written to disk
+        foreach (var (key, node) in JsonNode.Parse(data.ToJsonString())!["players"] as JsonObject ?? [])
+        {
+            if (!int.TryParse(key, CultureInfo.InvariantCulture, out var id) || node is not JsonObject o) continue;
+            var s = Get(new PlayerId(id));
+            foreach (var (name, at) in o["unlocked"] as JsonObject ?? [])
+                if (catalog.Find(name) is not null) s.Unlocked[name] = at!.GetValue<long>();
+            foreach (var (name, value) in o["stats"] as JsonObject ?? []) s.Stats[name] = value!.GetValue<double>();
+            foreach (var (name, values) in o["sets"] as JsonObject ?? [])
+                s.Sets[name] = new HashSet<string>(Strings(values), StringComparer.Ordinal);
+            foreach (var r in o["records"] as JsonArray ?? [])
+                s.Records[(r!["id"]!.GetValue<string>(), r["mode"]!.GetValue<string>())] =
+                    new ProgressRecord(r["best"]?.GetValue<double>(), r["medal"]!.GetValue<int>(), r["runs"]!.GetValue<int>());
+            foreach (var (job, n) in o["jobRounds"] as JsonObject ?? []) s.JobRounds[job] = n!.GetValue<int>();
+            s.Fresh.UnionWith(Strings(o["fresh"]));
+            s.Milestones.UnionWith(Strings(o["milestones"]));
+        }
+
+        static IEnumerable<string> Strings(JsonNode? node) => (node as JsonArray ?? []).Select(v => v!.GetValue<string>());
+    }
+}
