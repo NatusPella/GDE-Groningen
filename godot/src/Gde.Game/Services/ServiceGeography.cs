@@ -18,10 +18,9 @@ public sealed class ServiceGeography
 
     public IReadOnlyList<Lake> Lakes => _lakes;
 
-    public static ServiceGeography Load(string worldDirectory)
+    public static ServiceGeography Load(NavGraph graph, string worldDirectory)
     {
         var geography = new ServiceGeography();
-        var graph = NavGraph.Load(worldDirectory);
         var seen = new HashSet<(int, int)>();
         foreach (var edge in graph.Edges)
         {

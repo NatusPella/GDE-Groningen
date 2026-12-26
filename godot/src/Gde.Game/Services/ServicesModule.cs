@@ -21,11 +21,11 @@ public sealed class ServicesModule
     public required StreetSceneSystem Scenes { get; init; }
 
     /// <summary>Call after the clock, weather, vehicles, police and story systems exist and before the first step.</summary>
-    public static ServicesModule AddTo(Simulation simulation, string dataDirectory, string worldDirectory, ClockSystem clock,
+    public static ServicesModule AddTo(Simulation simulation, string dataDirectory, string worldDirectory, NavGraph graph, ClockSystem clock,
         WeatherSystem weather, VehicleSystem vehicles, PoliceSystem police, StorySystem story, GameWorld world)
     {
         var catalog = ServiceCatalog.Load(Path.Combine(dataDirectory, "services"));
-        var geography = ServiceGeography.Load(worldDirectory);
+        var geography = ServiceGeography.Load(graph, worldDirectory);
         var surroundings = new ServiceSurroundings(clock, weather, simulation, vehicles, police, story, world, geography);
         var module = new ServicesModule
         {
@@ -34,7 +34,7 @@ public sealed class ServicesModule
             Geography = geography,
             World = world,
             Agenda = new AgendaSystem(catalog, surroundings),
-            Emergency = new EmergencySystem(surroundings, new NavServiceRoads(NavGraph.Load(worldDirectory))),
+            Emergency = new EmergencySystem(surroundings, new NavServiceRoads(graph)),
             Incidents = new IncidentSystem(catalog, surroundings, geography.Lakes),
             Scenes = new StreetSceneSystem(catalog, surroundings),
         };
