@@ -381,7 +381,7 @@ export function veldenView(world) {
   H.pruneSelection(ui.sel, bezit);
   if (!rows.length) return '';
   const sel = ui.veld && rows.some((r) => r.id === ui.veld) ? ui.veld : rows[0].id;
-  return veldenHtml({ rows, bezit, money, gast: !!(world && world.coopRole === 'client'), sel, ticked: ui.sel, sortNaam: ui.sort, vlakken: vlakkenVan(rows) }) + melding();
+  return veldenHtml({ rows, bezit, money, sel, ticked: ui.sel, sortNaam: ui.sort, vlakken: vlakkenVan(rows) }) + melding();
 }
 export const teamView = (world) => teamHtml({ bezit: L.getBezit(), money: (world && world.money) || 0, confirm: ui.confirm }) + melding();
 
