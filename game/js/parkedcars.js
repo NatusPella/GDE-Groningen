@@ -655,9 +655,9 @@ export function tickParkedCars(world) {
 
 // #1548: het budget van MAX_ACTIVE auto's ging op aan wat al achter je stond (die bleven tot despawnR), terwijl vooruit pas op zo'n
 // 100 m weer plek kwam. Wie rijdt, ruilt daarom een slapende auto ver achter zich voor een vak vooruit; het aantal auto's blijft gelijk.
-export const RUIL_MIN_R = 90; // m: dichterbij verdwijnt er achter je niets (spiegel, achteromkijken)
-export const RUIL_WINST_M = 25; // zoveel moet het beter zijn, zodat er niet heen en weer geruild wordt
-export const ACHTER_WEEG = 2; // een vak achter je telt als zo veel keer verder
+const RUIL_MIN_R = 90; // m: dichterbij verdwijnt er achter je niets (spiegel, achteromkijken)
+const RUIL_WINST_M = 25; // zoveel moet het beter zijn, zodat er niet heen en weer geruild wordt
+const ACHTER_WEEG = 2; // een vak achter je telt als zo veel keer verder
 const RUIL_PER_KEER = 10; // hooguit zoveel tegelijk: elke nieuwe auto is een herbak van zijn blok
 const RIJD_MIN_MS = 3;
 // De rijrichting als er geruild mag worden, anders null (te voet, stil, in een filmpje of met losse groepen spelers).
@@ -669,7 +669,7 @@ function ruilRichting(world) {
   return { x: p.x, y: p.y, rx: Math.cos(v.angle) * s, ry: Math.sin(v.angle) * s };
 }
 const achter = (r, x, y) => (x - r.x) * r.rx + (y - r.y) * r.ry < 0;
-export function vakScore(r, x, y) {
+function vakScore(r, x, y) {
   return Math.hypot(x - r.x, y - r.y) * (achter(r, x, y) ? ACHTER_WEEG : 1);
 }
 // De slapende auto's die weg mogen, de beste kandidaat om te ruilen achteraan.
