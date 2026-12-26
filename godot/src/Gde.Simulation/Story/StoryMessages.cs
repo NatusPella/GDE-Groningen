@@ -1,0 +1,50 @@
+using Gde.Core;
+
+namespace Gde.Story;
+
+// Commands: what a player does in the story.
+
+/// <summary>Start the player's next mission; the player has to stand at its start.</summary>
+public sealed record StartMission(PlayerId Player, string Step) : ICommand;
+
+/// <summary>Answer to <see cref="MissionInvited"/>. No answer means no.</summary>
+public sealed record JoinMission(PlayerId Player, int Mission, bool Accept) : ICommand;
+
+public sealed record LeaveMission(PlayerId Player) : ICommand;
+
+/// <summary>The player's presentation played the scene to the end, or the player skipped it (for themselves).</summary>
+public sealed record SceneFinished(PlayerId Player, string Scene) : ICommand;
+
+public sealed record ChooseOption(PlayerId Player, int Option) : ICommand;
+
+/// <summary>Do an optional step now; null goes back to the main line.</summary>
+public sealed record PickStoryStep(PlayerId Player, string? Step) : ICommand;
+
+// Events
+
+/// <summary>
+/// Something another system saw a player do: "garage:resprayed", "sidejob:bezorger", "landmark" (with a
+/// subject and a position), "damage" (amount). Belongs in Gde.Core so other systems can publish it.
+/// </summary>
+public sealed record StorySignal(PlayerId Player, string Signal, int Amount = 1, string? Subject = null, WorldPos? Where = null) : IEvent;
+
+public sealed record SceneCued(PlayerId Player, string Scene) : IEvent;
+
+public sealed record StoryMessage(PlayerId Player, TextKey From, TextKey Text) : IEvent;
+
+public sealed record StageStarted(PlayerId Player, string Step, int Stage, TextKey? Label) : IEvent;
+
+public sealed record ChoiceMade(PlayerId Player, TextKey Reply) : IEvent;
+
+/// <summary><see cref="Spoiler"/>: the invited player has not reached this mission in their own story.</summary>
+public sealed record MissionInvited(PlayerId Player, int Mission, string Step, PlayerId From, bool Spoiler) : IEvent;
+
+public sealed record StepCompleted(PlayerId Player, string Step, long Reward) : IEvent;
+
+public sealed record MissionFailed(PlayerId Player, string Step) : IEvent;
+
+/// <summary>What a player owns or has, as far as story requirements ask ("owns:bike").</summary>
+public interface IStoryFacts
+{
+    bool Has(PlayerId player, string fact);
+}

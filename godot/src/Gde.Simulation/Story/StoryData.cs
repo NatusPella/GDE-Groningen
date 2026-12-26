@@ -1,0 +1,194 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Gde.Core;
+
+namespace Gde.Story;
+
+public enum StepKind { Activity, Mission }
+
+public enum StageKind { Scene, Goto, Hold, Signal, Choice, Route, Pay }
+
+/// <summary>Until when a player who was not asked in time may still join a mission.</summary>
+public enum LateJoin { Open, Window }
+
+public enum CueWhen { Start, After }
+
+public sealed record AreaDef(double X, double Y, double Radius)
+{
+    public bool Contains(WorldPos p) => (p.X - X) * (p.X - X) + (p.Y - Y) * (p.Y - Y) <= Radius * Radius;
+}
+
+public sealed record PointDef(double X, double Y);
+
+public sealed record OptionDef(string Label, string Reply);
+
+public sealed record StageDef
+{
+    public required StageKind Kind { get; init; }
+    public string? Label { get; init; }
+    /// <summary>Scene stages: the scenes that must be watched (or skipped) by everyone taking part.</summary>
+    public string[] Scenes { get; init; } = [];
+    /// <summary>Scenes played on entering the stage, without blocking it.</summary>
+    public string[] Cues { get; init; } = [];
+    public AreaDef? At { get; init; }
+    public double Seconds { get; init; }
+    public string? Signal { get; init; }
+    public int Count { get; init; }
+    public bool Distinct { get; init; }
+    public string? Question { get; init; }
+    public OptionDef[] Options { get; init; } = [];
+    public PointDef[] Points { get; init; } = [];
+    public double Radius { get; init; }
+    public double BonusSeconds { get; init; }
+    public long Amount { get; init; }
+    public string? Reason { get; init; }
+}
+
+public sealed record CueDef(CueWhen When, string Scene);
+
+public sealed record MessageDef(CueWhen When, string From, string Text);
+
+public sealed record StepDef
+{
+    public required string Id { get; init; }
+    public required StepKind Kind { get; init; }
+    public required string Title { get; init; }
+    public string? Lead { get; init; }
+    public string? LeadSpeaker { get; init; }
+    public string? Done { get; init; }
+    /// <summary>A side chain: the story walks past it unless the player picks it.</summary>
+    public bool Optional { get; init; }
+    /// <summary>False: not converted yet. The story stops here.</summary>
+    public bool Built { get; init; } = true;
+    public long Reward { get; init; }
+    public long MinReward { get; init; }
+    public AreaDef? Start { get; init; }
+    public double TimeLimit { get; init; }
+    public LateJoin LateJoin { get; init; }
+    public bool Checkpoints { get; init; } = true;
+    public string[] Requires { get; init; } = [];
+    /// <summary>Euro taken off the reward per point of "damage" reported during the mission (at most 75%).</summary>
+    public double DamageFine { get; init; }
+    public StageDef[] Stages { get; init; } = [];
+    public string[] Outro { get; init; } = [];
+    public CueDef[] Cues { get; init; } = [];
+    public MessageDef[] Messages { get; init; } = [];
+}
+
+/// <summary>One spoken or shown line. <see cref="Clip"/> is relative to game/, null when there is no recording.</summary>
+public sealed record LineDef(string Speaker, string Text, string Channel, string? Clip, double Seconds);
+
+public sealed record SceneDef(string Id, LineDef[] Lines)
+{
+    [JsonIgnore]
+    public double Seconds => Lines.Sum(l => l.Seconds);
+}
+
+public sealed class StoryContent
+{
+    private sealed record ActFile(int Format, int Act, StepDef[] Steps);
+    private sealed record DialogueFile(int Format, SceneDef[] Scenes);
+
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+    };
+
+    private readonly Dictionary<string, int> _steps = [];
+    private readonly Dictionary<string, SceneDef> _scenes = [];
+
+    public StepDef[] Steps { get; }
+    public IReadOnlyCollection<SceneDef> Scenes => _scenes.Values;
+
+    public StoryContent(IEnumerable<StepDef> steps, IEnumerable<SceneDef> scenes)
+    {
+        Steps = steps.ToArray();
+        for (var i = 0; i < Steps.Length; i++)
+            if (!_steps.TryAdd(Steps[i].Id, i)) throw new InvalidDataException($"duplicate step {Steps[i].Id}");
+        foreach (var s in scenes)
+            if (!_scenes.TryAdd(s.Id, s)) throw new InvalidDataException($"duplicate scene {s.Id}");
+    }
+
+    public int IndexOf(string step) => _steps.TryGetValue(step, out var i) ? i : -1;
+    public SceneDef? Scene(string id) => _scenes.GetValueOrDefault(id);
+
+    public static StoryContent Parse(string actJson, string dialogueJson)
+    {
+        var act = JsonSerializer.Deserialize<ActFile>(actJson, Json) ?? throw new InvalidDataException("empty act file");
+        var dialogue = JsonSerializer.Deserialize<DialogueFile>(dialogueJson, Json) ?? throw new InvalidDataException("empty dialogue file");
+        if (act.Format != 1 || dialogue.Format != 1) throw new InvalidDataException("unknown story format");
+        return new StoryContent(act.Steps, dialogue.Scenes);
+    }
+
+    public static StoryContent Load(string directory) => Parse(
+        File.ReadAllText(Path.Combine(directory, "act1.json")),
+        File.ReadAllText(Path.Combine(directory, "dialogue.act1.json")));
+
+    /// <summary>Every problem in the data; empty when it can be played. Pass the text table to check the keys too.</summary>
+    public List<string> Validate(IReadOnlyDictionary<string, string>? texts = null)
+    {
+        var errors = new List<string>();
+        void Text(string where, string? key)
+        {
+            if (key is not null && texts is not null && !texts.ContainsKey(key)) errors.Add($"{where}: missing text {key}");
+        }
+        void Refs(string where, IEnumerable<string> scenes)
+        {
+            foreach (var id in scenes)
+                if (!_scenes.ContainsKey(id)) errors.Add($"{where}: unknown scene {id}");
+        }
+
+        foreach (var step in Steps)
+        {
+            var id = step.Id;
+            void Need(bool ok, string problem)
+            {
+                if (!ok) errors.Add($"{id}: {problem}");
+            }
+            Text(id, step.Title);
+            Text(id, step.Lead);
+            Text(id, step.LeadSpeaker);
+            Text(id, step.Done);
+            foreach (var m in step.Messages) { Text(id, m.From); Text(id, m.Text); }
+            Refs(id, step.Outro);
+            Refs(id, step.Cues.Select(c => c.Scene));
+            Need(step.Reward >= 0 && step.MinReward >= 0 && step.MinReward <= step.Reward, "reward out of range");
+            if (!step.Built) continue;
+            Need(step.Stages.Length > 0, "no stages");
+            Need(step.Kind != StepKind.Mission || step.Start is { Radius: > 0 }, "mission without start");
+            for (var i = 0; i < step.Stages.Length; i++)
+            {
+                var stage = step.Stages[i];
+                var where = $"{id} stage {i}";
+                Text(where, stage.Label);
+                Text(where, stage.Question);
+                Text(where, stage.Reason);
+                foreach (var o in stage.Options) { Text(where, o.Label); Text(where, o.Reply); }
+                Refs(where, stage.Scenes);
+                Refs(where, stage.Cues);
+                var complete = stage.Kind switch
+                {
+                    StageKind.Scene => stage.Scenes.Length > 0,
+                    StageKind.Goto => stage.At is { Radius: > 0 },
+                    StageKind.Hold => stage.At is { Radius: > 0 } && stage.Seconds > 0,
+                    StageKind.Signal => !string.IsNullOrEmpty(stage.Signal) && stage.Count > 0,
+                    StageKind.Choice => stage.Question is not null && stage.Options.Length > 1,
+                    StageKind.Route => stage.Points.Length > 0 && stage.Radius > 0,
+                    StageKind.Pay => stage.Amount > 0 && stage.Reason is not null,
+                    _ => false,
+                };
+                Need(complete, $"stage {i} ({stage.Kind}) is incomplete");
+            }
+        }
+        foreach (var scene in Scenes)
+            foreach (var line in scene.Lines)
+            {
+                Text(scene.Id, line.Speaker);
+                Text(scene.Id, line.Text);
+                if (line.Seconds <= 0) errors.Add($"{scene.Id}: line without duration");
+            }
+        return errors;
+    }
+}

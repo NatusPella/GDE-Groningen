@@ -1,0 +1,64 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Story;
+
+/// <summary>A step being played: an activity of one player, or a mission shared by its members.</summary>
+public sealed class StoryRun
+{
+    internal StoryRun(int id, StepDef step) => (Id, Step) = (id, step);
+
+    public int Id { get; }
+    public StepDef Step { get; }
+    public int Stage { get; internal set; }
+    public int Count { get; internal set; }
+    public double Held { get; internal set; }
+    public double TimeLeft { get; internal set; }
+    public double Damage { get; internal set; }
+    internal double Age { get; set; }
+    internal double StageAge { get; set; }
+    internal double SceneSeconds { get; set; }
+    public IReadOnlyList<PlayerId> Members => MemberList;
+    internal List<PlayerId> MemberList { get; } = [];
+    internal HashSet<string> Seen { get; } = [];
+    internal HashSet<PlayerId> Watched { get; } = [];
+    internal bool Ended { get; set; }
+    public StageDef Current => Step.Stages[Stage];
+}
+
+internal sealed record Checkpoint(int Stage, int Count, double TimeLeft, double Damage);
+
+internal sealed class PlayerStory(PlayerId id)
+{
+    public PlayerId Id { get; } = id;
+    public HashSet<string> Done { get; } = [];
+    public Dictionary<string, Checkpoint> Checkpoints { get; } = [];
+    public string? Pick { get; set; }
+    public StoryRun? Activity { get; set; }
+    public StoryRun? Mission { get; set; }
+    /// <summary>Index of the current step; -1 when it has to be looked up again.</summary>
+    public int Next { get; set; } = -1;
+
+    public JsonObject Save(Checkpoint? running, string? runningStep)
+    {
+        var done = new JsonArray();
+        foreach (var step in Done.Order(StringComparer.Ordinal)) done.Add(step);
+        var checkpoints = new JsonObject();
+        foreach (var (step, cp) in Checkpoints) checkpoints[step] = Write(cp);
+        if (running is not null) checkpoints[runningStep!] = Write(running);
+        var data = new JsonObject { ["id"] = Id.Value, ["done"] = done, ["checkpoints"] = checkpoints };
+        if (Pick is not null) data["pick"] = Pick;
+        if (Activity is { } a)
+        {
+            var seen = new JsonArray();
+            foreach (var s in a.Seen.Order(StringComparer.Ordinal)) seen.Add(s);
+            data["activity"] = new JsonObject { ["step"] = a.Step.Id, ["stage"] = a.Stage, ["count"] = a.Count, ["held"] = a.Held, ["seen"] = seen };
+        }
+        return data;
+    }
+
+    private static JsonObject Write(Checkpoint cp) => new() { ["stage"] = cp.Stage, ["count"] = cp.Count, ["timeLeft"] = cp.TimeLeft, ["damage"] = cp.Damage };
+
+    public static Checkpoint Read(JsonNode data) => new(
+        data["stage"]!.GetValue<int>(), data["count"]!.GetValue<int>(), data["timeLeft"]!.GetValue<double>(), data["damage"]!.GetValue<double>());
+}
