@@ -61,11 +61,11 @@ jobs:
     steps:
       # de scripts komen van de ref waarop de workflow is gestart (main), niet uit de tag: oude tags hebben ze niet,
       # en in deze taak met schrijfrechten draait geen code uit de tag
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
 

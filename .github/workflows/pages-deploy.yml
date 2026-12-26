@@ -68,7 +68,7 @@ jobs:
       # Anonieme paginatelling (ADR 0055, docs/TELLING-29-11.md): leeg = geen telling, ook niet na deploy
       GDE_COUNTER_CODE: ${{ vars.GDE_COUNTER_CODE }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
@@ -92,7 +92,7 @@ jobs:
             test -f "$f" || { echo "$f ontbreekt in ref '$REF': die code is ouder dan de Pages-workflow. Gebruik ref=main (of een nieuwere tag) en geef de wereld-release op met -f tag=<release>."; exit 1; }
           done
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
 
@@ -179,7 +179,7 @@ jobs:
           du -sh "$RUNNER_TEMP/site"
           find "$RUNNER_TEMP/site" -type f | wc -l
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site
 

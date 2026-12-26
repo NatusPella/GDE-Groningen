@@ -56,7 +56,7 @@ jobs:
       ELECTRON_EXE: ${{ github.workspace }}/desktop/node_modules/electron/dist/electron
       TMPDIR: /tmp
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Staat dit onderdeel aan?
@@ -66,7 +66,7 @@ jobs:
           echo "ONDERDELEN=$ONDERDELEN" >> "$GITHUB_ENV"
           echo "onderdelen: $ONDERDELEN"
           case ",$ONDERDELEN," in *",alles,"*|*",$ONDERDEEL,"*) echo "aan=ja" >> "$GITHUB_OUTPUT" ;; *) echo "aan=nee" >> "$GITHUB_OUTPUT"; echo "onderdeel $ONDERDEEL staat uit" ;; esac
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.aan.outputs.aan == 'ja'
         with:
           node-version: lts/*

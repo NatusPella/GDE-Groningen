@@ -101,7 +101,7 @@ jobs:
       SLEUTEL: ${{ inputs.ruwe_sleutel || 'v1' }}
       RUWE_RELEASE: ${{ inputs.ruwe_release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -202,11 +202,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
@@ -297,12 +297,12 @@ jobs:
             zacht: true
             cmd: node scripts/run_tests.mjs --shard=5/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-5.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm

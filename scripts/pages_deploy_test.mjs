@@ -32,7 +32,7 @@ ok(pagesWf.includes('group: pages\n'), 'de marketingworkflow deelt de concurrenc
 ok(/^permissions:\n  contents: read\n$/m.test(topPerms(pagesWf)) && !/(?:pages|id-token|contents):\s*write/.test(pagesJobBlock('build')) && /permissions:\n      pages: write\n      id-token: write/.test(pagesJobBlock('deploy')), 'pages.yml: topniveau alleen lezen, schrijfrechten alleen op deploy');
 for (const j of ['build', 'deploy']) ok(/if: github\.actor == github\.repository_owner/.test(jobBlock(j)), `owner-guard op job ${j}`);
 ok(/environment:\n      name: github-pages/.test(jobBlock('deploy')), 'deploy gebruikt environment github-pages');
-ok(/actions\/upload-pages-artifact@v3/.test(wf) && /actions\/deploy-pages@v\d+/.test(wf), 'upload-pages-artifact en deploy-pages');
+ok(/actions\/upload-pages-artifact@v5/.test(wf) && /actions\/deploy-pages@v\d+/.test(wf), 'upload-pages-artifact en deploy-pages');
 ok(/gh release (list|download)/.test(wf) && /gde-world\.tgz/.test(wf) && /GDE_PREBUILT_WORLD/.test(wf), 'de wereld komt uit het release-asset');
 ok(!/data\/cache|extract_province|game\/world/.test(wf.replace(/^#.*$/gm, '')), 'geen lokale wereldcache of provinciebouw op de runner');
 ok(!/secrets\.|LITELLM|OPENROUTER|\.env/.test(wf), 'geen geheimen');

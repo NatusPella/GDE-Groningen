@@ -61,12 +61,12 @@ jobs:
       EVENT: ${{ github.event_name }}
       REF_NAME: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
 
@@ -108,11 +108,11 @@ jobs:
       WERELD_RUN: ${{ inputs.wereld_run }}
       WERELD_TAG: ${{ inputs.wereld_tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
@@ -220,11 +220,11 @@ jobs:
       SCENES: ${{ needs.plan.outputs.scenes }}
       DELEN_RESULTAAT: ${{ needs.beeld.result }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
 
