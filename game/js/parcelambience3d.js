@@ -27,10 +27,10 @@ export const QUAD_CAP = 1200;
 export const ANIMAL_CAP = 150;     // dieren in totaal (nu zichtbaar): de dichtstbijzijnde kudden gaan voor
 export const TROUGH_CAP = 60;
 export const BALE_CAP = 300, SHRUB_CAP = 500;
-export const CANOPY_CAP = 2200;    // vakken staand gewas
-export const CANOPY_CELL = 22;     // m per vak
-export const CANOPY_FROM = 55;     // m: dichterbij staan de losse planten
-export const CANOPY_H = { mais: 1.9, graan: 0.75, koolzaad: 0.95, aardappelen: 0.45, bieten: 0.4, uien: 0.35 };
+const CANOPY_CAP = 2200;    // vakken staand gewas
+const CANOPY_CELL = 22;     // m per vak
+const CANOPY_FROM = 55;     // m: dichterbij staan de losse planten
+const CANOPY_H = { mais: 1.9, graan: 0.75, koolzaad: 0.95, aardappelen: 0.45, bieten: 0.4, uien: 0.35 };
 export const FADE_S = 0.9;
 export const TICK_S = 2.5;         // hoe vaak de stroken en planten opnieuw bepaald worden (de speltijd loopt langzaam)
 
@@ -54,7 +54,7 @@ export function stripeGeometry(n = 8) {
 }
 
 // Een vak van 1 x 1 met zes rijen staand gewas (hoogte 1): schuine flanken, een donkere voet en een lichte, ongelijke kruin.
-export function canopyGeometry(rijen = 9) {
+function canopyGeometry(rijen = 9) {
   const pos = [], col = [];
   const punt = (p, c) => { pos.push(...p); col.push(c, c, c); };
   const vlak = (a, b, c, d) => { for (const [p, k] of [a, b, c, a, c, d]) punt(p, k); };
@@ -122,7 +122,7 @@ export function createAmbience(env) {
   // F4g (#1460): deze laag ontstaat na de opwarm bij de start (de eerste frame van het spel): de programma's gaan meteen naar de opwarm (env.warm),
   // anders linkten ze bij het eerste weiland in beeld. Hetzelfde voor elke plantmesh die later bijkomt.
   const field = createFieldLayer(env, group);   // sloten, hekken, palen, schuilhutten, silo's, geiten, liggende dieren en vogels (parcelfield.js)
-  if (env.warm) { env.warm(group); env.warm(canopy); }
+  if (env.warm) env.warm(group); if (env.warm) env.warm(canopy);
   const plantMat = plantMateriaal();
   const plantMeshes = new Map();
   const plantMesh = (crop, stadium) => {

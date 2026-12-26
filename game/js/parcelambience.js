@@ -23,8 +23,8 @@ export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkerge
 // Het uiterlijk van alle gewassen op het decor: die van de boerderij plus koolzaad en mais (alleen als beeld, niet in de markt; zomers: peulen en kolven, geen bloei).
 export const LOOK = { ...GEWASSEN, koolzaad: { naam: 'Koolzaad', jong: 0x6aa043, rijp: 0xb4a548, vorm: 'raap', soort: 'akker' }, mais: { naam: 'Mais', jong: 0x5fb04a, rijp: 0xa8b04a, vorm: 'mais', soort: 'akker' } };
 export const CYCLE_DAYS = [7, 8, 9, 10];
-export const STAND_SHARE = 0.45;       // zoveel van de akkerkavels staat vol in het gewas, los van het werkrondje (eigenaar 26-12: 'velden vol')
-export const STAND_CROPS = ['mais', 'graan'];   // hoog gewas voor die kavels (ook naast aardappelen of bieten: dat ligt laag en oogt kaal)
+const STAND_SHARE = 0.45;       // zoveel van de akkerkavels staat vol in het gewas, los van het werkrondje (eigenaar 26-12: 'velden vol')
+const STAND_CROPS = ['mais', 'graan'];   // hoog gewas voor die kavels (ook naast aardappelen of bieten: dat ligt laag en oogt kaal)
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export function hash32(str) {
