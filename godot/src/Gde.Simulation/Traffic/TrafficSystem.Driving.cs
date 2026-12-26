@@ -1,0 +1,423 @@
+using Gde.Core;
+
+namespace Gde.Traffic;
+
+public sealed partial class TrafficSystem
+{
+    private const double CarLength = 4.3, BikeLength = 1.8, CarAccel = 4, BikeAccel = 1.8, CarBrake = 8, BikeBrake = 4,
+        CarComfort = 3.5, BikeComfort = 2, TimeGap = 0.9, MaxLookahead = 110, JunctionReach = 18, LateralSpeed = 2.5;
+
+    private struct Claim
+    {
+        public int Vehicle, Next, From;
+        public double Eta, HeadingX, HeadingY;
+        public byte Rank;
+        public bool Left;
+        public float Still;
+    }
+
+    // vehicles per edge and claims per junction node, rebuilt every tick
+    private int[] _edgeHead = [], _edgeNext = [], _usedEdges = [];
+    private int[] _claimHead = [], _usedNodes = [];
+    private Claim[] _claims = [];
+    private int[] _claimOf = [], _leaderOf = [];
+    private int _usedEdgeCount, _usedNodeCount, _claimCount;
+
+    private void InitDriving(int capacity)
+    {
+        _edgeHead = new int[_network.EdgeCount];
+        _claimHead = new int[_network.Nodes.Length];
+        Array.Fill(_edgeHead, -1);
+        Array.Fill(_claimHead, -1);
+        _edgeNext = new int[capacity];
+        _usedEdges = new int[capacity];
+        _usedNodes = new int[capacity * 2];
+        _claims = new Claim[capacity * 2];
+        _claimOf = new int[capacity];
+        _leaderOf = new int[capacity];
+    }
+
+    private static double LengthOf(VehicleKind kind) => kind == VehicleKind.Car ? CarLength : BikeLength;
+
+    private void Drive(SimContext context)
+    {
+        var time = context.Tick * context.Delta;
+        var dt = context.Delta;
+
+        for (var i = 0; i < _usedEdgeCount; i++) _edgeHead[_usedEdges[i]] = -1;
+        for (var i = 0; i < _usedNodeCount; i++) _claimHead[_usedNodes[i]] = -1;
+        _usedEdgeCount = _usedNodeCount = _claimCount = 0;
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            if (!_vehicles[v].Alive) continue;
+            var e = _routes[v * RouteLength];
+            if (_edgeHead[e] < 0) _usedEdges[_usedEdgeCount++] = e;
+            _edgeNext[v] = _edgeHead[e];
+            _edgeHead[e] = v;
+        }
+
+        // first what the road, the lights and the traffic ahead allow; who is free to go claims the junction
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            _claimOf[v] = -1;
+            if (!_vehicles[v].Alive) continue;
+            Plan(v, context, time);
+        }
+        // then right of way between the claims, and move
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            if (!_vehicles[v].Alive) continue;
+            var target = Math.Min(_vehicles[v].Target, YieldLimit(v, dt));
+            Move(v, target, context.Random, time, dt);
+        }
+    }
+
+    private void Plan(int v, SimContext context, double time)
+    {
+        ref var me = ref _vehicles[v];
+        var at = v * RouteLength;
+        var car = me.Kind == VehicleKind.Car;
+        var decel = car ? CarComfort : BikeComfort;
+        var half = LengthOf(me.Kind) / 2;
+        var first = _network.Edges[_routes[at]];
+
+        var cruise = car ? first.SpeedKmh * me.Cruise : me.Cruise;
+        var limit = cruise;
+        var light = double.MaxValue;
+        var follow = double.MaxValue;
+        var leader = -1;
+        var leaderGap = double.MaxValue;
+        var lookahead = Math.Clamp(me.Speed * me.Speed / (2 * decel) + me.Speed * 1.5 + 30, 30, MaxLookahead);
+
+        var start = -me.S; // distance from the vehicle to the start of the route edge
+        for (var i = 0; i < me.RouteCount && start < lookahead; i++)
+        {
+            var e = _routes[at + i];
+            var edge = _network.Edges[e];
+            var end = start + edge.Length;
+
+            // a slower road or a bend further on
+            var ahead = Math.Max(0, start);
+            if (i > 0)
+            {
+                var previous = _routes[at + i - 1];
+                var allowed = car ? Math.Min(cruise, edge.SpeedKmh * me.Cruise) : cruise;
+                var dot = _network.DirX[previous] * _network.DirX[e] + _network.DirY[previous] * _network.DirY[e];
+                if (dot < 0.9)
+                {
+                    var angle = Math.Acos(Math.Clamp(dot, -1, 1));
+                    var room = Math.Clamp(Math.Min(edge.Length, _network.Edges[previous].Length), 5, 12);
+                    allowed = Math.Min(allowed, Math.Max(2.5, Math.Sqrt(3 * room / angle)));
+                }
+                limit = Math.Min(limit, Math.Sqrt(allowed * allowed + 2 * decel * ahead));
+            }
+
+            // traffic on this piece of my route
+            for (var o = _edgeHead[e]; o >= 0; o = _edgeNext[o])
+            {
+                if (o == v) continue;
+                ref var other = ref _vehicles[o];
+                var distance = start + other.S;
+                if (distance < 0 || (distance == 0 && other.Id > me.Id)) continue;
+                if (other.Id == me.PassId && time < me.PassUntil) continue;
+                if (other.Id == me.IgnoreId && time < me.IgnoreUntil) continue;
+                var gap = distance - half - LengthOf(other.Kind) / 2;
+                if (gap < leaderGap) { leaderGap = gap; leader = o; }
+            }
+
+            // a stop line at the end of this piece
+            var controller = _network.Signals.ControllerOf(e);
+            if (controller >= 0 && !(controller == me.ClearedController && time < me.ClearedUntil))
+            {
+                var stop = end - _network.Stop[e] - half;
+                var colour = _network.Signals.Colour(e, time, me.Kind);
+                var go = colour == SignalColour.Green || stop < -1 ||
+                         (colour == SignalColour.Yellow && me.Speed * me.Speed / (2 * decel * 1.75) > stop);
+                if (!go) light = Math.Min(light, Math.Sqrt(2 * decel * Math.Max(0, stop)));
+                else if (stop < 3) (me.ClearedController, me.ClearedUntil) = (controller, time + 12);
+            }
+            // the end of a route that cannot go on
+            if (i == me.RouteCount - 1 && me.RouteCount < RouteLength)
+                limit = Math.Min(limit, Math.Sqrt(2 * decel * Math.Max(0, end - half)));
+            start = end;
+        }
+
+        _leaderOf[v] = leader;
+        var stopGap = car ? 1.8 : 0.8;
+        if (leader >= 0)
+        {
+            var lead = _vehicles[leader].Speed;
+            var smooth = lead + 0.5 * (leaderGap - stopGap - TimeGap * me.Speed);
+            var safe = Math.Sqrt(Math.Max(0, 2 * decel * (leaderGap - stopGap))) + lead * 0.7;
+            follow = Math.Max(0, Math.Min(smooth, safe));
+            if (car) TryOvertake(v, leader, leaderGap, cruise, time);
+        }
+
+        var obstacle = PlayerAhead(v, context.Players, lookahead, time);
+        if (obstacle < double.MaxValue) obstacle = Math.Sqrt(2 * decel * Math.Max(0, obstacle - half - 2.5));
+        // somebody stays in the way: go round once the other side is free
+        me.ObstacleWait = obstacle < 0.5 && me.Speed < 0.5 ? me.ObstacleWait + (float)context.Delta : 0;
+        if (me.ObstacleWait > 4 + me.Id % 3 && OncomingClear(v, 35))
+        {
+            me.PassUntil = time + 5;
+            me.PassId = 0;
+            me.ObstacleWait = 0;
+        }
+        else if (me.ObstacleWait > 12 + me.Id % 5) TurnRound(v, context.Random);
+
+        me.AtLight = light < 0.5 || (follow < 0.5 && leader >= 0 && _vehicles[leader].AtLight);
+        me.Target = Math.Min(limit, Math.Min(light, Math.Min(follow, obstacle)));
+        if (time < me.PassUntil) me.Target = Math.Min(me.Target, car ? 6 : 3);
+        if (leader >= 0) me.Target = Math.Min(me.Target, BoxLimit(v, leader, leaderGap, decel));
+
+        Claims(v, light > 0.5 && follow > 0.5);
+    }
+
+    /// <summary>Do not enter a junction whose exit is still full: wait before it so crossing traffic keeps moving.</summary>
+    private double BoxLimit(int v, int leader, double gap, double decel)
+    {
+        if (_vehicles[leader].Speed > 1) return double.MaxValue;
+        var junction = NextJunction(v, 14, out var distance, out _);
+        var half = LengthOf(_vehicles[v].Kind) / 2;
+        var leaderAt = gap + half + LengthOf(_vehicles[leader].Kind) / 2;
+        if (junction < 0 || leaderAt < distance || leaderAt - distance > 2 * half + 4) return double.MaxValue;
+        var stop = distance - 4 - half;
+        return stop < 1 ? double.MaxValue : Math.Sqrt(2 * decel * stop);
+    }
+
+    /// <summary>Route index of the edge that ends in the next junction node within reach, or -1.</summary>
+    private int NextJunction(int v, double reach, out double distance, out int node)
+    {
+        ref var me = ref _vehicles[v];
+        distance = -me.S;
+        node = -1;
+        for (var i = 0; i < me.RouteCount - 1; i++)
+        {
+            var edge = _network.Edges[_routes[v * RouteLength + i]];
+            distance += edge.Length;
+            if (distance > reach) return -1;
+            if (distance <= 0.5 || !_network.Junction[edge.To]) continue;
+            node = edge.To;
+            return i;
+        }
+        return -1;
+    }
+
+    private void AddClaim(int node, Claim claim)
+    {
+        if (_claimHead[node] < 0) _usedNodes[_usedNodeCount++] = node;
+        claim.Next = _claimHead[node];
+        _claims[_claimCount] = claim;
+        _claimHead[node] = _claimCount++;
+    }
+
+    private void Claims(int v, bool free)
+    {
+        ref var me = ref _vehicles[v];
+        var e = _routes[v * RouteLength];
+        // still on the junction just passed
+        var passed = _network.Edges[e].From;
+        if (me.Previous >= 0 && me.S < LengthOf(me.Kind) / 2 + 3 && _network.Junction[passed])
+            AddClaim(passed, new Claim
+            {
+                Vehicle = v, From = me.Previous, Eta = 0, Rank = 255,
+                HeadingX = _network.DirX[me.Previous], HeadingY = _network.DirY[me.Previous],
+            });
+
+        if (!free) return;
+        var i = NextJunction(v, JunctionReach, out var distance, out var node);
+        if (i < 0) return;
+        var into = _routes[v * RouteLength + i];
+        var outOf = _routes[v * RouteLength + i + 1];
+        var cross = _network.DirX[into] * _network.DirY[outOf] - _network.DirY[into] * _network.DirX[outOf];
+        _claimOf[v] = _claimCount;
+        AddClaim(node, new Claim
+        {
+            Vehicle = v, From = into, Eta = distance / Math.Max(me.Speed, 1.5),
+            HeadingX = _network.DirX[into], HeadingY = _network.DirY[into],
+            Rank = RankAt(into), Left = cross < -0.4, Still = me.YieldWait,
+        });
+    }
+
+    private byte RankAt(int edge) => _network.Rule[edge] switch
+    {
+        ArmRule.Priority => 3,
+        ArmRule.Right or ArmRule.Free or ArmRule.Signal => 2,
+        ArmRule.Yield => 1,
+        ArmRule.Exit => 0,
+        _ => _network.Rank[edge],
+    };
+
+    /// <summary>Dutch right of way (game/js/vehicle/traffic.js junctionYieldLimit).</summary>
+    private double YieldLimit(int v, double dt)
+    {
+        ref var me = ref _vehicles[v];
+        var mine = _claimOf[v];
+        if (mine < 0) return double.MaxValue;
+        var claim = _claims[mine];
+        var node = _network.Edges[claim.From].To;
+        var yield = false;
+        var othersWaiting = true;
+        var minimum = me.Id;
+        for (var c = _claimHead[node]; c >= 0; c = _claims[c].Next)
+        {
+            var other = _claims[c];
+            if (other.Vehicle == v || other.From == claim.From) continue;
+            var id = _vehicles[other.Vehicle].Id;
+            bool must;
+            if (other.Eta < 0.8 && other.Eta < claim.Eta) must = true;
+            else if (other.Rank != claim.Rank) must = other.Rank > claim.Rank && other.Eta < 6;
+            else
+            {
+                var cross = claim.HeadingX * other.HeadingY - claim.HeadingY * other.HeadingX;
+                var dot = claim.HeadingX * other.HeadingX + claim.HeadingY * other.HeadingY;
+                if (cross < -0.35) must = other.Eta < claim.Eta + 3; // from the right
+                else if (cross > 0.35) must = other.Eta < claim.Eta - 2;
+                else if (dot < -0.7 && claim.Left != other.Left) must = claim.Left && other.Eta < claim.Eta + 2.5;
+                else must = other.Eta < claim.Eta - 0.25 || (Math.Abs(other.Eta - claim.Eta) <= 0.25 && id < me.Id);
+            }
+            if (!must) continue;
+            yield = true;
+            if (other.Still < 1.5) othersWaiting = false;
+            minimum = Math.Min(minimum, id);
+        }
+        if (!yield || (me.YieldWait > 2.5 && othersWaiting && me.Id <= minimum) || me.YieldWait > 8 + me.Id % 5) return double.MaxValue;
+        var half = LengthOf(me.Kind) / 2;
+        var distance = claim.Eta * Math.Max(me.Speed, 1.5);
+        var stop = distance - Math.Clamp(_network.Stop[claim.From], 3, 10) - half;
+        if (stop < -0.5) return double.MaxValue;
+        var limit = Math.Sqrt(2 * (me.Kind == VehicleKind.Car ? CarComfort : BikeComfort) * Math.Max(0, stop));
+        if (limit < 0.5) me.YieldWait += (float)dt;
+        return limit;
+    }
+
+    private void TryOvertake(int v, int leader, double gap, double cruise, double time)
+    {
+        ref var me = ref _vehicles[v];
+        ref var other = ref _vehicles[leader];
+        if (time < me.PassUntil || other.Kind != VehicleKind.Bike || gap > 12 || other.Speed > cruise - 2 || other.AtLight) return;
+        if (NextJunction(v, 30, out _, out _) >= 0 || !OncomingClear(v, 45)) return;
+        me.PassId = other.Id;
+        me.PassUntil = time + 6;
+    }
+
+    private bool OncomingClear(int v, double reach)
+    {
+        ref var me = ref _vehicles[v];
+        var distance = -me.S;
+        for (var i = 0; i < me.RouteCount && distance < reach; i++)
+        {
+            var e = _routes[v * RouteLength + i];
+            var back = _network.Reverse[e];
+            if (back >= 0)
+                for (var o = _edgeHead[back]; o >= 0; o = _edgeNext[o])
+                    if (_vehicles[o].Kind == VehicleKind.Car) return false;
+            distance += _network.Edges[e].Length;
+        }
+        return true;
+    }
+
+    /// <summary>Distance along the route to the first connected player standing in the way.</summary>
+    private double PlayerAhead(int v, IReadOnlyList<Player> players, double lookahead, double time)
+    {
+        ref var me = ref _vehicles[v];
+        if (time < me.PassUntil && me.PassId == 0) return double.MaxValue;
+        Locate(v, out var x, out var y, out _, out _);
+        var width = me.Kind == VehicleKind.Car ? 1.6 : 0.9;
+        var best = double.MaxValue;
+        for (var p = 0; p < players.Count; p++)
+        {
+            var player = players[p];
+            if (!player.Connected) continue;
+            var (px, py) = (player.Position.X, player.Position.Y);
+            var reach = lookahead + 5;
+            if ((px - x) * (px - x) + (py - y) * (py - y) > reach * reach) continue;
+            var start = -me.S;
+            for (var i = 0; i < me.RouteCount && start < lookahead; i++)
+            {
+                var e = _routes[v * RouteLength + i];
+                var edge = _network.Edges[e];
+                var from = _network.Nodes[edge.From];
+                var (dx, dy) = (_network.DirX[e], _network.DirY[e]);
+                var along = (px - from.X) * dx + (py - from.Y) * dy;
+                var side = (py - from.Y) * dx - (px - from.X) * dy - me.Lateral;
+                if (along >= 0 && along <= edge.Length && Math.Abs(side) < width && start + along > 0)
+                {
+                    best = Math.Min(best, start + along);
+                    break;
+                }
+                start += edge.Length;
+            }
+        }
+        return best;
+    }
+
+    private bool LeadsRing(int v)
+    {
+        var at = _leaderOf[v];
+        for (var i = 0; i < 12 && at >= 0 && _vehicles[at].Speed < 0.5; i++, at = _leaderOf[at])
+        {
+            if (at == v) return true;
+            if (_vehicles[at].Id < _vehicles[v].Id) return false;
+        }
+        return false;
+    }
+
+    /// <summary>No way past: turn round in the road and drive round the block.</summary>
+    private void TurnRound(int v, DeterministicRandom random)
+    {
+        ref var me = ref _vehicles[v];
+        var at = v * RouteLength;
+        var back = _network.Reverse[_routes[at]];
+        if (back < 0 || !_network.Drivable(back, me.Kind) || _closed[back]) return;
+        me.S = Math.Max(0, _network.Edges[back].Length - me.S);
+        _routes[at] = back;
+        me.RouteCount = 1;
+        me.Previous = -1;
+        me.ObstacleWait = 0;
+        me.Lateral = Offset(back, me.Kind);
+        ExtendRoute(v, random);
+    }
+
+    private void Move(int v, double target, DeterministicRandom random, double time, double dt)
+    {
+        ref var me = ref _vehicles[v];
+        var car = me.Kind == VehicleKind.Car;
+        var speed = target > me.Speed
+            ? Math.Min(target, me.Speed + (car ? CarAccel : BikeAccel) * dt)
+            : Math.Max(target, me.Speed - (car ? CarBrake : BikeBrake) * dt);
+        me.Braking = speed < me.Speed - 0.5 * dt;
+        me.Speed = Math.Max(0, speed);
+
+        var waiting = me.Speed < 0.5 && !me.AtLight;
+        me.Wait = waiting ? me.Wait + (float)dt : me.Speed > 2 ? 0 : me.Wait;
+        if (me.Speed > 2) me.YieldWait = 0;
+
+        // a ring of vehicles waiting for each other: the oldest of them goes first
+        if (me.Wait > 3 && time >= me.IgnoreUntil && LeadsRing(v))
+        {
+            me.IgnoreId = _vehicles[_leaderOf[v]].Id;
+            me.IgnoreUntil = time + 2.5;
+        }
+
+        var at = v * RouteLength;
+        me.S += me.Speed * dt;
+        while (me.S >= _network.Edges[_routes[at]].Length)
+        {
+            if (me.RouteCount == 1)
+            {
+                me.S = _network.Edges[_routes[at]].Length;
+                me.Speed = 0;
+                break;
+            }
+            me.S -= _network.Edges[_routes[at]].Length;
+            me.Previous = _routes[at];
+            Array.Copy(_routes, at + 1, _routes, at, --me.RouteCount);
+        }
+        if (me.RouteCount < RouteLength / 2 + 4) ExtendRoute(v, random);
+
+        var lateral = Offset(_routes[at], me.Kind);
+        if (car && time < me.PassUntil) lateral -= 2.5;
+        me.Lateral += Math.Clamp(lateral - me.Lateral, -LateralSpeed * dt, LateralSpeed * dt);
+    }
+}
