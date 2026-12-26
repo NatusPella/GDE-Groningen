@@ -32,6 +32,15 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         foreach (var cell in _cells.Values) cell.Meshes.RemoveAll(m => m.Positions.Count == 0);
     }
 
+    /// <summary>A triangle of a coarse mesh, cut to the tile: an area is stored in every tile it touches.</summary>
+    private static void Coarse(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 c, float height, uint color)
+    {
+        if (Polygons.Cross(b - a, c - a) < 0) (b, c) = (c, b);
+        var piece = Polygons.ClipRect([a, b, c], Vector2.Zero, new(1000));
+        for (var i = 2; i < piece.Count; i++)
+            Geometry.Triangle(mesh, Geometry.At(piece[0], height), Geometry.At(piece[i - 1], height), Geometry.At(piece[i], height), Vector3.UnitY, color);
+    }
+
     /// <summary>The whole tile as one coarse cell: ground, water, woods, main roads, rails and large buildings.</summary>
     public BakedCell Far()
     {

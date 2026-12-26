@@ -86,7 +86,10 @@ public static class Polygons
 }
 
 /// <summary>A set of triangles that can be cut out of convex polygons, with a grid to find them.</summary>
-public sealed class TriangleSet(float bucket = 25)
+/// <param name="bucket">Grid size of the lookup.</param>
+/// <param name="low">Lowest coordinate the grid tells apart; a lake of kilometres would otherwise fill millions of buckets.</param>
+/// <param name="high">Highest coordinate the grid tells apart.</param>
+public sealed class TriangleSet(float bucket = 25, float low = -100, float high = 1100)
 {
     private readonly List<(Vector2 A, Vector2 B, Vector2 C, Vector2 Min, Vector2 Max)> _triangles = [];
     private readonly Dictionary<(int, int), List<int>> _grid = [];
@@ -106,7 +109,15 @@ public sealed class TriangleSet(float bucket = 25)
         }
     }
 
-    private int Bucket(float v) => (int)MathF.Floor(v / bucket);
+    private int Bucket(float v) => (int)MathF.Floor(Math.Clamp(v, low, high) / bucket);
+
+    /// <summary>True when the bounds of any triangle overlap the rectangle.</summary>
+    public bool Touches(Vector2 min, Vector2 max)
+    {
+        foreach (var t in _triangles)
+            if (t.Max.X > min.X && t.Min.X < max.X && t.Max.Y > min.Y && t.Min.Y < max.Y) return true;
+        return false;
+    }
 
     public bool Contains(Vector2 p)
     {

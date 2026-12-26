@@ -5,7 +5,7 @@ namespace Gde.Baker;
 
 internal sealed partial class TileBaker
 {
-    private const float FarArea = 25, ProvinceFarArea = 150, PlinthDepth = 2.5f;
+    private const float FarArea = 25, ProvinceFarArea = 70, PlinthDepth = 2.5f;
 
     private void Buildings(Table t)
     {

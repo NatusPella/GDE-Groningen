@@ -67,17 +67,18 @@ internal sealed partial class TileBaker
     private void Ground()
     {
         const float size = BakedTileFile.CellSize;
-        // with relief the grid follows the raster
-        var quads = terrain is null ? 8 : 25;
-        var step = size / quads;
         for (var cx = 0; cx < 1000 / BakedTileFile.CellSize; cx++)
         for (var cy = 0; cy < 1000 / BakedTileFile.CellSize; cy++)
         {
             var mesh = Mesh(Cell(new Vector2((cx + 0.5f) * size, (cy + 0.5f) * size)), MeshKind.Ground);
+            Vector2 corner = new(cx * size, cy * size);
+            // with relief the grid follows the raster; flat land without holes is one quad
+            var quads = terrain is not null ? 25 : _holes.Touches(corner, corner + new Vector2(size)) ? 8 : 1;
+            var step = size / quads;
             for (var x = 0; x < quads; x++)
             for (var y = 0; y < quads; y++)
             {
-                Vector2 o = new(cx * size + x * step, cy * size + y * step);
+                Vector2 o = corner + new Vector2(x, y) * step;
                 foreach (var part in _holes.Carve([o, o + new Vector2(step, 0), o + new Vector2(step, step), o + new Vector2(0, step)]))
                     Fan(mesh, part, -0.04f, Land, true);
             }
@@ -91,7 +92,7 @@ internal sealed partial class TileBaker
             foreach (var (a, b, c) in w.Triangles)
             {
                 Flat(a, b, c, w.Level, Wet, false, null, MeshKind.Water);
-                Geometry.Triangle(_farWater, Geometry.At(a, -0.2f), Geometry.At(b, -0.2f), Geometry.At(c, -0.2f), Vector3.UnitY, Wet);
+                Coarse(_farWater, a, b, c, -0.2f, Wet);
             }
             Banks(w.Ring, w.Level, w.Quay);
         }
@@ -137,7 +138,7 @@ internal sealed partial class TileBaker
             foreach (var (a, b, c) in Polygons.Triangulate(ring))
             {
                 Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
-                if (far && kind == "forest" && Inside(ring[0])) Geometry.Triangle(_far, Geometry.At(a, -0.25f), Geometry.At(b, -0.25f), Geometry.At(c, -0.25f), Vector3.UnitY, color);
+                if (far && kind == "forest") Coarse(_far, a, b, c, -0.25f, color);
             }
         }
     }

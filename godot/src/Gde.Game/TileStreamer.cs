@@ -1,3 +1,4 @@
+using System.Globalization;
 using Gde.World;
 using Godot;
 
@@ -5,12 +6,16 @@ namespace Gde.Game;
 
 /// <summary>
 /// Streams baked tiles: a worker thread reads and converts, the main thread only uploads, within a time budget.
-/// Tiles near by are loaded in full, further ones as one coarse mesh from the "far" subdirectory.
+/// Three rings: tiles near by in full, further ones as one coarse mesh from the "far" subdirectory, and up to the horizon
+/// blocks of tiles from the "horizon" subdirectory. The horizon is cut away in the shader where the finer rings are on screen.
 /// The world lives in the rendering and physics servers, without nodes.
 /// </summary>
 public sealed class TileStreamer(World3D world, string directory, BakedManifest manifest)
 {
-    private const double LoadRadius = 1600, UnloadRadius = 1900, SolidRadius = 300, FarRadius = 3000, FarUnloadRadius = 3400;
+    private const double LoadRadius = 1600, UnloadRadius = 1900, SolidRadius = 300, FarRadius = 5000, FarUnloadRadius = 5600,
+        HorizonRadius = 30000, HorizonUnloadRadius = 34000;
+    private const int Readers = 3, UploadBacklog = 48;
+    private const double Block = 1000.0 * BakedTileFile.HorizonBlock;
     private const ulong BudgetMicroseconds = 2000;
 
     private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices);
@@ -31,55 +36,82 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         public ConcavePolygonShape3D? Shape;
     }
 
+    private enum Level { Near, Far, Horizon }
+
     private sealed class Tile
     {
         public BakedTileEntry Entry = null!;
-        public bool Far, Complete, Gone;
+        public Level Level;
+        public bool Complete, Gone;
+        /// <summary>South-west corner and side length in world metres.</summary>
+        public double X, Y, Size;
         public int Pending;
         public readonly List<Cell> Cells = [];
     }
 
     private readonly Dictionary<string, Tile> _tiles = [], _far = [];
+    private readonly Dictionary<(int, int), Tile> _horizon = [];
     private readonly Queue<(Tile, Part)> _uploads = new();
-    private Task<TileData>? _reading;
-    private double _originX, _originY;
+    private readonly List<Task<TileData>> _reading = [];
+    private double _originX, _originY, _covered = -1;
+    private readonly Dictionary<(int, int), BakedTileEntry> _grid = manifest.Tiles.ToDictionary(t => (t.I, t.J));
+    private readonly List<(int X, int Y)> _blocks = Blocks(directory);
 
     private readonly Material _surface = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
     private readonly Material _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://flat.gdshader") };
+    private readonly ShaderMaterial _distant = new() { Shader = GD.Load<Shader>("res://horizon.gdshader") };
     private readonly Dictionary<InstanceKind, Mesh> _props = [];
     private readonly bool _hasFar = Directory.Exists(Path.Combine(directory, "far"));
 
     public double WorstUploadMs { get; private set; }
 
     /// <summary>True when every tile within reach of the given point is on screen.</summary>
-    public bool Settled(double x, double y) => manifest.Tiles.All(t => Distance(t, x, y) >= LoadRadius || _tiles.TryGetValue(t.Key, out var tile) && tile.Complete);
+    public bool Settled(double x, double y) =>
+        Around(x, y, LoadRadius).All(t => _tiles.TryGetValue(t.Entry.Key, out var tile) && tile.Complete);
     public int LoadedTiles => _tiles.Count;
 
-    private static double Distance(BakedTileEntry t, double x, double y)
+    private static List<(int, int)> Blocks(string directory)
     {
-        var dx = Math.Max(Math.Max(330 + 1000.0 * t.I - x, x - (1330 + 1000.0 * t.I)), 0);
-        var dy = Math.Max(Math.Max(75 + 1000.0 * t.J - y, y - (1075 + 1000.0 * t.J)), 0);
+        var horizon = Path.Combine(directory, "horizon");
+        if (!Directory.Exists(horizon)) return [];
+        return Directory.GetFiles(horizon, "*.gtl").Select(f => Path.GetFileNameWithoutExtension(f).Split('_'))
+            .Select(p => (int.Parse(p[0], CultureInfo.InvariantCulture), int.Parse(p[1], CultureInfo.InvariantCulture))).ToList();
+    }
+
+    private static double Distance(double left, double bottom, double size, double x, double y)
+    {
+        var dx = Math.Max(Math.Max(left - x, x - (left + size)), 0);
+        var dy = Math.Max(Math.Max(bottom - y, y - (bottom + size)), 0);
         return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    private static double Distance(Tile t, double x, double y) => Distance(t.X, t.Y, t.Size, x, y);
+
+    /// <summary>The tiles of the world closer than the radius; only the square around the point is looked at.</summary>
+    private IEnumerable<(BakedTileEntry Entry, double Distance)> Around(double x, double y, double radius)
+    {
+        int i0 = (int)Math.Floor((x - 330 - radius) / 1000), i1 = (int)Math.Floor((x - 330 + radius) / 1000);
+        int j0 = (int)Math.Floor((y - 75 - radius) / 1000), j1 = (int)Math.Floor((y - 75 + radius) / 1000);
+        for (var i = i0; i <= i1; i++)
+        for (var j = j0; j <= j1; j++)
+        {
+            if (!_grid.TryGetValue((i, j), out var entry)) continue;
+            var d = Distance(330 + 1000.0 * i, 75 + 1000.0 * j, 1000, x, y);
+            if (d < radius) yield return (entry, d);
+        }
     }
 
     public void Update(double x, double y, bool loading)
     {
         Unload(x, y);
-        StartRead(x, y);
-        if (_reading is { IsCompleted: true })
+        for (var i = _reading.Count - 1; i >= 0; i--)
         {
-            var data = _reading.GetAwaiter().GetResult();
-            _reading = null;
-            var tile = data.Tile;
-            if (!tile.Gone)
-            {
-                foreach (var cell in data.Cells)
-                    tile.Cells.Add(new Cell { X = 330 + 1000.0 * tile.Entry.I, Y = 75 + 1000.0 * tile.Entry.J, Centre = cell.Centre, Solid = cell.Solid, Drive = cell.Drive });
-                tile.Pending = data.Parts.Count;
-                foreach (var part in data.Parts) _uploads.Enqueue((tile, part));
-                if (tile.Pending == 0) Completed(tile);
-            }
+            if (!_reading[i].IsCompleted) continue;
+            var data = _reading[i].GetAwaiter().GetResult();
+            _reading.RemoveAt(i);
+            Accept(data);
         }
+        StartReads(x, y);
 
         var started = Time.GetTicksUsec();
         // behind the loading screen there is no frame to protect
@@ -89,48 +121,102 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (tile.Gone) continue;
             var before = Time.GetTicksUsec();
             Upload(tile, part);
-            if (--tile.Pending == 0) Completed(tile);
+            if (--tile.Pending == 0) Completed(tile, x, y);
             if (!loading) WorstUploadMs = Math.Max(WorstUploadMs, (Time.GetTicksUsec() - before) / 1000.0);
         }
+        CutHorizon(x, y);
         UpdateSolids(x, y, started);
     }
 
-    // the coarse version stays until the full one is complete
-    private void Completed(Tile tile)
+    private void Accept(TileData data)
     {
-        tile.Complete = true;
-        if (!tile.Far && _far.Remove(tile.Entry.Key, out var far)) Free(far);
+        var tile = data.Tile;
+        if (tile.Gone) return;
+        foreach (var cell in data.Cells)
+            tile.Cells.Add(new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, Drive = cell.Drive });
+        tile.Pending = data.Parts.Count;
+        foreach (var part in data.Parts) _uploads.Enqueue((tile, part));
+        // an empty tile has nothing to swap in
+        if (tile.Pending == 0) tile.Complete = true;
     }
 
-    private void StartRead(double x, double y)
+    // one version of a tile stays until the other is complete
+    private void Completed(Tile tile, double x, double y)
     {
-        if (_reading is not null || _uploads.Count > 0) return;
-        BakedTileEntry? best = null;
-        var bestDistance = LoadRadius;
-        foreach (var entry in manifest.Tiles)
+        tile.Complete = true;
+        var key = tile.Entry.Key;
+        if (tile.Level == Level.Near && _far.Remove(key, out var far)) Free(far);
+        else if (tile.Level == Level.Far && _tiles.TryGetValue(key, out var near) && Distance(near, x, y) > UnloadRadius)
         {
-            if (_tiles.ContainsKey(entry.Key)) continue;
-            var d = Distance(entry, x, y);
-            if (d >= bestDistance) continue;
-            (best, bestDistance) = (entry, d);
+            _tiles.Remove(key);
+            Free(near);
         }
-        var far = best is null && _hasFar;
-        if (far)
+    }
+
+    private void StartReads(double x, double y)
+    {
+        while (_reading.Count < Readers && _uploads.Count < UploadBacklog)
         {
-            bestDistance = FarRadius;
-            foreach (var entry in manifest.Tiles)
+            if (Next(x, y) is not var (level, entry, left, bottom, size, block)) return;
+            var tile = new Tile { Entry = entry, Level = level, X = left, Y = bottom, Size = size };
+            if (level == Level.Horizon) _horizon[block] = tile;
+            else (level == Level.Far ? _far : _tiles)[entry.Key] = tile;
+            var path = level switch
             {
-                if (_far.ContainsKey(entry.Key) || _tiles.ContainsKey(entry.Key)) continue;
-                var d = Distance(entry, x, y);
-                if (d >= bestDistance) continue;
-                (best, bestDistance) = (entry, d);
-            }
+                Level.Near => Path.Combine(directory, entry.Key + ".gtl"),
+                Level.Far => Path.Combine(directory, "far", entry.Key + ".gtl"),
+                _ => Path.Combine(directory, "horizon", entry.Key + ".gtl"),
+            };
+            _reading.Add(Task.Run(() => Read(tile, path)));
         }
-        if (best is null) return;
-        var tile = new Tile { Entry = best, Far = far };
-        (far ? _far : _tiles)[best.Key] = tile;
-        var path = far ? Path.Combine(directory, "far", best.Key + ".gtl") : Path.Combine(directory, best.Key + ".gtl");
-        _reading = Task.Run(() => Read(tile, path));
+    }
+
+    // near tiles first, then the horizon close by (it fills the whole view cheaply), then the far ring and the rest
+    private (Level, BakedTileEntry, double, double, double, (int, int))? Next(double x, double y)
+    {
+        BakedTileEntry? best = null;
+        var bestDistance = double.MaxValue;
+        foreach (var (entry, d) in Around(x, y, LoadRadius))
+            if (d < bestDistance && !_tiles.ContainsKey(entry.Key)) (best, bestDistance) = (entry, d);
+        if (best is not null) return (Level.Near, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
+
+        if (NextBlock(x, y, FarRadius) is { } close) return close;
+
+        if (_hasFar)
+            foreach (var (entry, d) in Around(x, y, FarRadius))
+                if (d < bestDistance && !_far.ContainsKey(entry.Key) && (!_tiles.TryGetValue(entry.Key, out var near) || Distance(near, x, y) > UnloadRadius))
+                    (best, bestDistance) = (entry, d);
+        if (best is not null) return (Level.Far, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
+
+        return NextBlock(x, y, HorizonRadius);
+    }
+
+    private (Level, BakedTileEntry, double, double, double, (int, int))? NextBlock(double x, double y, double radius)
+    {
+        (int X, int Y)? best = null;
+        var bestDistance = radius;
+        foreach (var block in _blocks)
+        {
+            var d = Distance(330 + Block * block.X, 75 + Block * block.Y, Block, x, y);
+            if (d < bestDistance && !_horizon.ContainsKey(block)) (best, bestDistance) = (block, d);
+        }
+        if (best is not { } found) return null;
+        var entry = new BakedTileEntry(FormattableString.Invariant($"{found.X}_{found.Y}"), found.X, found.Y);
+        return (Level.Horizon, entry, 330 + Block * found.X, 75 + Block * found.Y, Block, found);
+    }
+
+    // the horizon is drawn from where the finer rings stop: the nearest tile that is not on screen yet
+    private void CutHorizon(double x, double y)
+    {
+        var covered = _hasFar ? FarRadius : LoadRadius;
+        foreach (var (entry, d) in Around(x, y, covered))
+            if (d < covered && !(_tiles.TryGetValue(entry.Key, out var near) && near.Complete) && !(_far.TryGetValue(entry.Key, out var far) && far.Complete))
+                covered = d;
+        // the camera stands a little behind the point
+        covered = Math.Max(0, covered - 40);
+        if (Math.Abs(covered - _covered) < 5) return;
+        _covered = covered;
+        _distant.SetShaderParameter("inner", (float)covered);
     }
 
     private static Vector3 Convert(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
@@ -185,11 +271,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             arrays[(int)Mesh.ArrayType.Index] = m.Indices;
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            mesh.SurfaceSetMaterial(0, m.Kind == MeshKind.Water ? _water : _surface);
+            mesh.SurfaceSetMaterial(0, tile.Level == Level.Horizon ? _distant : m.Kind == MeshKind.Water ? _water : _surface);
             var instance = Add(cell, mesh);
-            if (m.Kind != MeshKind.BuildingNear)
+            if (m.Kind != MeshKind.BuildingNear || tile.Level != Level.Near)
                 RenderingServer.InstanceGeometrySetCastShadowsSetting(instance, RenderingServer.ShadowCastingSetting.Off);
-            if (tile.Far) return;
+            if (tile.Level != Level.Near) return;
             // one box per cell, so that near and far buildings switch at the same distance
             if (m.Kind is MeshKind.BuildingNear or MeshKind.BuildingFar or MeshKind.Detail)
                 RenderingServer.InstanceSetCustomAabb(instance, new Aabb(new Vector3(cell.Centre.X - 250, -150, cell.Centre.Y - 250), new Vector3(500, 300, 500)));
@@ -235,7 +321,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var best = float.MinValue;
         foreach (var tile in _tiles.Values)
         {
-            var (ox, oy) = (330 + 1000.0 * tile.Entry.I, 75 + 1000.0 * tile.Entry.J);
+            var (ox, oy) = (tile.X, tile.Y);
             if (x < ox - 50 || y < oy - 50 || x > ox + 1050 || y > oy + 1050) continue;
             foreach (var cell in tile.Cells)
                 if (SurfaceHeight.TryAt(cell.Drive, (float)(x - ox), (float)(y - oy), from, 1.2f, out var h)) best = Math.Max(best, h);
@@ -276,25 +362,25 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         cell.Shape = null;
     }
 
+    // one tile per frame and level
     private void Unload(double x, double y)
     {
-        Drop(_tiles, x, y, UnloadRadius);
-        Drop(_far, x, y, FarUnloadRadius);
+        // a near tile waits for its far version, unless that one is far behind
+        Drop(_tiles, x, y, t => Distance(t, x, y) is var d && d > UnloadRadius &&
+            (!_hasFar || d > UnloadRadius + 800 || _far.TryGetValue(t.Entry.Key, out var far) && far.Complete));
+        Drop(_far, x, y, t => Distance(t, x, y) > FarUnloadRadius);
+        Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonUnloadRadius);
     }
 
-    // one tile per frame
-    private static void Drop(Dictionary<string, Tile> tiles, double x, double y, double radius)
+    private static void Drop<TKey>(Dictionary<TKey, Tile> tiles, double x, double y, Func<Tile, bool> gone) where TKey : notnull
     {
-        Tile? gone = null;
-        foreach (var tile in tiles.Values)
-            if (Distance(tile.Entry, x, y) > radius)
-            {
-                gone = tile;
-                break;
-            }
-        if (gone is null) return;
-        Free(gone);
-        tiles.Remove(gone.Entry.Key);
+        foreach (var (key, tile) in tiles)
+        {
+            if (!gone(tile)) continue;
+            Free(tile);
+            tiles.Remove(key);
+            return;
+        }
     }
 
     private static void Free(Tile tile)
@@ -315,7 +401,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     public void Rebase(double x, double y)
     {
         (_originX, _originY) = (x, y);
-        foreach (var tile in _tiles.Values.Concat(_far.Values))
+        foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values))
         foreach (var cell in tile.Cells)
         {
             var place = Place(cell.X, cell.Y);
@@ -326,9 +412,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     public void Clear()
     {
-        foreach (var tile in _tiles.Values.Concat(_far.Values)) Free(tile);
+        foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values)) Free(tile);
         _tiles.Clear();
         _far.Clear();
+        _horizon.Clear();
         foreach (var prop in _props.Values) prop.Dispose();
         _props.Clear();
     }
