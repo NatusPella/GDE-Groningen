@@ -13,8 +13,6 @@ public enum ArmRule : byte { Free, Signal, Priority, Yield, Exit, Right, Unknown
 /// </summary>
 public sealed class TrafficMap
 {
-    private const int JunctionSection = 9, NavSection = 13;
-
     private readonly Dictionary<(long, long, long, long), (int Road, byte Rank)> _segments = [];
     private readonly Dictionary<((long, long), int), (ArmRule Rule, float Stop)> _arms = [];
 
@@ -39,42 +37,30 @@ public sealed class TrafficMap
     public (ArmRule Rule, float Stop) Arm(NavNode node, int road) =>
         _arms.TryGetValue((Key(node.X, node.Y), road), out var arm) ? arm : (ArmRule.Unknown, 4f);
 
-    public static TrafficMap Load(string worldDirectory, IEnumerable<string>? tileKeys = null)
+    /// <summary>Adds the road classes and junction arms of one tile.</summary>
+    public void Add(TileContent tile)
     {
-        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
-        var root = index.RootElement;
-        var map = new TrafficMap();
-        foreach (var key in tileKeys ?? root.GetProperty("cityTiles").EnumerateArray().Select(k => k.GetString()!))
+        foreach (var row in tile.Roads) AddSegment(row.A, row.B, row.Road, row.Rank);
+        if (tile.Junctions is not { } junctions) return;
+        for (var r = 0; r < junctions.Rows; r++)
         {
-            var tile = root.GetProperty("tiles").GetProperty(key);
-            var pack = root.GetProperty("packs").GetProperty(tile.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-            var blob = new byte[tile.GetProperty("len").GetInt32()];
-            using (var f = File.OpenRead(Path.Combine(worldDirectory, pack)))
+            if (junctions.Points("p", r) is not [var p, ..] || junctions.Get("a", r) is not JsonElement arms) continue;
+            foreach (var arm in arms.EnumerateArray())
             {
-                f.Position = tile.GetProperty("off").GetInt64();
-                f.ReadExactly(blob);
-            }
-            var tables = Gdt.ReadTile(blob);
-            if (tables.TryGetValue(NavSection, out var nav))
-                for (var r = 0; r < nav.Rows; r++)
-                {
-                    var p = nav.Points("p", r);
-                    if (p.Length < 2) continue;
-                    byte rank = nav.Text("cls", r) switch { "major" => 3, "normal" => 2, "minor" => 1, _ => 0 };
-                    map.AddSegment(new NavNode(p[0].X, p[0].Y), new NavNode(p[^1].X, p[^1].Y), (int)nav.Number("g", r, -1), rank);
-                }
-            if (!tables.TryGetValue(JunctionSection, out var junctions)) continue;
-            for (var r = 0; r < junctions.Rows; r++)
-            {
-                if (junctions.Points("p", r) is not [var p, ..] || junctions.Get("a", r) is not JsonElement arms) continue;
-                foreach (var arm in arms.EnumerateArray())
-                {
-                    // [road id, vertex, direction, rule, stop (m), enters]
-                    if (arm[5].GetInt32() == 0) continue;
-                    map.AddArm(new NavNode(p.X, p.Y), arm[0].GetInt32(), (ArmRule)arm[3].GetInt32(), arm[4].GetDouble());
-                }
+                // [road id, vertex, direction, rule, stop (m), enters]
+                if (arm[5].GetInt32() == 0) continue;
+                AddArm(new NavNode(p.X, p.Y), arm[0].GetInt32(), (ArmRule)arm[3].GetInt32(), arm[4].GetDouble());
             }
         }
+    }
+
+    public static TrafficMap Load(string worldDirectory, IEnumerable<string>? tileKeys = null)
+    {
+        var index = WorldIndex.Open(worldDirectory);
+        var keys = tileKeys?.ToHashSet();
+        var map = new TrafficMap();
+        foreach (var tile in WorldIndex.Read(index.Tiles.Values.Where(t => keys?.Contains(t.Key) ?? t.City).OrderBy(t => (t.I, t.J))))
+            map.Add(tile);
         return map;
     }
 }

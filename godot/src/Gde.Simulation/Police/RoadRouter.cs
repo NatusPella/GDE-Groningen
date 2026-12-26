@@ -3,7 +3,7 @@ using Gde.World;
 namespace Gde.Police;
 
 /// <summary>A* over the road graph with all buffers preallocated, so routing inside a tick does not allocate.</summary>
-internal sealed class RoadRouter
+public sealed class RoadRouter
 {
     private const double Cell = 100;
     private const int MaxExpanded = 4000;
@@ -40,6 +40,9 @@ internal sealed class RoadRouter
     private static (int, int) CellOf(double x, double y) => ((int)Math.Floor(x / Cell), (int)Math.Floor(y / Cell));
 
     public NavNode Node(int index) => _graph.Nodes[index];
+
+    /// <summary>The node at this spot, or -1.</summary>
+    public int NodeAt(NavNode spot) => _graph.FindNode(spot.X, spot.Y);
 
     /// <summary>Closest node usable by this mode within 200 m, or -1.</summary>
     public int Nearest(double x, double y, Access mode)

@@ -39,8 +39,24 @@ public sealed class WalkNetwork
     public int FirstEdge(int node) => _first[node];
     public int EndEdge(int node) => _first[node + 1];
 
+    private readonly NavGraph _graph;
+
+    /// <summary>The node at this spot, or -1.</summary>
+    public int NodeAt(double x, double y) => _graph.FindNode(x, y) is var n && n < NodeCount ? n : -1;
+
+    /// <summary>The same way as an edge of another network, or -1.</summary>
+    public int Find(WalkNetwork other, int edge)
+    {
+        var (a, b) = (NodeAt(other._x[other._from[edge]], other._y[other._from[edge]]), NodeAt(other._x[other._to[edge]], other._y[other._to[edge]]));
+        if (a < 0 || b < 0) return -1;
+        for (var e = _first[a]; e < _first[a + 1]; e++)
+            if (_to[e] == b) return e;
+        return -1;
+    }
+
     public WalkNetwork(NavGraph graph)
     {
+        _graph = graph;
         var nodes = graph.Nodes.Count;
         _x = new double[nodes];
         _y = new double[nodes];
