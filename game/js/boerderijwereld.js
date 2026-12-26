@@ -386,6 +386,12 @@ function volgWerktuigen(w, dt) {
     imp.x = hx - Math.cos(imp.hoek) * (d.achter - 0.3 + (trailer ? 0.2 : 0));
     imp.y = hy - Math.sin(imp.hoek) * (d.achter - 0.3 + (trailer ? 0.2 : 0));
     zetWerktuigPose(w, imp, rig.hef === 'omlaag');
+    // bewegende delen, hoe vol (de zaaimachine loopt leeg naarmate het veld af is) en kapot (de trekker is total loss)
+    const set = WT.werkSet(rig, recFrom(getBedrijf(), muid), recFrom(getBedrijf(), imp.uid));
+    const ws = v._werkVeld ? werkOp(v._werkVeld) : null;
+    W3.zetKapot(imp.group, !!v.wrecked);
+    W3.animeerWerktuig(imp.group, dt, { snelheid: v.speed, werkt: !!set && WT.werktNu(set, rig), rustig: reducedMotion() });
+    if (ws && ws.werk && set && ws.taak === set.taak) W3.zetVulling(imp.group, 1 - WT.aandeelKlaar(ws.werk));
     if (trailer) W3.zetLading(imp.group, rig.lading ? rig.lading.kg / WT.AANHANGER_KG : 0, rig.lading && rig.lading.gewas);
   }
 }
@@ -1751,6 +1757,9 @@ function syncGastWerktuigen(w, dt) {
     e.group.position.set(e.x, grond(w, e.x, e.y), e.y);
     e.group.rotation.y = -e.hoek + Math.PI / 2;
     W3.zetHef(e.group, q.omlaag);
+    const verzet = e.vorig ? Math.hypot(e.x - e.vorig.x, e.y - e.vorig.y) / Math.max(dt, 0.001) : 0;
+    e.vorig = { x: e.x, y: e.y };
+    W3.animeerWerktuig(e.group, dt, { snelheid: verzet, werkt: q.omlaag && verzet > 0.3, rustig: reducedMotion() });
     if (q.soort === 'aanhanger') W3.zetLading(e.group, q.lading, gewasVanNr(q.gewas));
   }
   for (const [sl, e] of [...gastWerktuigen]) if (!nu.has(sl)) { W3.ruimWerktuig(e.group); gastWerktuigen.delete(sl); }
