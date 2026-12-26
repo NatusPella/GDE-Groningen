@@ -7,6 +7,7 @@ public partial class Car : CharacterBody3D
 
     public override void _Ready()
     {
+        AddToGroup("player"); // the HUD follows this node and the save stores it
         Box(new Vector3(1.9f, 0.7f, 4.2f), new Vector3(0, 0, 0), new Color("e0a92b"));
         Box(new Vector3(1.7f, 0.6f, 2.0f), new Vector3(0, 0.65f, 0.3f), new Color("2b3a4a"));
         foreach (var x in new[] { -0.95f, 0.95f })

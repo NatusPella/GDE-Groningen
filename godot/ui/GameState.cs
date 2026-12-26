@@ -22,6 +22,15 @@ public static class GameState
     public static void SetWanted(int stars) { Wanted = Math.Clamp(stars, 0, 5); Changed?.Invoke(); }
     public static void SetObjective(string text) { Objective = text ?? ""; Changed?.Invoke(); }
     public static void SetPrompt(string text) { Prompt = text ?? ""; Changed?.Invoke(); }
+    public static void Restore(int money, int health, float clock)
+    {
+        Money = money;
+        Health = health;
+        Wanted = 0;
+        ClockMinutes = clock;
+        Changed?.Invoke();
+    }
+
     public static void Say(string text) => Notice?.Invoke(text);
 
     public static void Tick(double delta) => ClockMinutes = (ClockMinutes + (float)delta * GameMinutesPerSecond) % (24 * 60);

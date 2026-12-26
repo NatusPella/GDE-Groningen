@@ -13,6 +13,7 @@ public partial class UiRoot : CanvasLayer
     private ProgressBar _health;
     private Control _objectiveCard, _promptCard, _noticeCard, _starsCard, _speedCard;
     private PauseMenu _menu;
+    private TitleScreen _title;
     private readonly Queue<string> _notices = new();
     private double _noticeLeft;
     private Vector3 _last;
@@ -69,8 +70,12 @@ public partial class UiRoot : CanvasLayer
         Place(screen, _noticeCard, Middle, Begin);
         _noticeCard.Visible = false;
 
-        _menu = new PauseMenu { ProcessMode = ProcessModeEnum.Always, PlayerPose = Pose };
+        _menu = new PauseMenu { ProcessMode = ProcessModeEnum.Always, PlayerPose = Pose, Player = () => GetTree().GetFirstNodeInGroup("player") as Node3D };
+        _menu.Closed = () => { if (_title != null) _title.Visible = true; };
         AddChild(_menu);
+        Settings.Apply();
+        // screenshot and test runs start in the game at once
+        if (OS.GetCmdlineUserArgs().Length == 0 || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--title") >= 0) CallDeferred(MethodName.ShowTitle);
 
         GameState.Changed += Refresh;
         GameState.Notice += _notices.Enqueue;
@@ -82,6 +87,33 @@ public partial class UiRoot : CanvasLayer
             if (arg.StartsWith("--menu=")) _menu.CallDeferred(PauseMenu.MethodName.Open, arg.Substring(7).ToInt()); // for screenshots
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--menushot=")) _menuShot = arg.Substring(11);
+    }
+
+    private void ShowTitle()
+    {
+        _menu.TitleMode = true;
+        GetTree().Paused = true;
+        _title = new TitleScreen { ProcessMode = ProcessModeEnum.Always, NewGame = StartGame };
+        _title.Continue = () =>
+        {
+            StartGame();
+            SaveGame.Load(GetTree().GetFirstNodeInGroup("player") as Node3D);
+        };
+        _title.OpenSettings = () =>
+        {
+            _title.Visible = false;
+            _menu.Open(6);
+        };
+        AddChild(_title);
+        MoveChild(_title, _menu.GetIndex()); // the menu opens above the title screen
+    }
+
+    private void StartGame()
+    {
+        _menu.TitleMode = false;
+        _title.QueueFree();
+        _title = null;
+        GetTree().Paused = false;
     }
 
     public override void _ExitTree()
@@ -130,7 +162,8 @@ public partial class UiRoot : CanvasLayer
     public override void _Process(double delta)
     {
         if (_menuShot != null && ++_shotFrames > 60) { GetViewport().GetTexture().GetImage().SavePng(_menuShot); GetTree().Quit(); }
-        _hud.Visible = !_menu.Visible;
+        _hud.Visible = !_menu.Visible && _title == null;
+        _map.Visible = Settings.Minimap;
         if (GetTree().Paused) return;
         GameState.Tick(delta);
         _clock.Text = GameState.Clock;

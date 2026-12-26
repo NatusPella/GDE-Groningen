@@ -18,6 +18,9 @@ public partial class PauseMenu : Control
     };
 
     public Func<(Vector2 Position, float Heading)> PlayerPose;
+    public Func<Node3D> Player;
+    public Action Closed;
+    public bool TitleMode; // before a game starts only the settings are reachable
 
     private int _tab, _part;
     private readonly List<Button> _tabButtons = new();
@@ -70,18 +73,21 @@ public partial class PauseMenu : Control
     public void Close()
     {
         Visible = false;
-        GetTree().Paused = false;
+        GetTree().Paused = TitleMode;
+        Closed?.Invoke();
     }
 
     public void Show(int tab, int part)
     {
         _tab = Mathf.PosMod(tab, Tabs.Length);
         _part = Mathf.Clamp(part, 0, Tabs[_tab].Parts.Length - 1);
+        for (var i = 0; i < _tabButtons.Count; i++) _tabButtons[i].Visible = !TitleMode || i == Tabs.Length - 1;
         for (var i = 0; i < _tabButtons.Count; i++)
             _tabButtons[i].AddThemeStyleboxOverride("normal", UiTheme.Sheet(i == _tab ? UiTheme.Yellow : UiTheme.Paper, 3));
 
         foreach (var child in _side.GetChildren()) { _side.RemoveChild(child); child.QueueFree(); }
-        var parts = Tabs[_tab].Parts;
+        var parts = TitleMode ? new[] { "Instellingen", "Besturing", "Over" } : Tabs[_tab].Parts;
+        _part = Mathf.Min(_part, parts.Length - 1);
         _side.Visible = parts.Length > 1;
         Button current = null;
         for (var i = 0; i < parts.Length; i++)
@@ -116,10 +122,21 @@ public partial class PauseMenu : Control
                 Action(page, "Verder spelen", Close, true);
                 break;
             case "Instellingen":
-                Toggle(page, "Volledig scherm", DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen,
-                    on => DisplayServer.WindowSetMode(on ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed));
-                Toggle(page, "Beeld vasthouden op het scherm (vsync)", DisplayServer.WindowGetVsyncMode() == DisplayServer.VSyncMode.Enabled,
-                    on => DisplayServer.WindowSetVsyncMode(on ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled));
+                Toggle(page, "Volledig scherm", Settings.Fullscreen, on => Settings.Fullscreen = on);
+                Toggle(page, "Vaste beeldsnelheid (vsync)", Settings.VSync, on => Settings.VSync = on);
+                Toggle(page, "Minikaart", Settings.Minimap, on => Settings.Minimap = on);
+                Slider(page, "Geluid", 0, 1, Settings.Volume, value => Settings.Volume = value);
+                Slider(page, "Grootte van menu en HUD", 0.8f, 1.4f, Settings.Scale, value => Settings.Scale = value);
+                break;
+            case "Opslaan":
+                var status = UiTheme.Text(SaveGame.Exists ? "Er staat een opgeslagen spel." : "Er is nog niets opgeslagen.");
+                page.AddChild(status);
+                Action(page, "Spel opslaan", () => status.Text = SaveGame.Write(Player?.Invoke()) ? "Opgeslagen." : "Opslaan is niet gelukt.", true);
+                Action(page, "Opgeslagen spel laden", () =>
+                {
+                    if (SaveGame.Load(Player?.Invoke())) Close();
+                    else status.Text = "Laden is niet gelukt.";
+                });
                 break;
             case "Besturing":
                 foreach (var line in new[] { "Rijden: W A S D of de pijltjes", "Menu: Esc", "Kaart: M", "Terug: Backspace", "Tabblad wisselen: Q en E, of de schouderknoppen" })
@@ -145,6 +162,14 @@ public partial class PauseMenu : Control
         page.AddChild(button);
     }
 
+    private static void Slider(Control page, string text, float min, float max, float value, Action<float> run)
+    {
+        page.AddChild(UiTheme.Text(text));
+        var slider = new HSlider { MinValue = min, MaxValue = max, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(280, 24), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        slider.ValueChanged += v => run((float)v);
+        page.AddChild(slider);
+    }
+
     private static void Toggle(Control page, string text, bool on, Action<bool> run)
     {
         var button = UiTheme.Button($"{text}: {(on ? "aan" : "uit")}", false, 20);
@@ -162,7 +187,9 @@ public partial class PauseMenu : Control
     {
         var key = @event is InputEventKey { Pressed: true, Echo: false } k ? k.PhysicalKeycode : Key.None;
         var pad = @event is InputEventJoypadButton { Pressed: true } j ? j.ButtonIndex : JoyButton.Invalid;
+        if (TitleMode && !Visible) return; // the title screen has its own buttons
         if (key == Key.Escape || pad == JoyButton.Start) { if (Visible) Close(); else Open(); }
+        else if (TitleMode) { if (key == Key.Backspace || pad == JoyButton.B) Close(); else return; }
         else if (key == Key.M || pad == JoyButton.Back) { if (Visible && _tab == 1) Close(); else Open(1); }
         else if (!Visible) return;
         else if (key == Key.Q || pad == JoyButton.LeftShoulder) Show(_tab - 1, 0);
