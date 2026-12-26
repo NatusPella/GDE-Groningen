@@ -8,6 +8,7 @@
 //           alles (rooktest 21-11, docs/COOP-SWEEP-21-11.md: host + 2 gasten, ping, waypoint, outfit, tuning, bezit, winkel, bijbaan, cutscene)
 //           samenqa (samen-qa 24-11: groepswarp, wolf, levende stad, bushalte, raakbevestiging, zitpose; host + 1 gast)
 //           boeren (#1476: host en gast elk op een eigen perceel, de gast laadt en lost met E; host + 1 gast, route direct)
+//           voetbal (de host nodigt uit bij de spelerspoort van de Euroborg, de gast zegt J, drie ballen op doel, de gast stopt; host + 1 gast)
 //           rijden (F3b: host en gast elk een eigen auto in hetzelfde gebied, daarna de gast als passagier met het stuur; host + 1 gast)
 //           samenbaan (F3b: de taxi samen: de host rijdt, de gast zegt J en rijdt mee, de rit betaalt elke meespeler het volle loon; host + 1 of 2 gasten)
 //           ovgast (F3z: bus en trein met een echte gast: de Streekbus met J, E-kaartjes en O-deuren, één halte mee en uit; de trein in, één station mee en uit; host + 1 gast)
@@ -158,6 +159,8 @@ const P = {
   // samen-qa 24-11: wat op 23-11 alleen puur getest was, in twee echte vensters (host + 1 gast, route direct): mensen tegenover elkaar, groepswarp (M11, M20, M06-vluchtboot), de wolf (beet per speler), levende stad (straatgebeurtenis), een lijnbus bij de halte, raakbevestiging voor de kogel van een gast (#1290) en de zitpose bij het meerijden (gastrit)
   // --fasen=qadier,qastad: alleen die fasen achter elkaar (korter, minder geheugen: een warp laadt een tweede stuk wereld)
   samenqa: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, samenQaProgramma(me, arg('fasen', ''))])),
+  // samen voetballen: de host nodigt uit bij de spelerspoort, de gast doet mee (J), schiet-scenario en de gast stapt uit (host + 1 gast, route direct)
+  voetbal: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'voetbal', { s: 110, weg: 65 }], [130, 'wacht', { s: 30 }], ...(me === 'host' ? [[170, 'stopHost', {}]] : [])]])),
   // samen boeren (#1476, S2): host en gast bewerken elk een perceel tegelijk, de gast laadt bij het erf en lost bij de afnemer met E (host + 1 gast, route direct)
   boeren: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'boeren', { s: 300 }], [312, 'wacht', { s: 4 }]]])),
   // F3b (#1474): samen rijden (elk een eigen auto, daarna meerijden met het stuur) en een bijbaan samen (de taxi); keuring: samen_check.mjs

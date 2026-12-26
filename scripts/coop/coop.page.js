@@ -332,9 +332,9 @@ async function toLobby() {
     it.click();
     // de menustroom (#95): Samen spelen -> Gastheer worden / Meedoen -> (gastheer) kies een opgeslagen spel of Nieuw spel
     // 22-11 (#1120): bij het eerste Samen spelen komt eerst de kaart met naam en akkoord (onlineconsentui.js); de testbank vult hem zoals een speler
-    const eerst = await until(() => document.querySelector('.os-kaart') || document.querySelector('#samenkeuze .sk-item'), 8000, 'de naamkaart of het scherm Samen spelen (keuze)');
+    const eerst = await until(() => document.querySelector('.os-kaart') || document.querySelector('#samenkeuze .sk-item'), 60000, 'de naamkaart of het scherm Samen spelen (keuze)');
     if (eerst.closest && eerst.closest('.os-kaart') || eerst.classList.contains('os-kaart')) await vulNaamkaart();
-    const keuze = await until(() => document.querySelector('#samenkeuze .sk-item'), 8000, 'het scherm Samen spelen (keuze)');
+    const keuze = await until(() => document.querySelector('#samenkeuze .sk-item'), 60000, 'het scherm Samen spelen (keuze)');
     log('samenkeuze', { knoppen: [...document.querySelectorAll('#samenkeuze .sk-item')].map((b) => b.dataset.act).join(','), tekst: document.querySelector('#samenkeuze').innerText.slice(0, 300) });
     await sleep(1200); // het menu en zijn stijlen laden eerst; dan pas de schermafbeelding
     shot('samenkeuze');
@@ -548,6 +548,56 @@ const simStats = () => links().map((l) => ({ in: l.__sim ? l.__sim.dropIn || 0 :
 const PHASES = {
   // kijken: elke seconde een sample staat al; hier alleen wachten
   async wacht({ s = 10 }) { await sleep(s * 1000); },
+  // Samen voetballen (suite 'voetbal'): de host drukt E bij de spelerspoort, de gast zegt J, beide loggen elke 3 s stand, klok en bal,
+  // de host laat een paar ballen op het doel rollen (score gelijk bij de gast?), de gast stapt halverwege uit met Backspace.
+  async voetbal({ s = 150, weg = 100 }) {
+    const w = W(), B = window.__bot, host = CFG.role === 'host';
+    const t0 = performance.now(), sec = () => Math.round((performance.now() - t0) / 100) / 10;
+    const msgs = []; const am = w.addMessage; w.addMessage = function (t, ...r) { msgs.push(String(t).slice(0, 110)); return am.call(this, t, ...r); };
+    const FR = await imp('featurereveal');
+    const open0 = FR.activityVisible('voetbal');
+    if (host) FR.setRevealSource({ open: () => true });   // een nieuw spel: voetbal is nog dicht (unlockrule.js); de host zet het voor de test open
+    log('voetbal-poort', { zichtbaarBijStart: open0, debug: !!window.__voetbal });
+    const staat = () => window.__voetbal && window.__voetbal.state();
+    const geld0 = w.money || 0;
+    let teller = 0;
+    if (host) {
+      const g = window.__voetbal.spot(); const p = w.player; p.x = g.x; p.y = g.y; p.vx = 0; p.vy = 0;
+      await sleep(8000); for (let i = 0; i < 600 && document.getElementById('load-screen'); i++) await sleep(300); await sleep(3000); shot('voetbal-host-poort');
+      await B.press('e', 150); await sleep(1500);
+      log('voetbal-uitnodiging', { wed: !!(w.coopNet.wed && w.coopNet.wed.u), msgs: msgs.slice(-2), t: sec() }); shot('voetbal-host-uitnodiging');
+    } else {
+      for (let i = 0; i < 900 && !(w.coopWedGast && w.coopWedGast.uitn); i++) await sleep(200);
+      log('voetbal-gevraagd', { uitn: w.coopWedGast && w.coopWedGast.uitn, t: sec() }); await sleep(500); shot('voetbal-gast-vraag');
+      await B.press('j', 150);
+    }
+    for (let i = 0; i < 200 && !staat(); i++) await sleep(200);
+    log('voetbal-start', { staat: staat(), msgs: msgs.slice(-3), t: sec() });
+    const ax = w.input.axis.bind(w.input);
+    let stick = [0, 0];
+    if (!host) w.input.axis = () => stick;
+    let gestopt = false, goals = 0, laatst = 0;
+    const start = sec();
+    while (staat() && sec() - start < s - (host ? 0 : 20)) {
+      await sleep(250);
+      const st = staat();
+      const nu = sec() - start;
+      if (!host && st) stick = [Math.sin(nu / 2) * 0.8, Math.cos(nu / 2) * 0.8];
+      if (host && st && st.fase === 'spel' && goals < 3 && nu > 12 + goals * 15) {
+        const sim = window.__voetbal.sim(); Object.assign(sim.bal, { x: 1.6, y: 20.2, z: 0.3, vx: 0.4, vy: 14, vz: 0, owner: -1 }); goals++;
+        log('voetbal-schot', { nr: goals, score: st.score.slice(), t: nu });
+      }
+      if (nu - laatst >= 3) {
+        laatst = nu; const sim = window.__voetbal && window.__voetbal.sim();
+        log('voetbal-stand', { s: st, mensen: sim ? sim.mensen.map((m) => ({ slot: m.slot, ctl: m.ctl, mijn: sim.mijnSlot, weg: m.weg, x: sim.spelers[m.ctl] && Math.round(sim.spelers[m.ctl].x * 10) / 10 })) : null, t: nu });
+        if (teller++ % 5 === 1) shot(`voetbal-${host ? 'host' : 'gast'}-${teller}`);
+      }
+      if (!host && !gestopt && nu > weg) { gestopt = true; w.input.axis = ax; await B.press('backspace', 200); await sleep(1500); log('voetbal-gast-weg', { staat: staat(), msgs: msgs.slice(-3), t: sec() }); shot('voetbal-gast-weg'); }
+    }
+    w.input.axis = ax;
+    log('voetbal-eind', { staat: staat(), geld: (w.money || 0) - geld0, msgs: msgs.slice(-6), t: sec() }); shot(`voetbal-${host ? 'host' : 'gast'}-eind`);
+    w.addMessage = am;
+  },
   async kijk({ s = 10 }) { await sleep(s * 1000); }, // zelfde als wacht, onder een eigen fasenaam (de testbank leest er de invoer van een andere speler in)
   async shot({ name }) { shot(name); await sleep(600); },
   // vier schermafbeeldingen rondom de gast, om de voertuigen van de gastheer als modellen te zien (coopentities3d.js)

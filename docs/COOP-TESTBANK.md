@@ -61,6 +61,7 @@ Een worktree heeft geen `node_modules`: wijs `ELECTRON_EXE` naar de Electron van
 | `gastkant_434` (uitgebreid) | het laatste deel `gastbestuur`: de Electron-gast stapt met E in een vrije auto naast zich (de gescripte gastheer draait `coopbestuur.js` met eenvoudige natuurkunde), rijdt met de stick (meer dan 30 m, 15 m/s), remt met Spatie en stapt met E uit; `gastbestuur-*.png` | 1 |
 | `gastkant_428` (`scripts/coop/gastkant_428.mjs`) | alle delen van #428 na elkaar (voertuigen met deuren, toeter en sirene; boten, treinen en bruggen; voetgangers, dode en vechtende mensen, dieren, lichten, sprekers en objecten), één Electron tegelijk, schermafbeeldingen in `voertuigen/`, `varen/` en `wereld/` | 1 |
 | `basis` met veel gasten (`--gasten=0 --mock=7` of `--mock=15`) | de gastheer in Electron met 7 of 15 headless gasten: het testbankprogramma klikt eerst "Tot 16 spelers" en laat dan pas de gasten komen; controleert dat iedereen iedereen ziet, de klok en geen desync | 1 |
+| `voetbal` | samen voetballen (Euroborg): de host drukt E bij de spelerspoort, de gast zegt J, beide loggen om de 3 s fase, klok, stand, bal en wie welke speler bestuurt; de host legt drie ballen voor het doel en de gast stopt halverwege met Backspace. De test zet de verhaalpoort zelf open (in een nieuw spel is voetbal dicht). Geen eigen keuring: lees `events.jsonl` en de schermafbeeldingen | 2 |
 | `touch` | de gast met `--url-flags=touch=1`: de aanraakstick stuurt Tessa (half, vol, los) | 2 |
 
 ## Playtest-simulatie: `scripts/coop/playtest_sim.mjs`
