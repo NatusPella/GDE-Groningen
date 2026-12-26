@@ -25,16 +25,23 @@ public sealed partial class TrafficSystem
 
     private void InitDriving(int capacity)
     {
-        _edgeHead = new int[_network.EdgeCount];
-        _claimHead = new int[_network.Nodes.Length];
+        // grown with room to spare: a new network comes with every move to other tiles
+        Grow(ref _edgeHead, _network.EdgeCount);
+        Grow(ref _claimHead, _network.Nodes.Length);
         Array.Fill(_edgeHead, -1);
         Array.Fill(_claimHead, -1);
+        if (_edgeNext is { Length: > 0 }) return;
         _edgeNext = new int[capacity];
         _usedEdges = new int[capacity];
         _usedNodes = new int[capacity * 2];
         _claims = new Claim[capacity * 2];
         _claimOf = new int[capacity];
         _leaderOf = new int[capacity];
+    }
+
+    private static void Grow<T>(ref T[] array, int needed)
+    {
+        if (array is null || array.Length < needed) array = new T[needed + needed / 2];
     }
 
     private static double LengthOf(VehicleKind kind) => kind == VehicleKind.Car ? CarLength : BikeLength;

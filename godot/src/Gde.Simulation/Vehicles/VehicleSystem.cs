@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Combat;
 
 namespace Gde.Vehicles;
 
@@ -72,12 +73,21 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     public void On(IEvent happened, SimContext context)
     {
+        if (happened is VehicleStruck struck) Shot(struck, context);
         if (happened is not PlayerLeft left || context.Find(left.Player) is { Connected: true }) return;
         if (VehicleOf(left.Player) is not { } v) return;
         var seat = v.SeatOf(left.Player);
         v.Occupants[seat] = null;
         if (seat == 0) v.Input = default;
         context.Publish(new VehicleExited(left.Player, v.Id));
+    }
+
+    /// <summary>Gunfire takes health straight off (combat.js); combat has scaled it already.</summary>
+    private void Shot(VehicleStruck struck, SimContext context)
+    {
+        if (Find(struck.Vehicle) is not { Wrecked: false } v || struck.Damage <= 0) return;
+        v.Health = Math.Max(0, v.Health - struck.Damage);
+        if (v.Health <= 0) Wreck(v, context);
     }
 
     private static void Refuse(PlayerId player, string reason, SimContext context) =>

@@ -138,8 +138,7 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
             case VehicleEntered { Seat: 0 } e: _drivers[e.Vehicle] = e.Player; break;
             case VehicleWrecked e when _drivers.Remove(e.Vehicle, out var driver): Add(driver, "wrecks", 1, context); break;
             case WantedChanged e: Wanted(e, context); break;
-            case Gde.Police.PlayerArrested e: Caught(e.Player, "opgepakt", context); break;
-            case Gde.Economy.PlayerArrested e: Caught(e.Player, "opgepakt", context); break;
+            case PlayerArrested e: Caught(e.Player, "opgepakt", context); break;
             case PlayerDowned e: Caught(e.Player, "wasted", context); break;
             case PoliceNotice e when e.Text == PoliceText.CameraFine: Unlock(e.Player, "geflitst", context); break;
             case MoneyChanged { Delta: < 0 } e when e.Reason == Gde.Economy.Texts.Land: Unlock(e.Player, "bz_perceel", context); break;

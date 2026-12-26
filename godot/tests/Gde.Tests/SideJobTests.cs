@@ -229,7 +229,7 @@ public static class SideJobTests
     {
         var game = new Game();
         game.Start("bezorger");
-        game.Sim.Publish(new WantedLevelChanged(One, 2));
+        game.Sim.Publish(new WantedChanged(One, 2));
         game.Step(4);
         Check.Equal(1, game.Count<JobFailed>(), "wanted ends the shift");
         Check.That(game.Jobs.RunOf(One) is null, "gone");

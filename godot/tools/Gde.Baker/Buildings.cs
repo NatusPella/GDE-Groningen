@@ -13,11 +13,11 @@ internal sealed partial class TileBaker
         {
             // a shape is written into every tile it touches; only the tile of its first point draws it
             if (t.Points("pts", row) is not [var first, ..] points || !Inside(first)) continue;
-            Building(t, row, Ring(points));
+            Building(t, row, Ring(points), heroes.At(first));
         }
     }
 
-    private void Building(Table t, int row, List<Vector2> ring)
+    private void Building(Table t, int row, List<Vector2> ring, Replaced replaced)
     {
         if (ring.Count < 3) return;
         var area = Polygons.Area(ring);
@@ -34,20 +34,16 @@ internal sealed partial class TileBaker
         var pitched = ridge - eave > 0.5f && shape != "flat";
         if (!pitched) eave = Math.Max(eave, ridge);
         var look = style.For(t, row, wx, wy, eave, area, pitched);
-        var landmark = t.Text("landmark", row);
-        // the Forum is clad in pale natural stone, which the measured colour (a shaded photo) misses
-        if (landmark == "Forum Groningen") look = look with { Wall = Style.Rgb(0xcfc0a4) };
-
         var ground = Terrain(centre);
         var wet = _water.Contains(centre) || ring.Exists(p => _water.Contains(p));
         if (look.Kind == "houseboat") (ground, wet) = (WaterLevelAt(centre, ground - 2.3f), false);
-        if (landmark.Length > 0 && Landmark(landmark, look, ring, centre, ground, ref eave, ref ridge)) return;
 
         var cell = Cell(centre);
-        var near = Mesh(cell, MeshKind.BuildingNear);
+        // a landmark model takes over what is seen; the walls to bump into stay those of the footprint
+        var near = replaced == Replaced.None ? Mesh(cell, MeshKind.BuildingNear) : new BakedMesh { Kind = MeshKind.BuildingNear };
         var solid = Mesh(cell, MeshKind.Collision);
-        var far = area >= FarArea ? Mesh(cell, MeshKind.BuildingFar) : null;
-        var province = area >= ProvinceFarArea ? _far : null;
+        var far = area >= FarArea && replaced != Replaced.Everything ? Mesh(cell, MeshKind.BuildingFar) : null;
+        var province = area >= ProvinceFarArea && replaced != Replaced.Everything ? _far : null;
 
         var wallColor = Style.WithSurface(look.Wall, look.WallSurface | (look.Style << 4) | (look.Shop ? Surface.Shop : 0));
         var plain = Style.WithSurface(look.Wall, Surface.Brickwork);

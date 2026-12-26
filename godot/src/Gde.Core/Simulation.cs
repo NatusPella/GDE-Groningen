@@ -29,6 +29,12 @@ public interface ISystem
     JsonNode? Save() => null;
 
     void Load(JsonNode data) { }
+
+    /// <summary>
+    /// Forget what belongs to the game in progress and is not saved. Runs before every load; a system
+    /// whose section is missing is then given the state it had when it was added.
+    /// </summary>
+    void Reset() { }
 }
 
 public sealed class SimContext(Simulation simulation)
@@ -38,6 +44,8 @@ public sealed class SimContext(Simulation simulation)
     public DeterministicRandom Random => simulation.Random;
     public IReadOnlyList<Player> Players => simulation.Players;
     public Player? Find(PlayerId id) => simulation.Find(id);
+    /// <summary>The shared clock, or null in a simulation without one.</summary>
+    public IClock? Clock => simulation.Clock;
     public void Publish(IEvent happened) => simulation.Publish(happened);
 }
 
@@ -51,6 +59,9 @@ public sealed class Simulation
     private readonly Queue<ICommand> _commands = new();
     private List<IEvent> _pending = [], _dispatching = [];
     private readonly SimContext _context;
+    private readonly Dictionary<string, JsonNode> _pristine = [];
+    /// <summary>Sections of a loaded save that no system has claimed (yet); they are saved again as they were.</summary>
+    private readonly Dictionary<string, JsonNode> _unclaimed = [];
 
     public Simulation(ulong seed = 1)
     {
@@ -69,7 +80,13 @@ public sealed class Simulation
     {
         if (_systems.Any(s => s.Key == system.Key)) throw new InvalidOperationException($"duplicate system {system.Key}");
         _systems.Add(system);
+        if (system is IClock clock) Clock = clock;
+        if (system.Save() is { } empty) _pristine[system.Key] = empty;
+        // a system wired in after a load still gets its section
+        if (_unclaimed.Remove(system.Key, out var saved)) system.Load(saved);
     }
+
+    public IClock? Clock { get; private set; }
 
     public Player Join(PlayerId id, string name)
     {
@@ -125,6 +142,7 @@ public sealed class Simulation
         var systems = new JsonObject();
         foreach (var s in _systems)
             if (s.Save() is { } data) systems[s.Key] = data;
+        foreach (var (key, data) in _unclaimed) systems[key] = data.DeepClone();
         return new JsonObject { ["version"] = 1, ["tick"] = TickCount, ["random"] = Random.State, ["players"] = players, ["systems"] = systems };
     }
 
@@ -132,6 +150,9 @@ public sealed class Simulation
     {
         TickCount = save["tick"]!.GetValue<long>();
         Random.State = save["random"]!.GetValue<ulong>();
+        _commands.Clear();
+        _pending.Clear();
+        _dispatching.Clear();
         _players.Clear();
         foreach (var p in save["players"]!.AsArray())
             _players.Add(new Player(new PlayerId(p!["id"]!.GetValue<int>()), p["name"]!.GetValue<string>())
@@ -140,7 +161,15 @@ public sealed class Simulation
                 Heading = p["heading"]!.GetValue<double>(),
                 Connected = false,
             });
+        var sections = save["systems"]!.AsObject();
+        _unclaimed.Clear();
+        foreach (var (key, data) in sections)
+            if (data is not null && !_systems.Any(s => s.Key == key)) _unclaimed[key] = data.DeepClone();
         foreach (var s in _systems)
-            if (save["systems"]![s.Key] is { } data) s.Load(data);
+        {
+            s.Reset();
+            if (sections[s.Key] is { } data) s.Load(data);
+            else if (_pristine.TryGetValue(s.Key, out var empty)) s.Load(empty.DeepClone());
+        }
     }
 }

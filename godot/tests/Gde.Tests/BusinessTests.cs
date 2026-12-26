@@ -110,8 +110,8 @@ public static class BusinessTests
         w.Happen(new JobPaid(One, 1, 100));
         Check.Equal(before + 35, w.Money(One), "wage bonus");
 
-        w.Happen(new WantedLevelChanged(One, 2));
-        w.Happen(new WantedLevelChanged(One, 1));
+        w.Happen(new WantedChanged(One, 2));
+        w.Happen(new WantedChanged(One, 1));
         Check.Equal(98.0, rep.Score(One), "only a rise counts");
         for (var i = 0; i < 25; i++) w.Happen(new ReputationDeed(One, -5));
         Check.Equal(1.5, rep.HeatFactor(One));

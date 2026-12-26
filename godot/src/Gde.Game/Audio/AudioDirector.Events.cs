@@ -38,7 +38,7 @@ public sealed partial class AudioDirector
             case WantedChanged e when e.Player == _me && e.Previous is > 0 and < ScoreDirector.FlightStars && e.Stars >= ScoreDirector.FlightStars:
                 PoliceBark("achtervolging", SpeechClass.React);
                 break;
-            case Police.PlayerArrested e when e.Player == _me: PoliceBark("aangehouden", SpeechClass.Job); break;
+            case PlayerArrested e when e.Player == _me: PoliceBark("aangehouden", SpeechClass.Job); break;
         }
     }
 

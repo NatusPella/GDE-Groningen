@@ -208,6 +208,9 @@ public sealed class VoteSystem : ISystem
         if (v.Kind == VoteKind.Kick && outcome == VoteOutcome.Yes) context.Publish(new PlayerVotedOut(v.Target));
     }
 
+    /// <summary>Cooldowns belong to the game that was running: its ticks mean nothing in a loaded one.</summary>
+    public void Reset() => _kickProposedAt.Clear();
+
     public JsonNode Save()
     {
         var votes = new JsonArray();

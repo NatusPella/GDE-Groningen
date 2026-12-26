@@ -1,5 +1,8 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Wardrobe;
+using Gde.Story;
+using Gde.Pedestrians;
 using Gde.World;
 using Rules = Gde.Police.PoliceRules;
 
@@ -95,6 +98,13 @@ public sealed partial class PoliceSystem : ISystem
         {
             case PlayerJoined joined: File(joined.Player); break;
             case CrimeCommitted crime: Offence(crime, context); break;
+            case WitnessReported report: Reported(report, context); break;
+            case StoryWanted story: Staged(story, context); break;
+            case Disguised disguise: Shaken(disguise, context); break;
+            // taken to hospital: the police are done; a fellow player downing you changes nothing
+            case PlayerDowned { ByPlayer: false } downed when Find(downed.Player) is { } caught:
+                Clear(caught, context);
+                break;
             case SpeedCameraDamaged damaged when damaged.Camera >= 0 && damaged.Camera < _broken.Length:
                 _broken[damaged.Camera] = damaged.Broken;
                 break;
@@ -197,6 +207,50 @@ public sealed partial class PoliceSystem : ISystem
         context.Publish(new PoliceNotice(file.Player, PoliceText.WhyWitness));
         SetStars(file, 1, context);
         file.LastSeen = file.CallWhere;
+    }
+
+    private void Clear(PlayerFile file, SimContext context)
+    {
+        file.Heat = 0;
+        file.Calling = false;
+        SetStars(file, 0, context);
+    }
+
+    /// <summary>A walker finished phoning: at least one star, at the spot they saw it.</summary>
+    private void Reported(WitnessReported report, SimContext context)
+    {
+        if (context.Find(report.Player) is not { Connected: true }) return;
+        var file = File(report.Player);
+        if (file.Stars > 0) return;
+        file.Heat = 0;
+        file.Calling = false;
+        context.Publish(new PoliceNotice(file.Player, PoliceText.WhyWitness));
+        SetStars(file, 1, context);
+        file.LastSeen = report.Where;
+        Describe(file);
+    }
+
+    private void Staged(StoryWanted story, SimContext context)
+    {
+        if (context.Find(story.Player) is not { } player) return;
+        var file = File(story.Player);
+        if (story.Stars <= 0) Clear(file, context);
+        else if (story.Stars > file.Stars)
+        {
+            SetStars(file, story.Stars, context);
+            MarkSeen(file, player);
+        }
+    }
+
+    /// <summary>Other clothes (disguise.js): only out of sight, and not again within a minute.</summary>
+    private void Shaken(Disguised disguise, SimContext context)
+    {
+        if (context.Find(disguise.Player) is not { } player || Find(disguise.Player) is not { Stars: > 0 } file) return;
+        var now = Now(context);
+        if (PoliceSees(player.Position) || (file.DisguisedAt > 0 && now - file.DisguisedAt < Rules.DisguiseCooldown)) return;
+        file.DisguisedAt = now;
+        context.Publish(new PoliceNotice(file.Player, file.Stars > disguise.Stars ? PoliceText.Swapped : PoliceText.Escaped));
+        SetStars(file, file.Stars - Math.Max(1, disguise.Stars), context);
     }
 
     // ---- sight, search and cool down (wantedlevels.js, police.js updateSearch) ----

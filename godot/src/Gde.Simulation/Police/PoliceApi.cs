@@ -28,13 +28,8 @@ public interface IPoliceSurroundings
 
 public sealed class OpenSurroundings : IPoliceSurroundings;
 
-public sealed record WantedChanged(PlayerId Player, int Stars, int Previous) : IEvent;
-
 /// <summary>A short line for one player's screen.</summary>
 public sealed record PoliceNotice(PlayerId Player, TextKey Text) : IEvent;
-
-/// <summary>Arrest done and paid for; whoever handles respawning takes the player to a station.</summary>
-public sealed record PlayerArrested(PlayerId Player, int Stars, long Fine, WorldPos Where) : IEvent;
 
 public sealed record PlayerFined(PlayerId Player, long Amount, TextKey Reason) : IEvent;
 

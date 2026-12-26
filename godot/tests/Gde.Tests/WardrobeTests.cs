@@ -149,7 +149,7 @@ public static class WardrobeTests
     public static void NoMoneyOrPoliceAtTheDoorBuysNothing()
     {
         var w = new World(One);
-        w.Happen(new PlayerArrested(One, 5, false));
+        w.Happen(new PlayerArrested(One, 5));
         while (w.Money(One) > 0) w.Economy.Wallet.Charge(One, w.Money(One), Gde.Economy.Texts.Fine, new SimContext(w.Sim));
         var piece = w.ForSale(One, "top");
         w.Do(new BuyClothesCommand(One, Shop, [piece]));

@@ -41,6 +41,7 @@ internal sealed class PlayerFile
     public bool BustWarned;
 
     public double SpeedingAt = Never;
+    public double DisguisedAt;
     public readonly bool[] CameraWarned;
     public readonly double[] CameraLast;
 
@@ -93,7 +94,7 @@ internal sealed class PlayerFile
             ["swapped"] = Swapped, ["hasSwapped"] = HasSwapped, ["swappedAt"] = SwappedAt,
             ["calling"] = Calling, ["callAt"] = CallAt, ["callX"] = CallWhere.X, ["callY"] = CallWhere.Y,
             ["callNeedsVehicle"] = CallNeedsVehicle, ["callAppearance"] = CallAppearance,
-            ["speedingAt"] = SpeedingAt, ["cameras"] = cameras,
+            ["speedingAt"] = SpeedingAt, ["disguisedAt"] = DisguisedAt, ["cameras"] = cameras,
         };
     }
 
@@ -113,6 +114,7 @@ internal sealed class PlayerFile
         (Calling, CallAt, CallWhere) = (Flag("calling"), Number("callAt"), new WorldPos(Number("callX"), Number("callY")));
         (CallNeedsVehicle, CallAppearance) = (Flag("callNeedsVehicle"), Whole("callAppearance"));
         SpeedingAt = Number("speedingAt");
+        DisguisedAt = data["disguisedAt"]?.GetValue<double>() ?? 0;
         foreach (var camera in data["cameras"]!.AsArray())
         {
             var i = camera!["i"]!.GetValue<int>();

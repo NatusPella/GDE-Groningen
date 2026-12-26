@@ -24,6 +24,7 @@ internal sealed class SoakProbe(ISystem inner, SoakCost cost) : ISystem
     public string Key => inner.Key;
     public JsonNode? Save() => inner.Save();
     public void Load(JsonNode data) => inner.Load(data);
+    public void Reset() => inner.Reset();
 
     public void Handle(ICommand command, SimContext context)
     {
@@ -98,6 +99,9 @@ internal sealed class SoakRig : IDisposable
     private readonly int _playerCount;
     private int _tick, _subject, _everyoneBack = -1;
 
+    /// <summary>Waits for a world build under way, see <see cref="Step"/>.</summary>
+    private Action _worldBuilt = null!;
+
     public GameSession Session { get; private set; } = null!;
     public BridgeSystem Bridges { get; private set; } = null!;
     public LockSystem Locks { get; private set; } = null!;
@@ -166,6 +170,8 @@ internal sealed class SoakRig : IDisposable
             if (!_costs.TryGetValue(systems[i].Key, out var cost)) _costs[systems[i].Key] = cost = new SoakCost();
             systems[i] = new SoakProbe(systems[i], cost);
         }
+        var streamer = typeof(GameSession).GetField("_streamer", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!;
+        _worldBuilt = streamer.GetType().GetMethod("Wait")!.CreateDelegate<Action>(streamer);
         LoadSeconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
         return session;
     }
@@ -434,7 +440,7 @@ internal sealed class SoakRig : IDisposable
                 break;
             case 11:
                 Sim.Publish(new StolenVehiclePawned(id, "car"));
-                Sim.Publish(new Gde.Economy.PlayerDowned(id, 0, ByPlayer: Chance(0.5)));
+                Sim.Publish(new PlayerDowned(id, 0, ByPlayer: Chance(0.5)));
                 break;
             case 12: Send(new SetWaypoint(id, bot.X + 300, bot.Y - 200)); break;
             case 13:
@@ -555,6 +561,9 @@ internal sealed class SoakRig : IDisposable
             if ((_tick + bot.Id.Value * 97) % 400 == 0) Misbehave(bot);
         }
         RunWorld();
+        // The game gives a build a second of real time. The rig plays far faster than that, so it waits
+        // (outside the measurement); otherwise the tick a build lands on would differ between runs.
+        _worldBuilt();
         var bytes = GC.GetAllocatedBytesForCurrentThread();
         var start = Stopwatch.GetTimestamp();
         Session.Step();

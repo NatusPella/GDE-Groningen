@@ -110,7 +110,7 @@ public sealed class ReputationSystem(BusinessCatalog catalog, IWallet wallet) : 
         {
             case ReputationDeed d: Adjust(d.Player, d.Delta, context); break;
             case PlayerArrested a: Adjust(a.Player, _rules.Arrest, context); break;
-            case WantedLevelChanged w:
+            case WantedChanged w:
                 var state = Get(w.Player);
                 if (w.Stars > state.Stars) Adjust(w.Player, _rules.Star, context);
                 state.Stars = w.Stars;

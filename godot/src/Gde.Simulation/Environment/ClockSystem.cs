@@ -21,15 +21,6 @@ public sealed record TimeSkipped(SkipKind Kind, int FromDay, double FromHour, in
 
 public sealed record DayChanged(int FromDay, int Day) : IEvent;
 
-/// <summary>Read-only time, for systems and presentation.</summary>
-public interface IClock
-{
-    int Day { get; }
-    double Hour { get; }
-    /// <summary>Real seconds since midnight, 0 to 1440: what moving traffic runs on.</summary>
-    double DaySeconds { get; }
-}
-
 /// <summary>
 /// The shared clock and calendar. Nobody owns time: skipping is a vote with the rules of game/js/stemregel.js
 /// (proposer is yes, silence is no, a tie goes to the proposer).
@@ -72,6 +63,15 @@ public sealed class ClockSystem : ISystem, IClock
     /// <summary>For missions and scenes that stage a time of day; this is not a night passing.</summary>
     public void StageHour(double hour) => _daySeconds = DayClock.ToDaySeconds(hour);
 
+    public int Nights { get; private set; }
+
+    private void PassNight(SimContext context)
+    {
+        Nights++;
+        context.Publish(new NightPassed(Nights));
+        SetDay(Day + 1, context);
+    }
+
     private void SetDay(int day, SimContext context)
     {
         day = Math.Clamp(day, MinDay, MaxDay);
@@ -113,7 +113,7 @@ public sealed class ClockSystem : ISystem, IClock
         if (_daySeconds >= DayClock.DaySeconds)
         {
             _daySeconds -= DayClock.DaySeconds;
-            SetDay(Day + 1, context);
+            PassNight(context);
         }
         if (_proposal != 0 && context.Tick >= _deadline) Settle(context, expired: true);
     }
@@ -151,7 +151,7 @@ public sealed class ClockSystem : ISystem, IClock
         var target = DayClock.ToDaySeconds(_target);
         var nextDay = target <= _daySeconds;
         _daySeconds = target;
-        if (nextDay) SetDay(Day + 1, context);
+        if (nextDay) PassNight(context);
         context.Publish(new TimeSkipped(_kind, day, hour, Day, _target));
         _proposal = 0;
         _answers.Clear();
@@ -159,7 +159,7 @@ public sealed class ClockSystem : ISystem, IClock
 
     public JsonNode Save()
     {
-        var save = new JsonObject { ["day"] = Day, ["seconds"] = _daySeconds, ["min"] = MinDay, ["max"] = MaxDay, ["next"] = _nextProposal };
+        var save = new JsonObject { ["day"] = Day, ["seconds"] = _daySeconds, ["min"] = MinDay, ["max"] = MaxDay, ["next"] = _nextProposal, ["nights"] = Nights };
         if (_proposal == 0) return save;
         var answers = new JsonArray();
         foreach (var (player, yes) in _answers) answers.Add(new JsonObject { ["player"] = player.Value, ["yes"] = yes });
@@ -174,6 +174,7 @@ public sealed class ClockSystem : ISystem, IClock
         MinDay = data["min"]!.GetValue<int>();
         MaxDay = data["max"]!.GetValue<int>();
         _nextProposal = data["next"]!.GetValue<int>();
+        Nights = data["nights"]?.GetValue<int>() ?? Day - 1;
         _proposal = 0;
         _answers.Clear();
         if (data["vote"] is not { } vote) return;

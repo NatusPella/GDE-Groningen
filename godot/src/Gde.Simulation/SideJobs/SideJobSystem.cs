@@ -137,10 +137,9 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
                 if (s.Def.Vehicle is { } model) context.Publish(new SideJobVehicleReleased(ended.Shift, model));
                 break;
             case PlayerLeft left: Drop(left.Player); _vehicles.Remove(left.Player); break;
-            case WantedLevelChanged w when w.Stars > 0: Trouble(w.Player, false, context); break;
             case WantedChanged w when w.Stars > 0: Trouble(w.Player, false, context); break;
-            case Police.PlayerArrested a: Trouble(a.Player, true, context); break;
-            case Economy.PlayerDowned d: Trouble(d.Player, true, context); break;
+            case PlayerArrested a: Trouble(a.Player, true, context); break;
+            case PlayerDowned d: Trouble(d.Player, true, context); break;
             case VehicleEntered v: _vehicles[v.Player] = v.Vehicle; break;
             case VehicleExited v: _vehicles.Remove(v.Player); break;
             case VehicleImpact impact:

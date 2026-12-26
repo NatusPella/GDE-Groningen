@@ -288,7 +288,7 @@ public sealed partial class InteriorSystem : ISystem
         home.Resident.State = ResidentState.Awake;
         (home.Resident.Seeing, home.Resident.CallLeft, home.Resident.Alert) = (0, 0, 0);
         Notice(context, v.Id, _rules.ResidentType(home.Plan.Seed) switch { "shy" => InteriorText.TalkShy, "app" => InteriorText.TalkApp, _ => InteriorText.TalkPlain }, fee);
-        if (_rules.TalkReputation(home.Plan.Seed) is var delta && delta < 0) context.Publish(new ReputationHit(player.Id, delta));
+        if (_rules.TalkReputation(home.Plan.Seed) is var delta && delta < 0) context.Publish(new ReputationDeed(player.Id, delta));
         context.Publish(new ResidentChanged(home.Building, home.Resident.State));
     }
 
