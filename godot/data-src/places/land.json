@@ -1,0 +1,25 @@
+{
+"parcels": [
+{"id":"zonnehoek-akker","name":3111,"place":3112,"x":-4520,"y":-1497.3,"price":0,"rentPerDay":0,"owner":3113,"offer":"start","kind":"a","ha":1.2,"soil":0.75},
+{"id":"wierdeakker","name":3114,"place":3112,"x":-5170.5,"y":-2110.7,"price":4600,"rentPerDay":55,"owner":3115,"offer":"both","kind":"a","ha":2,"soil":0.8},
+{"id":"kleistuk-noord","name":3116,"place":76,"x":-10770.3,"y":-2874.2,"price":8050,"rentPerDay":95,"owner":3117,"offer":"both","kind":"a","ha":3.5,"soil":0.9},
+{"id":"dijkweide","name":3118,"place":76,"x":-11694.5,"y":-3562.5,"price":3750,"rentPerDay":45,"owner":3119,"offer":"rent","kind":"w","ha":2.5,"soil":0.6},
+{"id":"zandkamp","name":3120,"place":76,"x":-9652.2,"y":-2188.9,"price":4150,"rentPerDay":50,"owner":3121,"offer":"buy","kind":"a","ha":1.8,"soil":0.35},
+{"id":"winsumer-wei","name":3122,"place":128,"x":-3082.1,"y":-12383.6,"price":6000,"rentPerDay":70,"owner":3123,"offer":"both","kind":"w","ha":4,"soil":0.7},
+{"id":"hoge-akker","name":3124,"place":128,"x":-4103.6,"y":-11655.2,"price":11500,"rentPerDay":140,"owner":3125,"offer":"both","kind":"a","ha":5,"soil":0.85},
+{"id":"zuiderzijde","name":3126,"place":3112,"x":-4074.8,"y":-780.7,"price":3450,"rentPerDay":40,"owner":3127,"offer":"rent","kind":"a","ha":1.5,"soil":0.55},
+{"id":"bedumer-klei","name":3128,"place":129,"x":2325.5,"y":-9021.1,"price":6900,"rentPerDay":85,"owner":3129,"offer":"both","kind":"a","ha":3,"soil":0.95},
+{"id":"sauwerd-weide","name":3130,"place":125,"x":-385.3,"y":-8007.7,"price":2400,"rentPerDay":30,"owner":3131,"offer":"buy","kind":"w","ha":1.6,"soil":0.5},
+{"id":"reitdiep-weide","name":3132,"place":128,"x":-5840.6,"y":-11060.8,"price":4800,"rentPerDay":60,"owner":3133,"offer":"rent","kind":"w","ha":3.2,"soil":0.8},
+{"id":"leekster-veld","name":3134,"place":111,"x":-12324.3,"y":6452.4,"price":10350,"rentPerDay":125,"owner":3135,"offer":"both","kind":"a","ha":4.5,"soil":0.65},
+{"id":"zeldenrust-akker","name":3136,"place":201,"x":1945.4,"y":-21292.8,"price":0,"rentPerDay":0,"owner":3137,"offer":"gift","kind":"a","ha":5,"soil":0.9},
+{"id":"zeldenrust-wei","name":3138,"place":201,"x":870.4,"y":-21942.7,"price":0,"rentPerDay":0,"owner":3137,"offer":"gift","kind":"w","ha":5,"soil":0.85}
+],
+"yards": [
+{"id":"zonnehoek","name":3113,"place":3112,"x":-4520,"y":-1497.3,"price":0,"rentPerDay":0,"owner":3139,"offer":"start","house":true,"barn":true,"silo":false,"storageKg":4000,"machineSlots":10},
+{"id":"wierdehoeve","name":3140,"place":128,"x":-3569.1,"y":-11997.5,"price":15000,"rentPerDay":70,"owner":3125,"offer":"both","house":true,"barn":true,"silo":true,"storageKg":9000,"machineSlots":12},
+{"id":"kleiplaats","name":3141,"place":76,"x":-10378.1,"y":-2523.6,"price":11000,"rentPerDay":50,"owner":3117,"offer":"both","house":true,"barn":true,"silo":true,"storageKg":6000,"machineSlots":8},
+{"id":"weidehof","name":3142,"place":125,"x":-535.6,"y":-7816.1,"price":5500,"rentPerDay":25,"owner":3131,"offer":"rent","house":true,"barn":true,"silo":false,"storageKg":2500,"machineSlots":4},
+{"id":"zeldenrust","name":3143,"place":201,"x":1341.3,"y":-21616.7,"price":0,"rentPerDay":0,"owner":3137,"offer":"gift","house":true,"barn":true,"silo":true,"storageKg":9000,"machineSlots":12}
+]
+}
