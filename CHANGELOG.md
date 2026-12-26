@@ -19,6 +19,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - Webversie: het eerste bezoek na een uitgave haalt eerst de nieuwe versie op en herlaadt één keer, zodat oude en nieuwe bestanden niet door elkaar draaien (#1610).
 
+- Liep je langs een geparkeerde auto, dan kon die kort daarna heel even verdwijnen en weer terugkomen; het losse model blijft nu staan tot de auto weer in de straat getekend wordt (#1548). Nog niet in beeld bekeken. Samen spelen: lokaal bij iedereen.
+
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
 - De fout in het 3D-beeld na lang rondrijden kon nog terugkomen bij panden die opnieuw geladen werden; dat is nu ook hersteld. Samen spelen: per speler op het eigen apparaat.
