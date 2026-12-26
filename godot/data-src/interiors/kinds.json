@@ -1,0 +1,48 @@
+{
+  "openHomeShare": 0.85,
+  "minCeiling": 2.1,
+  "apartmentMinArea": 220,
+  "bigShedMinArea": 700,
+  "kinds": {
+    "winkel":      { "minW": 3.2, "minD": 3.5, "ceil": 3.2 },
+    "horeca":      { "minW": 4,   "minD": 5,   "ceil": 3.3 },
+    "kantoor":     { "minW": 4,   "minD": 5,   "ceil": 3.0 },
+    "woning":      { "minW": 2.6, "minD": 3.2, "ceil": 2.7 },
+    "kerk":        { "minW": 6,   "minD": 8,   "ceil": 7 },
+    "station":     { "minW": 6,   "minD": 6,   "ceil": 5 },
+    "bibliotheek": { "minW": 6,   "minD": 6,   "ceil": 3.5 },
+    "garage":      { "minW": 5,   "minD": 6,   "ceil": 3.8 },
+    "publiek":     { "minW": 5,   "minD": 5,   "ceil": 3.3 }
+  },
+  "variants": {
+    "garage:schuur":     { "minW": 3.0, "minD": 2.75, "ceil": 2.4, "minEdge": 2.2 },
+    "garage:box":        { "minW": 2.6, "minD": 4.0,  "ceil": 2.5, "minEdge": 2.2, "narrowDoor": true },
+    "garage:stal":       { "minW": 3.6, "minD": 5,    "ceil": 3.2 },
+    "garage:kas":        { "minW": 3.0, "minD": 3.0,  "ceil": 2.6 },
+    "woning:appartement": { "minW": 4,  "minD": 6 },
+    "kerk:kapel":        { "minW": 3.4, "minD": 4.5,  "narrowDoor": true },
+    "kerk:gebedshuis":   { "minW": 4,   "minD": 5 }
+  },
+  "untypedHome": { "minW": 3.4, "minD": 4.5 },
+  "types": {
+    "house": "woning", "detached": "woning", "terrace": "woning", "semidetached_house": "woning", "bungalow": "woning", "residential": "woning",
+    "farm": "woning", "villa": "woning", "chalet": "woning", "apartments": "woning", "dormitory": "woning:studentenkamer",
+    "retail": "winkel", "commercial": "kantoor", "office": "kantoor", "data_center": "kantoor",
+    "church": "kerk", "cathedral": "kerk", "chapel": "kerk:kapel",
+    "religious": "kerk:gebedshuis", "monastery": "kerk:gebedshuis", "mosque": "kerk:gebedshuis", "synagogue": "kerk:gebedshuis", "temple": "kerk:gebedshuis",
+    "train_station": "station", "station": "station", "transportation": "station",
+    "library": "bibliotheek",
+    "garage": "garage:box", "garages": "garage:box", "service": "garage", "workshop": "garage",
+    "industrial": "garage:magazijn", "warehouse": "garage:magazijn", "factory": "garage:magazijn", "hangar": "garage:magazijn", "riding_hall": "garage:magazijn",
+    "shed": "garage:schuur", "outbuilding": "garage:schuur", "hut": "garage:schuur", "cabin": "garage:schuur", "boathouse": "garage:schuur",
+    "barn": "garage:stal", "farm_auxiliary": "garage:stal", "cowshed": "garage:stal", "stable": "garage:stal", "livestock": "garage:stal", "sty": "garage:stal", "agricultural": "garage:stal",
+    "greenhouse": "garage:kas",
+    "civic": "publiek:gemeente", "public": "publiek:gemeente", "government": "publiek:gemeente", "hospital": "publiek:ziekenhuis",
+    "school": "publiek:school", "university": "publiek:school", "college": "publiek:school", "kindergarten": "publiek:school",
+    "hotel": "publiek:hotel", "sports_centre": "publiek:sportschool", "sports_hall": "publiek:sportschool", "fitness_centre": "publiek:sportschool",
+    "museum": "publiek:museum", "cinema": "publiek:bioscoop", "police": "publiek:politie", "fire_station": "publiek:brandweer", "pharmacy": "publiek:apotheek"
+  },
+  "notEnterable": ["roof", "carport", "ruins", "construction", "silo", "water_tower", "guardhouse", "static_caravan", "houseboat", "tent", "toilets", "kiosk",
+    "storage_tank", "dugout", "dovecote", "bunker", "bell_tower", "tower", "tech_cab", "transformer_tower", "gazebo", "railway_car", "grandstand", "dock",
+    "poldergemaal", "pumping_station", "pavilion"]
+}
