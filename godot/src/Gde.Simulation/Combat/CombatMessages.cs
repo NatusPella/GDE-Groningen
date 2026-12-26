@@ -27,7 +27,6 @@ public sealed record CombatSettingsCommand(PlayerId Player, Difficulty Difficult
 /// <summary>Harm from the world (police bullet, traffic, fall, water).</summary>
 public sealed record DamagePlayer(PlayerId Player, double Amount, DamageKind Kind) : IEvent;
 public sealed record HealPlayer(PlayerId Player, double Amount) : IEvent;
-public sealed record PlayerSlept(PlayerId Player) : IEvent;
 public sealed record PlayerSwimming(PlayerId Player, bool Exhausted) : IEvent;
 /// <summary>Somebody drops a weapon on the street (a road rager, a downed officer).</summary>
 public sealed record DropWeaponRequest(string Weapon, WorldPos Where, bool Police) : IEvent;

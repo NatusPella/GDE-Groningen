@@ -49,6 +49,20 @@ public static class VehicleTests
 
     private static VehicleCatalog Catalog() => VehicleCatalog.Parse(File.ReadAllText(Path.Combine(Root(), "data-src/vehicles/vehicles.json")));
 
+    [Test]
+    public static void GunfireWrecksAVehicle()
+    {
+        var (sim, vehicles) = New();
+        var v = vehicles.Spawn("mug", 0, 0);
+        var whole = v.Health;
+        sim.Publish(new Gde.Combat.VehicleStruck(One, v.Id, 5));
+        sim.Step();
+        Check.Equal(whole - 5, v.Health);
+        sim.Publish(new Gde.Combat.VehicleStruck(One, v.Id, 10_000));
+        sim.Step();
+        Check.That(v.Wrecked, "not wrecked");
+    }
+
     private static (Simulation Sim, VehicleSystem Vehicles) New(TestWorld? world = null, IWallet? wallet = null)
     {
         var sim = new Simulation(seed: 7);

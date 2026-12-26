@@ -29,9 +29,6 @@ public sealed record StopJobCommand(PlayerId Player) : ICommand;
 
 // Events other systems publish for the economy.
 
-public sealed record PlayerArrested(PlayerId Player, int Stars, bool BorrowedMissionCar) : IEvent;
-public sealed record PlayerDowned(PlayerId Player, int Stars, bool ByPlayer) : IEvent;
-public sealed record WantedLevelChanged(PlayerId Player, int Stars) : IEvent;
 /// <summary>A reward shared by everyone who took part (mission, race): each one gets the full amount.</summary>
 public sealed record SharedReward(IReadOnlyList<PlayerId> Participants, long Amount, TextKey Reason, string? Trade = null, int Xp = 0) : IEvent;
 public sealed record StatRecorded(PlayerId Player, string Stat, int Count = 1) : IEvent;

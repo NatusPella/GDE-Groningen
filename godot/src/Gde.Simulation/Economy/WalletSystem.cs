@@ -65,11 +65,8 @@ public sealed class WalletSystem(EconomyCatalog catalog) : ISystem, IWallet
     {
         switch (happened)
         {
-            case WantedLevelChanged w:
+            case WantedChanged w:
                 Get(w.Player).Stars = Math.Clamp(w.Stars, 0, 5);
-                break;
-            case PlayerArrested a:
-                Charge(a.Player, EconomyMath.ArrestFine(catalog.Rules.Fines, a.Stars, Balance(a.Player), a.BorrowedMissionCar), Texts.Fine, context);
                 break;
             // being downed by a fellow player costs nothing (constitution 6a)
             case PlayerDowned { ByPlayer: false } d:

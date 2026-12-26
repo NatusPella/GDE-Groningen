@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Economy;
 
 namespace Gde.Story;
 
@@ -53,6 +54,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
 
     public void On(IEvent happened, SimContext context)
     {
+        if (happened is VehicleResprayed resprayed) happened = new StorySignal(resprayed.Player, "garage:resprayed");
         switch (happened)
         {
             case StorySignal signal when context.Find(signal.Player) is { Connected: true }:
@@ -496,6 +498,8 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     }
 
     /// <summary>Running missions are not restored: their members start again from the checkpoint.</summary>
+    public void Reset() => _lastRun = 0;
+
     public void Load(JsonNode data)
     {
         _players.Clear();

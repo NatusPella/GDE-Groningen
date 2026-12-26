@@ -136,7 +136,7 @@ public static class ProgressTests
     {
         var w = new World(One, Two);
         w.Happen(new WantedChanged(One, 5, 0), new WantedChanged(Two, 5, 0));
-        w.Happen(new WantedChanged(One, 0, 5), new WantedChanged(Two, 0, 5), new Police.PlayerArrested(Two, 5, 0, default));
+        w.Happen(new WantedChanged(One, 0, 5), new WantedChanged(Two, 0, 5), new PlayerArrested(Two, 5, 0, default));
         Check.That(w.Progress.IsUnlocked(One, "ontsnapt_5") && w.Progress.IsUnlocked(One, "ster_5"), "escaped");
         Check.That(!w.Progress.IsUnlocked(Two, "ontsnapt_5") && w.Progress.IsUnlocked(Two, "opgepakt"), "arrested");
     }

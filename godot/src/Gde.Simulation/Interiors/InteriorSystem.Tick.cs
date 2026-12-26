@@ -96,7 +96,7 @@ public sealed partial class InteriorSystem
         v.Neighbours.Add(entry);
         while (v.Neighbours.Count > rules.Max) v.Neighbours.RemoveAt(0);
         var app = _rules.ResidentType(home.Plan.Seed) == "app";
-        context.Publish(new ReputationHit(new PlayerId(v.Id), Math.Max(rules.Worst, -entry.Count - (app ? 1 : 0))));
+        context.Publish(new ReputationDeed(new PlayerId(v.Id), Math.Max(rules.Worst, -entry.Count - (app ? 1 : 0))));
         Notice(context, v.Id, entry.Count <= 1 ? InteriorText.NeighboursFirst : app ? InteriorText.NeighboursApp : InteriorText.NeighboursAgain, entry.Count);
     }
 

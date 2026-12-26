@@ -24,6 +24,7 @@ internal sealed class SoakProbe(ISystem inner, SoakCost cost) : ISystem
     public string Key => inner.Key;
     public JsonNode? Save() => inner.Save();
     public void Load(JsonNode data) => inner.Load(data);
+    public void Reset() => inner.Reset();
 
     public void Handle(ICommand command, SimContext context)
     {
@@ -440,7 +441,7 @@ internal sealed class SoakRig : IDisposable
                 break;
             case 11:
                 Sim.Publish(new StolenVehiclePawned(id, "car"));
-                Sim.Publish(new Gde.Economy.PlayerDowned(id, 0, ByPlayer: Chance(0.5)));
+                Sim.Publish(new PlayerDowned(id, 0, ByPlayer: Chance(0.5)));
                 break;
             case 12: Send(new SetWaypoint(id, bot.X + 300, bot.Y - 200)); break;
             case 13:

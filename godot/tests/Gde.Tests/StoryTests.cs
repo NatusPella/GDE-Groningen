@@ -74,6 +74,12 @@ public static class StoryTests
             Step();
         }
 
+        public void Happen(IEvent happened)
+        {
+            Sim.Publish(happened);
+            Step(2);
+        }
+
         public void SkipTo(PlayerId id, string step)
         {
             foreach (var s in Content.Steps.TakeWhile(s => s.Id != step)) Story.MarkDone(id, s.Id);
@@ -139,6 +145,24 @@ public static class StoryTests
 
     private static Dictionary<string, string> Texts() =>
         JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Root(), "text", "story.nl.json")))!;
+
+    [Test]
+    public static void AResprayInTheGarageCountsForTheMission()
+    {
+        var one = new PlayerId(1);
+        var game = new Game(players: one);
+        game.SkipTo(one, "M02");
+        game.Start(one, "M02");
+        var run = game.Story.MissionOf(one)!;
+        for (var i = 0; i < 40 && run.Current.Signal != "garage:resprayed"; i++)
+        {
+            if (run.Current.Kind == StageKind.Signal) game.Signal(one, run.Current.Signal!, run.Current.Count);
+            else game.Play(one, run);
+        }
+        var stage = run.Stage;
+        game.Happen(new Gde.Economy.VehicleResprayed(one));
+        Check.Equal(stage + 1, run.Stage, "the respray did not count");
+    }
 
     [Test]
     public static void DataIsValid()

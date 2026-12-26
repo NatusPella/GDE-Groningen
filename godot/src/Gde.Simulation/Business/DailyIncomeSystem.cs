@@ -29,11 +29,25 @@ public sealed class DailyIncomeSystem(BusinessCatalog catalog, IWallet wallet, R
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
         {
-            if (!players[i].Connected) continue;
+            // with a clock the books close when the night passes, without one after a day connected
+            if (!players[i].Connected || context.Clock is not null) continue;
             var id = players[i].Id;
             if (!_books.TryGetValue(id, out var books)) _books[id] = books = new Books();
             if (++books.Ticks < EconomyMath.DayTicks) continue;
             books.Ticks = 0;
+            Close(id, books, context);
+        }
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is not NightPassed) return;
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            if (!players[i].Connected) continue;
+            var id = players[i].Id;
+            if (!_books.TryGetValue(id, out var books)) _books[id] = books = new Books();
             Close(id, books, context);
         }
     }

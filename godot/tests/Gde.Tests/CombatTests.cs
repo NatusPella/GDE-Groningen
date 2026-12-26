@@ -224,7 +224,7 @@ public static class CombatTests
         Check.Equal(78.0, g.View(Two).Health);
         Check.That(!g.Combat.ShowsGore(Two) && g.Combat.ShowsGore(One), "gore is per viewer");
 
-        g.Publish(new WantedLevelChanged(One, 2));
+        g.Publish(new WantedChanged(One, 2));
         g.Publish(new DamagePlayer(One, 500, DamageKind.Vehicle));
         Check.That(g.Combat.IsDowned(One), "down");
         Check.Equal(1, g.Count<PlayerDowned>(d => d.Player == One && !d.ByPlayer && d.Stars == 2));

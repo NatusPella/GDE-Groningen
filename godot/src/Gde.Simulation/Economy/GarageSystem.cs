@@ -177,7 +177,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     {
         if (!catalog.Rules.Pawn.Resale.TryGetValue(s.VehicleClass, out var price) || price <= 0) return;
         var g = Get(s.Player);
-        var day = context.Tick / EconomyMath.DayTicks;
+        long day = context.Clock?.Nights ?? context.Tick / EconomyMath.DayTicks;
         if (g.PawnDay != day) (g.PawnDay, g.PawnCount) = (day, 0);
         if (g.PawnCount >= catalog.Rules.Pawn.PerDay)
         {

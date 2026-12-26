@@ -40,8 +40,6 @@ public sealed record RepayCommand(PlayerId Player, long Amount) : ICommand;
 
 // Events other systems publish for the businesses.
 
-/// <summary>Something that moves a player's name: help given, a mission done.</summary>
-public sealed record ReputationDeed(PlayerId Player, double Delta) : IEvent;
 /// <summary>The story gives the snack wagon.</summary>
 public sealed record WagonGranted(PlayerId Player) : IEvent;
 public sealed record RecipeLearned(PlayerId Player, string Recipe) : IEvent;

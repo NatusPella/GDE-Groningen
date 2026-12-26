@@ -88,7 +88,7 @@ public static class InteriorBurglaryTests
         var crime = rig.Seen<CrimeCommitted>().Single();
         Check.Equal(CrimeKind.Burglary, crime.Kind);
         Check.Equal(rig.Me, crime.Player);
-        Check.That(rig.Seen<ReputationHit>().Single().Delta < 0, "neighbours remember");
+        Check.That(rig.Seen<ReputationDeed>().Single().Delta < 0, "neighbours remember");
     }
 
     [Test]

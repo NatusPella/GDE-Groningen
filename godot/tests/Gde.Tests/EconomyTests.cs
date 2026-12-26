@@ -110,10 +110,10 @@ public static class EconomyTests
     public static void FinesNeverGoBelowZeroAndPvpIsFree()
     {
         var w = new World(One);
-        w.Happen(new PlayerArrested(One, 3, false));
-        Check.Equal(400L, w.Money(One));                 // 20% of 500 is less than 3 x 60
-        w.Happen(new PlayerArrested(One, 1, true));
-        Check.Equal(400L, w.Money(One));                 // borrowed mission car
+        w.Happen(new PlayerArrested(One, 3, 100));
+        Check.Equal(500L, w.Money(One));                 // the police took the fine already: never twice
+        w.Happen(new PlayerDowned(One, 3, false));
+        Check.Equal(400L, w.Money(One));                 // downed while wanted: 20% of 500 is less than 3 x 60
         w.Happen(new PlayerDowned(One, 0, false));
         Check.Equal(360L, w.Money(One));                 // hospital: a tenth
         w.Happen(new PlayerDowned(One, 5, true));
@@ -248,7 +248,7 @@ public static class EconomyTests
         w.Happen(new JobRoundCompleted(shift, 100, 0, true, Aboard: [One]));
         Check.Equal(650L, w.Money(One));
         Check.Equal(500L, w.Money(Two));
-        w.Happen(new WantedLevelChanged(Two, 2));
+        w.Happen(new WantedChanged(Two, 2));
         w.Do(new StopJobCommand(Two));
         w.Do(new StartJobCommand(Two, "taxi"));
         Check.That(w.WasRefused(Texts.Wanted), "started while wanted");
