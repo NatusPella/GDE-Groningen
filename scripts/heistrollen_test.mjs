@@ -6,7 +6,7 @@ import {
   rolPunt, buitDelen,
   ROLSTAP, STAPPLEK, STAPTEKST, STAPKLAAR, ROLBEREIK, isRolstap, slotsVan, verdelingVoor, houderVan, lichaamVan,
   maakRolstand, rolStand, beginRolstap, rolKlaar, rolClaim, rolGate, rolRegel, heistRolGebruik, rolDeelnemers,
-  KLUISCODE, KLOKSCHIJF, maakDraai, draaiKluis, zetHeistHaken, heistGastTik, rolSlots } from '../game/js/heistrollen.js';
+  KLUISCODE, KLOKSCHIJF, maakDraai, draaiKluis, zetHeistHaken, heistGastTik } from '../game/js/heistrollen.js';
 
 // --- de rollen ----------------------------------------------------------------------------
 assert.deepEqual(ROLLEN, ['uitkijk', 'loper', 'kluis', 'schipper']);
@@ -314,13 +314,15 @@ assert.match(MODI.tegen.tekst, /wint/);
   zetHeistHaken({ gastTik: null });
 }
 
-// rolSlots: een toeschouwer (niet in de deelnemerslijst) krijgt geen rol (#438)
+// de lijst zoals een gast hem uit het missiebericht krijgt
+const metLijst = (world, mee) => rolDeelnemers({ ...world, coopMissie: { mee } });
+// een toeschouwer (niet in de deelnemerslijst) krijgt geen rol (#438)
 {
   const world = { coopRoster: [{ slot: 0, verbinding: 'ok' }, { slot: 1, verbinding: 'ok' }, { slot: 2, verbinding: 'ok' }, { slot: 3, verbinding: 'lost' }] };
-  assert.deepEqual(rolSlots(world), [0, 1, 2], 'verbonden plekken, geen weggevallen speler');
-  assert.deepEqual(rolSlots(world, [0, 2]), [0, 2], 'alleen deelnemers, geen toeschouwer');
-  assert.deepEqual(rolSlots(world, []), [0, 1, 2], 'zonder lijst telt iedereen mee (solo of oude save)');
-  assert.deepEqual(verdelingVoor(rolSlots(world, [1])), [], 'één deelnemer: geen verdeling');
+  assert.deepEqual(rolDeelnemers(world), [0, 1, 2], 'verbonden plekken, geen weggevallen speler');
+  assert.deepEqual(metLijst(world, [0, 2]), [0, 2], 'alleen deelnemers, geen toeschouwer');
+  assert.deepEqual(metLijst(world, []), [0, 1, 2], 'zonder lijst telt iedereen mee (solo of oude save)');
+  assert.deepEqual(verdelingVoor(metLijst(world, [1])), [], 'één deelnemer: geen verdeling');
 }
 
 // rolDeelnemers: host en gast rekenen dezelfde rollen uit, en de stap, de E en de buit volgen wie J zei (#438, #1565)

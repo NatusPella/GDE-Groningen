@@ -1,5 +1,5 @@
 import { hoofdspeler } from './spelersregister.js';
-import { gastheerMee } from './coopmissie.js';
+import { gastheerMee, deelnemers } from './coopmissie.js';
 // Een heist samen (#438): iedereen een eigen rol, of tegen elkaar om de buit.
 // Puur: geen three.js, geen wereld, geen netwerk. De verhaalheist (heist.js) laat de
 // rollen op de bouwtekening zien; de coöp-opdracht Kluisklus (coopactivities.js) gebruikt
@@ -156,8 +156,8 @@ export function slotsVan(world) {
 function meedoeners(world, id) {
   if (world && typeof world.coopGroepDeelnemers === 'function') {
     const rec = id && world.coopGroepen && world.coopGroepen.groepen ? world.coopGroepen.groepen[id] : null;
-    const uit = [...new Set([...world.coopGroepDeelnemers(id || undefined), ...((rec && rec.deelnemers) || [])])];
-    return rec && !rec.deelnemers.includes(0) ? uit.filter((s) => s !== 0) : uit; // een opdracht van een gastgroep: de host speelt niet mee
+    const uit = [...new Set([...world.coopGroepDeelnemers(id || undefined), ...(rec ? deelnemers(world.coopGroepen, id) : [])])];
+    return rec && !deelnemers(world.coopGroepen, id).includes(0) ? uit.filter((s) => s !== 0) : uit; // een opdracht van een gastgroep: de host speelt niet mee
   }
   const mee = world && world.coopMissie && world.coopMissie.mee;
   return Array.isArray(mee) ? mee : null;
@@ -170,7 +170,7 @@ export function rolDeelnemers(world, id = null) {
 
 // De plekken die aan deze opdracht meedoen: zonder deelnemerslijst alle verbonden plekken, met lijst alleen wie
 // meespeelt. Een toeschouwer (nee gezegd bij Meedoen?) krijgt dus geen rol (#438).
-export function rolSlots(world, deelnemersLijst = null) {
+function rolSlots(world, deelnemersLijst = null) {
   const slots = slotsVan(world);
   if (!Array.isArray(deelnemersLijst) || !deelnemersLijst.length) return slots;
   const mee = new Set(deelnemersLijst);
