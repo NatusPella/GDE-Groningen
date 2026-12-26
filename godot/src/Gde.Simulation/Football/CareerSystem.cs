@@ -1,0 +1,467 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Football;
+
+/// <summary>
+/// The football career, one per player: training, a double round robin per season with promotion and relegation,
+/// offers from better clubs and owning a club with its transfers. Fixtures are played in the "voetbal" activity
+/// (option 2) or simulated. Nothing here is a host right.
+/// </summary>
+public sealed class FootballCareerSystem(FootballData data, IWallet wallet) : ISystem, IFootballFixtures
+{
+    private const int SquadSize = 18, ClubsPerDivision = 8;
+    private static readonly TextKey Salary = new("football.money.salary"), Bonus = new("football.money.bonus"),
+        ChampionMoney = new("football.money.champion"), ClubMoney = new("football.money.club");
+
+    private readonly SortedDictionary<int, FootballCareer> _careers = [];
+
+    public string Key => "football";
+    public FootballData Data => data;
+
+    public FootballCareer? Career(PlayerId player) => _careers.GetValueOrDefault(player.Value);
+
+    // --- squads ---
+
+    private static ulong Hash(string text, ulong seed)
+    {
+        var h = 14695981039346656037UL ^ seed;
+        foreach (var c in text) h = unchecked((h ^ c) * 1099511628211UL);
+        return h;
+    }
+
+    private SquadPlayer Make(DeterministicRandom random, string id, Role role, int level)
+    {
+        int Skill(double offset) => (int)Math.Clamp(Math.Round(level + offset + random.Below(19) - 9), 1, 100);
+        var (pace, shot, pass, stamina, defend) = role switch
+        {
+            Role.Aanvaller => (2.0, 6.0, 0.0, -4.0, -6.0),
+            Role.Middenvelder => (-2.0, -4.0, 6.0, 2.0, -2.0),
+            Role.Verdediger => (0.0, -6.0, 0.0, 0.0, 8.0),
+            _ => (-6.0, -6.0, 0.0, 0.0, 14.0),
+        };
+        return new SquadPlayer(id, data.InventName(random), role, Skill(pace), Skill(shot), Skill(pass), Skill(stamina), Skill(defend));
+    }
+
+    private List<SquadPlayer> BaseSquad(string club, ulong seed)
+    {
+        var random = new DeterministicRandom(Hash(club, seed));
+        var level = data.Find(club)!.Strength;
+        var squad = new List<SquadPlayer>(SquadSize);
+        for (var i = 0; i < SquadSize; i++)
+            squad.Add(Make(random, $"{club}:{i + 1}", i < 2 ? Role.Keeper : i < 8 ? Role.Verdediger : i < 14 ? Role.Middenvelder : Role.Aanvaller, level));
+        return squad;
+    }
+
+    /// <summary>The squad of a club in this career, with the transfers in it. The career player is not listed.</summary>
+    public List<SquadPlayer> Squad(PlayerId player, string club)
+    {
+        var career = Career(player)!;
+        var squad = BaseSquad(club, career.Seed);
+        if (club != career.Owned) return squad;
+        squad.RemoveAll(p => career.Sold.Contains(p.Id));
+        squad.AddRange(career.Signed);
+        return squad;
+    }
+
+    /// <summary>The players without a club this season.</summary>
+    public List<SquadPlayer> Market(PlayerId player)
+    {
+        var career = Career(player)!;
+        var random = new DeterministicRandom(Hash("market" + career.Season, career.Seed));
+        var list = new List<SquadPlayer>(14);
+        for (var i = 0; i < 14; i++)
+        {
+            var p = Make(random, $"free{career.Season}:{i}", i % 7 == 0 ? Role.Keeper : (Role)(1 + random.Below(3)), 30 + random.Below(46));
+            if (!career.Signed.Exists(s => s.Id == p.Id) && !career.Sold.Contains(p.Id)) list.Add(p);
+        }
+        return list;
+    }
+
+    public SquadPlayer Hero(FootballCareer career)
+    {
+        int A(int i) => (int)Math.Floor(career.Attributes[i]);
+        return new SquadPlayer(career.Character, career.Character == "tessa" ? "Tessa" : "Tammo",
+            career.Character == "tessa" ? Role.Aanvaller : Role.Middenvelder, A(0), A(1), A(2), A(3), A(4));
+    }
+
+    private int Strength(PlayerId player, string club)
+    {
+        var career = Career(player)!;
+        if (club != career.Owned) return data.Find(club)!.Strength;
+        var squad = Squad(player, club);
+        squad.Sort((a, b) => b.Rating - a.Rating);
+        var n = Math.Min(11, squad.Count);
+        var sum = 0;
+        for (var i = 0; i < n; i++) sum += squad[i].Rating;
+        return n == 0 ? 1 : sum / n;
+    }
+
+    private MatchSide Side(PlayerId player, string club, int size, SquadPlayer? hero, double form)
+    {
+        var squad = Squad(player, club);
+        squad.Sort((a, b) => b.Rating != a.Rating ? b.Rating - a.Rating : string.CompareOrdinal(a.Id, b.Id));
+        var formation = data.Formation(size);
+        var factors = new Factors[formation.Count];
+        var names = new string[formation.Count];
+        var taken = new HashSet<string>();
+        for (var i = 0; i < formation.Count; i++)
+        {
+            var pick = hero is not null && i == formation.Count - 1 ? hero
+                : squad.Find(p => p.Role == formation[i].Role && !taken.Contains(p.Id)) ?? squad.Find(p => !taken.Contains(p.Id));
+            if (pick is null) { factors[i] = new Factors(); names[i] = ""; continue; }
+            taken.Add(pick.Id);
+            factors[i] = pick.Factors(pick == hero ? form : 1);
+            names[i] = pick.Name;
+        }
+        return new MatchSide(factors, names, Strength(player, club));
+    }
+
+    // --- fixtures ---
+
+    private static List<(string Home, string Away)> Fixtures(FootballCareer career, int round)
+    {
+        // the circle method, twice
+        var ids = career.Table.ConvertAll(r => r.Club);
+        ids.Sort(string.CompareOrdinal);
+        var n = ids.Count;
+        for (var r = 0; r < round % (n - 1); r++)
+        {
+            var last = ids[n - 1];
+            ids.RemoveAt(n - 1);
+            ids.Insert(1, last);
+        }
+        var duels = new List<(string, string)>(n / 2);
+        for (var i = 0; i < n / 2; i++)
+            duels.Add(round >= n - 1 ? (ids[n - 1 - i], ids[i]) : (ids[i], ids[n - 1 - i]));
+        return duels;
+    }
+
+    public string? NextOpponent(PlayerId player)
+    {
+        if (Career(player) is not { } c) return null;
+        foreach (var (home, away) in Fixtures(c, c.Round))
+        {
+            if (home == c.Club) return away;
+            if (away == c.Club) return home;
+        }
+        return null;
+    }
+
+    public MatchPlan? PlanFor(PlayerId player)
+    {
+        if (Career(player) is not { InjuredDays: 0 } c || NextOpponent(player) is not { } opponent) return null;
+        var form = c.Fatigue >= 75 ? 0.9 : 1;
+        return new MatchPlan(c.Club, opponent, Side(player, c.Club, 11, Hero(c), form), Side(player, opponent, 11, null, 1));
+    }
+
+    /// <summary>The table, best first.</summary>
+    public static List<TableRow> Ranking(FootballCareer career)
+    {
+        var rows = new List<TableRow>(career.Table);
+        rows.Sort((a, b) => a.Points != b.Points ? b.Points - a.Points : a.Difference != b.Difference ? b.Difference - a.Difference
+            : a.For != b.For ? b.For - a.For : string.CompareOrdinal(a.Club, b.Club));
+        return rows;
+    }
+
+    private static int Poisson(double mean, DeterministicRandom random)
+    {
+        double limit = Math.Exp(-mean), p = 1;
+        var k = 0;
+        do { k++; p *= random.NextDouble(); } while (p > limit && k < 12);
+        return k - 1;
+    }
+
+    private void NewTable(FootballCareer career)
+    {
+        var clubs = data.Division(career.Division).ToList();
+        if (!clubs.Exists(c => c.Id == career.Club))
+        {
+            // a promoted club replaces the weakest, a relegated one the strongest
+            clubs.Sort((a, b) => a.Strength - b.Strength);
+            clubs.RemoveAt(career.Division == "kroon" ? 0 : clubs.Count - 1);
+            clubs.Add(data.Find(career.Club)!);
+        }
+        career.Table.Clear();
+        foreach (var c in clubs.Take(ClubsPerDivision)) career.Table.Add(new TableRow { Club = c.Id });
+        career.Round = 0;
+    }
+
+    private void Book(PlayerId player, int scored, int conceded, FootballMatchFinished? played, SimContext context)
+    {
+        var c = Career(player)!;
+        var random = context.Random;
+        foreach (var (home, away) in Fixtures(c, c.Round))
+        {
+            var h = c.Table.Find(r => r.Club == home)!;
+            var a = c.Table.Find(r => r.Club == away)!;
+            int x, y;
+            if (home == c.Club) (x, y) = (scored, conceded);
+            else if (away == c.Club) (x, y) = (conceded, scored);
+            else
+            {
+                double sh = Strength(player, home), sa = Strength(player, away);
+                (x, y) = (Poisson(1.35 * sh / sa, random), Poisson(1.35 * sa / sh, random));
+            }
+            h.Book(x, y);
+            a.Book(y, x);
+        }
+        var hero = Hero(c);
+        wallet.Earn(player, hero.Rating * hero.Rating / 20 + 10, Salary, context);
+        if (scored > conceded) wallet.Earn(player, 25, Bonus, context);
+        c.Matches++;
+        c.Goals += played?.Goals ?? 0;
+        c.Assists += played?.Assists ?? 0;
+        if (played is not null)
+        {
+            Grow(c, Attribute.Shot, played.Goals * 1.2 + played.Shots * 0.35);
+            Grow(c, Attribute.Pass, played.Assists + played.Passes * 0.06);
+            Grow(c, Attribute.Defend, played.Tackles * 0.5);
+            Grow(c, Attribute.Stamina, Math.Min(2.5, played.Minutes / 4));
+            Grow(c, Attribute.Pace, 1);
+        }
+        else
+            for (var i = 0; i < 5; i++) Grow(c, (Attribute)i, 0.5);
+        c.Fatigue = Math.Min(100, c.Fatigue + 35);
+        if (played is not null && c.Fatigue >= 80 && random.NextDouble() < 0.1)
+        {
+            c.InjuredDays = 1 + random.Below(3);
+            context.Publish(new FootballInjury(player, c.InjuredDays));
+        }
+        if (c.Owned is not null)
+        {
+            var squad = Squad(player, c.Owned);
+            c.ClubCash += Strength(player, c.Owned) * 60 + (scored > conceded ? 500 : 0) - squad.Sum(p => p.Price) / 200;
+        }
+        var rank = Ranking(c).FindIndex(r => r.Club == c.Club) + 1;
+        context.Publish(new FootballRoundPlayed(player, c.Round + 1, scored, conceded, rank));
+        if (++c.Round >= 2 * (c.Table.Count - 1)) EndSeason(player, c, rank, context);
+    }
+
+    private void EndSeason(PlayerId player, FootballCareer c, int rank, SimContext context)
+    {
+        var champion = rank == 1;
+        context.Publish(new FootballSeasonEnded(player, c.Season, rank, c.Division, champion));
+        if (champion)
+        {
+            c.Titles++;
+            wallet.Earn(player, c.Division == "kroon" ? 2000 : 600, ChampionMoney, context);
+        }
+        if (champion && c.Division == "terp") c.Division = "kroon";
+        else if (rank == c.Table.Count && c.Division == "kroon") c.Division = "terp";
+        c.Season++;
+        var rating = Hero(c).Rating;
+        c.Offers.Clear();
+        var own = data.Find(c.Club)!.Strength;
+        foreach (var club in data.Clubs)
+            if (club.Division != "europa" && club.Id != c.Club && club.Strength <= rating + 6 && club.Strength > own && c.Offers.Count < 3)
+                c.Offers.Add(club.Id);
+        NewTable(c);
+    }
+
+    // --- growth ---
+
+    private static void Grow(FootballCareer c, Attribute attribute, double experience)
+    {
+        var i = (int)attribute;
+        var main = c.Character == "tessa" ? attribute is Attribute.Shot or Attribute.Pace or Attribute.Pass : attribute is Attribute.Pass or Attribute.Stamina;
+        var cap = Math.Clamp(c.Potential + (main ? 5 : -8), 1, 100);
+        var have = c.Attributes[i];
+        if (have >= cap) return;
+        var slow = Math.Max(0.15, 1 - Math.Pow(have / cap, 3));
+        c.Attributes[i] = Math.Min(cap, have + experience * 0.9 * slow * 0.2);
+    }
+
+    // --- commands ---
+
+    private void Refuse(PlayerId player, string reason, SimContext context) =>
+        context.Publish(new FootballRefused(player, new TextKey("football.refused." + reason)));
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case BeginFootballCareer begin: Begin(begin, context); break;
+            case SimulateFixture s when Need(s.Player, context) is { } c:
+            {
+                if (NextOpponent(s.Player) is not { } opponent) break;
+                double mine = Strength(s.Player, c.Club), theirs = Strength(s.Player, opponent);
+                Book(s.Player, Poisson(1.35 * mine / theirs, context.Random), Poisson(1.35 * theirs / mine, context.Random), null, context);
+                break;
+            }
+            case TrainFootball t when Need(t.Player, context) is { } c:
+                if (c.TrainedToday) Refuse(t.Player, "trained", context);
+                else if (c.InjuredDays > 0) Refuse(t.Player, "injured", context);
+                else if (t.Attribute is < 0 or > 4) Refuse(t.Player, "unknown", context);
+                else
+                {
+                    var score = double.IsFinite(t.Score) ? Math.Clamp(t.Score, 0.5, 1.5) : 0.8;
+                    Grow(c, (Attribute)t.Attribute, 5 * score);
+                    c.TrainedToday = true;
+                    c.Fatigue = Math.Min(100, c.Fatigue + 15);
+                    context.Publish(new FootballCareerChanged(t.Player));
+                }
+                break;
+            case AcceptClubOffer o when Need(o.Player, context) is { } c:
+                if (!c.Offers.Contains(o.Club)) Refuse(o.Player, "no_offer", context);
+                else
+                {
+                    c.Club = o.Club;
+                    c.Division = data.Find(o.Club)!.Division;
+                    c.Offers.Clear();
+                    NewTable(c);
+                    context.Publish(new FootballCareerChanged(o.Player));
+                }
+                break;
+            case BuyFootballClub b when Need(b.Player, context) is { } c:
+            {
+                var club = data.Find(c.Club)!;
+                if (c.Owned is not null) Refuse(b.Player, "exists", context);
+                else if (!wallet.TrySpend(b.Player, club.Budget, ClubMoney, context)) Refuse(b.Player, "no_money", context);
+                else
+                {
+                    c.Owned = club.Id;
+                    c.ClubCash = club.Budget / 2;
+                    context.Publish(new FootballCareerChanged(b.Player));
+                }
+                break;
+            }
+            case SignFootballer s when Need(s.Player, context) is { } c:
+            {
+                if (c.Owned is null) { Refuse(s.Player, "not_owner", context); break; }
+                if (Market(s.Player).Find(p => p.Id == s.Id) is not { } signing) Refuse(s.Player, "unknown", context);
+                else if (signing.Price > c.ClubCash) Refuse(s.Player, "no_money", context);
+                else
+                {
+                    c.ClubCash -= signing.Price;
+                    c.Signed.Add(signing);
+                    context.Publish(new FootballCareerChanged(s.Player));
+                }
+                break;
+            }
+            case SellFootballer s when Need(s.Player, context) is { } c:
+            {
+                if (c.Owned is null) { Refuse(s.Player, "not_owner", context); break; }
+                var squad = Squad(s.Player, c.Owned);
+                if (squad.Find(p => p.Id == s.Id) is not { } sold) Refuse(s.Player, "unknown", context);
+                else if (squad.Count <= 13) Refuse(s.Player, "squad", context);
+                else
+                {
+                    // 80 percent, less a tenth of tax: buying and selling always costs
+                    c.ClubCash += sold.Price * 72 / 100;
+                    c.Signed.RemoveAll(p => p.Id == sold.Id);
+                    c.Sold.Add(sold.Id);
+                    context.Publish(new FootballCareerChanged(s.Player));
+                }
+                break;
+            }
+            case QuitFootballCareer q:
+                if (_careers.Remove(q.Player.Value)) context.Publish(new FootballCareerChanged(q.Player));
+                break;
+        }
+    }
+
+    private FootballCareer? Need(PlayerId player, SimContext context)
+    {
+        if (Career(player) is { } c) return c;
+        Refuse(player, "no_career", context);
+        return null;
+    }
+
+    private void Begin(BeginFootballCareer begin, SimContext context)
+    {
+        if (Career(begin.Player) is not null) { Refuse(begin.Player, "exists", context); return; }
+        if (begin.Character is not ("tessa" or "tammo") || data.Find(begin.Club) is not { Division: "terp" } club) { Refuse(begin.Player, "unknown", context); return; }
+        var tessa = begin.Character == "tessa";
+        var c = new FootballCareer { Character = begin.Character, Club = club.Id, Division = club.Division, Seed = context.Random.Next(), Potential = tessa ? 90 : 72 };
+        ReadOnlySpan<double> start = tessa ? [46, 49, 46, 38, 28] : [34, 30, 38, 36, 36];
+        start.CopyTo(c.Attributes);
+        _careers[begin.Player.Value] = c;
+        NewTable(c);
+        context.Publish(new FootballCareerChanged(begin.Player));
+    }
+
+    public void Tick(SimContext context) { }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        switch (happened)
+        {
+            case FootballMatchFinished { Career: true } m when Career(m.Player) is { } c && m.HomeClub == c.Club && m.AwayClub == NextOpponent(m.Player):
+                Book(m.Player, m.For, m.Against, m, context);
+                break;
+            case NightPassed:
+                foreach (var career in _careers.Values)
+                {
+                    career.Fatigue = Math.Max(0, career.Fatigue - 35);
+                    career.InjuredDays = Math.Max(0, career.InjuredDays - 1);
+                    career.TrainedToday = false;
+                }
+                break;
+        }
+    }
+
+    // --- saving ---
+
+    private static JsonArray Array(IEnumerable<int> values) => new(values.Select(v => (JsonNode)v).ToArray());
+
+    public JsonNode Save()
+    {
+        var all = new JsonArray();
+        foreach (var (player, c) in _careers)
+        {
+            var table = new JsonArray();
+            foreach (var r in c.Table) table.Add(new JsonObject { ["club"] = r.Club, ["row"] = Array([r.Played, r.Won, r.Drawn, r.Lost, r.For, r.Against]) });
+            var signed = new JsonArray();
+            foreach (var p in c.Signed)
+                signed.Add(new JsonObject { ["id"] = p.Id, ["name"] = p.Name, ["role"] = (int)p.Role, ["skills"] = Array([p.Pace, p.Shot, p.Pass, p.Stamina, p.Defend]) });
+            all.Add(new JsonObject
+            {
+                ["player"] = player, ["character"] = c.Character, ["club"] = c.Club, ["division"] = c.Division, ["seed"] = c.Seed,
+                ["counts"] = Array([c.Season, c.Round, c.Matches, c.Goals, c.Assists, c.Titles, c.Fatigue, c.InjuredDays, c.Potential]),
+                ["trained"] = c.TrainedToday, ["attributes"] = new JsonArray(c.Attributes.Select(v => (JsonNode)v).ToArray()),
+                ["table"] = table, ["offers"] = new JsonArray(c.Offers.Select(o => (JsonNode)o!).ToArray()),
+                ["owned"] = c.Owned, ["cash"] = c.ClubCash, ["signed"] = signed,
+                ["sold"] = new JsonArray(c.Sold.Order(StringComparer.Ordinal).Select(o => (JsonNode)o!).ToArray()),
+            });
+        }
+        return new JsonObject { ["careers"] = all };
+    }
+
+    public void Load(JsonNode node)
+    {
+        _careers.Clear();
+        foreach (var n in node["careers"]!.AsArray())
+        {
+            var c = new FootballCareer
+            {
+                Character = n!["character"]!.GetValue<string>(), Club = n["club"]!.GetValue<string>(),
+                Division = n["division"]!.GetValue<string>(), Seed = n["seed"]!.GetValue<ulong>(),
+            };
+            int[] Ints(JsonNode a) => a.AsArray().Select(v => v!.GetValue<int>()).ToArray();
+            var counts = Ints(n["counts"]!);
+            (c.Season, c.Round, c.Matches, c.Goals, c.Assists, c.Titles, c.Fatigue, c.InjuredDays, c.Potential) =
+                (counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], counts[6], counts[7], counts[8]);
+            c.TrainedToday = n["trained"]!.GetValue<bool>();
+            var attributes = n["attributes"]!.AsArray();
+            for (var i = 0; i < 5; i++) c.Attributes[i] = attributes[i]!.GetValue<double>();
+            foreach (var r in n["table"]!.AsArray())
+            {
+                var row = Ints(r!["row"]!);
+                c.Table.Add(new TableRow { Club = r["club"]!.GetValue<string>(), Played = row[0], Won = row[1], Drawn = row[2], Lost = row[3], For = row[4], Against = row[5] });
+            }
+            foreach (var o in n["offers"]!.AsArray()) c.Offers.Add(o!.GetValue<string>());
+            c.Owned = n["owned"]?.GetValue<string>();
+            c.ClubCash = n["cash"]!.GetValue<long>();
+            foreach (var p in n["signed"]!.AsArray())
+            {
+                var s = Ints(p!["skills"]!);
+                c.Signed.Add(new SquadPlayer(p["id"]!.GetValue<string>(), p["name"]!.GetValue<string>(), (Role)p["role"]!.GetValue<int>(), s[0], s[1], s[2], s[3], s[4]));
+            }
+            foreach (var s in n["sold"]!.AsArray()) c.Sold.Add(s!.GetValue<string>());
+            _careers[n["player"]!.GetValue<int>()] = c;
+        }
+    }
+
+    public void Reset() => _careers.Clear();
+}

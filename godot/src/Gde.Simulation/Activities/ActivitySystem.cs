@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Football;
 
 namespace Gde.Activities;
 
@@ -36,10 +37,14 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         public readonly ulong Seed = seed;
         public readonly List<Participant> Players = new(8);
         public bool Running;
+        public ActivityArena? Arena;
         public double Lobby = InviteSeconds;
     }
 
     private readonly IActivityWorld _world = world ?? new CalmWorld();
+
+    /// <summary>Who decides which fixture a career player plays; null plays friendlies only.</summary>
+    public IFootballFixtures? Fixtures { get; set; }
     private readonly List<Session> _sessions = [];
     private readonly Dictionary<(int Player, string Key), ActivityRecord> _records = [];
     private readonly Dictionary<(int Player, string Key), int> _quota = [];
@@ -107,6 +112,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             Refuse(player.Id, def.Id, "too_far", context);
         else if (def.RequiresGold is { } gold && (Record(player.Id, gold, difficulty)?.Medal ?? 0) < 3)
             Refuse(player.Id, def.Id, "needs_gold", context);
+        else if (def.AfterStory && !_world.StoryCompleted(player.Id))
+            Refuse(player.Id, def.Id, "after_story", context);
         else if (def.Fee > 0 && !wallet.TrySpend(player.Id, def.Fee, Fee, context))
             Refuse(player.Id, def.Id, "no_money", context);
         else return true;
@@ -163,11 +170,26 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (session.Players.Count == 0) { _sessions.Remove(session); return; }
         session.Running = true;
         var shared = session.Players.Count > 1;
+        var setup = new RunSetup(session.Definition, data, Difficulty.Normal, session.Option, session.Seed, _world)
+        {
+            Starter = session.Players[0].Id,
+            Fixtures = Fixtures,
+            Football = data.Football,
+        };
+        if (context.Find(setup.Starter) is { } starter) setup = setup with { Position = starter.Position };
+        if (shared == false) setup = setup with { Difficulty = session.Players[0].Difficulty };
+        session.Arena = RuleBook.CreateArena(setup);
         foreach (var p in session.Players)
         {
             // a contest runs on one clock and one course for everyone
             if (shared) p.Difficulty = Difficulty.Normal;
-            p.Run = RuleBook.Create(new RunSetup(session.Definition, data, p.Difficulty, session.Option, session.Seed, _world));
+            if (session.Arena is { } arena)
+            {
+                var seat = arena.Join(p.Id);
+                seat.Arena = arena;
+                p.Run = seat;
+            }
+            else p.Run = RuleBook.Create(setup with { Difficulty = p.Difficulty, Starter = p.Id });
             if (p.Run is FishingRun fishing) fishing.Book = Book(p.Id.Value);
             context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
         }
@@ -177,9 +199,10 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     {
         if (Seat(player, out var session) is not { } seat) return;
         session!.Players.Remove(seat);
+        if (seat.Run is ArenaRun gone) session.Arena?.Leave(gone);
         if (aborted) context.Publish(new ActivityAborted(player, session.Definition.Id));
         if (!session.Running && !session.Players.Exists(p => p.State == State.Invited)) Begin(session, context);
-        else if (session.Players.Count == 0) _sessions.Remove(session);
+        if (session.Players.Count == 0) _sessions.Remove(session);
     }
 
     public void Tick(SimContext context)
@@ -193,16 +216,15 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 if (session.Lobby <= 0) Begin(session, context);
                 continue;
             }
+            session.Arena?.Tick(context.Delta);
             var done = true;
             for (var j = 0; j < session.Players.Count; j++)
             {
                 var p = session.Players[j];
                 var run = p.Run!;
                 if (!run.Done && context.Find(p.Id) is { } player)
-                {
-                    run.Tick(new RunContext(context.Delta, player.Position, player.Heading, _world));
-                    Flush(session, p.Id, run, context);
-                }
+                    run.Tick(new RunContext(context.Delta, player.Position, player.Heading, _world) { Player = p.Id });
+                Flush(session, p.Id, run, context);
                 done &= run.Done;
             }
             if (!done) continue;
@@ -217,6 +239,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         var def = session.Definition;
         for (var i = 0; i < run.Cues.Count; i++) context.Publish(new ActivityCue(player, def.Id, run.Cues[i].Cue, run.Cues[i].Value));
         run.Cues.Clear();
+        for (var i = 0; i < run.Events.Count; i++) context.Publish(run.Events[i]);
+        run.Events.Clear();
         if (run.PendingMoney > 0) wallet.Earn(player, run.PendingMoney, CatchSold, context);
         if (run.PendingXp > 0 && def.Trade is { } trade) context.Publish(new ActivityXp(player, trade, run.PendingXp));
         run.PendingMoney = 0;
@@ -249,6 +273,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
 
             var money = contest && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
+            // work that belongs to today's event pays more
+            if (money > 0 && def.Trade is { } job) money = (long)Math.Round(money * EventTasks.PayFactor(job, _world.Day));
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
             if (def.Trade is { } trade && def.Xp > 0) context.Publish(new ActivityXp(p.Id, trade, def.Xp));
             context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));

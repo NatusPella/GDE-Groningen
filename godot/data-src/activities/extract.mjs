@@ -54,6 +54,14 @@ sets.geheimen = { radius: 4, items: [
 ].map(([id, naam, x, y, reward, radius, time]) => item('geheimen', id, naam, { x, y, reward, ...(radius ? { radius } : {}), ...(time ? { time } : {}) })) };
 out('collections.json', sets);
 
+// tangible rewards for collecting; labels and hints are player text
+const { REWARDS } = await js('collectrewards');
+out('rewards.json', REWARDS.map((r) => {
+  texts[`activities.reward.${r.id}`] = r.label;
+  texts[`activities.reward.${r.id}.hint`] = r.hint;
+  return { id: r.id, source: r.source, key: r.key ?? null, at: r.at ?? 0, kind: r.kind, value: r.piece ?? r.paint ?? r.souvenir ?? `${r.field}:${r.value}` };
+}));
+
 const textFile = new URL('../../text/activities.nl.json', here);
 const hand = JSON.parse(readFileSync(new URL('text.base.nl.json', here), 'utf8'));
 writeFileSync(textFile, JSON.stringify({ ...hand, ...texts }, null, 2) + '\n');

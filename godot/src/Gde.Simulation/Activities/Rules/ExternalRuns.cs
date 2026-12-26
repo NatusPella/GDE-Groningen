@@ -15,33 +15,6 @@ public sealed class OutcomeRun : ActivityRun
     }
 }
 
-/// <summary>Padel scoring: one outcome per rally with the winning team (0 is the players). Golden point at deuce.</summary>
-public sealed class PadelRun : ActivityRun
-{
-    public const int GamesToWin = 4;
-    private readonly int[] _points = new int[2];
-    private readonly int[] _games = new int[2];
-
-    public IReadOnlyList<int> Points => _points;
-    public IReadOnlyList<int> Games => _games;
-    public override int? Medal => _games[0] >= GamesToWin ? 1 : 0;
-
-    public override void Outcome(ActivityOutcome outcome)
-    {
-        var team = (int)outcome.Value;
-        if (team is not (0 or 1)) return;
-        var golden = _points[0] >= 3 && _points[1] >= 3;
-        _points[team]++;
-        Cue("point", team);
-        if (!golden && _points[team] < 4) return;
-        _games[team]++;
-        _points[0] = _points[1] = 0;
-        Cue("game", team);
-        Score = _games[0] - _games[1];
-        if (_games[team] >= GamesToWin) Finish(Score);
-    }
-}
-
 /// <summary>The big wheel: two slow laps, only to look around.</summary>
 public sealed class WheelRun : ActivityRun
 {
