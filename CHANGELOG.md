@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- In de laadmachine bedien je nu de laadarm: Z heft de arm, X laat hem zakken, komma en punt kantelen de bak. Samen spelen: de arm beweegt in het spel van wie het erf draait; een gast ziet hem nog in rijstand.
 - De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
 
 - Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).
