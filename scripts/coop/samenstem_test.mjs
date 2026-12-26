@@ -8,6 +8,8 @@ import fs from 'node:fs';
 const {createLink } = await import('../../game/js/net/memtransport.js');
 const N = await import('../../game/js/coopnet.js');
 const G = await import('../../game/js/coopgroep.js');
+const { jnAntwoord, zetInloop } = await import('../../game/js/jnvraag.js');
+zetInloop(0);
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
@@ -215,5 +217,34 @@ t('een verhaalstap overslaan is een voorstel van elke speler (besluit 11): de ga
   assert.ok(lees('story.js').includes("groepAkkoord(world, 'verhaalstap'"), 'host: O vraagt de groep');
   assert.ok(lees('coopnet.js').includes("v.soort === 'verhaalstap'"), 'de uitslag slaat de stap over');
   assert.ok(!/bepaalt of de verhaalstap wordt overgeslagen/.test(lees('coopgastlokaal.js')), 'geen recht van wie het spel opende meer');
+});
+t('stopt de sessie voor de uitslag, dan krijgt de voorsteller naNee (slapen en de verhaalstap blijven niet hangen)', () => {
+  const s = sessie(2); s.step(1);
+  let nee = 0;
+  G.groepAkkoord(s.gs[0].gw, 'slapen', null, () => assert.fail('geen akkoord'), () => { nee++; }, { uur: 7.5 });
+  s.step(0.3);
+  N.stopCoopNet(s.gs[0].gw);
+  assert.equal(nee, 1); assert.equal(s.gs[0].gw.coopVerzoek, null);
+});
+t('loopt er al een stemming, dan hoort de tweede voorsteller dat meteen en telt de andere uitslag niet als de zijne', () => {
+  const s = sessie(2); s.step(1); s.hw.clock = 22;
+  G.groepAkkoord(s.gs[0].gw, 'slapen', null, () => {}, null, { uur: 7.5 });
+  s.step(0.3);
+  let ja = 0, nee = 0;
+  assert.equal(G.groepAkkoord(s.gs[1].gw, 'cheats', null, () => { ja++; }, () => { nee++; }), true);
+  s.step(0.5);
+  assert.equal(nee, 1, 'meteen losgelaten, niet pas na 4 seconden');
+  assert.ok(tekstIn(s.gs[1].gw, /al een stemming/));
+  N.hostStem(s.hw, true); s.step(0.5);
+  assert.equal(ja, 0); assert.equal(s.hw.clock, 7.5);
+});
+t('een stemming krijgt J vóór een ouder aanbod dat ook op J wacht', () => {
+  const s = sessie(2); s.step(1); s.hw.clock = 22;
+  const gw = s.gs[1].gw, aanbod = () => { jnAntwoord(gw, 'handel'); }; // het aanbod is ouder dan de stemming
+  s.step(0.2, aanbod);
+  G.groepAkkoord(s.gs[0].gw, 'slapen', null, () => {}, null, { uur: 8 });
+  s.step(0.3, aanbod);
+  gw.input.s.add('j'); s.step(0.5, aanbod);
+  assert.equal(gw.coopStem, null, 'de stem is uitgebracht');
 });
 console.log(`samenstem_test: ${n} tests ok`);

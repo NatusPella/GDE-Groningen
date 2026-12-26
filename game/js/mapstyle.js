@@ -116,7 +116,7 @@ export const ZOOM = { mid: 2, near: 4, building: 2.8, fade: 3, wide: 6, close: 8
 // (MINI_RANGE_M), the same categories, through the same switches (mapfilters.js).
 export const ICON_MIN_ZOOM = {
   player: 0, partner: 0, goal: 0, mission: 0, police: 0, gevaar: 0, rival: 0, halte: 0, subdoel: 0, home: 0, own: 0.6, station: 0, ovhalte: 4,
-  zorg: 0.9, politiebureau: 0.9, garage: 1.1, job: 1.1, fun: 1.6, shop: 2, ommeland: 0.34, companion: 1.6, tip: 4, horeca: 6, flitspaal: 4, other: 2,
+  zorg: 0.9, politiebureau: 0.9, garage: 1.1, job: 1.6, fun: 2.2, shop: 4, ommeland: 0.34, companion: 2, tip: 5, horeca: 6, flitspaal: 4, other: 2.5,
 };
 export const iconMinZoom = (cat) => ICON_MIN_ZOOM[cat];
 export const iconVisibleAtZoom = (cat, z) => z >= ICON_MIN_ZOOM[cat];
