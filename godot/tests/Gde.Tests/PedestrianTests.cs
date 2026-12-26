@@ -33,8 +33,8 @@ public static class PedestrianTests
 
         void Both(NavNode a, NavNode b)
         {
-            graph.AddEdge(a, b, 40, 30, Access.Foot | Access.Car);
-            graph.AddEdge(b, a, 40, 30, Access.Foot | Access.Car, againstOneWay: true);
+            graph.AddEdge(a, b, 40, 30 / 3.6, Access.Foot | Access.Car);
+            graph.AddEdge(b, a, 40, 30 / 3.6, Access.Foot | Access.Car, againstOneWay: true);
         }
     }
 

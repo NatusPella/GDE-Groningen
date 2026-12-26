@@ -22,7 +22,11 @@ public partial class Main : Node3D
     private Node3D _car = null!, _walker = null!;
     private Hud? _hud;
     private GameSession _session = null!;
-    private Actors _carActors = null!, _bikeActors = null!, _policeActors = null!, _vehicleActors = null!;
+    private Actors _carActors = null!, _bikeActors = null!, _policeActors = null!, _vehicleActors = null!, _adultActors = null!, _childActors = null!;
+    private readonly Gde.Pedestrians.PedestrianView[] _walkers = new Gde.Pedestrians.PedestrianView[400];
+    private DirectionalLight3D _sun = null!;
+    private Godot.Environment _sky = null!;
+    private GpuParticles3D _rain = null!;
     private Dialogue _dialogue = null!;
     private Texts _texts = null!;
     private MeshInstance3D _beacon = null!;
@@ -71,6 +75,9 @@ public partial class Main : Node3D
         _bikeActors = new Actors(this, 140, (new Vector3(0.12f, 0.6f, 1.6f), new Vector3(0, 0.5f, 0), new Color(0.05f, 0.05f, 0.05f)), (new Vector3(0.45f, 0.9f, 0.3f), new Vector3(0, 1.25f, -0.1f), null));
         _policeActors = new Actors(this, 70, (new Vector3(1.9f, 0.75f, 4.4f), new Vector3(0, 0.7f, 0), null), (new Vector3(1.7f, 0.55f, 2.2f), new Vector3(0, 1.3f, -0.2f), Colors.White), (new Vector3(1.2f, 0.18f, 0.35f), new Vector3(0, 1.66f, -0.2f), new Color(0.05f, 0.2f, 1f)));
         _vehicleActors = new Actors(this, 16, (new Vector3(1.75f, 0.7f, 4.0f), new Vector3(0, 0.65f, 0), null), (new Vector3(1.55f, 0.55f, 2.0f), new Vector3(0, 1.25f, -0.2f), new Color(0.08f, 0.1f, 0.13f)));
+        var skin = new Color(0.85f, 0.62f, 0.48f);
+        _adultActors = new Actors(this, 400, (new Vector3(0.5f, 0.75f, 0.28f), new Vector3(0, 1.15f, 0), null), (new Vector3(0.36f, 0.8f, 0.24f), new Vector3(0, 0.4f, 0), new Color(0.08f, 0.09f, 0.14f)), (new Vector3(0.28f, 0.3f, 0.28f), new Vector3(0, 1.7f, 0), skin));
+        _childActors = new Actors(this, 120, (new Vector3(0.36f, 0.5f, 0.22f), new Vector3(0, 0.75f, 0), null), (new Vector3(0.26f, 0.5f, 0.18f), new Vector3(0, 0.25f, 0), new Color(0.08f, 0.09f, 0.14f)), (new Vector3(0.24f, 0.25f, 0.24f), new Vector3(0, 1.13f, 0), skin));
         var own = _session.Vehicles.Spawn("mug", _x, _y, Math.PI / 2 - _heading);
         if (_manual)
         {
@@ -115,8 +122,20 @@ public partial class Main : Node3D
             FogDensity = 0.0004f,
             FogLightColor = new Color(0.7f, 0.78f, 0.86f),
         };
+        _sky = environment;
         AddChild(new WorldEnvironment { Environment = environment });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-48, -35, 0), ShadowEnabled = true, DirectionalShadowMaxDistance = 250, LightEnergy = 1.2f });
+        _sun = new DirectionalLight3D { RotationDegrees = new Vector3(-48, -35, 0), ShadowEnabled = true, DirectionalShadowMaxDistance = 250, LightEnergy = 1.2f };
+        AddChild(_sun);
+        _rain = new GpuParticles3D
+        {
+            Amount = 4000,
+            Lifetime = 1.0,
+            Emitting = false,
+            VisibilityAabb = new Aabb(new Vector3(-30, -30, -30), new Vector3(60, 60, 60)),
+            ProcessMaterial = new ParticleProcessMaterial { EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(20, 1, 20), Direction = Vector3.Down, Spread = 2, InitialVelocityMin = 18, InitialVelocityMax = 22 },
+            DrawPass1 = new BoxMesh { Size = new Vector3(0.012f, 0.5f, 0.012f), Material = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.8f, 0.9f, 0.5f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } },
+        };
+        AddChild(_rain);
         _walker = new Node3D { Visible = false };
         var skin = new StandardMaterial3D { AlbedoColor = new Color(0.85f, 0.62f, 0.48f) };
         var shirt = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.35f, 0.6f) };
@@ -220,6 +239,14 @@ public partial class Main : Node3D
         _policeActors.Begin();
         for (var i = 0; i < _session.Police.UnitSlots; i++)
             if (_session.Police.TryGetUnit(i, out var unit)) _policeActors.Set(unit.Id, unit.Position, unit.Heading, new Color("12306b"));
+        _adultActors.Begin();
+        _childActors.Begin();
+        var walkers = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
+        for (var i = 0; i < walkers; i++)
+        {
+            var w = _walkers[i];
+            (w.Age == Gde.Pedestrians.AgeGroup.Child ? _childActors : _adultActors).Set(w.Id.Value, new WorldPos(w.X, w.Y), w.Heading, Paint[(w.LookSeed & 0x7fffffff) % Paint.Length]);
+        }
         _vehicleActors.Begin();
         foreach (var v in _session.Vehicles.Vehicles)
             _vehicleActors.Set(v.Id.Value, v.Position, v.Heading, new Color("d8231f"));
@@ -249,6 +276,23 @@ public partial class Main : Node3D
         }
     }
 
+    /// <summary>Sun, fog and rain follow the simulation's clock and weather.</summary>
+    private void Daylight()
+    {
+        var elevation = _session.Clock.SunElevation;
+        var night = (float)_session.Clock.Night;
+        var weather = _session.Weather.At(FocusX, FocusY);
+        _sun.RotationDegrees = new Vector3((float)-Math.Max(elevation, 4), (float)((_session.Clock.Hour - 13) * -15), 0);
+        _sun.LightEnergy = 1.2f * (1 - night) * (float)(1 - weather.Overcast * 0.6) + 0.05f;
+        _sky.BackgroundEnergyMultiplier = Math.Max(0.08f, 1 - night);
+        _sky.AmbientLightSource = Godot.Environment.AmbientSource.Color;
+        _sky.AmbientLightColor = new Color(0.62f, 0.68f, 0.78f).Lerp(new Color(0.12f, 0.15f, 0.26f), night);
+        _sky.FogDensity = 0.0004f + (float)weather.Mist * 0.006f;
+        _rain.Emitting = weather.Rain > 0.05;
+        _rain.AmountRatio = (float)Math.Clamp(weather.Rain, 0.1, 1);
+        _rain.Position = _camera.Position + Vector3.Up * 9;
+    }
+
     private bool NearCar => _session.Vehicles.Vehicles.Any(v => Math.Abs(_walkX - v.X) < 3.5 && Math.Abs(_walkY - v.Y) < 3.5);
 
     private Gde.Story.StageDef? Stage => (_session.Story.MissionOf(_me) ?? _session.Story.ActivityOf(_me))?.Current;
@@ -267,7 +311,7 @@ public partial class Main : Node3D
             _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
-        _hud.Status(_session.Economy.Wallet.Balance(_me), _session.Police.Status(_me).Stars);
+        _hud.Status(_session.Economy.Wallet.Balance(_me), _session.Police.Status(_me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
         var goal = step is null ? "" : _texts[new TextKey(step.Title)];
         if (stage?.Label is { } label) goal += "\n" + _texts[new TextKey(label)];
         if (stage is { Kind: StageKind.Choice, Question: { } question })
@@ -378,6 +422,9 @@ public partial class Main : Node3D
         _bikeActors.Draw(blend, _originX, _originY);
         _policeActors.Draw(blend, _originX, _originY);
         _vehicleActors.Draw(blend, _originX, _originY);
+        _adultActors.Draw(blend, _originX, _originY);
+        _childActors.Draw(blend, _originX, _originY);
+        Daylight();
         _walker.Visible = !_driving;
         var yaw = _manual ? _cameraYaw : _heading;
         if (!_driving) _walker.Position = new Vector3((float)(_walkX - _originX), 0, (float)(_walkY - _originY));

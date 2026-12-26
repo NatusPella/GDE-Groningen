@@ -49,7 +49,7 @@ public sealed class WalkNetwork
         var seen = new HashSet<(int, int)>();
         var kept = new List<NavEdge>();
         foreach (var e in graph.Edges.OrderBy(e => e.From))
-            if (e.Access.HasFlag(Access.Foot) && e.SpeedKmh < FastRoadKmh && e.From != e.To && seen.Add((e.From, e.To)))
+            if (e.Access.HasFlag(Access.Foot) && e.SpeedMps * 3.6 < FastRoadKmh && e.From != e.To && seen.Add((e.From, e.To)))
                 kept.Add(e);
 
         var count = kept.Count;
@@ -68,7 +68,7 @@ public sealed class WalkNetwork
             (_from[i], _to[i]) = (e.From, e.To);
             _length[i] = (float)Math.Max(0.05, Math.Sqrt(Sq(_x[e.To] - _x[e.From]) + Sq(_y[e.To] - _y[e.From])));
             var cars = (e.Access & (Access.Car | Access.Bus)) != 0;
-            _side[i] = e.Bridge ? (cars ? 2.5f : 0.3f) : !cars ? 0.5f : e.SpeedKmh >= 50 ? 4.5f : 3.2f;
+            _side[i] = e.Bridge ? (cars ? 2.5f : 0.3f) : !cars ? 0.5f : e.SpeedMps * 3.6 >= 50 ? 4.5f : 3.2f;
             index[(e.From, e.To)] = i;
             _first[e.From + 1]++;
             parent[Root(parent, e.From)] = Root(parent, e.To);

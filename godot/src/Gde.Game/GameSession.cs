@@ -1,4 +1,6 @@
 using Gde.Core;
+using Gde.Environment;
+using Gde.Pedestrians;
 using Gde.Economy;
 using Gde.Police;
 using Gde.Saving;
@@ -10,7 +12,7 @@ using Gde.World;
 namespace Gde.Game;
 
 /// <summary>The simulation with every finished system wired in.</summary>
-public sealed class GameSession : IPoliceSurroundings, IStoryFacts
+public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianEnvironment
 {
     public readonly Simulation Simulation = new();
     public readonly GameWorld World;
@@ -21,6 +23,9 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts
     public readonly StorySystem Story;
     public readonly StoryContent StoryContent;
     public readonly SaveStore Saves;
+    public readonly ClockSystem Clock = new();
+    public readonly WeatherSystem Weather;
+    public readonly PedestrianSystem Pedestrians;
     private readonly WorldPos[] _cars = new WorldPos[512];
     private int _carCount;
 
@@ -34,6 +39,11 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts
         Police = new PoliceSystem(Economy.Wallet, this, graph);
         StoryContent = StoryContent.Load(Path.Combine(dataDirectory, "story"));
         Story = new StorySystem(StoryContent, Economy.Wallet, this);
+        Weather = new WeatherSystem(Clock);
+        Pedestrians = new PedestrianSystem(new WalkNetwork(graph), this);
+        Simulation.Add(Clock);
+        Simulation.Add(Weather);
+        Simulation.Add(Pedestrians);
         Simulation.Add(Vehicles);
         Simulation.Add(Traffic);
         Simulation.Add(Police);
@@ -54,4 +64,16 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts
     bool IPoliceSurroundings.SightClear(WorldPos from, WorldPos to) => World.Clear(from.X, from.Y, to.X, to.Y);
     bool IPoliceSurroundings.InVehicle(PlayerId player) => Vehicles.VehicleOf(player) is not null;
     public bool Has(PlayerId player, string fact) => false;
+
+    double IPedestrianEnvironment.Hour => Clock.Hour;
+    int IPedestrianEnvironment.Day => Clock.Day;
+    double IPedestrianEnvironment.Wetness => Weather.In(Region.Stad).Wet;
+    SkyKind IPedestrianEnvironment.Sky => Weather.In(Region.Stad).Kind switch
+    {
+        WeatherKind.Mist => SkyKind.Fog,
+        WeatherKind.Motregen or WeatherKind.Regenbui => SkyKind.Rain,
+        WeatherKind.Onweer => SkyKind.Thunder,
+        WeatherKind.Helder => SkyKind.Clear,
+        _ => SkyKind.Dry,
+    };
 }

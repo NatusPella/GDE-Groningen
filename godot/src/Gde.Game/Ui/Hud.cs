@@ -77,7 +77,7 @@ public partial class Hud : CanvasLayer
         (label.AnchorLeft, label.AnchorTop, label.AnchorRight, label.AnchorBottom) = (left, top, right, bottom);
     }
 
-    public void Status(long money, int stars) => _status.Text = $"€ {money:N0}\n{new string('★', stars)}";
+    public void Status(long money, int stars, TimeSpan time) => _status.Text = $"{time:hh\\:mm}\n€ {money:N0}\n{new string('★', stars)}";
 
     public void Goal(string text) => _goal.Text = text;
 

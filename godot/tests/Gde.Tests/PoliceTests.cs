@@ -307,8 +307,8 @@ public static class PoliceTests
         {
             foreach (var (a, b) in new[] { (new NavNode(i * 50, j * 50), new NavNode(i * 50, (j + 1) * 50)), (new NavNode(j * 50, i * 50), new NavNode((j + 1) * 50, i * 50)) })
             {
-                graph.AddEdge(a, b, 50, 50, Access.Car | Access.Foot);
-                graph.AddEdge(b, a, 50, 50, Access.Car | Access.Foot);
+                graph.AddEdge(a, b, 50, 50 / 3.6, Access.Car | Access.Foot);
+                graph.AddEdge(b, a, 50, 50 / 3.6, Access.Car | Access.Foot);
             }
         }
         return graph;
