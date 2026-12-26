@@ -29,7 +29,14 @@ for (const m of [{ name: 'truck' }, { name: 'van', livery: 'pakket' }, { name: '
   );
 // de lading gaat echt over het net, met en zonder catalogusmodel en tuning (#1887)
 const basis = { model: 6, fl: 0, len: 6.4, wid: 2.5, color: 0x123456, color2: 0, extra: 3, dents: [] };
-const extraVelden = [{ lading: 1 }, { lading: 11 }, { lading: 0, tune: 'ab' }, { lading: 5, mk: 7, mkv: 1, mkl: 4 }, { mk: 7, mkv: 1, mkl: 4 }, {}];
+const extraVelden = [
+  { lading: 1 },
+  { lading: 11 },
+  { lading: 0, tune: 'ab' },
+  { lading: 5, mk: 7, mkv: 1, mkl: 4 },
+  { mk: 7, mkv: 1, mkl: 4 },
+  {},
+];
 const looks = extraVelden.map((x, i) => ({ ...basis, ...x, id: i + 1 }));
 for (let i = 0; i < looks.length; i += 4) {
   const deel = looks.slice(i, i + 4);
