@@ -310,6 +310,9 @@ export const STORY_LOOKS = [
   { id: 'schoonmaakpak', label: 'Schoonmaakoverall', desc: 'Grijs werkpak met pet: je loopt zo door de glazen deur', pieces: ['werkjack.grijs', 'werkbroek.grijs', 'veiligheidsschoen.schoenzwart', 'pet.marine'] },
 ];
 export const STORY_LOOK_BY_ID = Object.fromEntries(STORY_LOOKS.map((s) => [s.id, s]));
+// Vermommingen: verhaaloutfits die een medespeler wel ziet (clothing.localOutfitCode). Elke andere opgelegde outfit is het kostuum van een verhaalrol
+// en blijft op het eigen scherm (#1474).
+export const DISGUISE_LOOK_KEYS = new Set(['incognito', 'schoonmaakpak']);
 
 // Winkelregels: hoeveel stukken een winkel tegelijk toont, hoe vaak het aanbod wisselt, welke afdeling in welke soort winkel.
 export const SHOP_STOCK = 14;      // soorten stukken per winkel en dag; elke soort ligt er in al zijn kleuren (zelf combineren)
