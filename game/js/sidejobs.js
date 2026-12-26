@@ -199,8 +199,10 @@ export function jobLevel(id) {
 // Samen spelen (#1609): een gast die een ronde bij een ander werkte, boekt die in zijn EIGEN voortgang: rondes, verdiensten, baanniveau
 // (de eerste ronde telt dubbel, #668), de teller van de reputatie en de statistieken. De beloning komt eenmalig per gebeurtenis-id (coopnet.js).
 // stand (#1609): { reeks, dienst } van de dienst waar de gast aan meewerkte (de host stuurt ze mee): zijn eigen beste reeks en dienstrecord, zoals bij de host.
-export function boekGastRonde(id, geld = 0, stand = null) {
-  if (!BY_ID.has(id)) return null;
+// mee (ADR 0069): wie het spel opende boekt zo ook de ronde op de baan van een gast, maar alleen na zijn J op Meedoen?; anders stond zijn
+// verhaalstap met een dienst (h3x) stil zodra een gast de baan startte.
+export function boekGastRonde(id, geld = 0, stand = null, mee = true) {
+  if (!mee || !BY_ID.has(id)) return null;
   const r = rec(id), voor = jobLevel(id);
   const gewogen = Number.isFinite(r.levelRondes) ? r.levelRondes : r.rounds;
   r.levelRondes = gewogen + rondeWaarde(gewogen);
@@ -222,12 +224,6 @@ export function boekGastRonde(id, geld = 0, stand = null) {
   const na = jobLevel(id);
   if (na > voor && world) world.addMessage(`${BY_ID.get(id).name}: niveau ${na}, ${levelTitle(na)}!`, 4.5);
   return { voor, na };
-}
-
-// Samen spelen (ADR 0069): werkte wie het spel opende mee aan de baan van een ander (J op Meedoen?), dan telt die ronde ook in zijn eigen
-// voortgang, net als bij een gast (#1609). Zonder dit stond zijn verhaalstap met een dienst (h3x) stil zodra een gast de baan startte.
-export function boekMeeRonde(owner, hostMee, id, geld, stand = null) {
-  return owner && hostMee ? boekGastRonde(id, geld, stand) : null;
 }
 
 export function levelTitle(lvl) {
@@ -601,7 +597,7 @@ function completeRound(c, res = {}) {
   if (!gedeeld && host && world.coopDeel) world.coopDeel(total, Array.isArray(res.coopSlots) ? { ...loopbaanDeel(vak, deelBasis, xp), slots: res.coopSlots } : loopbaanDeel(vak, deelBasis, xp));
   if (hostMee) loopbaanTel(world, vak, { n: 1, xp, uniek: c.job.id });
   if (host && hostMee) { try { recordJobDone(world); } catch (e) { devWarn('g38', e); /* de naam is bonus: het loon staat al */ } }
-  boekMeeRonde(owner, hostMee, c.job.id, total, stand);
+  if (owner) boekGastRonde(c.job.id, total, stand, hostMee); // de eigen baan boekt hieronder (host)
   c.earned += total;
   c.streak++;
   c.round++;
