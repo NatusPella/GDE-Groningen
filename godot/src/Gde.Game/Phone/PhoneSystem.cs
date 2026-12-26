@@ -1,0 +1,97 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Game.Phone;
+
+/// <summary>The apps on the phone (phoneapp.js); the names are text keys phone.app.*.</summary>
+public enum PhoneApp { Message, Feed, Bank }
+
+/// <summary>Publish this to put a message on a player's phone. Args are literals or text keys.</summary>
+public sealed record PhoneMessage(PlayerId Player, PhoneApp App, TextKey Sender, TextKey Body, params string[] Args) : IEvent;
+
+public sealed record ReadThread(PlayerId Player, TextKey Sender) : ICommand;
+
+public sealed record Message(PhoneApp App, TextKey Sender, TextKey Body, string[] Args, long Tick)
+{
+    public bool Read { get; set; }
+}
+
+/// <summary>Messages per player, newest last, saved. Money and crimes show up as Knipbank and Kiekdoar messages.</summary>
+public sealed class PhoneSystem : ISystem
+{
+    public const int Keep = 60;
+
+    private readonly Dictionary<PlayerId, List<Message>> _messages = [];
+
+    public string Key => "phone";
+
+    /// <summary>Goes up with every change, so the screen knows when to redraw.</summary>
+    public int Version { get; private set; }
+
+    public IReadOnlyList<Message> Messages(PlayerId player) => _messages.TryGetValue(player, out var list) ? list : [];
+
+    public int Unread(PlayerId player) => Messages(player).Count(m => !m.Read);
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        if (command is not ReadThread read) return;
+        foreach (var message in Messages(read.Player))
+            if (message.Sender == read.Sender && !message.Read)
+            {
+                message.Read = true;
+                Version++;
+            }
+    }
+
+    public void Tick(SimContext context) { }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        switch (happened)
+        {
+            case PhoneMessage m:
+                Add(m.Player, new Message(m.App, m.Sender, m.Body, m.Args, context.Tick));
+                break;
+            case MoneyChanged { Delta: not 0 } money:
+                Add(money.Player, new Message(PhoneApp.Bank, new TextKey("phone.from.bank"),
+                    new TextKey(money.Delta > 0 ? "phone.bank.in" : "phone.bank.out"), [Math.Abs(money.Delta).ToString(), money.Reason.Id], context.Tick));
+                break;
+            case CrimeCommitted crime:
+                // town news: everyone who is there reads it, without saying who it was
+                var body = new TextKey($"phone.news.{crime.Kind.ToString().ToLowerInvariant()}");
+                foreach (var player in context.Players)
+                    if (player.Connected) Add(player.Id, new Message(PhoneApp.Feed, new TextKey("phone.from.feed"), body, [], context.Tick));
+                break;
+        }
+    }
+
+    private void Add(PlayerId player, Message message)
+    {
+        if (!_messages.TryGetValue(player, out var list)) _messages[player] = list = [];
+        list.Add(message);
+        if (list.Count > Keep) list.RemoveAt(0);
+        Version++;
+    }
+
+    public JsonNode Save()
+    {
+        var data = new JsonObject();
+        foreach (var (player, list) in _messages)
+            data[player.Value.ToString()] = new JsonArray(list.Select(m => (JsonNode)new JsonObject
+            {
+                ["app"] = (int)m.App, ["from"] = m.Sender.Id, ["body"] = m.Body.Id, ["tick"] = m.Tick, ["read"] = m.Read,
+                ["args"] = new JsonArray(m.Args.Select(a => (JsonNode)a).ToArray()),
+            }).ToArray());
+        return data;
+    }
+
+    public void Load(JsonNode data)
+    {
+        _messages.Clear();
+        foreach (var (player, list) in data.AsObject())
+            _messages[new PlayerId(int.Parse(player))] = list!.AsArray().Select(m => new Message(
+                (PhoneApp)m!["app"]!.GetValue<int>(), new TextKey(m["from"]!.GetValue<string>()), new TextKey(m["body"]!.GetValue<string>()),
+                m["args"]!.AsArray().Select(a => a!.GetValue<string>()).ToArray(), m["tick"]!.GetValue<long>()) { Read = m["read"]!.GetValue<bool>() }).ToList();
+        Version++;
+    }
+}

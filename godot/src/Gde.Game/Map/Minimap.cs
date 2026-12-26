@@ -1,0 +1,125 @@
+using Gde.Core;
+using Gde.Game.Ui;
+using Gde.World;
+using Godot;
+
+namespace Gde.Game.Map;
+
+/// <summary>
+/// Rounded square at the bottom left that turns with the camera, zooms out with speed, and has the
+/// neighbourhood name underneath (minimapstyle.js, DESIGN_SYSTEM "Minimap").
+/// </summary>
+public partial class Minimap : Control
+{
+    private const float Side = 250, Margin = 24, Below = 90;
+
+    private readonly MapState _state;
+    private readonly Texts _texts;
+    private readonly MapCanvas _land, _frame;
+    private readonly StyleBoxFlat _ring = new() { DrawCenter = false, BorderColor = MapStyle.Green };
+    private MapView _view;
+    private float _scale, _rotation;
+    private double _speed;
+    private string _area = "";
+
+    public Minimap() : this(new MapState(), Texts.Load()) { }
+
+    public Minimap(MapState state, Texts texts)
+    {
+        (_state, _texts) = (state, texts);
+        MouseFilter = MouseFilterEnum.Ignore;
+        SetAnchorsPreset(LayoutPreset.BottomLeft);
+        OffsetLeft = Margin;
+        OffsetRight = Margin + Side;
+        OffsetTop = -(Side + Below);
+        OffsetBottom = -Below;
+
+        var clip = new Panel { MouseFilter = MouseFilterEnum.Ignore, ClipChildren = ClipChildrenMode.Only };
+        clip.SetAnchorsPreset(LayoutPreset.FullRect);
+        var paper = new StyleBoxFlat { BgColor = MapStyle.Meadow };
+        paper.SetCornerRadiusAll(18);
+        clip.AddThemeStyleboxOverride("panel", paper);
+        _land = new MapCanvas(Paint);
+        clip.AddChild(_land);
+        AddChild(clip);
+        _ring.SetCornerRadiusAll(18);
+        _ring.SetBorderWidthAll(4);
+        _frame = new MapCanvas(PaintFrame);
+        AddChild(_frame);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!IsVisibleInTree()) return;
+        // zoom and turn ease independently of the frame rate (minimapstyle.js)
+        _speed += (Math.Abs(_state.Speed) - _speed) * (1 - Math.Exp(-delta * 2.2));
+        var (slow, fast, top) = _state.Mode switch
+        {
+            TravelMode.Foot => (1.75, 1.45, 7.0),
+            TravelMode.Bike => (1.45, 1.0, 9.0),
+            _ => (1.3, 0.55, 30.0),
+        };
+        var target = (float)(slow - (slow - fast) * Math.Min(1, _speed / top));
+        _scale = _scale <= 0 ? target : Mathf.Lerp(_scale, target, (float)(1 - Math.Exp(-delta * 1.8)));
+        _rotation = Mathf.LerpAngle(_rotation, (float)_state.CameraYaw - MathF.PI, (float)(1 - Math.Exp(-delta * 9)));
+        var centre = new Vector2(Side / 2, _state.Mode == TravelMode.Car ? Side * 0.64f : Side / 2);
+        _view = new MapView(_state.At.X, _state.At.Y, centre, _scale, _rotation);
+        _area = _state.Map?.Places.Where(p => p.Kind == PlaceKind.Neighbourhood)
+            .MinBy(p => (p.X - _state.At.X) * (p.X - _state.At.X) + (p.Y - _state.At.Y) * (p.Y - _state.At.Y))?.Name ?? "";
+        _land.QueueRedraw();
+        _frame.QueueRedraw();
+    }
+
+    private void Paint(MapCanvas canvas)
+    {
+        if (_state.Map is not { } map) return;
+        MapPainter.Land(canvas, map, _view, Side, true, true);
+        if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
+        foreach (var place in map.Places)
+        {
+            if (place.Kind == PlaceKind.Neighbourhood) continue;
+            var at = _view.ToScreen(place.X, place.Y);
+            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Badge(canvas, at, place.Kind);
+        }
+        if (_state.Waypoint is { } goal)
+        {
+            // a goal outside the frame stays visible at the edge, in its direction
+            var at = _view.ToScreen(goal.X, goal.Y);
+            var offset = at - _view.Centre;
+            var room = new Vector2(offset.X < 0 ? _view.Centre.X - 14 : Side - _view.Centre.X - 14, offset.Y < 0 ? _view.Centre.Y - 30 : Side - _view.Centre.Y - 14);
+            var factor = Math.Max(Math.Abs(offset.X) / room.X, Math.Abs(offset.Y) / room.Y);
+            MapPainter.Pin(canvas, factor > 1 ? _view.Centre + offset / factor : at);
+        }
+        foreach (var other in MapPainter.Others(_state.Players, _state.Me))
+            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
+        MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
+    }
+
+    private void PaintFrame(MapCanvas canvas)
+    {
+        var font = canvas.GetThemeDefaultFont();
+        _ring.BorderColor = _state.Wanted ? MapStyle.Danger : MapStyle.Green;
+        canvas.DrawStyleBox(_ring, new Rect2(0, 0, Side, Side));
+
+        var north = new Vector2(0, -1).Rotated(_rotation);
+        var badge = new Vector2(Side / 2, Side / 2) + north / Math.Max(Math.Abs(north.X), Math.Abs(north.Y)) * (Side / 2 - 17);
+        canvas.DrawColoredPolygon([badge + north * 15, badge + north.Orthogonal() * 5 + north * 8, badge - north.Orthogonal() * 5 + north * 8], MapStyle.Ink);
+        canvas.DrawCircle(badge, 10, MapStyle.Ink);
+        canvas.DrawCircle(badge, 8.5f, MapStyle.Paper);
+        MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 13, MapStyle.Ink, MapStyle.Paper);
+
+        var label = _state.Map is null ? _texts[new TextKey("map.loading")] : _area;
+        if (_state.Tracker is { Target: not null } tracker) label = string.Format(_texts[new TextKey("map.minimap_goal")], label, MapText.Distance(_texts, tracker.RemainingM));
+        if (label.Length == 0) return;
+        var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, 17).X + 20;
+        canvas.DrawRect(new Rect2((Side - width) / 2, Side + 6, width, 28), MapStyle.Ink);
+        canvas.DrawString(font, new Vector2((Side - width) / 2 + 10, Side + 26), label, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
+    }
+}
+
+public static class MapText
+{
+    public static string Distance(Texts texts, double metres) => metres < 950
+        ? string.Format(texts[new TextKey("map.metres")], (int)Math.Round(metres / 10) * 10)
+        : string.Format(texts[new TextKey("map.kilometres")], (metres / 1000).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")));
+}
