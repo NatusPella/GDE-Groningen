@@ -1,0 +1,33 @@
+{
+ "max": 12,
+ "defaultHours": 10,
+ "skillPar": 60,
+ "sqmPerWorker": 80,
+ "wageBase": 40,
+ "wagePerSkill": 0.8,
+ "candidates": 3,
+ "skillMin": 35,
+ "skillRange": 40,
+ "names": [
+  "Marit",
+  "Joost",
+  "Fenna",
+  "Sjoerd",
+  "Anke",
+  "Wessel",
+  "Lieke",
+  "Harm",
+  "Roos",
+  "Gerrit",
+  "Sanne",
+  "Tjeerd",
+  "Hilde",
+  "Menno",
+  "Ilse",
+  "Auke",
+  "Nynke",
+  "Berend",
+  "Janna",
+  "Okke"
+ ]
+}
