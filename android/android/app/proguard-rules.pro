@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# #1610: called by name from JavaScript; keep it through R8
+-keep class nl.natuspella.gde.groningen.SaveExportPlugin { *; }
