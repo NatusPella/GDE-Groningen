@@ -11,24 +11,29 @@ namespace Gde.Game.Map;
 /// </summary>
 public partial class MapScreen : Control
 {
-    private const float MinScale = 0.08f, MaxScale = 4, SnapPx = 22;
+    private const float MinScale = 0.006f, MaxScale = 4, SnapPx = 22;
 
     private readonly MapState _state;
     private readonly Texts _texts;
     private readonly MapCanvas _canvas;
     private readonly PanelContainer _bar;
     private readonly Label _barTitle, _barInfo;
-    private readonly Button _barChoose;
+    private readonly Button _barChoose, _barTravel;
     private readonly HBoxContainer _modes = new();
     private double _x, _y, _pressedX, _pressedY;
     private float _scale = 0.6f;
     private Vector2 _pressedAt;
-    private bool _pressed, _dragged, _controller, _names = true, _places = true;
+    private bool _pressed, _dragged, _controller, _names = true, _places = true, _fog = true;
+    private string _travelTopic = "";
     private (double X, double Y)? _picked;
+    private readonly List<Rect2> _labels = [];
 
     public event Action<double, double>? WaypointChosen;
     public event Action? WaypointCleared;
     public event Action? Closed;
+
+    /// <summary>A vote topic: the group decides about the trip.</summary>
+    public event Action<string>? TravelProposed;
 
     /// <summary>Chosen in the header; null follows how you travel now.</summary>
     public TravelMode? PreferredMode { get; private set; }
@@ -62,8 +67,10 @@ public partial class MapScreen : Control
         top.AddChild(Button("map.zoom_in", () => Zoom(1.4f, Size / 2)));
         top.AddChild(Button("map.zoom_out", () => Zoom(1 / 1.4f, Size / 2)));
         top.AddChild(Button("map.me", ToSelf));
+        top.AddChild(Button("map.province", ShowProvince));
         top.AddChild(Toggle("map.layer.names", on => _names = on));
         top.AddChild(Toggle("map.layer.places", on => _places = on));
+        top.AddChild(Toggle("map.layer.fog", on => _fog = on));
         top.AddChild(Button("map.close", Close));
         AddChild(top);
 
@@ -86,6 +93,13 @@ public partial class MapScreen : Control
         box.AddChild(_barTitle);
         box.AddChild(_barInfo);
         box.AddChild(_barChoose);
+        _barTravel = new Button { Text = T("map.travel.propose") };
+        _barTravel.Pressed += () =>
+        {
+            TravelProposed?.Invoke(_travelTopic);
+            HideBar();
+        };
+        box.AddChild(_barTravel);
         box.AddChild(Button("map.cancel", HideBar));
         _bar.AddChild(box);
         AddChild(_bar);
@@ -132,6 +146,16 @@ public partial class MapScreen : Control
 
     private void ToSelf() => (_x, _y) = (_state.At.X, _state.At.Y);
 
+    private void ShowProvince()
+    {
+        if (_state.Map?.Province.Pyramid is not { } pyramid) return;
+        (_x, _y) = (pyramid.X0 + pyramid.Width / 2, pyramid.Y0 + pyramid.Height / 2);
+        _scale = Math.Clamp((float)Math.Min(Size.X / pyramid.Width, Size.Y / pyramid.Height), MinScale, MaxScale);
+        HideBar();
+    }
+
+    private bool Seen(double x, double y) => !_fog || _state.Fog is not { } fog || fog.IsRevealed(x, y);
+
     private MapView View => new(_x, _y, Size / 2, _scale, 0);
 
     private void Zoom(float factor, Vector2 around)
@@ -149,21 +173,40 @@ public partial class MapScreen : Control
     private void Pick(Vector2 screen)
     {
         var (x, y) = View.ToWorld(screen);
-        var place = _state.Map?.Places.Where(p => p.Kind != PlaceKind.Neighbourhood && _places)
-            .FirstOrDefault(p => View.ToScreen(p.X, p.Y).DistanceTo(screen) <= SnapPx);
+        bool Near(double px, double py) => View.ToScreen(px, py).DistanceTo(screen) <= SnapPx;
+        var place = _state.Map?.Places.Where(p => p.Kind != PlaceKind.Neighbourhood && _places && Seen(p.X, p.Y))
+            .FirstOrDefault(p => Near(p.X, p.Y));
+        var destination = place is null ? _state.Map?.Province.Destinations.Values.FirstOrDefault(d => Near(d.X, d.Y)) : null;
+        var sign = place is null && destination is null && ShowSigns ? SignAt(x, y) : null;
         if (place is not null) (x, y) = (place.X, place.Y);
+        else if (destination is not null) (x, y) = (destination.X, destination.Y);
         _picked = (x, y);
         var waypoint = OnWaypoint(x, y);
-        _barTitle.Text = waypoint ? T("map.pick.waypoint")
+        _barTitle.Text = destination is not null ? destination.Station ? string.Format(T("map.pick.station"), destination.Name) : destination.Name
+            : waypoint ? T("map.pick.waypoint")
+            : sign is not null ? T("map.pick.signpost")
             : place is null ? T("map.pick.spot")
             : place.Name.Length > 0 ? place.Name : T("map.pick.garage");
+        _travelTopic = destination is not null ? MapSystem.TravelTopic(destination) : waypoint ? MapSystem.TravelToWaypointTopic : "";
+        _barTravel.Visible = _travelTopic.Length > 0;
         var metres = Router.Distance(_state.At, new Gde.World.Point(x, y));
         _barInfo.Text = string.Format(T("map.pick.distance"), MapText.Distance(_texts, metres));
+        if (sign is not null) _barInfo.Text += "\n" + string.Join("\n", sign.Panels.SelectMany(p => p.Lines)
+            .Select(l => string.Format(T("map.signpost.line"), l.Name, MapText.Distance(_texts, l.Km * 1000))).Distinct());
         _barChoose.Text = T(waypoint ? "map.waypoint.remove" : "map.waypoint.set");
         _bar.Visible = true;
         _bar.ResetSize();
         _bar.Position = (screen + new Vector2(18, 18)).Clamp(Vector2.Zero, (Size - _bar.GetCombinedMinimumSize()).Max(Vector2.Zero));
         if (_controller) _barChoose.GrabFocus();
+    }
+
+    private bool ShowSigns => _places && _scale > 1.2f;
+
+    private Signpost? SignAt(double x, double y)
+    {
+        var reach = SnapPx / _scale;
+        return _state.Map?.Signposts.In(x - reach, y - reach, x + reach, y + reach)
+            .MinBy(s => (s.X - x) * (s.X - x) + (s.Y - y) * (s.Y - y));
     }
 
     private void Choose()
@@ -263,22 +306,38 @@ public partial class MapScreen : Control
             return;
         }
         var view = View;
-        MapPainter.Land(canvas, map, view, Size.Length() / 2, _scale > 0.35f, _scale > 0.5f);
+        var reach = Size.Length() / 2;
+        _state.Images?.Base(canvas, view, reach);
+        if (_scale >= MapPainter.TileScale) MapPainter.Land(canvas, map, view, reach, _scale > 0.35f, _scale > 0.5f);
+        if (_fog && _state.Fog is { } fog) _state.Images?.Fog(canvas, view, fog);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, view, route, _state.Tracker.Segment, _state.At, false);
+        bool OnScreen(Vector2 at) => at.X > -100 && at.Y > -20 && at.X < Size.X + 100 && at.Y < Size.Y + 20;
+        if (ShowSigns)
+        {
+            var (x0, y0) = view.ToWorld(Vector2.Zero);
+            var (x1, y1) = view.ToWorld(Size);
+            foreach (var sign in map.Signposts.In(x0, y0, x1, y1))
+                if (Seen(sign.X, sign.Y)) MapPainter.Sign(canvas, view.ToScreen(sign.X, sign.Y));
+        }
         foreach (var place in map.Places)
         {
             var at = view.ToScreen(place.X, place.Y);
-            if (at.X < -100 || at.Y < -20 || at.X > Size.X + 100 || at.Y > Size.Y + 20) continue;
+            if (!OnScreen(at)) continue;
             if (place.Kind == PlaceKind.Neighbourhood)
             {
                 if (_names && _scale is > 0.15f and < 1.6f) MapPainter.Name(canvas, font, at, place.Name, 17, MapStyle.Ink, MapStyle.Paper);
             }
-            else if (_places && (place.Kind == PlaceKind.Landmark || _scale > 0.4f))
+            else if (_places && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
             {
                 MapPainter.Badge(canvas, at, place.Kind);
                 if (_names && _scale > 0.9f && place.Name.Length > 0) MapPainter.Name(canvas, font, at + new Vector2(0, 22), place.Name, 15, MapStyle.Ink, MapStyle.Paper);
             }
         }
+        if (_places)
+            foreach (var station in map.Province.Destinations.Values)
+                if (station.Station && view.ToScreen(station.X, station.Y) is var at && OnScreen(at) && _scale > 0.02f)
+                    canvas.DrawCircle(at, 5, MapStyle.Ink);
+        if (_names) PaintSettlements(canvas, font, map.Province, view);
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, view.ToScreen(goal.X, goal.Y));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
         {
@@ -298,6 +357,26 @@ public partial class MapScreen : Control
         {
             var text = string.Format(T(tracker.Route is null ? "map.no_route" : "map.route"), MapText.Distance(_texts, tracker.RemainingM));
             MapPainter.Name(canvas, font, new Vector2(Size.X / 2, Size.Y - 60), text, 22, MapStyle.Ink, MapStyle.Paper);
+        }
+    }
+
+    /// <summary>Biggest first; a name that would cover an earlier one is left out.</summary>
+    private void PaintSettlements(MapCanvas canvas, Font font, ProvinceData province, in MapView view)
+    {
+        _labels.Clear();
+        foreach (var settlement in province.Settlements)
+        {
+            if (!ProvinceData.Labelled(settlement.Kind, _scale)) continue;
+            // towns help finding your way; smaller places appear once you have been there
+            if (settlement.Kind is SettlementKind.Village or SettlementKind.Hamlet && !Seen(settlement.X, settlement.Y)) continue;
+            var at = view.ToScreen(settlement.X, settlement.Y);
+            if (at.X < 0 || at.Y < 0 || at.X > Size.X || at.Y > Size.Y) continue;
+            var size = settlement.Kind switch { SettlementKind.City => 26, SettlementKind.Town => 20, SettlementKind.Village => 17, _ => 15 };
+            var width = font.GetStringSize(settlement.Name, HorizontalAlignment.Left, -1, size).X;
+            var box = new Rect2(at - new Vector2(width / 2 + 4, size * 0.7f), new Vector2(width + 8, size * 1.3f));
+            if (_labels.Any(other => box.Intersects(other))) continue;
+            _labels.Add(box);
+            MapPainter.Name(canvas, font, at, settlement.Name, size, MapStyle.Ink, MapStyle.Paper);
         }
     }
 }

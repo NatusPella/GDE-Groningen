@@ -15,4 +15,7 @@ public sealed class MapState
     public WorldPos? Waypoint;
     public RouteTracker? Tracker;
     public MapData? Map;
+    public ProvinceImages? Images;
+    /// <summary>Explored map of the local player; null shows everything.</summary>
+    public FogMask? Fog;
 }

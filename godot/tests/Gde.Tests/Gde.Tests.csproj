@@ -12,7 +12,7 @@
        Their namespace Gde.Game is renamed: inside Gde.* it would hide test helpers called Game. -->
   <ItemGroup>
     <GameSource Include="../../src/Gde.Game/GameSession.cs;../../src/Gde.Game/GameWorld.cs" />
-    <GameSource Include="../../src/Gde.Game/Map/MapSystem.cs;../../src/Gde.Game/Phone/PhoneSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs" />
   </ItemGroup>
   <Target Name="LinkGameSources" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
@@ -21,4 +21,8 @@
       <Compile Include="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" />
     </ItemGroup>
   </Target>
+  <!-- the engine-free parts of the map; the rest of Gde.Game needs Godot -->
+  <ItemGroup>
+    <Compile Include="../../src/Gde.Game/Map/FogMask.cs;../../src/Gde.Game/Map/MapSystem.cs;../../src/Gde.Game/Map/ProvinceData.cs;../../src/Gde.Game/Map/Signposts.cs;../../src/Gde.Game/Map/Usings.cs" />
+  </ItemGroup>
 </Project>
