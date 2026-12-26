@@ -15,6 +15,7 @@ public static class RulesContentTests
         ["Johannes de Doper"] = "naam van een bestaande kerk; echte gebouwen mogen",
         ["Albert Teuben"] = "verzonnen voorzitter van de verzonnen club De Hoekers",
         ["Trijntje Mulder"] = "verzonnen verhaalpersonage",
+        ["Femke van der Meer"] = "verzonnen keepster in de regie van het verhaal",
         ["Madonna"] = "titel van een beeld, niet de zangeres",
     };
 
