@@ -1,0 +1,81 @@
+using Gde.Business;
+using Gde.Core;
+using Gde.Economy;
+using Gde.Progress;
+using Gde.Wardrobe;
+
+namespace Gde.Game.Progress;
+
+/// <summary>
+/// The short messages of achievements, businesses and wardrobe for one player, fed with Simulation.LastEvents after
+/// every step. Engine free; NoticeView draws it.
+/// </summary>
+public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts)
+{
+    public const int Visible = 4;
+    public const double Seconds = 5;
+    private const int Keep = 20;
+
+    private sealed class Entry(string text)
+    {
+        public readonly string Text = text;
+        public double Left = Seconds;
+    }
+
+    private readonly List<Entry> _queue = [];
+
+    public PlayerId Me { get; set; }
+
+    /// <summary>Set while a business, farm, wardrobe or barber screen is open: only then refusals are ours to tell.</summary>
+    public bool ShowRefusals { get; set; }
+
+    /// <summary>Goes up when the visible lines change.</summary>
+    public int Version { get; private set; }
+
+    public IEnumerable<string> Lines => _queue.Take(Visible).Select(e => e.Text);
+
+    private string T(TextKey key) => texts(key);
+    private string F(string key, params object[] args) => string.Format(texts(new TextKey(key)), args);
+
+    public void Observe(IEvent happened)
+    {
+        var text = happened switch
+        {
+            AchievementUnlocked e when e.Player == Me && catalog.Find(e.Id) is { } a => F("progressui.unlocked", T(new TextKey("progress.toast.one")), T(a.Title)),
+            MilestoneReached e when e.Player == Me => T(new TextKey(e.Full ? "progress.milestone.full" : "progress.milestone.half"))
+                .Replace("{category}", T(new TextKey("progress.category." + e.Category))),
+            ReputationChanged { NewTier: true } e when e.Player == Me => F("progressui.reputation", T(e.Tier)),
+            BusinessNotice e when e.Player == Me => T(e.Text),
+            DailyTakings e when e.Player == Me => F("progressui.takings", e.Report.Net),
+            PropertyTraded e when e.Player == Me => F(e.Sold ? "progressui.sold" : "progressui.bought", e.Amount),
+            HairCut e when e.Player == Me => F("progressui.haircut", T(e.Line), T(e.Reaction)),
+            PurchaseUndone e when e.Player == Me => F("progressui.undone", e.Refund),
+            PresetWorn e when e.Player == Me && e.Missing.Count > 0 => F("progressui.missing", e.Missing.Count),
+            WardrobeRefused e when e.Player == Me => T(e.Why),
+            Refused e when e.Player == Me && ShowRefusals => T(e.Why),
+            _ => null,
+        };
+        if (text is null) return;
+        // the same message again only stays a little longer
+        if (_queue.Count > 0 && _queue[^1].Text == text)
+        {
+            _queue[^1].Left = Seconds;
+            return;
+        }
+        if (_queue.Count >= Keep) _queue.RemoveAt(0);
+        _queue.Add(new Entry(text));
+        Version++;
+    }
+
+    /// <summary>Only the visible lines age, so a burst is shown in turns.</summary>
+    public void Advance(double delta)
+    {
+        var shown = Math.Min(Visible, _queue.Count);
+        for (var i = shown - 1; i >= 0; i--)
+            if ((_queue[i].Left -= delta) <= 0)
+            {
+                _queue.RemoveAt(i);
+                Version++;
+            }
+    }
+}

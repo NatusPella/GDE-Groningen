@@ -1,0 +1,157 @@
+{
+ "moods": [
+  {
+   "step": "M01",
+   "mood": "missie_komisch",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M02",
+   "mood": "missie_komisch",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M03",
+   "mood": "missie_komisch",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M04",
+   "mood": "missie_komisch",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M05",
+   "mood": "missie_komisch",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M06",
+   "mood": "missie_sluipen",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M13",
+   "mood": "missie_sluipen",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M14",
+   "mood": "missie_sluipen",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M20",
+   "mood": "missie_sluipen",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M21",
+   "mood": "missie_sluipen",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M16",
+   "mood": "missie_feest",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M26",
+   "mood": "missie_feest",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M11",
+   "mood": "missie_water",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M27",
+   "mood": "missie_warm",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M28",
+   "mood": "missie_warm",
+   "from": 0,
+   "to": 0
+  },
+  {
+   "step": "M29",
+   "mood": "missie_warm",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M30",
+   "mood": "missie_finale",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M09",
+   "mood": "missie_caper",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M18",
+   "mood": "missie_caper",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M10",
+   "mood": "missie_wandeling",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M24",
+   "mood": "missie_wandeling",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M08",
+   "mood": "missie_flaneren",
+   "from": 0,
+   "to": 999
+  },
+  {
+   "step": "M12",
+   "mood": "missie_flaneren",
+   "from": 0,
+   "to": 999
+  }
+ ],
+ "jobs": {
+  "skutsje": "missie_water",
+  "bruggen": "missie_feest"
+ },
+ "files": {
+  "missie_komisch": "scenario/missie_komisch.mp3",
+  "missie_sluipen": "scenario/missie_sluipen.mp3",
+  "missie_feest": "scenario/missie_feest.mp3",
+  "missie_warm": "scenario/missie_warm.mp3",
+  "missie_finale": "scenario/missie_finale.mp3",
+  "missie_water": "scenario/missie_water.mp3",
+  "missie_caper": "scenario/missie_caper.mp3",
+  "missie_wandeling": "scenario/missie_wandeling.mp3",
+  "missie_flaneren": "scenario/missie_flaneren.mp3"
+ }
+}

@@ -16,6 +16,7 @@
     <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
     <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />
     <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs" />
   </ItemGroup>
   <Target Name="LinkGameSources" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"

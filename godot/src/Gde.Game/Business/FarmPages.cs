@@ -1,0 +1,164 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Gde.Business;
+using Gde.Core;
+using Gde.Economy;
+
+namespace Gde.Game.Business;
+
+/// <summary>
+/// The farm: fields and their tasks, machines, herds and land. The host sets Parcel (the parcel the player stands on,
+/// registered with PropertySystem.AddParcel). Starting a task only pays for it; the work itself is done in the world,
+/// which publishes FarmWorkDone and CropDelivered.
+/// </summary>
+public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, BusinessModule business, Func<long> tick,
+    Func<TextKey, string> texts) : Pages(texts)
+{
+    public string? Parcel { get; set; }
+
+    public override string Title => T("businessui.farm.title");
+
+    public override IReadOnlyList<string> Tabs =>
+        [T("businessui.farm.tab.fields"), T("businessui.farm.tab.machines"), T("businessui.farm.tab.herds"), T("businessui.farm.tab.land")];
+
+    public override Sheet Build(int tab)
+    {
+        var sheet = new Sheet();
+        switch (tab)
+        {
+            case 0: Fields(sheet); break;
+            case 1: Machines(sheet); break;
+            case 2: Herds(sheet); break;
+            default: Land(sheet); break;
+        }
+        return sheet;
+    }
+
+    private bool Can(long price) => economy.Wallet.Balance(Me) >= price;
+
+    // The economy has no public list of parcels, machines or pending tasks yet, so they are read from the save sections.
+    private JsonNode? Section(ISystem system) =>
+        JsonNode.Parse(system.Save()!.ToJsonString())![Me.Value.ToString(CultureInfo.InvariantCulture)];
+
+    private sealed record Holding(string Id, string Kind, double Ha, long Paid, bool Leased);
+
+    private List<Holding> Parcels() => (Section(economy.Property)?["parcels"] as JsonObject ?? [])
+        .Select(p => new Holding(p.Key, p.Value!["kind"]!.GetValue<string>(), p.Value["ha"]!.GetValue<double>(),
+            p.Value["paid"]!.GetValue<long>(), p.Value["leased"]!.GetValue<bool>()))
+        .ToList();
+
+    private static string KindKey(string kind) => kind switch { "w" => "weiland", "b" => "boomgaard", _ => "akker" };
+
+    private string ParcelName(int number, Holding p) => F("businessui.farm.parcel", number, T($"businessui.farm.kind.{KindKey(p.Kind)}"), p.Ha.ToString("0.#", CultureInfo.InvariantCulture));
+
+    private void Fields(Sheet sheet)
+    {
+        var farm = Section(economy.Farm);
+        var shed = economy.Farm.ShedKg(Me);
+        if (shed > 0 && farm?["shedCrop"]?.GetValue<string>() is { } stored)
+            sheet.Line(F("businessui.farm.shed", shed, T(catalog.Farm.Crops.First(c => c.Id == stored).Name)));
+
+        var start = catalog.Farm.StartField;
+        Field(sheet, farm, F("businessui.farm.start", start.Ha.ToString("0.#", CultureInfo.InvariantCulture)), start.Id, start.Kind);
+        var parcels = Parcels();
+        for (var i = 0; i < parcels.Count; i++)
+            if (!parcels[i].Leased) Field(sheet, farm, ParcelName(i + 1, parcels[i]), parcels[i].Id, KindKey(parcels[i].Kind));
+    }
+
+    private void Field(Sheet sheet, JsonNode? farm, string name, string field, string kind)
+    {
+        var saved = farm?["fields"]?[field];
+        var phase = economy.Farm.Phase(Me, field, tick());
+        sheet.Heading(name);
+        var crop = catalog.Farm.Crops.FirstOrDefault(c => c.Id == saved?["crop"]?.GetValue<string>());
+        var state = T($"businessui.farm.phase.{phase.ToString().ToLowerInvariant()}");
+        if (crop is not null)
+        {
+            var grown = Math.Clamp((tick() - saved!["sown"]!.GetValue<long>()) / (double)(crop.GrowHours * EconomyMath.HourTicks), 0, 1);
+            state = F("businessui.farm.growth", state, T(crop.Name), (int)(grown * 100));
+        }
+        if (saved?["pending"]?.GetValue<int>() is { } pending and >= 0)
+        {
+            sheet.Line(F("businessui.farm.pending", state, TaskName((FarmTask)pending)));
+            return;
+        }
+        var choices = new List<Choice>();
+        void Offer(FarmTask task, string label, string? sow = null)
+        {
+            var cost = economy.Farm.TaskCost(Me, field, task, sow);
+            choices.Add(new Choice(F("businessui.farm.task", label, cost), new StartFarmTaskCommand(Me, field, task, sow), Can(cost)));
+        }
+        switch (phase)
+        {
+            case FieldPhase.Fallow: Offer(FarmTask.Plough, TaskName(FarmTask.Plough)); break;
+            case FieldPhase.Ploughed:
+                foreach (var c in catalog.Farm.Crops)
+                    if (c.Field == kind) Offer(FarmTask.Sow, F("businessui.farm.sow", T(c.Name)), c.Id);
+                break;
+            case FieldPhase.Growing:
+                if ((saved?["manure"]?.GetValue<double>() ?? 0) <= 0) Offer(FarmTask.Fertilise, TaskName(FarmTask.Fertilise));
+                break;
+            default: Offer(FarmTask.Harvest, TaskName(FarmTask.Harvest)); break;
+        }
+        sheet.Line(state, [.. choices]);
+    }
+
+    private string TaskName(FarmTask task) => T($"businessui.farm.do.{task.ToString().ToLowerInvariant()}");
+
+    private void Machines(Sheet sheet)
+    {
+        var owned = (Section(economy.Farm)?["machines"] as JsonArray ?? []).Select(m => m!.GetValue<string>()).ToHashSet();
+        foreach (var m in catalog.Farm.Machines)
+            sheet.Line(F("businessui.farm.machine", T(m.Name), m.Hire), owned.Contains(m.Id)
+                ? new Choice(T("businessui.owned"), Enabled: false)
+                : new Choice(F("businessui.buy", m.Buy), new BuyMachineCommand(Me, m.Id), Can(m.Buy)));
+    }
+
+    private void Herds(Sheet sheet)
+    {
+        var parcels = Parcels();
+        var any = false;
+        for (var i = 0; i < parcels.Count; i++)
+        {
+            var p = parcels[i];
+            var herd = business.Herds.Find(Me, p.Id);
+            if (p.Kind != "w" && herd is null) continue;
+            any = true;
+            sheet.Heading(ParcelName(i + 1, p));
+            if (herd is not null)
+            {
+                var species = business.Catalog.Herds.Species.First(s => s.Id == herd.Species);
+                var sick = herd.SickDays > 0;
+                var vet = business.Herds.VetCost(herd);
+                sheet.Line(F(sick ? "businessui.herd.sick" : "businessui.herd.healthy", herd.Count, T(species.Name)),
+                    new Choice(F("businessui.herd.vet", vet), new CureHerdCommand(Me, p.Id), sick && Can(vet)),
+                    new Choice(F("businessui.sell", business.Herds.SellValue(herd)), new SellHerdCommand(Me, p.Id)));
+            }
+            else if (p.Leased) sheet.Line(T("businessui.herd.leased"));
+            else
+                sheet.Line(T("businessui.herd.empty"), [.. business.Catalog.Herds.Species.Select(s =>
+                {
+                    var count = business.Herds.Capacity(s.Id, p.Ha);
+                    var price = business.Herds.Price(s.Id, count);
+                    return new Choice(F("businessui.herd.buy", count, T(s.Name), price), new BuyHerdCommand(Me, p.Id, s.Id), count > 0 && Can(price));
+                })]);
+        }
+        if (!any) sheet.Line(T("businessui.herd.none"));
+    }
+
+    private void Land(Sheet sheet)
+    {
+        if (Parcel is { } here && !economy.Property.OwnsParcel(Me, here) && economy.Property.ParcelPrice(Me, here) is var price and > 0)
+            sheet.Line(T("businessui.land.here"), new Choice(F("businessui.buy", price), new BuyParcelCommand(Me, here), Can(price)));
+        sheet.Line(F("businessui.land.lease_total", economy.Property.LeasePerDay(Me)));
+        var parcels = Parcels();
+        if (parcels.Count == 0) sheet.Line(T("businessui.land.none"));
+        for (var i = 0; i < parcels.Count; i++)
+        {
+            var p = parcels[i];
+            sheet.Line(F(p.Leased ? "businessui.land.leased" : "businessui.land.own_use", ParcelName(i + 1, p)),
+                new Choice(T(p.Leased ? "businessui.land.take_back" : "businessui.land.lease"), new LeaseParcelCommand(Me, p.Id, !p.Leased)),
+                new Choice(F("businessui.sell", EconomyMath.Round5(p.Paid * catalog.Rules.Parcels.SellShare)), new SellParcelCommand(Me, p.Id)));
+        }
+    }
+}

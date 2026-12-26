@@ -71,18 +71,37 @@ public sealed class ClipLibrary
         return stream;
     }
 
+    /// <summary>A sound of Synth, rendered once.</summary>
+    public AudioStream Synthetic(string key, bool loop = false)
+    {
+        var cached = loop ? "loop:" + key : key;
+        if (_cache.TryGetValue(cached, out var known)) return known!;
+        var (_, samples) = Synth.Render(key);
+        return _cache[cached] = Wav(samples, 22050, loop);
+    }
+
+    private static AudioStreamWav Wav(float[] samples, int rate, bool loop)
+    {
+        var data = new byte[samples.Length * 2];
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var value = (short)(Math.Clamp(samples[i], -1, 1) * short.MaxValue);
+            data[i * 2] = (byte)value;
+            data[i * 2 + 1] = (byte)(value >> 8);
+        }
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = rate, Data = data,
+            LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled, LoopEnd = loop ? samples.Length : 0,
+        };
+    }
+
     /// <summary>A seamless synthetic loop from a sample function of time in seconds (-1..1).</summary>
     public static AudioStreamWav Synthesize(double seconds, Func<double, double> sample)
     {
         const int rate = 22050;
-        var frames = (int)(seconds * rate);
-        var data = new byte[frames * 2];
-        for (var i = 0; i < frames; i++)
-        {
-            var value = (short)(Math.Clamp(sample(i / (double)rate), -1, 1) * short.MaxValue);
-            data[i * 2] = (byte)value;
-            data[i * 2 + 1] = (byte)(value >> 8);
-        }
-        return new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = rate, Data = data, LoopMode = AudioStreamWav.LoopModeEnum.Forward, LoopEnd = frames };
+        var samples = new float[(int)(seconds * rate)];
+        for (var i = 0; i < samples.Length; i++) samples[i] = (float)sample(i / (double)rate);
+        return Wav(samples, rate, true);
     }
 }

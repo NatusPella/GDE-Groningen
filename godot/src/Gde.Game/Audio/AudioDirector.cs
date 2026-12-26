@@ -10,10 +10,19 @@ namespace Gde.Game.Audio;
 /// Everything the local player hears: engines, surroundings, effects, radio with news, and spoken lines. Purely local
 /// presentation; it never touches game state. Add it to the scene, then feed it the listener and what happens each frame.
 /// </summary>
+/// <remarks>
+/// Wiring, all local to one player (in multiplayer everyone runs their own director; nothing goes over the net):
+/// once after AddChild: Attach(me, places), with places answering where stations, crossings, bridges and players are;
+/// every tick: Handle(e) for each of Simulation.LastEvents (not only the local player's);
+/// every frame: SetListener, SetMuffled(menu open), SetEnvironment, SetVehicle / SetTraffic / SetSirens as before;
+/// on foot SetFeet(position, surface); SetPassersby(walkers nearby), and show Barked as a speech bubble;
+/// SetTrains(nearest trains) and SetAircraft(state or null); PlayTheme() on Doorgaan or Nieuw spel, StopTheme() on the title.
+/// Menus, shops and activities that have no event call PlaySfx with a key of data-src/audio/sfx.json.
+/// </remarks>
 public sealed partial class AudioDirector : Node
 {
     private const string MasterBus = "GdeMaster", MusicBus = "GdeMusic", VoiceBus = "GdeVoice", WorldBus = "GdeWorld",
-        AmbienceBus = "GdeAmbience", EngineBus = "GdeEngine";
+        AmbienceBus = "GdeAmbience", EngineBus = "GdeEngine", ScoreBus = "GdeScore";
     private const int Voices = 24, FlatVoices = 8;
 
     private sealed record SfxInfo(string Category, double Gain, double Reference, double Range, double Gap);
@@ -69,6 +78,7 @@ public sealed partial class AudioDirector : Node
         SetupBuses();
         (_masterBus, _musicBus, _voiceBus) = (AudioServer.GetBusIndex(MasterBus), AudioServer.GetBusIndex(MusicBus), AudioServer.GetBusIndex(VoiceBus));
         (_worldBus, _ambienceBus, _engineBus) = (AudioServer.GetBusIndex(WorldBus), AudioServer.GetBusIndex(AmbienceBus), AudioServer.GetBusIndex(EngineBus));
+        _scoreBus = AudioServer.GetBusIndex(ScoreBus);
         _ears = new AudioListener3D();
         AddChild(_ears);
         _ears.MakeCurrent();
@@ -77,6 +87,8 @@ public sealed partial class AudioDirector : Node
         SetupVehicle();
         SetupAmbience();
         SetupVoice();
+        SetupScore(data);
+        SetupPeople(data);
         SetupRadio(File.ReadAllText(Path.Combine(data, "radio.json")));
         ApplyVolumes();
     }
@@ -91,7 +103,7 @@ public sealed partial class AudioDirector : Node
 
     private static void SetupBuses()
     {
-        foreach (var (name, send) in new[] { (MasterBus, "Master"), (MusicBus, MasterBus), (VoiceBus, MasterBus), (WorldBus, MasterBus), (AmbienceBus, WorldBus), (EngineBus, WorldBus) })
+        foreach (var (name, send) in new[] { (MasterBus, "Master"), (MusicBus, MasterBus), (VoiceBus, MasterBus), (WorldBus, MasterBus), (AmbienceBus, WorldBus), (EngineBus, WorldBus), (ScoreBus, MasterBus) })
         {
             if (AudioServer.GetBusIndex(name) >= 0) continue;
             AudioServer.AddBus();
@@ -139,9 +151,10 @@ public sealed partial class AudioDirector : Node
         BusLevel(_voiceBus, _voiceVolume);
     }
 
-    /// <summary>Muffles the world and the music behind an open menu.</summary>
+    /// <summary>Muffles the world and the radio behind an open menu; after a while the menu has its own loop.</summary>
     public void SetMuffled(bool muffled)
     {
+        _menuOpen = muffled;
         AudioServer.SetBusEffectEnabled(_worldBus, 0, muffled);
         AudioServer.SetBusEffectEnabled(_musicBus, 0, muffled);
     }
@@ -164,11 +177,17 @@ public sealed partial class AudioDirector : Node
     /// </summary>
     public bool PlaySfx(string key, WorldPos? position = null, double gain = 1)
     {
-        if (!_sfx.TryGetValue(key, out var info)) return false;
+        var synthetic = key.StartsWith("synth_", StringComparison.Ordinal);
+        if (!_sfx.TryGetValue(key, out var info))
+        {
+            if (!synthetic || Array.IndexOf(Synth.Keys, key) < 0) return false;
+            var made = Synth.Info(key);
+            _sfx[key] = info = new SfxInfo(made.Category, made.Gain, made.Reference, made.Range, made.Gap);
+        }
         var distance = position is { } p ? Distance(p) : 0;
         if (distance > info.Range) return false;
         if (info.Gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < info.Gap) return false;
-        if (_clips.Load($"sfx/{key}.ogg") is not { } stream) return false;
+        if ((synthetic ? _clips.Synthetic(key) : _clips.Load($"sfx/{key}.ogg")) is not { } stream) return false;
         _lastPlayed[key] = _now;
         // a little variation each time: pitch 4 percent, level 1.5 dB
         var rate = (float)(1 + (_random.NextDouble() * 2 - 1) * 0.04);
@@ -193,9 +212,9 @@ public sealed partial class AudioDirector : Node
         return true;
     }
 
-    /// <summary>A footstep: surface is klinkers, asfalt, gras, wood, wet, grind, zand, metaal or binnen.</summary>
-    public void PlayStep(string surface, bool running = false, WorldPos? position = null) =>
-        PlaySfx($"stap_{(running && surface is "asfalt" or "klinkers" ? "ren" : surface)}_{_random.Next(6)}", position);
+    /// <summary>A single footstep: surface is klinkers, asfalt, gras, wood, wet, grind, zand, metaal or binnen (or an alias).</summary>
+    public void PlayStep(string surface, bool running = false, WorldPos? position = null, double gain = 1) =>
+        PlaySfx(_feet.Key(surface, running, _random.NextDouble()), position, gain);
 
     /// <summary>Getting in or out: handle, door open, then the slam.</summary>
     public void PlayCarDoor(WorldPos position)
@@ -238,7 +257,9 @@ public sealed partial class AudioDirector : Node
         _speechLevel += (_speech.Duck(_now) - _speechLevel) * Math.Min(1, delta / (_speech.Duck(_now) > _speechLevel ? 0.25 : 1.2));
         UpdateVoice();
         UpdateVehicle(delta);
+        UpdateCraft(delta);
         UpdateAmbience(delta);
+        UpdateScore(delta);
         UpdateRadio(delta);
     }
 
@@ -249,6 +270,8 @@ public sealed partial class AudioDirector : Node
         ["channel"] = Channel,
         ["secrets"] = new JsonArray([.. _secrets.Select(s => (JsonNode)s!)]),
         ["history"] = new JsonArray([.. _history.Select(s => (JsonNode)s!)]),
+        ["said"] = new JsonArray([.. _radioTalk.Recent.Select(s => (JsonNode)s!)]),
+        ["turns"] = new JsonObject(_radioTalk.Turns.Select(t => KeyValuePair.Create(t.Key, (JsonNode?)t.Value))),
     };
 
     public void Load(JsonObject save)
@@ -257,6 +280,10 @@ public sealed partial class AudioDirector : Node
         foreach (var secret in save["secrets"]?.AsArray() ?? []) _secrets.Add(secret!.GetValue<string>());
         _history.Clear();
         foreach (var id in save["history"]?.AsArray() ?? []) _history.Add(id!.GetValue<string>());
+        _radioTalk.Load(save["said"]?.AsArray().Select(s => s!.GetValue<string>()) ?? [],
+            save["turns"]?.AsObject().Select(t => KeyValuePair.Create(t.Key, t.Value!.GetValue<int>())) ?? []);
+        _tracker.Reset();
+        _feet.Reset();
         SelectChannel(save["channel"]?.GetValue<string>() ?? "gmusic");
         RadioOn = save["radio"]?.GetValue<bool>() ?? true;
     }
