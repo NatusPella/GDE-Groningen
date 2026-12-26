@@ -9,13 +9,13 @@ export const KARREN = [
   { id: 'boot', len: 4.4 },
   { id: 'paard', len: 3.6 },
 ];
-export const KLUS_BIT = 16;
+const KLUS_BIT = 16;
 const TREKT = new Set(['hatch', 'sedan', 'wagon', 'suv', 'pickup', 'van']);
 const KANS = { hatch: 0.02, sedan: 0.04, wagon: 0.08, suv: 0.1, pickup: 0.2, van: 0.1 };
 const KEUZE = { van: ['bagage', 'gesloten'], pickup: ['bagage', 'gesloten', 'boot', 'paard'], hatch: ['bagage'], sedan: ['bagage', 'caravan'] };
 const KLUS_KANS = 0.3;
 
-export function metKar(model, id) {
+function metKar(model, id) {
   const k = KARREN.find((x) => x.id === id);
   return k ? { ...model, kar: k.id, trailer: k.len } : model;
 }
