@@ -139,7 +139,11 @@ internal sealed partial class TileBaker
                 Geometry.Triangle(_far, at + a, at + b, at + c, n, colour);
             }
             var solid = Mesh(cell, MeshKind.Collision);
-            for (var i = 0; i < ring.Count; i++) Geometry.Wall(solid, ring[i], ring[(i + 1) % ring.Count], ground, ground, ground + 12, ground + 12, Vector2.UnitX, 0);
+            for (var i = 0; i < ring.Count; i++)
+            {
+                var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
+                Geometry.Wall(solid, a, b, ground, ground, ground + 12, ground + 12, Vector2.Normalize(new Vector2((b - a).Y, -(b - a).X)), 0);
+            }
             return true;
         }
         if (name == "Der Aa-kerk")

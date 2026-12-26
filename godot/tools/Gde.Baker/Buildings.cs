@@ -35,6 +35,8 @@ internal sealed partial class TileBaker
         if (!pitched) eave = Math.Max(eave, ridge);
         var look = style.For(t, row, wx, wy, eave, area, pitched);
         var landmark = t.Text("landmark", row);
+        // the Forum is clad in pale natural stone, which the measured colour (a shaded photo) misses
+        if (landmark == "Forum Groningen") look = look with { Wall = Style.Rgb(0xcfc0a4) };
 
         var ground = Terrain(centre);
         var wet = _water.Contains(centre) || ring.Exists(p => _water.Contains(p));

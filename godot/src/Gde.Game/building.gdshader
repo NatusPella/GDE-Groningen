@@ -24,15 +24,15 @@ float box(vec2 p, vec2 from, vec2 to) {
 }
 
 void fragment() {
-    int packed = int(round(COLOR.a * 255.0));
-    int surface = packed & 15;
-    int style = (packed >> 4) & 7;
-    bool shop = packed >= 128;
+    int code = int(round(COLOR.a * 255.0));
+    int surface = code & 15;
+    int style = (code >> 4) & 7;
+    bool shop = code >= 128;
     vec3 colour = pow(COLOR.rgb, vec3(2.2));
     float rough = 0.92;
     vec3 p = local_position;
     // patterns fade out where they would shimmer
-    float near = clamp(1.5 - length(fwidth(p.xz)) * 3.0, 0.0, 1.0);
+    float close_up = clamp(1.5 - length(fwidth(p.xz)) * 3.0, 0.0, 1.0);
 
     if (surface >= 1 && surface <= 4) {
         float detail = clamp(1.6 - max(fwidth(UV.x), fwidth(UV.y)) * 4.0, 0.0, 1.0);
@@ -40,7 +40,7 @@ void fragment() {
         float above = step(0.02, UV.y) * step(0.001, UV.x);
         vec3 glass = vec3(0.035, 0.055, 0.085);
         float brick = step(0.12, fract(p.y * 4.0));
-        colour *= mix(1.0, mix(0.86, 1.04, brick), near * 0.6 * float(colour.r > colour.b * 1.4));
+        colour *= mix(1.0, mix(0.86, 1.04, brick), close_up * 0.6 * float(colour.r > colour.b * 1.4));
         float pane = 0.0;
         float frame = 0.0;
         vec3 frame_colour = style >= 4 ? vec3(0.04, 0.035, 0.03) : vec3(0.75, 0.73, 0.66);
@@ -81,7 +81,7 @@ void fragment() {
             glass = vec3(0.07, 0.13, 0.18);
         } else {
             // sheds and halls: ribbed cladding and a few small windows
-            colour *= mix(1.0, 0.85 + 0.15 * step(0.5, fract((p.x + p.z) * 2.0)), near);
+            colour *= mix(1.0, 0.85 + 0.15 * step(0.5, fract((p.x + p.z) * 2.0)), close_up);
             pane = box(cell, vec2(0.3, 0.45), vec2(0.7, 0.75)) * step(mod(floor(UV.x), 3.0), 0.5) * step(UV.y, 1.0);
         }
         pane *= above;
@@ -91,16 +91,16 @@ void fragment() {
         rough = mix(rough, 0.15, pane);
     } else if (surface == 5) {
         float course = fract(p.y * 3.2);
-        colour *= mix(1.0, 0.8 + 0.3 * course, near);
-        colour *= 0.92 + 0.16 * noise(p.xz * 2.0) * near;
+        colour *= mix(1.0, 0.8 + 0.3 * course, close_up);
+        colour *= 0.92 + 0.16 * noise(p.xz * 2.0) * close_up;
         rough = 0.75;
     } else if (surface == 6) {
         colour *= 0.88 + 0.24 * noise(p.xz * 0.7);
     } else if (surface == 7) {
-        colour *= 0.82 + 0.24 * noise(p.xz * 0.11) + 0.12 * noise(p.xz * 1.7) * near;
+        colour *= 0.82 + 0.24 * noise(p.xz * 0.11) + 0.12 * noise(p.xz * 1.7) * close_up;
         rough = 1.0;
     } else if (surface == 8 || surface == 9) {
-        colour *= 0.9 + 0.2 * noise(p.xz * 3.0) * near;
+        colour *= 0.9 + 0.2 * noise(p.xz * 3.0) * close_up;
         if (surface == 9) {
             float dash = step(abs(UV.y), 0.07) * step(fract(UV.x / 9.0), 0.33);
             colour = mix(colour, vec3(0.7), dash * clamp(1.4 - fwidth(UV.y) * 6.0, 0.0, 1.0));
@@ -111,16 +111,16 @@ void fragment() {
         stones.x += mod(floor(stones.y), 2.0) * 0.5;
         float joint = max(step(fract(stones.x), 0.07), step(fract(stones.y), 0.12));
         float tone = noise(floor(stones) * 7.3);
-        colour *= mix(1.0, (0.88 + 0.24 * tone) * (1.0 - 0.28 * joint), near);
+        colour *= mix(1.0, (0.88 + 0.24 * tone) * (1.0 - 0.28 * joint), close_up);
     } else if (surface == 11) {
-        colour *= 0.75 + 0.5 * noise(p.xz * 6.0) * near;
+        colour *= 0.75 + 0.5 * noise(p.xz * 6.0) * close_up;
         float sleeper = step(fract(UV.x / 0.65), 0.38) * step(abs(UV.y), 1.25);
-        colour = mix(colour, vec3(0.07, 0.045, 0.03), sleeper * near);
+        colour = mix(colour, vec3(0.07, 0.045, 0.03), sleeper * close_up);
     } else if (surface == 12) {
         vec2 bricks = vec2((p.x + p.z) / 0.3, p.y / 0.11);
         bricks.x += mod(floor(bricks.y), 2.0) * 0.5;
         float joint = max(step(fract(bricks.x), 0.07), step(fract(bricks.y), 0.14));
-        colour *= mix(1.0, (0.85 + 0.3 * noise(floor(bricks) * 5.1)) * (1.0 - 0.25 * joint), near);
+        colour *= mix(1.0, (0.85 + 0.3 * noise(floor(bricks) * 5.1)) * (1.0 - 0.25 * joint), close_up);
     }
 
     ALBEDO = colour;

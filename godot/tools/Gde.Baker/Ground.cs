@@ -6,7 +6,7 @@ namespace Gde.Baker;
 internal sealed partial class TileBaker
 {
     private const float WaterDefault = -2.3f;
-    private static readonly uint Land = Style.Rgb(0x8d9a6a, Surface.Grass), Stone = Style.Rgb(0x8a7264, Surface.Brickwork), Coping = Style.Rgb(0xb4ada0),
+    private static readonly uint Land = Style.Rgb(0x939679, Surface.Grass), Stone = Style.Rgb(0x8a7264, Surface.Brickwork), Coping = Style.Rgb(0xb4ada0),
         Bank = Style.Rgb(0x56663c, Surface.Grass), Wet = Style.Rgb(0x3d6f8e);
 
     private readonly List<(List<Vector2> Ring, float Level, bool Quay, List<(Vector2, Vector2, Vector2)> Triangles)> _waters = [];

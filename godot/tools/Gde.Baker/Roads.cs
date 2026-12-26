@@ -240,8 +240,16 @@ internal sealed partial class TileBaker
             Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
             Geometry.Wall(mesh, p, q, za - 0.02f, zb - 0.02f, MathF.Max(ta, za), MathF.Max(tb, zb), -Vector2.Normalize(sa + sb) * sign, wall);
         }
-        if (covered)
-            Geometry.Quad(mesh, Geometry.At(a - sa * half, ta), Geometry.At(b - sb * half, tb), Geometry.At(b + sb * half, tb), Geometry.At(a + sa * half, ta), -Vector3.UnitY, Style.Rgb(0x55534e));
+        if (!covered) return;
+        // portal faces, so that no gap shows between the ceiling and the ground where the tunnel opens
+        Vector2 left = sa * half, right = sb * half;
+        foreach (var (p, q, y, top, facing) in new[] { (a - left, a + left, ta, Terrain(a) - 0.04f, a - b), (b - right, b + right, tb, Terrain(b) - 0.04f, b - a) })
+        {
+            if (top - y < 0.05f) continue;
+            Geometry.Wall(mesh, p, q, y, y, top, top, Vector2.Normalize(facing), wall);
+            Geometry.Wall(mesh, p, q, y, y, top, top, -Vector2.Normalize(facing), wall);
+        }
+        Geometry.Quad(mesh, Geometry.At(a - sa * half, ta), Geometry.At(b - sb * half, tb), Geometry.At(b + sb * half, tb), Geometry.At(a + sa * half, ta), -Vector3.UnitY, Style.Rgb(0x55534e));
     }
 
     private void Zebra(Vector2 p)

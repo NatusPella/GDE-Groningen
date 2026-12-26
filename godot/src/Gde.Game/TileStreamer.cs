@@ -250,8 +250,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         foreach (var cell in tile.Cells)
         {
             if (cell.Solid.Length == 0) continue;
-            var first = cell.Solid[0];
-            var near = Math.Abs(cell.X + first.X - x) < SolidRadius && Math.Abs(cell.Y + first.Z - y) < SolidRadius;
+            var near = Math.Abs(cell.X + cell.Centre.X - x) < SolidRadius && Math.Abs(cell.Y + cell.Centre.Y - y) < SolidRadius;
             if (near == cell.Body.IsValid) continue;
             if (!near)
             {
