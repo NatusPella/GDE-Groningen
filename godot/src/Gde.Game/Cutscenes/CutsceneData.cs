@@ -1,0 +1,154 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Gde.Cutscenes;
+
+// The staging of a film scene, as written by data-src/cutscenes/export.mjs. Positions are local to the
+// scene's anchor: [f forward, s side, h up] in metres. Times are seconds from the start of the scene.
+
+/// <summary>A number (degrees), a reference ("speaker", "actor:x", "mid:a,b@1.2", "x@1.4") or a local point.</summary>
+[JsonConverter(typeof(RefConverter))]
+public sealed record Ref(double? Degrees, string? Name, double[]? Point);
+
+public sealed class RefConverter : JsonConverter<Ref>
+{
+    public override Ref? Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => reader.TokenType switch
+    {
+        JsonTokenType.Number => new Ref(reader.GetDouble(), null, null),
+        JsonTokenType.String => new Ref(null, reader.GetString(), null),
+        JsonTokenType.StartArray => new Ref(null, null, JsonSerializer.Deserialize<double[]>(ref reader, options)),
+        _ => throw new JsonException("expected a number, a string or a point"),
+    };
+
+    public override void Write(Utf8JsonWriter writer, Ref value, JsonSerializerOptions options) => throw new NotSupportedException();
+}
+
+public sealed record PlaceDef(double X, double Y, double Facing);
+
+public sealed record LineCue(string Scene, int Line, double At, double Dur, string? Actor);
+
+public sealed record ActorDef(string Id, double[] At, Ref Face, string Anim, double Sit, Ref? Gaze, string Shirt, bool Hidden);
+
+public sealed record PropDef(string Id, string Kind, double[] At, double Face, bool Hidden, double[]? Foot, bool Low);
+
+public sealed record CueDef
+{
+    public double T { get; init; }
+    public string? Actor { get; init; }
+    public string? Prop { get; init; }
+    public double[][]? Walk { get; init; }
+    public double[][]? Path { get; init; }
+    public double[]? Move { get; init; }
+    public double Speed { get; init; }
+    public double Dur { get; init; }
+    public bool Ride { get; init; }
+    public string? Anim { get; init; }
+    public Ref? Face { get; init; }
+    /// <summary>A JSON null ("stop looking") is different from an absent gaze.</summary>
+    public JsonElement Gaze { get; init; }
+    public string? Carry { get; init; }
+    public string? Drop { get; init; }
+    public double? Sit { get; init; }
+    public bool? Show { get; init; }
+    public bool? Hide { get; init; }
+    public double? Bob { get; init; }
+    public double? Spin { get; init; }
+}
+
+public sealed record ShotDef
+{
+    public double T { get; init; }
+    public required string Shot { get; init; }
+    public Ref? At { get; init; }
+    public Ref? Look { get; init; }
+    public Ref? Target { get; init; }
+    public string? From { get; init; }
+    public double[]? To { get; init; }
+    public double[]? FromPoint { get; init; }
+    public double? Fov { get; init; }
+    public double? Fov0 { get; init; }
+    public double? Fov1 { get; init; }
+    public double? Radius { get; init; }
+    public double? Start { get; init; }
+    public double? Sweep { get; init; }
+    public double? H { get; init; }
+    public double? H0 { get; init; }
+    public double? H1 { get; init; }
+    public double? HEye { get; init; }
+    public double? LookH { get; init; }
+    public double? Dist { get; init; }
+    public double? Side { get; init; }
+    public double? D0 { get; init; }
+    public double? D1 { get; init; }
+    public double? Angle { get; init; }
+    public double? Face { get; init; }
+    public double? Amount { get; init; }
+    public double Shake { get; init; }
+    public string? Ease { get; init; }
+}
+
+public sealed record FxDef(double T, string Fx, string? Text, string? Kind, double Dur);
+
+public sealed record CutsceneDef
+{
+    public required string Id { get; init; }
+    /// <summary>The story scenes this film plays, in order; all of them are finished when it ends.</summary>
+    public required string[] Scenes { get; init; }
+    public required double Duration { get; init; }
+    public string? Set { get; init; }
+    public PlaceDef? Place { get; init; }
+    public required LineCue[] Lines { get; init; }
+    public required ActorDef[] Actors { get; init; }
+    public required PropDef[] Props { get; init; }
+    public required CueDef[] Cues { get; init; }
+    public required ShotDef[] Shots { get; init; }
+    public FxDef[] Fx { get; init; } = [];
+}
+
+public sealed class CutsceneLibrary
+{
+    private sealed record File_(int Format, CutsceneDef[] Cutscenes);
+
+    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, Converters = { new ShotConverter() } };
+
+    private readonly Dictionary<string, CutsceneDef> _byFirstScene = [];
+
+    public CutsceneDef[] All { get; }
+
+    public CutsceneLibrary(IEnumerable<CutsceneDef> cutscenes)
+    {
+        All = cutscenes.ToArray();
+        foreach (var c in All) _byFirstScene.TryAdd(c.Scenes[0], c);
+    }
+
+    /// <summary>The film that starts with this story scene, or null when the scene is only spoken.</summary>
+    public CutsceneDef? StartingWith(string scene) => _byFirstScene.GetValueOrDefault(scene);
+
+    public static CutsceneLibrary Parse(string json)
+    {
+        var file = JsonSerializer.Deserialize<File_>(json, Json) ?? throw new InvalidDataException("empty cutscene file");
+        if (file.Format != 1) throw new InvalidDataException("unknown cutscene format");
+        return new CutsceneLibrary(file.Cutscenes);
+    }
+
+    public static CutsceneLibrary Load(string directory) => Parse(File.ReadAllText(Path.Combine(directory, "cutscenes.act1.json")));
+}
+
+/// <summary>"from" is a point for a dolly and an actor for an over-the-shoulder shot.</summary>
+internal sealed class ShotConverter : JsonConverter<ShotDef>
+{
+    private static readonly JsonSerializerOptions Plain = new() { PropertyNameCaseInsensitive = true };
+
+    public override ShotDef Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(ref reader)!.AsObject();
+        if (node["from"] is System.Text.Json.Nodes.JsonArray from)
+        {
+            node.Remove("from");
+            node["fromPoint"] = from;
+        }
+        return node.Deserialize<ShotDef>(Plain)!;
+    }
+
+    public override void Write(Utf8JsonWriter writer, ShotDef value, JsonSerializerOptions options) => throw new NotSupportedException();
+}
