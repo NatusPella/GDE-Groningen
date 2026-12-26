@@ -1,0 +1,292 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Environment;
+using Gde.Transit;
+using Gde.World;
+
+namespace Gde.Tests;
+
+public static class TransitRailTests
+{
+    private sealed class Clock : IClock
+    {
+        public int Day { get; set; } = Enumerable.Range(1, 7).First(d => TrainTimetable.TypeOfDay(d) == DayType.Weekday);
+        public double DaySeconds { get; set; }
+        public double Hour => DayClock.ToHour(DaySeconds);
+    }
+
+    private sealed class Wallet : IWallet
+    {
+        public long Money = 20;
+        public long Balance(PlayerId player) => Money;
+        public void Earn(PlayerId player, long amount, TextKey reason, SimContext context) => Money += amount;
+        public bool TrySpend(PlayerId player, long amount, TextKey reason, SimContext context)
+        {
+            if (amount > Money) return false;
+            Money -= amount;
+            return true;
+        }
+    }
+
+    private const int Noon = 43200;
+    private static readonly PlayerId One = new(1), Two = new(2);
+
+    // A --- 2 km --- crossing --- 2 km --- B, one train leaving A at noon
+    private static TrainPlan Straight()
+    {
+        var rails = new RailData();
+        rails.Pieces.Add(new RailPiece([new Point(-100, 0), new Point(2000, 0)], false));
+        rails.Pieces.Add(new RailPiece([new Point(2000, 0), new Point(4100, 0)], false));
+        rails.Stations["A"] = new Point(0, 0);
+        rails.Stations["B"] = new Point(4000, 0);
+        rails.Crossings.Add(new CrossingSite(2000, 1, 0, []));
+        var timetable = TrainTimetable.Parse("""
+            {"v":1,"stations":[{"naam":"A","code":"a"},{"naam":"B","code":"b"}],"bestemmingen":["B"],"lijnen":["Stoptrein B"],
+             "rit":{"werk":{"0":[[NOON,"1","1",0,0,NOON,2]],"1":[[LATER,"1","1",0,0,LATER,1]]},"za":{},"zo":{}}}
+            """.Replace("NOON", $"{Noon}").Replace("LATER", $"{Noon + 600}"));
+        return TrainPlan.Build(rails, timetable, """{"portals":{},"outside":{},"origins":{},"junctions":[]}""");
+    }
+
+    private sealed class Game
+    {
+        public readonly Simulation Sim = new();
+        public readonly Clock Clock = new();
+        public readonly Wallet Wallet = new();
+        public readonly TrainPlan Plan = Straight();
+        public readonly TrainSystem Trains;
+        public readonly List<IEvent> Events = [];
+
+        public Game()
+        {
+            Trains = new TrainSystem(Plan, Clock, Wallet);
+            Sim.Add(Trains);
+            Sim.Join(One, "een").Position = new WorldPos(0, 3);
+            Clock.DaySeconds = TrainPlan.RealSeconds(Noon) - 5;
+        }
+
+        public Player Player => Sim.Find(One)!;
+
+        public void Run(double seconds, bool clock = true)
+        {
+            for (var i = 0; i < Math.Max(1, (int)Math.Round(seconds / Simulation.TickSeconds)); i++)
+            {
+                Sim.Step();
+                Events.AddRange(Sim.LastEvents);
+                if (clock) Clock.DaySeconds += Simulation.TickSeconds;
+            }
+        }
+
+        public void Board(PlayerId player, int destination = 1)
+        {
+            Sim.Enqueue(new BoardTrainCommand(player, new TrainId(DayType.Weekday, 0, 0), destination));
+            Run(Simulation.TickSeconds);
+        }
+    }
+
+    [Test]
+    public static void ScheduledTrainStandsAtNoonAndPullsAway()
+    {
+        var game = new Game();
+        game.Run(1);
+        var train = game.Trains.Trains[0];
+        Check.That(train is { Boardable: true, Station: 0, Speed: 0 } && Math.Abs(train.Position.X) < 1, $"{train.Position}");
+        game.Run(14);
+        train = game.Trains.Trains[0];
+        Check.That(!train.AtStation && train.Speed > 0 && train.Position.X > 20 && train.Heading == 0, $"{train.Position} {train.Speed}");
+        game.Run(40);
+        Check.Equal(0, game.Trains.Trains.ToArray().Count(t => t.Station == 0), "gone from A");
+    }
+
+    [Test]
+    public static void RideTakesThePlayerToTheDestinationOverTheCrossing()
+    {
+        var game = new Game();
+        game.Run(1);
+        game.Board(One);
+        Check.Equal(20 - TrainSystem.Fare(4000), game.Wallet.Money);
+        var closed = false;
+        for (var i = 0; i < 400 && game.Trains.Rider(One) is not null; i++)
+        {
+            game.Run(1);
+            var crossing = game.Trains.Crossing(0);
+            if (Math.Abs(game.Player.Position.X - 2000) < 25 && game.Trains.Rider(One) is not null)
+            {
+                closed = true;
+                Check.That(crossing is { Warning: true, Boom: 1 }, $"crossing open under the train: {crossing.Boom}");
+            }
+        }
+        Check.That(closed, "never passed the crossing");
+        Check.That(game.Events.OfType<TrainAlighted>().Single().Station == 1, "station");
+        Check.That(Math.Abs(game.Player.Position.X - 4000) < 1 && Math.Abs(game.Player.Position.Y - 4) < 0.1, $"{game.Player.Position}");
+        game.Run(30);
+        Check.That(!game.Trains.Crossing(0).StopTraffic, "crossing stays shut");
+    }
+
+    [Test]
+    public static void SkipWaitsForEveryoneAboard()
+    {
+        var game = new Game();
+        game.Sim.Join(Two, "twee").Position = new WorldPos(10, 3);
+        game.Run(1);
+        game.Board(One);
+        game.Board(Two);
+        game.Run(30);
+        var before = game.Player.Position.X;
+        game.Sim.Enqueue(new SkipRideCommand(One));
+        game.Run(1);
+        Check.That(game.Player.Position.X - before < 60, "one passenger moved the train for both");
+        game.Sim.Enqueue(new SkipRideCommand(Two));
+        game.Run(1);
+        Check.That(game.Player.Position.X > 3800, $"{game.Player.Position.X}");
+        Check.Equal(game.Player.Position, game.Sim.Find(Two)!.Position);
+    }
+
+    [Test]
+    public static void RefusalsAndLeavingAndDroppingOut()
+    {
+        var game = new Game();
+        game.Run(1);
+        game.Player.Position = new WorldPos(0, 200);
+        game.Board(One);
+        Check.That(game.Trains.Rider(One) is null, "boarded from afar");
+        game.Player.Position = new WorldPos(0, 3);
+        game.Wallet.Money = 1;
+        game.Board(One);
+        Check.That(game.Trains.Rider(One) is null && game.Wallet.Money == 1, "boarded without money");
+        game.Wallet.Money = 20;
+        game.Board(One);
+        game.Sim.Enqueue(new LeaveTrainCommand(One));
+        game.Run(0.1);
+        Check.That(game.Trains.Rider(One) is null && game.Player.Position.X < 1, "did not get off at the platform");
+        game.Board(One);
+        game.Run(60);
+        game.Sim.Leave(One);
+        game.Run(0.2);
+        Check.That(game.Trains.Rider(One) is null && Math.Abs(game.Player.Position.X) < 1, $"left on the track at {game.Player.Position.X}");
+    }
+
+    [Test]
+    public static void RideSurvivesSaving()
+    {
+        var game = new Game();
+        game.Run(1);
+        game.Board(One);
+        game.Run(60);
+        var saved = JsonNode.Parse(game.Trains.Save().ToJsonString())!;
+        var copy = new Game();
+        copy.Trains.Load(saved);
+        copy.Clock.DaySeconds = game.Clock.DaySeconds;
+        game.Run(5);
+        copy.Run(5);
+        Check.Equal(game.Player.Position, copy.Player.Position);
+        Check.Equal(game.Trains.Rider(One), copy.Trains.Rider(One));
+    }
+
+    [Test]
+    public static void TrainsDoNotAllocatePerTick()
+    {
+        var game = new Game();
+        game.Run(1);
+        game.Board(One);
+        game.Run(40);
+        var context = new SimContext(game.Sim);
+        Check.Equal(0L, Check.Allocated(() => game.Trains.Tick(context)));
+    }
+
+    [Test]
+    public static void RightHandTrackIsPreferred()
+    {
+        // two tracks side by side with a switch at both ends; y runs south
+        var network = new RailNetwork(
+        [
+            new RailPiece([new(0, 0), new(20, 0), new(40, -2), new(60, -4), new(940, -4), new(960, -2), new(980, 0), new(1000, 0)], false),
+            new RailPiece([new(20, 0), new(40, 0), new(960, 0), new(980, 0)], false),
+        ], [new Point(0, 0), new Point(1000, 0)]);
+        var east = network.Find(network.Platforms(0), network.Platforms(1))!;
+        var west = network.Find(network.Platforms(1), network.Platforms(0))!;
+        Check.That(east.All(p => p.Y > -1) && west.Any(p => p.Y < -3), "trains run on the left");
+    }
+
+    [Test]
+    public static void EveryRunOfTheTimetableLiesOnTheTrackOfTheProvince()
+    {
+        var rails = RailData.Load(Check.World());
+        var root = TransitTests.Root();
+        var plan = TrainPlan.Build(rails, TrainTimetable.Load(Path.Combine(root, "game", "trainschedule.json")),
+            File.ReadAllText(Path.Combine(root, "godot", "data-src", "transit", "network.json")));
+        Check.Equal("", string.Join("; ", plan.Problems));
+        foreach (var type in Enum.GetValues<DayType>()) Check.Equal(plan.Timetable.Runs(type).Count, plan.Legs(type).Count, $"{type}");
+        Check.That(rails.Crossings.Count > 150, $"{rails.Crossings.Count} crossings");
+
+        var cells = rails.Pieces.SelectMany(p => p.Points.Zip(p.Points.Skip(1))).SelectMany(s =>
+        {
+            var steps = (int)(Math.Sqrt(Math.Pow(s.Second.X - s.First.X, 2) + Math.Pow(s.Second.Y - s.First.Y, 2)) / 10) + 1;
+            return Enumerable.Range(0, steps + 1).Select(i => Cell(s.First.X + (s.Second.X - s.First.X) * i / steps, s.First.Y + (s.Second.Y - s.First.Y) * i / steps));
+        }).ToHashSet();
+        foreach (var leg in plan.Legs(DayType.Weekday))
+        {
+            for (var s = 0.0; s < leg.Path.Length; s += 25)
+            {
+                var p = leg.Path.At(s).Position;
+                var (x, y) = Cell(p.X, p.Y);
+                var near = false;
+                for (var dx = -1; dx <= 1; dx++)
+                for (var dy = -1; dy <= 1; dy++) near |= cells.Contains((x + dx, y + dy));
+                Check.That(near, $"{leg.Number} leaves the track at {p}");
+            }
+            for (var i = 1; i < leg.Calls.Length; i++) Check.That(leg.Calls[i].Along > leg.Calls[i - 1].Along && leg.Calls[i].Depart >= leg.Calls[i - 1].Depart, $"{leg.Number} call {i}");
+        }
+        var delfzijl = plan.Stations.Single(s => s.Name == "Delfzijl");
+        var long_ = plan.Legs(DayType.Weekday).First(l => l.Calls[0].Station >= 0 && plan.Stations[l.Calls[0].Station] == delfzijl && plan.Stations[l.Calls[^1].Station].Name == "Groningen");
+        Check.That(long_.Path.Length is > 34_000 and < 42_000, $"Delfzijl - Groningen {long_.Path.Length:0} m");
+
+        static (int, int) Cell(double x, double y) => ((int)Math.Floor(x / 20), (int)Math.Floor(y / 20));
+    }
+
+    [Test]
+    public static void BusPassengersRideAndGetOffAtAStop()
+    {
+        var clock = new Clock { DaySeconds = 1 };
+        var line = new ServiceLine("b", "7", new Route([(0, 0), (1000, 0), (2000, 0)]), [0, 1000, 2000]);
+        var buses = new BusSystem([line], clock);
+        var sim = new Simulation();
+        sim.Add(buses);
+        sim.Join(One, "een").Position = new WorldPos(0, 4);
+        Check.Equal(3, buses.Stops.Count);
+        var near = new BusView[4];
+        Check.Equal(1, buses.Near(new WorldPos(0, 0), 100, near));
+        void Run(double seconds)
+        {
+            for (var i = 0; i < seconds / Simulation.TickSeconds; i++)
+            {
+                sim.Step();
+                clock.DaySeconds += Simulation.TickSeconds;
+            }
+        }
+        sim.Enqueue(new BoardBusCommand(One, near[0].Id));
+        Run(30);
+        Check.That(buses.Riding(One) is not null && sim.Find(One)!.Position.X > 100, "did not ride along");
+        sim.Enqueue(new LeaveBusCommand(One));
+        Run(1);
+        Check.That(buses.Riding(One) is not null, "got off between stops");
+        var copy = new BusSystem([line], clock);
+        copy.Load(JsonNode.Parse(buses.Save().ToJsonString())!);
+        Check.Equal(buses.Riding(One), copy.Riding(One));
+        var context = new SimContext(sim);
+        Check.Equal(0L, Check.Allocated(() => buses.Tick(context)));
+        Run(110);
+        var at = sim.Find(One)!.Position;
+        Check.That(buses.Riding(One) is null && Math.Abs(at.X - 1000) < 1 && Math.Abs(at.Y - 3) < 0.1, $"{at}");
+    }
+
+    [Test]
+    public static void BusStopsOfTheProvinceHavePlaceNames()
+    {
+        var world = Check.World();
+        var lines = ServiceLine.LoadBusLines(File.ReadAllText(Path.Combine(world, "provincie-bus.json")));
+        var buses = new BusSystem(lines, new Clock { DaySeconds = 700 }, File.ReadAllText(Path.Combine(world, "index-provincie.json")));
+        Check.That(lines.Count > 100 && buses.Stops.Count > 1000 && buses.Stops.All(s => s.Place.Length > 0), $"{lines.Count} lines {buses.Stops.Count} stops");
+        var near = new BusView[64];
+        Check.That(buses.Near(new WorldPos(0, 0), 3000, near) > 0, "no bus in the city");
+    }
+}

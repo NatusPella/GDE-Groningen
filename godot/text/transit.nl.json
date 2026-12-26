@@ -1,0 +1,16 @@
+{
+  "transit.train.ticket": "Treinkaartje",
+  "transit.train.gone": "De trein is al weg",
+  "transit.train.not_that_way": "Deze trein stopt daar niet",
+  "transit.train.no_money": "Niet genoeg geld voor een kaartje",
+  "transit.train.board": "Instappen: {0} naar {1}",
+  "transit.train.leave": "Uitstappen",
+  "transit.train.leave_next": "Uitstappen bij het volgende station",
+  "transit.train.skip": "Doorspoelen tot het volgende station",
+  "transit.train.next": "Volgende halte: {0}",
+  "transit.bus.gone": "De bus staat niet bij de halte",
+  "transit.bus.board": "Instappen: {0} {1}",
+  "transit.bus.leave": "Uitstappen",
+  "transit.bus.leave_next": "Uitstappen bij de volgende halte",
+  "transit.stop.name": "Halte {0}"
+}
