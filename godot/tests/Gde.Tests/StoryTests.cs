@@ -30,7 +30,8 @@ public static class StoryTests
     private sealed class Facts : IStoryFacts
     {
         public readonly HashSet<PlayerId> Without = [];
-        public bool Has(PlayerId player, string fact) => !Without.Contains(player);
+        public readonly HashSet<PlayerId> Wanted = [];
+        public bool Has(PlayerId player, string fact) => fact == "wanted" ? Wanted.Contains(player) : !Without.Contains(player);
     }
 
     private sealed class Game
@@ -96,7 +97,7 @@ public static class StoryTests
             {
                 case StageKind.Scene:
                     // everyone in the group has to see it
-                    foreach (var member in run.Members.ToArray()) Do(new SceneFinished(member, stage.Scenes[^1]));
+                    foreach (var member in run.Members.ToArray()) Do(new SceneFinished(member, run.Playing[^1]));
                     break;
                 case StageKind.Goto: Move(id, stage.At!.X, stage.At.Y); break;
                 case StageKind.Hold:
@@ -146,7 +147,9 @@ public static class StoryTests
         var errors = content.Validate(Texts());
         Check.That(errors.Count == 0, string.Join("; ", errors.Take(10)));
         Check.Equal("M00", content.Steps[0].Id);
-        Check.Equal("M06", string.Join(",", content.Steps.Where(s => !s.Built).Select(s => s.Id)), "unconverted:");
+        Check.Equal("", string.Join(",", content.Steps.Where(s => !s.Built).Select(s => s.Id)), "unconverted:");
+        Check.Equal(30, content.Steps.Count(s => s.Kind == StepKind.Mission), "missions:");
+        Check.That(content.Steps.Zip(content.Steps.Skip(1)).All(p => p.First.Order < p.Second.Order), "steps out of order");
     }
 
     [Test]
@@ -179,24 +182,137 @@ public static class StoryTests
         Check.Equal("radio", line.Channel);
     }
 
-    [Test]
-    public static void ActOnePlaysThroughUpToTheMuseum()
+    /// <summary>Plays the whole main line as one player; returns the number of steps played.</summary>
+    private static int PlayThrough(Game game)
     {
-        var game = new Game(players: One);
         game.Wallet.Money[One] = 100;
-        for (var guard = 0; game.Story.CurrentStep(One)!.Id != "M06"; guard++)
+        var played = 0;
+        while (game.Story.CurrentStep(One) is { } step)
         {
-            Check.That(guard < 100, "stuck");
-            var step = game.Story.CurrentStep(One)!;
+            Check.That(++played <= game.Content.Steps.Length, $"stuck at {step.Id}");
             Check.That(!step.Optional, "an optional step came up unasked");
             if (step.Kind == StepKind.Mission) game.Start(One, step.Id);
             game.Finish(One, step.Id);
         }
-        Check.That(game.Story.IsDone(One, "M05") && game.Story.IsDone(One, "M04"), "missions not done");
+        return played;
+    }
+
+    [Test]
+    public static void TheWholeStoryPlaysThroughToTheEnd()
+    {
+        var game = new Game(players: One);
+        var played = PlayThrough(game);
+        Check.Equal(game.Content.Steps.Count(s => !s.Optional), played);
+        Check.That(game.Story.IsDone(One, "M26") && game.Story.IsDone(One, "E") && game.Story.IsDone(One, "F6"), "end not reached");
         Check.That(game.Wallet.Log.Any(e => e is { Amount: -150 }), "no fee paid at the counter");
-        Check.That(game.Events.OfType<SceneCued>().Any(e => e.Scene == "M01.6"), "no outro");
-        Check.That(game.Events.OfType<SceneCued>().Any(e => e.Scene == "R1.1"), "no radio after M03");
+        foreach (var scene in new[] { "M01.6", "R1.1", "M06.3:4-9", "M12.3:8-", "h16-oudwoude.2" })
+            Check.That(game.Events.OfType<SceneCued>().Any(e => e.Scene == scene), $"{scene} not played");
         Check.That(game.Events.OfType<StoryMessage>().Any(), "no text messages");
+    }
+
+    [Test]
+    public static void AMissingActDoesNotBlockTheRest()
+    {
+        var dir = Path.Combine(Root(), "data-src", "story");
+        var acts = new[] { 6, 1, 3, 4, 5 }.Select(n => (
+            File.ReadAllText(Path.Combine(dir, $"act{n}.json")),
+            File.ReadAllText(Path.Combine(dir, $"dialogue.act{n}.json")))).ToArray();
+        var game = new Game(StoryContent.Parse(acts), One);
+        var errors = game.Content.Validate(Texts());
+        Check.That(errors.Count == 0, string.Join("; ", errors.Take(10)));
+        PlayThrough(game);
+        Check.That(game.Story.IsDone(One, "F6"), "end not reached without act 2");
+    }
+
+    private static StoryRun PlayTo(Game game, string mission, Func<StageDef, bool> wanted)
+    {
+        game.SkipTo(One, mission);
+        game.Start(One, mission);
+        var run = game.Story.MissionOf(One)!;
+        for (var guard = 0; !wanted(run.Current); guard++)
+        {
+            Check.That(guard < 40, $"{mission} has no such stage");
+            game.Play(One, run);
+        }
+        return run;
+    }
+
+    [Test]
+    public static void MuseumRunsTheChosenWayIn()
+    {
+        foreach (var (option, played, skipped) in new[] { (0, "sluip", "vermomd"), (1, "vermomd", "sluip") })
+        {
+            var game = new Game(players: One);
+            var run = PlayTo(game, "M06", s => s.Kind == StageKind.Choice);
+            game.Do(new ChooseOption(One, option));
+            var seen = new List<string?>();
+            while (game.Story.MissionOf(One) is not null)
+            {
+                seen.Add(run.Current.IfTag);
+                game.Play(One, run);
+            }
+            Check.That(seen.Contains(played) && !seen.Contains(skipped), $"wrong way in for {played}");
+        }
+    }
+
+    [Test]
+    public static void MuseumCamerasComeBackAfterOneExtension()
+    {
+        var game = new Game(players: One);
+        var run = PlayTo(game, "M06", s => s.Kind == StageKind.Choice);
+        game.Do(new ChooseOption(One, 0));
+        while (run.Stage <= run.Step.Window!.From) game.Play(One, run);
+        game.Step(181 * 30);
+        Check.That(game.Events.OfType<StoryNotice>().Any(), "no extension");
+        Check.That(game.Story.MissionOf(One) is not null, "failed at once");
+        game.Step(91 * 30);
+        Check.Equal(run.Step.Window.Reason, game.Events.OfType<MissionFailed>().Single().Reason!.Value.Id);
+        game.Start(One, "M06");
+        Check.That(game.Story.MissionOf(One)!.HasTag("sluip"), "choice lost on resume");
+    }
+
+    [Test]
+    public static void EscapeNeedsThePoliceGone()
+    {
+        var game = new Game(players: One);
+        var run = PlayTo(game, "M06", s => s.NoFact is not null);
+        Check.That(game.Events.OfType<StoryWanted>().Any(e => e.Stars == 2), "no police");
+        game.Facts.Wanted.Add(One);
+        game.Play(One, run);
+        Check.That(!game.Story.IsDone(One, "M06"), "docked with the police behind");
+        game.Facts.Wanted.Clear();
+        game.Step();
+        Check.That(game.Story.IsDone(One, "M06"), "did not finish");
+    }
+
+    [Test]
+    public static void LostVehicleAndStageClockFailTheMission()
+    {
+        var game = new Game(players: One);
+        PlayTo(game, "M14", s => s.Signal == "chase:M14");
+        game.Signal(One, "vehicle:wrecked");
+        game.Step();
+        Check.That(game.Story.MissionOf(One) is null && game.Events.OfType<MissionFailed>().Any(), "wreck ignored");
+
+        var other = new Game(players: One);
+        var run = PlayTo(other, "M20", s => s.TimeLimit > 0);
+        other.Step((int)(run.Current.TimeLimit * 30) + 2);
+        Check.That(other.Story.MissionOf(One) is null, "stage clock ignored");
+    }
+
+    [Test]
+    public static void ChoicesPickTheScenes()
+    {
+        var game = new Game(players: One);
+        var run = PlayTo(game, "M23", s => s.Kind == StageKind.Choice);
+        game.Do(new ChooseOption(One, 1));
+        Check.Equal("M23.7", run.Playing.Single());
+
+        var wrong = new Game(players: One);
+        run = PlayTo(wrong, "M18", s => s.Kind == StageKind.Choice);
+        foreach (var option in new[] { 0, 0, 1 }) wrong.Do(new ChooseOption(One, option));
+        Check.That(run.HasTag("argwaan2"), "wrong answers not counted");
+        Check.Equal("M18.7", run.Playing.Single());
     }
 
     [Test]

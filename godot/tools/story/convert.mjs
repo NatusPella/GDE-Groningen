@@ -1,8 +1,13 @@
-// Converts act 1 of the JavaScript game into the Godot story data.
+// Converts the six acts of the JavaScript game into the Godot story data.
 // Usage: node godot/tools/story/convert.mjs
-// Writes godot/data-src/story/{act1,dialogue.act1}.json and godot/text/story.nl.json.
+// Writes godot/data-src/story/{actN,dialogue.actN}.json and godot/text/story.nl.json. Every step carries its
+// place in the story ("order"), so an act that is missing leaves a gap that the story walks over.
 import fs from 'node:fs';
 import { missions } from './missions.mjs';
+import { fromDefs } from './defs.mjs';
+
+// the parts of the JavaScript story arc per act
+const ACTS = { 1: 'kop', 2: 'romp', 3: 'staart', 4: 'zuid', 5: 'ontzet', 6: 'nazomer' };
 
 const root = new URL('../../../', import.meta.url);
 const game = new URL('game/', root);
@@ -34,20 +39,38 @@ const at = ([lat, lon], radius) => {
   return { x: +x.toFixed(2), y: +y.toFixed(2), radius };
 };
 
-const actSteps = arc.STEPS.filter((s) => s.part === 'kop');
+const electives = new Set(arc.ELECTIVE_STEP_IDS);
+const storyScenes = new Map(script.scenes.map((s) => [s.id, s]));
 const authored = missions(kei);
+
+// Lines written inside a mission definition instead of the script.
+function inlineScene(id, lines) {
+  storyScenes.set(id, {
+    id,
+    lines: lines.map(([who, line]) => ({ speaker: who === 'T' ? 'Tammo' : 'Tessa', text: line, channel: 'stem', voice: who === 'T' ? 'Tammo' : 'Tessa', textOnly: true })),
+  });
+  return id;
+}
 
 function missionStages(id, m) {
   return m.stages.map((stage, i) => {
     const k = `story.${id}.stage${i}`;
-    const out = { ...stage };
-    if (stage.label) out.label = key(k + '.label', stage.label);
-    if (stage.reason) out.reason = key(k + '.reason', stage.reason);
-    if (stage.question) out.question = key(k + '.question', stage.question);
-    if (stage.options) out.options = stage.options.map(([label, reply], o) => ({ label: key(`${k}.option${o}`, label), reply: key(`${k}.reply${o}`, reply) }));
+    const { inline, inlineCue, ...out } = stage;
+    if (inline) out.scenes = [inlineScene(`${id}:stage${i}`, inline)];
+    if (inlineCue) out.cues = [...(out.cues || []), inlineScene(`${id}:stage${i}`, inlineCue)];
+    for (const field of ['label', 'reason', 'question', 'timeUp']) if (stage[field]) out[field] = key(`${k}.${field}`, stage[field]);
+    if (stage.options) {
+      out.options = stage.options.map((o, n) => {
+        const [label, reply, extra] = Array.isArray(o) ? [o[0], o[1], {}] : [o.label, o.reply, o];
+        return { ...extra, label: key(`${k}.option${n}`, label), reply: key(`${k}.reply${n}`, reply) };
+      });
+    }
+    if (stage.fails) out.fails = fails(k, stage.fails);
     return out;
   });
 }
+
+const fails = (k, list) => list.map((f, n) => ({ signal: f.signal, reason: key(`${k}.fail${n}`, f.reason) }));
 
 function activityStages(s) {
   const goal = s.goal;
@@ -55,8 +78,26 @@ function activityStages(s) {
   const scene = (id) => ({ kind: 'scene', scenes: [id] });
   switch (goal.type) {
     case 'opening': return [{ kind: 'scene', scenes: s.scenes }];
-    case 'afscheid': return [{ kind: 'scene', scenes: s.scenes }];
-    case 'reis': return [{ kind: 'goto', at: at(goal.at, goal.r), label: label(`Ga naar ${goal.to}`) }, ...(goal.scene ? [scene(goal.scene)] : [])];
+    // the second scene, Jelle's letter, plays after the credits (see the epilogue step)
+    case 'afscheid': return [{ kind: 'scene', scenes: [goal.scene] }];
+    case 'epilogue': return [{ kind: 'scene', scenes: s.scenes }];
+    case 'shop': return [{ kind: 'signal', signal: `arrive:shop:${goal.shop}`, count: 1, label: label(s.title) }, { kind: 'scene', scenes: s.scenes }];
+    case 'kermis': return [{ kind: 'signal', signal: 'kermis:ride', count: 1, label: label(s.title) }];
+    case 'dienst': return [
+      { kind: 'goto', at: at(goal.at, goal.r), label: label(`Ga naar ${goal.to}`) },
+      ...(goal.scene ? [scene(goal.scene)] : []),
+      { kind: 'signal', signal: goal.job ? `sidejob:${goal.job}` : `telling:${goal.telling}`, count: goal.rounds || 1, label: key(`story.${s.id}.work`, s.title) },
+      ...(goal.rang ? [scene(goal.rang)] : []),
+    ];
+    case 'reis': {
+      // the other scenes of a trip are the talk on the way there; N5.2 is the visit to the notary after N5
+      const talk = s.scenes.filter((id) => id !== goal.scene && id !== 'N5.2');
+      return [
+        { kind: 'goto', at: at(goal.at, goal.r), label: label(`Ga naar ${goal.to}`), ...(talk.length ? { cues: talk } : {}) },
+        ...(goal.scene ? [scene(goal.scene)] : []),
+        ...(s.scenes.includes('N5.2') ? [scene('N5.2')] : []),
+      ];
+    }
     case 'home': return [{ kind: 'goto', at: at(FLAT_AT, 25), label: label('Ga naar de flat') }, ...(s.homeScene ? [scene(s.homeScene.id)] : [])];
     case 'landmarks': return [{ kind: 'signal', signal: 'landmark', count: goal.n, distinct: true, at: at(goal.at, goal.r), label: label(`Zoek ${goal.n} herkenningspunten: ${goal.to}`) }];
     case 'sideJob': return [{ kind: 'signal', signal: `sidejob:${goal.job}`, count: goal.rounds || 1, label: label(s.title) }];
@@ -67,23 +108,27 @@ function activityStages(s) {
 }
 
 const apps = storytext.appSchedule();
-const sceneIds = new Set(script.scenes.filter((s) => s.act === 1).map((s) => s.id));
+const emitted = new Set();
 
-const steps = actSteps.map((s) => {
+function convertStep(s, order, sceneIds) {
   const mission = s.kind === 'mission';
-  const def = mission ? authored[s.id] : null;
-  const out = { id: s.id, kind: s.kind, title: key(`story.${s.id}.title`, s.title) };
-  if (s.lead) Object.assign(out, { lead: key(`story.${s.id}.lead`, s.lead[1]), leadSpeaker: speaker(s.lead[0] === 'T' ? 'Tammo' : 'Tessa') });
+  const out = { id: s.id, order, kind: s.kind, title: key(`story.${s.id}.title`, s.title) };
+  const who = (w) => (w === 'T' ? 'Tammo' : w === 'A' ? 'Tessa' : w);
+  if (s.lead) Object.assign(out, { lead: key(`story.${s.id}.lead`, s.lead[1]), leadSpeaker: speaker(who(s.lead[0])) });
   if (s.done) out.done = key(`story.${s.id}.done`, s.done[1]);
-  if (isChainStep(s.id)) out.optional = true;
+  if (isChainStep(s.id) || electives.has(s.id)) out.optional = true;
   const reward = mission ? s.reward || 0 : STEP_PAY[s.id] ?? s.pay ?? 0;
   if (reward) out.reward = reward;
   if (s.minReward) out.minReward = s.minReward;
-  if (mission && !def) out.built = false;
-  else if (mission) {
-    const { stages, outro, ...rest } = def;
+  if (mission) {
+    const def = authored[s.id] ?? fromDefs(s);
+    const { stages, outro, fails: failing, timeUp, window, ...rest } = def;
     Object.assign(out, rest, { stages: missionStages(s.id, def), outro });
+    if (timeUp) out.timeUp = key(`story.${s.id}.timeUp`, timeUp);
+    if (failing) out.fails = fails(`story.${s.id}`, failing);
+    if (window) out.window = { ...window, extend: key(`story.${s.id}.window.extend`, window.extend), reason: key(`story.${s.id}.window.reason`, window.reason) };
   } else out.stages = activityStages(s);
+  if (s.id === 'E') out.outro = ['h16-oudwoude.2'];
 
   const cues = [];
   for (const sc of script.scenes) if (sc.kind === 'radio' && sc.anchor?.step === s.id) cues.push({ when: sc.anchor.at, scene: sc.id });
@@ -92,27 +137,46 @@ const steps = actSteps.map((s) => {
   const messages = apps.filter((a) => a.step === s.id).map((a, i) => ({ when: a.at, from: speaker(a.from), text: key(`story.${s.id}.app${i}`, a.text) }));
   if (messages.length) out.messages = messages;
 
-  for (const id of [...cues.map((c) => c.scene), ...(out.outro || []), ...(out.stages || []).flatMap((t) => [...(t.scenes || []), ...(t.cues || [])])]) sceneIds.add(id);
+  const used = [...cues.map((c) => c.scene), ...(out.outro || []),
+    ...out.stages.flatMap((t) => [...(t.scenes || []), ...(t.cues || []), ...(t.scenesByTag || []).map((c) => c.scene)])];
+  for (const id of used) sceneIds.add(id);
   return out;
-});
+}
 
 // Lines: the clip is found exactly like the JavaScript game does, under "<voice>|<text>" in the line's manifest.
-const scenes = [...sceneIds].map((id) => {
-  const sc = script.scenes.find((s) => s.id === id);
+// An id like "M06.3:4-9" is that part of a scene.
+function convertScene(id) {
+  const [, base, from, to] = id.match(/^(.*?)(?::(\d+)-(\d*))?$/);
+  const sc = storyScenes.get(id) ?? storyScenes.get(base);
   if (!sc) throw new Error(`scene ${id} is not in script.json`);
-  const lines = sc.lines.filter((l) => l.channel !== 'app-stil').map((l, i) => {
-    const out = { speaker: speaker(l.speaker), text: key(`story.scene.${id}.${i}`, l.text), channel: l.channel };
-    const clip = l.textOnly ? null : manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`];
-    if (!l.textOnly && !clip) throw new Error(`${id}: no clip for ${l.speaker}: ${l.text}`);
-    if (clip) out.clip = `audio/voicelines/${l.rec}/${clip.src}`;
-    out.seconds = +(clip?.dur ?? storytext.readingTime(l.text)).toFixed(2);
-    return out;
-  });
-  return { id, lines };
-}).filter((s) => s.lines.length);
+  const lines = sc.lines.slice(from ?? 0, to ? Number(to) : sc.lines.length).map((l, n) => [l, n + Number(from ?? 0)]).filter(([l]) => l.channel !== 'app-stil');
+  return {
+    id,
+    lines: lines.map(([l, i]) => {
+      const out = { speaker: speaker(l.speaker), text: key(`story.scene.${base === id ? id : base}.${i}`, l.text), channel: l.channel };
+      const clip = l.textOnly ? null : manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`];
+      if (!l.textOnly && !clip) unrecorded.push(`${id}: ${l.speaker}: ${l.text}`);
+      if (clip) out.clip = `audio/voicelines/${l.rec}/${clip.src}`;
+      out.seconds = +(clip?.dur ?? storytext.readingTime(l.text)).toFixed(2);
+      return out;
+    }),
+  };
+}
 
 const write = (path, data) => fs.writeFileSync(new URL('godot/' + path, root), JSON.stringify(data, null, 1) + '\n');
-write('data-src/story/act1.json', { format: 1, act: 1, steps });
-write('data-src/story/dialogue.act1.json', { format: 1, scenes });
+const unrecorded = [];
+for (const [act, part] of Object.entries(ACTS)) {
+  const sceneIds = new Set();
+  const steps = arc.STEPS.map((s, order) => [s, order]).filter(([s]) => s.part === part).map(([s, order]) => convertStep(s, order, sceneIds));
+  // scenes of a step that nothing above plays (replays and in-mission chatter) stay available by id
+  for (const s of arc.STEPS.filter((s) => s.part === part)) for (const id of s.scenes || []) if (storyScenes.has(id)) sceneIds.add(id);
+  if (part === 'kop') for (const s of script.scenes) if (s.act === 1) sceneIds.add(s.id);
+  const scenes = [...sceneIds].filter((id) => !emitted.has(id)).map(convertScene).filter((s) => s.lines.length);
+  for (const s of scenes) emitted.add(s.id);
+  write(`data-src/story/act${act}.json`, { format: 1, act: Number(act), steps });
+  write(`data-src/story/dialogue.act${act}.json`, { format: 1, scenes });
+  console.log(`act ${act}: ${steps.length} steps, ${scenes.length} scenes`);
+}
 write('text/story.nl.json', Object.fromEntries(Object.entries(text).sort(([a], [b]) => a.localeCompare(b))));
-console.log(`${steps.length} steps (${steps.filter((s) => s.built !== false).length} built), ${scenes.length} scenes, ${Object.keys(text).length} texts`);
+console.log(`${Object.keys(text).length} texts, ${unrecorded.length} lines without a recording`);
+for (const l of unrecorded) console.log('  ' + l);

@@ -234,6 +234,74 @@
    ]
   },
   {
+   "id": "h1x-flat",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h1x-flat.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ee_n_matras_drie_dozen_en_een_po_5e60d70a.mp3",
+     "seconds": 5.83
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h1x-flat.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/de_mosterd_is_van_oma_a0bb8f9a.mp3",
+     "seconds": 1.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h1x-flat.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_nemen_we_die_mee_naar_boven__7940acac.mp3",
+     "seconds": 4.84
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h1x-flat.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/wat_is_dat_voor_kaartje_3b172bc4.mp3",
+     "seconds": 1.17
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h1x-flat.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/van_de_kiezelweek_vijf_jaar_gele_ac29148d.mp3",
+     "seconds": 7.19
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h1x-flat.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_lamp_of_een_bank_92f5c2c0.mp3",
+     "seconds": 1.59
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h1x-flat.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/eerst_een_lamp_op_een_bank_kun_j_d53ac6f6.mp3",
+     "seconds": 4.03
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h1x-flat.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/zes_weken_dan_weten_we_of_we_hie_84e4303e.mp3",
+     "seconds": 2.57
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h1x-flat.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/we_blijven_d0b418e4.mp3",
+     "seconds": 0.75
+    }
+   ]
+  },
+  {
    "id": "h1-vismarkt",
    "lines": [
     {
@@ -284,6 +352,184 @@
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/dat_dacht_ik_al_126e0709.mp3",
      "seconds": 1
+    }
+   ]
+  },
+  {
+   "id": "O1",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/als_het_een_wagen_was_zat_het_lu_e4e42c73.mp3",
+     "seconds": 5.12
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/welke_mensen_9cf67a78.mp3",
+     "seconds": 0.95
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/niemand_het_is_een_tekening_4d4c19fc.mp3",
+     "seconds": 2.33
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dan_teken_je_er_mensen_bij_b0cfab16.mp3",
+     "seconds": 1.53
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O1.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ik_heb_ook_een_lijst_gemaakt_op__11026c8b.mp3",
+     "seconds": 5.49
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O1.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/staat_thee_erbij_2a02e5e9.mp3",
+     "seconds": 1.27
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O1.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/je_hebt_dat_kaartje_nog_van_die__93e31165.mp3",
+     "seconds": 3.59
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O1.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/het_was_er_al_980e77d9.mp3",
+     "seconds": 1.18
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O1.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ja_natuurlijk_efc4f2c2.mp3",
+     "seconds": 2.26
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O1.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_is_beppe_mijn_friese_oma_f646015c.mp3",
+     "seconds": 1.95
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.O1.10",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/beppe/jonge_hast_al_iten_5410cd93.mp3",
+     "seconds": 2.05
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O1.11",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/tammo/ja_beppe_436a2dc1.mp3",
+     "seconds": 1.07
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.O1.12",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/beppe/is_tessa_der_ek_dan_meitsje_ik_s_1315e504.mp3",
+     "seconds": 2.84
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O1.13",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/tammo/ja_9b6238a7.mp3",
+     "seconds": 0.72
+    }
+   ]
+  },
+  {
+   "id": "M01.6",
+   "lines": [
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.M01.6.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/goud_bbfe1874.mp3",
+     "seconds": 1.01
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M01.6.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/goud_tammo_van_berend_is_dat_een_45a474d5.mp3",
+     "seconds": 3.36
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.M01.6.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/overdrijf_niet_er_was_hier_trouw_a238b37f.mp3",
+     "seconds": 8.76
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M01.6.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/wat_moet_een_fries_met_jouw_bakk_1225b089.mp3",
+     "seconds": 2.37
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.M01.6.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/ik_zei_nee_want_nul_krassen_hier_942097e7.mp3",
+     "seconds": 5.18
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M01.6.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_zei_moi_265c0bc4.mp3",
+     "seconds": 1.22
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M01.6.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/tegen_mij_5ddf28ef.mp3",
+     "seconds": 1.5
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M01.6.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/een_fries_in_een_blauw_colbert_o_b46d2241.mp3",
+     "seconds": 5.4
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M01.6.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/en_in_de_chat_88dde8df.mp3",
+     "seconds": 1.05
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M01.6.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_zoeken_we_later_uit_eerst_pi_72209786.mp3",
+     "seconds": 2.99
     }
    ]
   },
@@ -642,605 +888,152 @@
    ]
   },
   {
-   "id": "M01.6",
+   "id": "N3",
    "lines": [
     {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.M01.6.0",
+     "speaker": "speaker.beppe",
+     "text": "story.scene.N3.0",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/goud_bbfe1874.mp3",
-     "seconds": 1.01
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M01.6.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/goud_tammo_van_berend_is_dat_een_45a474d5.mp3",
-     "seconds": 3.36
-    },
-    {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.M01.6.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/overdrijf_niet_er_was_hier_trouw_a238b37f.mp3",
-     "seconds": 8.76
+     "clip": "audio/voicelines/lines/beppe/de_r_bisto_jonge_kom_yn_kom_yn_d_22363820.mp3",
+     "seconds": 4.69
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.M01.6.3",
+     "text": "story.scene.N3.1",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/wat_moet_een_fries_met_jouw_bakk_1225b089.mp3",
-     "seconds": 2.37
+     "clip": "audio/voicelines/lines/tammo/dit_is_tessa_beppe_94200274.mp3",
+     "seconds": 1.7
     },
     {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.M01.6.4",
+     "speaker": "speaker.beppe",
+     "text": "story.scene.N3.2",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/ik_zei_nee_want_nul_krassen_hier_942097e7.mp3",
-     "seconds": 5.18
+     "clip": "audio/voicelines/lines/beppe/ytst_dan_mar_earst_dan_prate_wy_069d6532.mp3",
+     "seconds": 2.42
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wat_zegt_ze_81203427.mp3",
+     "seconds": 0.88
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.M01.6.5",
+     "text": "story.scene.N3.4",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hij_zei_moi_265c0bc4.mp3",
-     "seconds": 1.22
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M01.6.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/tegen_mij_5ddf28ef.mp3",
-     "seconds": 1.5
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M01.6.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/een_fries_in_een_blauw_colbert_o_b46d2241.mp3",
-     "seconds": 5.4
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M01.6.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/en_in_de_chat_88dde8df.mp3",
-     "seconds": 1.05
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M01.6.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_zoeken_we_later_uit_eerst_pi_72209786.mp3",
-     "seconds": 2.99
-    }
-   ]
-  },
-  {
-   "id": "M01.7",
-   "lines": [
-    {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.M01.7.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/weer_nul_krassen_ik_begin_het_je_40b9da81.mp3",
-     "seconds": 3.48
-    }
-   ]
-  },
-  {
-   "id": "O1",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/als_het_een_wagen_was_zat_het_lu_e4e42c73.mp3",
-     "seconds": 5.12
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/welke_mensen_9cf67a78.mp3",
-     "seconds": 0.95
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/niemand_het_is_een_tekening_4d4c19fc.mp3",
-     "seconds": 2.33
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dan_teken_je_er_mensen_bij_b0cfab16.mp3",
-     "seconds": 1.53
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O1.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ik_heb_ook_een_lijst_gemaakt_op__11026c8b.mp3",
-     "seconds": 5.49
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O1.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/staat_thee_erbij_2a02e5e9.mp3",
-     "seconds": 1.27
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O1.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/je_hebt_dat_kaartje_nog_van_die__93e31165.mp3",
-     "seconds": 3.59
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O1.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/het_was_er_al_980e77d9.mp3",
-     "seconds": 1.18
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O1.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ja_natuurlijk_efc4f2c2.mp3",
+     "clip": "audio/voicelines/lines/tammo/eerst_eten_dan_praten_eb62f702.mp3",
      "seconds": 2.26
     },
     {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O1.9",
+     "speaker": "speaker.beppe",
+     "text": "story.scene.N3.5",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_is_beppe_mijn_friese_oma_f646015c.mp3",
-     "seconds": 1.95
+     "clip": "audio/voicelines/lines/beppe/hy_seit_neat_mar_hy_docht_it_goe_464c01d8.mp3",
+     "seconds": 2.9
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N3.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ik_weet_het_hij_zegt_niets_met_z_c709cf67.mp3",
+     "seconds": 2.79
     },
     {
      "speaker": "speaker.beppe",
-     "text": "story.scene.O1.10",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/beppe/jonge_hast_al_iten_5410cd93.mp3",
-     "seconds": 2.05
+     "text": "story.scene.N3.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/jim_binne_freonen_77e4e5b5.mp3",
+     "seconds": 1.63
     },
     {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O1.11",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/tammo/ja_beppe_436a2dc1.mp3",
-     "seconds": 1.07
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N3.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ja_vrienden_4250280b.mp3",
+     "seconds": 2.53
     },
     {
      "speaker": "speaker.beppe",
-     "text": "story.scene.O1.12",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/beppe/is_tessa_der_ek_dan_meitsje_ik_s_1315e504.mp3",
-     "seconds": 2.84
+     "text": "story.scene.N3.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/zij_kijkt_naar_jou_zoals_jij_naa_4db4a469.mp3",
+     "seconds": 3.96
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.O1.13",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/tammo/ja_9b6238a7.mp3",
-     "seconds": 0.72
+     "text": "story.scene.N3.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/beppe_bb10e495.mp3",
+     "seconds": 0.59
     }
    ]
   },
   {
-   "id": "S01",
+   "id": "h1x-bakkie",
    "lines": [
     {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.0",
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h1x-bakkie.0",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/lijstje_twee_bedden_e_e_n_boeken_078aa09d.mp3",
-     "seconds": 4.15
+     "clip": "audio/voicelines/lines/berend_bos/moi_het_bakkie_leeft_nog_geen_kr_01322e5c.mp3",
+     "seconds": 3.82
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h1x-bakkie.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dank_u_dat_wij_hem_mochten_lenen_502f2766.mp3",
+     "seconds": 2.29
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h1x-bakkie.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/ik_leen_hem_niet_ik_wil_dat_jull_80758cb9.mp3",
+     "seconds": 4.65
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.S01.1",
+     "text": "story.scene.h1x-bakkie.3",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/en_die_kast_met_de_glazen_deurtj_bf675031.mp3",
-     "seconds": 2.23
+     "clip": "audio/voicelines/lines/tammo/waarom_a7facbaa.mp3",
+     "seconds": 0.8
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h1x-bakkie.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/omdat_je_pas_weet_hoe_een_bak_ri_f22843d3.mp3",
+     "seconds": 4.31
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.S01.2",
+     "text": "story.scene.h1x-bakkie.5",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/die_past_niet_in_de_lift_64469cf6.mp3",
-     "seconds": 3.54
+     "clip": "audio/voicelines/lines/anita/wat_moet_erin_ad105b4d.mp3",
+     "seconds": 1.87
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h1x-bakkie.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/een_bank_twee_stoelen_en_een_kas_a39c93ae.mp3",
+     "seconds": 6.05
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h1x-bakkie.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/rij_zoals_je_met_je_oma_rijdt_da_d6f9d409.mp3",
+     "seconds": 3.46
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.S01.3",
+     "text": "story.scene.h1x-bakkie.8",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/alles_past_in_een_lift_als_je_he_0563b6c4.mp3",
-     "seconds": 2.95
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/elf_verdiepingen_schuin_tammo_d37df695.mp3",
-     "seconds": 2.49
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.S01.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hij_past_niet_66d177de.mp3",
-     "seconds": 1.01
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wie_krijgt_de_kamer_met_uitzicht_e34d0766.mp3",
-     "seconds": 3.06
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.S01.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ze_kijken_allebei_op_de_lift_045ad530.mp3",
-     "seconds": 1.77
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_neem_ik_die_bij_de_koelkast_6aca03e9.mp3",
-     "seconds": 1.88
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.S01.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/daar_was_ik_al_bang_voor_934709fb.mp3",
-     "seconds": 1.17
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/stap_e_e_n_niet_in_paniek_raken_2e793252.mp3",
-     "seconds": 2.46
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.S01.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/er_staan_alleen_plaatjes_in_aebfe642.mp3",
-     "seconds": 1.55
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_kijk_jij_naar_de_plaatjes_ik_855fc1c3.mp3",
-     "seconds": 2.06
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.S01.13",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/klaar_twee_bedden_a7f29fd2.mp3",
-     "seconds": 1.99
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.14",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/er_blijft_e_e_n_schroefje_over_6df42c16.mp3",
-     "seconds": 1.9
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.S01.15",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/reserve_die_zweden_denken_overal_0e52980e.mp3",
-     "seconds": 2.77
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.S01.16",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/het_is_een_gronings_bedrijf_0a7e0ead.mp3",
-     "seconds": 1.64
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.S01.17",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dan_is_hij_van_de_vorige_klant_c9b7ba98.mp3",
-     "seconds": 1.68
-    }
-   ]
-  },
-  {
-   "id": "M02.1",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/half_acht_eerst_honderdvijftig_e_3855aeef.mp3",
-     "seconds": 5.17
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/hij_heeft_mijn_pas_hij_heeft_mij_cdca4be2.mp3",
-     "seconds": 3.18
-    },
-    {
-     "speaker": "speaker.durk",
-     "text": "story.scene.M02.1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/durk/douwe_hij_is_los_2c22348f.mp3",
-     "seconds": 3.05
-    },
-    {
-     "speaker": "speaker.douwe",
-     "text": "story.scene.M02.1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/douwe/los_c76fc87e.mp3",
-     "seconds": 0.51
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.1.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/moi_wat_is_er_gebeurd_308856fa.mp3",
-     "seconds": 1.91
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.1.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/mijn_pas_zit_in_die_automaat_en__cbcd453b.mp3",
-     "seconds": 6.6
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.1.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ze_trokken_hem_met_een_kabel_uit_005d2e42.mp3",
-     "seconds": 5.36
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.1.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dus_we_pinnen_even_a34f0a43.mp3",
-     "seconds": 1.85
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.1.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ik_ken_sjabbe_hij_opent_wat_niem_4d2aa7a4.mp3",
-     "seconds": 5.51
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.1.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/een_gestolen_automaat_op_een_aan_c088920a.mp3",
-     "seconds": 3.75
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.1.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3",
-     "seconds": 2.76
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.1.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_rij_rustig_met_alle_richtinga_fab65259.mp3",
-     "seconds": 3.35
-    }
-   ]
-  },
-  {
-   "id": "R1.0",
-   "lines": [
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.0.0",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/een_luisteraar_meldt_een_trekker_526bd147.mp3",
-     "seconds": 7.4
-    }
-   ]
-  },
-  {
-   "id": "M02.2",
-   "lines": [
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.2.0",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/sjabbe/tessa_sjabbe_spuit_klaar_heeft_e_d53b8aef.mp3",
-     "seconds": 4.93
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.2.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/eerst_spuit_klaar_voor_een_nieuw_329d9816.mp3",
-     "seconds": 4.48
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.2.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/een_spuiterij_slim_fc1e0800.mp3",
-     "seconds": 1.71
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.2.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_zeg_je_zelden_23370107.mp3",
-     "seconds": 1.17
-    }
-   ]
-  },
-  {
-   "id": "M02.3",
-   "lines": [
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.3.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/netjes_de_automaat_is_vierhonder_7b531403.mp3",
-     "seconds": 6.36
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.3.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/daar_koop_je_nog_geen_halve_frie_ecce29a2.mp3",
-     "seconds": 2.7
-    },
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.3.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/dan_moet_je_groter_denken_durk_e_c34a357e.mp3",
-     "seconds": 6.58
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.3.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/het_colbert_van_berend_de_man_ui_f5c7625e.mp3",
-     "seconds": 4.02
-    },
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.3.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/jelle_terpstra_betaalt_contant_u_efd286c4.mp3",
-     "seconds": 3.45
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.3.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/een_klomp_87e9e1c9.mp3",
-     "seconds": 1.35
-    },
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.3.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/een_klomp_is_snel_leeg_60801aff.mp3",
-     "seconds": 1.44
-    },
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.3.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/daarom_halen_ze_pinautomaten_uit_0ee32f61.mp3",
-     "seconds": 2.31
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.3.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/wat_wil_hij_b7780f76.mp3",
-     "seconds": 0.94
-    },
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.3.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/alles_wat_met_frituren_te_maken__44aa1c72.mp3",
-     "seconds": 6.11
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.3.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/het_museum_de_gouden_eierbal_de__c361a9db.mp3",
-     "seconds": 5.01
-    },
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.3.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/achttien_karaat_ik_vraag_niks_ik_a1d55cc4.mp3",
-     "seconds": 4.87
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.3.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/contant_het_loket_gaat_om_tien_u_0d6c4938.mp3",
-     "seconds": 5.01
-    }
-   ]
-  },
-  {
-   "id": "M02.4",
-   "lines": [
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M02.4.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjabbe/weer_een_automaat_dit_wordt_een__849b50ce.mp3",
-     "seconds": 3.32
-    }
-   ]
-  },
-  {
-   "id": "M02.5",
-   "lines": [
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.5.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/fijn_die_nieuwe_band_van_de_gara_373d6691.mp3",
-     "seconds": 3.54
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.5.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/alleen_of_we_een_koekje_wilden_59e24e38.mp3",
-     "seconds": 1.59
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.5.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/waarom_vraagt_jelle_naar_alarmen_2a3ad7a7.mp3",
-     "seconds": 2.05
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M02.5.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_weten_we_na_het_loket_hij_he_12fd7089.mp3",
-     "seconds": 4.64
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M02.5.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dan_eerst_het_loket_nummer_4117__4c20a995.mp3",
-     "seconds": 4.96
+     "clip": "audio/voicelines/lines/tammo/dat_doen_wij_3637f344.mp3",
+     "seconds": 0.82
     }
    ]
   },
@@ -1302,6 +1095,81 @@
      "channel": "stem",
      "clip": "audio/voicelines/lines/sjabbe/hij_was_vriendelijk_dat_vind_ik__c065357d.mp3",
      "seconds": 3.8
+    }
+   ]
+  },
+  {
+   "id": "W1",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.W1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/het_is_half_drie_c648280e.mp3",
+     "seconds": 1.57
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.W1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_weet_de_olie_ook_proef_kijk__f92103d8.mp3",
+     "seconds": 4.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.W1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/te_bleek_te_zout_goed_c21f82d5.mp3",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.W1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dit_vind_ik_fijn_s_nachts_voor_w_77aa86f4.mp3",
+     "seconds": 3.83
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.W1.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/in_een_pannetje_607f58e6.mp3",
+     "seconds": 1.21
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.W1.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/het_is_een_pannetje_tammo_geen_p_0b8cf3be.mp3",
+     "seconds": 2.66
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.W1.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dan_proef_ik_jij_bakt_d9a2422f.mp3",
+     "seconds": 2.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.W1.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/die_pot_is_leeg_62bbe0ac.mp3",
+     "seconds": 1.76
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.W1.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/van_oma_er_zat_mosterd_in_voor_h_c3747a46.mp3",
+     "seconds": 4.51
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.W1.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dan_staat_hij_daar_365e86fc.mp3",
+     "seconds": 0.93
     }
    ]
   },
@@ -1697,84 +1565,347 @@
    ]
   },
   {
-   "id": "N3",
+   "id": "h2x-stempel",
    "lines": [
     {
-     "speaker": "speaker.beppe",
-     "text": "story.scene.N3.0",
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h2x-stempel.0",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/beppe/de_r_bisto_jonge_kom_yn_kom_yn_d_22363820.mp3",
-     "seconds": 4.69
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.N3.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dit_is_tessa_beppe_94200274.mp3",
-     "seconds": 1.7
-    },
-    {
-     "speaker": "speaker.beppe",
-     "text": "story.scene.N3.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/beppe/ytst_dan_mar_earst_dan_prate_wy_069d6532.mp3",
-     "seconds": 2.42
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/uw_bon_is_betaald_de_auto_is_dus_58434820.mp3",
+     "seconds": 3.67
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.N3.3",
+     "text": "story.scene.h2x-stempel.1",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wat_zegt_ze_81203427.mp3",
-     "seconds": 0.88
+     "clip": "audio/voicelines/lines/anita/dank_u_waarom_staat_u_dan_weer_b_1b1e8749.mp3",
+     "seconds": 3.58
+    },
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h2x-stempel.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/omdat_de_wijkronde_vandaag_een_s_ef2c1792.mp3",
+     "seconds": 8.25
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.N3.4",
+     "text": "story.scene.h2x-stempel.3",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/eerst_eten_dan_praten_eb62f702.mp3",
-     "seconds": 2.26
+     "clip": "audio/voicelines/lines/tammo/wij_59a59bdc.mp3",
+     "seconds": 0.64
     },
     {
-     "speaker": "speaker.beppe",
-     "text": "story.scene.N3.5",
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h2x-stempel.4",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/beppe/hy_seit_neat_mar_hy_docht_it_goe_464c01d8.mp3",
-     "seconds": 2.9
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.N3.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ik_weet_het_hij_zegt_niets_met_z_c709cf67.mp3",
-     "seconds": 2.79
-    },
-    {
-     "speaker": "speaker.beppe",
-     "text": "story.scene.N3.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/beppe/jim_binne_freonen_77e4e5b5.mp3",
-     "seconds": 1.63
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/jullie_kennen_de_stad_niet_dat_i_64aa8f8a.mp3",
+     "seconds": 4.47
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.N3.8",
+     "text": "story.scene.h2x-stempel.5",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ja_vrienden_4250280b.mp3",
-     "seconds": 2.53
+     "clip": "audio/voicelines/lines/anita/welke_plekken_de7979a2.mp3",
+     "seconds": 1.35
     },
     {
-     "speaker": "speaker.beppe",
-     "text": "story.scene.N3.9",
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h2x-stempel.6",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/beppe/zij_kijkt_naar_jou_zoals_jij_naa_4db4a469.mp3",
-     "seconds": 3.96
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/vier_gebouwen_die_u_al_gezien_he_69d73198.mp3",
+     "seconds": 9.13
+    },
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h2x-stempel.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/zes_minuten_daarna_is_de_dag_voo_7b213160.mp3",
+     "seconds": 3.17
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.N3.10",
+     "text": "story.scene.h2x-stempel.8",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/beppe_bb10e495.mp3",
-     "seconds": 0.59
+     "clip": "audio/voicelines/lines/tammo/zes_minuten_779ad003.mp3",
+     "seconds": 1.26
+    },
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h2x-stempel.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/dat_is_een_grapje_geloof_ik_d0df7f2d.mp3",
+     "seconds": 2.36
+    }
+   ]
+  },
+  {
+   "id": "R1.0",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.0.0",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/een_luisteraar_meldt_een_trekker_526bd147.mp3",
+     "seconds": 7.4
+    }
+   ]
+  },
+  {
+   "id": "M02.3",
+   "lines": [
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.3.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/netjes_de_automaat_is_vierhonder_7b531403.mp3",
+     "seconds": 6.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.3.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/daar_koop_je_nog_geen_halve_frie_ecce29a2.mp3",
+     "seconds": 2.7
+    },
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.3.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/dan_moet_je_groter_denken_durk_e_c34a357e.mp3",
+     "seconds": 6.58
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/het_colbert_van_berend_de_man_ui_f5c7625e.mp3",
+     "seconds": 4.02
+    },
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.3.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/jelle_terpstra_betaalt_contant_u_efd286c4.mp3",
+     "seconds": 3.45
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.3.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_klomp_87e9e1c9.mp3",
+     "seconds": 1.35
+    },
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.3.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/een_klomp_is_snel_leeg_60801aff.mp3",
+     "seconds": 1.44
+    },
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.3.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/daarom_halen_ze_pinautomaten_uit_0ee32f61.mp3",
+     "seconds": 2.31
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.3.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/wat_wil_hij_b7780f76.mp3",
+     "seconds": 0.94
+    },
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.3.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/alles_wat_met_frituren_te_maken__44aa1c72.mp3",
+     "seconds": 6.11
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.3.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/het_museum_de_gouden_eierbal_de__c361a9db.mp3",
+     "seconds": 5.01
+    },
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.3.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/achttien_karaat_ik_vraag_niks_ik_a1d55cc4.mp3",
+     "seconds": 4.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.3.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/contant_het_loket_gaat_om_tien_u_0d6c4938.mp3",
+     "seconds": 5.01
+    }
+   ]
+  },
+  {
+   "id": "M02.5",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.5.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/fijn_die_nieuwe_band_van_de_gara_373d6691.mp3",
+     "seconds": 3.54
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.5.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/alleen_of_we_een_koekje_wilden_59e24e38.mp3",
+     "seconds": 1.59
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.5.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/waarom_vraagt_jelle_naar_alarmen_2a3ad7a7.mp3",
+     "seconds": 2.05
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.5.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_weten_we_na_het_loket_hij_he_12fd7089.mp3",
+     "seconds": 4.64
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.5.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dan_eerst_het_loket_nummer_4117__4c20a995.mp3",
+     "seconds": 4.96
+    }
+   ]
+  },
+  {
+   "id": "M02.1",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/half_acht_eerst_honderdvijftig_e_3855aeef.mp3",
+     "seconds": 5.17
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_heeft_mijn_pas_hij_heeft_mij_cdca4be2.mp3",
+     "seconds": 3.18
+    },
+    {
+     "speaker": "speaker.durk",
+     "text": "story.scene.M02.1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/durk/douwe_hij_is_los_2c22348f.mp3",
+     "seconds": 3.05
+    },
+    {
+     "speaker": "speaker.douwe",
+     "text": "story.scene.M02.1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/douwe/los_c76fc87e.mp3",
+     "seconds": 0.51
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.1.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/moi_wat_is_er_gebeurd_308856fa.mp3",
+     "seconds": 1.91
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.1.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/mijn_pas_zit_in_die_automaat_en__cbcd453b.mp3",
+     "seconds": 6.6
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.1.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ze_trokken_hem_met_een_kabel_uit_005d2e42.mp3",
+     "seconds": 5.36
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.1.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dus_we_pinnen_even_a34f0a43.mp3",
+     "seconds": 1.85
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.1.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ik_ken_sjabbe_hij_opent_wat_niem_4d2aa7a4.mp3",
+     "seconds": 5.51
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.1.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/een_gestolen_automaat_op_een_aan_c088920a.mp3",
+     "seconds": 3.75
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.1.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3",
+     "seconds": 2.76
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.1.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_rij_rustig_met_alle_richtinga_fab65259.mp3",
+     "seconds": 3.35
+    }
+   ]
+  },
+  {
+   "id": "M02.2",
+   "lines": [
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.2.0",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/sjabbe/tessa_sjabbe_spuit_klaar_heeft_e_d53b8aef.mp3",
+     "seconds": 4.93
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.2.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/eerst_spuit_klaar_voor_een_nieuw_329d9816.mp3",
+     "seconds": 4.48
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M02.2.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_spuiterij_slim_fc1e0800.mp3",
+     "seconds": 1.71
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M02.2.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_zeg_je_zelden_23370107.mp3",
+     "seconds": 1.17
     }
    ]
   },
@@ -1850,6 +1981,271 @@
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/iemand_die_alle_regels_kent_beha_ca79c038.mp3",
      "seconds": 4.46
+    }
+   ]
+  },
+  {
+   "id": "h2x-duif",
+   "lines": [
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.h2x-duif.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/zo_71652aca.mp3",
+     "seconds": 0.56
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h2x-duif.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/goedenavond_meneer_veldkamp_2a12dc5c.mp3",
+     "seconds": 1.62
+    },
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.h2x-duif.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/mijn_duif_is_weer_te_laat_ze_maa_b3280e10.mp3",
+     "seconds": 7.02
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h2x-duif.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/welke_torens_fb64d2a1.mp3",
+     "seconds": 1.26
+    },
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.h2x-duif.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/kijk_zelf_een_kerk_de_watertoren_84010eb2.mp3",
+     "seconds": 6.8
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h2x-duif.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_die_man_met_de_scooter_2c6044db.mp3",
+     "seconds": 2.56
+    },
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.h2x-duif.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/sander_die_heeft_ook_snacks_en_o_bf393ed5.mp3",
+     "seconds": 5.96
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h2x-duif.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/zo_59e36d85.mp3",
+     "seconds": 0.45
+    },
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.h2x-duif.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/dat_zeg_ik_ga_maar_de_duif_wacht_bdeeff03.mp3",
+     "seconds": 3.09
+    }
+   ]
+  },
+  {
+   "id": "h2x-loket",
+   "lines": [
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.h2x-loket.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/volgende_formulier_veertien_b_3a06d526.mp3",
+     "seconds": 2.88
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h2x-loket.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wij_hebben_een_werkbewijs_nodig__feb4d3af.mp3",
+     "seconds": 2.68
+    },
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.h2x-loket.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/dan_hebben_jullie_drie_dingen_no_bac771da.mp3",
+     "seconds": 5.23
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h2x-loket.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hoeveel_geduld_3e6ee3c1.mp3",
+     "seconds": 1.1
+    },
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.h2x-loket.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/zes_weken_dat_is_de_regel_ik_heb_6e5f0587.mp3",
+     "seconds": 3.77
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h2x-loket.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wie_dan_wel_53331054.mp3",
+     "seconds": 0.96
+    },
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.h2x-loket.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/de_nieuwe_voorzitter_van_de_comm_628c0383.mp3",
+     "seconds": 4.72
+    },
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.h2x-loket.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/tekenen_jullie_links_of_rechts_d_b7b671e2.mp3",
+     "seconds": 5.99
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h2x-loket.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/later_43dcfebc.mp3",
+     "seconds": 0.72
+    },
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.h2x-loket.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/of_morgen_ik_ben_hier_altijd_dat_5fa7ee1a.mp3",
+     "seconds": 3.36
+    }
+   ]
+  },
+  {
+   "id": "R1.1",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.1.0",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/een_beller_voor_de_zaterdagavond_0eff3d42.mp3",
+     "seconds": 4.53
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.R1.1.1",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/jelle_terpstra_us_mem_snacks_mij_49687ec1.mp3",
+     "seconds": 8.2
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.1.2",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/dat_is_een_helder_plan_ik_draai__9f2a0835.mp3",
+     "seconds": 1.85
+    }
+   ]
+  },
+  {
+   "id": "M03.4",
+   "lines": [
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.M03.4.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/uw_formulier_14_b_ligt_bij_de_vo_a7011093.mp3",
+     "seconds": 4.98
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M03.4.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jelle_terpstra/werkbewijs_in_drievoud_gestempel_8c9ff0d7.mp3",
+     "seconds": 3.55
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M03.4.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/u_staat_aan_onze_kant_van_het_lo_dcb786e7.mp3",
+     "seconds": 2.23
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M03.4.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jelle_terpstra/ik_sta_aan_alle_kanten_van_alle__4979d6f2.mp3",
+     "seconds": 5.36
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M03.4.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jelle_terpstra/bezwaar_zes_weken_helaas_drie_da_c90bb345.mp3",
+     "seconds": 4.09
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M03.4.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/zes_weken_of_drie_dagen_fcf36e7e.mp3",
+     "seconds": 2.84
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M03.4.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jelle_terpstra/ja_bf73149c.mp3",
+     "seconds": 0.44
+    },
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.M03.4.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/gefeliciteerd_u_mag_officieel_we_df8a1148.mp3",
+     "seconds": 4.43
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M03.4.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wij_mogen_officieel_werken_b31aea55.mp3",
+     "seconds": 2.32
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M03.4.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_voelt_vreemd_0e70466d.mp3",
+     "seconds": 1.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M03.4.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_de_inschrijving_voor_de_snack_68aa24dd.mp3",
+     "seconds": 2.38
+    },
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.M03.4.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/die_opent_later_het_bord_hangt_e_3d67e3fd.mp3",
+     "seconds": 2.93
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M03.4.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_bewaren_we_het_geld_nu_de_gr_1f041afe.mp3",
+     "seconds": 4.43
     }
    ]
   },
@@ -2149,140 +2545,6 @@
    ]
   },
   {
-   "id": "M03.4",
-   "lines": [
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.M03.4.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/uw_formulier_14_b_ligt_bij_de_vo_a7011093.mp3",
-     "seconds": 4.98
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.M03.4.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/jelle_terpstra/werkbewijs_in_drievoud_gestempel_8c9ff0d7.mp3",
-     "seconds": 3.55
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M03.4.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/u_staat_aan_onze_kant_van_het_lo_dcb786e7.mp3",
-     "seconds": 2.23
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.M03.4.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/jelle_terpstra/ik_sta_aan_alle_kanten_van_alle__4979d6f2.mp3",
-     "seconds": 5.36
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.M03.4.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/jelle_terpstra/bezwaar_zes_weken_helaas_drie_da_c90bb345.mp3",
-     "seconds": 4.09
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M03.4.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/zes_weken_of_drie_dagen_fcf36e7e.mp3",
-     "seconds": 2.84
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.M03.4.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/jelle_terpstra/ja_bf73149c.mp3",
-     "seconds": 0.44
-    },
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.M03.4.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/gefeliciteerd_u_mag_officieel_we_df8a1148.mp3",
-     "seconds": 4.43
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M03.4.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wij_mogen_officieel_werken_b31aea55.mp3",
-     "seconds": 2.32
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M03.4.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_voelt_vreemd_0e70466d.mp3",
-     "seconds": 1.36
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M03.4.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/en_de_inschrijving_voor_de_snack_68aa24dd.mp3",
-     "seconds": 2.38
-    },
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.M03.4.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/die_opent_later_het_bord_hangt_e_3d67e3fd.mp3",
-     "seconds": 2.93
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M03.4.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_bewaren_we_het_geld_nu_de_gr_1f041afe.mp3",
-     "seconds": 4.43
-    }
-   ]
-  },
-  {
-   "id": "M03.5",
-   "lines": [
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.M03.5.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/weer_bij_ons_loket_b_is_nog_stee_4b5e6ba4.mp3",
-     "seconds": 5.1
-    }
-   ]
-  },
-  {
-   "id": "R1.1",
-   "lines": [
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.1.0",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/een_beller_voor_de_zaterdagavond_0eff3d42.mp3",
-     "seconds": 4.53
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.R1.1.1",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/jelle_terpstra/jelle_terpstra_us_mem_snacks_mij_49687ec1.mp3",
-     "seconds": 8.2
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.1.2",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/dat_is_een_helder_plan_ik_draai__9f2a0835.mp3",
-     "seconds": 1.85
-    }
-   ]
-  },
-  {
    "id": "h3-omroeper",
    "lines": [
     {
@@ -2490,6 +2752,365 @@
      "channel": "stem",
      "clip": "audio/voicelines/lines/koos_zijlema/niks_is_mijn_beste_product_6f4da35e.mp3",
      "seconds": 1.83
+    }
+   ]
+  },
+  {
+   "id": "R1.2",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.2.0",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/een_luisteraar_meldt_een_kruispu_946630a1.mp3",
+     "seconds": 7.19
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.2.1",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/peiling_wie_wint_de_noordelijke__212e27cf.mp3",
+     "seconds": 9.73
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.2.2",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/een_luisteraar_meldt_dat_oldenhu_5f2059bc.mp3",
+     "seconds": 10.15
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.O2.0",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/rikus/tammo_ben_je_wakker_ik_draai_je__b661f4da.mp3",
+     "seconds": 3.03
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O2.1",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/tammo/welke_plaat_68576192.mp3",
+     "seconds": 1.02
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.O2.2",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/rikus/die_van_de_zomer_dat_we_twaalf_w_5f740105.mp3",
+     "seconds": 4.58
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O2.3",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/tammo/dat_zeg_je_elke_keer_7af04035.mp3",
+     "seconds": 1.24
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.O2.4",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/rikus/en_jij_woont_ineens_op_de_elfde__fd83b9fd.mp3",
+     "seconds": 4.24
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O2.5",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/tammo/ze_is_mijn_huisgenoot_653b429f.mp3",
+     "seconds": 1.13
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.O2.6",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/rikus/sinds_de_kiezelweek_tammo_ik_zeg_c91bc251.mp3",
+     "seconds": 2.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O2.7",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/tammo/ik_weet_het_b309795e.mp3",
+     "seconds": 0.95
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.O2.8",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/rikus/slaap_lekker_jongen_7b49d6bf.mp3",
+     "seconds": 0.92
+    }
+   ]
+  },
+  {
+   "id": "M05.3",
+   "lines": [
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.3.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/record_jullie_komen_op_het_bierv_4a09b465.mp3",
+     "seconds": 3.29
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.3.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/je_neef_werkt_s_nachts_in_het_mu_c9f1f715.mp3",
+     "seconds": 3.19
+    },
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.3.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/om_twaalf_uur_gaan_de_camera_s_d_135c9818.mp3",
+     "seconds": 8.34
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/je_zei_het_ook_niet_914c90de.mp3",
+     "seconds": 1.08
+    },
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.3.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/precies_proost_8954adc8.mp3",
+     "seconds": 1.55
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.3.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/drie_minuten_bfd9631e.mp3",
+     "seconds": 1.03
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.3.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_heb_in_drie_minuten_nog_nooit_fb01467e.mp3",
+     "seconds": 2.37
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.3.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_wordt_het_tijd_ce1f343b.mp3",
+     "seconds": 1.27
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.3.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/drie_minuten_zonder_camera_s_dat_2ddf27fc.mp3",
+     "seconds": 3.92
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.3.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/eerst_wachten_daar_ben_ik_in_opg_ef930e84.mp3",
+     "seconds": 2.02
+    }
+   ]
+  },
+  {
+   "id": "M05.1",
+   "lines": [
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/moi_tammo_sjoerd_kiezelcommissie_4d11b96b.mp3",
+     "seconds": 5.93
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wij_willen_weten_wat_jouw_neef_s_fe7f32fb.mp3",
+     "seconds": 3.57
+    },
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/podium_eerst_d2425108.mp3",
+     "seconds": 1.16
+    },
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/altijd_tegenwind_beide_kanten_op_d5ca4ba0.mp3",
+     "seconds": 3.65
+    },
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.1.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/op_de_kruispunten_is_alles_tegel_afc45dab.mp3",
+     "seconds": 5.63
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.1.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/tammo_heeft_hier_nog_gestudeerd__90d2bc32.mp3",
+     "seconds": 2.69
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.1.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/het_laatste_jaar_was_ik_ziek_ff2794f3.mp3",
+     "seconds": 1.68
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.1.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m2/intro_4_anita.mp3",
+     "seconds": 1.36
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.1.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m2/intro_5_tammo.mp3",
+     "seconds": 0.98
+    },
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.1.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/regels_zijn_regels_behalve_de_mi_fa5532df.mp3",
+     "seconds": 3.07
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.1.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_is_een_ja_90c7406a.mp3",
+     "seconds": 2.18
+    }
+   ]
+  },
+  {
+   "id": "M05.2",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.2.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/oogcontact_zoals_sjoerd_zei_21439ad8.mp3",
+     "seconds": 3.23
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.2.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_doe_ik_al_3ae09422.mp3",
+     "seconds": 0.91
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.2.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/je_kijkt_nog_steeds_c9e724d1.mp3",
+     "seconds": 1.57
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M05.2.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_zie_een_fietser_c5a087f6.mp3",
+     "seconds": 1.15
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M05.2.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_ben_ik_5b19ad30.mp3",
+     "seconds": 2.06
+    }
+   ]
+  },
+  {
+   "id": "h3-fiets",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h3-fiets.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hidde_hij_maakte_mijn_eerste_fie_952c7c58.mp3",
+     "seconds": 1.84
+    },
+    {
+     "speaker": "speaker.hidde-stelling",
+     "text": "story.scene.h3-fiets.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hidde_stelling/hidde_stelling_een_fiets_is_een__00afa42f.mp3",
+     "seconds": 4.98
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h3-fiets.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_reed_de_kiezelrace_wind_tege_9774d666.mp3",
+     "seconds": 4.22
+    },
+    {
+     "speaker": "speaker.hidde-stelling",
+     "text": "story.scene.h3-fiets.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hidde_stelling/dan_is_hij_niet_kapot_dan_is_hij_2959fe71.mp3",
+     "seconds": 2.45
+    },
+    {
+     "speaker": "speaker.hidde-stelling",
+     "text": "story.scene.h3-fiets.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hidde_stelling/eerst_luisteren_dan_pas_draaien__0f53a67e.mp3",
+     "seconds": 3.48
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h3-fiets.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_zei_je_ook_toen_ik_acht_was_5779cb7d.mp3",
+     "seconds": 1.72
+    },
+    {
+     "speaker": "speaker.hidde-stelling",
+     "text": "story.scene.h3-fiets.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hidde_stelling/toen_luisterde_je_niet_nu_wel_da_d6c32cd8.mp3",
+     "seconds": 3.57
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h3-fiets.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wat_krijg_je_van_ons_1acfd32e.mp3",
+     "seconds": 1.41
+    },
+    {
+     "speaker": "speaker.hidde-stelling",
+     "text": "story.scene.h3-fiets.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hidde_stelling/niks_het_fietsendepot_bij_het_st_46a1dc1b.mp3",
+     "seconds": 5.64
     }
    ]
   },
@@ -3061,2401 +3682,6 @@
    ]
   },
   {
-   "id": "N8",
-   "lines": [
-    {
-     "speaker": "speaker.oma-trijntje",
-     "text": "story.scene.N8.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/oma_trijntje/eerst_eten_jong_dan_vragen_zo_do_019bfd4a.mp3",
-     "seconds": 3.69
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.N8.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/oma_vertel_het_nog_een_keer_van__470c2420.mp3",
-     "seconds": 4.5
-    },
-    {
-     "speaker": "speaker.oma-trijntje",
-     "text": "story.scene.N8.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/oma_trijntje/in_1953_won_ik_de_snackprijs_ee__2011c398.mp3",
-     "seconds": 12.39
-    },
-    {
-     "speaker": "speaker.oma-trijntje",
-     "text": "story.scene.N8.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/oma_trijntje/niemand_kon_het_alleen_tweede_we_cd67ced3.mp3",
-     "seconds": 6.87
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.N8.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/jelles_oma_02ea5481.mp3",
-     "seconds": 1.16
-    },
-    {
-     "speaker": "speaker.oma-trijntje",
-     "text": "story.scene.N8.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/oma_trijntje/dat_zeggen_ze_eet_jong_45fb83fb.mp3",
-     "seconds": 1.96
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.N8.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/die_7dc29a94.mp3",
-     "seconds": 2
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.N8.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/deze_02885650.mp3",
-     "seconds": 0.86
-    },
-    {
-     "speaker": "speaker.oma-trijntje",
-     "text": "story.scene.N8.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/oma_trijntje/jullie_slapen_niet_ik_hoor_het_cad98799.mp3",
-     "seconds": 2.46
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.N8.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/we_slapen_oma_c7e83f58.mp3",
-     "seconds": 1.63
-    },
-    {
-     "speaker": "speaker.oma-trijntje",
-     "text": "story.scene.N8.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/oma_trijntje/dat_is_geen_slapen_dat_is_stilte_4984e7cd.mp3",
-     "seconds": 3.11
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.N8.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/een_punaise_ja_a44cfe84.mp3",
-     "seconds": 1.58
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.N8.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/een_punaise_we_hebben_hem_al_een_c369673a.mp3",
-     "seconds": 3.51
-    }
-   ]
-  },
-  {
-   "id": "M04.1",
-   "lines": [
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/bert_was_de_beste_vriend_van_mij_511465b8.mp3",
-     "seconds": 2.49
-    },
-    {
-     "speaker": "speaker.duivenmelker-bert",
-     "text": "story.scene.M04.1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/duivenmelker_bert/niemand_kijkt_naar_een_duif_beha_aa3107b7.mp3",
-     "seconds": 5.18
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hoe_stuur_je_een_duif_feac13a2.mp3",
-     "seconds": 1.8
-    },
-    {
-     "speaker": "speaker.duivenmelker-bert",
-     "text": "story.scene.M04.1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/duivenmelker_bert/diep_in_de_ogen_kieken_fluiten_o_c4ac8705.mp3",
-     "seconds": 4.01
-    },
-    {
-     "speaker": "speaker.duivenmelker-bert",
-     "text": "story.scene.M04.1.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/duivenmelker_bert/kiek_hij_luustert_noar_dij_jong_ff02627a.mp3",
-     "seconds": 2.09
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.1.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/duiven_luisteren_naar_niemand_30a87cdc.mp3",
-     "seconds": 2.16
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.1.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/mijn_vriend_de_duivenkoning_1b952b25.mp3",
-     "seconds": 1.88
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.1.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/vriend_bc3f134f.mp3",
-     "seconds": 0.65
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.1.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wat_8e0c039a.mp3",
-     "seconds": 0.82
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.1.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ow_65167695.mp3",
-     "seconds": 0.43
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.1.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dit_is_het_plan_jij_vliegt_naar__cda37b03.mp3",
-     "seconds": 7
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.1.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/en_waarom_jelle_in_augustus_een__77e1348b.mp3",
-     "seconds": 3.11
-    }
-   ]
-  },
-  {
-   "id": "M04.2",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.2.0",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/anita/camera_e_e_n_links_van_de_deur_0e3fec93.mp3",
-     "seconds": 1.66
-    },
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M04.2.1",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/sjabbe/bewakers_zijn_goedkoper_dan_came_dfbe2d54.mp3",
-     "seconds": 4.24
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.2.2",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/anita/bewaker_twee_met_een_koekje_f7b6a017.mp3",
-     "seconds": 1.52
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.2.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/een_fries_in_een_blauw_colbert_ec3b343a.mp3",
-     "seconds": 2.01
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.2.4",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/anita/hij_telt_de_alarmen_fotografeer__0dedeb41.mp3",
-     "seconds": 3.13
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.2.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_fotografeer_zijn_colbert_98f2bb3d.mp3",
-     "seconds": 2.03
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.2.6",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/anita/hij_geeft_bewaker_twee_een_eierb_6db17292.mp3",
-     "seconds": 5.31
-    }
-   ]
-  },
-  {
-   "id": "M04.3",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.3.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/drie_camera_s_twee_bewakers_en_e_1f1c59e0.mp3",
-     "seconds": 4.28
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.3.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/en_die_trekker_limo_vlaggetjes_m_41e6c2b1.mp3",
-     "seconds": 3.65
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.3.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/pompeble_den_de_blaadjes_uit_de__2fcf68f4.mp3",
-     "seconds": 5.72
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.3.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hoe_weet_jij_wat_pompeble_den_zi_14dc7b4a.mp3",
-     "seconds": 2.34
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.3.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_weet_je_gewoon_27acfb05.mp3",
-     "seconds": 1.46
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.3.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_weet_niemand_behalve_friezen_d8106c89.mp3",
-     "seconds": 1.91
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.3.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/bewaker_twee_is_omgekocht_7b99686d.mp3",
-     "seconds": 3.73
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.3.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/en_de_camera_s_fa8f8a92.mp3",
-     "seconds": 1.49
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.3.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/daar_hebben_we_een_moment_voor_n_7ac2a28d.mp3",
-     "seconds": 1.88
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.3.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/sjoerd_zei_het_na_de_fietsrace_o_aab39915.mp3",
-     "seconds": 6.17
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.3.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_hebben_wij_drie_minuten_fba2b5c9.mp3",
-     "seconds": 2.38
-    }
-   ]
-  },
-  {
-   "id": "M04.4",
-   "lines": [
-    {
-     "speaker": "speaker.duivenmelker-bert",
-     "text": "story.scene.M04.4.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/duivenmelker_bert/zo_de_duivenkoning_is_weer_aan_h_34135f15.mp3",
-     "seconds": 3.34
-    }
-   ]
-  },
-  {
-   "id": "M04.5",
-   "lines": [
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.5.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h4-pass-tegeltje_0_t_ccd69d.mp3",
-     "seconds": 1.22
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.5.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h4-pass-tegeltje_1_a_1189ed.mp3",
-     "seconds": 3.32
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.5.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h4-pass-tegeltje_2_t_e95cbe.mp3",
-     "seconds": 2.37
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M04.5.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/als_het_niet_gaat_zoals_het_moet_c096e57e.mp3",
-     "seconds": 2.94
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M04.5.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h4-pass-tegeltje_4_t_9c4571.mp3",
-     "seconds": 2.89
-    }
-   ]
-  },
-  {
-   "id": "M05.1",
-   "lines": [
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/moi_tammo_sjoerd_kiezelcommissie_4d11b96b.mp3",
-     "seconds": 5.93
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wij_willen_weten_wat_jouw_neef_s_fe7f32fb.mp3",
-     "seconds": 3.57
-    },
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/podium_eerst_d2425108.mp3",
-     "seconds": 1.16
-    },
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/altijd_tegenwind_beide_kanten_op_d5ca4ba0.mp3",
-     "seconds": 3.65
-    },
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.1.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/op_de_kruispunten_is_alles_tegel_afc45dab.mp3",
-     "seconds": 5.63
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.1.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/tammo_heeft_hier_nog_gestudeerd__90d2bc32.mp3",
-     "seconds": 2.69
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.1.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/het_laatste_jaar_was_ik_ziek_ff2794f3.mp3",
-     "seconds": 1.68
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.1.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/story/m2/intro_4_anita.mp3",
-     "seconds": 1.36
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.1.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/story/m2/intro_5_tammo.mp3",
-     "seconds": 0.98
-    },
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.1.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/regels_zijn_regels_behalve_de_mi_fa5532df.mp3",
-     "seconds": 3.07
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.1.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_is_een_ja_90c7406a.mp3",
-     "seconds": 2.18
-    }
-   ]
-  },
-  {
-   "id": "M05.2",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.2.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/oogcontact_zoals_sjoerd_zei_21439ad8.mp3",
-     "seconds": 3.23
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.2.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_doe_ik_al_3ae09422.mp3",
-     "seconds": 0.91
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.2.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/je_kijkt_nog_steeds_c9e724d1.mp3",
-     "seconds": 1.57
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.2.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_zie_een_fietser_c5a087f6.mp3",
-     "seconds": 1.15
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.2.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_ben_ik_5b19ad30.mp3",
-     "seconds": 2.06
-    }
-   ]
-  },
-  {
-   "id": "M05.3",
-   "lines": [
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.3.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/record_jullie_komen_op_het_bierv_4a09b465.mp3",
-     "seconds": 3.29
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.3.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/je_neef_werkt_s_nachts_in_het_mu_c9f1f715.mp3",
-     "seconds": 3.19
-    },
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.3.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/om_twaalf_uur_gaan_de_camera_s_d_135c9818.mp3",
-     "seconds": 8.34
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.3.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/je_zei_het_ook_niet_914c90de.mp3",
-     "seconds": 1.08
-    },
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.3.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/precies_proost_8954adc8.mp3",
-     "seconds": 1.55
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.3.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/drie_minuten_bfd9631e.mp3",
-     "seconds": 1.03
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.3.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_heb_in_drie_minuten_nog_nooit_fb01467e.mp3",
-     "seconds": 2.37
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.3.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_wordt_het_tijd_ce1f343b.mp3",
-     "seconds": 1.27
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M05.3.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/drie_minuten_zonder_camera_s_dat_2ddf27fc.mp3",
-     "seconds": 3.92
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M05.3.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/eerst_wachten_daar_ben_ik_in_opg_ef930e84.mp3",
-     "seconds": 2.02
-    }
-   ]
-  },
-  {
-   "id": "M05.4",
-   "lines": [
-    {
-     "speaker": "speaker.sjoerd",
-     "text": "story.scene.M05.4.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/sjoerd/wind_tegen_natuurlijk_beide_kant_513a5364.mp3",
-     "seconds": 3.81
-    }
-   ]
-  },
-  {
-   "id": "O2",
-   "lines": [
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.O2.0",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/rikus/tammo_ben_je_wakker_ik_draai_je__b661f4da.mp3",
-     "seconds": 3.03
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O2.1",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/tammo/welke_plaat_68576192.mp3",
-     "seconds": 1.02
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.O2.2",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/rikus/die_van_de_zomer_dat_we_twaalf_w_5f740105.mp3",
-     "seconds": 4.58
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O2.3",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/tammo/dat_zeg_je_elke_keer_7af04035.mp3",
-     "seconds": 1.24
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.O2.4",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/rikus/en_jij_woont_ineens_op_de_elfde__fd83b9fd.mp3",
-     "seconds": 4.24
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O2.5",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/tammo/ze_is_mijn_huisgenoot_653b429f.mp3",
-     "seconds": 1.13
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.O2.6",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/rikus/sinds_de_kiezelweek_tammo_ik_zeg_c91bc251.mp3",
-     "seconds": 2.62
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O2.7",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/tammo/ik_weet_het_b309795e.mp3",
-     "seconds": 0.95
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.O2.8",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/rikus/slaap_lekker_jongen_7b49d6bf.mp3",
-     "seconds": 0.92
-    }
-   ]
-  },
-  {
-   "id": "R1.2",
-   "lines": [
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.2.0",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/een_luisteraar_meldt_een_kruispu_946630a1.mp3",
-     "seconds": 7.19
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.2.1",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/peiling_wie_wint_de_noordelijke__212e27cf.mp3",
-     "seconds": 9.73
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.2.2",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/een_luisteraar_meldt_dat_oldenhu_5f2059bc.mp3",
-     "seconds": 10.15
-    }
-   ]
-  },
-  {
-   "id": "h3-fiets",
-   "lines": [
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h3-fiets.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hidde_hij_maakte_mijn_eerste_fie_952c7c58.mp3",
-     "seconds": 1.84
-    },
-    {
-     "speaker": "speaker.hidde-stelling",
-     "text": "story.scene.h3-fiets.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hidde_stelling/hidde_stelling_een_fiets_is_een__00afa42f.mp3",
-     "seconds": 4.98
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h3-fiets.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/hij_reed_de_kiezelrace_wind_tege_9774d666.mp3",
-     "seconds": 4.22
-    },
-    {
-     "speaker": "speaker.hidde-stelling",
-     "text": "story.scene.h3-fiets.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hidde_stelling/dan_is_hij_niet_kapot_dan_is_hij_2959fe71.mp3",
-     "seconds": 2.45
-    },
-    {
-     "speaker": "speaker.hidde-stelling",
-     "text": "story.scene.h3-fiets.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hidde_stelling/eerst_luisteren_dan_pas_draaien__0f53a67e.mp3",
-     "seconds": 3.48
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h3-fiets.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_zei_je_ook_toen_ik_acht_was_5779cb7d.mp3",
-     "seconds": 1.72
-    },
-    {
-     "speaker": "speaker.hidde-stelling",
-     "text": "story.scene.h3-fiets.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hidde_stelling/toen_luisterde_je_niet_nu_wel_da_d6c32cd8.mp3",
-     "seconds": 3.57
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h3-fiets.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wat_krijg_je_van_ons_1acfd32e.mp3",
-     "seconds": 1.41
-    },
-    {
-     "speaker": "speaker.hidde-stelling",
-     "text": "story.scene.h3-fiets.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hidde_stelling/niks_het_fietsendepot_bij_het_st_46a1dc1b.mp3",
-     "seconds": 5.64
-    }
-   ]
-  },
-  {
-   "id": "M06.0",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.0.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/nog_een_kwartier_a831d4b8.mp3",
-     "seconds": 0.87
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.0.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wachten_is_het_ergste_deel_van_e_ee47022d.mp3",
-     "seconds": 2.95
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.0.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/we_hebben_nog_nooit_een_kraak_ge_0807c653.mp3",
-     "seconds": 1.68
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.0.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/daarom_weet_ik_het_niet_zeker_b2cb757c.mp3",
-     "seconds": 1.38
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.M06.0.4",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/henk/henk_garage_knalpot_ik_bel_even__0596218f.mp3",
-     "seconds": 7.42
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.M06.0.5",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/henk/en_ik_vraag_niet_waarom_jullie_n_3fa51516.mp3",
-     "seconds": 2.21
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.0.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/een_verjaardag_19d709ac.mp3",
-     "seconds": 1.3
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.M06.0.7",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/henk/om_twaalf_uur_s_nachts_7d2cdc67.mp3",
-     "seconds": 1.35
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.0.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/een_hele_late_6dad9997.mp3",
-     "seconds": 1.46
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.M06.0.9",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/henk/neem_er_een_koekje_bij_ee_n_het__44f45a70.mp3",
-     "seconds": 2.94
-    },
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.M06.0.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/jullie_lamp_brandt_het_is_bijna__7512aa3f.mp3",
-     "seconds": 2.35
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.0.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/we_wachten_op_iets_ff5f2f91.mp3",
-     "seconds": 1.27
-    },
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.M06.0.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/mijn_duiven_slapen_al_die_ene_ni_2b070100.mp3",
-     "seconds": 4.04
-    }
-   ]
-  },
-  {
-   "id": "R1.2b",
-   "lines": [
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.2b.0",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/geen_beller_vanavond_twee_vriend_e02e0efa.mp3",
-     "seconds": 8.43
-    }
-   ]
-  },
-  {
-   "id": "M06.1",
-   "lines": [
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/weet_je_zeker_dat_dit_gebouw_nog_d2a10e0b.mp3",
-     "seconds": 4.13
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_is_architectuur_eerst_dertig_b8239893.mp3",
-     "seconds": 5.65
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/het_plan_om_twaalf_uur_gaan_de_c_37c038a8.mp3",
-     "seconds": 7.55
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/en_daarna_brengen_we_hem_terug_078fae97.mp3",
-     "seconds": 1.43
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.1.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/na_het_ontzet_drie_minuten_hand_fc7e2e15.mp3",
-     "seconds": 3.44
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.1.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/wat_4a65f8a8.mp3",
-     "seconds": 0.56
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.1.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/geef_me_je_hand_het_is_donker_da_fb4a4f90.mp3",
-     "seconds": 3.14
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.1.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/voor_de_grip_1848a5dc.mp3",
-     "seconds": 1.54
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.1.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/voor_de_grip_7a6af210.mp3",
-     "seconds": 2.69
-    }
-   ]
-  },
-  {
-   "id": "M06.2",
-   "lines": [
-    {
-     "speaker": "speaker.sjabbe",
-     "text": "story.scene.M06.2.0",
-     "channel": "telefoon",
-     "clip": "audio/voicelines/lines/sjabbe/de_zekering_zit_links_het_slot_i_b063ee95.mp3",
-     "seconds": 4.79
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.2.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/de_zekering_links_jij_houdt_de_b_2d935e9b.mp3",
-     "seconds": 3.28
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.2.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/waarmee_96df2134.mp3",
-     "seconds": 0.53
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.2.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/met_je_gezicht_db12353d.mp3",
-     "seconds": 1.71
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.2.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/een_compliment_5c8417fb.mp3",
-     "seconds": 0.86
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.2.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/een_tactiek_01869eb5.mp3",
-     "seconds": 2.74
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.2.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/bewaker_twee_met_het_koekje_staa_78a012dd.mp3",
-     "seconds": 2.82
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.2.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/misschien_is_hij_ziek_298718e6.mp3",
-     "seconds": 1.01
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.2.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/misschien_is_hij_betaald_nog_neg_36233813.mp3",
-     "seconds": 4.64
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.2.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/de_vitrine_daar_is_hij_b6ea8a4e.mp3",
-     "seconds": 1.93
-    }
-   ]
-  },
-  {
-   "id": "M06.3",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.3.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/tige_tank_j_b7986cbd.mp3",
-     "seconds": 1.71
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.3.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hij_bedankt_ons_eefa80b4.mp3",
-     "seconds": 1.36
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.3.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/hij_bedankt_ons_425a025f.mp3",
-     "seconds": 2.48
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.3.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/de_vitrine_is_leeg_iemand_was_on_92f30bfc.mp3",
-     "seconds": 4.67
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.M06.3.4",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/we_hebben_een_beller_uit_ljouwer_c539d517.mp3",
-     "seconds": 2.94
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.M06.3.5",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/jelle_terpstra/moai_rikus_jelle_terpstra_van_us_0c2f084d.mp3",
-     "seconds": 6.67
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.M06.3.6",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/jelle_je_bent_live_f0d63fed.mp3",
-     "seconds": 1.96
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.M06.3.7",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/jelle_terpstra/daarom_bel_ik_een_museum_zonder__d799ef95.mp3",
-     "seconds": 8.15
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.M06.3.8",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/jelle_terpstra/oant_sjen_op_it_ontset_a7e2d179.mp3",
-     "seconds": 1.43
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.3.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/j_van_jelle_natuurlijk_cdcd1e4a.mp3",
-     "seconds": 2.5
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.3.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/beleefd_031d0dc5.mp3",
-     "seconds": 0.7
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.3.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hij_heeft_hem_gestolen_om_hem_ee_494e9cd1.mp3",
-     "seconds": 2.97
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.3.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/en_de_camera_s_van_daarnet_hebbe_7a74bb58.mp3",
-     "seconds": 2.88
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.3.13",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/bewaker_twee_met_het_koekje_025d802f.mp3",
-     "seconds": 1.87
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.3.14",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/rennen_tammo_6ac782f9.mp3",
-     "seconds": 2.92
-    }
-   ]
-  },
-  {
-   "id": "M06.4",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.4.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/drie_minuten_hand_105eb756.mp3",
-     "seconds": 1.4
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.M06.4.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/story/m4/outro_3_tammo.mp3",
-     "seconds": 1.15
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.M06.4.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/natuurlijk_6079e694.mp3",
-     "seconds": 0.95
-    }
-   ]
-  },
-  {
-   "id": "R1.3",
-   "lines": [
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.3.0",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/er_is_iets_gestolen_dat_niemand__415b7ff9.mp3",
-     "seconds": 6.51
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.3.1",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/behalve_in_de_fietstunnel_die_is_b0f6f1c7.mp3",
-     "seconds": 5.22
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.R1.3.2",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/de_politie_zoekt_twee_stadjers_i_ee4931b1.mp3",
-     "seconds": 6.38
-    }
-   ]
-  },
-  {
-   "id": "B1",
-   "lines": [
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_is_de_krolbrug_hij_gaat_zo_o_cb4cc8f7.mp3",
-     "seconds": 2.11
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_is_een_regel_geen_brug_df6c3b96.mp3",
-     "seconds": 2.28
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_is_de_kiekdeuse_8b44a83a.mp3",
-     "seconds": 1.42
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_is_het_forum_3df26169.mp3",
-     "seconds": 1.73
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h10-pass-team_4_t_cc5cf0.mp3",
-     "seconds": 1.1
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/daar_gaat_tessa_de_wandelende_en_4e7e7a2b.mp3",
-     "seconds": 3.52
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ik_ken_grunn_van_de_passagiersst_265780de.mp3",
-     "seconds": 3.72
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dan_ken_je_het_slecht_04ba58d1.mp3",
-     "seconds": 1.54
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_laat_jij_het_me_zien_de288af7.mp3",
-     "seconds": 1.84
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/reken_op_een_rondleiding_d42fb457.mp3",
-     "seconds": 1.57
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/de_ring_daar_sta_ik_elke_dag_201234dc.mp3",
-     "seconds": 2.36
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/daar_sta_je_alleen_als_je_omrijd_f0243200.mp3",
-     "seconds": 2.11
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_haat_omleidingen_1f85b581.mp3",
-     "seconds": 1.79
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.13",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/je_haat_alles_wat_langer_duurt_d_5523ab6f.mp3",
-     "seconds": 2.17
-    }
-   ]
-  },
-  {
-   "id": "B1.1",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/waarom_denkt_iedereen_dat_wij_ee_06e3818b.mp3",
-     "seconds": 2.62
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/wij_delen_een_koelkast_b1c77566.mp3",
-     "seconds": 1.18
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_is_geen_argument_a460f66b.mp3",
-     "seconds": 1.91
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/het_is_een_hele_goede_koelkast_2dd411ff.mp3",
-     "seconds": 1.75
-    }
-   ]
-  },
-  {
-   "id": "B1.2",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.2.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/kijk_een_mus_af57b7fc.mp3",
-     "seconds": 1.16
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.2.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/eigenlijk_een_ringmus_hij_heeft__b67df498.mp3",
-     "seconds": 2.75
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.2.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_is_het_leukste_wat_je_vandaa_e6e26c77.mp3",
-     "seconds": 3.22
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.2.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/het_was_het_enige_ac7e1924.mp3",
-     "seconds": 1.64
-    }
-   ]
-  },
-  {
-   "id": "B1.3",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.3.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/vraag_van_de_dag_hoe_lang_kan_ee_410982c7.mp3",
-     "seconds": 4.22
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.3.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_hangt_van_de_jas_af_8fc2a60c.mp3",
-     "seconds": 1.87
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.B1.3.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_is_een_prijs_geen_antwoord_d5c13eed.mp3",
-     "seconds": 2.22
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.B1.3.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/het_is_een_eerlijk_antwoord_9f34899b.mp3",
-     "seconds": 1.67
-    }
-   ]
-  },
-  {
-   "id": "O3",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O3.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wij_staan_op_de_camera_93e53bab.mp3",
-     "seconds": 1.71
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O3.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hij_had_hem_al_95c19a1e.mp3",
-     "seconds": 1.12
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O3.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_moeten_we_weten_wat_hij_nog__f82f5db0.mp3",
-     "seconds": 3.03
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O3.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/en_daarna_057d994f.mp3",
-     "seconds": 0.84
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O3.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/daarna_winnen_we_gewoon_eerlijk__f9fe8400.mp3",
-     "seconds": 4.26
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O3.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/oma_trijntje_won_in_1953_816fb695.mp3",
-     "seconds": 3.23
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O3.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_weet_zij_hoe_dat_moet_efa1405a.mp3",
-     "seconds": 2.47
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.O3.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/tessa_eigenlijk_b1837532.mp3",
-     "seconds": 1.44
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.O3.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wat_zei_je_d4387878.mp3",
-     "seconds": 1.01
-    }
-   ]
-  },
-  {
-   "id": "W1",
-   "lines": [
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.W1.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/het_is_half_drie_c648280e.mp3",
-     "seconds": 1.57
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.W1.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_weet_de_olie_ook_proef_kijk__f92103d8.mp3",
-     "seconds": 4.22
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.W1.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/te_bleek_te_zout_goed_c21f82d5.mp3",
-     "seconds": 2.2
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.W1.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dit_vind_ik_fijn_s_nachts_voor_w_77aa86f4.mp3",
-     "seconds": 3.83
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.W1.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/in_een_pannetje_607f58e6.mp3",
-     "seconds": 1.21
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.W1.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/het_is_een_pannetje_tammo_geen_p_0b8cf3be.mp3",
-     "seconds": 2.66
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.W1.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dan_proef_ik_jij_bakt_d9a2422f.mp3",
-     "seconds": 2.22
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.W1.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/die_pot_is_leeg_62bbe0ac.mp3",
-     "seconds": 1.76
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.W1.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/van_oma_er_zat_mosterd_in_voor_h_c3747a46.mp3",
-     "seconds": 4.51
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.W1.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dan_staat_hij_daar_365e86fc.mp3",
-     "seconds": 0.93
-    }
-   ]
-  },
-  {
-   "id": "h1x-flat",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h1x-flat.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ee_n_matras_drie_dozen_en_een_po_5e60d70a.mp3",
-     "seconds": 5.83
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h1x-flat.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/de_mosterd_is_van_oma_a0bb8f9a.mp3",
-     "seconds": 1.84
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h1x-flat.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_nemen_we_die_mee_naar_boven__7940acac.mp3",
-     "seconds": 4.84
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h1x-flat.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/wat_is_dat_voor_kaartje_3b172bc4.mp3",
-     "seconds": 1.17
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h1x-flat.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/van_de_kiezelweek_vijf_jaar_gele_ac29148d.mp3",
-     "seconds": 7.19
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h1x-flat.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/een_lamp_of_een_bank_92f5c2c0.mp3",
-     "seconds": 1.59
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h1x-flat.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/eerst_een_lamp_op_een_bank_kun_j_d53ac6f6.mp3",
-     "seconds": 4.03
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h1x-flat.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/zes_weken_dan_weten_we_of_we_hie_84e4303e.mp3",
-     "seconds": 2.57
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h1x-flat.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/we_blijven_d0b418e4.mp3",
-     "seconds": 0.75
-    }
-   ]
-  },
-  {
-   "id": "h1x-bakkie",
-   "lines": [
-    {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.h1x-bakkie.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/moi_het_bakkie_leeft_nog_geen_kr_01322e5c.mp3",
-     "seconds": 3.82
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h1x-bakkie.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dank_u_dat_wij_hem_mochten_lenen_502f2766.mp3",
-     "seconds": 2.29
-    },
-    {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.h1x-bakkie.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/ik_leen_hem_niet_ik_wil_dat_jull_80758cb9.mp3",
-     "seconds": 4.65
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h1x-bakkie.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/waarom_a7facbaa.mp3",
-     "seconds": 0.8
-    },
-    {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.h1x-bakkie.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/omdat_je_pas_weet_hoe_een_bak_ri_f22843d3.mp3",
-     "seconds": 4.31
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h1x-bakkie.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wat_moet_erin_ad105b4d.mp3",
-     "seconds": 1.87
-    },
-    {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.h1x-bakkie.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/een_bank_twee_stoelen_en_een_kas_a39c93ae.mp3",
-     "seconds": 6.05
-    },
-    {
-     "speaker": "speaker.berend-bos",
-     "text": "story.scene.h1x-bakkie.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/berend_bos/rij_zoals_je_met_je_oma_rijdt_da_d6f9d409.mp3",
-     "seconds": 3.46
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h1x-bakkie.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_doen_wij_3637f344.mp3",
-     "seconds": 0.82
-    }
-   ]
-  },
-  {
-   "id": "h2x-stempel",
-   "lines": [
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h2x-stempel.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/uw_bon_is_betaald_de_auto_is_dus_58434820.mp3",
-     "seconds": 3.67
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h2x-stempel.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dank_u_waarom_staat_u_dan_weer_b_1b1e8749.mp3",
-     "seconds": 3.58
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h2x-stempel.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/omdat_de_wijkronde_vandaag_een_s_ef2c1792.mp3",
-     "seconds": 8.25
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h2x-stempel.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/wij_59a59bdc.mp3",
-     "seconds": 0.64
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h2x-stempel.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/jullie_kennen_de_stad_niet_dat_i_64aa8f8a.mp3",
-     "seconds": 4.47
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h2x-stempel.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/welke_plekken_de7979a2.mp3",
-     "seconds": 1.35
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h2x-stempel.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/vier_gebouwen_die_u_al_gezien_he_69d73198.mp3",
-     "seconds": 9.13
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h2x-stempel.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/zes_minuten_daarna_is_de_dag_voo_7b213160.mp3",
-     "seconds": 3.17
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h2x-stempel.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/zes_minuten_779ad003.mp3",
-     "seconds": 1.26
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h2x-stempel.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/dat_is_een_grapje_geloof_ik_d0df7f2d.mp3",
-     "seconds": 2.36
-    }
-   ]
-  },
-  {
-   "id": "h2x-duif",
-   "lines": [
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.h2x-duif.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/zo_71652aca.mp3",
-     "seconds": 0.56
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h2x-duif.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/goedenavond_meneer_veldkamp_2a12dc5c.mp3",
-     "seconds": 1.62
-    },
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.h2x-duif.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/mijn_duif_is_weer_te_laat_ze_maa_b3280e10.mp3",
-     "seconds": 7.02
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h2x-duif.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/welke_torens_fb64d2a1.mp3",
-     "seconds": 1.26
-    },
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.h2x-duif.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/kijk_zelf_een_kerk_de_watertoren_84010eb2.mp3",
-     "seconds": 6.8
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h2x-duif.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/en_die_man_met_de_scooter_2c6044db.mp3",
-     "seconds": 2.56
-    },
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.h2x-duif.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/sander_die_heeft_ook_snacks_en_o_bf393ed5.mp3",
-     "seconds": 5.96
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h2x-duif.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/zo_59e36d85.mp3",
-     "seconds": 0.45
-    },
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.h2x-duif.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/dat_zeg_ik_ga_maar_de_duif_wacht_bdeeff03.mp3",
-     "seconds": 3.09
-    }
-   ]
-  },
-  {
-   "id": "h2x-loket",
-   "lines": [
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.h2x-loket.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/volgende_formulier_veertien_b_3a06d526.mp3",
-     "seconds": 2.88
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h2x-loket.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wij_hebben_een_werkbewijs_nodig__feb4d3af.mp3",
-     "seconds": 2.68
-    },
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.h2x-loket.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/dan_hebben_jullie_drie_dingen_no_bac771da.mp3",
-     "seconds": 5.23
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h2x-loket.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/hoeveel_geduld_3e6ee3c1.mp3",
-     "seconds": 1.1
-    },
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.h2x-loket.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/zes_weken_dat_is_de_regel_ik_heb_6e5f0587.mp3",
-     "seconds": 3.77
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h2x-loket.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wie_dan_wel_53331054.mp3",
-     "seconds": 0.96
-    },
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.h2x-loket.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/de_nieuwe_voorzitter_van_de_comm_628c0383.mp3",
-     "seconds": 4.72
-    },
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.h2x-loket.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/tekenen_jullie_links_of_rechts_d_b7b671e2.mp3",
-     "seconds": 5.99
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h2x-loket.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/later_43dcfebc.mp3",
-     "seconds": 0.72
-    },
-    {
-     "speaker": "speaker.loketbediende",
-     "text": "story.scene.h2x-loket.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/loketbediende/of_morgen_ik_ben_hier_altijd_dat_5fa7ee1a.mp3",
-     "seconds": 3.36
-    }
-   ]
-  },
-  {
-   "id": "h12d-joost",
-   "lines": [
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h12d-joost.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/agent_ensing_de_camera_s_van_het_449bb50b.mp3",
-     "seconds": 5.42
-    },
-    {
-     "speaker": "speaker.joost-ensing",
-     "text": "story.scene.h12d-joost.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/joost_ensing/sorry_sorry_ik_stond_op_de_visma_6098592a.mp3",
-     "seconds": 3.08
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h12d-joost.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/elke_nacht_om_twaalf_uur_drie_mi_318e3a38.mp3",
-     "seconds": 6.68
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12d-joost.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_wisten_wij_ook_4ae3ffc1.mp3",
-     "seconds": 1.03
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h12d-joost.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/dat_is_geen_reden_om_het_op_te_s_b44983e7.mp3",
-     "seconds": 3.04
-    },
-    {
-     "speaker": "speaker.joost-ensing",
-     "text": "story.scene.h12d-joost.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/joost_ensing/wilt_u_een_koekje_een_van_de_bak_c17f5bb6.mp3",
-     "seconds": 2.75
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h12d-joost.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/ik_eet_niet_tijdens_het_werk_en__779cfb9d.mp3",
-     "seconds": 3.29
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-joost.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wij_moeten_naar_het_museum_d9fd6df2.mp3",
-     "seconds": 1.59
-    },
-    {
-     "speaker": "speaker.hoofdagent-wolthuis",
-     "text": "story.scene.h12d-joost.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/dat_mag_maar_joost_komt_mee_hij__b3252b88.mp3",
-     "seconds": 5.1
-    },
-    {
-     "speaker": "speaker.joost-ensing",
-     "text": "story.scene.h12d-joost.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/joost_ensing/dat_is_een_compliment_geloof_ik_820e9b25.mp3",
-     "seconds": 2.03
-    }
-   ]
-  },
-  {
-   "id": "h12d-plattegrond",
-   "lines": [
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12d-plattegrond.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/dit_is_de_plattegrond_dit_is_de__563cf8d6.mp3",
-     "seconds": 4.03
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-plattegrond.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/de_camera_kijkt_toch_overal_05de7d32.mp3",
-     "seconds": 2.43
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12d-plattegrond.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/om_twaalf_uur_kijkt_hij_drie_min_92457b55.mp3",
-     "seconds": 5.6
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12d-plattegrond.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_houd_de_ladder_41637aa4.mp3",
-     "seconds": 1.34
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12d-plattegrond.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/dat_weet_ik_jij_houdt_de_ladder__175ccd76.mp3",
-     "seconds": 3.63
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-plattegrond.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/hier_is_de_hoek_daar_de_deur_dri_2cb5341a.mp3",
-     "seconds": 3.27
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12d-plattegrond.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_tel_mee_dd94400a.mp3",
-     "seconds": 0.99
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12d-plattegrond.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/een_koekje_dat_is_voor_als_het_g_807d8383.mp3",
-     "seconds": 2.19
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-plattegrond.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/en_als_het_niet_goed_gaat_38c479c2.mp3",
-     "seconds": 1.87
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12d-plattegrond.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/dan_ook_een_koekje_maar_dan_zond_7b030a99.mp3",
-     "seconds": 2.21
-    }
-   ]
-  },
-  {
-   "id": "h12d-avond",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-avond.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/alles_zit_erin_handschoen_platte_d2f353b9.mp3",
-     "seconds": 3.33
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12d-avond.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/de_ladder_past_niet_in_de_auto_469cb583.mp3",
-     "seconds": 2.04
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-avond.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dan_loop_je_met_hem_0192f188.mp3",
-     "seconds": 2.01
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12d-avond.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_heb_nog_nooit_een_ladder_gedr_86508d3b.mp3",
-     "seconds": 2.09
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-avond.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/je_houdt_hem_dat_is_hetzelfde_7cae500e.mp3",
-     "seconds": 3.31
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-avond.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/als_het_misgaat_dan_is_dit_de_ee_4e3ef1e7.mp3",
-     "seconds": 3.18
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12d-avond.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/het_gaat_niet_mis_20259ad5.mp3",
-     "seconds": 1.49
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12d-avond.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dat_zeg_je_ook_tegen_de_koe_b41af1d6.mp3",
-     "seconds": 2.64
-    },
-    {
-     "speaker": "speaker.meneer-veldkamp",
-     "text": "story.scene.h12d-avond.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/meneer_veldkamp/zo_71652aca.mp3",
-     "seconds": 0.56
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12d-avond.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_was_de_duif_751b95ee.mp3",
-     "seconds": 1.46
-    }
-   ]
-  },
-  {
-   "id": "h12-hoving",
-   "lines": [
-    {
-     "speaker": "speaker.mevrouw-hoving",
-     "text": "story.scene.h12-hoving.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/mevrouw_hoving/de_gouden_eierbal_staat_onder_da_dd7d112a.mp3",
-     "seconds": 8.64
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-hoving.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wie_let_er_op_de_bal_als_u_weg_b_2382d097.mp3",
-     "seconds": 2.25
-    },
-    {
-     "speaker": "speaker.mevrouw-hoving",
-     "text": "story.scene.h12-hoving.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/mevrouw_hoving/het_alarm_en_de_bewaker_maar_bew_f3383a65.mp3",
-     "seconds": 5.79
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12-hoving.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/waar_gaat_u_heen_db59b290.mp3",
-     "seconds": 0.79
-    },
-    {
-     "speaker": "speaker.mevrouw-hoving",
-     "text": "story.scene.h12-hoving.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/mevrouw_hoving/op_reis_met_de_trein_van_meneer__d4cdaee3.mp3",
-     "seconds": 4.45
-    },
-    {
-     "speaker": "speaker.mevrouw-hoving",
-     "text": "story.scene.h12-hoving.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/mevrouw_hoving/wie_de_bal_bewaart_tekent_de_uit_cc159d49.mp3",
-     "seconds": 5.46
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-hoving.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dus_wie_hem_steelt_wint_e82293fc.mp3",
-     "seconds": 2.69
-    },
-    {
-     "speaker": "speaker.mevrouw-hoving",
-     "text": "story.scene.h12-hoving.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/mevrouw_hoving/ik_zei_niets_over_stelen_ad8bb528.mp3",
-     "seconds": 1.94
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-hoving.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h2-pass-weigering_0_a_902c27.mp3",
-     "seconds": 4.54
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12-hoving.9",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/wij_bewaken_hem_5eb446ff.mp3",
-     "seconds": 1.09
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-hoving.10",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/na_het_ontzet_brengen_we_hem_ter_39bd16bb.mp3",
-     "seconds": 2.32
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12-hoving.11",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h2-pass-weigering_1_t_aa796b.mp3",
-     "seconds": 6.36
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-hoving.12",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h2-pass-weigering_2_a_d89523.mp3",
-     "seconds": 3.4
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12-hoving.13",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h2-pass-weigering_3_t_23460b.mp3",
-     "seconds": 3.92
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-hoving.14",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h2-pass-weigering_4_a_121f2b.mp3",
-     "seconds": 1.28
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12-hoving.15",
-     "channel": "stem",
-     "clip": "audio/voicelines/banter/h2-pass-weigering_5_t_1009bc.mp3",
-     "seconds": 3.68
-    }
-   ]
-  },
-  {
-   "id": "h12-henk",
-   "lines": [
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12-henk.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/henk_pol_garage_knalpot_ik_ben_d_400710a9.mp3",
-     "seconds": 4.41
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12-henk.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/jullie_willen_een_bal_pakken_die_d8d94a26.mp3",
-     "seconds": 4.27
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-henk.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wij_nemen_hem_mee_om_hem_te_bewa_13c7f997.mp3",
-     "seconds": 2.47
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12-henk.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/dat_is_een_mooie_zin_zeg_hem_ook_b57aa7ad.mp3",
-     "seconds": 2.94
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12-henk.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/jij_houdt_de_ladder_zij_leest_de_42f34fdf.mp3",
-     "seconds": 3.56
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12-henk.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ik_houd_de_ladder_41637aa4.mp3",
-     "seconds": 1.34
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12-henk.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ik_lees_de_plattegrond_6d415368.mp3",
-     "seconds": 1.61
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12-henk.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/zo_ken_ik_jullie_ee_n_koekje_49914df0.mp3",
-     "seconds": 1.91
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12-henk.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/en_ik_zet_een_zender_in_jullie_a_2df0fe92.mp3",
-     "seconds": 3.51
-    }
-   ]
-  },
-  {
-   "id": "h12y-bewaking",
-   "lines": [
-    {
-     "speaker": "speaker.de-bewaker",
-     "text": "story.scene.h12y-bewaking.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/de_bewaker/moi_ik_ben_de_bewaker_ik_ben_er__9792a1e3.mp3",
-     "seconds": 5.21
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12y-bewaking.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wij_zijn_van_het_museum_een_beet_78a27ef7.mp3",
-     "seconds": 6.15
-    },
-    {
-     "speaker": "speaker.de-bewaker",
-     "text": "story.scene.h12y-bewaking.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/de_bewaker/om_twaalf_uur_gaan_de_camera_s_d_741eb2ec.mp3",
-     "seconds": 5.86
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12y-bewaking.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/drie_minuten_e8789a0b.mp3",
-     "seconds": 1.02
-    },
-    {
-     "speaker": "speaker.de-bewaker",
-     "text": "story.scene.h12y-bewaking.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/de_bewaker/dat_is_een_hele_lange_tijd_ik_dr_6c1524a7.mp3",
-     "seconds": 2.84
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12y-bewaking.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/en_de_achterdeur_5cd5cbfa.mp3",
-     "seconds": 1.03
-    },
-    {
-     "speaker": "speaker.de-bewaker",
-     "text": "story.scene.h12y-bewaking.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/de_bewaker/die_klemt_dat_meld_ik_elke_week__49e4006e.mp3",
-     "seconds": 5.17
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12y-bewaking.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/dank_je_wel_dat_is_precies_wat_w_08bb1d43.mp3",
-     "seconds": 3.27
-    },
-    {
-     "speaker": "speaker.de-bewaker",
-     "text": "story.scene.h12y-bewaking.8",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/de_bewaker/dan_heb_ik_niks_gezegd_ik_had_ge_4f541bbe.mp3",
-     "seconds": 2.07
-    }
-   ]
-  },
-  {
-   "id": "h12y-omroep",
-   "lines": [
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.h12y-omroep.0",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/nachtstreek_een_beller_wil_iets__9673c5fd.mp3",
-     "seconds": 5.21
-    },
-    {
-     "speaker": "speaker.rikus",
-     "text": "story.scene.h12y-omroep.1",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/rikus/vanavond_blijft_het_droog_en_dat_51c58c83.mp3",
-     "seconds": 4.13
-    },
-    {
-     "speaker": "speaker.jelle-terpstra",
-     "text": "story.scene.h12y-omroep.2",
-     "channel": "radio",
-     "clip": "audio/voicelines/lines/jelle_terpstra/dit_is_jelle_terpstra_die_bal_ho_266881d2.mp3",
-     "seconds": 9.07
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12y-omroep.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/hij_belt_dus_ook_nog_a1ba4f10.mp3",
-     "seconds": 1.18
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h12y-omroep.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/hij_zegt_het_zo_vaak_dat_het_bij_074476de.mp3",
-     "seconds": 4.77
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12y-omroep.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/wij_zeggen_niks_wij_doen_07245506.mp3",
-     "seconds": 1.73
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h12y-omroep.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ee_n_koekje_43345228.mp3",
-     "seconds": 1.03
-    },
-    {
-     "speaker": "speaker.henk",
-     "text": "story.scene.h12y-omroep.7",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/henk/ee_n_koekje_dan_rijden_we_de_rou_f31cf043.mp3",
-     "seconds": 6.75
-    }
-   ]
-  },
-  {
    "id": "h3x-pakketten",
    "lines": [
     {
@@ -5888,6 +4114,1431 @@
    ]
   },
   {
+   "id": "N8",
+   "lines": [
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.N8.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/eerst_eten_jong_dan_vragen_zo_do_019bfd4a.mp3",
+     "seconds": 3.69
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N8.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/oma_vertel_het_nog_een_keer_van__470c2420.mp3",
+     "seconds": 4.5
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.N8.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/in_1953_won_ik_de_snackprijs_ee__2011c398.mp3",
+     "seconds": 12.39
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.N8.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/niemand_kon_het_alleen_tweede_we_cd67ced3.mp3",
+     "seconds": 6.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N8.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/jelles_oma_02ea5481.mp3",
+     "seconds": 1.16
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.N8.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/dat_zeggen_ze_eet_jong_45fb83fb.mp3",
+     "seconds": 1.96
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N8.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/die_7dc29a94.mp3",
+     "seconds": 2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.N8.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/deze_02885650.mp3",
+     "seconds": 0.86
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.N8.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/jullie_slapen_niet_ik_hoor_het_cad98799.mp3",
+     "seconds": 2.46
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N8.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/we_slapen_oma_c7e83f58.mp3",
+     "seconds": 1.63
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.N8.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/dat_is_geen_slapen_dat_is_stilte_4984e7cd.mp3",
+     "seconds": 3.11
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.N8.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_punaise_ja_a44cfe84.mp3",
+     "seconds": 1.58
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.N8.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/een_punaise_we_hebben_hem_al_een_c369673a.mp3",
+     "seconds": 3.51
+    }
+   ]
+  },
+  {
+   "id": "h12-hoving",
+   "lines": [
+    {
+     "speaker": "speaker.mevrouw-hoving",
+     "text": "story.scene.h12-hoving.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/mevrouw_hoving/de_gouden_eierbal_staat_onder_da_dd7d112a.mp3",
+     "seconds": 8.64
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-hoving.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wie_let_er_op_de_bal_als_u_weg_b_2382d097.mp3",
+     "seconds": 2.25
+    },
+    {
+     "speaker": "speaker.mevrouw-hoving",
+     "text": "story.scene.h12-hoving.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/mevrouw_hoving/het_alarm_en_de_bewaker_maar_bew_f3383a65.mp3",
+     "seconds": 5.79
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12-hoving.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/waar_gaat_u_heen_db59b290.mp3",
+     "seconds": 0.79
+    },
+    {
+     "speaker": "speaker.mevrouw-hoving",
+     "text": "story.scene.h12-hoving.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/mevrouw_hoving/op_reis_met_de_trein_van_meneer__d4cdaee3.mp3",
+     "seconds": 4.45
+    },
+    {
+     "speaker": "speaker.mevrouw-hoving",
+     "text": "story.scene.h12-hoving.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/mevrouw_hoving/wie_de_bal_bewaart_tekent_de_uit_cc159d49.mp3",
+     "seconds": 5.46
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-hoving.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dus_wie_hem_steelt_wint_e82293fc.mp3",
+     "seconds": 2.69
+    },
+    {
+     "speaker": "speaker.mevrouw-hoving",
+     "text": "story.scene.h12-hoving.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/mevrouw_hoving/ik_zei_niets_over_stelen_ad8bb528.mp3",
+     "seconds": 1.94
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-hoving.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h2-pass-weigering_0_a_902c27.mp3",
+     "seconds": 4.54
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12-hoving.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/wij_bewaken_hem_5eb446ff.mp3",
+     "seconds": 1.09
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-hoving.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/na_het_ontzet_brengen_we_hem_ter_39bd16bb.mp3",
+     "seconds": 2.32
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12-hoving.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h2-pass-weigering_1_t_aa796b.mp3",
+     "seconds": 6.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-hoving.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h2-pass-weigering_2_a_d89523.mp3",
+     "seconds": 3.4
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12-hoving.13",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h2-pass-weigering_3_t_23460b.mp3",
+     "seconds": 3.92
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-hoving.14",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h2-pass-weigering_4_a_121f2b.mp3",
+     "seconds": 1.28
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12-hoving.15",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h2-pass-weigering_5_t_1009bc.mp3",
+     "seconds": 3.68
+    }
+   ]
+  },
+  {
+   "id": "M04.3",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.3.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/drie_camera_s_twee_bewakers_en_e_1f1c59e0.mp3",
+     "seconds": 4.28
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.3.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/en_die_trekker_limo_vlaggetjes_m_41e6c2b1.mp3",
+     "seconds": 3.65
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.3.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/pompeble_den_de_blaadjes_uit_de__2fcf68f4.mp3",
+     "seconds": 5.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hoe_weet_jij_wat_pompeble_den_zi_14dc7b4a.mp3",
+     "seconds": 2.34
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.3.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_weet_je_gewoon_27acfb05.mp3",
+     "seconds": 1.46
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.3.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_weet_niemand_behalve_friezen_d8106c89.mp3",
+     "seconds": 1.91
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.3.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/bewaker_twee_is_omgekocht_7b99686d.mp3",
+     "seconds": 3.73
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.3.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/en_de_camera_s_fa8f8a92.mp3",
+     "seconds": 1.49
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.3.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/daar_hebben_we_een_moment_voor_n_7ac2a28d.mp3",
+     "seconds": 1.88
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.3.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/sjoerd_zei_het_na_de_fietsrace_o_aab39915.mp3",
+     "seconds": 6.17
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.3.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_hebben_wij_drie_minuten_fba2b5c9.mp3",
+     "seconds": 2.38
+    }
+   ]
+  },
+  {
+   "id": "M04.1",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/bert_was_de_beste_vriend_van_mij_511465b8.mp3",
+     "seconds": 2.49
+    },
+    {
+     "speaker": "speaker.duivenmelker-bert",
+     "text": "story.scene.M04.1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/duivenmelker_bert/niemand_kijkt_naar_een_duif_beha_aa3107b7.mp3",
+     "seconds": 5.18
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hoe_stuur_je_een_duif_feac13a2.mp3",
+     "seconds": 1.8
+    },
+    {
+     "speaker": "speaker.duivenmelker-bert",
+     "text": "story.scene.M04.1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/duivenmelker_bert/diep_in_de_ogen_kieken_fluiten_o_c4ac8705.mp3",
+     "seconds": 4.01
+    },
+    {
+     "speaker": "speaker.duivenmelker-bert",
+     "text": "story.scene.M04.1.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/duivenmelker_bert/kiek_hij_luustert_noar_dij_jong_ff02627a.mp3",
+     "seconds": 2.09
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.1.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/duiven_luisteren_naar_niemand_30a87cdc.mp3",
+     "seconds": 2.16
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.1.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/mijn_vriend_de_duivenkoning_1b952b25.mp3",
+     "seconds": 1.88
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.1.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/vriend_bc3f134f.mp3",
+     "seconds": 0.65
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.1.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wat_8e0c039a.mp3",
+     "seconds": 0.82
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.1.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ow_65167695.mp3",
+     "seconds": 0.43
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.1.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dit_is_het_plan_jij_vliegt_naar__cda37b03.mp3",
+     "seconds": 7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.1.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/en_waarom_jelle_in_augustus_een__77e1348b.mp3",
+     "seconds": 3.11
+    }
+   ]
+  },
+  {
+   "id": "M04.2",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.2.0",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/anita/camera_e_e_n_links_van_de_deur_0e3fec93.mp3",
+     "seconds": 1.66
+    },
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M04.2.1",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/sjabbe/bewakers_zijn_goedkoper_dan_came_dfbe2d54.mp3",
+     "seconds": 4.24
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.2.2",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/anita/bewaker_twee_met_een_koekje_f7b6a017.mp3",
+     "seconds": 1.52
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.2.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_fries_in_een_blauw_colbert_ec3b343a.mp3",
+     "seconds": 2.01
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.2.4",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/anita/hij_telt_de_alarmen_fotografeer__0dedeb41.mp3",
+     "seconds": 3.13
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.2.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_fotografeer_zijn_colbert_98f2bb3d.mp3",
+     "seconds": 2.03
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.2.6",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/anita/hij_geeft_bewaker_twee_een_eierb_6db17292.mp3",
+     "seconds": 5.31
+    }
+   ]
+  },
+  {
+   "id": "h12y-bewaking",
+   "lines": [
+    {
+     "speaker": "speaker.de-bewaker",
+     "text": "story.scene.h12y-bewaking.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/de_bewaker/moi_ik_ben_de_bewaker_ik_ben_er__9792a1e3.mp3",
+     "seconds": 5.21
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12y-bewaking.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wij_zijn_van_het_museum_een_beet_78a27ef7.mp3",
+     "seconds": 6.15
+    },
+    {
+     "speaker": "speaker.de-bewaker",
+     "text": "story.scene.h12y-bewaking.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/de_bewaker/om_twaalf_uur_gaan_de_camera_s_d_741eb2ec.mp3",
+     "seconds": 5.86
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12y-bewaking.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/drie_minuten_e8789a0b.mp3",
+     "seconds": 1.02
+    },
+    {
+     "speaker": "speaker.de-bewaker",
+     "text": "story.scene.h12y-bewaking.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/de_bewaker/dat_is_een_hele_lange_tijd_ik_dr_6c1524a7.mp3",
+     "seconds": 2.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12y-bewaking.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_de_achterdeur_5cd5cbfa.mp3",
+     "seconds": 1.03
+    },
+    {
+     "speaker": "speaker.de-bewaker",
+     "text": "story.scene.h12y-bewaking.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/de_bewaker/die_klemt_dat_meld_ik_elke_week__49e4006e.mp3",
+     "seconds": 5.17
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12y-bewaking.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dank_je_wel_dat_is_precies_wat_w_08bb1d43.mp3",
+     "seconds": 3.27
+    },
+    {
+     "speaker": "speaker.de-bewaker",
+     "text": "story.scene.h12y-bewaking.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/de_bewaker/dan_heb_ik_niks_gezegd_ik_had_ge_4f541bbe.mp3",
+     "seconds": 2.07
+    }
+   ]
+  },
+  {
+   "id": "h12d-joost",
+   "lines": [
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h12d-joost.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/agent_ensing_de_camera_s_van_het_449bb50b.mp3",
+     "seconds": 5.42
+    },
+    {
+     "speaker": "speaker.joost-ensing",
+     "text": "story.scene.h12d-joost.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/joost_ensing/sorry_sorry_ik_stond_op_de_visma_6098592a.mp3",
+     "seconds": 3.08
+    },
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h12d-joost.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/elke_nacht_om_twaalf_uur_drie_mi_318e3a38.mp3",
+     "seconds": 6.68
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12d-joost.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_wisten_wij_ook_4ae3ffc1.mp3",
+     "seconds": 1.03
+    },
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h12d-joost.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/dat_is_geen_reden_om_het_op_te_s_b44983e7.mp3",
+     "seconds": 3.04
+    },
+    {
+     "speaker": "speaker.joost-ensing",
+     "text": "story.scene.h12d-joost.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/joost_ensing/wilt_u_een_koekje_een_van_de_bak_c17f5bb6.mp3",
+     "seconds": 2.75
+    },
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h12d-joost.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/ik_eet_niet_tijdens_het_werk_en__779cfb9d.mp3",
+     "seconds": 3.29
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-joost.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wij_moeten_naar_het_museum_d9fd6df2.mp3",
+     "seconds": 1.59
+    },
+    {
+     "speaker": "speaker.hoofdagent-wolthuis",
+     "text": "story.scene.h12d-joost.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hoofdagent_wolthuis/dat_mag_maar_joost_komt_mee_hij__b3252b88.mp3",
+     "seconds": 5.1
+    },
+    {
+     "speaker": "speaker.joost-ensing",
+     "text": "story.scene.h12d-joost.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/joost_ensing/dat_is_een_compliment_geloof_ik_820e9b25.mp3",
+     "seconds": 2.03
+    }
+   ]
+  },
+  {
+   "id": "h12-henk",
+   "lines": [
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12-henk.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/henk_pol_garage_knalpot_ik_ben_d_400710a9.mp3",
+     "seconds": 4.41
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12-henk.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/jullie_willen_een_bal_pakken_die_d8d94a26.mp3",
+     "seconds": 4.27
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-henk.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wij_nemen_hem_mee_om_hem_te_bewa_13c7f997.mp3",
+     "seconds": 2.47
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12-henk.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/dat_is_een_mooie_zin_zeg_hem_ook_b57aa7ad.mp3",
+     "seconds": 2.94
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12-henk.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/jij_houdt_de_ladder_zij_leest_de_42f34fdf.mp3",
+     "seconds": 3.56
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12-henk.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_houd_de_ladder_41637aa4.mp3",
+     "seconds": 1.34
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12-henk.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ik_lees_de_plattegrond_6d415368.mp3",
+     "seconds": 1.61
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12-henk.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/zo_ken_ik_jullie_ee_n_koekje_49914df0.mp3",
+     "seconds": 1.91
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12-henk.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/en_ik_zet_een_zender_in_jullie_a_2df0fe92.mp3",
+     "seconds": 3.51
+    }
+   ]
+  },
+  {
+   "id": "h12d-plattegrond",
+   "lines": [
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12d-plattegrond.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/dit_is_de_plattegrond_dit_is_de__563cf8d6.mp3",
+     "seconds": 4.03
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-plattegrond.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/de_camera_kijkt_toch_overal_05de7d32.mp3",
+     "seconds": 2.43
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12d-plattegrond.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/om_twaalf_uur_kijkt_hij_drie_min_92457b55.mp3",
+     "seconds": 5.6
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12d-plattegrond.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_houd_de_ladder_41637aa4.mp3",
+     "seconds": 1.34
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12d-plattegrond.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/dat_weet_ik_jij_houdt_de_ladder__175ccd76.mp3",
+     "seconds": 3.63
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-plattegrond.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hier_is_de_hoek_daar_de_deur_dri_2cb5341a.mp3",
+     "seconds": 3.27
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12d-plattegrond.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_tel_mee_dd94400a.mp3",
+     "seconds": 0.99
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12d-plattegrond.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/een_koekje_dat_is_voor_als_het_g_807d8383.mp3",
+     "seconds": 2.19
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-plattegrond.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_als_het_niet_goed_gaat_38c479c2.mp3",
+     "seconds": 1.87
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12d-plattegrond.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/dan_ook_een_koekje_maar_dan_zond_7b030a99.mp3",
+     "seconds": 2.21
+    }
+   ]
+  },
+  {
+   "id": "h12y-omroep",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.h12y-omroep.0",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/nachtstreek_een_beller_wil_iets__9673c5fd.mp3",
+     "seconds": 5.21
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.h12y-omroep.1",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/vanavond_blijft_het_droog_en_dat_51c58c83.mp3",
+     "seconds": 4.13
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.h12y-omroep.2",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/dit_is_jelle_terpstra_die_bal_ho_266881d2.mp3",
+     "seconds": 9.07
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12y-omroep.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/hij_belt_dus_ook_nog_a1ba4f10.mp3",
+     "seconds": 1.18
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12y-omroep.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_zegt_het_zo_vaak_dat_het_bij_074476de.mp3",
+     "seconds": 4.77
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12y-omroep.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/wij_zeggen_niks_wij_doen_07245506.mp3",
+     "seconds": 1.73
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12y-omroep.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ee_n_koekje_43345228.mp3",
+     "seconds": 1.03
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.h12y-omroep.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/henk/ee_n_koekje_dan_rijden_we_de_rou_f31cf043.mp3",
+     "seconds": 6.75
+    }
+   ]
+  },
+  {
+   "id": "h12d-avond",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-avond.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/alles_zit_erin_handschoen_platte_d2f353b9.mp3",
+     "seconds": 3.33
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12d-avond.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/de_ladder_past_niet_in_de_auto_469cb583.mp3",
+     "seconds": 2.04
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-avond.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_loop_je_met_hem_0192f188.mp3",
+     "seconds": 2.01
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12d-avond.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_heb_nog_nooit_een_ladder_gedr_86508d3b.mp3",
+     "seconds": 2.09
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-avond.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/je_houdt_hem_dat_is_hetzelfde_7cae500e.mp3",
+     "seconds": 3.31
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-avond.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/als_het_misgaat_dan_is_dit_de_ee_4e3ef1e7.mp3",
+     "seconds": 3.18
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12d-avond.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/het_gaat_niet_mis_20259ad5.mp3",
+     "seconds": 1.49
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h12d-avond.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_zeg_je_ook_tegen_de_koe_b41af1d6.mp3",
+     "seconds": 2.64
+    },
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.h12d-avond.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/zo_71652aca.mp3",
+     "seconds": 0.56
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h12d-avond.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_was_de_duif_751b95ee.mp3",
+     "seconds": 1.46
+    }
+   ]
+  },
+  {
+   "id": "R1.2b",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.2b.0",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/geen_beller_vanavond_twee_vriend_e02e0efa.mp3",
+     "seconds": 8.43
+    }
+   ]
+  },
+  {
+   "id": "R1.3",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.3.0",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/er_is_iets_gestolen_dat_niemand__415b7ff9.mp3",
+     "seconds": 6.51
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.3.1",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/behalve_in_de_fietstunnel_die_is_b0f6f1c7.mp3",
+     "seconds": 5.22
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.R1.3.2",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/de_politie_zoekt_twee_stadjers_i_ee4931b1.mp3",
+     "seconds": 6.38
+    }
+   ]
+  },
+  {
+   "id": "O3",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O3.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wij_staan_op_de_camera_93e53bab.mp3",
+     "seconds": 1.71
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O3.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_had_hem_al_95c19a1e.mp3",
+     "seconds": 1.12
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O3.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_moeten_we_weten_wat_hij_nog__f82f5db0.mp3",
+     "seconds": 3.03
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/en_daarna_057d994f.mp3",
+     "seconds": 0.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O3.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/daarna_winnen_we_gewoon_eerlijk__f9fe8400.mp3",
+     "seconds": 4.26
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O3.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/oma_trijntje_won_in_1953_816fb695.mp3",
+     "seconds": 3.23
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O3.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_weet_zij_hoe_dat_moet_efa1405a.mp3",
+     "seconds": 2.47
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.O3.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/tessa_eigenlijk_b1837532.mp3",
+     "seconds": 1.44
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.O3.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wat_zei_je_d4387878.mp3",
+     "seconds": 1.01
+    }
+   ]
+  },
+  {
+   "id": "M06.0",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.0.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/nog_een_kwartier_a831d4b8.mp3",
+     "seconds": 0.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.0.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wachten_is_het_ergste_deel_van_e_ee47022d.mp3",
+     "seconds": 2.95
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.0.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/we_hebben_nog_nooit_een_kraak_ge_0807c653.mp3",
+     "seconds": 1.68
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.0.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/daarom_weet_ik_het_niet_zeker_b2cb757c.mp3",
+     "seconds": 1.38
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.M06.0.4",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/henk/henk_garage_knalpot_ik_bel_even__0596218f.mp3",
+     "seconds": 7.42
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.M06.0.5",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/henk/en_ik_vraag_niet_waarom_jullie_n_3fa51516.mp3",
+     "seconds": 2.21
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.0.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_verjaardag_19d709ac.mp3",
+     "seconds": 1.3
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.M06.0.7",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/henk/om_twaalf_uur_s_nachts_7d2cdc67.mp3",
+     "seconds": 1.35
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.0.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/een_hele_late_6dad9997.mp3",
+     "seconds": 1.46
+    },
+    {
+     "speaker": "speaker.henk",
+     "text": "story.scene.M06.0.9",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/henk/neem_er_een_koekje_bij_ee_n_het__44f45a70.mp3",
+     "seconds": 2.94
+    },
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.M06.0.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/jullie_lamp_brandt_het_is_bijna__7512aa3f.mp3",
+     "seconds": 2.35
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.0.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/we_wachten_op_iets_ff5f2f91.mp3",
+     "seconds": 1.27
+    },
+    {
+     "speaker": "speaker.meneer-veldkamp",
+     "text": "story.scene.M06.0.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/meneer_veldkamp/mijn_duiven_slapen_al_die_ene_ni_2b070100.mp3",
+     "seconds": 4.04
+    }
+   ]
+  },
+  {
+   "id": "M06.1",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/weet_je_zeker_dat_dit_gebouw_nog_d2a10e0b.mp3",
+     "seconds": 4.13
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_is_architectuur_eerst_dertig_b8239893.mp3",
+     "seconds": 5.65
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/het_plan_om_twaalf_uur_gaan_de_c_37c038a8.mp3",
+     "seconds": 7.55
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/en_daarna_brengen_we_hem_terug_078fae97.mp3",
+     "seconds": 1.43
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.1.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/na_het_ontzet_drie_minuten_hand_fc7e2e15.mp3",
+     "seconds": 3.44
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.1.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/wat_4a65f8a8.mp3",
+     "seconds": 0.56
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.1.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/geef_me_je_hand_het_is_donker_da_fb4a4f90.mp3",
+     "seconds": 3.14
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.1.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/voor_de_grip_1848a5dc.mp3",
+     "seconds": 1.54
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.1.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/voor_de_grip_7a6af210.mp3",
+     "seconds": 2.69
+    }
+   ]
+  },
+  {
+   "id": "M06:stage1",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage1.0",
+     "channel": "stem",
+     "seconds": 5.3
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06:stage1.1",
+     "channel": "stem",
+     "seconds": 2.58
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage1.2",
+     "channel": "stem",
+     "seconds": 5.19
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage1.3",
+     "channel": "stem",
+     "seconds": 5.36
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06:stage1.4",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage1.5",
+     "channel": "stem",
+     "seconds": 4.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage1.6",
+     "channel": "stem",
+     "seconds": 5.94
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06:stage1.7",
+     "channel": "stem",
+     "seconds": 3.04
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage1.8",
+     "channel": "stem",
+     "seconds": 3.39
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage1.9",
+     "channel": "stem",
+     "seconds": 5.13
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06:stage1.10",
+     "channel": "stem",
+     "seconds": 5.48
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06:stage1.11",
+     "channel": "stem",
+     "seconds": 2.92
+    }
+   ]
+  },
+  {
+   "id": "M06.2",
+   "lines": [
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M06.2.0",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/sjabbe/de_zekering_zit_links_het_slot_i_b063ee95.mp3",
+     "seconds": 4.79
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.2.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/de_zekering_links_jij_houdt_de_b_2d935e9b.mp3",
+     "seconds": 3.28
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.2.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/waarmee_96df2134.mp3",
+     "seconds": 0.53
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.2.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/met_je_gezicht_db12353d.mp3",
+     "seconds": 1.71
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.2.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_compliment_5c8417fb.mp3",
+     "seconds": 0.86
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.2.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/een_tactiek_01869eb5.mp3",
+     "seconds": 2.74
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.2.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/bewaker_twee_met_het_koekje_staa_78a012dd.mp3",
+     "seconds": 2.82
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.2.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/misschien_is_hij_ziek_298718e6.mp3",
+     "seconds": 1.01
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.2.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/misschien_is_hij_betaald_nog_neg_36233813.mp3",
+     "seconds": 4.64
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.2.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/de_vitrine_daar_is_hij_b6ea8a4e.mp3",
+     "seconds": 1.93
+    }
+   ]
+  },
+  {
+   "id": "M06.3:0-4",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/tige_tank_j_b7986cbd.mp3",
+     "seconds": 1.71
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_bedankt_ons_eefa80b4.mp3",
+     "seconds": 1.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_bedankt_ons_425a025f.mp3",
+     "seconds": 2.48
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/de_vitrine_is_leeg_iemand_was_on_92f30bfc.mp3",
+     "seconds": 4.67
+    }
+   ]
+  },
+  {
+   "id": "M06:stage14",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06:stage14.0",
+     "channel": "stem",
+     "seconds": 3.04
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06:stage14.1",
+     "channel": "stem",
+     "seconds": 3.33
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06:stage14.2",
+     "channel": "stem",
+     "seconds": 2.34
+    }
+   ]
+  },
+  {
+   "id": "M06.3:4-9",
+   "lines": [
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.M06.3.4",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/we_hebben_een_beller_uit_ljouwer_c539d517.mp3",
+     "seconds": 2.94
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M06.3.5",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/moai_rikus_jelle_terpstra_van_us_0c2f084d.mp3",
+     "seconds": 6.67
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.M06.3.6",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/jelle_je_bent_live_f0d63fed.mp3",
+     "seconds": 1.96
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M06.3.7",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/daarom_bel_ik_een_museum_zonder__d799ef95.mp3",
+     "seconds": 8.15
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M06.3.8",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/oant_sjen_op_it_ontset_a7e2d179.mp3",
+     "seconds": 1.43
+    }
+   ]
+  },
+  {
+   "id": "M06.3:9-17",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/j_van_jelle_natuurlijk_cdcd1e4a.mp3",
+     "seconds": 2.5
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/beleefd_031d0dc5.mp3",
+     "seconds": 0.7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_heeft_hem_gestolen_om_hem_ee_494e9cd1.mp3",
+     "seconds": 2.97
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_de_camera_s_van_daarnet_hebbe_7a74bb58.mp3",
+     "seconds": 2.88
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.13",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/bewaker_twee_met_het_koekje_025d802f.mp3",
+     "seconds": 1.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.14",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/rennen_tammo_6ac782f9.mp3",
+     "seconds": 2.92
+    }
+   ]
+  },
+  {
    "id": "h16-oudwoude",
    "lines": [
     {
@@ -5956,6 +5607,242 @@
    ]
   },
   {
+   "id": "M01.7",
+   "lines": [
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.M01.7.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/weer_nul_krassen_ik_begin_het_je_40b9da81.mp3",
+     "seconds": 3.48
+    }
+   ]
+  },
+  {
+   "id": "M02.4",
+   "lines": [
+    {
+     "speaker": "speaker.sjabbe",
+     "text": "story.scene.M02.4.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjabbe/weer_een_automaat_dit_wordt_een__849b50ce.mp3",
+     "seconds": 3.32
+    }
+   ]
+  },
+  {
+   "id": "M03.5",
+   "lines": [
+    {
+     "speaker": "speaker.loketbediende",
+     "text": "story.scene.M03.5.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/loketbediende/weer_bij_ons_loket_b_is_nog_stee_4b5e6ba4.mp3",
+     "seconds": 5.1
+    }
+   ]
+  },
+  {
+   "id": "M05.4",
+   "lines": [
+    {
+     "speaker": "speaker.sjoerd",
+     "text": "story.scene.M05.4.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/sjoerd/wind_tegen_natuurlijk_beide_kant_513a5364.mp3",
+     "seconds": 3.81
+    }
+   ]
+  },
+  {
+   "id": "M04.4",
+   "lines": [
+    {
+     "speaker": "speaker.duivenmelker-bert",
+     "text": "story.scene.M04.4.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/duivenmelker_bert/zo_de_duivenkoning_is_weer_aan_h_34135f15.mp3",
+     "seconds": 3.34
+    }
+   ]
+  },
+  {
+   "id": "M04.5",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.5.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_0_t_ccd69d.mp3",
+     "seconds": 1.22
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.5.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_1_a_1189ed.mp3",
+     "seconds": 3.32
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.5.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_2_t_e95cbe.mp3",
+     "seconds": 2.37
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M04.5.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/als_het_niet_gaat_zoals_het_moet_c096e57e.mp3",
+     "seconds": 2.94
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M04.5.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_4_t_9c4571.mp3",
+     "seconds": 2.89
+    }
+   ]
+  },
+  {
+   "id": "M06.3",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/tige_tank_j_b7986cbd.mp3",
+     "seconds": 1.71
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_bedankt_ons_eefa80b4.mp3",
+     "seconds": 1.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_bedankt_ons_425a025f.mp3",
+     "seconds": 2.48
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/de_vitrine_is_leeg_iemand_was_on_92f30bfc.mp3",
+     "seconds": 4.67
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.M06.3.4",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/we_hebben_een_beller_uit_ljouwer_c539d517.mp3",
+     "seconds": 2.94
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M06.3.5",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/moai_rikus_jelle_terpstra_van_us_0c2f084d.mp3",
+     "seconds": 6.67
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.M06.3.6",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/jelle_je_bent_live_f0d63fed.mp3",
+     "seconds": 1.96
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M06.3.7",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/daarom_bel_ik_een_museum_zonder__d799ef95.mp3",
+     "seconds": 8.15
+    },
+    {
+     "speaker": "speaker.jelle-terpstra",
+     "text": "story.scene.M06.3.8",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/jelle_terpstra/oant_sjen_op_it_ontset_a7e2d179.mp3",
+     "seconds": 1.43
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/j_van_jelle_natuurlijk_cdcd1e4a.mp3",
+     "seconds": 2.5
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/beleefd_031d0dc5.mp3",
+     "seconds": 0.7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_heeft_hem_gestolen_om_hem_ee_494e9cd1.mp3",
+     "seconds": 2.97
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_de_camera_s_van_daarnet_hebbe_7a74bb58.mp3",
+     "seconds": 2.88
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.3.13",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/bewaker_twee_met_het_koekje_025d802f.mp3",
+     "seconds": 1.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.3.14",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/rennen_tammo_6ac782f9.mp3",
+     "seconds": 2.92
+    }
+   ]
+  },
+  {
+   "id": "M06.4",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.4.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/drie_minuten_hand_105eb756.mp3",
+     "seconds": 1.4
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M06.4.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m4/outro_3_tammo.mp3",
+     "seconds": 1.15
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M06.4.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/natuurlijk_6079e694.mp3",
+     "seconds": 0.95
+    }
+   ]
+  },
+  {
    "id": "h16-oudwoude.2",
    "lines": [
     {
@@ -5999,6 +5886,339 @@
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/of_drie_dagen_d89972c7.mp3",
      "seconds": 1.64
+    }
+   ]
+  },
+  {
+   "id": "S01",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/lijstje_twee_bedden_e_e_n_boeken_078aa09d.mp3",
+     "seconds": 4.15
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/en_die_kast_met_de_glazen_deurtj_bf675031.mp3",
+     "seconds": 2.23
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/die_past_niet_in_de_lift_64469cf6.mp3",
+     "seconds": 3.54
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/alles_past_in_een_lift_als_je_he_0563b6c4.mp3",
+     "seconds": 2.95
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/elf_verdiepingen_schuin_tammo_d37df695.mp3",
+     "seconds": 2.49
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_past_niet_66d177de.mp3",
+     "seconds": 1.01
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wie_krijgt_de_kamer_met_uitzicht_e34d0766.mp3",
+     "seconds": 3.06
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ze_kijken_allebei_op_de_lift_045ad530.mp3",
+     "seconds": 1.77
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_neem_ik_die_bij_de_koelkast_6aca03e9.mp3",
+     "seconds": 1.88
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/daar_was_ik_al_bang_voor_934709fb.mp3",
+     "seconds": 1.17
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/stap_e_e_n_niet_in_paniek_raken_2e793252.mp3",
+     "seconds": 2.46
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/er_staan_alleen_plaatjes_in_aebfe642.mp3",
+     "seconds": 1.55
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_kijk_jij_naar_de_plaatjes_ik_855fc1c3.mp3",
+     "seconds": 2.06
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.13",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/klaar_twee_bedden_a7f29fd2.mp3",
+     "seconds": 1.99
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.14",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/er_blijft_e_e_n_schroefje_over_6df42c16.mp3",
+     "seconds": 1.9
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.15",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/reserve_die_zweden_denken_overal_0e52980e.mp3",
+     "seconds": 2.77
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.S01.16",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/het_is_een_gronings_bedrijf_0a7e0ead.mp3",
+     "seconds": 1.64
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.S01.17",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dan_is_hij_van_de_vorige_klant_c9b7ba98.mp3",
+     "seconds": 1.68
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_is_de_krolbrug_hij_gaat_zo_o_cb4cc8f7.mp3",
+     "seconds": 2.11
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_is_een_regel_geen_brug_df6c3b96.mp3",
+     "seconds": 2.28
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_is_de_kiekdeuse_8b44a83a.mp3",
+     "seconds": 1.42
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_is_het_forum_3df26169.mp3",
+     "seconds": 1.73
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/banter/h10-pass-team_4_t_cc5cf0.mp3",
+     "seconds": 1.1
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/daar_gaat_tessa_de_wandelende_en_4e7e7a2b.mp3",
+     "seconds": 3.52
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ik_ken_grunn_van_de_passagiersst_265780de.mp3",
+     "seconds": 3.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dan_ken_je_het_slecht_04ba58d1.mp3",
+     "seconds": 1.54
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_laat_jij_het_me_zien_de288af7.mp3",
+     "seconds": 1.84
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/reken_op_een_rondleiding_d42fb457.mp3",
+     "seconds": 1.57
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/de_ring_daar_sta_ik_elke_dag_201234dc.mp3",
+     "seconds": 2.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/daar_sta_je_alleen_als_je_omrijd_f0243200.mp3",
+     "seconds": 2.11
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_haat_omleidingen_1f85b581.mp3",
+     "seconds": 1.79
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.13",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/je_haat_alles_wat_langer_duurt_d_5523ab6f.mp3",
+     "seconds": 2.17
+    }
+   ]
+  },
+  {
+   "id": "B1.1",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.1.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/waarom_denkt_iedereen_dat_wij_ee_06e3818b.mp3",
+     "seconds": 2.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.1.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/wij_delen_een_koelkast_b1c77566.mp3",
+     "seconds": 1.18
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.1.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_is_geen_argument_a460f66b.mp3",
+     "seconds": 1.91
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.1.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/het_is_een_hele_goede_koelkast_2dd411ff.mp3",
+     "seconds": 1.75
+    }
+   ]
+  },
+  {
+   "id": "B1.2",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.2.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/kijk_een_mus_af57b7fc.mp3",
+     "seconds": 1.16
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.2.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/eigenlijk_een_ringmus_hij_heeft__b67df498.mp3",
+     "seconds": 2.75
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.2.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_is_het_leukste_wat_je_vandaa_e6e26c77.mp3",
+     "seconds": 3.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.2.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/het_was_het_enige_ac7e1924.mp3",
+     "seconds": 1.64
+    }
+   ]
+  },
+  {
+   "id": "B1.3",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.3.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/vraag_van_de_dag_hoe_lang_kan_ee_410982c7.mp3",
+     "seconds": 4.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.3.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_hangt_van_de_jas_af_8fc2a60c.mp3",
+     "seconds": 1.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.B1.3.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_is_een_prijs_geen_antwoord_d5c13eed.mp3",
+     "seconds": 2.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.B1.3.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/het_is_een_eerlijk_antwoord_9f34899b.mp3",
+     "seconds": 1.67
     }
    ]
   }
