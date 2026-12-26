@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Samen spelen: start een medespeler een bijbaan en doe je mee (J), dan telt die ronde nu ook in je eigen voortgang. Een verhaalstap met een dienst, zoals de eerste bezorgdag, bleef anders staan.
 - Samen spelen: bij de museumkraak krijgt alleen wie meedoet (J) nog een rol en een deel van de buit. Eerst kon het slot, de lasers of de kluis toevallen aan iemand die niet meedeed of weggevallen was, waarna de anderen bleven wachten.
 - Samen spelen: loopt er een stemming om iemand te verwijderen, dan kan het spel pas daarna worden overgedragen, en tijdens een overdracht begint zo'n stemming niet. Eerder kon de speler die het spel overnam daardoor uit de sessie vallen.
 - In de laadmachine bedien je nu de laadarm: Z heft de arm, X laat hem zakken, komma en punt kantelen de bak. Samen spelen: de arm beweegt in het spel van wie het erf draait; een gast ziet hem nog in rijstand.
