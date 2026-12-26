@@ -12,6 +12,7 @@ import { makeCountryAnimal, addCountryAnimals, removeCountryAnimals } from './co
 import { playerBusy } from './busy.js';
 import { reducedMotion } from './motion.js';
 import { createAmbience } from './parcelambience3d.js';
+import { updateBermgroei } from './bermgroei3d.js';
 
 import { devWarn } from './devwarn.js';
 let amb = null, asked = false, age = 0, lastMap = null, own = null, veldVersie = 0;
@@ -38,6 +39,7 @@ function make(world) {
 export function updateParcelAmbience(world, dt) {
   if (!world || !world.map || !(dt > 0) || world.paused) return;
   age += dt;
+  updateBermgroei(world, dt); // ruig gras en riet langs de sloten (#1884)
   if (world.map !== lastMap) { lastMap = world.map; if (amb) { amb.dispose(); amb = null; } }
   if (!asked && age > 4) { asked = true; try { loadBezitIndex(fetchJson, 'world/').then((ix) => { own = ix; }); } catch (e) { /* zonder index geen landelijkheid */ devWarn('parcelambiencelive', e); }; }  // dezelfde gedeelde laadbelofte als Bezit: geen tweede download en geen bijwerkingen
   if (!amb) { amb = make(world); if (!amb) return; }

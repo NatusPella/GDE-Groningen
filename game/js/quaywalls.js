@@ -1,3 +1,4 @@
+import { dsWereld } from './worldpalette.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { rectOutside, countryBounds } from './countryfield.js';
 import { runGeo } from './geojobs.js';
@@ -372,6 +373,8 @@ function buildWallRun(run, wy, B, index, bare = false, map = null) {
 
 const GRASS = lin(0x5f7d45);
 const GRASS_DARK = lin(0x4d6a3a);
+// de buitenrand van de oeverstrook gaat op in het weiland (grass.js, meadow), anders is de rand van het vlak hard zichtbaar
+const WEILAND = lin(dsWereld(0x557434, 'groen'));
 const MUD = lin(0x5a4a36);
 const MUD_DARK = lin(0x2f2a22);
 
@@ -427,14 +430,16 @@ function addBankSeat(s) {
 // A ditch (kind 'sloot', 2 m wide) has no room for the bank profile of a canal: its two banks reached 2.9 m into the water, lay 26 cm above
 // the water in the middle and crossed each other (the ditch looked dry and the sheets stuck out, 29-11). Its banks run from the edge down
 // to the waterline within DITCH_SLOPE m and on to the bed, and meet in the middle of the ditch.
+// Een sloot ligt in het weiland: zijn strook dekt alleen de gaten in de ondergrond (hooguit 1,8 m), anders lag er 3,6 m vlak over het gras.
+const SLOOT_STROOK = 1.9;
 const DITCH_SLOPE = 0.5, DITCH_ACROSS_MAX = 4, DITCH_BED = 0.28;
 export const isDitch = (poly) => !!poly && poly.kind === 'sloot';
 function ditchProfile(wy, h, h2, h3, across) {
   const half = Math.max(0.3, across / 2);
   const wl = Math.min(DITCH_SLOPE, half * 0.4);
   return [
-    [APRON, TERRAIN_Y + 0.003, GRASS],
-    [1.7, 0.02 + h * 0.04, mixc(GRASS, GRASS_DARK, h2)],
+    [SLOOT_STROOK, TERRAIN_Y + 0.003, WEILAND],
+    [1.1, 0.02 + h * 0.04, mixc(WEILAND, GRASS_DARK, h2 * 0.5)],
     [0.3 + (h3 - 0.5) * 0.3, -0.015 + h2 * 0.04, mixc(GRASS_DARK, MUD, 0.2 + h * 0.3)],
     [-wl * 0.45, Math.min(-0.03, wy * 0.5), mixc(GRASS_DARK, MUD, 0.45)],
     [-wl, wy + 0.02, mixc(MUD, GRASS_DARK, 0.25)],
@@ -454,8 +459,8 @@ function buildBankRun(run, wy, B, rnd, map, index, ditch = false) {
     // the water's width across (towards the water: -m), up to DITCH_ACROSS_MAX
     const wide = ditch ? index.rayDist(p[0], p[1], -m[0] / ml, -m[1] / ml, DITCH_ACROSS_MAX) : 0;
     const prof = ditch ? ditchProfile(wy, h, h2, h3, wide) : [
-      [APRON, TERRAIN_Y + 0.003, GRASS],
-      [1.7, 0.02 + h * 0.04, mixc(GRASS, GRASS_DARK, h2)],
+      [APRON, TERRAIN_Y + 0.003, WEILAND],
+      [1.7, 0.02 + h * 0.04, mixc(WEILAND, GRASS_DARK, h2 * 0.5)],
       [0.3 + (h3 - 0.5) * 0.3, -0.015 + h2 * 0.04, mixc(GRASS_DARK, MUD, 0.2 + h * 0.3)],
       [-0.5 + (h - 0.5) * 0.2, wy * 0.45, mixc(GRASS_DARK, MUD, 0.45)],
       [-1.2 + (h - 0.5) * 0.4, wy + 0.26 + (h2 - 0.5) * 0.12, mixc(MUD, GRASS_DARK, 0.25)],
