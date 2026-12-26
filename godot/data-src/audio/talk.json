@@ -1,0 +1,284 @@
+{
+ "ident": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ident.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ident.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ident.3"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ident.4"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ident.5"
+  }
+ ],
+ "news": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.news.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.news.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.news.3"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.news.4"
+  }
+ ],
+ "traffic": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.traffic.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.traffic.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.traffic.3"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.traffic.4"
+  }
+ ],
+ "cows": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.cows.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.cows.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.cows.3"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.cows.4"
+  }
+ ],
+ "rikus": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.rikus.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.rikus.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.rikus.3"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.rikus.4"
+  }
+ ],
+ "weatherSun": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.weatherSun.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.weatherSun.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.weatherSun.3"
+  }
+ ],
+ "weatherRain": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.weatherRain.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.weatherRain.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.weatherRain.3"
+  }
+ ],
+ "ads": [
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ads.1"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ads.2"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ads.3"
+  },
+  {
+   "speaker": "audio.speaker.1",
+   "line": "audio.talk.ads.4"
+  }
+ ],
+ "faults": [
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.1"
+  },
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.2"
+  },
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.3"
+  },
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.4"
+  },
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.5"
+  },
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.6"
+  },
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.7"
+  },
+  {
+   "speaker": "audio.speaker.14",
+   "line": "audio.talk.faults.8"
+  }
+ ],
+ "cowSays": [
+  {
+   "speaker": "audio.speaker.15",
+   "line": "audio.talk.cowSays.1"
+  },
+  {
+   "speaker": "audio.speaker.16",
+   "line": "audio.talk.cowSays.2"
+  },
+  {
+   "speaker": "audio.speaker.16",
+   "line": "audio.talk.cowSays.3"
+  },
+  {
+   "speaker": "audio.speaker.15",
+   "line": "audio.talk.cowSays.4"
+  },
+  {
+   "speaker": "audio.speaker.16",
+   "line": "audio.talk.cowSays.5"
+  },
+  {
+   "speaker": "audio.speaker.15",
+   "line": "audio.talk.cowSays.6"
+  },
+  {
+   "speaker": "audio.speaker.16",
+   "line": "audio.talk.cowSays.7"
+  },
+  {
+   "speaker": "audio.speaker.15",
+   "line": "audio.talk.cowSays.8"
+  },
+  {
+   "speaker": "audio.speaker.16",
+   "line": "audio.talk.cowSays.9"
+  },
+  {
+   "speaker": "audio.speaker.15",
+   "line": "audio.talk.cowSays.10"
+  },
+  {
+   "speaker": "audio.speaker.16",
+   "line": "audio.talk.cowSays.11"
+  },
+  {
+   "speaker": "audio.speaker.15",
+   "line": "audio.talk.cowSays.12"
+  }
+ ],
+ "night": [
+  {
+   "speaker": "audio.speaker.2",
+   "line": "audio.talk.night.1"
+  },
+  {
+   "speaker": "audio.speaker.2",
+   "line": "audio.talk.night.2"
+  },
+  {
+   "speaker": "audio.speaker.2",
+   "line": "audio.talk.night.3"
+  },
+  {
+   "speaker": "audio.speaker.2",
+   "line": "audio.talk.night.4"
+  },
+  {
+   "speaker": "audio.speaker.2",
+   "line": "audio.talk.night.5"
+  },
+  {
+   "speaker": "audio.speaker.2",
+   "line": "audio.talk.night.6"
+  }
+ ],
+ "headlines": [
+  {
+   "speaker": "audio.speaker.17",
+   "line": "audio.talk.headlines.1",
+   "clip": "mission_up"
+  },
+  {
+   "speaker": "audio.speaker.17",
+   "line": "audio.talk.headlines.2",
+   "clip": "wanted_up_1"
+  },
+  {
+   "speaker": "audio.speaker.17",
+   "line": "audio.talk.headlines.3",
+   "clip": "wanted_up_2"
+  },
+  {
+   "speaker": "audio.speaker.17",
+   "line": "audio.talk.headlines.4",
+   "clip": "kill_up"
+  },
+  {
+   "speaker": "audio.speaker.17",
+   "line": "audio.talk.headlines.5",
+   "clip": "wrecked_up_1"
+  },
+  {
+   "speaker": "audio.speaker.17",
+   "line": "audio.talk.headlines.6",
+   "clip": "wrecked_up_2"
+  }
+ ]
+}

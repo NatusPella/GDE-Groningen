@@ -1,0 +1,138 @@
+[
+ {
+  "id": 0,
+  "when": null
+ },
+ {
+  "id": 1,
+  "when": null
+ },
+ {
+  "id": 2,
+  "when": "dry"
+ },
+ {
+  "id": 3,
+  "when": null
+ },
+ {
+  "id": 4,
+  "when": null
+ },
+ {
+  "id": 5,
+  "when": null
+ },
+ {
+  "id": 6,
+  "when": null
+ },
+ {
+  "id": 7,
+  "when": null
+ },
+ {
+  "id": 8,
+  "when": null
+ },
+ {
+  "id": 9,
+  "when": null
+ },
+ {
+  "id": 10,
+  "when": "day"
+ },
+ {
+  "id": 11,
+  "when": "dry"
+ },
+ {
+  "id": 12,
+  "when": null
+ },
+ {
+  "id": 13,
+  "when": null
+ },
+ {
+  "id": 14,
+  "when": null
+ },
+ {
+  "id": 15,
+  "when": null
+ },
+ {
+  "id": 16,
+  "when": null
+ },
+ {
+  "id": 17,
+  "when": null
+ },
+ {
+  "id": 18,
+  "when": null
+ },
+ {
+  "id": 19,
+  "when": null
+ },
+ {
+  "id": 20,
+  "when": null
+ },
+ {
+  "id": 21,
+  "when": "dry"
+ },
+ {
+  "id": 22,
+  "when": "dry"
+ },
+ {
+  "id": 23,
+  "when": null
+ },
+ {
+  "id": 24,
+  "when": "dry"
+ },
+ {
+  "id": 25,
+  "when": null
+ },
+ {
+  "id": 26,
+  "when": null
+ },
+ {
+  "id": 27,
+  "when": null
+ },
+ {
+  "id": 28,
+  "when": "dry"
+ },
+ {
+  "id": 29,
+  "when": null
+ },
+ {
+  "id": 30,
+  "when": null
+ },
+ {
+  "id": 31,
+  "when": null
+ },
+ {
+  "id": 32,
+  "when": "dry"
+ },
+ {
+  "id": 33,
+  "when": null
+ }
+]
