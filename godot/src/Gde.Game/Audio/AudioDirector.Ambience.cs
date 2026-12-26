@@ -1,0 +1,55 @@
+namespace Gde.Game.Audio;
+
+public sealed partial class AudioDirector
+{
+    private enum Bed { Birds, CityBirds, Insects, RainLight, RainShower, RainPour, RainCabin, RainRoof, City, Wind, Water, Crowd, Frogs, Room, Count }
+
+    private static readonly string[] BedKeys =
+    [
+        "zomer_vogels", "zomer_stadsvogels", "zomer_insecten", "regen_motregen", "regen_bui", "regen_plens", "regen_auto", "regen_dak",
+        "stad_nacht_nl", "wind_gras", "golfjes_oever", "menigte_gemurmel", "kikkers_nacht", "ruimte_binnen",
+    ];
+
+    private readonly Loop[] _beds = new Loop[(int)Bed.Count];
+    private readonly double[] _targets = new double[(int)Bed.Count];
+    private EnvironmentState _environment = new();
+
+    private void SetupAmbience()
+    {
+        for (var i = 0; i < _beds.Length; i++) _beds[i] = SampleLoop(BedKeys[i], AmbienceBus);
+    }
+
+    /// <summary>Time, weather and surroundings; also drives the radio's programme schedule.</summary>
+    public void SetEnvironment(EnvironmentState environment) => _environment = environment;
+
+    private void UpdateAmbience(double delta)
+    {
+        var e = _environment;
+        var night = Mix.Night(e.Hour);
+        var dry = 1 - Math.Clamp(e.Rain, 0, 1);
+        var cabin = e.ClosedCabin ? 0.45 : 1;
+        var inside = e.Indoors || e.ClosedCabin;
+        var outside = inside ? 0.1 : 1;
+        var rain = Mix.Rain(e.Rain);
+        var summer = Mix.Summer(e.Hour, e);
+        var room = e.Indoors ? 0.15 : 1;
+        _targets[(int)Bed.Birds] = summer.Birds * room;
+        _targets[(int)Bed.CityBirds] = summer.CityBirds * room;
+        _targets[(int)Bed.Insects] = summer.Insects * room;
+        _targets[(int)Bed.RainLight] = rain.Light * 0.26 * outside;
+        _targets[(int)Bed.RainShower] = rain.Shower * 0.28 * outside;
+        _targets[(int)Bed.RainPour] = rain.Pour * 0.3 * outside;
+        _targets[(int)Bed.RainCabin] = e.ClosedCabin ? e.Rain * 0.34 : 0;
+        _targets[(int)Bed.RainRoof] = !e.ClosedCabin && e.Indoors ? e.Rain * 0.32 : 0;
+        _targets[(int)Bed.City] = e.Density * (1 - e.Rural) * (0.18 - 0.07 * night) * cabin * room;
+        _targets[(int)Bed.Wind] = Math.Max(e.Open, e.Rural) * 0.12 * cabin * room;
+        _targets[(int)Bed.Water] = Math.Clamp(1 - e.WaterDistance / 40, 0, 1) * 0.2 * cabin * room;
+        _targets[(int)Bed.Crowd] = Math.Clamp(e.Crowd, 0, 1) * 0.25 * cabin * room;
+        _targets[(int)Bed.Frogs] = night * Math.Clamp(1 - e.WaterDistance / 45, 0, 1) * Math.Max(e.Green, e.Rural * 0.8) * 0.2 * dry * cabin * room;
+        _targets[(int)Bed.Room] = e.Indoors ? 0.12 : 0;
+        for (var i = 0; i < _beds.Length; i++)
+            _beds[i].Update(_targets[i] * (_sfx.GetValueOrDefault(BedKeys[i])?.Gain ?? 1), delta, 1.5);
+        // the surroundings give way to speech, down to under half
+        BusLevel(_ambienceBus, Mix.Ambience * (1 - 0.55 * _speechLevel));
+    }
+}

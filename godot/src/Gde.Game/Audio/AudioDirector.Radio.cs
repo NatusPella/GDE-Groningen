@@ -1,0 +1,238 @@
+using Gde.Core;
+using Godot;
+
+namespace Gde.Game.Audio;
+
+public sealed partial class AudioDirector
+{
+    private const double SwitchFade = 0.25, BreakMax = 40, WordsPerSecond = 2.4;
+    private static readonly string[] Jingles = ["station_id", "nummerovergang", "rij_knipoog"];
+
+    private readonly AudioStreamPlayer[] _decks = new AudioStreamPlayer[2];
+    private readonly double[] _deckFade = new double[2];
+    private readonly List<string> _history = [];
+    private readonly HashSet<string> _secrets = [];
+    private readonly Queue<(TextKey Speaker, TextKey Line)> _talk = new();
+    private RadioData _radio = null!;
+    private RadioFlow _flow = null!;
+    private List<Track> _tracks = [];
+    private ChannelDef _channel = null!;
+    private Track? _track;
+    private int _deck, _records, _jingle = -1;
+    private bool _radioOn = true, _inBreak, _awaitingSpeech, _subtitled;
+    private double _breakUntil, _subtitleUntil, _musicDuck, _retryAt;
+
+    /// <summary>A line the radio says now, for the subtitle bar.</summary>
+    public event Action<TextKey, TextKey>? Subtitle;
+    public event Action? SubtitleCleared;
+    /// <summary>A record started: channel name and title.</summary>
+    public event Action<TextKey, string>? NowPlaying;
+
+    private void SetupRadio(string json)
+    {
+        _radio = RadioData.Parse(json);
+        _flow = new RadioFlow(_radio, _random.NextDouble);
+        var manifest = Path.Combine(_clips.Root, "gmusic", "manifest.json");
+        if (File.Exists(manifest)) _tracks = RadioData.ParseTracks(File.ReadAllText(manifest));
+        _channel = _radio.Channels[0];
+        for (var i = 0; i < 2; i++) AddChild(_decks[i] = new AudioStreamPlayer { Bus = MusicBus });
+    }
+
+    public bool RadioOn
+    {
+        get => _radioOn;
+        set
+        {
+            if (value == _radioOn) return;
+            _radioOn = value;
+            EndBreak();
+            if (value) return;
+            foreach (var deck in _decks) deck.Stop();
+            _track = null;
+            _jingle = -1;
+        }
+    }
+
+    public string Channel => _channel.Id;
+
+    private bool Open(ChannelDef c) =>
+        (c.Secret is null || _secrets.Contains(c.Secret)) && _radio.Pool(c, _radio.ProgrammeFor(c, _environment.Hour), _tracks).Count >= c.MinPool;
+
+    /// <summary>The channels that can be picked now: id, name key and frequency.</summary>
+    public IEnumerable<(string Id, TextKey Name, string Frequency)> Channels =>
+        _radio.Channels.Where(Open).Select(c => (c.Id, new TextKey($"audio.channel.{c.Id}.name"), c.Frequency));
+
+    public void UnlockSecret(string secret) => _secrets.Add(secret);
+
+    /// <summary>Tunes to a channel; its record is already under way, as on a real station.</summary>
+    public bool SelectChannel(string id)
+    {
+        var channel = _radio.Channels.FirstOrDefault(c => c.Id == id);
+        if (channel is null || !Open(channel)) return false;
+        if (channel == _channel) return true;
+        _channel = channel;
+        EndBreak();
+        _records = 0;
+        _jingle = -1;
+        _track = null;
+        _retryAt = 0;
+        return true;
+    }
+
+    public void StepChannel(int direction)
+    {
+        var open = _radio.Channels.Where(Open).ToList();
+        if (open.Count == 0) return;
+        var at = Math.Max(0, open.IndexOf(_channel));
+        SelectChannel(open[((at + direction) % open.Count + open.Count) % open.Count].Id);
+        RadioOn = true;
+    }
+
+    private ProgrammeDef Programme => _radio.ProgrammeFor(_channel, _environment.Hour);
+
+    private void StartRecord(bool tuningIn)
+    {
+        // nothing to play (no manifest, missing file): try again later, not every frame
+        _retryAt = _now + 5;
+        var pool = _radio.Pool(_channel, Programme, _tracks);
+        var track = RadioRules.Pick(pool, _history, _environment.Hour, _random.NextDouble, _history.Count == 0);
+        if (track is null || _clips.Load("gmusic/" + track.File, cache: false) is not { } stream) return;
+        _retryAt = 0;
+        _history.Add(track.Id);
+        if (_history.Count > 400) _history.RemoveAt(0);
+        _track = track;
+        _jingle = -1;
+        // tuning in lands somewhere in the first part of a long record
+        var span = (track.End > 0 ? track.End : stream.GetLength()) - track.Start;
+        var from = tuningIn && span >= 70 ? track.Start + 6 + _random.NextDouble() * span * 0.55 : track.Start;
+        Play(stream, RadioRules.TrimGain(track.Lufs, track.Peak), from);
+        NowPlaying?.Invoke(new TextKey($"audio.channel.{_channel.Id}.name"), track.Id.Replace('_', ' '));
+    }
+
+    private double _trim = 1, _oldTrim = 1;
+
+    private void Play(AudioStream stream, double trim, double from)
+    {
+        _deck ^= 1;
+        (_oldTrim, _trim) = (_trim, trim);
+        _deckFade[_deck] = 0;
+        _decks[_deck].Stream = stream;
+        _decks[_deck].VolumeDb = Db(0);
+        _decks[_deck].Play((float)from);
+    }
+
+    private bool StartJingle()
+    {
+        var index = _random.Next(Jingles.Length);
+        if (_clips.Load($"gmusic/jingles/{Jingles[index]}.ogg") is not { } stream) return false;
+        _jingle = index;
+        _track = null;
+        Play(stream, RadioRules.TrimGain(-18, -4, -15), 0);
+        return true;
+    }
+
+    private void Advance()
+    {
+        if (_jingle < 0 && Programme.Jingles && _random.NextDouble() < 0.6 && StartJingle()) return;
+        StartRecord(false);
+    }
+
+    private void StartBreak()
+    {
+        _flow.NoteRecords(_records);
+        _records = 0;
+        var (news, spot) = _flow.Break(_channel.Id, _now);
+        if (news is not null)
+            foreach (var item in news.Items) _talk.Enqueue((new TextKey(news.Speaker), new TextKey("audio.news." + item.Id)));
+        else if (spot is not null)
+            _talk.Enqueue((new TextKey(spot.Speaker), new TextKey("audio.spot." + spot.Id)));
+        else if (_channel.Lines.Length > 0)
+            _talk.Enqueue((new TextKey(_channel.Speaker), new TextKey(_channel.Lines[_random.Next(_channel.Lines.Length)])));
+        else
+            _talk.Enqueue((new TextKey(_channel.Speaker), new TextKey($"audio.channel.{_channel.Id}.ident")));
+        _inBreak = true;
+        _breakUntil = _now + BreakMax;
+        _decks[_deck].Stop();
+    }
+
+    private void UpdateBreak()
+    {
+        if (_awaitingSpeech || _now < _subtitleUntil) return;
+        ClearSubtitle();
+        if (_talk.Count == 0 || _now > _breakUntil)
+        {
+            EndBreak();
+            Advance();
+            return;
+        }
+        var (speaker, line) = _talk.Peek();
+        if (!_speech.CanSpeak(SpeechClass.Radio, _now)) return;
+        _awaitingSpeech = _clips.TryFindVoice(_texts[speaker], _texts[line], out var path, out _)
+            && Speak(path, SpeechClass.Radio, onEnd: () => _awaitingSpeech = false);
+        // without a recording the line is only read on screen, for as long as it would take to say
+        if (!_awaitingSpeech) _subtitleUntil = _now + _texts[line].Split(' ').Length / WordsPerSecond + 0.5;
+        _talk.Dequeue();
+        _subtitled = true;
+        Subtitle?.Invoke(speaker, line);
+    }
+
+    private void ClearSubtitle()
+    {
+        if (!_subtitled) return;
+        _subtitled = false;
+        SubtitleCleared?.Invoke();
+    }
+
+    private void EndBreak()
+    {
+        var speaking = _inBreak && _awaitingSpeech;
+        _inBreak = false;
+        _talk.Clear();
+        _subtitleUntil = 0;
+        ClearSubtitle();
+        if (speaking) StopSpeech();
+        _awaitingSpeech = false;
+    }
+
+    private void UpdateRadio(double delta)
+    {
+        // music sinks under speech quickly and returns slowly
+        var target = _speech.Duck(_now);
+        _musicDuck += (target - _musicDuck) * Math.Min(1, delta / (target > _musicDuck ? 0.25 : 1.2));
+        BusLevel(_musicBus, Mix.Music * _music * Mix.MusicDuck(_musicDuck));
+        if (!_radioOn) return;
+
+        var old = _deck ^ 1;
+        if (_decks[old].Playing)
+        {
+            _deckFade[old] -= delta / SwitchFade;
+            if (_deckFade[old] <= 0) _decks[old].Stop();
+            else _decks[old].VolumeDb = Db(_oldTrim * Math.Sin(_deckFade[old] * Math.PI / 2));
+        }
+        if (_inBreak)
+        {
+            UpdateBreak();
+            return;
+        }
+        var deck = _decks[_deck];
+        if (_track is null && _jingle < 0)
+        {
+            // just tuned in or switched on: the old channel fades out while the new one comes up
+            if (_now >= _retryAt) StartRecord(true);
+            else if (deck.Playing) deck.Stop();
+            return;
+        }
+        if (deck.Playing)
+        {
+            _deckFade[_deck] = Math.Min(1, _deckFade[_deck] + delta / SwitchFade);
+            deck.VolumeDb = Db(_trim * Math.Sin(_deckFade[_deck] * Math.PI / 2));
+        }
+        if (!deck.Playing && _now < _retryAt) return;
+        var done = !deck.Playing || (_track is { End: > 0 } t && deck.GetPlaybackPosition() >= t.End);
+        if (!done) return;
+        if (_track is not null) _records++;
+        if (_jingle < 0 && _records >= Programme.Every) StartBreak();
+        else if (_jingle >= 0) StartRecord(false);
+        else Advance();
+    }
+}

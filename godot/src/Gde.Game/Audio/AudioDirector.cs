@@ -1,0 +1,263 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Game.Ui;
+using Godot;
+
+namespace Gde.Game.Audio;
+
+/// <summary>
+/// Everything the local player hears: engines, surroundings, effects, radio with news, and spoken lines. Purely local
+/// presentation; it never touches game state. Add it to the scene, then feed it the listener and what happens each frame.
+/// </summary>
+public sealed partial class AudioDirector : Node
+{
+    private const string MasterBus = "GdeMaster", MusicBus = "GdeMusic", VoiceBus = "GdeVoice", WorldBus = "GdeWorld",
+        AmbienceBus = "GdeAmbience", EngineBus = "GdeEngine";
+    private const int Voices = 24, FlatVoices = 8;
+
+    private sealed record SfxInfo(string Category, double Gain, double Reference, double Range, double Gap);
+
+    /// <summary>A looping source whose level and pitch glide towards a target; it stops when it has faded out.</summary>
+    private sealed class Loop
+    {
+        public required AudioStreamPlayer Player;
+        public double Level;
+
+        public void Update(double target, double delta, double tau = 0.1, double pitch = 1)
+        {
+            Level += (target - Level) * Math.Min(1, delta / tau);
+            if (Player.Stream is null) return;
+            if (target <= 0 && Level < 0.001)
+            {
+                if (Player.Playing) Player.Stop();
+                return;
+            }
+            Player.VolumeDb = Db(Level);
+            Player.PitchScale = (float)Math.Clamp(pitch, 0.1, 4);
+            if (!Player.Playing) Player.Play();
+        }
+    }
+
+    private readonly Random _random = new();
+    private readonly SpeechChannel _speech = new();
+    private readonly Dictionary<string, double> _lastPlayed = [];
+    private readonly AudioStreamPlayer3D[] _spatial = new AudioStreamPlayer3D[Voices];
+    private readonly AudioStreamPlayer[] _flat = new AudioStreamPlayer[FlatVoices];
+    private readonly List<(double At, string Key, WorldPos? Position, double Gain)> _delayed = [];
+    private Dictionary<string, SfxInfo> _sfx = [];
+    private ClipLibrary _clips = null!;
+    private Texts _texts = null!;
+    private WorldPos _listener;
+    private AudioListener3D _ears = null!;
+    private int _nextSpatial, _nextFlat;
+    private double _now, _speechLevel, _master = 1, _music = 1, _sfxVolume = Mix.DefaultSfxSlider, _voiceVolume = 1;
+    private bool _muted;
+
+    /// <summary>Folder with the recordings; default game/audio of the repository. Set before the node enters the tree.</summary>
+    public string? AudioRoot { get; set; }
+
+    private static float Db(double linear) => (float)Mathf.LinearToDb(Math.Max(linear, 0.0001));
+
+    public override void _Ready()
+    {
+        _clips = new ClipLibrary(AudioRoot ?? ProjectSettings.GlobalizePath("res://../../../game/audio"));
+        _texts = Texts.Load();
+        var data = ProjectSettings.GlobalizePath("res://../../data-src/audio");
+        _sfx = JsonSerializer.Deserialize<Dictionary<string, SfxInfo>>(File.ReadAllText(Path.Combine(data, "sfx.json")),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        SetupBuses();
+        (_masterBus, _musicBus, _voiceBus) = (AudioServer.GetBusIndex(MasterBus), AudioServer.GetBusIndex(MusicBus), AudioServer.GetBusIndex(VoiceBus));
+        (_worldBus, _ambienceBus, _engineBus) = (AudioServer.GetBusIndex(WorldBus), AudioServer.GetBusIndex(AmbienceBus), AudioServer.GetBusIndex(EngineBus));
+        _ears = new AudioListener3D();
+        AddChild(_ears);
+        _ears.MakeCurrent();
+        for (var i = 0; i < Voices; i++) AddChild(_spatial[i] = Spatial(WorldBus));
+        for (var i = 0; i < FlatVoices; i++) AddChild(_flat[i] = new AudioStreamPlayer { Bus = WorldBus });
+        SetupVehicle();
+        SetupAmbience();
+        SetupVoice();
+        SetupRadio(File.ReadAllText(Path.Combine(data, "radio.json")));
+        ApplyVolumes();
+    }
+
+    private static AudioStreamPlayer3D Spatial(string bus) => new()
+    {
+        Bus = bus,
+        // distance is applied with the game's own curve; Godot only pans
+        AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled,
+        AttenuationFilterDb = 0,
+    };
+
+    private static void SetupBuses()
+    {
+        foreach (var (name, send) in new[] { (MasterBus, "Master"), (MusicBus, MasterBus), (VoiceBus, MasterBus), (WorldBus, MasterBus), (AmbienceBus, WorldBus), (EngineBus, WorldBus) })
+        {
+            if (AudioServer.GetBusIndex(name) >= 0) continue;
+            AudioServer.AddBus();
+            var index = AudioServer.BusCount - 1;
+            AudioServer.SetBusName(index, name);
+            AudioServer.SetBusSend(index, send);
+        }
+        foreach (var name in new[] { WorldBus, MusicBus })
+        {
+            var index = AudioServer.GetBusIndex(name);
+            if (AudioServer.GetBusEffectCount(index) > 0) continue;
+            AudioServer.AddBusEffect(index, new AudioEffectLowPassFilter { CutoffHz = name == MusicBus ? 1400 : 750 });
+            AudioServer.SetBusEffectEnabled(index, 0, false);
+        }
+    }
+
+    // bus indices are looked up once: a lookup by name allocates, and levels are set every frame
+    private int _masterBus, _musicBus, _voiceBus, _worldBus, _ambienceBus, _engineBus;
+
+    private static void BusLevel(int bus, double linear) => AudioServer.SetBusVolumeDb(bus, Db(linear));
+
+    /// <summary>The four sliders of the settings menu, each 0..1.</summary>
+    public void SetVolumes(double master, double music, double sfx, double voice)
+    {
+        static double Slider(double v, double fallback) => double.IsFinite(v) ? Math.Clamp(v, 0, 1) : fallback;
+        (_master, _music, _sfxVolume, _voiceVolume) = (Slider(master, 1), Slider(music, 1), Slider(sfx, Mix.DefaultSfxSlider), Slider(voice, 1));
+        ApplyVolumes();
+    }
+
+    public bool Muted
+    {
+        get => _muted;
+        set
+        {
+            _muted = value;
+            ApplyVolumes();
+        }
+    }
+
+    private void ApplyVolumes()
+    {
+        if (_clips is null) return;
+        BusLevel(_masterBus, _muted ? 0 : Mix.Master * _master);
+        BusLevel(_worldBus, _sfxVolume * Mix.Sfx);
+        BusLevel(_voiceBus, _voiceVolume);
+    }
+
+    /// <summary>Muffles the world and the music behind an open menu.</summary>
+    public void SetMuffled(bool muffled)
+    {
+        AudioServer.SetBusEffectEnabled(_worldBus, 0, muffled);
+        AudioServer.SetBusEffectEnabled(_musicBus, 0, muffled);
+    }
+
+    /// <summary>Where the camera is and where it looks (same heading as the game: atan2(east, south)).</summary>
+    public void SetListener(WorldPos position, double heading)
+    {
+        _listener = position;
+        // sources are placed relative to the ears, so the game's origin rebasing does not matter here
+        _ears.Rotation = new Vector3(0, (float)(heading + Math.PI), 0);
+    }
+
+    private Vector3 Relative(WorldPos p) => new((float)(p.X - _listener.X), (float)(p.Height - _listener.Height), (float)(p.Y - _listener.Y));
+
+    private double Distance(WorldPos p) => Relative(p).Length();
+
+    /// <summary>
+    /// Plays a one-shot from game/audio/sfx by its key (data-src/audio/sfx.json). Without a position it is heard flat.
+    /// False when the key is unknown, out of range or still cooling down.
+    /// </summary>
+    public bool PlaySfx(string key, WorldPos? position = null, double gain = 1)
+    {
+        if (!_sfx.TryGetValue(key, out var info)) return false;
+        var distance = position is { } p ? Distance(p) : 0;
+        if (distance > info.Range) return false;
+        if (info.Gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < info.Gap) return false;
+        if (_clips.Load($"sfx/{key}.ogg") is not { } stream) return false;
+        _lastPlayed[key] = _now;
+        // a little variation each time: pitch 4 percent, level 1.5 dB
+        var rate = (float)(1 + (_random.NextDouble() * 2 - 1) * 0.04);
+        var level = gain * info.Gain * Mix.CategoryLevel(info.Category) * Math.Pow(10, (_random.NextDouble() * 2 - 1) * 1.5 / 20);
+        if (position is { } source)
+        {
+            var player = _spatial[_nextSpatial++ % Voices];
+            player.Stream = stream;
+            player.Position = Relative(source);
+            player.VolumeDb = Db(level * Mix.DistanceGain(distance, info.Reference));
+            player.PitchScale = rate;
+            player.Play();
+        }
+        else
+        {
+            var player = _flat[_nextFlat++ % FlatVoices];
+            player.Stream = stream;
+            player.VolumeDb = Db(level);
+            player.PitchScale = rate;
+            player.Play();
+        }
+        return true;
+    }
+
+    /// <summary>A footstep: surface is klinkers, asfalt, gras, wood, wet, grind, zand, metaal or binnen.</summary>
+    public void PlayStep(string surface, bool running = false, WorldPos? position = null) =>
+        PlaySfx($"stap_{(running && surface is "asfalt" or "klinkers" ? "ren" : surface)}_{_random.Next(6)}", position);
+
+    /// <summary>Getting in or out: handle, door open, then the slam.</summary>
+    public void PlayCarDoor(WorldPos position)
+    {
+        _delayed.Add((_now, "auto_portiergreep", position, 1));
+        _delayed.Add((_now + 0.22, "auto_deur_open", position, 1));
+        _delayed.Add((_now + 1.15, _random.Next(2) == 0 ? "auto_deur_dicht_1" : "auto_deur_dicht_2", position, 1));
+    }
+
+    /// <summary>Thunder heard from a strike at this distance in metres; it arrives late and dull when far away.</summary>
+    public void Thunder(double distance)
+    {
+        var near = distance < 900;
+        var key = near ? $"donder_dichtbij_{_random.Next(3)}" : $"donder_ver_{_random.Next(2)}";
+        var gain = near ? Math.Clamp(0.95 - distance / 2400, 0.5, 0.95) : Math.Clamp(0.8 - distance / 9000, 0.4, 0.7);
+        _delayed.Add((_now + Math.Clamp(distance / 343, 0.3, 7), key, null, gain));
+    }
+
+    public override void _ExitTree()
+    {
+        // let go of every stream before the engine counts what is left
+        foreach (var child in GetChildren())
+        {
+            if (child is AudioStreamPlayer flat) (flat.Playing, flat.Stream) = (false, null);
+            else if (child is AudioStreamPlayer3D spatial) (spatial.Playing, spatial.Stream) = (false, null);
+        }
+        _clips.Clear();
+    }
+
+    public override void _Process(double delta)
+    {
+        _now += delta;
+        for (var i = _delayed.Count - 1; i >= 0; i--)
+        {
+            var (at, key, position, gain) = _delayed[i];
+            if (at > _now) continue;
+            _delayed.RemoveAt(i);
+            PlaySfx(key, position, gain);
+        }
+        _speechLevel += (_speech.Duck(_now) - _speechLevel) * Math.Min(1, delta / (_speech.Duck(_now) > _speechLevel ? 0.25 : 1.2));
+        UpdateVoice();
+        UpdateVehicle(delta);
+        UpdateAmbience(delta);
+        UpdateRadio(delta);
+    }
+
+    /// <summary>The radio choices to keep in the save game.</summary>
+    public JsonObject Save() => new()
+    {
+        ["radio"] = RadioOn,
+        ["channel"] = Channel,
+        ["secrets"] = new JsonArray([.. _secrets.Select(s => (JsonNode)s!)]),
+        ["history"] = new JsonArray([.. _history.Select(s => (JsonNode)s!)]),
+    };
+
+    public void Load(JsonObject save)
+    {
+        _secrets.Clear();
+        foreach (var secret in save["secrets"]?.AsArray() ?? []) _secrets.Add(secret!.GetValue<string>());
+        _history.Clear();
+        foreach (var id in save["history"]?.AsArray() ?? []) _history.Add(id!.GetValue<string>());
+        SelectChannel(save["channel"]?.GetValue<string>() ?? "gmusic");
+        RadioOn = save["radio"]?.GetValue<bool>() ?? true;
+    }
+}

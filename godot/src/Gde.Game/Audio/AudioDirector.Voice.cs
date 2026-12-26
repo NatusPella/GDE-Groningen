@@ -1,0 +1,78 @@
+using Gde.Core;
+using Godot;
+
+namespace Gde.Game.Audio;
+
+public sealed partial class AudioDirector
+{
+    private const double SpeechRange = 45;
+
+    private AudioStreamPlayer _voice = null!;
+    private AudioStreamPlayer3D _voiceSpatial = null!;
+    private int _voiceToken;
+    private Action? _voiceEnd;
+
+    private void SetupVoice()
+    {
+        AddChild(_voice = new AudioStreamPlayer { Bus = VoiceBus });
+        AddChild(_voiceSpatial = Spatial(VoiceBus));
+    }
+
+    /// <summary>
+    /// Says a recording (path relative to game/audio). One line at a time: false when something at least as important is
+    /// talking, the speaker is out of earshot or the file is missing. onEnd runs when the line ends or is cut off.
+    /// </summary>
+    public bool Speak(string clipPath, SpeechClass speech = SpeechClass.React, WorldPos? position = null, Action? onEnd = null)
+    {
+        if (position is { } far && Distance(far) > SpeechRange) return false;
+        if (!_speech.CanSpeak(speech, _now)) return false;
+        if (_clips.Load(clipPath, cache: false) is not { } stream) return false;
+        var token = _speech.Begin(speech, stream.GetLength(), _now, FinishVoice);
+        if (token == 0) return false;
+        // a line that ran out without being reported yet
+        FinishVoice();
+        (_voiceToken, _voiceEnd) = (token, onEnd);
+        if (position is { } p)
+        {
+            _voiceSpatial.Stream = stream;
+            _voiceSpatial.Position = Relative(p);
+            _voiceSpatial.VolumeDb = Db(Mix.DistanceGain(Distance(p), 4, 1.2));
+            _voiceSpatial.Play();
+        }
+        else
+        {
+            _voice.Stream = stream;
+            _voice.Play();
+        }
+        return true;
+    }
+
+    /// <summary>Says the recording of a text line by a speaker, if one exists for exactly that text.</summary>
+    public bool SpeakLine(TextKey speaker, TextKey line, SpeechClass speech = SpeechClass.React, WorldPos? position = null, Action? onEnd = null) =>
+        _clips.TryFindVoice(_texts[speaker], _texts[line], out var path, out _) && Speak(path, speech, position, onEnd);
+
+    public void StopSpeech()
+    {
+        var token = _voiceToken;
+        FinishVoice();
+        _speech.End(token, _now);
+    }
+
+    private void FinishVoice()
+    {
+        if (_voiceToken == 0) return;
+        var end = _voiceEnd;
+        (_voiceToken, _voiceEnd) = (0, null);
+        _voice.Stop();
+        _voiceSpatial.Stop();
+        end?.Invoke();
+    }
+
+    private void UpdateVoice()
+    {
+        if (_voiceToken == 0 || _voice.Playing || _voiceSpatial.Playing) return;
+        var token = _voiceToken;
+        _speech.End(token, _now);
+        FinishVoice();
+    }
+}
