@@ -30,6 +30,7 @@ run(T.MOVE_S + T.BOOMS_S + 1);
 ok(b.state === 'closed', 'closed again');
 
 // a boat gets the water wording; far away nothing is said
+MB.resetMovableBridges(); // (just closed, a request would wait for the road first: bridge_road_turn_test.mjs)
 msgs.length = 0;
 player.inVehicle = { isBoat: true, x: 12, y: 40 };
 MB.requestOpening(b);

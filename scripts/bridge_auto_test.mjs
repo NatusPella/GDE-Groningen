@@ -242,11 +242,11 @@ ok(maxOpen <= MB.AUTO.MAX_OPEN_S + 1, `the bridge never stays open longer than t
   w3.player = { x: 400, y: 400 };
   for (let t = 0; t < 0.5; t += 0.1) { w3.time += 0.1; MB.updateMovableBridges(0.1, w3); }
   ok(b.state === 'opening', 'it opens as soon as the player is off the span');
-  // a request in the 'up' phase (barriers going up) puts the barriers down again before the leaf rises
+  // s27: a request while the barriers go up no longer takes the road's turn: it is remembered (bridge_road_turn_test.mjs)
   b = mkBridge();
   b.state = 'up'; b.t = 1; b.boom = 0.75;
   MB.requestOpening(b, null, false);
-  ok(b.state === 'booms', 'a new request while the barriers go up lowers them again first');
+  ok(b.state === 'up' && b.pending, 'a horn while the barriers go up waits for the road');
 }
 
 console.log(fails ? `${fails} of ${n} FAILED` : `${n} automatic bridge checks passed`);
