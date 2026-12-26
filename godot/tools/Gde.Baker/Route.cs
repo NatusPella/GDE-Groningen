@@ -29,6 +29,8 @@ internal sealed class Route
     public List<double[]> Drive(double length)
     {
         var used = new Dictionary<((long, long), (long, long)), int>();
+        // a bake of a few tiles out in the country has no road to start on
+        if (_graph.Count == 0) return [];
         var here = _graph.Keys.Where(k => _graph[k].Count > 1).OrderBy(k => (double)k.Item1 * k.Item1 + (double)k.Item2 * k.Item2).First();
         var previous = here;
         var route = new List<double[]> { new[] { here.Item1 / 2.0, here.Item2 / 2.0 } };

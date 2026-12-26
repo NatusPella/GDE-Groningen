@@ -52,6 +52,8 @@ public sealed class BakedCell
 public static class BakedTileFile
 {
     public const int CellSize = 250;
+    /// <summary>Tiles per side of one horizon block (directory "horizon", file "bx_by.gtl", block = floor(tile index / this)).</summary>
+    public const int HorizonBlock = 8;
     private const int Magic = 0x324C5447; // "GTL2"
 
     public static void Write(string path, IReadOnlyCollection<BakedCell> cells)

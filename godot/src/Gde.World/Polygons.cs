@@ -86,7 +86,10 @@ public static class Polygons
 }
 
 /// <summary>A set of triangles that can be cut out of convex polygons, with a grid to find them.</summary>
-public sealed class TriangleSet(float bucket = 25)
+/// <param name="bucket">Grid size of the lookup.</param>
+/// <param name="low">Lowest coordinate the grid tells apart; a lake of kilometres would otherwise fill millions of buckets.</param>
+/// <param name="high">Highest coordinate the grid tells apart.</param>
+public sealed class TriangleSet(float bucket = 25, float low = -100, float high = 1100)
 {
     private readonly List<(Vector2 A, Vector2 B, Vector2 C, Vector2 Min, Vector2 Max)> _triangles = [];
     private readonly Dictionary<(int, int), List<int>> _grid = [];
@@ -106,7 +109,15 @@ public sealed class TriangleSet(float bucket = 25)
         }
     }
 
-    private int Bucket(float v) => (int)MathF.Floor(v / bucket);
+    private int Bucket(float v) => (int)MathF.Floor(Math.Clamp(v, low, high) / bucket);
+
+    /// <summary>True when the bounds of any triangle overlap the rectangle.</summary>
+    public bool Touches(Vector2 min, Vector2 max)
+    {
+        foreach (var t in _triangles)
+            if (t.Max.X > min.X && t.Min.X < max.X && t.Max.Y > min.Y && t.Min.Y < max.Y) return true;
+        return false;
+    }
 
     public bool Contains(Vector2 p)
     {
@@ -145,7 +156,8 @@ public sealed class TriangleSet(float bucket = 25)
     private static void Subtract(List<Vector2> polygon, Vector2 a, Vector2 b, Vector2 c, List<List<Vector2>> result)
     {
         // untouched when the whole polygon lies beyond one edge of the triangle
-        if (Outside(polygon, a, b) || Outside(polygon, b, c) || Outside(polygon, c, a))
+        // or the whole triangle beyond one edge of the polygon: without that test long slivers shred everything they pass
+        if (Outside(polygon, a, b) || Outside(polygon, b, c) || Outside(polygon, c, a) || Apart(polygon, a, b, c))
         {
             result.Add(polygon);
             return;
@@ -158,6 +170,16 @@ public sealed class TriangleSet(float bucket = 25)
             rest = Polygons.ClipLeft(rest, p, q);
             if (rest.Count < 3) return;
         }
+    }
+
+    private static bool Apart(List<Vector2> polygon, Vector2 a, Vector2 b, Vector2 c)
+    {
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            Vector2 p = polygon[i], d = polygon[(i + 1) % polygon.Count] - p;
+            if (Polygons.Cross(d, a - p) <= 1e-3f && Polygons.Cross(d, b - p) <= 1e-3f && Polygons.Cross(d, c - p) <= 1e-3f) return true;
+        }
+        return false;
     }
 
     private static bool Outside(List<Vector2> polygon, Vector2 a, Vector2 b)

@@ -239,4 +239,38 @@ public sealed class Table(int rows)
     public double Number(string key, int row, double fallback) => Get(key, row) as double? ?? fallback;
     public string Text(string key, int row) => Get(key, row) as string ?? "";
     public Point[] Points(string key, int row) => Get(key, row) as Point[] ?? [];
+
+    /// <summary>
+    /// The rows of both tables. Rows of <paramref name="other"/> that are already here (same kind, same outline) are left out:
+    /// a city tile and the province's overlay of it can hold the same object.
+    /// </summary>
+    public Table Concat(Table other)
+    {
+        var seen = new HashSet<(string, int, Point, Point)>();
+        for (var row = 0; row < Rows; row++)
+            if (Signature(row) is { } s) seen.Add(s);
+        var add = new List<int>(other.Rows);
+        for (var row = 0; row < other.Rows; row++)
+            if (other.Signature(row) is not { } s || !seen.Contains(s)) add.Add(row);
+
+        var result = new Table(Rows + add.Count);
+        foreach (var key in Columns.Keys.Union(other.Columns.Keys))
+        {
+            var column = new object?[result.Rows];
+            if (Columns.TryGetValue(key, out var mine)) mine.CopyTo(column, 0);
+            if (other.Columns.TryGetValue(key, out var theirs))
+                for (var i = 0; i < add.Count; i++) column[Rows + i] = theirs[add[i]];
+            result.Columns[key] = column;
+        }
+        return result;
+    }
+
+    private (string, int, Point, Point)? Signature(int row)
+    {
+        var points = Points("pts", row);
+        if (points.Length == 0) points = Points("p", row);
+        if (points.Length == 0) return null;
+        static Point Round(Point p) => new(Math.Round(p.X, 1), Math.Round(p.Y, 1));
+        return (Text("k", row), points.Length, Round(points[0]), Round(points[^1]));
+    }
 }
