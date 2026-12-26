@@ -1,0 +1,820 @@
+{
+ "format": 1,
+ "act": 4,
+ "steps": [
+  {
+   "id": "M17",
+   "order": 249,
+   "kind": "mission",
+   "title": "story.M17.title",
+   "lead": "story.M17.lead",
+   "leadSpeaker": "speaker.tessa",
+   "reward": 700,
+   "start": {
+    "x": 19359.93,
+    "y": 17800.5,
+    "radius": 5
+   },
+   "timeLimit": 1000,
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M17.1"
+     ]
+    },
+    {
+     "kind": "signal",
+     "signal": "boarded:M17",
+     "count": 1,
+     "label": "story.M17.stage1.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 19740.08,
+      "y": 16675.18,
+      "radius": 45
+     },
+     "timeLimit": 220,
+     "timeUp": "story.M17.stage2.timeUp",
+     "label": "story.M17.stage2.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 20001.36,
+      "y": 15909.57,
+      "radius": 45
+     },
+     "timeLimit": 150,
+     "timeUp": "story.M17.stage3.timeUp",
+     "label": "story.M17.stage3.label",
+     "cues": [
+      "M17.2"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 20115.95,
+      "y": 15185.91,
+      "radius": 45
+     },
+     "timeLimit": 140,
+     "timeUp": "story.M17.stage4.timeUp",
+     "label": "story.M17.stage4.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 20225.97,
+      "y": 15256.01,
+      "radius": 35
+     },
+     "timeLimit": 100,
+     "timeUp": "story.M17.stage5.timeUp",
+     "label": "story.M17.stage5.label"
+    }
+   ],
+   "outro": [
+    "M17.3",
+    "M17.5"
+   ],
+   "timeUp": "story.M17.timeUp"
+  },
+  {
+   "id": "h14y-brug",
+   "order": 250,
+   "kind": "activity",
+   "title": "story.h14y-brug.title",
+   "lead": "story.h14y-brug.lead",
+   "leadSpeaker": "speaker.tessa",
+   "done": "story.h14y-brug.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:brugdienst",
+     "count": 2,
+     "label": "story.h14y-brug.goal"
+    }
+   ]
+  },
+  {
+   "id": "M18",
+   "order": 251,
+   "kind": "mission",
+   "title": "story.M18.title",
+   "lead": "story.M18.lead",
+   "leadSpeaker": "speaker.tammo",
+   "reward": 600,
+   "start": {
+    "x": -122.04,
+    "y": 3054.4,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M18.1"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -122.04,
+      "y": 3054.4,
+      "radius": 14
+     },
+     "label": "story.M18.stage1.label"
+    },
+    {
+     "kind": "choice",
+     "label": "story.M18.stage2.label",
+     "question": "story.M18.stage2.question",
+     "countTag": "argwaan",
+     "options": [
+      {
+       "label": "story.M18.stage2.option0",
+       "reply": "story.M18.stage2.reply0",
+       "wrong": true
+      },
+      {
+       "label": "story.M18.stage2.option1",
+       "reply": "story.M18.stage2.reply1"
+      },
+      {
+       "label": "story.M18.stage2.option2",
+       "reply": "story.M18.stage2.reply2",
+       "wrong": true
+      }
+     ]
+    },
+    {
+     "kind": "choice",
+     "label": "story.M18.stage3.label",
+     "question": "story.M18.stage3.question",
+     "countTag": "argwaan",
+     "options": [
+      {
+       "label": "story.M18.stage3.option0",
+       "reply": "story.M18.stage3.reply0",
+       "wrong": true
+      },
+      {
+       "label": "story.M18.stage3.option1",
+       "reply": "story.M18.stage3.reply1"
+      },
+      {
+       "label": "story.M18.stage3.option2",
+       "reply": "story.M18.stage3.reply2"
+      }
+     ]
+    },
+    {
+     "kind": "choice",
+     "label": "story.M18.stage4.label",
+     "question": "story.M18.stage4.question",
+     "countTag": "argwaan",
+     "options": [
+      {
+       "label": "story.M18.stage4.option0",
+       "reply": "story.M18.stage4.reply0"
+      },
+      {
+       "label": "story.M18.stage4.option1",
+       "reply": "story.M18.stage4.reply1",
+       "wrong": true
+      },
+      {
+       "label": "story.M18.stage4.option2",
+       "reply": "story.M18.stage4.reply2",
+       "wrong": true
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M18.2"
+     ],
+     "scenesByTag": [
+      {
+       "tag": "argwaan2",
+       "scene": "M18.7"
+      },
+      {
+       "tag": "argwaan1",
+       "scene": "M18.6"
+      }
+     ],
+     "label": "story.M18.stage5.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -124.82,
+      "y": 3047.76,
+      "radius": 5
+     },
+     "label": "story.M18.stage6.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M18.8"
+     ],
+     "label": "story.M18.stage7.label",
+     "unlessTag": "argwaan1"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M18.9"
+     ],
+     "label": "story.M18.stage8.label",
+     "ifTag": "argwaan1"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": -124.82,
+      "y": 3047.76,
+      "radius": 6
+     },
+     "seconds": 8,
+     "label": "story.M18.stage9.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M18.3"
+     ],
+     "label": "story.M18.stage10.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -118.53,
+      "y": 3064.36,
+      "radius": 18
+     },
+     "label": "story.M18.stage11.label"
+    }
+   ],
+   "outro": [
+    "M18.4"
+   ],
+   "cues": [
+    {
+     "when": "after",
+     "scene": "O8"
+    }
+   ],
+   "messages": [
+    {
+     "when": "after",
+     "from": "speaker.sjabbe",
+     "text": "story.M18.app0"
+    },
+    {
+     "when": "after",
+     "from": "speaker.femke",
+     "text": "story.M18.app1"
+    },
+    {
+     "when": "after",
+     "from": "speaker.tessa",
+     "text": "story.M18.app2"
+    },
+    {
+     "when": "after",
+     "from": "speaker.femke",
+     "text": "story.M18.app3"
+    }
+   ]
+  },
+  {
+   "id": "h14y-melk",
+   "order": 252,
+   "kind": "activity",
+   "title": "story.h14y-melk.title",
+   "lead": "story.h14y-melk.lead",
+   "leadSpeaker": "speaker.tammo",
+   "done": "story.h14y-melk.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:melkrit",
+     "count": 2,
+     "label": "story.h14y-melk.goal"
+    }
+   ]
+  },
+  {
+   "id": "J5",
+   "order": 253,
+   "kind": "activity",
+   "title": "story.J5.title",
+   "lead": "story.J5.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 26258.58,
+      "y": 25168.44,
+      "radius": 400
+     },
+     "label": "story.J5.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "J5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M19",
+   "order": 254,
+   "kind": "mission",
+   "title": "story.M19.title",
+   "lead": "story.M19.lead",
+   "leadSpeaker": "speaker.tessa",
+   "reward": 800,
+   "start": {
+    "x": 21723.78,
+    "y": 12338.68,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M19.1"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 21726.5,
+      "y": 12340.85,
+      "radius": 14
+     },
+     "label": "story.M19.stage1.label"
+    },
+    {
+     "kind": "signal",
+     "signal": "rit:M19",
+     "count": 1,
+     "label": "story.M19.stage2.label",
+     "cues": [
+      "M19.2"
+     ]
+    }
+   ],
+   "outro": [
+    "M19.3"
+   ],
+   "messages": [
+    {
+     "when": "after",
+     "from": "speaker.mem",
+     "text": "story.M19.app0"
+    },
+    {
+     "when": "after",
+     "from": "speaker.tessa",
+     "text": "story.M19.app1"
+    },
+    {
+     "when": "after",
+     "from": "speaker.tammo",
+     "text": "story.M19.app2"
+    },
+    {
+     "when": "after",
+     "from": "speaker.berend",
+     "text": "story.M19.app3"
+    }
+   ]
+  },
+  {
+   "id": "h14-perron",
+   "order": 255,
+   "kind": "activity",
+   "title": "story.h14-perron.title",
+   "lead": "story.h14-perron.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 21723.18,
+      "y": 12342.03,
+      "radius": 250
+     },
+     "label": "story.h14-perron.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h14-perron"
+     ]
+    }
+   ],
+   "messages": [
+    {
+     "when": "after",
+     "from": "speaker.tammo",
+     "text": "story.h14-perron.app0"
+    },
+    {
+     "when": "after",
+     "from": "speaker.tessa",
+     "text": "story.h14-perron.app1"
+    }
+   ]
+  },
+  {
+   "id": "h14-kanaal",
+   "order": 256,
+   "kind": "activity",
+   "title": "story.h14-kanaal.title",
+   "lead": "story.h14-kanaal.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 26661.59,
+      "y": 24704.41,
+      "radius": 300
+     },
+     "label": "story.h14-kanaal.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h14-kanaal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h14-terapel",
+   "order": 257,
+   "kind": "activity",
+   "title": "story.h14-terapel.title",
+   "lead": "story.h14-terapel.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 34072.16,
+      "y": 37517.36,
+      "radius": 300
+     },
+     "label": "story.h14-terapel.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h14-terapel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "order": 258,
+   "kind": "activity",
+   "title": "story.T4.title",
+   "lead": "story.T4.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42425.93,
+      "y": 22788.4,
+      "radius": 350
+     },
+     "label": "story.T4.goal",
+     "cues": [
+      "T4.1",
+      "T4.2",
+      "T4.4"
+     ]
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "T4.3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M20",
+   "order": 259,
+   "kind": "mission",
+   "title": "story.M20.title",
+   "lead": "story.M20.lead",
+   "leadSpeaker": "speaker.tessa",
+   "reward": 1200,
+   "start": {
+    "x": 42400.47,
+    "y": 22844.48,
+    "radius": 5
+   },
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M20.1"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42400.47,
+      "y": 22844.48,
+      "radius": 18
+     },
+     "label": "story.M20.stage1.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 42400.47,
+      "y": 22844.48,
+      "radius": 12
+     },
+     "seconds": 12,
+     "label": "story.M20.stage2.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42385.5,
+      "y": 22793.64,
+      "radius": 10
+     },
+     "timeLimit": 40,
+     "timeUp": "story.M20.stage3.timeUp",
+     "label": "story.M20.stage3.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 42385.5,
+      "y": 22793.64,
+      "radius": 12
+     },
+     "seconds": 10,
+     "label": "story.M20.stage4.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42469.98,
+      "y": 22638.01,
+      "radius": 12
+     },
+     "label": "story.M20.stage5.label"
+    },
+    {
+     "kind": "signal",
+     "signal": "timing:M20",
+     "count": 3,
+     "label": "story.M20.stage6.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M20.2"
+     ],
+     "label": "story.M20.stage7.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42511,
+      "y": 22761,
+      "radius": 6
+     },
+     "label": "story.M20.stage8.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M20.3"
+     ],
+     "label": "story.M20.stage9.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 42511,
+      "y": 22761,
+      "radius": 7
+     },
+     "seconds": 10,
+     "label": "story.M20.stage10.label",
+     "cues": [
+      "M20.4"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42537.01,
+      "y": 22796.98,
+      "radius": 6
+     },
+     "timeLimit": 25,
+     "timeUp": "story.M20.stage11.timeUp",
+     "label": "story.M20.stage11.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 42537.01,
+      "y": 22796.98,
+      "radius": 7
+     },
+     "seconds": 10,
+     "label": "story.M20.stage12.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42536.99,
+      "y": 22777.05,
+      "radius": 6
+     },
+     "label": "story.M20.stage13.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 42536.99,
+      "y": 22777.05,
+      "radius": 7
+     },
+     "seconds": 10,
+     "label": "story.M20.stage14.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 42499.02,
+      "y": 22877.97,
+      "radius": 9
+     },
+     "label": "story.M20.stage15.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 42499.02,
+      "y": 22877.97,
+      "radius": 9
+     },
+     "seconds": 5,
+     "label": "story.M20.stage16.label"
+    }
+   ],
+   "outro": [
+    "M20.5"
+   ],
+   "cues": [
+    {
+     "when": "after",
+     "scene": "R4.1"
+    }
+   ]
+  },
+  {
+   "id": "M21",
+   "order": 260,
+   "kind": "mission",
+   "title": "story.M21.title",
+   "lead": "story.M21.lead",
+   "leadSpeaker": "speaker.tessa",
+   "reward": 1100,
+   "start": {
+    "x": -10486.13,
+    "y": -3078.59,
+    "radius": 5
+   },
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M21.1"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10486.13,
+      "y": -3078.59,
+      "radius": 30
+     },
+     "label": "story.M21.stage1.label",
+     "cues": [
+      "M21.2"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10801.15,
+      "y": -3119.77,
+      "radius": 14
+     },
+     "timeLimit": 75,
+     "timeUp": "story.M21.stage2.timeUp",
+     "label": "story.M21.stage2.label"
+    },
+    {
+     "kind": "signal",
+     "signal": "timing:M21",
+     "count": 3,
+     "label": "story.M21.stage3.label"
+    },
+    {
+     "kind": "choice",
+     "label": "story.M21.stage4.label",
+     "question": "story.M21.stage4.question",
+     "options": [
+      {
+       "label": "story.M21.stage4.option0",
+       "reply": "story.M21.stage4.reply0",
+       "tag": "auto"
+      },
+      {
+       "label": "story.M21.stage4.option1",
+       "reply": "story.M21.stage4.reply1",
+       "tag": "bal",
+       "wrong": true
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M21.3"
+     ],
+     "scenesByTag": [
+      {
+       "tag": "bal",
+       "scene": "M21.6"
+      }
+     ],
+     "label": "story.M21.stage5.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10335.78,
+      "y": -3303.34,
+      "radius": 12
+     },
+     "label": "story.M21.stage6.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M21.4"
+     ],
+     "label": "story.M21.stage7.label"
+    }
+   ],
+   "outro": [],
+   "cues": [
+    {
+     "when": "after",
+     "scene": "R4.2"
+    },
+    {
+     "when": "after",
+     "scene": "O9"
+    }
+   ]
+  }
+ ]
+}

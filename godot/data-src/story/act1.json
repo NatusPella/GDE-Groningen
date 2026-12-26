@@ -4,6 +4,7 @@
  "steps": [
   {
    "id": "M00",
+   "order": 0,
    "kind": "activity",
    "title": "story.M00.title",
    "stages": [
@@ -19,6 +20,7 @@
   },
   {
    "id": "h1x-flat",
+   "order": 1,
    "kind": "activity",
    "title": "story.h1x-flat.title",
    "lead": "story.h1x-flat.lead",
@@ -43,6 +45,7 @@
   },
   {
    "id": "h1-vismarkt",
+   "order": 2,
    "kind": "activity",
    "title": "story.h1-vismarkt.title",
    "lead": "story.h1-vismarkt.lead",
@@ -67,6 +70,7 @@
   },
   {
    "id": "M01",
+   "order": 3,
    "kind": "mission",
    "title": "story.M01.title",
    "lead": "story.M01.lead",
@@ -120,6 +124,21 @@
    "outro": [
     "M01.6"
    ],
+   "timeUp": "story.M01.timeUp",
+   "fails": [
+    {
+     "signal": "vehicle:gone",
+     "reason": "story.M01.fail0"
+    },
+    {
+     "signal": "vehicle:wrecked",
+     "reason": "story.M01.fail1"
+    },
+    {
+     "signal": "vehicle:left",
+     "reason": "story.M01.fail2"
+    }
+   ],
    "cues": [
     {
      "when": "after",
@@ -129,6 +148,7 @@
   },
   {
    "id": "N3",
+   "order": 4,
    "kind": "activity",
    "title": "story.N3.title",
    "lead": "story.N3.lead",
@@ -153,6 +173,7 @@
   },
   {
    "id": "h1x-verken",
+   "order": 5,
    "kind": "activity",
    "title": "story.h1x-verken.title",
    "lead": "story.h1x-verken.lead",
@@ -176,6 +197,7 @@
   },
   {
    "id": "h1x-bakkie",
+   "order": 6,
    "kind": "activity",
    "title": "story.h1x-bakkie.title",
    "lead": "story.h1x-bakkie.lead",
@@ -201,6 +223,7 @@
   },
   {
    "id": "h1x-bakkierit",
+   "order": 7,
    "kind": "activity",
    "title": "story.h1x-bakkierit.title",
    "lead": "story.h1x-bakkierit.lead",
@@ -218,6 +241,7 @@
   },
   {
    "id": "N1",
+   "order": 8,
    "kind": "activity",
    "title": "story.N1.title",
    "lead": "story.N1.lead",
@@ -242,6 +266,7 @@
   },
   {
    "id": "h1x-kopieer",
+   "order": 9,
    "kind": "activity",
    "title": "story.h1x-kopieer.title",
    "lead": "story.h1x-kopieer.lead",
@@ -259,6 +284,7 @@
   },
   {
    "id": "W1",
+   "order": 10,
    "kind": "activity",
    "title": "story.W1.title",
    "lead": "story.W1.lead",
@@ -283,6 +309,7 @@
   },
   {
    "id": "N2",
+   "order": 11,
    "kind": "activity",
    "title": "story.N2.title",
    "lead": "story.N2.lead",
@@ -307,6 +334,7 @@
   },
   {
    "id": "h2-scooters",
+   "order": 12,
    "kind": "activity",
    "title": "story.h2-scooters.title",
    "lead": "story.h2-scooters.lead",
@@ -331,6 +359,7 @@
   },
   {
    "id": "h2x-slalom",
+   "order": 13,
    "kind": "activity",
    "title": "story.h2x-slalom.title",
    "lead": "story.h2x-slalom.lead",
@@ -348,6 +377,7 @@
   },
   {
    "id": "J1",
+   "order": 14,
    "kind": "activity",
    "title": "story.J1.title",
    "lead": "story.J1.lead",
@@ -372,6 +402,7 @@
   },
   {
    "id": "h2-bon",
+   "order": 15,
    "kind": "activity",
    "title": "story.h2-bon.title",
    "lead": "story.h2-bon.lead",
@@ -396,6 +427,7 @@
   },
   {
    "id": "h2x-stempel",
+   "order": 16,
    "kind": "activity",
    "title": "story.h2x-stempel.title",
    "lead": "story.h2x-stempel.lead",
@@ -421,6 +453,7 @@
   },
   {
    "id": "h2x-route",
+   "order": 17,
    "kind": "activity",
    "title": "story.h2x-route.title",
    "lead": "story.h2x-route.lead",
@@ -444,6 +477,7 @@
   },
   {
    "id": "M02",
+   "order": 18,
    "kind": "mission",
    "title": "story.M02.title",
    "lead": "story.M02.lead",
@@ -473,6 +507,7 @@
      "signal": "garage:resprayed",
      "count": 1,
      "label": "story.M02.stage2.label",
+     "stars": 1,
      "cues": [
       "M02.2"
      ]
@@ -487,6 +522,20 @@
    "outro": [
     "M02.3",
     "M02.5"
+   ],
+   "fails": [
+    {
+     "signal": "vehicle:gone",
+     "reason": "story.M02.fail0"
+    },
+    {
+     "signal": "vehicle:wrecked",
+     "reason": "story.M02.fail1"
+    },
+    {
+     "signal": "vehicle:left",
+     "reason": "story.M02.fail2"
+    }
    ],
    "cues": [
     {
@@ -504,6 +553,7 @@
   },
   {
    "id": "N4",
+   "order": 19,
    "kind": "activity",
    "title": "story.N4.title",
    "lead": "story.N4.lead",
@@ -528,6 +578,7 @@
   },
   {
    "id": "h2x-proefrit",
+   "order": 20,
    "kind": "activity",
    "title": "story.h2x-proefrit.title",
    "lead": "story.h2x-proefrit.lead",
@@ -544,6 +595,7 @@
   },
   {
    "id": "h2x-duif",
+   "order": 21,
    "kind": "activity",
    "title": "story.h2x-duif.title",
    "lead": "story.h2x-duif.lead",
@@ -568,6 +620,7 @@
   },
   {
    "id": "h2x-paddepoel",
+   "order": 22,
    "kind": "activity",
    "title": "story.h2x-paddepoel.title",
    "lead": "story.h2x-paddepoel.lead",
@@ -590,6 +643,7 @@
   },
   {
    "id": "h2x-loket",
+   "order": 23,
    "kind": "activity",
    "title": "story.h2x-loket.title",
    "lead": "story.h2x-loket.lead",
@@ -614,6 +668,7 @@
   },
   {
    "id": "M03",
+   "order": 24,
    "kind": "mission",
    "title": "story.M03.title",
    "lead": "story.M03.lead",
@@ -737,6 +792,7 @@
   },
   {
    "id": "h3-omroeper",
+   "order": 25,
    "kind": "activity",
    "title": "story.h3-omroeper.title",
    "lead": "story.h3-omroeper.lead",
@@ -761,6 +817,7 @@
   },
   {
    "id": "h3-bert",
+   "order": 26,
    "kind": "activity",
    "title": "story.h3-bert.title",
    "lead": "story.h3-bert.lead",
@@ -785,6 +842,7 @@
   },
   {
    "id": "h3-koos",
+   "order": 27,
    "kind": "activity",
    "title": "story.h3-koos.title",
    "lead": "story.h3-koos.lead",
@@ -809,6 +867,7 @@
   },
   {
    "id": "M05",
+   "order": 28,
    "kind": "mission",
    "title": "story.M05.title",
    "lead": "story.M05.lead",
@@ -889,6 +948,13 @@
    "outro": [
     "M05.3"
    ],
+   "timeUp": "story.M05.timeUp",
+   "fails": [
+    {
+     "signal": "race:lost",
+     "reason": "story.M05.fail0"
+    }
+   ],
    "cues": [
     {
      "when": "after",
@@ -909,6 +975,7 @@
   },
   {
    "id": "h3-fiets",
+   "order": 29,
    "kind": "activity",
    "title": "story.h3-fiets.title",
    "lead": "story.h3-fiets.lead",
@@ -933,6 +1000,7 @@
   },
   {
    "id": "N10",
+   "order": 30,
    "kind": "activity",
    "title": "story.N10.title",
    "lead": "story.N10.lead",
@@ -958,6 +1026,7 @@
   },
   {
    "id": "h3-kiezelweek",
+   "order": 31,
    "kind": "activity",
    "title": "story.h3-kiezelweek.title",
    "lead": "story.h3-kiezelweek.lead",
@@ -982,6 +1051,7 @@
   },
   {
    "id": "h3-borrel",
+   "order": 32,
    "kind": "activity",
    "title": "story.h3-borrel.title",
    "lead": "story.h3-borrel.lead",
@@ -1006,6 +1076,7 @@
   },
   {
    "id": "h3-concierge",
+   "order": 33,
    "kind": "activity",
    "title": "story.h3-concierge.title",
    "lead": "story.h3-concierge.lead",
@@ -1030,6 +1101,7 @@
   },
   {
    "id": "h3-plantsoen",
+   "order": 34,
    "kind": "activity",
    "title": "story.h3-plantsoen.title",
    "lead": "story.h3-plantsoen.lead",
@@ -1054,6 +1126,7 @@
   },
   {
    "id": "h3-euroborg",
+   "order": 35,
    "kind": "activity",
    "title": "story.h3-euroborg.title",
    "lead": "story.h3-euroborg.lead",
@@ -1078,6 +1151,7 @@
   },
   {
    "id": "h3-oosterhaven",
+   "order": 36,
    "kind": "activity",
    "title": "story.h3-oosterhaven.title",
    "lead": "story.h3-oosterhaven.lead",
@@ -1102,6 +1176,7 @@
   },
   {
    "id": "h3x-pakketten",
+   "order": 37,
    "kind": "activity",
    "title": "story.h3x-pakketten.title",
    "lead": "story.h3x-pakketten.lead",
@@ -1126,6 +1201,7 @@
   },
   {
    "id": "h3x-bezorgdag",
+   "order": 38,
    "kind": "activity",
    "title": "story.h3x-bezorgdag.title",
    "lead": "story.h3x-bezorgdag.lead",
@@ -1142,6 +1218,7 @@
   },
   {
    "id": "h3x-padel",
+   "order": 39,
    "kind": "activity",
    "title": "story.h3x-padel.title",
    "lead": "story.h3x-padel.lead",
@@ -1158,6 +1235,7 @@
   },
   {
    "id": "h3x-soep",
+   "order": 40,
    "kind": "activity",
    "title": "story.h3x-soep.title",
    "lead": "story.h3x-soep.lead",
@@ -1182,6 +1260,7 @@
   },
   {
    "id": "h3x-soepronde",
+   "order": 41,
    "kind": "activity",
    "title": "story.h3x-soepronde.title",
    "lead": "story.h3x-soepronde.lead",
@@ -1198,6 +1277,7 @@
   },
   {
    "id": "h3x-verkencentrum",
+   "order": 42,
    "kind": "activity",
    "title": "story.h3x-verkencentrum.title",
    "lead": "story.h3x-verkencentrum.lead",
@@ -1220,6 +1300,7 @@
   },
   {
    "id": "h3x-dobbe",
+   "order": 43,
    "kind": "activity",
    "title": "story.h3x-dobbe.title",
    "lead": "story.h3x-dobbe.lead",
@@ -1245,6 +1326,7 @@
   },
   {
    "id": "h3x-viskist",
+   "order": 44,
    "kind": "activity",
    "title": "story.h3x-viskist.title",
    "lead": "story.h3x-viskist.lead",
@@ -1262,6 +1344,7 @@
   },
   {
    "id": "h3x-eierbal",
+   "order": 45,
    "kind": "activity",
    "title": "story.h3x-eierbal.title",
    "lead": "story.h3x-eierbal.lead",
@@ -1279,6 +1362,7 @@
   },
   {
    "id": "h3x-krant",
+   "order": 46,
    "kind": "activity",
    "title": "story.h3x-krant.title",
    "lead": "story.h3x-krant.lead",
@@ -1304,6 +1388,7 @@
   },
   {
    "id": "h3x-krantenwijk",
+   "order": 47,
    "kind": "activity",
    "title": "story.h3x-krantenwijk.title",
    "lead": "story.h3x-krantenwijk.lead",
@@ -1321,6 +1406,7 @@
   },
   {
    "id": "h3x-verkennoord",
+   "order": 48,
    "kind": "activity",
    "title": "story.h3x-verkennoord.title",
    "lead": "story.h3x-verkennoord.lead",
@@ -1344,6 +1430,7 @@
   },
   {
    "id": "h3x-verhuizing",
+   "order": 49,
    "kind": "activity",
    "title": "story.h3x-verhuizing.title",
    "lead": "story.h3x-verhuizing.lead",
@@ -1369,6 +1456,7 @@
   },
   {
    "id": "h3x-verhuisbus",
+   "order": 50,
    "kind": "activity",
    "title": "story.h3x-verhuisbus.title",
    "lead": "story.h3x-verhuisbus.lead",
@@ -1386,6 +1474,7 @@
   },
   {
    "id": "h3x-verkenoost",
+   "order": 51,
    "kind": "activity",
    "title": "story.h3x-verkenoost.title",
    "lead": "story.h3x-verkenoost.lead",
@@ -1409,6 +1498,7 @@
   },
   {
    "id": "h3x-balie",
+   "order": 52,
    "kind": "activity",
    "title": "story.h3x-balie.title",
    "lead": "story.h3x-balie.lead",
@@ -1434,6 +1524,7 @@
   },
   {
    "id": "h3x-studiebalie",
+   "order": 53,
    "kind": "activity",
    "title": "story.h3x-studiebalie.title",
    "lead": "story.h3x-studiebalie.lead",
@@ -1451,6 +1542,7 @@
   },
   {
    "id": "h3x-eierbal2",
+   "order": 54,
    "kind": "activity",
    "title": "story.h3x-eierbal2.title",
    "lead": "story.h3x-eierbal2.lead",
@@ -1469,6 +1561,7 @@
   },
   {
    "id": "h3x-kamerkoning",
+   "order": 55,
    "kind": "activity",
    "title": "story.h3x-kamerkoning.title",
    "lead": "story.h3x-kamerkoning.lead",
@@ -1494,6 +1587,7 @@
   },
   {
    "id": "h3x-kamerdienst",
+   "order": 56,
    "kind": "activity",
    "title": "story.h3x-kamerdienst.title",
    "lead": "story.h3x-kamerdienst.lead",
@@ -1511,6 +1605,7 @@
   },
   {
    "id": "h3x-verkenzuid",
+   "order": 57,
    "kind": "activity",
    "title": "story.h3x-verkenzuid.title",
    "lead": "story.h3x-verkenzuid.lead",
@@ -1534,6 +1629,7 @@
   },
   {
    "id": "h3x-label",
+   "order": 58,
    "kind": "activity",
    "title": "story.h3x-label.title",
    "lead": "story.h3x-label.lead",
@@ -1559,6 +1655,7 @@
   },
   {
    "id": "h3x-labelwerk",
+   "order": 59,
    "kind": "activity",
    "title": "story.h3x-labelwerk.title",
    "lead": "story.h3x-labelwerk.lead",
@@ -1576,6 +1673,7 @@
   },
   {
    "id": "h3x-verkenwest",
+   "order": 60,
    "kind": "activity",
    "title": "story.h3x-verkenwest.title",
    "lead": "story.h3x-verkenwest.lead",
@@ -1599,6 +1697,7 @@
   },
   {
    "id": "h3x-verkenpad",
+   "order": 61,
    "kind": "activity",
    "title": "story.h3x-verkenpad.title",
    "lead": "story.h3x-verkenpad.lead",
@@ -1622,6 +1721,7 @@
   },
   {
    "id": "N8",
+   "order": 62,
    "kind": "activity",
    "title": "story.N8.title",
    "lead": "story.N8.lead",
@@ -1647,6 +1747,7 @@
   },
   {
    "id": "h12-hoving",
+   "order": 221,
    "kind": "activity",
    "title": "story.h12-hoving.title",
    "lead": "story.h12-hoving.lead",
@@ -1672,6 +1773,7 @@
   },
   {
    "id": "h12y-bus",
+   "order": 222,
    "kind": "activity",
    "title": "story.h12y-bus.title",
    "lead": "story.h12y-bus.lead",
@@ -1689,6 +1791,7 @@
   },
   {
    "id": "M04",
+   "order": 223,
    "kind": "mission",
    "title": "story.M04.title",
    "lead": "story.M04.lead",
@@ -1699,8 +1802,7 @@
     "y": 896.96,
     "radius": 4
    },
-   "timeLimit": 200,
-   "lateJoin": "window",
+   "lateJoin": "open",
    "stages": [
     {
      "kind": "scene",
@@ -1711,7 +1813,7 @@
     {
      "kind": "signal",
      "signal": "pigeon:photo",
-     "count": 6,
+     "count": 7,
      "distinct": true,
      "label": "story.M04.stage1.label",
      "cues": [
@@ -1725,6 +1827,7 @@
   },
   {
    "id": "h12y-bewaking",
+   "order": 224,
    "kind": "activity",
    "title": "story.h12y-bewaking.title",
    "lead": "story.h12y-bewaking.lead",
@@ -1749,6 +1852,7 @@
   },
   {
    "id": "h12d-joost",
+   "order": 225,
    "kind": "activity",
    "title": "story.h12d-joost.title",
    "lead": "story.h12d-joost.lead",
@@ -1773,6 +1877,7 @@
   },
   {
    "id": "h12-henk",
+   "order": 226,
    "kind": "activity",
    "title": "story.h12-henk.title",
    "lead": "story.h12-henk.lead",
@@ -1798,6 +1903,7 @@
   },
   {
    "id": "h12d-plattegrond",
+   "order": 227,
    "kind": "activity",
    "title": "story.h12d-plattegrond.title",
    "lead": "story.h12d-plattegrond.lead",
@@ -1822,6 +1928,7 @@
   },
   {
    "id": "h12d-rondes",
+   "order": 228,
    "kind": "activity",
    "title": "story.h12d-rondes.title",
    "lead": "story.h12d-rondes.lead",
@@ -1844,6 +1951,7 @@
   },
   {
    "id": "h12d-gereedschap",
+   "order": 229,
    "kind": "activity",
    "title": "story.h12d-gereedschap.title",
    "lead": "story.h12d-gereedschap.lead",
@@ -1860,6 +1968,7 @@
   },
   {
    "id": "h12y-omroep",
+   "order": 230,
    "kind": "activity",
    "title": "story.h12y-omroep.title",
    "lead": "story.h12y-omroep.lead",
@@ -1884,6 +1993,7 @@
   },
   {
    "id": "h12y-wolkenhal",
+   "order": 231,
    "kind": "activity",
    "title": "story.h12y-wolkenhal.title",
    "lead": "story.h12y-wolkenhal.lead",
@@ -1901,6 +2011,7 @@
   },
   {
    "id": "h12y-route",
+   "order": 232,
    "kind": "activity",
    "title": "story.h12y-route.title",
    "lead": "story.h12y-route.lead",
@@ -1918,6 +2029,7 @@
   },
   {
    "id": "h12y-oogtv",
+   "order": 233,
    "kind": "activity",
    "title": "story.h12y-oogtv.title",
    "lead": "story.h12y-oogtv.lead",
@@ -1935,6 +2047,7 @@
   },
   {
    "id": "h12d-avond",
+   "order": 234,
    "kind": "activity",
    "title": "story.h12d-avond.title",
    "lead": "story.h12d-avond.lead",
@@ -1959,12 +2072,195 @@
   },
   {
    "id": "M06",
+   "order": 235,
    "kind": "mission",
    "title": "story.M06.title",
    "lead": "story.M06.lead",
    "leadSpeaker": "speaker.tessa",
    "reward": 550,
-   "built": false,
+   "start": {
+    "x": 29.31,
+    "y": 740.73,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "requires": [
+    "night"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M06.0",
+      "M06.1"
+     ]
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M06:stage1"
+     ]
+    },
+    {
+     "kind": "choice",
+     "label": "story.M06.stage2.label",
+     "question": "story.M06.stage2.question",
+     "options": [
+      {
+       "label": "story.M06.stage2.option0",
+       "reply": "story.M06.stage2.reply0",
+       "tag": "sluip"
+      },
+      {
+       "label": "story.M06.stage2.option1",
+       "reply": "story.M06.stage2.reply1",
+       "tag": "vermomd"
+      }
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 54.35,
+      "y": 764.56,
+      "radius": 5
+     },
+     "label": "story.M06.stage3.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 54.35,
+      "y": 764.56,
+      "radius": 3.5
+     },
+     "seconds": 3.2,
+     "label": "story.M06.stage4.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 62.57,
+      "y": 785.96,
+      "radius": 1.6
+     },
+     "label": "story.M06.stage5.label",
+     "ifTag": "sluip"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 62.57,
+      "y": 785.96,
+      "radius": 3.5
+     },
+     "seconds": 3,
+     "label": "story.M06.stage6.label",
+     "ifTag": "sluip"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 83.98,
+      "y": 796.81,
+      "radius": 1.4
+     },
+     "label": "story.M06.stage7.label",
+     "ifTag": "sluip"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 66,
+      "y": 805.78,
+      "radius": 3.5
+     },
+     "seconds": 2,
+     "label": "story.M06.stage8.label",
+     "ifTag": "vermomd"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 66.35,
+      "y": 803.22,
+      "radius": 1.4
+     },
+     "label": "story.M06.stage9.label",
+     "ifTag": "vermomd"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 85.18,
+      "y": 808.27,
+      "radius": 1.3
+     },
+     "label": "story.M06.stage10.label",
+     "cues": [
+      "M06.2"
+     ]
+    },
+    {
+     "kind": "signal",
+     "signal": "heist:lasers",
+     "count": 1,
+     "label": "story.M06.stage11.label"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 86.56,
+      "y": 818.57,
+      "radius": 3.5
+     },
+     "seconds": 4.2,
+     "label": "story.M06.stage12.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M06.3:0-4"
+     ],
+     "label": "story.M06.stage13.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 37.92,
+      "y": 776.83,
+      "radius": 6
+     },
+     "label": "story.M06.stage14.label",
+     "stars": 2,
+     "cues": [
+      "M06:stage14"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -26.96,
+      "y": 855.4,
+      "radius": 14
+     },
+     "label": "story.M06.stage15.label",
+     "noFact": "wanted",
+     "cues": [
+      "M06.3:4-9",
+      "M06.3:9-17"
+     ]
+    }
+   ],
+   "outro": [],
+   "window": {
+    "from": 5,
+    "until": 12,
+    "seconds": 180,
+    "extra": 90,
+    "extend": "story.M06.window.extend",
+    "reason": "story.M06.window.reason"
+   },
    "cues": [
     {
      "when": "start",
@@ -1989,6 +2285,7 @@
   },
   {
    "id": "h16-oudwoude",
+   "order": 236,
    "kind": "activity",
    "title": "story.h16-oudwoude.title",
    "lead": "story.h16-oudwoude.lead",
@@ -1997,8 +2294,7 @@
     {
      "kind": "scene",
      "scenes": [
-      "h16-oudwoude",
-      "h16-oudwoude.2"
+      "h16-oudwoude"
      ]
     }
    ]

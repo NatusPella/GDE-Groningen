@@ -24,7 +24,7 @@ public sealed record PickStoryStep(PlayerId Player, string? Step) : ICommand;
 
 /// <summary>
 /// Something another system saw a player do: "garage:resprayed", "sidejob:bezorger", "landmark" (with a
-/// subject and a position), "damage" (amount). Belongs in Gde.Core so other systems can publish it.
+/// subject and a position), "damage" (amount), "vehicle:wrecked" (fails the mission that names it). Belongs in Gde.Core so other systems can publish it.
 /// </summary>
 public sealed record StorySignal(PlayerId Player, string Signal, int Amount = 1, string? Subject = null, WorldPos? Where = null) : IEvent;
 
@@ -41,7 +41,13 @@ public sealed record MissionInvited(PlayerId Player, int Mission, string Step, P
 
 public sealed record StepCompleted(PlayerId Player, string Step, long Reward) : IEvent;
 
-public sealed record MissionFailed(PlayerId Player, string Step) : IEvent;
+public sealed record MissionFailed(PlayerId Player, string Step, TextKey? Reason = null) : IEvent;
+
+/// <summary>A line of the mission itself (not a text message).</summary>
+public sealed record StoryNotice(PlayerId Player, TextKey Text) : IEvent;
+
+/// <summary>The story raises the player's wanted level to at least <see cref="Stars"/>; 0 clears it. For the police system.</summary>
+public sealed record StoryWanted(PlayerId Player, int Stars) : IEvent;
 
 /// <summary>What a player owns or has, as far as story requirements ask ("owns:bike").</summary>
 public interface IStoryFacts

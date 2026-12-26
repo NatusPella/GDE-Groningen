@@ -23,10 +23,18 @@ public sealed class StoryRun
     internal HashSet<string> Seen { get; } = [];
     internal HashSet<PlayerId> Watched { get; } = [];
     internal bool Ended { get; set; }
+    /// <summary>Tags from choices, each with the stage that set it.</summary>
+    internal Dictionary<string, int> Tags { get; } = [];
+    public bool HasTag(string tag) => Tags.ContainsKey(tag);
+    /// <summary>The scenes of the current stage, after the tags.</summary>
+    public string[] Playing { get; internal set; } = [];
+    /// <summary>Seconds left in the step's window, while inside it.</summary>
+    public double WindowLeft { get; internal set; }
+    internal bool Extended { get; set; }
     public StageDef Current => Step.Stages[Stage];
 }
 
-internal sealed record Checkpoint(int Stage, int Count, double TimeLeft, double Damage);
+internal sealed record Checkpoint(int Stage, int Count, double TimeLeft, double Damage, Dictionary<string, int> Tags);
 
 internal sealed class PlayerStory(PlayerId id)
 {
@@ -57,8 +65,14 @@ internal sealed class PlayerStory(PlayerId id)
         return data;
     }
 
-    private static JsonObject Write(Checkpoint cp) => new() { ["stage"] = cp.Stage, ["count"] = cp.Count, ["timeLeft"] = cp.TimeLeft, ["damage"] = cp.Damage };
+    private static JsonObject Write(Checkpoint cp)
+    {
+        var tags = new JsonObject();
+        foreach (var (tag, stage) in cp.Tags.OrderBy(t => t.Key, StringComparer.Ordinal)) tags[tag] = stage;
+        return new JsonObject { ["stage"] = cp.Stage, ["count"] = cp.Count, ["timeLeft"] = cp.TimeLeft, ["damage"] = cp.Damage, ["tags"] = tags };
+    }
 
     public static Checkpoint Read(JsonNode data) => new(
-        data["stage"]!.GetValue<int>(), data["count"]!.GetValue<int>(), data["timeLeft"]!.GetValue<double>(), data["damage"]!.GetValue<double>());
+        data["stage"]!.GetValue<int>(), data["count"]!.GetValue<int>(), data["timeLeft"]!.GetValue<double>(), data["damage"]!.GetValue<double>(),
+        data["tags"]?.AsObject().ToDictionary(t => t.Key, t => t.Value!.GetValue<int>()) ?? []);
 }

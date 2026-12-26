@@ -1,11 +1,16 @@
 // Act 1 missions in the Godot stage format, taken over from game/js/missions_defs.js and missions_nieuw.js.
 // Positions are world metres (the same frame as the .gdt tiles). Text here is Dutch player text; convert.mjs
-// moves it into text/story.nl.json. M06 (the museum heist) is not converted yet.
+// moves it into text/story.nl.json. M06 and the missions of acts 3 to 6 come from defs.mjs.
 export function missions({ KEI_ROUTE, KEI_CHECKPOINTS }) {
+  const vehicle = (gone, wrecked, left) => [
+    { signal: 'vehicle:gone', reason: gone }, { signal: 'vehicle:wrecked', reason: wrecked }, { signal: 'vehicle:left', reason: left },
+  ];
   const kei = (i) => ({ x: KEI_ROUTE[i][0], y: KEI_ROUTE[i][1] });
   return {
     M01: {
       start: { x: 223.17, y: -30.52, radius: 6 }, timeLimit: 420, lateJoin: 'window', damageFine: 0.5,
+      timeUp: 'tijd op. Jelmers chat is al naar een kattenfilmpje en Berend wacht nog',
+      fails: vehicle('Berends bakkie is foetsie', 'Berends bakkie is afgeschreven. Hij telde nul krassen, nu telt hij niks meer', 'je liet Berends bakkie staan. Hij telde nul krassen, geen parkeerbonnen'),
       stages: [
         { kind: 'scene', scenes: ['M01.1', 'M01.2'] },
         { kind: 'signal', signal: 'stunt-points', count: 1500, at: { x: 168.69, y: 70.04, radius: 46 }, label: 'Haal 1.500 stuntpunten op de Grote Markt, zonder krassen', cues: ['M01.3', 'M01.4'] },
@@ -15,11 +20,12 @@ export function missions({ KEI_ROUTE, KEI_CHECKPOINTS }) {
     },
     M02: {
       start: { x: 235.26, y: 401.14, radius: 6 }, lateJoin: 'open',
+      fails: vehicle('de auto met de automaat is foetsie, en de pas ook', 'de auto met de automaat is afgeschreven. Sjabbe kan alleen openen wat heel is', 'je liet de automaat staan. Zonder automaat geen pas'),
       stages: [
         { kind: 'scene', scenes: ['M02.1'] },
         { kind: 'signal', signal: 'boarded:m02-van', count: 1, label: 'Stap in de auto met de pinautomaat' },
-        { kind: 'signal', signal: 'garage:resprayed', count: 1, label: 'Naar Spuit & Klaar (automaat zit achterin)', cues: ['M02.2'] },
-        { kind: 'signal', signal: 'arrive:shop:pand', count: 1, label: 'Breng de automaat naar Pand & Poen' },
+        { kind: 'signal', signal: 'garage:resprayed', count: 1, label: 'Schud de politie af: rij een garage in', stars: 1, cues: ['M02.2'] },
+        { kind: 'signal', signal: 'arrive:shop:pand', count: 1, label: 'Breng de automaat naar Sjabbe (Pand & Poen)' },
       ],
       outro: ['M02.3', 'M02.5'],
     },
@@ -52,7 +58,8 @@ export function missions({ KEI_ROUTE, KEI_CHECKPOINTS }) {
       outro: ['M03.4'],
     },
     M05: {
-      start: { ...kei(0), radius: 6 }, timeLimit: 58, lateJoin: 'window', checkpoints: false, requires: ['owns:bike'],
+      start: { ...kei(0), radius: 6 }, timeLimit: 58, timeUp: 'tijd op. De eerstejaars zitten al aan de bar',
+      fails: [{ signal: 'race:lost', reason: 'als vierde of lager binnen: opnieuw' }], lateJoin: 'window', checkpoints: false, requires: ['owns:bike'],
       stages: [
         { kind: 'scene', scenes: ['M05.1'] },
         {
@@ -64,10 +71,10 @@ export function missions({ KEI_ROUTE, KEI_CHECKPOINTS }) {
       outro: ['M05.3'],
     },
     M04: {
-      start: { x: -44.33, y: 896.96, radius: 4 }, timeLimit: 200, lateJoin: 'window',
+      start: { x: -44.33, y: 896.96, radius: 4 }, lateJoin: 'open',
       stages: [
         { kind: 'scene', scenes: ['M04.1'] },
-        { kind: 'signal', signal: 'pigeon:photo', count: 6, distinct: true, label: 'Spot het museum van boven', cues: ['M04.2'] },
+        { kind: 'signal', signal: 'pigeon:photo', count: 7, distinct: true, label: 'Fotografeer 3 camera\'s, 2 bewakers, stroomkast', cues: ['M04.2'] },
       ],
       outro: ['M04.3'],
     },
