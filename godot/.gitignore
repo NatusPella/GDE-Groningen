@@ -1,0 +1,6 @@
+.godot/
+bin/
+obj/
+data/
+*.png
+*.import
