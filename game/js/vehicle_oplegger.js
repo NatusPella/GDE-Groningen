@@ -4,6 +4,7 @@
 // Samen spelen: de vorm gaat als index mee in het uiterlijkrecord (TRUCK_VORMEN), de gast krijgt dezelfde oplegger.
 import { cyl, taillight, ridge } from './vehicle_kit.js';
 import { letterSide } from './vehicle_lettering.js';
+import { bouwLading } from './lading3d.js';
 
 export const OPLEGGER_VOOR = 2.4; // zoveel steekt de oplegger voor het draaipunt uit, boven de koppelschotel
 const DARK = 0x2a2b2d, ALU = 0xa7adb3;
@@ -39,7 +40,7 @@ const DICHT = {
   zeiloplegger: { naam: 'WADDENWAGEN', kast: 0xc98a22, band: 0x8a5a2b, letter: 0x23282d },
 };
 
-// De tankoplegger en de dieplader (#1887): een liggende tank, of een laag laadbed met kisten en balken.
+// De tankoplegger en de dieplader (#1887): een liggende tank, of een laag laadbed met lading (lading.js).
 function anderePlegger(B, c, len, simple, vorm) {
   const { K, G, W, wrecked, paint } = c;
   const hw = W / 2, x0 = -len, x1 = OPLEGGER_VOOR, l = x1 - x0, mx = (x0 + x1) / 2;
@@ -56,10 +57,7 @@ function anderePlegger(B, c, len, simple, vorm) {
   } else {
     B.box(mx, 1.3, 0, l, 0.12, W - 0.1, wrecked ? paint : 0x8a5a2b);
     B.box(x1 - 0.06, 1.85, 0, 0.12, 1.0, W - 0.1, DARK); // het kopschot
-    for (const [x, b, h, k] of [[x0 + 2.2, 2.4, 1.3, 0x4a5a3a], [x0 + 5.3, 2.6, 0.9, 0xa7adb3], [x0 + 8.6, 2.0, 1.6, 0x8a5a2b]]) {
-      B.box(x, 1.36 + h / 2, 0, b, h, W - 0.6, wrecked ? paint : k);
-      if (!simple) for (const dx of [-b * 0.3, b * 0.3]) B.box(x + dx, 1.37 + h, 0, 0.07, 0.03, W - 0.56, 0xf2d21c); // spanbanden
-    }
+    bouwLading(B, wrecked ? 'leeg' : c.lading || 'kisten', x0 + 0.5, x1 - 0.2, 1.36, W - 0.3);
   }
   if (simple) return;
   for (const s of [1, -1]) {

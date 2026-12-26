@@ -5,6 +5,7 @@ import { GeoBuilder } from './pixelart3d.js';
 import { G_GLASS, G_LAMP, C } from './vehicle_shapes.js';
 import { richWheelGeometry } from './vehicle_kit.js';
 import { KARREN } from './aanhanger.js';
+import { bouwLading } from './lading3d.js';
 
 const WIT = 0xeeeee8, HOUT = 0x8a5a2b, DONKER = 0x2a2b2d, ZILVER = 0xa7adb3, WR = 0.27;
 const cache = new Map();
@@ -14,7 +15,7 @@ const eens = (key, maak) => {
 };
 
 // x = 0 is de trekhaak, negatief is naar achteren; len is de hele lengte met dissel.
-function karGeo(soort, len, w) {
+function karGeo(soort, len, w, lading) {
   const B = new GeoBuilder(3);
   const x1 = -0.9, x0 = -len, mx = (x0 + x1) / 2, l = x1 - x0, hw = w / 2;
   B.box(-0.5, 0.45, 0, 1.0, 0.07, 0.1, DONKER);                   // dissel
@@ -27,8 +28,7 @@ function karGeo(soort, len, w) {
     B.box(mx, 0.55, 0, l, 0.06, w - 0.3, ZILVER);
     for (const s of [1, -1]) B.box(mx, 0.74, s * (hw - 0.17), l, 0.34, 0.05, ZILVER);
     for (const x of [x0 + 0.03, x1 - 0.03]) B.box(x, 0.74, 0, 0.05, 0.34, w - 0.3, ZILVER);
-    B.box(mx - 0.2, 0.86, 0.1, 0.5, 0.56, 0.5, HOUT);             // vracht: een kist en een zak
-    B.box(mx + 0.3, 0.74, -0.2, 0.34, 0.32, 0.4, 0x4a5a3a);
+    bouwLading(B, lading || 'kisten', x0 + 0.08, x1 - 0.08, 0.58, w - 0.45);
   } else if (soort === 'boot') {
     B.box(mx, 0.72, 0, l, 0.3, w - 0.45, WIT);
     B.box(mx, 0.9, 0, l - 0.3, 0.08, w - 0.35, 0x1f5f8a);
@@ -63,7 +63,7 @@ export function hangKarAan(group, v, mats) {
   const w = Math.min(2.1, v.model.wid + 0.1);
   const rear = new THREE.Group();
   rear.position.x = -v.model.len / 2;
-  rear.add(new THREE.Mesh(eens(`kar|${k.id}|${w}`, () => karGeo(k.id, k.len, w)), mats));
+  rear.add(new THREE.Mesh(eens(`kar|${k.id}|${w}|${v.model.lading || ''}`, () => karGeo(k.id, k.len, w, v.model.lading)), mats));
   const wiel = eens(`karwiel`, () => richWheelGeometry(WR, 0.2, C));
   const assen = k.id === 'caravan' || k.id === 'paard' ? [-k.len * 0.55, -k.len * 0.55 - 0.6] : [-k.len * 0.65];
   const wielen = [];

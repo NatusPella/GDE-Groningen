@@ -82,3 +82,30 @@ const voet = (model) => { let y = null; M.buildVehicleMesh(new V.Vehicle(0, 0, 0
 assert.ok(voet({ name: 'truck', vorm: 'oplegger', len: 6.4, wid: 2.5, trailer: 9.5 }) > 0.4);
 assert.equal(voet({ name: 'aanhanger', vorm: 'oplegger', len: 11.9, wid: 2.5 }), 0);
 console.log('koppelen_test ok');
+
+// lading gaat mee bij los- en aankoppelen; losse opleggers staan met de achterkant tegen een hal
+const vracht = truck(); vracht.model = { ...vracht.model, vorm: 'dieploplegger', lading: 'bieten' }; vracht.trailerAngle = 0;
+const w4 = { vehicles: [vracht] };
+koppelToets(w4, vracht);
+assert.ok(!vracht.model.lading && w4.vehicles[1].model.lading === 'bieten');
+koppelToets(w4, vracht);
+assert.equal(vracht.model.lading, 'bieten');
+const { opleggerPlekken } = await import('../game/js/opleggerplekken.js');
+const hallen = Array.from({ length: 12 }, (_, i) => ({ type: 'industrial', pts: [[i * 60, 0], [i * 60 + 40, 0], [i * 60 + 40, 20], [i * 60, 20]] }));
+const kaart = { buildingsNear: () => hallen, roadsNear: () => [], inWaterRaw: () => false };
+const plekken = opleggerPlekken(kaart, -100, -100, 1000);
+assert.ok(plekken.length >= 3, `${plekken.length} opleggers`);
+for (const p of plekken) {
+  const achter = p.y - Math.sin(p.angle) * p.model.len / 2;
+  assert.ok(Math.abs(achter + 0.6) < 0.01 || Math.abs(achter - 20.6) < 0.01, `achterkant tegen de gevel: ${achter}`);
+}
+assert.equal(opleggerPlekken({ ...kaart, buildingsNear: () => hallen.map((h) => ({ ...h, type: 'house' })) }, -100, -100, 1000).length, 0);
+console.log('koppelen_test lading en plekken ok');
+
+// het verkeer kleedt opleggers en karren aan: een dieplader krijgt wisselende lading
+const { kleedAan } = await import('../game/js/aanhanger.js');
+const soorten = new Set();
+for (let i = 0; i < 400; i++) soorten.add(kleedAan('dieplader', { name: 'truck', vorm: 'dieploplegger' }).lading || 'kisten');
+assert.ok(soorten.size >= 8, [...soorten].join(', '));
+assert.equal(kleedAan('oplegger', { name: 'truck', vorm: 'oplegger' }).lading, undefined);
+console.log('koppelen_test verkeer ok');

@@ -1,6 +1,8 @@
 // Karren achter auto's en busjes en ladders op klusbusjes (#1887). Puur: welke voertuigen in het verkeer iets meekrijgen.
 // Samen spelen: kar en klus gaan als getal in het extra-veld van het uiterlijkrecord (karCode), de gast tekent hetzelfde.
 
+import { laad } from './lading.js';
+
 // achteraan toevoegen: de index gaat over het net. len: hoe ver de kar achter de auto steekt.
 export const KARREN = [
   { id: 'bagage', len: 2.4 },
@@ -23,7 +25,7 @@ function metKar(model, id) {
 
 // Het model van een verkeersauto, soms met een kar of (busje) met ladders op het dak.
 export function kleedAan(kind, model, rng = Math.random) {
-  if (model.name === 'truck' && /oplegger$/.test(model.vorm || '')) { const cab = Math.floor(rng() * CABS); return cab ? { ...model, cab } : model; }
+  if (model.name === 'truck' && /oplegger$/.test(model.vorm || '')) { const cab = Math.floor(rng() * CABS); return laad(cab ? { ...model, cab } : model, rng); }
   if (model.name === 'truck' || model.livery || !TREKT.has(model.name)) return model;
   let m = model;
   if (model.name === 'van' && kind === 'van' && rng() < KLUS_KANS) m = { ...m, klus: true };

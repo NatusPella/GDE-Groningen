@@ -221,10 +221,10 @@ export function buildBakwagen(v, h) {
   const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
   const vorm = v.model.vorm || '';
   const deurSoort = isOplegger(vorm) || vorm === 'trekker' ? 'trekkerkop' : 'truck'; // de korte trekker heeft de deur op een ander deel van zijn lengte
-  const geo = h.cached(`truck5|${L}|${W}|${paint}|${vorm}|${v.model.cab || 0}`, () => {
+  const geo = h.cached(`truck5|${L}|${W}|${paint}|${vorm}|${v.model.cab || 0}|${v.model.lading || ''}`, () => {
     const B = new GeoBuilder(3);
     const I = new GeoBuilder(1);
-    const c = { THREE, composeMatrix, h, K, G, L, W, paint, wrecked, I };
+    const c = { THREE, composeMatrix, h, K, G, L, W, paint, wrecked, I, lading: v.model.lading };
     chassis(B, D, c);
     if (isOplegger(vorm) || vorm === 'trekker') koppelschotel(B, v.model.cab === 2 ? { ...D, geenFlap: true } : D, c); else if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
     cabine(B, D, c);
@@ -280,10 +280,10 @@ export function buildLosseOplegger(v, h) {
   const { THREE, composeMatrix, K, G } = h, W = v.model.wid, wrecked = !!v.wrecked;
   const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
   const D = truckDims(8.5, W), { hw, wr } = D, len = v.model.len - OPLEGGER_VOOR;
-  const c = { THREE, composeMatrix, h, K, G, W, paint, wrecked };
+  const c = { THREE, composeMatrix, h, K, G, W, paint, wrecked, lading: v.model.lading };
   const group = new THREE.Group(), rear = new THREE.Group(), mats = h.vehicleMaterials(wrecked);
   rear.position.x = (len - OPLEGGER_VOOR) / 2;
-  const geo = h.cached(`losse-oplegger|${v.model.vorm}|${len}|${W}|${wrecked ? paint : 0}`, () => { const B = new h.GeoBuilder(3); opleggerBak(B, c, len, false, v.model.vorm); return B.build(); });
+  const geo = h.cached(`losse-oplegger|${v.model.vorm}|${v.model.lading || ''}|${len}|${W}|${wrecked ? paint : 0}`, () => { const B = new h.GeoBuilder(3); opleggerBak(B, c, len, false, v.model.vorm); return B.build(); });
   rear.add(new THREE.Mesh(geo, mats));
   const wheel = h.cached(`wheel2|${wr}|0.46`, () => h.richWheelGeometry(wr, 0.46, K));
   const wheels = [];
@@ -298,7 +298,7 @@ export function buildLosseOplegger(v, h) {
 // De oplegger hangt in een eigen groep aan de achterkant van de trekker (userData.busRear, zoals de gelede bus).
 function oplegger(v, h, group, o) {
   const { THREE, GeoBuilder, composeMatrix, K, G } = h, { paint, wrecked, W, hw, wr, trailer, wheels, wRear, D } = o;
-  const c = { THREE, composeMatrix, h, K, G, W, paint, wrecked };
+  const c = { THREE, composeMatrix, h, K, G, W, paint, wrecked, lading: v.model.lading };
   const rear = new THREE.Group();
   rear.position.x = -D.hl;
   group.add(rear);

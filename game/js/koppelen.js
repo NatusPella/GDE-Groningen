@@ -2,6 +2,7 @@
 // eigen voertuig (model 'aanhanger') in de wereld: niet in te stappen, wel opzij te duwen en weer aan te koppelen.
 // Samen spelen: wie het spel opende koppelt; de gasten zien de losse kar en de kale trekker (uiterlijkrecord, coopworld.js).
 import { Vehicle } from './vehicle.js';
+import { wekBij } from './parkedcars.js';
 import { busTrailerPose, isLosseAanhanger } from './vehicle/trailer.js';
 import { KARREN } from './aanhanger.js';
 import { OPLEGGER_VOOR } from './vehicle_oplegger.js';
@@ -21,13 +22,13 @@ function losKoppel(world, v) {
   if (!m.trailer || !isLosseAanhanger(m)) return null;
   const pose = busTrailerPose(v);
   const los = { name: 'aanhanger', wid: m.kar ? Math.min(2.1, m.wid + 0.1) : m.wid, color: m.color, maxSpeed: 1, accel: 1, brake: 8, turnRate: 1,
-    ...(m.kar ? { kar: m.kar, len: m.trailer } : { vorm: m.vorm, len: m.trailer + OPLEGGER_VOOR, potenSinds: performance.now() }) }; // de poten schuiven uit
+    ...(m.lading ? { lading: m.lading } : {}), ...(m.kar ? { kar: m.kar, len: m.trailer } : { vorm: m.vorm, len: m.trailer + OPLEGGER_VOOR, potenSinds: performance.now() }) }; // de poten schuiven uit
   const terug = totKoppeling(los);
   const kar = new Vehicle(pose.jx - Math.cos(pose.angle) * terug, pose.jy - Math.sin(pose.angle) * terug, pose.angle, los);
   kar.z = v.z || 0;
   kar.parked = true; // het verkeer ruimt hem niet op
   world.vehicles.push(kar);
-  const { kar: _kar, trailer: _trailer, ...kaal } = m;
+  const { kar: _kar, trailer: _trailer, lading: _lading, ...kaal } = m;
   v.model = m.kar ? kaal : { ...kaal, vorm: 'trekker' };
   v.trailerAngle = null;
   v.meshDirty = true;
@@ -54,9 +55,11 @@ function koppelbaar(world, v) {
 function koppel(world, v) {
   const k = koppelbaar(world, v);
   if (!k) return false;
-  const { kar, vorm } = k.model;
+  const { kar, vorm, lading } = k.model;
+  if (k.parkSlot) k.parkSlot.taken = true; // de plek op het terrein blijft nu leeg
   const len = kar ? (KARREN.find((x) => x.id === kar) || KARREN[0]).len : 9.5;
-  v.model = kar ? { ...v.model, kar, trailer: len } : { ...v.model, vorm, trailer: len, potenSinds: performance.now() };
+  const vol = lading ? { ...v.model, lading } : v.model;
+  v.model = kar ? { ...vol, kar, trailer: len } : { ...vol, vorm, trailer: len, potenSinds: performance.now() };
   v.trailerAngle = k.angle;
   v.trailerSpin = 0;
   v.meshDirty = true;
@@ -66,6 +69,7 @@ function koppel(world, v) {
 
 // X in een voertuig; geeft de melding terug, of null als X hier niets doet.
 export function koppelToets(world, v) {
+  wekBij(world, v.x, v.y, 14); // een oplegger op een terrein staat stil als bevroren beeld
   const heeft = v.model.trailer && isLosseAanhanger(v.model);
   const kan = !heeft && koppelbaar(world, v);
   if (!heeft && !kan) return null;

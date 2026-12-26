@@ -14,6 +14,7 @@ import { airFlags, FL_AIR_SMOKE, FL_AIR_FIRE } from './aircraftdamage.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { VEH_KINDS, MAX_LOOKS, FL_SIREN, FL_HORN, FL_FLAT } from './net/codec.js';
 import { karCode, karUitCode } from './aanhanger.js';
+import { LADINGEN } from './lading.js';
 import { KATALOOG_VERSIE, TRUCK_VORMEN, modelCode, modelUitCode, romSleutel } from './vehicle_catalog.js'; // de modelcode van het catalogusmodel in het uiterlijkrecord (#1460)
 import { lookKind, lookCode, parseLook } from './vehiclelook.js'; // de uiterlijk-tuning in het uiterlijkrecord (epic Autotuning #1155)
 
@@ -205,6 +206,7 @@ export function voertuigUiterlijk(v, id) {
   const kleur2 = v.isBoat ? m.cabin : v.isBus ? m.stripe : (v.isBike || v.isScooter) ? m.rider : null;
   const dents = !v.isBoat && Array.isArray(v.dentLog) ? v.dentLog.slice(-8).map((d) => [+d[0] || 0, +d[1] || 0, +d[2] || 0]) : [];
   const rec = { id, model, fl, len: m.len || 4, wid: m.wid || 1.8, color: hexGetal(m.color, terug), color2: hexGetal(kleur2, 0x2f3a44), extra, dents };
+  if (m.lading) rec.lading = LADINGEN.indexOf(m.lading);
   const kind = lookKind(v);
   const mk = m.mk ? modelCode(m.mk, !!m.mkOud) : 0; // het catalogusmodel: versieveld, modelcode (1 byte) en leeftijd; elke gast tekent dezelfde auto
   if (mk) { rec.mk = mk; rec.mkv = KATALOOG_VERSIE; rec.mkl = Number.isFinite(m.bouwjaar) ? Math.max(0, Math.min(255, 2026 - m.bouwjaar)) : 0; }
@@ -267,6 +269,7 @@ export function uiterlijkSpec(look) {
   if (naam === 'truck' && look.extra > 0 && TRUCK_VORMEN[(look.extra & 31) - 1]) { model.vorm = TRUCK_VORMEN[(look.extra & 31) - 1]; if (look.extra >> 5) model.cab = look.extra >> 5; }
   if (pv.isBus) { model.stripe = hexTekst(look.color2); if (naam === 'bus') { if (look.extra === 1) model.solo = true; else model.trailer = 6.8; } }
   if (pv.isBike && look.extra === HERENFIETS) model.stijl = 'heren';
+  if (LADINGEN[look.lading]) model.lading = LADINGEN[look.lading];
   if (naam === 'aanhanger') { if (look.extra >= LOSSE_OPLEGGER) model.vorm = TRUCK_VORMEN[look.extra - LOSSE_OPLEGGER]; else { karUitCode(model, look.extra); delete model.trailer; } }
   if (/oplegger$/.test(model.vorm || '') && naam === 'truck') model.trailer = 9.5;
   else if (naam !== 'aanhanger' && look.extra > 0 && !pv.isBoat && !pv.isBus && !pv.isBike && !pv.isScooter && naam !== 'truck') karUitCode(model, look.extra);
