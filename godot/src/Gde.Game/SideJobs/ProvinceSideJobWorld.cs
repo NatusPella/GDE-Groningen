@@ -62,6 +62,9 @@ public sealed class ProvinceSideJobWorld(WorldIndex index, Func<double> hour, Fu
     {
         if (_cache.TryGetValue(tile, out var rows)) return rows;
         if (_cache.Count >= CacheSize) _cache.Clear();
-        return _cache[tile] = WorldIndex.Read(index.Tiles[tile]).Roads;
+        return _cache[tile] = ReadRoads(index.Tiles[tile]);
     }
+
+    // a whole tile is parsed for its roads; on a worker, so the garbage stays off the simulation thread
+    private static NavRow[] ReadRoads(WorldTile tile) => Task.Run(() => WorldIndex.Read(tile).Roads).GetAwaiter().GetResult();
 }

@@ -97,7 +97,13 @@ public sealed class LockSystem : ISystem
     public void On(IEvent happened, SimContext context)
     {
         if (happened is not PlayerLeft left || context.Find(left.Player) is { Connected: true }) return;
-        foreach (var l in _locks) l.Queue.RemoveAll(e => e.Player == left.Player);
+        Forget(left.Player);
+    }
+
+    // apart from On: the lambda would otherwise allocate for every event of the game
+    private void Forget(PlayerId player)
+    {
+        foreach (var l in _locks) l.Queue.RemoveAll(e => e.Player == player);
     }
 
     private static void Change(Lock l, LockState state, SimContext context)

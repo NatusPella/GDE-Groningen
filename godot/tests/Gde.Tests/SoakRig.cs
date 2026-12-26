@@ -165,6 +165,7 @@ internal sealed class SoakRig : IDisposable
         session.Economy.Property.AddParcel(new ParcelDef("p-1", "a", 2.5, "vrij", "overig"));
         var field = typeof(Simulation).GetField("_systems", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var systems = (List<ISystem>)field.GetValue(session.Simulation)!;
+        Systems = systems.ToArray();
         for (var i = 0; i < systems.Count; i++)
         {
             if (!_costs.TryGetValue(systems[i].Key, out var cost)) _costs[systems[i].Key] = cost = new SoakCost();
@@ -177,6 +178,9 @@ internal sealed class SoakRig : IDisposable
     }
 
     private Simulation Sim => Session.Simulation;
+
+    /// <summary>Every system of the session, without the measuring wrappers.</summary>
+    public IReadOnlyList<ISystem> Systems { get; private set; } = [];
 
     private void Send(ICommand command) => Sim.Enqueue(command);
 

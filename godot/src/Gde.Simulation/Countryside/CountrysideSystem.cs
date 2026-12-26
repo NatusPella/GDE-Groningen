@@ -13,6 +13,8 @@ namespace Gde.Countryside;
 public sealed partial class CountrysideSystem : ISystem
 {
     private const double TileReach = 320, TileDrop = 700;
+    private const double AheadReach = 600;
+    private const int MaxReadAhead = 32;
     public const double TileMetres = 1000, OriginX = 330, OriginY = 75;
 
     private sealed class Animal
@@ -53,6 +55,8 @@ public sealed partial class CountrysideSystem : ISystem
     private readonly Fields _fields;
     private readonly List<LoadedTile> _tiles = [];
     private readonly HashSet<(int, int)> _empty = [];
+    private readonly Dictionary<(int, int), Task<CountryTile?>> _reading = [];
+    private Task? _ahead;
     private readonly List<Animal> _animals = [];
     private readonly Stack<Animal> _pool = new();
     private readonly List<Seen> _players = [];
@@ -95,6 +99,8 @@ public sealed partial class CountrysideSystem : ISystem
         for (var i = _animals.Count - 1; i >= 0; i--) Release(i);
         _tiles.Clear();
         _empty.Clear();
+        _reading.Clear();
+        _ahead = null;
         _players.Clear();
         _keepers.Clear();
         (_vehicleCount, _nextId) = (0, 1);
@@ -107,6 +113,7 @@ public sealed partial class CountrysideSystem : ISystem
         TrackPlayers(context);
         _vehicleCount = _surroundings?.CopyVehicles(_vehicles) ?? 0;
         StreamTiles();
+        ReadAhead();
         if (context.Tick % 15 == 0)
         {
             StreamHerds();
@@ -186,7 +193,7 @@ public sealed partial class CountrysideSystem : ISystem
             for (var j = TileJ(p.Y - TileReach); j <= TileJ(p.Y + TileReach); j++)
             {
                 if (_empty.Contains((i, j)) || Loaded(i, j)) continue;
-                if (_map.Read(i, j) is not { } tile)
+                if (Fetch(i, j) is not { } tile)
                 {
                     _empty.Add((i, j));
                     continue;
@@ -208,6 +215,33 @@ public sealed partial class CountrysideSystem : ISystem
             foreach (var herd in tile.Herds) Dismiss(herd);
             _tiles.RemoveAt(t);
             return;
+        }
+    }
+
+    // Tiles are parsed on a worker, mostly before anybody is near. When one is added does not change:
+    // who needs a tile that is not there yet waits for it.
+    private CountryTile? Fetch(int i, int j)
+    {
+        if (!_reading.Remove((i, j), out var read)) read = ReadAside(i, j);
+        return read.GetAwaiter().GetResult();
+    }
+
+    private Task<CountryTile?> ReadAside(int i, int j) => Task.Run(() => _map.Read(i, j));
+
+    private void ReadAhead()
+    {
+        if (_ahead is { IsCompleted: false }) return;
+        foreach (var p in _players)
+        {
+            for (var i = TileI(p.X - AheadReach); i <= TileI(p.X + AheadReach); i++)
+            for (var j = TileJ(p.Y - AheadReach); j <= TileJ(p.Y + AheadReach); j++)
+            {
+                if (_empty.Contains((i, j)) || Loaded(i, j) || _reading.ContainsKey((i, j))) continue;
+                // what nobody came for is not kept for ever
+                if (_reading.Count >= MaxReadAhead) _reading.Clear();
+                _ahead = _reading[(i, j)] = ReadAside(i, j);
+                return;
+            }
         }
     }
 

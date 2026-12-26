@@ -15,6 +15,7 @@ public sealed partial class TerrainWorld
     private readonly Dictionary<(int, int), Dictionary<long, RoadProfile>> _profiles = [];
     private readonly List<(int, int)> _drop = [];
     private Point[] _stations = [];
+    private (int, int)? _whole;
 
     public int LoadedTiles { get; private set; }
 
@@ -75,9 +76,7 @@ public sealed partial class TerrainWorld
     {
         var (i, j) = TileOf(x, y);
         // features reach up to a tile beyond their own
-        for (var a = i - 1; a <= i + 1; a++)
-        for (var b = j - 1; b <= j + 1; b++)
-            Tile(a, b);
+        Need(i, j);
     }
 
     /// <summary>Drops the tiles farther than radius (at least 2000 m) from every point that is kept.</summary>
@@ -92,6 +91,7 @@ public sealed partial class TerrainWorld
                 near |= Math.Abs(GridX0 + (key.Item1 + 0.5) * TileM - p.X) <= radius && Math.Abs(GridY0 + (key.Item2 + 0.5) * TileM - p.Y) <= radius;
             if (!near) _drop.Add(key);
         }
+        _whole = null;
         foreach (var key in _drop)
             if (_tiles.Remove(key, out var tile) && tile is not null) LoadedTiles--;
     }
@@ -99,10 +99,36 @@ public sealed partial class TerrainWorld
     private TerrainTile? Tile(int i, int j)
     {
         if (_tiles.TryGetValue((i, j), out var tile)) return tile;
-        tile = Read(i, j);
+        tile = _sources.ContainsKey((i, j)) ? ReadAside(i, j).GetAwaiter().GetResult() : null;
+        Keep(i, j, tile);
+        return tile;
+    }
+
+    private void Keep(int i, int j, TerrainTile? tile)
+    {
         _tiles[(i, j)] = tile;
         if (tile is not null) LoadedTiles++;
-        return tile;
+    }
+
+    // parsing on a worker keeps the garbage off the simulation thread; the answer is the same
+    private Task<TerrainTile?> ReadAside(int i, int j) => Task.Run(() => Read(i, j));
+
+    /// <summary>
+    /// Loads at once what is still missing of the block around a tile that a query is about to walk through:
+    /// side by side the wait is that of one tile, not of nine.
+    /// </summary>
+    private void Need(int i, int j)
+    {
+        if (_whole == (i, j)) return;
+        List<(int I, int J, Task<TerrainTile?> Read)>? reads = null;
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+            if (!_tiles.ContainsKey((a, b)) && _sources.ContainsKey((a, b)))
+                (reads ??= []).Add((a, b, ReadAside(a, b)));
+        if (reads is not null)
+            foreach (var (a, b, read) in reads)
+                Keep(a, b, read.GetAwaiter().GetResult());
+        _whole = (i, j);
     }
 
     private Dictionary<long, RoadProfile> ProfilesOf(int i, int j)
