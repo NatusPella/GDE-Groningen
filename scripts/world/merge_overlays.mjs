@@ -15,6 +15,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import * as G from '../../game/js/gdt.js';
+import { maskReliefRasters, maskSegments } from './reliefmask.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const deflate = (b) => new Uint8Array(zlib.deflateRawSync(b, { level: 9 }));
@@ -125,6 +126,44 @@ export function mergeBlobs(city, overlay, stripped = null) {
   return G.encodeBlob({ i: city.i, j: city.j, flags: city.flags, builder: city.builder, sections });
 }
 
+// Het reliëf van de stadstegels is gemaskeerd (reliefmask.mjs) vóórdat de overlayrijen erin zaten: zonder deze stap houdt de stadskant
+// zijn hoogte onder een weg of water van de overlay, terwijl de provinciekant daar naar 0 zakt (de Europaweg had zo een klif van 6 m op
+// de tegelgrens, #1846). Alleen de kunstwerken en het water van de overlay (rijen uit de id-band) verlagen nog iets; de wegen van de
+// tegel zelf tellen mee als 'keep' (een dijkweg zakt niet naar het water). blobs: Map sleutel -> gedecodeerde stadstegel.
+// Geeft Map sleutel -> nieuwe ruwe bytes, alleen voor tegels waarvan het raster verandert.
+export function maskOverlayRelief(blobs) {
+  const inBand = (r) => typeof r.gid === 'number' && r.gid >= OVERLAY_GID0 && r.gid < OVERLAY_GID0 + OVERLAY_GID_SPAN;
+  const rowsOf = (blob, type) => blob.sections.find((s) => s.type === type)?.rows || [];
+  const withHeights = (blob, type) => {
+    const z = new Map(rowsOf(blob, G.SECTION.HEIGHTS).map((h) => [h.gid, h.z]));
+    return rowsOf(blob, type).map((r) => ({ ...r, z: z.get(r.gid) || r.z }));
+  };
+  const over = { roads: [], rails: [], water: [] }, own = new Map();
+  for (const [k, blob] of blobs) {
+    const roads = withHeights(blob, G.SECTION.ROADS), rails = withHeights(blob, G.SECTION.RAILS);
+    over.roads.push(...roads.filter(inBand));
+    over.rails.push(...rails.filter(inBand));
+    over.water.push(...rowsOf(blob, G.SECTION.WATER).filter(inBand));
+    own.set(k, { roads: roads.filter((r) => !inBand(r)), rails: rails.filter((r) => !inBand(r)) });
+  }
+  const out = new Map();
+  const overlaySegs = maskSegments(over).filter((s) => !s.keep);
+  if (!overlaySegs.length) return out;
+  const keep = maskSegments({ roads: [...own.values()].flatMap((o) => o.roads), rails: [...own.values()].flatMap((o) => o.rails) }).filter((s) => s.keep);
+  const overlayKeep = maskSegments(over).filter((s) => s.keep);
+  const segs = overlaySegs.concat(keep, overlayKeep);
+  for (const [k, blob] of blobs) {
+    const ras = blob.sections.find((s) => s.type === G.SECTION.RASTER);
+    if (!ras) continue;
+    const stats = {};
+    const masked = maskReliefRasters(new Map([[k, ras.raster]]), segs, stats).get(k);
+    if (!stats.lowered) continue;
+    const sections = asSections(blob).map((s) => (s.type === G.SECTION.RASTER ? { ...s, raster: masked } : s));
+    out.set(k, G.encodeBlob({ i: blob.i, j: blob.j, flags: blob.flags, builder: blob.builder, sections }));
+  }
+  return out;
+}
+
 // Een laag (index + pakketten in dir) opnieuw schrijven: `replace` (sleutel -> nieuwe ruwe bytes) wijzigt tegels, de rest wordt als
 // gecomprimeerde plak overgenomen. Alleen pakketten met een wijziging worden herschreven (nieuwe bestandsnaam).
 export function repack(dir, index, replace) {
@@ -180,6 +219,11 @@ export function mergeOverlays(dir, { log = () => {} } = {}) {
     emptied.set(ok, G.encodeBlob({ i: ovBlob.i, j: ovBlob.j, flags: ovBlob.flags, builder: ovBlob.builder, sections: [] }));
     log(`  ${k}: stad ${ce.raw} + overlay ${pe.raw} -> ${merged.length} B`);
   }
+  // ook de buurtegels van een samengevoegde tegel: een kunstwerk reikt tot 250 m ver
+  const decoded = new Map(Object.keys(city.tiles).map((k) => [k, G.decodeBlob(mergedCity.has(k) ? mergedCity.get(k).bytes : slice(city, city.tiles[k]))]));
+  const relief = maskOverlayRelief(decoded);
+  for (const [k, bytes] of relief) mergedCity.set(k, { ...(mergedCity.get(k) || { n: city.tiles[k].n, maxH: city.tiles[k].maxH }), bytes });
+  log(`  reliëf opnieuw gemaskeerd in ${relief.size} stadstegels`);
   const was = Object.values(prov.packs).reduce((a, p) => a + p.size, 0);
   repack(dir, city, new Map([...mergedCity].map(([k, v]) => [k, v.bytes])));
   for (const [k, v] of mergedCity) Object.assign(city.tiles[k], { n: v.n, maxH: v.maxH });

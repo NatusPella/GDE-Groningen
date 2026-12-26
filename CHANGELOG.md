@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Bij de Europaweg zat een klif van zes meter in de weg op de grens van twee stukken kaart; het landschap sluit daar weer aan (vanaf de volgende wereld). Nog niet in beeld bekeken. Samen spelen: de wereld is voor iedereen gelijk.
 
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
