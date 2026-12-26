@@ -8,7 +8,7 @@ import { updateEnterMarker } from './vehicle/entermarker.js';
 import { getGaragesForRender, garagePrompt } from './garages.js';
 import { getHorecaForRender, nearestHorecaSpot, horecaState } from './horeca.js';
 import { shopPrimaryPrompt, shopSecondaryPrompts } from './shops.js';
-import { homePrompt, homeSecondary, isInsideHome } from './home.js';
+import { homePrompt, homeSecondary, isInsideHome, lobbyDoorFirst } from './home.js';
 import { vehicleDisplayLabel } from './vehiclenames.js';
 import { findEnterableVehicle, findBlockedVehicle, distToVehicleBody, lookAngles, facingOffBody, ENTER_REACH } from './vehicle.js';
 import { vehicleCanTakeFocus, vehicleWinsFocus } from './boardfocus.js';
@@ -364,6 +364,7 @@ function findPrimary(world) {
   if (world.missionPrompt && !p.inVehicle) return world.missionPrompt;
   const opstaan = sitPrompt(world, true); // wie zit, hoort alleen 'Opstaan' (#1400)
   if (opstaan) return opstaan;
+  if (lobbyDoorFirst(world)) { const deur = homePrompt(world); if (deur) return deur; } // #1431: E gaat dan naar binnen (player.js), dus het bord zegt dat ook
   if (!p.inVehicle && !p.swimming && !p.water) { const vf = vehicleFocusPrompt(world, p); if (vf) return vf; } // 29-11: vlak naast een voertuig wint instappen
   const train = trainPrompt(world);
   if (train) return train;
