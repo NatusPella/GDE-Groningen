@@ -224,6 +224,12 @@ export function boekGastRonde(id, geld = 0, stand = null) {
   return { voor, na };
 }
 
+// Samen spelen (ADR 0069): werkte wie het spel opende mee aan de baan van een ander (J op Meedoen?), dan telt die ronde ook in zijn eigen
+// voortgang, net als bij een gast (#1609). Zonder dit stond zijn verhaalstap met een dienst (h3x) stil zodra een gast de baan startte.
+export function boekMeeRonde(owner, hostMee, id, geld, stand = null) {
+  return owner && hostMee ? boekGastRonde(id, geld, stand) : null;
+}
+
 export function levelTitle(lvl) {
   return titelVanNiveau(lvl);
 }
@@ -594,7 +600,8 @@ function completeRound(c, res = {}) {
   const gedeeld = world.coopBijbaanBeloning ? world.coopBijbaanBeloning(c.job.id, deelBasis, vak, xp, c.round, owner, Array.isArray(res.coopSlots) ? res.coopSlots : null, stand) : false;
   if (!gedeeld && host && world.coopDeel) world.coopDeel(total, Array.isArray(res.coopSlots) ? { ...loopbaanDeel(vak, deelBasis, xp), slots: res.coopSlots } : loopbaanDeel(vak, deelBasis, xp));
   if (hostMee) loopbaanTel(world, vak, { n: 1, xp, uniek: c.job.id });
-  if (hostMee) { try { recordJobDone(world); } catch (e) { devWarn('g38', e); /* de naam is bonus: het loon staat al */ } }
+  if (host && hostMee) { try { recordJobDone(world); } catch (e) { devWarn('g38', e); /* de naam is bonus: het loon staat al */ } }
+  boekMeeRonde(owner, hostMee, c.job.id, total, stand);
   c.earned += total;
   c.streak++;
   c.round++;
