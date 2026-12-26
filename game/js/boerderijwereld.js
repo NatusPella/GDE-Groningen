@@ -66,7 +66,7 @@ const veldStraal = (maat) => { const h = fieldHalf(maat); return Math.max(VEL_R,
 const rijenVan = (pos, maat) => akkerRijen({ x: pos.x, y: pos.y }, pos.a, { rijen: maat.rijen, len: maat.len });
 export const AFLEVER_R = 22;           // m van de afnemer
 const isLaadmachine = (m) => PC.MACHINE_CATALOGUS[m.type]?.type === 'laadmachine';
-export const TOETS = { pto: 'G', hef: 'T', los: 'X', tank: 'R' };
+export const TOETS = { pto: 'G', hef: 'T', los: 'X', tank: 'R', armOp: 'Z', armNeer: 'X', bakIn: 'komma', bakUit: 'punt' };
 const UREN_PER_S = 24 / DAY_LENGTH_S;  // een speluur is een minuut
 const GROND = { braak: 0x9aa05a, geploegd: 0x5b3e22, cult: 0x7a5a36, gezaaid: 0x6d4c2c, mest: 0x4f3a24, spuit: 0x6a5f38, stoppel: 0xcdb061 };
 // De afnemers staan bij Hoogkerk, op een weg vlakbij (de plek wordt bij de eerste rit op de dichtstbijzijnde weg gelegd). Verzonnen bedrijven.
@@ -1545,7 +1545,7 @@ function bepaalPrompt(w) {
   if (bed.hef) stand.push(`hef ${rig.hef} (${TOETS.hef})`);
   if (bed.pto) stand.push(`aftakas ${rig.pto ? 'aan' : 'uit'} (${TOETS.pto})`);
   if (rig.werktuig) stand.push(`${TOETS.los} los`);
-  if (isLaadmachine(m)) stand.push('arm Z en X', 'bak komma en punt');
+  if (isLaadmachine(m)) stand.push(`arm ${TOETS.armOp}/${TOETS.armNeer}`, `bak ${TOETS.bakIn}/${TOETS.bakUit}`);
   stand.push(`diesel ${pctTxt(M.brandstofPct(m))}`);
   if (m.slijtage >= 30) stand.push(`slijtage ${Math.round(m.slijtage)}%`);
   const naam = impRec ? WT.naamVan(impRec) : WT.naamVan(m);
