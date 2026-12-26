@@ -9,8 +9,8 @@ namespace Gde.Game.Transit;
 public readonly record struct BusStopNear(ServiceLine Line, int Stop, WorldPos Position, double SecondsUntil);
 
 /// <summary>
-/// Public transport on screen: track, platforms and station signs, trains, buses and their stops, the tour boat and the
-/// moving bridge parts. Call <see cref="Tick"/> once after every simulation step and <see cref="Draw"/> once per frame.
+/// Public transport on screen: track, platforms and station signs, trains, buses and their stops, the tour boat, the
+/// moving bridge parts and the air traffic. Call <see cref="Tick"/> once after every simulation step and <see cref="Draw"/> once per frame.
 /// Only shows things; positions follow from the clock and the bridge system, so it is the same for every player.
 /// </summary>
 public sealed class TransitScene
@@ -25,6 +25,9 @@ public sealed class TransitScene
     private readonly TrackMesh _track;
     private readonly BridgeMeshes _bridgeMeshes;
     private readonly Actors _cars, _doubleDeckers, _powerUnits, _buses, _boats;
+    private readonly AirView _air;
+    private int _day;
+    private double _daySeconds;
     private readonly List<TrainPose> _poses = [];
     private readonly ServiceVehicle[] _vehicles = new ServiceVehicle[64];
     private readonly (double MinX, double MinY, double MaxX, double MaxY)[] _busBounds;
@@ -42,6 +45,7 @@ public sealed class TransitScene
         _trains = new TrainTraffic(data);
         _track = new TrackMesh(_root, data);
         _bridgeMeshes = new BridgeMeshes(_root, bridges);
+        _air = new AirView(_root);
         var glass = new Color(0.07f, 0.09f, 0.12f);
         Color dark = new(0.12f, 0.12f, 0.13f), orange = new(0.89f, 0.42f, 0.11f);
         _cars = new Actors(_root, 120, (new Vector3(2.9f, 2.6f, 17.5f), new Vector3(0, 2.2f, 0), null),
@@ -129,6 +133,7 @@ public sealed class TransitScene
     /// <summary>Call once after every simulation step, with the clock and the point the viewer is at.</summary>
     public void Tick(ClockSystem clock, double x, double y)
     {
+        (_day, _daySeconds) = (clock.Day, clock.DaySeconds);
         _cars.Begin();
         _doubleDeckers.Begin();
         _powerUnits.Begin();
@@ -187,8 +192,9 @@ public sealed class TransitScene
     }
 
     /// <summary>Call once per frame. <paramref name="blend"/> is the part of a tick passed since the last step.</summary>
-    public void Draw(double delta, float blend, double x, double y, double originX, double originY)
+    public void Draw(double delta, float blend, double x, double y, double originX, double originY, bool rain = false)
     {
+        _air.Draw(_day, _daySeconds + blend * Simulation.TickSeconds, rain, originX, originY);
         _cars.Draw(blend, originX, originY);
         _doubleDeckers.Draw(blend, originX, originY);
         _powerUnits.Draw(blend, originX, originY);
