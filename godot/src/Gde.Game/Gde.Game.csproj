@@ -7,5 +7,6 @@
     <ProjectReference Include="../Gde.Core/Gde.Core.csproj" />
     <ProjectReference Include="../Gde.World/Gde.World.csproj" />
     <ProjectReference Include="../Gde.Simulation/Gde.Simulation.csproj" />
+    <ProjectReference Include="../Gde.Net/Gde.Net.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,100 @@
+using Gde.Core;
+using Gde.Atlas;
+using Gde.Net;
+
+namespace Gde.Tests;
+
+public static class MapTests
+{
+    private static (Simulation Sim, MapSystem Map) Session(params WorldPos[] players)
+    {
+        var sim = new Simulation();
+        var map = new MapSystem();
+        sim.Add(new VoteSystem());
+        sim.Add(map);
+        for (var i = 0; i < players.Length; i++) sim.Join(new PlayerId(i + 1), "p" + i).Position = players[i];
+        return (sim, map);
+    }
+
+    private static void Steps(Simulation sim, int count)
+    {
+        for (var i = 0; i < count; i++) sim.Step();
+    }
+
+    [Test]
+    public static void FogSurvivesEncoding()
+    {
+        var mask = new FogMask();
+        Check.That(mask.Reveal(0, 0, 160) > 0, "nothing revealed");
+        mask.Reveal(20000, 10000, 750);
+        var copy = FogMask.Decode(mask.Encode())!;
+        Check.Equal(mask.Count, copy.Count);
+        Check.That(copy.IsRevealed(20000, 10000) && !copy.IsRevealed(-20000, 0), "wrong cells");
+        Check.That(FogMask.Decode("nonsense!") is null && FogMask.Decode("AQ==") is null, "damaged data accepted");
+    }
+
+    [Test]
+    public static void EveryPlayerExploresTheirOwnMapAndItIsSaved()
+    {
+        var (sim, map) = Session(new WorldPos(1000, 1000), new WorldPos(20000, 1000));
+        Steps(sim, 31);
+        var (a, b) = (new PlayerId(1), new PlayerId(2));
+        Check.That(map.Fog(a)!.IsRevealed(1000, 1000) && !map.Fog(a)!.IsRevealed(20000, 1000), "player 1");
+        Check.That(map.Fog(b)!.IsRevealed(20000, 1000), "player 2");
+        map.Handle(new SetWaypoint(a, 5, 6), null!);
+        var loaded = new MapSystem();
+        loaded.Load(map.Save());
+        Check.Equal(map.Fog(a)!.Count, loaded.Fog(a)!.Count);
+        Check.Equal(new WorldPos(5, 6), loaded.Waypoint(a)!.Value);
+    }
+
+    [Test]
+    public static void ExploringDoesNotAllocatePerTick()
+    {
+        var (sim, map) = Session(new WorldPos(1000, 1000));
+        Steps(sim, 31);
+        var context = new SimContext(sim);
+        Check.Equal(0L, Check.Allocated(() => map.Tick(context)));
+    }
+
+    [Test]
+    public static void GroupTravelMovesEveryoneAfterTheVote()
+    {
+        var (sim, map) = Session(new WorldPos(10, 10), new WorldPos(50, 50), new WorldPos(90, 90));
+        var station = new Destination("s:Test", "Test", 9000, 8000, true);
+        map.Destinations = new Dictionary<string, Destination> { [station.Id] = station };
+        sim.Enqueue(new ProposeGroupVoteCommand(new PlayerId(1), MapSystem.TravelTopic(station)));
+        Steps(sim, 2);
+        Check.Equal(10.0, sim.Players[0].Position.X, "moved without a majority");
+        sim.Enqueue(new CastVoteCommand(new PlayerId(2), 1, true));
+        Steps(sim, 3);
+        foreach (var player in sim.Players) Check.That(Math.Abs(player.Position.X - 9000) < 5 && player.Position.Y == 8000, "not moved");
+    }
+
+    [Test]
+    public static void BlockedPlayerStaysBehind()
+    {
+        var (sim, map) = Session(new WorldPos(10, 10));
+        map.TravelBlock = _ => new TextKey("map.travel.unknown");
+        map.Handle(new SetWaypoint(new PlayerId(1), 500, 500), null!);
+        sim.Enqueue(new ProposeGroupVoteCommand(new PlayerId(1), MapSystem.TravelToWaypointTopic));
+        Steps(sim, 3);
+        Check.Equal(10.0, sim.Players[0].Position.X);
+    }
+
+    [Test]
+    public static void ProvinceDataLoads()
+    {
+        var world = Check.World();
+        var province = ProvinceData.Load(world);
+        if (province.Pyramid is not { } pyramid) throw new Skip("world without province");
+        Check.That(province.Settlements.Count > 300 && province.Destinations.Values.Any(d => d.Station), "places");
+        Check.That(province.Settlements[0].Kind == SettlementKind.City, "city first");
+        Check.Equal(0, pyramid.LevelFor(0.005));
+        Check.Equal(pyramid.Levels.Count - 1, pyramid.LevelFor(1));
+        foreach (var (x, y) in pyramid.Levels[0].Tiles) Check.That(File.Exists(pyramid.File(0, x, y)), "missing image");
+        var signs = Signposts.Load(world);
+        Check.That(signs.Count > 1000, "signposts");
+        Check.Equal(signs.Count, signs.In(-60000, -60000, 80000, 80000).Count());
+    }
+}

@@ -8,4 +8,8 @@
     <ProjectReference Include="../../src/Gde.Simulation/Gde.Simulation.csproj" />
     <ProjectReference Include="../../src/Gde.Net/Gde.Net.csproj" />
   </ItemGroup>
+  <!-- the engine-free parts of the map; the rest of Gde.Game needs Godot -->
+  <ItemGroup>
+    <Compile Include="../../src/Gde.Game/Map/FogMask.cs;../../src/Gde.Game/Map/MapSystem.cs;../../src/Gde.Game/Map/ProvinceData.cs;../../src/Gde.Game/Map/Signposts.cs" />
+  </ItemGroup>
 </Project>

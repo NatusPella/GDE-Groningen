@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Net;
 
-namespace Gde.Game.Map;
+namespace Gde.Atlas;
 
 public sealed record SetWaypoint(PlayerId Player, double X, double Y) : ICommand;
 
@@ -12,14 +14,45 @@ public sealed record WaypointReached(PlayerId Player) : IEvent;
 /// <summary>Sent by the client that sees its player arrive.</summary>
 public sealed record ArriveAtWaypoint(PlayerId Player) : ICommand;
 
-/// <summary>One waypoint per player, saved; it survives leaving and joining again.</summary>
+/// <summary>The group decided to travel; the client of this player moves to the position.</summary>
+public sealed record Travelled(PlayerId Player, WorldPos To) : IEvent;
+
+public sealed record TravelRefused(PlayerId Player, TextKey Reason) : IEvent;
+
+/// <summary>
+/// Waypoint and explored map per player, saved; both survive leaving and joining again. Fast travel is a group
+/// decision: propose it with <see cref="ProposeGroupVoteCommand"/> and a topic from <see cref="TravelTopic"/>.
+/// </summary>
 public sealed class MapSystem : ISystem
 {
+    private const string TravelPrefix = "travel:", OwnWaypoint = "travel:w";
+    private const int RevealTicks = 15;
+
+    private sealed class Explorer
+    {
+        public FogMask Fog = new();
+        public WorldPos At;
+        public long Tick = -1;
+    }
+
     private readonly Dictionary<PlayerId, WorldPos> _waypoints = [];
+    private readonly Dictionary<PlayerId, Explorer> _explored = [];
 
     public string Key => "map";
 
+    /// <summary>Fixed destinations by id, the same for everyone; set once the province data is read.</summary>
+    public IReadOnlyDictionary<string, Destination> Destinations { get; set; } = new Dictionary<string, Destination>();
+
+    /// <summary>Why a player cannot travel now (wanted, busy, in a vehicle), or null.</summary>
+    public Func<PlayerId, TextKey?>? TravelBlock { get; set; }
+
     public WorldPos? Waypoint(PlayerId player) => _waypoints.TryGetValue(player, out var at) ? at : null;
+
+    public FogMask? Fog(PlayerId player) => _explored.TryGetValue(player, out var explorer) ? explorer.Fog : null;
+
+    public static string TravelTopic(Destination destination) => TravelPrefix + destination.Id;
+
+    public static string TravelToWaypointTopic => OwnWaypoint;
 
     public void Handle(ICommand command, SimContext context)
     {
@@ -37,19 +70,78 @@ public sealed class MapSystem : ISystem
         }
     }
 
-    public void Tick(SimContext context) { }
+    public void Tick(SimContext context)
+    {
+        if (context.Tick % RevealTicks != 0) return;
+        for (var i = 0; i < context.Players.Count; i++)
+        {
+            var player = context.Players[i];
+            // no position before the first move
+            if (!player.Connected || player.Position == default) continue;
+            if (!_explored.TryGetValue(player.Id, out var explorer)) _explored[player.Id] = explorer = new Explorer();
+            var (at, last) = (player.Position, explorer.At);
+            var moved = explorer.Tick < 0 ? 0 : Math.Sqrt((at.X - last.X) * (at.X - last.X) + (at.Y - last.Y) * (at.Y - last.Y));
+            // a jump (fast travel, loading) shows the destination only
+            var radius = moved > FogMask.JumpM ? FogMask.TravelRadius : FogMask.RadiusFor(moved / Math.Max(1, context.Tick - explorer.Tick) / context.Delta);
+            explorer.Fog.Reveal(at.X, at.Y, radius);
+            (explorer.At, explorer.Tick) = (at, context.Tick);
+        }
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is not VoteResolved { Kind: VoteKind.Group, Outcome: VoteOutcome.Yes } vote || !vote.Topic.StartsWith(TravelPrefix)) return;
+        if (Target(vote.Proposer, vote.Topic) is not { } target)
+        {
+            context.Publish(new TravelRefused(vote.Proposer, new TextKey("map.travel.unknown")));
+            return;
+        }
+        var arrived = 0;
+        for (var i = 0; i < context.Players.Count; i++)
+        {
+            var player = context.Players[i];
+            if (!player.Connected) continue;
+            if (TravelBlock?.Invoke(player.Id) is { } why)
+            {
+                context.Publish(new TravelRefused(player.Id, why));
+                continue;
+            }
+            // side by side, not on top of each other
+            var to = new WorldPos(target.X + arrived++ * 1.5, target.Y);
+            player.Position = to;
+            context.Publish(new Travelled(player.Id, to));
+        }
+    }
+
+    private WorldPos? Target(PlayerId proposer, string topic)
+    {
+        if (topic == OwnWaypoint) return Waypoint(proposer);
+        return Destinations.TryGetValue(topic[TravelPrefix.Length..], out var d) ? new WorldPos(d.X, d.Y) : null;
+    }
 
     public JsonNode Save()
     {
         var data = new JsonObject();
-        foreach (var (player, at) in _waypoints) data[player.Value.ToString()] = new JsonArray(at.X, at.Y);
+        foreach (var (player, at) in _waypoints) data[player.Value.ToString(CultureInfo.InvariantCulture)] = new JsonArray(at.X, at.Y);
+        var fog = new JsonObject();
+        foreach (var (player, explorer) in _explored) fog[player.Value.ToString(CultureInfo.InvariantCulture)] = explorer.Fog.Encode();
+        data["fog"] = fog;
         return data;
     }
 
     public void Load(JsonNode data)
     {
         _waypoints.Clear();
-        foreach (var (player, at) in data.AsObject())
-            _waypoints[new PlayerId(int.Parse(player))] = new WorldPos(at![0]!.GetValue<double>(), at[1]!.GetValue<double>());
+        _explored.Clear();
+        foreach (var (key, value) in data.AsObject())
+        {
+            if (key == "fog")
+            {
+                foreach (var (player, text) in value!.AsObject())
+                    if (FogMask.Decode(text!.GetValue<string>()) is { } mask)
+                        _explored[new PlayerId(int.Parse(player, CultureInfo.InvariantCulture))] = new Explorer { Fog = mask };
+            }
+            else _waypoints[new PlayerId(int.Parse(key, CultureInfo.InvariantCulture))] = new WorldPos(value![0]!.GetValue<double>(), value[1]!.GetValue<double>());
+        }
     }
 }
