@@ -1,0 +1,22 @@
+{
+  "net.reject.game": "Dit is niet hetzelfde spel.",
+  "net.reject.protocol": "De ander speelt een andere versie van Samen spelen. Installeer allebei de nieuwste versie en probeer het opnieuw.",
+  "net.reject.version": "Andere versie van het spel. Installeer allebei de nieuwste versie en probeer het opnieuw.",
+  "net.reject.tiles": "De wereldbestanden zijn verschillend. Werk beide spellen bij.",
+  "net.reject.story": "Het verhaal is verschillend. Kies op beide kanten hetzelfde verhaal.",
+  "net.reject.full": "De sessie zit al vol.",
+  "net.reject.password": "Deze sessie heeft een wachtwoord. Vraag het aan wie het spel opende en probeer het opnieuw.",
+  "net.reject.banned": "Je bent uit deze sessie verwijderd. Over tien minuten kun je weer meedoen.",
+  "net.reject.timeout": "De ander antwoordt niet. Staat het spel open en is het klaar met laden? Probeer het over een halve minuut opnieuw.",
+  "net.reject.closed": "De verbinding is gesloten. Zit het spel vol, of is het spel gestopt?",
+  "net.name.tooLong": "De naam is te lang.",
+  "net.name.characters": "In een naam passen letters, cijfers, spaties en . , ' ! ? & ( ) + -",
+  "net.name.address": "Een naam mag geen adres, telefoonnummer of internetadres zijn.",
+  "net.name.forbidden": "Deze naam kan niet: kies een andere. Scheldwoorden, echte merken en namen van echte mensen mogen niet.",
+  "net.name.story": "Kies een eigen naam: deze naam hoort bij het verhaal.",
+  "net.vote.busy": "Er loopt al een stemming. Wacht even.",
+  "net.vote.self": "Je kunt jezelf niet verwijderen. Wil je weg, verlaat dan de sessie.",
+  "net.vote.gone": "Die speler zit niet meer in de sessie.",
+  "net.vote.wait": "Met twee spelers kan een stemming om iemand te verwijderen pas een minuut na de vorige stemming.",
+  "net.vote.cooldown": "Je deed net een voorstel. Na drie minuten mag het weer."
+}
