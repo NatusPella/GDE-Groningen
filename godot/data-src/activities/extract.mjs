@@ -1,0 +1,60 @@
+// Regenerates courses.json, collections.json and fish.json from the JavaScript game (run from anywhere with node).
+import { writeFileSync, readFileSync } from 'node:fs';
+const here = new URL('.', import.meta.url);
+const js = (m) => import(new URL(`../../../game/js/${m}.js`, here));
+const [{ courseHoles }, { ppHoles }, { routePoints, STAMP_R }, { RING_ROUTE }, ring, { STREEKUITDAGING: HL }, { KARTBAAN_TRACK, KARTBAAN_ORIGIN, KARTBAAN_ROT }, vis, { KUNSTWERKEN }, wrak, verken, { HERKENNINGSPUNTEN }, { CITY_EGGS, eggId, eggAnchor }] =
+  await Promise.all(['discgolfrules', 'puttinglogic', 'wandelrules', 'ringroute', 'ringbaan', 'streekuitdaging', 'kartbaanspoor', 'visdata', 'kunst/artworks', 'wrakduiken', 'verkenpunten', 'herkenningspunten', 'cityfinds'].map(js));
+const r = (v) => Math.round(v * 100) / 100;
+const pt = (p) => ({ x: r(p.x), y: r(p.y) });
+const out = (name, data) => writeFileSync(new URL(name, here), JSON.stringify(data) + '\n');
+
+const c = Math.cos(KARTBAAN_ROT), s = Math.sin(KARTBAAN_ROT);
+const kart = [];
+for (let i = 1; i <= 8; i++) {
+  const k = Math.floor((i % 8) * KARTBAAN_TRACK.N / 8), u = KARTBAAN_TRACK.u[k], v = KARTBAAN_TRACK.v[k];
+  kart.push({ x: r(KARTBAAN_ORIGIN.x + c * u - s * v), y: r(KARTBAAN_ORIGIN.y + s * u + c * v) });
+}
+out('courses.json', {
+  discgolf: courseHoles().map((h) => ({ tee: pt(h.tee), basket: pt(h.basket), par: h.par })),
+  pitchputt: ppHoles().map((h) => ({ tee: pt(h.tee), cup: pt(h.cup), par: h.par, slopeDir: h.slope.dir, slopeMag: h.slope.mag, bunkers: h.bunkers.map((b) => ({ ...pt(b), r: b.r })), water: h.water.map((b) => ({ ...pt(b), r: b.r })) })),
+  routes: {
+    wandeling: { radius: STAMP_R, points: routePoints().map(pt) },
+    ringrace: { radius: ring.POORT_REACH, points: ring.POORTEN.map((_, i) => pt(ring.poortPunt(i))).concat([pt({ x: RING_ROUTE[0][0], y: RING_ROUTE[0][1] })]) },
+    hogelandrit: { radius: HL.radius, points: HL.checkpoints.map(pt) },
+    kartbaan: { radius: 12, points: kart },
+  },
+});
+
+out('fish.json', {
+  waters: vis.WATERTYPE_IDS, tables: vis.TABELLEN,
+  species: vis.SOORTEN.map((f) => ({ id: f.id, kg: f.kg, window: f.venster, rarity: f.zeldzaam, time: f.tijd === 'nacht' ? 'night' : f.tijd === 'schemer' ? 'dusk' : null, rain: !!f.regen })),
+});
+
+const landmarks = JSON.parse(readFileSync(new URL('../../../game/landmarkkits.json', here), 'utf8'));
+const marks = Array.isArray(landmarks) ? landmarks : landmarks.kits || landmarks.landmarks || [];
+const texts = {};
+const item = (set, id, naam, extra) => { texts[`activities.item.${set}.${id}`] = naam; return { id, ...extra }; };
+const sets = {
+  kunstwerken: { radius: 22, items: KUNSTWERKEN.map((k) => item('kunstwerken', k.id, k.naam, { ...pt(k), radius: r(Math.max(14, Math.min(40, 22 + (k.b || 0) * 0.8))) })) },
+  wrakvondsten: { radius: wrak.DUIK_R, dive: true, items: wrak.duikplekken().map((p) => item('wrakvondsten', p.vondst.id, p.vondst.naam, { x: p.x, y: p.y, depth: p.wrak.diepteM - 1 })) },
+  herkenningspunten: { radius: 40, items: HERKENNINGSPUNTEN.map((h) => item('herkenningspunten', h.id, h.naam, pt(h))) },
+  uitkijkpunten: { radius: 30, items: verken.uitkijkpunten(marks).map((u) => item('uitkijkpunten', u.streek, u.naam, pt(u))) },
+};
+// eggs hang off map anchors (map meta); only their ids are known here, the world places them
+sets.eierballen = { radius: 2.5, items: CITY_EGGS.map((e) => item('eierballen', eggId(e.key), e.title || e.titel || eggId(e.key), { anchor: e.at || e.key })) };
+sets.geheimen = { radius: 4, items: [
+  ['kamer', 'Het kamertje onder de Martinitoren', 215.34, -0.6, 100],
+  ['ufo', 'UFO boven Zernike', -1917.64, -2032.32, 50, 190, 'night'],
+  ['peerd', 'Het Peerd op de Martinitoren', 214.32, 10.4, 50, 150, 'night'],
+  ['jelle', 'Een Fries tuintje', 284.55, -205.31, 25],
+  ['automaat', 'De geheime eierbalautomaat', 103.16, 149.63, 25],
+  ['bankje', 'Het bankje', 246.64, -65.94, 25],
+  ['eendjes', 'De badeendjesrace', 105.79, -710.1, 25],
+  ['fiets', 'Een fiets in een boom', -1980.48, -2015.21, 25, 18],
+].map(([id, naam, x, y, reward, radius, time]) => item('geheimen', id, naam, { x, y, reward, ...(radius ? { radius } : {}), ...(time ? { time } : {}) })) };
+out('collections.json', sets);
+
+const textFile = new URL('../../text/activities.nl.json', here);
+const hand = JSON.parse(readFileSync(new URL('text.base.nl.json', here), 'utf8'));
+writeFileSync(textFile, JSON.stringify({ ...hand, ...texts }, null, 2) + '\n');
+console.log(Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, v.items.length])));
