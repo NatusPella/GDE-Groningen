@@ -495,6 +495,12 @@ function moveTest(resolve, surface, sub, tol, speed) {
 }
 
 export const DISMOUNT_NEAR_M = 80;
+// Wijst de marker naar een voertuig (de missie wil je erin, bv. de bus van 'Even pinnen'), dan vervalt "even te voet" uit het
+// afstap-vangnet: anders stapte de bot in en meteen weer uit, tot zijn instappogingen op waren en hij naast de bus bleef staan.
+export function onFootUntilFor(until, target) {
+  return target && target.vehicle ? 0 : until || 0;
+}
+
 export function dismountWhenStuck(veh, goalDist) {
   if (!veh || veh.plane || veh.heli || veh.boat) return false;
   return Number.isFinite(goalDist) && goalDist < DISMOUNT_NEAR_M;
