@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Android-app: een spel exporteren werkt nu. Je kiest zelf waar het bestand komt (#1610).
+- App op de telefoon: een spel exporteren werkt nu. Je kiest zelf waar het bestand komt (#1610).
 
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
