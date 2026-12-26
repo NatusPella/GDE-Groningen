@@ -1,0 +1,426 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.World;
+using Rules = Gde.Police.PoliceRules;
+
+namespace Gde.Police;
+
+/// <summary>
+/// Wanted level per player: offences, sight, search and cool down, arrest, fines and speed cameras.
+/// The units that do the chasing are in PoliceUnits.cs.
+/// </summary>
+public sealed partial class PoliceSystem : ISystem
+{
+    private readonly IWallet _wallet;
+    private readonly IPoliceSurroundings _surroundings;
+    private readonly SpeedCamera[] _cameras;
+    private readonly bool[] _broken;
+    private readonly List<PlayerFile> _files = [];
+
+    public PoliceSystem(IWallet wallet, IPoliceSurroundings? surroundings = null, NavGraph? roads = null,
+        PoliceSettings? settings = null, SpeedCamera[]? cameras = null)
+    {
+        _wallet = wallet;
+        _surroundings = surroundings ?? new OpenSurroundings();
+        _router = roads is null ? null : new RoadRouter(roads);
+        Settings = settings ?? PoliceSettings.Normal;
+        _cameras = cameras ?? (roads is null ? [] : SpeedCameras.Place(roads));
+        _broken = new bool[_cameras.Length];
+        for (var i = 0; i < _units.Length; i++) _units[i] = new Unit();
+    }
+
+    public string Key => "police";
+
+    /// <summary>A choice of the whole group, saved by whoever owns the difficulty options.</summary>
+    public PoliceSettings Settings { get; set; }
+
+    public IReadOnlyList<SpeedCamera> Cameras => _cameras;
+    public bool CameraBroken(int camera) => _broken[camera];
+
+    public PoliceStatus Status(PlayerId player)
+    {
+        if (Find(player) is not { } f) return default;
+        var phase = f.Stars == 0 ? PolicePhase.Calm : f.Searching ? PolicePhase.Search : PolicePhase.Chase;
+        var cooldown = f.Stars == 0 ? 0 : f.Decay / (Rules.Level(f.Stars).Cooldown * Settings.Escape);
+        var need = f.BustMode == 2 ? Rules.CarBustTime : Rules.FootBustTime;
+        return new PoliceStatus(f.Stars, phase, f.LastSeen, f.SearchCenter, f.SearchRadius, cooldown, f.BustMode == 0 ? 0 : Math.Min(1, f.BustTime / need));
+    }
+
+    private static double Now(SimContext context) => context.Tick * context.Delta;
+
+    private PlayerFile? Find(PlayerId player)
+    {
+        for (var i = 0; i < _files.Count; i++)
+            if (_files[i].Player == player) return _files[i];
+        return null;
+    }
+
+    private PlayerFile File(PlayerId player)
+    {
+        var file = Find(player);
+        if (file is null) _files.Add(file = new PlayerFile(player, _cameras.Length));
+        return file;
+    }
+
+    public void Tick(SimContext context)
+    {
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            var player = players[i];
+            var file = File(player.Id);
+            if (!player.Connected)
+            {
+                // nothing runs while away: no escaping by leaving, no arrest of an absent player
+                file.Forget();
+                file.BustTime = 0;
+                file.BustMode = 0;
+                continue;
+            }
+            file.Observe(player.Position, context.Delta);
+            CheckCameras(file, player, context);
+            CheckWitnessCall(file, player, context);
+            if (file.Stars == 0) continue;
+            UpdateSearch(file, player, context);
+            if (file.Stars == 0) continue;
+            Spawn(file, player, context);
+            UpdateArrest(file, player, context);
+        }
+        UpdateUnits(context);
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        switch (happened)
+        {
+            case PlayerJoined joined: File(joined.Player); break;
+            case CrimeCommitted crime: Offence(crime, context); break;
+            case SpeedCameraDamaged damaged when damaged.Camera >= 0 && damaged.Camera < _broken.Length:
+                _broken[damaged.Camera] = damaged.Broken;
+                break;
+        }
+    }
+
+    private void SetStars(PlayerFile file, int stars, SimContext context)
+    {
+        stars = Math.Clamp(stars, 0, Rules.MaxStars);
+        if (stars == file.Stars) return;
+        var previous = file.Stars;
+        file.Stars = stars;
+        file.Decay = 0;
+        if (stars == 0) file.ClearSearch();
+        context.Publish(new WantedChanged(file.Player, stars, previous));
+    }
+
+    // ---- offences (crime.js) ----
+
+    private void Offence(CrimeCommitted crime, SimContext context)
+    {
+        if (context.Find(crime.Player) is not { } player) return;
+        var file = File(crime.Player);
+        var now = Now(context);
+        var seen = PoliceSees(crime.Where);
+
+        if (crime.Kind == CrimeKind.Speeding)
+        {
+            Speeding(file, player, crime.Where, context);
+            return;
+        }
+        if (crime.Kind == CrimeKind.Burglary)
+        {
+            // the resident phoned it in: a high level at once, and a search at the address
+            var raised = file.Stars < Rules.BurglaryStars;
+            SetStars(file, Math.Max(file.Stars, Rules.BurglaryStars), context);
+            if (raised) context.Publish(new PoliceNotice(file.Player, PoliceText.WhyBurglary));
+            if (seen) MarkSeen(file, player);
+            else
+            {
+                Describe(file);
+                StartSearch(file, crime.Where, Rules.Level(1).SearchRadius);
+            }
+            return;
+        }
+
+        file.Heat = Math.Max(0, file.Heat - Math.Max(0, now - file.HeatAt) * Rules.HeatCoolPerSecond);
+        file.HeatAt = now;
+        file.Heat += Rules.Severity(crime.Kind) * (seen ? 2 : 1) * Math.Clamp(_surroundings.Pressure(file.Player), 1, 1.5);
+        if (file.Heat < Rules.StarHeat)
+        {
+            if (seen && file.Stars > 0) MarkSeen(file, player);
+            return;
+        }
+
+        var witness = !seen && _surroundings.WitnessNear(crime.Where, Rules.WitnessQuiet * Settings.WitnessRange);
+        if (seen || (witness && file.Heat >= Rules.RampageHeat))
+        {
+            var why = !seen ? PoliceText.WhyRampage : crime.Kind switch
+            {
+                CrimeKind.Collision => PoliceText.WhyCollision,
+                CrimeKind.Theft => PoliceText.WhyTheft,
+                _ => PoliceText.WhyAssault,
+            };
+            file.Heat = seen ? Rules.StarHeat * 0.4 : 0;
+            if (file.Stars < Rules.MaxStars) context.Publish(new PoliceNotice(file.Player, why));
+            SetStars(file, file.Stars + 1, context);
+            if (seen) MarkSeen(file, player);
+            else
+            {
+                file.LastSeen = crime.Where;
+                Describe(file);
+            }
+        }
+        else if (witness && file.Stars == 0 && !file.Calling)
+        {
+            file.Calling = true;
+            file.CallAt = now + Rules.CallMin + context.Random.NextDouble() * (Rules.CallMax - Rules.CallMin);
+            file.CallWhere = crime.Where;
+            file.CallNeedsVehicle = crime.Kind == CrimeKind.Theft && _surroundings.InVehicle(file.Player);
+            file.CallAppearance = _surroundings.Appearance(file.Player);
+            Describe(file);
+            context.Publish(new PoliceNotice(file.Player, PoliceText.WitnessCalling));
+        }
+    }
+
+    private void CheckWitnessCall(PlayerFile file, Player player, SimContext context)
+    {
+        if (!file.Calling) return;
+        if (file.Stars > 0)
+        {
+            file.Calling = false;
+            return;
+        }
+        if (Now(context) < file.CallAt) return;
+        file.Calling = false;
+        // a call about a stolen car only counts while the thief is still in it
+        if (file.CallNeedsVehicle && (!_surroundings.InVehicle(file.Player) || _surroundings.Appearance(file.Player) != file.CallAppearance)) return;
+        file.Heat = 0;
+        context.Publish(new PoliceNotice(file.Player, PoliceText.WhyWitness));
+        SetStars(file, 1, context);
+        file.LastSeen = file.CallWhere;
+    }
+
+    // ---- sight, search and cool down (wantedlevels.js, police.js updateSearch) ----
+
+    private bool Sees(Unit unit, WorldPos where)
+    {
+        var range = unit.Kind switch
+        {
+            PoliceUnitKind.Foot => Rules.SeeRangeFoot,
+            PoliceUnitKind.Helicopter => Rules.HeliSeeRadius,
+            _ => Rules.SeeRangeCar,
+        };
+        return unit.Position.DistanceTo(where) < range && (unit.Kind == PoliceUnitKind.Helicopter || _surroundings.SightClear(unit.Position, where));
+    }
+
+    private bool PoliceSees(WorldPos where)
+    {
+        for (var i = 0; i < _units.Length; i++)
+            if (_units[i].Active && Sees(_units[i], where)) return true;
+        return false;
+    }
+
+    private void MarkSeen(PlayerFile file, Player player)
+    {
+        file.LastSeen = player.Position;
+        if (file.Speed > 0.5) (file.Heading, file.HasHeading) = (file.Direction, true);
+        file.Unseen = 0;
+        file.Seen = true;
+        file.Searching = false;
+        file.Decay = 0;
+        Describe(file);
+    }
+
+    private void Describe(PlayerFile file)
+    {
+        file.Described = _surroundings.Appearance(file.Player);
+        file.DescribedInVehicle = _surroundings.InVehicle(file.Player);
+    }
+
+    private void StartSearch(PlayerFile file, WorldPos at, double radius)
+    {
+        file.LastSeen = file.SearchCenter = at;
+        file.Searching = true;
+        file.Seen = false;
+        file.Unseen = Rules.Level(file.Stars).LoseAfter * Settings.Escape;
+        file.SearchRadius = radius * Settings.SearchRadius;
+        file.Decay = 0;
+        file.SightTimer = 1;
+    }
+
+    private void UpdateSearch(PlayerFile file, Player player, SimContext context)
+    {
+        var delta = context.Delta;
+        file.SightTimer -= delta;
+        if (file.SightTimer <= 0)
+        {
+            file.SightTimer = Rules.SightInterval;
+            file.Seen = PoliceSees(player.Position);
+        }
+        if (file.Seen)
+        {
+            MarkSeen(file, player);
+            return;
+        }
+
+        var level = Rules.Level(file.Stars);
+        var inVehicle = _surroundings.InVehicle(file.Player);
+        var appearance = _surroundings.Appearance(file.Player);
+
+        // another vehicle out of sight costs a star, once per vehicle and not too often
+        if (file.Searching && file.DescribedInVehicle && inVehicle && appearance != file.Described
+            && (!file.HasSwapped || appearance != file.Swapped) && Now(context) - file.SwappedAt >= Rules.SwapCooldown)
+        {
+            (file.Swapped, file.HasSwapped, file.SwappedAt) = (appearance, true, Now(context));
+            context.Publish(new PoliceNotice(file.Player, file.Stars > 1 ? PoliceText.Swapped : PoliceText.Escaped));
+            SetStars(file, file.Stars - 1, context);
+            return;
+        }
+
+        file.Unseen += delta;
+        if (!file.Searching)
+        {
+            if (file.Unseen < level.LoseAfter * Settings.Escape) return;
+            file.Searching = true;
+            file.SearchCenter = file.LastSeen;
+            file.SearchRadius = level.SearchRadius * Settings.SearchRadius;
+            file.Decay = 0;
+        }
+        file.SearchRadius = Math.Max(Rules.SearchMinRadius, file.SearchRadius - level.Shrink * delta);
+        var outside = player.Position.DistanceTo(file.SearchCenter) > file.SearchRadius;
+        var mismatch = appearance != file.Described || inVehicle != file.DescribedInVehicle;
+        file.Decay += delta * (outside ? 2 : 1) * (mismatch ? Rules.MismatchDecay : 1);
+        if (file.Decay < level.Cooldown * Settings.Escape) return;
+        if (file.Stars == 1) context.Publish(new PoliceNotice(file.Player, PoliceText.Escaped));
+        SetStars(file, file.Stars - 1, context);
+    }
+
+    // ---- arrest (police.js updateBust) ----
+
+    private void UpdateArrest(PlayerFile file, Player player, SimContext context)
+    {
+        var mode = 0;
+        if (!_surroundings.CannotBeArrested(file.Player))
+        {
+            var inVehicle = _surroundings.InVehicle(file.Player);
+            if (file.Speed < (inVehicle ? Rules.CarBustMaxSpeed : Rules.FootBustMaxSpeed))
+            {
+                for (var i = 0; i < _units.Length && mode == 0; i++)
+                {
+                    var u = _units[i];
+                    if (!u.Active || u.Kind == PoliceUnitKind.Helicopter) continue;
+                    var d = u.Position.DistanceTo(player.Position);
+                    if (u.Kind == PoliceUnitKind.Foot) { if (d < (inVehicle ? Rules.CarBustCopRange : Rules.FootBustRange)) mode = inVehicle ? 2 : 1; }
+                    else if (inVehicle && u.Speed <= 3 && d < Rules.CarBustCarRange) mode = 2;
+                }
+            }
+        }
+        if (mode == 0)
+        {
+            file.BustTime = Math.Max(0, file.BustTime - context.Delta * 2);
+            if (file.BustTime == 0) (file.BustMode, file.BustWarned) = (0, false);
+            return;
+        }
+        if (file.BustMode != mode) file.BustTime = 0;
+        file.BustMode = mode;
+        file.BustTime += context.Delta;
+        if (mode == 2 && !file.BustWarned && file.BustTime > 0.6)
+        {
+            file.BustWarned = true;
+            context.Publish(new PoliceNotice(file.Player, PoliceText.BoxedIn));
+        }
+        if (file.BustTime >= (mode == 2 ? Rules.CarBustTime : Rules.FootBustTime)) Arrest(file, player, context);
+    }
+
+    private void Arrest(PlayerFile file, Player player, SimContext context)
+    {
+        var stars = file.Stars;
+        var fine = _surroundings.ArrestIsFree(file.Player) ? 0 : Rules.BustFine(stars, _wallet.Balance(file.Player), Settings.Fines);
+        if (fine > 0 && !_wallet.TrySpend(file.Player, fine, PoliceText.FineArrest, context)) fine = 0;
+        file.Heat = 0;
+        file.Calling = false;
+        SetStars(file, 0, context);
+        context.Publish(new PoliceNotice(file.Player, PoliceText.Arrested));
+        context.Publish(new PlayerArrested(file.Player, stars, fine, player.Position));
+    }
+
+    // ---- traffic fines (offences.js, flitspaal.js) ----
+
+    private long Charge(PlayerFile file, TextKey reason, SimContext context)
+    {
+        var fine = Math.Min(Rules.SpeedFine, _wallet.Balance(file.Player));
+        if (fine <= 0 || !_wallet.TrySpend(file.Player, fine, reason, context)) return 0;
+        context.Publish(new PlayerFined(file.Player, fine, reason));
+        return fine;
+    }
+
+    /// <summary>Speeding reported by the traffic system counts only when an officer is watching.</summary>
+    private void Speeding(PlayerFile file, Player player, WorldPos where, SimContext context)
+    {
+        var now = Now(context);
+        if (now - file.SpeedingAt < Rules.SpeedingCooldown || _surroundings.ExemptFromSpeeding(file.Player)) return;
+        var watched = false;
+        for (var i = 0; i < _units.Length && !watched; i++)
+        {
+            var u = _units[i];
+            watched = u.Active && u.Position.DistanceTo(where) < Rules.SpeedingWatchRange && _surroundings.SightClear(u.Position, where);
+        }
+        if (!watched) return;
+        file.SpeedingAt = now;
+        context.Publish(new PoliceNotice(player.Id, PoliceText.Speeding));
+        Charge(file, PoliceText.FineSpeeding, context);
+    }
+
+    private void CheckCameras(PlayerFile file, Player player, SimContext context)
+    {
+        if (_cameras.Length == 0 || !_surroundings.InVehicle(file.Player) || _surroundings.ExemptFromSpeeding(file.Player)) return;
+        var kmh = file.Speed * 3.6;
+        var now = Now(context);
+        for (var i = 0; i < _cameras.Length; i++)
+        {
+            var camera = _cameras[i];
+            var limit = camera.LimitKmh > 0 ? camera.LimitKmh : Rules.CameraFlatLimitKmh;
+            if (_broken[i] || kmh <= limit + Rules.SpeedMarginKmh || now - file.CameraLast[i] < Rules.CameraCooldown) continue;
+            if (SegmentDistance(camera.Position, file.Previous, player.Position) > Rules.CameraRadius) continue;
+            file.CameraLast[i] = now;
+            if (!file.CameraWarned[i])
+            {
+                file.CameraWarned[i] = true;
+                context.Publish(new PoliceNotice(file.Player, PoliceText.CameraWarning));
+            }
+            else if (Charge(file, PoliceText.FineCamera, context) > 0)
+                context.Publish(new PoliceNotice(file.Player, PoliceText.CameraFine));
+        }
+    }
+
+    private static double SegmentDistance(WorldPos p, WorldPos a, WorldPos b)
+    {
+        var (dx, dy) = (b.X - a.X, b.Y - a.Y);
+        var length = dx * dx + dy * dy;
+        var t = length < 1e-9 ? 0 : Math.Clamp(((p.X - a.X) * dx + (p.Y - a.Y) * dy) / length, 0, 1);
+        return p.DistanceTo(new WorldPos(a.X + dx * t, a.Y + dy * t));
+    }
+
+    // ---- save ----
+
+    /// <summary>Units are not saved: they drive in again from out of sight.</summary>
+    public JsonNode Save()
+    {
+        var players = new JsonArray();
+        foreach (var file in _files) players.Add(file.Save());
+        var broken = new JsonArray();
+        for (var i = 0; i < _broken.Length; i++)
+            if (_broken[i]) broken.Add(i);
+        return new JsonObject { ["players"] = players, ["broken"] = broken };
+    }
+
+    public void Load(JsonNode data)
+    {
+        _files.Clear();
+        for (var i = 0; i < _units.Length; i++) _units[i].Active = false;
+        Array.Clear(_broken);
+        foreach (var saved in data["players"]!.AsArray())
+            File(new PlayerId(saved!["player"]!.GetValue<int>())).Load(saved);
+        foreach (var camera in data["broken"]!.AsArray())
+            if (camera!.GetValue<int>() is var i && i >= 0 && i < _broken.Length) _broken[i] = true;
+    }
+}

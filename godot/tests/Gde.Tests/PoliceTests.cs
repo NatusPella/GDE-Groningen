@@ -1,0 +1,364 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Police;
+using Gde.World;
+
+namespace Gde.Tests;
+
+public static class PoliceTests
+{
+    private static readonly PlayerId One = new(1), Two = new(2);
+
+    private sealed class Wallet : IWallet
+    {
+        public readonly Dictionary<PlayerId, long> Money = [];
+        public long Balance(PlayerId player) => Money.GetValueOrDefault(player);
+        public void Earn(PlayerId player, long amount, TextKey reason, SimContext context) => Money[player] = Balance(player) + amount;
+        public bool TrySpend(PlayerId player, long amount, TextKey reason, SimContext context)
+        {
+            if (Balance(player) < amount) return false;
+            Money[player] = Balance(player) - amount;
+            return true;
+        }
+    }
+
+    private sealed class Surroundings : IPoliceSurroundings
+    {
+        public bool Blind, Witness, Vehicle;
+        public int Look;
+        public bool SightClear(WorldPos from, WorldPos to) => !Blind;
+        public bool WitnessNear(WorldPos where, double range) => Witness;
+        public bool InVehicle(PlayerId player) => Vehicle;
+        public int Appearance(PlayerId player) => Look;
+    }
+
+    private sealed class Game
+    {
+        public readonly Wallet Wallet = new();
+        public readonly Surroundings Around = new();
+        public readonly PoliceSystem Police;
+        public readonly Core.Simulation Sim;
+        public readonly List<IEvent> Events = [];
+
+        public Game(SpeedCamera[]? cameras = null, NavGraph? roads = null, ulong seed = 7, int players = 1)
+        {
+            Police = new PoliceSystem(Wallet, Around, roads, cameras: cameras);
+            Sim = new Core.Simulation(seed);
+            Sim.Add(Police);
+            for (var i = 1; i <= players; i++)
+            {
+                Sim.Join(new PlayerId(i), "speler " + i);
+                Wallet.Money[new PlayerId(i)] = 1000;
+                Move(new PlayerId(i), (i - 1) * 2000, 0);
+            }
+            Step();
+        }
+
+        public void Step(int ticks = 1)
+        {
+            for (var i = 0; i < ticks; i++)
+            {
+                Sim.Step();
+                Events.AddRange(Sim.LastEvents);
+            }
+        }
+
+        public void Run(double seconds) => Step((int)Math.Round(seconds / Core.Simulation.TickSeconds));
+        public void Move(PlayerId player, double x, double y) => Sim.Enqueue(new MoveCommand(player, new WorldPos(x, y), 0));
+
+        public void Crime(PlayerId player, CrimeKind kind)
+        {
+            Sim.Publish(new CrimeCommitted(player, kind, Sim.Find(player)!.Position));
+            Step();
+        }
+
+        public int Stars(PlayerId player) => Police.Status(player).Stars;
+
+        public List<PoliceUnitView> Units()
+        {
+            var units = new List<PoliceUnitView>();
+            for (var i = 0; i < Police.UnitSlots; i++)
+                if (Police.TryGetUnit(i, out var u)) units.Add(u);
+            return units;
+        }
+
+        public bool Noticed(PlayerId player, TextKey text) => Events.Any(e => e is PoliceNotice n && n.Player == player && n.Text == text);
+
+        /// <summary>A star from a witness: the only way in without police around.</summary>
+        public void Star(PlayerId player)
+        {
+            Around.Witness = true;
+            Crime(player, CrimeKind.Theft);
+            Run(PoliceRules.CallMax + 1);
+            Around.Witness = false;
+        }
+    }
+
+    [Test]
+    public static void UnseenCrimeWithoutWitnessGivesNothing()
+    {
+        var g = new Game();
+        g.Crime(One, CrimeKind.Theft);
+        g.Run(20);
+        Check.Equal(0, g.Stars(One));
+        Check.Equal(0, g.Units().Count);
+    }
+
+    [Test]
+    public static void WitnessCallsAfterAWhile()
+    {
+        var g = new Game();
+        g.Around.Witness = true;
+        g.Crime(One, CrimeKind.Theft);
+        g.Run(PoliceRules.CallMin - 1);
+        Check.Equal(0, g.Stars(One));
+        Check.That(g.Noticed(One, PoliceText.WitnessCalling), "no warning while calling");
+        g.Run(PoliceRules.CallMax - PoliceRules.CallMin + 2);
+        Check.Equal(1, g.Stars(One));
+    }
+
+    [Test]
+    public static void SeenCrimeAddsAStarAndSmallOffenceWarnsFirst()
+    {
+        var g = new Game();
+        g.Star(One);
+        g.Run(1);
+        var unit = g.Units()[0];
+        g.Move(One, unit.Position.X + 3, unit.Position.Y);
+        g.Step();
+        g.Crime(One, CrimeKind.Collision);
+        Check.Equal(1, g.Stars(One), "one bump is a warning");
+        g.Crime(One, CrimeKind.Collision);
+        Check.Equal(2, g.Stars(One));
+    }
+
+    [Test]
+    public static void OutOfSightSearchesAndCoolsDown()
+    {
+        var g = new Game();
+        g.Star(One);
+        g.Around.Blind = true;
+        g.Run(6);
+        Check.Equal(PolicePhase.Search, g.Police.Status(One).Phase);
+        g.Run(12);
+        Check.Equal(0, g.Stars(One));
+        Check.That(g.Noticed(One, PoliceText.Escaped), "no escape notice");
+        g.Run(31);
+        Check.Equal(0, g.Units().Count);
+    }
+
+    [Test]
+    public static void AnotherVehicleOutOfSightDropsAStar()
+    {
+        var g = new Game();
+        g.Around.Vehicle = true;
+        g.Around.Look = 1;
+        g.Star(One);
+        g.Around.Blind = true;
+        g.Run(6);
+        g.Around.Look = 2;
+        g.Step();
+        Check.Equal(0, g.Stars(One));
+        Check.That(g.Noticed(One, PoliceText.Escaped), "no notice");
+    }
+
+    [Test]
+    public static void StandingStillGetsArrestedAndFined()
+    {
+        var g = new Game();
+        g.Star(One);
+        g.Run(90);
+        Check.That(g.Events.OfType<PlayerArrested>().Any(a => a.Player == One && a.Stars == 1 && a.Fine == 60), "not arrested");
+        Check.Equal(940L, g.Wallet.Balance(One));
+        Check.Equal(0, g.Stars(One));
+    }
+
+    [Test]
+    public static void StoppedCarGetsBoxedIn()
+    {
+        var g = new Game();
+        g.Around.Vehicle = true;
+        g.Star(One);
+        g.Run(90);
+        Check.That(g.Events.OfType<PlayerArrested>().Any(), "not arrested in the car");
+    }
+
+    [Test]
+    public static void FineRules()
+    {
+        Check.Equal(40L, PoliceRules.BustFine(3, 200));
+        Check.Equal(300L, PoliceRules.BustFine(5, 100_000));
+        Check.Equal(150L, PoliceRules.BustFine(5, 100_000, PoliceSettings.Relaxed.Fines));
+        Check.Equal(0L, PoliceRules.BustFine(2, -5));
+    }
+
+    [Test]
+    public static void TwoPlayersKeepTheirOwnLevelAndUnits()
+    {
+        var g = new Game(players: 2);
+        g.Star(One);
+        g.Run(2);
+        Check.Equal(1, g.Stars(One));
+        Check.Equal(0, g.Stars(Two));
+        Check.That(g.Units().Count > 0 && g.Units().All(u => u.Target == One), "units follow the wanted player");
+        g.Star(Two);
+        g.Run(1);
+        Check.Equal(1, g.Stars(Two));
+        Check.That(g.Units().Any(u => u.Target == Two), "no units for the second player");
+    }
+
+    [Test]
+    public static void LeavingFreezesTheLevelAndJoiningLaterStartsClean()
+    {
+        var g = new Game(players: 2);
+        g.Star(One);
+        g.Sim.Leave(One);
+        g.Step(2);
+        Check.That(g.Units().All(u => u.Target != One), "units stay behind");
+        g.Around.Blind = true;
+        g.Run(60);
+        Check.Equal(1, g.Stars(One), "no escape by leaving");
+        g.Sim.Join(new PlayerId(3), "drie");
+        g.Step();
+        Check.Equal(0, g.Stars(new PlayerId(3)));
+        g.Sim.Join(One, "speler 1");
+        g.Run(30);
+        Check.Equal(0, g.Stars(One), "search runs again after rejoining");
+    }
+
+    [Test]
+    public static void BurglaryCallStartsASearchAtTheAddress()
+    {
+        var g = new Game();
+        g.Crime(One, CrimeKind.Burglary);
+        Check.Equal(PoliceRules.BurglaryStars, g.Stars(One));
+        Check.Equal(PolicePhase.Search, g.Police.Status(One).Phase);
+    }
+
+    [Test]
+    public static void SpeedCameraWarnsThenFines()
+    {
+        var g = new Game(cameras: [new SpeedCamera(new WorldPos(300, 0), 50)]);
+        g.Around.Vehicle = true;
+        void Pass()
+        {
+            for (var x = 0.0; x <= 600; x += 30 * Core.Simulation.TickSeconds)
+            {
+                g.Move(One, x, 0);
+                g.Step();
+            }
+        }
+        Pass();
+        Check.That(g.Noticed(One, PoliceText.CameraWarning), "no warning");
+        Check.Equal(1000L, g.Wallet.Balance(One));
+        g.Move(One, 0, 0);
+        g.Run(16);
+        Pass();
+        Check.Equal(955L, g.Wallet.Balance(One));
+        g.Sim.Publish(new SpeedCameraDamaged(0, true));
+        g.Move(One, 0, 0);
+        g.Run(16);
+        Pass();
+        Check.Equal(955L, g.Wallet.Balance(One));
+    }
+
+    [Test]
+    public static void SaveAndLoadKeepTheChase()
+    {
+        var a = new Game(players: 2);
+        a.Star(One);
+        a.Around.Blind = true;
+        a.Run(7);
+        var text = a.Sim.Save().ToJsonString();
+        var b = new Game(players: 2);
+        b.Sim.Load(JsonNode.Parse(text)!.AsObject());
+        Check.Equal(a.Police.Status(One) with { ArrestProgress = 0 }, b.Police.Status(One));
+        Check.Equal(0, b.Stars(Two));
+        // and a save that was never turned into text
+        b.Sim.Load(a.Sim.Save());
+        Check.Equal(1, b.Stars(One));
+    }
+
+    [Test]
+    public static void SameSeedSameChase()
+    {
+        static string Play()
+        {
+            var g = new Game(players: 2, seed: 42);
+            g.Around.Vehicle = true;
+            g.Star(One);
+            g.Star(Two);
+            for (var i = 0; i < 300; i++)
+            {
+                g.Move(One, i * 0.6, 0);
+                g.Step();
+            }
+            return string.Join("|", g.Units().Select(u => u.ToString())) + g.Sim.Save().ToJsonString();
+        }
+        Check.Equal(Play(), Play());
+    }
+
+    private static NavGraph Grid()
+    {
+        var graph = new NavGraph();
+        for (var i = -10; i <= 10; i++)
+        for (var j = -10; j < 10; j++)
+        {
+            foreach (var (a, b) in new[] { (new NavNode(i * 50, j * 50), new NavNode(i * 50, (j + 1) * 50)), (new NavNode(j * 50, i * 50), new NavNode((j + 1) * 50, i * 50)) })
+            {
+                graph.AddEdge(a, b, 50, 50, Access.Car | Access.Foot);
+                graph.AddEdge(b, a, 50, 50, Access.Car | Access.Foot);
+            }
+        }
+        return graph;
+    }
+
+    [Test]
+    public static void UnitsDriveTheRoadsToThePlayer()
+    {
+        var g = new Game(roads: Grid());
+        g.Star(One);
+        g.Run(1);
+        Check.That(g.Units().Count > 0, "no units");
+        foreach (var u in g.Units())
+            Check.That(Math.Abs(u.Position.X / 50 - Math.Round(u.Position.X / 50)) < 0.05 || Math.Abs(u.Position.Y / 50 - Math.Round(u.Position.Y / 50)) < 0.05, $"off the road: {u.Position}");
+        g.Run(60);
+        Check.That(g.Events.OfType<PlayerArrested>().Any(), "never arrived");
+        Check.That(g.Police.Cameras.Count is > 0 and <= 12, "cameras");
+    }
+
+    [Test]
+    public static void ChaseTickDoesNotAllocate()
+    {
+        var g = new Game(roads: Grid(), players: 2);
+        g.Around.Vehicle = true;
+        g.Star(One);
+        g.Star(Two);
+        // high enough for motors, roadblocks and the helicopter
+        var save = g.Sim.Save();
+        foreach (var p in save["systems"]!["police"]!["players"]!.AsArray()) p!["stars"] = 5;
+        g.Sim.Load(JsonNode.Parse(save.ToJsonString())!.AsObject());
+        g.Sim.Join(One, "een");
+        g.Sim.Join(Two, "twee");
+        g.Around.Blind = true;
+        g.Run(2);
+        var bytes = Check.Allocated(() =>
+        {
+            for (var i = 0; i < 30; i++) g.Sim.Step();
+        });
+        Check.That(g.Units().Count > 5, "nothing to measure");
+        Check.Equal(0L, bytes, "bytes per 30 ticks:");
+    }
+
+    [Test]
+    public static void EveryTextKeyHasDutchText()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Directory.Build.props"))) root = root.Parent;
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root!.FullName, "text", "police.nl.json")));
+        var keys = typeof(PoliceText).GetFields().Select(f => ((TextKey)f.GetValue(null)!).Id).ToHashSet();
+        var texts = json.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet();
+        Check.That(keys.SetEquals(texts), "keys and texts differ: " + string.Join(", ", keys.Union(texts).Except(keys.Intersect(texts))));
+    }
+}

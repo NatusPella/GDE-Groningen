@@ -1,0 +1,123 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Police;
+
+/// <summary>Everything the police remember about one player. Times are simulation seconds.</summary>
+internal sealed class PlayerFile
+{
+    private const int Trail = 8;
+
+    public PlayerFile(PlayerId player, int cameras)
+    {
+        Player = player;
+        CameraWarned = new bool[cameras];
+        CameraLast = new double[cameras];
+        Array.Fill(CameraLast, Never);
+    }
+
+    public const double Never = -1e9;
+
+    public readonly PlayerId Player;
+    public int Stars;
+    public double Heat, HeatAt;
+
+    public bool Searching, Seen, HasHeading;
+    public WorldPos LastSeen, SearchCenter;
+    public double SearchRadius, Unseen, Decay, SightTimer, Heading;
+
+    public int Described, Swapped;
+    public bool DescribedInVehicle, HasSwapped;
+    public double SwappedAt = Never;
+
+    public bool Calling;
+    public double CallAt;
+    public WorldPos CallWhere;
+    public bool CallNeedsVehicle;
+    public int CallAppearance;
+
+    public double BustTime;
+    public int BustMode; // 0 none, 1 on foot, 2 in a vehicle
+    public bool BustWarned;
+
+    public double SpeedingAt = Never;
+    public readonly bool[] CameraWarned;
+    public readonly double[] CameraLast;
+
+    public double NextCar, NextFoot, NextMotor, NextRoadblock;
+
+    // movement over the last few ticks: players only report positions
+    private readonly WorldPos[] _trail = new WorldPos[Trail];
+    private int _samples, _next;
+    public double Speed, Direction;
+    public WorldPos Previous;
+
+    public void Observe(WorldPos position, double delta)
+    {
+        Previous = _samples == 0 ? position : _trail[(_next + Trail - 1) % Trail];
+        if (Previous.DistanceTo(position) > 25) _samples = 0; // teleported
+        if (_samples == 0) Previous = position;
+        var oldest = _samples == 0 ? position : _trail[_samples < Trail ? (_next + Trail - _samples) % Trail : _next];
+        var span = Math.Max(1, _samples) * delta;
+        Speed = oldest.DistanceTo(position) / span;
+        if (Speed > 0.5) Direction = Math.Atan2(position.Y - oldest.Y, position.X - oldest.X);
+        _trail[_next] = position;
+        _next = (_next + 1) % Trail;
+        if (_samples < Trail) _samples++;
+    }
+
+    public void Forget() => (_samples, Speed) = (0, 0);
+
+    public void ClearSearch()
+    {
+        Searching = Seen = HasHeading = false;
+        SearchRadius = Unseen = Decay = 0;
+        HasSwapped = false;
+        BustTime = 0;
+        BustMode = 0;
+        BustWarned = false;
+    }
+
+    public JsonObject Save()
+    {
+        var cameras = new JsonArray();
+        for (var i = 0; i < CameraWarned.Length; i++)
+            if (CameraWarned[i]) cameras.Add(new JsonObject { ["i"] = i, ["at"] = CameraLast[i] });
+        return new JsonObject
+        {
+            ["player"] = Player.Value, ["stars"] = Stars, ["heat"] = Heat, ["heatAt"] = HeatAt,
+            ["searching"] = Searching, ["hasHeading"] = HasHeading, ["heading"] = Heading,
+            ["seenX"] = LastSeen.X, ["seenY"] = LastSeen.Y, ["centerX"] = SearchCenter.X, ["centerY"] = SearchCenter.Y,
+            ["radius"] = SearchRadius, ["unseen"] = Unseen, ["decay"] = Decay,
+            ["described"] = Described, ["describedInVehicle"] = DescribedInVehicle,
+            ["swapped"] = Swapped, ["hasSwapped"] = HasSwapped, ["swappedAt"] = SwappedAt,
+            ["calling"] = Calling, ["callAt"] = CallAt, ["callX"] = CallWhere.X, ["callY"] = CallWhere.Y,
+            ["callNeedsVehicle"] = CallNeedsVehicle, ["callAppearance"] = CallAppearance,
+            ["speedingAt"] = SpeedingAt, ["cameras"] = cameras,
+        };
+    }
+
+    public void Load(JsonNode data)
+    {
+        double Number(string name) => data[name]!.GetValue<double>();
+        bool Flag(string name) => data[name]!.GetValue<bool>();
+        int Whole(string name) => data[name]!.GetValue<int>();
+        Stars = Math.Clamp(Whole("stars"), 0, PoliceRules.MaxStars);
+        (Heat, HeatAt) = (Number("heat"), Number("heatAt"));
+        (Searching, HasHeading, Heading) = (Flag("searching"), Flag("hasHeading"), Number("heading"));
+        LastSeen = new WorldPos(Number("seenX"), Number("seenY"));
+        SearchCenter = new WorldPos(Number("centerX"), Number("centerY"));
+        (SearchRadius, Unseen, Decay) = (Number("radius"), Number("unseen"), Number("decay"));
+        (Described, DescribedInVehicle) = (Whole("described"), Flag("describedInVehicle"));
+        (Swapped, HasSwapped, SwappedAt) = (Whole("swapped"), Flag("hasSwapped"), Number("swappedAt"));
+        (Calling, CallAt, CallWhere) = (Flag("calling"), Number("callAt"), new WorldPos(Number("callX"), Number("callY")));
+        (CallNeedsVehicle, CallAppearance) = (Flag("callNeedsVehicle"), Whole("callAppearance"));
+        SpeedingAt = Number("speedingAt");
+        foreach (var camera in data["cameras"]!.AsArray())
+        {
+            var i = camera!["i"]!.GetValue<int>();
+            if (i < 0 || i >= CameraWarned.Length) continue;
+            (CameraWarned[i], CameraLast[i]) = (true, camera["at"]!.GetValue<double>());
+        }
+    }
+}
