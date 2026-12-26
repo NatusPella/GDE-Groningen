@@ -1,0 +1,19 @@
+{
+ "maxHealth": 100,
+ "maxArmor": 100,
+ "downedSeconds": 4,
+ "shotJitter": 0.0267,
+ "npcHealth": 30,
+ "npcForgetSeconds": 60,
+ "explosionSelfBlast": 60,
+ "exhaustionPerSecond": 2,
+ "lowHealth": 25,
+ "lowHealthSlowest": 0.7,
+ "pvp": {"toggleCooldown": 10, "protectSeconds": 6, "maxDamage": 60, "attemptNoticeSeconds": 5},
+ "block": {"maxSeconds": 2, "recoverSeconds": 0.35, "factor": 0.2},
+ "combo": {"window": 0.8, "factors": [1, 1.15, 1.4], "thirdKnock": 0.2},
+ "hunger": {"hungryAfter": 12, "starvingAt": 18, "slowest": 0.88, "bonus": 1.08, "maxHours": 48, "maxBonusHours": 1.5},
+ "foodBonusHours": {"krentenbol": 0.4, "koffie": 0.6, "drop": 0.3, "energie": 1.5, "kroket": 1.5, "frikandel": 1.5, "eierbal": 1.5, "oorlog": 1.5, "kapsalon": 1.5},
+ "difficultyDamage": {"ontspannen": 0.85, "standaard": 1, "uitdagend": 1.1},
+ "drops": {"lifeSeconds": 120, "reach": 1.7, "rounds": {"waterpistool": 30, "pistol": 12, "klomp": 0, "bezem": 0, "fietspomp": 0}}
+}
