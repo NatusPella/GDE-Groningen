@@ -178,8 +178,124 @@ function fitOf(v, fit, H) {
   return { wr: 0.32, belt: H * 0.55, roof: H, hood: H * 0.55, deck: H * 0.55, xA: L / 2 - 0.5, xB: L / 4, xC: -L / 4, xD: -L / 2 + 0.3, fw: L / 2 - 0.9, rw: -L / 2 + 1.0, car: false };
 }
 
+// Een fiets rechtop op het dak: twee ringen als wielen en een ruitframe ertussen. y = het dak.
+function roofBike(A, cx, y, frame) {
+  const r = 0.24;
+  const tube = (ax, ay, bx, by, col) => A.rotBox(cx + (ax + bx) / 2, y + (ay + by) / 2, 0, Math.hypot(bx - ax, by - ay), 0.035, 0.035, col, Math.atan2(by - ay, bx - ax));
+  for (const w of [-0.38, 0.38]) for (let k = 0; k < 10; k++) {
+    const a = (k * Math.PI) / 5, b = a + Math.PI / 5;
+    tube(w + Math.cos(a) * r, r + Math.sin(a) * r, w + Math.cos(b) * r, r + Math.sin(b) * r, 0x1f2022);
+  }
+  tube(-0.38, r, -0.04, r - 0.02, frame); // liggende achtervork
+  tube(-0.38, r, -0.16, 0.52, frame);
+  tube(-0.04, r - 0.02, -0.18, 0.56, frame); // zitbuis
+  tube(-0.16, 0.5, 0.24, 0.54, frame); // bovenbuis
+  tube(-0.04, r - 0.02, 0.26, 0.48, frame); // schuine buis
+  tube(0.38, r, 0.22, 0.62, frame); // voorvork
+  tube(-0.26, 0.57, -0.1, 0.57, 0x1f2022); // zadel
+  tube(0.14, 0.64, 0.28, 0.64, 0x1f2022); // stuur
+  A.box(cx + 0.21, y + 0.64, 0, 0.04, 0.03, 0.3, 0x1f2022);
+}
+
+// Strepen en banden die op het echte plaatwerk liggen: per 10 cm het oppervlak opzoeken, ruiten en wielkasten overslaan.
+function stripesOnSkin(A, kind, col, surf, f, L, hw) {
+  const STAP = 0.1, hl = L / 2;
+  const top = (z, breed) => {
+    for (let x = -hl + 0.04; x < hl - 0.04 - 1e-6; x += STAP) {
+      const x1 = Math.min(hl - 0.04, x + STAP), a = surf.top(x, z), b = surf.top(x1, z);
+      if (a === null || b === null || Math.abs(a - b) > 0.12 || (kind === 'hood' && x < f.xA)) continue;
+      const rgb = hexRgb(col), z0 = z - breed / 2, z1 = z + breed / 2, t = 0.012;
+      A.quad([x, a + t, z1], [x1, b + t, z1], [x1, b + t, z0], [x, a + t, z0], [0, 1, 0], rgb, WHITE_UV);
+    }
+  };
+  if (kind === 'racing') { top(-0.17, 0.2); top(0.17, 0.2); return; }
+  if (kind === 'hood') { top(0, 0.5); return; }
+  const y0 = f.belt * 0.55, R = f.wr + 0.07;
+  const bands = kind === 'duo' ? [[y0 - 0.1, 0.07], [y0 + 0.06, 0.07]] : kind === 'checker' ? [[y0 - 0.035, 0.07], [y0 + 0.035, 0.07]] : [[y0, 0.16]];
+  for (const s of [1, -1]) bands.forEach(([y, h], j) => {
+    let k = 0;
+    for (let x = -L * 0.45; x < L * 0.45 - 1e-6; x += STAP, k++) {
+      const x1 = x + STAP;
+      if (y - h / 2 < f.wr + R && [f.fw, f.rw].some((w) => x1 > w - R && x < w + R)) continue;
+      const a = surf.side(x, y, s), b = surf.side(x1, y, s);
+      if (a === null || b === null || Math.abs(a - b) > 0.12) continue;
+      const rgb = hexRgb(kind === 'checker' && (k + j) % 2 ? 0x1f2022 : col), za = s * (Math.abs(a) + 0.008), zb = s * (Math.abs(b) + 0.008);
+      const y1 = y - h / 2, y2 = y + h / 2;
+      if (s > 0) A.quad([x, y1, za], [x1, y1, zb], [x1, y2, zb], [x, y2, za], [0, 0, 1], rgb, WHITE_UV);
+      else A.quad([x1, y1, zb], [x, y1, za], [x, y2, za], [x1, y2, zb], [0, 0, -1], rgb, WHITE_UV);
+    }
+  });
+}
+
+// De vier soorten koplampen, om de echte lamp heen (m = { x, y, z, w, h } van de lamp op de romp).
+function lampOnSkin(A, kind, col, m, s) {
+  const x = m.x + 0.012;
+  if (kind === 'halo') {
+    const w = m.w + 0.08, h = m.h + 0.08, d = 0.03;
+    for (const dy of [-h / 2, h / 2]) A.box(x, m.y + dy, m.z, 0.03, d, w + d, col);
+    for (const dz of [-w / 2, w / 2]) A.box(x, m.y, m.z + dz, 0.03, h, d, col);
+  } else if (kind === 'angry') {
+    A.box(x, m.y, m.z, 0.02, m.h, m.w, col);
+    A.rotBox(x + 0.01, m.y + m.h / 2 + 0.01, m.z, 0.03, 0.05, m.w * 1.15, 0x1f2022, -s * 0.3, 'x'); // de schuine wenkbrauw
+  } else if (kind === 'slit') {
+    A.box(x, m.y, m.z, 0.02, m.h + 0.01, m.w + 0.01, 0x1f2022);
+    A.box(x + 0.012, m.y + 0.01, m.z, 0.02, 0.035, m.w * 1.1, col);
+  } else A.box(x, m.y, m.z - s * 0.05, 0.03, m.h * 1.3, m.w * 1.35, col);
+}
+
+// Het echte oppervlak van de gebouwde auto (romp en losse deuren, zonder wielen), in de coördinaten van de romp.
+function surfaceOf(body) {
+  const tris = [];
+  body.updateWorldMatrix(true, true);
+  const inv = body.matrixWorld.clone().invert(), m = new THREE.Matrix4(), p = new THREE.Vector3();
+  body.traverse((o) => {
+    const g = o.isMesh && o.geometry, P = g && g.attributes.position;
+    if (!P || /^look|wheel|wiel|naden/i.test(o.name)) return;
+    m.multiplyMatrices(inv, o.matrixWorld);
+    const idx = g.index, col = g.attributes.color, n = idx ? idx.count : P.count;
+    for (let i = 0; i < n; i += 3) {
+      const id = [0, 1, 2].map((k) => (idx ? idx.getX(i + k) : i + k));
+      const v = id.map((j) => p.fromBufferAttribute(P, j).applyMatrix4(m).toArray());
+      const gr = Array.isArray(o.material) ? g.groups.find((q) => i >= q.start && i < q.start + q.count) : null;
+      const licht = !!col && col.getX(id[0]) > 0.5 && col.getY(id[0]) > 0.5 && col.getZ(id[0]) > 0.4;
+      tris.push({ v, g: gr ? gr.materialIndex : 0, licht });
+    }
+  });
+  // snijpunt van een rechte langs as k met de driehoek; (i, j) zijn de twee andere assen
+  const hit = (t, i, j, k, a, b) => {
+    const [p0, p1, p2] = t.v;
+    const d = (p1[j] - p2[j]) * (p0[i] - p2[i]) + (p2[i] - p1[i]) * (p0[j] - p2[j]);
+    if (Math.abs(d) < 1e-9) return null;
+    const u = ((p1[j] - p2[j]) * (a - p2[i]) + (p2[i] - p1[i]) * (b - p2[j])) / d;
+    const w = ((p2[j] - p0[j]) * (a - p2[i]) + (p0[i] - p2[i]) * (b - p2[j])) / d;
+    return u < -1e-4 || w < -1e-4 || u + w > 1.0001 ? null : u * p0[k] + w * p1[k] + (1 - u - w) * p2[k];
+  };
+  const best = (i, j, k, a, b, dir) => {
+    let out = null, glas = false;
+    for (const t of tris) {
+      const h = hit(t, i, j, k, a, b);
+      if (h !== null && (out === null || h * dir > out * dir)) { out = h; glas = t.g === 1; }
+    }
+    return glas ? null : out;
+  };
+  return {
+    top: (x, z) => best(0, 2, 1, x, z, 1),
+    side: (x, y, s) => { const z = best(0, 1, 2, x, y, s); return z !== null && z * s > 0.3 ? z : null; },
+    lamp(s) {
+      let x = -Infinity;
+      const pts = [];
+      for (const t of tris) if (t.g === 2 && t.licht) for (const q of t.v) if (q[0] > 0 && q[2] * s > 0.2) { pts.push(q); x = Math.max(x, q[0]); }
+      const voor = pts.filter((q) => q[0] > x - 0.2);
+      if (!voor.length) return null;
+      const ys = voor.map((q) => q[1]), zs = voor.map((q) => q[2]);
+      const y0 = Math.min(...ys), y1 = Math.max(...ys), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      return { x, y: (y0 + y1) / 2, z: (z0 + z1) / 2, w: z1 - z0, h: y1 - y0 };
+    },
+  };
+}
+
 // De bouwstenen van één look; geeft een Acc met dozen en stickers (alles in lokale voertuigcoördinaten, +x vooruit).
-export function buildAddons(look, kind, v, fit, H = 1.6) {
+export function buildAddons(look, kind, v, fit, H = 1.6, surf = null) {
   const L = v.model.len || 4, W = v.model.wid || 1.8, hl = L / 2, hw = W / 2;
   const f = fitOf(v, fit, H);
   const body = hexNum(v.model.color) ?? 0x9aa3ad;
@@ -191,7 +307,8 @@ export function buildAddons(look, kind, v, fit, H = 1.6) {
   // strepen: banen die de ruiten overslaan, op 1 cm van het plaatwerk
   if (has('stripe')) {
     const col = c2 ?? 0xf3ead3, t = 0.014;
-    if (look.stripe === 'racing' && f.car) {
+    if (surf && f.car) stripesOnSkin(A, look.stripe, col, surf, f, L, hw);
+    else if (look.stripe === 'racing' && f.car) {
       for (const z of [-0.17, 0.17]) {
         A.box((f.xA + hl) / 2, f.hood + t, z, hl - f.xA - 0.05, 0.012, 0.2, col);
         A.box((f.xB + f.xC) / 2, f.roof + t, z, f.xB - f.xC, 0.012, 0.2, col);
@@ -234,7 +351,7 @@ export function buildAddons(look, kind, v, fit, H = 1.6) {
     // Alle delen overlappen de romp (geen zwevende planken) en laten de wielen vrij (#1549).
     const R = f.wr + 0.09, wheels = [f.fw, f.rw];
     const kit = look.kit === 'wide' ? shade(body, 0.85) : accent;
-    A.box(hl - 0.02, 0.3, 0, 0.22, 0.2, W * 0.94, DARK); // de lip voor: sluit op de onderkant van de neus aan
+    A.box(hl - 0.1, 0.27, 0, 0.24, 0.08, W * 0.9, DARK); // de lip voor: sluit op de onderkant van de neus aan
     const gap = Math.max(0.3, (f.fw - f.rw) - 2 * R - (look.kit === 'wide' ? 0.3 : 0.1));
     for (const s of [1, -1]) A.box((f.fw + f.rw) / 2, 0.31, s * (hw - 0.005), gap, 0.2, 0.1, kit); // drempel: onderrand van de flank
     if (look.kit === 'wide') for (const s of [1, -1]) for (const x of wheels) A.archBand(x, f.wr, R, R + 0.1, hw - 0.01, hw + 0.06, s, kit);
@@ -248,8 +365,8 @@ export function buildAddons(look, kind, v, fit, H = 1.6) {
     }
   }
   if (f.car && has('diffuser') && look.diffuser === 'on') {
-    A.box(-hl + 0.12, 0.17, 0, 0.5, 0.05, W * 0.7, DARK);
-    for (let k = -2; k <= 2; k++) A.box(-hl + 0.1, 0.2, k * W * 0.15, 0.4, 0.12, 0.03, DARK);
+    A.box(-hl + 0.2, 0.25, 0, 0.34, 0.05, W * 0.66, DARK);
+    for (let k = -2; k <= 2; k++) A.box(-hl + 0.14, 0.23, k * W * 0.14, 0.24, 0.08, 0.03, DARK);
   }
   if (f.car && has('roof')) {
     const cx = (f.xB + f.xC) / 2, len = Math.max(0.8, (f.xB - f.xC) * 0.9);
@@ -259,10 +376,7 @@ export function buildAddons(look, kind, v, fit, H = 1.6) {
       for (const z of [-W * 0.38, W * 0.38]) for (const x of [cx - len * 0.38, cx + len * 0.38]) A.box(x, f.roof + 0.04, z, 0.06, 0.06, 0.06, DARK);
     } else if (look.roof === 'bike') {
       for (const x of [cx - len * 0.3, cx + len * 0.3]) A.box(x, f.roof + 0.05, 0, 0.05, 0.05, W * 0.7, DARK);
-      for (const x of [cx - 0.4, cx + 0.4]) A.box(x, f.roof + 0.34, 0.05, 0.08, 0.52, 0.03, 0x2a2b2d);
-      A.box(cx, f.roof + 0.4, 0.05, 0.9, 0.04, 0.04, c2 ?? 0xd93f3f);
-      A.rotBox(cx - 0.1, f.roof + 0.4, 0.05, 0.6, 0.04, 0.04, c2 ?? 0xd93f3f, 0.9);
-      A.box(cx + 0.45, f.roof + 0.66, 0.05, 0.05, 0.04, 0.4, DARK);
+      roofBike(A, cx, f.roof + 0.08, c2 ?? 0xd93f3f);
     } else if (look.roof === 'surf') {
       A.box(cx, f.roof + 0.1, 0, len * 1.05, 0.05, 0.42, c2 ?? 0x4fb3ff);
       A.box(cx, f.roof + 0.14, 0, len * 1.0, 0.012, 0.06, 0xf3ead3);
@@ -282,11 +396,15 @@ export function buildAddons(look, kind, v, fit, H = 1.6) {
   if (f.car && has('lamps')) {
     const col = hexNum(look.lampColor) ?? 0xf2efe4, y = f.hood - 0.12, x = hl + 0.018;
     for (const s of [1, -1]) {
-      const z = s * hw * 0.62;
-      if (look.lamps === 'halo') { A.box(x, y, z, 0.03, 0.2, 0.2, col); A.box(x + 0.01, y, z, 0.02, 0.12, 0.12, shade(col, 0.4)); }
-      else if (look.lamps === 'angry') A.rotBox(x, y + 0.04, z, 0.03, 0.1, 0.36, col, -s * 0.35, 'x');
-      else if (look.lamps === 'slit') A.box(x, y + 0.03, z, 0.03, 0.06, 0.34, col);
-      else A.box(x, y, z, 0.03, 0.14, 0.3, col);
+      const m = surf && surf.lamp(s);
+      if (m) lampOnSkin(A, look.lamps, col, m, s);
+      else {
+        const z = s * hw * 0.62;
+        if (look.lamps === 'halo') { A.box(x, y, z, 0.03, 0.2, 0.2, col); A.box(x + 0.01, y, z, 0.02, 0.12, 0.12, shade(col, 0.4)); }
+        else if (look.lamps === 'angry') A.rotBox(x, y + 0.04, z, 0.03, 0.1, 0.36, col, -s * 0.35, 'x');
+        else if (look.lamps === 'slit') A.box(x, y + 0.03, z, 0.03, 0.06, 0.34, col);
+        else A.box(x, y, z, 0.03, 0.14, 0.3, col);
+      }
     }
   } else if (f.car && has('lampColor')) {
     const col = hexNum(look.lampColor);
@@ -552,7 +670,7 @@ export function applyVehicleLook(group, v, fit = null) {
     applyRims(group, look, kind);
     const key = ['ov', kind, v.model.name || '', v.model.len, v.model.wid, v.model.color, look.finish ? '' : '', lookSig(look)].join('|');
     const fit2 = fit && ud.wheelRadius ? { ...fit, wr: ud.wheelRadius } : fit; // de wielkasten volgen de wielmaat van dit model
-    const geo = cached(key, () => buildAddons(look, kind, v, fit2, H).geometry());
+    const geo = cached(key, () => buildAddons(look, kind, v, fit2, H, fit2 && (look.stripe || look.lamps) ? surfaceOf(body) : null).geometry());
     if (geo.attributes.position.count) {
       const mesh = new THREE.Mesh(geo, addonMaterial());
       mesh.name = 'lookOverlay';
