@@ -1,0 +1,47 @@
+using Gde.Core;
+
+namespace Gde.Vehicles;
+
+/// <summary>Seat -1 means: the driver seat if free, otherwise the first free seat.</summary>
+public sealed record EnterVehicle(PlayerId Player, EntityId Vehicle, int Seat = -1) : ICommand;
+
+public sealed record ExitVehicle(PlayerId Player) : ICommand;
+
+public sealed record SwitchSeat(PlayerId Player, int Seat) : ICommand;
+
+/// <summary>
+/// Input that stays in force until the next one; only the driver's counts. Ground and water: Throttle
+/// (negative brakes, then reverses), Steer (positive is right), Brake (handbrake or wheel brake), Sprint.
+/// Plane: Throttle moves the lever, Steer rolls, Pitch, Yaw is the rudder. Helicopter: Throttle flies
+/// forward or back, Steer turns, Pitch climbs or sinks, Yaw slides sideways.
+/// </summary>
+public sealed record DriveCommand(PlayerId Player, double Throttle = 0, double Steer = 0, double Brake = 0, double Pitch = 0,
+    double Yaw = 0, bool Sprint = false, bool Assist = true, bool Horn = false, int Flaps = 0, bool GearDown = true) : ICommand;
+
+/// <summary>Couples the nearest matching trailer behind the driven vehicle, or uncouples the towed one.</summary>
+public sealed record ToggleTrailer(PlayerId Player) : ICommand;
+
+/// <summary>Fills the tank of the vehicle the player sits in, or stands next to, at a place that sells fuel.</summary>
+public sealed record Refuel(PlayerId Player, double MaxLitres = double.MaxValue) : ICommand;
+
+public sealed record VehicleEntered(PlayerId Player, EntityId Vehicle, int Seat) : IEvent;
+
+public sealed record VehicleExited(PlayerId Player, EntityId Vehicle) : IEvent;
+
+public sealed record VehicleRefused(PlayerId Player, TextKey Reason) : IEvent;
+
+/// <summary>Strength 0..1, for camera shake, sound and sparks.</summary>
+public sealed record VehicleImpact(EntityId Vehicle, WorldPos Where, double Strength) : IEvent;
+
+public sealed record VehicleDisabled(EntityId Vehicle) : IEvent;
+
+/// <summary>People and props within the blast are the concern of their own systems.</summary>
+public sealed record VehicleExploded(EntityId Vehicle, WorldPos Where) : IEvent;
+
+public sealed record VehicleWrecked(EntityId Vehicle) : IEvent;
+
+public sealed record TyrePunctured(EntityId Vehicle) : IEvent;
+
+public sealed record FuelEmpty(EntityId Vehicle) : IEvent;
+
+public sealed record AircraftLanded(EntityId Vehicle, bool Hard) : IEvent;

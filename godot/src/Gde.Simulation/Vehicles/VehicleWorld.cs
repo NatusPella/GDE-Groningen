@@ -1,0 +1,32 @@
+namespace Gde.Vehicles;
+
+public enum Surface { Road, Grass, Water, OpenWater, Runway }
+
+/// <summary>A wall segment (radius 0) or a round obstacle (A equals B). Top is an absolute height.</summary>
+public readonly record struct Obstacle(double Ax, double Ay, double Bx, double By, double Radius = 0, double Top = double.PositiveInfinity)
+{
+    public static Obstacle Circle(double x, double y, double radius, double top = double.PositiveInfinity) => new(x, y, x, y, radius, top);
+}
+
+/// <summary>What vehicles need to know about the world. Implementations must not allocate.</summary>
+public interface IVehicleWorld
+{
+    /// <summary>Writes obstacles within radius of the point into found and returns how many.</summary>
+    int Obstacles(double x, double y, double radius, Span<Obstacle> found);
+
+    Surface SurfaceAt(double x, double y) => Surface.Road;
+
+    double GroundHeight(double x, double y) => 0;
+
+    /// <summary>0..1, lower on a wet road.</summary>
+    double Grip(double x, double y) => 1;
+
+    /// <summary>Price per litre where fuel is sold here, 0 elsewhere.</summary>
+    double FuelPrice(double x, double y) => 0;
+}
+
+/// <summary>Flat, dry, empty road.</summary>
+public sealed class EmptyVehicleWorld : IVehicleWorld
+{
+    public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => 0;
+}

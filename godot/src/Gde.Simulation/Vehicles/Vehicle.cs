@@ -1,0 +1,73 @@
+using Gde.Core;
+
+namespace Gde.Vehicles;
+
+public struct DriveInput
+{
+    public double Throttle, Steer, Brake, Pitch, Yaw;
+    public bool Sprint, Assist, Horn, GearDown;
+    public int Flaps;
+}
+
+/// <summary>State of one vehicle in the world. Only <see cref="VehicleSystem"/> changes it.</summary>
+public sealed class Vehicle
+{
+    internal Vehicle(EntityId id, VehicleSpec spec)
+    {
+        Id = id;
+        Spec = spec;
+        Occupants = new PlayerId?[spec.Seats];
+        Fuel = spec.TankLitres;
+    }
+
+    public EntityId Id { get; }
+    public VehicleSpec Spec { get; }
+    public double X, Y, Z, Heading;
+    /// <summary>Forward speed in m/s, negative when reversing.</summary>
+    public double Speed;
+    /// <summary>World velocity on top of Speed (slide after a hit or drift); for helicopters the whole velocity.</summary>
+    public double DriftX, DriftY;
+    public double Spin, Steer, VerticalSpeed, Pitch, Roll;
+    public double Health = 100;
+    public double Fuel;
+    public double BurnLeft;
+    public double Lever;
+    public double Rotor;
+    public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;
+    /// <summary>Relaxed flying climbs gently away after take-off.</summary>
+    public bool ClimbOut;
+    /// <summary>Somebody else's: the first player to drive it commits theft.</summary>
+    public bool Foreign;
+    /// <summary>Seat 0 is the driver.</summary>
+    public PlayerId?[] Occupants { get; }
+    public EntityId? Towing, TowedBy;
+    public DriveInput Input;
+
+    internal double PedalTime, HoldStill, HoldSign, HitCooldown;
+    internal bool Sliding;
+
+    public PlayerId? Driver => Occupants.Length > 0 ? Occupants[0] : null;
+    public WorldPos Position => new(X, Y, Z);
+
+    public int SeatOf(PlayerId player)
+    {
+        for (var i = 0; i < Occupants.Length; i++)
+            if (Occupants[i] == player) return i;
+        return -1;
+    }
+
+    /// <summary>World position of a seat: two abreast from the front, the driver on the left.</summary>
+    public WorldPos SeatPosition(int seat)
+    {
+        double along = 0, side = 0;
+        if (Spec.Seats > 1)
+        {
+            var rows = (Spec.Seats + 1) / 2;
+            var row = seat / 2;
+            along = Spec.Length * (0.1 - 0.5 * row / Math.Max(1, rows));
+            side = (seat % 2 == 0 ? -0.5 : 0.5) * Spec.Radius;
+        }
+        double c = Math.Cos(Heading), s = Math.Sin(Heading);
+        return new WorldPos(X + c * along - s * side, Y + s * along + c * side, Z);
+    }
+}
