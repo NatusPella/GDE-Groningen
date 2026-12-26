@@ -50,7 +50,7 @@ public static class RulesTextKeyTests
             foreach (var (line, index, text) in literals)
             {
                 var explicitKey = Regex.IsMatch(code[..index], @"TextKey\(\s*$");
-                if ((explicitKey && text.Length > 0 || LooksLikeKey(text) && !NotText.IsMatch(code[..index])) && !Exists(text)) missing.Add($"{RulesSource.Relative(file)}:{line}: {text}");
+                if ((explicitKey && text.Length > 0 || LooksLikeKey(text) && !NotText.IsMatch(code[..index])) && !Exists(text) && !Exists(text + ".0")) missing.Add($"{RulesSource.Relative(file)}:{line}: {text}");
             }
         }
         RulesSource.NoFindings(missing, "ontbrekende tekstsleutel in code");

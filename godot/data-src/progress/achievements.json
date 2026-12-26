@@ -246,7 +246,7 @@
   {"id":"sj_legende","category":"bijbaan","kind":"once"},
   {"id":"sj_kots","category":"bijbaan","kind":"once","hidden":true},
   {"id":"duizendpoot","category":"bijbaan","kind":"stat","key":"careerFirstJobs","goal":19},
-  {"id":"coop_uur","category":"sociaal","kind":"stat","key":"coopTime","goal":3600,"unit":"s"},
+  {"id":"coop_uur","category":"sociaal","kind":"stat","key":"multiplayerTime","goal":3600,"unit":"s"},
   {"id":"reuzenrad_1","category":"verkennen","kind":"stat","key":"reuzenradRides","goal":1},
   {"id":"reuzenrad_5","category":"verkennen","kind":"stat","key":"reuzenradRides","goal":5},
   {"id":"botsauto_10","category":"verkennen","kind":"stat","key":"botsautoRides","goal":10},

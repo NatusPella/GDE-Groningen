@@ -11,6 +11,10 @@ public static class RulesContentTests
         ["Harm Occasions"] = "verzonnen autodealer Ome Harm Occasions (MERKENREGISTER)",
         ["Henk Pol"] = "verzonnen personage van Garage Knalpot",
         ["Sjoerd van de Kiezelcommissie"] = "verzonnen personage en commissie",
+        ["Johannes de Doper"] = "naam van een bestaande kerk; echte gebouwen mogen",
+        ["Albert Teuben"] = "verzonnen voorzitter van de verzonnen club De Hoekers",
+        ["Trijntje Mulder"] = "verzonnen verhaalpersonage",
+        ["Madonna"] = "titel van een beeld, niet de zangeres",
     };
 
     private static readonly string Audit = File.ReadAllText(Path.Combine(RulesSource.Repo, "scripts", "text_audit.mjs"));

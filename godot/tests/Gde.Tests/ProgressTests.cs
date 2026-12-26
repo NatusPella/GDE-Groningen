@@ -117,7 +117,7 @@ public static class ProgressTests
         w.Sim.Find(One)!.Position = new WorldPos(90_000, 0);
         w.Step();
         Check.That(Math.Abs(w.Progress.Stat(One, "walked") - 100) < 0.01, "teleport counted");
-        Check.That(w.Progress.Stat(Two, "coopTime") > 3, "together");
+        Check.That(w.Progress.Stat(Two, "multiplayerTime") > 3, "together");
     }
 
     [Test]

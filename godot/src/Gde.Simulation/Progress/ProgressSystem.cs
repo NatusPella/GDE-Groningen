@@ -19,7 +19,7 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
     private const int SampleTicks = 15;
     private const int SlowTicks = 60;
     private const double DwellSeconds = 2;
-    private const double CoopMinimum = 2;
+    private const double TogetherMinimum = 2;
 
     private sealed class NoSurroundings : IProgressSurroundings;
 
@@ -53,7 +53,7 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
             if (!player.Connected) continue;
             var state = Get(player.Id);
             Move(player, state, context);
-            if (connected >= CoopMinimum) Add(player.Id, "coopTime", context.Delta, context);
+            if (connected >= TogetherMinimum) Add(player.Id, "multiplayerTime", context.Delta, context);
             if (state.Wanted > 0)
             {
                 state.WantedSeconds += context.Delta;
