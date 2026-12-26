@@ -1,0 +1,315 @@
+using Gde.Combat;
+using Gde.Core;
+using Gde.Game.Ui;
+using Godot;
+
+namespace Gde.Game.Combat;
+
+/// <summary>
+/// Combat on screen and on the controls for the local player. Wiring: add it as a child of the game scene,
+/// pass <see cref="Command"/> to the simulation, give every event of a tick to <see cref="Handle"/>, call
+/// <see cref="Refresh"/> at the end of every frame and move the player on <see cref="Relocate"/>.
+/// </summary>
+public partial class CombatView : Node
+{
+    private sealed record Drop(int Id, string Weapon, WorldPos Where, double Until, Node3D Model);
+
+    private const double WheelCooldown = 0.12;
+    private const float NormalFov = 70, ScopeFov = 18;
+
+    private readonly CombatSystem _combat;
+    private readonly CombatCatalog _catalog;
+    private readonly CombatSurroundings _around;
+    private readonly Texts _texts;
+    private readonly PlayerId _me;
+    private readonly Node3D _walker;
+    private readonly Camera3D _camera;
+    private readonly CombatOptions _options = CombatOptions.Load();
+    private readonly List<Drop> _drops = [];
+    private CombatEffects _effects = null!;
+    private CombatHud _hud = null!;
+    private Node3D _hand = null!;
+    private Node3D? _model;
+    private string _shown = "fists";
+    private IReadOnlyList<Player> _players = [];
+    private bool _attack, _block, _blockSent, _blocked = true, _driving, _sendSettings = true;
+    private double _originX, _originY, _yaw, _swing, _kick, _wheelWait, _now, _speed;
+    private WorldPos _at;
+
+    public event Action<ICommand>? Command;
+    /// <summary>The player comes round somewhere else (hospital): move the walker there, out of any car.</summary>
+    public event Action<WorldPos>? Relocate;
+
+    public CombatView(CombatSystem combat, CombatCatalog catalog, CombatSurroundings around, Texts texts, PlayerId me, Node3D walker, Camera3D camera)
+    {
+        (_combat, _catalog, _around, _texts, _me, _walker, _camera) = (combat, catalog, around, texts, me, walker, camera);
+    }
+
+    /// <summary>No walking while down.</summary>
+    public bool Downed => _combat.IsDowned(_me);
+
+    /// <summary>Multiply the walking pace by this: hurt and hungry players are slower.</summary>
+    public double WalkFactor => _combat.View(_me).WalkFactor;
+
+    /// <summary>Set to false while the number keys mean something else (a story choice).</summary>
+    public bool SlotKeys { get; set; } = true;
+
+    public override void _Ready()
+    {
+        AddChild(_effects = new CombatEffects());
+        AddChild(_hud = new CombatHud(_texts));
+        _hud.GoreChosen += on =>
+        {
+            _options.ShowGore = on;
+            if (!on) _effects.ClearBlood();
+            ChangedSettings();
+        };
+        _hud.DifficultyChosen += difficulty =>
+        {
+            _options.Difficulty = difficulty;
+            ChangedSettings();
+        };
+        // the right hand of a walker that faces +Z
+        _walker.AddChild(_hand = new Node3D { Position = new Vector3(-0.36f, 1.0f, 0.1f) });
+    }
+
+    private void ChangedSettings()
+    {
+        _options.Save();
+        _sendSettings = true;
+    }
+
+    private void Send(ICommand command) => Command?.Invoke(command);
+
+    private bool Scoped => _block && !_driving && !Downed && Weapon.Scope;
+
+    private WeaponDef Weapon => _catalog.Find(_shown) ?? _catalog.Fists;
+
+    private double Aim => Math.PI / 2 - _yaw;
+
+    /// <summary>Distance to where the middle of the screen meets the ground, for throwing.</summary>
+    private double AimDistance()
+    {
+        var forward = -_camera.GlobalBasis.Z;
+        if (forward.Y > -0.02f) return 0;
+        var hit = _camera.GlobalPosition + forward * ((_camera.GlobalPosition.Y - (float)_at.Height) / -forward.Y);
+        return new Vector2(hit.X - (float)(_at.X - _originX), hit.Z - (float)(_at.Y - _originY)).Length();
+    }
+
+    private void SendAttack() => Send(new AttackCommand(_me, _attack, Aim, false, _speed, AimDistance()));
+
+    public override void _UnhandledInput(InputEvent happened)
+    {
+        // releasing always counts, also when a menu opened in between
+        if (happened is InputEventMouseButton { Pressed: false } release)
+        {
+            if (release.ButtonIndex == MouseButton.Left && _attack)
+            {
+                _attack = false;
+                SendAttack();
+            }
+            if (release.ButtonIndex == MouseButton.Right) _block = false;
+            return;
+        }
+        if (_blocked || Downed) return;
+        switch (happened)
+        {
+            case InputEventMouseButton { Pressed: true } button when Input.MouseMode == Input.MouseModeEnum.Captured:
+                if (button.ButtonIndex == MouseButton.Left)
+                {
+                    _attack = true;
+                    SendAttack();
+                }
+                else if (button.ButtonIndex == MouseButton.Right) _block = true;
+                else if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown && _wheelWait <= 0)
+                {
+                    _wheelWait = WheelCooldown;
+                    Send(new CycleWeaponCommand(_me, button.ButtonIndex == MouseButton.WheelDown ? 1 : -1));
+                }
+                break;
+            case InputEventKey { Pressed: true, Echo: false } key:
+                if (SlotKeys && key.PhysicalKeycode is >= Key.Key1 and <= Key.Key4)
+                    Send(new WeaponSlotCommand(_me, (int)(key.PhysicalKeycode - Key.Key1) + 1));
+                else if (key.PhysicalKeycode == Key.P) Send(new PassiveCommand(_me, !_combat.View(_me).Passive));
+                else if (key.PhysicalKeycode == Key.E && !_driving && Reachable() is not null) Send(new PickupWeaponCommand(_me));
+                else return;
+                GetViewport().SetInputAsHandled();
+                break;
+        }
+    }
+
+    private Drop? Reachable()
+    {
+        foreach (var drop in _drops)
+            if (drop.Where.DistanceTo(_at) <= _catalog.Rules.Drops.Reach) return drop;
+        return null;
+    }
+
+    private string PlayerName(PlayerId? id)
+    {
+        foreach (var player in _players)
+            if (player.Id == id) return player.Name;
+        return "";
+    }
+
+    private WorldPos? PositionOf(PlayerId id)
+    {
+        foreach (var player in _players)
+            if (player.Id == id) return player.Position;
+        return null;
+    }
+
+    public void Handle(IEvent happened)
+    {
+        switch (happened)
+        {
+            case WeaponFired fired when _catalog.Find(fired.Weapon) is { } w:
+                if (fired.Player == _me) (_kick, _swing) = (w.Kind == WeaponKind.Water ? _kick : 1, 0);
+                if (w.Kind == WeaponKind.Gun) _effects.Muzzle(fired.From, fired.Aim);
+                if (w.Kind == WeaponKind.Throw) _effects.Lob(fired.Player, fired.From, fired.Aim, w.Speed, 3.6, false);
+                else if (w.Kind == WeaponKind.Rocket) _effects.Lob(fired.Player, fired.From, fired.Aim, w.Speed, 4.2, true);
+                else
+                    for (var i = 0; i < w.Pellets; i++)
+                        _effects.Shot(fired.Player, w.Index, fired.From, fired.Aim + (GD.Randf() - 0.5) * w.Spread, w.Speed, w.Range, w.Kind == WeaponKind.Water);
+                break;
+            case MeleeSwung swung when swung.Player == _me:
+                _swing = 1;
+                break;
+            case WeaponHit hit when _catalog.Find(hit.Weapon) is { } w:
+                if (w.Kind != WeaponKind.Melee) _effects.EndShot(hit.Attacker, w.Index);
+                if (w.Kind == WeaponKind.Water) _effects.Splash(hit.Where);
+                else if (hit.Surface == HitSurface.Wall) _effects.WallHit(hit.Where);
+                else if (hit.Surface is HitSurface.Vehicle or HitSurface.Block) _effects.MetalHit(hit.Where);
+                if (hit.Attacker == _me && hit.Surface is HitSurface.Body or HitSurface.Vehicle && w.Kind != WeaponKind.Water) _hud.HitMark();
+                break;
+            case NpcHit npc when _around.TryLocate(npc.Target, out var where):
+                _effects.BodyHit(where, npc.DirX, npc.DirY, _options.ShowGore, npc.Lethal);
+                break;
+            case PlayerHurt { Blocked: false, Kind: DamageKind.Melee or DamageKind.Bullet or DamageKind.Vehicle or DamageKind.Blast } hurt
+                when PositionOf(hurt.Player) is { } body:
+                _effects.BodyHit(body, hurt.DirX, hurt.DirY, _options.ShowGore, false);
+                break;
+            case Explosion blast:
+                _effects.Explosion(blast.Where, blast.Carbid);
+                break;
+            case PlayerKnockedDown { ByPlayer: null } down when down.Player == _me:
+                _attack = _block = false;
+                _hud.Down(_catalog.Rules.DownedSeconds, down.Free);
+                break;
+            case MoneyChanged money when money.Player == _me && money.Delta < 0 && _hud.HospitalVisible && Downed:
+                _hud.Bill(-money.Delta);
+                break;
+            case PlayerRevived revived when revived.Player == _me:
+                _hud.Revived();
+                if (revived.Move) Relocate?.Invoke(revived.Where);
+                break;
+            case CombatNotice notice when notice.Player == _me:
+                _hud.Notice(_texts[notice.Text].Replace("{naam}", PlayerName(notice.Other)).Replace("{doel}", PlayerName(notice.Target)));
+                break;
+            case WeaponDropped dropped:
+                var model = WeaponModels.Build(dropped.Weapon);
+                AddChild(model);
+                _drops.Add(new Drop(dropped.Drop, dropped.Weapon, dropped.Where, _now + _catalog.Rules.Drops.LifeSeconds, model));
+                // the simulation keeps six; the oldest goes
+                if (_drops.Count > 6) Remove(0);
+                break;
+            case WeaponPickedUp picked:
+                var index = _drops.FindIndex(d => d.Id == picked.Drop);
+                if (index >= 0) Remove(index);
+                if (picked.Player == _me) _hud.Notice(_texts[CombatText.PickupDone]);
+                break;
+        }
+    }
+
+    private void Remove(int index)
+    {
+        _drops[index].Model.QueueFree();
+        _drops.RemoveAt(index);
+    }
+
+    /// <summary>
+    /// Call every frame after the camera and the walker are placed. <paramref name="blocked"/> is true while a menu,
+    /// the map, the phone or loading has the controls; <paramref name="paused"/> shows the combat settings.
+    /// </summary>
+    public void Refresh(IReadOnlyList<Player> players, WorldPos at, double originX, double originY, double cameraYaw, bool driving, bool blocked, bool paused, double delta)
+    {
+        _speed = delta > 0 ? Math.Min(10, at.DistanceTo(_at) / delta) : 0;
+        (_players, _at, _originX, _originY, _yaw, _driving, _blocked) = (players, at, originX, originY, cameraYaw, driving, blocked);
+        if (!paused)
+        {
+            _now += delta;
+            _wheelWait -= delta;
+        }
+        if (_sendSettings)
+        {
+            _sendSettings = false;
+            Send(new CombatSettingsCommand(_me, _options.Difficulty, 1, _options.ShowGore));
+        }
+        if (blocked && _attack)
+        {
+            _attack = false;
+            SendAttack();
+        }
+        if (blocked) _block = false;
+
+        var view = _combat.View(_me);
+        if (view.Weapon != _shown)
+        {
+            _shown = view.Weapon;
+            _model?.QueueFree();
+            _hand.AddChild(_model = WeaponModels.Build(_shown));
+        }
+        var weapon = Weapon;
+        if (_attack) SendAttack();
+        var blocking = _block && !driving && weapon.Kind == WeaponKind.Melee;
+        if (blocking != _blockSent) Send(new BlockCommand(_me, _blockSent = blocking));
+
+        Body(view, weapon, paused ? 0 : delta);
+        Place(paused ? 0 : delta);
+        var scoped = Scoped;
+        _camera.Fov = scoped ? ScopeFov : NormalFov;
+        if (scoped)
+        {
+            _walker.Visible = false;
+            var eye = new Vector3((float)(at.X - originX), (float)at.Height + 1.6f, (float)(at.Y - originY));
+            var pitch = _camera.Basis.GetEuler().X * 0.3f;
+            _camera.Position = eye;
+            _camera.Rotation = new Vector3(pitch, (float)cameraYaw + Mathf.Pi, 0);
+        }
+        if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02));
+
+        _hud.Show(view, _catalog.Rules.MaxHealth, _catalog.Rules.MaxArmor, weapon, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
+        var near = driving || blocked ? null : Reachable();
+        _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));
+        _hud.Settings(paused, _options);
+    }
+
+    private void Body(in FighterView view, WeaponDef weapon, double delta)
+    {
+        _swing = Math.Max(0, _swing - delta / Math.Max(0.25, weapon.Windup * 2));
+        _kick = Math.Max(0, _kick - delta * 8);
+        // whoever attacks, aims or blocks turns to where the camera looks
+        if (!_driving && !view.Downed && (_attack || _block || _swing > 0 || _kick > 0))
+            _walker.Rotation = new Vector3(0, (float)_yaw, 0);
+        _walker.Rotation = new Vector3(view.Downed ? -Mathf.Pi / 2 : 0, _walker.Rotation.Y, 0);
+        _hand.Visible = !view.Downed;
+        var pitch = view.Blocking ? -1.2 : weapon.Kind == WeaponKind.Melee ? -0.5 + Math.Sin(_swing * Math.PI) * 1.7 : -_kick * 0.3;
+        _hand.Rotation = new Vector3((float)pitch, view.Blocking ? -1.0f : 0, 0);
+    }
+
+    private void Place(double delta)
+    {
+        for (var i = _drops.Count - 1; i >= 0; i--)
+        {
+            if (_now >= _drops[i].Until)
+            {
+                Remove(i);
+                continue;
+            }
+            var where = _drops[i].Where;
+            _drops[i].Model.Position = new Vector3((float)(where.X - _originX), (float)where.Height + 0.35f, (float)(where.Y - _originY));
+            _drops[i].Model.RotateY((float)delta * 2);
+        }
+        _effects.Advance(delta, _originX, _originY);
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "combatui.health": "Gezondheid",
+  "combatui.armor": "Vest",
+  "combatui.passive": "Passieve stand",
+  "combatui.pvp": "Passieve stand uit",
+  "combatui.pickup": "E: {0} oppakken",
+  "combatui.down.title": "Buiten westen",
+  "combatui.down.hospital": "Je wordt opgelapt in het ziekenhuis.",
+  "combatui.down.bill": "Rekening: € {0:N0}",
+  "combatui.down.free": "Tijdens een missie kost dit niets.",
+  "combatui.settings.gore": "Bloed en geweld tonen",
+  "combatui.settings.difficulty": "Moeilijkheid",
+  "combatui.difficulty.ontspannen": "Ontspannen",
+  "combatui.difficulty.standaard": "Standaard",
+  "combatui.difficulty.uitdagend": "Uitdagend",
+  "combatui.help": "Linkermuisknop: slaan of schieten\nRechtermuisknop: blokkeren of door de kijker\n1 t/m 4 of muiswiel: wapen kiezen\nP: passieve stand"
+}
