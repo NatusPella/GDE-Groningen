@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- De werktuigen van de boerderij zien er veel meer uit als echte machines: een ploeg met gebogen rijsters en een kouterschijf, een cultivator met kromme tanden en een rol, een zaaimachine met bak en zaaipijpen, en meer vorm aan mestwagen, spuit, maaier en aanhanger. Nog niet in het spel bekeken. Samen spelen: alleen beeld, iedereen ziet hetzelfde.
 
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
