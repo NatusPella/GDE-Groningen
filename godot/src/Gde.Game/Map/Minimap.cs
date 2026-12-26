@@ -64,16 +64,32 @@ public partial class Minimap : Control
         _rotation = Mathf.LerpAngle(_rotation, (float)_state.CameraYaw - MathF.PI, (float)(1 - Math.Exp(-delta * 9)));
         var centre = new Vector2(Side / 2, _state.Mode == TravelMode.Car ? Side * 0.64f : Side / 2);
         _view = new MapView(_state.At.X, _state.At.Y, centre, _scale, _rotation);
-        _area = _state.Map?.Places.Where(p => p.Kind == PlaceKind.Neighbourhood)
-            .MinBy(p => (p.X - _state.At.X) * (p.X - _state.At.X) + (p.Y - _state.At.Y) * (p.Y - _state.At.Y))?.Name ?? "";
+        _area = Area();
         _land.QueueRedraw();
         _frame.QueueRedraw();
+    }
+
+    /// <summary>The neighbourhood in the city, else the nearest village or town.</summary>
+    private string Area()
+    {
+        if (_state.Map is not { } map) return "";
+        var (x, y) = (_state.At.X, _state.At.Y);
+        Place? near = null;
+        var best = 1200.0 * 1200;
+        foreach (var p in map.Places)
+        {
+            var d = (p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y);
+            if (p.Kind == PlaceKind.Neighbourhood && d < best) (near, best) = (p, d);
+        }
+        return near?.Name ?? map.Province.Nearest(x, y)?.Name ?? "";
     }
 
     private void Paint(MapCanvas canvas)
     {
         if (_state.Map is not { } map) return;
+        _state.Images?.Base(canvas, _view, Side);
         MapPainter.Land(canvas, map, _view, Side, true, true);
+        if (_state.Fog is { } fog) _state.Images?.Fog(canvas, _view, fog);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
         foreach (var place in map.Places)
         {

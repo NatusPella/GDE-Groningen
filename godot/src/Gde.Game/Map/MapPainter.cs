@@ -18,6 +18,9 @@ public readonly record struct MapView(double X, double Y, Vector2 Centre, float 
 /// <summary>Drawing shared by the minimap and the big map.</summary>
 public static class MapPainter
 {
+    /// <summary>Below this scale the base map images say enough and vector tiles are left out.</summary>
+    public const float TileScale = 0.08f, CountryScale = 0.3f;
+
     /// <summary>Draws the tiles within reach (screen pixels) of the view centre; builds a few new meshes per call.</summary>
     public static bool Land(CanvasItem canvas, MapData map, in MapView view, float reach, bool buildings, bool paths)
     {
@@ -25,7 +28,9 @@ public static class MapPainter
         var built = 0;
         var complete = true;
         var visible = new List<(MapData.Tile Tile, Transform2D Transform)>();
-        foreach (var tile in map.Tiles)
+        var candidates = new List<MapData.Tile>(map.Tiles);
+        if (view.Scale >= CountryScale) complete = map.Countryside(view.X, view.Y, metres - 500, candidates);
+        foreach (var tile in candidates)
         {
             if (Math.Abs(tile.X + 500 - view.X) > metres || Math.Abs(tile.Y + 500 - view.Y) > metres) continue;
             if (!tile.HasMeshes && built++ >= 6)
@@ -44,6 +49,14 @@ public static class MapPainter
                 if (tile.Mesh(layer) is { } mesh) canvas.DrawMesh(mesh, null, transform);
         }
         return complete;
+    }
+
+    /// <summary>A signpost: a small blue board.</summary>
+    public static void Sign(CanvasItem canvas, Vector2 at)
+    {
+        var board = new Rect2(at - new Vector2(7, 5), new Vector2(14, 10));
+        canvas.DrawRect(board, new Color("1f4e9a"));
+        canvas.DrawRect(board, MapStyle.Cream, false, 1.5f);
     }
 
     /// <summary>The route to your own goal: paper halo, ink casing, purple dashes and, if asked, chevrons.</summary>

@@ -53,7 +53,19 @@ public sealed class MapData
         }
     }
 
+    private const int MaxCountryTiles = 400, MaxReads = 3;
+
+    private sealed record Entry(string Pack, long Offset, int Length);
+
+    // tiles outside the city, read when the view comes near
+    private readonly Dictionary<(int I, int J), Entry> _country = [];
+    private readonly Dictionary<(int I, int J), (Tile? Tile, long Used)> _near = [];
+    private readonly Dictionary<(int I, int J), Task<Tile>> _reading = [];
+    private long _use;
+
     public List<Tile> Tiles { get; } = [];
+    public ProvinceData Province { get; private set; } = new();
+    public Signposts Signposts { get; private set; } = new();
     public List<Place> Places { get; } = [];
     public required NavGraph Graph { get; init; }
     public required Router Router { get; init; }
@@ -63,24 +75,83 @@ public sealed class MapData
     public static MapData Load(string worldDirectory)
     {
         var graph = NavGraph.Load(worldDirectory);
-        var data = new MapData { Graph = graph, Router = new Router(graph) };
+        var data = new MapData { Graph = graph, Router = new Router(graph), Province = ProvinceData.Load(worldDirectory), Signposts = Signposts.Load(worldDirectory) };
         using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
         var root = index.RootElement;
         foreach (var element in root.GetProperty("cityTiles").EnumerateArray())
         {
             var entry = root.GetProperty("tiles").GetProperty(element.GetString()!);
-            var pack = root.GetProperty("packs").GetProperty(entry.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-            var blob = new byte[entry.GetProperty("len").GetInt32()];
-            using (var f = File.OpenRead(Path.Combine(worldDirectory, pack)))
-            {
-                f.Position = entry.GetProperty("off").GetInt64();
-                f.ReadExactly(blob);
-            }
-            var tile = new Tile { X = 330 + 1000.0 * entry.GetProperty("i").GetInt32(), Y = 75 + 1000.0 * entry.GetProperty("j").GetInt32() };
+            var blob = Read(Parse(worldDirectory, root, entry));
+            var tile = At(entry.GetProperty("i").GetInt32(), entry.GetProperty("j").GetInt32());
             data.Add(tile, Gdt.ReadTile(blob));
             data.Tiles.Add(tile);
         }
+        var province = Path.Combine(worldDirectory, "index-provincie.json");
+        if (!File.Exists(province)) return data;
+        using var country = JsonDocument.Parse(File.ReadAllText(province));
+        var city = data.Tiles.Select(t => ((int)Math.Round((t.X - 330) / 1000), (int)Math.Round((t.Y - 75) / 1000))).ToHashSet();
+        foreach (var property in country.RootElement.GetProperty("tiles").EnumerateObject())
+        {
+            var key = (property.Value.GetProperty("i").GetInt32(), property.Value.GetProperty("j").GetInt32());
+            if (!city.Contains(key)) data._country[key] = Parse(worldDirectory, country.RootElement, property.Value);
+        }
         return data;
+    }
+
+    private static Tile At(int i, int j) => new() { X = 330 + 1000.0 * i, Y = 75 + 1000.0 * j };
+
+    private static Entry Parse(string directory, JsonElement root, JsonElement tile) => new(
+        Path.Combine(directory, root.GetProperty("packs").GetProperty(tile.GetProperty("pack").GetString()!).GetProperty("file").GetString()!),
+        tile.GetProperty("off").GetInt64(), tile.GetProperty("len").GetInt32());
+
+    private static byte[] Read(Entry entry)
+    {
+        var blob = new byte[entry.Length];
+        using var f = File.OpenRead(entry.Pack);
+        f.Position = entry.Offset;
+        f.ReadExactly(blob);
+        return blob;
+    }
+
+    /// <summary>
+    /// Adds the countryside tiles within reach (metres) of a point to the list, reading missing ones in the
+    /// background; false while some are still on their way. Main thread only.
+    /// </summary>
+    public bool Countryside(double x, double y, double metres, List<Tile> into)
+    {
+        var complete = true;
+        for (var i = (int)Math.Floor((x - metres - 330) / 1000); i <= (int)Math.Floor((x + metres - 330) / 1000); i++)
+        for (var j = (int)Math.Floor((y - metres - 75) / 1000); j <= (int)Math.Floor((y + metres - 75) / 1000); j++)
+        {
+            var key = (i, j);
+            if (!_country.TryGetValue(key, out var entry)) continue;
+            if (_near.TryGetValue(key, out var near))
+            {
+                _near[key] = (near.Tile, ++_use);
+                if (near.Tile is not null) into.Add(near.Tile);
+                continue;
+            }
+            complete = false;
+            if (_reading.TryGetValue(key, out var task))
+            {
+                if (!task.IsCompleted) continue;
+                _reading.Remove(key);
+                if (_near.Count >= MaxCountryTiles) _near.Remove(_near.MinBy(t => t.Value.Used).Key);
+                // a damaged tile is remembered as empty, not read again every frame
+                _near[key] = (task.IsCompletedSuccessfully ? task.Result : null, ++_use);
+            }
+            else if (_reading.Count < MaxReads)
+            {
+                var (ti, tj) = key;
+                _reading[key] = Task.Run(() =>
+                {
+                    var tile = At(ti, tj);
+                    Add(tile, Gdt.ReadTile(Read(entry)));
+                    return tile;
+                });
+            }
+        }
+        return complete;
     }
 
     private void Add(Tile tile, Dictionary<int, Table> tables)
@@ -116,7 +187,8 @@ public sealed class MapData
             Stroke(tile, path ? MapLayer.Path : MapLayer.Road, line, width, fill);
         }
 
-        if (!tables.TryGetValue(PoiSection, out var pois)) return;
+        // countryside tiles are read on worker threads and add no places
+        if (Country(tile) || !tables.TryGetValue(PoiSection, out var pois)) return;
         for (var r = 0; r < pois.Rows; r++)
         {
             PlaceKind? kind = pois.Text("_l", r) switch
@@ -131,6 +203,8 @@ public sealed class MapData
             Places.Add(new Place(kind.Value, kind == PlaceKind.Garage ? "" : pois.Text("name", r), x, y));
         }
     }
+
+    private bool Country(Tile tile) => _country.ContainsKey(((int)Math.Round((tile.X - 330) / 1000), (int)Math.Round((tile.Y - 75) / 1000)));
 
     private static void Fill(Tile tile, MapLayer layer, Vector2[] ring, Color color)
     {

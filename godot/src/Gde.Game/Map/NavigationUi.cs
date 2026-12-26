@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Game.Ui;
+using Gde.Net;
 using Gde.World;
 using Godot;
 
@@ -56,6 +57,7 @@ public partial class NavigationUi : CanvasLayer
         root.AddChild(_phone);
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
+        _map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
         _phone.Command += command => Command?.Invoke(command);
         _map.Closed += Release;
         _phone.Closed += Release;
@@ -70,11 +72,17 @@ public partial class NavigationUi : CanvasLayer
         if (_loading is { IsCompleted: true })
         {
             if (_loading.IsFaulted) GD.PushError($"map not loaded: {_loading.Exception!.InnerException}");
-            else (_state.Map, _state.Tracker) = (_loading.Result, new RouteTracker(_loading.Result.Router));
+            else
+            {
+                (_state.Map, _state.Tracker) = (_loading.Result, new RouteTracker(_loading.Result.Router));
+                _state.Images = new ProvinceImages(_state.Map.Province.Pyramid);
+                _waypoints.Destinations = _state.Map.Province.Destinations;
+            }
             _loading = null;
         }
         (_state.Me, _state.Players, _state.At, _state.Heading, _state.CameraYaw) = (me, players, new Gde.World.Point(x, y), heading, cameraYaw);
         (_state.Speed, _state.Mode, _state.Wanted, _state.Waypoint) = (speed, mode, wanted, _waypoints.Waypoint(me));
+        _state.Fog = _waypoints.Fog(me);
         _phone.Me = _card.Me = me;
 
         if (_state.Waypoint is not { } goal)

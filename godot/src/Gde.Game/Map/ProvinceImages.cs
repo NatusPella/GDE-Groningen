@@ -1,0 +1,90 @@
+using Godot;
+
+namespace Gde.Game.Map;
+
+/// <summary>Textures of the base map pyramid and of the explored map; main thread only.</summary>
+public sealed class ProvinceImages(Pyramid? pyramid)
+{
+    private const int Capacity = 96, LoadsPerDraw = 3, FogAlpha = 219;
+
+    private readonly Dictionary<(int, int, int), (ImageTexture? Texture, long Used)> _textures = [];
+    private long _use;
+    private byte[]? _pixels;
+    private ImageTexture? _fog;
+    private FogMask? _fogOf;
+    private int _fogStamp;
+    private ulong _fogAt;
+
+    /// <summary>Draws the base map around the view centre; false while tiles are still to be read.</summary>
+    public bool Base(CanvasItem canvas, in MapView view, float reach)
+    {
+        if (pyramid is null) return true;
+        var metres = reach / view.Scale;
+        var want = pyramid.LevelFor(view.Scale);
+        var loads = LoadsPerDraw;
+        var complete = true;
+        var transform = new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(view.X, view.Y));
+        canvas.DrawSetTransformMatrix(transform);
+        // the coarsest level lies underneath, as stand-in while finer tiles come in
+        for (var level = 0; level <= want; level = level == want ? want + 1 : want)
+        {
+            var span = pyramid.Span(level);
+            for (var y = (int)Math.Floor((view.Y - metres - pyramid.Y0) / span); y <= (int)Math.Floor((view.Y + metres - pyramid.Y0) / span); y++)
+            for (var x = (int)Math.Floor((view.X - metres - pyramid.X0) / span); x <= (int)Math.Floor((view.X + metres - pyramid.X0) / span); x++)
+            {
+                if (!pyramid.Levels[level].Tiles.Contains((x, y))) continue;
+                if (Texture(level, x, y, ref loads) is not { } texture)
+                {
+                    complete = false;
+                    continue;
+                }
+                var at = new Vector2((float)(pyramid.X0 + x * span - view.X), (float)(pyramid.Y0 + y * span - view.Y));
+                canvas.DrawTextureRect(texture, new Rect2(at, texture.GetSize() * (float)pyramid.Levels[level].M), false);
+            }
+        }
+        canvas.DrawSetTransformMatrix(Transform2D.Identity);
+        return complete;
+    }
+
+    private ImageTexture? Texture(int level, int x, int y, ref int loads)
+    {
+        var key = (level, x, y);
+        if (_textures.TryGetValue(key, out var entry))
+        {
+            _textures[key] = (entry.Texture, ++_use);
+            return entry.Texture;
+        }
+        if (loads-- <= 0) return null;
+        var path = pyramid!.File(level, x, y);
+        var texture = System.IO.File.Exists(path) && Image.LoadFromFile(path) is { } image ? ImageTexture.CreateFromImage(image) : null;
+        if (_textures.Count >= Capacity) _textures.Remove(_textures.MinBy(t => t.Value.Used).Key);
+        _textures[key] = (texture, ++_use);
+        return texture;
+    }
+
+    /// <summary>Paper over everything this player has not seen; rebuilt at most twice a second.</summary>
+    public void Fog(CanvasItem canvas, in MapView view, FogMask mask)
+    {
+        var now = Time.GetTicksMsec();
+        if (_fog is null || _fogOf != mask || (_fogStamp != mask.Stamp && now - _fogAt > 500))
+        {
+            const int count = FogMask.Width * FogMask.Height;
+            if (_pixels is null) _pixels = new byte[count * 4];
+            var paper = MapStyle.Paper;
+            for (var i = 0; i < count; i++)
+            {
+                _pixels[i * 4] = (byte)paper.R8;
+                _pixels[i * 4 + 1] = (byte)paper.G8;
+                _pixels[i * 4 + 2] = (byte)paper.B8;
+                _pixels[i * 4 + 3] = mask.Cell(i) ? (byte)0 : (byte)FogAlpha;
+            }
+            var image = Image.CreateFromData(FogMask.Width, FogMask.Height, false, Image.Format.Rgba8, _pixels);
+            if (_fog is null) _fog = ImageTexture.CreateFromImage(image);
+            else _fog.Update(image);
+            (_fogOf, _fogStamp, _fogAt) = (mask, mask.Stamp, now);
+        }
+        canvas.DrawSetTransformMatrix(new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(FogMask.X0, FogMask.Y0)));
+        canvas.DrawTextureRect(_fog, new Rect2(0, 0, (float)(FogMask.Width * FogMask.Res), (float)(FogMask.Height * FogMask.Res)), false);
+        canvas.DrawSetTransformMatrix(Transform2D.Identity);
+    }
+}
