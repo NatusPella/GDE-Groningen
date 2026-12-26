@@ -1,0 +1,293 @@
+{
+ "kinds": [
+  {
+   "id": "kermis",
+   "crowd": 0.85,
+   "sound": "kermis",
+   "reach": 220,
+   "closure": 110,
+   "traffic": 0.2,
+   "props": [
+    "draaimolen",
+    "kraam",
+    "lampjes"
+   ],
+   "icon": "kraam"
+  },
+  {
+   "id": "markt",
+   "crowd": 0.6,
+   "sound": "markt",
+   "reach": 90,
+   "closure": 70,
+   "traffic": 0,
+   "props": [
+    "kraam",
+    "parasol",
+    "kist"
+   ],
+   "icon": "kraam"
+  },
+  {
+   "id": "optocht",
+   "crowd": 0.75,
+   "sound": "orkest",
+   "reach": 260,
+   "closure": 160,
+   "traffic": 0,
+   "props": [
+    "wagen",
+    "vlaggetjes",
+    "dranghek"
+   ],
+   "icon": "vlag"
+  },
+  {
+   "id": "vuurwerk",
+   "crowd": 0.7,
+   "sound": "vuurwerk",
+   "reach": 500,
+   "closure": 90,
+   "traffic": 0.3,
+   "props": [
+    "dranghek",
+    "lampjes"
+   ],
+   "icon": "vlag"
+  },
+  {
+   "id": "concert",
+   "crowd": 0.55,
+   "sound": "concert",
+   "reach": 150,
+   "closure": 60,
+   "traffic": 0.5,
+   "props": [
+    "podium",
+    "stoel",
+    "lampjes"
+   ],
+   "icon": "zon"
+  },
+  {
+   "id": "tewaterlating",
+   "crowd": 0.8,
+   "sound": "speaker",
+   "reach": 320,
+   "closure": 110,
+   "traffic": 0,
+   "props": [
+    "dranghek",
+    "vlaggetjes",
+    "lampjes"
+   ],
+   "icon": "vlag"
+  },
+  {
+   "id": "wielerronde",
+   "crowd": 0.5,
+   "sound": "speaker",
+   "reach": 200,
+   "closure": 140,
+   "traffic": 0,
+   "props": [
+    "dranghek",
+    "vlaggetjes",
+    "finishboog"
+   ],
+   "icon": "vlag"
+  }
+ ],
+ "events": [
+  {
+   "id": "ev-kermis-zuidbroek",
+   "kind": "kermis",
+   "x": 20458.9,
+   "y": 4943.29,
+   "from": 8,
+   "to": 10,
+   "start": 14,
+   "end": 24
+  },
+  {
+   "id": "ev-markt-winsum",
+   "kind": "markt",
+   "x": -3236.17,
+   "y": -12436.81,
+   "from": 6,
+   "to": 6,
+   "start": 8,
+   "end": 16
+  },
+  {
+   "id": "ev-optocht-hoogezand",
+   "kind": "optocht",
+   "x": 12998.18,
+   "y": 6194.17,
+   "from": 16,
+   "to": 16,
+   "start": 13,
+   "end": 16
+  },
+  {
+   "id": "ev-concert-grotemarkt",
+   "kind": "concert",
+   "x": 109.54,
+   "y": 9.66,
+   "from": 13,
+   "to": 13,
+   "start": 19,
+   "end": 22
+  },
+  {
+   "id": "ev-markt-bedum",
+   "kind": "markt",
+   "x": 2185.89,
+   "y": -8996.53,
+   "from": 30,
+   "to": 30,
+   "start": 9,
+   "end": 15
+  },
+  {
+   "id": "ev-vuurwerk-delfzijl",
+   "kind": "vuurwerk",
+   "x": 23213.35,
+   "y": -13070.67,
+   "from": 23,
+   "to": 23,
+   "start": 22,
+   "end": 23.5
+  },
+  {
+   "id": "ev-ronde-appingedam",
+   "kind": "wielerronde",
+   "x": 19380.67,
+   "y": -11487.87,
+   "from": 24,
+   "to": 24,
+   "start": 12,
+   "end": 17
+  },
+  {
+   "id": "ev-kermis-leek",
+   "kind": "kermis",
+   "x": -12145.96,
+   "y": 6527.87,
+   "from": 36,
+   "to": 38,
+   "start": 14,
+   "end": 24
+  },
+  {
+   "id": "ev-optocht-winschoten",
+   "kind": "optocht",
+   "x": 31623.56,
+   "y": 7884.49,
+   "from": 37,
+   "to": 37,
+   "start": 13,
+   "end": 16
+  },
+  {
+   "id": "ev-werf-1",
+   "kind": "tewaterlating",
+   "x": -18325.07,
+   "y": -12326.65,
+   "from": 10,
+   "to": 10,
+   "start": 14,
+   "end": 16.5
+  },
+  {
+   "id": "ev-werf-2",
+   "kind": "tewaterlating",
+   "x": -18325.07,
+   "y": -12326.65,
+   "from": 24,
+   "to": 24,
+   "start": 14,
+   "end": 16.5
+  },
+  {
+   "id": "ev-werf-3",
+   "kind": "tewaterlating",
+   "x": -18325.07,
+   "y": -12326.65,
+   "from": 38,
+   "to": 38,
+   "start": 14,
+   "end": 16.5
+  },
+  {
+   "id": "ev-concert-veendam",
+   "kind": "concert",
+   "x": 21205.93,
+   "y": 12273.73,
+   "from": 27,
+   "to": 27,
+   "start": 19,
+   "end": 22
+  }
+ ],
+ "tasks": [
+  {
+   "id": "oogstfeest",
+   "from": 46,
+   "to": 48,
+   "period": 0,
+   "careers": [
+    "landbouw",
+    "bus",
+    "taxi",
+    "horeca"
+   ]
+  },
+  {
+   "id": "waddenbeker",
+   "from": 30,
+   "to": 31,
+   "period": 0,
+   "careers": [
+    "water",
+    "bus",
+    "trein",
+    "taxi"
+   ]
+  },
+  {
+   "id": "vaart",
+   "from": 10,
+   "to": 10,
+   "period": 0,
+   "careers": [
+    "water",
+    "horeca"
+   ]
+  },
+  {
+   "id": "zomerkermis",
+   "from": 8,
+   "to": 17,
+   "period": 0,
+   "careers": [
+    "horeca",
+    "kermis",
+    "bus",
+    "taxi",
+    "trein"
+   ]
+  },
+  {
+   "id": "bietencampagne",
+   "from": 0,
+   "to": 0,
+   "period": 7,
+   "careers": [
+    "landbouw",
+    "water",
+    "vracht"
+   ]
+  }
+ ]
+}
