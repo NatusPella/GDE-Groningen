@@ -5,6 +5,9 @@ config/name="GDE Groningen"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 
+[autoload]
+Ui="*res://ui/UiRoot.cs"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

@@ -13,7 +13,6 @@ public partial class Main : Node3D
 
     private Car _car;
     private Camera3D _camera;
-    private Label _hud;
     private string _shot;
     private bool _above;
     private int _frame;
@@ -29,7 +28,6 @@ public partial class Main : Node3D
         AddBuildings(city.buildings);
         AddTrees(city.trees);
         AddCar(city.roads);
-        AddHud(city.buildings.Count);
         foreach (var arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--shot=")) _shot = arg.Substring(7);
@@ -236,18 +234,6 @@ public partial class Main : Node3D
         _camera.LookAt(_car.GlobalPosition + Vector3.Up);
     }
 
-    private void AddHud(int buildingCount)
-    {
-        var layer = new CanvasLayer();
-        _hud = new Label { Position = new Vector2(16, 12) };
-        _hud.AddThemeFontSizeOverride("font_size", 18);
-        _hud.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _hud.AddThemeConstantOverride("outline_size", 6);
-        _hud.SetMeta("panden", buildingCount);
-        layer.AddChild(_hud);
-        AddChild(layer);
-    }
-
     public override void _Process(double delta)
     {
         var target = _car.ToGlobal(new Vector3(0, 6, 12));
@@ -258,7 +244,6 @@ public partial class Main : Node3D
             _camera.GlobalPosition = new Vector3(120, 260, 330);
             _camera.LookAt(new Vector3(60, 0, -20));
         }
-        _hud.Text = $"Proef in Godot · {_hud.GetMeta("panden")} panden · {Engine.GetFramesPerSecond()} beelden per seconde · {Mathf.Abs(_car.Speed) * 3.6f:0} km/u\nRijden: pijltjes of WASD";
 
         if (_shot == null) return;
         _frame++;
