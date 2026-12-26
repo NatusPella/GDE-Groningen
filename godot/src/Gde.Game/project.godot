@@ -1,0 +1,19 @@
+config_version=5
+
+[application]
+config/name="GDE Groningen (fase 0)"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+
+[dotnet]
+project/assembly_name="Gde.Game"
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+anti_aliasing/quality/msaa_3d=1
