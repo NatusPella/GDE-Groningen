@@ -11,7 +11,7 @@ import { Vehicle, MACHINE_MODELLEN } from './vehicle.js';
 import { buildVehicleMesh, updateVehicleWheelSpin } from './models3d_vehicles.js';
 import { buildPersonMesh } from './models3d_people.js';
 import { vehicleSeat, placeSeatedLocal } from './seating3d.js';
-import { bouwWerktuig, ruimWerktuig } from './werktuigen3d.js';
+import { bouwWerktuig, ruimWerktuig, animeerWerktuig } from './werktuigen3d.js';
 
 import { reducedMotion } from './motion.js';
 import { paintWorkerCell } from './boerderijwereld.js';
@@ -98,6 +98,7 @@ export function updateFarmWorkers(w, dt) {
     a.group.position.set(a.cur.x, ground(w, a.cur.x, a.cur.y) + 0.02, a.cur.y);
     a.group.rotation.y = -a.cur.heading;
     if (!reduced && prev) updateVehicleWheelSpin(a.group, Math.hypot(a.cur.x - prev.x, a.cur.y - prev.y) / dt, dt);
+    if (a.implement && prev) { const snelheid = Math.hypot(a.cur.x - prev.x, a.cur.y - prev.y) / dt; animeerWerktuig(a.implement, dt, { snelheid, werkt: snelheid > 0.3, rustig: reduced }); }
   }
 }
 export function clearFarmWorkers() { for (const a of S.actors.values()) dropActor(a); S.actors.clear(); S.planT = -9; }
