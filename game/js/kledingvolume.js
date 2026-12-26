@@ -518,11 +518,12 @@ function bottomGarment(ctx, p, level) {
   const e0 = Math.max(MIN_EASE, p.ease ?? LEG_EASE[p.wide ?? 'recht'] ?? 0.02) + (ctx.shape ? 0 : BODY_SHIFT), waistY = F.at(p.waist ?? 0.2), n = o.nT;
   // de romp van de heup: van de tailleband tot de kruis (een koker om beide benen)
   const bcut = p.brief && p.cut ? p.cut : 0;   // slip, bikinibroekje: geen pijpen, de onderrand zakt voor en achter naar het kruis en ligt aan de zijkant hoog (p.cut meter): de beenopening loopt schuin omhoog
-  const sts = torsoStations(ctx, F, F.crotch + 0.01 + bcut, waistY, n, o.level ? 0.06 : 0.14);
+  const sts = torsoStations(ctx, F, F.crotch + 0.01 + bcut, waistY, n, bcut ? 0.025 : o.level ? 0.06 : 0.14, bcut ? 0.025 : undefined);
   const trunkEase = MIN_EASE + 0.001;   // vast: een hemd of jas (ease >= 2 cm) ligt altijd om de tailleband heen
   const lin = (st, hidden = false) => ({ pts: ringPts(st, trunkEase), c: st.c, color: col, hidden, bone: st.bone });
   const rings = sts.map((st, k) => lin(st, k === 0 && !bcut));
   if (bcut) rings.unshift({ ...rings[0], pts: rings[0].pts.map((q, i) => [q[0], q[1] - bcut * Math.pow(Math.cos((i / n) * TAU), 2), q[2]]), c: [rings[0].c[0], rings[0].c[1] - bcut * 0.5, rings[0].c[2]] });
+  if (bcut) wrapLegs(ctx, F, o, rings, trunkEase);
   tube(B, rings);
   // het kruis (de onderkant van de romp): een schuin vlak tussen de benen
   const cb = rings[0], nR = n, mid = B.v(cb.c, col, cb.bone[0], cb.bone[1], cb.bone[2]);
@@ -968,6 +969,43 @@ function footShape(B, L, ax, Lf, ra, level, skin, bone) {
   });
   tube(B, rings, null, { capTop: true, capBottom: true });
 }
+// De bovenbenen van het basislijf: dezelfde doorsneden voor het lijf (baseBody) en voor een slip die eromheen moet (wrapLegs).
+function baseLegStations(ctx, F, L, o, hemF) {
+  const cnt = o.level ? 7 : 4, fs = Array.from({ length: cnt }, (_, k) => 0.06 + (0.94 * k) / (cnt - 1));
+  if (hemF > 0) fs.splice(1, 0, hemF, hemF);
+  fs.sort((a, b) => a - b);
+  return limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
+}
+// Een slip of bikinibroekje heeft geen pijpen (#1611): de koker om de heup volgde alleen het profiel van de romp en de bovenbenen van het lijf staken er als
+// huidvlekken doorheen. Hier wordt elke ring per richting minstens zo wijd als de bovenbenen op die hoogte.
+function wrapLegs(ctx, F, o, rings, ease) {
+  const legs = F.legs.map((L) => baseLegStations(ctx, F, L, o, ctx.shape && ctx.shape.female ? 0 : 0.2).map((st) => ringPts(st, 0.002)));
+  const yOf = (pts) => pts.reduce((a, q) => a + q[1], 0) / pts.length;
+  // de punten van de twee bovenbenen op hoogte y (tussen de doorsneden in, ook halverwege de zijden)
+  const at = (y) => {
+    const out = [];
+    for (const leg of legs)
+      for (let k = 0; k < leg.length - 1; k++) {
+        const y0 = yOf(leg[k]), y1 = yOf(leg[k + 1]);
+        if (y > y0 || y < y1 || y0 - y1 < 1e-6) continue;   // het been loopt omlaag
+        const t = (y0 - y) / (y0 - y1), cur = leg[k].map((q, i) => lerp(q, leg[k + 1][i], t));
+        cur.forEach((q, i) => out.push(q, lerp(q, cur[(i + 1) % cur.length], 0.5)));
+      }
+    return out;
+  };
+  for (const ring of rings) {
+    const n = ring.pts.length;
+    ring.pts = ring.pts.map((q) => {
+      const dx = q[0] - ring.c[0], dz = q[2] - ring.c[2], r = Math.hypot(dx, dz) || 1, ux = dx / r, uz = dz / r, wedge = Math.cos(TAU / n);
+      let need = 0;
+      for (const p of at(q[1])) {
+        const px = p[0] - ring.c[0], pz = p[2] - ring.c[2], d = Math.hypot(px, pz);
+        if (d && (px * ux + pz * uz) / d >= wedge) need = Math.max(need, d / Math.cos(Math.PI / n) + ease);
+      }
+      return need > r ? [ring.c[0] + ux * need, q[1], ring.c[2] + uz * need] : q;
+    });
+  }
+}
 function baseBody(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), n = o.nT, skin = p.skin ?? 0xd9a47a, under = p.under ?? BASE_UNDER[0];
   const child = !!p.child, female = !!p.female, shirt = p.shirt ?? 0xe3ddd0, shorts = p.shorts ?? 0x2f3b52, hide = p.hide || null, underLow = hide && hide.bareLow ? skin : under, underTop = hide && hide.bareTop ? skin : under;   // hide: wat onder kleding ligt (volumedefs.js hideSpec)
@@ -1032,10 +1070,7 @@ function baseBody(ctx, p, level) {
   const hemF = child ? 0.32 : female ? 0 : 0.2, hemCol = child ? shorts : underLow;
   const legEnd = {};
   for (const L of F.legs) {
-    const cnt = o.level ? 7 : 4, fs = Array.from({ length: cnt }, (_, k) => 0.06 + (0.94 * k) / (cnt - 1));
-    if (hemF > 0) fs.splice(1, 0, hemF, hemF);
-    fs.sort((a, b) => a - b);
-    const sl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
+    const sl = baseLegStations(ctx, F, L, o, hemF);
     if (yoke) for (const st of sl) if (st.f > 0.6) st.r = st.r.map((r) => Math.min(r, 0.036 + (1 - Math.min(1, st.f)) * 0.15));   // de enkel is dun (de pack-benen eindigen in de wijde pijp van een broek)
     const list = sl.map((s, k) => {
       const cov = hemF > 0 && (s.f < hemF - 1e-6 || (Math.abs(s.f - hemF) < 1e-6 && k === sl.findIndex((x) => Math.abs(x.f - hemF) < 1e-6)));
