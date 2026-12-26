@@ -205,12 +205,17 @@ export function vraagOverdracht(world) {
   if (ok) meld(world, vraagOverdrachtVerstuurd(naamVan(world, 0)), 5);
   return { ok };
 }
+// Wie het spel draait en het aan het overdragen is: dan begint er geen kickstemming (coopnet.js).
+export const handoverRunning = (world) => { const w = world.coopWissel; return !!(w && ((w.oud && w.oud.bezig) || w.oudKlaar)); };
 // Kan het nu? { ok } of { ok: false, tekst } (een Nederlandse reden voor de speler).
 export function kanOverdragen(world, slot) {
   const n = world.coopNet, w = st(world), d = w.deps;
   if (!n || n.role !== 'host' || !n.hub) return { ok: false, tekst: 'Alleen wie het spel opende kan het overdragen.' };
   if (!d || !d.verbind || !d.opKamer || n.route === 'direct') return { ok: false, tekst: 'Overdragen werkt alleen als jullie met een kamercode spelen.' };
   if ((w.oud && w.oud.bezig) || (w.nieuw && w.nieuw.bezig) || w.overname || w.verbindt || w.oudKlaar) return { ok: false, tekst: 'Er loopt al een overdracht.' };
+  // een kickstemming gaat niet mee met de overdracht (en wie het spel draait mag de uitslag niet ontlopen, ADR 0069): eerst afmaken. Liep hij door,
+  // dan viel bij een uitslag tegen de host de speler die het spel net overnam uit de sessie.
+  if (n.kick || n.hostWegWacht) return { ok: false, tekst: 'Wacht tot de stemming voorbij is.' };
   const sp = n.hub.roster.spelers.find((s) => s.slot === slot);
   if (!Number.isInteger(slot) || slot < 1 || !sp || sp.verbinding !== 'ok') return { ok: false, tekst: 'Die speler is nu niet goed bereikbaar. Jij houdt het spel.' };
   const k = N.canJoin(world); if (!k.ok) return { ok: false, tekst: k.reason }; // je sluit straks zelf als gast aan
