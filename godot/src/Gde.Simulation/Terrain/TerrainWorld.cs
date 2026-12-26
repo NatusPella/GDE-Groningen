@@ -1,0 +1,292 @@
+using Gde.Vehicles;
+using Gde.World;
+using Surface = Gde.Vehicles.Surface;
+
+namespace Gde.Terrain;
+
+/// <summary>
+/// The ground under vehicles and walkers: paving, grass, water, height, grip, walls and fuel stations. Tiles load on first use,
+/// so an answer never depends on what happened to be streamed in. Queries do not allocate once the tiles are there.
+/// Single-threaded, apart from <see cref="Read"/>.
+/// </summary>
+public sealed partial class TerrainWorld : IVehicleWorld
+{
+    /// <summary>A road or deck this far above the asker is a step up; higher, it passes overhead (game/js/elevation.js STEP_UP).</summary>
+    private const double StepUp = 1.1;
+    private const double CutDepth = 0.07, PumpReach = 16;
+
+    /// <summary>Price per litre in euros at a station (game/js/vrachtkosten.js DIESEL_PRIJS).</summary>
+    public double PricePerLitre { get; set; } = 1.99;
+
+    /// <summary>Tyre grip by place and ground, usually the weather. Without it: paved 1, loose ground 0.85.</summary>
+    public Func<double, double, GroundKind, double>? GripModel { get; set; }
+
+    private readonly record struct Cover(bool Road, GroundKind Kind);
+
+    public Surface SurfaceAt(double x, double y)
+    {
+        // a mapped road lies over whatever the land use or the water under it says
+        if (RoadAt(x, y).Road) return Surface.Road;
+        if (WaterAt(x, y) is { } water) return water.Shallow ? Surface.Grass : water.Open ? Surface.OpenWater : Surface.Water;
+        return IsGreen(x, y) || !IsBuiltUp(x, y) ? Surface.Grass : Surface.Road;
+    }
+
+    public GroundKind KindAt(double x, double y)
+    {
+        var road = RoadAt(x, y);
+        if (road.Road) return road.Kind;
+        if (WaterAt(x, y) is not null) return GroundKind.Water;
+        return IsGreen(x, y) || !IsBuiltUp(x, y) ? GroundKind.Grass : GroundKind.Paving;
+    }
+
+    public double Grip(double x, double y)
+    {
+        var kind = KindAt(x, y);
+        return GripModel?.Invoke(x, y, kind) ?? (kind is GroundKind.Grass or GroundKind.Unpaved ? 0.85 : 1);
+    }
+
+    /// <summary>True on water of any depth, also under a bridge: where a boat or a swimmer is.</summary>
+    public bool IsWater(double x, double y) => WaterAt(x, y) is not null;
+
+    /// <summary>Where a boat floats; bridges do not count.</summary>
+    public bool Floatable(double x, double y) => IsWater(x, y);
+
+    public double FuelPrice(double x, double y)
+    {
+        foreach (var p in _stations)
+            if (Math.Abs(p.X - x) < PumpReach && Math.Abs(p.Y - y) < PumpReach) return PricePerLitre;
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+            if (Tile(a, b) is { } tile)
+                foreach (var p in tile.Pumps)
+                    if (Math.Abs(p.X - x) < PumpReach && Math.Abs(p.Y - y) < PumpReach) return PricePerLitre;
+        return 0;
+    }
+
+    /// <summary>The terrain itself, without roads.</summary>
+    public double TerrainHeight(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        return Tile(i, j)?.Raster?.Sample(x, y) ?? 0;
+    }
+
+    /// <summary>
+    /// Height for something that does not know its own: street level, or the raised road where there is nothing at street level.
+    /// Whoever knows its height asks the other overload, else it drops off a viaduct above a street.
+    /// </summary>
+    public double GroundHeight(double x, double y)
+    {
+        var ground = TerrainHeight(x, y);
+        var raised = double.NegativeInfinity;
+        var level = false;
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.RoadGrid.At(x, y))
+            {
+                ref readonly var s = ref tile.Segments[n];
+                if (!On(s, x, y, out var z)) continue;
+                if (Math.Abs(z - ground) <= StepUp) level = true;
+                else if (z > ground && !s.Tunnel) raised = Math.Max(raised, z);
+            }
+        }
+        return !level && raised > double.NegativeInfinity ? raised : GroundHeight(x, y, ground);
+    }
+
+    /// <summary>
+    /// The highest surface at most a step above <paramref name="from"/>: a car on a viaduct stays on it, the street below stays
+    /// the street, and a cutting takes away the ground above it.
+    /// </summary>
+    public double GroundHeight(double x, double y, double from)
+    {
+        var ground = TerrainHeight(x, y);
+        double best = double.NegativeInfinity, lowest = double.PositiveInfinity;
+        var open = false;
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.RoadGrid.At(x, y))
+            {
+                ref readonly var s = ref tile.Segments[n];
+                if (!On(s, x, y, out var z)) continue;
+                if (!s.Tunnel && z < ground - CutDepth) open = true;
+                if (z <= from + StepUp) best = Math.Max(best, z);
+                lowest = Math.Min(lowest, z);
+            }
+        }
+        if (!open)
+        {
+            if (ground <= from + StepUp) best = Math.Max(best, ground);
+            lowest = Math.Min(lowest, ground);
+        }
+        return best > double.NegativeInfinity ? best : lowest;
+    }
+
+    /// <summary>Building walls within radius. A border building that is in two tiles is reported once.</summary>
+    public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
+    {
+        var count = 0;
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            for (var cx = Grid.CellOf(x - radius); cx <= Grid.CellOf(x + radius); cx++)
+            for (var cy = Grid.CellOf(y - radius); cy <= Grid.CellOf(y + radius); cy++)
+                foreach (var n in tile.WallGrid.InCell(cx, cy))
+                {
+                    ref readonly var w = ref tile.Walls[n];
+                    if (count == found.Length) return count;
+                    if (Distance2(w.Ax, w.Ay, w.Bx, w.By, x, y) > radius * radius) continue;
+                    if (!found[..count].Contains(w)) found[count++] = w;
+                }
+        }
+        return count;
+    }
+
+    /// <summary>True when the straight line from a to b crosses no wall.</summary>
+    public bool Clear(double ax, double ay, double bx, double by)
+    {
+        var (i0, j0) = TileOf(Math.Min(ax, bx), Math.Min(ay, by));
+        var (i1, j1) = TileOf(Math.Max(ax, bx), Math.Max(ay, by));
+        for (var a = i0 - 1; a <= i1 + 1; a++)
+        for (var b = j0 - 1; b <= j1 + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            for (var cx = Grid.CellOf(Math.Min(ax, bx)); cx <= Grid.CellOf(Math.Max(ax, bx)); cx++)
+            for (var cy = Grid.CellOf(Math.Min(ay, by)); cy <= Grid.CellOf(Math.Max(ay, by)); cy++)
+                foreach (var n in tile.WallGrid.InCell(cx, cy))
+                {
+                    ref readonly var w = ref tile.Walls[n];
+                    if (Side(ax, ay, bx, by, w.Ax, w.Ay) * Side(ax, ay, bx, by, w.Bx, w.By) >= 0) continue;
+                    if (Side(w.Ax, w.Ay, w.Bx, w.By, ax, ay) * Side(w.Ax, w.Ay, w.Bx, w.By, bx, by) < 0) return false;
+                }
+        }
+        return true;
+    }
+
+    /// <summary>Inside a footprint and not in a passage through it.</summary>
+    public bool InBuilding(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        var inside = false;
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.PassageGrid.At(x, y))
+            {
+                ref readonly var p = ref tile.PassageSegments[n];
+                if (Distance2(p.Ax, p.Ay, p.Bx, p.By, x, y) <= p.Half * p.Half) return false;
+            }
+            inside |= tile.Footprints.Find(x, y) >= 0;
+        }
+        return inside;
+    }
+
+    /// <summary>
+    /// Whether a walker at this height can be here: not in a building, and not in water too deep to wade unless a bridge or
+    /// quay at that height carries them.
+    /// </summary>
+    public bool CanStand(double x, double y, double height = 0) =>
+        !InBuilding(x, y) && (WaterAt(x, y) is not { Shallow: false } || RoadNear(x, y, height));
+
+    /// <summary>A step on foot. Someone already in the water may move on through it, but walls always stop.</summary>
+    public bool CanWalk(double ax, double ay, double bx, double by, double height = 0) =>
+        Clear(ax, ay, bx, by) && (CanStand(bx, by, height) || !CanStand(ax, ay, height) && !InBuilding(bx, by));
+
+    private bool RoadNear(double x, double y, double height)
+    {
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.RoadGrid.At(x, y))
+                if (On(tile.Segments[n], x, y, out var z) && Math.Abs(z - height) <= 2) return true;
+        }
+        return false;
+    }
+
+    private Cover RoadAt(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.RoadGrid.At(x, y))
+            {
+                ref readonly var s = ref tile.Segments[n];
+                if (On(s, x, y, out _)) return new(true, s.Kind);
+            }
+        }
+        return default;
+    }
+
+    private WaterBody? WaterAt(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        WaterBody? shallow = null;
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            var n = tile.Waters.Find(x, y);
+            if (n < 0) continue;
+            // a ditch drawn over a canal is the canal
+            if (!tile.Bodies[n].Shallow) return tile.Bodies[n];
+            shallow = tile.Bodies[n];
+        }
+        return shallow;
+    }
+
+    private bool IsGreen(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+            if (Tile(a, b) is { } tile && tile.Greens.Find(x, y) >= 0) return true;
+        return false;
+    }
+
+    // unmapped ground is paving between buildings and grass outside, as in the city and the country of the JavaScript game
+    private bool IsBuiltUp(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        int cx = Grid.CellOf(x), cy = Grid.CellOf(y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            for (var u = cx - 1; u <= cx + 1; u++)
+            for (var v = cy - 1; v <= cy + 1; v++)
+                if (!tile.WallGrid.InCell(u, v).IsEmpty) return true;
+        }
+        return false;
+    }
+
+    private static bool On(in RoadSegment s, double x, double y, out double z)
+    {
+        double dx = s.Bx - s.Ax, dy = s.By - s.Ay, l2 = dx * dx + dy * dy;
+        var t = l2 > 1e-9 ? Math.Clamp(((x - s.Ax) * dx + (y - s.Ay) * dy) / l2, 0, 1) : 0;
+        double ex = s.Ax + dx * t - x, ey = s.Ay + dy * t - y;
+        z = s.Za + (s.Zb - s.Za) * t;
+        return ex * ex + ey * ey <= s.Half * s.Half;
+    }
+
+    private static double Distance2(double ax, double ay, double bx, double by, double x, double y)
+    {
+        double dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+        var t = l2 > 1e-9 ? Math.Clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1) : 0;
+        double ex = ax + dx * t - x, ey = ay + dy * t - y;
+        return ex * ex + ey * ey;
+    }
+
+    private static double Side(double ax, double ay, double bx, double by, double px, double py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+}
