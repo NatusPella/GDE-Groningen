@@ -1,0 +1,206 @@
+using Gde.Core;
+using Gde.SideJobs;
+using Godot;
+
+namespace Gde.Game.SideJobs;
+
+/// <summary>Start points, goal markers and the screen layer of the side jobs.</summary>
+public sealed partial class SideJobsView : Node3D
+{
+    private const double SpotRange = 400, MarkerRange = 1500;
+    private const int DotCount = 24;
+
+    private readonly SideJobController _controller;
+    private readonly Func<TextKey, string> _translate;
+    private readonly List<(SideJobDef Job, Node3D Node)> _spots = [];
+    private readonly Node3D[] _dots = new Node3D[DotCount];
+    private Node3D _goal = null!;
+    private Label _prompt = null!, _title = null!, _body = null!, _keys = null!, _message = null!;
+    private PanelContainer _panel = null!;
+    private MeterBar _meter = null!;
+    private double _textWait;
+
+    public SideJobsView() => throw new NotSupportedException();
+
+    public SideJobsView(SideJobController controller, Func<TextKey, string> translate) => (_controller, _translate) = (controller, translate);
+
+    public override void _Ready()
+    {
+        // jobs that share a start spot share the marker
+        foreach (var spot in _controller.Jobs.Data.Jobs.Values.GroupBy(j => j.Start))
+        {
+            var node = SpotMarker(string.Join('\n', spot.Select(j => _controller.NameOf(j.Id))));
+            var job = spot.First();
+            _spots.Add((job, node));
+            AddChild(node);
+        }
+        var goal = Unshaded(new Color(1f, 0.55f, 0.05f, 0.4f));
+        _goal = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 1.6f, BottomRadius = 1.6f, Height = 50, RadialSegments = 12 }, MaterialOverride = goal, Visible = false };
+        AddChild(_goal);
+        var dot = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 5, RadialSegments = 8 };
+        var dotMaterial = Unshaded(new Color(1f, 0.85f, 0.2f, 0.6f));
+        for (var i = 0; i < DotCount; i++) AddChild(_dots[i] = new MeshInstance3D { Mesh = dot, MaterialOverride = dotMaterial, Visible = false });
+        Screen();
+    }
+
+    private static StandardMaterial3D Unshaded(Color colour) =>
+        new() { AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+
+    private static Node3D SpotMarker(string title)
+    {
+        var node = new Node3D { Visible = false };
+        var material = Unshaded(new Color(0.95f, 0.7f, 0.1f, 0.85f));
+        node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.8f, OuterRadius = 2.2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
+        node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 3 }, Position = new Vector3(0, 1.5f, 0), MaterialOverride = material });
+        node.AddChild(new Label3D
+        {
+            Text = title, Position = new Vector3(0, 3.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 56, PixelSize = 0.01f, OutlineSize = 14,
+        });
+        return node;
+    }
+
+    private void Screen()
+    {
+        var layer = new CanvasLayer();
+        AddChild(layer);
+        var font = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
+        var root = new Control { Theme = new Theme { DefaultFont = font, DefaultFontSize = 20 }, MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(root);
+
+        _panel = new PanelContainer { Visible = false };
+        var box = new VBoxContainer();
+        _title = new Label();
+        _title.AddThemeFontSizeOverride("font_size", 26);
+        _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _meter = new MeterBar { CustomMinimumSize = new Vector2(0, 22), Visible = false };
+        _keys = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _keys.AddThemeFontSizeOverride("font_size", 16);
+        box.AddChild(_title);
+        box.AddChild(_body);
+        box.AddChild(_meter);
+        box.AddChild(_keys);
+        _panel.AddChild(box);
+        Place(root, _panel, 0.74f, 0.16f, 0.98f, 0.5f);
+
+        _message = Centred(root, 30, 0.2f, 0.18f, 0.8f, 0.3f);
+        _prompt = Centred(root, 22, 0.2f, 0.56f, 0.8f, 0.76f);
+    }
+
+    private static void Place(Control root, Control child, float left, float top, float right, float bottom)
+    {
+        child.MouseFilter = Control.MouseFilterEnum.Ignore;
+        root.AddChild(child);
+        (child.AnchorLeft, child.AnchorTop, child.AnchorRight, child.AnchorBottom) = (left, top, right, bottom);
+    }
+
+    private static Label Centred(Control root, int size, float left, float top, float right, float bottom)
+    {
+        var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeConstantOverride("outline_size", 6);
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        Place(root, label, left, top, right, bottom);
+        return label;
+    }
+
+    /// <summary>Call once per frame after the camera and player have been placed. Coordinates are world metres.</summary>
+    public void UpdateFrame(double delta, double originX, double originY, double focusX, double focusY)
+    {
+        _controller.Update(delta);
+        var view = _controller.View;
+        var working = _controller.Working;
+        foreach (var (job, node) in _spots)
+            Put(node, !working && Math.Abs(job.Spot[0] - focusX) < SpotRange && Math.Abs(job.Spot[1] - focusY) < SpotRange, job.Spot[0], job.Spot[1], 0);
+        var goal = working ? view.Marker : null;
+        // a far goal stands at the edge of what is drawn, in its own direction
+        if (goal is { } g)
+        {
+            var (dx, dy) = (g.X - focusX, g.Y - focusY);
+            var k = Math.Min(1, MarkerRange / Math.Max(1, Math.Sqrt(dx * dx + dy * dy)));
+            Put(_goal, true, focusX + dx * k, focusY + dy * k, 25);
+        }
+        else _goal.Visible = false;
+        for (var i = 0; i < DotCount; i++)
+        {
+            var on = working && i < view.Dots.Count;
+            Put(_dots[i], on, on ? view.Dots[i].Where.X : 0, on ? view.Dots[i].Where.Y : 0, 2.5f);
+        }
+
+        _meter.Show(working ? view.Meter : null, view.MeterFrom, view.MeterTo);
+        _message.Text = _controller.Message;
+        var invitation = _controller.Invitation;
+        // the texts are built a few times a second; the markers and the bar move every frame
+        if ((_textWait -= delta) <= 0)
+        {
+            _textWait = 0.1;
+            _prompt.Text = invitation.Length > 0 ? invitation : _controller.Prompt();
+            var panel = _controller.Panel();
+            (_title.Text, _body.Text, _keys.Text) = (panel.Title, panel.Body, panel.Keys);
+            _panel.Visible = panel.Title.Length > 0;
+        }
+
+        void Put(Node3D node, bool visible, double x, double y, float height)
+        {
+            node.Visible = visible;
+            if (visible) node.Position = new Vector3((float)(x - originX), height, (float)(y - originY));
+        }
+    }
+
+    public void Handle(IEvent happened) => _controller.Handle(happened);
+
+    /// <summary>Give the job the key first; false means the game may use it.</summary>
+    public bool HandleKey(Key key)
+    {
+        var used = key switch
+        {
+            Key.E => _controller.Input(SideJobInput.Use),
+            Key.J => _controller.Input(SideJobInput.Yes),
+            Key.N => _controller.Input(SideJobInput.No),
+            Key.Up => _controller.Input(SideJobInput.Up),
+            Key.Down => _controller.Input(SideJobInput.Down),
+            Key.Left => _controller.Input(SideJobInput.Other, -1),
+            Key.Right => _controller.Input(SideJobInput.Other, 1),
+            Key.Backspace => _controller.Input(SideJobInput.Quit),
+            >= Key.Key1 and <= Key.Key5 => _controller.Input(SideJobInput.Choice, (int)(key - Key.Key1) + 1),
+            _ => false,
+        };
+        if (used) _textWait = 0;
+        return used;
+    }
+
+    private sealed partial class MeterBar : Control
+    {
+        private double _value, _from, _to;
+
+        public void Show(double? value, double from, double to)
+        {
+            Visible = value is not null;
+            (_value, _from, _to) = (value ?? 0, from, to);
+            if (Visible) QueueRedraw();
+        }
+
+        public override void _Draw()
+        {
+            var size = Size;
+            DrawRect(new Rect2(Vector2.Zero, size), new Color(0.1f, 0.1f, 0.12f));
+            if (_to > _from) DrawRect(new Rect2((float)_from * size.X, 0, (float)(_to - _from) * size.X, size.Y), new Color(0.15f, 0.65f, 0.25f));
+            DrawRect(new Rect2((float)Math.Clamp(_value, 0, 1) * size.X - 2, -2, 4, size.Y + 4), Colors.White);
+        }
+    }
+
+    /// <summary>The marker labels for a map: the goal of the running shift, or the start points.</summary>
+    public void CopyMapMarkers(List<(WorldPos Where, string Label)> into)
+    {
+        into.Clear();
+        if (!_controller.Working)
+        {
+            foreach (var job in _controller.Jobs.Data.Jobs.Values) into.Add((job.Start, _controller.NameOf(job.Id)));
+            return;
+        }
+        var view = _controller.View;
+        if (view.Marker is { } marker) into.Add((marker, _translate(view.Goal)));
+        foreach (var dot in view.Dots) into.Add((dot.Where, _translate(dot.Label)));
+    }
+}
