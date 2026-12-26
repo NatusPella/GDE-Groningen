@@ -1,6 +1,7 @@
 // De laadarm: grenzen, rust zonder invoer en de toetsen.
 import assert from 'node:assert/strict';
-import { stapArm, armInvoer, ARM_MAX, BAK_MIN, BAK_MAX } from '../game/js/laadarm.js';
+import { stapArm, armInvoer } from '../game/js/laadarm.js';
+const ARM_MAX = 0.75, BAK_MIN = -0.9, BAK_MAX = 0.45; // de grenzen uit laadarm.js
 
 const input = (...k) => ({ isDown: (t) => k.includes(t) });
 assert.deepEqual(armInvoer(input()), { arm: 0, bak: 0 });

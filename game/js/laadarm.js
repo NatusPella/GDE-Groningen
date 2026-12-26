@@ -1,8 +1,8 @@
 // De laadarm van de laadmachine: hoe hoog de arm staat en hoe de bak gekanteld is. Puur, zonder three.js.
 // Z heft de arm, X laat hem zakken; komma kantelt de bak naar je toe, punt kiept hem uit.
-export const ARM_MAX = 0.75;            // radialen omhoog vanaf de rijstand
-export const BAK_MIN = -0.9;            // uitgekiept
-export const BAK_MAX = 0.45;            // naar achteren gekanteld
+const ARM_MAX = 0.75;            // radialen omhoog vanaf de rijstand
+const BAK_MIN = -0.9;            // uitgekiept
+const BAK_MAX = 0.45;            // naar achteren gekanteld
 const ARM_SNELHEID = 0.45, BAK_SNELHEID = 1.0; // radialen per seconde: rustig, zoals hydrauliek
 
 const klem = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
