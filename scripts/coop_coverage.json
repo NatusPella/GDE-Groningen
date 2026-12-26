@@ -2960,6 +2960,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "bermgroei*",
+   "reden": "Ruig gras en riet langs de sloten: puur decor uit de kaart, iedereen tekent het zelf en er gaat niets over het net."
+  },
+  {
    "glob": "gtfsfetch",
    "reden": "Leest openbare dienstregeling- en positiegegevens voor de eigen speler (begrensde ophaalhulp voor treinen en bussen); er gaat niets over het net tussen spelers en de host heeft geen rol."
   },

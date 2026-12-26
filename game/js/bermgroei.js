@@ -4,8 +4,8 @@
 // bermgroei3d.js.
 
 export const BERM_R = 130; // m: pollen rond de speler
-export const BERM_STAP = 1.3; // m: afstand tussen twee pollen langs een oever
-export const BERM_UIT = 0.35; // m: zover van de waterlijn op de kant
+const BERM_STAP = 1.3; // m: afstand tussen twee pollen langs een oever
+const BERM_UIT = 0.35; // m: zover van de waterlijn op de kant
 export const BERM_CAP = 5000;
 
 const ruis = (x, y, k) => {
@@ -56,8 +56,8 @@ export function bermPunten(rijen, px, py, { r = BERM_R, stap = BERM_STAP, cap = 
   return uit;
 }
 
-export const BERM_WEG = 1.4; // m: zover van de rand van elke weg of pad
-export const BERM_HUIS = 18; // m: in een dorp of op een erf is de kant gemaaid
+const BERM_WEG = 1.4; // m: zover van de rand van elke weg of pad
+const BERM_HUIS = 18; // m: in een dorp of op een erf is de kant gemaaid
 
 // Waar een pol mag staan: niet op of vlak naast een weg (rijen met { pts, width }), niet bij een gebouw (rijen met { bounds }).
 export function bermVrij(wegen, panden) {

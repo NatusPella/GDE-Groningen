@@ -10,7 +10,7 @@ const OPNIEUW_M = 18,
 const KLEUREN = [0x6f8a3a, 0x86954a, 0x5d7c34, 0x9a9455];
 
 // Een pol: tien sprieten van ongelijke hoogte, een paar met een pluim.
-export function polGeometry() {
+function polGeometry() {
   const pos = [],
     col = [],
     c = new THREE.Color();

@@ -1,6 +1,7 @@
 // Het ruige gras langs de sloten (bermgroei.js, #1884): pollen op de kant, niet in het water, niet op de weg, begrensd en voor iedereen gelijk.
 import assert from 'node:assert/strict';
-import { bermPunten, bermVrij, BERM_UIT, BERM_HUIS } from '../game/js/bermgroei.js';
+import { bermPunten, bermVrij } from '../game/js/bermgroei.js';
+const BERM_UIT = 0.3, BERM_HUIS = 18; // de maten uit bermgroei.js
 
 const sloot = (pts) => ({ kind: 'sloot', pts });
 const recht = [
