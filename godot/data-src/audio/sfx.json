@@ -1,0 +1,2627 @@
+{
+ "auto_portiergreep": {
+  "category": "deur",
+  "gain": 0.741,
+  "reference": 3,
+  "range": 45,
+  "gap": 0.3
+ },
+ "auto_deur_open": {
+  "category": "deur",
+  "gain": 0.802,
+  "reference": 3,
+  "range": 50,
+  "gap": 0.3
+ },
+ "auto_deur_dicht_1": {
+  "category": "deur",
+  "gain": 0.757,
+  "reference": 3,
+  "range": 55,
+  "gap": 0.3
+ },
+ "auto_deur_dicht_2": {
+  "category": "deur",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 55,
+  "gap": 0.3
+ },
+ "band_piep_bocht": {
+  "category": "voertuig",
+  "gain": 0.5,
+  "reference": 6,
+  "range": 55,
+  "gap": 0
+ },
+ "handrem_bocht": {
+  "category": "voertuig",
+  "gain": 0.6,
+  "reference": 6,
+  "range": 60,
+  "gap": 6
+ },
+ "remmen_grind": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 55,
+  "gap": 1.5
+ },
+ "trein_deur_open": {
+  "category": "spoor",
+  "gain": 0.45,
+  "reference": 6,
+  "range": 40,
+  "gap": 4
+ },
+ "trein_deur_piep": {
+  "category": "spoor",
+  "gain": 0.35,
+  "reference": 6,
+  "range": 40,
+  "gap": 6
+ },
+ "trein_deur_dicht": {
+  "category": "spoor",
+  "gain": 0.5,
+  "reference": 6,
+  "range": 40,
+  "gap": 3
+ },
+ "heli_rotor_stat": {
+  "category": "voertuig",
+  "gain": 0.85,
+  "reference": 30,
+  "range": 1400,
+  "gap": 0
+ },
+ "heli_rotor_vlucht": {
+  "category": "voertuig",
+  "gain": 0.85,
+  "reference": 30,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_start": {
+  "category": "voertuig",
+  "gain": 0.9,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_stationair": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_toeren": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_wind": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_overtrek": {
+  "category": "voertuig",
+  "gain": 0.5,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_gestel": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_rol_asfalt": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "vliegtuig_rol_gras": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 25,
+  "range": 1400,
+  "gap": 0
+ },
+ "boot_motor_stat": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 12,
+  "range": 400,
+  "gap": 0
+ },
+ "boot_motor_vol": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 12,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_motregen": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_bui": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_plens": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_dak": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_auto": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "wind_gras": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "zomer_insecten": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "zomer_vogels": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "zomer_stadsvogels": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "donder_dichtbij_0": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 100,
+  "range": 6000,
+  "gap": 0
+ },
+ "donder_dichtbij_1": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 100,
+  "range": 6000,
+  "gap": 0
+ },
+ "donder_dichtbij_2": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 100,
+  "range": 6000,
+  "gap": 0
+ },
+ "donder_ver_0": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 100,
+  "range": 6000,
+  "gap": 0
+ },
+ "donder_ver_1": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 100,
+  "range": 6000,
+  "gap": 0
+ },
+ "band_drift": {
+  "category": "voertuig",
+  "gain": 0.5,
+  "reference": 6,
+  "range": 60,
+  "gap": 0
+ },
+ "motor_auto_stationair": {
+  "category": "voertuig",
+  "gain": 0.5,
+  "reference": 8,
+  "range": 70,
+  "gap": 0
+ },
+ "stap_klinkers_0": {
+  "category": "voetstap",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_klinkers_1": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_klinkers_2": {
+  "category": "voetstap",
+  "gain": 1.259,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_klinkers_3": {
+  "category": "voetstap",
+  "gain": 0.708,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_klinkers_4": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_klinkers_5": {
+  "category": "voetstap",
+  "gain": 1.259,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_asfalt_0": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_asfalt_1": {
+  "category": "voetstap",
+  "gain": 1.122,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_asfalt_2": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_asfalt_3": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_asfalt_4": {
+  "category": "voetstap",
+  "gain": 1.059,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_asfalt_5": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_gras_0": {
+  "category": "voetstap",
+  "gain": 1.059,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_gras_1": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_gras_2": {
+  "category": "voetstap",
+  "gain": 1.059,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_gras_3": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_gras_4": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_gras_5": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wood_0": {
+  "category": "voetstap",
+  "gain": 1.122,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wood_1": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wood_2": {
+  "category": "voetstap",
+  "gain": 0.891,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wood_3": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wood_4": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wood_5": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wet_0": {
+  "category": "voetstap",
+  "gain": 1.122,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wet_1": {
+  "category": "voetstap",
+  "gain": 0.891,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wet_2": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wet_3": {
+  "category": "voetstap",
+  "gain": 0.794,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wet_4": {
+  "category": "voetstap",
+  "gain": 0.841,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_wet_5": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_grind_0": {
+  "category": "voetstap",
+  "gain": 0.668,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_grind_1": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_grind_2": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_grind_3": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_grind_4": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_grind_5": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_zand_0": {
+  "category": "voetstap",
+  "gain": 0.631,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_zand_1": {
+  "category": "voetstap",
+  "gain": 1.059,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_zand_2": {
+  "category": "voetstap",
+  "gain": 0.841,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_zand_3": {
+  "category": "voetstap",
+  "gain": 1.059,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_zand_4": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_zand_5": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_metaal_0": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_metaal_1": {
+  "category": "voetstap",
+  "gain": 1.059,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_metaal_2": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_metaal_3": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_metaal_4": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_metaal_5": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_binnen_0": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_binnen_1": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_binnen_2": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_binnen_3": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_binnen_4": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_binnen_5": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_ren_0": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_ren_1": {
+  "category": "voetstap",
+  "gain": 1.122,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_ren_2": {
+  "category": "voetstap",
+  "gain": 0.891,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_ren_3": {
+  "category": "voetstap",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_ren_4": {
+  "category": "voetstap",
+  "gain": 0.944,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "stap_ren_5": {
+  "category": "voetstap",
+  "gain": 1.122,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "kassa_koop": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "winkelbel_deur": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "deur_hout_open_op": {
+  "category": "deur",
+  "gain": 0.847,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "deur_hout_dicht_op": {
+  "category": "deur",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "deur_huis_dicht_op": {
+  "category": "deur",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "plons_groot": {
+  "category": "water",
+  "gain": 0.8,
+  "reference": 6,
+  "range": 120,
+  "gap": 0
+ },
+ "scheepshoorn_op": {
+  "category": "water",
+  "gain": 0.8,
+  "reference": 30,
+  "range": 1200,
+  "gap": 0
+ },
+ "camera_sluiter": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "alarm_loeit": {
+  "category": "omgeving",
+  "gain": 0.7,
+  "reference": 8,
+  "range": 140,
+  "gap": 0
+ },
+ "vuurwerk_knal_0": {
+  "category": "explosie",
+  "gain": 0.9,
+  "reference": 25,
+  "range": 1500,
+  "gap": 0
+ },
+ "vuurwerk_knal_1": {
+  "category": "explosie",
+  "gain": 0.9,
+  "reference": 25,
+  "range": 1500,
+  "gap": 0
+ },
+ "trein_remmen_piep": {
+  "category": "spoor",
+  "gain": 0.7,
+  "reference": 12,
+  "range": 300,
+  "gap": 0
+ },
+ "trein_hoorn_kort": {
+  "category": "spoor",
+  "gain": 0.8,
+  "reference": 14,
+  "range": 500,
+  "gap": 0
+ },
+ "trein_hoorn_lang": {
+  "category": "spoor",
+  "gain": 0.8,
+  "reference": 14,
+  "range": 500,
+  "gap": 0
+ },
+ "tram_bel_op_0": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 120,
+  "gap": 0
+ },
+ "tram_bel_op_1": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 120,
+  "gap": 0
+ },
+ "bus_halte_ding": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 6,
+  "range": 80,
+  "gap": 0
+ },
+ "bus_deur_sis": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "ui_klik": {
+  "category": "ui",
+  "gain": 1,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "motor_diesel_stationair": {
+  "category": "voertuig",
+  "gain": 0.5,
+  "reference": 8,
+  "range": 70,
+  "gap": 0
+ },
+ "kermis_lawaai": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "dier_koe": {
+  "category": "dier",
+  "gain": 1,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "dier_schaap": {
+  "category": "dier",
+  "gain": 1,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "dier_paard": {
+  "category": "dier",
+  "gain": 1,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "dier_eend": {
+  "category": "dier",
+  "gain": 1,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "dier_meeuw_0": {
+  "category": "dier",
+  "gain": 1,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "dier_meeuw_1": {
+  "category": "dier",
+  "gain": 1,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "golfjes_oever": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "menigte_gemurmel": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "kikkers_nacht": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "stad_nacht_nl": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "ruimte_binnen": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "gejuich_0": {
+  "category": "omgeving",
+  "gain": 0.8,
+  "reference": 10,
+  "range": 200,
+  "gap": 0
+ },
+ "gejuich_1": {
+  "category": "omgeving",
+  "gain": 0.8,
+  "reference": 10,
+  "range": 200,
+  "gap": 0
+ },
+ "applaus_klein": {
+  "category": "omgeving",
+  "gain": 0.7,
+  "reference": 8,
+  "range": 150,
+  "gap": 0
+ },
+ "klok_tik": {
+  "category": "ui",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "kaartje_schuif": {
+  "category": "ui",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_fout": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "munten_0": {
+  "category": "ui",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "munten_1": {
+  "category": "ui",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ei_breuk_0": {
+  "category": "winkel",
+  "gain": 0.505,
+  "reference": 4,
+  "range": 50,
+  "gap": 0
+ },
+ "ei_breuk_1": {
+  "category": "winkel",
+  "gain": 1.13,
+  "reference": 4,
+  "range": 50,
+  "gap": 0
+ },
+ "kratten_klets": {
+  "category": "winkel",
+  "gain": 0.9,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "bel_uitslag": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "haspel_draai": {
+  "category": "water",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "dobber_plons": {
+  "category": "water",
+  "gain": 0.7,
+  "reference": 4,
+  "range": 60,
+  "gap": 0
+ },
+ "kopje_klink_0": {
+  "category": "winkel",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "kopje_klink_1": {
+  "category": "winkel",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "stoomfluit": {
+  "category": "spoor",
+  "gain": 0.8,
+  "reference": 14,
+  "range": 600,
+  "gap": 0
+ },
+ "omroep_ding": {
+  "category": "spoor",
+  "gain": 0.7,
+  "reference": 8,
+  "range": 100,
+  "gap": 0
+ },
+ "toeter_start": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 10,
+  "range": 300,
+  "gap": 0
+ },
+ "fluitje": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 200,
+  "gap": 0
+ },
+ "hydrauliek_sis": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 6,
+  "range": 100,
+  "gap": 0
+ },
+ "weegbrug_klik": {
+  "category": "deur",
+  "gain": 0.881,
+  "reference": 4,
+  "range": 50,
+  "gap": 0
+ },
+ "brievenbus_klep": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "worp_lucht": {
+  "category": "voetstap",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "ui_button_press_0": {
+  "category": "ui",
+  "gain": 0.556,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_button_press_1": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_button_press_2": {
+  "category": "ui",
+  "gain": 0.741,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_button_hover_0": {
+  "category": "ui",
+  "gain": 0.667,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_button_hover_1": {
+  "category": "ui",
+  "gain": 0.889,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_confirm_0": {
+  "category": "ui",
+  "gain": 0.673,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_confirm_1": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_cancel_0": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_cancel_1": {
+  "category": "ui",
+  "gain": 0.468,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_page_turn_0": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_page_turn_1": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_slider_tick_0": {
+  "category": "ui",
+  "gain": 0.942,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_slider_tick_1": {
+  "category": "ui",
+  "gain": 0.942,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_toggle_on_0": {
+  "category": "ui",
+  "gain": 0.933,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_toggle_on_1": {
+  "category": "ui",
+  "gain": 0.589,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_toggle_off_0": {
+  "category": "ui",
+  "gain": 0.933,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_notify_pop_0": {
+  "category": "ui",
+  "gain": 0.624,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_notify_pop_1": {
+  "category": "ui",
+  "gain": 0.785,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_notify_pop_2": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_achievement_0": {
+  "category": "ui",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_achievement_1": {
+  "category": "ui",
+  "gain": 0.85,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_endcard_whoosh_0": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_endcard_whoosh_1": {
+  "category": "ui",
+  "gain": 0.624,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_map_pin_0": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_map_pin_1": {
+  "category": "ui",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_map_zoom_0": {
+  "category": "ui",
+  "gain": 0.561,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_map_zoom_1": {
+  "category": "ui",
+  "gain": 0.594,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_popup_open_0": {
+  "category": "ui",
+  "gain": 0.442,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_popup_open_1": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_travel_whoosh_0": {
+  "category": "ui",
+  "gain": 0.755,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_travel_whoosh_1": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_item_pickup_0": {
+  "category": "ui",
+  "gain": 0.755,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_item_pickup_1": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_item_pickup_2": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_item_equip_0": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_item_equip_1": {
+  "category": "ui",
+  "gain": 0.673,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_bag_open_0": {
+  "category": "ui",
+  "gain": 0.661,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_bag_open_1": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_tick_soft_0": {
+  "category": "ui",
+  "gain": 0.672,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "ui_tick_soft_1": {
+  "category": "ui",
+  "gain": 0.711,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "shop_buy_coins_0": {
+  "category": "winkel",
+  "gain": 0.802,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_buy_coins_1": {
+  "category": "winkel",
+  "gain": 0.85,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_buy_coins_2": {
+  "category": "winkel",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_sell_bills_0": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_drawer_0": {
+  "category": "winkel",
+  "gain": 0.535,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_drawer_1": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_scanner_beep_0": {
+  "category": "winkel",
+  "gain": 0.566,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_scanner_beep_1": {
+  "category": "winkel",
+  "gain": 0.6,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_bag_rustle_0": {
+  "category": "winkel",
+  "gain": 0.636,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_bag_rustle_1": {
+  "category": "winkel",
+  "gain": 0.636,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_door_chime_0": {
+  "category": "winkel",
+  "gain": 0.755,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_door_chime_1": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "shop_door_chime_2": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "coffee_brew_0": {
+  "category": "winkel",
+  "gain": 1.067,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "coffee_brew_1": {
+  "category": "winkel",
+  "gain": 0.755,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "bar_glass_clink_0": {
+  "category": "winkel",
+  "gain": 0.525,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "bar_glass_clink_1": {
+  "category": "winkel",
+  "gain": 0.7,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "bar_pour_0": {
+  "category": "winkel",
+  "gain": 0.832,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "bar_pour_1": {
+  "category": "winkel",
+  "gain": 0.661,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "bar_bottle_open_0": {
+  "category": "winkel",
+  "gain": 0.755,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "bar_bottle_open_1": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "fryer_sizzle_0": {
+  "category": "winkel",
+  "gain": 0.6,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "fryer_sizzle_1": {
+  "category": "winkel",
+  "gain": 0.535,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "snack_wrap_0": {
+  "category": "winkel",
+  "gain": 0.636,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "snack_wrap_1": {
+  "category": "winkel",
+  "gain": 1.067,
+  "reference": 4,
+  "range": 40,
+  "gap": 0
+ },
+ "door_interior_open_0": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "door_interior_open_1": {
+  "category": "deur",
+  "gain": 0.951,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "door_interior_open_2": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "door_interior_close_0": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "door_interior_close_1": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "door_interior_close_2": {
+  "category": "deur",
+  "gain": 0.898,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "door_bell_ring_0": {
+  "category": "deur",
+  "gain": 0.755,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "door_bell_ring_1": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "stairs_steps_0": {
+  "category": "voetstap",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "stairs_steps_1": {
+  "category": "voetstap",
+  "gain": 0.713,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "elevator_ding_0": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "elevator_ding_1": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "elevator_doors_0": {
+  "category": "deur",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "elevator_doors_1": {
+  "category": "deur",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "key_lock_turn_0": {
+  "category": "deur",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "key_lock_turn_1": {
+  "category": "deur",
+  "gain": 0.755,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "light_switch_0": {
+  "category": "deur",
+  "gain": 1.13,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "light_switch_1": {
+  "category": "deur",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "step_tile_0": {
+  "category": "voetstap",
+  "gain": 0.715,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_tile_1": {
+  "category": "voetstap",
+  "gain": 1.01,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_tile_2": {
+  "category": "voetstap",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_parquet_0": {
+  "category": "voetstap",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_parquet_1": {
+  "category": "voetstap",
+  "gain": 1.01,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_parquet_2": {
+  "category": "voetstap",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_carpet_0": {
+  "category": "voetstap",
+  "gain": 0.953,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_carpet_1": {
+  "category": "voetstap",
+  "gain": 0.9,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "step_carpet_2": {
+  "category": "voetstap",
+  "gain": 0.85,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "clothes_rustle_0": {
+  "category": "winkel",
+  "gain": 1.245,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "clothes_rustle_1": {
+  "category": "winkel",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "clothes_rustle_2": {
+  "category": "winkel",
+  "gain": 0.661,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "zipper_pull_0": {
+  "category": "winkel",
+  "gain": 0.525,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "zipper_pull_1": {
+  "category": "winkel",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "curtain_pull_0": {
+  "category": "winkel",
+  "gain": 0.741,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "curtain_pull_1": {
+  "category": "winkel",
+  "gain": 0.741,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "scissors_snip_0": {
+  "category": "winkel",
+  "gain": 0.505,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "scissors_snip_1": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "hairdryer_blast_0": {
+  "category": "winkel",
+  "gain": 0.673,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "hair_clipper_0": {
+  "category": "winkel",
+  "gain": 0.636,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "wrench_ratchet_0": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "wrench_ratchet_1": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "wrench_ratchet_2": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "spray_can_0": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "spray_can_1": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "impact_wrench_0": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "impact_wrench_1": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "neon_buzz_on_0": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "neon_buzz_on_1": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "hood_slam_0": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "hood_slam_1": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 60,
+  "gap": 0
+ },
+ "car_horn_short_0": {
+  "category": "voertuig",
+  "gain": 0.85,
+  "reference": 8,
+  "range": 150,
+  "gap": 0
+ },
+ "car_horn_short_1": {
+  "category": "voertuig",
+  "gain": 0.85,
+  "reference": 8,
+  "range": 150,
+  "gap": 0
+ },
+ "car_horn_short_2": {
+  "category": "voertuig",
+  "gain": 0.85,
+  "reference": 8,
+  "range": 150,
+  "gap": 0
+ },
+ "car_blinker_0": {
+  "category": "voertuig",
+  "gain": 0.5,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "car_blinker_1": {
+  "category": "voertuig",
+  "gain": 0.5,
+  "reference": 3,
+  "range": 25,
+  "gap": 0
+ },
+ "handbrake_ratchet_0": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "handbrake_ratchet_1": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "seatbelt_click_0": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 20,
+  "gap": 0
+ },
+ "seatbelt_click_1": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 20,
+  "gap": 0
+ },
+ "tractor_start_0": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 10,
+  "range": 150,
+  "gap": 0
+ },
+ "tractor_start_1": {
+  "category": "voertuig",
+  "gain": 0.8,
+  "reference": 10,
+  "range": 150,
+  "gap": 0
+ },
+ "harvest_cut_0": {
+  "category": "winkel",
+  "gain": 0.755,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "harvest_cut_1": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "dig_soil_0": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "dig_soil_1": {
+  "category": "winkel",
+  "gain": 0.713,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "dig_soil_2": {
+  "category": "winkel",
+  "gain": 0.951,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "grain_pour_0": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "grain_pour_1": {
+  "category": "winkel",
+  "gain": 0.566,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "milking_machine_0": {
+  "category": "winkel",
+  "gain": 0.6,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "chicken_cluck_0": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "chicken_cluck_1": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "chicken_cluck_2": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "cow_moo_0": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "cow_moo_1": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "sheep_bleat_0": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "sheep_bleat_1": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 4,
+  "range": 120,
+  "gap": 0
+ },
+ "fence_hammer_0": {
+  "category": "winkel",
+  "gain": 0.635,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "fence_hammer_1": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "fence_hammer_2": {
+  "category": "winkel",
+  "gain": 0.951,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "gate_latch_0": {
+  "category": "winkel",
+  "gain": 0.505,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "gate_latch_1": {
+  "category": "winkel",
+  "gain": 0.8,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "bucket_water_0": {
+  "category": "winkel",
+  "gain": 0.661,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "bucket_water_1": {
+  "category": "winkel",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "deed_stamp_0": {
+  "category": "winkel",
+  "gain": 0.568,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "deed_stamp_1": {
+  "category": "winkel",
+  "gain": 0.9,
+  "reference": 5,
+  "range": 70,
+  "gap": 0
+ },
+ "football_kick_0": {
+  "category": "sport",
+  "gain": 0.9,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "football_kick_1": {
+  "category": "sport",
+  "gain": 0.9,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "football_kick_2": {
+  "category": "sport",
+  "gain": 0.9,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "football_post_0": {
+  "category": "sport",
+  "gain": 0.9,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "football_post_1": {
+  "category": "sport",
+  "gain": 0.9,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "football_net_0": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "football_net_1": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "crowd_goal_roar_0": {
+  "category": "omgeving",
+  "gain": 0.9,
+  "reference": 12,
+  "range": 250,
+  "gap": 0
+ },
+ "crowd_goal_roar_1": {
+  "category": "omgeving",
+  "gain": 0.9,
+  "reference": 12,
+  "range": 250,
+  "gap": 0
+ },
+ "crowd_groan_0": {
+  "category": "omgeving",
+  "gain": 0.8,
+  "reference": 12,
+  "range": 250,
+  "gap": 0
+ },
+ "crowd_groan_1": {
+  "category": "omgeving",
+  "gain": 0.8,
+  "reference": 12,
+  "range": 250,
+  "gap": 0
+ },
+ "referee_whistle_0": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 14,
+  "range": 300,
+  "gap": 0
+ },
+ "referee_whistle_1": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 14,
+  "range": 300,
+  "gap": 0
+ },
+ "referee_whistle_2": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 14,
+  "range": 300,
+  "gap": 0
+ },
+ "crowd_chant_0": {
+  "category": "omgeving",
+  "gain": 0.7,
+  "reference": 12,
+  "range": 250,
+  "gap": 0
+ },
+ "crowd_chant_1": {
+  "category": "omgeving",
+  "gain": 0.7,
+  "reference": 12,
+  "range": 250,
+  "gap": 0
+ },
+ "ball_bounce_0": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "ball_bounce_1": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "ball_bounce_2": {
+  "category": "sport",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "sport_stinger_0": {
+  "category": "sting",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "sport_stinger_1": {
+  "category": "sting",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 160,
+  "gap": 0
+ },
+ "bird_chirp_0": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 110,
+  "gap": 0
+ },
+ "bird_chirp_1": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 110,
+  "gap": 0
+ },
+ "bird_chirp_2": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 5,
+  "range": 110,
+  "gap": 0
+ },
+ "rain_drips_0": {
+  "category": "omgeving",
+  "gain": 0.6,
+  "reference": 4,
+  "range": 60,
+  "gap": 0
+ },
+ "rain_drips_1": {
+  "category": "omgeving",
+  "gain": 0.6,
+  "reference": 4,
+  "range": 60,
+  "gap": 0
+ },
+ "rain_drips_2": {
+  "category": "omgeving",
+  "gain": 0.6,
+  "reference": 4,
+  "range": 60,
+  "gap": 0
+ },
+ "wind_gust_0": {
+  "category": "omgeving",
+  "gain": 0.7,
+  "reference": 10,
+  "range": 250,
+  "gap": 0
+ },
+ "wind_gust_1": {
+  "category": "omgeving",
+  "gain": 0.7,
+  "reference": 10,
+  "range": 250,
+  "gap": 0
+ },
+ "frog_croak_0": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 6,
+  "range": 110,
+  "gap": 0
+ },
+ "frog_croak_1": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 6,
+  "range": 110,
+  "gap": 0
+ },
+ "frog_croak_2": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 6,
+  "range": 110,
+  "gap": 0
+ },
+ "church_bell_0": {
+  "category": "omgeving",
+  "gain": 0.9,
+  "reference": 40,
+  "range": 1200,
+  "gap": 0
+ },
+ "church_bell_1": {
+  "category": "omgeving",
+  "gain": 0.9,
+  "reference": 40,
+  "range": 1200,
+  "gap": 0
+ },
+ "owl_hoot_0": {
+  "category": "dier",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 250,
+  "gap": 0
+ },
+ "owl_hoot_1": {
+  "category": "dier",
+  "gain": 0.8,
+  "reference": 8,
+  "range": 250,
+  "gap": 0
+ },
+ "dog_bark_0": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 5,
+  "range": 150,
+  "gap": 0
+ },
+ "dog_bark_1": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 5,
+  "range": 150,
+  "gap": 0
+ },
+ "dog_bark_2": {
+  "category": "dier",
+  "gain": 0.9,
+  "reference": 5,
+  "range": 150,
+  "gap": 0
+ },
+ "cat_meow_0": {
+  "category": "dier",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "cat_meow_1": {
+  "category": "dier",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 40,
+  "gap": 0
+ },
+ "npc_laugh_0": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_laugh_1": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_laugh_2": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_gasp_0": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_gasp_1": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_chuckle_0": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_chuckle_1": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_cough_0": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_cough_1": {
+  "category": "dier",
+  "gain": 0.75,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_sigh_0": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "npc_sigh_1": {
+  "category": "dier",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 45,
+  "gap": 0
+ },
+ "train_air_brake_0": {
+  "category": "spoor",
+  "gain": 0.75,
+  "reference": 8,
+  "range": 120,
+  "gap": 0
+ },
+ "train_air_brake_1": {
+  "category": "spoor",
+  "gain": 0.75,
+  "reference": 8,
+  "range": 120,
+  "gap": 0
+ },
+ "tram_doors_0": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 6,
+  "range": 60,
+  "gap": 0
+ },
+ "tram_doors_1": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 6,
+  "range": 60,
+  "gap": 0
+ },
+ "bus_stop_button_0": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 4,
+  "range": 30,
+  "gap": 0
+ },
+ "bus_stop_button_1": {
+  "category": "voertuig",
+  "gain": 0.7,
+  "reference": 4,
+  "range": 30,
+  "gap": 0
+ },
+ "station_chime_0": {
+  "category": "spoor",
+  "gain": 0.7,
+  "reference": 10,
+  "range": 150,
+  "gap": 0
+ },
+ "station_chime_1": {
+  "category": "spoor",
+  "gain": 0.7,
+  "reference": 10,
+  "range": 150,
+  "gap": 0
+ },
+ "cutscene_hit_0": {
+  "category": "sting",
+  "gain": 0.85,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "cutscene_hit_1": {
+  "category": "sting",
+  "gain": 0.85,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "cutscene_hit_2": {
+  "category": "sting",
+  "gain": 0.85,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "cutscene_riser_0": {
+  "category": "sting",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "cutscene_riser_1": {
+  "category": "sting",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "phone_ringtone_0": {
+  "category": "ui",
+  "gain": 0.8,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "phone_ringtone_1": {
+  "category": "ui",
+  "gain": 0.713,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "phone_message_0": {
+  "category": "ui",
+  "gain": 0.741,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "phone_message_1": {
+  "category": "ui",
+  "gain": 0.7,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "phone_message_2": {
+  "category": "ui",
+  "gain": 0.624,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "phone_vibrate_0": {
+  "category": "ui",
+  "gain": 0.6,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ },
+ "phone_vibrate_1": {
+  "category": "ui",
+  "gain": 0.636,
+  "reference": 3,
+  "range": 30,
+  "gap": 0
+ }
+}

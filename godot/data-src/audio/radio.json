@@ -1,0 +1,2155 @@
+{
+ "minPool": 6,
+ "styles": {
+  "Onder_de_Martinitoren": [
+   "hiphop"
+  ],
+  "Hart_van_Beton": [
+   "hiphop"
+  ],
+  "Ivoren_Toren_in_Helpman": [
+   "hiphop"
+  ],
+  "Staal_op_staal": [
+   "hiphop"
+  ],
+  "Vismarkt_Sprint": [
+   "hiphop"
+  ],
+  "Trouw_aan_het_blok": [
+   "hiphop"
+  ],
+  "Perfectie_kent_geen_grens": [
+   "hiphop"
+  ],
+  "Goudgeld_op_de_oprit": [
+   "hiphop"
+  ],
+  "Kapsalon_Kees_en_de_Vismarkt": [
+   "hiphop"
+  ],
+  "Geen_stoplicht_houdt_ons_tegen": [
+   "dance"
+  ],
+  "Rood_Licht_Is_Een_Mening": [
+   "dance"
+  ],
+  "Hatchback_op_de_Ring": [
+   "pop"
+  ],
+  "Zomerse_droom_in_de_Stad": [
+   "pop"
+  ],
+  "Fietsend_door_de_Ochtend": [
+   "pop"
+  ],
+  "Zonlicht_in_het_Noorderplantsoen": [
+   "pop"
+  ],
+  "Zunne_op_de_Ring": [
+   "pop"
+  ],
+  "Staal_en_suiker": [
+   "volks"
+  ],
+  "Wie_stoan_nait_stil": [
+   "volks"
+  ],
+  "Trots_op_mien_grond": [
+   "volks"
+  ],
+  "Zilverweide_Groen": [
+   "volks"
+  ],
+  "Zomeravond_in_Dalsum": [
+   "volks"
+  ],
+  "Op_de_Fietse_noar_Klompenoord": [
+   "volks"
+  ],
+  "Zon_en_tractor_goud": [
+   "volks"
+  ],
+  "Langs_het_Grunneger_Land": [
+   "volks"
+  ],
+  "Klompendans_bij_de_Sloot": [
+   "volks"
+  ],
+  "Grunn_is_nooit_klaar": [
+   "volks"
+  ],
+  "Kroket_in_de_zon": [
+   "dance"
+  ],
+  "Net_te_dichtbij": [
+   "ballad"
+  ],
+  "Laagwater_om_middernacht": [
+   "ballad",
+   "kust"
+  ],
+  "Zon_op_de_gracht": [
+   "hiphop"
+  ],
+  "Brugwachter_Wacht_Niet": [
+   "pop",
+   "volks"
+  ],
+  "Naar_Boven_Nooit_Naar_Beneden": [
+   "pop"
+  ],
+  "Zunneschien_op_t_wad": [
+   "volks",
+   "kust"
+  ],
+  "Letste_bus_noar_nargens": [
+   "ballad",
+   "volks",
+   "rustig"
+  ],
+  "Suikerbuiken_in_de_nacht": [
+   "ballad",
+   "rustig"
+  ],
+  "Oosterpark_is_m_n_droom": [
+   "ballad",
+   "rustig"
+  ],
+  "Kleur_in_de_Wind": [
+   "ballad",
+   "rustig"
+  ],
+  "Goud_in_de_Nacht": [
+   "ballad",
+   "rustig"
+  ],
+  "Zilverglans_op_het_Asfalt": [
+   "ballad",
+   "rustig"
+  ],
+  "De_Geest_Van_Oosterpark": [
+   "ballad",
+   "spook"
+  ],
+  "Koplampen_in_de_Mist": [
+   "ballad",
+   "spook"
+  ],
+  "Kasseien_bij_Middernacht": [
+   "ballad",
+   "spook"
+  ],
+  "Schaduwen_bij_de_steiger": [
+   "ballad",
+   "spook"
+  ],
+  "De_Zwaan_sluut": [
+   "ballad",
+   "spook"
+  ],
+  "Hooge_Lucht": [
+   "ballad",
+   "spook",
+   "kust"
+  ],
+  "Veenbrand": [
+   "metal"
+  ],
+  "Vlucht_over_de_Hereweg": [
+   "metal"
+  ],
+  "Ridder_zonder_benzine": [
+   "metal"
+  ],
+  "Zwarte_bus_naar_nergens": [
+   "metal"
+  ],
+  "Bruggen_van_turf_en_wind": [
+   "metal"
+  ],
+  "De_horizon_trekt_zijn_jas_aan": [
+   "metal"
+  ],
+  "Eierbal_Express": [
+   "dance"
+  ],
+  "Er_Gaat_Niks_Boven_Feestversie": [
+   "dance"
+  ],
+  "Tegenwind": [
+   "rustig",
+   "ballad"
+  ],
+  "Tegenwind_Tweede_Versie": [
+   "rustig",
+   "ballad"
+  ],
+  "Hete_Eierbal_Polka": [
+   "volks"
+  ],
+  "Hete_Eierbal_Polka_Tweede_Versie": [
+   "volks"
+  ],
+  "Groninger_Storm": [
+   "metal"
+  ],
+  "Groninger_Storm_Tweede_Versie": [
+   "metal"
+  ],
+  "Moi_op_de_dijk": [
+   "kust"
+  ],
+  "Windkracht_zeven": [
+   "kust"
+  ],
+  "Slik_en_zonnebril": [
+   "kust"
+  ],
+  "Zomer_op_het_wad": [
+   "kust"
+  ]
+ },
+ "channels": [
+  {
+   "id": "gmusic",
+   "frequency": "98,3",
+   "speaker": "audio.speaker.1",
+   "lines": [],
+   "schedule": true,
+   "manifestStation": "gmusic",
+   "styles": null,
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 12,
+   "secret": null,
+   "programme": null
+  },
+  {
+   "id": "nachtstreek",
+   "frequency": "101,6",
+   "speaker": "audio.speaker.2",
+   "lines": [],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": [
+    "ballad"
+   ],
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 15,
+   "secret": null,
+   "programme": {
+    "id": "nachtzender",
+    "every": 2,
+    "jingles": false,
+    "talk": [
+     "rikus",
+     "rikus",
+     "clip"
+    ],
+    "music": "nachtstreek"
+   }
+  },
+  {
+   "id": "nachtjazz",
+   "frequency": "99,4",
+   "speaker": "audio.speaker.3",
+   "lines": [
+    "audio.channel.nachtjazz.line.1",
+    "audio.channel.nachtjazz.line.2",
+    "audio.channel.nachtjazz.line.3",
+    "audio.channel.nachtjazz.line.4",
+    "audio.channel.nachtjazz.line.5",
+    "audio.channel.nachtjazz.line.6",
+    "audio.channel.nachtjazz.line.7",
+    "audio.channel.nachtjazz.line.8",
+    "audio.channel.nachtjazz.line.9",
+    "audio.channel.nachtjazz.line.10",
+    "audio.channel.nachtjazz.line.11",
+    "audio.channel.nachtjazz.line.12"
+   ],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": [
+    "rustig"
+   ],
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 15,
+   "secret": null,
+   "programme": {
+    "id": "nachtjazz",
+    "every": 3,
+    "jingles": false,
+    "talk": [
+     "dj",
+     "weather",
+     "dj"
+    ],
+    "music": "nachtstreek"
+   }
+  },
+  {
+   "id": "wierde",
+   "frequency": "93,1",
+   "speaker": "audio.speaker.4",
+   "lines": [
+    "audio.channel.wierde.line.1",
+    "audio.channel.wierde.line.2",
+    "audio.channel.wierde.line.3",
+    "audio.channel.wierde.line.4",
+    "audio.channel.wierde.line.5",
+    "audio.channel.wierde.line.6",
+    "audio.channel.wierde.line.7",
+    "audio.channel.wierde.line.8",
+    "audio.channel.wierde.line.9",
+    "audio.channel.wierde.line.10",
+    "audio.channel.wierde.line.11",
+    "audio.channel.wierde.line.12"
+   ],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": [
+    "volks"
+   ],
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 15,
+   "secret": null,
+   "programme": {
+    "id": "wierde",
+    "every": 3,
+    "jingles": false,
+    "talk": [
+     "dj",
+     "weather",
+     "dj",
+     "cows",
+     "clip"
+    ],
+    "music": "gmusic"
+   }
+  },
+  {
+   "id": "tokkie",
+   "frequency": "96,8",
+   "speaker": "audio.speaker.5",
+   "lines": [
+    "audio.channel.tokkie.line.1",
+    "audio.channel.tokkie.line.2",
+    "audio.channel.tokkie.line.3",
+    "audio.channel.tokkie.line.4",
+    "audio.channel.tokkie.line.5",
+    "audio.channel.tokkie.line.6",
+    "audio.channel.tokkie.line.7",
+    "audio.channel.tokkie.line.8",
+    "audio.channel.tokkie.line.9",
+    "audio.channel.tokkie.line.10",
+    "audio.channel.tokkie.line.11",
+    "audio.channel.tokkie.line.12"
+   ],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": [
+    "hiphop",
+    "dance"
+   ],
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 15,
+   "secret": null,
+   "programme": {
+    "id": "tokkie",
+    "every": 3,
+    "jingles": false,
+    "talk": [
+     "dj",
+     "clip",
+     "dj"
+    ],
+    "music": "gmusic"
+   }
+  },
+  {
+   "id": "ruis",
+   "frequency": "108,7",
+   "speaker": "audio.speaker.6",
+   "lines": [
+    "audio.channel.ruis.line.1",
+    "audio.channel.ruis.line.2",
+    "audio.channel.ruis.line.3",
+    "audio.channel.ruis.line.4",
+    "audio.channel.ruis.line.5",
+    "audio.channel.ruis.line.6",
+    "audio.channel.ruis.line.7",
+    "audio.channel.ruis.line.8",
+    "audio.channel.ruis.line.9",
+    "audio.channel.ruis.line.10",
+    "audio.channel.ruis.line.11",
+    "audio.channel.ruis.line.12"
+   ],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": [
+    "spook"
+   ],
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 20,
+   "secret": "ufo",
+   "programme": {
+    "id": "ruis",
+    "every": 2,
+    "jingles": false,
+    "talk": [
+     "dj",
+     "dj",
+     "clip"
+    ],
+    "music": "nachtstreek"
+   }
+  },
+  {
+   "id": "noordkust",
+   "frequency": "104,2",
+   "speaker": "audio.speaker.7",
+   "lines": [
+    "audio.channel.noordkust.line.1",
+    "audio.channel.noordkust.line.2",
+    "audio.channel.noordkust.line.3",
+    "audio.channel.noordkust.line.4",
+    "audio.channel.noordkust.line.5",
+    "audio.channel.noordkust.line.6",
+    "audio.channel.noordkust.line.7",
+    "audio.channel.noordkust.line.8",
+    "audio.channel.noordkust.line.9",
+    "audio.channel.noordkust.line.10",
+    "audio.channel.noordkust.line.11",
+    "audio.channel.noordkust.line.12"
+   ],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": [
+    "kust"
+   ],
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 15,
+   "secret": null,
+   "programme": {
+    "id": "noordkust",
+    "every": 3,
+    "jingles": false,
+    "talk": [
+     "dj",
+     "weather"
+    ],
+    "music": "gmusic"
+   }
+  },
+  {
+   "id": "veenvuur",
+   "frequency": "106,6",
+   "speaker": "audio.speaker.8",
+   "lines": [
+    "audio.channel.veenvuur.line.1",
+    "audio.channel.veenvuur.line.2",
+    "audio.channel.veenvuur.line.3",
+    "audio.channel.veenvuur.line.4",
+    "audio.channel.veenvuur.line.5",
+    "audio.channel.veenvuur.line.6",
+    "audio.channel.veenvuur.line.7",
+    "audio.channel.veenvuur.line.8",
+    "audio.channel.veenvuur.line.9",
+    "audio.channel.veenvuur.line.10",
+    "audio.channel.veenvuur.line.11",
+    "audio.channel.veenvuur.line.12"
+   ],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": [
+    "metal"
+   ],
+   "files": null,
+   "minPool": 6,
+   "minMinutes": 15,
+   "secret": null,
+   "programme": {
+    "id": "veenvuur",
+    "every": 3,
+    "jingles": false,
+    "talk": [
+     "dj",
+     "clip",
+     "dj"
+    ],
+    "music": "gmusic"
+   }
+  },
+  {
+   "id": "stadion",
+   "frequency": "88,8",
+   "speaker": "audio.speaker.9",
+   "lines": [
+    "audio.channel.stadion.line.1",
+    "audio.channel.stadion.line.2",
+    "audio.channel.stadion.line.3",
+    "audio.channel.stadion.line.4",
+    "audio.channel.stadion.line.5",
+    "audio.channel.stadion.line.6",
+    "audio.channel.stadion.line.7",
+    "audio.channel.stadion.line.8",
+    "audio.channel.stadion.line.9",
+    "audio.channel.stadion.line.10",
+    "audio.channel.stadion.line.11",
+    "audio.channel.stadion.line.12"
+   ],
+   "schedule": false,
+   "manifestStation": null,
+   "styles": null,
+   "files": [
+    "../voetbal/opkomst.mp3",
+    "../voetbal/wedstrijd_rustig.mp3",
+    "../voetbal/wedstrijd_tempo.mp3",
+    "../voetbal/troost.mp3",
+    "../voetbal/club_ambient.mp3"
+   ],
+   "minPool": 1,
+   "minMinutes": 0,
+   "secret": null,
+   "programme": {
+    "id": "stadion",
+    "every": 99,
+    "jingles": false,
+    "talk": [
+     "dj"
+    ],
+    "music": "gmusic"
+   }
+  }
+ ],
+ "programmes": [
+  {
+   "id": "ochtend",
+   "from": 6,
+   "to": 10,
+   "music": "gmusic",
+   "jingles": true,
+   "every": 2,
+   "talk": [
+    "ident",
+    "news",
+    "traffic",
+    "weather",
+    "ad",
+    "clip",
+    "traffic",
+    "cows",
+    "reclame"
+   ]
+  },
+  {
+   "id": "dag",
+   "from": 10,
+   "to": 18,
+   "music": "gmusic",
+   "jingles": true,
+   "every": 3,
+   "talk": [
+    "clip",
+    "ad",
+    "news",
+    "weather",
+    "cows",
+    "reclame",
+    "clip",
+    "traffic"
+   ]
+  },
+  {
+   "id": "avond",
+   "from": 18,
+   "to": 22,
+   "music": "gmusic",
+   "jingles": true,
+   "every": 3,
+   "talk": [
+    "news",
+    "cows",
+    "ad",
+    "rikus",
+    "reclame",
+    "clip",
+    "weather"
+   ]
+  },
+  {
+   "id": "nacht",
+   "from": 22,
+   "to": 6,
+   "music": "nachtstreek",
+   "jingles": false,
+   "every": 2,
+   "talk": [
+    "rikus",
+    "rikus",
+    "clip"
+   ]
+  }
+ ],
+ "news": [
+  {
+   "id": "nw_stad_001",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_002",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_003",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_004",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_005",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_006",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_007",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_008",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_009",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_010",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_011",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_012",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_013",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_014",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_015",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_016",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_017",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_018",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_019",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_020",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_021",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_022",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_023",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_024",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_025",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_026",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_027",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_028",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_029",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_030",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_031",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_032",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_033",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_034",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_035",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_036",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_037",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_038",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_039",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_040",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_041",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_042",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_043",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_044",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_045",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_046",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_047",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_048",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_049",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_050",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_051",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_052",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_053",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_054",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_055",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_056",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_057",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_058",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_059",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_stad_060",
+   "profile": "stad"
+  },
+  {
+   "id": "nw_nacht_001",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_002",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_003",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_004",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_005",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_006",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_007",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_008",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_009",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_010",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_011",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_012",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_013",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_014",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_015",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_016",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_017",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_018",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_019",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_020",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_021",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_022",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_023",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_024",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_025",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_026",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_027",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_028",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_029",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_030",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_031",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_032",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_033",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_034",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_035",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_036",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_037",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_038",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_039",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_040",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_041",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_042",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_043",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_044",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_045",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_046",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_047",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_048",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_049",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_050",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_051",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_052",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_053",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_054",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_055",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_056",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_057",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_058",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_059",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_nacht_060",
+   "profile": "nacht"
+  },
+  {
+   "id": "nw_land_001",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_002",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_003",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_004",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_005",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_006",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_007",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_008",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_009",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_010",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_011",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_012",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_013",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_014",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_015",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_016",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_017",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_018",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_019",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_020",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_021",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_022",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_023",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_024",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_025",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_026",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_027",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_028",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_029",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_030",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_031",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_032",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_033",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_034",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_035",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_036",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_037",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_038",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_039",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_040",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_041",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_042",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_043",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_044",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_045",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_046",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_047",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_048",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_049",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_050",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_051",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_052",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_053",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_054",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_055",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_056",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_057",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_058",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_059",
+   "profile": "land"
+  },
+  {
+   "id": "nw_land_060",
+   "profile": "land"
+  },
+  {
+   "id": "nw_jong_001",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_002",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_003",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_004",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_005",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_006",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_007",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_008",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_009",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_010",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_011",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_012",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_013",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_014",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_015",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_016",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_017",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_018",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_019",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_020",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_021",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_022",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_023",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_024",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_025",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_026",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_027",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_028",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_029",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_030",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_031",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_032",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_033",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_034",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_035",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_036",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_037",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_038",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_039",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_040",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_041",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_042",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_043",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_044",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_045",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_046",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_047",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_048",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_049",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_050",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_051",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_052",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_053",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_054",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_055",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_056",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_057",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_058",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_059",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_jong_060",
+   "profile": "jong"
+  },
+  {
+   "id": "nw_zwaar_001",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_002",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_003",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_004",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_005",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_006",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_007",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_008",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_009",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_010",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_011",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_012",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_013",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_014",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_015",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_016",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_017",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_018",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_019",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_020",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_021",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_022",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_023",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_024",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_025",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_026",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_027",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_028",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_029",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_030",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_031",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_032",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_033",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_034",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_035",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_036",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_037",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_038",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_039",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_040",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_041",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_042",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_043",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_044",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_045",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_046",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_047",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_048",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_049",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_050",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_051",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_052",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_053",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_054",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_055",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_056",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_057",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_058",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_059",
+   "profile": "zwaar"
+  },
+  {
+   "id": "nw_zwaar_060",
+   "profile": "zwaar"
+  }
+ ],
+ "profiles": {
+  "stad": {
+   "speaker": "audio.speaker.10",
+   "channels": [
+    "gmusic"
+   ]
+  },
+  "nacht": {
+   "speaker": "audio.speaker.11",
+   "channels": [
+    "nachtstreek",
+    "nachtjazz",
+    "ruis"
+   ]
+  },
+  "land": {
+   "speaker": "audio.speaker.10",
+   "channels": [
+    "wierde",
+    "noordkust"
+   ]
+  },
+  "jong": {
+   "speaker": "audio.speaker.11",
+   "channels": [
+    "tokkie"
+   ]
+  },
+  "zwaar": {
+   "speaker": "audio.speaker.10",
+   "channels": [
+    "veenvuur"
+   ]
+  }
+ },
+ "spots": [
+  {
+   "id": "sp_001",
+   "firm": "hap",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_002",
+   "firm": "hap",
+   "speaker": "audio.speaker.13",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_003",
+   "firm": "hap",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_004",
+   "firm": "poen",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_005",
+   "firm": "poen",
+   "speaker": "audio.speaker.12",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_006",
+   "firm": "pakkie",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_007",
+   "firm": "pakkie",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_008",
+   "firm": "pand",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_009",
+   "firm": "pand",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_010",
+   "firm": "pand",
+   "speaker": "audio.speaker.13",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_011",
+   "firm": "stoer",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_012",
+   "firm": "stoer",
+   "speaker": "audio.speaker.13",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_013",
+   "firm": "stoer",
+   "speaker": "audio.speaker.12",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_014",
+   "firm": "knip",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_015",
+   "firm": "knip",
+   "speaker": "audio.speaker.13",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_016",
+   "firm": "nait",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_017",
+   "firm": "nait",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_018",
+   "firm": "frituur",
+   "speaker": "audio.speaker.13",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_019",
+   "firm": "frituur",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_020",
+   "firm": "frituur",
+   "speaker": "audio.speaker.13",
+   "tone": "stoer"
+  },
+  {
+   "id": "sp_021",
+   "firm": "trap",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_022",
+   "firm": "trap",
+   "speaker": "audio.speaker.13",
+   "tone": "stoer"
+  },
+  {
+   "id": "sp_023",
+   "firm": "spaak",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_024",
+   "firm": "spaak",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_025",
+   "firm": "harm",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_026",
+   "firm": "harm",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_027",
+   "firm": "knal",
+   "speaker": "audio.speaker.13",
+   "tone": "stoer"
+  },
+  {
+   "id": "sp_028",
+   "firm": "knal",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_029",
+   "firm": "bootje",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_030",
+   "firm": "bootje",
+   "speaker": "audio.speaker.13",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_031",
+   "firm": "spuit",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_032",
+   "firm": "spuit",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_033",
+   "firm": "rotor",
+   "speaker": "audio.speaker.13",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_034",
+   "firm": "rotor",
+   "speaker": "audio.speaker.12",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_035",
+   "firm": "spoor",
+   "speaker": "audio.speaker.12",
+   "tone": "zacht"
+  },
+  {
+   "id": "sp_036",
+   "firm": "spoor",
+   "speaker": "audio.speaker.13",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_037",
+   "firm": "noordnieuws",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_038",
+   "firm": "dorpshuis",
+   "speaker": "audio.speaker.12",
+   "tone": "zacht"
+  },
+  {
+   "id": "sp_039",
+   "firm": "dorpshuis",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_040",
+   "firm": "kiekdoar",
+   "speaker": "audio.speaker.13",
+   "tone": "bombast"
+  },
+  {
+   "id": "sp_041",
+   "firm": "tamtes",
+   "speaker": "audio.speaker.12",
+   "tone": "jong"
+  },
+  {
+   "id": "sp_042",
+   "firm": "wiebel",
+   "speaker": "audio.speaker.13",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_043",
+   "firm": "zachte",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_044",
+   "firm": "zachte",
+   "speaker": "audio.speaker.13",
+   "tone": "zacht"
+  },
+  {
+   "id": "sp_045",
+   "firm": "frituur",
+   "speaker": "audio.speaker.12",
+   "tone": "droog"
+  },
+  {
+   "id": "sp_046",
+   "firm": "trap",
+   "speaker": "audio.speaker.12",
+   "tone": "warm"
+  },
+  {
+   "id": "sp_047",
+   "firm": "knip",
+   "speaker": "audio.speaker.12",
+   "tone": "zacht"
+  },
+  {
+   "id": "sp_048",
+   "firm": "nait",
+   "speaker": "audio.speaker.13",
+   "tone": "stoer"
+  }
+ ],
+ "tones": {
+  "stad": [
+   "bombast",
+   "warm",
+   "droog",
+   "jong"
+  ],
+  "nacht": [
+   "warm",
+   "zacht",
+   "droog"
+  ],
+  "land": [
+   "warm",
+   "droog",
+   "zacht"
+  ],
+  "jong": [
+   "jong",
+   "bombast",
+   "stoer"
+  ],
+  "zwaar": [
+   "stoer",
+   "droog"
+  ]
+ }
+}
