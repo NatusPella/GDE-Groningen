@@ -1,0 +1,454 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Story;
+
+/// <summary>
+/// The story. Progress is per player. Activities run for each player on their own; a mission is started by
+/// one player and shared by those who accept, without extra rights for anyone. Every member who finishes
+/// it gets the step in their own story and, once, the full reward.
+/// </summary>
+public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFacts facts) : ISystem
+{
+    /// <summary>Seconds in which a late "yes" still counts for timed missions.</summary>
+    public const double JoinWindow = 15;
+    public const double GroupBonusPerPlayer = 0.5, GroupBonusMax = 1.5;
+    /// <summary>A scene stage moves on by itself this long after its lines, so nobody can block the group.</summary>
+    public const double SceneGrace = 5;
+    public const double ResumeSeconds = 45;
+
+    private readonly List<PlayerStory> _players = [];
+    private readonly List<StoryRun> _missions = [];
+    private int _lastRun;
+
+    public string Key => "story";
+    public IReadOnlyList<StoryRun> Missions => _missions;
+
+    public bool IsDone(PlayerId player, string step) => Find(player)?.Done.Contains(step) == true;
+    public StepDef? CurrentStep(PlayerId player) => Find(player) is { } p && Next(p) is var i && i >= 0 && i < content.Steps.Length ? content.Steps[i] : null;
+    public StoryRun? ActivityOf(PlayerId player) => Find(player)?.Activity;
+    public StoryRun? MissionOf(PlayerId player) => Find(player)?.Mission;
+
+    /// <summary>For imports and tools: mark a step as passed without playing or paying it.</summary>
+    public void MarkDone(PlayerId player, string step)
+    {
+        var p = State(player);
+        p.Done.Add(step);
+        p.Next = -1;
+        if (p.Activity?.Step.Id == step) p.Activity = null;
+    }
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case StartMission start: Start(State(start.Player), start.Step, context); break;
+            case JoinMission { Accept: true } join: Join(State(join.Player), join.Mission, context); break;
+            case LeaveMission leave: Drop(State(leave.Player), context); break;
+            case SceneFinished scene: Watched(State(scene.Player), scene.Scene, context); break;
+            case ChooseOption choice: Choose(State(choice.Player), choice.Option, context); break;
+            case PickStoryStep pick: Pick(State(pick.Player), pick.Step); break;
+        }
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        switch (happened)
+        {
+            case StorySignal signal when context.Find(signal.Player) is { Connected: true }:
+                var p = State(signal.Player);
+                if (p.Activity is { } activity) Signal(activity, signal, context);
+                if (p.Mission is { } mission) Signal(mission, signal, context);
+                break;
+            case PlayerLeft left when Find(left.Player) is { } gone:
+                Drop(gone, context);
+                break;
+            case PlayerJoined joined:
+                Welcome(State(joined.Player), context);
+                break;
+        }
+    }
+
+    public void Tick(SimContext context)
+    {
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            if (!players[i].Connected) continue;
+            var p = State(players[i].Id);
+            if (p.Activity is { } activity) Advance(activity, context);
+            if (p.Activity is null) StartActivity(p, context);
+        }
+        // backwards: a finished or failed mission removes itself
+        for (var i = _missions.Count - 1; i >= 0; i--) Advance(_missions[i], context);
+    }
+
+    // ---- players and steps
+
+    private PlayerStory? Find(PlayerId id)
+    {
+        foreach (var p in _players)
+            if (p.Id == id) return p;
+        return null;
+    }
+
+    private PlayerStory State(PlayerId id)
+    {
+        if (Find(id) is { } found) return found;
+        var created = new PlayerStory(id);
+        _players.Add(created);
+        return created;
+    }
+
+    /// <summary>The first step that is not done; optional steps only when picked. Steps.Length at the end.</summary>
+    private int Next(PlayerStory p)
+    {
+        if (p.Next >= 0) return p.Next;
+        if (p.Pick is { } pick && !p.Done.Contains(pick)) return p.Next = content.IndexOf(pick);
+        var i = 0;
+        while (i < content.Steps.Length && (content.Steps[i].Optional || p.Done.Contains(content.Steps[i].Id))) i++;
+        return p.Next = i;
+    }
+
+    private void Pick(PlayerStory p, string? step)
+    {
+        if (step is not null)
+        {
+            var i = content.IndexOf(step);
+            // optional steps only, and not ahead of where the main line is
+            p.Pick = null;
+            p.Next = -1;
+            if (i < 0 || !content.Steps[i].Optional || p.Done.Contains(step) || i > Next(p)) return;
+        }
+        p.Pick = step;
+        p.Next = -1;
+        if (p.Activity is { } a && a.Step != content.Steps.ElementAtOrDefault(Next(p))) p.Activity = null;
+    }
+
+    private void Welcome(PlayerStory p, SimContext context)
+    {
+        if (p.Activity is { } a) Announce(a, p.Id, context);
+        foreach (var run in _missions)
+            if (p.Mission is null && MayJoin(run, p)) Invite(run, p, context);
+    }
+
+    // ---- runs
+
+    private void StartActivity(PlayerStory p, SimContext context)
+    {
+        var index = Next(p);
+        if (index >= content.Steps.Length) return;
+        var step = content.Steps[index];
+        if (step.Kind != StepKind.Activity || !step.Built) return;
+        var run = new StoryRun(++_lastRun, step);
+        run.MemberList.Add(p.Id);
+        p.Activity = run;
+        Cue(step, CueWhen.Start, p.Id, context);
+        Enter(run, context);
+    }
+
+    private void Start(PlayerStory p, string stepId, SimContext context)
+    {
+        if (p.Mission is not null || context.Find(p.Id) is not { } player) return;
+        var index = content.IndexOf(stepId);
+        if (index < 0 || index != Next(p)) return;
+        var step = content.Steps[index];
+        if (step.Kind != StepKind.Mission || !step.Built || !step.Start!.Contains(player.Position) || !Meets(step, p.Id)) return;
+
+        var run = new StoryRun(++_lastRun, step) { TimeLeft = step.TimeLimit };
+        if (p.Checkpoints.TryGetValue(step.Id, out var cp) && cp.Stage < step.Stages.Length)
+        {
+            run.Stage = cp.Stage;
+            if (step.TimeLimit > 0) run.TimeLeft = Math.Max(cp.TimeLeft, ResumeSeconds);
+        }
+        else cp = null;
+        run.MemberList.Add(p.Id);
+        p.Mission = run;
+        _missions.Add(run);
+        Cue(step, CueWhen.Start, p.Id, context);
+        Enter(run, context);
+        if (cp is not null && run.Stage == cp.Stage) (run.Count, run.Damage) = (cp.Count, cp.Damage);
+
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            if (players[i].Id == p.Id || !players[i].Connected) continue;
+            var other = State(players[i].Id);
+            if (other.Mission is null) Invite(run, other, context);
+        }
+    }
+
+    private bool Meets(StepDef step, PlayerId player)
+    {
+        foreach (var fact in step.Requires)
+            if (!facts.Has(player, fact)) return false;
+        return true;
+    }
+
+    private void Invite(StoryRun run, PlayerStory p, SimContext context) =>
+        context.Publish(new MissionInvited(p.Id, run.Id, run.Step.Id, run.MemberList[0],
+            !p.Done.Contains(run.Step.Id) && content.IndexOf(run.Step.Id) > Next(p)));
+
+    private bool MayJoin(StoryRun run, PlayerStory p)
+    {
+        if (!Meets(run.Step, p.Id)) return false;
+        if (run.Age <= JoinWindow) return true;
+        // later than the window: never for races and timed missions, and not once the last stage runs
+        return run.Step.LateJoin == LateJoin.Open && run.Stage < run.Step.Stages.Length - 1;
+    }
+
+    private void Join(PlayerStory p, int id, SimContext context)
+    {
+        if (p.Mission is not null) return;
+        foreach (var run in _missions)
+        {
+            if (run.Id != id || !MayJoin(run, p)) continue;
+            run.MemberList.Add(p.Id);
+            p.Mission = run;
+            Announce(run, p.Id, context);
+            return;
+        }
+    }
+
+    private void Drop(PlayerStory p, SimContext context)
+    {
+        if (p.Mission is not { } run) return;
+        Remember(run, p);
+        run.MemberList.Remove(p.Id);
+        p.Mission = null;
+        if (run.MemberList.Count == 0) Close(run);
+    }
+
+    private static Checkpoint? Snapshot(StoryRun run)
+    {
+        if (!run.Step.Checkpoints) return null;
+        // a choice cannot be rebuilt cold: resume before it
+        var stage = run.Stage;
+        while (stage > 0 && run.Step.Stages[stage].Kind == StageKind.Choice) stage--;
+        return stage == 0 ? null : new Checkpoint(stage, stage == run.Stage ? run.Count : 0, run.TimeLeft, run.Damage);
+    }
+
+    private static void Remember(StoryRun run, PlayerStory p)
+    {
+        if (Snapshot(run) is { } cp && !(p.Checkpoints.TryGetValue(run.Step.Id, out var old) && old.Stage > cp.Stage))
+            p.Checkpoints[run.Step.Id] = cp;
+    }
+
+    private void Close(StoryRun run)
+    {
+        run.Ended = true;
+        _missions.Remove(run);
+        foreach (var id in run.MemberList)
+            if (Find(id) is { } p) p.Mission = null;
+    }
+
+    private void Fail(StoryRun run, SimContext context)
+    {
+        foreach (var id in run.MemberList)
+        {
+            Remember(run, State(id));
+            context.Publish(new MissionFailed(id, run.Step.Id));
+        }
+        Close(run);
+    }
+
+    // ---- stages
+
+    private static void Cue(StepDef step, CueWhen when, PlayerId player, SimContext context)
+    {
+        foreach (var cue in step.Cues)
+            if (cue.When == when) context.Publish(new SceneCued(player, cue.Scene));
+        foreach (var m in step.Messages)
+            if (m.When == when) context.Publish(new StoryMessage(player, new TextKey(m.From), new TextKey(m.Text)));
+    }
+
+    private static void Announce(StoryRun run, PlayerId player, SimContext context)
+    {
+        var stage = run.Current;
+        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, stage.Label is { } label ? new TextKey(label) : null));
+        foreach (var scene in stage.Scenes) context.Publish(new SceneCued(player, scene));
+        foreach (var scene in stage.Cues) context.Publish(new SceneCued(player, scene));
+    }
+
+    private void Enter(StoryRun run, SimContext context)
+    {
+        run.Count = 0;
+        run.Held = 0;
+        run.StageAge = 0;
+        run.Seen.Clear();
+        run.Watched.Clear();
+        run.SceneSeconds = 0;
+        foreach (var scene in run.Current.Scenes) run.SceneSeconds += content.Scene(scene)?.Seconds ?? 0;
+        foreach (var id in run.MemberList) Announce(run, id, context);
+        if (run.Current.Kind != StageKind.Pay) return;
+        var reason = new TextKey(run.Current.Reason!);
+        // whoever is short pays what they have; the companion covers the rest
+        foreach (var id in run.MemberList)
+            if (Math.Min(wallet.Balance(id), run.Current.Amount) is var amount && amount > 0)
+                wallet.TrySpend(id, amount, reason, context);
+        NextStage(run, context);
+    }
+
+    private void NextStage(StoryRun run, SimContext context)
+    {
+        if (run.Stage + 1 < run.Step.Stages.Length)
+        {
+            run.Stage++;
+            Enter(run, context);
+        }
+        else Complete(run, context);
+    }
+
+    private void Complete(StoryRun run, SimContext context)
+    {
+        var step = run.Step;
+        var reward = step.Reward;
+        if (step.DamageFine > 0 && run.Damage >= 1)
+            reward -= (long)Math.Min(Math.Round(reward * 0.75), Math.Round(run.Damage * step.DamageFine));
+        reward = Math.Max(reward, step.MinReward);
+        var bonus = Math.Min(GroupBonusMax, 1 + GroupBonusPerPlayer * (run.MemberList.Count - 1));
+        reward = (long)Math.Round(reward * bonus, MidpointRounding.AwayFromZero);
+
+        foreach (var id in run.MemberList)
+        {
+            var p = State(id);
+            p.Checkpoints.Remove(step.Id);
+            if (p.Activity == run) p.Activity = null;
+            // once per player: playing along again pays nothing
+            var paid = p.Done.Add(step.Id) ? reward : 0;
+            p.Next = -1;
+            if (paid > 0) wallet.Earn(id, paid, new TextKey(step.Title), context);
+            context.Publish(new StepCompleted(id, step.Id, paid));
+            foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));
+            Cue(step, CueWhen.After, id, context);
+        }
+        if (step.Kind == StepKind.Mission) Close(run);
+        else run.Ended = true;
+    }
+
+    private void Advance(StoryRun run, SimContext context)
+    {
+        var stage = run.Current;
+        run.Age += context.Delta;
+        run.StageAge += context.Delta;
+        if (run.Step.TimeLimit > 0 && stage.Kind != StageKind.Scene && (run.TimeLeft -= context.Delta) <= 0)
+        {
+            Fail(run, context);
+            return;
+        }
+        switch (stage.Kind)
+        {
+            case StageKind.Scene:
+                if (run.StageAge >= run.SceneSeconds + SceneGrace || AllWatched(run, context)) NextStage(run, context);
+                break;
+            case StageKind.Goto:
+                if (AnyInside(run, stage.At!, context)) NextStage(run, context);
+                break;
+            case StageKind.Hold:
+                if (AnyInside(run, stage.At!, context) && (run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
+                break;
+            case StageKind.Route:
+                var point = stage.Points[run.Count];
+                if (!AnyWithin(run, point.X, point.Y, stage.Radius, context)) break;
+                run.TimeLeft += stage.BonusSeconds;
+                if (++run.Count == stage.Points.Length) NextStage(run, context);
+                break;
+        }
+    }
+
+    private static bool AnyWithin(StoryRun run, double x, double y, double radius, SimContext context)
+    {
+        for (var i = 0; i < run.MemberList.Count; i++)
+        {
+            if (context.Find(run.MemberList[i]) is not { Connected: true } player) continue;
+            var dx = player.Position.X - x;
+            var dy = player.Position.Y - y;
+            if (dx * dx + dy * dy <= radius * radius) return true;
+        }
+        return false;
+    }
+
+    private static bool AnyInside(StoryRun run, AreaDef area, SimContext context) => AnyWithin(run, area.X, area.Y, area.Radius, context);
+
+    private static bool AllWatched(StoryRun run, SimContext context)
+    {
+        for (var i = 0; i < run.MemberList.Count; i++)
+            if (context.Find(run.MemberList[i]) is { Connected: true } && !run.Watched.Contains(run.MemberList[i])) return false;
+        return true;
+    }
+
+    private void Watched(PlayerStory p, string scene, SimContext context)
+    {
+        Mark(p.Activity);
+        Mark(p.Mission);
+
+        // the last scene of the stage is what counts: scenes are played in order
+        void Mark(StoryRun? run)
+        {
+            if (run is { Ended: false } && run.Current.Kind == StageKind.Scene && run.Current.Scenes[^1] == scene)
+                run.Watched.Add(p.Id);
+        }
+    }
+
+    private void Choose(PlayerStory p, int option, SimContext context)
+    {
+        if (p.Mission is not { } run || run.Current.Kind != StageKind.Choice || (uint)option >= (uint)run.Current.Options.Length) return;
+        var reply = new TextKey(run.Current.Options[option].Reply);
+        foreach (var id in run.MemberList) context.Publish(new ChoiceMade(id, reply));
+        NextStage(run, context);
+    }
+
+    private void Signal(StoryRun run, StorySignal signal, SimContext context)
+    {
+        if (run.Ended) return;
+        if (signal.Signal == "damage")
+        {
+            run.Damage += Math.Max(0, signal.Amount);
+            return;
+        }
+        var stage = run.Current;
+        if (stage.Kind != StageKind.Signal || stage.Signal != signal.Signal) return;
+        if (stage.At is { } area && !(signal.Where is { } where && area.Contains(where))) return;
+        if (stage.Distinct && (signal.Subject is null || !run.Seen.Add(signal.Subject))) return;
+        run.Count += stage.Distinct ? 1 : Math.Max(0, signal.Amount);
+        if (run.Count >= stage.Count) NextStage(run, context);
+    }
+
+    // ---- saving
+
+    public JsonNode Save()
+    {
+        var players = new JsonArray();
+        foreach (var p in _players)
+        {
+            var running = p.Mission is { } run ? Snapshot(run) : null;
+            players.Add(p.Save(running, p.Mission?.Step.Id));
+        }
+        return new JsonObject { ["players"] = players };
+    }
+
+    /// <summary>Running missions are not restored: their members start again from the checkpoint.</summary>
+    public void Load(JsonNode data)
+    {
+        _players.Clear();
+        _missions.Clear();
+        foreach (var node in data["players"]!.AsArray())
+        {
+            var p = State(new PlayerId(node!["id"]!.GetValue<int>()));
+            foreach (var step in node["done"]!.AsArray()) p.Done.Add(step!.GetValue<string>());
+            foreach (var (step, cp) in node["checkpoints"]!.AsObject()) p.Checkpoints[step] = PlayerStory.Read(cp!);
+            p.Pick = node["pick"]?.GetValue<string>() is { } pick && content.IndexOf(pick) >= 0 ? pick : null;
+            if (node["activity"] is not { } a || content.IndexOf(a["step"]!.GetValue<string>()) is var index && index < 0) continue;
+            var activity = new StoryRun(++_lastRun, content.Steps[index]);
+            var stage = a["stage"]!.GetValue<int>();
+            if (stage >= activity.Step.Stages.Length || p.Done.Contains(activity.Step.Id)) continue;
+            activity.MemberList.Add(p.Id);
+            activity.Stage = stage;
+            activity.Count = a["count"]!.GetValue<int>();
+            activity.Held = a["held"]!.GetValue<double>();
+            foreach (var s in a["seen"]!.AsArray()) activity.Seen.Add(s!.GetValue<string>());
+            foreach (var scene in activity.Current.Scenes) activity.SceneSeconds += content.Scene(scene)?.Seconds ?? 0;
+            p.Activity = activity;
+        }
+    }
+}
