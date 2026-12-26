@@ -90,7 +90,7 @@ import { bindCullHost, cullOffscreenActors, restoreCulledActors, culledActors, k
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
 import { sleepingParkedCars, setParkedRadius } from './parkedcars.js'; import { createParkedPrebuild } from './parkedprebuild.js'; // #1534
-import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.js';
+import { syncParkedLayer, setParkedGlowNight, parkedPending, keepUntilBaked } from './parked3d.js';
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
@@ -658,6 +658,7 @@ const slowNote = (label, t0) => { const ms = performance.now() - t0; if (ms >= 2
 const VEH_BUILD_MS = 3;
 const VEH_NEAR = 45, VEH_KEEP_EXTRA = 15;
 const _vehSeen = new Set();
+const keepMesh = (id) => _vehSeen.add(id);
 // perf 20-12: een beeld met al VEH_HEAVY_MS aan bouwwerk (geparkeerde laag, eerdere auto) bouwt geen nieuwe auto voorbij VEH_NEAR en geen bestuurder meer: dat komt het volgende beeld
 const VEH_HEAVY_MS = 30;
 // perf 21-12: kostte het voertuigenblok (bouw, bestuurders, geparkeerde laag) dit beeld al zoveel, dan bouwt het mensenblok er geen verre voetganger bij
@@ -693,6 +694,7 @@ function syncVehicleMeshes(world, player, spentBefore = 0) {
     }
     _vehSeen.add(v.id);
   }
+  keepUntilBaked(sleepingParkedCars(world), vehicleMeshes, keepMesh); // #1548: geen gat tussen live model en gebakken blok
   for (const [id, mesh] of vehicleMeshes) {
     if (_vehSeen.has(id)) continue;
     const td = performance.now();
