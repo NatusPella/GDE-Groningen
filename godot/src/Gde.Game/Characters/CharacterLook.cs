@@ -1,0 +1,75 @@
+using Gde.Pedestrians;
+using Godot;
+
+namespace Gde.Game.Characters;
+
+/// <summary>
+/// Appearance of one person, fully determined by seed and age so that every player sees the same person.
+/// Rig 0 is the man, 1 the woman; parts index <see cref="CharacterRig.Slots"/>.
+/// </summary>
+public readonly record struct CharacterLook(
+    int Rig, int Head, int Body, int Legs, int Feet, int Skin, int Hair, Color? Shirt, Color? Trousers, float Scale, float Width)
+{
+    public static readonly Color[] SkinTones = Hex(0xe8b48a, 0xcaa06f, 0x8a5a3c, 0x5c3d28, 0xf0c9a0);
+    // natural (0-8), grey (9-12), dyed (13-15)
+    public static readonly Color[] HairColors = Hex(
+        0x2a1d14, 0x3b2a1e, 0x5a3d26, 0x7a5636, 0x9c7a4c, 0xb08f5c, 0xcdb485, 0x93462a, 0x1b1b1d,
+        0x8a8580, 0xb4afa6, 0xd2cec6, 0x6e6a66,
+        0x2f6f8a, 0x8a2f6f, 0xc9694a);
+    private static readonly Color[] Shirts = Hex(0x2b2f36, 0x3a3f47, 0x54463c, 0x1f3a52, 0x4a3a54, 0x5c1f1f, 0x1f4a2e, 0xc94b3a, 0xc9a227, 0x3f5c8a, 0x6b6b6b, 0xe8e6e0);
+    private static readonly Color[] TrouserColors = Hex(0x2f3b52, 0x232326, 0x3a3b3f, 0x7f7258, 0x4a3a2a, 0x3a4d6e, 0x2f3f5a, 0x55657a);
+
+    // how often a part is seen in a Groningen street; unlisted parts count 1 (modularpeople.js PART_WEIGHT)
+    private static readonly Dictionary<string, double> Weights = new()
+    {
+        ["Punk_Head"] = 0.02, ["Farmer_Head"] = 0.02, ["Worker_Head"] = 0.12, ["Beach_Head"] = 0.5, ["Adventurer_Head"] = 0.6,
+        ["Punk_Body"] = 0.04, ["Farmer_Body"] = 0.05, ["Worker_Body"] = 0.08, ["Adventurer_Body"] = 0.12, ["Beach_Body"] = 0.45,
+        ["Suit_Body"] = 0.45, ["Formal_Body"] = 0.6, ["Punk_Legs"] = 0.08, ["Farmer_Pants"] = 0.05, ["Worker_Legs"] = 0.2,
+        ["Adventurer_Legs"] = 0.15, ["Suit_Legs"] = 0.55, ["Beach_Legs"] = 0.5, ["Formal_Legs"] = 0.5,
+        ["Punk_Feet"] = 0.3, ["Farmer_Feet"] = 0.08, ["Worker_Feet"] = 0.4,
+    };
+
+    public static CharacterLook From(CharacterRig[] rigs, int seed, AgeGroup age)
+    {
+        var index = Hash(seed, 1) < 0.5 ? 1 : 0;
+        var rig = rigs[index];
+        var child = age == AgeGroup.Child;
+        var old = age == AgeGroup.Elderly;
+        var pick = (int k) => Pick(rig.Slots[k], Hash(seed, 10 + k));
+        var hair = old ? 9 + (int)(Hash(seed, 20) * 4) : !child && Hash(seed, 24) < 0.02 ? 13 + (int)(Hash(seed, 20) * 3) : (int)(Hash(seed, 20) * 9);
+        float scale, width;
+        if (child)
+        {
+            scale = (float)(rig.Scale * (0.56 + 0.22 * Hash(seed, 42)));
+            width = (float)(0.93 + 0.06 * Hash(seed, 41));
+        }
+        else
+        {
+            var tall = (2 * Hash(seed, 22) - 1 + 0.5 * (2 * Hash(seed, 43) - 1)) / 1.5;
+            scale = (float)(rig.Scale * (1 + rig.Variation * 2.3 * tall) * (old ? 0.985 : 1));
+            width = (float)(0.94 + 0.14 * Hash(seed, 41) + (old ? 0.02 : 0));
+        }
+        return new CharacterLook(index, pick(0), pick(1), pick(2), pick(3),
+            (int)(Hash(seed, 25) * SkinTones.Length), hair,
+            Shirts[(int)(Hash(seed, 26) * Shirts.Length)], TrouserColors[(int)(Hash(seed, 21) * TrouserColors.Length)], scale, width);
+    }
+
+    public int Part(PartSlot slot) => slot switch { PartSlot.Head => Head, PartSlot.Body => Body, PartSlot.Legs => Legs, _ => Feet };
+
+    private static int Pick(Part[] parts, double u)
+    {
+        var total = parts.Sum(p => Weights.GetValueOrDefault(p.Id, 1));
+        var x = u * total;
+        for (var i = 0; i < parts.Length; i++)
+            if ((x -= Weights.GetValueOrDefault(parts[i].Id, 1)) < 0) return i;
+        return parts.Length - 1;
+    }
+
+    private static double Hash(int seed, int k)
+    {
+        var x = Math.Sin(seed * 12.9898 + k * 78.233) * 43758.5453;
+        return x - Math.Floor(x);
+    }
+
+    private static Color[] Hex(params uint[] values) => values.Select(v => new Color((v << 8) | 0xff)).ToArray();
+}
