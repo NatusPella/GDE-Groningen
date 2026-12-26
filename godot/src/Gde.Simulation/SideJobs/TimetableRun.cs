@@ -1,0 +1,98 @@
+using Gde.Core;
+
+namespace Gde.SideJobs;
+
+/// <summary>Stads- and streekbus: stop at every halt, not too early, not too hard on the brakes. Pays only who is aboard.</summary>
+public sealed class TimetableRun(SideJobDef def) : JobRun(def)
+{
+    public const double StopRadius = 9, StopSpeed = 0.8, Dwell = 2, EarlyOk = 12, MaxHold = 30, LateOk = 10, LateFail = 75, Cruise = 8.5, LegExtra = 12;
+
+    private int _next, _onTime, _early;
+    private double _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait;
+
+    public int Next => _next;
+    public double Comfort => _comfort;
+
+    private static NamedPoint[] Stops(RunContext c) => c.Data.Routes.BusStops;
+    private NamedPoint Stop(RunContext c) => Stops(c)[_next % Stops(c).Length];
+
+    private void Schedule(RunContext c)
+    {
+        var slack = Math.Max(1, 1.15 - 0.02 * Math.Min(c.Streak, 5) - 0.02 * (c.Level - 1));
+        _due += (c.Data.Routes.BusLegs[(_next - 1) % Stops(c).Length] / Cruise + LegExtra) * slack;
+    }
+
+    protected override void Start(RunContext c)
+    {
+        (_next, _onTime, _early, _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait) = (1, 0, 0, 0, 0, 100, 0, 0, 0, 0);
+        Schedule(c);
+    }
+
+    protected override void Tick(RunContext c)
+    {
+        _clock += c.Delta;
+        _hitWait -= c.Delta;
+        if (_hitWait <= 0 && (c.Bump > 0 || c.Brake > 6))
+        {
+            _hitWait = 1.2;
+            _comfort = Math.Max(0, _comfort - 12);
+            c.Say(Texts.BusBump);
+        }
+        var stop = Stop(c);
+        var at = new WorldPos(stop.X, stop.Y);
+        var late = _clock - _due;
+        if (_hold > 0)
+        {
+            _hold -= c.Delta;
+            if (c.Speed > 1.5) { _early++; c.Say(Texts.BusEarly); Depart(c); }
+            else if (_hold <= 0 || _due - _clock <= EarlyOk) Depart(c);
+            return;
+        }
+        if (late > LateFail && _dwell <= 0) { Fail(Texts.BusLate); return; }
+        var there = c.LeaderPosition.DistanceTo(at) < StopRadius && c.Speed < StopSpeed;
+        if (_dwell <= 0)
+        {
+            if (!there) return;
+            _dwell = Dwell;
+            _lateMax = Math.Max(_lateMax, late);
+            if (late <= LateOk) _onTime++;
+            c.Say(new TextKey($"sidejobs.stop.{stop.Id}"));
+            return;
+        }
+        if (c.Speed > 1.5) { _dwell = 0; _comfort = Math.Max(0, _comfort - 10); c.Say(Texts.BusDoors); return; }
+        if ((_dwell -= c.Delta) > 0) return;
+        var early = _due - _clock - EarlyOk;
+        if (early > 1) _hold = Math.Min(early, MaxHold);
+        else Depart(c);
+    }
+
+    private void Depart(RunContext c)
+    {
+        if (_due - _clock > EarlyOk) _clock = _due - EarlyOk;
+        (_hold, _dwell) = (0, 0);
+        _next++;
+        var n = Stops(c).Length;
+        if (_next <= n) { Schedule(c); return; }
+        var clean = _onTime >= n && _lateMax <= LateOk && _early == 0;
+        Complete(n * 11 + _onTime * 5, (_comfort >= 80 ? 15 : _comfort >= 50 ? 5 : 0) + HelpTip, clean, clean ? Texts.BusClean : Texts.Done);
+    }
+
+    // the helper gets the travellers aboard at a halt with the doors open
+    protected override bool CanHelp(RunContext c, PlayerId helper) => _dwell > 0.2 && HelperNear(c, helper, c.LeaderPosition);
+    protected override void ApplyHelp(RunContext c, PlayerId helper) => _dwell = 0.2;
+
+    public override void Describe(RunContext c, PlayerId player, SideJobView view)
+    {
+        var n = Stops(c).Length;
+        var stop = Stop(c);
+        view.Goal = _hold > 0 ? Texts.BusHold : _dwell > 0 ? Texts.BusBoarding : Texts.BusNext;
+        view.Prompt = new TextKey($"sidejobs.stop.{stop.Id}");
+        view.Marker = new WorldPos(stop.X, stop.Y);
+        for (var k = 1; k <= 2 && _next + k <= n; k++)
+        {
+            var s = Stops(c)[(_next + k) % n];
+            view.Dots.Add(new SideJobMarker(new WorldPos(s.X, s.Y), new TextKey($"sidejobs.stop.{s.Id}")));
+        }
+        (view.Done, view.Total, view.Quality, view.Value) = (_next - 1, n, _comfort / 100, _hold > 0 ? _hold : _due - _clock);
+    }
+}

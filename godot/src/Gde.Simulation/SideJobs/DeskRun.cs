@@ -1,0 +1,138 @@
+using Gde.Core;
+
+namespace Gde.SideJobs;
+
+/// <summary>Walk to a desk, a guest or an offender and answer: the counters, the court, the BOA, the bar, the guide.</summary>
+public sealed class DeskRun(SideJobDef def, QuestionDef[] set) : JobRun(def)
+{
+    private readonly List<int> _order = [];   // the questions of this round
+    private readonly List<int> _shown = [];   // option order of the current question
+    private WorldPos _target;
+    private int _q, _right, _wrong, _score, _poging;
+    private bool _asking;
+    private double _left;
+
+    private DeskDef Desk => Def.Desk!;
+    public WorldPos Target => _target;
+    public bool Asking => _asking;
+
+    /// <summary>The option (as shown) that is right, or the most worthwhile one.</summary>
+    public int RightChoice
+    {
+        get
+        {
+            var q = set[_order[_q]];
+            if (!Desk.Score) return _shown.IndexOf(q.Right);
+            var best = 0;
+            for (var i = 1; i < _shown.Count; i++)
+                if (set[_shown[i]].Points > set[_shown[best]].Points) best = i;
+            return best;
+        }
+    }
+
+    protected override void Start(RunContext c)
+    {
+        _order.Clear();
+        var n = Desk.Score ? 3 : Math.Min(Desk.Questions, set.Length);
+        // a court round is one dossier: its questions belong together
+        if (set[0].Facts is not null)
+        {
+            var first = c.Random.Below(set.Length / n) * n;
+            for (var i = 0; i < n; i++) _order.Add(first + i);
+        }
+        else
+            while (_order.Count < n)
+            {
+                var pick = c.Random.Below(set.Length);
+                if (!_order.Contains(pick)) _order.Add(pick);
+            }
+        _target = c.Round > 0 && Desk.NextDist is { } d ? c.World.StreetPoint(_target, d[0], d[1], c.Random) : Def.Start;
+        (_q, _right, _wrong, _score, _poging, _asking) = (0, 0, 0, 0, 0, false);
+    }
+
+    private void Ask(RunContext c)
+    {
+        _shown.Clear();
+        if (Desk.Score)
+        {
+            // three different actions out of the whole list
+            while (_shown.Count < 3)
+            {
+                var pick = c.Random.Below(set.Length);
+                if (!_shown.Contains(pick)) _shown.Add(pick);
+            }
+        }
+        else
+        {
+            for (var i = 0; i < set[_order[_q]].Options.Length; i++) _shown.Add(i);
+            for (var i = _shown.Count - 1; i > 0; i--)
+            {
+                var j = c.Random.Below(i + 1);
+                (_shown[i], _shown[j]) = (_shown[j], _shown[i]);
+            }
+        }
+        _left = Desk.Seconds - Desk.SecondsPerLevel * c.LevelPart;
+    }
+
+    protected override void Tick(RunContext c)
+    {
+        if (!_asking)
+        {
+            if (!c.Near(_target, Desk.Radius)) return;
+            _asking = true;
+            Ask(c);
+            return;
+        }
+        if (Desk.Seconds <= 0 || (_left -= c.Delta) > 0) return;
+        c.Say(Texts.TooSlow);
+        _wrong++;
+        Advance(c);
+    }
+
+    public override void Act(RunContext c, PlayerId player, int choice)
+    {
+        if (!_asking || Outcome is not null || choice < 0 || choice >= _shown.Count || !c.Near(_target, Desk.Radius + 12)) return;
+        if (Desk.Score)
+        {
+            var action = set[_shown[choice]];
+            _score += action.Points;
+            _poging++;
+            if (action.Reply is { } reply) c.Say(new TextKey(reply));
+            if (_score < Desk.Goal && _poging < 3) { Ask(c); return; }
+            var gone = _score >= Desk.Goal;
+            var quick = gone && _poging <= 2;
+            Complete(quick ? Desk.PayBase + Desk.PerRight : gone ? Desk.PayBase : Desk.PayBase / 2, (quick ? Desk.TipAll : 0) + HelpTip, quick, gone ? Texts.GroupGone : Texts.GroupBored);
+            return;
+        }
+        if (choice == _shown.IndexOf(set[_order[_q]].Right)) { _right++; c.Say(Texts.Correct); }
+        else { _wrong++; c.Say(Texts.Wrong); }
+        Advance(c);
+    }
+
+    private void Advance(RunContext c)
+    {
+        if (Desk.MaxWrong > 0 && _wrong >= Desk.MaxWrong) { Fail(Texts.TooManyWrong); return; }
+        if (++_q < _order.Count) { Ask(c); return; }
+        var right = _right;
+        // a second juror: one wrong answer is forgiven
+        if (set[0].Facts is not null && c.Members.Count > 1 && _wrong > 0) right++;
+        var all = right >= _order.Count;
+        Complete(Desk.PayBase + Desk.PerRight * right, (all ? Desk.TipAll : 0) + HelpTip, all, all ? Texts.DoneClean : Texts.Done);
+    }
+
+    protected override bool CanHelp(RunContext c, PlayerId helper) => _asking && HelperNear(c, helper, _target);
+
+    public override void Describe(RunContext c, PlayerId player, SideJobView view)
+    {
+        view.Goal = _asking ? Texts.Answer : Texts.GoThere;
+        view.Marker = _asking ? null : _target;
+        (view.Done, view.Total) = (Desk.Score ? _poging : _q, Desk.Score ? 3 : _order.Count);
+        var q = set[_order[Math.Min(_q, _order.Count - 1)]];
+        if (q.Facts is { } facts && !_asking)
+            foreach (var f in facts) view.Facts.Add(new TextKey(f));
+        if (!_asking) return;
+        view.Prompt = Desk.Score ? Texts.GroupAsk : new TextKey(q.Prompt);
+        foreach (var i in _shown) view.Options.Add(new TextKey(Desk.Score ? set[i].Prompt : q.Options[i]));
+        if (Desk.Seconds > 0) view.TimeLeft = _left;
+    }
+}
