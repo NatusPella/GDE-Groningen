@@ -176,6 +176,7 @@ public partial class Main
             // a film waits until the world around its place is on screen
             Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false),
             Clear = _session.World.Clear,
+            Inside = _session.World.Terrain!.InBuilding,
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _session.GameDirectory,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));

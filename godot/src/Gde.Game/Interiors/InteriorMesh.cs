@@ -12,6 +12,7 @@ public static class InteriorMesh
     private static readonly StandardMaterial3D Material = new()
     {
         VertexColorUseAsAlbedo = true,
+        VertexColorIsSrgb = true,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
     };

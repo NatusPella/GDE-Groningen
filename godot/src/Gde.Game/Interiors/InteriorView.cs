@@ -54,7 +54,8 @@ public sealed partial class InteriorView : Node3D
         {
             _open = doorOpen;
             _doorLeaf.Rotation = new Vector3(0, doorOpen ? Mathf.Pi / 2 : 0, 0);
-            _doorLeaf.Position = doorOpen ? new Vector3(-0.58f, 0, -0.6f) : new Vector3(0, 0, -0.05f);
+            // it swings inwards, never into the street
+            _doorLeaf.Position = doorOpen ? new Vector3(-0.58f, 0, 0.6f) : new Vector3(0, 0, -0.05f);
         }
         var home = system.TryGetResident(Plan.Building, out var resident, out var at);
         _resident.Visible = home;

@@ -55,6 +55,8 @@ public partial class CutsceneDirector : Node3D
 
     /// <summary>Line of sight in the world, to keep the camera out of buildings.</summary>
     public Func<double, double, double, double, bool>? Clear { get; set; }
+    /// <summary>Is this spot inside a building?</summary>
+    public Func<double, double, bool>? Inside { get; set; }
 
     /// <param name="spot">Where an unplaced film is played: at the player, looking where the player looks.</param>
     /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
@@ -185,6 +187,7 @@ public partial class CutsceneDirector : Node3D
         // a fixed place is only used when the player is near it: the world there has to be loaded
         if (film.Place is { } place && Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700)
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
+        else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _previousCamera = GetViewport().GetCamera3D();
         _view = new CutsceneView(film, here);

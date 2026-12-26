@@ -36,12 +36,15 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
             for (var b = j - 1; b <= j + 1; b++)
             {
                 if (_noTerrain.Contains((a, b)) || terrain.IsLoaded(a, b)) continue;
-                var (x, y) = (a, b);
-                _terrainRead = Task.Run(() => (terrain.Read(x, y), x, y));
+                _terrainRead = ReadTerrain(terrain, a, b);
                 return;
             }
         }
     }
+
+    // its own method: a lambda in the loop above would allocate its closure every tick
+    private static Task<(TerrainTile? Tile, int I, int J)> ReadTerrain(TerrainWorld terrain, int i, int j) =>
+        Task.Run(() => (terrain.Read(i, j), i, j));
 
     ProgressVehicle? IProgressSurroundings.Vehicle(PlayerId player) => Vehicles.VehicleOf(player) is { } v
         ? new ProgressVehicle(Economy.Catalog.Vehicles.GetValueOrDefault(v.Spec.Id)?.Kind ?? v.Spec.Id, Math.Abs(v.Speed), v.Driver == player,
